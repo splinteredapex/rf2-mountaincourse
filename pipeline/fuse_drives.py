@@ -34,6 +34,13 @@ ROOT = Path(__file__).resolve().parents[1]
 TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
 
 
+# Defaults for the `drives:` block, so a short course config only needs to override what differs.
+DRIVE_DEFAULTS = dict(station_step_m=2.0, max_lateral_m=15, max_h_acc_m=20, min_speed_mps=2.0, max_gap_s=5,
+                      max_station_jump_m=150, min_pass_m=200, max_fill_m=40, baro_rate_hz=10,
+                      gps_level_window_s=180, drift_wavelength_m=600, iterations=6, outlier_floor_m=1.0,
+                      final_smooth_m=6, rtk_weight=25)
+
+
 # ----------------------------------------------------------------------------- helpers
 def nan_lowpass(x: np.ndarray, sigma: float) -> np.ndarray:
     """Gaussian low-pass that ignores gaps. NaN where there is no data nearby."""
@@ -174,14 +181,15 @@ def fuse(P: np.ndarray, w: np.ndarray, step: float, cfg: dict):
     return H, n, spread, A
 
 
-def main():
-    cfg_all = yaml.safe_load((ROOT / "config/course.yaml").read_text())
-    cfg = cfg_all["drives"]
-    cl = Centreline(ROOT / "data/course_centreline.csv")
+def main(argv=None):
+    from project import load_config
+    cfg_all, root, work = load_config(argv)
+    cfg = {**DRIVE_DEFAULTS, **cfg_all.get("drives", {})}
+    cl = Centreline(work / "data/course_centreline.csv")
     step = cfg["station_step_m"]
     grid = np.arange(0.0, cl.length, step)
 
-    runs = sorted(p for p in (ROOT / "data/drives").glob("*") if (p / "track.csv").exists())
+    runs = sorted(p for p in (work / "data/drives").glob("*") if (p / "track.csv").exists())
     if not runs:
         sys.exit("No imported runs in data/drives/. Run pipeline/import_drive.py on each run first.")
     labels, weights, rows = [], [], []
@@ -195,7 +203,7 @@ def main():
 
     # Shift onto the open elevation model's datum (also removes the ellipsoid/sea-level difference).
     from build_track import Dem
-    dem = Dem(ROOT / cfg_all["data"]["dem"], cfg_all["elevation"]["dem_smooth_px"])
+    dem = Dem(root / cfg_all["data"]["dem"], cfg_all["elevation"]["dem_smooth_px"])
     cl_at = np.searchsorted(cl.s, grid).clip(0, len(cl.s) - 1)
     dem_prof = gaussian_filter1d(dem.at(cl.e[cl_at], cl.n[cl_at]), cfg_all["elevation"]["profile_smooth_m"] / step, mode="nearest")
     cov = ~np.isnan(H)
@@ -204,7 +212,7 @@ def main():
     A = A - datum
     Hs = np.where(cov, nan_lowpass(H, cfg["final_smooth_m"] / step), np.nan)
 
-    out = ROOT / "data/road_profile.csv"
+    out = work / "data/road_profile.csv"
     with out.open("w", newline="") as f:
         wr = csv.writer(f)
         wr.writerow(["station_m", "height_m", "n_passes", "spread_m"])
@@ -222,8 +230,8 @@ def main():
         print(f"agreement between passes (after alignment): median {np.nanmedian(spread):.2f} m, "
               f"worst 5 % above {np.nanpercentile(spread, 95):.2f} m")
     print(f"datum shift applied: {datum:+.1f} m (about +55 m is expected from ellipsoid to sea level)")
-    print(f"wrote {out.relative_to(ROOT)}")
-    plot(ROOT / "data/road_profile.png", grid, A, Hs, dem_prof, n, labels)
+    print(f"wrote {out}")
+    plot(work / "data/road_profile.png", grid, A, Hs, dem_prof, n, labels)
 
 
 def plot(path, grid, A, H, dem_prof, n, labels):

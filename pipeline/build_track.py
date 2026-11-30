@@ -22,7 +22,7 @@ import rasterio
 import yaml
 from pyproj import Transformer
 from scipy.interpolate import splev, splprep
-from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates
+from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates, maximum_filter1d
 from scipy.spatial import cKDTree
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,26 +50,61 @@ def load_centreline(path: Path):
     s = np.array([float(r["station_m"]) for r in rows])
     e = np.array([float(r["easting"]) for r in rows])
     n = np.array([float(r["northing"]) for r in rows])
+    cls = np.array([r.get("class") or "" for r in rows])
     keep = np.r_[True, np.diff(s) > 0.01]
-    return s[keep], e[keep], n[keep]
+    return s[keep], e[keep], n[keep], cls[keep]
 
 
-def resample(s, e, n, s0, s1, step, tolerance):
+def road_width(st, s_all, cls_all, road):
+    """Width per station: `road.width_by_class` (map road class) if given, else `road.width_m`.
+    Changes of width are eased over `road.width_blend_m` so the edges never step."""
+    by = road.get("width_by_class")
+    if not by:
+        return np.full(len(st), float(road["width_m"]))
+    # class of the map segment each station lies on (rows hold the class of the segment ending there)
+    i = np.searchsorted(s_all, st, side="left").clip(1, len(s_all) - 1)
+    w = np.array([float(by.get(c, road["width_m"])) for c in cls_all[i]])
+    sigma = road.get("width_blend_m", 40.0) / road["station_step_m"] / 2
+    return gaussian_filter1d(w, sigma, mode="nearest")
+
+
+def resample(s, e, n, s0, s1, step, tolerance, min_radius=None):
     """Smooth spline through the map polyline, resampled every `step` metres."""
     pad = 150.0
     m = (s >= s0 - pad) & (s <= s1 + pad)
     ss, ee, nn = s[m], e[m], n[m]
-    tck, _ = splprep([ee, nn], u=ss, s=len(ss) * tolerance**2, k=3)
+    tck, _ = splprep([ee, nn], u=ss, s=len(ss) * tolerance**2, k=min(3, len(ss) - 1))
     # Re-measure true arc length along the spline so stations stay honest.
     fine = np.arange(ss[0], ss[-1], 0.25)
     fe, fn = splev(fine, tck)
     arc = np.r_[0.0, np.cumsum(np.hypot(np.diff(fe), np.diff(fn)))] + ss[0]
+    if min_radius:
+        fe, fn = ease_corners(np.asarray(fe), np.asarray(fn), min_radius)
+        arc = np.r_[0.0, np.cumsum(np.hypot(np.diff(fe), np.diff(fn)))] + ss[0]
     target = np.arange(s0, s1 + step * 0.5, step)
-    u = np.interp(target, arc, fine)
-    pe, pn = splev(u, tck)
-    de, dn = splev(u, tck, der=1)
+    pe, pn = np.interp(target, arc, fe), np.interp(target, arc, fn)
+    de, dn = np.gradient(pe), np.gradient(pn)
     norm = np.hypot(de, dn)
-    return target, np.asarray(pe), np.asarray(pn), de / norm, dn / norm
+    return target, pe, pn, de / norm, dn / norm
+
+
+def ease_corners(e, n, min_radius, spacing=0.25):
+    """Open out corners the map draws tighter than `min_radius` (junction corners are often a single
+    sharp vertex). Only the tight stretch and a little either side is touched, the way a car takes
+    the corner: the line moves to the inside and the radius grows."""
+    arc = np.r_[0.0, np.cumsum(np.hypot(np.diff(e), np.diff(n)))]
+    for _ in range(400):
+        de, dn = np.gradient(e, arc), np.gradient(n, arc)
+        dde, ddn = np.gradient(de, arc), np.gradient(dn, arc)
+        k = np.abs(de * ddn - dn * dde) / np.maximum((de**2 + dn**2) ** 1.5, 1e-9)
+        k = gaussian_filter1d(k, 2.0 / spacing)                   # ignore sub-metre noise
+        tight = k > 1.0 / min_radius
+        if not tight.any():
+            break
+        zone = gaussian_filter1d(tight.astype(float), min_radius / spacing) > 1e-3
+        es, ns = gaussian_filter1d(e, 1.0 / spacing, mode="nearest"), gaussian_filter1d(n, 1.0 / spacing, mode="nearest")
+        e, n = np.where(zone, es, e), np.where(zone, ns, n)
+    return e, n
 
 
 # ----------------------------------------------------------------------------- mesh helpers
@@ -118,20 +153,29 @@ def smoothstep(t):
 
 
 # ----------------------------------------------------------------------------- build
-def build(section_name: str):
-    cfg = yaml.safe_load((ROOT / "config/course.yaml").read_text())
+def build(section_name: str, config=None):
+    from project import read
+    cfg, root, work = read(config)
     sec = cfg["sections"][section_name]
     road, rib, far = cfg["road"], cfg["corridor"], cfg["far_terrain"]
-    out = ROOT / "build" / section_name
+    out = work / "build" / section_name
     out.mkdir(parents=True, exist_ok=True)
 
-    s_all, e_all, n_all = load_centreline(ROOT / "data/course_centreline.csv")
+    s_all, e_all, n_all, cls_all = load_centreline(work / "data/course_centreline.csv")
+    reverse = bool(sec.get("reverse", False))   # same road, driven the other way (point-to-point layouts)
+    if reverse:
+        s_all, e_all, n_all = s_all[-1] - s_all[::-1], e_all[::-1], n_all[::-1]
+        cls_all = np.r_[cls_all[::-1][1:], cls_all[:1]]  # class belongs to the segment ending at each row
+    # Negative start/end count back from the end of the traced line (used to trim a point-to-point).
     s0, s1 = sec["start_km"] * 1000.0, sec["end_km"] * 1000.0
-    st, pe, pn, te, tn = resample(s_all, e_all, n_all, s0, s1, road["station_step_m"], road["centreline_tolerance_m"])
+    s0, s1 = (s0 if s0 >= 0 else s_all[-1] + s0), (s1 if s1 >= 0 else s_all[-1] + s1)
+    st, pe, pn, te, tn = resample(s_all, e_all, n_all, s0, s1, road["station_step_m"], road["centreline_tolerance_m"],
+                                  road.get("min_radius_m"))
     nst = len(st)
     le, ln = -tn, te  # unit vector pointing left of travel
+    width = road_width(st, s_all, cls_all, road)
 
-    dem = Dem(ROOT / cfg["data"]["dem"], cfg["elevation"]["dem_smooth_px"])
+    dem = Dem(root / cfg["data"]["dem"], cfg["elevation"]["dem_smooth_px"])
 
     # Road height profile: the only place the road's undulation comes from.
     def road_profile():
@@ -146,9 +190,9 @@ def build(section_name: str):
     # Logged drives, if any: replace the open-data road profile where drives cover it.
     delta = np.zeros(nst)
     drive_cover = 0.0
-    prof_path = ROOT / "data/road_profile.csv"
+    prof_path = work / "data/road_profile.csv"
     if cfg["elevation"].get("use_drive_profile", True) and prof_path.exists():
-        delta, drive_cover = drive_delta(prof_path, st, zc, cfg["elevation"])
+        delta, drive_cover = drive_delta(prof_path, st, zc, cfg["elevation"], s_all[-1] if reverse else None)
         zc = zc + delta
 
     # Curvature check: the corridor ribbon folds over itself inside bends tighter than its width.
@@ -159,14 +203,14 @@ def build(section_name: str):
     # Local origin: middle of the section, so coordinates stay small (float precision).
     e0, n0, z0 = float(pe.mean()), float(pn.mean()), float(zc.mean())
 
-    # ---- cross-section offsets, far right (-) to far left (+)
-    half = road["width_m"] / 2.0
-    road_off = np.linspace(-half, half, road["lateral_quads"] + 1)
+    # ---- cross-section offsets, far right (-) to far left (+); the road part scales with the width
+    half = width / 2.0                                         # per station
+    unit = np.linspace(-1.0, 1.0, road["lateral_quads"] + 1)
     side = np.array(rib["offsets_m"], dtype=float)  # distances beyond the road edge
-    offs = np.r_[-(half + side[::-1]), road_off, half + side]
-    ncols = len(offs)
-    c_road0 = len(side)                    # first road column
-    c_road1 = c_road0 + len(road_off) - 1  # last road column
+    ns = len(side)
+    ncols = 2 * ns + len(unit)
+    c_road0 = ns                           # first road column
+    c_road1 = c_road0 + len(unit) - 1      # last road column
 
     # ---- pit lane: a flat strip on the left, used so the game has a pit to spawn in
     pit = sec.get("pit")
@@ -177,12 +221,23 @@ def build(section_name: str):
         pit_shift = pit["width_m"] * np.clip(np.minimum(rel / tp, (pl - rel) / tp), 0.0, 1.0)
 
     # ---- heights
-    off2 = np.broadcast_to(offs, (nst, ncols))
+    # Inside a bend tighter than the corridor, the ground strip would fold over itself. Squeeze the
+    # inside of the strip to fit the bend (outside keeps its full width).
+    ks = gaussian_filter1d(np.gradient(heading, st), 4.0 / road["station_step_m"], mode="nearest")  # + = turning left
+    win = max(3, int(2 * (half.max() + side[-1]) / road["station_step_m"]))
+    room_l = 0.8 / np.maximum(maximum_filter1d(np.clip(ks, 0, None), win), 1e-9) - half
+    room_r = 0.8 / np.maximum(maximum_filter1d(np.clip(-ks, 0, None), win), 1e-9) - half
+    fit_l = np.clip(room_l / side[-1], 0.15, 1.0)
+    fit_r = np.clip(room_r / side[-1], 0.15, 1.0)
+    fit_l = np.minimum(fit_l, gaussian_filter1d(fit_l, win / 4, mode="nearest"))
+    fit_r = np.minimum(fit_r, gaussian_filter1d(fit_r, win / 4, mode="nearest"))
+    h2 = half[:, None]
+    off2 = np.concatenate([-(h2 + side[::-1] * fit_r[:, None]), unit * h2, h2 + side * fit_l[:, None]], axis=1)
     E = pe[:, None] + le[:, None] * off2
     N = pn[:, None] + ln[:, None] * off2
     crown = -road["crossfall"] * np.abs(off2)           # falls away from the centre line
     plane = zc[:, None] + crown                          # road surface extended sideways
-    beyond = np.abs(off2) - half
+    beyond = np.abs(off2) - h2
     shift = np.where(off2 > 0, pit_shift[:, None], 0.0)  # pit strip stays on the road plane
     w = smoothstep((beyond - shift) / rib["blend_m"])
     w = np.where(beyond <= 0, 0.0, w)
@@ -193,7 +248,7 @@ def build(section_name: str):
     Z = np.where(beyond <= 0, plane, Z)
 
     V = np.stack([E - e0, N - n0, Z - z0], axis=2).reshape(-1, 3)
-    UV = np.stack([(off2 - offs[0]) / road["uv_tile_m"], np.broadcast_to(st[:, None], (nst, ncols)) / road["uv_tile_m"]],
+    UV = np.stack([(off2 - off2[:, :1]) / road["uv_tile_m"], np.broadcast_to(st[:, None], (nst, ncols)) / road["uv_tile_m"]],
                   axis=2).reshape(-1, 2)
 
     obj = Obj()
@@ -221,16 +276,35 @@ def build(section_name: str):
     ys = np.arange(pn.min() - far["margin_m"], pn.max() + far["margin_m"] + g, g)
     GX, GY = np.meshgrid(xs, ys, indexing="ij")
     GZ = ground_height(GX.ravel(), GY.ravel())
-    d, _ = cKDTree(np.c_[pe, pn]).query(np.c_[GX.ravel(), GY.ravel()])
-    edge = half + side[-1]
-    GZ = GZ - far["sink_m"] * (1 - smoothstep((d - edge) / (2 * g)))  # tuck under the corridor edge
+    d, ci = cKDTree(np.c_[pe, pn]).query(np.c_[GX.ravel(), GY.ravel()])
+    edge = float(half.max()) + side[-1]
+    # Corridor edge on the grid point's own side of the road (it is squeezed inside tight bends).
+    left_side = (GX.ravel() - pe[ci]) * le[ci] + (GY.ravel() - pn[ci]) * ln[ci] > 0
+    local_edge = np.abs(np.where(left_side, off2[ci, -1], off2[ci, 0]))
+    GZ = GZ - far["sink_m"] * (1 - smoothstep((d - local_edge) / (2 * g)))  # tuck under the corridor edge
+    # A 30 m cell the road passes through would interpolate across the road and can stand above it.
+    # Keep those cells (no holes) but drop their corners below every road and corridor vertex inside them.
+    nx_, ny_ = len(xs) - 1, len(ys) - 1
+    Vg = np.stack([E, N, Z], axis=2)
+    ci_x = np.clip(((Vg[..., 0] - xs[0]) // g).astype(int), 0, nx_ - 1)
+    ci_y = np.clip(((Vg[..., 1] - ys[0]) // g).astype(int), 0, ny_ - 1)
+    cell_min = np.full((nx_, ny_), np.inf)
+    np.minimum.at(cell_min, (ci_x.ravel(), ci_y.ravel()), Vg[..., 2].ravel())
+    on_road = np.zeros((nx_, ny_), bool)
+    on_road[ci_x[:, c_road0:c_road1 + 1].ravel(), ci_y[:, c_road0:c_road1 + 1].ravel()] = True
+    cap = np.where(on_road, cell_min - 0.5, np.inf)
+    corner_cap = np.full((len(xs), len(ys)), np.inf)
+    for dx in (0, 1):
+        for dy in (0, 1):
+            corner_cap[dx:dx + nx_, dy:dy + ny_] = np.minimum(corner_cap[dx:dx + nx_, dy:dy + ny_], cap)
+    GZ = np.minimum(GZ, corner_cap.ravel())
     gv = np.c_[GX.ravel() - e0, GY.ravel() - n0, GZ - z0]
     guv = np.c_[GX.ravel(), GY.ravel()] / far["uv_tile_m"]
     ny = len(ys)
     gi, gj = np.meshgrid(np.arange(len(xs) - 1), np.arange(ny - 1), indexing="ij")
     a = (gi * ny + gj).ravel()
     gf = np.stack([a, a + ny, a + ny + 1, a + 1], axis=1)
-    keep = (d[gf] > edge - g * 0.25).any(axis=1)  # drop cells wholly inside the corridor
+    keep = (d[gf] > local_edge[gf] - g * 0.25).any(axis=1) | on_road.ravel()  # drop cells wholly under the corridor
     obj.add("Terrain_Far", "grass_terrain", gv, guv, gf[keep])
 
     # ---- timing gates: vertical planes across the road, named as the game requires
@@ -242,7 +316,8 @@ def build(section_name: str):
                 np.array([[0, 1, 2, 3]]))
 
     length = s1 - s0
-    gate("xfinish", s0 + sec["finish_m"], c_road0, c_road1)
+    fin = sec["finish_m"]
+    gate("xfinish", s0 + fin if fin >= 0 else s1 + fin, c_road0, c_road1)
     gate("xsector1", s0 + length / 3, c_road0, c_road1)
     gate("xsector2", s0 + 2 * length / 3, c_road0, c_road1)
     if pit:
@@ -250,6 +325,7 @@ def build(section_name: str):
         gate("xpitout", s0 + pit["start_m"] + pit["length_m"] - pit["taper_m"], c_road1, c_road1 + pit_cols)
 
     nfaces = obj.write(out / "track.obj", cfg["materials"])
+    write_scn_instances(out / "scn_instances.txt", [o[0] for o in obj.objects])
 
     with (out / "centreline.csv").open("w", newline="") as f:
         wr = csv.writer(f)
@@ -263,8 +339,10 @@ def build(section_name: str):
         "section": section_name, "length_m": round(float(length), 1), "stations": nst, "faces": int(nfaces),
         "origin_lat": round(lat0, 6), "origin_lon": round(lon0, 6), "origin_height_asl_m": round(z0, 2),
         "height_min_asl_m": round(float(zc.min()), 1), "height_max_asl_m": round(float(zc.max()), 1),
+        "road_width_m": [round(float(width.min()), 2), round(float(width.max()), 2)],
         "tightest_radius_m": round(float(min_radius), 1), "corridor_half_width_m": round(float(edge), 1),
-        "corridor_folds": bool(min_radius < edge),
+        "corridor_folds": bool(((room_l < side[-1] * 0.15) | (room_r < side[-1] * 0.15)).any()),
+        "corridor_squeezed_m": int(((fit_l < 0.98) | (fit_r < 0.98)).sum() * road["station_step_m"]),
         "height_source": "logged drives" if drive_cover > 0 else "open 30 m data",
         "drive_coverage_pct": round(100 * drive_cover, 1),
     }
@@ -277,7 +355,21 @@ def build(section_name: str):
     return info
 
 
-def drive_delta(path: Path, st: np.ndarray, z_open: np.ndarray, ecfg: dict):
+def write_scn_instances(path: Path, names: list[str]):
+    """One SCN Instance block per mesh, to paste into the track's .scn (replacing the example's objects).
+    Surfaces the car touches get collision and HAT (height) targets; timing gates are invisible."""
+    with path.open("w") as f:
+        f.write("// generated by pipeline/build_track.py: paste below the example track's View/Light blocks\n\n")
+        for n in names:
+            gate = n.startswith("x")
+            coll = "CollTarget=False HATTarget=False" if gate else "CollTarget=True HATTarget=True"
+            f.write(f"Instance={n}\n{{\n  Moveable=False\n  MeshFile={n}.gmt {coll}\n")
+            if gate:
+                f.write("  Render=False\n")
+            f.write("}\n\n")
+
+
+def drive_delta(path: Path, st: np.ndarray, z_open: np.ndarray, ecfg: dict, reverse_length=None):
     """Correction to add to the open-data profile, from data/road_profile.csv (see fuse_drives.py).
 
     Where drives do not reach, the correction fades to zero so the road rejoins the open-data profile.
@@ -286,6 +378,8 @@ def drive_delta(path: Path, st: np.ndarray, z_open: np.ndarray, ecfg: dict):
     ps = np.array([float(r["station_m"]) for r in rows])
     ph = np.array([float(r["height_m"]) for r in rows])
     pn = np.array([int(r["n_passes"]) for r in rows])
+    if reverse_length is not None:
+        ps, ph, pn = reverse_length - ps[::-1], ph[::-1], pn[::-1]
     keep = pn >= ecfg.get("min_passes", 1)
     ps, ph = ps[keep], ph[keep]
     if len(ps) < 2:
@@ -316,4 +410,10 @@ def preview(path, s, x, y, z, title):
 
 
 if __name__ == "__main__":
-    build(sys.argv[1] if len(sys.argv) > 1 else "pilot")
+    import argparse
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    ap = argparse.ArgumentParser()
+    ap.add_argument("section", nargs="?", default="pilot")
+    ap.add_argument("--config", default=None, help="course config (default config/course.yaml)")
+    a = ap.parse_args()
+    build(a.section, a.config)

@@ -36,6 +36,14 @@ The traced lap is 60.75 km against the official 60.72 km (+0.06 %).
 All settings (road width, mesh density, section limits) are in `config/course.yaml`.
 Getting the result into the game is described in `docs/windows-steps.md`.
 
+## Point-to-point tracks from your own drives
+
+Any logged road can be built as a point-to-point track: the drive picks the roads and gives the
+hills, the map gives the line. Courses like this live in `private/` (git-ignored) because they
+start and end at real places. See [docs/point-to-point.md](docs/point-to-point.md).
+
+Every script takes `--config <course.yaml>` (default `config/course.yaml`).
+
 ## Recording the course from a car
 
 `android-logger/` is an Android app that logs GNSS (phone, or an RTK receiver), motion sensors and
