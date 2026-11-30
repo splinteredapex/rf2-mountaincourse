@@ -77,6 +77,7 @@ class MainActivity : Activity() {
             }
         }
         prefs = Prefs(this)
+        AppLog.init(this)
 
         recBig = findViewById(R.id.recBig); recDetail = findViewById(R.id.recDetail)
         gnssBig = findViewById(R.id.gnssBig); gnssDetail = findViewById(R.id.gnssDetail)
@@ -90,6 +91,7 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.btnMark).setOnClickListener { mark() }
         findViewById<Button>(R.id.btnSessions).setOnClickListener { showRuns() }
         btnBtDevice.setOnClickListener { chooseBluetooth() }
+        findViewById<Button>(R.id.btnLog).setOnClickListener { shareLog() }
         findViewById<Button>(R.id.btnPerms).setOnClickListener { askPermissions(userAsked = true) }
         bindSettings()
     }
@@ -122,6 +124,7 @@ class MainActivity : Activity() {
             var used = 0
             for (i in 0 until status.satelliteCount) if (status.usedInFix(i)) used++
             pvUsed = used; pvInView = status.satelliteCount
+            AppLog.gnss("preview", status)
         }
     }
 
@@ -134,6 +137,41 @@ class MainActivity : Activity() {
             lm.registerGnssStatusCallback(pvStatus, ui)
             previewOn = true
         }
+    }
+
+    private fun locationSwitchedOn() =
+        runCatching { getSystemService(LocationManager::class.java).isLocationEnabled }.getOrDefault(true)
+
+    /** Tells a sky-view problem (few weak satellites) from an app problem (many strong ones, no fix). */
+    private fun searchHint(used: Int, seen: Int): String {
+        val best = "%.0f".format(Live.cn0Best)
+        return when {
+            seen == 0 -> "No satellites seen yet. If this lasts over a minute outdoors, tap Share app log."
+            seen < 8 || Live.cn0Best < 25f ->
+                "sats $used used / $seen seen, best signal $best dB-Hz.\nPoor sky view: go outside, away from buildings and trees."
+            else -> "sats $used used / $seen seen, best signal $best dB-Hz.\nGood signals: a fix normally follows within a minute. If not, tap Share app log."
+        }
+    }
+
+    private fun shareLog() {
+        toast("Preparing log…")
+        Thread {
+            try {
+                val f = AppLog.buildReport(this)
+                val uri = FileProvider.getUriForFile(this, "$packageName.files", f)
+                ui.post {
+                    val send = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        putExtra(Intent.EXTRA_SUBJECT, "Apex Logger log")
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    startActivity(Intent.createChooser(send, "Share app log"))
+                }
+            } catch (e: Exception) {
+                ui.post { toast("Could not build log: ${e.message}") }
+            }
+        }.start()
     }
 
     private fun stopPreview() {
@@ -237,6 +275,7 @@ class MainActivity : Activity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, results: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, results)
         requestInFlight = false
+        AppLog.i("Permission result $requestCode: " + permissions.zip(results.toList()).joinToString { "${it.first.substringAfterLast('.')}=${if (it.second == 0) "granted" else "denied"}" })
         when (requestCode) {
             REQ_LOCATION -> if (hasLocation()) askPermissions() else if (!shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION)) {
                 explain(
@@ -341,9 +380,12 @@ class MainActivity : Activity() {
             } else {
                 startPreview()
                 val pvAge = (SystemClock.elapsedRealtimeNanos() - pvFixNs) / 1e9
-                if (pvFixNs == 0L || pvAge > 5 || pvHAcc.isNaN()) {
+                if (!locationSwitchedOn()) {
+                    gnssBig.text = "Phone location is off"; gnssBig.setTextColor(bad)
+                    gnssDetail.text = "Swipe down and turn on Location."
+                } else if (pvFixNs == 0L || pvAge > 5 || pvHAcc.isNaN()) {
                     gnssBig.text = "Searching for satellites"; gnssBig.setTextColor(warn)
-                    gnssDetail.text = "sats $pvUsed used / $pvInView seen. Best outdoors with a clear sky."
+                    gnssDetail.text = searchHint(pvUsed, pvInView)
                 } else {
                     gnssBig.text = "±%.1f m".format(pvHAcc)
                     val ok = pvHAcc <= 5f
@@ -352,9 +394,12 @@ class MainActivity : Activity() {
                         "sats $pvUsed used / $pvInView seen"
                 }
             }
+        } else if (!locationSwitchedOn()) {
+            gnssBig.text = "Phone location is off"; gnssBig.setTextColor(bad)
+            gnssDetail.text = "Swipe down and turn on Location."
         } else if (Live.fixCount == 0L || age > 5) {
             gnssBig.text = "Searching"; gnssBig.setTextColor(warn)
-            gnssDetail.text = "sats ${Live.satsUsed}/${Live.satsInView}"
+            gnssDetail.text = searchHint(Live.satsUsed, Live.satsInView)
         } else {
             val h = Live.hAcc
             gnssBig.text = "±%.1f m horizontal".format(h)

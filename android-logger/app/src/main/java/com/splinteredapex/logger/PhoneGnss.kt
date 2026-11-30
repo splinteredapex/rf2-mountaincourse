@@ -41,6 +41,7 @@ class PhoneGnss(private val context: Context, private val session: Session) {
             for (i in 0 until status.satelliteCount) if (status.usedInFix(i)) used++
             Live.satsUsed = used
             Live.satsInView = status.satelliteCount
+            AppLog.gnss("rec", status)
         }
     }
 
@@ -59,6 +60,8 @@ class PhoneGnss(private val context: Context, private val session: Session) {
 
         if (Build.VERSION.SDK_INT >= 34) altConverter = runCatching { AltitudeConverter() }.getOrNull()
 
+        AppLog.i("PhoneGnss start: location on=${runCatching { lm.isLocationEnabled }.getOrNull()} " +
+            "gps provider=${runCatching { lm.isProviderEnabled(LocationManager.GPS_PROVIDER) }.getOrNull()}")
         lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0L, 0f, exec, locListener)
         lm.registerGnssStatusCallback(exec, statusCb)
         if (Build.VERSION.SDK_INT >= 31) {
@@ -86,6 +89,7 @@ class PhoneGnss(private val context: Context, private val session: Session) {
         }
         val tNs = loc.elapsedRealtimeNanos
         Live.utcOffsetMs = loc.time - tNs / 1_000_000L
+        if (Live.fixCount == 0L) AppLog.i("First fix: acc=${loc.accuracy} m sats=${Live.satsUsed}")
         Live.fixCount++
         Live.lastFixElapsedNs = tNs
         Live.hAcc = if (loc.hasAccuracy()) loc.accuracy else Float.NaN

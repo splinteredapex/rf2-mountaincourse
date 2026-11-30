@@ -39,6 +39,7 @@ class LoggerService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        AppLog.init(this)
         when (intent?.action) {
             ACTION_START -> startRun()
             ACTION_STOP -> stopRun()
@@ -68,6 +69,7 @@ class LoggerService : Service() {
             gnss = PhoneGnss(this, s).also { it.start() }
         } catch (e: Exception) {
             Live.lastError = "Phone GNSS: ${e.message}"
+            AppLog.i("Phone GNSS failed to start: ${android.util.Log.getStackTraceString(e)}")
         }
         sensors = MotionSensors(this, s).also { it.start() }
         if (prefs.source != ExternalSource.NONE) {
@@ -76,6 +78,7 @@ class LoggerService : Service() {
             if (prefs.ntripEnabled) ntrip = NtripClient(prefs, s) { ext.write(it) }.also { it.start() }
         }
         Live.recording = true
+        AppLog.i("Recording started: ${s.name}, source=${prefs.source}")
         logEvent("START", "")
         handler.postDelayed(flusher, 2000)
     }
@@ -83,6 +86,7 @@ class LoggerService : Service() {
     private fun stopRun() {
         val s = session ?: run { stopSelf(); return }
         logEvent("STOP", "")
+        AppLog.i("Recording stopped: ${s.name}, fixes=${Live.fixCount}, rawEpochs=${Live.rawEpochs}, MB=${Live.bytesWritten / 1_000_000}")
         Live.recording = false
         handler.removeCallbacks(flusher)
         runCatching { ntrip?.stop() }

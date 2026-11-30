@@ -19,6 +19,7 @@ object Live {
     @Volatile var speedMps = Float.NaN
     @Volatile var satsUsed = 0
     @Volatile var satsInView = 0
+    @Volatile var cn0Best = 0f
     @Volatile var rawEpochs = 0L
     @Volatile var rawSignals = 0
     @Volatile var rawCarrierValid = 0

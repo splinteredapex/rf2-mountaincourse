@@ -41,6 +41,7 @@ class NtripClient(
                 backoff = 2000L
             } catch (e: Exception) {
                 Live.ntripState = "Error: ${e.message ?: e.javaClass.simpleName}"
+                AppLog.i("NTRIP: ${Live.ntripState}")
             }
             runCatching { socket?.close() }
             if (!running) break

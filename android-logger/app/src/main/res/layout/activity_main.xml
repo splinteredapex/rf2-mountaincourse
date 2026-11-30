@@ -167,12 +167,23 @@
                 android:id="@+id/btnSessions"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
-                android:layout_marginBottom="24dp"
+                android:layout_marginBottom="8dp"
                 android:background="@drawable/btn_secondary"
                 android:text="Recorded runs: share or delete"
                 android:textAllCaps="false"
                 android:textColor="@color/text"
                 android:textSize="16sp" />
+
+            <Button
+                android:id="@+id/btnLog"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginBottom="24dp"
+                android:background="@android:color/transparent"
+                android:text="Share app log (for troubleshooting)"
+                android:textAllCaps="false"
+                android:textColor="@color/muted"
+                android:textSize="14sp" />
         </LinearLayout>
     </ScrollView>
 

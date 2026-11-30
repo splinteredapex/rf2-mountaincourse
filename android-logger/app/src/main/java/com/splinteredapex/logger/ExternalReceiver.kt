@@ -89,6 +89,7 @@ class ExternalReceiver(
                 }
             } catch (e: Exception) {
                 Live.extState = "Disconnected: ${e.message ?: e.javaClass.simpleName}"
+                AppLog.i("External receiver: ${Live.extState}")
             }
             out = null
             closer = null
