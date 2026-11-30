@@ -7,7 +7,8 @@ Records a drive of the course from your car, for the v2 "GPS-logged laps" build.
 1. On the phone, open **https://github.com/splinteredapex/rf2-mountaincourse/releases/tag/logger-latest**
    (sign in to GitHub if asked).
 2. Tap **SplinteredApex-Logger.apk**. When Chrome asks, allow it to install unknown apps.
-3. Open **Apex Logger**. Allow **Precise** location, notifications and nearby devices.
+3. Open **Apex Logger** and follow its prompts: Precise location, "Allow all the time", notifications,
+   and no battery optimisation. If you skip one, a "Permissions needed" card offers it again.
 4. Optional but recommended: Settings > System > Developer options > **Force full GNSS measurements** on.
    This keeps carrier phase running for post-processing. (Developer options: tap Build number 7 times.)
 
@@ -46,7 +47,7 @@ Every row has `t_ns`, one shared phone clock, so all files line up exactly.
 ## Driving checklist
 
 1. Mount the phone (and antenna) rigidly. Note where in **Run notes** (e.g. "antenna roof centre, phone windscreen").
-2. Start recording, wait until the GNSS card shows a fix (and **RTK FIXED** if using a receiver).
+2. Before starting, wait until Phone GNSS shows **±5 m or better** (green), then start recording. Check it shows a fix (and **RTK FIXED** if using a receiver).
 3. Drive at road-legal speeds. Tap **Mark point** at landmarks (start line, junctions) if useful.
 4. Stop recording. **Recorded runs > Share** sends the .zip to Google Drive or email.
 5. On the PC: `python pipeline/import_drive.py run_YYYYMMDD_HHMMSS.zip`

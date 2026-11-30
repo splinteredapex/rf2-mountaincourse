@@ -34,6 +34,30 @@
                 android:textSize="26sp"
                 android:textStyle="bold" />
 
+            <!-- Permissions: shown only while something is missing -->
+            <LinearLayout
+                android:id="@+id/permCard"
+                style="@style/Card"
+                android:visibility="gone">
+                <TextView style="@style/CardTitle" android:text="Permissions needed" android:textColor="@color/warn" />
+                <TextView
+                    android:id="@+id/permDetail"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="@color/text"
+                    android:textSize="15sp" />
+                <Button
+                    android:id="@+id/btnPerms"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/btn_secondary"
+                    android:text="Fix permissions"
+                    android:textAllCaps="false"
+                    android:textColor="@color/text" />
+            </LinearLayout>
+
             <!-- Recording -->
             <LinearLayout style="@style/Card">
                 <TextView style="@style/CardTitle" android:text="Recording" />

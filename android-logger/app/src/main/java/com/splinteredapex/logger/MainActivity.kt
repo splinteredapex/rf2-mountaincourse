@@ -10,6 +10,12 @@ import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.os.Build
+import android.location.GnssStatus
+import android.location.LocationListener
+import android.location.LocationManager
+import android.net.Uri
+import android.os.PowerManager
+import android.provider.Settings
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -84,18 +90,59 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.btnMark).setOnClickListener { mark() }
         findViewById<Button>(R.id.btnSessions).setOnClickListener { showRuns() }
         btnBtDevice.setOnClickListener { chooseBluetooth() }
+        findViewById<Button>(R.id.btnPerms).setOnClickListener { askPermissions(userAsked = true) }
         bindSettings()
-        askPermissions()
     }
 
     override fun onResume() {
         super.onResume()
         ui.post(tick)
+        askPermissions()
     }
 
     override fun onPause() {
         super.onPause()
         ui.removeCallbacks(tick)
+        stopPreview()
+    }
+
+    // ---------------- GNSS preview before recording ----------------
+
+    private var previewOn = false
+    private var pvFixNs = 0L
+    private var pvHAcc = Float.NaN
+    private var pvUsed = 0
+    private var pvInView = 0
+    private val pvListener = LocationListener { loc ->
+        pvFixNs = loc.elapsedRealtimeNanos
+        pvHAcc = if (loc.hasAccuracy()) loc.accuracy else Float.NaN
+    }
+    private val pvStatus = object : GnssStatus.Callback() {
+        override fun onSatelliteStatusChanged(status: GnssStatus) {
+            var used = 0
+            for (i in 0 until status.satelliteCount) if (status.usedInFix(i)) used++
+            pvUsed = used; pvInView = status.satelliteCount
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun startPreview() {
+        if (previewOn || !hasLocation()) return
+        val lm = getSystemService(LocationManager::class.java)
+        runCatching {
+            lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, pvListener, Looper.getMainLooper())
+            lm.registerGnssStatusCallback(pvStatus, ui)
+            previewOn = true
+        }
+    }
+
+    private fun stopPreview() {
+        if (!previewOn) return
+        val lm = getSystemService(LocationManager::class.java)
+        runCatching { lm.removeUpdates(pvListener) }
+        runCatching { lm.unregisterGnssStatusCallback(pvStatus) }
+        previewOn = false
+        pvFixNs = 0L
     }
 
     override fun onDestroy() {
@@ -105,12 +152,127 @@ class MainActivity : Activity() {
 
     // ---------------- Permissions ----------------
 
-    private fun askPermissions() {
-        val want = mutableListOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
-        if (Build.VERSION.SDK_INT >= 33) want += Manifest.permission.POST_NOTIFICATIONS
-        if (Build.VERSION.SDK_INT >= 31) want += Manifest.permission.BLUETOOTH_CONNECT
-        val missing = want.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
-        if (missing.isNotEmpty()) requestPermissions(missing.toTypedArray(), 1)
+    /**
+     * Walks through everything a reliable run needs, one step at a time:
+     * precise location (+ notifications) -> background location -> no battery optimisation.
+     * Steps Android won't grant from a dialog open the right settings screen after a short explanation.
+     */
+    // Each step is offered automatically once per app launch; "Fix permissions" or Start offers them again.
+    private var askedLocation = false
+    private var skippedBackground = false
+    private var skippedBattery = false
+    private var dialogOpen = false
+    private var requestInFlight = false
+
+    private fun granted(p: String) = checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
+    private fun hasCoarse() = granted(Manifest.permission.ACCESS_COARSE_LOCATION)
+    private fun hasBackground() = granted(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+    private fun hasNotifications() = Build.VERSION.SDK_INT < 33 || granted(Manifest.permission.POST_NOTIFICATIONS)
+    private fun batteryUnrestricted() =
+        getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
+
+    private fun askPermissions(userAsked: Boolean = false) {
+        if (dialogOpen || requestInFlight) return
+        if (userAsked) { askedLocation = false; skippedBackground = false; skippedBattery = false }
+
+        // 1. Location (and notifications, and Bluetooth if a Bluetooth receiver is chosen) in one system prompt
+        if (!hasLocation()) {
+            if (askedLocation) return
+            askedLocation = true
+            if (hasCoarse()) {
+                explain(
+                    "Turn on Precise location",
+                    "Only approximate location is allowed, which is accurate to about 2 km. On the next screen tap " +
+                        "Permissions > Location and switch on \"Use precise location\"."
+                ) { openAppSettings() }
+                return
+            }
+            val want = mutableListOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+            if (Build.VERSION.SDK_INT >= 33) want += Manifest.permission.POST_NOTIFICATIONS
+            if (Build.VERSION.SDK_INT >= 31 && prefs.source == ExternalSource.BLUETOOTH) want += Manifest.permission.BLUETOOTH_CONNECT
+            requestInFlight = true
+            requestPermissions(want.toTypedArray(), REQ_LOCATION)
+            return
+        }
+        // 2. Background location: Android only offers "Allow all the time" on its settings screen
+        if (!hasBackground() && !skippedBackground) {
+            explain(
+                "Keep logging with the screen off",
+                "Choose \"Allow all the time\" on the next screen, so the run keeps recording if the phone locks.",
+                onSkip = { skippedBackground = true; askPermissions() }
+            ) {
+                skippedBackground = true
+                requestInFlight = true
+                requestPermissions(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION), REQ_BACKGROUND)
+            }
+            return
+        }
+        // 3. Battery optimisation can stop GPS logging on long runs
+        if (!batteryUnrestricted() && !skippedBattery) {
+            explain(
+                "Don't let Android pause the logger",
+                "Tap Allow on the next screen so battery saving can't stop a run part way round the course.",
+                onSkip = { skippedBattery = true }
+            ) {
+                skippedBattery = true
+                runCatching {
+                    startActivity(
+                        Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))
+                    )
+                }.onFailure { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+            }
+            return
+        }
+        // 4. Notifications: refused once means the dialog won't show again, so offer settings
+        if (!hasNotifications() && userAsked) {
+            explain(
+                "Allow notifications",
+                "The recording notification shows the logger is running. On the next screen switch notifications on."
+            ) {
+                startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+            }
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, results: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, results)
+        requestInFlight = false
+        when (requestCode) {
+            REQ_LOCATION -> if (hasLocation()) askPermissions() else if (!shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION)) {
+                explain(
+                    "Location is required",
+                    "The logger can't record without precise location. On the next screen tap Permissions > Location, " +
+                        "choose \"Allow all the time\" and switch on \"Use precise location\"."
+                ) { openAppSettings() }
+            }
+            REQ_BACKGROUND -> askPermissions()
+        }
+    }
+
+    private fun explain(title: String, message: String, onSkip: (() -> Unit)? = null, onGo: () -> Unit) {
+        dialogOpen = true
+        AlertDialog.Builder(this)
+            .setTitle(title)
+            .setMessage(message)
+            .setPositiveButton("Continue") { _, _ -> dialogOpen = false; onGo() }
+            .setNegativeButton("Not now") { _, _ -> dialogOpen = false; onSkip?.invoke() }
+            .setOnDismissListener { dialogOpen = false }
+            .show()
+    }
+
+    private fun openAppSettings() {
+        startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+    }
+
+    private fun refreshPermissions() {
+        val missing = mutableListOf<String>()
+        if (!hasLocation()) missing += if (hasCoarse()) "• Precise location is off" else "• Location not allowed"
+        if (!hasBackground()) missing += "• Location is not \"Allow all the time\""
+        if (!batteryUnrestricted()) missing += "• Battery optimisation may pause logging"
+        if (!hasNotifications()) missing += "• Notifications are off"
+        val card = findViewById<View>(R.id.permCard)
+        card.visibility = if (missing.isEmpty() || Live.recording) View.GONE else View.VISIBLE
+        findViewById<TextView>(R.id.permDetail).text = missing.joinToString("\n")
     }
 
     private fun hasLocation() = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
@@ -127,8 +289,7 @@ class MainActivity : Activity() {
             return
         }
         if (!hasLocation()) {
-            Toast.makeText(this, "Location permission is needed. Allow \"Precise\" location.", Toast.LENGTH_LONG).show()
-            askPermissions()
+            askPermissions(userAsked = true)
             return
         }
         saveSettings()
@@ -151,6 +312,8 @@ class MainActivity : Activity() {
 
     private fun refresh() {
         val rec = Live.recording
+        if (rec) stopPreview()
+        refreshPermissions()
         btnRecord.text = if (rec) "Stop recording" else "Start recording"
         settingsBox.alpha = if (rec) 0.4f else 1f
         setEnabledDeep(settingsBox, !rec)
@@ -172,7 +335,23 @@ class MainActivity : Activity() {
         // Phone GNSS
         val age = (SystemClock.elapsedRealtimeNanos() - Live.lastFixElapsedNs) / 1e9
         if (!rec) {
-            gnssBig.text = "Idle"; gnssBig.setTextColor(text); gnssDetail.text = ""
+            if (!hasLocation()) {
+                stopPreview()
+                gnssBig.text = "No location permission"; gnssBig.setTextColor(bad); gnssDetail.text = ""
+            } else {
+                startPreview()
+                val pvAge = (SystemClock.elapsedRealtimeNanos() - pvFixNs) / 1e9
+                if (pvFixNs == 0L || pvAge > 5 || pvHAcc.isNaN()) {
+                    gnssBig.text = "Searching for satellites"; gnssBig.setTextColor(warn)
+                    gnssDetail.text = "sats $pvUsed used / $pvInView seen. Best outdoors with a clear sky."
+                } else {
+                    gnssBig.text = "±%.1f m".format(pvHAcc)
+                    val ok = pvHAcc <= 5f
+                    gnssBig.setTextColor(if (ok) good else if (pvHAcc <= 10f) warn else bad)
+                    gnssDetail.text = (if (ok) "Ready to record. " else "Wait for ±5 m or better. ") +
+                        "sats $pvUsed used / $pvInView seen"
+                }
+            }
         } else if (Live.fixCount == 0L || age > 5) {
             gnssBig.text = "Searching"; gnssBig.setTextColor(warn)
             gnssDetail.text = "sats ${Live.satsUsed}/${Live.satsInView}"
@@ -361,4 +540,9 @@ class MainActivity : Activity() {
     private fun dirSize(d: File): Long = d.listFiles()?.sumOf { it.length() } ?: 0L
 
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
+
+    companion object {
+        private const val REQ_LOCATION = 1
+        private const val REQ_BACKGROUND = 3
+    }
 }
