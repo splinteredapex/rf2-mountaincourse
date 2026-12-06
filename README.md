@@ -44,6 +44,9 @@ start and end at real places. See [docs/point-to-point.md](docs/point-to-point.m
 
 Every script takes `--config <course.yaml>` (default `config/course.yaml`).
 
+A `scenery:` block in the config adds an automatic scenery layer from OpenStreetMap: buildings,
+ground types, pavements, walls, hedges, trees, side roads and street furniture. See [docs/scenery.md](docs/scenery.md).
+
 ## Recording the course from a car
 
 `android-logger/` is an Android app that logs GNSS (phone, or an RTK receiver), motion sensors and

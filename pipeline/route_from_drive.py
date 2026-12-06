@@ -1,6 +1,6 @@
 """Trace a point-to-point road from a logged drive: the drive picks the roads, the map gives the line.
 
-    python pipeline/route_from_drive.py --config private/commute/course.yaml
+    python pipeline/route_from_drive.py --config private/my-road/course.yaml
 
 Phone GPS is only good to about 5 to 10 m sideways, so it is never used as the road line itself.
 Instead every map road is costed by how far it strays from the logged trace, and the cheapest path

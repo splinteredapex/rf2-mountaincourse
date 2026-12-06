@@ -38,7 +38,7 @@ TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
 DRIVE_DEFAULTS = dict(station_step_m=2.0, max_lateral_m=15, max_h_acc_m=20, min_speed_mps=2.0, max_gap_s=5,
                       max_station_jump_m=150, min_pass_m=200, max_fill_m=40, baro_rate_hz=10,
                       gps_level_window_s=180, drift_wavelength_m=600, iterations=6, outlier_floor_m=1.0,
-                      final_smooth_m=6, rtk_weight=25)
+                      final_smooth_m=6, rtk_weight=25, baro_speed_k=0.018)
 
 
 # ----------------------------------------------------------------------------- helpers
@@ -87,6 +87,13 @@ def baro_height(run_dir: Path, fixes: pd.DataFrame, cfg: dict):
     b = b.groupby(b["t_ns"] // step, sort=True).agg(t_ns=("t_ns", "mean"), x=("x", "median"))
     t = b["t_ns"].to_numpy(dtype=float)
     h = 44330.0 * (1.0 - (b["x"].to_numpy() / 1013.25) ** (1 / 5.255))
+    # Cabin pressure falls with speed (the body sits in low-pressure airflow), so the barometer reads high
+    # when fast: about k * v^2 metres. k = -Cp / (2 g); measured k ~ 0.018 on a Pixel 8a in a hatchback
+    # (Cp ~ -0.35). Without this, fast stretches come out several metres too high.
+    k = cfg.get("baro_speed_k", 0.0)
+    if k and "speed_mps" in fixes:
+        v = np.interp(t, fixes["t_ns"].to_numpy(dtype=float), fixes["speed_mps"].fillna(0).to_numpy(dtype=float))
+        h = h - k * v ** 2
     g = fixes.dropna(subset=["h_ellipsoid_m"])
     if len(g) < 10:
         return None
@@ -203,7 +210,8 @@ def main(argv=None):
 
     # Shift onto the open elevation model's datum (also removes the ellipsoid/sea-level difference).
     from build_track import Dem
-    dem = Dem(root / cfg_all["data"]["dem"], cfg_all["elevation"]["dem_smooth_px"])
+    dem = Dem(root / cfg_all["data"]["dem"], cfg_all["elevation"]["dem_smooth_px"],
+              cfg_all["elevation"].get("ground_opening_px", 0))
     cl_at = np.searchsorted(cl.s, grid).clip(0, len(cl.s) - 1)
     dem_prof = gaussian_filter1d(dem.at(cl.e[cl_at], cl.n[cl_at]), cfg_all["elevation"]["profile_smooth_m"] / step, mode="nearest")
     cov = ~np.isnan(H)

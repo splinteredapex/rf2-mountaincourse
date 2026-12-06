@@ -33,10 +33,16 @@ TO_LONLAT = Transformer.from_crs("EPSG:27700", "EPSG:4326", always_xy=True)
 class Dem:
     """Open elevation model, lightly smoothed. Swap this class out for LiDAR later."""
 
-    def __init__(self, path: Path, smooth_px: float):
+    def __init__(self, path: Path, smooth_px: float, opening_px: int = 0):
         with rasterio.open(path) as src:
-            self.z = gaussian_filter(src.read(1).astype("float64"), smooth_px)
+            z = src.read(1).astype("float64")
             self.inv = ~src.transform
+        if opening_px:
+            # The open model is a surface model (treetops, roofs). A grey opening removes features narrower
+            # than the window, a common cheap approximation of bare ground.
+            from scipy.ndimage import grey_opening
+            z = grey_opening(z, size=(opening_px, opening_px))
+        self.z = gaussian_filter(z, smooth_px)
 
     def at(self, e: np.ndarray, n: np.ndarray) -> np.ndarray:
         lon, lat = TO_LONLAT.transform(e, n)
@@ -175,7 +181,7 @@ def build(section_name: str, config=None):
     le, ln = -tn, te  # unit vector pointing left of travel
     width = road_width(st, s_all, cls_all, road)
 
-    dem = Dem(root / cfg["data"]["dem"], cfg["elevation"]["dem_smooth_px"])
+    dem = Dem(root / cfg["data"]["dem"], cfg["elevation"]["dem_smooth_px"], cfg["elevation"].get("ground_opening_px", 0))
 
     # Road height profile: the only place the road's undulation comes from.
     def road_profile():
@@ -242,10 +248,26 @@ def build(section_name: str, config=None):
     w = smoothstep((beyond - shift) / rib["blend_m"])
     w = np.where(beyond <= 0, 0.0, w)
     ground = ground_height(E.ravel(), N.ravel()).reshape(nst, ncols)
+    # The open elevation model is a surface model: in woods and towns it is the tops of trees and roofs.
+    # Beside the road, keep the ground within a bank slope of the road (elevation.max_bank_slope), so the
+    # verge does not climb to treetop height.
+    bank = cfg["elevation"].get("max_bank_slope")
+    if bank:
+        lim = bank * np.clip(beyond, 0, None) + 0.3
+        ground = zc[:, None] + np.clip(ground - zc[:, None], -lim, lim)
     # Carry the drive correction into the ground beside the road, fading out across the corridor.
     ground = ground + delta[:, None] * (1 - smoothstep(beyond / side[-1]))
     Z = plane * (1 - w) + (ground - rib["verge_drop_m"] * np.minimum(w * 4, 1.0)) * w
     Z = np.where(beyond <= 0, plane, Z)
+
+    # ---- optional scenery from open map data: pavements change the corridor heights, so it comes first
+    scn = None
+    if cfg.get("scenery"):
+        from scenery import Scenery
+        pit_rows = pit_shift > 0 if pit else None
+        scn = Scenery(cfg, root, pe, pn, te, tn, half, st, pit_rows)
+        scn.pavements()
+        Z = Z + scn.kerb_raise(off2, h2, side)
 
     V = np.stack([E - e0, N - n0, Z - z0], axis=2).reshape(-1, 3)
     UV = np.stack([(off2 - off2[:, :1]) / road["uv_tile_m"], np.broadcast_to(st[:, None], (nst, ncols)) / road["uv_tile_m"]],
@@ -256,10 +278,34 @@ def build(section_name: str, config=None):
     pit_cols = 0
     if pit:
         pit_cols = int(np.searchsorted(side, pit["width_m"] + 1e-6))  # ribbon columns the strip covers
+    def add_ground(name, default, verts, uvs, faces, beyond_of=None):
+        """Add faces, split by ground material when scenery is on."""
+        if scn is None or not len(faces):
+            obj.add(name, default, verts, uvs, faces)
+            return
+        cen = verts[faces].mean(axis=1)
+        e_, n_ = cen[:, 0] + e0, cen[:, 1] + n0
+        if beyond_of is not None:
+            ba, bb, left_side, rows_ = beyond_of(faces)
+            mats = scn.face_material(ba, bb, left_side, rows_, default, e_, n_)
+        else:
+            mats = scn.classify(e_, n_, default)
+        for m in np.unique(mats):
+            sel = mats == m
+            obj.add(name if m == default else f"{name}_{m}", m, verts, uvs, faces[sel])
+
+    beyond_flat = beyond.ravel()
+
+    def beyond_right(faces):
+        return beyond_flat[faces[:, 0]], beyond_flat[faces[:, 3]], False, faces[:, 0] // ncols
+
+    def beyond_left(faces):
+        return beyond_flat[faces[:, 0]], beyond_flat[faces[:, 3]], True, faces[:, 0] // ncols
+
     for k, r0 in enumerate(range(0, nst - 1, chunk)):
         rows = range(r0, min(r0 + chunk, nst - 1))
         obj.add(f"RaceSurface_{k + 1:03d}", "road_asphalt", V, UV, grid_faces(rows, range(c_road0, c_road1), ncols))
-        obj.add(f"VergeR_{k + 1:03d}", "grass_verge", V, UV, grid_faces(rows, range(0, c_road0), ncols))
+        add_ground(f"VergeR_{k + 1:03d}", "grass_verge", V, UV, grid_faces(rows, range(0, c_road0), ncols), beyond_right)
         left = grid_faces(rows, range(c_road1, ncols - 1), ncols)
         if pit:
             col = (left[:, 0] % ncols) - c_road1
@@ -268,44 +314,75 @@ def build(section_name: str, config=None):
             if in_pit.any():
                 obj.add(f"PitLane_{k + 1:03d}", "road_pitlane", V, UV, left[in_pit])
             left = left[~in_pit]
-        obj.add(f"VergeL_{k + 1:03d}", "grass_verge", V, UV, left)
+        add_ground(f"VergeL_{k + 1:03d}", "grass_verge", V, UV, left, beyond_left)
 
-    # ---- far terrain: plain grid from the elevation model, with the road corridor cut out
+    # ---- far terrain: grid from the elevation model, with the road corridor cut out. Coarse cells
+    # (far_terrain.grid_m) are subdivided to near_grid_m within near_m of the road, so the ground beside the
+    # corridor follows the corridor edge instead of a 30 m facet. Coarse cell edges stay straight lines
+    # (their mid nodes are interpolated), so the two resolutions meet without cracks.
     g = far["grid_m"]
+    f = max(1, int(round(g / far.get("near_grid_m", g))))
+    gs = g / f
     xs = np.arange(pe.min() - far["margin_m"], pe.max() + far["margin_m"] + g, g)
     ys = np.arange(pn.min() - far["margin_m"], pn.max() + far["margin_m"] + g, g)
-    GX, GY = np.meshgrid(xs, ys, indexing="ij")
+    nx_, ny_ = len(xs) - 1, len(ys) - 1
+    xf, yf = xs[0] + np.arange(nx_ * f + 1) * gs, ys[0] + np.arange(ny_ * f + 1) * gs
+    nxf, nyf = len(xf), len(yf)
+    GX, GY = np.meshgrid(xf, yf, indexing="ij")
     GZ = ground_height(GX.ravel(), GY.ravel())
     d, ci = cKDTree(np.c_[pe, pn]).query(np.c_[GX.ravel(), GY.ravel()])
     edge = float(half.max()) + side[-1]
     # Corridor edge on the grid point's own side of the road (it is squeezed inside tight bends).
     left_side = (GX.ravel() - pe[ci]) * le[ci] + (GY.ravel() - pn[ci]) * ln[ci] > 0
     local_edge = np.abs(np.where(left_side, off2[ci, -1], off2[ci, 0]))
+    if bank:  # same bank limit as the corridor, so the two meet at the corridor edge
+        lim = bank * np.clip(d - half[ci], 0, None) + 0.3
+        GZ = zc[ci] + np.clip(GZ - zc[ci], -lim, lim)
     GZ = GZ - far["sink_m"] * (1 - smoothstep((d - local_edge) / (2 * g)))  # tuck under the corridor edge
-    # A 30 m cell the road passes through would interpolate across the road and can stand above it.
-    # Keep those cells (no holes) but drop their corners below every road and corridor vertex inside them.
-    nx_, ny_ = len(xs) - 1, len(ys) - 1
-    Vg = np.stack([E, N, Z], axis=2)
-    ci_x = np.clip(((Vg[..., 0] - xs[0]) // g).astype(int), 0, nx_ - 1)
-    ci_y = np.clip(((Vg[..., 1] - ys[0]) // g).astype(int), 0, ny_ - 1)
-    cell_min = np.full((nx_, ny_), np.inf)
-    np.minimum.at(cell_min, (ci_x.ravel(), ci_y.ravel()), Vg[..., 2].ravel())
-    on_road = np.zeros((nx_, ny_), bool)
-    on_road[ci_x[:, c_road0:c_road1 + 1].ravel(), ci_y[:, c_road0:c_road1 + 1].ravel()] = True
-    cap = np.where(on_road, cell_min - 0.5, np.inf)
-    corner_cap = np.full((len(xs), len(ys)), np.inf)
-    for dx in (0, 1):
-        for dy in (0, 1):
-            corner_cap[dx:dx + nx_, dy:dy + ny_] = np.minimum(corner_cap[dx:dx + nx_, dy:dy + ny_], cap)
-    GZ = np.minimum(GZ, corner_cap.ravel())
+    G = GZ.reshape(nxf, nyf)
+
+    cx, cy = np.meshgrid(xs[:-1] + g / 2, ys[:-1] + g / 2, indexing="ij")
+    cd, _ = cKDTree(np.c_[pe, pn]).query(np.c_[cx.ravel(), cy.ravel()])
+    fine = (cd.reshape(nx_, ny_) < far.get("near_m", 0.0)) if f > 1 else np.zeros((nx_, ny_), bool)
+
+    def straight_coarse_edges(G):
+        if f == 1:
+            return G
+        I, J = np.where(~fine)
+        for k in range(1, f):
+            t = k / f
+            for (ia, ja, ib, jb, di, dj) in ((0, 0, 1, 0, k, 0), (0, 1, 1, 1, k, f), (0, 0, 0, 1, 0, k), (1, 0, 1, 1, f, k)):
+                a_ = G[(I + ia) * f, (J + ja) * f]
+                b_ = G[(I + ib) * f, (J + jb) * f]
+                G[I * f + di, J * f + dj] = a_ * (1 - t) + b_ * t
+        return G
+
+    G = straight_coarse_edges(G)
+    # Lower the grid just enough that the triangulated terrain stays below every corridor vertex
+    # (0.4 m under the road, 0.15 m under the verge), so it never shows through.
+    G = lower_terrain(G, xf, yf, E.ravel(), N.ravel(), Z.ravel(), np.where((beyond <= 0).ravel(), 0.4, 0.15))
+    G = straight_coarse_edges(G)
+    GZ = G.ravel()
     gv = np.c_[GX.ravel() - e0, GY.ravel() - n0, GZ - z0]
     guv = np.c_[GX.ravel(), GY.ravel()] / far["uv_tile_m"]
-    ny = len(ys)
-    gi, gj = np.meshgrid(np.arange(len(xs) - 1), np.arange(ny - 1), indexing="ij")
-    a = (gi * ny + gj).ravel()
-    gf = np.stack([a, a + ny, a + ny + 1, a + 1], axis=1)
-    keep = (d[gf] > local_edge[gf] - g * 0.25).any(axis=1) | on_road.ravel()  # drop cells wholly under the corridor
-    obj.add("Terrain_Far", "grass_terrain", gv, guv, gf[keep])
+    node = lambda i_, j_: i_ * nyf + j_  # noqa: E731
+    quads = []
+    I, J = np.where(fine)
+    for a_ in range(f):
+        for b_ in range(f):
+            i_, j_ = I * f + a_, J * f + b_
+            quads.append(np.stack([node(i_, j_), node(i_ + 1, j_), node(i_ + 1, j_ + 1), node(i_, j_ + 1)], 1))
+    I, J = np.where(~fine)
+    quads.append(np.stack([node(I * f, J * f), node(I * f + f, J * f), node(I * f + f, J * f + f), node(I * f, J * f + f)], 1))
+    q = np.concatenate(quads)
+    size = np.abs(GX.ravel()[q[:, 2]] - GX.ravel()[q[:, 0]])
+    keep = (d[q] > local_edge[q] - size[:, None] * 0.5).any(axis=1)  # drop cells wholly under the corridor
+    q = q[keep]
+    # Written as explicit triangles (split on the same diagonal Surface.terrain assumes), so objects placed on
+    # the terrain by the scenery layer sit exactly on it whatever the importer does with quads.
+    tris = np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]])
+    add_ground("Terrain_Far", "grass_terrain", gv, guv, tris)
+    terrain_grid = dict(xf=xf, yf=yf, G=G, f=f, fine=fine, g=g)
 
     # ---- timing gates: vertical planes across the road, named as the game requires
     def gate(name, station_m, c0, c1, material="gate"):
@@ -324,8 +401,24 @@ def build(section_name: str, config=None):
         gate("xpitin", s0 + pit["start_m"] + pit["taper_m"], c_road1, c_road1 + pit_cols)
         gate("xpitout", s0 + pit["start_m"] + pit["length_m"] - pit["taper_m"], c_road1, c_road1 + pit_cols)
 
-    nfaces = obj.write(out / "track.obj", cfg["materials"])
+    if scn is not None:
+        from scenery import COLOURS
+        materials = {**COLOURS, **cfg["materials"]}
+    else:
+        materials = cfg["materials"]
+    nfaces = obj.write(out / "track.obj", materials)
     write_scn_instances(out / "scn_instances.txt", [o[0] for o in obj.objects])
+
+    scenery_info = {}
+    if scn is not None:
+        from scenery import Surface, write_obj, write_scn
+        surface = Surface(pe, pn, te, tn, off2, Z, terrain_grid)
+        chunk_tree = cKDTree(np.c_[pe, pn])
+        chunk_of = lambda e_, n_: int(chunk_tree.query([e_, n_])[1] // chunk) + 1  # noqa: E731
+        lay = scn.build(surface, chunk_of, (e0, n0, z0), out)
+        names, sfaces = write_obj(out / "scenery.obj", lay, materials)
+        write_scn(out / "scn_scenery.txt", names)
+        scenery_info = {**scn.stats, "scenery_objects": len(names), "scenery_faces": sfaces}
 
     with (out / "centreline.csv").open("w", newline="") as f:
         wr = csv.writer(f)
@@ -345,6 +438,7 @@ def build(section_name: str, config=None):
         "corridor_squeezed_m": int(((fit_l < 0.98) | (fit_r < 0.98)).sum() * road["station_step_m"]),
         "height_source": "logged drives" if drive_cover > 0 else "open 30 m data",
         "drive_coverage_pct": round(100 * drive_cover, 1),
+        **scenery_info,
     }
     (out / "build_info.yaml").write_text(yaml.safe_dump(info, sort_keys=False))
     preview(out / "preview.png", st - s0, pe - e0, pn - n0, zc, section_name)
@@ -353,6 +447,34 @@ def build(section_name: str, config=None):
     if info["corridor_folds"]:
         print("  WARNING: a bend is tighter than the corridor width; the verge mesh overlaps itself there.")
     return info
+
+
+def lower_terrain(G, xs, ys, pe, pn, pz, margin, iterations=30):
+    """Lower grid corners until the triangulated terrain (diagonal (i,j)-(i+1,j+1)) lies at least `margin`
+    below each point (pe, pn, pz). Minimal-norm correction per offending point, repeated."""
+    g = xs[1] - xs[0]
+    fx = np.clip((pe - xs[0]) / g, 0, len(xs) - 1.001)
+    fy = np.clip((pn - ys[0]) / g, 0, len(ys) - 1.001)
+    i, j = fx.astype(int), fy.astype(int)
+    u, v = fx - i, fy - j
+    upper = u >= v
+    # corner indices and barycentric weights of the triangle holding each point
+    c1 = np.where(upper, 1, 0)  # second corner: (i+1, j) or (i, j+1)
+    ci = np.stack([i, i + c1, i + 1], 1)
+    cj = np.stack([j, j + 1 - c1, j + 1], 1)
+    w = np.where(upper[:, None], np.stack([1 - u, u - v, v], 1), np.stack([1 - v, v - u, u], 1))
+    G = G.copy()
+    for _ in range(iterations):
+        t = (G[ci, cj] * w).sum(1)
+        excess = t - (pz - margin)
+        bad = excess > 1e-3
+        if not bad.any():
+            break
+        k = w[bad] * (excess[bad] / (w[bad] ** 2).sum(1))[:, None]
+        drop = np.zeros_like(G)
+        np.maximum.at(drop, (ci[bad].ravel(), cj[bad].ravel()), k.ravel())
+        G -= drop
+    return G
 
 
 def write_scn_instances(path: Path, names: list[str]):

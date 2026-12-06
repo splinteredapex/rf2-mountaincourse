@@ -32,6 +32,24 @@ def roads():
     print(f"roads: {t.num_rows} segments")
 
 
+# Scenery layers (all OSM-derived via Overture except land_cover, which is ESA WorldCover, CC BY 4.0).
+SCENERY = [("buildings", "building"), ("base", "land_use"), ("base", "land_cover"), ("base", "water"),
+           ("base", "infrastructure"), ("base", "land")]
+
+
+def scenery():
+    fs = pafs.S3FileSystem(anonymous=True, region="us-west-2")
+    x0, y0, x1, y1 = BBOX
+    for theme, typ in SCENERY:
+        d = ds.dataset(f"overturemaps-us-west-2/release/{OVERTURE_RELEASE}/theme={theme}/type={typ}/",
+                       filesystem=fs, format="parquet")
+        f = ((pc.field("bbox", "xmin") < x1) & (pc.field("bbox", "xmax") > x0)
+             & (pc.field("bbox", "ymin") < y1) & (pc.field("bbox", "ymax") > y0))
+        t = d.to_table(filter=f)
+        pq.write_table(t, RAW / f"iom_{typ}.parquet")
+        print(f"{typ}: {t.num_rows} features")
+
+
 def dem():
     out = RAW / f"{DEM}.tif"
     urllib.request.urlretrieve(f"https://copernicus-dem-30m.s3.amazonaws.com/{DEM}/{DEM}.tif", out)
@@ -42,3 +60,4 @@ if __name__ == "__main__":
     RAW.mkdir(parents=True, exist_ok=True)
     roads()
     dem()
+    scenery()
