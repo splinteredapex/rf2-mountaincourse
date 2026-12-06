@@ -560,8 +560,8 @@ class Scenery:
                     ed = edge_dist(surface, self.half, d)
                     if ed.min() > 3.0:
                         continue                           # does not meet the course
-                    if (ed < 0).mean() > 0.6:
-                        continue                           # runs along under the course
+                    if (ed < 0).mean() > 0.6 or np.median(ed) < 6.0:
+                        continue                           # runs along beside or under the course (slip, parallel lane)
                     self._ribbon(lay, d, ed, SIDE_ROAD_WIDTH[cls], surface, P)
                     n += 1
         return n
