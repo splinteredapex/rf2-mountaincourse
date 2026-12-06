@@ -276,7 +276,7 @@ class Scenery:
         gap = max(1, int(30 / step))
         for k in range(2):
             pav[:, k] = binary_closing(pav[:, k], np.ones(gap)) & binary_opening(pav[:, k], np.ones(gap))
-        pav[self.pit_rows, 0] = False
+        pav[self.pit_rows, getattr(self, "pit_side", 0)] = False   # 0 = left, 1 = right
         self.pav = pav
         self.stats["pavement_km"] = round(float(pav.sum() * step / 1000), 2)
         return pav

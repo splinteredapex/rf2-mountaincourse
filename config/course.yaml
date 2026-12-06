@@ -13,7 +13,7 @@ route:
   closed: true
   off_route_penalty: 25        # cost multiplier for roads that are not on the preferred list
   preferred_refs: [A1, A2, A3, A18]
-  preferred_names: []
+  preferred_names: ["Governor's Bridge"]   # the old-road dip the races use, mapped as a service road
   # Rough coordinates are fine: each waypoint snaps to the nearest preferred road.
   waypoints:
     - {name: Grandstand,        lat: 54.1670, lon: -4.4790}
@@ -25,17 +25,29 @@ route:
     - {name: Ramsey,            lat: 54.3225, lon: -4.3850}
     - {name: Bungalow,          lat: 54.2510, lon: -4.4630}
     - {name: Creg-ny-Baa,       lat: 54.2040, lon: -4.4680}
-  # Known gap: the route follows the modern junction at Governor's Bridge, not the old-road dip the races use.
+    - {name: Governor's Dip,    lat: 54.17203, lon: -4.46880}
 
 elevation:
   dem_smooth_px: 1.0           # blur of the 30 m elevation grid, in cells
   profile_smooth_m: 100        # heavy, because the open data includes treetops and roofs
+  ground_opening_px: 3         # strip trees and roofs narrower than ~90 m from the surface model
+  max_bank_slope: 0.5          # ground beside the road rises or falls at most 1 in 2
   use_drive_profile: true      # use data/road_profile.csv (logged drives) where it exists
   min_passes: 1                # ignore stretches driven fewer times than this
   drive_fade_m: 200            # distance over which the road rejoins open data beyond the drives
 
 road:
-  width_m: 7.0                 # placeholder until measured from video or logged laps
+  width_m: 7.0                 # fallback; placeholder until traced or measured
+  width_by_class:              # typical carriageway widths by map road class
+    trunk: 7.3
+    primary: 7.0
+    secondary: 6.5
+    tertiary: 6.0
+    unclassified: 5.5
+    residential: 5.5
+    service: 5.0
+  width_blend_m: 60
+  min_radius_m: 9              # map junction corners are sharp vertices; open them to a drivable line
   lateral_quads: 8             # mesh columns across the road (about 0.9 m each)
   station_step_m: 1.0          # mesh rows along the road
   crossfall: 0.025             # 2.5 % fall from the crown to each edge
@@ -44,8 +56,8 @@ road:
   uv_tile_m: 4.0
 
 corridor:                      # ground strip either side of the road, blended into the terrain
-  offsets_m: [0.5, 2, 5, 9, 14, 22, 32, 45]   # distances beyond the road edge
-  blend_m: 12                  # distance over which road height blends to terrain height
+  offsets_m: [0.05, 0.5, 2, 5, 9, 14, 22, 32]   # distances beyond the road edge; 0.05 = kerb face
+  blend_m: 10                  # distance over which road height blends to terrain height
   verge_drop_m: 0.0
 
 drives:                        # fusing logged runs into a road profile (pipeline/fuse_drives.py)
@@ -67,7 +79,11 @@ drives:                        # fusing logged runs into a road profile (pipelin
 
 far_terrain:
   grid_m: 30
+  near_grid_m: 10              # finer ground within near_m of the road
+  near_m: 200
   margin_m: 600
+  max_distance_m: 1500         # full lap only: no terrain further than this from the road (horizon comes later)
+  split_m: 1000                # full lap only: terrain is cut into objects of this length of road
   sink_m: 0.5
   uv_tile_m: 20.0
 
@@ -78,7 +94,18 @@ materials:                     # preview colours only; real materials are set in
   grass_terrain: [0.22, 0.38, 0.18]
   gate:          [0.90, 0.10, 0.10]
 
+output:
+  sector_km: 5                 # full lap is written as one OBJ pair per sector of this length
+
+scenery:                       # automatic layer from OpenStreetMap / Overture (see pipeline/scenery.py)
+  reach_m: 400
+  max_trees: 40000
+
 sections:
+  lap:                         # the whole course as one closed loop, start line at the Grandstand
+    closed: true
+    finish_m: 0
+    pit: {side: right, start_m: -220, length_m: 460, width_m: 9.0, taper_m: 40}
   pilot:                       # Union Mills to Crosby (starts just after Braddan Bridge)
     start_km: 2.80
     end_km: 7.80
