@@ -20,7 +20,30 @@ def test_sync_hits_anchors_and_is_monotonic():
         assert abs(f(ta) - sa) < 6          # grid step is 5 m
     st = f(np.linspace(10, 1100, 500))
     assert np.all(np.diff(st) >= 0)
-    assert np.isnan(f(5.0)) and np.isnan(f(1200.0))
+    assert f(5.0) < 1 or np.isnan(f(5.0))       # before the first anchor: extrapolated or off course
+
+
+def test_single_anchor_run_uses_model_pace():
+    s, t = vr.speed_model(vr.load_course())
+    f = vr.time_to_station([(100.0, 10000.0)], s, t)
+    assert abs(f(100.0) - 10000) < 6
+    assert f(110.0) > 10000
+
+
+def test_place_frames_runs_and_spots():
+    import pandas as pd
+    course = vr.load_course()
+    frames = pd.DataFrame({"part": ["part_00"] * 6 + ["part_01"] * 2, "file": [""] * 8,
+                           "t_s": [1, 20, 60, 100, 130, 200, 5, 9]})
+    layout = {"runs": [{"id": "a", "part": "part_00.mp4", "from_t": 10, "to_t": 110,
+                        "anchors": [{"t": 20, "at": "Start line"}, {"t": 100, "at": "Braddan Bridge"}]}],
+              "spots": [{"id": "s", "part": "part_01", "from_t": 0, "to_t": 10, "at": "Crosby", "side": "R"}]}
+    fr = vr.place_frames(frames, layout, course)
+    assert np.isnan(fr.station_m[0]) and np.isnan(fr.station_m[4])       # outside any run
+    assert abs(fr.station_m[1]) < 6 and abs(fr.station_m[3] - 2644) < 6
+    assert 0 < fr.station_m[2] < 2644
+    assert set(fr.loc[6:7, "kind"]) == {"trackside"} and set(fr.loc[6:7, "side"]) == {"R"}
+    assert np.allclose(fr.loc[6:7, "station_m"], 7521, atol=1)
 
 
 def test_landmarks_resolve_in_order():

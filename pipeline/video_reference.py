@@ -1,26 +1,26 @@
-"""Turn an onboard lap video into station-keyed frames, so roadside features can be logged by position.
+"""Turn onboard and trackside race footage into frames placed on the course, so roadside features and
+corner notes can be logged by station.
 
-    python pipeline/video_reference.py frames  VIDEO.mp4 [--every 1.0] [--width 960]
-    python pipeline/video_reference.py anchors                      # writes config/video_anchors.yaml to fill in
-    python pipeline/video_reference.py sync                         # time -> station for every frame
-    python pipeline/video_reference.py sheets  [--step 100] [--per-sheet 1000]
-    python pipeline/video_reference.py transcript FILE              # commentary -> station-keyed lines
-    python pipeline/video_reference.py check                        # validates data/roadside_reference.csv
+    python pipeline/video_reference.py frames  work/video/part_*.mp4 [--every 1.0]
+    python pipeline/video_reference.py shots   work/video/part_*.mp4      # cuts + one overview sheet per part
+    python pipeline/video_reference.py anchors                             # template: config/video_anchors.yaml
+    python pipeline/video_reference.py sync                                # places every frame from the layout
+    python pipeline/video_reference.py sheets  [--step 100]                # per-km sheets, all passes side by side
+    python pipeline/video_reference.py transcript FILE [--part youtube]    # commentary -> stations
+    python pipeline/video_reference.py check                               # validates data/roadside_reference.csv
 
-Work files go to work/video/ (git-ignored). The only committed outputs are config/video_anchors.yaml
-and data/roadside_reference.csv.
+Footage may be cut between several laps and trackside cameras. config/video_anchors.yaml describes it:
+- runs:  continuous onboard stretches, each with one or more landmark anchors (time -> station).
+- spots: trackside shots, each pinned to one station and side.
+Frames in neither (titles, crowd, pits, replays) stay unplaced.
 
-How the sync works
-------------------
-A few frames are matched by eye to named landmarks (config/landmarks.yaml), giving (time, station)
-anchors. Between anchors the car does not travel at constant speed, so a simple point-mass lap model
-(corner speed from centreline curvature, capped acceleration and braking) gives the *shape* of the
-time-vs-distance curve, and each stretch is stretched to hit its two anchors exactly. With anchors
-every few km this lands within roughly 20 to 60 m, which is plenty for walls, hedges and buildings.
-Add an anchor wherever a sheet looks out of step (a junction or bridge is easy to spot).
+Within a run, a point-mass lap model (corner speed from centreline curvature, capped acceleration and
+braking) gives the shape of time-vs-distance between anchors, and each stretch is scaled to hit its
+anchors. With anchors every few km that lands within roughly 20 to 60 m.
 
-The video is a reference for observation only. Nothing from it is copied into the track. A race lap is
-on closed roads, so straw bales, air fences, marshal posts and banners are logged with race_only=1.
+The footage is a reference for observation only: nothing from it is copied into the track. Race footage
+is on closed roads, so bales, air fences, marshal posts and banners are logged with race_only=1.
+Work files go to work/video/ (git-ignored).
 """
 from __future__ import annotations
 import argparse, csv, json, shutil, subprocess, sys
@@ -126,110 +126,250 @@ def speed_model(course: pd.DataFrame, step=5.0, a_lat=11.0, a_acc=4.0, a_brk=9.0
 
 
 def time_to_station(anchors: list[tuple[float, float]], s_grid, t_model):
-    """anchors: (video_t, station). Returns a function mapping video time -> station."""
+    """anchors: (video_t, station) within one continuous onboard run. Returns video time -> station.
+
+    Two or more anchors: model time is stretched per stretch to hit every anchor; beyond the first and
+    last anchor the nearest stretch's scale carries on. One anchor: model time at race pace, unscaled
+    (low confidence)."""
     anchors = sorted(anchors)
-    if len(anchors) < 2:
-        raise SystemExit("need at least two anchors with a time")
+    if not anchors:
+        raise ValueError("a run needs at least one anchor")
     vt = np.array([a[0] for a in anchors]); vs = np.array([a[1] for a in anchors])
     if np.any(np.diff(vs) <= 0):
-        raise SystemExit("anchors must increase in both time and station")
+        raise ValueError("anchors must increase in both time and station")
     mt = np.interp(vs, s_grid, t_model)
-    # Real time at each grid station: piecewise stretch of model time between anchors.
-    seg = np.clip(np.searchsorted(vs, s_grid, side="right") - 1, 0, len(vs) - 2)
-    scale = (vt[seg + 1] - vt[seg]) / (mt[seg + 1] - mt[seg])
-    real_t = vt[seg] + (t_model - mt[seg]) * scale
-    inside = (s_grid >= vs[0]) & (s_grid <= vs[-1])
-    rt, rs = real_t[inside], s_grid[inside]
+    if len(anchors) == 1:
+        real_t = vt[0] + (t_model - mt[0])
+    else:
+        seg = np.clip(np.searchsorted(vs, s_grid, side="right") - 1, 0, len(vs) - 2)
+        scale = (vt[seg + 1] - vt[seg]) / (mt[seg + 1] - mt[seg])
+        real_t = vt[seg] + (t_model - mt[seg]) * scale
 
     def f(t):
-        return np.interp(t, rt, rs, left=np.nan, right=np.nan)
+        return np.interp(t, real_t, s_grid, left=np.nan, right=np.nan)
     return f
+
+
+# ---------------------------------------------------------------- footage layout
+def part_key(p) -> str:
+    return Path(p).stem
+
+
+def load_layout(path: Path = ANCHORS) -> dict:
+    cfg = yaml.safe_load(path.read_text()) or {}
+    cfg.setdefault("runs", []); cfg.setdefault("spots", [])
+    return cfg
+
+
+def resolve_at(item: dict, lm_index: dict) -> float:
+    if "station_m" in item and item["station_m"] is not None:
+        return float(item["station_m"])
+    name = item.get("at")
+    if name not in lm_index:
+        raise ValueError(f"unknown landmark '{name}' (see config/landmarks.yaml)")
+    return lm_index[name] + float(item.get("plus_m", 0))
+
+
+def place_frames(frames: pd.DataFrame, layout: dict, course: pd.DataFrame) -> pd.DataFrame:
+    """Adds station_m, kind (onboard/trackside), source (run/spot id) and side to each frame.
+    Frames in no run or spot are left unplaced (title cards, crowd, pits, replays)."""
+    lm_index = {l["name"]: l["station_m"] for l in landmark_stations(course)}
+    s, t = speed_model(course)
+    fr = frames.copy()
+    fr["station_m"] = np.nan; fr["kind"] = ""; fr["source"] = ""; fr["side"] = ""
+    for i, run in enumerate(layout["runs"]):
+        part = part_key(run["part"])
+        anchors = [(float(a["t"]), resolve_at(a, lm_index)) for a in run.get("anchors", [])]
+        f = time_to_station(anchors, s, t)
+        m = (fr.part == part) & (fr.t_s >= run["from_t"]) & (fr.t_s <= run["to_t"])
+        fr.loc[m, "station_m"] = np.round(f(fr.loc[m, "t_s"].to_numpy()), 1)
+        fr.loc[m, "kind"] = "onboard"
+        fr.loc[m, "source"] = run.get("id", f"run{i:02d}")
+    for i, sp in enumerate(layout["spots"]):
+        part = part_key(sp["part"])
+        m = (fr.part == part) & (fr.t_s >= sp["from_t"]) & (fr.t_s <= sp["to_t"])
+        fr.loc[m, "station_m"] = resolve_at(sp, lm_index)
+        fr.loc[m, "kind"] = "trackside"
+        fr.loc[m, "source"] = sp.get("id", f"spot{i:02d}")
+        fr.loc[m, "side"] = sp.get("side", "")
+    return fr
+
+
+def run_report(layout: dict, course: pd.DataFrame) -> list[str]:
+    """Average speed between anchors per run, flagging implausible values (a mistyped time)."""
+    lm_index = {l["name"]: l["station_m"] for l in landmark_stations(course)}
+    out = []
+    for i, run in enumerate(layout["runs"]):
+        an = sorted((float(a["t"]), resolve_at(a, lm_index)) for a in run.get("anchors", []))
+        rid = run.get("id", f"run{i:02d}")
+        if len(an) < 2:
+            out.append(f"  {rid}: one anchor only, placed at model race pace (low confidence)")
+        for (t0, s0), (t1, s1) in zip(an, an[1:]):
+            kmh = (s1 - s0) / (t1 - t0) * 3.6
+            flag = "  <- check" if not 40 <= kmh <= 300 else ""
+            out.append(f"  {rid}: {s0/1000:6.2f}-{s1/1000:6.2f} km  avg {kmh:4.0f} km/h{flag}")
+    return out
 
 
 # ---------------------------------------------------------------- commands
 def cmd_frames(a):
     if not shutil.which("ffmpeg"):
         raise SystemExit("ffmpeg not found")
-    out = WORK / "frames"
-    if out.exists():
-        shutil.rmtree(out)
-    out.mkdir(parents=True)
-    vf = f"fps=1/{a.every},scale={a.width}:-2"
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(a.video), "-vf", vf, "-q:v", "3",
-                    str(out / "f_%06d.jpg")], check=True)
-    files = sorted(out.glob("f_*.jpg"))
-    with open(WORK / "frames.csv", "w", newline="") as fh:
-        w = csv.writer(fh); w.writerow(["file", "t_s"])
-        for i, p in enumerate(files):
-            w.writerow([p.name, round(i * a.every + a.every / 2, 3)])   # fps filter samples mid-interval
-    (WORK / "source.json").write_text(json.dumps({"video": str(Path(a.video).resolve()), "every": a.every}))
-    print(f"{len(files)} frames -> {out}")
+    rows = []
+    for video in a.videos:
+        key = part_key(video)
+        out = WORK / "frames" / key
+        if out.exists():
+            shutil.rmtree(out)
+        out.mkdir(parents=True)
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(video),
+                        "-vf", f"fps=1/{a.every},scale={a.width}:-2", "-q:v", "3",
+                        str(out / "f_%06d.jpg")], check=True)
+        files = sorted(out.glob("f_*.jpg"))
+        rows += [{"part": key, "file": f"{key}/{p.name}", "t_s": round(i * a.every + a.every / 2, 3)}
+                 for i, p in enumerate(files)]
+        print(f"{key}: {len(files)} frames")
+    old = WORK / "frames.csv"
+    df = pd.DataFrame(rows)
+    if old.exists():                                   # keep frames of parts not re-extracted
+        prev = pd.read_csv(old)
+        df = pd.concat([prev[~prev.part.isin(df.part)][["part", "file", "t_s"]], df])
+    df.sort_values(["part", "t_s"]).to_csv(old, index=False)
+
+
+def detect_cuts(video: str, threshold: float) -> list[float]:
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(video), "-vf",
+                        f"scale=320:-2,select='gt(scene,{threshold})',showinfo", "-an", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    import re
+    return [float(m) for m in re.findall(r"pts_time:([0-9.]+)", r.stderr)]
+
+
+def video_length(video: str) -> float:
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                        str(video)], capture_output=True, text=True, check=True)
+    return float(r.stdout.strip())
+
+
+def cmd_shots(a):
+    """Cuts every part into shots and makes one overview sheet per part (a frame from each shot)."""
+    from PIL import Image, ImageDraw, ImageFont
+    font = ImageFont.load_default(size=18)
+    fr = pd.read_csv(WORK / "frames.csv")
+    rows = []
+    for video in a.videos:
+        key = part_key(video)
+        cuts = [0.0] + [c for c in detect_cuts(video, a.threshold) if c > 0.5] + [video_length(video)]
+        k = 0
+        for t0, t1 in zip(cuts, cuts[1:]):
+            if t1 - t0 < a.min_s:
+                continue
+            rows.append({"part": key, "shot": k, "t_start": round(t0, 2), "t_end": round(t1, 2),
+                         "length_s": round(t1 - t0, 1)})
+            k += 1
+        print(f"{key}: {k} shots")
+    shots = pd.DataFrame(rows)
+    shots.to_csv(WORK / "shots.csv", index=False)
+    out = WORK / "shot_sheets"; out.mkdir(parents=True, exist_ok=True)
+    for key, grp in shots.groupby("part"):
+        pf = fr[fr.part == key]
+        tiles = []
+        for r in grp.itertuples():
+            mid = (r.t_start + r.t_end) / 2
+            j = (pf.t_s - mid).abs().idxmin()
+            tiles.append((Image.open(WORK / "frames" / pf.loc[j, "file"]).resize((480, 270)), r))
+        cols = 6
+        for page in range(0, len(tiles), 48):
+            chunk = tiles[page:page + 48]
+            rows_n = int(np.ceil(len(chunk) / cols))
+            sheet = Image.new("RGB", (480 * cols, 270 * rows_n), "black")
+            d = ImageDraw.Draw(sheet)
+            for n, (im, r) in enumerate(chunk):
+                x, y = (n % cols) * 480, (n // cols) * 270
+                sheet.paste(im, (x, y))
+                d.rectangle([x, y, x + 330, y + 22], fill="black")
+                d.text((x + 6, y + 4), f"#{r.shot}  {r.t_start:.0f}-{r.t_end:.0f}s ({r.length_s:.0f}s)", fill="yellow", font=font)
+            sheet.save(out / f"{key}_shots_{page // 48:02d}.jpg", quality=80)
+    print(f"{len(shots)} shots -> {WORK / 'shots.csv'}, sheets in {out}")
 
 
 def cmd_anchors(a):
     lms = landmark_stations(load_course())
-    lines = ["# Video time (seconds from the start of the file) for each landmark you can see.",
-             "# Leave t empty where you can't tell. Start and finish lines matter most.",
-             "# Stations come from config/landmarks.yaml; 'APPROX, CHECK' ones need a look before use.",
-             "video: ''", "anchors:"]
-    for r in lms:
-        lines.append(f"  - {{name: {json.dumps(r['name'])}, station_m: {r['station_m']:.0f}, t: null}}"
-                     f"   # {r['how']}" + (f", snapped {r['snap_m']:.0f} m" if r['snap_m'] else ""))
+    lines = [
+        "# Where each piece of footage is on the course. Times are seconds from the start of that part.",
+        "#",
+        "# runs:  continuous onboard stretches (no cut). Give 2+ anchors where you can; 1 works at lower",
+        "#        confidence. An anchor names a landmark (at:, optional plus_m:) or a station_m.",
+        "# spots: trackside / off-board shots. Every frame in the span gets that one station.",
+        "#",
+        "# Landmarks (station m):",
+    ]
+    lines += [f"#   {r['station_m']:7.0f}  {r['name']}" + (f"  ({r['how']})" if r['how'] != 'road name' else "")
+              for r in lms]
+    lines += ["",
+              "runs: []",
+              "#  - {id: lap1_start, part: part_00, from_t: 12, to_t: 248,",
+              "#     anchors: [{t: 14, at: Start line}, {t: 95, at: Braddan Bridge}, {t: 240, at: Crosby}]}",
+              "",
+              "spots: []",
+              "#  - {id: creg_crowd, part: part_00, from_t: 248, to_t: 256, at: Creg-ny-Baa, side: R, note: from the pub}",
+              ""]
     if ANCHORS.exists() and not a.force:
-        print(f"{ANCHORS} exists; use --force to overwrite. Template:\n")
-        print("\n".join(lines)); return
-    ANCHORS.write_text("\n".join(lines) + "\n")
+        raise SystemExit(f"{ANCHORS} exists; use --force to overwrite")
+    ANCHORS.write_text("\n".join(lines))
     print(f"wrote {ANCHORS}")
-    for r in lms:
-        print(f"  {r['station_m']:8.0f}  {r['name']:<20} {r['how']}" + (f" ({r['snap_m']:.0f} m)" if r['snap_m'] else ""))
 
 
 def cmd_sync(a):
     course = load_course()
-    cfg = yaml.safe_load(ANCHORS.read_text())
-    anchors = [(float(x["t"]), float(x["station_m"])) for x in cfg["anchors"] if x.get("t") is not None]
-    s, t = speed_model(course)
-    f = time_to_station(anchors, s, t)
-    fr = pd.read_csv(WORK / "frames.csv")
-    fr["station_m"] = np.round(f(fr.t_s.to_numpy()), 1)
-    fr.to_csv(WORK / "frames.csv", index=False)
+    layout = load_layout()
+    fr = place_frames(pd.read_csv(WORK / "frames.csv"), layout, course)
+    fr.to_csv(WORK / "frames_placed.csv", index=False)
     ok = fr.station_m.notna()
-    print(f"{ok.sum()} of {len(fr)} frames placed, stations {fr.station_m.min():.0f} to {fr.station_m.max():.0f} m")
-    # Check: implied average speed between anchors (catches a mistyped time).
-    an = sorted(anchors)
-    for (t0, s0), (t1, s1) in zip(an, an[1:]):
-        kmh = (s1 - s0) / (t1 - t0) * 3.6
-        flag = "  <- check" if not 40 <= kmh <= 260 else ""
-        print(f"  {s0/1000:6.2f}-{s1/1000:6.2f} km  avg {kmh:5.0f} km/h{flag}")
+    print(f"{ok.sum()} of {len(fr)} frames placed "
+          f"({(fr.kind == 'onboard').sum()} onboard, {(fr.kind == 'trackside').sum()} trackside)")
+    if ok.any():
+        km = np.floor(fr.loc[ok, "station_m"] / 1000).astype(int)
+        print(f"  km covered: {km.nunique()} of {int(np.ceil(course.station_m.iloc[-1] / 1000))}")
+    print("\n".join(run_report(layout, course)))
 
 
 def cmd_sheets(a):
+    """One sheet per stretch of course: for each station step, one frame from every pass/spot that
+    covers it, so several laps and trackside views of the same place sit side by side."""
     from PIL import Image, ImageDraw, ImageFont
-    fr = pd.read_csv(WORK / "frames.csv").dropna(subset=["station_m"])
+    font = ImageFont.load_default(size=18)
+    fr = pd.read_csv(WORK / "frames_placed.csv").dropna(subset=["station_m"])
     if fr.empty:
-        raise SystemExit("no synced frames: run sync first")
+        raise SystemExit("no placed frames: fill config/video_anchors.yaml and run sync")
     out = WORK / "sheets"
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
-    targets = np.arange(np.ceil(fr.station_m.min() / a.step) * a.step, fr.station_m.max(), a.step)
-    pick = [fr.iloc[int(np.abs(fr.station_m - s).argmin())] for s in targets]
-    font = ImageFont.load_default(size=22) if hasattr(ImageFont, "load_default") else None
-    per = int(a.per_sheet // a.step)
-    for k in range(0, len(pick), per):
-        group = pick[k:k + per]
-        ims = [Image.open(WORK / "frames" / r.file) for r in group]
-        w, h = ims[0].size; cols = 2; rows = int(np.ceil(len(ims) / cols))
-        sheet = Image.new("RGB", (w * cols, h * rows), "black")
-        for j, (im, r) in enumerate(zip(ims, group)):
-            x, y = (j % cols) * w, (j // cols) * h
-            sheet.paste(im, (x, y))
-            d = ImageDraw.Draw(sheet)
-            label = f"{r.station_m/1000:.2f} km   t={r.t_s:.0f}s"
-            d.rectangle([x, y, x + 300, y + 32], fill="black")
-            d.text((x + 8, y + 4), label, fill="yellow", font=font)
-        s0 = group[0].station_m
-        sheet.save(out / f"sheet_{s0/1000:06.2f}km.jpg", quality=80)
+    fr["bin"] = np.floor(fr.station_m / a.step).astype(int)
+    pick = (fr.assign(d=(fr.station_m - (fr.bin + 0.5) * a.step).abs())
+              .sort_values("d").groupby(["bin", "source"]).head(1).sort_values(["bin", "source"]))
+    per = max(1, int(a.per_sheet // a.step))
+    w, h = 640, 360
+    for b0 in range(int(pick.bin.min()), int(pick.bin.max()) + 1, per):
+        grp = pick[(pick.bin >= b0) & (pick.bin < b0 + per)]
+        if grp.empty:
+            continue
+        cols = int(min(4, grp.groupby("bin").size().max()))
+        rows = []
+        for _, g in grp.groupby("bin"):
+            g = g.head(cols)
+            rows.append(list(g.itertuples()))
+        sheet = Image.new("RGB", (w * cols, h * len(rows)), "black")
+        d = ImageDraw.Draw(sheet)
+        for y, row in enumerate(rows):
+            for x, r in enumerate(row):
+                sheet.paste(Image.open(WORK / "frames" / r.file).resize((w, h)), (x * w, y * h))
+                tag = "TS " + str(r.side) if r.kind == "trackside" else "OB"
+                d.rectangle([x * w, y * h, x * w + 380, y * h + 22], fill="black")
+                d.text((x * w + 6, y * h + 2), f"{r.station_m/1000:.2f} km  {tag}  {r.part} {r.t_s:.0f}s",
+                       fill="yellow", font=font)
+        sheet.save(out / f"sheet_{b0 * a.step / 1000:06.2f}km.jpg", quality=80)
     print(f"{len(list(out.glob('*.jpg')))} sheets -> {out}")
 
 
@@ -265,23 +405,26 @@ def parse_transcript(text: str) -> list[tuple[float, str]]:
 
 
 def cmd_transcript(a):
+    """Places commentary lines on the course. Times are matched to runs in the layout for --part
+    (use a pseudo part such as 'youtube' with its own runs when the transcript comes from another cut).
+    Lines that name a landmark are also tagged with it, which works even without timing."""
     course = load_course()
-    cfg = yaml.safe_load(ANCHORS.read_text())
-    anchors = [(float(x["t"]), float(x["station_m"])) for x in cfg["anchors"] if x.get("t") is not None]
-    s, t = speed_model(course)
-    f = time_to_station(anchors, s, t)
-    lines = parse_transcript(Path(a.file).read_text(encoding="utf-8", errors="replace"))
     lms = landmark_stations(course)
+    lines = parse_transcript(Path(a.file).read_text(encoding="utf-8", errors="replace"))
+    frames = pd.DataFrame({"part": part_key(a.part), "file": "", "t_s": [x[0] for x in lines]})
+    placed = place_frames(frames, load_layout(), course) if ANCHORS.exists() else frames.assign(station_m=np.nan)
     rows = []
-    for tt, txt in lines:
-        st = float(f(tt))
+    for (tt, txt), st in zip(lines, placed.station_m):
+        low = txt.lower()
+        named = [l["name"] for l in lms if l["name"].lower().split(" (")[0] in low]
         near = [l["name"] for l in lms if not np.isnan(st) and l["station_m"] <= st]
         rows.append({"t_s": round(tt, 1), "station_m": None if np.isnan(st) else round(st),
-                     "after_landmark": near[-1] if near else "", "text": txt})
-    out = WORK / "commentary.csv"
+                     "after_landmark": near[-1] if near else "", "names": "; ".join(named), "text": txt})
+    out = WORK / f"commentary_{part_key(a.part)}.csv"
     WORK.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(rows).to_csv(out, index=False)
-    print(f"{len(rows)} lines, {sum(r['station_m'] is not None for r in rows)} placed on the course -> {out}")
+    print(f"{len(rows)} lines, {sum(r['station_m'] is not None for r in rows)} placed by time, "
+          f"{sum(bool(r['names']) for r in rows)} name a landmark -> {out}")
 
 
 def check_reference(path: Path = REFERENCE) -> list[str]:
@@ -330,16 +473,22 @@ def cmd_check(a):
           f"{df.station_from_m.min() if len(df) else 0:.0f} to {df.station_to_m.max() if len(df) else 0:.0f} m")
 
 
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
-    f = sub.add_parser("frames"); f.add_argument("video"); f.add_argument("--every", type=float, default=1.0)
+    f = sub.add_parser("frames"); f.add_argument("videos", nargs="+"); f.add_argument("--every", type=float, default=1.0)
     f.add_argument("--width", type=int, default=960); f.set_defaults(fn=cmd_frames)
+    sh = sub.add_parser("shots"); sh.add_argument("videos", nargs="+")
+    sh.add_argument("--threshold", type=float, default=0.35); sh.add_argument("--min-s", type=float, default=1.0)
+    sh.set_defaults(fn=cmd_shots)
     an = sub.add_parser("anchors"); an.add_argument("--force", action="store_true"); an.set_defaults(fn=cmd_anchors)
     sub.add_parser("sync").set_defaults(fn=cmd_sync)
-    sh = sub.add_parser("sheets"); sh.add_argument("--step", type=float, default=100)
-    sh.add_argument("--per-sheet", type=float, default=1000); sh.set_defaults(fn=cmd_sheets)
-    tr = sub.add_parser("transcript"); tr.add_argument("file"); tr.set_defaults(fn=cmd_transcript)
+    se = sub.add_parser("sheets"); se.add_argument("--step", type=float, default=100)
+    se.add_argument("--per-sheet", type=float, default=1000); se.set_defaults(fn=cmd_sheets)
+    tr = sub.add_parser("transcript"); tr.add_argument("file"); tr.add_argument("--part", default="youtube")
+    tr.set_defaults(fn=cmd_transcript)
     sub.add_parser("check").set_defaults(fn=cmd_check)
     a = p.parse_args(); a.fn(a)
 

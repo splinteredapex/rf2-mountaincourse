@@ -1,29 +1,38 @@
-# Video time (seconds from the start of the file) for each landmark you can see.
-# Leave t empty where you can't tell. Start and finish lines matter most.
-# Stations come from config/landmarks.yaml; 'APPROX, CHECK' ones need a look before use.
-video: ''
-anchors:
-  - {name: "Start line", station_m: 0, t: null}   # fixed
-  - {name: "Bray Hill", station_m: 400, t: null}   # road name
-  - {name: "Quarterbridge", station_m: 974, t: null}   # road name
-  - {name: "Braddan Bridge", station_m: 2644, t: null}   # road name
-  - {name: "Union Mills", station_m: 2713, t: null}   # road name
-  - {name: "Crosby", station_m: 7521, t: null}   # road name
-  - {name: "Greeba Bridge", station_m: 10150, t: null}   # approx, snapped 125 m
-  - {name: "Ballacraine", station_m: 12255, t: null}   # road name end
-  - {name: "Glen Helen", station_m: 13069, t: null}   # road name
-  - {name: "Cronk-y-Voddy", station_m: 17506, t: null}   # road name
-  - {name: "Kirk Michael", station_m: 22886, t: null}   # road name
-  - {name: "Ballaugh village", station_m: 25835, t: null}   # road name
-  - {name: "Sulby", station_m: 29042, t: null}   # road name
-  - {name: "Sulby Bridge", station_m: 32251, t: null}   # road name
-  - {name: "Ginger Hall", station_m: 34555, t: null}   # approx, snapped 130 m
-  - {name: "Parliament Square", station_m: 38155, t: null}   # road name
-  - {name: "May Hill", station_m: 38560, t: null}   # road name
-  - {name: "Ramsey Hairpin", station_m: 39239, t: null}   # road name
-  - {name: "Mountain Road", station_m: 39434, t: null}   # road name
-  - {name: "Bungalow", station_m: 49686, t: null}   # approx, snapped 5 m
-  - {name: "Creg-ny-Baa", station_m: 55813, t: null}   # approx, snapped 66 m
-  - {name: "Hillberry", station_m: 57838, t: null}   # road name
-  - {name: "Bemahague Road", station_m: 58910, t: null}   # road name
-  - {name: "Finish line", station_m: 60754, t: null}   # fixed
+# Where each piece of footage is on the course. Times are seconds from the start of that part.
+#
+# runs:  continuous onboard stretches (no cut). Give 2+ anchors where you can; 1 works at lower
+#        confidence. An anchor names a landmark (at:, optional plus_m:) or a station_m.
+# spots: trackside / off-board shots. Every frame in the span gets that one station.
+#
+# Landmarks (station m):
+#         0  Start line  (fixed)
+#       400  Bray Hill
+#       974  Quarterbridge
+#      2644  Braddan Bridge
+#      2713  Union Mills
+#      7521  Crosby
+#     10150  Greeba Bridge  (approx)
+#     12255  Ballacraine  (road name end)
+#     13069  Glen Helen
+#     17506  Cronk-y-Voddy
+#     22886  Kirk Michael
+#     25835  Ballaugh village
+#     29042  Sulby
+#     32251  Sulby Bridge
+#     34555  Ginger Hall  (approx)
+#     38155  Parliament Square
+#     38560  May Hill
+#     39239  Ramsey Hairpin
+#     39434  Mountain Road
+#     49686  Bungalow  (approx)
+#     55813  Creg-ny-Baa  (approx)
+#     57838  Hillberry
+#     58910  Bemahague Road
+#     60754  Finish line  (fixed)
+
+runs: []
+#  - {id: lap1_start, part: part_00, from_t: 12, to_t: 248,
+#     anchors: [{t: 14, at: Start line}, {t: 95, at: Braddan Bridge}, {t: 240, at: Crosby}]}
+
+spots: []
+#  - {id: creg_crowd, part: part_00, from_t: 248, to_t: 256, at: Creg-ny-Baa, side: R, note: from the pub}
