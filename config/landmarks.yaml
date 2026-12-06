@@ -1,0 +1,34 @@
+# Named points along the course, used to sync an onboard video to stations.
+#
+# Each landmark is placed by `road:` / `road_end:` (station where that road name first / last
+# appears on the traced centreline) or by `lat`/`lon` (approximate, snapped to the centreline; the snap
+# distance is reported and anything over 150 m is flagged). Approximate points are timing
+# anchors only: they are confirmed against the video frames before they are trusted.
+#
+# `t:` is filled in per video in config/video_anchors.yaml, not here.
+
+landmarks:
+  - {name: Start line,           station_m: 0}
+  - {name: Bray Hill,            road: Bray Hill}
+  - {name: Quarterbridge,        road: Quarterbridge Road, note: roundabout exit}
+  - {name: Braddan Bridge,       road: Braddan Bridge}
+  - {name: Union Mills,          road: Union Mills Main Road}
+  - {name: Crosby,               road: Crosby Main Road}
+  - {name: Greeba Bridge,        lat: 54.1935, lon: -4.6020}
+  - {name: Ballacraine,          road_end: Peel Road, note: right turn off the Peel road}
+  - {name: Glen Helen,           road: Glen Helen Road}
+  - {name: Cronk-y-Voddy,        road: Cronk-y-Voddy Straight}
+  - {name: Kirk Michael,         road: Kirk Michael Main Road}
+  - {name: Ballaugh village,      road: Ballaugh Main Road, note: start of the named road, before the bridge}
+  - {name: Sulby,                road: Sulby Main Road}
+  - {name: Sulby Bridge,         road: Sulby Bridge}
+  - {name: Ginger Hall,          lat: 54.3200, lon: -4.4400}
+  - {name: Parliament Square,    road: Parliament Square}
+  - {name: May Hill,             road: May Hill}
+  - {name: Ramsey Hairpin,       road: The Hairpin}
+  - {name: Mountain Road,        road: Mountain Road}
+  - {name: Bungalow,             lat: 54.2510, lon: -4.4630}
+  - {name: Creg-ny-Baa,          lat: 54.2040, lon: -4.4680}
+  - {name: Hillberry,            road: Hillberry}
+  - {name: Bemahague Road,       road: Bemahague Road}
+  - {name: Finish line,          station_m: end}
