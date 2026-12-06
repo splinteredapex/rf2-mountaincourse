@@ -20,6 +20,8 @@ from pathlib import Path
 import numpy as np
 import rasterio
 import yaml
+from scipy.interpolate import CubicSpline
+from scipy.optimize import least_squares
 from pyproj import Transformer
 from scipy.interpolate import splev, splprep
 from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates, maximum_filter1d
@@ -134,22 +136,52 @@ def resample_closed(s, e, n, step, tolerance, min_radius=None, pad_m=600.0):
     return k * stp, s_map, pe, pn, de / norm, dn / norm, pad, lap
 
 
+def _curv(p):
+    """Signed curvature at interior points of a polyline (circle through three neighbours)."""
+    a, b, c = p[:-2], p[1:-1], p[2:]
+    ab, bc, ac = b - a, c - b, c - a
+    cross = ab[:, 0] * bc[:, 1] - ab[:, 1] * bc[:, 0]
+    return 2 * cross / np.maximum(np.linalg.norm(ab, axis=1) * np.linalg.norm(bc, axis=1) * np.linalg.norm(ac, axis=1), 1e-9)
+
 def ease_corners(e, n, min_radius, spacing=0.25):
-    """Open out corners the map draws tighter than `min_radius` (junction corners are often a single
-    sharp vertex). Only the tight stretch and a little either side is touched, the way a car takes
-    the corner: the line moves to the inside and the radius grows."""
+    """Open out corners the map draws tighter than `min_radius` (hairpins, and the kinks where a route
+    crosses a roundabout). Around each one the line is moved as little as possible to bring the radius up
+    to the limit; unlike smoothing, the line may move to the outside, so a hairpin keeps its shape."""
     arc = np.r_[0.0, np.cumsum(np.hypot(np.diff(e), np.diff(n)))]
-    for _ in range(400):
-        de, dn = np.gradient(e, arc), np.gradient(n, arc)
-        dde, ddn = np.gradient(de, arc), np.gradient(dn, arc)
-        k = np.abs(de * ddn - dn * dde) / np.maximum((de**2 + dn**2) ** 1.5, 1e-9)
-        k = gaussian_filter1d(k, 2.0 / spacing)                   # ignore sub-metre noise
-        tight = k > 1.0 / min_radius
-        if not tight.any():
-            break
-        zone = gaussian_filter1d(tight.astype(float), min_radius / spacing) > 1e-3
-        es, ns = gaussian_filter1d(e, 1.0 / spacing, mode="nearest"), gaussian_filter1d(n, 1.0 / spacing, mode="nearest")
-        e, n = np.where(zone, es, e), np.where(zone, ns, n)
+    de, dn = np.gradient(e, arc), np.gradient(n, arc)
+    dde, ddn = np.gradient(de, arc), np.gradient(dn, arc)
+    k = np.abs(de * ddn - dn * dde) / np.maximum((de**2 + dn**2) ** 1.5, 1e-9)
+    k = gaussian_filter1d(k, 1.0 / spacing)
+    tight = np.where(k > 1.0 / min_radius)[0]
+    if not len(tight):
+        return e, n
+    e, n = e.copy(), n.copy()
+    reach = int((30.0 + 4 * min_radius) / spacing)
+    groups = np.split(tight, np.where(np.diff(tight) > 2 * reach)[0] + 1)
+    sub = int(round(1.0 / spacing))
+    kmax = 1.0 / min_radius
+    for g in groups:
+        i0, i1 = max(g[0] - reach, 0), min(g[-1] + reach, len(e) - 1)
+        idx = np.arange(i0, i1 + 1, sub)
+        p0 = np.c_[e[idx], n[idx]]
+        m = len(p0); fix = 6                                    # points held at each end
+        ds = float(np.mean(np.linalg.norm(np.diff(p0, axis=0), axis=1)))
+        def unpack(x):
+            p = p0.copy(); p[fix:m - fix] = x.reshape(-1, 2); return p
+        def res(x):
+            p = unpack(x)
+            kk = _curv(p)
+            seg = np.linalg.norm(np.diff(p, axis=0), axis=1)
+            return np.r_[0.15 * (p - p0)[fix:m - fix].ravel(),
+                         40.0 * np.maximum(np.abs(kk) - 0.92 * kmax, 0.0) * min_radius,
+                         4.0 * np.diff(kk) * min_radius,
+                         3.0 * (seg - seg.mean()) / ds]
+        sol = least_squares(res, p0[fix:m - fix].ravel(), method="trf", max_nfev=400)
+        p = unpack(sol.x)
+        d = p - p0
+        t = np.arange(i0, idx[-1] + 1)
+        e[t] += CubicSpline(idx, d[:, 0], bc_type="clamped")(t)
+        n[t] += CubicSpline(idx, d[:, 1], bc_type="clamped")(t)
     return e, n
 
 
@@ -353,12 +385,52 @@ def build(section_name: str, config=None):
         scn.pavements()
         Z = Z + scn.kerb_raise(off2, h2, side)
 
+    # ---- lighter verges: beyond corridor.coarse_from_m the strip needs a row only every coarse_rows
+    # stations. The rows in between are moved onto the straight line between the kept rows, so the fine
+    # mesh nearer the road meets the coarse mesh without a gap. Not done beside the pit or in tight bends.
+    crows = int(rib.get("coarse_rows", 1)) if rib.get("coarse_from_m") else 1
+    coarse_block = np.zeros(0, bool)
+    jc = ns
+    if crows > 1:
+        jc = int(np.searchsorted(side, rib["coarse_from_m"]))
+        nb = (nst - 1) // crows
+        r0 = np.arange(nb) * crows
+        span = r0[:, None] + np.arange(crows + 1)[None, :]
+        coarse_block = (pit_shift[span].max(axis=1) == 0) & (fit_l[span].min(axis=1) > 0.999) & (fit_r[span].min(axis=1) > 0.999)
+        cols = np.r_[np.arange(0, ns - jc), np.arange(c_road1 + 1 + jc, ncols)]
+        b0 = r0[coarse_block]
+        for k_ in range(1, crows):
+            t_ = k_ / crows
+            for A in (E, N, Z):
+                A[np.ix_(b0 + k_, cols)] = A[np.ix_(b0, cols)] * (1 - t_) + A[np.ix_(b0 + crows, cols)] * t_
+
+    def verge_faces(rows, fine_cols, coarse_cols):
+        """Quads for one side of the corridor: every row near the road, one quad per coarse block beyond."""
+        if crows == 1 or not len(coarse_cols):
+            both = list(fine_cols) + list(coarse_cols)
+            return grid_faces(rows, range(min(both), max(both) + 1), ncols)
+        r = np.array(rows)
+        blk = r // crows
+        ok = (blk < len(coarse_block))
+        is_c = np.zeros(len(r), bool)
+        is_c[ok] = coarse_block[blk[ok]]
+        parts = [grid_faces(r, fine_cols, ncols)]
+        if (~is_c).any():
+            parts.append(grid_faces(r[~is_c], coarse_cols, ncols))
+        starts = r[is_c & (r % crows == 0)]
+        if len(starts):
+            i_, j_ = np.meshgrid(starts, np.array(coarse_cols), indexing="ij")
+            a_ = (i_ * ncols + j_).ravel()
+            parts.append(np.stack([a_, a_ + crows * ncols, a_ + crows * ncols + 1, a_ + 1], axis=1))
+        return np.concatenate(parts)
+
     V = np.stack([E - e0, N - n0, Z - z0], axis=2).reshape(-1, 3)
     UV = np.stack([(off2 - off2[:, :1]) / road["uv_tile_m"], np.broadcast_to(st[:, None], (nst, ncols)) / road["uv_tile_m"]],
                   axis=2).reshape(-1, 2)
 
     obj = Obj()
     chunk = int(round(road["chunk_m"] / road["station_step_m"]))
+    assert chunk % crows == 0, "road.chunk_m must be a whole number of corridor.coarse_rows"
     pit_cols = 0
     if pit:
         pit_cols = int(np.searchsorted(side, pit["width_m"] + 1e-6))  # ribbon columns the strip covers
@@ -397,8 +469,8 @@ def build(section_name: str, config=None):
         obj.group = group_of(k)
         rows = range(r0, min(r0 + chunk, nst - 1))
         obj.add(f"RaceSurface_{k + 1:03d}", "road_asphalt", V, UV, grid_faces(rows, range(c_road0, c_road1), ncols))
-        right = grid_faces(rows, range(0, c_road0), ncols)
-        left = grid_faces(rows, range(c_road1, ncols - 1), ncols)
+        right = verge_faces(rows, range(max(ns - 1 - jc, 0), c_road0), range(0, max(ns - 1 - jc, 0)))
+        left = verge_faces(rows, range(c_road1, min(c_road1 + 1 + jc, ncols - 1)), range(min(c_road1 + 1 + jc, ncols - 1), ncols - 1))
         if pit:
             ps_ = left if pit_left else right
             col = (ps_[:, 0] % ncols) - c_road1 if pit_left else (c_road0 - 1) - (ps_[:, 0] % ncols)

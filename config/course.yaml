@@ -48,7 +48,7 @@ road:
     service: 5.0
   width_blend_m: 60
   min_radius_m: 9              # map junction corners are sharp vertices; open them to a drivable line
-  lateral_quads: 8             # mesh columns across the road (about 0.9 m each)
+  lateral_quads: 4             # mesh columns across the road (about 1.8 m each)
   station_step_m: 1.0          # mesh rows along the road
   crossfall: 0.025             # 2.5 % fall from the crown to each edge
   centreline_tolerance_m: 0.5  # how far the smoothed line may move from the map polyline
@@ -58,6 +58,8 @@ road:
 corridor:                      # ground strip either side of the road, blended into the terrain
   offsets_m: [0.05, 0.5, 2, 5, 9, 14, 22, 32]   # distances beyond the road edge; 0.05 = kerb face
   blend_m: 10                  # distance over which road height blends to terrain height
+  coarse_from_m: 5             # beyond this the strip is meshed every coarse_rows stations (fewer triangles)
+  coarse_rows: 5
   verge_drop_m: 0.0
 
 drives:                        # fusing logged runs into a road profile (pipeline/fuse_drives.py)

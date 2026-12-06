@@ -104,7 +104,7 @@ If it fails to load, set `trace=3` and read the end of `UserData\Log\trace.txt`.
 
 | Risk | Sign | Fallback |
 | --- | --- | --- |
-| About 4 million triangles | Low frame rate, long load | Coarser verge and terrain mesh (`config/course.yaml`), shorter draw range |
+| About 3.7 million triangles | Low frame rate, long load | Coarser verge and terrain mesh (`config/course.yaml`), shorter draw range |
 | Precision 10 km from the origin | Car shakes when parked at Ramsey | Nothing known in rFactor 2; measure first |
 | Collision cost of a 60 km drivable surface | Stutter | Narrower collidable terrain; only road, verges and walls collide |
 | AIW at this length | AI will not start or crawls | Ship without AI first |
