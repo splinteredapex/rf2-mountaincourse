@@ -159,6 +159,32 @@ Practice session, 9 AI cars, about 3 minutes on track. Log `ModDev\UserData\Log\
 Still to check by eye: 4c start area, 4d sun and sectors, 4e AI line, 4g Ballaugh, Bray Hill,
 Creg-ny-Baa and Glen Helen in the wet.
 
+### Run 4 (new .gdb/.wet from 001d3b7, race session, 7 Dec 16:46)
+
+Log `trace_2026_12_07_16_46_37-68.txt`.
+
+- **Real Road fixed.** No `RRBIN file not found` warning with `RealRoadXX="natural"`.
+- **AI do not drive.** The race started; 30 s later every AI car was retired with
+  `Setting Network DNF status because driver ... exceeded stationary time. 30.000078 > 30.000000`.
+  No AIW error is logged.
+- **Cause, almost certainly: no path speed in the .aiw.** In `wp_pathinfo2=(path, offset, A, B)`
+  the stock LochDrummond file has, on every racing-line waypoint, B = target speed on that path in
+  m/s (21 to 61 m/s round the lap; on the path that `wp_test_speed` came from, B equals it) and
+  A = time to the next waypoint in seconds (= spacing / B, e.g. 5.00 m / 58.73 = 0.085; stock
+  0.0665 to 0.248). Stock uses `-1` only on pit-lane waypoints. Ours has `-1.0000,-1.0000` on all
+  12,226 waypoints, so the AI has no speed to drive at. Fix in `pipeline/aiw.py` (below).
+- **Checked and matching the stock file:** heading `wp_oriantation` y = atan2(-dx, -dz) of the
+  direction of travel, `wp_perp` = (dz, 0, -dx), grid spot 0 about 10 m behind the line, rows
+  stepping back. Stock has five paths (FASTEST, LEFT, RIGHT, BLOCK, 60S_FAST); ours three. The log
+  line `less than 3 paths defined in AIW, setting 3 paths a default` appears before the AIW is read
+  and is followed by three `Adding a new AI path time` lines, so three is accepted.
+- **Grid.** Cars line up in two lanes on the grid; the player drove off. 4c, 4d, 4g still to be
+  checked by eye.
+- **Controls.** ModDev has its own `ModDev\UserData\player\Controller.JSON`, separate from the
+  game's `UserData\player\Controller.JSON`, so a wheel set up in the game is keyboard-only in
+  ModDev until bound there (or the file copied over).
+
+
 ### Real Road on the meshes: not done
 
 `docs/track-settings.md` says Real Road needs the road GMTs exported with *Deform* and a Real Road
@@ -177,3 +203,7 @@ No generated file was edited by hand. Needed from the cloud build:
    in the layout folder and does not find it. Allow `natural` (no preset; the public-road case) and
    quote the value as the stock files do (`RealRoadTD="natural"`). A real preset needs an `.rrbin`
    saved from a ModDev session on this track and shipped in the layout folder.
+2. **`.aiw` path speed and time** (`pipeline/aiw.py`): write `wp_pathinfo2=(path, offset, time_to_next_s,
+   speed_mps)` on every racing-line waypoint for every path, instead of `-1,-1`. Speed from the
+   speed profile (`ai_line.csv`; LEFT/RIGHT can take the same speed), time = distance to the next
+   waypoint on that path / speed. Keep `-1,-1` only on pit-lane waypoints, as the stock files do.
