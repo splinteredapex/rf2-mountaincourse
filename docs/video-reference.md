@@ -110,3 +110,14 @@ the chin bar hides the top right, but the view is higher than Hickman's and ther
 `python3 pipeline/hickman_place.py todd`: 10 anchors (adds Quarterbridge and Union Mills). It fills Hickman's
 Braddan to Union Mills gap. Cross-check: Kirk Michael church sits at the same station (±100 m) in both bike films.
 Union Mills rows from the Subaru film were ~200 m early and are shifted (+200 m) to match.
+
+## Fourth film: raised trailing camera (Chris, /mnt/project-files/4kstEvBVCUo.mp4, also as _part_00/_part_01)
+Camera on a pole behind the rider, ~21:30 lap, t 12 (start) to 1267 (finish); placed with `hickman_place.py trail`.
+Widths/camber NOT extracted: the camera leans with the bike, the pole flexes, the lens is fisheye, and the camera
+height is unknown; automatic edge finding kept ~1 % of frames and there is no overlap with the measured widths to
+calibrate against. Used instead for boundary distance by section (scenery_style.csv edge_to_boundary_m, judged
+against the lane width, ±0.5 m) and 9 roadside rows with offsets (low confidence).
+
+## Hickman 2018 Senior final-lap commentary (Chris's .srt, ju_hxwAanX0)
+Paraphrased into data/road_events.csv (18 new rows, 5 merged into existing ones; notes say "Hickman 2018") and
+data/pace_notes.csv (40 corners, text prefixed "PH18:", source code PH18). Stations from pace_notes.csv.

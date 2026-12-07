@@ -19,6 +19,10 @@ FILMS = {
     "todd": dict(t0=88, t1=1122, anchors=[(88, "Start line"), (127, "Quarterbridge"), (143, "Braddan Bridge"),
         (170, "Union Mills"), (286, "Ballacraine"), (541, "Ballaugh Bridge"), (718, "Parliament Square"),
         (747, "Ramsey Hairpin"), (1026, "Creg-ny-Baa"), (1122, "Finish line")]),
+    # raised trailing (tail-pole) camera on a bike, slower lap (~21 min); camera rolls with the bike
+    "trail": dict(t0=12, t1=1267, anchors=[(12, "Start line"), (80, "Braddan Bridge"), (250, "Ballacraine"),
+        (565, "Ballaugh Bridge"), (776, "Parliament Square"), (813, "Ramsey Hairpin"), (1145, "Creg-ny-Baa"),
+        (1267, "Finish line")]),
 }
 
 def main(film="hick"):
