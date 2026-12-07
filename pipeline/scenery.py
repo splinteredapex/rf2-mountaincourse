@@ -1380,7 +1380,7 @@ def write_obj(path: Path, lay: Layer, colours: dict):
     return names, nf
 
 
-COLLIDE = ("Buildings", "Walls", "Hedges", "SideRoads")
+COLLIDE = ("Buildings", "Walls", "Hedges", "SideRoads", "Bridges")
 
 
 def write_scn(path: Path, names):
