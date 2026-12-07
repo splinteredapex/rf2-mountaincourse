@@ -118,8 +118,8 @@ const texs = {};
 function tex(f){ if(!texs[f]){ const t = loader.load('tex/'+f); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.colorSpace=THREE.NoColorSpace; t.anisotropy=8; texs[f]=t;} return texs[f]; }
 const vs = `attribute vec2 uvA; attribute vec2 uvB; attribute vec3 col; varying vec2 vA; varying vec2 vB; varying vec3 vC; varying vec3 vN; varying float vD;
  void main(){ vA=uvA; vB=uvB; vC=col; vN=normal; vec4 mv=modelViewMatrix*vec4(position,1.0); vD=-mv.z; gl_Position=projectionMatrix*mv; }`;
-const fs = `uniform sampler2D tA; uniform sampler2D tB; uniform int two; uniform vec3 flatc; uniform int textured; varying vec2 vA; varying vec2 vB; varying vec3 vC; varying vec3 vN; varying float vD;
- void main(){ vec3 c = textured==1 ? texture2D(tA,vA).rgb : flatc; if(two==1) c*=texture2D(tB,vB).rgb; c*=vC;
+const fs = `uniform sampler2D tA; uniform sampler2D tB; uniform int two; uniform vec3 flatc; uniform int textured; uniform int cut; varying vec2 vA; varying vec2 vB; varying vec3 vC; varying vec3 vN; varying float vD;
+ void main(){ vec4 ta = texture2D(tA,vA); if(cut==1 && ta.a<0.75) discard; vec3 c = textured==1 ? ta.rgb : flatc; if(two==1) c*=texture2D(tB,vB).rgb; c*=vC;
   vec3 n=normalize(vN); vec3 sun=normalize(vec3(0.4,0.8,0.35)); float l=0.55+0.6*abs(dot(n,sun));
   c*=l; float f=1.0-exp(-vD/1800.0); c=mix(c,vec3(0.62,0.72,0.84),f*0.8); gl_FragColor=vec4(c,1.0);} `;
 for (const g of M.groups){
@@ -130,7 +130,7 @@ for (const g of M.groups){
   geo.setAttribute('uvA', new THREE.BufferAttribute(a.slice(n*6,n*8),2));
   geo.setAttribute('uvB', new THREE.BufferAttribute(a.slice(n*8,n*10),2));
   geo.computeVertexNormals();
-  const u = {tA:{value:g.a?tex(g.a):null}, tB:{value:g.b?tex(g.b):null}, two:{value:g.b?1:0}, textured:{value:g.a?1:0}, flatc:{value:new THREE.Vector3(...g.flat)}};
+  const u = {tA:{value:g.a?tex(g.a):null}, tB:{value:g.b?tex(g.b):null}, two:{value:g.b?1:0}, textured:{value:g.a?1:0}, cut:{value:g.cut?1:0}, flatc:{value:new THREE.Vector3(...g.flat)}};
   scene.add(new THREE.Mesh(geo, new THREE.ShaderMaterial({uniforms:u, vertexShader:vs, fragmentShader:fs, side:THREE.DoubleSide})));
 }
 await new Promise(res=>setTimeout(res, 1500)); r.render(scene, cam); await new Promise(res=>setTimeout(res, 300)); r.render(scene, cam);
@@ -158,7 +158,7 @@ def render(section, stations, out, ahead=0.0, height=1.15, lateral=-1.2, w=1600,
         if f and f not in converted:
             src = build / "textures" / f
             if src.exists():
-                Image.open(src).convert("RGB").save(web / "tex" / (f + ".png"))
+                Image.open(src).convert("RGBA").save(web / "tex" / (f + ".png"))
             converted.add(f)
         return (f + ".png") if f else None
 
@@ -209,7 +209,7 @@ def render(section, stations, out, ahead=0.0, height=1.15, lateral=-1.2, w=1600,
                 slots = e.get("slots", {})
                 a = slots.get("sBase") or (f"{mat}.tga" if (build / "textures" / f"{mat}.tga").exists() else None)
                 b = slots.get("sBase1")
-                meta.append({"file": fn, "n": len(P), "a": png(a), "b": png(b), "flat": kd.get(mat, [0.6, 0.6, 0.6])})
+                meta.append({"file": fn, "n": len(P), "a": png(a), "b": png(b), "flat": kd.get(mat, [0.6, 0.6, 0.6]), "cut": e.get("kind") == "cutout"})
             (web / "scene.json").write_text(json.dumps({"w": w, "h": h, "fov": fov, "cam": cam.tolist(),
                                                          "look": look.tolist(), "groups": meta}))
             pg = br.new_page(viewport={"width": w, "height": h})

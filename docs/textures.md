@@ -44,7 +44,25 @@ one grain per surface kind, not per stretch).
 
 Everything is in `config/materials.yaml`: colour or Sentinel class + luminance, tile sizes,
 generator settings, spec level and power, `albedo_gain` for overall brightness. Rebuild textures
-only (30 s) and re-run the export. Tile sizes must divide `settings.period_m` (64 m).
+only (30 s) and re-run the export. Tile sizes must divide `settings.period_m` (512 m).
+
+## Trees and wire fences (alpha cut-outs)
+
+Trees are leaf cards, as stock rF2 tracks draw them (`pipeline/trees.py`):
+- `veg_crowns`: 3 crossed side-view silhouettes per tree, one atlas cell per species (15: oak, ash,
+  ash with dieback, sycamore, beech, copper beech, lime, cherry, hawthorn, Douglas fir, spruce,
+  larch, pine, leylandii, cordyline). Drawn at every distance, in the `Trees` objects.
+- `veg_clusters`: 6 leaf-cluster cards on each broadleaf crown for volume up close, in `TreesNear`
+  objects with LODOut 350 m (optional `rf2: tree_near_lod_out_m` in `config/course.yaml`).
+- Budget: 40,000 trees. About 0.7 M triangles in `Trees` across the whole lap, of which roughly
+  10-20 k are in view at once. `TreesNear` adds about 0.8 M in total, but only the trees within 350 m draw.
+  At about 1/3 of a stock track's foliage overdraw, cut-outs cost far less than alpha blending.
+- Every leaf and needle is drawn by our own code: no library texture.
+- `fence_wire`: Mountain post-and-wire fences are one cut-out strip with 5 strands and a barbed
+  top wire. Posts are every 2.5 m.
+- Cut-out materials: DXT5, ColorKey on, Alpha_Reference 191, and no LinearFilter on the cut-out map.
+  Mips keep their alpha coverage so trees don't thin out with distance.
+- `scenery.leaf_cards: false` brings back the old solid crowns.
 
 ## What only the game can confirm
 
@@ -53,6 +71,8 @@ only (30 s) and re-run the export. Tile sizes must divide `settings.period_m` (6
   colour map on `L2DIFFUSET0` (still textured, no grain or normal map).
 - Two-stage blending is a plain multiply (base x grain); grain is stored at mean 0.75 to leave headroom.
 - Normal map green channel direction (DirectX convention assumed): if bumps look lit from below, flip.
+- Cut-outs: trees and wire fences show holes, not black or white boxes (export sets ColorKey,
+  Alpha_Reference 191, mat.CarBody). If they draw as solid cards, check that ColorKey survived the export.
 - Brightness against the stock tracks (target 65-80 for grass and ordinary surfaces).
 - Real Road: the race surface uses the two-stage shader, not the Real Road road shader (`L2IBLROAD`).
   Rubbering and wet sheen stay as rF2 draws them on any shader; moving to the road shader needs a

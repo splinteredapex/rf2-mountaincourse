@@ -1,0 +1,266 @@
+"""Leaf-card trees: alpha-tested crown cards per species, as stock rFactor 2 tracks draw trees.
+
+Two atlases (RGBA, cut out by the alpha test at 191 like Studio 397's own trees):
+    veg_crowns    one side-view crown silhouette per species (crossed vertical cards, seen from any
+                  distance; the only thing drawn far away)
+    veg_clusters  one round leaf cluster per broadleaf species (cards on the crown surface that give
+                  volume close up; separate "TreesNear" objects with a short LOD distance)
+
+    pipeline/textures.py writes the atlases (tree_atlases); pipeline/scenery.py places the cards
+    (crown_cards). Leaves are drawn here procedurally (ours, CC0-equivalent).
+
+Per tree: trunk (scenery's bark, 6 triangles) + 3 crossed silhouettes (12) in "Trees", and 6 surface
+clusters (24, ash dieback 3) in "TreesNear". 40,000 trees = 0.7 M triangles beyond the near distance;
+inside it only the trees within that distance add clusters.
+"""
+import math
+
+import numpy as np
+
+import texgen
+
+CELL = 512
+GRID = 4          # 4 x 4 cells in a 2048 atlas
+PAD = 6 / CELL
+
+# June colours (sRGB 0-255): leaf palette (light, mid, dark), leaf size px, leaf aspect, density,
+# crown outline. Leaf sizes are exaggerated so the clusters read at driving distance.
+SPECIES = {
+    "oak":          dict(pal=[(96, 122, 52), (72, 98, 40), (48, 70, 30)], leaf=8, asp=1.6, dens=0.95, outline="round"),
+    "ash":          dict(pal=[(128, 148, 70), (100, 124, 54), (70, 92, 40)], leaf=6, asp=2.6, dens=0.75, outline="oval"),
+    "ash_dying":    dict(pal=[(140, 150, 84), (112, 124, 64), (84, 92, 50)], leaf=6, asp=2.6, dens=0.32, outline="oval", twigs=True),
+    "sycamore":     dict(pal=[(84, 114, 46), (62, 90, 36), (42, 64, 26)], leaf=9, asp=1.1, dens=0.95, outline="round"),
+    "beech":        dict(pal=[(120, 152, 58), (92, 126, 44), (60, 90, 32)], leaf=7, asp=1.5, dens=0.95, outline="round"),
+    "copper_beech": dict(pal=[(120, 64, 62), (92, 46, 48), (62, 32, 36)], leaf=7, asp=1.5, dens=0.95, outline="round"),
+    "lime":         dict(pal=[(110, 140, 56), (84, 112, 44), (58, 82, 32)], leaf=8, asp=1.1, dens=0.9, outline="oval"),
+    "cherry":       dict(pal=[(96, 104, 46), (74, 80, 38), (66, 48, 40)], leaf=7, asp=1.8, dens=0.85, outline="round"),
+    "birch":        dict(pal=[(146, 160, 78), (116, 136, 58), (84, 104, 44)], leaf=5, asp=1.3, dens=0.6, outline="oval"),
+    "hawthorn":     dict(pal=[(70, 98, 44), (54, 78, 34), (36, 56, 24)], leaf=5, asp=1.2, dens=1.0, outline="windswept"),
+    "spruce":       dict(pal=[(58, 82, 62), (40, 62, 46), (26, 42, 32)], outline="cone", tiers=11),
+    "douglas_fir":  dict(pal=[(64, 88, 56), (44, 66, 42), (28, 46, 30)], outline="cone", tiers=9),
+    "larch":        dict(pal=[(122, 150, 72), (96, 124, 56), (68, 92, 42)], outline="cone", tiers=8, airy=True),
+    "leylandii":    dict(pal=[(64, 92, 50), (46, 72, 38), (30, 52, 28)], outline="cone", tiers=16, dense=True),
+    "pine":         dict(pal=[(70, 96, 70), (50, 74, 52), (32, 52, 36)], outline="umbrella"),
+}
+CROWN_CELL = {s: i for i, s in enumerate(SPECIES)}                       # 15 cells
+CLUSTER_CELL = {s: i for i, s in enumerate(s for s, v in SPECIES.items() if v["outline"] not in ("cone", "umbrella"))}
+
+
+def cell_rect(i):
+    c, r = i % GRID, i // GRID
+    u0, u1 = (c + PAD) / GRID, (c + 1 - PAD) / GRID
+    v1, v0 = 1 - (r + PAD) / GRID, 1 - (r + 1 - PAD) / GRID   # OBJ v up; image row 0 at the top
+    return u0, v0, u1, v1
+
+
+# ----------------------------------------------------------------------------- textures
+def _leaves(mask, pal, leaf, asp, dens, rng, light):
+    """Stamp leaves where mask > 0. Returns rgb (n,n,3) 0..1 and alpha (n,n)."""
+    n = mask.shape[0]
+    rgb = np.zeros((n, n, 3))
+    cov = np.zeros((n, n))
+    pal = np.array(pal) / 255.0
+    ys, xs = np.nonzero(mask > 0.5)
+    if not len(xs):
+        return rgb, cov
+    count = int(len(xs) / (leaf * leaf / asp) * 1.6 * dens)
+    pick = rng.integers(0, len(xs), count)
+    for j in pick:
+        cx, cy = xs[j], ys[j]
+        r = leaf * rng.uniform(0.7, 1.3)
+        a = rng.uniform(0, np.pi)
+        R = int(r) + 1
+        yy, xx = np.mgrid[-R:R + 1, -R:R + 1]
+        u = (xx * np.cos(a) + yy * np.sin(a)) / r
+        v = (-xx * np.sin(a) + yy * np.cos(a)) / (r / asp)
+        m = u * u + v * v <= 1
+        X, Y = cx + xx[m], cy + yy[m]
+        ok = (X >= 0) & (X < n) & (Y >= 0) & (Y < n)
+        X, Y = X[ok], Y[ok]
+        # light from above and the outside of the crown; vein darker
+        k = rng.choice(3, p=[0.3, 0.45, 0.25])
+        col = pal[k] * (0.75 + 0.5 * light[Y, X])[:, None] * rng.uniform(0.9, 1.1)
+        col = col * (1 - 0.12 * (np.abs(v[m][ok]) < 0.12))[:, None]
+        rgb[Y, X] = col
+        cov[Y, X] = 1
+    return rgb, cov
+
+
+def _blob_mask(n, rng, cx, cy, rx, ry, lumps=28, rough=0.22):
+    yy, xx = np.mgrid[0:n, 0:n] + 0.5
+    field = np.zeros((n, n))
+    for _ in range(lumps):
+        t = rng.uniform(0, 2 * np.pi)
+        d = rng.uniform(0, 0.75)
+        bx, by = cx + math.cos(t) * d * rx, cy + math.sin(t) * d * ry
+        br = rng.uniform(0.25, 0.45) * min(rx, ry) * 1.3
+        field += np.exp(-((xx - bx) ** 2 + (yy - by) ** 2) / (2 * br * br))
+    edge = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2
+    field *= np.clip(1.3 - edge, 0, 1)
+    nz = texgen.noise((n, n), (1.0, 1.0), rng, f_lo=6, f_hi=60, beta=1.2)
+    return (field + nz * rough * field.max() * 0.4) > field.max() * 0.35
+
+
+def _light(n, mask_c=None):
+    yy, xx = np.mgrid[0:n, 0:n] / n
+    return np.clip(1.0 - yy * 0.9, 0, 1)        # brighter at the top (row 0)
+
+
+def _branches(rgb, cov, rng, n, base_x, base_y, top_y, count=7, colour=(58, 48, 40), width=3):
+    col = np.array(colour) / 255.0
+    for _ in range(count):
+        ang = rng.uniform(-0.55, 0.55) - np.pi / 2
+        L = rng.uniform(0.3, 0.55) * (base_y - top_y)
+        for t in np.linspace(0, 1, int(L)):
+            x = base_x + math.cos(ang) * L * t + rng.normal(0, 0.4)
+            y = base_y + math.sin(ang) * L * t
+            wpx = max(1, int(width * (1 - t * 0.7)))
+            xi, yi = int(x), int(y)
+            rgb[max(yi - wpx, 0):yi + 1, max(xi - wpx // 2, 0):xi + wpx // 2 + 1] = col
+            cov[max(yi - wpx, 0):yi + 1, max(xi - wpx // 2, 0):xi + wpx // 2 + 1] = 1
+
+
+def crown_texture(name, rng, n=CELL):
+    sp = SPECIES[name]
+    rgb = np.zeros((n, n, 3))
+    cov = np.zeros((n, n))
+    light = _light(n)
+    o = sp["outline"]
+    if o in ("round", "oval", "windswept"):
+        rx = n * (0.47 if o != "oval" else 0.40)
+        ry = n * 0.46
+        cx = n * (0.5 if o != "windswept" else 0.56)
+        mask = _blob_mask(n, rng, cx, n * 0.5, rx, ry)
+        if sp.get("twigs") or sp["dens"] < 0.8:
+            _branches(rgb, cov, rng, n, n * 0.5, n * 0.98, n * 0.1, count=12 if sp.get("twigs") else 7,
+                      colour=(110, 104, 92) if sp.get("twigs") else (60, 50, 42), width=2)
+        else:
+            _branches(rgb, cov, rng, n, n * 0.5, n * 0.98, n * 0.2, count=6)
+        holes = texgen.noise((n, n), (1.0, 1.0), rng, f_lo=3, f_hi=25, beta=1.6) > (1.4 - 1.6 * (1 - sp["dens"]) - 0.0)
+        lr, lc = _leaves(mask & ~holes, sp["pal"], sp["leaf"], sp["asp"], 1.0, rng, light)
+        rgb = np.where(lc[..., None] > 0, lr, rgb)
+        cov = np.maximum(cov, lc)
+    elif o == "cone":
+        tiers = sp["tiers"]
+        yy, xx = np.mgrid[0:n, 0:n] + 0.5
+        dx = np.abs(xx - n / 2)
+        mask = np.zeros((n, n), bool)
+        top_y, bot_y = n * 0.03, n * 0.97
+        if sp.get("dense"):     # leylandii: one solid clipped cone
+            half = (yy - top_y) / (bot_y - top_y) * n * 0.44
+            mask = (dx < half) & (yy > top_y) & (yy < bot_y)
+        else:
+            for k in range(tiers):
+                t = (k + 0.7) / tiers                      # 0 top .. 1 bottom
+                y0 = top_y + (bot_y - top_y) * t
+                half = n * 0.47 * (0.1 + 0.9 * t) * rng.uniform(0.85, 1.08)
+                th = (bot_y - top_y) / tiers * (0.85 if not sp.get("airy") else 0.7)
+                r_ = np.clip(dx / half, 0, 1)
+                droop = th * 0.9 * r_ ** 1.5
+                band = (dx < half) & (yy > y0 - th * (1 - 0.6 * r_) + droop * 0.3) & (yy < y0 + th * 0.35 + droop)
+                mask |= band
+        nz = texgen.noise((n, n), (1.0, 1.0), rng, f_lo=8, f_hi=80, beta=1.0)
+        mask &= nz > (-0.3 if not sp.get("airy") else 0.2)
+        rgb[int(top_y):, n // 2 - 3:n // 2 + 3] = np.array((70, 52, 40)) / 255
+        cov[int(top_y):, n // 2 - 3:n // 2 + 3] = 1
+        lr, lc = _leaves(mask, sp["pal"], 3.5, 3.5, 1.4, rng, light)
+        rgb = np.where(lc[..., None] > 0, lr, rgb)
+        cov = np.maximum(cov, lc)
+    elif o == "umbrella":   # Scots/Corsican pine: flat irregular crown on the upper part of the card
+        mask = _blob_mask(n, rng, n * 0.5, n * 0.35, n * 0.46, n * 0.28, lumps=20)
+        _branches(rgb, cov, rng, n, n * 0.5, n * 0.98, n * 0.3, count=5, colour=(120, 72, 46))
+        lr, lc = _leaves(mask, sp["pal"], 4, 3.0, 1.2, rng, light)
+        rgb = np.where(lc[..., None] > 0, lr, rgb)
+        cov = np.maximum(cov, lc)
+    return rgb, cov
+
+
+def cluster_texture(name, rng, n=CELL):
+    sp = SPECIES[name]
+    light = np.clip(1.0 - np.mgrid[0:n, 0:n][0] / n * 0.7, 0, 1)
+    mask = _blob_mask(n, rng, n / 2, n / 2, n * 0.46, n * 0.46, lumps=14, rough=0.3)
+    holes = texgen.noise((n, n), (1.0, 1.0), rng, f_lo=3, f_hi=25, beta=1.6) > (1.5 - 1.8 * (1 - sp["dens"]))
+    rgb, cov = _leaves(mask & ~holes, sp["pal"], sp["leaf"] * 1.6, sp["asp"], 1.0, rng, light)
+    return rgb, cov
+
+
+def _dilate_colour(rgb, cov, steps=12):
+    """Spread leaf colour into the transparent texels so mips and filtering don't fringe."""
+    rgb = rgb.copy()
+    have = cov > 0
+    for _ in range(steps):
+        acc = np.zeros_like(rgb)
+        cnt = np.zeros(cov.shape)
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            acc += np.roll(np.roll(rgb * have[..., None], dy, 0), dx, 1)
+            cnt += np.roll(np.roll(have, dy, 0), dx, 1)
+        fill = (~have) & (cnt > 0)
+        rgb[fill] = acc[fill] / cnt[fill][:, None]
+        have = have | fill
+    rgb[~have] = rgb[have].mean(0) if have.any() else 0.3
+    return rgb
+
+
+def atlas(kind, seed=7):
+    """(2048, 2048, 4) RGBA 0..1 for 'crowns' or 'clusters'."""
+    cells = CROWN_CELL if kind == "crowns" else CLUSTER_CELL
+    big = np.zeros((GRID * CELL, GRID * CELL, 4))
+    for name, i in cells.items():
+        rng = np.random.default_rng(seed * 1000 + i + (500 if kind == "clusters" else 0))
+        rgb, cov = (crown_texture if kind == "crowns" else cluster_texture)(name, rng)
+        p = int(PAD * CELL)
+        cov[:p], cov[-p:], cov[:, :p], cov[:, -p:] = 0, 0, 0, 0
+        rgb = _dilate_colour(rgb, cov)
+        c, r = i % GRID, i // GRID
+        big[r * CELL:(r + 1) * CELL, c * CELL:(c + 1) * CELL, :3] = rgb
+        big[r * CELL:(r + 1) * CELL, c * CELL:(c + 1) * CELL, 3] = cov
+    return big
+
+
+# ----------------------------------------------------------------------------- geometry
+def _card(mesh, P, centre, right, up, w, h, rect, zoff=0.0):
+    """Double-sided vertical/tilted quad, centre at the bottom-middle when zoff=0 else centred."""
+    u0, v0, u1, v1 = rect
+    c = np.asarray(centre, float)
+    a = c - right * w / 2 + up * zoff * h
+    b = c + right * w / 2 + up * zoff * h
+    pts = [P(*a), P(*b), P(*(b + up * h)), P(*(a + up * h))]
+    uv = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+    nrm = np.cross(right, up)
+    mesh.face(pts, nrm, uv)
+    mesh.face(pts, -nrm, uv)
+
+
+def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top):
+    """Crown of one tree. far_mesh: silhouettes (always drawn); near_mesh: clusters (or None)."""
+    sp = SPECIES.get(species) or SPECIES["sycamore"]
+    rect = cell_rect(CROWN_CELL.get(species, CROWN_CELL["sycamore"]))
+    o = sp["outline"]
+    if o == "cone":
+        base, height, width = z + 0.3, top - z - 0.3, rad * 2.1
+    elif o == "umbrella":
+        base, height, width = cb - (top - cb) * 0.6, (top - cb) * 1.6, rad * 2.2
+    else:
+        base, height, width = cb - 0.2, (top - cb) + 0.4, rad * 2.15
+    a0 = rng.uniform(0, np.pi)
+    up = np.array([0.0, 0.0, 1.0])
+    for k in range(3):
+        a = a0 + k * np.pi / 3
+        right = np.array([math.cos(a), math.sin(a), 0.0])
+        _card(far_mesh, P, (cx, cy, base), right, up, width * rng.uniform(0.92, 1.05), height, rect)
+    if near_mesh is None or species not in CLUSTER_CELL:
+        return
+    crect = cell_rect(CLUSTER_CELL[species])
+    n = 3 if species == "ash_dying" else 6
+    mid = np.array([cx, cy, (cb + top) / 2])
+    ry = (top - cb) / 2
+    for _ in range(n):
+        t = rng.uniform(0, 2 * np.pi)
+        el = rng.uniform(-0.3, 0.9)
+        d = np.array([math.cos(t) * math.cos(el), math.sin(t) * math.cos(el), math.sin(el)])
+        pos = mid + d * np.array([rad, rad, ry]) * 0.72
+        right = np.array([-math.sin(t), math.cos(t), 0.0])
+        upv = np.cross(d, right)
+        upv /= np.linalg.norm(upv) + 1e-9
+        s = rad * rng.uniform(0.8, 1.05)
+        _card(near_mesh, P, pos, right, upv, s, s, crect, zoff=-0.5)

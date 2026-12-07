@@ -290,8 +290,9 @@ def main(section="lap", config=None):
         elif r["kind"] == "ground":
             lines.append(f"Instance={n}\n{{\n  MeshFile={gmt} CollTarget={coll} HATTarget={hat}\n}}\n")
         else:
+            lod_ = rf2.get("tree_near_lod_out_m", 350.0) if n.startswith("TreesNear") else lod
             lines.append(f"Instance={n}\n{{\n  MeshFile={gmt} CollTarget={coll} HATTarget={hat} "
-                         f"LODIn=(0.0) LODOut=({lod:.1f})\n}}\n")
+                         f"LODIn=(0.0) LODOut=({lod_:.1f})\n}}\n")
     (lay_dir / f"{layout}.scn").write_text("\n".join(lines), newline="\r\n")
     track_path = root / "config/track.yaml"
     track = yaml.safe_load(track_path.read_text()) if track_path.exists() else {}

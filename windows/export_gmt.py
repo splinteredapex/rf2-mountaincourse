@@ -129,6 +129,25 @@ def linear_filter(node):
             pass
 
 
+def cut_out(mat, node, ref):
+    """Alpha-tested leaves as Studio 397's trees carry them (measured by the ac2rf2 project): colour
+    keying switched on (the bit that makes rF2 apply the threshold), threshold 191 set as an
+    attribute (a custom key never reaches the GMT), no linear filter on the cut-out map, the 0x2000
+    material flag, and opaque One/Zero blending (the default)."""
+    for attr, val in (("ColorKey", True), ("Alpha_Reference", ref)):
+        try:
+            setattr(node, attr, val)
+        except Exception:
+            try:
+                node[attr if attr != "ColorKey" else "Flag_0x00000080"] = val
+            except Exception:
+                print(f"TEX {mat.name}: cannot set {attr}")
+    try:
+        mat.CarBody = True
+    except Exception:
+        mat["Flag_0x00002000"] = 1
+
+
 def read_manifest(build, maps):
     """materials.json from pipeline/textures.py, with its DDS files copied into MAPs."""
     tex = os.path.join(build, "textures")
@@ -152,7 +171,7 @@ def material_for(name, tmpl, kd, maps, cache, man=None, shaders=None):
     e = (man or {}).get(name) or {}
     slots = e.get("slots") or {}
     shader = e.get("shader")
-    stmpl = (shaders or {}).get(shader) if e.get("kind") in ("two_stage", "bump") else None
+    stmpl = (shaders or {}).get(shader) if e.get("kind") in ("two_stage", "bump", "cutout") else None
     if stmpl is not None and all(slots.get(k) and os.path.exists(os.path.join(maps, slots[k]))
                                  for k in SHADER_SLOTS[shader]):
         mat = stmpl.copy()
@@ -161,7 +180,10 @@ def material_for(name, tmpl, kd, maps, cache, man=None, shaders=None):
             img = bpy.data.images.load(os.path.join(maps, slots[slot]), check_existing=True)
             node = mat.node_tree.nodes[slot]
             node.image = img
-            linear_filter(node)
+            if e.get("kind") == "cutout" and slot == "sBase":
+                cut_out(mat, node, int(e.get("alpha_ref", 191)))
+            else:
+                linear_filter(node)
         lv = e.get("specular", [0.1, 0.1, 0.1])
         try:
             mat["Specular_Color"] = list(lv) + [1.0]

@@ -75,4 +75,4 @@ surfaces:
     materials: [air_fence, af_ad_01, af_ad_02, af_ad_03, af_ad_04, af_ad_05, af_ad_06, af_ad_07, af_ad_08, af_ad_09, af_ad_10, af_ad_11, af_ad_12, af_ad_13, af_ad_14, af_ad_15, af_ad_16, af_ad_17, af_ad_18]   # printed boards: assets/hoardings
   barrier:
     stock: grdr
-    materials: [barrier_red_white, fence, fence_mesh, banner, ad_01, ad_02, ad_03, ad_04, ad_05, ad_06, ad_07, ad_08, ad_09, ad_10, ad_11, ad_12, ad_13, ad_14, ad_15, ad_16, ad_17, ad_18]
+    materials: [barrier_red_white, fence, fence_wire, fence_mesh, banner, ad_01, ad_02, ad_03, ad_04, ad_05, ad_06, ad_07, ad_08, ad_09, ad_10, ad_11, ad_12, ad_13, ad_14, ad_15, ad_16, ad_17, ad_18]

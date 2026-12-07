@@ -41,19 +41,39 @@ SHADERS = {"two_stage": "L2BUMPSPECMAPT0XT1", "bump": "L2BUMPSPECMAPT0", "plain"
 
 
 # ----------------------------------------------------------------------------- DDS
-def _dxt1_blocks(img: Image.Image) -> bytes:
+def _dxt1_blocks(img: Image.Image, fmt="DXT1") -> bytes:
     w, h = img.size
     if w < 4 or h < 4:
         img = img.resize((max(4, w), max(4, h)), Image.NEAREST)
     b = io.BytesIO()
-    img.convert("RGB").save(b, "DDS", pixel_format="DXT1")
+    img.convert("RGB" if fmt == "DXT1" else "RGBA").save(b, "DDS", pixel_format=fmt)
     data = b.getvalue()[128:]
-    return data[:max(1, (w + 3) // 4) * max(1, (h + 3) // 4) * 8]
+    return data[:max(1, (w + 3) // 4) * max(1, (h + 3) // 4) * (8 if fmt == "DXT1" else 16)]
+
+
+ALPHA_REF = 191   # the alpha-test threshold Studio 397's own cut-outs use
+
+
+def _keep_coverage(alpha, target):
+    """Scale a mip's alpha so the share of texels passing ALPHA_REF matches the full-size map, so
+    cut-out leaves neither thin out nor fill in with distance (what texconv -keepcoverage does)."""
+    lo, hi = 0.0, 8.0
+    for _ in range(24):
+        mid = (lo + hi) / 2
+        if (np.clip(alpha * mid, 0, 1) >= ALPHA_REF / 255).mean() < target:
+            lo = mid
+        else:
+            hi = mid
+    return np.clip(alpha * hi, 0, 1)
 
 
 def write_dds(path: Path, rgb: np.ndarray, normal=False):
-    """(H, W, 3) floats 0..1 -> DXT1 DDS with every mip level."""
+    """(H, W, 3) floats 0..1 -> DXT1 DDS with every mip level; (H, W, 4) -> DXT5 with the alpha's
+    alpha-test coverage kept down the mip chain."""
     a = np.clip(rgb, 0, 1)
+    ch = a.shape[2]
+    fmt = "DXT1" if ch == 3 else "DXT5"
+    cover = (a[..., 3] >= ALPHA_REF / 255).mean() if ch == 4 else None
     levels = []
     while True:
         levels.append(a)
@@ -61,16 +81,18 @@ def write_dds(path: Path, rgb: np.ndarray, normal=False):
         if h == 1 and w == 1:
             break
         h2, w2 = max(1, h // 2), max(1, w // 2)
-        a = a[:h2 * (h // h2), :w2 * (w // w2)].reshape(h2, h // h2, w2, w // w2, 3).mean(axis=(1, 3))
+        a = a[:h2 * (h // h2), :w2 * (w // w2)].reshape(h2, h // h2, w2, w // w2, ch).mean(axis=(1, 3))
+        if ch == 4 and h2 * w2 >= 16:
+            a[..., 3] = _keep_coverage(a[..., 3], cover)
         if normal:   # keep unit length down the chain
             v = a * 2 - 1
             v /= np.linalg.norm(v, axis=2, keepdims=True) + 1e-9
             a = v * 0.5 + 0.5
-    blobs = [_dxt1_blocks(Image.fromarray((lv * 255 + 0.5).astype(np.uint8))) for lv in levels]
+    blobs = [_dxt1_blocks(Image.fromarray((lv * 255 + 0.5).astype(np.uint8)), fmt) for lv in levels]
     h, w = rgb.shape[:2]
     hdr = struct.pack("<4sIIIIIII44x", b"DDS ", 124, 0x1 | 0x2 | 0x4 | 0x1000 | 0x20000 | 0x80000,
                       h, w, len(blobs[0]), 0, len(blobs))
-    pf = struct.pack("<II4sIIIII", 32, 0x4, b"DXT1", 0, 0, 0, 0, 0)
+    pf = struct.pack("<II4sIIIII", 32, 0x4, fmt.encode(), 0, 0, 0, 0, 0)
     caps = struct.pack("<IIIII", 0x1000 | 0x8 | 0x400000, 0, 0, 0, 0)
     with path.open("wb") as f:
         f.write(hdr + pf + caps + b"".join(blobs))
@@ -194,6 +216,52 @@ def advert(name, tex, put, board_m=(4.0, 1.0)):
             "specular": [0.25] * 3, "specular_power": 20}
 
 
+def tree_atlases(tex, put):
+    """Leaf-card atlases (pipeline/trees.py) as alpha-tested materials."""
+    import trees
+    out = {}
+    for mat, kind in (("veg_crowns", "crowns"), ("veg_clusters", "clusters")):
+        put(f"{mat}.dds", trees.atlas(kind))
+        put("s_leaf.dds", np.full((64, 64, 3), 0.12))
+        out[mat] = {"shader": SHADERS["bump"], "kind": "cutout", "detail": "leaf cards", "source": "pipeline/trees.py",
+                    "slots": {"sBase": f"{mat}.dds", "sSpec": "s_leaf.dds", "sBump": "flat_nm.dds"},
+                    "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+                    "alpha_ref": ALPHA_REF, "specular": [0.08] * 3, "specular_power": 8}
+    return out
+
+
+def wire_fence(tex, put, post_m=2.5, height_m=1.1):
+    """Post-and-wire stock fence as one cut-out strip: u in metres along (one post per post_m),
+    v 0 at the foot (-0.2 m buried) to 1 at the top. Five strands, top one barbed."""
+    W, H = 512, 256
+    rng = np.random.default_rng(31)
+    a = np.zeros((H, W))
+    rgb = np.zeros((H, W, 3))
+    vz = lambda z: int(round((1 - (z + 0.2) / (height_m + 0.2)) * (H - 1)))   # metres above ground -> row
+    pw = int(W * 0.11 / post_m)                                                # 11 cm post
+    x0 = W // 2 - pw // 2
+    grain = 0.85 + 0.15 * rng.standard_normal((H, pw)).cumsum(0) / np.sqrt(H)
+    a[:, x0:x0 + pw] = 1
+    rgb[:, x0:x0 + pw] = np.array([0.42, 0.35, 0.27])[None, None] * grain[..., None]
+    rgb[:, x0:x0 + 2] *= 0.7                                                   # shaded edge
+    for i, z in enumerate((0.25, 0.48, 0.70, 0.90, 1.05)):
+        r = vz(z) + (np.sin(np.linspace(0, 2 * np.pi, W)) * 1.5).astype(int)   # slight sag
+        for x in range(W):
+            for dy in (0, 1):
+                a[r[x] + dy, x] = 1
+                rgb[r[x] + dy, x] = 0.55 if dy == 0 else 0.38
+        if i == 4:                                                             # barbs every ~12 cm
+            for x in range(0, W, int(W * 0.12 / post_m)):
+                a[r[x] - 3:r[x] + 5, x:x + 2] = 1
+                rgb[r[x] - 3:r[x] + 5, x:x + 2] = 0.45
+    put("fence_wire.dds", np.dstack([rgb, a]))
+    put("s_fence_wire.dds", np.full((32, 32, 3), 0.1))
+    return {"shader": SHADERS["bump"], "kind": "cutout", "detail": "wire fence", "source": "procedural",
+            "slots": {"sBase": "fence_wire.dds", "sSpec": "s_fence_wire.dds", "sBump": "flat_nm.dds"},
+            "uv": {k: [1 / post_m, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+            "alpha_ref": ALPHA_REF, "specular": [0.1] * 3, "specular_power": 10}
+
+
 def build(section="lap", use_photo=False, only=None, preview=False):
     cfg = yaml.safe_load((ROOT / "config/materials.yaml").read_text())
     S = cfg["settings"]
@@ -246,6 +314,13 @@ def build(section="lap", use_photo=False, only=None, preview=False):
     t0 = time.time()
     for name in names:
         spec = cfg["materials"].get(name)
+        if name in ("veg_crowns", "veg_clusters"):
+            if "veg_crowns" not in entries:
+                entries.update(tree_atlases(tex, put))
+            continue
+        if name == "fence_wire":
+            entries[name] = wire_fence(tex, put)
+            continue
         if spec is None and name.startswith(("ad_", "af_ad_")):
             entries[name] = advert(name, tex, put)
             continue
@@ -324,7 +399,7 @@ def build(section="lap", use_photo=False, only=None, preview=False):
 def contact_sheet(tex, entries, details, cell=256):
     """Each material as the game would show a 4 m x 4 m patch (base x grain), for a quick look."""
     from PIL import ImageDraw
-    items = [(n, e) for n, e in entries.items() if e["kind"] in ("two_stage", "bump")]
+    items = [(n, e) for n, e in entries.items() if e["kind"] in ("two_stage", "bump", "cutout")]
     cols = 8
     rows = (len(items) + cols - 1) // cols
     sheet = Image.new("RGB", (cols * cell, rows * (cell + 16)), (30, 30, 30))
