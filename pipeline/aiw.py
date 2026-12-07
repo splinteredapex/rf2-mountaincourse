@@ -197,7 +197,7 @@ def main(section="lap", config=None):
     a("StartingStretch=40.000000")
     for name in ("FASTEST", "LEFT", "RIGHT"):
         a(f"definepath={name}")
-        a(f"pathtime={lap_time:.4f}")
+        a(f"pathtime={lap_time:.4f}")        # all three paths carry the same speeds
     a("")
 
     grid = []
@@ -260,7 +260,10 @@ def main(section="lap", config=None):
     a("AIRange=(0.1000)")
     a("AISpec=(0.0000,0.0000,1.0000,0.0000)")
 
-    def waypoint(pos, f, r, offs, widths, speed, score, branch, bits, in_pit, ptrs):
+    def waypoint(pos, f, r, offs, widths, speed, score, branch, bits, in_pit, ptrs, timing=None):
+        """`timing` = (seconds to the next waypoint, speed in m/s) per path, as the stock files have on
+        every racing-line waypoint; without it the AI has no speed and never moves. Pit-lane waypoints
+        carry -1, -1, also as the stock files do."""
         pitch = -math.atan2(f[1], math.hypot(f[0], f[2]))
         yaw = yaw_of(f[0], f[2])
         up = np.cross([r[0], 0.0, r[1]], f)             # right x forward, in the game's left-handed axes
@@ -269,7 +272,8 @@ def main(section="lap", config=None):
         a("wp_perp=(%.4f,0.0000,%.4f)" % r)
         a("wp_normal=(%.4f,%.4f,%.4f)" % tuple(up))
         for pi, off in enumerate(offs):
-            a("wp_pathinfo2=(%d,%.4f,-1.0000,-1.0000)" % (pi, off))
+            t_next, v_path = timing[pi] if timing else (-1.0, -1.0)
+            a("wp_pathinfo2=(%d,%.4f,%.4f,%.4f)" % (pi, off, t_next, v_path))
             a("wp_oriantation=(%d,%.4f,%.4f,0.0000)" % (pi, pitch, yaw))
             a("wp_pathflags=(%d,0)" % pi)
         a("wp_width=(%.3f,%.3f,%.3f,%.3f)" % widths[:4])
@@ -288,15 +292,23 @@ def main(section="lap", config=None):
         d = float(np.mod(station, lap))
         return (0 if d < splits[0] else 1 if d < splits[1] else 2), d
 
+    # the three paths: the racing line, and one either side of it that stays inside the road
+    side_w = np.minimum(ai.get("side_paths_m", 1.5), wH / 2)
+    lim_ = np.maximum(wH - 1.0, 0.0)
+    path_off = np.array([off, np.clip(off - side_w, -lim_, lim_), np.clip(off + side_w, -lim_, lim_)])
+    path_t = []
+    for po in path_off:                                 # seconds to the next waypoint along each path
+        px, py = wE + re_ * po, wN + rn * po
+        pz = wZ - crossfall * np.abs(po)
+        d_next = np.sqrt((np.roll(px, -1) - px) ** 2 + (np.roll(py, -1) - py) ** 2 + (np.roll(pz, -1) - pz) ** 2)
+        path_t.append(d_next / np.maximum(speed, 1.0))
     for i, st in enumerate(stations):                   # the lap itself: branch 0
         pos, f, r, half = at(st)
-        side = min(ai.get("side_paths_m", 1.5), half / 2)
-        o = float(off[i])
-        lim_ = max(half - 1.0, 0.0)                      # the side paths follow the line, inside the road
-        waypoint(pos, f, r, (o, float(np.clip(o - side, -lim_, lim_)), float(np.clip(o + side, -lim_, lim_))),
+        waypoint(pos, f, r, tuple(float(po[i]) for po in path_off),
                  (half, half, half + legal, half + legal, half + drivable, half + drivable),
                  float(speed[i]), score(st), 0, 0, 1 if i == entry else 0,
-                 ((i - 1) % n, (i + 1) % n, n if i == entry else -1, 0))
+                 ((i - 1) % n, (i + 1) % n, n if i == entry else -1, 0),
+                 timing=[(float(pt[i]), float(speed[i])) for pt in path_t])
 
     for j, st in enumerate(lane_s):                     # pit lane: branch 1, from `entry` to `exit_`
         half = at(st)[3]
