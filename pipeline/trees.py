@@ -264,3 +264,101 @@ def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top
         upv /= np.linalg.norm(upv) + 1e-9
         s = rad * rng.uniform(0.8, 1.05)
         _card(near_mesh, P, pos, right, upv, s, s, crect, zoff=-0.5)
+
+
+# ----------------------------------------------------------------------------- shrubs
+# Low moorland and bank shrubs as crossed cut-out cards (atlas veg_shrubs). Two drawings per look so
+# neighbouring clumps differ; early-June colours (race fortnight): gorse mostly over with a few late
+# flowers, heather not yet in bloom, bracken fresh green and still unfurling.
+SHRUBS = {
+    "gorse":        dict(pal=[(66, 86, 40), (46, 66, 32), (30, 46, 24)], leaf=3.2, asp=4.0, dome=0.62),
+    "gorse_flower": dict(pal=[(66, 86, 40), (46, 66, 32), (30, 46, 24)], leaf=3.2, asp=4.0, dome=0.62,
+                         flowers=(226, 188, 46), fl=0.10),
+    "heather":      dict(pal=[(96, 92, 60), (76, 74, 50), (54, 54, 40)], leaf=2.2, asp=3.0, dome=0.42),
+    "bracken":      dict(pal=[(132, 156, 62), (104, 130, 48), (74, 98, 36)], fronds=True),
+}
+SHRUB_CELL = {(s, k): i for i, (s, k) in enumerate((s, k) for s in SHRUBS for k in range(2))}   # 8 cells
+
+
+def _fronds(n, rng, pal):
+    """Bracken: arching stems from the ground with paired leaflets, tips curling."""
+    rgb, cov = np.zeros((n, n, 3)), np.zeros((n, n))
+    pal = np.array(pal) / 255.0
+    for _ in range(rng.integers(14, 20)):
+        x0 = n * rng.uniform(0.3, 0.7)
+        ang = rng.uniform(-1.0, 1.0)
+        L = n * rng.uniform(0.4, 0.75)
+        pts = []
+        for t in np.linspace(0, 1, int(L)):
+            a = -np.pi / 2 + ang * t * 1.4                     # leans outward as it rises
+            pts.append((x0 + math.cos(a) * L * t * 0.7, n * 0.99 + math.sin(a) * L * t * (1 - 0.35 * t * t)))
+        pts = np.array(pts)
+        col_k = rng.integers(0, 3)
+        for j, (x, y) in enumerate(pts):
+            xi, yi = int(x), int(y)
+            if 0 <= xi < n and 0 <= yi < n:
+                rgb[yi, max(xi - 1, 0):xi + 1] = pal[2] * 0.8
+                cov[yi, max(xi - 1, 0):xi + 1] = 1
+            t = j / len(pts)
+            if t > 0.3 and j % 9 == 0:                         # leaflets, shorter toward the tip
+                ll = n * 0.07 * (1 - t) ** 0.7 + 3
+                d = pts[min(j + 2, len(pts) - 1)] - pts[max(j - 2, 0)]
+                d /= np.linalg.norm(d) + 1e-9
+                nrm = np.array([-d[1], d[0]])
+                for side in (1, -1):
+                    for s in np.linspace(0, 1, int(ll)):
+                        p = np.array([x, y]) + side * nrm * ll * s + d * ll * 0.25 * s
+                        w = 2 if s < 0.6 else 1
+                        xi, yi = int(p[0]), int(p[1])
+                        if 0 <= xi < n - w and 0 <= yi < n - w:
+                            rgb[yi:yi + w, xi:xi + w] = pal[col_k] * (0.85 + 0.3 * (1 - y / n))
+                            cov[yi:yi + w, xi:xi + w] = 1
+    return rgb, cov
+
+
+def shrub_texture(look, rng, n=CELL):
+    sp = SHRUBS[look]
+    if sp.get("fronds"):
+        return _fronds(n, rng, sp["pal"])
+    d = sp["dome"]
+    cy = n * (1 - d * 0.55)
+    mask = _blob_mask(n, rng, n * 0.5, cy, n * 0.47, n * d * 0.75, lumps=22, rough=0.35)
+    yy, xx = np.mgrid[0:n, 0:n] / n
+    mask &= ((xx - 0.5) / 0.5) ** 2 + ((yy * n - cy) / (n * d * 0.85)) ** 2 < 1   # no stray leaves in the air
+    mask[int(n * 0.985):] = False
+    light = np.clip((1 - yy) / d, 0, 1)
+    rgb, cov = _leaves(mask, sp["pal"], sp["leaf"], sp["asp"], 1.5, rng, light)
+    if sp.get("flowers"):
+        f = np.array(sp["flowers"]) / 255.0
+        ys, xs = np.nonzero(cov > 0)
+        for j in rng.integers(0, len(xs), int(len(xs) * sp["fl"] / 6)):
+            x, y = xs[j], ys[j]
+            if light[y, x] > 0.35:
+                rgb[y:y + 2, x:x + 2] = f * rng.uniform(0.85, 1.05)
+    return rgb, cov
+
+
+def shrub_atlas(seed=11):
+    big = np.zeros((GRID * CELL, GRID * CELL, 4))
+    for (look, k), i in SHRUB_CELL.items():
+        rgb, cov = shrub_texture(look, np.random.default_rng(seed * 100 + i))
+        p = int(PAD * CELL)
+        cov[:p], cov[-p:], cov[:, :p], cov[:, -p:] = 0, 0, 0, 0
+        rgb = _dilate_colour(rgb, cov)
+        c, r = i % GRID, i // GRID
+        big[r * CELL:(r + 1) * CELL, c * CELL:(c + 1) * CELL, :3] = rgb
+        big[r * CELL:(r + 1) * CELL, c * CELL:(c + 1) * CELL, 3] = cov
+    return big
+
+
+def shrub_cards(mesh, P, rng, look, x, y, z, h, r):
+    """One clump: 2 crossed cards (3 for wide clumps), each with its own drawing of the look."""
+    look = look if look in SHRUBS else "gorse"
+    a0 = rng.uniform(0, np.pi)
+    k = 3 if r > 1.1 else 2
+    up = np.array([0.0, 0.0, 1.0])
+    for j in range(k):
+        a = a0 + j * np.pi / k
+        right = np.array([math.cos(a), math.sin(a), 0.0])
+        rect = cell_rect(SHRUB_CELL[(look, int(rng.integers(0, 2)))])
+        _card(mesh, P, (x, y, z - 0.12), right, up, 2 * r * rng.uniform(0.9, 1.1), h * 1.15 + 0.12, rect)

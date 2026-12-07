@@ -28,8 +28,8 @@ from shapely import wkb
 from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
 from shapely.ops import unary_union
 import vcol
-from trees import crown_cards, CLUSTER_CELL  # noqa: F401
-from styles import ATLAS, SPECIES, choose_species, rng_for, CELLS, Frame, atlas_colours, building_style, cell_uv, outline_with_breaks, roof_pieces
+from trees import crown_cards, shrub_cards, CLUSTER_CELL  # noqa: F401
+from styles import ATLAS, SPECIES, FAMILY_RGB, family_of, window_uv, WINDOW_STYLES, choose_species, rng_for, CELLS, Frame, atlas_colours, building_style, cell_uv, outline_with_breaks, roof_pieces
 from markings import GIVE_WAY_CLASSES, Paint
 
 TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
@@ -170,9 +170,11 @@ class Mesh:
         self.v: list = []
         self.f: list = []
         self.vt: list = []
+        self.vc: list = []          # per-vertex tint (1, 1, 1 = none), multiplied into the vertex colour
+        self.tinted = False
         self.tris = 0
 
-    def face(self, pts, normal=None, uv=None):
+    def face(self, pts, normal=None, uv=None, tint=None):
         pts = [np.asarray(p, float) for p in pts]
         if np.linalg.norm(np.cross(pts[1] - pts[0], pts[2] - pts[0])) < 1e-6 and \
                 (len(pts) == 3 or np.linalg.norm(np.cross(pts[2] - pts[0], pts[3] - pts[0])) < 1e-6):
@@ -187,6 +189,8 @@ class Mesh:
         k = len(self.v)
         self.v.extend(pts)
         self.vt.extend(uv)
+        self.vc.extend([tint or (1.0, 1.0, 1.0)] * len(pts))
+        self.tinted |= tint is not None
         self.f.append(list(range(k, k + len(pts))))
         self.tris += len(pts) - 2
 
@@ -217,6 +221,15 @@ class Layer:
         """A face in the atlas cell of `look` (see styles.ATLAS)."""
         atlas, _ = CELLS[look]
         self.mesh(kind, atlas, e, n).face(pts, normal, cell_uv(look, corners, len(pts)))
+
+    def textured(self, kind, look, e, n, pts, normal=None, corners=True, house=(1.0, 1.0, 1.0)):
+        """A building face: in its textured family material (styles.FAMILY) tinted for the look and the
+        house, or in the atlas when the look has no family."""
+        fam = family_of(look)
+        if fam is None:
+            return self.look(kind, look, e, n, pts, normal, corners)
+        mat, tint = fam
+        self.mesh(kind, mat, e, n).face(pts, normal, None, tuple(min(t * h, 1.0) for t, h in zip(tint, house)))
 
 
 class Scenery:
@@ -805,6 +818,11 @@ class Scenery:
         chimneys, shop fronts and pub signs are added on buildings near the road."""
         facts = self._building_facts(r, poly, idx)
         st_ = building_style(facts)
+        hr = rng_for(("house", facts["id"]))                  # stable per building
+        g_ = hr.uniform(0.86, 1.0)
+        wall_tint = tuple(g_ * hr.uniform(0.97, 1.0) for _ in range(3))   # weathering and paint age
+        roof_tint = (hr.uniform(0.82, 1.0),) * 3
+        win_uv = window_uv(WINDOW_STYLES[int(hr.choice(len(WINDOW_STYLES), p=[0.28, 0.32, 0.1, 0.1, 0.15, 0.05]))])
         if override:
             st_.update({k: v for k, v in override.items() if k in st_ or k in ("height_m", "tower", "front_look", "sign_look")})
             st_["source"] = "landmark"
@@ -839,7 +857,7 @@ class Scenery:
         tris, fr = roof_pieces(poly, frame, shape, rise)
         for t in tris:
             z = eave + fr(t)
-            lay.look("Roofs", st_["roof"], cx, cy, [P(*t[k], z[k]) for k in range(3)], up_vec(), corners=False)
+            lay.textured("Roofs", st_["roof"], cx, cy, [P(*t[k], z[k]) for k in range(3)], up_vec(), corners=False, house=roof_tint)
         ring = outline_with_breaks(ext, frame, shape)
         top = eave + fr(ring)
         n = len(ring)
@@ -853,7 +871,8 @@ class Scenery:
                 continue
             outward = np.array([dv[1], -dv[0]]) / ln
             look = front_look if front_look and np.dot(outward, to_road) > 0.7 else st_["wall"]
-            lay.look("Buildings", look, cx, cy, [P(*a, base), P(*b, base), P(*b, top[(k + 1) % n]), P(*a, top[k])],
+            lay.textured("Buildings", look, cx, cy, [P(*a, base), P(*b, base), P(*b, top[(k + 1) % n]), P(*a, top[k])], house=wall_tint,
+                         normal=
                      np.array([*outward, 0.0]))
         # ---- details, only where a driver can see them
         if dist_road > self.c["detail_reach_m"] or front_look:
@@ -893,7 +912,8 @@ class Scenery:
                     if z0 + win_h > zt_wall - 0.25:
                         continue
                     p0, p1 = c0 - t_dir * win_w / 2, c0 + t_dir * win_w / 2
-                    lay.look("Buildings", "window", cx, cy, [P(*p0, z0), P(*p1, z0), P(*p1, z0 + win_h), P(*p0, z0 + win_h)],
+                    lay.mesh("Buildings", "bld_window", cx, cy).face([P(*p0, z0), P(*p1, z0), P(*p1, z0 + win_h), P(*p0, z0 + win_h)],
+                             uv=win_uv, normal=
                              np.array([*outward, 0.0]))
                     nwin += 1
         a, b, ln, outward, facing = front
@@ -906,8 +926,9 @@ class Scenery:
                      np.array([*outward, 0.0]))
         if st_["shopfront"] and facing > 0 and ln > 3.5:
             p0, p1 = a + t_dir * 0.4 + outward * 0.05, b - t_dir * 0.4 + outward * 0.05
-            lay.look("Buildings", "shopfront", cx, cy, [P(*p0, top_ground + 0.3), P(*p1, top_ground + 0.3),
-                                                        P(*p1, top_ground + 2.6), P(*p0, top_ground + 2.6)], np.array([*outward, 0.0]))
+            lay.mesh("Buildings", "bld_window", cx, cy).face(
+                [P(*p0, top_ground + 0.3), P(*p1, top_ground + 0.3), P(*p1, top_ground + 2.6), P(*p0, top_ground + 2.6)],
+                np.array([*outward, 0.0]), window_uv("shopfront" if hr.random() < 0.6 else "shopfront_timber"))
         if (st_["shopfront"] or st_["kind"] == "pub") and facing > 0 and ln > 3.5 and wall_h > 3.6:
             sign = st_.get("sign_look") or ("sign_cream" if st_["kind"] == "shop" else "trim_black")
             p0, p1 = a + t_dir * 0.3 + outward * 0.07, b - t_dir * 0.3 + outward * 0.07
@@ -940,12 +961,28 @@ class Scenery:
         L, R = d + nrm, d - nrm
         m = lay.mesh(kind or ("Walls" if mat != "hedge" else "Hedges"), mat, *d[len(d) // 2])
         board = mat.startswith(("ad_", "af_ad_")) or mat == "fence_wire"
+        rural = mat in ("bank", "stone_wall") and self.c.get("leaf_cards", True)
+        s_all = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
+        hk = np.full(len(d), float(h))
+        top_m = m
+        if rural:
+            # hand-built boundaries are never level: height wanders over 5-15 m (stable per wall), and the
+            # sides lean in (a Manx sod hedge is battered, about half as wide on top, and grassed over)
+            ph = rng_for(("wall", round(float(d[0, 0]), 1), round(float(d[0, 1]), 1))).uniform(0, 2 * np.pi, 3)
+            hk = h * (1 + 0.10 * np.sin(2 * np.pi * s_all / 13.0 + ph[0]) + 0.06 * np.sin(2 * np.pi * s_all / 5.3 + ph[1])
+                      + 0.03 * np.sin(2 * np.pi * s_all / 2.1 + ph[2]))
+            lean = 0.25 if mat == "bank" else 0.85
+            Lt, Rt = d + nrm * lean, d - nrm * lean
+            if mat == "bank":
+                top_m = lay.mesh(kind or "Walls", "grass_verge", *d[len(d) // 2])
+        else:
+            Lt, Rt = L, R
         if board:   # printed boards: u = metres along the board from its start, v = 0 at ground, 1 at the top
             s_ = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
             vb = -0.2 / h
         for k in range(len(d) - 1):
             zb0, zb1 = z[k] - 0.2, z[k + 1] - 0.2
-            zt0, zt1 = z[k] + h, z[k + 1] + h
+            zt0, zt1 = z[k] + hk[k], z[k + 1] + hk[k + 1]
             nn = np.array([*nrm[k], 0.0])
             uvl = uvr = None
             if board:   # each face reads left to right from its own side
@@ -953,14 +990,27 @@ class Scenery:
                 A_, B_ = s_[-1] - a_, s_[-1] - b_
                 uvl = [(A_, vb), (B_, vb), (B_, 1.0), (A_, 1.0)]
                 uvr = [(a_, vb), (b_, vb), (b_, 1.0), (a_, 1.0)]
-            m.face([P(*L[k], zb0), P(*L[k + 1], zb1), P(*L[k + 1], zt1), P(*L[k], zt0)], nn, uvl)
-            m.face([P(*R[k], zb0), P(*R[k + 1], zb1), P(*R[k + 1], zt1), P(*R[k], zt0)], -nn, uvr)
+            m.face([P(*L[k], zb0), P(*L[k + 1], zb1), P(*Lt[k + 1], zt1), P(*Lt[k], zt0)], nn, uvl)
+            m.face([P(*R[k], zb0), P(*R[k + 1], zb1), P(*Rt[k + 1], zt1), P(*Rt[k], zt0)], -nn, uvr)
             if w > 0.1:
-                m.face([P(*L[k], zt0), P(*L[k + 1], zt1), P(*R[k + 1], zt1), P(*R[k], zt0)], up_vec())
+                top_m.face([P(*Lt[k], zt0), P(*Lt[k + 1], zt1), P(*Rt[k + 1], zt1), P(*Rt[k], zt0)], up_vec())
         for k, s in ((0, -1), (len(d) - 1, 1)):
             if w > 0.1:
                 tt = np.array([*t[k], 0.0]) * s
-                m.face([P(*L[k], z[k] - 0.2), P(*R[k], z[k] - 0.2), P(*R[k], z[k] + h), P(*L[k], z[k] + h)], tt)
+                m.face([P(*L[k], z[k] - 0.2), P(*R[k], z[k] - 0.2), P(*Rt[k], z[k] + hk[k]), P(*Lt[k], z[k] + hk[k])], tt)
+        if rural and mat == "bank" and s_all[-1] > 3:
+            # growth on the bank top: gorse, bracken and heather, one clump every 3-9 m
+            rr = rng_for(("bank_top", round(float(d[0, 0]), 1), round(float(d[0, 1]), 1)))
+            sh = lay.mesh("Shrubs", "veg_shrubs", *d[len(d) // 2])
+            at = rr.uniform(0, 4)
+            while at < s_all[-1]:
+                x_ = float(np.interp(at, s_all, d[:, 0])) + rr.normal(0, w * 0.08)
+                y_ = float(np.interp(at, s_all, d[:, 1])) + rr.normal(0, w * 0.08)
+                zt = float(np.interp(at, s_all, z + hk))
+                look = str(rr.choice(["gorse", "bracken", "heather", "gorse_flower"], p=[0.45, 0.35, 0.15, 0.05]))
+                shrub_cards(sh, P, rr, look, x_, y_, zt, rr.uniform(0.4, 0.9), rr.uniform(0.4, 0.8))
+                at += rr.uniform(3, 9)
+                self.stats["bank_top_clumps"] = self.stats.get("bank_top_clumps", 0) + 1
 
     def _gap_barriers(self, lay, surface, P, panel_rows, step, every):
         """Yellow crowd-control barriers close the openings in the roadside (Chris, 7 Dec): across
@@ -1313,8 +1363,12 @@ class Scenery:
                 lay.look("Trees", leaf, x, y, [base_b, base_a, tip], np.array([0, 0, -1.0]), corners=False)
 
     def _clump(self, lay, x, y, z, P, h, r, look):
-        """A low shrub clump (gorse, heather, bracken): a five-sided dome."""
+        """A low shrub clump (gorse, heather, bracken): crossed cut-out cards (pipeline/trees.py,
+        atlas veg_shrubs), or a five-sided dome with scenery.leaf_cards: false."""
         rng = self.rng
+        if self.c.get("leaf_cards", True):
+            shrub_cards(lay.mesh("Shrubs", "veg_shrubs", x, y), P, rng, look, x, y, z, h, r)
+            return
         aa = np.linspace(0, 2 * np.pi, 6)[:-1] + rng.uniform(0, 1)
         rg = [P(x + math.cos(t) * r * rng.uniform(0.8, 1.2), y + math.sin(t) * r * rng.uniform(0.8, 1.2), z + h * 0.45) for t in aa]
         base = [P(x + math.cos(t) * r * 0.9, y + math.sin(t) * r * 0.9, z - 0.1) for t in aa]
@@ -1562,7 +1616,8 @@ def metre_uvs(mesh, board=False):
 
 def write_obj(path: Path, lay: Layer, colours: dict):
     mtl = path.with_suffix(".mtl")
-    colours = {**atlas_colours(), **colours}
+    colours = {**atlas_colours(), **FAMILY_RGB, "bld_window": (0.25, 0.30, 0.36), "veg_crowns": (0.22, 0.34, 0.15),
+               "veg_clusters": (0.22, 0.34, 0.15), "veg_shrubs": (0.22, 0.30, 0.14), **colours}
     used = sorted({m.split("#")[0] for (_, m) in lay.parts})
     with mtl.open("w") as f:
         for m in used:
@@ -1582,6 +1637,8 @@ def write_obj(path: Path, lay: Layer, colours: dict):
             names.append(oname)
             f.write(f"o {oname}\n")
             col = vcol.colours(mat.split("#")[0], np.asarray(mesh.v, float)[:, :2]) if mesh.v else None
+            if mesh.tinted:                       # per-look / per-house tint of textured building families
+                col = (col if col is not None else np.ones((len(mesh.v), 3))) * np.asarray(mesh.vc, float)
             if col is None:
                 for x, y, z in mesh.v:
                     f.write(f"v {x:.3f} {z:.3f} {-y:.3f}\n")
@@ -1589,7 +1646,7 @@ def write_obj(path: Path, lay: Layer, colours: dict):
                 for (x, y, z), (r, g, b) in zip(mesh.v, col):
                     f.write(f"v {x:.3f} {z:.3f} {-y:.3f} {r:.3f} {g:.3f} {b:.3f}\n")
             base_mat = mat.split("#")[0]
-            vt = mesh.vt if base_mat in ATLAS or base_mat in ("veg_crowns", "veg_clusters", "fence_wire") or \
+            vt = mesh.vt if base_mat in ATLAS or base_mat in ("veg_crowns", "veg_clusters", "veg_shrubs", "fence_wire", "bld_window") or \
                 base_mat.startswith(("ad_", "af_ad_")) else metre_uvs(mesh)
             for u, v in vt:
                 f.write(f"vt {u:.4f} {v:.4f}\n")

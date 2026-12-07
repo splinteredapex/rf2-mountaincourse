@@ -398,6 +398,38 @@ def timber(shape, size_m, rng):
     return dict(rgb=norm_rgb(rgb), height=n * 0.002, rough=np.full(shape, 0.9))
 
 
+
+def cladding(shape, size_m, rng, pitch_m=0.25):
+    """Profiled steel sheet (box-profile): vertical trapezoidal ribs, sheet laps, streaks and rust spots."""
+    h, w = shape
+    W, H = size_m
+    x = (np.mgrid[0:h, 0:w][1] + 0.5) * W / w
+    t = (x % pitch_m) / pitch_m
+    rib = np.clip(1 - np.abs(t - 0.5) / 0.18, 0, 1)                   # raised crown
+    crease = np.clip(np.abs(t - 0.5) - 0.28, 0, 0.04) / 0.04            # sloping webs catch the light differently
+    lum = 1 + 0.08 * rib - 0.12 * crease * (t < 0.5) + 0.06 * crease * (t >= 0.5)
+    lum += noise(shape, size_m, rng, f_lo=0.5, f_hi=6, beta=2, aniso=(0.2, 1)) * 0.05   # vertical streaks
+    rgb = np.repeat(lum[..., None], 3, -1)
+    rust = np.clip(noise(shape, size_m, rng, f_lo=3, f_hi=40, beta=1.6) - 2.0, 0, 1)
+    rgb = mix(rgb, c("7a4a2a")[0] * 1.5, rust)
+    return dict(rgb=norm_rgb(rgb), height=rib * 0.02, rough=0.4 + rust * 0.5)
+
+
+def boards(shape, size_m, rng, board_m=0.16):
+    """Horizontal timber weatherboard: lapped boards, each a slightly different tone, grain along."""
+    h, w = shape
+    W, H = size_m
+    y = (np.mgrid[0:h, 0:w][0] + 0.5) * H / h
+    row = np.floor(y / board_m).astype(int)
+    tone = rng.uniform(0.85, 1.12, 997)[row % 997]
+    fy = (y % board_m) / board_m
+    shade = 0.7 + 0.3 * np.clip(fy / 0.15, 0, 1)                        # shadow under each lap
+    g = noise(shape, size_m, rng, f_lo=3, f_hi=80, beta=1.4, aniso=(1, 0.05))
+    lum = tone * shade * (1 + g * 0.1)
+    rgb = np.stack([lum, lum * 0.92, lum * 0.82], -1)
+    return dict(rgb=norm_rgb(rgb), height=fy * 0.01, rough=np.full(shape, 0.85))
+
+
 def rock_face(shape, size_m, rng):
     n1 = noise(shape, size_m, rng, f_lo=0.5, f_hi=20, beta=2.2)
     n2 = noise(shape, size_m, rng, f_lo=5, f_hi=80, beta=1.4)
@@ -436,7 +468,7 @@ def chain_link(shape, size_m, rng, mesh_m=0.05):
 
 DETAIL = {f.__name__: f for f in (tarmac_grain, paint_grain, concrete, grass, moorland, leaf_litter, soil_gravel,
                                   stone_wall, sod_bank, render, brick, slate_roof, bark, foliage, straw, vinyl,
-                                  metal, timber, rock_face, water, flat, chain_link)}
+                                  metal, timber, rock_face, water, flat, chain_link, cladding, boards)}
 
 
 # ----------------------------------------------------------------------------- macro (base) generators
