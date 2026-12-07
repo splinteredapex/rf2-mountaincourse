@@ -85,3 +85,10 @@ Placement is ±100-300 m between anchors; red-white padded poles are logged as s
 - part_04 5:40 - part_06 7:00: "Lap 2" (20:29), edited aerials, chase and bumper cam, no clock. Only 6 clearly recognised
   shots are pinned as spots (grandstand, Quarterbridge, Braddan, Parliament Square, Ramsey Hairpin, finish aerial).
 - part_06 7:10 - 9:10: driver-facing in-car interview (no road). part_06 9:20 - part_07 end: "About the Car" (no road).
+
+### Commentary -> road events (data/road_events.csv)
+Source: Chris's speech-to-text transcript of the full film (kept private, not in the repo). Each remark was placed
+via the lap and in-car-lap timings, then snapped to the named corner. 34 rows: bumps, compressions, crests,
+jumps, walls, kerbs/pavements used, bus-stop runoff, high-grip surfacing, bales. All paraphrased.
+severity 1-3; amp_m_guess / length_m_guess are starting values for the build, NOT measurements:
+tune them on a test drive. Stations use the 60.75 km line, like the other files here.
