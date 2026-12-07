@@ -103,9 +103,9 @@ def get(url: str, data: dict | None = None, tries: int = 3, raw: bool = False):
                 b = r.read()
                 return b if raw else json.loads(b.decode("utf-8", "replace"))
         except urllib.error.HTTPError as e:
-            if e.code in (400, 401, 403, 404):
-                raise
-            time.sleep(2 * (k + 1))
+            if e.code in (400, 401, 403, 404) or k == tries - 1:
+                raise RuntimeError(f"HTTP {e.code} from {url[:120]}: {e.read()[:300]!r}") from e
+            time.sleep(5 * (k + 1))
         except Exception:
             if k == tries - 1:
                 raise
