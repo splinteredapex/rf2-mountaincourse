@@ -194,10 +194,10 @@ def main(section="lap", config=None):
     a(f"garagespots={GARAGES}")
     a("auxspots=0")
     a("acceptabledriverlinenoise=0.500000")
-    a("StartingStretch=40.000000")
-    for name in ("FASTEST", "LEFT", "RIGHT"):
+    a(f"StartingStretch={float(ai.get('starting_stretch_m', 20.0)):.6f}")   # 20 in the stock and working files
+    for name in ("FASTEST", "LEFT", "RIGHT", "BLOCK"):   # the steward lines cars up on BLOCK at the start
         a(f"definepath={name}")
-        a(f"pathtime={lap_time:.4f}")        # all three paths carry the same speeds
+        a(f"pathtime={lap_time:.4f}")        # every path carries the same speeds
     a("")
 
     grid = []
@@ -240,8 +240,8 @@ def main(section="lap", config=None):
     a("[Waypoint]")
     a("trackstate=4507")
     a("drivinglines=1")
-    a("autogengridf=(0.0,11.00)")
-    a("autogenaltgridf=(1.0,8.00)")
+    a("autogengridf=(-1.0,11.00)")        # -1: use the [GRID] spots above, do not generate a grid from the path
+    a("autogenaltgridf=(-1.0,8.00)")
     a(f"number_waypoints={n + m + 2 * teams}")
     a(f"teleportwp=({(n - 3) % n})")
     a("pitlanepaths=(1,1)")
@@ -252,7 +252,7 @@ def main(section="lap", config=None):
     a(f"FuelUse={max(10000.0, lap * 15.5):.6f}")
     a("AIBrakingStiffness=(%.4f,%.4f,%.4f)" % tuple(ai.get("braking_stiffness", (0.85, 0.85, 0.80))))
     a("slowwhenpushed=1.00")
-    a("LaneSpacing=3.00")
+    a(f"LaneSpacing={float(ai.get('lane_spacing_m', 4.5)):.2f}")
     wmb = ai.get("worst_mid_best_adjust", (0.80, 0.98, 1.16))
     a(f"WorstAdjust=({wmb[0]:.4f})")
     a(f"MidAdjust=({wmb[1]:.4f})")
@@ -292,10 +292,11 @@ def main(section="lap", config=None):
         d = float(np.mod(station, lap))
         return (0 if d < splits[0] else 1 if d < splits[1] else 2), d
 
-    # the three paths: the racing line, and one either side of it that stays inside the road
+    # the paths: the racing line, one either side of it that stays inside the road, and BLOCK
     side_w = np.minimum(ai.get("side_paths_m", 1.5), wH / 2)
     lim_ = np.maximum(wH - 1.0, 0.0)
-    path_off = np.array([off, np.clip(off - side_w, -lim_, lim_), np.clip(off + side_w, -lim_, lim_)])
+    path_off = np.array([off, np.clip(off - side_w, -lim_, lim_), np.clip(off + side_w, -lim_, lim_),
+                         off])                          # BLOCK: the racing line again
     path_t = []
     for po in path_off:                                 # seconds to the next waypoint along each path
         px, py = wE + re_ * po, wN + rn * po
@@ -315,7 +316,7 @@ def main(section="lap", config=None):
         pos, f, r, _ = beside(st, lane_off(half))
         pos = (pos[0], at(st)[0][1] - crossfall * half, pos[2])
         near = int(round(np.mod(st, lap) / (lap / n))) % n
-        waypoint(pos, f, r, (0.0, -1.0, 1.0), (2.0, 2.0, 2.5, 2.5, 2.5, 2.5), -1.0, score(st), 1, 0, 1,
+        waypoint(pos, f, r, (0.0, -1.0, 1.0, 0.0), (2.0, 2.0, 2.5, 2.5, 2.5, 2.5), -1.0, score(st), 1, 0, 1,
                  (entry if j == 0 else n + j - 1, exit_ if j == m - 1 else n + j + 1, near, 1))
 
     base = n + m
@@ -327,7 +328,7 @@ def main(section="lap", config=None):
         mid = ((lpos[0] + bpos[0]) / 2, bpos[1], (lpos[2] + bpos[2]) / 2)
         appr, box = base + bi * 2, base + bi * 2 + 1
         for pos, ptrs in ((mid, (n + near_lane, box)), (bpos, (appr, box))):
-            waypoint(pos, f, r, (0.0, 0.0, 0.0), (1.8, 1.8, 1.8, 1.8, 1.8, 1.8), 0.0, score(bs), 106 + bi, 1, 1,
+            waypoint(pos, f, r, (0.0, 0.0, 0.0, 0.0), (1.8, 1.8, 1.8, 1.8, 1.8, 1.8), 0.0, score(bs), 106 + bi, 1, 1,
                      (ptrs[0], ptrs[1], -1, 106 + bi))
 
     lay_dir = out / "rf2" / venue / layout

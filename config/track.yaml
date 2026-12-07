@@ -61,6 +61,8 @@ ai:
   top_speed_kph: 275
   crest_caution: 1.0               # 1 = full loss of grip over crests counted, 0 = ignored
   speed_scale: 0.92                # safety margin on the whole profile; walls punish a missed corner
+  starting_stretch_m: 20.0         # as the stock tracks
+  lane_spacing_m: 4.5              # as the stock tracks; the steward lines cars up in lanes this far apart
   braking_stiffness: [0.85, 0.85, 0.80]
   worst_mid_best_adjust: [0.80, 0.98, 1.16]
 
