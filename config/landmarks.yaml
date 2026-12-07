@@ -9,10 +9,10 @@
 
 landmarks:
   - {name: Start line,           station_m: 0}
-  - {name: Bray Hill,            road: Bray Hill}
-  - {name: Quarterbridge,        road: Quarterbridge Road, note: roundabout exit}
+  - {name: Top of Bray Hill,     road: Bray Hill}
+  - {name: Quarterbridge,        road_end: Quarterbridge Road, note: the roundabout}
   - {name: Braddan Bridge,       road: Braddan Bridge}
-  - {name: Union Mills,          road: Union Mills Main Road}
+  - {name: Union Mills,          road_end: Union Mills Main Road, note: village and bridge, approximate}
   - {name: Crosby,               road: Crosby Main Road}
   - {name: Greeba Bridge,        lat: 54.1935, lon: -4.6020}
   - {name: Ballacraine,          road_end: Peel Road, note: right turn off the Peel road}
@@ -20,6 +20,7 @@ landmarks:
   - {name: Cronk-y-Voddy,        road: Cronk-y-Voddy Straight}
   - {name: Kirk Michael,         road: Kirk Michael Main Road}
   - {name: Ballaugh village,      road: Ballaugh Main Road, note: start of the named road, before the bridge}
+  - {name: Ballaugh Bridge,      lat: 54.3100, lon: -4.5400, note: the hump bridge}
   - {name: Sulby,                road: Sulby Main Road}
   - {name: Sulby Bridge,         road: Sulby Bridge}
   - {name: Ginger Hall,          lat: 54.3200, lon: -4.4400}

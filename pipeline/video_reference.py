@@ -110,8 +110,9 @@ def landmark_stations(course: pd.DataFrame) -> list[dict]:
     return sorted(out, key=lambda r: r["station_m"])
 
 
-def speed_model(course: pd.DataFrame, step=5.0, a_lat=11.0, a_acc=4.0, a_brk=9.0, v_max=75.0):
-    """Point-mass lap: returns (station grid, model time at each station). Only the shape matters."""
+def speed_model(course: pd.DataFrame, step=5.0, a_lat=10.0, a_acc=3.0, a_brk=8.0, v_max=69.0):
+    """Point-mass lap tuned for a fast road car (WRX class): returns (station grid, model time at each
+    station). Only the shape matters; anchors set the scale."""
     s, x, y = resample(course, step)
     dx, dy = np.gradient(x), np.gradient(y)
     hd = np.unwrap(np.arctan2(dy, dx))
@@ -157,7 +158,7 @@ def part_key(p) -> str:
 
 def load_layout(path: Path = ANCHORS) -> dict:
     cfg = yaml.safe_load(path.read_text()) or {}
-    cfg.setdefault("runs", []); cfg.setdefault("spots", [])
+    cfg["runs"] = cfg.get("runs") or []; cfg["spots"] = cfg.get("spots") or []
     return cfg
 
 
@@ -176,7 +177,7 @@ def place_frames(frames: pd.DataFrame, layout: dict, course: pd.DataFrame) -> pd
     lm_index = {l["name"]: l["station_m"] for l in landmark_stations(course)}
     s, t = speed_model(course)
     fr = frames.copy()
-    fr["station_m"] = np.nan; fr["kind"] = ""; fr["source"] = ""; fr["side"] = ""
+    fr["station_m"] = np.nan; fr["lap_s"] = np.nan; fr["kind"] = ""; fr["source"] = ""; fr["side"] = ""
     for i, run in enumerate(layout["runs"]):
         part = part_key(run["part"])
         anchors = [(float(a["t"]), resolve_at(a, lm_index)) for a in run.get("anchors", [])]
@@ -185,6 +186,36 @@ def place_frames(frames: pd.DataFrame, layout: dict, course: pd.DataFrame) -> pd
         fr.loc[m, "station_m"] = np.round(f(fr.loc[m, "t_s"].to_numpy()), 1)
         fr.loc[m, "kind"] = "onboard"
         fr.loc[m, "source"] = run.get("id", f"run{i:02d}")
+    lap = layout.get("lap")
+    clock_file = WORK / "shot_clock.csv"
+    if lap and lap.get("anchors"):
+        anchors = [(float(x["lap_s"]), resolve_at(x, lm_index)) for x in lap["anchors"]]
+        f = time_to_station(anchors, s, t)
+        # segments: stretches of the edit that follow the lap clock (cutaways included), with
+        # offset = lap time - video time. Without segments, only shots where the clock was read.
+        # Shots where the clock was read come first (they also catch replays of other moments);
+        # segments then fill cutaways without a readable clock.
+        parts = []
+        if clock_file.exists():
+            parts.append(pd.read_csv(clock_file))
+        if lap.get("segments"):
+            parts.append(pd.DataFrame([{"part": part_key(x["part"]), "t_start": x["from_t"], "t_end": x["to_t"],
+                                        "offset": x["offset"]} for x in lap["segments"]]))
+        if len(parts) == 2:
+            # A clock offset far from the segment's is almost always a misread leading digit
+            # ("15:05.40" read as "5.40"), so it is dropped and the segment covers that shot.
+            clk, sg = parts
+            def agrees(r):
+                m = sg[(sg.part == r.part) & (sg.t_start <= r.t_start) & (sg.t_end >= r.t_start)]
+                return m.empty or abs(float(m.offset.iloc[0]) - r.offset) <= 5
+            parts[0] = clk[[agrees(r) for r in clk.itertuples()]]
+        segs = pd.concat(parts) if parts else pd.DataFrame(columns=["part", "t_start", "t_end", "offset"])
+        for r in segs.itertuples():
+            m = (fr.part == r.part) & (fr.t_s >= r.t_start) & (fr.t_s < r.t_end) & fr.station_m.isna()
+            fr.loc[m, "lap_s"] = fr.loc[m, "t_s"] + r.offset
+            fr.loc[m, "station_m"] = np.round(f(fr.loc[m, "lap_s"].to_numpy()), 1)
+            fr.loc[m, "kind"] = "onboard"
+            fr.loc[m, "source"] = lap.get("id", "lap")
     for i, sp in enumerate(layout["spots"]):
         part = part_key(sp["part"])
         m = (fr.part == part) & (fr.t_s >= sp["from_t"]) & (fr.t_s <= sp["to_t"])
@@ -209,6 +240,72 @@ def run_report(layout: dict, course: pd.DataFrame) -> list[str]:
             flag = "  <- check" if not 40 <= kmh <= 300 else ""
             out.append(f"  {rid}: {s0/1000:6.2f}-{s1/1000:6.2f} km  avg {kmh:4.0f} km/h{flag}")
     return out
+
+
+# ---------------------------------------------------------------- on-screen lap clock
+CLOCK_BOX = (0.70, 0.78, 0.875, 0.89)       # x0, y0, x1, y1 as fractions of the frame (bottom right)
+
+
+def parse_clock(text: str):
+    import re
+    m = re.fullmatch(r"(?:(\d{1,2})[:.])?(\d{1,2})[.,:](\d{2})", text.strip().replace(" ", ""))
+    if not m:
+        return None
+    mi = int(m.group(1) or 0)
+    se = int(m.group(2))
+    if se >= 60:
+        return None
+    return mi * 60 + se + int(m.group(3)) / 100
+
+
+def shot_clock_offsets(clock: pd.DataFrame, shots: pd.DataFrame, min_reads=2, tol=0.6) -> pd.DataFrame:
+    """Per shot: offset = lap clock - video time, when enough readings agree (the clock runs in real
+    time, so within one shot the offset is constant). Returns part, shot, t_start, t_end, offset, n."""
+    out = []
+    for r in shots.itertuples():
+        c = clock[(clock.part == r.part) & (clock.t_s >= r.t_start) & (clock.t_s < r.t_end)].dropna(subset=["lap_s"])
+        if len(c) < min_reads:
+            continue
+        off = (c.lap_s - c.t_s).to_numpy()
+        med = np.median(off)
+        good = np.abs(off - med) <= tol
+        if good.sum() >= min_reads and good.mean() >= 0.6:
+            out.append({"part": r.part, "shot": r.shot, "t_start": r.t_start, "t_end": r.t_end,
+                        "offset": round(float(np.median(off[good])), 2), "n": int(good.sum())})
+    return pd.DataFrame(out, columns=["part", "shot", "t_start", "t_end", "offset", "n"])
+
+
+def cmd_clock(a):
+    """Reads the burned-in lap timer once a second and gives every shot that shows it a lap time."""
+    from rapidocr_onnxruntime import RapidOCR
+    ocr = RapidOCR()
+    rows = []
+    for video in a.videos:
+        key = part_key(video)
+        tmp = WORK / "clock_crops" / key
+        if tmp.exists():
+            shutil.rmtree(tmp)
+        tmp.mkdir(parents=True)
+        x0, y0, x1, y1 = a.box
+        crop = f"crop=iw*{x1 - x0}:ih*{y1 - y0}:iw*{x0}:ih*{y0}"
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(video), "-vf", f"fps=1/{a.every},{crop}",
+                        str(tmp / "c_%06d.png")], check=True)
+        for i, p in enumerate(sorted(tmp.glob("c_*.png"))):
+            res = ocr(str(p))[0] or []
+            vals = [(parse_clock(t), float(c)) for _, t, c in res]
+            vals = [v for v in vals if v[0] is not None and v[1] >= 0.6]
+            rows.append({"part": key, "t_s": round(i * a.every + a.every / 2, 3),
+                         "lap_s": vals[0][0] if vals else np.nan})
+        print(f"{key}: {sum(not np.isnan(r['lap_s']) for r in rows if r['part'] == key)} clock readings")
+    clock = pd.DataFrame(rows)
+    old = WORK / "clock.csv"
+    if old.exists():
+        prev = pd.read_csv(old); clock = pd.concat([prev[~prev.part.isin(clock.part)], clock])
+    clock.to_csv(old, index=False)
+    shots = pd.read_csv(WORK / "shots.csv")
+    offs = shot_clock_offsets(clock, shots)
+    offs.to_csv(WORK / "shot_clock.csv", index=False)
+    print(f"{len(offs)} of {len(shots)} shots carry the lap clock -> {WORK / 'shot_clock.csv'}")
 
 
 # ---------------------------------------------------------------- commands
@@ -483,6 +580,8 @@ def main():
     sh = sub.add_parser("shots"); sh.add_argument("videos", nargs="+")
     sh.add_argument("--threshold", type=float, default=0.35); sh.add_argument("--min-s", type=float, default=1.0)
     sh.set_defaults(fn=cmd_shots)
+    ck = sub.add_parser("clock"); ck.add_argument("videos", nargs="+"); ck.add_argument("--every", type=float, default=1.0)
+    ck.add_argument("--box", type=float, nargs=4, default=CLOCK_BOX); ck.set_defaults(fn=cmd_clock)
     an = sub.add_parser("anchors"); an.add_argument("--force", action="store_true"); an.set_defaults(fn=cmd_anchors)
     sub.add_parser("sync").set_defaults(fn=cmd_sync)
     se = sub.add_parser("sheets"); se.add_argument("--step", type=float, default=100)

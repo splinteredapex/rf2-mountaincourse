@@ -1,0 +1,21 @@
+# Hand picks on roof-camera frames (1280x720), read off a pixel grid. See pipeline/video_measure.py.
+# lines: two road lines that meet at the horizon; row: image row the x positions are read on.
+# Station comes from lap_s through config/video_anchors.yaml.
+picks:
+  - part: part_00
+    t_s: 304.5
+    lap_s: 101.6
+    lines: [[[290, 400], [410, 300]], [[850, 390], [790, 315]]]   # left edge line, centre line
+    row: 300
+    row_x: {left_edge_line: 410, centre: 778, right_kerb: 1154}
+    spans: {left_lane_m: [left_edge_line, centre], right_lane_m: [centre, right_kerb],
+            road_width_m: [left_edge_line, right_kerb]}
+    note: straight, left edge line to right kerb line, hedge and tarmac margin beyond the left line
+  - part: part_00
+    t_s: 366
+    lap_s: 263.1
+    lines: [[[700, 220], [850, 370]], [[700, 157], [1280, 340]]]  # centre line, right edge line
+    row: 300
+    row_x: {centre: 780, right_edge_line: 1153}
+    spans: {right_lane_m: [centre, right_edge_line]}
+    note: near-straight before Ballacraine

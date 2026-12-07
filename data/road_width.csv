@@ -1,0 +1,5 @@
+station_m,part,t_s,lap_s,quantity,value_m,sd_m,y_vp,note
+4153,part_00,304.5,101.6,left_lane_m,3.16,0.19,122.0,"straight, left edge line to right kerb line, hedge and tarmac margin beyond the left line"
+4153,part_00,304.5,101.6,right_lane_m,3.23,0.2,122.0,"straight, left edge line to right kerb line, hedge and tarmac margin beyond the left line"
+4153,part_00,304.5,101.6,road_width_m,6.39,0.38,122.0,"straight, left edge line to right kerb line, hedge and tarmac margin beyond the left line"
+12053,part_00,366.0,263.1,right_lane_m,3.21,0.2,122.0,near-straight before Ballacraine

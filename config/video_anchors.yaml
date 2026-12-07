@@ -1,38 +1,28 @@
 # Where each piece of footage is on the course. Times are seconds from the start of that part.
+# Footage: purchased Subaru WRX STI Mountain Course lap film (Mark Higgins), 720p parts part_00...
 #
-# runs:  continuous onboard stretches (no cut). Give 2+ anchors where you can; 1 works at lower
-#        confidence. An anchor names a landmark (at:, optional plus_m:) or a station_m.
-# spots: trackside / off-board shots. Every frame in the span gets that one station.
-#
-# Landmarks (station m):
-#         0  Start line  (fixed)
-#       400  Bray Hill
-#       974  Quarterbridge
-#      2644  Braddan Bridge
-#      2713  Union Mills
-#      7521  Crosby
-#     10150  Greeba Bridge  (approx)
-#     12255  Ballacraine  (road name end)
-#     13069  Glen Helen
-#     17506  Cronk-y-Voddy
-#     22886  Kirk Michael
-#     25835  Ballaugh village
-#     29042  Sulby
-#     32251  Sulby Bridge
-#     34555  Ginger Hall  (approx)
-#     38155  Parliament Square
-#     38560  May Hill
-#     39239  Ramsey Hairpin
-#     39434  Mountain Road
-#     49686  Bungalow  (approx)
-#     55813  Creg-ny-Baa  (approx)
-#     57838  Hillberry
-#     58910  Bemahague Road
-#     60754  Finish line  (fixed)
+# lap:   the edit follows one lap in real time, with the lap timer burned in (bottom right).
+#        segments give lap time = video time + offset; anchors map lap time to course stations.
+# runs:  other continuous onboard stretches, anchored in video time.
+# spots: trackside / off-board shots pinned to one station.
+
+lap:
+  id: lap
+  segments:
+    - {part: part_00, from_t: 199.6, to_t: 600, offset: -202.9}
+    - {part: part_01, from_t: 0, to_t: 600, offset: 397.1}
+    - {part: part_02, from_t: 0, to_t: 178, offset: 999.3}   # clock steps by about 2 s at the cut into part_02
+  anchors:
+    - {lap_s: 0, at: Start line}
+    - {lap_s: 41, at: Quarterbridge}        # aerial of the roundabout, onboard slows
+    - {lap_s: 61, at: Braddan Bridge}       # aerial of the left-right by the church
+    - {lap_s: 228, at: Ballacraine}         # wheel cam: crowds, white hotel, sponsor barrier, sharp right
+    - {lap_s: 515, at: Ballaugh Bridge}     # trackside: the car airborne over the hump bridge
+    - {lap_s: 714, at: Parliament Square}   # mirror cam: right turn in the square, double yellows
+    - {lap_s: 749, at: Ramsey Hairpin}      # wheel cam: tight left, red and white barrier
+    - {lap_s: 1177.5, at: Finish line}      # chequered flag; the clock freezes at 19:37.47
+# Note: the end card gives the official lap as 19:56.7, about 19 s more than the burned-in clock.
+# The clock is internally consistent with the footage, so it is used as the time base.
 
 runs: []
-#  - {id: lap1_start, part: part_00, from_t: 12, to_t: 248,
-#     anchors: [{t: 14, at: Start line}, {t: 95, at: Braddan Bridge}, {t: 240, at: Crosby}]}
-
 spots: []
-#  - {id: creg_crowd, part: part_00, from_t: 248, to_t: 256, at: Creg-ny-Baa, side: R, note: from the pub}

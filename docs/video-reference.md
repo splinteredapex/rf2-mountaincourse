@@ -41,3 +41,22 @@ model race pace (low confidence). Frames outside every run and spot (titles, cro
 
 The build reads it through `features_at(station_m, side)`; race-only items (bales, air fences,
 marshal posts, banners) are excluded unless asked for.
+
+## The Subaru lap film (2011, Mark Higgins, 19:56.7)
+- The lap runs in real time through part_00 (from about 3:20) to part_02 (about 3:00), cut between
+  dash, roof, mirror, wheel and aerial cameras. A lap timer is burned in bottom right.
+- `clock` reads that timer once a second (rapidocr, bundled model, no downloads) and gives each shot an
+  offset (lap time - video time). Readings far from the part's offset are treated as misreads.
+  `config/video_anchors.yaml` holds the per-part offsets and 9 landmark anchors in lap time.
+- The timer stops at 19:37.47 at the flag, about 19 s short of the official time on the end card.
+  The timer is consistent with the footage, so it is the time base.
+- Placement accuracy: exact at anchors; between them the lap model's error is about ±5 % of the
+  stretch time, so typically within 100 to 300 m mid-stretch. The roadside log is coarse to match.
+
+## Measuring from the roof camera (`pipeline/video_measure.py`)
+Camera height from the car (WRX STI saloon roof 1.470 m + mount = 1.53 ± 0.06 m) gives the scale;
+the horizon row comes from road lines. Width = pixels x height / (row - horizon). Hand picks live
+in `data/road_picks.yaml`; output `data/road_width.csv` carries a 1-sigma error per value.
+Pilot result: lanes ±0.2 m, full road ±0.4 m. The error is mostly systematic (camera height, lens),
+so more picks narrow the random part only. The build (`build_track.py`) uses measured widths with
+sd <= 0.5 m and eases back to `road.width_m` within 300 m of the last measurement.

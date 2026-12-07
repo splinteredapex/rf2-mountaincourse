@@ -18,6 +18,7 @@ from __future__ import annotations
 import csv, math, sys
 from pathlib import Path
 import numpy as np
+import pandas as pd
 import rasterio
 import yaml
 from pyproj import Transformer
@@ -118,6 +119,34 @@ def smoothstep(t):
 
 
 # ----------------------------------------------------------------------------- build
+def road_half_width(st: np.ndarray, road: dict, path: Path) -> np.ndarray:
+    """Half road width per station. Measured widths (road_width_m rows, or left + right lanes from
+    the same frame) with sd <= road.max_width_sd_m are used where they exist; between measurements
+    the width is interpolated, and beyond them it eases back to road.width_m over width_fade_m."""
+    base = np.full(len(st), road["width_m"] / 2.0)
+    if not path.exists():
+        return base
+    df = pd.read_csv(path)
+    max_sd = road.get("max_width_sd_m", 0.5)
+    w = df[df.quantity == "road_width_m"][["station_m", "value_m", "sd_m"]]
+    lanes = df[df.quantity.isin(["left_lane_m", "right_lane_m"])]
+    both = lanes.groupby(["part", "t_s"]).filter(lambda g: len(g) == 2)
+    summed = both.groupby(["part", "t_s"]).agg(station_m=("station_m", "first"), value_m=("value_m", "sum"),
+                                                sd_m=("sd_m", lambda x: float(np.hypot(*x))))
+    have = set(map(tuple, df[df.quantity == "road_width_m"][["part", "t_s"]].values))
+    summed = summed[[k not in have for k in summed.index]]
+    m = pd.concat([w, summed.reset_index()[["station_m", "value_m", "sd_m"]]])
+    m = m[m.sd_m <= max_sd].dropna().sort_values("station_m")
+    if m.empty:
+        return base
+    ms, mw = m.station_m.to_numpy(float), m.value_m.to_numpy(float) / 2.0
+    fade = road.get("width_fade_m", 300.0)
+    inside = np.interp(st, ms, mw)
+    d = np.where(st < ms[0], ms[0] - st, np.where(st > ms[-1], st - ms[-1], 0.0))
+    k = np.clip(d / fade, 0.0, 1.0)
+    return inside * (1 - k) + base * k
+
+
 def build(section_name: str):
     cfg = yaml.safe_load((ROOT / "config/course.yaml").read_text())
     sec = cfg["sections"][section_name]
@@ -160,13 +189,15 @@ def build(section_name: str):
     e0, n0, z0 = float(pe.mean()), float(pn.mean()), float(zc.mean())
 
     # ---- cross-section offsets, far right (-) to far left (+)
-    half = road["width_m"] / 2.0
-    road_off = np.linspace(-half, half, road["lateral_quads"] + 1)
+    # Road width per station: measured widths (data/road_width.csv, from the onboard footage) where
+    # they exist, blended into the configured width elsewhere.
+    hw = road_half_width(st, road, ROOT / "data" / "road_width.csv")
+    half = float(hw.max())
+    unit = np.linspace(-1.0, 1.0, road["lateral_quads"] + 1)
     side = np.array(rib["offsets_m"], dtype=float)  # distances beyond the road edge
-    offs = np.r_[-(half + side[::-1]), road_off, half + side]
-    ncols = len(offs)
+    ncols = 2 * len(side) + len(unit)
     c_road0 = len(side)                    # first road column
-    c_road1 = c_road0 + len(road_off) - 1  # last road column
+    c_road1 = c_road0 + len(unit) - 1      # last road column
 
     # ---- pit lane: a flat strip on the left, used so the game has a pit to spawn in
     pit = sec.get("pit")
@@ -177,12 +208,13 @@ def build(section_name: str):
         pit_shift = pit["width_m"] * np.clip(np.minimum(rel / tp, (pl - rel) / tp), 0.0, 1.0)
 
     # ---- heights
-    off2 = np.broadcast_to(offs, (nst, ncols))
+    H = hw[:, None]
+    off2 = np.c_[-(H + side[::-1][None, :]), unit[None, :] * H, H + side[None, :]]
     E = pe[:, None] + le[:, None] * off2
     N = pn[:, None] + ln[:, None] * off2
     crown = -road["crossfall"] * np.abs(off2)           # falls away from the centre line
     plane = zc[:, None] + crown                          # road surface extended sideways
-    beyond = np.abs(off2) - half
+    beyond = np.abs(off2) - H
     shift = np.where(off2 > 0, pit_shift[:, None], 0.0)  # pit strip stays on the road plane
     w = smoothstep((beyond - shift) / rib["blend_m"])
     w = np.where(beyond <= 0, 0.0, w)
@@ -193,7 +225,7 @@ def build(section_name: str):
     Z = np.where(beyond <= 0, plane, Z)
 
     V = np.stack([E - e0, N - n0, Z - z0], axis=2).reshape(-1, 3)
-    UV = np.stack([(off2 - offs[0]) / road["uv_tile_m"], np.broadcast_to(st[:, None], (nst, ncols)) / road["uv_tile_m"]],
+    UV = np.stack([(off2 - off2[:, :1]) / road["uv_tile_m"], np.broadcast_to(st[:, None], (nst, ncols)) / road["uv_tile_m"]],
                   axis=2).reshape(-1, 2)
 
     obj = Obj()
@@ -222,7 +254,7 @@ def build(section_name: str):
     GX, GY = np.meshgrid(xs, ys, indexing="ij")
     GZ = ground_height(GX.ravel(), GY.ravel())
     d, _ = cKDTree(np.c_[pe, pn]).query(np.c_[GX.ravel(), GY.ravel()])
-    edge = half + side[-1]
+    edge = half + side[-1]   # widest point, so the terrain cut-out clears the corridor everywhere
     GZ = GZ - far["sink_m"] * (1 - smoothstep((d - edge) / (2 * g)))  # tuck under the corridor edge
     gv = np.c_[GX.ravel() - e0, GY.ravel() - n0, GZ - z0]
     guv = np.c_[GX.ravel(), GY.ravel()] / far["uv_tile_m"]

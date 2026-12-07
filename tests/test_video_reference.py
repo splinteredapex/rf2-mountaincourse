@@ -76,3 +76,27 @@ def test_parse_transcript_formats():
     assert vr.parse_transcript(inline) == [(5, "into Quarterbridge, first gear"), (9, "hard on the gas")]
     srt = "1\n00:00:03,500 --> 00:00:05,000\nBraddan Bridge\nleft then right\n\n2\n00:00:06,000 --> 00:00:07,000\nUnion Mills"
     assert vr.parse_transcript(srt) == [(3.5, "Braddan Bridge left then right"), (6.0, "Union Mills")]
+
+
+def test_measure_width_math():
+    import video_measure as vm
+    # Camera 1.5 m up, horizon at row 100: a 300 px span 150 rows below the horizon is 3 m wide.
+    assert abs(vm.ground_width(300, 250, 100, 1.5) - 3.0) < 1e-9
+    assert abs(vm.object_height(400, 300, 100, 1.5) - 0.5) < 1e-9
+    x, y = vm.intersect(((0, 400), (100, 300)), ((400, 400), (300, 300)))
+    assert abs(x - 200) < 1e-9 and abs(y - 200) < 1e-9
+
+
+def test_build_uses_measured_width(tmp_path):
+    import pandas as pd
+    import build_track as bt
+    p = tmp_path / "w.csv"
+    pd.DataFrame([
+        {"station_m": 1000, "part": "a", "t_s": 1, "quantity": "road_width_m", "value_m": 6.0, "sd_m": 0.3},
+        {"station_m": 2000, "part": "b", "t_s": 2, "quantity": "left_lane_m", "value_m": 3.2, "sd_m": 0.2},
+        {"station_m": 2000, "part": "b", "t_s": 2, "quantity": "right_lane_m", "value_m": 3.2, "sd_m": 0.2},
+        {"station_m": 3000, "part": "c", "t_s": 3, "quantity": "road_width_m", "value_m": 9.0, "sd_m": 0.9},
+    ]).to_csv(p, index=False)
+    road = {"width_m": 7.0, "max_width_sd_m": 0.5, "width_fade_m": 300}
+    w = 2 * bt.road_half_width(np.array([0.0, 1000, 1500, 2000, 2150, 3000]), road, p)
+    assert np.allclose(w, [7.0, 6.0, 6.2, 6.4, 6.7, 7.0])
