@@ -20,19 +20,26 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 2500,2700,B,junction,,,single,0,high,,"Braddan Bridge: church grounds, trees, left-right over the bridge"
 2570,2690,R,spectator_fence,2.0,1.2,continuous,1,med,,crowd (Braddan); in-car lap dense sheet; offset/height by type rule
 2590,2670,R,banner,0.3,1.0,continuous,1,med,,"yellow/red banner, crowd (Braddan); in-car lap dense sheet; offset/height by type rule"
+2600,2760,R,air_fence,1.0,1.6,continuous,1,med,,blue sponsor air fence on the Braddan left-right; Todd onboard; offset/height by type rule
 2700,3300,L,hedge_bank,,1.5,continuous,0,med,,"stone-faced hedge bank, straw bales on it in race trim"
 2700,3300,L,straw_bales,0.5,0.9,intermittent,1,med,,bales on the left bank
 2700,3300,R,hedge_bank,,2.5,continuous,0,med,,tall dense hedge and trees
+2850,2900,R,house,,,single,0,low,,white/blue house after Braddan; Todd onboard
 3230,3250,R,marshal_post,3.0,2.2,single,1,low,,marshals; in-car lap dense sheet; offset/height by type rule
 3400,3900,B,trees_dense,,,continuous,0,med,,"tall trees both sides, kerbs with black and white paint in places"
-3850,3950,B,temp_barrier,0.5,1.0,single,1,high,,Union Mills: red and white barriers at the bridge
-3930,4010,L,temp_barrier,0.5,1.0,continuous,1,med,,red-white barrier (Union Mills); in-car lap dense sheet; offset/height by type rule
-3950,4300,B,house,,,continuous,0,high,,"Union Mills village: houses both sides, footpaths"
+4050,4150,B,temp_barrier,0.5,1.0,single,1,high,,Union Mills: red and white barriers at the bridge; shifted +200 m to match the Todd onboard (Union Mills anchored)
+4080,4180,B,temp_barrier,0.5,1.0,continuous,1,med,,red-white barriers on the descent into Union Mills; Todd onboard; offset/height by type rule
 4100,4140,R,banner,0.3,1.0,continuous,1,med,,white banner; in-car lap dense sheet; offset/height by type rule
+4130,4210,L,temp_barrier,0.5,1.0,continuous,1,med,,red-white barrier (Union Mills); in-car lap dense sheet; offset/height by type rule; shifted +200 m to match the Todd onboard (Union Mills anchored)
+4150,4500,B,house,,,continuous,0,high,,"Union Mills village: houses both sides, footpaths; shifted +200 m to match the Todd onboard (Union Mills anchored)"
+4200,4300,R,spectator_fence,2.0,1.2,continuous,1,med,,blue fence and crowd opposite the pub (Union Mills); Todd onboard; offset/height by type rule
 4250,4550,L,stone_wall,,1.0,continuous,0,med,,"low stone wall, green fence above"
 4250,4550,R,hedge,,2.0,continuous,0,med,,tall hedge
+4320,4400,L,pub_or_shop,,,single,0,med,,"Railway Inn, white, at the kerb (Union Mills); Todd onboard"
+4400,4550,R,house,,,intermittent,0,med,,houses after the bridge; Todd onboard
 4500,5000,R,grass_field,,,intermittent,0,low,,fields beyond hedge gaps
 4700,5900,B,hedge_bank,,1.5,continuous,0,med,,"Glen Vine: hedge banks both sides, trees overhang"
+5180,5260,R,spectator_fence,2.0,1.2,continuous,1,med,,spectators on the verge (Ballahutchin); Todd onboard; offset/height by type rule
 5200,5300,B,road_sign,,,single,0,low,,double white centre lines
 5460,5480,L,marshal_post,3.0,2.2,single,1,low,,marshals; in-car lap dense sheet; offset/height by type rule
 5700,5950,R,telegraph_pole,,,intermittent,0,med,,poles on the right
