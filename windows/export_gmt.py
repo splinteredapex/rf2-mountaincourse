@@ -115,6 +115,12 @@ def export_file(obj_path, gmts, tmpl, kd, maps, cache, lods):
     # (x, z, y), so game x east, y up, z north.
     bpy.ops.wm.obj_import(filepath=obj_path, use_split_objects=True, use_split_groups=False)
     eprops, mprops, tmat = tmpl
+    # Move the importer's plain materials out of the way, so the rF2 template copies made by
+    # material_for() get the exact names (otherwise Blender renames one of a clashing pair).
+    ours = set(cache.values()) | {tmat}
+    for m in list(bpy.data.materials):
+        if m not in ours and not m.name.startswith("_obj_"):
+            m.name = "_obj_" + m.name
     meshes = [o for o in bpy.data.objects if o.type == "MESH"]
     over = []
     for ob in meshes:
@@ -133,11 +139,15 @@ def export_file(obj_path, gmts, tmpl, kd, maps, cache, lods):
         bm.free()
         if len(me.polygons) > MAX_TRIS:
             over.append((name, len(me.polygons)))
-        mats = [material_for(m.name.split(".")[0] if m else "default", tmat, kd, maps, cache)
+        mats = [material_for(m.name.removeprefix("_obj_").split(".")[0] if m else "default",
+                             tmat, kd, maps, cache)
                 for m in me.materials] or [material_for("default", tmat, kd, maps, cache)]
-        me.materials.clear()
-        for m in mats:
-            me.materials.append(m)
+        # Replace slot by slot: materials.clear() would reset every face to material 0, so a
+        # mesh with several materials (the start light's lamps) would lose all but the first.
+        if not me.materials:
+            me.materials.append(mats[0])
+        for i, m in enumerate(mats):
+            me.materials[i] = m
         # The exporter reads the template's layers by name: four corner colours and UV_A..UV_D.
         if not me.uv_layers:
             me.uv_layers.new(name="UV_A")
@@ -161,6 +171,26 @@ def export_file(obj_path, gmts, tmpl, kd, maps, cache, lods):
         e["LOD_In"] = 0.0
         e["LOD_Out"] = lods.get(name, 3000.0)
         ob.parent = e
+        # The exporter writes only a mesh's first material, so a mesh with several (the start
+        # light: gantry plus one RDLTx lamp each) becomes one child mesh per material under the
+        # same empty, which still exports as one GMT.
+        if len(me.materials) > 1:
+            for i, m in enumerate(me.materials):
+                part = ob.copy()
+                part.data = me.copy()
+                part.name = f"{name}_m{i}"
+                bpy.context.collection.objects.link(part)
+                bm = bmesh.new()
+                bm.from_mesh(part.data)
+                bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index != i], context="FACES")
+                for f in bm.faces:
+                    f.material_index = 0
+                bm.to_mesh(part.data)
+                bm.free()
+                part.data.materials.clear()
+                part.data.materials.append(m)
+                part.parent = e
+            bpy.data.objects.remove(ob, do_unlink=True)
     for o in bpy.data.objects:
         o.select_set(True)
     bpy.context.view_layer.objects.active = next(o for o in bpy.data.objects if o.type == "EMPTY")

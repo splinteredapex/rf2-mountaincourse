@@ -68,6 +68,15 @@ All in `windows/`; no generated file (`.scn`, `.gdb`, `.aiw`, OBJ) was edited by
    fixes it. Checked: road vertex near the start is now (1277.8, 77.9, -8021.8), grid spot 0 is
    (1286.8, 77.9, -8017.1).
 
+5. **Meshes with more than one material (found on v5's `track_lights.obj`).** The first two
+   lights exported with only `gantry`: the lamp materials `RDLTA`/`RDLTB` were missing from the
+   GMT. Three causes, all fixed in `windows/export_gmt.py`: `me.materials.clear()` resets every
+   face to material 0, so slots are now replaced in place; the importer's own materials clashed
+   by name with the rF2 template copies (now renamed `_obj_*` first); and the exporter writes only
+   the first material of each mesh object, so a multi-material mesh is split into one child mesh
+   per material under the same empty, which still exports as one GMT. None of the 3,901 lap meshes
+   has more than one material, so they are unaffected.
+
 ## Corrections to docs/windows-toolchain.md
 
 - **Axes.** "Import with Blender's default axes ... after import Blender has x east, y north, z up"
