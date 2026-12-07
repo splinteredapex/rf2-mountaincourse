@@ -184,6 +184,31 @@ Log `trace_2026_12_07_16_46_37-68.txt`.
   game's `UserData\player\Controller.JSON`, so a wheel set up in the game is keyboard-only in
   ModDev until bound there (or the file copied over).
 
+### Run 5 (.aiw from c82894d with path speeds, race session, 7 Dec 17:11)
+
+Log `trace_2026_12_07_17_11_02-78.txt`. Wheel and pedals: the game's `UserData\player\Controller.JSON`
+copied over ModDev's (backup `Controller.JSON.bak-20261207` beside it).
+
+- **The `.aiw` now has time and speed** on every racing-line waypoint (`(0,0.3332,0.0842,59.4240)`);
+  201 entries keep `-1,-1` = 67 pit-lane waypoints x 3 paths, as in the stock file.
+- **The start never happens.** All cars on the grid correctly; no start lights. At et 11.4 the
+  steward lines the field up in two lanes (`After plugin: yfs=0 SC=0 laps=0 ld=3069.0`, then
+  `lane=0` / `lane=4`, `reldist` -2 to +2 m, 1 m apart); the driver saw "FCY, pit lane open". At
+  et 41 every AI car is retired: `exceeded stationary time. 30.000078 > 30.000000`, then towed to
+  the garage. No AIW or GDB error is logged. Same sequence as run 4.
+- **Start settings in play:** ModDev `player.JSON` has `Formation Lap: 3` (use track default) for
+  every series, so the `.gdb`'s `FormationAndStart = 0` (standing start) applies.
+- **Checked and like stock:** lap distance across the line (ours: wp 0 at 0.00 m, last wp at
+  60,790.9 m; stock: first wp at the lap length, next at 4.95 m), grid spots 1.8 to 2.1 m from a
+  racing-line waypoint at 5 m steps back from the line (stock 3.9 to 4.2 m).
+- **Differences from the stock files still open:** `autogengridf=(0.0,11.00)` and
+  `autogenaltgridf=(1.0,8.00)` (stock `(-1.0,15.00)` both: -1 presumably "use the [GRID] spots, don't
+  generate"); `StartingStretch=40` (stock 20); 3 paths (stock 5); no `.cam` file of ours (the game
+  loads `SnaefellMountain_Lap.CAM` if present). Not yet known whether any of these stops the start.
+- **Next test:** a Practice session, where there is no start procedure. If the AI leave the garage
+  and lap, the path is fine and the problem is in the start (grid or formation settings).
+
+
 
 ### Real Road on the meshes: not done
 
