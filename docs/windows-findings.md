@@ -130,7 +130,34 @@ use `"natural"` for no preset. Our layout folder has no `.rrbin`. If the log con
 find it, the fix is in `pipeline/rf2_files.py` (allow `natural`, quote the value) or shipping our
 own `.rrbin` made in ModDev; `config/track.yaml` alone can't produce `natural`.
 
-In-game results for 4b to 4g: see the next run.
+### Run 3 (v4, 7 Dec 16:21): what the log and the driver saw
+
+Practice session, 9 AI cars, about 3 minutes on track. Log `ModDev\UserData\Log\trace_2026_12_07_16_21_41-34.txt`.
+
+- **Loads and drives.** Scene, `.tdf`, `.aiw` and `.wet` loaded; no crash. The car sits on the road
+  (the axis fix works) and the first part of the lap drives "like the TT course".
+- **4b keys.** No `.gdb` or `.wet` key was rejected or reported as unknown. Evidence that some are
+  read: a "Speeding In Pitlane" penalty was given in the pit lane (`RacePitKPH`/`NormalPitKPH` or
+  the game default), and track-limit scoring ran (see 4f). No log line confirms or denies `Cut*`,
+  `DSTRange` or the haze keys individually.
+- **Real Road: confirmed broken.** `RF2 Warning : RRBIN file not found: "...\SnaefellMountain_Lap\LIGHT.RRBIN"`.
+  The game looks for the preset in the track's own layout folder. Fix in the pipeline (below).
+- **Pits and garages.** All 10 cars got a pit box (0 to 4) and a garage spot; pit lap distance
+  60,636 to 60,708 m, i.e. just before the line. No "invalid garage location" errors.
+- **4e AI.** The AI cars did not leave the garage. Not yet conclusive: in a short practice session
+  rFactor 2 AI often stay in. Next test: a race session (standing start) or the player car under
+  AI control.
+- **4f Track limits.** Running wide gave `Off Track WP: 106 ... LeftTrack: -3.99 WallRiding: 1`,
+  then `Track Limits Back On Track` and `No Track Cut`: detection works, no penalty, as intended by
+  the loose `Cut*` settings (or the defaults; the log can't tell which).
+- **Frame rate.** `RealTimeLogging_PT.csv`: main-thread frame time median 3.4 ms, 99th percentile
+  4.1 ms (CPU side; about 290 fps), physics 2.5 ms. 3,901 meshes are not a problem at this point
+  of the lap.
+- **Noise, not ours.** Car files: `FrontWheelTrackRange` argument errors, missing livery
+  materials, missing car sounds; `Could not find SnaefellMountain_Lap.svm` (no default setup).
+
+Still to check by eye: 4c start area, 4d sun and sectors, 4e AI line, 4g Ballaugh, Bray Hill,
+Creg-ny-Baa and Glen Helen in the wet.
 
 ### Real Road on the meshes: not done
 
@@ -144,4 +171,9 @@ shader. `windows/export_gmt.py` still uses the template's `L2DIFFUSET0` shader w
 
 ## For the Python pipeline
 
-Nothing yet: no generated file needed a hand edit.
+No generated file was edited by hand. Needed from the cloud build:
+
+1. **`.wet` Real Road presets** (`pipeline/rf2_files.py`): the game looks for `preset:Light.rrbin`
+   in the layout folder and does not find it. Allow `natural` (no preset; the public-road case) and
+   quote the value as the stock files do (`RealRoadTD="natural"`). A real preset needs an `.rrbin`
+   saved from a ModDev session on this track and shipped in the layout folder.
