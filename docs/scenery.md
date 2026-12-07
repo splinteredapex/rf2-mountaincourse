@@ -146,5 +146,23 @@ Position and footprint are measured (map; footbridges from the film log); the lo
 written next to each entry. `build/<section>/landmarks.csv` lists what was placed, where, and anything
 not found.
 
+**Detailed landmark models** (`pipeline/landmark_models.py`, `model:` in `config/landmarks.yaml`). Key
+landmarks are modelled on their measured footprint instead of a plain box:
+
+| Model | Used for | What it adds (all ESTIMATED, set in `model_opts`) |
+|---|---|---|
+| `inn` / `cottage` | Creg-ny-Baa, Ballacraine, Quarterbridge, The Raven, The Central, The Swan, 7 more pubs; Kate's and Sarah's Cottage | framed sash windows with glazing bars and stone sills on every wall a driver sees, door with surround, fanlight and step, porch, painted plinth and eaves band, front dormers (Creg-ny-Baa: 4, from the film), chimney stacks with caps and pots, picnic benches out front |
+| `grandstand` | Douglas Grandstand (replaces the box) | 14 stepped seating tiers, aisle steps, front wall and rail, back and stepped end walls, mono-pitch canopy on steel columns with a fascia board, glazed race-control tower at the approach end |
+| scoreboard | opposite the Grandstand (`grandstand.scoreboard` in track.yaml) | plinth, dark green board, columns of white number plates, clock faces along the top, sloping roof |
+| `station` | Bungalow station | veranda on posts with valance, name board, windows and door; a Snaefell tram car on the mapped rails beside it (teak and cream, clerestory roof, bow collector) |
+| `shelter` | Graham Memorial | open stone shelter: corner piers, low walls, solid back, pyramid slate roof, bench and plaque |
+| `cairn` | Guthrie's Memorial | stepped base, tapering stone shaft and cap, bronze plaque to the road, flagpole |
+
+Every stone road bridge also gets coping along its parapets and a capped pier at each end. Town buildings
+get detailed shop fronts (stall riser, mullions, pilasters, fascia, cornice), and two-storey houses on Bray
+Hill and in Ramsey get canted bay windows (`bay_share` in scenery_style.yaml; film shows Victorian bays).
+Model parts use the atlas cells, the textured wall families and the drawn windows (bld_window), so they add no materials. The shapes are general for each type; Chris's
+Mapillary photos and the Geograph index (PR 11) are the next step to correct each landmark's details.
+
 **Corner notes.** `pipeline/course_notes.py lap` writes `build/lap/course_notes.md`: every named corner on
 the map with its direction, tightest radius, our AI speed and the film commentary for that stretch.

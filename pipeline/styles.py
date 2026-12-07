@@ -43,7 +43,11 @@ ATLAS = {
         ("bridge_stone", (0.55, 0.53, 0.48)), ("memorial_granite", (0.62, 0.60, 0.58)),
         ("seat_blue", (0.15, 0.30, 0.60)), ("tram_rail", (0.35, 0.33, 0.32)), ("ballast", (0.42, 0.40, 0.38)),
         ("pole_wood", (0.36, 0.28, 0.20)), ("render_black_white", (0.95, 0.95, 0.95)),
-        ("pot_terracotta", (0.60, 0.36, 0.25)), ("pot_buff", (0.74, 0.62, 0.46)), ("flashing_lead", (0.36, 0.38, 0.40)),
+        # detailed landmark models (pipeline/landmark_models.py)
+        ("frame_white", (0.96, 0.96, 0.94)), ("sill_stone", (0.72, 0.70, 0.66)), ("score_green", (0.10, 0.22, 0.16)),
+        ("score_white", (0.95, 0.95, 0.92)), ("tram_teak", (0.42, 0.22, 0.12)), ("tram_cream", (0.90, 0.84, 0.68)),
+        ("pot_terracotta", (0.66, 0.38, 0.26)), ("plaque_bronze", (0.36, 0.28, 0.16)),
+        ("pot_buff", (0.74, 0.62, 0.46)), ("flashing_lead", (0.36, 0.38, 0.40)),
     ],
     "bld_roof": [
         ("slate_grey", (0.30, 0.32, 0.36)), ("slate_dark", (0.22, 0.23, 0.26)), ("slate_blue", (0.28, 0.32, 0.38)),
@@ -326,7 +330,9 @@ def building_style(b: dict) -> dict:
                 chimney=chim, windows=homes or kind == "church", door=homes,
                 door_look=pick(rng, {"door": 3, "door_green": 1, "door_red": 1, "render_white": 1}),
                 ridge="road" if kind in ("terrace", "shop", "pub") else "long",
-                shopfront=kind == "shop" and town, sign=None, source=";".join(src) or "rule")
+                shopfront=kind == "shop" and town, sign=None, source=";".join(src) or "rule",
+                # Victorian/Edwardian canted bay windows on terraces and semis (share per stretch, scenery_style.yaml)
+                bays=kind in ("terrace", "semi", "detached") and storeys >= 2 and rng.random() < fl.get("bay_share", 0.0))
 
 
 # ---------------------------------------------------------------------- roofs on any footprint
