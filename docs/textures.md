@@ -64,6 +64,24 @@ Trees are leaf cards, as stock rF2 tracks draw them (`pipeline/trees.py`):
   Mips keep their alpha coverage so trees don't thin out with distance.
 - `scenery.leaf_cards: false` brings back the old solid crowns.
 
+## Shrubs, buildings, walls
+
+- `veg_shrubs`: gorse (with a few late flowers), heather (not yet in bloom in early June) and bracken,
+  two drawings each, as 2-3 crossed cut-out cards per clump. They are in the `Shrubs` objects and cost
+  fewer triangles than the old domes.
+- Buildings use textured families (`styles.FAMILY`): render, pebble-dash, coursed stone, red brick,
+  buff brick, profiled cladding, weatherboard, concrete, slate, clay tile, metal roof and flat roof.
+  UVs are in metres, so brick courses and slate rows keep their real size on every building. Each look
+  (cream, pastel blue, pink...) and each house is tinted by vertex colour from the family's brightest
+  colour, so one material covers every paint colour and no two neighbours match exactly. The tint is
+  stable per map id. Thatch, copper, glass, doors, signs and chimneys stay as flat atlas colours.
+- `bld_window`: a 4 x 2 atlas with white sash, uPVC casement, timber sash, dark modern, cottage
+  small-pane and black sash windows, plus two shopfronts. The glass carries a baked reflection of sky
+  and trees and some curtains, with spec 0.9. Each house uses one style.
+- Stone walls and sod banks: the height wanders by +-10-20 % over 2-13 m. The sides lean in (a sod
+  bank is half as wide on top, stone walls slightly battered), and sod banks are grassed on top
+  (`grass_verge`) with a gorse, bracken or heather clump every 3-9 m.
+
 ## What only the game can confirm
 
 - The add-on builds `L2BUMPSPECMAPT0XT1` / `L2BUMPSPECMAPT0` headless (`rF2_Nodes_Stuff.CreateNodeTree`).

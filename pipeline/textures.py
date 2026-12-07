@@ -220,14 +220,80 @@ def tree_atlases(tex, put):
     """Leaf-card atlases (pipeline/trees.py) as alpha-tested materials."""
     import trees
     out = {}
-    for mat, kind in (("veg_crowns", "crowns"), ("veg_clusters", "clusters")):
-        put(f"{mat}.dds", trees.atlas(kind))
+    for mat, kind in (("veg_crowns", "crowns"), ("veg_clusters", "clusters"), ("veg_shrubs", "shrubs")):
+        put(f"{mat}.dds", trees.shrub_atlas() if kind == "shrubs" else trees.atlas(kind))
         put("s_leaf.dds", np.full((64, 64, 3), 0.12))
         out[mat] = {"shader": SHADERS["bump"], "kind": "cutout", "detail": "leaf cards", "source": "pipeline/trees.py",
                     "slots": {"sBase": f"{mat}.dds", "sSpec": "s_leaf.dds", "sBump": "flat_nm.dds"},
                     "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
                     "alpha_ref": ALPHA_REF, "specular": [0.08] * 3, "specular_power": 8}
     return out
+
+
+WINDOW_LOOKS = {   # frame colour, frame width (share of cell), glazing columns x rows, meeting rail, curtains
+    "sash_white":     ((0.92, 0.92, 0.90), 0.07, (2, 2), True),
+    "casement_white": ((0.95, 0.95, 0.94), 0.09, (2, 1), False),
+    "sash_timber":    ((0.36, 0.26, 0.18), 0.07, (2, 2), True),
+    "modern_dark":    ((0.20, 0.21, 0.23), 0.05, (2, 1), False),
+    "cottage_white":  ((0.90, 0.90, 0.86), 0.06, (3, 3), False),
+    "sash_black":     ((0.08, 0.08, 0.08), 0.06, (1, 1), True),
+    "shopfront":      ((0.10, 0.20, 0.16), 0.04, (3, 1), False),
+    "shopfront_timber": ((0.86, 0.82, 0.70), 0.04, (2, 1), False),
+}
+
+
+def windows(tex, put, cell=256):
+    """Window atlas (4 x 2 cells, order = styles.WINDOW_CELL): frames, glazing bars, sill, and glass with
+    a baked reflection of sky and trees (darker low down) over a dim interior, so windows read as glass
+    without a reflection shader. Spec map: glass 0.85, frame 0.12."""
+    from styles import WINDOW_CELL
+    W, H = 4 * cell, 2 * cell
+    rgb = np.zeros((H, W, 3))
+    spec = np.zeros((H, W, 3))
+    rng = np.random.default_rng(5)
+    yy, xx = np.mgrid[0:cell, 0:cell] / cell
+    for name, i in WINDOW_CELL.items():
+        frame, fw, (nc, nr), rail = WINDOW_LOOKS[name]
+        shop = name.startswith("shop")
+        # glass: sky reflection fading to a dark interior, soft tree/roof shapes, one bright streak
+        sky = np.array([0.62, 0.70, 0.78]) * (1 - yy[..., None]) + np.array([0.14, 0.16, 0.19]) * yy[..., None]
+        blobs = texgen.noise((cell, cell), (1.0, 1.0), rng, f_lo=2, f_hi=10, beta=2.0)
+        horizon = 0.35 + 0.15 * rng.uniform()
+        g = sky * (1 - 0.25 * np.clip(blobs + (yy - horizon) * 3, 0, 1)[..., None])
+        g += 0.10 * np.exp(-((xx - yy * 0.6 - 0.3) / 0.06) ** 2)[..., None]
+        if not shop and rng.random() < 0.7:          # curtains at the sides, colour per cell
+            cur = np.array(rng.choice([(0.80, 0.76, 0.66), (0.55, 0.20, 0.18), (0.30, 0.34, 0.45), (0.70, 0.70, 0.68)]))
+            side = (xx < 0.2) | (xx > 0.8)
+            g = np.where(side[..., None], g * 0.5 + cur * 0.35, g)
+        if shop:                                       # lit goods behind the glass, low down
+            goods = np.clip(texgen.noise((cell, cell), (1.0, 1.0), rng, f_lo=3, f_hi=12, beta=2.0), 0, 1)
+            g += (0.10 * goods)[..., None] * np.array([1.0, 0.9, 0.7]) * (yy > 0.55)[..., None]
+        sp = np.full((cell, cell), 0.85)
+        # frame, bars, meeting rail, sill
+        fr = (xx < fw) | (xx > 1 - fw) | (yy < fw) | (yy > 1 - fw * (1.6 if not shop else 3.0))
+        bar = fw * 0.35
+        for k in range(1, nc):
+            fr |= np.abs(xx - k / nc) < bar / 2
+        for k in range(1, nr * (2 if rail else 1)):
+            fr |= np.abs(yy - k / (nr * (2 if rail else 1))) < bar / 2
+        if rail:
+            fr |= np.abs(yy - 0.5) < fw * 0.6
+        if name == "casement_white":
+            fr |= np.abs(yy - 0.3) < bar / 2          # top light
+        col = np.where(fr[..., None], np.array(frame) * (0.92 + 0.08 * (1 - yy))[..., None], g)
+        sp = np.where(fr, 0.12, sp)
+        sill = yy > 0.95
+        col[sill] = (0.78, 0.76, 0.70) if not shop else (0.12, 0.12, 0.12)
+        sp[sill] = 0.08
+        c, r = i % 4, i // 4
+        rgb[r * cell:(r + 1) * cell, c * cell:(c + 1) * cell] = col
+        spec[r * cell:(r + 1) * cell, c * cell:(c + 1) * cell] = sp[..., None]
+    put("bld_window.dds", np.clip(rgb, 0, 1))
+    put("s_bld_window.dds", spec)
+    return {"shader": SHADERS["bump"], "kind": "bump", "detail": "window atlas", "source": "procedural",
+            "slots": {"sBase": "bld_window.dds", "sSpec": "s_bld_window.dds", "sBump": "flat_nm.dds"},
+            "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+            "specular": [0.9] * 3, "specular_power": 60}
 
 
 def wire_fence(tex, put, post_m=2.5, height_m=1.1):
@@ -314,9 +380,12 @@ def build(section="lap", use_photo=False, only=None, preview=False):
     t0 = time.time()
     for name in names:
         spec = cfg["materials"].get(name)
-        if name in ("veg_crowns", "veg_clusters"):
+        if name in ("veg_crowns", "veg_clusters", "veg_shrubs"):
             if "veg_crowns" not in entries:
                 entries.update(tree_atlases(tex, put))
+            continue
+        if name == "bld_window":
+            entries[name] = windows(tex, put)
             continue
         if name == "fence_wire":
             entries[name] = wire_fence(tex, put)

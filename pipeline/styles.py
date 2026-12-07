@@ -64,6 +64,50 @@ ATLAS = {
 }
 CELLS = {name: (atlas, i) for atlas, cells in ATLAS.items() for i, (name, _) in enumerate(cells)}
 
+# Walls and roofs of buildings are drawn with real textured materials (config/materials.yaml), one per
+# family, tinted per look and per house by vertex colour; UVs in metres, so brick courses and slate
+# rows keep their real size on every building. Looks not listed stay flat atlas colours.
+FAMILY = {
+    "bld_render": ["render_white", "render_cream", "render_magnolia", "pastel_blue", "pastel_pink",
+                   "pastel_yellow", "pastel_green", "render_black_white", "chimney_render"],
+    "bld_pebbledash": ["pebbledash_grey", "pebbledash_buff"],
+    "bld_stone": ["stone_manx", "stone_warm", "sandstone_red", "chimney_stone"],
+    "bld_brick": ["brick_red", "chimney_brick"],
+    "bld_brick_buff": ["brick_buff"],
+    "bld_cladding": ["cladding_grey", "cladding_green", "cladding_cream"],
+    "bld_timber": ["timber_dark"],
+    "bld_concrete": ["concrete"],
+    "bld_slate": ["slate_grey", "slate_dark", "slate_blue", "lead_grey"],
+    "bld_tile": ["tile_red", "tile_brown", "tile_grey"],
+    "bld_metalroof": ["metal_grey", "metal_green", "metal_red"],
+    "bld_flatroof": ["felt_dark", "flat_grey"],
+}
+_LOOK_RGB = {name: rgb for cells in ATLAS.values() for name, rgb in cells}
+FAMILY_RGB = {fam: tuple(max(_LOOK_RGB[l][k] for l in looks) for k in range(3)) for fam, looks in FAMILY.items()}
+LOOK_FAMILY = {l: fam for fam, looks in FAMILY.items() for l in looks}
+
+
+def family_of(look):
+    """(material, tint 0..1) for a look drawn with a textured family, else None."""
+    fam = LOOK_FAMILY.get(look)
+    if fam is None:
+        return None
+    return fam, tuple(_LOOK_RGB[look][k] / FAMILY_RGB[fam][k] for k in range(3))
+
+
+# Windows: one 4 x 2 atlas of drawn window styles (pipeline/textures.py windows()), glass with a baked
+# sky reflection and a high spec level. One style per house.
+WINDOW_STYLES = ["sash_white", "casement_white", "sash_timber", "modern_dark", "cottage_white", "sash_black"]
+WINDOW_CELL = {s: i for i, s in enumerate(WINDOW_STYLES + ["shopfront", "shopfront_timber"])}
+
+
+def window_uv(style):
+    i = WINDOW_CELL[style]
+    c, r = i % 4, i // 4
+    u0, u1 = (c + 0.01) / 4, (c + 0.99) / 4
+    v1, v0 = 1 - (r + 0.01) / 2, 1 - (r + 0.99) / 2
+    return [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+
 
 def cell_uv(look: str, corners: bool, n: int):
     """UVs for a face of n points in the atlas cell of `look`: the cell's corners for a quad (so a texture
