@@ -48,7 +48,7 @@ def racing_line(E, N, lo, hi, ai):
     return sol.x, re_, rn
 
 
-def speed_profile(X, Y, Z, ai):
+def speed_profile(X, Y, Z, ai, brake_scale=None, corner_scale=None):
     """Speed (m/s) at each point of a closed line: the corner limit from grip and radius, less grip over
     crests and more in dips, then what braking and acceleration allow either side of each corner."""
     n = len(X)
@@ -66,6 +66,9 @@ def speed_profile(X, Y, Z, ai):
     v2 = np.where(den > 1e-6, mu * G / np.maximum(den, 1e-6), top ** 2)
     v2 = np.minimum(v2, np.where(kv * cc < -1e-5, 0.6 * G / np.maximum(-kv * cc, 1e-9), top ** 2))   # keep 40 % of the weight on the tyres
     v = np.sqrt(np.clip(v2, 4.0 ** 2, top ** 2))
+    if corner_scale is not None:
+        v = v * corner_scale
+    bs = np.ones(n) if brake_scale is None else brake_scale
     corner = v.copy()
 
     def room(i, vi):          # share of the grip left for braking or accelerating at speed vi
@@ -75,7 +78,7 @@ def speed_profile(X, Y, Z, ai):
     for _ in range(2):                                          # twice round, so the start line is consistent
         for i in range(n - 1, -1, -1):                          # braking: backwards from each corner
             j = (i + 1) % n
-            v[i] = min(v[i], math.sqrt(v[j] ** 2 + 2 * brake * room(j, v[j]) * ds[i]))
+            v[i] = min(v[i], math.sqrt(v[j] ** 2 + 2 * brake * bs[i] * room(j, v[j]) * ds[i]))
         for i in range(n):                                      # acceleration: forwards
             j = (i - 1) % n
             a_ = accel * room(j, v[j]) * max(0.0, 1.0 - (v[j] / top) ** 2)
@@ -170,7 +173,29 @@ def main(section="lap", config=None):
         fe_, fn_ = np.roll(wE, -1) - np.roll(wE, 1), np.roll(wN, -1) - np.roll(wN, 1)
         re_, rn = fn_ / np.hypot(fe_, fn_), -fe_ / np.hypot(fe_, fn_)
     lx, ly, lz = wE + re_ * off, wN + rn * off, wZ - crossfall * np.abs(off)
-    speed, corner, seg = speed_profile(lx, ly, lz, ai)
+    # corners the guides flag (config/track.yaml ai.caution): softer braking on the approach, slower apex
+    brake_scale, corner_scale, flagged = np.ones(n), np.ones(n), 0
+    caution = ai.get("caution") or {}
+    notes = root / "data/pace_notes.csv"
+    if caution.get("corners") and notes.exists():
+        from restation import reference
+        to_new = reference(cfg, root, work)
+        map_s = np.array([float(r["map_station_m"]) for r in rows])
+        for r in csv.DictReader(notes.open()):
+            c = caution["corners"].get(r["corner"])
+            if not c:
+                continue
+            s_new = float(to_new(float(r["station_m"]))[0]) if to_new is not None else float(r["station_m"])
+            if not np.isfinite(s_new):
+                continue
+            here = s[int(np.argmin(np.abs(map_s - s_new)))]            # built station of the corner
+            rel = np.mod(here - stations, lap)                         # metres still to go to the corner
+            approach = rel < caution.get("approach_m", 250.0)
+            brake_scale[approach] = np.minimum(brake_scale[approach], c.get("brake_scale", 1.0))
+            near = np.minimum(rel, lap - rel) < caution.get("corner_m", 40.0)
+            corner_scale[near] = np.minimum(corner_scale[near], c.get("speed_scale", 1.0))
+            flagged += 1
+    speed, corner, seg = speed_profile(lx, ly, lz, ai, brake_scale, corner_scale)
     lap_time = float((seg / ((speed + np.roll(speed, -1)) / 2)).sum())
     with (out / "ai_line.csv").open("w", newline="") as f:
         wr = csv.writer(f)
@@ -237,20 +262,27 @@ def main(section="lap", config=None):
             a("GarOri=(%d,0.000,%.3f,0.000)" % (g, yaw_of(gf[0], gf[2])))
     a("")
 
+    a("[AUX]")                               # no aux spots, but the working files all have the section
+    a("")
+
     a("[Waypoint]")
-    a("trackstate=4507")
+    a("trackstate=395")                     # as the working files; 4507 had a bit set that none of them has
     a("drivinglines=1")
     a("autogengridf=(-1.0,11.00)")        # -1: use the [GRID] spots above, do not generate a grid from the path
     a("autogenaltgridf=(-1.0,8.00)")
     a(f"number_waypoints={n + m + 2 * teams}")
     a(f"teleportwp=({(n - 3) % n})")
-    a("pitlanepaths=(1,1)")
+    a("pitlanepaths=(2,3)")                  # as the working files
     a(f"lap_length={lap:.6f}")
     a(f"sector_1_length={splits[0]:.6f}")
     a(f"sector_2_length={splits[1]:.6f}")
     a(f"LeftHandedPits={0 if right > 0 else 1}")
     a(f"FuelUse={max(10000.0, lap * 15.5):.6f}")
+    a("DelayPitCrewLoad=0")
+    a("ultracarefulyellow=0")
+    a("SafetyCarReleaseDist=(0.8500, 0.9500)")
     a("AIBrakingStiffness=(%.4f,%.4f,%.4f)" % tuple(ai.get("braking_stiffness", (0.85, 0.85, 0.80))))
+    a("AIDraftStickiness=(4.0000)")
     a("slowwhenpushed=1.00")
     a(f"LaneSpacing={float(ai.get('lane_spacing_m', 4.5)):.2f}")
     wmb = ai.get("worst_mid_best_adjust", (0.80, 0.98, 1.16))
@@ -307,7 +339,7 @@ def main(section="lap", config=None):
         pos, f, r, half = at(st)
         waypoint(pos, f, r, tuple(float(po[i]) for po in path_off),
                  (half, half, half + legal, half + legal, half + drivable, half + drivable),
-                 float(speed[i]), score(st), 0, 0, 1 if i == entry else 0,
+                 float(speed[i]), score(st), 0, 0, 1,                  # wp_pitlane is 1 on every waypoint in the working files
                  ((i - 1) % n, (i + 1) % n, n if i == entry else -1, 0),
                  timing=[(float(pt[i]), float(speed[i])) for pt in path_t])
 
@@ -327,7 +359,8 @@ def main(section="lap", config=None):
         _, f, r, _ = at(bs)
         mid = ((lpos[0] + bpos[0]) / 2, bpos[1], (lpos[2] + bpos[2]) / 2)
         appr, box = base + bi * 2, base + bi * 2 + 1
-        for pos, ptrs in ((mid, (n + near_lane, box)), (bpos, (appr, box))):
+        onward = n + near_lane + 1 if near_lane + 1 < m else exit_      # from the box back to the lane, never to itself
+        for pos, ptrs in ((mid, (n + near_lane, box)), (bpos, (appr, onward))):
             waypoint(pos, f, r, (0.0, 0.0, 0.0, 0.0), (1.8, 1.8, 1.8, 1.8, 1.8, 1.8), 0.0, score(bs), 106 + bi, 1, 1,
                      (ptrs[0], ptrs[1], -1, 106 + bi))
 
@@ -337,6 +370,7 @@ def main(section="lap", config=None):
     print(f"{n} lap waypoints, {m} pit lane waypoints, {teams} pit boxes, {cars} grid spots")
     mm, ss = divmod(lap_time, 60)
     print(f"racing line: up to {np.abs(off).max():.1f} m off the centre, at an edge limit for {100 * np.mean(np.abs(off) > wH - ai.get('edge_margin_m', 1.3) - 0.05):.0f} % of the lap")
+    print(f"corners with caution from the pace notes: {flagged}")
     print(f"speed: {speed.min() * 3.6:.0f} to {speed.max() * 3.6:.0f} km/h, lap {int(mm)}:{ss:04.1f} "
           f"({lap / lap_time * 3.6:.0f} km/h, {lap / lap_time * 2.23694:.0f} mph average)")
     print(f"wrote {lay_dir.relative_to(work)}/{layout}.aiw")

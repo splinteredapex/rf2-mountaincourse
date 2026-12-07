@@ -55,14 +55,31 @@ ai:
   edge_margin_m: 1.3               # the line keeps the car's centre this far inside the road edge (walls are close)
   line_smooth: 0.15                # 0 = shortest-curvature line, higher = stays nearer the middle
   side_paths_m: 1.5                # the LEFT / RIGHT overtaking paths sit this far either side
-  grip_g: 1.25                     # cornering grip used for the speed profile (GT3 on a road surface)
+  grip_g: 1.35                 # cornering grip used for the speed profile
   brake_g: 1.10
-  accel_g: 0.45                    # at low speed; falls away with speed
-  top_speed_kph: 275
+  accel_g: 0.50                 # at low speed; falls away with speed
+  top_speed_kph: 280
   crest_caution: 1.0               # 1 = full loss of grip over crests counted, 0 = ignored
-  speed_scale: 0.92                # safety margin on the whole profile; walls punish a missed corner
+  speed_scale: 0.95                 # margin on the whole profile. With these values the predicted lap is close to the 19:15.9 production-car record; raise it for faster cars
   starting_stretch_m: 20.0         # as the stock tracks
   lane_spacing_m: 4.5              # as the stock tracks; the steward lines cars up in lanes this far apart
+  # Corners where the published guides say to brake early or that catch drivers out
+  # (data/pace_notes.csv, by corner name). Over approach_m before the corner the AI brakes at
+  # brake_scale of its normal effort, and takes the corner at speed_scale of the geometric limit.
+  caution:
+    approach_m: 250
+    corner_m: 40
+    corners:
+      Quarterbridge:     {brake_scale: 0.80, speed_scale: 0.95}   # first heavy stop, downhill, cold brakes
+      Braddan Bridge:    {brake_scale: 0.85, speed_scale: 0.95}   # brake more than it looks
+      Ballacraine:       {brake_scale: 0.85, speed_scale: 0.96}   # heavy stop
+      Ballaugh Bridge:   {brake_scale: 1.00, speed_scale: 0.90}   # brake late, but the bridge is a jump
+      Sulby Bridge:      {brake_scale: 0.85, speed_scale: 0.96}   # hard stop from top speed
+      Windy Corner:      {brake_scale: 0.90, speed_scale: 0.96}   # brake just after the kink
+      Creg-ny-Baa:       {brake_scale: 0.80, speed_scale: 0.95}   # brake early and gently, downhill
+      Cronk-ny-Mona:     {brake_scale: 0.85, speed_scale: 0.96}   # brake hard after the last kink
+      Signpost Corner:   {brake_scale: 0.85, speed_scale: 0.94}   # easy to overcook
+      Governor's Bridge: {brake_scale: 1.00, speed_scale: 0.95}   # brake late; dip
   braking_stiffness: [0.85, 0.85, 0.80]
   worst_mid_best_adjust: [0.80, 0.98, 1.16]
 
@@ -107,6 +124,18 @@ timing:
     ramsey:     {lat: 54.32200, lon: -4.38649}     # Parliament Square
     bungalow:   {lat: 54.25073, lon: -4.46310}
   splits: [glen_helen, ramsey]
+
+camber:
+  # Corners the published guides call off-camber. The road tilts down towards the outside of the bend,
+  # on top of the 2.5 % crown. Stations are on the reference trace, from data/pace_notes.csv. The guides
+  # give no angle, so the tilt is a guess to tune by feel.
+  tilt_pct: 3.0
+  fade_m: 30
+  full_tilt_radius_m: 300          # gentler bends than this get less tilt; the tilt follows the bend's direction
+  overrides:
+    - {corner: Appledene,       from_m: 10440, to_m: 10640}     # "off-camber throughout"
+    - {corner: Black Dub,       from_m: 14140, to_m: 14310}     # "negative camber on the left-right"
+    - {corner: Sarah's Cottage, from_m: 15760, to_m: 15870, tilt_pct: 2.0}   # "awkward camber", known for slides in the wet
 
 start_lights:
   # A gantry over the road just past the start line, with one lamp per starting light

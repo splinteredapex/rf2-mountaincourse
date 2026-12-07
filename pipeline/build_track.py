@@ -120,7 +120,8 @@ def measured_width(st, width, road, path: Path, to_new=None, period=None):
 
 
 EVENT_SIGN = {"bump": 1.0, "crest": 1.0, "blind_crest": 1.0, "jump": 1.0, "compression": -1.0, "dip": -1.0}
-EVENT_SURFACE = {"bumpy_section": "tarmac_bumpy", "high_grip_surface": "tarmac_highgrip"}
+EVENT_SURFACE = {"bumpy_section": "tarmac_bumpy", "high_grip_surface": "tarmac_highgrip",
+                 "damp_patch": "tarmac_shaded"}        # "normally damp under the trees"
 
 
 def road_events(s_map, path: Path, ecfg: dict, to_new=None):
@@ -134,9 +135,17 @@ def road_events(s_map, path: Path, ecfg: dict, to_new=None):
     dz = np.zeros(len(s_map))
     surface = np.full(len(s_map), "", dtype=object)
     n = 0
-    if not path.exists():
-        return dz, surface, n
-    for r in csv.DictReader(path.open()):
+    paths = [p_ for p_ in (path if isinstance(path, (list, tuple)) else [path]) if p_.exists()]
+    rows = []                      # a later file replaces an earlier file's rows for the same corner:
+    for k, p_ in enumerate(paths):  # height for height, and the same kind of event for any other
+        fresh = list(csv.DictReader(p_.open()))
+        for r in fresh:
+            rows = [(k0, r0) for k0, r0 in rows if not (
+                k0 < k and r0.get("corner") and r0.get("corner") == r.get("corner") and (
+                    r0["event"] == r["event"] or (r0["event"] in EVENT_SIGN and r["event"] in EVENT_SIGN)))]
+        rows += [(k, r) for r in fresh]
+    rows = dict(enumerate(r for _, r in rows))
+    for r in rows.values():
         a, b = float(r["station_from_m"]), float(r["station_to_m"])
         if to_new is not None:
             a, b = float(to_new(a)[0]), float(to_new(b)[0])
@@ -480,7 +489,8 @@ def build(section_name: str, config=None):
     n_events = 0
     road_surface = np.full(nst, "", dtype=object)
     if cfg["elevation"].get("use_road_events", True):
-        dz_events, road_surface, n_events = road_events(s_map, work / "data/road_events.csv", cfg["elevation"], to_new)
+        dz_events, road_surface, n_events = road_events(
+            s_map, [work / "data/road_events.csv", work / "data/pace_events.csv"], cfg["elevation"], to_new)
         zc = zc + dz_events
 
     # Road under trees: its own surface, so it can be given less grip in the wet (config/track.yaml).
@@ -490,8 +500,11 @@ def build(section_name: str, config=None):
     shaded_m = 0.0
     if shade_cfg.get("enabled") and canopy_path.exists():
         shaded = shaded_road(pe, pn, -tn, te, width / 2.0, road["station_step_m"], canopy_path, shade_cfg)
-        shaded &= road_surface == ""                       # a stretch named by a road event keeps that surface
+        both = shaded & (road_surface == "tarmac_bumpy")   # bumpy and under trees: a surface with both
+        road_surface[both] = "tarmac_bshade"
+        shaded &= road_surface == ""                       # any other stretch named by a road event keeps that surface
         road_surface[shaded] = "tarmac_shaded"
+        shaded |= both
         shaded_m = float(shaded[core].sum() * road["station_step_m"])
 
     # Curvature check: the corridor ribbon folds over itself inside bends tighter than its width.
@@ -541,6 +554,27 @@ def build(section_name: str, config=None):
     E = pe[:, None] + le[:, None] * off2
     N = pn[:, None] + ln[:, None] * off2
     crown = -road["crossfall"] * np.abs(off2)           # falls away from the centre line
+    # Corners the guides call off-camber: the whole road tilts down towards the outside of the bend,
+    # on top of the crown (config/track.yaml camber.overrides; stations on the reference trace).
+    tilt = np.zeros(nst)
+    cam = track.get("camber", {})
+    cam_rows = list(cam.get("overrides", []))
+    for p_ in (work / "data/road_events.csv", work / "data/pace_events.csv"):     # film rows marked adverse_camber
+        if p_.exists() and cam:
+            cam_rows += [{"from_m": float(r_["station_from_m"]), "to_m": float(r_["station_to_m"])}
+                         for r_ in csv.DictReader(p_.open()) if r_["event"] == "adverse_camber"]
+    for c_ in cam_rows:
+        a_, b_ = c_["from_m"], c_["to_m"]
+        if to_new is not None:
+            a_, b_ = float(to_new(a_)[0]), float(to_new(b_)[0])
+        if not (np.isfinite(a_) and np.isfinite(b_)):
+            continue
+        fade = cam.get("fade_m", 30.0)
+        w_ = np.clip(np.minimum(s_map - (a_ - fade), (b_ + fade) - s_map) / fade, 0.0, 1.0)
+        tilt = np.maximum(tilt, smoothstep(w_) * c_.get("tilt_pct", cam.get("tilt_pct", 3.0)) / 100.0)
+    camber_m = float((tilt[core] > 0.001).sum() * road["station_step_m"])
+    tilt = tilt * np.tanh(ks * cam.get("full_tilt_radius_m", 300.0))    # + = left side up (outside of a left-hander down)
+    crown = crown + tilt[:, None] * np.clip(off2, -(h2 + 2.0), h2 + 2.0)
     plane = zc[:, None] + crown                          # road surface extended sideways
     beyond = np.abs(off2) - h2
     shift = np.where((off2 > 0) == pit_left, pit_shift[:, None], 0.0)  # pit strip stays on the road plane
@@ -898,7 +932,7 @@ def build(section_name: str, config=None):
         "height_source": "logged drives" if drive_cover > 0 else "open 30 m data",
         "drive_coverage_pct": round(100 * drive_cover, 1),
         "measured_widths_used": n_widths, "road_events_used": n_events,
-        "shaded_road_km": round(shaded_m / 1000.0, 2),
+        "shaded_road_km": round(shaded_m / 1000.0, 2), "adverse_camber_m": round(camber_m),
         "sector_splits_m": [round(float(x - s0), 1) for x in splits], "sector_split_names": split_names,
         "closed_lap": closed, "loop_closure_mm_before_snap": round(closure_mm, 2),
         "objects": len(obj.objects), "track_files": track_files,

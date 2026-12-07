@@ -1,13 +1,13 @@
 # Pace notes: published corner facts
 
-`data/pace_notes.csv` holds one row per named corner (61 rows): position, direction, bend size, and what published rider, driver and marshal guides say about gear, speed, braking, line, crests/jumps/bumps and camber. `pipeline/pace_notes.py` writes it.
+`data/pace_notes.csv` holds one row per named corner (61 rows): position, direction, bend size, and what published rider, driver and marshal guides say about gear, speed, braking, line, crests/jumps/bumps and camber. It was first generated once from the guides, then corrected by hand; edit the CSV directly (there is no generator to re-run).
 
 ## What the columns mean
 
 | Column | Meaning |
 |---|---|
 | `station_m` | Station on `data/centreline_v1.csv` (same as `road_events.csv` and `roadside_reference.csv`; `restation.py` maps to the current line). |
-| `pub_miles`, `position_from` | Published mileage where one was found. Published miles are fitted at 1,604 m each (7 clear corners agree to about ±50 m), then snapped to the nearest bend of the published direction. Blank = our own placement from the road shape and the film rows (lower confidence). |
+| `pub_miles`, `position_from` | Published mileage where one was found. Published miles are fitted at 1,604 m each (7 clear corners agree to about ±50 m), then snapped to the nearest bend of the published direction. Where files disagreed, the bend on the map line decides (Quarterbridge 1,948 m, Braddan Bridge 2,626 m; see docs/track-settings.md). Blank = our own placement from the road shape and the film rows (lower confidence). |
 | `direction_published` / `direction_shape` | What the guides say vs what the map line does. They agree at every corner where both exist. |
 | `bend_turn_deg`, `min_radius_m` | Heading change over ±60 m and tightest radius (20 m window) on the first trace. Junction corners come from map vertices, so radii under ~15 m are a floor, not a measurement. |
 | `bike_gear_speed` | Superbike figures. Use them for **where** the course is fast or slow, not as car targets. |
@@ -56,6 +56,7 @@ All sources were read through search-engine excerpts only: every host below is b
 | SU | Subaru record-lap press releases (prnewswire, supercars.net, ausmotive) | Car | Lap times, top speed, Bray Hill slide. |
 | CK | Course place-name list with mileages and L/R, daleymathison.wordpress.com/tt-course-knowledge/ | Fan list | Facts only. |
 | SI | siljasttknowledge.blogspot.com course-knowledge blog | Fan guide | Facts only. |
+| PH18 | 2018 onboard-lap commentary (record-lap rider), added from the commentary pass | Rider, superbike | Facts only. |
 | BL | Spectator blogs/forum posts (my-tt-lap-2007.blogspot.com, official forum) | Fan | Low confidence. |
 | WR / GU / FO / RA | Spectator guides (westres.im, iomguru.com, Duke Travel), forum posts, a rider account of Ballaugh braking | Spectator | Low-medium confidence, used only where another source agrees. |
 
@@ -63,4 +64,4 @@ Not found: any published car pace notes for the full lap (no rally or car event 
 
 ## Worth doing on a machine that can reach these sites
 
-Open these three in full and correct `pipeline/pace_notes.py` where an excerpt was wrong: the Pearson driving guide (GP), the marshals' sector PDF (MS2), and the rider's course guide (MG).
+Open these three in full and correct `data/pace_notes.csv` where an excerpt was wrong: the Pearson driving guide (GP), the marshals' sector PDF (MS2), and the rider's course guide (MG).

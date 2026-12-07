@@ -30,6 +30,10 @@ surfaces:
     stock: road
     materials: [tarmac_shaded]
     set: {Wet: 0.72}
+  road_bumpy_shaded:          # bumpy and under trees (Ginger Hall to Ramsey): both of the above
+    stock: road
+    materials: [tarmac_bshade]
+    set: {Wet: 0.72, BumpAmp: 0.012, BumpWavelen: 4.0}
   road_worn:                  # worn or patched tarmac; no mesh uses it yet
     stock: road
     materials: [tarmac_worn]
