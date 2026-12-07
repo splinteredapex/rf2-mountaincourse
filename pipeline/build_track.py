@@ -292,7 +292,10 @@ def build(section_name: str, config=None):
     prof_path = work / "data/road_profile.csv"
     if cfg["elevation"].get("use_drive_profile", True) and prof_path.exists():
         if closed:   # the profile is keyed by map station; look it up on the lap itself, then wrap it
-            d_core, drive_cover = drive_delta(prof_path, s_map[core][:-1], zc[core][:-1], cfg["elevation"], None)
+            d_core, drive_cover = drive_delta(prof_path, s_map[core][:-1], zc[core][:-1], cfg["elevation"], None, s_all[-1])
+            sm = cfg["elevation"].get("drive_smooth_m", 0.0)   # logged heights carry noise below a few metres
+            if sm:
+                d_core = gaussian_filter1d(d_core, sm / road["station_step_m"], mode="wrap")
             delta = d_core[(np.arange(nst) - pad) % len(d_core)]
         else:
             delta, drive_cover = drive_delta(prof_path, st, zc, cfg["elevation"], s_all[-1] if reverse else None)
@@ -358,8 +361,12 @@ def build(section_name: str, config=None):
     if bank:
         lim = bank * np.clip(beyond, 0, None) + 0.3
         ground = zc[:, None] + np.clip(ground - zc[:, None], -lim, lim)
-    # Carry the drive correction into the ground beside the road, fading out across the corridor.
-    ground = ground + delta[:, None] * (1 - smoothstep(beyond / side[-1]))
+    # Carry the drive correction into the ground beside the road. Where the open model had the road
+    # wrong (treetops, a narrow glen it cannot resolve) the ground next to it is wrong by much the same,
+    # so the correction fades out over elevation.drive_ground_fade_m, well beyond the corridor.
+    ground_fade = cfg["elevation"].get("drive_ground_fade_m", side[-1])
+    delta_ground = gaussian_filter1d(delta, 30.0 / road["station_step_m"], mode="nearest")
+    ground = ground + delta_ground[:, None] * (1 - smoothstep(beyond / ground_fade))
     Z = plane * (1 - w) + (ground - rib["verge_drop_m"] * np.minimum(w * 4, 1.0)) * w
     Z = np.where(beyond <= 0, plane, Z)
 
@@ -368,7 +375,7 @@ def build(section_name: str, config=None):
     closure_mm = 0.0
     if closed:
         st, s_map, pe, pn, te, tn, le, ln = (a_[core] for a_ in (st, s_map, pe, pn, te, tn, le, ln))
-        width, half, h2, zc, delta, heading, pit_shift = (a_[core] for a_ in (width, half, h2, zc, delta, heading, pit_shift))
+        width, half, h2, zc, delta, delta_ground, heading, pit_shift = (a_[core] for a_ in (width, half, h2, zc, delta, delta_ground, heading, pit_shift))
         off2, E, N, Z, beyond, fit_l, fit_r, room_l, room_r = (a_[core] for a_ in (off2, E, N, Z, beyond, fit_l, fit_r, room_l, room_r))
         nst = len(st)
         closure_mm = 1000 * float(max(np.abs(E[-1] - E[0]).max(), np.abs(N[-1] - N[0]).max(), np.abs(Z[-1] - Z[0]).max()))
@@ -504,6 +511,7 @@ def build(section_name: str, config=None):
     # Corridor edge on the grid point's own side of the road (it is squeezed inside tight bends).
     left_side = (GX.ravel() - pe[ci]) * le[ci] + (GY.ravel() - pn[ci]) * ln[ci] > 0
     local_edge = np.abs(np.where(left_side, off2[ci, -1], off2[ci, 0]))
+    GZ = GZ + delta_ground[ci] * (1 - smoothstep((d - half[ci]) / ground_fade))   # same correction as the corridor
     if bank:  # same bank limit as the corridor, so the two meet at the corridor edge
         lim = bank * np.clip(d - half[ci], 0, None) + 0.3
         GZ = zc[ci] + np.clip(GZ - zc[ci], -lim, lim)
@@ -696,10 +704,12 @@ def write_scn_instances(path: Path, names: list[str]):
             f.write("}\n\n")
 
 
-def drive_delta(path: Path, st: np.ndarray, z_open: np.ndarray, ecfg: dict, reverse_length=None):
+def drive_delta(path: Path, st: np.ndarray, z_open: np.ndarray, ecfg: dict, reverse_length=None, period=None):
     """Correction to add to the open-data profile, from data/road_profile.csv (see fuse_drives.py).
 
-    Where drives do not reach, the correction fades to zero so the road rejoins the open-data profile.
+    Across a gap in the drives the correction runs straight from one side to the other, and in a long
+    gap it also fades to zero so the road rejoins the open-data profile. `period` is the lap length of a
+    closed course: the profile then wraps, so the start line is treated like any other place.
     """
     rows = list(csv.DictReader(path.open()))
     ps = np.array([float(r["station_m"]) for r in rows])
@@ -712,14 +722,27 @@ def drive_delta(path: Path, st: np.ndarray, z_open: np.ndarray, ecfg: dict, reve
     if len(ps) < 2:
         return np.zeros(len(st)), 0.0
     step = float(np.median(np.diff(ps)))
+    if period:
+        st = np.mod(st, period)
+        keep = (ps >= 0) & (ps < period)
+        ps, ph = ps[keep], ph[keep]
+        ps, ph = np.r_[ps - period, ps, ps + period], np.r_[ph, ph, ph]
+    xs, first = np.unique(st, return_index=True)        # np.interp needs increasing stations
+    dp = ph - np.interp(ps, xs, z_open[first], period=period)   # correction at every profile station
     i = np.searchsorted(ps, st).clip(1, len(ps) - 1)
-    near = np.where(np.abs(st - ps[i - 1]) <= np.abs(ps[i] - st), i - 1, i)
-    dist = np.abs(st - ps[near])                       # distance to the nearest covered station
-    covered = (dist <= step) & (ps[i] - ps[i - 1] <= 2.5 * step) | (dist < 1e-6)
-    d = np.interp(st, ps, ph) - z_open
-    d_near = ph[near] - np.interp(ps[near], st, z_open)
-    fade = 1 - smoothstep(dist / ecfg.get("drive_fade_m", 200.0))
-    return np.where(covered, d, d_near * fade), float(covered.mean())
+    a, b = ps[i - 1], ps[i]
+    da, db = np.abs(st - a), np.abs(b - st)
+    dist = np.minimum(da, db)                           # distance to the nearest covered station
+    covered = ((b - a <= 2.5 * step) & (st >= a) & (st <= b)) | (dist < 1e-6)
+    t = np.clip((st - a) / np.maximum(b - a, 1e-9), 0.0, 1.0)
+    across = dp[i - 1] * (1 - t) + dp[i] * t            # straight across the gap (or the profile itself)
+    outside = (st < ps[0]) | (st > ps[-1])
+    across = np.where(outside, np.where(st < ps[0], dp[0], dp[-1]), across)
+    reach = ecfg.get("drive_fade_m", 200.0)
+    # inside a gap: no fade at either end, deepest in the middle, smooth throughout
+    fade = 1 - smoothstep((b - a) / 2 / reach) * np.sin(np.pi * t) ** 2
+    fade = np.where(outside, 1 - smoothstep(dist / reach), fade)
+    return np.where(covered, across, across * fade), float(covered.mean())
 
 
 def preview(path, s, x, y, z, title):

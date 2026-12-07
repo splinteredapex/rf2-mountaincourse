@@ -35,6 +35,8 @@ elevation:
   use_drive_profile: true      # use data/road_profile.csv (logged drives) where it exists
   min_passes: 1                # ignore stretches driven fewer times than this
   drive_fade_m: 200            # distance over which the road rejoins open data beyond the drives
+  drive_smooth_m: 8            # smoothing of the logged profile (closed lap); rides and phone logs are noisy below this
+  drive_ground_fade_m: 250     # sideways distance over which the ground takes the same correction as the road
 
 road:
   width_m: 7.0                 # fallback; placeholder until traced or measured
