@@ -43,7 +43,7 @@ python windows/build_mod.py --moddev --mas
 | Run | Result |
 | --- | --- |
 | 1 | Track in the list. Scene, `.tdf`, all meshes and the car loaded in about 60 s. A warning box listed missing car sounds (`Skip_TC_in.wav`, `Caterham_*.wav`): that is the ModDev Skip Barber car, not the track. After it was dismissed the session started, but **the cars spawned in the air and fell**. Cause and fix below (fix 4). |
-| 2 | Not run yet (axis fix). |
+| 2 | Not run (superseded by the v4 build below, which has the axis fix). |
 
 No `.scn`, `.gdb` or `.aiw` error appeared in `trace.txt`. Expected noise: `Could not find
 SnaefellMountain_Lap.svm` (no default setup; harmless), `AIW PATH LOGGING: less than 3 paths
@@ -88,20 +88,59 @@ All in `windows/`; no generated file (`.scn`, `.gdb`, `.aiw`, OBJ) was edited by
   game exits, and the dated file is only flushed then too. `+trace=3` on the command line works,
   so `player.JSON` need not be edited.
 
-## .tdf
+## full-lap-v4 on grip-and-events (PR 8)
 
-A copy of the stock `ModDev\Locations\Joesville\Joesville_Speedway.tdf`, with our material names
-added to the `Materials=` line of stock surfaces (`SURFACES` in `windows/build_mod.py`): roads
-(`road_*`, `carpark`, `hardstanding`), painted kerb (`kerb`, `pavement`), grass (`field`, `lawn`,
-`grass_terrain`, `water`), rough grass (`woodland`, `scrub`), gravel (`sand`), concrete walls
-(walls, `hedge`, `bank`, `rock`), hay bales (`straw`), tyre wall (`air_fence`), guardrail
-(fences, barriers, banners). Grip is stock; nothing tuned.
+`build/lap/` emptied and replaced with `full-lap-v4.zip` (logged drives, 99.7 %, 20 road events
+used, 3,901 meshes). `python windows/build_mod.py --moddev`: 3,901 GMTs, 42 materials, none over
+the triangle limit, new `.wet` copied.
+
+### 4a. .tdf (`pipeline/tdf.py`)
+
+`note:` lines, all of them:
+
+```
+note: material road_asphalt (surface road) also contains the stock token 'asph'
+note: material road_pitlane (surface road_pit) also contains the stock token 'road'
+```
+
+- No "stock block has no <key>=" note: every key in `config/surfaces.yaml` (`Dry`, `Wet`,
+  `BumpAmp`, `BumpWavelen`, `Resistance`) exists in the stock Joesville blocks and was written.
+- No trackvars note: the stock `[TRACKVARS]` has `RoadDryGrip`, `RoadBumpAmp`, `RoadBumpLen`
+  (also `RoadWetGrip`, `RumbleDryGrip` and others); ours are written (1.0, 0.002, 5.7).
+- Block order in the written file: our own blocks (`road_pit`, `road_bumpy`, `road_highgrip`,
+  `road_shaded`, `kerb`, `pavement`) first, then the stock `road` block carrying `road_asphalt`,
+  then stock `asph`. So with first-match, `road_pitlane` gets `road_pit` and `road_asphalt` gets
+  `road`. **Whether the game takes the first matching block is not confirmed**: nothing in the
+  log shows which block a material got, and the grip difference (1.00 vs 1.02) is too small to feel.
+  A test would be a throwaway build with `road_pit` set to `Dry: 0.3` and a drive down the pit lane.
+
+### 4b. .gdb and .wet keys, checked against the stock ModDev tracks before the game run
+
+| Key | In a stock `.gdb`? |
+| --- | --- |
+| `RacePitKPH`, `NormalPitKPH`, `FormationAndStart` | Yes, Joesville |
+| `RaceDate`, `TimezoneRelativeGMT`, `DSTRange` | Yes, Joesville and LochDrummond |
+| `AirPollution`, `NightLightPollution`, `Haze*Scale` | Yes, LochDrummond, written without brackets (`AirPollution=0.1`); ours have brackets |
+| `Cut*` (all) | Not in any stock ModDev file; only the game can tell |
+
+**`.wet` Real Road presets are probably wrong.** We write `RealRoadTD=preset:Light.rrbin`. The stock
+tracks ship their own preset files in the layout folder (`LochDrummond_Long\Light.rrbin`,
+`Joesville\...\TestTeam_Light.rrbin`) and quote the value (`"preset:TestTeam_Medium.rrbin"`), and
+use `"natural"` for no preset. Our layout folder has no `.rrbin`. If the log confirms the game can't
+find it, the fix is in `pipeline/rf2_files.py` (allow `natural`, quote the value) or shipping our
+own `.rrbin` made in ModDev; `config/track.yaml` alone can't produce `natural`.
+
+In-game results for 4b to 4g: see the next run.
+
+### Real Road on the meshes: not done
+
+`docs/track-settings.md` says Real Road needs the road GMTs exported with *Deform* and a Real Road
+shader. `windows/export_gmt.py` still uses the template's `L2DIFFUSET0` shader with no Deform flag.
 
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.
-- Driving checks: pit strip on the driver's right, timing gates in order, frame rate, shaking far
-  from the origin, AI.
+- Driving checks 4c to 4g on the v4 build.
 
 ## For the Python pipeline
 
