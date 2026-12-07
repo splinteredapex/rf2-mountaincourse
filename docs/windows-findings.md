@@ -21,6 +21,12 @@ drives`, 99.7 % coverage, 3,811 meshes, 1,588,511 track faces). It was copied in
 rebuilt here: `data/road_profile.csv` is not in the repository, so a local rebuild would only have
 30 m open-data heights.
 
+PR 4 data (fetched 7 Dec, `de4d5a6`): `data/roadside_reference.csv` and `data/road_width.csv` are
+identical to this branch, so the copied build already has them. `data/road_events.csv` is new and
+added here, but no pipeline code reads it yet. The track was not rebuilt locally for it: without
+`road_profile.csv` a rebuild would drop the logged heights. A rebuild that uses road events has to
+come from the cloud session.
+
 ## Commands
 
 ```
