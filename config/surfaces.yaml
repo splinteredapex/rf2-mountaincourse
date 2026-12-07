@@ -38,14 +38,18 @@ surfaces:
     stock: road
     materials: [tarmac_worn]
     set: {Dry: 0.97, Wet: 0.74, BumpAmp: 0.006, BumpWavelen: 6.0}
-  paint_white:                # white lines; no drivable mesh uses it yet (lines are drawn above the road)
+  paint_white:                # road paint (RoadPaint_* objects, pipeline/markings.py): slippery when wet
     stock: road
-    materials: [line_white]
+    materials: [line_white, line_black]
     set: {Dry: 0.92, Wet: 0.55}
-  paint_yellow:               # yellow kerb-side lines; no mesh uses it yet
+  paint_yellow:               # yellow kerb-side lines and the yellow box
     stock: road
     materials: [line_yellow]
     set: {Dry: 0.92, Wet: 0.55}
+  paint_green:                # coloured cycle-lane surfacing: a gritted coating, grips like the road
+    stock: road
+    materials: [line_green]
+    set: {Dry: 1.0, Wet: 0.78}
   kerb:                       # stone kerb face and top
     stock: pcrb
     materials: [kerb]
@@ -75,4 +79,4 @@ surfaces:
     materials: [air_fence]
   barrier:
     stock: grdr
-    materials: [barrier_red_white, fence, fence_mesh, banner]
+    materials: [barrier_red_white, barrier_yellow, fence, fence_mesh, banner]
