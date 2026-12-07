@@ -56,3 +56,17 @@ corridor: `elevation.ground_opening_px` strips features narrower than about 90 m
 | trees, furniture, markings, roofs | none | no |
 
 Markings sit 12 mm above the road and are render-only, so the car never rides on them.
+
+## Trees and hedges from canopy height
+
+`python pipeline/fetch_data.py canopy` (after `route.py`) downloads canopy height within 130 m of the
+course into `data/raw/canopy_height.tif` (Meta / WRI global canopy height v2, about 0.7 m on the ground
+here, CC BY 4.0). When that file exists the scenery layer uses it instead of mapped trees and woods:
+
+- **Trees:** the canopy is cut into 7.5 m squares; each square with canopy of 5 m or more gets one tree
+  at its highest point, at that height. Nearest the road first, up to `scenery.max_trees`.
+- **Hedges:** where canopy 1 to 4 m high sits within 6 m of the road edge for 20 m or more, a hedge is
+  drawn along the road at that distance. Hedges lower than about 1 m do not show in the data.
+
+Set `scenery.use_canopy: false` to go back to mapped trees only.
+

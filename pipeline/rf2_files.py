@@ -32,7 +32,7 @@ SCN_HEADER = """CUBEASF
 // {title}
 // Map data (c) OpenStreetMap contributors, Overture Maps Foundation (ODbL). Terrain: Copernicus DEM
 // (c) DLR e.V. / Airbus Defence and Space, provided under COPERNICUS by the European Union and ESA.
-// Land cover: ESA WorldCover (CC BY 4.0).
+// Land cover: ESA WorldCover (CC BY 4.0). Canopy height: Meta and World Resources Institute (CC BY 4.0).
 
 MaterialPath={venue}\\Assets\\Materials
 SearchPath=.

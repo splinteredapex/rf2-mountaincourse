@@ -17,6 +17,7 @@ arrives, the build is re-run and everything follows the road.
 pip install -r requirements.txt
 python pipeline/fetch_data.py        # downloads open road and elevation data (about 16 MB)
 python pipeline/route.py             # traces the course, writes data/course_centreline.csv
+python pipeline/fetch_data.py canopy # optional: tree and hedge heights along the course (2 MB)
 python pipeline/build_track.py lap   # the whole lap: build/lap/track_sNN.obj and scenery_sNN.obj
 python pipeline/rf2_files.py lap     # draft .scn and .gdb, objects.csv, and mesh limit checks
 python pipeline/aiw.py lap           # draft .aiw: AI path, grid, pit lane, pit boxes
@@ -90,5 +91,6 @@ Import a run with `python pipeline/import_drive.py <run>.zip`.
 The mod is named "Snaefell Mountain Course". It does not use the TT name, logos or event branding.
 
 - Roads: OpenStreetMap contributors via Overture Maps, ODbL 1.0.
+- Trees and hedges: Meta and World Resources Institute, High Resolution Canopy Height Maps, CC BY 4.0.
 - Elevation: Copernicus DEM GLO-30. (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH
   2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.

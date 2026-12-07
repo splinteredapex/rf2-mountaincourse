@@ -351,9 +351,15 @@ class Scenery:
                         nbar += 1
         self.stats["barrier_pieces"] = nbar
 
+        # ---- trees and roadside hedges from canopy-height data, where it has been fetched
+        canopy = self.root / "data/raw/canopy_height.tif"
+        if self.c["use_canopy"] and canopy.exists():
+            self._canopy(canopy, lay, surface, edge_dist, P)
+        map_trees = "trees_from_canopy" not in self.stats      # mapped trees and woods only without canopy data
+
         # ---- trees
         trees = []
-        for r, g in self.land:
+        for r, g in (self.land if map_trees else []):
             if r["class"] == "tree" and g.geom_type == "Point":
                 trees.append((g.x, g.y))
             elif r["class"] == "tree_row" and g.geom_type == "LineString":
@@ -363,7 +369,7 @@ class Scenery:
         near = self.line.buffer(self.c["woods_reach_m"])
         sp = self.c["woods_spacing_m"]
         for m, u in self.ground:
-            if m != "woodland":
+            if m != "woodland" or not map_trees:
                 continue
             u = u.intersection(near)
             if u.is_empty:
@@ -382,7 +388,7 @@ class Scenery:
             zt = surface(trees[:, 0], trees[:, 1])
             for (x, y), z in zip(trees, zt):
                 self._tree(lay, x, y, z, P)
-        self.stats["trees"] = int(len(trees))
+        self.stats["trees"] = int(len(trees)) + self.stats.get("trees_from_canopy", 0)
 
         # ---- side roads
         self.stats["side_roads"] = self._side_roads(lay, surface, P)
@@ -514,10 +520,81 @@ class Scenery:
                 tt = np.array([*t[k], 0.0]) * s
                 m.face([P(*L[k], z[k] - 0.2), P(*R[k], z[k] - 0.2), P(*R[k], z[k] + h), P(*L[k], z[k] + h)], tt)
 
-    def _tree(self, lay, x, y, z, P):
+    def _canopy(self, path, lay, surface, edge_dist, P):
+        """Trees where the canopy-height raster has a crown, at that height, and hedges along the road
+        where it shows a low continuous canopy just beyond the edge."""
+        import rasterio
+        from scipy.ndimage import gaussian_filter, median_filter
+        c = self.c
+        with rasterio.open(path) as ds:
+            H = ds.read(1).astype(np.float32)
+            T = ds.transform
+        res = T.a
+
+        def sample(e, n):
+            col = np.clip(((e - T.c) / res).astype(int), 0, H.shape[1] - 1)
+            row = np.clip(((T.f - n) / res).astype(int), 0, H.shape[0] - 1)
+            return H[row, col]
+
+        # ---- trees: one per crown top (local maximum of the lightly smoothed canopy)
+        # ---- trees: the canopy is cut into squares of canopy_tree_spacing_m; each square with canopy gets
+        # one tree at its highest point, so single trees sit where they are and woods fill evenly
+        b_ = max(2, int(round(c["canopy_tree_spacing_m"] / res)))
+        S = gaussian_filter(H, 1.0) + self.rng.uniform(0, 0.2, H.shape).astype(np.float32)   # breaks ties in flat canopy
+        hh_, ww_ = (H.shape[0] // b_) * b_, (H.shape[1] // b_) * b_
+        blocks = S[:hh_, :ww_].reshape(hh_ // b_, b_, ww_ // b_, b_).transpose(0, 2, 1, 3).reshape(hh_ // b_, ww_ // b_, b_ * b_)
+        arg = blocks.argmax(axis=2)
+        bi, bj = np.where(blocks.max(axis=2) >= c["canopy_tree_min_m"])
+        rr, cc = bi * b_ + arg[bi, bj] // b_, bj * b_ + arg[bi, bj] % b_
+        e, n = T.c + (cc + 0.5) * res, T.f - (rr + 0.5) * res
+        h = np.clip(H[rr, cc], c["canopy_tree_min_m"], 35.0)
+        d_edge = edge_dist(e, n)
+        keep = (d_edge > c["tree_clearance_m"]) & (d_edge < c["woods_reach_m"])
+        if len(self.buildings):
+            tree_b = shapely.STRtree([g for _, g in self.buildings])
+            inside = np.zeros(len(e), bool)
+            hit = tree_b.query(shapely.points(e, n), predicate="within")
+            inside[hit[0]] = True
+            keep &= ~inside
+        e, n, h, d_edge = e[keep], n[keep], h[keep], d_edge[keep]
+        if len(e) > c["max_trees"]:                    # keep the ones nearest the road
+            order = np.argsort(d_edge)[:c["max_trees"]]
+            e, n, h = e[order], n[order], h[order]
+        zt = surface(e, n)
+        for x, y, z, hh in zip(e, n, zt, h):
+            self._tree(lay, x, y, z, P, float(hh), float(np.clip(hh * 0.3, 1.5, 5.0)))
+        self.stats["trees_from_canopy"] = int(len(e))
+
+        # ---- hedges: per station and side, the first low canopy (hedge height) within a few metres of
+        # the road edge; kept where it runs unbroken for canopy_hedge_min_run_m
+        offs = np.arange(1.0, c["canopy_hedge_reach_m"] + 0.01, 1.0)
+        lo, hi = c["canopy_hedge_min_m"], c["canopy_hedge_max_m"]
+        step = float(np.median(np.diff(self.st)))
+        runs = 0
+        for side, col in ((1.0, 0), (-1.0, 1)):
+            first = np.where(self.pav[:, col], c["pavement_width_m"] + 0.5, 1.0)
+            o = self.half[:, None] + offs[None, :]
+            v = sample(self.pe[:, None] + side * self.le[:, None] * o, self.pn[:, None] + side * self.ln[:, None] * o)
+            ok = (v >= lo) & (v <= hi) & (offs[None, :] >= first[:, None])
+            has = ok.any(axis=1) & ~self.pit_rows
+            j = np.where(has, ok.argmax(axis=1), 0)
+            off = np.where(has, offs[j], 0.0)                                 # offset of the hedge beyond the edge
+            hgt = np.where(has, v[np.arange(len(j)), j], 0.0)
+            has = median_filter(has.astype(np.uint8), size=max(3, int(9 / step) | 1)).astype(bool) & has
+            for run in _runs(has):
+                if len(run) * step < c["canopy_hedge_min_run_m"]:
+                    continue
+                k = run[::max(1, int(round(2.0 / step)))]
+                o_run = self.half[k] + gaussian_filter(off[run], 6.0 / step)[::max(1, int(round(2.0 / step)))] + 0.45
+                d = np.c_[self.pe[k] + side * self.le[k] * o_run, self.pn[k] + side * self.ln[k] * o_run]
+                self._wall(lay, d, float(np.clip(np.median(hgt[run]), 1.2, 3.0)), 0.9, "hedge", surface, P)
+                runs += 1
+        self.stats["hedges_from_canopy"] = runs
+
+    def _tree(self, lay, x, y, z, P, h=None, rad=None):
         rng = self.rng
-        h = rng.uniform(7, 13)
-        rad = rng.uniform(2.2, 3.6)
+        h = rng.uniform(7, 13) if h is None else h
+        rad = rng.uniform(2.2, 3.6) if rad is None else rad
         trunk_h = h * rng.uniform(0.25, 0.35)
         m = lay.mesh("Trees", "tree_trunk", x, y)
         ang = np.linspace(0, 2 * np.pi, 5)[:-1] + rng.uniform(0, 1)
@@ -686,6 +763,8 @@ DEFAULTS = dict(
     side_road_m=70, furniture_reach_m=15, clearance_m=1.0, tree_clearance_m=3.0,
     pavement_width_m=2.0, kerb_m=0.05, kerb_height_m=0.12, pavement_building_m=20, pavement_window_m=100,
     pavement_min_hits=3, roof_pitch_deg=35, centre_dash_m=3.0, centre_gap_m=6.0,
+    use_canopy=True, canopy_tree_min_m=5.0, canopy_tree_spacing_m=7.5, canopy_hedge_min_m=1.0, canopy_hedge_max_m=4.0,
+    canopy_hedge_reach_m=6.0, canopy_hedge_min_run_m=20.0,
 )
 
 
