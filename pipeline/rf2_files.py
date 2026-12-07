@@ -27,7 +27,7 @@ MAX_TRIS = 20000          # a GMT indexes vertices with 16 bits; the exporter cr
 MAX_NAME = 31             # SCN instance names
 
 DRIVABLE = ("RaceSurface", "PitLane", "VergeL", "VergeR", "Terrain", "SideRoads", "RoadPaint")
-SOLID = ("Buildings", "Walls", "Hedges", "RaceDay")
+SOLID = ("Buildings", "Walls", "Hedges", "RaceDay", "Bridges")
 GATES = ("xfinish", "xsector1", "xsector2", "xpitin", "xpitout")
 LIGHTS = ("StartLight", "PITLIGHTIN", "PITLIGHTOUT")     # found by the game by instance name
 
