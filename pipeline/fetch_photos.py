@@ -365,6 +365,44 @@ def thin(rows, spacing_m: float):
     return out
 
 
+PROBES = [
+    "https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=geosearch&ggsnamespace=6&ggscoord=54.3157|-4.5408&ggsradius=500&ggslimit=3&prop=imageinfo|coordinates&iiprop=url|extmetadata&iiurlwidth=1600",
+    "https://api.geograph.org.uk/api/Latlong/700m/54.3157,-4.5408/?output=json",
+    "https://api.geograph.org.uk/syndicator.php?location=54.3157,-4.5408&distance=1&format=JSON",
+    "https://data.geograph.org.uk/dumps/",
+    "https://www.geograph.org.uk/feed/results/?location=SC3493&format=GeoJSON",
+    "https://api.panoramax.xyz/api/search?bbox=-4.56,54.30,-4.52,54.33&limit=2",
+    "https://api.panoramax.xyz/api/collections?bbox=-4.80,54.04,-4.30,54.42&limit=20",
+    "https://kartaview.org/1.0/list/nearby-photos/",
+    "https://api.kartaview.org/2.0/photo/?lat=54.3157&lng=-4.5408&radius=500&itemsPerPage=2",
+    "https://api.openverse.org/v1/images/?q=Ballaugh%20Bridge&page_size=2",
+]
+
+
+def probe():
+    """Print the first part of each API's answer (CI log), to check fields and access."""
+    for u in PROBES:
+        try:
+            req = urllib.request.Request(u, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                print(f"=== {u}\nHTTP {r.status} {r.headers.get('content-type')}\n{r.read()[:2500]!r}", flush=True)
+        except urllib.error.HTTPError as e:
+            print(f"=== {u}\nHTTP {e.code}\n{e.read()[:800]!r}", flush=True)
+        except Exception as e:
+            print(f"=== {u}\nERROR {e}", flush=True)
+
+
+def dump_to_log(out: Path):
+    """GitHub Actions artifacts can't be fetched from the cloud sessions; put the index in the log."""
+    import base64, io, tarfile
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as t:
+        for n in ("photo_index.csv", "status.json", "raw"):
+            if (out / n).exists():
+                t.add(out / n, arcname=n)
+    print("PHOTO_INDEX_B64_BEGIN\n" + base64.b64encode(buf.getvalue()).decode() + "\nPHOTO_INDEX_B64_END", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default="photos")
@@ -376,6 +414,9 @@ def main():
     ap.add_argument("--download-corridor", type=float, default=120)
     a = ap.parse_args()
 
+    in_ci = os.environ.get("GITHUB_ACTIONS") == "true"
+    if in_ci:
+        probe()
     out = Path(a.out)
     (out / "raw").mkdir(parents=True, exist_ok=True)
     course = Course(Path(a.centreline))
@@ -432,6 +473,8 @@ def main():
         w.writeheader()
         w.writerows(rows)
     json.dump(status, open(out / "status.json", "w"), indent=1)
+    if in_ci:
+        dump_to_log(out)
     print(f"{len(rows)} photos within {a.corridor:.0f} m of the course -> {out / 'photo_index.csv'}")
     return 0
 

@@ -23,27 +23,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Probe APIs (log only)
-        continue-on-error: true
-        run: |
-            UA="rf2-track-photo-index/1.0 (open-data research script)"
-            p() { echo "=== $1"; curl -sSL -m 30 -A "$UA" -w "\nHTTP %{http_code} %{content_type}\n" "$1" | head -c ${2:-1500}; echo; }
-            p "https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=geosearch&ggsnamespace=6&ggscoord=54.3157|-4.5408&ggsradius=500&ggslimit=5&prop=imageinfo|coordinates&iiprop=url|extmetadata|size&iiurlwidth=1600&coprop=type|dim" 3000
-            p "https://api.geograph.org.uk/api/Latlong/700m/54.3157,-4.5408/?output=json"
-            p "https://api.geograph.org.uk/api/latlong/1km/54.3157,-4.5408?output=json"
-            p "https://api.geograph.org.uk/syndicator.php?location=54.3157,-4.5408&distance=1&format=JSON"
-            p "https://www.geograph.org.uk/help/api" 300
-            p "https://data.geograph.org.uk/dumps/" 2500
-            p "https://www.geograph.org.uk/feed/results/?location=SC3493&format=GeoJSON" 800
-            p "https://api.panoramax.xyz/api/search?bbox=-4.56,54.30,-4.52,54.33&limit=3" 3000
-            p "https://api.panoramax.xyz/api/collections?bbox=-4.80,54.04,-4.30,54.42&limit=50" 3000
-            p "https://panoramax.openstreetmap.fr/api/search?bbox=-4.80,54.04,-4.30,54.42&limit=3" 1500
-            p "https://panoramax.ign.fr/api/search?bbox=-4.80,54.04,-4.30,54.42&limit=3" 1500
-            p "https://kartaview.org/1.0/list/nearby-photos/" 300
-            curl -sS -m 30 -A "$UA" -d "lat=54.3157&lng=-4.5408&radius=500" https://kartaview.org/1.0/list/nearby-photos/ | head -c 1500; echo
-            p "https://api.kartaview.org/2.0/photo/?lat=54.3157&lng=-4.5408&radius=500&itemsPerPage=3" 1500
-            p "https://api.openverse.org/v1/images/?q=Ballaugh%20Bridge&page_size=3" 1500
-            p "https://imuseum.im/" 300
       - run: pip install numpy pyproj
       - name: Fetch photo index and images
         env:
@@ -51,11 +30,6 @@ jobs:
           MAPILLARY_TOKEN: ${{ secrets.MAPILLARY_TOKEN }}
           FLICKR_KEY: ${{ secrets.FLICKR_KEY }}
         run: python pipeline/fetch_photos.py --out photos --corridor 250 --download
-      - name: Print index to the log (read back by cloud sessions)
-        run: |
-          echo "PHOTO_INDEX_B64_BEGIN"
-          tar -czf - -C photos photo_index.csv status.json raw | base64 -w 0
-          echo; echo "PHOTO_INDEX_B64_END"
       - uses: actions/upload-artifact@v4
         with:
           name: photo-index
