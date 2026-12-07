@@ -72,3 +72,9 @@ timer. It is a `run` spanning parts (`from`/`to` in film time, `part_length_s` 6
 are the edited film's lap-clock anchors scaled to its length (1201 s vs 1177.5 s), checked by eye at
 Ballaugh Bridge. Continuous coverage filled gaps where the edit cut to aerials (Mountain section).
 part_04 from 5:40 starts Lap 2 (09/06/2011, 20:29) in further parts.
+
+### Race-day kit density and offsets (2026-12-07)
+Race-only rows were logged from the in-car lap every ~150 m (149 rows). Offsets and heights are by type,
+because the dash camera can't measure them: barriers and bales 0.5 m from the edge (0.9-1.0 m high),
+air fences 1.0 m (1.6 m), banners 0.3 m (1.0 m), spectator fences 2.0 m (1.2 m), marshal posts 3.0 m (2.2 m).
+Placement is ±100-300 m between anchors; red-white padded poles are logged as single straw_bales.

@@ -1,167 +1,263 @@
 station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,confidence,video_t_s,notes
 0,600,B,building_frontage,,,intermittent,0,med,,"Glencrutchery Road: grandstand and timing buildings, start straight"
-0,600,B,banner,,,continuous,1,high,,sponsor boards along both sides of the start straight
+0,600,B,banner,0.3,1.0,continuous,1,high,,sponsor boards along both sides of the start straight
 300,900,L,grass_field,,,continuous,0,med,,top of Bray Hill: open field / parking beyond a low wall
 500,1300,B,house,,,continuous,0,high,,Bray Hill: terraced and semi-detached houses both sides
 500,1300,B,kerb_footpath,,,continuous,0,high,,footpaths and kerbs both sides down Bray Hill
-500,1300,B,temp_barrier,,,intermittent,1,high,,red and white barriers at junctions and gardens
+500,1300,B,temp_barrier,0.5,1.0,intermittent,1,high,,red and white barriers at junctions and gardens
+590,710,B,banner,0.3,1.0,continuous,1,med,,start gantry and sponsor boards; in-car lap dense sheet; offset/height by type rule
+780,860,L,temp_barrier,0.5,1.0,continuous,1,med,,red-white water barriers; in-car lap dense sheet; offset/height by type rule
 1300,1950,L,stone_wall,,1.2,continuous,0,med,,Quarter Bridge Road: stone wall on the left
 1300,1950,R,house,,,intermittent,0,med,,houses and garden walls on the right
 1700,1750,R,post_box,,,single,0,low,,red post box or phone box on the right
+1840,1940,L,air_fence,1.0,1.6,continuous,1,med,,"red sponsor air fence, crowd behind (Quarterbridge); in-car lap dense sheet; offset/height by type rule"
+1840,1940,L,spectator_fence,2.0,1.2,continuous,1,med,,crowd behind air fence (Quarterbridge); in-car lap dense sheet; offset/height by type rule
 1950,2000,B,junction,,,single,0,high,,"Quarterbridge roundabout, houses and trees round it"
+1990,2050,L,temp_barrier,0.5,1.0,continuous,1,med,,red sponsor barrier; in-car lap dense sheet; offset/height by type rule
 2000,2600,L,stone_wall,,1.8,continuous,0,med,,"high stone wall with trees above, towards Braddan"
 2000,2600,R,trees_dense,,,continuous,0,med,,"tree-lined, grass verge and footpath on the right"
+2420,2480,R,temp_barrier,0.5,1.0,continuous,1,med,,red barrier; in-car lap dense sheet; offset/height by type rule
 2500,2700,B,junction,,,single,0,high,,"Braddan Bridge: church grounds, trees, left-right over the bridge"
+2570,2690,R,spectator_fence,2.0,1.2,continuous,1,med,,crowd (Braddan); in-car lap dense sheet; offset/height by type rule
+2590,2670,R,banner,0.3,1.0,continuous,1,med,,"yellow/red banner, crowd (Braddan); in-car lap dense sheet; offset/height by type rule"
 2700,3300,L,hedge_bank,,1.5,continuous,0,med,,"stone-faced hedge bank, straw bales on it in race trim"
-2700,3300,L,straw_bales,,,intermittent,1,med,,bales on the left bank
+2700,3300,L,straw_bales,0.5,0.9,intermittent,1,med,,bales on the left bank
 2700,3300,R,hedge_bank,,2.5,continuous,0,med,,tall dense hedge and trees
+3230,3250,R,marshal_post,3.0,2.2,single,1,low,,marshals; in-car lap dense sheet; offset/height by type rule
 3400,3900,B,trees_dense,,,continuous,0,med,,"tall trees both sides, kerbs with black and white paint in places"
-3850,3950,B,temp_barrier,,,single,1,high,,Union Mills: red and white barriers at the bridge
+3850,3950,B,temp_barrier,0.5,1.0,single,1,high,,Union Mills: red and white barriers at the bridge
+3930,4010,L,temp_barrier,0.5,1.0,continuous,1,med,,red-white barrier (Union Mills); in-car lap dense sheet; offset/height by type rule
 3950,4300,B,house,,,continuous,0,high,,"Union Mills village: houses both sides, footpaths"
+4100,4140,R,banner,0.3,1.0,continuous,1,med,,white banner; in-car lap dense sheet; offset/height by type rule
 4250,4550,L,stone_wall,,1.0,continuous,0,med,,"low stone wall, green fence above"
 4250,4550,R,hedge,,2.0,continuous,0,med,,tall hedge
 4500,5000,R,grass_field,,,intermittent,0,low,,fields beyond hedge gaps
 4700,5900,B,hedge_bank,,1.5,continuous,0,med,,"Glen Vine: hedge banks both sides, trees overhang"
 5200,5300,B,road_sign,,,single,0,low,,double white centre lines
+5460,5480,L,marshal_post,3.0,2.2,single,1,low,,marshals; in-car lap dense sheet; offset/height by type rule
 5700,5950,R,telegraph_pole,,,intermittent,0,med,,poles on the right
 5900,6000,R,kerb_footpath,,,continuous,0,med,,footpath on the right
+5910,5930,L,marshal_post,3.0,2.2,single,1,low,,marshals; in-car lap dense sheet; offset/height by type rule
 6000,6950,B,house,,,intermittent,0,med,,"Crosby approach: cottages (white cottage left at 6.3 km), hedges between"
 6800,6950,R,stone_wall,,1.2,continuous,0,med,,slate stone wall on the right
 7100,7750,B,house,,,continuous,0,high,,Crosby village: semi-detached houses with low front walls
 7100,7750,B,kerb_footpath,,,continuous,0,high,,footpaths both sides
 7450,7500,L,junction,,,single,0,med,,side road with white gate posts
-7650,7750,L,banner,,,single,1,high,,sponsor banner and spectators by a white house
+7640,7740,R,temp_barrier,0.5,1.0,continuous,1,med,,red-white barriers (Crosby); in-car lap dense sheet; offset/height by type rule
+7650,7750,L,banner,0.3,1.0,single,1,high,,sponsor banner and spectators by a white house
+7660,7720,R,straw_bales,0.5,0.9,continuous,1,med,,white wrapped bales (Crosby); in-car lap dense sheet; offset/height by type rule
 7900,8300,L,earth_bank,,1.5,continuous,0,med,,"grassy bank, spectators on it in race trim"
 7900,8300,R,hedge,,2.0,continuous,0,med,,hedge with trees
+8130,8250,B,spectator_fence,2.0,1.2,continuous,1,med,,spectators both sides; in-car lap dense sheet; offset/height by type rule
 8500,9100,L,stone_wall,,0.8,continuous,0,med,,low stone wall topped by hedge
 8500,9100,R,hedge_bank,,1.5,continuous,0,med,,"hedge bank, trees overhanging both sides"
-9250,9350,R,banner,,,continuous,1,med,,advertising boards on the right
-9450,9500,L,temp_barrier,,,single,1,med,,red barrier on the left
+9250,9350,R,banner,0.3,1.0,continuous,1,med,,advertising boards on the right
+9450,9500,L,temp_barrier,0.5,1.0,single,1,med,,red barrier on the left
 9700,10100,B,trees_dense,,,continuous,0,med,,tall trees both sides
 10050,10650,L,stone_wall,,1.0,continuous,0,high,,slate dry-stone wall tight to the road edge
 10050,10650,R,hedge,,2.0,continuous,0,med,,hedge
+10390,10450,R,temp_barrier,0.5,1.0,continuous,1,med,,red-white barrier; in-car lap dense sheet; offset/height by type rule
 10700,10900,L,house,,,single,0,low,,house and wall on the left
 11000,11150,L,building_frontage,,,single,0,med,,stone farm building with slate wall on the left
+11050,11070,L,marshal_post,3.0,2.2,single,1,low,,marshals; in-car lap dense sheet; offset/height by type rule
+11160,11300,L,spectator_fence,2.0,1.2,continuous,1,med,,crowd behind barrier; in-car lap dense sheet; offset/height by type rule
 11300,11900,R,hedge_bank,,1.5,continuous,0,med,,"hedge bank with field gate, trees"
+11445,11475,L,banner,0.3,1.0,continuous,1,med,,white/orange board; in-car lap dense sheet; offset/height by type rule
 12000,12260,L,trees_sparse,,,continuous,0,low,,spectators under trees in race trim
+12170,12290,L,spectator_fence,2.0,1.2,continuous,1,med,,crowd (Ballacraine); in-car lap dense sheet; offset/height by type rule
+12170,12290,R,temp_barrier,0.5,1.0,continuous,1,med,,red sponsor barriers (Ballacraine); in-car lap dense sheet; offset/height by type rule
+12200,12260,R,straw_bales,0.5,0.9,continuous,1,med,,white bales (Ballacraine); in-car lap dense sheet; offset/height by type rule
 12260,12300,R,junction,,,single,0,high,,"Ballacraine: white hotel on the corner, crowds and sponsor barriers"
 12300,13050,L,stone_wall,,0.8,continuous,0,med,,"low wall with hedge, wooded valley"
 12300,13050,R,earth_bank,,3.0,continuous,0,med,,steep grass bank with trees
-12450,12500,R,temp_barrier,,,single,1,med,,red and white barrier
+12450,12500,R,temp_barrier,0.5,1.0,single,1,med,,red and white barrier
+12500,12560,R,temp_barrier,0.5,1.0,continuous,1,med,,red-white barrier; in-car lap dense sheet; offset/height by type rule
 13050,13500,L,earth_bank,,1.5,continuous,0,low,,grass bank
 13050,13150,R,rendered_wall,,0.8,continuous,0,med,,white-painted low wall
+13280,13300,R,marshal_post,3.0,2.2,single,1,low,,marshal; in-car lap dense sheet; offset/height by type rule
+13680,13740,R,temp_barrier,0.5,1.0,continuous,1,med,,red barrier on bend; in-car lap dense sheet; offset/height by type rule
 13700,14100,B,trees_dense,,,continuous,0,med,,"Laurel Bank: wooded, steep banks, barriers in race trim"
-13700,14100,B,temp_barrier,,,intermittent,1,med,,red barriers
+13700,14100,B,temp_barrier,0.5,1.0,intermittent,1,med,,red barriers
+13970,14070,R,temp_barrier,0.5,1.0,continuous,1,med,,red-white barriers on outside of bend (Glen Helen); in-car lap dense sheet; offset/height by type rule
 14300,14900,B,trees_dense,,,continuous,0,high,,Glen Helen: dense woodland both sides
 14450,14550,R,building_frontage,,,single,0,med,,white buildings of the Glen Helen hotel
+14610,14650,L,banner,0.3,1.0,continuous,1,med,,yellow sponsor banner; in-car lap dense sheet; offset/height by type rule
 15000,15150,L,grass_field,,,single,0,med,,field used for parking and tents in race trim
+15050,15150,R,spectator_fence,2.0,1.2,continuous,1,med,,crowd on bank; in-car lap dense sheet; offset/height by type rule
+15210,15270,R,straw_bales,0.5,0.9,continuous,1,med,,white bales against wall; in-car lap dense sheet; offset/height by type rule
 15300,15950,L,stone_wall,,1.0,continuous,0,med,,wall with advertising boards in race trim (Creg Willeys climb)
 15300,16100,R,hedge_bank,,2.5,continuous,0,med,,"high hedge bank, trees"
+15490,15550,R,banner,0.3,1.0,continuous,1,med,,red-white banner on wall; in-car lap dense sheet; offset/height by type rule
 16300,17350,B,hedge_bank,,1.5,continuous,0,high,,"Cronk-y-Voddy: open, sod hedge banks both sides, fields beyond"
 16300,17350,B,telegraph_pole,,,intermittent,0,med,,poles along the straight
+16870,16890,L,marshal_post,3.0,2.2,single,1,low,,marshals in orange; in-car lap dense sheet; offset/height by type rule
+17300,17360,L,spectator_fence,2.0,1.2,continuous,1,med,,spectators on verge; in-car lap dense sheet; offset/height by type rule
 17500,17900,R,earth_bank,,2.0,continuous,0,med,,"grass bank, spectators in race trim"
+17600,17680,L,spectator_fence,2.0,1.2,continuous,1,med,,spectators on bank; in-car lap dense sheet; offset/height by type rule
 17800,17900,B,road_sign,,,single,0,low,,double white lines
+17940,17960,L,marshal_post,3.0,2.2,single,1,low,,marshal; in-car lap dense sheet; offset/height by type rule
+18020,18080,L,spectator_fence,2.0,1.2,continuous,1,med,,spectators; in-car lap dense sheet; offset/height by type rule
 18100,18700,B,hedge_bank,,1.0,continuous,0,med,,"open, low hedge banks, distant hills"
-18450,18550,R,banner,,,continuous,1,med,,sponsor boards
+18330,18430,R,spectator_fence,2.0,1.2,continuous,1,med,,"crowd, marquee; in-car lap dense sheet; offset/height by type rule"
+18340,18420,R,straw_bales,0.5,0.9,continuous,1,med,,"red-white bales, marquee and crowd behind; in-car lap dense sheet; offset/height by type rule"
+18450,18550,R,banner,0.3,1.0,continuous,1,med,,sponsor boards
 18900,19550,B,trees_dense,,,continuous,0,med,,tree tunnel with hedge banks
+18940,18960,B,straw_bales,0.5,0.9,single,1,low,,red-white padded poles both sides; in-car lap dense sheet; offset/height by type rule
 19700,20550,B,hedge_bank,,1.8,continuous,0,med,,"hedge banks with grass, trees"
-20500,20550,R,spectator_fence,,,single,1,low,,spectators on the bank
+20280,20400,B,spectator_fence,2.0,1.2,continuous,1,med,,crowd both sides at chapel; in-car lap dense sheet; offset/height by type rule
+20450,20510,R,spectator_fence,2.0,1.2,continuous,1,med,,spectators; in-car lap dense sheet; offset/height by type rule
+20500,20550,R,spectator_fence,2.0,1.2,single,1,low,,spectators on the bank
 20700,21550,B,hedge,,,continuous,0,med,,narrow road between hedgerows and fields
+20880,20940,R,spectator_fence,2.0,1.2,continuous,1,med,,spectators at gate; in-car lap dense sheet; offset/height by type rule
 20900,20950,L,rendered_wall,,1.2,single,0,high,,whitewashed wall on the left (Barregarrow area)
 21650,22350,L,hedge,,,continuous,0,med,,hedges
 21650,22350,R,stone_wall,,2.0,continuous,0,med,,"high stone wall, woodland"
-21900,21950,R,straw_bales,,,single,1,med,,bales
+21800,21880,R,temp_barrier,0.5,1.0,continuous,1,med,,red-white barriers; in-car lap dense sheet; offset/height by type rule
+21900,21950,R,straw_bales,0.5,0.9,single,1,med,,bales
+22360,22420,R,temp_barrier,0.5,1.0,continuous,1,med,,white barrier; in-car lap dense sheet; offset/height by type rule
 22450,22800,L,house,,,intermittent,0,med,,bungalows with gardens before Kirk Michael
+22570,22630,R,spectator_fence,2.0,1.2,continuous,1,med,,spectators; in-car lap dense sheet; offset/height by type rule
+22720,23020,L,temp_barrier,0.5,1.0,continuous,1,med,,long red-white barrier run (Kirk Michael); in-car lap dense sheet; offset/height by type rule
+22790,22950,R,spectator_fence,2.0,1.2,continuous,1,med,,crowd (Kirk Michael); in-car lap dense sheet; offset/height by type rule
 22850,23950,B,house,,,continuous,0,high,,Kirk Michael village: houses both sides
 22850,23950,B,kerb_footpath,,,continuous,0,high,,"footpaths and kerbs, double yellow lines"
-22850,23950,B,temp_barrier,,,intermittent,1,high,,red and white barriers and bales
+22850,23950,B,temp_barrier,0.5,1.0,intermittent,1,high,,red and white barriers and bales
+23015,23045,R,banner,0.3,1.0,continuous,1,med,,pink sponsor banner; in-car lap dense sheet; offset/height by type rule
+23100,23260,L,spectator_fence,2.0,1.2,continuous,1,med,,crowd (Kirk Michael); in-car lap dense sheet; offset/height by type rule
+23760,23820,R,spectator_fence,2.0,1.2,continuous,1,med,,crowd on raised stand; in-car lap dense sheet; offset/height by type rule
 24100,24350,R,gorse_moor,,1.5,continuous,0,med,,grass bank with gorse
+24220,24240,R,straw_bales,0.5,0.9,single,1,low,,orange-wrapped bale; in-car lap dense sheet; offset/height by type rule
+24510,24530,R,straw_bales,0.5,0.9,single,1,low,,red-white bale; in-car lap dense sheet; offset/height by type rule
 24600,25550,L,stone_wall,,1.8,continuous,0,med,,slate stone wall
 24600,25550,R,hedge,,,continuous,0,med,,hedges
+24800,24820,L,straw_bales,0.5,0.9,single,1,low,,white bale; in-car lap dense sheet; offset/height by type rule
+25360,25420,R,temp_barrier,0.5,1.0,continuous,1,med,,white barrier; in-car lap dense sheet; offset/height by type rule
 25700,26350,B,hedge,,,continuous,0,med,,"hedgerows and trees, fields beyond"
 26450,26550,R,house,,,intermittent,0,low,,houses
+26475,26505,L,straw_bales,0.5,0.9,continuous,1,med,,red-white bales; in-car lap dense sheet; offset/height by type rule
 26600,26700,B,trees_dense,,,continuous,0,med,,short tree tunnel
 26850,26950,L,house,,,single,0,med,,white house
 27050,27350,B,hedge_bank,,1.0,continuous,0,med,,"low hedge banks, open"
 27450,27900,B,house,,,continuous,0,high,,"Ballaugh village, the hump bridge with walls"
-27450,27900,L,temp_barrier,,,intermittent,1,med,,yellow barriers by the bridge
+27450,27900,L,temp_barrier,0.5,1.0,intermittent,1,med,,yellow barriers by the bridge
+27600,27720,R,spectator_fence,2.0,1.2,continuous,1,med,,crowd behind barrier (Ballaugh village); in-car lap dense sheet; offset/height by type rule
+27600,27720,R,temp_barrier,0.5,1.0,continuous,1,med,,barrier with banners (Ballaugh village); in-car lap dense sheet; offset/height by type rule
+27835,27865,R,banner,0.3,1.0,continuous,1,med,,red banner; in-car lap dense sheet; offset/height by type rule
+27940,27980,R,spectator_fence,2.0,1.2,continuous,1,med,,spectators; in-car lap dense sheet; offset/height by type rule
 28050,28400,B,hedge,,,continuous,0,med,,hedges with grass verge
 28450,29000,L,stone_wall,,1.0,continuous,0,med,,low stone walls and cottages
 28450,29000,R,trees_dense,,,continuous,0,med,,dense trees and hedge
 29050,29950,B,trees_dense,,,continuous,0,high,,tree tunnel (Quarry Bends area)
+29635,29645,L,straw_bales,0.5,0.9,single,1,low,,red-white padded pole; in-car lap dense sheet; offset/height by type rule
 29850,29950,L,kerb_footpath,,,continuous,0,med,,black and white painted kerb
+29930,29950,R,straw_bales,0.5,0.9,single,1,low,,red-white bale; in-car lap dense sheet; offset/height by type rule
 30050,30150,R,trees_dense,,,continuous,0,med,,"wooded hillside on the right, fields left"
 30250,30950,L,hedge,,,continuous,0,med,,"hedge, black and white kerbs"
 30250,30950,R,hedge_bank,,2.0,continuous,0,med,,high hedge bank
+30930,31010,B,spectator_fence,2.0,1.2,continuous,1,med,,crowd ahead; in-car lap dense sheet; offset/height by type rule
 31050,31100,L,church,,,single,0,med,,church on the left
 31250,31350,R,grass_field,,,single,0,med,,"field, spectators in race trim"
 31450,31750,B,trees_sparse,,,continuous,0,med,,tree avenue with grass verges (Sulby straight)
 31800,31950,L,stone_wall,,1.2,continuous,0,med,,stone wall
 31800,31950,R,house,,,continuous,0,high,,Sulby: white terraced houses with low walls
+31980,32060,L,spectator_fence,2.0,1.2,continuous,1,med,,spectators on verge; in-car lap dense sheet; offset/height by type rule
 32100,32550,B,grass_field,,,intermittent,0,med,,"open, spectators in fields at the bridge"
+32130,32210,L,spectator_fence,2.0,1.2,continuous,1,med,,spectators on verge; in-car lap dense sheet; offset/height by type rule
 32250,32300,B,bridge_parapet,,,single,0,med,,Sulby Bridge
+32420,32500,R,spectator_fence,2.0,1.2,continuous,1,med,,crowd; in-car lap dense sheet; offset/height by type rule
 32700,32750,R,phone_box,,,single,0,low,,red box on the right
-33050,33150,R,temp_barrier,,,single,1,med,,red and white barrier
+33050,33150,R,temp_barrier,0.5,1.0,single,1,med,,red and white barrier
+33060,33080,R,marshal_post,3.0,2.2,single,1,low,,marshal; in-car lap dense sheet; offset/height by type rule
 33250,33950,B,trees_dense,,,continuous,0,high,,tree tunnel with hedges
 34100,34750,L,hedge,,,continuous,0,med,,hedge
 34100,34750,R,stone_wall,,1.2,continuous,0,med,,"wall and hedge, black and white kerbs (Ginger Hall)"
+34420,34440,L,marshal_post,3.0,2.2,single,1,low,,marshals; in-car lap dense sheet; offset/height by type rule
 34850,35950,B,trees_dense,,,intermittent,0,low,,woodland and gardens
+34875,34885,L,straw_bales,0.5,0.9,single,1,low,,red-white padded pole; in-car lap dense sheet; offset/height by type rule
+34980,35040,R,temp_barrier,0.5,1.0,continuous,1,med,,white barrier; in-car lap dense sheet; offset/height by type rule
+35590,35670,R,spectator_fence,2.0,1.2,continuous,1,med,,crowd; in-car lap dense sheet; offset/height by type rule
+35750,35950,R,spectator_fence,2.0,1.2,continuous,1,med,,long crowd fence; in-car lap dense sheet; offset/height by type rule
 36050,36950,L,stone_wall,,1.2,continuous,0,med,,stone wall
 36050,36950,R,hedge,,,continuous,0,med,,"hedges and trees, high wall at 36.7 km"
 37050,37550,B,stone_wall,,1.5,continuous,0,med,,Ramsey outskirts: walls both sides
-37250,37350,L,spectator_fence,,,single,1,med,,crowd fencing
+37250,37350,L,spectator_fence,2.0,1.2,single,1,med,,crowd fencing
 37650,37950,L,house,,,continuous,0,med,,houses with fences and walls
 37650,37950,R,hedge,,,continuous,0,med,,hedges
+37810,37910,L,spectator_fence,2.0,1.2,continuous,1,med,,crowd (Ramsey); in-car lap dense sheet; offset/height by type rule
 38100,38350,B,building_frontage,,,continuous,0,high,,"Parliament Square: shops and houses, kerbs and footpaths"
-38250,38350,B,banner,,,single,1,high,,sponsor footbridge over the road
+38120,38220,L,spectator_fence,2.0,1.2,continuous,1,med,,crowd (Ramsey); in-car lap dense sheet; offset/height by type rule
+38250,38350,B,banner,0.3,1.0,single,1,high,,sponsor footbridge over the road
+38270,38390,B,temp_barrier,0.5,1.0,continuous,1,med,,"red-white barriers, crowd both sides (Parliament Square); in-car lap dense sheet; offset/height by type rule"
 38450,38750,B,house,,,continuous,0,med,,May Hill: houses and walls
-38450,38750,L,temp_barrier,,,continuous,1,high,,red and white barriers
+38450,38750,L,temp_barrier,0.5,1.0,continuous,1,high,,red and white barriers
+38450,38510,L,temp_barrier,0.5,1.0,continuous,1,med,,red-white barrier; in-car lap dense sheet; offset/height by type rule
+38570,38670,R,temp_barrier,0.5,1.0,continuous,1,med,,"red-white barrier with banners, crowd; in-car lap dense sheet; offset/height by type rule"
+38925,38935,R,straw_bales,0.5,0.9,single,1,low,,red padded pole; in-car lap dense sheet; offset/height by type rule
+39030,39090,B,banner,0.3,1.0,continuous,1,med,,green Slow Down banner and red-white barrier; in-car lap dense sheet; offset/height by type rule
 39050,39350,L,earth_bank,,3.0,continuous,0,med,,steep wooded bank round the Hairpin
 39450,39750,L,trees_dense,,,continuous,0,med,,"trees, black and white kerbs"
 39450,39750,R,earth_bank,,2.5,continuous,0,med,,Waterworks: high grass bank
+39480,39540,R,temp_barrier,0.5,1.0,continuous,1,med,,white barrier; in-car lap dense sheet; offset/height by type rule
+39630,39730,B,temp_barrier,0.5,1.0,continuous,1,med,,red-white barriers on outside (Hairpin approach); in-car lap dense sheet; offset/height by type rule
 39850,40350,B,grass_field,,,continuous,0,med,,"Gooseneck: open hillside, scattered trees"
-39900,40000,L,temp_barrier,,,continuous,1,med,,red and white barrier on the bend
+39900,40000,L,temp_barrier,0.5,1.0,continuous,1,med,,red and white barrier on the bend
+40390,40450,L,spectator_fence,2.0,1.2,continuous,1,med,,spectators; in-car lap dense sheet; offset/height by type rule
 40450,40550,L,stone_wall,,1.5,single,0,med,,stone-faced bank with gorse
+40520,40620,L,spectator_fence,2.0,1.2,continuous,1,med,,crowd behind fence; in-car lap dense sheet; offset/height by type rule
+40690,40790,L,spectator_fence,2.0,1.2,continuous,1,med,,crowd on bank (Gooseneck); in-car lap dense sheet; offset/height by type rule
+40700,40780,R,air_fence,1.0,1.6,continuous,1,med,,red sponsor air fence (Gooseneck); in-car lap dense sheet; offset/height by type rule
 40850,41950,L,stone_wall,,0.8,intermittent,0,med,,"low dry-stone wall, moorland beyond"
 40850,41950,R,fence_wire,,,continuous,0,high,,"post and wire fence, heather moor"
+41600,41640,L,straw_bales,0.5,0.9,continuous,1,med,,white bales against rock; in-car lap dense sheet; offset/height by type rule
 42050,44950,B,gorse_moor,,,continuous,0,high,,"Mountain Mile: open moor, no trees"
 42050,44950,B,earth_bank,,1.0,intermittent,0,med,,low earth banks
-42100,42250,R,marshal_post,,,single,1,med,,in-car lap: marshal point with banners
+42100,42250,R,marshal_post,3.0,2.2,single,1,med,,in-car lap: marshal point with banners
 42400,42550,L,road_sign,,,single,0,med,,red chevron board on the left
-42400,42550,R,air_fence,,,continuous,1,med,,white air fence and marshal hut on the right
+42400,42550,R,air_fence,1.0,1.6,continuous,1,med,,white air fence and marshal hut on the right
 42500,42600,L,stone_wall,,1.0,single,0,med,,dry-stone wall
+42520,42560,R,temp_barrier,0.5,1.0,continuous,1,med,,white barrier; in-car lap dense sheet; offset/height by type rule
 42650,42950,L,rock_cutting,,2.5,continuous,0,med,,rock and grass cutting
 42700,44900,L,earth_bank,,3.0,continuous,0,high,,in-car lap: steep grass hillside rising from the road edge
 42700,44900,R,fence_wire,,1.2,continuous,0,high,,post and wire fence along the drop side
+42955,42965,L,marshal_post,3.0,2.2,single,1,low,,"scaffold marshal post, red flag; in-car lap dense sheet; offset/height by type rule"
 45050,46050,B,gorse_moor,,,continuous,0,high,,open moor with a stream ditch
-45350,45450,B,straw_bales,,,intermittent,1,med,,bales and air fence both sides on the bend
+45350,45450,B,straw_bales,0.5,0.9,intermittent,1,med,,bales and air fence both sides on the bend
+45612,45628,R,marshal_post,3.0,2.2,single,1,low,,marshal hut; in-car lap dense sheet; offset/height by type rule
 45700,46400,B,fence_wire,,1.2,continuous,0,high,,"post and wire fences both sides, open moor"
 45850,45950,R,fence_wire,,,continuous,0,med,,fence and marshal hut
 46250,46550,L,earth_bank,,2.0,continuous,0,med,,earth and rock bank
 46250,46550,R,fence_wire,,,continuous,0,high,,post and wire fence
 46650,48050,B,gorse_moor,,,continuous,0,med,,"Verandah: moorland, grass banks"
 46650,48050,L,fence_wire,,,intermittent,0,med,,wire fence
-46900,47000,R,marshal_post,,,single,1,med,,"red and white marshal hut, white posts"
+46715,46725,R,straw_bales,0.5,0.9,single,1,low,,red-white padded post; in-car lap dense sheet; offset/height by type rule
+46900,47000,R,marshal_post,3.0,2.2,single,1,med,,"red and white marshal hut, white posts"
 47200,47800,L,fence_wire,,1.2,continuous,0,med,,"fence on the left, sea view beyond"
 47200,47800,R,earth_bank,,3.0,continuous,0,med,,steep bank on the right
 48250,48350,L,earth_bank,,1.5,continuous,0,low,,grass bank
+48950,49050,R,spectator_fence,2.0,1.2,continuous,1,med,,"crowd, truck (Bungalow); in-car lap dense sheet; offset/height by type rule"
 49000,49100,B,junction,,,single,0,high,,"Bungalow: tram station building, blue sign, barriers in race trim"
-49000,49100,B,temp_barrier,,,intermittent,1,med,,blue and white barriers at the Bungalow
+49000,49100,B,temp_barrier,0.5,1.0,intermittent,1,med,,blue and white barriers at the Bungalow
 49050,49150,B,kerb_footpath,,,continuous,0,med,,black and white kerbs
-49250,49350,B,banner,,,single,1,high,,temporary footbridge (Bungalow)
+49070,49150,R,temp_barrier,0.5,1.0,continuous,1,med,,blue barrier (Bungalow); in-car lap dense sheet; offset/height by type rule
+49250,49350,B,banner,0.3,1.0,single,1,high,,temporary footbridge (Bungalow)
 49450,50000,B,milestone,,,intermittent,0,med,,white marker posts with red tops along both edges
 49450,50000,R,fence_wire,,,continuous,0,med,,"fence, open moor"
+49560,49600,L,spectator_fence,2.0,1.2,continuous,1,med,,spectator on bank; in-car lap dense sheet; offset/height by type rule
 49600,50000,L,fence_wire,,1.2,continuous,0,med,,"fence posts, marshals"
+49980,50040,L,spectator_fence,2.0,1.2,continuous,1,med,,spectators; in-car lap dense sheet; offset/height by type rule
 50050,50150,B,junction,,,single,0,med,,signs and junction
-50250,50300,R,marshal_post,,,single,1,med,,Brandywell: marshal hut and spectators
+50160,50240,R,spectator_fence,2.0,1.2,continuous,1,med,,crowd; in-car lap dense sheet; offset/height by type rule
+50250,50300,R,marshal_post,3.0,2.2,single,1,med,,Brandywell: marshal hut and spectators
 50450,50750,R,fence_wire,,,continuous,0,med,,"fence, grass bank"
 50500,50900,R,milestone,,,intermittent,0,med,,white marker posts
 51050,51150,B,milestone,,,intermittent,0,med,,marker posts on the bend
-51100,51200,L,marshal_post,,,single,1,high,,marshal post with hut on the left
+51100,51200,L,marshal_post,3.0,2.2,single,1,high,,marshal post with hut on the left
 51250,51350,L,earth_bank,,1.5,continuous,0,low,,tall grass bank
+51400,51800,B,straw_bales,0.5,0.9,continuous,1,med,,long white bale run on outside of bend; in-car lap dense sheet; offset/height by type rule
 51450,51750,B,road_sign,,,intermittent,0,med,,chevrons; parking field above in race trim (Windy Corner area)
-51700,51850,L,air_fence,,,continuous,1,high,,long white air fence on the left (Windy Corner)
+51700,51850,L,air_fence,1.0,1.6,continuous,1,high,,long white air fence on the left (Windy Corner)
 51900,51950,L,rendered_wall,,0.6,single,0,low,,white-painted wall
+51945,51955,L,marshal_post,3.0,2.2,single,1,low,,marshal; in-car lap dense sheet; offset/height by type rule
 52050,52150,L,stone_wall,,1.0,continuous,0,med,,"dry-stone wall, gravel run-off"
 52050,52400,L,rock_cutting,,2.0,continuous,0,med,,rocky outcrop and dry-stone bank
 52050,52400,R,fence_wire,,1.2,continuous,0,med,,fence
@@ -169,24 +265,45 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 52250,52950,R,fence_wire,,,continuous,0,med,,fence posts
 53050,53350,L,earth_bank,,2.0,continuous,0,med,,heather and grass cutting
 53450,53950,L,stone_wall,,1.0,intermittent,0,med,,"dry-stone wall beyond a fence, marker posts"
-53750,53850,R,air_fence,,,continuous,1,high,,"red and white air fence, cars parked above (Keppel Gate area)"
+53730,53850,B,temp_barrier,0.5,1.0,continuous,1,med,,"red-white barriers, crowd; in-car lap dense sheet; offset/height by type rule"
+53750,53850,R,air_fence,1.0,1.6,continuous,1,high,,"red and white air fence, cars parked above (Keppel Gate area)"
 54050,54150,R,fence_wire,,,continuous,0,med,,"fence, sea view"
+54070,54090,R,marshal_post,3.0,2.2,single,1,low,,"marshal car, red arrow board; in-car lap dense sheet; offset/height by type rule"
+54170,54250,B,spectator_fence,2.0,1.2,continuous,1,med,,"crowd L, marshals R; in-car lap dense sheet; offset/height by type rule"
 54250,54350,L,earth_bank,,2.0,continuous,0,med,,grass and heather bank
 54450,54750,L,gorse_moor,,,continuous,0,med,,heather moor (Kate's Cottage descent)
 54450,54750,R,grass_field,,,continuous,0,med,,"fields, low hedge bank"
+54520,54680,L,spectator_fence,2.0,1.2,continuous,1,med,,crowd; in-car lap dense sheet; offset/height by type rule
+54780,54900,R,spectator_fence,2.0,1.2,continuous,1,med,,crowd at hotel (Creg-ny-Baa); in-car lap dense sheet; offset/height by type rule
+54790,54890,L,temp_barrier,0.5,1.0,continuous,1,med,,white padded barrier (Creg-ny-Baa); in-car lap dense sheet; offset/height by type rule
 54850,55150,B,pub_or_shop,,,single,0,high,,"Creg-ny-Baa: white hotel, crowds"
-55050,55150,R,air_fence,,,continuous,1,high,,air fence and bales on the corner
+54910,54990,L,air_fence,1.0,1.6,continuous,1,med,,sponsor air fence below scaffold grandstand; in-car lap dense sheet; offset/height by type rule
+54910,54990,L,spectator_fence,2.0,1.2,continuous,1,med,,scaffold grandstand; in-car lap dense sheet; offset/height by type rule
+55050,55150,R,air_fence,1.0,1.6,continuous,1,high,,air fence and bales on the corner
+55100,55300,L,spectator_fence,2.0,1.2,continuous,1,med,,crowd; in-car lap dense sheet; offset/height by type rule
 55250,55550,B,earth_bank,,1.5,continuous,0,med,,"Brandish descent: grass banks, hedges"
 55650,56950,B,grass_field,,,continuous,0,med,,"open fields, grass verges, low hedges"
-56450,56750,L,air_fence,,,intermittent,1,med,,air fence and bales
+56290,56390,L,temp_barrier,0.5,1.0,continuous,1,med,,white barrier on outside (Brandish); in-car lap dense sheet; offset/height by type rule
+56450,56750,L,air_fence,1.0,1.6,intermittent,1,med,,air fence and bales
+57050,57130,R,spectator_fence,2.0,1.2,continuous,1,med,,crowd behind wall; in-car lap dense sheet; offset/height by type rule
+57140,57260,L,spectator_fence,2.0,1.2,continuous,1,med,,large crowd (Hillberry); in-car lap dense sheet; offset/height by type rule
 57250,57950,B,trees_sparse,,,continuous,0,med,,"Hillberry: trees, crowds on banks in race trim"
 57850,57950,L,house,,,single,0,med,,white house and stone wall
 58050,58550,L,grass_field,,,continuous,0,med,,Cronk-ny-Mona: field
 58050,58550,R,garden,,,continuous,0,med,,gardens and sheds behind a hedge
+58360,58460,R,spectator_fence,2.0,1.2,continuous,1,med,,crowd; in-car lap dense sheet; offset/height by type rule
+58380,58440,R,straw_bales,0.5,0.9,continuous,1,med,,"white bales, crowd; in-car lap dense sheet; offset/height by type rule"
 58650,59150,B,hedge_bank,,1.5,continuous,0,med,,grass banks and hedges
+59160,59200,L,straw_bales,0.5,0.9,continuous,1,med,,white bales; in-car lap dense sheet; offset/height by type rule
 59250,59550,B,trees_dense,,,continuous,0,med,,"Signpost to Bedstead: tree-lined, hedges"
-59650,59750,B,temp_barrier,,,continuous,1,med,,barriers and crowds before Governor's Bridge
+59440,59540,R,air_fence,1.0,1.6,continuous,1,med,,"sponsor air fence, crowd L; in-car lap dense sheet; offset/height by type rule"
+59590,59670,B,air_fence,1.0,1.6,continuous,1,med,,sponsor air fences both sides; in-car lap dense sheet; offset/height by type rule
+59650,59750,B,temp_barrier,0.5,1.0,continuous,1,med,,barriers and crowds before Governor's Bridge
+59720,59820,B,air_fence,1.0,1.6,continuous,1,med,,sponsor air fences both sides (Governor's Bridge); in-car lap dense sheet; offset/height by type rule
 59850,60050,B,trees_dense,,,continuous,0,med,,Governor's dip under trees
 60050,60754,B,house,,,continuous,0,high,,"Glencrutchery Road: houses, footpaths, lamp posts, wide road"
 60050,60754,B,lamp_post,,,intermittent,0,med,,lamp posts
+60055,60065,L,marshal_post,3.0,2.2,single,1,low,,marshal; in-car lap dense sheet; offset/height by type rule
+60460,60540,B,temp_barrier,0.5,1.0,continuous,1,med,,red barriers; in-car lap dense sheet; offset/height by type rule
+60540,60740,B,banner,0.3,1.0,continuous,1,med,,"grandstand, banners and barriers both sides; in-car lap dense sheet; offset/height by type rule"
 60650,60754,L,stone_wall,,1.5,continuous,0,high,,stone wall in front of the grandstand area
