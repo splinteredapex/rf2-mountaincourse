@@ -48,7 +48,7 @@ def racing_line(E, N, lo, hi, ai):
     return sol.x, re_, rn
 
 
-def speed_profile(X, Y, Z, ai):
+def speed_profile(X, Y, Z, ai, brake_scale=None, corner_scale=None):
     """Speed (m/s) at each point of a closed line: the corner limit from grip and radius, less grip over
     crests and more in dips, then what braking and acceleration allow either side of each corner."""
     n = len(X)
@@ -66,6 +66,9 @@ def speed_profile(X, Y, Z, ai):
     v2 = np.where(den > 1e-6, mu * G / np.maximum(den, 1e-6), top ** 2)
     v2 = np.minimum(v2, np.where(kv * cc < -1e-5, 0.6 * G / np.maximum(-kv * cc, 1e-9), top ** 2))   # keep 40 % of the weight on the tyres
     v = np.sqrt(np.clip(v2, 4.0 ** 2, top ** 2))
+    if corner_scale is not None:
+        v = v * corner_scale
+    bs = np.ones(n) if brake_scale is None else brake_scale
     corner = v.copy()
 
     def room(i, vi):          # share of the grip left for braking or accelerating at speed vi
@@ -75,7 +78,7 @@ def speed_profile(X, Y, Z, ai):
     for _ in range(2):                                          # twice round, so the start line is consistent
         for i in range(n - 1, -1, -1):                          # braking: backwards from each corner
             j = (i + 1) % n
-            v[i] = min(v[i], math.sqrt(v[j] ** 2 + 2 * brake * room(j, v[j]) * ds[i]))
+            v[i] = min(v[i], math.sqrt(v[j] ** 2 + 2 * brake * bs[i] * room(j, v[j]) * ds[i]))
         for i in range(n):                                      # acceleration: forwards
             j = (i - 1) % n
             a_ = accel * room(j, v[j]) * max(0.0, 1.0 - (v[j] / top) ** 2)
@@ -170,7 +173,29 @@ def main(section="lap", config=None):
         fe_, fn_ = np.roll(wE, -1) - np.roll(wE, 1), np.roll(wN, -1) - np.roll(wN, 1)
         re_, rn = fn_ / np.hypot(fe_, fn_), -fe_ / np.hypot(fe_, fn_)
     lx, ly, lz = wE + re_ * off, wN + rn * off, wZ - crossfall * np.abs(off)
-    speed, corner, seg = speed_profile(lx, ly, lz, ai)
+    # corners the guides flag (config/track.yaml ai.caution): softer braking on the approach, slower apex
+    brake_scale, corner_scale, flagged = np.ones(n), np.ones(n), 0
+    caution = ai.get("caution") or {}
+    notes = root / "data/pace_notes.csv"
+    if caution.get("corners") and notes.exists():
+        from restation import reference
+        to_new = reference(cfg, root, work)
+        map_s = np.array([float(r["map_station_m"]) for r in rows])
+        for r in csv.DictReader(notes.open()):
+            c = caution["corners"].get(r["corner"])
+            if not c:
+                continue
+            s_new = float(to_new(float(r["station_m"]))[0]) if to_new is not None else float(r["station_m"])
+            if not np.isfinite(s_new):
+                continue
+            here = s[int(np.argmin(np.abs(map_s - s_new)))]            # built station of the corner
+            rel = np.mod(here - stations, lap)                         # metres still to go to the corner
+            approach = rel < caution.get("approach_m", 250.0)
+            brake_scale[approach] = np.minimum(brake_scale[approach], c.get("brake_scale", 1.0))
+            near = np.minimum(rel, lap - rel) < caution.get("corner_m", 40.0)
+            corner_scale[near] = np.minimum(corner_scale[near], c.get("speed_scale", 1.0))
+            flagged += 1
+    speed, corner, seg = speed_profile(lx, ly, lz, ai, brake_scale, corner_scale)
     lap_time = float((seg / ((speed + np.roll(speed, -1)) / 2)).sum())
     with (out / "ai_line.csv").open("w", newline="") as f:
         wr = csv.writer(f)
@@ -345,6 +370,7 @@ def main(section="lap", config=None):
     print(f"{n} lap waypoints, {m} pit lane waypoints, {teams} pit boxes, {cars} grid spots")
     mm, ss = divmod(lap_time, 60)
     print(f"racing line: up to {np.abs(off).max():.1f} m off the centre, at an edge limit for {100 * np.mean(np.abs(off) > wH - ai.get('edge_margin_m', 1.3) - 0.05):.0f} % of the lap")
+    print(f"corners with caution from the pace notes: {flagged}")
     print(f"speed: {speed.min() * 3.6:.0f} to {speed.max() * 3.6:.0f} km/h, lap {int(mm)}:{ss:04.1f} "
           f"({lap / lap_time * 3.6:.0f} km/h, {lap / lap_time * 2.23694:.0f} mph average)")
     print(f"wrote {lay_dir.relative_to(work)}/{layout}.aiw")
