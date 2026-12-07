@@ -82,6 +82,15 @@ Trees are leaf cards, as stock rF2 tracks draw them (`pipeline/trees.py`):
   bank is half as wide on top, stone walls slightly battered), and sod banks are grassed on top
   (`grass_verge`) with a gorse, bracken or heather clump every 3-9 m.
 
+- Doors (`bld_door`): four-panel doors with a glazed fanlight, letterbox and knob, in 8 colours, one
+  per house. Chimneys use the house's wall family, with a cap and 1-3 terracotta or buff pots.
+- Hedges: the height wanders like the walls, and a cut-out leafy fringe (`hedge_edge`, 4 m seamless
+  strip, in `Shrubs`) breaks the flat top line.
+- Any atlas look that has a textured family uses it everywhere (`Layer.look`), so bridge parapets and
+  landmark stonework are textured too.
+- `python tools/view_budget.py lap` estimates objects and triangles per 180-degree view, to check
+  against the triple-screen budget (1,200 objects, 1.5 M triangles, 256 MB textures).
+
 ## What only the game can confirm
 
 - The add-on builds `L2BUMPSPECMAPT0XT1` / `L2BUMPSPECMAPT0` headless (`rF2_Nodes_Stuff.CreateNodeTree`).

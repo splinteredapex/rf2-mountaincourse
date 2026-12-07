@@ -132,7 +132,7 @@ materials:
   # each house is tinted down from it by vertex colour, so one material serves every colour of render
   bld_render:      {shader: two_stage, detail: render,     macro: {gen: wall, tile_m: 32, streak: 0.05, var: 0.05}, colour: [242, 242, 242], spec: [0.05, 8]}
   bld_pebbledash:  {shader: two_stage, detail: pebbledash, macro: {gen: wall, tile_m: 32, streak: 0.06, var: 0.06}, colour: [199, 184, 161], spec: [0.04, 6]}
-  bld_stone:       {shader: two_stage, detail: stonework,  macro: {gen: wall, tile_m: 32, streak: 0.04}, colour: [158, 138, 122], spec: [0.06, 8]}
+  bld_stone:       {shader: two_stage, detail: stonework,  macro: {gen: wall, tile_m: 32, streak: 0.04}, colour: [158, 153, 148], spec: [0.06, 8]}
   bld_brick:       {shader: two_stage, detail: brick,      macro: {gen: wall, tile_m: 32, streak: 0.03}, colour: [148, 82, 66], spec: [0.05, 8]}
   bld_brick_buff:  {shader: two_stage, detail: brick,      macro: {gen: wall, tile_m: 32, streak: 0.03}, colour: [194, 163, 122], spec: [0.05, 8]}
   bld_cladding:    {shader: two_stage, detail: cladding,   macro: {gen: wall, tile_m: 32, streak: 0.04}, colour: [209, 204, 184], spec: [0.3, 20]}

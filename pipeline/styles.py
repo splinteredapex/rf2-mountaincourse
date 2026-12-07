@@ -43,6 +43,7 @@ ATLAS = {
         ("bridge_stone", (0.55, 0.53, 0.48)), ("memorial_granite", (0.62, 0.60, 0.58)),
         ("seat_blue", (0.15, 0.30, 0.60)), ("tram_rail", (0.35, 0.33, 0.32)), ("ballast", (0.42, 0.40, 0.38)),
         ("pole_wood", (0.36, 0.28, 0.20)), ("render_black_white", (0.95, 0.95, 0.95)),
+        ("pot_terracotta", (0.60, 0.36, 0.25)), ("pot_buff", (0.74, 0.62, 0.46)), ("flashing_lead", (0.36, 0.38, 0.40)),
     ],
     "bld_roof": [
         ("slate_grey", (0.30, 0.32, 0.36)), ("slate_dark", (0.22, 0.23, 0.26)), ("slate_blue", (0.28, 0.32, 0.38)),
@@ -71,7 +72,7 @@ FAMILY = {
     "bld_render": ["render_white", "render_cream", "render_magnolia", "pastel_blue", "pastel_pink",
                    "pastel_yellow", "pastel_green", "render_black_white", "chimney_render"],
     "bld_pebbledash": ["pebbledash_grey", "pebbledash_buff"],
-    "bld_stone": ["stone_manx", "stone_warm", "sandstone_red", "chimney_stone"],
+    "bld_stone": ["stone_manx", "stone_warm", "sandstone_red", "chimney_stone", "bridge_stone", "memorial_granite"],
     "bld_brick": ["brick_red", "chimney_brick"],
     "bld_brick_buff": ["brick_buff"],
     "bld_cladding": ["cladding_grey", "cladding_green", "cladding_cream"],
@@ -99,6 +100,21 @@ def family_of(look):
 # sky reflection and a high spec level. One style per house.
 WINDOW_STYLES = ["sash_white", "casement_white", "sash_timber", "modern_dark", "cottage_white", "sash_black"]
 WINDOW_CELL = {s: i for i, s in enumerate(WINDOW_STYLES + ["shopfront", "shopfront_timber"])}
+
+
+# Front doors: 4 x 2 atlas (pipeline/textures.py doors()), four-panel doors with a glazed fanlight,
+# letterbox and knob; colours as seen on Manx terraces. Weights for the per-house pick.
+DOOR_STYLES = {"door_black": 3, "door_green": 2, "door_red": 2, "door_navy": 2, "door_white": 3,
+               "door_oak": 2, "door_cream": 1, "door_grey": 2}
+DOOR_CELL = {s: i for i, s in enumerate(DOOR_STYLES)}
+
+
+def door_uv(style):
+    i = DOOR_CELL[style]
+    c, r = i % 4, i // 4
+    u0, u1 = (c + 0.02) / 4, (c + 0.98) / 4
+    v1, v0 = 1 - (r + 0.01) / 2, 1 - (r + 0.99) / 2
+    return [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
 
 
 def window_uv(style):

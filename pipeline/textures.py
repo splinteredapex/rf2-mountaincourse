@@ -296,6 +296,96 @@ def windows(tex, put, cell=256):
             "specular": [0.9] * 3, "specular_power": 60}
 
 
+DOOR_COLOURS = {"door_black": (0.07, 0.07, 0.08), "door_green": (0.10, 0.26, 0.18), "door_red": (0.50, 0.09, 0.09),
+                "door_navy": (0.10, 0.15, 0.30), "door_white": (0.90, 0.90, 0.88), "door_oak": (0.42, 0.28, 0.16),
+                "door_cream": (0.86, 0.82, 0.68), "door_grey": (0.38, 0.44, 0.48)}
+
+
+def doors(tex, put, w=256, h=512):
+    """Front-door atlas (4 x 2, order = styles.DOOR_CELL): painted four-panel door under a glazed fanlight,
+    in a white frame, with letterbox and knob. Gloss paint: spec 0.35, glass 0.85."""
+    from styles import DOOR_CELL
+    rgb = np.zeros((2 * h, 4 * w, 3))
+    spec = np.zeros((2 * h, 4 * w, 3))
+    rng = np.random.default_rng(9)
+    yy, xx = np.mgrid[0:h, 0:w] / np.array([h, w])[:, None, None]
+    for name, i in DOOR_CELL.items():
+        paint = np.array(DOOR_COLOURS[name])
+        col = np.broadcast_to(paint, (h, w, 3)).copy()
+        sp = np.full((h, w), 0.35)
+        col *= (1 + 0.02 * texgen.noise((h, w), (1.0, 2.0), rng, f_lo=4, f_hi=40, beta=1.6))[..., None]
+        if name == "door_oak":    # timber grain
+            col *= (1 + 0.10 * texgen.noise((h, w), (1.0, 2.0), rng, f_lo=3, f_hi=80, beta=1.4, aniso=(0.05, 1)))[..., None]
+            sp[:] = 0.15
+        frame = (xx < 0.06) | (xx > 0.94) | (yy < 0.03)
+        fan = (yy > 0.04) & (yy < 0.17) & (xx > 0.08) & (xx < 0.92)
+        door = (yy > 0.19)
+        # four sunk panels: shadowed upper/left edges, lit lower/right
+        for (x0, x1, y0, y1) in ((0.16, 0.46, 0.24, 0.52), (0.54, 0.84, 0.24, 0.52), (0.16, 0.46, 0.60, 0.94), (0.54, 0.84, 0.60, 0.94)):
+            inside = (xx > x0) & (xx < x1) & (yy > y0) & (yy < y1)
+            edge_d = (inside & ((xx - x0 < 0.025) | (yy - y0 < 0.012)))
+            edge_l = (inside & ((x1 - xx < 0.025) | (y1 - yy < 0.012)))
+            col[edge_d] *= 0.65
+            col[edge_l] = col[edge_l] * 1.15 + 0.03
+        col[frame | ((yy > 0.17) & (yy < 0.19))] = (0.92, 0.92, 0.90)
+        sp[frame] = 0.2
+        sky = np.array([0.55, 0.62, 0.70]) * (1 - (yy - 0.04) / 0.13)[..., None] + np.array([0.15, 0.17, 0.2]) * ((yy - 0.04) / 0.13)[..., None]
+        col[fan] = sky[fan]
+        sp[fan] = 0.85
+        bars = fan & (np.abs(xx - 0.5) < 0.01)
+        col[bars] = (0.92, 0.92, 0.90)
+        brass = np.array([0.70, 0.58, 0.30])
+        lb = (np.abs(xx - 0.5) < 0.12) & (np.abs(yy - 0.56) < 0.012)
+        knob = ((xx - 0.82) ** 2 * 4 + (yy - 0.57) ** 2 * 16) < 0.0016
+        col[lb | knob] = brass
+        sp[lb | knob] = 0.7
+        c, r = i % 4, i // 4
+        rgb[r * h:(r + 1) * h, c * w:(c + 1) * w] = col
+        spec[r * h:(r + 1) * h, c * w:(c + 1) * w] = sp[..., None]
+    put("bld_door.dds", np.clip(rgb, 0, 1))
+    put("s_bld_door.dds", spec)
+    return {"shader": SHADERS["bump"], "kind": "bump", "detail": "door atlas", "source": "procedural",
+            "slots": {"sBase": "bld_door.dds", "sSpec": "s_bld_door.dds", "sBump": "flat_nm.dds"},
+            "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+            "specular": [0.6] * 3, "specular_power": 40}
+
+
+def hedge_edge(tex, put, length_m=4.0, height_m=0.65):
+    """Leafy top fringe of a hedge as a cut-out strip, seamless along its length: solid foliage in the lower
+    half (it overlaps the hedge's top), an irregular crown of sprigs above, a few taller shoots."""
+    W, H = 1024, 256
+    rng = np.random.default_rng(17)
+    rgb, a = np.zeros((H, W, 3)), np.zeros((H, W))
+    pal = np.array([(70, 98, 44), (54, 80, 34), (38, 60, 26), (92, 118, 52)]) / 255.0
+    edge = 0.62 + 0.10 * texgen.noise((1, W), (length_m, 1.0), rng, f_lo=1.0, f_hi=12, beta=1.3)[0]   # top line, 0..1 up
+    xs = np.arange(W)
+    for _ in range(26000):
+        x = rng.integers(0, W)
+        top = edge[x] + (0.25 if rng.random() < 0.03 else 0.0)        # odd taller shoot
+        y = top * (1 - rng.random() ** 1.6)
+        row = int((1 - y) * (H - 1))
+        r = rng.uniform(3, 6)
+        ang = rng.uniform(0, np.pi)
+        R = int(r) + 1
+        yy, xx = np.mgrid[-R:R + 1, -R:R + 1]
+        u = (xx * np.cos(ang) + yy * np.sin(ang)) / r
+        v = (-xx * np.sin(ang) + yy * np.cos(ang)) / (r / 1.8)
+        m = u * u + v * v <= 1
+        X, Y = (x + xx[m]) % W, row + yy[m]
+        ok = (Y >= 0) & (Y < H)
+        k = rng.choice(4, p=[0.3, 0.35, 0.2, 0.15])
+        rgb[Y[ok], X[ok]] = pal[k] * (0.8 + 0.35 * y) * rng.uniform(0.9, 1.1)
+        a[Y[ok], X[ok]] = 1
+    a[int(H * 0.6):] = 1                                              # lower part solid (inside the hedge)
+    fill = rgb.sum(-1) == 0
+    rgb[fill] = pal[1] * 0.75
+    put("hedge_edge.dds", np.dstack([rgb, a]))
+    return {"shader": SHADERS["bump"], "kind": "cutout", "detail": "hedge fringe", "source": "procedural",
+            "slots": {"sBase": "hedge_edge.dds", "sSpec": "s_leaf.dds", "sBump": "flat_nm.dds"},
+            "uv": {k: [1 / length_m, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+            "alpha_ref": ALPHA_REF, "specular": [0.08] * 3, "specular_power": 8}
+
+
 def wire_fence(tex, put, post_m=2.5, height_m=1.1):
     """Post-and-wire stock fence as one cut-out strip: u in metres along (one post per post_m),
     v 0 at the foot (-0.2 m buried) to 1 at the top. Five strands, top one barbed."""
@@ -383,6 +473,13 @@ def build(section="lap", use_photo=False, only=None, preview=False):
         if name in ("veg_crowns", "veg_clusters", "veg_shrubs"):
             if "veg_crowns" not in entries:
                 entries.update(tree_atlases(tex, put))
+            continue
+        if name == "hedge_edge":
+            put("s_leaf.dds", np.full((64, 64, 3), 0.12))
+            entries[name] = hedge_edge(tex, put)
+            continue
+        if name == "bld_door":
+            entries[name] = doors(tex, put)
             continue
         if name == "bld_window":
             entries[name] = windows(tex, put)

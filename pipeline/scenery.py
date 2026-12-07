@@ -29,7 +29,7 @@ from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
 from shapely.ops import unary_union
 import vcol
 from trees import crown_cards, shrub_cards, CLUSTER_CELL  # noqa: F401
-from styles import ATLAS, SPECIES, FAMILY_RGB, family_of, window_uv, WINDOW_STYLES, choose_species, rng_for, CELLS, Frame, atlas_colours, building_style, cell_uv, outline_with_breaks, roof_pieces
+from styles import ATLAS, SPECIES, FAMILY_RGB, family_of, window_uv, WINDOW_STYLES, door_uv, DOOR_STYLES, choose_species, rng_for, CELLS, Frame, atlas_colours, building_style, cell_uv, outline_with_breaks, roof_pieces
 from markings import GIVE_WAY_CLASSES, Paint
 
 TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
@@ -218,7 +218,10 @@ class Layer:
         return m
 
     def look(self, kind, look, e, n, pts, normal=None, corners=True):
-        """A face in the atlas cell of `look` (see styles.ATLAS)."""
+        """A face in the atlas cell of `look` (see styles.ATLAS), or in its textured family when it has one
+        (styles.FAMILY), so landmarks, bridges and furniture in stone, brick or render get real texture too."""
+        if family_of(look) is not None:
+            return self.textured(kind, look, e, n, pts, normal, corners)
         atlas, _ = CELLS[look]
         self.mesh(kind, atlas, e, n).face(pts, normal, cell_uv(look, corners, len(pts)))
 
@@ -227,7 +230,8 @@ class Layer:
         house, or in the atlas when the look has no family."""
         fam = family_of(look)
         if fam is None:
-            return self.look(kind, look, e, n, pts, normal, corners)
+            atlas, _ = CELLS[look]
+            return self.mesh(kind, atlas, e, n).face(pts, normal, cell_uv(look, corners, len(pts)))
         mat, tint = fam
         self.mesh(kind, mat, e, n).face(pts, normal, None, tuple(min(t * h, 1.0) for t, h in zip(tint, house)))
 
@@ -922,8 +926,11 @@ class Scenery:
         if st_["door"] and facing > 0:
             zd = min(float(surface(mid[0], mid[1])[0]), top_ground)
             p0, p1 = mid - t_dir * 0.5, mid + t_dir * 0.5
-            lay.look("Buildings", st_["door_look"], cx, cy, [P(*p0, zd), P(*p1, zd), P(*p1, zd + 2.1), P(*p0, zd + 2.1)],
-                     np.array([*outward, 0.0]))
+            ds = list(DOOR_STYLES)
+            dw = np.array([DOOR_STYLES[k] for k in ds], float)
+            lay.mesh("Buildings", "bld_door", cx, cy).face(
+                [P(*p0, zd), P(*p1, zd), P(*p1, zd + 2.1), P(*p0, zd + 2.1)], np.array([*outward, 0.0]),
+                door_uv(ds[int(hr.choice(len(ds), p=dw / dw.sum()))]))
         if st_["shopfront"] and facing > 0 and ln > 3.5:
             p0, p1 = a + t_dir * 0.4 + outward * 0.05, b - t_dir * 0.4 + outward * 0.05
             lay.mesh("Buildings", "bld_window", cx, cy).face(
@@ -949,8 +956,16 @@ class Scenery:
                 if not shapely.contains_xy(poly, xy[0], xy[1]):
                     continue
                 hd = math.atan2(frame.u[1], frame.u[0])
-                abox(lay, "Roofs", st_["chimney"], xy[0], xy[1], eave + rise - 1.0, P, 0.6, 0.9 if st_["kind"] == "terrace" else 0.6,
-                     1.9, hd)
+                cw = 0.9 if st_["kind"] == "terrace" else 0.6
+                zc = eave + rise - 1.0
+                abox(lay, "Roofs", st_["chimney"], xy[0], xy[1], zc, P, 0.6, cw, 1.9, hd, house=wall_tint)
+                abox(lay, "Roofs", st_["chimney"], xy[0], xy[1], zc + 1.9, P, 0.7, cw + 0.1, 0.1, hd, house=wall_tint)   # cap
+                npots = 1 if cw < 0.7 else int(hr.integers(2, 4))
+                pot = "pot_terracotta" if hr.random() < 0.75 else "pot_buff"
+                for q in range(npots):
+                    off = (q - (npots - 1) / 2) * cw / max(npots, 1) * 0.9
+                    px, py = xy + np.array([-math.sin(hd), math.cos(hd)]) * off
+                    abox(lay, "Roofs", pot, px, py, zc + 2.0, P, 0.2, 0.2, float(hr.uniform(0.3, 0.55)), hd + 0.785)
         return st_
 
     def _wall(self, lay, d, h, w, mat, surface, P, kind=None):
@@ -961,7 +976,7 @@ class Scenery:
         L, R = d + nrm, d - nrm
         m = lay.mesh(kind or ("Walls" if mat != "hedge" else "Hedges"), mat, *d[len(d) // 2])
         board = mat.startswith(("ad_", "af_ad_")) or mat == "fence_wire"
-        rural = mat in ("bank", "stone_wall") and self.c.get("leaf_cards", True)
+        rural = mat in ("bank", "stone_wall", "hedge") and self.c.get("leaf_cards", True)
         s_all = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
         hk = np.full(len(d), float(h))
         top_m = m
@@ -971,7 +986,7 @@ class Scenery:
             ph = rng_for(("wall", round(float(d[0, 0]), 1), round(float(d[0, 1]), 1))).uniform(0, 2 * np.pi, 3)
             hk = h * (1 + 0.10 * np.sin(2 * np.pi * s_all / 13.0 + ph[0]) + 0.06 * np.sin(2 * np.pi * s_all / 5.3 + ph[1])
                       + 0.03 * np.sin(2 * np.pi * s_all / 2.1 + ph[2]))
-            lean = 0.25 if mat == "bank" else 0.85
+            lean = {"bank": 0.25, "stone_wall": 0.85, "hedge": 0.8}[mat]
             Lt, Rt = d + nrm * lean, d - nrm * lean
             if mat == "bank":
                 top_m = lay.mesh(kind or "Walls", "grass_verge", *d[len(d) // 2])
@@ -998,6 +1013,16 @@ class Scenery:
             if w > 0.1:
                 tt = np.array([*t[k], 0.0]) * s
                 m.face([P(*L[k], z[k] - 0.2), P(*R[k], z[k] - 0.2), P(*Rt[k], z[k] + hk[k]), P(*Lt[k], z[k] + hk[k])], tt)
+        if rural and mat == "hedge" and s_all[-1] > 1:
+            # leafy, uneven top edge: a cut-out fringe (hedge_edge) standing on the hedge's centre line
+            fr = lay.mesh("Shrubs", "hedge_edge", *d[len(d) // 2])
+            for k in range(len(d) - 1):
+                z0, z1 = z[k] + hk[k] - 0.3, z[k + 1] + hk[k + 1] - 0.3
+                uv = [(s_all[k], 0.0), (s_all[k + 1], 0.0), (s_all[k + 1], 1.0), (s_all[k], 1.0)]
+                pts = [P(*d[k], z0), P(*d[k + 1], z1), P(*d[k + 1], z1 + 0.65), P(*d[k], z0 + 0.65)]
+                nn = np.array([*nrm[k], 0.0])
+                fr.face(pts, nn, uv)
+                fr.face(pts, -nn, uv)
         if rural and mat == "bank" and s_all[-1] > 3:
             # growth on the bank top: gorse, bracken and heather, one clump every 3-9 m
             rr = rng_for(("bank_top", round(float(d[0, 0]), 1), round(float(d[0, 1]), 1)))
@@ -1458,16 +1483,23 @@ def _box(lay, x, y, z, P, sx, sy, sz, heading, mat, kind="Furniture"):
     m.face([P(*p, z + sz) for p in corners], up_vec())
 
 
-def abox(lay, kind, look, x, y, z, P, sx, sy, sz, heading, top=True):
-    """A box in an atlas look: sx along `heading`, sy across, sz up from z."""
+def abox(lay, kind, look, x, y, z, P, sx, sy, sz, heading, top=True, house=None):
+    """A box in an atlas look: sx along `heading`, sy across, sz up from z. With `house`, looks that have a
+    textured family (styles.FAMILY) use it, tinted for the house."""
     c, s = math.cos(heading), math.sin(heading)
     ax, ay = np.array([c, s]) * sx / 2, np.array([-s, c]) * sy / 2
     corners = [np.array([x, y]) + u * ax + v * ay for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
     for k in range(4):
         a, b = corners[k], corners[(k + 1) % 4]
-        lay.look(kind, look, x, y, [P(*a, z), P(*b, z), P(*b, z + sz), P(*a, z + sz)], np.array([*((a + b) / 2 - [x, y]), 0.0]))
+        pts = [P(*a, z), P(*b, z), P(*b, z + sz), P(*a, z + sz)]
+        nn = np.array([*((a + b) / 2 - [x, y]), 0.0])
+        if house is not None:
+            lay.textured(kind, look, x, y, pts, nn, house=house)
+        else:
+            lay.look(kind, look, x, y, pts, nn)
     if top:
-        lay.look(kind, look, x, y, [P(*p, z + sz) for p in corners], up_vec(), corners=False)
+        lay.look(kind, look, x, y, [P(*p, z + sz) for p in corners], up_vec(), corners=False) if house is None else \
+            lay.textured(kind, look, x, y, [P(*p, z + sz) for p in corners], up_vec(), corners=False, house=house)
 
 
 def _bus_stop(sc, lay, x, y, z, i, side, P):
@@ -1572,7 +1604,7 @@ def metre_uvs(mesh, board=False):
 
 def write_obj(path: Path, lay: Layer, colours: dict):
     mtl = path.with_suffix(".mtl")
-    colours = {**atlas_colours(), **FAMILY_RGB, "bld_window": (0.25, 0.30, 0.36), "veg_crowns": (0.22, 0.34, 0.15),
+    colours = {**atlas_colours(), **FAMILY_RGB, "bld_window": (0.25, 0.30, 0.36), "bld_door": (0.30, 0.26, 0.24), "hedge_edge": (0.20, 0.30, 0.13), "veg_crowns": (0.22, 0.34, 0.15),
                "veg_clusters": (0.22, 0.34, 0.15), "veg_shrubs": (0.22, 0.30, 0.14), **colours}
     used = sorted({m.split("#")[0] for (_, m) in lay.parts})
     with mtl.open("w") as f:
@@ -1602,7 +1634,7 @@ def write_obj(path: Path, lay: Layer, colours: dict):
                 for (x, y, z), (r, g, b) in zip(mesh.v, col):
                     f.write(f"v {x:.3f} {z:.3f} {-y:.3f} {r:.3f} {g:.3f} {b:.3f}\n")
             base_mat = mat.split("#")[0]
-            vt = mesh.vt if base_mat in ATLAS or base_mat in ("veg_crowns", "veg_clusters", "veg_shrubs", "fence_wire", "bld_window") or \
+            vt = mesh.vt if base_mat in ATLAS or base_mat in ("veg_crowns", "veg_clusters", "veg_shrubs", "fence_wire", "bld_window", "bld_door", "hedge_edge") or \
                 base_mat.startswith(("ad_", "af_ad_")) else metre_uvs(mesh)
             for u, v in vt:
                 f.write(f"vt {u:.4f} {v:.4f}\n")
