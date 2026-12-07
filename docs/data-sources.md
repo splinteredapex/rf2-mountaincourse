@@ -70,6 +70,28 @@ Checked 7 December 2026. Goal: real crests and dips on the parts of the lap Chri
   heights for a free sim track? We'll credit you." Clubs worth asking: Isle of Man cycling clubs
   and sportive organisers who ride the course, and riders or marshals known to the Sim Centre.
 
+### Shared rides in use
+
+Consent: Chris confirmed on 2026-12-07 that all riders agreed to their files being used for this
+project. Raw GPX files stay in the private project files (`rides/gpx/`), not in this public repo,
+because they show where and when people rode. Only the fused height profile is used in the build.
+
+| File (RideWithGPS) | What it is | Used? |
+| --- | --- | --- |
+| Trip 412649975, 13 Sep 2026 | Real ride, full lap clockwise, 1 s / 7 m spacing, barometric heights | Yes |
+| Trip 413127300, 15 Sep 2026 | Real ride, full lap clockwise, 1 s / 5 m spacing, barometric heights | Yes |
+| Trip 416675903, 30 Sep 2026 | Real ride, full lap clockwise, 2 s / 10 m spacing, barometric heights | Yes |
+| Trip 424962600, 6 Nov 2026 ("gravel") | Real ride, full lap clockwise plus off-course detours (dropped), 3 s / 15 m spacing, barometric | Yes |
+| Trip 424974999, 6 Nov 2026 ("indoor") | Virtual ride on a trainer: positions and heights come from the training app's course model, height never changes when stopped, 159 km/h peaks | No: not a measurement, and the app's data isn't the rider's to give |
+| Route 385980 | Drawn route, no timestamps, heights from a terrain model, points 64 m apart | No |
+
+Result (fused 2026-12-07): **60.7 of 60.75 km covered, 60.5 km by 3 or more rides.** Rides agree to a
+median 0.6 m after alignment; leaving any one ride out moves the shape by 0.15 to 0.32 m.
+The biggest open-data errors fixed: Glen Helen (open data up to 25 m too high, treetops in the glen)
+and a fake 12 m hump on Sulby Straight. Limit: all four rides go clockwise, so barometer lag is not
+cancelled; one anticlockwise ride would fix that. Fusing GPX rides needs `drives.max_gap_s: 30`
+(cyclists' devices pause and record every 2 to 3 s).
+
 ## The gaps, and how each is filled
 
 | Gap | Source | How |
