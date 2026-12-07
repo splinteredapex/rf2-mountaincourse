@@ -100,3 +100,43 @@ Amplitudes are guesses: `elevation.event_scale_short` and `event_scale_long` sca
 start at half, because the logged ride heights already show part of them). Bumpy and high-grip
 stretches become their own road material (`tarmac_bumpy`, `tarmac_highgrip`) with their own grip
 settings in `config/surfaces.yaml`. Kerb, pavement and wall notes are not built yet.
+
+## Real-world look: building styles, tree species, landmarks
+
+`pipeline/styles.py`, `pipeline/landmarks.py`, `config/scenery_style.yaml` and `config/landmarks.yaml`.
+
+**Buildings.** Every map footprint is kept exactly; the look comes from the map where it says (class,
+floors, roof shape, roof and wall colour or material: about 1,800 of 6,500 buildings carry at least one of
+these) and otherwise by rule from where the building stands: shared walls (terrace, semi), size and shape,
+land use (farmyard barns, industrial sheds), the business inside it (Overture places: pubs, hotels, shops)
+and how built-up the area is. Ten kinds (terrace, semi, detached, cottage, apartments, shop, pub, church,
+barn, industrial, outbuilding) set storeys, roof shape (gabled, hipped, pyramid, mono-pitch, flat; fitted
+over any footprint shape), pitch, wall and roof look. Within 70 m of the road: windows per storey, a
+front door facing the road, shop fronts and fascias, pub signs, chimneys. The palette per stretch of course
+(Bray Hill semis in render and red brick, Glen Vine bungalows, white Kirk Michael terraces, Ramsey pastel
+terraces...) is in `config/scenery_style.yaml`, taken from the 2023 onboard lap notes. Choices are seeded
+by the map id, so a rebuild does not repaint a building.
+
+**Trees** stand where the canopy-height data has a crown, at its height, as one of 14 species with their
+own shape (round, oval, wind-bent hawthorn, cone, umbrella pine, Cordyline "Manx palm"). Species: from the
+map's leaf type where mapped (about 3,000 trees), otherwise by rule: stretch mix, garden or town, woodland
+block or single tree, upland plantation (conifer above 150 m). No trees within 80 m of the road on the
+Mountain. **Shrubs**: gorse clumps on the roadside banks (Cronk-y-Voddy, Creg to Hillberry) and in mapped
+scrub and heath; heather and bracken on the Mountain. **Rivers and streams** mapped as lines are drawn as
+water ribbons within 150 m of the road (on the ground, not cut into it).
+
+**Atlases.** Buildings, trees and shrubs use three materials, `bld_wall`, `bld_roof`, `veg_leaf`, each an
+8 x 8 atlas (`build/<section>/textures/*.tga`, PNG copies alongside) with one cell per look. Faces map to
+their cell, so a painted texture can replace a flat colour cell later with no geometry change.
+`windows/export_gmt.py` copies the atlases into MAPs.
+
+**Landmarks** (`config/landmarks.yaml`, about 40): pubs, hotels and churches restyled on their real
+footprints (towers and spires added to churches), stone parapets at Braddan, Ballaugh and Sulby bridges,
+Guthrie's Memorial, the Mountain Box, Black Hut and Graham Memorial, the Snaefell Mountain Railway with
+its crossing at the Bungalow, and the race-day footbridges at Parliament Square and the Bungalow.
+Position and footprint are measured (map; footbridges from the film log); the look is estimated and
+written next to each entry. `build/<section>/landmarks.csv` lists what was placed, where, and anything
+not found.
+
+**Corner notes.** `pipeline/course_notes.py lap` writes `build/lap/course_notes.md`: every named corner on
+the map with its direction, tightest radius, our AI speed and the film commentary for that stretch.

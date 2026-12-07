@@ -204,6 +204,14 @@ def main():
     gmts, maps = os.path.join(assets, "GMTs"), os.path.join(assets, "MAPs")
     os.makedirs(gmts, exist_ok=True)
     os.makedirs(maps, exist_ok=True)
+    # Texture atlases written by the build (build/<section>/textures/*.tga) replace the flat colour
+    # TGA that material_for() would otherwise make for those materials.
+    tex = os.path.join(build, "textures")
+    if os.path.isdir(tex):
+        import shutil
+        for f in os.listdir(tex):
+            if f.endswith(".tga"):
+                shutil.copyfile(os.path.join(tex, f), os.path.join(maps, f))
     addon_utils.enable(ADDON, default_set=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     addon_utils.enable(ADDON)

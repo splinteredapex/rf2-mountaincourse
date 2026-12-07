@@ -876,6 +876,8 @@ def build(section_name: str, config=None):
             names, sfaces = write_obj(out / "scenery.obj", lay, materials)
             scenery_files = ["scenery.obj"]
         write_scn(out / "scn_scenery.txt", names)
+        from styles import write_atlases
+        write_atlases(out / "textures")          # bld_wall / bld_roof / veg_leaf atlases (TGA for the game, PNG to look at)
         scenery_info = {**scn.stats, "scenery_objects": len(names), "scenery_faces": sfaces,
                         "scenery_files": scenery_files}
 

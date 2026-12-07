@@ -27,6 +27,7 @@ from scipy.spatial import cKDTree
 from shapely import wkb
 from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
 from shapely.ops import unary_union
+from styles import SPECIES, choose_species, rng_for, CELLS, Frame, atlas_colours, building_style, cell_uv, outline_with_breaks, roof_pieces
 
 TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
 
@@ -159,33 +160,54 @@ class Mesh:
     def __init__(self):
         self.v: list = []
         self.f: list = []
+        self.vt: list = []
+        self.tris = 0
 
-    def face(self, pts, normal=None):
+    def face(self, pts, normal=None, uv=None):
         pts = [np.asarray(p, float) for p in pts]
         if np.linalg.norm(np.cross(pts[1] - pts[0], pts[2] - pts[0])) < 1e-6 and \
                 (len(pts) == 3 or np.linalg.norm(np.cross(pts[2] - pts[0], pts[3] - pts[0])) < 1e-6):
             return                                      # no area: nothing to draw
+        uv = list(uv) if uv is not None else [(0.5, 0.5)] * len(pts)
         if normal is not None:
             nrm = np.cross(pts[1] - pts[0], pts[2] - pts[0])
             if len(pts) == 4:
                 nrm = nrm + np.cross(pts[2] - pts[0], pts[3] - pts[0])
             if np.dot(nrm, normal) < 0:
-                pts = pts[::-1]
+                pts, uv = pts[::-1], uv[::-1]
         k = len(self.v)
         self.v.extend(pts)
+        self.vt.extend(uv)
         self.f.append(list(range(k, k + len(pts))))
+        self.tris += len(pts) - 2
 
 
 class Layer:
-    """name -> {material -> Mesh}, chunked by station so the game can cull."""
+    """name -> {material -> Mesh}, chunked by station so the game can cull. A mesh that reaches
+    MAX_TRIS triangles is continued in a new one (material key "name#2", "#3"...), so no object passes
+    the GMT limit however dense the chunk."""
+    MAX_TRIS = 16000
 
     def __init__(self, chunk_of):
         self.chunk_of = chunk_of
         self.parts: dict[tuple[str, str], Mesh] = {}
+        self._last: dict[tuple[str, str], tuple[str, str]] = {}
 
     def mesh(self, kind, material, e, n):
-        key = (f"{kind}_{self.chunk_of(e, n):03d}", material)
-        return self.parts.setdefault(key, Mesh())
+        base = (f"{kind}_{self.chunk_of(e, n):03d}", material)
+        key = self._last.get(base, base)
+        m = self.parts.setdefault(key, Mesh())
+        if m.tris >= self.MAX_TRIS:
+            k = 2 if key == base else int(key[1].split("#")[1]) + 1
+            key = (base[0], f"{material}#{k}")
+            self._last[base] = key
+            m = self.parts.setdefault(key, Mesh())
+        return m
+
+    def look(self, kind, look, e, n, pts, normal=None, corners=True):
+        """A face in the atlas cell of `look` (see styles.ATLAS)."""
+        atlas, _ = CELLS[look]
+        self.mesh(kind, atlas, e, n).face(pts, normal, cell_uv(look, corners, len(pts)))
 
 
 class Scenery:
@@ -207,6 +229,7 @@ class Scenery:
         self.land = load(raw / "iom_land.parquet", self.area)
         self.water = load(raw / "iom_water.parquet", self.area)
         self.infra = load(raw / "iom_infrastructure.parquet", self.area)
+        self.places = load(raw / "iom_place.parquet", self.line.buffer(self.c["building_reach_m"] + 50))
         self.segments = load(raw / "iom_segments.parquet", self.line.buffer(self.c["side_road_m"] + 10),
                              lambda r: r["subtype"] == "road")
         self._ground_layers()
@@ -305,7 +328,7 @@ class Scenery:
             self._wall(lay, d, sb.get("height_m", 7.0), 1.2, "scoreboard", surface, P, kind="Buildings")
         pd = gs.get("paddock") or {}
         n_tents = 0
-        if self.paddock is not None and pd.get("awnings", True) and self.c["race_day"]:
+        if getattr(self, "paddock", None) is not None and pd.get("awnings", True) and self.c["race_day"]:
             _, i0 = self._at(0.0, 0.0)
             t = np.array([self.te[i0], self.tn[i0]])
             nrm = np.array([self.le[i0], self.ln[i0]])
@@ -410,20 +433,45 @@ class Scenery:
             return np.abs(o) - self.half[i]
 
         # ---- buildings
-        nb = dropped = 0
-        for r, g in self.buildings:
+        self._prepare_building_context()
+        from landmarks import Landmarks
+        self.landmarks = Landmarks(self, surface)
+        nb = dropped = trimmed = 0
+        kinds: dict[str, int] = {}
+        styled_from_map = 0
+        for idx, (r, g) in enumerate(self.buildings):
             polys = [g] if g.geom_type == "Polygon" else list(getattr(g, "geoms", []))
             for poly in polys:
                 if poly.area < 4:
                     continue
                 ext = np.asarray(shapely.orient_polygons(poly).exterior.coords)[:-1, :2]
                 if edge_dist(ext[:, 0], ext[:, 1]).min() < clear:
-                    dropped += 1
-                    continue
-                self._building(lay, r, poly, surface, P)
+                    # footprint reaches the road (map and road line disagree by a metre or two): cut the
+                    # front back to the clearance line if most of the building is left, else drop it
+                    k_ = int(surface.station_offset(np.array([poly.centroid.x]), np.array([poly.centroid.y]))[0][0])
+                    rows = np.arange(k_ - 60, k_ + 61) % (len(self.st) - 1)
+                    road_here = LineString(np.c_[self.pe[rows], self.pn[rows]]).buffer(float(self.half[rows].max()) + clear + 0.2)
+                    cut = poly.difference(road_here)
+                    cut = max(getattr(cut, "geoms", [cut]), key=lambda g_: g_.area) if not cut.is_empty else cut
+                    if cut.is_empty or cut.geom_type != "Polygon" or cut.area < 0.5 * poly.area:
+                        dropped += 1
+                        continue
+                    poly = shapely.simplify(cut, 0.05)
+                    trimmed += 1
+                lm = self.landmarks.for_building(idx)
+                st_ = self._building(lay, r, poly, surface, P, idx, lm.get("style") if lm else None)
+                if lm:
+                    self.landmarks.built(lm, poly, st_, lay, surface, P)
+                kinds[st_["kind"]] = kinds.get(st_["kind"], 0) + 1
+                styled_from_map += "map:" in st_["source"]
                 nb += 1
         self.stats["buildings"] = nb
+        self.stats["buildings_by_kind"] = dict(sorted(kinds.items()))
+        self.stats["buildings_with_map_style_facts"] = styled_from_map
         self.stats["buildings_dropped_too_close_to_road"] = dropped
+        self.stats["buildings_trimmed_back_from_road"] = trimmed
+        self.landmarks.standalone(lay, surface, P)
+        self.stats["landmarks"] = self.landmarks.report(out)
 
         # Which side of which station already has something beside the road (column 0 = left, 1 = right),
         # and where a side road joins, so nothing is drawn across its mouth.
@@ -471,6 +519,8 @@ class Scenery:
             self._canopy(canopy, lay, surface, edge_dist, P)
         self._roadside(lay, surface, P)
         self._grandstand(lay, surface, P)
+        self._shrubs(lay, surface, P)
+        self._water_lines(lay, surface, P)
         map_trees = "trees_from_canopy" not in self.stats      # mapped trees and woods only without canopy data
 
         # ---- trees
@@ -554,72 +604,302 @@ class Scenery:
         return lay
 
     # ------------------------------------------------------------------ builders
-    def _building(self, lay, r, poly, surface, P):
-        cls = r.get("class") or ""
-        area = poly.area
-        ext = np.asarray(shapely.orient_polygons(poly).exterior.coords)[:-1, :2]
-        zg = surface(ext[:, 0], ext[:, 1])
-        base, top_ground = zg.min() - 0.3, zg.max()
+    def _load_flavours(self):
+        """Per station: the stretch of course in config/scenery_style.yaml it belongs to."""
+        path = self.root / "config/scenery_style.yaml"
+        import yaml
+        self._flav = [{}]
+        self._flav_idx = np.zeros(len(self.st), int)
+        if not path.exists():
+            return
+        secs = (yaml.safe_load(path.read_text()) or {}).get("sections", [])
+        s_map = getattr(self, "s_map", None)
+        s_map = self.st if s_map is None else s_map
+        to_new = getattr(self, "to_new", None)
+        for k, sec in enumerate(secs, start=1):
+            a, b = float(sec["from"]), float(sec["to"])
+            if to_new is not None:
+                a, b = float(to_new(np.array([a]))[0]), float(to_new(np.array([b]))[0])
+            if not (np.isfinite(a) and np.isfinite(b)):
+                continue
+            self._flav.append(sec)
+            self._flav_idx[(s_map >= a) & (s_map < b)] = len(self._flav) - 1
+
+    def flavour(self, i):
+        if not hasattr(self, "_flav"):
+            self._load_flavours()
+        return self._flav[self._flav_idx[min(max(i, 0), len(self._flav_idx) - 1)]]
+
+    def _leaf_types(self, e, n):
+        """Leaf type mapped on the wood or tree under each point (OpenStreetMap leaf_type), else None."""
+        polys, vals = [], []
+        for r, g in self.land:
+            st_ = r.get("source_tags") or {}
+            st_ = dict(st_.items() if isinstance(st_, dict) else st_)
+            if st_.get("leaf_type") and g.geom_type in ("Polygon", "MultiPolygon"):
+                polys.append(g)
+                vals.append(st_["leaf_type"])
+        out = [None] * len(e)
+        if not polys or not len(e):
+            return out
+        tree = shapely.STRtree(polys)
+        pi, gi = tree.query(shapely.points(e, n), predicate="within")
+        for p_, g_ in zip(pi, gi):
+            out[p_] = vals[g_]
+        return out
+
+    def _shrubs(self, lay, surface, P):
+        """Gorse on the roadside banks and heather / bracken clumps on open moor, where
+        config/scenery_style.yaml says so, plus gorse scattered in mapped scrub and heath near the road."""
+        rng = np.random.default_rng(7)
+        step = float(np.median(np.diff(self.st)))
+        n = 0
+        every = max(1, int(round(6.0 / step)))
+        for i in range(0, len(self.st) - 1, every):
+            fl = self.flavour(i)
+            pg, ph = fl.get("gorse_banks", 0.0), fl.get("heather", 0.0)
+            if not (pg or ph) or self.pit_rows[i]:
+                continue
+            for col, side in ((0, 1.0), (1, -1.0)):
+                if self.mouth[i, col] or self.pav[i, col]:
+                    continue
+                if rng.random() < pg:
+                    o = self.half[i] + rng.uniform(1.2, 3.5)
+                    x, y = self.pe[i] + side * self.le[i] * o, self.pn[i] + side * self.ln[i] * o
+                    look = "gorse_flower" if rng.random() < 0.25 else "gorse"
+                    self._clump(lay, x, y, float(surface(x, y)[0]), P, rng.uniform(0.8, 1.6), rng.uniform(0.7, 1.3), look)
+                    n += 1
+                if rng.random() < ph:
+                    o = self.half[i] + rng.uniform(2.5, 25.0)
+                    x, y = self.pe[i] + side * self.le[i] * o, self.pn[i] + side * self.ln[i] * o
+                    look = "heather" if rng.random() < 0.6 else "bracken"
+                    self._clump(lay, x, y, float(surface(x, y)[0]), P, rng.uniform(0.3, 0.6), rng.uniform(0.5, 1.0), look)
+                    n += 1
+        # mapped scrub and heath within 40 m of the road
+        near = self.line.buffer(float(self.half.max()) + 30.0)
+        m_ = 0
+        scrub = [g for r, g in self.land if (r.get("class") in ("scrub", "heath")) and g.geom_type in ("Polygon", "MultiPolygon")]
+        for u in ([unary_union(scrub)] if scrub else []):     # OpenStreetMap scrub / heath only (ESA shrub is too coarse)
+            if m_ >= 12000:
+                break
+            u = u.intersection(near)
+            if u.is_empty:
+                continue
+            x0, y0, x1, y1 = u.bounds
+            sp = 11.0
+            gx, gy = np.meshgrid(np.arange(x0, x1, sp), np.arange(y0, y1, sp))
+            gx = gx.ravel() + rng.uniform(-sp / 2, sp / 2, gx.size)
+            gy = gy.ravel() + rng.uniform(-sp / 2, sp / 2, gy.size)
+            inside = shapely.contains_xy(u, gx, gy)
+            gx, gy = gx[inside], gy[inside]
+            ok = edge_dist(surface, self.half, np.c_[gx, gy]) > 1.5 if len(gx) else np.zeros(0, bool)
+            for x, y in zip(gx[ok][:8000], gy[ok][:8000]):
+                self._clump(lay, x, y, float(surface(x, y)[0]), P, rng.uniform(0.8, 1.7), rng.uniform(0.8, 1.5),
+                            "gorse_flower" if rng.random() < 0.2 else "gorse")
+                m_ += 1
+        self.stats["shrub_clumps_roadside"] = n
+        self.stats["shrub_clumps_mapped_scrub"] = m_
+
+    def _water_lines(self, lay, surface, P):
+        """Rivers and streams mapped as lines, drawn as a water ribbon on the ground within reach of the
+        road (not under it: bridges are the road). Widths by class are estimates."""
+        width = {"river": 6.0, "stream": 1.8, "canal": 2.0, "drain": 1.0, "ditch": 0.8}
+        near = self.line.buffer(float(self.half.max()) + float(self.c["water_reach_m"]))
+        road = self.line.buffer(float(self.half.max()) + 2.5)
+        km = 0.0
+        for r, g in self.water:
+            w = width.get(r.get("class") or "", width.get(r.get("subtype") or "", 0.0))
+            if not w or g.geom_type not in ("LineString", "MultiLineString"):
+                continue
+            g = g.intersection(near).difference(road)
+            for part in getattr(g, "geoms", [g]):
+                if part.geom_type != "LineString" or part.length < 3:
+                    continue
+                d = np.asarray(shapely.segmentize(part, 3.0).coords)[:, :2]
+                t = np.gradient(d, axis=0)
+                t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
+                nrm = np.c_[-t[:, 1], t[:, 0]] * (w / 2)
+                L, R = d + nrm, d - nrm
+                z = np.minimum(surface(L[:, 0], L[:, 1]), surface(R[:, 0], R[:, 1])) + 0.04
+                m = lay.mesh("Water", "water", *d[len(d) // 2])
+                for k in range(len(d) - 1):
+                    m.face([P(*L[k], z[k]), P(*R[k], z[k]), P(*R[k + 1], z[k + 1]), P(*L[k + 1], z[k + 1])], up_vec())
+                km += part.length / 1000
+        self.stats["rivers_streams_km"] = round(km, 2)
+
+    def _prepare_building_context(self):
+        """Lookups used to style buildings: neighbours, density, land use and the businesses inside."""
+        self._bpolys = [g for _, g in self.buildings]
+        self._btree = shapely.STRtree(self._bpolys)
+        cs = np.array([[g.centroid.x, g.centroid.y] for g in self._bpolys]) if self._bpolys else np.zeros((0, 2))
+        self._ctree = cKDTree(cs if len(cs) else np.zeros((1, 2)) + 1e9)
+        self._lu = [(r.get("class") or "", g) for r, g in self.landuse if g.geom_type in ("Polygon", "MultiPolygon")]
+        self._lutree = shapely.STRtree([g for _, g in self._lu])
+        self._pl = []
+        for r, g in self.places:
+            cat = r.get("basic_category") or ((r.get("categories") or {}).get("primary") if isinstance(r.get("categories"), dict) else "")
+            self._pl.append((cat or "", g))
+        self._ptree = shapely.STRtree([g for _, g in self._pl])
+
+    def _building_facts(self, r, poly, idx):
+        """What the map says about one building, plus its surroundings (for styles.building_style)."""
+        c = poly.centroid
         rect = poly.minimum_rotated_rectangle
-        rectish = area / max(rect.area, 1e-6) > 0.88 and len(ext) <= 8
-        small_cls = cls in ("house", "semidetached_house", "detached", "terrace", "residential", "bungalow",
-                            "barn", "farm", "farm_auxiliary", "stable", "church", "chapel", "")
-        gable = rectish and small_cls and area < 400 and area >= 25
+        cc = np.asarray(rect.exterior.coords)[:4]
+        l1, l2 = np.linalg.norm(cc[1] - cc[0]), np.linalg.norm(cc[2] - cc[1])
+        shared = 0
+        for j in self._btree.query(poly.buffer(0.4)):
+            if j != idx and self._bpolys[j].distance(poly) < 0.4:
+                shared += 1
+        density = len(self._ctree.query_ball_point([c.x, c.y], 60.0))
+        lu = ""
+        for j in self._lutree.query(c, predicate="within"):
+            lu = self._lu[j][0]
+            break
+        poi = ""
+        for j in self._ptree.query(poly.buffer(3.0), predicate="contains"):
+            cat = self._pl[j][0]
+            if cat:
+                poi = cat
+                break
+        return dict(id=r.get("id") or idx, cls=r.get("class") or "", subtype=r.get("subtype") or "", area=poly.area,
+                    rect_fill=poly.area / max(rect.area, 1e-6), aspect=max(l1, l2) / max(min(l1, l2), 0.1),
+                    shared=shared, density=density, landuse=lu, poi=poi, num_floors=r.get("num_floors"),
+                    roof_shape=r.get("roof_shape"), roof_color=r.get("roof_color"), roof_material=r.get("roof_material"),
+                    facade_color=r.get("facade_color"), facade_material=r.get("facade_material"))
+
+    def _building(self, lay, r, poly, surface, P, idx=0, override=None):
+        """One building from its map footprint: walls follow the footprint exactly; the roof (gabled, hipped,
+        pyramid, mono-pitch or flat) is fitted over the whole footprint, whatever its shape; windows, doors,
+        chimneys, shop fronts and pub signs are added on buildings near the road."""
+        facts = self._building_facts(r, poly, idx)
+        st_ = building_style(facts)
+        if override:
+            st_.update({k: v for k, v in override.items() if k in st_ or k in ("height_m", "tower", "front_look", "sign_look")})
+            st_["source"] = "landmark"
         nm = r.get("names")
         nm = nm.get("primary") if isinstance(nm, dict) else None
         named = (getattr(self, "gs", {}).get("building_heights") or {}).get(nm)
-        if named:
-            h = float(named)
-        elif r.get("height"):
-            h = float(r["height"])
-        elif r.get("num_floors"):
-            h = float(r["num_floors"]) * 2.9 + (2.5 if gable else 0.6)
-        else:
-            h = DEFAULT_HEIGHT.get(cls, None)
-            if h is None:
-                h = 2.6 if area < 30 else (7.5 if area > 350 else 7.5)
-        wall_mat = "wall_industrial" if cls in ("industrial", "warehouse", "retail", "commercial", "service") \
-            or area > 600 else ("wall_brick" if self.rng.random() < 0.25 else "wall_house")
+        ext = np.asarray(shapely.orient_polygons(poly).exterior.coords)[:-1, :2]     # anticlockwise
+        zg = surface(ext[:, 0], ext[:, 1])
+        base, top_ground = zg.min() - 0.3, zg.max()
         cx, cy = poly.centroid.x, poly.centroid.y
-        if gable:
-            c = np.asarray(rect.exterior.coords)[:4]
-            l01, l12 = np.linalg.norm(c[1] - c[0]), np.linalg.norm(c[2] - c[1])
-            if l01 < l12:                       # make c0-c1 a long side
-                c = np.roll(c, -1, axis=0)
-                l01, l12 = l12, l01
-            rise = min(math.tan(math.radians(self.c["roof_pitch_deg"])) * l12 / 2, 4.5)
-            eave = top_ground + max(h - rise, 2.4)
-            ext = c
-            mid_a, mid_b = (c[0] + c[3]) / 2, (c[1] + c[2]) / 2   # ridge ends, along the long axis
-            roof = lay.mesh("Roofs", "roof_slate", cx, cy)
-            ridge = eave + rise
-            A, B, C, D = [P(*p, eave) for p in c]
-            RA, RB = P(*mid_a, ridge), P(*mid_b, ridge)
-            ov = 0.0
-            roof.face([A, B, RB, RA], np.array([*((c[0] + c[1]) / 2 - (mid_a + mid_b) / 2), 2.0]))
-            roof.face([C, D, RA, RB], np.array([*((c[2] + c[3]) / 2 - (mid_a + mid_b) / 2), 2.0]))
-            walls = lay.mesh("Buildings", wall_mat, cx, cy)
-            walls.face([D, A, RA], np.array([*(c[0] - c[1]), 0.0]))   # gable ends
-            walls.face([B, C, RB], np.array([*(c[1] - c[0]), 0.0]))
-            del ov
-        else:
-            eave = top_ground + h
-            roof = lay.mesh("Roofs", "roof_flat", cx, cy)
-            flat = Polygon(ext)
-            if not flat.is_valid:
-                flat = flat.buffer(0)
-            tris = shapely.constrained_delaunay_triangles(flat)
-            for t in getattr(tris, "geoms", []):
-                q = np.asarray(t.exterior.coords)[:3]
-                roof.face([P(*q[0], eave), P(*q[1], eave), P(*q[2], eave)], up_vec())
-        walls = lay.mesh("Buildings", wall_mat, cx, cy)
-        n = len(ext)
+        # road beside it: direction along the road, and which way the road is
+        i_, o_, _ = surface.station_offset(np.array([cx]), np.array([cy]))
+        i_, o_ = int(i_[0]), float(o_[0])
+        road_dir = np.array([self.te[i_], self.tn[i_]])
+        to_road = -np.sign(o_ or 1.0) * np.array([self.le[i_], self.ln[i_]])
+        dist_road = abs(o_) - self.half[i_]
+        shape = st_["roof_shape"]
+        frame = Frame(poly, road_dir if st_["ridge"] == "road" else None)
+        if shape == "mono" and override and override.get("mono_high") in ("front", "back"):
+            # mono-pitch roof: high side towards the road ("front") or away from it ("back")
+            want = to_road if override["mono_high"] == "front" else -to_road
+            if np.dot(frame.v, want) < 0:
+                frame.u, frame.v = -frame.u, -frame.v
+                frame.L, frame.W = frame.L, frame.W
+        W = frame.W if shape != "mono" else frame.W * 2
+        rise = 0.0 if shape == "flat" else min(math.tan(math.radians(st_["pitch_deg"])) * W, 9.0 if st_["kind"] == "church" else 6.0)
+        if shape == "mono":
+            rise = min(rise, 4.0)
+        total = named or st_.get("height_m") or (float(r["height"]) if r.get("height") else None)
+        wall_h = max(total - rise, 2.4) if total else st_["wall_h"]
+        eave = top_ground + wall_h
+        tris, fr = roof_pieces(poly, frame, shape, rise)
+        for t in tris:
+            z = eave + fr(t)
+            lay.look("Roofs", st_["roof"], cx, cy, [P(*t[k], z[k]) for k in range(3)], up_vec(), corners=False)
+        ring = outline_with_breaks(ext, frame, shape)
+        top = eave + fr(ring)
+        n = len(ring)
+        front_look = st_.get("front_look")
+        best = (-2.0, None)
         for k in range(n):
-            a, b = ext[k], ext[(k + 1) % n]
-            if np.linalg.norm(b - a) < 0.05:
+            a, b = ring[k], ring[(k + 1) % n]
+            dv = b - a
+            ln = np.linalg.norm(dv)
+            if ln < 0.05:
                 continue
-            outward = np.array([*(((a + b) / 2) - np.array([cx, cy])), 0.0])
-            walls.face([P(*a, base), P(*b, base), P(*b, eave), P(*a, eave)], outward)
+            outward = np.array([dv[1], -dv[0]]) / ln
+            look = front_look if front_look and np.dot(outward, to_road) > 0.7 else st_["wall"]
+            lay.look("Buildings", look, cx, cy, [P(*a, base), P(*b, base), P(*b, top[(k + 1) % n]), P(*a, top[k])],
+                     np.array([*outward, 0.0]))
+        # ---- details, only where a driver can see them
+        if dist_road > self.c["detail_reach_m"] or front_look:
+            return st_
+        edges = []
+        for k in range(len(ext)):
+            a, b = ext[k], ext[(k + 1) % len(ext)]
+            ln = np.linalg.norm(b - a)
+            if ln >= 2.2:
+                outward = np.array([b[1] - a[1], -(b[0] - a[0])]) / ln
+                edges.append((a, b, ln, outward, float(np.dot(outward, to_road))))
+        if not edges:
+            return st_
+        front = max(edges, key=lambda e_: e_[4] * min(e_[2], 8.0))
+        storeys = max(1, int(st_["storeys"]))
+        sh = st_["storey_h"]
+        win_h, win_w = (2.2, 0.8) if st_["kind"] == "church" else (1.25, 1.0)
+        nwin = 0
+        for a, b, ln, outward, facing in edges:
+            if not st_["windows"] or facing < -0.3 or nwin > 40:
+                continue
+            t_dir = (b - a) / ln
+            count = int(min((ln - 0.8) // 2.6, 6))
+            if count < 1:
+                continue
+            ts = (np.arange(count) + 0.5) / count * ln
+            is_front = a is front[0]
+            for s_ in range(storeys):
+                z0 = top_ground + 0.9 + s_ * sh
+                if s_ == 0 and is_front and st_["shopfront"]:
+                    continue
+                for t in ts:
+                    if s_ == 0 and is_front and st_["door"] and abs(t - ln / 2) < 1.3:
+                        continue
+                    c0 = a + t_dir * t + outward * 0.04
+                    zt_wall = min(eave + float(fr(c0[None])[0]), eave + 50)
+                    if z0 + win_h > zt_wall - 0.25:
+                        continue
+                    p0, p1 = c0 - t_dir * win_w / 2, c0 + t_dir * win_w / 2
+                    lay.look("Buildings", "window", cx, cy, [P(*p0, z0), P(*p1, z0), P(*p1, z0 + win_h), P(*p0, z0 + win_h)],
+                             np.array([*outward, 0.0]))
+                    nwin += 1
+        a, b, ln, outward, facing = front
+        t_dir = (b - a) / ln
+        mid = a + t_dir * ln / 2 + outward * 0.05
+        if st_["door"] and facing > 0:
+            zd = min(float(surface(mid[0], mid[1])[0]), top_ground)
+            p0, p1 = mid - t_dir * 0.5, mid + t_dir * 0.5
+            lay.look("Buildings", st_["door_look"], cx, cy, [P(*p0, zd), P(*p1, zd), P(*p1, zd + 2.1), P(*p0, zd + 2.1)],
+                     np.array([*outward, 0.0]))
+        if st_["shopfront"] and facing > 0 and ln > 3.5:
+            p0, p1 = a + t_dir * 0.4 + outward * 0.05, b - t_dir * 0.4 + outward * 0.05
+            lay.look("Buildings", "shopfront", cx, cy, [P(*p0, top_ground + 0.3), P(*p1, top_ground + 0.3),
+                                                        P(*p1, top_ground + 2.6), P(*p0, top_ground + 2.6)], np.array([*outward, 0.0]))
+        if (st_["shopfront"] or st_["kind"] == "pub") and facing > 0 and ln > 3.5 and wall_h > 3.6:
+            sign = st_.get("sign_look") or ("sign_cream" if st_["kind"] == "shop" else "trim_black")
+            p0, p1 = a + t_dir * 0.3 + outward * 0.07, b - t_dir * 0.3 + outward * 0.07
+            lay.look("Buildings", sign, cx, cy, [P(*p0, top_ground + 2.7), P(*p1, top_ground + 2.7),
+                                                 P(*p1, top_ground + 3.3), P(*p0, top_ground + 3.3)], np.array([*outward, 0.0]))
+        if st_["kind"] == "pub" and facing > 0:
+            # hanging sign on a bracket at one front corner
+            c0 = a + t_dir * 0.6 + outward * 0.9
+            hd = math.atan2(outward[1], outward[0])
+            abox(lay, "Buildings", "trim_black", *(a + t_dir * 0.6 + outward * 0.5), top_ground + 3.4, P, 1.0, 0.06, 0.06, hd)
+            abox(lay, "Buildings", st_.get("sign_look") or "sign_red", *c0, top_ground + 2.5, P, 0.05, 0.75, 0.9, hd)
+        # chimneys on the ridge
+        if st_["chimneys"] and shape in ("gabled", "hipped") and rise > 1.0:
+            k = max(frame.L - frame.W, 0.0) if shape == "hipped" else frame.L
+            for s_ in ([-1, 1] if st_["chimneys"] >= 2 else [1])[: st_["chimneys"]]:
+                at = max(k - 0.6, 0.0) * s_
+                xy = frame.to_world(np.array([at]), np.array([0.0]))[0]
+                if not shapely.contains_xy(poly, xy[0], xy[1]):
+                    continue
+                hd = math.atan2(frame.u[1], frame.u[0])
+                abox(lay, "Roofs", st_["chimney"], xy[0], xy[1], eave + rise - 1.0, P, 0.6, 0.9 if st_["kind"] == "terrace" else 0.6,
+                     1.9, hd)
+        return st_
 
     def _wall(self, lay, d, h, w, mat, surface, P, kind=None):
         z = surface(d[:, 0], d[:, 1])
@@ -681,10 +961,31 @@ class Scenery:
         if len(e) > c["max_trees"]:                    # keep the ones nearest the road
             order = np.argsort(d_edge)[:c["max_trees"]]
             e, n, h = e[order], n[order], h[order]
+        # species: from the map's leaf type where mapped, else by rule from the stretch of course
+        # (config/scenery_style.yaml), height above sea level, woodland or open, town or garden
+        from scipy.ndimage import uniform_filter
+        dense = uniform_filter((H >= c["canopy_tree_min_m"]).astype(np.float32), size=max(3, int(24 / res)))
+        k_, _, _ = surface.station_offset(e, n)
+        fl_ok = np.array([self.flavour(int(i)).get("no_trees_within_m", 0.0) for i in k_])
+        d_e = edge_dist(e, n)
+        keep = d_e > fl_ok
+        e, n, h, k_ = e[keep], n[keep], h[keep], k_[keep]
+        self.stats["trees_dropped_open_moor"] = int((~keep).sum())
         zt = surface(e, n)
-        for x, y, z, hh in zip(e, n, zt, h):
-            self._tree(lay, x, y, z, P, float(hh), float(np.clip(hh * 0.3, 1.5, 5.0)))
+        dn, _ = self._ctree.query(np.c_[e, n])
+        town = np.array([len(x_) >= 10 for x_ in self._ctree.query_ball_point(np.c_[e, n], 60.0)]) if len(e) else np.zeros(0, bool)
+        lt = self._leaf_types(e, n)
+        counts: dict[str, int] = {}
+        for j, (x, y, z, hh) in enumerate(zip(e, n, zt, h)):
+            ctx = dict(height_m=float(hh), elev_m=float(z), leaf_type=lt[j], town=bool(town[j]),
+                       woodland=bool(sample_arr(dense, T, x, y) > 0.55), near_house=bool(dn[j] < 22.0),
+                       flavour=self.flavour(int(k_[j])))
+            sp = choose_species(rng_for((round(x, 1), round(y, 1))), ctx)
+            counts[sp] = counts.get(sp, 0) + 1
+            self._tree(lay, x, y, z, P, float(hh), None, sp)
         self.stats["trees_from_canopy"] = int(len(e))
+        self.stats["tree_species"] = dict(sorted(counts.items(), key=lambda t: -t[1]))
+        self.stats["tree_leaf_type_from_map"] = int(sum(x_ is not None for x_ in lt))
 
         # ---- hedges: per station and side, the first low canopy (hedge height) within a few metres of
         # the road edge; kept where it runs unbroken for canopy_hedge_min_run_m
@@ -777,7 +1078,8 @@ class Scenery:
                     if len(run) * step < self.c["roadside_min_run_m"]:
                         continue
                     k = run[::every]
-                    o = self.half[k] + np.where(self.pav[k, col], self.c["pavement_width_m"] + 0.3, 1.0) + w / 2
+                    gap = np.array([self.flavour(int(i)).get("edge_to_boundary_m", 1.0) for i in k])
+                    o = self.half[k] + np.where(self.pav[k, col], self.c["pavement_width_m"] + 0.3, gap) + w / 2
                     d = np.c_[self.pe[k] + side * self.le[k] * o, self.pn[k] + side * self.ln[k] * o]
                     for p0 in range(0, len(d) - 1, 100):           # pieces of about 200 m, so they cull well
                         self._wall(lay, d[p0:p0 + 101], h, w, mat, surface, P)
@@ -788,29 +1090,90 @@ class Scenery:
         self.stats["roadside_log_runs"] = runs
         self.stats["roadside_log_km"] = round(metres / 1000, 1)
 
-    def _tree(self, lay, x, y, z, P, h=None, rad=None):
+    def _tree(self, lay, x, y, z, P, h=None, rad=None, species=None):
+        """One tree of a species (styles.SPECIES): trunk plus a crown shaped for the species, in the
+        veg_leaf atlas. Crowns are irregular (each ring point jittered) so no two trees match."""
         rng = self.rng
         h = rng.uniform(7, 13) if h is None else h
-        rad = rng.uniform(2.2, 3.6) if rad is None else rad
-        trunk_h = h * rng.uniform(0.25, 0.35)
-        m = lay.mesh("Trees", "tree_trunk", x, y)
-        ang = np.linspace(0, 2 * np.pi, 5)[:-1] + rng.uniform(0, 1)
-        r0 = 0.22
+        sp = SPECIES[species or "sycamore"]
+        rad = (h * sp["rad"] * rng.uniform(0.85, 1.15)) if rad is None or species else rad
+        shape = sp["shape"]
+        cb = z + h * sp["base"]                     # crown base
+        lean = np.zeros(2)
+        if shape == "windswept":                    # bent away from the prevailing south-westerly
+            lean = np.array([0.7, 0.7]) * rad * 0.35
+        # trunk: three sides
+        tr = 0.12 + 0.012 * h
+        ang = np.linspace(0, 2 * np.pi, 4)[:-1] + rng.uniform(0, 1)
+        top_tr = z + (h * 0.92 if shape in ("palm", "cone") else max(h * sp["base"] + 0.6, 1.5))
         for a0, a1 in zip(ang, np.roll(ang, -1)):
-            p0, p1 = np.array([math.cos(a0), math.sin(a0)]) * r0, np.array([math.cos(a1), math.sin(a1)]) * r0
-            m.face([P(x + p0[0], y + p0[1], z - 0.3), P(x + p1[0], y + p1[1], z - 0.3),
-                    P(x + p1[0], y + p1[1], z + trunk_h + 0.5), P(x + p0[0], y + p0[1], z + trunk_h + 0.5)],
-                   np.array([*(p0 + p1), 0.0]))
-        c = lay.mesh("Trees", "tree_crown", x, y)
-        ang = np.linspace(0, 2 * np.pi, 7)[:-1] + rng.uniform(0, 1)
-        belly = z + trunk_h + (h - trunk_h) * 0.35
-        bot, top = P(x, y, z + trunk_h), P(x, y, z + h)
-        ring = [P(x + math.cos(a) * rad, y + math.sin(a) * rad, belly) for a in ang]
-        for k in range(len(ring)):
-            a, b = ring[k], ring[(k + 1) % len(ring)]
-            out = (a + b) / 2 - P(x, y, belly)
-            c.face([a, b, top], out + np.array([0, 0, rad]))
-            c.face([b, a, bot], out - np.array([0, 0, rad]))
+            p0, p1 = np.array([math.cos(a0), math.sin(a0)]) * tr, np.array([math.cos(a1), math.sin(a1)]) * tr
+            q0, q1 = p0 * 0.6 + lean * 0.5, p1 * 0.6 + lean * 0.5
+            lay.look("Trees", sp["bark"], x, y, [P(x + p0[0], y + p0[1], z - 0.3), P(x + p1[0], y + p1[1], z - 0.3),
+                                                 P(x + q1[0], y + q1[1], top_tr), P(x + q0[0], y + q0[1], top_tr)],
+                     np.array([*(p0 + p1), 0.0]), corners=False)
+        leaf = sp["leaf"]
+        cx, cy = x + lean[0], y + lean[1]
+
+        def ring(zr, r_, n, jit=0.18):
+            aa = np.linspace(0, 2 * np.pi, n + 1)[:-1] + rng.uniform(0, 1)
+            rr = r_ * rng.uniform(1 - jit, 1 + jit, n)
+            return [P(cx + math.cos(t) * q, cy + math.sin(t) * q, zr + rng.uniform(-0.15, 0.15) * r_) for t, q in zip(aa, rr)]
+
+        def fan(apex, rg, up):
+            for k in range(len(rg)):
+                a_, b_ = rg[k], rg[(k + 1) % len(rg)]
+                out = (a_ + b_) / 2 - apex
+                lay.look("Trees", leaf, x, y, [a_, b_, apex], out + np.array([0, 0, rad if up else -rad]), corners=False)
+
+        def band(r1, r2):
+            for k in range(len(r1)):
+                a_, b_, c_, d_ = r1[k], r1[(k + 1) % len(r1)], r2[(k + 1) % len(r2)], r2[k]
+                out = (a_ + b_ + c_ + d_) / 4 - P(cx, cy, 0.0)
+                out[2] = 0.0
+                lay.look("Trees", leaf, x, y, [a_, b_, c_, d_], out, corners=False)
+        top = z + h
+        if shape in ("round", "oval", "windswept", "umbrella"):
+            if shape == "windswept":
+                top = cb + (top - cb) * 0.7
+            if shape == "umbrella":
+                cb = z + h * 0.6
+            span = top - cb
+            r1 = ring(cb + span * 0.35, rad, 6)
+            r2 = ring(cb + span * 0.72, rad * (0.8 if shape != "oval" else 0.85), 6)
+            fan(P(cx, cy, cb), r1, False)
+            band(r1, r2)
+            fan(P(cx, cy, top), r2, True)
+        elif shape == "cone":
+            r1 = ring(cb, rad, 6, 0.1)
+            fan(P(cx, cy, z + h * 0.68), r1, True)
+            fan(P(cx, cy, cb + 0.3), r1, False)
+            r2 = ring(z + h * 0.5, rad * 0.62, 6, 0.1)
+            fan(P(cx, cy, top), r2, True)
+        elif shape == "palm":
+            n = 7
+            for k in range(n):
+                t = 2 * np.pi * k / n + rng.uniform(0, 0.5)
+                d = np.array([math.cos(t), math.sin(t)])
+                tip = P(cx + d[0] * rad * 1.6, cy + d[1] * rad * 1.6, top - rad * 0.5 + rng.uniform(-0.3, 0.6))
+                side = np.array([-d[1], d[0]]) * 0.12
+                base_a, base_b = P(cx + side[0], cy + side[1], top), P(cx - side[0], cy - side[1], top)
+                lay.look("Trees", leaf, x, y, [base_a, base_b, tip], np.array([0, 0, 1.0]), corners=False)
+                lay.look("Trees", leaf, x, y, [base_b, base_a, tip], np.array([0, 0, -1.0]), corners=False)
+
+    def _clump(self, lay, x, y, z, P, h, r, look):
+        """A low shrub clump (gorse, heather, bracken): a five-sided dome."""
+        rng = self.rng
+        aa = np.linspace(0, 2 * np.pi, 6)[:-1] + rng.uniform(0, 1)
+        rg = [P(x + math.cos(t) * r * rng.uniform(0.8, 1.2), y + math.sin(t) * r * rng.uniform(0.8, 1.2), z + h * 0.45) for t in aa]
+        base = [P(x + math.cos(t) * r * 0.9, y + math.sin(t) * r * 0.9, z - 0.1) for t in aa]
+        apex = P(x, y, z + h)
+        for k in range(5):
+            a_, b_ = rg[k], rg[(k + 1) % 5]
+            out = (a_ + b_) / 2 - apex
+            lay.look("Shrubs", look, x, y, [a_, b_, apex], out + np.array([0, 0, r]), corners=False)
+            lay.look("Shrubs", look, x, y, [base[k], base[(k + 1) % 5], b_, a_], np.array([*(((a_ + b_) / 2 - apex)[:2]), 0.0]),
+                     corners=False)
 
     def _side_roads(self, lay, surface, P):
         reach = self.c["side_road_m"]
@@ -897,6 +1260,13 @@ def edge_dist(surface, half, d):
     return np.abs(o) - half[i]
 
 
+def sample_arr(A, T, e, n):
+    res = T.a
+    col = int(np.clip((e - T.c) / res, 0, A.shape[1] - 1))
+    row = int(np.clip((T.f - n) / res, 0, A.shape[0] - 1))
+    return A[row, col]
+
+
 def _runs(mask):
     idx = np.where(mask)[0]
     if not len(idx):
@@ -924,6 +1294,18 @@ def _box(lay, x, y, z, P, sx, sy, sz, heading, mat, kind="Furniture"):
         a, b = corners[k], corners[(k + 1) % 4]
         m.face([P(*a, z), P(*b, z), P(*b, z + sz), P(*a, z + sz)], np.array([*((a + b) / 2 - [x, y]), 0.0]))
     m.face([P(*p, z + sz) for p in corners], up_vec())
+
+
+def abox(lay, kind, look, x, y, z, P, sx, sy, sz, heading, top=True):
+    """A box in an atlas look: sx along `heading`, sy across, sz up from z."""
+    c, s = math.cos(heading), math.sin(heading)
+    ax, ay = np.array([c, s]) * sx / 2, np.array([-s, c]) * sy / 2
+    corners = [np.array([x, y]) + u * ax + v * ay for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    for k in range(4):
+        a, b = corners[k], corners[(k + 1) % 4]
+        lay.look(kind, look, x, y, [P(*a, z), P(*b, z), P(*b, z + sz), P(*a, z + sz)], np.array([*((a + b) / 2 - [x, y]), 0.0]))
+    if top:
+        lay.look(kind, look, x, y, [P(*p, z + sz) for p in corners], up_vec(), corners=False)
 
 
 def _bus_stop(sc, lay, x, y, z, i, side, P):
@@ -961,13 +1343,14 @@ DEFAULTS = dict(
     pavement_width_m=2.0, kerb_m=0.05, kerb_height_m=0.12, pavement_building_m=20, pavement_window_m=100,
     pavement_min_hits=3, roof_pitch_deg=35, centre_dash_m=3.0, centre_gap_m=6.0,
     use_canopy=True, use_roadside_log=True, race_day=True, roadside_min_run_m=10.0, canopy_tree_min_m=5.0, canopy_tree_spacing_m=7.5, canopy_hedge_min_m=1.0, canopy_hedge_max_m=4.0,
-    canopy_hedge_reach_m=6.0, canopy_hedge_min_run_m=20.0,
+    canopy_hedge_reach_m=6.0, canopy_hedge_min_run_m=20.0, detail_reach_m=70.0, water_reach_m=150.0,
 )
 
 
 def write_obj(path: Path, lay: Layer, colours: dict):
     mtl = path.with_suffix(".mtl")
-    used = sorted({m for (_, m) in lay.parts})
+    colours = {**atlas_colours(), **colours}
+    used = sorted({m.split("#")[0] for (_, m) in lay.parts})
     with mtl.open("w") as f:
         for m in used:
             r, g, b = colours.get(m, (0.8, 0.0, 0.8))
@@ -982,14 +1365,16 @@ def write_obj(path: Path, lay: Layer, colours: dict):
         for (name, mat), mesh in sorted(lay.parts.items()):
             if not mesh.f:
                 continue
-            oname = f"{name}_{mat}"
+            oname = f"{name}_{mat.replace('#', '_')}"
             names.append(oname)
             f.write(f"o {oname}\n")
             for x, y, z in mesh.v:
                 f.write(f"v {x:.3f} {z:.3f} {-y:.3f}\n")
-            f.write(f"usemtl {mat}\ns off\n")
+            for u, v in mesh.vt:
+                f.write(f"vt {u:.4f} {v:.4f}\n")
+            f.write(f"usemtl {mat.split('#')[0]}\ns off\n")
             for face in mesh.f:
-                f.write("f " + " ".join(str(i + base) for i in face) + "\n")
+                f.write("f " + " ".join(f"{i + base}/{i + base}" for i in face) + "\n")
             base += len(mesh.v)
             nf += len(mesh.f)
     return names, nf

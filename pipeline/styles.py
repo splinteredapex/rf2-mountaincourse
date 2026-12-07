@@ -1,0 +1,420 @@
+"""Looks for the scenery layer: texture atlases, building styles, roof shapes and tree species.
+
+Every building and tree gets a look that is either read from the map (class, roof shape, roof and wall
+material or colour, floors, leaf type) or chosen by rule from where it stands (town or country, height
+above sea level, land use, the business inside it, whether it shares walls with its neighbours). Rules are
+estimates of what is typical on the Isle of Man; the choice for one building is stable from build to build
+(seeded by its map id), so a building does not change colour when the course is rebuilt.
+
+Colours live in three atlases (bld_wall, bld_roof, veg_leaf): one material each, one 64 px cell per look,
+so thousands of different-looking buildings cost three materials, not thirty. Today each cell is a flat
+colour; a real texture can be painted into the same cell later without touching the geometry.
+"""
+from __future__ import annotations
+import hashlib
+import math
+from pathlib import Path
+import numpy as np
+import shapely
+from shapely.geometry import LineString, Polygon
+
+# ---------------------------------------------------------------------- atlases
+GRID = 8                     # cells per side; 8 x 8 = 64 looks per atlas
+CELL_PX = 64
+
+ATLAS = {
+    "bld_wall": [
+        ("render_white", (0.92, 0.91, 0.88)), ("render_cream", (0.90, 0.85, 0.72)),
+        ("render_magnolia", (0.93, 0.88, 0.80)), ("pebbledash_grey", (0.68, 0.67, 0.63)),
+        ("pebbledash_buff", (0.78, 0.72, 0.60)), ("pastel_blue", (0.70, 0.80, 0.86)),
+        ("pastel_pink", (0.90, 0.76, 0.74)), ("pastel_yellow", (0.93, 0.87, 0.60)),
+        ("pastel_green", (0.74, 0.84, 0.72)), ("stone_manx", (0.52, 0.50, 0.46)),
+        ("stone_warm", (0.60, 0.54, 0.46)), ("sandstone_red", (0.62, 0.40, 0.32)),
+        ("brick_red", (0.58, 0.30, 0.24)), ("brick_buff", (0.76, 0.64, 0.48)),
+        ("cladding_grey", (0.60, 0.62, 0.64)), ("cladding_green", (0.34, 0.44, 0.36)),
+        ("cladding_cream", (0.82, 0.80, 0.72)), ("timber_dark", (0.30, 0.24, 0.18)),
+        ("concrete", (0.66, 0.66, 0.64)), ("window", (0.10, 0.12, 0.15)), ("shopfront", (0.16, 0.20, 0.24)),
+        ("door", (0.25, 0.18, 0.14)), ("door_green", (0.12, 0.30, 0.20)), ("door_red", (0.55, 0.10, 0.10)),
+        ("trim_black", (0.08, 0.08, 0.08)), ("sign_red", (0.60, 0.10, 0.10)), ("sign_green", (0.10, 0.35, 0.20)),
+        ("sign_blue", (0.10, 0.20, 0.45)), ("sign_cream", (0.90, 0.86, 0.70)),
+        ("chimney_stone", (0.48, 0.45, 0.42)), ("chimney_brick", (0.55, 0.32, 0.26)),
+        ("chimney_render", (0.85, 0.84, 0.80)), ("steel_white", (0.88, 0.88, 0.88)),
+        ("steel_grey", (0.45, 0.47, 0.50)), ("banner_yellow", (0.95, 0.80, 0.10)),
+        ("bridge_stone", (0.55, 0.53, 0.48)), ("memorial_granite", (0.62, 0.60, 0.58)),
+        ("seat_blue", (0.15, 0.30, 0.60)), ("tram_rail", (0.35, 0.33, 0.32)), ("ballast", (0.42, 0.40, 0.38)),
+        ("pole_wood", (0.36, 0.28, 0.20)), ("render_black_white", (0.95, 0.95, 0.95)),
+    ],
+    "bld_roof": [
+        ("slate_grey", (0.30, 0.32, 0.36)), ("slate_dark", (0.22, 0.23, 0.26)), ("slate_blue", (0.28, 0.32, 0.38)),
+        ("tile_red", (0.55, 0.28, 0.22)), ("tile_brown", (0.40, 0.30, 0.25)), ("tile_grey", (0.38, 0.38, 0.38)),
+        ("metal_grey", (0.56, 0.58, 0.60)), ("metal_green", (0.25, 0.38, 0.28)), ("metal_red", (0.50, 0.18, 0.15)),
+        ("felt_dark", (0.20, 0.20, 0.21)), ("flat_grey", (0.45, 0.45, 0.44)), ("thatch", (0.62, 0.52, 0.32)),
+        ("copper_green", (0.35, 0.55, 0.48)), ("glass", (0.45, 0.55, 0.60)), ("lead_grey", (0.40, 0.42, 0.44)),
+    ],
+    "veg_leaf": [
+        ("oak", (0.20, 0.33, 0.14)), ("ash", (0.27, 0.38, 0.17)), ("sycamore", (0.18, 0.35, 0.15)),
+        ("beech", (0.22, 0.38, 0.13)), ("lime", (0.26, 0.40, 0.18)), ("cherry", (0.25, 0.30, 0.16)),
+        ("birch", (0.36, 0.46, 0.20)), ("hawthorn", (0.24, 0.32, 0.15)), ("holly", (0.10, 0.22, 0.10)),
+        ("spruce", (0.09, 0.19, 0.12)), ("larch", (0.32, 0.43, 0.18)), ("pine", (0.14, 0.24, 0.13)),
+        ("leylandii", (0.12, 0.24, 0.12)), ("cordyline", (0.36, 0.42, 0.22)), ("gorse", (0.22, 0.30, 0.12)),
+        ("gorse_flower", (0.66, 0.60, 0.16)), ("heather", (0.36, 0.28, 0.30)), ("fuchsia", (0.30, 0.36, 0.18)), ("copper_beech", (0.32, 0.17, 0.17)), ("bracken", (0.40, 0.45, 0.20)),
+        ("bark_brown", (0.30, 0.23, 0.16)), ("bark_grey", (0.42, 0.40, 0.36)), ("bark_silver", (0.80, 0.78, 0.74)),
+        ("bark_red", (0.45, 0.28, 0.20)), ("bark_palm", (0.40, 0.34, 0.26)),
+    ],
+}
+CELLS = {name: (atlas, i) for atlas, cells in ATLAS.items() for i, (name, _) in enumerate(cells)}
+
+
+def cell_uv(look: str, corners: bool, n: int):
+    """UVs for a face of n points in the atlas cell of `look`: the cell's corners for a quad (so a texture
+    painted into the cell later maps once across the face), else the cell centre."""
+    _, i = CELLS[look]
+    c, r = i % GRID, i // GRID
+    u0, u1 = (c + 0.03) / GRID, (c + 0.97) / GRID
+    v1, v0 = 1 - (r + 0.03) / GRID, 1 - (r + 0.97) / GRID
+    if corners and n == 4:
+        return [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+    return [((u0 + u1) / 2, (v0 + v1) / 2)] * n
+
+
+def atlas_colours():
+    """Material -> mean colour, for the .mtl Kd (preview only)."""
+    return {a: tuple(float(x) for x in np.mean([c for _, c in cells], axis=0)) for a, cells in ATLAS.items()}
+
+
+def write_atlases(folder: Path):
+    """One 512 x 512 TGA per atlas (what the game loads) plus a PNG of each for people to look at."""
+    folder.mkdir(parents=True, exist_ok=True)
+    out = []
+    for name, cells in ATLAS.items():
+        img = np.full((GRID * CELL_PX, GRID * CELL_PX, 3), 255, np.uint8)
+        for i, (_, rgb) in enumerate(cells):
+            r, c = divmod(i, GRID)
+            img[r * CELL_PX:(r + 1) * CELL_PX, c * CELL_PX:(c + 1) * CELL_PX] = np.round(np.array(rgb) * 255)
+        size = img.shape[0]
+        head = bytes([0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, size & 255, size >> 8, size & 255, size >> 8, 24, 0])
+        (folder / f"{name}.tga").write_bytes(head + np.flipud(img)[:, :, ::-1].tobytes())   # bottom-up, BGR
+        try:
+            import matplotlib.image as mpimg
+            mpimg.imsave(folder / f"{name}.png", img)
+        except Exception:
+            pass
+        out.append(name)
+    return out
+
+
+# ---------------------------------------------------------------------- picking
+def rng_for(key) -> np.random.Generator:
+    h = hashlib.sha1(str(key).encode()).digest()
+    return np.random.default_rng(int.from_bytes(h[:8], "little"))
+
+
+def pick(rng, table: dict):
+    keys = list(table)
+    p = np.array([table[k] for k in keys], float)
+    return keys[int(rng.choice(len(keys), p=p / p.sum()))]
+
+
+HEX_WALL = {"#FFFFFF": "render_white", "#E1C1C1": "pastel_pink", "#778899": "pebbledash_grey"}
+ROOF_MATERIAL = {"slate": "slate_grey", "roof_tiles": "tile_red", "thatch": "thatch", "metal": "metal_grey",
+                 "concrete": "flat_grey", "glass": "glass", "copper": "copper_green", "tar_paper": "felt_dark"}
+FACADE_MATERIAL = {"brick": "brick_red", "stone": "stone_manx", "plaster": "render_white", "wood": "timber_dark",
+                   "concrete": "concrete", "metal": "cladding_grey", "glass": "shopfront"}
+
+
+def nearest_hex(hexcol: str, atlas: str):
+    try:
+        rgb = np.array([int(hexcol[i:i + 2], 16) for i in (1, 3, 5)]) / 255
+    except (ValueError, TypeError):
+        return None
+    names = [(n, np.array(c)) for n, c in ATLAS[atlas] if n not in ("window", "shopfront", "door", "trim_black")]
+    return min(names, key=lambda t: np.linalg.norm(t[1] - rgb))[0]
+
+
+SHOP_CATEGORIES = ("store", "shop", "restaurant", "cafe", "eatery", "pharmacy", "bank", "salon", "beauty",
+                   "barber", "service", "office", "dealer", "coffee", "takeaway", "bakery", "butcher")
+PUB_CATEGORIES = ("bar", "pub", "hotel", "lodging", "inn")
+
+
+def building_style(b: dict) -> dict:
+    """b: facts about one building (see Scenery._building_facts). Returns the style dict used to build it.
+
+    Keys returned: kind, storeys, wall_h (ground to eaves), roof_shape (gabled/hipped/flat/mono/pyramid),
+    pitch_deg, wall, roof, chimneys, windows, door, ridge ('long' or 'road'), shopfront, sign,
+    and `source`: which parts came from the map ('map:...') and which were chosen by rule."""
+    rng = rng_for(b["id"])
+    cls, area, poi = b["cls"], b["area"], b.get("poi") or ""
+    town, urban, shared = b["density"] >= 10, b["density"] >= 28, b["shared"]
+    rect = b["rect_fill"] > 0.82
+    src = []
+    # ---- kind
+    if cls in ("church", "chapel", "cathedral") or b.get("subtype") == "religious":
+        kind = "church"
+    elif cls in ("industrial", "warehouse", "manufacture") or b["landuse"] in ("industrial", "depot") \
+            or (area > 700 and not poi):
+        kind = "industrial"
+    elif cls in ("barn", "farm_auxiliary", "stable", "cowshed", "agricultural") or b["landuse"] == "farmyard" \
+            or (not town and area > 140 and b["aspect"] > 1.9 and not shared):
+        kind = "barn"
+    elif cls in ("garage", "garages", "shed", "hut", "carport", "roof", "shelter", "greenhouse") \
+            or area < 16 or (area < 36 and not shared and not poi):
+        kind = "outbuilding"
+    elif any(k in poi for k in PUB_CATEGORIES):
+        kind = "pub"
+    elif any(k in poi for k in SHOP_CATEGORIES) or cls in ("retail", "commercial", "supermarket", "office"):
+        kind = "shop"
+    elif shared >= 2 or cls == "terrace":
+        kind = "terrace"
+    elif shared == 1 or cls == "semidetached_house":
+        kind = "semi"
+    elif not town and area < 90:
+        kind = "cottage"
+    elif cls == "apartments" or (area > 300 and town):
+        kind = "apartments"
+    else:
+        kind = "detached"
+    if cls:
+        src.append(f"map:class={cls}")
+    if poi:
+        src.append(f"map:poi={poi}")
+
+    # ---- storeys and height
+    bung = (b.get("flavour") or {}).get("bungalow_share", 0.3)
+    storeys = {"terrace": 3 if urban and rng.random() < 0.45 else 2, "semi": 2, "detached": 1 if rng.random() < bung else 2,
+               "cottage": 1.5, "pub": 2 if not urban else 3, "shop": 2 if not urban else 3, "apartments": 3,
+               "church": 1, "industrial": 1, "barn": 1, "outbuilding": 1}[kind]
+    if b.get("num_floors"):
+        storeys = int(b["num_floors"])
+        src.append("map:floors")
+    storey_h = 2.8
+    wall_h = {"church": 7.0, "industrial": 6.5 + rng.uniform(-1, 1.5), "barn": 4.5 + rng.uniform(-0.5, 1.0),
+              "outbuilding": 2.4 + rng.uniform(0, 0.4)}.get(kind, storeys * storey_h + 0.3)
+
+    # ---- roof shape
+    if b.get("roof_shape") in ("gabled", "hipped", "flat", "pyramidal", "skillion", "half-hipped"):
+        roof_shape = {"pyramidal": "pyramid", "skillion": "mono", "half-hipped": "hipped"}.get(b["roof_shape"], b["roof_shape"])
+        src.append("map:roof_shape")
+    elif not (b["rect_fill"] > 0.6) or area > 2500:
+        roof_shape = "flat"
+    elif kind == "outbuilding":
+        roof_shape = "mono" if rng.random() < 0.4 else ("flat" if rng.random() < 0.5 else "gabled")
+    elif kind in ("detached",):
+        roof_shape = "hipped" if rng.random() < 0.45 else "gabled"
+    elif kind == "semi":
+        roof_shape = "hipped" if rng.random() < 0.3 else "gabled"
+    elif kind == "apartments":
+        roof_shape = "hipped" if rng.random() < 0.5 else "gabled"
+    elif kind == "shop" and urban:
+        roof_shape = "gabled" if rng.random() < 0.6 else "flat"
+    else:
+        roof_shape = "gabled"
+    if roof_shape == "hipped" and b["aspect"] < 1.15:
+        roof_shape = "pyramid"
+    pitch = {"church": 48, "cottage": 40, "barn": 15, "industrial": 8, "outbuilding": 12}.get(kind, 35 + rng.uniform(-4, 5))
+
+    # ---- wall look
+    if kind in ("industrial",):
+        wall = pick(rng, {"cladding_grey": 5, "cladding_green": 2, "cladding_cream": 2, "concrete": 1})
+    elif kind == "barn":
+        wall = pick(rng, {"stone_manx": 4, "cladding_green": 2, "cladding_grey": 2, "render_white": 1, "timber_dark": 1})
+    elif kind == "outbuilding":
+        wall = pick(rng, {"render_white": 2, "pebbledash_grey": 2, "timber_dark": 2, "stone_manx": 2, "concrete": 1})
+    elif kind == "church":
+        wall = pick(rng, {"stone_manx": 6, "stone_warm": 2, "sandstone_red": 1, "render_white": 1})
+    elif kind == "cottage":
+        wall = pick(rng, {"render_white": 6, "render_cream": 2, "stone_manx": 2})
+    elif kind in ("terrace", "shop", "pub") and town:
+        wall = pick(rng, {"render_white": 4, "render_cream": 3, "render_magnolia": 2, "pastel_blue": 1, "pastel_pink": 1,
+                          "pastel_yellow": 1, "pastel_green": 1, "pebbledash_grey": 2, "brick_red": 1, "stone_manx": 1})
+    else:
+        wall = pick(rng, {"render_white": 4, "render_cream": 3, "pebbledash_grey": 2, "pebbledash_buff": 2,
+                          "render_magnolia": 2, "brick_buff": 1, "brick_red": 1, "stone_manx": 1})
+    if b.get("facade_color") and nearest_hex(b["facade_color"], "bld_wall"):
+        wall = HEX_WALL.get(b["facade_color"].upper()) or nearest_hex(b["facade_color"], "bld_wall")
+        src.append("map:facade_colour")
+    elif b.get("facade_material") in FACADE_MATERIAL:
+        wall = FACADE_MATERIAL[b["facade_material"]]
+        src.append("map:facade_material")
+
+    # ---- roof look
+    if roof_shape == "flat":
+        roof = pick(rng, {"felt_dark": 3, "flat_grey": 2})
+    elif kind in ("industrial", "barn"):
+        roof = pick(rng, {"metal_grey": 5, "metal_green": 2, "metal_red": 1})
+    elif kind == "outbuilding":
+        roof = pick(rng, {"felt_dark": 2, "metal_grey": 1, "slate_grey": 2})
+    elif kind in ("cottage", "church", "terrace", "pub"):
+        roof = pick(rng, {"slate_grey": 6, "slate_dark": 2, "slate_blue": 2})
+    else:
+        roof = pick(rng, {"slate_grey": 4, "slate_dark": 1, "tile_grey": 2, "tile_brown": 2, "tile_red": 1})
+    if b.get("roof_color") and nearest_hex(b["roof_color"], "bld_roof"):
+        roof = nearest_hex(b["roof_color"], "bld_roof")
+        src.append("map:roof_colour")
+    elif b.get("roof_material") in ROOF_MATERIAL:
+        roof = ROOF_MATERIAL[b["roof_material"]]
+        src.append("map:roof_material")
+
+    homes = kind in ("terrace", "semi", "detached", "cottage", "pub", "shop", "apartments")
+    fl = b.get("flavour") or {}
+    if homes and "map:facade" not in ";".join(src) and fl.get("walls"):
+        wall = pick(rng, fl["walls"])
+    if homes and "map:roof_" not in ";".join(src) and fl.get("roofs") and roof_shape != "flat":
+        roof = pick(rng, fl["roofs"])
+    chim = "chimney_stone" if wall.startswith("stone") else ("chimney_brick" if wall.startswith("brick") else "chimney_render")
+    return dict(kind=kind, storeys=storeys, storey_h=storey_h, wall_h=wall_h, roof_shape=roof_shape, pitch_deg=pitch,
+                wall=wall, roof=roof, chimneys=2 if kind in ("terrace", "cottage", "pub") else (1 if homes else 0),
+                chimney=chim, windows=homes or kind == "church", door=homes,
+                door_look=pick(rng, {"door": 3, "door_green": 1, "door_red": 1, "render_white": 1}),
+                ridge="road" if kind in ("terrace", "shop", "pub") else "long",
+                shopfront=kind == "shop" and town, sign=None, source=";".join(src) or "rule")
+
+
+# ---------------------------------------------------------------------- roofs on any footprint
+def roof_function(shape, L, W, rise):
+    """Height above the eaves at local (a, b): a along the ridge, b across it; L, W half extents."""
+    k = max(L - W, 0.0)
+    if shape == "gabled":
+        return lambda a, b: rise * np.clip(1 - np.abs(b) / W, 0, 1)
+    if shape in ("hipped", "pyramid"):
+        return lambda a, b: rise * np.clip(np.minimum(1 - np.abs(b) / W, (L - np.abs(a)) / W), 0, 1)
+    if shape == "mono":
+        return lambda a, b: rise * np.clip((b + W) / (2 * W), 0, 1)
+    return lambda a, b: np.zeros_like(np.asarray(a, float))
+
+
+def roof_regions(shape, L, W):
+    """Pieces (in local a, b) over which the roof is one plane."""
+    big = 4 * (L + W) + 10
+    k = max(L - W, 0.0)
+    if shape == "gabled":
+        return [Polygon([(-big, 0), (big, 0), (big, big), (-big, big)]), Polygon([(-big, 0), (big, 0), (big, -big), (-big, -big)])]
+    if shape in ("hipped", "pyramid"):
+        return [Polygon([(-k, 0), (k, 0), (k + big, big), (-k - big, big)]),
+                Polygon([(-k, 0), (k, 0), (k + big, -big), (-k - big, -big)]),
+                Polygon([(k, 0), (k + big, big), (k + big, -big)]),
+                Polygon([(-k, 0), (-k - big, big), (-k - big, -big)])]
+    return [Polygon([(-big, -big), (big, -big), (big, big), (-big, big)])]
+
+
+def roof_breaks(shape, L, W):
+    """Lines (in local a, b) where the roof bends; wall tops need a vertex where the outline crosses them."""
+    big = 4 * (L + W) + 10
+    k = max(L - W, 0.0)
+    if shape == "gabled":
+        return [LineString([(-big, 0), (big, 0)])]
+    if shape in ("hipped", "pyramid"):
+        return [LineString([(-k, 0), (k, 0)]), LineString([(k, 0), (k + big, big)]), LineString([(k, 0), (k + big, -big)]),
+                LineString([(-k, 0), (-k - big, big)]), LineString([(-k, 0), (-k - big, -big)])]
+    return []
+
+
+class Frame:
+    """Local axes of a footprint: u along the ridge, v across it, origin at the footprint's middle."""
+
+    def __init__(self, poly: Polygon, ridge_dir=None):
+        if ridge_dir is None:
+            c = np.asarray(poly.minimum_rotated_rectangle.exterior.coords)[:4]
+            e1, e2 = c[1] - c[0], c[2] - c[1]
+            ridge_dir = e1 if np.linalg.norm(e1) >= np.linalg.norm(e2) else e2
+        u = np.asarray(ridge_dir, float)
+        self.u = u / np.linalg.norm(u)
+        self.v = np.array([-self.u[1], self.u[0]])
+        xy = np.asarray(poly.exterior.coords)[:, :2]
+        a, b = (xy - xy.mean(0)) @ self.u, (xy - xy.mean(0)) @ self.v
+        self.o = xy.mean(0) + self.u * (a.max() + a.min()) / 2 + self.v * (b.max() + b.min()) / 2
+        a, b = (xy - self.o) @ self.u, (xy - self.o) @ self.v
+        self.L, self.W = max((a.max() - a.min()) / 2, 0.5), max((b.max() - b.min()) / 2, 0.5)
+
+    def to_local(self, xy):
+        xy = np.atleast_2d(xy)
+        return (xy - self.o) @ self.u, (xy - self.o) @ self.v
+
+    def to_world(self, a, b):
+        return self.o + np.outer(a, self.u) + np.outer(b, self.v)
+
+
+def roof_pieces(poly: Polygon, frame: Frame, shape: str, rise: float):
+    """Triangles of the roof over `poly`: list of (3, 2) world xy arrays and the height function."""
+    f = roof_function(shape, frame.L, frame.W, rise)
+    tris = []
+    for reg in roof_regions(shape, frame.L, frame.W):
+        wreg = Polygon(frame.to_world(*np.asarray(reg.exterior.coords).T))
+        piece = poly.intersection(wreg)
+        for pp in getattr(piece, "geoms", [piece]):
+            if pp.geom_type != "Polygon" or pp.area < 0.01:
+                continue
+            for t in getattr(shapely.constrained_delaunay_triangles(pp), "geoms", []):
+                tris.append(np.asarray(t.exterior.coords)[:3, :2])
+    return tris, (lambda xy: f(*frame.to_local(xy)))
+
+
+def outline_with_breaks(ring: np.ndarray, frame: Frame, shape: str) -> np.ndarray:
+    """The footprint outline with a vertex added wherever it crosses a ridge or hip line."""
+    breaks = roof_breaks(shape, frame.L, frame.W)
+    if not breaks:
+        return ring
+    wb = [LineString(frame.to_world(*np.asarray(l_.coords).T)) for l_ in breaks]
+    out = []
+    n = len(ring)
+    for k in range(n):
+        a, b = ring[k], ring[(k + 1) % n]
+        out.append(a)
+        seg = LineString([a, b])
+        ts = []
+        for l_ in wb:
+            x = seg.intersection(l_)
+            for p in getattr(x, "geoms", [x]):
+                if p.geom_type == "Point":
+                    t = np.dot(np.array([p.x, p.y]) - a, b - a) / max(np.dot(b - a, b - a), 1e-9)
+                    if 1e-4 < t < 1 - 1e-4:
+                        ts.append(t)
+        for t in sorted(ts):
+            out.append(a + (b - a) * t)
+    return np.array(out)
+
+
+# ---------------------------------------------------------------------- trees
+SPECIES = {   # crown: shape, height of crown base as a share of the height, crown radius as a share of the height
+    "oak":       dict(shape="round", base=0.30, rad=0.42, leaf="oak", bark="bark_brown"),
+    "ash":       dict(shape="round", base=0.38, rad=0.32, leaf="ash", bark="bark_grey"),
+    "sycamore":  dict(shape="round", base=0.30, rad=0.38, leaf="sycamore", bark="bark_grey"),
+    "beech":     dict(shape="round", base=0.28, rad=0.40, leaf="beech", bark="bark_grey"),
+    "copper_beech": dict(shape="round", base=0.28, rad=0.40, leaf="copper_beech", bark="bark_grey"),
+    "lime":      dict(shape="oval", base=0.25, rad=0.26, leaf="lime", bark="bark_brown"),
+    "cherry":    dict(shape="round", base=0.35, rad=0.40, leaf="cherry", bark="bark_red"),
+    "birch":     dict(shape="oval", base=0.35, rad=0.22, leaf="birch", bark="bark_silver"),
+    "hawthorn":  dict(shape="windswept", base=0.30, rad=0.45, leaf="hawthorn", bark="bark_brown"),
+    "spruce":    dict(shape="cone", base=0.10, rad=0.17, leaf="spruce", bark="bark_brown"),
+    "larch":     dict(shape="cone", base=0.20, rad=0.20, leaf="larch", bark="bark_brown"),
+    "pine":      dict(shape="umbrella", base=0.55, rad=0.25, leaf="pine", bark="bark_red"),
+    "leylandii": dict(shape="cone", base=0.03, rad=0.20, leaf="leylandii", bark="bark_brown"),
+    "cordyline": dict(shape="palm", base=0.70, rad=0.30, leaf="cordyline", bark="bark_palm"),
+}
+
+
+def choose_species(rng, ctx: dict) -> str:
+    """ctx: height_m, elev_m, leaf_type (map, may be None), town (bool), woodland (bool, inside a block of
+    canopy), near_house (bool), flavour (config/scenery_style.yaml section)."""
+    h, elev = ctx["height_m"], ctx["elev_m"]
+    lt = ctx.get("leaf_type")
+    fl = ctx.get("flavour") or {}
+    mix = fl.get("trees") or {"sycamore": 4, "ash": 4, "beech": 2, "oak": 1}
+    if lt == "needleleaved":
+        return pick(rng, {"spruce": 5, "larch": 2, "pine": 2})
+    if ctx.get("town") or ctx.get("near_house"):
+        if ctx.get("near_house") and h < 8 and rng.random() < fl.get("palm_share", 0.05) * 2:
+            return "cordyline"            # the "Manx palm": common in gardens, most of all in Ramsey and Douglas
+        if ctx.get("near_house") and rng.random() < 0.12:
+            return "leylandii"
+        return pick(rng, mix)
+    if lt == "broadleaved":
+        return pick(rng, {k: v for k, v in mix.items() if k not in ("spruce", "larch", "pine", "leylandii")} or {"sycamore": 1})
+    if ctx.get("woodland"):
+        if elev > 150 and h > 10 and lt != "broadleaved":   # upland woods on the island are mostly planted conifer
+            return pick(rng, {"spruce": 6, "larch": 3, "pine": 1, "birch": 1})
+        if rng.random() < (0.4 if lt == "mixed" else 0.08):
+            return pick(rng, {"larch": 2, "pine": 1, "spruce": 1})
+        return pick(rng, mix)
+    if fl.get("exposed") or h < 7.5:
+        return "hawthorn" if rng.random() < 0.6 else pick(rng, mix)
+    return pick(rng, mix)

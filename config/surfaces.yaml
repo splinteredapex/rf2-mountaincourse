@@ -62,7 +62,7 @@ surfaces:
   wall:
     stock: "cem,wall,cmwl"
     materials: [stone_wall, wall_brick, wall_house, wall_industrial, bank, hedge, rock, marshal_hut,
-                roof_flat, roof_slate, gate, scoreboard, awning]
+                roof_flat, roof_slate, gate, scoreboard, awning, bld_wall, bld_roof]
   bales:
     stock: HayB
     materials: [straw]
