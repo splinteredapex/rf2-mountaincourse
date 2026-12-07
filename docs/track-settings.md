@@ -19,7 +19,7 @@ unless marked *unconfirmed*. None of it has been checked in the game yet. `gdb_e
 
 | Setting | Where | Notes |
 | --- | --- | --- |
-| Rubber at the start of each session | `real_road.presets` → `.wet` `RealRoadTD/P1..4/Q1..4/WU/R1..4=preset:<name>.rrbin` | Presets ship with the game (Light, Medium, Heavy...). All Light: a public road never rubbers in |
+| Rubber at the start of each session | `real_road.presets` → `.wet` `RealRoadTD/P1..4/Q1..4/WU/R1..4` | `natural` (default, written `"natural"`) = no preset. A name such as `Light` is written `"preset:Light.rrbin"` and that file must be in the layout folder: the game looks nowhere else (confirmed in the game, run 3) |
 | Base road grip and fine bumps | `real_road.trackvars` → `.tdf` `[TRACKVARS]` | `RoadDryGrip`, `RoadBumpAmp`, `RoadBumpLen` |
 | Damp under trees | `real_road.shaded` → material `tarmac_shaded`, grip in `surfaces.yaml` (`road_shaded`, `Wet: 0.72`) | Tree cover from the canopy-height data, over the road itself |
 | Rain | `weather.*.rain_change`, `rain_density` → `.wet` | Default dry |
@@ -31,7 +31,7 @@ Not possible from track files, as far as the documentation goes:
 - **Rubber build-up rate.** That is the session's Real Road time scale (game UI or `player.JSON`),
   the same for every track.
 - **A starting wetness without rain.** Needs a saved `.rrbin` made in the game: run a wet session in
-  ModDev, save the Real Road state, ship the file and name it in `real_road.presets`.
+  ModDev, save the Real Road state, put the `.rrbin` in the layout folder and name it in `real_road.presets`.
 
 For Real Road to show at all, the road objects must be named `RaceSurface_*` (they are), exported
 with *Deform* ticked and given a Real Road shader. That is a Windows-stage job (`windows/export_gmt.py`).
@@ -40,7 +40,7 @@ with *Deform* ticked and given a Real Road shader. That is a Windows-stage job (
 
 `.gdb`: `Latitude`, `Longitude` (middle of the course, from the build), `Altitude`, `RaceDate`,
 `TimezoneRelativeGMT = 0.0`, `DSTRange` (British Summer Time), and the haze block (`AirPollution`,
-`NightLightPollution`, `Haze*Scale`). Session start times are local time. The sun's position follows
+`NightLightPollution`, `Haze*Scale`, written without brackets as the stock tracks do). Session start times are local time. The sun's position follows
 from these; nothing else is needed.
 
 `.wet`: five 30-minute slots per session with `Sky`, `RainChange`, `RainDensity`, `Temperature`,

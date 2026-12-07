@@ -142,7 +142,7 @@ def gdb_text(layout, venue, cfg, track, info):
     if loc.get("dst_range"):
         L.append("  DSTRange=(%s)" % ", ".join(str(v) for v in loc["dst_range"]))
     if track.get("sky"):
-        L += ["", "  // air and haze"] + [f"  {k}=({float(v):.3f})" for k, v in track["sky"].items()]
+        L += ["", "  // air and haze"] + [f"  {k}={float(v):g}" for k, v in track["sky"].items()]
     if lim:
         pe_, nl = lim.get("pit_exit_limits", {}), lim.get("next_lap_thresh", {})
         L += ["", "  // track limits: loose, the walls are the limit",
@@ -171,7 +171,12 @@ def wet_text(track):
     d = {"sky": 1, "rain_change": 0, "rain_density": 0, "temperature_c": 15, "humidity": 50, "wind_kph": 5,
          "wind_dir_deg": 0, **wx.get("defaults", {})}
     slot = int(wx.get("slot_minutes", 30))
-    pre = lambda k: f"preset:{rr.get(k, 'Light')}.rrbin"               # noqa: E731
+    def pre(k):
+        """`natural` = no preset: the road starts as the game makes it. Any other name is a preset file
+        <name>.rrbin, which must be in the layout folder (the game looks nowhere else): save one from a
+        ModDev session on this track and ship it. Values are quoted, as in the stock tracks."""
+        v = str(rr.get(k, "natural"))
+        return '"natural"' if v.lower() == "natural" else f'"preset:{v[:-6] if v.lower().endswith(".rrbin") else v}.rrbin"'
     L = ["//[[gMa1.002f (c)2016    ]] [[            ]]", "[Weather Info]", "abstractnodes=1",
          f"RealRoadTD={pre('test_day')}"]
     L += [f"RealRoadP{i}={pre('practice')}" for i in range(1, 5)]
@@ -285,6 +290,9 @@ def main(section="lap", config=None):
     track = yaml.safe_load(track_path.read_text()) if track_path.exists() else {}
     (lay_dir / f"{layout}.gdb").write_text(gdb_text(layout, venue, cfg, track, info), newline="\r\n")
     (lay_dir / f"{layout}.wet").write_text(wet_text(track), newline="\r\n")
+    presets = {str(v) for v in (track.get("real_road", {}).get("presets") or {}).values() if str(v).lower() != "natural"}
+    if presets:
+        print(f"note: Real Road presets {sorted(presets)} need <name>.rrbin files in the layout folder on Windows")
 
     tris = sum(r["triangles"] for r in rows)
     by = {}

@@ -31,9 +31,11 @@ weather:                           # the .wet file: the default scripted weather
   race:       {start: "10:45", sky: [1, 1, 1, 2, 1], temperature_c: [14, 15, 16, 16, 17]}
 
 real_road:
-  # Rubber on the road at the start of each session: a preset that ships with the game.
-  # A public road that opens to traffic every night never rubbers in much, so everything starts Light.
-  presets: {test_day: Light, practice: Light, qualifying: Light, warmup: Light, race: Light}
+  # Rubber on the road at the start of each session. `natural` = no preset, the road as the game makes
+  # it, which suits a public road that opens to traffic every night. Any other value names a preset
+  # file, e.g. Light -> Light.rrbin: the game only looks for it in the track's own layout folder, so it
+  # has to be saved from a ModDev session on this track and shipped with the layout.
+  presets: {test_day: natural, practice: natural, qualifying: natural, warmup: natural, race: natural}
   # [TRACKVARS] in the .tdf: grip of the whole road before any rubber.
   trackvars: {RoadDryGrip: 1.0, RoadBumpAmp: 0.002, RoadBumpLen: 5.7}
   # Road under trees. rFactor 2 has no per-stretch drying rate, so "damp under the trees" is done as a
