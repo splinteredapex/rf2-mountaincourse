@@ -666,7 +666,7 @@ class Scenery:
                 if rng.random() < pg:
                     o = self.half[i] + rng.uniform(1.2, 3.5)
                     x, y = self.pe[i] + side * self.le[i] * o, self.pn[i] + side * self.ln[i] * o
-                    look = "gorse_flower" if rng.random() < 0.25 else "gorse"
+                    look = "gorse_flower" if rng.random() < 0.10 else "gorse"   # race fortnight (early June): common gorse mostly over, western gorse not yet
                     self._clump(lay, x, y, float(surface(x, y)[0]), P, rng.uniform(0.8, 1.6), rng.uniform(0.7, 1.3), look)
                     n += 1
                 if rng.random() < ph:
@@ -695,7 +695,7 @@ class Scenery:
             ok = edge_dist(surface, self.half, np.c_[gx, gy]) > 1.5 if len(gx) else np.zeros(0, bool)
             for x, y in zip(gx[ok][:8000], gy[ok][:8000]):
                 self._clump(lay, x, y, float(surface(x, y)[0]), P, rng.uniform(0.8, 1.7), rng.uniform(0.8, 1.5),
-                            "gorse_flower" if rng.random() < 0.2 else "gorse")
+                            "gorse_flower" if rng.random() < 0.10 else "gorse")
                 m_ += 1
         self.stats["shrub_clumps_roadside"] = n
         self.stats["shrub_clumps_mapped_scrub"] = m_

@@ -1,6 +1,8 @@
 # How buildings and trees look, by stretch of the course. Stations as in data/scenery_style.csv (the 2023
 # onboard lap, placed to +-150-300 m), which describes each stretch in words; this file turns those words
 # into rules. All ESTIMATED (rules, not per-building measurement). Weights are relative.
+# Tree mixes checked against Manx sources (see pipeline/styles.py: sycamore, ash, beech lead lowland; ash about a
+# fifth of hedgerow trees, a third shown with dieback; plantations Sitka spruce, Douglas fir, pines; larch mostly lost).
 # Keys: walls / roofs (atlas looks for houses, shops and pubs), bungalow_share (detached houses with one
 # storey), palm_share (garden trees near houses that are Cordyline "Manx palms"), trees (species mix for
 # broadleaf woods and roadside trees), no_trees_within_m (no trees this close to the road edge),
@@ -20,7 +22,7 @@ sections:
      trees: {sycamore: 4, ash: 4, beech: 1, oak: 1}}
   - {from: 12300, to: 16300, name: "Ballacraine to Glen Helen", edge_to_boundary_m: 0.3,
      walls: {render_white: 6, stone_manx: 2, render_cream: 1}, roofs: {slate_grey: 4, slate_dark: 1},
-     trees: {beech: 4, sycamore: 4, oak: 2, larch: 1}}
+     trees: {beech: 5, sycamore: 4, oak: 2, douglas_fir: 1, spruce: 1}}
   - {from: 16300, to: 22800, name: "Cronk-y-Voddy to Barregarrow", edge_to_boundary_m: 0.4,
      walls: {render_white: 6, render_cream: 1, stone_manx: 2}, roofs: {slate_grey: 5, slate_dark: 1},
      trees: {hawthorn: 5, ash: 2, sycamore: 2}, exposed: true, gorse_banks: 0.3}
@@ -40,7 +42,7 @@ sections:
      roofs: {slate_grey: 5, slate_dark: 2}, bungalow_share: 0.05, palm_share: 0.3,
      trees: {sycamore: 3, lime: 2, cherry: 1, leylandii: 1}}
   - {from: 39300, to: 41000, name: "Hairpin to Gooseneck", edge_to_boundary_m: 0.5,
-     walls: {render_white: 4, stone_manx: 2}, roofs: {slate_grey: 4}, trees: {sycamore: 3, beech: 3, ash: 2, larch: 1}}
+     walls: {render_white: 4, stone_manx: 2}, roofs: {slate_grey: 4}, trees: {sycamore: 3, beech: 3, ash: 2, douglas_fir: 1}}
   - {from: 41000, to: 55400, name: "Mountain", edge_to_boundary_m: 2.2,
      walls: {render_white: 3, stone_manx: 2}, roofs: {slate_grey: 3}, trees: {hawthorn: 1},
      no_trees_within_m: 80, heather: 0.25, exposed: true}

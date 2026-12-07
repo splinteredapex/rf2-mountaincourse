@@ -57,7 +57,7 @@ ATLAS = {
         ("birch", (0.36, 0.46, 0.20)), ("hawthorn", (0.24, 0.32, 0.15)), ("holly", (0.10, 0.22, 0.10)),
         ("spruce", (0.09, 0.19, 0.12)), ("larch", (0.32, 0.43, 0.18)), ("pine", (0.14, 0.24, 0.13)),
         ("leylandii", (0.12, 0.24, 0.12)), ("cordyline", (0.36, 0.42, 0.22)), ("gorse", (0.22, 0.30, 0.12)),
-        ("gorse_flower", (0.66, 0.60, 0.16)), ("heather", (0.36, 0.28, 0.30)), ("fuchsia", (0.30, 0.36, 0.18)), ("copper_beech", (0.32, 0.17, 0.17)), ("bracken", (0.40, 0.45, 0.20)),
+        ("gorse_flower", (0.66, 0.60, 0.16)), ("heather", (0.36, 0.28, 0.30)), ("fuchsia", (0.30, 0.36, 0.18)), ("copper_beech", (0.32, 0.17, 0.17)), ("douglas_fir", (0.11, 0.22, 0.13)), ("ash_dying", (0.36, 0.40, 0.24)), ("bracken", (0.40, 0.45, 0.20)),
         ("bark_brown", (0.30, 0.23, 0.16)), ("bark_grey", (0.42, 0.40, 0.36)), ("bark_silver", (0.80, 0.78, 0.74)),
         ("bark_red", (0.45, 0.28, 0.20)), ("bark_palm", (0.40, 0.34, 0.26)),
     ],
@@ -386,34 +386,52 @@ SPECIES = {   # crown: shape, height of crown base as a share of the height, cro
     "hawthorn":  dict(shape="windswept", base=0.30, rad=0.45, leaf="hawthorn", bark="bark_brown"),
     "spruce":    dict(shape="cone", base=0.10, rad=0.17, leaf="spruce", bark="bark_brown"),
     "larch":     dict(shape="cone", base=0.20, rad=0.20, leaf="larch", bark="bark_brown"),
+    "douglas_fir": dict(shape="cone", base=0.15, rad=0.16, leaf="douglas_fir", bark="bark_red"),
+    "ash_dying": dict(shape="oval", base=0.40, rad=0.24, leaf="ash_dying", bark="bark_grey"),   # thin, pale crown (ash dieback)
     "pine":      dict(shape="umbrella", base=0.55, rad=0.25, leaf="pine", bark="bark_red"),
     "leylandii": dict(shape="cone", base=0.03, rad=0.20, leaf="leylandii", bark="bark_brown"),
     "cordyline": dict(shape="palm", base=0.70, rad=0.30, leaf="cordyline", bark="bark_palm"),
 }
 
 
+# Sources for the mix (2026-12-07): DEFA plantations are mainly Sitka spruce, Douglas fir, Corsican, lodgepole and
+# Scots pine; Phytophthora ramorum has killed much of the larch (biosphere.im; DEFA plantation plans 2025-2045).
+# Lowland estates: mainly sycamore, ash and beech (Government House survey, manx.news 2026). About one hedgerow
+# tree in five is ash, and most ash now has dieback (gov.im 2017; Manx Radio). Glen Helen: beech, sycamore, oak,
+# spruces, Douglas fir, thuja, sequoia (gov.im national glens). Cordyline "Manx palm" common in gardens.
+DYING_ASH_SHARE = 0.35
+CONIFER_PLANTATION = {"spruce": 6, "douglas_fir": 2, "pine": 2, "larch": 0.4}
+
+
 def choose_species(rng, ctx: dict) -> str:
     """ctx: height_m, elev_m, leaf_type (map, may be None), town (bool), woodland (bool, inside a block of
     canopy), near_house (bool), flavour (config/scenery_style.yaml section)."""
+    sp = _choose(rng, ctx)
+    if sp == "ash" and rng.random() < DYING_ASH_SHARE:
+        return "ash_dying"
+    return sp
+
+
+def _choose(rng, ctx):
     h, elev = ctx["height_m"], ctx["elev_m"]
     lt = ctx.get("leaf_type")
     fl = ctx.get("flavour") or {}
     mix = fl.get("trees") or {"sycamore": 4, "ash": 4, "beech": 2, "oak": 1}
     if lt == "needleleaved":
-        return pick(rng, {"spruce": 5, "larch": 2, "pine": 2})
+        return pick(rng, CONIFER_PLANTATION)
     if ctx.get("town") or ctx.get("near_house"):
         if ctx.get("near_house") and h < 8 and rng.random() < fl.get("palm_share", 0.05) * 2:
-            return "cordyline"            # the "Manx palm": common in gardens, most of all in Ramsey and Douglas
+            return "cordyline"            # the "Manx palm": common in gardens all over the island
         if ctx.get("near_house") and rng.random() < 0.12:
             return "leylandii"
         return pick(rng, mix)
     if lt == "broadleaved":
-        return pick(rng, {k: v for k, v in mix.items() if k not in ("spruce", "larch", "pine", "leylandii")} or {"sycamore": 1})
+        return pick(rng, {k: v for k, v in mix.items() if k not in ("spruce", "larch", "pine", "leylandii", "douglas_fir")} or {"sycamore": 1})
     if ctx.get("woodland"):
-        if elev > 150 and h > 10 and lt != "broadleaved":   # upland woods on the island are mostly planted conifer
-            return pick(rng, {"spruce": 6, "larch": 3, "pine": 1, "birch": 1})
+        if elev > 150 and h > 10 and lt != "broadleaved":   # upland woods on the island are mostly DEFA conifer plantation
+            return pick(rng, CONIFER_PLANTATION)
         if rng.random() < (0.4 if lt == "mixed" else 0.08):
-            return pick(rng, {"larch": 2, "pine": 1, "spruce": 1})
+            return pick(rng, {"douglas_fir": 2, "spruce": 1, "pine": 1, "larch": 0.3})
         return pick(rng, mix)
     if fl.get("exposed") or h < 7.5:
         return "hawthorn" if rng.random() < 0.6 else pick(rng, mix)

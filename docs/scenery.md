@@ -121,7 +121,15 @@ by the map id, so a rebuild does not repaint a building.
 own shape (round, oval, wind-bent hawthorn, cone, umbrella pine, Cordyline "Manx palm"). Species: from the
 map's leaf type where mapped (about 3,000 trees), otherwise by rule: stretch mix, garden or town, woodland
 block or single tree, upland plantation (conifer above 150 m). No trees within 80 m of the road on the
-Mountain. **Shrubs**: gorse clumps on the roadside banks (Cronk-y-Voddy, Creg to Hillberry) and in mapped
+Mountain. The mix is checked against Manx sources: DEFA plantations are mainly Sitka spruce, Douglas fir
+and pines, with most larch lost to *Phytophthora ramorum* ([biosphere.im](https://www.biosphere.im/news/celebrating-international-day-forests));
+lowland estates are mainly sycamore, ash and beech ([manx.news, Government House](https://www.manx.news/tree-surgeons-attend-to-needy-trees-at-gov-house/));
+about one hedgerow tree in five is ash and most ash has dieback ([Manx Radio](https://www.manxradio.com/news/isle-of-man-news/always-look-to-plant-disease-resistant-species-says-tree-expert)),
+so a third of ash is drawn with a thin, pale crown; Glen Helen has beech, sycamore, oak, spruces and Douglas fir
+([gov.im](https://gov.im/categories/leisure-and-entertainment/walking/national-glens/glen-helen)); hedges are hawthorn,
+blackthorn, hazel, ash and oak, sod banks carry gorse ([Manx hedge code](https://www.gov.im/media/277574/revised-hedge-code-2017.pdf)).
+Gorse is mostly out of flower in race fortnight (common gorse flowers in spring, western gorse in late
+summer: [Manx National Heritage](https://imuseum.im/search/collections/objects/mnh-museum-508012.html)). **Shrubs**: gorse clumps on the roadside banks (Cronk-y-Voddy, Creg to Hillberry) and in mapped
 scrub and heath; heather and bracken on the Mountain. **Rivers and streams** mapped as lines are drawn as
 water ribbons within 150 m of the road (on the ground, not cut into it).
 
