@@ -127,4 +127,4 @@ grandstand:
     row_m: 22.0
     pitch_m: 10.0
 
-gdb_extra: {}                      # extra lines for the .gdb, written as  Key = value
+gdb_extra: {SafetyCarAvailable: 0}   # no safety car or full-course yellow (60 km lap); extra lines for the .gdb, written as  Key = value

@@ -206,6 +206,35 @@ copied over ModDev's (backup `Controller.JSON.bak-20261207` beside it).
   generate"); `StartingStretch=40` (stock 20); 3 paths (stock 5); no `.cam` file of ours (the game
   loads `SnaefellMountain_Lap.CAM` if present). Not yet known whether any of these stops the start.
 - **Next test:** a Practice session, where there is no start procedure. If the AI leave the garage
+
+### Settings learned from a working 60 km rF2 track mod
+
+Compared, for settings only (no content copied), with the full-lap layout of an older third-party
+Isle of Man mod installed on this PC (its `.gdb` and `.aiw`, extracted to a scratch folder with
+`ModMgr -x`). Its AI start and lap, so where it differs from ours it is the first suspect:
+
+| Setting | That mod | Stock (LochDrummond) | Ours |
+| --- | --- | --- | --- |
+| `.aiw` `autogengridf` / `autogenaltgridf` | `(-1.0,9.00)` both | `(-1.0,15.00)` both | `(0.0,11.00)` / `(1.0,8.00)` |
+| `.aiw` paths | 4: FASTEST, LEFT, RIGHT, BLOCK; time and speed on all 4 on every waypoint | 5 (adds 60S_FAST) | 3: FASTEST, LEFT, RIGHT |
+| `.aiw` `StartingStretch` | 20 | 20 | 40 |
+| `.aiw` `teleportwp` | -1 | 604 | 12156 |
+| `.aiw` `LaneSpacing` | 4.50 | 4.50 | 3.00 |
+| `.aiw` `startinggrid` / `auxspots` | 104 / 8 | 104 / 8 | 32 / 0 |
+| `.gdb` `FormationAndStart` | not set (game default) | not set | 0 |
+| `.gdb` `SafetyCarAvailable` | 0 | not set | now 0 (below) |
+| `.gdb` `Cut*` | not set | not set | set |
+| pathtime FASTEST | 853 s for 60.77 km | | |
+
+Most likely cause of the start that never comes (run 5): `autogengridf` not -1, which as far as
+can be told makes the game generate its own grid from the path instead of using `[GRID]`; and the
+missing BLOCK path (the steward lined half the field up in `lane=4`, a path we do not have).
+
+**Changed here (config only):** `gdb_extra: {SafetyCarAvailable: 0}` in `config/track.yaml`, so a
+stopped car on a 60 km lap does not bring out a full-course yellow. `.gdb` regenerated with
+`python pipeline/rf2_files.py lap` on this PC; diffed against the cloud build: only that line
+differs (`.scn`, `.wet`, `objects.csv` byte-identical).
+
   and lap, the path is fine and the problem is in the start (grid or formation settings).
 
 
@@ -232,3 +261,8 @@ No generated file was edited by hand. Needed from the cloud build:
    speed_mps)` on every racing-line waypoint for every path, instead of `-1,-1`. Speed from the
    speed profile (`ai_line.csv`; LEFT/RIGHT can take the same speed), time = distance to the next
    waypoint on that path / speed. Keep `-1,-1` only on pit-lane waypoints, as the stock files do.
+3. **`.aiw` start settings** (`pipeline/aiw.py`), to match the stock and working files: `autogengridf=(-1.0,
+   ...)` and `autogenaltgridf=(-1.0, ...)` so the game uses our `[GRID]` spots; a fourth path
+   `definepath=BLOCK` (its own `pathtime`, and `wp_pathinfo2`/`wp_oriantation`/`wp_pathflags` for
+   path 3 on every waypoint; the racing line itself will do); `StartingStretch=20`;
+   `LaneSpacing=4.50`. Possibly `teleportwp=(-1)`.
