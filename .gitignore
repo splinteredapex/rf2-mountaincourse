@@ -1,5 +1,6 @@
 data/raw/
 build/
+out/
 __pycache__/
 *.pyc
 .venv/
