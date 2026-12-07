@@ -1,0 +1,581 @@
+"""Detailed models for the named course landmarks (config/landmarks.yaml `model:`), and the small parts
+they are made of (framed sash windows, doors with surrounds, porches, dormers, chimney stacks with pots,
+pub benches, shop fronts, bay windows).
+
+Footprints and positions stay MEASURED (map). Everything a model adds is ESTIMATED from the 2011 onboard
+film and general knowledge of the place: storey counts, dormer counts, window sizes, colours, the
+Grandstand's seating and control tower, the scoreboard grid, the tram car. Each model reads its options
+from the landmark's `model_opts:` so a photo can correct it without touching code.
+
+All parts are atlas faces (pipeline/styles.py ATLAS), so a detailed building costs no extra materials.
+"""
+from __future__ import annotations
+import math
+import numpy as np
+import shapely
+from shapely.geometry import Point
+
+from styles import Frame, roof_function
+
+KIND = "Buildings"
+
+
+# ---------------------------------------------------------------------- primitives
+def _abox(lay, kind, look, x, y, z, P, sx, sy, sz, heading, top=True):
+    from scenery import abox
+    abox(lay, kind, look, x, y, z, P, sx, sy, sz, heading, top)
+
+
+def _up():
+    return np.array([0.0, 0.0, 1.0])
+
+
+def rect(lay, look, c, a, b, z0, z1, out, P, off=0.03, kind=KIND):
+    """A flat rectangle on a wall: from 2D a to b, z0 to z1, pushed `off` metres out along `out`."""
+    a2, b2 = a + out * off, b + out * off
+    lay.look(kind, look, c[0], c[1], [P(*a2, z0), P(*b2, z0), P(*b2, z1), P(*a2, z1)], np.array([*out, 0.0]))
+
+
+def window(lay, c, mid, t, out, z0, w, h, P, frame="frame_white", bars=True, sill=True, kind=KIND):
+    """Sash window: glass, a painted frame round it, glazing bars and a stone sill."""
+    fw = 0.09
+    rect(lay, "window", c, mid - t * w / 2, mid + t * w / 2, z0, z0 + h, out, P, 0.03, kind)
+    rect(lay, frame, c, mid - t * (w / 2 + fw), mid - t * w / 2, z0, z0 + h + fw, out, P, 0.05, kind)
+    rect(lay, frame, c, mid + t * w / 2, mid + t * (w / 2 + fw), z0, z0 + h + fw, out, P, 0.05, kind)
+    rect(lay, frame, c, mid - t * w / 2, mid + t * w / 2, z0 + h, z0 + h + fw, out, P, 0.05, kind)
+    if bars:
+        rect(lay, frame, c, mid - t * 0.025, mid + t * 0.025, z0, z0 + h, out, P, 0.045, kind)
+        rect(lay, frame, c, mid - t * w / 2, mid + t * w / 2, z0 + h * 0.5 - 0.03, z0 + h * 0.5 + 0.03, out, P, 0.045, kind)
+    if sill:
+        q = mid + out * 0.07
+        _abox(lay, kind, "sill_stone", q[0], q[1], z0 - 0.1, P, w + 0.3, 0.16, 0.1, math.atan2(t[1], t[0]))
+
+
+def door(lay, c, mid, t, out, z0, P, look="door", frame="frame_white", w=1.0, h=2.1, fanlight=True, kind=KIND):
+    """Panelled door with a painted surround, a fanlight over it and a stone step."""
+    rect(lay, look, c, mid - t * w / 2, mid + t * w / 2, z0, z0 + h, out, P, 0.03, kind)
+    top = z0 + h
+    if fanlight:
+        rect(lay, "window", c, mid - t * w / 2, mid + t * w / 2, top + 0.08, top + 0.45, out, P, 0.03, kind)
+        top += 0.45
+    sw = 0.14
+    rect(lay, frame, c, mid - t * (w / 2 + sw), mid - t * w / 2, z0, top + sw, out, P, 0.06, kind)
+    rect(lay, frame, c, mid + t * w / 2, mid + t * (w / 2 + sw), z0, top + sw, out, P, 0.06, kind)
+    rect(lay, frame, c, mid - t * w / 2, mid + t * w / 2, top, top + sw, out, P, 0.06, kind)
+    if fanlight:
+        rect(lay, frame, c, mid - t * w / 2, mid + t * w / 2, z0 + h, z0 + h + 0.08, out, P, 0.05, kind)
+    q = mid + out * 0.25
+    _abox(lay, kind, "sill_stone", q[0], q[1], z0 - 0.25, P, w + 0.5, 0.45, 0.25, math.atan2(t[1], t[0]))
+
+
+def gable_roof(lay, look, c, p0, p1, half_w, z_eave, rise, P, kind="Roofs", ends_look=None):
+    """A small pitched roof over the line p0 -> p1 (ridge), half_w either side; optional gable ends."""
+    t = (p1 - p0) / max(np.linalg.norm(p1 - p0), 1e-9)
+    n = np.array([-t[1], t[0]])
+    for s in (1, -1):
+        e0, e1 = p0 + n * s * half_w, p1 + n * s * half_w
+        pts = [P(*e0, z_eave), P(*e1, z_eave), P(*p1, z_eave + rise), P(*p0, z_eave + rise)]
+        lay.look(kind, look, c[0], c[1], pts if s > 0 else pts[::-1], np.array([*(n * s), 1.0]), corners=True)
+    if ends_look:
+        for p, s in ((p0, -1), (p1, 1)):
+            a, b = p - n * half_w, p + n * half_w
+            lay.look(KIND, ends_look, c[0], c[1], [P(*a, z_eave), P(*b, z_eave), P(*p, z_eave + rise)],
+                     np.array([*(t * s), 0.0]), corners=False)
+
+
+def chimney(lay, c, xy, z0, top, P, heading, look="chimney_render", pots=2, size=(0.75, 0.9)):
+    """Stack with a projecting cap and terracotta pots."""
+    _abox(lay, "Roofs", look, xy[0], xy[1], z0, P, size[0], size[1], top - z0, heading)
+    _abox(lay, "Roofs", "sill_stone", xy[0], xy[1], top, P, size[0] + 0.12, size[1] + 0.12, 0.1, heading)
+    if pots:
+        u = np.array([math.cos(heading), math.sin(heading)])
+        v = np.array([-u[1], u[0]])
+        for k in range(pots):
+            off = (k - (pots - 1) / 2) * min(0.32, size[1] / max(pots, 1))
+            q = xy + v * off
+            _abox(lay, "Roofs", "pot_terracotta", q[0], q[1], top + 0.1, P, 0.2, 0.2, 0.45, heading)
+
+
+def bench(lay, c, xy, heading, z, P):
+    """Pub picnic bench: table with a seat each side."""
+    u = np.array([math.cos(heading), math.sin(heading)])
+    v = np.array([-u[1], u[0]])
+    _abox(lay, "RaceDay", "pole_wood", xy[0], xy[1], z + 0.7, P, 1.8, 0.75, 0.05, heading)
+    for s in (-1, 1):
+        q = xy + v * s * 0.62
+        _abox(lay, "RaceDay", "pole_wood", q[0], q[1], z + 0.42, P, 1.8, 0.26, 0.04, heading)
+        q2 = xy + u * s * 0.7
+        _abox(lay, "RaceDay", "pole_wood", q2[0], q2[1], z, P, 0.08, 1.5, 0.7, heading, top=False)
+
+
+# ---------------------------------------------------------------------- facade helpers
+def facade_edges(g, min_len=2.2):
+    """Wall edges of a footprint: (a, b, length, outward, facing the road -1..1, along-unit)."""
+    ext = g["ext"]
+    out = []
+    for k in range(len(ext)):
+        a, b = ext[k], ext[(k + 1) % len(ext)]
+        ln = float(np.linalg.norm(b - a))
+        if ln < min_len:
+            continue
+        t = (b - a) / ln
+        o = np.array([t[1], -t[0]])
+        out.append((a, b, ln, o, float(np.dot(o, g["to_road"])), t))
+    return out
+
+
+def wall_top(g, xy):
+    return g["eave"] + float(g["fr"](np.atleast_2d(xy))[0])
+
+
+def shopfront(lay, c, a, b, t, out, z0, P, fascia="sign_cream", frame="trim_black", kind=KIND):
+    """Victorian shop front: stall riser, glazing with mullions, pilasters each end, fascia board."""
+    ln = float(np.linalg.norm(b - a))
+    a, b = a + t * 0.35, b - t * 0.35
+    ln -= 0.7
+    if ln < 2.0:
+        return
+    rect(lay, frame, c, a, b, z0, z0 + 0.55, out, P, 0.05, kind)                      # stall riser
+    rect(lay, "shopfront", c, a, b, z0 + 0.55, z0 + 2.6, out, P, 0.03, kind)          # glass
+    n = max(1, int(ln // 1.4))
+    for k in range(n + 1):
+        q = a + t * (ln * k / n)
+        rect(lay, frame, c, q - t * 0.05, q + t * 0.05, z0 + 0.55, z0 + 2.6, out, P, 0.05, kind)
+    rect(lay, frame, c, a, b, z0 + 2.15, z0 + 2.22, out, P, 0.05, kind)               # transom
+    for q in (a, b):                                                                    # pilasters
+        rect(lay, frame, c, q - t * 0.22, q + t * 0.22, z0, z0 + 3.35, out, P, 0.09, kind)
+    rect(lay, fascia, c, a - t * 0.2, b + t * 0.2, z0 + 2.7, z0 + 3.3, out, P, 0.1, kind)
+    rect(lay, frame, c, a - t * 0.25, b + t * 0.25, z0 + 3.3, z0 + 3.4, out, P, 0.12, kind)  # cornice
+
+
+def bay_window(lay, c, mid, t, out, z0, z1, P, w=2.2, depth=0.7, wall="render_white", frame="frame_white",
+               roof="lead_grey", kind=KIND):
+    """Canted bay: three glazed faces (front and two angled sides) from z0 to z1, lead roof on top."""
+    hw, fw = w / 2, w / 2 - depth * 0.8
+    p = [mid - t * hw, mid - t * fw + out * depth, mid + t * fw + out * depth, mid + t * hw]
+    hd = math.atan2(t[1], t[0])
+    for k in range(3):
+        a, b = p[k], p[k + 1]
+        ln = float(np.linalg.norm(b - a))
+        tt = (b - a) / ln
+        oo = np.array([tt[1], -tt[0]])
+        rect(lay, wall, c, a, b, z0 - 0.2, z1, oo, P, 0.0, kind)                        # body
+        window(lay, c, (a + b) / 2, tt, oo, z0 + 0.6, max(ln - 0.35, 0.4), z1 - z0 - 1.0, P, frame, bars=False,
+               sill=False, kind=kind)
+    zt = z1
+    lay.look("Roofs", roof, c[0], c[1], [P(*p[0], zt + 0.35), P(*p[1], zt), P(*p[2], zt), P(*p[3], zt + 0.35)],
+             np.array([*out, 1.0]), corners=False)
+    _ = hd
+
+
+# ---------------------------------------------------------------------- building models
+def inn(lm, it, poly, st, lay, surface, P):
+    """Manx inn, hotel or cottage on its measured footprint: framed sash windows on every wall a driver
+    sees, a door with surround (and porch), plinth and eaves bands, dormers on the front slope, chimney
+    stacks with pots, picnic benches out front."""
+    g = st.get("_geom")
+    if not g:
+        return 0
+    o = it.get("model_opts") or {}
+    c = (g["cx"], g["cy"])
+    frame_look = o.get("frame", "frame_white")
+    trim = o.get("trim", "trim_black")
+    edges = facade_edges(g)
+    if not edges:
+        return 0
+    front = max(edges, key=lambda e: e[4] * min(e[2], 10.0))
+    storeys = max(1, int(o.get("storeys", st.get("storeys", 2))))
+    sh = float(st.get("storey_h", 2.9))
+    zg = g["top_ground"]
+    win_w, win_h = float(o.get("window_w", 1.0)), float(o.get("window_h", 1.35))
+    n = 0
+    for a, b, ln, out, facing, t in edges:
+        if facing < -0.3:
+            continue
+        is_front = a is front[0]
+        rect(lay, o.get("plinth", trim), c, a, b, g["base"], zg + 0.45, out, P, 0.02)       # painted plinth
+        gable = abs(float(np.dot(t, g["frame"].u))) < 0.5 and g["shape"] == "gabled"
+        if not gable:                                                                       # eaves band
+            rect(lay, trim, c, a, b, g["eave"] - 0.28, g["eave"], out, P, 0.05)
+        count = int(min((ln - 0.8) // float(o.get("window_pitch_m", 2.4)), 9))
+        if count < 1:
+            continue
+        ts = (np.arange(count) + 0.5) / count * ln
+        for s_ in range(storeys):
+            z0 = zg + 0.85 + s_ * sh
+            for tt in ts:
+                if is_front and s_ == 0 and abs(tt - ln * float(o.get("door_at", 0.5))) < 1.4:
+                    continue
+                q = a + t * tt
+                if z0 + win_h + 0.3 > wall_top(g, q - out * 0.1):
+                    continue
+                window(lay, c, q, t, out, z0, win_w, win_h if s_ == 0 else win_h * 0.9, P, frame_look)
+                n += 1
+    a, b, ln, out, facing, t = front
+    if facing > 0:
+        mid = a + t * ln * float(o.get("door_at", 0.5))
+        door(lay, c, mid, t, out, zg, P, o.get("door_look", st.get("door_look", "door")), frame_look)
+        if o.get("porch"):
+            q = mid + out * 0.75
+            hd = math.atan2(t[1], t[0])
+            for s in (-1, 1):                                                                 # porch cheeks
+                p2 = q + t * s * 1.05
+                _abox(lay, KIND, st["wall"], p2[0], p2[1], zg - 0.2, P, 0.2, 1.5, 2.75, hd)
+            gable_roof(lay, st["roof"], c, mid, mid + out * 1.6, 1.3, zg + 2.75, 0.8, P, ends_look=st["wall"])
+        if o.get("benches", 0):
+            nb = int(o["benches"])
+            hd = math.atan2(t[1], t[0])
+            for k in range(nb):
+                tt = ln * (k + 0.5) / nb
+                if abs(tt - ln * float(o.get("door_at", 0.5))) < 1.8:
+                    continue
+                q = a + t * tt + out * float(o.get("bench_out_m", 2.2))
+                kk, oo, _ = surface.station_offset(np.array([q[0]]), np.array([q[1]]))
+                if abs(float(oo[0])) - lm.sc.half[int(kk[0])] < 1.2:
+                    continue
+                bench(lay, c, q, hd, float(surface(q[0], q[1])[0]), P)
+    # dormers on the front slope
+    nd = int(o.get("dormers", 0))
+    fr_, frame = g["fr"], g["frame"]
+    if nd and g["shape"] in ("gabled", "hipped") and g["rise"] > 1.5:
+        span = ln * 0.8
+        for k in range(nd):
+            q0 = a + t * (ln * 0.1 + span * (k + 0.5) / nd) - out * 0.45
+            zr = wall_top(g, q0)
+            slope = wall_top(g, q0 - out) - zr
+            if slope < 0.25:
+                continue
+            hgt, wd = 1.55, 1.7
+            dep = min(hgt / slope + 0.2, frame.W)
+            zt = zr + hgt
+            l0, r0 = q0 - t * wd / 2, q0 + t * wd / 2
+            l1, r1 = l0 - out * dep, r0 - out * dep
+            rect(lay, st["wall"], c, l0, r0, zr - 0.3, zt, out, P, 0.0)
+            for p_, q_ in ((l1, l0), (r0, r1)):
+                tt = (q_ - p_) / np.linalg.norm(q_ - p_)
+                rect(lay, st["wall"], c, p_, q_, zr - 0.3, zt, np.array([tt[1], -tt[0]]), P, 0.0)
+            window(lay, c, q0, t, out, zr + 0.25, 0.9, 1.0, P, frame_look, sill=False)
+            gable_roof(lay, st["roof"], c, q0 + out * 0.15, q0 - out * dep, wd / 2 + 0.15, zt, 0.65, P, ends_look=None)
+            lay.look(KIND, st["wall"], c[0], c[1], [P(*(l0 + out * 0.01), zt), P(*(r0 + out * 0.01), zt), P(*(q0 + out * 0.01), zt + 0.65)],
+                     np.array([*out, 0.0]), corners=False)
+    # chimney stacks with pots at the ridge ends
+    if int(o.get("chimneys", 2)) and g["shape"] in ("gabled", "hipped") and g["rise"] > 1.0:
+        k_ = max(frame.L - frame.W, 0.0) if g["shape"] == "hipped" else frame.L
+        hd = math.atan2(frame.u[1], frame.u[0])
+        for s in ((-1, 1) if int(o.get("chimneys", 2)) >= 2 else (1,)):
+            xy = frame.to_world(np.array([max(k_ - 0.5, 0.0) * s]), np.array([0.0]))[0]
+            if not shapely.contains_xy(poly, xy[0], xy[1]):
+                continue
+            ridge = g["eave"] + g["rise"]
+            chimney(lay, c, xy, ridge - 1.2, ridge + float(o.get("chimney_h", 1.1)), P, hd,
+                    o.get("chimney_look", st.get("chimney", "chimney_render")), int(o.get("pots", 2)))
+    return n
+
+
+def shelter(lm, it, poly, st, lay, surface, P):
+    """Graham Memorial-style open stone shelter (model_only): corner piers, low side walls, solid back,
+    open front to the road, pyramid slate roof with overhang, bench and plaque inside."""
+    o = it.get("model_opts") or {}
+    g = geom_of(lm, poly, surface)
+    fr = Frame(poly, g["road_dir"])
+    c = (g["cx"], g["cy"])
+    z = g["base"]
+    L, W = fr.L, fr.W
+    h = float(o.get("wall_h", 2.6))
+    look = o.get("wall", "stone_manx")
+    hd = math.atan2(fr.u[1], fr.u[0])
+    front_s = 1.0 if np.dot(fr.v, g["to_road"]) > 0 else -1.0
+    corners = [fr.to_world(np.array([a * (L - 0.3)]), np.array([b * (W - 0.3)]))[0] for a in (-1, 1) for b in (-1, 1)]
+    for q in corners:
+        _abox(lay, KIND, look, q[0], q[1], z, P, 0.6, 0.6, h + 0.3, hd)
+    back = [fr.to_world(np.array([a * L]), np.array([-front_s * (W - 0.15)]))[0] for a in (-1, 1)]
+    _abox(lay, KIND, look, *(back[0] + back[1]) / 2, z, P, 2 * L, 0.3, h + 0.3, hd)
+    for a in (-1, 1):
+        side = fr.to_world(np.array([a * (L - 0.15)]), np.array([0.0]))[0]
+        _abox(lay, KIND, look, side[0], side[1], z, P, 0.3, 2 * W, 1.0, hd)
+    bq = fr.to_world(np.array([0.0]), np.array([-front_s * (W - 0.7)]))[0]
+    _abox(lay, KIND, "pole_wood", bq[0], bq[1], z, P, 2 * L - 1.2, 0.45, 0.45, hd)
+    pq = fr.to_world(np.array([0.0]), np.array([-front_s * (W - 0.32)]))[0]
+    rect(lay, "plaque_bronze", c, pq - fr.u * 0.4, pq + fr.u * 0.4, z + 1.3, z + 1.9, fr.v * front_s, P, 0.02)
+    # pyramid roof with 0.4 m overhang, slab under it
+    ov = 0.4
+    zt = z + h + 0.3
+    _abox(lay, KIND, "sill_stone", c[0], c[1], zt, P, 2 * L + 2 * ov, 2 * W + 2 * ov, 0.15, hd)
+    rc = [fr.to_world(np.array([a * (L + ov)]), np.array([b * (W + ov)]))[0] for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    apex = fr.to_world(np.array([0.0]), np.array([0.0]))[0]
+    rise = float(o.get("roof_rise", 1.8))
+    for k in range(4):
+        a, b = rc[k], rc[(k + 1) % 4]
+        lay.look("Roofs", o.get("roof", "slate_dark"), c[0], c[1], [P(*a, zt + 0.15), P(*b, zt + 0.15), P(*apex, zt + 0.15 + rise)],
+                 np.array([*((a + b) / 2 - apex), 0.5]), corners=False)
+    return 1
+
+
+def grandstand(lm, it, poly, st, lay, surface, P):
+    """Douglas Grandstand on its measured footprint (model_only): stepped seating rising away from the
+    road, back and end walls, a mono-pitch canopy on steel columns overhanging the front, a fascia board,
+    and the glazed race-control tower at the approach end."""
+    o = it.get("model_opts") or {}
+    g = geom_of(lm, poly, surface)
+    fr = Frame(poly, g["road_dir"])
+    c = (g["cx"], g["cy"])
+    z = g["base"] + 0.3
+    L, W = fr.L, fr.W
+    fs = 1.0 if np.dot(fr.v, g["to_road"]) > 0 else -1.0       # +v towards the road?
+    H = float(o.get("height_m", 12.0))
+    depth = min(float(o.get("seating_depth_m", 18.0)), 2 * W)    # seating occupies the front of the footprint
+    tiers = int(o.get("tiers", 14))
+    z_front = z + float(o.get("front_wall_m", 2.2))
+    z_back = z + H - 3.2
+    hd = math.atan2(fr.u[1], fr.u[0])
+    u = fr.u
+    vf = fr.v * fs                                                # towards the road
+
+    def pt(a, b):                                                 # a along, b = metres back from the front line
+        return fr.o + u * a + vf * (W - b)
+    wall = o.get("wall", "cladding_cream")
+    # front wall below the first row, with a white rail on top
+    rect(lay, "concrete", c, pt(-L, 0), pt(L, 0), z - 0.3, z_front, vf, P, 0.0)
+    rect(lay, "steel_white", c, pt(-L, 0), pt(L, 0), z_front, z_front + 1.0, vf, P, 0.0)
+    # seating tiers
+    for k in range(tiers):
+        b0, b1 = depth * k / tiers, depth * (k + 1) / tiers
+        z0 = z_front + (z_back - z_front) * k / tiers
+        z1 = z_front + (z_back - z_front) * (k + 1) / tiers
+        lay.look(KIND, "seat_blue" if k % 4 else "concrete", c[0], c[1],
+                 [P(*pt(-L, b0), z0), P(*pt(L, b0), z0), P(*pt(L, b1), z0), P(*pt(-L, b1), z0)], _up())
+        rect(lay, "concrete", c, pt(L, b1), pt(-L, b1), z0, z1, vf, P, 0.0)            # riser faces the road
+    # aisle stairs every 15 m (lighter strips)
+    for a in np.arange(-L + 7.5, L - 3, 15.0):
+        q0, q1 = pt(a - 0.6, 0), pt(a + 0.6, 0)
+        for k in range(tiers):
+            b0 = depth * k / tiers
+            z1 = z_front + (z_back - z_front) * (k + 1) / tiers
+            lay.look(KIND, "steel_white", c[0], c[1], [P(*(q0 - vf * b0), z1 - 0.12 + 0.02), P(*(q1 - vf * b0), z1 - 0.12 + 0.02),
+                                                       P(*(q1 - vf * (b0 + 0.2)), z1 + 0.02), P(*(q0 - vf * (b0 + 0.2)), z1 + 0.02)],
+                     _up(), corners=False)
+    # back wall and the building behind the seating
+    rect(lay, wall, c, pt(L, depth), pt(-L, depth), z - 0.3, z + H, vf, P, 0.0)
+    rect(lay, wall, c, pt(-L, 2 * W), pt(L, 2 * W), z - 0.3, z + H, -vf, P, 0.0)
+    for s in (-1, 1):                                             # end walls, stepped with the seating
+        n = u * s
+        for k in range(tiers):
+            b0, b1 = depth * k / tiers, depth * (k + 1) / tiers
+            z1 = z_front + (z_back - z_front) * (k + 1) / tiers
+            a_, b_ = (pt(s * L, b1), pt(s * L, b0)) if s > 0 else (pt(s * L, b0), pt(s * L, b1))
+            rect(lay, wall, c, a_, b_, z - 0.3, z1 + 1.1, n, P, 0.0)
+        a_, b_ = (pt(s * L, 2 * W), pt(s * L, depth)) if s > 0 else (pt(s * L, depth), pt(s * L, 2 * W))
+        rect(lay, wall, c, a_, b_, z - 0.3, z + H, n, P, 0.0)
+        # upper part of the end screen under the canopy
+        lay.look(KIND, wall, c[0], c[1], [P(*pt(s * L, 0), z_front + 1.0), P(*pt(s * L, depth), z_back + 1.1),
+                                           P(*pt(s * L, depth), z + H), P(*pt(s * L, 0), z + H - 1.2)][:: (1 if s > 0 else -1)],
+                 np.array([*n, 0.0]), corners=False)
+    lay.look("Roofs", "flat_grey", c[0], c[1], [P(*pt(-L, depth), z + H), P(*pt(L, depth), z + H), P(*pt(L, 2 * W), z + H),
+                                                P(*pt(-L, 2 * W), z + H)], _up(), corners=False)
+    # canopy: from the back wall top, falling 1.2 m to an edge 2 m in front of the front wall
+    ov = float(o.get("canopy_overhang_m", 2.0))
+    zc_b, zc_f = z + H, z + H - 1.2
+    cb, cf = [pt(-L - 0.5, depth), pt(L + 0.5, depth)], [pt(-L - 0.5, -ov), pt(L + 0.5, -ov)]
+    top = [P(*cb[0], zc_b + 0.25), P(*cb[1], zc_b + 0.25), P(*cf[1], zc_f + 0.25), P(*cf[0], zc_f + 0.25)]
+    lay.look("Roofs", o.get("roof", "metal_grey"), c[0], c[1], top, np.array([*(vf * 0.1), 1.0]), corners=False)
+    lay.look(KIND, "steel_white", c[0], c[1], [P(*cb[0], zc_b), P(*cf[0], zc_f), P(*cf[1], zc_f), P(*cb[1], zc_b)],
+             np.array([0, 0, -1.0]), corners=False)
+    rect(lay, o.get("fascia", "sign_green"), c, cf[0], cf[1], zc_f - 0.9, zc_f + 0.25, vf, P, 0.0)   # fascia board
+    for a in np.arange(-L + 4, L - 2, float(o.get("column_pitch_m", 9.0))):                          # columns
+        q = pt(a, -ov + 0.6)
+        _abox(lay, KIND, "steel_white", q[0], q[1], z - 0.3, P, 0.3, 0.3, zc_f - z + 0.3, hd)
+    # race-control tower at the approach end (lower station), on the road side
+    tw = o.get("tower", {"w": 7.0, "d": 7.0, "h": 16.0})
+    if tw:
+        k0 = int(surface.station_offset(np.array([pt(-L, 0)[0]]), np.array([pt(-L, 0)[1]]))[0][0])
+        k1 = int(surface.station_offset(np.array([pt(L, 0)[0]]), np.array([pt(L, 0)[1]]))[0][0])
+        s_end = -1 if lm.sc.st[k0] < lm.sc.st[k1] else 1
+        if tw.get("at") == "far_end":
+            s_end = -s_end
+        tq = pt(s_end * (L - tw["w"] / 2), tw["d"] / 2 + 1.0)
+        th = float(tw["h"])
+        _abox(lay, KIND, wall, tq[0], tq[1], z - 0.3, P, tw["w"], tw["d"], th - 3.0, hd)
+        # glazed control room on top, leaning out over the road side
+        gq = tq + vf * 0.6
+        _abox(lay, KIND, "window", gq[0], gq[1], z + th - 3.3, P, tw["w"] + 0.6, tw["d"] + 1.2, 2.6, hd, top=False)
+        for zz in (z + th - 3.4, z + th - 0.7):
+            _abox(lay, KIND, "trim_black", gq[0], gq[1], zz, P, tw["w"] + 0.8, tw["d"] + 1.4, 0.3, hd)
+        for a in (-1, 0, 1):                                      # mullions on the road face
+            q = gq + u * a * (tw["w"] + 0.6) / 3 + vf * ((tw["d"] + 1.2) / 2 + 0.02)
+            rect(lay, "trim_black", c, q - u * 0.06, q + u * 0.06, z + th - 3.3, z + th - 0.7, vf, P, 0.0)
+        lay.look("Roofs", "flat_grey", c[0], c[1], [P(*(gq + u * sx * (tw["w"] / 2 + 0.4) + vf * sy * (tw["d"] / 2 + 0.7)), z + th - 0.4)
+                                                    for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))], _up(), corners=False)
+        rect(lay, o.get("fascia", "sign_green"), c, gq - u * tw["w"] / 2 + vf * ((tw["d"] + 1.2) / 2 + 0.3),
+             gq + u * tw["w"] / 2 + vf * ((tw["d"] + 1.2) / 2 + 0.3), z + th - 4.4, z + th - 3.5, vf, P, 0.0)
+    return 1
+
+
+def station(lm, it, poly, st, lay, surface, P):
+    """Bungalow tram station: veranda on posts along the side facing the road, valance and name board."""
+    g = st.get("_geom")
+    if not g:
+        return 0
+    o = it.get("model_opts") or {}
+    c = (g["cx"], g["cy"])
+    edges = facade_edges(g, 3.0)
+    if not edges:
+        return 0
+    a, b, ln, out, facing, t = max(edges, key=lambda e: e[4] * e[2])
+    zg = g["top_ground"]
+    dep = float(o.get("veranda_m", 2.2))
+    hd = math.atan2(t[1], t[0])
+    zw, zp = zg + 3.0, zg + 2.6
+    lay.look("Roofs", o.get("veranda_roof", "slate_grey"), c[0], c[1],
+             [P(*a, zw), P(*(a + out * dep), zp), P(*(b + out * dep), zp), P(*b, zw)][::-1], np.array([*out, 1.0]), corners=False)
+    lay.look(KIND, "tram_cream", c[0], c[1], [P(*a, zw - 0.05), P(*b, zw - 0.05), P(*(b + out * dep), zp - 0.05), P(*(a + out * dep), zp - 0.05)],
+             np.array([0, 0, -1.0]), corners=False)
+    rect(lay, o.get("valance", "tram_cream"), c, a + out * dep, b + out * dep, zp - 0.35, zp, out, P, 0.02)
+    for k in range(int(ln // 2.5) + 1):
+        q = a + t * min(k * 2.5 + 0.15, ln - 0.15) + out * (dep - 0.1)
+        _abox(lay, KIND, "frame_white", q[0], q[1], zg - 0.2, P, 0.14, 0.14, zp - zg + 0.2, hd)
+    mid = (a + b) / 2
+    for s in (-1, 1):
+        window(lay, c, mid + t * s * ln * 0.3, t, out, zg + 0.9, 1.2, 1.3, P, o.get("frame", "frame_white"))
+    door(lay, c, mid, t, out, zg, P, o.get("door_look", "door_green"), o.get("frame", "frame_white"), fanlight=False)
+    rect(lay, o.get("sign_look", "sign_blue"), c, mid - t * 1.6, mid + t * 1.6, zg + 2.62, zg + 2.95, out, P, 0.06)
+    return 1
+
+
+def tram_car(lay, xy, t, z, P, o=None):
+    """Snaefell Mountain Railway car (1895 type): long wooden body on two bogies, varnished teak lower
+    panels, cream window band and clerestory roof, bow collector on top. Sizes ESTIMATED from photos
+    in general knowledge: 13.5 m x 2.2 m body."""
+    o = o or {}
+    L, Wd = float(o.get("length_m", 13.5)), float(o.get("width_m", 2.2))
+    hd = math.atan2(t[1], t[0])
+    n = np.array([-t[1], t[0]])
+    c = xy
+    for s in (-1, 1):                                           # bogies
+        q = xy + t * s * (L / 2 - 2.6)
+        _abox(lay, "Rail", "trim_black", q[0], q[1], z + 0.1, P, 2.4, 1.5, 0.75, hd)
+    _abox(lay, "Rail", "trim_black", xy[0], xy[1], z + 0.85, P, L, Wd - 0.1, 0.12, hd)     # underframe
+    lo, hi = z + 0.97, z + 2.0
+    _abox(lay, "Rail", o.get("lower", "tram_teak"), xy[0], xy[1], lo, P, L, Wd, hi - lo, hd)
+    wt = z + 3.05
+    _abox(lay, "Rail", o.get("upper", "tram_cream"), xy[0], xy[1], hi, P, L, Wd, wt - hi, hd, top=False)
+    for s in (-1, 1):                                           # side windows
+        nn = n * s
+        for k in range(8):
+            q = xy + t * (-L / 2 + 1.3 + k * (L - 2.6) / 7) + nn * (Wd / 2 + 0.01)
+            rect(lay, "window", c, q - t * 0.6, q + t * 0.6, hi + 0.15, wt - 0.2, nn, P, 0.0, "Rail")
+        e = xy + t * s * (L / 2 + 0.01)                         # end windows
+        for k in (-1, 1):
+            q = e + n * k * 0.5
+            rect(lay, "window", c, q - n * 0.38, q + n * 0.38, hi + 0.15, wt - 0.2, t * s, P, 0.0, "Rail")
+    _abox(lay, "Rail", "tram_cream", xy[0], xy[1], wt, P, L + 0.3, Wd + 0.2, 0.12, hd)      # roof
+    _abox(lay, "Rail", "tram_cream", xy[0], xy[1], wt + 0.12, P, L - 1.5, 1.1, 0.4, hd)      # clerestory
+    for s in (-1, 1):                                           # clerestory glazing
+        q = xy + n * s * 0.56
+        rect(lay, "window", c, q - t * (L / 2 - 1.0), q + t * (L / 2 - 1.0), wt + 0.18, wt + 0.46, n * s, P, 0.0, "Rail")
+    _abox(lay, "Rail", "steel_grey", xy[0], xy[1], wt + 0.52, P, 0.12, 1.6, 0.9, hd, top=False)      # bow collector frame
+    _abox(lay, "Rail", "steel_grey", xy[0] + t[0] * 0.4, xy[1] + t[1] * 0.4, wt + 1.4, P, 0.9, 1.6, 0.06, hd)
+
+
+def scoreboard(sc, lay, d, road_pts, surface, P, sb):
+    """The Grandstand scoreboard opposite the stands: a long board on a plinth, columns of white number
+    plates and lap boxes on dark green, a row of clock faces along the top, a shallow roof over it.
+    Layout ESTIMATED (not on the map; the real board has one column per rider)."""
+    h = float(sb.get("height_m", 7.0))
+    z = surface(d[:, 0], d[:, 1])
+    c = d[len(d) // 2]
+    for k in range(len(d) - 1):
+        a, b = d[k], d[k + 1]
+        ln = float(np.linalg.norm(b - a))
+        if ln < 0.2:
+            continue
+        t = (b - a) / ln
+        out = np.array([t[1], -t[0]])
+        if np.dot(out, road_pts[k] - a) < 0:
+            out = -out
+        z0 = min(z[k], z[k + 1]) - 0.2
+        hd = math.atan2(t[1], t[0])
+        m = (a + b) / 2
+        back = m - out * 0.6
+        _abox(lay, KIND, "concrete", back[0], back[1], z0, P, ln + 0.02, 1.2, 1.2, hd)                # plinth
+        _abox(lay, KIND, "score_green", back[0], back[1], z0 + 1.2, P, ln + 0.02, 1.0, h - 1.7, hd)   # board body
+        # number plates: two columns per 2 m step, five rows
+        for col in (-0.5, 0.5):
+            q = m + t * col * ln / 2
+            for r in range(5):
+                zr = z0 + 1.55 + r * 0.82
+                rect(lay, "score_white", c, q - t * 0.36, q + t * 0.36, zr, zr + 0.55, out, P, -0.07)
+        # clock faces every other step along the top band
+        if k % 2 == 0:
+            rect(lay, "score_white", c, m - t * 0.45, m + t * 0.45, z0 + h - 1.35, z0 + h - 0.6, out, P, -0.07)
+            rect(lay, "trim_black", c, m - t * 0.04, m + t * 0.04, z0 + h - 1.0, z0 + h - 0.68, out, P, -0.06)
+        # roof
+        r0, r1 = a - out * 1.3, b - out * 1.3
+        f0, f1 = a + out * 0.6, b + out * 0.6
+        lay.look("Roofs", "metal_green", *c, [P(*r0, z0 + h + 0.2), P(*r1, z0 + h + 0.2), P(*f1, z0 + h - 0.3), P(*f0, z0 + h - 0.3)][::-1],
+                 np.array([*out, 1.0]), corners=False)
+    return len(d) - 1
+
+
+def bridge_piers(lay, d, h, w, look, surface, P, kind="Walls"):
+    """Coping along a parapet and a square pier with a cap at each end (stone bridges)."""
+    from landmarks import awall
+    z = surface(d[:, 0], d[:, 1])
+    awall(lay, d, -0.06, w + 0.14, "sill_stone", lambda x, y: surface(x, y) + h + 0.18, P, kind)   # bottom z+h-0.02, top z+h+0.12
+    t0 = d[1] - d[0]
+    hd = math.atan2(t0[1], t0[0])
+    for k in (0, len(d) - 1):
+        _abox(lay, kind, look, d[k][0], d[k][1], z[k] - 0.2, P, 0.6, w + 0.16, h + 0.45, hd)
+        _abox(lay, kind, "sill_stone", d[k][0], d[k][1], z[k] + h + 0.25, P, 0.72, w + 0.28, 0.12, hd)
+
+
+def memorial_tower(lm, it, lay, surface, P, x, y, z, hd):
+    """Guthrie's Memorial-style cairn: stepped base, tapering stone shaft with a cap, a bronze plaque
+    facing the road, a flagpole beside it. Shape ESTIMATED."""
+    o = it.get("model_opts") or {}
+    look = o.get("look", "stone_manx")
+    h = float(it.get("height_m", 4.5))
+    zz = z
+    for k, s in enumerate((3.2, 2.6, 2.0)):
+        _abox(lay, KIND, "sill_stone" if k else look, x, y, zz, P, s, s, 0.3 if k else 0.5, hd)
+        zz += 0.3 if k else 0.5
+    c, s_ = math.cos(hd), math.sin(hd)
+    u, v = np.array([c, s_]), np.array([-s_, c])
+    b0, b1 = 1.3, 0.7
+    top = zz + h - 1.4
+    cen = np.array([x, y])
+    lo = [cen + u * a * b0 / 2 + v * b * b0 / 2 for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    hi = [cen + u * a * b1 / 2 + v * b * b1 / 2 for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    for k in range(4):
+        j = (k + 1) % 4
+        nrm = (lo[k] + lo[j]) / 2 - cen
+        lay.look(KIND, look, x, y, [P(*lo[k], zz), P(*lo[j], zz), P(*hi[j], top), P(*hi[k], top)], np.array([*nrm, 0.2]))
+    _abox(lay, KIND, "sill_stone", x, y, top, P, b1 + 0.25, b1 + 0.25, 0.25, hd)
+    ap = P(x, y, top + 1.0)
+    cc = [cen + u * a * (b1 + 0.2) / 2 + v * b * (b1 + 0.2) / 2 for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    for k in range(4):
+        j = (k + 1) % 4
+        lay.look(KIND, look, x, y, [P(*cc[k], top + 0.25), P(*cc[j], top + 0.25), ap], np.array([*((cc[k] + cc[j]) / 2 - cen), 0.4]),
+                 corners=False)
+    road = it.get("_to_road", u)
+    pq = cen + road * (b0 / 2 - 0.05)
+    tt = np.array([-road[1], road[0]])
+    rect(lay, "plaque_bronze", (x, y), pq - tt * 0.35, pq + tt * 0.35, zz + 0.6, zz + 1.2, road, P, 0.1)
+    fp = cen + tt * 2.4
+    _abox(lay, KIND, "steel_white", fp[0], fp[1], z, P, 0.1, 0.1, 8.0, hd)
+
+
+# ---------------------------------------------------------------------- shared geometry
+def geom_of(lm, poly, surface):
+    """Road-relative facts of a footprint (for model_only landmarks that skip the generic building)."""
+    sc = lm.sc
+    ext = np.asarray(shapely.orient_polygons(poly).exterior.coords)[:-1, :2]
+    zg = surface(ext[:, 0], ext[:, 1])
+    cx, cy = poly.centroid.x, poly.centroid.y
+    i_, o_, _ = surface.station_offset(np.array([cx]), np.array([cy]))
+    i_, o_ = int(i_[0]), float(o_[0])
+    return dict(ext=ext, base=float(zg.min()) - 0.3, top_ground=float(zg.max()), cx=cx, cy=cy,
+                road_dir=np.array([sc.te[i_], sc.tn[i_]]),
+                to_road=-np.sign(o_ or 1.0) * np.array([sc.le[i_], sc.ln[i_]]), dist_road=abs(o_) - sc.half[i_])
+
+
+MODELS = {"inn": inn, "cottage": inn, "shelter": shelter, "grandstand": grandstand, "station": station}

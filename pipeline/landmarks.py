@@ -104,6 +104,11 @@ class Landmarks:
     def built(self, it, poly, style, lay, surface, P):
         from scenery import abox
         self.rows.append(self._row(it, poly.centroid, "building", style.get("source", "")))
+        if it.get("model"):
+            from landmark_models import MODELS
+            MODELS[it["model"]](self, it, poly, style, lay, surface, P)
+            self.rows[-1]["source"] = f"model {it['model']}; " + self.rows[-1]["source"]
+            self.models = getattr(self, "models", 0) + 1
         tw = (it.get("style") or {}).get("tower")
         if not tw:
             return
@@ -190,6 +195,9 @@ class Landmarks:
             o = sc.half[rows] + float(it.get("gap_m", 0.4)) + w / 2
             d = np.c_[sc.pe[rows] + side * sc.le[rows] * o, sc.pn[rows] + side * sc.ln[rows] * o]
             awall(lay, d, h, w, it.get("look", "bridge_stone"), surface, P, "Walls")
+            if it.get("piers", True):
+                from landmark_models import bridge_piers
+                bridge_piers(lay, d, h, w, it.get("look", "bridge_stone"), surface, P, "Walls")
         self.rows.append(self._row(it, Point(sc.pe[k], sc.pn[k]), "parapets", "landmark"))
 
     def _map_bridges(self, it, lay, surface, P):
@@ -253,6 +261,9 @@ class Landmarks:
                 o = sc.half[rows] + float(it.get("gap_m", 0.4)) + w / 2
                 d = np.c_[sc.pe[rows] + side * sc.le[rows] * o, sc.pn[rows] + side * sc.ln[rows] * o]
                 awall(lay, d, h, w, it.get("look", "bridge_stone"), surface, P, "Walls")
+                if it.get("piers", True):
+                    from landmark_models import bridge_piers
+                    bridge_piers(lay, d, h, w, it.get("look", "bridge_stone"), surface, P, "Walls")
             self.rows.append(dict(name=f"Bridge: {nm}", type="road bridge", status="placed", station_m=f"{sc.st[k]:.0f}",
                                   offset_m="0.0", measured="named map point" if point else f"map bridge, {length:.0f} m",
                                   estimated=("bridge length, " if point else "") + "parapet height and stone",
@@ -292,6 +303,12 @@ class Landmarks:
         hd = math.atan2(sc.tn[k], sc.te[k])
         look = it.get("look", "memorial_granite")
         h = float(it.get("height_m", 3.5))
+        if it.get("model") == "cairn":
+            from landmark_models import memorial_tower
+            it["_to_road"] = -side * np.array([sc.le[k], sc.ln[k]])
+            memorial_tower(self, it, lay, surface, P, x, y, z, hd)
+            self.rows.append(self._row(it, Point(x, y), "memorial", "landmark; model cairn"))
+            return
         abox(lay, "Buildings", look, x, y, z, P, 1.6, 1.6, 0.8, hd)
         abox(lay, "Buildings", look, x, y, z + 0.8, P, 0.8, 0.8, h - 1.4, hd)
         c, s = math.cos(hd), math.sin(hd)
@@ -381,6 +398,40 @@ class Landmarks:
                     zp = float(surface(xy[0], xy[1])[0])
                     abox(lay, "Rail", it.get("pole_look", "steel_grey"), *xy, zp - 0.2, P, 0.25, 0.25, 6.5, math.atan2(tv[1], tv[0]))
                     poles += 1
+        car = it.get("tram_car")
+        if car and segs:
+            from landmark_models import tram_car
+            lines = [p_ for _, g in segs for p_ in getattr(g, "geoms", [g]) if p_.geom_type == "LineString"]
+            target = None
+            if car.get("near_building"):
+                want = str(car["near_building"]).lower()
+                hits = [sc._bpolys[i] for i, n_ in enumerate(getattr(self, "_bnames", [])) if n_ == want]
+                target = hits[0].centroid if hits else None
+            if target is None:
+                target = shapely.ops.nearest_points(lines[0], sc.line)[0]
+            best = None
+            near = target.buffer(300.0)
+            rb = sc.line.intersection(near.buffer(50)).buffer(float(sc.half.max()) + float(car.get("clear_of_road_m", 9.0)))
+            shapely.prepare(rb)
+            for ln_ in lines:                     # a spot on the rails near the target, clear of the road
+                if not ln_.intersects(near):
+                    continue
+                for dist in np.arange(0, ln_.length, 2.0):
+                    p_ = ln_.interpolate(dist)
+                    if not near.contains(p_) or rb.contains(p_):
+                        continue
+                    dd = p_.distance(target)
+                    if best is None or dd < best[0]:
+                        best = (dd, ln_, dist)
+            if best:
+                _, ln_, dist = best
+                p_, q_ = ln_.interpolate(max(dist - 1, 0)), ln_.interpolate(min(dist + 1, ln_.length))
+                tv = np.array([q_.x - p_.x, q_.y - p_.y])
+                tv /= max(np.linalg.norm(tv), 1e-9)
+                mid = ln_.interpolate(dist)
+                tram_car(lay, np.array([mid.x, mid.y]), tv, float(surface(mid.x, mid.y)[0]) + 0.05, P, car)
+                self.rows.append(self._row({"name": "Snaefell tram car", "measured": "on the mapped rails",
+                                            "estimated": "car shape, livery, where it stands"}, mid, "tram car", "model"))
         if segs:
             g0 = segs[0][1]
             self.rows.append(self._row(it, g0.interpolate(0.5, normalized=True), "tramway",

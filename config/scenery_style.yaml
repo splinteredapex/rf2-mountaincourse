@@ -6,11 +6,12 @@
 # Keys: walls / roofs (atlas looks for houses, shops and pubs), bungalow_share (detached houses with one
 # storey), palm_share (garden trees near houses that are Cordyline "Manx palms"), trees (species mix for
 # broadleaf woods and roadside trees), no_trees_within_m (no trees this close to the road edge),
-# gorse_banks (gorse clumps on the roadside banks), heather (heather and grass clumps on open moor).
+# gorse_banks (gorse clumps on the roadside banks), heather (heather and grass clumps on open moor),
+# bay_share (two-storey houses with canted bay windows: Bray Hill and Ramsey Victorian terraces, film).
 sections:
   - {from: 0, to: 1500, name: "Glencrutchery Rd / Bray Hill", edge_to_boundary_m: 1.5,
      walls: {render_white: 3, render_cream: 2, brick_red: 3, pebbledash_grey: 1, render_magnolia: 1},
-     roofs: {slate_grey: 4, slate_dark: 2, tile_red: 1}, bungalow_share: 0.05, palm_share: 0.15,
+     roofs: {slate_grey: 4, slate_dark: 2, tile_red: 1}, bungalow_share: 0.05, palm_share: 0.15, bay_share: 0.6,
      trees: {beech: 2, copper_beech: 1, sycamore: 2, leylandii: 2, cherry: 1, lime: 1}}
   - {from: 1500, to: 4500, name: "Quarterbridge to Union Mills", edge_to_boundary_m: 1.0,
      walls: {render_white: 3, render_cream: 2, pebbledash_grey: 2, brick_buff: 1, stone_manx: 1},
@@ -39,7 +40,7 @@ sections:
      bungalow_share: 0.35, trees: {sycamore: 3, ash: 3, beech: 2, oak: 1, hawthorn: 2}, gorse_banks: 0.1}
   - {from: 37000, to: 39300, name: "Ramsey", edge_to_boundary_m: 1.8,
      walls: {render_cream: 3, render_white: 3, pastel_blue: 2, pastel_pink: 2, pastel_yellow: 2, pastel_green: 1, render_magnolia: 1, stone_manx: 1},
-     roofs: {slate_grey: 5, slate_dark: 2}, bungalow_share: 0.05, palm_share: 0.3,
+     roofs: {slate_grey: 5, slate_dark: 2}, bungalow_share: 0.05, palm_share: 0.3, bay_share: 0.45,
      trees: {sycamore: 3, lime: 2, cherry: 1, leylandii: 1}}
   - {from: 39300, to: 41000, name: "Hairpin to Gooseneck", edge_to_boundary_m: 0.5,
      walls: {render_white: 4, stone_manx: 2}, roofs: {slate_grey: 4}, trees: {sycamore: 3, beech: 3, ash: 2, douglas_fir: 1}}

@@ -30,6 +30,7 @@ from shapely.ops import unary_union
 import vcol
 from styles import ATLAS, SPECIES, choose_species, rng_for, CELLS, Frame, atlas_colours, building_style, cell_uv, outline_with_breaks, roof_pieces
 from markings import GIVE_WAY_CLASSES, Paint
+import landmark_models as lm_
 
 TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
 
@@ -333,7 +334,11 @@ class Scenery:
         if sb:                                          # opposite the Grandstand
             _, i = self._at(sb["from_m"], 0.0)
             d = run(sb["from_m"], sb["to_m"], -side * (self.half[i] + sb["beyond_edge_m"]))
-            self._wall(lay, d, sb.get("height_m", 7.0), 1.2, "scoreboard", surface, P, kind="Buildings")
+            if sb.get("model", True):                   # detailed board (pipeline/landmark_models.py)
+                road = run(sb["from_m"], sb["to_m"], 0.0)
+                self.stats["scoreboard_steps"] = lm_.scoreboard(self, lay, d, road, surface, P, sb)
+            else:
+                self._wall(lay, d, sb.get("height_m", 7.0), 1.2, "scoreboard", surface, P, kind="Buildings")
         pd = gs.get("paddock") or {}
         n_tents = 0
         if getattr(self, "paddock", None) is not None and pd.get("awnings", True) and self.c["race_day"]:
@@ -467,7 +472,10 @@ class Scenery:
                     poly = shapely.simplify(cut, 0.05)
                     trimmed += 1
                 lm = self.landmarks.for_building(idx)
-                st_ = self._building(lay, r, poly, surface, P, idx, lm.get("style") if lm else None)
+                if lm and lm.get("model_only"):     # the landmark model draws the whole building
+                    st_ = {"kind": (lm.get("style") or {}).get("kind", "landmark"), "source": "landmark model"}
+                else:
+                    st_ = self._building(lay, r, poly, surface, P, idx, lm.get("style") if lm else None)
                 if lm:
                     self.landmarks.built(lm, poly, st_, lay, surface, P)
                 kinds[st_["kind"]] = kinds.get(st_["kind"], 0) + 1
@@ -805,7 +813,7 @@ class Scenery:
         facts = self._building_facts(r, poly, idx)
         st_ = building_style(facts)
         if override:
-            st_.update({k: v for k, v in override.items() if k in st_ or k in ("height_m", "tower", "front_look", "sign_look")})
+            st_.update({k: v for k, v in override.items() if k in st_ or k in ("height_m", "tower", "front_look", "sign_look", "bays")})
             st_["source"] = "landmark"
         nm = r.get("names")
         nm = nm.get("primary") if isinstance(nm, dict) else None
@@ -836,6 +844,8 @@ class Scenery:
         wall_h = max(total - rise, 2.4) if total else st_["wall_h"]
         eave = top_ground + wall_h
         tris, fr = roof_pieces(poly, frame, shape, rise)
+        st_["_geom"] = dict(frame=frame, fr=fr, eave=eave, rise=rise, shape=shape, base=base, top_ground=top_ground,
+                            ext=ext, cx=cx, cy=cy, to_road=to_road, road_dir=road_dir, dist_road=dist_road)
         for t in tris:
             z = eave + fr(t)
             lay.look("Roofs", st_["roof"], cx, cy, [P(*t[k], z[k]) for k in range(3)], up_vec(), corners=False)
@@ -880,12 +890,24 @@ class Scenery:
                 continue
             ts = (np.arange(count) + 0.5) / count * ln
             is_front = a is front[0]
+            bays = []
+            if is_front and st_.get("bays") and facing > 0.5 and ln >= 4.0 and dist_road > 1.2:
+                # one canted bay per 5 m of frontage, ground floor (and first floor on three-storey houses)
+                nb_ = max(1, int(ln // 5.5))
+                bays = [ln * (j + 0.5) / nb_ for j in range(nb_)] if nb_ > 1 else [ln / 2 - 1.9]
+                bays = [tb for tb in bays if abs(tb - ln / 2) > 1.7 and 1.15 < tb < ln - 1.15 and not st_["shopfront"]]
+                for tb in bays:
+                    z1_ = top_ground + (2 * sh if storeys >= 3 else sh) + 0.1
+                    lm_.bay_window(lay, (cx, cy), a + t_dir * tb + outward * 0.02, t_dir, outward, top_ground, z1_, P,
+                                   wall=st_["wall"])
             for s_ in range(storeys):
                 z0 = top_ground + 0.9 + s_ * sh
                 if s_ == 0 and is_front and st_["shopfront"]:
                     continue
                 for t in ts:
                     if s_ == 0 and is_front and st_["door"] and abs(t - ln / 2) < 1.3:
+                        continue
+                    if any(abs(t - tb) < 1.6 for tb in bays) and s_ < (2 if storeys >= 3 else 1):
                         continue
                     c0 = a + t_dir * t + outward * 0.04
                     zt_wall = min(eave + float(fr(c0[None])[0]), eave + 50)
@@ -904,10 +926,8 @@ class Scenery:
             lay.look("Buildings", st_["door_look"], cx, cy, [P(*p0, zd), P(*p1, zd), P(*p1, zd + 2.1), P(*p0, zd + 2.1)],
                      np.array([*outward, 0.0]))
         if st_["shopfront"] and facing > 0 and ln > 3.5:
-            p0, p1 = a + t_dir * 0.4 + outward * 0.05, b - t_dir * 0.4 + outward * 0.05
-            lay.look("Buildings", "shopfront", cx, cy, [P(*p0, top_ground + 0.3), P(*p1, top_ground + 0.3),
-                                                        P(*p1, top_ground + 2.6), P(*p0, top_ground + 2.6)], np.array([*outward, 0.0]))
-        if (st_["shopfront"] or st_["kind"] == "pub") and facing > 0 and ln > 3.5 and wall_h > 3.6:
+            lm_.shopfront(lay, (cx, cy), a, b, t_dir, outward, top_ground, P, st_.get("sign_look") or "sign_cream")
+        if st_["kind"] == "pub" and not st_["shopfront"] and facing > 0 and ln > 3.5 and wall_h > 3.6:
             sign = st_.get("sign_look") or ("sign_cream" if st_["kind"] == "shop" else "trim_black")
             p0, p1 = a + t_dir * 0.3 + outward * 0.07, b - t_dir * 0.3 + outward * 0.07
             lay.look("Buildings", sign, cx, cy, [P(*p0, top_ground + 2.7), P(*p1, top_ground + 2.7),
