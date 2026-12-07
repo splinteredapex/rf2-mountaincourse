@@ -66,20 +66,18 @@ existing road, kerb and grass entries. Do not write a `.tdf` from scratch.
 
 ### 4. AI line and spots (.aiw)
 
-Generate from `build/lap/centreline.csv` (station, position, width, every 2 m) and
-`build_info.yaml` (pit strip position and side). Format facts, from the reference converter:
+`pipeline/aiw.py lap` writes a first `SnaefellMountain_Lap.aiw` next to the `.scn` and `.gdb`: about
+12,000 waypoints down the middle of the road every 5 m, 32 grid spots behind the start line, a pit lane
+along the pit strip, 11 pit boxes with 3 garage spots each. It is there so the track loads with cars
+on the grid and in the pits. It has **not been loaded in the game**. Check in this order:
 
-- Header line `//[[gMa1.002f (c)2015    ]]`, then `[Features]`, `[GRID]`, `[ALTGRID]`,
-  `[TELEPORT]`, `[PITS]`, `[Waypoint]`.
-- Each waypoint: `wp_pos`, `wp_perp` (unit vector to the driver's **right**), `wp_normal`,
-  `wp_width`, `wp_dwidth`, `wp_pathinfo2`, `wp_test_speed`, `wp_score`, `WP_PTRS` (next, previous,
-  pit branch).
-- An empty `[GRID]` or `[TELEPORT]` crashes the game. Put grid, garage and pit spots on the pit
-  strip and the start straight from the centreline.
-- Take waypoints every 5 to 10 m (about 6,000 to 12,000 for the lap). `FuelUse` is about
-  length in metres times 15.5.
-- A 60.7 km lap is far outside what stock tracks use. Expect to tune AI speeds in the ModDev AIW
-  editor; get a drivable track with timing first, AI second.
+1. The track loads without a crash (an empty `[GRID]` or `[TELEPORT]` block crashes the game; ours
+   are filled).
+2. Cars spawn on the road facing the right way. If they face backwards, the heading convention in
+   `yaw_of()` is the thing to flip. If they spawn on the wrong side, `wp_perp` (driver's right) is.
+3. AI speed and line: the line is the road centre at a guessed speed. Tune it in the ModDev AIW
+   editor; a 60.7 km lap is far outside what stock tracks use, so get a drivable track with timing
+   first and AI second.
 
 ### 5. Package
 
