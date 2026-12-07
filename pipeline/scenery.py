@@ -37,7 +37,8 @@ COLOURS = {  # preview colours; real materials and TDF surface types are set in 
     "pavement": [0.62, 0.62, 0.60], "kerb": [0.75, 0.75, 0.72], "road_side": [0.30, 0.30, 0.32],
     "wall_house": [0.86, 0.82, 0.74], "wall_industrial": [0.62, 0.64, 0.66], "wall_brick": [0.62, 0.38, 0.30],
     "roof_slate": [0.28, 0.30, 0.34], "roof_flat": [0.42, 0.42, 0.42], "stone_wall": [0.58, 0.55, 0.50],
-    "hedge": [0.18, 0.33, 0.14], "fence": [0.45, 0.36, 0.26], "tree_trunk": [0.32, 0.24, 0.16],
+    "bank": [0.30, 0.42, 0.20], "straw": [0.85, 0.74, 0.40], "air_fence": [0.80, 0.12, 0.10],
+    "barrier_red_white": [0.90, 0.35, 0.30], "banner": [0.95, 0.80, 0.10], "fence_mesh": [0.60, 0.62, 0.64], "marshal_hut": [0.25, 0.40, 0.30], "hedge": [0.18, 0.33, 0.14], "fence": [0.45, 0.36, 0.26], "tree_trunk": [0.32, 0.24, 0.16],
     "tree_crown": [0.17, 0.32, 0.13], "metal": [0.55, 0.57, 0.60], "sign": [0.15, 0.30, 0.60],
     "signal": [0.12, 0.12, 0.12], "post_red": [0.75, 0.10, 0.08], "paint_white": [0.92, 0.92, 0.88],
 }
@@ -59,6 +60,15 @@ LAND = {"wood": "woodland", "forest": "woodland", "scrub": "scrub", "heath": "sc
         "bare_rock": "rock", "beach": "sand", "sand": "sand", "wetland": "field"}
 SIDE_ROAD_WIDTH = {"motorway": 7.3, "trunk": 7.3, "primary": 7.0, "secondary": 6.5, "tertiary": 6.0,
                    "unclassified": 5.0, "residential": 5.5, "living_street": 5.0, "service": 3.5}
+# roadside log (data/roadside_reference.csv, from the onboard footage): feature -> material, height, width
+ROADSIDE = {"stone_wall": ("stone_wall", 1.2, 0.5), "rendered_wall": ("wall_house", 1.5, 0.3),
+            "bridge_parapet": ("stone_wall", 1.0, 0.5), "hedge": ("hedge", 1.8, 0.9), "hedge_bank": ("hedge", 1.5, 1.5),
+            "earth_bank": ("bank", 1.2, 2.0), "rock_cutting": ("rock", 3.0, 1.5), "fence_wire": ("fence", 1.1, 0.06)}
+# race-day items from the same log: feature -> material, height, width, distance beyond the road edge
+RACE_DAY = {"straw_bales": ("straw", 0.9, 0.5, 0.6), "air_fence": ("air_fence", 1.2, 0.8, 0.7),
+            "temp_barrier": ("barrier_red_white", 1.0, 0.4, 0.6), "banner": ("banner", 1.0, 0.05, 0.9),
+            "spectator_fence": ("fence_mesh", 1.8, 0.05, 2.5), "marshal_post": ("marshal_hut", 2.2, 2.0, 2.5)}
+SINGLE_LENGTH_M = {"marshal_post": 2.5}     # length of a one-off item; others default to 12 m
 WALL_LIKE = {"wall": ("stone_wall", 1.2, 0.35), "retaining_wall": ("stone_wall", 1.0, 0.4),
              "hedge": ("hedge", 1.7, 0.9), "fence": ("fence", 1.2, 0.06), "guard_rail": ("metal", 0.75, 0.08),
              "city_wall": ("stone_wall", 2.5, 0.6)}
@@ -151,6 +161,9 @@ class Mesh:
 
     def face(self, pts, normal=None):
         pts = [np.asarray(p, float) for p in pts]
+        if np.linalg.norm(np.cross(pts[1] - pts[0], pts[2] - pts[0])) < 1e-6 and \
+                (len(pts) == 3 or np.linalg.norm(np.cross(pts[2] - pts[0], pts[3] - pts[0])) < 1e-6):
+            return                                      # no area: nothing to draw
         if normal is not None:
             nrm = np.cross(pts[1] - pts[0], pts[2] - pts[0])
             if len(pts) == 4:
@@ -276,7 +289,7 @@ class Scenery:
         gap = max(1, int(30 / step))
         for k in range(2):
             pav[:, k] = binary_closing(pav[:, k], np.ones(gap)) & binary_opening(pav[:, k], np.ones(gap))
-        pav[self.pit_rows, 0] = False
+        pav[self.pit_rows, getattr(self, "pit_side", 0)] = False   # 0 = left, 1 = right
         self.pav = pav
         self.stats["pavement_km"] = round(float(pav.sum() * step / 1000), 2)
         return pav
@@ -330,6 +343,24 @@ class Scenery:
         self.stats["buildings"] = nb
         self.stats["buildings_dropped_too_close_to_road"] = dropped
 
+        # Which side of which station already has something beside the road (column 0 = left, 1 = right),
+        # and where a side road joins, so nothing is drawn across its mouth.
+        self.lined = np.zeros((len(self.st), 2), bool)
+        self.mouth = np.zeros((len(self.st), 2), bool)
+
+        def mark(mask, pts, lo, hi, spread):
+            i, o, _ = surface.station_offset(pts[:, 0], pts[:, 1])
+            ed = np.abs(o) - self.half[i]
+            sel = (ed > lo) & (ed < hi)
+            for k in range(-spread, spread + 1):
+                mask[np.clip(i[sel] + k, 0, len(self.st) - 1), np.where(o[sel] > 0, 0, 1)] = True
+        on_route = self.line.buffer(2.5)
+        for r, g in self.segments:
+            for part in (g.geoms if g.geom_type == "MultiLineString" else [g]):
+                if part.length < 4 or on_route.intersection(part).length > 0.8 * part.length:
+                    continue
+                mark(self.mouth, np.asarray(shapely.segmentize(part, 2.0).coords)[:, :2], -0.5, 9.0, 5)
+
         # ---- barriers (walls, hedges, fences)
         nbar = 0
         for r, g in self.infra:
@@ -344,6 +375,7 @@ class Scenery:
                 if part.length < 1.0:
                     continue
                 d = np.asarray(shapely.segmentize(part, 2.0).coords)[:, :2]
+                mark(self.lined, d, 0.0, 8.0, 2)
                 keep = edge_dist(d[:, 0], d[:, 1]) >= clear
                 for run in _runs(keep):
                     if len(run) >= 2:
@@ -351,9 +383,16 @@ class Scenery:
                         nbar += 1
         self.stats["barrier_pieces"] = nbar
 
+        # ---- trees and roadside hedges from canopy-height data, where it has been fetched
+        canopy = self.root / "data/raw/canopy_height.tif"
+        if self.c["use_canopy"] and canopy.exists():
+            self._canopy(canopy, lay, surface, edge_dist, P)
+        self._roadside(lay, surface, P)
+        map_trees = "trees_from_canopy" not in self.stats      # mapped trees and woods only without canopy data
+
         # ---- trees
         trees = []
-        for r, g in self.land:
+        for r, g in (self.land if map_trees else []):
             if r["class"] == "tree" and g.geom_type == "Point":
                 trees.append((g.x, g.y))
             elif r["class"] == "tree_row" and g.geom_type == "LineString":
@@ -363,7 +402,7 @@ class Scenery:
         near = self.line.buffer(self.c["woods_reach_m"])
         sp = self.c["woods_spacing_m"]
         for m, u in self.ground:
-            if m != "woodland":
+            if m != "woodland" or not map_trees:
                 continue
             u = u.intersection(near)
             if u.is_empty:
@@ -382,7 +421,7 @@ class Scenery:
             zt = surface(trees[:, 0], trees[:, 1])
             for (x, y), z in zip(trees, zt):
                 self._tree(lay, x, y, z, P)
-        self.stats["trees"] = int(len(trees))
+        self.stats["trees"] = int(len(trees)) + self.stats.get("trees_from_canopy", 0)
 
         # ---- side roads
         self.stats["side_roads"] = self._side_roads(lay, surface, P)
@@ -494,13 +533,13 @@ class Scenery:
             outward = np.array([*(((a + b) / 2) - np.array([cx, cy])), 0.0])
             walls.face([P(*a, base), P(*b, base), P(*b, eave), P(*a, eave)], outward)
 
-    def _wall(self, lay, d, h, w, mat, surface, P):
+    def _wall(self, lay, d, h, w, mat, surface, P, kind=None):
         z = surface(d[:, 0], d[:, 1])
         t = np.gradient(d, axis=0)
         t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
         nrm = np.c_[-t[:, 1], t[:, 0]] * (w / 2)
         L, R = d + nrm, d - nrm
-        m = lay.mesh("Walls" if mat != "hedge" else "Hedges", mat, *d[len(d) // 2])
+        m = lay.mesh(kind or ("Walls" if mat != "hedge" else "Hedges"), mat, *d[len(d) // 2])
         for k in range(len(d) - 1):
             zb0, zb1 = z[k] - 0.2, z[k + 1] - 0.2
             zt0, zt1 = z[k] + h, z[k + 1] + h
@@ -514,10 +553,157 @@ class Scenery:
                 tt = np.array([*t[k], 0.0]) * s
                 m.face([P(*L[k], z[k] - 0.2), P(*R[k], z[k] - 0.2), P(*R[k], z[k] + h), P(*L[k], z[k] + h)], tt)
 
-    def _tree(self, lay, x, y, z, P):
+    def _canopy(self, path, lay, surface, edge_dist, P):
+        """Trees where the canopy-height raster has a crown, at that height, and hedges along the road
+        where it shows a low continuous canopy just beyond the edge."""
+        import rasterio
+        from scipy.ndimage import gaussian_filter, median_filter
+        c = self.c
+        with rasterio.open(path) as ds:
+            H = ds.read(1).astype(np.float32)
+            T = ds.transform
+        res = T.a
+
+        def sample(e, n):
+            col = np.clip(((e - T.c) / res).astype(int), 0, H.shape[1] - 1)
+            row = np.clip(((T.f - n) / res).astype(int), 0, H.shape[0] - 1)
+            return H[row, col]
+
+        # ---- trees: one per crown top (local maximum of the lightly smoothed canopy)
+        # ---- trees: the canopy is cut into squares of canopy_tree_spacing_m; each square with canopy gets
+        # one tree at its highest point, so single trees sit where they are and woods fill evenly
+        b_ = max(2, int(round(c["canopy_tree_spacing_m"] / res)))
+        S = gaussian_filter(H, 1.0) + self.rng.uniform(0, 0.2, H.shape).astype(np.float32)   # breaks ties in flat canopy
+        hh_, ww_ = (H.shape[0] // b_) * b_, (H.shape[1] // b_) * b_
+        blocks = S[:hh_, :ww_].reshape(hh_ // b_, b_, ww_ // b_, b_).transpose(0, 2, 1, 3).reshape(hh_ // b_, ww_ // b_, b_ * b_)
+        arg = blocks.argmax(axis=2)
+        bi, bj = np.where(blocks.max(axis=2) >= c["canopy_tree_min_m"])
+        rr, cc = bi * b_ + arg[bi, bj] // b_, bj * b_ + arg[bi, bj] % b_
+        e, n = T.c + (cc + 0.5) * res, T.f - (rr + 0.5) * res
+        h = np.clip(H[rr, cc], c["canopy_tree_min_m"], 35.0)
+        d_edge = edge_dist(e, n)
+        keep = (d_edge > c["tree_clearance_m"]) & (d_edge < c["woods_reach_m"])
+        if len(self.buildings):
+            tree_b = shapely.STRtree([g for _, g in self.buildings])
+            inside = np.zeros(len(e), bool)
+            hit = tree_b.query(shapely.points(e, n), predicate="within")
+            inside[hit[0]] = True
+            keep &= ~inside
+        e, n, h, d_edge = e[keep], n[keep], h[keep], d_edge[keep]
+        if len(e) > c["max_trees"]:                    # keep the ones nearest the road
+            order = np.argsort(d_edge)[:c["max_trees"]]
+            e, n, h = e[order], n[order], h[order]
+        zt = surface(e, n)
+        for x, y, z, hh in zip(e, n, zt, h):
+            self._tree(lay, x, y, z, P, float(hh), float(np.clip(hh * 0.3, 1.5, 5.0)))
+        self.stats["trees_from_canopy"] = int(len(e))
+
+        # ---- hedges: per station and side, the first low canopy (hedge height) within a few metres of
+        # the road edge; kept where it runs unbroken for canopy_hedge_min_run_m
+        offs = np.arange(1.0, c["canopy_hedge_reach_m"] + 0.01, 1.0)
+        lo, hi = c["canopy_hedge_min_m"], c["canopy_hedge_max_m"]
+        step = float(np.median(np.diff(self.st)))
+        runs = 0
+        for side, col in ((1.0, 0), (-1.0, 1)):
+            first = np.where(self.pav[:, col], c["pavement_width_m"] + 0.5, 1.0)
+            o = self.half[:, None] + offs[None, :]
+            v = sample(self.pe[:, None] + side * self.le[:, None] * o, self.pn[:, None] + side * self.ln[:, None] * o)
+            ok = (v >= lo) & (v <= hi) & (offs[None, :] >= first[:, None])
+            has = ok.any(axis=1) & ~self.pit_rows & ~self.mouth[:, col] & ~self.lined[:, col]
+            j = np.where(has, ok.argmax(axis=1), 0)
+            off = np.where(has, offs[j], 0.0)                                 # offset of the hedge beyond the edge
+            hgt = np.where(has, v[np.arange(len(j)), j], 0.0)
+            has = median_filter(has.astype(np.uint8), size=max(3, int(9 / step) | 1)).astype(bool) & has
+            for run in _runs(has):
+                if len(run) * step < c["canopy_hedge_min_run_m"]:
+                    continue
+                k = run[::max(1, int(round(2.0 / step)))]
+                o_run = self.half[k] + gaussian_filter(off[run], 6.0 / step)[::max(1, int(round(2.0 / step)))] + 0.45
+                d = np.c_[self.pe[k] + side * self.le[k] * o_run, self.pn[k] + side * self.ln[k] * o_run]
+                self._wall(lay, d, float(np.clip(np.median(hgt[run]), 1.2, 3.0)), 0.9, "hedge", surface, P)
+                self.lined[run, col] = True
+                runs += 1
+        self.stats["hedges_from_canopy"] = runs
+
+    def _roadside(self, lay, surface, P):
+        """Walls, hedges and banks from the roadside log, where the map and the canopy data left the
+        roadside empty. The log gives a stretch of road and a side, not a position, so each is drawn
+        along the road just beyond the edge (or beyond the pavement)."""
+        path = getattr(self, "work", self.root) / "data/roadside_reference.csv"
+        s_map = getattr(self, "s_map", None)
+        if not self.c["use_roadside_log"] or not path.exists() or s_map is None:
+            return
+        to_new = getattr(self, "to_new", None)
+        step = float(np.median(np.diff(self.st)))
+        every = max(1, int(round(2.0 / step)))
+        runs, metres = 0, 0.0
+        race_runs = 0
+        for r in csv.DictReader(path.open()):
+            spec = ROADSIDE.get(r["feature"])
+            race = RACE_DAY.get(r["feature"]) if self.c["race_day"] else None
+            if not race and (not spec or r["race_only"] == "1" or r["continuity"] != "continuous"):
+                continue
+            a, b = float(r["station_from_m"]), float(r["station_to_m"])
+            if to_new is not None:
+                a, b = float(to_new(a)[0]), float(to_new(b)[0])
+            if not (np.isfinite(a) and np.isfinite(b)) or b <= a:
+                continue
+            if race:
+                # Race-day furniture stands in front of whatever lines the road, and across side-road
+                # mouths. It goes in its own "RaceDay" objects so the layer can be left out of the game.
+                mat, h, w, out = race
+                if r["offset_m"]:
+                    out = float(r["offset_m"])               # distance beyond the road edge, from the log
+                if r["height_m"]:
+                    h = float(r["height_m"])
+                for col, side in ((0, 1.0), (1, -1.0)):
+                    if r["side"] not in ("B", "L" if col == 0 else "R"):
+                        continue
+                    on = (s_map >= a) & (s_map <= b)
+                    if col == getattr(self, "pit_side", 0):
+                        on &= ~self.pit_rows
+                    along = self.st - self.st[on][0] if on.any() else self.st
+                    if r["continuity"] == "intermittent":
+                        on &= (along % 50.0) < 20.0                    # 20 m placed, 30 m clear
+                    elif r["continuity"] == "single":
+                        mid = (self.st[on][0] + self.st[on][-1]) / 2 if on.any() else 0.0
+                        on &= np.abs(self.st - mid) <= SINGLE_LENGTH_M.get(r["feature"], 12.0) / 2
+                    for run in _runs(on):
+                        k = run[::every] if len(run) > 2 * every else run[[0, -1]]
+                        if len(k) < 2:
+                            continue
+                        o = self.half[k] + out + w / 2
+                        d = np.c_[self.pe[k] + side * self.le[k] * o, self.pn[k] + side * self.ln[k] * o]
+                        for p0 in range(0, len(d) - 1, 100):
+                            self._wall(lay, d[p0:p0 + 101], h, w, mat, surface, P, kind="RaceDay")
+                        race_runs += 1
+                continue
+            mat, h, w = spec
+            if r["height_m"]:
+                h = float(r["height_m"])
+            for col, side in ((0, 1.0), (1, -1.0)):
+                if r["side"] not in ("B", "L" if col == 0 else "R"):
+                    continue
+                free = (s_map >= a) & (s_map <= b) & ~self.pit_rows & ~self.mouth[:, col] & ~self.lined[:, col]
+                for run in _runs(free):
+                    if len(run) * step < self.c["roadside_min_run_m"]:
+                        continue
+                    k = run[::every]
+                    o = self.half[k] + np.where(self.pav[k, col], self.c["pavement_width_m"] + 0.3, 1.0) + w / 2
+                    d = np.c_[self.pe[k] + side * self.le[k] * o, self.pn[k] + side * self.ln[k] * o]
+                    for p0 in range(0, len(d) - 1, 100):           # pieces of about 200 m, so they cull well
+                        self._wall(lay, d[p0:p0 + 101], h, w, mat, surface, P)
+                    self.lined[run, col] = True
+                    runs += 1
+                    metres += len(run) * step
+        self.stats["race_day_pieces"] = race_runs
+        self.stats["roadside_log_runs"] = runs
+        self.stats["roadside_log_km"] = round(metres / 1000, 1)
+
+    def _tree(self, lay, x, y, z, P, h=None, rad=None):
         rng = self.rng
-        h = rng.uniform(7, 13)
-        rad = rng.uniform(2.2, 3.6)
+        h = rng.uniform(7, 13) if h is None else h
+        rad = rng.uniform(2.2, 3.6) if rad is None else rad
         trunk_h = h * rng.uniform(0.25, 0.35)
         m = lay.mesh("Trees", "tree_trunk", x, y)
         ang = np.linspace(0, 2 * np.pi, 5)[:-1] + rng.uniform(0, 1)
@@ -686,6 +872,8 @@ DEFAULTS = dict(
     side_road_m=70, furniture_reach_m=15, clearance_m=1.0, tree_clearance_m=3.0,
     pavement_width_m=2.0, kerb_m=0.05, kerb_height_m=0.12, pavement_building_m=20, pavement_window_m=100,
     pavement_min_hits=3, roof_pitch_deg=35, centre_dash_m=3.0, centre_gap_m=6.0,
+    use_canopy=True, use_roadside_log=True, race_day=True, roadside_min_run_m=10.0, canopy_tree_min_m=5.0, canopy_tree_spacing_m=7.5, canopy_hedge_min_m=1.0, canopy_hedge_max_m=4.0,
+    canopy_hedge_reach_m=6.0, canopy_hedge_min_run_m=20.0,
 )
 
 

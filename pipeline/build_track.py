@@ -20,6 +20,8 @@ from pathlib import Path
 import numpy as np
 import rasterio
 import yaml
+from scipy.interpolate import CubicSpline
+from scipy.optimize import least_squares
 from pyproj import Transformer
 from scipy.interpolate import splev, splprep
 from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates, maximum_filter1d
@@ -74,6 +76,49 @@ def road_width(st, s_all, cls_all, road):
     return gaussian_filter1d(w, sigma, mode="nearest")
 
 
+def measured_width(st, width, road, path: Path, to_new=None, period=None):
+    """Blend measured road widths (data/road_width.csv, from the onboard footage) into the width per
+    station. A measurement holds at its station; between two measurements less than twice
+    road.width_fade_m apart the width runs from one to the other, and otherwise it eases back to the
+    width by road class over width_fade_m. Rows less certain than road.max_width_sd_m are ignored.
+    Measurements are taken between the edge lines, so road.measured_width_margin_m is added."""
+    if not path.exists():
+        return width, 0
+    best = {}
+    for r in csv.DictReader(path.open()):
+        if r["quantity"] != "road_width_m" or float(r["sd_m"] or 9) > road.get("max_width_sd_m", 0.5):
+            continue
+        s_ = float(r["station_m"])
+        if to_new is not None:
+            s_ = float(to_new(s_)[0])
+        if np.isfinite(s_):
+            best.setdefault(round(s_), []).append(float(r["value_m"]) + road.get("measured_width_margin_m", 0.0))
+    if not best:
+        return width, 0
+    ms = np.array(sorted(best), float)
+    mw = np.array([np.mean(best[k]) for k in sorted(best)])
+    # Single frames scatter by a metre or more, so each measurement is averaged with its neighbours
+    # (road.width_average_m either way) before it is used.
+    span = road.get("width_average_m", 0.0)
+    if span:
+        k_ = np.exp(-0.5 * ((ms[:, None] - ms[None, :]) / span) ** 2)
+        mw = (k_ * mw[None, :]).sum(axis=1) / k_.sum(axis=1)
+    dm = mw - np.interp(ms, st, width, period=period)          # measured minus class width, at each measurement
+    if period:
+        ms, dm = np.r_[ms - period, ms, ms + period], np.r_[dm, dm, dm]
+    fade = road.get("width_fade_m", 300.0)
+    i = np.searchsorted(ms, st).clip(1, len(ms) - 1)
+    a, b = ms[i - 1], ms[i]
+    t = np.clip((st - a) / np.maximum(b - a, 1e-9), 0.0, 1.0)
+    across = dm[i - 1] * (1 - t) + dm[i] * t
+    dip = smoothstep((b - a) / 2 / fade) * np.sin(np.pi * t) ** 2
+    dip = np.where(b - a >= 2 * fade, smoothstep(np.minimum(st - a, b - st) / fade), dip)   # long gap: back to class width
+    out = (st < ms[0]) | (st > ms[-1])
+    dist = np.minimum(np.abs(st - ms[0]), np.abs(st - ms[-1]))
+    d = np.where(out, np.where(st < ms[0], dm[0], dm[-1]) * (1 - smoothstep(dist / fade)), across * (1 - dip))
+    return width + d, len(best)
+
+
 def resample(s, e, n, s0, s1, step, tolerance, min_radius=None):
     """Smooth spline through the map polyline, resampled every `step` metres."""
     pad = 150.0
@@ -94,22 +139,92 @@ def resample(s, e, n, s0, s1, step, tolerance, min_radius=None):
     return target, pe, pn, de / norm, dn / norm
 
 
+def resample_closed(s, e, n, step, tolerance, min_radius=None, pad_m=600.0):
+    """A closed lap. The map polyline (last point = first point) is wrapped, splined and resampled so the
+    lap divides into a whole number of rows. `pad` extra rows are returned before the start and after the
+    end (the same road again), so every filter downstream sees the lap as continuous; the caller drops
+    them once heights are known.
+    Returns st (distance along the built line from the start), s_map (station on the map polyline, for
+    looking up data keyed by map station), positions, unit tangents, pad rows, lap length."""
+    L = float(s[-1])
+    ext = pad_m + 400.0
+    a, b = s[:-1] >= L - ext, s[1:] <= ext
+    ss = np.r_[s[:-1][a] - L, s[:-1], s[1:][b] + L]
+    ee = np.r_[e[:-1][a], e[:-1], e[1:][b]]
+    nn = np.r_[n[:-1][a], n[:-1], n[1:][b]]
+    tck, _ = splprep([ee, nn], u=ss, s=len(ss) * tolerance**2, k=3)
+    fine = np.arange(ss[0], ss[-1], 0.25)
+    fe, fn = (np.asarray(v) for v in splev(fine, tck))
+    if min_radius:
+        fe, fn = ease_corners(fe, fn, min_radius)
+    # The smoothed line does not quite meet itself after one lap (it is not a periodic fit). Over the
+    # last 200 m, slide onto the line of the next lap, then repeat that one lap everywhere.
+    blend = 200.0
+    u = np.mod(fine, L)
+    w = smoothstep((u - (L - blend)) / blend)
+    fe = (1 - w) * np.interp(u, fine, fe) + w * np.interp(u - L, fine, fe)
+    fn = (1 - w) * np.interp(u, fine, fn) + w * np.interp(u - L, fine, fn)
+    arc = np.r_[0.0, np.cumsum(np.hypot(np.diff(fe), np.diff(fn)))]
+    arc0, arc1 = np.interp([0.0, L], fine, arc)
+    lap = float(arc1 - arc0)
+    rows = int(round(lap / step))
+    stp = lap / rows
+    pad = int(round(pad_m / stp))
+    k = np.arange(-pad, rows + pad + 1)
+    target = arc0 + k * stp
+    pe, pn = np.interp(target, arc, fe), np.interp(target, arc, fn)
+    s_map = np.interp(target, arc, fine)
+    de, dn = np.gradient(pe), np.gradient(pn)
+    norm = np.hypot(de, dn)
+    return k * stp, s_map, pe, pn, de / norm, dn / norm, pad, lap
+
+
+def _curv(p):
+    """Signed curvature at interior points of a polyline (circle through three neighbours)."""
+    a, b, c = p[:-2], p[1:-1], p[2:]
+    ab, bc, ac = b - a, c - b, c - a
+    cross = ab[:, 0] * bc[:, 1] - ab[:, 1] * bc[:, 0]
+    return 2 * cross / np.maximum(np.linalg.norm(ab, axis=1) * np.linalg.norm(bc, axis=1) * np.linalg.norm(ac, axis=1), 1e-9)
+
 def ease_corners(e, n, min_radius, spacing=0.25):
-    """Open out corners the map draws tighter than `min_radius` (junction corners are often a single
-    sharp vertex). Only the tight stretch and a little either side is touched, the way a car takes
-    the corner: the line moves to the inside and the radius grows."""
+    """Open out corners the map draws tighter than `min_radius` (hairpins, and the kinks where a route
+    crosses a roundabout). Around each one the line is moved as little as possible to bring the radius up
+    to the limit; unlike smoothing, the line may move to the outside, so a hairpin keeps its shape."""
     arc = np.r_[0.0, np.cumsum(np.hypot(np.diff(e), np.diff(n)))]
-    for _ in range(400):
-        de, dn = np.gradient(e, arc), np.gradient(n, arc)
-        dde, ddn = np.gradient(de, arc), np.gradient(dn, arc)
-        k = np.abs(de * ddn - dn * dde) / np.maximum((de**2 + dn**2) ** 1.5, 1e-9)
-        k = gaussian_filter1d(k, 2.0 / spacing)                   # ignore sub-metre noise
-        tight = k > 1.0 / min_radius
-        if not tight.any():
-            break
-        zone = gaussian_filter1d(tight.astype(float), min_radius / spacing) > 1e-3
-        es, ns = gaussian_filter1d(e, 1.0 / spacing, mode="nearest"), gaussian_filter1d(n, 1.0 / spacing, mode="nearest")
-        e, n = np.where(zone, es, e), np.where(zone, ns, n)
+    de, dn = np.gradient(e, arc), np.gradient(n, arc)
+    dde, ddn = np.gradient(de, arc), np.gradient(dn, arc)
+    k = np.abs(de * ddn - dn * dde) / np.maximum((de**2 + dn**2) ** 1.5, 1e-9)
+    k = gaussian_filter1d(k, 1.0 / spacing)
+    tight = np.where(k > 1.0 / min_radius)[0]
+    if not len(tight):
+        return e, n
+    e, n = e.copy(), n.copy()
+    reach = int((30.0 + 4 * min_radius) / spacing)
+    groups = np.split(tight, np.where(np.diff(tight) > 2 * reach)[0] + 1)
+    sub = int(round(1.0 / spacing))
+    kmax = 1.0 / min_radius
+    for g in groups:
+        i0, i1 = max(g[0] - reach, 0), min(g[-1] + reach, len(e) - 1)
+        idx = np.arange(i0, i1 + 1, sub)
+        p0 = np.c_[e[idx], n[idx]]
+        m = len(p0); fix = 6                                    # points held at each end
+        ds = float(np.mean(np.linalg.norm(np.diff(p0, axis=0), axis=1)))
+        def unpack(x):
+            p = p0.copy(); p[fix:m - fix] = x.reshape(-1, 2); return p
+        def res(x):
+            p = unpack(x)
+            kk = _curv(p)
+            seg = np.linalg.norm(np.diff(p, axis=0), axis=1)
+            return np.r_[0.15 * (p - p0)[fix:m - fix].ravel(),
+                         40.0 * np.maximum(np.abs(kk) - 0.92 * kmax, 0.0) * min_radius,
+                         4.0 * np.diff(kk) * min_radius,
+                         3.0 * (seg - seg.mean()) / ds]
+        sol = least_squares(res, p0[fix:m - fix].ravel(), method="trf", max_nfev=400)
+        p = unpack(sol.x)
+        d = p - p0
+        t = np.arange(i0, idx[-1] + 1)
+        e[t] += CubicSpline(idx, d[:, 0], bc_type="clamped")(t)
+        n[t] += CubicSpline(idx, d[:, 1], bc_type="clamped")(t)
     return e, n
 
 
@@ -117,6 +232,8 @@ def ease_corners(e, n, min_radius, spacing=0.25):
 class Obj:
     def __init__(self):
         self.objects: list[tuple[str, str, np.ndarray, np.ndarray, np.ndarray]] = []
+        self.group = ""            # objects added while this is set go to their own file (see write)
+        self.groups: list[str] = []
 
     def add(self, name, material, verts, uvs, faces):
         """verts (N,3) local x/y/z; uvs (N,2); faces (M,4) or (M,3) zero-based."""
@@ -124,16 +241,26 @@ class Obj:
         remap = -np.ones(len(verts), dtype=int)
         remap[used] = np.arange(len(used))
         self.objects.append((name, material, verts[used], uvs[used], remap[faces]))
+        self.groups.append(self.group)
 
     def write(self, path: Path, materials: dict):
+        """One OBJ, or one per group (track_<group>.obj) when groups were set. Returns faces, files."""
         mtl = path.with_suffix(".mtl")
         with mtl.open("w") as f:
             for name, rgb in materials.items():
                 f.write(f"newmtl {name}\nKd {rgb[0]} {rgb[1]} {rgb[2]}\n\n")
+        files = []
+        for grp in sorted(set(self.groups)):
+            target = path if not grp else path.with_name(f"{path.stem}_{grp}.obj")
+            self._write_one(target, mtl.name, [o for o, g_ in zip(self.objects, self.groups) if g_ == grp])
+            files.append(target.name)
+        return sum(len(o[4]) for o in self.objects), files
+
+    def _write_one(self, path: Path, mtl_name: str, objects):
         base = 1
         with path.open("w") as f:
-            f.write(f"# generated by pipeline/build_track.py - do not edit by hand\nmtllib {mtl.name}\n")
-            for name, material, v, uv, faces in self.objects:
+            f.write(f"# generated by pipeline/build_track.py - do not edit by hand\nmtllib {mtl_name}\n")
+            for name, material, v, uv, faces in objects:
                 f.write(f"o {name}\n")
                 for x, y, z in v:  # local (east, north, up) -> OBJ (x, up, -north)
                     f.write(f"v {x:.4f} {z:.4f} {-y:.4f}\n")
@@ -143,7 +270,6 @@ class Obj:
                 for face in faces:
                     f.write("f " + " ".join(f"{i + base}/{i + base}" for i in face) + "\n")
                 base += len(v)
-        return sum(len(o[4]) for o in self.objects)
 
 
 def grid_faces(rows: range, cols: range, ncols: int) -> np.ndarray:
@@ -173,13 +299,32 @@ def build(section_name: str, config=None):
         s_all, e_all, n_all = s_all[-1] - s_all[::-1], e_all[::-1], n_all[::-1]
         cls_all = np.r_[cls_all[::-1][1:], cls_all[:1]]  # class belongs to the segment ending at each row
     # Negative start/end count back from the end of the traced line (used to trim a point-to-point).
-    s0, s1 = sec["start_km"] * 1000.0, sec["end_km"] * 1000.0
-    s0, s1 = (s0 if s0 >= 0 else s_all[-1] + s0), (s1 if s1 >= 0 else s_all[-1] + s1)
-    st, pe, pn, te, tn = resample(s_all, e_all, n_all, s0, s1, road["station_step_m"], road["centreline_tolerance_m"],
-                                  road.get("min_radius_m"))
+    closed = bool(sec.get("closed", False))    # the whole course as one loop
+    if closed:
+        st, s_map, pe, pn, te, tn, pad, lap = resample_closed(
+            s_all, e_all, n_all, road["station_step_m"], road["centreline_tolerance_m"], road.get("min_radius_m"))
+        s0, s1 = 0.0, lap
+        s_map = s_map % s_all[-1]
+    else:
+        s0, s1 = sec["start_km"] * 1000.0, sec["end_km"] * 1000.0
+        s0, s1 = (s0 if s0 >= 0 else s_all[-1] + s0), (s1 if s1 >= 0 else s_all[-1] + s1)
+        st, pe, pn, te, tn = resample(s_all, e_all, n_all, s0, s1, road["station_step_m"],
+                                      road["centreline_tolerance_m"], road.get("min_radius_m"))
+        s_map, pad, lap = st, 0, None
+    step = float(st[1] - st[0])
     nst = len(st)
+    core = slice(pad, nst - pad)               # rows that are written; the rest is the lap wrapped round
     le, ln = -tn, te  # unit vector pointing left of travel
-    width = road_width(st, s_all, cls_all, road)
+    width = road_width(s_map, s_all, cls_all, road)
+    # Files logged against an earlier trace of the course are moved onto this one (see restation.py).
+    from restation import reference
+    to_new = reference(cfg, root, work)
+    if closed:
+        w_core, n_widths = measured_width(s_map[core][:-1], width[core][:-1], road, work / "data/road_width.csv",
+                                          to_new, s_all[-1])
+        width = w_core[(np.arange(nst) - pad) % len(w_core)]
+    else:
+        width, n_widths = measured_width(s_map, width, road, work / "data/road_width.csv", to_new)
 
     dem = Dem(root / cfg["data"]["dem"], cfg["elevation"]["dem_smooth_px"], cfg["elevation"].get("ground_opening_px", 0))
 
@@ -198,7 +343,14 @@ def build(section_name: str, config=None):
     drive_cover = 0.0
     prof_path = work / "data/road_profile.csv"
     if cfg["elevation"].get("use_drive_profile", True) and prof_path.exists():
-        delta, drive_cover = drive_delta(prof_path, st, zc, cfg["elevation"], s_all[-1] if reverse else None)
+        if closed:   # the profile is keyed by map station; look it up on the lap itself, then wrap it
+            d_core, drive_cover = drive_delta(prof_path, s_map[core][:-1], zc[core][:-1], cfg["elevation"], None, s_all[-1])
+            sm = cfg["elevation"].get("drive_smooth_m", 0.0)   # logged heights carry noise below a few metres
+            if sm:
+                d_core = gaussian_filter1d(d_core, sm / road["station_step_m"], mode="wrap")
+            delta = d_core[(np.arange(nst) - pad) % len(d_core)]
+        else:
+            delta, drive_cover = drive_delta(prof_path, st, zc, cfg["elevation"], s_all[-1] if reverse else None)
         zc = zc + delta
 
     # Curvature check: the corridor ribbon folds over itself inside bends tighter than its width.
@@ -206,8 +358,13 @@ def build(section_name: str, config=None):
     curv = np.abs(np.gradient(heading, st))
     min_radius = 1.0 / max(curv.max(), 1e-9)
 
-    # Local origin: middle of the section, so coordinates stay small (float precision).
-    e0, n0, z0 = float(pe.mean()), float(pn.mean()), float(zc.mean())
+    # Local origin: middle of the section, so coordinates stay small (float precision). For the full lap
+    # this is the middle of the course's bounding box, which keeps every point within about 10 km.
+    if closed:
+        e0, n0 = float((pe.min() + pe.max()) / 2), float((pn.min() + pn.max()) / 2)
+        z0 = float(round(zc[core].min()))
+    else:
+        e0, n0, z0 = float(pe.mean()), float(pn.mean()), float(zc.mean())
 
     # ---- cross-section offsets, far right (-) to far left (+); the road part scales with the width
     half = width / 2.0                                         # per station
@@ -218,12 +375,13 @@ def build(section_name: str, config=None):
     c_road0 = ns                           # first road column
     c_road1 = c_road0 + len(unit) - 1      # last road column
 
-    # ---- pit lane: a flat strip on the left, used so the game has a pit to spawn in
+    # ---- pit lane: a flat strip beside the road (left unless pit.side is "right"), so the game has a pit
     pit = sec.get("pit")
+    pit_left = not pit or pit.get("side", "left") == "left"
     pit_shift = np.zeros(nst)
     if pit:
         ps, pl, tp = s0 + pit["start_m"], pit["length_m"], pit["taper_m"]
-        rel = st - ps
+        rel = (st - ps) % lap if closed else st - ps     # on a lap the pit may straddle the start line
         pit_shift = pit["width_m"] * np.clip(np.minimum(rel / tp, (pl - rel) / tp), 0.0, 1.0)
 
     # ---- heights
@@ -244,7 +402,7 @@ def build(section_name: str, config=None):
     crown = -road["crossfall"] * np.abs(off2)           # falls away from the centre line
     plane = zc[:, None] + crown                          # road surface extended sideways
     beyond = np.abs(off2) - h2
-    shift = np.where(off2 > 0, pit_shift[:, None], 0.0)  # pit strip stays on the road plane
+    shift = np.where((off2 > 0) == pit_left, pit_shift[:, None], 0.0)  # pit strip stays on the road plane
     w = smoothstep((beyond - shift) / rib["blend_m"])
     w = np.where(beyond <= 0, 0.0, w)
     ground = ground_height(E.ravel(), N.ravel()).reshape(nst, ncols)
@@ -255,10 +413,26 @@ def build(section_name: str, config=None):
     if bank:
         lim = bank * np.clip(beyond, 0, None) + 0.3
         ground = zc[:, None] + np.clip(ground - zc[:, None], -lim, lim)
-    # Carry the drive correction into the ground beside the road, fading out across the corridor.
-    ground = ground + delta[:, None] * (1 - smoothstep(beyond / side[-1]))
+    # Carry the drive correction into the ground beside the road. Where the open model had the road
+    # wrong (treetops, a narrow glen it cannot resolve) the ground next to it is wrong by much the same,
+    # so the correction fades out over elevation.drive_ground_fade_m, well beyond the corridor.
+    ground_fade = cfg["elevation"].get("drive_ground_fade_m", side[-1])
+    delta_ground = gaussian_filter1d(delta, 30.0 / road["station_step_m"], mode="nearest")
+    ground = ground + delta_ground[:, None] * (1 - smoothstep(beyond / ground_fade))
     Z = plane * (1 - w) + (ground - rib["verge_drop_m"] * np.minimum(w * 4, 1.0)) * w
     Z = np.where(beyond <= 0, plane, Z)
+
+    # ---- closed lap: every filter has now seen the lap as continuous, so drop the wrapped rows. The last
+    # row is the first row again; it is set to exactly the first so the loop closes without a crack.
+    closure_mm = 0.0
+    if closed:
+        st, s_map, pe, pn, te, tn, le, ln = (a_[core] for a_ in (st, s_map, pe, pn, te, tn, le, ln))
+        width, half, h2, zc, delta, delta_ground, heading, pit_shift = (a_[core] for a_ in (width, half, h2, zc, delta, delta_ground, heading, pit_shift))
+        off2, E, N, Z, beyond, fit_l, fit_r, room_l, room_r = (a_[core] for a_ in (off2, E, N, Z, beyond, fit_l, fit_r, room_l, room_r))
+        nst = len(st)
+        closure_mm = 1000 * float(max(np.abs(E[-1] - E[0]).max(), np.abs(N[-1] - N[0]).max(), np.abs(Z[-1] - Z[0]).max()))
+        for a_ in (pe, pn, te, tn, le, ln, width, half, h2, zc, off2, E, N, Z, beyond, pit_shift, fit_l, fit_r):
+            a_[-1] = a_[0]
 
     # ---- optional scenery from open map data: pavements change the corridor heights, so it comes first
     scn = None
@@ -266,8 +440,49 @@ def build(section_name: str, config=None):
         from scenery import Scenery
         pit_rows = pit_shift > 0 if pit else None
         scn = Scenery(cfg, root, pe, pn, te, tn, half, st, pit_rows)
+        scn.pit_side = 0 if pit_left else 1
+        scn.s_map, scn.to_new, scn.work = s_map, to_new, work
         scn.pavements()
         Z = Z + scn.kerb_raise(off2, h2, side)
+
+    # ---- lighter verges: beyond corridor.coarse_from_m the strip needs a row only every coarse_rows
+    # stations. The rows in between are moved onto the straight line between the kept rows, so the fine
+    # mesh nearer the road meets the coarse mesh without a gap. Not done beside the pit or in tight bends.
+    crows = int(rib.get("coarse_rows", 1)) if rib.get("coarse_from_m") else 1
+    coarse_block = np.zeros(0, bool)
+    jc = ns
+    if crows > 1:
+        jc = int(np.searchsorted(side, rib["coarse_from_m"]))
+        nb = (nst - 1) // crows
+        r0 = np.arange(nb) * crows
+        span = r0[:, None] + np.arange(crows + 1)[None, :]
+        coarse_block = (pit_shift[span].max(axis=1) == 0) & (fit_l[span].min(axis=1) > 0.999) & (fit_r[span].min(axis=1) > 0.999)
+        cols = np.r_[np.arange(0, ns - jc), np.arange(c_road1 + 1 + jc, ncols)]
+        b0 = r0[coarse_block]
+        for k_ in range(1, crows):
+            t_ = k_ / crows
+            for A in (E, N, Z):
+                A[np.ix_(b0 + k_, cols)] = A[np.ix_(b0, cols)] * (1 - t_) + A[np.ix_(b0 + crows, cols)] * t_
+
+    def verge_faces(rows, fine_cols, coarse_cols):
+        """Quads for one side of the corridor: every row near the road, one quad per coarse block beyond."""
+        if crows == 1 or not len(coarse_cols):
+            both = list(fine_cols) + list(coarse_cols)
+            return grid_faces(rows, range(min(both), max(both) + 1), ncols)
+        r = np.array(rows)
+        blk = r // crows
+        ok = (blk < len(coarse_block))
+        is_c = np.zeros(len(r), bool)
+        is_c[ok] = coarse_block[blk[ok]]
+        parts = [grid_faces(r, fine_cols, ncols)]
+        if (~is_c).any():
+            parts.append(grid_faces(r[~is_c], coarse_cols, ncols))
+        starts = r[is_c & (r % crows == 0)]
+        if len(starts):
+            i_, j_ = np.meshgrid(starts, np.array(coarse_cols), indexing="ij")
+            a_ = (i_ * ncols + j_).ravel()
+            parts.append(np.stack([a_, a_ + crows * ncols, a_ + crows * ncols + 1, a_ + 1], axis=1))
+        return np.concatenate(parts)
 
     V = np.stack([E - e0, N - n0, Z - z0], axis=2).reshape(-1, 3)
     UV = np.stack([(off2 - off2[:, :1]) / road["uv_tile_m"], np.broadcast_to(st[:, None], (nst, ncols)) / road["uv_tile_m"]],
@@ -275,6 +490,7 @@ def build(section_name: str, config=None):
 
     obj = Obj()
     chunk = int(round(road["chunk_m"] / road["station_step_m"]))
+    assert chunk % crows == 0, "road.chunk_m must be a whole number of corridor.coarse_rows"
     pit_cols = 0
     if pit:
         pit_cols = int(np.searchsorted(side, pit["width_m"] + 1e-6))  # ribbon columns the strip covers
@@ -302,18 +518,31 @@ def build(section_name: str, config=None):
     def beyond_left(faces):
         return beyond_flat[faces[:, 0]], beyond_flat[faces[:, 3]], True, faces[:, 0] // ncols
 
+    # Full lap: objects are grouped into sectors, one OBJ file each, so no single file is unmanageable.
+    sector_chunks = None
+    if closed and cfg.get("output", {}).get("sector_km"):
+        sector_chunks = max(1, int(round(cfg["output"]["sector_km"] * 1000 / road["chunk_m"])))
+    group_of = (lambda k_: f"s{k_ // sector_chunks + 1:02d}") if sector_chunks else (lambda k_: "")
+    nchunks = len(range(0, nst - 1, chunk))
+
     for k, r0 in enumerate(range(0, nst - 1, chunk)):
+        obj.group = group_of(k)
         rows = range(r0, min(r0 + chunk, nst - 1))
         obj.add(f"RaceSurface_{k + 1:03d}", "road_asphalt", V, UV, grid_faces(rows, range(c_road0, c_road1), ncols))
-        add_ground(f"VergeR_{k + 1:03d}", "grass_verge", V, UV, grid_faces(rows, range(0, c_road0), ncols), beyond_right)
-        left = grid_faces(rows, range(c_road1, ncols - 1), ncols)
+        right = verge_faces(rows, range(max(ns - 1 - jc, 0), c_road0), range(0, max(ns - 1 - jc, 0)))
+        left = verge_faces(rows, range(c_road1, min(c_road1 + 1 + jc, ncols - 1)), range(min(c_road1 + 1 + jc, ncols - 1), ncols - 1))
         if pit:
-            col = (left[:, 0] % ncols) - c_road1
-            row = left[:, 0] // ncols
+            ps_ = left if pit_left else right
+            col = (ps_[:, 0] % ncols) - c_road1 if pit_left else (c_road0 - 1) - (ps_[:, 0] % ncols)
+            row = ps_[:, 0] // ncols
             in_pit = (col < pit_cols) & (pit_shift[row] > 0) & (pit_shift[np.minimum(row + 1, nst - 1)] > 0)
             if in_pit.any():
-                obj.add(f"PitLane_{k + 1:03d}", "road_pitlane", V, UV, left[in_pit])
-            left = left[~in_pit]
+                obj.add(f"PitLane_{k + 1:03d}", "road_pitlane", V, UV, ps_[in_pit])
+            if pit_left:
+                left = ps_[~in_pit]
+            else:
+                right = ps_[~in_pit]
+        add_ground(f"VergeR_{k + 1:03d}", "grass_verge", V, UV, right, beyond_right)
         add_ground(f"VergeL_{k + 1:03d}", "grass_verge", V, UV, left, beyond_left)
 
     # ---- far terrain: grid from the elevation model, with the road corridor cut out. Coarse cells
@@ -335,6 +564,7 @@ def build(section_name: str, config=None):
     # Corridor edge on the grid point's own side of the road (it is squeezed inside tight bends).
     left_side = (GX.ravel() - pe[ci]) * le[ci] + (GY.ravel() - pn[ci]) * ln[ci] > 0
     local_edge = np.abs(np.where(left_side, off2[ci, -1], off2[ci, 0]))
+    GZ = GZ + delta_ground[ci] * (1 - smoothstep((d - half[ci]) / ground_fade))   # same correction as the corridor
     if bank:  # same bank limit as the corridor, so the two meet at the corridor edge
         lim = bank * np.clip(d - half[ci], 0, None) + 0.3
         GZ = zc[ci] + np.clip(GZ - zc[ci], -lim, lim)
@@ -377,36 +607,53 @@ def build(section_name: str, config=None):
     q = np.concatenate(quads)
     size = np.abs(GX.ravel()[q[:, 2]] - GX.ravel()[q[:, 0]])
     keep = (d[q] > local_edge[q] - size[:, None] * 0.5).any(axis=1)  # drop cells wholly under the corridor
+    if far.get("max_distance_m") and closed:
+        keep &= (d[q] < far["max_distance_m"]).any(axis=1)             # a lap's bounding box is mostly far from the road
     q = q[keep]
     # Written as explicit triangles (split on the same diagonal Surface.terrain assumes), so objects placed on
     # the terrain by the scenery layer sit exactly on it whatever the importer does with quads.
     tris = np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]])
-    add_ground("Terrain_Far", "grass_terrain", gv, guv, tris)
+    if closed and far.get("split_m"):
+        # one terrain object per split_m of road, each cell going to the stretch of road it is nearest to
+        per = max(1, int(round(far["split_m"] / road["chunk_m"])))
+        piece = np.minimum(ci[q[:, 0]] // chunk, nchunks - 1) // per
+        piece = np.concatenate([piece, piece])
+        for g_ in np.unique(piece):
+            obj.group = group_of(int(g_) * per)
+            add_ground(f"Terrain_{int(g_) + 1:03d}", "grass_terrain", gv, guv, tris[piece == g_])
+    else:
+        obj.group = ""
+        add_ground("Terrain_Far", "grass_terrain", gv, guv, tris)
     terrain_grid = dict(xf=xf, yf=yf, G=G, f=f, fine=fine, g=g)
 
     # ---- timing gates: vertical planes across the road, named as the game requires
     def gate(name, station_m, c0, c1, material="gate"):
-        i = int(np.clip(round((station_m - s0) / road["station_step_m"]), 1, nst - 2))
+        i = int(np.clip(round((station_m - st[0]) / step), 1, nst - 2))
         a, b = V[i * ncols + c0], V[i * ncols + c1]
         up = np.array([0, 0, 5.0])
         obj.add(name, material, np.array([a, b, b + up, a + up]), np.array([[0, 0], [1, 0], [1, 1], [0, 1]]),
                 np.array([[0, 1, 2, 3]]))
 
     length = s1 - s0
+    obj.group = "gates" if sector_chunks else ""
     fin = sec["finish_m"]
     gate("xfinish", s0 + fin if fin >= 0 else s1 + fin, c_road0, c_road1)
     gate("xsector1", s0 + length / 3, c_road0, c_road1)
     gate("xsector2", s0 + 2 * length / 3, c_road0, c_road1)
     if pit:
-        gate("xpitin", s0 + pit["start_m"] + pit["taper_m"], c_road1, c_road1 + pit_cols)
-        gate("xpitout", s0 + pit["start_m"] + pit["length_m"] - pit["taper_m"], c_road1, c_road1 + pit_cols)
+        pc0, pc1 = (c_road1, c_road1 + pit_cols) if pit_left else (c_road0 - pit_cols, c_road0)
+        wrap = (lambda s_: s_ % lap) if closed else (lambda s_: s_)
+        gate("xpitin", wrap(s0 + pit["start_m"] + pit["taper_m"]), pc0, pc1)
+        gate("xpitout", wrap(s0 + pit["start_m"] + pit["length_m"] - pit["taper_m"]), pc0, pc1)
 
     if scn is not None:
         from scenery import COLOURS
         materials = {**COLOURS, **cfg["materials"]}
     else:
         materials = cfg["materials"]
-    nfaces = obj.write(out / "track.obj", materials)
+    for old in list(out.glob("track*.obj")) + list(out.glob("scenery*.obj")):
+        old.unlink()                                      # a rebuild may produce fewer files than the last one
+    nfaces, track_files = obj.write(out / "track.obj", materials)
     write_scn_instances(out / "scn_instances.txt", [o[0] for o in obj.objects])
 
     scenery_info = {}
@@ -414,18 +661,33 @@ def build(section_name: str, config=None):
         from scenery import Surface, write_obj, write_scn
         surface = Surface(pe, pn, te, tn, off2, Z, terrain_grid)
         chunk_tree = cKDTree(np.c_[pe, pn])
-        chunk_of = lambda e_, n_: int(chunk_tree.query([e_, n_])[1] // chunk) + 1  # noqa: E731
+        chunk_of = lambda e_, n_: min(int(chunk_tree.query([e_, n_])[1] // chunk), nchunks - 1) + 1  # noqa: E731
         lay = scn.build(surface, chunk_of, (e0, n0, z0), out)
-        names, sfaces = write_obj(out / "scenery.obj", lay, materials)
+        names, sfaces, scenery_files = [], 0, []
+        if sector_chunks:   # same sectors as the track files
+            by_sector: dict[str, dict] = {}
+            for key, mesh in lay.parts.items():
+                k_ = int(key[0].rsplit("_", 1)[1]) - 1
+                by_sector.setdefault(group_of(k_), {})[key] = mesh
+            for grp, parts in sorted(by_sector.items()):
+                part_layer = type("Part", (), {"parts": parts})()
+                n_, f_ = write_obj(out / f"scenery_{grp}.obj", part_layer, materials)
+                names += n_
+                sfaces += f_
+                scenery_files.append(f"scenery_{grp}.obj")
+        else:
+            names, sfaces = write_obj(out / "scenery.obj", lay, materials)
+            scenery_files = ["scenery.obj"]
         write_scn(out / "scn_scenery.txt", names)
-        scenery_info = {**scn.stats, "scenery_objects": len(names), "scenery_faces": sfaces}
+        scenery_info = {**scn.stats, "scenery_objects": len(names), "scenery_faces": sfaces,
+                        "scenery_files": scenery_files}
 
     with (out / "centreline.csv").open("w", newline="") as f:
         wr = csv.writer(f)
-        wr.writerow(["station_m", "x_east", "y_north", "z_up", "heading_deg", "height_asl_m"])
+        wr.writerow(["station_m", "x_east", "y_north", "z_up", "heading_deg", "height_asl_m", "width_m", "map_station_m"])
         for i in range(nst):
-            wr.writerow([f"{st[i]:.1f}", f"{pe[i] - e0:.3f}", f"{pn[i] - n0:.3f}", f"{zc[i] - z0:.3f}",
-                         f"{math.degrees(heading[i]) % 360:.2f}", f"{zc[i]:.2f}"])
+            wr.writerow([f"{st[i]:.2f}", f"{pe[i] - e0:.3f}", f"{pn[i] - n0:.3f}", f"{zc[i] - z0:.3f}",
+                         f"{math.degrees(heading[i]) % 360:.2f}", f"{zc[i]:.2f}", f"{width[i]:.2f}", f"{s_map[i]:.2f}"])
 
     lon0, lat0 = TO_LONLAT.transform(e0, n0)
     info = {
@@ -438,6 +700,10 @@ def build(section_name: str, config=None):
         "corridor_squeezed_m": int(((fit_l < 0.98) | (fit_r < 0.98)).sum() * road["station_step_m"]),
         "height_source": "logged drives" if drive_cover > 0 else "open 30 m data",
         "drive_coverage_pct": round(100 * drive_cover, 1),
+        "measured_widths_used": n_widths, "closed_lap": closed, "loop_closure_mm_before_snap": round(closure_mm, 2),
+        "objects": len(obj.objects), "track_files": track_files,
+        "pit": ({"side": "left" if pit_left else "right", "from_m": round(float(pit["start_m"]), 1),
+                 "length_m": pit["length_m"], "width_m": pit["width_m"]} if pit else None),
         **scenery_info,
     }
     (out / "build_info.yaml").write_text(yaml.safe_dump(info, sort_keys=False))
@@ -491,10 +757,12 @@ def write_scn_instances(path: Path, names: list[str]):
             f.write("}\n\n")
 
 
-def drive_delta(path: Path, st: np.ndarray, z_open: np.ndarray, ecfg: dict, reverse_length=None):
+def drive_delta(path: Path, st: np.ndarray, z_open: np.ndarray, ecfg: dict, reverse_length=None, period=None):
     """Correction to add to the open-data profile, from data/road_profile.csv (see fuse_drives.py).
 
-    Where drives do not reach, the correction fades to zero so the road rejoins the open-data profile.
+    Across a gap in the drives the correction runs straight from one side to the other, and in a long
+    gap it also fades to zero so the road rejoins the open-data profile. `period` is the lap length of a
+    closed course: the profile then wraps, so the start line is treated like any other place.
     """
     rows = list(csv.DictReader(path.open()))
     ps = np.array([float(r["station_m"]) for r in rows])
@@ -507,14 +775,28 @@ def drive_delta(path: Path, st: np.ndarray, z_open: np.ndarray, ecfg: dict, reve
     if len(ps) < 2:
         return np.zeros(len(st)), 0.0
     step = float(np.median(np.diff(ps)))
+    if period:
+        st = np.mod(st, period)
+        keep = (ps >= 0) & (ps < period)
+        ps, ph = ps[keep], ph[keep]
+        ps, ph = np.r_[ps - period, ps, ps + period], np.r_[ph, ph, ph]
+    xs, first = np.unique(st, return_index=True)        # np.interp needs increasing stations
+    dp = ph - np.interp(ps, xs, z_open[first], period=period)   # correction at every profile station
     i = np.searchsorted(ps, st).clip(1, len(ps) - 1)
-    near = np.where(np.abs(st - ps[i - 1]) <= np.abs(ps[i] - st), i - 1, i)
-    dist = np.abs(st - ps[near])                       # distance to the nearest covered station
-    covered = (dist <= step) & (ps[i] - ps[i - 1] <= 2.5 * step) | (dist < 1e-6)
-    d = np.interp(st, ps, ph) - z_open
-    d_near = ph[near] - np.interp(ps[near], st, z_open)
-    fade = 1 - smoothstep(dist / ecfg.get("drive_fade_m", 200.0))
-    return np.where(covered, d, d_near * fade), float(covered.mean())
+    a, b = ps[i - 1], ps[i]
+    da, db = np.abs(st - a), np.abs(b - st)
+    dist = np.minimum(da, db)                           # distance to the nearest covered station
+    covered = ((b - a <= 2.5 * step) & (st >= a) & (st <= b)) | (dist < 1e-6)
+    t = np.clip((st - a) / np.maximum(b - a, 1e-9), 0.0, 1.0)
+    across = dp[i - 1] * (1 - t) + dp[i] * t            # straight across the gap (or the profile itself)
+    outside = (st < ps[0]) | (st > ps[-1])
+    across = np.where(outside, np.where(st < ps[0], dp[0], dp[-1]), across)
+    reach = ecfg.get("drive_fade_m", 200.0)
+    # inside a gap: no fade at either end, deepest in the middle, smooth throughout
+    fade = 1 - smoothstep((b - a) / 2 / reach) * np.sin(np.pi * t) ** 2
+    fade = np.where(b - a >= 2 * reach, 1 - smoothstep(dist / reach), fade)    # long gap: fully back to open data
+    fade = np.where(outside, 1 - smoothstep(dist / reach), fade)
+    return np.where(covered, across, across * fade), float(covered.mean())
 
 
 def preview(path, s, x, y, z, title):

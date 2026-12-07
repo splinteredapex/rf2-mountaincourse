@@ -38,12 +38,15 @@ def load_graph(parquet: Path, preferred_refs: set[str], preferred_names: set[str
         return i
 
     for r in pq.read_table(parquet).to_pylist():
-        if r["subtype"] != "road" or r["class"] not in DRIVABLE:
+        if r["subtype"] != "road":
+            continue
+        name = (r["names"] or {}).get("primary") or ""
+        # Roads outside the usual classes are used only when the config names them (e.g. a named service road).
+        if r["class"] not in DRIVABLE and name not in preferred_names:
             continue
         geom = wkb.loads(r["geometry"])
         if geom.geom_type != "LineString":
             continue
-        name = (r["names"] or {}).get("primary") or ""
         refs = {x.get("ref") for x in (r["routes"] or []) if x.get("ref")}
         ref = ",".join(sorted(refs))
         pref = bool(refs & preferred_refs) or name in preferred_names
@@ -53,8 +56,8 @@ def load_graph(parquet: Path, preferred_refs: set[str], preferred_names: set[str
                 continue
             d = math.dist(xy[a], xy[b])
             cost = d if pref else d * penalty
-            adj[a].append((b, cost, d, name, ref, pref))
-            adj[b].append((a, cost, d, name, ref, pref))
+            adj[a].append((b, cost, d, name, ref, pref, r["class"]))
+            adj[b].append((a, cost, d, name, ref, pref, r["class"]))
     return xy, lonlat, adj
 
 
@@ -109,7 +112,7 @@ def main():
         i, d = snap(xy, adj, w["lon"], w["lat"])
         snapped.append(i)
         print(f"  waypoint {w['name']:<22} snapped {d:6.0f} m")
-    rows = [(0.0, snapped[0], "", "")]
+    rows = [(0.0, snapped[0], "", "", "")]
     s = 0.0
     legs = list(zip(snapped, snapped[1:]))
     if rt.get("closed", True):
@@ -118,15 +121,15 @@ def main():
         leg0 = s
         for u, e in shortest(adj, a, b):
             s += e[2]
-            rows.append((s, u, e[3], e[4]))
+            rows.append((s, u, e[3], e[4], e[6]))
         print(f"  leg from {w['name']:<22} {(s - leg0) / 1000:6.2f} km")
     out = ROOT / "data/course_centreline.csv"
     with out.open("w", newline="") as f:
         wr = csv.writer(f)
-        wr.writerow(["station_m", "lon", "lat", "easting", "northing", "name", "ref"])
-        for st, i, name, ref in rows:
+        wr.writerow(["station_m", "lon", "lat", "easting", "northing", "name", "ref", "class"])
+        for st, i, name, ref, cls in rows:
             wr.writerow([f"{st:.2f}", f"{lonlat[i][0]:.7f}", f"{lonlat[i][1]:.7f}",
-                         f"{xy[i][0]:.2f}", f"{xy[i][1]:.2f}", name, ref])
+                         f"{xy[i][0]:.2f}", f"{xy[i][1]:.2f}", name, ref, cls])
     official = cfg["course"]["official_length_km"]
     print(f"traced length {s / 1000:.2f} km, official {official} km, difference {100 * (s / 1000 - official) / official:+.2f}%")
     print(f"wrote {out.relative_to(ROOT)} ({len(rows)} points)")

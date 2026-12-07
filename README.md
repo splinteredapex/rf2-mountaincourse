@@ -7,7 +7,7 @@ arrives, the build is re-run and everything follows the road.
 
 | Version | Height data | Status |
 | --- | --- | --- |
-| v1 | Open 30 m elevation (Copernicus) | Pilot section built |
+| v1 | Open 30 m elevation (Copernicus) | Full 60.7 km lap built as meshes; not yet in the game |
 | v2 | Logged drives (phone GPS + barometer; RTK if available) | Logger app (`android-logger/`) and fusion pipeline ready |
 | v3 | 0.5 m LiDAR, if licensed | Planned |
 
@@ -17,8 +17,24 @@ arrives, the build is re-run and everything follows the road.
 pip install -r requirements.txt
 python pipeline/fetch_data.py        # downloads open road and elevation data (about 16 MB)
 python pipeline/route.py             # traces the course, writes data/course_centreline.csv
-python pipeline/build_track.py pilot # writes build/pilot/track.obj
+python pipeline/fetch_data.py canopy # optional: tree and hedge heights along the course (2 MB)
+python pipeline/build_track.py lap   # the whole lap: build/lap/track_sNN.obj and scenery_sNN.obj
+python pipeline/rf2_files.py lap     # draft .scn and .gdb, objects.csv, and mesh limit checks
+python pipeline/aiw.py lap           # draft .aiw: AI path, grid, pit lane, pit boxes
 ```
+
+`pilot` in place of `lap` builds the 5 km Union Mills test section.
+
+## The full lap
+
+- One closed loop, built in one pass and written as 5 km sectors (`s01` to `s13`) so files stay a
+  workable size. All sectors share one origin (the centre of the lap) and fit together exactly.
+- The start line is at the Grandstand with a pit strip on the driver's right.
+- Logged drives replace the open elevation wherever `data/road_profile.csv` covers the road, and
+  fade back to it over 200 m at each end. Add a run, re-run the three commands, and that stretch
+  of road, its verges and the terrain beside it follow.
+- Turning the meshes into game files and one install file happens on Windows:
+  [docs/windows-toolchain.md](docs/windows-toolchain.md).
 
 ### Adding logged drives
 
@@ -31,10 +47,10 @@ python pipeline/build_track.py pilot                      # uses the drive profi
 Runs can be partial, overlapping and in either direction; they are stitched and averaged.
 See `docs/capture-guide.md` for how to drive them. `pytest` checks the fusion against simulated runs.
 
-The traced lap is 60.75 km against the official 60.72 km (+0.06 %).
+The traced lap is 60.80 km against the official 60.72 km (+0.13 %).
 
 All settings (road width, mesh density, section limits) are in `config/course.yaml`.
-Getting the result into the game is described in `docs/windows-steps.md`.
+Getting the pilot into the game by hand is described in `docs/windows-steps.md`.
 
 ## Point-to-point tracks from your own drives
 
@@ -58,9 +74,10 @@ Import a run with `python pipeline/import_drive.py <run>.zip`.
 - Layout, lap length and corner radii come from map data and are accurate to a few metres.
 - Heights come from 30 m data that includes treetops and roofs, so the road profile is heavily
   smoothed. Hills are right; crests, dips, bumps and camber are **not real yet**.
-- Road width is a constant 7 m placeholder. Crossfall is a constant 2.5 % crown.
-- The route uses the modern junction at Governor's Bridge, not the old-road dip the races use.
-- No scenery yet: road, pit strip, verges, terrain and timing gates only.
+- Road width is a placeholder by road class (7.3 m on the A roads). Crossfall is a constant 2.5 % crown.
+- The route takes the old-road dip at Governor's Bridge, as the races do.
+- Scenery is automatic from map data: plain-coloured blocks, no textures yet.
+- No AI line, terrain data file or game meshes yet. See docs/windows-toolchain.md.
 
 ## Rules of the build
 
@@ -74,5 +91,6 @@ Import a run with `python pipeline/import_drive.py <run>.zip`.
 The mod is named "Snaefell Mountain Course". It does not use the TT name, logos or event branding.
 
 - Roads: OpenStreetMap contributors via Overture Maps, ODbL 1.0.
+- Trees and hedges: Meta and World Resources Institute, High Resolution Canopy Height Maps, CC BY 4.0.
 - Elevation: Copernicus DEM GLO-30. (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH
   2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.

@@ -1,5 +1,8 @@
 # Getting a build into rFactor 2 (Windows)
 
+> Superseded for the full lap by [windows-toolchain.md](windows-toolchain.md), which needs no paid
+> tool. These are the original by-hand steps for the 5 km pilot.
+
 These steps run on your PC. They have **not been tested end to end yet**: the first run of the
 pilot is the test. Tell me where it breaks and I will fix the pipeline or these notes.
 
