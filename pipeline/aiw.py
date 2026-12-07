@@ -237,20 +237,27 @@ def main(section="lap", config=None):
             a("GarOri=(%d,0.000,%.3f,0.000)" % (g, yaw_of(gf[0], gf[2])))
     a("")
 
+    a("[AUX]")                               # no aux spots, but the working files all have the section
+    a("")
+
     a("[Waypoint]")
-    a("trackstate=4507")
+    a("trackstate=395")                     # as the working files; 4507 had a bit set that none of them has
     a("drivinglines=1")
     a("autogengridf=(-1.0,11.00)")        # -1: use the [GRID] spots above, do not generate a grid from the path
     a("autogenaltgridf=(-1.0,8.00)")
     a(f"number_waypoints={n + m + 2 * teams}")
     a(f"teleportwp=({(n - 3) % n})")
-    a("pitlanepaths=(1,1)")
+    a("pitlanepaths=(2,3)")                  # as the working files
     a(f"lap_length={lap:.6f}")
     a(f"sector_1_length={splits[0]:.6f}")
     a(f"sector_2_length={splits[1]:.6f}")
     a(f"LeftHandedPits={0 if right > 0 else 1}")
     a(f"FuelUse={max(10000.0, lap * 15.5):.6f}")
+    a("DelayPitCrewLoad=0")
+    a("ultracarefulyellow=0")
+    a("SafetyCarReleaseDist=(0.8500, 0.9500)")
     a("AIBrakingStiffness=(%.4f,%.4f,%.4f)" % tuple(ai.get("braking_stiffness", (0.85, 0.85, 0.80))))
+    a("AIDraftStickiness=(4.0000)")
     a("slowwhenpushed=1.00")
     a(f"LaneSpacing={float(ai.get('lane_spacing_m', 4.5)):.2f}")
     wmb = ai.get("worst_mid_best_adjust", (0.80, 0.98, 1.16))
@@ -307,7 +314,7 @@ def main(section="lap", config=None):
         pos, f, r, half = at(st)
         waypoint(pos, f, r, tuple(float(po[i]) for po in path_off),
                  (half, half, half + legal, half + legal, half + drivable, half + drivable),
-                 float(speed[i]), score(st), 0, 0, 1 if i == entry else 0,
+                 float(speed[i]), score(st), 0, 0, 1,                  # wp_pitlane is 1 on every waypoint in the working files
                  ((i - 1) % n, (i + 1) % n, n if i == entry else -1, 0),
                  timing=[(float(pt[i]), float(speed[i])) for pt in path_t])
 
@@ -327,7 +334,8 @@ def main(section="lap", config=None):
         _, f, r, _ = at(bs)
         mid = ((lpos[0] + bpos[0]) / 2, bpos[1], (lpos[2] + bpos[2]) / 2)
         appr, box = base + bi * 2, base + bi * 2 + 1
-        for pos, ptrs in ((mid, (n + near_lane, box)), (bpos, (appr, box))):
+        onward = n + near_lane + 1 if near_lane + 1 < m else exit_      # from the box back to the lane, never to itself
+        for pos, ptrs in ((mid, (n + near_lane, box)), (bpos, (appr, onward))):
             waypoint(pos, f, r, (0.0, 0.0, 0.0, 0.0), (1.8, 1.8, 1.8, 1.8, 1.8, 1.8), 0.0, score(bs), 106 + bi, 1, 1,
                      (ptrs[0], ptrs[1], -1, 106 + bi))
 
