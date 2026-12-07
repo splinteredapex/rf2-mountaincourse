@@ -1,0 +1,32 @@
+station_from_m,station_to_m,side,marking,colour,confidence,video_t_s,notes
+0,60754,C,centre_line_broken,white,high,,"broken white centre line almost everywhere; long dashes (warning type) on bend approaches, short dashes on straights"
+0,41000,B,edge_line_intermittent,white,med,,lowland: edge lines mostly absent; where present they are thin and broken at every side road and gateway
+41000,55700,B,edge_line_solid,white,high,698-905,"Mountain: continuous solid white edge line both sides, close to the verge"
+41000,55700,B,marker_posts,"white/black, red reflector",high,747-850,"Mountain: white verge marker posts with black band every ~50-100 m, both sides"
+41000,55700,B,fence_post_and_wire,,high,702-905,"Mountain: post-and-wire stock fence 2-5 m back from the edge, both sides"
+450,560,L,painted_kerb_black_white,black/white,med,15,alternating black/white kerb blocks (Bray Hill)
+8950,9050,R,painted_kerb_black_white,black/white,med,139,
+9500,9560,L,painted_kerb_black_white,black/white,low,149,with red-white barrier
+13700,13800,R,painted_kerb_black_white,black/white,med,218,
+18950,19050,R,painted_kerb_black_white,black/white,med,307,
+29700,29800,L,painted_kerb_black_white,black/white,med,468,Quarry Bends area
+38480,38560,L,painted_kerb_black_white,black/white,high,618,Ramsey
+59950,60050,B,kerb_white_painted,white,med,992,Governor's Bridge: white-painted kerb faces
+18200,18300,C,centre_double_white,white,med,295,double white centre lines on the bend
+22950,23050,C,centre_double_white,white,low,371,Kirk Michael
+24200,24300,C,centre_double_white,white,low,390,
+39700,39800,C,hatched_centre,white,high,651,hatched centre area after the Hairpin climb
+28150,28250,C,centre_double_white,white,low,447,
+22900,23300,L,double_yellow,yellow,high,371-376,"Kirk Michael village, left kerb"
+37900,38450,B,double_yellow,yellow,high,604-614,Ramsey: double yellows both kerbs; tight yellow box at Parliament Square
+17700,17800,B,junction_give_way,white,high,288,Cronk-y-Voddy crossroads: give-way lines and arrows in the side roads
+29450,29550,L,junction_give_way,white,low,464,
+31000,31050,R,junction_give_way,white,low,487,
+27750,27800,B,junction_give_way,white,high,441,Ballaugh Bridge: side road and pub forecourt
+25250,25300,C,road_arrow,white,low,405,white bend arrow on the carriageway
+52500,52550,L,deflection_arrow_large,white,high,854,large white curved arrow (bend) on the carriageway
+53450,53500,C,deflection_arrow_large,white,high,866,large white turn arrow
+54200,54250,C,deflection_arrow_large,white,high,881,large white turn arrow
+36950,37050,L,cycle_lane_green,green,high,590-592,"green surfaced cycle lane with bike symbol, Ramsey approach"
+16680,16720,L,surface_patch,dark grey,med,275,square patch repair
+38500,38560,L,surface_patch,dark grey,med,618,patched surface

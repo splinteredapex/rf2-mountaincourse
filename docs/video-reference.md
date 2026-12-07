@@ -92,3 +92,14 @@ via the lap and in-car-lap timings, then snapped to the named corner. 34 rows: b
 jumps, walls, kerbs/pavements used, bus-stop runoff, high-grip surfacing, bales. All paraphrased.
 severity 1-3; amp_m_guess / length_m_guess are starting values for the build, NOT measurements:
 tune them on a test drive. Stations use the 60.75 km line, like the other files here.
+
+## Second film: 2023 bike onboard (Hickman, BMW M1000RR, Superstock race 2, lap 3)
+File from Chris (/mnt/project-files/31RZ5wU-Fg0.mp4, 17:05, 720p). One continuous flying lap, t 8 s (start line) to
+1005 s (finish), low front camera that leans with the bike; 66-100 s is a rider-facing camera (no road, ~3.3-5.7 km).
+`pipeline/hickman_place.py` places it: 8 landmark anchors (Start, Braddan, Ballacraine, Ballaugh Bridge, Parliament
+Square, Ramsey Hairpin, Creg-ny-Baa, Finish) and a bike-tuned point-mass model; ±150-300 m between anchors.
+Being ~1 m off the road and recent, it shows what the Subaru film can't: road markings and road-level furniture.
+- data/road_markings.csv (31 rows): centre/edge-line rules by section, painted kerbs, double whites, hatching,
+  yellow lines, junction give-ways, Mountain arrows and marker posts, cycle lane, patches. side C = centre.
+- data/scenery_style.csv (14 sections): built form, house style, walls, trees, hedges per stretch.
+Reference only: nothing from the footage is copied into the track.
