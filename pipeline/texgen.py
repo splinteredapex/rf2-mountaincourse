@@ -1,0 +1,542 @@
+"""Procedural, seamlessly tiling texture generators (numpy only).
+
+Every generator works on a periodic grid, so the result tiles with no seam: noise is shaped in
+the frequency domain (an inverse FFT is periodic by construction) and cell patterns measure
+distances with wrap-around. Each returns a dict with some of:
+
+    rgb     (H, W, 3) linear-ish colour, mean about 1.0 per channel (a multiplier on the tint)
+    height  (H, W)    relief for the normal map, in metres
+    rough   (H, W)    0 smooth .. 1 rough (specular is derived from it)
+
+`size_m` is the physical size of the tile (width, height) in metres, so features have real sizes.
+"""
+import numpy as np
+from scipy.spatial import cKDTree
+
+
+def rng_for(name, seed=0):
+    return np.random.default_rng(abs(hash((name, seed))) % (2 ** 32) if not isinstance(name, int) else name)
+
+
+# ----------------------------------------------------------------------------- noise
+def noise(shape, size_m, rng, f_lo=0.0, f_hi=None, beta=2.0, aniso=(1.0, 1.0)):
+    """Periodic coloured noise, zero mean, unit std. Frequencies in cycles per metre:
+    amplitude ~ f^(-beta/2) between f_lo and f_hi (soft edges). aniso stretches features
+    (x, y): (1, 4) makes them 4x longer along y."""
+    h, w = shape
+    fy = np.fft.fftfreq(h, d=size_m[1] / h)[:, None] * aniso[1]
+    fx = np.fft.rfftfreq(w, d=size_m[0] / w)[None, :] * aniso[0]
+    f = np.sqrt(fx ** 2 + fy ** 2)
+    f[0, 0] = 1e9
+    amp = f ** (-beta / 2)
+    if f_lo:
+        amp *= 1 - np.exp(-(f / f_lo) ** 4)
+    if f_hi:
+        amp *= np.exp(-(f / f_hi) ** 2)
+    amp[0, 0] = 0
+    spec = amp * np.exp(2j * np.pi * rng.random(amp.shape)) * rng.normal(1, 0.25, amp.shape)
+    out = np.fft.irfft2(spec, s=shape)
+    return (out - out.mean()) / (out.std() + 1e-12)
+
+
+def blur(a, px):
+    """Periodic gaussian blur, sigma in pixels (per axis allowed)."""
+    if np.isscalar(px):
+        px = (px, px)
+    h, w = a.shape[:2]
+    fy = np.fft.fftfreq(h)[:, None]
+    fx = np.fft.rfftfreq(w)[None, :]
+    k = np.exp(-2 * np.pi ** 2 * ((fx * px[0]) ** 2 + (fy * px[1]) ** 2))
+    if a.ndim == 3:
+        return np.stack([np.fft.irfft2(np.fft.rfft2(a[..., c]) * k, s=(h, w)) for c in range(a.shape[2])], -1)
+    return np.fft.irfft2(np.fft.rfft2(a) * k, s=(h, w))
+
+
+def cells(shape, size_m, n, rng, stretch=(1.0, 1.0), jitter=1.0, rows=None):
+    """Periodic Voronoi. Returns F1, F2 (metres, in stretched space) and the cell index per pixel.
+    stretch (sx, sy) > 1 squashes cells along that axis (cells become longer along the other).
+    rows: lay seeds in rows of this height (metres) for coursed stone and slates."""
+    h, w = shape
+    W, H = size_m
+    if rows:
+        nrow = max(1, int(round(H / rows)))
+        per = max(1, int(round(n / nrow)))
+        ry = (np.arange(nrow)[:, None] + 0.5 + rng.uniform(-0.15, 0.15, (nrow, per)) * jitter) * H / nrow
+        rx = (np.arange(per)[None, :] + 0.5 + (np.arange(nrow)[:, None] % 2) * 0.5
+              + rng.uniform(-0.3, 0.3, (nrow, per)) * jitter) * W / per
+        pts = np.c_[rx.ravel() % W, ry.ravel() % H]
+    else:
+        pts = rng.random((n, 2)) * [W, H]
+    tiled = np.concatenate([pts + [dx * W, dy * H] for dx in (-1, 0, 1) for dy in (-1, 0, 1)])
+    idx = np.tile(np.arange(len(pts)), 9)
+    sx, sy = stretch
+    tree = cKDTree(tiled * [sx, sy])
+    yy, xx = np.mgrid[0:h, 0:w]
+    q = np.c_[(xx.ravel() + 0.5) * W / w * sx, (yy.ravel() + 0.5) * H / h * sy]
+    d, i = tree.query(q, k=2, workers=-1)
+    return d[:, 0].reshape(shape), d[:, 1].reshape(shape), idx[i[:, 0]].reshape(shape), len(pts)
+
+
+def strokes(shape, size_m, n, rng, length_m, width_px, angle_sd, colours, weights, lean=0.0, bend=0.3):
+    """Painter's-order blades/fibres: n short strokes with random colour from `colours` (K,3) by
+    `weights`. Returns rgb (H,W,3), height (H,W) (stroke order = height), coverage (H,W)."""
+    h, w = shape
+    W, H = size_m
+    rgb = np.zeros((h, w, 3))
+    hgt = np.zeros((h, w))
+    cov = np.zeros((h, w))
+    k = rng.choice(len(colours), size=n, p=np.asarray(weights) / np.sum(weights))
+    x0 = rng.random(n) * w
+    y0 = rng.random(n) * h
+    L = rng.uniform(*length_m, n) / (W / w)
+    ang = np.pi / 2 + lean + rng.normal(0, angle_sd, n)
+    curve = rng.normal(0, bend, n)
+    shade = rng.uniform(0.75, 1.15, n)
+    order = np.argsort(rng.random(n))
+    steps = 10
+    t = np.linspace(0, 1, steps)
+    for j0 in range(0, n, 20000):
+        sl = order[j0:j0 + 20000]
+        a = ang[sl][:, None] + curve[sl][:, None] * t[None, :]
+        px = x0[sl][:, None] + np.cos(a) * L[sl][:, None] * t[None, :]
+        py = y0[sl][:, None] - np.sin(a) * L[sl][:, None] * t[None, :]
+        col = colours[k[sl]] * shade[sl][:, None]
+        tip = (0.85 + 0.3 * t)[None, :, None]
+        for ox in range(-(width_px // 2), width_px - width_px // 2):
+            xi = (np.round(px).astype(int) + ox) % w
+            yi = np.round(py).astype(int) % h
+            rgb[yi, xi] = (col[:, None, :] * tip)
+            hgt[yi, xi] = (j0 + np.arange(len(sl)))[:, None] / n + t[None, :] * 0.2
+            cov[yi, xi] = 1
+    return rgb, hgt, cov
+
+
+def ellipses(shape, size_m, n, rng, r_m, aspect, colours, weights):
+    """Stamped ellipses (leaves, petals) in painter's order. Returns rgb, height, coverage."""
+    h, w = shape
+    W = size_m[0]
+    rgb = np.zeros((h, w, 3))
+    hgt = np.zeros((h, w))
+    cov = np.zeros((h, w))
+    k = rng.choice(len(colours), size=n, p=np.asarray(weights) / np.sum(weights))
+    for j in range(n):
+        r = rng.uniform(*r_m) / (W / w)
+        a = rng.uniform(0, np.pi)
+        cx, cy = rng.random() * w, rng.random() * h
+        R = int(np.ceil(r)) + 1
+        yy, xx = np.mgrid[-R:R + 1, -R:R + 1]
+        u = (xx * np.cos(a) + yy * np.sin(a)) / r
+        v = (-xx * np.sin(a) + yy * np.cos(a)) / (r / aspect)
+        m = u * u + v * v <= 1
+        if not m.any():
+            continue
+        xi = (int(cx) + xx[m]) % w
+        yi = (int(cy) + yy[m]) % h
+        vein = 1 - 0.15 * (np.abs(v[m]) < 0.08)
+        rgb[yi, xi] = colours[k[j]] * rng.uniform(0.8, 1.15) * vein[:, None]
+        hgt[yi, xi] = j / n + 0.3 * (1 - u[m] ** 2 - v[m] ** 2)
+        cov[yi, xi] = 1
+    return rgb, hgt, cov
+
+
+def norm_rgb(rgb):
+    """Scale so each channel's mean is 1 (the texture becomes a multiplier on the tint)."""
+    return rgb / (rgb.reshape(-1, 3).mean(0) + 1e-9)
+
+
+def mix(a, b, t):
+    t = np.clip(t, 0, 1)[..., None] if np.ndim(t) == 2 else t
+    return a * (1 - t) + b * t
+
+
+def c(*hexes):
+    """sRGB hex colours -> (K,3) linear-ish 0..1 floats."""
+    return np.array([[int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)] for h in hexes])
+
+
+# ----------------------------------------------------------------------------- detail generators
+def tarmac_grain(shape, size_m, rng, chip_mm=10, binder=0.42, light_chips=0.06):
+    """UK hot-rolled asphalt / surface dressing: packed angular chips in dark binder."""
+    W, H = size_m
+    n = int(W * H / (chip_mm / 1000) ** 2 * 0.55)
+    f1, f2, idx, npts = cells(shape, size_m, n, rng, jitter=1.0)
+    edge = np.clip((f2 - f1) / (chip_mm / 1000 * 0.35), 0, 1)
+    tone = rng.normal(1.0, 0.13, npts)
+    tone[rng.random(npts) < light_chips] *= 1.7
+    warm = rng.normal(0, 0.03, npts)
+    chip = tone[idx]
+    gap = edge ** 0.6
+    fine = noise(shape, size_m, rng, f_lo=200, beta=1.0) * 0.06
+    lum = binder + (chip - binder) * gap + fine
+    rgb = np.stack([lum * (1 + warm[idx]), lum, lum * (1 - warm[idx] * 0.7)], -1)
+    height = gap * (chip_mm / 1000) * 0.4 * rng.uniform(0.6, 1.0, npts)[idx]
+    rough = 0.55 + 0.35 * gap
+    return dict(rgb=norm_rgb(rgb), height=height, rough=rough)
+
+
+def paint_grain(shape, size_m, rng):
+    """Road paint over chips: the chips show through as a faint texture."""
+    t = tarmac_grain(shape, size_m, rng, chip_mm=8)
+    t["rgb"] = norm_rgb(0.85 + 0.15 * t["rgb"])
+    t["height"] = t["height"] * 0.6
+    t["rough"] = t["rough"] * 0.7
+    return t
+
+
+def concrete(shape, size_m, rng, slabs_m=None):
+    lum = 1 + noise(shape, size_m, rng, f_lo=3, beta=1.6) * 0.06 + noise(shape, size_m, rng, f_lo=80, beta=0.5) * 0.05
+    pits = (noise(shape, size_m, rng, f_lo=150, beta=0.2) > 2.6).astype(float)
+    lum = lum - pits * 0.25
+    height = -pits * 0.002 + noise(shape, size_m, rng, f_lo=40, beta=1.2) * 0.0007
+    if slabs_m:
+        h, w = shape
+        yy, xx = np.mgrid[0:h, 0:w]
+        gx = ((xx + 0.5) * size_m[0] / w) % slabs_m
+        gy = ((yy + 0.5) * size_m[1] / h) % slabs_m
+        joint = (np.minimum(gx, slabs_m - gx) < 0.006) | (np.minimum(gy, slabs_m - gy) < 0.006)
+        lum = lum * np.where(joint, 0.6, 1.0)
+        height = height - joint * 0.004
+    rgb = np.repeat(lum[..., None], 3, -1)
+    return dict(rgb=norm_rgb(rgb), height=height, rough=np.full(shape, 0.8))
+
+
+def grass(shape, size_m, rng, density=1.0, length=(0.03, 0.08), dead=0.12, weeds=0.05, soil_show=0.25, lean=0.0):
+    """Grass blades over soil, looking down. dead: share of straw-coloured blades."""
+    W, H = size_m
+    n = int(W * H * 9000 * density)
+    cols = c("3f6a26", "4f7d2c", "5e8a33", "36591f", "75944a", "a39a5c", "8c7f48", "6b8f3a")
+    wts = [1.0, 1.2, 0.8, 0.9, 0.4, dead * 3, dead * 2, weeds * 4]
+    rgb, hgt, cov = strokes(shape, size_m, n, rng, length, max(2, shape[1] // 700), 0.9, cols, wts, lean=lean)
+    soil = c("4a3b2a")[0] * (0.8 + 0.3 * (noise(shape, size_m, rng, f_lo=20, beta=1.2)[..., None] * 0.2 + 1))
+    under = mix(soil, c("2e4519")[0], 1 - soil_show)
+    rgb = np.where(cov[..., None] > 0, rgb, under)
+    rgb = blur(rgb, 0.6)
+    ao = 0.75 + 0.25 * blur(hgt, 2) / (hgt.max() + 1e-9)
+    rgb = rgb * ao[..., None]
+    return dict(rgb=norm_rgb(rgb), height=blur(hgt, 1.0) * 0.01, rough=np.full(shape, 0.9))
+
+
+def moorland(shape, size_m, rng):
+    """Manx upland in early summer: moor grass and rush (straw-olive) with dark heather clumps."""
+    g = grass(shape, size_m, rng, density=1.1, length=(0.05, 0.14), dead=0.9, weeds=0.02, soil_show=0.1)
+    clump = noise(shape, size_m, rng, f_lo=0.6, f_hi=6, beta=2.2)
+    heather = np.clip((clump - 0.9) * 0.7, 0, 0.5)
+    hcol = c("4a3a33", "5b4a3e", "3f4a2c")
+    hn = noise(shape, size_m, rng, f_lo=40, beta=0.8)
+    hrgb = mix(hcol[0], hcol[1], (hn > 0).astype(float)) * (0.85 + 0.15 * hn[..., None].clip(-1, 1))
+    hrgb = mix(hrgb, hcol[2], np.clip(noise(shape, size_m, rng, f_lo=5, beta=1.5) * 0.5, 0, 1))
+    rgb = mix(g["rgb"] * c("9a9466")[0], hrgb, heather)
+    return dict(rgb=norm_rgb(rgb), height=g["height"] + heather * 0.04, rough=np.full(shape, 0.95))
+
+
+def leaf_litter(shape, size_m, rng, moss=0.25):
+    W, H = size_m
+    cols = c("6b4a2b", "7d5a32", "8a6a3a", "4f3a24", "9a7b45", "5a5a2a")
+    soil = np.ones(shape + (3,)) * c("3b2e22")[0]
+    rgb1, h1, cov1 = ellipses(shape, size_m, int(W * H * 220), rng, (0.02, 0.045), 1.8, cols, [1, 1, 0.7, 0.8, 0.4, 0.3])
+    rgb = np.where(cov1[..., None] > 0, rgb1, soil)
+    m = np.clip((noise(shape, size_m, rng, f_lo=1.5, f_hi=12, beta=2) - (1 - 2 * moss)) * 0.6, 0, 0.6)
+    mossc = c("4d6b25")[0] * (0.85 + 0.25 * noise(shape, size_m, rng, f_lo=100, beta=0.5)[..., None].clip(-1, 1))
+    rgb = mix(rgb, mossc, m)
+    rgb = blur(rgb, 0.5)
+    return dict(rgb=norm_rgb(rgb), height=blur(h1, 1) * 0.008 + m * 0.005, rough=np.full(shape, 0.9))
+
+
+def soil_gravel(shape, size_m, rng, stones=0.3, base="5a4a38"):
+    W, H = size_m
+    lum = 1 + noise(shape, size_m, rng, f_lo=4, beta=1.5) * 0.12
+    rgb = np.ones(shape + (3,)) * c(base)[0] * lum[..., None]
+    f1, f2, idx, npts = cells(shape, size_m, int(W * H * 400 * stones), rng)
+    r = rng.uniform(0.006, 0.02, npts)[idx]
+    st = f1 < r
+    tone = rng.uniform(0.7, 1.3, npts)[idx]
+    rgb = np.where(st[..., None], c("8a8478")[0] * tone[..., None], rgb)
+    height = np.where(st, (r - f1), 0) + noise(shape, size_m, rng, f_lo=20, beta=1.5) * 0.002
+    return dict(rgb=norm_rgb(rgb), height=height, rough=np.full(shape, 0.95))
+
+
+def stone_wall(shape, size_m, rng, course_m=0.16, mortar=False, lichen=0.35):
+    """Manx dry-stone / rubble wall: slate and granite in rough courses, deep dark joints."""
+    W, H = size_m
+    n = int(W * H / (course_m * course_m * 2.2))
+    f1, f2, idx, npts = cells(shape, size_m, n, rng, stretch=(0.55, 1.0), rows=course_m)
+    gap = np.clip((f2 - f1) / 0.025, 0, 1)
+    pal = c("7a7a78", "6b6e70", "8a8276", "5e5f63", "93897a", "6f6a62")
+    tone = pal[rng.integers(0, len(pal), npts)] * rng.uniform(0.8, 1.15, npts)[:, None]
+    face = tone[idx] * (1 + 0.12 * noise(shape, size_m, rng, f_lo=30, beta=1.2)[..., None])
+    joint = c("2a2a28")[0] if not mortar else c("9a958a")[0]
+    g = gap ** (0.5 if not mortar else 1.5)
+    rgb = mix(joint, face, g)
+    lic = np.clip((noise(shape, size_m, rng, f_lo=3, f_hi=40, beta=1.6) - (1.6 - 2 * lichen)) * 2, 0, 1) * g
+    rgb = mix(rgb, c("b5b48a")[0], lic * 0.7)
+    rgb = mix(rgb, c("d8d6c8")[0], np.clip(noise(shape, size_m, rng, f_lo=25, beta=1.0) - 1.6, 0, 1) * g)
+    height = g * 0.04 + noise(shape, size_m, rng, f_lo=10, beta=1.4) * 0.004 * g
+    return dict(rgb=norm_rgb(rgb), height=height, rough=0.85 + 0.1 * g)
+
+
+def sod_bank(shape, size_m, rng):
+    """Manx sod hedge: stone-faced earth bank with turf, ferns and grass growing out of it."""
+    st = stone_wall(shape, size_m, rng, course_m=0.22, lichen=0.2)
+    gr = grass(shape, size_m, rng, density=0.8, length=(0.05, 0.15), dead=0.25, weeds=0.2, lean=0.0)
+    m = np.clip((noise(shape, size_m, rng, f_lo=0.8, f_hi=10, beta=2) + 0.4) * 1.2, 0, 1)
+    rgb = mix(st["rgb"] * c("8a8478")[0], gr["rgb"] * c("4f7230")[0], m)
+    return dict(rgb=norm_rgb(rgb), height=mix(st["height"][..., None], gr["height"][..., None], m)[..., 0],
+                rough=np.full(shape, 0.9))
+
+
+def render(shape, size_m, rng, pebble=False):
+    """Painted render / pebbledash."""
+    lum = 1 + noise(shape, size_m, rng, f_lo=60, beta=0.6) * (0.08 if pebble else 0.03)
+    lum += noise(shape, size_m, rng, f_lo=0.5, f_hi=4, beta=2, aniso=(1, 0.25)) * 0.04   # rain streaks
+    height = noise(shape, size_m, rng, f_lo=100, beta=0.8) * (0.002 if pebble else 0.0006)
+    rgb = np.repeat(lum[..., None], 3, -1)
+    return dict(rgb=norm_rgb(rgb), height=height, rough=np.full(shape, 0.85))
+
+
+def brick(shape, size_m, rng):
+    h, w = shape
+    W, H = size_m
+    yy, xx = np.mgrid[0:h, 0:w]
+    y = (yy + 0.5) * H / h
+    x = (xx + 0.5) * W / w
+    row = np.floor(y / 0.075).astype(int)
+    xo = x + (row % 2) * 0.1125
+    col = np.floor(xo / 0.225).astype(int)
+    jy = np.minimum(y % 0.075, 0.075 - y % 0.075) < 0.005
+    jx = np.minimum(xo % 0.225, 0.225 - xo % 0.225) < 0.005
+    bid = (row * 1000 + col) % 9973
+    tone = rng.uniform(0.75, 1.2, 9973)[bid]
+    rgb = np.stack([tone, tone * rng.uniform(0.9, 1.0, 9973)[bid], tone * 0.95], -1) * c("8a4a35")[0]
+    rgb = rgb * (1 + noise(shape, size_m, rng, f_lo=80, beta=0.6)[..., None] * 0.05)
+    joint = jx | jy
+    rgb = np.where(joint[..., None], c("a49c8e")[0], rgb)
+    return dict(rgb=norm_rgb(rgb), height=np.where(joint, 0.0, 0.006), rough=np.full(shape, 0.85))
+
+
+def slate_roof(shape, size_m, rng, exposed=0.2, width=0.3):
+    """Welsh/Manx slate: overlapping rows, each slate a slightly different blue-grey."""
+    h, w = shape
+    W, H = size_m
+    yy, xx = np.mgrid[0:h, 0:w]
+    y = (yy + 0.5) * H / h
+    x = (xx + 0.5) * W / w
+    row = np.floor(y / exposed).astype(int)
+    xo = x + (row % 2) * width / 2
+    col = np.floor(xo / width).astype(int)
+    sid = (row * 977 + col) % 7919
+    tone = rng.uniform(0.8, 1.2, 7919)[sid]
+    hue = rng.normal(0, 0.04, 7919)[sid]
+    base = c("4a5058")[0]
+    rgb = np.stack([tone * (1 - hue), tone, tone * (1 + hue)], -1) * base
+    fy = (y % exposed) / exposed
+    shadow = np.clip(fy / 0.12, 0, 1) * 0.35 + 0.65
+    gapx = np.minimum(xo % width, width - xo % width) < 0.003
+    rgb = rgb * shadow[..., None] * np.where(gapx, 0.5, 1.0)[..., None]
+    lic = np.clip(noise(shape, size_m, rng, f_lo=4, f_hi=40, beta=1.6) - 1.4, 0, 1)
+    rgb = mix(rgb, c("a8a77a")[0], lic * 0.6)
+    height = fy * 0.006 - gapx * 0.003
+    return dict(rgb=norm_rgb(rgb), height=height, rough=np.full(shape, 0.6))
+
+
+def bark(shape, size_m, rng):
+    n = noise(shape, size_m, rng, f_lo=4, f_hi=60, beta=1.6, aniso=(1, 0.15))
+    fiss = np.clip(-n - 0.3, 0, 1)
+    lum = 1 - fiss * 0.6 + noise(shape, size_m, rng, f_lo=40, beta=0.8) * 0.05
+    rgb = np.stack([lum, lum * 0.92, lum * 0.82], -1)
+    moss = np.clip(noise(shape, size_m, rng, f_lo=2, f_hi=20, beta=2) - 0.8, 0, 1)
+    rgb = mix(rgb, c("6a8a3a")[0] * 1.6, moss * 0.6)
+    return dict(rgb=norm_rgb(rgb), height=-fiss * 0.01, rough=np.full(shape, 0.95))
+
+
+def foliage(shape, size_m, rng, leaf_m=(0.025, 0.05), dark=0.4):
+    W, H = size_m
+    cols = c("2f4a1c", "3d5e22", "4c6e2a", "26391a", "5a7d33", "6d8a3c")
+    base = np.ones(shape + (3,)) * c("16220f")[0]
+    rgb, hgt, cov = ellipses(shape, size_m, int(W * H * 2600 / (leaf_m[1] / 0.04) ** 2), rng, leaf_m, 2.0,
+                             cols, [1, 1.2, 0.9, dark * 2, 0.5, 0.3])
+    rgb = np.where(cov[..., None] > 0, rgb, base)
+    clump = noise(shape, size_m, rng, f_lo=1, f_hi=8, beta=2)
+    rgb = rgb * (0.75 + 0.25 * np.clip(clump + 1, 0, 2) / 2)[..., None]
+    return dict(rgb=norm_rgb(blur(rgb, 0.4)), height=blur(hgt, 1) * 0.02 + clump * 0.02, rough=np.full(shape, 0.8))
+
+
+def straw(shape, size_m, rng):
+    W, H = size_m
+    cols = c("c9a75c", "b89650", "d8bb72", "a38443", "e0c98a")
+    rgb, hgt, cov = strokes(shape, size_m, int(W * H * 30000), rng, (0.04, 0.12), max(1, shape[1] // 900), 0.25,
+                            cols, [1, 1, 0.8, 0.6, 0.3], lean=np.pi / 2, bend=0.1)
+    rgb = np.where(cov[..., None] > 0, rgb, c("6e5a30")[0])
+    return dict(rgb=norm_rgb(blur(rgb, 0.4)), height=blur(hgt, 1) * 0.004, rough=np.full(shape, 0.95))
+
+
+def vinyl(shape, size_m, rng, seam_m=2.0):
+    """Air fence / barrier cover: PVC sheet with seams and creases."""
+    h, w = shape
+    W, H = size_m
+    crease = noise(shape, size_m, rng, f_lo=1, f_hi=10, beta=2, aniso=(1, 0.3))
+    xx = (np.arange(w) + 0.5) * W / w
+    seam = (np.minimum(xx % seam_m, seam_m - xx % seam_m) < 0.01)[None, :].repeat(h, 0)
+    lum = 1 + crease * 0.05 - seam * 0.25
+    rgb = np.repeat(lum[..., None], 3, -1)
+    dirt = np.clip(noise(shape, size_m, rng, f_lo=0.5, f_hi=6, beta=2) - 1.0, 0, 1)
+    rgb = mix(rgb, c("8a7d6a")[0] * 1.6, dirt * 0.3)
+    return dict(rgb=norm_rgb(rgb), height=crease * 0.01 - seam * 0.005, rough=np.full(shape, 0.45))
+
+
+def metal(shape, size_m, rng):
+    lum = 1 + noise(shape, size_m, rng, f_lo=2, f_hi=60, beta=1.8) * 0.08
+    rgb = np.repeat(lum[..., None], 3, -1)
+    rust = np.clip(noise(shape, size_m, rng, f_lo=3, f_hi=40, beta=1.6) - 1.8, 0, 1)
+    rgb = mix(rgb, c("7a4a2a")[0] * 1.5, rust)
+    return dict(rgb=norm_rgb(rgb), height=noise(shape, size_m, rng, f_lo=20, beta=1.5) * 0.0005, rough=0.35 + rust * 0.5)
+
+
+def timber(shape, size_m, rng):
+    n = noise(shape, size_m, rng, f_lo=3, f_hi=80, beta=1.4, aniso=(1, 0.05))
+    lum = 1 + n * 0.12
+    rgb = np.stack([lum, lum * 0.9, lum * 0.78], -1)
+    return dict(rgb=norm_rgb(rgb), height=n * 0.002, rough=np.full(shape, 0.9))
+
+
+def rock_face(shape, size_m, rng):
+    n1 = noise(shape, size_m, rng, f_lo=0.5, f_hi=20, beta=2.2)
+    n2 = noise(shape, size_m, rng, f_lo=5, f_hi=80, beta=1.4)
+    ridge = 1 - np.abs(n1)
+    lum = 0.85 + 0.25 * ridge + 0.08 * n2
+    rgb = np.stack([lum, lum * 0.97, lum * 0.93], -1)
+    lic = np.clip(noise(shape, size_m, rng, f_lo=3, f_hi=30, beta=1.6) - 1.2, 0, 1)
+    rgb = mix(rgb, c("a6a57a")[0] * 1.3, lic * 0.5)
+    return dict(rgb=norm_rgb(rgb), height=ridge * 0.15 + n2 * 0.01, rough=np.full(shape, 0.9))
+
+
+def water(shape, size_m, rng):
+    n = noise(shape, size_m, rng, f_lo=1, f_hi=30, beta=2.5, aniso=(1, 0.4))
+    rgb = np.repeat((1 + n * 0.05)[..., None], 3, -1)
+    return dict(rgb=norm_rgb(rgb), height=n * 0.01, rough=np.full(shape, 0.05))
+
+
+def flat(shape, size_m, rng):
+    lum = 1 + noise(shape, size_m, rng, f_lo=5, beta=1.5) * 0.02
+    return dict(rgb=np.repeat(lum[..., None], 3, -1), height=np.zeros(shape), rough=np.full(shape, 0.6))
+
+
+def chain_link(shape, size_m, rng, mesh_m=0.05):
+    h, w = shape
+    W, H = size_m
+    yy, xx = np.mgrid[0:h, 0:w]
+    x = (xx + 0.5) * W / w
+    y = (yy + 0.5) * H / h
+    a = ((x + y) % mesh_m) / mesh_m
+    b = ((x - y) % mesh_m) / mesh_m
+    wire = (np.minimum(a, 1 - a) < 0.07) | (np.minimum(b, 1 - b) < 0.07)
+    lum = np.where(wire, 1.15, 0.55)   # no alpha test yet: the gaps read as shadowed see-through
+    rgb = np.repeat(lum[..., None], 3, -1)
+    return dict(rgb=norm_rgb(rgb), height=wire * 0.002, rough=np.full(shape, 0.4))
+
+
+DETAIL = {f.__name__: f for f in (tarmac_grain, paint_grain, concrete, grass, moorland, leaf_litter, soil_gravel,
+                                  stone_wall, sod_bank, render, brick, slate_roof, bark, foliage, straw, vinyl,
+                                  metal, timber, rock_face, water, flat, chain_link)}
+
+
+# ----------------------------------------------------------------------------- macro (base) generators
+def macro_ground(shape, size_m, rng, var=0.12, hue=0.06, patches=None):
+    """Large-scale tonal and hue drift across a field or hillside (64 m tile)."""
+    a = noise(shape, size_m, rng, f_lo=0.03, f_hi=0.6, beta=2.4)
+    b = noise(shape, size_m, rng, f_lo=0.05, f_hi=1.0, beta=2.0)
+    lum = 1 + a * var
+    rgb = np.stack([lum * (1 + b * hue), lum, lum * (1 - b * hue * 0.5)], -1)
+    if patches is not None:
+        p = np.clip((noise(shape, size_m, rng, f_lo=0.05, f_hi=0.8, beta=2.2) - 0.6) * 2, 0, 1)
+        rgb = mix(rgb, rgb * np.asarray(patches), p)
+    return rgb
+
+
+def macro_road(shape, size_m, rng, kind="main"):
+    """Road surface across the full width (u 0..1) and along `size_m[1]` metres.
+    Wheel tracks (two per lane) are darker and smoother; edges carry grit and dirt; a faint
+    longitudinal joint near the centre; occasional cracks; patches on bumpy roads."""
+    h, w = shape
+    W, H = size_m
+    u = (np.arange(w) + 0.5) / w
+    v = (np.arange(h) + 0.5) / h
+    U = np.broadcast_to(u[None, :], shape)
+    lum = np.ones(shape)
+    rough = np.full(shape, 0.7)
+    wander = noise((h, 1), (1, H), rng, f_lo=0.02, f_hi=0.3, beta=2.5)[:, 0] * 0.015
+    for c0 in (0.13, 0.37, 0.63, 0.87):
+        d = np.abs(U - c0 - wander[:, None]) / 0.06
+        tr = np.exp(-d ** 2)
+        lum -= 0.07 * tr
+        rough -= 0.25 * tr
+    edge = np.minimum(U, 1 - U)
+    grime = np.exp(-(edge / 0.05) ** 2)
+    lum = lum * (1 - 0.12 * grime) + 0.0
+    lum *= 1 + noise(shape, (W, H), rng, f_lo=0.2, f_hi=3, beta=2) * 0.035
+    # edge break-up: ragged darker margin
+    rag = noise(shape, (W, H), rng, f_lo=1, f_hi=10, beta=1.5)
+    lum = np.where(edge < 0.015 + 0.01 * rag, lum * 0.82, lum)
+    # longitudinal joint just off centre and thin cracks
+    joint = np.abs(U - 0.5 - 0.004 * noise((h, 1), (1, H), rng, f_lo=0.5, beta=2)[:, 0][:, None]) < 0.0035
+    lum = np.where(joint, lum * 0.8, lum)
+    cr = np.abs(noise(shape, (W, H), rng, f_lo=0.5, f_hi=4, beta=2.2))
+    crack = (cr < 0.015) & (noise(shape, (W, H), rng, f_lo=0.1, f_hi=1, beta=2) > 0.8)
+    lum = np.where(crack, lum * 0.55, lum)
+    oil = np.clip(noise(shape, (W, H), rng, f_lo=1, f_hi=6, beta=2) - 2.2, 0, 1) * np.exp(-((U - 0.25) / 0.05) ** 2 - ((U - 0.75) / 0.05) ** 2 * 0)
+    lum *= 1 - oil * 0.2
+    tint = np.zeros(shape + (3,))
+    vv = (np.arange(h) + 0.5) / h
+    # Resurfacing history: the road is laid in runs of 40-200 m of different age, each a slightly
+    # different tone, met by a sharp transverse joint sealed with a dark overband.
+    cuts = np.sort(rng.uniform(0, 1, max(2, int(H / 110))))
+    seg = np.searchsorted(cuts, vv) % len(cuts)
+    age = rng.uniform(0.9, 1.08, len(cuts))[seg]
+    lum *= age[:, None]
+    for c_ in cuts:
+        dv = np.abs(((vv - c_ + 0.5) % 1) - 0.5) * H
+        band = np.exp(-(dv / 0.08) ** 2)[:, None]
+        lum *= 1 - 0.35 * band
+        rough = rough - 0.4 * band
+    # Overbanding along the centre joint on some runs (shiny black strip)
+    ob = (rng.random(len(cuts)) < 0.4)[seg][:, None] & (np.abs(U - 0.5) < 0.012)
+    lum = np.where(ob, lum * 0.55, lum)
+    rough = np.where(ob, 0.25, rough)
+    flags = set(kind.split("+")) if kind else set()
+    if flags & {"bumpy", "patched"}:
+        # rectangular repairs: darker, newer, sharp-edged
+        for _ in range(int(H / 5)):
+            u0 = rng.uniform(0.05, 0.75)
+            uw = rng.uniform(0.15, 0.45)
+            v0 = rng.uniform(0, 1)
+            vl = rng.uniform(1.0, 6.0) / H
+            inv = ((vv - v0) % 1) < vl
+            inu = (u >= u0) & (u <= min(u0 + uw, 0.98))
+            m = inv[:, None] & inu[None, :]
+            f = rng.uniform(0.78, 0.9)
+            lum = np.where(m, lum * f, lum)
+            rough = np.where(m, rough * 0.85, rough)
+        # bitumen crack sealing: black squiggles
+        seal = (np.abs(noise(shape, (W, H), rng, f_lo=0.3, f_hi=3, beta=2.3)) < 0.03) & \
+               (noise(shape, (W, H), rng, f_lo=0.1, f_hi=1, beta=2) > 0.3)
+        seal = blur(seal.astype(float), 1.0) > 0.25
+        lum = np.where(seal, lum * 0.45, lum)
+        rough = np.where(seal, 0.3, rough)
+    if "shaded" in flags:
+        moss = np.clip((noise(shape, (W, H), rng, f_lo=0.5, f_hi=8, beta=2) + 0.5) * grime * 1.5, 0, 1)
+        tint = tint + moss[..., None] * (np.array([-0.06, 0.04, -0.07]))
+        lum *= 1 - 0.08 * np.exp(-(edge / 0.15) ** 2)
+        leaves = (noise(shape, (W, H), rng, f_lo=10, f_hi=40, beta=1) > 1.9) & (edge < 0.2)
+        tint = tint + leaves[..., None] * np.array([0.10, 0.02, -0.08])
+    rgb = lum[..., None] * (1 + tint)
+    return rgb, np.clip(rough, 0.05, 1)
+
+
+def macro_wall(shape, size_m, rng, streak=0.06, var=0.08):
+    a = noise(shape, size_m, rng, f_lo=0.1, f_hi=2, beta=2.2)
+    s = noise(shape, size_m, rng, f_lo=0.2, f_hi=3, beta=2, aniso=(1, 0.15))
+    lum = 1 + a * var - np.clip(s, 0, None) * streak
+    b = noise(shape, size_m, rng, f_lo=0.1, f_hi=2, beta=2)
+    return np.stack([lum * (1 + 0.03 * b), lum, lum * (1 - 0.03 * b)], -1)
+
+
+MACRO = {"ground": macro_ground, "road": macro_road, "wall": macro_wall}

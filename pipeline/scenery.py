@@ -27,7 +27,8 @@ from scipy.spatial import cKDTree
 from shapely import wkb
 from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
 from shapely.ops import unary_union
-from styles import SPECIES, choose_species, rng_for, CELLS, Frame, atlas_colours, building_style, cell_uv, outline_with_breaks, roof_pieces
+import vcol
+from styles import ATLAS, SPECIES, choose_species, rng_for, CELLS, Frame, atlas_colours, building_style, cell_uv, outline_with_breaks, roof_pieces
 from markings import GIVE_WAY_CLASSES, Paint
 
 TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
@@ -937,12 +938,22 @@ class Scenery:
         nrm = np.c_[-t[:, 1], t[:, 0]] * (w / 2)
         L, R = d + nrm, d - nrm
         m = lay.mesh(kind or ("Walls" if mat != "hedge" else "Hedges"), mat, *d[len(d) // 2])
+        board = mat.startswith("ad_")
+        if board:   # printed boards: u = metres along the board from its start, v = 0 at ground, 1 at the top
+            s_ = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
+            vb = -0.2 / h
         for k in range(len(d) - 1):
             zb0, zb1 = z[k] - 0.2, z[k + 1] - 0.2
             zt0, zt1 = z[k] + h, z[k + 1] + h
             nn = np.array([*nrm[k], 0.0])
-            m.face([P(*L[k], zb0), P(*L[k + 1], zb1), P(*L[k + 1], zt1), P(*L[k], zt0)], nn)
-            m.face([P(*R[k], zb0), P(*R[k + 1], zb1), P(*R[k + 1], zt1), P(*R[k], zt0)], -nn)
+            uvl = uvr = None
+            if board:   # each face reads left to right from its own side
+                a_, b_ = s_[k], s_[k + 1]
+                A_, B_ = s_[-1] - a_, s_[-1] - b_
+                uvl = [(A_, vb), (B_, vb), (B_, 1.0), (A_, 1.0)]
+                uvr = [(a_, vb), (b_, vb), (b_, 1.0), (a_, 1.0)]
+            m.face([P(*L[k], zb0), P(*L[k + 1], zb1), P(*L[k + 1], zt1), P(*L[k], zt0)], nn, uvl)
+            m.face([P(*R[k], zb0), P(*R[k + 1], zb1), P(*R[k + 1], zt1), P(*R[k], zt0)], -nn, uvr)
             if w > 0.1:
                 m.face([P(*L[k], zt0), P(*L[k + 1], zt1), P(*R[k + 1], zt1), P(*R[k], zt0)], up_vec())
         for k, s in ((0, -1), (len(d) - 1, 1)):
@@ -1141,6 +1152,12 @@ class Scenery:
                         if panels:
                             self.stats["barrier_panels"] = self.stats.get("barrier_panels", 0) + \
                                 self._panels(lay, d, mat, surface, P)
+                        elif mat in AD_CARRIERS:
+                            # Printed boards: one advert slot per ~12 m board (assets/hoardings)
+                            n_ = max(2, int(round(12.0 / (step * every))) + 1)
+                            for p0 in range(0, len(d) - 1, n_ - 1):
+                                m_ = ad_slot(float(self.st[k[min(p0, len(k) - 1)]]), mat)
+                                self._wall(lay, d[p0:p0 + n_], h, w, m_, surface, P, kind="RaceDay")
                         else:
                             for p0 in range(0, len(d) - 1, 100):
                                 self._wall(lay, d[p0:p0 + 101], h, w, mat, surface, P, kind="RaceDay")
@@ -1426,6 +1443,66 @@ DEFAULTS = dict(
 )
 
 
+UV_PERIOD_M = 512.0  # config/materials.yaml settings.period_m
+
+# Advertising (assets/hoardings, pipeline/hoardings.py): banners and some air-fence runs carry
+# printed boards. House brands are weighted up near the busiest spectator spots.
+AD_CARRIERS = {"banner": 1.0, "air_fence": 0.5}        # share of boards printed
+AD_HOTSPOTS_M = (300, 1300, 27750, 38450, 50600, 55450)   # Grandstand, Bray Hill, Ballaugh, Parliament Sq, Bungalow, Creg
+_ADS = None
+
+
+def ad_slot(station_m, carrier):
+    """Material for one board: an ad_NN slot by weight, or the plain carrier material."""
+    global _ADS
+    if _ADS is None:
+        p = Path(__file__).resolve().parents[1] / "assets/hoardings/hoardings.csv"
+        _ADS = list(csv.DictReader(p.open())) if p.exists() else []
+    if not _ADS:
+        return carrier
+    r = np.random.default_rng(int(station_m * 7.3) + len(carrier))
+    if r.random() > AD_CARRIERS.get(carrier, 0.0):
+        return carrier
+    hot = min(abs(station_m - h) for h in AD_HOTSPOTS_M) < 500
+    w = np.array([float(a["weight"]) * (3.0 if hot and a["house"] == "1" else 1.0) for a in _ADS])
+    return _ADS[int(r.choice(len(_ADS), p=w / w.sum()))]["slot"]
+
+
+def metre_uvs(mesh, board=False):
+    """UVs in metres for a textured (non-atlas) material, projected per face: flat faces take ground
+    (east, north); walls, roofs and sides take (along the face horizontally, up the face), so stone
+    courses stay level and roof slates run along the eaves. Shifted by whole UV_PERIOD_M per object,
+    which keeps the numbers small without moving any texture (every tile divides the period)."""
+    V = np.asarray(mesh.v, float)
+    uv = np.zeros((len(V), 2))
+    for face in mesh.f:
+        P = V[face]
+        n = np.cross(P[1] - P[0], P[2] - P[0])
+        if len(face) == 4:
+            n = n + np.cross(P[2] - P[0], P[3] - P[0])
+        n = n / (np.linalg.norm(n) + 1e-12)
+        if abs(n[2]) > 0.97:
+            uv[face] = P[:, :2]
+            continue
+        if board:   # printed boards: u along in metres, v = 0 at the foot to 1 at the top of the face
+            t = np.array([-n[1], n[0], 0.0])
+            t /= np.linalg.norm(t) + 1e-12
+            z = P[:, 2]
+            uv[face] = np.c_[P @ t, (z - z.min()) / max(z.max() - z.min(), 1e-6)]
+            continue
+        t = np.array([-n[1], n[0], 0.0])
+        t /= np.linalg.norm(t) + 1e-12
+        b = np.cross(n, t)
+        if b[2] < 0:
+            b, t = -b, -t
+        uv[face] = np.c_[P @ t, P @ b]
+    if len(uv):
+        uv[:, 0] -= np.floor(uv[:, 0].min() / UV_PERIOD_M) * UV_PERIOD_M
+        if not board:
+            uv[:, 1] -= np.floor(uv[:, 1].min() / UV_PERIOD_M) * UV_PERIOD_M
+    return uv
+
+
 def write_obj(path: Path, lay: Layer, colours: dict):
     mtl = path.with_suffix(".mtl")
     colours = {**atlas_colours(), **colours}
@@ -1447,9 +1524,16 @@ def write_obj(path: Path, lay: Layer, colours: dict):
             oname = f"{name}_{mat.replace('#', '_')}"
             names.append(oname)
             f.write(f"o {oname}\n")
-            for x, y, z in mesh.v:
-                f.write(f"v {x:.3f} {z:.3f} {-y:.3f}\n")
-            for u, v in mesh.vt:
+            col = vcol.colours(mat.split("#")[0], np.asarray(mesh.v, float)[:, :2]) if mesh.v else None
+            if col is None:
+                for x, y, z in mesh.v:
+                    f.write(f"v {x:.3f} {z:.3f} {-y:.3f}\n")
+            else:
+                for (x, y, z), (r, g, b) in zip(mesh.v, col):
+                    f.write(f"v {x:.3f} {z:.3f} {-y:.3f} {r:.3f} {g:.3f} {b:.3f}\n")
+            base_mat = mat.split("#")[0]
+            vt = mesh.vt if base_mat in ATLAS or base_mat.startswith("ad_") else metre_uvs(mesh)
+            for u, v in vt:
                 f.write(f"vt {u:.4f} {v:.4f}\n")
             f.write(f"usemtl {mat.split('#')[0]}\ns off\n")
             for face in mesh.f:

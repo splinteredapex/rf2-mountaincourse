@@ -1,0 +1,154 @@
+# How every material in the OBJ export is drawn in rFactor 2. The one place to tune looks.
+#
+#   python pipeline/textures.py lap              -> build/lap/textures/*.dds + materials.json (cloud or PC)
+#   python pipeline/textures.py fetch            -> CC0 photo sources into private/photo_textures (PC only:
+#                                                   Poly Haven and ambientCG are blocked from the cloud)
+#   python pipeline/textures.py lap --photo      -> same set, photo grain where a photo was fetched
+#
+# Shaders (names as the Studio-397 Blender add-on and the shipped tracks use them):
+#   two_stage  L2BUMPSPECMAPT0XT1: sBase (macro colour, UV_A) x sBase1 (detail grain, UV_B),
+#              sSpec (UV_C = macro scale), sBump (normal map, UV_D = detail scale). Breaks up tiling
+#              on 60 km of road and ground: the macro repeats every 32-64 m, the grain every 1-4 m.
+#   bump       L2BUMPSPECMAPT0: one colour texture with its normal and spec map (objects, race-day kit).
+#   plain      L2DIFFUSET0: one flat colour (lamps, gates; the start lights keep their RDLTx names).
+#   atlas      L2DIFFUSET0 with the scenery layer's own atlas texture (bld_wall, bld_roof, veg_leaf
+#              from pipeline/styles.py); its UVs are already 0..1 cells, so no scaling.
+#
+# UVs in the OBJ files are metres (u across / v along for ground, u along / v up for walls); the road
+# surface has u = 0..1 across the carriageway and v = metres along. Every tile size must divide
+# settings.period_m, because each object's UVs are shifted by whole periods to keep numbers small.
+#
+# colour: wanted mean sRGB (0-255) of the finished surface. tint: take the hue from a Sentinel-2 class
+# in data/ground_tint.csv and scale it to luminance `lum`. Official rF2 tracks sit around 65-80 for
+# grass and ordinary surfaces (measured by the ac2rf2 project): keep within that band.
+# spec: [level 0-1, power]. vcol: amount of large-scale vertex-colour variation (pipeline/vcol.py).
+# Everything here is a first guess until seen in the game.
+#
+# Against visible tiling, three scales never line up: grain 1-4 m (sBase1), macro 32-512 m (sBase:
+# road wear, repairs, resurfacing joints; ground colour drift), vertex colour 120 m-2.5 km.
+
+settings:
+  period_m: 512
+  albedo_gain: 1.0             # one knob for overall brightness after the first look in the game
+  detail_mean: 0.75            # stored brightness of grain textures; base = colour / detail_mean
+  base_size: 1024              # macro textures (ground 256 m tile = 25 cm per texel, under the grain)
+  road_base_size: [256, 8192]  # across x along (7 m x 512 m): wear, repairs and joints repeat only every 512 m
+  spec_size: 256
+
+details:                       # shared fine textures: generator (pipeline/texgen.py), tile, resolution
+  tarmac:    {gen: tarmac_grain, tile_m: 2, size: 2048, normal: 1.0,
+              photo: [polyhaven:asphalt_02, polyhaven:asphalt_04, ambientcg:Asphalt012, ambientcg:Asphalt026],
+              keywords: [asphalt, road]}
+  paint:     {gen: paint_grain, tile_m: 2, size: 512, normal: 0.6}
+  concrete:  {gen: concrete, tile_m: 4, size: 1024, normal: 0.6,
+              photo: [polyhaven:concrete_floor_02, ambientcg:Concrete034], keywords: [concrete]}
+  paving:    {gen: concrete, tile_m: 4, size: 1024, normal: 0.8, args: {slabs_m: 0.6}}
+  lawn:      {gen: grass, tile_m: 2, size: 1024, normal: 0.8, args: {density: 1.3, length: [0.02, 0.05], dead: 0.05},
+              photo: [polyhaven:aerial_grass_rock, ambientcg:Grass004], keywords: [grass]}
+  pasture:   {gen: grass, tile_m: 2, size: 1024, normal: 0.8, args: {density: 1.1, length: [0.03, 0.07], dead: 0.1},
+              photo: [ambientcg:Grass001, ambientcg:Grass005], keywords: [grass, meadow]}
+  verge:     {gen: grass, tile_m: 2, size: 2048, normal: 1.0, args: {density: 1.0, length: [0.04, 0.12], dead: 0.25, weeds: 0.15, soil_show: 0.35},
+              photo: [polyhaven:rocky_trail, ambientcg:Ground037], keywords: [grass, ground, dirt]}
+  moor:      {gen: moorland, tile_m: 4, size: 1024, normal: 1.0,
+              photo: [polyhaven:brown_mud_leaves_01, ambientcg:Ground054], keywords: [dry grass, moss, heath]}
+  forest:    {gen: leaf_litter, tile_m: 2, size: 1024, normal: 1.0,
+              photo: [polyhaven:leaves_forest_ground, polyhaven:forest_leaves_02, ambientcg:Ground049], keywords: [forest, leaves]}
+  gravel:    {gen: soil_gravel, tile_m: 2, size: 1024, normal: 1.0, args: {stones: 0.6, base: "6a5e4e"},
+              photo: [ambientcg:Gravel022], keywords: [gravel]}
+  sand:      {gen: soil_gravel, tile_m: 2, size: 512, normal: 0.5, args: {stones: 0.1, base: "c8b48a"}}
+  stone:     {gen: stone_wall, tile_m: 4, size: 1024, normal: 1.4,
+              photo: [polyhaven:stone_wall, polyhaven:stone_wall_04, polyhaven:rustic_stone_wall, ambientcg:Rock030], keywords: [stone wall]}
+  sod:       {gen: sod_bank, tile_m: 4, size: 1024, normal: 1.2}
+  rockface:  {gen: rock_face, tile_m: 8, size: 1024, normal: 1.5,
+              photo: [polyhaven:rock_wall_08, polyhaven:rock_wall_05], keywords: [rock wall, cliff]}
+  render:    {gen: render, tile_m: 4, size: 512, normal: 0.6,
+              photo: [polyhaven:white_plaster_02, ambientcg:Plaster001], keywords: [plaster]}
+  pebbledash: {gen: render, tile_m: 2, size: 512, normal: 1.0, args: {pebble: true}}
+  brick:     {gen: brick, tile_m: 4, size: 1024, normal: 1.0,
+              photo: [polyhaven:red_brick_03, ambientcg:Bricks076], keywords: [brick]}
+  slate:     {gen: slate_roof, tile_m: 4, size: 1024, normal: 1.2,
+              photo: [polyhaven:roof_slates_02, ambientcg:RoofingTiles013], keywords: [slate, roof]}
+  bark:      {gen: bark, tile_m: 2, size: 512, normal: 1.4,
+              photo: [polyhaven:bark_willow_02, ambientcg:Bark007], keywords: [bark]}
+  leaves:    {gen: foliage, tile_m: 2, size: 1024, normal: 1.0}
+  hedge:     {gen: foliage, tile_m: 1, size: 1024, normal: 1.2, args: {leaf_m: [0.012, 0.025], dark: 0.6}, vcol: 0.15}
+  straw:     {gen: straw, tile_m: 1, size: 512, normal: 1.0}
+  vinyl:     {gen: vinyl, tile_m: 4, size: 512, normal: 0.8}
+  metal:     {gen: metal, tile_m: 2, size: 512, normal: 0.3}
+  timber:    {gen: timber, tile_m: 1, size: 512, normal: 0.6}
+  mesh:      {gen: chain_link, tile_m: 1, size: 512, normal: 0.5}
+  water:     {gen: water, tile_m: 8, size: 512, normal: 0.6}
+  flat:      {gen: flat, tile_m: 4, size: 64, normal: 0.0}
+
+materials:
+  # ---- the race surface (u across the road): wheel tracks, grit at the edges, joint, cracks
+  road_asphalt:    {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: main, tile_m: 512},  colour: [92, 92, 90],  spec: [0.22, 18], vcol: 0.08}
+  tarmac_bumpy:    {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: bumpy, tile_m: 512}, colour: [90, 89, 87],  spec: [0.22, 18], vcol: 0.08}
+  tarmac_highgrip: {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: main, tile_m: 512},  colour: [126, 110, 86], spec: [0.12, 10], vcol: 0.08}   # buff high-friction surfacing (shell grip)
+  tarmac_shaded:   {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: shaded, tile_m: 512}, colour: [80, 82, 77], spec: [0.26, 22], vcol: 0.08}
+  tarmac_bshade:   {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: bumpy+shaded, tile_m: 512}, colour: [80, 81, 77], spec: [0.26, 22], vcol: 0.08}   # bumpy and under trees
+  road_pitlane:    {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 32, var: 0.05, hue: 0.0}, colour: [98, 98, 97], spec: [0.2, 18]}
+  road_side:       {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 32, var: 0.08, hue: 0.0}, colour: [86, 86, 84], spec: [0.18, 16], vcol: 0.08}
+  carpark:         {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 32, var: 0.1, hue: 0.0}, colour: [88, 88, 86], spec: [0.15, 14]}
+  hardstanding:    {shader: two_stage, detail: concrete, macro: {gen: ground, tile_m: 256, var: 0.1, hue: 0.02}, colour: [118, 115, 108], spec: [0.1, 10]}
+  pavement:        {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 16, var: 0.06, hue: 0.0}, colour: [104, 103, 100], spec: [0.12, 12], vcol: 0.08}   # Manx footways are mostly tarmac
+  kerb:            {shader: bump, detail: concrete, colour: [150, 148, 140], spec: [0.1, 10]}
+  line_white:      {shader: two_stage, detail: paint, macro: {gen: ground, tile_m: 16, var: 0.08, hue: 0.0}, colour: [196, 196, 190], spec: [0.3, 24]}   # RoadPaint_* (pipeline/markings.py)
+  line_yellow:     {shader: two_stage, detail: paint, macro: {gen: ground, tile_m: 16, var: 0.08, hue: 0.0}, colour: [206, 168, 40], spec: [0.3, 24]}
+  line_green:      {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 16, var: 0.08, hue: 0.02}, colour: [70, 120, 70], spec: [0.15, 14]}  # coloured cycle-lane surfacing
+  line_black:      {shader: two_stage, detail: paint, macro: {gen: ground, tile_m: 16, var: 0.06, hue: 0.0}, colour: [34, 34, 34], spec: [0.3, 24]}
+  paint_white:     {shader: two_stage, detail: paint, macro: {gen: ground, tile_m: 16, var: 0.06, hue: 0.0}, colour: [196, 196, 190], spec: [0.3, 24]}
+
+  # ---- ground (hue from Sentinel-2, 16 May 2025)
+  grass_verge:     {shader: two_stage, detail: verge,   macro: {gen: ground, tile_m: 256, var: 0.12, hue: 0.06, patches: [1.15, 1.05, 0.8]}, tint: grass, lum: 70, spec: [0.05, 8], vcol: 0.22}
+  grass_terrain:   {shader: two_stage, detail: pasture, macro: {gen: ground, tile_m: 256, var: 0.16, hue: 0.08, patches: [1.1, 1.08, 0.85]}, tint: grass, lum: 72, spec: [0.04, 8], vcol: 0.22}
+  field:           {shader: two_stage, detail: pasture, macro: {gen: ground, tile_m: 256, var: 0.14, hue: 0.06}, tint: field, lum: 72, spec: [0.04, 8], vcol: 0.22}
+  lawn:            {shader: two_stage, detail: lawn,    macro: {gen: ground, tile_m: 32, var: 0.08, hue: 0.04}, tint: grass, lum: 78, spec: [0.05, 8], vcol: 0.22}
+  scrub:           {shader: two_stage, detail: moor,    macro: {gen: ground, tile_m: 256, var: 0.18, hue: 0.1, patches: [0.75, 0.7, 0.75]}, tint: moorland_grass, lum: 82, spec: [0.03, 6], vcol: 0.22}
+  woodland:        {shader: two_stage, detail: forest,  macro: {gen: ground, tile_m: 256, var: 0.15, hue: 0.08}, colour: [66, 60, 44], spec: [0.05, 8], vcol: 0.22}
+  sand:            {shader: two_stage, detail: sand,    macro: {gen: ground, tile_m: 32, var: 0.08, hue: 0.02}, colour: [176, 162, 128], spec: [0.05, 8]}
+  rock:            {shader: two_stage, detail: rockface, macro: {gen: wall, tile_m: 32}, colour: [108, 104, 97], spec: [0.08, 10], vcol: 0.15}
+  water:           {shader: bump, detail: water, colour: [42, 56, 62], spec: [0.8, 60]}
+
+  # ---- roadside boundaries
+  stone_wall:      {shader: two_stage, detail: stone, macro: {gen: wall, tile_m: 32}, colour: [112, 108, 100], spec: [0.08, 10], vcol: 0.15}
+  bank:            {shader: two_stage, detail: sod,   macro: {gen: ground, tile_m: 16, var: 0.15, hue: 0.06}, colour: [74, 86, 52], spec: [0.05, 8], vcol: 0.22}
+  hedge:           {shader: bump, detail: hedge, colour: [50, 66, 34], spec: [0.08, 8]}
+  fence:           {shader: bump, detail: timber, colour: [112, 94, 72], spec: [0.05, 8]}
+  fence_mesh:      {shader: bump, detail: mesh, colour: [128, 130, 128], spec: [0.3, 20]}
+  metal:           {shader: bump, detail: metal, colour: [150, 152, 155], spec: [0.5, 30]}
+
+  # ---- buildings (the scenery layer's atlases win where it uses them)
+  wall_house:      {shader: two_stage, detail: render, macro: {gen: wall, tile_m: 32, streak: 0.02, var: 0.04}, colour: [178, 174, 164], spec: [0.05, 8], vcol: 0.15}
+  wall_industrial: {shader: two_stage, detail: concrete, macro: {gen: wall, tile_m: 32}, colour: [140, 142, 142], spec: [0.08, 10]}
+  wall_brick:      {shader: two_stage, detail: brick, macro: {gen: wall, tile_m: 32}, colour: [126, 78, 62], spec: [0.05, 8]}
+  roof_slate:      {shader: two_stage, detail: slate, macro: {gen: wall, tile_m: 32, streak: 0.03}, colour: [64, 68, 74], spec: [0.25, 20], vcol: 0.15}
+  roof_flat:       {shader: two_stage, detail: gravel, macro: {gen: ground, tile_m: 16, var: 0.08, hue: 0.0}, colour: [86, 86, 86], spec: [0.05, 8]}
+  bld_wall:        {shader: atlas}
+  bld_roof:        {shader: atlas}
+  veg_leaf:        {shader: atlas}
+
+  # ---- trees
+  tree_trunk:      {shader: bump, detail: bark,   colour: [82, 74, 64], spec: [0.03, 6]}
+  tree_crown:      {shader: bump, detail: leaves, colour: [52, 70, 36], spec: [0.08, 8]}
+
+  # ---- race day
+  straw:           {shader: bump, detail: straw, colour: [196, 166, 100], spec: [0.03, 6]}
+  air_fence:       {shader: bump, detail: vinyl, colour: [178, 40, 36], spec: [0.35, 24]}
+  barrier_yellow:  {shader: bump, detail: metal, colour: [214, 178, 30], spec: [0.35, 24]}   # crowd-control barriers
+  barrier_red_white: {shader: bump, detail: vinyl, pattern: stripes_red_white, colour: [190, 160, 150], spec: [0.3, 20]}
+  banner:          {shader: bump, detail: vinyl, pattern: banner, colour: [200, 200, 200], spec: [0.2, 16]}
+  marshal_hut:     {shader: bump, detail: timber, colour: [74, 104, 82], spec: [0.05, 8]}
+  scoreboard:      {shader: bump, detail: timber, colour: [34, 62, 44], spec: [0.05, 8]}
+  awning:          {shader: bump, detail: vinyl, colour: [222, 222, 224], spec: [0.2, 12]}
+  sign:            {shader: bump, detail: metal, colour: [40, 70, 140], spec: [0.3, 20]}
+  signal:          {shader: bump, detail: metal, colour: [36, 36, 36], spec: [0.3, 20]}
+  post_red:        {shader: bump, detail: metal, colour: [170, 36, 30], spec: [0.3, 20]}
+
+  # ---- left flat on purpose
+  gate:            {shader: plain}
+  gantry:          {shader: plain}
+  pitlight_lamp:   {shader: plain}
+
+# Anything not listed (a new material from the scenery layer) gets this, so nothing renders untextured.
+default:           {shader: two_stage, detail: concrete, macro: {gen: wall, tile_m: 32}, colour: [120, 118, 112], spec: [0.05, 8]}

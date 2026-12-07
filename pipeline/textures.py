@@ -1,0 +1,446 @@
+"""Texture set for rFactor 2: DDS maps per material and materials.json for the GMT export.
+
+    python pipeline/textures.py lap [--photo] [--only tarmac,verge] [--preview]
+        -> build/lap/textures/*.dds, build/lap/textures/materials.json, build/lap/textures/textures_preview.png
+    python pipeline/textures.py fetch [--only tarmac,...]
+        -> private/photo_textures/<detail>/ (CC0 photos from Poly Haven / ambientCG; run on the PC)
+
+Settings, per-material choices and colours are in config/materials.yaml. Generators are in
+pipeline/texgen.py. Materials are read from the build's .mtl files, so every material the build
+writes gets an entry (unknown ones take `default`).
+
+Output files (DXT1 with a full mip chain; normal maps in the DirectX convention, green down):
+    d_<detail>.dds    grain, shared by every material that uses it     (sBase1 / two-stage detail)
+    n_<detail>.dds    normal map of the grain                          (sBump)
+    b_<material>.dds  macro colour of a two-stage material             (sBase)
+    s_<material>.dds  specular map                                     (sSpec)
+    c_<material>.dds  colour of a one-stage (bump) material, grain baked in
+    flat_spec.dds, flat_nm.dds, white.dds   neutral fillers (every shader slot must hold a file)
+"""
+import argparse
+import csv
+import io
+import json
+import struct
+import sys
+import time
+import urllib.request
+import zipfile
+from pathlib import Path
+
+import numpy as np
+import yaml
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import texgen  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+PHOTO = ROOT / "private/photo_textures"
+SHADERS = {"two_stage": "L2BUMPSPECMAPT0XT1", "bump": "L2BUMPSPECMAPT0", "plain": "L2DIFFUSET0", "atlas": "L2DIFFUSET0"}
+
+
+# ----------------------------------------------------------------------------- DDS
+def _dxt1_blocks(img: Image.Image) -> bytes:
+    w, h = img.size
+    if w < 4 or h < 4:
+        img = img.resize((max(4, w), max(4, h)), Image.NEAREST)
+    b = io.BytesIO()
+    img.convert("RGB").save(b, "DDS", pixel_format="DXT1")
+    data = b.getvalue()[128:]
+    return data[:max(1, (w + 3) // 4) * max(1, (h + 3) // 4) * 8]
+
+
+def write_dds(path: Path, rgb: np.ndarray, normal=False):
+    """(H, W, 3) floats 0..1 -> DXT1 DDS with every mip level."""
+    a = np.clip(rgb, 0, 1)
+    levels = []
+    while True:
+        levels.append(a)
+        h, w = a.shape[:2]
+        if h == 1 and w == 1:
+            break
+        h2, w2 = max(1, h // 2), max(1, w // 2)
+        a = a[:h2 * (h // h2), :w2 * (w // w2)].reshape(h2, h // h2, w2, w // w2, 3).mean(axis=(1, 3))
+        if normal:   # keep unit length down the chain
+            v = a * 2 - 1
+            v /= np.linalg.norm(v, axis=2, keepdims=True) + 1e-9
+            a = v * 0.5 + 0.5
+    blobs = [_dxt1_blocks(Image.fromarray((lv * 255 + 0.5).astype(np.uint8))) for lv in levels]
+    h, w = rgb.shape[:2]
+    hdr = struct.pack("<4sIIIIIII44x", b"DDS ", 124, 0x1 | 0x2 | 0x4 | 0x1000 | 0x20000 | 0x80000,
+                      h, w, len(blobs[0]), 0, len(blobs))
+    pf = struct.pack("<II4sIIIII", 32, 0x4, b"DXT1", 0, 0, 0, 0, 0)
+    caps = struct.pack("<IIIII", 0x1000 | 0x8 | 0x400000, 0, 0, 0, 0)
+    with path.open("wb") as f:
+        f.write(hdr + pf + caps + b"".join(blobs))
+    return path.stat().st_size
+
+
+def normal_from_height(height, size_m, strength):
+    """Tangent-space normal map from a periodic height field (metres), DirectX convention."""
+    h, w = height.shape
+    dx = (np.roll(height, -1, 1) - np.roll(height, 1, 1)) / (2 * size_m[0] / w)
+    dy = (np.roll(height, -1, 0) - np.roll(height, 1, 0)) / (2 * size_m[1] / h)
+    n = np.stack([-dx * strength, dy * strength, np.ones_like(height)], -1)   # image rows run down = +v down
+    n /= np.linalg.norm(n, axis=2, keepdims=True)
+    return n * 0.5 + 0.5
+
+
+# ----------------------------------------------------------------------------- colours
+def srgb01(rgb255):
+    return np.asarray(rgb255, float) / 255.0
+
+
+def lum(rgb):
+    return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
+
+
+def ground_tints():
+    p = ROOT / "data/ground_tint.csv"
+    if not p.exists():
+        return {}
+    return {r["class"]: [float(r["r"]), float(r["g"]), float(r["b"])] for r in csv.DictReader(p.open())}
+
+
+def target_colour(spec, tints):
+    """Mean sRGB 0..1 the finished surface should have."""
+    if spec.get("tint") and spec["tint"] in tints:
+        t = np.array(tints[spec["tint"]])
+        return t * (spec.get("lum", lum(t)) / lum(t)) / 255.0
+    return srgb01(spec.get("colour", [128, 128, 128]))
+
+
+# ----------------------------------------------------------------------------- photos (PC)
+def photo_detail(name, d, shape):
+    """Grain from a fetched CC0 photo set, as texgen would return it, or None."""
+    folder = PHOTO / name
+    alb = next(iter(sorted(folder.glob("albedo.*"))), None) if folder.exists() else None
+    if alb is None:
+        return None, None
+    meta = json.loads((folder / "source.json").read_text()) if (folder / "source.json").exists() else {}
+    im = np.asarray(Image.open(alb).convert("RGB").resize(shape[::-1], Image.LANCZOS), float) / 255
+    out = {"rgb": texgen.norm_rgb(im)}
+    nrm = next(iter(sorted(folder.glob("normal_dx.*"))), None)
+    if nrm is not None:
+        out["normal"] = np.asarray(Image.open(nrm).convert("RGB").resize(shape[::-1], Image.LANCZOS), float) / 255
+    rgh = next(iter(sorted(folder.glob("rough.*"))), None)
+    out["rough"] = (np.asarray(Image.open(rgh).convert("L").resize(shape[::-1], Image.LANCZOS), float) / 255
+                    if rgh is not None else np.full(shape, 0.8))
+    out["height"] = np.zeros(shape)
+    tile = meta.get("tile_m")
+    if tile:   # snap to a divisor of 64 m so object UV shifts stay seamless
+        tile = min((1, 2, 4, 8, 16), key=lambda t: abs(np.log(t / tile)))
+    return out, tile
+
+
+# ----------------------------------------------------------------------------- build
+def read_materials(build: Path):
+    names = []
+    for m in sorted(build.glob("*.mtl")):
+        for line in m.read_text().splitlines():
+            if line.startswith("newmtl "):
+                n = line.split()[1]
+                if n not in names:
+                    names.append(n)
+    return names
+
+
+def is_lamp(name):
+    return name.startswith("RDLT") or name.upper().startswith("PITLIGHT")
+
+
+def pattern(name, rgb, size_m):
+    """Printed patterns on race-day kit (stripes, banner panels), over the grain."""
+    h, w = rgb.shape[:2]
+    x = (np.arange(w) + 0.5) / w * size_m[0]
+    y = (np.arange(h) + 0.5) / h * size_m[1]
+    if name == "stripes_red_white":   # 1 m blocks along the barrier
+        red = (np.floor(x) % 2 == 0)[None, :].repeat(h, 0)
+        col = np.where(red[..., None], [0.70, 0.10, 0.09], [0.86, 0.86, 0.84])
+        return rgb / rgb.reshape(-1, 3).mean(0) * col
+    if name == "banner":              # 4 m tile: two plain panels and one SPLINTERED APEX panel
+        from PIL import ImageDraw, ImageFont
+        img = Image.new("RGB", (w, h), (20, 40, 90))
+        dr = ImageDraw.Draw(img)
+        dr.rectangle([w // 2, 0, w, h], fill=(230, 230, 230))
+        try:
+            font = ImageFont.load_default(size=max(8, h // 26))
+        except TypeError:
+            font = ImageFont.load_default()
+        for row in range(2):
+            yy = int(h * (0.2 + 0.5 * row))
+            dr.text((int(w * 0.05), yy), "SPLINTERED APEX", fill=(250, 200, 40), font=font)
+            dr.text((int(w * 0.57), yy), "ISLE OF MAN", fill=(170, 20, 20), font=font)
+        col = np.asarray(img, float) / 255
+        return rgb / rgb.reshape(-1, 3).mean(0) * col
+    return None
+
+
+def advert(name, tex, put, board_m=(4.0, 1.0)):
+    """A printed board from assets/hoardings/<name>.png: u along (one print every 4 m), v 0..1 up."""
+    src = ROOT / "assets/hoardings" / f"{name}.png"
+    img = Image.open(src).convert("RGB").resize((1024, 256), Image.LANCZOS) if src.exists() else \
+        Image.new("RGB", (1024, 256), (200, 200, 200))
+    a = np.asarray(img, float) / 255
+    a = a * 0.92 + 0.02                         # printed vinyl, never pure white or black
+    put(f"c_{name}.dds", a)
+    put("s_advert.dds", np.full((64, 64, 3), 0.35))
+    sc = [1 / board_m[0], 1.0]
+    return {"shader": SHADERS["bump"], "kind": "bump", "detail": "advert", "source": "assets/hoardings",
+            "slots": {"sBase": f"c_{name}.dds", "sSpec": "s_advert.dds", "sBump": "flat_nm.dds"},
+            "uv": {k: sc for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+            "specular": [0.25] * 3, "specular_power": 20}
+
+
+def build(section="lap", use_photo=False, only=None, preview=False):
+    cfg = yaml.safe_load((ROOT / "config/materials.yaml").read_text())
+    S = cfg["settings"]
+    out_dir = ROOT / "build" / section
+    tex = out_dir / "textures"
+    tex.mkdir(parents=True, exist_ok=True)
+    names = read_materials(out_dir)
+    if not names:
+        sys.exit(f"no .mtl files in {out_dir}: run build_track.py {section} first")
+    tints = ground_tints()
+    gain = float(S.get("albedo_gain", 1.0))
+    dmean = float(S["detail_mean"])
+    period = float(S["period_m"])
+    sizes = {}
+
+    def put(fname, rgb, normal=False):
+        if only and not any(o in fname for o in only):
+            return
+        sizes[fname] = write_dds(tex / fname, rgb, normal)
+
+    put("flat_spec.dds", np.zeros((4, 4, 3)))
+    put("flat_nm.dds", np.broadcast_to([0.5, 0.5, 1.0], (4, 4, 3)).copy(), normal=True)
+    put("white.dds", np.ones((4, 4, 3)))
+
+    details, detail_tile = {}, {}
+
+    def detail(dname):
+        """Grain for `dname`: (rgb normalised to mean 1, height, rough, normal map, tile metres)."""
+        if dname in details:
+            return details[dname]
+        d = cfg["details"][dname]
+        n = int(d["size"])
+        tile = float(d["tile_m"])
+        g = None
+        if use_photo:
+            g, ptile = photo_detail(dname, d, (n, n))
+            tile = ptile or tile
+        src = "photo" if g else "procedural"
+        if g is None:
+            rng = np.random.default_rng(sum(map(ord, dname)) * 7919)
+            g = texgen.DETAIL[d["gen"]]((n, n), (tile, tile), rng, **d.get("args", {}))
+        nm = g.get("normal")
+        if nm is None:
+            nm = normal_from_height(g["height"], (tile, tile), float(d.get("normal", 1.0)))
+        assert period % tile == 0, f"{dname}: tile {tile} m must divide period_m {period}"
+        details[dname] = (g["rgb"], g["rough"], nm, tile, src)
+        return details[dname]
+
+    entries = {}
+    t0 = time.time()
+    for name in names:
+        spec = cfg["materials"].get(name)
+        if spec is None and name.startswith("ad_"):
+            entries[name] = advert(name, tex, put)
+            continue
+        if spec is None:
+            spec = {"shader": "plain"} if is_lamp(name) else cfg["default"]
+        kind = spec["shader"]
+        e = {"shader": SHADERS[kind], "kind": kind}
+        if kind in ("plain", "atlas"):
+            e["slots"] = {"sTex0": None}           # export keeps its own flat colour / atlas TGA
+            e["uv"] = {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")}
+            entries[name] = e
+            continue
+        rgb_d, rough_d, nm, dtile, src = detail(spec["detail"])
+        target = np.clip(target_colour(spec, tints) * gain, 0, 1)
+        level, power = spec.get("spec", [0.1, 10])
+        road = spec.get("uv") == "road"
+        dname = spec["detail"]
+        put(f"n_{dname}.dds", nm, normal=True)
+        if kind == "two_stage":
+            put(f"d_{dname}.dds", np.clip(rgb_d * dmean, 0, 1))
+            m = spec["macro"]
+            mt = float(m["tile_m"])
+            assert period % mt == 0, f"{name}: macro tile {mt} m must divide period_m {period}"
+            rng = np.random.default_rng(sum(map(ord, name)) * 104729)
+            if m["gen"] == "road":
+                shape = tuple(S["road_base_size"])[::-1]
+                macro, rough_m = texgen.macro_road(shape, (7.0, mt), rng, kind=m.get("kind", "main"))
+            else:
+                bs = int(S["base_size"])
+                kw = {k: v for k, v in m.items() if k not in ("gen", "tile_m")}
+                macro = texgen.MACRO[m["gen"]]((bs, bs), (mt, mt), rng, **kw)
+                rough_m = np.full((bs, bs), float(np.mean(rough_d)))
+            base = macro / macro.reshape(-1, 3).mean(0) * (target / dmean)
+            put(f"b_{name}.dds", np.clip(base, 0, 1))
+            ss = int(S["spec_size"])
+            sm = np.asarray(Image.fromarray((np.clip(1.15 - rough_m, 0, 1) * 255).astype(np.uint8)).resize(
+                (ss, ss if not road else ss * 4)), float) / 255
+            put(f"s_{name}.dds", np.repeat(sm[..., None], 3, -1))
+            e["slots"] = {"sBase": f"b_{name}.dds", "sBase1": f"d_{dname}.dds",
+                          "sSpec": f"s_{name}.dds", "sBump": f"n_{dname}.dds"}
+            if road:   # OBJ u = 0..1 across the road, v = metres; the grain assumes a 7 m road
+                A, B = [1.0, 1 / mt], [7.0 / dtile, 1 / dtile]
+            else:
+                A, B = [1 / mt, 1 / mt], [1 / dtile, 1 / dtile]
+            e["uv"] = {"UV_A": A, "UV_B": B, "UV_C": A, "UV_D": B}
+        else:   # bump: one colour texture with the grain baked in
+            col = rgb_d * target
+            if spec.get("pattern"):
+                p = pattern(spec["pattern"], rgb_d, (dtile, dtile))
+                col = p if p is not None else col
+            put(f"c_{name}.dds", np.clip(col, 0, 1))
+            sm = np.clip(1.15 - rough_d, 0, 1)
+            put(f"s_{name}.dds", np.repeat(sm[..., None], 3, -1))
+            e["slots"] = {"sBase": f"c_{name}.dds", "sSpec": f"s_{name}.dds", "sBump": f"n_{dname}.dds"}
+            B = [1 / dtile, 1 / dtile]
+            e["uv"] = {"UV_A": B, "UV_B": B, "UV_C": B, "UV_D": B}
+        e["specular"] = [float(level)] * 3
+        e["specular_power"] = int(power)
+        e["detail"] = dname
+        e["source"] = src
+        entries[name] = e
+        print(f"  {name:18s} {kind:9s} {dname:10s} {src}", flush=True)
+
+    manifest = {"period_m": period, "materials": entries,
+                "note": "written by pipeline/textures.py from config/materials.yaml; OBJ UVs are metres "
+                        "(road surface: u 0..1 across), each layer = OBJ uv x scale"}
+    (tex / "materials.json").write_text(json.dumps(manifest, indent=1))
+    total = sum(p.stat().st_size for p in tex.glob("*.dds"))
+    print(f"textures: {len(list(tex.glob('*.dds')))} DDS files, {total / 2**20:.1f} MB on disk and in video "
+          f"memory (DXT1 + mips), {len(entries)} materials, {time.time() - t0:.0f} s -> {tex}")
+    if preview:
+        contact_sheet(tex, entries, details)
+    return entries
+
+
+def contact_sheet(tex, entries, details, cell=256):
+    """Each material as the game would show a 4 m x 4 m patch (base x grain), for a quick look."""
+    from PIL import ImageDraw
+    items = [(n, e) for n, e in entries.items() if e["kind"] in ("two_stage", "bump")]
+    cols = 8
+    rows = (len(items) + cols - 1) // cols
+    sheet = Image.new("RGB", (cols * cell, rows * (cell + 16)), (30, 30, 30))
+    dr = ImageDraw.Draw(sheet)
+
+    def load(fn):
+        return np.asarray(Image.open(tex / fn).convert("RGB"), float) / 255
+
+    for i, (n, e) in enumerate(items):
+        if e["kind"] == "two_stage":
+            b, d = load(e["slots"]["sBase"]), load(e["slots"]["sBase1"])
+            sa, sb = e["uv"]["UV_A"], e["uv"]["UV_B"]
+            span = 4.0 if sa[0] < 1 else 1.0          # metres shown (road: u is the full width)
+            yy, xx = np.mgrid[0:cell, 0:cell] / cell
+            if sa[0] >= 1:   # road: across = full width, along 7 m
+                ua, va = xx, yy * 7 * sa[1]
+                ub, vb = xx * sb[0], yy * 7 * sb[1]
+            else:
+                ua, va = xx * span * sa[0], yy * span * sa[1]
+                ub, vb = xx * span * sb[0], yy * span * sb[1]
+            pa = b[(va * b.shape[0]).astype(int) % b.shape[0], (ua * b.shape[1]).astype(int) % b.shape[1]]
+            pb = d[(vb * d.shape[0]).astype(int) % d.shape[0], (ub * d.shape[1]).astype(int) % d.shape[1]]
+            img = pa * pb
+        else:
+            cimg = load(e["slots"]["sBase"])
+            if n.startswith("ad_"):
+                cimg = cimg[:, :]
+            img = np.asarray(Image.fromarray((cimg * 255).astype(np.uint8)).resize((cell, cell)), float) / 255
+        x0, y0 = (i % cols) * cell, (i // cols) * (cell + 16)
+        sheet.paste(Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)), (x0, y0 + 16))
+        dr.text((x0 + 4, y0 + 2), n, fill=(230, 230, 230))
+    sheet.save(tex / "textures_preview.png")
+    print(f"preview: {tex / 'textures_preview.png'}")
+
+
+# ----------------------------------------------------------------------------- fetch (PC)
+UA = {"User-Agent": "rf2-mountaincourse-texture-fetch"}
+
+
+def _get(url, timeout=120):
+    return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout).read()
+
+
+def fetch(only=None, res="2k"):
+    """Download CC0 photo sets for the details that list `photo:` candidates. First candidate that
+    exists wins; if none does, the best Poly Haven keyword match is used. Writes albedo, normal_dx,
+    rough and source.json (asset, licence, url, real-world size) per detail."""
+    cfg = yaml.safe_load((ROOT / "config/materials.yaml").read_text())
+    PHOTO.mkdir(parents=True, exist_ok=True)
+    ph_index = None
+    for dname, d in cfg["details"].items():
+        if only and dname not in only:
+            continue
+        cands = list(d.get("photo", []))
+        if not cands:
+            continue
+        done = False
+        for cand in cands + ["search"]:
+            try:
+                if cand == "search":
+                    if ph_index is None:
+                        ph_index = json.loads(_get("https://api.polyhaven.com/assets?t=textures"))
+                    kw = [k.lower() for k in d.get("keywords", [])]
+                    score = {a: sum(k in (a + " " + " ".join(v.get("tags", []) + v.get("categories", []))).lower()
+                                    for k in kw) for a, v in ph_index.items()}
+                    best = max(score, key=score.get)
+                    if score[best] == 0:
+                        break
+                    cand = "polyhaven:" + best
+                src, aid = cand.split(":", 1)
+                folder = PHOTO / dname
+                folder.mkdir(parents=True, exist_ok=True)
+                if src == "polyhaven":
+                    files = json.loads(_get(f"https://api.polyhaven.com/files/{aid}"))
+                    info = json.loads(_get(f"https://api.polyhaven.com/info/{aid}"))
+                    want = {"albedo": ("Diffuse", "diff"), "normal_dx": ("nor_dx",), "rough": ("Rough", "rough")}
+                    for out, keys in want.items():
+                        k = next((k for k in keys if k in files), None)
+                        if k is None:
+                            continue
+                        url = files[k][res]["jpg"]["url"]
+                        (folder / f"{out}.jpg").write_bytes(_get(url))
+                    dims = info.get("dimensions")          # millimetres [w, h]
+                    tile = (dims[0] / 1000.0) if dims else None
+                    meta = {"source": "Poly Haven", "asset": aid, "licence": "CC0",
+                            "url": f"https://polyhaven.com/a/{aid}", "tile_m": tile}
+                else:
+                    z = zipfile.ZipFile(io.BytesIO(_get(f"https://ambientcg.com/get?file={aid}_{res.upper()}-JPG.zip")))
+                    for member in z.namelist():
+                        low = member.lower()
+                        for key, out in (("_color.", "albedo"), ("_normaldx.", "normal_dx"), ("_roughness.", "rough")):
+                            if key in low:
+                                (folder / f"{out}.jpg").write_bytes(z.read(member))
+                    meta = {"source": "ambientCG", "asset": aid, "licence": "CC0",
+                            "url": f"https://ambientcg.com/view?id={aid}", "tile_m": None}
+                if not (folder / "albedo.jpg").exists():
+                    raise RuntimeError("no colour map in the download")
+                (folder / "source.json").write_text(json.dumps(meta, indent=1))
+                print(f"  {dname:10s} <- {cand} ({meta['tile_m'] or d['tile_m']} m)")
+                done = True
+                break
+            except Exception as exc:   # try the next candidate
+                print(f"  {dname:10s} {cand}: {exc}")
+        if not done:
+            print(f"  {dname:10s} no photo found; keeps the procedural grain")
+    print(f"photos in {PHOTO} (private/, not committed; CC0, credited in docs/textures.md)")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("what", help="section to texture (lap, pilot, ...) or 'fetch'")
+    ap.add_argument("--photo", action="store_true", help="use fetched photos where present")
+    ap.add_argument("--only", default=None, help="comma list of details / file name parts")
+    ap.add_argument("--preview", action="store_true")
+    a = ap.parse_args()
+    only = a.only.split(",") if a.only else None
+    if a.what == "fetch":
+        fetch(only)
+    else:
+        build(a.what, a.photo, only, a.preview)

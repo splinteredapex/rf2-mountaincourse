@@ -64,7 +64,6 @@ road:
   crossfall: 0.025             # 2.5 % fall from the crown to each edge
   centreline_tolerance_m: 0.5  # how far the smoothed line may move from the map polyline
   chunk_m: 250                 # road is split into objects of this length for culling
-  uv_tile_m: 4.0
 
 corridor:                      # ground strip either side of the road, blended into the terrain
   offsets_m: [0.05, 0.5, 2, 5, 9, 14, 22, 32]   # distances beyond the road edge; 0.05 = kerb face
@@ -98,7 +97,6 @@ far_terrain:
   max_distance_m: 1500         # full lap only: no terrain further than this from the road (horizon comes later)
   split_m: 1000                # full lap only: terrain is cut into objects of this length of road
   sink_m: 0.5
-  uv_tile_m: 20.0
 
 materials:                     # preview colours only; real materials are set in Blender / ModDev
   road_asphalt:  [0.25, 0.25, 0.27]

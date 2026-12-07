@@ -3,15 +3,25 @@
     blender --background --factory-startup --python windows/export_gmt.py -- \
         build/lap out/SnaefellMountain/Assets [--only track_s01]
 
-Writes one GMT per OBJ object (named as in the .scn) to <assets>/GMTs and one flat
-16x16 TGA per material, coloured from the .mtl Kd, to <assets>/MAPs.
+Writes one GMT per OBJ object (named as in the .scn) to <assets>/GMTs. Textures: when
+<build>/textures/materials.json exists (pipeline/textures.py), each material gets the shader it
+names there and its DDS maps are copied to <assets>/MAPs:
+  two_stage  L2BUMPSPECMAPT0XT1  sBase (UV_A) x sBase1 (UV_B), sSpec (UV_C), sBump (UV_D)
+  bump       L2BUMPSPECMAPT0     sBase, sSpec, sBump
+  plain/atlas L2DIFFUSET0        sTex0 (flat 16x16 TGA from the .mtl Kd, or the scenery atlas TGA)
+OBJ UVs are metres; each UV layer is the OBJ UV times that material's scale from materials.json.
+A material whose shader cannot be built falls back to L2DIFFUSET0 with its colour map. Without
+materials.json everything is plain, as before.
 
 Each object gets the add-on's own template: an empty carrying File_Name and the GMT flags, a
 child mesh carrying the mesh flags, and a copy of the template material (shader L2DIFFUSET0,
 one texture slot) per material name. Vertices stay in lap coordinates; the empty sits at the
 origin, matching the .scn, which gives no positions.
 """
+import importlib
+import json
 import os
+import shutil
 import sys
 import time
 
@@ -70,25 +80,153 @@ def template():
     mprops = {k: plain(m.data[k]) for k in m.data.keys()}
     mat = m.data.materials[0]
     mat.use_fake_user = True
+    shaders = {}
+    for shader, slots in SHADER_SLOTS.items():
+        shaders[shader] = shader_template(m, mat, shader, slots)
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o, do_unlink=True)
-    return eprops, mprops, mat
+    return eprops, mprops, mat, shaders
 
 
-def material_for(name, tmpl, kd, maps, cache):
+# Every stage each rF2 shader declares (node names in the add-on's material). All must hold a file:
+# an empty one makes the exporter write the slot's own name as the texture, and rF2 then refuses the
+# whole scene. Names and slots as used by working conversions (ac2rf2 NOTES, format reference only).
+SHADER_SLOTS = {"L2BUMPSPECMAPT0XT1": ("sBase", "sBase1", "sSpec", "sBump"),
+                "L2BUMPSPECMAPT0": ("sBase", "sSpec", "sBump")}
+
+
+def shader_template(mesh_ob, plain_mat, shader, slots):
+    """A material carrying `shader`, built by the add-on's own node code, to copy per material."""
+    try:
+        nodes = importlib.import_module(ADDON + ".rF2_Nodes_Stuff")
+        ob = mesh_ob.copy()
+        ob.data = mesh_ob.data.copy()
+        bpy.context.collection.objects.link(ob)
+        mat = plain_mat.copy()
+        ob.data.materials.clear()
+        ob.data.materials.append(mat)
+        mat, ob = nodes.CreateNodeTree(mat, ob, "BUMP", shader)
+        bpy.data.objects.remove(ob, do_unlink=True)
+        missing = [n for n in slots if mat.node_tree.nodes.get(n) is None]
+        if missing:
+            print(f"TEX {shader}: template lacks {missing}; plain shader instead")
+            return None
+        mat.use_fake_user = True
+        print(f"TEX {shader}: template ready {list(slots)}")
+        return mat
+    except Exception as exc:   # add-on version without this helper: textures stay plain
+        print(f"TEX {shader}: cannot build ({exc}); plain shader instead")
+        return None
+
+
+def linear_filter(node):
+    """Shipped tracks have linear filtering on every texture; the add-on's template leaves it off."""
+    for attr in ("LinearFilter",):
+        try:
+            setattr(node, attr, True)
+            return
+        except Exception:
+            pass
+
+
+def read_manifest(build, maps):
+    """materials.json from pipeline/textures.py, with its DDS files copied into MAPs."""
+    tex = os.path.join(build, "textures")
+    path = os.path.join(tex, "materials.json")
+    if not os.path.exists(path):
+        print("TEX no textures/materials.json: flat colours only")
+        return {}
+    man = json.load(open(path, encoding="utf-8"))["materials"]
+    n = 0
+    for f in os.listdir(tex):
+        if f.lower().endswith(".dds"):
+            shutil.copy2(os.path.join(tex, f), os.path.join(maps, f))
+            n += 1
+    print(f"TEX {len(man)} materials, {n} DDS files copied to {maps}")
+    return man
+
+
+def material_for(name, tmpl, kd, maps, cache, man=None, shaders=None):
     if name in cache:
         return cache[name]
+    e = (man or {}).get(name) or {}
+    slots = e.get("slots") or {}
+    shader = e.get("shader")
+    stmpl = (shaders or {}).get(shader) if e.get("kind") in ("two_stage", "bump") else None
+    if stmpl is not None and all(slots.get(k) and os.path.exists(os.path.join(maps, slots[k]))
+                                 for k in SHADER_SLOTS[shader]):
+        mat = stmpl.copy()
+        mat.name = name
+        for slot in SHADER_SLOTS[shader]:
+            img = bpy.data.images.load(os.path.join(maps, slots[slot]), check_existing=True)
+            node = mat.node_tree.nodes[slot]
+            node.image = img
+            linear_filter(node)
+        lv = e.get("specular", [0.1, 0.1, 0.1])
+        try:
+            mat["Specular_Color"] = list(lv) + [1.0]
+            mat["Specular_Power"] = int(e.get("specular_power", 10))
+        except Exception:
+            pass
+        cache[name] = mat
+        return mat
+    # plain: the scenery atlas TGA or a flat colour; or a textured material whose shader failed
     tex = f"{name}.tga"
     path = os.path.join(maps, tex)
-    if not os.path.exists(path):
+    fallback = slots.get("sBase")
+    if fallback and os.path.exists(os.path.join(maps, fallback)) and not os.path.exists(path):
+        path, tex = os.path.join(maps, fallback), fallback
+    elif not os.path.exists(path):
         write_tga(path, kd.get(name, (0.5, 0.5, 0.5)))
     mat = tmpl.copy()
     mat.name = name
     img = bpy.data.images.load(path, check_existing=True)
     img.name = tex
-    mat.node_tree.nodes["sTex0"].image = img
+    node = mat.node_tree.nodes["sTex0"]
+    node.image = img
+    linear_filter(node)
     cache[name] = mat
     return mat
+
+
+def vertex_colours(me):
+    """Per-corner RGBA list from the colour the OBJ carried ("v x y z r g b", pipeline/vcol.py), or
+    None. Blender 3.5+ imports it as a colour attribute (usually "Color", per point)."""
+    import numpy as np
+    src = next((a for a in me.color_attributes
+                if a.name not in ("Diffuse Color", "Diffuse Alpha", "Specular Color", "Specular Alpha")), None)
+    if src is None:
+        return None
+    vals = np.empty(len(src.data) * 4, dtype=np.float32)
+    src.data.foreach_get("color", vals)
+    vals = vals.reshape(-1, 4)
+    if src.domain == "POINT":
+        vi = np.empty(len(me.loops), dtype=np.int64)
+        me.loops.foreach_get("vertex_index", vi)
+        vals = vals[vi]
+    if src.data_type == "FLOAT_COLOR":   # stored linear; the GMT byte colour is what the file said
+        vals[:, :3] = np.where(vals[:, :3] <= 0.0031308, vals[:, :3] * 12.92,
+                               1.055 * np.power(np.clip(vals[:, :3], 0, 1), 1 / 2.4) - 0.055)
+    vals[:, 3] = 1.0
+    if len(vals) != len(me.loops):
+        return None
+    return vals.ravel().tolist()
+
+
+def set_uv_layers(me, scales):
+    """UV_A..UV_D = the OBJ's UV (metres) times each layer's scale (materials.json)."""
+    import numpy as np
+    src = me.uv_layers[0]
+    n = len(src.data)
+    base = np.empty(n * 2, dtype=np.float32)
+    src.data.foreach_get("uv", base)
+    base = base.reshape(-1, 2).astype(np.float64)
+    for uv in ("UV_A", "UV_B", "UV_C", "UV_D"):
+        if uv not in me.uv_layers:
+            me.uv_layers.new(name=uv, do_init=True)
+    for uv in ("UV_A", "UV_B", "UV_C", "UV_D"):
+        su, sv = (scales or {}).get(uv, (1.0, 1.0))
+        me.uv_layers[uv].data.foreach_set("uv", (base * [su, sv]).astype(np.float32).ravel())
 
 
 def lod_out(scn):
@@ -105,7 +243,7 @@ def lod_out(scn):
     return out
 
 
-def export_file(obj_path, gmts, tmpl, kd, maps, cache, lods):
+def export_file(obj_path, gmts, tmpl, kd, maps, cache, lods, man=None):
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o, do_unlink=True)
     for me in list(bpy.data.meshes):
@@ -114,10 +252,10 @@ def export_file(obj_path, gmts, tmpl, kd, maps, cache, lods):
     # Default axes: OBJ y-up becomes Blender z-up; the exporter writes Blender (x, y, z) as game
     # (x, z, y), so game x east, y up, z north.
     bpy.ops.wm.obj_import(filepath=obj_path, use_split_objects=True, use_split_groups=False)
-    eprops, mprops, tmat = tmpl
+    eprops, mprops, tmat, shaders = tmpl
     # Move the importer's plain materials out of the way, so the rF2 template copies made by
     # material_for() get the exact names (otherwise Blender renames one of a clashing pair).
-    ours = set(cache.values()) | {tmat}
+    ours = set(cache.values()) | {tmat} | {m for m in shaders.values() if m}
     for m in list(bpy.data.materials):
         if m not in ours and not m.name.startswith("_obj_"):
             m.name = "_obj_" + m.name
@@ -139,9 +277,8 @@ def export_file(obj_path, gmts, tmpl, kd, maps, cache, lods):
         bm.free()
         if len(me.polygons) > MAX_TRIS:
             over.append((name, len(me.polygons)))
-        mats = [material_for(m.name.removeprefix("_obj_").split(".")[0] if m else "default",
-                             tmat, kd, maps, cache)
-                for m in me.materials] or [material_for("default", tmat, kd, maps, cache)]
+        mnames = [m.name.removeprefix("_obj_").split(".")[0] if m else "default" for m in me.materials] or ["default"]
+        mats = [material_for(n_, tmat, kd, maps, cache, man, shaders) for n_ in mnames]
         # Replace slot by slot: materials.clear() would reset every face to material 0, so a
         # mesh with several materials (the start light's lamps) would lose all but the first.
         if not me.materials:
@@ -152,13 +289,12 @@ def export_file(obj_path, gmts, tmpl, kd, maps, cache, lods):
         if not me.uv_layers:
             me.uv_layers.new(name="UV_A")
         me.uv_layers[0].name = "UV_A"
-        for uv in ("UV_B", "UV_C", "UV_D"):
-            if uv not in me.uv_layers:
-                me.uv_layers.new(name=uv, do_init=True)
+        set_uv_layers(me, ((man or {}).get(mnames[0]) or {}).get("uv"))
         white = [1.0] * (4 * len(me.loops))
+        diffuse = vertex_colours(me) or white
         for col in ("Diffuse Color", "Diffuse Alpha", "Specular Color", "Specular Alpha"):
             a = me.color_attributes.get(col) or me.color_attributes.new(col, "BYTE_COLOR", "CORNER")
-            a.data.foreach_set("color", white)
+            a.data.foreach_set("color", diffuse if col == "Diffuse Color" else white)
         for k, v in mprops.items():
             me[k] = v
         me["Normals"] = 0
@@ -221,6 +357,7 @@ def main():
     for root, _, files in os.walk(build):
         scn = scn or next((os.path.join(root, f) for f in files if f.endswith(".scn")), None)
     lods = lod_out(scn)
+    man = read_manifest(build, maps)
     cache = {}
     files = sorted(f for f in os.listdir(build) if f.endswith(".obj")
                    and (f.startswith("track_") or f.startswith("scenery_")))
@@ -229,7 +366,7 @@ def main():
     total, all_over = 0, []
     for f in files:
         t = time.time()
-        n, over, r = export_file(os.path.join(build, f), gmts, tmpl, kd, maps, cache, lods)
+        n, over, r = export_file(os.path.join(build, f), gmts, tmpl, kd, maps, cache, lods, man)
         total += n
         all_over += over
         print(f"GMT {f}: {n} meshes {r} in {time.time() - t:.0f} s", flush=True)
