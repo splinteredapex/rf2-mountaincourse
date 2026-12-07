@@ -119,6 +119,42 @@ def measured_width(st, width, road, path: Path, to_new=None, period=None):
     return width + d, len(best)
 
 
+EVENT_SIGN = {"bump": 1.0, "crest": 1.0, "blind_crest": 1.0, "jump": 1.0, "compression": -1.0, "dip": -1.0}
+EVENT_SURFACE = {"bumpy_section": "tarmac_bumpy", "high_grip_surface": "tarmac_highgrip"}
+
+
+def road_events(s_map, path: Path, ecfg: dict, to_new=None):
+    """Features the driver describes in the film commentary (data/road_events.csv).
+
+    Returns a height to add to the road profile (bumps, crests and jumps up; compressions and dips
+    down; each a smooth hump of the logged length at the middle of its stretch), and a surface name per
+    station for stretches that get their own grip settings (bumpy, high grip). Amplitudes in the file
+    are guesses: elevation.event_scale_short scales those shorter than event_long_m, event_scale_long
+    the rest (logged ride heights already show part of a long feature)."""
+    dz = np.zeros(len(s_map))
+    surface = np.full(len(s_map), "", dtype=object)
+    n = 0
+    if not path.exists():
+        return dz, surface, n
+    for r in csv.DictReader(path.open()):
+        a, b = float(r["station_from_m"]), float(r["station_to_m"])
+        if to_new is not None:
+            a, b = float(to_new(a)[0]), float(to_new(b)[0])
+        if not (np.isfinite(a) and np.isfinite(b)):
+            continue
+        if r["event"] in EVENT_SURFACE:
+            surface[(s_map >= a) & (s_map <= b)] = EVENT_SURFACE[r["event"]]
+            n += 1
+        elif r["event"] in EVENT_SIGN and r["amp_m_guess"] and r["length_m_guess"]:
+            amp, length = float(r["amp_m_guess"]), float(r["length_m_guess"])
+            scale = ecfg.get("event_scale_long", 0.5) if length >= ecfg.get("event_long_m", 20.0) \
+                else ecfg.get("event_scale_short", 1.0)
+            x = (s_map - (a + b) / 2) / (length / 2)
+            dz += EVENT_SIGN[r["event"]] * amp * scale * np.where(np.abs(x) < 1, 0.5 * (1 + np.cos(np.pi * x)), 0.0)
+            n += 1
+    return dz, surface, n
+
+
 def resample(s, e, n, s0, s1, step, tolerance, min_radius=None):
     """Smooth spline through the map polyline, resampled every `step` metres."""
     pad = 150.0
@@ -353,6 +389,13 @@ def build(section_name: str, config=None):
             delta, drive_cover = drive_delta(prof_path, st, zc, cfg["elevation"], s_all[-1] if reverse else None)
         zc = zc + delta
 
+    # Bumps, crests, compressions and jumps from the film commentary, on top of whatever the profile is.
+    n_events = 0
+    road_surface = np.full(nst, "", dtype=object)
+    if cfg["elevation"].get("use_road_events", True):
+        dz_events, road_surface, n_events = road_events(s_map, work / "data/road_events.csv", cfg["elevation"], to_new)
+        zc = zc + dz_events
+
     # Curvature check: the corridor ribbon folds over itself inside bends tighter than its width.
     heading = np.unwrap(np.arctan2(tn, te))
     curv = np.abs(np.gradient(heading, st))
@@ -427,7 +470,7 @@ def build(section_name: str, config=None):
     closure_mm = 0.0
     if closed:
         st, s_map, pe, pn, te, tn, le, ln = (a_[core] for a_ in (st, s_map, pe, pn, te, tn, le, ln))
-        width, half, h2, zc, delta, delta_ground, heading, pit_shift = (a_[core] for a_ in (width, half, h2, zc, delta, delta_ground, heading, pit_shift))
+        width, half, h2, zc, delta, delta_ground, heading, pit_shift, road_surface = (a_[core] for a_ in (width, half, h2, zc, delta, delta_ground, heading, pit_shift, road_surface))
         off2, E, N, Z, beyond, fit_l, fit_r, room_l, room_r = (a_[core] for a_ in (off2, E, N, Z, beyond, fit_l, fit_r, room_l, room_r))
         nst = len(st)
         closure_mm = 1000 * float(max(np.abs(E[-1] - E[0]).max(), np.abs(N[-1] - N[0]).max(), np.abs(Z[-1] - Z[0]).max()))
@@ -528,7 +571,10 @@ def build(section_name: str, config=None):
     for k, r0 in enumerate(range(0, nst - 1, chunk)):
         obj.group = group_of(k)
         rows = range(r0, min(r0 + chunk, nst - 1))
-        obj.add(f"RaceSurface_{k + 1:03d}", "road_asphalt", V, UV, grid_faces(rows, range(c_road0, c_road1), ncols))
+        road_faces = grid_faces(rows, range(c_road0, c_road1), ncols)
+        kind_ = road_surface[road_faces[:, 0] // ncols]         # stretches with their own grip settings
+        for m_ in sorted(set(kind_)):
+            obj.add(f"RaceSurface_{k + 1:03d}" + (f"_{m_}" if m_ else ""), m_ or "road_asphalt", V, UV, road_faces[kind_ == m_])
         right = verge_faces(rows, range(max(ns - 1 - jc, 0), c_road0), range(0, max(ns - 1 - jc, 0)))
         left = verge_faces(rows, range(c_road1, min(c_road1 + 1 + jc, ncols - 1)), range(min(c_road1 + 1 + jc, ncols - 1), ncols - 1))
         if pit:
@@ -700,7 +746,7 @@ def build(section_name: str, config=None):
         "corridor_squeezed_m": int(((fit_l < 0.98) | (fit_r < 0.98)).sum() * road["station_step_m"]),
         "height_source": "logged drives" if drive_cover > 0 else "open 30 m data",
         "drive_coverage_pct": round(100 * drive_cover, 1),
-        "measured_widths_used": n_widths, "closed_lap": closed, "loop_closure_mm_before_snap": round(closure_mm, 2),
+        "measured_widths_used": n_widths, "road_events_used": n_events, "closed_lap": closed, "loop_closure_mm_before_snap": round(closure_mm, 2),
         "objects": len(obj.objects), "track_files": track_files,
         "pit": ({"side": "left" if pit_left else "right", "from_m": round(float(pit["start_m"]), 1),
                  "length_m": pit["length_m"], "width_m": pit["width_m"]} if pit else None),

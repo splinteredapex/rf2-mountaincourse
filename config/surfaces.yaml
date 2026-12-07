@@ -1,0 +1,70 @@
+# Grip and feel per surface, for the track's .tdf. One entry per surface the car can touch.
+#
+#   stock      the surface block in the stock Studio-397 .tdf to copy (matched on its Materials= token)
+#   materials  our material names that use this surface (every drivable or solid material in
+#              build/<section>/objects.csv must appear once; pipeline/rf2_files.py checks this)
+#   set        values written over the copied block. Leave a key out to keep the stock value.
+#              Dry / Wet = grip multipliers; BumpAmp (m) and BumpWavelen (m) = fine roughness the
+#              physics adds on top of the mesh; Resistance = rolling drag.
+#
+# Every number here is a starting point, not a measurement. Tune in the game, edit here, rebuild.
+# A surface with no `set` is the stock surface unchanged.
+
+surfaces:
+  road:                       # main tarmac
+    stock: road
+    materials: [road_asphalt, road_side, carpark, hardstanding]
+  road_pit:                   # pit strip
+    stock: road
+    materials: [road_pitlane]
+    set: {Dry: 0.98, Wet: 0.78}
+  road_bumpy:                 # stretches the driver calls bumpy (Ginger Hall to Ramsey, Creg to Cronk-ny-Mona)
+    stock: road
+    materials: [tarmac_bumpy]
+    set: {BumpAmp: 0.012, BumpWavelen: 4.0}
+  road_highgrip:              # anti-skid surfacing (Keppel Gate, Creg-ny-Baa braking)
+    stock: road
+    materials: [tarmac_highgrip]
+    set: {Dry: 1.06, Wet: 0.92}
+  road_worn:                  # worn or patched tarmac; no mesh uses it yet
+    stock: road
+    materials: [tarmac_worn]
+    set: {Dry: 0.97, Wet: 0.74, BumpAmp: 0.006, BumpWavelen: 6.0}
+  paint_white:                # white lines; no drivable mesh uses it yet (lines are drawn above the road)
+    stock: road
+    materials: [line_white]
+    set: {Dry: 0.92, Wet: 0.55}
+  paint_yellow:               # yellow kerb-side lines; no mesh uses it yet
+    stock: road
+    materials: [line_yellow]
+    set: {Dry: 0.92, Wet: 0.55}
+  kerb:                       # stone kerb face and top
+    stock: pcrb
+    materials: [kerb]
+    set: {Dry: 0.90, Wet: 0.60}
+  pavement:                   # footpaths: paving slabs or tarmac
+    stock: road
+    materials: [pavement]
+    set: {Dry: 0.92, Wet: 0.68, BumpAmp: 0.008, BumpWavelen: 1.5}
+  grass:
+    stock: gras
+    materials: [grass_verge, field, lawn, grass_terrain, water]
+  rough_grass:
+    stock: grxs
+    materials: [woodland, scrub]
+  gravel:
+    stock: grvl
+    materials: [sand]
+  wall:
+    stock: "cem,wall,cmwl"
+    materials: [stone_wall, wall_brick, wall_house, wall_industrial, bank, hedge, rock, marshal_hut,
+                roof_flat, roof_slate, gate]
+  bales:
+    stock: HayB
+    materials: [straw]
+  air_fence:
+    stock: twal
+    materials: [air_fence]
+  barrier:
+    stock: grdr
+    materials: [barrier_red_white, fence, fence_mesh, banner]

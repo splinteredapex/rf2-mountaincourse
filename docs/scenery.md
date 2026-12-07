@@ -90,3 +90,13 @@ station and eases back to the width by road class over `road.width_fade_m`.
 Both files are keyed to the first trace of the course (`data/centreline_v1.csv`, named in
 `data.station_reference`). `pipeline/restation.py` moves their stations onto the current line, so new
 versions of either file can be dropped in unchanged.
+
+## Bumps, jumps and surfaces from the film commentary
+
+`data/road_events.csv` lists what the driver says about the road: bumps, crests, compressions, jumps,
+bumpy stretches, high-grip surfacing, kerbs used. `build_track.py` adds each bump, crest and jump as a
+smooth hump (compressions and dips as a hollow) of the logged length at the middle of its stretch.
+Amplitudes are guesses: `elevation.event_scale_short` and `event_scale_long` scale them (long features
+start at half, because the logged ride heights already show part of them). Bumpy and high-grip
+stretches become their own road material (`tarmac_bumpy`, `tarmac_highgrip`) with their own grip
+settings in `config/surfaces.yaml`. Kerb, pavement and wall notes are not built yet.

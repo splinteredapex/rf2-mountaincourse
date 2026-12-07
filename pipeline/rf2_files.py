@@ -178,6 +178,12 @@ def main(section="lap", config=None):
         if r["name"].lower() in seen:
             problems.append(f"{r['name']}: duplicate object name")
         seen.add(r["name"].lower())
+    # every material the car can touch needs a surface in config/surfaces.yaml, or it has no grip in the game
+    surf_path = root / "config/surfaces.yaml"
+    if surf_path.exists():
+        known = {m for s_ in yaml.safe_load(surf_path.read_text())["surfaces"].values() for m in s_["materials"]}
+        loose = sorted({r["material"] for r in rows if r["collide"] and r["material"] not in known})
+        problems += [f"material {m}: no surface in config/surfaces.yaml" for m in loose]
     missing = [g for g in ("xfinish", "xsector1", "xsector2") if g not in {r["name"] for r in rows}]
     problems += [f"missing timing gate {g}" for g in missing]
 

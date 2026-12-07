@@ -5,7 +5,7 @@
 Steps:
   1. GMT meshes and flat textures (Blender 3.6, windows/export_gmt.py) to out/<venue>/Assets.
   2. Layout files (.scn, .gdb, .aiw) from build/lap/rf2 to out/<venue>/<layout>.
-  3. <venue>.tdf: a stock Studio-397 .tdf with our material names added to its surfaces.
+  3. <venue>.tdf: a stock Studio-397 .tdf with our surfaces from config/surfaces.yaml (pipeline/tdf.py).
   4. --moddev: copy out/<venue> to ModDev/Locations/<venue> (loose files, for testing in ModDev).
      Only that folder is touched.
   5. --mas: MAS archives with ModMgr in out/mas (GMTs, maps, layout).
@@ -24,21 +24,6 @@ VENUE = "SnaefellMountain"
 LAYOUT = "SnaefellMountain_Lap"
 STOCK_TDF = os.path.join(RF2, "ModDev", "Locations", "Joesville", "Joesville_Speedway.tdf")
 
-# Our material names, added to the stock surface whose Materials= token is the key.
-# Stock tokens already match some names as substrings (road, gras, wall); listed anyway.
-SURFACES = {
-    "road": ["road_asphalt", "road_pitlane", "road_side", "carpark", "hardstanding"],
-    "pcrb": ["kerb", "pavement"],
-    "gras": ["field", "lawn", "grass_terrain", "water"],
-    "grxs": ["woodland", "scrub"],
-    "grvl": ["sand"],
-    "cem,wall,cmwl": ["stone_wall", "wall_brick", "wall_house", "wall_industrial", "bank",
-                      "hedge", "rock", "marshal_hut", "gate"],
-    "HayB": ["straw"],
-    "twal": ["air_fence"],
-    "grdr": ["barrier_red_white", "fence", "fence_mesh", "banner"],
-}
-
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -47,21 +32,12 @@ def run(cmd, **kw):
     subprocess.run(cmd, check=True, **kw)
 
 
-def write_tdf(dst):
-    lines = open(STOCK_TDF, encoding="latin-1").read().splitlines()
-    done = set()
-    for i, line in enumerate(lines):
-        if line.startswith("Materials="):
-            key = line[len("Materials="):].strip()
-            if key in SURFACES:
-                lines[i] = line.rstrip() + "," + ",".join(SURFACES[key])
-                done.add(key)
-    missing = set(SURFACES) - done
-    if missing:
-        sys.exit(f"stock .tdf has no Materials= line for {sorted(missing)}")
-    with open(dst, "w", encoding="latin-1", newline="\r\n") as fh:
-        fh.write("// Based on the stock Joesville_Speedway.tdf; Snaefell material names added.\n")
-        fh.write("\n".join(lines) + "\n")
+def write_tdf(dst, build):
+    """Stock .tdf plus our surfaces: which material uses which surface, and the grip values, are in
+    config/surfaces.yaml (see pipeline/tdf.py)."""
+    sys.path.insert(0, os.path.join(ROOT, "pipeline"))
+    import tdf
+    tdf.main(STOCK_TDF, dst, os.path.join(build, "objects.csv"))
 
 
 def main():
@@ -84,7 +60,7 @@ def main():
     os.makedirs(layout, exist_ok=True)
     for ext in (".scn", ".gdb", ".aiw"):
         shutil.copy2(os.path.join(layout_src, LAYOUT + ext), layout)
-    write_tdf(os.path.join(venue, VENUE + ".tdf"))
+    write_tdf(os.path.join(venue, VENUE + ".tdf"), a.build)
     print(f"layout and .tdf in {venue}")
 
     if a.moddev:

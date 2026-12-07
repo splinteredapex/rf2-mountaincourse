@@ -37,6 +37,10 @@ elevation:
   min_passes: 1                # ignore stretches driven fewer times than this
   drive_fade_m: 200            # distance over which the road rejoins open data beyond the drives
   drive_smooth_m: 8            # smoothing of the logged profile (closed lap); rides and phone logs are noisy below this
+  use_road_events: true        # bumps, crests, compressions and jumps from data/road_events.csv (film commentary)
+  event_scale_short: 1.0       # scale of logged amplitudes for features shorter than event_long_m
+  event_scale_long: 0.5        # and for longer ones, which the logged ride heights already partly show
+  event_long_m: 20
   drive_ground_fade_m: 250     # sideways distance over which the ground takes the same correction as the road
 
 road:
@@ -99,6 +103,8 @@ far_terrain:
 materials:                     # preview colours only; real materials are set in Blender / ModDev
   road_asphalt:  [0.25, 0.25, 0.27]
   road_pitlane:  [0.35, 0.35, 0.37]
+  tarmac_bumpy:    [0.27, 0.26, 0.26]
+  tarmac_highgrip: [0.33, 0.30, 0.28]
   grass_verge:   [0.25, 0.45, 0.20]
   grass_terrain: [0.22, 0.38, 0.18]
   gate:          [0.90, 0.10, 0.10]

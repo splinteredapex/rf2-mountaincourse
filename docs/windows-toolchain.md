@@ -58,11 +58,24 @@ and add instances for any meshes split in step 1.
 
 Names: SCN instance names at most 31 characters; the venue folder name at most 32.
 
-### 3. Terrain data file (.tdf)
+### 3. Terrain data file (.tdf): grip per surface
 
-Copy a stock `.tdf` from an installed Studio-397 track and keep its surface definitions. Map our
-material names (`road`, `pit`, `verge`, `grass` and so on, listed in `objects.csv`) onto its
-existing road, kerb and grass entries. Do not write a `.tdf` from scratch.
+`pipeline/tdf.py` (called by `windows/build_mod.py`) copies a stock `.tdf` and applies
+`config/surfaces.yaml`. That file is where grip is set:
+
+| Surface | Used for | Start values |
+| --- | --- | --- |
+| road | main tarmac | stock road |
+| tarmac_bumpy | stretches the film commentary calls bumpy | stock road, more fine roughness |
+| tarmac_highgrip | anti-skid surfacing (Keppel Gate, Creg-ny-Baa braking) | Dry 1.06, Wet 0.92 |
+| road_pit, pavement, kerb | pit strip, footpaths, kerbs | a little under road; kerbs low in the wet |
+| tarmac_worn, line_white, line_yellow | defined, but no mesh uses them yet | lines: Dry 0.92, Wet 0.55 |
+| grass, rough_grass, gravel, wall, bales, air_fence, barrier | everything else | stock |
+
+All values are starting points. Tune in the game, change the number in `config/surfaces.yaml`, run
+`build_mod.py --skip-gmt --moddev`. `pipeline/rf2_files.py` fails the build if a material the car can
+touch has no surface. The script prints a note for any key it could not find in the stock block and
+for any material name that also contains another stock token; check those in the game.
 
 ### 4. AI line and spots (.aiw)
 
