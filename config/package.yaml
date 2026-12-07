@@ -1,0 +1,9 @@
+# What the install file says about itself (pipeline/package_files.py). Bump `version` on every release.
+name: Snaefell Mountain Course
+version: "0.9"
+author: SplinteredApex
+category: Road course
+description: >-
+  The 60.8 km public-road lap of the Isle of Man, generated from open map, terrain and satellite
+  data, riders' own GPS recordings and onboard film reference. Race-day trim: bales, air fences and
+  barriers in place. Built by SplinteredApex for the Sim Centre, Union Mills.
