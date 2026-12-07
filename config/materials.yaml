@@ -105,7 +105,7 @@ materials:
   field:           {shader: two_stage, detail: pasture, macro: {gen: ground, tile_m: 256, var: 0.14, hue: 0.06}, tint: field, lum: 72, spec: [0.04, 8], vcol: 0.22}
   lawn:            {shader: two_stage, detail: lawn,    macro: {gen: ground, tile_m: 32, var: 0.08, hue: 0.04}, tint: grass, lum: 78, spec: [0.05, 8], vcol: 0.22}
   scrub:           {shader: two_stage, detail: moor,    macro: {gen: ground, tile_m: 256, var: 0.18, hue: 0.1, patches: [0.75, 0.7, 0.75]}, tint: moorland_grass, lum: 82, spec: [0.03, 6], vcol: 0.22}
-  woodland:        {shader: two_stage, detail: forest,  macro: {gen: ground, tile_m: 256, var: 0.15, hue: 0.08}, colour: [66, 60, 44], spec: [0.05, 8], vcol: 0.22}
+  woodland:        {shader: two_stage, detail: forest,  macro: {gen: ground, tile_m: 256, var: 0.15, hue: 0.08}, colour: [60, 66, 44], spec: [0.05, 8], vcol: 0.22}
   sand:            {shader: two_stage, detail: sand,    macro: {gen: ground, tile_m: 32, var: 0.08, hue: 0.02}, colour: [176, 162, 128], spec: [0.05, 8]}
   rock:            {shader: two_stage, detail: rockface, macro: {gen: wall, tile_m: 32}, colour: [108, 104, 97], spec: [0.08, 10], vcol: 0.15}
   water:           {shader: bump, detail: water, colour: [42, 56, 62], spec: [0.8, 60]}
