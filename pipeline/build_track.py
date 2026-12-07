@@ -628,6 +628,7 @@ def build(section_name: str, config=None):
         scn = Scenery(cfg, root, pe, pn, te, tn, half, st, pit_rows)
         scn.pit_side = 0 if pit_left else 1
         scn.s_map, scn.to_new, scn.work = s_map, to_new, work
+        scn.markings_cfg = track.get("markings")
         if pit and closed:
             scn.add_grandstand(track.get("grandstand"), pit["width_m"])
         scn.pavements()

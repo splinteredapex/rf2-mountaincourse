@@ -80,7 +80,7 @@ just beyond the edge (beyond the pavement where there is one), at the logged hei
 gives a stretch and a side, not a position, so these are placed by rule, not measured. Side-road mouths
 are left open.
 
-**Race-day items** (straw bales, air fences, red and white barriers, banners, spectator fences) are built
+**Race-day items** (straw bales, air fences, yellow crowd-control barriers, banners) are built
 by default, in front of the permanent roadside, as their own `RaceDay_*` objects. Set
 `scenery.race_day: false`, or leave the `RaceDay_*` instances out of the `.scn`, for the open-road look.
 

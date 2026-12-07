@@ -100,6 +100,12 @@ rFactor 1 files). Pit entry and exit are the `xpitin` / `xpitout` gates at the e
 
 The paddock is ordinary terrain with a hard surface, so it can be driven on; nothing routes the AI there.
 
+## Road paint and race-day barriers
+
+Road paint is in `markings` in `config/track.yaml`; what is drawn, and on what evidence, is in
+`docs/road-paint.md`. Temporary barriers and spectator fences are yellow crowd-control barriers
+hooked end to end (2.3 m panels, 1.1 m high; `PANEL` in `pipeline/scenery.py`).
+
 ## Start lights and pit lights
 
 A race does not start unless the scene has an instance named `StartLight` whose mesh has one lamp

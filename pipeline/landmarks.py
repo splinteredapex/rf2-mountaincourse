@@ -23,6 +23,7 @@ import math
 from pathlib import Path
 import numpy as np
 import shapely
+import shapely.ops
 import yaml
 from shapely.geometry import Point
 
@@ -152,6 +153,8 @@ class Landmarks:
                         self._footbridge(it, lay, surface, P)
                 elif kind == "tramway":
                     self._tramway(it, lay, surface, P)
+                elif kind == "map_bridges":
+                    self._map_bridges(it, lay, surface, P)
             except _NotFound:
                 self.rows.append(dict(name=it["name"], type=kind, status="NOT FOUND", station_m="", offset_m="",
                                       measured=it.get("measured", ""), estimated=it.get("estimated", ""), source=""))
@@ -189,6 +192,93 @@ class Landmarks:
             awall(lay, d, h, w, it.get("look", "bridge_stone"), surface, P, "Walls")
         self.rows.append(self._row(it, Point(sc.pe[k], sc.pn[k]), "parapets", "landmark"))
 
+    def _map_bridges(self, it, lay, surface, P):
+        """Every bridge the map knows on or over the course.
+        Road bridges: course segments flagged is_bridge (OpenStreetMap bridge=yes) get stone parapets along
+        the mapped bridge length plus `extra_m` each end; named bridge places with no flagged segment within
+        60 m (e.g. Greeba Bridge) get `default_length_m`. Footbridges: mapped footways on a bridge that cross
+        the course at more than 55 degrees. A footbridge is race-day (temporary) when a film log row within
+        250 m calls it temporary or sponsor; otherwise permanent."""
+        from scenery import load
+        sc = self.sc
+        road_line = sc.line
+        segs = load(sc.root / "data/raw/iom_segments.parquet", road_line.buffer(30.0))
+        on_course = road_line.buffer(4.0)
+        found = []                    # (station index, length, name)
+        foot = []                     # (station index, deck length, name)
+        for r, g in segs:
+            flags = (r.get("road_flags") or [])
+            lv = r.get("level_rules") or []
+            br = [f for f in flags if "is_bridge" in (f.get("values") or [])]
+            if not br:
+                continue
+            for f in br:
+                bt = f.get("between")
+                for gg in getattr(g, "geoms", [g]):
+                    part = shapely.ops.substring(gg, bt[0], bt[1], normalized=True) if bt else gg
+                    if part.length < 2:
+                        continue
+                    mid = part.interpolate(0.5, normalized=True)
+                    k, _, _ = self.surface.station_offset(np.array([mid.x]), np.array([mid.y]))
+                    k = int(k[0])
+                    nm = (r.get("names") or {}).get("primary") if isinstance(r.get("names"), dict) else None
+                    if r.get("class") == "footway" or r.get("subtype") != "road" or (r.get("class") in ("path", "cycleway", "steps")):
+                        if not part.intersects(road_line):
+                            continue
+                        c = np.asarray(part.coords)
+                        d = c[-1, :2] - c[0, :2]
+                        t = np.array([sc.te[k], sc.tn[k]])
+                        ang = math.degrees(math.acos(min(1.0, abs(float(np.dot(d, t))) / max(np.linalg.norm(d), 1e-9))))
+                        x = part.intersection(road_line).representative_point()
+                        kx = int(self.surface.station_offset(np.array([x.x]), np.array([x.y]))[0][0])
+                        if ang > 55:
+                            foot.append((kx, part.length, nm))
+                    elif on_course.intersection(part).length > 0.6 * part.length:
+                        found.append((k, part.length, nm or "bridge"))
+        for name in it.get("named_places", []):
+            p = self._place(name)
+            if p is None:
+                continue
+            k = int(self.surface.station_offset(np.array([p.x]), np.array([p.y]))[0][0])
+            if not any(abs(sc.st[k] - sc.st[j]) < 60 for j, _, _ in found):
+                found.append((k, -float(it.get("default_length_m", 18.0)), name))   # negative: from a named point
+        step = float(np.median(np.diff(sc.st)))
+        h, w = float(it.get("height_m", 1.0)), float(it.get("width_m", 0.45))
+        for k, length, nm in found:
+            point = length < 0
+            length = abs(length)
+            half_len = int((length / 2 + float(it.get("extra_m", 3.0))) / step)
+            rows = np.arange(k - half_len, k + half_len + 1) % (len(sc.st) - 1)
+            for side in (1.0, -1.0):
+                o = sc.half[rows] + float(it.get("gap_m", 0.4)) + w / 2
+                d = np.c_[sc.pe[rows] + side * sc.le[rows] * o, sc.pn[rows] + side * sc.ln[rows] * o]
+                awall(lay, d, h, w, it.get("look", "bridge_stone"), surface, P, "Walls")
+            self.rows.append(dict(name=f"Bridge: {nm}", type="road bridge", status="placed", station_m=f"{sc.st[k]:.0f}",
+                                  offset_m="0.0", measured="named map point" if point else f"map bridge, {length:.0f} m",
+                                  estimated=("bridge length, " if point else "") + "parapet height and stone",
+                                  source="map", e=sc.pe[k], n=sc.pn[k]))
+        temp_rows = []
+        path = getattr(sc, "work", sc.root) / "data/roadside_reference.csv"
+        if path.exists():
+            for r in csv.DictReader(path.open()):
+                if "footbridge" in (r.get("notes") or "") and any(w_ in r["notes"] for w_ in ("temporary", "sponsor")):
+                    temp_rows.append(self._station_index((float(r["station_from_m"]) + float(r["station_to_m"])) / 2))
+        kept = []
+        for k, length, nm in sorted(foot):
+            if kept and abs(sc.st[k] - sc.st[kept[-1][0]]) < 30:
+                continue
+            kept.append((k, length, nm))
+        for k, length, nm in kept:
+            race = any(abs(sc.st[k] - sc.st[j]) < 250 for j in temp_rows)
+            if race and not sc.c["race_day"]:
+                continue
+            self._footbridge({"name": nm or "footbridge"}, lay, surface, P, k=k, kind="RaceDay" if race else "Bridges",
+                             banner=race)
+            self.rows[-1].update(name=f"Footbridge{': ' + nm if nm else ''}", type="footbridge",
+                                 measured="map (footway on a bridge over the course)" + ("; film: temporary" if race else ""),
+                                 estimated="structure, clearance 5.5 m")
+        self.found_footbridges = [sc.st[k] for k, _, _ in kept]
+
     def _memorial(self, it, lay, surface, P):
         from scenery import abox
         sc = self.sc
@@ -214,10 +304,14 @@ class Landmarks:
                      np.array([*((a + b) / 2 - [x, y]), 0.3]), corners=False)
         self.rows.append(self._row(it, Point(x, y), "memorial", "landmark"))
 
-    def _footbridge(self, it, lay, surface, P):
+    def _footbridge(self, it, lay, surface, P, k=None, kind="RaceDay", banner=True):
         from scenery import abox
         sc = self.sc
-        k, _ = self._anchor(it)
+        if k is None:
+            k, _ = self._anchor(it)
+            if any(abs(sc.st[k] - s_) < 500 for s_ in getattr(self, "found_footbridges", [])):
+                return                           # the map already has this one, at a better position (film placement is +-300 m)
+        lay_kind = kind
         t = np.array([sc.te[k], sc.tn[k]])
         lft = np.array([sc.le[k], sc.ln[k]])
         c0 = np.array([sc.pe[k], sc.pn[k]])
@@ -227,16 +321,16 @@ class Landmarks:
         hd_across = math.atan2(lft[1], lft[0])
         deck_w = float(it.get("deck_width_m", 2.0))
         # deck and side panels (sponsor banners) across the road
-        abox(lay, "RaceDay", "steel_grey", *c0, zr + clear, P, 2 * reach + 3.0, deck_w, 0.35, hd_across)
-        for s_ in (-1, 1):
+        abox(lay, lay_kind, "steel_grey", *c0, zr + clear, P, 2 * reach + 3.0, deck_w, 0.35, hd_across)
+        for s_ in ((-1, 1) if banner else ()):
             q = c0 + t * s_ * (deck_w / 2 + 0.03)
-            abox(lay, "RaceDay", it.get("banner_look", "banner_yellow"), *q, zr + clear + 0.35, P, 2 * reach + 3.0, 0.05, 1.1,
+            abox(lay, lay_kind, it.get("banner_look", "banner_yellow"), *q, zr + clear + 0.35, P, 2 * reach + 3.0, 0.05, 1.1,
                  hd_across)
         # stair towers either side, beyond the road edge
         for s_ in (-1, 1):
             q = c0 + lft * s_ * (reach + 1.5)
             zq = float(surface(q[0], q[1])[0])
-            abox(lay, "RaceDay", "steel_grey", *q, zq - 0.2, P, 3.0, 3.0, zr + clear - zq + 0.6, hd_across)
+            abox(lay, lay_kind, "steel_grey", *q, zq - 0.2, P, 3.0, 3.0, zr + clear - zq + 0.6, hd_across)
         self.rows.append(self._row(it, Point(*c0), "footbridge", "film station; structure estimated"))
 
     def _tramway(self, it, lay, surface, P):
@@ -305,7 +399,7 @@ class Landmarks:
         # one line per landmark (a landmark matched to several buildings is listed once)
         seen, uniq = set(), []
         for r in rows:
-            if (r["name"], r["type"]) in seen:
+            if (r["name"], r["type"]) in seen and r["type"] not in ("road bridge", "footbridge"):
                 continue
             seen.add((r["name"], r["type"]))
             uniq.append(r)

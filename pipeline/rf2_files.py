@@ -26,8 +26,8 @@ import yaml
 MAX_TRIS = 20000          # a GMT indexes vertices with 16 bits; the exporter crashes past about 21,800 triangles
 MAX_NAME = 31             # SCN instance names
 
-DRIVABLE = ("RaceSurface", "PitLane", "VergeL", "VergeR", "Terrain", "SideRoads")
-SOLID = ("Buildings", "Walls", "Hedges", "RaceDay")
+DRIVABLE = ("RaceSurface", "PitLane", "VergeL", "VergeR", "Terrain", "SideRoads", "RoadPaint")
+SOLID = ("Buildings", "Walls", "Hedges", "RaceDay", "Bridges")
 GATES = ("xfinish", "xsector1", "xsector2", "xpitin", "xpitout")
 LIGHTS = ("StartLight", "PITLIGHTIN", "PITLIGHTOUT")     # found by the game by instance name
 

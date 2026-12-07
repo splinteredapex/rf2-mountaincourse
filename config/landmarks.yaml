@@ -8,6 +8,17 @@
 # station_ref values are stations as in data/roadside_reference.csv (the onboard film log).
 
 landmarks:
+  # ---- every bridge the map knows (runs first, so the film footbridges below only fill gaps)
+  - name: Bridges from the map
+    type: map_bridges
+    extra_m: 3.0
+    height_m: 1.0
+    named_places: ["Ballig", "Greeba Bridge (Isle of Man TT)", "Braddan Bridge", "Sulby Bridge (TT Course)", "Ballaugh Bridge (TT Course)",
+                   "Governor's Bridge (Isle of Man TT)"]
+    default_length_m: 18
+    measured: road bridges (OpenStreetMap bridge segments on the course) and footbridges over it; Greeba Bridge from its named point
+    estimated: parapet height 1.0 m and stone; footbridge structure
+
   # ---- Douglas: start to Quarterbridge
   - name: Grandstand
     building: Grandstand
@@ -34,14 +45,6 @@ landmarks:
     style: {kind: pub, wall: render_white, roof: slate_grey, sign_look: sign_red, storeys: 2}
     measured: footprint (map)
     estimated: colours, sign
-
-  - name: Braddan Bridge parapets
-    type: parapets
-    place: Braddan Bridge
-    length_m: 24
-    height_m: 1.0
-    measured: bridge position (map point)
-    estimated: wall length, height
 
   - name: Old Kirk Braddan
     building: Old Kirk Braddan
@@ -144,14 +147,6 @@ landmarks:
     measured: footprint (map)
     estimated: colours, sign
 
-  - name: Ballaugh Bridge parapets
-    type: parapets
-    place: Ballaugh Bridge (TT Course)
-    length_m: 22
-    height_m: 1.1
-    measured: bridge position (map point; film puts the jump at 27.45-27.70 km)
-    estimated: wall length, height
-
   - name: Sulby Glen Hotel
     building: The Sulby Glen Hotel
     style: {kind: pub, wall: render_white, roof: slate_grey, sign_look: sign_green}
@@ -169,14 +164,6 @@ landmarks:
     style: {kind: church, wall: render_white, roof: slate_grey, chimneys: 0, tower: {height: 9, size: 2.8, at: far}}
     measured: footprint (map); church on the left (film, 31.05 km)
     estimated: bellcote tower
-
-  - name: Sulby Bridge parapets
-    type: parapets
-    place: Sulby Bridge (TT Course)
-    length_m: 30
-    height_m: 1.1
-    measured: bridge position (map point; film 32.25 km)
-    estimated: wall length, height
 
   - name: Ginger Hall
     building: Ginger Hall Hotel

@@ -30,6 +30,7 @@ from shapely.ops import unary_union
 import vcol
 from trees import crown_cards, CLUSTER_CELL  # noqa: F401
 from styles import ATLAS, SPECIES, choose_species, rng_for, CELLS, Frame, atlas_colours, building_style, cell_uv, outline_with_breaks, roof_pieces
+from markings import GIVE_WAY_CLASSES, Paint
 
 TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
 
@@ -45,6 +46,8 @@ COLOURS = {  # preview colours; real materials and TDF surface types are set in 
     "tree_crown": [0.17, 0.32, 0.13], "metal": [0.55, 0.57, 0.60], "sign": [0.15, 0.30, 0.60],
     "signal": [0.12, 0.12, 0.12], "post_red": [0.75, 0.10, 0.08], "paint_white": [0.92, 0.92, 0.88],
     "scoreboard": [0.10, 0.25, 0.14], "awning": [0.93, 0.93, 0.95],
+    "line_white": [0.93, 0.93, 0.90], "line_yellow": [0.92, 0.76, 0.10], "line_green": [0.16, 0.42, 0.22],
+    "line_black": [0.08, 0.08, 0.08], "barrier_yellow": [0.96, 0.78, 0.05],
 }
 
 # ground material from map classes; later layers override earlier ones
@@ -70,8 +73,12 @@ ROADSIDE = {"stone_wall": ("stone_wall", 1.2, 0.5), "rendered_wall": ("wall_hous
             "earth_bank": ("bank", 1.2, 2.0), "rock_cutting": ("rock", 3.0, 1.5), "fence_wire": ("fence_wire", 1.1, 0.06)}
 # race-day items from the same log: feature -> material, height, width, distance beyond the road edge
 RACE_DAY = {"straw_bales": ("straw", 0.9, 0.5, 0.6), "air_fence": ("air_fence", 1.2, 0.8, 0.7),
-            "temp_barrier": ("barrier_red_white", 1.0, 0.4, 0.6), "banner": ("banner", 1.0, 0.05, 0.9),
-            "spectator_fence": ("fence_mesh", 1.8, 0.05, 2.5), "marshal_post": ("marshal_hut", 2.2, 2.0, 2.5)}
+            "temp_barrier": ("barrier_yellow", 1.1, 0.05, 0.6), "banner": ("banner", 1.0, 0.05, 0.9),
+            "spectator_fence": ("barrier_yellow", 1.1, 0.05, 2.5), "marshal_post": ("marshal_hut", 2.2, 2.0, 2.5)}
+# Race-day barriers are yellow crowd-control barriers hooked end to end (Chris, 7 Dec): steel panels
+# 2.3 m long and 1.1 m high on flat feet. Drawn bar by bar, so no texture is needed.
+PANEL = dict(length_m=2.3, gap_m=0.04, height_m=1.1, clear_m=0.12, bars=7, tube_m=0.035, foot_m=0.55)
+PANEL_FEATURES = ("temp_barrier", "spectator_fence")
 SINGLE_LENGTH_M = {"marshal_post": 2.5}     # length of a one-off item; others default to 12 m
 WALL_LIKE = {"wall": ("stone_wall", 1.2, 0.35), "retaining_wall": ("stone_wall", 1.0, 0.4),
              "hedge": ("hedge", 1.7, 0.9), "fence": ("fence_wire", 1.2, 0.06), "guard_rail": ("metal", 0.75, 0.08),
@@ -479,6 +486,7 @@ class Scenery:
         # and where a side road joins, so nothing is drawn across its mouth.
         self.lined = np.zeros((len(self.st), 2), bool)
         self.mouth = np.zeros((len(self.st), 2), bool)
+        self.mouth_gw = np.zeros((len(self.st), 2), bool)      # mouths of public roads (give-way lines)
 
         def mark(mask, pts, lo, hi, spread):
             i, o, _ = surface.station_offset(pts[:, 0], pts[:, 1])
@@ -491,7 +499,10 @@ class Scenery:
             for part in (g.geoms if g.geom_type == "MultiLineString" else [g]):
                 if part.length < 4 or on_route.intersection(part).length > 0.8 * part.length:
                     continue
-                mark(self.mouth, np.asarray(shapely.segmentize(part, 2.0).coords)[:, :2], -0.5, 9.0, 5)
+                pts_ = np.asarray(shapely.segmentize(part, 2.0).coords)[:, :2]
+                mark(self.mouth, pts_, -0.5, 9.0, 5)
+                if r["class"] in GIVE_WAY_CLASSES:
+                    mark(self.mouth_gw, pts_, -0.5, 9.0, 5)
 
         # ---- barriers (walls, hedges, fences)
         nbar = 0
@@ -563,6 +574,7 @@ class Scenery:
 
         # ---- furniture and crossings, placed by station and offset
         placements = []
+        zebras = []
         for r, g in self.infra:
             if g.geom_type != "Point":
                 continue
@@ -581,7 +593,7 @@ class Scenery:
                 marked = tags.get("crossing_ref") == "zebra" or tags.get("crossing:markings") in ("yes", "zebra") \
                     or (tags.get("crossing") in ("zebra", "marked", "uncontrolled") and tags.get("crossing:markings") != "no")
                 if marked and abs(o) < 0.6 * h:
-                    self._zebra(lay, i, surface, P)
+                    zebras.append(i)
                     placements.append((kind, self.st[i], 0.0))
                 continue
             side = 1.0 if o >= 0 else -1.0
@@ -600,8 +612,25 @@ class Scenery:
             for k, s_, o_ in placements:
                 wr.writerow([k, f"{s_:.1f}", f"{o_:.2f}"])
 
-        # ---- centre line dashes (UK: 3 m line, 6 m gap in town; 9 m gap is also common)
-        self._centre_line(lay, surface, P)
+        # ---- road paint (pipeline/markings.py)
+        mcfg = getattr(self, "markings_cfg", None) or {}
+        if mcfg.get("enabled", True):
+            paint = Paint(self, lay, surface, P, mcfg)
+            q = [r for r in csv.DictReader((getattr(self, "work", self.root) / "data/pace_notes.csv").open())
+                 if r["corner"] == "Quarterbridge"] if (getattr(self, "work", self.root) / "data/pace_notes.csv").exists() else []
+            s_map = getattr(self, "s_map", None)
+            if q and s_map is not None:
+                s_q = float(q[0]["station_m"])
+                to_new = getattr(self, "to_new", None)
+                if to_new is not None:
+                    s_q = float(to_new(np.array([s_q]))[0])
+                paint._quarterbridge = float(np.argmin(np.abs(s_map - s_q)))
+            self.stats["road_paint"] = paint.build()
+            for i in zebras:
+                paint.zebra(i)
+            paint.write_log(out / "road_paint_items.csv")
+        else:
+            self._centre_line(lay, surface, P)
 
         return lay
 
@@ -933,6 +962,51 @@ class Scenery:
                 tt = np.array([*t[k], 0.0]) * s
                 m.face([P(*L[k], z[k] - 0.2), P(*R[k], z[k] - 0.2), P(*R[k], z[k] + h), P(*L[k], z[k] + h)], tt)
 
+    def _panels(self, lay, d, mat, surface, P):
+        """Crowd-control barriers along the line d, one panel after another with the ends meeting:
+        top and bottom rail, end posts, upright bars (flat strips seen from both sides) and two feet."""
+        g = PANEL
+        seg = np.linalg.norm(np.diff(d, axis=0), axis=1)
+        arc = np.r_[0, np.cumsum(seg)]
+        n = int(arc[-1] // g["length_m"])
+        if n < 1:
+            return 0
+        s_ = np.arange(n + 1) * g["length_m"]
+        ends = np.c_[np.interp(s_, arc, d[:, 0]), np.interp(s_, arc, d[:, 1])]
+        z = surface(ends[:, 0], ends[:, 1])
+        tb, top, low = g["tube_m"], g["height_m"], g["clear_m"]
+        for k in range(n):
+            a, b = ends[k], ends[k + 1]
+            u = (b - a) / max(np.linalg.norm(b - a), 1e-9)
+            a, b = a + u * g["gap_m"] / 2, b - u * g["gap_m"] / 2
+            L = float(np.linalg.norm(b - a))
+            za, zb = float(z[k]), float(z[k + 1])
+            nrm = np.array([-u[1], u[0], 0.0])
+            m = lay.mesh("RaceDay", mat, *a)
+
+            def at(t, hgt, a=a, u=u, L=L, za=za, zb=zb):
+                p = a + u * t
+                return P(p[0], p[1], za + (zb - za) * t / L + hgt)
+
+            def strip(t0, t1, h0, h1, m=m, nrm=nrm, at=at):
+                q = [at(t0, h0), at(t1, h0), at(t1, h1), at(t0, h1)]
+                m.face(q, nrm)
+                m.face(q, -nrm)
+            strip(0, L, top - tb, top)                                 # top rail
+            strip(0, L, low, low + tb)                                 # bottom rail
+            strip(0, tb, 0.0, top)                                     # end posts, down to the feet
+            strip(L - tb, L, 0.0, top)
+            for j in range(1, g["bars"] + 1):
+                t = L * j / (g["bars"] + 1)
+                strip(t - tb / 3, t + tb / 3, low + tb, top - tb)
+            for t in (0.25, L - 0.25):                                 # flat feet across the line
+                p = a + u * t
+                zf = za + (zb - za) * t / L + 0.02
+                f2 = g["foot_m"] / 2
+                c = [p + nrm[:2] * f2 - u * 0.03, p + nrm[:2] * f2 + u * 0.03, p - nrm[:2] * f2 + u * 0.03, p - nrm[:2] * f2 - u * 0.03]
+                m.face([P(q[0], q[1], zf) for q in c], up_vec())
+        return n
+
     def _canopy(self, path, lay, surface, edge_dist, P):
         """Trees where the canopy-height raster has a crown, at that height, and hedges along the road
         where it shows a low continuous canopy just beyond the edge."""
@@ -1053,6 +1127,7 @@ class Scenery:
                 # Race-day furniture stands in front of whatever lines the road, and across side-road
                 # mouths. It goes in its own "RaceDay" objects so the layer can be left out of the game.
                 mat, h, w, out = race
+                panels = r["feature"] in PANEL_FEATURES
                 if r["offset_m"]:
                     out = float(r["offset_m"])               # distance beyond the road edge, from the log
                 if r["height_m"]:
@@ -1075,7 +1150,10 @@ class Scenery:
                             continue
                         o = self.half[k] + out + w / 2
                         d = np.c_[self.pe[k] + side * self.le[k] * o, self.pn[k] + side * self.ln[k] * o]
-                        if mat in AD_CARRIERS:
+                        if panels:
+                            self.stats["barrier_panels"] = self.stats.get("barrier_panels", 0) + \
+                                self._panels(lay, d, mat, surface, P)
+                        elif mat in AD_CARRIERS:
                             # Printed boards: one advert slot per ~12 m board (assets/hoardings)
                             n_ = max(2, int(round(12.0 / (step * every))) + 1)
                             for p0 in range(0, len(d) - 1, n_ - 1):
@@ -1479,7 +1557,7 @@ def write_obj(path: Path, lay: Layer, colours: dict):
     return names, nf
 
 
-COLLIDE = ("Buildings", "Walls", "Hedges", "SideRoads")
+COLLIDE = ("Buildings", "Walls", "Hedges", "SideRoads", "Bridges", "RoadPaint")
 
 
 def write_scn(path: Path, names):
@@ -1488,5 +1566,5 @@ def write_scn(path: Path, names):
         for n in names:
             kind = n.split("_")[0]
             coll = "CollTarget=True" if kind in COLLIDE else "CollTarget=False"
-            hat = "HATTarget=True" if kind == "SideRoads" else "HATTarget=False"
+            hat = "HATTarget=True" if kind in ("SideRoads", "RoadPaint") else "HATTarget=False"
             f.write(f"Instance={n}\n{{\n  Moveable=False\n  MeshFile={n}.gmt {coll} {hat}\n}}\n\n")

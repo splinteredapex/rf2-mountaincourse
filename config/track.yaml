@@ -137,6 +137,23 @@ camber:
     - {corner: Black Dub,       from_m: 14140, to_m: 14310}     # "negative camber on the left-right"
     - {corner: Sarah's Cottage, from_m: 15760, to_m: 15870, tilt_pct: 2.0}   # "awkward camber", known for slides in the wet
 
+markings:
+  # Road paint (pipeline/markings.py). Where each marking is comes from data/road_markings.csv (seen in
+  # the films, by stretch) and the map; every size is the UK standard one. docs/road-paint.md lists
+  # what was seen and what is drawn by rule. build/lap/road_paint_items.csv lists each arrow and roundel.
+  enabled: true
+  collide: true                    # true: tyres run on the paint, which has its own grip (config/surfaces.yaml). false: visual only
+  lift_m: 0.008                    # paint sits this far above the road; raise it if the lines flicker at a distance
+  line_m: 0.10
+  edge_inset_m: 0.15               # edge line this far inside the road edge
+  bend_radius_m: 600               # long "warning" dashes within 80 m of a bend tighter than this
+  lane_bend_radius_m: 250          # ... where the films show short lane dashes, only for bends tighter than this
+  low_speed_mph: 40                # at or under this mapped limit the shorter dash lengths apply
+  give_way_at_side_roads: true     # rule: double dashed line across the mouth of every public side road
+  deflection_arrows_by_rule: true  # rule: two arrows before each double white line, in both directions
+  speed_roundels: true             # rule: a painted roundel where the mapped speed limit changes (none seen in the films)
+  slow: []                         # stations (m) for a painted SLOW; none seen in the films
+
 start_lights:
   # A gantry over the road just past the start line, with one lamp per starting light
   # (session.starting_lights). The game finds it by name; without it a race never starts.

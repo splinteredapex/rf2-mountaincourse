@@ -24,7 +24,7 @@ station_from_m,station_to_m,side,event,severity,amp_m_guess,length_m_guess,corne
 24044,24194,B,jump,3,0.6,35.0,Rhencullen,high,401,"PH18: big jump at Rhencullen (Hickman 2018 Senior lap 6 onboard commentary, paraphrased)"
 24400,24650,B,jump,2,0.4,30.0,Rhencullen,med,2007,slightly airborne on the final run
 26050,26250,L,kerb_used,1,,,Bishopscourt/Alpine,low,698-702;2032-2036,car uses the kerb on the left on entry for more road
-27450,27700,B,jump,3,0.8,25.0,Ballaugh Bridge,high,706-718;2052-2059,"hard braking into the left, then the hump-bridge jump; land straight, back on power"
+27390,27610,B,jump,3,0.8,25.0,Ballaugh Bridge,high,706-718;2052-2059,"hard braking into the left, then the hump-bridge jump; land straight, back on power; centred on the mapped bridge (27,499 m)"
 28350,28700,B,jump,3,0.6,30.0,Ballacrye,med,726-737;2084,"after the long flat left the car takes off; rear steps out on landing; PH18: massive jump, 40-50 m in the air on a bike, looks like nothing onboard (Hickman 2018 Senior lap 6 onboard commentary, paraphrased)"
 29700,30300,B,hedge_close,1,,,Quarry Bends,med,737-755;2094-2104,right on the edge of the hedge throughout; nearly flat
 32150,32300,R,kerb_used,1,,,Sulby Bridge,med,798-800;2130-2135,heavy braking from ~160 mph; kerb on the inside used
