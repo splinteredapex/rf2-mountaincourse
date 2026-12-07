@@ -108,3 +108,34 @@ material per starting light, named `RDLTA`, `RDLTB`, ... (found in the game, run
 grid, and a post with a lamp at each end of the pit lane (`PITLIGHTIN`, `PITLIGHTOUT`). Sizes and
 position are in `start_lights` in `config/track.yaml`. *Unconfirmed:* what material names the game
 looks for on the pit lights; ours is a plain green lamp (`pitlight_lamp`).
+
+## Corner pace notes
+
+`data/pace_notes.csv` (published corner guides, 61 corners; see `docs/pace-notes.md`) feeds three things:
+
+| What | Where it is set | Notes |
+| --- | --- | --- |
+| Jumps, crests and bumps | `data/pace_events.csv`, same columns as `data/road_events.csv` | A row here replaces the film row with the same `corner` name. Crosby crest is now a jump, the Union Mills bump is larger, Glen Duff has a crest, Waterworks is bumpy. Sizes are guesses |
+| Off-camber corners | `camber.overrides` in `config/track.yaml` | Appledene, Black Dub, Sarah's Cottage. The road tilts down to the outside of the bend on top of the crown. The guides give no angle: 3 % (2 % at Sarah's) is a guess |
+| AI caution | `ai.caution` in `config/track.yaml` | Ten corners where the guides say to brake early or that catch drivers out: softer braking over the approach and a slower apex |
+
+Speeds in the notes are superbike figures, so none is used as a target. The whole AI profile is set
+against one car reference, the 19:15.9 production-car lap (117.5 mph): `ai.grip_g`, `ai.accel_g` and
+`ai.speed_scale` are chosen so the predicted lap lands near it.
+
+### Corner positions: the map line decides
+
+Where two data files disagree on where a corner is, the bend on the map line
+(`data/centreline_v1.csv`) is the reference. Settled on 7 Dec:
+
+| Corner | On the map line | Was wrong in | Fix |
+| --- | --- | --- | --- |
+| Quarterbridge | junction bend, tightest at 1,948 m | `pace_notes.csv` (2,650) | station set to 1,948; the two "Quarterbridge approach" commentary rows moved before the bend |
+| Braddan Bridge | left at 2,626 m, right at 2,722 m | `pace_notes.csv` (2,890) | station set to 2,626 |
+| Creg-ny-Baa | right-hander at 55,458 m | film rows: roadside log had it near 55,100, the commentary anchor at 55,813 | 15 roadside rows between Kate's Cottage (54,264) and Brandish (56,948) re-spaced; the braking-zone surface moved to end at the bend |
+
+The pace-notes generator (`pipeline/pace_notes.py`, PR 9) still has the old fit for the first two.
+
+Road events: `damp_patch` rows use the shaded-road surface, `adverse_camber` rows add to
+`camber.overrides`, and a `pace_events.csv` row replaces a `road_events.csv` row for the same corner
+when both change the height or both are the same kind of event.

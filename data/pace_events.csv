@@ -1,0 +1,8 @@
+station_from_m,station_to_m,side,event,severity,amp_m_guess,length_m_guess,corner,confidence,source_t_s,notes
+4300,4450,B,bump,3,0.18,10.0,Union Mills (left-hander exit),med,,"pace notes: bridge hump where bikes leave the road at about 100 mph; replaces the film's 0.08 m bump"
+7700,8100,B,jump,3,0.60,40.0,Crosby crest (past the pub),med,,"pace notes: guides call the crest leaving Crosby a jump; replaces the film's 0.4 m crest"
+28350,28700,B,jump,3,0.6,30.0,Ballacrye,high,,"pace notes: very fast jump in two independent guides; same size as the film row, confidence raised"
+34800,34920,B,crest,2,0.30,30.0,Glen Duff crest,med,,"pace notes: crest where bikes lift the front wheel; not in the film rows"
+39900,40250,B,bumpy_section,2,,,Waterworks,med,,"pace notes: quite bumpy; not in the film rows"
+39960,39970,B,bump,1,0.04,5.0,Waterworks bump 1,low,,"pace notes say bumpy; position and size of single bumps are guesses"
+40090,40100,B,bump,1,0.05,6.0,Waterworks bump 2,low,,"pace notes say bumpy; position and size of single bumps are guesses"
