@@ -235,6 +235,29 @@ stopped car on a 60 km lap does not bring out a full-course yellow. `.gdb` regen
 `python pipeline/rf2_files.py lap` on this PC; diffed against the cloud build: only that line
 differs (`.scn`, `.wet`, `objects.csv` byte-identical).
 
+### Run 6 (.aiw from a0e6d3d: our grid, BLOCK path, stretch 20; SafetyCarAvailable=0; race, 7 Dec 17:36)
+
+Log `trace_2026_12_07_17_36_16-78.txt`. Still nobody moves; no lights.
+
+- **Cause found: no start lights in the scene.** At load:
+  `steward.cpp 2658: Could not find light "STARTLIGHT"` and `steward.cpp 2680: Could not find glow "STARTGLOW"`.
+  In the race the steward then logs `After plugin: yfs=0 SC=0 laps=0 ld=0.0` every 5 s and never
+  starts; at et 40 every AI car is retired as stationary. (The same two lines are in the earlier
+  runs; they were filtered out of the reading then.)
+- **What the game expects**, from tracks whose start works:
+  - an instance named `StartLight` in the `.scn` (Joesville: `MeshFile=SFTower.gmt`; LochDrummond:
+    `MeshFile=StartLight.gmt`; Bathurst mod: `Instance=startlight`, `MeshFile=startlight.gmt`, next to
+    `PITLIGHTIN` and `PITLIGHTOUT` instances), `CollTarget=False HATTarget=False`;
+  - inside that GMT, one material per light named `RDLTA`, `RDLTB`, ... (Joesville 2, matching its
+    `NumStartingLights = 2`; LochDrummond 5), textured with a red-light map (`rdlt.tga`/`rdlt.dds`;
+    Joesville also has `grlt.bmp`, green).
+  - `STARTGLOW` appears to be optional (no stock scene names it; the warning is logged anyway).
+- The old third-party IoM mod has no `StartLight` either, which fits it being made for time trials.
+- **Bathurst mod `.aiw`, for reference:** 4 paths, unused LEFT/RIGHT with `pathtime=999999.8750`;
+  `autogengridf=(-1.0,12.10)`, `autogenaltgridf=(0.0,13.50)`, so `0.0` there is not fatal on its own;
+  `StartingStretch=20`; `garagespots=2`. `.gdb`: `NumStartingLights = 6`, `FormationAndStart` commented out.
+
+
   and lap, the path is fine and the problem is in the start (grid or formation settings).
 
 
@@ -266,3 +289,9 @@ No generated file was edited by hand. Needed from the cloud build:
    `definepath=BLOCK` (its own `pathtime`, and `wp_pathinfo2`/`wp_oriantation`/`wp_pathflags` for
    path 3 on every waypoint; the racing line itself will do); `StartingStretch=20`;
    `LaneSpacing=4.50`. Possibly `teleportwp=(-1)`.
+4. **Start lights** (`pipeline/build_track.py` / `rf2_files.py`): a `StartLight` object over the start
+   line (a gantry, out of the car's way), written to an OBJ with one material per light named
+   `RDLTA`, `RDLTB`, ... (as many as `NumStartingLights`, now 2), and an `Instance=StartLight` in the
+   `.scn` with `MeshFile=StartLight.gmt CollTarget=False HATTarget=False`. `windows/export_gmt.py`
+   gives each material a flat texture named after it (`RDLTA.tga`), dark red. Optional: `PITLIGHTIN`
+   / `PITLIGHTOUT` at the pit lane ends, same idea.
