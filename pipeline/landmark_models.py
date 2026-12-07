@@ -15,15 +15,23 @@ import numpy as np
 import shapely
 from shapely.geometry import Point
 
-from styles import Frame, roof_function
+from styles import Frame, roof_function, window_uv
 
 KIND = "Buildings"
 
 
 # ---------------------------------------------------------------------- primitives
 def _abox(lay, kind, look, x, y, z, P, sx, sy, sz, heading, top=True):
-    from scenery import abox
-    abox(lay, kind, look, x, y, z, P, sx, sy, sz, heading, top)
+    """A box (as scenery.abox) whose faces use the textured wall family where the look has one."""
+    c, s = math.cos(heading), math.sin(heading)
+    ax, ay = np.array([c, s]) * sx / 2, np.array([-s, c]) * sy / 2
+    corners = [np.array([x, y]) + u * ax + v * ay for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    for k in range(4):
+        a, b = corners[k], corners[(k + 1) % 4]
+        nrm = (a + b) / 2 - [x, y]
+        rect(lay, look, (x, y), a, b, z, z + sz, nrm / max(np.linalg.norm(nrm), 1e-9), P, 0.0, kind)
+    if top:
+        lay.textured(kind, look, x, y, [P(*p, z + sz) for p in corners], np.array([0, 0, 1.0]), corners=False)
 
 
 def _up():
@@ -33,13 +41,18 @@ def _up():
 def rect(lay, look, c, a, b, z0, z1, out, P, off=0.03, kind=KIND):
     """A flat rectangle on a wall: from 2D a to b, z0 to z1, pushed `off` metres out along `out`."""
     a2, b2 = a + out * off, b + out * off
-    lay.look(kind, look, c[0], c[1], [P(*a2, z0), P(*b2, z0), P(*b2, z1), P(*a2, z1)], np.array([*out, 0.0]))
+    pts = [P(*a2, z0), P(*b2, z0), P(*b2, z1), P(*a2, z1)]
+    if look.startswith("win:"):                    # a drawn window or shop front from the bld_window atlas
+        lay.mesh(kind, "bld_window", c[0], c[1]).face(pts, np.array([*out, 0.0]), window_uv(look[4:]))
+    else:                                          # textured wall family where the look has one, else atlas
+        lay.textured(kind, look, c[0], c[1], pts, np.array([*out, 0.0]))
 
 
-def window(lay, c, mid, t, out, z0, w, h, P, frame="frame_white", bars=True, sill=True, kind=KIND):
-    """Sash window: glass, a painted frame round it, glazing bars and a stone sill."""
+def window(lay, c, mid, t, out, z0, w, h, P, frame="frame_white", bars=False, sill=True, kind=KIND, style="sash_white"):
+    """Window: a drawn window (bld_window atlas: frame, bars and glass in the texture) in a painted
+    surround, with a stone sill. bars=True adds modelled glazing bars over plain glass instead."""
     fw = 0.09
-    rect(lay, "window", c, mid - t * w / 2, mid + t * w / 2, z0, z0 + h, out, P, 0.03, kind)
+    rect(lay, "window" if bars else "win:" + style, c, mid - t * w / 2, mid + t * w / 2, z0, z0 + h, out, P, 0.03, kind)
     rect(lay, frame, c, mid - t * (w / 2 + fw), mid - t * w / 2, z0, z0 + h + fw, out, P, 0.05, kind)
     rect(lay, frame, c, mid + t * w / 2, mid + t * (w / 2 + fw), z0, z0 + h + fw, out, P, 0.05, kind)
     rect(lay, frame, c, mid - t * w / 2, mid + t * w / 2, z0 + h, z0 + h + fw, out, P, 0.05, kind)
@@ -149,7 +162,7 @@ def shopfront(lay, c, a, b, t, out, z0, P, fascia="sign_cream", frame="trim_blac
 
 
 def bay_window(lay, c, mid, t, out, z0, z1, P, w=2.2, depth=0.7, wall="render_white", frame="frame_white",
-               roof="lead_grey", kind=KIND):
+               roof="lead_grey", kind=KIND, style="sash_white"):
     """Canted bay: three glazed faces (front and two angled sides) from z0 to z1, lead roof on top."""
     hw, fw = w / 2, w / 2 - depth * 0.8
     p = [mid - t * hw, mid - t * fw + out * depth, mid + t * fw + out * depth, mid + t * hw]
@@ -160,8 +173,8 @@ def bay_window(lay, c, mid, t, out, z0, z1, P, w=2.2, depth=0.7, wall="render_wh
         tt = (b - a) / ln
         oo = np.array([tt[1], -tt[0]])
         rect(lay, wall, c, a, b, z0 - 0.2, z1, oo, P, 0.0, kind)                        # body
-        window(lay, c, (a + b) / 2, tt, oo, z0 + 0.6, max(ln - 0.35, 0.4), z1 - z0 - 1.0, P, frame, bars=False,
-               sill=False, kind=kind)
+        window(lay, c, (a + b) / 2, tt, oo, z0 + 0.6, max(ln - 0.35, 0.4), z1 - z0 - 1.0, P, frame, sill=False, kind=kind,
+               style=style)
     zt = z1
     lay.look("Roofs", roof, c[0], c[1], [P(*p[0], zt + 0.35), P(*p[1], zt), P(*p[2], zt), P(*p[3], zt + 0.35)],
              np.array([*out, 1.0]), corners=False)
@@ -209,7 +222,8 @@ def inn(lm, it, poly, st, lay, surface, P):
                 q = a + t * tt
                 if z0 + win_h + 0.3 > wall_top(g, q - out * 0.1):
                     continue
-                window(lay, c, q, t, out, z0, win_w, win_h if s_ == 0 else win_h * 0.9, P, frame_look)
+                window(lay, c, q, t, out, z0, win_w, win_h if s_ == 0 else win_h * 0.9, P, frame_look,
+                       style=o.get("window_style", "sash_white"))
                 n += 1
     a, b, ln, out, facing, t = front
     if facing > 0:
@@ -254,7 +268,7 @@ def inn(lm, it, poly, st, lay, surface, P):
             for p_, q_ in ((l1, l0), (r0, r1)):
                 tt = (q_ - p_) / np.linalg.norm(q_ - p_)
                 rect(lay, st["wall"], c, p_, q_, zr - 0.3, zt, np.array([tt[1], -tt[0]]), P, 0.0)
-            window(lay, c, q0, t, out, zr + 0.25, 0.9, 1.0, P, frame_look, sill=False)
+            window(lay, c, q0, t, out, zr + 0.25, 0.9, 1.0, P, frame_look, sill=False, style=o.get("window_style", "sash_white"))
             gable_roof(lay, st["roof"], c, q0 + out * 0.15, q0 - out * dep, wd / 2 + 0.15, zt, 0.65, P, ends_look=None)
             lay.look(KIND, st["wall"], c[0], c[1], [P(*(l0 + out * 0.01), zt), P(*(r0 + out * 0.01), zt), P(*(q0 + out * 0.01), zt + 0.65)],
                      np.array([*out, 0.0]), corners=False)
@@ -435,7 +449,7 @@ def station(lm, it, poly, st, lay, surface, P):
         _abox(lay, KIND, "frame_white", q[0], q[1], zg - 0.2, P, 0.14, 0.14, zp - zg + 0.2, hd)
     mid = (a + b) / 2
     for s in (-1, 1):
-        window(lay, c, mid + t * s * ln * 0.3, t, out, zg + 0.9, 1.2, 1.3, P, o.get("frame", "frame_white"))
+        window(lay, c, mid + t * s * ln * 0.3, t, out, zg + 0.9, 1.2, 1.3, P, o.get("frame", "frame_white"), style="casement_white")
     door(lay, c, mid, t, out, zg, P, o.get("door_look", "door_green"), o.get("frame", "frame_white"), fanlight=False)
     rect(lay, o.get("sign_look", "sign_blue"), c, mid - t * 1.6, mid + t * 1.6, zg + 2.62, zg + 2.95, out, P, 0.06)
     return 1

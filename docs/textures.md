@@ -44,7 +44,43 @@ one grain per surface kind, not per stretch).
 
 Everything is in `config/materials.yaml`: colour or Sentinel class + luminance, tile sizes,
 generator settings, spec level and power, `albedo_gain` for overall brightness. Rebuild textures
-only (30 s) and re-run the export. Tile sizes must divide `settings.period_m` (64 m).
+only (30 s) and re-run the export. Tile sizes must divide `settings.period_m` (512 m).
+
+## Trees and wire fences (alpha cut-outs)
+
+Trees are leaf cards, as stock rF2 tracks draw them (`pipeline/trees.py`):
+- `veg_crowns`: 3 crossed side-view silhouettes per tree, one atlas cell per species (15: oak, ash,
+  ash with dieback, sycamore, beech, copper beech, lime, cherry, hawthorn, Douglas fir, spruce,
+  larch, pine, leylandii, cordyline). Drawn at every distance, in the `Trees` objects.
+- `veg_clusters`: 6 leaf-cluster cards on each broadleaf crown for volume up close, in `TreesNear`
+  objects with LODOut 350 m (optional `rf2: tree_near_lod_out_m` in `config/course.yaml`).
+- Budget: 40,000 trees. About 0.7 M triangles in `Trees` across the whole lap, of which roughly
+  10-20 k are in view at once. `TreesNear` adds about 0.8 M in total, but only the trees within 350 m draw.
+  At about 1/3 of a stock track's foliage overdraw, cut-outs cost far less than alpha blending.
+- Every leaf and needle is drawn by our own code: no library texture.
+- `fence_wire`: Mountain post-and-wire fences are one cut-out strip with 5 strands and a barbed
+  top wire. Posts are every 2.5 m.
+- Cut-out materials: DXT5, ColorKey on, Alpha_Reference 191, and no LinearFilter on the cut-out map.
+  Mips keep their alpha coverage so trees don't thin out with distance.
+- `scenery.leaf_cards: false` brings back the old solid crowns.
+
+## Shrubs, buildings, walls
+
+- `veg_shrubs`: gorse (with a few late flowers), heather (not yet in bloom in early June) and bracken,
+  two drawings each, as 2-3 crossed cut-out cards per clump. They are in the `Shrubs` objects and cost
+  fewer triangles than the old domes.
+- Buildings use textured families (`styles.FAMILY`): render, pebble-dash, coursed stone, red brick,
+  buff brick, profiled cladding, weatherboard, concrete, slate, clay tile, metal roof and flat roof.
+  UVs are in metres, so brick courses and slate rows keep their real size on every building. Each look
+  (cream, pastel blue, pink...) and each house is tinted by vertex colour from the family's brightest
+  colour, so one material covers every paint colour and no two neighbours match exactly. The tint is
+  stable per map id. Thatch, copper, glass, doors, signs and chimneys stay as flat atlas colours.
+- `bld_window`: a 4 x 2 atlas with white sash, uPVC casement, timber sash, dark modern, cottage
+  small-pane and black sash windows, plus two shopfronts. The glass carries a baked reflection of sky
+  and trees and some curtains, with spec 0.9. Each house uses one style.
+- Stone walls and sod banks: the height wanders by +-10-20 % over 2-13 m. The sides lean in (a sod
+  bank is half as wide on top, stone walls slightly battered), and sod banks are grassed on top
+  (`grass_verge`) with a gorse, bracken or heather clump every 3-9 m.
 
 ## What only the game can confirm
 
@@ -53,6 +89,8 @@ only (30 s) and re-run the export. Tile sizes must divide `settings.period_m` (6
   colour map on `L2DIFFUSET0` (still textured, no grain or normal map).
 - Two-stage blending is a plain multiply (base x grain); grain is stored at mean 0.75 to leave headroom.
 - Normal map green channel direction (DirectX convention assumed): if bumps look lit from below, flip.
+- Cut-outs: trees and wire fences show holes, not black or white boxes (export sets ColorKey,
+  Alpha_Reference 191, mat.CarBody). If they draw as solid cards, check that ColorKey survived the export.
 - Brightness against the stock tracks (target 65-80 for grass and ordinary surfaces).
 - Real Road: the race surface uses the two-stage shader, not the Real Road road shader (`L2IBLROAD`).
   Rubbering and wet sheen stay as rF2 draws them on any shader; moving to the road shader needs a

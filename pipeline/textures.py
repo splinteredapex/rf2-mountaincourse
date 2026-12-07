@@ -41,19 +41,39 @@ SHADERS = {"two_stage": "L2BUMPSPECMAPT0XT1", "bump": "L2BUMPSPECMAPT0", "plain"
 
 
 # ----------------------------------------------------------------------------- DDS
-def _dxt1_blocks(img: Image.Image) -> bytes:
+def _dxt1_blocks(img: Image.Image, fmt="DXT1") -> bytes:
     w, h = img.size
     if w < 4 or h < 4:
         img = img.resize((max(4, w), max(4, h)), Image.NEAREST)
     b = io.BytesIO()
-    img.convert("RGB").save(b, "DDS", pixel_format="DXT1")
+    img.convert("RGB" if fmt == "DXT1" else "RGBA").save(b, "DDS", pixel_format=fmt)
     data = b.getvalue()[128:]
-    return data[:max(1, (w + 3) // 4) * max(1, (h + 3) // 4) * 8]
+    return data[:max(1, (w + 3) // 4) * max(1, (h + 3) // 4) * (8 if fmt == "DXT1" else 16)]
+
+
+ALPHA_REF = 191   # the alpha-test threshold Studio 397's own cut-outs use
+
+
+def _keep_coverage(alpha, target):
+    """Scale a mip's alpha so the share of texels passing ALPHA_REF matches the full-size map, so
+    cut-out leaves neither thin out nor fill in with distance (what texconv -keepcoverage does)."""
+    lo, hi = 0.0, 8.0
+    for _ in range(24):
+        mid = (lo + hi) / 2
+        if (np.clip(alpha * mid, 0, 1) >= ALPHA_REF / 255).mean() < target:
+            lo = mid
+        else:
+            hi = mid
+    return np.clip(alpha * hi, 0, 1)
 
 
 def write_dds(path: Path, rgb: np.ndarray, normal=False):
-    """(H, W, 3) floats 0..1 -> DXT1 DDS with every mip level."""
+    """(H, W, 3) floats 0..1 -> DXT1 DDS with every mip level; (H, W, 4) -> DXT5 with the alpha's
+    alpha-test coverage kept down the mip chain."""
     a = np.clip(rgb, 0, 1)
+    ch = a.shape[2]
+    fmt = "DXT1" if ch == 3 else "DXT5"
+    cover = (a[..., 3] >= ALPHA_REF / 255).mean() if ch == 4 else None
     levels = []
     while True:
         levels.append(a)
@@ -61,16 +81,18 @@ def write_dds(path: Path, rgb: np.ndarray, normal=False):
         if h == 1 and w == 1:
             break
         h2, w2 = max(1, h // 2), max(1, w // 2)
-        a = a[:h2 * (h // h2), :w2 * (w // w2)].reshape(h2, h // h2, w2, w // w2, 3).mean(axis=(1, 3))
+        a = a[:h2 * (h // h2), :w2 * (w // w2)].reshape(h2, h // h2, w2, w // w2, ch).mean(axis=(1, 3))
+        if ch == 4 and h2 * w2 >= 16:
+            a[..., 3] = _keep_coverage(a[..., 3], cover)
         if normal:   # keep unit length down the chain
             v = a * 2 - 1
             v /= np.linalg.norm(v, axis=2, keepdims=True) + 1e-9
             a = v * 0.5 + 0.5
-    blobs = [_dxt1_blocks(Image.fromarray((lv * 255 + 0.5).astype(np.uint8))) for lv in levels]
+    blobs = [_dxt1_blocks(Image.fromarray((lv * 255 + 0.5).astype(np.uint8)), fmt) for lv in levels]
     h, w = rgb.shape[:2]
     hdr = struct.pack("<4sIIIIIII44x", b"DDS ", 124, 0x1 | 0x2 | 0x4 | 0x1000 | 0x20000 | 0x80000,
                       h, w, len(blobs[0]), 0, len(blobs))
-    pf = struct.pack("<II4sIIIII", 32, 0x4, b"DXT1", 0, 0, 0, 0, 0)
+    pf = struct.pack("<II4sIIIII", 32, 0x4, fmt.encode(), 0, 0, 0, 0, 0)
     caps = struct.pack("<IIIII", 0x1000 | 0x8 | 0x400000, 0, 0, 0, 0)
     with path.open("wb") as f:
         f.write(hdr + pf + caps + b"".join(blobs))
@@ -194,6 +216,118 @@ def advert(name, tex, put, board_m=(4.0, 1.0)):
             "specular": [0.25] * 3, "specular_power": 20}
 
 
+def tree_atlases(tex, put):
+    """Leaf-card atlases (pipeline/trees.py) as alpha-tested materials."""
+    import trees
+    out = {}
+    for mat, kind in (("veg_crowns", "crowns"), ("veg_clusters", "clusters"), ("veg_shrubs", "shrubs")):
+        put(f"{mat}.dds", trees.shrub_atlas() if kind == "shrubs" else trees.atlas(kind))
+        put("s_leaf.dds", np.full((64, 64, 3), 0.12))
+        out[mat] = {"shader": SHADERS["bump"], "kind": "cutout", "detail": "leaf cards", "source": "pipeline/trees.py",
+                    "slots": {"sBase": f"{mat}.dds", "sSpec": "s_leaf.dds", "sBump": "flat_nm.dds"},
+                    "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+                    "alpha_ref": ALPHA_REF, "specular": [0.08] * 3, "specular_power": 8}
+    return out
+
+
+WINDOW_LOOKS = {   # frame colour, frame width (share of cell), glazing columns x rows, meeting rail, curtains
+    "sash_white":     ((0.92, 0.92, 0.90), 0.07, (2, 2), True),
+    "casement_white": ((0.95, 0.95, 0.94), 0.09, (2, 1), False),
+    "sash_timber":    ((0.36, 0.26, 0.18), 0.07, (2, 2), True),
+    "modern_dark":    ((0.20, 0.21, 0.23), 0.05, (2, 1), False),
+    "cottage_white":  ((0.90, 0.90, 0.86), 0.06, (3, 3), False),
+    "sash_black":     ((0.08, 0.08, 0.08), 0.06, (1, 1), True),
+    "shopfront":      ((0.10, 0.20, 0.16), 0.04, (3, 1), False),
+    "shopfront_timber": ((0.86, 0.82, 0.70), 0.04, (2, 1), False),
+}
+
+
+def windows(tex, put, cell=256):
+    """Window atlas (4 x 2 cells, order = styles.WINDOW_CELL): frames, glazing bars, sill, and glass with
+    a baked reflection of sky and trees (darker low down) over a dim interior, so windows read as glass
+    without a reflection shader. Spec map: glass 0.85, frame 0.12."""
+    from styles import WINDOW_CELL
+    W, H = 4 * cell, 2 * cell
+    rgb = np.zeros((H, W, 3))
+    spec = np.zeros((H, W, 3))
+    rng = np.random.default_rng(5)
+    yy, xx = np.mgrid[0:cell, 0:cell] / cell
+    for name, i in WINDOW_CELL.items():
+        frame, fw, (nc, nr), rail = WINDOW_LOOKS[name]
+        shop = name.startswith("shop")
+        # glass: sky reflection fading to a dark interior, soft tree/roof shapes, one bright streak
+        sky = np.array([0.62, 0.70, 0.78]) * (1 - yy[..., None]) + np.array([0.14, 0.16, 0.19]) * yy[..., None]
+        blobs = texgen.noise((cell, cell), (1.0, 1.0), rng, f_lo=2, f_hi=10, beta=2.0)
+        horizon = 0.35 + 0.15 * rng.uniform()
+        g = sky * (1 - 0.25 * np.clip(blobs + (yy - horizon) * 3, 0, 1)[..., None])
+        g += 0.10 * np.exp(-((xx - yy * 0.6 - 0.3) / 0.06) ** 2)[..., None]
+        if not shop and rng.random() < 0.7:          # curtains at the sides, colour per cell
+            cur = np.array(rng.choice([(0.80, 0.76, 0.66), (0.55, 0.20, 0.18), (0.30, 0.34, 0.45), (0.70, 0.70, 0.68)]))
+            side = (xx < 0.2) | (xx > 0.8)
+            g = np.where(side[..., None], g * 0.5 + cur * 0.35, g)
+        if shop:                                       # lit goods behind the glass, low down
+            goods = np.clip(texgen.noise((cell, cell), (1.0, 1.0), rng, f_lo=3, f_hi=12, beta=2.0), 0, 1)
+            g += (0.10 * goods)[..., None] * np.array([1.0, 0.9, 0.7]) * (yy > 0.55)[..., None]
+        sp = np.full((cell, cell), 0.85)
+        # frame, bars, meeting rail, sill
+        fr = (xx < fw) | (xx > 1 - fw) | (yy < fw) | (yy > 1 - fw * (1.6 if not shop else 3.0))
+        bar = fw * 0.35
+        for k in range(1, nc):
+            fr |= np.abs(xx - k / nc) < bar / 2
+        for k in range(1, nr * (2 if rail else 1)):
+            fr |= np.abs(yy - k / (nr * (2 if rail else 1))) < bar / 2
+        if rail:
+            fr |= np.abs(yy - 0.5) < fw * 0.6
+        if name == "casement_white":
+            fr |= np.abs(yy - 0.3) < bar / 2          # top light
+        col = np.where(fr[..., None], np.array(frame) * (0.92 + 0.08 * (1 - yy))[..., None], g)
+        sp = np.where(fr, 0.12, sp)
+        sill = yy > 0.95
+        col[sill] = (0.78, 0.76, 0.70) if not shop else (0.12, 0.12, 0.12)
+        sp[sill] = 0.08
+        c, r = i % 4, i // 4
+        rgb[r * cell:(r + 1) * cell, c * cell:(c + 1) * cell] = col
+        spec[r * cell:(r + 1) * cell, c * cell:(c + 1) * cell] = sp[..., None]
+    put("bld_window.dds", np.clip(rgb, 0, 1))
+    put("s_bld_window.dds", spec)
+    return {"shader": SHADERS["bump"], "kind": "bump", "detail": "window atlas", "source": "procedural",
+            "slots": {"sBase": "bld_window.dds", "sSpec": "s_bld_window.dds", "sBump": "flat_nm.dds"},
+            "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+            "specular": [0.9] * 3, "specular_power": 60}
+
+
+def wire_fence(tex, put, post_m=2.5, height_m=1.1):
+    """Post-and-wire stock fence as one cut-out strip: u in metres along (one post per post_m),
+    v 0 at the foot (-0.2 m buried) to 1 at the top. Five strands, top one barbed."""
+    W, H = 512, 256
+    rng = np.random.default_rng(31)
+    a = np.zeros((H, W))
+    rgb = np.zeros((H, W, 3))
+    vz = lambda z: int(round((1 - (z + 0.2) / (height_m + 0.2)) * (H - 1)))   # metres above ground -> row
+    pw = int(W * 0.11 / post_m)                                                # 11 cm post
+    x0 = W // 2 - pw // 2
+    grain = 0.85 + 0.15 * rng.standard_normal((H, pw)).cumsum(0) / np.sqrt(H)
+    a[:, x0:x0 + pw] = 1
+    rgb[:, x0:x0 + pw] = np.array([0.42, 0.35, 0.27])[None, None] * grain[..., None]
+    rgb[:, x0:x0 + 2] *= 0.7                                                   # shaded edge
+    for i, z in enumerate((0.25, 0.48, 0.70, 0.90, 1.05)):
+        r = vz(z) + (np.sin(np.linspace(0, 2 * np.pi, W)) * 1.5).astype(int)   # slight sag
+        for x in range(W):
+            for dy in (0, 1):
+                a[r[x] + dy, x] = 1
+                rgb[r[x] + dy, x] = 0.55 if dy == 0 else 0.38
+        if i == 4:                                                             # barbs every ~12 cm
+            for x in range(0, W, int(W * 0.12 / post_m)):
+                a[r[x] - 3:r[x] + 5, x:x + 2] = 1
+                rgb[r[x] - 3:r[x] + 5, x:x + 2] = 0.45
+    put("fence_wire.dds", np.dstack([rgb, a]))
+    put("s_fence_wire.dds", np.full((32, 32, 3), 0.1))
+    return {"shader": SHADERS["bump"], "kind": "cutout", "detail": "wire fence", "source": "procedural",
+            "slots": {"sBase": "fence_wire.dds", "sSpec": "s_fence_wire.dds", "sBump": "flat_nm.dds"},
+            "uv": {k: [1 / post_m, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+            "alpha_ref": ALPHA_REF, "specular": [0.1] * 3, "specular_power": 10}
+
+
 def build(section="lap", use_photo=False, only=None, preview=False):
     cfg = yaml.safe_load((ROOT / "config/materials.yaml").read_text())
     S = cfg["settings"]
@@ -246,6 +380,16 @@ def build(section="lap", use_photo=False, only=None, preview=False):
     t0 = time.time()
     for name in names:
         spec = cfg["materials"].get(name)
+        if name in ("veg_crowns", "veg_clusters", "veg_shrubs"):
+            if "veg_crowns" not in entries:
+                entries.update(tree_atlases(tex, put))
+            continue
+        if name == "bld_window":
+            entries[name] = windows(tex, put)
+            continue
+        if name == "fence_wire":
+            entries[name] = wire_fence(tex, put)
+            continue
         if spec is None and name.startswith(("ad_", "af_ad_")):
             entries[name] = advert(name, tex, put)
             continue
@@ -324,7 +468,7 @@ def build(section="lap", use_photo=False, only=None, preview=False):
 def contact_sheet(tex, entries, details, cell=256):
     """Each material as the game would show a 4 m x 4 m patch (base x grain), for a quick look."""
     from PIL import ImageDraw
-    items = [(n, e) for n, e in entries.items() if e["kind"] in ("two_stage", "bump")]
+    items = [(n, e) for n, e in entries.items() if e["kind"] in ("two_stage", "bump", "cutout")]
     cols = 8
     rows = (len(items) + cols - 1) // cols
     sheet = Image.new("RGB", (cols * cell, rows * (cell + 16)), (30, 30, 30))

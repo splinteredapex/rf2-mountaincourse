@@ -1,0 +1,172 @@
+"""Packaging: loading screen, track map, thumbnail, icon, description and credits for the install file.
+
+    python pipeline/package_files.py lap
+
+Needs only build/<section>/centreline.csv and build_info.yaml. Images go to build/<section>/packaging
+and copies with the names the game looks for go to the layout folder. *Unconfirmed in the game:* those
+file names (`<layout>_loading.jpg`, `<layout>Thumb.jpg`, `<layout>mini.tga`), taken from the way stock
+tracks are laid out; the Windows stage checks them against a stock track.
+"""
+from __future__ import annotations
+
+import csv
+import sys
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import yaml  # noqa: E402
+from matplotlib import font_manager  # noqa: E402
+from matplotlib.collections import LineCollection  # noqa: E402
+from PIL import Image  # noqa: E402
+
+BG, INK, DIM, ACCENT = "#0d1117", "#f2f4f7", "#8b95a5", "#f5c518"
+SPOTS = ["Bray Hill", "Ballacraine", "Glen Helen", "Kirk Michael", "Ballaugh Bridge", "Sulby Bridge",
+         "Parliament Square", "Ramsey Hairpin", "Gooseneck", "Bungalow", "Windy Corner", "Creg-ny-Baa",
+         "Governor's Bridge"]
+
+CREDITS = """{name}  v{version}
+{author}
+
+{description}
+
+SOURCES AND LICENCES
+Road layout, buildings, walls, land use, rivers, side roads, speed limits:
+  (c) OpenStreetMap contributors, via Overture Maps Foundation. Open Database Licence (ODbL) 1.0.
+  openstreetmap.org/copyright
+Terrain:
+  Copernicus DEM GLO-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018,
+  provided under COPERNICUS by the European Union and ESA; all rights reserved.
+Land cover:
+  (c) ESA WorldCover project 2021. Contains modified Copernicus Sentinel data (2021) processed by the
+  ESA WorldCover consortium. CC BY 4.0.
+Tree and hedge heights:
+  Global Canopy Height maps, Meta and World Resources Institute. CC BY 4.0.
+Ground colours:
+  Contains modified Copernicus Sentinel data 2025.
+Road heights:
+  GPS and barometer recordings of the lap given by riders for this project, used with their
+  consent. The recordings themselves are not distributed.
+Textures:
+  Generated for this project. Where photo textures are used: Poly Haven and ambientCG (CC0).
+Road markings:
+  Positions from study of onboard films (reference only, nothing copied); sizes from the UK Traffic
+  Signs Regulations and General Directions 2016.
+Adverts:
+  Fictional brands made for this project, plus SplinteredApex and Sim Centre.
+
+This track is an independent work. It is not affiliated with, endorsed by or licensed by any race
+organiser, and uses no event names or marks. The map-derived data files in the project repository
+remain under the ODbL.
+"""
+
+
+def font(weight):
+    for f in font_manager.findSystemFonts():
+        if f.endswith(f"Inter-{weight}.otf"):
+            return font_manager.FontProperties(fname=f)
+    return font_manager.FontProperties(weight="bold" if weight != "Regular" else "normal")
+
+
+def draw_map(ax, E, N, Z, lw, labels=None, st=None, colour=True):
+    seg = np.stack([np.c_[E[:-1], N[:-1]], np.c_[E[1:], N[1:]]], axis=1)
+    if colour:
+        lc = LineCollection(seg, cmap="YlOrRd_r", array=Z[:-1], linewidths=lw, capstyle="round")
+    else:
+        lc = LineCollection(seg, colors=INK, linewidths=lw, capstyle="round")
+    ax.add_collection(lc)
+    ax.plot(E[0], N[0], "s", color=INK, ms=lw * 2.2)
+    pad = 0.06 * max(np.ptp(E), np.ptp(N))
+    ax.set_xlim(E.min() - pad, E.max() + pad)
+    ax.set_ylim(N.min() - pad, N.max() + pad)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    if labels:
+        ce, cn = E.mean(), N.mean()
+        for name, k in labels:
+            v = np.array([E[k] - ce, N[k] - cn])
+            v = v / np.linalg.norm(v) * 0.035 * np.ptp(E)
+            ax.annotate(name, (E[k], N[k]), (E[k] + v[0], N[k] + v[1]), color=DIM, fontsize=9, fontproperties=font("Regular"),
+                        ha="left" if v[0] > 0 else "right", va="center", arrowprops=dict(arrowstyle="-", color="#3a4352", lw=0.6))
+
+
+def main(section="lap"):
+    root = Path(__file__).resolve().parents[1]
+    out = root / "build" / section
+    pk = yaml.safe_load((root / "config/package.yaml").read_text())
+    info = yaml.safe_load((out / "build_info.yaml").read_text())
+    rows = list(csv.DictReader((out / "centreline.csv").open()))[::10]
+    st, E, N, Z, sm = (np.array([float(r[k]) for r in rows]) for k in ("station_m", "x_east", "y_north", "height_asl_m", "map_station_m"))
+    notes = {r["corner"]: float(r["station_m"]) for r in csv.DictReader((root / "data/pace_notes.csv").open())}
+    labels = [(n_, int(np.argmin(np.abs(sm - notes[n_])))) for n_ in SPOTS if n_ in notes]
+    dest = out / "packaging"
+    dest.mkdir(exist_ok=True)
+    km = info["length_m"] / 1000
+    climb = float(np.clip(np.diff(Z), 0, None).sum())
+
+    # ---- loading screen, 1920 x 1080
+    fig = plt.figure(figsize=(19.2, 10.8), dpi=100, facecolor=BG)
+    ax = fig.add_axes([0.43, 0.20, 0.55, 0.76])
+    draw_map(ax, E, N, Z, 3.2, labels)
+    fig.text(0.05, 0.80, "SNAEFELL", color=INK, fontsize=74, fontproperties=font("ExtraBold"))
+    fig.text(0.05, 0.70, "MOUNTAIN COURSE", color=INK, fontsize=44, fontproperties=font("Light"))
+    fig.text(0.05, 0.645, "ISLE OF MAN", color=ACCENT, fontsize=18, fontproperties=font("SemiBold"))
+    facts = [(f"{km:.1f} km", "one lap of closed public road"), (f"{Z.max():.0f} m", "highest point, above sea level"),
+             (f"{climb:,.0f} m", "climbed every lap")]
+    for i, (big, small) in enumerate(facts):
+        y = 0.52 - i * 0.095
+        fig.text(0.05, y, big, color=INK, fontsize=34, fontproperties=font("SemiBold"))
+        fig.text(0.05, y - 0.03, small, color=DIM, fontsize=13, fontproperties=font("Regular"))
+    axp = fig.add_axes([0.05, 0.06, 0.90, 0.10], facecolor=BG)
+    axp.fill_between(st / 1000, Z, 0, color="#1c2330")
+    axp.plot(st / 1000, Z, color=ACCENT, lw=1.4)
+    for name, k in labels:
+        if name not in ("Ballacraine", "Kirk Michael", "Sulby Bridge", "Ramsey Hairpin", "Bungalow", "Creg-ny-Baa"):
+            continue
+        axp.text(st[k] / 1000, Z[k] + 45, name, color=DIM, fontsize=7.5, ha="center", fontproperties=font("Regular"))
+    axp.set_xlim(0, km)
+    axp.set_ylim(0, Z.max() * 1.35)
+    axp.axis("off")
+    fig.text(0.05, 0.19, "HEIGHT ROUND THE LAP", color=DIM, fontsize=10, fontproperties=font("SemiBold"))
+    fig.text(0.95, 0.025, f"v{pk['version']}   ·   SplinteredApex   ·   Sim Centre, Union Mills", color=DIM, fontsize=11,
+             ha="right", fontproperties=font("Regular"))
+    fig.savefig(dest / "loading.png", facecolor=BG)
+    plt.close(fig)
+    Image.open(dest / "loading.png").convert("RGB").save(dest / "loading.jpg", quality=92)
+
+    # ---- track map (transparent, white line), thumbnail and icon
+    fig = plt.figure(figsize=(10.24, 10.24), dpi=100)
+    ax = fig.add_axes([0, 0, 1, 1])
+    draw_map(ax, E, N, Z, 5.0, colour=False)
+    fig.savefig(dest / "trackmap.png", transparent=True)
+    plt.close(fig)
+    for name, px, lw in (("thumb", 512, 4.0), ("icon", 256, 3.0)):
+        fig = plt.figure(figsize=(px / 100, px / 100), dpi=100, facecolor=BG)
+        ax = fig.add_axes([0.04, 0.14, 0.92, 0.82])
+        draw_map(ax, E, N, Z, lw)
+        fig.text(0.5, 0.05, "SNAEFELL MOUNTAIN COURSE" if px > 300 else "SNAEFELL", color=INK, ha="center",
+                 fontsize=px / 30, fontproperties=font("SemiBold"))
+        fig.savefig(dest / f"{name}.png", facecolor=BG)
+        plt.close(fig)
+    Image.open(dest / "thumb.png").convert("RGB").save(dest / "thumb.jpg", quality=92)
+
+    text = CREDITS.format(**pk)
+    (dest / "CREDITS.txt").write_text(text, newline="\r\n")
+    (dest / "package.txt").write_text(
+        f"Name={pk['name']}\nVersion={pk['version']}\nAuthor={pk['author']}\nCategory={pk['category']}\n"
+        f"Description={pk['description']}\n", newline="\r\n")
+
+    lay = next((p for p in (out / "rf2").glob("*/*") if p.is_dir()), None)
+    if lay is not None:                                  # names the game looks for (unconfirmed)
+        L = lay.name
+        Image.open(dest / "loading.jpg").save(lay / f"{L}_loading.jpg", quality=92)
+        Image.open(dest / "thumb.jpg").save(lay / f"{L}Thumb.jpg", quality=92)
+        Image.open(dest / "trackmap.png").resize((256, 256), Image.LANCZOS).save(lay / f"{L}mini.tga")
+        (lay / "CREDITS.txt").write_text(text, newline="\r\n")
+    print(f"packaging: loading screen, track map, thumbnail, icon, credits -> {dest}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "lap")

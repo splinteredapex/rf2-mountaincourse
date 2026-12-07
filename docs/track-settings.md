@@ -145,3 +145,13 @@ The pace-notes generator (`pipeline/pace_notes.py`, PR 9) still has the old fit 
 Road events: `damp_patch` rows use the shaded-road surface, `adverse_camber` rows add to
 `camber.overrides`, and a `pace_events.csv` row replaces a `road_events.csv` row for the same corner
 when both change the height or both are the same kind of event.
+
+## Replay cameras, draw distances and the install file
+
+| What | Set in | Written by | Notes |
+| --- | --- | --- | --- |
+| TV replay cameras | `config/cameras.yaml` | `pipeline/cameras.py` → `<layout>.cam`, `build/lap/cameras.csv` | 183 tracking cameras cover the whole lap, one trigger point every 50 m. 39 stand at named spots (side, height and distance are estimates), the rest are automatic, on the outside of the bend. Block layout from the Studio-397 guide's example. *Unconfirmed:* Orientation convention |
+| Draw distance per kind of object | `performance` in `config/track.yaml` | `pipeline/rf2_files.py` → `LODOut` in the `.scn`, `build/lap/draw_budget.csv` | Distance is from the car to the nearest part of the object. Ground is always drawn. The budget file gives the triangles in range at the worst point of each 5 km |
+| Loading screen, thumbnail, map, credits, version | `config/package.yaml` | `pipeline/package_files.py` → `build/lap/packaging`, copies in the layout folder | *Unconfirmed:* the file names the game looks for (`_loading.jpg`, `Thumb.jpg`, `mini.tga`) |
+
+`cameras.py` and `package_files.py` need only the build zip, so they can be re-run on the gaming PC.

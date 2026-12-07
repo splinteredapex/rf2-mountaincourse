@@ -28,7 +28,8 @@ from shapely import wkb
 from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
 from shapely.ops import unary_union
 import vcol
-from styles import ATLAS, SPECIES, choose_species, rng_for, CELLS, Frame, atlas_colours, building_style, cell_uv, outline_with_breaks, roof_pieces
+from trees import crown_cards, shrub_cards, CLUSTER_CELL  # noqa: F401
+from styles import ATLAS, SPECIES, FAMILY_RGB, family_of, window_uv, WINDOW_STYLES, choose_species, rng_for, CELLS, Frame, atlas_colours, building_style, cell_uv, outline_with_breaks, roof_pieces
 from markings import GIVE_WAY_CLASSES, Paint
 import landmark_models as lm_
 
@@ -42,7 +43,7 @@ COLOURS = {  # preview colours; real materials and TDF surface types are set in 
     "wall_house": [0.86, 0.82, 0.74], "wall_industrial": [0.62, 0.64, 0.66], "wall_brick": [0.62, 0.38, 0.30],
     "roof_slate": [0.28, 0.30, 0.34], "roof_flat": [0.42, 0.42, 0.42], "stone_wall": [0.58, 0.55, 0.50],
     "bank": [0.30, 0.42, 0.20], "straw": [0.85, 0.74, 0.40], "air_fence": [0.80, 0.12, 0.10],
-    "barrier_red_white": [0.90, 0.35, 0.30], "banner": [0.95, 0.80, 0.10], "fence_mesh": [0.60, 0.62, 0.64], "marshal_hut": [0.25, 0.40, 0.30], "hedge": [0.18, 0.33, 0.14], "fence": [0.45, 0.36, 0.26], "tree_trunk": [0.32, 0.24, 0.16],
+    "barrier_red_white": [0.90, 0.35, 0.30], "banner": [0.95, 0.80, 0.10], "fence_mesh": [0.60, 0.62, 0.64], "marshal_hut": [0.25, 0.40, 0.30], "hedge": [0.18, 0.33, 0.14], "fence": [0.45, 0.36, 0.26], "fence_wire": [0.40, 0.33, 0.25], "tree_trunk": [0.32, 0.24, 0.16],
     "tree_crown": [0.17, 0.32, 0.13], "metal": [0.55, 0.57, 0.60], "sign": [0.15, 0.30, 0.60],
     "signal": [0.12, 0.12, 0.12], "post_red": [0.75, 0.10, 0.08], "paint_white": [0.92, 0.92, 0.88],
     "scoreboard": [0.10, 0.25, 0.14], "awning": [0.93, 0.93, 0.95],
@@ -70,7 +71,7 @@ SIDE_ROAD_WIDTH = {"motorway": 7.3, "trunk": 7.3, "primary": 7.0, "secondary": 6
 # roadside log (data/roadside_reference.csv, from the onboard footage): feature -> material, height, width
 ROADSIDE = {"stone_wall": ("stone_wall", 1.2, 0.5), "rendered_wall": ("wall_house", 1.5, 0.3),
             "bridge_parapet": ("stone_wall", 1.0, 0.5), "hedge": ("hedge", 1.8, 0.9), "hedge_bank": ("hedge", 1.5, 1.5),
-            "earth_bank": ("bank", 1.2, 2.0), "rock_cutting": ("rock", 3.0, 1.5), "fence_wire": ("fence", 1.1, 0.06)}
+            "earth_bank": ("bank", 1.2, 2.0), "rock_cutting": ("rock", 3.0, 1.5), "fence_wire": ("fence_wire", 1.1, 0.06)}
 # race-day items from the same log: feature -> material, height, width, distance beyond the road edge
 RACE_DAY = {"straw_bales": ("straw", 0.9, 0.5, 0.6), "air_fence": ("air_fence", 1.2, 0.8, 0.7),
             "temp_barrier": ("barrier_yellow", 1.1, 0.05, 0.6), "banner": ("banner", 1.0, 0.05, 0.9),
@@ -81,7 +82,7 @@ PANEL = dict(length_m=2.3, gap_m=0.04, height_m=1.1, clear_m=0.12, bars=7, tube_
 PANEL_FEATURES = ("temp_barrier", "spectator_fence")
 SINGLE_LENGTH_M = {"marshal_post": 2.5}     # length of a one-off item; others default to 12 m
 WALL_LIKE = {"wall": ("stone_wall", 1.2, 0.35), "retaining_wall": ("stone_wall", 1.0, 0.4),
-             "hedge": ("hedge", 1.7, 0.9), "fence": ("fence", 1.2, 0.06), "guard_rail": ("metal", 0.75, 0.08),
+             "hedge": ("hedge", 1.7, 0.9), "fence": ("fence_wire", 1.2, 0.06), "guard_rail": ("metal", 0.75, 0.08),
              "city_wall": ("stone_wall", 2.5, 0.6)}
 
 
@@ -170,9 +171,11 @@ class Mesh:
         self.v: list = []
         self.f: list = []
         self.vt: list = []
+        self.vc: list = []          # per-vertex tint (1, 1, 1 = none), multiplied into the vertex colour
+        self.tinted = False
         self.tris = 0
 
-    def face(self, pts, normal=None, uv=None):
+    def face(self, pts, normal=None, uv=None, tint=None):
         pts = [np.asarray(p, float) for p in pts]
         if np.linalg.norm(np.cross(pts[1] - pts[0], pts[2] - pts[0])) < 1e-6 and \
                 (len(pts) == 3 or np.linalg.norm(np.cross(pts[2] - pts[0], pts[3] - pts[0])) < 1e-6):
@@ -187,6 +190,8 @@ class Mesh:
         k = len(self.v)
         self.v.extend(pts)
         self.vt.extend(uv)
+        self.vc.extend([tint or (1.0, 1.0, 1.0)] * len(pts))
+        self.tinted |= tint is not None
         self.f.append(list(range(k, k + len(pts))))
         self.tris += len(pts) - 2
 
@@ -217,6 +222,15 @@ class Layer:
         """A face in the atlas cell of `look` (see styles.ATLAS)."""
         atlas, _ = CELLS[look]
         self.mesh(kind, atlas, e, n).face(pts, normal, cell_uv(look, corners, len(pts)))
+
+    def textured(self, kind, look, e, n, pts, normal=None, corners=True, house=(1.0, 1.0, 1.0)):
+        """A building face: in its textured family material (styles.FAMILY) tinted for the look and the
+        house, or in the atlas when the look has no family."""
+        fam = family_of(look)
+        if fam is None:
+            return self.look(kind, look, e, n, pts, normal, corners)
+        mat, tint = fam
+        self.mesh(kind, mat, e, n).face(pts, normal, None, tuple(min(t * h, 1.0) for t, h in zip(tint, house)))
 
 
 class Scenery:
@@ -812,6 +826,12 @@ class Scenery:
         chimneys, shop fronts and pub signs are added on buildings near the road."""
         facts = self._building_facts(r, poly, idx)
         st_ = building_style(facts)
+        hr = rng_for(("house", facts["id"]))                  # stable per building
+        g_ = hr.uniform(0.86, 1.0)
+        wall_tint = tuple(g_ * hr.uniform(0.97, 1.0) for _ in range(3))   # weathering and paint age
+        roof_tint = (hr.uniform(0.82, 1.0),) * 3
+        win_style = WINDOW_STYLES[int(hr.choice(len(WINDOW_STYLES), p=[0.28, 0.32, 0.1, 0.1, 0.15, 0.05]))]
+        win_uv = window_uv(win_style)
         if override:
             st_.update({k: v for k, v in override.items() if k in st_ or k in ("height_m", "tower", "front_look", "sign_look", "bays")})
             st_["source"] = "landmark"
@@ -848,7 +868,7 @@ class Scenery:
                             ext=ext, cx=cx, cy=cy, to_road=to_road, road_dir=road_dir, dist_road=dist_road)
         for t in tris:
             z = eave + fr(t)
-            lay.look("Roofs", st_["roof"], cx, cy, [P(*t[k], z[k]) for k in range(3)], up_vec(), corners=False)
+            lay.textured("Roofs", st_["roof"], cx, cy, [P(*t[k], z[k]) for k in range(3)], up_vec(), corners=False, house=roof_tint)
         ring = outline_with_breaks(ext, frame, shape)
         top = eave + fr(ring)
         n = len(ring)
@@ -862,7 +882,8 @@ class Scenery:
                 continue
             outward = np.array([dv[1], -dv[0]]) / ln
             look = front_look if front_look and np.dot(outward, to_road) > 0.7 else st_["wall"]
-            lay.look("Buildings", look, cx, cy, [P(*a, base), P(*b, base), P(*b, top[(k + 1) % n]), P(*a, top[k])],
+            lay.textured("Buildings", look, cx, cy, [P(*a, base), P(*b, base), P(*b, top[(k + 1) % n]), P(*a, top[k])], house=wall_tint,
+                         normal=
                      np.array([*outward, 0.0]))
         # ---- details, only where a driver can see them
         if dist_road > self.c["detail_reach_m"] or front_look:
@@ -899,7 +920,7 @@ class Scenery:
                 for tb in bays:
                     z1_ = top_ground + (2 * sh if storeys >= 3 else sh) + 0.1
                     lm_.bay_window(lay, (cx, cy), a + t_dir * tb + outward * 0.02, t_dir, outward, top_ground, z1_, P,
-                                   wall=st_["wall"])
+                                   wall=st_["wall"], style=win_style)
             for s_ in range(storeys):
                 z0 = top_ground + 0.9 + s_ * sh
                 if s_ == 0 and is_front and st_["shopfront"]:
@@ -914,7 +935,8 @@ class Scenery:
                     if z0 + win_h > zt_wall - 0.25:
                         continue
                     p0, p1 = c0 - t_dir * win_w / 2, c0 + t_dir * win_w / 2
-                    lay.look("Buildings", "window", cx, cy, [P(*p0, z0), P(*p1, z0), P(*p1, z0 + win_h), P(*p0, z0 + win_h)],
+                    lay.mesh("Buildings", "bld_window", cx, cy).face([P(*p0, z0), P(*p1, z0), P(*p1, z0 + win_h), P(*p0, z0 + win_h)],
+                             uv=win_uv, normal=
                              np.array([*outward, 0.0]))
                     nwin += 1
         a, b, ln, outward, facing = front
@@ -926,8 +948,11 @@ class Scenery:
             lay.look("Buildings", st_["door_look"], cx, cy, [P(*p0, zd), P(*p1, zd), P(*p1, zd + 2.1), P(*p0, zd + 2.1)],
                      np.array([*outward, 0.0]))
         if st_["shopfront"] and facing > 0 and ln > 3.5:
-            lm_.shopfront(lay, (cx, cy), a, b, t_dir, outward, top_ground, P, st_.get("sign_look") or "sign_cream")
-        if st_["kind"] == "pub" and not st_["shopfront"] and facing > 0 and ln > 3.5 and wall_h > 3.6:
+            p0, p1 = a + t_dir * 0.4 + outward * 0.05, b - t_dir * 0.4 + outward * 0.05
+            lay.mesh("Buildings", "bld_window", cx, cy).face(
+                [P(*p0, top_ground + 0.3), P(*p1, top_ground + 0.3), P(*p1, top_ground + 2.6), P(*p0, top_ground + 2.6)],
+                np.array([*outward, 0.0]), window_uv("shopfront" if hr.random() < 0.6 else "shopfront_timber"))
+        if (st_["shopfront"] or st_["kind"] == "pub") and facing > 0 and ln > 3.5 and wall_h > 3.6:
             sign = st_.get("sign_look") or ("sign_cream" if st_["kind"] == "shop" else "trim_black")
             p0, p1 = a + t_dir * 0.3 + outward * 0.07, b - t_dir * 0.3 + outward * 0.07
             lay.look("Buildings", sign, cx, cy, [P(*p0, top_ground + 2.7), P(*p1, top_ground + 2.7),
@@ -958,13 +983,29 @@ class Scenery:
         nrm = np.c_[-t[:, 1], t[:, 0]] * (w / 2)
         L, R = d + nrm, d - nrm
         m = lay.mesh(kind or ("Walls" if mat != "hedge" else "Hedges"), mat, *d[len(d) // 2])
-        board = mat.startswith(("ad_", "af_ad_"))
+        board = mat.startswith(("ad_", "af_ad_")) or mat == "fence_wire"
+        rural = mat in ("bank", "stone_wall") and self.c.get("leaf_cards", True)
+        s_all = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
+        hk = np.full(len(d), float(h))
+        top_m = m
+        if rural:
+            # hand-built boundaries are never level: height wanders over 5-15 m (stable per wall), and the
+            # sides lean in (a Manx sod hedge is battered, about half as wide on top, and grassed over)
+            ph = rng_for(("wall", round(float(d[0, 0]), 1), round(float(d[0, 1]), 1))).uniform(0, 2 * np.pi, 3)
+            hk = h * (1 + 0.10 * np.sin(2 * np.pi * s_all / 13.0 + ph[0]) + 0.06 * np.sin(2 * np.pi * s_all / 5.3 + ph[1])
+                      + 0.03 * np.sin(2 * np.pi * s_all / 2.1 + ph[2]))
+            lean = 0.25 if mat == "bank" else 0.85
+            Lt, Rt = d + nrm * lean, d - nrm * lean
+            if mat == "bank":
+                top_m = lay.mesh(kind or "Walls", "grass_verge", *d[len(d) // 2])
+        else:
+            Lt, Rt = L, R
         if board:   # printed boards: u = metres along the board from its start, v = 0 at ground, 1 at the top
             s_ = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
             vb = -0.2 / h
         for k in range(len(d) - 1):
             zb0, zb1 = z[k] - 0.2, z[k + 1] - 0.2
-            zt0, zt1 = z[k] + h, z[k + 1] + h
+            zt0, zt1 = z[k] + hk[k], z[k + 1] + hk[k + 1]
             nn = np.array([*nrm[k], 0.0])
             uvl = uvr = None
             if board:   # each face reads left to right from its own side
@@ -972,14 +1013,67 @@ class Scenery:
                 A_, B_ = s_[-1] - a_, s_[-1] - b_
                 uvl = [(A_, vb), (B_, vb), (B_, 1.0), (A_, 1.0)]
                 uvr = [(a_, vb), (b_, vb), (b_, 1.0), (a_, 1.0)]
-            m.face([P(*L[k], zb0), P(*L[k + 1], zb1), P(*L[k + 1], zt1), P(*L[k], zt0)], nn, uvl)
-            m.face([P(*R[k], zb0), P(*R[k + 1], zb1), P(*R[k + 1], zt1), P(*R[k], zt0)], -nn, uvr)
+            m.face([P(*L[k], zb0), P(*L[k + 1], zb1), P(*Lt[k + 1], zt1), P(*Lt[k], zt0)], nn, uvl)
+            m.face([P(*R[k], zb0), P(*R[k + 1], zb1), P(*Rt[k + 1], zt1), P(*Rt[k], zt0)], -nn, uvr)
             if w > 0.1:
-                m.face([P(*L[k], zt0), P(*L[k + 1], zt1), P(*R[k + 1], zt1), P(*R[k], zt0)], up_vec())
+                top_m.face([P(*Lt[k], zt0), P(*Lt[k + 1], zt1), P(*Rt[k + 1], zt1), P(*Rt[k], zt0)], up_vec())
         for k, s in ((0, -1), (len(d) - 1, 1)):
             if w > 0.1:
                 tt = np.array([*t[k], 0.0]) * s
-                m.face([P(*L[k], z[k] - 0.2), P(*R[k], z[k] - 0.2), P(*R[k], z[k] + h), P(*L[k], z[k] + h)], tt)
+                m.face([P(*L[k], z[k] - 0.2), P(*R[k], z[k] - 0.2), P(*Rt[k], z[k] + hk[k]), P(*Lt[k], z[k] + hk[k])], tt)
+        if rural and mat == "bank" and s_all[-1] > 3:
+            # growth on the bank top: gorse, bracken and heather, one clump every 3-9 m
+            rr = rng_for(("bank_top", round(float(d[0, 0]), 1), round(float(d[0, 1]), 1)))
+            sh = lay.mesh("Shrubs", "veg_shrubs", *d[len(d) // 2])
+            at = rr.uniform(0, 4)
+            while at < s_all[-1]:
+                x_ = float(np.interp(at, s_all, d[:, 0])) + rr.normal(0, w * 0.08)
+                y_ = float(np.interp(at, s_all, d[:, 1])) + rr.normal(0, w * 0.08)
+                zt = float(np.interp(at, s_all, z + hk))
+                look = str(rr.choice(["gorse", "bracken", "heather", "gorse_flower"], p=[0.45, 0.35, 0.15, 0.05]))
+                shrub_cards(sh, P, rr, look, x_, y_, zt, rr.uniform(0.4, 0.9), rr.uniform(0.4, 0.8))
+                at += rr.uniform(3, 9)
+                self.stats["bank_top_clumps"] = self.stats.get("bank_top_clumps", 0) + 1
+
+    def _gap_barriers(self, lay, surface, P, panel_rows, step, every):
+        """Yellow crowd-control barriers close the openings in the roadside (Chris, 7 Dec): across
+        every side-road, driveway and track mouth round the lap, and, where the film log has temporary
+        barriers, across short gaps with no permanent wall, hedge or bank. Long open stretches get none."""
+        c = self.c
+        n = len(self.st)
+        placed = 0
+        for col, side in ((0, 1.0), (1, -1.0)):
+            logged = np.zeros(n, bool)
+            setback = np.full(n, float(c["barrier_setback_m"]))
+            for on, col_, out in panel_rows:
+                if col_ != col:
+                    continue
+                logged |= on
+                if out is not None:
+                    setback[on] = out
+            free = np.ones(n, bool)
+            if col == getattr(self, "pit_side", 0):
+                free &= ~self.pit_rows
+            mouths = np.zeros(n, bool)                     # a long "mouth" is a road or path running alongside
+            for run in _runs(self.mouth[:, col] & free):
+                if len(run) * step <= c["barrier_mouth_max_m"]:
+                    mouths[run] = True
+            gaps = np.zeros(n, bool)
+            for run in _runs(logged & free & ~self.mouth[:, col] & ~self.lined[:, col]):
+                if c["barrier_gap_min_m"] <= len(run) * step <= c["barrier_gap_max_m"]:
+                    gaps[run] = True
+            self.stats["barrier_mouths"] = self.stats.get("barrier_mouths", 0) + len(_runs(mouths))
+            self.stats["barrier_gaps"] = self.stats.get("barrier_gaps", 0) + len(_runs(gaps))
+            for run in _runs(mouths | gaps):
+                k = run[::every] if len(run) > 2 * every else run[[0, -1]]
+                if len(k) < 2:
+                    continue
+                o = self.half[k] + float(np.median(setback[run]))
+                d = np.c_[self.pe[k] + side * self.le[k] * o, self.pn[k] + side * self.ln[k] * o]
+                got = self._panels(lay, d, "barrier_yellow", surface, P)
+                self.stats["barrier_panels"] = self.stats.get("barrier_panels", 0) + got
+                placed += 1 if got else 0
+        return placed
 
     def _panels(self, lay, d, mat, surface, P):
         """Crowd-control barriers along the line d, one panel after another with the ends meeting:
@@ -1132,6 +1226,7 @@ class Scenery:
         every = max(1, int(round(2.0 / step)))
         runs, metres = 0, 0.0
         race_runs = 0
+        panel_rows = []
         for r in csv.DictReader(path.open()):
             spec = ROADSIDE.get(r["feature"])
             race = RACE_DAY.get(r["feature"]) if self.c["race_day"] else None
@@ -1157,6 +1252,9 @@ class Scenery:
                     on = (s_map >= a) & (s_map <= b)
                     if col == getattr(self, "pit_side", 0):
                         on &= ~self.pit_rows
+                    if panels:                              # placed after the walls, where there is a gap
+                        panel_rows.append((on, col, out if r["offset_m"] else None))
+                        continue
                     along = self.st - self.st[on][0] if on.any() else self.st
                     if r["continuity"] == "intermittent":
                         on &= (along % 50.0) < 20.0                    # 20 m placed, 30 m clear
@@ -1169,10 +1267,7 @@ class Scenery:
                             continue
                         o = self.half[k] + out + w / 2
                         d = np.c_[self.pe[k] + side * self.le[k] * o, self.pn[k] + side * self.ln[k] * o]
-                        if panels:
-                            self.stats["barrier_panels"] = self.stats.get("barrier_panels", 0) + \
-                                self._panels(lay, d, mat, surface, P)
-                        elif mat in AD_CARRIERS:
+                        if mat in AD_CARRIERS:
                             # Printed boards: one advert slot per ~12 m board (assets/hoardings)
                             n_ = max(2, int(round(12.0 / (step * every))) + 1)
                             for p0 in range(0, len(d) - 1, n_ - 1):
@@ -1202,6 +1297,8 @@ class Scenery:
                     self.lined[run, col] = True
                     runs += 1
                     metres += len(run) * step
+        if self.c["race_day"]:
+            race_runs += self._gap_barriers(lay, surface, P, panel_rows, step, every)
         self.stats["race_day_pieces"] = race_runs
         self.stats["roadside_log_runs"] = runs
         self.stats["roadside_log_km"] = round(metres / 1000, 1)
@@ -1230,6 +1327,17 @@ class Scenery:
                      np.array([*(p0 + p1), 0.0]), corners=False)
         leaf = sp["leaf"]
         cx, cy = x + lean[0], y + lean[1]
+        top = z + h
+        if shape != "palm" and self.c.get("leaf_cards", True):
+            # Alpha-tested leaf cards (pipeline/trees.py): crossed silhouettes always, surface clusters
+            # in "TreesNear" objects that the game drops beyond rf2.tree_near_lod_out_m (350 m).
+            if shape == "windswept":
+                top = cb + (top - cb) * 0.7
+            if shape == "umbrella":
+                cb = z + h * 0.6
+            crown_cards(lay.mesh("Trees", "veg_crowns", x, y), lay.mesh("TreesNear", "veg_clusters", x, y),
+                        P, rng, species or "sycamore", cx, cy, z, h, rad, cb, top)
+            return
 
         def ring(zr, r_, n, jit=0.18):
             aa = np.linspace(0, 2 * np.pi, n + 1)[:-1] + rng.uniform(0, 1)
@@ -1278,8 +1386,12 @@ class Scenery:
                 lay.look("Trees", leaf, x, y, [base_b, base_a, tip], np.array([0, 0, -1.0]), corners=False)
 
     def _clump(self, lay, x, y, z, P, h, r, look):
-        """A low shrub clump (gorse, heather, bracken): a five-sided dome."""
+        """A low shrub clump (gorse, heather, bracken): crossed cut-out cards (pipeline/trees.py,
+        atlas veg_shrubs), or a five-sided dome with scenery.leaf_cards: false."""
         rng = self.rng
+        if self.c.get("leaf_cards", True):
+            shrub_cards(lay.mesh("Shrubs", "veg_shrubs", x, y), P, rng, look, x, y, z, h, r)
+            return
         aa = np.linspace(0, 2 * np.pi, 6)[:-1] + rng.uniform(0, 1)
         rg = [P(x + math.cos(t) * r * rng.uniform(0.8, 1.2), y + math.sin(t) * r * rng.uniform(0.8, 1.2), z + h * 0.45) for t in aa]
         base = [P(x + math.cos(t) * r * 0.9, y + math.sin(t) * r * 0.9, z - 0.1) for t in aa]
@@ -1458,6 +1570,7 @@ DEFAULTS = dict(
     side_road_m=70, furniture_reach_m=15, clearance_m=1.0, tree_clearance_m=3.0,
     pavement_width_m=2.0, kerb_m=0.05, kerb_height_m=0.12, pavement_building_m=20, pavement_window_m=100,
     pavement_min_hits=3, roof_pitch_deg=35, centre_dash_m=3.0, centre_gap_m=6.0,
+    barrier_setback_m=2.0, barrier_mouth_max_m=30.0, barrier_gap_min_m=4.0, barrier_gap_max_m=40.0,
     use_canopy=True, use_roadside_log=True, race_day=True, roadside_min_run_m=10.0, canopy_tree_min_m=5.0, canopy_tree_spacing_m=7.5, canopy_hedge_min_m=1.0, canopy_hedge_max_m=4.0,
     canopy_hedge_reach_m=6.0, canopy_hedge_min_run_m=20.0, detail_reach_m=70.0, water_reach_m=150.0,
 )
@@ -1526,7 +1639,8 @@ def metre_uvs(mesh, board=False):
 
 def write_obj(path: Path, lay: Layer, colours: dict):
     mtl = path.with_suffix(".mtl")
-    colours = {**atlas_colours(), **colours}
+    colours = {**atlas_colours(), **FAMILY_RGB, "bld_window": (0.25, 0.30, 0.36), "veg_crowns": (0.22, 0.34, 0.15),
+               "veg_clusters": (0.22, 0.34, 0.15), "veg_shrubs": (0.22, 0.30, 0.14), **colours}
     used = sorted({m.split("#")[0] for (_, m) in lay.parts})
     with mtl.open("w") as f:
         for m in used:
@@ -1546,6 +1660,8 @@ def write_obj(path: Path, lay: Layer, colours: dict):
             names.append(oname)
             f.write(f"o {oname}\n")
             col = vcol.colours(mat.split("#")[0], np.asarray(mesh.v, float)[:, :2]) if mesh.v else None
+            if mesh.tinted:                       # per-look / per-house tint of textured building families
+                col = (col if col is not None else np.ones((len(mesh.v), 3))) * np.asarray(mesh.vc, float)
             if col is None:
                 for x, y, z in mesh.v:
                     f.write(f"v {x:.3f} {z:.3f} {-y:.3f}\n")
@@ -1553,7 +1669,8 @@ def write_obj(path: Path, lay: Layer, colours: dict):
                 for (x, y, z), (r, g, b) in zip(mesh.v, col):
                     f.write(f"v {x:.3f} {z:.3f} {-y:.3f} {r:.3f} {g:.3f} {b:.3f}\n")
             base_mat = mat.split("#")[0]
-            vt = mesh.vt if base_mat in ATLAS or base_mat.startswith(("ad_", "af_ad_")) else metre_uvs(mesh)
+            vt = mesh.vt if base_mat in ATLAS or base_mat in ("veg_crowns", "veg_clusters", "veg_shrubs", "fence_wire", "bld_window") or \
+                base_mat.startswith(("ad_", "af_ad_")) else metre_uvs(mesh)
             for u, v in vt:
                 f.write(f"vt {u:.4f} {v:.4f}\n")
             f.write(f"usemtl {mat.split('#')[0]}\ns off\n")

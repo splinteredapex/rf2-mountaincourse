@@ -208,14 +208,96 @@ def scan(folder: Path):
         with f.open() as fh:
             for line in fh:
                 c = line[0]
-                if c == "o":
-                    cur = {"name": line.split()[1], "file": f.name, "material": "", "triangles": 0}
+                if c == "v" and line[1] == " " and cur is not None:
+                    q = line.split()
+                    x, y, z = float(q[1]), float(q[2]), float(q[3])
+                    b = cur["_box"]
+                    b[0], b[1], b[2] = min(b[0], x), min(b[1], y), min(b[2], z)
+                    b[3], b[4], b[5] = max(b[3], x), max(b[4], y), max(b[5], z)
+                elif c == "o":
+                    cur = {"name": line.split()[1], "file": f.name, "material": "", "triangles": 0,
+                           "_box": [1e12, 1e12, 1e12, -1e12, -1e12, -1e12]}
                     rows.append(cur)
                 elif c == "u" and cur is not None:
                     cur["material"] = line.split()[1]
                 elif c == "f" and cur is not None:
                     cur["triangles"] += line.count(" ") - 2
+    for r in rows:                      # centre (east, north) and radius of each object, for draw distances
+        b = r.pop("_box")
+        if b[0] > b[3]:
+            b = [0.0] * 6
+        r["east"], r["north"] = round((b[0] + b[3]) / 2, 1), round(-(b[2] + b[5]) / 2, 1)
+        r["radius_m"] = round(0.5 * ((b[3] - b[0]) ** 2 + (b[4] - b[1]) ** 2 + (b[5] - b[2]) ** 2) ** 0.5, 1)
     return rows
+
+
+# How far each kind of object is drawn, in metres from the car to the nearest part of the object
+# (the .scn LODOut is this plus the object's radius). Ground is always drawn. `performance.draw_m`
+# in config/track.yaml overrides any of these.
+DRAW_M = {"RoadPaint": 350, "Furniture": 400, "Shrubs": 450, "TreesNear": 350, "Rail": 600, "RaceDay": 700,
+          "Water": 1200, "Hedges": 900, "Walls": 1000, "SideRoads": 1000, "Markings": 350, "Roofs": 2000,
+          "Buildings": 2000, "Bridges": 2000, "Trees": 2200}
+DRAW_DEFAULT_M = 1500
+
+
+# Track detail setting (game menu: Low / Medium / High / Full) at which each kind first appears.
+# Written as VisGroups in the .scn: bit 1 = left out at Low, 2 = at Medium, 4 = at High
+# (unconfirmed in the game; the meaning is from the rFactor track documents). Only kinds the car
+# cannot touch are listed, so the detail setting never changes what the car hits.
+DETAIL = {"TreesNear": "full", "Shrubs": "high", "Rail": "high", "Furniture": "medium", "Water": "medium"}
+VIS = {"low": 0, "medium": 1, "high": 3, "full": 7}
+LEVELS = ("low", "medium", "high", "full")
+
+
+def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, budget: dict, every_m=250.0):
+    """What the game has to draw from each point of the lap with these draw distances, for a view
+    180 degrees wide (three screens): triangles and objects (one draw call each, more with shadows)
+    whose nearest part is in range and not behind the car. Worst point of each 5 km, by kind, at
+    Full detail, plus the worst point of the lap at each detail setting."""
+    import numpy as np
+    with (out / "centreline.csv").open() as f:
+        cl = np.array([(float(r["station_m"]), float(r["x_east"]), float(r["y_north"]), float(r["heading_deg"]))
+                       for r in csv.DictReader(f)])
+    step = max(1, int(every_m / max(cl[1, 0] - cl[0, 0], 1e-6)))
+    pts = cl[::step]
+    te, tn = np.gradient(cl[:, 1])[::step], np.gradient(cl[:, 2])[::step]
+    nr = np.hypot(te, tn)
+    te, tn = te / nr, tn / nr
+    kinds = sorted({r["name"].split("_")[0] for r in rows if r["kind"] not in ("gate", "light")})
+    tri = np.zeros((len(pts), len(kinds)))
+    obj = np.zeros((len(pts), len(kinds)))
+    for r in rows:
+        if r["kind"] in ("gate", "light"):
+            continue
+        kd = r["name"].split("_")[0]
+        de, dn = r["east"] - pts[:, 1], r["north"] - pts[:, 2]
+        lim = 13000.0 if r["kind"] == "ground" else float(draw_m.get(kd, default_m))
+        if r["kind"] == "ground" and kd != "Terrain":
+            lim = 4000.0                                  # beyond this the road and verges are hidden by the land
+        seen = (np.hypot(de, dn) - r["radius_m"] <= lim) & (de * te + dn * tn > -r["radius_m"])
+        tri[seen, kinds.index(kd)] += r["triangles"]
+        obj[seen, kinds.index(kd)] += 1
+    lines = ["from_km,to_km,worst_station_m,triangles,objects,average_triangles," + ",".join(kinds)]
+    for a in np.arange(0, cl[-1, 0], 5000.0):
+        sel = np.where((pts[:, 0] >= a) & (pts[:, 0] < a + 5000.0))[0]
+        if not len(sel):
+            continue
+        s_ = tri[sel].sum(axis=1)
+        w = sel[int(np.argmax(s_))]
+        lines.append(f"{a / 1000:.0f},{min(a + 5000, cl[-1, 0]) / 1000:.1f},{pts[w, 0]:.0f},{int(s_.max())},{int(obj[w].sum())},"
+                     f"{int(s_.mean())}," + ",".join(str(int(v)) for v in tri[w]))
+    lines.append("")
+    lines.append("detail,worst_station_m,triangles,objects,budget_triangles,budget_objects,within_budget")
+    summary = {}
+    for lv in LEVELS:
+        on = np.array([LEVELS.index(detail.get(k, "low")) <= LEVELS.index(lv) for k in kinds])
+        t_, o_ = tri[:, on].sum(axis=1), obj[:, on].sum(axis=1)
+        w = int(np.argmax(t_))
+        ok = t_.max() <= budget["triangles"] and o_.max() <= budget["objects"]
+        summary[lv] = (int(pts[w, 0]), int(t_.max()), int(o_.max()), bool(ok))
+        lines.append(f"{lv},{pts[w, 0]:.0f},{int(t_.max())},{int(o_.max())},{budget['triangles']},{budget['objects']},{'yes' if ok else 'NO'}")
+    (out / "draw_budget.csv").write_text("\n".join(lines) + "\n")
+    return summary
 
 
 def flags(name: str):
@@ -267,7 +349,8 @@ def main(section="lap", config=None):
         problems.append("missing StartLight object: a race will not start without it")
 
     with (out / "objects.csv").open("w", newline="") as f:
-        wr = csv.DictWriter(f, fieldnames=["name", "file", "kind", "material", "triangles", "collide", "drivable"])
+        wr = csv.DictWriter(f, fieldnames=["name", "file", "kind", "material", "triangles", "collide", "drivable",
+                                           "east", "north", "radius_m"])
         wr.writeheader()
         wr.writerows(rows)
 
@@ -278,7 +361,15 @@ def main(section="lap", config=None):
     lay_dir.mkdir(parents=True, exist_ok=True)
     lines = [SCN_HEADER.format(title=cfg["course"]["name"], venue=venue, layout=layout,
                                cx=float(first["x_east"]), cy=float(first["z_up"]) + 5.0, cz=float(first["y_north"]))]
-    lod = rf2.get("scenery_lod_out_m", 1500.0)
+    track_path = root / "config/track.yaml"
+    track = yaml.safe_load(track_path.read_text()) if track_path.exists() else {}
+    perf = track.get("performance") or {}
+    draw_m = {**DRAW_M, **(perf.get("draw_m") or {})}
+    detail = {**DETAIL, **(perf.get("detail") or {})}
+    budget = {"triangles": 1500000, "objects": 1200, **(perf.get("budget") or {})}
+    lod = float(perf.get("default_m", rf2.get("scenery_lod_out_m", DRAW_DEFAULT_M)))
+    if "tree_near_lod_out_m" in rf2 and "TreesNear" not in (perf.get("draw_m") or {}):
+        draw_m["TreesNear"] = rf2["tree_near_lod_out_m"]
     for r in rows:
         n, gmt = r["name"], r["name"] + ".gmt"
         coll, hat = str(r["collide"]), str(r["drivable"])
@@ -290,11 +381,15 @@ def main(section="lap", config=None):
         elif r["kind"] == "ground":
             lines.append(f"Instance={n}\n{{\n  MeshFile={gmt} CollTarget={coll} HATTarget={hat}\n}}\n")
         else:
-            lines.append(f"Instance={n}\n{{\n  MeshFile={gmt} CollTarget={coll} HATTarget={hat} "
-                         f"LODIn=(0.0) LODOut=({lod:.1f})\n}}\n")
+            lod_ = float(draw_m.get(n.split("_")[0], lod)) + float(r["radius_m"])
+            vis = VIS[detail.get(n.split("_")[0], "low")] if r["kind"] == "visual" else 0
+            vis = f"  VisGroups=({vis})\n" if vis else ""
+            lines.append(f"Instance={n}\n{{\n{vis}  MeshFile={gmt} CollTarget={coll} HATTarget={hat} "
+                         f"LODIn=(0.0) LODOut=({lod_:.1f})\n}}\n")
     (lay_dir / f"{layout}.scn").write_text("\n".join(lines), newline="\r\n")
-    track_path = root / "config/track.yaml"
-    track = yaml.safe_load(track_path.read_text()) if track_path.exists() else {}
+    for lv, (s_w, t_w, o_w, ok) in draw_budget(rows, out, draw_m, lod, detail, budget).items():
+        print(f"draw budget, {lv:6s} detail: worst point {s_w:6d} m, {t_w:9,} triangles, {o_w:5,} objects in a 180 degree view"
+              + ("" if ok else "   OVER BUDGET"))
     (lay_dir / f"{layout}.gdb").write_text(gdb_text(layout, venue, cfg, track, info), newline="\r\n")
     (lay_dir / f"{layout}.wet").write_text(wet_text(track), newline="\r\n")
     presets = {str(v) for v in (track.get("real_road", {}).get("presets") or {}).values() if str(v).lower() != "natural"}
