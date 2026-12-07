@@ -120,7 +120,8 @@ def measured_width(st, width, road, path: Path, to_new=None, period=None):
 
 
 EVENT_SIGN = {"bump": 1.0, "crest": 1.0, "blind_crest": 1.0, "jump": 1.0, "compression": -1.0, "dip": -1.0}
-EVENT_SURFACE = {"bumpy_section": "tarmac_bumpy", "high_grip_surface": "tarmac_highgrip"}
+EVENT_SURFACE = {"bumpy_section": "tarmac_bumpy", "high_grip_surface": "tarmac_highgrip",
+                 "damp_patch": "tarmac_shaded"}        # "normally damp under the trees"
 
 
 def road_events(s_map, path: Path, ecfg: dict, to_new=None):
@@ -135,10 +136,15 @@ def road_events(s_map, path: Path, ecfg: dict, to_new=None):
     surface = np.full(len(s_map), "", dtype=object)
     n = 0
     paths = [p_ for p_ in (path if isinstance(path, (list, tuple)) else [path]) if p_.exists()]
-    rows = {}                      # a later file replaces rows of an earlier one that name the same corner
-    for p_ in paths:
-        for k, r in enumerate(csv.DictReader(p_.open())):
-            rows[r.get("corner") or f"{p_.name}:{k}"] = r
+    rows = []                      # a later file replaces an earlier file's rows for the same corner:
+    for k, p_ in enumerate(paths):  # height for height, and the same kind of event for any other
+        fresh = list(csv.DictReader(p_.open()))
+        for r in fresh:
+            rows = [(k0, r0) for k0, r0 in rows if not (
+                k0 < k and r0.get("corner") and r0.get("corner") == r.get("corner") and (
+                    r0["event"] == r["event"] or (r0["event"] in EVENT_SIGN and r["event"] in EVENT_SIGN)))]
+        rows += [(k, r) for r in fresh]
+    rows = dict(enumerate(r for _, r in rows))
     for r in rows.values():
         a, b = float(r["station_from_m"]), float(r["station_to_m"])
         if to_new is not None:
@@ -494,8 +500,11 @@ def build(section_name: str, config=None):
     shaded_m = 0.0
     if shade_cfg.get("enabled") and canopy_path.exists():
         shaded = shaded_road(pe, pn, -tn, te, width / 2.0, road["station_step_m"], canopy_path, shade_cfg)
-        shaded &= road_surface == ""                       # a stretch named by a road event keeps that surface
+        both = shaded & (road_surface == "tarmac_bumpy")   # bumpy and under trees: a surface with both
+        road_surface[both] = "tarmac_bshade"
+        shaded &= road_surface == ""                       # any other stretch named by a road event keeps that surface
         road_surface[shaded] = "tarmac_shaded"
+        shaded |= both
         shaded_m = float(shaded[core].sum() * road["station_step_m"])
 
     # Curvature check: the corridor ribbon folds over itself inside bends tighter than its width.
@@ -549,7 +558,12 @@ def build(section_name: str, config=None):
     # on top of the crown (config/track.yaml camber.overrides; stations on the reference trace).
     tilt = np.zeros(nst)
     cam = track.get("camber", {})
-    for c_ in cam.get("overrides", []):
+    cam_rows = list(cam.get("overrides", []))
+    for p_ in (work / "data/road_events.csv", work / "data/pace_events.csv"):     # film rows marked adverse_camber
+        if p_.exists() and cam:
+            cam_rows += [{"from_m": float(r_["station_from_m"]), "to_m": float(r_["station_to_m"])}
+                         for r_ in csv.DictReader(p_.open()) if r_["event"] == "adverse_camber"]
+    for c_ in cam_rows:
         a_, b_ = c_["from_m"], c_["to_m"]
         if to_new is not None:
             a_, b_ = float(to_new(a_)[0]), float(to_new(b_)[0])

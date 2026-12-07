@@ -47,6 +47,7 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 5910,5930,L,marshal_post,3.0,2.2,single,1,low,,marshals; in-car lap dense sheet; offset/height by type rule
 6000,6950,B,house,,,intermittent,0,med,,"Crosby approach: cottages (white cottage left at 6.3 km), hedges between"
 6800,6950,R,stone_wall,,1.2,continuous,0,med,,slate stone wall on the right
+6950,7100,L,rendered_wall,0.2,1.0,continuous,0,low,,long white-painted wall flush with the road; raised trailing-camera film; offset judged against the lane width
 7100,7750,B,house,,,continuous,0,high,,Crosby village: semi-detached houses with low front walls
 7100,7750,B,kerb_footpath,,,continuous,0,high,,footpaths both sides
 7450,7500,L,junction,,,single,0,med,,side road with white gate posts
@@ -61,9 +62,11 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 9250,9350,R,banner,0.3,1.0,continuous,1,med,,advertising boards on the right
 9450,9500,L,temp_barrier,0.5,1.0,single,1,med,,red barrier on the left
 9700,10100,B,trees_dense,,,continuous,0,med,,tall trees both sides
+9750,9900,L,hedge,0.3,1.2,continuous,0,low,,clipped hedge right at the edge; raised trailing-camera film; offset judged against the lane width
 10050,10650,L,stone_wall,,1.0,continuous,0,high,,slate dry-stone wall tight to the road edge
 10050,10650,R,hedge,,2.0,continuous,0,med,,hedge
 10390,10450,R,temp_barrier,0.5,1.0,continuous,1,med,,red-white barrier; in-car lap dense sheet; offset/height by type rule
+10400,10600,L,stone_wall,0.3,0.8,continuous,0,low,,stone-faced bank with low wall at the edge (Greeba); raised trailing-camera film; offset judged against the lane width
 10700,10900,L,house,,,single,0,low,,house and wall on the left
 11000,11150,L,building_frontage,,,single,0,med,,stone farm building with slate wall on the left
 11050,11070,L,marshal_post,3.0,2.2,single,1,low,,marshals; in-car lap dense sheet; offset/height by type rule
@@ -172,6 +175,7 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 32130,32210,L,spectator_fence,2.0,1.2,continuous,1,med,,spectators on verge; in-car lap dense sheet; offset/height by type rule
 32250,32300,B,bridge_parapet,,,single,0,med,,Sulby Bridge
 32420,32500,R,spectator_fence,2.0,1.2,continuous,1,med,,crowd; in-car lap dense sheet; offset/height by type rule
+32500,32700,L,air_fence,1.0,1.6,continuous,1,low,,blue sponsor air fence (Sulby Bridge); raised trailing-camera film; offset judged against the lane width
 32700,32750,R,phone_box,,,single,0,low,,red box on the right
 33050,33150,R,temp_barrier,0.5,1.0,single,1,med,,red and white barrier
 33060,33080,R,marshal_post,3.0,2.2,single,1,low,,marshal; in-car lap dense sheet; offset/height by type rule
@@ -186,6 +190,7 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 35750,35950,R,spectator_fence,2.0,1.2,continuous,1,med,,long crowd fence; in-car lap dense sheet; offset/height by type rule
 36050,36950,L,stone_wall,,1.2,continuous,0,med,,stone wall
 36050,36950,R,hedge,,,continuous,0,med,,"hedges and trees, high wall at 36.7 km"
+36700,36850,L,stone_wall,0.3,0.9,continuous,0,low,,"low stone wall at the edge, spectators behind; raised trailing-camera film; offset judged against the lane width"
 37050,37550,B,stone_wall,,1.5,continuous,0,med,,Ramsey outskirts: walls both sides
 37250,37350,L,spectator_fence,2.0,1.2,single,1,med,,crowd fencing
 37650,37950,L,house,,,continuous,0,med,,houses with fences and walls
@@ -193,6 +198,7 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 37810,37910,L,spectator_fence,2.0,1.2,continuous,1,med,,crowd (Ramsey); in-car lap dense sheet; offset/height by type rule
 38100,38350,B,building_frontage,,,continuous,0,high,,"Parliament Square: shops and houses, kerbs and footpaths"
 38120,38220,L,spectator_fence,2.0,1.2,continuous,1,med,,crowd (Ramsey); in-car lap dense sheet; offset/height by type rule
+38150,38300,L,temp_barrier,0.5,1.0,continuous,1,low,,yellow crowd barriers (Parliament Square); raised trailing-camera film; offset judged against the lane width
 38250,38350,B,banner,0.3,1.0,single,1,high,,sponsor footbridge over the road
 38270,38390,B,temp_barrier,0.5,1.0,continuous,1,med,,"red-white barriers, crowd both sides (Parliament Square); in-car lap dense sheet; offset/height by type rule"
 38450,38750,B,house,,,continuous,0,med,,May Hill: houses and walls
@@ -227,6 +233,7 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 42700,44900,L,earth_bank,,3.0,continuous,0,high,,in-car lap: steep grass hillside rising from the road edge
 42700,44900,R,fence_wire,,1.2,continuous,0,high,,post and wire fence along the drop side
 42955,42965,L,marshal_post,3.0,2.2,single,1,low,,"scaffold marshal post, red flag; in-car lap dense sheet; offset/height by type rule"
+43400,43600,B,railings,0.8,1.0,continuous,0,low,,white-painted fencing both sides; raised trailing-camera film; offset judged against the lane width
 45050,46050,B,gorse_moor,,,continuous,0,high,,open moor with a stream ditch
 45350,45450,B,straw_bales,0.5,0.9,intermittent,1,med,,bales and air fence both sides on the bend
 45612,45628,R,marshal_post,3.0,2.2,single,1,low,,marshal hut; in-car lap dense sheet; offset/height by type rule
@@ -274,24 +281,26 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 53450,53950,L,stone_wall,,1.0,intermittent,0,med,,"dry-stone wall beyond a fence, marker posts"
 53730,53850,B,temp_barrier,0.5,1.0,continuous,1,med,,"red-white barriers, crowd; in-car lap dense sheet; offset/height by type rule"
 53750,53850,R,air_fence,1.0,1.6,continuous,1,high,,"red and white air fence, cars parked above (Keppel Gate area)"
+53900,54100,L,rock_cutting,0.5,3.0,continuous,0,low,,rock cutting at the edge (Keppel Gate area); raised trailing-camera film; offset judged against the lane width
 54050,54150,R,fence_wire,,,continuous,0,med,,"fence, sea view"
 54070,54090,R,marshal_post,3.0,2.2,single,1,low,,"marshal car, red arrow board; in-car lap dense sheet; offset/height by type rule"
 54170,54250,B,spectator_fence,2.0,1.2,continuous,1,med,,"crowd L, marshals R; in-car lap dense sheet; offset/height by type rule"
 54250,54350,L,earth_bank,,2.0,continuous,0,med,,grass and heather bank
-54450,54750,L,gorse_moor,,,continuous,0,med,,heather moor (Kate's Cottage descent)
-54450,54750,R,grass_field,,,continuous,0,med,,"fields, low hedge bank"
-54520,54680,L,spectator_fence,2.0,1.2,continuous,1,med,,crowd; in-car lap dense sheet; offset/height by type rule
-54780,54900,R,spectator_fence,2.0,1.2,continuous,1,med,,crowd at hotel (Creg-ny-Baa); in-car lap dense sheet; offset/height by type rule
-54790,54890,L,temp_barrier,0.5,1.0,continuous,1,med,,white padded barrier (Creg-ny-Baa); in-car lap dense sheet; offset/height by type rule
-54850,55150,B,pub_or_shop,,,single,0,high,,"Creg-ny-Baa: white hotel, crowds"
-54910,54990,L,air_fence,1.0,1.6,continuous,1,med,,sponsor air fence below scaffold grandstand; in-car lap dense sheet; offset/height by type rule
-54910,54990,L,spectator_fence,2.0,1.2,continuous,1,med,,scaffold grandstand; in-car lap dense sheet; offset/height by type rule
-55050,55150,R,air_fence,1.0,1.6,continuous,1,high,,air fence and bales on the corner
-55100,55300,L,spectator_fence,2.0,1.2,continuous,1,med,,crowd; in-car lap dense sheet; offset/height by type rule
-55250,55550,B,earth_bank,,1.5,continuous,0,med,,"Brandish descent: grass banks, hedges"
-55650,56950,B,grass_field,,,continuous,0,med,,"open fields, grass verges, low hedges"
-56290,56390,L,temp_barrier,0.5,1.0,continuous,1,med,,white barrier on outside (Brandish); in-car lap dense sheet; offset/height by type rule
-56450,56750,L,air_fence,1.0,1.6,intermittent,1,med,,air fence and bales
+54530,54960,L,gorse_moor,,,continuous,0,med,,"heather moor (Kate's Cottage descent); re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
+54530,54960,R,grass_field,,,continuous,0,med,,"fields, low hedge bank; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
+54630,54860,L,spectator_fence,2.0,1.2,continuous,1,med,,"crowd; in-car lap dense sheet; offset/height by type rule; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
+55000,55170,R,spectator_fence,2.0,1.2,continuous,1,med,,"crowd at hotel (Creg-ny-Baa); in-car lap dense sheet; offset/height by type rule; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
+55020,55160,L,temp_barrier,0.5,1.0,continuous,1,med,,"white padded barrier (Creg-ny-Baa); in-car lap dense sheet; offset/height by type rule; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
+55100,55500,B,pub_or_shop,,,single,0,high,,"Creg-ny-Baa: white hotel, crowds; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
+55190,55300,L,air_fence,1.0,1.6,continuous,1,med,,"sponsor air fence below scaffold grandstand; in-car lap dense sheet; offset/height by type rule; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
+55190,55300,L,spectator_fence,2.0,1.2,continuous,1,med,,"scaffold grandstand; in-car lap dense sheet; offset/height by type rule; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
+55390,55500,R,air_fence,1.0,1.6,continuous,1,high,,"air fence and bales on the corner; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
+55460,55620,L,spectator_fence,2.0,1.2,continuous,1,med,,"crowd; in-car lap dense sheet; offset/height by type rule; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
+55580,55820,B,earth_bank,,1.5,continuous,0,med,,"Brandish descent: grass banks, hedges; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
+55900,56950,B,grass_field,,,continuous,0,med,,"open fields, grass verges, low hedges; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
+56420,56500,L,temp_barrier,0.5,1.0,continuous,1,med,,"white barrier on outside (Brandish); in-car lap dense sheet; offset/height by type rule; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
+56550,56790,L,air_fence,1.0,1.6,intermittent,1,med,,"air fence and bales; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
+56750,56870,R,stone_wall,0.3,1.2,continuous,0,low,,"stone wall at the edge; raised trailing-camera film; offset judged against the lane width; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
 57050,57130,R,spectator_fence,2.0,1.2,continuous,1,med,,crowd behind wall; in-car lap dense sheet; offset/height by type rule
 57140,57260,L,spectator_fence,2.0,1.2,continuous,1,med,,large crowd (Hillberry); in-car lap dense sheet; offset/height by type rule
 57250,57950,B,trees_sparse,,,continuous,0,med,,"Hillberry: trees, crowds on banks in race trim"
