@@ -38,7 +38,7 @@ COLOURS = {  # preview colours; real materials and TDF surface types are set in 
     "wall_house": [0.86, 0.82, 0.74], "wall_industrial": [0.62, 0.64, 0.66], "wall_brick": [0.62, 0.38, 0.30],
     "roof_slate": [0.28, 0.30, 0.34], "roof_flat": [0.42, 0.42, 0.42], "stone_wall": [0.58, 0.55, 0.50],
     "bank": [0.30, 0.42, 0.20], "straw": [0.85, 0.74, 0.40], "air_fence": [0.80, 0.12, 0.10],
-    "barrier_red_white": [0.90, 0.35, 0.30], "banner": [0.95, 0.80, 0.10], "fence_mesh": [0.60, 0.62, 0.64], "hedge": [0.18, 0.33, 0.14], "fence": [0.45, 0.36, 0.26], "tree_trunk": [0.32, 0.24, 0.16],
+    "barrier_red_white": [0.90, 0.35, 0.30], "banner": [0.95, 0.80, 0.10], "fence_mesh": [0.60, 0.62, 0.64], "marshal_hut": [0.25, 0.40, 0.30], "hedge": [0.18, 0.33, 0.14], "fence": [0.45, 0.36, 0.26], "tree_trunk": [0.32, 0.24, 0.16],
     "tree_crown": [0.17, 0.32, 0.13], "metal": [0.55, 0.57, 0.60], "sign": [0.15, 0.30, 0.60],
     "signal": [0.12, 0.12, 0.12], "post_red": [0.75, 0.10, 0.08], "paint_white": [0.92, 0.92, 0.88],
 }
@@ -67,7 +67,8 @@ ROADSIDE = {"stone_wall": ("stone_wall", 1.2, 0.5), "rendered_wall": ("wall_hous
 # race-day items from the same log: feature -> material, height, width, distance beyond the road edge
 RACE_DAY = {"straw_bales": ("straw", 0.9, 0.5, 0.6), "air_fence": ("air_fence", 1.2, 0.8, 0.7),
             "temp_barrier": ("barrier_red_white", 1.0, 0.4, 0.6), "banner": ("banner", 1.0, 0.05, 0.9),
-            "spectator_fence": ("fence_mesh", 1.8, 0.05, 2.5)}
+            "spectator_fence": ("fence_mesh", 1.8, 0.05, 2.5), "marshal_post": ("marshal_hut", 2.2, 2.0, 2.5)}
+SINGLE_LENGTH_M = {"marshal_post": 2.5}     # length of a one-off item; others default to 12 m
 WALL_LIKE = {"wall": ("stone_wall", 1.2, 0.35), "retaining_wall": ("stone_wall", 1.0, 0.4),
              "hedge": ("hedge", 1.7, 0.9), "fence": ("fence", 1.2, 0.06), "guard_rail": ("metal", 0.75, 0.08),
              "city_wall": ("stone_wall", 2.5, 0.6)}
@@ -160,6 +161,9 @@ class Mesh:
 
     def face(self, pts, normal=None):
         pts = [np.asarray(p, float) for p in pts]
+        if np.linalg.norm(np.cross(pts[1] - pts[0], pts[2] - pts[0])) < 1e-6 and \
+                (len(pts) == 3 or np.linalg.norm(np.cross(pts[2] - pts[0], pts[3] - pts[0])) < 1e-6):
+            return                                      # no area: nothing to draw
         if normal is not None:
             nrm = np.cross(pts[1] - pts[0], pts[2] - pts[0])
             if len(pts) == 4:
@@ -648,6 +652,10 @@ class Scenery:
                 # Race-day furniture stands in front of whatever lines the road, and across side-road
                 # mouths. It goes in its own "RaceDay" objects so the layer can be left out of the game.
                 mat, h, w, out = race
+                if r["offset_m"]:
+                    out = float(r["offset_m"])               # distance beyond the road edge, from the log
+                if r["height_m"]:
+                    h = float(r["height_m"])
                 for col, side in ((0, 1.0), (1, -1.0)):
                     if r["side"] not in ("B", "L" if col == 0 else "R"):
                         continue
@@ -659,9 +667,9 @@ class Scenery:
                         on &= (along % 50.0) < 20.0                    # 20 m placed, 30 m clear
                     elif r["continuity"] == "single":
                         mid = (self.st[on][0] + self.st[on][-1]) / 2 if on.any() else 0.0
-                        on &= np.abs(self.st - mid) <= 6.0
+                        on &= np.abs(self.st - mid) <= SINGLE_LENGTH_M.get(r["feature"], 12.0) / 2
                     for run in _runs(on):
-                        k = run[::every]
+                        k = run[::every] if len(run) > 2 * every else run[[0, -1]]
                         if len(k) < 2:
                             continue
                         o = self.half[k] + out + w / 2

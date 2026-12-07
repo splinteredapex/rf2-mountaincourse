@@ -97,6 +97,12 @@ def measured_width(st, width, road, path: Path, to_new=None, period=None):
         return width, 0
     ms = np.array(sorted(best), float)
     mw = np.array([np.mean(best[k]) for k in sorted(best)])
+    # Single frames scatter by a metre or more, so each measurement is averaged with its neighbours
+    # (road.width_average_m either way) before it is used.
+    span = road.get("width_average_m", 0.0)
+    if span:
+        k_ = np.exp(-0.5 * ((ms[:, None] - ms[None, :]) / span) ** 2)
+        mw = (k_ * mw[None, :]).sum(axis=1) / k_.sum(axis=1)
     dm = mw - np.interp(ms, st, width, period=period)          # measured minus class width, at each measurement
     if period:
         ms, dm = np.r_[ms - period, ms, ms + period], np.r_[dm, dm, dm]
