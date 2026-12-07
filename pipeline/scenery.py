@@ -28,6 +28,7 @@ from shapely import wkb
 from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
 from shapely.ops import unary_union
 import vcol
+from trees import crown_cards, CLUSTER_CELL  # noqa: F401
 from styles import ATLAS, SPECIES, choose_species, rng_for, CELLS, Frame, atlas_colours, building_style, cell_uv, outline_with_breaks, roof_pieces
 from markings import GIVE_WAY_CLASSES, Paint
 
@@ -41,7 +42,7 @@ COLOURS = {  # preview colours; real materials and TDF surface types are set in 
     "wall_house": [0.86, 0.82, 0.74], "wall_industrial": [0.62, 0.64, 0.66], "wall_brick": [0.62, 0.38, 0.30],
     "roof_slate": [0.28, 0.30, 0.34], "roof_flat": [0.42, 0.42, 0.42], "stone_wall": [0.58, 0.55, 0.50],
     "bank": [0.30, 0.42, 0.20], "straw": [0.85, 0.74, 0.40], "air_fence": [0.80, 0.12, 0.10],
-    "barrier_red_white": [0.90, 0.35, 0.30], "banner": [0.95, 0.80, 0.10], "fence_mesh": [0.60, 0.62, 0.64], "marshal_hut": [0.25, 0.40, 0.30], "hedge": [0.18, 0.33, 0.14], "fence": [0.45, 0.36, 0.26], "tree_trunk": [0.32, 0.24, 0.16],
+    "barrier_red_white": [0.90, 0.35, 0.30], "banner": [0.95, 0.80, 0.10], "fence_mesh": [0.60, 0.62, 0.64], "marshal_hut": [0.25, 0.40, 0.30], "hedge": [0.18, 0.33, 0.14], "fence": [0.45, 0.36, 0.26], "fence_wire": [0.40, 0.33, 0.25], "tree_trunk": [0.32, 0.24, 0.16],
     "tree_crown": [0.17, 0.32, 0.13], "metal": [0.55, 0.57, 0.60], "sign": [0.15, 0.30, 0.60],
     "signal": [0.12, 0.12, 0.12], "post_red": [0.75, 0.10, 0.08], "paint_white": [0.92, 0.92, 0.88],
     "scoreboard": [0.10, 0.25, 0.14], "awning": [0.93, 0.93, 0.95],
@@ -69,7 +70,7 @@ SIDE_ROAD_WIDTH = {"motorway": 7.3, "trunk": 7.3, "primary": 7.0, "secondary": 6
 # roadside log (data/roadside_reference.csv, from the onboard footage): feature -> material, height, width
 ROADSIDE = {"stone_wall": ("stone_wall", 1.2, 0.5), "rendered_wall": ("wall_house", 1.5, 0.3),
             "bridge_parapet": ("stone_wall", 1.0, 0.5), "hedge": ("hedge", 1.8, 0.9), "hedge_bank": ("hedge", 1.5, 1.5),
-            "earth_bank": ("bank", 1.2, 2.0), "rock_cutting": ("rock", 3.0, 1.5), "fence_wire": ("fence", 1.1, 0.06)}
+            "earth_bank": ("bank", 1.2, 2.0), "rock_cutting": ("rock", 3.0, 1.5), "fence_wire": ("fence_wire", 1.1, 0.06)}
 # race-day items from the same log: feature -> material, height, width, distance beyond the road edge
 RACE_DAY = {"straw_bales": ("straw", 0.9, 0.5, 0.6), "air_fence": ("air_fence", 1.2, 0.8, 0.7),
             "temp_barrier": ("barrier_yellow", 1.1, 0.05, 0.6), "banner": ("banner", 1.0, 0.05, 0.9),
@@ -80,7 +81,7 @@ PANEL = dict(length_m=2.3, gap_m=0.04, height_m=1.1, clear_m=0.12, bars=7, tube_
 PANEL_FEATURES = ("temp_barrier", "spectator_fence")
 SINGLE_LENGTH_M = {"marshal_post": 2.5}     # length of a one-off item; others default to 12 m
 WALL_LIKE = {"wall": ("stone_wall", 1.2, 0.35), "retaining_wall": ("stone_wall", 1.0, 0.4),
-             "hedge": ("hedge", 1.7, 0.9), "fence": ("fence", 1.2, 0.06), "guard_rail": ("metal", 0.75, 0.08),
+             "hedge": ("hedge", 1.7, 0.9), "fence": ("fence_wire", 1.2, 0.06), "guard_rail": ("metal", 0.75, 0.08),
              "city_wall": ("stone_wall", 2.5, 0.6)}
 
 
@@ -938,7 +939,7 @@ class Scenery:
         nrm = np.c_[-t[:, 1], t[:, 0]] * (w / 2)
         L, R = d + nrm, d - nrm
         m = lay.mesh(kind or ("Walls" if mat != "hedge" else "Hedges"), mat, *d[len(d) // 2])
-        board = mat.startswith(("ad_", "af_ad_"))
+        board = mat.startswith(("ad_", "af_ad_")) or mat == "fence_wire"
         if board:   # printed boards: u = metres along the board from its start, v = 0 at ground, 1 at the top
             s_ = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
             vb = -0.2 / h
@@ -1210,6 +1211,17 @@ class Scenery:
                      np.array([*(p0 + p1), 0.0]), corners=False)
         leaf = sp["leaf"]
         cx, cy = x + lean[0], y + lean[1]
+        top = z + h
+        if shape != "palm" and self.c.get("leaf_cards", True):
+            # Alpha-tested leaf cards (pipeline/trees.py): crossed silhouettes always, surface clusters
+            # in "TreesNear" objects that the game drops beyond rf2.tree_near_lod_out_m (350 m).
+            if shape == "windswept":
+                top = cb + (top - cb) * 0.7
+            if shape == "umbrella":
+                cb = z + h * 0.6
+            crown_cards(lay.mesh("Trees", "veg_crowns", x, y), lay.mesh("TreesNear", "veg_clusters", x, y),
+                        P, rng, species or "sycamore", cx, cy, z, h, rad, cb, top)
+            return
 
         def ring(zr, r_, n, jit=0.18):
             aa = np.linspace(0, 2 * np.pi, n + 1)[:-1] + rng.uniform(0, 1)
@@ -1533,7 +1545,8 @@ def write_obj(path: Path, lay: Layer, colours: dict):
                 for (x, y, z), (r, g, b) in zip(mesh.v, col):
                     f.write(f"v {x:.3f} {z:.3f} {-y:.3f} {r:.3f} {g:.3f} {b:.3f}\n")
             base_mat = mat.split("#")[0]
-            vt = mesh.vt if base_mat in ATLAS or base_mat.startswith(("ad_", "af_ad_")) else metre_uvs(mesh)
+            vt = mesh.vt if base_mat in ATLAS or base_mat in ("veg_crowns", "veg_clusters", "fence_wire") or \
+                base_mat.startswith(("ad_", "af_ad_")) else metre_uvs(mesh)
             for u, v in vt:
                 f.write(f"vt {u:.4f} {v:.4f}\n")
             f.write(f"usemtl {mat.split('#')[0]}\ns off\n")
