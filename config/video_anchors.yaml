@@ -26,7 +26,13 @@ lap:
 # Note: the end card gives the official lap as 19:56.7, about 19 s more than the burned-in clock.
 # The clock is internally consistent with the footage, so it is used as the time base.
 
-spots: []
+spots:  # Lap 2 (edited: aerials, chase and bumper cam, no clock): only clearly recognised shots
+  - {id: lap2_grandstand_aerial, part: part_04, from_t: 365, to_t: 385, at: Start line, side: B, note: aerial, cemetery left, paddock right}
+  - {id: lap2_quarterbridge_aerial, part: part_04, from_t: 405, to_t: 422, at: Quarterbridge, side: B, note: aerial of roundabout, red-white barriers}
+  - {id: lap2_braddan_aerial, part: part_04, from_t: 425, to_t: 436, at: Braddan Bridge, side: B, note: aerial, likely Braddan}
+  - {id: lap2_parliament_sq, part: part_05, from_t: 510, to_t: 535, at: Parliament Square, side: B, note: chase cam, crowd and bales}
+  - {id: lap2_finish_aerial, part: part_06, from_t: 405, to_t: 418, at: Finish line, side: B, note: aerial of grandstand and paddock}
+  - {id: lap2_hairpin, part: part_05, from_t: 585, to_t: 600, at: Ramsey Hairpin, side: B, note: trackside, stone wall on outside}
 
 # In-car lap (extra feature, Lap 1 06/06/2011, uncut, no timer): part_02 5:32 to part_04 5:33.
 # Same lap as the edited film; its anchors are the film's lap-clock anchors scaled to this run's length

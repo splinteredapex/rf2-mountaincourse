@@ -78,3 +78,10 @@ Race-only rows were logged from the in-car lap every ~150 m (149 rows). Offsets 
 because the dash camera can't measure them: barriers and bales 0.5 m from the edge (0.9-1.0 m high),
 air fences 1.0 m (1.6 m), banners 0.3 m (1.0 m), spectator fences 2.0 m (1.2 m), marshal posts 3.0 m (2.2 m).
 Placement is ±100-300 m between anchors; red-white padded poles are logged as single straw_bales.
+
+### Whole film, parts 00-07 (final)
+- part_00 3:20 - part_02 3:00: timed roof/dash lap (clock OCR, 9 anchors) -> placed.
+- part_02 5:32 - part_04 5:33: uncut in-car lap (interior cam, no clock, 7 anchors) -> placed; source of the dense race-day log.
+- part_04 5:40 - part_06 7:00: "Lap 2" (20:29), edited aerials, chase and bumper cam, no clock. Only 6 clearly recognised
+  shots are pinned as spots (grandstand, Quarterbridge, Braddan, Parliament Square, Ramsey Hairpin, finish aerial).
+- part_06 7:10 - 9:10: driver-facing in-car interview (no road). part_06 9:20 - part_07 end: "About the Car" (no road).
