@@ -39,8 +39,9 @@ model race pace (low confidence). Frames outside every run and spot (titles, cro
 - `data/corner_notes.csv`: corner and section notes from the commentary, paraphrased, with station.
   The raw transcript stays in `work/` (it is the rider's words).
 
-The build reads it through `features_at(station_m, side)`; race-only items (bales, air fences,
-marshal posts, banners) are excluded unless asked for.
+The build reads it through `features_at(station_m, side)`. The course is built in race trim, so
+race-day items (bales, air fences, barriers, banners, marshal posts) are included by default;
+`include_race_only=False` turns them off.
 
 ## The Subaru lap film (2011, Mark Higgins, 19:56.7)
 - The lap runs in real time through part_00 (from about 3:20) to part_02 (about 3:00), cut between
@@ -57,6 +58,10 @@ marshal posts, banners) are excluded unless asked for.
 Camera height from the car (WRX STI saloon roof 1.470 m + mount = 1.53 ± 0.06 m) gives the scale;
 the horizon row comes from road lines. Width = pixels x height / (row - horizon). Hand picks live
 in `data/road_picks.yaml`; output `data/road_width.csv` carries a 1-sigma error per value.
-Pilot result: lanes ±0.2 m, full road ±0.4 m. The error is mostly systematic (camera height, lens),
+Pilot result: lanes ±0.2 m, full road ±0.4 m. `video_measure.py auto` recognises roof-camera shots
+(their fixed bonnet and wiper band) and measures tarmac edge to edge on three rows; 23 frames pass.
+The roof camera only covers about 2.3-2.5, 4.6, 8.8-9.2 and 12.3-13.4 km, so that is where widths
+exist. The low dash camera can't be used: its height is unknown and its horizon sits so close to the
+measuring rows that a few pixels change the width by 10-30 %. The error is mostly systematic (camera height, lens),
 so more picks narrow the random part only. The build (`build_track.py`) uses measured widths with
 sd <= 0.5 m and eases back to `road.width_m` within 300 m of the last measurement.

@@ -19,7 +19,8 @@ braking) gives the shape of time-vs-distance between anchors, and each stretch i
 anchors. With anchors every few km that lands within roughly 20 to 60 m.
 
 The footage is a reference for observation only: nothing from it is copied into the track. Race footage
-is on closed roads, so bales, air fences, marshal posts and banners are logged with race_only=1.
+is on closed roads: bales, air fences, marshal posts and banners are logged with race_only=1 so they
+can be toggled, and the build includes them by default (the course is built in race trim).
 Work files go to work/video/ (git-ignored).
 """
 from __future__ import annotations
@@ -550,8 +551,9 @@ def check_reference(path: Path = REFERENCE) -> list[str]:
     return errs
 
 
-def features_at(station_m: float, side: str | None = None, include_race_only=False) -> pd.DataFrame:
-    """For the track build: what stands beside the road at a station."""
+def features_at(station_m: float, side: str | None = None, include_race_only=True) -> pd.DataFrame:
+    """For the track build: what stands beside the road at a station. The course is built in race
+    trim, so race-day items (bales, air fences, barriers, banners) are included unless turned off."""
     df = pd.read_csv(REFERENCE)
     m = (df.station_from_m <= station_m) & (df.station_to_m >= station_m)
     if side:

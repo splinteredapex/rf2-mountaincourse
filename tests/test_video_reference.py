@@ -99,4 +99,4 @@ def test_build_uses_measured_width(tmp_path):
     ]).to_csv(p, index=False)
     road = {"width_m": 7.0, "max_width_sd_m": 0.5, "width_fade_m": 300}
     w = 2 * bt.road_half_width(np.array([0.0, 1000, 1500, 2000, 2150, 3000]), road, p)
-    assert np.allclose(w, [7.0, 6.0, 6.2, 6.4, 6.7, 7.0])
+    assert np.allclose(w, [7.0, 6.0, 7.0, 6.4, 6.7, 7.0])   # 1500 m is 500 m from any measurement: default

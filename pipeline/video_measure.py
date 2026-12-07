@@ -1,6 +1,7 @@
 """Measure road and roadside dimensions from fixed onboard cameras, scaled by the car itself.
 
-    python pipeline/video_measure.py            # data/road_picks.yaml -> data/road_width.csv
+    python pipeline/video_measure.py            # data/road_picks.yaml (+ road_width_auto.csv) -> data/road_width.csv
+    python pipeline/video_measure.py auto       # roof-camera frames -> data/road_width_auto.csv
 
 Method (flat-road pinhole model)
 --------------------------------
@@ -94,6 +95,80 @@ def measure_pick(p: dict, horizon: tuple[float, float], n=4000, rng=None) -> dic
     return out
 
 
+AUTO = ROOT / "data" / "road_width_auto.csv"
+AUTO_ROWS = (290, 310, 330)
+
+
+def tarmac_span(rgb: np.ndarray, row: int, centre: int = 640):
+    """Left and right tarmac edge on one image row, grown out from the car's centre line.
+    Tarmac = low saturation, mid brightness, not green; white paint counts as road.
+    Returns (left, right, clipped) or None when the centre is not on tarmac."""
+    band = rgb[row - 2:row + 3]
+    mx, mn = band.max(2), band.min(2)
+    sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0).mean(0)
+    v = mx.mean(0)
+    green = band[..., 1].mean(0) - 0.5 * (band[..., 0].mean(0) + band[..., 2].mean(0))
+    road = ((sat < 0.16) & (v > 0.18) & (v < 0.92) & (green < 0.04)) | ((v > 0.75) & (sat < 0.2))
+    road = np.convolve(road.astype(float), np.ones(7) / 7, "same") > 0.5
+    if road[centre - 20:centre + 20].mean() <= 0.5:
+        return None
+    left = centre
+    while left > 0 and road[max(0, left - 10):left].any():
+        left -= 1
+    right = centre
+    while right < len(road) - 1 and road[right:right + 10].any():
+        right += 1
+    return left, right, left <= 2 or right >= len(road) - 3
+
+
+def roof_scores(frames: pd.DataFrame, frames_dir: Path, ref_file: str) -> np.ndarray:
+    """How much each frame's lower band (wiper cowl and bonnet edge, fixed in the roof camera) looks
+    like the reference roof-camera frame: correlation, 1 = same camera."""
+    from PIL import Image
+    def band(f):
+        im = Image.open(frames_dir / f).convert("L").resize((160, 90))
+        return np.asarray(im, float)[55:75, 30:130].ravel()
+    ref = band(ref_file)
+    return np.array([np.corrcoef(band(f), ref)[0, 1] for f in frames.file])
+
+
+def auto_widths(frames_csv: Path, video_dir: Path, horizon=(122.0, 6.0), min_score=0.7,
+                exclude: set | None = None) -> pd.DataFrame:
+    """Measures tarmac width on every roof-camera frame (frames_csv needs part, t_s, station_m and a
+    'roof' similarity score). Keeps frames where at least two of three rows agree within 0.5 m."""
+    import subprocess, tempfile
+    from PIL import Image
+    cam = CAMERAS["roof"]
+    fr = pd.read_csv(frames_csv)
+    fr = fr[fr.roof >= min_score].sort_values("station_m")
+    out = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for k in fr.itertuples():
+            if exclude and (k.part, round(k.t_s, 2)) in exclude:
+                continue
+            png = Path(tmp) / "f.png"
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(k.t_s), "-i", str(video_dir / f"{k.part}.mp4"),
+                            "-frames:v", "1", str(png)], check=True)
+            rgb = np.asarray(Image.open(png).convert("RGB"), float) / 255
+            ws = []
+            for y in AUTO_ROWS:
+                sp = tarmac_span(rgb, y)
+                if sp and not sp[2]:
+                    ws.append(ground_width(sp[1] - sp[0], y, horizon[0], cam["height_m"]))
+            if len(ws) < 2 or np.ptp(ws) > 0.5:
+                continue
+            w = float(np.median(ws))
+            if not 4.5 <= w <= 9.6:
+                continue
+            rel = np.sqrt((cam["sd"] / cam["height_m"]) ** 2 + DISTORTION_SD ** 2
+                          + (horizon[1] / (np.mean(AUTO_ROWS) - horizon[0])) ** 2)
+            sd = float(np.hypot(w * rel, 0.1))
+            out.append({"station_m": round(k.station_m), "part": k.part, "t_s": k.t_s, "lap_s": round(k.lap_s, 1),
+                        "quantity": "road_width_m", "value_m": round(w, 2), "sd_m": round(sd, 2),
+                        "y_vp": horizon[0], "note": "auto: tarmac edge to edge, roof camera"})
+    return pd.DataFrame(out)
+
+
 def lap_to_station():
     import sys
     sys.path.insert(0, str(Path(__file__).parent))
@@ -106,6 +181,20 @@ def lap_to_station():
 
 
 def main():
+    import sys
+    if len(sys.argv) > 1 and sys.argv[1] == "auto":
+        work = ROOT / "work" / "video"
+        cfg = yaml.safe_load(PICKS.read_text())
+        excl = {(x["part"], round(float(x["t_s"]), 2)) for x in cfg.get("auto_exclude", [])}
+        fr = pd.read_csv(work / "frames_placed.csv").dropna(subset=["station_m"])
+        ref = cfg.get("roof_reference", {"part": "part_00", "t_s": 304.5})
+        ref_file = fr[(fr.part == ref["part"]) & ((fr.t_s - ref["t_s"]).abs() < 0.6)].file.iloc[0]
+        fr["roof"] = roof_scores(fr, work / "frames", ref_file)
+        fr.to_csv(work / "frames_roof.csv", index=False)
+        df = auto_widths(work / "frames_roof.csv", work, exclude=excl)
+        df.to_csv(AUTO, index=False)
+        print(f"{len(df)} automatic widths -> {AUTO}")
+        return
     cfg = yaml.safe_load(PICKS.read_text())
     f = lap_to_station()
     horizon = camera_horizon(cfg["picks"])
@@ -122,6 +211,8 @@ def main():
                          "lap_s": p.get("lap_s"), "quantity": name, "value_m": val[0], "sd_m": val[1],
                          "y_vp": m["y_vp"], "note": p.get("note", "")})
     df = pd.DataFrame(rows)
+    if AUTO.exists():
+        df = pd.concat([df, pd.read_csv(AUTO)], ignore_index=True).sort_values("station_m")
     df.to_csv(OUT, index=False)
     print(df.to_string(index=False))
 

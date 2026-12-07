@@ -38,6 +38,7 @@ road:
   width_m: 7.0                 # default where nothing is measured (data/road_width.csv overrides locally)
   max_width_sd_m: 0.5          # ignore measured widths less certain than this (1 sigma)
   width_fade_m: 300            # beyond the measured stretch the width eases back to width_m over this
+  width_median_m: 150          # measured widths are median-filtered over +/- this distance
   lateral_quads: 8             # mesh columns across the road (about 0.9 m each)
   station_step_m: 1.0          # mesh rows along the road
   crossfall: 0.025             # 2.5 % fall from the crown to each edge

@@ -1,4 +1,6 @@
 # Hand picks on roof-camera frames (1280x720), read off a pixel grid. See pipeline/video_measure.py.
+# roof_reference: a frame known to be from the roof camera, used to recognise its other shots
+roof_reference: {part: part_00, t_s: 304.5}
 # lines: two road lines that meet at the horizon; row: image row the x positions are read on.
 # Station comes from lap_s through config/video_anchors.yaml.
 picks:
@@ -19,3 +21,11 @@ picks:
     row_x: {centre: 780, right_edge_line: 1153}
     spans: {right_lane_m: [centre, right_edge_line]}
     note: near-straight before Ballacraine
+# Roof-camera frames the automatic pass must skip (checked by eye: wrong camera, footpath or wall counted as road)
+auto_exclude:
+  - {part: part_00, t_s: 212.5}
+  - {part: part_00, t_s: 229.5}
+  - {part: part_00, t_s: 237.5}
+  - {part: part_00, t_s: 247.5}
+  - {part: part_00, t_s: 301.5}
+  - {part: part_00, t_s: 455.5}

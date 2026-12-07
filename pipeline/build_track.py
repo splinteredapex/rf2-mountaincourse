@@ -122,7 +122,8 @@ def smoothstep(t):
 def road_half_width(st: np.ndarray, road: dict, path: Path) -> np.ndarray:
     """Half road width per station. Measured widths (road_width_m rows, or left + right lanes from
     the same frame) with sd <= road.max_width_sd_m are used where they exist; between measurements
-    the width is interpolated, and beyond them it eases back to road.width_m over width_fade_m."""
+    the width is interpolated, but more than width_fade_m from any measurement it eases back to
+    road.width_m, so long unmeasured gaps keep the default."""
     base = np.full(len(st), road["width_m"] / 2.0)
     if not path.exists():
         return base
@@ -140,9 +141,12 @@ def road_half_width(st: np.ndarray, road: dict, path: Path) -> np.ndarray:
     if m.empty:
         return base
     ms, mw = m.station_m.to_numpy(float), m.value_m.to_numpy(float) / 2.0
+    # Neighbouring frames scatter by more than the road really changes: median within +/- 150 m.
+    win = road.get("width_median_m", 150.0)
+    mw = np.array([np.median(mw[np.abs(ms - x) <= win]) for x in ms])
     fade = road.get("width_fade_m", 300.0)
     inside = np.interp(st, ms, mw)
-    d = np.where(st < ms[0], ms[0] - st, np.where(st > ms[-1], st - ms[-1], 0.0))
+    d = np.abs(st[:, None] - ms[None, :]).min(axis=1)   # to the nearest measurement: no guessing across gaps
     k = np.clip(d / fade, 0.0, 1.0)
     return inside * (1 - k) + base * k
 
