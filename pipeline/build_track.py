@@ -76,6 +76,43 @@ def road_width(st, s_all, cls_all, road):
     return gaussian_filter1d(w, sigma, mode="nearest")
 
 
+def measured_width(st, width, road, path: Path, to_new=None, period=None):
+    """Blend measured road widths (data/road_width.csv, from the onboard footage) into the width per
+    station. A measurement holds at its station; between two measurements less than twice
+    road.width_fade_m apart the width runs from one to the other, and otherwise it eases back to the
+    width by road class over width_fade_m. Rows less certain than road.max_width_sd_m are ignored.
+    Measurements are taken between the edge lines, so road.measured_width_margin_m is added."""
+    if not path.exists():
+        return width, 0
+    best = {}
+    for r in csv.DictReader(path.open()):
+        if r["quantity"] != "road_width_m" or float(r["sd_m"] or 9) > road.get("max_width_sd_m", 0.5):
+            continue
+        s_ = float(r["station_m"])
+        if to_new is not None:
+            s_ = float(to_new(s_)[0])
+        if np.isfinite(s_):
+            best.setdefault(round(s_), []).append(float(r["value_m"]) + road.get("measured_width_margin_m", 0.0))
+    if not best:
+        return width, 0
+    ms = np.array(sorted(best), float)
+    mw = np.array([np.mean(best[k]) for k in sorted(best)])
+    dm = mw - np.interp(ms, st, width, period=period)          # measured minus class width, at each measurement
+    if period:
+        ms, dm = np.r_[ms - period, ms, ms + period], np.r_[dm, dm, dm]
+    fade = road.get("width_fade_m", 300.0)
+    i = np.searchsorted(ms, st).clip(1, len(ms) - 1)
+    a, b = ms[i - 1], ms[i]
+    t = np.clip((st - a) / np.maximum(b - a, 1e-9), 0.0, 1.0)
+    across = dm[i - 1] * (1 - t) + dm[i] * t
+    dip = smoothstep((b - a) / 2 / fade) * np.sin(np.pi * t) ** 2
+    dip = np.where(b - a >= 2 * fade, smoothstep(np.minimum(st - a, b - st) / fade), dip)   # long gap: back to class width
+    out = (st < ms[0]) | (st > ms[-1])
+    dist = np.minimum(np.abs(st - ms[0]), np.abs(st - ms[-1]))
+    d = np.where(out, np.where(st < ms[0], dm[0], dm[-1]) * (1 - smoothstep(dist / fade)), across * (1 - dip))
+    return width + d, len(best)
+
+
 def resample(s, e, n, s0, s1, step, tolerance, min_radius=None):
     """Smooth spline through the map polyline, resampled every `step` metres."""
     pad = 150.0
@@ -273,6 +310,15 @@ def build(section_name: str, config=None):
     core = slice(pad, nst - pad)               # rows that are written; the rest is the lap wrapped round
     le, ln = -tn, te  # unit vector pointing left of travel
     width = road_width(s_map, s_all, cls_all, road)
+    # Files logged against an earlier trace of the course are moved onto this one (see restation.py).
+    from restation import reference
+    to_new = reference(cfg, root, work)
+    if closed:
+        w_core, n_widths = measured_width(s_map[core][:-1], width[core][:-1], road, work / "data/road_width.csv",
+                                          to_new, s_all[-1])
+        width = w_core[(np.arange(nst) - pad) % len(w_core)]
+    else:
+        width, n_widths = measured_width(s_map, width, road, work / "data/road_width.csv", to_new)
 
     dem = Dem(root / cfg["data"]["dem"], cfg["elevation"]["dem_smooth_px"], cfg["elevation"].get("ground_opening_px", 0))
 
@@ -389,6 +435,7 @@ def build(section_name: str, config=None):
         pit_rows = pit_shift > 0 if pit else None
         scn = Scenery(cfg, root, pe, pn, te, tn, half, st, pit_rows)
         scn.pit_side = 0 if pit_left else 1
+        scn.s_map, scn.to_new, scn.work = s_map, to_new, work
         scn.pavements()
         Z = Z + scn.kerb_raise(off2, h2, side)
 
@@ -647,7 +694,7 @@ def build(section_name: str, config=None):
         "corridor_squeezed_m": int(((fit_l < 0.98) | (fit_r < 0.98)).sum() * road["station_step_m"]),
         "height_source": "logged drives" if drive_cover > 0 else "open 30 m data",
         "drive_coverage_pct": round(100 * drive_cover, 1),
-        "closed_lap": closed, "loop_closure_mm_before_snap": round(closure_mm, 2),
+        "measured_widths_used": n_widths, "closed_lap": closed, "loop_closure_mm_before_snap": round(closure_mm, 2),
         "objects": len(obj.objects), "track_files": track_files,
         "pit": ({"side": "left" if pit_left else "right", "from_m": round(float(pit["start_m"]), 1),
                  "length_m": pit["length_m"], "width_m": pit["width_m"]} if pit else None),
@@ -741,6 +788,7 @@ def drive_delta(path: Path, st: np.ndarray, z_open: np.ndarray, ecfg: dict, reve
     reach = ecfg.get("drive_fade_m", 200.0)
     # inside a gap: no fade at either end, deepest in the middle, smooth throughout
     fade = 1 - smoothstep((b - a) / 2 / reach) * np.sin(np.pi * t) ** 2
+    fade = np.where(b - a >= 2 * reach, 1 - smoothstep(dist / reach), fade)    # long gap: fully back to open data
     fade = np.where(outside, 1 - smoothstep(dist / reach), fade)
     return np.where(covered, across, across * fade), float(covered.mean())
 

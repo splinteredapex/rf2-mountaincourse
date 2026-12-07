@@ -70,3 +70,23 @@ here, CC BY 4.0). When that file exists the scenery layer uses it instead of map
 
 Set `scenery.use_canopy: false` to go back to mapped trees only.
 
+
+## Roadside from the onboard film
+
+`data/roadside_reference.csv` (written by the video reference work) lists what stands beside the road by
+stretch and side: walls, hedge banks, earth banks, fences, and race-day items. Where the map and the
+canopy data leave a side of the road empty, the scenery layer draws the logged feature along the road
+just beyond the edge (beyond the pavement where there is one), at the logged height or a default. The log
+gives a stretch and a side, not a position, so these are placed by rule, not measured. Side-road mouths
+are left open.
+
+**Race-day items** (straw bales, air fences, red and white barriers, banners, spectator fences) are built
+by default, in front of the permanent roadside, as their own `RaceDay_*` objects. Set
+`scenery.race_day: false`, or leave the `RaceDay_*` instances out of the `.scn`, for the open-road look.
+
+`data/road_width.csv` holds road widths measured from the film; `build_track.py` uses each one at its
+station and eases back to the width by road class over `road.width_fade_m`.
+
+Both files are keyed to the first trace of the course (`data/centreline_v1.csv`, named in
+`data.station_reference`). `pipeline/restation.py` moves their stations onto the current line, so new
+versions of either file can be dropped in unchanged.

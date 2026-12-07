@@ -8,6 +8,7 @@ course:
 data:
   roads: data/raw/iom_segments.parquet
   dem: data/raw/Copernicus_DSM_COG_10_N54_00_W005_00_DEM.tif
+  station_reference: data/centreline_v1.csv   # the earlier trace that roadside_reference.csv and road_width.csv are keyed to
 
 route:
   closed: true
@@ -49,6 +50,9 @@ road:
     residential: 5.5
     service: 5.0
   width_blend_m: 60
+  max_width_sd_m: 0.5          # ignore measured widths (data/road_width.csv) less certain than this
+  width_fade_m: 300            # a measured width eases back to the class width over this distance
+  measured_width_margin_m: 0.5 # tarmac outside the edge lines, both sides together (assumed)
   min_radius_m: 9              # map junction corners are sharp vertices; open them to a drivable line
   lateral_quads: 4             # mesh columns across the road (about 1.8 m each)
   station_step_m: 1.0          # mesh rows along the road

@@ -1,0 +1,172 @@
+station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,confidence,video_t_s,notes
+0,600,B,building_frontage,,,intermittent,0,med,,"Glencrutchery Road: grandstand and timing buildings, start straight"
+0,600,B,banner,,,continuous,1,high,,sponsor boards along both sides of the start straight
+300,900,L,grass_field,,,continuous,0,med,,top of Bray Hill: open field / parking beyond a low wall
+500,1300,B,house,,,continuous,0,high,,Bray Hill: terraced and semi-detached houses both sides
+500,1300,B,kerb_footpath,,,continuous,0,high,,footpaths and kerbs both sides down Bray Hill
+500,1300,B,temp_barrier,,,intermittent,1,high,,red and white barriers at junctions and gardens
+1300,1950,L,stone_wall,,1.2,continuous,0,med,,Quarter Bridge Road: stone wall on the left
+1300,1950,R,house,,,intermittent,0,med,,houses and garden walls on the right
+1700,1750,R,post_box,,,single,0,low,,red post box or phone box on the right
+1950,2000,B,junction,,,single,0,high,,"Quarterbridge roundabout, houses and trees round it"
+2000,2600,L,stone_wall,,1.8,continuous,0,med,,"high stone wall with trees above, towards Braddan"
+2000,2600,R,trees_dense,,,continuous,0,med,,"tree-lined, grass verge and footpath on the right"
+2500,2700,B,junction,,,single,0,high,,"Braddan Bridge: church grounds, trees, left-right over the bridge"
+2700,3300,L,hedge_bank,,1.5,continuous,0,med,,"stone-faced hedge bank, straw bales on it in race trim"
+2700,3300,R,hedge_bank,,2.5,continuous,0,med,,tall dense hedge and trees
+2700,3300,L,straw_bales,,,intermittent,1,med,,bales on the left bank
+3400,3900,B,trees_dense,,,continuous,0,med,,"tall trees both sides, kerbs with black and white paint in places"
+3850,3950,B,temp_barrier,,,single,1,high,,Union Mills: red and white barriers at the bridge
+3950,4300,B,house,,,continuous,0,high,,"Union Mills village: houses both sides, footpaths"
+4250,4550,L,stone_wall,,1.0,continuous,0,med,,"low stone wall, green fence above"
+4250,4550,R,hedge,,2.0,continuous,0,med,,tall hedge
+4500,5000,R,grass_field,,,intermittent,0,low,,fields beyond hedge gaps
+4700,5900,B,hedge_bank,,1.5,continuous,0,med,,"Glen Vine: hedge banks both sides, trees overhang"
+5200,5300,B,road_sign,,,single,0,low,,double white centre lines
+5700,5950,R,telegraph_pole,,,intermittent,0,med,,poles on the right
+5900,6000,R,kerb_footpath,,,continuous,0,med,,footpath on the right
+6000,6950,B,house,,,intermittent,0,med,,"Crosby approach: cottages (white cottage left at 6.3 km), hedges between"
+6800,6950,R,stone_wall,,1.2,continuous,0,med,,slate stone wall on the right
+7100,7750,B,house,,,continuous,0,high,,Crosby village: semi-detached houses with low front walls
+7100,7750,B,kerb_footpath,,,continuous,0,high,,footpaths both sides
+7450,7500,L,junction,,,single,0,med,,side road with white gate posts
+7650,7750,L,banner,,,single,1,high,,sponsor banner and spectators by a white house
+7900,8300,L,earth_bank,,1.5,continuous,0,med,,"grassy bank, spectators on it in race trim"
+7900,8300,R,hedge,,2.0,continuous,0,med,,hedge with trees
+8500,9100,L,stone_wall,,0.8,continuous,0,med,,low stone wall topped by hedge
+8500,9100,R,hedge_bank,,1.5,continuous,0,med,,"hedge bank, trees overhanging both sides"
+9250,9350,R,banner,,,continuous,1,med,,advertising boards on the right
+9450,9500,L,temp_barrier,,,single,1,med,,red barrier on the left
+9700,10100,B,trees_dense,,,continuous,0,med,,tall trees both sides
+10050,10650,L,stone_wall,,1.0,continuous,0,high,,slate dry-stone wall tight to the road edge
+10050,10650,R,hedge,,2.0,continuous,0,med,,hedge
+10700,10900,L,house,,,single,0,low,,house and wall on the left
+11000,11150,L,building_frontage,,,single,0,med,,stone farm building with slate wall on the left
+11300,11900,R,hedge_bank,,1.5,continuous,0,med,,"hedge bank with field gate, trees"
+12000,12260,L,trees_sparse,,,continuous,0,low,,spectators under trees in race trim
+12260,12300,R,junction,,,single,0,high,,"Ballacraine: white hotel on the corner, crowds and sponsor barriers"
+12300,13050,L,stone_wall,,0.8,continuous,0,med,,"low wall with hedge, wooded valley"
+12300,13050,R,earth_bank,,3.0,continuous,0,med,,steep grass bank with trees
+12450,12500,R,temp_barrier,,,single,1,med,,red and white barrier
+13050,13500,L,earth_bank,,1.5,continuous,0,low,,grass bank
+13050,13150,R,rendered_wall,,0.8,continuous,0,med,,white-painted low wall
+13700,14100,B,trees_dense,,,continuous,0,med,,"Laurel Bank: wooded, steep banks, barriers in race trim"
+13700,14100,B,temp_barrier,,,intermittent,1,med,,red barriers
+14300,14900,B,trees_dense,,,continuous,0,high,,Glen Helen: dense woodland both sides
+14450,14550,R,building_frontage,,,single,0,med,,white buildings of the Glen Helen hotel
+15000,15150,L,grass_field,,,single,0,med,,field used for parking and tents in race trim
+15300,15950,L,stone_wall,,1.0,continuous,0,med,,wall with advertising boards in race trim (Creg Willeys climb)
+15300,16100,R,hedge_bank,,2.5,continuous,0,med,,"high hedge bank, trees"
+16300,17350,B,hedge_bank,,1.5,continuous,0,high,,"Cronk-y-Voddy: open, sod hedge banks both sides, fields beyond"
+16300,17350,B,telegraph_pole,,,intermittent,0,med,,poles along the straight
+17500,17900,R,earth_bank,,2.0,continuous,0,med,,"grass bank, spectators in race trim"
+17800,17900,B,road_sign,,,single,0,low,,double white lines
+18100,18700,B,hedge_bank,,1.0,continuous,0,med,,"open, low hedge banks, distant hills"
+18450,18550,R,banner,,,continuous,1,med,,sponsor boards
+18900,19550,B,trees_dense,,,continuous,0,med,,tree tunnel with hedge banks
+19700,20550,B,hedge_bank,,1.8,continuous,0,med,,"hedge banks with grass, trees"
+20500,20550,R,spectator_fence,,,single,1,low,,spectators on the bank
+20700,21550,B,hedge,,,continuous,0,med,,narrow road between hedgerows and fields
+20900,20950,L,rendered_wall,,1.2,single,0,high,,whitewashed wall on the left (Barregarrow area)
+21650,22350,R,stone_wall,,2.0,continuous,0,med,,"high stone wall, woodland"
+21650,22350,L,hedge,,,continuous,0,med,,hedges
+21900,21950,R,straw_bales,,,single,1,med,,bales
+22450,22800,L,house,,,intermittent,0,med,,bungalows with gardens before Kirk Michael
+22850,23950,B,house,,,continuous,0,high,,Kirk Michael village: houses both sides
+22850,23950,B,kerb_footpath,,,continuous,0,high,,"footpaths and kerbs, double yellow lines"
+22850,23950,B,temp_barrier,,,intermittent,1,high,,red and white barriers and bales
+24100,24350,R,gorse_moor,,1.5,continuous,0,med,,grass bank with gorse
+24600,25550,L,stone_wall,,1.8,continuous,0,med,,slate stone wall
+24600,25550,R,hedge,,,continuous,0,med,,hedges
+25700,26350,B,hedge,,,continuous,0,med,,"hedgerows and trees, fields beyond"
+26450,26550,R,house,,,intermittent,0,low,,houses
+26600,26700,B,trees_dense,,,continuous,0,med,,short tree tunnel
+26850,26950,L,house,,,single,0,med,,white house
+27050,27350,B,hedge_bank,,1.0,continuous,0,med,,"low hedge banks, open"
+27450,27900,B,house,,,continuous,0,high,,"Ballaugh village, the hump bridge with walls"
+27450,27900,L,temp_barrier,,,intermittent,1,med,,yellow barriers by the bridge
+28050,28400,B,hedge,,,continuous,0,med,,hedges with grass verge
+28450,29000,L,stone_wall,,1.0,continuous,0,med,,low stone walls and cottages
+28450,29000,R,trees_dense,,,continuous,0,med,,dense trees and hedge
+29050,29950,B,trees_dense,,,continuous,0,high,,tree tunnel (Quarry Bends area)
+29850,29950,L,kerb_footpath,,,continuous,0,med,,black and white painted kerb
+30050,30150,R,trees_dense,,,continuous,0,med,,"wooded hillside on the right, fields left"
+30250,30950,R,hedge_bank,,2.0,continuous,0,med,,high hedge bank
+30250,30950,L,hedge,,,continuous,0,med,,"hedge, black and white kerbs"
+31050,31100,L,church,,,single,0,med,,church on the left
+31250,31350,R,grass_field,,,single,0,med,,"field, spectators in race trim"
+31450,31750,B,trees_sparse,,,continuous,0,med,,tree avenue with grass verges (Sulby straight)
+31800,31950,R,house,,,continuous,0,high,,Sulby: white terraced houses with low walls
+31800,31950,L,stone_wall,,1.2,continuous,0,med,,stone wall
+32100,32550,B,grass_field,,,intermittent,0,med,,"open, spectators in fields at the bridge"
+32250,32300,B,bridge_parapet,,,single,0,med,,Sulby Bridge
+32700,32750,R,phone_box,,,single,0,low,,red box on the right
+33050,33150,R,temp_barrier,,,single,1,med,,red and white barrier
+33250,33950,B,trees_dense,,,continuous,0,high,,tree tunnel with hedges
+34100,34750,L,hedge,,,continuous,0,med,,hedge
+34100,34750,R,stone_wall,,1.2,continuous,0,med,,"wall and hedge, black and white kerbs (Ginger Hall)"
+34850,35950,B,trees_dense,,,intermittent,0,low,,woodland and gardens
+36050,36950,L,stone_wall,,1.2,continuous,0,med,,stone wall
+36050,36950,R,hedge,,,continuous,0,med,,"hedges and trees, high wall at 36.7 km"
+37050,37550,B,stone_wall,,1.5,continuous,0,med,,Ramsey outskirts: walls both sides
+37250,37350,L,spectator_fence,,,single,1,med,,crowd fencing
+37650,37950,L,house,,,continuous,0,med,,houses with fences and walls
+37650,37950,R,hedge,,,continuous,0,med,,hedges
+38100,38350,B,building_frontage,,,continuous,0,high,,"Parliament Square: shops and houses, kerbs and footpaths"
+38250,38350,B,banner,,,single,1,high,,sponsor footbridge over the road
+38450,38750,B,house,,,continuous,0,med,,May Hill: houses and walls
+38450,38750,L,temp_barrier,,,continuous,1,high,,red and white barriers
+39050,39350,L,earth_bank,,3.0,continuous,0,med,,steep wooded bank round the Hairpin
+39450,39750,R,earth_bank,,2.5,continuous,0,med,,Waterworks: high grass bank
+39450,39750,L,trees_dense,,,continuous,0,med,,"trees, black and white kerbs"
+39850,40350,B,grass_field,,,continuous,0,med,,"Gooseneck: open hillside, scattered trees"
+39900,40000,L,temp_barrier,,,continuous,1,med,,red and white barrier on the bend
+40450,40550,L,stone_wall,,1.5,single,0,med,,stone-faced bank with gorse
+40850,41950,L,stone_wall,,0.8,intermittent,0,med,,"low dry-stone wall, moorland beyond"
+40850,41950,R,fence_wire,,,continuous,0,high,,"post and wire fence, heather moor"
+42050,44950,B,gorse_moor,,,continuous,0,high,,"Mountain Mile: open moor, no trees"
+42050,44950,B,earth_bank,,1.0,intermittent,0,med,,low earth banks
+42500,42600,L,stone_wall,,1.0,single,0,med,,dry-stone wall
+42650,42950,L,rock_cutting,,2.5,continuous,0,med,,rock and grass cutting
+45050,46050,B,gorse_moor,,,continuous,0,high,,open moor with a stream ditch
+45850,45950,R,fence_wire,,,continuous,0,med,,fence and marshal hut
+46250,46550,L,earth_bank,,2.0,continuous,0,med,,earth and rock bank
+46250,46550,R,fence_wire,,,continuous,0,high,,post and wire fence
+46650,48050,B,gorse_moor,,,continuous,0,med,,"Verandah: moorland, grass banks"
+46650,48050,L,fence_wire,,,intermittent,0,med,,wire fence
+48250,48350,L,earth_bank,,1.5,continuous,0,low,,grass bank
+49050,49150,B,kerb_footpath,,,continuous,0,med,,black and white kerbs
+49250,49350,B,banner,,,single,1,high,,temporary footbridge (Bungalow)
+49450,50000,B,milestone,,,intermittent,0,med,,white marker posts with red tops along both edges
+49450,50000,R,fence_wire,,,continuous,0,med,,"fence, open moor"
+50050,50150,B,junction,,,single,0,med,,signs and junction
+50450,50750,R,fence_wire,,,continuous,0,med,,"fence, grass bank"
+51050,51150,B,milestone,,,intermittent,0,med,,marker posts on the bend
+51250,51350,L,earth_bank,,1.5,continuous,0,low,,tall grass bank
+51450,51750,B,road_sign,,,intermittent,0,med,,chevrons; parking field above in race trim (Windy Corner area)
+51900,51950,L,rendered_wall,,0.6,single,0,low,,white-painted wall
+52050,52150,L,stone_wall,,1.0,continuous,0,med,,"dry-stone wall, gravel run-off"
+52250,52950,B,gorse_moor,,,continuous,0,med,,open moor
+52250,52950,R,fence_wire,,,continuous,0,med,,fence posts
+53050,53350,L,earth_bank,,2.0,continuous,0,med,,heather and grass cutting
+53450,53950,L,stone_wall,,1.0,intermittent,0,med,,"dry-stone wall beyond a fence, marker posts"
+54050,54150,R,fence_wire,,,continuous,0,med,,"fence, sea view"
+54250,54350,L,earth_bank,,2.0,continuous,0,med,,grass and heather bank
+54450,54750,L,gorse_moor,,,continuous,0,med,,heather moor (Kate's Cottage descent)
+54450,54750,R,grass_field,,,continuous,0,med,,"fields, low hedge bank"
+54850,55150,B,pub_or_shop,,,single,0,high,,"Creg-ny-Baa: white hotel, crowds"
+55050,55150,R,air_fence,,,continuous,1,high,,air fence and bales on the corner
+55250,55550,B,earth_bank,,1.5,continuous,0,med,,"Brandish descent: grass banks, hedges"
+55650,56950,B,grass_field,,,continuous,0,med,,"open fields, grass verges, low hedges"
+56450,56750,L,air_fence,,,intermittent,1,med,,air fence and bales
+57250,57950,B,trees_sparse,,,continuous,0,med,,"Hillberry: trees, crowds on banks in race trim"
+57850,57950,L,house,,,single,0,med,,white house and stone wall
+58050,58550,L,grass_field,,,continuous,0,med,,Cronk-ny-Mona: field
+58050,58550,R,garden,,,continuous,0,med,,gardens and sheds behind a hedge
+58650,59150,B,hedge_bank,,1.5,continuous,0,med,,grass banks and hedges
+59250,59550,B,trees_dense,,,continuous,0,med,,"Signpost to Bedstead: tree-lined, hedges"
+59650,59750,B,temp_barrier,,,continuous,1,med,,barriers and crowds before Governor's Bridge
+59850,60050,B,trees_dense,,,continuous,0,med,,Governor's dip under trees
+60050,60754,B,house,,,continuous,0,high,,"Glencrutchery Road: houses, footpaths, lamp posts, wide road"
+60050,60754,B,lamp_post,,,intermittent,0,med,,lamp posts
+60650,60754,L,stone_wall,,1.5,continuous,0,high,,stone wall in front of the grandstand area
