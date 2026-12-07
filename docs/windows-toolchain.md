@@ -77,11 +77,18 @@ All values are starting points. Tune in the game, change the number in `config/s
 touch has no surface. The script prints a note for any key it could not find in the stock block and
 for any material name that also contains another stock token; check those in the game.
 
+### 3b. Settings other than grip
+
+`config/track.yaml` holds Real Road, place and sky, weather, AI, track limits, pits, session and
+timing; the pipeline writes them into the `.gdb`, `.wet` and `.aiw`. See `docs/track-settings.md` for
+each setting, which key names are confirmed, and what the game cannot do from track files.
+
 ### 4. AI line and spots (.aiw)
 
 `pipeline/aiw.py lap` writes a first `SnaefellMountain_Lap.aiw` next to the `.scn` and `.gdb`: about
-12,000 waypoints down the middle of the road every 5 m, 32 grid spots behind the start line, a pit lane
-along the pit strip, 11 pit boxes with 3 garage spots each. It is there so the track loads with cars
+12,000 waypoints every 5 m with a racing line and a speed for each (see `docs/track-settings.md`), 32 grid
+spots behind the start line, a pit lane along the pit strip (driver's left, in front of the Grandstand),
+11 pit boxes with 3 garage spots each. It is there so the track loads with cars
 on the grid and in the pits. It has **not been loaded in the game**. Check in this order:
 
 1. The track loads without a crash (an empty `[GRID]` or `[TELEPORT]` block crashes the game; ours

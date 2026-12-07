@@ -1,0 +1,128 @@
+# Everything about the track that is a setting, not a shape: place and sky, weather, Real Road, AI,
+# track limits, pits and the session. Grip per surface is in config/surfaces.yaml.
+#
+# The pipeline writes these into the .gdb, .wet and .aiw (pipeline/rf2_files.py, pipeline/aiw.py).
+# Every number is a starting point. Tune in the game, change it here, rebuild.
+#
+# Key names: `gdb_extra` at the bottom is written to the .gdb as is, so a key the game turns out to
+# spell differently can be fixed there without touching code.
+
+location:
+  # latitude, longitude and altitude come from the build (the middle of the course)
+  place: Isle of Man
+  timezone_gmt_h: 0.0              # hours from GMT
+  dst_range: [87.8, 301.3, 1987, 2100]   # day-of-year range of summer time (last Sunday of March to October)
+  race_date: June 6, 2026          # sets the sun's path: early June, sunrise about 04:50, sunset about 21:40 local
+
+sky:                               # written to the .gdb; adjustable live in ModDev (Time rollout)
+  AirPollution: 0.15               # 0 to 1; clean island air
+  NightLightPollution: 0.6         # 0.01 to 30; small towns only
+  HazeBaseScale: 1.2               # sea haze on a clear day
+  HazeCloudyScale: 1.3
+  HazeStormScale: 1.5
+  HazeDawnScale: 1.3
+
+weather:                           # the .wet file: the default scripted weather, five slots per session
+  slot_minutes: 30
+  defaults: {sky: 1, rain_change: 0, rain_density: 0, temperature_c: 15, humidity: 70, wind_kph: 18, wind_dir_deg: 225}
+  # sky: 0 clear .. 4 overcast (higher numbers are rain). Each list has five slots; a short list repeats its last value.
+  practice:   {start: "10:20", sky: [2, 2, 1, 1, 1], temperature_c: [13, 14, 15, 15, 16]}
+  qualifying: {start: "18:20", sky: [1, 1, 1, 0, 0], temperature_c: [15, 15, 14, 14, 13]}   # evening, like practice week
+  race:       {start: "10:45", sky: [1, 1, 1, 2, 1], temperature_c: [14, 15, 16, 16, 17]}
+
+real_road:
+  # Rubber on the road at the start of each session: a preset that ships with the game.
+  # A public road that opens to traffic every night never rubbers in much, so everything starts Light.
+  presets: {test_day: Light, practice: Light, qualifying: Light, warmup: Light, race: Light}
+  # [TRACKVARS] in the .tdf: grip of the whole road before any rubber.
+  trackvars: {RoadDryGrip: 1.0, RoadBumpAmp: 0.002, RoadBumpLen: 5.7}
+  # Road under trees. rFactor 2 has no per-stretch drying rate, so "damp under the trees" is done as a
+  # surface: tarmac under tree cover is its own material (tarmac_shaded), with less wet grip in
+  # config/surfaces.yaml. Dry grip is the same, so it only matters when it rains.
+  shaded:
+    enabled: true
+    canopy_min_m: 6.0              # canopy at least this high over the road counts as cover
+    cover_fraction: 0.5            # share of the road width and length that must be covered
+    window_m: 60                   # judged over this length of road
+    min_run_m: 80                  # shorter covered stretches are ignored
+  # Not track settings (set per session in the game or in player.JSON, same for every track):
+  # Real Road time scale (how fast rubber builds) and whether rain is on at all.
+
+ai:
+  racing_line: true                # false = the middle of the road
+  edge_margin_m: 1.3               # the line keeps the car's centre this far inside the road edge (walls are close)
+  line_smooth: 0.15                # 0 = shortest-curvature line, higher = stays nearer the middle
+  side_paths_m: 1.5                # the LEFT / RIGHT overtaking paths sit this far either side
+  grip_g: 1.25                     # cornering grip used for the speed profile (GT3 on a road surface)
+  brake_g: 1.10
+  accel_g: 0.45                    # at low speed; falls away with speed
+  top_speed_kph: 275
+  crest_caution: 1.0               # 1 = full loss of grip over crests counted, 0 = ignored
+  speed_scale: 0.92                # safety margin on the whole profile; walls punish a missed corner
+  braking_stiffness: [0.85, 0.85, 0.80]
+  worst_mid_best_adjust: [0.80, 0.98, 1.16]
+
+limits:
+  # A walled road has nothing to gain off the tarmac, so the rules are as loose as the game allows.
+  cut_leaving_scalar: 2.0          # car widths outside the edge before a cut is looked at (game default 0.5)
+  cut_joining_scalar: 0.0
+  next_lap_thresh: {practice: 50000, qualifying: 50000, race: 50000}   # points that void the next lap: never
+  pit_exit_limits: {all: 0, practice: 0, qualifying: 0, private: 0, race: 0}   # no penalty for the pit exit line
+  legal_beyond_edge_m: 1.0         # AI corridor: this far past the road edge still counts as track
+  drivable_beyond_edge_m: 3.0      # and this far is where the AI may go to avoid a crash
+
+pits:
+  speed_limit_kph: 60
+  garage_depth_m: 3.5
+  team_spacing_m: 18.0             # one pit box per team along the pit strip
+  wall_gap_m: 2.1                  # road edge to the pit lane's near edge (the pit wall stands in this gap)
+  lane_width_m: 4.0                # driving lane; the boxes take the rest of the strip
+  garages_per_team: 3
+
+session:
+  max_vehicles: 32
+  race_laps: 3                     # a 6-lap race is 365 km; 3 laps is about an hour in a GT3
+  attrition: 30
+  formation_and_start: 0           # 0 standing start, 1 formation lap + standing, 2 safety car + rolling, 4 fast rolling
+  starting_lights: 2
+  headlights_required: false
+  grid:
+    # pairs: two staggered columns. single_file: one car at a time down the middle of the road, which is
+    # the nearest the game has to an interval start (there is no timed release; for a true time trial
+    # run a qualifying session, where each car's lap is timed alone).
+    pattern: pairs
+    first_row_m: 10.0              # first car this far behind the line
+    row_m: 9.0
+    side_m: 1.8
+
+timing:
+  # The game has three sectors, so two split points. Named points are found on the course by position.
+  points:
+    glen_helen: {lat: 54.22442, lon: -4.61785}     # about 15.3 km round the lap (position estimated from race distance)
+    ballaugh:   {lat: 54.3100, lon: -4.5403}
+    ramsey:     {lat: 54.32200, lon: -4.38649}     # Parliament Square
+    bungalow:   {lat: 54.25073, lon: -4.46310}
+  splits: [glen_helen, ramsey]
+
+grandstand:
+  # The start area. Distances along the road are from the start line (minus = before it); the pit side
+  # (left) is set with the pit strip in config/course.yaml. "map" = position from OpenStreetMap data,
+  # "estimated" = no measurement, set by eye from the film and general knowledge of the place.
+  pit_wall:    {from_m: -160, to_m: -10, gap_m: 1.8, height_m: 1.0}      # map: a fence here, 145 m long; height estimated
+  scoreboard:  {from_m: -140, to_m: -60, beyond_edge_m: 5.0, height_m: 7.0}   # estimated: opposite the Grandstand; not on the map
+  building_heights: {Grandstand: 12.0}                                   # footprint from the map; height estimated
+  paddock:
+    # Hard ground behind the Grandstand: a band behind the buildings (extent estimated) plus the mapped
+    # playing fields next to it, which is where the race paddock is laid out.
+    from_m: -200
+    to_m: 40
+    near_m: 48                     # just behind the Grandstand building (its back wall is 46 m from the road)
+    far_m: 140
+    fields_within_m: 520
+    min_field_m2: 5000
+    material: hardstanding
+    awnings: true                  # rows of team awnings (race-day layer); layout estimated
+    row_m: 22.0
+    pitch_m: 10.0
+
+gdb_extra: {}                      # extra lines for the .gdb, written as  Key = value

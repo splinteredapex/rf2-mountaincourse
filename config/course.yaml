@@ -105,6 +105,7 @@ materials:                     # preview colours only; real materials are set in
   road_pitlane:  [0.35, 0.35, 0.37]
   tarmac_bumpy:    [0.27, 0.26, 0.26]
   tarmac_highgrip: [0.33, 0.30, 0.28]
+  tarmac_shaded:   [0.21, 0.22, 0.23]
   grass_verge:   [0.25, 0.45, 0.20]
   grass_terrain: [0.22, 0.38, 0.18]
   gate:          [0.90, 0.10, 0.10]
@@ -120,7 +121,10 @@ sections:
   lap:                         # the whole course as one closed loop, start line at the Grandstand
     closed: true
     finish_m: 0
-    pit: {side: right, start_m: -220, length_m: 460, width_m: 9.0, taper_m: 40}
+    # Pit lane: on the left, in front of the Grandstand (map: Grandstand building and the fence between road
+    # and pit lane are both on the left; film: stone wall in front of the grandstand, left). The strip is
+    # sized to fit between the road and the mapped walls behind it.
+    pit: {side: left, start_m: -220, length_m: 310, width_m: 9.0, taper_m: 40}
   pilot:                       # Union Mills to Crosby (starts just after Braddan Bridge)
     start_km: 2.80
     end_km: 7.80

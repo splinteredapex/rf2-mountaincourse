@@ -68,6 +68,17 @@ def build(stock_text: str, surfaces: dict, used: set[str] | None = None):
     return head + "".join(own) + "".join(blocks), sorted(set(notes))
 
 
+def set_trackvars(text: str, values: dict):
+    """Write values over the [TRACKVARS] names the stock file defines (RoadDryGrip and so on)."""
+    notes = []
+    for key, val in (values or {}).items():
+        pat = re.compile(rf"(?m)^([ \t]*{re.escape(key)}[ \t]*=[ \t]*)(-?[\d.]+)")
+        text, n = pat.subn(lambda m: f"{m.group(1)}{val}", text, count=1)
+        if n == 0:
+            notes.append(f"trackvars: the stock .tdf has no {key}= line (value {val} not written)")
+    return text, notes
+
+
 def main(stock: str, out: str, objects: str | None = None, config: str | None = None):
     surfaces = yaml.safe_load(Path(config or ROOT / "config/surfaces.yaml").read_text())["surfaces"]
     used = None
@@ -75,6 +86,11 @@ def main(stock: str, out: str, objects: str | None = None, config: str | None = 
         with open(objects, newline="") as f:
             used = {r["material"] for r in csv.DictReader(f) if r["collide"] == "True"}
     text, notes = build(Path(stock).read_text(encoding="latin-1"), surfaces, used)
+    track_path = ROOT / "config/track.yaml"
+    if track_path.exists():
+        tv = (yaml.safe_load(track_path.read_text()).get("real_road") or {}).get("trackvars")
+        text, more = set_trackvars(text, tv)
+        notes = notes + more
     with open(out, "w", encoding="latin-1", newline="\r\n") as fh:
         fh.write(f"// Based on the stock {Path(stock).name}; surfaces from config/surfaces.yaml (pipeline/tdf.py).\n")
         fh.write(text if text.endswith("\n") else text + "\n")

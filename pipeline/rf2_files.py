@@ -5,7 +5,9 @@ against the limits of the game's GMT format.
 
 Reads build/<section>/*.obj and build_info.yaml. Writes build/<section>/rf2/<Venue>/<Venue>_<Layout>/:
     <Venue>_<Layout>.scn   every mesh as an Instance, with collision / drivable / timing flags
-    <Venue>_<Layout>.gdb   name, length, position on Earth, session times
+    <Venue>_<Layout>.gdb   name, length, place and date (the sun), session rules, track limits
+    <Venue>_<Layout>.wet   rubber on the road per session and the default weather
+The .gdb and .wet settings are in config/track.yaml.
 and build/<section>/objects.csv (every mesh: file, triangles, flags), which the Windows stage reads.
 
 STATUS: not yet loaded in the game. The file layouts follow those written by a working open-source
@@ -91,38 +93,105 @@ ReflectionMapper=REFMAP0
 
 """
 
-GDB = """{layout}
-{{
-  Filter Properties = StockV8 Historic Modern rFRS TMOD
-  Attrition = 30
-  Max Vehicles = {max_vehicles}
-  TrackName = {track_name}
-  EventName = {track_name}
-  VenueName = {venue_name}
-  Location = Isle of Man
-  Length = {km:.3f} KM / {mi:.2f} Miles
-  TrackType = Road Course
-  TerrainDataFile = ..\\{venue}.tdf
-  HeadlightsRequired = false
-  FormationAndStart = 0
-  GarageDepth = 3.5
-  PitlaneBoundary = 1
-  NumStartingLights = 2
-  RaceLaps = 3
+def _hm(text: str) -> int:
+    h, m = str(text).split(":")
+    return int(h) * 60 + int(m)
 
-  TestDayStart = 12:00
-  Practice1Start = 12:00
-  Practice2Start = 12:00
-  Practice3Start = 12:00
-  QualifyStart = 12:00
-  WarmupStart = 12:00
-  RaceStart = 12:00
 
-  Latitude = {lat:.3f}
-  Longitude = {lon:.3f}
-  Altitude = {alt:.0f}
-}}
-"""
+def gdb_text(layout, venue, cfg, track, info):
+    """The track database: name, place and date (which set the sun), session rules, track limits.
+    Settings come from config/track.yaml; see docs/track-settings.md for what each one does."""
+    rf2 = cfg.get("rf2", {})
+    loc, ses, lim, pits = (track.get(k, {}) for k in ("location", "session", "limits", "pits"))
+    wx = track.get("weather", {})
+    km = info["length_m"] / 1000.0
+    name = rf2.get("track_name", cfg["course"]["name"])
+    start = lambda k, d="12:00": wx.get(k, {}).get("start", d)          # noqa: E731
+    L = [layout, "{",
+         "  Filter Properties = StockV8 Historic Modern rFRS TMOD",
+         f"  Attrition = {ses.get('attrition', 30)}",
+         f"  Max Vehicles = {ses.get('max_vehicles', rf2.get('max_vehicles', 32))}",
+         f"  TrackName = {name}", f"  EventName = {name}",
+         f"  VenueName = {rf2.get('venue_name', cfg['course']['name'])}",
+         f"  Location = {loc.get('place', 'Isle of Man')}",
+         f"  Length = {km:.3f} KM / {km * 0.621371:.2f} Miles",
+         "  TrackType = Road Course",
+         f"  TerrainDataFile = ..\\{venue}.tdf",
+         f"  HeadlightsRequired = {str(bool(ses.get('headlights_required', False))).lower()}",
+         "",
+         "  // start and pits",
+         f"  FormationAndStart = {ses.get('formation_and_start', 0)}",
+         f"  NumStartingLights = {ses.get('starting_lights', 2)}",
+         f"  RaceLaps = {ses.get('race_laps', 3)}",
+         f"  GarageDepth = {pits.get('garage_depth_m', 3.5)}",
+         "  PitlaneBoundary = 1",
+         f"  RacePitKPH = {pits.get('speed_limit_kph', 60)}",
+         f"  NormalPitKPH = {pits.get('speed_limit_kph', 60)}",
+         "",
+         "  // session start times (local)",
+         f"  TestDayStart = {start('practice')}",
+         f"  Practice1Start = {start('practice')}", f"  Practice2Start = {start('practice')}",
+         f"  Practice3Start = {start('practice')}", f"  QualifyStart = {start('qualifying')}",
+         f"  WarmupStart = {start('race')}", f"  RaceStart = {start('race')}",
+         "",
+         "  // place and date: these set where the sun is",
+         f"  Latitude = {info['origin_lat']:.3f}", f"  Longitude = {info['origin_lon']:.3f}",
+         f"  Altitude = {(info['height_min_asl_m'] + info['height_max_asl_m']) / 2:.0f}",
+         f"  RaceDate = {loc.get('race_date', 'June 6, 2026')}",
+         f"  TimezoneRelativeGMT = {float(loc.get('timezone_gmt_h', 0.0)):.1f}"]
+    if loc.get("dst_range"):
+        L.append("  DSTRange=(%s)" % ", ".join(str(v) for v in loc["dst_range"]))
+    if track.get("sky"):
+        L += ["", "  // air and haze"] + [f"  {k}=({float(v):.3f})" for k, v in track["sky"].items()]
+    if lim:
+        pe_, nl = lim.get("pit_exit_limits", {}), lim.get("next_lap_thresh", {})
+        L += ["", "  // track limits: loose, the walls are the limit",
+              f"  CutLeavingScalar = {lim.get('cut_leaving_scalar', 0.5)}",
+              f"  CutJoiningScalar = {lim.get('cut_joining_scalar', 0.0)}",
+              f"  CutNextLapThreshPractice = {float(nl.get('practice', 3.0)):.1f}",
+              f"  CutNextLapThreshQualifying = {float(nl.get('qualifying', 3.0)):.1f}",
+              f"  CutNextLapThreshRace = {float(nl.get('race', 50000.0)):.1f}",
+              f"  CutPitlaneLimits = {pe_.get('all', 1)}",
+              f"  CutPitlaneLimitsPractice = {pe_.get('practice', 1)}",
+              f"  CutPitlaneLimitsQualifying = {pe_.get('qualifying', 1)}",
+              f"  CutPitlaneLimitsPrivate = {pe_.get('private', 1)}",
+              f"  CutPitlaneLimitsRace = {pe_.get('race', 1)}"]
+    extra = track.get("gdb_extra") or {}
+    if extra:
+        L += ["", "  // gdb_extra"] + [f"  {k} = {v}" for k, v in extra.items()]
+    L += [f"", f"  SettingsFolder = {layout}", f"  SettingsCopy = {layout}.svm", f"  SettingsAI = {layout}.svm", "}", ""]
+    return "\n".join(L)
+
+
+def wet_text(track):
+    """The weather file: rubber on the road at the start of each session (a preset that ships with the
+    game) and the default scripted weather, five slots per session."""
+    rr = track.get("real_road", {}).get("presets", {})
+    wx = track.get("weather", {})
+    d = {"sky": 1, "rain_change": 0, "rain_density": 0, "temperature_c": 15, "humidity": 50, "wind_kph": 5,
+         "wind_dir_deg": 0, **wx.get("defaults", {})}
+    slot = int(wx.get("slot_minutes", 30))
+    pre = lambda k: f"preset:{rr.get(k, 'Light')}.rrbin"               # noqa: E731
+    L = ["//[[gMa1.002f (c)2016    ]] [[            ]]", "[Weather Info]", "abstractnodes=1",
+         f"RealRoadTD={pre('test_day')}"]
+    L += [f"RealRoadP{i}={pre('practice')}" for i in range(1, 5)]
+    L += [f"RealRoadQ{i}={pre('qualifying')}" for i in range(1, 5)]
+    L += [f"RealRoadWU={pre('warmup')}"]
+    L += [f"RealRoadR{i}={pre('race')}" for i in range(1, 5)]
+    for head, key in (("Practice Info", "practice"), ("Qualifying Info", "qualifying"), ("Race Info", "race")):
+        s_ = wx.get(key, {})
+        t0 = _hm(s_.get("start", "12:00"))
+        L += ["", f"[{head}]"]
+
+        def val(name, i):
+            v = s_.get(name, d[name])
+            return v[min(i, len(v) - 1)] if isinstance(v, list) else v
+        for i in range(5):
+            L += [f"StartTime=({t0 + i * slot})", f"Duration=({slot})", f"Sky=({val('sky', i)})",
+                  f"RainChange=({val('rain_change', i)})", f"RainDensity=({val('rain_density', i)})",
+                  f"Temperature=({val('temperature_c', i)})", f"Humidity=({val('humidity', i)})",
+                  f"WindSpeed=({val('wind_kph', i)})", f"WindDirection=({val('wind_dir_deg', i)})"]
+    return "\n".join(L) + "\n"
 
 
 def scan(folder: Path):
@@ -212,12 +281,10 @@ def main(section="lap", config=None):
             lines.append(f"Instance={n}\n{{\n  MeshFile={gmt} CollTarget={coll} HATTarget={hat} "
                          f"LODIn=(0.0) LODOut=({lod:.1f})\n}}\n")
     (lay_dir / f"{layout}.scn").write_text("\n".join(lines), newline="\r\n")
-    km = info["length_m"] / 1000.0
-    (lay_dir / f"{layout}.gdb").write_text(GDB.format(
-        layout=layout, venue=venue, track_name=rf2.get("track_name", cfg["course"]["name"]),
-        venue_name=rf2.get("venue_name", cfg["course"]["name"]), km=km, mi=km * 0.621371,
-        max_vehicles=rf2.get("max_vehicles", 32), lat=info["origin_lat"], lon=info["origin_lon"],
-        alt=info["origin_height_asl_m"]), newline="\r\n")
+    track_path = root / "config/track.yaml"
+    track = yaml.safe_load(track_path.read_text()) if track_path.exists() else {}
+    (lay_dir / f"{layout}.gdb").write_text(gdb_text(layout, venue, cfg, track, info), newline="\r\n")
+    (lay_dir / f"{layout}.wet").write_text(wet_text(track), newline="\r\n")
 
     tris = sum(r["triangles"] for r in rows)
     by = {}
@@ -227,7 +294,7 @@ def main(section="lap", config=None):
     print(f"{len(rows)} meshes, {tris:,} triangles")
     for k, v in sorted(by.items(), key=lambda kv: -kv[1]):
         print(f"  {k:<14}{v:>10,}")
-    print(f"wrote {lay_dir.relative_to(work)}/{layout}.scn and .gdb, and objects.csv")
+    print(f"wrote {lay_dir.relative_to(work)}/{layout}.scn, .gdb and .wet, and objects.csv")
     if problems:
         print(f"{len(problems)} problems:")
         for p_ in problems[:20]:

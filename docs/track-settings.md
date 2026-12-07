@@ -1,0 +1,101 @@
+# Track settings: what can be tuned, and where
+
+Shape comes from data (`config/course.yaml`). Everything else is a setting in two files:
+
+| File | Sets | Written to |
+| --- | --- | --- |
+| `config/surfaces.yaml` | grip and feel per surface | `.tdf` (on Windows, from a stock one) |
+| `config/track.yaml` | Real Road, place and sky, weather, AI, track limits, pits, session, timing, Grandstand | `.gdb`, `.wet`, `.aiw`, meshes |
+
+Change a number, rebuild (`build_track.py lap`, `rf2_files.py lap`, `aiw.py lap`), run
+`windows\build_mod.py --skip-gmt --moddev` if no mesh changed. Mesh changes (shaded road, sector
+gates, Grandstand) need the full export.
+
+**Status.** Key names come from the Studio-397 developer guide (GDB, WET, TDF and track limits pages)
+unless marked *unconfirmed*. None of it has been checked in the game yet. `gdb_extra` in
+`config/track.yaml` writes any line to the `.gdb` as is, so a wrong key name is fixed without code.
+
+## 1. Real Road
+
+| Setting | Where | Notes |
+| --- | --- | --- |
+| Rubber at the start of each session | `real_road.presets` → `.wet` `RealRoadTD/P1..4/Q1..4/WU/R1..4=preset:<name>.rrbin` | Presets ship with the game (Light, Medium, Heavy...). All Light: a public road never rubbers in |
+| Base road grip and fine bumps | `real_road.trackvars` → `.tdf` `[TRACKVARS]` | `RoadDryGrip`, `RoadBumpAmp`, `RoadBumpLen` |
+| Damp under trees | `real_road.shaded` → material `tarmac_shaded`, grip in `surfaces.yaml` (`road_shaded`, `Wet: 0.72`) | Tree cover from the canopy-height data, over the road itself |
+| Rain | `weather.*.rain_change`, `rain_density` → `.wet` | Default dry |
+
+Not possible from track files, as far as the documentation goes:
+
+- **Drying rate per stretch.** The game dries the whole road by one rule. The shaded surface is the
+  stand-in: same dry grip, less wet grip, so tree-covered stretches stay the slippery ones.
+- **Rubber build-up rate.** That is the session's Real Road time scale (game UI or `player.JSON`),
+  the same for every track.
+- **A starting wetness without rain.** Needs a saved `.rrbin` made in the game: run a wet session in
+  ModDev, save the Real Road state, ship the file and name it in `real_road.presets`.
+
+For Real Road to show at all, the road objects must be named `RaceSurface_*` (they are), exported
+with *Deform* ticked and given a Real Road shader. That is a Windows-stage job (`windows/export_gmt.py`).
+
+## 2. Place, sun, sky and weather
+
+`.gdb`: `Latitude`, `Longitude` (middle of the course, from the build), `Altitude`, `RaceDate`,
+`TimezoneRelativeGMT = 0.0`, `DSTRange` (British Summer Time), and the haze block (`AirPollution`,
+`NightLightPollution`, `Haze*Scale`). Session start times are local time. The sun's position follows
+from these; nothing else is needed.
+
+`.wet`: five 30-minute slots per session with `Sky`, `RainChange`, `RainDensity`, `Temperature`,
+`Humidity`, `WindSpeed`, `WindDirection` (`weather` in `config/track.yaml`).
+
+## 3. AI line and speed
+
+`pipeline/aiw.py` works the fastest path out from the road's shape:
+
+1. **Line**: the smoothest closed line that keeps the car's centre `ai.edge_margin_m` inside the road
+   edges (measured widths where the film gave them), and off the pit side beside the pit strip.
+2. **Speed**: corner limit from `ai.grip_g` and radius; less over crests and more in dips (this is
+   where the road events act, since they are in the heights); then braking (`ai.brake_g`) and
+   acceleration (`ai.accel_g`, `ai.top_speed_kph`) either side of each corner; all times `ai.speed_scale`.
+
+`build/lap/ai_line.csv` lists offset and speed every 5 m. *Unconfirmed in the game:* that a positive
+path offset is towards `wp_perp` (driver's right), and that `wp_test_speed` is read rather than worked
+out again by the game. If the AI drives the wrong side of the road in corners, flip the sign in one
+place (`off` in `aiw.py`). Walls are not separately avoided: the margin from the road edge is the
+only clearance, because wall positions are placed by rule, not measured.
+
+## 4. Track limits and pits
+
+`.gdb` (all documented): `CutLeavingScalar` (2.0 car widths; default 0.5), `CutJoiningScalar`,
+`CutNextLapThreshPractice/Qualifying/Race` (50000 = never void the next lap), `CutPitlaneLimits*`
+(0 = no pit-exit line penalty). There is no documented switch that turns on-track cut detection off
+completely; the session's track limits rule (None / Relaxed / Default / Strict) is chosen in the game.
+
+`.aiw` corridors: `limits.legal_beyond_edge_m` and `drivable_beyond_edge_m` set how far past the
+road edge counts as track and as escape room.
+
+Pit lane: `pits.speed_limit_kph` → `RacePitKPH`, `NormalPitKPH` (*unconfirmed key names*, from
+rFactor 1 files). Pit entry and exit are the `xpitin` / `xpitout` gates at the ends of the strip.
+
+## 5. Session and timing
+
+- `session.max_vehicles`, `race_laps`, `attrition`, `starting_lights`, `headlights_required`.
+- `session.formation_and_start` → `FormationAndStart` (*value meanings unconfirmed*: 0 standing).
+- `session.grid.pattern`: `pairs` or `single_file`. The game has no timed interval start;
+  `single_file` puts the cars one behind another, and a qualifying session is the true time trial.
+- `pits.team_spacing_m`, `garages_per_team`: pit boxes and garage spots along the strip.
+- `timing.splits`: two named points (the game has three sectors). Defaults: Glen Helen and Ramsey.
+  Ballaugh and the Bungalow are defined and can be swapped in. The gates move with them.
+
+## Grandstand, pit lane and paddock
+
+| Item | Source |
+| --- | --- |
+| Pit lane on the driver's left, in front of the Grandstand | Map (Grandstand building, fence between road and pit lane) and film (wall in front of the grandstand, left) |
+| Pit strip extent, 310 m long and 9 m wide | Fitted between the road and the mapped walls behind the pit lane |
+| Pit wall, 150 m | Map: a fence in this position. Height estimated |
+| Grandstand and neighbouring buildings | Map footprints. Grandstand height (12 m) estimated |
+| Scoreboard opposite the Grandstand | Estimated: not on the map |
+| Paddock: hard ground behind the Grandstand plus the mapped playing fields beside it | Fields from the map; the band behind the buildings and its depth estimated |
+| Paddock awnings (race-day layer) | Estimated layout |
+| Access roads | Mapped service roads (side-roads layer) |
+
+The paddock is ordinary terrain with a hard surface, so it can be driven on; nothing routes the AI there.

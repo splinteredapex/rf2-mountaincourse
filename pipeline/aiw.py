@@ -6,10 +6,16 @@ and garage spots, all placed from the built centreline.
 Reads build/<section>/centreline.csv and build_info.yaml. Writes
 build/<section>/rf2/<Venue>/<Venue>_<Layout>/<Venue>_<Layout>.aiw.
 
-STATUS: not yet loaded in the game. The file layout follows what a working open-source converter writes
-(HelmetPlusOne/ac2rf2, GPL-3.0, used as a format reference only; no code is copied). Its purpose is that
-the track loads with cars on the grid and in the pits; the AI drives the middle of the road at a guessed
-speed until the line is tuned in the game's own AIW editor.
+The fastest path is a racing line worked out from the road's shape: the smoothest line that stays
+inside the road edges less a margin (ai.edge_margin_m), with a speed for every waypoint from corner
+radius, crests and dips, braking and acceleration (ai.* in config/track.yaml). build/<section>/ai_line.csv
+lists it for checking.
+
+STATUS: the file loads in the game; the line, the speeds and the heading convention are not yet checked
+there. The file layout follows what a working open-source converter writes (HelmetPlusOne/ac2rf2,
+GPL-3.0, used as a format reference only; no code is copied). Two things the game decides, not us:
+whether it reads wp_test_speed or works speeds out again from the path, and which way a positive path
+offset goes (written here as towards wp_perp, the driver's right).
 
 Game axes: x = east, y = up, z = north. wp_perp points to the driver's right.
 """
@@ -21,10 +27,60 @@ import yaml
 
 SPACING = 5.0            # metres between waypoints (stock tracks use 4.5 to 5)
 SECTORS = 3
-GRID_ROW_M = 9.0         # distance between grid rows
-GRID_SIDE_M = 1.8        # grid spots sit this far either side of the centre line
-TEAM_SPACING_M = 20.0    # one pit box per team along the pit strip
-GARAGES = 3              # garage spots per team (the game allows 3)
+G = 9.81
+
+
+def racing_line(E, N, lo, hi, ai):
+    """Offset from the centre line (metres, + = driver's right) of the smoothest line that stays
+    ai.edge_margin_m inside the road edges. Least squares on the second difference of the line's points,
+    which is its curvature; a small pull to the centre stops it wandering on straights."""
+    from scipy.sparse import diags, vstack, identity
+    from scipy.optimize import lsq_linear
+    n = len(E)
+    fe, fn = np.roll(E, -1) - np.roll(E, 1), np.roll(N, -1) - np.roll(N, 1)
+    h = np.hypot(fe, fn)
+    re_, rn = fn / h, -fe / h                                   # unit vector to the driver's right
+    D2 = diags([np.ones(n - 1), -2 * np.ones(n), np.ones(n - 1), [1.0], [1.0]], [-1, 0, 1, n - 1, -(n - 1)],
+               shape=(n, n), format="csr")
+    A = vstack([D2 @ diags(re_), D2 @ diags(rn), identity(n) * (0.02 * ai.get("line_smooth", 0.15))]).tocsr()
+    b = np.r_[-(D2 @ E), -(D2 @ N), np.zeros(n)]
+    sol = lsq_linear(A, b, bounds=(np.minimum(lo, -0.05), np.maximum(hi, 0.05)), lsmr_tol="auto", max_iter=60)
+    return sol.x, re_, rn
+
+
+def speed_profile(X, Y, Z, ai):
+    """Speed (m/s) at each point of a closed line: the corner limit from grip and radius, less grip over
+    crests and more in dips, then what braking and acceleration allow either side of each corner."""
+    n = len(X)
+    d = lambda a: np.roll(a, -1) - np.roll(a, 1)               # noqa: E731
+    ds = np.hypot(np.roll(X, -1) - X, np.roll(Y, -1) - Y)
+    ds_c = (ds + np.roll(ds, 1)) / 2
+    head = np.unwrap(np.arctan2(d(Y), d(X)), period=2 * np.pi)
+    kh = np.abs((np.roll(head, -1) - np.roll(head, 1) + np.pi) % (2 * np.pi) - np.pi) / (2 * ds_c)
+    from scipy.ndimage import gaussian_filter1d
+    zs = gaussian_filter1d(Z, 1.5, mode="wrap")
+    kv = (np.roll(zs, -1) - 2 * zs + np.roll(zs, 1)) / ds_c ** 2   # + = dip, - = crest
+    mu, cc = ai.get("grip_g", 1.25), ai.get("crest_caution", 1.0)
+    top = ai.get("top_speed_kph", 275) / 3.6
+    den = kh - mu * cc * kv                                     # v^2 * kh <= mu * (g + v^2 * kv)
+    v2 = np.where(den > 1e-6, mu * G / np.maximum(den, 1e-6), top ** 2)
+    v2 = np.minimum(v2, np.where(kv * cc < -1e-5, 0.6 * G / np.maximum(-kv * cc, 1e-9), top ** 2))   # keep 40 % of the weight on the tyres
+    v = np.sqrt(np.clip(v2, 4.0 ** 2, top ** 2))
+    corner = v.copy()
+
+    def room(i, vi):          # share of the grip left for braking or accelerating at speed vi
+        lat = vi * vi * kh[i] / (mu * (G + vi * vi * kv[i] * cc) + 1e-9)
+        return math.sqrt(max(0.0, 1.0 - min(lat, 1.0) ** 2))
+    brake, accel = ai.get("brake_g", 1.1) * G, ai.get("accel_g", 0.45) * G
+    for _ in range(2):                                          # twice round, so the start line is consistent
+        for i in range(n - 1, -1, -1):                          # braking: backwards from each corner
+            j = (i + 1) % n
+            v[i] = min(v[i], math.sqrt(v[j] ** 2 + 2 * brake * room(j, v[j]) * ds[i]))
+        for i in range(n):                                      # acceleration: forwards
+            j = (i - 1) % n
+            a_ = accel * room(j, v[j]) * max(0.0, 1.0 - (v[j] / top) ** 2)
+            v[i] = min(v[i], math.sqrt(v[j] ** 2 + 2 * a_ * ds[j]))
+    return v * ai.get("speed_scale", 0.92), corner, ds
 
 
 def yaw_of(fx, fz):
@@ -43,7 +99,14 @@ def main(section="lap", config=None):
     rf2 = cfg.get("rf2", {})
     venue = rf2.get("venue", "SnaefellMountain")
     layout = f"{venue}_{rf2.get('layout', 'Lap')}"
-    cars = int(rf2.get("max_vehicles", 32))
+    tpath = root / "config/track.yaml"
+    track = yaml.safe_load(tpath.read_text()) if tpath.exists() else {}
+    ai, lim, pitcfg, ses = (track.get(k, {}) for k in ("ai", "limits", "pits", "session"))
+    gridcfg = ses.get("grid", {})
+    cars = int(ses.get("max_vehicles", rf2.get("max_vehicles", 32)))
+    GRID_ROW_M, GRID_SIDE_M = gridcfg.get("row_m", 9.0), gridcfg.get("side_m", 1.8)
+    TEAM_SPACING_M, GARAGES = pitcfg.get("team_spacing_m", 20.0), int(pitcfg.get("garages_per_team", 3))
+    legal, drivable = lim.get("legal_beyond_edge_m", 1.0), lim.get("drivable_beyond_edge_m", 3.0)
 
     rows = list(csv.DictReader((out / "centreline.csv").open()))[:-1]      # last row repeats the first
     s = np.array([float(r["station_m"]) for r in rows])
@@ -83,12 +146,38 @@ def main(section="lap", config=None):
     right = 1.0 if pit.get("side", "left") == "right" else -1.0
     p0, p1 = pit["from_m"], pit["from_m"] + pit["length_m"]              # pit strip, relative to the start line
     taper = cfg["sections"][section]["pit"]["taper_m"]
-    lane_off = lambda half: right * (half + 2.5)                           # noqa: E731  lane centre
-    box_off = lambda half: right * (half + pit["width_m"] - 2.5)           # noqa: E731  boxes on the far side
+    gap, lane_w = pitcfg.get("wall_gap_m", 0.0), pitcfg.get("lane_width_m", 5.0)
+    lane_off = lambda half: right * (half + gap + lane_w / 2)              # noqa: E731  lane centre
+    box_off = lambda half: right * (half + (gap + lane_w + pit["width_m"]) / 2)   # noqa: E731  boxes beyond the lane
     entry = int(round(np.mod(p0 + 5.0, lap) / (lap / n))) % n              # main-path waypoints where the lane
     exit_ = int(round(np.mod(p1 - 5.0, lap) / (lap / n))) % n              # leaves and rejoins
     lane_s = np.arange(p0 + taper + 5.0, p1 - taper - 4.9, SPACING)
     m = len(lane_s)
+
+    # ---- the fastest path: racing line and speed at every lap waypoint
+    wE, wN, wZ, wH = (np.array([samp(a_, u) for u in stations]) for a_ in (E, N, Z, W / 2.0))
+    if ai.get("racing_line", True):
+        room = np.maximum(wH - ai.get("edge_margin_m", 1.3), 0.05)
+        lo, hi = -room, room.copy()
+        beside_pit = np.mod(stations - p0, lap) < pit["length_m"]   # stay off the pit side beside the strip
+        if right > 0:
+            hi[beside_pit] = 0.3
+        else:
+            lo[beside_pit] = -0.3
+        off, re_, rn = racing_line(wE, wN, lo, hi, ai)
+    else:
+        off = np.zeros(n)
+        fe_, fn_ = np.roll(wE, -1) - np.roll(wE, 1), np.roll(wN, -1) - np.roll(wN, 1)
+        re_, rn = fn_ / np.hypot(fe_, fn_), -fe_ / np.hypot(fe_, fn_)
+    lx, ly, lz = wE + re_ * off, wN + rn * off, wZ - crossfall * np.abs(off)
+    speed, corner, seg = speed_profile(lx, ly, lz, ai)
+    lap_time = float((seg / ((speed + np.roll(speed, -1)) / 2)).sum())
+    with (out / "ai_line.csv").open("w", newline="") as f:
+        wr = csv.writer(f)
+        wr.writerow(["station_m", "offset_right_m", "half_width_m", "speed_kph", "corner_limit_kph"])
+        for i in range(n):
+            wr.writerow([f"{stations[i]:.1f}", f"{off[i]:.2f}", f"{wH[i]:.2f}", f"{speed[i] * 3.6:.1f}", f"{corner[i] * 3.6:.1f}"])
+    splits = info.get("sector_splits_m") or [lap / SECTORS, lap * 2 / SECTORS]
 
     teams = max(1, math.ceil(cars / GARAGES))
     box_s = p0 + taper + 20.0 + np.arange(teams) * TEAM_SPACING_M
@@ -108,13 +197,19 @@ def main(section="lap", config=None):
     a("StartingStretch=40.000000")
     for name in ("FASTEST", "LEFT", "RIGHT"):
         a(f"definepath={name}")
-        a(f"pathtime={lap / 25.0:.4f}")
+        a(f"pathtime={lap_time:.4f}")
     a("")
 
     grid = []
+    first = gridcfg.get("first_row_m", 10.0)
+    single = gridcfg.get("pattern", "pairs") == "single_file"
     for i in range(cars):
-        st = -10.0 - (i // 2) * GRID_ROW_M - (i % 2) * GRID_ROW_M / 2
-        pos, f, _, _ = beside(st, GRID_SIDE_M if i % 2 == 0 else -GRID_SIDE_M)
+        if single:                                       # one behind the other down the middle of the road
+            st, side_ = -first - i * GRID_ROW_M, 0.0
+        else:                                            # two staggered columns, pole on the driver's right
+            st = -first - (i // 2) * GRID_ROW_M - (i % 2) * GRID_ROW_M / 2
+            side_ = GRID_SIDE_M if i % 2 == 0 else -GRID_SIDE_M
+        pos, f, _, _ = beside(st, side_)
         grid.append((pos, yaw_of(f[0], f[2])))
     for tag in ("GRID", "ALTGRID", "TELEPORT"):      # an empty block crashes the game
         a(f"[{tag}]")
@@ -151,16 +246,17 @@ def main(section="lap", config=None):
     a(f"teleportwp=({(n - 3) % n})")
     a("pitlanepaths=(1,1)")
     a(f"lap_length={lap:.6f}")
-    a(f"sector_1_length={lap / SECTORS:.6f}")
-    a(f"sector_2_length={lap * 2 / SECTORS:.6f}")
+    a(f"sector_1_length={splits[0]:.6f}")
+    a(f"sector_2_length={splits[1]:.6f}")
     a(f"LeftHandedPits={0 if right > 0 else 1}")
     a(f"FuelUse={max(10000.0, lap * 15.5):.6f}")
-    a("AIBrakingStiffness=(0.8500,0.8500,0.8000)")
+    a("AIBrakingStiffness=(%.4f,%.4f,%.4f)" % tuple(ai.get("braking_stiffness", (0.85, 0.85, 0.80))))
     a("slowwhenpushed=1.00")
     a("LaneSpacing=3.00")
-    a("WorstAdjust=(0.8000)")
-    a("MidAdjust=(0.9800)")
-    a("BestAdjust=(1.1600)")
+    wmb = ai.get("worst_mid_best_adjust", (0.80, 0.98, 1.16))
+    a(f"WorstAdjust=({wmb[0]:.4f})")
+    a(f"MidAdjust=({wmb[1]:.4f})")
+    a(f"BestAdjust=({wmb[2]:.4f})")
     a("AIRange=(0.1000)")
     a("AISpec=(0.0000,0.0000,1.0000,0.0000)")
 
@@ -190,13 +286,16 @@ def main(section="lap", config=None):
 
     def score(station):
         d = float(np.mod(station, lap))
-        return min(SECTORS - 1, int(d / (lap / SECTORS))), d
+        return (0 if d < splits[0] else 1 if d < splits[1] else 2), d
 
     for i, st in enumerate(stations):                   # the lap itself: branch 0
         pos, f, r, half = at(st)
-        side = min(1.5, half / 2)
-        waypoint(pos, f, r, (0.0, -side, side), (half, half, half + 1.0, half + 1.0, half + 3.0, half + 3.0),
-                 25.0, score(st), 0, 0, 1 if i == entry else 0,
+        side = min(ai.get("side_paths_m", 1.5), half / 2)
+        o = float(off[i])
+        lim_ = max(half - 1.0, 0.0)                      # the side paths follow the line, inside the road
+        waypoint(pos, f, r, (o, float(np.clip(o - side, -lim_, lim_)), float(np.clip(o + side, -lim_, lim_))),
+                 (half, half, half + legal, half + legal, half + drivable, half + drivable),
+                 float(speed[i]), score(st), 0, 0, 1 if i == entry else 0,
                  ((i - 1) % n, (i + 1) % n, n if i == entry else -1, 0))
 
     for j, st in enumerate(lane_s):                     # pit lane: branch 1, from `entry` to `exit_`
@@ -223,6 +322,10 @@ def main(section="lap", config=None):
     lay_dir.mkdir(parents=True, exist_ok=True)
     (lay_dir / f"{layout}.aiw").write_text("\n".join(L) + "\n", newline="\r\n")
     print(f"{n} lap waypoints, {m} pit lane waypoints, {teams} pit boxes, {cars} grid spots")
+    mm, ss = divmod(lap_time, 60)
+    print(f"racing line: up to {np.abs(off).max():.1f} m off the centre, at an edge limit for {100 * np.mean(np.abs(off) > wH - ai.get('edge_margin_m', 1.3) - 0.05):.0f} % of the lap")
+    print(f"speed: {speed.min() * 3.6:.0f} to {speed.max() * 3.6:.0f} km/h, lap {int(mm)}:{ss:04.1f} "
+          f"({lap / lap_time * 3.6:.0f} km/h, {lap / lap_time * 2.23694:.0f} mph average)")
     print(f"wrote {lay_dir.relative_to(work)}/{layout}.aiw")
 
 

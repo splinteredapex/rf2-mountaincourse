@@ -41,6 +41,7 @@ COLOURS = {  # preview colours; real materials and TDF surface types are set in 
     "barrier_red_white": [0.90, 0.35, 0.30], "banner": [0.95, 0.80, 0.10], "fence_mesh": [0.60, 0.62, 0.64], "marshal_hut": [0.25, 0.40, 0.30], "hedge": [0.18, 0.33, 0.14], "fence": [0.45, 0.36, 0.26], "tree_trunk": [0.32, 0.24, 0.16],
     "tree_crown": [0.17, 0.32, 0.13], "metal": [0.55, 0.57, 0.60], "sign": [0.15, 0.30, 0.60],
     "signal": [0.12, 0.12, 0.12], "post_red": [0.75, 0.10, 0.08], "paint_white": [0.92, 0.92, 0.88],
+    "scoreboard": [0.10, 0.25, 0.14], "awning": [0.93, 0.93, 0.95],
 }
 
 # ground material from map classes; later layers override earlier ones
@@ -246,6 +247,87 @@ class Scenery:
             shapely.prepare(u)
             self.ground.append((m, u))
 
+    # ------------------------------------------------------------------ Grandstand, pits and paddock
+    def _at(self, station, off_left):
+        """Point `off_left` metres left (+) or right (-) of the centre line at a station (wraps round a lap)."""
+        step = float(np.median(np.diff(self.st)))
+        i = int(round((station - self.st[0]) / step)) % (len(self.st) - 1)
+        return np.array([self.pe[i] + self.le[i] * off_left, self.pn[i] + self.ln[i] * off_left]), i
+
+    def add_grandstand(self, g: dict, pit_width: float):
+        """The start area from config/track.yaml `grandstand`: the paddock as hard ground behind the
+        Grandstand (called before the ground is classified); build() then adds the pit wall, the
+        scoreboard and the paddock awnings."""
+        self.gs, self.pit_width = g or {}, pit_width
+        self.paddock = None
+        pd = self.gs.get("paddock")
+        if not pd:
+            return
+        side = 1.0 if getattr(self, "pit_side", 0) == 0 else -1.0
+        stations = np.arange(pd["from_m"], pd["to_m"] + 1, 5.0)
+        near = [self._at(s_, side * pd["near_m"])[0] for s_ in stations]
+        far = [self._at(s_, side * pd["far_m"])[0] for s_ in stations]
+        parts = [Polygon(near + far[::-1]).buffer(0)]
+        start, _ = self._at(0.0, 0.0)
+        for r, geom in self.landuse:                   # mapped playing fields beside the Grandstand
+            if r["class"] != "pitch" or geom.geom_type != "Polygon" or geom.area < pd.get("min_field_m2", 5000):
+                continue
+            c = geom.centroid
+            off = (c.x - start[0]) * self.le[0] + (c.y - start[1]) * self.ln[0]
+            if np.hypot(c.x - start[0], c.y - start[1]) < pd.get("fields_within_m", 520) and off * side > 0:
+                parts.append(geom)
+        self.stats["paddock_fields_from_map"] = len(parts) - 1
+        area = unary_union(parts)
+        for r, geom in self.buildings:
+            if geom.intersects(area):
+                area = area.difference(geom.buffer(2.0))
+        self.paddock = area
+        self.stats["paddock_m2"] = int(area.area)
+        shapely.prepare(area)
+        self.ground.append((pd.get("material", "hardstanding"), area))
+
+    def _grandstand(self, lay, surface, P):
+        gs = getattr(self, "gs", {})
+        left = getattr(self, "pit_side", 0) == 0
+        side = 1.0 if left else -1.0
+
+        def run(a, b, off):
+            return np.array([self._at(s_, off)[0] for s_ in np.arange(a, b + 0.1, 2.0)])
+        w = gs.get("pit_wall")
+        if w:                                           # between the road and the pit lane
+            _, i = self._at(w["from_m"], 0.0)
+            d = run(w["from_m"], w["to_m"], side * (self.half[i] + w["gap_m"]))
+            self._wall(lay, d, w.get("height_m", 1.0), 0.3, "stone_wall", surface, P, kind="Walls")
+        sb = gs.get("scoreboard")
+        if sb:                                          # opposite the Grandstand
+            _, i = self._at(sb["from_m"], 0.0)
+            d = run(sb["from_m"], sb["to_m"], -side * (self.half[i] + sb["beyond_edge_m"]))
+            self._wall(lay, d, sb.get("height_m", 7.0), 1.2, "scoreboard", surface, P, kind="Buildings")
+        pd = gs.get("paddock") or {}
+        n_tents = 0
+        if self.paddock is not None and pd.get("awnings", True) and self.c["race_day"]:
+            _, i0 = self._at(0.0, 0.0)
+            t = np.array([self.te[i0], self.tn[i0]])
+            nrm = np.array([self.le[i0], self.ln[i0]])
+            c0 = np.array([self.paddock.centroid.x, self.paddock.centroid.y])
+            row_m, pitch, tl, tw, th = pd.get("row_m", 22.0), pd.get("pitch_m", 10.0), 12.0, 6.0, 3.2
+            inner = self.paddock.buffer(-8.0)
+            for a in np.arange(-400, 400, pitch):
+                for b in np.arange(-400, 400, row_m):
+                    c = c0 + t * a + nrm * b
+                    if not shapely.contains_xy(inner, c[0], c[1]):
+                        continue
+                    d = np.array([c - nrm * tl / 2, c + nrm * tl / 2])    # long side at right angles to the road
+                    self._wall(lay, d, th, tw, "awning", surface, P, kind="RaceDay")
+                    n_tents += 1
+        self.stats["paddock_awnings"] = n_tents
+
+    def in_pit_strip(self, surface, d):
+        """True for points on the pit strip (plus half a metre), where nothing mapped may stand."""
+        i, o, _ = surface.station_offset(d[:, 0], d[:, 1])
+        on_side = (o > 0) == (getattr(self, "pit_side", 0) == 0)
+        return self.pit_rows[i] & on_side & (np.abs(o) - self.half[i] < getattr(self, "pit_width", 0.0) + 0.5)
+
     def classify(self, e, n, default):
         out = np.full(len(e), default, dtype=object)
         for m, g in self.ground:
@@ -376,7 +458,7 @@ class Scenery:
                     continue
                 d = np.asarray(shapely.segmentize(part, 2.0).coords)[:, :2]
                 mark(self.lined, d, 0.0, 8.0, 2)
-                keep = edge_dist(d[:, 0], d[:, 1]) >= clear
+                keep = (edge_dist(d[:, 0], d[:, 1]) >= clear) & ~self.in_pit_strip(surface, d)
                 for run in _runs(keep):
                     if len(run) >= 2:
                         self._wall(lay, d[run], h, w, mat, surface, P)
@@ -388,6 +470,7 @@ class Scenery:
         if self.c["use_canopy"] and canopy.exists():
             self._canopy(canopy, lay, surface, edge_dist, P)
         self._roadside(lay, surface, P)
+        self._grandstand(lay, surface, P)
         map_trees = "trees_from_canopy" not in self.stats      # mapped trees and woods only without canopy data
 
         # ---- trees
@@ -482,7 +565,12 @@ class Scenery:
         small_cls = cls in ("house", "semidetached_house", "detached", "terrace", "residential", "bungalow",
                             "barn", "farm", "farm_auxiliary", "stable", "church", "chapel", "")
         gable = rectish and small_cls and area < 400 and area >= 25
-        if r.get("height"):
+        nm = r.get("names")
+        nm = nm.get("primary") if isinstance(nm, dict) else None
+        named = (getattr(self, "gs", {}).get("building_heights") or {}).get(nm)
+        if named:
+            h = float(named)
+        elif r.get("height"):
             h = float(r["height"])
         elif r.get("num_floors"):
             h = float(r["num_floors"]) * 2.9 + (2.5 if gable else 0.6)

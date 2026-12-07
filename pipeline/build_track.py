@@ -321,6 +321,46 @@ def smoothstep(t):
 
 
 # ----------------------------------------------------------------------------- build
+def track_settings(root: Path) -> dict:
+    """config/track.yaml: settings that are not shape (Real Road, timing points and so on)."""
+    path = root / "config/track.yaml"
+    return yaml.safe_load(path.read_text()) if path.exists() else {}
+
+
+def shaded_road(pe, pn, le, ln, half, step, canopy: Path, c: dict):
+    """True where trees stand over the road: the canopy-height raster is at least canopy_min_m over
+    enough of the road's width and length. Those stretches get their own surface (slower to lose
+    the damp), see config/track.yaml real_road.shaded."""
+    import rasterio
+    with rasterio.open(canopy) as ds:
+        H, T = ds.read(1), ds.transform
+    cover = np.zeros(len(pe))
+    offs = (-0.8, -0.4, 0.0, 0.4, 0.8)
+    for o in offs:
+        e, n = pe + le * half * o, pn + ln * half * o
+        col = np.clip(((e - T.c) / T.a).astype(int), 0, H.shape[1] - 1)
+        row = np.clip(((T.f - n) / -T.e).astype(int), 0, H.shape[0] - 1)
+        cover += H[row, col] >= c.get("canopy_min_m", 6.0)
+    cover /= len(offs)
+    win = max(1, int(round(c.get("window_m", 60) / step)))
+    cover = np.convolve(cover, np.ones(win) / win, mode="same")
+    shaded = cover >= c.get("cover_fraction", 0.5)
+    need = int(round(c.get("min_run_m", 80) / step))        # drop short runs
+    edges = np.flatnonzero(np.diff(np.r_[0, shaded.astype(int), 0]))
+    for a, b in zip(edges[::2], edges[1::2]):
+        if b - a < need:
+            shaded[a:b] = False
+    return shaded
+
+
+def nearest_station(lat, lon, st, pe, pn):
+    """Station of the point on the course nearest to a place given by latitude and longitude."""
+    e, n = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True).transform(lon, lat)
+    d = np.hypot(pe - e, pn - n)
+    i = int(np.argmin(d))
+    return float(st[i]), float(d[i])
+
+
 def build(section_name: str, config=None):
     from project import read
     cfg, root, work = read(config)
@@ -395,6 +435,17 @@ def build(section_name: str, config=None):
     if cfg["elevation"].get("use_road_events", True):
         dz_events, road_surface, n_events = road_events(s_map, work / "data/road_events.csv", cfg["elevation"], to_new)
         zc = zc + dz_events
+
+    # Road under trees: its own surface, so it can be given less grip in the wet (config/track.yaml).
+    track = track_settings(root)
+    shade_cfg = track.get("real_road", {}).get("shaded", {})
+    canopy_path = root / "data/raw/canopy_height.tif"
+    shaded_m = 0.0
+    if shade_cfg.get("enabled") and canopy_path.exists():
+        shaded = shaded_road(pe, pn, -tn, te, width / 2.0, road["station_step_m"], canopy_path, shade_cfg)
+        shaded &= road_surface == ""                       # a stretch named by a road event keeps that surface
+        road_surface[shaded] = "tarmac_shaded"
+        shaded_m = float(shaded[core].sum() * road["station_step_m"])
 
     # Curvature check: the corridor ribbon folds over itself inside bends tighter than its width.
     heading = np.unwrap(np.arctan2(tn, te))
@@ -485,6 +536,8 @@ def build(section_name: str, config=None):
         scn = Scenery(cfg, root, pe, pn, te, tn, half, st, pit_rows)
         scn.pit_side = 0 if pit_left else 1
         scn.s_map, scn.to_new, scn.work = s_map, to_new, work
+        if pit and closed:
+            scn.add_grandstand(track.get("grandstand"), pit["width_m"])
         scn.pavements()
         Z = Z + scn.kerb_raise(off2, h2, side)
 
@@ -684,8 +737,21 @@ def build(section_name: str, config=None):
     obj.group = "gates" if sector_chunks else ""
     fin = sec["finish_m"]
     gate("xfinish", s0 + fin if fin >= 0 else s1 + fin, c_road0, c_road1)
-    gate("xsector1", s0 + length / 3, c_road0, c_road1)
-    gate("xsector2", s0 + 2 * length / 3, c_road0, c_road1)
+    splits, split_names = [s0 + length / 3, s0 + 2 * length / 3], ["one third", "two thirds"]
+    timing = track.get("timing", {})
+    if closed and len(timing.get("splits", [])) == 2:        # named places, found on the course by position
+        found = []
+        for name in timing["splits"]:
+            pt = timing["points"][name]
+            s_pt, d_pt = nearest_station(pt["lat"], pt["lon"], st[:-1], pe[:-1], pn[:-1])
+            if d_pt > 150.0:
+                raise SystemExit(f"timing point {name} is {d_pt:.0f} m from the course: check its position")
+            found.append(s_pt)
+        if not 0 < found[0] < found[1] < length:
+            raise SystemExit(f"timing splits {timing['splits']} are not in lap order: {found}")
+        splits, split_names = found, list(timing["splits"])
+    gate("xsector1", splits[0], c_road0, c_road1)
+    gate("xsector2", splits[1], c_road0, c_road1)
     if pit:
         pc0, pc1 = (c_road1, c_road1 + pit_cols) if pit_left else (c_road0 - pit_cols, c_road0)
         wrap = (lambda s_: s_ % lap) if closed else (lambda s_: s_)
@@ -746,7 +812,10 @@ def build(section_name: str, config=None):
         "corridor_squeezed_m": int(((fit_l < 0.98) | (fit_r < 0.98)).sum() * road["station_step_m"]),
         "height_source": "logged drives" if drive_cover > 0 else "open 30 m data",
         "drive_coverage_pct": round(100 * drive_cover, 1),
-        "measured_widths_used": n_widths, "road_events_used": n_events, "closed_lap": closed, "loop_closure_mm_before_snap": round(closure_mm, 2),
+        "measured_widths_used": n_widths, "road_events_used": n_events,
+        "shaded_road_km": round(shaded_m / 1000.0, 2),
+        "sector_splits_m": [round(float(x - s0), 1) for x in splits], "sector_split_names": split_names,
+        "closed_lap": closed, "loop_closure_mm_before_snap": round(closure_mm, 2),
         "objects": len(obj.objects), "track_files": track_files,
         "pit": ({"side": "left" if pit_left else "right", "from_m": round(float(pit["start_m"]), 1),
                  "length_m": pit["length_m"], "width_m": pit["width_m"]} if pit else None),

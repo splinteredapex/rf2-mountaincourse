@@ -4,7 +4,7 @@
 
 Steps:
   1. GMT meshes and flat textures (Blender 3.6, windows/export_gmt.py) to out/<venue>/Assets.
-  2. Layout files (.scn, .gdb, .aiw) from build/lap/rf2 to out/<venue>/<layout>.
+  2. Layout files (.scn, .gdb, .aiw, .wet) from build/lap/rf2 to out/<venue>/<layout>.
   3. <venue>.tdf: a stock Studio-397 .tdf with our surfaces from config/surfaces.yaml (pipeline/tdf.py).
   4. --moddev: copy out/<venue> to ModDev/Locations/<venue> (loose files, for testing in ModDev).
      Only that folder is touched.
@@ -58,8 +58,10 @@ def main():
     layout_src = os.path.join(a.build, "rf2", VENUE, LAYOUT)
     layout = os.path.join(venue, LAYOUT)
     os.makedirs(layout, exist_ok=True)
-    for ext in (".scn", ".gdb", ".aiw"):
-        shutil.copy2(os.path.join(layout_src, LAYOUT + ext), layout)
+    for ext in (".scn", ".gdb", ".aiw", ".wet"):
+        src = os.path.join(layout_src, LAYOUT + ext)
+        if os.path.exists(src) or ext != ".wet":          # builds before the .wet was added have none
+            shutil.copy2(src, layout)
     write_tdf(os.path.join(venue, VENUE + ".tdf"), a.build)
     print(f"layout and .tdf in {venue}")
 
