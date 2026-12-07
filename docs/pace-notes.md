@@ -24,7 +24,7 @@
 
 ## Agreement with the film (`road_events.csv`)
 
-All 22 corners covered by both agree. No published source contradicts a film row.
+All 28 corners linked to film rows agree. No published source contradicts a film row.
 
 Changes the guides suggest:
 
