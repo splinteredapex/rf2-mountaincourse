@@ -103,3 +103,10 @@ Being ~1 m off the road and recent, it shows what the Subaru film can't: road ma
   yellow lines, junction give-ways, Mountain arrows and marker posts, cycle lane, patches. side C = centre.
 - data/scenery_style.csv (14 sections): built form, house style, walls, trees, hedges per stretch.
 Reference only: nothing from the footage is copied into the track.
+
+## Third film: Davey Todd helmet-cam lap (Chris, /mnt/project-files/ciPgQ1096Tw.mp4)
+19:19 file; one continuous lap from the start line (t 88) to the flag (t 1122), then into the paddock. Helmet camera:
+the chin bar hides the top right, but the view is higher than Hickman's and there is no cut-away. Placed with
+`python3 pipeline/hickman_place.py todd`: 10 anchors (adds Quarterbridge and Union Mills). It fills Hickman's
+Braddan to Union Mills gap. Cross-check: Kirk Michael church sits at the same station (±100 m) in both bike films.
+Union Mills rows from the Subaru film were ~200 m early and are shifted (+200 m) to match.
