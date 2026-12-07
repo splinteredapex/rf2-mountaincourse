@@ -99,3 +99,12 @@ rFactor 1 files). Pit entry and exit are the `xpitin` / `xpitout` gates at the e
 | Access roads | Mapped service roads (side-roads layer) |
 
 The paddock is ordinary terrain with a hard surface, so it can be driven on; nothing routes the AI there.
+
+## Start lights and pit lights
+
+A race does not start unless the scene has an instance named `StartLight` whose mesh has one lamp
+material per starting light, named `RDLTA`, `RDLTB`, ... (found in the game, run 6). The build writes
+`track_lights.obj`: a gantry 6 m past the start line with `session.starting_lights` lamps facing the
+grid, and a post with a lamp at each end of the pit lane (`PITLIGHTIN`, `PITLIGHTOUT`). Sizes and
+position are in `start_lights` in `config/track.yaml`. *Unconfirmed:* what material names the game
+looks for on the pit lights; ours is a plain green lamp (`pitlight_lamp`).

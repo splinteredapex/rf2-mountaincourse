@@ -29,6 +29,7 @@ MAX_NAME = 31             # SCN instance names
 DRIVABLE = ("RaceSurface", "PitLane", "VergeL", "VergeR", "Terrain", "SideRoads")
 SOLID = ("Buildings", "Walls", "Hedges", "RaceDay")
 GATES = ("xfinish", "xsector1", "xsector2", "xpitin", "xpitout")
+LIGHTS = ("StartLight", "PITLIGHTIN", "PITLIGHTOUT")     # found by the game by instance name
 
 SCN_HEADER = """CUBEASF
 // {title}
@@ -221,6 +222,8 @@ def flags(name: str):
     kind = name.split("_")[0]
     if name in GATES:
         return "gate", True, False
+    if name in LIGHTS:
+        return "light", False, False
     if kind in DRIVABLE:
         return "ground", True, True
     if kind in SOLID:
@@ -260,6 +263,8 @@ def main(section="lap", config=None):
         problems += [f"material {m}: no surface in config/surfaces.yaml" for m in loose]
     missing = [g for g in ("xfinish", "xsector1", "xsector2") if g not in {r["name"] for r in rows}]
     problems += [f"missing timing gate {g}" for g in missing]
+    if info.get("closed_lap") and "StartLight" not in {r["name"] for r in rows}:
+        problems.append("missing StartLight object: a race will not start without it")
 
     with (out / "objects.csv").open("w", newline="") as f:
         wr = csv.DictWriter(f, fieldnames=["name", "file", "kind", "material", "triangles", "collide", "drivable"])
@@ -280,6 +285,8 @@ def main(section="lap", config=None):
         if r["kind"] == "gate":
             lines.append(f"Instance={n}\n{{\n  Render=False Change=False VisGroups=(32)\n"
                          f"  MeshFile={gmt} CollTarget=True HATTarget=False\n  Response=VEHICLE,TIMING\n}}\n")
+        elif r["kind"] == "light":
+            lines.append(f"Instance={n}\n{{\n  MeshFile={gmt} CollTarget=False HATTarget=False\n}}\n")
         elif r["kind"] == "ground":
             lines.append(f"Instance={n}\n{{\n  MeshFile={gmt} CollTarget={coll} HATTarget={hat}\n}}\n")
         else:

@@ -108,6 +108,16 @@ timing:
     bungalow:   {lat: 54.25073, lon: -4.46310}
   splits: [glen_helen, ramsey]
 
+start_lights:
+  # A gantry over the road just past the start line, with one lamp per starting light
+  # (session.starting_lights). The game finds it by name; without it a race never starts.
+  enabled: true
+  after_line_m: 6.0                # the grid starts 10 m behind the line, so the lamps are ahead of every car
+  height_m: 6.0
+  post_beyond_edge_m: 1.0          # posts stand this far outside the road edge (the left one in the pit wall gap)
+  lamp_m: 0.5
+  pit_lights: true                 # a post with a lamp at the pit entry and exit (PITLIGHTIN / PITLIGHTOUT)
+
 grandstand:
   # The start area. Distances along the road are from the start line (minus = before it); the pit side
   # (left) is set with the pit strip in config/course.yaml. "map" = position from OpenStreetMap data,
