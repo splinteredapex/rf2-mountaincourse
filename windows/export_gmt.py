@@ -189,6 +189,30 @@ def material_for(name, tmpl, kd, maps, cache, man=None, shaders=None):
     return mat
 
 
+def vertex_colours(me):
+    """Per-corner RGBA list from the colour the OBJ carried ("v x y z r g b", pipeline/vcol.py), or
+    None. Blender 3.5+ imports it as a colour attribute (usually "Color", per point)."""
+    import numpy as np
+    src = next((a for a in me.color_attributes
+                if a.name not in ("Diffuse Color", "Diffuse Alpha", "Specular Color", "Specular Alpha")), None)
+    if src is None:
+        return None
+    vals = np.empty(len(src.data) * 4, dtype=np.float32)
+    src.data.foreach_get("color", vals)
+    vals = vals.reshape(-1, 4)
+    if src.domain == "POINT":
+        vi = np.empty(len(me.loops), dtype=np.int64)
+        me.loops.foreach_get("vertex_index", vi)
+        vals = vals[vi]
+    if src.data_type == "FLOAT_COLOR":   # stored linear; the GMT byte colour is what the file said
+        vals[:, :3] = np.where(vals[:, :3] <= 0.0031308, vals[:, :3] * 12.92,
+                               1.055 * np.power(np.clip(vals[:, :3], 0, 1), 1 / 2.4) - 0.055)
+    vals[:, 3] = 1.0
+    if len(vals) != len(me.loops):
+        return None
+    return vals.ravel().tolist()
+
+
 def set_uv_layers(me, scales):
     """UV_A..UV_D = the OBJ's UV (metres) times each layer's scale (materials.json)."""
     import numpy as np
@@ -267,9 +291,10 @@ def export_file(obj_path, gmts, tmpl, kd, maps, cache, lods, man=None):
         me.uv_layers[0].name = "UV_A"
         set_uv_layers(me, ((man or {}).get(mnames[0]) or {}).get("uv"))
         white = [1.0] * (4 * len(me.loops))
+        diffuse = vertex_colours(me) or white
         for col in ("Diffuse Color", "Diffuse Alpha", "Specular Color", "Specular Alpha"):
             a = me.color_attributes.get(col) or me.color_attributes.new(col, "BYTE_COLOR", "CORNER")
-            a.data.foreach_set("color", white)
+            a.data.foreach_set("color", diffuse if col == "Diffuse Color" else white)
         for k, v in mprops.items():
             me[k] = v
         me["Normals"] = 0

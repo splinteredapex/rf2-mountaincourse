@@ -220,7 +220,7 @@ def moorland(shape, size_m, rng):
     """Manx upland in early summer: moor grass and rush (straw-olive) with dark heather clumps."""
     g = grass(shape, size_m, rng, density=1.1, length=(0.05, 0.14), dead=0.9, weeds=0.02, soil_show=0.1)
     clump = noise(shape, size_m, rng, f_lo=0.6, f_hi=6, beta=2.2)
-    heather = np.clip((clump - 0.7) * 0.9, 0, 0.65)
+    heather = np.clip((clump - 0.9) * 0.7, 0, 0.5)
     hcol = c("4a3a33", "5b4a3e", "3f4a2c")
     hn = noise(shape, size_m, rng, f_lo=40, beta=0.8)
     hrgb = mix(hcol[0], hcol[1], (hn > 0).astype(float)) * (0.85 + 0.15 * hn[..., None].clip(-1, 1))
@@ -235,7 +235,7 @@ def leaf_litter(shape, size_m, rng, moss=0.25):
     soil = np.ones(shape + (3,)) * c("3b2e22")[0]
     rgb1, h1, cov1 = ellipses(shape, size_m, int(W * H * 220), rng, (0.02, 0.045), 1.8, cols, [1, 1, 0.7, 0.8, 0.4, 0.3])
     rgb = np.where(cov1[..., None] > 0, rgb1, soil)
-    m = np.clip((noise(shape, size_m, rng, f_lo=1.5, f_hi=12, beta=2) - (1 - 2 * moss)) * 1.5, 0, 1)
+    m = np.clip((noise(shape, size_m, rng, f_lo=1.5, f_hi=12, beta=2) - (1 - 2 * moss)) * 0.6, 0, 0.6)
     mossc = c("4d6b25")[0] * (0.85 + 0.25 * noise(shape, size_m, rng, f_lo=100, beta=0.5)[..., None].clip(-1, 1))
     rgb = mix(rgb, mossc, m)
     rgb = blur(rgb, 0.5)
@@ -485,14 +485,30 @@ def macro_road(shape, size_m, rng, kind="main"):
     oil = np.clip(noise(shape, (W, H), rng, f_lo=1, f_hi=6, beta=2) - 2.2, 0, 1) * np.exp(-((U - 0.25) / 0.05) ** 2 - ((U - 0.75) / 0.05) ** 2 * 0)
     lum *= 1 - oil * 0.2
     tint = np.zeros(shape + (3,))
-    if kind in ("bumpy", "patched"):
+    vv = (np.arange(h) + 0.5) / h
+    # Resurfacing history: the road is laid in runs of 40-200 m of different age, each a slightly
+    # different tone, met by a sharp transverse joint sealed with a dark overband.
+    cuts = np.sort(rng.uniform(0, 1, max(2, int(H / 110))))
+    seg = np.searchsorted(cuts, vv) % len(cuts)
+    age = rng.uniform(0.9, 1.08, len(cuts))[seg]
+    lum *= age[:, None]
+    for c_ in cuts:
+        dv = np.abs(((vv - c_ + 0.5) % 1) - 0.5) * H
+        band = np.exp(-(dv / 0.08) ** 2)[:, None]
+        lum *= 1 - 0.35 * band
+        rough = rough - 0.4 * band
+    # Overbanding along the centre joint on some runs (shiny black strip)
+    ob = (rng.random(len(cuts)) < 0.4)[seg][:, None] & (np.abs(U - 0.5) < 0.012)
+    lum = np.where(ob, lum * 0.55, lum)
+    rough = np.where(ob, 0.25, rough)
+    flags = set(kind.split("+")) if kind else set()
+    if flags & {"bumpy", "patched"}:
         # rectangular repairs: darker, newer, sharp-edged
-        for _ in range(int(H / 6)):
+        for _ in range(int(H / 5)):
             u0 = rng.uniform(0.05, 0.75)
             uw = rng.uniform(0.15, 0.45)
             v0 = rng.uniform(0, 1)
             vl = rng.uniform(1.0, 6.0) / H
-            vv = (np.arange(h) + 0.5) / h
             inv = ((vv - v0) % 1) < vl
             inu = (u >= u0) & (u <= min(u0 + uw, 0.98))
             m = inv[:, None] & inu[None, :]
@@ -505,7 +521,7 @@ def macro_road(shape, size_m, rng, kind="main"):
         seal = blur(seal.astype(float), 1.0) > 0.25
         lum = np.where(seal, lum * 0.45, lum)
         rough = np.where(seal, 0.3, rough)
-    if kind == "shaded":
+    if "shaded" in flags:
         moss = np.clip((noise(shape, (W, H), rng, f_lo=0.5, f_hi=8, beta=2) + 0.5) * grime * 1.5, 0, 1)
         tint = tint + moss[..., None] * (np.array([-0.06, 0.04, -0.07]))
         lum *= 1 - 0.08 * np.exp(-(edge / 0.15) ** 2)

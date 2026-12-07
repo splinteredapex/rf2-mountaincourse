@@ -1,7 +1,7 @@
 """Texture set for rFactor 2: DDS maps per material and materials.json for the GMT export.
 
     python pipeline/textures.py lap [--photo] [--only tarmac,verge] [--preview]
-        -> build/lap/textures/*.dds, build/lap/textures/materials.json, build/lap/textures/preview.png
+        -> build/lap/textures/*.dds, build/lap/textures/materials.json, build/lap/textures/textures_preview.png
     python pipeline/textures.py fetch [--only tarmac,...]
         -> private/photo_textures/<detail>/ (CC0 photos from Poly Haven / ambientCG; run on the PC)
 
@@ -165,7 +165,7 @@ def pattern(name, rgb, size_m):
         dr = ImageDraw.Draw(img)
         dr.rectangle([w // 2, 0, w, h], fill=(230, 230, 230))
         try:
-            font = ImageFont.load_default(size=max(8, h // 16))
+            font = ImageFont.load_default(size=max(8, h // 26))
         except TypeError:
             font = ImageFont.load_default()
         for row in range(2):
@@ -175,6 +175,22 @@ def pattern(name, rgb, size_m):
         col = np.asarray(img, float) / 255
         return rgb / rgb.reshape(-1, 3).mean(0) * col
     return None
+
+
+def advert(name, tex, put, board_m=(4.0, 1.0)):
+    """A printed board from assets/hoardings/<name>.png: u along (one print every 4 m), v 0..1 up."""
+    src = ROOT / "assets/hoardings" / f"{name}.png"
+    img = Image.open(src).convert("RGB").resize((1024, 256), Image.LANCZOS) if src.exists() else \
+        Image.new("RGB", (1024, 256), (200, 200, 200))
+    a = np.asarray(img, float) / 255
+    a = a * 0.92 + 0.02                         # printed vinyl, never pure white or black
+    put(f"c_{name}.dds", a)
+    put("s_advert.dds", np.full((64, 64, 3), 0.35))
+    sc = [1 / board_m[0], 1.0]
+    return {"shader": SHADERS["bump"], "kind": "bump", "detail": "advert", "source": "assets/hoardings",
+            "slots": {"sBase": f"c_{name}.dds", "sSpec": "s_advert.dds", "sBump": "flat_nm.dds"},
+            "uv": {k: sc for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+            "specular": [0.25] * 3, "specular_power": 20}
 
 
 def build(section="lap", use_photo=False, only=None, preview=False):
@@ -229,6 +245,9 @@ def build(section="lap", use_photo=False, only=None, preview=False):
     t0 = time.time()
     for name in names:
         spec = cfg["materials"].get(name)
+        if spec is None and name.startswith("ad_"):
+            entries[name] = advert(name, tex, put)
+            continue
         if spec is None:
             spec = {"shader": "plain"} if is_lamp(name) else cfg["default"]
         kind = spec["shader"]
@@ -330,12 +349,14 @@ def contact_sheet(tex, entries, details, cell=256):
             img = pa * pb
         else:
             cimg = load(e["slots"]["sBase"])
+            if n.startswith("ad_"):
+                cimg = cimg[:, :]
             img = np.asarray(Image.fromarray((cimg * 255).astype(np.uint8)).resize((cell, cell)), float) / 255
         x0, y0 = (i % cols) * cell, (i // cols) * (cell + 16)
         sheet.paste(Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)), (x0, y0 + 16))
         dr.text((x0 + 4, y0 + 2), n, fill=(230, 230, 230))
-    sheet.save(tex / "preview.png")
-    print(f"preview: {tex / 'preview.png'}")
+    sheet.save(tex / "textures_preview.png")
+    print(f"preview: {tex / 'textures_preview.png'}")
 
 
 # ----------------------------------------------------------------------------- fetch (PC)

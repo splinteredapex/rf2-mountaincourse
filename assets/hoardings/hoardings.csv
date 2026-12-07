@@ -1,0 +1,19 @@
+slot,name,kind,weight,house,origin
+ad_01,SPLINTEREDAPEX,house,4,1,supplied artwork
+ad_02,THE SIM CENTRE,house,4,1,supplied artwork
+ad_03,THE PEOPLE'S BIKE,house,3,1,"named by Chris, typeset"
+ad_04,3L4W,house,3,1,"named by Chris, typeset"
+ad_05,TORQHAVEN,tooling,2,0,invented
+ad_06,IRONCASK,tooling,1,0,invented
+ad_07,VELMORA,bike maker,2,0,invented
+ad_08,KESTREL MOTO,bike maker,1,0,invented
+ad_09,CORVANE,engine maker,2,0,invented
+ad_10,NORTHSTRAND,fuel,2,0,invented
+ad_11,VISCARA,oil,2,0,invented
+ad_12,GRINDELL,tyres,2,0,invented
+ad_13,ARDENT,tyres,1,0,invented
+ad_14,SNAEFELL COAST,tourism,2,0,invented
+ad_15,KERROO,drinks,1,0,invented
+ad_16,RAMSEY QUAY ALES,local,1,0,invented
+ad_17,GLENFADA MOTORS,local,1,0,invented
+ad_18,BRAMWELL & SONS,local,1,0,invented
