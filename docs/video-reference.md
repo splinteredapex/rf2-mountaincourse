@@ -121,3 +121,9 @@ against the lane width, ±0.5 m) and 9 roadside rows with offsets (low confidenc
 ## Hickman 2018 Senior final-lap commentary (Chris's .srt, ju_hxwAanX0)
 Paraphrased into data/road_events.csv (18 new rows, 5 merged into existing ones; notes say "Hickman 2018") and
 data/pace_notes.csv (40 corners, text prefixed "PH18:", source code PH18). Stations from pace_notes.csv.
+
+### Road paint survey (2026-12-07, for the build's road paint)
+data/road_markings.csv now has 98 rows; new column `basis` ("seen, size by rule" for all: nothing is measured from
+frames). 62 rows come from a 250 m survey of the raised trailing film (clear view of the carriageway). Specific
+rows override the two whole-lap rule rows. Not seen at 1 s sampling: speed roundels, SLOW, race-week-only paint.
+Positions: ±150-300 m (film placement) plus ±125 m (sampling).
