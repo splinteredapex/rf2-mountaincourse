@@ -7,7 +7,8 @@ film and general knowledge of the place: storey counts, dormer counts, window si
 Grandstand's seating and control tower, the scoreboard grid, the tram car. Each model reads its options
 from the landmark's `model_opts:` so a photo can correct it without touching code.
 
-All parts are atlas faces (pipeline/styles.py ATLAS), so a detailed building costs no extra materials.
+Parts use the atlas cells, the textured wall families and the drawn-window atlas (bld_window), so a detailed
+building costs no extra materials.
 """
 from __future__ import annotations
 import math

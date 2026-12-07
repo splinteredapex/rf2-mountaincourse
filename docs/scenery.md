@@ -161,7 +161,7 @@ landmarks are modelled on their measured footprint instead of a plain box:
 Every stone road bridge also gets coping along its parapets and a capped pier at each end. Town buildings
 get detailed shop fronts (stall riser, mullions, pilasters, fascia, cornice), and two-storey houses on Bray
 Hill and in Ramsey get canted bay windows (`bay_share` in scenery_style.yaml; film shows Victorian bays).
-All model parts are atlas cells, so they add no materials. The shapes are general for each type; Chris's
+Model parts use the atlas cells, the textured wall families and the drawn windows (bld_window), so they add no materials. The shapes are general for each type; Chris's
 Mapillary photos and the Geograph index (PR 11) are the next step to correct each landmark's details.
 
 **Corner notes.** `pipeline/course_notes.py lap` writes `build/lap/course_notes.md`: every named corner on
