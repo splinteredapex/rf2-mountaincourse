@@ -42,6 +42,34 @@ from 0.3 to 0.5 m imagery, legally, and improves the map for everyone.
 - 19,851 road segments, but only 21 carry a width and 7,185 a surface. **Road width is the biggest gap,**
   and tracing fixes it.
 
+## Existing lap recordings (telemetry and GPS traces)
+
+Checked 7 December 2026. Goal: real crests and dips on the parts of the lap Chris hasn't driven yet.
+**Nothing usable can be downloaded and used as is.** The legal route is to ask people for their own files.
+
+| Source | Downloadable? | Height quality | Terms | Use? |
+| --- | --- | --- | --- | --- |
+| Race bike data loggers (teams, riders) | No. Never published | GNSS height only, 10 to 25 Hz | Private | Only if a rider or team agrees to share |
+| Official live tracking (NTT, race app) | No. Live positions only | Poor | Event terms | No |
+| Broadcast telemetry overlays, Duke Video onboards | Video only | None | Copyright | Reference only |
+| Strava activities, segments, heatmap | Only your own activities | Barometric on most bike computers | API agreement limits other athletes' data to that athlete, and bans AI use | **Not scraped.** A rider can export and send their own file |
+| Komoot, RideWithGPS, Garmin Connect, Wikiloc | Export of others' tours is restricted | Mixed | Terms forbid redistribution beyond the export button | Same: only files the owner sends us |
+| OpenStreetMap public GPS traces | Yes, from openstreetmap.org (blocked from the cloud) | Mixed, many have no height | Licence of traces never clearly settled | Not used for the Sim Centre build |
+| Mapillary capture tracks | API (blocked from the cloud) | Phone GNSS only: too noisy | Tracks said to be unrestricted | No: height too poor to help |
+| Wikipedia "named corners" GPX | Yes | No heights, corner points only | CC BY-SA | Yes, for corner names and stations |
+| Assetto Corsa / other game versions | n/a | Heights from Google | Someone else's work, Google-derived | No |
+| Isle of Man Government contours and 20 m DTM | Paid product | Better than 30 m in places | Commercial licence | Only if bought or granted with the LiDAR |
+
+**What we do instead:**
+- `pipeline/import_gpx.py` turns any GPX file into extra passes for `fuse_drives.py`, alongside Chris's drives.
+- Best files come from cyclists: Garmin and Wahoo bike computers record barometric height every
+  second, and riders often do the lap both ways. Tested on simulated rides: 3 passes agree to
+  0.11 m, overall error 0.17 m. At cycling speed a point lands every 8 m, so features shorter
+  than about 40 m (a sharp kerb-top bump) come out softened by up to half.
+- Ask in writing and keep the reply: "Can we use your GPX of the Mountain Course to build the road
+  heights for a free sim track? We'll credit you." Clubs worth asking: Isle of Man cycling clubs
+  and sportive organisers who ride the course, and riders or marshals known to the Sim Centre.
+
 ## The gaps, and how each is filled
 
 | Gap | Source | How |
@@ -54,6 +82,7 @@ from 0.3 to 0.5 m imagery, legally, and improves the map for everyone.
 | Buildings | Overture footprints | Height and roof from building type (house: 2 storeys, pitched). Hand-built hero buildings for landmarks |
 | Building appearance | Own photos, Geograph, Mapillary (reference) | Manx render, slate roofs, stone: a small set of CC0/own materials picked per building type |
 | Signs and street furniture | OSM points + Traffic Signs Manual + onboard | Generated from OSM; sign faces from Crown copyright drawings |
+| Road heights before Chris has driven a section | Shared cyclist GPX files | `import_gpx.py`, fused with the drives |
 | Terrain beyond 30 m | GLO-30 minus canopy + drives | Subtract canopy height (it is a surface model with trees in it), force the road corridor to the drive profile, blend outwards |
 | Ground textures | WorldCover classes + Sentinel-2 colour + CC0 materials | Class picks the material, Sentinel-2 tints it so fields and moorland have the real colour |
 | Race furniture (bales, air fence, marshal posts) | Onboard video + own photos | Hand-placed by station and offset, in the hand-made layer |
@@ -69,7 +98,8 @@ from 0.3 to 0.5 m imagery, legally, and improves the map for everyone.
 3. **Chris, when out driving or walking:** photos of wall types, kerbs, verges, signs and road
    surface, square-on and in flat light. These become our own textures.
 4. **Me:** materials from CC0 libraries plus your photos; sign generator from the Traffic Signs Manual.
-5. **Later:** LiDAR if the Department of Infrastructure agrees (v3).
+5. **Chris or the Sim Centre:** ask local cyclists for their own GPX files of the course (wording above).
+6. **Later:** LiDAR if the Department of Infrastructure agrees (v3).
 
 ## Licence obligations
 
