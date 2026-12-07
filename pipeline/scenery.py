@@ -1037,6 +1037,46 @@ class Scenery:
                 at += rr.uniform(3, 9)
                 self.stats["bank_top_clumps"] = self.stats.get("bank_top_clumps", 0) + 1
 
+    def _gap_barriers(self, lay, surface, P, panel_rows, step, every):
+        """Yellow crowd-control barriers close the openings in the roadside (Chris, 7 Dec): across
+        every side-road, driveway and track mouth round the lap, and, where the film log has temporary
+        barriers, across short gaps with no permanent wall, hedge or bank. Long open stretches get none."""
+        c = self.c
+        n = len(self.st)
+        placed = 0
+        for col, side in ((0, 1.0), (1, -1.0)):
+            logged = np.zeros(n, bool)
+            setback = np.full(n, float(c["barrier_setback_m"]))
+            for on, col_, out in panel_rows:
+                if col_ != col:
+                    continue
+                logged |= on
+                if out is not None:
+                    setback[on] = out
+            free = np.ones(n, bool)
+            if col == getattr(self, "pit_side", 0):
+                free &= ~self.pit_rows
+            mouths = np.zeros(n, bool)                     # a long "mouth" is a road or path running alongside
+            for run in _runs(self.mouth[:, col] & free):
+                if len(run) * step <= c["barrier_mouth_max_m"]:
+                    mouths[run] = True
+            gaps = np.zeros(n, bool)
+            for run in _runs(logged & free & ~self.mouth[:, col] & ~self.lined[:, col]):
+                if c["barrier_gap_min_m"] <= len(run) * step <= c["barrier_gap_max_m"]:
+                    gaps[run] = True
+            self.stats["barrier_mouths"] = self.stats.get("barrier_mouths", 0) + len(_runs(mouths))
+            self.stats["barrier_gaps"] = self.stats.get("barrier_gaps", 0) + len(_runs(gaps))
+            for run in _runs(mouths | gaps):
+                k = run[::every] if len(run) > 2 * every else run[[0, -1]]
+                if len(k) < 2:
+                    continue
+                o = self.half[k] + float(np.median(setback[run]))
+                d = np.c_[self.pe[k] + side * self.le[k] * o, self.pn[k] + side * self.ln[k] * o]
+                got = self._panels(lay, d, "barrier_yellow", surface, P)
+                self.stats["barrier_panels"] = self.stats.get("barrier_panels", 0) + got
+                placed += 1 if got else 0
+        return placed
+
     def _panels(self, lay, d, mat, surface, P):
         """Crowd-control barriers along the line d, one panel after another with the ends meeting:
         top and bottom rail, end posts, upright bars (flat strips seen from both sides) and two feet."""
@@ -1188,6 +1228,7 @@ class Scenery:
         every = max(1, int(round(2.0 / step)))
         runs, metres = 0, 0.0
         race_runs = 0
+        panel_rows = []
         for r in csv.DictReader(path.open()):
             spec = ROADSIDE.get(r["feature"])
             race = RACE_DAY.get(r["feature"]) if self.c["race_day"] else None
@@ -1213,6 +1254,9 @@ class Scenery:
                     on = (s_map >= a) & (s_map <= b)
                     if col == getattr(self, "pit_side", 0):
                         on &= ~self.pit_rows
+                    if panels:                              # placed after the walls, where there is a gap
+                        panel_rows.append((on, col, out if r["offset_m"] else None))
+                        continue
                     along = self.st - self.st[on][0] if on.any() else self.st
                     if r["continuity"] == "intermittent":
                         on &= (along % 50.0) < 20.0                    # 20 m placed, 30 m clear
@@ -1225,10 +1269,7 @@ class Scenery:
                             continue
                         o = self.half[k] + out + w / 2
                         d = np.c_[self.pe[k] + side * self.le[k] * o, self.pn[k] + side * self.ln[k] * o]
-                        if panels:
-                            self.stats["barrier_panels"] = self.stats.get("barrier_panels", 0) + \
-                                self._panels(lay, d, mat, surface, P)
-                        elif mat in AD_CARRIERS:
+                        if mat in AD_CARRIERS:
                             # Printed boards: one advert slot per ~12 m board (assets/hoardings)
                             n_ = max(2, int(round(12.0 / (step * every))) + 1)
                             for p0 in range(0, len(d) - 1, n_ - 1):
@@ -1258,6 +1299,8 @@ class Scenery:
                     self.lined[run, col] = True
                     runs += 1
                     metres += len(run) * step
+        if self.c["race_day"]:
+            race_runs += self._gap_barriers(lay, surface, P, panel_rows, step, every)
         self.stats["race_day_pieces"] = race_runs
         self.stats["roadside_log_runs"] = runs
         self.stats["roadside_log_km"] = round(metres / 1000, 1)
@@ -1536,6 +1579,7 @@ DEFAULTS = dict(
     side_road_m=70, furniture_reach_m=15, clearance_m=1.0, tree_clearance_m=3.0,
     pavement_width_m=2.0, kerb_m=0.05, kerb_height_m=0.12, pavement_building_m=20, pavement_window_m=100,
     pavement_min_hits=3, roof_pitch_deg=35, centre_dash_m=3.0, centre_gap_m=6.0,
+    barrier_setback_m=2.0, barrier_mouth_max_m=30.0, barrier_gap_min_m=4.0, barrier_gap_max_m=40.0,
     use_canopy=True, use_roadside_log=True, race_day=True, roadside_min_run_m=10.0, canopy_tree_min_m=5.0, canopy_tree_spacing_m=7.5, canopy_hedge_min_m=1.0, canopy_hedge_max_m=4.0,
     canopy_hedge_reach_m=6.0, canopy_hedge_min_run_m=20.0, detail_reach_m=70.0, water_reach_m=150.0,
 )

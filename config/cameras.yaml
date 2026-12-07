@@ -1,0 +1,64 @@
+# TV replay cameras (pipeline/cameras.py -> <layout>.cam). The whole lap is covered: the named cameras
+# below stand at the well-known viewing spots, and automatic ones fill the road between them.
+# Corner names and positions are those of data/pace_notes.csv. A camera stands `ahead_m` past its
+# corner, on `side` (L, R, or `outside` of the bend), `beyond_edge_m` from the road edge and
+# `height_m` above the road, and follows the cars from `from_m` before the corner until they pass it.
+# Positions are chosen from general knowledge of where spectators and TV crews stand: estimated,
+# to be moved by eye in the game's camera editor or here.
+defaults:
+  ahead_m: 60
+  from_m: 220
+  side: outside
+  beyond_edge_m: 5.0
+  height_m: 3.5
+  fov_deg: 38
+  min_fov_deg: 2.5
+  clip_far_m: 2000
+  lod_multiplier: 4.0          # zoomed cameras need distant scenery kept in
+auto:
+  spacing_m: 320               # one automatic camera per stretch of this length
+  beyond_edge_m: 5.0
+  height_m: 4.5
+activation:
+  spacing_m: 50                # trigger points along the road for each camera
+  radius_m: 40
+cameras:
+  - {corner: "Start line (Glencrutchery Road)", name: Grandstand, side: R, beyond_edge_m: 8, height_m: 9, ahead_m: 120, from_m: 260}
+  - {corner: Bray Hill, name: BrayHillBottom, side: L, height_m: 2.0, ahead_m: 70, from_m: 420}
+  - {corner: Quarterbridge, side: L, height_m: 3.0, ahead_m: 40}
+  - {corner: Braddan Bridge, side: R, height_m: 4.0, ahead_m: 130}
+  - {corner: Union Mills, height_m: 3.0}
+  - {corner: Crosby, name: CrosbyLeap, side: L, height_m: 1.5, ahead_m: 120, from_m: 300}
+  - {corner: Greeba Castle}
+  - {corner: Ballacraine, side: L, height_m: 3.0, ahead_m: 35}
+  - {corner: Laurel Bank}
+  - {corner: Glen Helen, side: L, height_m: 3.0}
+  - {corner: Sarah's Cottage}
+  - {corner: Cronk-y-Voddy Straight, side: L, height_m: 5.0, ahead_m: 300, from_m: 400}
+  - {corner: Barregarrow, name: BarregarrowBottom, side: L, height_m: 1.5, ahead_m: 80, from_m: 300}
+  - {corner: Kirk Michael, side: R, height_m: 4.0}
+  - {corner: Rhencullen, height_m: 1.5, ahead_m: 90}
+  - {corner: Ballaugh Bridge, side: R, height_m: 1.5, ahead_m: 45, from_m: 200}
+  - {corner: Ballacrye, side: L, height_m: 1.5, ahead_m: 120}
+  - {corner: Quarry Bends}
+  - {corner: Sulby Straight, side: R, height_m: 5.0, ahead_m: 500, from_m: 500}
+  - {corner: Sulby Bridge, side: L, height_m: 3.0, ahead_m: 40}
+  - {corner: Ginger Hall, side: R, height_m: 3.0}
+  - {corner: Parliament Square, side: L, height_m: 4.0, ahead_m: 40}
+  - {corner: Ramsey Hairpin, side: R, height_m: 3.0, ahead_m: 30, from_m: 160}
+  - {corner: Waterworks}
+  - {corner: Gooseneck, side: L, height_m: 3.0, ahead_m: 40, from_m: 180}
+  - {corner: Guthrie's Memorial, height_m: 4.0}
+  - {corner: Mountain Box}
+  - {corner: Verandah, height_m: 6.0, beyond_edge_m: 12, from_m: 500, ahead_m: 200}
+  - {corner: Bungalow, side: R, height_m: 6.0, beyond_edge_m: 10, ahead_m: 80, from_m: 350}
+  - {corner: Hailwood's Rise / Height, name: HailwoodsHeight, height_m: 4.0}
+  - {corner: Windy Corner, height_m: 3.0}
+  - {corner: Keppel Gate}
+  - {corner: Kate's Cottage, side: L, height_m: 3.0}
+  - {corner: Creg-ny-Baa, side: L, height_m: 5.0, beyond_edge_m: 10, ahead_m: 50, from_m: 500}
+  - {corner: Brandish, height_m: 3.0}
+  - {corner: Hillberry, side: L, height_m: 3.0}
+  - {corner: Signpost Corner, side: L, height_m: 3.0, ahead_m: 35}
+  - {corner: The Nook}
+  - {corner: Governor's Bridge, side: L, height_m: 4.0, ahead_m: 30, from_m: 150}
