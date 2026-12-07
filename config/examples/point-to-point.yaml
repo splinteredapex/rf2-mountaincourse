@@ -1,0 +1,88 @@
+# Example: a point-to-point track traced from one of your own logged drives.
+# Copy to private/<name>/course.yaml (git-ignored) and set workdir to match. See docs/point-to-point.md.
+workdir: private/my-road
+
+course:
+  name: My Road
+  official_length_km: null
+
+data:
+  roads: data/raw/iom_segments.parquet
+  dem: data/raw/Copernicus_DSM_COG_10_N54_00_W005_00_DEM.tif
+
+route:
+  from_drive:
+    run: run_YYYYMMDD_HHMMSS     # the imported drive that picks the roads
+    sigma_m: 12
+    max_distance_m: 60
+    mini_roundabout_m: 25
+
+elevation:
+  dem_smooth_px: 1.0
+  ground_opening_px: 3         # strip trees and roofs narrower than ~90 m from the surface model
+  profile_smooth_m: 100        # open-data profile, only used where no drive covers the road
+  use_drive_profile: true
+  min_passes: 1                # one pass today; raise to 2 once the return leg is logged
+  drive_fade_m: 200
+  max_bank_slope: 0.5         # ground beside the road rises or falls at most 1 in 2 (the 30 m model includes treetops)
+
+road:
+  width_m: 6.0                 # fallback
+  width_by_class:              # typical UK carriageway widths (kerb to kerb); placeholder until measured
+    trunk: 7.3
+    primary: 7.0
+    secondary: 6.5
+    tertiary: 6.0
+    unclassified: 5.5
+    residential: 5.5
+    service: 4.0
+  width_blend_m: 60
+  lateral_quads: 8
+  station_step_m: 1.0
+  crossfall: 0.025             # 2.5 % standard crossfall, crown in the middle; real camber not measured
+  centreline_tolerance_m: 0.5
+  min_radius_m: 12             # map junction corners are drawn as sharp vertices; open them to a drivable line
+  chunk_m: 250
+  uv_tile_m: 4.0
+
+corridor:
+  offsets_m: [0.05, 0.5, 2, 5, 9, 14, 22, 32]   # 0.05 m step = kerb face where there is a pavement
+  blend_m: 10
+  verge_drop_m: 0.0
+
+drives:
+  max_lateral_m: 15
+  max_gap_s: 120               # town driving: queues and junction stops are not new passes
+  min_pass_m: 50
+  final_smooth_m: 12           # raise for one pass (20), lower with more passes both ways (6)
+
+far_terrain:
+  grid_m: 30
+  near_grid_m: 10              # finer ground within near_m of the road
+  near_m: 200
+  margin_m: 500
+  sink_m: 0.5
+  uv_tile_m: 20.0
+
+materials:
+  road_asphalt:  [0.25, 0.25, 0.27]
+  road_pitlane:  [0.35, 0.35, 0.37]
+  grass_verge:   [0.25, 0.45, 0.20]
+  grass_terrain: [0.22, 0.38, 0.18]
+  gate:          [0.90, 0.10, 0.10]
+
+sections:
+  oneway:
+    start_km: 0.50             # trimmed so the track does not start at a front door
+    end_km: -0.40              # negative: counted back from the end of the traced road
+    finish_m: -60              # timing line 60 m before the end: one race lap = start to finish
+    pit: {start_m: 40, length_m: 220, width_m: 5.0, taper_m: 30}
+  oneway_rev:                  # same road, other direction
+    start_km: 0.40
+    end_km: -0.50
+    finish_m: -60
+    reverse: true
+    pit: {start_m: 40, length_m: 220, width_m: 5.0, taper_m: 30}
+
+scenery:                       # automatic layer from OpenStreetMap / Overture (see pipeline/scenery.py)
+  reach_m: 400

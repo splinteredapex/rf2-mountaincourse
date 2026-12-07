@@ -3,3 +3,9 @@ build/
 __pycache__/
 *.pyc
 .venv/
+data/drives/
+android-logger/.gradle/
+android-logger/build/
+android-logger/app/build/
+android-logger/local.properties
+private/

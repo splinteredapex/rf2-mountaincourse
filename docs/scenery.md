@@ -1,0 +1,58 @@
+# Automatic scenery layer
+
+Turn it on with a `scenery:` block in the course config (see `config/examples/point-to-point.yaml`).
+`build_track.py` then also writes, per section:
+
+| File | What |
+| --- | --- |
+| `scenery.obj` / `.mtl` | buildings, roofs, walls, hedges, fences, trees, side roads, furniture, markings |
+| `scn_scenery.txt` | SCN Instance blocks for every scenery object (paste after the track's) |
+| `placements.csv` | every point object by station and offset from the centreline |
+
+and `track.obj` gains ground materials on the verge and terrain faces, plus kerbs and pavements.
+
+## Sources (all free to use with attribution)
+
+| Data | Source | Licence |
+| --- | --- | --- |
+| Buildings, land use, water, walls, hedges, fences, trees, street furniture, side roads | OpenStreetMap via Overture Maps (`fetch_data.py`) | ODbL 1.0 |
+| Land cover fallback | ESA WorldCover via Overture | CC BY 4.0 |
+| Ground height | Copernicus GLO-30 | Copernicus licence (attribution) |
+
+Credit line for the track readme: *Map data (c) OpenStreetMap contributors, Overture Maps Foundation;
+ESA WorldCover; Copernicus DEM (c) DLR / Airbus, provided under COPERNICUS by the EU and ESA.*
+
+## What is real and what is guessed
+
+| Item | Real | Guessed |
+| --- | --- | --- |
+| Building footprints | position and shape | height when the map has none (by building type), roof shape (gabled on small rectangular houses) |
+| Ground types | where the map has land use / woods / water | ESA 10 m land cover elsewhere |
+| Pavements | mapped sidewalks | inferred where buildings line the road; 2 m wide, 0.12 m kerb |
+| Walls, hedges, fences | where mapped (patchy) | height and thickness by type |
+| Trees | single trees and tree rows where mapped | woods are scattered at about 9 m spacing within 120 m of the road |
+| Side roads | position and class | width by class; first 70 m only |
+| Furniture | bus stops, signals, lamps, poles, post boxes where mapped | simple shapes |
+| Markings | zebra crossings where mapped as marked | centre line: 3 m dash, 6 m gap throughout |
+
+## Ground height near the road
+
+The 30 m model is a surface model: it includes trees and roofs. Two settings keep that out of the
+corridor: `elevation.ground_opening_px` strips features narrower than about 90 m, and
+`elevation.max_bank_slope` keeps the ground beside the road within a 1 in 2 bank of the road.
+`far_terrain.near_grid_m` makes the ground 10 m resolution within `near_m` of the road.
+
+## rFactor 2 materials (untested)
+
+| Material | Suggested TDF surface | Collision |
+| --- | --- | --- |
+| road_asphalt, road_side, carpark, road_pitlane | road | yes |
+| kerb, pavement, hardstanding | road (or rumble for kerb) | yes |
+| grass_verge, field, lawn, grass_terrain | grass | yes |
+| woodland, scrub | dry grass / dirt | yes |
+| sand | sand | yes |
+| water, rock | grass (no water physics) | yes |
+| buildings, walls, hedges | none (walls) | yes, not drivable |
+| trees, furniture, markings, roofs | none | no |
+
+Markings sit 12 mm above the road and are render-only, so the car never rides on them.
