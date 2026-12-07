@@ -5,7 +5,8 @@
 Rule (Chris, 2026-12-07): no real brands, logos or TT / event marks. House brands use their own
 artwork (SplinteredApex wordmark from splinteredapex-hub brand/assets, The Sim Centre logo supplied by
 Chris); the rest are invented names in a believable race-day style. To put a real sponsor in a slot,
-replace its PNG (4:1, any size, e.g. 2048x512) with permission and rebuild the textures.
+replace its PNG (4:1, any size, e.g. 2048x512) with permission and rebuild the textures. Adding
+slots: list the new ad_NN and af_ad_NN in config/surfaces.yaml (barrier and air_fence).
 
 Each board is 4 m x 1 m of print, repeated along banners and air fences. Slots are spread along the
 lap by weight, house brands heavier at the Grandstand, Bray Hill, Ballaugh, Parliament Square,

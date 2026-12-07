@@ -76,7 +76,7 @@ surfaces:
     materials: [straw]
   air_fence:
     stock: twal
-    materials: [air_fence]
+    materials: [air_fence, af_ad_01, af_ad_02, af_ad_03, af_ad_04, af_ad_05, af_ad_06, af_ad_07, af_ad_08, af_ad_09, af_ad_10, af_ad_11, af_ad_12, af_ad_13, af_ad_14, af_ad_15, af_ad_16, af_ad_17, af_ad_18]   # printed boards: assets/hoardings
   barrier:
     stock: grdr
     materials: [barrier_red_white, barrier_yellow, fence, fence_mesh, banner,

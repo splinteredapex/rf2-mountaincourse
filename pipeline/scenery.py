@@ -938,7 +938,7 @@ class Scenery:
         nrm = np.c_[-t[:, 1], t[:, 0]] * (w / 2)
         L, R = d + nrm, d - nrm
         m = lay.mesh(kind or ("Walls" if mat != "hedge" else "Hedges"), mat, *d[len(d) // 2])
-        board = mat.startswith("ad_")
+        board = mat.startswith(("ad_", "af_ad_"))
         if board:   # printed boards: u = metres along the board from its start, v = 0 at ground, 1 at the top
             s_ = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
             vb = -0.2 / h
@@ -1465,7 +1465,8 @@ def ad_slot(station_m, carrier):
         return carrier
     hot = min(abs(station_m - h) for h in AD_HOTSPOTS_M) < 500
     w = np.array([float(a["weight"]) * (3.0 if hot and a["house"] == "1" else 1.0) for a in _ADS])
-    return _ADS[int(r.choice(len(_ADS), p=w / w.sum()))]["slot"]
+    slot = _ADS[int(r.choice(len(_ADS), p=w / w.sum()))]["slot"]
+    return slot if carrier == "banner" else f"af_{slot}"     # air-fence boards keep air-fence physics
 
 
 def metre_uvs(mesh, board=False):
@@ -1532,7 +1533,7 @@ def write_obj(path: Path, lay: Layer, colours: dict):
                 for (x, y, z), (r, g, b) in zip(mesh.v, col):
                     f.write(f"v {x:.3f} {z:.3f} {-y:.3f} {r:.3f} {g:.3f} {b:.3f}\n")
             base_mat = mat.split("#")[0]
-            vt = mesh.vt if base_mat in ATLAS or base_mat.startswith("ad_") else metre_uvs(mesh)
+            vt = mesh.vt if base_mat in ATLAS or base_mat.startswith(("ad_", "af_ad_")) else metre_uvs(mesh)
             for u, v in vt:
                 f.write(f"vt {u:.4f} {v:.4f}\n")
             f.write(f"usemtl {mat.split('#')[0]}\ns off\n")

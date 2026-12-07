@@ -477,8 +477,8 @@ def macro_road(shape, size_m, rng, kind="main"):
     rag = noise(shape, (W, H), rng, f_lo=1, f_hi=10, beta=1.5)
     lum = np.where(edge < 0.015 + 0.01 * rag, lum * 0.82, lum)
     # longitudinal joint just off centre and thin cracks
-    joint = np.abs(U - 0.5 - 0.004 * noise((h, 1), (1, H), rng, f_lo=0.5, beta=2)[:, 0][:, None]) < 0.0035
-    lum = np.where(joint, lum * 0.8, lum)
+    joint = np.abs(U - 0.5 - 0.004 * noise((h, 1), (1, H), rng, f_lo=0.5, beta=2)[:, 0][:, None]) < 0.0025
+    lum = np.where(joint, lum * 0.9, lum)
     cr = np.abs(noise(shape, (W, H), rng, f_lo=0.5, f_hi=4, beta=2.2))
     crack = (cr < 0.015) & (noise(shape, (W, H), rng, f_lo=0.1, f_hi=1, beta=2) > 0.8)
     lum = np.where(crack, lum * 0.55, lum)
@@ -498,9 +498,9 @@ def macro_road(shape, size_m, rng, kind="main"):
         lum *= 1 - 0.35 * band
         rough = rough - 0.4 * band
     # Overbanding along the centre joint on some runs (shiny black strip)
-    ob = (rng.random(len(cuts)) < 0.4)[seg][:, None] & (np.abs(U - 0.5) < 0.012)
-    lum = np.where(ob, lum * 0.55, lum)
-    rough = np.where(ob, 0.25, rough)
+    ob = (rng.random(len(cuts)) < 0.15)[seg][:, None] & (np.abs(U - 0.5) < 0.008)
+    lum = np.where(ob, lum * 0.8, lum)
+    rough = np.where(ob, 0.35, rough)
     flags = set(kind.split("+")) if kind else set()
     if flags & {"bumpy", "patched"}:
         # rectangular repairs: darker, newer, sharp-edged
