@@ -65,3 +65,10 @@ exist. The low dash camera can't be used: its height is unknown and its horizon 
 measuring rows that a few pixels change the width by 10-30 %. The error is mostly systematic (camera height, lens),
 so more picks narrow the random part only. The build (`build_track.py`) uses measured widths with
 sd <= 0.5 m and eases back to `road.width_m` within 300 m of the last measurement.
+
+## The in-car lap (extra feature)
+part_02 5:32 to part_04 5:33 is the same lap (06/06/2011) filmed uncut from inside the car, no
+timer. It is a `run` spanning parts (`from`/`to` in film time, `part_length_s` 600.023); its anchors
+are the edited film's lap-clock anchors scaled to its length (1201 s vs 1177.5 s), checked by eye at
+Ballaugh Bridge. Continuous coverage filled gaps where the edit cut to aerials (Mountain section).
+part_04 from 5:40 starts Lap 2 (09/06/2011, 20:29) in further parts.

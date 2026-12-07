@@ -179,7 +179,23 @@ def place_frames(frames: pd.DataFrame, layout: dict, course: pd.DataFrame) -> pd
     s, t = speed_model(course)
     fr = frames.copy()
     fr["station_m"] = np.nan; fr["lap_s"] = np.nan; fr["kind"] = ""; fr["source"] = ""; fr["side"] = ""
+    plen = float(layout.get("part_length_s", 600.0))
+
+    def gtime(part, tt):
+        """Time on the whole film: parts are equal-length cuts named part_NN."""
+        return int(part_key(part).split("_")[-1]) * plen + np.asarray(tt, float)
+
+    g_all = np.array([gtime(p, x) for p, x in zip(fr.part, fr.t_s)]) if len(fr) else np.array([])
     for i, run in enumerate(layout["runs"]):
+        if "from" in run:      # may span several parts: everything in global film time
+            g0, g1 = gtime(run["from"]["part"], run["from"]["t"]), gtime(run["to"]["part"], run["to"]["t"])
+            anchors = [(float(gtime(a["part"], a["t"])), resolve_at(a, lm_index)) for a in run.get("anchors", [])]
+            f = time_to_station(anchors, s, t)
+            m = (g_all >= g0) & (g_all <= g1)
+            fr.loc[m, "station_m"] = np.round(f(g_all[m]), 1)
+            fr.loc[m, "kind"] = "onboard"
+            fr.loc[m, "source"] = run.get("id", f"run{i:02d}")
+            continue
         part = part_key(run["part"])
         anchors = [(float(a["t"]), resolve_at(a, lm_index)) for a in run.get("anchors", [])]
         f = time_to_station(anchors, s, t)
@@ -232,7 +248,9 @@ def run_report(layout: dict, course: pd.DataFrame) -> list[str]:
     lm_index = {l["name"]: l["station_m"] for l in landmark_stations(course)}
     out = []
     for i, run in enumerate(layout["runs"]):
-        an = sorted((float(a["t"]), resolve_at(a, lm_index)) for a in run.get("anchors", []))
+        plen = float(layout.get("part_length_s", 600.0))
+        gt = lambda a: int(part_key(a["part"]).split("_")[-1]) * plen + float(a["t"]) if "part" in a else float(a["t"])
+        an = sorted((gt(a), resolve_at(a, lm_index)) for a in run.get("anchors", []))
         rid = run.get("id", f"run{i:02d}")
         if len(an) < 2:
             out.append(f"  {rid}: one anchor only, placed at model race pace (low confidence)")
