@@ -216,6 +216,30 @@ copied over ModDev's (backup `Controller.JSON.bak-20261207` beside it).
   loads `SnaefellMountain_Lap.CAM` if present). Not yet known whether any of these stops the start.
 - **Next test:** a Practice session, where there is no start procedure. If the AI leave the garage
 
+### Run 7 (v5: StartLight, PITLIGHTIN, PITLIGHTOUT; race, 7 Dec 17:59)
+
+Log `trace_2026_12_07_17_59_18-34.txt`.
+
+- `Could not find light "STARTLIGHT"` is **gone**; the gantry is visible. Left: `Could not find glow
+  "STARTGLOW"`, `"PITGLOWIN"`, `"PITGLOWOUT"` (no stock scene has these; probably optional).
+- **Still no start.** `After plugin: yfs=0 SC=0 laps=0 ld=0.0` every 5 s, no lights sequence; at
+  et 40 every AI car is retired as stationary and towed to the garage.
+- **`.aiw` compared value by value** with two working files (Bathurst mod and the old IoM mod). The
+  waypoint keys are identical and in the same order. Where ours differs from both:
+
+| | Bathurst | old IoM mod | ours |
+| --- | --- | --- | --- |
+| `trackstate` | 395 | 499 | 4507 (bit 4096 set, which neither has) |
+| `pitlanepaths` | (2,3) | (2,3) | (1,1) |
+| `wp_pitlane` on racing-line waypoints | 1 on all 1,668 | 1 on all 10,427 | 0 (1 only on the 68 pit waypoints) |
+| `wp_wpse=(1,<n>)` special events | 2 waypoints | 2 waypoints | none |
+| `wp_pathflags=(0,1)` on path 0 | 1 waypoint | 3,293 waypoints | none |
+| last pit waypoint's next pointer | another pit waypoint | another pit waypoint (10375) | itself (12225 to 12225) |
+| `[AUX]` section | yes | yes | no (`auxspots=0`) |
+| header `DelayPitCrewLoad`, `ultracarefulyellow`, `SafetyCarReleaseDist`, `AIDraftStickiness` | yes | yes | no |
+
+  Which of these keeps the AI still is not known from the files alone.
+
 ### Settings learned from a working 60 km rF2 track mod
 
 Compared, for settings only (no content copied), with the full-lap layout of an older third-party
@@ -304,3 +328,8 @@ No generated file was edited by hand. Needed from the cloud build:
    `.scn` with `MeshFile=StartLight.gmt CollTarget=False HATTarget=False`. `windows/export_gmt.py`
    gives each material a flat texture named after it (`RDLTA.tga`), dark red. Optional: `PITLIGHTIN`
    / `PITLIGHTOUT` at the pit lane ends, same idea.
+5. **`.aiw` values that differ from every working file** (run 7 table): `wp_pitlane=(1)` on every
+   waypoint, `pitlanepaths=(2,3)`, a `trackstate` like the stock ones (395), the last pit waypoint
+   pointing on to another pit waypoint or back to the racing line rather than to itself, an `[AUX]`
+   section, and the four missing header keys (`DelayPitCrewLoad=0`, `ultracarefulyellow=0`,
+   `SafetyCarReleaseDist=(0.8500, 0.9500)`, `AIDraftStickiness=(4.0000)`).
