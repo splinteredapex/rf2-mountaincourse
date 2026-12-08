@@ -221,6 +221,28 @@ the repo. Each corrected entry in `config/landmarks.yaml` says what the photos s
 
 Still estimated: window counts, which end/gable carries a feature where the photos do not show it.
 
+### Notes for the next owner (cloud handover, 2026-12-08)
+
+- Ownership while the cloud ran: landmarks (`config/landmarks.yaml`, `pipeline/landmark_models.py`),
+  building styles (`pipeline/styles.py`, `config/scenery_style.yaml`), roadside one-offs
+  (`Scenery._log_items`, `pipeline/street_furniture.py`), trackside dressing (`pipeline/dressing.py`,
+  `config/dressing.yaml`, see `docs/dressing.md`) and woodland within ~150 m.
+- Chris's decisions: race trim by default (bales, air fences); yellow interlinked crowd barriers only at
+  junction mouths, gateways and unlined gaps; no real brands or event marks in scenery lettering
+  (generic names only; pub and place names are fine); the photo set is reference only.
+- Halfway House: Chris remembered it as red brick on the right; geotagged 2025-26 photos show salmon
+  render on the LEFT at 8.29 km (race direction). The build follows the photos.
+- Still to check in game: lettering legibility and z-fighting (letters sit 6-7 cm off the wall), Creg
+  gable lines (which gable says DINING ROOM vs RESTAURANT is a guess), Quarterbridge bay-tower end,
+  window counts everywhere, Ballacraine's red-window cottage (generic building), Ginger Hall arched windows
+  (drawn square), the Crosby's timbered gables (dormers stand in).
+- Photo sheets not yet used for model changes: Braddan, Union Mills, Kirk Michael church/chapels, May Hill,
+  Gooseneck, Guthrie's, Hillberry, Signpost, Governor's, Bray Hill (no single building at the open corners).
+- Pitfalls met: kind names must keep object names <= 31 characters (hence `BldBack`); `SPECIES` has no
+  holly; plain-scalar `measured:` notes in landmarks.yaml must not contain ": ".
+- Cloud previews were three.js in headless Chromium reading the OBJs (atlas cells by UV, textured
+  families as family colour x vertex tint); they are not in the repo and only approximate the game.
+
 ## Junctions and side roads (v12)
 
 Run 11: junctions looked missing (the crossroads at the bottom of Bray Hill). They were in the build,
