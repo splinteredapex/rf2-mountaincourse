@@ -191,11 +191,16 @@ def main():
             time.sleep(15)
         s = rf2_state.read(m)
         say("race session" if s["session"] >= 10 else "NOT a race session", s["session"], "phase", s["phase"])
-        try:
-            call("POST", "/rest/garage/drive")
-            say("in the car")
-        except Exception as e:
-            say("drive failed:", e)
+        for k in range(120):                                # the countdown waits for the player to be in the car;
+            try:                                            # "drive" fails (500) while a warning dialog is open
+                call("POST", "/rest/garage/drive")
+            except Exception as e:
+                if k == 0:
+                    say("drive failed, retrying every 5 s (close any warning dialog):", e)
+            time.sleep(5)
+            if rf2_state.read(m)["realtime"]:
+                say("in the car")
+                break
 
         out = ROOT / "out" / f"race_test_{a.track.replace(' ', '_')}_{datetime.now():%Y%m%d_%H%M}.csv"
         out.parent.mkdir(exist_ok=True)
@@ -208,9 +213,10 @@ def main():
                 s = rf2_state.read(m, stride)
                 stride = s.pop("_stride") or stride
                 ld = running_cars(m, stride, s["vehicles"])
-                if last_ld and len(ld) == len(last_ld):
-                    moved |= {k for k, (x, y) in enumerate(zip(ld, last_ld)) if abs(x - y) > 0.5}
-                last_ld = ld
+                if s["phase"] == 5 and last_ld is None and ld:     # lap distances at the green flag
+                    last_ld = ld
+                if last_ld and len(ld) == len(last_ld):         # moved = more than 20 m since green
+                    moved |= {k for k, (x, y) in enumerate(zip(ld, last_ld)) if abs(x - y) > 20}
                 row = {"t": round(time.time() - t0, 1), **s, "moved_so_far": len(moved)}
                 if w is None:
                     w = csv.DictWriter(f, fieldnames=list(row))
@@ -224,7 +230,8 @@ def main():
                         f"in car {s['realtime']} cars {s['vehicles']} moved {len(moved)}")
                     last = key
                 time.sleep(0.5)
-        verdict = ("STARTED: green flag reached" if 5 in seen_phase else
+        verdict = ((f"AI DROVE OFF: {len(moved)} cars moved 20 m+ after green" if moved else
+                    "GREEN BUT NO CAR MOVED") if 5 in seen_phase else
                    "lights ran but no green" if 4 in seen_phase else "NO START: never reached the light countdown")
         say(verdict, "| phases seen:", sorted(seen_phase), "| cars that moved:", len(moved), "| log:", out)
     finally:
@@ -234,10 +241,14 @@ def main():
                 call("POST", "/rest/race/quitGame", timeout=30)
             except Exception as e:
                 say("quit call:", e)
-            for _ in range(90):
+            for _ in range(120):                            # quitGame waits; force it after 4 min
                 if not rf2_state.running():
                     break
                 time.sleep(2)
+            if rf2_state.running():
+                say("forcing the game closed (the trace may be cut short)")
+                subprocess.run(["taskkill", "/F", "/IM", "rFactor2 Mod Mode.exe", "/T"], capture_output=True)
+                time.sleep(5)
             say("game closed" if not rf2_state.running() else "game still running")
         if restore is not None:
             if rf2_state.running():

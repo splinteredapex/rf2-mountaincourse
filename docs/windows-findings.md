@@ -790,8 +790,15 @@ Also: trees with flared five-sided trunks and jittered positions, rock-face text
 - Tried and **ruled out**: waypoint 0 scored `(2, lap length)` as stock (ours was `(0, 0.000)`).
   Generator changed (`aiw.py score()`, kept: it matches stock), installed; line-up identical to the decimal.
 - The paths warning, `After plugin` and `lane=` lines also appear on the stock track: not a symptom.
-- Next: ask what the screen shows at the grid (cars stacked at the line, or on the grid boxes?);
-  then the `aiw_variants` one at a time (`race_test.py --aiw`), starting with grid and pit-spot ones.
+- Chris saw the grid formed properly on the boxes (gantry out of view), then every AI went back to the
+  garage. So the cars are placed right and the game *measures* them wrongly: its lap distances are about
+  -2.9 + 0.1 x (metres behind the line) in one lane and -3.9 + 0.1 x in the other (real: -10 to -35 m).
+- **`v5_like_should_load.aiw` (19:14): no change.** Same line-up to the decimal, green, no car moved,
+  5 retired. It changes main `wp_pitlane` 0, `pitlanepaths` (1,1), trackstate 4507, no `[AUX]`, no extra
+  header keys, near pit branch pointer: none of these is the cause. The other 7 variants were not run.
+- Next ideas (not tried): the `[GRID]` / `[ALTGRID]` / `[TELEPORT]` sections against stock (counts, order,
+  `startinggrid=32`, ALTGRID empty in stock Drummond); `wp_pathinfo2` time/speed values on the last
+  waypoints before the line; a race with the grid moved 100 m back (`config/track.yaml` `session.grid`).
 
 ### Tools (all in `windows/`)
 - `race_test.py`: track id must be posted unquoted (the menu's axios sends it as a form body); closes Steam

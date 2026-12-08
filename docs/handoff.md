@@ -1,11 +1,12 @@
 # Handoff between the cloud build and the Windows test
 
-## Windows session (owner from 8 Dec), last updated 8 Dec 2026, 19:10
+## Windows session (owner from 8 Dec), last updated 8 Dec 2026, 19:25
 
 - Current build: **v14**, in ModDev (with the wp 0 score fix and ambient wavs in `Sounds\Ambient`).
 - Race start (Run 14 in `docs/windows-findings.md`): stock control starts; ours reaches green but no AI
-  moves (retired at 30 s). Grid line-up at -2..0 m is the lead. Next: what the screen shows on the grid,
-  then `race_test.py --track Snaefell --aiw build/lap/aiw_variants/<file>` one variant at a time.
+  moves (retired at 30 s); grid is right on screen but the game measures it at -2..0 m. `v5_like` variant
+  ruled out six `.aiw` settings. Next: the ideas at the end of Run 14 (GRID/ALTGRID/TELEPORT sections).
+  Batch runner: `variants.sh` idea in Run 14; `race_test.py` closes Steam, retries drive, forces quit.
 - Realism: game-against-film loop agreed. Next session: start `capture_lap.ps1 -Name run14` and
   `rf2_state.py`, Chris drives (HDR off), then `lap_sheets.py --capture out/capture/run14_*`.
   First target: the green road (textures are grey, so shading or material).
