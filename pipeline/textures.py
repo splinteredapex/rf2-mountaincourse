@@ -67,13 +67,13 @@ def _keep_coverage(alpha, target):
     return np.clip(alpha * hi, 0, 1)
 
 
-def write_dds(path: Path, rgb: np.ndarray, normal=False):
+def write_dds(path: Path, rgb: np.ndarray, normal=False, coverage=True):
     """(H, W, 3) floats 0..1 -> DXT1 DDS with every mip level; (H, W, 4) -> DXT5 with the alpha's
     alpha-test coverage kept down the mip chain."""
     a = np.clip(rgb, 0, 1)
     ch = a.shape[2]
     fmt = "DXT1" if ch == 3 else "DXT5"
-    cover = (a[..., 3] >= ALPHA_REF / 255).mean() if ch == 4 else None
+    cover = (a[..., 3] >= ALPHA_REF / 255).mean() if ch == 4 and coverage else None
     levels = []
     while True:
         levels.append(a)
@@ -82,7 +82,7 @@ def write_dds(path: Path, rgb: np.ndarray, normal=False):
             break
         h2, w2 = max(1, h // 2), max(1, w // 2)
         a = a[:h2 * (h // h2), :w2 * (w // w2)].reshape(h2, h // h2, w2, w // w2, ch).mean(axis=(1, 3))
-        if ch == 4 and h2 * w2 >= 16:
+        if cover is not None and h2 * w2 >= 16:
             a[..., 3] = _keep_coverage(a[..., 3], cover)
         if normal:   # keep unit length down the chain
             v = a * 2 - 1
@@ -438,8 +438,19 @@ def build(section="lap", use_photo=False, only=None, preview=False):
     period = float(S["period_m"])
     sizes = {}
 
-    def put(fname, rgb, normal=False):
+    # The game's shader adds a cube-map reflection scaled by the colour map's alpha (Run 11: with DXT1
+    # maps, alpha 1 everywhere, the road mirrored a green environment). So every colour and spec map
+    # carries its material's `reflect` as a constant alpha (DXT5); cut-outs keep their own alpha.
+    reflect_default = float(S.get("reflect_default", 0.0))
+    reflect_on = bool(S.get("reflect_alpha", True))
+
+    def put(fname, rgb, normal=False, reflect=None):
         if only and not any(o in fname for o in only):
+            return
+        if reflect_on and not normal and rgb.shape[2] == 3:
+            r_ = reflect_default if reflect is None else float(reflect)
+            rgb = np.dstack([rgb, np.full(rgb.shape[:2], r_)])
+            sizes[fname] = write_dds(tex / fname, rgb, normal, coverage=False)
             return
         sizes[fname] = write_dds(tex / fname, rgb, normal)
 
@@ -509,9 +520,12 @@ def build(section="lap", use_photo=False, only=None, preview=False):
         level, power = spec.get("spec", [0.1, 10])
         road = spec.get("uv") == "road"
         dname = spec["detail"]
+        refl = float(spec.get("reflect", reflect_default))
+        e["reflect"] = refl
         put(f"n_{dname}.dds", nm, normal=True)
         if kind == "two_stage":
-            put(f"d_{dname}.dds", np.clip(rgb_d * dmean, 0, 1))
+            # the grain is shared: its alpha is details.<name>.reflect, or the default
+            put(f"d_{dname}.dds", np.clip(rgb_d * dmean, 0, 1), reflect=cfg["details"][dname].get("reflect"))
             m = spec["macro"]
             mt = float(m["tile_m"])
             assert period % mt == 0, f"{name}: macro tile {mt} m must divide period_m {period}"
@@ -525,11 +539,11 @@ def build(section="lap", use_photo=False, only=None, preview=False):
                 macro = texgen.MACRO[m["gen"]]((bs, bs), (mt, mt), rng, **kw)
                 rough_m = np.full((bs, bs), float(np.mean(rough_d)))
             base = macro / macro.reshape(-1, 3).mean(0) * (target / dmean)
-            put(f"b_{name}.dds", np.clip(base, 0, 1))
+            put(f"b_{name}.dds", np.clip(base, 0, 1), reflect=refl)
             ss = int(S["spec_size"])
             sm = np.asarray(Image.fromarray((np.clip(1.15 - rough_m, 0, 1) * 255).astype(np.uint8)).resize(
                 (ss, ss if not road else ss * 4)), float) / 255
-            put(f"s_{name}.dds", np.repeat(sm[..., None], 3, -1))
+            put(f"s_{name}.dds", np.repeat(sm[..., None], 3, -1), reflect=refl)
             e["slots"] = {"sBase": f"b_{name}.dds", "sBase1": f"d_{dname}.dds",
                           "sSpec": f"s_{name}.dds", "sBump": f"n_{dname}.dds"}
             if road:   # OBJ u = 0..1 across the road, v = metres; the grain assumes a 7 m road
@@ -542,9 +556,9 @@ def build(section="lap", use_photo=False, only=None, preview=False):
             if spec.get("pattern"):
                 p = pattern(spec["pattern"], rgb_d, (dtile, dtile))
                 col = p if p is not None else col
-            put(f"c_{name}.dds", np.clip(col, 0, 1))
+            put(f"c_{name}.dds", np.clip(col, 0, 1), reflect=refl)
             sm = np.clip(1.15 - rough_d, 0, 1)
-            put(f"s_{name}.dds", np.repeat(sm[..., None], 3, -1))
+            put(f"s_{name}.dds", np.repeat(sm[..., None], 3, -1), reflect=refl)
             e["slots"] = {"sBase": f"c_{name}.dds", "sSpec": f"s_{name}.dds", "sBump": f"n_{dname}.dds"}
             B = [1 / dtile, 1 / dtile]
             e["uv"] = {"UV_A": B, "UV_B": B, "UV_C": B, "UV_D": B}
@@ -561,7 +575,7 @@ def build(section="lap", use_photo=False, only=None, preview=False):
     (tex / "materials.json").write_text(json.dumps(manifest, indent=1))
     total = sum(p.stat().st_size for p in tex.glob("*.dds"))
     print(f"textures: {len(list(tex.glob('*.dds')))} DDS files, {total / 2**20:.1f} MB on disk and in video "
-          f"memory (DXT1 + mips), {len(entries)} materials, {time.time() - t0:.0f} s -> {tex}")
+          f"memory (DXT1/DXT5 + mips), {len(entries)} materials, {time.time() - t0:.0f} s -> {tex}")
     if preview:
         contact_sheet(tex, entries, details)
     return entries

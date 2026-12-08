@@ -172,12 +172,18 @@ performance:
     Trees: 2200
     TreesFar: 2600                 # woodland depth beyond the near trees (cheap crown cards)
 
+collision:
+  # Only what the car can reach is given collision, to keep the game's collision cache (.cbash) and the
+  # load time down. rf2_files.py prints the collision triangle count and the expected cache size.
+  terrain: false                   # the far ground beyond the 32 m verge strip: no collision, the car cannot get there past the walls
+  solid_reach_m: 12                # walls, hedges, buildings, bridges and race-day kit wholly further than this from the road edge: none
+
 markings:
   # Road paint (pipeline/markings.py). Where each marking is comes from data/road_markings.csv (seen in
   # the films, by stretch) and the map; every size is the UK standard one. docs/road-paint.md lists
   # what was seen and what is drawn by rule. build/lap/road_paint_items.csv lists each arrow and roundel.
   enabled: true
-  collide: true                    # true: tyres run on the paint, which has its own grip (config/surfaces.yaml). false: visual only
+  collide: false                   # v12: visual only (saves 185,000 collision triangles and any step). true: tyres run on the paint, which has its own grip (config/surfaces.yaml). false: visual only
   lift_m: 0.008                    # paint sits this far above the road; raise it if the lines flicker at a distance
   line_m: 0.10
   edge_inset_m: 0.15               # edge line this far inside the road edge

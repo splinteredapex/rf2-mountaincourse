@@ -1,22 +1,36 @@
 # Handoff between the cloud build and the Windows test
 
-Last updated: 8 Dec 2026, by the Windows side, after Run 11 (v11).
+Last updated: 8 Dec 2026, by the cloud build (v12 blockers pushed; realism work under way).
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## For the cloud build (next: v12)
 
 Details and evidence: `docs/windows-findings.md`, "Run 11", especially "In the game".
 
-Blockers first; push each fix as it is done:
-- [ ] **AI hang**: loads with 0 AI, hangs with AI (one core at 100 %, memory flat, after the AI
-  cars load). Not the `.cam`, the screen settings or the rF2 update (stock LochDrummond loads).
-  Suspect the v11 `.aiw`. Fix it, and ship `.aiw` variants that each undo one change.
-- [ ] **Green road**: the shader adds a cube-map reflection scaled by base-map alpha; our DXT1 base
-  maps have alpha 1, so everything reflects 100 %. Per-material reflection amount in
-  `config/materials.yaml`.
-- [ ] **Bumps far too sharp** (car launched): spread them over realistic lengths, check against the
-  logged drives, with one global smoothing setting in `config/track.yaml`.
-- [ ] **Collision cache 199 MB** (stock 8 MB): collide=False for everything the car cannot reach.
+Blockers: fixes pushed 8 Dec (code and config; they reach the game with the v12 zip):
+- [x] **AI hang**: `pipeline/aiw.py`. Likeliest cause: every pit-lane waypoint carried a branch
+  pointer back to the racing line (third number of `WP_PTRS`), so once v6 switched the pit lane on
+  (`wp_pitlane=(1)` everywhere, `pitlanepaths=(2,3)`) a path search could go round for ever. v12
+  writes -1 there, drops the 22 pit-box stub waypoints (the game has `[PITS]`), and writes a real
+  `[AUX]` section (two spots, `auxspots=8`, as the working files). NOT proven: it cannot be tested
+  in the cloud. `build/lap/aiw_variants/` holds 13 files that each change one thing (README.txt
+  there); `python pipeline/aiw.py lap --variants` rewrites them. Still not written: `wp_wpse=(1,<n>)`
+  on the pit lane (the meaning of the number is unknown).
+- [x] **Green road**: every colour and spec map now carries its material's `reflect` as alpha (DXT5;
+  `settings.reflect_alpha`, `reflect_default: 0` and `reflect:` per material in
+  `config/materials.yaml`). Road 0.03-0.08, water 0.5, metal 0.12, everything else 0. Texture memory
+  163 MB (was 97; budget 256). To check: nothing has turned see-through, and the road is grey. If
+  alpha is not what scales the reflection, say which stage does.
+- [x] **Bumps**: each event is shaped by the car's speed there (`peak_g` per kind or per row, new
+  columns `ramp` and `peak_g` in `data/road_events.csv` and `data/pace_events.csv`); one knob,
+  `elevation.event_g_scale` in `config/course.yaml`; ceiling `max_vertical_g` on the rest of the
+  profile. v11 peaked at 8.8 g of vertical acceleration at road speed; v12 at about 1.5 g (Ballaugh
+  Bridge). `build/lap/road_events_built.csv` lists what each event became.
+- [x] **Collision cache**: far terrain and road paint no longer collide; walls, hedges, buildings
+  and race-day kit wholly more than 12 m from the road edge do not either (`collision` in
+  `config/track.yaml`); verge mesh coarser beyond 0.5 m. Collision triangles 3.29 M -> 1.88 M,
+  expected `.cbash` about 114 MB (1.9 MB per km; road, verges and nearby walls are what is left).
+  Road paint is now visual only (`markings.collide: false`): the wet-grip difference on lines is gone.
 
 Realism (the main work of v12), from the driver's first drive:
 - [ ] No void past the tree line. The terrain is only modelled 36 m from the road: add a middle

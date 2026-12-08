@@ -38,9 +38,20 @@ elevation:
   drive_fade_m: 200            # distance over which the road rejoins open data beyond the drives
   drive_smooth_m: 8            # smoothing of the logged profile (closed lap); rides and phone logs are noisy below this
   use_road_events: true        # bumps, crests, compressions and jumps from data/road_events.csv (film commentary)
-  event_scale_short: 1.0       # scale of logged amplitudes for features shorter than event_long_m
-  event_scale_long: 0.5        # and for longer ones, which the logged ride heights already partly show
+  # Run 11: bumps felt like speed bumps. Each event is now shaped by speed: no sharper than its peak_g
+  # (vertical acceleration in g at the car's speed there; per row in the data files, else by kind:
+  # bump 0.5, crest 0.7, jump 1.15, compression 0.8, dip 0.7). build/<section>/road_events_built.csv
+  # lists what each event became.
+  event_g_scale: 1.0           # THE knob to tune by feel: 0.7 = every bump, crest and jump 30 % gentler, 1.3 = sharper
+  event_max_stretch: 3.0       # an event too sharp for its speed is first lengthened, up to this many times; then lowered
+  event_smooth_m: 0.0          # extra smoothing of all events together (metres); 0 = none
+  event_scale_short: 1.0       # scale of logged heights for features shorter than event_long_m
+  event_scale_long: 1.0        # and for longer ones
   event_long_m: 20
+  event_check_profile: true    # long events: add only the height the logged rides do not already show
+  max_vertical_g: 1.0          # ceiling on the road profile away from events (v * v * curvature, in g); smoothed where over.
+                               # Inside an event the ceiling is that event's own peak_g plus 10 %
+  limit_smooth_m: 6.0          # how wide that smoothing is
   drive_ground_fade_m: 250     # sideways distance over which the ground takes the same correction as the road
 
 road:
@@ -68,7 +79,7 @@ road:
 corridor:                      # ground strip either side of the road, blended into the terrain
   offsets_m: [0.05, 0.5, 2, 5, 9, 14, 22, 32]   # distances beyond the road edge; 0.05 = kerb face
   blend_m: 10                  # distance over which road height blends to terrain height
-  coarse_from_m: 5             # beyond this the strip is meshed every coarse_rows stations (fewer triangles)
+  coarse_from_m: 0.5           # beyond this the strip is meshed every coarse_rows stations (v12: 0.5, was 5; a third fewer verge triangles to draw and collide)
   coarse_rows: 5
   verge_drop_m: 0.0
 
