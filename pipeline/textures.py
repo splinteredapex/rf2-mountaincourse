@@ -202,7 +202,12 @@ def pattern(name, rgb, size_m):
 def advert(name, tex, put, board_m=(4.0, 1.0)):
     """A printed board from assets/hoardings/<name>.png: u along (one print every 4 m), v 0..1 up."""
     art = name.removeprefix("af_")          # air-fence boards print the same artwork
-    src = ROOT / "assets/hoardings" / f"{art}.png"
+    src = ROOT / "private/hoardings" / f"{art}.png"          # partner brands (kept out of the public repo)
+    if not src.exists() and not (ROOT / "assets/hoardings" / f"{art}.png").exists():
+        import hoardings                    # first build on this machine: make the boards now
+        hoardings.main()
+    if not src.exists():
+        src = ROOT / "assets/hoardings" / f"{art}.png"       # house brands
     img = Image.open(src).convert("RGB").resize((1024, 256), Image.LANCZOS) if src.exists() else \
         Image.new("RGB", (1024, 256), (200, 200, 200))
     a = np.asarray(img, float) / 255
