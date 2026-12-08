@@ -11,3 +11,4 @@ android-logger/app/build/
 android-logger/local.properties
 private/
 data/road_profile.csv
+work/
