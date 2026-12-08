@@ -97,7 +97,7 @@ git checkout -- assets/hoardings              # the build rewrites these tracked
 About 30 minutes in all on the cloud machine. Then, on Windows: `python windows/build_mod.py --moddev`
 (empties the GMT folder, exports, runs `pipeline/tdf.py`, installs). `ground_tint.py` (Sentinel-2
 colour) only needs re-running if the tint source changes: `data/ground_tint.csv` is in git.
-`pytest` runs the unit tests (fusion, GPX import, signs, crowds, sound, TDF, video placement).
+`pytest`: 18 of 21 tests pass. The 3 failures are all in `tests/test_video_reference.py`, which came in with the video-reference merge and was written against the old pilot branch (`road_half_width` is now `measured_width`; two config keys moved). The film tools themselves were not changed; the tests want updating.
 
 ### Open problems
 
