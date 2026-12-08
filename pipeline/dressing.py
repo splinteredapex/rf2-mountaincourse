@@ -65,6 +65,9 @@ class Dressing:
         self.turn = np.sign(np.gradient(hd, sc.st))          # +1 left-hander, -1 right-hander
         tree = getattr(sc, "_btree", None)
         self.btree = tree
+        # junction mouths (Scenery.junctions) count as mouths too: nothing stands across them
+        junc = sc.junctions() if hasattr(sc, "junctions") else None
+        self.block = sc.mouth | junc if junc is not None else sc.mouth.copy()
 
     # ------------------------------------------------------------------ helpers
     def data_station(self):
@@ -95,6 +98,9 @@ class Dressing:
         return float(sc.flavour(i).get("edge_to_boundary_m", 1.0))
 
     def clear_of_buildings(self, x, y, r):
+        """Free spot: no mapped building within r and not on a side road."""
+        if hasattr(self.sc, "on_side_road") and bool(np.atleast_1d(self.sc.on_side_road(np.array([x]), np.array([y])))[0]):
+            return False
         if self.btree is None:
             return True
         return not len(self.btree.query(Point(x, y).buffer(r), predicate="intersects"))
@@ -149,7 +155,7 @@ class Dressing:
             ok = not skip[i] and not sc.pit_rows[i] and not self.mountain[i] and not self.town[i, col]
             ok = ok and (c.get("in_villages", True) or not self.village[i, col])
             lo, hi = max(0, i - 3), min(self.n, i + 4)
-            ok = ok and not sc.mouth[lo:hi, col].any()
+            ok = ok and not self.block[lo:hi, col].any()
             if ok:
                 beyond = max(self.boundary(i, col) + c["beyond_boundary_m"], c["min_beyond_edge_m"])
                 x, y, z, t, f = self.at(i, col, beyond)
@@ -217,9 +223,12 @@ class Dressing:
             else:
                 col = 0
             lo, hi = max(0, i - 2), min(self.n, i + 3)
-            if not sc.mouth[lo:hi, col].any():
+            if not self.block[lo:hi, col].any():
                 beyond = c["kerb_back_m"] if sc.pav[i, col] else c["verge_m"]
                 x, y, z, t, f = self.at(i, col, beyond)
+                if not self.clear_of_buildings(x, y, 0.3):
+                    at += 6.0
+                    continue
                 style = _range_value(c.get("styles"), ds[i], "style", "column")
                 sf.lamp_style(self.lay, x, y, z, t, f, self.P, style)
                 self.log("street_lamp", i, col, "rule", style)
@@ -243,7 +252,7 @@ class Dressing:
             hs = np.zeros(self.n, bool)
             for i in houses[col]:
                 hs[max(0, i - int(6 / self.step)):i + int(6 / self.step) + 1] = True
-            free = hs & (self.town[:, col] | self.village[:, col]) & ~sc.lined[:, col] & ~sc.mouth[:, col] & ~sc.pit_rows
+            free = hs & (self.town[:, col] | self.village[:, col]) & ~sc.lined[:, col] & ~self.block[:, col] & ~sc.pit_rows
             hpos = np.array(sorted(set(houses[col])))
             for run in _runs(free):
                 if len(run) * self.step < c["min_run_m"]:
@@ -446,7 +455,7 @@ class Dressing:
                     continue
                 for di in (0, 8, -8, 16, -16):
                     j = int(np.clip(i + round(di / self.step), 0, self.n - 1))
-                    if sc.mouth[j, col]:
+                    if self.block[j, col]:
                         continue
                     x, y, z, t, f = self.at(j, col, self.boundary(j, col) + 2.5)
                     if self.clear_of_buildings(x, y, 1.5):
@@ -474,7 +483,7 @@ class Dressing:
                 continue
             half = int(c.get("enclosure_length_m", 70) / 2 / self.step)
             run = np.arange(max(0, i - half), min(self.n, i + half))
-            run = run[~sc.mouth[run, col] & ~sc.pit_rows[run]]
+            run = run[~self.block[run, col] & ~sc.pit_rows[run]]
             if len(run) < 5:
                 continue
             side = 1.0 if col == 0 else -1.0
@@ -504,7 +513,7 @@ class Dressing:
                     continue
                 half = int(sb.get("length_m", 40) / 2 / self.step)
                 run = np.arange(max(0, i - half), min(self.n, i + half))
-                run = run[sc.lined[run, col] & ~sc.mouth[run, col] & ~sc.pit_rows[run]]
+                run = run[sc.lined[run, col] & ~self.block[run, col] & ~sc.pit_rows[run]]
                 if len(run) < 4:
                     continue
                 side = 1.0 if col == 0 else -1.0
@@ -571,7 +580,7 @@ class Dressing:
             if sc.pit_rows[i] or self.mountain[i]:
                 continue
             for col, side in ((0, 1.0), (1, -1.0)):
-                if sc.mouth[i, col] or sc.pav[i, col] or self.town[i, col]:
+                if self.block[i, col] or sc.pav[i, col] or self.town[i, col]:
                     continue
                 for beyond in (rr.uniform(4, 12), rr.uniform(12, c["understorey_reach_m"])):
                     o = side * (sc.half[i] + beyond)

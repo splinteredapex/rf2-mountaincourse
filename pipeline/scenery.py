@@ -1843,13 +1843,6 @@ def abox(lay, kind, look, x, y, z, P, sx, sy, sz, heading, top=True, house=None)
             lay.textured(kind, look, x, y, [P(*p, z + sz) for p in corners], up_vec(), corners=False, house=house)
 
 
-def _bus_stop(sc, lay, x, y, z, i, side, P):
-    """Bus stop flag (street_furniture.bus_stop_flag); a bench and a bin at some, by rule (ESTIMATED)."""
-    rr = rng_for(("bus", round(float(x), 1), round(float(y), 1)))
-    sf.bus_stop_flag(lay, x, y, z, np.array([sc.te[i], sc.tn[i]]), -side * np.array([sc.le[i], sc.ln[i]]), P,
-                     bench_=rr.random() < 0.3, bin_=rr.random() < 0.4)
-
-
 def _sf(fn):
     """Adapter: a street_furniture model placed at an OSM point, facing the road."""
     def place(sc, lay, x, y, z, i, side, P):
