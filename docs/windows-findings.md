@@ -628,6 +628,85 @@ Load time is a pass/fail requirement: this PC is faster than the Sim Centre rigs
 `docs/track-settings.md` says Real Road needs the road GMTs exported with *Deform* and a Real Road
 shader. `windows/export_gmt.py` still uses the template's `L2DIFFUSET0` shader with no Deform flag.
 
+## Run 12 (full-lap-v12 on grip-and-events, 8 Dec), interim
+
+Same PC and ModDev settings as Run 11 (triple 7680 x 1440, Track Detail Full). Interim: the race
+start (A), load times (B), fps at the listed places (C) and checks D to L are still to drive.
+
+### Setup and export
+
+- `hoardings.py`: logos missing: none. `textures.py lap --photo`: 225 DDS, 186.4 MB; alpha is the
+  reflect amount (road 0.04, grass 0, water 0.5).
+- Export and install 30 min 53 s: 9,855 meshes, 103 materials, 0 plain-shader lines, 0 cannot-set,
+  0 over-limit; `road_signs` exported as a cut-out. Install 2.2 GB.
+
+### A. AI (Practice sessions so far, not a race)
+
+| .aiw | Loads with 9 AI | Pit box warning |
+| --- | --- | --- |
+| v12 as built | yes, 8 min and a clean exit: **the Run 11 hang is cured** | "No pit box waypoints found! AI Cars will be unable to pit" |
+| `aiw_variants/box_stubs_v5_selfloop.aiw` | yes | **gone** |
+
+Both sessions were Practice, so lights and the race start are still untested. Still logged in both:
+"Could not find glow STARTGLOW/PITGLOWIN/PITGLOWOUT" and "less than 3 paths". New: a
+**"Speeding In Pitlane" stop-go on the open road at 166 km/h**, so some racing-line waypoints (or
+the pit-lane boundary) still count as pit lane. ModDev now holds the v5_selfloop file under the
+layout's name.
+
+### C. Frame rate (Practice, 9 AI, triple screens, Full; RealTimeLogging_PT.csv)
+
+| Measure | Value |
+| --- | --- |
+| Median | 234 fps |
+| 5 % of seconds below | 167 fps |
+| Worst minute (420-480 s) | about 159 fps |
+| Worst single second | 64 fps (a hitch) |
+| Main-thread frame time | median 4.1 ms, p99 7.7 ms |
+
+### Offline: things on the carriageway (vertices more than 1 m inside the road edge, 0.05-3 m up)
+
+- RaceDay kit at 59,830-59,860 m (Governor's Bridge), about 300 vertices within 0.3 m of the centre line.
+- Shrubs at 39,360-39,480 m (Ramsey Hairpin); Furniture at 14,300 and 60,540 m; Signs at 23,550 and 38,300 m.
+- 254 stretches where tree leaf cards overhang the road 0.1-3 m up.
+
+### E (offline). Bumps as built (`road_events_built.csv`)
+
+Bottom of Bray Hill and the Glen Duff crest were built at 0.00 m height (the event did nothing);
+Ballaugh peaks at 1.5 g. The driven verdict is still to come.
+
+### Lap stills (`windows/capture_lap.ps1`, 510 stills every 2 s, 51 reviewed)
+
+Windows HDR was on, so the stills are washed out and yellow-green: the colours below are not
+evidence (the road looked grey to the driver, not yellow). Shapes, sizes and layout are reliable.
+In order of how much they hurt the look:
+
+1. **Hedges are flat green boxes**: vertical walls 3-4 m high with sharp square tops and ends, one
+   tiled leaf texture, on nearly every rural stretch, often both sides. The Manx hedge is a sod or
+   stone bank (1-1.5 m) with grass, gorse, ferns and an uneven top, and often a hawthorn line above.
+   This is the biggest single realism gap.
+2. **Untextured solid blocks**: plain pale yellow or lime cubes 1-2 m across in verges and gateways,
+   many per km (seen at 220, 240, 640, 660, 680, 780 and 860 s). A material with no texture, or
+   placeholder furniture (bins, boxes, pillars?).
+3. **Buildings are plain boxes**: flat walls, a few small windows, few doors; no sills, gutters,
+   chimneys, porches or shop fronts (one shop front seen). Terraces repeat the same face. Some stone
+   faces are good.
+4. **Trees**: trunks are straight columns with no taper or branches, some very pale and wide;
+   evenly spaced rows look planted; many trunks or posts are bright orange-red (280, 640, 660, 820,
+   880 s). Leaf cards close up show big flat leaves.
+5. **Stone texture too large** on some walls and rock cuttings: stones about 1 m across in a
+   crazy-paving pattern (260, 280, 880 s). Walls with the smaller stones (560, 640 s) look right.
+6. **Ground**: banks with stretched, smeared textures (380, 740 s); faceted low-poly hills beyond the
+   hedges (640, 860 s); the moorland above 230 m reads as beige gravel, not heather and grass (1000 s).
+7. **Railings and kerbs**: pedestrian railings bright yellow everywhere, kerbs cyan and black,
+   post-and-rail cyan. Partly HDR, but the railings should be grey or galvanised, the kerbs black and
+   white.
+8. **A dark crack along the centre line** on almost every stretch, the same each time. (Road paint
+   itself: unchanged and good.)
+
+What reads well: signs now vary (triangles, give way, 40 roundels, chevrons, street plates such as
+"GLEN VINE ROAD"), telegraph poles and wires, junction mouths with arrows, the open mountain with
+wire fences and walls, the Grandstand hoardings.
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.
