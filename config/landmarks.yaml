@@ -90,6 +90,15 @@ landmarks:
     measured: footprint (map)
     estimated: colours, sign
 
+  - name: The Sim Centre, Union Mills
+    place: The Sim Centre - Isle of Man
+    style: {kind: industrial, roof_shape: gabled, pitch_deg: 22, height_m: 6.0, wall: render_white, roof: metal_grey,
+            windows: false, chimneys: 0, brand: {slot: ad_02, sign_h_m: 1.4, height_m: 1.1, faces: [road, oncoming]}}
+    measured: footprint and position (map; the map's Sim Centre point lies inside it, at the industrial estate mouth on the
+      left of the course; Chris marked it on a map and a street photo)
+    estimated: height, roof pitch, wall and roof colours (to check against Mapillary or Chris); Sim Centre signs
+      (house slot ad_02) on the road wall and the wall facing oncoming cars
+
   - name: Union Mills Methodist Church
     building: Union Mills Methodist Church
     style: {kind: church, wall: stone_manx, roof: slate_dark, chimneys: 0}

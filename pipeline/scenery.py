@@ -35,6 +35,7 @@ from styles import ATLAS, SPECIES, FAMILY_RGB, family_of, window_uv, WINDOW_STYL
 from markings import GIVE_WAY_CLASSES, Paint
 import landmark_models as lm_
 import street_furniture as sf
+import signs as road_signs
 
 TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
 
@@ -70,7 +71,10 @@ LANDUSE = {
 LAND = {"wood": "woodland", "forest": "woodland", "scrub": "scrub", "heath": "scrub", "grassland": "field",
         "bare_rock": "rock", "beach": "sand", "sand": "sand", "wetland": "field"}
 SIDE_ROAD_WIDTH = {"motorway": 7.3, "trunk": 7.3, "primary": 7.0, "secondary": 6.5, "tertiary": 6.0,
-                   "unclassified": 5.0, "residential": 5.5, "living_street": 5.0, "service": 3.5}
+                   "unclassified": 5.0, "residential": 5.5, "living_street": 5.0, "service": 3.5,
+                   "track": 3.0, "unknown": 4.0}
+MOUTH_SPLAY_M = {"motorway": 6.0, "trunk": 6.0, "primary": 6.0, "secondary": 5.0, "tertiary": 4.0, "unclassified": 3.0,
+                 "residential": 3.0, "living_street": 2.5, "service": 1.5, "track": 1.0, "unknown": 1.5}   # bellmouth radius, by rule
 # roadside log (data/roadside_reference.csv, from the onboard footage): feature -> material, height, width
 ROADSIDE = {"stone_wall": ("stone_wall", 1.2, 0.5), "rendered_wall": ("wall_house", 1.5, 0.3),
             "bridge_parapet": ("stone_wall", 1.0, 0.5), "hedge": ("hedge", 1.8, 0.9), "hedge_bank": ("hedge", 1.5, 1.5),
@@ -401,6 +405,79 @@ class Scenery:
             out[shapely.contains_xy(g, e, n)] = m
         return out
 
+    # ------------------------------------------------------------------ junctions
+    def junctions(self):
+        """Every mapped road, lane, track and drive that meets the course (OpenStreetMap via Overture).
+        Sets self.junc (per station and side: inside a junction mouth, where the kerb drops and the
+        verge strip is road), and self.junction_list for build/<section>/junctions.csv. The mouth is
+        the side road's width plus a bellmouth splay each side; widths and splays are by road class
+        (rule, not measured)."""
+        if hasattr(self, "junc"):
+            return self.junc
+        nst = len(self.st)
+        step = float(np.median(np.diff(self.st)))
+        tree = cKDTree(np.c_[self.pe, self.pn])
+        self.junc = np.zeros((nst, 2), bool)
+        self.junction_list, self._side_pieces = [], []
+        reach = self.c["side_road_m"]
+        on_route = self.line.buffer(2.5)
+        near = self.line.buffer(reach)
+        pit_side = getattr(self, "pit_side", 0)
+        for r, g in self.segments:
+            cls = r["class"]
+            if cls not in SIDE_ROAD_WIDTH:
+                continue
+            name = ((r.get("names") or {}).get("primary") or "") if isinstance(r.get("names"), dict) else ""
+            for part in (g.geoms if g.geom_type == "MultiLineString" else [g]):
+                if on_route.intersection(part).length > 0.8 * part.length:
+                    continue                               # this is the course itself
+                p = part.intersection(near)
+                for piece in (p.geoms if hasattr(p, "geoms") else [p]):
+                    if piece.is_empty or piece.length < 4 or piece.geom_type != "LineString":
+                        continue
+                    d = np.asarray(shapely.segmentize(piece, 2.0).coords)[:, :2]
+                    _, i = tree.query(d)
+                    o = (d[:, 0] - self.pe[i]) * self.le[i] + (d[:, 1] - self.pn[i]) * self.ln[i]
+                    ed = np.abs(o) - self.half[i]
+                    if ed.min() > 3.0 or (ed < 0).mean() > 0.6:
+                        continue                           # does not meet the course, or runs along under it
+                    w = SIDE_ROAD_WIDTH[cls]
+                    met = False
+                    for col in (0, 1):                     # 0 = left of travel, 1 = right
+                        on_side = ((o > 0) == (col == 0)) & (ed > -0.5)
+                        if not on_side.any() or ed[on_side].min() > 3.0:
+                            continue
+                        k = int(np.flatnonzero(on_side)[np.argmin(ed[on_side])])
+                        if self.pit_rows[i[k]] and col == pit_side:
+                            continue
+                        span = int(round((w / 2 + MOUTH_SPLAY_M[cls]) / step))
+                        rows = np.arange(i[k] - span, i[k] + span + 1) % nst
+                        self.junc[rows, col] = True
+                        met = True
+                        self.junction_list.append({
+                            "station_m": round(float(self.st[i[k]] - self.st[0])), "side": "L" if col == 0 else "R",
+                            "class": cls, "name": name, "width_m": w, "mouth_m": round((2 * span + 1) * step, 1),
+                            "side_road_built_m": round(float(np.clip(ed[on_side], 0, None).max())),
+                            "basis": "map (OpenStreetMap); width and bellmouth by class, estimated"})
+                    if met:
+                        self._side_pieces.append((cls, d, ed))
+        self.junction_list.sort(key=lambda j: j["station_m"])
+        self.stats["junction_mouths"] = len(self.junction_list)
+        return self.junc
+
+    def on_side_road(self, e, n, margin=1.0):
+        """True for points on a modelled side road (plus a margin): nothing may be planted or stood there."""
+        self.junctions()
+        if not hasattr(self, "_side_area"):
+            from shapely.geometry import LineString as LS
+            self._side_area = unary_union([LS(d).buffer(SIDE_ROAD_WIDTH[c_] / 2 + margin) for c_, d, _ in self._side_pieces]) \
+                if self._side_pieces else None
+            if self._side_area is not None:
+                shapely.prepare(self._side_area)
+        if self._side_area is None:
+            return np.zeros(len(np.atleast_1d(e)), bool)
+        return shapely.contains_xy(self._side_area, np.atleast_1d(e), np.atleast_1d(n))
+
     # ------------------------------------------------------------------ pavements
     def pavements(self):
         """Per station and side (left, right): True where a pavement is likely. Mapped sidewalks or
@@ -439,6 +516,8 @@ class Scenery:
         for k in range(2):
             pav[:, k] = binary_closing(pav[:, k], np.ones(gap)) & binary_opening(pav[:, k], np.ones(gap))
         pav[self.pit_rows, getattr(self, "pit_side", 0)] = False   # 0 = left, 1 = right
+        self.pav_area = pav.copy()                                 # built-up stretches, junction mouths included
+        pav[self.junctions()] = False                              # dropped kerb across every junction mouth
         self.pav = pav
         self.stats["pavement_km"] = round(float(pav.sum() * step / 1000), 2)
         return pav
@@ -460,10 +539,13 @@ class Scenery:
         kerb = self.c["kerb_m"]
         mats = np.where(has & (hi <= kerb + 1e-6), "kerb", mats)
         mats = np.where(has & (lo >= kerb - 1e-6) & (hi <= self.c["pavement_width_m"] + 1e-6), "pavement", mats)
+        if hasattr(self, "junc"):          # junction mouths: tarmac from the road edge to the end of the bellmouth
+            mats = np.where(self.junc[rows, 0 if side_left else 1] & (hi <= self.c["mouth_depth_m"] + 1e-6), "road_side", mats)
         return mats
 
     # ------------------------------------------------------------------ objects
     def build(self, surface: Surface, chunk_of, origin, out: Path):
+        self.out_dir = out
         e0, n0, z0 = origin
         lay = Layer(chunk_of)
         P = lambda e, n, z: np.array([e - e0, n - n0, z - z0])  # noqa: E731
@@ -611,6 +693,7 @@ class Scenery:
         trees = np.array(trees) if trees else np.zeros((0, 2))
         if len(trees):
             trees = trees[edge_dist(trees[:, 0], trees[:, 1]) > self.c["tree_clearance_m"]]
+            trees = trees[~self.on_side_road(trees[:, 0], trees[:, 1])]
             if len(trees) > self.c["max_trees"]:
                 trees = trees[self.rng.choice(len(trees), self.c["max_trees"], replace=False)]
             zt = surface(trees[:, 0], trees[:, 1])
@@ -660,6 +743,9 @@ class Scenery:
             wr.writerow(["kind", "station_m", "offset_m"])
             for k, s_, o_ in placements:
                 wr.writerow([k, f"{s_:.1f}", f"{o_:.2f}"])
+
+        # ---- road signs and the course's boards (pipeline/signs.py, config/signs.yaml)
+        self.stats["signs"] = road_signs.Signs(self, surface, P, out).run(lay)
 
         # ---- road paint (pipeline/markings.py)
         mcfg = getattr(self, "markings_cfg", None) or {}
@@ -848,6 +934,41 @@ class Scenery:
                     roof_shape=r.get("roof_shape"), roof_color=r.get("roof_color"), roof_material=r.get("roof_material"),
                     facade_color=r.get("facade_color"), facade_material=r.get("facade_material"))
 
+    def _brand_signs(self, lay, brand, ring, top, to_road, road_dir, cx, cy, P):
+        """Painted fascia signs (one advert slot's artwork, 4:1 per print) on the walls a driver sees:
+        the wall facing the road and the end wall facing oncoming traffic. brand: slot (e.g. ad_02), or
+        {slot, height_m (sign centre below the eave, default 1.0), sign_h_m (default 1.5), faces: [road, oncoming]}."""
+        b = brand if isinstance(brand, dict) else {"slot": brand}
+        slot, faces = b["slot"], b.get("faces", ["road", "oncoming"])
+        drop = float(b.get("height_m", 1.0))
+        want = {"road": to_road, "oncoming": -road_dir}
+        n = len(ring)
+        for face in faces:
+            best = None
+            for k in range(n):
+                a, c = ring[k], ring[(k + 1) % n]
+                ln = float(np.linalg.norm(c - a))
+                if ln < 4.6:
+                    continue
+                out = np.array([c[1] - a[1], -(c[0] - a[0])]) / ln
+                score = float(np.dot(out, want[face]))
+                if score > 0.5 and (best is None or score * min(ln, 12) > best[0]):
+                    best = (score * min(ln, 12), k, a, c, ln, out)
+            if best is None:
+                continue
+            _, k, a, c, ln, out = best
+            t = (c - a) / ln
+            hgt = float(b.get("sign_h_m", 1.5))
+            prints = max(1, min(2, int((ln - 1.0) // (4 * hgt))))
+            if ln - 1.0 < 4 * hgt:
+                hgt = (ln - 1.0) / 4
+            w = 4 * hgt * prints
+            mid = a + t * ln / 2 + out * 0.06
+            d = np.array([mid - t * w / 2, mid + t * w / 2])
+            zt = min(float(top[k]), float(top[(k + 1) % n])) - drop + hgt / 2
+            adverts.board_strip(lay, "Buildings", slot, d, np.full(2, zt - hgt), np.full(2, zt), np.array([out, out]), P, cx, cy,
+                                u_scale=1.0 / hgt)
+
     def _building(self, lay, r, poly, surface, P, idx=0, override=None):
         """One building from its map footprint: walls follow the footprint exactly; the roof (gabled, hipped,
         pyramid, mono-pitch or flat) is fitted over the whole footprint, whatever its shape; windows, doors,
@@ -861,7 +982,7 @@ class Scenery:
         win_style = WINDOW_STYLES[int(hr.choice(len(WINDOW_STYLES), p=[0.28, 0.32, 0.1, 0.1, 0.15, 0.05]))]
         win_uv = window_uv(win_style)
         if override:
-            st_.update({k: v for k, v in override.items() if k in st_ or k in ("height_m", "tower", "front_look", "sign_look", "bays")})
+            st_.update({k: v for k, v in override.items() if k in st_ or k in ("height_m", "tower", "front_look", "sign_look", "bays", "brand")})
             st_["source"] = "landmark"
         nm = r.get("names")
         nm = nm.get("primary") if isinstance(nm, dict) else None
@@ -913,6 +1034,8 @@ class Scenery:
             lay.textured("Buildings", look, cx, cy, [P(*a, base), P(*b, base), P(*b, top[(k + 1) % n]), P(*a, top[k])], house=wall_tint,
                          normal=
                      np.array([*outward, 0.0]))
+        if st_.get("brand"):
+            self._brand_signs(lay, st_["brand"], ring, top, to_road, road_dir, cx, cy, P)
         # ---- details, only where a driver can see them
         if dist_road > self.c["detail_reach_m"] or front_look:
             return st_
@@ -1298,6 +1421,7 @@ class Scenery:
         h = np.clip(H[rr, cc], c["canopy_tree_min_m"], 35.0)
         d_edge = edge_dist(e, n)
         keep = (d_edge > c["tree_clearance_m"]) & (d_edge < c["woods_reach_m"])
+        keep &= ~self.on_side_road(e, n)                      # no tree in a side road
         if len(self.buildings):
             tree_b = shapely.STRtree([g for _, g in self.buildings])
             inside = np.zeros(len(e), bool)
@@ -1553,31 +1677,55 @@ class Scenery:
                      corners=False)
 
     def _side_roads(self, lay, surface, P):
-        reach = self.c["side_road_m"]
-        main = self.line
+        """The first side_road_m of every road in self.junction_list: a ribbon of road that starts flush
+        in the junction mouth (the corridor's own verge strip is tarmac there, see face_material), and a
+        boundary each side of it beyond the bellmouth: garden walls in built-up stretches, hedges, stone
+        walls or sod banks in the country, nothing on the open Mountain. Boundaries are by rule."""
+        self.junctions()
+        from shapely.geometry import LineString as LS
+        built = unary_union([g for _, g in self.buildings]).buffer(1.2) if self.buildings else None
+        roads = unary_union([LS(d) for _, d, _ in self._side_pieces]) if self._side_pieces else None
         n = 0
-        on_route = self.line.buffer(2.5)
-        for r, g in self.segments:
-            cls = r["class"]
-            if cls not in SIDE_ROAD_WIDTH:
+        for cls, d, ed in self._side_pieces:
+            w = SIDE_ROAD_WIDTH[cls]
+            self._ribbon(lay, d, ed, w, surface, P)
+            n += 1
+            if not self.c.get("side_road_boundaries", True) or cls == "track" and len(d) < 8:
                 continue
-            parts = g.geoms if g.geom_type == "MultiLineString" else [g]
-            for part in parts:
-                if on_route.contains(part.interpolate(0.5, normalized=True)) and \
-                        on_route.intersection(part).length > 0.8 * part.length:
-                    continue                               # this is the course itself
-                p = part.intersection(main.buffer(reach))
-                for piece in (p.geoms if hasattr(p, "geoms") else [p]):
-                    if piece.is_empty or piece.length < 4 or piece.geom_type != "LineString":
-                        continue
-                    d = np.asarray(shapely.segmentize(piece, 2.0).coords)[:, :2]
-                    ed = edge_dist(surface, self.half, d)
-                    if ed.min() > 3.0:
-                        continue                           # does not meet the course
-                    if (ed < 0).mean() > 0.6:
-                        continue                           # runs along under the course
-                    self._ribbon(lay, d, ed, SIDE_ROAD_WIDTH[cls], surface, P)
-                    n += 1
+            i, _, _ = surface.station_offset(d[:, 0], d[:, 1])
+            i0 = int(i[int(np.argmin(np.abs(ed)))])
+            fl = self.flavour(i0)
+            town = bool(self.pav_area[i0].any()) if hasattr(self, "pav_area") else False
+            if fl.get("open_moor") or (fl.get("exposed") and not town and float(surface(d[:1, 0], d[:1, 1])[0]) > 250):
+                continue
+            pick = rng_for(("sideroad", round(float(d[0, 0])), round(float(d[0, 1])))).random()
+            if town:
+                mat, h, th, gap = ("wall_house", 1.0, 0.3, 2.0) if pick < 0.6 else ("stone_wall", 1.1, 0.5, 2.0)
+            else:
+                mat, h, th, gap = (("hedge", 1.7, 1.0, 1.0) if pick < 0.5 else ("stone_wall", 1.1, 0.5, 0.8)
+                                   if pick < 0.8 else ("bank", 1.3, 1.6, 1.2))
+            t = np.gradient(d, axis=0)
+            t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
+            nrm = np.c_[-t[:, 1], t[:, 0]]
+            for sgn in (1.0, -1.0):
+                line = d + nrm * sgn * (w / 2 + gap)
+                li, lo_, _ = surface.station_offset(line[:, 0], line[:, 1])
+                keep = (np.abs(lo_) - self.half[li] > self.c["mouth_depth_m"] + 1.0)      # beyond the bellmouth
+                if built is not None:
+                    keep &= ~shapely.contains_xy(built, line[:, 0], line[:, 1])
+                if roads is not None:                                            # not across another side road
+                    other = roads.difference(LS(d).buffer(0.5)).buffer(SIDE_ROAD_WIDTH["residential"] / 2 + 1.0)
+                    if not other.is_empty:
+                        keep &= ~shapely.contains_xy(other, line[:, 0], line[:, 1])
+                for run in _runs(keep):
+                    if len(run) >= 4:
+                        self._wall(lay, line[run], h, th, mat, surface, P)
+        import csv as _csv
+        if self.junction_list and getattr(self, "out_dir", None):
+            with (self.out_dir / "junctions.csv").open("w", newline="") as f:
+                wr = _csv.DictWriter(f, fieldnames=list(self.junction_list[0]))
+                wr.writeheader()
+                wr.writerows(self.junction_list)
         return n
 
     def _ribbon(self, lay, d, ed, width, surface, P):
@@ -1585,11 +1733,14 @@ class Scenery:
         t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
         nrm = np.c_[-t[:, 1], t[:, 0]] * (width / 2)
         L, R = d + nrm, d - nrm
-        lift = np.where(ed < 0, -0.06, -0.06 + 0.10 * smoothstep(ed / 4.0))   # tucks under the course surface
+        # under the course surface and the tarmac of the mouth, then up through it to lie 4 cm proud of the ground
+        depth = self.c["mouth_depth_m"]
+        lift = np.where(ed < 0, -0.06, -0.06 + 0.10 * smoothstep(ed / max(depth - 1.0, 1.0)))
         zl = surface(L[:, 0], L[:, 1]) + lift
         zr = surface(R[:, 0], R[:, 1]) + lift
         zc = surface(d[:, 0], d[:, 1]) + lift
         zl, zr = np.maximum(zl, zc - 0.25), np.maximum(zr, zc - 0.25)
+        zl, zr = np.minimum(zl, zc + 0.25), np.minimum(zr, zc + 0.25)      # a road is nearly level across
         m = lay.mesh("SideRoads", "road_side", *d[len(d) // 2])
         for k in range(len(d) - 1):
             m.face([P(*L[k], zl[k]), P(*R[k], zr[k]), P(*R[k + 1], zr[k + 1]), P(*L[k + 1], zl[k + 1])], up_vec())
@@ -1707,7 +1858,7 @@ def _sf(fn):
 
 
 FURNITURE = {
-    "bus_stop": _bus_stop,
+    "bus_stop": road_signs.bus_stop,          # pole and flag (was _bus_stop, a blue square)
     "traffic_signals": _sf(sf.traffic_signals),
     "street_lamp": _sf(sf.lamp_post),
     "power_pole": _sf(sf.telegraph_pole),
@@ -1725,7 +1876,7 @@ DEFAULT_HEIGHT = {  # metres, ground to ridge (gabled) or to roof (flat), when t
 
 DEFAULTS = dict(
     reach_m=400, building_reach_m=250, woods_reach_m=120, woods_spacing_m=9.0, max_trees=12000,
-    side_road_m=70, furniture_reach_m=15, clearance_m=1.0, tree_clearance_m=3.0,
+    side_road_m=100, mouth_depth_m=5.0, side_road_boundaries=True, furniture_reach_m=15, clearance_m=1.0, tree_clearance_m=3.0,
     pavement_width_m=2.0, kerb_m=0.05, kerb_height_m=0.12, pavement_building_m=20, pavement_window_m=100,
     pavement_min_hits=3, roof_pitch_deg=35, centre_dash_m=3.0, centre_gap_m=6.0,
     barrier_setback_m=2.0, barrier_mouth_max_m=30.0, barrier_gap_min_m=4.0, barrier_gap_max_m=40.0,
@@ -1782,7 +1933,7 @@ def metre_uvs(mesh, board=False):
 def write_obj(path: Path, lay: Layer, colours: dict):
     mtl = path.with_suffix(".mtl")
     colours = {**atlas_colours(), **FAMILY_RGB, "bld_window": (0.25, 0.30, 0.36), "bld_door": (0.30, 0.26, 0.24), "hedge_edge": (0.20, 0.30, 0.13), "veg_crowns": (0.22, 0.34, 0.15),
-               "veg_clusters": (0.22, 0.34, 0.15), "veg_shrubs": (0.22, 0.30, 0.14), **colours}
+               "veg_clusters": (0.22, 0.34, 0.15), "veg_shrubs": (0.22, 0.30, 0.14), road_signs.MATERIAL: (0.70, 0.55, 0.55), **colours}
     used = sorted({m.split("#")[0] for (_, m) in lay.parts})
     with mtl.open("w") as f:
         for m in used:
@@ -1811,7 +1962,7 @@ def write_obj(path: Path, lay: Layer, colours: dict):
                 for (x, y, z), (r, g, b) in zip(mesh.v, col):
                     f.write(f"v {x:.3f} {z:.3f} {-y:.3f} {r:.3f} {g:.3f} {b:.3f}\n")
             base_mat = mat.split("#")[0]
-            vt = mesh.vt if base_mat in ATLAS or base_mat in ("veg_crowns", "veg_clusters", "veg_shrubs", "fence_wire", "bld_window", "bld_door", "hedge_edge") or \
+            vt = mesh.vt if base_mat in ATLAS or base_mat in ("veg_crowns", "veg_clusters", "veg_shrubs", "fence_wire", "bld_window", "bld_door", "hedge_edge", road_signs.MATERIAL) or \
                 base_mat.startswith(("ad_", "af_ad_")) else metre_uvs(mesh)
             for u, v in vt:
                 f.write(f"vt {u:.4f} {v:.4f}\n")

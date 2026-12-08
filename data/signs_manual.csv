@@ -1,0 +1,7 @@
+station_m,side,facing,face,symbol,text,size_mm,basis,notes
+42400,L,F,chevron,red,,,seen,film log: red chevron board on the left (roadside_reference 42400); colour may be race trim
+49480,L,F,warn,tram,,,seen,Bungalow tram crossing: warning signs both sides (open-roads film 49580); placed 100 m before
+49680,R,B,warn,tram,,,seen,Bungalow tram crossing: warning signs both sides (open-roads film 49580); placed 100 m before
+27294,L,F,warn,hump_bridge,,,estimated,Ballaugh Bridge hump: sign likely but not seen; 180 m before the bridge
+27654,R,B,warn,hump_bridge,,,estimated,Ballaugh Bridge hump: other direction
+32030,R,F,plate,,200,600,seen,CG08 (2008 circuit guide): 200 m board on a telegraph pole before Sulby Bridge; side not stated (right assumed)

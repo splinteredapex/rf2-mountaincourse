@@ -339,13 +339,65 @@ def slate_roof(shape, size_m, rng, exposed=0.2, width=0.3):
 
 
 def bark(shape, size_m, rng):
-    n = noise(shape, size_m, rng, f_lo=4, f_hi=60, beta=1.6, aniso=(1, 0.15))
-    fiss = np.clip(-n - 0.3, 0, 1)
-    lum = 1 - fiss * 0.6 + noise(shape, size_m, rng, f_lo=40, beta=0.8) * 0.05
+    """Rough furrowed bark (oak, ash, lime, hawthorn, spruce): interlacing vertical ridges, dark furrows."""
+    n = noise(shape, size_m, rng, f_lo=4, f_hi=60, beta=1.6, aniso=(0.15, 1))
+    n2 = noise(shape, size_m, rng, f_lo=8, f_hi=80, beta=1.3, aniso=(0.25, 1))
+    fiss = np.clip(-n - 0.3, 0, 1) + np.clip(-n2 - 1.0, 0, 1) * 0.6
+    ridge = np.clip(n - 0.6, 0, 1)
+    lum = 1 - fiss * 0.7 + ridge * 0.15 + noise(shape, size_m, rng, f_lo=40, beta=0.8) * 0.06
     rgb = np.stack([lum, lum * 0.92, lum * 0.82], -1)
-    moss = np.clip(noise(shape, size_m, rng, f_lo=2, f_hi=20, beta=2) - 0.8, 0, 1)
-    rgb = mix(rgb, c("6a8a3a")[0] * 1.6, moss * 0.6)
+    moss = np.clip(noise(shape, size_m, rng, f_lo=2, f_hi=20, beta=2) - 1.1, 0, 1)
+    rgb = mix(rgb, c("6a8a3a")[0] * 1.6, moss * 0.5)
     return dict(rgb=norm_rgb(rgb), height=-fiss * 0.01, rough=np.full(shape, 0.95))
+
+
+def bark_smooth(shape, size_m, rng, lenticels=0.0):
+    """Smooth bark (beech, sycamore, cherry): soft grey mottling, faint horizontal creases, lichen patches;
+    lenticels > 0 adds the horizontal dashes of cherry bark."""
+    h, w = shape
+    lum = 1 + noise(shape, size_m, rng, f_lo=1, f_hi=12, beta=2.2) * 0.09 + noise(shape, size_m, rng, f_lo=30, beta=0.8) * 0.03
+    crease = np.clip(noise(shape, size_m, rng, f_lo=6, f_hi=50, beta=1.2, aniso=(1, 0.12)) - 1.2, 0, 1)
+    lum = lum - crease * 0.25
+    rgb = np.repeat(lum[..., None], 3, -1)
+    if lenticels:
+        y, x = np.mgrid[0:h, 0:w]
+        for _ in range(int(lenticels * 60 * size_m[0] * size_m[1])):
+            cy, cx = rng.integers(0, h), rng.integers(0, w)
+            L, T = rng.integers(w // 60, w // 20), max(1, h // 300)
+            rgb[cy:cy + T, cx:cx + L] *= 0.55
+    lic = np.clip(noise(shape, size_m, rng, f_lo=3, f_hi=30, beta=1.6) - 1.0, 0, 1)
+    rgb = mix(rgb, c("9aa585")[0] * 2.4, lic * 0.45)
+    moss = np.clip(noise(shape, size_m, rng, f_lo=1, f_hi=10, beta=2) - 1.3, 0, 1)
+    rgb = mix(rgb, c("5f7d34")[0] * 2.4, moss * 0.5)
+    return dict(rgb=norm_rgb(blur(rgb, 0.5)), height=-crease * 0.004 + lic * 0.001, rough=np.full(shape, 0.85))
+
+
+def bark_birch(shape, size_m, rng):
+    """Silver birch: white papery bark with dark horizontal lenticels and black fissured patches."""
+    h, w = shape
+    lum = 1 + noise(shape, size_m, rng, f_lo=2, f_hi=20, beta=1.8) * 0.05
+    rgb = np.repeat(lum[..., None], 3, -1) * np.array([1.0, 0.99, 0.95])
+    for _ in range(int(220 * size_m[0] * size_m[1])):
+        cy, cx = rng.integers(0, h), rng.integers(0, w)
+        L, T = rng.integers(w // 40, w // 10), max(1, int(rng.integers(1, 4) * h / 512))
+        rgb[cy:cy + T, cx:cx + L] *= rng.uniform(0.25, 0.6)
+    patch = noise(shape, size_m, rng, f_lo=1.5, f_hi=14, beta=1.8, aniso=(1, 0.6)) > 1.7
+    fiss = np.clip(noise(shape, size_m, rng, f_lo=10, f_hi=60, beta=1.2, aniso=(0.2, 1)), 0, 1)
+    rgb = np.where(patch[..., None], (0.12 + 0.12 * fiss)[..., None] * np.ones(3), rgb)
+    return dict(rgb=norm_rgb(blur(rgb, 0.4)), height=-(patch * 0.004) - fiss * patch * 0.004, rough=np.full(shape, 0.7))
+
+
+def bark_plates(shape, size_m, rng):
+    """Pine / Douglas fir: red-brown plates split by deep dark vertical fissures, flaking edges."""
+    n = noise(shape, size_m, rng, f_lo=1.5, f_hi=14, beta=1.8, aniso=(0.35, 1))     # long vertical fissures
+    m = noise(shape, size_m, rng, f_lo=2.5, f_hi=20, beta=1.6, aniso=(1, 0.4))      # cross splits into plates
+    crack = np.clip(1 - np.abs(n) * 3.0, 0, 1) ** 2 + np.clip(1 - np.abs(m) * 4.0, 0, 1) ** 3 * 0.5
+    crack = np.clip(crack, 0, 1)
+    plate = 1 + noise(shape, size_m, rng, f_lo=8, f_hi=60, beta=1.0) * 0.08
+    rgb = np.stack([plate * 1.08, plate * 0.95, plate * 0.85], -1) * (1 - crack * 0.75)[..., None]
+    flake = np.clip(noise(shape, size_m, rng, f_lo=10, f_hi=80, beta=1.1) - 1.6, 0, 1)
+    rgb = mix(rgb, c("d29a74")[0] * 2.0, flake * 0.5)
+    return dict(rgb=norm_rgb(blur(rgb, 0.5)), height=-crack * 0.012, rough=np.full(shape, 0.95))
 
 
 def foliage(shape, size_m, rng, leaf_m=(0.025, 0.05), dark=0.4):
@@ -466,7 +518,7 @@ def chain_link(shape, size_m, rng, mesh_m=0.05):
     return dict(rgb=norm_rgb(rgb), height=wire * 0.002, rough=np.full(shape, 0.4))
 
 
-DETAIL = {f.__name__: f for f in (tarmac_grain, paint_grain, concrete, grass, moorland, leaf_litter, soil_gravel,
+DETAIL = {f.__name__: f for f in (bark_smooth, bark_birch, bark_plates, tarmac_grain, paint_grain, concrete, grass, moorland, leaf_litter, soil_gravel,
                                   stone_wall, sod_bank, render, brick, slate_roof, bark, foliage, straw, vinyl,
                                   metal, timber, rock_face, water, flat, chain_link, cladding, boards)}
 

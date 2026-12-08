@@ -80,6 +80,10 @@ details:                       # shared fine textures: generator (pipeline/texge
   boards:    {gen: boards, tile_m: 4, size: 512, normal: 0.8}                                                          # horizontal weatherboard
   bark:      {gen: bark, tile_m: 2, size: 512, normal: 1.4,
               photo: [polyhaven:bark_willow_02, ambientcg:Bark007], keywords: [bark]}
+  bark_smooth: {gen: bark_smooth, tile_m: 2, size: 512, normal: 0.8}                                                 # beech, sycamore
+  bark_cherry: {gen: bark_smooth, tile_m: 2, size: 512, normal: 0.9, args: {lenticels: 1.0}}                         # cherry: horizontal lenticels
+  bark_birch:  {gen: bark_birch, tile_m: 2, size: 512, normal: 0.9}
+  bark_plates: {gen: bark_plates, tile_m: 2, size: 512, normal: 1.6}                                                 # pine, Douglas fir
   leaves:    {gen: foliage, tile_m: 2, size: 1024, normal: 1.0}
   hedge:     {gen: foliage, tile_m: 1, size: 1024, normal: 1.2, args: {leaf_m: [0.012, 0.025], dark: 0.6}, vcol: 0.15}
   straw:     {gen: straw, tile_m: 1, size: 512, normal: 1.0}
@@ -155,7 +159,17 @@ materials:
 
   # ---- trees
   tree_trunk:      {shader: bump, detail: bark,   colour: [82, 74, 64], spec: [0.03, 6]}
+  # tree trunks: one material per bark family, tinted per species by vertex colour (pipeline/styles.py FAMILY)
+  tree_bark_rough:  {shader: bump, detail: bark,        colour: [102, 92, 77], spec: [0.03, 6]}
+  tree_bark_smooth: {shader: bump, detail: bark_smooth, colour: [115, 112, 104], spec: [0.05, 8]}
+  tree_bark_cherry: {shader: bump, detail: bark_cherry, colour: [115, 72, 56], spec: [0.08, 10]}
+  tree_bark_birch:  {shader: bump, detail: bark_birch,  colour: [190, 186, 176], spec: [0.05, 8]}
+  tree_bark_plates: {shader: bump, detail: bark_plates, colour: [128, 80, 58], spec: [0.03, 6]}
   tree_crown:      {shader: bump, detail: leaves, colour: [52, 70, 36], spec: [0.08, 8]}
+
+  # ---- the far distance (pipeline/horizon.py): woodland canopy and hedge lines seen from afar, distant towns
+  far_canopy:      {shader: bump, detail: leaves, colour: [58, 78, 42], spec: [0.04, 6]}
+  far_town:        {shader: two_stage, detail: gravel, macro: {gen: ground, tile_m: 256, var: 0.2, hue: 0.03}, colour: [128, 124, 116], spec: [0.05, 8], vcol: 0.2}
 
   # ---- race day
   straw:           {shader: bump, detail: straw, colour: [196, 166, 100], spec: [0.03, 6]}

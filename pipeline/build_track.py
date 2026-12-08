@@ -801,6 +801,12 @@ def build(section_name: str, config=None):
             mats = scn.face_material(ba, bb, left_side, rows_, default, e_, n_)
         else:
             mats = scn.classify(e_, n_, default)
+        # the hill line: unmapped ground above horizon.moor_above_m is moorland, as in the far distance
+        moor = float((cfg.get("horizon") or {}).get("moor_above_m", 230.0))
+        high = cen[:, 2] + z0 > moor
+        if beyond_of is not None:
+            high &= np.minimum(np.abs(ba), np.abs(bb)) >= 4.9          # the mown verge by the road stays grass
+        mats = np.where(high & np.isin(mats, ("grass_terrain", "grass_verge")), "scrub", mats)
         for m in np.unique(mats):
             sel = mats == m
             obj.add(name if m == default else f"{name}_{m}", m, verts, uvs, faces[sel])

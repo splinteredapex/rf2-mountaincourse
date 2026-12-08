@@ -35,7 +35,8 @@ def roads():
 # Scenery layers (all OSM-derived via Overture except land_cover, which is ESA WorldCover, CC BY 4.0, and
 # places, which mixes OSM with Meta / Microsoft / Foursquare POIs under CDLA-Permissive-2.0).
 SCENERY = [("buildings", "building"), ("base", "land_use"), ("base", "land_cover"), ("base", "water"),
-           ("base", "infrastructure"), ("base", "land"), ("places", "place")]
+           ("base", "infrastructure"), ("base", "land"), ("places", "place"),
+           ("divisions", "division")]   # village and town names with their Manx names (road signs)
 
 
 def scenery():

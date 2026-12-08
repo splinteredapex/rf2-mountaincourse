@@ -91,6 +91,24 @@ Trees are leaf cards, as stock rF2 tracks draw them (`pipeline/trees.py`):
 - `python tools/view_budget.py lap` estimates objects and triangles per 180-degree view, to check
   against the triple-screen budget (1,200 objects, 1.5 M triangles, 256 MB textures).
 
+## Bark and tree variety (v12)
+
+- Every 3D trunk is drawn in a real bark texture, one material per bark family, tinted per species by vertex
+  colour (pipeline/styles.py FAMILY, config/materials.yaml `tree_bark_*`, generators in pipeline/texgen.py):
+  `tree_bark_rough` (oak, ash, lime, hawthorn, spruce, alder, willow, elder: vertical furrows, some moss),
+  `tree_bark_smooth` (beech, sycamore, rowan, holly: grey with lichen), `tree_bark_cherry` (horizontal
+  lenticels), `tree_bark_birch` (white, dark lenticels and patches), `tree_bark_plates` (pine, Douglas fir,
+  Monterey cypress: red-brown plates). UVs in metres, v up the trunk. All drawn by our code.
+- Trunks and branches drawn on the leaf cards carry the same bark colours with streaked shading (trees.py
+  `_trunk`, `_barkify`).
+- Species: 22 (new in v12: horse chestnut, alder, willow, rowan, holly, elder in flower, Monterey cypress).
+  Shares per stretch in config/scenery_style.yaml (ESTIMATED).
+- Shape variety: the crown atlas `veg_crowns` is now 8 x 4 cells (4096 x 2048, DXT5, about 11 MB with mips):
+  the 10 commonest species have a second drawing (older, high-crowned, lopsided), and each tree mixes both
+  drawings on its three crossed cards, with card width and height varied per tree.
+- Check in the game: bark reads as bark at 2-10 m (not a flat stripe), no visible seam on the 3-sided trunk,
+  the second drawings do not look like a different species.
+
 ## Hoardings (partner brands)
 
 `config/hoardings.yaml` defines 18 slots:
@@ -115,6 +133,13 @@ Square, the Bungalow, Creg-ny-Baa and every named TV camera corner (`config/came
 | Bridge parapets | banners on the road side | 60 %, all at hotspots |
 | Footbridge side panels | one board per ~6 m | all |
 | Grandstand fascia and front rail | one board per ~8 m | all |
+
+Sim Centre building (v12): the map's "The Sim Centre - Isle of Man" point sits inside the white industrial
+unit at the Union Mills industrial estate mouth (station 4,194, left, 16 m from the centre line).
+config/landmarks.yaml gives it a `brand:` style key: slot ad_02 painted as a sign (4:1, `sign_h_m` tall) on
+the wall facing the road and the wall facing oncoming cars (scenery.py `_brand_signs`). Any landmark can use it.
+House boards 03 (The People's Bike) and 04 (3LEGS4WHEELS Formula 1 Podcast) use Chris's logos from
+assets/hoardings/source.
 
 ## What only the game can confirm
 

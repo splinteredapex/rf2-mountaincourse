@@ -68,6 +68,8 @@ ATLAS = {
         ("gorse_flower", (0.66, 0.60, 0.16)), ("heather", (0.36, 0.28, 0.30)), ("fuchsia", (0.30, 0.36, 0.18)), ("copper_beech", (0.32, 0.17, 0.17)), ("douglas_fir", (0.11, 0.22, 0.13)), ("ash_dying", (0.36, 0.40, 0.24)), ("bracken", (0.40, 0.45, 0.20)),
         ("bark_brown", (0.30, 0.23, 0.16)), ("bark_grey", (0.31, 0.30, 0.27)), ("bark_silver", (0.70, 0.68, 0.64)),
         ("bark_red", (0.45, 0.28, 0.20)), ("bark_palm", (0.40, 0.34, 0.26)),
+        ("bark_smooth", (0.45, 0.44, 0.41)), ("bark_cherry", (0.45, 0.28, 0.22)), ("bark_dark", (0.24, 0.20, 0.17)),
+        ("bark_pink_grey", (0.44, 0.40, 0.38)),
     ],
 }
 CELLS = {name: (atlas, i) for atlas, cells in ATLAS.items() for i, (name, _) in enumerate(cells)}
@@ -89,6 +91,12 @@ FAMILY = {
     "bld_tile": ["tile_red", "tile_brown", "tile_grey"],
     "bld_metalroof": ["metal_grey", "metal_green", "metal_red"],
     "bld_flatroof": ["felt_dark", "flat_grey"],
+    # tree trunks (bark textures, config/materials.yaml)
+    "tree_bark_rough": ["bark_brown", "bark_grey", "bark_palm", "bark_dark"],
+    "tree_bark_smooth": ["bark_smooth", "bark_pink_grey"],
+    "tree_bark_cherry": ["bark_cherry"],
+    "tree_bark_birch": ["bark_silver"],
+    "tree_bark_plates": ["bark_red"],
 }
 _LOOK_RGB = {name: rgb for cells in ATLAS.values() for name, rgb in cells}
 FAMILY_RGB = {fam: tuple(max(_LOOK_RGB[l][k] for l in looks) for k in range(3)) for fam, looks in FAMILY.items()}
@@ -447,20 +455,28 @@ def outline_with_breaks(ring: np.ndarray, frame: Frame, shape: str) -> np.ndarra
 SPECIES = {   # crown: shape, height of crown base as a share of the height, crown radius as a share of the height
     "oak":       dict(shape="round", base=0.30, rad=0.42, leaf="oak", bark="bark_brown"),
     "ash":       dict(shape="round", base=0.38, rad=0.32, leaf="ash", bark="bark_grey"),
-    "sycamore":  dict(shape="round", base=0.30, rad=0.38, leaf="sycamore", bark="bark_grey"),
-    "beech":     dict(shape="round", base=0.28, rad=0.40, leaf="beech", bark="bark_grey"),
-    "copper_beech": dict(shape="round", base=0.28, rad=0.40, leaf="copper_beech", bark="bark_grey"),
+    "sycamore":  dict(shape="round", base=0.30, rad=0.38, leaf="sycamore", bark="bark_pink_grey"),
+    "beech":     dict(shape="round", base=0.28, rad=0.40, leaf="beech", bark="bark_smooth"),
+    "copper_beech": dict(shape="round", base=0.28, rad=0.40, leaf="copper_beech", bark="bark_smooth"),
     "lime":      dict(shape="oval", base=0.25, rad=0.26, leaf="lime", bark="bark_brown"),
-    "cherry":    dict(shape="round", base=0.35, rad=0.40, leaf="cherry", bark="bark_red"),
+    "cherry":    dict(shape="round", base=0.35, rad=0.40, leaf="cherry", bark="bark_cherry"),
     "birch":     dict(shape="oval", base=0.35, rad=0.22, leaf="birch", bark="bark_silver"),
     "hawthorn":  dict(shape="windswept", base=0.30, rad=0.45, leaf="hawthorn", bark="bark_brown"),
-    "spruce":    dict(shape="cone", base=0.10, rad=0.17, leaf="spruce", bark="bark_brown"),
+    "spruce":    dict(shape="cone", base=0.10, rad=0.17, leaf="spruce", bark="bark_dark"),
     "larch":     dict(shape="cone", base=0.20, rad=0.20, leaf="larch", bark="bark_brown"),
     "douglas_fir": dict(shape="cone", base=0.15, rad=0.16, leaf="douglas_fir", bark="bark_red"),
     "ash_dying": dict(shape="oval", base=0.40, rad=0.24, leaf="ash_dying", bark="bark_grey"),   # thin, pale crown (ash dieback)
     "pine":      dict(shape="umbrella", base=0.55, rad=0.25, leaf="pine", bark="bark_red"),
     "leylandii": dict(shape="cone", base=0.03, rad=0.20, leaf="leylandii", bark="bark_brown"),
     "cordyline": dict(shape="palm", base=0.70, rad=0.30, leaf="cordyline", bark="bark_palm"),
+    # v12 additions (Manx lowland and coastal trees; species shares in config/scenery_style.yaml, ESTIMATED)
+    "horse_chestnut": dict(shape="round", base=0.25, rad=0.44, leaf="sycamore", bark="bark_brown"),
+    "alder":     dict(shape="oval", base=0.25, rad=0.24, leaf="oak", bark="bark_dark"),      # rivers: Dhoo, Neb, Sulby
+    "willow":    dict(shape="round", base=0.22, rad=0.48, leaf="ash", bark="bark_brown"),    # the Curraghs, stream sides
+    "rowan":     dict(shape="oval", base=0.35, rad=0.30, leaf="ash", bark="bark_smooth"),    # uplands, glens
+    "holly":     dict(shape="oval", base=0.12, rad=0.26, leaf="holly", bark="bark_smooth"),  # glen understorey, hedges
+    "elder":     dict(shape="windswept", base=0.30, rad=0.50, leaf="hawthorn", bark="bark_brown"),   # hedges, in flower in June
+    "monterey_cypress": dict(shape="umbrella", base=0.25, rad=0.34, leaf="leylandii", bark="bark_red"),  # coastal shelter belts
 }
 
 
@@ -496,7 +512,7 @@ def _choose(rng, ctx):
             return "leylandii"
         return pick(rng, mix)
     if lt == "broadleaved":
-        return pick(rng, {k: v for k, v in mix.items() if k not in ("spruce", "larch", "pine", "leylandii", "douglas_fir")} or {"sycamore": 1})
+        return pick(rng, {k: v for k, v in mix.items() if k not in ("spruce", "larch", "pine", "leylandii", "douglas_fir", "monterey_cypress")} or {"sycamore": 1})
     if ctx.get("woodland"):
         if elev > 150 and h > 10 and lt != "broadleaved":   # upland woods on the island are mostly DEFA conifer plantation
             return pick(rng, CONIFER_PLANTATION)
