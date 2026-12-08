@@ -137,10 +137,10 @@ def main(section="lap"):
     fig.text(0.05, 0.645, "ISLE OF MAN", color=ACCENT, fontsize=18, fontproperties=font("SemiBold"))
     # Published figures, the ones followers of the course know: 37.739 miles, and 1,385 ft at
     # Hailwood's Height (the build's own line is 0.1 % longer and its highest point 4 m higher).
-    hundred_ft = int(round(climb / 0.3048 / 100.0)) * 100
+    rec = pk['lap_record']
     facts = [("37\u00be miles", f"37.739 miles ({pk.get('official_km', 60.72):.2f} km) of closed public road"),
              ("1,385 ft", "highest point, Hailwood's Height (422 m)"),
-             (f"{hundred_ft:,} ft", "climbed every lap")]
+             (f"{rec['mph']:.3f} mph", f"outright lap record, {rec['rider']}, {rec['year']} ({rec['time']})")]
     for i, (big, small) in enumerate(facts):
         y = 0.555 - i * 0.085
         fig.text(0.05, y, big, color=INK, fontsize=34, fontproperties=font("SemiBold"))
