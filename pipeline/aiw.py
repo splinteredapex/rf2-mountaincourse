@@ -30,7 +30,8 @@ import yaml
 # can find the culprit by swapping files (python pipeline/aiw.py lap --variants).
 OPTS = dict(
     aux="two",              # "two": auxspots=8 and two [AUX] spots, as every working file; "empty": the v11 empty section; "none": v5
-    box_stubs="none",       # "none": no waypoints for the pit boxes (the game uses [PITS]); "onward": v11; "self": v5
+    box_stubs="self",       # pit-box waypoints. "self": each box points to itself, as v5 (Run 12: loads with AI, no warning);
+                            # "none": v12, loads but "No pit box waypoints found, AI cars will be unable to pit"; "onward": v11
     main_wp_pitlane=1,      # wp_pitlane on racing-line waypoints: 1 as the working files, 0 as v5
     pitlanepaths="(2,3)",   # working files; v5 had (1,1)
     trackstate=395,         # working files; v5 had 4507
@@ -44,11 +45,11 @@ OPTS = dict(
 )
 VARIANTS = {
     "v11_exact_should_hang": dict(aux="empty", box_stubs="onward", pit_branch_ptr="near"),
-    "v5_like_should_load": dict(aux="none", box_stubs="self", pit_branch_ptr="near", main_wp_pitlane=0, pitlanepaths="(1,1)", trackstate=4507, header_keys=False),
+    "v5_like_should_load": dict(aux="none", pit_branch_ptr="near", main_wp_pitlane=0, pitlanepaths="(1,1)", trackstate=4507, header_keys=False),
     "aux_empty_section": dict(aux="empty"),
     "aux_none": dict(aux="none"),
     "box_stubs_v11": dict(box_stubs="onward"),
-    "box_stubs_v5_selfloop": dict(box_stubs="self"),
+    "box_stubs_none_v12": dict(box_stubs="none"),
     "wp_pitlane_0_on_racing_line": dict(main_wp_pitlane=0),
     "pitlanepaths_1_1": dict(pitlanepaths="(1,1)"),
     "trackstate_4507": dict(trackstate=4507),

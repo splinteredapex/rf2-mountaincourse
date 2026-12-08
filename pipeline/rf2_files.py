@@ -275,8 +275,9 @@ def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, b
             continue
         kd = r["name"].split("_")[0]
         de, dn = r["east"] - pts[:, 1], r["north"] - pts[:, 2]
-        lim = 13000.0 if r["kind"] == "ground" else float(draw_m.get(kd, default_m))
-        if r["kind"] == "ground" and kd != "Terrain":
+        ground = r["kind"] == "ground" or kd in ("VergeL", "VergeR", "Terrain")   # always drawn, collidable or not
+        lim = 13000.0 if ground else float(draw_m.get(kd, default_m))
+        if ground and kd != "Terrain":
             lim = 4000.0                                  # beyond this the road and verges are hidden by the land
         seen = (np.hypot(de, dn) - r["radius_m"] <= lim) & (de * te + dn * tn > -r["radius_m"])
         tri[seen, kinds.index(kd)] += r["triangles"]

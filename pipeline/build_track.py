@@ -1134,6 +1134,10 @@ def build(section_name: str, config=None):
         chunk_tree = cKDTree(np.c_[pe, pn])
         chunk_of = lambda e_, n_: min(int(chunk_tree.query([e_, n_])[1] // chunk), nchunks - 1) + 1  # noqa: E731
         lay = scn.build(surface, chunk_of, (e0, n0, z0), out)
+        from scenery import clear_carriageway
+        kc = {"margin_m": 0.3, "height_m": 4.2, **(cfg["scenery"].get("keep_road_clear") or {})}
+        cleared = clear_carriageway(lay, surface, half, st, (e0, n0, z0), out, kc["margin_m"], kc["height_m"])
+        print(f"carriageway kept clear: faces removed {cleared or 'none'} (build/{section_name}/carriageway_cleared.csv)")
         names, sfaces, scenery_files = [], 0, []
         if sector_chunks:   # same sectors as the track files
             by_sector: dict[str, dict] = {}

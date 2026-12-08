@@ -1931,6 +1931,46 @@ def metre_uvs(mesh, board=False):
     return uv
 
 
+ROAD_KINDS = ("Markings", "SideRoads", "RoadAge", "Bridges", "Rail", "Water", "RoadPaint")
+
+
+def clear_carriageway(lay: Layer, surface: Surface, half, st, origin, out: Path, margin_m=0.3, height_m=4.2):
+    """Nothing may stand on the road (Run 12: barriers on the centre line at Governor's Bridge, shrubs
+    at Ramsey Hairpin, signs and furniture at four places, leaf cards hanging over the road at 254).
+    Every face with a corner more than margin_m inside the road edge and between 5 cm and height_m
+    above the road is left out, whatever made it. Paint, side roads, bridges and rails are exempt.
+    build/<section>/carriageway_cleared.csv lists what was removed, so its source can be put right."""
+    e0, n0, z0 = origin
+    rows = []
+    for (name, mat), m in lay.parts.items():
+        kind = name.split("_")[0]
+        if kind in ROAD_KINDS or not m.f:
+            continue
+        v = np.asarray(m.v, float)
+        e, n, z = v[:, 0] + e0, v[:, 1] + n0, v[:, 2] + z0
+        i, o, along = surface.station_offset(e, n)
+        near = (np.abs(o) < half[i] - margin_m) & (np.abs(along) < 1.5)
+        if not near.any():
+            continue
+        up = np.full(len(v), -1.0)
+        up[near] = z[near] - surface(e[near], n[near])
+        bad = near & (up > 0.05) & (up < height_m)
+        if not bad.any():
+            continue
+        keep = [f for f in m.f if not bad[f].any()]
+        gone = len(m.f) - len(keep)
+        rows.append((name, mat, gone, int(st[i[bad]].min()), int(st[i[bad]].max())))
+        m.f = keep
+        m.tris = sum(len(f) - 2 for f in keep)
+    with (out / "carriageway_cleared.csv").open("w") as f:
+        f.write("object,material,faces_removed,from_station_m,to_station_m\n")
+        f.writelines(f"{a},{b},{c},{d},{e_}\n" for a, b, c, d, e_ in sorted(rows, key=lambda r: r[3]))
+    by = {}
+    for r in rows:
+        by[r[0].split("_")[0]] = by.get(r[0].split("_")[0], 0) + r[2]
+    return by
+
+
 def write_obj(path: Path, lay: Layer, colours: dict):
     mtl = path.with_suffix(".mtl")
     colours = {**atlas_colours(), **FAMILY_RGB, "bld_window": (0.25, 0.30, 0.36), "bld_door": (0.30, 0.26, 0.24), "hedge_edge": (0.20, 0.30, 0.13), "crowd": (0.45, 0.40, 0.38), "veg_crowns": (0.22, 0.34, 0.15),
