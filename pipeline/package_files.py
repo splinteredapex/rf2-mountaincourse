@@ -51,6 +51,9 @@ Road heights:
   consent. The recordings themselves are not distributed.
 Textures:
   Generated for this project. Where photo textures are used: Poly Haven and ambientCG (CC0).
+Ambient sound:
+  Wind, birds, streams and crowd loops synthesised for this project (no recordings). Any CC0
+  recording that replaces one is credited in docs/sound.md.
 Road markings:
   Positions from study of onboard films (reference only, nothing copied); sizes from the UK Traffic
   Signs Regulations and General Directions 2016.

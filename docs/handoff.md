@@ -49,6 +49,9 @@ view 685,000 triangles / 1,075 objects at 2.0 km (Full), AI lap 19:16.
 
 Open for v13: `wp_wpse` on the pit lane; Hailwood's Height about 4 m high; Glen Tramman shape;
 a low-detail collision mesh if the cache is still too slow to build.
+Sound for v13 (branch `claude/project-thread-00dxwy`, `docs/sound.md`): run `python pipeline/sound.py lap`
+after the scenery and before `aiw.py`; it writes `wp_reverb` levels, 191 `AMBIENTSOUND` emitters in
+the `.cam` and seven synthesised `.wav` loops (14 MB) in the layout folder.
 
 v13, built on this branch but not yet in a zip (waits for Run 12):
 - [x] Separate collision meshes (`docs/performance.md`, last section): 1.03 M collision triangles
@@ -64,5 +67,7 @@ Already done by the cloud since Run 11: VisGroups in the stock pattern; credits 
   first). Unzip into an emptied `build/lap`; move `brand_logos` to `private/brand_logos`.
 - [ ] `python pipeline/hoardings.py` before any `textures.py` run, or the boards are stale.
 - [ ] Record everything as "Run 12" in `docs/windows-findings.md` and update this file.
+
+- [ ] Run 13: the five sound checks at the end of `docs/sound.md` (stock reference first).
 
 Waiting on Chris: Run 12 on the gaming PC.
