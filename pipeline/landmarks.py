@@ -163,6 +163,9 @@ class Landmarks:
                 elif kind == "cabin":
                     from landmark_models import cabin
                     cabin(self, it, lay, surface, P)
+                elif kind == "stand":
+                    from landmark_models import stand
+                    stand(self, it, lay, surface, P)
                 elif kind == "lamp":
                     from landmark_models import lamp_standard
                     lamp_standard(self, it, lay, surface, P)
@@ -303,6 +306,8 @@ class Landmarks:
         _, o, _ = self.surface.station_offset(np.array([p.x]), np.array([p.y])) if p is not None else (0, np.array([3.0]), 0)
         o = float(o[0])
         side = 1.0 if o >= 0 else -1.0
+        if it.get("side") in ("L", "R"):
+            side = 1.0 if it["side"] == "L" else -1.0
         o = side * max(abs(o), sc.half[k] + float(it.get("min_edge_m", 3.0)))
         x, y = sc.pe[k] + sc.le[k] * o, sc.pn[k] + sc.ln[k] * o
         z = float(surface(x, y)[0]) - 0.2

@@ -250,6 +250,16 @@ landmarks:
     measured: position (map point of the square); cast-iron three-armed lamp on an island in the square (road-car film)
     estimated: exact spot (moved off the racing line if the point falls on it), height 5.5 m
 
+  - name: Lezayre War Memorial
+    type: memorial
+    model: cairn
+    model_opts: {form: war_cross, look: sandstone_red, shaft_h: 3.0}
+    station_ref: 35560
+    side: R
+    min_edge_m: 4.0
+    measured: red sandstone cross on a pillar, about 20 ft, white marble name tablets, WWI soldier on a ledge at the front; at the A3 / Churchtown Road junction by Kirk Christ Lezayre (Protected Building 319; War Memorials Online / waymarking descriptions)
+    estimated: exact spot (church is 76 m off the course on the right; memorial set 4 m beyond the edge), proportions
+
   # ---- Mountain
   - name: Guthrie's Memorial
     type: memorial
@@ -327,3 +337,18 @@ landmarks:
     style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_cream, roof: slate_grey, sign_look: trim_black, storeys: 2}
     measured: footprint (map); cream-painted two-storey inn, the name painted on both road-facing gables, glazed bar front between them, chimneys on the gables (road-car film); built c.1885 as the Keppel Gate Inn (published)
     estimated: height, window count, second sign line
+
+  - name: Hillberry grandstand
+    type: stand
+    station_ref: 57782
+    side: L
+    beyond_edge_m: 6.0
+    length_m: 24
+    depth_m: 6.0
+    rows: 6
+    seat: seat_blue
+    roof: metal_grey
+    back: cladding_grey
+    fascia: sign_green
+    measured: position (map point "TT Course, Hillberry", outside of the right-hander); the only covered grandstand round the course, about 170 seats, replaced the post-war stand from 2017 (iomtt.com, Duke ticket pages)
+    estimated: side of the road, size, rows, colours (no photo yet)
