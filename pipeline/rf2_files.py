@@ -214,9 +214,12 @@ def scan(folder: Path):
                     b = cur["_box"]
                     b[0], b[1], b[2] = min(b[0], x), min(b[1], y), min(b[2], z)
                     b[3], b[4], b[5] = max(b[3], x), max(b[4], y), max(b[5], z)
+                    if cur["_pts"] is not None:
+                        cur["_pts"].append((x, -z))
                 elif c == "o":
                     cur = {"name": line.split()[1], "file": f.name, "material": "", "triangles": 0,
                            "_box": [1e12, 1e12, 1e12, -1e12, -1e12, -1e12]}
+                    cur["_pts"] = [] if cur["name"].split("_")[0] in SOLID else None   # for the reach test
                     rows.append(cur)
                 elif c == "u" and cur is not None:
                     cur["material"] = line.split()[1]
@@ -301,6 +304,22 @@ def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, b
     return summary
 
 
+def reach(rows, out: Path):
+    """For every solid object: metres from the road edge to its nearest vertex (near_edge_m). An
+    object wholly beyond collision.solid_reach_m cannot be hit, so it gets no collision."""
+    import numpy as np
+    from scipy.spatial import cKDTree
+    with (out / "centreline.csv").open() as f:
+        cl = np.array([(float(r["x_east"]), float(r["y_north"]), float(r["width_m"])) for r in csv.DictReader(f)][::3])
+    tree = cKDTree(cl[:, :2])
+    for r in rows:
+        pts = r.pop("_pts", None)
+        r["near_edge_m"] = ""
+        if pts:
+            d, i = tree.query(np.array(pts))
+            r["near_edge_m"] = round(float((d - cl[i, 2] / 2).min()), 1)
+
+
 def flags(name: str):
     kind = name.split("_")[0]
     if name in GATES:
@@ -327,10 +346,22 @@ def main(section="lap", config=None):
     if not rows:
         sys.exit(f"no OBJ files in {out}: run build_track.py {section} first")
 
+    # Collision: only what the car can reach (Run 11: the game's collision cache was 199 MB against
+    # 8 MB for a stock track, because 3.3 M triangles were collidable).
+    track_path = root / "config/track.yaml"
+    track = yaml.safe_load(track_path.read_text()) if track_path.exists() else {}
+    col = {"terrain": False, "solid_reach_m": 12.0, **(track.get("collision") or {})}
+    paint = bool((track.get("markings") or {}).get("collide", False))
+    reach(rows, out)
     problems = []
     seen = set()
     for r in rows:
         r["kind"], r["collide"], r["drivable"] = flags(r["name"])
+        k0 = r["name"].split("_")[0]
+        if (k0 == "Terrain" and not col["terrain"]) or (k0 == "RoadPaint" and not paint):
+            r["kind"], r["collide"], r["drivable"] = "scenery_ground", False, False
+        elif r["kind"] == "solid" and r["near_edge_m"] != "" and r["near_edge_m"] > float(col["solid_reach_m"]):
+            r["kind"], r["collide"] = "visual", False
         if r["triangles"] > MAX_TRIS:
             problems.append(f"{r['name']}: {r['triangles']} triangles (limit {MAX_TRIS}); the Windows stage must split it")
         if len(r["name"]) > MAX_NAME:
@@ -350,7 +381,7 @@ def main(section="lap", config=None):
         problems.append("missing StartLight object: a race will not start without it")
 
     with (out / "objects.csv").open("w", newline="") as f:
-        wr = csv.DictWriter(f, fieldnames=["name", "file", "kind", "material", "triangles", "collide", "drivable",
+        wr = csv.DictWriter(f, fieldnames=["name", "file", "kind", "material", "triangles", "collide", "drivable", "near_edge_m",
                                            "east", "north", "radius_m"])
         wr.writeheader()
         wr.writerows(rows)
@@ -362,8 +393,6 @@ def main(section="lap", config=None):
     lay_dir.mkdir(parents=True, exist_ok=True)
     lines = [SCN_HEADER.format(title=cfg["course"]["name"], venue=venue, layout=layout,
                                cx=float(first["x_east"]), cy=float(first["z_up"]) + 5.0, cz=float(first["y_north"]))]
-    track_path = root / "config/track.yaml"
-    track = yaml.safe_load(track_path.read_text()) if track_path.exists() else {}
     perf = track.get("performance") or {}
     draw_m = {**DRAW_M, **(perf.get("draw_m") or {})}
     detail = {**DETAIL, **(perf.get("detail") or {})}
@@ -379,7 +408,11 @@ def main(section="lap", config=None):
                          f"  MeshFile={gmt} CollTarget=True HATTarget=False\n  Response=VEHICLE,TIMING\n}}\n")
         elif r["kind"] == "light":
             lines.append(f"Instance={n}\n{{\n  MeshFile={gmt} CollTarget=False HATTarget=False\n}}\n")
-        elif r["kind"] == "ground":
+        elif r["kind"] == "scenery_ground" and r["name"].startswith("RoadPaint"):
+            lod_ = float(draw_m.get("RoadPaint", lod)) + float(r["radius_m"])
+            lines.append(f"Instance={n}\n{{\n  VisGroups=(32)\n  MeshFile={gmt} CollTarget=False HATTarget=False "
+                         f"LODIn=(0.0) LODOut=({lod_:.1f})\n}}\n")
+        elif r["kind"] in ("ground", "scenery_ground"):
             lines.append(f"Instance={n}\n{{\n  MeshFile={gmt} CollTarget={coll} HATTarget={hat}\n}}\n")
         else:
             lod_ = float(draw_m.get(n.split("_")[0], lod)) + float(r["radius_m"])
@@ -403,6 +436,9 @@ def main(section="lap", config=None):
         k = re.sub(r"_.*", "", r["name"])
         by[k] = by.get(k, 0) + r["triangles"]
     print(f"{len(rows)} meshes, {tris:,} triangles")
+    ctris = sum(r["triangles"] for r in rows if r["collide"])
+    print(f"collision: {ctris:,} triangles in {sum(1 for r in rows if r['collide'])} objects; expected collision cache "
+          f"(.cbash) about {ctris * 199 / 3290313:.0f} MB (v11: 3,290,313 triangles made 199 MB)")
     for k, v in sorted(by.items(), key=lambda kv: -kv[1]):
         print(f"  {k:<14}{v:>10,}")
     print(f"wrote {lay_dir.relative_to(work)}/{layout}.scn, .gdb and .wet, and objects.csv")

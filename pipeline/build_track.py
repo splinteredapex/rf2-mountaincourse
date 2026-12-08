@@ -126,14 +126,35 @@ EVENT_SURFACE = {"bumpy_section": "tarmac_bumpy", "high_grip_surface": "tarmac_h
                  "slippery_surface": "tarmac_worn"}    # polished by everyday traffic (2008 circuit guide)
 
 
-def road_events(s_map, path: Path, ecfg: dict, to_new=None):
-    """Features the driver describes in the film commentary (data/road_events.csv).
+EVENT_PEAK_G = {"bump": 0.5, "crest": 0.7, "blind_crest": 0.7, "jump": 1.15, "compression": 0.8, "dip": 0.7}
+G = 9.81
 
-    Returns a height to add to the road profile (bumps, crests and jumps up; compressions and dips
-    down; each a smooth hump of the logged length at the middle of its stretch), and a surface name per
-    station for stretches that get their own grip settings (bumpy, high grip). Amplitudes in the file
-    are guesses: elevation.event_scale_short scales those shorter than event_long_m, event_scale_long
-    the rest (logged ride heights already show part of a long feature)."""
+
+def road_speed(pe, pn, step, ai):
+    """Rough car speed (m/s) at every station, from the plan shape of the road alone (corner grip,
+    braking, acceleration: the AI's own speed model on a flat road). Used to size bumps and crests."""
+    import aiw
+    k = max(1, int(round(5.0 / step)))
+    v, _, _ = aiw.speed_profile(pe[::k], pn[::k], np.zeros(len(pe[::k])), dict(ai, speed_scale=1.0))
+    return np.interp(np.arange(len(pe)), np.arange(len(v)) * k, v, period=len(v) * k)
+
+
+def road_events(s_map, path: Path, ecfg: dict, to_new=None, speed=None, zc=None, step=1.0, report=None, allow=None):
+    """Bumps, crests, compressions and jumps named by the films and guides (data/road_events.csv,
+    data/pace_events.csv).
+
+    Returns a height to add to the road profile and a surface name per station for stretches with
+    their own grip (bumpy, high grip...). Each height event is a smooth hump (two half-cosines):
+        amp_m_guess     height in metres
+        length_m_guess  length in metres, end to end
+        ramp            share of the length that is the way up (blank = 0.5, symmetric)
+        peak_g          vertical acceleration it may give at road speed there, in g (blank = by kind,
+                        EVENT_PEAK_G: under 1 the car goes light, over 1 the wheels leave the road)
+    Run 11: the humps were sized by eye and far too sharp at speed. Now each is made no sharper than
+    its peak_g allows at the car's speed there (v * v * curvature): first by lengthening it, up to
+    elevation.event_max_stretch times, then by lowering it. elevation.event_g_scale scales every
+    peak_g at once (the one knob to tune by feel). Where the logged ride heights already show a long
+    feature (elevation.event_check_profile), only the missing part of its height is added."""
     dz = np.zeros(len(s_map))
     surface = np.full(len(s_map), "", dtype=object)
     n = 0
@@ -147,6 +168,8 @@ def road_events(s_map, path: Path, ecfg: dict, to_new=None):
                     r0["event"] == r["event"] or (r0["event"] in EVENT_SIGN and r["event"] in EVENT_SIGN)))]
         rows += [(k, r) for r in fresh]
     rows = dict(enumerate(r for _, r in rows))
+    g_scale, max_stretch = float(ecfg.get("event_g_scale", 1.0)), float(ecfg.get("event_max_stretch", 3.0))
+    long_m, check = float(ecfg.get("event_long_m", 20.0)), bool(ecfg.get("event_check_profile", True))
     for r in rows.values():
         a, b = float(r["station_from_m"]), float(r["station_to_m"])
         if to_new is not None:
@@ -157,13 +180,68 @@ def road_events(s_map, path: Path, ecfg: dict, to_new=None):
             surface[(s_map >= a) & (s_map <= b)] = EVENT_SURFACE[r["event"]]
             n += 1
         elif r["event"] in EVENT_SIGN and r["amp_m_guess"] and r["length_m_guess"]:
-            amp, length = float(r["amp_m_guess"]), float(r["length_m_guess"])
-            scale = ecfg.get("event_scale_long", 0.5) if length >= ecfg.get("event_long_m", 20.0) \
-                else ecfg.get("event_scale_short", 1.0)
-            x = (s_map - (a + b) / 2) / (length / 2)
-            dz += EVENT_SIGN[r["event"]] * amp * scale * np.where(np.abs(x) < 1, 0.5 * (1 + np.cos(np.pi * x)), 0.0)
+            amp0, len0 = float(r["amp_m_guess"]), float(r["length_m_guess"])
+            sign, mid = EVENT_SIGN[r["event"]], (a + b) / 2
+            amp, length = amp0, len0
+            ramp = min(0.85, max(0.15, float(r.get("ramp") or 0.5)))
+            i_mid = int(np.argmin(np.abs(s_map - mid)))
+            seen = 0.0
+            if length >= long_m:
+                amp *= ecfg.get("event_scale_long", 1.0)
+                if check and zc is not None:            # what the logged heights already show of it
+                    k_ = max(1, int(round(length / step)))
+                    lo_, hi_ = max(0, i_mid - k_), min(len(zc) - 1, i_mid + k_)
+                    seen = max(0.0, sign * float(zc[i_mid] - (zc[lo_] + zc[hi_]) / 2))
+                    amp = max(0.0, amp - seen)
+            else:
+                amp *= ecfg.get("event_scale_short", 1.0)
+            v = float(speed[i_mid]) if speed is not None else 45.0
+            peak = float(r.get("peak_g") or EVENT_PEAK_G[r["event"]]) * g_scale
+            short = min(ramp, 1 - ramp) * length            # the steeper side sets the sharpest curvature
+            need = math.sqrt(amp * math.pi ** 2 * v * v / (2 * peak * G)) if amp > 0 else 0.0
+            if need > short:
+                length *= min(need / short, max_stretch)
+                short = min(ramp, 1 - ramp) * length
+                if need > short:                            # still too sharp at full stretch: lower it
+                    amp *= (short / need) ** 2
+            up, down = ramp * length, (1 - ramp) * length
+            x = s_map - mid
+            hump = np.where((x > -up) & (x <= 0), 0.5 * (1 + np.cos(np.pi * x / up)),
+                            np.where((x > 0) & (x < down), 0.5 * (1 + np.cos(np.pi * x / down)), 0.0))
+            dz += sign * amp * hump
+            if allow is not None:                           # the profile ceiling gives way to this event's own peak
+                near_ = np.abs(x) < length
+                allow[near_] = np.maximum(allow[near_], peak * 1.1)
             n += 1
+            if report is not None:
+                g_now = amp * math.pi ** 2 * v * v / (2 * short * short * G) if short > 0 else 0.0
+                report.append({"corner": r.get("corner", ""), "event": r["event"], "map_station_m": round(mid),
+                               "speed_kph": round(v * 3.6), "height_in_m": amp0, "length_in_m": len0,
+                               "seen_in_rides_m": round(seen, 2), "height_built_m": round(amp, 3),
+                               "length_built_m": round(length, 1), "ramp": ramp, "peak_g": round(g_now, 2)})
     return dz, surface, n
+
+
+def limit_vertical_g(zc, speed, step, ecfg, allow=None):
+    """Keep v * v * (vertical curvature) of the whole road profile under elevation.max_vertical_g by
+    smoothing only where it is exceeded. Returns the profile and the acceleration in g before and after."""
+    def accel(z):
+        k = max(1, int(round(2.0 / step)))                 # curvature over a 4 m base, about a wheelbase and a half
+        zz = (np.roll(z, -k) - 2 * z + np.roll(z, k)) / (k * step) ** 2
+        zz[:k] = zz[-k:] = 0.0
+        return speed ** 2 * zz / G
+    lim = float(ecfg.get("max_vertical_g", 1.0))
+    lim = np.maximum(lim, allow) if allow is not None else lim
+    sig = float(ecfg.get("limit_smooth_m", 6.0)) / step
+    before = accel(zc)
+    z = zc.copy()
+    for _ in range(40):
+        over = np.abs(accel(z)) > lim
+        if not over.any():
+            break
+        w = np.clip(gaussian_filter1d(over.astype(float), sig) * 3.0, 0, 1)
+        z = z * (1 - w) + gaussian_filter1d(z, sig) * w
+    return z, before, accel(z)
 
 
 def resample(s, e, n, s0, s1, step, tolerance, min_radius=None):
@@ -497,16 +575,38 @@ def build(section_name: str, config=None):
             delta, drive_cover = drive_delta(prof_path, st, zc, cfg["elevation"], s_all[-1] if reverse else None)
         zc = zc + delta
 
-    # Bumps, crests, compressions and jumps from the film commentary, on top of whatever the profile is.
+    # Bumps, crests, compressions and jumps from the films and guides, on top of whatever the profile is,
+    # each no sharper than the car's speed there allows; then the whole profile is held under a ceiling.
     n_events = 0
     road_surface = np.full(nst, "", dtype=object)
-    if cfg["elevation"].get("use_road_events", True):
+    track = track_settings(root)
+    ecfg = cfg["elevation"]
+    v_road = road_speed(pe[core], pn[core], step, track.get("ai", {}))[(np.arange(nst) - pad) % (nst - 2 * pad)] \
+        if closed else road_speed(pe, pn, step, track.get("ai", {}))
+    events_built = []
+    allow_g = np.zeros(nst)
+    if ecfg.get("use_road_events", True):
         dz_events, road_surface, n_events = road_events(
-            s_map, [work / "data/road_events.csv", work / "data/pace_events.csv"], cfg["elevation"], to_new)
+            s_map, [work / "data/road_events.csv", work / "data/pace_events.csv"], ecfg, to_new,
+            speed=v_road, zc=zc, step=step, report=events_built, allow=allow_g)
+        if ecfg.get("event_smooth_m", 0.0):
+            dz_events = gaussian_filter1d(dz_events, ecfg["event_smooth_m"] / step)
         zc = zc + dz_events
+    zc, g_before, g_after = limit_vertical_g(zc, v_road, step, ecfg, allow_g)
+    if events_built:
+        with (out / "road_events_built.csv").open("w", newline="") as f:
+            wr = csv.DictWriter(f, fieldnames=list(events_built[0]))
+            wr.writeheader()
+            wr.writerows(sorted(events_built, key=lambda r_: r_["map_station_m"]))
+    worst_g = []
+    ga = np.abs(g_after[core])
+    for _ in range(10):                                     # the ten sharpest places left, 200 m apart
+        i_ = int(np.argmax(ga))
+        worst_g.append({"station_m": round(float(st[core][i_] - st[core][0])), "vertical_g": round(float(g_after[core][i_]), 2),
+                        "speed_kph": round(float(v_road[core][i_] * 3.6))})
+        ga[max(0, i_ - int(200 / step)):i_ + int(200 / step)] = 0.0
 
     # Road under trees: its own surface, so it can be given less grip in the wet (config/track.yaml).
-    track = track_settings(root)
     shade_cfg = track.get("real_road", {}).get("shaded", {})
     canopy_path = root / "data/raw/canopy_height.tif"
     shaded_m = 0.0
@@ -952,6 +1052,8 @@ def build(section_name: str, config=None):
         "height_source": "logged drives" if drive_cover > 0 else "open 30 m data",
         "drive_coverage_pct": round(100 * drive_cover, 1),
         "measured_widths_used": n_widths, "road_events_used": n_events,
+        "vertical_g": {"limit": float(ecfg.get("max_vertical_g", 1.0)), "worst_before_limit": round(float(np.abs(g_before[core]).max()), 2),
+                       "sharpest_places": worst_g},
         "shaded_road_km": round(shaded_m / 1000.0, 2), "adverse_camber_m": round(camber_m),
         "sector_splits_m": [round(float(x - s0), 1) for x in splits], "sector_split_names": split_names,
         "closed_lap": closed, "loop_closure_mm_before_snap": round(closure_mm, 2),
