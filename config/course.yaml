@@ -131,6 +131,7 @@ materials:                     # preview colours only; real materials are set in
   tarmac_shaded:   [0.21, 0.22, 0.23]
   tarmac_bshade:   [0.23, 0.23, 0.23]
   tarmac_worn:     [0.22, 0.22, 0.23]
+  tarmac_rubbered: [0.23, 0.23, 0.23]   # braking zones (pipeline/road_age.py)
   grass_verge:   [0.25, 0.45, 0.20]
   grass_terrain: [0.22, 0.38, 0.18]
   gate:          [0.90, 0.10, 0.10]
