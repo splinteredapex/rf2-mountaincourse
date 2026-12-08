@@ -64,7 +64,7 @@ def ad_slot(station_m, carrier, salt=0):
     return f"af_{slot}" if carrier == "air_fence" else slot
 
 
-def board_strip(lay, kind, mat, d, z0, z1, out, P, e=None, n=None):
+def board_strip(lay, kind, mat, d, z0, z1, out, P, e=None, n=None, u_scale=1.0):
     """A printed strip along the 2D polyline d (already at the board's face), bottom z0 / top z1 per
     point, facing `out` (per-point 2D unit vectors). UV: u = metres along from the start (one print per
     4 m, set by the material), v 0 at the bottom to 1 at the top, reading left to right from the front."""
@@ -76,7 +76,7 @@ def board_strip(lay, kind, mat, d, z0, z1, out, P, e=None, n=None):
     t = d[-1] - d[0]
     o = np.mean(out, axis=0)
     flip = (t[0] * o[1] - t[1] * o[0]) > 0          # out x t > 0 means t runs to the viewer's left
-    u = (s[-1] - s) if flip else s
+    u = ((s[-1] - s) if flip else s) * u_scale     # u_scale 1/h for an h-metre-tall board (prints keep 4:1)
     for k in range(len(d) - 1):
         nn = np.array([*(out[k] + out[k + 1]) / 2, 0.0])
         pts = [P(*d[k], z0[k]), P(*d[k + 1], z0[k + 1]), P(*d[k + 1], z1[k + 1]), P(*d[k], z1[k])]
