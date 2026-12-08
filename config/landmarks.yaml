@@ -180,7 +180,7 @@ landmarks:
     building: The Mitre
     model: inn
     model_opts: {storeys: 2, benches: 6, dormers: 1, frame: frame_white, trim: trim_black, chimneys: 2, chimney_look: chimney_render,
-                 wall_text: {text: "THE MITRE", at: front, along: 0.6, z: 2.3, h: 0.5, ink: trim_black}}
+                 wall_text: {text: "THE MITRE", at: front, along: 0.6, z: 2.7, h: 0.5, ink: trim_black}}
     style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_magnolia, roof: slate_grey, sign_look: trim_black, storeys: 2}
     measured: footprint (map); photos (Chris's landmark photo set, 2026-12-08), pale grey-cream render, two storeys, slate roof with a dormer, white stacks, THE MITRE in large black letters between the floors, beer garden behind a low stone wall
     estimated: window count
@@ -209,7 +209,7 @@ landmarks:
     model: inn
     model_opts: {storeys: 2, benches: 6, bench_out_m: 2.5, chimneys: 2, chimney_size: [1.1, 2.0], chimney_h: 1.6, pots: 3,
                  frame: frame_white, trim: trim_black, window_style: sash_white, chimney_look: chimney_render,
-                 wall_text: {text: "THE RAVEN", at: front, along: 0.5, z: 2.35, h: 0.55, ink: trim_black},
+                 wall_text: {text: "THE RAVEN", at: front, along: 0.5, z: 2.7, h: 0.55, ink: trim_black},
                  gable_sign: {at: approach, look: sign_cream, full: true, rows: [" "]}}
     style: {windows: false, door: false, chimneys: 0, kind: pub, wall: pebbledash_grey, roof: slate_grey, sign_look: trim_black, storeys: 2}
     measured: footprint (map); photos (Chris's landmark photo set, 2026-12-08), light grey render, two storeys, THE RAVEN in black on the front, cream-painted gable with two big chimneys, hanging sign, outdoor seating (CAMRA, road-car film)
@@ -241,7 +241,7 @@ landmarks:
     model_opts: {storeys: 2, benches: 3, chimneys: 1, chimney_size: [1.2, 1.6], chimney_h: 1.6, frame: frame_white, trim: trim_black,
                  plinth: trim_black, window_style: sash_white, porch: false,
                  bands: [{z: 2.7, h: 0.25, look: trim_black}],
-                 wall_text: {text: "GINGER HALL HOTEL", z: 2.15, h: 0.4, ink: trim_black, min_facing: 0.25}}
+                 wall_text: {text: "GINGER HALL HOTEL", z: 3.05, h: 0.4, ink: trim_black, min_facing: 0.25}}
     style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_dark, roof_shape: hipped, pitch_deg: 28, sign_look: trim_black}
     measured: footprint (map); photos (Chris's landmark photo set, 2026-12-08), white render with black plinth and black bands, hipped slate roof, one big stack, GINGER HALL HOTEL in black on both street faces (older paint was peach); dark stone wing beside it (road-car film)
     estimated: arched ground-floor windows drawn square
@@ -250,7 +250,7 @@ landmarks:
     building: The Central
     model: inn
     model_opts: {storeys: 3, benches: 0, chimneys: 2, window_style: sash_white, window_pitch_m: 2.2, plinth: trim_black,
-                 wall_text: {text: "THE CENTRAL", at: front, along: 0.3, z: 2.55, h: 0.32, ink: sign_cream, panel: trim_black}}
+                 wall_text: {text: "THE CENTRAL", at: front, along: 0.3, z: 2.65, h: 0.32, ink: sign_cream, panel: trim_black}}
     style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, sign_look: trim_black, storeys: 3}
     measured: footprint (map); Georgian, built c.1797 as the High Bailiff's house, listed (published); photos (Chris's landmark photo set, 2026-12-08), white render, three storeys, white stacks, black fascia with the name over the ground floor
     estimated: window count

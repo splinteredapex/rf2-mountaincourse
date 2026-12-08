@@ -825,7 +825,7 @@ def gable_sign(lay, c, g, edges, spec, P):
     elif at == "departure":    # the gable facing on down the road (seen in the mirrors / by oncoming traffic)
         pick = [max(gables, key=lambda e: float(np.dot(e[3], g["road_dir"])))]
     elif at == "both":         # the two most road-facing gables at opposite ends of the house
-        srt = sorted(gables, key=lambda e: -e[4])
+        srt = sorted([e for e in gables if e[2] > 4.0] or gables, key=lambda e: -e[4] * min(e[2], 10.0))
         pick = srt[:1] + [e for e in srt[1:] if float(np.dot(e[3], srt[0][3])) < -0.5][:1]
     else:
         pick = [max(gables, key=lambda e: e[4])]
@@ -838,8 +838,9 @@ def gable_sign(lay, c, g, edges, spec, P):
         h = 0.65 * len(rows) + 0.3
         if spec.get("full"):                      # whole gable painted (Halfway House, The Raven: cream gables)
             w, h = ln * 0.97, z_top - g["top_ground"] - 0.3
-        if spec.get("look"):
-            rect(lay, spec["look"], c, mid - t * w / 2, mid + t * w / 2, z_top - h, z_top, out, P, 0.05)
+        if spec.get("look"):                      # full gables sit behind the windows (0.012), panels in front
+            rect(lay, spec["look"], c, mid - t * w / 2, mid + t * w / 2, z_top - h, z_top, out, P,
+                 0.012 if spec.get("full") else 0.05)
         for i, r in enumerate(rows):
             zr = z_top - 0.25 - (i + 1) * 0.65
             if set(r) <= {"X", " "}:                 # placeholder rows (no real name): plain strokes
