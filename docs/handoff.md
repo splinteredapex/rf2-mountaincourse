@@ -1,6 +1,6 @@
 # Handoff between the cloud build and the Windows test
 
-Last updated: 8 Dec 2026, by the cloud build (v12 built and handed to Chris).
+Last updated: 8 Dec 2026, by the Windows test (Run 12 interim: AI, fps, lap stills).
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## For the cloud build (next: v12)
@@ -61,12 +61,31 @@ v13, built on this branch but not yet in a zip (waits for Run 12):
 
 Already done by the cloud since Run 11: VisGroups in the stock pattern; credits wording.
 
+From Run 12 (interim; details in `docs/windows-findings.md`, "Run 12"):
+- [ ] **Pit boxes**: v12 loads with AI (hang cured) but warns "No pit box waypoints found";
+  `box_stubs_v5_selfloop` removes the warning. Make it the default in `pipeline/aiw.py`.
+- [ ] **"Speeding In Pitlane" on the open road** at 166 km/h: some racing-line waypoints (or the
+  pit-lane boundary) still count as pit lane.
+- [ ] **On the carriageway**: race-day kit at 59,830-59,860 m (Governor's Bridge), shrubs at
+  39,360-39,480 m, furniture at 14,300 and 60,540 m, signs at 23,550 and 38,300 m; tree cards
+  overhang the road in 254 stretches.
+- [ ] **Bumps built at 0 m**: Bottom of Bray Hill and the Glen Duff crest (`road_events_built.csv`).
+- [ ] **Realism from the lap stills**, biggest first: hedges as 3-4 m flat boxes (make them sod or
+  stone banks with an uneven planted top); untextured pale yellow or lime blocks in verges;
+  buildings as plain boxes (sills, gutters, chimneys, doors, shop fronts, variety); tree trunks
+  untapered, in even rows, many bright orange-red; stone texture too large on some walls and
+  cuttings; stretched bank textures, faceted far hills, gravel-looking moorland; yellow railings,
+  cyan kerbs (partly HDR); a repeated dark crack along the centre line.
+
 ## For the Windows test (next: Run 12)
 
-- [ ] Chris gives the path of `full-lap-v12.zip` and the Run 12 prompt (checks A to L, AI start
+- [x] Chris gives the path of `full-lap-v12.zip` and the Run 12 prompt (checks A to L, AI start
   first). Unzip into an emptied `build/lap`; move `brand_logos` to `private/brand_logos`.
-- [ ] `python pipeline/hoardings.py` before any `textures.py` run, or the boards are stale.
+- [x] `python pipeline/hoardings.py` before any `textures.py` run, or the boards are stale.
 - [ ] Record everything as "Run 12" in `docs/windows-findings.md` and update this file.
+
+Still to drive in Run 12: race start with AI (lights, AI lap), load times and `.cbash`, fps at the
+listed places with 20 AI, checks D to L. Recapture the stills with Windows HDR off.
 
 - [ ] Run 13: the five sound checks at the end of `docs/sound.md` (stock reference first).
 
