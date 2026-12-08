@@ -436,6 +436,108 @@ def wire_fence(tex, put, post_m=2.5, height_m=1.1):
             "alpha_ref": ALPHA_REF, "specular": [0.1] * 3, "specular_power": 10}
 
 
+def road_age_textures(tex, put, reflect=0.03):
+    """Textures for pipeline/road_age.py, drawn here (ours):
+    age_covers        1024 x 256 atlas of four cells: square manhole, round manhole in a square surround,
+                      gully grate, small valve cover (cast iron, worn bright on the raised pattern)
+    age_patch_new/old saw-cut repair tarmac, 2 m tile (new: darker and blacker; old: barely darker than the road)
+    age_seal          bitumen over-banding / crack seal, 1 m tile, glossy black
+    age_rubber_light/dark  tyre rubber: streaks along u (the direction of travel), alpha-tested"""
+    out = {}
+    N = 256
+    yy, xx = (np.mgrid[0:N, 0:N] + 0.5) / N
+    rng = np.random.default_rng(4242)
+    atlas = np.zeros((N, 4 * N, 3))
+    spec = np.zeros((N, 4 * N, 3))
+    iron = np.array([0.20, 0.20, 0.21])
+    rust = np.array([0.36, 0.24, 0.16])
+    grime = texgen.noise((N, N), (1.0, 1.0), rng, f_lo=3, f_hi=40, beta=1.4)
+    for cell in range(4):
+        col = np.ones((N, N, 3)) * iron * (1 + 0.08 * grime[..., None])
+        sp = np.full((N, N), 0.25)
+        if cell in (0, 3):           # square cover: frame, then a raised chequer pattern
+            frame = (np.minimum(np.minimum(xx, 1 - xx), np.minimum(yy, 1 - yy)) < 0.07)
+            k = 14 if cell == 0 else 8
+            chk = ((np.floor(xx * k) + np.floor(yy * k)) % 2 == 0) & ~frame
+            col[chk] *= 1.45                                  # polished tops of the pattern
+            sp[chk] = 0.55
+            col[frame] = iron * 0.9
+            gap = np.abs(np.minimum(np.minimum(xx, 1 - xx), np.minimum(yy, 1 - yy)) - 0.07) < 0.008
+            col[gap] = 0.06
+            if cell == 3:
+                col[(np.abs(xx - 0.5) < 0.2) & (np.abs(yy - 0.5) < 0.04)] = 0.05   # lifting slot
+        elif cell == 1:              # round cover in a square of newer, darker tarmac
+            r = np.hypot(xx - 0.5, yy - 0.5)
+            col[:] = np.array([0.24, 0.24, 0.24]) * (1 + 0.1 * grime[..., None])
+            disc = r < 0.40
+            ring = (r > 0.40) & (r < 0.45)
+            col[ring] = iron * 0.85
+            col[np.abs(r - 0.40) < 0.006] = 0.05
+            ang = np.arctan2(yy - 0.5, xx - 0.5)
+            pat = disc & (((r * 22) % 1 < 0.45) | ((ang * 6 / np.pi) % 1 < 0.12))
+            col[disc] = iron
+            col[pat] *= 1.5
+            sp[pat] = 0.55
+        else:                        # gully grate: frame and slots across (u = along the kerb)
+            frame = (np.minimum(np.minimum(xx, 1 - xx), np.minimum(yy, 1 - yy)) < 0.09)
+            slots = ~frame & ((xx * 9) % 1 < 0.55) & (np.abs(yy - 0.5) < 0.38)
+            col[slots] = 0.03
+            col[frame] *= 1.2
+            sp[slots] = 0.05
+        col = col * (1 + 0.06 * texgen.noise((N, N), (1.0, 1.0), rng, f_lo=30, beta=0.6))[..., None]
+        edge_rust = np.clip(0.5 - np.minimum(np.minimum(xx, 1 - xx), np.minimum(yy, 1 - yy)) * 8, 0, 1) * np.clip(grime, 0, 1) * 0.5
+        col = col * (1 - edge_rust[..., None]) + rust * edge_rust[..., None]
+        atlas[:, cell * N:(cell + 1) * N] = np.clip(col, 0, 1)
+        spec[:, cell * N:(cell + 1) * N] = sp[..., None]
+    put("age_covers.dds", atlas, reflect=reflect)
+    put("s_age_covers.dds", spec)
+    out["age_covers"] = {"shader": SHADERS["bump"], "kind": "bump", "detail": "road age: covers atlas", "source": "procedural",
+                         "slots": {"sBase": "age_covers.dds", "sSpec": "s_age_covers.dds", "sBump": "flat_nm.dds"},
+                         "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")}, "reflect": reflect,
+                         "specular": [0.35] * 3, "specular_power": 24}
+    # repair tarmac: the same chip grain as the road, darker
+    n = 512
+    g = texgen.DETAIL["tarmac_grain"]((n, n), (2.0, 2.0), np.random.default_rng(77))
+    nm = normal_from_height(g["height"], (2.0, 2.0), 1.0)
+    put("n_age_patch.dds", nm, normal=True)
+    for name, lum, warm in (("age_patch_new", 0.20, 0.0), ("age_patch_old", 0.29, 0.01)):
+        rgb = g["rgb"] / g["rgb"].reshape(-1, 3).mean(0) * lum * np.array([1.0 + warm, 1.0, 1.0 - warm])
+        put(f"{name}.dds", np.clip(rgb, 0, 1), reflect=reflect)
+        put(f"s_{name}.dds", np.full((64, 64, 3), 0.18))
+        out[name] = {"shader": SHADERS["bump"], "kind": "bump", "detail": "road age: repair tarmac", "source": "procedural",
+                     "slots": {"sBase": f"{name}.dds", "sSpec": f"s_{name}.dds", "sBump": "n_age_patch.dds"},
+                     "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")}, "reflect": reflect,
+                     "specular": [0.2] * 3, "specular_power": 16}
+    # bitumen seal: near-black, glossy, with sand blinding
+    m = 256
+    sand = texgen.noise((m, m), (1.0, 1.0), np.random.default_rng(5), f_lo=60, beta=0.4) > 1.6
+    rgb = np.full((m, m, 3), 0.055) * (1 + 0.15 * texgen.noise((m, m), (1.0, 1.0), np.random.default_rng(6), f_lo=4, f_hi=30)[..., None])
+    rgb[sand] = 0.22
+    put("age_seal.dds", np.clip(rgb, 0, 1), reflect=reflect)
+    put("s_age_seal.dds", np.full((32, 32, 3), 0.55))
+    out["age_seal"] = {"shader": SHADERS["bump"], "kind": "bump", "detail": "road age: bitumen seal", "source": "procedural",
+                       "slots": {"sBase": "age_seal.dds", "sSpec": "s_age_seal.dds", "sBump": "flat_nm.dds"},
+                       "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")}, "reflect": reflect,
+                       "specular": [0.6] * 3, "specular_power": 40}
+    # rubber: streaks along u, broken; light = sparse, dark = dense
+    r_ = np.random.default_rng(9)
+    streak = texgen.noise((n, n), (2.0, 2.0), r_, f_lo=1, f_hi=60, beta=1.2, aniso=(1, 0.06))   # long along u (image x)
+    blot = texgen.noise((n, n), (2.0, 2.0), r_, f_lo=0.5, f_hi=6, beta=2.0)
+    fine = texgen.noise((n, n), (2.0, 2.0), r_, f_lo=20, f_hi=200, beta=0.8, aniso=(1, 0.04))     # tyre-tread streaks
+    for name, thr in (("age_rubber_light", 0.55), ("age_rubber_dark", -0.75)):
+        dens = streak * 0.6 + blot * 0.5 + fine * 0.25
+        a = (dens > thr).astype(float)
+        shade = np.clip(0.22 - 0.05 * np.clip(streak * 0.7 + fine * 0.3, -1, 1.5), 0.12, 0.28)   # rubber smear, not paint
+        rgb = np.repeat(shade[..., None], 3, -1) * np.array([1.0, 1.0, 1.04])
+        put(f"{name}.dds", np.dstack([np.clip(rgb, 0, 1), a]))
+        put("s_age_rubber.dds", np.full((32, 32, 3), 0.3))
+        out[name] = {"shader": SHADERS["bump"], "kind": "cutout", "detail": "road age: braking rubber", "source": "procedural",
+                     "slots": {"sBase": f"{name}.dds", "sSpec": "s_age_rubber.dds", "sBump": "flat_nm.dds"},
+                     "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+                     "alpha_ref": ALPHA_REF, "specular": [0.3] * 3, "specular_power": 24}
+    return out
+
+
 def build(section="lap", use_photo=False, only=None, preview=False):
     cfg = yaml.safe_load((ROOT / "config/materials.yaml").read_text())
     S = cfg["settings"]
@@ -518,6 +620,10 @@ def build(section="lap", use_photo=False, only=None, preview=False):
             continue
         if name == "fence_wire":
             entries[name] = wire_fence(tex, put)
+            continue
+        if name.startswith("age_"):
+            if name not in entries:
+                entries.update(road_age_textures(tex, put, float(cfg.get("settings", {}).get("road_age_reflect", 0.03))))
             continue
         if spec is None and name.startswith(("ad_", "af_ad_")):
             entries[name] = advert(name, tex, put)

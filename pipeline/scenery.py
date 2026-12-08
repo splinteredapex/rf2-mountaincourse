@@ -767,6 +767,14 @@ class Scenery:
         else:
             self._centre_line(lay, surface, P)
 
+        # ---- road age: covers, gullies, patches, seal, braking rubber (pipeline/road_age.py)
+        acfg = getattr(self, "road_age_cfg", None) or {}
+        if acfg.get("enabled", True):
+            import road_age
+            age = road_age.RoadAge(self, lay, surface, P, acfg)
+            self.stats["road_age"] = age.build(getattr(self, "v_road", None))
+            age.write_log(out / "road_age_items.csv")
+
         return lay
 
     # ------------------------------------------------------------------ builders
@@ -1956,7 +1964,7 @@ def write_obj(path: Path, lay: Layer, colours: dict):
                     f.write(f"v {x:.3f} {z:.3f} {-y:.3f} {r:.3f} {g:.3f} {b:.3f}\n")
             base_mat = mat.split("#")[0]
             vt = mesh.vt if base_mat in ATLAS or base_mat in ("veg_crowns", "veg_clusters", "veg_shrubs", "fence_wire", "bld_window", "bld_door", "hedge_edge", road_signs.MATERIAL) or \
-                base_mat.startswith(("ad_", "af_ad_")) else metre_uvs(mesh)
+                base_mat.startswith(("ad_", "af_ad_", "age_")) else metre_uvs(mesh)
             for u, v in vt:
                 f.write(f"vt {u:.4f} {v:.4f}\n")
             f.write(f"usemtl {mat.split('#')[0]}\ns off\n")

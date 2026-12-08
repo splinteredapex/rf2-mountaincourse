@@ -101,6 +101,7 @@ materials:
   tarmac_highgrip: {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: main, tile_m: 512},  colour: [126, 110, 86], reflect: 0.02, spec: [0.12, 10], vcol: 0.08}   # buff high-friction surfacing (shell grip)
   tarmac_shaded:   {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: shaded, tile_m: 512}, colour: [80, 82, 77], reflect: 0.05, spec: [0.26, 22], vcol: 0.08}
   tarmac_bshade:   {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: bumpy+shaded, tile_m: 512}, colour: [80, 81, 77], reflect: 0.05, spec: [0.26, 22], vcol: 0.08}   # bumpy and under trees
+  tarmac_rubbered: {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: main, tile_m: 512},  colour: [88, 88, 86], reflect: 0.05, spec: [0.26, 20], vcol: 0.08}   # braking zones (pipeline/road_age.py): the look comes from the RoadAge rubber marks
   tarmac_worn:     {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: main, tile_m: 512},  colour: [78, 78, 77], reflect: 0.08, spec: [0.34, 30], vcol: 0.08}   # polished by traffic: darker, shinier (slippery_surface rows)
   road_pitlane:    {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 32, var: 0.05, hue: 0.0}, colour: [98, 98, 97], reflect: 0.04, spec: [0.2, 18]}
   road_side:       {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 32, var: 0.08, hue: 0.0}, colour: [86, 86, 84], reflect: 0.03, spec: [0.18, 16], vcol: 0.08}
