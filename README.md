@@ -5,24 +5,16 @@ A data-driven build of the Snaefell Mountain Course (Isle of Man) for rFactor 2.
 The track is **generated from data by script**, not modelled by hand. When better data
 arrives, the build is re-run and everything follows the road.
 
-| Version | Height data | Status |
-| --- | --- | --- |
-| v1 | Open 30 m elevation (Copernicus) | Full 60.7 km lap built as meshes; not yet in the game |
-| v2 | Logged drives (phone GPS + barometer; RTK if available) | Logger app (`android-logger/`) and fusion pipeline ready |
-| v3 | 0.5 m LiDAR, if licensed | Planned |
+**State, 8 Dec 2026:** the full 60.8 km lap loads and drives in rFactor 2 with AI (build v12,
+234 fps median on three 1440p screens). Heights come from four recorded laps; scenery, signs, road
+paint, sound and crowds are generated. `docs/handoff.md` is the current to-do list and
+`docs/windows-findings.md` the record of every test in the game.
 
 ## Run it
 
-```
-pip install -r requirements.txt
-python pipeline/fetch_data.py        # downloads open road and elevation data (about 16 MB)
-python pipeline/route.py             # traces the course, writes data/course_centreline.csv
-python pipeline/fetch_data.py canopy # optional: tree and hedge heights along the course (2 MB)
-python pipeline/build_track.py lap   # the whole lap: build/lap/track_sNN.obj and scenery_sNN.obj
-python pipeline/sound.py lap        # reverb per station + ambient sound loops and emitters (docs/sound.md)
-python pipeline/rf2_files.py lap     # draft .scn and .gdb, objects.csv, and mesh limit checks
-python pipeline/aiw.py lap           # draft .aiw: AI path, grid, pit lane, pit boxes
-```
+The full command chain, its inputs and run times are in `docs/handoff.md`, "Rebuild `build/lap` from
+a clean checkout". The recorded heights and partner logos are private and not in this repository;
+without them the build uses the 30 m open elevation and placeholder boards.
 
 `pilot` in place of `lap` builds the 5 km Union Mills test section.
 
@@ -30,7 +22,7 @@ python pipeline/aiw.py lap           # draft .aiw: AI path, grid, pit lane, pit 
 
 - One closed loop, built in one pass and written as 5 km sectors (`s01` to `s13`) so files stay a
   workable size. All sectors share one origin (the centre of the lap) and fit together exactly.
-- The start line is at the Grandstand with a pit strip on the driver's right.
+- The start line is at the Grandstand with a pit strip on the driver's left.
 - Logged drives replace the open elevation wherever `data/road_profile.csv` covers the road, and
   fade back to it over 200 m at each end. Add a run, re-run the three commands, and that stretch
   of road, its verges and the terrain beside it follow.

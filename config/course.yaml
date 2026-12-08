@@ -150,6 +150,7 @@ output:
   sector_km: 5                 # full lap is written as one OBJ pair per sector of this length
 
 scenery:                       # automatic layer from OpenStreetMap / Overture (see pipeline/scenery.py)
+  keep_road_clear: {margin_m: 0.3, height_m: 4.2}   # nothing may stand on the road: faces further inside the road edge than margin_m and lower than height_m are left out (build/lap/carriageway_cleared.csv)
   reach_m: 400
   max_trees: 40000
 
