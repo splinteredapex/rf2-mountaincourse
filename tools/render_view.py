@@ -138,7 +138,7 @@ window.DONE=true;
 </script></body></html>"""
 
 
-def render(section, stations, out, ahead=0.0, height=1.15, lateral=-1.2, w=1600, h=900, fov=62, yaw=0.0):
+def render(section, stations, out, ahead=0.0, height=1.15, lateral=-1.2, w=1600, h=900, fov=62, yaw=0.0, reach=REACH):
     build = ROOT / "build" / section
     man = json.loads((build / "textures/materials.json").read_text())["materials"]
     kd = read_mtl(build)
@@ -195,7 +195,7 @@ def render(section, stations, out, ahead=0.0, height=1.15, lateral=-1.2, w=1600,
             for f in files:
                 n = int(f.stem.split("_s")[-1])
                 if abs(n - sec) <= 1 or (sec <= 1 and n == 13) or (sec >= 13 and n == 1):
-                    for mat, g in parse_obj(f, cam, REACH).items():
+                    for mat, g in parse_obj(f, cam, reach).items():
                         G = groups.setdefault(mat, {"p": [], "c": [], "t": []})
                         for k in "pct":
                             G[k] += g[k]
@@ -237,5 +237,7 @@ if __name__ == "__main__":
     ap.add_argument("stations", nargs="+", type=float)
     ap.add_argument("--out", default=None)
     ap.add_argument("--yaw", type=float, default=0.0, help="turn the view, degrees (+ = left)")
+    ap.add_argument("--reach", type=float, default=REACH, help="metres of scenery loaded round the camera")
+    ap.add_argument("--height", type=float, default=1.15, help="eye height above the road, metres")
     a = ap.parse_args()
-    render(a.section, a.stations, a.out or ROOT / "build" / a.section / "renders", yaw=a.yaw)
+    render(a.section, a.stations, a.out or ROOT / "build" / a.section / "renders", yaw=a.yaw, reach=a.reach, height=a.height)
