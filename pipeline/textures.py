@@ -425,6 +425,18 @@ def sign_atlas(out_dir, put):
             "alpha_ref": ALPHA_REF, "specular": [0.3] * 3, "specular_power": 24}
 
 
+def crowd_atlas(put):
+    """Race-day life (pipeline/crowds.py): people, vehicles, tents, flags and sheep in one cut-out
+    atlas, our own drawings. Vehicles and tents are drawn near-white and tinted by vertex colour."""
+    import crowds
+    put("crowd.dds", crowds.atlas())
+    put("s_crowd.dds", np.full((64, 64, 3), 0.10))
+    return {"shader": SHADERS["bump"], "kind": "cutout", "detail": "crowd atlas", "source": "pipeline/crowds.py",
+            "slots": {"sBase": "crowd.dds", "sSpec": "s_crowd.dds", "sBump": "flat_nm.dds"},
+            "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+            "alpha_ref": ALPHA_REF, "specular": [0.12] * 3, "specular_power": 12}
+
+
 def wire_fence(tex, put, post_m=2.5, height_m=1.1):
     """Post-and-wire stock fence as one cut-out strip: u in metres along (one post per post_m),
     v 0 at the foot (-0.2 m buried) to 1 at the top. Five strands, top one barbed."""
@@ -539,6 +551,9 @@ def build(section="lap", use_photo=False, only=None, preview=False):
             continue
         if name == "road_signs":
             entries[name] = sign_atlas(out_dir, put)
+            continue
+        if name == "crowd":
+            entries[name] = crowd_atlas(put)
             continue
         if name == "fence_wire":
             entries[name] = wire_fence(tex, put)

@@ -68,6 +68,8 @@ class Dressing:
         # junction mouths (Scenery.junctions) count as mouths too: nothing stands across them
         junc = sc.junctions() if hasattr(sc, "junctions") else None
         self.block = sc.mouth | junc if junc is not None else sc.mouth.copy()
+        self.drives = []            # (index, side col, boundary depth) of every driveway: cars park there (pipeline/crowds.py)
+        self.marshal_spots = []     # (x, y, z, t, f) of every race-day marshal post: marshals stand there
 
     # ------------------------------------------------------------------ helpers
     def data_station(self):
@@ -125,11 +127,13 @@ class Dressing:
             self.race_day()
         if self.c.get("woodland", {}).get("enabled", True):
             self.woodland()
+        from crowds import Life
+        life = Life(self, sc.root / "config/crowds.yaml").build(out, bool(sc.c["race_day"]))
         with (out / "dressing_items.csv").open("w", newline="") as f:
             w = csv.writer(f)
             w.writerow(["kind", "station_m", "side", "source", "notes"])
             w.writerows(self.items)
-        counts = {}
+        counts = {f"life_{k}": v for k, v in (life or {}).items()}
         for k, *_ in self.items:
             counts[k] = counts.get(k, 0) + 1
         return dict(sorted(counts.items()))
@@ -295,6 +299,8 @@ class Dressing:
                     if kind == "gate":
                         sf.garden_gate(self.lay, np.array([x, y]), t, z, self.P, w=g)
                     self.log("driveway" if kind == "drive" else "garden_gate", hi, col, "rule")
+                    if kind == "drive":
+                        self.drives.append((int(hi), col, spec["w"]))
 
     # ------------------------------------------------------------------ field gates
     def field_gates(self):
@@ -460,6 +466,7 @@ class Dressing:
                     x, y, z, t, f = self.at(j, col, self.boundary(j, col) + 2.5)
                     if self.clear_of_buildings(x, y, 1.5):
                         sf.marshal_post_board(self.lay, x, y, z, t, f, self.P)
+                        self.marshal_spots.append((x, y, z, t, f))
                         self.log("marshal_post", j, col, "rule (corner from pace notes)", name)
                         break
         for name in c.get("tv_towers", []):

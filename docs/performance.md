@@ -75,3 +75,10 @@ A stock track's 8 MB is for about 5 km of road. v12's predicted 123 MB over 60.7
 triangles, about 29 MB by the same proportion). The next lever, if load time still fails, is a
 collision road within 2 to 3 mm of the drawn one; not done, because it touches the driving surface.
 
+## v13 crowds (8 Dec 2026)
+
+`pipeline/crowds.py` (`docs/crowds.md`): 38,300 people, 4,200 parked cars, vans and bikes, 840 campsite
+items, 560 sheep, all on one cut-out atlas, so each 100 m chunk is one object per kind (Crowds High,
+Parked Medium, Livestock High). Measured on the full lap build: worst view at Full 693,000 triangles /
+1,081 objects at 2.0 km (v12: 685,000 / 1,075). First things to hide if the frame rate is short:
+`density_scale` in `config/crowds.yaml`, or raise Crowds to `full` in `performance.detail`.
