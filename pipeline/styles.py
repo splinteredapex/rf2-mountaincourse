@@ -332,7 +332,8 @@ def building_style(b: dict) -> dict:
                 ridge="road" if kind in ("terrace", "shop", "pub") else "long",
                 shopfront=kind == "shop" and town, sign=None, source=";".join(src) or "rule",
                 # Victorian/Edwardian canted bay windows on terraces and semis (share per stretch, scenery_style.yaml)
-                bays=kind in ("terrace", "semi", "detached") and storeys >= 2 and rng.random() < fl.get("bay_share", 0.0))
+                bays=(int(fl.get("bay_storeys", 1)) if kind in ("terrace", "semi", "detached") and storeys >= 2
+                      and rng.random() < fl.get("bay_share", 0.0) else 0))
 
 
 # ---------------------------------------------------------------------- roofs on any footprint

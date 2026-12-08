@@ -160,6 +160,12 @@ class Landmarks:
                     self._tramway(it, lay, surface, P)
                 elif kind == "map_bridges":
                     self._map_bridges(it, lay, surface, P)
+                elif kind == "cabin":
+                    from landmark_models import cabin
+                    cabin(self, it, lay, surface, P)
+                elif kind == "lamp":
+                    from landmark_models import lamp_standard
+                    lamp_standard(self, it, lay, surface, P)
             except _NotFound:
                 self.rows.append(dict(name=it["name"], type=kind, status="NOT FOUND", station_m="", offset_m="",
                                       measured=it.get("measured", ""), estimated=it.get("estimated", ""), source=""))
@@ -337,6 +343,13 @@ class Landmarks:
         reach = sc.half[k] + float(it.get("beyond_edge_m", 2.5))
         hd_across = math.atan2(lft[1], lft[0])
         deck_w = float(it.get("deck_width_m", 2.0))
+        if lay_kind == "Bridges" and it.get("lattice", True):
+            # permanent footbridge: white steel Warren truss (May Hill, Ramsey; film), grey on the Mountain
+            from landmark_models import lattice_footbridge
+            look = "steel_grey" if 41000 < sc.st[k] < 55400 else "steel_white"
+            lattice_footbridge(lay, lay_kind, c0, t, lft, reach, zr, lambda q: float(surface(q[0], q[1])[0]), P, look, clear, deck_w)
+            self.rows.append(self._row(it, Point(*c0), "footbridge", "map; lattice steel (film: May Hill)"))
+            return
         # deck and side panels (sponsor banners) across the road
         abox(lay, lay_kind, "steel_grey", *c0, zr + clear, P, 2 * reach + 3.0, deck_w, 0.35, hd_across)
         for s_ in ((-1, 1) if banner else ()):

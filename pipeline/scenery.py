@@ -922,7 +922,8 @@ class Scenery:
                 bays = [ln * (j + 0.5) / nb_ for j in range(nb_)] if nb_ > 1 else [ln / 2 - 1.9]
                 bays = [tb for tb in bays if abs(tb - ln / 2) > 1.7 and 1.15 < tb < ln - 1.15 and not st_["shopfront"]]
                 for tb in bays:
-                    z1_ = top_ground + (2 * sh if storeys >= 3 else sh) + 0.1
+                    nbs_ = min(max(int(st_["bays"]), 2 if storeys >= 3 else 1), storeys)    # storeys the bay rises
+                    z1_ = top_ground + nbs_ * sh + 0.1
                     lm_.bay_window(lay, (cx, cy), a + t_dir * tb + outward * 0.02, t_dir, outward, top_ground, z1_, P,
                                    wall=st_["wall"], style=win_style)
             for s_ in range(storeys):
@@ -932,7 +933,7 @@ class Scenery:
                 for t in ts:
                     if s_ == 0 and is_front and st_["door"] and abs(t - ln / 2) < 1.3:
                         continue
-                    if any(abs(t - tb) < 1.6 for tb in bays) and s_ < (2 if storeys >= 3 else 1):
+                    if any(abs(t - tb) < 1.6 for tb in bays) and s_ < min(max(int(st_["bays"]), 2 if storeys >= 3 else 1), storeys):
                         continue
                     c0 = a + t_dir * t + outward * 0.04
                     zt_wall = min(eave + float(fr(c0[None])[0]), eave + 50)

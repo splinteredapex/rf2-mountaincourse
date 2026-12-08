@@ -158,6 +158,16 @@ landmarks are modelled on their measured footprint instead of a plain box:
 | `shelter` | Graham Memorial | open stone shelter: corner piers, low walls, solid back, pyramid slate roof, bench and plaque |
 | `cairn` | Guthrie's Memorial | stepped base, tapering stone shaft and cap, bronze plaque to the road, flagpole |
 
+Accuracy pass (2026-12-08), from the open-roads road-car film (frames at each landmark) and published notes
+(Protected Buildings Register entry for Kate's Cottage, TT Grandstand and scoreboard histories, CAMRA pub
+listings): Grandstand race-control tower red brick with white floor bands, white steel stands over a dark
+wall, timekeepers' box at the start line; Kirk Braddan's tower flat-topped (no spire); Ballacraine is a
+white Georgian house with a portico (a pub no more); Quarterbridge low and cream with the brewery name on
+the approach gable (generic strokes, no brand); The Raven and Creg-ny-Baa with their names on the gables;
+Ginger Hall black-framed; Kate's two storeys with a porch; Sarah's in stone; Graham Memorial an alpine
+gable; Guthrie's a rough cairn with an obelisk; Parliament Square's three-armed lamp; permanent footbridges
+as white steel trusses (grey on the Mountain); Bray Hill semis with two-storey bays and tiled roofs.
+
 Every stone road bridge also gets coping along its parapets and a capped pier at each end. Town buildings
 get detailed shop fronts (stall riser, mullions, pilasters, fascia, cornice), and two-storey houses on Bray
 Hill and in Ramsey get canted bay windows (`bay_share` in scenery_style.yaml; film shows Victorian bays).
