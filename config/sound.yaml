@@ -64,7 +64,7 @@ reverb:
     open:      {}
 
 emitters:
-  max_total: 220             # hard cap across all kinds; the quietest are dropped first
+  max_total: 250             # hard cap across all kinds; the quietest are dropped first
   defaults:
     # ATTENUATION=(a, b, c, d) as the developer guide's example (1.0, 0.75, 3.0, 0.022). The meaning of
     # each number is not documented; we take a = volume and keep b, c, d per kind. Run 13 checks.
@@ -108,7 +108,7 @@ emitters:
     volume: 0.8
     attenuation: [1.0, 0.75, 2.0, 0.035]
   crowd:
-    max: 70
+    max: 80
     files: [crowd_a, crowd_b]
     spots_csv: data/viewing_spots.csv   # name, station_m, side, length_m, density 0..1 (crowds thread)
     fallback_density: 0.6               # enclosures in config/dressing.yaml when the CSV is missing

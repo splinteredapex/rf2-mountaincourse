@@ -42,9 +42,9 @@ loading misbehaves.
 | Wind (`wind`, `wind_gusts`) | open ground above 230 m (Mountain Mile to Brandish, top of Barregarrow), louder higher up, none under trees | 45 + 15 | estimated: height and canopy |
 | Birds (`birds_a`, `birds_b` alternated) | woods of 90 m or more with crowns over the road, 14 m into the trees on the treed side | 70 | canopy height data (seen from satellite) |
 | Stream | water within 45 m of the road (Glen Helen to Sarah's Cottage, Ballaugh, Sulby, the Mountain streams...), on the water | 35 | map water (OpenStreetMap/Overture) |
-| Crowd (`crowd_a`, `crowd_b`) | viewing spots, volume by density | 26 | `build/lap/crowd_spots.csv` or `data/viewing_spots.csv` from the crowds work; until it lands, the 13 enclosures in `config/dressing.yaml` at density 0.6 |
+| Crowd (`crowd_a`, `crowd_b`) | viewing spots, volume by density | 26 (v12 enclosures); 80 with the 89 viewing spots of the crowds work | `build/lap/crowd_spots.csv` or `data/viewing_spots.csv` from the crowds work; until it lands, the 13 enclosures in `config/dressing.yaml` at density 0.6 |
 
-Per-kind caps (`max`) and a total cap (`max_total: 220`) keep the count down. Positions are in the
+Per-kind caps (`max`) and a total cap (`max_total: 250`) keep the count down. Positions are in the
 same axes as the cameras (east, up, north).
 
 ## The sound files
