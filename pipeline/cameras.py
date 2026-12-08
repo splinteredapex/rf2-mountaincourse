@@ -18,6 +18,8 @@ from pathlib import Path
 import numpy as np
 import yaml
 
+HEADER = "//[[gMa1.002f (c)2016    ]] [[            ]]"   # first line of every stock .cam
+
 BLOCK = """TrackingCam={name}
 {{
   Fov=({fov:.6f}, {fov_v:.6f})
@@ -55,6 +57,7 @@ BLOCK = """TrackingCam={name}
   PositionOffset=(0.000000, 0.000000, 0.000000)
   MovementRate=(0.000000)
   MinimumFOV=({minfov:.6f})
+  MaximumZoomFactor=(0.010000)
 }}
 """
 
@@ -133,7 +136,7 @@ def main(section="lap"):
     venue = rf2.get("venue", "SnaefellMountain")
     lay = next((p for p in (out / "rf2").glob("*/*") if p.is_dir()), out / "rf2" / venue / f"{venue}_Lap")
     lay.mkdir(parents=True, exist_ok=True)
-    (lay / f"{lay.name}.cam").write_text("\n".join(blocks), newline="\r\n")
+    (lay / f"{lay.name}.cam").write_text(HEADER + "\n" + "\n".join(blocks), newline="\r\n")
     with (out / "cameras.csv").open("w", newline="") as f:
         wr = csv.writer(f)
         wr.writerow(["camera", "spot", "station_m", "side", "height_m", "trigger_points"])

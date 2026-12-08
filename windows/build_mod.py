@@ -65,6 +65,10 @@ def main():
     for f in os.listdir(layout_src):                      # loading screen, thumbnail, map, credits (pipeline/package_files.py)
         if f.lower().endswith((".jpg", ".tga", ".png", ".dds", ".txt")):
             shutil.copy2(os.path.join(layout_src, f), layout)
+    venue_src = os.path.dirname(layout_src)               # <venue>Icon.dds sits beside the layout folder, as in stock
+    for f in os.listdir(venue_src):
+        if f.lower().endswith(".dds"):
+            shutil.copy2(os.path.join(venue_src, f), venue)
     write_tdf(os.path.join(venue, VENUE + ".tdf"), a.build)
     print(f"layout and .tdf in {venue}")
 

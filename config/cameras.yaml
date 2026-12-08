@@ -24,41 +24,41 @@ activation:
   radius_m: 40
 cameras:
   - {corner: "Start line (Glencrutchery Road)", name: Grandstand, side: R, beyond_edge_m: 8, height_m: 9, ahead_m: 120, from_m: 260}
-  - {corner: Bray Hill, name: BrayHillBottom, side: L, height_m: 2.0, ahead_m: 70, from_m: 420}
-  - {corner: Quarterbridge, side: L, height_m: 3.0, ahead_m: 40}
+  - {corner: Bray Hill, name: BrayHillBottom, ahead_m: 70, from_m: 420, side: R, beyond_edge_m: 2, height_m: 15}   # run 11: moved, sight line was blocked
+  - {corner: Quarterbridge, ahead_m: 40, side: L, beyond_edge_m: 10, height_m: 15}   # run 11: moved, sight line was blocked
   - {corner: Braddan Bridge, side: R, height_m: 4.0, ahead_m: 130}
-  - {corner: Union Mills, height_m: 3.0}
+  - {corner: Union Mills, side: L, beyond_edge_m: 2, height_m: 10}   # run 11: moved, sight line was blocked
   - {corner: Crosby, name: CrosbyLeap, side: L, height_m: 1.5, ahead_m: 120, from_m: 300}
   - {corner: Greeba Castle}
-  - {corner: Ballacraine, side: L, height_m: 3.0, ahead_m: 35}
+  - {corner: Ballacraine, ahead_m: 35, side: L, beyond_edge_m: 5, height_m: 15}   # run 11: moved, sight line was blocked
   - {corner: Laurel Bank}
   - {corner: Glen Helen, side: L, height_m: 3.0}
   - {corner: Sarah's Cottage}
   - {corner: Cronk-y-Voddy Straight, side: L, height_m: 5.0, ahead_m: 300, from_m: 400}
-  - {corner: Barregarrow Bottom, side: L, height_m: 1.5, ahead_m: 80, from_m: 300}
-  - {corner: Kirk Michael, side: R, height_m: 4.0}
-  - {corner: Rhencullen, height_m: 1.5, ahead_m: 90}
+  - {corner: Barregarrow Bottom, ahead_m: 80, from_m: 300, side: R, beyond_edge_m: 20, height_m: 3}   # run 11: moved, sight line was blocked
+  - {corner: Kirk Michael, side: L, beyond_edge_m: 10, height_m: 10}   # run 11: moved, sight line was blocked
+  - {corner: Rhencullen, ahead_m: 90, side: R, beyond_edge_m: 20, height_m: 15}   # run 11: moved, sight line was blocked
   - {corner: Ballaugh Bridge, side: R, height_m: 1.5, ahead_m: 45, from_m: 200}
-  - {corner: Ballacrye, side: L, height_m: 1.5, ahead_m: 120}
+  - {corner: Ballacrye, ahead_m: 120, side: R, beyond_edge_m: 2, height_m: 15}   # run 11: moved, sight line was blocked
   - {corner: Quarry Bends}
   - {corner: Sulby Straight, side: R, height_m: 5.0, ahead_m: 500, from_m: 500}
   - {corner: Sulby Bridge, side: L, height_m: 3.0, ahead_m: 40}
   - {corner: Ginger Hall, side: R, height_m: 3.0}
-  - {corner: Parliament Square, side: L, height_m: 4.0, ahead_m: 40}
-  - {corner: Ramsey Hairpin, side: R, height_m: 3.0, ahead_m: 30, from_m: 160}
-  - {corner: Waterworks}
+  - {corner: Parliament Square, ahead_m: 40, side: L, beyond_edge_m: 10, height_m: 15}   # run 11: moved, sight line was blocked
+  - {corner: Ramsey Hairpin, ahead_m: 30, from_m: 160, side: L, beyond_edge_m: 20, height_m: 3}   # run 11: moved, sight line was blocked
+  - {corner: Waterworks, side: L, beyond_edge_m: 2, height_m: 15}   # run 11: moved, sight line was blocked
   - {corner: Gooseneck, side: L, height_m: 3.0, ahead_m: 40, from_m: 180}
-  - {corner: Guthrie's Memorial, height_m: 4.0}
+  - {corner: "Guthrie's Memorial", side: L, beyond_edge_m: 2, height_m: 3}   # run 11: moved, sight line was blocked
   - {corner: Mountain Box}
   - {corner: Verandah, height_m: 6.0, beyond_edge_m: 12, from_m: 500, ahead_m: 200}
   - {corner: Bungalow, side: R, height_m: 6.0, beyond_edge_m: 10, ahead_m: 80, from_m: 350}
   - {corner: Hailwood's Height, height_m: 4.0}
   - {corner: Windy Corner, height_m: 3.0}
   - {corner: Keppel Gate}
-  - {corner: Kate's Cottage, side: L, height_m: 3.0}
+  - {corner: "Kate's Cottage", side: R, beyond_edge_m: 2, height_m: 3}   # run 11: moved, sight line was blocked
   - {corner: Creg-ny-Baa, side: L, height_m: 5.0, beyond_edge_m: 10, ahead_m: 50, from_m: 500}
   - {corner: Brandish, height_m: 3.0}
   - {corner: Hillberry, side: L, height_m: 3.0}
-  - {corner: Signpost Corner, side: L, height_m: 3.0, ahead_m: 35}
+  - {corner: Signpost Corner, ahead_m: 35, side: R, beyond_edge_m: 2, height_m: 15}   # run 11: moved, sight line was blocked
   - {corner: The Nook}
   - {corner: Governor's Bridge, side: L, height_m: 4.0, ahead_m: 30, from_m: 150}

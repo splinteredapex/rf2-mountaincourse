@@ -3,9 +3,9 @@
     python pipeline/package_files.py lap
 
 Needs only build/<section>/centreline.csv and build_info.yaml. Images go to build/<section>/packaging
-and copies with the names the game looks for go to the layout folder. *Unconfirmed in the game:* those
-file names (`<layout>_loading.jpg`, `<layout>Thumb.jpg`, `<layout>mini.tga`), taken from the way stock
-tracks are laid out; the Windows stage checks them against a stock track.
+and copies with the names the game looks for go to the layout folder. Names and sizes as in the stock
+ModDev layouts (checked 8 Dec): `<layout>_loading.jpg` 1920x1080, `<layout>Thmb.tga` 190x128, `<layout>icon.tga`
+102x87, `<layout>SMicon.dds` 512, and `<venue>Icon.dds` beside the layout folder. No stock track has a mini-map file.
 """
 from __future__ import annotations
 
@@ -159,11 +159,23 @@ def main(section="lap"):
         f"Description={pk['description']}\n", newline="\r\n")
 
     lay = next((p for p in (out / "rf2").glob("*/*") if p.is_dir()), None)
-    if lay is not None:                                  # names the game looks for (unconfirmed)
+    if lay is not None:                                  # names and sizes as in the stock ModDev layouts (checked 8 Dec)
         L = lay.name
+        for old in (f"{L}Thumb.jpg", f"{L}mini.tga"):    # names used before the check
+            (lay / old).unlink(missing_ok=True)
         Image.open(dest / "loading.jpg").save(lay / f"{L}_loading.jpg", quality=92)
-        Image.open(dest / "thumb.jpg").save(lay / f"{L}Thumb.jpg", quality=92)
-        Image.open(dest / "trackmap.png").resize((256, 256), Image.LANCZOS).save(lay / f"{L}mini.tga")
+        tmap = Image.open(dest / "trackmap.png").convert("RGBA")
+
+        def fit(im, w, h, bg=(0, 0, 0, 0)):
+            im = im.copy()
+            im.thumbnail((w, h), Image.LANCZOS)
+            c = Image.new("RGBA", (w, h), bg)
+            c.alpha_composite(im, ((w - im.width) // 2, (h - im.height) // 2))
+            return c
+        fit(tmap, 190, 128).save(lay / f"{L}Thmb.tga")   # session thumbnail: outline on transparent
+        fit(tmap, 102, 87).save(lay / f"{L}icon.tga")    # small layout icon
+        Image.open(dest / "icon.png").convert("RGBA").resize((512, 512), Image.LANCZOS).save(lay / f"{L}SMicon.dds")
+        Image.open(dest / "icon.png").convert("RGBA").resize((512, 512), Image.LANCZOS).save(lay.parent / f"{lay.parent.name}Icon.dds")
         (lay / "CREDITS.txt").write_text(text, newline="\r\n")
     print(f"packaging: loading screen, track map, thumbnail, icon, credits -> {dest}")
 
