@@ -295,6 +295,300 @@ Log `trace_2026_12_07_17_36_16-78.txt`. Still nobody moves; no lights.
 
 
 
+## Run 11 (full-lap-v11 on grip-and-events, 8 Dec)
+
+v11 replaces v8, v9 and v10. None of those was ever run on this PC, so there are no findings of
+theirs to keep. `build/lap` was emptied and `full-lap-v11.zip` unpacked into it: 13 track and 13
+scenery OBJ files, the layout folder, objects, draw budget, cameras, packaging and textures.
+
+**This run did the set-up, the file checks, the textures and the export. Nobody drove it.** Every
+in-game check below is "not checked". Where the files could stand in for a check, the result is a
+prediction from the build's own geometry, and it says so.
+
+### PC
+
+| | |
+| --- | --- |
+| Graphics card | AMD Radeon RX 7900 XTX (driver 32.0.32029.2010); CPU Ryzen 7 9800X3D; 31 GB RAM |
+| Screens | **Three 2560 x 1440 at 165 Hz** side by side (7680 x 1440 in all), so a real triple-screen test is possible here |
+| ModDev before | One screen: `VideoResW=2560`, `VideoResH=1440`, MSAA 1, no FXAA, `Track Detail` 2, `Shadows` 3, `Shadow Blur` 2, `Texture Detail` 3, `Vertical FOV Degrees` 9 (default) |
+| ModDev now (set for the fps test) | Triple screens copied from the main game's own set-up: `VideoResW=7680`, `VideoResH=1440`, `CustomVidRes=(7680, 1440)`, borderless window (`WindowedMode=1`), 165 Hz, MSAA 4. `ViewParams`, `LeftView` and `RightView` are `(0.597, 0.341, 0.690, 48.000, 0.007)`: screen 0.597 x 0.341 m, eye 0.69 m, side angle 48 degrees, bezel 7 mm |
+| Graphics, from the main game's `player.JSON` | `Track Detail` 3 (Full), `Shadows` 2, `Environment Reflections` 1, `Road Reflections` 1, `Opponent Detail` 3, `Rain FX Quality` 2, `Special FX` 1, `Texture Filter` 5, `Vertical FOV Degrees` 28, `Live TV Displays` 0, `Rearview Driving` 2, `Rearview Cull` false, `Virtual Rearview In Cockpit` true. HUD, seat and steering-wheel settings were left as they were |
+
+The ModDev files from before are kept as `Config_DX11.ini.bak-run11` and `player\player.JSON.bak-run11`.
+
+### Step 4: our layout files against the stock Studio-397 ones
+
+**a. `.cam`: fixed.** One `TrackingCam` block compared key by key with `LochDrummond_Long.cam` and
+`Joesville_Speedway.cam`. Our key names and their order were already the same as LochDrummond's
+(`Fov` ... `MinimumFOV`, including `mPostProcessPresetIndex` and the eight `ShadowParams`). Two differences:
+- Both stock files start with the line `//[[gMa1.002f (c)2016    ]] [[            ]]`. Ours had none.
+- LochDrummond ends each block with `MaximumZoomFactor=(0.010000)`. Ours had none (Joesville has none either).
+
+Both were added in the `BLOCK` template in `pipeline/cameras.py`; the file was regenerated with `python pipeline/cameras.py lap`.
+Values that differ but were not changed, for the record: ours `Flags2=(1)`, stock `(0)`; ours
+`MaxShadowRange=(1500)`, stock 450 to 500; ours `TrackingRate=(20)`, stock 0 to 10. Stock `.cam`
+files also hold `StaticCam` and `AMBIENTSOUND` blocks; ours has only `TrackingCam`s.
+
+**b. Loading screen, thumbnail, map: names were wrong, fixed.** A stock layout folder holds:
+
+| File | Size | Ours before | Ours now |
+| --- | --- | --- | --- |
+| `<layout>_loading.jpg` | 1920 x 1080 | same name | unchanged |
+| `<layout>Thmb.tga` (not `Thumb`) | 190 x 128, track outline on transparent | `<layout>Thumb.jpg` | `SnaefellMountain_LapThmb.tga` |
+| `<layout>icon.tga` | 102 x 87 | none | `SnaefellMountain_Lapicon.tga` |
+| `<layout>SMicon.dds` | 512 x 512 | none | `SnaefellMountain_LapSMicon.dds` |
+| `<venue>Icon.dds`, beside the layout folder | 512 x 512 | none | `SnaefellMountainIcon.dds` |
+| `swheel_trackmap.dds` | 128 x 256, map for steering-wheel displays | none | none (optional) |
+
+No stock track has a `mini` file: `SnaefellMountain_Lapmini.tga` is no longer written. Our new files
+are the same size in bytes as the stock ones. Fixed in `pipeline/package_files.py` and re-run.
+`windows/build_mod.py` now also copies the venue-level `.dds` into the venue folder.
+
+**c. VisGroups: ours are different. Not edited; the right numbers are:**
+
+| Detail | Ours (`VIS` in `pipeline/rf2_files.py`) | Stock pattern |
+| --- | --- | --- |
+| Always | none | `32`, or none (race surfaces, walls) |
+| Hidden at Low | `1` | `32 + 4 = 36` |
+| Hidden at Low and Medium (High and Full) | `3` | `32 + 2 = 34` |
+| Full only | `7` | `32 + 1 = 33` |
+
+Evidence: LochDrummond, Joesville, the Bathurst mod and the old IoM mod give almost every scenery
+object `VisGroups=(32)`. Objects that depend on the detail setting add exactly one of 1, 2 or 4:
+- 33: pit-box props "LOD0", tents (the finest detail);
+- 34: pit-box interiors, paddock props, the castle;
+- 36: parked vehicles, ambulances, a tree wall.
+
+Joesville has one 38 (2 + 4); no file has 3 or 7. Bits from 64 up hide an object in a session. For
+example, LochDrummond's race crowd is 96 (64 + 32) and its practice crowd 416 (256 + 128 + 32).
+Which detail level each of 1, 2 and 4 cuts in at is inferred from what the stock objects are, not
+seen in the game. Confirm by switching Track Detail with a 33 object and a 36 object in view. The pipeline fix: `VIS = {"low": 32, "medium": 36,
+"high": 34, "full": 33}`, plus 32 on every other visual object.
+
+### Step 5: photo textures
+
+`textures.py fetch`: 14 photo sets from Poly Haven and ambientCG in 32 s. `textures.py lap --photo`
+first stopped with `ModuleNotFoundError: No module named 'shapely'`. `styles.py` needs it; it is in
+`requirements.txt` but not in the install list for this run. After `pip install shapely` it worked:
+206 DDS files, **97.1 MB** of video memory, 112 materials, in 85 s. The run rewrote the five house
+boards in `assets/hoardings/`; they were put back from git, as they are not config or data. Logos for
+the 11 partner brands are not on this PC, so those boards are plain placeholders, as expected.
+
+### Step 6: export and install
+
+`python windows/build_mod.py --moddev`: exit 0, **18 min 5 s** for export and install together (about
+8 min for v4's 3,901 meshes). The GMT step took about 18 min, the copy under a minute.
+
+| | |
+| --- | --- |
+| GMTs | 6,313 meshes, 100 materials, none over the triangle limit. Per file: 7 to 110 s, slowest `scenery_s01` (558 meshes) |
+| `TEX ... plain shader instead` | **None** |
+| `TEX L2BUMPSPECMAPT0XT1: template ready ['sBase', 'sBase1', 'sSpec', 'sBump']` | **Yes**, and `L2BUMPSPECMAPT0` ready too |
+| Cut-outs (`veg_crowns`, `veg_clusters`, `veg_shrubs`, `fence_wire`, and `hedge_edge`) | Exported with ColorKey and `Alpha_Reference` 191: no `TEX <mat>: cannot set ColorKey` line, which `export_gmt.py` prints on failure. That it survives into the game is check C |
+| `.tdf` notes | Only the two known ones (`road_asphalt` also matches `asph`, `road_pitlane` also matches `road`) |
+| Installed | `ModDev\Locations\SnaefellMountain`, 2.2 GB, with the new `.cam` and image names |
+
+`out/SnaefellMountain/Assets/GMTs` holds 7,908 files for 6,313 meshes: GMTs from earlier builds are
+never cleared, and they are copied to ModDev too. The `.scn` does not name them, so they are only
+dead weight (and would go into a MAS). `build_mod.py` should empty the GMT folder before the export.
+
+The track has not been loaded in this run. If it does not load, take the `.cam` out of the layout
+folder first, as the steps say.
+
+### Checks in ModDev
+
+| Check | Result |
+| --- | --- |
+| A. Frame rate | **Not checked** (not driven). Prediction below |
+| B. AI start, lap, line | **Not checked** in the game. File comparison below |
+| C. Cut-out trees, shrubs, fences | **Not checked** in the game. See the export notes for ColorKey |
+| D. Buildings, textures, brightness | **Not checked**. Texture memory 97.1 MB (budget 256 MB) |
+| E. Road paint | **Not checked** in the game. Every item asked for is in `road_paint_items.csv` at the right place (below) |
+| F. Yellow barriers | **Not checked** in the game. Long runs found in the geometry (below) |
+| G. Replay cameras | **Not checked** in the game. Sight lines tested on the geometry; 14 cameras moved (below) |
+| H. Scenery | **Not checked**. All 62 landmarks have the status "placed", including six footbridges, the tram car, the Bungalow station and the Grandstand |
+| I. Drive | **Not checked** |
+| J. Start area and menus | **Not checked**. Files: `RaceStart = 10:45` on 6 June 2026; sectors at 15,300 m (Glen Helen) and 38,169 m (Ramsey); new file names in 4b |
+| K. Wet | **Not checked** |
+| L. Track limits | **Not checked** |
+| M. TDF | Surface swap test **not checked**. Stock blocks pasted below |
+| N. Real Road | **Not checked** in the game. What the export would need is below |
+| O. Install file | **Not built** (below) |
+
+**A, predicted.** From `draw_budget.csv`, an object counts when its nearest part is in range and not
+behind the car. The worst point is 2,250 m, between Bray Hill and Quarterbridge: 962,769 triangles and
+900 objects at Full. Terrain alone is 463,468 of those triangles. At 41,000 m (the Gooseneck) the
+estimate is 961,045 triangles and 736 objects. Low, Medium and High change the worst point by under
+1 %, because only small things depend on the detail setting. `tools/view_budget.py` counts an object
+by its centre instead: median 201 objects and 179 k triangles per view, peaks 505 objects (2,000 m)
+and 373 k triangles (41,000 m). Both are within the guide budget (1.5 M, 1,200). If the game is short
+of 90 fps, terrain is the first suspect.
+
+**B, the `.aiw` against working files.** v11 has now taken up most of the run 7 list: `trackstate=395`,
+`pitlanepaths=(2,3)`, `wp_pitlane=(1)` on all 12,226 waypoints, `wp_wpse` and `wp_pathflags` on every
+waypoint, 4 paths, `autogengridf=(-1.0,11.00)`, `StartingStretch=20`. The predicted lap, `pathtime=1158.1`,
+is 19:18.
+- **Where the two keys live:** `DelayPitCrewLoad`, `ultracarefulyellow`, `SafetyCarReleaseDist` and
+  `AIDraftStickiness` are in the `[Waypoint]` section header, after the `[AUX]` section and before the
+  first waypoint: Bathurst lines 1094 to 1103 (`AIDraftStickiness=(3.0000)`), old IoM mod lines 363 to
+  372, LochDrummond 850 to 859 (`(4.0000)`). Ours now has them in the same place, lines 429 to 433.
+- **Still missing from ours:**
+  - `wp_wpse=(1,<n>)`: two waypoints in Bathurst and the IoM mod, one in LochDrummond. All are on the
+    pit-lane branch (`wp_branchID=(1)`, `wp_pitlane=(1)`), in the middle of the pit lane. Examples:
+    `wp_wpse=(1,2096472812)` in the IoM mod, `wp_wpse=(1,2111685596)` in LochDrummond. Ours has `(0,0)`
+    on every waypoint.
+  - The `[AUX]` section with `LocationIndex=0`/`1`, `Pos` and `Ori` (two aux spots in every working
+    file, with `auxspots=8`). Ours has `auxspots=0` and no section.
+  - `wp_pathflags=(0,1)`: 1 waypoint in Bathurst, 3,298 in the IoM mod, none in LochDrummond. So it
+    cannot be what the start needs.
+- Other values that differ: `AIBrakingStiffness=(0.85,0.85,0.80)` (stock 1.0,1.0,0.9),
+  `BestAdjust=1.16` and `MidAdjust=0.98` (stock 1.2 and 1.0), `pitspots=11` (stock 52), `startinggrid=32`.
+
+**C/D, export side.** See Step 6 for the shaders and the ColorKey result. Brightness and repeat need the game.
+
+**E, in the data** (`road_paint_items.csv`):
+- roundels at 2,038 and 2,054 m and at 7,798 and 7,814 m (30 and 40, one each way);
+- give-way at Quarterbridge, 1,933 m;
+- mini-roundabouts at 2,700 and 58,920 m;
+- zebras at 23,119 and 23,719 m;
+- yellow box at 49,774 m.
+
+Which way up and which way they point needs the game.
+
+**F, barrier runs in the geometry.** The yellow blocks were chained into runs wherever pieces are
+within 1 m of each other. That gives 227 runs: median 11 m, 90 % under 25.4 m, set 3.7 m and more
+from the centre line. These runs are longer than a side-road mouth would need and are the first
+places to look:
+- 38,185 to 38,249 m (64 m) and 38,294 to 38,372 m (78 m), Ramsey;
+- 32,430 to 32,482 m (52 m);
+- 40,723 to 40,773 m (50 m), before the Gooseneck;
+- 12,243 to 12,286 m (43 m), Ballacraine;
+- 49,560 to 49,598 m and 50,000 to 50,037 m, the Bungalow;
+- 54,210 to 54,246 m, Keppel Gate / Kate's.
+
+**G, camera sight lines (geometry, not the game).** From every camera, a line was drawn to each of
+its trigger points, 1 m above the road, and tested against the build's triangles: buildings, roofs,
+walls, hedges, terrain, verges, bridges and side roads. Trees were counted apart, because leaf cards
+have holes, so the tree figures are a worst case. No camera is under the ground (all are 0.2 to 9.7 m
+above it). Before this run, 18 of the 39 named cameras had a solid object in the way of half or more
+of their sight lines. These 14 were moved in `config/cameras.yaml` (comment `run 11`):
+
+| Camera | Was | Now | Blocked by solid, before -> after |
+| --- | --- | --- | --- |
+| BrayHillBottom | L, 2 m high | R, 2 m out, 15 m high | houses 0.91 -> 0.18 |
+| Quarterbridge | L, 3 m | L, 10 m out, 15 m | walls, houses 0.57 -> 0.00 |
+| UnionMills | outside (L), 3 m | L, 2 m out, 10 m | houses 1.00 -> 0.14 |
+| Ballacraine | L, 3 m | L, 5 m out, 15 m | houses 0.83 -> 0.00 |
+| BarregarrowBottom | L, 1.5 m | R, 20 m out, 3 m | houses, hedge 1.00 -> 0.00 |
+| KirkMichael | R, 4 m | L, 10 m out, 10 m | houses 1.00 -> 0.14 |
+| Rhencullen | outside (R), 1.5 m | R, 20 m out, 15 m | houses 0.62 -> 0.25 |
+| Ballacrye | L, 1.5 m | R, 2 m out, 15 m | houses, hedge 0.50 -> 0.00 |
+| ParliamentSquare | L, 4 m | L, 10 m out, 15 m | houses 0.86 -> 0.43 |
+| RamseyHairpin | R, 3 m | L, 20 m out, 3 m | bank, wall 0.80 -> 0.00 |
+| Waterworks | outside (L), 3.5 m | L, 2 m out, 15 m | bank 0.71 -> 0.29 |
+| GuthrieSMemorial | outside (L), 4 m | L, 2 m out, 3 m | wall 0.43 -> 0.00 |
+| KateSCottage | L, 3 m | R, 2 m out, 3 m | wall 1.00 -> 0.00 |
+| SignpostCorner | L, 3 m | R, 2 m out, 15 m | hedge 0.67 -> 0.00 |
+
+Left as they were, because no side, distance or height tried was clearly better:
+- BraddanBridge (walls 0.50; every clear spot is in trees);
+- GlenHelen (0.50, a wooded glen);
+- SarahSCottage (hedge 0.57; the clear spots are in trees);
+- SulbyBridge (houses 0.50 everywhere tried);
+- Verandah (bank 0.67 everywhere tried).
+
+Named cameras with half or more blocked: 18 -> 5. The automatic cameras that are still blocked share
+one height and distance (`auto` in the yaml), so they cannot be moved one by one:
+
+| Camera | Station | Blocked |
+| --- | --- | --- |
+| Auto024 | 10,718 | 0.86 |
+| Auto057 | 23,959 | 0.86 |
+| Auto091 | 37,931 | 0.86 |
+| Auto073 | 31,638 | 0.75 |
+| Auto029 | 12,655 | 0.71 |
+| Auto011, Auto049, Auto090 | 5,613, 20,614, 37,620 | 0.57 |
+| Auto067, Auto140, Auto141 | 27,931, 58,660, 59,351 | 0.50 |
+
+Every 50 m of road triggers a camera, so in the file there is always one on the car. Whether the car
+can be seen is what the replay has to show. 15 m is a tall camera; if it looks wrong, 10 m is the next choice.
+
+**M, stock TDF** (`ModDev\Locations\Joesville\Joesville_Speedway.tdf`). The whole stock `[TRACKVARS]`:
+
+```
+[TRACKVARS]
+RoadDryGrip=1.00
+RoadWetGrip=0.85
+RoadmetalGrip=0.80
+RoadDustGrip=0.90
+RoadBumpAmp=0.001
+RoadBumpLen=3.0
+RumbleDryGrip=0.96
+RumbleWetGrip=0.60
+RumbleBumpAmp=0.003
+RumbleBumpLen=2.0
+HATFilterMaxOffset=0.003
+```
+
+The stock road `[FEEDBACK]` block:
+
+```
+// Roads
+[FEEDBACK]
+Wear=1.00 Dry=1.00 Wet=0.84 Roughness=(0.50,0.25) Resistance=0 BumpAmp=RoadBumpAmp BumpWavelen=RoadBumpLen Legal=true Spring=0 Damper=0 CollFrict=0.4 Sparks=1 Scraping=1 Sound=dry
+Reaction=tiresmoke Tex=SMOKETire.tga Max=1024 Scale=(0.5,0.5,0.5) Growth=(2.5,2.0,2.0) ASDEnvelope=(0.1,0.7,3.8) Suspension=0.98 DestBlend=InvSrcAlpha SrcBlend=SrcAlpha
+Reaction=skid Tex=skidhard.tga Max=2500 Pixel=NoReduceDetail Particle=Plane+Deformable+SingleSided DestBlend=InvSrcAlpha SrcBlend=SrcAlpha
+Reaction=wetskid Tex=skidwet.tga Max=1024 Duration=0.40 Pixel=NoReduceDetail Particle=Plane+Deformable+SingleSided DestBlend=One SrcBlend=SrcAlpha
+Reaction=spray Tex=rainspray.tga Max=1024 Scale=(1.3,0.02,0.02) Growth=(2.0,0.19,0.19) GrowthVel=(0.17,0.13,0.13) Power=0.41 RampSpeed=90 OffsetVel=0.10 ASDEnvelope=(0.01,3.0,2.0) DestBlend=InvSrcAlpha SrcBlend=SrcAlpha
+Materials=road
+```
+
+Keys that mention wet, dry rate, drainage, puddle or groove, searched in the stock `.tdf`s (Joesville,
+LochDrummond, `terrain.tdf`), the stock `.gdb`s and the stock `.wet`s:
+- the `.tdf` has only `RoadWetGrip`, `RumbleWetGrip`, `Wet=` in each `[FEEDBACK]` line, and the `wetskid`
+  and `spray` reactions;
+- the `.wet` has only the `RealRoad*` presets and the per-session weather;
+- **no key for drainage, puddles, grooves or a drying rate exists** in any stock file. The game's
+  drying and puddles come from Real Road, not from these files.
+
+**N, Real Road.** The race surface is exported with `L2BUMPSPECMAPT0XT1` and no Deform flag. To show
+rubber and a wet sheen, the road GMTs need:
+- the *Deform* flag (Real Road deforms the road mesh to store grip and water);
+- a Real Road road shader (`L2IBLROAD` family) with its maps, set up in the ModDev Material Editor.
+
+That is an export change (`windows/export_gmt.py` plus a material JSON), not a config one.
+
+**O, `.rfcmp`.** The MAS files are built; the `.rfcmp` is not.
+- `python windows/build_mod.py --skip-gmt --mas` made three MAS files in `out/mas`:
+  `SnaefellMountain_GMT.mas` (551 MiB, the 6,313 GMTs named in the `.scn`),
+  `SnaefellMountain_MAPS.mas` (48 MiB) and `SnaefellMountain_Lap.mas` (1 MiB). The layout MAS holds
+  the layout files, `CREDITS.txt`, the new images, the `.tdf` and, after a change to `build_mod.py`, `SnaefellMountainIcon.dds`.
+- Before that, the 1,595 old GMTs in `out/` that the `.scn` does not name were deleted, so they are
+  not in the MAS. The copy in ModDev still has them.
+- `ModMgr.exe` does have a command-line build, `-b[DatFile] [index]`, which builds a component from
+  MAS2's package file (`cmpinfo.dat`: `[Component]`/`[Package]` blocks with `BaseVersion`,
+  `CurLocation`, `NumLocations`, `Location`, `NumMASFiles`, `MASFile`, `IconFile`, `SmallIconFile`).
+  It was tried with two layouts of that file and indices 0 and 1. Each time it exited with code 0
+  and wrote nothing. ModMgr prints nothing to a console, not even for `-h`, so the reason can't be
+  seen. A `cmpinfo.dat` that MAS2 itself saves would show the exact layout, and after that `-b`
+  could be scripted.
+- Values for the MAS2 form: name, version, author and description from
+  `build/lap/packaging/package.txt`, the icon `packaging/icon.png`, type Location, and the three MAS
+  files above. Installed track manifests on this PC use `Type=1`, `Origin=0`, `Category=0`.
+
+One thing to correct: `CREDITS.txt` still says "Adverts:
+Fictional brands made for this project". Since 8 Dec the boards carry partner brands, so that line
+in `pipeline/package_files.py` needs rewording in the cloud build.
+
+### What run 11 changed
+
+- `pipeline/cameras.py`: `.cam` header line and `MaximumZoomFactor` (4a; the user asked for this template fix).
+- `pipeline/package_files.py`: stock file names and sizes (4b; the user asked for this).
+- `windows/build_mod.py`: copies `<venue>Icon.dds`.
+- `config/cameras.yaml`: 14 named cameras moved (G).
+- Nothing generated was edited by hand.
+
 ### Real Road on the meshes: not done
 
 `docs/track-settings.md` says Real Road needs the road GMTs exported with *Deform* and a Real Road

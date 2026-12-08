@@ -3,9 +3,9 @@
     python pipeline/package_files.py lap
 
 Needs only build/<section>/centreline.csv and build_info.yaml. Images go to build/<section>/packaging
-and copies with the names the game looks for go to the layout folder. *Unconfirmed in the game:* those
-file names (`<layout>_loading.jpg`, `<layout>Thumb.jpg`, `<layout>mini.tga`), taken from the way stock
-tracks are laid out; the Windows stage checks them against a stock track.
+and copies with the names the game looks for go to the layout folder. Names and sizes as in the stock
+ModDev layouts (checked 8 Dec): `<layout>_loading.jpg` 1920x1080, `<layout>Thmb.tga` 190x128, `<layout>icon.tga`
+102x87, `<layout>SMicon.dds` 512, and `<venue>Icon.dds` beside the layout folder. No stock track has a mini-map file.
 """
 from __future__ import annotations
 
@@ -55,7 +55,8 @@ Road markings:
   Positions from study of onboard films (reference only, nothing copied); sizes from the UK Traffic
   Signs Regulations and General Directions 2016.
 Adverts:
-  Fictional brands made for this project, plus SplinteredApex and Sim Centre.
+  SplinteredApex, Sim Centre and partner brands, shown with the brands' permission. Their names and
+  logos remain the property of their owners.
 
 This track is an independent work. It is not affiliated with, endorsed by or licensed by any race
 organiser, and uses no event names or marks. The map-derived data files in the project repository
@@ -113,13 +114,17 @@ def main(section="lap"):
     fig.text(0.05, 0.80, "SNAEFELL", color=INK, fontsize=74, fontproperties=font("ExtraBold"))
     fig.text(0.05, 0.70, "MOUNTAIN COURSE", color=INK, fontsize=44, fontproperties=font("Light"))
     fig.text(0.05, 0.645, "ISLE OF MAN", color=ACCENT, fontsize=18, fontproperties=font("SemiBold"))
-    facts = [(f"{km:.1f} km", "one lap of closed public road"), (f"{Z.max():.0f} m", "highest point, above sea level"),
-             (f"{climb:,.0f} m", "climbed every lap")]
+    # Published figures, the ones followers of the course know: 37.739 miles, and 1,385 ft at
+    # Hailwood's Height (the build's own line is 0.1 % longer and its highest point 4 m higher).
+    hundred_ft = int(round(climb / 0.3048 / 100.0)) * 100
+    facts = [("37\u00be miles", f"37.739 miles ({pk.get('official_km', 60.72):.2f} km) of closed public road"),
+             ("1,385 ft", "highest point, Hailwood's Height (422 m)"),
+             (f"{hundred_ft:,} ft", "climbed every lap")]
     for i, (big, small) in enumerate(facts):
         y = 0.52 - i * 0.095
         fig.text(0.05, y, big, color=INK, fontsize=34, fontproperties=font("SemiBold"))
         fig.text(0.05, y - 0.03, small, color=DIM, fontsize=13, fontproperties=font("Regular"))
-    axp = fig.add_axes([0.05, 0.06, 0.90, 0.10], facecolor=BG)
+    axp = fig.add_axes([0.05, 0.075, 0.90, 0.095], facecolor=BG)
     axp.fill_between(st / 1000, Z, 0, color="#1c2330")
     axp.plot(st / 1000, Z, color=ACCENT, lw=1.4)
     for name, k in labels:
@@ -129,9 +134,11 @@ def main(section="lap"):
     axp.set_xlim(0, km)
     axp.set_ylim(0, Z.max() * 1.35)
     axp.axis("off")
-    fig.text(0.05, 0.19, "HEIGHT ROUND THE LAP", color=DIM, fontsize=10, fontproperties=font("SemiBold"))
-    fig.text(0.95, 0.025, f"v{pk['version']}   ·   SplinteredApex   ·   Sim Centre, Union Mills", color=DIM, fontsize=11,
-             ha="right", fontproperties=font("Regular"))
+    # the game draws its loading bar across the bottom 6 % of the screen: nothing goes there
+    fig.text(0.05, 0.19, "SplinteredApex   ·   Sim Centre, Union Mills", color=INK, fontsize=13, fontproperties=font("SemiBold"))
+    fig.text(0.95, 0.19, f"v{pk['version']}", color=DIM, fontsize=11, ha="right", fontproperties=font("Regular"))
+    ax.annotate("N", (0.07, 0.20), (0.07, 0.08), xycoords="axes fraction", color=DIM, fontsize=11, ha="center", va="center",
+                fontproperties=font("SemiBold"), arrowprops=dict(arrowstyle="->", color=DIM, lw=1.2))   # north is up
     fig.savefig(dest / "loading.png", facecolor=BG)
     plt.close(fig)
     Image.open(dest / "loading.png").convert("RGB").save(dest / "loading.jpg", quality=92)
@@ -159,11 +166,23 @@ def main(section="lap"):
         f"Description={pk['description']}\n", newline="\r\n")
 
     lay = next((p for p in (out / "rf2").glob("*/*") if p.is_dir()), None)
-    if lay is not None:                                  # names the game looks for (unconfirmed)
+    if lay is not None:                                  # names and sizes as in the stock ModDev layouts (checked 8 Dec)
         L = lay.name
+        for old in (f"{L}Thumb.jpg", f"{L}mini.tga"):    # names used before the check
+            (lay / old).unlink(missing_ok=True)
         Image.open(dest / "loading.jpg").save(lay / f"{L}_loading.jpg", quality=92)
-        Image.open(dest / "thumb.jpg").save(lay / f"{L}Thumb.jpg", quality=92)
-        Image.open(dest / "trackmap.png").resize((256, 256), Image.LANCZOS).save(lay / f"{L}mini.tga")
+        tmap = Image.open(dest / "trackmap.png").convert("RGBA")
+
+        def fit(im, w, h, bg=(0, 0, 0, 0)):
+            im = im.copy()
+            im.thumbnail((w, h), Image.LANCZOS)
+            c = Image.new("RGBA", (w, h), bg)
+            c.alpha_composite(im, ((w - im.width) // 2, (h - im.height) // 2))
+            return c
+        fit(tmap, 190, 128).save(lay / f"{L}Thmb.tga")   # session thumbnail: outline on transparent
+        fit(tmap, 102, 87).save(lay / f"{L}icon.tga")    # small layout icon
+        Image.open(dest / "icon.png").convert("RGBA").resize((512, 512), Image.LANCZOS).save(lay / f"{L}SMicon.dds")
+        Image.open(dest / "icon.png").convert("RGBA").resize((512, 512), Image.LANCZOS).save(lay.parent / f"{lay.parent.name}Icon.dds")
         (lay / "CREDITS.txt").write_text(text, newline="\r\n")
     print(f"packaging: loading screen, track map, thumbnail, icon, credits -> {dest}")
 
