@@ -393,3 +393,40 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 60460,60540,B,temp_barrier,0.5,1.0,continuous,1,med,,red barriers; in-car lap dense sheet; offset/height by type rule
 60540,60740,B,banner,0.3,1.0,continuous,1,med,,"grandstand, banners and barriers both sides; in-car lap dense sheet; offset/height by type rule"
 60650,60754,L,stone_wall,,1.5,continuous,0,high,,stone wall in front of the grandstand area
+2590,2640,L,railings,,1.0,continuous,0,med,,CG08 (2008 circuit guide): white railings on the left at the first (left) apex of Braddan Bridge
+2700,2760,B,church_wall,,,continuous,0,low,,"CG08 (2008 circuit guide): exit of Braddan Bridge flicks round the end of the church wall; side not stated, check against the map walls"
+9200,9260,R,kerb_painted,,,continuous,0,med,,CG08 (2008 circuit guide): black-and-white painted kerb on the right after the blind right at the Highlander (braking marker for Greeba Castle)
+10560,10620,R,kerb_painted,,,continuous,0,med,,CG08 (2008 circuit guide): black-and-white painted kerb on the right approaching Greeba Bridge (turn-in marker)
+10680,10720,B,telegraph_pole,,,single,0,low,,CG08 (2008 circuit guide): telegraph pole and a big padded bale on the exit of Greeba Bridge
+10680,10720,B,padded_bale,,,single,1,low,,"CG08 (2008 circuit guide): big padded bale on the exit of Greeba Bridge, beside the telegraph pole"
+12090,12140,R,trees_sparse,,,single,0,med,,CG08 (2008 circuit guide): two big trees on the right just before the dairy at Ballacraine (braking marker)
+13840,13900,B,rock_face,,3.0,continuous,0,low,,CG08 (2008 circuit guide): rock face on the approach to Laurel Bank; side not stated
+13900,14000,B,padded_wall,,,continuous,1,low,,CG08 (2008 circuit guide): padded wall at the second part of Laurel Bank
+19060,19160,B,high_wall,,,continuous,0,med,,"CG08 (2008 circuit guide): high wall at Handley's; side not stated, check against the map walls"
+20150,20250,L,house,,,single,0,low,,CG08 (2008 circuit guide): little cottage on the left just before the rise at the top of Barregarrow
+23140,23200,B,pub_or_shop,,,single,0,low,,CG08 (2008 circuit guide): little shop by the dip after the zebra crossing in Kirk Michael
+24380,24440,L,kerb_footpath,,,single,0,low,,CG08 (2008 circuit guide): kerb sticks out a little on the left at the rise with the 30 signs (Rhencullen)
+24450,24550,R,house,,,single,0,low,,CG08 (2008 circuit guide): little cottage on the right at Rhencullen; the wall is well back down the hill
+29850,29950,L,layby,,,single,0,low,,"CG08 (2008 circuit guide): layby where the old road was, after the blind right at Quarry Bends"
+29950,30010,R,stone_wall_ivy,,1.0,continuous,0,low,,CG08 (2008 circuit guide): little ivy-covered wall round the right-hander in Quarry Bends
+32030,32060,B,road_sign,,,single,1,med,,CG08 (2008 circuit guide): 200 m board on a telegraph pole before Sulby Bridge (braking marker); side not stated
+34600,34700,B,high_wall,,,continuous,0,med,,CG08 (2008 circuit guide): stepped wall on the outside at Glen Tramman (the Water Trough)
+35400,35650,B,stone_walls_check,,1.2,continuous,0,med,,CG08 (2008 circuit guide): Churchtown: flat-out right-left between stone walls and trees (Lezayre war memorial); check against the map walls before drawing
+36540,36620,R,high_wall,,1.5,continuous,0,med,,CG08 (2008 circuit guide): Milntown: stone wall tight on the inside of the right after the bridge; kerbs very steep here (film also has a high wall at 36.7 km)
+37480,37600,L,bus_shelter,,,single,0,med,,CG08 (2008 circuit guide): big bus stop at Schoolhouse used as run-off (film bus_stop_runoff row agrees)
+38270,38330,B,building_frontage,,,single,0,low,,CG08 (2008 circuit guide): Raymotors at the flick after Parliament Square
+38980,39020,R,driveway,,,single,0,low,,CG08 (2008 circuit guide): estate driveway on the exit of Whitegates (Barrule Park entrance)
+41930,42010,R,posts,,,intermittent,0,med,,CG08 (2008 circuit guide): posts on the outside after the 26th Milestone kink; grass layby on the left at the exit
+44200,44400,L,marshal_hut,,,single,1,low,,"CG08 (2008 circuit guide): marshals' caravan about halfway along the Mountain Mile, at the left kink"
+45900,46100,R,fence_wire,,1.1,continuous,0,low,,CG08 (2008 circuit guide): fence on the outside of the long right before the Mountain Box; crosswind pushes towards it
+47400,47480,L,rock_cutting,,2.5,continuous,0,low,,CG08 (2008 circuit guide): Black Hut shelter sits in an old quarry on the left-hander; wall close on the inside
+48820,48860,L,drain_grid,,,intermittent,0,med,,"CG08 (2008 circuit guide): drainage grids on the inside of Bungalow Bridge, road dipped around them"
+49400,49460,B,memorial,,,single,0,med,,CG08 (2008 circuit guide): Bob McIntyre memorial box visible at the last kink before the Bungalow
+51300,51400,L,marshal_hut,,,single,0,low,,CG08 (2008 circuit guide): shelter on the left at the 32nd Milestone
+54000,54220,R,posts_yellow,,,intermittent,0,med,,CG08 (2008 circuit guide): posts on the right round the last right kink before Keppel Gate are painted yellow (braking marker)
+54200,54300,B,road_marking,,,continuous,0,med,,CG08 (2008 circuit guide): double white lines at Keppel Gate
+56700,56730,R,road_sign,,,single,1,low,,CG08 (2008 circuit guide): Brandish 200 m board on a big hawthorn tree on the right (text predates the 2006/07 re-profiling)
+56700,56730,R,trees_sparse,,,single,0,low,,CG08 (2008 circuit guide): big hawthorn tree on the right before Brandish
+57780,57840,R,low_wall,,0.8,continuous,0,low,,CG08 (2008 circuit guide): little wall on the inside at Hillberry; grass bank on the exit
+58150,58250,B,telegraph_pole,,,single,0,low,,CG08 (2008 circuit guide): telegraph pole at the end of Johnny Watterson's Lane (aim point after Hillberry)
+59150,59220,B,railings,,1.0,continuous,0,low,,CG08 (2008 circuit guide): Bedstead: railings of an unusual design; many white lines in the road

@@ -140,7 +140,7 @@ Where two data files disagree on where a corner is, the bend on the map line
 | Braddan Bridge | left at 2,626 m, right at 2,722 m | `pace_notes.csv` (2,890) | station set to 2,626 |
 | Creg-ny-Baa | right-hander at 55,458 m | film rows: roadside log had it near 55,100, the commentary anchor at 55,813 | 15 roadside rows between Kate's Cottage (54,264) and Brandish (56,948) re-spaced; the braking-zone surface moved to end at the bend |
 
-The pace-notes generator (`pipeline/pace_notes.py`, PR 9) still has the old fit for the first two.
+`data/pace_notes.csv` is now edited by hand; the one-off generator from PR 9 was retired so it cannot overwrite these corrections.
 
 Moved on 8 Dec from the captions of the open-roads film (`data/corner_names_film.csv`), approved by Chris:
 Mountain Box 43,710 to 46,165; Black Hut 46,328 to 47,470; Keppel Gate 53,680 to 54,275; Rhencullen
