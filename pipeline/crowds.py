@@ -1,0 +1,1067 @@
+"""Race-day life beside the course (config/crowds.yaml, data/viewing_spots.csv): spectators by
+published viewing spot and by settlement, marshals, flags and bunting, car parks full of cars and
+motorbikes, campsites with tents and camper vans, cars on house drives, and sheep on the Mountain.
+
+Everything is drawn from ONE cut-out atlas (material `crowd`, drawn here, our own art): people,
+vehicles, tents, flags and sheep are alpha-tested cards, so a whole 100 m chunk of life is one object
+per kind. Kinds (config/track.yaml performance): Crowds (people, flags, tents; High), Parked (cars,
+bikes, vans; Medium), Livestock (sheep; High). None of them collide (they are not in SOLID).
+
+Every placement is ESTIMATED (right kind of thing at a published spot, not a surveyed position).
+build/<section>/crowd_spots.csv lists each spot with its resolved build station, side and head count;
+build/<section>/life_items.csv lists every group placed.
+"""
+from __future__ import annotations
+
+import csv
+import math
+from pathlib import Path
+
+import numpy as np
+import yaml
+from PIL import Image, ImageDraw
+
+MAT = "crowd"
+AW = AH = 2048                       # atlas size (px)
+PERSON_CELL = (128, 256)             # one person: 1.0 m x 2.0 m card
+PERSON_COLS = 16
+
+# ----------------------------------------------------------------------------- atlas layout
+# name -> (x, y, w, h) in atlas pixels, image row 0 at the top
+CELLS: dict[str, tuple[int, int, int, int]] = {}
+for _i in range(96):
+    CELLS[f"p{_i}"] = ((_i % PERSON_COLS) * 128, (_i // PERSON_COLS) * 256, 128, 256)
+for _k, _n in enumerate(("saloon", "hatch", "estate", "suv")):
+    CELLS[_n] = (_k * 384, 1536, 384, 128)
+CELLS["car_end"] = (1536, 1536, 128, 128)
+CELLS["roof"] = (1664, 1536, 128, 128)
+CELLS["tent_dome"] = (1792, 1536, 256, 128)
+for _k, _n in enumerate(("van", "camper", "motorhome")):
+    CELLS[_n] = (_k * 384, 1664, 384, 192)
+CELLS["tent_bell"] = (1152, 1664, 256, 192)
+CELLS["van_end"] = (1408, 1664, 192, 192)
+CELLS["camper_end"] = (1600, 1664, 192, 192)
+CELLS["pole"] = (1792, 1664, 32, 192)
+CELLS["white"] = (1856, 1664, 64, 64)
+for _k, _n in enumerate(("bike_sport", "bike_naked", "bike_adv", "bike_tourer")):
+    CELLS[_n] = (_k * 256, 1856, 256, 128)
+for _k, _n in enumerate(("flag_manx", "flag_union", "flag_ireland", "flag_chequered")):
+    CELLS[_n] = (1024 + _k * 256, 1856, 256, 128)
+for _k in range(6):
+    CELLS[f"sheep{_k}"] = (_k * 128, 1984, 128, 64)
+CELLS["bunting"] = (768, 1984, 512, 64)
+
+# people cells by use
+STANDING = list(range(0, 48))
+BACKS = list(range(48, 64))
+SEATED = list(range(64, 76))
+KIDS = list(range(76, 84))
+MARSHALS = list(range(84, 92))
+FLAG_WAVERS = list(range(92, 96))
+
+# vehicle sizes: length, width, height (m); the side cell spans length x length/aspect
+VEHICLES = {"saloon": (4.6, 1.8, 1.45), "hatch": (4.1, 1.75, 1.48), "estate": (4.8, 1.82, 1.5), "suv": (4.6, 1.88, 1.7),
+            "van": (5.2, 2.0, 2.05), "camper": (5.4, 2.0, 2.6), "motorhome": (6.8, 2.3, 3.0)}
+BIKES = {"bike_sport": (2.05, 1.12), "bike_naked": (2.1, 1.1), "bike_adv": (2.3, 1.45), "bike_tourer": (2.4, 1.4)}
+END_CELL = {"saloon": "car_end", "hatch": "car_end", "estate": "car_end", "suv": "car_end", "van": "van_end",
+            "camper": "camper_end", "motorhome": "camper_end"}
+
+
+def rect_uv(name, pad=1.0):
+    """(u0, v0, u1, v1) of a cell, OBJ v up, inset by pad pixels."""
+    x, y, w, h = CELLS[name]
+    return ((x + pad) / AW, 1 - (y + h - pad) / AH, (x + w - pad) / AW, 1 - (y + pad) / AH)
+
+
+# ----------------------------------------------------------------------------- drawing helpers
+SKIN = [(0.94, 0.80, 0.69), (0.88, 0.71, 0.58), (0.80, 0.62, 0.48), (0.66, 0.48, 0.35), (0.47, 0.33, 0.24), (0.95, 0.84, 0.76)]
+HAIR = [(0.12, 0.09, 0.07), (0.30, 0.20, 0.12), (0.50, 0.36, 0.22), (0.70, 0.58, 0.40), (0.55, 0.55, 0.55), (0.82, 0.82, 0.80), (0.45, 0.20, 0.10)]
+TOPS = [(0.08, 0.08, 0.09), (0.10, 0.10, 0.12), (0.16, 0.18, 0.26), (0.12, 0.15, 0.30), (0.45, 0.47, 0.50),
+        (0.62, 0.64, 0.66), (0.85, 0.85, 0.84), (0.72, 0.10, 0.10), (0.15, 0.35, 0.20), (0.20, 0.40, 0.70),
+        (0.95, 0.80, 0.12), (0.80, 0.40, 0.10), (0.35, 0.25, 0.18), (0.55, 0.12, 0.25), (0.10, 0.30, 0.35),
+        (0.92, 0.92, 0.90), (0.06, 0.06, 0.06), (0.25, 0.25, 0.27)]
+LEGS = [(0.18, 0.24, 0.38), (0.24, 0.31, 0.46), (0.13, 0.17, 0.26), (0.07, 0.07, 0.08), (0.42, 0.38, 0.30),
+        (0.30, 0.30, 0.32), (0.10, 0.10, 0.12), (0.20, 0.26, 0.40)]
+ACCENT = [(0.85, 0.10, 0.10), (0.95, 0.95, 0.95), (0.10, 0.30, 0.75), (0.95, 0.75, 0.05), (0.10, 0.55, 0.25), (0.95, 0.45, 0.05)]
+CHAIRS = [(0.10, 0.20, 0.35), (0.12, 0.25, 0.15), (0.08, 0.08, 0.09), (0.55, 0.10, 0.10), (0.30, 0.30, 0.32)]
+
+
+def _c(rgb, a=1.0):
+    return tuple(int(round(255 * max(0.0, min(1.0, v)))) for v in rgb) + (int(255 * a),)
+
+
+def _vary(rgb, rng, s=0.08):
+    return tuple(float(np.clip(v * (1 + rng.uniform(-s, s)), 0, 1)) for v in rgb)
+
+
+def _shade_figure(img: np.ndarray, cx: float, half_w: float, top: float, bot: float, rng):
+    """Cylindrical light across the body, light from above, a little grain."""
+    h, w = img.shape[:2]
+    xs = (np.arange(w) - cx) / max(half_w, 1.0)
+    across = np.clip(1.0 - 0.30 * xs ** 2 + 0.06 * xs, 0.62, 1.06)
+    ys = (np.arange(h) - top) / max(bot - top, 1.0)
+    down = np.clip(1.06 - 0.20 * ys, 0.80, 1.08)
+    f = down[:, None] * across[None, :] * (1 + 0.035 * rng.standard_normal((h, w)))
+    img[..., :3] *= f[..., None]
+
+
+def _finish(big: np.ndarray, w: int, h: int) -> np.ndarray:
+    """Supersampled RGBA -> cell size, colour bled into the clear parts so mips have no dark fringe."""
+    a = big[..., 3:4]
+    pm = np.dstack([big[..., :3] * a, a])
+    im = Image.fromarray((np.clip(pm, 0, 1) * 255).astype(np.uint8), "RGBA").resize((w, h), Image.LANCZOS)
+    s = np.asarray(im, float) / 255
+    a = s[..., 3:4]
+    rgb = np.where(a > 0.02, s[..., :3] / np.maximum(a, 1e-3), 0)
+    from scipy.ndimage import gaussian_filter
+    num = np.dstack([gaussian_filter(rgb[..., k] * (a[..., 0] > 0.02), 3) for k in range(3)])
+    den = gaussian_filter((a[..., 0] > 0.02).astype(float), 3)[..., None]
+    fill = np.where(den > 1e-3, num / np.maximum(den, 1e-3), np.mean(rgb[a[..., 0] > 0.02], 0) if (a > 0.02).any() else 0.3)
+    rgb = np.where(a > 0.02, rgb, fill)
+    return np.dstack([np.clip(rgb, 0, 1), a[..., 0]])
+
+
+# ----------------------------------------------------------------------------- people
+def draw_person(rng, kind="standing", back=False):
+    """One person, front (or back) view, on a 1.0 x 2.0 m card. Returns an RGBA float array 128 x 256."""
+    S = 4                                            # supersample
+    W, H = 128 * S, 256 * S
+    ppm = H / 2.0                                    # pixels per metre
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    cx = W / 2 + rng.uniform(-4, 4) * S
+    ground = H - 2 * S
+    kid = kind == "kid"
+    seated = kind == "seated"
+    marshal = kind == "marshal"
+    height = rng.uniform(1.05, 1.40) if kid else rng.uniform(1.60, 1.88)
+    bulk = rng.uniform(0.9, 1.18) if not kid else rng.uniform(0.85, 1.0)
+    skin = _vary(SKIN[int(rng.integers(len(SKIN)))], rng, 0.04)
+    hair = HAIR[int(rng.integers(len(HAIR)))]
+    top = TOPS[int(rng.integers(len(TOPS)))]
+    legs = LEGS[int(rng.integers(len(LEGS)))]
+    if kid:
+        top = [(0.90, 0.20, 0.20), (0.20, 0.45, 0.85), (0.95, 0.75, 0.10), (0.25, 0.65, 0.30), (0.90, 0.40, 0.65)][int(rng.integers(5))]
+    if marshal:
+        top = (0.97, 0.42, 0.05)
+        legs = (0.08, 0.08, 0.10)
+    y = lambda m: ground - m * ppm                    # noqa: E731
+    hw = lambda m: m * ppm / 2                        # noqa: E731
+    H_ = height
+    sh_w = 0.235 * H_ * bulk
+    hip_w = 0.19 * H_ * bulk
+    head_h = 0.13 * H_
+    z_sh, z_hip, z_knee = 0.815 * H_, 0.49 * H_, 0.28 * H_
+    shoes = (0.08, 0.08, 0.08) if rng.random() < 0.7 else (0.85, 0.85, 0.85)
+    shorts = (not marshal) and rng.random() < 0.15
+    if seated:
+        seat = 0.42
+        chair = CHAIRS[int(rng.integers(len(CHAIRS)))]
+        # chair: back panel behind the person, seat, armrests, legs
+        d.rectangle([cx - hw(0.56), y(seat + 0.62), cx + hw(0.56), y(seat - 0.02)], fill=_c(chair))
+        for s in (-1, 1):
+            d.line([cx + s * hw(0.52), y(0.0), cx + s * hw(0.40), y(seat)], fill=_c((0.55, 0.55, 0.56)), width=int(0.025 * ppm))
+            d.rectangle([cx + s * hw(0.60) - 0.03 * ppm, y(seat + 0.25), cx + s * hw(0.60) + 0.03 * ppm, y(seat + 0.21)],
+                        fill=_c((0.2, 0.2, 0.2)))
+        z_hip = seat + 0.05
+        z_sh = z_hip + 0.30 * H_
+        # lower legs from knee (seat front) to floor, thighs seen end-on as a band
+        lw = 0.065 * H_
+        for s in (-1, 1):
+            lx = cx + s * hw(hip_w * 0.5)
+            d.rectangle([lx - hw(lw), y(seat + 0.05), lx + hw(lw), y(0.06)], fill=_c(legs if not shorts else skin))
+            d.ellipse([lx - hw(lw * 1.4), y(0.07), lx + hw(lw * 1.4), y(-0.01)], fill=_c(shoes))
+        d.rectangle([cx - hw(hip_w * 1.05), y(seat + 0.12), cx + hw(hip_w * 1.05), y(seat - 0.02)], fill=_c(legs))
+    else:
+        lw = 0.07 * H_
+        stance = rng.uniform(0.0, 0.06)
+        for s in (-1, 1):
+            lx0 = cx + s * hw(hip_w * 0.48)
+            lx1 = cx + s * hw(hip_w * 0.48 + stance)
+            col = legs
+            d.polygon([(lx0 - hw(lw), y(z_hip)), (lx0 + hw(lw), y(z_hip)), (lx1 + hw(lw * 0.8), y(0.05)), (lx1 - hw(lw * 0.8), y(0.05))],
+                      fill=_c(col))
+            if shorts:
+                d.polygon([(lx0 - hw(lw * 0.85), y(z_knee - 0.02)), (lx0 + hw(lw * 0.85), y(z_knee - 0.02)),
+                           (lx1 + hw(lw * 0.7), y(0.06)), (lx1 - hw(lw * 0.7), y(0.06))], fill=_c(skin))
+            d.ellipse([lx1 - hw(lw * 1.25), y(0.08), lx1 + hw(lw * 1.25), y(-0.005)], fill=_c(shoes))
+        d.rectangle([cx - hw(hip_w), y(z_hip + 0.06), cx + hw(hip_w), y(z_hip - 0.08)], fill=_c(legs))
+    # torso: jacket / top, slightly wider at the shoulders
+    jacket_len = rng.uniform(0.0, 0.10) if not seated else 0.0
+    torso = [(cx - hw(sh_w), y(z_sh)), (cx + hw(sh_w), y(z_sh)), (cx + hw(hip_w * 1.05), y(z_hip - jacket_len)),
+             (cx - hw(hip_w * 1.05), y(z_hip - jacket_len))]
+    d.polygon(torso, fill=_c(top))
+    d.ellipse([cx - hw(sh_w), y(z_sh + 0.05), cx + hw(sh_w), y(z_sh - 0.07)], fill=_c(top))
+    style = rng.random()
+    if marshal:
+        # tabard over a dark jacket: two silver reflective bands
+        for zz in (z_sh - 0.17, z_hip + 0.08):
+            d.rectangle([cx - hw(sh_w * 0.98), y(zz + 0.03), cx + hw(sh_w * 0.98), y(zz - 0.01)], fill=_c((0.85, 0.86, 0.86)))
+    elif not back and style < 0.25:                 # open jacket over a t-shirt
+        tee = TOPS[int(rng.integers(len(TOPS)))]
+        d.polygon([(cx - hw(0.07), y(z_sh - 0.02)), (cx + hw(0.07), y(z_sh - 0.02)), (cx + hw(0.09), y(z_hip)),
+                   (cx - hw(0.09), y(z_hip))], fill=_c(tee))
+    elif style < 0.42:                               # biker / team jacket: coloured panels
+        acc = ACCENT[int(rng.integers(len(ACCENT)))]
+        d.polygon([(cx - hw(sh_w), y(z_sh - 0.10)), (cx + hw(sh_w), y(z_sh - 0.04)), (cx + hw(sh_w), y(z_sh - 0.12)),
+                   (cx - hw(sh_w), y(z_sh - 0.18))], fill=_c(acc))
+        if rng.random() < 0.5:
+            d.rectangle([cx - hw(sh_w * 0.95), y(z_hip + 0.18), cx + hw(sh_w * 0.95), y(z_hip + 0.13)], fill=_c(acc))
+    elif style < 0.48:                               # hi-vis vest
+        d.polygon(torso, fill=_c((0.85, 0.95, 0.10)))
+    # arms
+    pose = "down" if seated else ["down", "down", "down", "pockets", "crossed", "phone", "cup", "wave"][int(rng.integers(8))]
+    if marshal:
+        pose = "flag" if rng.random() < 0.4 else "down"
+    if kind == "flag":
+        pose = "flagup"
+    aw = 0.075 * H_ * bulk                                  # arm thickness (m)
+    sleeve = top if not marshal else (0.08, 0.08, 0.10)
+    W_ = int(aw * ppm)
+
+    def limb(p0, p1, col, w=W_):
+        d.line([p0, p1], fill=_c(col), width=w)
+        r = w / 2
+        d.ellipse([p1[0] - r, p1[1] - r, p1[0] + r, p1[1] + r], fill=_c(col))
+
+    def hand(p):
+        r = W_ * 0.55
+        d.ellipse([p[0] - r, p[1] - r, p[0] + r, p[1] + r], fill=_c(skin))
+
+    for s in (-1, 1):
+        sx = cx + s * (hw(sh_w) - W_ * 0.45)
+        shp = (sx, y(z_sh - 0.03))
+        d.ellipse([sx - W_ * 0.6, shp[1] - W_ * 0.5, sx + W_ * 0.6, shp[1] + W_ * 0.7], fill=_c(sleeve))
+        elbow_down = (sx + s * W_ * 0.35, y(z_sh - 0.30))
+        this = pose if (s == 1 or pose in ("down", "pockets", "crossed")) else "down"
+        if seated:
+            this = "lap"
+        if this == "down":
+            hp = (sx + s * W_ * 0.2, y(z_hip - 0.08))
+            limb(shp, elbow_down, sleeve)
+            limb(elbow_down, hp, sleeve)
+            hand(hp)
+        elif this == "pockets":
+            hp = (sx - s * W_ * 0.2, y(z_hip + 0.02))
+            limb(shp, elbow_down, sleeve)
+            limb(elbow_down, hp, sleeve)
+        elif this == "lap":
+            el = (sx + s * W_ * 0.2, y(z_sh - 0.28))
+            hp = (cx + s * hw(0.12), y(z_hip + 0.04))
+            limb(shp, el, sleeve)
+            limb(el, hp, sleeve)
+            hand(hp)
+        elif this == "crossed":
+            limb(shp, elbow_down, sleeve)
+            hp = (cx - s * hw(sh_w * 0.55), y(z_sh - 0.24))
+            limb(elbow_down, hp, sleeve)
+            hand(hp)
+        elif this == "phone":
+            limb(shp, elbow_down, sleeve)
+            hp = (cx + s * hw(0.10), y(z_sh + 0.02))
+            limb(elbow_down, hp, sleeve)
+            d.rectangle([hp[0] - hw(0.07), hp[1] - 0.14 * ppm, hp[0] + hw(0.07), hp[1] + 0.01 * ppm], fill=_c((0.05, 0.05, 0.06)))
+            hand(hp)
+        elif this == "cup":
+            limb(shp, elbow_down, sleeve)
+            hp = (sx + s * W_ * 0.9, y(z_sh - 0.45))
+            limb(elbow_down, hp, sleeve)
+            d.rectangle([hp[0] - hw(0.07), hp[1] - 0.12 * ppm, hp[0] + hw(0.07), hp[1] + 0.02 * ppm], fill=_c((0.95, 0.95, 0.93)))
+            hand(hp)
+        elif this in ("wave", "flagup"):
+            el = (sx + s * hw(0.16), y(z_sh + 0.22))
+            hp = (sx + s * hw(0.10), y(z_sh + 0.48))
+            limb(shp, el, sleeve)
+            limb(el, hp, sleeve)
+            hand(hp)
+            if this == "flagup":                      # Manx-red flag held overhead on a short stick
+                d.line([hp, (hp[0], hp[1] - 0.25 * ppm)], fill=_c((0.4, 0.3, 0.2)), width=max(2, W_ // 4))
+                x0 = hp[0] if s > 0 else hp[0] - 0.42 * ppm
+                d.rectangle([x0, hp[1] - 0.25 * ppm, x0 + 0.42 * ppm, hp[1] - 0.02 * ppm], fill=_c((0.80, 0.08, 0.10)))
+        elif this == "flag":                          # marshal's yellow flag, furled, held across
+            hp = (sx + s * W_ * 0.9, y(z_hip + 0.05))
+            limb(shp, elbow_down, sleeve)
+            limb(elbow_down, hp, sleeve)
+            hand(hp)
+            d.line([(hp[0] - s * hw(0.1), hp[1] + 0.25 * ppm), (hp[0] + s * hw(0.15), hp[1] - 0.45 * ppm)],
+                   fill=_c((0.98, 0.85, 0.05)), width=max(3, W_ // 2))
+    # neck and head
+    d.rectangle([cx - hw(0.05), y(z_sh + 0.06), cx + hw(0.05), y(z_sh - 0.02)], fill=_c(skin))
+    hx0, hx1 = cx - hw(0.15 * H_ / 1.75), cx + hw(0.15 * H_ / 1.75)
+    hy0, hy1 = y(z_sh + 0.04 + head_h), y(z_sh + 0.04)
+    d.ellipse([hx0, hy0, hx1, hy1], fill=_c(skin))
+    hat = rng.random()
+    if back:
+        d.ellipse([hx0 - 2, hy0 - 2, hx1 + 2, hy1 - (hy1 - hy0) * 0.15], fill=_c(hair))
+    else:
+        d.chord([hx0 - 2, hy0 - 3, hx1 + 2, hy1 - (hy1 - hy0) * 0.25], 180, 360, fill=_c(hair))
+        if rng.random() < 0.3 and not kid:            # sunglasses
+            d.rectangle([hx0 + (hx1 - hx0) * 0.12, hy0 + (hy1 - hy0) * 0.38, hx1 - (hx1 - hx0) * 0.12, hy0 + (hy1 - hy0) * 0.5],
+                        fill=_c((0.05, 0.05, 0.06)))
+    if hat < 0.25 and not marshal:                    # cap
+        cap = TOPS[int(rng.integers(len(TOPS)))]
+        d.chord([hx0 - 3, hy0 - 6, hx1 + 3, hy0 + (hy1 - hy0) * 0.55], 180, 360, fill=_c(cap))
+        if not back:
+            d.rectangle([hx0, hy0 + (hy1 - hy0) * 0.26, hx1 + (hx1 - hx0) * 0.05, hy0 + (hy1 - hy0) * 0.33], fill=_c(cap))
+    elif hat < 0.33:                                  # beanie
+        d.chord([hx0 - 3, hy0 - 8, hx1 + 3, hy0 + (hy1 - hy0) * 0.62], 180, 360, fill=_c(TOPS[int(rng.integers(len(TOPS)))]))
+    arr = np.asarray(im, float) / 255
+    _shade_figure(arr, cx, hw(sh_w), y(H_), ground, rng)
+    return _finish(arr, 128, 256)
+
+
+# ----------------------------------------------------------------------------- vehicles, tents, flags, sheep
+def _canvas(w, h, S=4):
+    im = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0))
+    return im, ImageDraw.Draw(im), S
+
+
+def draw_vehicle(name, rng):
+    x, y0, w, h = CELLS[name]
+    L, _, Hh = VEHICLES[name]
+    im, d, S = _canvas(w, h)
+    ppm = w * S / L
+    gy = h * S - 1
+    Y = lambda m: gy - m * ppm                        # noqa: E731
+    X = lambda m: m * ppm                             # noqa: E731
+    body = (0.90, 0.90, 0.90)
+    glass = (0.10, 0.12, 0.14)
+    r_w = 0.33 if name not in ("motorhome",) else 0.38
+    belt = 0.52 * Hh if name in ("saloon", "hatch", "estate", "suv") else 0.48 * Hh
+    if name in ("saloon", "hatch", "estate", "suv"):
+        nose, tail = 0.12, (0.25 if name == "saloon" else 0.05)
+        cab0 = 0.30 * L if name != "hatch" else 0.32 * L
+        cab1 = (0.74 if name == "saloon" else 0.92) * L
+        lo = 0.22
+        d.polygon([(X(nose), Y(lo)), (X(0.05), Y(belt * 0.85)), (X(0.20), Y(belt)), (X(cab0), Y(belt + 0.02)),
+                   (X(cab0 + 0.55), Y(Hh)), (X(cab1 - 0.25), Y(Hh)), (X(cab1), Y(belt + 0.05)), (X(L - tail * 0.4), Y(belt + 0.02)),
+                   (X(L - 0.02), Y(belt * 0.85)), (X(L - 0.05), Y(lo))], fill=_c(body))
+        d.polygon([(X(cab0 + 0.12), Y(belt + 0.06)), (X(cab0 + 0.58), Y(Hh - 0.06)), (X(cab1 - 0.28), Y(Hh - 0.06)),
+                   (X(cab1 - 0.08), Y(belt + 0.06))], fill=_c(glass))
+        d.line([(X(cab0 + 1.25), Y(Hh - 0.05)), (X(cab0 + 1.25), Y(belt + 0.06))], fill=_c(body), width=int(0.07 * ppm))
+        d.line([(X(cab0 + 1.25), Y(belt)), (X(cab0 + 1.25), Y(lo + 0.05))], fill=_c((0.6, 0.6, 0.6)), width=max(2, int(0.012 * ppm)))
+        wheels = (0.85, L - 0.85)
+    else:
+        lo = 0.28
+        cab = 1.05 if name == "van" else 1.2
+        d.polygon([(X(0.05), Y(lo)), (X(0.02), Y(belt)), (X(0.35), Y(belt + 0.15)), (X(cab), Y(Hh * 0.92)),
+                   (X(cab + 0.2), Y(Hh)), (X(L - 0.05), Y(Hh)), (X(L - 0.02), Y(lo))], fill=_c(body))
+        d.polygon([(X(0.42), Y(belt + 0.18)), (X(cab - 0.05), Y(Hh * 0.88)), (X(cab + 0.6), Y(Hh * 0.88)), (X(cab + 0.6), Y(belt + 0.10))],
+                  fill=_c(glass))
+        if name != "van":
+            for k in range(2 if name == "camper" else 3):
+                x0 = cab + 1.2 + k * 1.5
+                d.rectangle([X(x0), Y(Hh * 0.78), X(x0 + 0.9), Y(Hh * 0.55)], fill=_c(glass))
+            if name == "motorhome":
+                d.rectangle([X(0.0), Y(Hh * 0.98), X(cab + 0.4), Y(Hh * 0.80)], fill=_c(body))   # luton over the cab
+                d.rectangle([X(cab + 0.6), Y(Hh * 0.45), X(L - 0.1), Y(Hh * 0.41)], fill=_c((0.55, 0.35, 0.25)))
+        else:
+            d.line([(X(cab + 1.0), Y(Hh - 0.05)), (X(cab + 1.0), Y(lo + 0.05))], fill=_c((0.6, 0.6, 0.6)), width=max(2, int(0.012 * ppm)))
+        wheels = (0.9, L - 1.1)
+    for wx in wheels:
+        d.ellipse([X(wx - r_w), Y(2 * r_w), X(wx + r_w), Y(0)], fill=_c((0.06, 0.06, 0.06)))
+        d.ellipse([X(wx - r_w * 0.55), Y(r_w * 1.55), X(wx + r_w * 0.55), Y(r_w * 0.45)], fill=_c((0.55, 0.56, 0.58)))
+    d.rectangle([X(0.02), Y(belt * 0.9), X(0.12), Y(belt * 0.75)], fill=_c((0.95, 0.95, 0.85)))
+    d.rectangle([X(L - 0.10), Y(belt * 0.9), X(L - 0.01), Y(belt * 0.72)], fill=_c((0.75, 0.05, 0.05)))
+    arr = np.asarray(im, float) / 255
+    ys = np.linspace(1.08, 0.78, arr.shape[0])[:, None]
+    arr[..., :3] *= ys[..., None]
+    return _finish(arr, w, h)
+
+
+def draw_end(name, rng):
+    """Back of a vehicle, seen end on: body, rear window, lights, plate (blank)."""
+    x, y0, w, h = CELLS[name]
+    im, d, S = _canvas(w, h)
+    W, Hc = w * S, h * S
+    spec = {"car_end": (1.8, 1.48), "van_end": (2.0, 2.05), "camper_end": (2.3, 3.0)}[name]
+    span = max(spec)
+    ppm = W / span
+    cx = W / 2
+    gy = Hc - 1
+    Y = lambda m: gy - m * ppm                        # noqa: E731
+    bw, bh = spec
+    body = (0.90, 0.90, 0.90)
+    if name == "car_end":
+        d.polygon([(cx - bw / 2 * ppm, Y(0.25)), (cx + bw / 2 * ppm, Y(0.25)), (cx + bw / 2 * ppm, Y(0.80)),
+                   (cx + bw * 0.38 * ppm, Y(bh)), (cx - bw * 0.38 * ppm, Y(bh)), (cx - bw / 2 * ppm, Y(0.80))], fill=_c(body))
+        d.polygon([(cx - bw * 0.40 * ppm, Y(0.85)), (cx + bw * 0.40 * ppm, Y(0.85)), (cx + bw * 0.34 * ppm, Y(bh - 0.06)),
+                   (cx - bw * 0.34 * ppm, Y(bh - 0.06))], fill=_c((0.10, 0.12, 0.14)))
+    else:
+        d.rectangle([cx - bw / 2 * ppm, Y(bh), cx + bw / 2 * ppm, Y(0.28)], fill=_c(body))
+        d.rectangle([cx - bw * 0.40 * ppm, Y(bh * 0.88), cx + bw * 0.40 * ppm, Y(bh * 0.62)], fill=_c((0.10, 0.12, 0.14)))
+        d.line([(cx, Y(bh)), (cx, Y(0.3))], fill=_c((0.55, 0.55, 0.55)), width=max(2, int(0.015 * ppm)))
+    for s in (-1, 1):
+        d.rectangle([cx + s * bw * 0.44 * ppm - 0.06 * ppm, Y(0.80), cx + s * bw * 0.44 * ppm + 0.06 * ppm, Y(0.55)],
+                    fill=_c((0.75, 0.05, 0.05)))
+        d.rectangle([cx + s * bw * 0.36 * ppm - 0.12 * ppm, Y(0.28), cx + s * bw * 0.36 * ppm + 0.12 * ppm, Y(0.0)],
+                    fill=_c((0.05, 0.05, 0.05)))
+    d.rectangle([cx - 0.26 * ppm, Y(0.52), cx + 0.26 * ppm, Y(0.40)], fill=_c((0.95, 0.85, 0.20)))   # UK rear plate, blank
+    arr = np.asarray(im, float) / 255
+    return _finish(arr, w, h)
+
+
+def draw_bike(name, rng):
+    x, y0, w, h = CELLS[name]
+    L, Hh = BIKES[name]
+    im, d, S = _canvas(w, h)
+    ppm = w * S / L
+    gy = h * S - 1
+    Y = lambda m: gy - m * ppm                        # noqa: E731
+    X = lambda m: m * ppm                             # noqa: E731
+    r = 0.31 if name != "bike_adv" else 0.34
+    body = (0.88, 0.88, 0.88)
+    dark = (0.07, 0.07, 0.08)
+    for wx in (r + 0.02, L - r - 0.02):
+        d.ellipse([X(wx - r), Y(2 * r), X(wx + r), Y(0)], fill=_c(dark))
+        d.ellipse([X(wx - r * 0.7), Y(r * 1.7), X(wx + r * 0.7), Y(r * 0.3)], fill=_c((0.45, 0.45, 0.47)))
+    # engine and frame
+    d.polygon([(X(0.75), Y(0.25)), (X(1.30), Y(0.25)), (X(1.40), Y(0.62)), (X(0.70), Y(0.62))], fill=_c((0.25, 0.25, 0.27)))
+    d.line([(X(L - r - 0.02), Y(r)), (X(L - 0.62), Y(Hh * 0.82))], fill=_c((0.5, 0.5, 0.5)), width=int(0.05 * ppm))
+    d.line([(X(r), Y(r)), (X(0.85), Y(0.45))], fill=_c((0.3, 0.3, 0.3)), width=int(0.05 * ppm))
+    if name == "bike_sport":                          # full fairing, tail up
+        d.polygon([(X(0.20), Y(0.82)), (X(0.75), Y(0.80)), (X(1.0), Y(0.70)), (X(1.55), Y(0.95)), (X(1.95), Y(1.08)),
+                   (X(2.0), Y(0.70)), (X(1.65), Y(0.35)), (X(1.0), Y(0.38))], fill=_c(body))
+        d.polygon([(X(1.62), Y(1.0)), (X(1.90), Y(1.12)), (X(1.80), Y(0.98))], fill=_c((0.2, 0.25, 0.3)))
+    elif name == "bike_naked":
+        d.polygon([(X(0.25), Y(0.85)), (X(0.80), Y(0.82)), (X(1.05), Y(0.95)), (X(1.45), Y(0.98)), (X(1.55), Y(0.80)),
+                   (X(1.05), Y(0.62))], fill=_c(body))
+        d.ellipse([X(1.65), Y(1.02), X(1.85), Y(0.82)], fill=_c((0.85, 0.85, 0.80)))
+    else:                                             # adventure / tourer: tall screen, panniers
+        d.polygon([(X(0.20), Y(0.95)), (X(0.85), Y(0.90)), (X(1.15), Y(1.05)), (X(1.60), Y(1.05)), (X(1.85), Y(Hh)),
+                   (X(1.95), Y(Hh - 0.05)), (X(1.90), Y(0.75)), (X(1.20), Y(0.55)), (X(0.6), Y(0.62))], fill=_c(body))
+        d.rectangle([X(0.05), Y(0.95), X(0.60), Y(0.50)], fill=_c((0.15, 0.15, 0.16) if name == "bike_adv" else body))
+    d.rectangle([X(0.55), Y(0.92), X(1.05), Y(0.84)], fill=_c(dark))    # seat
+    arr = np.asarray(im, float) / 255
+    return _finish(arr, w, h)
+
+
+def _triskelion(d, cx, cy, r, col, gold):
+    """Three bent armoured legs around a centre, running the same way (the Manx flag's emblem)."""
+    for k in range(3):
+        a = math.radians(90 + 120 * k)
+        thigh = (cx + r * math.cos(a), cy - r * math.sin(a))
+        b = a - math.radians(80)
+        knee = thigh
+        foot = (knee[0] + 0.8 * r * math.cos(b), knee[1] - 0.8 * r * math.sin(b))
+        wdt = max(2, int(r * 0.34))
+        d.line([(cx, cy), knee], fill=col, width=wdt)
+        d.line([knee, foot], fill=col, width=wdt)
+        c_ = b - math.radians(70)
+        toe = (foot[0] + 0.32 * r * math.cos(c_), foot[1] - 0.32 * r * math.sin(c_))
+        d.line([foot, toe], fill=col, width=wdt)
+        d.ellipse([knee[0] - wdt * 0.6, knee[1] - wdt * 0.6, knee[0] + wdt * 0.6, knee[1] + wdt * 0.6], fill=gold)
+    d.ellipse([cx - r * 0.18, cy - r * 0.18, cx + r * 0.18, cy + r * 0.18], fill=col)
+
+
+def draw_flag(name, rng):
+    x, y0, w, h = CELLS[name]
+    im, d, S = _canvas(w, h)
+    W, Hc = w * S, h * S
+    if name == "flag_manx":
+        d.rectangle([0, 0, W, Hc], fill=_c((0.80, 0.07, 0.10)))
+        _triskelion(d, W / 2, Hc / 2, Hc * 0.30, _c((0.97, 0.97, 0.95)), _c((0.95, 0.78, 0.20)))
+    elif name == "flag_union":
+        blue, red, white = _c((0.0, 0.14, 0.42)), _c((0.80, 0.07, 0.15)), _c((1, 1, 1))
+        d.rectangle([0, 0, W, Hc], fill=blue)
+        t = Hc / 5
+        d.line([(0, 0), (W, Hc)], fill=white, width=int(t))
+        d.line([(0, Hc), (W, 0)], fill=white, width=int(t))
+        d.line([(0, 0), (W, Hc)], fill=red, width=int(t / 3))
+        d.line([(0, Hc), (W, 0)], fill=red, width=int(t / 3))
+        d.rectangle([W / 2 - t * 0.85, 0, W / 2 + t * 0.85, Hc], fill=white)
+        d.rectangle([0, Hc / 2 - t * 0.85, W, Hc / 2 + t * 0.85], fill=white)
+        d.rectangle([W / 2 - t / 2, 0, W / 2 + t / 2, Hc], fill=red)
+        d.rectangle([0, Hc / 2 - t / 2, W, Hc / 2 + t / 2], fill=red)
+    elif name == "flag_ireland":
+        for k, c in enumerate(((0.0, 0.60, 0.29), (1, 1, 1), (1.0, 0.53, 0.24))):
+            d.rectangle([W * k / 3, 0, W * (k + 1) / 3, Hc], fill=_c(c))
+    else:
+        n = 8
+        for i in range(n):
+            for j in range(4):
+                c = (0.05, 0.05, 0.05) if (i + j) % 2 else (0.97, 0.97, 0.97)
+                d.rectangle([W * i / n, Hc * j / 4, W * (i + 1) / n, Hc * (j + 1) / 4], fill=_c(c))
+    arr = np.asarray(im, float) / 255
+    xs = np.arange(arr.shape[1]) / arr.shape[1]
+    wave = 0.88 + 0.14 * np.sin(xs * 2 * np.pi * 1.6 + 0.5)
+    arr[..., :3] *= wave[None, :, None]
+    return _finish(arr, w, h)
+
+
+def draw_sheep(k, rng):
+    x, y0, w, h = CELLS[f"sheep{k}"]
+    im, d, S = _canvas(w, h)
+    W, Hc = w * S, h * S
+    ppm = W / 1.5
+    gy = Hc - 1
+    Y = lambda m: gy - m * ppm                        # noqa: E731
+    X = lambda m: m * ppm                             # noqa: E731
+    loaghtan = k >= 4
+    fleece = (0.48, 0.33, 0.22) if loaghtan else _vary((0.86, 0.84, 0.76), rng, 0.05)
+    face = (0.30, 0.20, 0.13) if loaghtan else ((0.10, 0.09, 0.08) if k % 2 else (0.90, 0.88, 0.82))
+    grazing = k in (1, 3, 5)
+    for lx in (0.34, 0.46, 0.98, 1.08):
+        d.rectangle([X(lx), Y(0.34), X(lx + 0.07), Y(0.0)], fill=_c((0.14, 0.11, 0.09)))
+    d.ellipse([X(0.15), Y(0.68), X(1.22), Y(0.24)], fill=_c(fleece))
+    if grazing:
+        d.polygon([(X(1.05), Y(0.60)), (X(1.20), Y(0.55)), (X(1.32), Y(0.16)), (X(1.18), Y(0.14))], fill=_c(fleece))
+        d.ellipse([X(1.16), Y(0.26), X(1.40), Y(0.04)], fill=_c(face))
+    else:
+        d.ellipse([X(1.08), Y(0.72), X(1.40), Y(0.46)], fill=_c(face))
+        d.ellipse([X(1.10), Y(0.72), X(1.18), Y(0.64)], fill=_c(face))
+    if loaghtan:                                      # horns
+        hy = (0.26, 0.04) if grazing else (0.72, 0.46)
+        d.arc([X(1.10), Y(hy[0] + 0.05), X(1.30), Y(hy[1] + 0.05)], 150, 390, fill=_c((0.78, 0.70, 0.55)), width=int(0.04 * ppm))
+    arr = np.asarray(im, float) / 255
+    ys = np.linspace(1.08, 0.82, arr.shape[0])[:, None]
+    arr[..., :3] *= ys[..., None] * (1 + 0.05 * rng.standard_normal(arr.shape[:2]))[..., None]
+    return _finish(arr, w, h)
+
+
+def draw_tent(name, rng):
+    x, y0, w, h = CELLS[name]
+    im, d, S = _canvas(w, h)
+    W, Hc = w * S, h * S
+    fabric = (0.90, 0.90, 0.90)
+    if name == "tent_dome":
+        d.chord([0.03 * W, 0.08 * Hc, 0.97 * W, 1.9 * Hc], 180, 360, fill=_c(fabric))
+        d.chord([0.36 * W, 0.40 * Hc, 0.64 * W, 1.6 * Hc], 180, 360, fill=_c((0.55, 0.55, 0.55)))
+        d.line([(0.5 * W, 0.08 * Hc), (0.5 * W, Hc)], fill=_c((0.7, 0.7, 0.7)), width=S * 2)
+    else:                                             # bell tent: canvas cone on a short wall
+        d.polygon([(0.5 * W, 0.02 * Hc), (0.97 * W, 0.70 * Hc), (0.97 * W, Hc), (0.03 * W, Hc), (0.03 * W, 0.70 * Hc)],
+                  fill=_c(fabric))
+        d.polygon([(0.5 * W, 0.45 * Hc), (0.62 * W, Hc), (0.38 * W, Hc)], fill=_c((0.45, 0.42, 0.38)))
+    arr = np.asarray(im, float) / 255
+    ys = np.linspace(1.06, 0.80, arr.shape[0])[:, None]
+    arr[..., :3] *= ys[..., None]
+    return _finish(arr, w, h)
+
+
+def draw_bunting(rng):
+    x, y0, w, h = CELLS["bunting"]
+    im, d, S = _canvas(w, h)
+    W, Hc = w * S, h * S
+    n = 12
+    cols = [(0.80, 0.07, 0.10), (0.97, 0.97, 0.95), (0.95, 0.75, 0.10), (0.10, 0.30, 0.70), (0.10, 0.55, 0.25)]
+    sag = lambda u: 0.10 * Hc + 0.18 * Hc * math.sin(math.pi * u)    # noqa: E731
+    d.line([(i, sag(i / W)) for i in range(0, W, 8)], fill=_c((0.85, 0.85, 0.85)), width=S * 2)
+    for k in range(n):
+        u0, u1 = (k + 0.1) / n, (k + 0.9) / n
+        um = (u0 + u1) / 2
+        d.polygon([(u0 * W, sag(u0)), (u1 * W, sag(u1)), (um * W, sag(um) + 0.62 * Hc)], fill=_c(cols[k % len(cols)]))
+    return _finish(np.asarray(im, float) / 255, w, h)
+
+
+def atlas(seed=7) -> np.ndarray:
+    """The whole `crowd` atlas, RGBA floats 0..1 (2048 x 2048)."""
+    rng = np.random.default_rng(seed)
+    out = np.zeros((AH, AW, 4))
+
+    def put(name, img):
+        x, y, w, h = CELLS[name]
+        out[y:y + h, x:x + w] = img
+
+    for i in range(96):
+        kind = ("seated" if i in SEATED else "kid" if i in KIDS else "marshal" if i in MARSHALS else
+                "flag" if i in FLAG_WAVERS else "standing")
+        put(f"p{i}", draw_person(rng, kind, back=i in BACKS))
+    for n in VEHICLES:
+        put(n, draw_vehicle(n, rng))
+    for n in ("car_end", "van_end", "camper_end"):
+        put(n, draw_end(n, rng))
+    for n in BIKES:
+        put(n, draw_bike(n, rng))
+    for n in ("flag_manx", "flag_union", "flag_ireland", "flag_chequered"):
+        put(n, draw_flag(n, rng))
+    for k in range(6):
+        put(f"sheep{k}", draw_sheep(k, rng))
+    for n in ("tent_dome", "tent_bell"):
+        put(n, draw_tent(n, rng))
+    put("bunting", draw_bunting(rng))
+    x, y, w, h = CELLS["pole"]
+    out[y:y + h, x:x + w] = np.dstack([np.full((h, w, 3), 0.78), np.ones((h, w))])
+    for n in ("roof", "white"):
+        x, y, w, h = CELLS[n]
+        out[y:y + h, x:x + w] = np.dstack([np.full((h, w, 3), 0.88), np.ones((h, w))])
+    return out
+
+
+# ----------------------------------------------------------------------------- geometry
+def card(mesh, P, base, right, w, h, cell, tint=None, up=None, lift=0.0):
+    """Double-sided quad: bottom-middle at base, width along `right` (unit 2-vector or 3-vector)."""
+    r = np.array([right[0], right[1], 0.0]) if len(right) == 2 else np.asarray(right, float)
+    u = np.array([0.0, 0.0, 1.0]) if up is None else np.asarray(up, float)
+    b = np.asarray(base, float) + np.array([0, 0, lift])
+    a0, a1 = b - r * w / 2, b + r * w / 2
+    pts = [P(*a0), P(*a1), P(*(a1 + u * h)), P(*(a0 + u * h))]
+    u0, v0, u1, v1 = rect_uv(cell)
+    uv = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+    n = np.cross(r, u)
+    mesh.face(pts, n, uv, tint)
+    mesh.face(pts, -n, uv, tint)
+    return 4
+
+
+def flat(mesh, P, corners, cell, tint=None):
+    """Horizontal quad (roof), double-sided."""
+    pts = [P(*c) for c in corners]
+    u0, v0, u1, v1 = rect_uv(cell, pad=3)
+    uv = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+    mesh.face(pts, np.array([0, 0, 1.0]), uv, tint)
+    mesh.face(pts, np.array([0, 0, -1.0]), uv, tint)
+
+
+BODY_TINTS = [(0.95, 0.95, 0.95), (0.20, 0.20, 0.22), (0.62, 0.63, 0.66), (0.40, 0.42, 0.45), (0.70, 0.12, 0.10),
+              (0.15, 0.25, 0.50), (0.85, 0.85, 0.88), (0.10, 0.10, 0.11), (0.30, 0.38, 0.30), (0.55, 0.50, 0.45)]
+BIKE_TINTS = [(0.85, 0.10, 0.10), (0.10, 0.10, 0.11), (0.95, 0.95, 0.95), (0.15, 0.30, 0.75), (0.95, 0.55, 0.05),
+              (0.20, 0.55, 0.20), (0.60, 0.62, 0.65)]
+TENT_TINTS = [(0.20, 0.45, 0.25), (0.15, 0.30, 0.60), (0.85, 0.50, 0.10), (0.70, 0.12, 0.10), (0.55, 0.55, 0.50),
+              (0.30, 0.35, 0.30), (0.95, 0.90, 0.75)]
+
+
+def vehicle(mesh, P, x, y, z, fwd, name, tint):
+    """A parked vehicle: cut-out profile on both sides, cut-out ends, flat roof. fwd: unit 2-vector."""
+    L, Wd, Hh = VEHICLES[name]
+    _, _, cw, ch = CELLS[name]
+    hc = L * ch / cw                                  # the side cell's height in metres
+    f = np.array([fwd[0], fwd[1], 0.0])
+    s = np.array([-fwd[1], fwd[0], 0.0])
+    c = np.array([x, y, z])
+    for k in (-1, 1):
+        base = c + s * k * Wd / 2
+        card(mesh, P, base, f, L, hc, name, tint)
+    endc = END_CELL[name]
+    span = {"car_end": 1.8, "van_end": 2.0, "camper_end": 2.3}[endc] if endc != "camper_end" else 3.0
+    for k in (-1, 1):
+        base = c + f * k * (L / 2 - 0.03)
+        card(mesh, P, base, s, span, span, endc, tint)
+    if name in ("van", "camper", "motorhome"):
+        zz = z + Hh - 0.02
+        flat(mesh, P, [c + f * (-L / 2 + 1.2) - s * Wd / 2 + [0, 0, Hh - 0.02], c + f * (L / 2 - 0.05) - s * Wd / 2 + [0, 0, Hh - 0.02],
+                       c + f * (L / 2 - 0.05) + s * Wd / 2 + [0, 0, Hh - 0.02], c + f * (-L / 2 + 1.2) + s * Wd / 2 + [0, 0, Hh - 0.02]],
+             "roof", tint)
+        del zz
+    else:
+        rz = Hh - 0.03
+        flat(mesh, P, [c + f * (-0.2) - s * Wd * 0.4 + [0, 0, rz], c + f * 0.8 - s * Wd * 0.4 + [0, 0, rz],
+                       c + f * 0.8 + s * Wd * 0.4 + [0, 0, rz], c + f * (-0.2) + s * Wd * 0.4 + [0, 0, rz]], "roof", tint)
+    return 12 + 4
+
+
+# ----------------------------------------------------------------------------- placement
+def _ranges(rows, s, key, default):
+    for r in rows or []:
+        if r["from"] <= s < r["to"]:
+            return r[key]
+    return default
+
+
+class Life:
+    def __init__(self, dr, cfg_path: Path):
+        self.d = dr
+        self.sc = dr.sc
+        self.c = yaml.safe_load(cfg_path.read_text()) if cfg_path.exists() else {}
+        self.rng = np.random.default_rng(int(self.c.get("seed", 2026)))
+        self.groups = []                    # (what, station, side, count, source, note)
+        self.spot_rows = []
+        self.people = 0
+        self.dbg = {}
+        self.taken = np.zeros((dr.n, 2), bool)        # stations already given a spot crowd
+
+    def mesh(self, kind, x, y):
+        return self.d.lay.mesh(kind, MAT, x, y)
+
+    # .............................................................. helpers
+    def pos(self, i, col, beyond, along=0.0):
+        sc = self.sc
+        side = 1.0 if col == 0 else -1.0
+        o = side * (sc.half[i] + beyond)
+        t = np.array([sc.te[i], sc.tn[i]])
+        x = sc.pe[i] + sc.le[i] * o + t[0] * along
+        y = sc.pn[i] + sc.ln[i] * o + t[1] * along
+        f = -side * np.array([sc.le[i], sc.ln[i]])     # facing the road
+        return x, y, float(self.d.surface(np.array([x]), np.array([y]))[0]), t, f
+
+    def free(self, x, y, r):
+        return self.d.clear_of_buildings(x, y, r)
+
+    def person(self, x, y, z, f, t, cells, scale=(0.93, 1.06)):
+        """One person card facing the road, turned towards oncoming cars so it never shows edge-on."""
+        rr = self.rng
+        turn = math.radians(self.c.get("people", {}).get("turn_to_traffic_deg", 35) + rr.uniform(-20, 20))
+        # facing f; rotate towards -t (where the cars come from)
+        face = f * math.cos(turn) - t * math.sin(turn)
+        right = np.array([face[1], -face[0]])
+        k = int(rr.choice(cells))
+        s = rr.uniform(*scale)
+        card(self.mesh("Crowds", x, y), self.d.P, (x, y, z - 0.03), right, 1.0 * s, 2.0 * s, f"p{k}")
+        self.people += 1
+
+    def crowd_line(self, idx, col, per10, rows, kind, mix):
+        """Spectators along stations idx on one side: rows behind the boundary, density per 10 m."""
+        d, sc, c = self.d, self.sc, self.c
+        pk = (c.get("kinds") or {}).get(kind, {})
+        setback = pk.get("setback_m", 1.0)
+        row_m = pk.get("row_m", 0.9)
+        n0 = self.people
+        for j in idx:
+            if sc.pit_rows[j]:
+                continue
+            # junction mouths: people stand either side of the side road (free() refuses the side road)
+            lam = per10 * d.step / 10.0
+            n = self.rng.poisson(lam)
+            pav = bool(sc.pav[j, col])
+            pw = float(sc.c.get("pavement_width_m", 1.8))
+            for _ in range(n):
+                r = min(int(self.rng.exponential(rows / 2.2)), rows - 1)
+                along = self.rng.uniform(-d.step / 2, d.step / 2)
+                # behind the wall or hedge, nearer rows first if the spot is taken by a building; on a
+                # pavement (closed road, crowd barriers at the kerb) people stand on the pavement itself
+                tries = [d.boundary(j, col) + setback + k * row_m + self.rng.uniform(-0.25, 0.35) for k in range(r, -1, -1)]
+                if pav:
+                    tries.append(self.rng.uniform(min(1.0, pw - 0.4), max(1.1, pw - 0.2)))
+                for beyond in tries:
+                    x, y, z, t, f = self.pos(j, col, beyond, along)
+                    if self.free(x, y, 0.4):
+                        self.person(x, y, z, f, t, mix)
+                        break
+                else:
+                    self.dbg["no_room"] = self.dbg.get("no_room", 0) + 1
+        return self.people - n0
+
+    def mix(self, kind):
+        m = (self.c.get("kinds") or {}).get(kind, {})
+        seated = m.get("seated_share", 0.15)
+        out = STANDING * 3 + BACKS
+        out += SEATED * max(0, int(round(seated * 10)))
+        out += KIDS
+        out += FLAG_WAVERS if m.get("flags", True) else []
+        return out
+
+    # .............................................................. spots
+    def spots(self, out: Path):
+        d, sc, c = self.d, self.sc, self.c
+        path = getattr(sc, "work", sc.root) / "data/viewing_spots.csv"
+        if not path.exists():
+            return
+        lm = getattr(sc, "landmarks", None)
+        scale = float(c.get("density_scale", 1.0))
+        for r in csv.DictReader(path.open()):
+            i = d.idx(float(r["station_m"]))
+            m_ = float(d.to_new(np.array([float(r["station_m"])]))[0]) if d.to_new is not None else float(r["station_m"])
+            if i is None or abs(float(d.data_station()[i]) - m_) > 50:      # not in this section
+                continue
+            note = ""
+            if r.get("building") and lm is not None:
+                hits = lm._match_buildings({"building": r["building"]})
+                if hits:
+                    g = sc._bpolys[hits[0]].centroid
+                    k_, o_, _ = d.surface.station_offset(np.array([g.x]), np.array([g.y]))
+                    i = int(k_[0])
+                    note = f"centred on mapped building {r['building']}"
+                else:
+                    note = f"building {r['building']} not found; station used"
+            half = int(float(r["length_m"]) / 2 / d.step)
+            run = np.arange(max(0, i - half), min(d.n, i + half + 1))
+            cols = (0, 1) if r["side"] == "B" else ((0,) if r["side"] == "L" else (1,))
+            per10 = float(r["people_per_10m"]) * scale
+            rows = int(r.get("rows") or 2)
+            kind = r["kind"]
+            total = 0
+            for col in cols:
+                p = per10                                   # people_per_10m is per side
+                if kind == "seats":
+                    total += self.stand(run, col, p, rows)
+                elif kind in ("car_park", "campsite"):
+                    total += self.crowd_line(run, col, p * 0.6, rows, "field", self.mix("field"))
+                    self.vehicles_area(run, col, kind)
+                else:
+                    total += self.crowd_line(run, col, p, rows, kind, self.mix(kind))
+                if kind in ("pub", "campsite", "car_park", "seats", "bank"):
+                    self.flags(run, col, kind)
+                if kind == "pub":
+                    self.bunting(run, col)
+                self.taken[run, col] = True
+            self.spot_rows.append(dict(name=r["name"], station_m=round(float(sc.st[i]), 1), data_station_m=r["station_m"],
+                                       side=r["side"], length_m=r["length_m"], density=r["density"], kind=kind,
+                                       people=total, notes=note))
+        with (out / "crowd_spots.csv").open("w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=["name", "station_m", "data_station_m", "side", "length_m", "density", "kind",
+                                              "people", "notes"])
+            w.writeheader()
+            w.writerows(self.spot_rows)
+
+    def stand(self, run, col, per10, rows):
+        """Temporary scaffold grandstand (Braddan, the Creg): timber tiers rising away from the road, a
+        seated crowd on them."""
+        import street_furniture as sf
+        d, sc = self.d, self.sc
+        pk = (self.c.get("kinds") or {}).get("seats", {})
+        tier_d, tier_h = pk.get("tier_depth_m", 0.85), pk.get("tier_rise_m", 0.42)
+        seg = max(1, int(round(pk.get("segment_m", 5.0) / d.step)))
+        n0 = self.people
+        for a in range(0, len(run) - seg, seg):
+            j = int(run[a + seg // 2])
+            if sc.pit_rows[j] or d.block[j, col]:
+                continue
+            x0, y0, z0, t, f = self.pos(j, col, d.boundary(j, col) + pk.get("setback_m", 2.0))
+            ok = all(self.free(*self.pos(j, col, d.boundary(j, col) + 2.0 + k * tier_d)[:2], 1.0) for k in (0, rows - 1))
+            if not ok:
+                continue
+            hd = math.atan2(t[1], t[0])
+            side = 1.0 if col == 0 else -1.0
+            for k in range(rows):
+                x, y, z, _, _ = self.pos(j, col, d.boundary(j, col) + 2.0 + (k + 0.5) * tier_d)
+                sf._abox(d.lay, "Spectators", "pole_wood", x, y, z0 - 0.2, d.P, seg * d.step - 0.05, tier_d, 0.2 + (k + 1) * tier_h, hd)
+                lam = per10 * seg * d.step / 10.0 / rows * 1.4
+                for _ in range(self.rng.poisson(lam)):
+                    al = self.rng.uniform(-seg * d.step / 2 + 0.4, seg * d.step / 2 - 0.4)
+                    px, py = x + t[0] * al - side * sc.le[j] * 0.1, y + t[1] * al - side * sc.ln[j] * 0.1
+                    self.person(px, py, z0 + (k + 1) * tier_h - 0.35, f, t, SEATED + STANDING[:12], scale=(0.95, 1.03))
+        return self.people - n0
+
+    def vehicles_area(self, run, col, kind):
+        """Car park or campsite in the field behind the boundary: rows of cars and bikes, or tents and vans."""
+        d, sc, c = self.d, self.sc, self.c
+        v = (c.get("kinds") or {}).get(kind, {})
+        depth = v.get("depth_m", 40.0)
+        start = v.get("start_m", 6.0)
+        row_gap = v.get("row_gap_m", 6.5)
+        rr = self.rng
+        placed = 0
+        stride = max(1, int(round(v.get("spacing_m", 3.0) / d.step)))
+        for b in np.arange(start, start + depth, row_gap):
+            for a in range(0, len(run), stride):
+                j = int(run[a])
+                if rr.random() > v.get("fill", 0.6):
+                    continue
+                beyond = d.boundary(j, col) + b + rr.uniform(-0.8, 0.8)
+                x, y, z, t, f = self.pos(j, col, beyond, rr.uniform(-0.5, 0.5))
+                if not self.free(x, y, 3.0):
+                    continue
+                u = rr.random()
+                if kind == "campsite":
+                    if u < v.get("tent_share", 0.55):
+                        self.tent(x, y, z, rr)
+                    elif u < v.get("tent_share", 0.55) + v.get("camper_share", 0.25):
+                        self.parked(x, y, z, t, f, rr.choice(["camper", "motorhome", "van"]), "Crowds")
+                    else:
+                        self.bikes(x, y, z, t, f, int(rr.integers(1, 4)))
+                else:
+                    if u < v.get("bike_share", 0.4):
+                        self.bikes(x, y, z, t, f, int(rr.integers(2, 6)))
+                    else:
+                        self.parked(x, y, z, t, f, rr.choice(["saloon", "hatch", "estate", "suv", "suv", "van", "camper"]), "Parked")
+                placed += 1
+        self.groups.append((kind, round(float(d.data_station()[run[0]]), 1), "L" if col == 0 else "R", placed, "rule", ""))
+
+    def parked(self, x, y, z, t, f, name, kind="Parked", fwd=None):
+        rr = self.rng
+        if fwd is None:
+            ang = rr.choice([0.0, math.pi / 2, -math.pi / 2, math.pi]) + rr.uniform(-0.15, 0.15)
+            fwd = t * math.cos(ang) + f * math.sin(ang)
+        fwd = fwd / np.linalg.norm(fwd)
+        tint = BODY_TINTS[int(rr.integers(len(BODY_TINTS)))]
+        if name in ("camper", "motorhome"):
+            tint = tuple(min(1.0, 0.25 + 0.75 * c_) for c_ in tint) if rr.random() < 0.3 else (0.95, 0.95, 0.94)
+        L, Wd, _ = VEHICLES[name]
+        zs = [float(self.d.surface(np.array([x + fwd[0] * k * L / 2]), np.array([y + fwd[1] * k * L / 2]))[0]) for k in (-1, 1)]
+        vehicle(self.mesh(kind, x, y), self.d.P, x, y, min(zs + [z]) - 0.04, fwd, name, tint)
+
+    def bikes(self, x, y, z, t, f, n):
+        rr = self.rng
+        ang = rr.uniform(0.9, 1.4)                    # parked side by side, nose to the fence
+        fwd = t * math.cos(ang) + f * math.sin(ang)
+        side = np.array([-fwd[1], fwd[0]])
+        for k in range(n):
+            nm = list(BIKES)[int(rr.integers(len(BIKES)))]
+            L, Hh = BIKES[nm]
+            px, py = x + side[0] * (k - n / 2) * 0.95, y + side[1] * (k - n / 2) * 0.95
+            pz = float(self.d.surface(np.array([px]), np.array([py]))[0])
+            lean = np.array([side[0] * 0.18, side[1] * 0.18, 1.0])
+            lean /= np.linalg.norm(lean)
+            _, _, cw, ch = CELLS[nm]
+            card(self.mesh("Parked", px, py), self.d.P, (px, py, pz - 0.03), fwd, L, L * ch / cw, nm,
+                 BIKE_TINTS[int(rr.integers(len(BIKE_TINTS)))], up=lean)
+
+    def tent(self, x, y, z, rr):
+        tint = TENT_TINTS[int(rr.integers(len(TENT_TINTS)))]
+        bell = rr.random() < 0.2
+        nm = "tent_bell" if bell else "tent_dome"
+        w, h = (4.0, 3.0) if bell else (rr.uniform(2.4, 3.4), 0.0)
+        if not bell:
+            h = w * CELLS[nm][3] / CELLS[nm][2]
+        a0 = rr.uniform(0, math.pi)
+        for k in range(2 if not bell else 3):
+            a = a0 + k * math.pi / (2 if not bell else 3)
+            card(self.mesh("Crowds", x, y), self.d.P, (x, y, z - 0.05), np.array([math.cos(a), math.sin(a)]),
+                 w * (1.0 if k == 0 else 0.8 if not bell else 1.0), h, nm, tint if not bell else (0.93, 0.90, 0.82))
+
+    def flagpole(self, x, y, z, rr, which=None):
+        nm = which or rr.choice(["flag_manx"] * 5 + ["flag_union", "flag_ireland", "flag_chequered"])
+        h = rr.uniform(3.5, 5.5)
+        m = self.mesh("Crowds", x, y)
+        for a in (0.0, math.pi / 2):
+            card(m, self.d.P, (x, y, z - 0.1), np.array([math.cos(a), math.sin(a)]), 0.06, h + 0.1, "pole")
+        a = rr.uniform(0, 2 * math.pi)
+        r = np.array([math.cos(a), math.sin(a)])
+        card(m, self.d.P, (x + r[0] * 0.75, y + r[1] * 0.75, z + h - 0.85), r, 1.5, 0.75, nm)
+
+    def flags(self, run, col, kind):
+        d, rr = self.d, self.rng
+        every = float((self.c.get("flags") or {}).get("every_m", {}).get(kind, 45.0))
+        for a in range(int(rr.integers(0, max(1, int(every / d.step)))), len(run), max(1, int(every / d.step))):
+            j = int(run[a])
+            if d.block[j, col] or self.sc.pit_rows[j]:
+                continue
+            x, y, z, t, f = self.pos(j, col, d.boundary(j, col) + rr.uniform(2.5, 6.0))
+            if self.free(x, y, 1.0):
+                self.flagpole(x, y, z, rr)
+
+    def bunting(self, run, col):
+        d = self.d
+        seg = max(1, int(4.0 / d.step))
+        for a in range(0, len(run) - seg, seg):
+            j0, j1 = int(run[a]), int(run[a + seg])
+            if d.block[j0, col] or d.block[j1, col]:
+                continue
+            x0, y0, z0, _, _ = self.pos(j0, col, d.boundary(j0, col) + 0.6)
+            x1, y1, z1, _, _ = self.pos(j1, col, d.boundary(j1, col) + 0.6)
+            r = np.array([x1 - x0, y1 - y0])
+            L = float(np.linalg.norm(r))
+            if L < 1:
+                continue
+            card(self.mesh("Crowds", x0, y0), d.P, ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2 + 2.1), r / L, L, L / 8, "bunting")
+
+    # .............................................................. background crowds
+    def background(self):
+        d, sc, c = self.d, self.sc, self.c
+        b = c.get("background") or {}
+        if not b.get("enabled", True):
+            return
+        ds = d.data_station()
+        rr = self.rng
+        clump = int(round(b.get("clump_m", 60) / d.step))
+        n0 = self.people
+        for col in (0, 1):
+            for a in range(0, d.n, clump):
+                seg = np.arange(a, min(d.n, a + clump))
+                seg = seg[~self.taken[seg, col]]
+                if not len(seg):
+                    continue
+                j = int(seg[len(seg) // 2])
+                if d.mountain[j]:
+                    base = b.get("mountain", 0.12)
+                elif d.town[j, col]:
+                    base = b.get("town", 0.8)
+                elif d.village[j, col]:
+                    base = b.get("village", 1.2)
+                else:
+                    base = b.get("rural", 0.3)
+                base *= _ranges(b.get("stretch_scale"), float(ds[j]), "scale", 1.0)
+                # clumped: most 60 m stretches empty, a few with a group
+                lam = base * len(seg) * d.step / 10.0
+                if rr.random() > b.get("clump_share", 0.45):
+                    continue
+                n = rr.poisson(lam / b.get("clump_share", 0.45))
+                if n == 0:
+                    continue
+                k = int(rr.choice(seg))
+                if sc.pit_rows[k] or d.block[k, col]:
+                    continue
+                mix = self.mix("field")
+                for _ in range(n):
+                    kk = int(np.clip(k + rr.integers(-3, 4), 0, d.n - 1))
+                    x, y, z, t, f = self.pos(kk, col, d.boundary(kk, col) + rr.uniform(0.8, 2.6), rr.uniform(-1, 1))
+                    if self.free(x, y, 0.4):
+                        self.person(x, y, z, f, t, mix)
+                if n >= b.get("chairs_from", 4) and rr.random() < 0.3:
+                    x, y, z, t, f = self.pos(k, col, d.boundary(k, col) + 5.0)
+                    if self.free(x, y, 3.0):
+                        self.parked(x, y, z, t, f, rr.choice(["saloon", "hatch", "estate", "van"]))
+        self.groups.append(("background", 0.0, "B", self.people - n0, "rule", "groups along the whole lap"))
+
+    # .............................................................. marshals
+    def marshals(self):
+        d, rr = self.d, self.rng
+        m = self.c.get("marshals") or {}
+        n0 = self.people
+        for (x, y, z, t, f) in getattr(d, "marshal_spots", []):
+            for k in range(int(m.get("per_post", 2))):
+                px, py = x + t[0] * (k * 1.2 - 0.6) - f[0] * 0.3, y + t[1] * (k * 1.2 - 0.6) - f[1] * 0.3
+                pz = float(d.surface(np.array([px]), np.array([py]))[0])
+                self.person(px, py, pz, f, t, MARSHALS)
+        every = int(round(float(m.get("every_m", 320)) / d.step))
+        for col in (0, 1):
+            off = int(rr.integers(0, every))
+            for j in range(off + col * every // 2, d.n, every):
+                if d.block[j, col] or self.sc.pit_rows[j]:
+                    continue
+                x, y, z, t, f = self.pos(j, col, d.boundary(j, col) + 0.8)
+                if self.free(x, y, 0.6):
+                    self.person(x, y, z, f, t, MARSHALS)
+        self.groups.append(("marshals", 0.0, "B", self.people - n0, "rule", "at posts and every ~320 m"))
+
+    # .............................................................. everyday life
+    def house_cars(self):
+        d, rr = self.d, self.rng
+        h = self.c.get("house_cars") or {}
+        n = 0
+        for (i, col, depth) in getattr(d, "drives", []):
+            if rr.random() > h.get("share", 0.65):
+                continue
+            x, y, z, t, f = self.pos(i, col, d.boundary(i, col) + depth + 3.1)
+            if not self.free(x, y, 2.4):
+                continue
+            self.parked(x, y, z, t, f, rr.choice(["saloon", "hatch", "hatch", "estate", "suv", "suv", "van"]), fwd=-f)
+            n += 1
+        self.groups.append(("house_car", 0.0, "B", n, "rule", "on mapped-house drives"))
+
+    def sheep(self):
+        d, sc, rr = self.d, self.sc, self.rng
+        s = self.c.get("sheep") or {}
+        if not s.get("enabled", True):
+            return
+        ds = d.data_station()
+        every = int(round(float(s.get("group_every_m", 140)) / d.step))
+        n = 0
+        for col in (0, 1):
+            for j in range(int(rr.integers(0, every)), d.n, every):
+                if not d.mountain[j] or rr.random() > s.get("share", 0.6):
+                    continue
+                if any(a <= ds[j] < b for a, b in s.get("skip", [])):
+                    continue
+                cx, cy, _, t, f = self.pos(j, col, rr.uniform(*s.get("from_edge_m", [18, 160])))
+                if not self.free(cx, cy, 6.0):
+                    continue
+                for _ in range(int(rr.integers(*s.get("group_size", [2, 9])))):
+                    x, y = cx + rr.normal(0, 5), cy + rr.normal(0, 5)
+                    if not self.free(x, y, 1.0):
+                        continue
+                    z = float(d.surface(np.array([x]), np.array([y]))[0])
+                    a = rr.uniform(0, 2 * math.pi)
+                    r = np.array([math.cos(a), math.sin(a)])
+                    k = int(rr.choice([0, 1, 2, 3, 0, 1, 2, 3, 4, 5]))
+                    m = self.mesh("Livestock", x, y)
+                    card(m, d.P, (x, y, z - 0.04), r, 1.5, 0.75, f"sheep{k}")
+                    card(m, d.P, (x, y, z - 0.04), np.array([-r[1], r[0]]), 0.55, 0.75, f"sheep{k}")
+                    n += 1
+        self.groups.append(("sheep", 0.0, "B", n, "rule", "open Mountain, both sides"))
+
+    # .............................................................. run
+    def build(self, out: Path, race_day: bool):
+        if not self.c.get("enabled", True):
+            return {}
+        if race_day:
+            self.spots(out)
+            self.background()
+            self.marshals()
+        self.house_cars()
+        self.sheep()
+        with (out / "life_items.csv").open("w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["what", "station_m", "side", "count", "source", "notes"])
+            w.writerows(self.groups)
+        return {"people": self.people, "spots": len(self.spot_rows), "no_room": self.dbg.get("no_room", 0),
+                **{g: sum(r[3] for r in self.groups if r[0] == g) for g in ("house_car", "sheep", "car_park", "campsite")}}

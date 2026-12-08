@@ -51,3 +51,11 @@ things to hide if the frame rate is short: Wires, TreesNear, FarHedges, FarBuild
 
 Collision: 2.04 M triangles collide (v11: 3.29 M); predicted `.cbash` 123 MB by proportion to v11's
 199 MB. `config/track.yaml`, `collision`.
+
+## v13 crowds (8 Dec 2026)
+
+`pipeline/crowds.py` (`docs/crowds.md`): 38,300 people, 4,200 parked cars, vans and bikes, 840 campsite
+items, 560 sheep, all on one cut-out atlas, so each 100 m chunk is one object per kind (Crowds High,
+Parked Medium, Livestock High). Measured on the full lap build: worst view at Full 693,000 triangles /
+1,081 objects at 2.0 km (v12: 685,000 / 1,075). First things to hide if the frame rate is short:
+`density_scale` in `config/crowds.yaml`, or raise Crowds to `full` in `performance.detail`.

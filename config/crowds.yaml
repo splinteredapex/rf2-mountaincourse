@@ -1,0 +1,61 @@
+# Race-day life (pipeline/crowds.py): spectators, marshals, flags, car parks, campsites, cars on drives,
+# sheep on the Mountain. Where the crowds are and how dense comes from data/viewing_spots.csv (published
+# viewing spots with sources); this file holds the knobs. Every placement is ESTIMATED: the right kind
+# of thing at a published spot, not a surveyed position. build/lap/crowd_spots.csv lists each spot with
+# its build station and head count; build/lap/life_items.csv every group.
+#
+# Performance: one cut-out atlas (material `crowd`), so each 100 m chunk is one object per kind:
+#   Crowds (people, flags, tents, bunting)  High detail up, drawn to 450 m
+#   Parked (cars, vans, motorbikes)         Medium up, 400 m
+#   Livestock (sheep)                       High up, 500 m
+# (config/track.yaml performance.detail and draw_m). Nothing here collides.
+enabled: true
+seed: 2026
+density_scale: 1.0            # one knob for every spot's people_per_10m (0.5 = half the crowds)
+
+people:
+  turn_to_traffic_deg: 35     # cards face the road, turned this far towards oncoming cars (never edge-on)
+
+# How each kind of spot in data/viewing_spots.csv is laid out. setback_m: first row beyond the wall or
+# hedge line; row_m: depth between rows; seated_share: tenths of the mix on camping chairs.
+kinds:
+  pavement:  {setback_m: 0.6, row_m: 0.7, seated_share: 0.05}
+  bank:      {setback_m: 1.0, row_m: 0.9, seated_share: 0.20}
+  field:     {setback_m: 1.5, row_m: 1.1, seated_share: 0.30}
+  hedge_top: {setback_m: 0.8, row_m: 1.0, seated_share: 0.10}
+  hillside:  {setback_m: 3.0, row_m: 4.0, seated_share: 0.15}
+  perch:     {setback_m: 1.0, row_m: 1.2, seated_share: 0.10}
+  pub:       {setback_m: 1.0, row_m: 1.0, seated_share: 0.40}
+  seats:     {setback_m: 2.0, tier_depth_m: 0.85, tier_rise_m: 0.42, segment_m: 5.0}   # scaffold grandstand, timber tiers
+  car_park:  {start_m: 7.0, depth_m: 35.0, row_gap_m: 6.5, spacing_m: 3.0, fill: 0.55, bike_share: 0.45}
+  campsite:  {start_m: 8.0, depth_m: 50.0, row_gap_m: 7.0, spacing_m: 5.0, fill: 0.55, tent_share: 0.55, camper_share: 0.25}
+
+flags:
+  every_m: {pub: 25, campsite: 30, car_park: 60, seats: 30, bank: 70}   # flagpoles (Manx flag mostly) behind the crowd
+
+# Spectators away from the published spots: small groups by settlement, people per 10 m of each side.
+background:
+  enabled: true
+  town: 0.8
+  village: 1.2
+  rural: 0.3
+  mountain: 0.12
+  clump_m: 60                 # a group, or nobody, every 60 m
+  clump_share: 0.45           # share of 60 m stretches that have a group
+  chairs_from: 4              # groups this big sometimes have a car parked behind them
+  stretch_scale: []           # e.g. [{from: 41000, to: 46000, scale: 0.5}]
+
+marshals:
+  per_post: 2                 # orange tabards at every race-day marshal post (pipeline/dressing.py)
+  every_m: 320                # plus one marshal along each side this often
+
+house_cars:
+  share: 0.65                 # cars on this share of the house drives (pipeline/dressing.py front boundaries)
+
+sheep:
+  enabled: true               # open Mountain (dressing settlement.mountain), both sides
+  group_every_m: 140
+  share: 0.6
+  group_size: [2, 9]
+  from_edge_m: [18, 160]
+  skip: [[49200, 49800]]      # the Bungalow: car parks and crowds
