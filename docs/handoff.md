@@ -1,6 +1,6 @@
 # Handoff between the cloud build and the Windows test
 
-Last updated: 8 Dec 2026, by the cloud build (v12 blockers pushed; realism work under way).
+Last updated: 8 Dec 2026, by the cloud build (v12 built and handed to Chris).
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## For the cloud build (next: v12)
@@ -32,30 +32,31 @@ Blockers: fixes pushed 8 Dec (code and config; they reach the game with the v12 
   expected `.cbash` about 114 MB (1.9 MB per km; road, verges and nearby walls are what is left).
   Road paint is now visual only (`markings.collide: false`): the wet-grip difference on lines is gone.
 
-Realism (the main work of v12), from the driver's first drive:
-- [ ] No void past the tree line. The terrain is only modelled 36 m from the road: add a middle
-  and far distance with real woodland depth, field boundaries, hills, moorland and sea.
-- [ ] Bark texture on every tree trunk; more tree variety; woodland that looks like woodland.
-- [ ] Real UK road signs (TSRGD designs, our own drawings) where they stand, plus the course's own
-  mile markers, corner boards and marshals' posts. Every sign is the same blue square now.
-- [ ] Every junction that meets the course, with its mouth and 50-100 m of side road. Check the
-  crossroads at the bottom of Bray Hill.
-- [ ] Trackside furniture at real density: poles and wires, lamps, kerbs, pavements, garden
-  walls, gates, boxes, shelters, fences, shop and pub signs; race-day bales, air fences, marshal
-  posts, spectator areas.
-- [ ] Buildings: real footprints, heights, roofs and materials; landmarks true to the films.
-- [ ] Publish `full-lap-v12.zip` as a GitHub release (see `CLAUDE.md`), with what changed, what is
-  seen vs estimated, and a checklist for the Windows run.
+Realism: built into v12 (8 Dec). What each is and what is estimated: `CHANGES.md` in the zip.
+- [x] Far distance to the coast: `pipeline/horizon.py` (island mesh, sea, far woods, field hedges,
+  far houses, moorland above 230 m). `docs/scenery.md`, last section.
+- [x] Bark, 7 more species, woodland with depth.
+- [x] Road signs: 639, own-drawn faces (`docs/signs.md`, `build/lap/signs.csv`).
+- [x] Junctions: 383 mouths with 100 m of side road (`build/lap/junctions.csv`).
+- [x] Furniture (`docs/dressing.md`, `build/lap/dressing_items.csv`).
+- [x] Buildings: Grandstand tower and stands, footbridges, pubs. Landmark corrections from the
+  course photos and the Halfway House are for v13.
+- [ ] GitHub release `build-v12`: NOT published. The zip holds the partner boards (private), so it
+  cannot go on a public release as it is. Chris has the zip (project files, `full-lap-v12/`).
+
+v12 numbers: 9,855 meshes, 5.94 M triangles, 186 MB textures, predicted `.cbash` 123 MB, worst
+view 685,000 triangles / 1,075 objects at 2.0 km (Full), AI lap 19:16.
+
+Open for v13: `wp_wpse` on the pit lane; Hailwood's Height about 4 m high; Glen Tramman shape;
+a low-detail collision mesh if the cache is still too slow to build.
 
 Already done by the cloud since Run 11: VisGroups in the stock pattern; credits wording.
 
 ## For the Windows test (next: Run 12)
 
-- [ ] When `build-v12` is released: `gh release download build-v12`, then set up as in Run 11 and
-  export (`python windows/build_mod.py --moddev`).
-- [ ] AI start first: race with AI. If it hangs, try the `.aiw` variants one at a time.
-- [ ] Then load time, fps on triple screens at the worst points, the green road, the bumps, and the
-  cloud's checklist.
+- [ ] Chris gives the path of `full-lap-v12.zip` and the Run 12 prompt (checks A to L, AI start
+  first). Unzip into an emptied `build/lap`; move `brand_logos` to `private/brand_logos`.
+- [ ] `python pipeline/hoardings.py` before any `textures.py` run, or the boards are stale.
 - [ ] Record everything as "Run 12" in `docs/windows-findings.md` and update this file.
 
-Waiting on Chris: nothing.
+Waiting on Chris: Run 12 on the gaming PC.
