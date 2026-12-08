@@ -2,9 +2,9 @@ station_from_m,station_to_m,side,event,severity,amp_m_guess,length_m_guess,corne
 300,600,B,crest,2,0.3,40.0,Top of Bray Hill,med,2772,"taken in 6th over the crest on lap 2; PH18: bike leaves the ground over the crossroads at the top of Bray Hill, flat out in top (Hickman 2018 Senior lap 6 onboard commentary, paraphrased)"
 900,1150,B,compression,3,0.6,60.0,Bottom of Bray Hill,high,215;1554;2782-2794,dip at ~150 mph; car moves on compression; a big tank-slapper here on a practice run and on lap 2
 1250,1400,B,crest,2,0.4,30.0,Ago's Leap,med,23-28,"PH18: wheelie over Ago's Leap and again just after (Hickman 2018 Senior lap 6 onboard commentary, paraphrased)"
-1900,2000,B,braking_zone,1,,,Quarterbridge,high,230-244,heavy braking on cold brakes/tyres; understeer on entry
 1498,1698,B,jump,1,0.3,20.0,Quarterbridge approach,low,28-34,"PH18: small jump under braking; many bumps on the LEFT side, riders keep right (Hickman 2018 Senior lap 6 onboard commentary, paraphrased); re-anchored: Quarterbridge is the junction bend at 1,948 m on the map line (pace notes had 2,650)"
 1498,1848,L,bumpy_section,2,0.05,4.0,Quarterbridge approach,low,32-34,"PH18: lots of bumps on the left of the road into Quarterbridge (Hickman 2018 Senior lap 6 onboard commentary, paraphrased); re-anchored: Quarterbridge is the junction bend at 1,948 m on the map line (pace notes had 2,650)"
+1900,2000,B,braking_zone,1,,,Quarterbridge,high,230-244,heavy braking on cold brakes/tyres; understeer on entry
 4300,4450,B,bump,2,0.08,6.0,Union Mills (left-hander exit),med,285;1618;2844-2861,"fairly big bump on the left-hander at/after Union Mills; all three passes mention it; PH18: little jump after the right-left; keep throttle steady over it (Hickman 2018 Senior lap 6 onboard commentary, paraphrased)"
 4450,4650,B,compression,2,0.3,30.0,Union Mills dip,med,1623,"big compression, car squats flat; then flat out to Glen Vine"
 5200,5600,B,blind_crest,2,0.4,40.0,Ballagarey,high,315-329;1645-1660,"blind crest on entry, turn in early; sharp right; tight on the exit"
@@ -16,13 +16,13 @@ station_from_m,station_to_m,side,event,severity,amp_m_guess,length_m_guess,corne
 14274,14424,B,adverse_camber,2,,,Black Dub,high,237-244,"PH18: adverse camber, watch the front (Hickman 2018 Senior lap 6 onboard commentary, paraphrased)"
 16774,16974,B,crest,2,0.4,30.0,Cronk-y-Voddy approach,med,279-284,"PH18: jump over the top into the fast Cronk-y-Voddy section (Hickman 2018 Senior lap 6 onboard commentary, paraphrased)"
 18212,19114,B,bumpy_section,1,0.04,4.0,11th Milestone to Handley's,med,305-309,"PH18: bike moves around a lot (Hickman 2018 Senior lap 6 onboard commentary, paraphrased)"
-19300,19600,B,crest,1,0.3,40.0,Top of Barregarrow,med,575;1915-1930,"funnels in, daunting; 5th or 6th gear"
-20300,20550,B,bump,2,0.08,6.0,Barregarrow descent,med,1937-1941,bump mid-corner kicks the car across
-20550,20800,B,compression,3,0.6,50.0,Bottom of Barregarrow,high,597;1950-1959,near the rev limiter into a big compression; car slides
+20160,20460,B,crest,1,0.3,40.0,Top of Barregarrow,med,575;1915-1930,"funnels in, daunting; 5th or 6th gear; re-anchored 8 Dec from 19300-19600 (corner moved, open-roads film)"
+20500,20750,B,bump,2,0.08,6.0,Barregarrow descent,med,1937-1941,"bump mid-corner kicks the car across; re-anchored 8 Dec from 20300-20550 (corner moved, open-roads film)"
+20800,21050,B,compression,3,0.6,50.0,Bottom of Barregarrow,high,597;1950-1959,"near the rev limiter into a big compression; car slides; re-anchored 8 Dec from 20550-20800 (corner moved, open-roads film)"
 21300,21900,B,compression,2,0.25,25.0,13th Milestone,med,608-625,two rights then two lefts; car compresses mid-sequence and goes sideways
 22900,23700,B,kerb_line,1,,,Kirk Michael village,high,654;1985-1990,"yellow lines at the kerb are the reference: clip left, right, left; houses both sides at 140-150 mph"
-24044,24194,B,jump,3,0.6,35.0,Rhencullen,high,401,"PH18: big jump at Rhencullen (Hickman 2018 Senior lap 6 onboard commentary, paraphrased)"
 24400,24650,B,jump,2,0.4,30.0,Rhencullen,med,2007,slightly airborne on the final run
+24650,24800,B,jump,3,0.6,35.0,Rhencullen,high,401,"PH18: big jump at Rhencullen (Hickman 2018 Senior lap 6 onboard commentary, paraphrased); re-anchored 8 Dec from 24044-24194 (corner moved, open-roads film)"
 26050,26250,L,kerb_used,1,,,Bishopscourt/Alpine,low,698-702;2032-2036,car uses the kerb on the left on entry for more road
 27390,27610,B,jump,3,0.8,25.0,Ballaugh Bridge,high,706-718;2052-2059,"hard braking into the left, then the hump-bridge jump; land straight, back on power; centred on the mapped bridge (27,499 m)"
 28350,28700,B,jump,3,0.6,30.0,Ballacrye,med,726-737;2084,"after the long flat left the car takes off; rear steps out on landing; PH18: massive jump, 40-50 m in the air on a bike, looks like nothing onboard (Hickman 2018 Senior lap 6 onboard commentary, paraphrased)"
@@ -42,7 +42,7 @@ station_from_m,station_to_m,side,event,severity,amp_m_guess,length_m_guess,corne
 48300,48650,B,bump,1,0.04,5.0,Bungalow approach,med,1145,bumpy on the entry of the long flat right into the Bungalow
 48900,49100,B,kerb_used,1,,,Bungalow exit,med,2500,over the kerb on the power on exit
 52200,52400,B,bump,2,0.06,5.0,33rd Milestone,med,1211-1225,"bump under braking, car moves around"
-53300,53550,B,high_grip_surface,1,,,Keppel Gate,low,2584-2590,"shell-grip surface, grip jumps on entry"
+54025,54275,B,high_grip_surface,1,,,Keppel Gate,low,2584-2590,"shell-grip surface, grip jumps on entry; re-anchored 8 Dec from 53300-53550 (corner moved, open-roads film)"
 54362,54562,B,crest,1,0.3,25.0,Kate's Cottage exit,med,896-900,"PH18: a bit of a jump on the exit, use all the road (Hickman 2018 Senior lap 6 onboard commentary, paraphrased)"
 55145,55445,B,high_grip_surface,1,,,Creg-ny-Baa braking,med,1261;2608-2612,"shell grip under braking for the Creg; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (film anchor had 55,813)"
 56850,57000,R,straw_bales,1,,,Brandish (outside),low,2638-2649,"bales on the outside; new faster realignment, taken in 6th; re-anchored to the Brandish bend at 56,948 m on the map line (position was tied to the wrong Creg-ny-Baa anchor)"

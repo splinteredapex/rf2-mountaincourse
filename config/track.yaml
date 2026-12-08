@@ -133,7 +133,7 @@ camber:
   fade_m: 30
   full_tilt_radius_m: 300          # gentler bends than this get less tilt; the tilt follows the bend's direction
   overrides:
-    - {corner: Appledene,       from_m: 10440, to_m: 10640}     # "off-camber throughout"
+    - {corner: Appledene,       from_m: 9880, to_m: 10080}      # "off-camber throughout"
     - {corner: Black Dub,       from_m: 14140, to_m: 14310}     # "negative camber on the left-right"
     - {corner: Sarah's Cottage, from_m: 15760, to_m: 15870, tilt_pct: 2.0}   # "awkward camber", known for slides in the wet
 

@@ -142,6 +142,14 @@ Where two data files disagree on where a corner is, the bend on the map line
 
 The pace-notes generator (`pipeline/pace_notes.py`, PR 9) still has the old fit for the first two.
 
+Moved on 8 Dec from the captions of the open-roads film (`data/corner_names_film.csv`), approved by Chris:
+Mountain Box 43,710 to 46,165; Black Hut 46,328 to 47,470; Keppel Gate 53,680 to 54,275; Rhencullen
+23,894 to 24,500; Appledene 10,542 to 9,980; Ballaspur 36,366 to 12,580 (it is just after Ballacraine);
+Barregarrow split into the top (20,310) and Barregarrow Bottom (20,925, the compression); Hailwood's
+Rise (49,710) split from Hailwood's Height (50,686). Re-anchored with them: the three Barregarrow
+events, one Rhencullen jump, the Keppel Gate grip surface and the Appledene camber (rows say so in
+their notes).
+
 Road events: `damp_patch` rows use the shaded-road surface, `adverse_camber` rows add to
 `camber.overrides`, and a `pace_events.csv` row replaces a `road_events.csv` row for the same corner
 when both change the height or both are the same kind of event.

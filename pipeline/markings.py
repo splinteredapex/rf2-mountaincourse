@@ -42,7 +42,8 @@ DEFAULTS = dict(
 
 CENTRE = {"centre_lane_dashes": "lane", "centre_warning_dashes": "warning", "centre_double_solid": "double",
           "centre_double_white": "double", "centre_solid_broken": "solid_broken", "no_centre_line": "none",
-          "hatched_centre": "hatch", "roundabout_approach": "warning"}
+          "hatched_centre": "hatch", "roundabout_approach": "warning",
+          "hatching_turn_lane": "hatch"}
 GIVE_WAY_CLASSES = ("motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential")
 
 # strokes on a unit square: x to the driver's right, y away from the driver
@@ -246,6 +247,20 @@ class Paint:
                 out.append((length, r, on))
         return sorted(out, key=lambda x: -x[0])          # long stretches first, so a specific row wins
 
+    def log_stations(self, feature):
+        """Stations (on this build's map line) of one-off rows of a feature in the roadside log."""
+        path = getattr(self.sc, "work", self.sc.root) / "data/roadside_reference.csv"
+        s_map = getattr(self.sc, "s_map", None)
+        self.s_map = self.sc.st if s_map is None else s_map
+        to_new = getattr(self.sc, "to_new", None)
+        out = []
+        if path.exists():
+            for r in csv.DictReader(path.open()):
+                if r["feature"] == feature:
+                    m = (float(r["station_from_m"]) + float(r["station_to_m"])) / 2
+                    out.append(float(to_new(np.array([m]))[0]) if to_new is not None else m)
+        return [x for x in out if np.isfinite(x)]
+
     def speed_limits(self):
         """Mapped speed limit (mph) per row; nan where the map gives none."""
         mph = np.full(self.n, np.nan)
@@ -444,12 +459,32 @@ class Paint:
                         if len(q) >= 3:
                             self.poly("line_yellow", [(a + x / step, (lo + y) if flip > 0 else (hi - y)) for x, y in q])
                 self.log.append((mk, mid, "seen"))
+            elif mk == "zebra_zigzag":                     # zebra (diagram 1001) with zig-zags (1001.3)
+                self.zebra(int(mid))
+                h = self.half(mid)
+                for sgn in (1.0, -1.0):
+                    for d_ in (-1, 1):
+                        f = mid + d_ * 3.0 / step
+                        for j in range(8):                 # eight 2 m marks, alternately slanted
+                            o0, o1 = (h - 0.45, h - 0.75) if j % 2 == 0 else (h - 0.75, h - 0.45)
+                            a_, b_ = f + d_ * j * 2.0 / step, f + d_ * (j + 1) * 2.0 / step
+                            q = [(a_, sgn * o0), (a_, sgn * (o0 - 0.1)), (b_, sgn * (o1 - 0.1)), (b_, sgn * o1)]
+                            self.poly("line_white", q)
+                self.log.append(("zebra_crossing", mid, "seen"))
             elif mk == "roundabout_approach":              # give-way at the roundabout entry, by rule
                 f = float(np.where(on)[0][0]) + 35 / step
                 if getattr(self, "_quarterbridge", None) is not None:
                     f = self._quarterbridge - 15 / step
                 self.give_way_across(f, 0.15, self.half(f) - 0.2, +1)
                 self.log.append(("give_way_course_lane", f, "rule"))
+
+        # ---- mini-roundabouts on the course (diagram 1003.4: a white disc), from the roadside log
+        for s_m in self.log_stations("mini_roundabout"):
+            f = float(np.argmin(np.abs(self.s_map - s_m)))
+            ang = np.linspace(0, 2 * np.pi, 17)[:-1]
+            self.poly("line_white", [(f + 1.5 * math.sin(a_) / step, 1.5 * math.cos(a_)) for a_ in ang])
+            self.log.append(("mini_roundabout", f, "seen"))
+            self.stats["mini_roundabouts"] = self.stats.get("mini_roundabouts", 0) + 1
 
         # ---- speed roundels where the mapped limit changes
         if c["speed_roundels"]:
