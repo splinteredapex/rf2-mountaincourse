@@ -122,7 +122,8 @@ def measured_width(st, width, road, path: Path, to_new=None, period=None):
 
 EVENT_SIGN = {"bump": 1.0, "crest": 1.0, "blind_crest": 1.0, "jump": 1.0, "compression": -1.0, "dip": -1.0}
 EVENT_SURFACE = {"bumpy_section": "tarmac_bumpy", "high_grip_surface": "tarmac_highgrip",
-                 "damp_patch": "tarmac_shaded"}        # "normally damp under the trees"
+                 "damp_patch": "tarmac_shaded",        # "normally damp under the trees"
+                 "slippery_surface": "tarmac_worn"}    # polished by everyday traffic (2008 circuit guide)
 
 
 def road_events(s_map, path: Path, ecfg: dict, to_new=None):

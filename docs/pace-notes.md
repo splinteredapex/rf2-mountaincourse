@@ -65,3 +65,37 @@ Not found: any published car pace notes for the full lap (no rally or car event 
 ## Worth doing on a machine that can reach these sites
 
 Open these three in full and correct `data/pace_notes.csv` where an excerpt was wrong: the Pearson driving guide (GP), the marshals' sector PDF (MS2), and the rider's course guide (MG).
+
+## 2008 circuit guide (CG08)
+
+Source: the archived 2008 official circuit guide (web.archive.org copy of iomtt.com/TT-2008/Circuit-Guide): a rider's competitor guide (Steve Hislop, written mid-1990s) and a spectator guide, 13 sections each. Copyright; the text is kept privately in the project files and not in this repo. Only facts in our own words are used here, tagged `CG08`. The iomguide.com map pages gave image links only (copyright maps, reference only).
+
+The track is for cars, so rider gears, speeds and lines are not used. Text about Windy Corner and Brandish predates the 2006/07 road changes, so it is ignored for shape.
+
+### What went into the build
+
+| File | Rows | What |
+|---|---|---|
+| `data/pace_events.csv` | +46 | 17 bumps/crests/jumps/steps, 13 dips/compressions, 9 adverse-camber stretches, 8 bumpy stretches, 4 slippery stretches, 1 abrasive, 1 smooth |
+| `data/roadside_reference.csv` | +37 | markers and features (painted kerbs, yellow posts, 200 m boards, railings, walls, drains, memorial, shelters). Only rows with a known side and a drawable kind make geometry (Black Hut rock, Mountain Box fence); the rest are reference for the scenery |
+| `data/pace_notes.csv` | +25 corners, 46 updated | new names: Selborne Drive, Snugborough, Wagon and Horses, Highlander, Greeba Bridge, Sartfell, Westwood, Douglas Road Corner, Alpine, Glen Tramman, Churchtown, Sky Hill, Milntown, Schoolhouse, Cruickshank's, Whitegates, Stella Maris, Tower Bends, 26th Milestone, George's Folly, Bungalow Bridge, Brandywell, Gob-ny-Geay and others |
+| `pipeline/build_track.py`, `config/surfaces.yaml`, `config/materials.yaml` | 1 line each | new event `slippery_surface` -> material `tarmac_worn` (road_worn: Dry 0.97, Wet 0.74): Quarterbridge, Braddan Bridge, Parliament Square, Gooseneck |
+
+Biggest single change: the Sartfell step (road rises 3-4 ft at the end of Cronk-y-Voddy Straight), 1.0 m guess, halved by `event_scale_long`.
+
+Height events are applied across the full road width; the build ignores `side` for heights (Black Hut dip, Bungalow Bridge drains are inside-only in reality).
+
+### Agreement with the film rows and earlier notes
+
+Agrees: Ago's Leap, Quarterbridge approach kick (= Selborne Drive), Union Mills, Crosby, Barregarrow top and bottom, 13th Milestone, Rhencullen, Ballaugh Bridge, Ballacrye, Kerrowmoar jump, Ginger Hall to Ramsey bumpy (guide: "the bumpiest section"), Glen Duff crest, School House bus stop run-off, May Hill bumps and kerb, Ginger Hall white railings, Kate's drop, Governor's damp dip, Keppel Gate lines.
+
+Differences:
+1. **Smooth Mountain surface** starts at Stella Maris (~39,100 m) in the guide, at 41,450 m in the film rows. Added a `smooth_surface` row from Stella Maris (no surface effect yet).
+2. **Ago's Leap** was levelled by the highway board after the 1990s; the film's 0.4 m crest stays.
+3. **Glen Tramman** is a "90 degree left" in the spectator guide but the map line turns only ~10 deg at 34,710 m. The map shape there needs a check.
+4. **Mountain Box**: spectator guide says sharp left, rider guide says a long right then three bends as one. Both fit the map (right approach, left at 46,160 m).
+5. **Brandywell**: spectator guide "fast left-hander", rider guide approaches it as a right. The map has a right then the main left at 50,824 m.
+
+## Landmarks for the scenery (not yet in config/landmarks.yaml)
+
+From CG08, by station (film-caption positions): Noble's Park and St Ninian's school playing fields (top of Bray Hill), Bray Hill footbridge, Port-e-Chee meadow wall (right, Quarterbridge to Braddan), Jubilee Oak (inside, before Braddan Bridge), white railings at Braddan, Snugborough industrial estate hedges, Union Mills garage and post office, Glen Lough farm and campsite (left), Glen Vine motor museum, Crosby church hall (raised above the road), former Wagon and Horses (private house), the Highlander (restaurant), Greeba Young Men's Hall (galvanised), Ballacraine dairy and corner cottage, Tynwald Mills, Glen Moar garage, Glen Helen suspension footbridge and helipad near Sarah's, Cronk-y-Voddy farmhouse, cottage left before the top of Barregarrow, Kirk Michael bank and churchyard, Whitehouse cottages, cottage right at Rhencullen, Bishopscourt glen, Wildlife Park (Quarry Bends outside), Sulby crossroads, highway depot at Glen Duff, Glen Tramman water trough, Lezayre war memorial (Churchtown), Milntown (Pinfold) cottage, Schoolhouse playing fields, Raymotors, Ramsey bus station footbridge, Barrule Park entrance, Stella Maris house, Bob McIntyre memorial box, Tholt-y-Will junction, Brandywell, 32nd Milestone shelter, quarry workings past the 33rd, Hillberry 200-seat grandstand, Cronk-ny-Mona campsite entrance, Willaston footbridge, Signpost slip road, Bedstead railings.

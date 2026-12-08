@@ -6,3 +6,49 @@ station_from_m,station_to_m,side,event,severity,amp_m_guess,length_m_guess,corne
 39900,40250,B,bumpy_section,2,,,Waterworks,med,,"pace notes: quite bumpy; not in the film rows"
 39960,39970,B,bump,1,0.04,5.0,Waterworks bump 1,low,,"pace notes say bumpy; position and size of single bumps are guesses"
 40090,40100,B,bump,1,0.05,6.0,Waterworks bump 2,low,,"pace notes say bumpy; position and size of single bumps are guesses"
+1560,1680,B,adverse_camber,2,,,Selborne Drive,med,,CG08: left kink after Bray Hill is adverse and kicks the car up if crossed at an angle; the film's jump row here agrees
+1960,2060,B,adverse_camber,2,,,Quarterbridge exit,med,,CG08: after the right-hand apex kerb the road falls away (second part of the roundabout)
+1900,2060,B,slippery_surface,2,,,Quarterbridge,high,,"CG08: everyday roundabout traffic leaves grime; one of the slipperiest corners, worse when damp"
+2580,2740,B,slippery_surface,1,,,Braddan Bridge,med,,CG08: slippery before it was resurfaced; still treat with respect
+5990,6050,B,bump,2,0.15,8.0,Ballagarey exit step,med,,CG08: a small step about 100 yd after the apex lifts the front while cornering
+8560,8700,B,jump,2,0.4,30.0,Wagon and Horses,med,,CG08: crest past the former Wagon and Horses; spectator guide mentions airborne machines here; the film caption list names it a jump
+9380,9460,B,adverse_camber,1,,,Greeba Castle (right),med,,CG08: odd camber over the top of the right-hander
+13640,13740,B,compression,2,0.3,25.0,Doran's Bend dip,med,,CG08: dip in the bottom of the bend sits the suspension down (bottoms out)
+13800,14000,B,bumpy_section,1,0.03,3.0,Laurel Bank,med,,CG08: rippled surface through Laurel Bank
+16900,17450,B,bumpy_section,1,0.04,4.0,Cronk-y-Voddy Straight,med,,CG08: fairly bumpy along the straight
+17460,17540,B,crest,3,1.0,40.0,Sartfell step,med,,CG08: just past Sartfell crossroads at the far end of the straight the road steps up 3-4 ft then drops away
+18150,18230,B,crest,2,0.4,25.0,11th Milestone rise,med,,"CG08: little rise just before the 11th Milestone, then it dips"
+19080,19140,B,dip,1,0.15,15.0,Handley's dip,med,,CG08: dip in the road where the direction changes into the left
+19600,19700,B,compression,2,0.3,25.0,McGuinness's compression,med,,CG08: left-right-left before the top of Barregarrow bottoms out hard
+21300,21700,B,bumpy_section,2,0.05,4.0,13th Milestone approach,med,,CG08: so bumpy on the approach that the natural line cannot be used
+22000,22100,B,high_grip_surface,1,,,Westwood exit,low,,CG08: very abrasive surface on the corner coming out from under the trees
+22800,22900,B,adverse_camber,2,,,Douglas Road Corner,med,,CG08: road falls away towards the Peel Road junction
+22780,22920,B,bumpy_section,1,0.04,3.0,Douglas Road Corner,med,,CG08: rippled through the corner
+23130,23190,B,dip,2,0.4,25.0,Kirk Michael zebra dip,med,,CG08: just past the (first) zebra crossing the road drops away and the car goes light
+26330,26390,B,crest,1,0.25,25.0,Alpine rise,med,,CG08: little rise on the approach to Alpine
+27620,27900,B,bumpy_section,1,0.04,3.0,Ballaugh village exit,med,,CG08: ripples out of the village after the bridge
+32850,32950,B,crest,2,0.4,30.0,Kerrowmoar brow,med,,"CG08: over the brow, down to the left-hander"
+34250,34420,B,adverse_camber,3,,,Glen Tramman approach,high,,CG08: right-hand bend before Glen Tramman with severe adverse camber (both guides)
+35440,35460,B,bump,2,0.08,4.0,Churchtown lip 1,low,,CG08: two or three lips in the road; exact places are guesses
+35540,35560,B,bump,2,0.08,4.0,Churchtown lip 2,low,,CG08: two or three lips in the road; exact places are guesses
+36120,36220,B,adverse_camber,1,,,Sky Hill first right,low,,CG08: camber on the first right-hander at Sky Hill wood
+36440,36500,B,jump,2,0.4,20.0,Milntown Bridge,med,,CG08: cars and bikes go light over the bridge before the right-hander
+37450,37640,B,bumpy_section,2,0.05,3.0,Schoolhouse braking,med,,CG08: rippled braking zone
+37630,37680,B,dip,2,0.25,15.0,Schoolhouse dip,med,,CG08: sharp dip in the corner
+38080,38260,B,slippery_surface,2,,,Parliament Square,high,,CG08: town-centre traffic makes it slippery
+38880,39000,R,bumpy_section,2,0.05,3.0,Whitegates approach,med,,CG08: right-hand side of the road is very rough approaching Whitegates
+38830,38880,B,dip,2,0.25,15.0,Whitegates dip,med,,CG08: horrible dip in the middle of the corner
+38800,38900,B,adverse_camber,2,,,Whitegates,med,,CG08: spectator guide: bumpy approach and adverse camber
+39080,41450,B,smooth_surface,1,,,Stella Maris to Mountain,med,,"CG08: surface changes to smooth at Stella Maris for the start of the climb (the film row starts the smooth surface at 41,450)"
+40880,41020,B,slippery_surface,1,,,Gooseneck,med,,CG08: oily and shiny from lorries and cars
+43450,43480,B,bump,1,0.08,8.0,Mountain Mile bridge,low,,CG08: little bridge onto the Mountain Mile
+46280,46340,B,dip,1,0.2,20.0,Mountain Box last dip,low,,CG08: last dip coming out of the three bends at the Mountain Box
+47400,47460,L,dip,2,0.25,20.0,Black Hut dip,med,,"CG08: fair dip going in, on the left-hand side"
+48820,48860,L,dip,1,0.08,4.0,Bungalow Bridge drains,med,,CG08: drainage grids on the inside with the road dipped around them
+54220,54300,B,adverse_camber,2,,,Keppel Gate,med,,CG08: road falls away at Keppel; double white lines kick the car up
+54950,55300,B,bumpy_section,1,0.04,3.0,Creg approach ripples,med,,CG08: ripples where the road levels after the drop from Kate's
+58380,58400,B,bump,2,0.12,10.0,Cronk-ny-Mona step 1,low,,CG08: road climbs in a few steps round Cronk-ny-Mona; places are guesses
+58460,58480,B,bump,2,0.12,10.0,Cronk-ny-Mona step 2,low,,CG08: road climbs in a few steps round Cronk-ny-Mona; places are guesses
+58540,58560,B,crest,2,0.2,15.0,Cronk-ny-Mona top,low,,CG08: car goes light round the last part at the top
+59170,59200,L,dip,1,0.05,3.0,Bedstead step,med,,CG08: step off in the tarmac on the inside
+60190,60220,B,bump,1,0.1,6.0,Governor's exit kick,low,,CG08: kick up where the road rejoins Glencrutchery Road
