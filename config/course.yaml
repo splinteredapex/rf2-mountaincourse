@@ -112,7 +112,7 @@ far_terrain:
 horizon:                       # the middle and far distance (pipeline/horizon.py), none of it collidable
   enabled: true
   cell_m: 150                  # island terrain beyond far_terrain.max_distance_m, from the elevation model
-  tile_m: 5000
+  tile_m: 10000
   extent_m: 45000              # half-size of the sea sheet and of the area searched for land
   sink_m: 6                    # the island mesh sits this far under the near terrain where they overlap
   moor_above_m: 230            # unmapped ground above this height is drawn as moorland, below as fields (estimate)
