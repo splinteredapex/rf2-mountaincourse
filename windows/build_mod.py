@@ -52,6 +52,9 @@ def main():
     assets = os.path.join(venue, "Assets")
 
     if not a.skip_gmt:
+        gmts = os.path.join(assets, "GMTs")                 # Run 11: GMTs of earlier builds were left behind and copied on
+        if os.path.isdir(gmts):
+            shutil.rmtree(gmts)
         run([BLENDER, "--background", "--factory-startup", "--python-exit-code", "1",
              "--python", os.path.join(ROOT, "windows", "export_gmt.py"), "--", a.build, assets])
 

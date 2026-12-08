@@ -109,6 +109,20 @@ far_terrain:
   split_m: 1000                # full lap only: terrain is cut into objects of this length of road
   sink_m: 0.5
 
+horizon:                       # the middle and far distance (pipeline/horizon.py), none of it collidable
+  enabled: true
+  cell_m: 150                  # island terrain beyond far_terrain.max_distance_m, from the elevation model
+  tile_m: 5000
+  extent_m: 45000              # half-size of the sea sheet and of the area searched for land
+  sink_m: 6                    # the island mesh sits this far under the near terrain where they overlap
+  moor_above_m: 230            # unmapped ground above this height is drawn as moorland, below as fields (estimate)
+  far_woods_m: 2500            # woodland canopy (canopy-height data) from where single trees stop out to here
+  woods_cell_m: 18
+  far_hedges_m: 700            # field hedges and tree lines (canopy-height data) out to here
+  hedge_cell_m: 7.5
+  far_buildings_m: 2500        # mapped buildings beyond the roadside ones, as plain pitched-roof houses, out to here
+  building_tile_m: 1000
+
 materials:                     # preview colours only; real materials are set in Blender / ModDev
   road_asphalt:  [0.25, 0.25, 0.27]
   road_pitlane:  [0.35, 0.35, 0.37]

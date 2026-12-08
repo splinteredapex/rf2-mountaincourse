@@ -148,7 +148,7 @@ performance:
   budget: {triangles: 1500000, objects: 1200}
   # Track detail setting (Low / Medium / High / Full in the game) at which a kind first appears.
   # Only things the car cannot hit, so the setting never changes the driving.
-  detail: {TreesNear: full, Shrubs: high, Rail: high, Furniture: medium, Water: medium}
+  detail: {TreesNear: full, Shrubs: high, Rail: high, Furniture: medium, Water: medium, FarHedges: high, FarBuildings: medium}
   default_m: 1500
   draw_m:
     RoadPaint: 350
@@ -165,6 +165,11 @@ performance:
     Buildings: 2000
     Bridges: 2000
     Trees: 2200
+    FarHedges: 800                 # field boundaries beyond the roadside (pipeline/horizon.py)
+    FarBuildings: 2500             # distant houses
+    FarWoods: 3000                 # distant woodland canopy
+    Horizon: 14000                 # the rest of the island; the far clip plane is 13 km
+    Sea: 100000
 
 collision:
   # Only what the car can reach is given collision, to keep the game's collision cache (.cbash) and the

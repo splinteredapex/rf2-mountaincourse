@@ -157,6 +157,10 @@ materials:
   tree_trunk:      {shader: bump, detail: bark,   colour: [82, 74, 64], spec: [0.03, 6]}
   tree_crown:      {shader: bump, detail: leaves, colour: [52, 70, 36], spec: [0.08, 8]}
 
+  # ---- the far distance (pipeline/horizon.py): woodland canopy and hedge lines seen from afar, distant towns
+  far_canopy:      {shader: bump, detail: leaves, colour: [58, 78, 42], spec: [0.04, 6]}
+  far_town:        {shader: two_stage, detail: gravel, macro: {gen: ground, tile_m: 256, var: 0.2, hue: 0.03}, colour: [128, 124, 116], spec: [0.05, 8], vcol: 0.2}
+
   # ---- race day
   straw:           {shader: bump, detail: straw, colour: [196, 166, 100], spec: [0.03, 6]}
   air_fence:       {shader: bump, detail: vinyl, colour: [178, 40, 36], reflect: 0.04, spec: [0.35, 24]}

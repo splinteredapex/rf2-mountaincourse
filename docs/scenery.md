@@ -193,3 +193,41 @@ post-war stand was replaced in 2017; side, size and colours estimated, no photo 
 
 **Corner notes.** `pipeline/course_notes.py lap` writes `build/lap/course_notes.md`: every named corner on
 the map with its direction, tightest radius, our AI speed and the film commentary for that stretch.
+
+## Junctions and side roads (v12)
+
+Run 11: junctions looked missing (the crossroads at the bottom of Bray Hill). They were in the build,
+but the kerb, pavement and grass verge ran straight across every mouth and the side road started
+underneath them. Now (`Scenery.junctions`, `_side_roads` in `pipeline/scenery.py`):
+
+- every mapped road, lane, farm track and drive that meets the course gets a mouth: the kerb drops,
+  the pavement stops, and the verge strip is tarmac for `mouth_depth_m` (5 m) over the side road's
+  width plus a bellmouth splay each side;
+- the side road itself runs `side_road_m` (100 m) from the course, with a boundary each side beyond
+  the bellmouth: garden walls in built-up stretches, hedge, stone wall or sod bank in the country,
+  nothing on the open Mountain;
+- no tree stands in a side road;
+- `build/lap/junctions.csv` lists every mouth with its station, side, class and name.
+
+Seen: where each road meets the course, its class and name (OpenStreetMap). Estimated: widths and
+bellmouth sizes (by class), which kind of boundary each side road has, and that every lane's first
+100 m is tarmac (farm tracks included).
+
+## The middle and far distance (v12)
+
+Run 11: "you see straight through the tree line into the void". `pipeline/horizon.py` (settings:
+`horizon` in `config/course.yaml`) adds everything beyond the roadside scenery, none of it collidable:
+
+| Objects | What | From | To |
+| --- | --- | --- | --- |
+| `Horizon_*` | the rest of the island, 150 m cells, coloured by land cover; moorland above 230 m | 1.2 km | the coast |
+| `Sea` | one sheet at sea level | | 45 km |
+| `FarWoods_*` | woodland canopy as one draped surface with sides | where single trees stop (105 m) | 2.5 km |
+| `FarHedges_*` | field hedges and tree lines as low green ridges | 12 m | 700 m |
+| `FarBuildings_*` | every mapped building as a plain pitched-roof house, tinted per house | 250 m | 2.5 km |
+
+Seen: terrain (Copernicus), where woods and hedges stand and how tall (Meta/WRI canopy height),
+building footprints (OpenStreetMap). Estimated: building heights without a mapped height, roof
+shapes, all colours, and the moorland line. The far clip plane in the `.scn` is 13 km, so the far
+south of the island is not drawn from the Mountain; raise `ClipPlanes` only if the game's depth
+precision allows it (to check on Windows).
