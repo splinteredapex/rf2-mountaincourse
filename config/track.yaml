@@ -153,6 +153,7 @@ performance:
   draw_m:
     RoadPaint: 350
     Furniture: 400
+    Signs: 300                     # road signs and course boards (pipeline/signs.py): text unreadable beyond
     TreesNear: 350                 # leaf clusters; the crossed crown cards (Trees) carry on beyond
     Shrubs: 450
     Rail: 600

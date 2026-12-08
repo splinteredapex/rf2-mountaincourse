@@ -33,6 +33,7 @@ ESA WorldCover; Copernicus DEM (c) DLR / Airbus, provided under COPERNICUS by th
 | Trees | single trees and tree rows where mapped | woods are scattered at about 9 m spacing within 120 m of the road |
 | Side roads | position and class | width by class; first 70 m only |
 | Furniture | bus stops, signals, lamps, poles, post boxes where mapped | simple shapes |
+| Road signs | speed limits, give way/stop, side roads, street and place names (with Manx names), schools, zebras, bus stops | bend/junction warnings, direction-sign destinations, sizes and heights by rule; see docs/signs.md |
 | Markings | zebra crossings where mapped as marked | centre line: 3 m dash, 6 m gap throughout |
 
 ## Ground height near the road
