@@ -326,6 +326,17 @@ def shelter(lm, it, poly, st, lay, surface, P):
     return 1
 
 
+def _grandstand_ads(lay, ends, z0, z1, out, P, salt, station_m=300.0):
+    """Sponsor boards along a Grandstand band (fascia, front rail): ~8 m boards, every one printed."""
+    import adverts
+    a, b = (np.asarray(e_, float) for e_ in ends)
+    n = max(2, int(np.linalg.norm(b - a) / 2.0) + 1)
+    d = a + (b - a) * np.linspace(0, 1, n)[:, None]
+    o = np.repeat(np.asarray(out, float)[None, :2], n, 0)
+    st_ = station_m + np.linspace(0, np.linalg.norm(b - a), n)
+    adverts.board_runs(lay, "RaceDay", "grandstand", st_, d, np.full(n, z0), np.full(n, z1), o, P, piece_m=8.0, salt=salt * 97)
+
+
 def grandstand(lm, it, poly, st, lay, surface, P):
     """Douglas Grandstand on its measured footprint (model_only): stepped seating rising away from the
     road, back and end walls, a mono-pitch canopy on steel columns overhanging the front, a fascia board,
@@ -352,6 +363,7 @@ def grandstand(lm, it, poly, st, lay, surface, P):
     # front wall below the first row, with a white rail on top
     rect(lay, "concrete", c, pt(-L, 0), pt(L, 0), z - 0.3, z_front, vf, P, 0.0)
     rect(lay, "steel_white", c, pt(-L, 0), pt(L, 0), z_front, z_front + 1.0, vf, P, 0.0)
+    _grandstand_ads(lay, [pt(-L, 0) + vf * 0.04, pt(L, 0) + vf * 0.04], z_front + 0.05, z_front + 0.95, vf, P, 1)
     # seating tiers
     for k in range(tiers):
         b0, b1 = depth * k / tiers, depth * (k + 1) / tiers
@@ -396,6 +408,7 @@ def grandstand(lm, it, poly, st, lay, surface, P):
     lay.look(KIND, "steel_white", c[0], c[1], [P(*cb[0], zc_b), P(*cf[0], zc_f), P(*cf[1], zc_f), P(*cb[1], zc_b)],
              np.array([0, 0, -1.0]), corners=False)
     rect(lay, o.get("fascia", "sign_green"), c, cf[0], cf[1], zc_f - 0.9, zc_f + 0.25, vf, P, 0.0)   # fascia board
+    _grandstand_ads(lay, [cf[0] + vf * 0.04, cf[1] + vf * 0.04], zc_f - 0.85, zc_f + 0.2, vf, P, 2)
     for a in np.arange(-L + 4, L - 2, float(o.get("column_pitch_m", 9.0))):                          # columns
         q = pt(a, -ov + 0.6)
         _abox(lay, KIND, "steel_white", q[0], q[1], z - 0.3, P, 0.3, 0.3, zc_f - z + 0.3, hd)

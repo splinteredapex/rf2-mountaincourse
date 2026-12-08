@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageColor, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets/hoardings"
@@ -114,7 +114,7 @@ def find_logo(stem):
     return None
 
 
-def load_logo(path, width=2400):
+def load_logo(path, width=2400, key=None):
     """Official logo as RGBA, transparent margins trimmed. SVG is rasterised (cairosvg) at `width`."""
     if path.suffix == ".svg":
         import io
@@ -123,13 +123,15 @@ def load_logo(path, width=2400):
     else:
         im = Image.open(path).convert("RGBA")
     a = np.asarray(im)[..., 3]
-    if a.min() == 255:                       # opaque file: its corner colour is the background
+    if a.min() == 255:                       # opaque file: its corner colour (or `key`) is the background
         rgb = np.asarray(im)[..., :3].astype(int)
-        corner = rgb[2, 2]
+        corner = np.array(ImageColor.getrgb(key)) if key else rgb[2, 2]
         a = (np.abs(rgb - corner).sum(-1) > 40).astype(np.uint8) * 255
-    ys, xs = np.nonzero(a > 8)
-    if len(xs):
-        im = im.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+    m = a > 8                                # trim to the logo; ignore specks (a stray dot on a tile)
+    cols = np.nonzero(m.sum(0) > 0.02 * m.shape[0])[0]
+    rows = np.nonzero(m.sum(1) > 0.004 * m.shape[1])[0]
+    if len(cols) and len(rows):
+        im = im.crop((cols.min(), rows.min(), cols.max() + 1, rows.max() + 1))
     return im
 
 
@@ -143,14 +145,22 @@ def partner_board(b):
         name = b["brand"].upper()
         centre_text(d, name, fit(d, name, BOLD, W - 300, 280), W / 2, H / 2, fg)
         return img, False
-    logo = load_logo(path)
-    if np.asarray(logo)[..., 3].min() == 255:
-        bg = tuple(int(v) for v in np.asarray(logo)[2, 2, :3])   # opaque logo: board takes its own colour
+    src = Image.open(path).convert("RGBA") if path.suffix != ".svg" else None
+    if src is not None and np.asarray(src)[..., 3].min() == 255:   # opaque file: board takes its own colour
+        bg = b.get("logo_bg") or "#%02x%02x%02x" % tuple(int(v) for v in np.asarray(src)[2, 2, :3])
+    logo = load_logo(path, key=b.get("logo_bg") if src is not None and np.asarray(src)[..., 3].min() == 255 else None)
+    if src is not None and np.asarray(src)[..., 3].min() == 255 and not b.get("logo_bg"):
+        # cut-out on the file's own colour; keep the colours inside the logo
+        pass
     img = Image.new("RGB", (W, H), bg)
     box_w, box_h = (W * 0.82, H * float(b.get("logo_h", 0.66))) if not b.get("variant") else (W * 0.38, H * 0.56)
     k = min(box_w / logo.width, box_h / logo.height)
     lg = logo.resize((max(1, int(logo.width * k)), max(1, int(logo.height * k))), Image.LANCZOS)
-    xs = [W / 2] if not b.get("variant") else [W * 0.25, W * 0.75]
+    if b.get("variant"):
+        xs = [W * 0.25, W * 0.75]
+    else:                                    # compact logos repeat across the board instead of floating alone
+        n = 1 if lg.width > W * 0.42 else (2 if lg.width > W * 0.26 else 3)
+        xs = [W * (k_ + 0.5) / n for k_ in range(n)]
     for cx in xs:
         img.paste(lg, (int(cx - lg.width / 2), int(H / 2 - lg.height / 2)), lg)
     if b.get("variant"):
