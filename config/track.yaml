@@ -149,15 +149,20 @@ performance:
   # Track detail setting (Low / Medium / High / Full in the game) at which a kind first appears.
   # Only things the car cannot hit, so the setting never changes the driving.
   detail: {TreesNear: full, Shrubs: high, Rail: high, Furniture: medium, Water: medium, FarHedges: high, FarBuildings: medium,
-           Wires: high, TreesFar: high, Spectators: medium}
+           Wires: high, TreesFar: high, Spectators: medium, Mist: medium,
+           Crowds: high, Parked: medium, Livestock: high, RoadAge: medium}
   default_m: 1500
   draw_m:
     RoadPaint: 350
+    RoadAge: 250                   # manhole covers, gullies, patches, seal, braking rubber (pipeline/road_age.py)
     Wires: 250                     # overhead wires between telegraph poles (pipeline/dressing.py)
     Furniture: 400
     Signs: 300                     # road signs and course boards (pipeline/signs.py): text unreadable beyond
     Poles: 700                     # telegraph poles and street lamps (solid: the car can hit them)
     Spectators: 700                # race-week TV towers, spectator banks, gazebos
+    Crowds: 450                    # people, flags, tents (pipeline/crowds.py, one cut-out atlas)
+    Parked: 400                    # cars, vans and motorbikes in car parks, campsites and on drives
+    Livestock: 500                 # sheep on the Mountain
     TreesNear: 350                 # leaf clusters; the crossed crown cards (Trees) carry on beyond
     Shrubs: 450
     Rail: 600
@@ -177,12 +182,29 @@ performance:
     FarWoods: 3000                 # distant woodland canopy
     Horizon: 14000                 # the rest of the island; the far clip plane is 13 km
     Sea: 100000
+    Mist: 14000                    # hill fog on the tops (pipeline/horizon.py)
 
 collision:
   # Only what the car can reach is given collision, to keep the game's collision cache (.cbash) and the
   # load time down. rf2_files.py prints the collision triangle count and the expected cache size.
   terrain: false                   # the far ground beyond the 32 m verge strip: no collision, the car cannot get there past the walls
   solid_reach_m: 12                # walls, hedges, buildings, bridges and race-day kit wholly further than this from the road edge: none
+  # v13: separate collision meshes, never drawn (CollVerge* from build_track.py, CollSolid* from
+  # collision.py). The drawn verges, walls, hedges, buildings and race-day kit then carry no collision.
+  # The road itself is untouched: the car drives on the drawn road mesh.
+  mesh: true                       # false: back to v12 (the drawn objects collide); rebuild with build_track.py and collision.py
+  verge_tol_m: 0.02                # collision verge follows the drawn verge to within this, out to verge_inner_m from the road edge
+  verge_far_tol_m: 0.10            # and to within this further out
+  verge_inner_m: 2.0
+  verge_span_m: 12                 # longest collision face along the road near the edge, and further out
+  verge_far_span_m: 30
+  solid_tol_m: 0.12                # outline of walls, hedges, buildings, barriers: simplified to within this
+  solid_close_m: 0.25              # gaps narrower than twice this are closed (barrier bars, panel joints)
+  solid_segment_m: 25              # longest collision wall face (it follows the ground between its ends)
+  solid_lid_below_m: 1.6           # things lower than this get a top (a car can land on them); taller ones do not
+
+mist:
+  draw: true                       # false: leave the hill fog (Mist_*) out of the .scn; then run rf2_files.py. Shape: config/course.yaml mist
 
 markings:
   # Road paint (pipeline/markings.py). Where each marking is comes from data/road_markings.csv (seen in
@@ -200,6 +222,35 @@ markings:
   deflection_arrows_by_rule: true  # rule: two arrows before each double white line, in both directions
   speed_roundels: true             # rule: a painted roundel where the mapped speed limit changes (none seen in the films)
   slow: []                         # stations (m) for a painted SLOW; none seen in the films
+
+road_age:
+  # Realistic age on a well-kept road (pipeline/road_age.py; Chris 8 Dec: not matched to the real road).
+  # Placed by rule; build/lap/road_age_items.csv lists every item with its station. Visual only
+  # (RoadAge_* objects, no collision), except that braking zones get the surface tarmac_rubbered.
+  enabled: true
+  seed: 13
+  lift_m: {patch: 0.006, seal: 0.007, cover: 0.007, rubber: 0.010}   # above the road; paint is 0.008, rubber lies on the paint
+  covers_village_m: [35, 70]       # gap between manhole / valve covers through built-up stretches (random in range)
+  covers_rural_m: [300, 700]
+  round_share: 0.35                # share of manholes that are round (in a square surround)
+  valve_share: 0.3                 # small square valve / stop-tap covers
+  gullies_village_m: [25, 45]      # kerb-side drain grates, both sides, through built-up stretches
+  gullies_rural_m: [90, 180]       # in the country (half of them, so mostly one side)
+  patches_per_km_village: 7        # saw-cut repairs in darker tarmac
+  patches_per_km_rural: 3
+  trench_share: 0.2                # of patches: long utility trenches near one edge
+  cross_share: 0.12                # ... trenches across a lane
+  old_share: 0.5                   # ... older repairs, barely darker than the road
+  seal_round_patch: 0.7            # share of patches with bitumen over-banding round the cut
+  joint_per_km: 1.2                # sealed longitudinal joints just off the centre line
+  cracks_per_km: 6                 # short meandering crack seals
+  rubber_min_drop_kph: 30          # a braking zone gets rubber when the AI speed model slows this much into a corner
+  rubber_cars: 2                   # lines laid per zone (up to 1.5x for the biggest stops, at least 2)
+  rubber_stride: 3                 # one piece of rubber geometry per this many road rows (fewer triangles)
+  rubber_outside_m: 1.3            # outer wheel this far inside the road edge on the outside of the corner
+  rubber_start: 0.2                # marks run from this share of the braking distance ...
+  rubber_end: 0.92                 # ... to this share (the turn-in)
+  rubbered_surface: true           # braking zones on plain road use tarmac_rubbered (config/surfaces.yaml)
 
 start_lights:
   # A gantry over the road just past the start line, with one lamp per starting light

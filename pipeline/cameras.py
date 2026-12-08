@@ -62,6 +62,26 @@ BLOCK = """TrackingCam={name}
 """
 
 
+AMBIENT = """AMBIENTSOUND=generic
+{{
+  FILE={file}
+  ATTENUATION=({vol:.6f}, {a1:.6f}, {a2:.6f}, {a3:.6f})
+  POSITION=({x:.6f}, {y:.6f}, {z:.6f})
+}}
+"""
+
+
+def ambient_blocks(path: Path) -> list[str]:
+    """AMBIENTSOUND blocks from build/<section>/ambient_sounds.csv (pipeline/sound.py), in the layout of
+    the Studio-397 developer guide's camera-file example. Positions in game axes (east, up, north), as
+    the cameras."""
+    if not path.exists():
+        return []
+    return [AMBIENT.format(file=r["file"], vol=float(r["volume"]), a1=float(r["a1"]), a2=float(r["a2"]), a3=float(r["a3"]),
+                           x=float(r["x_east"]), y=float(r["z_up"]), z=float(r["y_north"]))
+            for r in csv.DictReader(path.open())]
+
+
 def main(section="lap"):
     root = Path(__file__).resolve().parents[1]
     out = root / "build" / section
@@ -136,6 +156,7 @@ def main(section="lap"):
     venue = rf2.get("venue", "SnaefellMountain")
     lay = next((p for p in (out / "rf2").glob("*/*") if p.is_dir()), out / "rf2" / venue / f"{venue}_Lap")
     lay.mkdir(parents=True, exist_ok=True)
+    blocks += ambient_blocks(out / "ambient_sounds.csv")
     (lay / f"{lay.name}.cam").write_text(HEADER + "\n" + "\n".join(blocks), newline="\r\n")
     with (out / "cameras.csv").open("w", newline="") as f:
         wr = csv.writer(f)

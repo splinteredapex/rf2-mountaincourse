@@ -123,6 +123,16 @@ horizon:                       # the middle and far distance (pipeline/horizon.p
   far_buildings_m: 2500        # mapped buildings beyond the roadside ones, as plain pitched-roof houses, out to here
   building_tile_m: 1000
 
+mist:                          # hill fog sitting on the tops (pipeline/horizon.py); drawn, not weather: it does not cut visibility on the road
+  enabled: true
+  base_m: 470                  # cloud base, metres above sea level. The road tops out at 422 m. Estimate: a common hill-fog day
+  fade_m: 70                   # height over which the fog thickens from nothing
+  layers: 5                    # see-through shells stacked off the ground; more = denser and heavier to draw
+  lift_m: 6
+  layer_gap_m: 12
+  cell_m: 100
+  clear_road_m: 150            # no fog sheet nearer the road than this, so the car never passes through one
+
 materials:                     # preview colours only; real materials are set in Blender / ModDev
   road_asphalt:  [0.25, 0.25, 0.27]
   road_pitlane:  [0.35, 0.35, 0.37]
@@ -131,6 +141,7 @@ materials:                     # preview colours only; real materials are set in
   tarmac_shaded:   [0.21, 0.22, 0.23]
   tarmac_bshade:   [0.23, 0.23, 0.23]
   tarmac_worn:     [0.22, 0.22, 0.23]
+  tarmac_rubbered: [0.23, 0.23, 0.23]   # braking zones (pipeline/road_age.py)
   grass_verge:   [0.25, 0.45, 0.20]
   grass_terrain: [0.22, 0.38, 0.18]
   gate:          [0.90, 0.10, 0.10]

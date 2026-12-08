@@ -454,6 +454,28 @@ def box_quads(c, ax, ay, az):
     return np.array(out)
 
 
+def keep_rows(P, tol, max_span, must):
+    """Rows of the grid P (rows, columns, 3) to keep so that straight lines between kept rows stay
+    within tol metres of every row left out, in every column. Rows flagged in `must` are always kept."""
+    n = len(P)
+    keep = [0]
+    a = 0
+    while a < n - 1:
+        b = best = a + 1
+        while b < n and b - a <= max_span:
+            if b - a > 1:
+                t = ((np.arange(a + 1, b) - a) / (b - a))[:, None, None]
+                if np.abs(P[a + 1:b] - (P[a][None] * (1 - t) + P[b][None] * t)).max() > tol:
+                    break
+            best = b
+            if must[b]:
+                break
+            b += 1
+        keep.append(best)
+        a = best
+    return np.array(keep)
+
+
 def grid_faces(rows: range, cols: range, ncols: int) -> np.ndarray:
     """Quads for a (station, offset) grid. Offsets increase to the left, so faces point up."""
     i, j = np.meshgrid(np.array(rows), np.array(cols), indexing="ij")
@@ -619,6 +641,14 @@ def build(section_name: str, config=None):
         shaded |= both
         shaded_m = float(shaded[core].sum() * road["station_step_m"])
 
+    # Braking zones: rubber laid down by braking (pipeline/road_age.py) - a little more grip in the dry,
+    # less in the wet. Only on otherwise plain road.
+    age_cfg = track.get("road_age") or {}
+    if age_cfg.get("enabled", True):
+        import road_age
+        rub = road_age.rubbered_mask(v_road, road["station_step_m"], age_cfg) & (road_surface == "")
+        road_surface[rub] = "tarmac_rubbered"
+
     # Curvature check: the corridor ribbon folds over itself inside bends tighter than its width.
     heading = np.unwrap(np.arctan2(tn, te))
     curv = np.abs(np.gradient(heading, st))
@@ -730,6 +760,8 @@ def build(section_name: str, config=None):
         scn.pit_side = 0 if pit_left else 1
         scn.s_map, scn.to_new, scn.work = s_map, to_new, work
         scn.markings_cfg = track.get("markings")
+        scn.road_age_cfg = track.get("road_age")
+        scn.v_road = v_road[core] if closed else v_road
         if pit and closed:
             scn.add_grandstand(track.get("grandstand"), pit["width_m"])
         scn.pavements()
@@ -794,6 +826,13 @@ def build(section_name: str, config=None):
         if scn is None or not len(faces):
             obj.add(name, default, verts, uvs, faces)
             return
+        mats = ground_mats(verts, faces, default, beyond_of)
+        for m in np.unique(mats):
+            sel = mats == m
+            obj.add(name if m == default else f"{name}_{m}", m, verts, uvs, faces[sel])
+
+    def ground_mats(verts, faces, default, beyond_of=None):
+        """Ground material of each face (scenery on)."""
         cen = verts[faces].mean(axis=1)
         e_, n_ = cen[:, 0] + e0, cen[:, 1] + n0
         if beyond_of is not None:
@@ -806,10 +845,7 @@ def build(section_name: str, config=None):
         high = cen[:, 2] + z0 > moor
         if beyond_of is not None:
             high &= np.minimum(np.abs(ba), np.abs(bb)) >= 4.9          # the mown verge by the road stays grass
-        mats = np.where(high & np.isin(mats, ("grass_terrain", "grass_verge")), "scrub", mats)
-        for m in np.unique(mats):
-            sel = mats == m
-            obj.add(name if m == default else f"{name}_{m}", m, verts, uvs, faces[sel])
+        return np.where(high & np.isin(mats, ("grass_terrain", "grass_verge")), "scrub", mats)
 
     beyond_flat = beyond.ravel()
 
@@ -848,6 +884,86 @@ def build(section_name: str, config=None):
                 right = ps_[~in_pit]
         add_ground(f"VergeR_{k + 1:03d}", "grass_verge", V, UV, right, beyond_right)
         add_ground(f"VergeL_{k + 1:03d}", "grass_verge", V, UV, left, beyond_left)
+
+    # ---- collision verges (collision.mesh in config/track.yaml): what the car drives on beside the road
+    # is a second, lighter mesh that is not drawn. It follows the drawn verge to within verge_tol_m near
+    # the road and verge_far_tol_m further out, keeps every row at the road edge (so it meets the road
+    # without a crack) and changes material exactly where the drawn verge does. rf2_files.py then takes
+    # the collision off the drawn verge of the same chunk. Chunks with the pit lane keep the drawn mesh.
+    colc = {"mesh": True, "verge_tol_m": 0.02, "verge_far_tol_m": 0.10, "verge_span_m": 12.0, "verge_far_span_m": 30.0,
+            "verge_inner_m": 2.0, **(track.get("collision") or {})}
+    coll_verge = {"triangles": 0, "drawn_triangles": 0, "chunks": 0}
+    if colc["mesh"] and scn is not None:
+        n_in = 1 + int(np.searchsorted(side, float(colc["verge_inner_m"]), side="right"))
+        starts = np.arange(0, nst - 1, chunk)
+        active = np.array([pit_shift[r0:min(r0 + chunk, nst - 1) + 1].max() == 0 for r0 in starts])
+        Pg = np.stack([E, N, Z], axis=2)
+        for name_side, cols_out, beyond_of in (("R", np.arange(c_road0, -1, -1), beyond_right),
+                                               ("L", np.arange(c_road1, ncols), beyond_left)):
+            lo = int(cols_out.min())
+            fine = grid_faces(range(nst - 1), range(lo, lo + len(cols_out) - 1), ncols)
+            M = ground_mats(V, fine, "grass_verge", beyond_of).reshape(nst - 1, len(cols_out) - 1)
+            fcol = np.minimum(cols_out[:-1], cols_out[1:]) - lo       # fine-face column of each outward strip
+            M = M[:, fcol]                                            # [row, outward strip]
+            must = np.zeros(nst, bool)
+            must[starts] = True
+            must[-1] = True
+            must[1:-1] |= (M[1:] != M[:-1]).any(axis=1)
+            P = Pg[:, cols_out]
+            rows_far = keep_rows(P[:, n_in:], float(colc["verge_far_tol_m"]), int(colc["verge_far_span_m"] / road["station_step_m"]), must)
+            must_in = must.copy()
+            must_in[rows_far] = True
+            rows_in = keep_rows(P[:, 1:n_in], float(colc["verge_tol_m"]), int(colc["verge_span_m"] / road["station_step_m"]), must_in)
+            tris, trow, tstrip = [], [], []
+
+            def quads(rows_, q0, q1):
+                """Quads between the kept rows, for outward strips q0..q1-1."""
+                a_, b_ = rows_[:-1], rows_[1:]
+                for q in range(q0, q1):
+                    c0, c1 = cols_out[q], cols_out[q + 1]
+                    v00, v10, v11, v01 = a_ * ncols + c0, b_ * ncols + c0, b_ * ncols + c1, a_ * ncols + c1
+                    tris.extend([np.stack([v00, v10, v11], axis=1), np.stack([v00, v11, v01], axis=1)])
+                    trow.extend([a_, a_])
+                    tstrip.extend([np.full(len(a_), q)] * 2)
+
+            def fan(dense, sparse, q):
+                """Strip q between a column with rows `dense` and the next one out with rows `sparse` (a
+                subset): every dense edge is kept, so the two meet exactly."""
+                c0, c1 = cols_out[q], cols_out[q + 1]
+                pos = np.searchsorted(dense, sparse)
+                for k_ in range(len(sparse) - 1):
+                    d_ = dense[pos[k_]:pos[k_ + 1] + 1]
+                    h_ = (len(d_) - 1 + 1) // 2
+                    s0, s1 = sparse[k_] * ncols + c1, sparse[k_ + 1] * ncols + c1
+                    apex = np.where(np.arange(len(d_) - 1) < h_, s0, s1)
+                    t_ = np.stack([d_[:-1] * ncols + c0, d_[1:] * ncols + c0, apex], axis=1)
+                    t_ = np.vstack([t_, [[d_[h_] * ncols + c0, s1, s0]]])
+                    tris.append(t_)
+                    trow.append(np.full(len(t_), sparse[k_]))
+                    tstrip.append(np.full(len(t_), q))
+
+            fan(np.arange(nst), rows_in, 0)
+            quads(rows_in, 1, n_in - 1)
+            if len(cols_out) > n_in:
+                fan(rows_in, rows_far, n_in - 1)
+                quads(rows_far, n_in, len(cols_out) - 1)
+            T = np.concatenate(tris)
+            trow, tstrip = np.concatenate(trow), np.concatenate(tstrip)
+            nz = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]])[:, 2]
+            T[nz < 0] = T[nz < 0][:, ::-1]
+            ok = active[np.minimum(trow // chunk, len(active) - 1)] & (np.abs(nz) > 1e-9)
+            T, trow, tstrip = T[ok], trow[ok], tstrip[ok]
+            tmat = M[np.minimum(trow, nst - 2), tstrip]
+            for k in np.unique(trow // chunk):
+                obj.group = group_of(int(k))
+                in_k = trow // chunk == k
+                for m in np.unique(tmat[in_k]):
+                    obj.add(f"CollVerge{name_side}_{k + 1:03d}" + ("" if m == "grass_verge" else f"_{m}"), m, V, UV, T[in_k & (tmat == m)])
+            coll_verge["triangles"] += int(len(T))
+        coll_verge["chunks"] = int(active.sum())
+        obj.group = ""
+        print(f"collision verges: {coll_verge['triangles']:,} triangles in {coll_verge['chunks']} of {len(active)} chunks "
+              f"(tolerance {colc['verge_tol_m']} m near, {colc['verge_far_tol_m']} m far)")
 
     # ---- far terrain: grid from the elevation model, with the road corridor cut out. Coarse cells
     # (far_terrain.grid_m) are subdivided to near_grid_m within near_m of the road, so the ground beside the
@@ -1018,6 +1134,10 @@ def build(section_name: str, config=None):
         chunk_tree = cKDTree(np.c_[pe, pn])
         chunk_of = lambda e_, n_: min(int(chunk_tree.query([e_, n_])[1] // chunk), nchunks - 1) + 1  # noqa: E731
         lay = scn.build(surface, chunk_of, (e0, n0, z0), out)
+        from scenery import clear_carriageway
+        kc = {"margin_m": 0.3, "height_m": 4.2, **(cfg["scenery"].get("keep_road_clear") or {})}
+        cleared = clear_carriageway(lay, surface, half, st, (e0, n0, z0), out, kc["margin_m"], kc["height_m"])
+        print(f"carriageway kept clear: faces removed {cleared or 'none'} (build/{section_name}/carriageway_cleared.csv)")
         names, sfaces, scenery_files = [], 0, []
         if sector_chunks:   # same sectors as the track files
             by_sector: dict[str, dict] = {}

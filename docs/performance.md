@@ -51,3 +51,34 @@ things to hide if the frame rate is short: Wires, TreesNear, FarHedges, FarBuild
 
 Collision: 2.04 M triangles collide (v11: 3.29 M); predicted `.cbash` 123 MB by proportion to v11's
 199 MB. `config/track.yaml`, `collision`.
+
+## v13: separate collision meshes (branch `claude/v13-collision-mist`, not yet in a build)
+
+What the car touches is no longer what is drawn, except the road itself.
+
+| What | Drawn | Collision (never drawn, `Render=False`) |
+| --- | --- | --- |
+| Road | `RaceSurface_*` | the same mesh: the driving surface is untouched |
+| Verges | `VergeL/R_*` | `CollVergeL/R_*` from `build_track.py`: every row kept at the road edge (no crack), rows further out only where the ground departs from a straight line by `verge_tol_m` (2 cm, to 2 m out) or `verge_far_tol_m` (10 cm); same materials at the same places, so grip matches what is seen |
+| Walls, hedges, buildings, barriers, poles | as before | `CollSolid_*` from `pipeline/collision.py`: the outline of each chunk's solids, pulled up from base to top; a lid on anything lower than 1.6 m |
+| Bridges, and anything over the road (158 objects: lamp arms, footbridges) | as before | themselves, as in v12 |
+| Pit lane chunks | as before | themselves |
+
+Knobs: `collision` in `config/track.yaml`; `mesh: false` gives v12 behaviour back.
+Build order: `build_track.py`, `collision.py`, `horizon.py`, `rf2_files.py`.
+
+Not proven in the game: that `Render=False` objects with `CollTarget=True HATTarget=True` are driven
+on (the timing gates use `Render=False` and work); that the cache size follows the triangle count.
+
+A stock track's 8 MB is for about 5 km of road. v12's predicted 123 MB over 60.7 km is already about
+2 MB per km, so the floor for this lap is tens of MB while the road keeps its 1 m rows (486,000
+triangles, about 29 MB by the same proportion). The next lever, if load time still fails, is a
+collision road within 2 to 3 mm of the drawn one; not done, because it touches the driving surface.
+
+## v13 crowds (8 Dec 2026)
+
+`pipeline/crowds.py` (`docs/crowds.md`): 38,300 people, 4,200 parked cars, vans and bikes, 840 campsite
+items, 560 sheep, all on one cut-out atlas, so each 100 m chunk is one object per kind (Crowds High,
+Parked Medium, Livestock High). Measured on the full lap build: worst view at Full 693,000 triangles /
+1,081 objects at 2.0 km (v12: 685,000 / 1,075). First things to hide if the frame rate is short:
+`density_scale` in `config/crowds.yaml`, or raise Crowds to `full` in `performance.detail`.

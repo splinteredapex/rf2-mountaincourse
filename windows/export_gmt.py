@@ -148,6 +148,45 @@ def cut_out(mat, node, ref):
         mat["Flag_0x00002000"] = 1
 
 
+def blend(mat, node):
+    """Alpha blending (SrcAlpha / InvSrcAlpha) for see-through sheets: hill fog (material kind "blend").
+    NOT PROVEN: written in the cloud without the add-on to hand. It tries the likely property names and
+    prints which one took; if none did, it lists the properties that look related, so the Windows run can
+    put the right name here. Until it works, set mist.draw: false in config/track.yaml and run
+    `python pipeline/rf2_files.py lap` to leave the fog out of the .scn."""
+    done = []
+    for target, label in ((mat, "material"), (node, "texture node")):
+        for src, dst in (("SrcBlend", "DestBlend"), ("SourceBlend", "DestBlend"), ("Source_Blend", "Dest_Blend"),
+                         ("SrcBlendMode", "DestBlendMode"), ("srcBlend", "destBlend")):
+            for a_, b_ in (("SrcAlpha", "InvSrcAlpha"), ("SRCALPHA", "INVSRCALPHA"), (5, 6)):
+                try:
+                    if not hasattr(target, src):
+                        break
+                    setattr(target, src, a_)
+                    setattr(target, dst, b_)
+                    done.append(f"{label}.{src}/{dst} = {a_}/{b_}")
+                    break
+                except Exception:
+                    continue
+    for attr in ("Transparent", "AlphaBlend", "Blend"):
+        try:
+            if hasattr(mat, attr):
+                setattr(mat, attr, True)
+                done.append(f"material.{attr} = True")
+        except Exception:
+            pass
+    try:
+        mat.blend_method = "BLEND"          # Blender's own setting, in case the add-on reads it
+    except Exception:
+        pass
+    if done:
+        print(f"TEX {mat.name}: blend set by " + "; ".join(done))
+    else:
+        import re
+        seen = sorted({n for t in (mat, node) for n in list(dir(t)) + list(t.keys()) if re.search("blend|alpha|transp|chroma", n, re.I)})
+        print(f"TEX {mat.name}: BLEND NOT SET, the sheet will be opaque. Related properties: {seen}")
+
+
 def read_manifest(build, maps):
     """materials.json from pipeline/textures.py, with its DDS files copied into MAPs."""
     tex = os.path.join(build, "textures")
@@ -171,7 +210,7 @@ def material_for(name, tmpl, kd, maps, cache, man=None, shaders=None):
     e = (man or {}).get(name) or {}
     slots = e.get("slots") or {}
     shader = e.get("shader")
-    stmpl = (shaders or {}).get(shader) if e.get("kind") in ("two_stage", "bump", "cutout") else None
+    stmpl = (shaders or {}).get(shader) if e.get("kind") in ("two_stage", "bump", "cutout", "blend") else None
     if stmpl is not None and all(slots.get(k) and os.path.exists(os.path.join(maps, slots[k]))
                                  for k in SHADER_SLOTS[shader]):
         mat = stmpl.copy()
@@ -182,6 +221,9 @@ def material_for(name, tmpl, kd, maps, cache, man=None, shaders=None):
             node.image = img
             if e.get("kind") == "cutout" and slot == "sBase":
                 cut_out(mat, node, int(e.get("alpha_ref", 191)))
+            elif e.get("kind") == "blend" and slot == "sBase":
+                linear_filter(node)
+                blend(mat, node)
             else:
                 linear_filter(node)
         lv = e.get("specular", [0.1, 0.1, 0.1])

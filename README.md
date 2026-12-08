@@ -19,6 +19,7 @@ python pipeline/fetch_data.py        # downloads open road and elevation data (a
 python pipeline/route.py             # traces the course, writes data/course_centreline.csv
 python pipeline/fetch_data.py canopy # optional: tree and hedge heights along the course (2 MB)
 python pipeline/build_track.py lap   # the whole lap: build/lap/track_sNN.obj and scenery_sNN.obj
+python pipeline/sound.py lap        # reverb per station + ambient sound loops and emitters (docs/sound.md)
 python pipeline/rf2_files.py lap     # draft .scn and .gdb, objects.csv, and mesh limit checks
 python pipeline/aiw.py lap           # draft .aiw: AI path, grid, pit lane, pit boxes
 ```

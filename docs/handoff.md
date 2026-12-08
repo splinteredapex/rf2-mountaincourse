@@ -49,6 +49,15 @@ view 685,000 triangles / 1,075 objects at 2.0 km (Full), AI lap 19:16.
 
 Open for v13: `wp_wpse` on the pit lane; Hailwood's Height about 4 m high; Glen Tramman shape;
 a low-detail collision mesh if the cache is still too slow to build.
+Sound for v13 (branch `claude/project-thread-00dxwy`, `docs/sound.md`): run `python pipeline/sound.py lap`
+after the scenery and before `aiw.py`; it writes `wp_reverb` levels, 191 `AMBIENTSOUND` emitters in
+the `.cam` and seven synthesised `.wav` loops (14 MB) in the layout folder.
+
+v13, built on this branch but not yet in a zip (waits for Run 12):
+- [x] Separate collision meshes (`docs/performance.md`, last section): 1.03 M collision triangles
+  (v12: 2.04 M), predicted `.cbash` 62 MB. Road untouched. `collision.mesh: false` undoes it.
+- [x] Hill fog on the Mountain tops (`docs/scenery.md`, last section). Needs alpha blending in
+  `windows/export_gmt.py` `blend()`, which is a guess until the Windows run sees its printout.
 
 Already done by the cloud since Run 11: VisGroups in the stock pattern; credits wording.
 
@@ -77,3 +86,7 @@ From Run 12 (interim; details in `docs/windows-findings.md`, "Run 12"):
 
 Still to drive in Run 12: race start with AI (lights, AI lap), load times and `.cbash`, fps at the
 listed places with 20 AI, checks D to L. Recapture the stills with Windows HDR off.
+
+- [ ] Run 13: the five sound checks at the end of `docs/sound.md` (stock reference first).
+
+Waiting on Chris: Run 12 on the gaming PC.

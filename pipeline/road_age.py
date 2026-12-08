@@ -1,0 +1,313 @@
+"""Road age: what years of ordinary use leave on a well-kept public road. Not matched to the real road
+(Chris, 8 Dec: "apply realistic age"), placed by rule from the map and the AI speed profile:
+
+    covers     manhole covers in the carriageway (square and round, in a fresh surround) and the small
+               square valve / stop-tap covers; every 35-70 m through villages, rarely in the country
+    gullies    kerb-side drain grates on both sides through villages (built-up: Scenery.pav_area),
+               every 90-180 m on one side in the country
+    patches    saw-cut repairs in darker tarmac: wheel-track patches, long utility trenches near the
+               edge, trenches across a lane; older ones barely darker than the road
+    seal       bitumen over-banding round most patches, sealed longitudinal joints near the centre line,
+               and short meandering crack seals
+    rubber     braking marks into every heavy braking zone: where the AI speed model (aiw.speed_profile,
+               the same one that sizes the bumps) slows by at least `rubber_min_drop_kph`. The zone runs
+               from where braking starts to the turn-in, so its length is the real braking distance for the
+               corner's radius and approach speed. Several cars' lines, each two wheels, on the outside
+               of the road, lighter at the start and the end, darkest in the middle
+
+All of it is thin geometry a few millimetres above the road (below the paint, except rubber, which lies
+on the lines as it does on a real road), split at mesh rows and columns, in visual-only `RoadAge_*`
+objects (no collision cost). The braking zones also give the road itself a surface with a little more
+dry grip and less wet grip (material tarmac_rubbered, config/surfaces.yaml).
+
+Every number is in `road_age` in config/track.yaml. build/<section>/road_age_items.csv lists each item.
+"""
+from __future__ import annotations
+
+import csv
+import math
+from pathlib import Path
+
+import numpy as np
+
+from markings import Paint, _clip
+
+DEFAULTS = dict(
+    enabled=True,
+    seed=13,
+    lift_m={"patch": 0.006, "seal": 0.007, "cover": 0.007, "rubber": 0.010},
+    covers_village_m=[35, 70], covers_rural_m=[300, 700], round_share=0.35, valve_share=0.3,
+    cover_m=0.62, round_m=0.78, valve_m=0.24,
+    gullies_village_m=[25, 45], gullies_rural_m=[90, 180], gully_m=[0.46, 0.32],
+    patches_per_km_village=7, patches_per_km_rural=3, patch_len_m=[1.2, 9.0], patch_width_m=[0.7, 2.6],
+    trench_share=0.2, trench_len_m=[8, 40], cross_share=0.12, old_share=0.5,
+    seal_round_patch=0.7, seal_m=0.09, joint_per_km=1.2, joint_len_m=[30, 220], cracks_per_km=6, crack_len_m=[2.5, 12],
+    rubber_min_drop_kph=30, rubber_cars=2, rubber_tyre_m=0.24, rubber_track_m=1.55, rubber_outside_m=1.3,
+    rubber_start=0.2, rubber_end=0.92, rubbered_surface=True, rubber_stride=3,
+)
+
+
+def braking_zones(v, step, min_drop_kph=30.0):
+    """(start row, apex row, drop km/h) for each heavy braking zone of a speed profile (m/s per row)."""
+    n = len(v)
+    w = max(3, int(60 / step))
+    zones = []
+    for i in range(n):
+        lo, hi = max(0, i - w), min(n, i + w + 1)
+        if v[i] > v[lo:hi].min() + 1e-9 or (i > 0 and v[i - 1] == v[i]):
+            continue
+        j = i
+        while j > 0 and v[j - 1] > v[j] + 1e-6:
+            j -= 1
+        drop = (v[j] - v[i]) * 3.6
+        if drop >= min_drop_kph and i - j >= 3:
+            zones.append((j, i, drop))
+    return zones
+
+
+def rubbered_mask(v, step, cfg=None):
+    c = {**DEFAULTS, **(cfg or {})}
+    m = np.zeros(len(v), bool)
+    if not c["enabled"] or not c["rubbered_surface"]:
+        return m
+    for a, b, _ in braking_zones(v, step, c["rubber_min_drop_kph"]):
+        L = b - a
+        m[int(a + L * c["rubber_start"]):int(a + L * c["rubber_end"]) + 1] = True
+    return m
+
+
+class RoadAge(Paint):
+    def __init__(self, sc, lay, surface, P, cfg):
+        super().__init__(sc, lay, surface, P, {"collide": False})
+        self.a = {**DEFAULTS, **(cfg or {})}
+        self.kind = "RoadAge"
+        self.rng = np.random.default_rng(int(self.a["seed"]))
+        self.items = []
+
+    # ------------------------------------------------------------------ geometry with UVs
+    def upoly(self, mat, pts, lift, uvf, cut=True):
+        """Paint.poly with a lift and UVs: uvf(row, offset) -> (u, v). cut=False: one piece, not split at
+        mesh rows and columns (for long thin chords on smooth road)."""
+        pts = [(float(a), float(b)) for a, b in pts]
+        f0, f1 = min(p[0] for p in pts), max(p[0] for p in pts)
+        if f1 < 0 or f0 > self.n - 1:
+            return
+        old = self.c["lift_m"]
+        self.c["lift_m"] = lift
+        if not cut:
+            k0 = min(max(int(f0), 0), self.n - 1)
+            m = self.lay.mesh(self.kind, mat, self.sc.pe[k0], self.sc.pn[k0])
+            v = [self.pt(*p) for p in pts]
+            uv = [uvf(*p) for p in pts]
+            for j in range(1, len(v) - 1):
+                m.face([v[0], v[j], v[j + 1]], np.array([0, 0, 1.0]), [uv[0], uv[j], uv[j + 1]])
+            self.c["lift_m"] = old
+            return
+        for k in range(max(0, int(math.floor(f0))), min(self.n - 1, int(math.ceil(f1)))):
+            piece = _clip(_clip(pts, 0, k, True), 0, k + 1, False)
+            if len(piece) < 3:
+                continue
+            h = self.half(k + 0.5)
+            o_lo, o_hi = min(q[1] for q in piece), max(q[1] for q in piece)
+            cuts = [-1e9] + [u * h for u in self.unit if o_lo + 0.08 < u * h < o_hi - 0.08] + [1e9]
+            for lo, hi in zip(cuts, cuts[1:]):
+                cell = _clip(_clip(piece, 1, lo, True), 1, hi, False)
+                if len(cell) < 3:
+                    continue
+                k0 = min(max(int(cell[0][0]), 0), self.n - 1)
+                m = self.lay.mesh(self.kind, mat, self.sc.pe[k0], self.sc.pn[k0])
+                v = [self.pt(*p) for p in cell]
+                uv = [uvf(*p) for p in cell]
+                for j in range(1, len(v) - 1):
+                    m.face([v[0], v[j], v[j + 1]], np.array([0, 0, 1.0]), [uv[0], uv[j], uv[j + 1]])
+        self.c["lift_m"] = old
+
+    def rect(self, mat, f_c, o_c, along_m, across_m, lift, uvf=None, cell=None, cells=4):
+        fa, fb = f_c - along_m / 2 / self.step, f_c + along_m / 2 / self.step
+        oa, ob = o_c - across_m / 2, o_c + across_m / 2
+        if uvf is None:
+            def uvf(f, o, fa=fa, fb=fb, oa=oa, ob=ob):
+                u = (cell + 0.04 + 0.92 * (f - fa) / (fb - fa)) / cells
+                return u, 0.04 + 0.92 * (o - oa) / (ob - oa)
+        self.upoly(mat, [(fa, oa), (fa, ob), (fb, ob), (fb, oa)], lift, uvf)
+
+    def strip(self, mat, f0, f1, lo, hi, lift, tile_m=2.0, stride=1):
+        """Band along the road (lo, hi: offsets or functions of the row), UVs in tiles: u along, v across.
+        stride > 1: one piece per `stride` rows (chords; fine on a smooth road, keeps rubber light)."""
+        lo_f = lo if callable(lo) else (lambda f, v=lo: v)
+        hi_f = hi if callable(hi) else (lambda f, v=hi: v)
+        f0, f1 = max(f0, 0.0), min(f1, self.n - 1.0)
+        st = self.step
+
+        def uvf(f, o):
+            return f * st / tile_m % 256, o / tile_m
+        cuts = [f0] + list(range(int(math.floor(f0)) + 1, int(math.ceil(f1)), max(1, int(stride)))) + [f1]
+        for a, b in zip(cuts, cuts[1:]):
+            if b - a > 1e-6:
+                self.upoly(mat, [(a, lo_f(a)), (a, hi_f(a)), (b, hi_f(b)), (b, lo_f(b))], lift, uvf, cut=stride <= 1)
+
+    # ------------------------------------------------------------------ items
+    def village(self):
+        pav = getattr(self.sc, "pav_area", None)
+        return np.zeros((self.n, 2), bool) if pav is None else pav
+
+    def spaced(self, mask, gap_m):
+        """Rows along `mask` (bool per row) at random gaps between gap_m[0] and gap_m[1]."""
+        out, f = [], float(self.rng.uniform(0, gap_m[1]) / self.step)
+        while f < self.n - 1:
+            if mask[int(f)]:
+                out.append(f)
+            f += self.rng.uniform(*gap_m) / self.step
+        return out
+
+    def covers(self):
+        a, L = self.a, self.a["lift_m"]["cover"]
+        vil = self.village().any(axis=1)
+        rows = self.spaced(vil, a["covers_village_m"]) + self.spaced(~vil, a["covers_rural_m"])
+        for f in rows:
+            h = self.half(f)
+            o = self.rng.choice([-1, 1]) * self.rng.uniform(0.6, max(h - 1.0, 0.8))
+            r = self.rng.random()
+            if r < a["valve_share"]:
+                self.rect("age_covers", f, h * self.rng.choice([-1, 1]) * self.rng.uniform(0.55, 0.9), a["valve_m"], a["valve_m"], L, cell=3)
+                self.items.append(("valve_cover", f))
+            elif r < a["valve_share"] + a["round_share"] * (1 - a["valve_share"]):
+                self.rect("age_covers", f, o, a["round_m"], a["round_m"], L, cell=1)
+                self.items.append(("manhole_round", f))
+            else:
+                self.rect("age_covers", f, o, a["cover_m"], a["cover_m"], L, cell=0)
+                self.items.append(("manhole", f))
+        return len(rows)
+
+    def gullies(self):
+        a, L = self.a, self.a["lift_m"]["cover"]
+        vil = self.village()
+        jn = np.asarray(self.sc.junctions()) if hasattr(self.sc, "junctions") else np.zeros((self.n, 2), bool)
+        if jn.ndim == 1:
+            jn = np.repeat(jn[:, None], 2, axis=1)
+        n = 0
+        for side in (0, 1):                     # 0 left, 1 right
+            rows = self.spaced(vil[:, side] & ~jn[:, side], a["gullies_village_m"])
+            rows += [f for f in self.spaced(~vil[:, side] & ~jn[:, side], a["gullies_rural_m"]) if self.rng.random() < 0.5]   # one side in the country
+            for f in rows:
+                h = self.half(f)
+                sgn = 1 if side == 0 else -1
+                gl, gw = a["gully_m"]
+                self.rect("age_covers", f, sgn * (h - gw / 2 - 0.02), gl, gw, L, cell=2)
+                self.items.append(("gully", f))
+                n += 1
+        return n
+
+    def patches(self):
+        a, rng = self.a, self.rng
+        L, Ls = a["lift_m"]["patch"], a["lift_m"]["seal"]
+        vil = self.village().any(axis=1)
+        km = self.n * self.step / 1000
+        n_v = rng.poisson(a["patches_per_km_village"] * km * vil.mean())
+        n_r = rng.poisson(a["patches_per_km_rural"] * km * (1 - vil.mean()))
+        rows = list(rng.choice(np.nonzero(vil)[0], n_v)) if vil.any() else []
+        rows += list(rng.choice(np.nonzero(~vil)[0], n_r)) if (~vil).any() else []
+        for f in rows:
+            f = float(f) + rng.random()
+            h = self.half(f)
+            mat = "age_patch_old" if rng.random() < a["old_share"] else "age_patch_new"
+            r = rng.random()
+            if r < a["trench_share"]:                      # utility trench along the road near one edge
+                ln, w = rng.uniform(*a["trench_len_m"]), rng.uniform(0.5, 0.9)
+                o = rng.choice([-1, 1]) * (h - rng.uniform(0.4, 1.4) - w / 2)
+                kind = "trench"
+            elif r < a["trench_share"] + a["cross_share"]:   # trench across one lane
+                ln, w = rng.uniform(0.6, 1.0), h * rng.uniform(0.8, 1.0)
+                o = rng.choice([-1, 1]) * w / 2
+                kind = "cross_trench"
+            else:                                          # wheel-track patch
+                ln, w = rng.uniform(*a["patch_len_m"]), rng.uniform(*a["patch_width_m"])
+                o = rng.choice([-1, 1]) * rng.uniform(w / 2, max(h - w / 2, w / 2))
+                kind = "patch"
+            fa, fb = f - ln / 2 / self.step, f + ln / 2 / self.step
+            self.strip(mat, fa, fb, o - w / 2, o + w / 2, L)
+            if rng.random() < a["seal_round_patch"]:      # over-banding round the saw cut
+                s = a["seal_m"]
+                for e_ in (o - w / 2, o + w / 2):
+                    self.strip("age_seal", fa - s / 2 / self.step, fb + s / 2 / self.step, e_ - s / 2, e_ + s / 2, Ls, 1.0)
+                for f_ in (fa, fb):
+                    self.strip("age_seal", f_ - s / 2 / self.step, f_ + s / 2 / self.step, o - w / 2 - s / 2, o + w / 2 + s / 2, Ls, 1.0)
+            self.items.append((kind, f))
+        return len(rows)
+
+    def seals(self):
+        a, rng = self.a, self.rng
+        Ls, s = a["lift_m"]["seal"], a["seal_m"]
+        km = self.n * self.step / 1000
+        n = 0
+        for _ in range(rng.poisson(a["joint_per_km"] * km)):   # longitudinal joint, just off the centre line
+            f = rng.uniform(0, self.n - 1)
+            ln = rng.uniform(*a["joint_len_m"]) / self.step
+            o0 = rng.choice([-1, 1]) * rng.uniform(0.35, 0.6)
+            ph = rng.uniform(0, 6.3)
+            wig = lambda f_, o0=o0, ph=ph: o0 + 0.05 * math.sin(f_ * self.step / 3.1 + ph)   # noqa: E731
+            self.strip("age_seal", f, f + ln, lambda f_, w=wig: w(f_) - s / 2, lambda f_, w=wig: w(f_) + s / 2, Ls, 1.0)
+            self.items.append(("joint_seal", f))
+            n += 1
+        for _ in range(rng.poisson(a["cracks_per_km"] * km)):   # meandering crack seal
+            f = rng.uniform(0, self.n - 1)
+            ln = rng.uniform(*a["crack_len_m"]) / self.step
+            h = self.half(f)
+            o0 = rng.uniform(-h + 0.6, h - 0.6)
+            k1, k2, p1, p2 = rng.uniform(0.3, 0.9), rng.uniform(1.2, 2.5), rng.uniform(0, 6.3), rng.uniform(0, 6.3)
+            drift = rng.uniform(-0.15, 0.15)
+            wig = lambda f_, o0=o0, f0=f: o0 + drift * (f_ - f0) * self.step + 0.3 * math.sin((f_ - f0) * self.step * k1 + p1) + 0.08 * math.sin((f_ - f0) * self.step * k2 + p2)   # noqa: E731
+            sw = s * 0.8
+            self.strip("age_seal", f, f + ln, lambda f_, w=wig: w(f_) - sw / 2, lambda f_, w=wig: w(f_) + sw / 2, Ls, 1.0)
+            self.items.append(("crack_seal", f))
+            n += 1
+        return n
+
+    def rubber(self, v):
+        """Braking marks into each heavy braking zone (v: speed in m/s per row)."""
+        a, rng = self.a, self.rng
+        L = a["lift_m"]["rubber"]
+        zones = braking_zones(v, self.step, a["rubber_min_drop_kph"])
+        tyre, track = a["rubber_tyre_m"], a["rubber_track_m"]
+        for z0, z1, drop in zones:
+            Lz = z1 - z0
+            apex_turn = float(np.sign(self.curv[min(z1, self.n - 1)]) or 1.0)   # + = left-hander
+            fs, fe = z0 + Lz * a["rubber_start"], z0 + Lz * a["rubber_end"]
+            cars = max(2, int(round(a["rubber_cars"] * min(drop / 60.0, 1.5))))
+            for c in range(cars):
+                f_a = fs + rng.uniform(-0.08, 0.12) * Lz
+                f_b = fe - rng.uniform(0.0, 0.12) * Lz
+                jit = rng.uniform(-0.45, 0.45)
+                # outside of the corner (a left-hander's outside is the driver's right = negative offset)
+
+                def centre(f_, jit=jit, f_a=f_a, f_b=f_b):
+                    h = self.half(f_)
+                    t = min(max((f_ - f_a) / max(f_b - f_a, 1e-6), 0.0), 1.0)
+                    out = -apex_turn * (h - a["rubber_outside_m"] - track / 2 + jit)
+                    return out * (1 - 0.35 * max(t - 0.7, 0) / 0.3)          # drifting in at the turn-in
+                thirds = [f_a, f_a + (f_b - f_a) * 0.25, f_a + (f_b - f_a) * 0.75, f_b]
+                for k, mat in enumerate(("age_rubber_light", "age_rubber_dark", "age_rubber_light")):
+                    for side in (-1, 1):
+                        lo = lambda f_, s_=side: centre(f_) + s_ * track / 2 - tyre / 2   # noqa: E731
+                        hi = lambda f_, s_=side: centre(f_) + s_ * track / 2 + tyre / 2   # noqa: E731
+                        self.strip(mat, thirds[k], thirds[k + 1], lo, hi, L, 2.0, a["rubber_stride"])
+            self.items.append(("rubber", float(z0), float(z1), round(drop)))
+        return zones
+
+    def build(self, v):
+        if not self.a["enabled"]:
+            return {}
+        st = {"covers": self.covers(), "gullies": self.gullies(), "patches": self.patches(), "seals": self.seals()}
+        zones = self.rubber(v) if v is not None else []
+        st["braking_zones"] = len(zones)
+        return st
+
+    def write_log(self, path: Path, s_map=None):
+        with path.open("w", newline="") as f:
+            wr = csv.writer(f)
+            wr.writerow(["item", "station_m", "end_station_m", "speed_drop_kph", "basis"])
+            for it in self.items:
+                s0 = float(np.interp(it[1], np.arange(self.n), self.sc.st))
+                s1 = float(np.interp(it[2], np.arange(self.n), self.sc.st)) if len(it) > 2 else ""
+                wr.writerow([it[0], f"{s0:.0f}", f"{s1:.0f}" if s1 != "" else "", it[3] if len(it) > 3 else "",
+                             "AI speed model" if it[0] == "rubber" else "rule (not matched to the real road)"])
