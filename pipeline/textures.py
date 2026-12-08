@@ -391,6 +391,19 @@ def hedge_edge(tex, put, length_m=4.0, height_m=0.65):
             "alpha_ref": ALPHA_REF, "specular": [0.08] * 3, "specular_power": 8}
 
 
+def sign_atlas(out_dir, put):
+    """Road sign faces (pipeline/signs.py drew them into build/<section>/sign_atlas.png): one cut-out
+    atlas, DXT5 so the shapes (triangles, discs, octagons, flag points) come from the alpha. Faces are
+    retroreflective sheeting: a little more specular than paint."""
+    img = np.asarray(Image.open(out_dir / "sign_atlas.png").convert("RGBA"), float) / 255
+    put("road_signs.dds", img)
+    put("s_road_signs.dds", np.full((64, 64, 3), 0.3))
+    return {"shader": SHADERS["bump"], "kind": "cutout", "detail": "road sign atlas", "source": "pipeline/sign_faces.py",
+            "slots": {"sBase": "road_signs.dds", "sSpec": "s_road_signs.dds", "sBump": "flat_nm.dds"},
+            "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+            "alpha_ref": ALPHA_REF, "specular": [0.3] * 3, "specular_power": 24}
+
+
 def wire_fence(tex, put, post_m=2.5, height_m=1.1):
     """Post-and-wire stock fence as one cut-out strip: u in metres along (one post per post_m),
     v 0 at the foot (-0.2 m buried) to 1 at the top. Five strands, top one barbed."""
@@ -499,6 +512,9 @@ def build(section="lap", use_photo=False, only=None, preview=False):
             continue
         if name == "bld_window":
             entries[name] = windows(tex, put)
+            continue
+        if name == "road_signs":
+            entries[name] = sign_atlas(out_dir, put)
             continue
         if name == "fence_wire":
             entries[name] = wire_fence(tex, put)

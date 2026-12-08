@@ -237,7 +237,7 @@ def scan(folder: Path):
 # How far each kind of object is drawn, in metres from the car to the nearest part of the object
 # (the .scn LODOut is this plus the object's radius). Ground is always drawn. `performance.draw_m`
 # in config/track.yaml overrides any of these.
-DRAW_M = {"RoadPaint": 350, "Furniture": 400, "Shrubs": 450, "TreesNear": 350, "Rail": 600, "RaceDay": 700,
+DRAW_M = {"RoadPaint": 350, "Furniture": 400, "Signs": 300, "Shrubs": 450, "TreesNear": 350, "Rail": 600, "RaceDay": 700,
           "Water": 1200, "Hedges": 900, "Walls": 1000, "SideRoads": 1000, "Markings": 350, "Roofs": 2000,
           "Buildings": 2000, "Bridges": 2000, "Trees": 2200}
 DRAW_DEFAULT_M = 1500

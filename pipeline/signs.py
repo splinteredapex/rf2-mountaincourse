@@ -1,0 +1,777 @@
+"""Road signs along the course: where they stand, which face, how big, how high, which way they face.
+
+Called by scenery.Scenery.build after the furniture. Faces come from pipeline/sign_faces.py (our own
+drawings of TSRGD 2016 designs) packed into one cut-out atlas (material `road_signs`), and every
+plate, back and post is drawn in that one material in a `Signs` object per chunk, so the whole lap's
+signs cost a few hundred triangles per view and one draw call per chunk in range.
+
+Sources, in order of trust (each sign's basis is written to build/<section>/signs.csv):
+  seen       data/signs_manual.csv rows from the films and the 2008 circuit guide; film rows in
+             data/roadside_reference.csv (chevrons, the Bungalow tram crossing)
+  mapped     OpenStreetMap via Overture: speed limits (segments), give-way and stop points, zebra
+             crossings, bus stops, traffic signals, side roads and their names (with the Manx
+             names), route numbers, schools, village and town names (divisions), milestones
+  estimated  rules from the Traffic Signs Manual: bend and junction warnings by radius and speed,
+             sign distances and sizes by speed, direction-sign destinations, the course's boards
+Knobs: config/signs.yaml. Hand additions: data/signs_manual.csv.
+Not collidable: the posts are thin and in reality yield; the car passes through rather than
+stopping dead (the Signs kind is in neither scenery.COLLIDE nor rf2_files.SOLID).
+"""
+from __future__ import annotations
+import csv
+import math
+from pathlib import Path
+from types import SimpleNamespace
+import numpy as np
+import yaml
+
+from sign_faces import Faces, DIAGRAM, text_width_m, HEAVY, AMBER, BLACK, WHITE
+
+KIND = "Signs"
+MATERIAL = "road_signs"
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load_cfg(root: Path = ROOT):
+    p = root / "config/signs.yaml"
+    return yaml.safe_load(p.read_text()) if p.exists() else {"enabled": False}
+
+
+def _speed_key(table, mph):
+    ks = sorted(int(k) for k in table)
+    k = min(ks, key=lambda k_: abs(k_ - mph))
+    return table[k] if k in table else table[str(k)]
+
+
+def _names(r):
+    """(English name, Manx name or '') of an Overture feature."""
+    n = r.get("names") or {}
+    en = n.get("primary") or ""
+    gv = ""
+    for lang, val in (n.get("common") or []):
+        if lang == "gv":
+            gv = val
+        if lang == "en" and val:
+            en = val
+    return en, ("" if gv == en else gv)
+
+
+class Signs:
+    def __init__(self, sc, surface, P, out: Path, cfg=None):
+        self.sc, self.surface, self.P, self.out = sc, surface, P, out
+        self.c = cfg or load_cfg(sc.root)
+        self.n = len(sc.st)
+        self.step = float(np.median(np.diff(sc.st)))
+        self.faces = Faces(px_per_m=int(self.c.get("px_per_m", 220)))
+        self.recs: list[dict] = []
+        self.stats: dict[str, int] = {}
+        s_map = getattr(sc, "s_map", None)
+        self.s_map = sc.st if s_map is None else s_map
+        self.to_new = getattr(sc, "to_new", None)
+        hd = np.unwrap(np.arctan2(sc.tn, sc.te))
+        k = np.gradient(hd, sc.st)
+        w = max(3, int(20 / self.step))
+        self.curv = np.convolve(k, np.ones(w) / w, mode="same")        # + = turning left
+        self.hd = hd
+
+    # ------------------------------------------------------------------ helpers
+    def row_of(self, station_v1):
+        """Row of a station given on the first trace (data/*.csv), via the build's remap."""
+        m = float(self.to_new(np.array([station_v1]))[0]) if self.to_new is not None else station_v1
+        if not np.isfinite(m):
+            return None
+        return int(np.argmin(np.abs(self.s_map - m)))
+
+    def rows_ahead(self, i, metres):
+        return (i + int(round(metres / self.step))) % self.n
+
+    def mph_at(self, i):
+        v = self.mph[i % self.n]
+        return 60.0 if not np.isfinite(v) or v <= 0 else float(v)
+
+    def urban(self, i):
+        return self.mph_at(i) <= 30
+
+    def warn_face(self, symbol, mph):
+        h = _speed_key(self.c["warning_mm"], mph) / 1000
+        return self.faces.add("warn", h * 2 / math.sqrt(3), h, symbol=symbol)
+
+    def text_face(self, kind, lines, x_m, names=HEAVY, italic_last=False, min_w=0.0, pad=None, **kw):
+        lines = tuple(l for l in lines if l)
+        if not lines:
+            return None
+        pad = x_m * 2.2 if pad is None else pad
+        w = max(text_width_m(l, x_m * (0.75 if italic_last and j == len(lines) - 1 and len(lines) > 1 else 1.0), names)
+                for j, l in enumerate(lines)) + 2 * pad
+        h = len(lines) * x_m * 2.4 + x_m * 0.8
+        w = round(max(w, min_w, h * 1.2), 2)
+        return self.faces.add(kind, w, round(h, 2), lines=lines, x_m=x_m, italic_last=italic_last, **kw)
+
+    def add(self, i, side, d, front, rear=None, basis="estimated", what="", off=None, h0=None, text="",
+            prio=5, f=None, pos=None, posts=None, ignore_gap=False):
+        """One sign: row i, side +1 = left of the course direction, d = +1 for traffic going the course's
+        way (-1 the other way), front = face keys bottom to top, rear = faces for the other way on the
+        same post (else a plain grey back)."""
+        front = [k for k in front if k]
+        if not front:
+            return
+        self.recs.append(dict(i=int(i) % self.n, side=side, d=d, front=front, rear=[k for k in (rear or []) if k],
+                              basis=basis, what=what, off=off, h0=h0, text=text, prio=prio, f=f, pos=pos,
+                              posts=posts, ignore_gap=ignore_gap))
+
+    # ------------------------------------------------------------------ rules
+    def speed_rules(self):
+        from markings import Paint
+        mph = Paint.speed_limits(SimpleNamespace(n=self.n, step=self.step, sc=self.sc))
+        v = np.where(np.isfinite(mph), mph, 0.0)                  # 0 = derestricted (no mapped limit)
+        # drop zones shorter than 150 m (map flicker at segment ends)
+        minlen = int(150 / self.step)
+        for _ in range(3):
+            ch = np.flatnonzero(np.diff(np.r_[v, v[:1]]) != 0) + 1
+            bounds = np.r_[0, ch % self.n, self.n] if len(ch) else np.r_[0, self.n]
+            bounds = np.unique(bounds)
+            for a, b in zip(bounds[:-1], bounds[1:]):
+                if 0 < b - a < minlen and a > 0:
+                    v[a:b] = v[a - 1]
+        self.mph = np.where(v > 0, v, np.nan)
+        self.zone_v = v
+        if not self.c.get("speed_limits", True):
+            return
+        ch = [b for b in range(self.n) if v[b] != v[b - 1]]
+        rep = self.c.get("repeaters_every_m", 0)
+        for b in ch:
+            new, old = v[b], v[b - 1]
+            fn = self.roundel(new, b)
+            fo = self.roundel(old, b)
+            for side in (1, -1):                       # terminal signs on both sides, back to back
+                self.add(b, side, +1, [fn], rear=[fo], basis="mapped (OSM speed limit)" if new and old else
+                         "mapped limit / derestricted where unmapped (estimated)", what="speed_terminal",
+                         text=f"{int(new) or 'NSL'}|{int(old) or 'NSL'}", prio=1)
+            self.stats["speed_terminals"] = self.stats.get("speed_terminals", 0) + 2
+        if rep:
+            starts = sorted(ch)
+            for j, a in enumerate(starts):
+                b = starts[(j + 1) % len(starts)] if starts else a
+                L = (b - a) % self.n or self.n
+                lim = v[a]
+                if lim < 40:
+                    continue
+                d_ = self.repeater(lim)
+                for m in np.arange(150, L * self.step - 150, rep):
+                    i = (a + int(m / self.step)) % self.n
+                    self.add(i, 1, 1, [d_], basis="rule (repeater)", what="speed_repeater", text=str(int(lim)), prio=8)
+                    i2 = (a + int((m + rep / 2) / self.step)) % self.n
+                    if (i2 - a) % self.n < L - int(150 / self.step):
+                        self.add(i2, -1, -1, [d_], basis="rule (repeater)", what="speed_repeater", text=str(int(lim)), prio=8)
+
+    def roundel(self, mph, i):
+        dia = _speed_key(self.c["roundel_mm"], mph or 60) / 1000
+        if not mph:
+            return self.faces.add("national", dia, dia)
+        return self.faces.add("speed", dia, dia, mph=int(mph))
+
+    def repeater(self, mph):
+        d = self.c["repeater_mm"] / 1000
+        return self.faces.add("speed", d, d, mph=int(mph))
+
+    def place_rules(self, divisions):
+        if not self.c.get("place_names", True) or not divisions:
+            return
+        v = self.zone_v
+        slow = (v > 0) & (v <= 40)
+        ch = [b for b in range(self.n) if slow[b] != slow[b - 1]]
+        pts = np.array([(g.x, g.y) for _, g, *_ in divisions])
+        done = set()
+        for b in ch:
+            entering = slow[b]
+            # the zone this boundary opens (forwards) or closes (backwards): its middle names the place
+            j = b if entering else b - 1
+            k0 = j
+            while slow[(k0 - 1) % self.n] and (j - k0) < self.n:
+                k0 -= 1
+            k1 = j
+            while slow[(k1 + 1) % self.n] and (k1 - j) < self.n:
+                k1 += 1
+            rows = np.arange(k0, k1 + 1) % self.n
+            px, py = self.sc.pe[rows], self.sc.pn[rows]
+            dd = np.min(np.hypot(px[:, None] - pts[None, :, 0], py[:, None] - pts[None, :, 1]), axis=0)
+            cls_rank = np.array([{"city": 0, "town": 0, "village": 1, "hamlet": 2}.get(c_, 3) for _, _, c_, *_ in divisions])
+            score = dd + cls_rank * 300
+            q = int(np.argmin(score))
+            if dd[q] > 1200:
+                continue
+            en, gv = divisions[q][3], divisions[q][4]
+            x = self.c["x_height_m"]["place"]
+            face = self.text_face("place", (en, gv), x, italic_last=bool(gv))
+            if entering:
+                i, side, d_ = self.rows_ahead(b, -25), 1, 1
+            else:
+                i, side, d_ = self.rows_ahead(b, 25), -1, -1
+            key = (en, d_, round(b * self.step / 500))
+            if key in done:
+                continue
+            done.add(key)
+            self.add(i, side, d_, [face], basis="mapped (Overture divisions: name, Manx name; position at the mapped limit)",
+                     what="place_name", text=f"{en} / {gv}" if gv else en, prio=2)
+            self.stats["place_names"] = self.stats.get("place_names", 0) + 1
+
+    def bend_rules(self, film_chevrons):
+        if not self.c.get("bends", True):
+            return
+        R = self.c["bend_radius_m"]
+        tight = np.abs(self.curv) > 1 / R
+        runs = _runs(tight)
+        bends = []
+        for run in runs:
+            turn = math.degrees(abs(self.hd[run[-1]] - self.hd[run[0]]))
+            if turn < self.c["bend_min_turn_deg"]:
+                continue
+            dirn = 1 if self.curv[run].mean() > 0 else -1               # +1 left
+            k = run[int(np.argmax(np.abs(self.curv[run])))]
+            bends.append(dict(a=run[0], b=run[-1], k=k, dirn=dirn, turn=turn, rmin=1 / abs(self.curv[k])))
+        self.stats["bends_found"] = len(bends)
+        gapm = self.c["double_bend_gap_m"]
+        for d_ in (1, -1):                       # forwards in order, backwards in reverse order
+            seq = bends if d_ > 0 else bends[::-1]
+            skip = False
+            for j, bd in enumerate(seq):
+                if skip:
+                    skip = False
+                    continue
+                nxt = seq[j + 1] if j + 1 < len(seq) else None
+                gap = ((nxt["a"] - bd["b"]) if d_ > 0 else (bd["a"] - nxt["b"])) * self.step if nxt else 1e9
+                dbl = nxt is not None and nxt["dirn"] != bd["dirn"] and 0 <= gap < gapm
+                left = (bd["dirn"] > 0) == (d_ > 0)
+                at = bd["a"] if d_ > 0 else bd["b"]
+                mph = self.mph_at(at)
+                if mph <= 30 and not self.c.get("warnings_in_30"):
+                    continue
+                sym = ("double_bend_" if dbl else "bend_") + ("left" if left else "right")
+                skip = dbl
+                dist = _speed_key(self.c["warning_distance_m"], mph)
+                self.add(self.rows_ahead(at, -dist * d_), d_, d_, [self.warn_face(sym, mph)],
+                         basis="rule (bend radius and speed)", what=sym, text=f"R{bd['rmin']:.0f} {bd['turn']:.0f}deg", prio=4)
+                self.stats["bend_warnings"] = self.stats.get("bend_warnings", 0) + 1
+        for bd in bends:
+            # chevrons on the outside of tight bends, one board for each direction
+            if bd["rmin"] < self.c["chevron_radius_m"] and bd["turn"] >= self.c["chevron_min_turn_deg"]:
+                mph = self.mph_at(bd["k"])
+                w, h = (x / 1000 for x in _speed_key(self.c["chevron_mm"], max(mph, 30)))
+                seen = [r for r in film_chevrons if abs(r[0] - bd["k"]) * self.step < 150]
+                colour = "red" if any(r[1] for r in seen) else "black"
+                basis = "seen (film log) + rule" if seen else "rule (radius and turn)"
+                out_side = -bd["dirn"]
+                for d_, at, approach in ((1, bd["k"], bd["a"]), (-1, bd["k"], bd["b"])):
+                    right = (bd["dirn"] < 0) == (d_ > 0)          # chevrons point the way the road turns
+                    face = self.faces.add("chevron", w, h, right=right, colour=colour)
+                    ap = self.rows_ahead(approach, -40 * d_)
+                    f = -d_ * np.array([self.sc.te[ap], self.sc.tn[ap]])
+                    self.add(self.rows_ahead(at, -6 * d_), out_side, d_, [face], basis=basis, what="chevron",
+                             text=colour, prio=3, f=f, off=1.2, h0=0.9, ignore_gap=True)
+                self.stats["chevron_boards"] = self.stats.get("chevron_boards", 0) + 2
+
+    def junctions(self):
+        """Side roads meeting the course: (row, side, class, name, manx, ref, direction away, point)."""
+        sc = self.sc
+        on_route = sc.line.buffer(2.5)
+        out = []
+        for r, g in sc.segments:
+            for part in (g.geoms if g.geom_type == "MultiLineString" else [g]):
+                if part.length < 8 or on_route.intersection(part).length > 0.6 * part.length:
+                    continue
+                c = np.asarray(part.coords)[:, :2]
+                for end, nxt in ((c[0], part.interpolate(min(25.0, part.length))), (c[-1], part.interpolate(max(part.length - 25.0, 0)))):
+                    i, o, along = self.surface.station_offset(np.array([end[0]]), np.array([end[1]]))
+                    i, o = int(i[0]), float(o[0])
+                    if abs(o) > sc.half[i] + 6 or abs(float(along[0])) > 3:
+                        continue
+                    v = np.array([nxt.x - end[0], nxt.y - end[1]])
+                    if np.linalg.norm(v) < 1:
+                        continue
+                    v /= np.linalg.norm(v)
+                    side = 1 if (v[0] * sc.le[i] + v[1] * sc.ln[i]) > 0 else -1
+                    if abs(v[0] * sc.te[i] + v[1] * sc.tn[i]) > 0.95:
+                        continue                                   # runs alongside: not a junction
+                    en, gv = _names(r)
+                    ref = ""
+                    for rt in (r.get("routes") or []):
+                        if rt.get("ref"):
+                            ref = rt["ref"]
+                    out.append(dict(i=i, side=side, cls=r["class"], name=en, gv=gv, ref=ref, v=v, p=end))
+        # one per mouth: merge ends within 12 m on the same side
+        out.sort(key=lambda j: (j["side"], j["i"]))
+        merged = []
+        for j in out:
+            if merged and merged[-1]["side"] == j["side"] and abs(merged[-1]["i"] - j["i"]) * self.step < 12:
+                rank = ["trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street", "service"]
+                if rank.index(j["cls"]) < rank.index(merged[-1]["cls"]) if j["cls"] in rank and merged[-1]["cls"] in rank else False:
+                    merged[-1] = j
+                continue
+            merged.append(j)
+        merged.sort(key=lambda j: j["i"])
+        self.junction_list = merged
+        return merged
+
+    def junction_rules(self, juncs, divisions):
+        c = self.c
+        pub = [j for j in juncs if j["cls"] in c["junction_warn_classes"]]
+        # junction warnings (forward and backward), grouped
+        used = set()
+        for a, j in enumerate(pub):
+            if a in used:
+                continue
+            grp = [j]
+            for b in range(a + 1, len(pub)):
+                if (pub[b]["i"] - j["i"]) * self.step <= 60:
+                    grp.append(pub[b])
+                    used.add(b)
+            sides = sorted({g["side"] for g in grp})
+            for d_ in (1, -1):
+                at = grp[0]["i"] if d_ > 0 else grp[-1]["i"]
+                mph = self.mph_at(at)
+                if mph <= 30 and not c.get("warnings_in_30"):
+                    continue
+                if len(sides) == 2:
+                    gap = abs(grp[-1]["i"] - grp[0]["i"]) * self.step
+                    if gap <= 15:
+                        sym = "crossroads"
+                    else:
+                        first = grp[0]["side"] if d_ > 0 else grp[-1]["side"]
+                        first_left = (first > 0) == (d_ > 0)
+                        sym = "staggered_left" if first_left else "staggered_right"
+                else:
+                    left = (sides[0] > 0) == (d_ > 0)
+                    sym = "side_road_left" if left else "side_road_right"
+                dist = _speed_key(c["warning_distance_m"], mph)
+                self.add(self.rows_ahead(at, -dist * d_), d_, d_, [self.warn_face(sym, mph)],
+                         basis="mapped junction (OSM) + rule distance", what=sym,
+                         text=" / ".join(g["name"] or g["cls"] for g in grp), prio=4)
+                self.stats["junction_warnings"] = self.stats.get("junction_warnings", 0) + 1
+        # direction signs and street names, per mouth
+        towns = [dv for dv in divisions if dv[2] in ("city", "town", "village")]
+        for j in juncs:
+            urban = self.urban(j["i"])
+            if c.get("direction_signs", True) and j["cls"] in c["direction_classes"] and towns and (j["ref"] or not c.get("direction_need_route", True)):
+                dest = self.destination(j, towns)
+                if dest:
+                    x = c["x_height_m"]["direction_urban" if urban else "direction_rural"]
+                    for d_ in (1, -1):
+                        right = (j["side"] > 0) != (d_ > 0)
+                        tw = text_width_m(f"{dest}  ({j['ref']})" if j["ref"] else dest, x) + x * 3
+                        h = round(x * 4.0, 2)
+                        face = self.faces.add("direction", round(tw + h * 0.45, 2), h, text=dest, ref=j["ref"], right=right, x_m=x)
+                        # on the course's verge at the mouth, before it for this traffic, pointing into it
+                        side_here = j["side"]
+                        self.add(self.rows_ahead(j["i"], -(8 + 4) * d_), side_here, d_, [face],
+                                 basis="mapped junction and route number; destination by rule (estimated)",
+                                 what="direction", text=f"{dest} {j['ref']}".strip(), prio=3)
+                        self.stats["direction_signs"] = self.stats.get("direction_signs", 0) + 1
+            if c.get("street_names", True) and urban and j["name"] and j["cls"] not in ("service",):
+                x = c["x_height_m"]["street"]
+                face = self.text_face("street", (j["name"].upper(), j["gv"]), x, italic_last=bool(j["gv"]), border=False)
+                # at the corner, facing the course, angled towards traffic coming the course's way
+                t = np.array([self.sc.te[j["i"]], self.sc.tn[j["i"]]])
+                into = -j["side"] * np.array([self.sc.le[j["i"]], self.sc.ln[j["i"]]])
+                f = into * math.cos(math.radians(30)) - t * math.sin(math.radians(30))
+                f /= np.linalg.norm(f)
+                self.add(self.rows_ahead(j["i"], -(SIDE_W.get(j["cls"], 5.0) / 2 + 2.0)), j["side"], 1, [face],
+                         basis="mapped (OSM street name, Manx name where mapped)", what="street_name",
+                         text=j["name"] + (f" / {j['gv']}" if j["gv"] else ""), prio=6, f=f, off=1.4, h0=0.55,
+                         posts="legs", ignore_gap=True)
+                self.stats["street_names"] = self.stats.get("street_names", 0) + 1
+
+    def destination(self, j, towns):
+        """The town a side road leads to: the biggest place within 15 km roughly in its direction."""
+        p, v = j["p"], j["v"]
+        best, score = None, 1e18
+        for _, g, cls, en, gv in towns:
+            dx, dy = g.x - p[0], g.y - p[1]
+            dist = math.hypot(dx, dy)
+            if dist < self.c.get("direction_min_km", 2.5) * 1000 or dist > 15000:
+                continue
+            ang = math.degrees(math.acos(np.clip((dx * v[0] + dy * v[1]) / dist, -1, 1)))
+            if ang > 50:
+                continue
+            s = dist * (1 + ang / 45) * {"city": 0.4, "town": 0.6, "village": 1.0}[cls]
+            if s < score:
+                best, score = en, s
+        return best
+
+    def give_way_rules(self, juncs):
+        if not self.c.get("give_way", True):
+            return
+        sc = self.sc
+        mapped = []
+        for r, g in sc.infra:
+            if r["class"] not in ("give_way", "stop") or g.geom_type != "Point":
+                continue
+            i, o, along = self.surface.station_offset(np.array([g.x]), np.array([g.y]))
+            i, o = int(i[0]), float(o[0])
+            if abs(float(along[0])) > 3 or abs(o) - sc.half[i] > 25 or abs(o) - sc.half[i] < 0.5:
+                continue                                    # not by the course, or on the course itself
+            mapped.append((i, o, g, r["class"]))
+        sizes = {"give_way": self.c["give_way_mm"], "stop": self.c["stop_mm"]}
+        for jj in juncs:
+            near = [m for m in mapped if abs(m[0] - jj["i"]) * self.step < 25 and np.sign(m[1]) == jj["side"]]
+            if near:
+                i, o, g, cls = near[0]
+                basis = f"mapped (OSM highway={cls})"
+            elif jj["cls"] in self.c["give_way_rule_classes"]:
+                cls, basis = "give_way", "rule (public road mouth; give-way lines painted)"
+            else:
+                continue
+            s = sizes[cls] / 1000
+            face = self.faces.add("give_way", s * 2 / math.sqrt(3), s) if cls == "give_way" else self.faces.add("stop", s, s)
+            v = jj["v"]                                    # away from the course along the side road
+            w = SIDE_W.get(jj["cls"], 5.0)
+            heading = -v                                   # traffic coming out of the side road
+            left = np.array([-heading[1], heading[0]])
+            i0 = jj["i"]
+            lv = np.array([sc.le[i0], sc.ln[i0]])
+            o_p = float((jj["p"] - np.array([sc.pe[i0], sc.pn[i0]])) @ lv)
+            along = (sc.half[i0] + 2.0 - abs(o_p)) / max(abs(float(v @ lv)), 0.3)
+            pos = jj["p"] + v * float(np.clip(along, 1.0, 20.0)) + left * (w / 2 + 0.7)
+            self.add(jj["i"], jj["side"], 0, [face], basis=basis, what=cls, text=jj["name"], prio=2, f=v, pos=pos,
+                     ignore_gap=True)
+            self.stats[cls] = self.stats.get(cls, 0) + 1
+
+    def point_rules(self, places):
+        sc = self.sc
+        # warnings before mapped signals on fast roads
+        if self.c.get("signals_ahead", True):
+            done = []
+            for r, g in sc.infra:
+                if r["class"] != "traffic_signals" or g.geom_type != "Point":
+                    continue
+                i, o, along = self.surface.station_offset(np.array([g.x]), np.array([g.y]))
+                i = int(i[0])
+                if abs(float(o[0])) > sc.half[i] + 3 or any(abs(i - k) * self.step < 150 for k in done):
+                    continue
+                done.append(i)
+                for d_ in (1, -1):
+                    mph = self.mph_at(i)
+                    if mph <= 30:
+                        continue
+                    dist = _speed_key(self.c["warning_distance_m"], mph)
+                    self.add(self.rows_ahead(i, -dist * d_), d_, d_, [self.warn_face("signals", mph)],
+                             basis="mapped signals (OSM) + rule distance", what="signals_ahead", prio=3)
+        # schools
+        if self.c.get("schools", True):
+            done = []
+            for r, g in places:
+                cat = r.get("basic_category") or ""
+                if cat not in ("elementary_school", "high_school", "middle_school", "preschool"):
+                    continue
+                i, o, along = self.surface.station_offset(np.array([g.x]), np.array([g.y]))
+                i = int(i[0])
+                if abs(float(o[0])) > self.c["school_reach_m"] or any(abs(i - k) * self.step < 300 for k in done):
+                    continue
+                done.append(i)
+                for d_ in (1, -1):
+                    mph = self.mph_at(i)
+                    x = self.c["x_height_m"]["plate"]
+                    plate = self.text_face("plate", ("School",), x)
+                    dist = max(_speed_key(self.c["warning_distance_m"], mph), 45)
+                    self.add(self.rows_ahead(i, -dist * d_), d_, d_, [plate, self.warn_face("children", mph)],
+                             basis=f"mapped school (Overture place: {_names(r)[0]}) + rule distance", what="school", prio=3)
+                    self.stats["school_signs"] = self.stats.get("school_signs", 0) + 1
+        # Belisha beacons at marked crossings on the course
+        if self.c.get("belisha_beacons", True):
+            for r, g in sc.infra:
+                if r["class"] != "crossing" or g.geom_type != "Point":
+                    continue
+                tags = dict(r.get("source_tags") or [])
+                zebra = tags.get("crossing_ref") == "zebra" or tags.get("crossing") == "zebra" or \
+                    (tags.get("crossing") in ("marked", "uncontrolled") and tags.get("crossing:markings") not in ("no", None))
+                if not zebra:
+                    continue
+                i, o, along = self.surface.station_offset(np.array([g.x]), np.array([g.y]))
+                i = int(i[0])
+                if abs(float(o[0])) > 0.6 * sc.half[i]:
+                    continue
+                for side in (1, -1):
+                    self.recs.append(dict(i=i, side=side, d=0, front=[], rear=[], basis="mapped zebra (OSM)", what="belisha",
+                                          text="", prio=1, f=None, pos=None, off=0.45, h0=None, posts="belisha", ignore_gap=True))
+                self.stats["belisha_pairs"] = self.stats.get("belisha_pairs", 0) + 1
+
+    def course_boards(self, film_milestones, osm_milestones, lay):
+        c = self.c
+        x = c["x_height_m"]["corner_board"]
+        path = getattr(self.sc, "work", self.sc.root) / "data/pace_notes.csv"
+        if c.get("corner_boards", True) and path.exists():
+            for r in csv.DictReader(path.open()):
+                if r.get("confidence") != "high" or not r.get("station_m"):
+                    continue
+                name = r["corner"].split(" (")[0]
+                if name.lower().startswith(("start line", "finish")):
+                    continue
+                i = self.row_of(float(r["station_m"]))
+                if i is None:
+                    continue
+                face = self.text_face("corner_board", (name,), x, bg=WHITE, fg=BLACK)
+                self.add(self.rows_ahead(i, -c["corner_board_before_m"]), 1, 1, [face], basis="estimated (corner name from pace notes)",
+                         what="corner_board", text=name, prio=7)
+                self.stats["corner_boards"] = self.stats.get("corner_boards", 0) + 1
+        if c.get("mile_boards", True):
+            lap_m = float(self.s_map.max())
+            xm = c["x_height_m"]["mile_board"]
+            for mile in range(1, int(lap_m / 1609.344) + 1):
+                i = int(np.argmin(np.abs(self.s_map - mile * 1609.344)))
+                face = self.text_face("mile_board", (str(mile),), xm, min_w=0.35, pad=xm * 1.2)
+                self.add(i, 1, 1, [face], basis="estimated (whole miles from the start line; look not seen)",
+                         what="mile_board", text=str(mile), prio=7, h0=0.9)
+                self.stats["mile_boards"] = self.stats.get("mile_boards", 0) + 1
+        if c.get("osm_milestones", True):
+            import street_furniture as sf
+            for (i, o, name) in osm_milestones:
+                if any(abs(i - k) * self.step < 80 for k in film_milestones):
+                    continue
+                side = 1 if o > 0 else -1
+                oo = side * (self.sc.half[i] + 1.0)
+                xx, yy = self.sc.pe[i] + self.sc.le[i] * oo, self.sc.pn[i] + self.sc.ln[i] * oo
+                z = float(self.surface(xx, yy)[0])
+                sf.milestone(lay, xx, yy, z, np.array([self.sc.te[i], self.sc.tn[i]]),
+                             -side * np.array([self.sc.le[i], self.sc.ln[i]]), self.P)
+                self.log_extra.append(("milestone", i, side, 0, "mapped (OSM highway=milestone)", name or "", ""))
+                self.stats["osm_milestones"] = self.stats.get("osm_milestones", 0) + 1
+
+    def manual(self):
+        path = getattr(self.sc, "work", self.sc.root) / "data/signs_manual.csv"
+        if not path.exists():
+            return
+        for r in csv.DictReader(path.open()):
+            i = self.row_of(float(r["station_m"]))
+            if i is None:
+                continue
+            side = 1 if r["side"] == "L" else -1
+            d_ = 1 if r["facing"] == "F" else -1
+            mph = self.mph_at(i)
+            kind = r["face"]
+            if kind == "warn":
+                face = self.warn_face(r["symbol"], mph)
+            elif kind == "chevron":
+                w, h = (x / 1000 for x in _speed_key(self.c["chevron_mm"], max(mph, 30)))
+                face = self.faces.add("chevron", w, h, right=side < 0, colour=r["symbol"] or "black")
+            elif kind in ("give_way", "stop", "national", "no_overtaking", "mini_roundabout", "keep_left", "speed"):
+                s = float(r["size_mm"] or 750) / 1000
+                kw = {"mph": int(r["text"])} if kind == "speed" else {}
+                face = self.faces.add(kind, s * (2 / math.sqrt(3) if kind == "give_way" else 1), s, **kw)
+            else:
+                x = float(r["size_mm"]) / 1000 / 6 if r["size_mm"] else self.c["x_height_m"]["plate"]
+                face = self.text_face("plate", tuple(r["text"].split("|")), x)
+            self.add(i, side, d_, [face], basis=f"{r['basis']} (data/signs_manual.csv)", what=f"{kind}:{r['symbol'] or r['text']}",
+                     text=r["notes"], prio=0, ignore_gap=True)
+            self.stats["manual"] = self.stats.get("manual", 0) + 1
+
+    # ------------------------------------------------------------------ choosing and drawing
+    def thin(self):
+        """Keep signs for the same traffic on the same side at least min_gap_m apart (higher priority wins)."""
+        gap = int(self.c["min_gap_m"] / self.step)
+        keep, taken = [], {}
+        for r in sorted(self.recs, key=lambda r: r["prio"]):
+            if not r["ignore_gap"] and r["d"] != 0:
+                k = (r["side"], r["d"])
+                rows = taken.setdefault(k, [])
+                if any(min(abs(r["i"] - q), self.n - abs(r["i"] - q)) < gap for q in rows):
+                    self.stats["dropped_too_close"] = self.stats.get("dropped_too_close", 0) + 1
+                    continue
+                rows.append(r["i"])
+            keep.append(r)
+        self.recs = sorted(keep, key=lambda r: r["i"])
+
+    def draw(self, lay):
+        F, P, sc, c = self.faces, self.P, self.sc, self.c
+        F.pack()
+        F.save(self.out)
+        post = F.uv("#post")
+        tris0 = 0
+        for r in self.recs:
+            i, side = r["i"], r["side"]
+            t = np.array([sc.te[i], sc.tn[i]])
+            lvec = np.array([sc.le[i], sc.ln[i]])
+            pav = bool(sc.pav[i, 0 if side > 0 else 1]) if hasattr(sc, "pav") else False
+            if r["pos"] is not None:
+                xy = np.asarray(r["pos"], float)
+            else:
+                off = r["off"] if r["off"] is not None else (c["footway_offset_m"] if pav else c["edge_offset_m"])
+                if pav and r["posts"] != "belisha":
+                    off = max(off, c["footway_offset_m"])
+                xy = np.array([sc.pe[i], sc.pn[i]]) + lvec * side * (sc.half[i] + off)
+            z = float(self.surface(xy[0], xy[1])[0])
+            if r["posts"] == "belisha":
+                self._belisha(lay, xy, z)
+                continue
+            f = r["f"] if r["f"] is not None else -r["d"] * t
+            f = np.asarray(f, float) / np.linalg.norm(f)
+            h0 = r["h0"] if r["h0"] is not None else (c["footway_height_m"] if pav else c["mount_height_m"])
+            mesh = lay.mesh(KIND, MATERIAL, xy[0], xy[1])
+            c_ = xy + f * (c["post_size_m"] / 2 + 0.01)
+            right = np.array([-f[1], f[0]])
+            top = z + h0
+            width = 0.0
+            for k in r["front"]:
+                w, h = F.size_m(k)
+                width = max(width, w)
+                self._plate(mesh, c_, right, f, top, w, h, F.uv(k), F.uv(F.back(k)))
+                top += h + c["plate_gap_m"]
+            top_r = z + h0
+            for k in r["rear"]:
+                w, h = F.size_m(k)
+                width = max(width, w)
+                self._plate(mesh, c_ - f * 0.014, -right, -f, top_r, w, h, F.uv(k), None)
+                top_r += h + c["plate_gap_m"]
+            top = max(top, top_r) - c["plate_gap_m"]
+            ps = c["post_size_m"]
+            if r["posts"] == "legs":
+                xs = (-width / 2 + 0.08, width / 2 - 0.08)
+                ps = 0.05
+            elif width > c["two_posts_over_m"]:
+                xs = (-width / 2 + 0.2 * width, width / 2 - 0.2 * width)
+            else:
+                xs = (0.0,)
+            for dx in xs:
+                p = xy + right * dx
+                _post(mesh, P, p, z - 0.3, top - 0.03, ps, f, post)
+            tris0 += 1
+        self.stats["signs_drawn"] = tris0
+        self.stats["sign_faces"] = len(F.items)
+        self.stats["sign_atlas_px"] = f"{F.img.shape[1]}x{F.img.shape[0]}"
+
+    def _plate(self, mesh, c, right, f, z0, w, h, uv, back_uv):
+        P = self.P
+        a, b = c - right * w / 2, c + right * w / 2
+        pts = [P(*a, z0), P(*b, z0), P(*b, z0 + h), P(*a, z0 + h)]
+        u0, v0, u1, v1 = uv
+        mesh.face(pts, np.array([*f, 0.0]), [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+        if back_uv is not None:
+            a2, b2 = a - f * 0.007, b - f * 0.007
+            pts = [P(*a2, z0), P(*b2, z0), P(*b2, z0 + h), P(*a2, z0 + h)]
+            u0, v0, u1, v1 = back_uv
+            mesh.face(pts, np.array([*(-f), 0.0]), [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+
+    def _belisha(self, lay, xy, z):
+        """Belisha beacon: black-and-white banded pole and an amber globe (diagram 1001 crossings)."""
+        F = self.faces
+        mesh = lay.mesh(KIND, MATERIAL, xy[0], xy[1])
+        band = F.uv(self._belisha_keys[0])
+        amber = F.uv(self._belisha_keys[1])
+        _post(mesh, self.P, xy, z - 0.3, z + 2.45, 0.1, np.array([1.0, 0.0]), band, v_span=(z - 0.3, z + 2.45))
+        _post(mesh, self.P, xy, z + 2.45, z + 2.8, 0.3, np.array([0.7071, 0.7071]), amber, top=True)
+
+    def run(self, lay):
+        if not self.c.get("enabled", True):
+            return {}
+        sc = self.sc
+        self.log_extra = []
+        self._belisha_keys = (self.faces.add("stripes", 0.12, 2.75, bands=11),
+                              self.faces.add("solid", 0.3, 0.3, colour=AMBER))
+        divisions = []
+        p = sc.root / "data/raw/iom_division.parquet"
+        if p.exists():
+            from scenery import load
+            for r, g in load(p, sc.line.buffer(20000)):
+                if r["subtype"] == "locality" and r.get("class") in ("city", "town", "village", "hamlet") and g.geom_type == "Point":
+                    en, gv = _names(r)
+                    divisions.append((r, g, r["class"], en, gv))
+        film_chev, film_miles = [], []
+        path = getattr(sc, "work", sc.root) / "data/roadside_reference.csv"
+        if path.exists():
+            for r in csv.DictReader(path.open()):
+                if "chevron" in (r["notes"] or "").lower():
+                    i = self.row_of((float(r["station_from_m"]) + float(r["station_to_m"])) / 2)
+                    if i is not None:
+                        film_chev.append((i, "red" in r["notes"].lower()))
+                if r["feature"] == "milestone" and r["continuity"] != "intermittent":
+                    i = self.row_of((float(r["station_from_m"]) + float(r["station_to_m"])) / 2)
+                    if i is not None:
+                        film_miles.append(i)
+        osm_miles = []
+        for r, g in sc.infra:
+            if r["class"] == "milestone" and g.geom_type == "Point":
+                i, o, along = self.surface.station_offset(np.array([g.x]), np.array([g.y]))
+                i, o = int(i[0]), float(o[0])
+                if abs(o) - sc.half[i] < 25 and abs(float(along[0])) < 3:
+                    osm_miles.append((i, o, (r.get("names") or {}).get("primary")))
+        self.speed_rules()
+        self.place_rules(divisions)
+        self.bend_rules(film_chev)
+        juncs = self.junctions()
+        self.stats["junctions"] = len(juncs)
+        self.junction_rules(juncs, divisions)
+        self.give_way_rules(juncs)
+        self.point_rules(getattr(sc, "places", []))
+        bus = self.faces.add("bus_stop", 0.42, 0.56)
+        for r in getattr(sc, "_sign_queue", []):
+            r["front"] = [bus if k == "__bus__" else k for k in r["front"]]
+            r["rear"] = [bus if k == "__bus__" else k for k in r["rear"]]
+            self.recs.append(r)
+            self.stats["bus_stop_flags"] = self.stats.get("bus_stop_flags", 0) + 1
+        self.course_boards(film_miles, osm_miles, lay)
+        self.manual()
+        self.thin()
+        self.draw(lay)
+        self.write_log()
+        return self.stats
+
+    def write_log(self):
+        F = self.faces
+        with (self.out / "signs.csv").open("w", newline="") as f:
+            wr = csv.writer(f)
+            wr.writerow(["station_m", "map_station_m", "side", "facing", "sign", "tsrgd_diagram", "faces", "size_m", "text", "basis"])
+            for r in self.recs:
+                kinds = [F.items[k]["kind"] for k in r["front"]]
+                sizes = ["x".join(f"{v:.2f}" for v in F.size_m(k)) for k in r["front"]]
+                diag = DIAGRAM.get(r["what"].split(":")[0], DIAGRAM.get(kinds[0] if kinds else "", ""))
+                wr.writerow([f"{self.sc.st[r['i']]:.0f}", f"{self.s_map[r['i']]:.0f}", "L" if r["side"] > 0 else "R",
+                             {1: "with course", -1: "against course", 0: "side road"}[r["d"]], r["what"], diag,
+                             "+".join(kinds) + (" | rear " + "+".join(F.items[k]["kind"] for k in r["rear"]) if r["rear"] else ""),
+                             " ".join(sizes), r["text"], r["basis"]])
+            for what, i, side, d_, basis, text, _ in self.log_extra:
+                wr.writerow([f"{self.sc.st[i]:.0f}", f"{self.s_map[i]:.0f}", "L" if side > 0 else "R", "", what, "", "", "", text, basis])
+        juncs = getattr(self, "junction_list", [])
+        with (self.out / "junctions.csv").open("w", newline="") as f:
+            wr = csv.writer(f)
+            wr.writerow(["station_m", "map_station_m", "side", "class", "name", "manx_name", "route"])
+            for j in juncs:
+                wr.writerow([f"{self.sc.st[j['i']]:.0f}", f"{self.s_map[j['i']]:.0f}", "L" if j["side"] > 0 else "R",
+                             j["cls"], j["name"], j["gv"], j["ref"]])
+
+
+SIDE_W = {"motorway": 7.3, "trunk": 7.3, "primary": 7.0, "secondary": 6.5, "tertiary": 6.0,
+          "unclassified": 5.0, "residential": 5.5, "living_street": 5.0, "service": 3.5}
+
+
+def _runs(mask):
+    idx = np.flatnonzero(mask)
+    if not len(idx):
+        return []
+    return np.split(idx, np.flatnonzero(np.diff(idx) > 1) + 1)
+
+
+def _post(mesh, P, p, z0, z1, s, f, uv, v_span=None, top=False):
+    """A square post (4 sides), s wide, from z0 to z1, its faces square to f."""
+    right = np.array([-f[1], f[0]])
+    corners = [p + (f * a + right * b) * s / 2 for a, b in ((1, -1), (1, 1), (-1, 1), (-1, -1))]
+    u0, v0, u1, v1 = uv
+    for k in range(4):
+        a, b = corners[k], corners[(k + 1) % 4]
+        n = (a + b) / 2 - p
+        mesh.face([P(*a, z0), P(*b, z0), P(*b, z1), P(*a, z1)], np.array([*n, 0.0]),
+                  [(u0 + (u1 - u0) * k / 4, v0), (u0 + (u1 - u0) * (k + 1) / 4, v0), (u0 + (u1 - u0) * (k + 1) / 4, v1),
+                   (u0 + (u1 - u0) * k / 4, v1)] if v_span else [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+    if top:
+        mesh.face([P(*q, z1) for q in corners], np.array([0, 0, 1.0]), [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+
+
+# ---------------------------------------------------------------------------- bus stops (scenery.FURNITURE)
+def bus_stop(sc, lay, x, y, z, i, side, P):
+    """Queue a bus stop flag on its pole at a mapped stop (drawn with the other signs)."""
+    if not hasattr(sc, "_sign_queue"):
+        sc._sign_queue = []
+    cfg = load_cfg(sc.root)
+    if not cfg.get("enabled", True) or not cfg.get("bus_stop_flags", True):
+        return
+    t = np.array([sc.te[i], sc.tn[i]])
+    sc._sign_queue.append(dict(i=int(i), side=1 if side > 0 else -1, d=1, front=["__bus__"], rear=["__bus__"],
+                               basis="mapped bus stop (OSM); flag design estimated", what="bus_stop", text="", prio=1,
+                               f=t, pos=(x, y), off=None, h0=2.0, posts=None, ignore_gap=True))

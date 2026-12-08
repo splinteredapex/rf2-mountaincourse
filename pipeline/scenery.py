@@ -34,6 +34,7 @@ from styles import ATLAS, SPECIES, FAMILY_RGB, family_of, window_uv, WINDOW_STYL
 from markings import GIVE_WAY_CLASSES, Paint
 import landmark_models as lm_
 import street_furniture as sf
+import signs as road_signs
 
 TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
 
@@ -728,6 +729,9 @@ class Scenery:
             wr.writerow(["kind", "station_m", "offset_m"])
             for k, s_, o_ in placements:
                 wr.writerow([k, f"{s_:.1f}", f"{o_:.2f}"])
+
+        # ---- road signs and the course's boards (pipeline/signs.py, config/signs.yaml)
+        self.stats["signs"] = road_signs.Signs(self, surface, P, out).run(lay)
 
         # ---- road paint (pipeline/markings.py)
         mcfg = getattr(self, "markings_cfg", None) or {}
@@ -1825,7 +1829,7 @@ def _sf(fn):
 
 
 FURNITURE = {
-    "bus_stop": _bus_stop,
+    "bus_stop": road_signs.bus_stop,          # pole and flag (was _bus_stop, a blue square)
     "traffic_signals": _sf(sf.traffic_signals),
     "street_lamp": _sf(sf.lamp_post),
     "power_pole": _sf(sf.telegraph_pole),
@@ -1900,7 +1904,7 @@ def metre_uvs(mesh, board=False):
 def write_obj(path: Path, lay: Layer, colours: dict):
     mtl = path.with_suffix(".mtl")
     colours = {**atlas_colours(), **FAMILY_RGB, "bld_window": (0.25, 0.30, 0.36), "bld_door": (0.30, 0.26, 0.24), "hedge_edge": (0.20, 0.30, 0.13), "veg_crowns": (0.22, 0.34, 0.15),
-               "veg_clusters": (0.22, 0.34, 0.15), "veg_shrubs": (0.22, 0.30, 0.14), **colours}
+               "veg_clusters": (0.22, 0.34, 0.15), "veg_shrubs": (0.22, 0.30, 0.14), road_signs.MATERIAL: (0.70, 0.55, 0.55), **colours}
     used = sorted({m.split("#")[0] for (_, m) in lay.parts})
     with mtl.open("w") as f:
         for m in used:
@@ -1929,7 +1933,7 @@ def write_obj(path: Path, lay: Layer, colours: dict):
                 for (x, y, z), (r, g, b) in zip(mesh.v, col):
                     f.write(f"v {x:.3f} {z:.3f} {-y:.3f} {r:.3f} {g:.3f} {b:.3f}\n")
             base_mat = mat.split("#")[0]
-            vt = mesh.vt if base_mat in ATLAS or base_mat in ("veg_crowns", "veg_clusters", "veg_shrubs", "fence_wire", "bld_window", "bld_door", "hedge_edge") or \
+            vt = mesh.vt if base_mat in ATLAS or base_mat in ("veg_crowns", "veg_clusters", "veg_shrubs", "fence_wire", "bld_window", "bld_door", "hedge_edge", road_signs.MATERIAL) or \
                 base_mat.startswith(("ad_", "af_ad_")) else metre_uvs(mesh)
             for u, v in vt:
                 f.write(f"vt {u:.4f} {v:.4f}\n")
