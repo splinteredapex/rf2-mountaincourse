@@ -40,6 +40,7 @@ OPTS = dict(
     pit_branch_ptr="none",  # third pointer of a pit-lane waypoint: -1 (no branch); "near": the racing-line waypoint
                             # beside it, as v5-v11 wrote. That made every pit waypoint a junction back to the lap,
                             # the likeliest cause of an endless path search once the game used the pit lane
+    reverb=True,            # wp_reverb from build/<section>/sound_zones.csv (config/sound.yaml); False: 0 as v12
 )
 VARIANTS = {
     "v11_exact_should_hang": dict(aux="empty", box_stubs="onward", pit_branch_ptr="near"),
@@ -55,6 +56,7 @@ VARIANTS = {
     "no_block_path": dict(block_path=False),
     "teleportwp_minus1": dict(teleportwp="-1"),
     "pit_branch_ptr_v11_near": dict(pit_branch_ptr="near"),
+    "reverb_off": dict(reverb=False),
 }
 
 _MEMO = {}
@@ -122,6 +124,24 @@ def speed_profile(X, Y, Z, ai, brake_scale=None, corner_scale=None):
 def yaw_of(fx, fz):
     """Heading as the game writes it for a car facing along (fx, fz)."""
     return (math.atan2(fx, fz) + 2 * math.pi) % (2 * math.pi) - math.pi
+
+
+def reverb_lookup(out: Path, root: Path, lap: float):
+    """station -> the wp_reverb text, from build/<section>/sound_zones.csv (pipeline/sound.py) and
+    config/sound.yaml aiw_reverb (level / flag / off). '0' everywhere when either is missing."""
+    zpath, cpath = out / "sound_zones.csv", root / "config/sound.yaml"
+    mode = (yaml.safe_load(cpath.read_text()) or {}).get("aiw_reverb", "off") if cpath.exists() else "off"
+    if mode == "off" or not zpath.exists():
+        return lambda s: "0"
+    rows = list(csv.DictReader(zpath.open()))
+    zs = np.array([float(r["station_m"]) for r in rows])
+    zl = np.array([float(r["level"]) for r in rows])
+    thr = float((yaml.safe_load(cpath.read_text()) or {}).get("flag_threshold", 0.45))
+
+    def at(s):
+        v = float(np.interp(np.mod(s, lap), zs, zl))
+        return ("1" if v >= thr else "0") if mode == "flag" else f"{v:.3f}"
+    return at
 
 
 def main(section="lap", config=None, opts=None, dest=None, quiet=False):
@@ -342,6 +362,8 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
     a("AIRange=(0.1000)")
     a("AISpec=(0.0000,0.0000,1.0000,0.0000)")
 
+    rev_at = reverb_lookup(out, root, lap) if o["reverb"] else (lambda s: "0")
+
     def waypoint(pos, f, r, offs, widths, speed, score, branch, bits, in_pit, ptrs, timing=None):
         """`timing` = (seconds to the next waypoint, speed in m/s) per path, as the stock files have on
         every racing-line waypoint; without it the AI has no speed and never moves. Pit-lane waypoints
@@ -362,7 +384,7 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         a("wp_dwidth=(%.3f,%.3f,0.000,0.000)" % widths[4:])
         a("wp_lockedAlpha=(0)")
         a("wp_test_speed=(%.6f)" % speed)
-        a("wp_reverb=(0)")
+        a(f"wp_reverb=({rev_at(score[1])})")
         a("wp_score=(%d,%.3f)" % score)
         a("wp_wpse=(0,0)")
         a("wp_branchID=(%d)" % branch)

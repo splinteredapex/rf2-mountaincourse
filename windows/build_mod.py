@@ -65,8 +65,8 @@ def main():
         src = os.path.join(layout_src, LAYOUT + ext)
         if os.path.exists(src) or ext not in (".wet", ".cam"):          # builds before the .wet was added have none
             shutil.copy2(src, layout)
-    for f in os.listdir(layout_src):                      # loading screen, thumbnail, map, credits (pipeline/package_files.py)
-        if f.lower().endswith((".jpg", ".tga", ".png", ".dds", ".txt")):
+    for f in os.listdir(layout_src):                      # loading screen, thumbnail, map, credits (pipeline/package_files.py),
+        if f.lower().endswith((".jpg", ".tga", ".png", ".dds", ".txt", ".wav")):   # ambient sound loops (pipeline/sound.py)
             shutil.copy2(os.path.join(layout_src, f), layout)
     venue_src = os.path.dirname(layout_src)               # <venue>Icon.dds sits beside the layout folder, as in stock
     for f in os.listdir(venue_src):
