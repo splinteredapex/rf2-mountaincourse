@@ -127,3 +127,25 @@ data/road_markings.csv now has 98 rows; new column `basis` ("seen, size by rule"
 frames). 62 rows come from a 250 m survey of the raised trailing film (clear view of the carriageway). Specific
 rows override the two whole-lap rule rows. Not seen at 1 s sampling: speed roundels, SLOW, race-week-only paint.
 Positions: ±150-300 m (film placement) plus ±125 m (sampling).
+
+## Fifth film: road-car lap on open roads (gFDvRHlwDPA, 5 parts)
+
+Continuous lap, 55 min, master t = part offsets 0/664/1328/1992/2652 s. The film carries on-screen captions
+for 92 corner names and 36 of the 37 milestones (no 32nd); `work/car/captions.csv`, read by eye from
+auto-detected caption frames. Captions lead the car by 3-20 s (median ~9 s), so placement
+(`hickman_place.py car`) uses 13 anchors checked by eye at the corner itself; stations ±150-300 m.
+
+Rules for this film: open roads, so traffic is ignored; partly dressed, so no barrier or race-day rows come
+from it. The car leaves the course at Governor's Bridge (open-road roundabout; the dip is race-only), so
+nothing after 59.87 km is used.
+
+Outputs (all "seen, size by rule"; proposals awaiting Chris's OK before the build takes them):
+- `data/corner_names_film.csv`: every captioned name with film station, nearest centreline bend and the
+  pace-notes station. Disagreements over 500 m: Mountain Box (+2.2 km), Black Hut (+0.9), Hailwood Rise
+  (-0.7), Keppel Gate (+0.6), Rhencullen (+0.6), Appledene (-0.56), Ballaspur (pace notes 36.4 km; film
+  puts it just after Ballacraine). Barregarrow is captioned as Top (~20.3 km) and Bottom (~21.0 km).
+- `data/roadside_reference.csv`: +33 rows (traffic signals, footbridges, zebras, bus shelters, open-road
+  mini-roundabouts, windsock, roadside huts, pubs, white walls, railings) and 37 milestones placed at the
+  published mileage (film agrees within ~200 m).
+- `data/road_markings.csv`: +18 rows (double whites, black/white kerbs, zebra zig-zags, Ramsey cycle lane
+  extent, Snugborough turn lane, junction hatching).
