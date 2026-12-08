@@ -1,0 +1,634 @@
+"""Trackside dressing at real density (config/dressing.yaml): telegraph poles and overhead wires, street
+lamps by area, front garden walls with driveways and gates, field gates at farm tracks, grit bins,
+bollards, benches, bins and bus stops, petrol forecourts, race-week marshal posts, TV towers,
+spectator enclosures and padding, and woodland depth (far crowns, understorey, scrubby edges).
+
+Runs inside Scenery.build after the walls, hedges and logged items, so it only fills what is still
+empty. Every item goes to build/lap/dressing_items.csv with its station, side and source
+("map" = OpenStreetMap / Overture, "rule" = placed by a rule in config/dressing.yaml, ESTIMATED).
+"""
+from __future__ import annotations
+import csv
+import math
+from pathlib import Path
+
+import numpy as np
+import shapely
+import yaml
+from shapely.geometry import Point
+
+import street_furniture as sf
+from styles import rng_for
+
+
+def _range_value(rows, s, key, default=None):
+    out = default
+    for r in rows or []:
+        if r["from"] <= s < r["to"]:
+            out = r[key]
+    return out
+
+
+class Dressing:
+    def __init__(self, sc, lay, surface, P, cfg_path: Path):
+        self.sc, self.lay, self.surface, self.P = sc, lay, surface, P
+        self.c = yaml.safe_load(cfg_path.read_text()) if cfg_path.exists() else {}
+        self.items = []
+        self.rng = np.random.default_rng(12)
+        n = len(sc.st)
+        self.n = n
+        self.step = float(np.median(np.diff(sc.st)))
+        # stations in the data files -> index
+        self.s_map = getattr(sc, "s_map", None)
+        self.to_new = getattr(sc, "to_new", None)
+        # settlement type per station and side
+        st = self.c.get("settlement", {})
+        dens = np.zeros((n, 2), int)
+        every = max(1, int(round(10.0 / self.step)))
+        for col, side in ((0, 1.0), (1, -1.0)):
+            o = sc.half + 15.0
+            pts = np.c_[sc.pe + side * sc.le * o, sc.pn + side * sc.ln * o][::every]
+            cnt = np.array([len(x) for x in sc._ctree.query_ball_point(pts, 50.0)])
+            dens[:, col] = np.repeat(cnt, every)[:n]
+        self.dens = dens
+        self.town = dens >= st.get("town_min", 9)
+        self.village = (dens >= st.get("village_min", 3)) & ~self.town
+        mt = st.get("mountain", [41000, 55400])
+        self.mountain = (self.data_station() >= mt[0]) & (self.data_station() < mt[1])
+        z = surface(sc.pe, sc.pn)
+        self.grade = np.abs(np.gradient(z, sc.st)) * 100
+        hd = np.unwrap(np.arctan2(sc.tn, sc.te))
+        k = np.abs(np.gradient(hd, sc.st))
+        from scipy.ndimage import uniform_filter1d
+        k = uniform_filter1d(k, max(3, int(20 / self.step)))
+        self.radius = 1.0 / np.maximum(k, 1e-5)
+        self.turn = np.sign(np.gradient(hd, sc.st))          # +1 left-hander, -1 right-hander
+        tree = getattr(sc, "_btree", None)
+        self.btree = tree
+        # junction mouths (Scenery.junctions) count as mouths too: nothing stands across them
+        junc = sc.junctions() if hasattr(sc, "junctions") else None
+        self.block = sc.mouth | junc if junc is not None else sc.mouth.copy()
+
+    # ------------------------------------------------------------------ helpers
+    def data_station(self):
+        """Data-file station of every index (inverse of to_new, approximately: s_map)."""
+        return self.s_map if self.s_map is not None else self.sc.st
+
+    def idx(self, station):
+        m = float(station)
+        if self.to_new is not None:
+            m = float(self.to_new(np.array([m]))[0])
+        if self.s_map is None or not np.isfinite(m):
+            return None
+        return int(np.argmin(np.abs(self.s_map - m)))
+
+    def at(self, i, col, beyond):
+        sc = self.sc
+        side = 1.0 if col == 0 else -1.0
+        o = side * (sc.half[i] + beyond)
+        x, y = sc.pe[i] + sc.le[i] * o, sc.pn[i] + sc.ln[i] * o
+        t = np.array([sc.te[i], sc.tn[i]])
+        f = -side * np.array([sc.le[i], sc.ln[i]])
+        return x, y, float(self.surface(x, y)[0]), t, f
+
+    def boundary(self, i, col):
+        sc = self.sc
+        if sc.pav[i, col]:
+            return sc.c["pavement_width_m"] + 0.3
+        return float(sc.flavour(i).get("edge_to_boundary_m", 1.0))
+
+    def clear_of_buildings(self, x, y, r):
+        """Free spot: no mapped building within r and not on a side road."""
+        if hasattr(self.sc, "on_side_road") and bool(np.atleast_1d(self.sc.on_side_road(np.array([x]), np.array([y])))[0]):
+            return False
+        if self.btree is None:
+            return True
+        return not len(self.btree.query(Point(x, y).buffer(r), predicate="intersects"))
+
+    def log(self, kind, i, col, source, note=""):
+        self.items.append((kind, round(float(self.data_station()[i]), 1), "L" if col == 0 else "R", source, note))
+
+    # ------------------------------------------------------------------ run
+    def build(self, out: Path):
+        sc = self.sc
+        if self.c.get("poles", {}).get("enabled", True):
+            self.poles()
+        if self.c.get("lamps", {}).get("enabled", True):
+            self.lamps()
+        if self.c.get("front_boundaries", {}).get("enabled", True):
+            self.front_boundaries()
+        if self.c.get("field_gates", {}).get("enabled", True):
+            self.field_gates()
+        self.small()
+        self.petrol()
+        if sc.c["race_day"]:
+            self.race_day()
+        if self.c.get("woodland", {}).get("enabled", True):
+            self.woodland()
+        with (out / "dressing_items.csv").open("w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["kind", "station_m", "side", "source", "notes"])
+            w.writerows(self.items)
+        counts = {}
+        for k, *_ in self.items:
+            counts[k] = counts.get(k, 0) + 1
+        return dict(sorted(counts.items()))
+
+    # ------------------------------------------------------------------ poles and wires
+    def poles(self):
+        sc, c = self.sc, self.c["poles"]
+        ds = self.data_station()
+        skip = np.zeros(self.n, bool)
+        for a, b in c.get("skip", []):
+            skip |= (ds >= a) & (ds < b)
+        sp = c["spacing_m"]
+        rr = np.random.default_rng(3)
+        prev = None
+        at = 0.0
+        L = sc.st[-1]
+        while at < L:
+            i = int(np.searchsorted(sc.st, at))
+            if i >= self.n:
+                break
+            side = _range_value(c.get("side"), ds[i], "side", "L")
+            col = 0 if side == "L" else 1
+            ok = not skip[i] and not sc.pit_rows[i] and not self.mountain[i] and not self.town[i, col]
+            ok = ok and (c.get("in_villages", True) or not self.village[i, col])
+            lo, hi = max(0, i - 3), min(self.n, i + 4)
+            ok = ok and not self.block[lo:hi, col].any()
+            if ok:
+                beyond = max(self.boundary(i, col) + c["beyond_boundary_m"], c["min_beyond_edge_m"])
+                x, y, z, t, f = self.at(i, col, beyond)
+                ok = self.clear_of_buildings(x, y, 1.0)
+            if ok:
+                self._pole(x, y, z, t, f, c["height_m"])
+                self.log("telegraph_pole", i, col, "rule")
+                if beyond <= c.get("race_wrap_within_m", 4.0) and sc.c["race_day"]:
+                    sf.bale_wrap(self.lay, x, y, z, t, f, self.P)
+                    self.log("bale_wrap", i, col, "rule")
+                top = (np.array([x, y]), z + c["height_m"] - 0.45)
+                if prev is not None and prev[2] == col and np.linalg.norm(top[0] - prev[0]) < sp * 1.8:
+                    sf.wires(self.lay, prev[0], top[0], prev[1], top[1], self.P, sag=c["sag_m"], n_wires=c["wires"])
+                prev = (top[0], top[1], col)
+            else:
+                prev = None
+            at += sp + rr.uniform(-c["jitter_m"], c["jitter_m"])
+        # map power poles near the road
+        if c.get("map_lines", True):
+            pts = []
+            for r, g in sc.infra:
+                if r["class"] in ("power_pole", "utility_pole") and g.geom_type == "Point":
+                    i, o, along = self.surface.station_offset(np.array([g.x]), np.array([g.y]))
+                    i, o = int(i[0]), float(o[0])
+                    if 2.0 < abs(o) - sc.half[i] < 60.0 and abs(float(along[0])) < 2.0:
+                        z = float(self.surface(g.x, g.y)[0])
+                        col = 0 if o > 0 else 1
+                        t = np.array([sc.te[i], sc.tn[i]])
+                        self._pole(g.x, g.y, z, t, -np.sign(o) * np.array([sc.le[i], sc.ln[i]]), c["height_m"])
+                        pts.append((g.x, g.y, z + c["height_m"] - 0.45))
+                        self.log("power_pole", i, col, "map")
+            if len(pts) > 1:
+                from scipy.spatial import cKDTree
+                A = np.array(pts)
+                kd = cKDTree(A[:, :2])
+                for k, (x, y, zt) in enumerate(pts):
+                    d, j = kd.query([x, y], k=2)
+                    if d[1] < 90 and j[1] > k:
+                        sf.wires(self.lay, (x, y), A[j[1], :2], zt, A[j[1], 2], self.P, sag=c["sag_m"], n_wires=c["wires"])
+
+    def _pole(self, x, y, z, t, f, h):
+        sf._octo(self.lay, "pole_wood", x, y, z - 0.3, z + h, 0.14, 0.11, P=self.P, kind="Poles", sides=6)
+        sf._abox(self.lay, "Poles", "pole_wood", x, y, z + h - 0.5, self.P, 1.4, 0.1, 0.1, sf._hd(t))
+
+    # ------------------------------------------------------------------ street lamps
+    def lamps(self):
+        sc, c = self.sc, self.c["lamps"]
+        ds = self.data_station()
+        at, L = 0.0, sc.st[-1]
+        flip = 0
+        while at < L:
+            i = int(np.searchsorted(sc.st, at))
+            if i >= self.n:
+                break
+            town = self.town[i].any()
+            vill = self.village[i].any()
+            if not (town or vill) or sc.pit_rows[i] or self.mountain[i] and not town:
+                at += 20.0
+                continue
+            if sc.pav[i].all() and town:
+                col = flip % 2
+                flip += 1
+            elif sc.pav[i, 1] and not sc.pav[i, 0]:
+                col = 1
+            else:
+                col = 0
+            lo, hi = max(0, i - 2), min(self.n, i + 3)
+            if not self.block[lo:hi, col].any():
+                beyond = c["kerb_back_m"] if sc.pav[i, col] else c["verge_m"]
+                x, y, z, t, f = self.at(i, col, beyond)
+                if not self.clear_of_buildings(x, y, 0.3):
+                    at += 6.0
+                    continue
+                style = _range_value(c.get("styles"), ds[i], "style", "column")
+                sf.lamp_style(self.lay, x, y, z, t, f, self.P, style)
+                self.log("street_lamp", i, col, "rule", style)
+                if beyond <= c.get("race_wrap_within_m", 3.0) and sc.c["race_day"] and not sc.pav[i, col]:
+                    sf.bale_wrap(self.lay, x, y, z, t, f, self.P)
+            at += c["town_spacing_m"] if town else c["village_spacing_m"]
+
+    # ------------------------------------------------------------------ front garden boundaries
+    def front_boundaries(self):
+        sc, c = self.sc, self.c["front_boundaries"]
+        ds = self.data_station()
+        # houses beside the road: centroid index and side
+        cs = sc._ctree.data
+        i_c, o_c, _ = self.surface.station_offset(cs[:, 0], cs[:, 1])
+        ed = np.abs(o_c) - sc.half[i_c]
+        near = (ed > 2.0) & (ed < c["house_within_m"])
+        houses = {0: [], 1: []}
+        for i, o in zip(i_c[near], o_c[near]):
+            houses[0 if o > 0 else 1].append(int(i))
+        for col, side in ((0, 1.0), (1, -1.0)):
+            hs = np.zeros(self.n, bool)
+            for i in houses[col]:
+                hs[max(0, i - int(6 / self.step)):i + int(6 / self.step) + 1] = True
+            free = hs & (self.town[:, col] | self.village[:, col]) & ~sc.lined[:, col] & ~self.block[:, col] & ~sc.pit_rows
+            hpos = np.array(sorted(set(houses[col])))
+            for run in _runs(free):
+                if len(run) * self.step < c["min_run_m"]:
+                    continue
+                rr = rng_for(("front", col, int(run[0])))
+                w8 = dict(c["types"])
+                ov = _range_value(c.get("by_stretch"), ds[run[0]], "types")
+                weights = {k: (ov or {}).get(k, v["weight"]) for k, v in w8.items()}
+                names = list(weights)
+                p = np.array([weights[k] for k in names], float)
+                typ = names[int(rr.choice(len(names), p=p / p.sum()))]
+                spec = c["types"][typ]
+                # gaps: one per house frontage in this run
+                gaps = []
+                for hi in hpos[(hpos >= run[0]) & (hpos <= run[-1])]:
+                    u = rr.random()
+                    if u < c["driveway_share"]:
+                        gaps.append((hi, c["driveway_m"], "drive"))
+                    elif u < c["driveway_share"] + c["gate_share"]:
+                        gaps.append((hi, 1.0, "gate"))
+                keep = np.ones(len(run), bool)
+                for hi, g, _ in gaps:
+                    keep &= np.abs(sc.st[run] - sc.st[hi]) > g / 2
+                every = max(1, int(round(2.0 / self.step)))
+                for sub in _runs_idx(run, keep):
+                    if len(sub) < 2:
+                        continue
+                    k = sub[::every] if len(sub) > 2 * every else sub[[0, -1]]
+                    o = sc.half[k] + np.array([self.boundary(int(j), col) for j in k]) + spec["w"] / 2
+                    d = np.c_[sc.pe[k] + side * sc.le[k] * o, sc.pn[k] + side * sc.ln[k] * o]
+                    sc._wall(self.lay, d, spec["h"], spec["w"], typ, self.surface, self.P)
+                sc.lined[run, col] = True
+                self.log("front_" + typ, int(run[0]), col, "rule", f"{len(run) * self.step:.0f} m")
+                for hi, g, kind in gaps:
+                    x, y, z, t, f = self.at(hi, col, self.boundary(hi, col) + spec["w"] / 2)
+                    look = "stone_manx" if typ == "stone_wall" else "render_white"
+                    if typ != "hedge" or kind == "drive":
+                        sf.gate_pillars(self.lay, np.array([x, y]), t, z, self.P, g, look=look,
+                                        h=max(spec["h"] + 0.2, 1.0))
+                    if kind == "gate":
+                        sf.garden_gate(self.lay, np.array([x, y]), t, z, self.P, w=g)
+                    self.log("driveway" if kind == "drive" else "garden_gate", hi, col, "rule")
+
+    # ------------------------------------------------------------------ field gates
+    def field_gates(self):
+        sc, c = self.sc, self.c["field_gates"]
+        gate_pts = [g for r, g in sc.infra if r["class"] in ("gate", "lift_gate", "kissing_gate") and g.geom_type == "Point"]
+        gtree = shapely.STRtree(gate_pts) if gate_pts else None
+        on_route = sc.line.buffer(2.5)
+        done = []
+        for r, g in sc.segments:
+            if r["class"] not in c["classes"]:
+                continue
+            for part in (g.geoms if g.geom_type == "MultiLineString" else [g]):
+                if part.length < 8 or on_route.intersection(part).length > 0.5 * part.length:
+                    continue
+                for end in (0.0, part.length):
+                    p = part.interpolate(end)
+                    i, o, along = self.surface.station_offset(np.array([p.x]), np.array([p.y]))
+                    i, o = int(i[0]), float(o[0])
+                    ed = abs(o) - sc.half[i]
+                    if ed > 6.0 or abs(float(along[0])) > 3.0:
+                        continue
+                    col = 0 if o > 0 else 1
+                    if self.town[i, col] or sc.pit_rows[i]:
+                        continue
+                    if any(abs(i - j) * self.step < 15 and cc == col for j, cc in done):
+                        continue
+                    # mapped gate on this track within 40 m of the course?
+                    mapped = None
+                    if gtree is not None:
+                        for k in gtree.query(part.buffer(1.5)):
+                            q = gate_pts[int(k)]
+                            if q.distance(p) < 40:
+                                mapped = q
+                                break
+                    rr = rng_for(("fgate", round(p.x, 1), round(p.y, 1)))
+                    if mapped is None and rr.random() > c["share_without_map_gate"]:
+                        continue
+                    if mapped is not None:
+                        s_at = part.project(mapped)
+                        q = mapped
+                    else:
+                        s_at = c["setback_m"] + (sc.half[i] - abs(o)) + 1.0
+                        s_at = min(max(s_at, 0.0), part.length) if end == 0.0 else max(part.length - s_at, 0.0)
+                        q = part.interpolate(s_at)
+                    q2 = part.interpolate(min(s_at + 1.0, part.length))
+                    q1 = part.interpolate(max(s_at - 1.0, 0.0))
+                    along_v = np.array([q2.x - q1.x, q2.y - q1.y])
+                    if np.linalg.norm(along_v) < 1e-6:
+                        continue
+                    across = np.array([-along_v[1], along_v[0]])
+                    z = float(self.surface(q.x, q.y)[0])
+                    look = "steel_grey" if rr.random() < c["galvanised_share"] else "pole_wood"
+                    sf.five_bar_gate(self.lay, np.array([q.x, q.y]), across, z, self.P, look=look)
+                    done.append((i, col))
+                    self.log("field_gate", i, col, "map" if mapped is not None else "map track, gate by rule", r["class"])
+
+    # ------------------------------------------------------------------ small furniture
+    def small(self):
+        sc, c = self.sc, self.c.get("small", {})
+        reach = c.get("reach_m", 25)
+        for r, g in sc.infra:
+            if g.geom_type != "Point" or r["class"] not in ("bench", "waste_basket", "bollard"):
+                continue
+            i, o, along = self.surface.station_offset(np.array([g.x]), np.array([g.y]))
+            i, o = int(i[0]), float(o[0])
+            if abs(float(along[0])) > 2.0 or not (0.4 < abs(o) - sc.half[i] < reach):
+                continue
+            if r["class"] == "bollard" and abs(o) - sc.half[i] < sc.c["furniture_reach_m"]:
+                continue                                     # already placed by Scenery's furniture pass
+            col = 0 if o > 0 else 1
+            z = float(self.surface(g.x, g.y)[0])
+            t = np.array([sc.te[i], sc.tn[i]])
+            f = -np.sign(o) * np.array([sc.le[i], sc.ln[i]])
+            {"bench": sf.bench, "waste_basket": sf.litter_bin, "bollard": sf.bollard}[r["class"]](self.lay, g.x, g.y, z, t, f, self.P)
+            self.log(r["class"], i, col, "map")
+        # grit bins and bollards at public junction mouths
+        gb = c.get("grit_bins", {})
+        for col in (0, 1):
+            for run in _runs(sc.mouth_gw[:, col]):
+                i = int(run[0])
+                rr = rng_for(("junction", col, i))
+                town = self.town[i, col]
+                share = gb.get("mountain_share", 0.8) if self.mountain[i] else gb.get("at_public_junctions_share", 0.45)
+                if (self.grade[run].max() >= gb.get("min_grade_pct", 4.0) or self.mountain[i]) and rr.random() < share:
+                    j = max(0, i - int(4 / self.step))
+                    x, y, z, t, f = self.at(j, col, self.boundary(j, col) * 0.6 + 0.6)
+                    sf.grit_bin(self.lay, x, y, z, t, f, self.P)
+                    self.log("grit_bin", j, col, "rule")
+                if town and sc.pav[i, col] and rr.random() < c.get("bollards_at_town_junctions_share", 0.35):
+                    for j in (max(0, i - 1), min(self.n - 1, int(run[-1]) + 1)):
+                        x, y, z, t, f = self.at(j, col, 0.45)
+                        sf.bollard(self.lay, x, y, z, t, f, self.P)
+                        self.log("bollard", j, col, "rule")
+
+    # ------------------------------------------------------------------ petrol stations
+    def petrol(self):
+        sc = self.sc
+        within = self.c.get("signs_on_buildings", {}).get("petrol_within_m", 45)
+        done = []
+        for r, g in sc.places:
+            if r.get("basic_category") != "gas_station" or g.geom_type != "Point":
+                continue
+            i, o, along = self.surface.station_offset(np.array([g.x]), np.array([g.y]))
+            i, o = int(i[0]), float(o[0])
+            ed = abs(o) - sc.half[i]
+            if abs(float(along[0])) > 2.0 or ed > within or any(abs(i - j) * self.step < 80 for j in done):
+                continue
+            col = 0 if o > 0 else 1
+            placed = False
+            for be in (max(ed, 6.0), 8.0, 11.0, 14.0, 18.0):
+                for di in (0, 6, -6, 12, -12, 20, -20):
+                    j = int(np.clip(i + round(di / self.step), 0, self.n - 1))
+                    x, y, z, t, f = self.at(j, col, be + 4.0)
+                    foot = shapely.Polygon([np.array([x, y]) + t * a * 6.5 + f * b * 4.5 for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+                    if self.btree is None or not len(self.btree.query(foot, predicate="intersects")):
+                        sf.petrol_station(self.lay, x, y, z, t, f, self.P)
+                        self.log("petrol_forecourt", j, col, "map place, canopy by rule", (r.get("names") or {}).get("primary") or "")
+                        done.append(i)
+                        placed = True
+                        break
+                if placed:
+                    break
+
+    # ------------------------------------------------------------------ race day
+    def race_day(self):
+        sc, c = self.sc, self.c.get("race_day", {})
+        path = getattr(sc, "work", sc.root) / "data/pace_notes.csv"
+        corners = {}
+        if path.exists():
+            for r in csv.DictReader(path.open()):
+                try:
+                    corners[r["corner"]] = (float(r["station_m"]), r.get("direction_shape") or "",
+                                            float(r["min_radius_m"]) if r.get("min_radius_m") else None)
+                except ValueError:
+                    continue
+        logged = []
+        rpath = getattr(sc, "work", sc.root) / "data/roadside_reference.csv"
+        if rpath.exists():
+            logged = [float(r["station_from_m"]) for r in csv.DictReader(rpath.open()) if r["feature"] in ("marshal_post", "marshal_hut")]
+
+        def outside(name):
+            s, d, _ = corners[name]
+            i = self.idx(s)
+            if i is None:
+                return None, None
+            if d in ("L", "R"):
+                col = 1 if d == "L" else 0                 # outside of a left-hander is the right
+            else:
+                col = 1 if self.turn[i] > 0 else 0
+            return i, col
+
+        if c.get("marshal_posts_at_corners", True):
+            for name, (s, d, rad) in corners.items():
+                if any(abs(s - x) < c.get("marshal_skip_near_logged_m", 250) for x in logged) or name.startswith("Start"):
+                    continue
+                i, col = outside(name)
+                if i is None or sc.pit_rows[i]:
+                    continue
+                for di in (0, 8, -8, 16, -16):
+                    j = int(np.clip(i + round(di / self.step), 0, self.n - 1))
+                    if self.block[j, col]:
+                        continue
+                    x, y, z, t, f = self.at(j, col, self.boundary(j, col) + 2.5)
+                    if self.clear_of_buildings(x, y, 1.5):
+                        sf.marshal_post_board(self.lay, x, y, z, t, f, self.P)
+                        self.log("marshal_post", j, col, "rule (corner from pace notes)", name)
+                        break
+        for name in c.get("tv_towers", []):
+            if name not in corners:
+                continue
+            i, col = outside(name)
+            if i is None:
+                continue
+            for di in (0, 15, -15, 30, -30, 45):
+                j = int(np.clip(i + round(di / self.step), 0, self.n - 1))
+                x, y, z, t, f = self.at(j, col, self.boundary(j, col) + c.get("tv_tower_setback_m", 9))
+                if self.clear_of_buildings(x, y, 2.5):
+                    sf.tv_tower(self.lay, x, y, z, t, f, self.P)
+                    self.log("tv_tower", j, col, "rule", name)
+                    break
+        for name in c.get("enclosures", []):
+            if name not in corners:
+                continue
+            i, col = outside(name)
+            if i is None:
+                continue
+            half = int(c.get("enclosure_length_m", 70) / 2 / self.step)
+            run = np.arange(max(0, i - half), min(self.n, i + half))
+            run = run[~self.block[run, col] & ~sc.pit_rows[run]]
+            if len(run) < 5:
+                continue
+            side = 1.0 if col == 0 else -1.0
+            every = max(1, int(round(2.0 / self.step)))
+            k = run[::every]
+            o = sc.half[k] + np.array([self.boundary(int(j), col) for j in k]) + c.get("enclosure_setback_m", 3.5) + 1.5
+            d = np.c_[sc.pe[k] + side * sc.le[k] * o, sc.pn[k] + side * sc.ln[k] * o]
+            ok = np.array([self.clear_of_buildings(x, y, 1.0) for x, y in d])
+            for sub in _runs(ok):
+                if len(sub) >= 4:
+                    sc._wall(self.lay, d[sub], 1.0, 3.0, "bank", self.surface, self.P, kind="Spectators")
+                    dd = d[sub] - np.c_[side * sc.le[k[sub]], side * sc.ln[k[sub]]] * 1.9
+                    sc._panels(self.lay, dd, "barrier_yellow", self.surface, self.P)
+            for g_ in range(3):
+                j = int(run[int(len(run) * (g_ + 1) / 4)])
+                x, y, z, t, f = self.at(j, col, self.boundary(j, col) + c.get("enclosure_setback_m", 3.5) + 5.0)
+                if self.clear_of_buildings(x, y, 2.2):
+                    sf.gazebo(self.lay, x, y, z, t, f, self.P, look=["steel_white", "sign_blue", "sign_red"][g_ % 3])
+            self.log("spectator_enclosure", i, col, "rule", name)
+        sb = c.get("slow_corner_bales") or {}
+        if sb:
+            for name, (s, d, rad) in corners.items():
+                if rad is None or rad > sb.get("max_radius_m", 45):
+                    continue
+                i, col = outside(name)
+                if i is None:
+                    continue
+                half = int(sb.get("length_m", 40) / 2 / self.step)
+                run = np.arange(max(0, i - half), min(self.n, i + half))
+                run = run[sc.lined[run, col] & ~self.block[run, col] & ~sc.pit_rows[run]]
+                if len(run) < 4:
+                    continue
+                side = 1.0 if col == 0 else -1.0
+                every = max(1, int(round(2.0 / self.step)))
+                for sub in np.split(run, np.where(np.diff(run) > 1)[0] + 1):
+                    if len(sub) < 4:
+                        continue
+                    k = sub[::every]
+                    o = sc.half[k] + np.maximum(np.array([self.boundary(int(j), col) for j in k]) - 0.35, 0.4)
+                    dd = np.c_[sc.pe[k] + side * sc.le[k] * o, sc.pn[k] + side * sc.ln[k] * o]
+                    sc._wall(self.lay, dd, 0.9, 0.5, "straw", self.surface, self.P, kind="RaceDay")
+                self.log("corner_bales", i, col, "rule", name)
+
+    # ------------------------------------------------------------------ woodland depth
+    def woodland(self):
+        sc, c = self.sc, self.c["woodland"]
+        dense = getattr(sc, "_canopy_dense", None)
+        if dense is None:
+            return
+        H, T, res = dense["H"], dense["T"], dense["res"]
+        from trees import crown_cards, shrub_cards
+        from styles import SPECIES, choose_species
+        near_reach = sc.c["woods_reach_m"]
+        b_ = max(2, int(round(c["far_spacing_m"] / res)))
+        hh_, ww_ = (H.shape[0] // b_) * b_, (H.shape[1] // b_) * b_
+        blocks = H[:hh_, :ww_].reshape(hh_ // b_, b_, ww_ // b_, b_).transpose(0, 2, 1, 3).reshape(hh_ // b_, ww_ // b_, b_ * b_)
+        arg = blocks.argmax(axis=2)
+        bi, bj = np.where(blocks.max(axis=2) >= sc.c["canopy_tree_min_m"] + 1.0)
+        rr_, cc_ = bi * b_ + arg[bi, bj] // b_, bj * b_ + arg[bi, bj] % b_
+        e, n = T.c + (cc_ + 0.5) * res, T.f - (rr_ + 0.5) * res
+        h = np.clip(H[rr_, cc_], 5.0, 32.0)
+        # distance from the road (coarse first, by the centreline tree)
+        d0, i0 = self.surface.tree.query(np.c_[e, n])
+        keep = (d0 > near_reach) & (d0 < c["far_reach_m"])
+        e, n, h, i0 = e[keep], n[keep], h[keep], i0[keep]
+        if self.btree is not None and len(e):
+            hit = self.btree.query(shapely.points(e, n), predicate="within")
+            m = np.ones(len(e), bool)
+            m[hit[0]] = False
+            e, n, h, i0 = e[m], n[m], h[m], i0[m]
+        if len(e) > c["max_far_trees"]:
+            order = np.argsort(self.surface.tree.query(np.c_[e, n])[0])[:c["max_far_trees"]]
+            e, n, h, i0 = e[order], n[order], h[order], i0[order]
+        z = self.surface.terrain(e, n)
+        for x, y, zz, hh, i in zip(e, n, z, h, i0):
+            rr = rng_for(("far", round(float(x), 1), round(float(y), 1)))
+            ctx = dict(height_m=float(hh), elev_m=float(zz), leaf_type=None, town=False, woodland=True, near_house=False,
+                       flavour=sc.flavour(int(i)))
+            spc = choose_species(rr, ctx)
+            if spc == "cordyline":
+                spc = "sycamore"
+            sp = SPECIES[spc]
+            rad = hh * sp["rad"] * rr.uniform(0.9, 1.15)
+            cb = zz + hh * sp["base"]
+            crown_cards(self.lay.mesh("TreesFar", "veg_crowns", x, y), None, self.P, rr, spc, x, y, zz, hh, rad, cb, zz + hh)
+        sc.stats["trees_far"] = int(len(e))
+        # understorey and woodland edge near the road: in dense canopy, bracken and saplings under the trees,
+        # and a band of scrub where the wood meets the verge
+        D, Tn = dense["D"], dense["T"]
+        n_u = n_e = 0
+        every = max(1, int(round(5.0 / self.step)))
+        rr = np.random.default_rng(21)
+        for i in range(0, self.n, every):
+            if sc.pit_rows[i] or self.mountain[i]:
+                continue
+            for col, side in ((0, 1.0), (1, -1.0)):
+                if self.block[i, col] or sc.pav[i, col] or self.town[i, col]:
+                    continue
+                for beyond in (rr.uniform(4, 12), rr.uniform(12, c["understorey_reach_m"])):
+                    o = side * (sc.half[i] + beyond)
+                    x, y = sc.pe[i] + sc.le[i] * o, sc.pn[i] + sc.ln[i] * o
+                    col_ = int((x - Tn.c) / res)
+                    row_ = int((Tn.f - y) / res)
+                    if not (0 <= row_ < D.shape[0] and 0 <= col_ < D.shape[1]) or D[row_, col_] < 0.55:
+                        continue
+                    if rr.random() > c["understorey_share"]:
+                        continue
+                    z = float(self.surface(x, y)[0])
+                    mesh = self.lay.mesh("Shrubs", "veg_shrubs", x, y)
+                    shrub_cards(mesh, self.P, rr, "bracken", x, y, z, rr.uniform(0.6, 1.1), rr.uniform(0.6, 1.2))
+                    n_u += 1
+                    if rr.random() < 0.3:                   # holly / hawthorn sapling
+                        sc._tree(self.lay, x + rr.uniform(-2, 2), y + rr.uniform(-2, 2), z, self.P,
+                                 float(rr.uniform(2.5, 4.5)), None, "hawthorn" if rr.random() < 0.6 else "beech")
+                        n_u += 1
+                # edge scrub: first metres beyond the boundary, where the wood starts within 8 m
+                o = side * (sc.half[i] + self.boundary(i, col) + rr.uniform(0.8, 2.5))
+                x, y = sc.pe[i] + sc.le[i] * o, sc.pn[i] + sc.ln[i] * o
+                col_, row_ = int((x - Tn.c) / res), int((Tn.f - y) / res)
+                if 0 <= row_ < D.shape[0] and 0 <= col_ < D.shape[1] and D[row_, col_] > 0.45 and rr.random() < c["edge_shrub_share"]:
+                    z = float(self.surface(x, y)[0])
+                    mesh = self.lay.mesh("Shrubs", "veg_shrubs", x, y)
+                    shrub_cards(mesh, self.P, rr, "bracken" if rr.random() < 0.5 else "gorse", x, y, z,
+                                rr.uniform(0.7, 1.4), rr.uniform(0.7, 1.3))
+                    n_e += 1
+        sc.stats["woodland_understorey"] = n_u
+        sc.stats["woodland_edge_scrub"] = n_e
+
+
+def _runs(mask):
+    idx = np.flatnonzero(mask)
+    if not len(idx):
+        return []
+    return [r for r in np.split(idx, np.where(np.diff(idx) > 1)[0] + 1) if len(r)]
+
+
+def _runs_idx(run, keep):
+    """Sub-runs of the index array `run` where keep is true."""
+    out, cur = [], []
+    for j, k in zip(run, keep):
+        if k:
+            cur.append(j)
+        elif cur:
+            out.append(np.array(cur))
+            cur = []
+    if cur:
+        out.append(np.array(cur))
+    return out

@@ -148,12 +148,16 @@ performance:
   budget: {triangles: 1500000, objects: 1200}
   # Track detail setting (Low / Medium / High / Full in the game) at which a kind first appears.
   # Only things the car cannot hit, so the setting never changes the driving.
-  detail: {TreesNear: full, Shrubs: high, Rail: high, Furniture: medium, Water: medium, FarHedges: high, FarBuildings: medium}
+  detail: {TreesNear: full, Shrubs: high, Rail: high, Furniture: medium, Water: medium, FarHedges: high, FarBuildings: medium,
+           Wires: high, TreesFar: high, Spectators: medium}
   default_m: 1500
   draw_m:
     RoadPaint: 350
+    Wires: 250                     # overhead wires between telegraph poles (pipeline/dressing.py)
     Furniture: 400
     Signs: 300                     # road signs and course boards (pipeline/signs.py): text unreadable beyond
+    Poles: 700                     # telegraph poles and street lamps (solid: the car can hit them)
+    Spectators: 700                # race-week TV towers, spectator banks, gazebos
     TreesNear: 350                 # leaf clusters; the crossed crown cards (Trees) carry on beyond
     Shrubs: 450
     Rail: 600
@@ -164,8 +168,10 @@ performance:
     Water: 1200
     Roofs: 2000
     Buildings: 2000
+    BldBack: 2000            # buildings beyond the car's reach: no collision (config/dressing.yaml)
     Bridges: 2000
     Trees: 2200
+    TreesFar: 2600                 # woodland 120-150 m from the road (cheap crown cards, pipeline/dressing.py)
     FarHedges: 800                 # field boundaries beyond the roadside (pipeline/horizon.py)
     FarBuildings: 2500             # distant houses
     FarWoods: 3000                 # distant woodland canopy

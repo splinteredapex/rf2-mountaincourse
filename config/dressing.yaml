@@ -1,0 +1,109 @@
+# Trackside dressing (pipeline/dressing.py): the everyday furniture of a Manx main road, placed at real
+# density by rule where the map has no point for it. Stations are lap stations as in
+# data/roadside_reference.csv. Every rule here is ESTIMATED unless it says "map" (OpenStreetMap /
+# Overture point or line) or "film". build/lap/dressing_items.csv lists every item placed, with its
+# station, side and source, so the Windows run can look at any of them.
+#
+# Settlement type per station and side comes from the mapped buildings: houses within 50 m of a point
+# 15 m off the road. town >= town_min, village >= village_min, else rural. The Mountain stretch is its own.
+settlement: {town_min: 9, village_min: 3, mountain: [41000, 55400]}
+
+poles:
+  # Telegraph poles carrying overhead wires along the rural road (Manx Telecom / MUA lines follow the
+  # main roads). Not in towns (cables underground), not on the open Mountain. Side switches where set.
+  enabled: true
+  spacing_m: 58
+  jitter_m: 6
+  beyond_boundary_m: 1.2         # behind the wall or hedge line
+  min_beyond_edge_m: 2.0
+  height_m: 8.5
+  wires: 2
+  sag_m: 0.55
+  in_villages: true
+  skip: [[41300, 55300], [60300, 60800], [0, 300]]
+  side: [{from: 0, to: 60800, side: L}, {from: 16300, to: 22800, side: R}, {from: 28000, to: 37000, side: R}]
+  race_wrap_within_m: 4.0        # race day: poles this close to the road edge get bales round the foot
+  map_lines: true                # map: OSM power poles within 60 m are drawn too, joined by wires where in a line
+
+lamps:
+  # Street lamps in towns and villages, on the pavement side (staggered both sides in towns).
+  enabled: true
+  town_spacing_m: 32
+  village_spacing_m: 40
+  kerb_back_m: 0.45              # from the road edge where there is a pavement
+  verge_m: 1.0                   # where there is none
+  race_wrap_within_m: 3.0
+  # style per stretch: column (8 m, arm, flat lantern), column6 (6 m post-top), swan (concrete swan
+  # neck, older villages), heritage (black cast column, Ramsey and Parliament Square)
+  styles: [{from: 0, to: 4500, style: column}, {from: 4500, to: 12300, style: swan},
+           {from: 12300, to: 37000, style: swan}, {from: 37000, to: 39300, style: heritage},
+           {from: 39300, to: 55400, style: column6}, {from: 55400, to: 60800, style: column}]
+
+front_boundaries:
+  # Front garden walls, hedges and railings where houses face the road and the map has no boundary.
+  # Gaps for driveways (pillars either side) and garden gates, one per house frontage.
+  enabled: true
+  house_within_m: 28             # a house this far beyond the edge makes the frontage
+  min_run_m: 6
+  driveway_share: 0.55
+  gate_share: 0.3
+  driveway_m: 3.2
+  types: {wall_house: {weight: 4, h: 0.9, w: 0.25}, stone_wall: {weight: 3, h: 1.1, w: 0.4},
+          hedge: {weight: 3, h: 1.3, w: 0.7}}
+  # stretch overrides of the weights (stone in the north and west, render in Douglas)
+  by_stretch: [{from: 12300, to: 37000, types: {stone_wall: 5, wall_house: 3, hedge: 3}},
+               {from: 0, to: 1500, types: {wall_house: 6, stone_wall: 1, hedge: 3}}]
+
+field_gates:
+  # map: a gate where a farm track or private service road leaves the course (gated by rule, as most
+  # Manx farm tracks are), and at every mapped gate point on such a track.
+  enabled: true
+  classes: [track, service]
+  setback_m: 5.0
+  share_without_map_gate: 0.7
+  galvanised_share: 0.6
+
+small:
+  # map points within reach_m of the road edge are drawn: benches, waste baskets, bollards.
+  reach_m: 25
+  grit_bins: {at_public_junctions_share: 0.45, min_grade_pct: 4.0, mountain_share: 0.8}
+  bollards_at_town_junctions_share: 0.35
+  bus_stop_bench_share: 0.3
+  bus_stop_bin_share: 0.4
+
+signs_on_buildings:
+  # Pub and shop fascias get painted lettering; petrol stations (map: Overture gas_station places) get a
+  # forecourt canopy with pump islands. No brand names or logos are drawn.
+  petrol_within_m: 45
+
+race_day:
+  # Race-week items, in the RaceDay / Spectators layers.
+  marshal_posts_at_corners: true   # a marshal post at every named corner (data/pace_notes.csv), outside of the bend
+  marshal_skip_near_logged_m: 250
+  tv_towers: [Bray Hill, Quarterbridge, Braddan Bridge, Union Mills, Ballacraine, Glen Helen, Ballaugh Bridge,
+              Sulby Bridge, Parliament Square, Ramsey Hairpin, Bungalow, Creg-ny-Baa, Signpost Corner, Governor's Bridge]
+  tv_tower_setback_m: 9
+  # spectator enclosures: grass bank behind the barrier line, gazebos, crowd barriers
+  enclosures: [Bray Hill, Quarterbridge, Braddan Bridge, Union Mills, Ballacraine, Ballaugh Bridge, Sulby Bridge,
+               Ramsey Hairpin, Bungalow, Creg-ny-Baa, Hillberry, Signpost Corner, Governor's Bridge]
+  enclosure_length_m: 70
+  enclosure_setback_m: 3.5
+  slow_corner_bales:
+    max_radius_m: 45             # bends tighter than this get bales along the outside wall
+    length_m: 40
+
+woodland:
+  # Depth beyond the near trees: canopy-height crowns out to far_reach_m as cheap crossed cards
+  # (TreesFar), understorey (bracken, saplings) inside woods near the road, and a scrubby woodland edge.
+  enabled: true
+  far_reach_m: 150              # beyond this the build thread draws far woodland blocks
+  far_spacing_m: 13
+  max_far_trees: 45000
+  understorey_reach_m: 60
+  understorey_share: 0.55
+  edge_shrub_share: 0.6
+
+buildings:
+  # Buildings that stand this far beyond the road edge are visual only (no collision): the car cannot
+  # reach them past the boundary. Saves collision-cache size.
+  collide_within_m: 12.0
