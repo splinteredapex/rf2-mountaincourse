@@ -17,6 +17,7 @@ Data source attribution: (c) OpenStreetMap contributors (ODbL), Overture Maps Fo
 """
 from __future__ import annotations
 import csv, math
+import yaml
 from pathlib import Path
 import numpy as np
 import pyarrow.parquet as pq
@@ -211,12 +212,15 @@ class Layer:
     the GMT limit however dense the chunk."""
     MAX_TRIS = 16000
 
+    kind_map: dict = {}         # e.g. {"Buildings": "BldBack"} while far buildings are drawn
+
     def __init__(self, chunk_of):
         self.chunk_of = chunk_of
         self.parts: dict[tuple[str, str], Mesh] = {}
         self._last: dict[tuple[str, str], tuple[str, str]] = {}
 
     def mesh(self, kind, material, e, n):
+        kind = self.kind_map.get(kind, kind)
         base = (f"{kind}_{self.chunk_of(e, n):03d}", material)
         key = self._last.get(base, base)
         m = self.parts.setdefault(key, Mesh())
@@ -474,6 +478,11 @@ class Scenery:
 
         # ---- buildings
         self._prepare_building_context()
+        try:
+            _dc = yaml.safe_load((self.root / "config/dressing.yaml").read_text()) or {}
+            self.c["building_collide_within_m"] = float((_dc.get("buildings") or {}).get("collide_within_m", 8.0))
+        except FileNotFoundError:
+            pass
         from landmarks import Landmarks
         self.landmarks = Landmarks(self, surface)
         nb = dropped = trimmed = 0
@@ -499,6 +508,8 @@ class Scenery:
                     poly = shapely.simplify(cut, 0.05)
                     trimmed += 1
                 lm = self.landmarks.for_building(idx)
+                far_b = float(edge_dist(ext[:, 0], ext[:, 1]).min()) > self.c.get("building_collide_within_m", 8.0)
+                lay.kind_map = {"Buildings": "BldBack"} if far_b else {}
                 if lm and lm.get("model_only"):     # the landmark model draws the whole building
                     st_ = {"kind": (lm.get("style") or {}).get("kind", "landmark"), "source": "landmark model"}
                 else:
@@ -507,6 +518,7 @@ class Scenery:
                     self.landmarks.built(lm, poly, st_, lay, surface, P)
                 kinds[st_["kind"]] = kinds.get(st_["kind"], 0) + 1
                 styled_from_map += "map:" in st_["source"]
+                lay.kind_map = {}
                 nb += 1
         self.stats["buildings"] = nb
         self.stats["buildings_by_kind"] = dict(sorted(kinds.items()))
@@ -569,6 +581,8 @@ class Scenery:
         self._grandstand(lay, surface, P)
         self._shrubs(lay, surface, P)
         self._water_lines(lay, surface, P)
+        from dressing import Dressing
+        self.stats["dressing"] = Dressing(self, lay, surface, P, self.root / "config/dressing.yaml").build(out)
         map_trees = "trees_from_canopy" not in self.stats      # mapped trees and woods only without canopy data
 
         # ---- trees
@@ -975,6 +989,19 @@ class Scenery:
             p0, p1 = a + t_dir * 0.3 + outward * 0.07, b - t_dir * 0.3 + outward * 0.07
             lay.look("Buildings", sign, cx, cy, [P(*p0, top_ground + 2.7), P(*p1, top_ground + 2.7),
                                                  P(*p1, top_ground + 3.3), P(*p0, top_ground + 3.3)], np.array([*outward, 0.0]))
+            # painted lettering on the fascia: one stroke per letter, centred (reads as a name at road
+            # speed; no real name or brand is written)
+            ink = "trim_black" if sign in ("sign_cream", "render_white", "score_white") else "score_white"
+            span = float(np.linalg.norm(p1 - p0))
+            nl = int(min(max(span * 1.1, 4), 14))
+            q0 = (p0 + p1) / 2 - t_dir * (nl * 0.32) / 2 + outward * 0.012
+            for k in range(nl):
+                if hr.random() < 0.12:
+                    continue                                  # word gap
+                a_ = q0 + t_dir * (k * 0.32 + 0.06)
+                lay.look("Buildings", ink, cx, cy, [P(*a_, top_ground + 2.83), P(*(a_ + t_dir * 0.18), top_ground + 2.83),
+                                                    P(*(a_ + t_dir * 0.18), top_ground + 3.17), P(*a_, top_ground + 3.17)],
+                         np.array([*outward, 0.0]))
         if st_["kind"] == "pub" and facing > 0:
             # hanging sign on a bracket at one front corner
             c0 = a + t_dir * 0.6 + outward * 0.9
@@ -1285,6 +1312,7 @@ class Scenery:
         # (config/scenery_style.yaml), height above sea level, woodland or open, town or garden
         from scipy.ndimage import uniform_filter
         dense = uniform_filter((H >= c["canopy_tree_min_m"]).astype(np.float32), size=max(3, int(24 / res)))
+        self._canopy_dense = dict(H=H, T=T, res=res, D=dense)
         k_, _, _ = surface.station_offset(e, n)
         fl_ok = np.array([self.flavour(int(i)).get("no_trees_within_m", 0.0) for i in k_])
         d_e = edge_dist(e, n)
@@ -1665,9 +1693,10 @@ def abox(lay, kind, look, x, y, z, P, sx, sy, sz, heading, top=True, house=None)
 
 
 def _bus_stop(sc, lay, x, y, z, i, side, P):
-    _pole(lay, x, y, z, P, 2.6, 0.04, "metal")
-    hd = math.atan2(sc.tn[i], sc.te[i])
-    _box(lay, x, y, z + 2.3, P, 0.45, 0.04, 0.45, hd + math.pi / 2, "sign")
+    """Bus stop flag (street_furniture.bus_stop_flag); a bench and a bin at some, by rule (ESTIMATED)."""
+    rr = rng_for(("bus", round(float(x), 1), round(float(y), 1)))
+    sf.bus_stop_flag(lay, x, y, z, np.array([sc.te[i], sc.tn[i]]), -side * np.array([sc.le[i], sc.ln[i]]), P,
+                     bench_=rr.random() < 0.3, bin_=rr.random() < 0.4)
 
 
 def _sf(fn):
