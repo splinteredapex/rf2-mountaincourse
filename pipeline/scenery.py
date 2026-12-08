@@ -32,6 +32,7 @@ from trees import crown_cards, shrub_cards, CLUSTER_CELL  # noqa: F401
 from styles import ATLAS, SPECIES, FAMILY_RGB, family_of, window_uv, WINDOW_STYLES, door_uv, DOOR_STYLES, choose_species, rng_for, CELLS, Frame, atlas_colours, building_style, cell_uv, outline_with_breaks, roof_pieces
 from markings import GIVE_WAY_CLASSES, Paint
 import landmark_models as lm_
+import street_furniture as sf
 
 TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
 
@@ -71,16 +72,23 @@ SIDE_ROAD_WIDTH = {"motorway": 7.3, "trunk": 7.3, "primary": 7.0, "secondary": 6
 # roadside log (data/roadside_reference.csv, from the onboard footage): feature -> material, height, width
 ROADSIDE = {"stone_wall": ("stone_wall", 1.2, 0.5), "rendered_wall": ("wall_house", 1.5, 0.3),
             "bridge_parapet": ("stone_wall", 1.0, 0.5), "hedge": ("hedge", 1.8, 0.9), "hedge_bank": ("hedge", 1.5, 1.5),
-            "earth_bank": ("bank", 1.2, 2.0), "rock_cutting": ("rock", 3.0, 1.5), "fence_wire": ("fence_wire", 1.1, 0.06)}
+            "earth_bank": ("bank", 1.2, 2.0), "rock_cutting": ("rock", 3.0, 1.5), "fence_wire": ("fence_wire", 1.1, 0.06),
+            # 2008 circuit guide (CG08) rows; drawn only where the map and the canopy left the roadside empty
+            "high_wall": ("stone_wall", 2.6, 0.5), "low_wall": ("stone_wall", 0.8, 0.4),
+            "church_wall": ("stone_wall", 1.5, 0.5), "stone_wall_ivy": ("stone_wall", 1.1, 0.5),
+            "stone_walls_check": ("stone_wall", 1.2, 0.5), "rock_face": ("rock", 3.0, 1.5)}
 # race-day items from the same log: feature -> material, height, width, distance beyond the road edge
 RACE_DAY = {"straw_bales": ("straw", 0.9, 0.5, 0.6), "air_fence": ("air_fence", 1.2, 0.8, 0.7),
             "temp_barrier": ("barrier_yellow", 1.1, 0.05, 0.6), "banner": ("banner", 1.0, 0.05, 0.9),
-            "spectator_fence": ("barrier_yellow", 1.1, 0.05, 2.5), "marshal_post": ("marshal_hut", 2.2, 2.0, 2.5)}
+            "spectator_fence": ("barrier_yellow", 1.1, 0.05, 2.5),
+            # 2008 circuit guide: padding on walls and single big bales
+            "padded_wall": ("air_fence", 1.2, 0.6, 0.3), "padded_bale": ("straw", 1.4, 1.2, 0.6)}
+# marshal posts are modelled one by one (street_furniture.marshal_post_board, via Scenery._log_items)
 # Race-day barriers are yellow crowd-control barriers hooked end to end (Chris, 7 Dec): steel panels
 # 2.3 m long and 1.1 m high on flat feet. Drawn bar by bar, so no texture is needed.
 PANEL = dict(length_m=2.3, gap_m=0.04, height_m=1.1, clear_m=0.12, bars=7, tube_m=0.035, foot_m=0.55)
 PANEL_FEATURES = ("temp_barrier", "spectator_fence")
-SINGLE_LENGTH_M = {"marshal_post": 2.5}     # length of a one-off item; others default to 12 m
+SINGLE_LENGTH_M = {"marshal_post": 2.5, "padded_bale": 3.0}     # length of a one-off item; others default to 12 m
 WALL_LIKE = {"wall": ("stone_wall", 1.2, 0.35), "retaining_wall": ("stone_wall", 1.0, 0.4),
              "hedge": ("hedge", 1.7, 0.9), "fence": ("fence_wire", 1.2, 0.06), "guard_rail": ("metal", 0.75, 0.08),
              "city_wall": ("stone_wall", 2.5, 0.6)}
@@ -923,7 +931,8 @@ class Scenery:
                 bays = [ln * (j + 0.5) / nb_ for j in range(nb_)] if nb_ > 1 else [ln / 2 - 1.9]
                 bays = [tb for tb in bays if abs(tb - ln / 2) > 1.7 and 1.15 < tb < ln - 1.15 and not st_["shopfront"]]
                 for tb in bays:
-                    z1_ = top_ground + (2 * sh if storeys >= 3 else sh) + 0.1
+                    nbs_ = min(max(int(st_["bays"]), 2 if storeys >= 3 else 1), storeys)    # storeys the bay rises
+                    z1_ = top_ground + nbs_ * sh + 0.1
                     lm_.bay_window(lay, (cx, cy), a + t_dir * tb + outward * 0.02, t_dir, outward, top_ground, z1_, P,
                                    wall=st_["wall"], style=win_style)
             for s_ in range(storeys):
@@ -933,7 +942,7 @@ class Scenery:
                 for t in ts:
                     if s_ == 0 and is_front and st_["door"] and abs(t - ln / 2) < 1.3:
                         continue
-                    if any(abs(t - tb) < 1.6 for tb in bays) and s_ < (2 if storeys >= 3 else 1):
+                    if any(abs(t - tb) < 1.6 for tb in bays) and s_ < min(max(int(st_["bays"]), 2 if storeys >= 3 else 1), storeys):
                         continue
                     c0 = a + t_dir * t + outward * 0.04
                     zt_wall = min(eave + float(fr(c0[None])[0]), eave + 50)
@@ -1062,47 +1071,89 @@ class Scenery:
                 self.stats["bank_top_clumps"] = self.stats.get("bank_top_clumps", 0) + 1
 
     def _log_items(self, lay, surface, P):
-        """One-off roadside items seen in the films (data/roadside_reference.csv): milestones, traffic
-        signals, bus shelters, the Mountain windsock. Placed by station and side; sizes are estimates."""
+        """One-off roadside items from the film log and the 2008 circuit guide (data/roadside_reference.csv),
+        modelled in pipeline/street_furniture.py: milestones and Mountain marker posts, traffic signals,
+        bus shelters, the Mountain windsock, marshal huts and posts, phone and post boxes, lamp posts,
+        telegraph poles, the McIntyre memorial, railings and painted kerbs. Placed by station and side
+        (a single item at the middle of its stretch, intermittent ones spaced along it); sizes estimated."""
         path = getattr(self, "work", self.root) / "data/roadside_reference.csv"
         s_map = getattr(self, "s_map", None)
         if not self.c["use_roadside_log"] or not path.exists() or s_map is None:
             return
         to_new = getattr(self, "to_new", None)
-        n = 0
+        cnt = {}
         for r in csv.DictReader(path.open()):
             ft = r["feature"]
-            if ft not in ("milestone", "traffic_signals", "bus_shelter", "windsock"):
+            if ft not in sf.POINT and ft not in sf.LINEAR:
                 continue
-            m = (float(r["station_from_m"]) + float(r["station_to_m"])) / 2
+            race = r["race_only"] == "1"
+            if race and not self.c["race_day"]:
+                continue
+            notes = r.get("notes") or ""
+            if ft == "marshal_post" and "hut" in notes.lower():
+                ft = "marshal_hut"
+            a, b = float(r["station_from_m"]), float(r["station_to_m"])
             if to_new is not None:
-                m = float(to_new(np.array([m]))[0])
-            if not np.isfinite(m):
+                a, b = float(to_new(np.array([a]))[0]), float(to_new(np.array([b]))[0])
+            if not (np.isfinite(a) and np.isfinite(b)):
                 continue
-            i = int(np.argmin(np.abs(s_map - m)))
-            hd = math.atan2(self.tn[i], self.te[i])
-            for col, side in ((0, 1.0), (1, -1.0)):
-                if r["side"] not in ("B", "L" if col == 0 else "R") and not (r["side"] == "C" and col == 0):
+            a, b = min(a, b), max(a, b)
+            single = r["continuity"] == "single" or ft not in sf.LINEAR and r["continuity"] != "intermittent"
+            if ft in sf.LINEAR:
+                ats = None
+            elif single:
+                ats = [(a + b) / 2]
+            else:
+                ats = list(np.arange(a + 2.0, b, sf.EVERY_M.get(ft, 25.0))) or [(a + b) / 2]
+            sides = {"L": (0,), "R": (1,), "C": (0,)}.get(r["side"], (0, 1))
+            if r["side"] == "B" and single and ft not in ("traffic_signals", "railings", "kerb_painted"):
+                sides = (0,)                       # one item; the log does not say which side
+            h_row = float(r["height_m"]) if r["height_m"] else None
+            for col in sides:
+                side = 1.0 if col == 0 else -1.0
+                out = float(r["offset_m"]) if r["offset_m"] else sf.OFFSET_M.get(ft, 1.0)
+                if ft in sf.LINEAR:
+                    on = (s_map >= a) & (s_map <= b)
+                    if col == getattr(self, "pit_side", 0):
+                        on &= ~self.pit_rows
+                    k = np.flatnonzero(on)
+                    if len(k) < 2:
+                        continue
+                    o = self.half[k] + (max(out, 0.15) if ft == "railings" else 0.1)
+                    o = np.where(self.pav[k, col] & (ft == "railings"), np.maximum(o, self.half[k] + 0.4), o)
+                    d = np.c_[self.pe[k] + side * self.le[k] * o, self.pn[k] + side * self.ln[k] * o]
+                    zz = surface(d[:, 0], d[:, 1])
+                    if ft == "railings":
+                        sf.railings(lay, d, zz, P, h=h_row or 1.05,
+                                    look="trim_black" if "black" in notes.lower() else "steel_white")
+                    else:
+                        sf.painted_kerb(lay, d, zz, P)
+                    cnt[ft] = cnt.get(ft, 0) + 1
                     continue
-                if col == getattr(self, "pit_side", 0) and self.pit_rows[i]:
-                    continue
-                out = float(r["offset_m"]) if r["offset_m"] else {"milestone": 1.0, "traffic_signals": 0.8, "bus_shelter": 2.2, "windsock": 4.0}[ft]
-                if self.pav[i, col]:
-                    out = max(out, 0.6)
-                o = side * (self.half[i] + out)
-                x, y = self.pe[i] + self.le[i] * o, self.pn[i] + self.ln[i] * o
-                z = float(surface(x, y)[0])
-                if ft == "milestone":
-                    _box(lay, x, y, z, P, 0.2, 0.35, float(r["height_m"] or 0.6), hd, "wall_house")
-                elif ft == "traffic_signals":
-                    _signals(self, lay, x, y, z, i, side, P)
-                elif ft == "bus_shelter":
-                    _box(lay, x, y, z, P, 3.0, 1.4, float(r["height_m"] or 2.5), hd, "metal")
-                else:
-                    _pole(lay, x, y, z, P, 6.0, 0.06, "metal")
-                    _box(lay, x, y, z + 5.4, P, 1.4, 0.35, 0.35, hd + 0.6, "post_red")
-                n += 1
-        self.stats["film_log_items"] = n
+                for m in ats:
+                    i = int(np.argmin(np.abs(s_map - m)))
+                    if col == getattr(self, "pit_side", 0) and self.pit_rows[i]:
+                        continue
+                    if self.pav[i, col]:
+                        out = max(out, 0.6)
+                    o_ = side * (self.half[i] + out)
+                    x, y = self.pe[i] + self.le[i] * o_, self.pn[i] + self.ln[i] * o_
+                    z = float(surface(x, y)[0])
+                    t = np.array([self.te[i], self.tn[i]])
+                    f = -side * np.array([self.le[i], self.ln[i]])
+                    if ft == "milestone" and not single:                # Mountain edge markers
+                        sf.marker_post(lay, x, y, z, t, f, P)
+                    elif ft == "marshal_hut":
+                        hk = sf.hut_kind(notes, race)
+                        sf.marshal_hut(lay, x, y, z, t, f, P, kind_of=hk, race=race or hk == "caravan",
+                                       h=h_row if hk != "hut" else None)
+                    elif ft in ("milestone", "bus_shelter", "windsock"):
+                        sf.POINT[ft](lay, x, y, z, t, f, P, **({"h": h_row} if h_row else {}))
+                    else:
+                        sf.POINT[ft](lay, x, y, z, t, f, P)
+                    cnt[ft] = cnt.get(ft, 0) + 1
+        self.stats["film_log_items"] = sum(cnt.values())
+        self.stats["film_log_by_kind"] = cnt
 
     def _gap_barriers(self, lay, surface, P, panel_rows, step, every):
         """Yellow crowd-control barriers close the openings in the roadside (Chris, 7 Dec): across
@@ -1618,19 +1669,20 @@ def _bus_stop(sc, lay, x, y, z, i, side, P):
     _box(lay, x, y, z + 2.3, P, 0.45, 0.04, 0.45, hd + math.pi / 2, "sign")
 
 
-def _signals(sc, lay, x, y, z, i, side, P):
-    _pole(lay, x, y, z, P, 2.4, 0.06, "metal")
-    hd = math.atan2(sc.tn[i], sc.te[i])
-    _box(lay, x, y, z + 2.4, P, 0.3, 0.3, 0.9, hd, "signal")
+def _sf(fn):
+    """Adapter: a street_furniture model placed at an OSM point, facing the road."""
+    def place(sc, lay, x, y, z, i, side, P):
+        fn(lay, x, y, z, np.array([sc.te[i], sc.tn[i]]), -side * np.array([sc.le[i], sc.ln[i]]), P)
+    return place
 
 
 FURNITURE = {
     "bus_stop": _bus_stop,
-    "traffic_signals": _signals,
-    "street_lamp": lambda sc, lay, x, y, z, i, side, P: _pole(lay, x, y, z, P, 6.0, 0.08, "metal"),
-    "power_pole": lambda sc, lay, x, y, z, i, side, P: _pole(lay, x, y, z, P, 8.0, 0.14, "fence"),
+    "traffic_signals": _sf(sf.traffic_signals),
+    "street_lamp": _sf(sf.lamp_post),
+    "power_pole": _sf(sf.telegraph_pole),
     "bollard": lambda sc, lay, x, y, z, i, side, P: _pole(lay, x, y, z, P, 1.0, 0.1, "kerb"),
-    "post_box": lambda sc, lay, x, y, z, i, side, P: _pole(lay, x, y, z, P, 1.5, 0.28, "post_red"),
+    "post_box": _sf(sf.post_box),
 }
 
 DEFAULT_HEIGHT = {  # metres, ground to ridge (gabled) or to roof (flat), when the data has none

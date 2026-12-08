@@ -7,11 +7,12 @@
 # storey), palm_share (garden trees near houses that are Cordyline "Manx palms"), trees (species mix for
 # broadleaf woods and roadside trees), no_trees_within_m (no trees this close to the road edge),
 # gorse_banks (gorse clumps on the roadside banks), heather (heather and grass clumps on open moor),
-# bay_share (two-storey houses with canted bay windows: Bray Hill and Ramsey Victorian terraces, film).
+# bay_share (two-storey houses with canted bay windows: Bray Hill and Ramsey Victorian terraces, film),
+# bay_storeys (storeys a bay rises: Bray Hill 1930s semis have two-storey bays, road-car film).
 sections:
   - {from: 0, to: 1500, name: "Glencrutchery Rd / Bray Hill", edge_to_boundary_m: 1.5,
-     walls: {render_white: 3, render_cream: 2, brick_red: 3, pebbledash_grey: 1, render_magnolia: 1},
-     roofs: {slate_grey: 4, slate_dark: 2, tile_red: 1}, bungalow_share: 0.05, palm_share: 0.15, bay_share: 0.6,
+     walls: {pebbledash_grey: 3, render_white: 3, render_cream: 2, brick_red: 2, render_magnolia: 1},
+     roofs: {tile_red: 3, tile_brown: 2, slate_grey: 3, slate_dark: 1}, bungalow_share: 0.05, palm_share: 0.15, bay_share: 0.75, bay_storeys: 2,
      trees: {beech: 2, copper_beech: 1, sycamore: 2, leylandii: 2, cherry: 1, lime: 1}}
   - {from: 1500, to: 4500, name: "Quarterbridge to Union Mills", edge_to_boundary_m: 1.0,
      walls: {render_white: 3, render_cream: 2, pebbledash_grey: 2, brick_buff: 1, stone_manx: 1},

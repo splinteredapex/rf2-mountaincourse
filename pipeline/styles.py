@@ -48,6 +48,9 @@ ATLAS = {
         ("score_white", (0.95, 0.95, 0.92)), ("tram_teak", (0.42, 0.22, 0.12)), ("tram_cream", (0.90, 0.84, 0.68)),
         ("pot_terracotta", (0.66, 0.38, 0.26)), ("plaque_bronze", (0.36, 0.28, 0.16)),
         ("pot_buff", (0.74, 0.62, 0.46)), ("flashing_lead", (0.36, 0.38, 0.40)),
+        # street furniture (pipeline/street_furniture.py)
+        ("lamp_red", (0.85, 0.08, 0.06)), ("lamp_amber", (0.95, 0.55, 0.05)), ("lamp_green", (0.10, 0.75, 0.35)),
+        ("post_red", (0.78, 0.06, 0.06)),
     ],
     "bld_roof": [
         ("slate_grey", (0.30, 0.32, 0.36)), ("slate_dark", (0.22, 0.23, 0.26)), ("slate_blue", (0.28, 0.32, 0.38)),
@@ -332,7 +335,8 @@ def building_style(b: dict) -> dict:
                 ridge="road" if kind in ("terrace", "shop", "pub") else "long",
                 shopfront=kind == "shop" and town, sign=None, source=";".join(src) or "rule",
                 # Victorian/Edwardian canted bay windows on terraces and semis (share per stretch, scenery_style.yaml)
-                bays=kind in ("terrace", "semi", "detached") and storeys >= 2 and rng.random() < fl.get("bay_share", 0.0))
+                bays=(int(fl.get("bay_storeys", 1)) if kind in ("terrace", "semi", "detached") and storeys >= 2
+                      and rng.random() < fl.get("bay_share", 0.0) else 0))
 
 
 # ---------------------------------------------------------------------- roofs on any footprint
