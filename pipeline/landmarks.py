@@ -207,7 +207,22 @@ class Landmarks:
             if it.get("piers", True):
                 from landmark_models import bridge_piers
                 bridge_piers(lay, d, h, w, it.get("look", "bridge_stone"), surface, P, "Walls")
+            self._parapet_ads(lay, rows, side, o, w, h, surface, P, it)
         self.rows.append(self._row(it, Point(sc.pe[k], sc.pn[k]), "parapets", "landmark"))
+
+    def _parapet_ads(self, lay, rows, side, o, w, h, surface, P, it):
+        """Sponsor banners tied to the road side of a bridge parapet (adverts.py, carrier 'bridge')."""
+        if it.get("adverts", True) is False or len(rows) < 3:
+            return
+        import adverts
+        sc = self.sc
+        of = o - w / 2 - 0.03
+        d = np.c_[sc.pe[rows] + side * sc.le[rows] * of, sc.pn[rows] + side * sc.ln[rows] * of]
+        zr = surface(d[:, 0], d[:, 1])
+        out = -side * np.c_[sc.le[rows], sc.ln[rows]]
+        top = min(h - 0.1, 0.95)
+        adverts.board_runs(lay, "RaceDay", "bridge", sc.st[rows], d, zr + 0.15, zr + top, out, P, piece_m=10.0,
+                           salt=int(side + 2) * 53)
 
     def _map_bridges(self, it, lay, surface, P):
         """Every bridge the map knows on or over the course.
@@ -273,6 +288,7 @@ class Landmarks:
                 if it.get("piers", True):
                     from landmark_models import bridge_piers
                     bridge_piers(lay, d, h, w, it.get("look", "bridge_stone"), surface, P, "Walls")
+                self._parapet_ads(lay, rows, side, o, w, h, surface, P, it)
             self.rows.append(dict(name=f"Bridge: {nm}", type="road bridge", status="placed", station_m=f"{sc.st[k]:.0f}",
                                   offset_m="0.0", measured="named map point" if point else f"map bridge, {length:.0f} m",
                                   estimated=("bridge length, " if point else "") + "parapet height and stone",
@@ -361,6 +377,19 @@ class Landmarks:
             q = c0 + t * s_ * (deck_w / 2 + 0.03)
             abox(lay, lay_kind, it.get("banner_look", "banner_yellow"), *q, zr + clear + 0.35, P, 2 * reach + 3.0, 0.05, 1.1,
                  hd_across)
+        if sc.c.get("race_day", True):
+            # race-week sponsor boards on both faces, one per ~6 m (adverts.py): on the side panels of a
+            # temporary bridge, hung below the deck of a permanent one. The face towards the oncoming cars
+            # (s_ = -1) is the one on TV.
+            import adverts
+            n = max(2, int((2 * reach + 3.0) / 1.5) + 1)
+            z0, z1 = (zr + clear + 0.4, zr + clear + 1.4) if banner else (zr + clear - 0.8, zr + clear + 0.3)
+            for s_ in (-1, 1):
+                q2 = c0 + t * s_ * (deck_w / 2 + (0.06 if banner else 0.04))
+                d = q2 + lft * np.linspace(-(reach + 1.5), reach + 1.5, n)[:, None]
+                out = np.repeat((t * s_)[None], n, 0)
+                adverts.board_runs(lay, "RaceDay", "footbridge", np.full(n, float(sc.st[k])) + np.arange(n), d,
+                                   np.full(n, z0), np.full(n, z1), out, P, piece_m=6.0, salt=int(s_ + 2) * 31)
         # stair towers either side, beyond the road edge
         for s_ in (-1, 1):
             q = c0 + lft * s_ * (reach + 1.5)

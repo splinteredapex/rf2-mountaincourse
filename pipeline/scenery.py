@@ -28,6 +28,7 @@ from shapely import wkb
 from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
 from shapely.ops import unary_union
 import vcol
+import adverts
 from trees import crown_cards, shrub_cards, CLUSTER_CELL  # noqa: F401
 from styles import ATLAS, SPECIES, FAMILY_RGB, family_of, window_uv, WINDOW_STYLES, door_uv, DOOR_STYLES, choose_species, rng_for, CELLS, Frame, atlas_colours, building_style, cell_uv, outline_with_breaks, roof_pieces
 from markings import GIVE_WAY_CLASSES, Paint
@@ -1709,25 +1710,9 @@ UV_PERIOD_M = 512.0  # config/materials.yaml settings.period_m
 # Advertising (assets/hoardings, pipeline/hoardings.py): banners and some air-fence runs carry
 # printed boards. House brands are weighted up near the busiest spectator spots.
 AD_CARRIERS = {"banner": 1.0, "air_fence": 0.5}        # share of boards printed
-AD_HOTSPOTS_M = (300, 1300, 27750, 38450, 50600, 55450)   # Grandstand, Bray Hill, Ballaugh, Parliament Sq, Bungalow, Creg
-_ADS = None
-
-
 def ad_slot(station_m, carrier):
-    """Material for one board: an ad_NN slot by weight, or the plain carrier material."""
-    global _ADS
-    if _ADS is None:
-        p = Path(__file__).resolve().parents[1] / "assets/hoardings/hoardings.csv"
-        _ADS = list(csv.DictReader(p.open())) if p.exists() else []
-    if not _ADS:
-        return carrier
-    r = np.random.default_rng(int(station_m * 7.3) + len(carrier))
-    if r.random() > AD_CARRIERS.get(carrier, 0.0):
-        return carrier
-    hot = min(abs(station_m - h) for h in AD_HOTSPOTS_M) < 500
-    w = np.array([float(a["weight"]) * (3.0 if hot and a["house"] == "1" else 1.0) for a in _ADS])
-    slot = _ADS[int(r.choice(len(_ADS), p=w / w.sum()))]["slot"]
-    return slot if carrier == "banner" else f"af_{slot}"     # air-fence boards keep air-fence physics
+    """Material for one board: an ad_NN slot (pipeline/adverts.py), or the plain carrier material."""
+    return adverts.ad_slot(station_m, carrier) or carrier
 
 
 def metre_uvs(mesh, board=False):

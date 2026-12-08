@@ -93,15 +93,28 @@ Trees are leaf cards, as stock rF2 tracks draw them (`pipeline/trees.py`):
 
 ## Hoardings (partner brands)
 
-`config/hoardings.yaml` sets 18 slots. Slots 01-04 and 18 are the house brands, using Chris's own
-artwork. The other slots are partner brands that agreed to their logos being used (Chris, 2026-12-08):
-Monster Energy, RST, Alpinestars, BMW Motorrad, Honda, Milwaukee, Continental, Dunlop, RL360, Opul
-and Metzeler. Partner logos and the boards made from them are never committed to this public repo:
-- Logos are read from `private/brand_logos/` or the project's shared `brand_logos` folder.
-- Boards are written to `private/hoardings/`.
+`config/hoardings.yaml` defines 18 slots:
+- House brands: slots 01-04 and 18, using Chris's own artwork.
+- Partner brands, from the approved logos Chris supplied on 2026-12-08: Monster Energy (two boards),
+  RST, Arai, Sure, Honda, Milwaukee, Motul, Sena, RL360, Opul, Metzeler and PE.
+- Brands named earlier without a logo (Alpinestars, BMW Motorrad, Continental, Dunlop) get a slot
+  when their logo arrives.
 
-Until a logo arrives, its slot shows a plain placeholder board with the brand name. `textures.py`
-makes the boards itself if they are missing.
+Partner logos and the boards made from them are never committed to this public repo:
+- Logos: `private/brand_logos/` or the project's shared `brand_logos` folder.
+- Boards: `private/hoardings/`.
+
+`pipeline/adverts.py` places the boards. Hotspots are the Grandstand, Bray Hill, Ballaugh, Parliament
+Square, the Bungalow, Creg-ny-Baa and every named TV camera corner (`config/cameras.yaml`). Within
+450 m of a hotspot, house brands are weighted x3 and every air fence and bridge is dressed.
+
+| Carrier | Boards | Share printed |
+|---|---|---|
+| Banner runs | one board per ~12 m | all |
+| Air fences / tyre barriers | `af_ad_NN` | 50 %, 95 % at hotspots |
+| Bridge parapets | banners on the road side | 60 %, all at hotspots |
+| Footbridge side panels | one board per ~6 m | all |
+| Grandstand fascia and front rail | one board per ~8 m | all |
 
 ## What only the game can confirm
 
