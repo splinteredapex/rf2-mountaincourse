@@ -25,6 +25,39 @@ from pathlib import Path
 import numpy as np
 import yaml
 
+# What the file does where the working files and our earlier builds differ. The default is the v12 fix
+# for the hang with AI cars (Run 11); each entry of VARIANTS changes ONE of these, so the Windows side
+# can find the culprit by swapping files (python pipeline/aiw.py lap --variants).
+OPTS = dict(
+    aux="two",              # "two": auxspots=8 and two [AUX] spots, as every working file; "empty": the v11 empty section; "none": v5
+    box_stubs="none",       # "none": no waypoints for the pit boxes (the game uses [PITS]); "onward": v11; "self": v5
+    main_wp_pitlane=1,      # wp_pitlane on racing-line waypoints: 1 as the working files, 0 as v5
+    pitlanepaths="(2,3)",   # working files; v5 had (1,1)
+    trackstate=395,         # working files; v5 had 4507
+    header_keys=True,       # DelayPitCrewLoad, ultracarefulyellow, SafetyCarReleaseDist, AIDraftStickiness
+    block_path=True,        # the fourth path, BLOCK
+    teleportwp="near_line", # a waypoint just before the line; "-1" as the old IoM mod
+    pit_branch_ptr="none",  # third pointer of a pit-lane waypoint: -1 (no branch); "near": the racing-line waypoint
+                            # beside it, as v5-v11 wrote. That made every pit waypoint a junction back to the lap,
+                            # the likeliest cause of an endless path search once the game used the pit lane
+)
+VARIANTS = {
+    "v11_exact_should_hang": dict(aux="empty", box_stubs="onward", pit_branch_ptr="near"),
+    "v5_like_should_load": dict(aux="none", box_stubs="self", pit_branch_ptr="near", main_wp_pitlane=0, pitlanepaths="(1,1)", trackstate=4507, header_keys=False),
+    "aux_empty_section": dict(aux="empty"),
+    "aux_none": dict(aux="none"),
+    "box_stubs_v11": dict(box_stubs="onward"),
+    "box_stubs_v5_selfloop": dict(box_stubs="self"),
+    "wp_pitlane_0_on_racing_line": dict(main_wp_pitlane=0),
+    "pitlanepaths_1_1": dict(pitlanepaths="(1,1)"),
+    "trackstate_4507": dict(trackstate=4507),
+    "no_header_keys": dict(header_keys=False),
+    "no_block_path": dict(block_path=False),
+    "teleportwp_minus1": dict(teleportwp="-1"),
+    "pit_branch_ptr_v11_near": dict(pit_branch_ptr="near"),
+}
+
+_MEMO = {}
 SPACING = 5.0            # metres between waypoints (stock tracks use 4.5 to 5)
 SECTORS = 3
 G = 9.81
@@ -91,7 +124,8 @@ def yaw_of(fx, fz):
     return (math.atan2(fx, fz) + 2 * math.pi) % (2 * math.pi) - math.pi
 
 
-def main(section="lap", config=None):
+def main(section="lap", config=None, opts=None, dest=None, quiet=False):
+    o = dict(OPTS, **(opts or {}))
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from project import read
     cfg, root, work = read(config)
@@ -167,7 +201,9 @@ def main(section="lap", config=None):
             hi[beside_pit] = 0.3
         else:
             lo[beside_pit] = -0.3
-        off, re_, rn = racing_line(wE, wN, lo, hi, ai)
+        if "line" not in _MEMO:                      # the same for every variant
+            _MEMO["line"] = racing_line(wE, wN, lo, hi, ai)
+        off, re_, rn = _MEMO["line"]
     else:
         off = np.zeros(n)
         fe_, fn_ = np.roll(wE, -1) - np.roll(wE, 1), np.roll(wN, -1) - np.roll(wN, 1)
@@ -195,7 +231,9 @@ def main(section="lap", config=None):
             near = np.minimum(rel, lap - rel) < caution.get("corner_m", 40.0)
             corner_scale[near] = np.minimum(corner_scale[near], c.get("speed_scale", 1.0))
             flagged += 1
-    speed, corner, seg = speed_profile(lx, ly, lz, ai, brake_scale, corner_scale)
+    if "speed" not in _MEMO:
+        _MEMO["speed"] = speed_profile(lx, ly, lz, ai, brake_scale, corner_scale)
+    speed, corner, seg = _MEMO["speed"]
     lap_time = float((seg / ((speed + np.roll(speed, -1)) / 2)).sum())
     with (out / "ai_line.csv").open("w", newline="") as f:
         wr = csv.writer(f)
@@ -217,10 +255,11 @@ def main(section="lap", config=None):
     a(f"startinggrid={cars}")
     a(f"pitspots={teams}")
     a(f"garagespots={GARAGES}")
-    a("auxspots=0")
+    a("auxspots=%d" % (8 if o["aux"] == "two" else 0))
     a("acceptabledriverlinenoise=0.500000")
     a(f"StartingStretch={float(ai.get('starting_stretch_m', 20.0)):.6f}")   # 20 in the stock and working files
-    for name in ("FASTEST", "LEFT", "RIGHT", "BLOCK"):   # the steward lines cars up on BLOCK at the start
+    paths = ("FASTEST", "LEFT", "RIGHT", "BLOCK") if o["block_path"] else ("FASTEST", "LEFT", "RIGHT")
+    for name in paths:   # the steward lines cars up on BLOCK at the start
         a(f"definepath={name}")
         a(f"pathtime={lap_time:.4f}")        # every path carries the same speeds
     a("")
@@ -262,27 +301,38 @@ def main(section="lap", config=None):
             a("GarOri=(%d,0.000,%.3f,0.000)" % (g, yaw_of(gf[0], gf[2])))
     a("")
 
-    a("[AUX]")                               # no aux spots, but the working files all have the section
-    a("")
+    if o["aux"] != "none":                   # every working file: auxspots=8 and two spots (safety car, off the road)
+        a("[AUX]")
+        if o["aux"] == "two":
+            for i in range(2):
+                st_aux = p0 + taper + 2.0 + i * 6.0             # before the first garage spot
+                apos, af, _, ah = beside(st_aux, box_off(at(st_aux)[3]))
+                a(f"LocationIndex={i}")
+                a("Pos=(%.3f,%.3f,%.3f)" % (apos[0], at(st_aux)[0][1] - crossfall * ah, apos[2]))
+                a(f"Ori=(0.000,{yaw_of(af[0], af[2]):.3f},0.000)")
+        a("")
 
     a("[Waypoint]")
-    a("trackstate=395")                     # as the working files; 4507 had a bit set that none of them has
+    a(f"trackstate={o['trackstate']}")
     a("drivinglines=1")
     a("autogengridf=(-1.0,11.00)")        # -1: use the [GRID] spots above, do not generate a grid from the path
     a("autogenaltgridf=(-1.0,8.00)")
-    a(f"number_waypoints={n + m + 2 * teams}")
-    a(f"teleportwp=({(n - 3) % n})")
-    a("pitlanepaths=(2,3)")                  # as the working files
+    stubs = o["box_stubs"] != "none"
+    a(f"number_waypoints={n + m + (2 * teams if stubs else 0)}")
+    a("teleportwp=(%s)" % ((n - 3) % n if o["teleportwp"] == "near_line" else o["teleportwp"]))
+    a(f"pitlanepaths={o['pitlanepaths']}")
     a(f"lap_length={lap:.6f}")
     a(f"sector_1_length={splits[0]:.6f}")
     a(f"sector_2_length={splits[1]:.6f}")
     a(f"LeftHandedPits={0 if right > 0 else 1}")
     a(f"FuelUse={max(10000.0, lap * 15.5):.6f}")
-    a("DelayPitCrewLoad=0")
-    a("ultracarefulyellow=0")
-    a("SafetyCarReleaseDist=(0.8500, 0.9500)")
+    if o["header_keys"]:
+        a("DelayPitCrewLoad=0")
+        a("ultracarefulyellow=0")
+        a("SafetyCarReleaseDist=(0.8500, 0.9500)")
     a("AIBrakingStiffness=(%.4f,%.4f,%.4f)" % tuple(ai.get("braking_stiffness", (0.85, 0.85, 0.80))))
-    a("AIDraftStickiness=(4.0000)")
+    if o["header_keys"]:
+        a("AIDraftStickiness=(4.0000)")
     a("slowwhenpushed=1.00")
     a(f"LaneSpacing={float(ai.get('lane_spacing_m', 4.5)):.2f}")
     wmb = ai.get("worst_mid_best_adjust", (0.80, 0.98, 1.16))
@@ -328,7 +378,7 @@ def main(section="lap", config=None):
     side_w = np.minimum(ai.get("side_paths_m", 1.5), wH / 2)
     lim_ = np.maximum(wH - 1.0, 0.0)
     path_off = np.array([off, np.clip(off - side_w, -lim_, lim_), np.clip(off + side_w, -lim_, lim_),
-                         off])                          # BLOCK: the racing line again
+                         off][:len(paths)])             # BLOCK: the racing line again
     path_t = []
     for po in path_off:                                 # seconds to the next waypoint along each path
         px, py = wE + re_ * po, wN + rn * po
@@ -339,7 +389,8 @@ def main(section="lap", config=None):
         pos, f, r, half = at(st)
         waypoint(pos, f, r, tuple(float(po[i]) for po in path_off),
                  (half, half, half + legal, half + legal, half + drivable, half + drivable),
-                 float(speed[i]), score(st), 0, 0, 1,                  # wp_pitlane is 1 on every waypoint in the working files
+                 float(speed[i]), score(st), 0, 0,                     # wp_pitlane is 1 on every waypoint in the working files
+                 1 if o["main_wp_pitlane"] else (1 if i == entry else 0),
                  ((i - 1) % n, (i + 1) % n, n if i == entry else -1, 0),
                  timing=[(float(pt[i]), float(speed[i])) for pt in path_t])
 
@@ -348,25 +399,33 @@ def main(section="lap", config=None):
         pos, f, r, _ = beside(st, lane_off(half))
         pos = (pos[0], at(st)[0][1] - crossfall * half, pos[2])
         near = int(round(np.mod(st, lap) / (lap / n))) % n
-        waypoint(pos, f, r, (0.0, -1.0, 1.0, 0.0), (2.0, 2.0, 2.5, 2.5, 2.5, 2.5), -1.0, score(st), 1, 0, 1,
-                 (entry if j == 0 else n + j - 1, exit_ if j == m - 1 else n + j + 1, near, 1))
+        waypoint(pos, f, r, (0.0, -1.0, 1.0, 0.0)[:len(paths)], (2.0, 2.0, 2.5, 2.5, 2.5, 2.5), -1.0, score(st), 1, 0,
+                 1 if o["main_wp_pitlane"] else 0,
+                 (entry if j == 0 else n + j - 1, exit_ if j == m - 1 else n + j + 1,
+                  near if o["pit_branch_ptr"] == "near" else -1, 1))
 
     base = n + m
-    for bi, (bs, bpos, _) in enumerate(boxes):          # each pit box: a stub off the lane, branches 106 up
+    for bi, (bs, bpos, _) in enumerate(boxes if stubs else []):          # each pit box: a stub off the lane, branches 106 up
         near_lane = int(np.argmin(np.abs(lane_s - bs)))
         half = at(bs)[3]
         lpos = beside(bs, lane_off(half))[0]
         _, f, r, _ = at(bs)
         mid = ((lpos[0] + bpos[0]) / 2, bpos[1], (lpos[2] + bpos[2]) / 2)
         appr, box = base + bi * 2, base + bi * 2 + 1
-        onward = n + near_lane + 1 if near_lane + 1 < m else exit_      # from the box back to the lane, never to itself
+        onward = n + near_lane + 1 if near_lane + 1 < m else exit_      # from the box back to the lane (v11), or to itself (v5)
+        if o["box_stubs"] == "self":
+            onward = box
         for pos, ptrs in ((mid, (n + near_lane, box)), (bpos, (appr, onward))):
-            waypoint(pos, f, r, (0.0, 0.0, 0.0, 0.0), (1.8, 1.8, 1.8, 1.8, 1.8, 1.8), 0.0, score(bs), 106 + bi, 1, 1,
+            waypoint(pos, f, r, (0.0, 0.0, 0.0, 0.0)[:len(paths)], (1.8, 1.8, 1.8, 1.8, 1.8, 1.8), 0.0, score(bs), 106 + bi, 1, 1,
                      (ptrs[0], ptrs[1], -1, 106 + bi))
 
     lay_dir = out / "rf2" / venue / layout
     lay_dir.mkdir(parents=True, exist_ok=True)
-    (lay_dir / f"{layout}.aiw").write_text("\n".join(L) + "\n", newline="\r\n")
+    target = Path(dest) if dest else lay_dir / f"{layout}.aiw"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("\n".join(L) + "\n", newline="\r\n")
+    if quiet:
+        return target
     print(f"{n} lap waypoints, {m} pit lane waypoints, {teams} pit boxes, {cars} grid spots")
     mm, ss = divmod(lap_time, 60)
     print(f"racing line: up to {np.abs(off).max():.1f} m off the centre, at an edge limit for {100 * np.mean(np.abs(off) > wH - ai.get('edge_margin_m', 1.3) - 0.05):.0f} % of the lap")
@@ -381,5 +440,16 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("section", nargs="?", default="lap")
     ap.add_argument("--config", default=None)
+    ap.add_argument("--variants", action="store_true", help="also write build/<section>/aiw_variants/<name>.aiw, one change each")
     a_ = ap.parse_args()
     main(a_.section, a_.config)
+    if a_.variants:
+        from project import read
+        vdir = read(a_.config)[2] / "build" / a_.section / "aiw_variants"
+        lines = ["Each file is the v12 .aiw with ONE thing changed. To test one: copy it over the .aiw in the",
+                 "layout folder (keep the layout's file name), start a race with AI, note load / hang.", ""]
+        for name, ch in VARIANTS.items():
+            main(a_.section, a_.config, opts=ch, dest=vdir / f"{name}.aiw", quiet=True)
+            lines.append(f"{name}.aiw: " + ", ".join(f"{k}={v}" for k, v in ch.items()))
+        (vdir / "README.txt").write_text("\n".join(lines) + "\n")
+        print(f"wrote {len(VARIANTS)} variants to {vdir}")
