@@ -98,5 +98,9 @@ def test_build_uses_measured_width(tmp_path):
         {"station_m": 3000, "part": "c", "t_s": 3, "quantity": "road_width_m", "value_m": 9.0, "sd_m": 0.9},
     ]).to_csv(p, index=False)
     road = {"width_m": 7.0, "max_width_sd_m": 0.5, "width_fade_m": 300}
-    w = 2 * bt.road_half_width(np.array([0.0, 1000, 1500, 2000, 2150, 3000]), road, p)
-    assert np.allclose(w, [7.0, 6.0, 7.0, 6.4, 6.7, 7.0])   # 1500 m is 500 m from any measurement: default
+    st = np.array([0.0, 1000, 1150, 1500, 2000, 3000])
+    w, n = bt.measured_width(st, np.full(len(st), 7.0), road, p)
+    # only the 1000 m road width counts: lane widths are not road widths, and 3000 m is too uncertain
+    assert n == 1
+    assert np.isclose(w[1], 6.0) and 6.0 < w[2] < 7.0      # held at its station, easing back over 300 m
+    assert np.allclose(w[[0, 3, 4, 5]], 7.0)

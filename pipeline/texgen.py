@@ -217,16 +217,22 @@ def grass(shape, size_m, rng, density=1.0, length=(0.03, 0.08), dead=0.12, weeds
 
 
 def moorland(shape, size_m, rng):
-    """Manx upland in early summer: moor grass and rush (straw-olive) with dark heather clumps."""
-    g = grass(shape, size_m, rng, density=1.1, length=(0.05, 0.14), dead=0.9, weeds=0.02, soil_show=0.1)
+    """Manx upland in early June: green moor grass with last year's straw through it, darker rush
+    tussocks, and heather clumps (dark, not in flower), bilberry green in places. Run 12: the earlier
+    straw-dominated mix (and a mud-and-leaves photo) read as beige gravel. ESTIMATED shares (film frames
+    above Ramsey Hairpin and on the Mountain Mile: olive-green with brown, never bare)."""
+    g = grass(shape, size_m, rng, density=1.2, length=(0.05, 0.14), dead=0.35, weeds=0.02, soil_show=0.05)
     clump = noise(shape, size_m, rng, f_lo=0.6, f_hi=6, beta=2.2)
-    heather = np.clip((clump - 0.9) * 0.7, 0, 0.5)
-    hcol = c("4a3a33", "5b4a3e", "3f4a2c")
+    heather = np.clip((clump - 0.7) * 0.8, 0, 0.6)
+    hcol = c("3e3530", "4d4236", "34402a")
     hn = noise(shape, size_m, rng, f_lo=40, beta=0.8)
     hrgb = mix(hcol[0], hcol[1], (hn > 0).astype(float)) * (0.85 + 0.15 * hn[..., None].clip(-1, 1))
     hrgb = mix(hrgb, hcol[2], np.clip(noise(shape, size_m, rng, f_lo=5, beta=1.5) * 0.5, 0, 1))
-    rgb = mix(g["rgb"] * c("9a9466")[0], hrgb, heather)
-    return dict(rgb=norm_rgb(rgb), height=g["height"] + heather * 0.04, rough=np.full(shape, 0.95))
+    # rush tussocks: small dark-green clumps
+    tus = np.clip((noise(shape, size_m, rng, f_lo=3, f_hi=12, beta=1.6) - 1.3) * 1.5, 0, 0.7)
+    base = mix(g["rgb"] * c("a8a478")[0], c("44552c")[0], tus)
+    rgb = mix(base, hrgb, heather)
+    return dict(rgb=norm_rgb(rgb), height=g["height"] + heather * 0.04 + tus * 0.03, rough=np.full(shape, 0.95))
 
 
 def leaf_litter(shape, size_m, rng, moss=0.25):
@@ -561,11 +567,20 @@ def macro_road(shape, size_m, rng, kind="main"):
     rag = noise(shape, (W, H), rng, f_lo=1, f_hi=10, beta=1.5)
     lum = np.where(edge < 0.015 + 0.01 * rag, lum * 0.82, lum)
     # longitudinal joint just off centre and thin cracks
-    joint = np.abs(U - 0.5 - 0.004 * noise((h, 1), (1, H), rng, f_lo=0.5, beta=2)[:, 0][:, None]) < 0.0025
-    lum = np.where(joint, lum * 0.9, lum)
+    # (Run 12 stills: one dark crack down the centre on almost every stretch, the same each time, because
+    # this tile repeats every 512 m. Now the joint shows only on some resurfacing runs, at a slightly
+    # different offset on each, and the cracks are rarer and fainter, so the repeat no longer reads.)
+    vv0 = (np.arange(h) + 0.5) / h
+    runs = np.sort(rng.uniform(0, 1, max(2, int(H / 90))))
+    rseg = np.searchsorted(runs, vv0) % len(runs)
+    show = (rng.random(len(runs)) < 0.35)[rseg]
+    shift = rng.uniform(-0.03, 0.03, len(runs))[rseg]
+    joint = show[:, None] & (np.abs(U - 0.5 - shift[:, None]
+                                    - 0.004 * noise((h, 1), (1, H), rng, f_lo=0.5, beta=2)[:, 0][:, None]) < 0.002)
+    lum = np.where(joint, lum * 0.94, lum)
     cr = np.abs(noise(shape, (W, H), rng, f_lo=0.5, f_hi=4, beta=2.2))
-    crack = (cr < 0.015) & (noise(shape, (W, H), rng, f_lo=0.1, f_hi=1, beta=2) > 0.8)
-    lum = np.where(crack, lum * 0.55, lum)
+    crack = (cr < 0.012) & (noise(shape, (W, H), rng, f_lo=0.1, f_hi=1, beta=2) > 1.05)
+    lum = np.where(crack, lum * 0.8, lum)
     oil = np.clip(noise(shape, (W, H), rng, f_lo=1, f_hi=6, beta=2) - 2.2, 0, 1) * np.exp(-((U - 0.25) / 0.05) ** 2 - ((U - 0.75) / 0.05) ** 2 * 0)
     lum *= 1 - oil * 0.2
     tint = np.zeros(shape + (3,))
@@ -582,7 +597,7 @@ def macro_road(shape, size_m, rng, kind="main"):
         lum *= 1 - 0.35 * band
         rough = rough - 0.4 * band
     # Overbanding along the centre joint on some runs (shiny black strip)
-    ob = (rng.random(len(cuts)) < 0.15)[seg][:, None] & (np.abs(U - 0.5) < 0.008)
+    ob = (rng.random(len(cuts)) < 0.08)[seg][:, None] & (np.abs(U - 0.5) < 0.008)
     lum = np.where(ob, lum * 0.8, lum)
     rough = np.where(ob, 0.35, rough)
     flags = set(kind.split("+")) if kind else set()

@@ -4,7 +4,7 @@ railings, painted kerbs, yellow posts and the Bob McIntyre memorial.
 
 Placed by scenery.Scenery._log_items from data/roadside_reference.csv (film log + 2008 circuit guide),
 and by the OSM furniture points (scenery.FURNITURE). Every model is built from atlas cells, so none adds
-a material. Sizes and colours are ESTIMATED (UK/Manx standard items; film frames for the windsock and
+a material (except the race-day pole pads, in the existing `barrier_red_white` material). Sizes and colours are ESTIMATED (UK/Manx standard items; film frames for the windsock and
 the marshal huts) unless a row gives a height.
 
 Conventions: (x, y, z) is the foot of the item; `t` is the unit road direction; `f` is the unit vector
@@ -372,11 +372,28 @@ def wires(lay, a, b, za, zb, P, sag=0.5, n_wires=2, kind="Wires"):
                                                       P(*(p0 + nrm * hw), z0)], np.array([0, 0, 1.0]), corners=False)
 
 
-def bale_wrap(lay, x, y, z, t, f, P, h=1.8):
-    """Race-day padding round a pole or lamp beside the road: straw bales stacked round its foot."""
-    hd = _hd(t)
-    q = np.array([x, y]) + f * 0.25
-    _abox(lay, "RaceDay", "pot_buff", q[0], q[1], z - 0.1, P, 1.3, 1.1, h, hd)
+POLE_PAD = dict(radius=0.32, band_m=0.6, sides=8)   # ESTIMATED from film frames (Bray Hill, Ballaugh lamp posts)
+
+
+def bale_wrap(lay, x, y, z, t, f, P, h=1.8, rng=None):
+    """Race-day padding round a pole or lamp beside the road: a padded sleeve in red and white bands.
+    Seen in the films (docs/knowledge.md, "Known facts"): poles are padded red-white, not straw-baled; the
+    earlier 1.3 x 1.1 x 1.8 m block in a flat atlas colour read as a plain cube (Run 12 stills). The
+    `barrier_red_white` material stripes along U every metre, so U runs up the sleeve scaled to `band_m`.
+    Eight sides and a top: 9 faces. Name kept so the dressing callers stay as they are."""
+    r, band, n = POLE_PAD["radius"], POLE_PAD["band_m"], POLE_PAD["sides"]
+    m = lay.mesh("RaceDay", "barrier_red_white", x, y)
+    z0, z1 = z - 0.05, z + h
+    ang = [2 * math.pi * k / n + math.pi / n for k in range(n)]
+    ring = [np.array([x + r * math.cos(a_), y + r * math.sin(a_)]) for a_ in ang]
+    side = 2 * r * math.sin(math.pi / n)
+    for k in range(n):
+        p0, p1 = ring[k], ring[(k + 1) % n]
+        out = (p0 + p1) / 2 - np.array([x, y])
+        v0, v1 = k * side, (k + 1) * side
+        m.face([P(*p0, z0), P(*p1, z0), P(*p1, z1), P(*p0, z1)], np.array([*out, 0.0]),
+               [(0.0, v0), (0.0, v1), (h / band, v1), (h / band, v0)])
+    m.face([P(*p, z1) for p in ring], np.array([0, 0, 1.0]), [(1.5, 0.0)] * n)   # white top
 
 
 def five_bar_gate(lay, c, u, z, P, span=3.6, look="steel_grey", open_=False, kind="Furniture"):

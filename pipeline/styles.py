@@ -343,7 +343,11 @@ def building_style(b: dict) -> dict:
                 chimney=chim, windows=homes or kind == "church", door=homes,
                 door_look=pick(rng, {"door": 3, "door_green": 1, "door_red": 1, "render_white": 1}),
                 ridge="road" if kind in ("terrace", "shop", "pub") else "long",
-                shopfront=kind == "shop" and town, sign=None, source=";".join(src) or "rule",
+                # v14: terraces in the villages and towns have the odd shop on the ground floor (film: Kirk Michael,
+                # Ballaugh, Sulby, Ramsey), at `shop_share` per stretch; houses get a porch at `porch_share`.
+                shopfront=(kind == "shop" and town) or (kind == "terrace" and town and rng.random() < fl.get("shop_share", 0.08)),
+                porch=kind in ("semi", "detached", "cottage") and rng.random() < fl.get("porch_share", 0.3),
+                sign=None, source=";".join(src) or "rule",
                 # Victorian/Edwardian canted bay windows on terraces and semis (share per stretch, scenery_style.yaml)
                 bays=(int(fl.get("bay_storeys", 1)) if kind in ("terrace", "semi", "detached") and storeys >= 2
                       and rng.random() < fl.get("bay_share", 0.0) else 0))

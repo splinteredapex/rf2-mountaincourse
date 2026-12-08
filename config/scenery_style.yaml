@@ -11,50 +11,54 @@
 # broadleaf woods and roadside trees), no_trees_within_m (no trees this close to the road edge),
 # gorse_banks (gorse clumps on the roadside banks), heather (heather and grass clumps on open moor),
 # bay_share (two-storey houses with canted bay windows: Bray Hill and Ramsey Victorian terraces, film),
-# bay_storeys (storeys a bay rises: Bray Hill 1930s semis have two-storey bays, road-car film).
+# bay_storeys (storeys a bay rises: Bray Hill 1930s semis have two-storey bays, road-car film),
+# sod_hedges (share of roadside hedges grown on a sod or stone-faced bank rather than from the ground; from the
+# hedges column of data/scenery_style.csv: garden privet/laurel in Douglas and the villages, sod banks in the country),
+# shop_share (terraces with a shop on the ground floor; default 0.08 in built-up areas; film: village main streets),
+# porch_share (houses with a gabled porch; default 0.3). Both ESTIMATED, v14.
 sections:
-  - {from: 0, to: 1500, name: "Glencrutchery Rd / Bray Hill", edge_to_boundary_m: 1.5,
+  - {from: 0, to: 1500, name: "Glencrutchery Rd / Bray Hill", edge_to_boundary_m: 1.5, sod_hedges: 0.0,
      walls: {pebbledash_grey: 3, render_white: 3, render_cream: 2, brick_red: 2, render_magnolia: 1},
      roofs: {tile_red: 3, tile_brown: 2, slate_grey: 3, slate_dark: 1}, bungalow_share: 0.05, palm_share: 0.15, bay_share: 0.75, bay_storeys: 2,
      trees: {beech: 2, copper_beech: 1, sycamore: 2, leylandii: 2, cherry: 1, lime: 1}}
-  - {from: 1500, to: 4500, name: "Quarterbridge to Union Mills", edge_to_boundary_m: 1.0,
+  - {from: 1500, to: 4500, name: "Quarterbridge to Union Mills", edge_to_boundary_m: 1.0, sod_hedges: 0.2,
      walls: {render_white: 3, render_cream: 2, pebbledash_grey: 2, brick_buff: 1, stone_manx: 1},
      roofs: {slate_grey: 3, tile_grey: 2, tile_brown: 2}, bungalow_share: 0.25, palm_share: 0.1,
      trees: {sycamore: 3, beech: 2, ash: 2, oak: 1, lime: 1, alder: 1, horse_chestnut: 1, willow: 0.5}}
-  - {from: 4500, to: 12300, name: "Glen Vine, Crosby, Greeba", edge_to_boundary_m: 0.3,
+  - {from: 4500, to: 12300, name: "Glen Vine, Crosby, Greeba", shop_share: 0.1, edge_to_boundary_m: 0.3, sod_hedges: 0.6,
      walls: {render_white: 3, pebbledash_grey: 3, pebbledash_buff: 2, render_cream: 2, brick_buff: 1},
      roofs: {tile_grey: 3, tile_brown: 3, slate_grey: 2, tile_red: 1}, bungalow_share: 0.6, palm_share: 0.08,
      trees: {sycamore: 4, ash: 4, beech: 1, oak: 1, alder: 0.5, elder: 0.5, rowan: 0.5}}
-  - {from: 12300, to: 16300, name: "Ballacraine to Glen Helen", edge_to_boundary_m: 0.3,
+  - {from: 12300, to: 16300, name: "Ballacraine to Glen Helen", edge_to_boundary_m: 0.3, sod_hedges: 0.8,
      walls: {render_white: 6, stone_manx: 2, render_cream: 1}, roofs: {slate_grey: 4, slate_dark: 1},
      trees: {beech: 5, sycamore: 4, oak: 2, douglas_fir: 1, spruce: 1, alder: 1, holly: 1, rowan: 0.5}}
-  - {from: 16300, to: 22800, name: "Cronk-y-Voddy to Barregarrow", edge_to_boundary_m: 0.4,
+  - {from: 16300, to: 22800, name: "Cronk-y-Voddy to Barregarrow", edge_to_boundary_m: 0.4, sod_hedges: 1.0,
      walls: {render_white: 6, render_cream: 1, stone_manx: 2}, roofs: {slate_grey: 5, slate_dark: 1},
      trees: {hawthorn: 5, ash: 2, sycamore: 2, rowan: 1, elder: 1}, exposed: true, gorse_banks: 0.3}
-  - {from: 22800, to: 24000, name: "Kirk Michael", edge_to_boundary_m: 1.5,
+  - {from: 22800, to: 24000, name: "Kirk Michael", shop_share: 0.15, edge_to_boundary_m: 1.5, sod_hedges: 0.3,
      walls: {render_white: 5, render_cream: 4, render_magnolia: 1, stone_manx: 1}, roofs: {slate_grey: 5, slate_dark: 1},
      bungalow_share: 0.1, trees: {sycamore: 3, ash: 2, elder: 0.5, monterey_cypress: 0.5}}
-  - {from: 24000, to: 27500, name: "Rhencullen to Ballaugh", edge_to_boundary_m: 0.3,
+  - {from: 24000, to: 27500, name: "Rhencullen to Ballaugh", edge_to_boundary_m: 0.3, sod_hedges: 0.9,
      walls: {render_white: 5, stone_manx: 2, render_cream: 1}, roofs: {slate_grey: 4, tile_grey: 1},
      trees: {sycamore: 3, beech: 3, ash: 2, oak: 1, holly: 0.5, horse_chestnut: 0.5}, gorse_banks: 0.15}
-  - {from: 27500, to: 28000, name: "Ballaugh village", edge_to_boundary_m: 1.5,
+  - {from: 27500, to: 28000, name: "Ballaugh village", shop_share: 0.15, edge_to_boundary_m: 1.5, sod_hedges: 0.3,
      walls: {render_white: 5, render_cream: 4, stone_manx: 1}, roofs: {slate_grey: 5}, trees: {sycamore: 2, ash: 2, horse_chestnut: 1}}
-  - {from: 28000, to: 37000, name: "Ballacrye to Ramsey outskirts", edge_to_boundary_m: 0.3,
+  - {from: 28000, to: 37000, name: "Ballacrye to Ramsey outskirts", edge_to_boundary_m: 0.3, sod_hedges: 0.9,
      walls: {render_white: 4, render_cream: 2, pebbledash_grey: 2, stone_manx: 1}, roofs: {slate_grey: 3, tile_grey: 2, tile_brown: 1},
      bungalow_share: 0.35, trees: {sycamore: 3, ash: 3, beech: 2, oak: 1, hawthorn: 2, willow: 2, alder: 1}, gorse_banks: 0.1}
-  - {from: 37000, to: 39300, name: "Ramsey", edge_to_boundary_m: 1.8,
+  - {from: 37000, to: 39300, name: "Ramsey", shop_share: 0.3, edge_to_boundary_m: 1.8, sod_hedges: 0.1,
      walls: {render_cream: 3, render_white: 3, pastel_blue: 2, pastel_pink: 2, pastel_yellow: 2, pastel_green: 1, render_magnolia: 1, stone_manx: 1},
      roofs: {slate_grey: 5, slate_dark: 2}, bungalow_share: 0.05, palm_share: 0.3, bay_share: 0.45,
      trees: {sycamore: 3, lime: 2, cherry: 1, leylandii: 1, horse_chestnut: 1, monterey_cypress: 1}}
-  - {from: 39300, to: 41000, name: "Hairpin to Gooseneck", edge_to_boundary_m: 0.5,
+  - {from: 39300, to: 41000, name: "Hairpin to Gooseneck", edge_to_boundary_m: 0.5, sod_hedges: 0.9,
      walls: {render_white: 4, stone_manx: 2}, roofs: {slate_grey: 4}, trees: {sycamore: 3, beech: 3, ash: 2, douglas_fir: 1, holly: 1, rowan: 1}}
-  - {from: 41000, to: 55400, name: "Mountain", edge_to_boundary_m: 2.2,
+  - {from: 41000, to: 55400, name: "Mountain", edge_to_boundary_m: 2.2, sod_hedges: 1.0,
      walls: {render_white: 3, stone_manx: 2}, roofs: {slate_grey: 3}, trees: {hawthorn: 1, rowan: 0.3},
      no_trees_within_m: 80, heather: 0.25, exposed: true}
-  - {from: 55400, to: 58500, name: "Creg-ny-Baa to Hillberry", edge_to_boundary_m: 0.7,
+  - {from: 55400, to: 58500, name: "Creg-ny-Baa to Hillberry", edge_to_boundary_m: 0.7, sod_hedges: 1.0,
      walls: {render_white: 4, pebbledash_grey: 1, render_cream: 1}, roofs: {slate_grey: 3, tile_grey: 1},
      trees: {hawthorn: 3, sycamore: 2, ash: 2, elder: 1, rowan: 1}, gorse_banks: 0.6, exposed: true}
-  - {from: 58500, to: 60800, name: "Cronk-ny-Mona to Glencrutchery", edge_to_boundary_m: 1.5,
+  - {from: 58500, to: 60800, name: "Cronk-ny-Mona to Glencrutchery", edge_to_boundary_m: 1.5, sod_hedges: 0.1,
      walls: {render_white: 4, render_cream: 2, pebbledash_grey: 2, brick_red: 2, brick_buff: 1},
      roofs: {tile_brown: 2, tile_grey: 2, slate_grey: 2, tile_red: 1}, bungalow_share: 0.3, palm_share: 0.12,
      trees: {sycamore: 3, beech: 2, leylandii: 2, cherry: 1, birch: 1, horse_chestnut: 1, rowan: 1}}

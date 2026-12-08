@@ -31,6 +31,7 @@ route:
 elevation:
   dem_smooth_px: 1.0           # blur of the 30 m elevation grid, in cells
   profile_smooth_m: 100        # heavy, because the open data includes treetops and roofs
+  dem_order: 3                 # cubic reading of the elevation grid: hills curve instead of creasing on the 30 m cells (v14)
   ground_opening_px: 3         # strip trees and roofs narrower than ~90 m from the surface model
   max_bank_slope: 0.5          # ground beside the road rises or falls at most 1 in 2
   use_drive_profile: true      # use data/road_profile.csv (logged drives) where it exists
@@ -103,7 +104,7 @@ drives:                        # fusing logged runs into a road profile (pipelin
 far_terrain:
   grid_m: 30
   near_grid_m: 10              # finer ground within near_m of the road
-  near_m: 200
+  near_m: 400                  # v14: was 200; Run 12 stills showed facets on the hills just beyond the hedges
   margin_m: 600
   max_distance_m: 1500         # full lap only: no terrain further than this from the road (horizon comes later)
   split_m: 1000                # full lap only: terrain is cut into objects of this length of road

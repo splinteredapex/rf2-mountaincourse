@@ -35,7 +35,7 @@ from scipy.ndimage import gaussian_filter1d
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / "work" / "video"
 CENTRELINE = ROOT / "data" / "course_centreline.csv"
-LANDMARKS = ROOT / "config" / "landmarks.yaml"
+LANDMARKS = ROOT / "config" / "video_landmarks.yaml"
 ANCHORS = ROOT / "config" / "video_anchors.yaml"
 REFERENCE = ROOT / "data" / "roadside_reference.csv"
 
@@ -168,7 +168,7 @@ def resolve_at(item: dict, lm_index: dict) -> float:
         return float(item["station_m"])
     name = item.get("at")
     if name not in lm_index:
-        raise ValueError(f"unknown landmark '{name}' (see config/landmarks.yaml)")
+        raise ValueError(f"unknown landmark '{name}' (see config/video_landmarks.yaml)")
     return lm_index[name] + float(item.get("plus_m", 0))
 
 

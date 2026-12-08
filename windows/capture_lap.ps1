@@ -42,6 +42,9 @@ $chunk = 0
 while (Get-Process -Name "rFactor2*" -ErrorAction SilentlyContinue) {
     $chunk++
     $pattern = Join-Path $dir ("c{0:000}_%03d.jpg" -f $chunk)
+    # chunk start time: still k of chunk c was taken about (k-1) * Every s after it (windows/lap_sheets.py
+    # joins this with the lap distance logged by windows/rf2_state.py)
+    Add-Content (Join-Path $dir "chunks.csv") ("{0},{1:yyyy-MM-ddTHH:mm:ss.fff},{2}" -f $chunk, (Get-Date), $Every)
     & $ff -hide_banner -loglevel error -y @in -filter_complex $graph -map "[v]" -t 60 -q:v 3 $pattern
 }
 $n = (Get-ChildItem $dir -Filter *.jpg).Count

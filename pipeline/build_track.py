@@ -36,7 +36,7 @@ TO_LONLAT = Transformer.from_crs("EPSG:27700", "EPSG:4326", always_xy=True)
 class Dem:
     """Open elevation model, lightly smoothed. Swap this class out for LiDAR later."""
 
-    def __init__(self, path: Path, smooth_px: float, opening_px: int = 0):
+    def __init__(self, path: Path, smooth_px: float, opening_px: int = 0, order: int = 1):
         with rasterio.open(path) as src:
             z = src.read(1).astype("float64")
             self.inv = ~src.transform
@@ -46,11 +46,20 @@ class Dem:
             from scipy.ndimage import grey_opening
             z = grey_opening(z, size=(opening_px, opening_px))
         self.z = gaussian_filter(z, smooth_px)
+        # order 3: a cubic spline through the 30 m cells, so the 10 m terrain grid curves between them instead
+        # of creasing along every cell line (Run 12 stills: faceted hills beyond the hedges). The spline
+        # coefficients are worked out once here.
+        self.order = int(order)
+        if self.order > 1:
+            from scipy.ndimage import spline_filter
+            self.coef = spline_filter(self.z, order=self.order)
 
     def at(self, e: np.ndarray, n: np.ndarray) -> np.ndarray:
         lon, lat = TO_LONLAT.transform(e, n)
         lon, lat, t = np.asarray(lon), np.asarray(lat), self.inv
         col, row = t.a * lon + t.b * lat + t.c, t.d * lon + t.e * lat + t.f
+        if self.order > 1:
+            return map_coordinates(self.coef, [row - 0.5, col - 0.5], order=self.order, mode="nearest", prefilter=False)
         return map_coordinates(self.z, [row - 0.5, col - 0.5], order=1, mode="nearest")
 
 
@@ -570,7 +579,8 @@ def build(section_name: str, config=None):
     else:
         width, n_widths = measured_width(s_map, width, road, work / "data/road_width.csv", to_new)
 
-    dem = Dem(root / cfg["data"]["dem"], cfg["elevation"]["dem_smooth_px"], cfg["elevation"].get("ground_opening_px", 0))
+    dem = Dem(root / cfg["data"]["dem"], cfg["elevation"]["dem_smooth_px"], cfg["elevation"].get("ground_opening_px", 0),
+              cfg["elevation"].get("dem_order", 1))
 
     # Road height profile: the only place the road's undulation comes from.
     def road_profile():
@@ -810,7 +820,14 @@ def build(section_name: str, config=None):
     # UVs in metres (u across, v along); config/materials.yaml scales them per material and per texture
     # layer at export. The race surface gets u = 0..1 across the carriageway instead, so its texture can
     # carry edge grime and wheel tracks wherever the road is narrow or wide.
-    UV = np.stack([off2 - off2[:, :1], np.broadcast_to(st[:, None], (nst, ncols))], axis=2).reshape(-1, 2)
+    # v14: u is measured along the slope (3-D distance across the row), not the horizontal offset, so steep
+    # banks and cuttings carry the texture at its true size instead of stretched up the slope (Run 12 stills).
+    if cfg["corridor"].get("slope_uv", True):
+        across = np.hypot(np.diff(off2, axis=1), np.diff(Z, axis=1))
+        u_across = np.concatenate([np.zeros((nst, 1)), np.cumsum(across, axis=1)], axis=1)
+    else:
+        u_across = off2 - off2[:, :1]
+    UV = np.stack([u_across, np.broadcast_to(st[:, None], (nst, ncols))], axis=2).reshape(-1, 2)
     rw = off2[:, c_road1] - off2[:, c_road0]
     UV_road = np.stack([(off2 - off2[:, c_road0:c_road0 + 1]) / np.where(np.abs(rw) > 1e-6, rw, 1.0)[:, None],
                         np.broadcast_to(st[:, None], (nst, ncols))], axis=2).reshape(-1, 2)

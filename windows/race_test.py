@@ -1,0 +1,240 @@
+"""Run a Race start in ModDev with nobody at the PC, and log what the game does.
+
+    python windows/race_test.py --track "Loch Drummond"      # control: a stock track
+    python windows/race_test.py --track Snaefell --aiw build/lap/aiw_variants/xxx.aiw
+
+Starts `rFactor2 Mod Mode.exe +path=".\\ModDev" +trace=3` if it is not running, drives the game's own
+web UI REST service on localhost:5397 (the calls the menus make: pick the track, set the session
+settings, start the event, skip to the Race, get in the car), then reads the shared-memory scoring
+buffer (windows/rf2_state.py) for `--watch` seconds: game phase, start lights, yellow state, and how
+many cars are still running. At the end it quits the game through the same service, so rF2 exits
+cleanly and writes its trace. Writes out/race_test_<track>_<time>.csv and prints a verdict.
+
+Steam shows a prompt ("an external program is launching rFactor 2 with arguments") the first time; it
+needs one click, so start this when someone is at the PC, or start ModDev by hand first (8 Dec: the
+unattended launch stopped at that prompt).
+
+`--aiw` copies an .aiw over the installed layout's .aiw first (the previous one is kept as .aiw.bak and
+put back afterwards), so the variants in build/lap/aiw_variants can be bisected one run each.
+
+REST paths found in Bin/Bundles/*.jar (the UI's JavaScript): /rest/race/track (GET list, POST id),
+/rest/sessions (GET settings), /rest/sessions/settings (POST {sessionSetting, value: +-1 step}),
+/rest/race/startRace, /navigation/state, /navigation/action/NAV_NEXT_SESSION, /rest/garage/drive,
+/rest/race/quitGame.
+"""
+from __future__ import annotations
+import argparse
+import csv
+import json
+import mmap
+import os
+import shutil
+import subprocess
+import sys
+import time
+import urllib.request
+from datetime import datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import rf2_state  # noqa: E402
+
+RF2 = Path(r"C:\Program Files (x86)\Steam\steamapps\common\rFactor 2")
+BASE = "http://localhost:5397"
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def call(method, path, body=None, timeout=10):
+    data = None if body is None else json.dumps(body).encode()
+    req = urllib.request.Request(BASE + path, data=data, method=method,
+                                 headers={"Content-Type": "application/json", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        raw = r.read()
+    try:
+        return json.loads(raw) if raw else None
+    except ValueError:
+        return raw.decode("utf-8", "replace")
+
+
+def say(*a):
+    print(f"{datetime.now():%H:%M:%S}", *a, flush=True)
+
+
+def wait_for(fn, what, timeout, every=2.0):
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        try:
+            v = fn()
+            if v:
+                return v
+        except Exception:
+            pass
+        time.sleep(every)
+    raise SystemExit(f"gave up waiting for {what} after {timeout} s")
+
+
+def nav_state():
+    s = call("GET", "/navigation/state")
+    return s if isinstance(s, dict) else {"raw": s}
+
+
+def find_track(name):
+    tracks = call("GET", "/rest/race/track")
+    hits = [t for t in tracks if name.lower() in json.dumps(t).lower()]
+    if not hits:
+        raise SystemExit("no track matches %r; have: %s" % (name, [t.get("name") for t in tracks][:40]))
+    return hits[0]
+
+
+def set_setting(key, target, settings):
+    """Step a session setting (+1/-1, as the menu arrows do) until its value is `target`."""
+    for _ in range(80):
+        cur = settings.get(key, {})
+        v = cur.get("currentValue")
+        if v is None or v == target:
+            return v
+        try:
+            nv = call("POST", "/rest/sessions/settings", {"sessionSetting": key, "value": 1 if v < target else -1})
+        except Exception as e:
+            say("  could not set", key, e)
+            return v
+        settings[key] = nv if isinstance(nv, dict) else call("GET", "/rest/sessions").get(key, {})
+        if settings[key].get("currentValue") == v:
+            say("  setting", key, "stuck at", v)
+            return v
+    return settings.get(key, {}).get("currentValue")
+
+
+def open_scoring():
+    m = mmap.mmap(-1, rf2_state.FULL, tagname=rf2_state.NAME, access=mmap.ACCESS_READ)
+    return m
+
+
+def running_cars(m, stride, n):
+    """Cars not finished/DNF/DQ: mFinishStatus is not exposed at a known offset here, so count cars that
+    moved since the previous read instead (caller keeps the last lap distances)."""
+    out = []
+    if not stride:
+        return out
+    import struct
+    b = (m.seek(0), m.read(rf2_state.FULL))[1]
+    for k in range(n):
+        o = rf2_state.VEH0 + k * stride
+        out.append(round(struct.unpack_from("<d", b, o + 104)[0], 1))
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--track", required=True, help="part of the track or layout name")
+    ap.add_argument("--opponents", type=int, default=5)
+    ap.add_argument("--watch", type=int, default=150, help="seconds to watch the race session")
+    ap.add_argument("--aiw", help="an .aiw to install over the layout's own for this run")
+    ap.add_argument("--layout-dir", default=r"ModDev\Locations\SnaefellMountain\SnaefellMountain_Lap")
+    ap.add_argument("--keep-open", action="store_true", help="do not quit the game at the end")
+    ap.add_argument("--wait", type=int, default=1800, help="seconds to wait for the game's menu to come up")
+    a = ap.parse_args()
+
+    restore = None
+    if a.aiw:
+        lay = RF2 / a.layout_dir
+        target = next(lay.glob("*.aiw"), None) or next(lay.glob("*.AIW"))
+        shutil.copy2(target, str(target) + ".bak")
+        shutil.copy2(a.aiw, target)
+        restore = target
+        say("installed", a.aiw, "as", target.name)
+
+    try:
+        if not rf2_state.running():
+            say("starting ModDev")
+            subprocess.Popen([str(RF2 / "Bin64" / "rFactor2 Mod Mode.exe"), '+path=.\\ModDev', "+trace=3"], cwd=str(RF2))
+        say("if Steam asks whether to allow the launch options, click OK (Steam asks whenever another program starts the game)")
+        wait_for(lambda: call("GET", "/rest/race/track", timeout=5), "the game's web service", a.wait)
+        say("web service up; state:", str(nav_state())[:200])
+        tr = find_track(a.track)
+        tid = tr.get("id") or tr.get("signature")
+        say("track:", tr.get("name"), tid)
+        call("POST", "/rest/race/track", tid)
+        st = call("GET", "/rest/sessions") or {}
+        for k in ("SESSSET_formation", "SESSSET_Num_Opponents", "SESSSET_Race_Laps", "SESSSET_Finish_Criteria",
+                  "SESSSET_pract", "SESSSET_qual", "SESSSET_practice", "SESSSET_flag_rules"):
+            if k in st:
+                v = st[k]
+                say(f"  {k} = {v.get('currentValue')} ({v.get('stringValue', '')})")
+        set_setting("SESSSET_Num_Opponents", a.opponents, st)
+        say("starting the event")
+        call("POST", "/rest/race/startRace", timeout=600)
+        m = wait_for(lambda: (lambda mm: mm if rf2_state.read(mm)["track"] else None)(open_scoring()),
+                     "the track to load (shared memory)", 900)
+        s = rf2_state.read(m)
+        say("loaded:", s["track"], "session", s["session"], "cars", s["vehicles"])
+        for _ in range(6):                                  # skip practice/qualifying/warm-up to the Race
+            s = rf2_state.read(m)
+            if s["session"] >= 10:
+                break
+            say("session", s["session"], "-> next session")
+            try:
+                call("POST", "/navigation/action/NAV_NEXT_SESSION")
+            except Exception as e:
+                say("  next session failed:", e)
+            time.sleep(15)
+        s = rf2_state.read(m)
+        say("race session" if s["session"] >= 10 else "NOT a race session", s["session"], "phase", s["phase"])
+        try:
+            call("POST", "/rest/garage/drive")
+            say("in the car")
+        except Exception as e:
+            say("drive failed:", e)
+
+        out = ROOT / "out" / f"race_test_{a.track.replace(' ', '_')}_{datetime.now():%Y%m%d_%H%M}.csv"
+        out.parent.mkdir(exist_ok=True)
+        seen_phase, stride, last_ld, moved = set(), None, None, set()
+        with open(out, "w", newline="") as f:
+            w = None
+            t0 = time.time()
+            last = None
+            while time.time() - t0 < a.watch and rf2_state.running():
+                s = rf2_state.read(m, stride)
+                stride = s.pop("_stride") or stride
+                ld = running_cars(m, stride, s["vehicles"])
+                if last_ld and len(ld) == len(last_ld):
+                    moved |= {k for k, (x, y) in enumerate(zip(ld, last_ld)) if abs(x - y) > 0.5}
+                last_ld = ld
+                row = {"t": round(time.time() - t0, 1), **s, "moved_so_far": len(moved)}
+                if w is None:
+                    w = csv.DictWriter(f, fieldnames=list(row))
+                    w.writeheader()
+                w.writerow(row)
+                seen_phase.add(s["phase"])
+                key = (s["session"], s["phase"], s["yellow"], s["start_light"], s["red_lights"])
+                if key != last:
+                    say(f"phase {s['phase']} ({rf2_state.PHASES.get(s['phase'], '?')}) yellow "
+                        f"{rf2_state.YELLOW.get(s['yellow'], s['yellow'])} lights {s['start_light']}/{s['red_lights']} "
+                        f"in car {s['realtime']} cars {s['vehicles']} moved {len(moved)}")
+                    last = key
+                time.sleep(0.5)
+        verdict = ("STARTED: green flag reached" if 5 in seen_phase else
+                   "lights ran but no green" if 4 in seen_phase else "NO START: never reached the light countdown")
+        say(verdict, "| phases seen:", sorted(seen_phase), "| cars that moved:", len(moved), "| log:", out)
+    finally:
+        if not a.keep_open:
+            try:
+                say("quitting the game (clean exit, so the trace is written)")
+                call("POST", "/rest/race/quitGame", timeout=30)
+            except Exception as e:
+                say("quit call:", e)
+            for _ in range(90):
+                if not rf2_state.running():
+                    break
+                time.sleep(2)
+            say("game closed" if not rf2_state.running() else "game still running")
+        if restore is not None:
+            if rf2_state.running():
+                say("game still open; .aiw left installed, original at", str(restore) + ".bak")
+            else:
+                shutil.move(str(restore) + ".bak", restore)
+                say("put the original .aiw back")
+
+
+if __name__ == "__main__":
+    main()

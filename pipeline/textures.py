@@ -136,6 +136,8 @@ def target_colour(spec, tints):
 # ----------------------------------------------------------------------------- photos (PC)
 def photo_detail(name, d, shape):
     """Grain from a fetched CC0 photo set, as texgen would return it, or None."""
+    if not d.get("photo"):                   # no photo listed (or taken off the list): procedural grain
+        return None, None
     folder = PHOTO / name
     alb = next(iter(sorted(folder.glob("albedo.*"))), None) if folder.exists() else None
     if alb is None:

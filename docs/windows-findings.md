@@ -687,6 +687,9 @@ In order of how much they hurt the look:
 2. **Untextured solid blocks**: plain pale yellow or lime cubes 1-2 m across in verges and gateways,
    many per km (seen at 220, 240, 640, 660, 680, 780 and 860 s). A material with no texture, or
    placeholder furniture (bins, boxes, pillars?).
+   Probably most are the race-day padding round poles (`bale_wrap`: one 1.3 x 1.1 x 1.8 m block in the
+   `pot_buff` atlas cell, placed beside every pole within 3-4 m of the edge). v14 replaces it with a
+   red-white padded sleeve round the pole, as the films show.
 3. **Buildings are plain boxes**: flat walls, a few small windows, few doors; no sills, gutters,
    chimneys, porches or shop fronts (one shop front seen). Terraces repeat the same face. Some stone
    faces are good.
@@ -700,6 +703,8 @@ In order of how much they hurt the look:
 7. **Railings and kerbs**: pedestrian railings bright yellow everywhere, kerbs cyan and black,
    post-and-rail cyan. Partly HDR, but the railings should be grey or galvanised, the kerbs black and
    white.
+   CORRECTION (8 Dec, after the knowledge review): the yellow "railings" are the race-day crowd
+   barriers, yellow by Chris's decision (final). Not a fault. Kerb and post-and-rail colours are HDR.
 8. **A dark crack along the centre line** on almost every stretch, the same each time. (Road paint
    itself: unchanged and good.)
 

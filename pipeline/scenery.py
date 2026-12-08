@@ -46,7 +46,7 @@ COLOURS = {  # preview colours; real materials and TDF surface types are set in 
     "pavement": [0.62, 0.62, 0.60], "kerb": [0.75, 0.75, 0.72], "road_side": [0.30, 0.30, 0.32],
     "wall_house": [0.86, 0.82, 0.74], "wall_industrial": [0.62, 0.64, 0.66], "wall_brick": [0.62, 0.38, 0.30],
     "roof_slate": [0.28, 0.30, 0.34], "roof_flat": [0.42, 0.42, 0.42], "stone_wall": [0.58, 0.55, 0.50],
-    "bank": [0.30, 0.42, 0.20], "straw": [0.85, 0.74, 0.40], "air_fence": [0.80, 0.12, 0.10],
+    "bank": [0.30, 0.42, 0.20], "straw": [0.85, 0.74, 0.40], "air_fence": [0.80, 0.12, 0.10], "air_fence_blue": [0.13, 0.29, 0.63], "air_fence_white": [0.87, 0.87, 0.85], "bale_white": [0.89, 0.89, 0.87], "bale_orange": [0.86, 0.43, 0.12],
     "barrier_red_white": [0.90, 0.35, 0.30], "banner": [0.95, 0.80, 0.10], "fence_mesh": [0.60, 0.62, 0.64], "marshal_hut": [0.25, 0.40, 0.30], "hedge": [0.18, 0.33, 0.14], "fence": [0.45, 0.36, 0.26], "fence_wire": [0.40, 0.33, 0.25], "tree_trunk": [0.32, 0.24, 0.16],
     "tree_crown": [0.17, 0.32, 0.13], "metal": [0.55, 0.57, 0.60], "sign": [0.15, 0.30, 0.60],
     "signal": [0.12, 0.12, 0.12], "post_red": [0.75, 0.10, 0.08], "paint_white": [0.92, 0.92, 0.88],
@@ -89,6 +89,32 @@ RACE_DAY = {"straw_bales": ("straw", 0.9, 0.5, 0.6), "air_fence": ("air_fence", 
             "spectator_fence": ("barrier_yellow", 1.1, 0.05, 2.5),
             # 2008 circuit guide: padding on walls and single big bales
             "padded_wall": ("air_fence", 1.2, 0.6, 0.3), "padded_bale": ("straw", 1.4, 1.2, 0.6)}
+
+def race_colour(feature, mat, notes):
+    """Material for a race-day run in the colour the films show at that place (data/roadside_reference.csv
+    notes): air fences red (default), blue (Braddan, Sulby Bridge), white (Windy Corner, Mountain), red-white
+    (Keppel Gate); bales straw (default), white- or orange-wrapped, red-white wrapped or padded."""
+    n = notes.lower()
+    if feature == "air_fence":
+        if "red-white" in n or "red and white" in n:
+            return "barrier_red_white"
+        if "blue" in n:
+            return "air_fence_blue"
+        if "white" in n:
+            return "air_fence_white"
+        return mat
+    if feature in ("straw_bales", "padded_bale"):
+        if "red-white" in n or "red and white" in n:
+            return "barrier_red_white"
+        if "red padded" in n:
+            return "air_fence"
+        if "orange" in n:
+            return "bale_orange"
+        if "white" in n:
+            return "bale_white"
+    return mat
+
+
 # marshal posts are modelled one by one (street_furniture.marshal_post_board, via Scenery._log_items)
 # Race-day barriers are yellow crowd-control barriers hooked end to end (Chris, 7 Dec): steel panels
 # 2.3 m long and 1.1 m high on flat feet. Drawn bar by bar, so no texture is needed.
@@ -418,7 +444,7 @@ class Scenery:
         step = float(np.median(np.diff(self.st)))
         tree = cKDTree(np.c_[self.pe, self.pn])
         self.junc = np.zeros((nst, 2), bool)
-        self.junction_list, self._side_pieces = [], []
+        self.junction_list, self._side_pieces, self._mouths = [], [], []
         reach = self.c["side_road_m"]
         on_route = self.line.buffer(2.5)
         near = self.line.buffer(reach)
@@ -453,6 +479,8 @@ class Scenery:
                         span = int(round((w / 2 + MOUTH_SPLAY_M[cls]) / step))
                         rows = np.arange(i[k] - span, i[k] + span + 1) % nst
                         self.junc[rows, col] = True
+                        self._mouths = getattr(self, "_mouths", [])
+                        self._mouths.append((cls, int(i[k]), col, span))
                         met = True
                         self.junction_list.append({
                             "station_m": round(float(self.st[i[k]] - self.st[0])), "side": "L" if col == 0 else "R",
@@ -660,6 +688,8 @@ class Scenery:
             self._canopy(canopy, lay, surface, edge_dist, P)
         self._roadside(lay, surface, P)
         self._log_items(lay, surface, P)
+        if self.c.get("junction_ends", True):
+            self._junction_ends(lay, surface, P)
         self._grandstand(lay, surface, P)
         self._shrubs(lay, surface, P)
         self._water_lines(lay, surface, P)
@@ -1098,7 +1128,24 @@ class Scenery:
                     lay.mesh("Buildings", "bld_window", cx, cy).face([P(*p0, z0), P(*p1, z0), P(*p1, z0 + win_h), P(*p0, z0 + win_h)],
                              uv=win_uv, normal=
                              np.array([*outward, 0.0]))
+                    if self.c.get("window_sills", True) and facing > 0.2:
+                        # a sill standing proud of the wall under each window (Run 12 stills: flat windows on
+                        # plain boxes); painted on rendered houses, stone otherwise. ESTIMATED 80 mm proud.
+                        sc_ = c0 + outward * 0.04
+                        lm_._abox(lay, "Buildings", "sill_stone" if "stone" in st_["wall"] or hr.random() < 0.5 else "frame_white",
+                                  sc_[0], sc_[1], z0 - 0.07, P, win_w + 0.14, 0.12, 0.07, math.atan2(t_dir[1], t_dir[0]))
                     nwin += 1
+        if self.c.get("gutters", True) and shape != "flat":
+            # black gutter along each eave wall the driver can see (level top edge at the eave height)
+            for a, b, ln, outward, facing in edges:
+                if facing < -0.3:
+                    continue
+                za_, zb_ = float(fr(a[None])[0]), float(fr(b[None])[0])
+                if abs(za_) > 0.05 or abs(zb_) > 0.05:
+                    continue                                   # a gable end, not an eave
+                m_ = (a + b) / 2 + outward * 0.1
+                lm_._abox(lay, "Buildings", "trim_black", m_[0], m_[1], eave - 0.14, P, ln + 0.2, 0.12, 0.12,
+                          math.atan2(b[1] - a[1], b[0] - a[0]))
         a, b, ln, outward, facing = front
         t_dir = (b - a) / ln
         mid = a + t_dir * ln / 2 + outward * 0.05
@@ -1110,6 +1157,33 @@ class Scenery:
             lay.mesh("Buildings", "bld_door", cx, cy).face(
                 [P(*p0, zd), P(*p1, zd), P(*p1, zd + 2.1), P(*p0, zd + 2.1)], np.array([*outward, 0.0]),
                 door_uv(ds[int(hr.choice(len(ds), p=dw / dw.sum()))]))
+        if st_.get("porch") and st_["door"] and facing > 0.3 and not st_["shopfront"] and self.c.get("porches", True):
+            # a small gabled porch over the front door (ESTIMATED 2.1 m wide, 1.4 m deep; same wall and roof)
+            zd = min(float(surface(mid[0], mid[1])[0]), top_ground)
+            hd_ = math.atan2(t_dir[1], t_dir[0])
+            q_ = mid + outward * 0.7
+            for s__ in (-1, 1):
+                p2_ = q_ + t_dir * s__ * 0.95
+                lm_._abox(lay, "Buildings", st_["wall"], p2_[0], p2_[1], zd - 0.1, P, 0.2, 1.4, 2.45, hd_)
+            lm_.gable_roof(lay, st_["roof"], (cx, cy), mid, mid + outward * 1.5, 1.15, zd + 2.35, 0.7, P,
+                           ends_look=st_["wall"])
+            self.stats["porches"] = self.stats.get("porches", 0) + 1
+        if st_["kind"] == "terrace" and facing > 0.3 and ln > 9 and self.c.get("terrace_paint", True):
+            # each house in a terrace painted its own colour (film: Kirk Michael, Ramsey): the map often has one
+            # outline for the whole row, so every 4.5-6.5 m of frontage gets its own render colour panel
+            looks_ = ["render_white", "render_cream", "render_magnolia", "pastel_blue", "pastel_pink", "pastel_yellow",
+                      "pastel_green", "pebbledash_grey"]
+            at_ = 0.0
+            while at_ < ln - 3.0:
+                w_ = float(hr.uniform(4.5, 6.5))
+                w_ = min(w_, ln - at_)
+                if hr.random() < 0.6:
+                    p0_, p1_ = a + t_dir * at_ + outward * 0.03, a + t_dir * (at_ + w_) + outward * 0.03
+                    zt_ = min(eave + float(fr(((p0_ + p1_) / 2)[None])[0]), eave + 50) - 0.05
+                    lay.textured("Buildings", str(hr.choice(looks_)), cx, cy,
+                                 [P(*p0_, top_ground), P(*p1_, top_ground), P(*p1_, zt_), P(*p0_, zt_)],
+                                 normal=np.array([*outward, 0.0]))
+                at_ += w_
         if st_["shopfront"] and facing > 0 and ln > 3.5:
             p0, p1 = a + t_dir * 0.4 + outward * 0.05, b - t_dir * 0.4 + outward * 0.05
             lay.mesh("Buildings", "bld_window", cx, cy).face(
@@ -1160,8 +1234,30 @@ class Scenery:
                     abox(lay, "Roofs", pot, px, py, zc + 2.0, P, 0.2, 0.2, float(hr.uniform(0.3, 0.55)), hd + 0.785)
         return st_
 
-    def _wall(self, lay, d, h, w, mat, surface, P, kind=None):
-        z = surface(d[:, 0], d[:, 1])
+    def _on_bank(self, d, surface):
+        """Whether this roadside hedge grows on a sod or stone-faced bank: drawn per hedge (stable by place)
+        at the `sod_hedges` share of its stretch in config/scenery_style.yaml (0 in Douglas, where hedges are
+        garden privet and laurel; high in the country). A stretch without the key uses `hedge_bank_default`."""
+        mid = d[len(d) // 2]
+        i = int(surface.station_offset(np.array([mid[0]]), np.array([mid[1]]))[0][0])
+        share = float(self.flavour(i).get("sod_hedges", self.c.get("hedge_bank_default", 0.6)))
+        return rng_for(("hedge_bank", round(float(d[0, 0]), 1), round(float(d[0, 1]), 1))).random() < share
+
+    def _wall(self, lay, d, h, w, mat, surface, P, kind=None, base=0.0, clumps=True):
+        if (mat == "hedge" and base == 0.0 and kind in (None, "Hedges") and self.c.get("hedge_on_bank", True)
+                and len(d) > 1 and h > 1.2 and self.c.get("leaf_cards", True) and self._on_bank(d, surface)):
+            # A Manx hedge is a sod or stone bank with the hedge growing on top, not a wall of leaves from the
+            # ground (Run 12 stills: 3-4 m flat leaf boxes on nearly every rural stretch). The bank takes
+            # `hedge_bank_share` of the height (held to 0.7-1.3 m, varied per hedge), grassed, with the hedge
+            # above it, narrower and set back a little. ESTIMATED proportions (Manx sod hedges, film frames).
+            rr = rng_for(("hedge_bank_h", round(float(d[0, 0]), 1), round(float(d[0, 1]), 1)))
+            bh = float(np.clip(h * self.c.get("hedge_bank_share", 0.45), 0.7, 1.3) * rr.uniform(0.85, 1.15))
+            self._wall(lay, d, bh, max(w + 0.6, 1.4), "bank", surface, P, kind="Walls", base=base, clumps=False)
+            self._wall(lay, d, max(h - bh, 0.6) + 0.15, w * 0.8, "hedge", surface, P, kind="Hedges",
+                       base=base + bh - 0.15)
+            self.stats["hedges_on_banks"] = self.stats.get("hedges_on_banks", 0) + 1
+            return
+        z = surface(d[:, 0], d[:, 1]) + base
         t = np.gradient(d, axis=0)
         t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
         nrm = np.c_[-t[:, 1], t[:, 0]] * (w / 2)
@@ -1178,6 +1274,15 @@ class Scenery:
             ph = rng_for(("wall", round(float(d[0, 0]), 1), round(float(d[0, 1]), 1))).uniform(0, 2 * np.pi, 3)
             hk = h * (1 + 0.10 * np.sin(2 * np.pi * s_all / 13.0 + ph[0]) + 0.06 * np.sin(2 * np.pi * s_all / 5.3 + ph[1])
                       + 0.03 * np.sin(2 * np.pi * s_all / 2.1 + ph[2]))
+            if mat == "hedge":
+                # field hedges are cut unevenly and grow out between cuts: slow swells of a quarter of the
+                # height over 20-40 m and gappy dips (Run 12 stills: a ruler-straight top on every hedge).
+                # ESTIMATED amplitudes; knob scenery.hedge_top_vary (0 = as v13).
+                hv = self.c.get("hedge_top_vary", 1.0)
+                rr_ = rng_for(("hedge_top", round(float(d[0, 0]), 1), round(float(d[0, 1]), 1)))
+                ph2 = rr_.uniform(0, 2 * np.pi, 2)
+                swell = 0.14 * np.sin(2 * np.pi * s_all / rr_.uniform(20, 40) + ph2[0])                     + 0.08 * np.sin(2 * np.pi * s_all / rr_.uniform(7, 11) + ph2[1])
+                hk = np.maximum(hk * (1 + hv * swell), 0.5)
             lean = {"bank": 0.25, "stone_wall": 0.85, "hedge": 0.8}[mat]
             Lt, Rt = d + nrm * lean, d - nrm * lean
             if mat == "bank":
@@ -1215,7 +1320,22 @@ class Scenery:
                 nn = np.array([*nrm[k], 0.0])
                 fr.face(pts, nn, uv)
                 fr.face(pts, -nn, uv)
-        if rural and mat == "bank" and s_all[-1] > 3:
+        if rural and mat == "hedge" and s_all[-1] > 6 and self.c.get("hedge_emergents", True):
+            # hawthorn, ash and elder left to grow up out of the hedge, one every 20-70 m (film frames, the
+            # hedgerow trees of the lowland stretches). ESTIMATED spacing and heights.
+            rr = rng_for(("hedge_tree", round(float(d[0, 0]), 1), round(float(d[0, 1]), 1)))
+            lo_, hi_ = self.c.get("hedge_emergent_every_m", [20.0, 70.0])
+            at = rr.uniform(0, hi_)
+            while at < s_all[-1]:
+                x_ = float(np.interp(at, s_all, d[:, 0]))
+                y_ = float(np.interp(at, s_all, d[:, 1]))
+                ztop = float(np.interp(at, s_all, hk))
+                sp_ = str(rr.choice(["hawthorn", "hawthorn", "ash", "elder"]))
+                self._tree(lay, x_, y_, float(np.interp(at, s_all, z)), P, h=ztop + rr.uniform(1.0, 3.5),
+                           rad=rr.uniform(1.4, 2.4), species=sp_)
+                self.stats["hedge_emergents"] = self.stats.get("hedge_emergents", 0) + 1
+                at += rr.uniform(lo_, hi_)
+        if rural and mat == "bank" and clumps and s_all[-1] > 3:
             # growth on the bank top: gorse, bracken and heather, one clump every 3-9 m
             rr = rng_for(("bank_top", round(float(d[0, 0]), 1), round(float(d[0, 1]), 1)))
             sh = lay.mesh("Shrubs", "veg_shrubs", *d[len(d) // 2])
@@ -1228,6 +1348,50 @@ class Scenery:
                 shrub_cards(sh, P, rr, look, x_, y_, zt, rr.uniform(0.4, 0.9), rr.uniform(0.4, 0.8))
                 at += rr.uniform(3, 9)
                 self.stats["bank_top_clumps"] = self.stats.get("bank_top_clumps", 0) + 1
+
+    def _junction_ends(self, lay, surface, P):
+        """How the roadside boundary ends at each opening (Run 11: "missing junctions"; Run 12 stills: walls
+        and hedges simply stop). Farm and private entrances (service, track) get a pair of gate piers,
+        whitewashed or stone; public side roads get a short wall return splayed back along the side road
+        each side of the bellmouth. Not on the Mountain (open moor, no boundaries at openings), in the pit
+        strip, or where the boundary stands more than 4 m back. ESTIMATED sizes (Manx farm gateways: piers
+        about 0.5 m square and 1.3 m high; returns 3 m)."""
+        n_p = n_r = 0
+        nst = len(self.st)
+        for cls, row, col, span in getattr(self, "_mouths", []):
+            fl = self.flavour(row)
+            if "Mountain" in str(fl.get("name", "")):
+                continue
+            back = float(fl.get("edge_to_boundary_m", 1.0))
+            if back > 4.0 or (col == getattr(self, "pit_side", 0) and self.pit_rows[row]):
+                continue
+            side = 1.0 if col == 0 else -1.0
+            rr = rng_for(("mouth", row, col))
+            for end in (-1, 1):
+                i = (row + end * (span + 1)) % nst
+                if self.junc[i, col] or (col == getattr(self, "pit_side", 0) and self.pit_rows[i]):
+                    continue
+                o = side * (self.half[i] + max(back, 0.6) + 0.25)
+                le = np.array([self.le[i], self.ln[i]])
+                t = np.array([self.te[i], self.tn[i]])
+                p0 = np.array([self.pe[i], self.pn[i]]) + le * o
+                if cls in ("service", "track"):
+                    look = "render_white" if rr.random() < 0.55 else "stone_manx"
+                    z = float(surface(p0[0], p0[1])[0])
+                    lm_._abox(lay, "Walls", look, p0[0], p0[1], z - 0.1, P, 0.5, 0.5, rr.uniform(1.1, 1.5),
+                              math.atan2(t[1], t[0]))
+                    n_p += 1
+                else:
+                    # splayed return: from the mouth corner back along the side road, turning 45 degrees away
+                    away = le * side                                  # away from the course
+                    p1 = p0 + (away * 0.7 - t * end * 0.7) * 3.0 / math.sqrt(0.98)
+                    d = np.array([p0, (p0 + p1) / 2, p1])
+                    if self.on_side_road(d[:, 0], d[:, 1], margin=0.3).any():
+                        continue
+                    self._wall(lay, d, rr.uniform(0.9, 1.3), 0.45, "stone_wall", surface, P, kind="Walls")
+                    n_r += 1
+        self.stats["junction_piers"] = n_p
+        self.stats["junction_returns"] = n_r
 
     def _log_items(self, lay, surface, P):
         """One-off roadside items from the film log and the 2008 circuit guide (data/roadside_reference.csv),
@@ -1284,7 +1448,8 @@ class Scenery:
                     zz = surface(d[:, 0], d[:, 1])
                     if ft == "railings":
                         sf.railings(lay, d, zz, P, h=h_row or 1.05,
-                                    look="trim_black" if "black" in notes.lower() else "steel_white")
+                                    look="trim_black" if "black" in notes.lower() else
+                                    "steel_white" if "white" in notes.lower() else "steel_grey")   # v14: galvanised by default
                     else:
                         sf.painted_kerb(lay, d, zz, P)
                     cnt[ft] = cnt.get(ft, 0) + 1
@@ -1427,6 +1592,10 @@ class Scenery:
         rr, cc = bi * b_ + arg[bi, bj] // b_, bj * b_ + arg[bi, bj] % b_
         e, n = T.c + (cc + 0.5) * res, T.f - (rr + 0.5) * res
         h = np.clip(H[rr, cc], c["canopy_tree_min_m"], 35.0)
+        # In even canopy the highest point of each square falls in the same place square after square, and the
+        # trees stand in rows (Run 12 stills). Shift each tree up to tree_jitter of a square (stable per square).
+        jr = np.random.default_rng(7).uniform(-1, 1, (2, len(e))) * c.get("tree_jitter", 0.35) * b_ * res
+        e, n = e + jr[0], n + jr[1]
         d_edge = edge_dist(e, n)
         keep = (d_edge > c["tree_clearance_m"]) & (d_edge < c["woods_reach_m"])
         keep &= ~self.on_side_road(e, n)                      # no tree in a side road
@@ -1522,6 +1691,7 @@ class Scenery:
                 # Race-day furniture stands in front of whatever lines the road, and across side-road
                 # mouths. It goes in its own "RaceDay" objects so the layer can be left out of the game.
                 mat, h, w, out = race
+                mat = race_colour(r["feature"], mat, r.get("notes") or "") if self.c.get("race_colours", True) else mat
                 panels = r["feature"] in PANEL_FEATURES
                 if r["offset_m"]:
                     out = float(r["offset_m"])               # distance beyond the road edge, from the log
@@ -1596,16 +1766,22 @@ class Scenery:
         lean = np.zeros(2)
         if shape == "windswept":                    # bent away from the prevailing south-westerly
             lean = np.array([0.7, 0.7]) * rad * 0.35
-        # trunk: three sides
+        # trunk: five sides in two pieces, a root flare up to about 0.8 m, then tapering with a slight bend
+        # (Run 12 stills: the three-sided straight prism read as a post). ESTIMATED shape.
         tr = 0.12 + 0.012 * h
-        ang = np.linspace(0, 2 * np.pi, 4)[:-1] + rng.uniform(0, 1)
+        ang = np.linspace(0, 2 * np.pi, 6)[:-1] + rng.uniform(0, 1)
         top_tr = z + (h * 0.92 if shape in ("palm", "cone") else max(h * sp["base"] + 0.6, 1.5))
-        for a0, a1 in zip(ang, np.roll(ang, -1)):
-            p0, p1 = np.array([math.cos(a0), math.sin(a0)]) * tr, np.array([math.cos(a1), math.sin(a1)]) * tr
-            q0, q1 = p0 * 0.6 + lean * 0.5, p1 * 0.6 + lean * 0.5
-            lay.look("Trees", sp["bark"], x, y, [P(x + p0[0], y + p0[1], z - 0.3), P(x + p1[0], y + p1[1], z - 0.3),
-                                                 P(x + q1[0], y + q1[1], top_tr), P(x + q0[0], y + q0[1], top_tr)],
-                     np.array([*(p0 + p1), 0.0]), corners=False)
+        bend = rng.normal(0, 0.06 * h, 2) * (0.3 if shape in ("cone", "palm") else 1.0)
+        z_fl = z + min(0.8, (top_tr - z) * 0.3)
+        rings = [(z - 0.3, 1.35, np.zeros(2)), (z_fl, 1.0, bend * 0.1),
+                 (top_tr, 0.55 if shape in ("cone", "palm") else 0.62, lean * 0.5 + bend * 0.5)]
+        cs = [np.array([math.cos(a), math.sin(a)]) * tr for a in ang]
+        for (za, fa, oa), (zb, fb, ob) in zip(rings[:-1], rings[1:]):
+            for p0, p1 in zip(cs, cs[1:] + cs[:1]):
+                a0, a1, b0, b1 = p0 * fa + oa, p1 * fa + oa, p0 * fb + ob, p1 * fb + ob
+                lay.look("Trees", sp["bark"], x, y, [P(x + a0[0], y + a0[1], za), P(x + a1[0], y + a1[1], za),
+                                                     P(x + b1[0], y + b1[1], zb), P(x + b0[0], y + b0[1], zb)],
+                         np.array([*(p0 + p1), 0.0]), corners=False)
         leaf = sp["leaf"]
         cx, cy = x + lean[0], y + lean[1]
         top = z + h
@@ -1883,6 +2059,7 @@ DEFAULTS = dict(
     barrier_setback_m=2.0, barrier_mouth_max_m=30.0, barrier_gap_min_m=4.0, barrier_gap_max_m=40.0,
     use_canopy=True, use_roadside_log=True, race_day=True, roadside_min_run_m=10.0, canopy_tree_min_m=5.0, canopy_tree_spacing_m=7.5, canopy_hedge_min_m=1.0, canopy_hedge_max_m=4.0,
     canopy_hedge_reach_m=6.0, canopy_hedge_min_run_m=20.0, detail_reach_m=70.0, water_reach_m=150.0,
+    hedge_on_bank=True, hedge_bank_share=0.45, hedge_top_vary=1.0, hedge_emergents=True, hedge_emergent_every_m=[20.0, 70.0], hedge_bank_default=0.6, tree_jitter=0.35, window_sills=True, gutters=True, porches=True, race_colours=True, junction_ends=True, terrace_paint=True,
 )
 
 
