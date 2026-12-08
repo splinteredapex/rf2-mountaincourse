@@ -241,11 +241,12 @@ DRAW_DEFAULT_M = 1500
 
 
 # Track detail setting (game menu: Low / Medium / High / Full) at which each kind first appears.
-# Written as VisGroups in the .scn: bit 1 = left out at Low, 2 = at Medium, 4 = at High
-# (unconfirmed in the game; the meaning is from the rFactor track documents). Only kinds the car
-# cannot touch are listed, so the detail setting never changes what the car hits.
+# Written as VisGroups in the .scn, in the stock tracks' pattern (compared on the gaming PC, run 11):
+# 32 = always, 36 = left out at Low, 34 = High and Full only, 33 = Full only. Which level each bit
+# cuts in at is inferred from the stock objects, not yet seen in the game. Only kinds the car cannot
+# touch are listed, so the detail setting never changes what the car hits.
 DETAIL = {"TreesNear": "full", "Shrubs": "high", "Rail": "high", "Furniture": "medium", "Water": "medium"}
-VIS = {"low": 0, "medium": 1, "high": 3, "full": 7}
+VIS = {"low": 32, "medium": 36, "high": 34, "full": 33}
 LEVELS = ("low", "medium", "high", "full")
 
 
@@ -383,7 +384,7 @@ def main(section="lap", config=None):
         else:
             lod_ = float(draw_m.get(n.split("_")[0], lod)) + float(r["radius_m"])
             vis = VIS[detail.get(n.split("_")[0], "low")] if r["kind"] == "visual" else 0
-            vis = f"  VisGroups=({vis})\n" if vis else ""
+            vis = f"  VisGroups=({vis})\n" if vis else ""       # collidable objects carry none, as the stock walls
             lines.append(f"Instance={n}\n{{\n{vis}  MeshFile={gmt} CollTarget={coll} HATTarget={hat} "
                          f"LODIn=(0.0) LODOut=({lod_:.1f})\n}}\n")
     (lay_dir / f"{layout}.scn").write_text("\n".join(lines), newline="\r\n")
