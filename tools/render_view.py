@@ -138,7 +138,7 @@ window.DONE=true;
 </script></body></html>"""
 
 
-def render(section, stations, out, ahead=0.0, height=1.15, lateral=-1.2, w=1600, h=900, fov=62):
+def render(section, stations, out, ahead=0.0, height=1.15, lateral=-1.2, w=1600, h=900, fov=62, yaw=0.0):
     build = ROOT / "build" / section
     man = json.loads((build / "textures/materials.json").read_text())["materials"]
     kd = read_mtl(build)
@@ -185,6 +185,11 @@ def render(section, stations, out, ahead=0.0, height=1.15, lateral=-1.2, w=1600,
             left = np.array([fwd[2], 0, -fwd[0]])
             cam = xyz[i] + [0, height, 0] + left * lateral
             look = xyz[min(i + 40, len(st) - 1)] + [0, height * 0.9, 0] + left * lateral
+            if yaw:   # turn the view: positive yaw looks to the driver's left
+                v = look - cam
+                c_, s_ = np.cos(np.radians(yaw)), np.sin(np.radians(yaw))
+                f2 = np.array([v @ fwd, v @ left])
+                look = cam + fwd * (f2[0] * c_ - f2[1] * s_) + left * (f2[0] * s_ + f2[1] * c_) + [0, v[1], 0]
             sec = int(s // (sector_km * 1000)) + 1
             groups = {}
             for f in files:
@@ -231,5 +236,6 @@ if __name__ == "__main__":
     ap.add_argument("section")
     ap.add_argument("stations", nargs="+", type=float)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--yaw", type=float, default=0.0, help="turn the view, degrees (+ = left)")
     a = ap.parse_args()
-    render(a.section, a.stations, a.out or ROOT / "build" / a.section / "renders")
+    render(a.section, a.stations, a.out or ROOT / "build" / a.section / "renders", yaw=a.yaw)

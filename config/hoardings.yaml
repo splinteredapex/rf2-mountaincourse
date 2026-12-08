@@ -17,7 +17,7 @@ boards:
   - {slot: "01", brand: SplinteredApex, house: true, weight: 4, artwork: house}
   - {slot: "02", brand: The Sim Centre, house: true, weight: 4, artwork: house}
   - {slot: "03", brand: The People's Bike, house: true, weight: 3, artwork: house}
-  - {slot: "04", brand: 3L4W Formula 1 Podcast, house: true, weight: 3, artwork: house}
+  - {slot: "04", brand: 3LEGS4WHEELS Formula 1 Podcast, house: true, weight: 3, artwork: house}
   - {slot: "05", brand: Monster Energy, logo: monster_energy, weight: 3, bg: "#000000", fg: "#95D600"}
   - {slot: "06", brand: RST, logo: rst, weight: 2}
   - {slot: "07", brand: Arai, logo: arai, weight: 2}

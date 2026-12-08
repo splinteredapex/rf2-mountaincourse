@@ -826,6 +826,41 @@ class Scenery:
                     roof_shape=r.get("roof_shape"), roof_color=r.get("roof_color"), roof_material=r.get("roof_material"),
                     facade_color=r.get("facade_color"), facade_material=r.get("facade_material"))
 
+    def _brand_signs(self, lay, brand, ring, top, to_road, road_dir, cx, cy, P):
+        """Painted fascia signs (one advert slot's artwork, 4:1 per print) on the walls a driver sees:
+        the wall facing the road and the end wall facing oncoming traffic. brand: slot (e.g. ad_02), or
+        {slot, height_m (sign centre below the eave, default 1.0), sign_h_m (default 1.5), faces: [road, oncoming]}."""
+        b = brand if isinstance(brand, dict) else {"slot": brand}
+        slot, faces = b["slot"], b.get("faces", ["road", "oncoming"])
+        drop = float(b.get("height_m", 1.0))
+        want = {"road": to_road, "oncoming": -road_dir}
+        n = len(ring)
+        for face in faces:
+            best = None
+            for k in range(n):
+                a, c = ring[k], ring[(k + 1) % n]
+                ln = float(np.linalg.norm(c - a))
+                if ln < 4.6:
+                    continue
+                out = np.array([c[1] - a[1], -(c[0] - a[0])]) / ln
+                score = float(np.dot(out, want[face]))
+                if score > 0.5 and (best is None or score * min(ln, 12) > best[0]):
+                    best = (score * min(ln, 12), k, a, c, ln, out)
+            if best is None:
+                continue
+            _, k, a, c, ln, out = best
+            t = (c - a) / ln
+            hgt = float(b.get("sign_h_m", 1.5))
+            prints = max(1, min(2, int((ln - 1.0) // (4 * hgt))))
+            if ln - 1.0 < 4 * hgt:
+                hgt = (ln - 1.0) / 4
+            w = 4 * hgt * prints
+            mid = a + t * ln / 2 + out * 0.06
+            d = np.array([mid - t * w / 2, mid + t * w / 2])
+            zt = min(float(top[k]), float(top[(k + 1) % n])) - drop + hgt / 2
+            adverts.board_strip(lay, "Buildings", slot, d, np.full(2, zt - hgt), np.full(2, zt), np.array([out, out]), P, cx, cy,
+                                u_scale=1.0 / hgt)
+
     def _building(self, lay, r, poly, surface, P, idx=0, override=None):
         """One building from its map footprint: walls follow the footprint exactly; the roof (gabled, hipped,
         pyramid, mono-pitch or flat) is fitted over the whole footprint, whatever its shape; windows, doors,
@@ -839,7 +874,7 @@ class Scenery:
         win_style = WINDOW_STYLES[int(hr.choice(len(WINDOW_STYLES), p=[0.28, 0.32, 0.1, 0.1, 0.15, 0.05]))]
         win_uv = window_uv(win_style)
         if override:
-            st_.update({k: v for k, v in override.items() if k in st_ or k in ("height_m", "tower", "front_look", "sign_look", "bays")})
+            st_.update({k: v for k, v in override.items() if k in st_ or k in ("height_m", "tower", "front_look", "sign_look", "bays", "brand")})
             st_["source"] = "landmark"
         nm = r.get("names")
         nm = nm.get("primary") if isinstance(nm, dict) else None
@@ -891,6 +926,8 @@ class Scenery:
             lay.textured("Buildings", look, cx, cy, [P(*a, base), P(*b, base), P(*b, top[(k + 1) % n]), P(*a, top[k])], house=wall_tint,
                          normal=
                      np.array([*outward, 0.0]))
+        if st_.get("brand"):
+            self._brand_signs(lay, st_["brand"], ring, top, to_road, road_dir, cx, cy, P)
         # ---- details, only where a driver can see them
         if dist_road > self.c["detail_reach_m"] or front_look:
             return st_

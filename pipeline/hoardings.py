@@ -5,7 +5,7 @@
                                         assets/hoardings/hoardings.csv (slot, brand, weight) + sheet
 
 Slots, brands, colours and weights: config/hoardings.yaml. House brands (SplinteredApex, The Sim
-Centre, The People's Bike, 3L4W) use Chris's own artwork from assets/hoardings/source. Partner brands
+Centre, The People's Bike, 3LEGS4WHEELS) use Chris's own artwork from assets/hoardings/source. Partner brands
 (Chris, 2026-12-08: the brands agreed to their logos being used) use their official logo files, which
 are kept out of this public repository: <logo>.svg or .png in the first of LOGO_DIRS that has it.
 A partner board without its logo yet is a plain placeholder with the brand name.
@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-from PIL import Image, ImageColor, ImageDraw, ImageFont
+from PIL import ImageOps, Image, ImageColor, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets/hoardings"
@@ -33,8 +33,8 @@ PRIVATE_OUT = ROOT / "private/hoardings"
 HOUSE = {
     "01": ("SPLINTEREDAPEX", "#07090C", "#E8ECF1", "#00D4FA", "Telemetry Analysis and Setup Engineering"),
     "02": ("THE SIM CENTRE", "#0B0B0D", "#F4F4F4", "#D0202C", ""),
-    "03": ("THE PEOPLE'S BIKE", "#F5B800", "#111111", "#111111", ""),
-    "04": ("3L4W", "#101820", "#FFFFFF", "#E10600", "FORMULA 1 PODCAST"),
+    "03": ("THE PEOPLE'S BIKE", "#141414", "#FFFFFF", "#FFFFFF", ""),          # white logo on near-black
+    "04": ("3LEGS4WHEELS", "#FFFFFF", "#2B1720", "#2B1720", "FORMULA 1 PODCAST"),  # the logo's own plum on white
     "18": ("SPLINTEREDAPEX", "#00D4FA", "#07090C", "#07090C", ""),
 }
 
@@ -93,15 +93,22 @@ def house_board(slot):
         centre_text(d, "THE SIM CENTRE", f, W / 2, H / 2 - 10, fg)
         d.rectangle([H + 20, H - 90, W - H - 20, H - 78], fill=acc)
         return img
-    if slot == "03":
-        f = fit(d, "THE PEOPLE'S BIKE", BOLD_IT, W - 160, 260)
-        centre_text(d, "THE PEOPLE'S BIKE", f, W / 2, H / 2, fg)
+    if slot == "03":   # The People's Bike: supplied logo (white on transparent), three across
+        logo = Image.open(SRC / "peoples-bike-logo.png").convert("RGBA")
+        h = H - 120
+        logo = logo.resize((int(h * logo.width / logo.height), h), Image.LANCZOS)
+        gap = (W - 3 * logo.width) / 4
+        for k in range(3):
+            img.paste(logo, (int(gap + k * (logo.width + gap)), 60), logo)
         return img
-    f = font(BOLD_IT, 330)        # 04: 3L4W Formula 1 Podcast
-    centre_text(d, "3L4W", f, W * 0.3, H / 2, fg)
-    d.polygon([(W * 0.55, 60), (W * 0.57, 60), (W * 0.54, H - 60), (W * 0.52, H - 60)], fill=acc)
-    centre_text(d, "FORMULA 1", fit(d, "FORMULA 1", BOLD, W * 0.38, 150), W * 0.78, H * 0.36, fg)
-    centre_text(d, "PODCAST", fit(d, "PODCAST", PLAIN, W * 0.38, 130), W * 0.78, H * 0.68, acc)
+    # 04: 3LEGS4WHEELS Formula 1 Podcast: supplied logo cropped to its artwork, plum rules top and bottom
+    logo = Image.open(SRC / "3l4w-logo.jpg").convert("RGB")
+    logo = logo.crop(ImageOps.invert(logo.convert("L")).point(lambda v: 255 if v > 55 else 0).getbbox())
+    h = H - 110
+    logo = logo.resize((int(h * logo.width / logo.height), h), Image.LANCZOS)
+    img.paste(logo, ((W - logo.width) // 2, (H - h) // 2))
+    d.rectangle([0, 0, W, 18], fill=acc)
+    d.rectangle([0, H - 18, W, H], fill=acc)
     return img
 
 
