@@ -556,6 +556,7 @@ class Scenery:
         if self.c["use_canopy"] and canopy.exists():
             self._canopy(canopy, lay, surface, edge_dist, P)
         self._roadside(lay, surface, P)
+        self._log_items(lay, surface, P)
         self._grandstand(lay, surface, P)
         self._shrubs(lay, surface, P)
         self._water_lines(lay, surface, P)
@@ -1060,6 +1061,49 @@ class Scenery:
                 shrub_cards(sh, P, rr, look, x_, y_, zt, rr.uniform(0.4, 0.9), rr.uniform(0.4, 0.8))
                 at += rr.uniform(3, 9)
                 self.stats["bank_top_clumps"] = self.stats.get("bank_top_clumps", 0) + 1
+
+    def _log_items(self, lay, surface, P):
+        """One-off roadside items seen in the films (data/roadside_reference.csv): milestones, traffic
+        signals, bus shelters, the Mountain windsock. Placed by station and side; sizes are estimates."""
+        path = getattr(self, "work", self.root) / "data/roadside_reference.csv"
+        s_map = getattr(self, "s_map", None)
+        if not self.c["use_roadside_log"] or not path.exists() or s_map is None:
+            return
+        to_new = getattr(self, "to_new", None)
+        n = 0
+        for r in csv.DictReader(path.open()):
+            ft = r["feature"]
+            if ft not in ("milestone", "traffic_signals", "bus_shelter", "windsock"):
+                continue
+            m = (float(r["station_from_m"]) + float(r["station_to_m"])) / 2
+            if to_new is not None:
+                m = float(to_new(np.array([m]))[0])
+            if not np.isfinite(m):
+                continue
+            i = int(np.argmin(np.abs(s_map - m)))
+            hd = math.atan2(self.tn[i], self.te[i])
+            for col, side in ((0, 1.0), (1, -1.0)):
+                if r["side"] not in ("B", "L" if col == 0 else "R") and not (r["side"] == "C" and col == 0):
+                    continue
+                if col == getattr(self, "pit_side", 0) and self.pit_rows[i]:
+                    continue
+                out = float(r["offset_m"]) if r["offset_m"] else {"milestone": 1.0, "traffic_signals": 0.8, "bus_shelter": 2.2, "windsock": 4.0}[ft]
+                if self.pav[i, col]:
+                    out = max(out, 0.6)
+                o = side * (self.half[i] + out)
+                x, y = self.pe[i] + self.le[i] * o, self.pn[i] + self.ln[i] * o
+                z = float(surface(x, y)[0])
+                if ft == "milestone":
+                    _box(lay, x, y, z, P, 0.2, 0.35, float(r["height_m"] or 0.6), hd, "wall_house")
+                elif ft == "traffic_signals":
+                    _signals(self, lay, x, y, z, i, side, P)
+                elif ft == "bus_shelter":
+                    _box(lay, x, y, z, P, 3.0, 1.4, float(r["height_m"] or 2.5), hd, "metal")
+                else:
+                    _pole(lay, x, y, z, P, 6.0, 0.06, "metal")
+                    _box(lay, x, y, z + 5.4, P, 1.4, 0.35, 0.35, hd + 0.6, "post_red")
+                n += 1
+        self.stats["film_log_items"] = n
 
     def _gap_barriers(self, lay, surface, P, panel_rows, step, every):
         """Yellow crowd-control barriers close the openings in the roadside (Chris, 7 Dec): across

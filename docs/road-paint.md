@@ -32,11 +32,12 @@ wet 0.55). Set `markings.collide: false` for paint that is only seen.
 | Green cycle lane | Film: Ramsey approach | 1.5 m |
 | Yellow box | Film: the Bungalow tram crossing | 10 m |
 | Zebra crossings | Map | 0.5 m bars |
+| Zebra crossings with zig-zags | Open-roads film: Kirk Michael, two | 0.5 m bars; eight 2 m zig-zag marks each way |
+| Mini-roundabout discs | Open-roads film: Braddan (2.70 km), Signpost (58.92 km) | 3 m white disc on the centre line |
 
 `build/lap/road_paint_items.csv` lists every arrow, roundel and give-way with its station and whether
 it was seen or drawn by rule. To remove the rule-drawn ones, set `give_way_at_side_roads`,
 `deflection_arrows_by_rule` or `speed_roundels` to `false`.
 
-Not drawn: SLOW (none seen; add stations to `markings.slow`), mini-roundabout circles (none on the map
-along the course), STOP at St Ninian's (it is in the side road), bus-stop boxes, surface patches,
+Not drawn: SLOW (none seen; add stations to `markings.slow`), STOP at St Ninian's (it is in the side road), bus-stop boxes, surface patches,
 race-week paint (none seen).

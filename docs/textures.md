@@ -91,6 +91,18 @@ Trees are leaf cards, as stock rF2 tracks draw them (`pipeline/trees.py`):
 - `python tools/view_budget.py lap` estimates objects and triangles per 180-degree view, to check
   against the triple-screen budget (1,200 objects, 1.5 M triangles, 256 MB textures).
 
+## Hoardings (partner brands)
+
+`config/hoardings.yaml` sets 18 slots. Slots 01-04 and 18 are the house brands, using Chris's own
+artwork. The other slots are partner brands that agreed to their logos being used (Chris, 2026-12-08):
+Monster Energy, RST, Alpinestars, BMW Motorrad, Honda, Milwaukee, Continental, Dunlop, RL360, Opul
+and Metzeler. Partner logos and the boards made from them are never committed to this public repo:
+- Logos are read from `private/brand_logos/` or the project's shared `brand_logos` folder.
+- Boards are written to `private/hoardings/`.
+
+Until a logo arrives, its slot shows a plain placeholder board with the brand name. `textures.py`
+makes the boards itself if they are missing.
+
 ## What only the game can confirm
 
 - The add-on builds `L2BUMPSPECMAPT0XT1` / `L2BUMPSPECMAPT0` headless (`rF2_Nodes_Stuff.CreateNodeTree`).

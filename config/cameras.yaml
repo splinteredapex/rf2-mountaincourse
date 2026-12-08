@@ -35,7 +35,7 @@ cameras:
   - {corner: Glen Helen, side: L, height_m: 3.0}
   - {corner: Sarah's Cottage}
   - {corner: Cronk-y-Voddy Straight, side: L, height_m: 5.0, ahead_m: 300, from_m: 400}
-  - {corner: Barregarrow, name: BarregarrowBottom, side: L, height_m: 1.5, ahead_m: 80, from_m: 300}
+  - {corner: Barregarrow Bottom, side: L, height_m: 1.5, ahead_m: 80, from_m: 300}
   - {corner: Kirk Michael, side: R, height_m: 4.0}
   - {corner: Rhencullen, height_m: 1.5, ahead_m: 90}
   - {corner: Ballaugh Bridge, side: R, height_m: 1.5, ahead_m: 45, from_m: 200}
@@ -52,7 +52,7 @@ cameras:
   - {corner: Mountain Box}
   - {corner: Verandah, height_m: 6.0, beyond_edge_m: 12, from_m: 500, ahead_m: 200}
   - {corner: Bungalow, side: R, height_m: 6.0, beyond_edge_m: 10, ahead_m: 80, from_m: 350}
-  - {corner: Hailwood's Rise / Height, name: HailwoodsHeight, height_m: 4.0}
+  - {corner: Hailwood's Height, height_m: 4.0}
   - {corner: Windy Corner, height_m: 3.0}
   - {corner: Keppel Gate}
   - {corner: Kate's Cottage, side: L, height_m: 3.0}
