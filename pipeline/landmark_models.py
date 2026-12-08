@@ -122,6 +122,54 @@ def bench(lay, c, xy, heading, z, P):
         _abox(lay, "RaceDay", "pole_wood", q2[0], q2[1], z, P, 0.08, 1.5, 0.7, heading, top=False)
 
 
+
+# ---------------------------------------------------------------------- painted lettering
+# 3 x 5 block font for names painted on walls and gables (pub names, place names). Each glyph is 5 rows
+# of 3 cells, "1" = painted. Unknown characters draw as a solid bar.
+FONT = {
+    "A": ["010", "101", "111", "101", "101"], "B": ["110", "101", "110", "101", "110"], "C": ["011", "100", "100", "100", "011"],
+    "D": ["110", "101", "101", "101", "110"], "E": ["111", "100", "110", "100", "111"], "F": ["111", "100", "110", "100", "100"],
+    "G": ["011", "100", "101", "101", "011"], "H": ["101", "101", "111", "101", "101"], "I": ["111", "010", "010", "010", "111"],
+    "J": ["001", "001", "001", "101", "010"], "K": ["101", "110", "100", "110", "101"], "L": ["100", "100", "100", "100", "111"],
+    "M": ["101", "111", "111", "101", "101"], "N": ["110", "101", "101", "101", "101"], "O": ["010", "101", "101", "101", "010"],
+    "P": ["110", "101", "110", "100", "100"], "Q": ["010", "101", "101", "110", "011"], "R": ["110", "101", "110", "101", "101"],
+    "S": ["011", "100", "010", "001", "110"], "T": ["111", "010", "010", "010", "010"], "U": ["101", "101", "101", "101", "111"],
+    "V": ["101", "101", "101", "101", "010"], "W": ["101", "101", "111", "111", "101"], "X": ["101", "101", "010", "101", "101"],
+    "Y": ["101", "101", "010", "010", "010"], "Z": ["111", "001", "010", "100", "111"], "-": ["000", "000", "111", "000", "000"],
+    "'": ["010", "010", "000", "000", "000"], "&": ["010", "101", "010", "101", "011"], ".": ["000", "000", "000", "000", "010"],
+    "0": ["111", "101", "101", "101", "111"], "1": ["010", "110", "010", "010", "111"], "2": ["110", "001", "010", "100", "111"],
+    "3": ["110", "001", "010", "001", "110"], "4": ["101", "101", "111", "001", "001"], "5": ["111", "100", "110", "001", "110"],
+    "6": ["011", "100", "110", "101", "010"], "7": ["111", "001", "010", "010", "010"], "8": ["010", "101", "010", "101", "010"],
+    "9": ["010", "101", "011", "001", "110"],
+}
+
+
+def letters(lay, c, mid, t, out, z0, h, text, ink, P, kind=KIND, off=0.06):
+    """Paint `text` centred on a wall at mid (letters h high, bottom at z0) as block-font strokes."""
+    text = str(text).upper()
+    px = h / 5.0
+    adv = px * 4.0
+    w = adv * len(text) - px
+    left = mid - t * w / 2
+    for j, ch in enumerate(text):
+        if ch == " ":
+            continue
+        rows = FONT.get(ch, ["111"] * 5)
+        x0 = left + t * (j * adv)
+        for r, bits in enumerate(rows):
+            zt = z0 + h - r * px
+            k = 0
+            while k < 3:
+                if bits[k] == "1":
+                    e = k
+                    while e + 1 < 3 and bits[e + 1] == "1":
+                        e += 1
+                    rect(lay, ink, c, x0 + t * (k * px), x0 + t * ((e + 1) * px), zt - px, zt, out, P, off, kind)
+                    k = e + 1
+                else:
+                    k += 1
+    return w
+
 # ---------------------------------------------------------------------- facade helpers
 def facade_edges(g, min_len=2.2):
     """Wall edges of a footprint: (a, b, length, outward, facing the road -1..1, along-unit)."""
@@ -226,6 +274,89 @@ def inn(lm, it, poly, st, lay, surface, P):
                 window(lay, c, q, t, out, z0, win_w, win_h if s_ == 0 else win_h * 0.9, P, frame_look,
                        style=o.get("window_style", "sash_white"))
                 n += 1
+    # string courses / painted bands (Ginger Hall's black bands, Quarterbridge's blue and red)
+    for bd in o.get("bands", []) or []:
+        for a_, b_, ln_, out_, facing_, t_ in edges:
+            if facing_ < -0.3:
+                continue
+            z0 = zg + float(bd["z"])
+            rect(lay, bd.get("look", trim), c, a_, b_, z0, z0 + float(bd.get("h", 0.25)), out_, P, 0.04)
+    # quoins: painted corner strips (Halfway House cream quoins)
+    if o.get("quoins"):
+        for a_, b_, ln_, out_, facing_, t_ in edges:
+            if facing_ < -0.3:
+                continue
+            for p_, s_ in ((a_, 1), (b_, -1)):
+                top_ = min(wall_top(g, p_ + t_ * s_ * 0.2 - out_ * 0.1), g["eave"])
+                rect(lay, o["quoins"], c, p_, p_ + t_ * s_ * 0.4, zg, top_, out_, P, 0.035)
+    # names painted on the walls a driver sees (e.g. GINGER HALL HOTEL above the ground-floor windows)
+    wt = o.get("wall_text")
+    if wt:
+        rows = wt["rows"] if isinstance(wt.get("rows"), list) else [wt.get("text", "")]
+        faces = [e for e in edges if e[4] > float(wt.get("min_facing", 0.3))]
+        if wt.get("at") == "front":
+            faces = [front]
+        for a_, b_, ln_, out_, facing_, t_ in faces:
+            mid_ = a_ + t_ * ln_ * float(wt.get("along", 0.5))
+            for i_, r_ in enumerate(rows):
+                hh = min(float(wt.get("h", 0.55)), ln_ * 0.85 / max(len(r_) * 0.8, 1))
+                z0 = zg + float(wt.get("z", 2.45)) - i_ * (hh * 1.35)
+                if wt.get("panel"):
+                    w_ = hh * 0.8 * len(r_) + 0.4
+                    rect(lay, wt["panel"], c, mid_ - t_ * w_ / 2, mid_ + t_ * w_ / 2, z0 - 0.15, z0 + hh + 0.15, out_, P, 0.05)
+                letters(lay, c, mid_, t_, out_, z0, hh, r_, wt.get("ink", "trim_black"), P, off=0.07)
+    # first-floor balcony across the front (Creg-ny-Baa): deck on posts with white railings
+    bal = o.get("balcony")
+    if bal and front[4] > 0:
+        a_, b_, ln_, out_, facing_, t_ = front
+        f0, f1 = bal.get("along", [0.05, 0.95])
+        p0, p1 = a_ + t_ * ln_ * f0, a_ + t_ * ln_ * f1
+        dep = float(bal.get("depth", 2.0))
+        zb = zg + float(bal.get("z", 3.0))
+        hd = math.atan2(t_[1], t_[0])
+        m_ = (p0 + p1) / 2 + out_ * dep / 2
+        _abox(lay, KIND, bal.get("deck", "concrete"), m_[0], m_[1], zb - 0.25, P, float(np.linalg.norm(p1 - p0)), dep, 0.25, hd)
+        rail = bal.get("rail", "frame_white")
+        for k in range(int(np.linalg.norm(p1 - p0) // 3.0) + 1):
+            q = p0 + t_ * min(k * 3.0, float(np.linalg.norm(p1 - p0))) + out_ * (dep - 0.15)
+            _abox(lay, KIND, rail, q[0], q[1], zg - 0.2, P, 0.18, 0.18, zb - zg + 0.2, hd)
+        e0, e1 = p0 + out_ * dep, p1 + out_ * dep
+        for zz in (zb + 0.95, zb + 0.5):
+            rect(lay, rail, c, e0, e1, zz, zz + 0.07, out_, P, 0.0)
+            rect(lay, rail, c, e1, e0, zz, zz + 0.07, -out_, P, 0.0)
+        for k in range(int(np.linalg.norm(e1 - e0) // 0.6) + 1):
+            q = e0 + t_ * min(k * 0.6, float(np.linalg.norm(e1 - e0)))
+            rect(lay, rail, c, q - t_ * 0.03, q + t_ * 0.03, zb, zb + 1.0, out_, P, 0.0)
+    # corner turret (Quarterbridge): octagonal tower with arched windows and a pyramid roof
+    tur = o.get("turret")
+    if tur:
+        a_, b_, ln_, out_, facing_, t_ = front
+        cen = a_ + t_ * ln_ * float(tur.get("at", 1.0)) + out_ * float(tur.get("out", 0.4))
+        r_ = float(tur.get("r", 2.3))
+        h_ = float(tur.get("h", g["eave"] - zg + 0.6))
+        look_ = tur.get("look", st.get("wall", "render_cream"))
+        ang = np.linspace(0, 2 * np.pi, 9)[:-1] + np.pi / 8
+        pts = [cen + r_ * np.array([math.cos(q_), math.sin(q_)]) for q_ in ang]
+        for k in range(8):
+            p_, q_ = pts[k], pts[(k + 1) % 8]
+            nn = (p_ + q_) / 2 - cen
+            nn = nn / np.linalg.norm(nn)
+            rect(lay, look_, c, p_, q_, g["base"], zg + h_, nn, P, 0.0)
+            if float(np.dot(nn, g["to_road"])) > -0.4:
+                tt_ = (q_ - p_) / np.linalg.norm(q_ - p_)
+                mq = (p_ + q_) / 2
+                for s_ in range(storeys):
+                    z0 = zg + 0.85 + s_ * sh
+                    window(lay, c, mq, tt_, nn, z0, min(0.9, np.linalg.norm(q_ - p_) * 0.55), win_h, P, frame_look,
+                           style=o.get("window_style", "sash_white"))
+                for bd in o.get("bands", []) or []:
+                    rect(lay, bd.get("look", trim), c, p_, q_, zg + float(bd["z"]), zg + float(bd["z"]) + float(bd.get("h", 0.25)), nn, P, 0.04)
+        ap = P(*cen, zg + h_ + float(tur.get("roof_h", 3.0)))
+        for k in range(8):
+            p_, q_ = pts[k] * 1.0 + (pts[k] - cen) * 0.08, pts[(k + 1) % 8] + (pts[(k + 1) % 8] - cen) * 0.08
+            nn = (p_ + q_) / 2 - cen
+            lay.look("Roofs", tur.get("roof", st.get("roof", "slate_grey")), c[0], c[1], [P(*p_, zg + h_), P(*q_, zg + h_), ap],
+                     np.array([*nn, 1.0]), corners=False)
     a, b, ln, out, facing, t = front
     if o.get("gable_sign"):
         gable_sign(lay, c, g, edges, o["gable_sign"], P)
@@ -691,26 +822,36 @@ def gable_sign(lay, c, g, edges, spec, P):
     at = spec.get("at", "road")
     if at == "approach":       # the gable a driver sees first: facing back down the road
         pick = [max(gables, key=lambda e: -float(np.dot(e[3], g["road_dir"])))]
-    elif at == "both":
-        pick = gables[:2]
+    elif at == "departure":    # the gable facing on down the road (seen in the mirrors / by oncoming traffic)
+        pick = [max(gables, key=lambda e: float(np.dot(e[3], g["road_dir"])))]
+    elif at == "both":         # the two most road-facing gables at opposite ends of the house
+        srt = sorted(gables, key=lambda e: -e[4])
+        pick = srt[:1] + [e for e in srt[1:] if float(np.dot(e[3], srt[0][3])) < -0.5][:1]
     else:
         pick = [max(gables, key=lambda e: e[4])]
-    rows = spec.get("rows", ["XXXXXXXX"])
-    for a, b, ln, out, facing, t in pick:
+    rows0 = spec.get("rows", ["XXXXXXXX"])
+    for gi, (a, b, ln, out, facing, t) in enumerate(pick):
+        rows = spec.get("rows_second", rows0) if gi == 1 else rows0      # Creg: a different line on each gable
         mid = (a + b) / 2
         w = min(ln * 0.75, 0.42 * max(len(r) for r in rows) + 0.6)
         z_top = g["eave"] - 0.2
         h = 0.65 * len(rows) + 0.3
+        if spec.get("full"):                      # whole gable painted (Halfway House, The Raven: cream gables)
+            w, h = ln * 0.97, z_top - g["top_ground"] - 0.3
         if spec.get("look"):
             rect(lay, spec["look"], c, mid - t * w / 2, mid + t * w / 2, z_top - h, z_top, out, P, 0.05)
         for i, r in enumerate(rows):
             zr = z_top - 0.25 - (i + 1) * 0.65
-            n = len(r)
-            for j, ch in enumerate(r):
-                if ch == " ":
-                    continue
-                q = mid + t * ((j - (n - 1) / 2) * 0.42)
-                rect(lay, spec.get("ink", "trim_black"), c, q - t * 0.15, q + t * 0.15, zr + 0.05, zr + 0.5, out, P, 0.07)
+            if set(r) <= {"X", " "}:                 # placeholder rows (no real name): plain strokes
+                n = len(r)
+                for j, ch in enumerate(r):
+                    if ch == " ":
+                        continue
+                    q = mid + t * ((j - (n - 1) / 2) * 0.42)
+                    rect(lay, spec.get("ink", "trim_black"), c, q - t * 0.15, q + t * 0.15, zr + 0.05, zr + 0.5, out, P, 0.07)
+            else:
+                hh = min(0.5, ln * 0.8 / max(len(r) * 0.8, 1))
+                letters(lay, c, mid, t, out, zr + 0.05, hh, r, spec.get("ink", "trim_black"), P, off=0.07)
 
 
 def cabin(lm, it, lay, surface, P):
@@ -726,14 +867,25 @@ def cabin(lm, it, lay, surface, P):
     z = float(surface(xy[0], xy[1])[0]) - 0.2
     w, d, fl = float(it.get("w", 6.0)), float(it.get("d", 3.0)), int(it.get("floors", 2))
     look = it.get("look", "trim_black")
+    glazed = int(it.get("glazed_floors", 0))           # top floors glazed all round (Creg race box)
     for f in range(fl):
         zf = z + f * 2.7
         _abox(lay, KIND, look, xy[0], xy[1], zf, P, w, d, 2.7, hd)
+        if f >= fl - glazed:
+            for sgn, ax, ln_ in ((1, out, w), (-1, out, w), (1, t, d), (-1, t, d)):
+                nrm = ax * sgn
+                tt = np.array([-nrm[1], nrm[0]])
+                face = xy + nrm * ((d if ax is out else w) / 2)
+                rect(lay, "window", (xy[0], xy[1]), face - tt * (ln_ / 2 - 0.25), face + tt * (ln_ / 2 - 0.25),
+                     zf + 0.8, zf + 2.4, nrm, P, 0.03)
+            continue
         face = xy + out * (d / 2)
         for j in range(4):
             q = face + t * ((j - 1.5) * w / 4.2)
             rect(lay, "window", (xy[0], xy[1]), q - t * 0.55, q + t * 0.55, zf + 0.9, zf + 2.2, out, P, 0.03)
-    _abox(lay, KIND, "steel_grey", xy[0], xy[1], z + fl * 2.7, P, w + 0.4, d + 0.4, 0.15, hd)
+    ov = float(it.get("roof_overhang_m", 0.2))
+    _abox(lay, KIND, it.get("roof_look", "steel_grey"), xy[0], xy[1], z + fl * 2.7, P, w + 2 * ov, d + 2 * ov,
+          float(it.get("roof_h", 0.15)), hd)
     lm.rows.append(lm._row(it, Point(*xy), "cabin", "landmark model"))
 
 
