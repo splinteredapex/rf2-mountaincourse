@@ -51,6 +51,8 @@ ATLAS = {
         # street furniture (pipeline/street_furniture.py)
         ("lamp_red", (0.85, 0.08, 0.06)), ("lamp_amber", (0.95, 0.55, 0.05)), ("lamp_green", (0.10, 0.75, 0.35)),
         ("post_red", (0.78, 0.06, 0.06)),
+        # landmark paint seen in photos (Halfway House salmon-pink render)
+        ("render_salmon", (0.86, 0.58, 0.50)),
     ],
     "bld_roof": [
         ("slate_grey", (0.30, 0.32, 0.36)), ("slate_dark", (0.22, 0.23, 0.26)), ("slate_blue", (0.28, 0.32, 0.38)),
@@ -79,7 +81,7 @@ CELLS = {name: (atlas, i) for atlas, cells in ATLAS.items() for i, (name, _) in 
 # rows keep their real size on every building. Looks not listed stay flat atlas colours.
 FAMILY = {
     "bld_render": ["render_white", "render_cream", "render_magnolia", "pastel_blue", "pastel_pink",
-                   "pastel_yellow", "pastel_green", "render_black_white", "chimney_render"],
+                   "pastel_yellow", "pastel_green", "render_black_white", "chimney_render", "render_salmon"],
     "bld_pebbledash": ["pebbledash_grey", "pebbledash_buff"],
     "bld_stone": ["stone_manx", "stone_warm", "sandstone_red", "chimney_stone", "bridge_stone", "memorial_granite"],
     "bld_brick": ["brick_red", "chimney_brick"],

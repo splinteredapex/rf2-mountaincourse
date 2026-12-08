@@ -195,6 +195,32 @@ post-war stand was replaced in 2017; side, size and colours estimated, no photo 
 **Corner notes.** `pipeline/course_notes.py lap` writes `build/lap/course_notes.md`: every named corner on
 the map with its direction, tightest radius, our AI speed and the film commentary for that stretch.
 
+## Landmarks checked against photos (v13)
+
+Chris's landmark photo set (323 photos, 23 landmarks, 2026-12-08) is reference only and stays out of
+the repo. Each corrected entry in `config/landmarks.yaml` says what the photos show. New model options
+(`pipeline/landmark_models.py`, `inn()`): `wall_text` (real painted names in a 3x5 block font),
+`bands` (painted string courses), `quoins`, `balcony`, `turret` (corner bay tower); `gable_sign` takes
+`at: departure`, `full: true` (whole gable painted) and `rows_second`; `cabin` takes `glazed_floors`,
+`roof_look`, `roof_overhang_m`. New wall look `render_salmon` (Halfway House).
+
+| Landmark | Changed |
+| --- | --- |
+| Quarterbridge | 2 storeys, corner bay tower, blue plinth and band, THE QUARTERBRIDGE on the front |
+| The Crosby | white, dark slate, dormers, big beer garden |
+| Halfway House (new) | the old Waggon & Horses, 8.29 km on the LEFT (geotagged photos); salmon render, cream quoins and surrounds, HALF WAY HOUSE on the cream west gable |
+| Ballacraine | no portico (a door hood), tall end stacks |
+| Glen Helen | long white two-storey front, black plinth |
+| Sarah's Cottage | white painted, not bare stone |
+| The Mitre | pale render, THE MITRE between the floors |
+| The Raven | light grey render, THE RAVEN on the front, cream gable |
+| Ginger Hall | hipped roof, black bands, GINGER HALL HOTEL on both faces |
+| The Central | white, three storeys, black name fascia |
+| Bungalow station | stone walls, steep slate roof |
+| Creg-ny-Baa | first-floor balcony with white railings, real gable lines, race box with green roof (new) |
+
+Still estimated: window counts, which end/gable carries a feature where the photos do not show it.
+
 ## Junctions and side roads (v12)
 
 Run 11: junctions looked missing (the crossroads at the bottom of Bray Hill). They were in the build,

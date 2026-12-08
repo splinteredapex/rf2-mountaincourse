@@ -64,11 +64,14 @@ landmarks:
   - name: Quarterbridge pub
     building: The Quarterbridge
     model: inn
-    model_opts: {storeys: 1, benches: 4, porch: false, trim: trim_black, chimneys: 2, chimney_look: chimney_render,
-                 gable_sign: {at: approach, look: null, rows: ["XXXXXX", "XXXX XXXX"]}}
-    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_cream, roof: slate_dark, sign_look: sign_red, storeys: 1.5, height_m: 6.5}
-    measured: footprint (map); cream-painted, low, dark slate roof, brewery name painted large on the gable facing the approach (road-car film)
-    estimated: height; lettering is a generic stand-in (no real brand names in the build)
+    model_opts: {storeys: 2, benches: 4, porch: false, plinth: sign_blue, trim: trim_black, frame: frame_white, chimneys: 2,
+                 chimney_look: chimney_render, window_pitch_m: 2.8,
+                 bands: [{z: 2.75, h: 0.22, look: sign_blue}],
+                 turret: {at: 1.0, out: 0.6, r: 3.0, h: 6.4, roof_h: 3.2, roof: slate_grey},
+                 wall_text: {text: "THE QUARTERBRIDGE", at: front, along: 0.25, z: 2.2, h: 0.38, ink: trim_black}}
+    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_cream, roof: slate_grey, storeys: 2}
+    measured: footprint (map); photos (Chris's landmark photo set, 2026-12-08), buff-cream render, two storeys, slate roof, two-storey canted corner bay with its own pyramid roof, blue plinth and blue first-floor band (earlier paint was red), THE QUARTERBRIDGE in black on the front, glazed single-storey bar front
+    estimated: which end the bay tower is on (photos from the roundabout put it at the far end), heights
 
   - name: Old Kirk Braddan
     building: Old Kirk Braddan
@@ -114,10 +117,23 @@ landmarks:
   - name: The Crosby
     building: The Crosby
     model: inn
-    model_opts: {benches: 3}
-    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_cream, roof: slate_grey, sign_look: sign_blue}
-    measured: footprint (map)
-    estimated: colours, sign
+    model_opts: {storeys: 2, benches: 8, bench_out_m: 4.0, dormers: 2, trim: trim_black, frame: frame_white, plinth: trim_black,
+                 chimneys: 2, chimney_look: chimney_render, window_style: sash_white}
+    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_dark, sign_look: trim_black, storeys: 2}
+    measured: footprint (map); photos (Chris's landmark photo set, 2026-12-08), white render, dark slate, black-and-white timbered gables, beer garden with picnic benches on the corner
+    estimated: dormers stand in for the timbered gables
+
+  - name: Halfway House
+    station_ref: [8280, 8300]
+    side: L
+    within_m: 30
+    model: inn
+    model_opts: {storeys: 2, benches: 0, porch: false, frame: sign_cream, trim: sign_cream, plinth: sign_cream, quoins: sign_cream,
+                 chimneys: 2, chimney_look: chimney_render, chimney_size: [0.9, 1.3], window_pitch_m: 2.6, window_style: sash_white,
+                 gable_sign: {at: departure, look: sign_cream, full: true, ink: trim_black, rows: ["HALF WAY HOUSE"]}}
+    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_salmon, roof: slate_grey, roof_shape: gabled, pitch_deg: 35, storeys: 2}
+    measured: position from geotagged photos (Mapillary, 2025-26) = the mapped building at 8.29 km on the LEFT going towards Greeba; photos (Chris's landmark photo set, 2026-12-08), the old Waggon & Horses, salmon-pink render, cream quoins and window surrounds, two storeys, end chimneys, HALF WAY HOUSE in black on the cream west gable
+    estimated: window count; the photos show salmon render, not red brick
 
   - name: The Hawthorn (Greeba)
     building: The Hawthorn
@@ -130,29 +146,29 @@ landmarks:
   - name: Ballacraine Hotel
     building: Ballacraine Inn
     model: inn
-    model_opts: {storeys: 2, portico: true, benches: 0, chimneys: 2, chimney_look: chimney_render, chimney_size: [0.9, 1.6],
-                 window_style: sash_white, window_h: 1.55, window_pitch_m: 2.6}
+    model_opts: {storeys: 2, portico: false, porch: true, benches: 0, chimneys: 2, chimney_look: chimney_render, chimney_size: [0.9, 1.6],
+                 chimney_h: 1.8, door_look: trim_black, window_style: sash_white, window_h: 1.55, window_pitch_m: 2.6, plinth: render_white}
     style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_white, roof: slate_grey, roof_shape: hipped, pitch_deg: 22, storeys: 2}
-    measured: footprint (map); former inn, now a private house (published); white two-storey Georgian front, shallow hipped slate roof, central door with portico, sash windows, traffic lights at the corner, long white Manx cottage alongside (road-car film)
-    estimated: window count and size
+    measured: footprint (map); former inn, now a private house (published); photos (Chris's landmark photo set, 2026-12-08), white three-bay Georgian block, low hipped slate roof, tall end stacks, black door under a small hood (no portico), long white cottage with red windows alongside
+    estimated: window size; the cottage alongside is a generic building
 
   - name: Glen Helen Hotel buildings
     station_ref: [14450, 14550]
     model: inn
-    model_opts: {benches: 2}
+    model_opts: {storeys: 2, benches: 0, plinth: trim_black, trim: trim_black, frame: frame_white, window_style: sash_white, chimneys: 2}
     side: R
     within_m: 45
-    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, sign_look: trim_black}
-    measured: footprints (map); white buildings on the right (film)
-    estimated: which buildings, colours
+    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, sign_look: trim_black, storeys: 2}
+    measured: footprints (map); white buildings on the right (film); photos (Chris's landmark photo set, 2026-12-08), long white two-storey terrace at the road with a black plinth and railings; the Swiss-chalet hotel sits back in the glen
+    estimated: which buildings
 
   - name: Sarah's Cottage
     building: Sarah's Cottage
     model: cottage
-    model_opts: {storeys: 1, chimneys: 2, pots: 1, plinth: stone_manx, trim: stone_manx, frame: frame_white, window_style: cottage_white}
-    style: {windows: false, door: false, chimneys: 0, kind: cottage, wall: stone_manx, roof: slate_grey, storeys: 1.5}
-    measured: footprint (map); small stone cottage (published); front garden used as a spectator area in race weeks
-    estimated: stone colour, windows
+    model_opts: {storeys: 1, chimneys: 2, pots: 1, plinth: trim_black, trim: render_white, frame: frame_white, window_style: cottage_white}
+    style: {windows: false, door: false, chimneys: 0, kind: cottage, wall: render_white, roof: slate_grey, storeys: 1.5}
+    measured: footprint (map); photos (Chris's landmark photo set, 2026-12-08), small white-painted cottage (not bare stone), slate roof, white end chimneys, low stone wall at the road; front garden used as a spectator area in race weeks
+    estimated: windows
 
   - name: Barregarrow Chapel
     building: Barregarrow Chapel
@@ -163,10 +179,11 @@ landmarks:
   - name: The Mitre, Kirk Michael
     building: The Mitre
     model: inn
-    model_opts: {benches: 3}
-    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, sign_look: sign_red}
-    measured: footprint (map)
-    estimated: colours, sign
+    model_opts: {storeys: 2, benches: 6, dormers: 1, frame: frame_white, trim: trim_black, chimneys: 2, chimney_look: chimney_render,
+                 wall_text: {text: "THE MITRE", at: front, along: 0.6, z: 2.7, h: 0.5, ink: trim_black}}
+    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_magnolia, roof: slate_grey, sign_look: trim_black, storeys: 2}
+    measured: footprint (map); photos (Chris's landmark photo set, 2026-12-08), pale grey-cream render, two storeys, slate roof with a dormer, white stacks, THE MITRE in large black letters between the floors, beer garden behind a low stone wall
+    estimated: window count
 
   - name: Kirk Michael Parish Church
     building: St Michael & All Angels (Michael Parish Church)
@@ -191,10 +208,11 @@ landmarks:
     building: The Raven
     model: inn
     model_opts: {storeys: 2, benches: 6, bench_out_m: 2.5, chimneys: 2, chimney_size: [1.1, 2.0], chimney_h: 1.6, pots: 3,
-                 frame: frame_white, trim: trim_black, window_style: sash_white,
-                 gable_sign: {at: approach, look: null, rows: ["THE", "RAVEN"]}}
-    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, sign_look: trim_black, storeys: 2}
-    measured: footprint (map); white two-storey, big white gable chimneys, THE RAVEN painted in black on the gable facing the bridge, outdoor seating (road-car film; CAMRA)
+                 frame: frame_white, trim: trim_black, window_style: sash_white, chimney_look: chimney_render,
+                 wall_text: {text: "THE RAVEN", at: front, along: 0.5, z: 2.7, h: 0.55, ink: trim_black},
+                 gable_sign: {at: approach, look: sign_cream, full: true, rows: [" "]}}
+    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: pebbledash_grey, roof: slate_grey, sign_look: trim_black, storeys: 2}
+    measured: footprint (map); photos (Chris's landmark photo set, 2026-12-08), light grey render, two storeys, THE RAVEN in black on the front, cream-painted gable with two big chimneys, hanging sign, outdoor seating (CAMRA, road-car film)
     estimated: window count; formerly the Ballaugh Railway Hotel
 
   - name: Sulby Glen Hotel
@@ -220,18 +238,22 @@ landmarks:
   - name: Ginger Hall
     building: Ginger Hall Hotel
     model: inn
-    model_opts: {storeys: 2, benches: 3, chimneys: 2, frame: trim_black, trim: trim_black, window_style: sash_black, porch: true}
-    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_dark, sign_look: trim_black, pitch_deg: 45}
-    measured: footprint (map); white two-storey with black window frames and a steep gable, dark stone wing beside it (road-car film); repainted white (CAMRA)
-    estimated: porch, window count
+    model_opts: {storeys: 2, benches: 3, chimneys: 1, chimney_size: [1.2, 1.6], chimney_h: 1.6, frame: frame_white, trim: trim_black,
+                 plinth: trim_black, window_style: sash_white, porch: false,
+                 bands: [{z: 2.7, h: 0.25, look: trim_black}],
+                 wall_text: {text: "GINGER HALL HOTEL", z: 3.05, h: 0.4, ink: trim_black, min_facing: 0.25}}
+    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_dark, roof_shape: hipped, pitch_deg: 28, sign_look: trim_black}
+    measured: footprint (map); photos (Chris's landmark photo set, 2026-12-08), white render with black plinth and black bands, hipped slate roof, one big stack, GINGER HALL HOTEL in black on both street faces (older paint was peach); dark stone wing beside it (road-car film)
+    estimated: arched ground-floor windows drawn square
 
   - name: The Central, Parliament Square
     building: The Central
     model: inn
-    model_opts: {storeys: 3, benches: 0, chimneys: 2, window_style: sash_white, window_pitch_m: 2.2}
-    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_cream, roof: slate_grey, sign_look: sign_blue, storeys: 3}
-    measured: footprint (map); Georgian, built c.1797 as the High Bailiff's house, listed (published)
-    estimated: colours, window count
+    model_opts: {storeys: 3, benches: 0, chimneys: 2, window_style: sash_white, window_pitch_m: 2.2, plinth: trim_black,
+                 wall_text: {text: "THE CENTRAL", at: front, along: 0.3, z: 2.65, h: 0.32, ink: sign_cream, panel: trim_black}}
+    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, sign_look: trim_black, storeys: 3}
+    measured: footprint (map); Georgian, built c.1797 as the High Bailiff's house, listed (published); photos (Chris's landmark photo set, 2026-12-08), white render, three storeys, white stacks, black fascia with the name over the ground floor
+    estimated: window count
 
   - name: The Swan, Parliament Square
     building: The Swan
@@ -305,9 +327,9 @@ landmarks:
     building: Bungalow Station
     model: station
     model_opts: {veranda_m: 2.2, sign_look: sign_blue}
-    style: {kind: shop, wall: cladding_cream, roof: slate_grey, storeys: 1, shopfront: false, sign_look: sign_blue, windows: false, door: false}
-    measured: footprint (map); tram station building (film)
-    estimated: colours
+    style: {kind: shop, wall: stone_manx, roof: slate_dark, pitch_deg: 45, storeys: 1, shopfront: false, sign_look: sign_blue, windows: false, door: false}
+    measured: footprint (map); photos (Chris's landmark photo set, 2026-12-08), grey stone walls under a steep slate roof
+    estimated: veranda
 
   - name: Victory Cafe
     building: Victory Cafe
@@ -341,11 +363,28 @@ landmarks:
   - name: Creg-ny-Baa
     building: Creg-ny-baa
     model: inn
-    model_opts: {dormers: 2, benches: 6, porch: true, trim: trim_black, frame: frame_white, chimneys: 2, chimney_size: [0.9, 1.2],
-                 gable_sign: {at: both, look: null, rows: ["CREG-NY-BAA", "XXX XXXXXXXXXX"]}}
+    model_opts: {storeys: 2, dormers: 0, benches: 6, porch: false, trim: trim_black, frame: frame_white, chimneys: 2, chimney_size: [0.9, 1.2],
+                 balcony: {along: [0.08, 0.92], depth: 3.2, z: 3.1, deck: render_cream, rail: frame_white},
+                 gable_sign: {at: both, look: null, rows: ["CREG-NY-BAA", "THE DINING ROOM"], rows_second: ["CREG-NY-BAA", "THE RESTAURANT"]}}
     style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_cream, roof: slate_grey, sign_look: trim_black, storeys: 2}
-    measured: footprint (map); cream-painted two-storey inn, the name painted on both road-facing gables, glazed bar front between them, chimneys on the gables (road-car film); built c.1885 as the Keppel Gate Inn (published)
-    estimated: height, window count, second sign line
+    measured: footprint (map); photos (Chris's landmark photo set, 2026-12-08), cream render, two storeys, a full-width first-floor balcony with white railings over the glazed bar front, CREG-NY-BAA with THE DINING ROOM / THE RESTAURANT on the gables, chimneys on the gables; built c.1885 as the Keppel Gate Inn (published)
+    estimated: which gable carries which second line, balcony depth
+
+  - name: Race box, Creg-ny-Baa
+    type: cabin
+    station_ref: 55405
+    side: L
+    beyond_edge_m: 7.0
+    w: 6.0
+    d: 5.0
+    floors: 2
+    glazed_floors: 1
+    look: render_cream
+    roof_look: metal_green
+    roof_overhang_m: 0.6
+    roof_h: 0.45
+    measured: photos (Chris's landmark photo set, 2026-12-08), two-storey box on the outside of the bend just before the pub, cream base, glazed all round upstairs, green roof with a deep overhang
+    estimated: size and exact station (+-20 m)
 
   - name: Hillberry grandstand
     type: stand
