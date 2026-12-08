@@ -3,7 +3,7 @@
 `pipeline/signs.py` places them, `pipeline/sign_faces.py` draws them. Knobs: `config/signs.yaml`.
 Hand additions: `data/signs_manual.csv` (stations on the first trace, like the film log). Every sign
 the build places is in `build/lap/signs.csv` (station, side, which traffic it faces, TSRGD diagram,
-size, text, basis) and every side road that meets the course in `build/lap/junctions.csv`.
+size, text, basis) and every side road that meets the course in `build/lap/sign_junctions.csv`.
 
 ## The faces
 

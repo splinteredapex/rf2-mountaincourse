@@ -729,7 +729,7 @@ class Signs:
             for what, i, side, d_, basis, text, _ in self.log_extra:
                 wr.writerow([f"{self.sc.st[i]:.0f}", f"{self.s_map[i]:.0f}", "L" if side > 0 else "R", "", what, "", "", "", text, basis])
         juncs = getattr(self, "junction_list", [])
-        with (self.out / "junctions.csv").open("w", newline="") as f:
+        with (self.out / "sign_junctions.csv").open("w", newline="") as f:
             wr = csv.writer(f)
             wr.writerow(["station_m", "map_station_m", "side", "class", "name", "manx_name", "route"])
             for j in juncs:
