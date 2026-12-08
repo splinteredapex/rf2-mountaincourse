@@ -90,7 +90,8 @@ def main():
             if os.path.exists(target):
                 os.remove(target)
             files = os.path.join(folder, "*.*")
-            tdf = [os.path.join(venue, VENUE + ".tdf")] if folder == layout else []
+            tdf = ([os.path.join(venue, VENUE + ".tdf")]
+                   + [os.path.join(venue, f) for f in os.listdir(venue) if f.lower().endswith(".dds")]) if folder == layout else []
             run([mgr, "-q", f"-m{target}", files] + tdf)
             print(f"{name}: {os.path.getsize(target) / 2**20:.0f} MiB")
 

@@ -311,11 +311,11 @@ prediction from the build's own geometry, and it says so.
 | --- | --- |
 | Graphics card | AMD Radeon RX 7900 XTX (driver 32.0.32029.2010); CPU Ryzen 7 9800X3D; 31 GB RAM |
 | Screens | **Three 2560 x 1440 at 165 Hz** side by side (7680 x 1440 in all), so a real triple-screen test is possible here |
-| ModDev now | One screen: `VideoResW=2560`, `VideoResH=1440`, MSAA 1, no FXAA, `Track Detail` 2, `Shadows` 3, `Shadow Blur` 2, `Texture Detail` 3, `Vertical FOV Degrees` 9 (default) |
+| ModDev before | One screen: `VideoResW=2560`, `VideoResH=1440`, MSAA 1, no FXAA, `Track Detail` 2, `Shadows` 3, `Shadow Blur` 2, `Texture Detail` 3, `Vertical FOV Degrees` 9 (default) |
+| ModDev now (set for the fps test) | Triple screens copied from the main game's own set-up: `VideoResW=7680`, `VideoResH=1440`, `CustomVidRes=(7680, 1440)`, borderless window (`WindowedMode=1`), 165 Hz, MSAA 4. `ViewParams`, `LeftView` and `RightView` are `(0.597, 0.341, 0.690, 48.000, 0.007)`: screen 0.597 x 0.341 m, eye 0.69 m, side angle 48 degrees, bezel 7 mm |
+| Graphics, from the main game's `player.JSON` | `Track Detail` 3 (Full), `Shadows` 2, `Environment Reflections` 1, `Road Reflections` 1, `Opponent Detail` 3, `Rain FX Quality` 2, `Special FX` 1, `Texture Filter` 5, `Vertical FOV Degrees` 28, `Live TV Displays` 0, `Rearview Driving` 2, `Rearview Cull` false, `Virtual Rearview In Cockpit` true. HUD, seat and steering-wheel settings were left as they were |
 
-For the fps test: set `VideoResW=7680`, keep `VideoResH=1440`, and set `ViewParams`/`LeftView`/`RightView`
-in `ModDev\UserData\Config_DX11.ini` to the real screen width, eye distance and side angle. Then set
-`Track Detail` 3 (Full) in the game. ModDev's settings were not changed in this run.
+The ModDev files from before are kept as `Config_DX11.ini.bak-run11` and `player\player.JSON.bak-run11`.
 
 ### Step 4: our layout files against the stock Studio-397 ones
 
@@ -559,13 +559,25 @@ rubber and a wet sheen, the road GMTs need:
 
 That is an export change (`windows/export_gmt.py` plus a material JSON), not a config one.
 
-**O, `.rfcmp`.** Not built. MAS2 has no command line, and `ModMgr.exe -?` opens its window instead of
-printing help. The parts are ready:
-- name, version, author and description in `build/lap/packaging/package.txt`;
-- the 256 px icon, `packaging/icon.png`;
-- `CREDITS.txt` in the layout folder.
+**O, `.rfcmp`.** The MAS files are built; the `.rfcmp` is not.
+- `python windows/build_mod.py --skip-gmt --mas` made three MAS files in `out/mas`:
+  `SnaefellMountain_GMT.mas` (551 MiB, the 6,313 GMTs named in the `.scn`),
+  `SnaefellMountain_MAPS.mas` (48 MiB) and `SnaefellMountain_Lap.mas` (1 MiB). The layout MAS holds
+  the layout files, `CREDITS.txt`, the new images, the `.tdf` and, after a change to `build_mod.py`, `SnaefellMountainIcon.dds`.
+- Before that, the 1,595 old GMTs in `out/` that the `.scn` does not name were deleted, so they are
+  not in the MAS. The copy in ModDev still has them.
+- `ModMgr.exe` does have a command-line build, `-b[DatFile] [index]`, which builds a component from
+  MAS2's package file (`cmpinfo.dat`: `[Component]`/`[Package]` blocks with `BaseVersion`,
+  `CurLocation`, `NumLocations`, `Location`, `NumMASFiles`, `MASFile`, `IconFile`, `SmallIconFile`).
+  It was tried with two layouts of that file and indices 0 and 1. Each time it exited with code 0
+  and wrote nothing. ModMgr prints nothing to a console, not even for `-h`, so the reason can't be
+  seen. A `cmpinfo.dat` that MAS2 itself saves would show the exact layout, and after that `-b`
+  could be scripted.
+- Values for the MAS2 form: name, version, author and description from
+  `build/lap/packaging/package.txt`, the icon `packaging/icon.png`, type Location, and the three MAS
+  files above. Installed track manifests on this PC use `Type=1`, `Origin=0`, `Category=0`.
 
-They have to be entered in MAS2 by hand. One thing to correct: `CREDITS.txt` still says "Adverts:
+One thing to correct: `CREDITS.txt` still says "Adverts:
 Fictional brands made for this project". Since 8 Dec the boards carry partner brands, so that line
 in `pipeline/package_files.py` needs rewording in the cloud build.
 
