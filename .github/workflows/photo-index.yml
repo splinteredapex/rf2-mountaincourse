@@ -1,0 +1,45 @@
+name: Photo index
+
+# Builds photos/photo_index.csv (geolocated, openly licensed photos along the course) and downloads
+# the images. Runs here because the photo libraries are not reachable from the cloud sessions.
+# Optional repository secrets: GEOGRAPH_KEY, MAPILLARY_TOKEN, FLICKR_KEY (each adds a source).
+on:
+  push:
+    paths:
+      - "pipeline/fetch_photos.py"
+      - ".github/workflows/photo-index.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: photo-index
+  cancel-in-progress: true
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy pyproj
+      - name: Fetch photo index and images
+        env:
+          GEOGRAPH_KEY: ${{ secrets.GEOGRAPH_KEY }}
+          MAPILLARY_TOKEN: ${{ secrets.MAPILLARY_TOKEN }}
+          FLICKR_KEY: ${{ secrets.FLICKR_KEY }}
+        run: python pipeline/fetch_photos.py --out photos --corridor 250 --download
+      - uses: actions/upload-artifact@v4
+        with:
+          name: photo-index
+          path: |
+            photos/photo_index.csv
+            photos/status.json
+            photos/raw/
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        with:
+          name: photo-images
+          path: photos/img/
+          retention-days: 30
