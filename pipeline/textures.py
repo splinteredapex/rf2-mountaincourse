@@ -355,6 +355,27 @@ def doors(tex, put, w=256, h=512):
             "specular": [0.6] * 3, "specular_power": 40}
 
 
+def mist(tex, put, length_m=800.0):
+    """Hill fog (pipeline/horizon.py, Mist_*): a see-through sheet, clear at the bottom of the map (the
+    cloud base) and thickening upwards, with soft patches along it. Alpha is the opacity of ONE shell;
+    several are stacked. Needs alpha blending in the exporter (kind "blend"), which is not yet proven."""
+    W, H = 1024, 128
+    rng = np.random.default_rng(23)
+    n = texgen.noise((1, W), (length_m, 1.0), rng, f_lo=1.0, f_hi=10, beta=1.6)[0]
+    n = (n - n.min()) / max(np.ptp(n), 1e-9)
+    up = np.linspace(1.0, 0.0, H)[:, None]                                # row 0 is v = 1 (well inside the cloud)
+    edge = 0.15 + 0.35 * n[None, :]                                       # where the base sits wanders along the hill
+    a = np.clip((up - edge * 0.6) / 0.5, 0, 1) ** 1.5 * (0.32 + 0.10 * n[None, :])
+    a[-2:] = 0
+    rgb = np.ones((H, W, 3)) * np.array([232, 236, 240]) / 255.0
+    put("mist.dds", np.dstack([rgb, a]), coverage=False)
+    put("s_mist.dds", np.zeros((4, 4, 3)), reflect=0.0)
+    return {"shader": SHADERS["bump"], "kind": "blend", "detail": "hill fog", "source": "procedural",
+            "slots": {"sBase": "mist.dds", "sSpec": "s_mist.dds", "sBump": "flat_nm.dds"},
+            "uv": {k: [1 / length_m, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+            "specular": [0.0] * 3, "specular_power": 1}
+
+
 def hedge_edge(tex, put, length_m=4.0, height_m=0.65):
     """Leafy top fringe of a hedge as a cut-out strip, seamless along its length: solid foliage in the lower
     half (it overlaps the hedge's top), an irregular crown of sprigs above, a few taller shoots."""
@@ -457,7 +478,7 @@ def build(section="lap", use_photo=False, only=None, preview=False):
     reflect_default = float(S.get("reflect_default", 0.0))
     reflect_on = bool(S.get("reflect_alpha", True))
 
-    def put(fname, rgb, normal=False, reflect=None):
+    def put(fname, rgb, normal=False, reflect=None, coverage=True):
         if only and not any(o in fname for o in only):
             return
         if reflect_on and not normal and rgb.shape[2] == 3:
@@ -465,7 +486,7 @@ def build(section="lap", use_photo=False, only=None, preview=False):
             rgb = np.dstack([rgb, np.full(rgb.shape[:2], r_)])
             sizes[fname] = write_dds(tex / fname, rgb, normal, coverage=False)
             return
-        sizes[fname] = write_dds(tex / fname, rgb, normal)
+        sizes[fname] = write_dds(tex / fname, rgb, normal, coverage=coverage)
 
     put("flat_spec.dds", np.zeros((4, 4, 3)))
     put("flat_nm.dds", np.broadcast_to([0.5, 0.5, 1.0], (4, 4, 3)).copy(), normal=True)
@@ -502,6 +523,9 @@ def build(section="lap", use_photo=False, only=None, preview=False):
         if name in ("veg_crowns", "veg_clusters", "veg_shrubs"):
             if "veg_crowns" not in entries:
                 entries.update(tree_atlases(tex, put))
+            continue
+        if name == "mist":
+            entries[name] = mist(tex, put)
             continue
         if name == "hedge_edge":
             put("s_leaf.dds", np.full((64, 64, 3), 0.12))
@@ -600,7 +624,7 @@ def build(section="lap", use_photo=False, only=None, preview=False):
 def contact_sheet(tex, entries, details, cell=256):
     """Each material as the game would show a 4 m x 4 m patch (base x grain), for a quick look."""
     from PIL import ImageDraw
-    items = [(n, e) for n, e in entries.items() if e["kind"] in ("two_stage", "bump", "cutout")]
+    items = [(n, e) for n, e in entries.items() if e["kind"] in ("two_stage", "bump", "cutout", "blend")]
     cols = 8
     rows = (len(items) + cols - 1) // cols
     sheet = Image.new("RGB", (cols * cell, rows * (cell + 16)), (30, 30, 30))

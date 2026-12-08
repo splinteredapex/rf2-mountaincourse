@@ -340,6 +340,47 @@ def main(section="lap", config=None):
             out.add(f"FarBuildings_{n_t:03d}{tag}", m, vv, np.array(u), np.array(f), np.array(cc))
     stats["far_buildings"] = n_b
 
+    # ------------------------------------------------------------------ hill fog on the tops (config: mist)
+    # The game has no local fog, so the cloud sitting on the Mountain is drawn: a few see-through shells
+    # that follow the ground above mist.base_m, each a little higher off it, thin at the cloud base and
+    # adding up to white towards the summits. Nothing is placed over or near the road (mist.clear_road_m),
+    # so the car never drives through a sheet. Where the cloud sits is an estimate (a common hill-fog day).
+    mc = {"enabled": True, "base_m": 470.0, "fade_m": 70.0, "layers": 5, "lift_m": 6.0, "layer_gap_m": 12.0, "cell_m": 100.0,
+          "clear_road_m": 150.0, "tile_m": 5000.0, **(cfg.get("mist") or {})}
+    if mc["enabled"]:
+        hm = float(mc["cell_m"])
+        mxs = np.arange(np.floor((cl[:, 0].min() - 8000) / hm) * hm, cl[:, 0].max() + 8000 + hm, hm)
+        mys = np.arange(np.floor((cl[:, 1].min() - 8000) / hm) * hm, cl[:, 1].max() + 8000 + hm, hm)
+        MX, MY = np.meshgrid(mxs, mys, indexing="ij")
+        MZ = ground(MX.ravel(), MY.ravel()).reshape(MX.shape)
+        MD = dist(MX, MY)
+        mi, mj = np.meshgrid(np.arange(len(mxs) - 1), np.arange(len(mys) - 1), indexing="ij")
+        mcorn = [(mi, mj), (mi + 1, mj), (mi + 1, mj + 1), (mi, mj + 1)]
+        mnode = lambda p: p[0] * len(mys) + p[1]      # noqa: E731
+        mquads = np.stack([mnode(p) for p in mcorn], axis=-1)
+        zmax = np.max([MZ[p] for p in mcorn], axis=0)
+        dmin = np.min([MD[p] for p in mcorn], axis=0)
+        mte = np.floor((MX[:-1, :-1] + hm / 2) / mc["tile_m"]).astype(int)
+        mtn = np.floor((MY[:-1, :-1] + hm / 2) / mc["tile_m"]).astype(int)
+        n_m, cells = 0, 0
+        for k in range(int(mc["layers"])):
+            base_k = float(mc["base_m"]) + 4.0 * k                   # higher shells start a little higher up
+            on = (zmax > base_k) & (dmin > float(mc["clear_road_m"]))
+            if not on.any():
+                continue
+            lift = float(mc["lift_m"]) + float(mc["layer_gap_m"]) * k
+            Vm = np.c_[MX.ravel() - e0, MY.ravel() - n0, MZ.ravel() + lift - z0]
+            # u: metres across the hill (the texture's noise); v: 0 at the cloud base, 1 at fade_m above it
+            UVm = np.c_[(MX.ravel() * 0.8 + MY.ravel() * 0.6) + 137.0 * k,
+                        np.clip((MZ.ravel() - base_k) / float(mc["fade_m"]), 0.03, 0.97)]
+            for a, b in sorted(set(zip(mte[on], mtn[on]))):
+                n_m += 1
+                out.add(f"Mist_{n_m:03d}", "mist", Vm, UVm, mquads[on & (mte == a) & (mtn == b)])
+            cells += int(on.sum())
+        stats["mist_cells"] = cells
+        stats["mist_km2"] = round(float(((zmax > mc["base_m"]) & (dmin > mc["clear_road_m"])).sum() * hm * hm / 1e6), 1)
+        stats["mist_objects"] = n_m
+
     n_obj, tris = out.write(out_dir / "scenery_horizon.obj")
     stats.update(objects=n_obj, triangles=tris)
     (out_dir / "horizon_info.yaml").write_text(yaml.safe_dump(stats, sort_keys=False))

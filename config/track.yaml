@@ -149,7 +149,7 @@ performance:
   # Track detail setting (Low / Medium / High / Full in the game) at which a kind first appears.
   # Only things the car cannot hit, so the setting never changes the driving.
   detail: {TreesNear: full, Shrubs: high, Rail: high, Furniture: medium, Water: medium, FarHedges: high, FarBuildings: medium,
-           Wires: high, TreesFar: high, Spectators: medium}
+           Wires: high, TreesFar: high, Spectators: medium, Mist: medium}
   default_m: 1500
   draw_m:
     RoadPaint: 350
@@ -177,12 +177,29 @@ performance:
     FarWoods: 3000                 # distant woodland canopy
     Horizon: 14000                 # the rest of the island; the far clip plane is 13 km
     Sea: 100000
+    Mist: 14000                    # hill fog on the tops (pipeline/horizon.py)
 
 collision:
   # Only what the car can reach is given collision, to keep the game's collision cache (.cbash) and the
   # load time down. rf2_files.py prints the collision triangle count and the expected cache size.
   terrain: false                   # the far ground beyond the 32 m verge strip: no collision, the car cannot get there past the walls
   solid_reach_m: 12                # walls, hedges, buildings, bridges and race-day kit wholly further than this from the road edge: none
+  # v13: separate collision meshes, never drawn (CollVerge* from build_track.py, CollSolid* from
+  # collision.py). The drawn verges, walls, hedges, buildings and race-day kit then carry no collision.
+  # The road itself is untouched: the car drives on the drawn road mesh.
+  mesh: true                       # false: back to v12 (the drawn objects collide); rebuild with build_track.py and collision.py
+  verge_tol_m: 0.02                # collision verge follows the drawn verge to within this, out to verge_inner_m from the road edge
+  verge_far_tol_m: 0.10            # and to within this further out
+  verge_inner_m: 2.0
+  verge_span_m: 12                 # longest collision face along the road near the edge, and further out
+  verge_far_span_m: 30
+  solid_tol_m: 0.12                # outline of walls, hedges, buildings, barriers: simplified to within this
+  solid_close_m: 0.25              # gaps narrower than twice this are closed (barrier bars, panel joints)
+  solid_segment_m: 25              # longest collision wall face (it follows the ground between its ends)
+  solid_lid_below_m: 1.6           # things lower than this get a top (a car can land on them); taller ones do not
+
+mist:
+  draw: true                       # false: leave the hill fog (Mist_*) out of the .scn; then run rf2_files.py. Shape: config/course.yaml mist
 
 markings:
   # Road paint (pipeline/markings.py). Where each marking is comes from data/road_markings.csv (seen in

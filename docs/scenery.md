@@ -232,3 +232,22 @@ building footprints (OpenStreetMap). Estimated: building heights without a mappe
 shapes, all colours, and the moorland line. The far clip plane in the `.scn` is 13 km, so the far
 south of the island is not drawn from the Mountain; raise `ClipPlanes` only if the game's depth
 precision allows it (to check on Windows).
+
+## v13: hill fog on the Mountain (`pipeline/horizon.py`, `Mist_*`)
+
+The game has no local fog, and time of day and weather are the player's choice, so the mist is drawn:
+five see-through shells that follow the ground above the cloud base (`mist.base_m`, 470 m; the road
+tops out at 422 m), each a little further off the ground, thin at the base and adding up to white on
+the summits. Snaefell, Beinn-y-Phott, Clagh Ouyr and North Barrule lose their tops in cloud, as on
+many days. No sheet comes within `mist.clear_road_m` (150 m) of the road, so the car never passes
+through one, and it does not shorten visibility along the road.
+
+- Shape: `mist` in `config/course.yaml`. On/off without a rebuild: `mist.draw` in `config/track.yaml`,
+  then `python pipeline/rf2_files.py lap`.
+- Estimated: all of it (where the cloud sits, its density). Shown from Medium detail up.
+- **Not proven:** the material needs alpha blending, which the exporter has not done before
+  (`windows/export_gmt.py`, `blend()`: it tries the likely add-on property names and prints which took,
+  or lists the related properties if none did). If the fog exports opaque, fix the name there or switch
+  `mist.draw` off. Also to judge: draw order against trees and the sky, and whether the cloud
+  reflection term (colour-map alpha) tints it.
+

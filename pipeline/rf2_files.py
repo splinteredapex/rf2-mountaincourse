@@ -267,11 +267,11 @@ def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, b
     te, tn = np.gradient(cl[:, 1])[::step], np.gradient(cl[:, 2])[::step]
     nr = np.hypot(te, tn)
     te, tn = te / nr, tn / nr
-    kinds = sorted({r["name"].split("_")[0] for r in rows if r["kind"] not in ("gate", "light")})
+    kinds = sorted({r["name"].split("_")[0] for r in rows if r["kind"] not in ("gate", "light", "coll")})
     tri = np.zeros((len(pts), len(kinds)))
     obj = np.zeros((len(pts), len(kinds)))
     for r in rows:
-        if r["kind"] in ("gate", "light"):
+        if r["kind"] in ("gate", "light", "coll"):
             continue
         kd = r["name"].split("_")[0]
         de, dn = r["east"] - pts[:, 1], r["north"] - pts[:, 2]
@@ -322,6 +322,10 @@ def reach(rows, out: Path):
 
 def flags(name: str):
     kind = name.split("_")[0]
+    if kind.startswith("CollVerge"):        # collision meshes (build_track.py, collision.py): never drawn
+        return "coll", True, True
+    if kind == "CollSolid":
+        return "coll", True, False
     if name in GATES:
         return "gate", True, False
     if name in LIGHTS:
@@ -353,6 +357,13 @@ def main(section="lap", config=None):
     col = {"terrain": False, "solid_reach_m": 12.0, **(track.get("collision") or {})}
     paint = bool((track.get("markings") or {}).get("collide", False))
     reach(rows, out)
+    # Separate collision meshes (collision.mesh): the drawn verge of a chunk that has a CollVerge mesh,
+    # and the drawn solids listed by collision.py, are then only drawn.
+    coll_chunks = {r["name"].split("_")[1] for r in rows if r["name"].startswith("CollVerge")}
+    lst = out / "collision_replaced.csv"
+    replaced = set(lst.read_text().split()[1:]) if lst.exists() and any(r["name"].startswith("CollSolid") for r in rows) else set()
+    if not (track.get("mist") or {}).get("draw", True):       # hill fog left out of the game files
+        rows = [r for r in rows if not r["name"].startswith("Mist")]
     problems = []
     seen = set()
     for r in rows:
@@ -361,6 +372,10 @@ def main(section="lap", config=None):
         if (k0 == "Terrain" and not col["terrain"]) or (k0 == "RoadPaint" and not paint):
             r["kind"], r["collide"], r["drivable"] = "scenery_ground", False, False
         elif r["kind"] == "solid" and r["near_edge_m"] != "" and r["near_edge_m"] > float(col["solid_reach_m"]):
+            r["kind"], r["collide"] = "visual", False
+        if k0 in ("VergeL", "VergeR") and r["name"].split("_")[1] in coll_chunks:
+            r["kind"], r["collide"], r["drivable"] = "scenery_ground", False, False
+        elif r["name"] in replaced:
             r["kind"], r["collide"] = "visual", False
         if r["triangles"] > MAX_TRIS:
             problems.append(f"{r['name']}: {r['triangles']} triangles (limit {MAX_TRIS}); the Windows stage must split it")
@@ -406,6 +421,8 @@ def main(section="lap", config=None):
         if r["kind"] == "gate":
             lines.append(f"Instance={n}\n{{\n  Render=False Change=False VisGroups=(32)\n"
                          f"  MeshFile={gmt} CollTarget=True HATTarget=False\n  Response=VEHICLE,TIMING\n}}\n")
+        elif r["kind"] == "coll":
+            lines.append(f"Instance={n}\n{{\n  Render=False\n  MeshFile={gmt} CollTarget=True HATTarget={hat}\n}}\n")
         elif r["kind"] == "light":
             lines.append(f"Instance={n}\n{{\n  MeshFile={gmt} CollTarget=False HATTarget=False\n}}\n")
         elif r["kind"] == "scenery_ground" and r["name"].startswith("RoadPaint"):

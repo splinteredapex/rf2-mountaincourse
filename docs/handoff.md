@@ -50,6 +50,12 @@ view 685,000 triangles / 1,075 objects at 2.0 km (Full), AI lap 19:16.
 Open for v13: `wp_wpse` on the pit lane; Hailwood's Height about 4 m high; Glen Tramman shape;
 a low-detail collision mesh if the cache is still too slow to build.
 
+v13, built on this branch but not yet in a zip (waits for Run 12):
+- [x] Separate collision meshes (`docs/performance.md`, last section): 1.03 M collision triangles
+  (v12: 2.04 M), predicted `.cbash` 62 MB. Road untouched. `collision.mesh: false` undoes it.
+- [x] Hill fog on the Mountain tops (`docs/scenery.md`, last section). Needs alpha blending in
+  `windows/export_gmt.py` `blend()`, which is a guess until the Windows run sees its printout.
+
 Already done by the cloud since Run 11: VisGroups in the stock pattern; credits wording.
 
 ## For the Windows test (next: Run 12)
