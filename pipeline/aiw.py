@@ -395,7 +395,9 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
 
     def score(station):
         d = float(np.mod(station, lap))
-        return (0 if d < splits[0] else 1 if d < splits[1] else 2), d
+        if d < 1e-3:        # on the line: stock files score it as the last sector at the full lap length,
+            return 2, lap   # e.g. LochDrummond_Long wp 0 = (2,3274.210). Ours wrote (0,0.000) and the game put
+        return (0 if d < splits[0] else 1 if d < splits[1] else 2), d   # the grid at ld -2..0 m (Run 14)
 
     # the paths: the racing line, one either side of it that stays inside the road, and BLOCK
     side_w = np.minimum(ai.get("side_paths_m", 1.5), wH / 2)

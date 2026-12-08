@@ -1,13 +1,15 @@
 # Handoff between the cloud build and the Windows test
 
-## Windows session (owner from 8 Dec), last updated 8 Dec 2026 evening
+## Windows session (owner from 8 Dec), last updated 8 Dec 2026, 19:10
 
-- Builds are now made on this PC (`docs/handoff.md` rebuild chain works on Windows, Python 3.12).
-  Current: **v14** in `build/lap`, exported into ModDev. What changed and the numbers:
-  `docs/windows-findings.md`, "Run 13 / v14".
-- Race start: hypothesis 1 below is ruled out (stock files have `wp_pitlane=(1)` everywhere too).
-  `windows/race_test.py` runs a race through the game's own REST service and logs phase and lights;
-  it needs one click on Steam's launch prompt. Next: the stock-track control, then our track.
+- Current build: **v14**, in ModDev (with the wp 0 score fix and ambient wavs in `Sounds\Ambient`).
+- Race start (Run 14 in `docs/windows-findings.md`): stock control starts; ours reaches green but no AI
+  moves (retired at 30 s). Grid line-up at -2..0 m is the lead. Next: what the screen shows on the grid,
+  then `race_test.py --track Snaefell --aiw build/lap/aiw_variants/<file>` one variant at a time.
+- Realism: game-against-film loop agreed. Next session: start `capture_lap.ps1 -Name run14` and
+  `rf2_state.py`, Chris drives (HDR off), then `lap_sheets.py --capture out/capture/run14_*`.
+  First target: the green road (textures are grey, so shading or material).
+- Waiting on Chris: the rigs' GPU and VRAM from The Sim Centre.
 - Read `docs/knowledge.md` before modelling.
 
 ## Cloud handover (final), 8 Dec 2026

@@ -81,6 +81,13 @@ def main():
             shutil.rmtree(dst)
         shutil.copytree(venue, dst)
         print(f"copied to {dst}")
+        # The game reads AMBIENTSOUND FILE= from ModDev\Sounds\Ambient, not the layout folder (Run 14 trace:
+        # "Could not find audio file: ...\ModDev\Sounds\Ambient\SMC_AMB_WIND.WAV"), so the loops go there too.
+        amb = os.path.join(RF2, "ModDev", "Sounds", "Ambient")
+        loops = [f for f in os.listdir(layout) if f.lower().startswith("smc_amb") and f.lower().endswith(".wav")]
+        for f in loops:
+            shutil.copy2(os.path.join(layout, f), amb)
+        print(f"{len(loops)} ambient loops copied to {amb}")
 
     if a.mas:
         mgr = os.path.join(RF2, "Bin64", "ModMgr.exe")

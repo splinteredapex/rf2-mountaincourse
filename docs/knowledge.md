@@ -96,7 +96,8 @@ keep it current (add a line when a doc, data file or finding is added).
 
 ## Open problems (detail in `docs/windows-findings.md` and `docs/handoff.md`)
 
-- Race start: never happened. Every race since Run 5 lines the field up in two lanes, shows no lights,
+- Race start (Run 14: stock control starts; ours reaches green with the player in the car, AI never move; grid
+  line-up at -2..0 m; wp 0 score ruled out): never happened. Every race since Run 5 lines the field up in two lanes, shows no lights,
   and retires every AI after 30 s standing still (latest: Run 12, 8 Dec 14:54). Tried: path speeds,
   autogengridf -1, BLOCK path, stretch 20, lane spacing 4.5, SafetyCarAvailable 0, StartLight gantry,
   .aiw keys like working files. Cloud's ranked guesses are in `docs/handoff.md`
@@ -109,6 +110,7 @@ keep it current (add a line when a doc, data file or finding is added).
 - Realism from the Run 12 stills (v14 addressed hedges, bale blocks, plain buildings, trunks, stone
   size, stretched banks, faceted hills, moor, centre crack; not yet seen in the game): hedges as tall boxes, bale blocks, plain buildings, post-like trunks
   in rows, large stone texture, stretched banks, faceted far hills, gravel-looking moor, centre crack.
+- Look: green tarmac with grey textures (shading, not texture); comparison loop with the films agreed (Run 14).
 - Real Road on meshes (Deform + L2IBLROAD), `.rfcmp` by hand, `.cbash` size and load time.
 
 ## Lessons (do not repeat)

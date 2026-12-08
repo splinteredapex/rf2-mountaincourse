@@ -776,6 +776,42 @@ Also: trees with flared five-sided trunks and jittered positions, rock-face text
 2. Drive v14 with `capture_lap.ps1` and `rf2_state.py` running, then `lap_sheets.py --capture`.
 3. Load time and `.cbash` size.
 
+## Run 14 (8 Dec evening, v14, race-start tests with Chris at the PC)
+
+### Race start
+- **Control passed**: Loch Drummond Long, 5 AI, same ModDev and `player.JSON`: grid walk, countdown, 5 red
+  lights, green at 11.6 s, AI drive off. Grid lap distances -10, -17, -24, -32, -39, -47 m (7 m stagger).
+  So ModDev is fine; the fault is in our track.
+- **Snaefell (v14) reaches green now**: grid walk, countdown, 1 light, green, but **no AI moves** and all
+  are retired at 30 s ("exceeded stationary time"), as in every run since Run 5. The countdown only starts
+  once the player is in the car (`/rest/garage/drive`); earlier runs may never have got that far.
+- Steward line-up on Snaefell: all six cars at lap distance **-2.4 to +0.1 m**, about 1 m apart, the
+  cars further back scored *higher*. Our `[GRID]` spots are fine in 3D (rows ~9 m, lanes 5.8 m, heading right).
+- Tried and **ruled out**: waypoint 0 scored `(2, lap length)` as stock (ours was `(0, 0.000)`).
+  Generator changed (`aiw.py score()`, kept: it matches stock), installed; line-up identical to the decimal.
+- The paths warning, `After plugin` and `lane=` lines also appear on the stock track: not a symptom.
+- Next: ask what the screen shows at the grid (cars stacked at the line, or on the grid boxes?);
+  then the `aiw_variants` one at a time (`race_test.py --aiw`), starting with grid and pit-spot ones.
+
+### Tools (all in `windows/`)
+- `race_test.py`: track id must be posted unquoted (the menu's axios sends it as a form body); closes Steam
+  first (with Steam already open the game never appears; with it closed it starts Steam itself, menu in 13 s).
+  Its "STARTED / cars that moved" verdict is wrong: it counts cars placed on the grid. To fix.
+  `quitGame` waits for the race to end; Chris closed the game by hand once.
+- `rf2_state.py`: scoring buffer is 12 + 548 + 128 x 584 bytes; asking for more gives "Access is denied".
+- `build_mod.py --moddev` now also copies `SMC_amb_*.wav` into `ModDev\Sounds\Ambient`: the game reads
+  `AMBIENTSOUND FILE=` there, not in the layout (trace: "Could not find audio file"). Releases will need
+  the same (sound files in a component the game searches). Caterham and commentary wav warnings are stock.
+- `lap_sheets.py` films-only works (`--only Ballaugh`); the Hickman frame there is off by some 100 m.
+
+### Look (Chris, 8 Dec): "the track still looks terrible", tarmac still green
+- Road colour textures are neutral grey (mean RGB ~125): the green comes from shading, material or
+  lighting, not the texture. Not yet diagnosed.
+- Agreed: a comparison loop, game against film. Claude prepares capture (`capture_lap.ps1`,
+  `rf2_state.py`), Chris drives a few minutes with HDR off, then `lap_sheets.py --capture` and analysis.
+- Budgets: Chris asked if they hold realism back; partly (1024 px macro textures, 256 MB nearly used,
+  terrain fine zone 250 m), but not the green road or box shapes. Decision: keep the budgets for now.
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.

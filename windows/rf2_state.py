@@ -21,7 +21,7 @@ from datetime import datetime
 
 NAME = "$rFactor2SMMP_Scoring$"
 SIZE = 128
-FULL = 560 + 128 * 1000      # scoring info, then up to 128 vehicle records (stride found at run time)
+FULL = 560 + 128 * 584       # rF2Scoring: 12-byte header + 548-byte info + 128 vehicles of 584 (measured; a bigger view is refused)
 VEH0 = 560                   # first vehicle record: 12-byte header + 548-byte rF2ScoringInfo
 PHASES = {0: "before session", 1: "reconnaissance laps", 2: "grid walk-through", 3: "formation lap",
           4: "start-light countdown", 5: "green flag", 6: "full-course yellow / safety car",

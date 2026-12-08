@@ -44,10 +44,14 @@ BASE = "http://localhost:5397"
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def call(method, path, body=None, timeout=10):
-    data = None if body is None else json.dumps(body).encode()
+def call(method, path, body=None, timeout=10, raw=False):
+    """raw=True sends a string body unquoted, as the menu's axios does for an id (form content type)."""
+    if raw:
+        data, ctype = str(body).encode(), "application/x-www-form-urlencoded"
+    else:
+        data, ctype = (None if body is None else json.dumps(body).encode()), "application/json"
     req = urllib.request.Request(BASE + path, data=data, method=method,
-                                 headers={"Content-Type": "application/json", "Accept": "application/json"})
+                                 headers={"Content-Type": ctype, "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         raw = r.read()
     try:
@@ -146,6 +150,13 @@ def main():
 
     try:
         if not rf2_state.running():
+            # Run 14: with Steam already open, launching Mod Mode with arguments never brings up the game.
+            # With Steam closed, the game starts Steam itself and opens. So close Steam first (Chris's OK, 8 Dec).
+            if "steam.exe" in subprocess.run(["tasklist", "/FI", "IMAGENAME eq steam.exe"],
+                                             capture_output=True, text=True).stdout.lower():
+                say("closing Steam first (the game does not start when Steam is already open)")
+                subprocess.run(["taskkill", "/F", "/IM", "steam.exe", "/T"], capture_output=True)
+                time.sleep(5)
             say("starting ModDev")
             subprocess.Popen([str(RF2 / "Bin64" / "rFactor2 Mod Mode.exe"), '+path=.\\ModDev', "+trace=3"], cwd=str(RF2))
         say("if Steam asks whether to allow the launch options, click OK (Steam asks whenever another program starts the game)")
@@ -154,7 +165,7 @@ def main():
         tr = find_track(a.track)
         tid = tr.get("id") or tr.get("signature")
         say("track:", tr.get("name"), tid)
-        call("POST", "/rest/race/track", tid)
+        call("POST", "/rest/race/track", tid, raw=True)    # RaceService-axios.js setTrack(id)
         st = call("GET", "/rest/sessions") or {}
         for k in ("SESSSET_formation", "SESSSET_Num_Opponents", "SESSSET_Race_Laps", "SESSSET_Finish_Criteria",
                   "SESSSET_pract", "SESSSET_qual", "SESSSET_practice", "SESSSET_flag_rules"):
