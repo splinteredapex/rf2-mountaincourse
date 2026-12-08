@@ -641,6 +641,14 @@ def build(section_name: str, config=None):
         shaded |= both
         shaded_m = float(shaded[core].sum() * road["station_step_m"])
 
+    # Braking zones: rubber laid down by braking (pipeline/road_age.py) - a little more grip in the dry,
+    # less in the wet. Only on otherwise plain road.
+    age_cfg = track.get("road_age") or {}
+    if age_cfg.get("enabled", True):
+        import road_age
+        rub = road_age.rubbered_mask(v_road, road["station_step_m"], age_cfg) & (road_surface == "")
+        road_surface[rub] = "tarmac_rubbered"
+
     # Curvature check: the corridor ribbon folds over itself inside bends tighter than its width.
     heading = np.unwrap(np.arctan2(tn, te))
     curv = np.abs(np.gradient(heading, st))
@@ -752,6 +760,8 @@ def build(section_name: str, config=None):
         scn.pit_side = 0 if pit_left else 1
         scn.s_map, scn.to_new, scn.work = s_map, to_new, work
         scn.markings_cfg = track.get("markings")
+        scn.road_age_cfg = track.get("road_age")
+        scn.v_road = v_road[core] if closed else v_road
         if pit and closed:
             scn.add_grandstand(track.get("grandstand"), pit["width_m"])
         scn.pavements()
