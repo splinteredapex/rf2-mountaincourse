@@ -100,13 +100,14 @@ keep it current (add a line when a doc, data file or finding is added).
   and retires every AI after 30 s standing still (latest: Run 12, 8 Dec 14:54). Tried: path speeds,
   autogengridf -1, BLOCK path, stretch 20, lane spacing 4.5, SafetyCarAvailable 0, StartLight gantry,
   .aiw keys like working files. Cloud's ranked guesses are in `docs/handoff.md`
-  (first: `wp_pitlane=1` on racing-line waypoints). Not tried: `wp_wpse` on the pit lane, removing `FormationAndStart`,
+  (the first, `wp_pitlane=1` on racing-line waypoints, is ruled out: stock files do the same). Not tried: `wp_wpse` on the pit lane, removing `FormationAndStart`,
   bisecting with `aiw_variants`, reading the live game phase (`windows/rf2_state.py`, ready), a stock
   track race in ModDev as a control.
 - "Speeding In Pitlane" on the open road; pit box warning (fixed by `box_stubs_v5_selfloop`, not yet
   the default).
 - Objects on the carriageway (Run 12 list); bumps built at 0 m (Bottom of Bray Hill, Glen Duff).
-- Realism from the Run 12 stills: hedges as tall boxes, bale blocks, plain buildings, post-like trunks
+- Realism from the Run 12 stills (v14 addressed hedges, bale blocks, plain buildings, trunks, stone
+  size, stretched banks, faceted hills, moor, centre crack; not yet seen in the game): hedges as tall boxes, bale blocks, plain buildings, post-like trunks
   in rows, large stone texture, stretched banks, faceted far hills, gravel-looking moor, centre crack.
 - Real Road on meshes (Deform + L2IBLROAD), `.rfcmp` by hand, `.cbash` size and load time.
 

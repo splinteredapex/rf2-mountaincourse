@@ -712,6 +712,70 @@ What reads well: signs now vary (triangles, give way, 40 roundels, chevrons, str
 "GLEN VINE ROAD"), telegraph poles and wires, junction mouths with arrows, the open mountain with
 wire fences and walls, the Grandstand hoardings.
 
+## Run 13 / v14 (8 Dec, Windows owns the project; built locally)
+
+### What was done without the driver
+
+- **v13 export** into ModDev: 12,728 meshes, 112 materials, 0 plain-shader / cannot-set / over-limit
+  lines, 34 min. Not yet driven.
+- **Race start, desk checks.** The cloud's first guess is ruled out: the stock Loch Drummond and
+  Joesville `.AIW` files in ModDev also set `wp_pitlane=(1)` on every waypoint. Our grid order matches
+  stock (pole nearest the line). Still differing from stock: `pitspots` 11 (stock 52), 4 paths (stock 5),
+  first waypoint score 0.0 (stock: the lap length).
+- **`windows/race_test.py`**: drives the game's own menu service (REST on localhost:5397, paths read
+  from `Bin/Bundles/*.jar`): pick track, set AI count, start, skip to the Race, get in the car, log phase
+  / lights / cars moving from shared memory, then `quitGame` for a clean exit and full trace.
+  `--aiw` swaps in a variant for one run. **The unattended launch stopped before the game window**:
+  no process, no crash event; most likely Steam's "launch with arguments" prompt, which needs a click.
+  So the control race (stock track) has still not been run.
+- **v14 build** (all generators run locally on this PC, about 15 min, then textures):
+
+| | v14 | v13 |
+| --- | --- | --- |
+| Meshes / triangles | 13,309 / 7.76 M | 12,728 / 6.72 M |
+| Worst 180-degree view, Full | 1.26 M triangles, 1,310 objects | 1.08 M, 1,281 |
+| Textures | 251 files, 199.8 MB | 243, 197 MB |
+| Collision | 1.04 M triangles, `.cbash` about 63 MB | 1.03 M, 62 MB |
+
+  A first try with the fine terrain out to 400 m put 722,000 terrain triangles in one view; 250 m
+  with the cubic elevation reading is the compromise. The object count is 9 % over the 1,200 guide
+  (v13 was 7 % over; v12 ran at 234 fps median).
+
+### v14 changes (from the Run 12 stills and the film log; all ESTIMATED unless said)
+
+1. Hedges: on a 0.7-1.3 m grassed sod bank where the stretch has sod hedges (`sod_hedges`, 522
+   hedges), tops swelling and dipping by a quarter over 20-40 m (`hedge_top_vary`), and 893 hawthorn,
+   ash and elder trees standing out of them every 20-70 m.
+2. Road: the centre joint shows on about a third of resurfacing runs, at a slightly different
+   offset each, and the cracks are fainter and rarer; the 512 m macro tile no longer repeats one crack.
+3. Moorland: greener procedural grain (moor grass, rush tussocks, dark heather); the
+   mud-and-leaves photo is off the list; `scrub` lum 82 -> 74.
+4. Terrain: elevation read with a cubic spline (`elevation.dem_order: 3`), fine 10 m grid out to
+   250 m (was 200).
+5. Houses: sills and gutters; 451 gabled porches; shop fronts on some village terraces
+   (`shop_share`: Kirk Michael, Ballaugh 0.15, Ramsey 0.3); each 4.5-6.5 m of a terrace front its own
+   paint colour.
+6. Roadside corridor UVs measured along the slope, so banks and cuttings are not stretched.
+7. Race kit in the film colours (`race_colour` in `scenery.py`): blue air fences at Braddan and Sulby
+   Bridge, white on the Mountain, red-white at Keppel Gate; white-, orange- and red-white-wrapped
+   bales where the log says so; poles padded red-white instead of the pale 1.3 m block.
+8. Junction mouths: 439 gate piers at farm and private entrances (whitewashed or stone), 224 splayed
+   stone wall returns at side roads.
+9. Railings: galvanised grey unless the log says black or white (the logged ones are white, as
+   filmed). The yellow "railings" in the Run 12 stills are the crowd barriers: yellow by decision.
+10. `windows/lap_sheets.py`: one sheet per named corner with the slow-lap and Hickman frames (from
+    the placed frame times) and our still at the same place (needs a lap captured with
+    `rf2_state.py` running). Sheets go to `out/sheets` (private).
+
+Also: trees with flared five-sided trunks and jittered positions, rock-face texture at half size.
+
+### To do with the driver
+
+1. Click OK on Steam's prompt and run `python windows/race_test.py --track Drummond` (control),
+   then `--track Snaefell`, then the variants with `--aiw build/lap/aiw_variants/<file>`.
+2. Drive v14 with `capture_lap.ps1` and `rf2_state.py` running, then `lap_sheets.py --capture`.
+3. Load time and `.cbash` size.
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.

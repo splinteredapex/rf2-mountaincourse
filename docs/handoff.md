@@ -1,5 +1,15 @@
 # Handoff between the cloud build and the Windows test
 
+## Windows session (owner from 8 Dec), last updated 8 Dec 2026 evening
+
+- Builds are now made on this PC (`docs/handoff.md` rebuild chain works on Windows, Python 3.12).
+  Current: **v14** in `build/lap`, exported into ModDev. What changed and the numbers:
+  `docs/windows-findings.md`, "Run 13 / v14".
+- Race start: hypothesis 1 below is ruled out (stock files have `wp_pitlane=(1)` everywhere too).
+  `windows/race_test.py` runs a race through the game's own REST service and logs phase and lights;
+  it needs one click on Steam's launch prompt. Next: the stock-track control, then our track.
+- Read `docs/knowledge.md` before modelling.
+
 ## Cloud handover (final), 8 Dec 2026
 
 The cloud sessions have stopped. The Windows session owns the whole project from here, including the

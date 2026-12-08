@@ -104,7 +104,7 @@ drives:                        # fusing logged runs into a road profile (pipelin
 far_terrain:
   grid_m: 30
   near_grid_m: 10              # finer ground within near_m of the road
-  near_m: 400                  # v14: was 200; Run 12 stills showed facets on the hills just beyond the hedges
+  near_m: 250                  # v14: was 200; 400 doubled the terrain in the worst view (722k triangles), the cubic DEM does the rest
   margin_m: 600
   max_distance_m: 1500         # full lap only: no terrain further than this from the road (horizon comes later)
   split_m: 1000                # full lap only: terrain is cut into objects of this length of road
