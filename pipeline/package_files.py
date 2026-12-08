@@ -103,11 +103,13 @@ def credits(fig, root):
     sc = np.dstack([sc, alpha])
     yy, xx = np.nonzero(alpha > 0.5)                       # trim the empty margin around the shield
     sc = sc[yy.min():yy.max() + 1, xx.min():xx.max() + 1]
+    yy, xx = np.nonzero(wm[:, :, 3] > 0.05)
+    wm = wm[yy.min():yy.max() + 1, xx.min():xx.max() + 1]
     aspect = 19.2 / 10.8
-    for x, head, img, h in ((0.05, "CREATED BY", wm, 0.062), (0.25, "HOSTED BY", sc, 0.10)):
+    for x, head, img, h in ((0.05, "CREATED BY", wm, 0.050), (0.28, "HOSTED BY", sc, 0.10)):
         fig.text(x, 0.305, head, color=DIM, fontsize=11, fontproperties=font("SemiBold"))
         w = h * img.shape[1] / img.shape[0] / aspect
-        a = fig.add_axes([x, 0.237 - h / 2, w, h])
+        a = fig.add_axes([x, 0.292 - h, w, h])
         a.imshow(img, interpolation="lanczos")
         a.axis("off")
 
