@@ -36,5 +36,18 @@ gaming PC run replaces them with real ones: `performance.budget` in `config/trac
 
 - Lower-detail copies of buildings and walls for the distance (they are already a few faces each).
 - Game instancing of one tree mesh many times: batching draws fewer objects than 40,000 instances would.
-- The far terrain is always drawn; it is the largest single cost in view (about 0.3 to 0.6 M triangles).
-  If the frame rate is short, thinning it is the first thing to do in the cloud build.
+
+## v12 (8 Dec 2026)
+
+New kinds and their draw distances (`performance.draw_m`): Signs 300 m, FarHedges 800 m (High and
+Full), FarBuildings 2,500 m (Medium up), FarWoods 3,000 m, Horizon 14 km, Sea always; Poles, Wires,
+TreesNear, TreesFar, BldBack, SideRoads from the dressing and junction work. The far distance is
+0.51 M triangles in 842 objects for the whole island, 10 km tiles for the ground and 1 km tiles for
+the houses, so only a few are in view.
+
+Predicted worst view at Full: 685,000 triangles and 1,075 objects at 2.0 km (Quarterbridge);
+Gooseneck 576,000 / 804; Ramsey 532,000 / 783. The object count is the tight budget (1,200). First
+things to hide if the frame rate is short: Wires, TreesNear, FarHedges, FarBuildings.
+
+Collision: 2.04 M triangles collide (v11: 3.29 M); predicted `.cbash` 123 MB by proportion to v11's
+199 MB. `config/track.yaml`, `collision`.
