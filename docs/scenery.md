@@ -158,11 +158,38 @@ landmarks are modelled on their measured footprint instead of a plain box:
 | `shelter` | Graham Memorial | open stone shelter: corner piers, low walls, solid back, pyramid slate roof, bench and plaque |
 | `cairn` | Guthrie's Memorial | stepped base, tapering stone shaft and cap, bronze plaque to the road, flagpole |
 
+Accuracy pass (2026-12-08), from the open-roads road-car film (frames at each landmark) and published notes
+(Protected Buildings Register entry for Kate's Cottage, TT Grandstand and scoreboard histories, CAMRA pub
+listings): Grandstand race-control tower red brick with white floor bands, white steel stands over a dark
+wall, timekeepers' box at the start line; Kirk Braddan's tower flat-topped (no spire); Ballacraine is a
+white Georgian house with a portico (a pub no more); Quarterbridge low and cream with the brewery name on
+the approach gable (generic strokes, no brand); The Raven and Creg-ny-Baa with their names on the gables;
+Ginger Hall black-framed; Kate's two storeys with a porch; Sarah's in stone; Graham Memorial an alpine
+gable; Guthrie's a rough cairn with an obelisk; Parliament Square's three-armed lamp; permanent footbridges
+as white steel trusses (grey on the Mountain); Bray Hill semis with two-storey bays and tiled roofs.
+
 Every stone road bridge also gets coping along its parapets and a capped pier at each end. Town buildings
 get detailed shop fronts (stall riser, mullions, pilasters, fascia, cornice), and two-storey houses on Bray
 Hill and in Ramsey get canted bay windows (`bay_share` in scenery_style.yaml; film shows Victorian bays).
 Model parts use the atlas cells, the textured wall families and the drawn windows (bld_window), so they add no materials. The shapes are general for each type; Chris's
 Mapillary photos and the Geograph index (PR 11) are the next step to correct each landmark's details.
+
+**Roadside one-offs (pipeline/street_furniture.py).** Items logged once in the films and the 2008 circuit
+guide (data/roadside_reference.csv) are modelled, not boxes: the 37 published milestones (white-painted
+stone, black top and figures), Mountain marker posts (white with red tops, intermittent rows), UK
+three-aspect signals on backboards, the green bus shelters (Snugborough, Glen Vine, Schoolhouse), the red
+and white windsock on the Mountain, marshal huts by type (green cabinet, timber hut with post board, stone
+hut, rendered box, race-week caravan), race-day marshal posts (board, flag box, bench), K6 phone box,
+pillar box, lamp posts, telegraph poles, railings (Braddan, Ginger Hall, Bedstead) and black-and-white
+painted kerbs. OSM points for signals, lamps, power poles and post boxes use the same models. CG08 walls
+(Handley's and Glen Tramman high walls, Milntown, Hillberry low wall, Quarry Bends ivy wall, Churchtown,
+Braddan church wall, Laurel Bank rock face) are drawn only where the map left the roadside empty; padded
+walls and big bales join the race-day layer. Sizes are UK/Manx standard items, ESTIMATED.
+
+**Added landmarks.** Lezayre War Memorial (Churchtown): red sandstone cross on a pillar about 6 m high,
+white marble tablets, bowed WWI soldier on the front ledge (published description, Protected Building 319;
+exact spot estimated). Hillberry grandstand: small covered stand on the outside of the corner (the
+post-war stand was replaced in 2017; side, size and colours estimated, no photo yet).
 
 **Corner notes.** `pipeline/course_notes.py lap` writes `build/lap/course_notes.md`: every named corner on
 the map with its direction, tightest radius, our AI speed and the film commentary for that stretch.

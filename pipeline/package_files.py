@@ -93,6 +93,27 @@ def draw_map(ax, E, N, Z, lw, labels=None, st=None, colour=True):
                         ha="left" if v[0] > 0 else "right", va="center", arrowprops=dict(arrowstyle="-", color="#3a4352", lw=0.6))
 
 
+def credits(fig, root):
+    """"Created By" over the SplinteredApex wordmark, "Hosted By" over The Sim Centre logo."""
+    from PIL import Image
+    wm = np.asarray(Image.open(root / "assets/hoardings/source/splinteredapex-wordmark-dark.png").convert("RGBA")) / 255.0
+    sc = np.asarray(Image.open(root / "assets/branding/the-sim-centre-logo.jpg").convert("RGB")) / 255.0
+    # the logo file has its own near-black background: fade that out so no box shows on ours
+    alpha = np.clip((sc.max(axis=2) - 0.06) / 0.10, 0, 1)
+    sc = np.dstack([sc, alpha])
+    yy, xx = np.nonzero(alpha > 0.5)                       # trim the empty margin around the shield
+    sc = sc[yy.min():yy.max() + 1, xx.min():xx.max() + 1]
+    yy, xx = np.nonzero(wm[:, :, 3] > 0.05)
+    wm = wm[yy.min():yy.max() + 1, xx.min():xx.max() + 1]
+    aspect = 19.2 / 10.8
+    for x, head, img, h in ((0.05, "CREATED BY", wm, 0.050), (0.28, "HOSTED BY", sc, 0.10)):
+        fig.text(x, 0.305, head, color=DIM, fontsize=11, fontproperties=font("SemiBold"))
+        w = h * img.shape[1] / img.shape[0] / aspect
+        a = fig.add_axes([x, 0.292 - h, w, h])
+        a.imshow(img, interpolation="lanczos")
+        a.axis("off")
+
+
 def main(section="lap"):
     root = Path(__file__).resolve().parents[1]
     out = root / "build" / section
@@ -116,12 +137,12 @@ def main(section="lap"):
     fig.text(0.05, 0.645, "ISLE OF MAN", color=ACCENT, fontsize=18, fontproperties=font("SemiBold"))
     # Published figures, the ones followers of the course know: 37.739 miles, and 1,385 ft at
     # Hailwood's Height (the build's own line is 0.1 % longer and its highest point 4 m higher).
-    hundred_ft = int(round(climb / 0.3048 / 100.0)) * 100
+    rec = pk['lap_record']
     facts = [("37\u00be miles", f"37.739 miles ({pk.get('official_km', 60.72):.2f} km) of closed public road"),
              ("1,385 ft", "highest point, Hailwood's Height (422 m)"),
-             (f"{hundred_ft:,} ft", "climbed every lap")]
+             (f"{rec['mph']:.3f} mph", f"outright lap record, {rec['rider']}, {rec['year']} ({rec['time']})")]
     for i, (big, small) in enumerate(facts):
-        y = 0.52 - i * 0.095
+        y = 0.555 - i * 0.085
         fig.text(0.05, y, big, color=INK, fontsize=34, fontproperties=font("SemiBold"))
         fig.text(0.05, y - 0.03, small, color=DIM, fontsize=13, fontproperties=font("Regular"))
     axp = fig.add_axes([0.05, 0.075, 0.90, 0.095], facecolor=BG)
@@ -135,7 +156,7 @@ def main(section="lap"):
     axp.set_ylim(0, Z.max() * 1.35)
     axp.axis("off")
     # the game draws its loading bar across the bottom 6 % of the screen: nothing goes there
-    fig.text(0.05, 0.19, "SplinteredApex   ·   Sim Centre, Union Mills", color=INK, fontsize=13, fontproperties=font("SemiBold"))
+    credits(fig, root)
     fig.text(0.95, 0.19, f"v{pk['version']}", color=DIM, fontsize=11, ha="right", fontproperties=font("Regular"))
     ax.annotate("N", (0.07, 0.20), (0.07, 0.08), xycoords="axes fraction", color=DIM, fontsize=11, ha="center", va="center",
                 fontproperties=font("SemiBold"), arrowprops=dict(arrowstyle="->", color=DIM, lw=1.2))   # north is up

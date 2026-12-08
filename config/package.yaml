@@ -7,3 +7,11 @@ description: >-
   The 60.8 km public-road lap of the Isle of Man, generated from open map, terrain and satellite
   data, riders' own GPS recordings and onboard film reference. Race-day trim: bales, air fences and
   barriers in place. Built by SplinteredApex for the Sim Centre, Union Mills.
+
+# Outright lap record of the course, shown on the loading screen (always quoted to 3 decimal places).
+# Checked 2026-12-08: not beaten at the 2024, 2025 or 2026 meetings. Update here if it falls.
+lap_record:
+  mph: 136.358
+  rider: Peter Hickman
+  year: 2023
+  time: "16:36.115"

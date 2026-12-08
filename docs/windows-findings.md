@@ -581,6 +581,40 @@ One thing to correct: `CREDITS.txt` still says "Adverts:
 Fictional brands made for this project". Since 8 Dec the boards carry partner brands, so that line
 in `pipeline/package_files.py` needs rewording in the cloud build.
 
+### In the game (8 Dec, after the export)
+
+Launched with `Bin64\rFactor2 Mod Mode.exe +path=".\ModDev" +trace=3` at 7680 x 1440, Full detail.
+The rF2 Steam update installed at 11:19, just before the first launch.
+
+| Attempt | Result |
+| --- | --- |
+| 1. Race, with AI (the log shows 9 AI cars being loaded), with the `.cam` | The bar filled in about 75 s, including the first build of the collision cache: `SnaefellMountain_Lap.cbash`, **199 MB** (LochDrummond's is 8 MB), and `.rrshd` 1.2 MB, both done 70 s into the load. Then it hung: not responding, one CPU core at 100 %, memory flat at 3.3 GB for 5+ minutes. Ended from Task Manager. The trace stops at 77 s while the AI liveries load, because the log is only written in pieces and the last part was never saved. No track error in what was written |
+| 2. Same, `.cam` parked in `ModDev\_run11_parked` | **Same hang.** The `.cam` is not the cause |
+| 3. Stock LochDrummond, same settings | **Loads and drives.** So the triple-screen settings and the rF2 update are not the cause |
+| 4. Our track, **0 AI** | **Loads and drives** |
+
+**The hang is in the AI or grid setup with AI cars on our track.** The v11 `.aiw` is the prime suspect
+(it changed most since the last build that loaded with AI, v5). The pit branch was checked offline and is
+sound (45 waypoints, rejoins the racing line, no loop; the racing line closes after 12,159 waypoints).
+Load time is a pass/fail requirement: this PC is faster than the Sim Centre rigs.
+
+**Driver's first impressions** (Chris, 0 AI):
+- The flow of the track is very good. The road paint is exceptionally good.
+- **Everything is very green, the tarmac most of all.** The texture files are neutral (`road_asphalt`
+  base 123,123,120; grain 185,185,184) and so are the road's vertex colours (0.90 grey), so the tint
+  comes from the material in the game. The rear-view mirror, which draws without reflections, shows
+  grey tarmac. The trace names the shader as `ps30_blinnBumpCmapSpecMapAddAlphaReflectT0lerpT1VertexAlpha`:
+  it adds a cube-map reflection scaled by the base map's alpha. Our base maps are DXT1 (alpha 1
+  everywhere), so the road probably reflects 100 % of the green environment map. Test: Environment
+  and Road Reflections off. Fix in the export or textures: give the base maps an alpha that sets the
+  reflection amount (low for tarmac, about 0 for walls and grass), or turn the reflection off.
+- **Bumps are far too sharp**, like speed bumps: the car is launched.
+- Scenery is underwhelming:
+  - tree trunks have no texture;
+  - too little trackside furniture and environment: you see through the tree line into the void;
+  - every road sign is the same post with a blue square;
+  - some junctions are missing, such as the crossroads at the bottom of Bray Hill.
+
 ### What run 11 changed
 
 - `pipeline/cameras.py`: `.cam` header line and `MaximumZoomFactor` (4a; the user asked for this template fix).

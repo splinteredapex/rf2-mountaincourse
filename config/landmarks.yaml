@@ -28,11 +28,25 @@ landmarks:
     building: Grandstand
     model: grandstand
     model_only: true
-    model_opts: {height_m: 12, tiers: 14, seating_depth_m: 18, canopy_overhang_m: 2.0, fascia: sign_green, tower: {w: 7, d: 7, h: 16}}
+    model_opts: {height_m: 12, tiers: 14, seating_depth_m: 18, canopy_overhang_m: 2.0, fascia: sign_green,
+                 front_wall: trim_black, riser: steel_white, tread: concrete, seat: seat_blue,
+                 tower: {w: 8, d: 8, h: 21, look: brick_red, band: render_white, floor_h: 3.0}}
     style: {kind: church, roof_shape: mono, mono_high: front, pitch_deg: 12, wall: cladding_cream, roof: metal_grey,
             front_look: seat_blue, windows: false, door: false, chimneys: 0}
-    measured: footprint (map)
-    estimated: height 12 m (config/track.yaml), canopy roof rising to the road, seating colour
+    measured: footprint (map); 1986 brick grandstand with a race control tower (published history); white steel-framed stands above a dark wall, tall red-and-white banded tower set back on the left (road-car film)
+    estimated: height 12 m, tower 21 m and 8 m square, seat colour, canopy
+
+  - name: Timekeepers' box
+    type: cabin
+    station_ref: 60790
+    side: R
+    beyond_edge_m: 4.0
+    w: 7.0
+    d: 3.2
+    floors: 2
+    look: trim_black
+    measured: two-storey black box with window bands on the right just before the start line, behind the wall (road-car film)
+    estimated: size, exact station (+-20 m)
 
   - name: St Ninian's Church (top of Bray Hill)
     place: St Ninians Church
@@ -50,10 +64,11 @@ landmarks:
   - name: Quarterbridge pub
     building: The Quarterbridge
     model: inn
-    model_opts: {benches: 4, porch: true}
-    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, sign_look: sign_red, storeys: 2}
-    measured: footprint (map)
-    estimated: colours, sign
+    model_opts: {storeys: 1, benches: 4, porch: false, trim: trim_black, chimneys: 2, chimney_look: chimney_render,
+                 gable_sign: {at: approach, look: null, rows: ["XXXXXX", "XXXX XXXX"]}}
+    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_cream, roof: slate_dark, sign_look: sign_red, storeys: 1.5, height_m: 6.5}
+    measured: footprint (map); cream-painted, low, dark slate roof, brewery name painted large on the gable facing the approach (road-car film)
+    estimated: height; lettering is a generic stand-in (no real brand names in the build)
 
   - name: Old Kirk Braddan
     building: Old Kirk Braddan
@@ -63,11 +78,10 @@ landmarks:
 
   - name: Kirk Braddan (new church)
     building: Kirk Braddan
-    style: {kind: church, wall: stone_manx, roof: slate_dark, chimneys: 0, tower: {height: 20, size: 5.0, at: road, spire: 10}}
-    measured: footprint (map)
-    estimated: tower and spire
+    style: {kind: church, wall: stone_manx, roof: slate_dark, chimneys: 0, tower: {height: 24, size: 5.5, at: road, battlements: true}}
+    measured: footprint (map); tall square grey stone tower with a flat top, no spire (road-car film)
+    estimated: tower height 24 m
 
-  # ---- Union Mills to Ballacraine
   - name: Railway Inn, Union Mills
     building: Railway Inn
     model: inn
@@ -116,12 +130,12 @@ landmarks:
   - name: Ballacraine Hotel
     building: Ballacraine Inn
     model: inn
-    model_opts: {storeys: 2}
-    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_dark, sign_look: trim_black, storeys: 2}
-    measured: footprint (map); white hotel on the corner (film)
-    estimated: height, trim
+    model_opts: {storeys: 2, portico: true, benches: 0, chimneys: 2, chimney_look: chimney_render, chimney_size: [0.9, 1.6],
+                 window_style: sash_white, window_h: 1.55, window_pitch_m: 2.6}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_white, roof: slate_grey, roof_shape: hipped, pitch_deg: 22, storeys: 2}
+    measured: footprint (map); former inn, now a private house (published); white two-storey Georgian front, shallow hipped slate roof, central door with portico, sash windows, traffic lights at the corner, long white Manx cottage alongside (road-car film)
+    estimated: window count and size
 
-  # ---- Glen Helen to Kirk Michael
   - name: Glen Helen Hotel buildings
     station_ref: [14450, 14550]
     model: inn
@@ -135,10 +149,10 @@ landmarks:
   - name: Sarah's Cottage
     building: Sarah's Cottage
     model: cottage
-    model_opts: {chimneys: 2, pots: 1}
-    style: {windows: false, door: false, chimneys: 0, kind: cottage, wall: render_white, roof: slate_grey, storeys: 1.5}
-    measured: footprint (map)
-    estimated: whitewash, slate
+    model_opts: {storeys: 1, chimneys: 2, pots: 1, plinth: stone_manx, trim: stone_manx, frame: frame_white, window_style: cottage_white}
+    style: {windows: false, door: false, chimneys: 0, kind: cottage, wall: stone_manx, roof: slate_grey, storeys: 1.5}
+    measured: footprint (map); small stone cottage (published); front garden used as a spectator area in race weeks
+    estimated: stone colour, windows
 
   - name: Barregarrow Chapel
     building: Barregarrow Chapel
@@ -176,10 +190,12 @@ landmarks:
   - name: The Raven, Ballaugh
     building: The Raven
     model: inn
-    model_opts: {benches: 4}
-    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, sign_look: trim_black}
-    measured: footprint (map)
-    estimated: colours, sign
+    model_opts: {storeys: 2, benches: 6, bench_out_m: 2.5, chimneys: 2, chimney_size: [1.1, 2.0], chimney_h: 1.6, pots: 3,
+                 frame: frame_white, trim: trim_black, window_style: sash_white,
+                 gable_sign: {at: approach, look: null, rows: ["THE", "RAVEN"]}}
+    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, sign_look: trim_black, storeys: 2}
+    measured: footprint (map); white two-storey, big white gable chimneys, THE RAVEN painted in black on the gable facing the bridge, outdoor seating (road-car film; CAMRA)
+    estimated: window count; formerly the Ballaugh Railway Hotel
 
   - name: Sulby Glen Hotel
     building: The Sulby Glen Hotel
@@ -204,27 +220,26 @@ landmarks:
   - name: Ginger Hall
     building: Ginger Hall Hotel
     model: inn
-    model_opts: {benches: 3}
-    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, sign_look: sign_red}
-    measured: footprint (map)
-    estimated: colours
+    model_opts: {storeys: 2, benches: 3, chimneys: 2, frame: trim_black, trim: trim_black, window_style: sash_black, porch: true}
+    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_dark, sign_look: trim_black, pitch_deg: 45}
+    measured: footprint (map); white two-storey with black window frames and a steep gable, dark stone wing beside it (road-car film); repainted white (CAMRA)
+    estimated: porch, window count
 
-  # ---- Ramsey
   - name: The Central, Parliament Square
     building: The Central
     model: inn
-    model_opts: {storeys: 3}
+    model_opts: {storeys: 3, benches: 0, chimneys: 2, window_style: sash_white, window_pitch_m: 2.2}
     style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_cream, roof: slate_grey, sign_look: sign_blue, storeys: 3}
-    measured: footprint (map)
-    estimated: colours
+    measured: footprint (map); Georgian, built c.1797 as the High Bailiff's house, listed (published)
+    estimated: colours, window count
 
   - name: The Swan, Parliament Square
     building: The Swan
     model: inn
-    model_opts: {storeys: 3}
-    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, sign_look: sign_green, storeys: 3}
-    measured: footprint (map)
-    estimated: colours
+    model_opts: {storeys: 2, benches: 4, chimneys: 0, window_style: modern_dark}
+    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, sign_look: sign_green, storeys: 2}
+    measured: footprint (map); rebuilt in the early 1970s, outdoor seating on the inside of the corner (published)
+    estimated: colours, height
 
   - name: Ramsey Town Hall
     building: Ramsey Town Hall
@@ -238,15 +253,32 @@ landmarks:
     measured: position from the onboard film log (sponsor footbridge, 38.25-38.35 km)
     estimated: structure, height 5.5 m
 
+  - name: Parliament Square lamp standard
+    type: lamp
+    place: Parliament Square, Ramsey
+    measured: position (map point of the square); cast-iron three-armed lamp on an island in the square (road-car film)
+    estimated: exact spot (moved off the racing line if the point falls on it), height 5.5 m
+
+  - name: Lezayre War Memorial
+    type: memorial
+    model: cairn
+    model_opts: {form: war_cross, look: sandstone_red, shaft_h: 3.0}
+    station_ref: 35560
+    side: R
+    min_edge_m: 4.0
+    measured: red sandstone cross on a pillar, about 20 ft, white marble name tablets, WWI soldier on a ledge at the front; at the A3 / Churchtown Road junction by Kirk Christ Lezayre (Protected Building 319; War Memorials Online / waymarking descriptions)
+    estimated: exact spot (church is 76 m off the course on the right; memorial set 4 m beyond the edge), proportions
+
   # ---- Mountain
   - name: Guthrie's Memorial
     type: memorial
     model: cairn
+    model_opts: {form: cairn_obelisk, obelisk_h: 3.6}
     place: Guthrie's Memorial
     height_m: 4.0
     min_edge_m: 4.0
-    measured: position (map point)
-    estimated: shape and size
+    measured: position (map point); rough stone cairn carrying a tall stone obelisk, right of the road after the bend (road-car film); built 1939 (published)
+    estimated: sizes
 
   - name: Mountain Box
     building: Mountain Box
@@ -264,10 +296,10 @@ landmarks:
     building: Graham Memorial
     model: shelter
     model_only: true
-    model_opts: {wall: stone_manx, roof: slate_dark, wall_h: 2.6, roof_rise: 1.8}
+    model_opts: {wall: stone_manx, roof: slate_dark, wall_h: 2.4, roof_shape: gabled, roof_rise: 2.6, gable: timber_dark}
     style: {kind: outbuilding, wall: stone_manx, roof: slate_dark, roof_shape: pyramid, pitch_deg: 35, height_m: 4.5}
-    measured: footprint (map, 13 m2)
-    estimated: stone shelter, pyramid roof
+    measured: footprint (map, 13 m2); 1955 stone shelter in an alpine-lodge style (published); steep gable in fog (road-car film)
+    estimated: roof pitch, open front
 
   - name: Bungalow tram station
     building: Bungalow Station
@@ -300,16 +332,32 @@ landmarks:
   - name: Kate's Cottage
     place: Kate's Cottage, Isle of Man
     model: cottage
-    model_opts: {chimneys: 2, pots: 2}
+    model_opts: {storeys: 2, chimneys: 2, pots: 2, porch: true, window_pitch_m: 2.8, window_style: sash_white}
     within_m: 60
-    style: {windows: false, door: false, chimneys: 0, kind: cottage, wall: render_white, roof: slate_grey, storeys: 1.5}
-    measured: position (map point); nearest mapped building
-    estimated: whitewash
+    style: {windows: false, door: false, chimneys: 0, kind: cottage, wall: render_white, roof: slate_grey, storeys: 2}
+    measured: position (map point); two-storey three-bay cottage, white painted render, slate roofs, porch, single-storey former cattle store on the west gable (Protected Buildings Register); white, gable towards the descent (road-car film)
+    estimated: the cattle store is not split from the house footprint
 
   - name: Creg-ny-Baa
     building: Creg-ny-baa
     model: inn
-    model_opts: {dormers: 4, benches: 6, porch: true, trim: trim_black}
-    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, sign_look: trim_black, storeys: 2}
-    measured: footprint (map); white hotel (film)
-    estimated: height, trim
+    model_opts: {dormers: 2, benches: 6, porch: true, trim: trim_black, frame: frame_white, chimneys: 2, chimney_size: [0.9, 1.2],
+                 gable_sign: {at: both, look: null, rows: ["CREG-NY-BAA", "XXX XXXXXXXXXX"]}}
+    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_cream, roof: slate_grey, sign_look: trim_black, storeys: 2}
+    measured: footprint (map); cream-painted two-storey inn, the name painted on both road-facing gables, glazed bar front between them, chimneys on the gables (road-car film); built c.1885 as the Keppel Gate Inn (published)
+    estimated: height, window count, second sign line
+
+  - name: Hillberry grandstand
+    type: stand
+    station_ref: 57782
+    side: L
+    beyond_edge_m: 6.0
+    length_m: 24
+    depth_m: 6.0
+    rows: 6
+    seat: seat_blue
+    roof: metal_grey
+    back: cladding_grey
+    fascia: sign_green
+    measured: position (map point "TT Course, Hillberry", outside of the right-hander); the only covered grandstand round the course, about 170 seats, replaced the post-war stand from 2017 (iomtt.com, Duke ticket pages)
+    estimated: side of the road, size, rows, colours (no photo yet)

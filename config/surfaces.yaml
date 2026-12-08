@@ -34,7 +34,7 @@ surfaces:
     stock: road
     materials: [tarmac_bshade]
     set: {Wet: 0.72, BumpAmp: 0.012, BumpWavelen: 4.0}
-  road_worn:                  # worn or patched tarmac; no mesh uses it yet
+  road_worn:                  # polished, slippery tarmac: slippery_surface rows (Quarterbridge, Braddan, Parliament Square, Gooseneck)
     stock: road
     materials: [tarmac_worn]
     set: {Dry: 0.97, Wet: 0.74, BumpAmp: 0.006, BumpWavelen: 6.0}
