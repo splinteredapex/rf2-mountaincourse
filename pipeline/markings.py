@@ -1,0 +1,530 @@
+"""Road paint: centre lines, edge lines, double whites, yellow lines, junction lines, hatching, arrows,
+speed roundels, painted kerbs, the cycle lane and crossings.
+
+Where each marking is comes from data/road_markings.csv (seen in the onboard films, by stretch) and from
+the map (side-road mouths, speed limits, crossings). No film frame gave a measurable size, so every size
+is the UK standard one (Traffic Signs Regulations and General Directions 2016, Schedule 11, by diagram
+number in the comments). Settings: `markings` in config/track.yaml.
+
+The paint is thin geometry a few millimetres above the road, split at every mesh row and column so it
+follows the surface exactly. It goes in `RoadPaint_*` objects with the materials line_white, line_yellow,
+line_green and line_black, which have their own grip in config/surfaces.yaml (paint is slippery when wet).
+"""
+from __future__ import annotations
+
+import csv
+import math
+from pathlib import Path
+
+import numpy as np
+import shapely
+from scipy.ndimage import minimum_filter1d
+from shapely.geometry import Point
+
+DEFAULTS = dict(
+    enabled=True,
+    collide=True,                 # True: tyres run on the paint (own grip). False: visual only
+    lift_m=0.008,                 # height above the road surface
+    line_m=0.10,                  # width of centre and edge lines (TSRGD 100 mm)
+    edge_inset_m=0.15,            # edge line this far inside the road edge
+    yellow_inset_m=0.25,
+    bend_radius_m=600,            # centre line: warning dashes within sight of a bend tighter than this
+    lane_bend_radius_m=250,       # ... where the films show lane dashes, only for bends tighter than this
+    bend_ahead_m=80,
+    low_speed_mph=40,             # at or under this the shorter dash modules apply
+    give_way_at_side_roads=True,  # double dashed line across every public side-road mouth (rule)
+    deflection_arrows_by_rule=True,   # two arrows before each double white line, both directions (rule)
+    speed_roundels=True,          # painted roundel where the mapped limit changes (rule)
+    roundel_max_mph=50,
+    roundel_min_zone_m=150,
+    slow=[],                      # stations (m) for a SLOW word; none seen in the films
+)
+
+CENTRE = {"centre_lane_dashes": "lane", "centre_warning_dashes": "warning", "centre_double_solid": "double",
+          "centre_double_white": "double", "centre_solid_broken": "solid_broken", "no_centre_line": "none",
+          "hatched_centre": "hatch", "roundabout_approach": "warning",
+          "hatching_turn_lane": "hatch"}
+GIVE_WAY_CLASSES = ("motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential")
+
+# strokes on a unit square: x to the driver's right, y away from the driver
+_ZERO = [[(0, 0), (1, 0), (1, 1), (0, 1), (0, 0)]]
+FONT = {
+    "0": _ZERO, "O": _ZERO,
+    "1": [[(0.5, 0), (0.5, 1)]],
+    "2": [[(0, 1), (1, 1), (1, 0.5), (0, 0.5), (0, 0), (1, 0)]],
+    "3": [[(0, 1), (1, 1), (1, 0), (0, 0)], [(0, 0.5), (1, 0.5)]],
+    "4": [[(0, 1), (0, 0.5), (1, 0.5)], [(1, 1), (1, 0)]],
+    "5": [[(1, 1), (0, 1), (0, 0.5), (1, 0.5), (1, 0), (0, 0)]],
+    "S": [[(1, 1), (0, 1), (0, 0.5), (1, 0.5), (1, 0), (0, 0)]],
+    "6": [[(1, 1), (0, 1), (0, 0), (1, 0), (1, 0.5), (0, 0.5)]],
+    "7": [[(0, 1), (1, 1), (1, 0)]],
+    "8": _ZERO + [[(0, 0.5), (1, 0.5)]],
+    "9": [[(1, 0.5), (0, 0.5), (0, 1), (1, 1), (1, 0), (0, 0)]],
+    "L": [[(0, 1), (0, 0), (1, 0)]],
+    "W": [[(0, 1), (0.25, 0), (0.5, 0.6), (0.75, 0), (1, 1)]],
+}
+
+
+def _clip(poly, axis, value, keep_above):
+    """Sutherland-Hodgman: the part of a convex polygon on one side of the line coord[axis] = value."""
+    out = []
+    for a, b in zip(poly, poly[1:] + poly[:1]):
+        ia = (a[axis] >= value) == keep_above or a[axis] == value
+        ib = (b[axis] >= value) == keep_above or b[axis] == value
+        if ia:
+            out.append(a)
+        if ia != ib and a[axis] != b[axis]:
+            t = (value - a[axis]) / (b[axis] - a[axis])
+            out.append((a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])))
+    return out
+
+
+class Paint:
+    def __init__(self, sc, lay, surface, P, cfg: dict | None):
+        self.c = {**DEFAULTS, **(cfg or {})}
+        self.sc, self.lay, self.surface, self.P = sc, lay, surface, P
+        self.n = len(sc.st)
+        self.step = float(np.median(np.diff(sc.st)))
+        self.kind = "RoadPaint" if self.c["collide"] else "Markings"
+        road = np.abs(surface.off2) <= sc.half[:, None] + 1e-6
+        self.unit = np.unique(np.round((surface.off2 / sc.half[:, None])[road], 4))   # mesh columns, as fractions of the half width
+        self.unit = self.unit[(self.unit > -1) & (self.unit < 1)]
+        hd = np.unwrap(np.arctan2(sc.tn, sc.te))
+        k = np.gradient(hd, sc.st)
+        w = max(3, int(20 / self.step))
+        self.curv = np.convolve(k, np.ones(w) / w, mode="same")          # + = turning left
+        self.radius = 1.0 / np.maximum(np.abs(self.curv), 1e-6)
+        self.stats: dict[str, float] = {}
+        self.log: list[tuple] = []
+
+    # ------------------------------------------------------------------ geometry
+    def half(self, f):
+        return float(np.interp(f, np.arange(self.n), self.sc.half))
+
+    def pt(self, f, o):
+        """A point on the road surface: f = row (may be fractional), o = metres left of the centre line."""
+        sc, su = self.sc, self.surface
+        f = min(max(f, 0.0), self.n - 1.0)
+        k = min(int(f), self.n - 2)
+        t = f - k
+        z0 = np.interp(o, su.off2[k], su.Z[k])
+        z1 = np.interp(o, su.off2[k + 1], su.Z[k + 1])
+        e = (sc.pe[k] + sc.le[k] * o) * (1 - t) + (sc.pe[k + 1] + sc.le[k + 1] * o) * t
+        n = (sc.pn[k] + sc.ln[k] * o) * (1 - t) + (sc.pn[k + 1] + sc.ln[k + 1] * o) * t
+        return self.P(e, n, z0 * (1 - t) + z1 * t + self.c["lift_m"])
+
+    def poly(self, mat, pts):
+        """A convex polygon given as (row, offset) corners, cut at mesh rows and columns."""
+        pts = [(float(a), float(b)) for a, b in pts]
+        f0, f1 = min(p[0] for p in pts), max(p[0] for p in pts)
+        if f1 < 0 or f0 > self.n - 1:
+            return
+        for k in range(max(0, int(math.floor(f0))), min(self.n - 1, int(math.ceil(f1)))):
+            piece = _clip(_clip(pts, 0, k, True), 0, k + 1, False)
+            if len(piece) < 3:
+                continue
+            h = self.half(k + 0.5)
+            o_lo, o_hi = min(q[1] for q in piece), max(q[1] for q in piece)
+            # a mesh column is only worth a cut where the paint reaches well past it (a 10 cm line
+            # over the crown sits 1 mm low at most)
+            cuts = [-1e9] + [u * h for u in self.unit if o_lo + 0.08 < u * h < o_hi - 0.08] + [1e9]
+            for lo, hi in zip(cuts, cuts[1:]):
+                cell = _clip(_clip(piece, 1, lo, True), 1, hi, False)
+                if len(cell) < 3:
+                    continue
+                k0 = min(max(int(cell[0][0]), 0), self.n - 1)
+                m = self.lay.mesh(self.kind, mat, self.sc.pe[k0], self.sc.pn[k0])
+                v = [self.pt(*p) for p in cell]
+                for j in range(1, len(v) - 1):
+                    m.face([v[0], v[j], v[j + 1]], np.array([0, 0, 1.0]))
+
+    def band(self, mat, f0, f1, lo, hi):
+        """A strip along the road from row f0 to f1 between two offsets. lo and hi are numbers, or
+        functions of the row (for lines that follow the road edge)."""
+        lo_f = lo if callable(lo) else (lambda f, v=lo: v)
+        hi_f = hi if callable(hi) else (lambda f, v=hi: v)
+        f0, f1 = max(f0, 0.0), min(f1, self.n - 1.0)
+        if f1 - f0 < 1e-6:
+            return
+        cuts = [f0] + list(range(int(math.floor(f0)) + 1, int(math.ceil(f1)))) + [f1]
+        for a, b in zip(cuts, cuts[1:]):
+            self.poly(mat, [(a, lo_f(a)), (a, hi_f(a)), (b, hi_f(b)), (b, lo_f(b))])
+
+    def dashes(self, mat, f0, f1, lo, hi, mark, gap, phase=0.0):
+        """Dashes of `mark` metres with `gap` metres between, phased from the start of the lap."""
+        mod = (mark + gap) / self.step
+        j = math.floor((f0 - phase) / mod)
+        while True:
+            a = phase + j * mod
+            b = a + mark / self.step
+            if a >= f1:
+                break
+            if b > f0:
+                self.band(mat, max(a, f0), min(b, f1), lo, hi)
+            j += 1
+
+    def stroke(self, mat, a, b, t, tf):
+        """A straight stroke between two font points, t thick in font units; tf maps font to (row, offset)."""
+        (x0, y0), (x1, y1) = a, b
+        L = math.hypot(x1 - x0, y1 - y0)
+        ux, uy = (x1 - x0) / L, (y1 - y0) / L
+        x0, y0, x1, y1 = x0 - ux * t / 2, y0 - uy * t / 2, x1 + ux * t / 2, y1 + uy * t / 2
+        nx, ny = -uy * t / 2, ux * t / 2
+        self.poly(mat, [tf(x0 + nx, y0 + ny), tf(x0 - nx, y0 - ny), tf(x1 - nx, y1 - ny), tf(x1 + nx, y1 + ny)])
+
+    def text(self, mat, word, f, o, width, length, direction, thick=0.2, spacing=0.35):
+        """Elongated carriageway lettering centred at (row f, offset o), read by traffic going in
+        `direction` (+1 = with the lap)."""
+        n = len(word)
+        total = n * width + (n - 1) * spacing * width
+        for i, ch in enumerate(word):
+            x_off = -total / 2 + i * (1 + spacing) * width
+
+            def tf(x, y, x_off=x_off):
+                right = x_off + x * width
+                ahead = (y - 0.5) * length
+                return f + direction * ahead / self.step, o - direction * right
+            for line in FONT[ch]:
+                for a, b in zip(line, line[1:]):
+                    self.stroke(mat, a, b, thick, tf)
+
+    def roundel(self, f, o, mph, direction):
+        """Speed limit roundel (diagram 1065): an elongated ring 4.3 m long, 1.6 m wide, with the number."""
+        ro, rs, t = 0.8, 2.15 / self.step, 0.1
+        ang = np.linspace(0, 2 * np.pi, 33)
+        for a0, a1 in zip(ang, ang[1:]):
+            q = [(f + rs * math.sin(a), o + ro * math.cos(a)) for a in (a0, a1)]
+            qi = [(f + rs * (1 - t / ro) * math.sin(a), o + (ro - t) * math.cos(a)) for a in (a1, a0)]
+            self.poly("line_white", q + qi)
+        self.text("line_white", str(int(mph)), f, o, 0.38, 2.0, direction)
+
+    def arrow(self, f, o, length, direction, bend=0.0):
+        """A carriageway arrow (diagrams 1014 / 1038), pointing along `direction`; `bend` metres of
+        sideways lean towards the driver's left makes it a deflection arrow."""
+        d = direction / self.step
+
+        def tf(right, ahead):
+            lean = bend * (ahead / length)
+            return f + d * ahead, o - direction * (right - lean)
+        w, hw, hl = 0.15, 0.45, 0.35 * length
+        self.poly("line_white", [tf(-w, 0), tf(w, 0), tf(w, length - hl), tf(-w, length - hl)])
+        self.poly("line_white", [tf(-hw, length - hl), tf(hw, length - hl), tf(0, length)])
+
+    def give_way_across(self, f, lo, hi, direction):
+        """Give-way line across a lane (diagram 1003) with the triangle before it (1023)."""
+        for k, back in enumerate((0.0, 0.5)):
+            a = f - direction * back / self.step
+            o = lo
+            while o < hi - 0.3:
+                self.poly("line_white", [(a, o), (a, min(o + 0.6, hi)), (a - direction * 0.2 / self.step, min(o + 0.6, hi)),
+                                         (a - direction * 0.2 / self.step, o)])
+                o += 0.9
+        mid, base = (lo + hi) / 2, f - direction * 3.0 / self.step
+
+        def tf(x, y):
+            return base - direction * (1 - y) * 3.75 / self.step, mid + (x - 0.5) * 1.25   # point towards the driver
+        for a, b in (((0, 1), (1, 1)), ((1, 1), (0.5, 0)), ((0.5, 0), (0, 1))):
+            self.stroke("line_white", a, b, 0.12, tf)
+
+    # ------------------------------------------------------------------ data
+    def rows(self):
+        path = getattr(self.sc, "work", self.sc.root) / "data/road_markings.csv"
+        if not path.exists():
+            return []
+        s_map = getattr(self.sc, "s_map", None)
+        s_map = self.sc.st if s_map is None else s_map
+        to_new = getattr(self.sc, "to_new", None)
+        out = []
+        for r in csv.DictReader(path.open()):
+            a, b = float(r["station_from_m"]), float(r["station_to_m"])
+            length = b - a
+            if to_new is not None:
+                a, b = float(to_new(np.array([a]))[0]), float(to_new(np.array([b]))[0])
+            if not (np.isfinite(a) and np.isfinite(b)):
+                continue
+            on = (s_map >= a) & (s_map <= b) if b >= a else (s_map >= a) | (s_map <= b)
+            if on.any():
+                out.append((length, r, on))
+        return sorted(out, key=lambda x: -x[0])          # long stretches first, so a specific row wins
+
+    def log_stations(self, feature):
+        """Stations (on this build's map line) of one-off rows of a feature in the roadside log."""
+        path = getattr(self.sc, "work", self.sc.root) / "data/roadside_reference.csv"
+        s_map = getattr(self.sc, "s_map", None)
+        self.s_map = self.sc.st if s_map is None else s_map
+        to_new = getattr(self.sc, "to_new", None)
+        out = []
+        if path.exists():
+            for r in csv.DictReader(path.open()):
+                if r["feature"] == feature:
+                    m = (float(r["station_from_m"]) + float(r["station_to_m"])) / 2
+                    out.append(float(to_new(np.array([m]))[0]) if to_new is not None else m)
+        return [x for x in out if np.isfinite(x)]
+
+    def speed_limits(self):
+        """Mapped speed limit (mph) per row; nan where the map gives none."""
+        mph = np.full(self.n, np.nan)
+        segs = [(r, g) for r, g in self.sc.segments if r.get("speed_limits") and g.geom_type == "LineString"]
+        if not segs:
+            return mph
+        tree = shapely.STRtree([g for _, g in segs])
+        idx = np.arange(0, self.n, max(1, int(10 / self.step)))
+        pts = shapely.points(self.sc.pe[idx], self.sc.pn[idx])
+        near, dist = tree.query_nearest(pts, max_distance=4.0, return_distance=True, all_matches=False)
+        val = np.full(len(idx), np.nan)
+        for q, j in zip(near[0], near[1]):
+            r, g = segs[j]
+            frac = g.project(Point(self.sc.pe[idx[q]], self.sc.pn[idx[q]]), normalized=True)
+            # the segment must run along the course, not cross it
+            p0, p1 = g.interpolate(max(frac - 0.02, 0), normalized=True), g.interpolate(min(frac + 0.02, 1), normalized=True)
+            dx, dy = p1.x - p0.x, p1.y - p0.y
+            dot = abs(dx * self.sc.te[idx[q]] + dy * self.sc.tn[idx[q]]) / max(math.hypot(dx, dy), 1e-9)
+            if dot < 0.8:
+                continue
+            for sl in r["speed_limits"]:
+                bt = sl.get("between") or [0.0, 1.0]
+                ms = sl.get("max_speed")
+                if ms and bt[0] <= frac <= bt[1]:
+                    val[q] = ms["value"] * (0.621371 if ms.get("unit") == "km/h" else 1.0)
+        ok = np.isfinite(val)
+        if ok.any():                                   # nearest sample, but only across gaps under 100 m
+            src = idx[ok]
+            j = np.clip(np.searchsorted(src, np.arange(self.n)), 1, len(src) - 1)
+            left, right = src[j - 1], src[j]
+            pick = np.where(np.arange(self.n) - left <= right - np.arange(self.n), left, right)
+            close = np.abs(pick - np.arange(self.n)) * self.step <= 100
+            mph[close] = val[np.searchsorted(idx, pick[close])]
+        return mph
+
+    # ------------------------------------------------------------------ the lot
+    def build(self):
+        from scenery import _runs
+        c, sc, n, step = self.c, self.sc, self.n, self.step
+        W = c["line_m"]
+        rows = self.rows()
+        mph = self.speed_limits()
+        slow_zone = np.isfinite(mph) & (mph <= c["low_speed_mph"])
+        ahead = max(1, int(c["bend_ahead_m"] / step))
+        r_ahead = minimum_filter1d(self.radius, 2 * ahead + 1, mode="nearest")
+
+        # ---- centre line type per row
+        ctype = np.where(r_ahead < c["bend_radius_m"], "warning", "lane").astype(object)
+        for length, r, on in rows:
+            t = CENTRE.get(r["marking"])
+            if not t or length > 50000:
+                continue
+            if t == "lane":
+                ctype[on] = np.where(r_ahead[on] < c["lane_bend_radius_m"], "warning", "lane")
+            elif t == "warning":
+                ctype[on] = np.where(r_ahead[on] < c["bend_radius_m"], "warning", "lane")
+            else:
+                ctype[on] = t
+        km = lambda mask: round(float(mask.sum()) * step / 1000, 2)  # noqa: E731
+        for t in ("lane", "warning", "double", "solid_broken", "hatch", "none"):
+            self.stats[f"centre_{t}_km"] = km(ctype == t)
+
+        def module(k, kind):
+            low = slow_zone[k]
+            return {"lane": (2.0, 4.0) if low else (3.0, 6.0), "warning": (4.0, 2.0) if low else (6.0, 3.0)}[kind]
+
+        for t in ("lane", "warning"):
+            for low in (True, False):
+                for run in _runs((ctype == t) & (slow_zone == low)):
+                    mark, gap = module(run[0], t)
+                    self.dashes("line_white", run[0], run[-1] + 1, -W / 2, W / 2, mark, gap)
+        for run in _runs(ctype == "double"):               # diagram 1013.1: two 100 mm lines, 175 mm apart
+            a, b = run[0], run[-1] + 1
+            self.band("line_white", a, b, 0.0875, 0.0875 + W)
+            self.band("line_white", a, b, -0.0875 - W, -0.0875)
+            if c["deflection_arrows_by_rule"] and (b - a) * step >= 150:
+                for back in (25.0, 70.0):                   # diagram 1014, in the lane that must move back
+                    self.arrow(a - back / step, -0.9, 6.0, +1, bend=0.9)
+                    self.arrow(b + back / step, 0.9, 6.0, -1, bend=0.9)
+                    self.log += [("deflection_arrow", a - back / step, "rule"), ("deflection_arrow", b + back / step, "rule")]
+        for run in _runs(ctype == "solid_broken"):         # which side is solid was not resolved: left taken
+            a, b = run[0], run[-1] + 1
+            self.band("line_white", a, b, 0.0875, 0.0875 + W)
+            self.dashes("line_white", a, b, -0.0875 - W, -0.0875, 1.0, 5.0)
+        for run in _runs(ctype == "hatch"):                # diagram 1040: tapering hatched centre
+            a, b = run[0], run[-1] + 1
+            taper = min(25.0, (b - a) * step / 3) / step
+
+            def wide(f, a=a, b=b, taper=taper):
+                return 0.75 * min(1.0, max(0.0, (f - a) / taper), max(0.0, (b - f) / taper)) + W / 2
+            self.band("line_white", a, b, lambda f: wide(f) - W / 2, lambda f: wide(f) + W / 2)
+            self.band("line_white", a, b, lambda f: -wide(f) - W / 2, lambda f: -wide(f) + W / 2)
+            f = a + taper * 0.4
+            while f < b - taper * 0.4:
+                w_ = wide(f) - W
+                if w_ > 0.2:
+                    self.poly("line_white", [(f, -w_), (f + 0.35 / step, -w_), (f + (0.35 + 4 * w_) / step, w_), (f + 4 * w_ / step, w_)])
+                f += (3.0 if slow_zone[min(int(f), n - 1)] else 6.0) / step
+
+        # ---- edge lines, yellow lines, kerb paint, cycle lane (per side: column 0 = left, 1 = right)
+        mouth = getattr(sc, "mouth", np.zeros((n, 2), bool))
+        mouth_gw = getattr(sc, "mouth_gw", np.zeros((n, 2), bool))
+        pit_side = getattr(sc, "pit_side", 0)
+        edge = np.full((n, 2), "", dtype=object)
+        yellow = np.zeros((n, 2), int)
+        kerb = np.full((n, 2), "", dtype=object)
+        bend = r_ahead < 250
+        for length, r, on in rows:
+            mk, cols = r["marking"], [k for k, s_ in enumerate("LR") if r["side"] in ("B", s_)]
+            for col in cols:
+                if mk == "edge_line_solid":
+                    edge[on, col] = "solid"
+                elif mk == "edge_line_broken":
+                    edge[on, col] = "broken"
+                elif mk == "edge_line_intermittent" and length < 20000:   # runs at bends only
+                    edge[on & bend, col] = "solid"
+                elif mk == "double_yellow":
+                    yellow[on, col] = 2
+                elif mk == "yellow_line":
+                    yellow[on, col] = np.maximum(yellow[on, col], 1)
+                elif mk == "painted_kerb_black_white":
+                    kerb[on, col] = "bw"
+                elif mk == "kerb_white_painted":
+                    kerb[on, col] = "w"
+                elif mk == "cycle_lane_green":
+                    sgn = 1.0 if col == 0 else -1.0
+                    for run in _runs(on):
+                        a, b = run[0], run[-1] + 1
+                        self.band("line_green", a, b, *sorted_pair(lambda f, s=sgn: s * (self.half(f) - 1.6), lambda f, s=sgn: s * (self.half(f) - 0.1), sgn))
+                        self.band("line_white", a, b, *sorted_pair(lambda f, s=sgn: s * (self.half(f) - 1.75), lambda f, s=sgn: s * (self.half(f) - 1.6), sgn))
+                        self.stats["cycle_lane_m"] = self.stats.get("cycle_lane_m", 0) + (b - a) * step
+        for col, sgn in ((0, 1.0), (1, -1.0)):
+            free = ~mouth[:, col]
+            if col == pit_side:
+                free &= ~sc.pit_rows
+            ins = c["edge_inset_m"]
+
+            def at(d0, d1, sgn=sgn):
+                """Offsets d0..d1 metres inside the road edge on this side."""
+                return sorted_pair(lambda f: sgn * (self.half(f) - d1), lambda f: sgn * (self.half(f) - d0), sgn)
+            for run in _runs((edge[:, col] == "solid") & free):
+                self.band("line_white", run[0], run[-1] + 1, *at(ins, ins + W))
+            for run in _runs((edge[:, col] == "broken") & free):            # diagram 1010
+                self.dashes("line_white", run[0], run[-1] + 1, *at(ins, ins + W), 1.0, 1.0)
+            self.stats["edge_solid_km"] = self.stats.get("edge_solid_km", 0) + km((edge[:, col] == "solid") & free)
+            self.stats["edge_broken_km"] = self.stats.get("edge_broken_km", 0) + km((edge[:, col] == "broken") & free)
+            yi = c["yellow_inset_m"]
+            for run in _runs((yellow[:, col] >= 1) & free):                 # diagrams 1017 / 1018.1, 75 mm lines
+                self.band("line_yellow", run[0], run[-1] + 1, *at(yi, yi + 0.075))
+            for run in _runs((yellow[:, col] == 2) & free):
+                self.band("line_yellow", run[0], run[-1] + 1, *at(yi + 0.15, yi + 0.225))
+            self.stats["yellow_km"] = self.stats.get("yellow_km", 0) + km((yellow[:, col] >= 1) & free)
+            for run in _runs((kerb[:, col] == "w") & free):
+                self.band("line_white", run[0], run[-1] + 1, *at(0.0, 0.15))
+            for run in _runs((kerb[:, col] == "bw") & free):
+                for f in range(run[0], run[-1] + 1):
+                    block = int(sc.st[f] // 1.0) % 2
+                    self.band("line_white" if block else "line_black", f, f + 1, *at(0.0, 0.15))
+            self.stats["kerb_paint_m"] = self.stats.get("kerb_paint_m", 0) + float((kerb[:, col] != "").sum() * step)
+            # side-road mouths: the give-way line (diagram 1003) where a public road joins, by rule
+            if c["give_way_at_side_roads"]:
+                gw = mouth_gw[:, col].copy()
+                if col == pit_side:
+                    gw &= ~sc.pit_rows
+                for run in _runs(gw):
+                    if len(run) * step < 4:
+                        continue
+                    a, b = run[0] + 3 / step, run[-1] + 1 - 3 / step     # the mask is wider than the mouth
+                    if b - a < 3 / step:
+                        continue
+                    self.dashes("line_white", a, b, *at(0.0, 0.2), 0.6, 0.3, phase=a)
+                    self.dashes("line_white", a, b, *at(0.5, 0.7), 0.6, 0.3, phase=a)
+                    self.stats["side_road_give_ways"] = self.stats.get("side_road_give_ways", 0) + 1
+
+        # ---- single items from the films
+        for length, r, on in rows:
+            mk = r["marking"]
+            mid = float(np.where(on)[0].mean())
+            if mk in ("deflection_arrow_large", "road_arrow"):
+                self.arrow(mid, -0.9, 6.0 if mk == "deflection_arrow_large" else 4.5, +1, bend=0.9)
+                self.log.append((mk, mid, "seen"))
+            elif mk == "yellow_box_hatch":                 # diagram 1043, on the lane the row names
+                sgn = 1.0 if r["side"] == "L" else -1.0
+                h = self.half(mid)
+                lo, hi = sorted((sgn * 0.25, sgn * (h - 0.3)))
+                a, b = mid - 5 / step, mid + 5 / step
+                for o0, o1 in ((lo, lo + 0.15), (hi - 0.15, hi)):
+                    self.band("line_yellow", a, b, o0, o1)
+                for f0 in (a, b - 0.15 / step):
+                    self.band("line_yellow", f0, f0 + 0.15 / step, lo, hi)
+                span = hi - lo
+                for j in np.arange(-span, 10.0, 2.0):
+                    for flip in (1, -1):
+                        p = [(j, 0.0), (j + 0.15, 0.0), (j + 0.15 + span, span), (j + span, span)]
+                        q = _clip(_clip(p, 0, 0.0, True), 0, 10.0, False)
+                        if len(q) >= 3:
+                            self.poly("line_yellow", [(a + x / step, (lo + y) if flip > 0 else (hi - y)) for x, y in q])
+                self.log.append((mk, mid, "seen"))
+            elif mk == "zebra_zigzag":                     # zebra (diagram 1001) with zig-zags (1001.3)
+                self.zebra(int(mid))
+                h = self.half(mid)
+                for sgn in (1.0, -1.0):
+                    for d_ in (-1, 1):
+                        f = mid + d_ * 3.0 / step
+                        for j in range(8):                 # eight 2 m marks, alternately slanted
+                            o0, o1 = (h - 0.45, h - 0.75) if j % 2 == 0 else (h - 0.75, h - 0.45)
+                            a_, b_ = f + d_ * j * 2.0 / step, f + d_ * (j + 1) * 2.0 / step
+                            q = [(a_, sgn * o0), (a_, sgn * (o0 - 0.1)), (b_, sgn * (o1 - 0.1)), (b_, sgn * o1)]
+                            self.poly("line_white", q)
+                self.log.append(("zebra_crossing", mid, "seen"))
+            elif mk == "roundabout_approach":              # give-way at the roundabout entry, by rule
+                f = float(np.where(on)[0][0]) + 35 / step
+                if getattr(self, "_quarterbridge", None) is not None:
+                    f = self._quarterbridge - 15 / step
+                self.give_way_across(f, 0.15, self.half(f) - 0.2, +1)
+                self.log.append(("give_way_course_lane", f, "rule"))
+
+        # ---- mini-roundabouts on the course (diagram 1003.4: a white disc), from the roadside log
+        for s_m in self.log_stations("mini_roundabout"):
+            f = float(np.argmin(np.abs(self.s_map - s_m)))
+            ang = np.linspace(0, 2 * np.pi, 17)[:-1]
+            self.poly("line_white", [(f + 1.5 * math.sin(a_) / step, 1.5 * math.cos(a_)) for a_ in ang])
+            self.log.append(("mini_roundabout", f, "seen"))
+            self.stats["mini_roundabouts"] = self.stats.get("mini_roundabouts", 0) + 1
+
+        # ---- speed roundels where the mapped limit changes
+        if c["speed_roundels"]:
+            v = np.where(np.isfinite(mph), mph, -1.0)
+            change = np.where(np.diff(v) != 0)[0] + 1
+            bounds = np.r_[0, change, n]
+            minlen = c["roundel_min_zone_m"] / step
+            for a, b, nxt in zip(bounds[:-1], bounds[1:], list(bounds[2:]) + [n]):
+                if b >= n or (b - a) < minlen or (nxt - b) < minlen:
+                    continue
+                before, after = v[b - 1], v[b]
+                if 0 < after <= c["roundel_max_mph"]:
+                    self.roundel(b + 8 / step, self.half(b) / 2, after, +1)
+                    self.log.append((f"roundel_{int(after)}", b + 8 / step, "rule (mapped limit)"))
+                if 0 < before <= c["roundel_max_mph"]:
+                    self.roundel(b - 8 / step, -self.half(b) / 2, before, -1)
+                    self.log.append((f"roundel_{int(before)}", b - 8 / step, "rule (mapped limit)"))
+        for s_ in c["slow"]:
+            f = float(np.searchsorted(sc.st, s_))
+            self.text("line_white", "SLOW", f, self.half(f) / 2, 0.42, 1.6, +1)      # diagram 1024
+            self.log.append(("SLOW", f, "config"))
+        self.stats["speed_limit_known_km"] = km(np.isfinite(mph))
+        self.stats["items"] = len(self.log)
+        tris = sum(m.tris for (name, _), m in self.lay.parts.items() if name.startswith(self.kind + "_"))
+        self.stats["triangles"] = int(tris)
+        return {k: (int(v) if float(v).is_integer() else round(float(v), 2)) for k, v in self.stats.items()}
+
+    def zebra(self, i):
+        h = self.half(i)
+        for o in np.arange(-h + 0.3, h - 0.8, 1.0):
+            self.band("line_white", i - 1.25 / self.step, i + 1.25 / self.step, float(o), float(o) + 0.5)
+
+    def write_log(self, path: Path):
+        with path.open("w", newline="") as f:
+            wr = csv.writer(f)
+            wr.writerow(["item", "station_m", "basis"])
+            for item, row, basis in sorted(self.log, key=lambda x: x[1]):
+                wr.writerow([item, f"{float(np.interp(row, np.arange(self.n), self.sc.st)):.0f}", basis])
+
+
+def sorted_pair(f_a, f_b, sgn):
+    """Two offset functions in (lower, higher) order for the side they are on."""
+    return (f_a, f_b) if sgn > 0 else (f_b, f_a)

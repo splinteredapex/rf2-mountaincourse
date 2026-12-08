@@ -100,6 +100,12 @@ rFactor 1 files). Pit entry and exit are the `xpitin` / `xpitout` gates at the e
 
 The paddock is ordinary terrain with a hard surface, so it can be driven on; nothing routes the AI there.
 
+## Road paint and race-day barriers
+
+Road paint is in `markings` in `config/track.yaml`; what is drawn, and on what evidence, is in
+`docs/road-paint.md`. Temporary barriers and spectator fences are yellow crowd-control barriers
+hooked end to end (2.3 m panels, 1.1 m high; `PANEL` in `pipeline/scenery.py`).
+
 ## Start lights and pit lights
 
 A race does not start unless the scene has an instance named `StartLight` whose mesh has one lamp
@@ -136,6 +142,24 @@ Where two data files disagree on where a corner is, the bend on the map line
 
 `data/pace_notes.csv` is now edited by hand; the one-off generator from PR 9 was retired so it cannot overwrite these corrections.
 
+Moved on 8 Dec from the captions of the open-roads film (`data/corner_names_film.csv`), approved by Chris:
+Mountain Box 43,710 to 46,165; Black Hut 46,328 to 47,470; Keppel Gate 53,680 to 54,275; Rhencullen
+23,894 to 24,500; Appledene 10,542 to 9,980; Ballaspur 36,366 to 12,580 (it is just after Ballacraine);
+Barregarrow split into the top (20,310) and Barregarrow Bottom (20,925, the compression); Hailwood's
+Rise (49,710) split from Hailwood's Height (50,686). Re-anchored with them: the three Barregarrow
+events, one Rhencullen jump, the Keppel Gate grip surface and the Appledene camber (rows say so in
+their notes).
+
 Road events: `damp_patch` rows use the shaded-road surface, `adverse_camber` rows add to
 `camber.overrides`, and a `pace_events.csv` row replaces a `road_events.csv` row for the same corner
 when both change the height or both are the same kind of event.
+
+## Replay cameras, draw distances and the install file
+
+| What | Set in | Written by | Notes |
+| --- | --- | --- | --- |
+| TV replay cameras | `config/cameras.yaml` | `pipeline/cameras.py` → `<layout>.cam`, `build/lap/cameras.csv` | 183 tracking cameras cover the whole lap, one trigger point every 50 m. 39 stand at named spots (side, height and distance are estimates), the rest are automatic, on the outside of the bend. Block layout from the Studio-397 guide's example. *Unconfirmed:* Orientation convention |
+| Draw distance per kind of object | `performance` in `config/track.yaml` | `pipeline/rf2_files.py` → `LODOut` in the `.scn`, `build/lap/draw_budget.csv` | Distance is from the car to the nearest part of the object. Ground is always drawn. The budget file gives the triangles in range at the worst point of each 5 km |
+| Loading screen, thumbnail, map, credits, version | `config/package.yaml` | `pipeline/package_files.py` → `build/lap/packaging`, copies in the layout folder | *Unconfirmed:* the file names the game looks for (`_loading.jpg`, `Thumb.jpg`, `mini.tga`) |
+
+`cameras.py` and `package_files.py` need only the build zip, so they can be re-run on the gaming PC.

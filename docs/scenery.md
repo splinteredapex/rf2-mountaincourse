@@ -80,7 +80,7 @@ just beyond the edge (beyond the pavement where there is one), at the logged hei
 gives a stretch and a side, not a position, so these are placed by rule, not measured. Side-road mouths
 are left open.
 
-**Race-day items** (straw bales, air fences, red and white barriers, banners, spectator fences) are built
+**Race-day items** (straw bales, air fences, yellow crowd-control barriers, banners) are built
 by default, in front of the permanent roadside, as their own `RaceDay_*` objects. Set
 `scenery.race_day: false`, or leave the `RaceDay_*` instances out of the `.scn`, for the open-road look.
 
@@ -100,3 +100,69 @@ Amplitudes are guesses: `elevation.event_scale_short` and `event_scale_long` sca
 start at half, because the logged ride heights already show part of them). Bumpy and high-grip
 stretches become their own road material (`tarmac_bumpy`, `tarmac_highgrip`) with their own grip
 settings in `config/surfaces.yaml`. Kerb, pavement and wall notes are not built yet.
+
+## Real-world look: building styles, tree species, landmarks
+
+`pipeline/styles.py`, `pipeline/landmarks.py`, `config/scenery_style.yaml` and `config/landmarks.yaml`.
+
+**Buildings.** Every map footprint is kept exactly; the look comes from the map where it says (class,
+floors, roof shape, roof and wall colour or material: about 1,800 of 6,500 buildings carry at least one of
+these) and otherwise by rule from where the building stands: shared walls (terrace, semi), size and shape,
+land use (farmyard barns, industrial sheds), the business inside it (Overture places: pubs, hotels, shops)
+and how built-up the area is. Ten kinds (terrace, semi, detached, cottage, apartments, shop, pub, church,
+barn, industrial, outbuilding) set storeys, roof shape (gabled, hipped, pyramid, mono-pitch, flat; fitted
+over any footprint shape), pitch, wall and roof look. Within 70 m of the road: windows per storey, a
+front door facing the road, shop fronts and fascias, pub signs, chimneys. The palette per stretch of course
+(Bray Hill semis in render and red brick, Glen Vine bungalows, white Kirk Michael terraces, Ramsey pastel
+terraces...) is in `config/scenery_style.yaml`, taken from the 2023 onboard lap notes. Choices are seeded
+by the map id, so a rebuild does not repaint a building.
+
+**Trees** stand where the canopy-height data has a crown, at its height, as one of 14 species with their
+own shape (round, oval, wind-bent hawthorn, cone, umbrella pine, Cordyline "Manx palm"). Species: from the
+map's leaf type where mapped (about 3,000 trees), otherwise by rule: stretch mix, garden or town, woodland
+block or single tree, upland plantation (conifer above 150 m). No trees within 80 m of the road on the
+Mountain. The mix is checked against Manx sources: DEFA plantations are mainly Sitka spruce, Douglas fir
+and pines, with most larch lost to *Phytophthora ramorum* ([biosphere.im](https://www.biosphere.im/news/celebrating-international-day-forests));
+lowland estates are mainly sycamore, ash and beech ([manx.news, Government House](https://www.manx.news/tree-surgeons-attend-to-needy-trees-at-gov-house/));
+about one hedgerow tree in five is ash and most ash has dieback ([Manx Radio](https://www.manxradio.com/news/isle-of-man-news/always-look-to-plant-disease-resistant-species-says-tree-expert)),
+so a third of ash is drawn with a thin, pale crown; Glen Helen has beech, sycamore, oak, spruces and Douglas fir
+([gov.im](https://gov.im/categories/leisure-and-entertainment/walking/national-glens/glen-helen)); hedges are hawthorn,
+blackthorn, hazel, ash and oak, sod banks carry gorse ([Manx hedge code](https://www.gov.im/media/277574/revised-hedge-code-2017.pdf)).
+Gorse is mostly out of flower in race fortnight (common gorse flowers in spring, western gorse in late
+summer: [Manx National Heritage](https://imuseum.im/search/collections/objects/mnh-museum-508012.html)). **Shrubs**: gorse clumps on the roadside banks (Cronk-y-Voddy, Creg to Hillberry) and in mapped
+scrub and heath; heather and bracken on the Mountain. **Rivers and streams** mapped as lines are drawn as
+water ribbons within 150 m of the road (on the ground, not cut into it).
+
+**Atlases.** Buildings, trees and shrubs use three materials, `bld_wall`, `bld_roof`, `veg_leaf`, each an
+8 x 8 atlas (`build/<section>/textures/*.tga`, PNG copies alongside) with one cell per look. Faces map to
+their cell, so a painted texture can replace a flat colour cell later with no geometry change.
+`windows/export_gmt.py` copies the atlases into MAPs.
+
+**Landmarks** (`config/landmarks.yaml`, about 40): pubs, hotels and churches restyled on their real
+footprints (towers and spires added to churches), stone parapets at Braddan, Ballaugh and Sulby bridges,
+Guthrie's Memorial, the Mountain Box, Black Hut and Graham Memorial, the Snaefell Mountain Railway with
+its crossing at the Bungalow, and the race-day footbridges at Parliament Square and the Bungalow.
+Position and footprint are measured (map; footbridges from the film log); the look is estimated and
+written next to each entry. `build/<section>/landmarks.csv` lists what was placed, where, and anything
+not found.
+
+**Detailed landmark models** (`pipeline/landmark_models.py`, `model:` in `config/landmarks.yaml`). Key
+landmarks are modelled on their measured footprint instead of a plain box:
+
+| Model | Used for | What it adds (all ESTIMATED, set in `model_opts`) |
+|---|---|---|
+| `inn` / `cottage` | Creg-ny-Baa, Ballacraine, Quarterbridge, The Raven, The Central, The Swan, 7 more pubs; Kate's and Sarah's Cottage | framed sash windows with glazing bars and stone sills on every wall a driver sees, door with surround, fanlight and step, porch, painted plinth and eaves band, front dormers (Creg-ny-Baa: 4, from the film), chimney stacks with caps and pots, picnic benches out front |
+| `grandstand` | Douglas Grandstand (replaces the box) | 14 stepped seating tiers, aisle steps, front wall and rail, back and stepped end walls, mono-pitch canopy on steel columns with a fascia board, glazed race-control tower at the approach end |
+| scoreboard | opposite the Grandstand (`grandstand.scoreboard` in track.yaml) | plinth, dark green board, columns of white number plates, clock faces along the top, sloping roof |
+| `station` | Bungalow station | veranda on posts with valance, name board, windows and door; a Snaefell tram car on the mapped rails beside it (teak and cream, clerestory roof, bow collector) |
+| `shelter` | Graham Memorial | open stone shelter: corner piers, low walls, solid back, pyramid slate roof, bench and plaque |
+| `cairn` | Guthrie's Memorial | stepped base, tapering stone shaft and cap, bronze plaque to the road, flagpole |
+
+Every stone road bridge also gets coping along its parapets and a capped pier at each end. Town buildings
+get detailed shop fronts (stall riser, mullions, pilasters, fascia, cornice), and two-storey houses on Bray
+Hill and in Ramsey get canted bay windows (`bay_share` in scenery_style.yaml; film shows Victorian bays).
+Model parts use the atlas cells, the textured wall families and the drawn windows (bld_window), so they add no materials. The shapes are general for each type; Chris's
+Mapillary photos and the Geograph index (PR 11) are the next step to correct each landmark's details.
+
+**Corner notes.** `pipeline/course_notes.py lap` writes `build/lap/course_notes.md`: every named corner on
+the map with its direction, tightest radius, our AI speed and the film commentary for that stretch.

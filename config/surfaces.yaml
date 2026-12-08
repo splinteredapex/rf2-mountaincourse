@@ -38,14 +38,18 @@ surfaces:
     stock: road
     materials: [tarmac_worn]
     set: {Dry: 0.97, Wet: 0.74, BumpAmp: 0.006, BumpWavelen: 6.0}
-  paint_white:                # white lines; no drivable mesh uses it yet (lines are drawn above the road)
+  paint_white:                # road paint (RoadPaint_* objects, pipeline/markings.py): slippery when wet
     stock: road
-    materials: [line_white]
+    materials: [line_white, line_black]
     set: {Dry: 0.92, Wet: 0.55}
-  paint_yellow:               # yellow kerb-side lines; no mesh uses it yet
+  paint_yellow:               # yellow kerb-side lines and the yellow box
     stock: road
     materials: [line_yellow]
     set: {Dry: 0.92, Wet: 0.55}
+  paint_green:                # coloured cycle-lane surfacing: a gritted coating, grips like the road
+    stock: road
+    materials: [line_green]
+    set: {Dry: 1.0, Wet: 0.78}
   kerb:                       # stone kerb face and top
     stock: pcrb
     materials: [kerb]
@@ -66,13 +70,17 @@ surfaces:
   wall:
     stock: "cem,wall,cmwl"
     materials: [stone_wall, wall_brick, wall_house, wall_industrial, bank, hedge, rock, marshal_hut,
-                roof_flat, roof_slate, gate, scoreboard, awning]
+                roof_flat, roof_slate, gate, scoreboard, awning, bld_wall, bld_roof,
+                bld_render, bld_pebbledash, bld_stone, bld_brick, bld_brick_buff, bld_cladding, bld_timber,
+                bld_concrete, bld_slate, bld_tile, bld_metalroof, bld_flatroof, bld_window, bld_door]   # textured building families
   bales:
     stock: HayB
     materials: [straw]
   air_fence:
     stock: twal
-    materials: [air_fence]
+    materials: [air_fence, af_ad_01, af_ad_02, af_ad_03, af_ad_04, af_ad_05, af_ad_06, af_ad_07, af_ad_08, af_ad_09, af_ad_10, af_ad_11, af_ad_12, af_ad_13, af_ad_14, af_ad_15, af_ad_16, af_ad_17, af_ad_18]   # printed boards: assets/hoardings
   barrier:
     stock: grdr
-    materials: [barrier_red_white, fence, fence_mesh, banner]
+    materials: [barrier_red_white, barrier_yellow, fence, fence_wire, fence_mesh, banner,
+                ad_01, ad_02, ad_03, ad_04, ad_05, ad_06, ad_07, ad_08, ad_09,       # printed boards (assets/hoardings)
+                ad_10, ad_11, ad_12, ad_13, ad_14, ad_15, ad_16, ad_17, ad_18]

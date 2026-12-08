@@ -1,0 +1,136 @@
+# Textures and materials
+
+Every material the build writes is drawn with a real texture set instead of a flat colour.
+
+```
+python pipeline/ground_tint.py           # once: Sentinel-2 ground colours -> data/ground_tint.csv (committed)
+python pipeline/build_track.py lap       # OBJ with UVs in metres
+python pipeline/textures.py lap --preview  # build/lap/textures: DDS maps, materials.json, textures_preview.png
+```
+
+On the gaming PC (open internet), optional photo upgrade of the grain textures:
+
+```
+python pipeline/textures.py fetch        # CC0 photo sets from Poly Haven / ambientCG -> private/photo_textures
+python pipeline/textures.py lap --photo  # same set, photo grain where a photo was fetched
+```
+
+`windows/export_gmt.py` reads `build/lap/textures/materials.json`, copies the DDS files to
+`Assets/MAPs` and builds each material with the shader and UV layers it names.
+
+## How a surface is made
+
+| Shader | Used for | Stages |
+|---|---|---|
+| `L2BUMPSPECMAPT0XT1` (two stage) | road, verges, fields, moorland, walls, roofs, pavements | `sBase` macro colour (UV_A, 16-64 m tile) x `sBase1` grain (UV_B, 1-4 m tile), `sSpec` (UV_C, macro scale), `sBump` normal map (UV_D, grain scale) |
+| `L2BUMPSPECMAPT0` (bump) | hedges, trees, bales, air fence, barriers, banners, kerbs, signs | one colour map with the grain baked in, normal, spec |
+| `L2DIFFUSET0` (plain) | start-light lamps (RDLTx), gantry, gates; the scenery atlases (bld_wall, bld_roof, veg_leaf) | one texture |
+
+Two stages are what stop 60 km of tiling showing: the grain repeats every 2 m, the colour drift every
+32-64 m, and the two never line up. The road texture spans the carriageway (u = 0..1 across), so it
+carries wheel tracks (two per lane, darker and more polished), grit and dirt at the edges, a centre
+joint and cracks; `tarmac_bumpy` adds square repairs and bitumen crack sealing, `tarmac_shaded` moss
+and leaf debris at the edges, `tarmac_highgrip` is buff high-friction surfacing.
+
+Colours: ground hues are the median Sentinel-2 colour of each land-cover class within 250 m of the
+course (16 May 2025, ten days before the TT; the Mountain's grass is its own "moorland" class),
+scaled to rF2 brightness. Walls, roofs and race kit use set colours (`config/materials.yaml`), to be
+checked against the onboard films in the game.
+
+Memory: 130 DXT1 files with full mips, about 44 MB of video memory for the whole lap (all shared:
+one grain per surface kind, not per stretch).
+
+## Tuning
+
+Everything is in `config/materials.yaml`: colour or Sentinel class + luminance, tile sizes,
+generator settings, spec level and power, `albedo_gain` for overall brightness. Rebuild textures
+only (30 s) and re-run the export. Tile sizes must divide `settings.period_m` (512 m).
+
+## Trees and wire fences (alpha cut-outs)
+
+Trees are leaf cards, as stock rF2 tracks draw them (`pipeline/trees.py`):
+- `veg_crowns`: 3 crossed side-view silhouettes per tree, one atlas cell per species (15: oak, ash,
+  ash with dieback, sycamore, beech, copper beech, lime, cherry, hawthorn, Douglas fir, spruce,
+  larch, pine, leylandii, cordyline). Drawn at every distance, in the `Trees` objects.
+- `veg_clusters`: 6 leaf-cluster cards on each broadleaf crown for volume up close, in `TreesNear`
+  objects with LODOut 350 m (optional `rf2: tree_near_lod_out_m` in `config/course.yaml`).
+- Budget: 40,000 trees. About 0.7 M triangles in `Trees` across the whole lap, of which roughly
+  10-20 k are in view at once. `TreesNear` adds about 0.8 M in total, but only the trees within 350 m draw.
+  At about 1/3 of a stock track's foliage overdraw, cut-outs cost far less than alpha blending.
+- Every leaf and needle is drawn by our own code: no library texture.
+- `fence_wire`: Mountain post-and-wire fences are one cut-out strip with 5 strands and a barbed
+  top wire. Posts are every 2.5 m.
+- Cut-out materials: DXT5, ColorKey on, Alpha_Reference 191, and no LinearFilter on the cut-out map.
+  Mips keep their alpha coverage so trees don't thin out with distance.
+- `scenery.leaf_cards: false` brings back the old solid crowns.
+
+## Shrubs, buildings, walls
+
+- `veg_shrubs`: gorse (with a few late flowers), heather (not yet in bloom in early June) and bracken,
+  two drawings each, as 2-3 crossed cut-out cards per clump. They are in the `Shrubs` objects and cost
+  fewer triangles than the old domes.
+- Buildings use textured families (`styles.FAMILY`): render, pebble-dash, coursed stone, red brick,
+  buff brick, profiled cladding, weatherboard, concrete, slate, clay tile, metal roof and flat roof.
+  UVs are in metres, so brick courses and slate rows keep their real size on every building. Each look
+  (cream, pastel blue, pink...) and each house is tinted by vertex colour from the family's brightest
+  colour, so one material covers every paint colour and no two neighbours match exactly. The tint is
+  stable per map id. Thatch, copper, glass, doors, signs and chimneys stay as flat atlas colours.
+- `bld_window`: a 4 x 2 atlas with white sash, uPVC casement, timber sash, dark modern, cottage
+  small-pane and black sash windows, plus two shopfronts. The glass carries a baked reflection of sky
+  and trees and some curtains, with spec 0.9. Each house uses one style.
+- Stone walls and sod banks: the height wanders by +-10-20 % over 2-13 m. The sides lean in (a sod
+  bank is half as wide on top, stone walls slightly battered), and sod banks are grassed on top
+  (`grass_verge`) with a gorse, bracken or heather clump every 3-9 m.
+
+- Doors (`bld_door`): four-panel doors with a glazed fanlight, letterbox and knob, in 8 colours, one
+  per house. Chimneys use the house's wall family, with a cap and 1-3 terracotta or buff pots.
+- Hedges: the height wanders like the walls, and a cut-out leafy fringe (`hedge_edge`, 4 m seamless
+  strip, in `Shrubs`) breaks the flat top line.
+- Any atlas look that has a textured family uses it everywhere (`Layer.look`), so bridge parapets and
+  landmark stonework are textured too.
+- `python tools/view_budget.py lap` estimates objects and triangles per 180-degree view, to check
+  against the triple-screen budget (1,200 objects, 1.5 M triangles, 256 MB textures).
+
+## Hoardings (partner brands)
+
+`config/hoardings.yaml` sets 18 slots. Slots 01-04 and 18 are the house brands, using Chris's own
+artwork. The other slots are partner brands that agreed to their logos being used (Chris, 2026-12-08):
+Monster Energy, RST, Alpinestars, BMW Motorrad, Honda, Milwaukee, Continental, Dunlop, RL360, Opul
+and Metzeler. Partner logos and the boards made from them are never committed to this public repo:
+- Logos are read from `private/brand_logos/` or the project's shared `brand_logos` folder.
+- Boards are written to `private/hoardings/`.
+
+Until a logo arrives, its slot shows a plain placeholder board with the brand name. `textures.py`
+makes the boards itself if they are missing.
+
+## What only the game can confirm
+
+- The add-on builds `L2BUMPSPECMAPT0XT1` / `L2BUMPSPECMAPT0` headless (`rF2_Nodes_Stuff.CreateNodeTree`).
+  If not, the export prints `TEX ... plain shader instead` and those materials fall back to their
+  colour map on `L2DIFFUSET0` (still textured, no grain or normal map).
+- Two-stage blending is a plain multiply (base x grain); grain is stored at mean 0.75 to leave headroom.
+- Normal map green channel direction (DirectX convention assumed): if bumps look lit from below, flip.
+- Cut-outs: trees and wire fences show holes, not black or white boxes (export sets ColorKey,
+  Alpha_Reference 191, mat.CarBody). If they draw as solid cards, check that ColorKey survived the export.
+- Brightness against the stock tracks (target 65-80 for grass and ordinary surfaces).
+- Real Road: the race surface uses the two-stage shader, not the Real Road road shader (`L2IBLROAD`).
+  Rubbering and wet sheen stay as rF2 draws them on any shader; moving to the road shader needs a
+  ModDev Material Editor JSON, a later step.
+
+## Sources and credit
+
+- Procedural textures: generated by `pipeline/texgen.py` (ours).
+- Photo textures (when fetched): Poly Haven and ambientCG, CC0, no conditions. `private/photo_textures/<detail>/source.json`
+  records each asset; credit them in the release notes as a courtesy.
+- Ground colour: Contains modified Copernicus Sentinel data 2025. ESA WorldCover 2021 (CC BY 4.0).
+- Shader names and slots learnt from the ac2rf2 project's notes (format reference only, no code used).
+
+## Optional: photos that would beat any library texture
+
+Square-on, flat overcast light, phone held level, a 30 cm ruler or a foot in one corner for scale.
+Drop them in the project files; they become our own grain textures and landmark references.
+
+1. Road surface, straight down from 1 m: lowland A18, Mountain section, a patched stretch, a high-friction (buff) approach.
+2. Manx sod bank (stone face and turf top), a dry-stone wall, a white rendered cottage wall, a slate roof from the road.
+3. Verge grass at Glen Helen, moorland at the Bungalow.
+4. Landmarks from the driving line: Ballaugh Bridge, Ramsey Hairpin, Bungalow tram crossing, Creg-ny-Baa, Grandstand.

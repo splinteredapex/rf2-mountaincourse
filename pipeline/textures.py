@@ -1,0 +1,693 @@
+"""Texture set for rFactor 2: DDS maps per material and materials.json for the GMT export.
+
+    python pipeline/textures.py lap [--photo] [--only tarmac,verge] [--preview]
+        -> build/lap/textures/*.dds, build/lap/textures/materials.json, build/lap/textures/textures_preview.png
+    python pipeline/textures.py fetch [--only tarmac,...]
+        -> private/photo_textures/<detail>/ (CC0 photos from Poly Haven / ambientCG; run on the PC)
+
+Settings, per-material choices and colours are in config/materials.yaml. Generators are in
+pipeline/texgen.py. Materials are read from the build's .mtl files, so every material the build
+writes gets an entry (unknown ones take `default`).
+
+Output files (DXT1 with a full mip chain; normal maps in the DirectX convention, green down):
+    d_<detail>.dds    grain, shared by every material that uses it     (sBase1 / two-stage detail)
+    n_<detail>.dds    normal map of the grain                          (sBump)
+    b_<material>.dds  macro colour of a two-stage material             (sBase)
+    s_<material>.dds  specular map                                     (sSpec)
+    c_<material>.dds  colour of a one-stage (bump) material, grain baked in
+    flat_spec.dds, flat_nm.dds, white.dds   neutral fillers (every shader slot must hold a file)
+"""
+import argparse
+import csv
+import io
+import json
+import struct
+import sys
+import time
+import urllib.request
+import zipfile
+from pathlib import Path
+
+import numpy as np
+import yaml
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import texgen  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+PHOTO = ROOT / "private/photo_textures"
+SHADERS = {"two_stage": "L2BUMPSPECMAPT0XT1", "bump": "L2BUMPSPECMAPT0", "plain": "L2DIFFUSET0", "atlas": "L2DIFFUSET0"}
+
+
+# ----------------------------------------------------------------------------- DDS
+def _dxt1_blocks(img: Image.Image, fmt="DXT1") -> bytes:
+    w, h = img.size
+    if w < 4 or h < 4:
+        img = img.resize((max(4, w), max(4, h)), Image.NEAREST)
+    b = io.BytesIO()
+    img.convert("RGB" if fmt == "DXT1" else "RGBA").save(b, "DDS", pixel_format=fmt)
+    data = b.getvalue()[128:]
+    return data[:max(1, (w + 3) // 4) * max(1, (h + 3) // 4) * (8 if fmt == "DXT1" else 16)]
+
+
+ALPHA_REF = 191   # the alpha-test threshold Studio 397's own cut-outs use
+
+
+def _keep_coverage(alpha, target):
+    """Scale a mip's alpha so the share of texels passing ALPHA_REF matches the full-size map, so
+    cut-out leaves neither thin out nor fill in with distance (what texconv -keepcoverage does)."""
+    lo, hi = 0.0, 8.0
+    for _ in range(24):
+        mid = (lo + hi) / 2
+        if (np.clip(alpha * mid, 0, 1) >= ALPHA_REF / 255).mean() < target:
+            lo = mid
+        else:
+            hi = mid
+    return np.clip(alpha * hi, 0, 1)
+
+
+def write_dds(path: Path, rgb: np.ndarray, normal=False):
+    """(H, W, 3) floats 0..1 -> DXT1 DDS with every mip level; (H, W, 4) -> DXT5 with the alpha's
+    alpha-test coverage kept down the mip chain."""
+    a = np.clip(rgb, 0, 1)
+    ch = a.shape[2]
+    fmt = "DXT1" if ch == 3 else "DXT5"
+    cover = (a[..., 3] >= ALPHA_REF / 255).mean() if ch == 4 else None
+    levels = []
+    while True:
+        levels.append(a)
+        h, w = a.shape[:2]
+        if h == 1 and w == 1:
+            break
+        h2, w2 = max(1, h // 2), max(1, w // 2)
+        a = a[:h2 * (h // h2), :w2 * (w // w2)].reshape(h2, h // h2, w2, w // w2, ch).mean(axis=(1, 3))
+        if ch == 4 and h2 * w2 >= 16:
+            a[..., 3] = _keep_coverage(a[..., 3], cover)
+        if normal:   # keep unit length down the chain
+            v = a * 2 - 1
+            v /= np.linalg.norm(v, axis=2, keepdims=True) + 1e-9
+            a = v * 0.5 + 0.5
+    blobs = [_dxt1_blocks(Image.fromarray((lv * 255 + 0.5).astype(np.uint8)), fmt) for lv in levels]
+    h, w = rgb.shape[:2]
+    hdr = struct.pack("<4sIIIIIII44x", b"DDS ", 124, 0x1 | 0x2 | 0x4 | 0x1000 | 0x20000 | 0x80000,
+                      h, w, len(blobs[0]), 0, len(blobs))
+    pf = struct.pack("<II4sIIIII", 32, 0x4, fmt.encode(), 0, 0, 0, 0, 0)
+    caps = struct.pack("<IIIII", 0x1000 | 0x8 | 0x400000, 0, 0, 0, 0)
+    with path.open("wb") as f:
+        f.write(hdr + pf + caps + b"".join(blobs))
+    return path.stat().st_size
+
+
+def normal_from_height(height, size_m, strength):
+    """Tangent-space normal map from a periodic height field (metres), DirectX convention."""
+    h, w = height.shape
+    dx = (np.roll(height, -1, 1) - np.roll(height, 1, 1)) / (2 * size_m[0] / w)
+    dy = (np.roll(height, -1, 0) - np.roll(height, 1, 0)) / (2 * size_m[1] / h)
+    n = np.stack([-dx * strength, dy * strength, np.ones_like(height)], -1)   # image rows run down = +v down
+    n /= np.linalg.norm(n, axis=2, keepdims=True)
+    return n * 0.5 + 0.5
+
+
+# ----------------------------------------------------------------------------- colours
+def srgb01(rgb255):
+    return np.asarray(rgb255, float) / 255.0
+
+
+def lum(rgb):
+    return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
+
+
+def ground_tints():
+    p = ROOT / "data/ground_tint.csv"
+    if not p.exists():
+        return {}
+    return {r["class"]: [float(r["r"]), float(r["g"]), float(r["b"])] for r in csv.DictReader(p.open())}
+
+
+def target_colour(spec, tints):
+    """Mean sRGB 0..1 the finished surface should have."""
+    if spec.get("tint") and spec["tint"] in tints:
+        t = np.array(tints[spec["tint"]])
+        return t * (spec.get("lum", lum(t)) / lum(t)) / 255.0
+    return srgb01(spec.get("colour", [128, 128, 128]))
+
+
+# ----------------------------------------------------------------------------- photos (PC)
+def photo_detail(name, d, shape):
+    """Grain from a fetched CC0 photo set, as texgen would return it, or None."""
+    folder = PHOTO / name
+    alb = next(iter(sorted(folder.glob("albedo.*"))), None) if folder.exists() else None
+    if alb is None:
+        return None, None
+    meta = json.loads((folder / "source.json").read_text()) if (folder / "source.json").exists() else {}
+    im = np.asarray(Image.open(alb).convert("RGB").resize(shape[::-1], Image.LANCZOS), float) / 255
+    out = {"rgb": texgen.norm_rgb(im)}
+    nrm = next(iter(sorted(folder.glob("normal_dx.*"))), None)
+    if nrm is not None:
+        out["normal"] = np.asarray(Image.open(nrm).convert("RGB").resize(shape[::-1], Image.LANCZOS), float) / 255
+    rgh = next(iter(sorted(folder.glob("rough.*"))), None)
+    out["rough"] = (np.asarray(Image.open(rgh).convert("L").resize(shape[::-1], Image.LANCZOS), float) / 255
+                    if rgh is not None else np.full(shape, 0.8))
+    out["height"] = np.zeros(shape)
+    tile = meta.get("tile_m")
+    if tile:   # snap to a divisor of 64 m so object UV shifts stay seamless
+        tile = min((1, 2, 4, 8, 16), key=lambda t: abs(np.log(t / tile)))
+    return out, tile
+
+
+# ----------------------------------------------------------------------------- build
+def read_materials(build: Path):
+    names = []
+    for m in sorted(build.glob("*.mtl")):
+        for line in m.read_text().splitlines():
+            if line.startswith("newmtl "):
+                n = line.split()[1]
+                if n not in names:
+                    names.append(n)
+    return names
+
+
+def is_lamp(name):
+    return name.startswith("RDLT") or name.upper().startswith("PITLIGHT")
+
+
+def pattern(name, rgb, size_m):
+    """Printed patterns on race-day kit (stripes, banner panels), over the grain."""
+    h, w = rgb.shape[:2]
+    x = (np.arange(w) + 0.5) / w * size_m[0]
+    y = (np.arange(h) + 0.5) / h * size_m[1]
+    if name == "stripes_red_white":   # 1 m blocks along the barrier
+        red = (np.floor(x) % 2 == 0)[None, :].repeat(h, 0)
+        col = np.where(red[..., None], [0.70, 0.10, 0.09], [0.86, 0.86, 0.84])
+        return rgb / rgb.reshape(-1, 3).mean(0) * col
+    if name == "banner":              # 4 m tile: two plain panels and one SPLINTERED APEX panel
+        from PIL import ImageDraw, ImageFont
+        img = Image.new("RGB", (w, h), (20, 40, 90))
+        dr = ImageDraw.Draw(img)
+        dr.rectangle([w // 2, 0, w, h], fill=(230, 230, 230))
+        try:
+            font = ImageFont.load_default(size=max(8, h // 26))
+        except TypeError:
+            font = ImageFont.load_default()
+        for row in range(2):
+            yy = int(h * (0.2 + 0.5 * row))
+            dr.text((int(w * 0.05), yy), "SPLINTERED APEX", fill=(250, 200, 40), font=font)
+            dr.text((int(w * 0.57), yy), "ISLE OF MAN", fill=(170, 20, 20), font=font)
+        col = np.asarray(img, float) / 255
+        return rgb / rgb.reshape(-1, 3).mean(0) * col
+    return None
+
+
+def advert(name, tex, put, board_m=(4.0, 1.0)):
+    """A printed board from assets/hoardings/<name>.png: u along (one print every 4 m), v 0..1 up."""
+    art = name.removeprefix("af_")          # air-fence boards print the same artwork
+    src = ROOT / "private/hoardings" / f"{art}.png"          # partner brands (kept out of the public repo)
+    if not src.exists() and not (ROOT / "assets/hoardings" / f"{art}.png").exists():
+        import hoardings                    # first build on this machine: make the boards now
+        hoardings.main()
+    if not src.exists():
+        src = ROOT / "assets/hoardings" / f"{art}.png"       # house brands
+    img = Image.open(src).convert("RGB").resize((1024, 256), Image.LANCZOS) if src.exists() else \
+        Image.new("RGB", (1024, 256), (200, 200, 200))
+    a = np.asarray(img, float) / 255
+    a = a * 0.92 + 0.02                         # printed vinyl, never pure white or black
+    put(f"c_{art}.dds", a)
+    put("s_advert.dds", np.full((64, 64, 3), 0.35))
+    sc = [1 / board_m[0], 1.0]
+    return {"shader": SHADERS["bump"], "kind": "bump", "detail": "advert", "source": "assets/hoardings",
+            "slots": {"sBase": f"c_{art}.dds", "sSpec": "s_advert.dds", "sBump": "flat_nm.dds"},
+            "uv": {k: sc for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+            "specular": [0.25] * 3, "specular_power": 20}
+
+
+def tree_atlases(tex, put):
+    """Leaf-card atlases (pipeline/trees.py) as alpha-tested materials."""
+    import trees
+    out = {}
+    for mat, kind in (("veg_crowns", "crowns"), ("veg_clusters", "clusters"), ("veg_shrubs", "shrubs")):
+        put(f"{mat}.dds", trees.shrub_atlas() if kind == "shrubs" else trees.atlas(kind))
+        put("s_leaf.dds", np.full((64, 64, 3), 0.12))
+        out[mat] = {"shader": SHADERS["bump"], "kind": "cutout", "detail": "leaf cards", "source": "pipeline/trees.py",
+                    "slots": {"sBase": f"{mat}.dds", "sSpec": "s_leaf.dds", "sBump": "flat_nm.dds"},
+                    "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+                    "alpha_ref": ALPHA_REF, "specular": [0.08] * 3, "specular_power": 8}
+    return out
+
+
+WINDOW_LOOKS = {   # frame colour, frame width (share of cell), glazing columns x rows, meeting rail, curtains
+    "sash_white":     ((0.92, 0.92, 0.90), 0.07, (2, 2), True),
+    "casement_white": ((0.95, 0.95, 0.94), 0.09, (2, 1), False),
+    "sash_timber":    ((0.36, 0.26, 0.18), 0.07, (2, 2), True),
+    "modern_dark":    ((0.20, 0.21, 0.23), 0.05, (2, 1), False),
+    "cottage_white":  ((0.90, 0.90, 0.86), 0.06, (3, 3), False),
+    "sash_black":     ((0.08, 0.08, 0.08), 0.06, (1, 1), True),
+    "shopfront":      ((0.10, 0.20, 0.16), 0.04, (3, 1), False),
+    "shopfront_timber": ((0.86, 0.82, 0.70), 0.04, (2, 1), False),
+}
+
+
+def windows(tex, put, cell=256):
+    """Window atlas (4 x 2 cells, order = styles.WINDOW_CELL): frames, glazing bars, sill, and glass with
+    a baked reflection of sky and trees (darker low down) over a dim interior, so windows read as glass
+    without a reflection shader. Spec map: glass 0.85, frame 0.12."""
+    from styles import WINDOW_CELL
+    W, H = 4 * cell, 2 * cell
+    rgb = np.zeros((H, W, 3))
+    spec = np.zeros((H, W, 3))
+    rng = np.random.default_rng(5)
+    yy, xx = np.mgrid[0:cell, 0:cell] / cell
+    for name, i in WINDOW_CELL.items():
+        frame, fw, (nc, nr), rail = WINDOW_LOOKS[name]
+        shop = name.startswith("shop")
+        # glass: sky reflection fading to a dark interior, soft tree/roof shapes, one bright streak
+        sky = np.array([0.62, 0.70, 0.78]) * (1 - yy[..., None]) + np.array([0.14, 0.16, 0.19]) * yy[..., None]
+        blobs = texgen.noise((cell, cell), (1.0, 1.0), rng, f_lo=2, f_hi=10, beta=2.0)
+        horizon = 0.35 + 0.15 * rng.uniform()
+        g = sky * (1 - 0.25 * np.clip(blobs + (yy - horizon) * 3, 0, 1)[..., None])
+        g += 0.10 * np.exp(-((xx - yy * 0.6 - 0.3) / 0.06) ** 2)[..., None]
+        if not shop and rng.random() < 0.7:          # curtains at the sides, colour per cell
+            cur = np.array(rng.choice([(0.80, 0.76, 0.66), (0.55, 0.20, 0.18), (0.30, 0.34, 0.45), (0.70, 0.70, 0.68)]))
+            side = (xx < 0.2) | (xx > 0.8)
+            g = np.where(side[..., None], g * 0.5 + cur * 0.35, g)
+        if shop:                                       # lit goods behind the glass, low down
+            goods = np.clip(texgen.noise((cell, cell), (1.0, 1.0), rng, f_lo=3, f_hi=12, beta=2.0), 0, 1)
+            g += (0.10 * goods)[..., None] * np.array([1.0, 0.9, 0.7]) * (yy > 0.55)[..., None]
+        sp = np.full((cell, cell), 0.85)
+        # frame, bars, meeting rail, sill
+        fr = (xx < fw) | (xx > 1 - fw) | (yy < fw) | (yy > 1 - fw * (1.6 if not shop else 3.0))
+        bar = fw * 0.35
+        for k in range(1, nc):
+            fr |= np.abs(xx - k / nc) < bar / 2
+        for k in range(1, nr * (2 if rail else 1)):
+            fr |= np.abs(yy - k / (nr * (2 if rail else 1))) < bar / 2
+        if rail:
+            fr |= np.abs(yy - 0.5) < fw * 0.6
+        if name == "casement_white":
+            fr |= np.abs(yy - 0.3) < bar / 2          # top light
+        col = np.where(fr[..., None], np.array(frame) * (0.92 + 0.08 * (1 - yy))[..., None], g)
+        sp = np.where(fr, 0.12, sp)
+        sill = yy > 0.95
+        col[sill] = (0.78, 0.76, 0.70) if not shop else (0.12, 0.12, 0.12)
+        sp[sill] = 0.08
+        c, r = i % 4, i // 4
+        rgb[r * cell:(r + 1) * cell, c * cell:(c + 1) * cell] = col
+        spec[r * cell:(r + 1) * cell, c * cell:(c + 1) * cell] = sp[..., None]
+    put("bld_window.dds", np.clip(rgb, 0, 1))
+    put("s_bld_window.dds", spec)
+    return {"shader": SHADERS["bump"], "kind": "bump", "detail": "window atlas", "source": "procedural",
+            "slots": {"sBase": "bld_window.dds", "sSpec": "s_bld_window.dds", "sBump": "flat_nm.dds"},
+            "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+            "specular": [0.9] * 3, "specular_power": 60}
+
+
+DOOR_COLOURS = {"door_black": (0.07, 0.07, 0.08), "door_green": (0.10, 0.26, 0.18), "door_red": (0.50, 0.09, 0.09),
+                "door_navy": (0.10, 0.15, 0.30), "door_white": (0.90, 0.90, 0.88), "door_oak": (0.42, 0.28, 0.16),
+                "door_cream": (0.86, 0.82, 0.68), "door_grey": (0.38, 0.44, 0.48)}
+
+
+def doors(tex, put, w=256, h=512):
+    """Front-door atlas (4 x 2, order = styles.DOOR_CELL): painted four-panel door under a glazed fanlight,
+    in a white frame, with letterbox and knob. Gloss paint: spec 0.35, glass 0.85."""
+    from styles import DOOR_CELL
+    rgb = np.zeros((2 * h, 4 * w, 3))
+    spec = np.zeros((2 * h, 4 * w, 3))
+    rng = np.random.default_rng(9)
+    yy, xx = np.mgrid[0:h, 0:w] / np.array([h, w])[:, None, None]
+    for name, i in DOOR_CELL.items():
+        paint = np.array(DOOR_COLOURS[name])
+        col = np.broadcast_to(paint, (h, w, 3)).copy()
+        sp = np.full((h, w), 0.35)
+        col *= (1 + 0.02 * texgen.noise((h, w), (1.0, 2.0), rng, f_lo=4, f_hi=40, beta=1.6))[..., None]
+        if name == "door_oak":    # timber grain
+            col *= (1 + 0.10 * texgen.noise((h, w), (1.0, 2.0), rng, f_lo=3, f_hi=80, beta=1.4, aniso=(0.05, 1)))[..., None]
+            sp[:] = 0.15
+        frame = (xx < 0.06) | (xx > 0.94) | (yy < 0.03)
+        fan = (yy > 0.04) & (yy < 0.17) & (xx > 0.08) & (xx < 0.92)
+        door = (yy > 0.19)
+        # four sunk panels: shadowed upper/left edges, lit lower/right
+        for (x0, x1, y0, y1) in ((0.16, 0.46, 0.24, 0.52), (0.54, 0.84, 0.24, 0.52), (0.16, 0.46, 0.60, 0.94), (0.54, 0.84, 0.60, 0.94)):
+            inside = (xx > x0) & (xx < x1) & (yy > y0) & (yy < y1)
+            edge_d = (inside & ((xx - x0 < 0.025) | (yy - y0 < 0.012)))
+            edge_l = (inside & ((x1 - xx < 0.025) | (y1 - yy < 0.012)))
+            col[edge_d] *= 0.65
+            col[edge_l] = col[edge_l] * 1.15 + 0.03
+        col[frame | ((yy > 0.17) & (yy < 0.19))] = (0.92, 0.92, 0.90)
+        sp[frame] = 0.2
+        sky = np.array([0.55, 0.62, 0.70]) * (1 - (yy - 0.04) / 0.13)[..., None] + np.array([0.15, 0.17, 0.2]) * ((yy - 0.04) / 0.13)[..., None]
+        col[fan] = sky[fan]
+        sp[fan] = 0.85
+        bars = fan & (np.abs(xx - 0.5) < 0.01)
+        col[bars] = (0.92, 0.92, 0.90)
+        brass = np.array([0.70, 0.58, 0.30])
+        lb = (np.abs(xx - 0.5) < 0.12) & (np.abs(yy - 0.56) < 0.012)
+        knob = ((xx - 0.82) ** 2 * 4 + (yy - 0.57) ** 2 * 16) < 0.0016
+        col[lb | knob] = brass
+        sp[lb | knob] = 0.7
+        c, r = i % 4, i // 4
+        rgb[r * h:(r + 1) * h, c * w:(c + 1) * w] = col
+        spec[r * h:(r + 1) * h, c * w:(c + 1) * w] = sp[..., None]
+    put("bld_door.dds", np.clip(rgb, 0, 1))
+    put("s_bld_door.dds", spec)
+    return {"shader": SHADERS["bump"], "kind": "bump", "detail": "door atlas", "source": "procedural",
+            "slots": {"sBase": "bld_door.dds", "sSpec": "s_bld_door.dds", "sBump": "flat_nm.dds"},
+            "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+            "specular": [0.6] * 3, "specular_power": 40}
+
+
+def hedge_edge(tex, put, length_m=4.0, height_m=0.65):
+    """Leafy top fringe of a hedge as a cut-out strip, seamless along its length: solid foliage in the lower
+    half (it overlaps the hedge's top), an irregular crown of sprigs above, a few taller shoots."""
+    W, H = 1024, 256
+    rng = np.random.default_rng(17)
+    rgb, a = np.zeros((H, W, 3)), np.zeros((H, W))
+    pal = np.array([(70, 98, 44), (54, 80, 34), (38, 60, 26), (92, 118, 52)]) / 255.0
+    edge = 0.62 + 0.10 * texgen.noise((1, W), (length_m, 1.0), rng, f_lo=1.0, f_hi=12, beta=1.3)[0]   # top line, 0..1 up
+    xs = np.arange(W)
+    for _ in range(26000):
+        x = rng.integers(0, W)
+        top = edge[x] + (0.25 if rng.random() < 0.03 else 0.0)        # odd taller shoot
+        y = top * (1 - rng.random() ** 1.6)
+        row = int((1 - y) * (H - 1))
+        r = rng.uniform(3, 6)
+        ang = rng.uniform(0, np.pi)
+        R = int(r) + 1
+        yy, xx = np.mgrid[-R:R + 1, -R:R + 1]
+        u = (xx * np.cos(ang) + yy * np.sin(ang)) / r
+        v = (-xx * np.sin(ang) + yy * np.cos(ang)) / (r / 1.8)
+        m = u * u + v * v <= 1
+        X, Y = (x + xx[m]) % W, row + yy[m]
+        ok = (Y >= 0) & (Y < H)
+        k = rng.choice(4, p=[0.3, 0.35, 0.2, 0.15])
+        rgb[Y[ok], X[ok]] = pal[k] * (0.8 + 0.35 * y) * rng.uniform(0.9, 1.1)
+        a[Y[ok], X[ok]] = 1
+    a[int(H * 0.6):] = 1                                              # lower part solid (inside the hedge)
+    fill = rgb.sum(-1) == 0
+    rgb[fill] = pal[1] * 0.75
+    put("hedge_edge.dds", np.dstack([rgb, a]))
+    return {"shader": SHADERS["bump"], "kind": "cutout", "detail": "hedge fringe", "source": "procedural",
+            "slots": {"sBase": "hedge_edge.dds", "sSpec": "s_leaf.dds", "sBump": "flat_nm.dds"},
+            "uv": {k: [1 / length_m, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+            "alpha_ref": ALPHA_REF, "specular": [0.08] * 3, "specular_power": 8}
+
+
+def wire_fence(tex, put, post_m=2.5, height_m=1.1):
+    """Post-and-wire stock fence as one cut-out strip: u in metres along (one post per post_m),
+    v 0 at the foot (-0.2 m buried) to 1 at the top. Five strands, top one barbed."""
+    W, H = 512, 256
+    rng = np.random.default_rng(31)
+    a = np.zeros((H, W))
+    rgb = np.zeros((H, W, 3))
+    vz = lambda z: int(round((1 - (z + 0.2) / (height_m + 0.2)) * (H - 1)))   # metres above ground -> row
+    pw = int(W * 0.11 / post_m)                                                # 11 cm post
+    x0 = W // 2 - pw // 2
+    grain = 0.85 + 0.15 * rng.standard_normal((H, pw)).cumsum(0) / np.sqrt(H)
+    a[:, x0:x0 + pw] = 1
+    rgb[:, x0:x0 + pw] = np.array([0.42, 0.35, 0.27])[None, None] * grain[..., None]
+    rgb[:, x0:x0 + 2] *= 0.7                                                   # shaded edge
+    for i, z in enumerate((0.25, 0.48, 0.70, 0.90, 1.05)):
+        r = vz(z) + (np.sin(np.linspace(0, 2 * np.pi, W)) * 1.5).astype(int)   # slight sag
+        for x in range(W):
+            for dy in (0, 1):
+                a[r[x] + dy, x] = 1
+                rgb[r[x] + dy, x] = 0.55 if dy == 0 else 0.38
+        if i == 4:                                                             # barbs every ~12 cm
+            for x in range(0, W, int(W * 0.12 / post_m)):
+                a[r[x] - 3:r[x] + 5, x:x + 2] = 1
+                rgb[r[x] - 3:r[x] + 5, x:x + 2] = 0.45
+    put("fence_wire.dds", np.dstack([rgb, a]))
+    put("s_fence_wire.dds", np.full((32, 32, 3), 0.1))
+    return {"shader": SHADERS["bump"], "kind": "cutout", "detail": "wire fence", "source": "procedural",
+            "slots": {"sBase": "fence_wire.dds", "sSpec": "s_fence_wire.dds", "sBump": "flat_nm.dds"},
+            "uv": {k: [1 / post_m, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+            "alpha_ref": ALPHA_REF, "specular": [0.1] * 3, "specular_power": 10}
+
+
+def build(section="lap", use_photo=False, only=None, preview=False):
+    cfg = yaml.safe_load((ROOT / "config/materials.yaml").read_text())
+    S = cfg["settings"]
+    out_dir = ROOT / "build" / section
+    tex = out_dir / "textures"
+    tex.mkdir(parents=True, exist_ok=True)
+    names = read_materials(out_dir)
+    if not names:
+        sys.exit(f"no .mtl files in {out_dir}: run build_track.py {section} first")
+    tints = ground_tints()
+    gain = float(S.get("albedo_gain", 1.0))
+    dmean = float(S["detail_mean"])
+    period = float(S["period_m"])
+    sizes = {}
+
+    def put(fname, rgb, normal=False):
+        if only and not any(o in fname for o in only):
+            return
+        sizes[fname] = write_dds(tex / fname, rgb, normal)
+
+    put("flat_spec.dds", np.zeros((4, 4, 3)))
+    put("flat_nm.dds", np.broadcast_to([0.5, 0.5, 1.0], (4, 4, 3)).copy(), normal=True)
+    put("white.dds", np.ones((4, 4, 3)))
+
+    details, detail_tile = {}, {}
+
+    def detail(dname):
+        """Grain for `dname`: (rgb normalised to mean 1, height, rough, normal map, tile metres)."""
+        if dname in details:
+            return details[dname]
+        d = cfg["details"][dname]
+        n = int(d["size"])
+        tile = float(d["tile_m"])
+        g = None
+        if use_photo:
+            g, ptile = photo_detail(dname, d, (n, n))
+            tile = ptile or tile
+        src = "photo" if g else "procedural"
+        if g is None:
+            rng = np.random.default_rng(sum(map(ord, dname)) * 7919)
+            g = texgen.DETAIL[d["gen"]]((n, n), (tile, tile), rng, **d.get("args", {}))
+        nm = g.get("normal")
+        if nm is None:
+            nm = normal_from_height(g["height"], (tile, tile), float(d.get("normal", 1.0)))
+        assert period % tile == 0, f"{dname}: tile {tile} m must divide period_m {period}"
+        details[dname] = (g["rgb"], g["rough"], nm, tile, src)
+        return details[dname]
+
+    entries = {}
+    t0 = time.time()
+    for name in names:
+        spec = cfg["materials"].get(name)
+        if name in ("veg_crowns", "veg_clusters", "veg_shrubs"):
+            if "veg_crowns" not in entries:
+                entries.update(tree_atlases(tex, put))
+            continue
+        if name == "hedge_edge":
+            put("s_leaf.dds", np.full((64, 64, 3), 0.12))
+            entries[name] = hedge_edge(tex, put)
+            continue
+        if name == "bld_door":
+            entries[name] = doors(tex, put)
+            continue
+        if name == "bld_window":
+            entries[name] = windows(tex, put)
+            continue
+        if name == "fence_wire":
+            entries[name] = wire_fence(tex, put)
+            continue
+        if spec is None and name.startswith(("ad_", "af_ad_")):
+            entries[name] = advert(name, tex, put)
+            continue
+        if spec is None:
+            spec = {"shader": "plain"} if is_lamp(name) else cfg["default"]
+        kind = spec["shader"]
+        e = {"shader": SHADERS[kind], "kind": kind}
+        if kind in ("plain", "atlas"):
+            e["slots"] = {"sTex0": None}           # export keeps its own flat colour / atlas TGA
+            e["uv"] = {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")}
+            entries[name] = e
+            continue
+        rgb_d, rough_d, nm, dtile, src = detail(spec["detail"])
+        target = np.clip(target_colour(spec, tints) * gain, 0, 1)
+        level, power = spec.get("spec", [0.1, 10])
+        road = spec.get("uv") == "road"
+        dname = spec["detail"]
+        put(f"n_{dname}.dds", nm, normal=True)
+        if kind == "two_stage":
+            put(f"d_{dname}.dds", np.clip(rgb_d * dmean, 0, 1))
+            m = spec["macro"]
+            mt = float(m["tile_m"])
+            assert period % mt == 0, f"{name}: macro tile {mt} m must divide period_m {period}"
+            rng = np.random.default_rng(sum(map(ord, name)) * 104729)
+            if m["gen"] == "road":
+                shape = tuple(S["road_base_size"])[::-1]
+                macro, rough_m = texgen.macro_road(shape, (7.0, mt), rng, kind=m.get("kind", "main"))
+            else:
+                bs = int(S["base_size"])
+                kw = {k: v for k, v in m.items() if k not in ("gen", "tile_m")}
+                macro = texgen.MACRO[m["gen"]]((bs, bs), (mt, mt), rng, **kw)
+                rough_m = np.full((bs, bs), float(np.mean(rough_d)))
+            base = macro / macro.reshape(-1, 3).mean(0) * (target / dmean)
+            put(f"b_{name}.dds", np.clip(base, 0, 1))
+            ss = int(S["spec_size"])
+            sm = np.asarray(Image.fromarray((np.clip(1.15 - rough_m, 0, 1) * 255).astype(np.uint8)).resize(
+                (ss, ss if not road else ss * 4)), float) / 255
+            put(f"s_{name}.dds", np.repeat(sm[..., None], 3, -1))
+            e["slots"] = {"sBase": f"b_{name}.dds", "sBase1": f"d_{dname}.dds",
+                          "sSpec": f"s_{name}.dds", "sBump": f"n_{dname}.dds"}
+            if road:   # OBJ u = 0..1 across the road, v = metres; the grain assumes a 7 m road
+                A, B = [1.0, 1 / mt], [7.0 / dtile, 1 / dtile]
+            else:
+                A, B = [1 / mt, 1 / mt], [1 / dtile, 1 / dtile]
+            e["uv"] = {"UV_A": A, "UV_B": B, "UV_C": A, "UV_D": B}
+        else:   # bump: one colour texture with the grain baked in
+            col = rgb_d * target
+            if spec.get("pattern"):
+                p = pattern(spec["pattern"], rgb_d, (dtile, dtile))
+                col = p if p is not None else col
+            put(f"c_{name}.dds", np.clip(col, 0, 1))
+            sm = np.clip(1.15 - rough_d, 0, 1)
+            put(f"s_{name}.dds", np.repeat(sm[..., None], 3, -1))
+            e["slots"] = {"sBase": f"c_{name}.dds", "sSpec": f"s_{name}.dds", "sBump": f"n_{dname}.dds"}
+            B = [1 / dtile, 1 / dtile]
+            e["uv"] = {"UV_A": B, "UV_B": B, "UV_C": B, "UV_D": B}
+        e["specular"] = [float(level)] * 3
+        e["specular_power"] = int(power)
+        e["detail"] = dname
+        e["source"] = src
+        entries[name] = e
+        print(f"  {name:18s} {kind:9s} {dname:10s} {src}", flush=True)
+
+    manifest = {"period_m": period, "materials": entries,
+                "note": "written by pipeline/textures.py from config/materials.yaml; OBJ UVs are metres "
+                        "(road surface: u 0..1 across), each layer = OBJ uv x scale"}
+    (tex / "materials.json").write_text(json.dumps(manifest, indent=1))
+    total = sum(p.stat().st_size for p in tex.glob("*.dds"))
+    print(f"textures: {len(list(tex.glob('*.dds')))} DDS files, {total / 2**20:.1f} MB on disk and in video "
+          f"memory (DXT1 + mips), {len(entries)} materials, {time.time() - t0:.0f} s -> {tex}")
+    if preview:
+        contact_sheet(tex, entries, details)
+    return entries
+
+
+def contact_sheet(tex, entries, details, cell=256):
+    """Each material as the game would show a 4 m x 4 m patch (base x grain), for a quick look."""
+    from PIL import ImageDraw
+    items = [(n, e) for n, e in entries.items() if e["kind"] in ("two_stage", "bump", "cutout")]
+    cols = 8
+    rows = (len(items) + cols - 1) // cols
+    sheet = Image.new("RGB", (cols * cell, rows * (cell + 16)), (30, 30, 30))
+    dr = ImageDraw.Draw(sheet)
+
+    def load(fn):
+        return np.asarray(Image.open(tex / fn).convert("RGB"), float) / 255
+
+    for i, (n, e) in enumerate(items):
+        if e["kind"] == "two_stage":
+            b, d = load(e["slots"]["sBase"]), load(e["slots"]["sBase1"])
+            sa, sb = e["uv"]["UV_A"], e["uv"]["UV_B"]
+            span = 4.0 if sa[0] < 1 else 1.0          # metres shown (road: u is the full width)
+            yy, xx = np.mgrid[0:cell, 0:cell] / cell
+            if sa[0] >= 1:   # road: across = full width, along 7 m
+                ua, va = xx, yy * 7 * sa[1]
+                ub, vb = xx * sb[0], yy * 7 * sb[1]
+            else:
+                ua, va = xx * span * sa[0], yy * span * sa[1]
+                ub, vb = xx * span * sb[0], yy * span * sb[1]
+            pa = b[(va * b.shape[0]).astype(int) % b.shape[0], (ua * b.shape[1]).astype(int) % b.shape[1]]
+            pb = d[(vb * d.shape[0]).astype(int) % d.shape[0], (ub * d.shape[1]).astype(int) % d.shape[1]]
+            img = pa * pb
+        else:
+            cimg = load(e["slots"]["sBase"])
+            if n.startswith("ad_"):
+                cimg = cimg[:, :]
+            img = np.asarray(Image.fromarray((cimg * 255).astype(np.uint8)).resize((cell, cell)), float) / 255
+        x0, y0 = (i % cols) * cell, (i // cols) * (cell + 16)
+        sheet.paste(Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)), (x0, y0 + 16))
+        dr.text((x0 + 4, y0 + 2), n, fill=(230, 230, 230))
+    sheet.save(tex / "textures_preview.png")
+    print(f"preview: {tex / 'textures_preview.png'}")
+
+
+# ----------------------------------------------------------------------------- fetch (PC)
+UA = {"User-Agent": "rf2-mountaincourse-texture-fetch"}
+
+
+def _get(url, timeout=120):
+    return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout).read()
+
+
+def fetch(only=None, res="2k"):
+    """Download CC0 photo sets for the details that list `photo:` candidates. First candidate that
+    exists wins; if none does, the best Poly Haven keyword match is used. Writes albedo, normal_dx,
+    rough and source.json (asset, licence, url, real-world size) per detail."""
+    cfg = yaml.safe_load((ROOT / "config/materials.yaml").read_text())
+    PHOTO.mkdir(parents=True, exist_ok=True)
+    ph_index = None
+    for dname, d in cfg["details"].items():
+        if only and dname not in only:
+            continue
+        cands = list(d.get("photo", []))
+        if not cands:
+            continue
+        done = False
+        for cand in cands + ["search"]:
+            try:
+                if cand == "search":
+                    if ph_index is None:
+                        ph_index = json.loads(_get("https://api.polyhaven.com/assets?t=textures"))
+                    kw = [k.lower() for k in d.get("keywords", [])]
+                    score = {a: sum(k in (a + " " + " ".join(v.get("tags", []) + v.get("categories", []))).lower()
+                                    for k in kw) for a, v in ph_index.items()}
+                    best = max(score, key=score.get)
+                    if score[best] == 0:
+                        break
+                    cand = "polyhaven:" + best
+                src, aid = cand.split(":", 1)
+                folder = PHOTO / dname
+                folder.mkdir(parents=True, exist_ok=True)
+                if src == "polyhaven":
+                    files = json.loads(_get(f"https://api.polyhaven.com/files/{aid}"))
+                    info = json.loads(_get(f"https://api.polyhaven.com/info/{aid}"))
+                    want = {"albedo": ("Diffuse", "diff"), "normal_dx": ("nor_dx",), "rough": ("Rough", "rough")}
+                    for out, keys in want.items():
+                        k = next((k for k in keys if k in files), None)
+                        if k is None:
+                            continue
+                        url = files[k][res]["jpg"]["url"]
+                        (folder / f"{out}.jpg").write_bytes(_get(url))
+                    dims = info.get("dimensions")          # millimetres [w, h]
+                    tile = (dims[0] / 1000.0) if dims else None
+                    meta = {"source": "Poly Haven", "asset": aid, "licence": "CC0",
+                            "url": f"https://polyhaven.com/a/{aid}", "tile_m": tile}
+                else:
+                    z = zipfile.ZipFile(io.BytesIO(_get(f"https://ambientcg.com/get?file={aid}_{res.upper()}-JPG.zip")))
+                    for member in z.namelist():
+                        low = member.lower()
+                        for key, out in (("_color.", "albedo"), ("_normaldx.", "normal_dx"), ("_roughness.", "rough")):
+                            if key in low:
+                                (folder / f"{out}.jpg").write_bytes(z.read(member))
+                    meta = {"source": "ambientCG", "asset": aid, "licence": "CC0",
+                            "url": f"https://ambientcg.com/view?id={aid}", "tile_m": None}
+                if not (folder / "albedo.jpg").exists():
+                    raise RuntimeError("no colour map in the download")
+                (folder / "source.json").write_text(json.dumps(meta, indent=1))
+                print(f"  {dname:10s} <- {cand} ({meta['tile_m'] or d['tile_m']} m)")
+                done = True
+                break
+            except Exception as exc:   # try the next candidate
+                print(f"  {dname:10s} {cand}: {exc}")
+        if not done:
+            print(f"  {dname:10s} no photo found; keeps the procedural grain")
+    print(f"photos in {PHOTO} (private/, not committed; CC0, credited in docs/textures.md)")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("what", help="section to texture (lap, pilot, ...) or 'fetch'")
+    ap.add_argument("--photo", action="store_true", help="use fetched photos where present")
+    ap.add_argument("--only", default=None, help="comma list of details / file name parts")
+    ap.add_argument("--preview", action="store_true")
+    a = ap.parse_args()
+    only = a.only.split(",") if a.only else None
+    if a.what == "fetch":
+        fetch(only)
+    else:
+        build(a.what, a.photo, only, a.preview)

@@ -133,9 +133,55 @@ camber:
   fade_m: 30
   full_tilt_radius_m: 300          # gentler bends than this get less tilt; the tilt follows the bend's direction
   overrides:
-    - {corner: Appledene,       from_m: 10440, to_m: 10640}     # "off-camber throughout"
+    - {corner: Appledene,       from_m: 9880, to_m: 10080}      # "off-camber throughout"
     - {corner: Black Dub,       from_m: 14140, to_m: 14310}     # "negative camber on the left-right"
     - {corner: Sarah's Cottage, from_m: 15760, to_m: 15870, tilt_pct: 2.0}   # "awkward camber", known for slides in the wet
+
+performance:
+  # How far each kind of object is drawn: metres from the car to the nearest part of the object. The
+  # .scn gets LODOut = this + the object's size. Ground (road, verges, terrain) is always drawn.
+  # build/lap/draw_budget.csv lists the triangles within range at the worst point of each 5 km.
+  # Lower a number if the frame rate is short somewhere; raise it if things pop in too close.
+  # Budget for one 180 degree view (three screens): what is in range and not behind the car at the
+  # worst point of the lap. Guide figures for rFactor 2 at 90 fps and more on a mid-range card;
+  # rf2_files.py prints OVER BUDGET when a detail level passes them.
+  budget: {triangles: 1500000, objects: 1200}
+  # Track detail setting (Low / Medium / High / Full in the game) at which a kind first appears.
+  # Only things the car cannot hit, so the setting never changes the driving.
+  detail: {TreesNear: full, Shrubs: high, Rail: high, Furniture: medium, Water: medium}
+  default_m: 1500
+  draw_m:
+    RoadPaint: 350
+    Furniture: 400
+    TreesNear: 350                 # leaf clusters; the crossed crown cards (Trees) carry on beyond
+    Shrubs: 450
+    Rail: 600
+    RaceDay: 700
+    Hedges: 900
+    Walls: 1000
+    SideRoads: 1000
+    Water: 1200
+    Roofs: 2000
+    Buildings: 2000
+    Bridges: 2000
+    Trees: 2200
+
+markings:
+  # Road paint (pipeline/markings.py). Where each marking is comes from data/road_markings.csv (seen in
+  # the films, by stretch) and the map; every size is the UK standard one. docs/road-paint.md lists
+  # what was seen and what is drawn by rule. build/lap/road_paint_items.csv lists each arrow and roundel.
+  enabled: true
+  collide: true                    # true: tyres run on the paint, which has its own grip (config/surfaces.yaml). false: visual only
+  lift_m: 0.008                    # paint sits this far above the road; raise it if the lines flicker at a distance
+  line_m: 0.10
+  edge_inset_m: 0.15               # edge line this far inside the road edge
+  bend_radius_m: 600               # long "warning" dashes within 80 m of a bend tighter than this
+  lane_bend_radius_m: 250          # ... where the films show short lane dashes, only for bends tighter than this
+  low_speed_mph: 40                # at or under this mapped limit the shorter dash lengths apply
+  give_way_at_side_roads: true     # rule: double dashed line across the mouth of every public side road
+  deflection_arrows_by_rule: true  # rule: two arrows before each double white line, in both directions
+  speed_roundels: true             # rule: a painted roundel where the mapped speed limit changes (none seen in the films)
+  slow: []                         # stations (m) for a painted SLOW; none seen in the films
 
 start_lights:
   # A gantry over the road just past the start line, with one lamp per starting light

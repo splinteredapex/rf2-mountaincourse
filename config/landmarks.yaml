@@ -1,0 +1,306 @@
+# Named course landmarks, in lap order. Read by pipeline/landmarks.py (see its docstring for the kinds).
+#
+# MEASURED for every building entry: footprint and position (OpenStreetMap via Overture buildings) or
+# position of a named point (Overture places). ESTIMATED: everything under `style:` and `tower:` (colours,
+# heights, roof, sign), set by hand from general knowledge of the place and the 2011 onboard film; check
+# against your own photos and correct here. Looks are cell names from pipeline/styles.py ATLAS.
+#
+# model: a detailed model from pipeline/landmark_models.py (inn, cottage, shelter, grandstand, station,
+# cairn) drawn on the measured footprint; model_opts are its ESTIMATED details (storeys, dormers, benches,
+# porch, trim). model_only: the model replaces the generic building entirely.
+#
+# station_ref values are stations as in data/roadside_reference.csv (the onboard film log).
+
+landmarks:
+  # ---- every bridge the map knows (runs first, so the film footbridges below only fill gaps)
+  - name: Bridges from the map
+    type: map_bridges
+    extra_m: 3.0
+    height_m: 1.0
+    named_places: ["Ballig", "Greeba Bridge (Isle of Man TT)", "Braddan Bridge", "Sulby Bridge (TT Course)", "Ballaugh Bridge (TT Course)",
+                   "Governor's Bridge (Isle of Man TT)"]
+    default_length_m: 18
+    measured: road bridges (OpenStreetMap bridge segments on the course) and footbridges over it; Greeba Bridge from its named point
+    estimated: parapet height 1.0 m and stone; footbridge structure
+
+  # ---- Douglas: start to Quarterbridge
+  - name: Grandstand
+    building: Grandstand
+    model: grandstand
+    model_only: true
+    model_opts: {height_m: 12, tiers: 14, seating_depth_m: 18, canopy_overhang_m: 2.0, fascia: sign_green, tower: {w: 7, d: 7, h: 16}}
+    style: {kind: church, roof_shape: mono, mono_high: front, pitch_deg: 12, wall: cladding_cream, roof: metal_grey,
+            front_look: seat_blue, windows: false, door: false, chimneys: 0}
+    measured: footprint (map)
+    estimated: height 12 m (config/track.yaml), canopy roof rising to the road, seating colour
+
+  - name: St Ninian's Church (top of Bray Hill)
+    place: St Ninians Church
+    style: {kind: church, roof_shape: gabled, pitch_deg: 50, wall: stone_warm, roof: slate_dark, chimneys: 0,
+            tower: {height: 22, size: 5.5, at: road}}
+    measured: footprint and position (map)
+    estimated: tower height and size, stone colour
+
+  - name: St Andrew's Church, Bray Hill
+    building: Saint Andrews
+    style: {kind: church, wall: stone_manx, roof: slate_dark, chimneys: 0, tower: {height: 16, size: 4.0, at: road, spire: 14}}
+    measured: footprint (map)
+    estimated: tower and spire
+
+  - name: Quarterbridge pub
+    building: The Quarterbridge
+    model: inn
+    model_opts: {benches: 4, porch: true}
+    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, sign_look: sign_red, storeys: 2}
+    measured: footprint (map)
+    estimated: colours, sign
+
+  - name: Old Kirk Braddan
+    building: Old Kirk Braddan
+    style: {kind: church, wall: render_white, roof: slate_grey, chimneys: 0, tower: {height: 11, size: 3.2, at: far}}
+    measured: footprint and position (map)
+    estimated: whitewash, small west tower
+
+  - name: Kirk Braddan (new church)
+    building: Kirk Braddan
+    style: {kind: church, wall: stone_manx, roof: slate_dark, chimneys: 0, tower: {height: 20, size: 5.0, at: road, spire: 10}}
+    measured: footprint (map)
+    estimated: tower and spire
+
+  # ---- Union Mills to Ballacraine
+  - name: Railway Inn, Union Mills
+    building: Railway Inn
+    model: inn
+    model_opts: {benches: 3}
+    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, sign_look: sign_green}
+    measured: footprint (map)
+    estimated: colours, sign
+
+  - name: Union Mills Methodist Church
+    building: Union Mills Methodist Church
+    style: {kind: church, wall: stone_manx, roof: slate_dark, chimneys: 0}
+    measured: footprint (map)
+    estimated: colours
+
+  - name: Marown Parish Church (Crosby)
+    building: Saint Runius (Marown Parish Church)
+    style: {kind: church, wall: stone_manx, roof: slate_dark, chimneys: 0, tower: {height: 16, size: 4.0, at: road, spire: 12}}
+    measured: footprint (map)
+    estimated: tower and spire
+
+  - name: The Crosby
+    building: The Crosby
+    model: inn
+    model_opts: {benches: 3}
+    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_cream, roof: slate_grey, sign_look: sign_blue}
+    measured: footprint (map)
+    estimated: colours, sign
+
+  - name: The Hawthorn (Greeba)
+    building: The Hawthorn
+    model: inn
+    model_opts: {benches: 3}
+    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, sign_look: sign_green}
+    measured: footprint (map)
+    estimated: colours
+
+  - name: Ballacraine Hotel
+    building: Ballacraine Inn
+    model: inn
+    model_opts: {storeys: 2}
+    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_dark, sign_look: trim_black, storeys: 2}
+    measured: footprint (map); white hotel on the corner (film)
+    estimated: height, trim
+
+  # ---- Glen Helen to Kirk Michael
+  - name: Glen Helen Hotel buildings
+    station_ref: [14450, 14550]
+    model: inn
+    model_opts: {benches: 2}
+    side: R
+    within_m: 45
+    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, sign_look: trim_black}
+    measured: footprints (map); white buildings on the right (film)
+    estimated: which buildings, colours
+
+  - name: Sarah's Cottage
+    building: Sarah's Cottage
+    model: cottage
+    model_opts: {chimneys: 2, pots: 1}
+    style: {windows: false, door: false, chimneys: 0, kind: cottage, wall: render_white, roof: slate_grey, storeys: 1.5}
+    measured: footprint (map)
+    estimated: whitewash, slate
+
+  - name: Barregarrow Chapel
+    building: Barregarrow Chapel
+    style: {kind: church, wall: render_white, roof: slate_grey, chimneys: 0}
+    measured: footprint (map)
+    estimated: colours
+
+  - name: The Mitre, Kirk Michael
+    building: The Mitre
+    model: inn
+    model_opts: {benches: 3}
+    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, sign_look: sign_red}
+    measured: footprint (map)
+    estimated: colours, sign
+
+  - name: Kirk Michael Parish Church
+    building: St Michael & All Angels (Michael Parish Church)
+    style: {kind: church, wall: stone_manx, roof: slate_dark, chimneys: 0, tower: {height: 15, size: 4.2, at: far}}
+    measured: footprint (map)
+    estimated: tower
+
+  - name: Ebenezer Methodist, Kirk Michael
+    building: Ebenezer Methodist
+    style: {kind: church, wall: render_cream, roof: slate_grey, chimneys: 0}
+    measured: footprint (map)
+    estimated: colours
+
+  - name: Bishopscourt
+    building: Bishopscourt
+    style: {kind: church, wall: stone_warm, roof: slate_dark, chimneys: 2, tower: {height: 14, size: 5.0, at: road}}
+    measured: footprint (map)
+    estimated: castellated tower, stone
+
+  # ---- Ballaugh, Sulby, Ginger Hall
+  - name: The Raven, Ballaugh
+    building: The Raven
+    model: inn
+    model_opts: {benches: 4}
+    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, sign_look: trim_black}
+    measured: footprint (map)
+    estimated: colours, sign
+
+  - name: Sulby Glen Hotel
+    building: The Sulby Glen Hotel
+    model: inn
+    model_opts: {benches: 3}
+    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, sign_look: sign_green}
+    measured: footprint (map)
+    estimated: colours
+
+  - name: Sulby Methodist Church
+    building: Sulby Methodist Church
+    style: {kind: church, wall: stone_manx, roof: slate_dark, chimneys: 0}
+    measured: footprint (map)
+    estimated: colours
+
+  - name: St Stephen's, Sulby
+    building: Saint Stephen Chapelry, Sulby
+    style: {kind: church, wall: render_white, roof: slate_grey, chimneys: 0, tower: {height: 9, size: 2.8, at: far}}
+    measured: footprint (map); church on the left (film, 31.05 km)
+    estimated: bellcote tower
+
+  - name: Ginger Hall
+    building: Ginger Hall Hotel
+    model: inn
+    model_opts: {benches: 3}
+    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, sign_look: sign_red}
+    measured: footprint (map)
+    estimated: colours
+
+  # ---- Ramsey
+  - name: The Central, Parliament Square
+    building: The Central
+    model: inn
+    model_opts: {storeys: 3}
+    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_cream, roof: slate_grey, sign_look: sign_blue, storeys: 3}
+    measured: footprint (map)
+    estimated: colours
+
+  - name: The Swan, Parliament Square
+    building: The Swan
+    model: inn
+    model_opts: {storeys: 3}
+    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, sign_look: sign_green, storeys: 3}
+    measured: footprint (map)
+    estimated: colours
+
+  - name: Ramsey Town Hall
+    building: Ramsey Town Hall
+    style: {kind: shop, wall: sandstone_red, roof: slate_dark, storeys: 3, shopfront: false}
+    measured: footprint (map)
+    estimated: stone, height
+
+  - name: Parliament Square footbridge
+    type: footbridge
+    station_ref: 38300
+    measured: position from the onboard film log (sponsor footbridge, 38.25-38.35 km)
+    estimated: structure, height 5.5 m
+
+  # ---- Mountain
+  - name: Guthrie's Memorial
+    type: memorial
+    model: cairn
+    place: Guthrie's Memorial
+    height_m: 4.0
+    min_edge_m: 4.0
+    measured: position (map point)
+    estimated: shape and size
+
+  - name: Mountain Box
+    building: Mountain Box
+    style: {kind: outbuilding, wall: render_white, roof: slate_grey, roof_shape: gabled, pitch_deg: 30}
+    measured: footprint (map, 18 m2)
+    estimated: colours
+
+  - name: Black Hut
+    building: Black Hut
+    style: {kind: outbuilding, wall: timber_dark, roof: felt_dark, roof_shape: gabled, pitch_deg: 25}
+    measured: footprint (map, 18 m2)
+    estimated: colours (dark timber, as the name)
+
+  - name: Graham Memorial
+    building: Graham Memorial
+    model: shelter
+    model_only: true
+    model_opts: {wall: stone_manx, roof: slate_dark, wall_h: 2.6, roof_rise: 1.8}
+    style: {kind: outbuilding, wall: stone_manx, roof: slate_dark, roof_shape: pyramid, pitch_deg: 35, height_m: 4.5}
+    measured: footprint (map, 13 m2)
+    estimated: stone shelter, pyramid roof
+
+  - name: Bungalow tram station
+    building: Bungalow Station
+    model: station
+    model_opts: {veranda_m: 2.2, sign_look: sign_blue}
+    style: {kind: shop, wall: cladding_cream, roof: slate_grey, storeys: 1, shopfront: false, sign_look: sign_blue, windows: false, door: false}
+    measured: footprint (map); tram station building (film)
+    estimated: colours
+
+  - name: Victory Cafe
+    building: Victory Cafe
+    style: {kind: shop, wall: render_white, roof: slate_grey, storeys: 1}
+    measured: footprint (map)
+    estimated: colours
+
+  - name: Snaefell Mountain Railway
+    type: tramway
+    classes: [light_rail]
+    reach_m: 150
+    tram_car: {near_building: Bungalow Station, clear_of_road_m: 9}
+    measured: track position (map), crossing at the Bungalow
+    estimated: gauge 1.067 m (3 ft 6 in), pole spacing, rails set into the road
+
+  - name: Bungalow footbridge
+    type: footbridge
+    station_ref: 49300
+    measured: position from the onboard film log (temporary footbridge, 49.25-49.35 km)
+    estimated: structure, height 5.5 m
+
+  - name: Kate's Cottage
+    place: Kate's Cottage, Isle of Man
+    model: cottage
+    model_opts: {chimneys: 2, pots: 2}
+    within_m: 60
+    style: {windows: false, door: false, chimneys: 0, kind: cottage, wall: render_white, roof: slate_grey, storeys: 1.5}
+    measured: position (map point); nearest mapped building
+    estimated: whitewash
+
+  - name: Creg-ny-Baa
+    building: Creg-ny-baa
+    model: inn
+    model_opts: {dormers: 4, benches: 6, porch: true, trim: trim_black}
+    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, sign_look: trim_black, storeys: 2}
+    measured: footprint (map); white hotel (film)
+    estimated: height, trim
