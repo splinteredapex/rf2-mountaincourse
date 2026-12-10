@@ -19,6 +19,7 @@ import json
 import math
 import sys
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -38,8 +39,24 @@ FIRST, LAST = datetime.date(2018, 10, 14), datetime.date(2025, 12, 31)
 NULL = 1e30
 
 
+FAILS = [0]
+
+
 def get(url, timeout=120):
-    return json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout))
+    """One request; on 5xx wait 30 s, 60 s, 120 s and try again (the service throttles); give up after 10
+    failures in a row overall, so a down service is not hammered."""
+    for wait in (30, 60, 120, None):
+        try:
+            j = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout))
+            FAILS[0] = 0
+            return j
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or wait is None:
+                raise
+            FAILS[0] += 1
+            if FAILS[0] >= 10:
+                sys.exit("OpenAltimetry keeps failing: stopped (cached passes are kept; run --fetch again later)")
+            time.sleep(wait)
 
 
 def fetch():
@@ -83,7 +100,7 @@ def fetch():
 
 def load_points():
     rows = []
-    for p in sorted(RAW.glob("t*_*.json")):
+    for p in sorted(RAW.glob("t[0-9]*_*.json")):
         j = json.loads(p.read_text() or "{}")
         for s in j.get("series", []):
             for lat, lon, h, can in s.get("lat_lon_elev_canopy", []):
@@ -98,6 +115,8 @@ def main():
     ap.add_argument("--fetch", action="store_true")
     ap.add_argument("--section", default="lap")
     ap.add_argument("--near-m", type=float, default=12.0)
+    ap.add_argument("--dsm", default="data/raw/Copernicus_DSM_COG_10_N54_00_W005_00_DEM.tif",
+                    help="the surface model our road level is anchored to: checked against ICESat-2 on open ground")
     a = ap.parse_args()
     if a.fetch:
         fetch()
@@ -111,6 +130,24 @@ def main():
     can = np.array([p[3] for p in pts])
     _, _, h_egm = to_geoid.transform(lon, lat, h)
     e, n = to_bng.transform(lon, lat)
+
+    # the anchor: Copernicus GLO-30 (EGM2008) against ICESat-2 on open, gentle ground (canopy under 2 m)
+    dsm = ROOT / a.dsm
+    if dsm.exists():
+        import rasterio
+        with rasterio.open(dsm) as r:
+            z = np.array([v[0] for v in r.sample(zip(lon, lat))], float)
+            nod = r.nodata
+        ok = ~(can > 2.0) & np.isfinite(z) & (z != (nod if nod is not None else -32767)) & (h_egm > 1.0)
+        dz = h_egm[ok] - z[ok]
+        med = float(np.median(dz))
+        print(f"anchor check: ICESat-2 - Copernicus on {ok.sum():,} open-ground points: median {med:+.2f} m, "
+              f"MAD {float(np.median(np.abs(dz - med))):.2f} m (our road level follows the Copernicus median, "
+              f"so this is our absolute error on open ground, to first order)")
+        for lo_, hi_ in ((0, 100), (100, 250), (250, 700)):
+            m = (z[ok] >= lo_) & (z[ok] < hi_)
+            if m.sum():
+                print(f"  ground {lo_:3d}-{hi_:3d} m: n {m.sum():5d}, median {float(np.median(dz[m])):+.2f} m")
 
     # our road: build centre line (local x/y) tied to BNG through the source centre line's first point
     out = ROOT / "build" / a.section
