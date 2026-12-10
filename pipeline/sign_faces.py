@@ -444,20 +444,28 @@ def draw_chevron(img, right=True, colour="black", n=3, **kw):
         thick(d, pts, cw * 0.24, fg)
 
 
-def draw_plate(img, lines=("",), bg=WHITE, fg=BLACK, border=True, names=HEAVY, x_px=None, italic_last=False, **kw):
-    """Rectangular plate with centred lines of text (place names, street names, distances)."""
+def draw_plate(img, lines=("",), bg=WHITE, fg=BLACK, border=True, names=HEAVY, x_px=None, italic_last=False,
+               band=None, band_frac=0.0, **kw):
+    """Rectangular plate with centred lines of text (place names, street names, distances). band: a colour
+    band across the top (band_frac of the height), the text below it: the TT course boards' 2024 layout."""
     W, H = img.size
     d = ImageDraw.Draw(img)
     rr = min(W, H) * 0.06
     d.rounded_rectangle([0, 0, W - 1, H - 1], radius=rr, fill=(fg if border else bg) + (255,))
+    b = max(2, min(W, H) * 0.035) if border else 0
     if border:
-        b = max(2, min(W, H) * 0.035)
         d.rounded_rectangle([b, b, W - 1 - b, H - 1 - b], radius=max(1, rr - b), fill=bg + (255,))
+    top = 0.0
+    if band and band_frac > 0:
+        top = H * float(band_frac)
+        d.rectangle([b, b, W - 1 - b, top], fill=tuple(band) + (255,))
+        d.line([b, top, W - 1 - b, top], fill=fg + (255,), width=max(1, int(b * 0.6)))
+    Ht = H - top
     n = len(lines)
     for j, t in enumerate(lines):
         small = italic_last and j == n - 1 and n > 1
-        cap = (x_px or H / (2.2 * n)) * 1.4 * (0.75 if small else 1.0)
-        cy = H * (j + 0.5) / n
+        cap = (x_px or Ht / (2.2 * n)) * 1.4 * (0.75 if small else 1.0)
+        cy = top + Ht * (j + 0.5) / n
         centred_text(d, t, W / 2, cy, ITALIC if small else names, cap, fg, max_w=W * 0.9)
 
 

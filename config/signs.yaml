@@ -63,6 +63,10 @@ bus_stop_flags: true           # replaces the old blue-square placeholder at map
 warnings_in_30: false          # bend and junction warnings inside 20/30 zones (rare in UK towns)
 
 # The course's own boards (ESTIMATED: no film frame shows them clearly yet; check on the Windows run)
+# TT corner and milestone boards in their 2024 uniform layout (seen: iomtoday 686517, manxradio "tt-road-signs-get-a-refresh",
+# via review-v15 4.1 item 8): one design, orange band at the top, black lettering on white, no rider emblems.
+# Our own drawing, no logo. Colour and band depth estimated from photographs; remove the key for plain plates.
+course_boards: {band: [232, 119, 34], band_frac: 0.25}
 corner_boards: true            # name board 15 m before each named corner (data/pace_notes.csv, confidence high)
 corner_board_before_m: 15
 mile_boards: true              # mile number board at each whole mile from the start line

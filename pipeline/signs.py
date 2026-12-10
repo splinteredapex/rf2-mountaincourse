@@ -104,8 +104,16 @@ class Signs:
         w = max(text_width_m(l, x_m * (0.75 if italic_last and j == len(lines) - 1 and len(lines) > 1 else 1.0), names)
                 for j, l in enumerate(lines)) + 2 * pad
         h = len(lines) * x_m * 2.4 + x_m * 0.8
+        if kw.get("band") and kw.get("band_frac"):          # room for the band, lettering keeps its size
+            h /= 1.0 - float(kw["band_frac"])
         w = round(max(w, min_w, h * 1.2), 2)
         return self.faces.add(kind, w, round(h, 2), lines=lines, x_m=x_m, italic_last=italic_last, **kw)
+
+    def board_style(self):
+        """signs.course_boards: the 2024 uniform layout of the TT corner and milestone boards (orange band
+        at the top, black lettering on white, no emblems); {} = plain white plate (before 2024)."""
+        st = self.c.get("course_boards") or {}
+        return {"band": tuple(st["band"]), "band_frac": float(st.get("band_frac", 0.25))} if st.get("band") else {}
 
     def add(self, i, side, d, front, rear=None, basis="estimated", what="", off=None, h0=None, text="",
             prio=5, f=None, pos=None, posts=None, ignore_gap=False):
@@ -508,7 +516,7 @@ class Signs:
                 i = self.row_of(float(r["station_m"]))
                 if i is None:
                     continue
-                face = self.text_face("corner_board", (name,), x, bg=WHITE, fg=BLACK)
+                face = self.text_face("corner_board", (name,), x, bg=WHITE, fg=BLACK, **self.board_style())
                 self.add(self.rows_ahead(i, -c["corner_board_before_m"]), 1, 1, [face], basis="estimated (corner name from pace notes)",
                          what="corner_board", text=name, prio=7)
                 self.stats["corner_boards"] = self.stats.get("corner_boards", 0) + 1
@@ -517,7 +525,7 @@ class Signs:
             xm = c["x_height_m"]["mile_board"]
             for mile in range(1, int(lap_m / 1609.344) + 1):
                 i = int(np.argmin(np.abs(self.s_map - mile * 1609.344)))
-                face = self.text_face("mile_board", (str(mile),), xm, min_w=0.35, pad=xm * 1.2)
+                face = self.text_face("mile_board", (str(mile),), xm, min_w=0.35, pad=xm * 1.2, **self.board_style())
                 self.add(i, 1, 1, [face], basis="estimated (whole miles from the start line; look not seen)",
                          what="mile_board", text=str(mile), prio=7, h0=0.9)
                 self.stats["mile_boards"] = self.stats.get("mile_boards", 0) + 1
