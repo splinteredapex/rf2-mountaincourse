@@ -154,6 +154,9 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   keep_road_clear: {margin_m: 0.3, height_m: 4.2}   # nothing may stand on the road: faces further inside the road edge than margin_m and lower than height_m are left out (build/lap/carriageway_cleared.csv)
   reach_m: 400
   max_trees: 40000
+  # Neighbouring 250 m chunks merged into one object per kind and material (v16b): the worst 180-degree view
+  # had 1,306 objects against the 1,200 budget, 362 of them buildings and roofs (review-v15 item 7).
+  chunk_merge: {BldBack: 4, Roofs: 2, Buildings: 2}
   tree_shadow_m: 60            # invisible shadow hulls for trees this close to the centreline (TreeShadow, v16a); 0 = none
 
 sections:

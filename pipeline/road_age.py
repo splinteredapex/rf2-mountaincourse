@@ -83,6 +83,34 @@ class RoadAge(Paint):
         self.kind = "RoadAge"
         self.rng = np.random.default_rng(int(self.a["seed"]))
         self.items = []
+        self.state, self.w_patch, self.w_seal = self.dated()
+
+    def dated(self):
+        """Per road row: the 2025 state from data/road_resurfaced.csv (road_age.resurfaced), and weights on
+        the density of repair patches and of seals there (fresh 0: no patches or seal lines). Rows outside
+        every dated stretch keep weight 1 (the rule-based wear)."""
+        rcfg = self.a.get("resurfaced") or {}
+        state = np.array([""] * self.n, dtype=object)
+        wp, ws = np.ones(self.n), np.ones(self.n)
+        path = Path(__file__).resolve().parents[1] / rcfg.get("file", "data/road_resurfaced.csv")
+        if not rcfg.get("enabled", True) or not path.exists():
+            return state, wp, ws
+        weights = rcfg.get("weights") or {}
+        st = np.asarray(self.sc.st, float)
+        lap = float(st[-1] - st[0] + self.step)
+        for r in csv.DictReader(path.open()):
+            a_, b_ = float(r["from_m"]), float(r["to_m"])
+            w = weights.get(r["state"], [1.0, 1.0])
+            s_ = np.mod(st - st[0], lap) + st[0]
+            sel = (s_ >= a_) & (s_ <= b_)
+            state[sel] = r["state"]
+            wp[sel], ws[sel] = float(w[0]), float(w[1])
+        return state, wp, ws
+
+    def thin(self, rows, w):
+        """Keep each candidate row with probability w(row) / max(w): candidates were drawn max(w) times as dense."""
+        wm = max(float(w.max()), 1e-9)
+        return [f for f in rows if self.rng.random() < w[min(int(f), self.n - 1)] / wm]
 
     # ------------------------------------------------------------------ geometry with UVs
     def upoly(self, mat, pts, lift, uvf, cut=True):
@@ -203,10 +231,12 @@ class RoadAge(Paint):
         L, Ls = a["lift_m"]["patch"], a["lift_m"]["seal"]
         vil = self.village().any(axis=1)
         km = self.n * self.step / 1000
-        n_v = rng.poisson(a["patches_per_km_village"] * km * vil.mean())
-        n_r = rng.poisson(a["patches_per_km_rural"] * km * (1 - vil.mean()))
+        wm = max(float(self.w_patch.max()), 1.0)
+        n_v = rng.poisson(a["patches_per_km_village"] * km * vil.mean() * wm)
+        n_r = rng.poisson(a["patches_per_km_rural"] * km * (1 - vil.mean()) * wm)
         rows = list(rng.choice(np.nonzero(vil)[0], n_v)) if vil.any() else []
         rows += list(rng.choice(np.nonzero(~vil)[0], n_r)) if (~vil).any() else []
+        rows = self.thin(rows, self.w_patch)
         for f in rows:
             f = float(f) + rng.random()
             h = self.half(f)
@@ -240,8 +270,10 @@ class RoadAge(Paint):
         Ls, s = a["lift_m"]["seal"], a["seal_m"]
         km = self.n * self.step / 1000
         n = 0
-        for _ in range(rng.poisson(a["joint_per_km"] * km)):   # longitudinal joint, just off the centre line
-            f = rng.uniform(0, self.n - 1)
+        wm = max(float(self.w_seal.max()), 1.0)
+        joints = self.thin([rng.uniform(0, self.n - 1) for _ in range(rng.poisson(a["joint_per_km"] * km * wm))], self.w_seal)
+        cracks = self.thin([rng.uniform(0, self.n - 1) for _ in range(rng.poisson(a["cracks_per_km"] * km * wm))], self.w_seal)
+        for f in joints:                                         # longitudinal joint, just off the centre line
             ln = rng.uniform(*a["joint_len_m"]) / self.step
             o0 = rng.choice([-1, 1]) * rng.uniform(0.35, 0.6)
             ph = rng.uniform(0, 6.3)
@@ -249,8 +281,7 @@ class RoadAge(Paint):
             self.strip("age_seal", f, f + ln, lambda f_, w=wig: w(f_) - s / 2, lambda f_, w=wig: w(f_) + s / 2, Ls, 1.0)
             self.items.append(("joint_seal", f))
             n += 1
-        for _ in range(rng.poisson(a["cracks_per_km"] * km)):   # meandering crack seal
-            f = rng.uniform(0, self.n - 1)
+        for f in cracks:                                         # meandering crack seal
             ln = rng.uniform(*a["crack_len_m"]) / self.step
             h = self.half(f)
             o0 = rng.uniform(-h + 0.6, h - 0.6)
@@ -309,5 +340,8 @@ class RoadAge(Paint):
             for it in self.items:
                 s0 = float(np.interp(it[1], np.arange(self.n), self.sc.st))
                 s1 = float(np.interp(it[2], np.arange(self.n), self.sc.st)) if len(it) > 2 else ""
-                wr.writerow([it[0], f"{s0:.0f}", f"{s1:.0f}" if s1 != "" else "", it[3] if len(it) > 3 else "",
-                             "AI speed model" if it[0] == "rubber" else "rule (not matched to the real road)"])
+                st_ = self.state[min(int(it[1]), self.n - 1)]
+                basis = ("AI speed model" if it[0] == "rubber" else
+                         f"rule, weighted for a {st_} 2025 surface (data/road_resurfaced.csv)" if st_ else
+                         "rule (not matched to the real road)")
+                wr.writerow([it[0], f"{s0:.0f}", f"{s1:.0f}" if s1 != "" else "", it[3] if len(it) > 3 else "", basis])

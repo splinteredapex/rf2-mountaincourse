@@ -258,6 +258,11 @@ road_age:
   # (RoadAge_* objects, no collision), except that braking zones get the surface tarmac_rubbered.
   enabled: true
   seed: 13
+  # Dated 2025 state of the surface by stretch (data/road_resurfaced.csv, review-v15 4.1 item 9): weights on the
+  # density of [repair patches, seal lines and joints]. Fresh: none; worn (33rd to Kate's): more of both;
+  # patched (spring 2025 repairs): many new patches. Braddan Road to Saddle Road (January 2024) not placed yet.
+  resurfaced: {enabled: true, file: data/road_resurfaced.csv,
+               weights: {fresh: [0.0, 0.0], light: [0.4, 0.3], worn: [1.6, 2.0], patched: [2.5, 1.0]}}
   lift_m: {patch: 0.006, seal: 0.007, cover: 0.007, rubber: 0.010}   # above the road; paint is 0.008, rubber lies on the paint
   covers_village_m: [35, 70]       # gap between manhole / valve covers through built-up stretches (random in range)
   covers_rural_m: [300, 700]
@@ -296,7 +301,8 @@ grandstand:
   # (left) is set with the pit strip in config/course.yaml. "map" = position from OpenStreetMap data,
   # "estimated" = no measurement, set by eye from the film and general knowledge of the place.
   pit_wall:    {from_m: -160, to_m: -10, gap_m: 1.8, height_m: 1.0}      # map: a fence here, 145 m long; height estimated
-  scoreboard:  {from_m: -140, to_m: -60, beyond_edge_m: 5.0, height_m: 7.0}   # estimated: opposite the Grandstand; not on the map
+  # 2025: the scoreboard was dismantled in 2020 and not replaced (seen: review-v15 4.1 item 1, sources there)
+  scoreboard:  {enabled: false, from_m: -140, to_m: -60, beyond_edge_m: 5.0, height_m: 7.0}   # estimated: opposite the Grandstand; not on the map
   building_heights: {Grandstand: 12.0}                                   # footprint from the map; height estimated
   paddock:
     # Hard ground behind the Grandstand: a band behind the buildings (extent estimated) plus the mapped

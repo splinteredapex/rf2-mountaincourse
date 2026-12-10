@@ -243,6 +243,7 @@ class Layer:
     MAX_TRIS = 16000
 
     kind_map: dict = {}         # e.g. {"Buildings": "BldBack"} while far buildings are drawn
+    merge: dict = {}            # kind -> n: n neighbouring chunks share one object (scenery.chunk_merge)
 
     def __init__(self, chunk_of):
         self.chunk_of = chunk_of
@@ -251,7 +252,11 @@ class Layer:
 
     def mesh(self, kind, material, e, n):
         kind = self.kind_map.get(kind, kind)
-        base = (f"{kind}_{self.chunk_of(e, n):03d}", material)
+        c = self.chunk_of(e, n)
+        k = int(self.merge.get(kind, 1))
+        if k > 1:                   # fewer, larger objects for far or small kinds: fewer draw calls
+            c = (c - 1) // k * k + 1
+        base = (f"{kind}_{c:03d}", material)
         key = self._last.get(base, base)
         m = self.parts.setdefault(key, Mesh())
         if m.tris >= self.MAX_TRIS:
@@ -392,7 +397,7 @@ class Scenery:
             d = run(w["from_m"], w["to_m"], side * (self.half[i] + w["gap_m"]))
             self._wall(lay, d, w.get("height_m", 1.0), 0.3, "stone_wall", surface, P, kind="Walls")
         sb = gs.get("scoreboard")
-        if sb:                                          # opposite the Grandstand
+        if sb and sb.get("enabled", True):              # opposite the Grandstand
             _, i = self._at(sb["from_m"], 0.0)
             d = run(sb["from_m"], sb["to_m"], -side * (self.half[i] + sb["beyond_edge_m"]))
             if sb.get("model", True):                   # detailed board (pipeline/landmark_models.py)
@@ -576,6 +581,7 @@ class Scenery:
         self.out_dir = out
         e0, n0, z0 = origin
         lay = Layer(chunk_of)
+        lay.merge = dict(self.c.get("chunk_merge") or {})
         P = lambda e, n, z: np.array([e - e0, n - n0, z - z0])  # noqa: E731
         up = np.array([0, 0, 1.0])
         road_core = self.line.buffer(float(self.half.max()) + 0.5)
