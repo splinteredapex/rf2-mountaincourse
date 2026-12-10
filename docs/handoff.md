@@ -17,6 +17,10 @@
 - v16b code (not yet built at the time of writing): road age from the dated 2025 surface
   (`data/road_resurfaced.csv`), no scoreboard, no wire fences on the Mountain Mile, Bray Hill footbridge,
   buildings and roofs in larger objects (`scenery.chunk_merge`), grid and pit-box waypoints at stock heights.
+  Added later: Noble's Park race-week grandstand; corner and milestone boards in the 2024 layout (orange top
+  band); bales wrapped white where the film log gives no colour; 41 dark red-flag panels on posts, 10 m before
+  named corners (positions not published, so estimated). Still to place from a 2025 film: the "MD's" board
+  (27th Milestone approach), foam barriers, Casey's kerb, Creg-ny-Baa one-way barriers.
 - Heights: `tools/check_heights.py` (ICESat-2, free): Copernicus, our anchor, reads 0.32 m below the laser on
   open ground (one track of four so far; OpenAltimetry went 503 mid-download). No correction needed at that size.
 
