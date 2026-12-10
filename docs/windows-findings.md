@@ -907,6 +907,15 @@ To check, one at a time:
   they are found to be different than set locations` and `No pit box waypoints found!`: a load-time defect of
   the v15 `.aiw` to fix separately.
 
+### Result, 21:35 race test: FIXED (seen)
+New gates (five GMTs exported `--only track_gates`, copied into the v15.1 install; `.cbash` moved aside so the
+game rebuilt it; old files in `out/gates_test/v15_backup`). Green at 21:35:16; four AI drove 4.4 to 6.1 km in
+2 min 15 s; LOCALISED (grid read within 3.4 m, no spread); track length now 60,833.4 m in shared memory (the
+game's own 3D sum; was 0.0). One AI retired: it started two rows behind the unattended player car on the same
+side, stopped behind it after 5 m and was retired at 38 s: a test artefact. Chris watched the AI drive away.
+Not yet seen: a timed lap or sector (the results XML was not written: quit hung 4 min and was forced; the
+older XMLs give every AI "DNF Fuel"). The race test should put the player car at the back or in the pits.
+
 ## Reference: the Jim Pearson / Xiang rF2 conversion (Workshop 2261065561), 10 Dec
 
 Third-party, encrypted, kept in `reference-files/` (git-ignored; never copy anything from it). From its public

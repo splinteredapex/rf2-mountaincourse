@@ -5,6 +5,7 @@
 - Current build: **v15.1** in ModDev (layout files and road textures on v14 meshes; `docs/windows-findings.md`, "v15").
   **v16a** built, not installed: first PBR material (`road_asphalt`), ShadowGroups, tree shadow hulls
   (findings "v16a"). Then v16b: 2025 dressing, heights from free data, PBR on the rest.
+- **Race start FIXED 10 Dec**: the timing gates were too small for the game to see a car cross (findings, "Lap distance 0"). AI now leave the grid; a timed lap is still to be seen.
 - Race start (Run 14 in `docs/windows-findings.md`): stock control starts; ours reaches green but no AI
   moves (retired at 30 s); grid is right on screen but the game measures it at -2..0 m. `v5_like` variant
   ruled out six `.aiw` settings. Next: the ideas at the end of Run 14 (GRID/ALTGRID/TELEPORT sections).
