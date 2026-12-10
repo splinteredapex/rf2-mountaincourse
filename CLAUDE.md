@@ -45,6 +45,19 @@ Cloud feature branches (`claude/...`) are merged into `grip-and-events` by the c
 - Do not change the road paint, the road surface or the driving line without a reason in the
   findings; the driver rates them highly.
 
+## Review after every build (Chris, 10 Dec 2026)
+
+Each time a build is completed (a new `build/lap`, numbered vNN and installed in ModDev), start a
+**Fable 5.2 sub-agent** (Agent tool, `model: "fable"`) to review it for **quality, reliability,
+performance, immersion and closeness to reality**. Brief it with the build number, what changed
+(`build/lap/CHANGES.md`, the findings), and the previous review. It writes its findings to
+`docs/reviews/review-vNN.md`: evidence-based, seen vs estimated marked, sources credited. The file must
+end with **the delta between this build and the north star** (the most realistic rFactor 2 model of the
+TT Mountain Course possible, at pass/fail frame rate and load time): what is still missing or wrong, by
+area, ranked by how far it holds the course back, and a prioritised plan to close it. Read-only apart
+from that file. Relay its top findings to Chris and commit the review. The first review (v14, before this
+rule) is `docs/reviews/review-v14.md`.
+
 ## Where things are
 
 - `pipeline/`: generators. `windows/`: export (`build_mod.py`, `export_gmt.py`). `tools/`: estimators.

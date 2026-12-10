@@ -114,17 +114,30 @@ def open_scoring():
     return m
 
 
-def running_cars(m, stride, n):
-    """Cars not finished/DNF/DQ: mFinishStatus is not exposed at a known offset here, so count cars that
-    moved since the previous read instead (caller keeps the last lap distances)."""
+def grid_expect(aiw_path):
+    """Lap distances (m, negative = behind the line) the [GRID] spots should read: each spot projected on
+    its nearest racing-line (branch 0) waypoint's stored distance. A correctly localised grid matches."""
+    import re
+    import numpy as np
+    t = Path(aiw_path).read_text(encoding="latin-1")
+    lap = float(re.search(r"lap_length=([0-9.]+)", t).group(1))
+    g = t[t.index("[GRID]"):t.index("[ALTGRID]")]
+    spots = [tuple(map(float, p.split(","))) for p in re.findall(r"Pos=\(([^)]*)\)", g)]
+    P, S = [], []
+    for w in re.split(r"\n(?=wp_pos=)", t)[1:]:
+        if re.search(r"wp_branchID=\(0\)", w):
+            P.append(list(map(float, re.search(r"wp_pos=\(([^)]*)", w).group(1).split(","))))
+            S.append(float(re.search(r"wp_score=\(\d+,([0-9.]+)", w).group(1)))
+    P, S = np.array(P), np.array(S)
     out = []
-    if not stride:
-        return out
-    import struct
-    b = (m.seek(0), m.read(rf2_state.FULL))[1]
-    for k in range(n):
-        o = rf2_state.VEH0 + k * stride
-        out.append(round(struct.unpack_from("<d", b, o + 104)[0], 1))
+    for x, y, z in spots:
+        d = np.hypot(P[:, 0] - x, P[:, 2] - z)
+        k = int(np.argmin(d))
+        k2 = (k + 1) % len(P)                               # project along the segment to the next waypoint
+        seg = P[k2] - P[k]
+        u = float(np.dot([x - P[k, 0], 0, z - P[k, 2]], [seg[0], 0, seg[2]]) / max(seg[0] ** 2 + seg[2] ** 2, 1e-9))
+        sd = S[k] + u * (np.hypot(seg[0], seg[2]))
+        out.append(sd - lap if sd > lap / 2 else sd)
     return out
 
 
@@ -134,10 +147,24 @@ def main():
     ap.add_argument("--opponents", type=int, default=5)
     ap.add_argument("--watch", type=int, default=150, help="seconds to watch the race session")
     ap.add_argument("--aiw", help="an .aiw to install over the layout's own for this run")
-    ap.add_argument("--layout-dir", default=r"ModDev\Locations\SnaefellMountain\SnaefellMountain_Lap")
+    ap.add_argument("--layout-dir", help="layout folder under the rF2 folder (default: found from --track; "
+                    "Loch Drummond means its Long layout)")
     ap.add_argument("--keep-open", action="store_true", help="do not quit the game at the end")
     ap.add_argument("--wait", type=int, default=1800, help="seconds to wait for the game's menu to come up")
     a = ap.parse_args()
+
+    if not a.layout_dir:
+        if "snaefell" in a.track.lower():
+            a.layout_dir = r"ModDev\Locations\SnaefellMountain\SnaefellMountain_Lap"
+        else:
+            hits = sorted(d for d in (RF2 / "ModDev" / "Locations").glob("*/*") if d.is_dir()
+                          and a.track.lower().replace(" ", "") in d.as_posix().lower().replace(" ", "")
+                          and (any(d.glob("*.aiw")) or any(d.glob("*.AIW"))))
+            hits = [d for d in hits if "long" in d.name.lower()] or hits
+            if not hits:
+                raise SystemExit(f"no layout folder matches {a.track!r}: give --layout-dir")
+            a.layout_dir = str(hits[0].relative_to(RF2))
+    say("layout folder:", a.layout_dir)
 
     restore = None
     if a.aiw:
@@ -204,20 +231,47 @@ def main():
 
         out = ROOT / "out" / f"race_test_{a.track.replace(' ', '_')}_{datetime.now():%Y%m%d_%H%M}.csv"
         out.parent.mkdir(exist_ok=True)
-        seen_phase, stride, last_ld, moved = set(), None, None, set()
-        with open(out, "w", newline="") as f:
-            w = None
+        seen_phase, stride = set(), None
+        lay_aiw = a.aiw or next(iter((RF2 / a.layout_dir).glob("*.aiw")), None) or next(iter((RF2 / a.layout_dir).glob("*.AIW")), None)
+        expect = None
+        try:
+            expect = sorted(grid_expect(lay_aiw)) if lay_aiw else None
+        except Exception as e:
+            say("could not read the grid from", lay_aiw, e)
+        at_green, start_pos, gained, localised = None, None, {}, None
+        cars_out = out.with_name(out.stem + "_cars.csv")
+        with open(out, "w", newline="") as f, open(cars_out, "w", newline="") as fc:
+            w = wc = None
             t0 = time.time()
             last = None
             while time.time() - t0 < a.watch and rf2_state.running():
                 s = rf2_state.read(m, stride)
                 stride = s.pop("_stride") or stride
-                ld = running_cars(m, stride, s["vehicles"])
-                if s["phase"] == 5 and last_ld is None and ld:     # lap distances at the green flag
-                    last_ld = ld
-                if last_ld and len(ld) == len(last_ld):         # moved = more than 20 m since green
-                    moved |= {k for k, (x, y) in enumerate(zip(ld, last_ld)) if abs(x - y) > 20}
-                row = {"t": round(time.time() - t0, 1), **s, "moved_so_far": len(moved)}
+                b = s.pop("_b")
+                cs = rf2_state.cars(b, s["vehicles"], stride)
+                for c in cs:
+                    r = {"t": round(time.time() - t0, 1), "phase": s["phase"], **c}
+                    if wc is None:
+                        wc = csv.DictWriter(fc, fieldnames=list(r))
+                        wc.writeheader()
+                    wc.writerow(r)
+                if s["phase"] in (2, 3, 4) and cs and expect and localised is None:   # on the grid
+                    got = sorted(c["lapdist"] for c in cs)
+                    exp = sorted(expect)[-len(got):]                # the occupied spots: nearest the line
+                    diff = [g - e for g, e in zip(got, exp)]
+                    off = sorted(diff)[len(diff) // 2]               # the game reads about 2.4 m short on stock
+                    err = max(abs(d - off) for d in diff)
+                    localised = err <= 2.0 and abs(off) <= 5.0
+                    say(("LOCALISED" if localised else "NOT LOCALISED") + f": grid reads {got}, expected "
+                        f"{[round(e, 1) for e in exp]} (offset {off:.1f} m, worst spread {err:.1f} m)")
+                if s["phase"] == 5 and start_pos is None and cs:
+                    start_pos = {c["slot"]: (c["x"], c["z"], c["lapdist"]) for c in cs}
+                if start_pos:
+                    for c in cs:
+                        if c["slot"] in start_pos and not c["player"]:
+                            x0, z0, l0 = start_pos[c["slot"]]
+                            gained[c["slot"]] = max(gained.get(c["slot"], (0, 0))[0], ((c["x"] - x0) ** 2 + (c["z"] - z0) ** 2) ** 0.5), c["lapdist"] - l0
+                row = {"t": round(time.time() - t0, 1), **s, "ai_moved_50m": sum(v[0] >= 50 for v in gained.values())}
                 if w is None:
                     w = csv.DictWriter(f, fieldnames=list(row))
                     w.writeheader()
@@ -227,13 +281,15 @@ def main():
                 if key != last:
                     say(f"phase {s['phase']} ({rf2_state.PHASES.get(s['phase'], '?')}) yellow "
                         f"{rf2_state.YELLOW.get(s['yellow'], s['yellow'])} lights {s['start_light']}/{s['red_lights']} "
-                        f"in car {s['realtime']} cars {s['vehicles']} moved {len(moved)}")
+                        f"in car {s['realtime']} cars {s['vehicles']} track {s['track_len']} m")
                     last = key
                 time.sleep(0.5)
-        verdict = ((f"AI DROVE OFF: {len(moved)} cars moved 20 m+ after green" if moved else
-                    "GREEN BUT NO CAR MOVED") if 5 in seen_phase else
+        moved = [k for k, v in gained.items() if v[0] >= 50]
+        verdict = ((f"STARTED: {len(moved)} AI moved 50 m+ after green" if moved else "GREEN BUT NO AI MOVED")
+                   if 5 in seen_phase else
                    "lights ran but no green" if 4 in seen_phase else "NO START: never reached the light countdown")
-        say(verdict, "| phases seen:", sorted(seen_phase), "| cars that moved:", len(moved), "| log:", out)
+        lapgain = {k: round(v[1], 1) for k, v in gained.items()}
+        say(verdict, "| localised:", localised, "| AI lap-distance gain since green:", lapgain, "| log:", out)
     finally:
         if not a.keep_open:
             try:

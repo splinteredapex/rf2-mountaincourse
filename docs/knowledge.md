@@ -20,6 +20,14 @@ keep it current (add a line when a doc, data file or finding is added).
   - Road age: "apply realistic age, don't match the real road" (8 Dec, branch 17g1k8, `docs/road-age.md`).
   - Run 11 verdict: flow very good, road paint exceptionally good; green road, sharp bumps, thin scenery,
     same-looking signs, missing junctions (`docs/windows-findings.md`, Run 11 "In the game").
+  - **Reference year 2025** (10 Dec): the course as raced in 2025, to match current online mapping and the
+    many recent onboard films. Era-specific items follow it: no scoreboard (dismantled 2020), no Grandstand
+    footbridge, foam barriers rather than most straw bales, marker posts not fences on the Mountain Mile,
+    2024 sign layout (no copied logos). `docs/reviews/review-v14.md` 4.2 and 4.3 list the changes.
+  - **No paid LiDAR** (10 Dec): heights come from free datasets, corroborated against each other
+    (rides and drives, Copernicus DEM, ICESat-2, GEDTM30, published spot heights, OSGM15 for the datum).
+  - **Every build gets a Fable 5.2 review** (10 Dec, rule in `CLAUDE.md`), in `docs/reviews/review-vNN.md`.
+  - Budgets kept as they are for now (8 Dec).
   - Shared ride data: rider consent confirmed 7 Dec (branch labtda, `docs/data-sources.md`).
 
 - The cloud's own decision log, source rules, method facts and failed attempts: `docs/cloud-knowledge.md`.
@@ -96,7 +104,10 @@ keep it current (add a line when a doc, data file or finding is added).
 
 ## Open problems (detail in `docs/windows-findings.md` and `docs/handoff.md`)
 
-- Race start (Run 14: stock control starts; ours reaches green with the player in the car, AI never move; grid
+- Race start: the game ignores the distance on our racing-line waypoints and reports only the offset from the
+  nearest one (review-v14 5.1), so no lap or sector has ever been scored and AI "drive off in Practice" is
+  all that was ever seen (not "AI lap"). Lead suspect: no grid branches in our `.aiw`; bisect tool
+  `tools/aiw_bisect.py`. Earlier: (Run 14: stock control starts; ours reaches green with the player in the car, AI never move; grid
   line-up at -2..0 m; wp 0 score ruled out): never happened. Every race since Run 5 lines the field up in two lanes, shows no lights,
   and retires every AI after 30 s standing still (latest: Run 12, 8 Dec 14:54). Tried: path speeds,
   autogengridf -1, BLOCK path, stretch 20, lane spacing 4.5, SafetyCarAvailable 0, StartLight gantry,
@@ -112,6 +123,9 @@ keep it current (add a line when a doc, data file or finding is added).
   in rows, large stone texture, stretched banks, faceted far hills, gravel-looking moor, centre crack.
 - Look: green tarmac with grey textures (shading, not texture); comparison loop with the films agreed (Run 14).
 - Real Road on meshes (Deform + L2IBLROAD), `.rfcmp` by hand, `.cbash` size and load time.
+
+- First independent review: `docs/reviews/review-v14.md` (strengths, weaknesses, research by stretch,
+  open data, prioritised plan).
 
 ## Lessons (do not repeat)
 

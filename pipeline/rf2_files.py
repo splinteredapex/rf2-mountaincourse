@@ -428,8 +428,12 @@ def main(section="lap", config=None):
         n, gmt = r["name"], r["name"] + ".gmt"
         coll, hat = str(r["collide"]), str(r["drivable"])
         if r["kind"] == "gate":
-            lines.append(f"Instance={n}\n{{\n  Render=False Change=False VisGroups=(32)\n"
-                         f"  MeshFile={gmt} CollTarget=True HATTarget=False\n  Response=VEHICLE,TIMING\n}}\n")
+            # as stock (LochDrummond_Long.scn): pit gates respond PITSTOP, the finish and sectors TIMING;
+            # no Change/VisGroups on gates. Up to v14 all five were TIMING (review-v14 5.1 C: likely
+            # the "Speeding In Pitlane" on the open road)
+            resp = "PITSTOP" if n in ("xpitin", "xpitout") else "TIMING"
+            lines.append(f"Instance={n}\n{{\n  Render=False\n"
+                         f"  MeshFile={gmt} CollTarget=True HATTarget=False\n  Response=VEHICLE,{resp}\n}}\n")
         elif r["kind"] == "coll":
             lines.append(f"Instance={n}\n{{\n  Render=False\n  MeshFile={gmt} CollTarget=True HATTarget={hat}\n}}\n")
         elif r["kind"] == "light":

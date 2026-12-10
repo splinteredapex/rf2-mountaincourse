@@ -146,7 +146,7 @@ colour) only needs re-running if the tint source changes: `data/ground_tint.csv`
 
 ### The race start: what we know and every hypothesis
 
-Facts (Runs 4 to 7, 12): Practice works, AI lap. In a Race the cars sit on the grid, no light
+Facts (Runs 4 to 7, 12): AI drive off in Practice (no lap or sector was ever scored: review-v14 5.1). In a Race the cars sit on the grid, no light
 sequence runs, the steward logs `After plugin: yfs=0 SC=0 laps=0 ld=...` every 5 s and lines the field
 up as `lane=0` / `lane=4`, `reldist` -2 to +2 m; the driver saw "FCY, pit lane open"; at 30 s every AI
 car is retired for standing still. `StartLight` with `RDLTA`/`RDLTB` exists since Run 7 and the

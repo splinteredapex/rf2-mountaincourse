@@ -59,23 +59,45 @@ def player_lapdist(b, n, stride, player):
     return None
 
 
+def cars(b, n, stride):
+    """Every car's scoring record (rF2VehicleScoring, plugin header rF2State.h, pack 4): offsets from
+    the record start. mLapDist (+104) was checked against the steward's trace on Loch Drummond (Run 14)."""
+    out = []
+    if not stride:
+        return out
+    for k in range(n):
+        o = VEH0 + k * stride
+        laps, sector = struct.unpack_from("<hb", b, o + 100)
+        lapdist, lateral, edge = struct.unpack_from("<ddd", b, o + 104)
+        is_player, control, in_pits, place = struct.unpack_from("<?b?B", b, o + 196)
+        px, py, pz = struct.unpack_from("<ddd", b, o + 264)        # mPos (world metres)
+        out.append(dict(slot=k, id=struct.unpack_from("<i", b, o)[0], name=_name_at(b, o + 4) or "",
+                        laps=laps, sector=sector, lapdist=round(lapdist, 1), lateral=round(lateral, 2),
+                        track_edge=round(edge, 2), in_pits=int(in_pits), place=place,
+                        player=int(is_player), control=control,
+                        x=round(px, 1), y=round(py, 1), z=round(pz, 1)))
+    return out
+
+
 def read(m, stride=None):
     m.seek(0)
     b = m.read(FULL)
     track = b[12:76].split(b"\0")[0].decode("latin-1")
     session, et = struct.unpack_from("<id", b, 76)
+    track_len = struct.unpack_from("<d", b, 100)[0]          # rF2ScoringInfo.mLapDist: the track length
     nveh, phase, yellow = struct.unpack_from("<iBb", b, 116)
     start_light, red_lights, realtime = struct.unpack_from("<BB?", b, 125)
     player = b[128:160].split(b"\0")[0].decode("latin-1")
     stride = stride or (vehicle_stride(b, nveh) if nveh >= 2 else None)
     lapdist = player_lapdist(b, nveh, stride, player) if stride else None
-    return dict(track=track, session=session, et=round(et, 1), vehicles=nveh, phase=phase,
-                yellow=yellow, start_light=start_light, red_lights=red_lights, realtime=realtime,
-                lapdist=lapdist, _stride=stride)
+    return dict(track=track, track_len=round(track_len, 1), session=session, et=round(et, 1), vehicles=nveh,
+                phase=phase, yellow=yellow, start_light=start_light, red_lights=red_lights, realtime=realtime,
+                lapdist=lapdist, _stride=stride, _b=b)
 
 
 def main():
     out = os.path.join(ROOT, "out", f"rf2_state_{datetime.now():%Y%m%d_%H%M}.csv")
+    out_cars = out.replace("rf2_state_", "rf2_cars_")             # one row per car per second
     os.makedirs(os.path.dirname(out), exist_ok=True)
     print("waiting for rFactor 2 and the shared-memory plugin ...")
     m = None
@@ -88,14 +110,25 @@ def main():
                 raise OSError
         except OSError:
             time.sleep(1)
-    last, first, stride = None, True, None
-    with open(out, "w", newline="") as f:
+    last, first, stride, tick = None, True, None, 0
+    with open(out, "w", newline="") as f, open(out_cars, "w", newline="") as fc:
         w = None
+        wc = None
         while running():
             s = read(m, stride)
             stride = s.pop("_stride") or stride
+            b = s.pop("_b")
+            tick += 1
+            if tick % 2 == 0 and stride:
+                for c in cars(b, s["vehicles"], stride):
+                    row = {"time": f"{datetime.now():%H:%M:%S}", "et": s["et"], "phase": s["phase"], **c}
+                    if wc is None:
+                        wc = csv.DictWriter(fc, fieldnames=list(row))
+                        wc.writeheader()
+                    wc.writerow(row)
+                fc.flush()
             if first:
-                print(f"track: {s['track']!r} (if this is not the track name, the offsets are wrong)")
+                print(f"track: {s['track']!r}, length {s['track_len']} m (if these are wrong, so are the offsets)")
                 first = False
             if w is None:
                 w = csv.DictWriter(f, fieldnames=["time"] + list(s))
