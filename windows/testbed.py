@@ -1,0 +1,194 @@
+"""The test bed in one step: what TestBed.exe (repo root) runs.
+
+    python windows/testbed.py [--name run15] [--every 2] [--no-capture] [--no-sheets] [--keep-hdr]
+
+1. Turns Windows HDR off on every screen that has it on (stills come out washed out with HDR on),
+   and remembers which, to turn them back on at the end.
+2. Closes Steam if it is open: rFactor 2 launched with arguments never appears when Steam is already
+   running (Run 14); with Steam closed the game starts Steam itself.
+3. Starts the screen capture (windows/capture_lap.ps1: a still of all three screens every --every s)
+   and the lap-distance logger (windows/rf2_state.py). Both wait for the game and stop when it closes.
+4. Starts ModDev: rFactor2 Mod Mode.exe +path=".\\ModDev" +trace=3.
+5. Waits for you to drive and close the game (quit from the menu, so the trace is written).
+6. Turns HDR back on where it was on, then makes the film-against-game sheets
+   (windows/lap_sheets.py --capture <this run's stills>) and opens the folder.
+"""
+from __future__ import annotations
+import argparse
+import ctypes
+import glob
+import os
+import subprocess
+import sys
+import time
+from ctypes import wintypes
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+RF2 = Path(r"C:\Program Files (x86)\Steam\steamapps\common\rFactor 2")
+PY = sys.executable
+
+
+def say(*a):
+    print(f"{datetime.now():%H:%M:%S}", *a, flush=True)
+
+
+# ---------- HDR (Windows "advanced colour"), through the DisplayConfig API ----------
+class LUID(ctypes.Structure):
+    _fields_ = [("LowPart", wintypes.DWORD), ("HighPart", wintypes.LONG)]
+
+
+class PATH_SOURCE(ctypes.Structure):
+    _fields_ = [("adapterId", LUID), ("id", ctypes.c_uint32), ("modeInfoIdx", ctypes.c_uint32),
+                ("statusFlags", ctypes.c_uint32)]
+
+
+class RATIONAL(ctypes.Structure):
+    _fields_ = [("Numerator", ctypes.c_uint32), ("Denominator", ctypes.c_uint32)]
+
+
+class PATH_TARGET(ctypes.Structure):
+    _fields_ = [("adapterId", LUID), ("id", ctypes.c_uint32), ("modeInfoIdx", ctypes.c_uint32),
+                ("outputTechnology", ctypes.c_uint32), ("rotation", ctypes.c_uint32),
+                ("scaling", ctypes.c_uint32), ("refreshRate", RATIONAL),
+                ("scanLineOrdering", ctypes.c_uint32), ("targetAvailable", wintypes.BOOL),
+                ("statusFlags", ctypes.c_uint32)]
+
+
+class PATH_INFO(ctypes.Structure):
+    _fields_ = [("sourceInfo", PATH_SOURCE), ("targetInfo", PATH_TARGET), ("flags", ctypes.c_uint32)]
+
+
+class MODE_INFO(ctypes.Structure):
+    _fields_ = [("infoType", ctypes.c_uint32), ("id", ctypes.c_uint32), ("adapterId", LUID),
+                ("info", ctypes.c_byte * 48)]
+
+
+class HEADER(ctypes.Structure):
+    _fields_ = [("type", ctypes.c_uint32), ("size", ctypes.c_uint32), ("adapterId", LUID),
+                ("id", ctypes.c_uint32)]
+
+
+class GET_COLOR(ctypes.Structure):          # DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO
+    _fields_ = [("header", HEADER), ("value", ctypes.c_uint32), ("colorEncoding", ctypes.c_uint32),
+                ("bitsPerColorChannel", ctypes.c_uint32)]
+
+
+class SET_COLOR(ctypes.Structure):          # DISPLAYCONFIG_SET_ADVANCED_COLOR_STATE
+    _fields_ = [("header", HEADER), ("value", ctypes.c_uint32)]
+
+
+def _targets():
+    u = ctypes.windll.user32
+    n_path, n_mode = ctypes.c_uint32(), ctypes.c_uint32()
+    if u.GetDisplayConfigBufferSizes(2, ctypes.byref(n_path), ctypes.byref(n_mode)):  # QDC_ONLY_ACTIVE_PATHS
+        return []
+    paths, modes = (PATH_INFO * n_path.value)(), (MODE_INFO * n_mode.value)()
+    if u.QueryDisplayConfig(2, ctypes.byref(n_path), paths, ctypes.byref(n_mode), modes, None):
+        return []
+    return [(p.targetInfo.adapterId, p.targetInfo.id) for p in paths[:n_path.value]]
+
+
+def hdr_state():
+    """[(adapter, target id, supported, on)] for every active screen."""
+    out = []
+    for adapter, tid in _targets():
+        g = GET_COLOR()
+        g.header.type, g.header.size, g.header.adapterId, g.header.id = 9, ctypes.sizeof(GET_COLOR), adapter, tid
+        if ctypes.windll.user32.DisplayConfigGetDeviceInfo(ctypes.byref(g)) == 0:
+            out.append((adapter, tid, bool(g.value & 1), bool(g.value & 2)))
+    return out
+
+
+def hdr_set(adapter, tid, on):
+    s = SET_COLOR()
+    s.header.type, s.header.size, s.header.adapterId, s.header.id = 10, ctypes.sizeof(SET_COLOR), adapter, tid
+    s.value = 1 if on else 0
+    return ctypes.windll.user32.DisplayConfigSetDeviceInfo(ctypes.byref(s)) == 0
+
+
+# ---------- processes ----------
+def running(image):
+    out = subprocess.run(["tasklist", "/FI", f"IMAGENAME eq {image}"], capture_output=True, text=True).stdout
+    return image.lower() in out.lower()
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--name", default=f"drive_{datetime.now():%Y%m%d_%H%M}", help="name of the capture folder")
+    ap.add_argument("--every", type=float, default=2.0, help="seconds between stills")
+    ap.add_argument("--no-capture", action="store_true", help="no screen capture or lap logger")
+    ap.add_argument("--no-sheets", action="store_true", help="do not make the comparison sheets at the end")
+    ap.add_argument("--keep-hdr", action="store_true", help="leave HDR as it is")
+    a = ap.parse_args()
+
+    if running("rFactor2 Mod Mode.exe"):
+        raise SystemExit("rFactor 2 is already running: close it first, then start the test bed again.")
+
+    turned_off = []
+    if not a.keep_hdr:
+        for adapter, tid, supported, on in hdr_state():
+            if on:
+                ok = hdr_set(adapter, tid, False)
+                say(f"HDR off on screen {tid}" + ("" if ok else " FAILED: turn it off by hand (Win+Alt+B)"))
+                if ok:
+                    turned_off.append((adapter, tid))
+        if not turned_off:
+            say("HDR already off")
+        time.sleep(2)
+
+    if running("steam.exe"):
+        say("closing Steam (the game will start it again)")
+        subprocess.run(["taskkill", "/F", "/IM", "steam.exe", "/T"], capture_output=True)
+        time.sleep(5)
+
+    helpers = []
+    capture_dir = None
+    if not a.no_capture:
+        before = set(glob.glob(str(ROOT / "out" / "capture" / "*")))
+        helpers.append(subprocess.Popen(
+            ["powershell", "-ExecutionPolicy", "Bypass", "-File", str(ROOT / "windows" / "capture_lap.ps1"),
+             "-Every", str(a.every), "-Name", a.name],
+            cwd=str(ROOT), creationflags=subprocess.CREATE_NEW_CONSOLE))
+        helpers.append(subprocess.Popen([PY, str(ROOT / "windows" / "rf2_state.py")], cwd=str(ROOT),
+                                        creationflags=subprocess.CREATE_NEW_CONSOLE))
+        say("screen capture and lap logger started (two small windows; leave them open)")
+
+    say("starting ModDev; click OK on any sound warning, then drive")
+    subprocess.Popen([str(RF2 / "Bin64" / "rFactor2 Mod Mode.exe"), "+path=.\\ModDev", "+trace=3"], cwd=str(RF2))
+    t0 = time.time()
+    while not running("rFactor2 Mod Mode.exe"):
+        if time.time() - t0 > 180:
+            say("the game has not started after 3 minutes: is Steam asking for permission?")
+            t0 = time.time()
+        time.sleep(2)
+    say("game running. Drive, then quit from the menu (so the trace is written). Waiting ...")
+    while running("rFactor2 Mod Mode.exe"):
+        time.sleep(3)
+    say("game closed")
+
+    for adapter, tid in turned_off:
+        say(f"HDR back on, screen {tid}" + ("" if hdr_set(adapter, tid, True) else " FAILED (Win+Alt+B)"))
+
+    if not a.no_capture:
+        for h in helpers:                       # both stop by themselves when the game closes
+            try:
+                h.wait(timeout=90)
+            except subprocess.TimeoutExpired:
+                h.kill()
+        new = sorted(set(glob.glob(str(ROOT / "out" / "capture" / "*"))) - before)
+        capture_dir = new[-1] if new else None
+        if capture_dir:
+            n = len(glob.glob(os.path.join(capture_dir, "*.jpg")))
+            say(f"{n} stills in {capture_dir}")
+        if capture_dir and not a.no_sheets:
+            say("making the film-against-game sheets (a few minutes)")
+            r = subprocess.run([PY, str(ROOT / "windows" / "lap_sheets.py"), "--capture", capture_dir], cwd=str(ROOT))
+            if r.returncode == 0:
+                os.startfile(str(ROOT / "out" / "sheets"))
+    say("done. Tell Claude the run name:", a.name)
+
+
+if __name__ == "__main__":
+    main()

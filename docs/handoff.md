@@ -10,6 +10,9 @@
 - Realism: game-against-film loop agreed. Next session: start `capture_lap.ps1 -Name run14` and
   `rf2_state.py`, Chris drives (HDR off), then `lap_sheets.py --capture out/capture/run14_*`.
   First target: the green road (textures are grey, so shading or material).
+- **Test bed in one click: `TestBed.exe`** (repo root; source `windows/testbed.py`, rebuild line in
+  `windows/testbed_launcher.py`): HDR off, Steam closed, capture + lap logger, ModDev; after the drive HDR
+  back on and film-against-game sheets in `out/sheets`.
 - Waiting on Chris: the rigs' GPU and VRAM from The Sim Centre.
 - Read `docs/knowledge.md` before modelling.
 
