@@ -469,6 +469,27 @@ class Dressing:
                         self.marshal_spots.append((x, y, z, t, f))
                         self.log("marshal_post", j, col, "rule (corner from pace notes)", name)
                         break
+        fp = c.get("flag_panels") or {}
+        if fp.get("count") and corners:
+            named = sorted((s, name) for name, (s, _, _) in corners.items() if not name.startswith("Start"))
+            st = np.array([s for s, _ in named])
+            want = np.linspace(st[0], st[-1], int(fp["count"]))
+            picks = sorted({int(np.abs(st - w).argmin()) for w in want})
+            for k in picks:
+                s, name = named[k]
+                i, col = outside(name)
+                if i is None or sc.pit_rows[i]:
+                    continue
+                i = int(np.clip(i - round(fp.get("before_m", 10) / self.step), 0, self.n - 1))
+                for di in (0, -4, -8, 4):
+                    j = int(np.clip(i + round(di / self.step), 0, self.n - 1))
+                    if self.block[j, col]:
+                        continue
+                    x, y, z, t, f = self.at(j, col, self.boundary(j, col) + fp.get("setback_m", 1.0))
+                    if self.clear_of_buildings(x, y, 1.0):
+                        sf.flag_panel(self.lay, x, y, z, t, f, self.P)
+                        self.log("flag_panel", j, col, "estimated (positions not published)", name)
+                        break
         for name in c.get("tv_towers", []):
             if name not in corners:
                 continue

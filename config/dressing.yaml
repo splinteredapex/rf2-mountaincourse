@@ -80,6 +80,8 @@ race_day:
   # Race-week items, in the RaceDay / Spectators layers.
   marshal_posts_at_corners: true   # a marshal post at every named corner (data/pace_notes.csv), outside of the bend
   marshal_skip_near_logged_m: 250
+  # digital red-flag panels (41 round the course from 2020s; positions not published, so spread over named corners)
+  flag_panels: {count: 41, before_m: 10, setback_m: 1.0}
   tv_towers: [Bray Hill, Quarterbridge, Braddan Bridge, Union Mills, Ballacraine, Glen Helen, Ballaugh Bridge,
               Sulby Bridge, Parliament Square, Ramsey Hairpin, Bungalow, Creg-ny-Baa, Signpost Corner, Governor's Bridge]
   tv_tower_setback_m: 9

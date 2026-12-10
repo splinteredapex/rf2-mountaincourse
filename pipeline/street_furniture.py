@@ -250,6 +250,17 @@ def marshal_post_board(lay, x, y, z, t, f, P):
     _abox(lay, "RaceDay", "pole_wood", q[0], q[1], z + 0.42, P, 1.8, 0.35, 0.05, hd)
 
 
+def flag_panel(lay, x, y, z, t, f, P):
+    """Digital red-flag panel (fitted 2020s): a dark 1 m square screen on a grey post, facing riders.
+    t runs along the road, f points at it; the screen faces oncoming riders (-t)."""
+    c = np.array([x, y])
+    hd = _hd(t)
+    _abox(lay, "RaceDay", "metal_grey", c[0], c[1], z - 0.2, P, 0.1, 0.1, 3.0, hd)
+    q = c - t * 0.06
+    rect(lay, "trim_black", q, q - f * 0.5, q + f * 0.5, z + 2.0, z + 3.0, -t, P, 0.0, "RaceDay")
+    rect(lay, "metal_grey", q, q + f * 0.5, q - f * 0.5, z + 2.0, z + 3.0, t, P, 0.08, "RaceDay")
+
+
 # ---------------------------------------------------------------------- items along a stretch
 def railings(lay, d, z, P, look="steel_white", h=1.05, post_every=2.0, kind="Walls"):
     """Railings along the points d (n x 2) at ground heights z: square posts, top and mid rails."""
