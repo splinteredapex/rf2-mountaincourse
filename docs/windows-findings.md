@@ -887,6 +887,26 @@ To check, one at a time:
 - Shadows: tree shade on the road at Glen Helen, Lezayre, Ballaugh at High and Max; fps at shadow Low,
   Medium, High, Max at Quarterbridge, Ramsey and Glen Helen.
 
+## Lap distance 0: the timing gates (10 Dec, from the v15.1 drive and two Fable reports)
+
+- Seen: in Chris's 21:03 drive the player's lap distance stayed within ±3 m over 8 km; shared memory track
+  length read 0.0 once the session ran; the trace logs `TimeIntoLap: -1.00 ... PredictedLapTime: 0.00` at
+  9.4 km. All 19 Snaefell results XMLs hold `<TrackLength>60795.9` but **no `point=` line in any run**;
+  Loch Drummond's do, and so do the reference IoM mod's (60,768 m, nine AI timed within two minutes, same
+  PC). So: the game never sees a car cross our gates, no lap starts, and the lap distance stays 0.
+- The grid is right (pole 10 m behind the line). The waypoint graph is right (12,159 steps back to wp 0).
+- Gate GMTs: stock `xfinish` is a plane about 137 m across, from 10 m below to 15 m above the road, header
+  flags 0. Ours spanned only the road, 0 to 5 m up, flags `0x04000020` (Lit at night + TriList, as all our
+  GMTs; TriList is in no stock GMT). Fixed in the generator: gates as stock in size, two-sided (`timing.gate`).
+  Flags not yet changed: next suspect if the bigger gates still do not time.
+- The reference mod's v2.03 fixed a "no timing" bug by moving the pit-exit gate further from the finish;
+  ours is 50 m after it. Next suspect after that.
+- Waiting tests, in order: new gates alone (export `--only track_gates`, five GMTs into ModDev);
+  then `out/aiw_tests/spacing_10m.aiw`, `score_3d.aiw`, `score_3d_heights.aiw` (`tools/aiw_rescore.py`).
+- Also seen in the 21:03 trace: a 60.7 s stall then `AIW DEV- reseting Waypoints for grid and pit because
+  they are found to be different than set locations` and `No pit box waypoints found!`: a load-time defect of
+  the v15 `.aiw` to fix separately.
+
 ## Reference: the Jim Pearson / Xiang rF2 conversion (Workshop 2261065561), 10 Dec
 
 Third-party, encrypted, kept in `reference-files/` (git-ignored; never copy anything from it). From its public
