@@ -284,3 +284,8 @@ grandstand:
     pitch_m: 10.0
 
 gdb_extra: {SafetyCarAvailable: 0}   # no safety car or full-course yellow (60 km lap); extra lines for the .gdb, written as  Key = value
+
+# Scene lighting. game: as stock tracks, the game's sky and weather light the scene (no sun, ambient or fog of
+# our own in the .scn). fixed: our own white sun, ambient 100 and fog on top (up to v14; Run 14: overexposed,
+# yellow-green scene, "green tarmac"). pipeline/rf2_files.py
+scene_lighting: game

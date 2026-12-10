@@ -819,6 +819,17 @@ Also: trees with flared five-sided trunks and jittered positions, rock-face text
 - Budgets: Chris asked if they hold realism back; partly (1024 px macro textures, 256 MB nearly used,
   terrain fine zone 250 m), but not the green road or box shapes. Decision: keep the budgets for now.
 
+
+### 10 Dec: test bed and the colours
+- `TestBed.exe` (repo root, `windows/testbed.py`) works end to end. First run: the Mod Mode process exits and
+  Steam relaunches it, so the test bed thought the game had closed after 3 s; fixed (60 s without a process).
+- **Lap distance is broken everywhere**: in a 2-minute drive at up to 146 km/h, shared-memory `mLapDist`
+  stayed -3.4 to +2.8 m (`out/rf2_state_20261210_2009.csv`). Likely the same fault as the race start.
+- Chris: the stills (overexposed, yellow-green) match what he sees. Cause candidate: our `.scn` adds its own
+  white directional sun, `AmbientColor=(100,100,100)` and fog on top of the game's sky lighting; the stock
+  Loch Drummond scene has none of them (its 26 lights are night lamps). New `scene_lighting: game` in
+  `config/track.yaml` (default) leaves them out; `fixed` puts them back. Installed in ModDev; to be seen.
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.

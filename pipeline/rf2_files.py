@@ -65,14 +65,7 @@ View=mainview
 
 GroupMethod=Dynamic
 MaxShadowRange=(500.00)
-AmbientColor=(100, 100, 100)
-ReflectPlane=(0.000, 1.000, 0.000, 0.000)
-FogMode=LINEAR FogIn=(50.00) FogOut=(5000.00) FogDensity=(0.00015) FogColor=(205, 215, 235)
-
-Light=Direct00
-{{
- Type=Directional Color=(255, 255, 255) Dir=(0.250, -0.950, 0.180)
-}}
+{lighting}ReflectPlane=(0.000, 1.000, 0.000, 0.000)
 
 ReflectionMapper=STATIC01
 {{
@@ -93,6 +86,20 @@ ReflectionMapper=REFMAP0
 }}
 
 """
+
+# scene_lighting "fixed" (up to v14): our own sun, ambient and fog on top of the game's. Stock tracks
+# (LochDrummond) define none of them: the game's sky and weather light the scene. Run 14: with ours the
+# whole scene was overexposed and yellow-green ("green tarmac"). Default "game" writes nothing.
+FIXED_LIGHTING = """AmbientColor=(100, 100, 100)
+FogMode=LINEAR FogIn=(50.00) FogOut=(5000.00) FogDensity=(0.00015) FogColor=(205, 215, 235)
+
+Light=Direct00
+{
+ Type=Directional Color=(255, 255, 255) Dir=(0.250, -0.950, 0.180)
+}
+
+"""
+
 
 def _hm(text: str) -> int:
     h, m = str(text).split(":")
@@ -407,7 +414,8 @@ def main(section="lap", config=None):
         first = next(csv.DictReader(f))
     lay_dir = out / "rf2" / venue / layout
     lay_dir.mkdir(parents=True, exist_ok=True)
-    lines = [SCN_HEADER.format(title=cfg["course"]["name"], venue=venue, layout=layout,
+    lighting = FIXED_LIGHTING if track.get("scene_lighting", "game") == "fixed" else ""
+    lines = [SCN_HEADER.format(title=cfg["course"]["name"], venue=venue, layout=layout, lighting=lighting,
                                cx=float(first["x_east"]), cy=float(first["z_up"]) + 5.0, cz=float(first["y_north"]))]
     perf = track.get("performance") or {}
     draw_m = {**DRAW_M, **(perf.get("draw_m") or {})}
