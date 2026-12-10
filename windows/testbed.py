@@ -164,7 +164,16 @@ def main():
             t0 = time.time()
         time.sleep(2)
     say("game running. Drive, then quit from the menu (so the trace is written). Waiting ...")
-    while running("rFactor2 Mod Mode.exe"):
+    # The first Mod Mode process exits within seconds while Steam starts it again (10 Dec: HDR went back on
+    # 3 s in). So "closed" means no game process for 60 s in a row.
+    gone_since = None
+    while True:
+        if running("rFactor2 Mod Mode.exe"):
+            gone_since = None
+        elif gone_since is None:
+            gone_since = time.time()
+        elif time.time() - gone_since > 60:
+            break
         time.sleep(3)
     say("game closed")
 
