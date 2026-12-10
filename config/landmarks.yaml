@@ -24,6 +24,12 @@ landmarks:
     estimated: parapet height 1.0 m and stone; footbridge structure
 
   # ---- Douglas: start to Quarterbridge
+  - name: Bray Hill footbridge
+    type: footbridge
+    station_ref: 500
+    measured: a temporary steel footbridge over Bray Hill between St Ninian's High School and the fuel station in race weeks (seen: iomtoday 944426 via review-v15 4.1 item 2; 2025 reference year)
+    estimated: position 450-550 m (to be read off a 2025 onboard film), structure, height 5.5 m
+
   - name: Grandstand
     building: Grandstand
     model: grandstand
