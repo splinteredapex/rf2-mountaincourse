@@ -51,6 +51,7 @@ real_road:
   # Real Road time scale (how fast rubber builds) and whether rain is on at all.
 
 ai:
+  spacing_m: 5.0                 # metres between racing-line waypoints (stock 4.5-5; 12,159 on our lap). 10 halves the count (pipeline/aiw.py)
   racing_line: true                # false = the middle of the road
   edge_margin_m: 1.3               # the line keeps the car's centre this far inside the road edge (walls are close)
   line_smooth: 0.15                # 0 = shortest-curvature line, higher = stays nearer the middle

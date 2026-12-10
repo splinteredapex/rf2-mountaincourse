@@ -42,6 +42,14 @@ OPTS = dict(
                             # beside it, as v5-v11 wrote. That made every pit waypoint a junction back to the lap,
                             # the likeliest cause of an endless path search once the game used the pit lane
     reverb=True,            # wp_reverb from build/<section>/sound_zones.csv (config/sound.yaml); False: 0 as v12
+    # v15, from the stock LochDrummond_Long.AIW (review-v14 5.1 A, D, E):
+    grid_branches=True,     # each [GRID] spot gets a two-waypoint branch (the spot, a lead-in 4.9 m behind it) whose
+                            # lead-in hangs off a racing-line waypoint's third pointer, as stock. Up to v14: none, and
+                            # the game read every car's lap distance as its offset from the nearest waypoint
+    box_links="stock",      # pit boxes tied to the lane as stock: lane waypoint -> approach (third pointer), approach
+                            # and box -> the lane waypoints ahead. "none": up to v14 (no cross-links)
+    header_order="stock",   # teleportwp, pitlanepaths, number_waypoints, lap_length as stock; "ours": up to v14
+    spacing=None,           # metres between lap waypoints; None: config/track.yaml ai.spacing_m (default 5)
 )
 VARIANTS = {
     "v11_exact_should_hang": dict(aux="empty", box_stubs="onward", pit_branch_ptr="near"),
@@ -58,6 +66,11 @@ VARIANTS = {
     "teleportwp_minus1": dict(teleportwp="-1"),
     "pit_branch_ptr_v11_near": dict(pit_branch_ptr="near"),
     "reverb_off": dict(reverb=False),
+    "no_grid_branches_v14": dict(grid_branches=False),
+    "box_links_none_v14": dict(box_links="none"),
+    "header_order_v14": dict(header_order="ours"),
+    "spacing_10m": dict(spacing=10.0),
+    "v14_structure": dict(grid_branches=False, box_links="none", header_order="ours"),
 }
 
 _MEMO = {}
@@ -198,7 +211,8 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         (x, y, z), f, (rx, rz), half = at(station)
         return (x + rx * off, y - crossfall * abs(off), z + rz * off), f, (rx, rz), half
 
-    n = int(round(lap / SPACING))
+    spacing = float(o["spacing"] or ai.get("spacing_m", SPACING))
+    n = int(round(lap / spacing))
     stations = np.arange(n) * lap / n
     pit = info["pit"]
     right = 1.0 if pit.get("side", "left") == "right" else -1.0
@@ -209,7 +223,7 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
     box_off = lambda half: right * (half + (gap + lane_w + pit["width_m"]) / 2)   # noqa: E731  boxes beyond the lane
     entry = int(round(np.mod(p0 + 5.0, lap) / (lap / n))) % n              # main-path waypoints where the lane
     exit_ = int(round(np.mod(p1 - 5.0, lap) / (lap / n))) % n              # leaves and rejoins
-    lane_s = np.arange(p0 + taper + 5.0, p1 - taper - 4.9, SPACING)
+    lane_s = np.arange(p0 + taper + 5.0, p1 - taper - 4.9, min(spacing, SPACING))
     m = len(lane_s)
 
     # ---- the fastest path: racing line and speed at every lap waypoint
@@ -222,7 +236,10 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
             hi[beside_pit] = 0.3
         else:
             lo[beside_pit] = -0.3
-        if "line" not in _MEMO:                      # the same for every variant
+        if _MEMO.get("n") != n:                      # the same for every variant of one spacing
+            _MEMO.clear()
+            _MEMO["n"] = n
+        if "line" not in _MEMO:
             _MEMO["line"] = racing_line(wE, wN, lo, hi, ai)
         off, re_, rn = _MEMO["line"]
     else:
@@ -295,10 +312,10 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
             st = -first - (i // 2) * GRID_ROW_M - (i % 2) * GRID_ROW_M / 2
             side_ = GRID_SIDE_M if i % 2 == 0 else -GRID_SIDE_M
         pos, f, _, _ = beside(st, side_)
-        grid.append((pos, yaw_of(f[0], f[2])))
+        grid.append((pos, yaw_of(f[0], f[2]), st, side_))
     for tag in ("GRID", "ALTGRID", "TELEPORT"):      # an empty block crashes the game
         a(f"[{tag}]")
-        for i, (pos, yaw) in enumerate(grid):
+        for i, (pos, yaw, _, _) in enumerate(grid):
             a(f"GridIndex={i}")
             a("Pos=(%.3f,%.3f,%.3f)" % pos)
             a(f"Ori=(0.000,{yaw:.3f},0.000)")
@@ -339,9 +356,17 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
     a("autogengridf=(-1.0,11.00)")        # -1: use the [GRID] spots above, do not generate a grid from the path
     a("autogenaltgridf=(-1.0,8.00)")
     stubs = o["box_stubs"] != "none"
-    a(f"number_waypoints={n + m + (2 * teams if stubs else 0)}")
-    a("teleportwp=(%s)" % ((n - 3) % n if o["teleportwp"] == "near_line" else o["teleportwp"]))
-    a(f"pitlanepaths={o['pitlanepaths']}")
+    n_grid = 2 * cars if o["grid_branches"] else 0
+    n_all = n + m + n_grid + (2 * teams if stubs else 0)
+    tele = "teleportwp=(%s)" % ((n - 3) % n if o["teleportwp"] == "near_line" else o["teleportwp"])
+    if o["header_order"] == "stock":
+        a(tele)
+        a(f"pitlanepaths={o['pitlanepaths']}")
+        a(f"number_waypoints={n_all}")
+    else:
+        a(f"number_waypoints={n_all}")
+        a(tele)
+        a(f"pitlanepaths={o['pitlanepaths']}")
     a(f"lap_length={lap:.6f}")
     a(f"sector_1_length={splits[0]:.6f}")
     a(f"sector_2_length={splits[1]:.6f}")
@@ -395,8 +420,8 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
 
     def score(station):
         d = float(np.mod(station, lap))
-        if d < 1e-3:        # on the line: stock files score it as the last sector at the full lap length,
-            return 2, lap   # e.g. LochDrummond_Long wp 0 = (2,3274.210). Ours wrote (0,0.000) and the game put
+        if d < 1e-3:        # on the line: stock files score it as the last sector, just short of the lap length,
+            return 2, lap - 0.05   # LochDrummond_Long wp 0 = (2,3274.210) of 3274.264. Ours wrote (0,0.000) and the game put
         return (0 if d < splits[0] else 1 if d < splits[1] else 2), d   # the grid at ld -2..0 m (Run 14)
 
     # the paths: the racing line, one either side of it that stays inside the road, and BLOCK
@@ -410,15 +435,36 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         pz = wZ - crossfall * np.abs(po)
         d_next = np.sqrt((np.roll(px, -1) - px) ** 2 + (np.roll(py, -1) - py) ** 2 + (np.roll(pz, -1) - pz) ** 2)
         path_t.append(d_next / np.maximum(speed, 1.0))
+    # grid branches (stock layout): spot k is branch 2+k, waypoints base_g+2k (the spot) and base_g+2k+1 (lead-in
+    # 4.9 m behind it); the lead-in hangs off the racing-line waypoint about 12.5 m behind it (third pointer)
+    base_g = n + m
+    third = {}
+    lead_from = {}
+    if o["grid_branches"]:
+        for k, (_, _, gst, _) in enumerate(grid):
+            ri = int(round(np.mod(gst - 4.9 - 12.5, lap) / (lap / n))) % n
+            while ri in third or ri == entry:            # one branch per racing-line waypoint
+                ri = (ri - 1) % n
+            third[ri] = base_g + 2 * k + 1
+            lead_from[k] = ri
     for i, st in enumerate(stations):                   # the lap itself: branch 0
         pos, f, r, half = at(st)
         waypoint(pos, f, r, tuple(float(po[i]) for po in path_off),
                  (half, half, half + legal, half + legal, half + drivable, half + drivable),
                  float(speed[i]), score(st), 0, 0,                     # wp_pitlane is 1 on every waypoint in the working files
                  1 if o["main_wp_pitlane"] else (1 if i == entry else 0),
-                 ((i - 1) % n, (i + 1) % n, n if i == entry else -1, 0),
+                 ((i - 1) % n, (i + 1) % n, n if i == entry else third.get(i, -1), 0),
                  timing=[(float(pt[i]), float(speed[i])) for pt in path_t])
 
+    base = n + m + n_grid
+    box_id0 = 2 + cars if o["grid_branches"] else 106
+    lane_to_box = {}
+    if stubs and o["box_links"] == "stock":
+        for bi, (bs, _, _) in enumerate(boxes):
+            nl = int(np.argmin(np.abs(lane_s - bs)))
+            while nl in lane_to_box and nl > 0:
+                nl -= 1
+            lane_to_box[nl] = base + bi * 2 + 1            # the approach waypoint
     for j, st in enumerate(lane_s):                     # pit lane: branch 1, from `entry` to `exit_`
         half = at(st)[3]
         pos, f, r, _ = beside(st, lane_off(half))
@@ -427,22 +473,35 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         waypoint(pos, f, r, (0.0, -1.0, 1.0, 0.0)[:len(paths)], (2.0, 2.0, 2.5, 2.5, 2.5, 2.5), -1.0, score(st), 1, 0,
                  1 if o["main_wp_pitlane"] else 0,
                  (entry if j == 0 else n + j - 1, exit_ if j == m - 1 else n + j + 1,
-                  near if o["pit_branch_ptr"] == "near" else -1, 1))
+                  lane_to_box[j] if j in lane_to_box else near if o["pit_branch_ptr"] == "near" else -1, 1))
 
-    base = n + m
-    for bi, (bs, bpos, _) in enumerate(boxes if stubs else []):          # each pit box: a stub off the lane, branches 106 up
+    for k, (gpos, gyaw, gst, gside) in enumerate(grid if o["grid_branches"] else []):
+        spot, lead = base_g + 2 * k, base_g + 2 * k + 1
+        b_id = 2 + k
+        lpos, lf, lr, _ = beside(gst - 4.9, gside)
+        _, sf, sr, _ = at(gst)
+        zero = (0.0, 0.0, 0.0, 0.0)[:len(paths)]
+        waypoint(gpos, sf, sr, zero, (1.8,) * 6, 0.0, score(gst), b_id, 1, 1, (lead, spot, -1, b_id))
+        waypoint(lpos, lf, lr, zero, (1.8,) * 6, 0.0, score(gst - 4.9), b_id, 1, 1, (lead_from[k], spot, -1, b_id))
+
+    for bi, (bs, bpos, _) in enumerate(boxes if stubs else []):          # each pit box: a stub off the lane, branches after the grid
         near_lane = int(np.argmin(np.abs(lane_s - bs)))
         half = at(bs)[3]
         lpos = beside(bs, lane_off(half))[0]
         _, f, r, _ = at(bs)
         mid = ((lpos[0] + bpos[0]) / 2, bpos[1], (lpos[2] + bpos[2]) / 2)
-        appr, box = base + bi * 2, base + bi * 2 + 1
+        box, appr = base + bi * 2, base + bi * 2 + 1          # stock order: the box, then its approach
         onward = n + near_lane + 1 if near_lane + 1 < m else exit_      # from the box back to the lane (v11), or to itself (v5)
         if o["box_stubs"] == "self":
             onward = box
-        for pos, ptrs in ((mid, (n + near_lane, box)), (bpos, (appr, onward))):
-            waypoint(pos, f, r, (0.0, 0.0, 0.0, 0.0)[:len(paths)], (1.8, 1.8, 1.8, 1.8, 1.8, 1.8), 0.0, score(bs), 106 + bi, 1, 1,
-                     (ptrs[0], ptrs[1], -1, 106 + bi))
+        b_id = box_id0 + bi
+        app_lane = next((jj for jj, t in lane_to_box.items() if t == appr), near_lane)
+        stock = o["box_links"] == "stock"
+        ahead = n + min(app_lane + 3, m - 1)                              # stock: lane waypoints ahead of the box
+        for pos, ptrs in ((bpos, (appr, onward, ahead + 1 if stock else -1)),
+                          (mid, (n + app_lane, box, ahead if stock else -1))):
+            waypoint(pos, f, r, (0.0, 0.0, 0.0, 0.0)[:len(paths)], (1.8, 1.8, 1.8, 1.8, 1.8, 1.8), 0.0, score(bs), b_id, 1, 1,
+                     (ptrs[0], ptrs[1], ptrs[2], b_id))
 
     lay_dir = out / "rf2" / venue / layout
     lay_dir.mkdir(parents=True, exist_ok=True)
