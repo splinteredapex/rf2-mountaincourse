@@ -24,6 +24,21 @@ landmarks:
     estimated: parapet height 1.0 m and stone; footbridge structure
 
   # ---- Douglas: start to Quarterbridge
+  - name: Noble's Park grandstand
+    type: stand
+    station_ref: 400
+    side: L
+    beyond_edge_m: 8.0
+    length_m: 40
+    depth_m: 8.0
+    rows: 8
+    seat: seat_blue
+    roof: metal_grey
+    back: cladding_grey
+    fascia: sign_green
+    measured: a race-week grandstand in Noble's Park about 400 m past the start line (seen on a page describing the 2025-26 stands, via review-v15 4.1 item 3)
+    estimated: everything else: side (Noble's Park lies left of Glencrutchery Road), size, rows, colours; the real stand faces back up the road towards the start, ours faces the road; read off a 2025 onboard
+
   - name: Bray Hill footbridge
     type: footbridge
     station_ref: 500
