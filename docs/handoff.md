@@ -1,5 +1,25 @@
 # Handoff between the cloud build and the Windows test
 
+## Morning of 11 Dec: read this first (night of 10-11 Dec, unattended; no game was run)
+
+**Test list for Chris** (run `TestBed.exe`, drive, quit from the menu; one item per drive is best):
+1. **v16a** (installed overnight; v15.1 kept in `out/backup/v15.1`): is the road grey and lit like a stock road
+   (only `road_asphalt` has the new shader; the other tarmacs show the old one at their joins)? Tree shade on
+   the road at Glen Helen, Lezayre, Ballaugh? Frame rate at Quarterbridge, Ramsey, Glen Helen with shadows
+   Medium and Max.
+2. **Timing**: drive past Glen Helen (15.3 km, sector 1) or let a race run: do sector and lap times appear?
+3. **Load**: is the 60 s stall gone (trace: no "AIW DEV- reseting Waypoints for grid and pit")?
+4. Later builds of the night (v16b and on, if installed): see "Night log" below.
+
+**Night log** (newest last):
+- 21:35 race start fixed (stock-sized timing gates), seen with Chris before he went to bed.
+- v16a built and installed (see findings "v16a"); Fable review in `docs/reviews/review-v16a.md`.
+- v16b code (not yet built at the time of writing): road age from the dated 2025 surface
+  (`data/road_resurfaced.csv`), no scoreboard, no wire fences on the Mountain Mile, Bray Hill footbridge,
+  buildings and roofs in larger objects (`scenery.chunk_merge`), grid and pit-box waypoints at stock heights.
+- Heights: `tools/check_heights.py` (ICESat-2, free): Copernicus, our anchor, reads 0.32 m below the laser on
+  open ground (one track of four so far; OpenAltimetry went 503 mid-download). No correction needed at that size.
+
 ## Windows session (owner from 8 Dec), last updated 8 Dec 2026, 19:25
 
 - Current build: **v15.1** in ModDev (layout files and road textures on v14 meshes; `docs/windows-findings.md`, "v15").
