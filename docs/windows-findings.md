@@ -830,6 +830,27 @@ Also: trees with flared five-sided trunks and jittered positions, rock-face text
   Loch Drummond scene has none of them (its 26 lights are night lamps). New `scene_lighting: game` in
   `config/track.yaml` (default) leaves them out; `fixed` puts them back. Installed in ModDev; to be seen.
 
+
+## v15 (10 Dec, in ModDev; layout files and road textures only, meshes as v14)
+
+From `docs/reviews/review-v14.md` and Run 14. Not yet driven.
+1. **`.aiw` as stock** (`pipeline/aiw.py`): a two-waypoint branch per grid spot (branches 2-33), its lead-in
+   hung off a racing-line waypoint's third pointer; pit boxes (branches 34 up) tied to the lane both ways;
+   stock header order; wp 0 scored 0.05 m short of the lap. 12,290 waypoints. Variants for bisecting in
+   `build/lap/aiw_variants` (`v14_structure`, `no_grid_branches_v14`, `box_links_none_v14`,
+   `header_order_v14`, `spacing_10m`).
+2. **Pit gates** `xpitin`/`xpitout` respond `PITSTOP` (were `TIMING`).
+3. **Lighting from the game** (`scene_lighting: game`): no own sun, ambient or fog in the `.scn`.
+4. **Shadows** (`performance.shadows` in `config/track.yaml`): 5,149 solid, 716 cut-out casters; mid-distance
+   trees off. Main frame-rate risk of this build: measure.
+5. **Road reflection off** (test): `reflect: 0` on the 7 road materials in `config/materials.yaml`. If the
+   road turns grey, reflection was the green; then tune a small value back.
+Tools: `race_test.py` verdicts LOCALISED / STARTED; `rf2_state.py` logs every car
+(`out/rf2_cars_*.csv`); `tools/aiw_bisect.py` makes stock Loch Drummond variants.
+
+To check: race test on Snaefell (LOCALISED, STARTED); road colour with HDR off; fps with shadows at
+Quarterbridge, Ballaugh, Glen Helen, Creg; "Speeding In Pitlane" gone.
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.

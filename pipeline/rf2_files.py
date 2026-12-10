@@ -420,7 +420,8 @@ def main(section="lap", config=None):
     perf = track.get("performance") or {}
     draw_m = {**DRAW_M, **(perf.get("draw_m") or {})}
     detail = {**DETAIL, **(perf.get("detail") or {})}
-    budget = {"triangles": 1500000, "objects": 1200, **(perf.get("budget") or {})}
+    shadows = perf.get("shadows") or {}
+    budget ={"triangles": 1500000, "objects": 1200, **(perf.get("budget") or {})}
     lod = float(perf.get("default_m", rf2.get("scenery_lod_out_m", DRAW_DEFAULT_M)))
     if "tree_near_lod_out_m" in rf2 and "TreesNear" not in (perf.get("draw_m") or {}):
         draw_m["TreesNear"] = rf2["tree_near_lod_out_m"]
@@ -448,7 +449,9 @@ def main(section="lap", config=None):
             lod_ = float(draw_m.get(n.split("_")[0], lod)) + float(r["radius_m"])
             vis = VIS[detail.get(n.split("_")[0], "low")] if r["kind"] == "visual" else 0
             vis = f"  VisGroups=({vis})\n" if vis else ""       # collidable objects carry none, as the stock walls
-            lines.append(f"Instance={n}\n{{\n{vis}  MeshFile={gmt} CollTarget={coll} HATTarget={hat} "
+            sh = {"solid": " ShadowCaster=(Static, Solid)", "texture": " ShadowCaster=(Static, Texture)"}.get(
+                str(shadows.get(n.split("_")[0], "")).lower(), "")      # performance.shadows in config/track.yaml
+            lines.append(f"Instance={n}\n{{\n{vis}  MeshFile={gmt} CollTarget={coll} HATTarget={hat}{sh} "
                          f"LODIn=(0.0) LODOut=({lod_:.1f})\n}}\n")
     (lay_dir / f"{layout}.scn").write_text("\n".join(lines), newline="\r\n")
     for lv, (s_w, t_w, o_w, ok) in draw_budget(rows, out, draw_m, lod, detail, budget).items():

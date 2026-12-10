@@ -147,6 +147,13 @@ performance:
   # worst point of the lap. Guide figures for rFactor 2 at 90 fps and more on a mid-range card;
   # rf2_files.py prints OVER BUDGET when a detail level passes them.
   budget: {triangles: 1500000, objects: 1200}
+  # Which kinds cast shadows (pipeline/rf2_files.py), as stock: solid = ShadowCaster=(Static, Solid),
+  # texture = (Static, Texture) for cut-out foliage, anything missing = none. Up to v14 nothing cast a
+  # shadow (review-v14, finding 6). Shadows are the main frame-rate cost: if the rigs fall short, drop
+  # Shrubs and Hedges first, then TreesNear. Trees (mid-distance, 1.3 M triangles) off to start with.
+  shadows: {Buildings: solid, BldBack: solid, Roofs: solid, Walls: solid, Bridges: solid, Rail: solid,
+            RaceDay: solid, Poles: solid, Spectators: solid, Parked: solid, Furniture: solid,
+            TreesNear: texture, Shrubs: texture, Hedges: texture}
   # Track detail setting (Low / Medium / High / Full in the game) at which a kind first appears.
   # Only things the car cannot hit, so the setting never changes the driving.
   detail: {TreesNear: full, Shrubs: high, Rail: high, Furniture: medium, Water: medium, FarHedges: high, FarBuildings: medium,
