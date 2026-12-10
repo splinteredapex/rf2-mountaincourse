@@ -37,12 +37,12 @@ landmarks:
     back: cladding_grey
     fascia: sign_green
     measured: a race-week grandstand in Noble's Park about 400 m past the start line (seen on a page describing the 2025-26 stands, via review-v15 4.1 item 3)
-    estimated: everything else: side (Noble's Park lies left of Glencrutchery Road), size, rows, colours; the real stand faces back up the road towards the start, ours faces the road; read off a 2025 onboard
+    estimated: everything else, side (Noble's Park lies left of Glencrutchery Road), size, rows, colours; the real stand faces back up the road towards the start, ours faces the road; read off a 2025 onboard
 
   - name: Bray Hill footbridge
     type: footbridge
     station_ref: 500
-    measured: a temporary steel footbridge over Bray Hill between St Ninian's High School and the fuel station in race weeks (seen: iomtoday 944426 via review-v15 4.1 item 2; 2025 reference year)
+    measured: a temporary steel footbridge over Bray Hill between St Ninian's High School and the fuel station in race weeks (seen on iomtoday 944426 via review-v15 4.1 item 2; 2025 reference year)
     estimated: position 450-550 m (to be read off a 2025 onboard film), structure, height 5.5 m
 
   - name: Grandstand
