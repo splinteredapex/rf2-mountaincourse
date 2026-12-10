@@ -887,6 +887,23 @@ To check, one at a time:
 - Shadows: tree shade on the road at Glen Helen, Lezayre, Ballaugh at High and Max; fps at shadow Low,
   Medium, High, Max at Quarterbridge, Ramsey and Glen Helen.
 
+## Reference: the Jim Pearson / Xiang rF2 conversion (Workshop 2261065561), 10 Dec
+
+Third-party, encrypted, kept in `reference-files/` (git-ignored; never copy anything from it). From its public
+Workshop description (Steam API, 10 Dec; change notes not yet read):
+- **60.72 km, up to 48 cars, AI race it** (rebuilt fastest, left, right and block paths). So a full-length lap
+  with working AI is possible in rF2: length alone does not explain our lap distance 0 (seen: their claim).
+- **Timing starts at the pit exit** ("out lap timing"); a car that leaves the garage before the pit opens is
+  never timed, and each exit from the garage counts as a lap. Their own workaround for the length; worth
+  knowing for our start and pit gates.
+- **World origin near the Mountain Box** (centre of the course): the game shakes the view further from the
+  origin (float precision). Ours is at one end; to check: where is our origin, how far is Ramsey from it.
+- **Real Road mesh at 0.9 to 1.0 m**, 10 cm crossfall (2.7 %); all materials PBR (IBL shaders); a 120 km
+  collision wall round the whole drivable area; LOD set for the cockpit view (LODMultiplier 1.0).
+- Also a "Rally" layout cut into seven 15 to 19 km stages.
+- Where we can beat it: its road is the pre-2006 road (before Windy Corner and Brandish were widened), from
+  a GPL track begun in 2005; few trees (only some converted to billboards); textures kept from GPL.
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.
