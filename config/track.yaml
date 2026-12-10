@@ -232,7 +232,8 @@ markings:
   slow: []                         # stations (m) for a painted SLOW; none seen in the films
 
 road_age:
-  # Realistic age on a well-kept road (pipeline/road_age.py; Chris 8 Dec: not matched to the real road).
+  # Road age follows the real 2025 road where dated sources exist (Chris 10 Dec; pipeline/road_age.py);
+  # elsewhere realistic wear for a well-kept road.
   # Placed by rule; build/lap/road_age_items.csv lists every item with its station. Visual only
   # (RoadAge_* objects, no collision), except that braking zones get the surface tarmac_rubbered.
   enabled: true

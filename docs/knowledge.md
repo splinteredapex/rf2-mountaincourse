@@ -17,7 +17,9 @@ keep it current (add a line when a doc, data file or finding is added).
     Do not change them back.
   - Partner logos approved 8 Dec (`config/hoardings.yaml`); house boards 01-04 and 18 are his artwork.
   - Corner moves from the open-roads film captions approved 8 Dec (`docs/track-settings.md`).
-  - Road age: "apply realistic age, don't match the real road" (8 Dec, branch 17g1k8, `docs/road-age.md`).
+  - Road age **follows the real 2025 road** (10 Dec; replaces the 8 Dec rule "apply realistic age, don't match
+    the real road"): recent resurfacing fresh (e.g. Creg Willey's Hill, below Kate's in autumn 2025), older
+    stretches worn, from dated sources (`docs/reviews/review-v14.md` 4.2, `review-v15.md`). `docs/road-age.md`.
   - Run 11 verdict: flow very good, road paint exceptionally good; green road, sharp bumps, thin scenery,
     same-looking signs, missing junctions (`docs/windows-findings.md`, Run 11 "In the game").
   - **Reference year 2025** (10 Dec): the course as raced in 2025, to match current online mapping and the

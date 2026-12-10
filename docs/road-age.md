@@ -1,6 +1,7 @@
 # Road age
 
-Realistic wear on a well-kept public road (Chris, 8 Dec: apply realistic age, don't match the real road).
+Wear on the real road as it was in 2025 (Chris, 10 Dec: follow the real road; this replaces the 8 Dec rule
+"apply realistic age, don't match the real road"). Where no dated source exists, realistic wear for a well-kept road.
 Generator: `pipeline/road_age.py`. Settings: `road_age` in `config/track.yaml`. Every item with its
 station: `build/lap/road_age_items.csv`. Textures: `road_age_textures()` in `pipeline/textures.py`, all
 drawn by our code.
