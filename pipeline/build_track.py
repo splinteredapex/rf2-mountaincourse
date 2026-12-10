@@ -1064,12 +1064,27 @@ def build(section_name: str, config=None):
     terrain_grid = dict(xf=xf, yf=yf, G=G, f=f, fine=fine, g=g)
 
     # ---- timing gates: vertical planes across the road, named as the game requires
-    def gate(name, station_m, c0, c1, material="gate"):
+    # Sized as stock (Loch Drummond's xfinish: a plane about 137 m across, 10 m below to 15 m above the road).
+    # Up to v16 ours spanned only the road, 0 to 5 m up, and no car was ever timed (results XML: no
+    # point= lines in any Snaefell run; trace: TimeIntoLap -1 after 9 km). Both faces, so a crossing in
+    # either direction meets a front face. Pit gates widen only away from the road, so a car on the
+    # course never crosses a PITSTOP gate (track.yaml timing.gate).
+    gcfg = {"below_m": 10.0, "above_m": 15.0, "beyond_m": 30.0, **(track.get("timing", {}).get("gate") or {})}
+
+    def gate(name, station_m, c0, c1, material="gate", out_side=None):
         i = int(np.clip(round((station_m - st[0]) / step), 1, nst - 2))
-        a, b = V[i * ncols + c0], V[i * ncols + c1]
-        up = np.array([0, 0, 5.0])
-        obj.add(name, material, np.array([a, b, b + up, a + up]), np.array([[0, 0], [1, 0], [1, 1], [0, 1]]),
-                np.array([[0, 1, 2, 3]]))
+        a, b = V[i * ncols + c0].copy(), V[i * ncols + c1].copy()
+        across = (b - a) / (np.linalg.norm(b - a) + 1e-9)
+        ext = float(gcfg["beyond_m"])
+        if out_side is None:                 # road gates: both sides
+            a, b = a - across * ext, b + across * ext
+        elif out_side == "a":                # pit gates: only on the side away from the road
+            a = a - across * ext
+        else:
+            b = b + across * ext
+        lo, hi = np.array([0, 0, -float(gcfg["below_m"])]), np.array([0, 0, float(gcfg["above_m"])])
+        obj.add(name, material, np.array([a + lo, b + lo, b + hi, a + hi]),
+                np.array([[0, 0], [1, 0], [1, 1], [0, 1]]), np.array([[0, 1, 2, 3], [3, 2, 1, 0]]))
 
     length = s1 - s0
     obj.group = "gates" if sector_chunks else ""
@@ -1093,8 +1108,9 @@ def build(section_name: str, config=None):
     if pit:
         pc0, pc1 = (c_road1, c_road1 + pit_cols) if pit_left else (c_road0 - pit_cols, c_road0)
         wrap = (lambda s_: s_ % lap) if closed else (lambda s_: s_)
-        gate("xpitin", wrap(s0 + pit["start_m"] + pit["taper_m"]), pc0, pc1)
-        gate("xpitout", wrap(s0 + pit["start_m"] + pit["length_m"] - pit["taper_m"]), pc0, pc1)
+        away = "b" if pit_left else "a"      # the pit columns sit beyond c_road1 when the lane is left, below c_road0 when right
+        gate("xpitin", wrap(s0 + pit["start_m"] + pit["taper_m"]), pc0, pc1, out_side=away)
+        gate("xpitout", wrap(s0 + pit["start_m"] + pit["length_m"] - pit["taper_m"]), pc0, pc1, out_side=away)
 
     # ---- start lights and pit lights (their own file: track_lights.obj)
     lights = []

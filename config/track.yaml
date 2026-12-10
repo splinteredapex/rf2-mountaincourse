@@ -125,6 +125,9 @@ timing:
     ramsey:     {lat: 54.32200, lon: -4.38649}     # Parliament Square
     bungalow:   {lat: 54.25073, lon: -4.46310}
   splits: [glen_helen, ramsey]
+  # Timing gates (invisible planes): extent below and above the road, and beyond its edges (pit gates: only
+  # outwards). As stock; v16 and earlier spanned the road only, 0-5 m up, and never timed a car.
+  gate: {below_m: 10.0, above_m: 15.0, beyond_m: 30.0}
 
 camber:
   # Corners the published guides call off-camber. The road tilts down towards the outside of the bend,
