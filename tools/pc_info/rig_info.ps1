@@ -42,18 +42,78 @@ foreach ($g in Get-CimInstance Win32_VideoController) {
 }
 
 Head "Screens"
+# Each screen's real mode (EnumDisplaySettings) and HDR state (DisplayConfig), through a little C#.
+Add-Type -TypeDefinition @"
+using System; using System.Runtime.InteropServices;
+public static class RigDisp {
+  [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)] public struct DEVMODE {
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst=32)] public string dmDeviceName;
+    public short dmSpecVersion, dmDriverVersion, dmSize, dmDriverExtra; public int dmFields;
+    public int dmPositionX, dmPositionY, dmDisplayOrientation, dmDisplayFixedOutput;
+    public short dmColor, dmDuplex, dmYResolution, dmTTOption, dmCollate;
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst=32)] public string dmFormName;
+    public short dmLogPixels; public int dmBitsPerPel, dmPelsWidth, dmPelsHeight, dmDisplayFlags, dmDisplayFrequency;
+    public int dmICMMethod, dmICMIntent, dmMediaType, dmDitherType, dmReserved1, dmReserved2, dmPanningWidth, dmPanningHeight; }
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern bool EnumDisplaySettings(string dev, int mode, ref DEVMODE dm);
+  public static string Mode(string dev) { DEVMODE d = new DEVMODE(); d.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE));
+    if (!EnumDisplaySettings(dev, -1, ref d)) return "?"; return d.dmPelsWidth + " x " + d.dmPelsHeight + " at " + d.dmDisplayFrequency + " Hz, " + d.dmBitsPerPel + "-bit"; }
+  [StructLayout(LayoutKind.Sequential)] public struct LUID { public uint Low; public int High; }
+  [StructLayout(LayoutKind.Sequential)] public struct PATH { public LUID sA; public uint sId, sMode, sFlags; public LUID tA; public uint tId, tMode, tech, rot, scal, rn, rd, scan; public int avail; public uint tFlags, flags; }
+  [StructLayout(LayoutKind.Sequential)] public struct MODE { public uint type, id; public LUID a; [MarshalAs(UnmanagedType.ByValArray, SizeConst=48)] public byte[] info; }
+  [StructLayout(LayoutKind.Sequential)] public struct COLOR { public uint type, size; public LUID a; public uint id, value, enc, bits; }
+  [DllImport("user32.dll")] public static extern int GetDisplayConfigBufferSizes(uint f, out uint np, out uint nm);
+  [DllImport("user32.dll")] public static extern int QueryDisplayConfig(uint f, ref uint np, [Out] PATH[] p, ref uint nm, [Out] MODE[] m, IntPtr t);
+  [DllImport("user32.dll")] public static extern int DisplayConfigGetDeviceInfo(ref COLOR c);
+  public static string Hdr() { uint np, nm; if (GetDisplayConfigBufferSizes(2, out np, out nm) != 0) return "?";
+    PATH[] p = new PATH[np]; MODE[] m = new MODE[nm]; if (QueryDisplayConfig(2, ref np, p, ref nm, m, IntPtr.Zero) != 0) return "?";
+    string s = ""; for (int i = 0; i < np; i++) { COLOR c = new COLOR(); c.type = 9; c.size = (uint)Marshal.SizeOf(typeof(COLOR)); c.a = p[i].tA; c.id = p[i].tId;
+      if (DisplayConfigGetDeviceInfo(ref c) == 0) s += "screen " + i + ": HDR " + (((c.value & 2) != 0) ? "on" : "off") + (((c.value & 1) != 0) ? "" : " (not supported)") + "; ";
+    } return s; }
+}
+"@
 Add-Type -AssemblyName System.Windows.Forms
 foreach ($s in [System.Windows.Forms.Screen]::AllScreens) {
-    Add ("{0}: {1} x {2} at ({3}, {4}){5}" -f $s.DeviceName, $s.Bounds.Width, $s.Bounds.Height, $s.Bounds.X, $s.Bounds.Y,
+    Add ("{0}: {1}, desktop position ({2}, {3}){4}" -f $s.DeviceName, [RigDisp]::Mode($s.DeviceName), $s.Bounds.X, $s.Bounds.Y,
         $(if ($s.Primary) { ", primary" } else { "" }))
 }
-foreach ($g in Get-CimInstance Win32_VideoController) {
-    if ($g.CurrentRefreshRate) { Add "$($g.Name): current $($g.CurrentHorizontalResolution) x $($g.CurrentVerticalResolution) at $($g.CurrentRefreshRate) Hz" }
-}
+Add ("HDR: " + [RigDisp]::Hdr())
+$dpi = (Get-ItemProperty "HKCU:\Control Panel\Desktop\WindowMetrics" -Name AppliedDPI).AppliedDPI
+if ($dpi) { Add ("Windows display scaling (main screen): {0}%" -f [math]::Round($dpi / 96 * 100)) }
+$sizes = @{}
+foreach ($b in Get-CimInstance -Namespace root\wmi WmiMonitorBasicDisplayParams) { $sizes[$b.InstanceName] = $b }
 foreach ($m in Get-CimInstance -Namespace root\wmi WmiMonitorID) {
     $name = -join ($m.UserFriendlyName | Where-Object { $_ } | ForEach-Object { [char]$_ })
-    if ($name) { Add "Monitor: $name" }
+    $b = $sizes[$m.InstanceName]
+    $size = if ($b -and $b.MaxHorizontalImageSize) {
+        $diag = [math]::Sqrt([math]::Pow($b.MaxHorizontalImageSize, 2) + [math]::Pow($b.MaxVerticalImageSize, 2)) / 2.54
+        ", picture {0} x {1} cm (about {2:N0} inch)" -f $b.MaxHorizontalImageSize, $b.MaxVerticalImageSize, $diag } else { "" }
+    Add "Monitor: $name$size"
 }
+
+Head "Wheel, pedals and other game controllers"
+$oem = "HKCU:\System\CurrentControlSet\Control\MediaProperties\PrivateProperties\Joystick\OEM"
+$oemLM = "HKLM:\SYSTEM\CurrentControlSet\Control\MediaProperties\PrivateProperties\Joystick\OEM"
+$seen = @{}
+foreach ($dev in Get-PnpDevice -PresentOnly -Class HIDClass, USB) {
+    if ($dev.InstanceId -match 'VID_([0-9A-F]{4})&PID_([0-9A-F]{4})') {
+        $key = "VID_$($matches[1])&PID_$($matches[2])"
+        if ($seen[$key]) { continue }
+        $n = (Get-ItemProperty "$oem\$key" -Name OEMName).OEMName
+        if (-not $n) { $n = (Get-ItemProperty "$oemLM\$key" -Name OEMName).OEMName }
+        if ($n) { $seen[$key] = 1; Add "$n ($key)" }
+    }
+}
+if ($seen.Count -eq 0) { Add "None found by name (rF2's Controller.JSON below may still list them)." }
+
+Head "Sound output"
+foreach ($a in Get-CimInstance Win32_SoundDevice | Where-Object { $_.Status -eq "OK" }) { Add $a.Name }
+
+Head "Background apps that can cost frame rate (checked against a fixed list of names)"
+$watch = "SimHub*", "CrewChief*", "Discord", "Overwolf", "NVIDIA Share", "nvcontainer", "RTSS", "MSIAfterburner",
+         "GameOverlayUI", "GameBar", "obs64", "iCUE", "ArmouryCrate*", "wallpaper64", "RadeonSoftware", "AMDRSServ",
+         "Medal", "Spotify", "TrackIR*", "SRS*", "Moza*", "Simucube*", "Fanatec*", "SimPro*", "Sim Dashboard*"
+$found = Get-Process | Where-Object { $n = $_.ProcessName; $watch | Where-Object { $n -like $_ } } | Select-Object -ExpandProperty ProcessName -Unique
+Add $(if ($found) { $found -join ", " } else { "none of the listed apps running" })
 
 Head "Drives"
 foreach ($d in Get-PhysicalDisk) {
@@ -86,6 +146,36 @@ if (-not $rf2) {
     Add "Installed on drive ${drive}: ($($disk.FriendlyName), $($pd.MediaType), $($pd.BusType))"
     $build = Get-Content (Join-Path $rf2 "Core\Version.txt") -First 1
     if ($build) { Add "Version: $build" }
+    $acf = Join-Path (Split-Path (Split-Path $rf2)) "appmanifest_365960.acf"
+    if (Test-Path $acf) {
+        $beta = (Select-String -Path $acf -Pattern '"BetaKey"\s+"([^"]*)"').Matches.Groups[1].Value
+        Add "Steam branch: $(if ($beta) { $beta } else { 'default (stable)' })"
+    }
+    foreach ($kind in "Locations", "Vehicles") {
+        $dir = Join-Path $rf2 "Installed\$kind"
+        if (Test-Path $dir) {
+            $names = (Get-ChildItem $dir -Directory | Select-Object -ExpandProperty Name) -join ", "
+            Add ""; Add "Installed $($kind.ToLower()): $names"
+        }
+    }
+    $plug = Join-Path $rf2 "UserData\player\CustomPluginVariables.JSON"
+    if (Test-Path $plug) {
+        $pj2 = Get-Content $plug -Raw | ConvertFrom-Json
+        $on = $pj2.PSObject.Properties | Where-Object { $_.Value.' Enabled' -eq 1 } | Select-Object -ExpandProperty Name
+        Add ""; Add "Plugins enabled: $(if ($on) { $on -join ', ' } else { 'none' })"
+    }
+    $cj = Join-Path $rf2 "UserData\player\Controller.JSON"
+    if (Test-Path $cj) {
+        $c = Get-Content $cj -Raw | ConvertFrom-Json
+        Add ""; Add "-- Controller.JSON: force feedback and steering --"
+        foreach ($sec in $c.PSObject.Properties) {
+            if ($sec.Value -isnot [System.Management.Automation.PSCustomObject]) { continue }
+            foreach ($prop in $sec.Value.PSObject.Properties) {
+                if ($prop.Name -match 'FFB|Force|Steering|Rotation|Lock|Effects|Deadzone|Sensitivity' -and $prop.Name -notmatch '#' -and
+                    $prop.Value -isnot [System.Management.Automation.PSCustomObject]) { Add "$($sec.Name) / $($prop.Name) = $($prop.Value)" }
+            }
+        }
+    }
 
     $ini = Join-Path $rf2 "UserData\Config_DX11.ini"
     if (Test-Path $ini) {
