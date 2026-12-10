@@ -668,6 +668,10 @@ class Scenery:
 
         # ---- barriers (walls, hedges, fences)
         nbar = 0
+        # Mapped fences gone by the reference year (scenery.fences_removed: [from_m, to_m, why]): the map lags
+        # the road (2023: the Mountain Mile lost its post-and-wire fences, review-v15 4.1 item 5)
+        gone = [(float(a_), float(b_)) for a_, b_, *_ in (self.c.get("fences_removed") or [])]
+        st_kd = cKDTree(np.c_[self.pe, self.pn]) if gone else None
         for r, g in self.infra:
             spec = WALL_LIKE.get(r["class"])
             if not spec or r["subtype"] != "barrier" or g.geom_type not in ("LineString", "MultiLineString"):
@@ -682,6 +686,10 @@ class Scenery:
                 d = np.asarray(shapely.segmentize(part, 2.0).coords)[:, :2]
                 mark(self.lined, d, 0.0, 8.0, 2)
                 keep = (edge_dist(d[:, 0], d[:, 1]) >= clear) & ~self.in_pit_strip(surface, d)
+                if gone and mat == "fence_wire":
+                    s_pt = np.asarray(self.st)[st_kd.query(d)[1]]
+                    for a_, b_ in gone:
+                        keep &= ~((s_pt >= a_) & (s_pt <= b_))
                 for run in _runs(keep):
                     if len(run) >= 2:
                         self._wall(lay, d[run], h, w, mat, surface, P)

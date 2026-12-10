@@ -281,7 +281,7 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 42520,42560,R,temp_barrier,0.5,1.0,continuous,1,med,,white barrier; in-car lap dense sheet; offset/height by type rule
 42650,42950,L,rock_cutting,,2.5,continuous,0,med,,rock and grass cutting
 42700,44900,L,earth_bank,,3.0,continuous,0,high,,in-car lap: steep grass hillside rising from the road edge
-42700,44900,R,fence_wire,,1.2,continuous,0,high,,post and wire fence along the drop side
+42700,43066,R,fence_wire,,1.2,continuous,0,high,,"post and wire fence along the drop side; 2023: fencing removed on the Mountain Mile (43,066-46,165), verge marker posts instead (seen: review-v15 4.1 item 5)"
 42800,42820,R,marshal_hut,2,1.8,single,0,low,2437,green cabinet/hut at Guthrie's; road-car film (open roads)
 42955,42965,L,marshal_post,3.0,2.2,single,1,low,,"scaffold marshal post, red flag; in-car lap dense sheet; offset/height by type rule"
 43400,43600,B,railings,0.8,1.0,continuous,0,low,,white-painted fencing both sides; raised trailing-camera film; offset judged against the lane width
@@ -290,9 +290,8 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 45083,45084,L,milestone,1,0.6,single,0,med,,28th Milestone: published mileage; road-car film caption agrees within ~200 m
 45350,45450,B,straw_bales,0.5,0.9,intermittent,1,med,,bales and air fence both sides on the bend
 45612,45628,R,marshal_post,3.0,2.2,single,1,low,,marshal hut; in-car lap dense sheet; offset/height by type rule
-45700,46400,B,fence_wire,,1.2,continuous,0,high,,"post and wire fences both sides, open moor"
+46165,46400,B,fence_wire,,1.2,continuous,0,high,,"post and wire fences both sides, open moor; 2023: fencing removed on the Mountain Mile (43,066-46,165), verge marker posts instead (seen: review-v15 4.1 item 5)"
 45740,45760,R,windsock,3,6,single,0,med,2569,Mountain: red/white windsock; road-car film (open roads)
-45850,45950,R,fence_wire,,,continuous,0,med,,fence and marshal hut
 45890,45910,R,marshal_hut,4,3,single,0,med,2575,Mountain Box: small building at the roadside; road-car film (open roads)
 46250,46550,L,earth_bank,,2.0,continuous,0,med,,earth and rock bank
 46250,46550,R,fence_wire,,,continuous,0,high,,post and wire fence
@@ -418,7 +417,6 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 38980,39020,R,driveway,,,single,0,low,,CG08 (2008 circuit guide): estate driveway on the exit of Whitegates (Barrule Park entrance)
 41930,42010,R,posts,,,intermittent,0,med,,CG08 (2008 circuit guide): posts on the outside after the 26th Milestone kink; grass layby on the left at the exit
 44200,44400,L,marshal_hut,,,single,1,low,,"CG08 (2008 circuit guide): marshals' caravan about halfway along the Mountain Mile, at the left kink"
-45900,46100,R,fence_wire,,1.1,continuous,0,low,,CG08 (2008 circuit guide): fence on the outside of the long right before the Mountain Box; crosswind pushes towards it
 47400,47480,L,rock_cutting,,2.5,continuous,0,low,,CG08 (2008 circuit guide): Black Hut shelter sits in an old quarry on the left-hander; wall close on the inside
 48820,48860,L,drain_grid,,,intermittent,0,med,,"CG08 (2008 circuit guide): drainage grids on the inside of Bungalow Bridge, road dipped around them"
 49400,49460,B,memorial,,,single,0,med,,CG08 (2008 circuit guide): Bob McIntyre memorial box visible at the last kink before the Bungalow
