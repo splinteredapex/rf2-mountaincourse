@@ -149,10 +149,20 @@ def main():
     ap.add_argument("--aiw", help="an .aiw to install over the layout's own for this run")
     ap.add_argument("--layout-dir", help="layout folder under the rF2 folder (default: found from --track; "
                     "Loch Drummond means its Long layout)")
+    ap.add_argument("--game", choices=["moddev", "installed"], default="moddev",
+                    help="installed: the normal game (Bin64/rFactor2.exe) with installed tracks, e.g. a third-party "
+                         "track as a control; its .aiw may sit in an encrypted .mas, so no grid check then")
     ap.add_argument("--keep-open", action="store_true", help="do not quit the game at the end")
     ap.add_argument("--wait", type=int, default=1800, help="seconds to wait for the game's menu to come up")
     a = ap.parse_args()
 
+    exe = "rFactor2 Mod Mode.exe" if a.game == "moddev" else "rFactor2.exe"
+    if a.game == "installed" and not a.layout_dir:
+        hits = sorted(d for d in (RF2 / "Installed" / "Locations").glob("*/*") if d.is_dir()
+                      and a.track.lower().replace(" ", "") in d.parent.name.lower().replace(" ", ""))
+        a.layout_dir = str(hits[-1].relative_to(RF2)) if hits else "Installed"
+    if a.aiw and a.game == "installed":
+        raise SystemExit("--aiw works only with --game moddev")
     if not a.layout_dir:
         if "snaefell" in a.track.lower():
             a.layout_dir = r"ModDev\Locations\SnaefellMountain\SnaefellMountain_Lap"
@@ -184,8 +194,12 @@ def main():
                 say("closing Steam first (the game does not start when Steam is already open)")
                 subprocess.run(["taskkill", "/F", "/IM", "steam.exe", "/T"], capture_output=True)
                 time.sleep(5)
-            say("starting ModDev")
-            subprocess.Popen([str(RF2 / "Bin64" / "rFactor2 Mod Mode.exe"), '+path=.\\ModDev', "+trace=3"], cwd=str(RF2))
+            if a.game == "installed":
+                say("starting the normal game")
+                subprocess.Popen([str(RF2 / "Bin64" / exe), "+trace=3"], cwd=str(RF2))
+            else:
+                say("starting ModDev")
+                subprocess.Popen([str(RF2 / "Bin64" / exe), '+path=.\\ModDev', "+trace=3"], cwd=str(RF2))
         say("if Steam asks whether to allow the launch options, click OK (Steam asks whenever another program starts the game)")
         wait_for(lambda: call("GET", "/rest/race/track", timeout=5), "the game's web service", a.wait)
         say("web service up; state:", str(nav_state())[:200])
@@ -314,7 +328,7 @@ def main():
                 time.sleep(2)
             if rf2_state.running():
                 say("forcing the game closed (the trace may be cut short)")
-                subprocess.run(["taskkill", "/F", "/IM", "rFactor2 Mod Mode.exe", "/T"], capture_output=True)
+                subprocess.run(["taskkill", "/F", "/IM", exe, "/T"], capture_output=True)
                 time.sleep(5)
             say("game closed" if not rf2_state.running() else "game still running")
         if restore is not None:
