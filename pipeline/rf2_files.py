@@ -65,7 +65,7 @@ View=mainview
 
 GroupMethod=Dynamic
 MaxShadowRange=(500.00)
-{lighting}ReflectPlane=(0.000, 1.000, 0.000, 0.000)
+{lighting}ReflectPlane=(0.000, -1.000, 0.000, 1.0)
 
 ReflectionMapper=STATIC01
 {{
@@ -83,6 +83,14 @@ ReflectionMapper=REFMAP0
   UpdateRate=(100.000)
   StaticSwitch=(300.000)
   TrackingIns=True
+}}
+
+// The global irradiance probe: the ambient light source, required on every track (Studio 397; every
+// stock scene has one). Missing up to v15 (review-v15, finding 7).
+IRRADIANCE_PROBE=IRRAD_GLOBAL
+{{
+  INFLUENCE_RANGE = (0.0)
+  PROBE_POSITION = ({cx:.2f}, {cy:.2f}, {cz:.2f})
 }}
 
 """

@@ -851,6 +851,16 @@ Tools: `race_test.py` verdicts LOCALISED / STARTED; `rf2_state.py` logs every ca
 To check: race test on Snaefell (LOCALISED, STARTED); road colour with HDR off; fps with shadows at
 Quarterbridge, Ballaugh, Glen Helen, Creg; "Speeding In Pitlane" gone.
 
+
+### v15.1 (10 Dec, `.scn` only, from `docs/reviews/review-v15.md`)
+- `IRRADIANCE_PROBE=IRRAD_GLOBAL` at the start (every stock scene has one; Studio 397 call it required):
+  the ambient light source, a new suspect for the yellow-green cast. `ReflectPlane` as stock.
+- `race_test.py`: STARTED counts only distance driven on the road (steps under 60 m, out of the pits, not
+  finished/DNF, moving), so a retired car moved to its garage no longer passes; RETIRED reported;
+  LOCALISED also judged at green. `rf2_state.py` logs `finish` and `speed`.
+- Still to do from the review: `ShadowGroups` by kind; `REFLECTEDENV` (wet road); `.aiw` 3D scores and
+  pit-lane-to-lap links if v15.1 is NOT LOCALISED.
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.

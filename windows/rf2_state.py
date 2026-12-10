@@ -67,7 +67,8 @@ def cars(b, n, stride):
         return out
     for k in range(n):
         o = VEH0 + k * stride
-        laps, sector = struct.unpack_from("<hb", b, o + 100)
+        laps, sector, finish = struct.unpack_from("<hbb", b, o + 100)   # mFinishStatus: 0 none, 1 finished, 2 DNF, 3 DQ
+        vx, vy, vz = struct.unpack_from("<ddd", b, o + 288)            # mLocalVel (m/s)
         lapdist, lateral, edge = struct.unpack_from("<ddd", b, o + 104)
         is_player, control, in_pits, place = struct.unpack_from("<?b?B", b, o + 196)
         px, py, pz = struct.unpack_from("<ddd", b, o + 264)        # mPos (world metres)
@@ -75,7 +76,8 @@ def cars(b, n, stride):
                         laps=laps, sector=sector, lapdist=round(lapdist, 1), lateral=round(lateral, 2),
                         track_edge=round(edge, 2), in_pits=int(in_pits), place=place,
                         player=int(is_player), control=control,
-                        x=round(px, 1), y=round(py, 1), z=round(pz, 1)))
+                        x=round(px, 1), y=round(py, 1), z=round(pz, 1), finish=finish,
+                        speed=round((vx * vx + vy * vy + vz * vz) ** 0.5, 1)))
     return out
 
 

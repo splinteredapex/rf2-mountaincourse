@@ -238,7 +238,7 @@ def main():
             expect = sorted(grid_expect(lay_aiw)) if lay_aiw else None
         except Exception as e:
             say("could not read the grid from", lay_aiw, e)
-        at_green, start_pos, gained, localised = None, None, {}, None
+        at_green, start_pos, gained, localised, retired, last_pos = None, None, {}, None, set(), {}
         cars_out = out.with_name(out.stem + "_cars.csv")
         with open(out, "w", newline="") as f, open(cars_out, "w", newline="") as fc:
             w = wc = None
@@ -255,7 +255,7 @@ def main():
                         wc = csv.DictWriter(fc, fieldnames=list(r))
                         wc.writeheader()
                     wc.writerow(r)
-                if s["phase"] in (2, 3, 4) and cs and expect and localised is None:   # on the grid
+                if s["phase"] in (2, 3, 4, 5) and start_pos is None and cs and expect and localised is None:   # on the grid
                     got = sorted(c["lapdist"] for c in cs)
                     exp = sorted(expect)[-len(got):]                # the occupied spots: nearest the line
                     diff = [g - e for g, e in zip(got, exp)]
@@ -266,11 +266,20 @@ def main():
                         f"{[round(e, 1) for e in exp]} (offset {off:.1f} m, worst spread {err:.1f} m)")
                 if s["phase"] == 5 and start_pos is None and cs:
                     start_pos = {c["slot"]: (c["x"], c["z"], c["lapdist"]) for c in cs}
-                if start_pos:
-                    for c in cs:
-                        if c["slot"] in start_pos and not c["player"]:
-                            x0, z0, l0 = start_pos[c["slot"]]
-                            gained[c["slot"]] = max(gained.get(c["slot"], (0, 0))[0], ((c["x"] - x0) ** 2 + (c["z"] - z0) ** 2) ** 0.5), c["lapdist"] - l0
+                    last_pos = dict(start_pos)
+                if start_pos:            # distance driven on the road since green: steps under 60 m (a retired car is
+                    for c in cs:         # moved to its garage in one jump), out of the pits, not finished/DNF, moving
+                        k = c["slot"]
+                        if k not in start_pos or c["player"]:
+                            continue
+                        x0, z0, _ = last_pos[k]
+                        step = ((c["x"] - x0) ** 2 + (c["z"] - z0) ** 2) ** 0.5
+                        last_pos[k] = (c["x"], c["z"], c["lapdist"])
+                        if c["finish"] != 0:
+                            retired.add(k)
+                        if step < 60 and not c["in_pits"] and c["finish"] == 0 and c["speed"] > 1.0:
+                            d, _ = gained.get(k, (0.0, 0.0))
+                            gained[k] = (d + step, c["lapdist"] - start_pos[k][2])
                 row = {"t": round(time.time() - t0, 1), **s, "ai_moved_50m": sum(v[0] >= 50 for v in gained.values())}
                 if w is None:
                     w = csv.DictWriter(f, fieldnames=list(row))
@@ -289,6 +298,8 @@ def main():
                    if 5 in seen_phase else
                    "lights ran but no green" if 4 in seen_phase else "NO START: never reached the light countdown")
         lapgain = {k: round(v[1], 1) for k, v in gained.items()}
+        if retired:
+            verdict += f" | RETIRED: {len(retired)} AI"
         say(verdict, "| localised:", localised, "| AI lap-distance gain since green:", lapgain, "| log:", out)
     finally:
         if not a.keep_open:
