@@ -1,7 +1,23 @@
 # rig_info.ps1: what the Snaefell track project needs to know about an rFactor 2 PC.
-# Read-only: it changes nothing and installs nothing. Collects hardware, screens, the drive rF2 is on,
-# and rF2's graphics settings. No user names, serial numbers or network details.
-# Writes rig_info_<date>.txt to the Desktop. Run it with rig_info.bat (double-click).
+#
+# READ-ONLY, enforced:
+#  1. It refuses to run as administrator, so Windows itself blocks any change to system settings,
+#     Program Files or machine-wide registry keys.
+#  2. $WhatIfPreference is on for the whole run: any PowerShell command that could change something
+#     only reports what it would do.
+#  3. No compiled code, no services, no network, no installs; external program: only
+#     "powercfg /getactivescheme" (a query).
+#  4. Its only write is its own report, a NEW file on the Desktop (never overwriting one).
+# It reads: hardware details (WMI), screen and controller names, display/HDR and controller entries in
+# the registry, the drive rF2 is on, and rF2's own settings files. No user names, serial numbers or
+# network details. Run it with rig_info.bat (double-click).
+
+$principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
+if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    Write-Host "Please run this as a normal user, not as administrator (it only needs to read)."
+    exit 1
+}
+$WhatIfPreference = $true
 
 $ErrorActionPreference = "SilentlyContinue"
 $out = New-Object System.Collections.Generic.List[string]
@@ -42,41 +58,23 @@ foreach ($g in Get-CimInstance Win32_VideoController) {
 }
 
 Head "Screens"
-# Each screen's real mode (EnumDisplaySettings) and HDR state (DisplayConfig), through a little C#.
-Add-Type -TypeDefinition @"
-using System; using System.Runtime.InteropServices;
-public static class RigDisp {
-  [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)] public struct DEVMODE {
-    [MarshalAs(UnmanagedType.ByValTStr, SizeConst=32)] public string dmDeviceName;
-    public short dmSpecVersion, dmDriverVersion, dmSize, dmDriverExtra; public int dmFields;
-    public int dmPositionX, dmPositionY, dmDisplayOrientation, dmDisplayFixedOutput;
-    public short dmColor, dmDuplex, dmYResolution, dmTTOption, dmCollate;
-    [MarshalAs(UnmanagedType.ByValTStr, SizeConst=32)] public string dmFormName;
-    public short dmLogPixels; public int dmBitsPerPel, dmPelsWidth, dmPelsHeight, dmDisplayFlags, dmDisplayFrequency;
-    public int dmICMMethod, dmICMIntent, dmMediaType, dmDitherType, dmReserved1, dmReserved2, dmPanningWidth, dmPanningHeight; }
-  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern bool EnumDisplaySettings(string dev, int mode, ref DEVMODE dm);
-  public static string Mode(string dev) { DEVMODE d = new DEVMODE(); d.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE));
-    if (!EnumDisplaySettings(dev, -1, ref d)) return "?"; return d.dmPelsWidth + " x " + d.dmPelsHeight + " at " + d.dmDisplayFrequency + " Hz, " + d.dmBitsPerPel + "-bit"; }
-  [StructLayout(LayoutKind.Sequential)] public struct LUID { public uint Low; public int High; }
-  [StructLayout(LayoutKind.Sequential)] public struct PATH { public LUID sA; public uint sId, sMode, sFlags; public LUID tA; public uint tId, tMode, tech, rot, scal, rn, rd, scan; public int avail; public uint tFlags, flags; }
-  [StructLayout(LayoutKind.Sequential)] public struct MODE { public uint type, id; public LUID a; [MarshalAs(UnmanagedType.ByValArray, SizeConst=48)] public byte[] info; }
-  [StructLayout(LayoutKind.Sequential)] public struct COLOR { public uint type, size; public LUID a; public uint id, value, enc, bits; }
-  [DllImport("user32.dll")] public static extern int GetDisplayConfigBufferSizes(uint f, out uint np, out uint nm);
-  [DllImport("user32.dll")] public static extern int QueryDisplayConfig(uint f, ref uint np, [Out] PATH[] p, ref uint nm, [Out] MODE[] m, IntPtr t);
-  [DllImport("user32.dll")] public static extern int DisplayConfigGetDeviceInfo(ref COLOR c);
-  public static string Hdr() { uint np, nm; if (GetDisplayConfigBufferSizes(2, out np, out nm) != 0) return "?";
-    PATH[] p = new PATH[np]; MODE[] m = new MODE[nm]; if (QueryDisplayConfig(2, ref np, p, ref nm, m, IntPtr.Zero) != 0) return "?";
-    string s = ""; for (int i = 0; i < np; i++) { COLOR c = new COLOR(); c.type = 9; c.size = (uint)Marshal.SizeOf(typeof(COLOR)); c.a = p[i].tA; c.id = p[i].tId;
-      if (DisplayConfigGetDeviceInfo(ref c) == 0) s += "screen " + i + ": HDR " + (((c.value & 2) != 0) ? "on" : "off") + (((c.value & 1) != 0) ? "" : " (not supported)") + "; ";
-    } return s; }
-}
-"@
 Add-Type -AssemblyName System.Windows.Forms
 foreach ($s in [System.Windows.Forms.Screen]::AllScreens) {
-    Add ("{0}: {1}, desktop position ({2}, {3}){4}" -f $s.DeviceName, [RigDisp]::Mode($s.DeviceName), $s.Bounds.X, $s.Bounds.Y,
-        $(if ($s.Primary) { ", primary" } else { "" }))
+    Add ("{0}: {1} x {2}, desktop position ({3}, {4}){5}" -f $s.DeviceName, $s.Bounds.Width, $s.Bounds.Height, $s.Bounds.X,
+        $s.Bounds.Y, $(if ($s.Primary) { ", primary" } else { "" }))
 }
-Add ("HDR: " + [RigDisp]::Hdr())
+foreach ($g in Get-CimInstance Win32_VideoController) {
+    if ($g.CurrentRefreshRate) { Add "$($g.Name): $($g.CurrentHorizontalResolution) x $($g.CurrentVerticalResolution) at $($g.CurrentRefreshRate) Hz, $($g.CurrentBitsPerPixel)-bit" }
+}
+# HDR per monitor, as Windows stores it (HDREnabled 1 = on). Key names hold serial numbers: not reported.
+$store = "HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\MonitorDataStore"
+$i = 0
+$hdr = foreach ($k in Get-ChildItem $store) {
+    $p = Get-ItemProperty $k.PSPath
+    $v = if ($null -ne $p.HDREnabled) { $p.HDREnabled } else { $p.AdvancedColorEnabled }
+    if ($null -ne $v) { $i++; "monitor {0} HDR {1}" -f $i, $(if ($v -eq 1) { "on" } else { "off" }) }
+}
+if ($hdr) { Add ("HDR (as Windows last set it for each monitor it has seen): " + ($hdr -join "; ")) }
 $dpi = (Get-ItemProperty "HKCU:\Control Panel\Desktop\WindowMetrics" -Name AppliedDPI).AppliedDPI
 if ($dpi) { Add ("Windows display scaling (main screen): {0}%" -f [math]::Round($dpi / 96 * 100)) }
 $sizes = @{}
@@ -202,10 +200,9 @@ if (-not $rf2) {
     if (Test-Path $mods) { Add ""; Add "Installed tracks: $(@(Get-ChildItem $mods -Directory).Count)" }
 }
 
-$file = Join-Path ([Environment]::GetFolderPath("Desktop")) ("rig_info_{0}.txt" -f (Get-Date -Format "yyyyMMdd_HHmm"))
-$out | Set-Content -Path $file -Encoding UTF8
-Write-Host ($out -join "`n")
-Write-Host ""
-Write-Host "Saved to $file"
-Write-Host "Please also note: the frame rate you are happy with, how many AI cars you usually run,"
-Write-Host "and if you can, the fps of a busy track (e.g. the Nordschleife) on this PC."
+$desk = [Environment]::GetFolderPath("Desktop")
+$file = Join-Path $desk ("rig_info_{0}.txt" -f (Get-Date -Format "yyyyMMdd_HHmmss"))
+if (-not [System.IO.File]::Exists($file)) {             # the script's only write: a new file, never an overwrite
+    [System.IO.File]::WriteAllLines($file, [string[]]$out, (New-Object System.Text.UTF8Encoding($false)))
+}
+Write-Host "Saved $file"
