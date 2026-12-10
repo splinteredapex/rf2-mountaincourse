@@ -152,6 +152,8 @@ def main():
     ap.add_argument("--game", choices=["moddev", "installed"], default="moddev",
                     help="installed: the normal game (Bin64/rFactor2.exe) with installed tracks, e.g. a third-party "
                          "track as a control; its .aiw may sit in an encrypted .mas, so no grid check then")
+    ap.add_argument("--max-minutes", type=float, default=20.0,
+                    help="watchdog: end the game if the whole run takes longer than this (unattended runs)")
     ap.add_argument("--keep-open", action="store_true", help="do not quit the game at the end")
     ap.add_argument("--wait", type=int, default=1800, help="seconds to wait for the game's menu to come up")
     a = ap.parse_args()
@@ -176,6 +178,14 @@ def main():
             a.layout_dir = str(hits[0].relative_to(RF2))
     say("layout folder:", a.layout_dir)
 
+    if not a.keep_open:
+        def watchdog():
+            say(f"watchdog: run longer than {a.max_minutes:.0f} min, ending the game")
+            subprocess.run(["taskkill", "/F", "/IM", exe, "/T"], capture_output=True)
+        import threading
+        dog = threading.Timer(a.max_minutes * 60, watchdog)
+        dog.daemon = True
+        dog.start()
     restore = None
     if a.aiw:
         lay = RF2 / a.layout_dir
@@ -322,9 +332,14 @@ def main():
                 call("POST", "/rest/race/quitGame", timeout=30)
             except Exception as e:
                 say("quit call:", e)
-            for _ in range(120):                            # quitGame waits; force it after 4 min
+            # Unattended runs must not leave the GPU working (Chris, 10 Dec: the room heats up): ask the
+            # game to quit, then a window close after 60 s, then end it after 90 s.
+            for k in range(45):
                 if not rf2_state.running():
                     break
+                if k == 30:
+                    say("still open after 60 s: asking Windows to close it")
+                    subprocess.run(["taskkill", "/IM", exe], capture_output=True)
                 time.sleep(2)
             if rf2_state.running():
                 say("forcing the game closed (the trace may be cut short)")

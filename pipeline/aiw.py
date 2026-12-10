@@ -43,6 +43,9 @@ OPTS = dict(
                             # the likeliest cause of an endless path search once the game used the pit lane
     reverb=True,            # wp_reverb from build/<section>/sound_zones.csv (config/sound.yaml); False: 0 as v12
     # v15, from the stock LochDrummond_Long.AIW (review-v14 5.1 A, D, E):
+    stock_heights=True,     # grid-spot waypoints 0.075 m and pit-box waypoints 0.100 m above their [GRID] Pos / PitPos, as
+                            # every stock file; flush (v15) the trace says "AIW DEV- reseting Waypoints for grid and pit
+                            # because they are found to be different than set locations" after a 60 s stall (10 Dec)
     grid_branches=True,     # each [GRID] spot gets a two-waypoint branch (the spot, a lead-in 4.9 m behind it) whose
                             # lead-in hangs off a racing-line waypoint's third pointer, as stock. Up to v14: none, and
                             # the game read every car's lap distance as its offset from the nearest waypoint
@@ -71,6 +74,7 @@ VARIANTS = {
     "header_order_v14": dict(header_order="ours"),
     "spacing_10m": dict(spacing=10.0),
     "v14_structure": dict(grid_branches=False, box_links="none", header_order="ours"),
+    "flush_heights_v15": dict(stock_heights=False),
 }
 
 _MEMO = {}
@@ -481,7 +485,8 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         lpos, lf, lr, _ = beside(gst - 4.9, gside)
         _, sf, sr, _ = at(gst)
         zero = (0.0, 0.0, 0.0, 0.0)[:len(paths)]
-        waypoint(gpos, sf, sr, zero, (1.8,) * 6, 0.0, score(gst), b_id, 1, 1, (lead, spot, -1, b_id))
+        wpos = (gpos[0], gpos[1] + (0.075 if o["stock_heights"] else 0.0), gpos[2])
+        waypoint(wpos, sf, sr, zero, (1.8,) * 6, 0.0, score(gst), b_id, 1, 1, (lead, spot, -1, b_id))
         waypoint(lpos, lf, lr, zero, (1.8,) * 6, 0.0, score(gst - 4.9), b_id, 1, 1, (lead_from[k], spot, -1, b_id))
 
     for bi, (bs, bpos, _) in enumerate(boxes if stubs else []):          # each pit box: a stub off the lane, branches after the grid
@@ -498,7 +503,8 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         app_lane = next((jj for jj, t in lane_to_box.items() if t == appr), near_lane)
         stock = o["box_links"] == "stock"
         ahead = n + min(app_lane + 3, m - 1)                              # stock: lane waypoints ahead of the box
-        for pos, ptrs in ((bpos, (appr, onward, ahead + 1 if stock else -1)),
+        bwp = (bpos[0], bpos[1] + (0.100 if o["stock_heights"] else 0.0), bpos[2])
+        for pos, ptrs in ((bwp, (appr, onward, ahead + 1 if stock else -1)),
                           (mid, (n + app_lane, box, ahead if stock else -1))):
             waypoint(pos, f, r, (0.0, 0.0, 0.0, 0.0)[:len(paths)], (1.8, 1.8, 1.8, 1.8, 1.8, 1.8), 0.0, score(bs), b_id, 1, 1,
                      (ptrs[0], ptrs[1], ptrs[2], b_id))
