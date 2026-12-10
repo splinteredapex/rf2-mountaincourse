@@ -34,6 +34,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import texgen  # noqa: E402
+import materials_json  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PHOTO = ROOT / "private/photo_textures"
@@ -629,9 +630,12 @@ def build(section="lap", use_photo=False, only=None, preview=False):
         if nm is None:
             nm = normal_from_height(g["height"], (tile, tile), float(d.get("normal", 1.0)))
         assert period % tile == 0, f"{dname}: tile {tile} m must divide period_m {period}"
-        details[dname] = (g["rgb"], g["rough"], nm, tile, src)
+        details[dname] = (g["rgb"], g["rough"], nm, tile, src, g.get("height"))
         return details[dname]
 
+    PB = cfg.get("pbr") or {}
+    pbr_road = set(PB.get("road", {}).get("materials", [])) if PB.get("enabled") else set()
+    pbr_docs, pbr_shared = {}, {}
     entries = {}
     t0 = time.time()
     for name in names:
@@ -678,7 +682,7 @@ def build(section="lap", use_photo=False, only=None, preview=False):
             e["uv"] = {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")}
             entries[name] = e
             continue
-        rgb_d, rough_d, nm, dtile, src = detail(spec["detail"])
+        rgb_d, rough_d, nm, dtile, src, _h = detail(spec["detail"])
         target = np.clip(target_colour(spec, tints) * gain, 0, 1)
         level, power = spec.get("spec", [0.1, 10])
         road = spec.get("uv") == "road"
@@ -709,6 +713,12 @@ def build(section="lap", use_photo=False, only=None, preview=False):
             put(f"s_{name}.dds", np.repeat(sm[..., None], 3, -1), reflect=refl)
             e["slots"] = {"sBase": f"b_{name}.dds", "sBase1": f"d_{dname}.dds",
                           "sSpec": f"s_{name}.dds", "sBump": f"n_{dname}.dds"}
+            if road and name in pbr_road:
+                if not pbr_shared:   # the road maps every road material shares
+                    pbr_shared.update(materials_json.road_detail_maps(put, PB["road"], period))
+                pbr_docs[name] = materials_json.write_road(
+                    name, put, tex, spec, detail(dname), macro, rough_m, target, PB["road"], period, pbr_shared)
+                e["pbr"] = "L2IBLROAD"
             if road:   # OBJ u = 0..1 across the road, v = metres; the grain assumes a 7 m road
                 A, B = [1.0, 1 / mt], [7.0 / dtile, 1 / dtile]
             else:
@@ -736,6 +746,7 @@ def build(section="lap", use_photo=False, only=None, preview=False):
                 "note": "written by pipeline/textures.py from config/materials.yaml; OBJ UVs are metres "
                         "(road surface: u 0..1 across), each layer = OBJ uv x scale"}
     (tex / "materials.json").write_text(json.dumps(manifest, indent=1))
+    materials_json.write_all(out_dir, pbr_docs, prune=not only)
     total = sum(p.stat().st_size for p in tex.glob("*.dds"))
     print(f"textures: {len(list(tex.glob('*.dds')))} DDS files, {total / 2**20:.1f} MB on disk and in video "
           f"memory (DXT1/DXT5 + mips), {len(entries)} materials, {time.time() - t0:.0f} s -> {tex}")

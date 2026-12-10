@@ -41,7 +41,35 @@ settings:
   road_base_size: [256, 8192]  # across x along (7 m x 512 m): wear, repairs and joints repeat only every 512 m
   spec_size: 256
 
-details:                       # shared fine textures: generator (pipeline/texgen.py), tile, resolution
+# PBR material files (v16a, pipeline/materials_json.py; docs/reviews/review-v15.md 4.3). The game uses
+# Assets/Materials/<name>.json in place of the GMT's material of the same name, so no re-export is needed
+# to try one. Proof order: (i) road_asphalt, albedo + normal: grey and lit like a stock road? (ii) overlay,
+# details, groove, wet: rubber and wet shine? then the other tarmacs, terrain, walls, leaves.
+# All values are estimates until the Windows run checks them (the game's Material Editor at
+# http://localhost:5397/materialeditor/index.html#/ changes them live; copy what works back here).
+pbr:
+  enabled: true
+  road:
+    materials: [road_asphalt]
+    maps: [albedo, normal, aospec]          # switched on; every slot still names a file. Add: overlay, details, groove, marble, wet
+    effects: [RRGROOVE, RRMARBLES, DUSTEFFECTS, WETEFFECTS]   # shader effects: Real Road rubber and marbles, dust, rain
+    roughness_range: [0.55, 0.92]           # grain roughness 0..1 -> albedo alpha (weathered asphalt is rough)
+    specular_map: 0.5                       # AO/specular map R
+    adjust: {albedo_tint: [1, 1, 1], roughness: 0.5, specular: 1.0, normal: 1.0, normal_shadow: 0.5}
+    no_overlay_roughness: 0.7
+    overlay_rough: 0.5                      # how much the 512 m wear macro changes roughness
+    marble_tile_m: 4.0
+    # road details map (estimated from a 7 m two-lane road: check against the onboard films)
+    dust_edge: 0.09                         # share of the width each side that collects dust and grit
+    wheel_tracks_u: [0.114, 0.371, 0.629, 0.886]   # everyday wheel tracks, 0.8 m and 2.6 m in from each edge
+    wheel_track_sd_u: 0.03
+    wheel_track_strength: 0.6
+    # what the shader paints on top (colours linear 0..1): Manx grit is grey-brown slate
+    dust: {AO: 1, Albedo: [0.42, 0.39, 0.33], MarbleScale: 0.3, OverallScale: 0.3, Roughness: 0.95, Specular: 1}
+    groove: {AO: 1, Albedo: [0.10, 0.10, 0.11], Roughness: 0.45, Specular: 1}
+    marbles: {AO: 1, Albedo: [0.07, 0.07, 0.075], Roughness: 0.9, Specular: 0.35}
+
+details:                      # shared fine textures: generator (pipeline/texgen.py), tile, resolution
   tarmac:    {gen: tarmac_grain, tile_m: 2, size: 2048, normal: 1.0, reflect: 0.04,
               photo: [polyhaven:asphalt_02, polyhaven:asphalt_04, ambientcg:Asphalt012, ambientcg:Asphalt026],
               keywords: [asphalt, road]}
@@ -190,6 +218,7 @@ materials:
 
   # ---- left flat on purpose
   gate:            {shader: plain}
+  shadow_hull:     {shader: plain}   # tree shadow hulls: cast only, never drawn (ShadowObject)
   gantry:          {shader: plain}
   pitlight_lamp:   {shader: plain}
 

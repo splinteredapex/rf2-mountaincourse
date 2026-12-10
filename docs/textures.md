@@ -172,3 +172,14 @@ Drop them in the project files; they become our own grain textures and landmark 
 2. Manx sod bank (stone face and turf top), a dry-stone wall, a white rendered cottage wall, a slate roof from the road.
 3. Verge grass at Glen Helen, moorland at the Bungalow.
 4. Landmarks from the driving line: Ballaugh Bridge, Ramsey Hairpin, Bungalow tram crossing, Creg-ny-Baa, Grandstand.
+
+## PBR material files (v16a)
+
+`config/materials.yaml` `pbr:` lists the materials that get a game material file
+(`Assets/Materials/<name>.json`, written by `pipeline/materials_json.py` into `build/lap/materials/`). The game
+uses it in place of the GMT's material of the same name. So far only `road_asphalt`, shader `L2IBLROAD`, with
+maps `smc_road_asphalt_Albr` (colour, roughness in alpha), `n_tarmac` (normal), `smc_tarmac_Aos` (R specular,
+G occlusion), and, written but switched off until proved: `smc_road_asphalt_Ova` (512 m wear macro),
+`smc_road_Rdt` (R dust at the edges, G wheel tracks, B wear, A puddles), `smc_road_Gr`, `smc_road_Mdm`,
+`smc_road_Bwm`. `maps:` switches them; every slot always names a file. Layout and slot names:
+`docs/reviews/review-v15.md` 4.3.

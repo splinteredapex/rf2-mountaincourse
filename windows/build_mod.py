@@ -72,6 +72,23 @@ def main():
     for f in os.listdir(venue_src):
         if f.lower().endswith(".dds"):
             shutil.copy2(os.path.join(venue_src, f), venue)
+    # PBR material files (pipeline/materials_json.py) and their maps: the game reads Assets/Materials/<name>.json
+    # in place of the GMT material of that name, so these install without a GMT re-export (--skip-gmt).
+    mats = os.path.join(assets, "Materials")
+    if os.path.isdir(mats):
+        shutil.rmtree(mats)                               # a material taken out of config/materials.yaml pbr: goes too
+    os.makedirs(mats)
+    msrc = os.path.join(a.build, "materials")
+    jsons = [f for f in os.listdir(msrc) if f.endswith(".json")] if os.path.isdir(msrc) else []
+    for f in jsons:
+        shutil.copy2(os.path.join(msrc, f), mats)
+    tex = os.path.join(a.build, "textures")
+    maps = os.path.join(assets, "MAPs")
+    os.makedirs(maps, exist_ok=True)
+    smc = [f for f in os.listdir(tex) if f.startswith("smc_") and f.endswith(".dds")] if os.path.isdir(tex) else []
+    for f in smc:
+        shutil.copy2(os.path.join(tex, f), maps)
+    print(f"PBR: {len(jsons)} material files, {len(smc)} maps")
     write_tdf(os.path.join(venue, VENUE + ".tdf"), a.build)
     print(f"layout and .tdf in {venue}")
 

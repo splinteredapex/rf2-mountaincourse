@@ -254,7 +254,8 @@ def scan(folder: Path):
 # in config/track.yaml overrides any of these.
 DRAW_M = {"RoadPaint": 350, "RoadAge": 250, "Furniture": 400, "Signs": 300, "Shrubs": 450, "TreesNear": 350, "Rail": 600, "RaceDay": 700,
           "Water": 1200, "Hedges": 900, "Walls": 1000, "SideRoads": 1000, "Markings": 350, "Roofs": 2000,
-          "Buildings": 2000, "Bridges": 2000, "Trees": 2200}
+          "Buildings": 2000, "Bridges": 2000, "Trees": 2200,
+          "TreeShadow": 500}
 DRAW_DEFAULT_M = 1500
 
 
@@ -266,6 +267,21 @@ DRAW_DEFAULT_M = 1500
 DETAIL = {"TreesNear": "full", "Shrubs": "high", "Rail": "high", "Furniture": "medium", "Water": "medium"}
 VIS = {"low": 32, "medium": 36, "high": 34, "full": 33}
 LEVELS = ("low", "medium", "high", "full")
+
+
+def shadow_flags(entry, kind=None):
+    """performance.shadows entry -> the MeshFile line's shadow words, as stock writes them.
+    An entry is `solid` / `texture`, or {cast: solid|texture, groups: n}: groups add up 1 Low, 2 Medium,
+    4 High, 8 Max, the shadow settings at which it casts (15 = all, 14 = Medium up, 12 = High up, 8 = Max).
+    Kind `shadow` (tree hulls) is a ShadowObject: casts and is never drawn, as stock's tunnel_shadow."""
+    if not entry:
+        return ""
+    if isinstance(entry, str):
+        entry = {"cast": entry}
+    cast = {"solid": "Solid", "texture": "Texture"}[str(entry.get("cast", "solid")).lower()]
+    word = "ShadowObject" if kind == "shadow" else "ShadowCaster"
+    g = entry.get("groups")
+    return f" {word}=(Static, {cast})" + (f" ShadowGroups=({int(g)})" if g else "")
 
 
 def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, budget: dict, every_m=250.0):
@@ -282,11 +298,11 @@ def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, b
     te, tn = np.gradient(cl[:, 1])[::step], np.gradient(cl[:, 2])[::step]
     nr = np.hypot(te, tn)
     te, tn = te / nr, tn / nr
-    kinds = sorted({r["name"].split("_")[0] for r in rows if r["kind"] not in ("gate", "light", "coll")})
+    kinds = sorted({r["name"].split("_")[0] for r in rows if r["kind"] not in ("gate", "light", "coll", "shadow")})
     tri = np.zeros((len(pts), len(kinds)))
     obj = np.zeros((len(pts), len(kinds)))
     for r in rows:
-        if r["kind"] in ("gate", "light", "coll"):
+        if r["kind"] in ("gate", "light", "coll", "shadow"):   # never drawn (shadow hulls only cast)
             continue
         kd = r["name"].split("_")[0]
         de, dn = r["east"] - pts[:, 1], r["north"] - pts[:, 2]
@@ -342,6 +358,8 @@ def flags(name: str):
         return "coll", True, True
     if kind == "CollSolid":
         return "coll", True, False
+    if kind == "TreeShadow":                # tree shadow hulls (scenery.py _tree_hull): cast, never drawn
+        return "shadow", False, False
     if name in GATES:
         return "gate", True, False
     if name in LIGHTS:
@@ -457,8 +475,7 @@ def main(section="lap", config=None):
             lod_ = float(draw_m.get(n.split("_")[0], lod)) + float(r["radius_m"])
             vis = VIS[detail.get(n.split("_")[0], "low")] if r["kind"] == "visual" else 0
             vis = f"  VisGroups=({vis})\n" if vis else ""       # collidable objects carry none, as the stock walls
-            sh = {"solid": " ShadowCaster=(Static, Solid)", "texture": " ShadowCaster=(Static, Texture)"}.get(
-                str(shadows.get(n.split("_")[0], "")).lower(), "")      # performance.shadows in config/track.yaml
+            sh = shadow_flags(shadows.get(n.split("_")[0]), r["kind"])   # performance.shadows in config/track.yaml
             lines.append(f"Instance={n}\n{{\n{vis}  MeshFile={gmt} CollTarget={coll} HATTarget={hat}{sh} "
                          f"LODIn=(0.0) LODOut=({lod_:.1f})\n}}\n")
     (lay_dir / f"{layout}.scn").write_text("\n".join(lines), newline="\r\n")

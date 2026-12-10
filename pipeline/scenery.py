@@ -1794,6 +1794,7 @@ class Scenery:
                 cb = z + h * 0.6
             crown_cards(lay.mesh("Trees", "veg_crowns", x, y), lay.mesh("TreesNear", "veg_clusters", x, y),
                         P, rng, species or "sycamore", cx, cy, z, h, rad, cb, top)
+            self._tree_hull(lay, x, y, z, P, cx, cy, cb, top, rad, tr)
             return
 
         def ring(zr, r_, n, jit=0.18):
@@ -1841,6 +1842,35 @@ class Scenery:
                 base_a, base_b = P(cx + side[0], cy + side[1], top), P(cx - side[0], cy - side[1], top)
                 lay.look("Trees", leaf, x, y, [base_a, base_b, tip], np.array([0, 0, 1.0]), corners=False)
                 lay.look("Trees", leaf, x, y, [base_b, base_a, tip], np.array([0, 0, -1.0]), corners=False)
+
+    def _tree_hull(self, lay, x, y, z, P, cx, cy, cb, top, rad, tr):
+        """Shadow hull of a tree near the road (review-v15 2.4): a closed blob per crown (a six-sided ring
+        between two apexes, 12 triangles) and a four-sided trunk (8), in "TreeShadow" objects that only cast
+        (ShadowObject in the .scn), never drawn. Solid casters at every detail level, so the road is dappled
+        under trees at any setting, and cheaper than casting from the cut-out leaf cards.
+        Out to scenery.tree_shadow_m from the centreline; 0 turns the hulls off."""
+        reach = float(self.c.get("tree_shadow_m", 60.0))
+        if reach <= 0:
+            return
+        if getattr(self, "_hull_kd", None) is None:
+            self._hull_kd = cKDTree(np.c_[self.pe, self.pn])
+        if self._hull_kd.query((x, y))[0] > reach + rad:
+            return
+        m = lay.mesh("TreeShadow", "shadow_hull", x, y)
+        rng = self.rng
+        mid = cb + (top - cb) * 0.45
+        ang = np.linspace(0, 2 * np.pi, 7)[:-1] + rng.uniform(0, 1)
+        ring = [P(cx + math.cos(a) * rad * 0.9, cy + math.sin(a) * rad * 0.9, mid) for a in ang]
+        lo, hi = P(cx, cy, cb), P(cx, cy, top)
+        for k in range(6):
+            a_, b_ = ring[k], ring[(k + 1) % 6]
+            out = (a_ + b_) / 2 - P(cx, cy, mid)
+            m.face([a_, b_, hi], out + np.array([0, 0, rad]))
+            m.face([b_, a_, lo], out - np.array([0, 0, rad]))
+        sq = [np.array([math.cos(a), math.sin(a)]) * tr for a in np.linspace(0, 2 * np.pi, 5)[:-1] + 0.4]
+        for p0, p1 in zip(sq, sq[1:] + sq[:1]):
+            m.face([P(x + p0[0], y + p0[1], z), P(x + p1[0], y + p1[1], z), P(cx + p1[0], cy + p1[1], cb),
+                    P(cx + p0[0], cy + p0[1], cb)], np.array([*(p0 + p1), 0.0]))
 
     def _clump(self, lay, x, y, z, P, h, r, look):
         """A low shrub clump (gorse, heather, bracken): crossed cut-out cards (pipeline/trees.py,

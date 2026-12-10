@@ -861,6 +861,32 @@ Quarterbridge, Ballaugh, Glen Helen, Creg; "Speeding In Pitlane" gone.
 - Still to do from the review: `ShadowGroups` by kind; `REFLECTEDENV` (wet road); `.aiw` 3D scores and
   pit-lane-to-lap links if v15.1 is NOT LOCALISED.
 
+## v16a (10 Dec, full rebuild; from `docs/reviews/review-v15.md` 2.4 and 4.3)
+
+Not yet in ModDev (Chris was testing v15.1). All values ESTIMATED until seen in the game.
+1. **First PBR material** (`pipeline/materials_json.py`, `config/materials.yaml` `pbr:`): `road_asphalt` gets
+   `Assets/Materials/road_asphalt.json`, shader `L2IBLROAD`, which the game uses in place of the GMT material
+   of that name. Proof step (i): albedo (colour sRGB 92, roughness 0.84 in alpha), the grain normal and an
+   AO/specular map switched on. Overlay (512 m wear macro), road details (dust at the edges, two wheel tracks
+   per lane, wear, puddles), groove, marble/dust and wet maps are written and named in the file but switched
+   off. Real Road rubber, marbles, dust and rain effects on. Files: `smc_*.dds` in MAPs.
+   `build_mod.py` installs the JSON and maps even with `--skip-gmt`.
+2. **ShadowGroups** by kind (`performance.shadows`): walls, bridges, tree hulls cast at every shadow setting
+   (15); buildings, roofs, hedges Medium up (14); race-day kit, poles, furniture, parked, spectators, rail
+   High up (12); shrubs Max only (8). The player's shadow setting now sheds load.
+3. **Tree shadow hulls** (`TreeShadow_*`, `scenery.tree_shadow_m: 60`): per tree within 60 m of the line an
+   invisible 20-triangle blob and trunk, `ShadowObject=(Static, Solid)`, group 15. `TreesNear` leaf cards no
+   longer cast. Under trees the road should be dappled at every detail level.
+
+To check, one at a time:
+- Road: is `road_asphalt` grey and lit like Loch Drummond's road (HDR off, still at Quarterbridge and the
+  Mountain)? The other six tarmacs still use the old shader: the joins show the difference. Is the material
+  name matched (log line about `road_asphalt.json`, or the Material Editor at
+  `http://localhost:5397/materialeditor/index.html#/` listing it)? Then switch `overlay` and `details` on
+  live in the editor and note what each does.
+- Shadows: tree shade on the road at Glen Helen, Lezayre, Ballaugh at High and Max; fps at shadow Low,
+  Medium, High, Max at Quarterbridge, Ramsey and Glen Helen.
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.

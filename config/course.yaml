@@ -154,6 +154,7 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   keep_road_clear: {margin_m: 0.3, height_m: 4.2}   # nothing may stand on the road: faces further inside the road edge than margin_m and lower than height_m are left out (build/lap/carriageway_cleared.csv)
   reach_m: 400
   max_trees: 40000
+  tree_shadow_m: 60            # invisible shadow hulls for trees this close to the centreline (TreeShadow, v16a); 0 = none
 
 sections:
   lap:                         # the whole course as one closed loop, start line at the Grandstand
