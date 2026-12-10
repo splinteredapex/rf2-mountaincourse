@@ -90,6 +90,9 @@ RACE_DAY = {"straw_bales": ("straw", 0.9, 0.5, 0.6), "air_fence": ("air_fence", 
             # 2008 circuit guide: padding on walls and single big bales
             "padded_wall": ("air_fence", 1.2, 0.6, 0.3), "padded_bale": ("straw", 1.4, 1.2, 0.6)}
 
+BARE_STRAW = [False]          # set from scenery.bare_straw
+
+
 def race_colour(feature, mat, notes):
     """Material for a race-day run in the colour the films show at that place (data/roadside_reference.csv
     notes): air fences red (default), blue (Braddan, Sulby Bridge), white (Windy Corner, Mountain), red-white
@@ -111,6 +114,11 @@ def race_colour(feature, mat, notes):
         if "orange" in n:
             return "bale_orange"
         if "white" in n:
+            return "bale_white"
+        # No colour in the film note: bare straw was replaced by wrapped foam and bales from 2011 (about 2,000;
+        # Recticel barriers in the 2023 kit list, review-v15 4.1 item 4), so a 2025 run shows wrapped white
+        # (scenery.bare_straw: true for the old look)
+        if not BARE_STRAW[0]:
             return "bale_white"
     return mat
 
@@ -582,6 +590,7 @@ class Scenery:
         e0, n0, z0 = origin
         lay = Layer(chunk_of)
         lay.merge = dict(self.c.get("chunk_merge") or {})
+        BARE_STRAW[0] = bool(self.c.get("bare_straw", False))
         P = lambda e, n, z: np.array([e - e0, n - n0, z - z0])  # noqa: E731
         up = np.array([0, 0, 1.0])
         road_core = self.line.buffer(float(self.half.max()) + 0.5)
