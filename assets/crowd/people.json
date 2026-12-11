@@ -10,6 +10,7 @@
    "shoes04"
   ],
   "kind": "standing",
+  "style": "jacket",
   "views": {
    "front": "person_000_front.png",
    "side": "person_000_side.png",
@@ -19,14 +20,15 @@
  {
   "i": 1,
   "gender": 1.0,
-  "age": 0.7,
-  "skin": "middleage_caucasian_male",
-  "hair": "short01",
+  "age": 0.35,
+  "skin": "young_caucasian_male",
+  "hair": "short02",
   "clothes": [
-   "male_casualsuit01",
-   "shoes05"
+   "male_casualsuit05",
+   "shoes02"
   ],
   "kind": "standing",
+  "style": "leathers",
   "views": {
    "front": "person_001_front.png",
    "side": "person_001_side.png",
@@ -35,15 +37,16 @@
  },
  {
   "i": 2,
-  "gender": 1.0,
-  "age": 0.5,
-  "skin": "middleage_caucasian_male",
-  "hair": "short01",
+  "gender": 0.0,
+  "age": 0.6,
+  "skin": "middleage_caucasian_female",
+  "hair": "short04",
   "clothes": [
-   "male_casualsuit01",
-   "shoes05"
+   "female_casualsuit01",
+   "shoes01"
   ],
   "kind": "standing",
+  "style": "leather_jacket",
   "views": {
    "front": "person_002_front.png",
    "side": "person_002_side.png",
@@ -53,14 +56,15 @@
  {
   "i": 3,
   "gender": 1.0,
-  "age": 0.35,
-  "skin": "young_caucasian_male",
-  "hair": "short03",
+  "age": 0.6,
+  "skin": "middleage_caucasian_male",
+  "hair": "short02",
   "clothes": [
    "male_casualsuit05",
    "shoes06"
   ],
   "kind": "standing",
+  "style": "tee",
   "views": {
    "front": "person_003_front.png",
    "side": "person_003_side.png",
@@ -69,23 +73,6 @@
  },
  {
   "i": 4,
-  "gender": 1.0,
-  "age": 0.35,
-  "skin": "young_caucasian_male",
-  "hair": "short02",
-  "clothes": [
-   "male_casualsuit01",
-   "shoes04"
-  ],
-  "kind": "standing",
-  "views": {
-   "front": "person_004_front.png",
-   "side": "person_004_side.png",
-   "back": "person_004_back.png"
-  }
- },
- {
-  "i": 5,
   "gender": 0.0,
   "age": 0.6,
   "skin": "middleage_caucasian_female",
@@ -95,6 +82,25 @@
    "shoes01"
   ],
   "kind": "standing",
+  "style": "casual",
+  "views": {
+   "front": "person_004_front.png",
+   "side": "person_004_side.png",
+   "back": "person_004_back.png"
+  }
+ },
+ {
+  "i": 5,
+  "gender": 1.0,
+  "age": 0.8,
+  "skin": "old_caucasian_male",
+  "hair": "short04",
+  "clothes": [
+   "male_casualsuit05",
+   "shoes06"
+  ],
+  "kind": "standing",
+  "style": "casual",
   "views": {
    "front": "person_005_front.png",
    "side": "person_005_side.png",
@@ -104,14 +110,15 @@
  {
   "i": 6,
   "gender": 1.0,
-  "age": 0.45,
+  "age": 0.35,
   "skin": "young_caucasian_male",
   "hair": "short02",
   "clothes": [
-   "male_casualsuit04",
-   "shoes06"
+   "male_casualsuit06",
+   "shoes02"
   ],
   "kind": "standing",
+  "style": "tee",
   "views": {
    "front": "person_006_front.png",
    "side": "person_006_side.png",
@@ -121,14 +128,15 @@
  {
   "i": 7,
   "gender": 1.0,
-  "age": 0.5,
-  "skin": "middleage_caucasian_male",
+  "age": 0.35,
+  "skin": "young_caucasian_male",
   "hair": "short01",
   "clothes": [
-   "male_casualsuit04",
-   "shoes06"
+   "male_casualsuit01",
+   "shoes05"
   ],
   "kind": "standing",
+  "style": "tee",
   "views": {
    "front": "person_007_front.png",
    "side": "person_007_side.png",
@@ -137,15 +145,16 @@
  },
  {
   "i": 8,
-  "gender": 0.0,
+  "gender": 1.0,
   "age": 0.35,
-  "skin": "young_caucasian_female",
-  "hair": "ponytail01",
+  "skin": "young_caucasian_male",
+  "hair": "short02",
   "clothes": [
-   "male_casualsuit03",
-   "shoes02"
+   "male_casualsuit01",
+   "shoes04"
   ],
   "kind": "standing",
+  "style": "jacket",
   "views": {
    "front": "person_008_front.png",
    "side": "person_008_side.png",
@@ -154,15 +163,16 @@
  },
  {
   "i": 9,
-  "gender": 1.0,
-  "age": 0.6,
-  "skin": "middleage_caucasian_male",
-  "hair": "short01",
+  "gender": 0.0,
+  "age": 0.35,
+  "skin": "young_caucasian_female",
+  "hair": "short04",
   "clothes": [
    "male_casualsuit05",
-   "shoes06"
+   "shoes05"
   ],
   "kind": "standing",
+  "style": "jacket",
   "views": {
    "front": "person_009_front.png",
    "side": "person_009_side.png",
@@ -172,14 +182,15 @@
  {
   "i": 10,
   "gender": 1.0,
-  "age": 0.35,
+  "age": 0.45,
   "skin": "young_caucasian_male",
   "hair": "short01",
   "clothes": [
-   "male_casualsuit03",
-   "shoes01"
+   "male_worksuit01",
+   "shoes03"
   ],
   "kind": "standing",
+  "style": "leather_jacket",
   "views": {
    "front": "person_010_front.png",
    "side": "person_010_side.png",
@@ -188,15 +199,16 @@
  },
  {
   "i": 11,
-  "gender": 0.0,
-  "age": 0.6,
-  "skin": "middleage_caucasian_female",
-  "hair": "ponytail01",
+  "gender": 1.0,
+  "age": 0.5,
+  "skin": "middleage_caucasian_male",
+  "hair": "short02",
   "clothes": [
-   "male_casualsuit06",
+   "male_casualsuit01",
    "shoes06"
   ],
   "kind": "standing",
+  "style": "casual",
   "views": {
    "front": "person_011_front.png",
    "side": "person_011_side.png",
@@ -205,15 +217,16 @@
  },
  {
   "i": 12,
-  "gender": 0.0,
-  "age": 0.45,
-  "skin": "young_caucasian_female",
-  "hair": "bob02",
+  "gender": 1.0,
+  "age": 0.35,
+  "skin": "young_caucasian_male",
+  "hair": "short03",
   "clothes": [
-   "male_casualsuit01",
-   "shoes04"
+   "male_casualsuit04",
+   "shoes02"
   ],
   "kind": "standing",
+  "style": "casual",
   "views": {
    "front": "person_012_front.png",
    "side": "person_012_side.png",
@@ -223,14 +236,15 @@
  {
   "i": 13,
   "gender": 0.0,
-  "age": 0.7,
+  "age": 0.5,
   "skin": "middleage_caucasian_female",
-  "hair": "bob01",
+  "hair": "short04",
   "clothes": [
    "male_casualsuit05",
    "shoes03"
   ],
   "kind": "standing",
+  "style": "tee",
   "views": {
    "front": "person_013_front.png",
    "side": "person_013_side.png",
@@ -240,14 +254,15 @@
  {
   "i": 14,
   "gender": 1.0,
-  "age": 0.8,
-  "skin": "old_caucasian_male",
-  "hair": "short01",
+  "age": 0.35,
+  "skin": "young_caucasian_male",
+  "hair": "short02",
   "clothes": [
-   "male_casualsuit03",
-   "shoes04"
+   "male_casualsuit01",
+   "shoes01"
   ],
   "kind": "standing",
+  "style": "jacket",
   "views": {
    "front": "person_014_front.png",
    "side": "person_014_side.png",
@@ -256,15 +271,16 @@
  },
  {
   "i": 15,
-  "gender": 0.0,
-  "age": 0.7,
-  "skin": "middleage_caucasian_female",
-  "hair": "ponytail01",
+  "gender": 1.0,
+  "age": 0.6,
+  "skin": "middleage_caucasian_male",
+  "hair": "short02",
   "clothes": [
-   "male_casualsuit06",
-   "shoes02"
+   "male_casualsuit05",
+   "shoes03"
   ],
   "kind": "standing",
+  "style": "tee",
   "views": {
    "front": "person_015_front.png",
    "side": "person_015_side.png",
@@ -273,15 +289,16 @@
  },
  {
   "i": 16,
-  "gender": 0.0,
-  "age": 0.6,
-  "skin": "middleage_caucasian_female",
-  "hair": "bob02",
+  "gender": 1.0,
+  "age": 0.45,
+  "skin": "young_caucasian_male",
+  "hair": "short02",
   "clothes": [
-   "male_casualsuit03",
-   "shoes06"
+   "male_worksuit01",
+   "shoes04"
   ],
   "kind": "standing",
+  "style": "casual",
   "views": {
    "front": "person_016_front.png",
    "side": "person_016_side.png",
@@ -295,10 +312,11 @@
   "skin": "middleage_caucasian_male",
   "hair": "short04",
   "clothes": [
-   "male_casualsuit01",
-   "shoes03"
+   "male_casualsuit05",
+   "shoes05"
   ],
   "kind": "standing",
+  "style": "tee",
   "views": {
    "front": "person_017_front.png",
    "side": "person_017_side.png",
@@ -308,14 +326,15 @@
  {
   "i": 18,
   "gender": 1.0,
-  "age": 0.6,
-  "skin": "middleage_caucasian_male",
-  "hair": "short04",
+  "age": 0.8,
+  "skin": "old_caucasian_male",
+  "hair": "short03",
   "clothes": [
-   "male_casualsuit03",
+   "male_casualsuit05",
    "shoes02"
   ],
   "kind": "standing",
+  "style": "leathers",
   "views": {
    "front": "person_018_front.png",
    "side": "person_018_side.png",
@@ -324,15 +343,16 @@
  },
  {
   "i": 19,
-  "gender": 1.0,
-  "age": 0.6,
-  "skin": "middleage_caucasian_male",
-  "hair": "short01",
+  "gender": 0.0,
+  "age": 0.5,
+  "skin": "middleage_caucasian_female",
+  "hair": "braid01",
   "clothes": [
-   "male_casualsuit03",
-   "shoes05"
+   "female_casualsuit01",
+   "shoes06"
   ],
   "kind": "standing",
+  "style": "leathers",
   "views": {
    "front": "person_019_front.png",
    "side": "person_019_side.png",
@@ -344,12 +364,13 @@
   "gender": 1.0,
   "age": 0.6,
   "skin": "middleage_caucasian_male",
-  "hair": "short03",
+  "hair": "short02",
   "clothes": [
-   "male_worksuit01",
-   "shoes02"
+   "male_casualsuit05",
+   "shoes04"
   ],
   "kind": "standing",
+  "style": "jacket",
   "views": {
    "front": "person_020_front.png",
    "side": "person_020_side.png",
@@ -361,12 +382,13 @@
   "gender": 1.0,
   "age": 0.5,
   "skin": "middleage_caucasian_male",
-  "hair": "short04",
+  "hair": "short02",
   "clothes": [
-   "male_casualsuit05",
-   "shoes05"
+   "male_casualsuit06",
+   "shoes01"
   ],
   "kind": "standing",
+  "style": "jacket",
   "views": {
    "front": "person_021_front.png",
    "side": "person_021_side.png",
@@ -378,12 +400,13 @@
   "gender": 1.0,
   "age": 0.45,
   "skin": "young_caucasian_male",
-  "hair": "short03",
+  "hair": "short02",
   "clothes": [
-   "male_casualsuit04",
-   "shoes02"
+   "male_casualsuit01",
+   "shoes05"
   ],
   "kind": "standing",
+  "style": "tee",
   "views": {
    "front": "person_022_front.png",
    "side": "person_022_side.png",
@@ -393,14 +416,15 @@
  {
   "i": 23,
   "gender": 1.0,
-  "age": 0.6,
+  "age": 0.7,
   "skin": "middleage_caucasian_male",
-  "hair": "short02",
+  "hair": "short04",
   "clothes": [
-   "male_casualsuit01",
-   "shoes01"
+   "male_casualsuit03",
+   "shoes06"
   ],
   "kind": "standing",
+  "style": "tee",
   "views": {
    "front": "person_023_front.png",
    "side": "person_023_side.png",
@@ -409,15 +433,16 @@
  },
  {
   "i": 24,
-  "gender": 1.0,
-  "age": 0.35,
-  "skin": "young_caucasian_male",
-  "hair": "short02",
+  "gender": 0.0,
+  "age": 0.8,
+  "skin": "old_caucasian_female",
+  "hair": "bob01",
   "clothes": [
-   "male_casualsuit05",
-   "shoes02"
+   "male_casualsuit03",
+   "shoes01"
   ],
   "kind": "standing",
+  "style": "casual",
   "views": {
    "front": "person_024_front.png",
    "side": "person_024_side.png",
@@ -426,15 +451,16 @@
  },
  {
   "i": 25,
-  "gender": 0.0,
+  "gender": 1.0,
   "age": 0.45,
-  "skin": "young_caucasian_female",
-  "hair": "long01",
+  "skin": "young_caucasian_male",
+  "hair": "short01",
   "clothes": [
-   "male_casualsuit05",
-   "shoes04"
+   "male_casualsuit01",
+   "shoes05"
   ],
   "kind": "standing",
+  "style": "jacket",
   "views": {
    "front": "person_025_front.png",
    "side": "person_025_side.png",
@@ -443,15 +469,16 @@
  },
  {
   "i": 26,
-  "gender": 1.0,
-  "age": 0.5,
-  "skin": "middleage_caucasian_male",
-  "hair": "short01",
+  "gender": 0.0,
+  "age": 0.45,
+  "skin": "young_caucasian_female",
+  "hair": "bob02",
   "clothes": [
-   "male_casualsuit06",
-   "shoes03"
+   "male_casualsuit03",
+   "shoes06"
   ],
   "kind": "standing",
+  "style": "leather_jacket",
   "views": {
    "front": "person_026_front.png",
    "side": "person_026_side.png",
@@ -461,14 +488,15 @@
  {
   "i": 27,
   "gender": 1.0,
-  "age": 0.5,
-  "skin": "middleage_caucasian_male",
+  "age": 0.35,
+  "skin": "young_caucasian_male",
   "hair": "short02",
   "clothes": [
-   "male_casualsuit06",
-   "shoes03"
+   "male_casualsuit03",
+   "shoes02"
   ],
   "kind": "standing",
+  "style": "leathers",
   "views": {
    "front": "person_027_front.png",
    "side": "person_027_side.png",
@@ -478,14 +506,15 @@
  {
   "i": 28,
   "gender": 1.0,
-  "age": 0.35,
-  "skin": "young_caucasian_male",
-  "hair": "short04",
+  "age": 0.5,
+  "skin": "middleage_caucasian_male",
+  "hair": "short03",
   "clothes": [
-   "male_casualsuit05",
-   "shoes06"
+   "male_casualsuit04",
+   "shoes04"
   ],
   "kind": "standing",
+  "style": "jacket",
   "views": {
    "front": "person_028_front.png",
    "side": "person_028_side.png",
@@ -494,15 +523,16 @@
  },
  {
   "i": 29,
-  "gender": 0.0,
-  "age": 0.35,
-  "skin": "young_caucasian_female",
-  "hair": "ponytail01",
+  "gender": 1.0,
+  "age": 0.5,
+  "skin": "middleage_caucasian_male",
+  "hair": "short01",
   "clothes": [
    "male_casualsuit05",
-   "shoes02"
+   "shoes03"
   ],
   "kind": "standing",
+  "style": "leathers",
   "views": {
    "front": "person_029_front.png",
    "side": "person_029_side.png",
@@ -511,15 +541,16 @@
  },
  {
   "i": 30,
-  "gender": 0.0,
-  "age": 0.35,
-  "skin": "young_caucasian_female",
-  "hair": "braid01",
+  "gender": 1.0,
+  "age": 0.7,
+  "skin": "middleage_caucasian_male",
+  "hair": "short01",
   "clothes": [
-   "female_casualsuit01",
+   "male_casualsuit04",
    "shoes02"
   ],
   "kind": "standing",
+  "style": "tee",
   "views": {
    "front": "person_030_front.png",
    "side": "person_030_side.png",
@@ -531,12 +562,13 @@
   "gender": 1.0,
   "age": 0.8,
   "skin": "old_caucasian_male",
-  "hair": "short02",
+  "hair": "short04",
   "clothes": [
-   "male_worksuit01",
-   "shoes02"
+   "male_casualsuit04",
+   "shoes01"
   ],
   "kind": "standing",
+  "style": "casual",
   "views": {
    "front": "person_031_front.png",
    "side": "person_031_side.png",
@@ -546,14 +578,15 @@
  {
   "i": 32,
   "gender": 0.0,
-  "age": 0.45,
-  "skin": "young_caucasian_female",
-  "hair": "bob02",
+  "age": 0.8,
+  "skin": "old_caucasian_female",
+  "hair": "ponytail01",
   "clothes": [
    "male_casualsuit03",
-   "shoes06"
+   "shoes01"
   ],
   "kind": "standing",
+  "style": "tee",
   "views": {
    "front": "person_032_front.png",
    "side": "person_032_side.png",
@@ -562,15 +595,16 @@
  },
  {
   "i": 33,
-  "gender": 1.0,
-  "age": 0.8,
-  "skin": "old_caucasian_male",
-  "hair": "short01",
+  "gender": 0.0,
+  "age": 0.6,
+  "skin": "middleage_caucasian_female",
+  "hair": "bob01",
   "clothes": [
-   "male_casualsuit05",
+   "male_casualsuit03",
    "shoes06"
   ],
   "kind": "standing",
+  "style": "casual",
   "views": {
    "front": "person_033_front.png",
    "side": "person_033_side.png",
@@ -580,14 +614,15 @@
  {
   "i": 34,
   "gender": 1.0,
-  "age": 0.6,
-  "skin": "middleage_caucasian_male",
-  "hair": "short01",
+  "age": 0.45,
+  "skin": "young_caucasian_male",
+  "hair": "short02",
   "clothes": [
-   "male_casualsuit04",
-   "shoes01"
+   "male_casualsuit06",
+   "shoes04"
   ],
   "kind": "standing",
+  "style": "leathers",
   "views": {
    "front": "person_034_front.png",
    "side": "person_034_side.png",
@@ -596,15 +631,16 @@
  },
  {
   "i": 35,
-  "gender": 0.0,
-  "age": 0.45,
-  "skin": "young_caucasian_female",
-  "hair": "long01",
+  "gender": 1.0,
+  "age": 0.35,
+  "skin": "young_caucasian_male",
+  "hair": "short04",
   "clothes": [
    "male_casualsuit05",
-   "shoes06"
+   "shoes01"
   ],
   "kind": "standing",
+  "style": "tee",
   "views": {
    "front": "person_035_front.png",
    "side": "person_035_side.png",
@@ -614,14 +650,15 @@
  {
   "i": 36,
   "gender": 1.0,
-  "age": 0.8,
-  "skin": "old_caucasian_male",
-  "hair": "short02",
+  "age": 0.45,
+  "skin": "young_caucasian_male",
+  "hair": "short03",
   "clothes": [
-   "male_casualsuit05",
+   "male_casualsuit03",
    "shoes03"
   ],
   "kind": "standing",
+  "style": "leather_jacket",
   "views": {
    "front": "person_036_front.png",
    "side": "person_036_side.png",
@@ -633,12 +670,13 @@
   "gender": 1.0,
   "age": 0.8,
   "skin": "old_caucasian_male",
-  "hair": "short03",
+  "hair": "short04",
   "clothes": [
-   "male_casualsuit05",
+   "male_casualsuit04",
    "shoes01"
   ],
   "kind": "standing",
+  "style": "leathers",
   "views": {
    "front": "person_037_front.png",
    "side": "person_037_side.png",
@@ -648,14 +686,15 @@
  {
   "i": 38,
   "gender": 1.0,
-  "age": 0.35,
-  "skin": "young_caucasian_male",
-  "hair": "short03",
+  "age": 0.8,
+  "skin": "old_caucasian_male",
+  "hair": "short02",
   "clothes": [
-   "male_casualsuit04",
-   "shoes05"
+   "male_casualsuit03",
+   "shoes03"
   ],
   "kind": "standing",
+  "style": "jacket",
   "views": {
    "front": "person_038_front.png",
    "side": "person_038_side.png",
@@ -664,15 +703,16 @@
  },
  {
   "i": 39,
-  "gender": 1.0,
-  "age": 0.45,
-  "skin": "young_caucasian_male",
-  "hair": "short02",
+  "gender": 0.0,
+  "age": 0.35,
+  "skin": "young_caucasian_female",
+  "hair": "bob02",
   "clothes": [
-   "male_casualsuit05",
-   "shoes04"
+   "male_casualsuit01",
+   "shoes01"
   ],
   "kind": "standing",
+  "style": "casual",
   "views": {
    "front": "person_039_front.png",
    "side": "person_039_side.png",
@@ -681,15 +721,16 @@
  },
  {
   "i": 40,
-  "gender": 0.0,
-  "age": 0.35,
-  "skin": "young_caucasian_female",
-  "hair": "short04",
+  "gender": 1.0,
+  "age": 0.45,
+  "skin": "young_caucasian_male",
+  "hair": "short03",
   "clothes": [
-   "male_casualsuit05",
-   "shoes05"
+   "male_casualsuit01",
+   "shoes03"
   ],
   "kind": "standing",
+  "style": "tee",
   "views": {
    "front": "person_040_front.png",
    "side": "person_040_side.png",
@@ -699,14 +740,15 @@
  {
   "i": 41,
   "gender": 0.0,
-  "age": 0.6,
-  "skin": "middleage_caucasian_female",
+  "age": 0.8,
+  "skin": "old_caucasian_female",
   "hair": "bob01",
   "clothes": [
-   "male_casualsuit03",
-   "shoes06"
+   "male_casualsuit01",
+   "shoes05"
   ],
   "kind": "standing",
+  "style": "casual",
   "views": {
    "front": "person_041_front.png",
    "side": "person_041_side.png",
@@ -715,15 +757,16 @@
  },
  {
   "i": 42,
-  "gender": 0.0,
+  "gender": 1.0,
   "age": 0.7,
-  "skin": "middleage_caucasian_female",
-  "hair": "ponytail01",
+  "skin": "middleage_caucasian_male",
+  "hair": "short03",
   "clothes": [
    "male_casualsuit06",
    "shoes02"
   ],
   "kind": "standing",
+  "style": "leather_jacket",
   "views": {
    "front": "person_042_front.png",
    "side": "person_042_side.png",
@@ -732,15 +775,16 @@
  },
  {
   "i": 43,
-  "gender": 1.0,
-  "age": 0.6,
-  "skin": "middleage_caucasian_male",
-  "hair": "short02",
+  "gender": 0.0,
+  "age": 0.45,
+  "skin": "young_caucasian_female",
+  "hair": "ponytail01",
   "clothes": [
-   "male_casualsuit06",
-   "shoes01"
+   "male_casualsuit01",
+   "shoes04"
   ],
   "kind": "standing",
+  "style": "tee",
   "views": {
    "front": "person_043_front.png",
    "side": "person_043_side.png",
@@ -749,15 +793,16 @@
  },
  {
   "i": 44,
-  "gender": 1.0,
-  "age": 0.7,
-  "skin": "middleage_caucasian_male",
-  "hair": "short02",
+  "gender": 0.0,
+  "age": 0.6,
+  "skin": "middleage_caucasian_female",
+  "hair": "bob01",
   "clothes": [
-   "male_casualsuit01",
-   "shoes02"
+   "male_casualsuit05",
+   "shoes04"
   ],
   "kind": "standing",
+  "style": "jacket",
   "views": {
    "front": "person_044_front.png",
    "side": "person_044_side.png",
@@ -767,14 +812,15 @@
  {
   "i": 45,
   "gender": 1.0,
-  "age": 0.45,
-  "skin": "young_caucasian_male",
+  "age": 0.6,
+  "skin": "middleage_caucasian_male",
   "hair": "short01",
   "clothes": [
    "male_casualsuit01",
-   "shoes02"
+   "shoes04"
   ],
   "kind": "standing",
+  "style": "jacket",
   "views": {
    "front": "person_045_front.png",
    "side": "person_045_side.png",
@@ -783,15 +829,16 @@
  },
  {
   "i": 46,
-  "gender": 1.0,
-  "age": 0.8,
-  "skin": "old_caucasian_male",
-  "hair": "short04",
+  "gender": 0.0,
+  "age": 0.35,
+  "skin": "young_caucasian_female",
+  "hair": "ponytail01",
   "clothes": [
-   "male_casualsuit04",
-   "shoes01"
+   "male_casualsuit06",
+   "shoes05"
   ],
   "kind": "standing",
+  "style": "tee",
   "views": {
    "front": "person_046_front.png",
    "side": "person_046_side.png",
@@ -800,15 +847,16 @@
  },
  {
   "i": 47,
-  "gender": 0.0,
-  "age": 0.8,
-  "skin": "old_caucasian_female",
-  "hair": "bob02",
+  "gender": 1.0,
+  "age": 0.5,
+  "skin": "middleage_caucasian_male",
+  "hair": "short02",
   "clothes": [
-   "male_casualsuit01",
-   "shoes05"
+   "male_worksuit01",
+   "shoes01"
   ],
   "kind": "standing",
+  "style": "tee",
   "views": {
    "front": "person_047_front.png",
    "side": "person_047_side.png",
@@ -818,14 +866,15 @@
  {
   "i": 48,
   "gender": 1.0,
-  "age": 0.35,
-  "skin": "young_caucasian_male",
-  "hair": "short01",
+  "age": 0.5,
+  "skin": "middleage_caucasian_male",
+  "hair": "short02",
   "clothes": [
-   "male_casualsuit04",
-   "shoes05"
+   "male_casualsuit03",
+   "shoes06"
   ],
   "kind": "standing",
+  "style": "jacket",
   "views": {
    "front": "person_048_front.png",
    "side": "person_048_side.png",
@@ -834,15 +883,16 @@
  },
  {
   "i": 49,
-  "gender": 1.0,
-  "age": 0.45,
-  "skin": "young_caucasian_male",
-  "hair": "short03",
+  "gender": 0.0,
+  "age": 0.35,
+  "skin": "young_caucasian_female",
+  "hair": "long01",
   "clothes": [
-   "male_casualsuit01",
-   "shoes04"
+   "male_casualsuit06",
+   "shoes05"
   ],
   "kind": "standing",
+  "style": "jacket",
   "views": {
    "front": "person_049_front.png",
    "side": "person_049_side.png",
@@ -851,15 +901,16 @@
  },
  {
   "i": 50,
-  "gender": 0.0,
-  "age": 0.7,
-  "skin": "middleage_caucasian_female",
-  "hair": "braid01",
+  "gender": 1.0,
+  "age": 0.5,
+  "skin": "middleage_caucasian_male",
+  "hair": "short04",
   "clothes": [
-   "male_casualsuit01",
-   "shoes03"
+   "male_casualsuit05",
+   "shoes06"
   ],
   "kind": "standing",
+  "style": "jacket",
   "views": {
    "front": "person_050_front.png",
    "side": "person_050_side.png",
@@ -869,14 +920,15 @@
  {
   "i": 51,
   "gender": 1.0,
-  "age": 0.45,
-  "skin": "young_caucasian_male",
-  "hair": "short04",
+  "age": 0.5,
+  "skin": "middleage_caucasian_male",
+  "hair": "short02",
   "clothes": [
-   "male_worksuit01",
-   "shoes05"
+   "male_casualsuit01",
+   "shoes02"
   ],
   "kind": "standing",
+  "style": "casual",
   "views": {
    "front": "person_051_front.png",
    "side": "person_051_side.png",
@@ -885,15 +937,16 @@
  },
  {
   "i": 52,
-  "gender": 0.0,
-  "age": 0.45,
-  "skin": "young_caucasian_female",
-  "hair": "bob02",
+  "gender": 1.0,
+  "age": 0.8,
+  "skin": "old_caucasian_male",
+  "hair": "short02",
   "clothes": [
-   "male_casualsuit03",
+   "male_casualsuit05",
    "shoes05"
   ],
   "kind": "standing",
+  "style": "jacket",
   "views": {
    "front": "person_052_front.png",
    "side": "person_052_side.png",
@@ -903,14 +956,15 @@
  {
   "i": 53,
   "gender": 1.0,
-  "age": 0.8,
-  "skin": "old_caucasian_male",
-  "hair": "short02",
+  "age": 0.45,
+  "skin": "young_caucasian_male",
+  "hair": "short04",
   "clothes": [
    "male_casualsuit01",
-   "shoes05"
+   "shoes02"
   ],
   "kind": "standing",
+  "style": "leather_jacket",
   "views": {
    "front": "person_053_front.png",
    "side": "person_053_side.png",
@@ -920,14 +974,15 @@
  {
   "i": 54,
   "gender": 0.0,
-  "age": 0.45,
-  "skin": "young_caucasian_female",
-  "hair": "braid01",
+  "age": 0.6,
+  "skin": "middleage_caucasian_female",
+  "hair": "bob02",
   "clothes": [
    "male_casualsuit05",
-   "shoes04"
+   "shoes01"
   ],
   "kind": "standing",
+  "style": "tee",
   "views": {
    "front": "person_054_front.png",
    "side": "person_054_side.png",
@@ -937,14 +992,15 @@
  {
   "i": 55,
   "gender": 1.0,
-  "age": 0.7,
-  "skin": "middleage_caucasian_male",
+  "age": 0.45,
+  "skin": "young_caucasian_male",
   "hair": "short02",
   "clothes": [
-   "male_casualsuit05",
-   "shoes05"
+   "male_casualsuit04",
+   "shoes04"
   ],
   "kind": "standing",
+  "style": "casual",
   "views": {
    "front": "person_055_front.png",
    "side": "person_055_side.png",
@@ -953,15 +1009,16 @@
  },
  {
   "i": 56,
-  "gender": 1.0,
+  "gender": 0.0,
   "age": 0.7,
-  "skin": "middleage_caucasian_male",
+  "skin": "middleage_caucasian_female",
   "hair": "short04",
   "clothes": [
-   "male_casualsuit01",
-   "shoes01"
+   "male_casualsuit05",
+   "shoes05"
   ],
   "kind": "standing",
+  "style": "tee",
   "views": {
    "front": "person_056_front.png",
    "side": "person_056_side.png",
@@ -971,14 +1028,15 @@
  {
   "i": 57,
   "gender": 1.0,
-  "age": 0.45,
-  "skin": "young_caucasian_male",
-  "hair": "short04",
+  "age": 0.7,
+  "skin": "middleage_caucasian_male",
+  "hair": "short02",
   "clothes": [
-   "male_casualsuit05",
-   "shoes06"
+   "male_casualsuit04",
+   "shoes01"
   ],
   "kind": "standing",
+  "style": "casual",
   "views": {
    "front": "person_057_front.png",
    "side": "person_057_side.png",
@@ -988,14 +1046,15 @@
  {
   "i": 58,
   "gender": 1.0,
-  "age": 0.35,
-  "skin": "young_caucasian_male",
-  "hair": "short04",
+  "age": 0.5,
+  "skin": "middleage_caucasian_male",
+  "hair": "short02",
   "clothes": [
-   "male_casualsuit06",
-   "shoes01"
+   "male_casualsuit05",
+   "shoes03"
   ],
   "kind": "standing",
+  "style": "leather_jacket",
   "views": {
    "front": "person_058_front.png",
    "side": "person_058_side.png",
@@ -1005,14 +1064,15 @@
  {
   "i": 59,
   "gender": 1.0,
-  "age": 0.8,
-  "skin": "old_caucasian_male",
-  "hair": "short02",
+  "age": 0.5,
+  "skin": "middleage_caucasian_male",
+  "hair": "short03",
   "clothes": [
-   "male_casualsuit05",
-   "shoes05"
+   "male_casualsuit06",
+   "shoes04"
   ],
   "kind": "standing",
+  "style": "leathers",
   "views": {
    "front": "person_059_front.png",
    "side": "person_059_side.png",
@@ -1022,14 +1082,15 @@
  {
   "i": 60,
   "gender": 1.0,
-  "age": 0.45,
-  "skin": "young_caucasian_male",
-  "hair": "short03",
+  "age": 0.8,
+  "skin": "old_caucasian_male",
+  "hair": "short01",
   "clothes": [
    "male_casualsuit05",
-   "shoes05"
+   "shoes03"
   ],
   "kind": "standing",
+  "style": "tee",
   "views": {
    "front": "person_060_front.png",
    "side": "person_060_side.png",
@@ -1039,14 +1100,15 @@
  {
   "i": 61,
   "gender": 1.0,
-  "age": 0.7,
+  "age": 0.6,
   "skin": "middleage_caucasian_male",
   "hair": "short02",
   "clothes": [
    "male_casualsuit01",
-   "shoes01"
+   "shoes02"
   ],
   "kind": "standing",
+  "style": "tee",
   "views": {
    "front": "person_061_front.png",
    "side": "person_061_side.png",
@@ -1055,15 +1117,16 @@
  },
  {
   "i": 62,
-  "gender": 1.0,
-  "age": 0.35,
-  "skin": "young_caucasian_male",
-  "hair": "short02",
+  "gender": 0.0,
+  "age": 0.5,
+  "skin": "middleage_caucasian_female",
+  "hair": "bob01",
   "clothes": [
-   "male_worksuit01",
+   "male_casualsuit03",
    "shoes01"
   ],
   "kind": "standing",
+  "style": "casual",
   "views": {
    "front": "person_062_front.png",
    "side": "person_062_side.png",
@@ -1072,15 +1135,16 @@
  },
  {
   "i": 63,
-  "gender": 1.0,
-  "age": 0.45,
-  "skin": "young_caucasian_male",
-  "hair": "short04",
+  "gender": 0.0,
+  "age": 0.7,
+  "skin": "middleage_caucasian_female",
+  "hair": "bob01",
   "clothes": [
-   "male_casualsuit03",
-   "shoes05"
+   "male_casualsuit01",
+   "shoes01"
   ],
   "kind": "standing",
+  "style": "casual",
   "views": {
    "front": "person_063_front.png",
    "side": "person_063_side.png",
@@ -1098,6 +1162,7 @@
    "shoes02"
   ],
   "kind": "seated",
+  "style": "leather_jacket",
   "views": {
    "front": "person_064_front.png",
    "side": "person_064_side.png"
@@ -1106,14 +1171,15 @@
  {
   "i": 65,
   "gender": 1.0,
-  "age": 0.8,
-  "skin": "old_caucasian_male",
+  "age": 0.6,
+  "skin": "middleage_caucasian_male",
   "hair": "short02",
   "clothes": [
-   "male_casualsuit05",
-   "shoes05"
+   "male_casualsuit04",
+   "shoes01"
   ],
   "kind": "seated",
+  "style": "casual",
   "views": {
    "front": "person_065_front.png",
    "side": "person_065_side.png"
@@ -1121,15 +1187,16 @@
  },
  {
   "i": 66,
-  "gender": 1.0,
-  "age": 0.45,
-  "skin": "young_caucasian_male",
-  "hair": "short04",
+  "gender": 0.0,
+  "age": 0.6,
+  "skin": "middleage_caucasian_female",
+  "hair": "ponytail01",
   "clothes": [
    "male_casualsuit01",
-   "shoes02"
+   "shoes05"
   ],
   "kind": "seated",
+  "style": "casual",
   "views": {
    "front": "person_066_front.png",
    "side": "person_066_side.png"
@@ -1137,15 +1204,16 @@
  },
  {
   "i": 67,
-  "gender": 0.0,
-  "age": 0.8,
-  "skin": "old_caucasian_female",
-  "hair": "long01",
+  "gender": 1.0,
+  "age": 0.5,
+  "skin": "middleage_caucasian_male",
+  "hair": "short03",
   "clothes": [
-   "male_casualsuit06",
-   "shoes02"
+   "male_casualsuit01",
+   "shoes03"
   ],
   "kind": "seated",
+  "style": "casual",
   "views": {
    "front": "person_067_front.png",
    "side": "person_067_side.png"
@@ -1154,14 +1222,15 @@
  {
   "i": 68,
   "gender": 1.0,
-  "age": 0.5,
+  "age": 0.6,
   "skin": "middleage_caucasian_male",
   "hair": "short04",
   "clothes": [
-   "male_casualsuit04",
-   "shoes04"
+   "male_casualsuit05",
+   "shoes05"
   ],
   "kind": "seated",
+  "style": "casual",
   "views": {
    "front": "person_068_front.png",
    "side": "person_068_side.png"
@@ -1170,14 +1239,15 @@
  {
   "i": 69,
   "gender": 1.0,
-  "age": 0.6,
+  "age": 0.5,
   "skin": "middleage_caucasian_male",
   "hair": "short02",
   "clothes": [
-   "male_worksuit01",
-   "shoes06"
+   "male_casualsuit05",
+   "shoes01"
   ],
   "kind": "seated",
+  "style": "jacket",
   "views": {
    "front": "person_069_front.png",
    "side": "person_069_side.png"
@@ -1185,15 +1255,16 @@
  },
  {
   "i": 70,
-  "gender": 1.0,
-  "age": 0.5,
-  "skin": "middleage_caucasian_male",
-  "hair": "short03",
+  "gender": 0.0,
+  "age": 0.7,
+  "skin": "middleage_caucasian_female",
+  "hair": "braid01",
   "clothes": [
-   "male_casualsuit01",
-   "shoes02"
+   "female_casualsuit01",
+   "shoes01"
   ],
   "kind": "seated",
+  "style": "casual",
   "views": {
    "front": "person_070_front.png",
    "side": "person_070_side.png"
@@ -1202,14 +1273,15 @@
  {
   "i": 71,
   "gender": 1.0,
-  "age": 0.45,
-  "skin": "young_caucasian_male",
-  "hair": "short02",
+  "age": 0.8,
+  "skin": "old_caucasian_male",
+  "hair": "short03",
   "clothes": [
    "male_casualsuit04",
    "shoes05"
   ],
   "kind": "seated",
+  "style": "jacket",
   "views": {
    "front": "person_071_front.png",
    "side": "person_071_side.png"
@@ -1218,14 +1290,15 @@
  {
   "i": 72,
   "gender": 1.0,
-  "age": 0.7,
+  "age": 0.5,
   "skin": "middleage_caucasian_male",
-  "hair": "short01",
+  "hair": "short02",
   "clothes": [
-   "male_casualsuit05",
-   "shoes02"
+   "male_casualsuit01",
+   "shoes04"
   ],
   "kind": "seated",
+  "style": "tee",
   "views": {
    "front": "person_072_front.png",
    "side": "person_072_side.png"
@@ -1233,15 +1306,16 @@
  },
  {
   "i": 73,
-  "gender": 1.0,
-  "age": 0.35,
-  "skin": "young_caucasian_male",
-  "hair": "short03",
+  "gender": 0.0,
+  "age": 0.8,
+  "skin": "old_caucasian_female",
+  "hair": "braid01",
   "clothes": [
    "male_casualsuit05",
-   "shoes02"
+   "shoes05"
   ],
   "kind": "seated",
+  "style": "casual",
   "views": {
    "front": "person_073_front.png",
    "side": "person_073_side.png"
@@ -1250,14 +1324,15 @@
  {
   "i": 74,
   "gender": 1.0,
-  "age": 0.45,
-  "skin": "young_caucasian_male",
-  "hair": "short03",
+  "age": 0.7,
+  "skin": "middleage_caucasian_male",
+  "hair": "short02",
   "clothes": [
-   "male_casualsuit03",
-   "shoes06"
+   "male_casualsuit01",
+   "shoes03"
   ],
   "kind": "seated",
+  "style": "casual",
   "views": {
    "front": "person_074_front.png",
    "side": "person_074_side.png"
@@ -1265,15 +1340,16 @@
  },
  {
   "i": 75,
-  "gender": 1.0,
+  "gender": 0.0,
   "age": 0.7,
-  "skin": "middleage_caucasian_male",
-  "hair": "short03",
+  "skin": "middleage_caucasian_female",
+  "hair": "bob01",
   "clothes": [
-   "male_casualsuit06",
-   "shoes04"
+   "male_casualsuit03",
+   "shoes03"
   ],
   "kind": "seated",
+  "style": "tee",
   "views": {
    "front": "person_075_front.png",
    "side": "person_075_side.png"
@@ -1281,15 +1357,16 @@
  },
  {
   "i": 76,
-  "gender": 0.0,
+  "gender": 1.0,
   "age": 0.08,
-  "skin": "young_caucasian_female",
-  "hair": "bob01",
+  "skin": "young_caucasian_male",
+  "hair": "short03",
   "clothes": [
-   "female_casualsuit01",
-   "shoes06"
+   "male_casualsuit03",
+   "shoes02"
   ],
   "kind": "kid",
+  "style": "tee",
   "views": {
    "front": "person_076_front.png",
    "side": "person_076_side.png"
@@ -1297,15 +1374,16 @@
  },
  {
   "i": 77,
-  "gender": 1.0,
+  "gender": 0.0,
   "age": 0.08,
-  "skin": "young_caucasian_male",
-  "hair": "short02",
+  "skin": "young_caucasian_female",
+  "hair": "braid01",
   "clothes": [
-   "male_casualsuit05",
-   "shoes02"
+   "male_casualsuit03",
+   "shoes06"
   ],
   "kind": "kid",
+  "style": "tee",
   "views": {
    "front": "person_077_front.png",
    "side": "person_077_side.png"
@@ -1313,15 +1391,16 @@
  },
  {
   "i": 78,
-  "gender": 0.0,
+  "gender": 1.0,
   "age": 0.08,
-  "skin": "young_caucasian_female",
-  "hair": "bob02",
+  "skin": "young_caucasian_male",
+  "hair": "short04",
   "clothes": [
    "male_casualsuit01",
-   "shoes02"
+   "shoes03"
   ],
   "kind": "kid",
+  "style": "casual",
   "views": {
    "front": "person_078_front.png",
    "side": "person_078_side.png"
@@ -1332,12 +1411,13 @@
   "gender": 1.0,
   "age": 0.08,
   "skin": "young_caucasian_male",
-  "hair": "short03",
+  "hair": "short01",
   "clothes": [
-   "male_casualsuit03",
-   "shoes01"
+   "male_worksuit01",
+   "shoes06"
   ],
   "kind": "kid",
+  "style": "casual",
   "views": {
    "front": "person_079_front.png",
    "side": "person_079_side.png"
@@ -1345,15 +1425,16 @@
  },
  {
   "i": 80,
-  "gender": 1.0,
+  "gender": 0.0,
   "age": 0.08,
-  "skin": "young_caucasian_male",
-  "hair": "short02",
+  "skin": "young_caucasian_female",
+  "hair": "braid01",
   "clothes": [
-   "male_casualsuit05",
-   "shoes02"
+   "male_casualsuit06",
+   "shoes01"
   ],
   "kind": "kid",
+  "style": "casual",
   "views": {
    "front": "person_080_front.png",
    "side": "person_080_side.png"
@@ -1364,12 +1445,13 @@
   "gender": 1.0,
   "age": 0.08,
   "skin": "young_caucasian_male",
-  "hair": "short04",
+  "hair": "short02",
   "clothes": [
-   "male_casualsuit06",
-   "shoes06"
+   "male_casualsuit05",
+   "shoes04"
   ],
   "kind": "kid",
+  "style": "tee",
   "views": {
    "front": "person_081_front.png",
    "side": "person_081_side.png"
@@ -1377,15 +1459,16 @@
  },
  {
   "i": 82,
-  "gender": 1.0,
+  "gender": 0.0,
   "age": 0.08,
-  "skin": "young_caucasian_male",
+  "skin": "young_caucasian_female",
   "hair": "short04",
   "clothes": [
-   "male_casualsuit03",
-   "shoes03"
+   "female_casualsuit01",
+   "shoes02"
   ],
   "kind": "kid",
+  "style": "tee",
   "views": {
    "front": "person_082_front.png",
    "side": "person_082_side.png"
@@ -1396,12 +1479,13 @@
   "gender": 1.0,
   "age": 0.08,
   "skin": "young_caucasian_male",
-  "hair": "short01",
+  "hair": "short03",
   "clothes": [
-   "male_worksuit01",
-   "shoes04"
+   "male_casualsuit06",
+   "shoes03"
   ],
   "kind": "kid",
+  "style": "tee",
   "views": {
    "front": "person_083_front.png",
    "side": "person_083_side.png"
@@ -1410,14 +1494,15 @@
  {
   "i": 84,
   "gender": 1.0,
-  "age": 0.6,
-  "skin": "middleage_caucasian_male",
-  "hair": "short04",
+  "age": 0.8,
+  "skin": "old_caucasian_male",
+  "hair": "short02",
   "clothes": [
    "male_casualsuit05",
    "shoes02"
   ],
   "kind": "marshal",
+  "style": "marshal",
   "views": {
    "front": "person_084_front.png",
    "side": "person_084_side.png"
@@ -1426,14 +1511,15 @@
  {
   "i": 85,
   "gender": 1.0,
-  "age": 0.45,
-  "skin": "young_caucasian_male",
+  "age": 0.5,
+  "skin": "middleage_caucasian_male",
   "hair": "short03",
   "clothes": [
-   "male_casualsuit03",
+   "male_casualsuit01",
    "shoes06"
   ],
   "kind": "marshal",
+  "style": "marshal",
   "views": {
    "front": "person_085_front.png",
    "side": "person_085_side.png"
@@ -1441,15 +1527,16 @@
  },
  {
   "i": 86,
-  "gender": 0.0,
-  "age": 0.35,
-  "skin": "young_caucasian_female",
-  "hair": "ponytail01",
+  "gender": 1.0,
+  "age": 0.5,
+  "skin": "middleage_caucasian_male",
+  "hair": "short02",
   "clothes": [
    "male_casualsuit01",
-   "shoes04"
+   "shoes02"
   ],
   "kind": "marshal",
+  "style": "marshal",
   "views": {
    "front": "person_086_front.png",
    "side": "person_086_side.png"
@@ -1458,14 +1545,15 @@
  {
   "i": 87,
   "gender": 1.0,
-  "age": 0.8,
-  "skin": "old_caucasian_male",
+  "age": 0.5,
+  "skin": "middleage_caucasian_male",
   "hair": "short03",
   "clothes": [
    "male_casualsuit03",
-   "shoes05"
+   "shoes01"
   ],
   "kind": "marshal",
+  "style": "marshal",
   "views": {
    "front": "person_087_front.png",
    "side": "person_087_side.png"
@@ -1473,15 +1561,16 @@
  },
  {
   "i": 88,
-  "gender": 0.0,
-  "age": 0.45,
-  "skin": "young_caucasian_female",
-  "hair": "bob01",
+  "gender": 1.0,
+  "age": 0.6,
+  "skin": "middleage_caucasian_male",
+  "hair": "short03",
   "clothes": [
-   "male_casualsuit05",
-   "shoes02"
+   "male_casualsuit03",
+   "shoes05"
   ],
   "kind": "marshal",
+  "style": "marshal",
   "views": {
    "front": "person_088_front.png",
    "side": "person_088_side.png"
@@ -1490,14 +1579,15 @@
  {
   "i": 89,
   "gender": 1.0,
-  "age": 0.8,
-  "skin": "old_caucasian_male",
-  "hair": "short02",
+  "age": 0.35,
+  "skin": "young_caucasian_male",
+  "hair": "short01",
   "clothes": [
-   "male_casualsuit03",
-   "shoes06"
+   "male_casualsuit01",
+   "shoes03"
   ],
   "kind": "marshal",
+  "style": "marshal",
   "views": {
    "front": "person_089_front.png",
    "side": "person_089_side.png"
@@ -1510,10 +1600,11 @@
   "skin": "young_caucasian_male",
   "hair": "short04",
   "clothes": [
-   "male_casualsuit01",
-   "shoes05"
+   "male_casualsuit03",
+   "shoes04"
   ],
   "kind": "marshal",
+  "style": "marshal",
   "views": {
    "front": "person_090_front.png",
    "side": "person_090_side.png"
@@ -1522,14 +1613,15 @@
  {
   "i": 91,
   "gender": 1.0,
-  "age": 0.6,
+  "age": 0.7,
   "skin": "middleage_caucasian_male",
-  "hair": "short02",
+  "hair": "short04",
   "clothes": [
-   "male_casualsuit03",
-   "shoes02"
+   "male_casualsuit01",
+   "shoes04"
   ],
   "kind": "marshal",
+  "style": "marshal",
   "views": {
    "front": "person_091_front.png",
    "side": "person_091_side.png"
@@ -1537,15 +1629,16 @@
  },
  {
   "i": 92,
-  "gender": 0.0,
+  "gender": 1.0,
   "age": 0.45,
-  "skin": "young_caucasian_female",
-  "hair": "braid01",
+  "skin": "young_caucasian_male",
+  "hair": "short01",
   "clothes": [
-   "female_casualsuit01",
-   "shoes01"
+   "male_casualsuit04",
+   "shoes05"
   ],
   "kind": "flag",
+  "style": "tee",
   "views": {
    "front": "person_092_front.png",
    "side": "person_092_side.png"
@@ -1554,14 +1647,15 @@
  {
   "i": 93,
   "gender": 1.0,
-  "age": 0.6,
+  "age": 0.5,
   "skin": "middleage_caucasian_male",
-  "hair": "short04",
+  "hair": "short01",
   "clothes": [
-   "male_casualsuit04",
-   "shoes05"
+   "male_casualsuit05",
+   "shoes03"
   ],
   "kind": "flag",
+  "style": "tee",
   "views": {
    "front": "person_093_front.png",
    "side": "person_093_side.png"
@@ -1569,15 +1663,16 @@
  },
  {
   "i": 94,
-  "gender": 0.0,
-  "age": 0.8,
-  "skin": "old_caucasian_female",
-  "hair": "short04",
+  "gender": 1.0,
+  "age": 0.35,
+  "skin": "young_caucasian_male",
+  "hair": "short02",
   "clothes": [
-   "male_casualsuit06",
-   "shoes02"
+   "male_casualsuit04",
+   "shoes05"
   ],
   "kind": "flag",
+  "style": "jacket",
   "views": {
    "front": "person_094_front.png",
    "side": "person_094_side.png"
@@ -1585,15 +1680,16 @@
  },
  {
   "i": 95,
-  "gender": 0.0,
-  "age": 0.45,
-  "skin": "young_caucasian_female",
-  "hair": "short04",
+  "gender": 1.0,
+  "age": 0.7,
+  "skin": "middleage_caucasian_male",
+  "hair": "short03",
   "clothes": [
-   "male_casualsuit01",
-   "shoes01"
+   "male_casualsuit03",
+   "shoes02"
   ],
   "kind": "flag",
+  "style": "jacket",
   "views": {
    "front": "person_095_front.png",
    "side": "person_095_side.png"

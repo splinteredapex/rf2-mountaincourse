@@ -233,6 +233,16 @@ def tint_clothes(rng, kind, rig, turn=0.0, style=None):
     for o in bpy.data.objects:
         if o.type != "MESH" or not any(k in o.name for k in ("suit",)):
             continue
+        # Sleeves from the arm bones' weights (vertex groups), written as a colour attribute the shader reads.
+        arm_groups = [g.index for g in o.vertex_groups if any(k in g.name.lower() for k in ("upperarm", "lowerarm", "hand"))]
+        if "armmask" in o.data.color_attributes:
+            o.data.color_attributes.remove(o.data.color_attributes["armmask"])
+        att = o.data.color_attributes.new("armmask", "FLOAT_COLOR", "POINT")
+        vals = []
+        for v in o.data.vertices:
+            w = min(1.0, sum(g.weight for g in v.groups if g.group in arm_groups))
+            vals += [w, w, w, 1.0]
+        att.data.foreach_set("color", vals)
         for slot in o.material_slots:
             m = slot.material
             if not m or not m.use_nodes:
@@ -278,12 +288,14 @@ def tint_clothes(rng, kind, rig, turn=0.0, style=None):
             ax = op("ABSOLUTE", X)
             upper = op("GREATER_THAN", Z, hip)
             lower = op("SUBTRACT", 1.0, upper)
-            arm = op("MULTIPLY", op("GREATER_THAN", ax, sh_x - 0.05), op("LESS_THAN", Z, sh_z + 0.06))
+            am = N("ShaderNodeAttribute")
+            am.attribute_name = "armmask"
+            arm = op("GREATER_THAN", am.outputs["Fac"], 0.5)
             sleeve = op("MULTIPLY", upper, arm)
             torso = op("MULTIPLY", upper, op("SUBTRACT", 1.0, arm))
             masks = {
                 "sleeve": sleeve,
-                "yoke": op("MULTIPLY", torso, op("GREATER_THAN", Z, sh_z - 0.10)),
+                "yoke": op("MULTIPLY", torso, op("GREATER_THAN", Z, sh_z - 0.01)),
                 "band": op("MULTIPLY", torso, op("LESS_THAN", op("ABSOLUTE", op("SUBTRACT", Z, sh_z - 0.24)), 0.045)),
                 "badge": op("MULTIPLY", op("LESS_THAN", Y, 0.0), op("LESS_THAN", op("ADD",
                          op("POWER", op("SUBTRACT", X, 0.085), 2.0), op("POWER", op("SUBTRACT", Z, sh_z - 0.14), 2.0)), 0.033 ** 2)),
