@@ -418,6 +418,25 @@ class Scenery:
                 self.stats["scoreboard_steps"] = lm_.scoreboard(self, lay, d, road, surface, P, sb)
             else:
                 self._wall(lay, d, sb.get("height_m", 7.0), 1.2, "scoreboard", surface, P, kind="Buildings")
+        bs = gs.get("big_screen") or {}
+        if bs.get("enabled") and self.c["race_day"]:   # race-week LED screen opposite the Grandstand (film 2025)
+            _, i = self._at(bs["station_m"], 0.0)
+            p0, i = self._at(bs["station_m"], -side * (self.half[i] + bs.get("beyond_edge_m", 6.0)))
+            t = np.array([self.te[i], self.tn[i]])
+            f = side * np.array([self.le[i], self.ln[i]])         # from the screen towards the road
+            yaw = math.radians(bs.get("turn_up_road_deg", 20.0))  # turned a little to face back up the road
+            ca, sa = math.cos(yaw), math.sin(yaw)
+            fr = -t * sa + f * ca                                  # face normal, between across and up the road
+            tr = np.array([fr[1], -fr[0]]) if side > 0 else np.array([-fr[1], fr[0]])
+            z = float(surface(*p0)[0])
+            W, H, top = bs.get("width_m", 8.0), bs.get("height_m", 5.0), bs.get("top_m", 9.0)
+            hd = math.atan2(tr[1], tr[0])
+            for b_ in (-1, 1):                                     # two steel legs
+                q = p0 + tr * b_ * (W / 2 - 0.6) - fr * 0.6
+                lm_._abox(lay, "RaceDay", "steel_grey", q[0], q[1], z - 0.3, P, 0.5, 0.5, top - H + 0.6, hd)
+            lm_._abox(lay, "RaceDay", "trim_black", p0[0] - fr[0] * 0.4, p0[1] - fr[1] * 0.4, z + top - H, P, W + 0.4, 0.8, H + 0.3, hd)
+            lm_.rect(lay, "window", p0, p0 - tr * W / 2 * 0.96, p0 + tr * W / 2 * 0.96, z + top - H + 0.15, z + top - 0.15, fr, P, 0.02, "RaceDay")
+            self.stats["big_screen"] = 1
         pd = gs.get("paddock") or {}
         n_tents = 0
         if getattr(self, "paddock", None) is not None and pd.get("awnings", True) and self.c["race_day"]:
