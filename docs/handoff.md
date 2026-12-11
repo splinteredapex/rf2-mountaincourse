@@ -2,10 +2,9 @@
 
 ## 11 Dec: read this first (Chris away from the gaming PC; no game run since 10 Dec 21:35)
 
-**Build**: **v16d** installing into ModDev on 11 Dec afternoon (log `out/logs/build_mod_v16d.log`; v16a backup
-`out/backup/v16a`). It carries v16b/c plus Chris's three decisions: start line 150 m back, road width by stretch,
-six kinks smoothed. What changed: `build/lap/CHANGES.md` (copy `out/logs/CHANGES_v16d.md`). Fable review:
-`docs/reviews/review-v16d.md`.
+**Build**: **v16e** installing into ModDev on 11 Dec morning (log `out/logs/build_mod_v16e.log`; v16a backup
+`out/backup/v16a`). v16d plus review-v16d's fixes (pit gates clear of the grid, sRGB road albedo, AI crests, boards,
+Creg stand, round bales). What changed: `build/lap/CHANGES.md`. Reviews: `docs/reviews/review-v16d.md` (v16e's next).
 
 **Test list for Chris** (run `TestBed.exe`, drive, quit from the menu; one item per drive is best):
 1. **Race start and timing first** (the line moved): AI leave the grid, the lap and sector times appear (sector 1
@@ -13,10 +12,10 @@ six kinks smoothed. What changed: `build/lap/CHANGES.md` (copy `out/logs/CHANGES
    the Grandstand.
 2. **Road colour**: at the start line, is the road grey and normally bright (not green, not about three times too
    bright, not wet or dusty all over)? All tarmacs are now neutral-cool.
-   **A/B, sRGB albedo** (review-v16a 2.1 a), only if the road looks pale or chalky: quit, copy
-   `out\ab\smc_road_asphalt_Albr.dds` over `ModDev\Locations\SnaefellMountain\Assets\MAPs\` (same blocks, header
-   marked sRGB), drive again. Darker and richer = the game reads the format, keep it (v16e writes it by default:
-   `pbr.road.albedo_srgb`). No change = it does not, and the other causes in the review come next.
+   **A/B, sRGB albedo** (review-v16a 2.1 a; v16e's road albedo is marked sRGB): after the first drive, quit, copy
+   `out\ab\smc_road_asphalt_Albr_plain.dds` as `smc_road_asphalt_Albr.dds` into
+   `ModDev\Locations\SnaefellMountain\Assets\MAPs\` (same blocks, unmarked header, as v16a), drive again. Which
+   road looks right? No difference = the game ignores the mark. Reinstalling puts the sRGB file back.
 3. **Measure**: load time (start to in the car), fps at Quarterbridge, Glen Helen, Ramsey, shadows Medium and Max. Pass mark: about 150 fps here for 90 on the rigs (RTX 3080, 5800X3D; estimated factor 1.7).
 4. **Feel**: Kerrowmoar (33.0 km) and the run to Windy Corner: no kinks; wider Glencrutchery Road, narrower Mountain.
 5. Tree shade at Glen Helen, Lezayre, Ballaugh; trace free of "AIW DEV- reseting Waypoints for grid and pit".
