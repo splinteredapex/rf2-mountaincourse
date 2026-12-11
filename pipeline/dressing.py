@@ -521,29 +521,46 @@ class Dressing:
             want = np.linspace(st[0], st[-1], int(fp["count"]))
             used = set()
 
-            def place(name):
-                i, col = outside(name)
-                if i is None or sc.pit_rows[i]:
-                    return False
-                i = int(np.clip(i - round(fp.get("before_m", 10) / self.step), 0, self.n - 1))
-                for di in (0, -4, -8, 4, -12, 8):
-                    j = int(np.clip(i + round(di / self.step), 0, self.n - 1))
-                    if self.block[j, col]:
-                        continue
-                    x, y, z, t, f = self.at(j, col, self.boundary(j, col) + fp.get("setback_m", 1.0))
-                    if self.clear_of_buildings(x, y, 1.0):
-                        sf.flag_panel(self.lay, x, y, z, t, f, self.P)
-                        self.log("flag_panel", j, col, "estimated (positions not published)", name)
-                        return True
+            reach = float(fp.get("search_m", 40))   # towns: junction mouths and buildings fill the corner itself
+            shifts = [0.0] + [v for d_ in np.arange(4.0, reach + 0.1, 4.0) for v in (-d_, d_)]
+
+            def put(i, col, name, basis):
+                for c_ in (col, 1 - col):            # outside of the bend first, then the inside
+                    for di in shifts:
+                        j = int(np.clip(i + round(di / self.step), 0, self.n - 1))
+                        if self.block[j, c_] or sc.pit_rows[j]:
+                            continue
+                        for sb_ in (fp.get("setback_m", 1.0), 0.4):
+                            x, y, z, t, f = self.at(j, c_, self.boundary(j, c_) + sb_)
+                            if self.clear_of_buildings(x, y, 1.0):
+                                sf.flag_panel(self.lay, x, y, z, t, f, self.P)
+                                self.log("flag_panel", j, c_, basis, name)
+                                return True
                 return False
 
+            def place(name):
+                i, col = outside(name)
+                if i is None:
+                    return False
+                i = int(np.clip(i - round(fp.get("before_m", 10) / self.step), 0, self.n - 1))
+                return put(i, col, name, "estimated (positions not published)")
+
+            placed, failed = 0, []
+            for r in fp.get("seen") or []:           # panels seen in the films, placed as seen
+                i = self.idx(float(r["station_m"]))
+                if i is not None and put(i, 0 if r.get("side", "L") == "L" else 1, r.get("why", "seen"), "seen (film)"):
+                    placed += 1
+            want = np.linspace(st[0], st[-1], max(0, int(fp["count"]) - placed))
             for w in want:                          # nearest free corner to each target that takes a panel
                 for k in np.argsort(np.abs(st - w))[:6]:
                     if int(k) in used:
                         continue
                     used.add(int(k))
                     if place(named[int(k)][1]):
+                        placed += 1
                         break
+                    failed.append(named[int(k)][1])
+            print(f"flag panels: {placed} of {fp['count']}; corners with no spot: {', '.join(failed) or 'none'}")
         for name in c.get("tv_towers", []):
             if name not in corners:
                 continue
