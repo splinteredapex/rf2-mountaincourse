@@ -2139,6 +2139,17 @@ class Scenery:
                             int((~clear_).sum() * every * step)
                     else:
                         clear_ = np.ones(len(k), bool)
+                    if mat == "bank" and self.c.get("bank_hillside_rule", True):
+                        # a bank at the foot of rising ground is the hillside itself, not a free-standing bank in
+                        # front of it (review-v16k 4d): where the ground 2 m behind the bank's back is already as
+                        # high as its top, draw no bank (the terrain and the collision skirt are the edge there)
+                        e0 = np.c_[self.pe[k] + sg * self.le[k] * self.half[k], self.pn[k] + sg * self.ln[k] * self.half[k]]
+                        ob_ = o + foot / 2 + 2.0
+                        bk = np.c_[self.pe[k] + sg * self.le[k] * ob_, self.pn[k] + sg * self.ln[k] * ob_]
+                        hill = surface(bk[:, 0], bk[:, 1]) - surface(e0[:, 0], e0[:, 1]) >= 0.9 * h
+                        self.stats["survey_bank_is_hillside_m"] = self.stats.get("survey_bank_is_hillside_m", 0) + \
+                            int((hill & clear_).sum() * every * step)
+                        clear_ &= ~hill
                     for run_ in _runs(clear_):
                         if len(run_) < 2:
                             continue
