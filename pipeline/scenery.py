@@ -2154,6 +2154,9 @@ class Scenery:
             for side in ("L", "R") if r["side"] == "B" else (r["side"],):
                 for c10 in range(max(0, int(a // 10)), min(n10, int(np.ceil(b / 10)))):
                     cur = best.get((side, c10))
+                    if cur is not None and cur[1].startswith(("fence", "railings", "armco")) and                             r["value"].startswith("open") and not (r["confidence"] == "high" or
+                                                                   re.search(r"no fenc|fenc\w* (gone|removed)", r.get("notes", ""), re.I)):
+                        continue        # an open row takes a fence away only when it is sure (2025's right side is often hidden)
                     if cur is not None and cur[1] in CHANGES and cur[1] != r["value"]:
                         best[(side, c10)] = (cur[0], r["value"], r["height"], r["setback"], "")
                         n_new += 1
