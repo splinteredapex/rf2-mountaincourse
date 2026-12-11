@@ -151,6 +151,7 @@ def main(section="lap", config=None):
     replaced, kept, before = [], Counter(), 0
     passing = set(c["pass_through"] or [])
     trunks: dict[str, list] = defaultdict(list)       # chunk -> posts
+    solid_xy = []                                       # wall, hedge and building points, to skip trees behind them
     for path in sorted(out.glob("scenery_s[0-9]*.obj")):
         for o in read_objects(path, SOLID + (("Trees",) if c["trunks"] else ())):
             v = np.asarray(o["v"], float)
@@ -159,6 +160,8 @@ def main(section="lap", config=None):
             if o["name"].startswith("Trees_"):
                 trunks[o["name"].split("_")[1]] += trunk_posts(v, o["f"], o["fm"], road, cl, c)
                 continue
+            if o["name"].split("_")[0] in ("Walls", "Hedges", "Buildings"):
+                solid_xy.append(v[:, :2][::2])
             if passing:
                 keep_f = [f for f, m in zip(o["f"], o["fm"]) if m not in passing]
                 if len(keep_f) < len(o["f"]):
@@ -208,6 +211,27 @@ def main(section="lap", config=None):
             base += 3 * len(tris)
             total += len(tris)
         ntr = 0
+        behind = 0
+        if solid_xy and c.get("trunks_behind_solid", False) is False:
+            # a tree with a wall, hedge or building between it and the road needs no post (review-v16k: 91 %)
+            sk = cKDTree(np.vstack(solid_xy))
+            for chunk in list(trunks):
+                keep = []
+                for p_ in trunks[chunk]:
+                    xy = np.array(p_[:2])
+                    _, i_ = road.query(xy)
+                    toward = xy - cl[i_, :2]
+                    dist = float(np.linalg.norm(toward))
+                    edge_pt = cl[i_, :2] + toward / max(dist, 1e-6) * cl[i_, 2] / 2
+                    span = float(np.linalg.norm(xy - edge_pt)) - p_[2] - 0.3
+                    if span > 0.5:
+                        ts = np.arange(0.3, span, 0.5)
+                        pts = edge_pt + np.outer(ts, (xy - edge_pt) / max(np.linalg.norm(xy - edge_pt), 1e-6))
+                        if np.isfinite(sk.query(pts, distance_upper_bound=1.1)[0]).any():
+                            behind += 1
+                            continue
+                    keep.append(p_)
+                trunks[chunk] = keep
         for chunk in sorted(trunks):
             posts = trunks[chunk]
             if not posts:
@@ -230,7 +254,7 @@ def main(section="lap", config=None):
     listing.write_text("name\n" + "\n".join(replaced) + "\n")
     print(f"collision solids: {len(replaced)} drawn objects ({before:,} triangles) -> {len(groups)} objects, {total:,} triangles; "
           f"kept as drawn: {dict(kept) or 'none'}")
-    print(f"collision trunks: {sum(len(p) for p in trunks.values()):,} posts, {ntr:,} triangles; "
+    print(f"collision trunks: {sum(len(p) for p in trunks.values()):,} posts ({behind:,} behind walls, hedges or buildings: none), {ntr:,} triangles; "
           f"ground band to {c['terrain_band_m']:.0f} m: {nground:,} triangles; pass-through: {sorted(passing) or 'none'}")
 
 
@@ -284,6 +308,13 @@ def ground_band(out, f, base, road, cl, c, mats):
     band = float(c["terrain_band_m"] or 0)
     if band <= 0:
         return 0, base
+    import yaml as _y
+    from project import read as _read
+    cfg_, _, _ = _read(None)
+    far = cfg_.get("far_terrain") or {}
+    sink = float(far.get("sink_m", 0.0))
+    fade = 2 * float(far.get("near_grid_m", far.get("grid_m", 10.0)))
+    corridor = float(max((cfg_.get("corridor") or {}).get("offsets_m", [32.0])))
     total = 0
     for path in sorted(out.glob("track_s[0-9]*.obj")):
         for o in read_objects(path, ("Terrain",)):
@@ -292,7 +323,13 @@ def ground_band(out, f, base, road, cl, c, mats):
                 continue
             d, i = road.query(v[:, :2])
             edge = d - cl[i, 2] / 2
-            tris = [t for t in o["f"] if edge[t].min() < band]
+            # The drawn terrain is sunk under the corridor edge (far_terrain.sink_m, fading out over two grid
+            # cells); the collision ground is lifted back so it meets the collision verge at the corridor edge
+            # (review-v16k: a 0.5 m ledge all round). Nothing under the corridor itself.
+            x_ = np.clip((edge - corridor) / fade, 0, 1)
+            v = v.copy()
+            v[:, 2] += sink * (1 - x_ * x_ * (3 - 2 * x_))
+            tris = [t for t in o["f"] if edge[t].min() < band and edge[t].max() > corridor - 1.0]
             tris = [t[:3] if len(t) == 3 else t for t in tris]
             tris = [tt for t in tris for tt in ([t] if len(t) == 3 else [[t[0], t[k], t[k + 1]] for k in range(1, len(t) - 1)])]
             if not tris:

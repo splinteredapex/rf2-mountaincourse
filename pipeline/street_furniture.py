@@ -112,11 +112,11 @@ def traffic_signals(lay, x, y, z, t, f, P, lit=None):
         face = q + o * 0.11                             # front of the housing
         # backboard just behind the front face, white border on all four sides
         bb = q - o * 0.115                             # backboard behind the housing
-        rect(lay, "trim_black", c, bb - n * 0.30, bb + n * 0.30, zh - 0.12, zh + 1.08, o, P, 0.0)
-        rect(lay, "trim_black", c, bb + n * 0.30, bb - n * 0.30, zh - 0.12, zh + 1.08, -o, P, 0.0)
+        rect(lay, "trim_black", c, bb - n * 0.30, bb + n * 0.30, zh - 0.12, zh + 1.08, o, P, 0.0, KIND)
+        rect(lay, "trim_black", c, bb + n * 0.30, bb - n * 0.30, zh - 0.12, zh + 1.08, -o, P, 0.0, KIND)
         for a, b, z0, z1 in ((-0.30, -0.255, zh - 0.12, zh + 1.08), (0.255, 0.30, zh - 0.12, zh + 1.08),
                              (-0.30, 0.30, zh - 0.12, zh - 0.075), (-0.30, 0.30, zh + 1.035, zh + 1.08)):
-            rect(lay, "frame_white", c, bb + n * a, bb + n * b, z0, z1, o, P, 0.004)
+            rect(lay, "frame_white", c, bb + n * a, bb + n * b, z0, z1, o, P, 0.004, KIND)   # Furniture, not Buildings
         for k, (col, on) in enumerate((("green", "lamp_green"), ("amber", "lamp_amber"), ("red", "lamp_red"))):
             zc = zh + 0.18 + k * 0.30
             _disc(lay, on if lit == col else f"lens_{col}_off", face + o * 0.004, o, n, zc, 0.10, P)
