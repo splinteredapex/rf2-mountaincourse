@@ -62,8 +62,10 @@ ai:
   top_speed_kph: 280
   crest_caution: 1.0               # 1 = full loss of grip over crests counted, 0 = ignored
   crest_unload_max: 0.85           # a crest may take this share of the weight off (was 0.6): on straight crests the 2016 record car is 160-174 mph where 0.6 held ours to 126-139 (docs/film-2016-higgins.md 3); grip in bends over crests still falls through crest_caution
-  crest_unload_bend_max: 0.6       # but where the line bends tighter than crest_bend_radius_m, as before (review-v16e 6: Barregarrow top, 17.5, 21.3, 36.5 km)
+  crest_unload_bend_max: 0.6       # where the line bends tighter than crest_bend_radius_m, and at crest_careful_at
   crest_bend_radius_m: 800        # Glencrutchery Road (843 m) still counts as straight
+  # crests in long bends (1,100-1,400 m) with side load on 26-34 % of the weight (review-v16f 5): the bend cap there too
+  crest_careful_at: [[17491, 120], [20306, 120], [21256, 120], [36467, 120]]
   speed_scale: 0.95                 # margin on the whole profile. With these values the predicted lap is close to the 19:15.9 production-car record; raise it for faster cars
   starting_stretch_m: 20.0         # as the stock tracks
   lane_spacing_m: 4.5              # as the stock tracks; the steward lines cars up in lanes this far apart
@@ -99,7 +101,7 @@ limits:
 pits:
   speed_limit_kph: 60
   garage_depth_m: 3.5
-  team_spacing_m: 18.0             # one pit box per team along the pit strip
+  team_spacing_m: 17.0             # one pit box per team along the pit strip; 17 so 11 boxes, their garages and the AUX spots end 9 m before xpitout (review-v16f)
   wall_gap_m: 2.1                  # road edge to the pit lane's near edge (the pit wall stands in this gap)
   lane_width_m: 4.0                # driving lane; the boxes take the rest of the strip
   garages_per_team: 3
@@ -303,7 +305,7 @@ grandstand:
   # The start area. Distances along the road are from the start line (minus = before it); the pit side
   # (left) is set with the pit strip in config/course.yaml. "map" = position from OpenStreetMap data,
   # "estimated" = no measurement, set by eye from the film and general knowledge of the place.
-  pit_wall:    {from_m: -175, to_m: -10, gap_m: 1.8, height_m: 1.0}      # map: a fence from -160, 145 m long; started 15 m early (estimated) so it closes the gap behind xpitin at -170 (review-v16e); height estimated
+  pit_wall:    {from_m: -175, to_m: 45, gap_m: 1.8, height_m: 1.0}       # map: a fence from -160 to -10; run from -175 to +45 (estimated) so it closes the gaps behind xpitin (-170) and beside xpitout (+40) (review-v16e, v16f); height estimated
   # 2025: the scoreboard was dismantled in 2020 and not replaced (seen: review-v15 4.1 item 1, sources there)
   scoreboard:  {enabled: false, from_m: -140, to_m: -60, beyond_edge_m: 5.0, height_m: 7.0}   # estimated: opposite the Grandstand; not on the map
   # Race-week LED screen opposite the Grandstand, about 8 x 5 m, top about 9 m, facing the stands and up the road

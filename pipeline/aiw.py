@@ -101,7 +101,7 @@ def racing_line(E, N, lo, hi, ai):
     return sol.x, re_, rn
 
 
-def speed_profile(X, Y, Z, ai, brake_scale=None, corner_scale=None):
+def speed_profile(X, Y, Z, ai, brake_scale=None, corner_scale=None, careful=None):
     """Speed (m/s) at each point of a closed line: the corner limit from grip and radius, less grip over
     crests and more in dips, then what braking and acceleration allow either side of each corner."""
     n = len(X)
@@ -119,6 +119,8 @@ def speed_profile(X, Y, Z, ai, brake_scale=None, corner_scale=None):
     v2 = np.where(den > 1e-6, mu * G / np.maximum(den, 1e-6), top ** 2)
     unload = ai.get("crest_unload_max", 0.6)                    # share of the weight a crest may take off (0.6 keeps 40 %)
     bend = kh > 1.0 / ai.get("crest_bend_radius_m", 1e9)       # crests inside bends keep more weight on the tyres (review-v16e 6)
+    if careful is not None:                                    # named crests with side load (ai.crest_careful_at)
+        bend = bend | careful
     unload = np.where(bend, min(unload, ai.get("crest_unload_bend_max", unload)), unload)
     v2 = np.minimum(v2, np.where(kv * cc < -1e-5, unload * G / np.maximum(-kv * cc, 1e-9), top ** 2))
     v = np.sqrt(np.clip(v2, 4.0 ** 2, top ** 2))
@@ -279,7 +281,10 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
             corner_scale[near] = np.minimum(corner_scale[near], c.get("speed_scale", 1.0))
             flagged += 1
     if "speed" not in _MEMO:
-        _MEMO["speed"] = speed_profile(lx, ly, lz, ai, brake_scale, corner_scale)
+        careful = np.zeros(n, bool)
+        for s_c, half_c in ai.get("crest_careful_at") or []:   # built stations, metres either side
+            careful |= np.abs((stations - s_c + lap / 2) % lap - lap / 2) <= half_c
+        _MEMO["speed"] = speed_profile(lx, ly, lz, ai, brake_scale, corner_scale, careful)
     speed, corner, seg = _MEMO["speed"]
     lap_time = float((seg / ((speed + np.roll(speed, -1)) / 2)).sum())
     with (out / "ai_line.csv").open("w", newline="") as f:
@@ -298,7 +303,8 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
 
     teams = max(1, math.ceil(cars / GARAGES))
     box_s = p0 + taper + 20.0 + np.arange(teams) * TEAM_SPACING_M
-    if box_s[-1] > p1 - taper - 10.0:
+    into = float(((track.get("timing") or {}).get("gate") or {}).get("pit_into_lane_m", 0.0))   # the pit gates (build_track.py)
+    if box_s[-1] + 22.0 > p1 - taper - into:    # last garage spot and the two AUX spots before xpitout
         sys.exit(f"pit strip too short for {teams} teams: lengthen sections.{section}.pit.length_m")
 
     L = []
@@ -350,8 +356,8 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         a("PitPos=(%.3f,%.3f,%.3f)" % pos)
         a(f"PitOri=(0.000,{yaw:.3f},0.000)")
         for g in range(GARAGES):
-            gs = bs + (g - 1) * 6.0
-            gp, gf, _, gh = beside(gs, box_off(at(gs)[3]) + right * 2.0)   # 2 m beyond the box, inside the strip (review-v16d: GarPos 1 was PitPos)
+            gs = bs + (g - 1) * 5.5 + 2.75        # along the strip, none on the box itself (review-v16d), none off the strip (review-v16f)
+            gp, gf, _, gh = beside(gs, box_off(at(gs)[3]))
             a("GarPos=(%d,%.3f,%.3f,%.3f)" % (g, gp[0], at(gs)[0][1] - crossfall * gh, gp[2]))
             a("GarOri=(%d,0.000,%.3f,0.000)" % (g, yaw_of(gf[0], gf[2])))
     a("")
@@ -360,7 +366,7 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         a("[AUX]")
         if o["aux"] == "two":
             for i in range(2):
-                st_aux = p0 + taper + 2.0 + i * 6.0             # before the first garage spot
+                st_aux = box_s[-1] + 15.0 + i * 6.0             # after the last garage, inside both pit gates (review-v16f)
                 apos, af, _, ah = beside(st_aux, box_off(at(st_aux)[3]))
                 a(f"LocationIndex={i}")
                 a("Pos=(%.3f,%.3f,%.3f)" % (apos[0], at(st_aux)[0][1] - crossfall * ah, apos[2]))
