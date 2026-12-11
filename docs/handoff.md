@@ -17,6 +17,10 @@ fences on banks, gateposts and gates in film gaps, hillside rule, walls behind p
 phone boxes and 2 more petrol forecourts from the films; near trees with limbs, shop fronts in relief, flags in four
 phases on a bent mesh, scaffold-stand people standing, car-park rows nose-in.
 
+**Known in v16o/v16p, fix in v16q** (seen in `tools/render_offline.py` stills, 11 Dec): at "bank" viewing spots (Glen
+Helen, likely Rhencullen and Ballaugh) people stand at ground level about 2 m back, behind the 1.8 m film bank at the
+kerb, so the crowd is hidden; on the real course they stand on top of the bank. Sod banks also read as mossy stone.
+
 **v16o checks** (review-v16m plan 1): cold and warm load time; fps at 2 km, Glen Helen, Ballaugh, Ramsey (Medium and
 Max shadows); people at Bray Hill and Quarterbridge from 30 to 60 degrees; a marshal as you pass; the Grandstand
 crowd; a road sign and a logo tee read the right way (not mirrored); the Grandstand from the grid (does it look low?); the Bungalow car park from behind; flags waving (trace free of
