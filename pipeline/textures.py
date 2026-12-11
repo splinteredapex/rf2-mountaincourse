@@ -68,9 +68,10 @@ def _keep_coverage(alpha, target):
     return np.clip(alpha * hi, 0, 1)
 
 
-def write_dds(path: Path, rgb: np.ndarray, normal=False, coverage=True):
+def write_dds(path: Path, rgb: np.ndarray, normal=False, coverage=True, srgb=False):
     """(H, W, 3) floats 0..1 -> DXT1 DDS with every mip level; (H, W, 4) -> DXT5 with the alpha's
-    alpha-test coverage kept down the mip chain."""
+    alpha-test coverage kept down the mip chain. srgb: the same blocks under a DX10 header marked
+    BC1/BC3 UNORM_SRGB (DXGI 72/78), as stock marks its colour maps (review-v16a 2.1 a)."""
     a = np.clip(rgb, 0, 1)
     ch = a.shape[2]
     fmt = "DXT1" if ch == 3 else "DXT5"
@@ -93,10 +94,11 @@ def write_dds(path: Path, rgb: np.ndarray, normal=False, coverage=True):
     h, w = rgb.shape[:2]
     hdr = struct.pack("<4sIIIIIII44x", b"DDS ", 124, 0x1 | 0x2 | 0x4 | 0x1000 | 0x20000 | 0x80000,
                       h, w, len(blobs[0]), 0, len(blobs))
-    pf = struct.pack("<II4sIIIII", 32, 0x4, fmt.encode(), 0, 0, 0, 0, 0)
+    pf = struct.pack("<II4sIIIII", 32, 0x4, b"DX10" if srgb else fmt.encode(), 0, 0, 0, 0, 0)
     caps = struct.pack("<IIIII", 0x1000 | 0x8 | 0x400000, 0, 0, 0, 0)
+    dx10 = struct.pack("<IIIII", 72 if fmt == "DXT1" else 78, 3, 0, 1, 0) if srgb else b""   # format, TEXTURE2D, flags, array 1
     with path.open("wb") as f:
-        f.write(hdr + pf + caps + b"".join(blobs))
+        f.write(hdr + pf + caps + dx10 + b"".join(blobs))
     return path.stat().st_size
 
 
@@ -595,8 +597,13 @@ def build(section="lap", use_photo=False, only=None, preview=False):
     reflect_default = float(S.get("reflect_default", 0.0))
     reflect_on = bool(S.get("reflect_alpha", True))
 
+    srgb_albedo = bool(((cfg.get("pbr") or {}).get("road") or {}).get("albedo_srgb", False))
+
     def put(fname, rgb, normal=False, reflect=None, coverage=True):
         if only and not any(o in fname for o in only):
+            return
+        if srgb_albedo and fname.endswith("_Albr.dds"):   # PBR colour maps: marked sRGB, alpha (roughness) stays as is
+            sizes[fname] = write_dds(tex / fname, rgb, normal, coverage=False, srgb=True)
             return
         if reflect_on and not normal and rgb.shape[2] == 3:
             r_ = reflect_default if reflect is None else float(reflect)

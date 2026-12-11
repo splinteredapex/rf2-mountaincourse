@@ -53,6 +53,7 @@ pbr:
     materials: [road_asphalt]
     maps: [albedo, normal, aospec]          # switched on; every slot still names a file. Add: overlay, details, groove, marble, wet
     effects: [RRGROOVE, RRMARBLES, DUSTEFFECTS, WETEFFECTS]   # shader effects: Real Road rubber and marbles, dust, rain
+    albedo_srgb: true                       # _Albr maps under a DX10 header marked sRGB (BC1/BC3 UNORM_SRGB), as stock marks its colour maps (review-v16a 2.1 a)
     roughness_range: [0.55, 0.92]           # grain roughness 0..1 -> albedo alpha (weathered asphalt is rough)
     specular_map: 0.5                       # AO/specular map R
     adjust: {albedo_tint: [1, 1, 1], roughness: 0.5, specular: 1.0, normal: 1.0, normal_shadow: 0.5}
