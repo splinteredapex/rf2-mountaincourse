@@ -906,8 +906,20 @@ class Life:
         nm = which or rr.choice(["flag_manx"] * 5 + ["flag_union", "flag_ireland", "flag_chequered"])
         h = rr.uniform(3.5, 5.5)
         m = self.mesh("Crowds", x, y)
-        for a in (0.0, math.pi / 2):
-            card(m, self.d.P, (x, y, z - 0.1), np.array([math.cos(a), math.sin(a)]), 0.06, h + 0.1, "pole")
+        P_ = self.d.P
+        u0, v0, u1, v1 = rect_uv("pole")
+        ang = np.linspace(0, 2 * np.pi, 7)[:-1]
+        for k_, (a0, a1) in enumerate(zip(ang, np.roll(ang, -1))):     # round pole, 6 sides, tapering a little
+            c0, c1 = np.array([math.cos(a0), math.sin(a0)]), np.array([math.cos(a1), math.sin(a1)])
+            pts = [P_(x + c0[0] * 0.035, y + c0[1] * 0.035, z - 0.1), P_(x + c1[0] * 0.035, y + c1[1] * 0.035, z - 0.1),
+                   P_(x + c1[0] * 0.022, y + c1[1] * 0.022, z + h), P_(x + c0[0] * 0.022, y + c0[1] * 0.022, z + h)]
+            m.face(pts, np.array([*(c0 + c1), 0.0]), [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+        for k_ in range(4):                                              # ball finial: a small diamond
+            a0 = k_ * math.pi / 2
+            c0, c1 = np.array([math.cos(a0), math.sin(a0)]) * 0.05, np.array([math.cos(a0 + math.pi / 2), math.sin(a0 + math.pi / 2)]) * 0.05
+            for zz, sg in ((z + h + 0.12, 1.0), (z + h, -1.0)):
+                pts = [P_(x + c0[0], y + c0[1], z + h + 0.06), P_(x + c1[0], y + c1[1], z + h + 0.06), P_(x, y, zz)]
+                m.face(pts, np.array([*(c0 + c1), sg * 0.05]), [(u0, v0), (u1, v0), (u1, v1)])
         a = rr.uniform(0, 2 * math.pi)
         r = np.array([math.cos(a), math.sin(a)])
         if (self.c.get("flags") or {}).get("animated", True):
