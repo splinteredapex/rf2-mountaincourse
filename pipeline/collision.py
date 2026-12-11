@@ -86,11 +86,33 @@ def footprint(v, faces, grow):
     return shapely.union_all(np.concatenate(parts))
 
 
-def proxy(v, faces, c):
+def road_area(cl, inset=0.3, piece=150):
+    """The course's carriageway as a polygon (each 1 m station's width, less `inset`), in pieces so a closed lap
+    cannot self-intersect. No collision outline may stand on it."""
+    xy, w = cl[:, :2], np.maximum(cl[:, 2] / 2 - inset, 0.5)
+    d = np.gradient(xy, axis=0)
+    n = np.c_[-d[:, 1], d[:, 0]] / np.maximum(np.hypot(d[:, 0], d[:, 1]), 1e-9)[:, None]
+    left, right = xy + n * w[:, None], xy - n * w[:, None]
+    polys = []
+    for a in range(0, len(xy) - 1, piece):
+        b = min(a + piece + 1, len(xy))
+        ring = np.r_[left[a:b], right[a:b][::-1]]
+        p_ = shapely.make_valid(shapely.Polygon(ring))
+        if not p_.is_empty:
+            polys.append(p_)
+    return shapely.union_all(polys)
+
+
+def proxy(v, faces, c, road_poly=None):
     """Triangles (corner coordinates) of the collision shape for one drawn object."""
     shape = footprint(v, faces, c["solid_grow_m"])
     close = c["solid_close_m"]                                    # bridge small gaps (bars, panel joints, feet)
     shape = shape.buffer(close, join_style="mitre").buffer(-close, join_style="mitre").simplify(c["solid_tol_m"])
+    if road_poly is not None:
+        # v16q, 38,404 m (Chris, 11 Dec): a temporary footbridge's side panels have their corners on the verges, so
+        # no vertex is over the road, and their outline was pulled up from the ground into a 6.6 m wall across it.
+        # Nothing solid stands on the carriageway: cut it out of every outline.
+        shape = shape.difference(road_poly)
     tree = cKDTree(v[:, :2])
     out = []
     for poly in getattr(shape, "geoms", [shape]):
@@ -147,6 +169,7 @@ def main(section="lap", config=None):
     with (out / "centreline.csv").open() as f:
         cl = np.array([(float(r["x_east"]), float(r["y_north"]), float(r["width_m"])) for r in csv.DictReader(f)])
     road = cKDTree(cl[:, :2])
+    road_poly = road_area(cl)
     spath = root / "config/surfaces.yaml"
     resp = {m: name for name, s_ in ((yaml.safe_load(spath.read_text()) if spath.exists() else {}).get("surfaces") or {}).items()
             for m in (s_.get("materials") or [])}               # material -> surface (response) name
@@ -208,7 +231,7 @@ def main(section="lap", config=None):
                 nv += len(v)
             mat = by_len.most_common(1)[0][0]                     # one object, one material: the commonest here
             mats.add(mat)
-            tris = proxy(np.vstack(vs), fs, c)
+            tris = proxy(np.vstack(vs), fs, c, road_poly)
             f.write(f"o CollSolid_{chunk}\n")
             for t in tris:
                 for x, y, z in t:
