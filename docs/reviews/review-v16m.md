@@ -15,6 +15,11 @@ of `build/lap`; `objects.csv`, `draw_budget.csv`, `edge_coverage.csv`, `crowd_sp
 `tools/pack_crowd.py`, `config/crowds.yaml`, `config/track.yaml`; `assets/crowd/people.png` and `people.json`
 (viewed as contact sheets); the installed folder `ModDev/Locations/SnaefellMountain` (sizes only).
 
+Which copy: every measurement was taken from `build/lap` while it still held v16m (OBJs dated 16:10 to 16:21,
+read before 17:18, when the v16n build began to overwrite it). The copy in `out/backup/build_lap_v16m` was
+then put through the section 2 checks again with the same result (12,500 objects, no fault, same file
+sizes). To repeat any figure here, read the backup, not `build/lap`.
+
 Words: **seen** = read in a file, a log or the people sheet; **computed** = worked out here from the build's
 files with throw-away scripts (not kept); **estimate** = my judgement. Stations are metres from station 0.
 "From the edge" means beyond the road edge.
