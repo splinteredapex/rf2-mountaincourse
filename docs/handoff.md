@@ -1,18 +1,27 @@
 # Handoff between the cloud build and the Windows test
 
-## 11 Dec: read this first (Chris away from the gaming PC; no game run since 10 Dec 21:35)
+## 11 Dec: read this first (Chris on the gaming PC from 19:30; no game run since 10 Dec 21:35)
 
-**Build**: **v16m** installed in ModDev 11 Dec, evening (12,500 meshes, 2.9 GB). v16j plus collision as Chris
-asked (wire fences give way, trunks and walls solid, ground beyond the verge), waving flags, 3D traffic signals,
-pillowed air fences, eaves, rendered MakeHuman spectators with side cards for the front rows, closed parked
-vehicles, 3D tents, tube barriers, film-edge fixes. v16k and v16l were never installed (export failures, fixed).
-What changed: `build/lap/CHANGES.md`. Review: `docs/reviews/review-v16m.md`. Backups: `out/backup/v16j` (installed
-v16j), `out/backup/build_lap_v16m`. Worst view 1.14 M triangles, 1,140 objects; textures 273 MB. Makeover list:
-`docs/model-makeovers.md`. **Next**: crowd in motorsport wear (team tees, softshells, leathers; Chris 11 Dec).
+**Build**: **v16o** installed in ModDev 11 Dec, about 18:30. v16m plus the motorsport crowd (team tees in ten
+invented schemes, softshells, one-piece leathers, leather jackets; children 8-16; a mixed crowd), unmirrored crowd
+cards with narrower side cards, 1,686 people on the Grandstand tiers, ridged stone-wall tops, fanned shrubs, and
+the export pre-flight. What changed: `build/lap/CHANGES.md` (v16o section). Review: `docs/reviews/review-v16o.md`.
+Backups: `out/backup/build_lap_v16m`, `out/backup/build_lap_v16o`. **Drive v16o tonight**: it is the first build
+seen in the game since v12.
 
-**v16m checks** (on top of the list below): people at Bray Hill, Quarterbridge, Creg-ny-Baa (look right, not
-badly cut out); flags waving; a Grandstand car park and a campsite (solid cars, tents); hit a Mountain fence (gives
-way) and a tree (solid); warm load time (collision cache bigger); walls and hedges where you know them.
+**v16p** (committed, data built after v16o; Blender export held until Chris is off the PC, so it does not load the
+PC during his frame-rate runs): collision skirt at the verge, a solid rim at 142 m, water slows the car, one collision
+object per response, buildings solid to 40 m, no trees on mouth or pit tarmac; film survey anchored on signals and
+bridges (median 28 -> 3 m at landmarks), the 2025 film wins for fences, the permanent edge behind race barriers,
+fences on banks, gateposts and gates in film gaps, hillside rule, walls behind pavements; bus shelters, post and
+phone boxes and 2 more petrol forecourts from the films; near trees with limbs, shop fronts in relief, flags in four
+phases on a bent mesh, scaffold-stand people standing, car-park rows nose-in.
+
+**v16o checks** (review-v16m plan 1): cold and warm load time; fps at 2 km, Glen Helen, Ballaugh, Ramsey (Medium and
+Max shadows); people at Bray Hill and Quarterbridge from 30 to 60 degrees; a marshal as you pass; the Grandstand
+crowd; team-shirt lettering reads the right way; the Bungalow car park from behind; flags waving (trace free of
+`flag_anim` errors); hit a Mountain fence at 47.3 km L (gives way); a tree (solid). The verge at 15.5 km still
+has a cliff in v16o (fixed in v16p).
 
 **Test list for Chris** (run `TestBed.exe`, drive, quit from the menu; one item per drive is best):
 1. **Race start and timing first** (the line moved): AI leave the grid, the lap and sector times appear (sector 1
