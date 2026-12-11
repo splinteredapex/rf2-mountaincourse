@@ -1113,12 +1113,19 @@ class Life:
             b0 = np.array([x, y, z + h - 0.05 - hh])
             r3 = np.array([r[0], r[1], 0.0])
             up = np.array([0.0, 0.0, 1.0])
-            pts = [self.d.P(*b0), self.d.P(*(b0 + r3 * w)), self.d.P(*(b0 + r3 * w + up * hh)), self.d.P(*(b0 + up * hh))]
             u0, v0, u1, v1 = flags_mod.cell_uv(nm)
-            uv = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
             nrm = np.cross(r3, up)
-            fm.face(pts, nrm, uv, None)
-            fm.face(pts, -nrm, uv, None)
+            # three panels bent in a shallow S across the fly (review-v16m plan 8: a flat card reads as a board from
+            # the side); the drawn wave moves over it. 12 triangles. ESTIMATED shape.
+            bend = [0.0, 0.07 * w, -0.05 * w, 0.06 * w] if (flags_mod.CARD_M and w > 0.5) else [0.0, 0.0, 0.0, 0.0]
+            for k_ in range(3):
+                a_, b_ = k_ / 3, (k_ + 1) / 3
+                pa, pb = b0 + r3 * w * a_ + nrm * bend[k_], b0 + r3 * w * b_ + nrm * bend[k_ + 1]
+                pts = [self.d.P(*pa), self.d.P(*pb), self.d.P(*(pb + up * hh)), self.d.P(*(pa + up * hh))]
+                ua, ub = u0 + (u1 - u0) * a_, u0 + (u1 - u0) * b_
+                uv = [(ua, v0), (ub, v0), (ub, v1), (ua, v1)]
+                fm.face(pts, nrm, uv, None)
+                fm.face(pts, -nrm, uv, None)
             return
         card(m, self.d.P, (x + r[0] * 0.75, y + r[1] * 0.75, z + h - 0.85), r, 1.5, 0.75, nm)
 
