@@ -102,6 +102,8 @@ SURVEY_EDGE = {"stone_wall": ("stone_wall", (0.8, 1.2, 1.8), 0.5), "rendered_wal
                "open_grass": None, "open_moor": None, "pavement_only": None, "trees_no_boundary": None}
 OPENING_M = {"drive": 4.0, "field_gate": 4.0, "junction_lane": 7.0, "junction_road": 10.0, "car_park": 8.0,
              "layby": 15.0, "forecourt": 12.0}   # gap cut in a film edge at a film opening (ESTIMATED widths)
+NEWER_FILM = "video_harrison"   # the 2025 onboard: newer than the 2023 primary
+CHANGES = {"fence_post_wire", "fence_timber", "railings", "armco", "open_grass", "open_moor", "open_verge"}   # come and go
 SURVEY_SETBACK = {"0": 0.2, "1": 1.0, "2": 2.0, "3-5": 4.0, "5+": 6.0}
 
 BARE_STRAW = [False]          # set from scenery.bare_straw
@@ -2074,6 +2076,7 @@ class Scenery:
                     gaps.setdefault(side, []).append(((a + b) / 2 - half, (a + b) / 2 + half, r["value"]))
         if self.c.get("edge_behind_barriers", True):
             rows_ = self._behind_barriers(rows_)
+        newer = []
         for r in rows_:
             if r["kind"] != "edge" or r["value"] not in SURVEY_EDGE:
                 continue
@@ -2092,10 +2095,23 @@ class Scenery:
                 (r["value"] == "sod_bank" and re.search(r"fenc", nt_, re.I)) or
                 (r["value"] == "stone_wall" and re.search(r"fenc\w* (on|along) (the )?top|on top", nt_, re.I))) else ""
             a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
+            if r["film"] == NEWER_FILM and r["confidence"] in ("med", "high") and r["value"] in CHANGES:
+                newer.append((r, a, b))
             for side in ("L", "R") if r["side"] == "B" else (r["side"],):
                 for c10 in range(max(0, int(a // 10)), min(n10, int(np.ceil(b / 10)))):
                     if q > best.get((side, c10), (0,))[0]:
                         best[(side, c10)] = (q, r["value"], r["height"], r["setback"], topf)
+        # the newer film wins for what changes year to year (fences, rails, barriers, an open verge), but only over
+        # a cell whose edge is itself one of those: walls, banks and hedges do not come and go (review-v16j plan 2)
+        n_new = 0
+        for r, a, b in newer if self.c.get("newer_film_wins", True) else []:
+            for side in ("L", "R") if r["side"] == "B" else (r["side"],):
+                for c10 in range(max(0, int(a // 10)), min(n10, int(np.ceil(b / 10)))):
+                    cur = best.get((side, c10))
+                    if cur is not None and cur[1] in CHANGES and cur[1] != r["value"]:
+                        best[(side, c10)] = (cur[0], r["value"], r["height"], r["setback"], "")
+                        n_new += 1
+        self.stats["survey_newer_film_cells"] = n_new
         step = float(np.median(np.diff(self.st)))
         every = max(1, int(round(2.0 / step)))
         cell = (st0 // 10).astype(int)
