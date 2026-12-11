@@ -115,15 +115,15 @@ race_day:
     height_m: 1.0
     default_colour: board_red
     colours: {Quarterbridge: board_red, Ramsey Hairpin: board_red, Braddan Bridge: board_blue, "Governor's Bridge": board_blue, Creg-ny-Baa: board_black}
-    # where the films put them (review-v16d 6): when set, exactly these corners get boards, wall or no wall
+    # where the films put them (review-v16d 6, v16e 7): exactly these corners, on side L, R or B (both; default the outside)
     corners:
-      Quarterbridge:       {look: board_red}
+      Quarterbridge:       {look: board_red, side: R}             # film 2025 0:46-0:49 R
       Ramsey Hairpin:      {look: board_red}
-      Braddan Bridge:      {look: board_blue}
-      "Governor's Bridge": {look: board_blue}
-      Creg-ny-Baa:         {look: board_black}
-      Signpost Corner:     {look: board_black, height_m: 0.6, length_m: 30}   # low black-and-white blocks (film 2025); white tops not drawn
-      Gooseneck:           {look: board_black, height_m: 0.6, length_m: 30}   # low black blocks with white tops (film 2025, 40,930)
+      Braddan Bridge:      {look: board_blue, side: L}            # film 2025 1:05-1:06 L
+      "Governor's Bridge": {look: board_blue, side: B}            # film 2025 17:05-17:13 both sides
+      Creg-ny-Baa:         {look: board_black, side: R}           # film 2025 15:44-15:46 R, on a fence up the bank
+      Signpost Corner:     {look: board_black, height_m: 0.6, length_m: 30, side: R}   # low black-and-white blocks (film 2025); white tops not drawn
+      Gooseneck:           {look: board_black, height_m: 0.6, length_m: 30, side: R}   # low black blocks with white tops (film 2025, 40,930)
 
 woodland:
   # Depth beyond the near trees: canopy-height crowns out to far_reach_m as cheap crossed cards
