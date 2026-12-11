@@ -202,6 +202,9 @@ def animate(node, anim, name):
         node.Animation = "2"
         node.Animation_Sub_Type = "1"
         node.Animation_Frame_Count = int(anim["frames"])
+        # the add-on parses this as a comma list ("a-b" ranges step the wrong way in its GetFrameList), and an
+        # empty string fails the whole export (v16k first try)
+        node.Animation_Frame_Sequence = ",".join(str(k) for k in range(int(anim["frames"])))
         node.Animation_Frequency = float(anim.get("fps", 12.0))
         print(f"ANIM {name}: {int(anim['frames'])} frames at {float(anim.get('fps', 12.0))}")
     except Exception as ex:                       # add-on without the properties: the flag stays still
