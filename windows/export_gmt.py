@@ -258,6 +258,18 @@ def material_for(name, tmpl, kd, maps, cache, man=None, shaders=None):
             anim["start"] = 0
             e = {**e, "anim": anim}
             print(f"ANIM {name}: phase {s0} as its own frames {base}{letter}00..{n - 1:02d}")
+        if anim and slots.get("sBase"):
+            # the game names each frame as the texture's own name plus two digits: flag_animc00 -> flag_animc0000 ..
+            # flag_animc0011 (v16q, 11 Dec: "Invalid filename for texture file flag_animc0000.DDS"; loaded once these
+            # were added by hand). Write them beside the frames.
+            import re as _re
+            stem = slots["sBase"][:-4]
+            base = _re.sub(r"\d+$", "", stem)
+            for j in range(int(anim["frames"])):
+                src = os.path.join(maps, f"{base}{j:02d}.dds")
+                if os.path.exists(src):
+                    shutil.copy2(src, os.path.join(maps, f"{stem}{j:02d}.dds"))
+            print(f"ANIM {name}: frames also as {stem}00..{int(anim['frames']) - 1:02d} (the game's naming)")
         for slot in SHADER_SLOTS[shader]:
             img = bpy.data.images.load(os.path.join(maps, slots[slot]), check_existing=True)
             node = mat.node_tree.nodes[slot]
