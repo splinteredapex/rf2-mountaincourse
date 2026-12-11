@@ -19,7 +19,7 @@ rFactor 2 axes: x = east, y = up, z = north here (left-handed). The Blender expo
 vertex (x, y, z) as (x, z, y), so importing our OBJ with Blender's defaults lands it the right way round.
 """
 from __future__ import annotations
-import csv, re, sys
+import csv, os, re, sys
 from pathlib import Path
 import yaml
 
@@ -450,6 +450,17 @@ def main(section="lap", config=None):
     lines = [SCN_HEADER.format(title=cfg["course"]["name"], venue=venue, layout=layout, lighting=lighting,
                                cx=float(first["x_east"]), cy=float(first["z_up"]) + probe_up, cz=float(first["y_north"]))]
     perf = track.get("performance") or {}
+    # Frame-rate steps for the TT rig (config/perf_profiles.yaml), applied on top when PERF_STEP=N is set, so a cut can
+    # be tried in minutes with windows/layout_only.py (layout files only, no mesh export)
+    step_n = int(os.environ.get("PERF_STEP", "0") or 0)
+    prof_path = root / "config/perf_profiles.yaml"
+    if step_n and prof_path.exists():
+        import copy
+        perf = copy.deepcopy(perf)
+        for st_ in (yaml.safe_load(prof_path.read_text()) or {}).get("steps", [])[:step_n]:
+            for key, val in (st_.get("set") or {}).items():
+                perf.setdefault(key, {}).update(val)
+            print(f"performance step: {st_.get('name')}")
     draw_m = {**DRAW_M, **(perf.get("draw_m") or {})}
     detail = {**DETAIL, **(perf.get("detail") or {})}
     shadows = perf.get("shadows") or {}
