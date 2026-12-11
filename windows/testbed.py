@@ -176,6 +176,8 @@ def main():
             break
         time.sleep(3)
     say("game closed")
+    say("load time from this run's trace (scene = no user input in it; init may include time in the menus):")
+    subprocess.run([PY, str(ROOT / "windows" / "load_time.py"), "--last", "1"], cwd=str(ROOT))
 
     for adapter, tid in turned_off:
         say(f"HDR back on, screen {tid}" + ("" if hdr_set(adapter, tid, True) else " FAILED (Win+Alt+B)"))

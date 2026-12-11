@@ -987,6 +987,15 @@ shadows. Largest: Trees 99, Roofs 72, BldBack 62, Buildings 60, verges 104 (+104
 one at a time, measuring each (`config/track.yaml performance`): (1) Roofs and BldBack shadows to High up (groups 12);
 (2) mid Trees draw range 2,200 -> 1,500 m in town; (3) FarBuildings to High detail; (4) Walls shadows to Medium up.
 
+### Load times so far, from the traces (11 Dec, `windows/load_time.py`; seen)
+
+Scene load (track meshes, textures, collision; no user input in it): **11-12 s warm** (8 and 10 Dec repeat loads),
+**52-112 s cold** (first load after an install: 64 s on 8 Dec, 52 s and 112 s on 10 Dec; likely the collision
+cache being built). AI related-waypoint pass about 1.0 s every time. Whole wait, scene to cars on the grid: 25-30 s
+warm, 66-131 s cold, but the middle phase sometimes takes 33-65 s, which probably includes time in the menus, so
+only the scene phase is a clean number. Proposed pass mark (to agree with Chris): warm scene load under 20 s
+on the test PC, which allows for the rigs' slower CPU and disks. The test bed now prints this after each run.
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.
