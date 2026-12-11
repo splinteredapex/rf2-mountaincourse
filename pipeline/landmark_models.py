@@ -489,10 +489,19 @@ def _grandstand_ads(lay, ends, z0, z1, out, P, salt, station_m=300.0):
     adverts.board_runs(lay, "RaceDay", "grandstand", st_, d, np.full(n, z0), np.full(n, z1), o, P, piece_m=8.0, salt=salt * 97)
 
 
+def _flag(lay, c, q, z0, h, t, look, P, kind=KIND):
+    """A thin flagpole with a small flag (atlas colour) flying along t."""
+    _abox(lay, kind, "steel_white", q[0], q[1], z0, P, 0.07, 0.07, h, 0.0, top=False)
+    for s_ in (1, -1):
+        rect(lay, look, c, q, q + t * 1.1, z0 + h - 0.75, z0 + h - 0.05, np.array([-t[1], t[0]]) * s_, P, 0.0, kind)
+
+
 def grandstand(lm, it, poly, st, lay, surface, P):
-    """Douglas Grandstand on its measured footprint (model_only): stepped seating rising away from the
-    road, back and end walls, a mono-pitch canopy on steel columns overhanging the front, a fascia board,
-    and the glazed race-control tower at the approach end."""
+    """Douglas Grandstand on its measured footprint (model_only), as the 2023 onboard shows it at 1266-1268 s:
+    a red-brick building with a pale sponsor band along its top, OPEN seating terraces rising behind it (no
+    canopy), white rails, a row of flags along the back, and the race-control tower standing at the front:
+    a brick shaft carrying three glazed floors with dark bands between them and a lattice mast.
+    canopy: true brings back the pre-v16r mono-pitch canopy (not seen in the films)."""
     o = it.get("model_opts") or {}
     g = geom_of(lm, poly, surface)
     fr = Frame(poly, g["road_dir"])
@@ -500,34 +509,46 @@ def grandstand(lm, it, poly, st, lay, surface, P):
     z = g["base"] + 0.3
     L, W = fr.L, fr.W
     fs = 1.0 if np.dot(fr.v, g["to_road"]) > 0 else -1.0       # +v towards the road?
-    H = float(o.get("height_m", 12.0))
-    depth = min(float(o.get("seating_depth_m", 18.0)), 2 * W)    # seating occupies the front of the footprint
+    H = float(o.get("height_m", 9.5))
+    depth = min(float(o.get("seating_depth_m", 16.0)), 2 * W)    # seating occupies the front of the footprint
     tiers = int(o.get("tiers", 14))
-    z_front = z + float(o.get("front_wall_m", 2.2))
-    z_back = z + H - 3.2
+    z_front = z + float(o.get("front_wall_m", 3.4))
+    z_back = z + H - 1.2
     hd = math.atan2(fr.u[1], fr.u[0])
     u = fr.u
     vf = fr.v * fs                                                # towards the road
 
     def pt(a, b):                                                 # a along, b = metres back from the front line
         return fr.o + u * a + vf * (W - b)
-    wall = o.get("wall", "cladding_cream")
-    # front wall below the first row, with a white rail on top
-    rect(lay, o.get("front_wall", "concrete"), c, pt(-L, 0), pt(L, 0), z - 0.3, z_front, vf, P, 0.0)
-    rect(lay, "steel_white", c, pt(-L, 0), pt(L, 0), z_front, z_front + 1.0, vf, P, 0.0)
-    _grandstand_ads(lay, [pt(-L, 0) + vf * 0.04, pt(L, 0) + vf * 0.04], z_front + 0.05, z_front + 0.95, vf, P, 1)
-    # seating tiers
+    wall = o.get("wall", "brick_red")
+    band = o.get("band", "steel_white")
+    canopy = bool(o.get("canopy", False))
+    # brick front under the first row: doors and windows along it, a pale band on top carrying the boards
+    rect(lay, wall, c, pt(-L, 0), pt(L, 0), z - 0.3, z_front - 0.9, vf, P, 0.0)
+    rect(lay, band, c, pt(-L, 0), pt(L, 0), z_front - 0.9, z_front, vf, P, 0.0)
+    _grandstand_ads(lay, [pt(-L, 0) + vf * 0.04, pt(L, 0) + vf * 0.04], z_front - 0.85, z_front - 0.05, vf, P, 1)
+    for k_, a in enumerate(np.arange(-L + 3.0, L - 2.0, 6.0)):   # openings in the brick front (ESTIMATED rhythm)
+        q = pt(a, 0)
+        if k_ % 3 == 1:
+            rect(lay, "trim_black", c, q - u * 1.2, q + u * 1.2, z, z + 2.3, vf, P, 0.03)       # roller door
+        else:
+            window(lay, c, q, u, vf, z + 0.9, 1.6, 1.1, P, "frame_white", style="modern_dark")
+    for zz in (z_front + 0.55, z_front + 1.05):                    # white rail along the front of the seating
+        rect(lay, "steel_white", c, pt(-L, 0), pt(L, 0), zz, zz + 0.06, vf, P, 0.0)
+    for a in np.arange(-L, L + 0.1, 2.5):
+        q = pt(min(a, L), 0)
+        rect(lay, "steel_white", c, q - u * 0.03, q + u * 0.03, z_front, z_front + 1.1, vf, P, 0.0)
+    # seating tiers: pale plastic seats (film: light grey-pink rows), a concrete tread every fourth
     for k in range(tiers):
         b0, b1 = depth * k / tiers, depth * (k + 1) / tiers
         z0 = z_front + (z_back - z_front) * k / tiers
         z1 = z_front + (z_back - z_front) * (k + 1) / tiers
-        lay.look(KIND, o.get("seat", "seat_blue") if k % 4 else o.get("tread", "concrete"), c[0], c[1],
+        lay.look(KIND, o.get("seat", "sill_stone") if k % 4 else o.get("tread", "concrete"), c[0], c[1],
                  [P(*pt(-L, b0), z0), P(*pt(L, b0), z0), P(*pt(L, b1), z0), P(*pt(-L, b1), z0)], _up())
         rect(lay, o.get("riser", "concrete"), c, pt(L, b1), pt(-L, b1), z0, z1, vf, P, 0.0)   # riser faces the road
-    # race-day crowd on the tiers (review-v16m: the Grandstand, the most crowded place on the course, was bare):
-    # standing figures facing the road, about 3 in 4 places taken, aisles clear. ESTIMATED fill; knob
-    # model_opts crowd_fill (0 = none).
-    fill = float(o.get("crowd_fill", 0.75))
+    # race-day crowd on the tiers: figures facing the road, aisles clear. ESTIMATED fill; knob crowd_fill
+    # (0 = none). 0.45 from v16r: the 2023 film on a practice day shows the rows about half taken.
+    fill = float(o.get("crowd_fill", 0.45))
     if fill > 0 and lm.sc.c.get("race_day", True):
         import crowds
         rr = np.random.default_rng(4242)
@@ -541,7 +562,7 @@ def grandstand(lm, it, poly, st, lay, surface, P):
                 if rr.random() > fill or np.min(np.abs(aisles - a)) < 0.9:
                     continue
                 q = pt(a + rr.uniform(-0.12, 0.12), b0 + rr.uniform(0.0, 0.25))
-                sc_ = rr.uniform(0.92, 1.05)
+                sc_ = rr.uniform(0.92, 1.05) * 0.8             # seated: the card stands about 1.3 m off the tread
                 crowds.card(lay.mesh("Crowds", crowds.MAT, *q), P, (q[0], q[1], z0 - 0.02), right, sc_, 2.0 * sc_,
                             f"p{int(rr.choice(cells))}")
                 lm.sc.stats["grandstand_people"] = lm.sc.stats.get("grandstand_people", 0) + 1
@@ -564,55 +585,82 @@ def grandstand(lm, it, poly, st, lay, surface, P):
             z1 = z_front + (z_back - z_front) * (k + 1) / tiers
             a_, b_ = (pt(s * L, b1), pt(s * L, b0)) if s > 0 else (pt(s * L, b0), pt(s * L, b1))
             rect(lay, wall, c, a_, b_, z - 0.3, z1 + 1.1, n, P, 0.0)
+            rect(lay, wall, c, b_, a_, z1, z1 + 1.1, -n, P, 0.0)   # inside face of the end screen
         a_, b_ = (pt(s * L, 2 * W), pt(s * L, depth)) if s > 0 else (pt(s * L, depth), pt(s * L, 2 * W))
         rect(lay, wall, c, a_, b_, z - 0.3, z + H, n, P, 0.0)
-        # upper part of the end screen under the canopy
-        lay.look(KIND, wall, c[0], c[1], [P(*pt(s * L, 0), z_front + 1.0), P(*pt(s * L, depth), z_back + 1.1),
-                                           P(*pt(s * L, depth), z + H), P(*pt(s * L, 0), z + H - 1.2)][:: (1 if s > 0 else -1)],
-                 np.array([*n, 0.0]), corners=False)
+        if canopy:                                                # upper part of the end screen under the canopy
+            lay.look(KIND, wall, c[0], c[1], [P(*pt(s * L, 0), z_front + 1.0), P(*pt(s * L, depth), z_back + 1.1),
+                                               P(*pt(s * L, depth), z + H + 2.5), P(*pt(s * L, 0), z + H + 1.3)][:: (1 if s > 0 else -1)],
+                     np.array([*n, 0.0]), corners=False)
     lay.look("Roofs", "flat_grey", c[0], c[1], [P(*pt(-L, depth), z + H), P(*pt(L, depth), z + H), P(*pt(L, 2 * W), z + H),
                                                 P(*pt(-L, 2 * W), z + H)], _up(), corners=False)
-    # canopy: from the back wall top, falling 1.2 m to an edge 2 m in front of the front wall
-    ov = float(o.get("canopy_overhang_m", 2.0))
-    zc_b, zc_f = z + H, z + H - 1.2
-    cb, cf = [pt(-L - 0.5, depth), pt(L + 0.5, depth)], [pt(-L - 0.5, -ov), pt(L + 0.5, -ov)]
-    top = [P(*cb[0], zc_b + 0.25), P(*cb[1], zc_b + 0.25), P(*cf[1], zc_f + 0.25), P(*cf[0], zc_f + 0.25)]
-    lay.look("Roofs", o.get("roof", "metal_grey"), c[0], c[1], top, np.array([*(vf * 0.1), 1.0]), corners=False)
-    lay.look(KIND, "steel_white", c[0], c[1], [P(*cb[0], zc_b), P(*cf[0], zc_f), P(*cf[1], zc_f), P(*cb[1], zc_b)],
-             np.array([0, 0, -1.0]), corners=False)
-    rect(lay, o.get("fascia", "sign_green"), c, cf[0], cf[1], zc_f - 0.9, zc_f + 0.25, vf, P, 0.0)   # fascia board
-    _grandstand_ads(lay, [cf[0] + vf * 0.04, cf[1] + vf * 0.04], zc_f - 0.85, zc_f + 0.2, vf, P, 2)
-    for a in np.arange(-L + 4, L - 2, float(o.get("column_pitch_m", 9.0))):                          # columns
-        q = pt(a, -ov + 0.6)
-        _abox(lay, KIND, "steel_white", q[0], q[1], z - 0.3, P, 0.3, 0.3, zc_f - z + 0.3, hd)
-    # race-control tower at the approach end (lower station), on the road side
-    tw = o.get("tower", {"w": 7.0, "d": 7.0, "h": 16.0})
+    if canopy:
+        # canopy: from above the back wall, falling 1.2 m to an edge 2 m in front of the front wall
+        ov = float(o.get("canopy_overhang_m", 2.0))
+        zc_b, zc_f = z + H + 2.5, z + H + 1.3
+        cb, cf = [pt(-L - 0.5, depth), pt(L + 0.5, depth)], [pt(-L - 0.5, -ov), pt(L + 0.5, -ov)]
+        top = [P(*cb[0], zc_b + 0.25), P(*cb[1], zc_b + 0.25), P(*cf[1], zc_f + 0.25), P(*cf[0], zc_f + 0.25)]
+        lay.look("Roofs", o.get("roof", "metal_grey"), c[0], c[1], top, np.array([*(vf * 0.1), 1.0]), corners=False)
+        lay.look(KIND, "steel_white", c[0], c[1], [P(*cb[0], zc_b), P(*cf[0], zc_f), P(*cf[1], zc_f), P(*cb[1], zc_b)],
+                 np.array([0, 0, -1.0]), corners=False)
+        rect(lay, o.get("fascia", "sign_green"), c, cf[0], cf[1], zc_f - 0.9, zc_f + 0.25, vf, P, 0.0)   # fascia board
+        _grandstand_ads(lay, [cf[0] + vf * 0.04, cf[1] + vf * 0.04], zc_f - 0.85, zc_f + 0.2, vf, P, 2)
+        for a in np.arange(-L + 4, L - 2, float(o.get("column_pitch_m", 9.0))):                          # columns
+            q = pt(a, -ov + 0.6)
+            _abox(lay, KIND, "steel_white", q[0], q[1], z - 0.3, P, 0.3, 0.3, zc_f - z + 0.3, hd)
+    else:
+        # flags along the back of the open stand (film: a row of national flags on white poles)
+        fl = o.get("flags", ["sign_red", "sign_blue", "steel_white", "banner_yellow", "sign_green"])
+        if fl and lm.sc.c.get("race_day", True):
+            for k_, a in enumerate(np.arange(-L + 2.0, L - 1.0, float(o.get("flag_pitch_m", 7.0)))):
+                _flag(lay, c, pt(a, depth - 0.3), z + H, 4.5, u, fl[k_ % len(fl)], P)
+        for zz in (z + H + 0.55, z + H + 1.05):                    # rail along the top row
+            rect(lay, "steel_white", c, pt(-L, depth - 0.1), pt(L, depth - 0.1), zz, zz + 0.06, vf, P, 0.0)
+    # race-control tower standing at the front of the stand (film 2023, 1266.5 s)
+    tw = o.get("tower", {"w": 7.0, "d": 7.0, "h": 19.0})
     if tw:
         k0 = int(surface.station_offset(np.array([pt(-L, 0)[0]]), np.array([pt(-L, 0)[1]]))[0][0])
         k1 = int(surface.station_offset(np.array([pt(L, 0)[0]]), np.array([pt(L, 0)[1]]))[0][0])
-        s_end = -1 if lm.sc.st[k0] < lm.sc.st[k1] else 1
-        if tw.get("at") == "far_end":
-            s_end = -s_end
-        tq = pt(s_end * (L - tw["w"] / 2), tw["d"] / 2 + 1.0)
+        s_end = -1 if lm.sc.st[k0] < lm.sc.st[k1] else 1          # the end the rider reaches first
+        if tw.get("along") is not None:                           # 0 = the end reached first, 1 = the far end
+            a_t = -s_end * (2 * float(tw["along"]) - 1) * (L - tw["w"] / 2)
+        else:
+            a_t = (-s_end if tw.get("at") == "far_end" else s_end) * (L - tw["w"] / 2)
+        tq = pt(a_t, tw["d"] / 2 - float(tw.get("forward_m", 1.0)))
         th = float(tw["h"])
+        fh = float(tw.get("floor_h", 2.8))
+        nfl = int(tw.get("glazed_floors", 3))
+        z_gl = z + th - nfl * fh                                  # underside of the glazed floors
         tlook = tw.get("look", wall)
-        _abox(lay, KIND, tlook, tq[0], tq[1], z - 0.3, P, tw["w"], tw["d"], th - 3.0, hd)
-        if tw.get("band"):                                       # floor bands with window strips (1986 tower)
-            for zz in np.arange(z + 2.6, z + th - 3.5, float(tw.get("floor_h", 3.0))):
-                _abox(lay, KIND, tw["band"], tq[0], tq[1], zz, P, tw["w"] + 0.12, tw["d"] + 0.12, 0.55, hd, top=False)
-                _abox(lay, KIND, "window", tq[0], tq[1], zz + 0.55, P, tw["w"] + 0.04, tw["d"] + 0.04, 1.2, hd, top=False)
-        # glazed control room on top, leaning out over the road side
-        gq = tq + vf * 0.6
-        _abox(lay, KIND, "window", gq[0], gq[1], z + th - 3.3, P, tw["w"] + 0.6, tw["d"] + 1.2, 2.6, hd, top=False)
-        for zz in (z + th - 3.4, z + th - 0.7):
-            _abox(lay, KIND, "trim_black", gq[0], gq[1], zz, P, tw["w"] + 0.8, tw["d"] + 1.4, 0.3, hd)
-        for a in (-1, 0, 1):                                      # mullions on the road face
-            q = gq + u * a * (tw["w"] + 0.6) / 3 + vf * ((tw["d"] + 1.2) / 2 + 0.02)
-            rect(lay, "trim_black", c, q - u * 0.06, q + u * 0.06, z + th - 3.3, z + th - 0.7, vf, P, 0.0)
-        lay.look("Roofs", "flat_grey", c[0], c[1], [P(*(gq + u * sx * (tw["w"] / 2 + 0.4) + vf * sy * (tw["d"] / 2 + 0.7)), z + th - 0.4)
-                                                    for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))], _up(), corners=False)
-        rect(lay, o.get("fascia", "sign_green"), c, gq - u * tw["w"] / 2 + vf * ((tw["d"] + 1.2) / 2 + 0.3),
-             gq + u * tw["w"] / 2 + vf * ((tw["d"] + 1.2) / 2 + 0.3), z + th - 4.4, z + th - 3.5, vf, P, 0.0)
+        _abox(lay, KIND, tlook, tq[0], tq[1], z - 0.3, P, tw["w"], tw["d"], z_gl - z + 0.3, hd)
+        for zz in np.arange(z + 3.2, z_gl - 2.0, 3.2):            # small windows up the shaft (ESTIMATED)
+            window(lay, c, tq + vf * tw["d"] / 2, u, vf, zz, 1.4, 1.1, P, "frame_white", style="modern_dark")
+            for sx in (-1, 1):
+                window(lay, c, tq + u * sx * tw["w"] / 2, vf, u * sx, zz, 1.4, 1.1, P, "frame_white", style="modern_dark")
+        ow = float(tw.get("overhang_m", 0.6))
+        hw, hd2 = tw["w"] / 2 + ow, tw["d"] / 2 + ow
+        for k_ in range(nfl):                                     # glazed floors: dark band, then glass
+            zz = z_gl + k_ * fh
+            _abox(lay, KIND, tw.get("band", "trim_black"), tq[0], tq[1], zz, P, 2 * hw, 2 * hd2, 0.9, hd, top=False)
+            _abox(lay, KIND, tw.get("glass", "glass"), tq[0], tq[1], zz + 0.9, P, 2 * hw - 0.1, 2 * hd2 - 0.1, fh - 0.9, hd, top=False)
+            for sx in (-1, 1):                                    # corner posts
+                for sy in (-1, 1):
+                    q = tq + u * sx * (hw - 0.05) + vf * sy * (hd2 - 0.05)
+                    _abox(lay, KIND, "steel_white", q[0], q[1], zz + 0.9, P, 0.16, 0.16, fh - 0.9, hd, top=False)
+            for a in (-1 / 3, 1 / 3):                             # mullions on the four faces
+                for dv_, tt_, half_, off_ in ((vf, u, hw, hd2), (-vf, u, hw, hd2), (u, vf, hd2, hw), (-u, vf, hd2, hw)):
+                    q = tq + dv_ * off_ + tt_ * a * half_
+                    rect(lay, "steel_white", c, q - tt_ * 0.04, q + tt_ * 0.04, zz + 0.9, zz + fh, dv_, P, 0.0)
+        _abox(lay, KIND, tw.get("band", "trim_black"), tq[0], tq[1], z + th, P, 2 * hw + 0.2, 2 * hd2 + 0.2, 0.5, hd)
+        mh = float(tw.get("mast_m", 7.0))                         # lattice mast with aerials
+        if mh > 0:
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    q = tq + u * sx * 0.35 + vf * sy * 0.35
+                    _abox(lay, KIND, "steel_grey", q[0], q[1], z + th + 0.5, P, 0.07, 0.07, mh, hd, top=False)
+            for zz in np.arange(z + th + 1.5, z + th + mh, 1.4):
+                _abox(lay, KIND, "steel_grey", tq[0], tq[1], zz, P, 0.76, 0.76, 0.06, hd)
+            _abox(lay, KIND, "steel_white", tq[0], tq[1], z + th + mh * 0.55, P, 1.6, 0.12, 0.5, hd)
     return 1
 
 

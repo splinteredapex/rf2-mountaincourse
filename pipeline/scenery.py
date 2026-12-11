@@ -1217,6 +1217,10 @@ class Scenery:
         if override:
             st_.update({k: v for k, v in override.items() if k in st_ or k in ("height_m", "tower", "front_look", "sign_look", "bays", "brand")})
             st_["source"] = "landmark"
+            if "storeys" in override or "storey_h" in override:
+                # a landmark's storey count sets its wall height (it only changed the label before, so the
+                # Ballacraine Hotel, the Central and Ginger Hall stood one storey high: review-v16q captures)
+                st_["wall_h"] = float(st_["storeys"]) * float(st_["storey_h"]) + 0.3
         nm = r.get("names")
         nm = nm.get("primary") if isinstance(nm, dict) else None
         named = (getattr(self, "gs", {}).get("building_heights") or {}).get(nm)

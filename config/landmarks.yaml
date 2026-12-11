@@ -49,13 +49,16 @@ landmarks:
     building: Grandstand
     model: grandstand
     model_only: true
-    model_opts: {height_m: 12, tiers: 14, seating_depth_m: 18, canopy_overhang_m: 2.0, fascia: sign_green,
-                 front_wall: trim_black, riser: steel_white, tread: concrete, seat: seat_blue,
-                 tower: {w: 8, d: 8, h: 21, look: brick_red, band: render_white, floor_h: 3.0, at: far_end}}   # 2025 onboard: the tower passes 70-90 m after the start
-    style: {kind: church, roof_shape: mono, mono_high: front, pitch_deg: 12, wall: cladding_cream, roof: metal_grey,
-            front_look: seat_blue, windows: false, door: false, chimneys: 0}
-    measured: footprint (map); 1986 brick grandstand with a race control tower (published history); white steel-framed stands above a dark wall, tall red-and-white banded tower set back on the left (road-car film)
-    estimated: height 12 m, tower 21 m and 8 m square, seat colour, canopy
+    # v16r, from the 2023 onboard at 1266.0-1267.6 s (work/video_2023): the stand is OPEN (no canopy), pale seats over a
+    # red-brick building with a white sponsor band, flags along the back; the tower is a brick shaft with three glazed
+    # floors, dark bands and a lattice mast, standing at the front with the longer part of the stand after it.
+    model_opts: {height_m: 9.5, tiers: 12, seating_depth_m: 12.5, front_wall_m: 3.4, wall: brick_red, band: steel_white,
+                 riser: concrete, tread: concrete, seat: sill_stone, crowd_fill: 0.45,
+                 tower: {w: 7.5, d: 7.5, h: 19.0, look: brick_red, band: trim_black, floor_h: 2.8, glazed_floors: 3,
+                         overhang_m: 0.6, mast_m: 7.0, along: 0.3, forward_m: 2.0}}
+    style: {kind: church, roof_shape: flat, wall: brick_red, roof: flat_grey, windows: false, door: false, chimneys: 0}
+    measured: footprint 113 x 15 m (map); seen in the 2023 onboard (1266.0-1267.6 s) open terraced seating with no roof, red-brick base with a white band of boards, white rails, flags on poles along the back, brick tower with three glazed floors and a mast; 1986 brick grandstand with a race control tower (published history)
+    estimated: heights (stand 9.5 m, tower 19 m plus a 7 m mast), tower 7.5 m square and 30 % along the stand from the end reached first, door and window rhythm of the brick front, seat colour (pale grey), crowd fill
 
   - name: Timekeepers' box
     type: cabin
