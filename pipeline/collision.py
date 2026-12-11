@@ -316,6 +316,7 @@ def ground_band(out, f, base, road, cl, c, mats):
     fade = 2 * float(far.get("near_grid_m", far.get("grid_m", 10.0)))
     corridor = float(max((cfg_.get("corridor") or {}).get("offsets_m", [32.0])))
     total = 0
+    band_v = []                                       # the band's vertices near the corridor edge, for the skirt
     for path in sorted(out.glob("track_s[0-9]*.obj")):
         for o in read_objects(path, ("Terrain",)):
             v = np.asarray(o["v"], float)
@@ -329,6 +330,7 @@ def ground_band(out, f, base, road, cl, c, mats):
             x_ = np.clip((edge - corridor) / fade, 0, 1)
             v = v.copy()
             v[:, 2] += sink * (1 - x_ * x_ * (3 - 2 * x_))
+            band_v.append(v[(edge > corridor - 1.0) & (edge < corridor + 12.0)])
             tris = [t for t in o["f"] if edge[t].min() < band and edge[t].max() > corridor - 1.0]
             tris = [t[:3] if len(t) == 3 else t for t in tris]
             tris = [tt for t in tris for tt in ([t] if len(t) == 3 else [[t[0], t[k], t[k + 1]] for k in range(1, len(t) - 1)])]
@@ -347,7 +349,68 @@ def ground_band(out, f, base, road, cl, c, mats):
                 f.write(f"f {a}/{a} {a + 1}/{a + 1} {a + 2}/{a + 2}\n")
             base += 3 * len(tris)
             total += len(tris)
-    return total, base
+    n_sk, base = skirt(out, f, base, road, cl, c, mats, corridor, np.vstack(band_v) if band_v else np.zeros((0, 3)))
+    return total + n_sk, base
+
+
+def skirt(out, f, base, road, cl, c, mats, corridor, band_v):
+    """A solid collision skirt along the collision verges' outer row, from the verge down or up to the ground band,
+    wherever they differ by more than collision.skirt_min_m (review-v16m: where the corridor is graded or squeezed,
+    cliffs of 1-7 m at 32 m that a car fell into). Like the drawn scenery: a cutting bank is a wall, an
+    embankment edge is a drop onto ground. Prints the step figures. Returns (triangles, next vertex index)."""
+    lim = float(c.get("skirt_min_m", 0.5))
+    if lim <= 0 or not len(band_v):
+        return 0, base
+    bkd = cKDTree(band_v[:, :2])
+    pts = []                                          # (side, station index, x, y, z) of the outer row
+    for path in sorted(out.glob("track_s[0-9]*.obj")):
+        for o in read_objects(path, ("CollVergeL", "CollVergeR")):
+            v = np.asarray(o["v"], float)
+            if not len(v):
+                continue
+            d, i = road.query(v[:, :2])
+            sel = (d - cl[i, 2] / 2) > corridor - 0.6
+            side = 0 if o["name"].startswith("CollVergeL") else 1
+            pts += [(side, int(i_), *p_) for i_, p_ in zip(i[sel], v[sel])]
+    if not pts:
+        return 0, base
+    P_ = np.array(pts, float)
+    _, keep = np.unique(np.round(P_[:, 2:4], 2), axis=0, return_index=True)    # OBJ corners repeat per face
+    P_ = P_[np.sort(keep)]
+    from scipy.interpolate import LinearNDInterpolator
+    dq, _ = bkd.query(P_[:, 2:4])
+    zi = LinearNDInterpolator(band_v[:, :2], band_v[:, 2])(P_[:, 2:4])
+    zb = np.where((dq < 12.0) & np.isfinite(zi), zi, P_[:, 4])
+    step = zb - P_[:, 4]
+    a = np.abs(step)
+    print(f"collision ground step at the verge's outer edge: median {np.median(a):.2f} m, over 0.3 m "
+          f"{int((a > 0.3).sum())}, over 1 m {int((a > 1).sum())}, max {a.max():.2f} m of {len(a)} points")
+    order = np.lexsort((P_[:, 1], P_[:, 0]))
+    tris = []
+    for k0, k1 in zip(order[:-1], order[1:]):
+        if P_[k0, 0] != P_[k1, 0] or np.hypot(*(P_[k1, 2:4] - P_[k0, 2:4])) > 40:   # verge rows are simplified
+            continue
+        if max(a[k0], a[k1]) < lim:
+            continue
+        lo0, hi0 = sorted((P_[k0, 4], zb[k0]))
+        lo1, hi1 = sorted((P_[k1, 4], zb[k1]))
+        lo0, lo1 = lo0 - 0.3, lo1 - 0.3               # into the ground a little, so nothing slips under
+        q = [(P_[k0, 2], P_[k0, 3], lo0), (P_[k1, 2], P_[k1, 3], lo1), (P_[k1, 2], P_[k1, 3], hi1), (P_[k0, 2], P_[k0, 3], hi0)]
+        tris += [(q[0], q[1], q[2]), (q[0], q[2], q[3])]
+    if not tris:
+        return 0, base
+    mats.add(TRUNK_MAT)
+    f.write("o CollSolid_skirt\n")
+    for t in tris:
+        for x, y, z in t:
+            f.write(f"v {x:.3f} {z:.3f} {-y:.3f}\n")
+    f.write("vt 0 0\n" * (3 * len(tris)))
+    f.write(f"usemtl {TRUNK_MAT}\ns off\n")
+    for k in range(len(tris)):
+        b_ = base + 3 * k
+        f.write(f"f {b_}/{b_} {b_ + 1}/{b_ + 1} {b_ + 2}/{b_ + 2}\n")
+    print(f"collision skirt: {len(tris)} triangles where the step is over {lim} m")
+    return len(tris), base + 3 * len(tris)
 
 
 if __name__ == "__main__":

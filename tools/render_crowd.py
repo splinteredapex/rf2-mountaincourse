@@ -61,8 +61,7 @@ def make_person(rng, spec):
     macro = {"gender": spec["gender"], "age": spec["age"], "muscle": rng.uniform(0.35, 0.65),
              "weight": rng.uniform(0.35, 0.8), "proportions": 0.5, "height": rng.uniform(0.3, 0.7),
              "cupsize": 0.5, "firmness": 0.5,
-             "race": {"caucasian": 0.9, "african": 0.05, "asian": 0.05} if rng.random() < 0.85 else
-             {"caucasian": 0.3, "african": 0.35, "asian": 0.35}}
+             "race": {e: (0.88 if e == spec.get("eth", "caucasian") else 0.06) for e in ("caucasian", "african", "asian")}}
     body = HumanService.create_human(macro_detail_dict=macro)
     rig = HumanService.add_builtin_rig(body, "game_engine")
     try:
@@ -436,12 +435,17 @@ OUTFIT_F = ["female_casualsuit01", "male_casualsuit01", "male_casualsuit03", "ma
 
 def spec_for(i, kind, rng):
     g = 1 if (kind == "marshal" and rng.random() < 0.8) or rng.random() < 0.68 else 0
-    age = 0.08 if kind == "kid" else rng.choice([0.35, 0.45, 0.5, 0.6, 0.7, 0.8])
+    # children 8-16 (review-v16m: all eight were toddlers); MakeHuman age 0.1875 is about 11 years
+    age = rng.uniform(0.12, 0.25) if kind == "kid" else rng.choice([0.35, 0.45, 0.5, 0.6, 0.7, 0.8])
     band = "young" if age < 0.5 else "middleage" if age < 0.75 else "old"
+    # an international crowd (review-v16m: 96 of 96 white). ESTIMATED mix for TT visitors.
+    r_ = rng.random()
+    eth = "african" if r_ < 0.07 else "asian" if r_ < 0.14 else "caucasian"
     clothes = [rng.choice(OUTFIT_M if g else OUTFIT_F), rng.choice(["shoes01", "shoes02", "shoes03", "shoes04", "shoes05", "shoes06"])]
     if kind == "marshal":
         clothes[0] = rng.choice(["male_casualsuit03", "male_casualsuit05", "male_casualsuit01"])
-    return {"gender": float(g), "age": age, "skin": SKINS[(band, g)], "hair": rng.choice(HAIR_M if g else HAIR_F),
+    skin = SKINS[(band, g)] if eth == "caucasian" else f"{band}_{eth}_{'male' if g else 'female'}"
+    return {"gender": float(g), "age": age, "skin": skin, "eth": eth, "hair": rng.choice(HAIR_M if g else HAIR_F),
             "clothes": clothes, "kind": kind}
 
 
