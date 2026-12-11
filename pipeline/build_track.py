@@ -259,15 +259,17 @@ def limit_vertical_g(zc, speed, step, ecfg, allow=None):
     return z, before, accel(z)
 
 
-def resample(s, e, n, s0, s1, step, tolerance, min_radius=None):
-    """Smooth spline through the map polyline, resampled every `step` metres."""
+def resample(s, e, n, s0, s1, step, tolerance, min_radius=None, kinks=None):
+    """Smooth spline through the map polyline, resampled every `step` metres. `kinks` (road.smooth_kinks) are
+    eased as on the closed lap, so a section shows the same line as the lap there."""
     pad = 150.0
     m = (s >= s0 - pad) & (s <= s1 + pad)
     ss, ee, nn = s[m], e[m], n[m]
     tck, _ = splprep([ee, nn], u=ss, s=len(ss) * tolerance**2, k=min(3, len(ss) - 1))
     # Re-measure true arc length along the spline so stations stay honest.
     fine = np.arange(ss[0], ss[-1], 0.25)
-    fe, fn = splev(fine, tck)
+    fe, fn = (np.asarray(v) for v in splev(fine, tck))
+    fe, fn = smooth_kinks(fine, fe, fn, kinks)
     arc = np.r_[0.0, np.cumsum(np.hypot(np.diff(fe), np.diff(fn)))] + ss[0]
     if min_radius:
         fe, fn = ease_corners(np.asarray(fe), np.asarray(fn), min_radius)
@@ -593,7 +595,8 @@ def build(section_name: str, config=None):
         s0, s1 = sec["start_km"] * 1000.0, sec["end_km"] * 1000.0
         s0, s1 = (s0 if s0 >= 0 else s_all[-1] + s0), (s1 if s1 >= 0 else s_all[-1] + s1)
         st, pe, pn, te, tn = resample(s_all, e_all, n_all, s0, s1, road["station_step_m"],
-                                      road["centreline_tolerance_m"], road.get("min_radius_m"))
+                                      road["centreline_tolerance_m"], road.get("min_radius_m"),
+                                      kinks=None if reverse else road.get("smooth_kinks"))
         s_map, pad, lap = st, 0, None
     step = float(st[1] - st[0])
     nst = len(st)

@@ -66,3 +66,31 @@ Stretches that are off in every film (estimated causes):
 3. Overall AI pace (10 % slow against the record car) is an AI setting (speed and brake scales in
    `config/track.yaml`), to tune once the road shape is right.
 4. Run this check after every build: the two tables above, and the list of places more than 25 mph off.
+
+### Bend eases (v16r, 11 Dec)
+
+Chris approved easing the flagged bends "within the road edges, without moving the road paint". Cause found per bend
+from the map polyline (`data/course_centreline.csv`, OpenStreetMap) and the 2023 film frames
+(`work/video_2023/survey/frames/s_NNNNN.jpg`). Numbers are computed on the lap line (closed spline, AI line and speed
+profile as `pipeline/aiw.py`), not driven. Radius: centreline over a 30 m chord; AI speed in mph.
+
+| Bend (lap m) | Cause | Change | Centre radius | AI line radius | Our AI | Record car |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3,870 Braddan-Union Mills | map nodes zig-zag (83-270 m node to node, 21 deg turned in 40 m); film: gentle sweep | `smooth_kinks [3868, 22, 80]` | 110 -> 176 m | 205 -> 247 m | 106 -> 116 | 133 |
+| 4,045 Union Mills (Railway Inn) | real bend (film: wall close on the right), nodes even | light ease `[4060, 15, 60]` | 76 -> 96 m | 115 -> 127 m | 82 -> 86 | 100 |
+| 4,145 Union Mills bridge | real bend, node kinks | light ease `[4160, 15, 65]` | 109 -> 133 m | 154 -> 173 m | 91 -> 96 | 109 |
+| 41,955 after the Gooseneck | nodes zig-zag (60-450 m); film: open sweep | `[41962, 20, 75]` | 69 -> 129 m | 149 -> 202 m | 86 -> 95 | 126 |
+| 57,830 Hillberry | 3 m node kink at map 57,811 | `[57830, 15, 60]` | 107 -> 137 m | 178 -> 195 m | 109 -> 115 | 122 |
+| 56,970 Brandish | not the map: easing makes it tighter. AI acceleration and grip (global AI settings) | none | 181 m | 256 m | 117 | 140 |
+| 5,851 Ballagarey | AI too fast: no brake point | `ai.caution.corners.Ballagarey {brake_scale: 0.70, speed_scale: 0.94}` (`config/track.yaml`) | 219 m | 385 m | 161 -> 151 (apex 151 -> 142) | 145 (apex 140) |
+
+- Line moved sideways at most 1.8 m (Union Mills), 2.2 m (Gooseneck, grass verges), 1.0 m (Hillberry): inside the
+  road edges (half width 3.3-3.65 m). Estimated: the map is the only plan source; the films show the bends gentle but
+  give no radius.
+- The lap is 2.4 m shorter; stations after 3.9 km shift by 0.5-2.4 m (paint rows by station move with them, well
+  inside the survey's own accuracy).
+- `smooth_kinks` now also applies to point-to-point sections (`resample` in `pipeline/build_track.py`), so a test
+  section shows the same line as the lap (checked on test sections 3.4-4.6, 41.5-42.4, 57.5-58.2 km).
+- Still slow after these: the run from the Creg to Hillberry is mostly acceleration (record car 147 mph at 55,929, ours
+  123; 171 at 57,644, ours 149) and Brandish's corner speed: both are the global AI pace (item 3: `accel_g`, `grip_g`,
+  `speed_scale`), not the road.

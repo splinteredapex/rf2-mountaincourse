@@ -86,6 +86,7 @@ ai:
       Cronk-ny-Mona:     {brake_scale: 0.85, speed_scale: 0.96}   # brake hard after the last kink
       Signpost Corner:   {brake_scale: 0.85, speed_scale: 0.94}   # easy to overcook
       Governor's Bridge: {brake_scale: 1.00, speed_scale: 0.95}   # brake late; dip
+      Ballagarey:        {brake_scale: 0.70, speed_scale: 0.94}   # v16r: the 2016 record car brakes here (163 -> 145 -> 140 mph at 5,785/5,851/5,912, seen); ours took it flat at 161. Soft brake over 250 m, apex 6 % under the limit
   braking_stiffness: [0.85, 0.85, 0.80]
   worst_mid_best_adjust: [0.80, 0.98, 1.16]
 

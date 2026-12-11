@@ -83,6 +83,15 @@ road:
     - [33029, 15, 70]       # Kerrowmoar
     - [38569, 12, 60]
     - [51769, 12, 60]       # the kink before Windy Corner
+    # v16r bend eases (Chris, 11 Dec: "within the road edges, without moving the road paint"; docs/flow-check.md 3).
+    # Each bend's map nodes zig-zag (radius 63-270 m node to node inside one sweep); the 2023 film shows gentle
+    # sweeps and the 2016 record car takes them 15-40 mph faster than our AI. Line moves 0.9-2.2 m sideways,
+    # the lap is 2.4 m shorter (stations shift at most 2.4 m).
+    - [3868, 22, 80]        # Braddan Bridge to Union Mills, the sweep at lap 3,870 (centre radius 110 -> 176 m)
+    - [4060, 15, 60]        # Union Mills, the bend by the Railway Inn (76 -> 96 m; walls close, so a light touch)
+    - [4160, 15, 65]        # Union Mills bridge (109 -> 133 m; parapets, light touch)
+    - [41962, 20, 75]       # after the Gooseneck, lap 41,955 (69 -> 129 m; open moor, grass verges)
+    - [57830, 15, 60]       # Hillberry: the 3 m node kink at map 57,811 (107 -> 137 m)
   max_width_sd_m: 0.5          # ignore measured widths (data/road_width.csv) less certain than this
   width_average_m: 120         # measured widths are averaged with neighbours within about this distance
   width_fade_m: 300            # a measured width eases back to the class width over this distance
