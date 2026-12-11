@@ -18,6 +18,9 @@ load times. No further build until this one has been driven (review-v16f).
    `python windows/ab_albedo.py plain` (flips all seven road albedos to the unmarked header in ModDev, same blocks),
    drive again. Which road looks right? `python windows/ab_albedo.py srgb` puts the mark back. No difference = the
    game ignores the mark.
+   **If the road is black, pink or chalky all over** (the whole road is on the new shader, unseen): quit, run
+   `python windows/ab_albedo.py oldshader` and reload (estimated: the old-shader maps are still installed, so the
+   old road should return); `... pbr` puts the new shader back.
 3. **Measure**: load time (pass: warm scene load under 20 s, printed by the test bed), fps at Quarterbridge, Glen Helen, Ramsey, shadows Medium and Max. Pass mark: about 160 fps here for 120 on the TT rig (RTX 3080, 5800X3D, three 1080p projectors at 120 Hz; estimated).
 4. **Feel**: Kerrowmoar (33.0 km) and the run to Windy Corner: no kinks; wider Glencrutchery Road, narrower Mountain.
 5. **One AI pit stop** in a short race (review-v16e): the AI enter and leave the pits without a penalty.

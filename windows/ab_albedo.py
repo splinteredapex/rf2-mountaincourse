@@ -3,6 +3,8 @@
     python windows/ab_albedo.py plain     # unmarked DXT1/DXT5 header, as v16a and earlier
     python windows/ab_albedo.py srgb      # DX10 header, BC1/BC3 UNORM_SRGB, as the build writes them
     python windows/ab_albedo.py           # show which each file has
+    python windows/ab_albedo.py oldshader # road broken (black, pink, chalky)? park the PBR material files: the old shader
+    python windows/ab_albedo.py pbr       # put them back
 
 Same compressed blocks either way; only the header changes, so the switch is instant and reversible.
 Run it with the game closed. Reinstalling the track (windows/build_mod.py) puts the build's version back.
@@ -38,8 +40,24 @@ def convert(b: bytes, to: str) -> bytes:
     return b
 
 
+MATS = MAPS.parent / "Materials"
+PARKED = Path(__file__).resolve().parents[1] / "out" / "backup" / "materials_parked"
+
+
+def park(off: bool):
+    """Move the PBR material JSONs out of ModDev (old-shader road; its maps are still installed) or back in."""
+    src, dst = (MATS, PARKED) if off else (PARKED, MATS)
+    dst.mkdir(parents=True, exist_ok=True)
+    moved = [f.replace(dst / f.name) for f in sorted(src.glob("*.json"))] if src.exists() else []
+    print(f"{len(moved)} material files moved to {dst}" + ("" if moved else " (none found)"))
+
+
 def main():
     to = sys.argv[1] if len(sys.argv) > 1 else None
+    if to in ("oldshader", "pbr"):
+        return park(to == "oldshader")
+    if to not in (None, "plain", "srgb"):
+        sys.exit("mode: plain, srgb, oldshader or pbr")
     files = sorted(MAPS.glob("smc_*_Albr.dds"))
     if not files:
         sys.exit(f"no smc_*_Albr.dds in {MAPS}")
