@@ -111,7 +111,11 @@ def pose(rig, kind, rng):
             aim(rig, f"upperarm_{side}", (s * 0.28, j(0.05), -1))
             aim(rig, f"lowerarm_{side}", (-s * 0.15, -0.35, -1))
             aim(rig, f"hand_{side}", (-s * 0.1, -0.2, -1))
-        elif kind in ("wave", "flag") and side == ("r" if rng.random() < 0.7 else "l"):
+        elif kind == "flag" and side == "r":              # waving at the riders, the hand at head height inside the card
+            aim(rig, f"upperarm_{side}", (s * 0.75, -0.45, j(0.05)))
+            aim(rig, f"lowerarm_{side}", (s * 0.15, -0.3, 1))
+            aim(rig, f"hand_{side}", (0, -0.1, 1))
+        elif kind == "wave" and side == ("r" if rng.random() < 0.7 else "l"):
             aim(rig, f"upperarm_{side}", (s * 0.45, j(-0.1), 1))
             aim(rig, f"lowerarm_{side}", (s * 0.15, -0.1, 1))
             aim(rig, f"hand_{side}", (s * 0.05, 0, 1))
@@ -133,6 +137,64 @@ def pose(rig, kind, rng):
     if kind == "seated":
         rig.location.z -= 0.43                            # thighs on a chair seat about 0.45 m up
     bpy.context.view_layer.update()
+
+
+def hand_flag(rig, rng):
+    """A hand-held flag for the arms-raised figures (review-v16m: they raised empty hands): a 0.55 m stick from the
+    raised hand and a 0.45 x 0.3 m flag, Manx red with a light centre mark (the triskelion at this size) or
+    chequered. ESTIMATED: the flags people wave at the course."""
+    bpy.context.view_layer.update()
+    mw = rig.matrix_world
+    hands = [mw @ rig.pose.bones[n].tail for n in ("hand_l", "hand_r") if n in rig.pose.bones]
+    if not hands:
+        return
+    h = max(hands, key=lambda v: v.z)
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.007, depth=0.55, location=(h.x, h.y, h.z + 0.2))
+    stick = bpy.context.object
+    sm = bpy.data.materials.new("stick")
+    sm.use_nodes = True
+    sm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.45, 0.33, 0.2, 1)
+    stick.data.materials.append(sm)
+    stick["turn_with"] = True
+    side = 1.0 if h.x > 0 else -1.0
+    bpy.ops.mesh.primitive_plane_add(size=1.0, location=(h.x + side * 0.23, h.y, h.z + 0.32))
+    fl = bpy.context.object
+    fl.scale = (0.45, 0.3, 1.0)
+    fl.rotation_euler = (math.radians(90), 0, math.radians(rng.uniform(-25, 25)))
+    m = bpy.data.materials.new("handflag")
+    m.use_nodes = True
+    nt = m.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    bsdf.inputs["Roughness"].default_value = 0.8
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    if rng.random() < 0.7:                                # Manx: red, light mark in the middle
+        sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+        nt.links.new(tc.outputs["Generated"], sep.inputs[0])
+        dx = nt.nodes.new("ShaderNodeMath"); dx.operation = "SUBTRACT"; dx.inputs[1].default_value = 0.5
+        dy = nt.nodes.new("ShaderNodeMath"); dy.operation = "SUBTRACT"; dy.inputs[1].default_value = 0.5
+        nt.links.new(sep.outputs["X"], dx.inputs[0])
+        nt.links.new(sep.outputs["Y"], dy.inputs[0])
+        cv = nt.nodes.new("ShaderNodeCombineXYZ")
+        nt.links.new(dx.outputs[0], cv.inputs["X"])
+        nt.links.new(dy.outputs[0], cv.inputs["Y"])
+        ln = nt.nodes.new("ShaderNodeVectorMath"); ln.operation = "LENGTH"
+        nt.links.new(cv.outputs[0], ln.inputs[0])
+        lt = nt.nodes.new("ShaderNodeMath"); lt.operation = "LESS_THAN"; lt.inputs[1].default_value = 0.17
+        nt.links.new(ln.outputs["Value"], lt.inputs[0])
+        mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"
+        nt.links.new(lt.outputs[0], mx.inputs[0])
+        mx.inputs[6].default_value = (0.62, 0.02, 0.03, 1)
+        mx.inputs[7].default_value = (0.85, 0.80, 0.70, 1)
+        nt.links.new(mx.outputs[2], bsdf.inputs["Base Color"])
+    else:                                                 # chequered
+        ck = nt.nodes.new("ShaderNodeTexChecker")
+        ck.inputs["Scale"].default_value = 6.0
+        ck.inputs["Color1"].default_value = (0.02, 0.02, 0.02, 1)
+        ck.inputs["Color2"].default_value = (0.85, 0.85, 0.85, 1)
+        nt.links.new(tc.outputs["Generated"], ck.inputs["Vector"])
+        nt.links.new(ck.outputs["Color"], bsdf.inputs["Base Color"])
+    fl.data.materials.append(m)
+    fl["turn_with"] = True
 
 
 def chair(rng):
@@ -391,10 +453,16 @@ def person(i, kind, views, rng, res):
                "marshal": rng.choice(["down", "folded"]), "flag": "flag", "seated": "seated"}[kind], rng)
     if kind == "seated":
         chair(rng)
+    # (hand_flag: a flag held up does not fit the 1 x 2 m card, so the arms-raised figures wave a hand at head
+    # height instead; kept for a taller card)
     turn = rng.uniform(-0.25, 0.25)                      # a little turn so nobody stands square like a statue
     spec["style"] = tint_clothes(rng, kind, rig, turn)
     for o in bpy.data.objects:
         if o.parent is None and o.type in ("ARMATURE", "MESH") and o.name.startswith("Human"):
+            o.rotation_euler.z += turn
+        elif o.get("turn_with"):                         # props in the hand turn about the same origin
+            x_, y_ = o.location.x, o.location.y
+            o.location.x, o.location.y = x_ * math.cos(turn) - y_ * math.sin(turn), x_ * math.sin(turn) + y_ * math.cos(turn)
             o.rotation_euler.z += turn
     cam = stage(res)
     out = {}
