@@ -31,5 +31,12 @@ objects to spare (1,167 of 1,200). Makeovers stay inside existing kinds and atla
 Count gaps from the film survey (sightings across two films, not unique items): bus shelters 16 seen, 3 modelled;
 petrol stations 7 seen, 3 modelled; phone boxes 4 seen, 1 modelled.
 
+**Done (11 Dec):** 1 spectators (v16m rendered MakeHuman people, front-row side cards; v16n/o motorsport wear,
+unmirrored, Grandstand crowd), 2 hedges (shaggy, v16l), 3 air fences (v16k), 4 traffic signals (v16k), 5 parked
+vehicles (closed bodies, v16m; end cards fitted v16o), 6 eaves (v16l), 7 flags (animated, round poles), 8 signs (round
+posts, plate rails), 10 bikes, tents, barriers (v16m), 11 digital flag panels, 12 bunting (v16m), 13 shop fronts
+(pilasters, stallriser, fascia box; v16o), 14 shrubs (fanned cards; v16o), 15 gates and marshal boards (v16o), 16
+wall tops (ridge; v16o). **Open:** 9 near trees; 17 landmarks one by one against the films; the count gaps below.
+
 Order: Chris's three first (people, flags, traffic lights), then hedges, race-day barriers, parked vehicles,
 building fronts, signs, near trees, bikes/tents/yellow barriers.
