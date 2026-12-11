@@ -1551,6 +1551,14 @@ class Scenery:
         self.stats["air_fence_m"] = self.stats.get("air_fence_m", 0) + int(s_all[-1])
 
     def _wall(self, lay, d, h, w, mat, surface, P, kind=None, base=0.0, clumps=True):
+        if mat == "hedge" and base == 0.0 and kind in (None, "Hedges") and self.c.get("leaf_cards", True):
+            # v16q captures (c006_018, c011_020, c015_024, c018_006; run-v16q-captures): hedges stood as sheer boxes
+            # 3 to 6 m tall. A roadside hedge is cut to about 1.5-2.5 m; what stands taller in the films is trees
+            # grown out of it. So the hedge is held to scenery.hedge_max_m and the height it loses comes back as
+            # hedgerow trees, closer together. ESTIMATED cap; the trees' positions are a rule, not seen.
+            cap = float(self.c.get("hedge_max_m", 2.6))
+            self._hedge_tall = h > cap + 0.6
+            h = min(h, cap)
         if (mat == "hedge" and base == 0.0 and kind in (None, "Hedges") and self.c.get("hedge_on_bank", True)
                 and len(d) > 1 and h > 1.2 and self.c.get("leaf_cards", True) and self._on_bank(d, surface)):
             # A Manx hedge is a sod or stone bank with the hedge growing on top, not a wall of leaves from the
@@ -1566,6 +1574,18 @@ class Scenery:
             return
         if mat.startswith(("air_fence", "af_ad_")) and self.c.get("air_fence_pillow", True) and len(d) > 1 and w > 0.3:
             return self._air_fence(lay, d, h, w, mat, surface, P, kind, base)
+        ends = None
+        if mat == "hedge" and self.c.get("leaf_cards", True) and len(d) > 1 and self.c.get("hedge_round_ends", True):
+            # rounded ends (v16q c018_018: hedge blocks ended in a cut face): points 0.5 and 1.4 m in from each
+            # end, where the hedge is drawn lower and narrower. ESTIMATED shape.
+            d = np.asarray(d, float)
+            s0 = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
+            if s0[-1] > 4.0:
+                extra = [0.5, 1.4, s0[-1] - 1.4, s0[-1] - 0.5]
+                s1 = np.unique(np.r_[s0[(s0 < 0.2) | (s0 > s0[-1] - 0.2) | ((s0 > 1.8) & (s0 < s0[-1] - 1.8))], extra])
+                d = np.c_[np.interp(s1, s0, d[:, 0]), np.interp(s1, s0, d[:, 1])]
+                e = np.minimum(s1, s1[-1] - s1) / 1.4
+                ends = np.clip(e, 0, 1) ** 0.6
         z = surface(d[:, 0], d[:, 1]) + base
         t = np.gradient(d, axis=0)
         t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
@@ -1593,6 +1613,10 @@ class Scenery:
                 ph2 = rr_.uniform(0, 2 * np.pi, 2)
                 swell = 0.14 * np.sin(2 * np.pi * s_all / rr_.uniform(20, 40) + ph2[0])                     + 0.08 * np.sin(2 * np.pi * s_all / rr_.uniform(7, 11) + ph2[1])
                 hk = np.maximum(hk * (1 + hv * swell), 0.5)
+            if ends is not None:
+                hk = hk * (0.30 + 0.70 * ends)
+                nrm = nrm * (0.45 + 0.55 * ends)[:, None]
+                L, R = d + nrm, d - nrm
             lean = {"bank": 0.25, "stone_wall": 0.85, "hedge": 0.8}[mat]
             Lt, Rt = d + nrm * lean, d - nrm * lean
             if mat == "hedge" and self.c.get("hedge_shaggy", True):
@@ -1633,9 +1657,16 @@ class Scenery:
                 uvr = [(a_, vb), (b_, vb), (b_, 1.0), (a_, 1.0)]
             if shaggy:              # hedge sides bulge at mid-height and wander (Chris 11 Dec: flat slabs)
                 zm0, zm1 = z[k] + 0.45 * hk[k], z[k + 1] + 0.45 * hk[k + 1]
-                for E, Et, M_, sg_ in ((L, Lt, Lm, 1.0), (R, Rt, Rm, -1.0)):
-                    m.face([P(*E[k], zb0), P(*E[k + 1], zb1), P(*M_[k + 1], zm1), P(*M_[k], zm0)], nn * sg_)
-                    m.face([P(*M_[k], zm0), P(*M_[k + 1], zm1), P(*Et[k + 1], zt1), P(*Et[k], zt0)], nn * sg_)
+                # UVs in metres along the hedge and up its face, continuous from segment to segment (v16r pilot
+                # render, station 3250: the per-face projection restarted the leaf texture at every segment, which
+                # read as vertical stripes); the far face is shifted so the two sides differ
+                for E, Et, M_, sg_, u_ in ((L, Lt, Lm, 1.0, 0.0), (R, Rt, Rm, -1.0, 37.3)):
+                    ua, ub = s_all[k] + u_, s_all[k + 1] + u_
+                    va, vb = 0.2 + 0.45 * hk[k], 0.2 + 0.45 * hk[k + 1]
+                    m.face([P(*E[k], zb0), P(*E[k + 1], zb1), P(*M_[k + 1], zm1), P(*M_[k], zm0)], nn * sg_,
+                           [(ua, 0.0), (ub, 0.0), (ub, vb), (ua, va)])
+                    m.face([P(*M_[k], zm0), P(*M_[k + 1], zm1), P(*Et[k + 1], zt1), P(*Et[k], zt0)], nn * sg_,
+                           [(ua, va), (ub, vb), (ub, 0.2 + hk[k + 1]), (ua, 0.2 + hk[k])])
             else:
                 m.face([P(*L[k], zb0), P(*L[k + 1], zb1), P(*Lt[k + 1], zt1), P(*Lt[k], zt0)], nn, uvl)
                 m.face([P(*R[k], zb0), P(*R[k + 1], zb1), P(*Rt[k + 1], zt1), P(*Rt[k], zt0)], -nn, uvr)
@@ -1655,9 +1686,10 @@ class Scenery:
             # leafy, uneven top edge: a cut-out fringe (hedge_edge) standing on the hedge's centre line
             fr = lay.mesh("Shrubs", "hedge_edge", *d[len(d) // 2])
             for k in range(len(d) - 1):
-                z0, z1 = z[k] + hk[k] - 0.3, z[k + 1] + hk[k + 1] - 0.3
+                # the strip is 1.0 m tall (textures.HEDGE_EDGE_M), its solid lowest 0.38 m sunk into the hedge
+                z0, z1 = z[k] + hk[k] - 0.4, z[k + 1] + hk[k + 1] - 0.4
                 uv = [(s_all[k], 0.0), (s_all[k + 1], 0.0), (s_all[k + 1], 1.0), (s_all[k], 1.0)]
-                pts = [P(*d[k], z0), P(*d[k + 1], z1), P(*d[k + 1], z1 + 0.65), P(*d[k], z0 + 0.65)]
+                pts = [P(*d[k], z0), P(*d[k + 1], z1), P(*d[k + 1], z1 + 1.0), P(*d[k], z0 + 1.0)]
                 nn = np.array([*nrm[k], 0.0])
                 fr.face(pts, nn, uv)
                 fr.face(pts, -nn, uv)
@@ -1676,13 +1708,15 @@ class Scenery:
             # hedgerow trees of the lowland stretches). ESTIMATED spacing and heights.
             rr = rng_for(("hedge_tree", round(float(d[0, 0]), 1), round(float(d[0, 1]), 1)))
             lo_, hi_ = self.c.get("hedge_emergent_every_m", [20.0, 70.0])
+            if getattr(self, "_hedge_tall", False):       # an overgrown hedge: its height is trees (see the cap above)
+                lo_, hi_ = self.c.get("hedge_tall_tree_every_m", [7.0, 16.0])
             at = rr.uniform(0, hi_)
             while at < s_all[-1]:
                 x_ = float(np.interp(at, s_all, d[:, 0]))
                 y_ = float(np.interp(at, s_all, d[:, 1]))
                 ztop = float(np.interp(at, s_all, hk))
                 sp_ = str(rr.choice(["hawthorn", "hawthorn", "ash", "elder"]))
-                self._tree(lay, x_, y_, float(np.interp(at, s_all, z)), P, h=ztop + rr.uniform(1.0, 3.5),
+                self._tree(lay, x_, y_, float(np.interp(at, s_all, z)), P, h=ztop + (rr.uniform(1.0, 3.5) if not getattr(self, "_hedge_tall", False) else rr.uniform(2.5, 5.5)),
                            rad=rr.uniform(1.4, 2.4), species=sp_)
                 self.stats["hedge_emergents"] = self.stats.get("hedge_emergents", 0) + 1
                 at += rr.uniform(lo_, hi_)
@@ -2903,6 +2937,9 @@ def write_obj(path: Path, lay: Layer, colours: dict):
             base_mat = mat.split("#")[0]
             vt = mesh.vt if base_mat in ATLAS or base_mat in ("veg_crowns", "veg_clusters", "veg_shrubs", "fence_wire", "bld_window", "bld_door", "hedge_edge", "crowd", road_signs.MATERIAL) or \
                 base_mat.startswith(("ad_", "af_ad_", "age_")) else metre_uvs(mesh)
+            if base_mat == "hedge":                # hedge faces carry their own metre UVs (continuous along the hedge);
+                given = [tuple(t) != (0.5, 0.5) for t in mesh.vt]          # tops and ends keep the projection
+                vt = [mesh.vt[i] if given[i] else tuple(vt[i]) for i in range(len(mesh.v))]
             if len(vt) != len(mesh.v):             # v and vt share indices: keep them in step whatever happened
                 print(f"WARNING {oname}: {len(mesh.v)} vertices but {len(vt)} UVs; padded")
                 vt = (list(vt) + [(0.5, 0.5)] * len(mesh.v))[:len(mesh.v)]
