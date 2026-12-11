@@ -1005,6 +1005,18 @@ albedo, with no code change. Cost: about 5.6 MB albedo plus overlay each, so tex
 says which reading of the albedo is right; until then the joins between road_asphalt and the old-shader tarmacs may
 show a brightness step (review-v16e 5).
 
+### GMT size: welding does nothing, packed quads do (11 Dec, tested in Blender; in game not seen)
+
+review-v14 item 9 c asked for welded vertices. Tested with the add-on (`io_rf2_gmt_release`, Blender 3.6) on one
+800-triangle mesh: 275,088 B whether its 441 points are shared or not, with four UV layers or one, with or without the
+colour layers. The add-on writes about 114 B for every triangle corner, so welding and dropping layers save nothing.
+Its one option, `export_packed_quads`, with the quads left whole: 198,288 B (4 points a quad, not 6; 28 % smaller).
+On v16h, 67 % of all triangles are in quads that are convex and flat to 2 degrees, outside any collision mesh:
+about 618 MB off 2.76 GB of GMTs (computed). Collision meshes (`CollTarget=True`: road, verges, side roads, pit lane,
+solids) stay triangulated, so the driving surface does not change. Option `performance.export.packed_quads`, off in
+v16h; on in the next build. To check in the game: nothing missing or folded (trees, walls, verges), folder size,
+cold load.
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.
