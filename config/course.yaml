@@ -180,7 +180,7 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   max_trees: 40000
   # Neighbouring 250 m chunks merged into one object per kind and material (v16b): the worst 180-degree view
   # had 1,306 objects against the 1,200 budget, 362 of them buildings and roofs (review-v15 item 7).
-  chunk_merge: {BldBack: 4, Roofs: 2, Buildings: 2}
+  chunk_merge: {BldBack: 4, Roofs: 2, Buildings: 2, Walls: 2}   # Walls: 2 from v16k (review-v16j: 1,167 of 1,200 objects at 2 km, 54 of them Walls)
   fences_removed:              # mapped fences gone by 2025, [from_m, to_m, why]
     - [43066, 46165, "Mountain Mile (Guthrie's to the Mountain Box): fencing removed 2023, verge marker posts instead (review-v15 4.1 item 5)"]
   fences_removed_within_m: 4.0 # ... only near the road: the 2025 film shows post-and-wire still standing 5-15 m back (docs/film-2025-harrison.md)

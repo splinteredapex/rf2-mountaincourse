@@ -1400,6 +1400,52 @@ class Scenery:
         share = float(self.flavour(i).get("sod_hedges", self.c.get("hedge_bank_default", 0.6)))
         return rng_for(("hedge_bank", round(float(d[0, 0]), 1), round(float(d[0, 1]), 1))).random() < share
 
+    def _air_fence(self, lay, d, h, w, mat, surface, P, kind=None, base=0.0, module_m=2.7):
+        """Inflated air fence (race day; Chris 11 Dec: models looked flat): modules about 2.7 m long, each
+        side bulging out at mid-height and the top rounded, pinched in at every join. Printed boards keep
+        their UVs (u along the fence, v up). About 14 triangles a metre. ESTIMATED shape (film frames)."""
+        s_all = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
+        n_ = max(2, int(np.ceil(s_all[-1] / (module_m / 2))) + 1)
+        si = np.linspace(0, s_all[-1], n_)
+        d = np.c_[np.interp(si, s_all, d[:, 0]), np.interp(si, s_all, d[:, 1])]
+        z = surface(d[:, 0], d[:, 1]) + base
+        t = np.gradient(d, axis=0)
+        t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
+        side = np.c_[-t[:, 1], t[:, 0]]
+        joint = np.abs(np.sin(np.pi * si / module_m))           # 0 at a join, 1 mid-module
+        # cross-section, left side up, over the top, right side down: (lateral fraction of w/2, height fraction)
+        prof = [(1.0, -0.2 / h), (1.0, 0.0), (1.12, 0.45), (0.95, 0.85), (0.55, 0.98), (0.0, 1.03)]
+        prof = prof + [(-a, b) for a, b in prof[-2::-1]]
+        m = lay.mesh(kind or "Walls", mat, *d[len(d) // 2])
+        board = mat.startswith("af_ad_")
+        for k in range(len(d) - 1):
+            ring = []
+            for j in (k, k + 1):
+                pinch = 0.82 + 0.18 * joint[j]
+                ring.append([P(*(d[j] + side[j] * (w / 2) * (a if abs(a) <= 1 else np.sign(a) * (1 + (abs(a) - 1) * joint[j])) * (pinch if b > 0.5 else 1.0)),
+                               z[j] + h * b * (1.0 if b <= 1 else 1 + (b - 1) * joint[j])) for a, b in prof])
+            for q in range(len(prof) - 1):
+                a0, b0 = prof[q]
+                a1, b1 = prof[q + 1]
+                mid = np.array([(a0 + a1) / 2, (b1 - b0)])
+                nn = np.array([*(side[k] * np.sign(a0 + a1 if abs(a0 + a1) > 1e-6 else 0.0)), 0.0])
+                if abs(a0 + a1) < 0.3:
+                    nn = np.array([0.0, 0.0, 1.0]) + np.array([*(side[k] * (a0 + a1)), 0.0])
+                uv = None
+                if board:                                       # the left face reads from its own side
+                    if a0 + a1 >= 0:
+                        A_, B_ = s_all[-1] - si[k], s_all[-1] - si[k + 1]
+                    else:
+                        A_, B_ = si[k], si[k + 1]
+                    uv = [(A_, max(b0, -0.2 / h)), (B_, max(b0, -0.2 / h)), (B_, min(b1, 1.0)), (A_, min(b1, 1.0))]
+                pts = [ring[0][q], ring[1][q], ring[1][q + 1], ring[0][q + 1]]
+                m.face(pts if a0 + a1 >= 0 else pts, nn, uv)
+            if k == 0 or k == len(d) - 2:                       # end caps
+                j = 0 if k == 0 else 1
+                tt = np.array([*t[k], 0.0]) * (-1 if j == 0 else 1)
+                m.face(ring[j], tt)
+        self.stats["air_fence_m"] = self.stats.get("air_fence_m", 0) + int(s_all[-1])
+
     def _wall(self, lay, d, h, w, mat, surface, P, kind=None, base=0.0, clumps=True):
         if (mat == "hedge" and base == 0.0 and kind in (None, "Hedges") and self.c.get("hedge_on_bank", True)
                 and len(d) > 1 and h > 1.2 and self.c.get("leaf_cards", True) and self._on_bank(d, surface)):
@@ -1414,6 +1460,8 @@ class Scenery:
                        base=base + bh - 0.15)
             self.stats["hedges_on_banks"] = self.stats.get("hedges_on_banks", 0) + 1
             return
+        if mat.startswith(("air_fence", "af_ad_")) and self.c.get("air_fence_pillow", True) and len(d) > 1 and w > 0.3:
+            return self._air_fence(lay, d, h, w, mat, surface, P, kind, base)
         z = surface(d[:, 0], d[:, 1]) + base
         t = np.gradient(d, axis=0)
         t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
