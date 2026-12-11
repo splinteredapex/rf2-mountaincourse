@@ -2,11 +2,11 @@
 
 ## 11 Dec: read this first (Chris away from the gaming PC; no game run since 10 Dec 21:35)
 
-**Build**: **v16f** installed in ModDev 11 Dec (12,261 meshes), with the newer **v16f.1 `.aiw`** (pit lane repacked,
-crest cap at four crests; original in `out/backup/`). What changed: `build/lap/CHANGES.md`. Reviews:
-`docs/reviews/review-v16f.md` (latest), v16e, v16d. To go back to v16e: copy `out/backup/v16e` over
-`ModDev\Locations\SnaefellMountain`. The first load after an install is slow (52-112 s before); the test bed prints
-load times. No further build until this one has been driven (review-v16f).
+**Build**: **v16g** installed in ModDev 11 Dec (12,264 meshes; the whole road on the PBR shader, 7 material files).
+v16h (review-v16g's fixes) is building and replaces it if it checks out; this line says which is in. What changed:
+`build/lap/CHANGES.md`. Reviews: `docs/reviews/review-v16g.md` (latest). Backups: `out/backup/v16g`, `out/backup/v16f`
+(copy one over `ModDev\Locations\SnaefellMountain` to go back). The first load after an install is slow; judge the
+second. The test bed prints load times.
 
 **Test list for Chris** (run `TestBed.exe`, drive, quit from the menu; one item per drive is best):
 1. **Race start and timing first** (the line moved): AI leave the grid, the lap and sector times appear (sector 1
@@ -22,6 +22,9 @@ load times. No further build until this one has been driven (review-v16f).
    `python windows/ab_albedo.py oldshader` and reload (estimated: the old-shader maps are still installed, so the
    old road should return); `... pbr` puts the new shader back.
 3. **Measure**: load time (pass: warm scene load under 20 s, printed by the test bed), fps at Quarterbridge, Glen Helen, Ramsey, shadows Medium and Max. Pass mark: about 160 fps here for 120 on the TT rig (RTX 3080, 5800X3D, three 1080p projectors at 120 Hz; estimated).
+   **If fps at 2 km is under about 160**: quit, `python windows/layout_only.py --step 1`, drive again; then `--step 2`,
+   3, 4 (they add up; `config/perf_profiles.yaml`). About a minute each, no rebuild. Note the first step that passes;
+   `--step 0` puts the build's settings back.
 4. **Feel**: Kerrowmoar (33.0 km) and the run to Windy Corner: no kinks; wider Glencrutchery Road, narrower Mountain.
 5. **One AI pit stop** in a short race (review-v16e): the AI enter and leave the pits without a penalty.
 6. Tree shade at Glen Helen, Lezayre, Ballaugh; trace free of "AIW DEV- reseting Waypoints for grid and pit".
