@@ -286,6 +286,13 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         for i in range(n):
             wr.writerow([f"{stations[i] % lap:.1f}", f"{off[i]:.2f}", f"{wH[i]:.2f}", f"{speed[i] * 3.6:.1f}", f"{corner[i] * 3.6:.1f}"])
     splits = [float(np.mod(x - org, lap)) for x in (info.get("sector_splits_m") or [org + lap / SECTORS, org + lap * 2 / SECTORS])]
+    # The game measures the lap in 3D along the waypoints (10 Dec: 60,833 m against our plan 60,792 m), so scores,
+    # lap_length and sector lengths are 3D running distance from the line (review-v16d 4); sectors are still chosen on plan
+    seg3 = np.sqrt(np.diff(np.r_[wE, wE[:1]]) ** 2 + np.diff(np.r_[wN, wN[:1]]) ** 2 + np.diff(np.r_[wZ, wZ[:1]]) ** 2)   # wp_pos is the centreline
+    plan_k, cum3 = np.r_[np.arange(n) * lap / n, lap], np.r_[0.0, np.cumsum(seg3)]
+    lap3 = float(cum3[-1])
+    to3 = lambda d: float(np.interp(d, plan_k, cum3))        # noqa: E731  plan distance from the line -> 3D
+    from3 = lambda d: float(np.interp(d, cum3, plan_k))      # noqa: E731
 
     teams = max(1, math.ceil(cars / GARAGES))
     box_s = p0 + taper + 20.0 + np.arange(teams) * TEAM_SPACING_M
@@ -375,9 +382,9 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         a(f"number_waypoints={n_all}")
         a(tele)
         a(f"pitlanepaths={o['pitlanepaths']}")
-    a(f"lap_length={lap:.6f}")
-    a(f"sector_1_length={splits[0]:.6f}")
-    a(f"sector_2_length={splits[1]:.6f}")
+    a(f"lap_length={lap3:.6f}")
+    a(f"sector_1_length={to3(splits[0]):.6f}")
+    a(f"sector_2_length={to3(splits[1]):.6f}")
     a(f"LeftHandedPits={0 if right > 0 else 1}")
     a(f"FuelUse={max(10000.0, lap * 15.5):.6f}")
     if o["header_keys"]:
@@ -418,7 +425,7 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         a("wp_dwidth=(%.3f,%.3f,0.000,0.000)" % widths[4:])
         a("wp_lockedAlpha=(0)")
         a("wp_test_speed=(%.6f)" % speed)
-        a(f"wp_reverb=({rev_at(score[1] + org)})")   # zones are keyed by station; the score counts from the line
+        a(f"wp_reverb=({rev_at(from3(score[1]) + org)})")   # zones are keyed by station; the score counts from the line
         a("wp_score=(%d,%.3f)" % score)
         a("wp_wpse=(0,0)")
         a("wp_branchID=(%d)" % branch)
@@ -429,8 +436,8 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
     def score(station):
         d = float(np.mod(station - org, lap))
         if d < 1e-3:        # on the line: stock files score it as the last sector, just short of the lap length,
-            return 2, lap - 0.05   # LochDrummond_Long wp 0 = (2,3274.210) of 3274.264. Ours wrote (0,0.000) and the game put
-        return (0 if d < splits[0] else 1 if d < splits[1] else 2), d   # the grid at ld -2..0 m (Run 14)
+            return 2, lap3 - 0.05   # LochDrummond_Long wp 0 = (2,3274.210) of 3274.264. Ours wrote (0,0.000) and the game put
+        return (0 if d < splits[0] else 1 if d < splits[1] else 2), to3(d)   # the grid at ld -2..0 m (Run 14)
 
     # the paths: the racing line, one either side of it that stays inside the road, and BLOCK
     side_w = np.minimum(ai.get("side_paths_m", 1.5), wH / 2)
