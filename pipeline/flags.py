@@ -26,6 +26,12 @@ from pathlib import Path
 import numpy as np
 
 MAT = "flag_anim"                    # material of the flying flags; frames flag_anim00.dds ..
+PHASES = 4                          # flag_anim_p0..p3: the same frames, the loop started a quarter apart
+
+
+def phase_mat(k):
+    """Material of a flag whose loop starts k quarters in (windows/export_gmt.py rotates the frame sequence)."""
+    return f"{MAT}_p{int(k) % PHASES}"
 NAMES = ("flag_manx", "flag_union", "flag_ireland", "flag_chequered")
 FLAG_M = (1.5, 0.75)                 # cloth length (hoist to fly) and depth, metres
 CARD_M = (1.6, 0.8)                  # card the flag is drawn on (room for the wave to rise and fall)

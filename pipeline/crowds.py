@@ -1108,7 +1108,8 @@ class Life:
             # flying flag: animated texture (pipeline/flags.py), hoist edge at the pole
             import flags as flags_mod
             w, hh = flags_mod.CARD_M
-            fm = self.d.lay.mesh("Crowds", flags_mod.MAT, x, y)
+            # one of four phase materials, so neighbouring flags do not wave in step (review-v16m: all in unison)
+            fm = self.d.lay.mesh("Crowds", flags_mod.phase_mat(int(rr.integers(0, flags_mod.PHASES))), x, y)
             b0 = np.array([x, y, z + h - 0.05 - hh])
             r3 = np.array([r[0], r[1], 0.0])
             up = np.array([0.0, 0.0, 1.0])
