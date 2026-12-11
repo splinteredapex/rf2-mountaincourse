@@ -37,7 +37,7 @@ settings:
   reflect_default: 0.0
   albedo_gain: 1.0             # one knob for overall brightness after the first look in the game
   detail_mean: 0.75            # stored brightness of grain textures; base = colour / detail_mean
-  base_size: 1024              # macro textures (ground 256 m tile = 25 cm per texel, under the grain)
+  base_size: 2048              # macro textures (ground 256 m tile = 12.5 cm per texel, under the grain); was 1024 (25 cm) under the old 256 MB budget
   road_base_size: [256, 8192]  # across x along (7 m x 512 m): wear, repairs and joints repeat only every 512 m
   spec_size: 256
 
@@ -50,7 +50,7 @@ settings:
 pbr:
   enabled: true
   road:
-    materials: [road_asphalt]
+    materials: [road_asphalt, tarmac_bumpy, tarmac_shaded, tarmac_bshade, tarmac_rubbered, tarmac_worn, tarmac_highgrip]   # the whole road on one shader (review-v16e 6; 1 GB budget, Chris 11 Dec)
     maps: [albedo, normal, aospec]          # switched on; every slot still names a file. Add: overlay, details, groove, marble, wet
     effects: [RRGROOVE, RRMARBLES, DUSTEFFECTS, WETEFFECTS]   # shader effects: Real Road rubber and marbles, dust, rain
     albedo_srgb: true                       # _Albr maps under a DX10 header marked sRGB (BC1/BC3 UNORM_SRGB), as stock marks its colour maps (review-v16a 2.1 a)
