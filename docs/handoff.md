@@ -1,28 +1,31 @@
 # Handoff between the cloud build and the Windows test
 
-## Morning of 11 Dec: read this first (night of 10-11 Dec, unattended; no game was run)
+## 11 Dec: read this first (Chris away from the gaming PC; no game run since 10 Dec 21:35)
 
 **Test list for Chris** (run `TestBed.exe`, drive, quit from the menu; one item per drive is best):
-1. **v16a** (installed overnight; v15.1 kept in `out/backup/v15.1`): is the road grey and lit like a stock road
-   (only `road_asphalt` has the new shader; the other tarmacs show the old one at their joins)? Tree shade on
-   the road at Glen Helen, Lezayre, Ballaugh? Frame rate at Quarterbridge, Ramsey, Glen Helen with shadows
-   Medium and Max.
-2. **Timing**: drive past Glen Helen (15.3 km, sector 1) or let a race run: do sector and lap times appear?
-3. **Load**: is the 60 s stall gone (trace: no "AIW DEV- reseting Waypoints for grid and pit")?
-4. Later builds of the night (v16b and on, if installed): see "Night log" below.
+1. **Road colour first**: at the start line, is the road grey and normally bright? review-v16a finding 1: if it
+   is about three times too bright or looks wet or dusty all over, say so (albedo format / effects switches).
+2. **Measure**: load time (start to in the car), fps at Quarterbridge, Glen Helen, Ramsey with shadows Medium
+   and Max. Nothing has been measured since v12.
+3. **Timing**: do sector and lap times appear (drive past Glen Helen, 15.3 km)?
+4. **Load stall**: trace free of "AIW DEV- reseting Waypoints for grid and pit"?
+5. Tree shade on the road at Glen Helen, Lezayre, Ballaugh (grey blobs in crowns or hard diamonds = tell me).
 
-**Night log** (newest last):
-- 21:35 race start fixed (stock-sized timing gates), seen with Chris before he went to bed.
-- v16a built and installed (see findings "v16a"); Fable review in `docs/reviews/review-v16a.md`.
-- v16b code (not yet built at the time of writing): road age from the dated 2025 surface
-  (`data/road_resurfaced.csv`), no scoreboard, no wire fences on the Mountain Mile, Bray Hill footbridge,
-  buildings and roofs in larger objects (`scenery.chunk_merge`), grid and pit-box waypoints at stock heights.
-  Added later: Noble's Park race-week grandstand; corner and milestone boards in the 2024 layout (orange top
-  band); bales wrapped white where the film log gives no colour; 41 dark red-flag panels on posts, 10 m before
-  named corners (positions not published, so estimated). Still to place from a 2025 film: the "MD's" board
-  (27th Milestone approach), foam barriers, Casey's kerb, Creg-ny-Baa one-way barriers.
-- Heights: `tools/check_heights.py` (ICESat-2, free): Copernicus, our anchor, reads 0.32 m below the laser on
-  open ground (one track of four so far; OpenAltimetry went 503 mid-download). No correction needed at that size.
+**Builds**: v16a installed overnight (backup `out/backup/v16a`). **v16c** exporting on 11 Dec morning, installs
+over it when done (v16b was built but not installed: its road age moved patches round the whole lap). v16c =
+2025 dressing, objects 1,133 and triangles 1.07 M in the worst view (both in budget), undated road as v16a.
+
+**Log** (newest last):
+- 10 Dec 21:35 race start fixed (stock-sized timing gates), seen with Chris.
+- v16a built and installed; review `docs/reviews/review-v16a.md` (Fable). Its two v16b bugs fixed in v16c.
+- Heights: ICESat-2, all 47 passes: Copernicus 1.3 m low near the coast, right on the hills; no correction.
+- 11 Dec: five films fetched to `work/` (never committed) and logged by Fable: `docs/film-2025-harrison.md`
+  (done), `docs/film-2023-2017.md`, `docs/film-2016-higgins.md`, `docs/film-2026-explained.md` (running).
+  Chris: aim for a modern look the films agree on, not strictly 2025.
+- In code for **v16d** (after v16c): boards orange-red with navy bands (film); Mountain Mile keeps its set-back
+  fences, gains verge marker posts; bales become blue-sheeted barriers and slow-corner bales plain coloured
+  boards (Chris approved); 16 new painted kerbs (approved; the red-white one at Douglas Road Corner draws
+  black-white until markings.py has a red kerb); LED screen opposite the Grandstand; flatter terrain coarse.
 
 ## Windows session (owner from 8 Dec), last updated 8 Dec 2026, 19:25
 
