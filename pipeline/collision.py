@@ -317,6 +317,7 @@ def ground_band(out, f, base, road, cl, c, mats):
     corridor = float(max((cfg_.get("corridor") or {}).get("offsets_m", [32.0])))
     total = 0
     band_v = []                                       # the band's vertices near the corridor edge, for the skirt
+    rim_v = []                                        # and near its outer edge, for the rim
     for path in sorted(out.glob("track_s[0-9]*.obj")):
         for o in read_objects(path, ("Terrain",)):
             v = np.asarray(o["v"], float)
@@ -331,6 +332,7 @@ def ground_band(out, f, base, road, cl, c, mats):
             v = v.copy()
             v[:, 2] += sink * (1 - x_ * x_ * (3 - 2 * x_))
             band_v.append(v[(edge > corridor - 1.0) & (edge < corridor + 12.0)])
+            rim_v.append(v[(edge > band - 25.0) & (edge < band + 5.0)])
             tris = [t for t in o["f"] if edge[t].min() < band and edge[t].max() > corridor - 1.0]
             tris = [t[:3] if len(t) == 3 else t for t in tris]
             tris = [tt for t in tris for tt in ([t] if len(t) == 3 else [[t[0], t[k], t[k + 1]] for k in range(1, len(t) - 1)])]
@@ -350,7 +352,55 @@ def ground_band(out, f, base, road, cl, c, mats):
             base += 3 * len(tris)
             total += len(tris)
     n_sk, base = skirt(out, f, base, road, cl, c, mats, corridor, np.vstack(band_v) if band_v else np.zeros((0, 3)))
-    return total + n_sk, base
+    n_rim, base = rim(f, base, road, cl, c, mats, band, np.vstack(rim_v) if rim_v else np.zeros((0, 3)))
+    return total + n_sk + n_rim, base
+
+
+def rim(f, base, road, cl, c, mats, band, rim_v):
+    """An unseen solid wall just inside the ground band's outer edge (collision.rim_in_m from it, rim_height_m
+    tall), so a car that gets that far stops instead of falling out of the world (review-v16m: the band ended in
+    nothing at 150-170 m). Left out where another part of the course is nearer (hairpins), so it never crosses
+    a road. Returns (triangles, next vertex index)."""
+    if not c.get("rim", True) or not len(rim_v) or len(cl) < 3:
+        return 0, base
+    off = band - float(c.get("rim_in_m", 8.0))
+    hgt = float(c.get("rim_height_m", 3.0))
+    t = np.gradient(cl[:, :2], axis=0)
+    t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
+    nrm = np.c_[-t[:, 1], t[:, 0]]
+    s_ = np.r_[0, np.cumsum(np.hypot(*np.diff(cl[:, :2], axis=0).T))]
+    pick = np.unique(np.searchsorted(s_, np.arange(0, s_[-1], 10.0)))
+    rk = cKDTree(rim_v[:, :2])
+    tris, kept, total = [], 0, 0
+    for sg in (1.0, -1.0):
+        p = cl[pick, :2] + sg * nrm[pick] * (cl[pick, 2:3] / 2 + off)
+        d, i = road.query(p)
+        ok = d - cl[i, 2] / 2 > off - 2.0
+        dz, iz = rk.query(p, distance_upper_bound=15.0)
+        ok &= np.isfinite(dz)
+        z = np.where(ok, rim_v[np.minimum(iz, len(rim_v) - 1), 2], 0.0)
+        total += len(p)
+        kept += int(ok.sum())
+        for a_ in range(len(p) - 1):
+            if not (ok[a_] and ok[a_ + 1]) or np.hypot(*(p[a_ + 1] - p[a_])) > 30.0:
+                continue
+            q = [(*p[a_], z[a_] - 1.0), (*p[a_ + 1], z[a_ + 1] - 1.0), (*p[a_ + 1], z[a_ + 1] + hgt), (*p[a_], z[a_] + hgt)]
+            tris += [(q[0], q[1], q[2]), (q[0], q[2], q[3]), (q[0], q[2], q[1]), (q[0], q[3], q[2])]   # both faces
+    if not tris:
+        return 0, base
+    mats.add(TRUNK_MAT)
+    f.write("o CollSolid_rim\n")
+    for t_ in tris:
+        for x, y, z_ in t_:
+            f.write(f"v {x:.3f} {z_:.3f} {-y:.3f}\n")
+    f.write("vt 0 0\n" * (3 * len(tris)))
+    f.write(f"usemtl {TRUNK_MAT}\ns off\n")
+    for k in range(len(tris)):
+        b_ = base + 3 * k
+        f.write(f"f {b_}/{b_} {b_ + 1}/{b_ + 1} {b_ + 2}/{b_ + 2}\n")
+    print(f"collision rim: {len(tris)} triangles, {kept} of {total} points at {off:.0f} m kept "
+          f"({total - kept} nearer another part of the course or off the band)")
+    return len(tris), base + 3 * len(tris)
 
 
 def skirt(out, f, base, road, cl, c, mats, corridor, band_v):
