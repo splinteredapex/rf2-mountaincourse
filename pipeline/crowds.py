@@ -323,6 +323,56 @@ def _canvas(w, h, S=4):
     return im, ImageDraw.Draw(im), S
 
 
+def profile(name):
+    """Side outline of a parked vehicle, nose at x = 0: ([(x, h)...] clockwise from the front foot,
+    belt height, wheel centres along, wheel radius). The drawing (draw_vehicle) and the closed body (vehicle) share it."""
+    L, _, Hh = VEHICLES[name]
+    r_w = 0.33 if name not in ("motorhome",) else 0.38
+    belt = 0.52 * Hh if name in ("saloon", "hatch", "estate", "suv") else 0.48 * Hh
+    if name in ("saloon", "hatch", "estate", "suv"):
+        nose, tail = 0.12, (0.25 if name == "saloon" else 0.05)
+        cab0 = 0.30 * L if name != "hatch" else 0.32 * L
+        cab1 = (0.74 if name == "saloon" else 0.92) * L
+        lo = 0.22
+        pts = [(nose, lo), (0.05, belt * 0.85), (0.20, belt), (cab0, belt + 0.02), (cab0 + 0.55, Hh), (cab1 - 0.25, Hh),
+               (cab1, belt + 0.05), (L - tail * 0.4, belt + 0.02), (L - 0.02, belt * 0.85), (L - 0.05, lo)]
+        wheels = (0.85, L - 0.85)
+    else:
+        lo = 0.28
+        cab = 1.05 if name == "van" else 1.2
+        pts = [(0.05, lo), (0.02, belt), (0.35, belt + 0.15), (cab, Hh * 0.92), (cab + 0.2, Hh), (L - 0.05, Hh), (L - 0.02, lo)]
+        wheels = (0.9, L - 1.1)
+    return pts, belt, wheels, r_w
+
+
+def _triangulate(pts):
+    """Ear clipping of a simple polygon [(x, y)...]: index triples."""
+    idx = list(range(len(pts)))
+    a = sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1] for i in idx)
+    if a < 0:
+        idx.reverse()
+    cr = lambda o, p, q: (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0])   # noqa: E731
+    out, guard = [], 0
+    while len(idx) > 3 and guard < 500:
+        guard += 1
+        for k in range(len(idx)):
+            i0, i1, i2 = idx[k - 1], idx[k], idx[(k + 1) % len(idx)]
+            A, B, C = pts[i0], pts[i1], pts[i2]
+            if cr(A, B, C) <= 1e-9:
+                continue
+            if any(cr(A, B, pts[j]) >= 0 and cr(B, C, pts[j]) >= 0 and cr(C, A, pts[j]) >= 0
+                   for j in idx if j not in (i0, i1, i2)):
+                continue
+            out.append((i0, i1, i2))
+            idx.pop(k)
+            break
+        else:
+            break
+    if len(idx) == 3:
+        out.append(tuple(idx))
+    return out
+
+
 def draw_vehicle(name, rng):
     x, y0, w, h = CELLS[name]
     L, _, Hh = VEHICLES[name]
@@ -340,9 +390,7 @@ def draw_vehicle(name, rng):
         cab0 = 0.30 * L if name != "hatch" else 0.32 * L
         cab1 = (0.74 if name == "saloon" else 0.92) * L
         lo = 0.22
-        d.polygon([(X(nose), Y(lo)), (X(0.05), Y(belt * 0.85)), (X(0.20), Y(belt)), (X(cab0), Y(belt + 0.02)),
-                   (X(cab0 + 0.55), Y(Hh)), (X(cab1 - 0.25), Y(Hh)), (X(cab1), Y(belt + 0.05)), (X(L - tail * 0.4), Y(belt + 0.02)),
-                   (X(L - 0.02), Y(belt * 0.85)), (X(L - 0.05), Y(lo))], fill=_c(body))
+        d.polygon([(X(a), Y(b)) for a, b in profile(name)[0]], fill=_c(body))
         d.polygon([(X(cab0 + 0.12), Y(belt + 0.06)), (X(cab0 + 0.58), Y(Hh - 0.06)), (X(cab1 - 0.28), Y(Hh - 0.06)),
                    (X(cab1 - 0.08), Y(belt + 0.06))], fill=_c(glass))
         d.line([(X(cab0 + 1.25), Y(Hh - 0.05)), (X(cab0 + 1.25), Y(belt + 0.06))], fill=_c(body), width=int(0.07 * ppm))
@@ -351,8 +399,7 @@ def draw_vehicle(name, rng):
     else:
         lo = 0.28
         cab = 1.05 if name == "van" else 1.2
-        d.polygon([(X(0.05), Y(lo)), (X(0.02), Y(belt)), (X(0.35), Y(belt + 0.15)), (X(cab), Y(Hh * 0.92)),
-                   (X(cab + 0.2), Y(Hh)), (X(L - 0.05), Y(Hh)), (X(L - 0.02), Y(lo))], fill=_c(body))
+        d.polygon([(X(a), Y(b)) for a, b in profile(name)[0]], fill=_c(body))
         d.polygon([(X(0.42), Y(belt + 0.18)), (X(cab - 0.05), Y(Hh * 0.88)), (X(cab + 0.6), Y(Hh * 0.88)), (X(cab + 0.6), Y(belt + 0.10))],
                   fill=_c(glass))
         if name != "van":
@@ -643,33 +690,71 @@ TENT_TINTS = [(0.20, 0.45, 0.25), (0.15, 0.30, 0.60), (0.85, 0.50, 0.10), (0.70,
               (0.30, 0.35, 0.30), (0.95, 0.90, 0.75)]
 
 
+GLASS_TINT = (0.16, 0.18, 0.21)
+TYRE_TINT = (0.10, 0.10, 0.10)
+
+
 def vehicle(mesh, P, x, y, z, fwd, name, tint):
-    """A parked vehicle: cut-out profile on both sides, cut-out ends, flat roof. fwd: unit 2-vector."""
+    """A parked vehicle, closed: the side outline (profile) extruded across the width, its sides showing the drawn
+    side cell, the run round it in body colour with glass on the screens, a dark underside, the drawn back end just
+    proud of the tail, and four 6-sided wheels capped with the drawn wheel. fwd: unit 2-vector, nose at -fwd."""
     L, Wd, Hh = VEHICLES[name]
     _, _, cw, ch = CELLS[name]
     hc = L * ch / cw                                  # the side cell's height in metres
     f = np.array([fwd[0], fwd[1], 0.0])
     s = np.array([-fwd[1], fwd[0], 0.0])
+    up = np.array([0.0, 0.0, 1.0])
     c = np.array([x, y, z])
-    for k in (-1, 1):
-        base = c + s * k * Wd / 2
-        card(mesh, P, base, f, L, hc, name, tint)
-    endc = END_CELL[name]
-    span = {"car_end": 1.8, "van_end": 2.0, "camper_end": 2.3}[endc] if endc != "camper_end" else 3.0
-    for k in (-1, 1):
-        base = c + f * k * (L / 2 - 0.03)
-        card(mesh, P, base, s, span, span, endc, tint)
-    if name in ("van", "camper", "motorhome"):
-        zz = z + Hh - 0.02
-        flat(mesh, P, [c + f * (-L / 2 + 1.2) - s * Wd / 2 + [0, 0, Hh - 0.02], c + f * (L / 2 - 0.05) - s * Wd / 2 + [0, 0, Hh - 0.02],
-                       c + f * (L / 2 - 0.05) + s * Wd / 2 + [0, 0, Hh - 0.02], c + f * (-L / 2 + 1.2) + s * Wd / 2 + [0, 0, Hh - 0.02]],
-             "roof", tint)
-        del zz
-    else:
-        rz = Hh - 0.03
-        flat(mesh, P, [c + f * (-0.2) - s * Wd * 0.4 + [0, 0, rz], c + f * 0.8 - s * Wd * 0.4 + [0, 0, rz],
-                       c + f * 0.8 + s * Wd * 0.4 + [0, 0, rz], c + f * (-0.2) + s * Wd * 0.4 + [0, 0, rz]], "roof", tint)
-    return 12 + 4
+    pts, belt, wheels, r_w = profile(name)
+    u0, v0, u1, v1 = rect_uv(name)
+    wu0, wv0, wu1, wv1 = rect_uv("white", pad=3)
+    W = lambda a, h, k, inset=0.0: c + f * (a - L / 2) + s * k * (Wd / 2 - inset) + up * h        # noqa: E731
+    UV = lambda a, h: (u0 + (u1 - u0) * a / L, v0 + (v1 - v0) * h / hc)                          # noqa: E731
+    tris = _triangulate(pts)
+    n = 0
+    for k in (-1, 1):                                 # the two sides: the drawing, planar
+        for t in tris:
+            mesh.face([P(*W(*pts[i], k)) for i in t], s * k, [UV(*pts[i]) for i in t], tint)
+            n += 1
+    m = len(pts)
+    for i in range(m):                                # the run round the outline
+        (a0, h0), (a1, h1) = pts[i], pts[(i + 1) % m]
+        d = np.array([a1 - a0, h1 - h0])
+        nrm = up * d[0] - f * d[1]                    # outward: the outline runs clockwise in (along, height)
+        screen = min(h0, h1) >= belt - 0.01 and abs(h1 - h0) > 0.2 and abs(a1 - a0) > 0.05
+        bottom = max(h0, h1) < belt * 0.5 and abs(h1 - h0) < 0.01
+        col = GLASS_TINT if screen else TYRE_TINT if bottom else tint
+        quad = [W(a0, h0, -1), W(a1, h1, -1), W(a1, h1, 1), W(a0, h0, 1)]
+        mesh.face([P(*q) for q in quad], nrm, [(wu0, wv0), (wu1, wv0), (wu1, wv1), (wu0, wv1)], col)
+        n += 2
+    endc = END_CELL[name]                             # the back end, drawn: lights, glass, blank plate
+    span = {"car_end": 1.8, "van_end": 2.0, "camper_end": 3.0}[endc]
+    eu0, ev0, eu1, ev1 = rect_uv(endc)
+    back = c + f * (L / 2 + 0.015)
+    q = [back - s * span / 2, back + s * span / 2, back + s * span / 2 + up * span, back - s * span / 2 + up * span]
+    mesh.face([P(*p_) for p_ in q], f, [(eu0, ev0), (eu1, ev0), (eu1, ev1), (eu0, ev1)], tint)
+    n += 2
+    for wa in wheels:                                 # wheels: 6-sided, outer cap shows the drawn wheel
+        for k in (-1, 1):
+            ring_o, ring_i = [], []
+            for j in range(6):
+                t_ = np.pi * 2 * j / 6 + np.pi / 6
+                da, dh = r_w * np.cos(t_), r_w + r_w * np.sin(t_)
+                ring_o.append((wa + da, dh))
+                ring_i.append(W(wa + da, dh, k, 0.24))
+            cap = [W(a_, h_, k, 0.01) for a_, h_ in ring_o]
+            for j in range(1, 5):
+                ids = (0, j, j + 1)
+                mesh.face([P(*cap[i]) for i in ids], s * k, [UV(*ring_o[i]) for i in ids], None)
+            n += 4
+            for j in range(6):
+                j2 = (j + 1) % 6
+                mid = (np.array(ring_o[j]) + np.array(ring_o[j2])) / 2 - (wa, r_w)
+                nrm = f * mid[0] + up * mid[1]
+                mesh.face([P(*cap[j]), P(*cap[j2]), P(*ring_i[j2]), P(*ring_i[j])], nrm,
+                          [(wu0, wv0), (wu1, wv0), (wu1, wv1), (wu0, wv1)], TYRE_TINT)
+                n += 2
+    return n
 
 
 # ----------------------------------------------------------------------------- placement
