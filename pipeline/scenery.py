@@ -2057,7 +2057,7 @@ class Scenery:
                 a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
                 half = max(OPENING_M[r["value"]], b - a) / 2
                 for side in ("L", "R") if r["side"] == "B" else (r["side"],):
-                    gaps.setdefault(side, []).append(((a + b) / 2 - half, (a + b) / 2 + half))
+                    gaps.setdefault(side, []).append(((a + b) / 2 - half, (a + b) / 2 + half, r["value"]))
         for r in rows_:
             if r["kind"] != "edge" or r["value"] not in SURVEY_EDGE:
                 continue
@@ -2098,7 +2098,7 @@ class Scenery:
             self.surveyed[:, col] = known & np.array([SURVEY_EDGE.get(v) is None for v in val])
             opened[side] = float(self.surveyed[:, col].sum() * step)
             gap = np.zeros(len(st0), bool)
-            for a_, b_ in gaps.get(side, []):
+            for a_, b_, *_ in gaps.get(side, []):
                 gap |= (st0 >= a_) & (st0 <= b_)
             ok = known & ~self.pit_rows & ~jm[:, col] & ~self.lined[:, col] & ~self.surveyed[:, col] & ~gap
             want = known & ~self.surveyed[:, col]
@@ -2169,6 +2169,43 @@ class Scenery:
                     drawn[side] += len(sub) * step
         self.stats["survey_edges_km"] = {s_: round(v / 1000, 1) for s_, v in drawn.items()}
         self.stats["survey_open_km"] = {s_: round(v / 1000, 1) for s_, v in opened.items()}
+        if self.c.get("gateposts", True):
+            self._gateposts(gaps, st0, surface, P, lay)
+
+    def _gateposts(self, gaps, st0, surface, P, lay):
+        """Gateposts at the ends of a film opening (drive, field gate) cut in a drawn edge, and a five-bar gate
+        across a field gate (review-v16k 5c: the gaps were bare). Placed only where the edge is drawn on both
+        sides of the gap. Posts: stone pillars at drives, timber at field gates (ESTIMATED: the films show both)."""
+        from landmark_models import _abox
+        n_post, n_gate = 0, 0
+        for col, side, sg in ((0, "L", 1.0), (1, "R", -1.0)):
+            for a_, b_, kind in gaps.get(side, []):
+                if kind not in ("drive", "field_gate"):
+                    continue
+                ia, ib = int(np.searchsorted(st0, a_)), int(np.searchsorted(st0, b_))
+                if ia < 3 or ib > len(st0) - 4 or ib <= ia:
+                    continue
+                if not (self.lined[ia - 3:ia, col].any() and self.lined[ib:ib + 3, col].any()):
+                    continue                                    # no wall or hedge either side: nothing to hang a gate on
+                k = (ia + ib) // 2
+                o = self.half[k] + 1.0
+                c = np.array([self.pe[k] + sg * self.le[k] * o, self.pn[k] + sg * self.ln[k] * o])
+                u = np.array([self.te[k], self.tn[k]])
+                span = float(np.clip(b_ - a_, 2.8, 5.0))
+                z = float(surface(c[0], c[1])[0])
+                if kind == "field_gate":
+                    sf.five_bar_gate(lay, c, u, z, P, span=span - 0.3, look="steel_grey" if (ia % 3) else "pole_wood")
+                    n_gate += 1
+                    n_post += 2
+                    continue
+                hd = float(np.arctan2(u[1], u[0]))
+                for s_ in (-1, 1):
+                    q = c + u * s_ * (span / 2 + 0.25)
+                    _abox(lay, "Furniture", "stone_manx" if ia % 4 else "render_white", q[0], q[1], z - 0.2, P, 0.5, 0.5, 1.45, hd)
+                    _abox(lay, "Furniture", "concrete", q[0], q[1], z + 1.25, P, 0.58, 0.58, 0.08, hd)
+                    n_post += 2
+        self.stats["gateposts"] = n_post
+        self.stats["field_gates"] = n_gate
 
     def _roadside(self, lay, surface, P):
         """Walls, hedges and banks from the roadside log, where the map and the canopy data left the
