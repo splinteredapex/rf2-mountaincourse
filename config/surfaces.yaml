@@ -64,7 +64,11 @@ surfaces:
     set: {Dry: 0.92, Wet: 0.68, BumpAmp: 0.008, BumpWavelen: 1.5}
   grass:
     stock: gras
-    materials: [grass_verge, field, lawn, grass_terrain, water]
+    materials: [grass_verge, field, lawn, grass_terrain]
+  water:                      # rivers, streams and mapped ponds (review-v16k/v16m: drove as grass). ESTIMATED: a
+    stock: grvl               # gravel block made deep and slippery, so a car that runs into a river bogs down
+    materials: [water]
+    set: {Dry: 0.30, Wet: 0.25, Resistance: 90000, Sink: 0.15, BumpAmp: 0.03}
   rough_grass:
     stock: grxs
     materials: [woodland, scrub]
