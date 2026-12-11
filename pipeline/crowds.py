@@ -690,6 +690,18 @@ TENT_TINTS = [(0.20, 0.45, 0.25), (0.15, 0.30, 0.60), (0.85, 0.50, 0.10), (0.70,
               (0.30, 0.35, 0.30), (0.95, 0.90, 0.75)]
 
 
+def tyre(mesh, P, cen, f, up, side, r, width, n=6):
+    """A dark 6-sided tyre tread round `cen` in the (f, up) plane, `width` across `side`."""
+    wu0, wv0, wu1, wv1 = rect_uv("white", pad=3)
+    ring = [f * r * math.cos(2 * math.pi * j / n + math.pi / n) + up * r * math.sin(2 * math.pi * j / n + math.pi / n)
+            for j in range(n)]
+    for j in range(n):
+        a, b = ring[j], ring[(j + 1) % n]
+        q = [cen + a - side * width / 2, cen + b - side * width / 2, cen + b + side * width / 2, cen + a + side * width / 2]
+        mesh.face([P(*v) for v in q], a + b, [(wu0, wv0), (wu1, wv0), (wu1, wv1), (wu0, wv1)], (0.10, 0.10, 0.10))
+    return 2 * n
+
+
 GLASS_TINT = (0.16, 0.18, 0.21)
 TYRE_TINT = (0.10, 0.10, 0.10)
 
@@ -984,8 +996,9 @@ class Life:
         vehicle(self.mesh(kind, x, y), self.d.P, x, y, min(zs + [z]) - 0.04, fwd, name, tint)
 
     def bikes(self, x, y, z, t, f, n):
+        """Bikes side by side, nose to the fence: the drawn side card, leaning on the stand, with two 6-sided tyres."""
         rr = self.rng
-        ang = rr.uniform(0.9, 1.4)                    # parked side by side, nose to the fence
+        ang = rr.uniform(0.9, 1.4)
         fwd = t * math.cos(ang) + f * math.sin(ang)
         side = np.array([-fwd[1], fwd[0]])
         for k in range(n):
@@ -996,21 +1009,52 @@ class Life:
             lean = np.array([side[0] * 0.18, side[1] * 0.18, 1.0])
             lean /= np.linalg.norm(lean)
             _, _, cw, ch = CELLS[nm]
-            card(self.mesh("Parked", px, py), self.d.P, (px, py, pz - 0.03), fwd, L, L * ch / cw, nm,
-                 BIKE_TINTS[int(rr.integers(len(BIKE_TINTS)))], up=lean)
+            m = self.mesh("Parked", px, py)
+            base = np.array([px, py, pz - 0.03])
+            card(m, self.d.P, base, fwd, L, L * ch / cw, nm, BIKE_TINTS[int(rr.integers(len(BIKE_TINTS)))], up=lean)
+            f3 = np.array([fwd[0], fwd[1], 0.0])
+            s3 = np.cross(lean, f3)
+            s3 /= np.linalg.norm(s3)
+            r = 0.31 if nm != "bike_adv" else 0.34
+            for wa in (r + 0.02, L - r - 0.02):       # the drawing's nose is at -fwd (card: u0 at base - fwd L/2)
+                cen = base + f3 * (wa - L / 2) + lean * r
+                tyre(m, self.d.P, cen, f3, lean, s3, r, 0.15 if nm == "bike_sport" else 0.13)
 
     def tent(self, x, y, z, rr):
+        """A dome tent (hooped dome, door panel) or a bell tent (canvas wall, cone roof, door)."""
+        m = self.mesh("Crowds", x, y)
+        P = self.d.P
+        wu0, wv0, wu1, wv1 = rect_uv("white", pad=3)
+        uv4 = [(wu0, wv0), (wu1, wv0), (wu1, wv1), (wu0, wv1)]
+        a0 = rr.uniform(0, 2 * math.pi)
+        e1, e2 = np.array([math.cos(a0), math.sin(a0), 0.0]), np.array([-math.sin(a0), math.cos(a0), 0.0])
+        up = np.array([0.0, 0.0, 1.0])
+        c = np.array([x, y, z - 0.05])
+        if rr.random() < 0.2:                         # bell tent: cotton canvas
+            canvas, door = (0.93, 0.90, 0.82), (0.45, 0.42, 0.38)
+            R, wall, apex, N = 2.0, 0.6, 3.0, 8
+            ring = [c + R * (math.cos(2 * math.pi * j / N) * e1 + math.sin(2 * math.pi * j / N) * e2) for j in range(N)]
+            for j in range(N):
+                q0, q1 = ring[j], ring[(j + 1) % N]
+                out = (q0 + q1) / 2 - c
+                m.face([P(*q0), P(*q1), P(*(q1 + up * wall)), P(*(q0 + up * wall))], out, uv4, door if j == 0 else canvas)
+                m.face([P(*(q0 + up * wall)), P(*(q1 + up * wall)), P(*(c + up * apex))], out + up * 1.2, uv4[:3], canvas)
+            return
         tint = TENT_TINTS[int(rr.integers(len(TENT_TINTS)))]
-        bell = rr.random() < 0.2
-        nm = "tent_bell" if bell else "tent_dome"
-        w, h = (4.0, 3.0) if bell else (rr.uniform(2.4, 3.4), 0.0)
-        if not bell:
-            h = w * CELLS[nm][3] / CELLS[nm][2]
-        a0 = rr.uniform(0, math.pi)
-        for k in range(2 if not bell else 3):
-            a = a0 + k * math.pi / (2 if not bell else 3)
-            card(self.mesh("Crowds", x, y), self.d.P, (x, y, z - 0.05), np.array([math.cos(a), math.sin(a)]),
-                 w * (1.0 if k == 0 else 0.8 if not bell else 1.0), h, nm, tint if not bell else (0.93, 0.90, 0.82))
+        Lt = rr.uniform(2.2, 3.4)
+        Wt, Ht = Lt * 0.8, min(1.4, Lt * 0.45)
+        N, rings = 8, (0.0, 0.45, 0.80, 1.0)          # 8 round, 3 bands from the ground to the crown
+        pt = lambda j, t_: c + up * Ht * math.sin(t_ * math.pi / 2) + math.cos(t_ * math.pi / 2) * (     # noqa: E731
+            Lt / 2 * math.cos(2 * math.pi * j / N) * e1 + Wt / 2 * math.sin(2 * math.pi * j / N) * e2)
+        for i in range(len(rings) - 1):
+            for j in range(N):
+                q = [pt(j, rings[i]), pt(j + 1, rings[i]), pt(j + 1, rings[i + 1]), pt(j, rings[i + 1])]
+                out = np.mean(q, axis=0) - c
+                col = tuple(v * 0.35 for v in tint) if (j == 0 and i == 0) else tint
+                if rings[i + 1] >= 1.0:
+                    m.face([P(*q[0]), P(*q[1]), P(*q[2])], out, uv4[:3], col)
+                else:
+                    m.face([P(*v) for v in q], out, uv4, col)
 
     def flagpole(self, x, y, z, rr, which=None):
         nm = which or rr.choice(["flag_manx"] * 5 + ["flag_union", "flag_ireland", "flag_chequered"])
