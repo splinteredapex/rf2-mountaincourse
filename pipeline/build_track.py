@@ -800,6 +800,7 @@ def build(section_name: str, config=None):
         scn = Scenery(cfg, root, pe, pn, te, tn, half, st, pit_rows)
         scn.pit_side = 0 if pit_left else 1
         scn.s_map, scn.to_new, scn.work = s_map, to_new, work
+        scn.finish_m = float(sec.get("finish_m", 0.0))        # timing line from station 0 (negative: before the lap end)
         scn.markings_cfg = track.get("markings")
         scn.road_age_cfg = track.get("road_age")
         scn.v_road = v_road[core] if closed else v_road

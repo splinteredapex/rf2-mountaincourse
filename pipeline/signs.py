@@ -532,10 +532,12 @@ class Signs:
         if c.get("mile_boards", True):
             lap_m = float(self.s_map.max())
             xm = c["x_height_m"]["mile_board"]
+            fin = float(getattr(self.sc, "finish_m", 0.0))       # miles count from the timing line, not station 0
+            org = fin % lap_m
             for mile in range(1, int(lap_m / 1609.344) + 1):
-                i = int(np.argmin(np.abs(self.s_map - mile * 1609.344)))
+                i = int(np.argmin(np.abs(self.s_map - (org + mile * 1609.344) % lap_m)))
                 face = self.text_face("mile_board", (str(mile),), xm, min_w=0.35, pad=xm * 1.2, **self.board_style())
-                self.add(i, 1, 1, [face], basis="estimated (whole miles from the start line; look not seen)",
+                self.add(i, 1, 1, [face], basis="estimated (whole miles from the timing line; look not seen)",
                          what="mile_board", text=str(mile), prio=7, h0=0.9)
                 self.stats["mile_boards"] = self.stats.get("mile_boards", 0) + 1
         if c.get("osm_milestones", True):

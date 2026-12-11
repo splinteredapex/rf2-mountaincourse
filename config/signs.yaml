@@ -71,5 +71,5 @@ warnings_in_30: false          # bend and junction warnings inside 20/30 zones (
 course_boards: {bg: [214, 72, 32], fg: [255, 255, 255], band: [22, 32, 64], band_frac: 0.18, foot: [22, 32, 64], foot_frac: 0.12}
 corner_boards: true            # name board 15 m before each named corner (data/pace_notes.csv, confidence high)
 corner_board_before_m: 15
-mile_boards: true              # mile number board at each whole mile from the start line
+mile_boards: true              # mile number board at each whole mile from the timing line (sections.lap.finish_m)
 osm_milestones: true           # Manx milestones mapped in OSM, where the film log has none within 80 m
