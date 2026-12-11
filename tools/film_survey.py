@@ -16,6 +16,7 @@ import argparse
 import csv
 import glob
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -183,6 +184,50 @@ def coarse_shift(seen, junc, window=1500.0, reach=400.0, cap=60.0, margin=8.0):
     return np.array(cs), sh
 
 
+def landmark_targets():
+    """Map stations of things a film row can name: signals (placements.csv), footbridges and road bridges
+    (landmarks.csv). {type: sorted array of stations}."""
+    t = {"signals": [], "footbridge": [], "bridge": []}
+    for r in csv.DictReader(open(ROOT / "build/lap/placements.csv")):
+        if r["kind"] == "traffic_signals":
+            t["signals"].append(float(r["station_m"]))
+    for r in csv.DictReader(open(ROOT / "build/lap/landmarks.csv", encoding="utf-8")):
+        if r["station_m"] and r["type"] in ("footbridge", "road bridge"):
+            t["footbridge" if r["type"] == "footbridge" else "bridge"].append(float(r["station_m"]))
+    return {k: np.array(sorted(v)) for k, v in t.items()}
+
+
+def landmark_seen(fr):
+    """(film time, type, station) of the rows that name a landmark the map also places."""
+    out = []
+    for r in fr:
+        n = (r.get("notes") or "").lower()
+        if r.get("kind") == "furniture" and r.get("value") == "traffic_signals":
+            typ = "signals"
+        elif "footbridge" in n or "foot bridge" in n:
+            typ = "footbridge"
+        elif r.get("value") == "bridge_parapet" or re.search(r"\bbridge (parapet|wall)|over (the )?(river|stream)", n):
+            typ = "bridge"
+        else:
+            continue
+        out.append((float(r["t_from_s"]), typ, float(r["station_from_m"])))
+    return sorted(out)
+
+
+def residuals(fr, targets, reach=200.0):
+    """Placed station minus the nearest map station of the same type, per landmark row (within reach)."""
+    res = []
+    for _, typ, s_ in landmark_seen(fr):
+        ms = targets.get(typ)
+        if ms is None or not len(ms):
+            continue
+        d = ms - s_
+        k = int(np.argmin(np.abs(d)))
+        if abs(d[k]) <= reach:
+            res.append((typ, ms[k], -d[k]))
+    return res
+
+
 def cmd_merge(a):
     """Agents' rows -> data/roadside_survey.csv, stations re-placed from matched junctions."""
     rows = []
@@ -203,6 +248,7 @@ def cmd_merge(a):
     primary = PRIMARY if any(r["film"] == PRIMARY for r in rows) else None
     films = sorted({r["film"] for r in rows}, key=lambda f: f != primary)    # the primary film first
     ref = None
+    targets = landmark_targets()
     for film in films:
         fr = [r for r in rows if r["film"] == film]
         anc = list(map(tuple, anchors(film)))
@@ -225,7 +271,23 @@ def cmd_merge(a):
             js = min((junc[i][0] for i in k), key=lambda x: abs(x - s_))
             if js > last_s + 30 and t_ > last_t + 0.3:
                 extra.append((js, t_)); last_s, last_t = js, t_
-        anc2 = np.array(sorted(set(anc) | set(extra)))
+        # landmarks the film names and the map places (signals, footbridges, road bridges): review-v16j 2.2 found
+        # rows a median 32 m off them, as the junctions alone left long stretches unanchored
+        lm_extra, held = [], set()
+        if targets and getattr(a, "landmarks", True):
+            used = set()
+            for t_, typ, s_ in landmark_seen(fr):
+                ms = targets.get(typ)
+                if ms is None or not len(ms):
+                    continue
+                k = int(np.argmin(np.abs(ms - s_)))
+                if abs(ms[k] - s_) <= 120.0 and (typ, k) not in used:
+                    used.add((typ, k))
+                    if os.environ.get("SURVEY_HOLDOUT") and len(used) % 2 == 0:
+                        held.add((typ, float(ms[k])))      # test: every other landmark left out of the anchors
+                        continue
+                    lm_extra.append((float(ms[k]), t_))
+        anc2 = np.array(sorted(set(anc) | set(extra) | set(lm_extra)))
         keep = [anc2[0]]
         for p in anc2[1:]:
             if p[0] > keep[-1][0] + 1 and p[1] > keep[-1][1]:
@@ -267,7 +329,15 @@ def cmd_merge(a):
                         v = float(r[key])
                         r[key] = f"{v + float(np.interp(v, pc, pv)):.0f}"
                 print(f"merge {film}: aligned to {primary} by edges: " + ", ".join(f"{c / 1000:.1f} km {v:+.0f} m" for c, v in pts))
-        print(f"merge {film}: {len(fr)} rows, anchors {len(anc)} + {len(extra)} from junctions "
+        res = residuals(fr, targets) if targets else []
+        if held:
+            res = [r_ for r_ in res if (r_[0], float(r_[1])) in held]
+        if res:
+            ad = np.abs([r_[2] for r_ in res])
+            print(f"merge {film}: landmark residuals (placed - map) over {len(res)} rows: median {np.median(ad):.0f} m, "
+                  f"over 40 m {int((ad > 40).sum())}, max {ad.max():.0f} m; " +
+                  ", ".join(f"{typ} {m_:.0f} {d_:+.0f}" for typ, m_, d_ in res))
+        print(f"merge {film}: {len(fr)} rows, anchors {len(anc)} + {len(extra)} from junctions + {len(lm_extra)} from landmarks "
               f"(median spacing {np.median(np.diff(anc2[:, 0])):.0f} m)")
     cols = ["station_from_m", "station_to_m", "side", "kind", "value", "height", "setback", "notes", "confidence",
             "film", "t_from_s", "t_to_s"]
@@ -299,6 +369,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["place", "frames", "sheets", "merge", "coverage"])
     ap.add_argument("film", nargs="?", choices=list(FILMS))
+    ap.add_argument("--no-landmarks", dest="landmarks", action="store_false",
+                    help="merge: anchor on junctions only (as before 11 Dec), to compare the residuals")
     a = ap.parse_args()
     globals()["cmd_" + a.cmd](a)
 
