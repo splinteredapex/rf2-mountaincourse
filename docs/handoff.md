@@ -2,22 +2,19 @@
 
 ## 11 Dec: read this first (Chris on the gaming PC from 19:30; no game run since 10 Dec 21:35)
 
-**Build**: **v16o** installed in ModDev 11 Dec, about 18:30. v16m plus the motorsport crowd (team tees in ten
-invented schemes, softshells, one-piece leathers, leather jackets; children 8-16; a mixed crowd), unmirrored crowd
-cards with narrower side cards, 1,686 people on the Grandstand tiers, ridged stone-wall tops, fanned shrubs, and
-the export pre-flight. What changed: `build/lap/CHANGES.md` (v16o section). Review: `docs/reviews/review-v16o.md`.
-Backups: `out/backup/build_lap_v16m`, `out/backup/build_lap_v16o`. **Drive v16o tonight**: it is the first build
-seen in the game since v12.
+**Build**: **v16p** installed in ModDev 11 Dec, 19:41 (12,981 meshes, 3.2 GB; worst view 1.20 M triangles, 1,155
+objects; bare runs L 0, R 1 of 133 m). v16o plus: collision skirt at the verge, a solid rim at 142 m, water slows the
+car, one collision object per response, buildings solid to 40 m, no trees on mouth or pit tarmac; film survey anchored
+on signals and bridges, the 2025 film wins for fences, the Mountain Mile set-back fence back, the permanent edge behind
+race barriers, fences on banks, gateposts and gates in film gaps; bus shelters, post and phone boxes and petrol
+forecourts from the films; flags in four phases on a bent mesh. What changed: `build/lap/CHANGES.md` (v16p section).
+Backups: `out/backup/build_lap_v16o`, `out/backup/build_lap_v16p`. **Drive v16p tonight.**
 
-**v16p** (committed, data built after v16o; Blender export held until Chris is off the PC, so it does not load the
-PC during his frame-rate runs): collision skirt at the verge, a solid rim at 142 m, water slows the car, one collision
-object per response, buildings solid to 40 m, no trees on mouth or pit tarmac; film survey anchored on signals and
-bridges (median 28 -> 3 m at landmarks), the 2025 film wins for fences, the permanent edge behind race barriers,
-fences on banks, gateposts and gates in film gaps, hillside rule, walls behind pavements; bus shelters, post and
-phone boxes and 2 more petrol forecourts from the films; near trees with limbs, shop fronts in relief, flags in four
-phases on a bent mesh, scaffold-stand people standing, car-park rows nose-in.
+**v16q (committed, not built)**: the road paint from the continuous paint survey (`docs/paint-survey.md`,
+`docs/reviews/road-paint-review.md`): lane vs warning dashes, edge lines and broken edges, double yellows, painted
+kerbs, signals, zig-zags, give-way and stop lines as seen; no roundels. Plus the bank-crowd fix below.
 
-**Known in v16o/v16p, fix in v16q** (seen in `tools/render_offline.py` stills, 11 Dec): at "bank" viewing spots (Glen
+**Known in v16p, fix in v16q** (seen in `tools/render_offline.py` stills, 11 Dec): at "bank" viewing spots (Glen
 Helen, likely Rhencullen and Ballaugh) people stand at ground level about 2 m back, behind the 1.8 m film bank at the
 kerb, so the crowd is hidden; on the real course they stand on top of the bank. Sod banks also read as mossy stone.
 
@@ -281,7 +278,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 
 ---
 
-Last updated: 11 Dec 2026, evening (Windows: v16m installed)
+Last updated: 11 Dec 2026, 19:50 (Windows: v16p installed; paint survey done, for v16q)
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## History: for the cloud build (v12)
