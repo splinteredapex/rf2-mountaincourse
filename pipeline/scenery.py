@@ -838,6 +838,20 @@ class Scenery:
                 d = np.asarray(shapely.segmentize(part, 2.0).coords)[:, :2]
                 mark(self.lined, d, 0.0, 8.0, 2)
                 keep = (edge_dist(d[:, 0], d[:, 1]) >= clear) & ~self.in_pit_strip(surface, d)
+                if hasattr(self, "pav") and self.c.get("walls_behind_pavement", True):
+                    # a mapped wall in a pavement cell stands behind the pavement, not on it (review-v16k 5a: 464
+                    # cells, mostly mapped and house-front walls): pushed back up to 2.5 m, dropped past that
+                    i_, o_, _ = surface.station_offset(d[:, 0], d[:, 1])
+                    col_ = np.where(o_ > 0, 0, 1)
+                    need = self.c["pavement_width_m"] + 0.15 - (np.abs(o_) - self.half[i_])
+                    onp = self.pav[i_, col_] & (need > 0) & keep
+                    if onp.any():
+                        sg_ = np.where(o_ > 0, 1.0, -1.0)
+                        d = d.copy()
+                        d[onp, 0] += (sg_ * self.le[i_] * need)[onp]
+                        d[onp, 1] += (sg_ * self.ln[i_] * need)[onp]
+                        keep &= ~(onp & (need > 2.5))
+                        self.stats["walls_pushed_off_pavement"] = self.stats.get("walls_pushed_off_pavement", 0) + int(onp.sum())
                 if gone and mat == "fence_wire":
                     s_pt = np.asarray(self.st)[st_kd.query(d)[1]]
                     near = edge_dist(d[:, 0], d[:, 1]) < float(self.c.get("fences_removed_within_m", 4.0))
