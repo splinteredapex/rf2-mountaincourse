@@ -167,7 +167,10 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
 sections:
   lap:                         # the whole course as one closed loop, start line at the Grandstand
     closed: true
-    finish_m: 0
+    # Timing line 150 m before station 0 (Chris, 11 Dec, "per the 2025 film"): the 2025 onboard has the Grandstand
+    # 30-90 m after the launch (ours is centred 96 m before station 0); the 2016 lap timer starts at our 60,600-60,650.
+    # Stations stay as they were; the gates, start lights, grid and waypoint 0 follow the line.
+    finish_m: -150
     # Pit lane: on the left, in front of the Grandstand (map: Grandstand building and the fence between road
     # and pit lane are both on the left; film: stone wall in front of the grandstand, left). The strip is
     # sized to fit between the road and the mapped walls behind it.

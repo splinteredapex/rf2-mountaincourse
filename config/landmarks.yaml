@@ -51,7 +51,7 @@ landmarks:
     model_only: true
     model_opts: {height_m: 12, tiers: 14, seating_depth_m: 18, canopy_overhang_m: 2.0, fascia: sign_green,
                  front_wall: trim_black, riser: steel_white, tread: concrete, seat: seat_blue,
-                 tower: {w: 8, d: 8, h: 21, look: brick_red, band: render_white, floor_h: 3.0}}
+                 tower: {w: 8, d: 8, h: 21, look: brick_red, band: render_white, floor_h: 3.0, at: far_end}}   # 2025 onboard: the tower passes 70-90 m after the start
     style: {kind: church, roof_shape: mono, mono_high: front, pitch_deg: 12, wall: cladding_cream, roof: metal_grey,
             front_look: seat_blue, windows: false, door: false, chimneys: 0}
     measured: footprint (map); 1986 brick grandstand with a race control tower (published history); white steel-framed stands above a dark wall, tall red-and-white banded tower set back on the left (road-car film)
@@ -59,7 +59,7 @@ landmarks:
 
   - name: Timekeepers' box
     type: cabin
-    station_ref: 60790
+    station_ref: 60640               # just before the timing line (moved with it, 11 Dec; was 60790)
     side: R
     beyond_edge_m: 4.0
     w: 7.0

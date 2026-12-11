@@ -1230,6 +1230,7 @@ def build(section_name: str, config=None):
                        "sharpest_places": worst_g},
         "shaded_road_km": round(shaded_m / 1000.0, 2), "adverse_camber_m": round(camber_m),
         "sector_splits_m": [round(float(x - s0), 1) for x in splits], "sector_split_names": split_names,
+        "finish_m": round(float((fin if fin >= 0 else length + fin)), 1),   # the timing line, from station 0
         "closed_lap": closed, "loop_closure_mm_before_snap": round(closure_mm, 2),
         "objects": len(obj.objects), "track_files": track_files,
         "pit": ({"side": "left" if pit_left else "right", "from_m": round(float(pit["start_m"]), 1),

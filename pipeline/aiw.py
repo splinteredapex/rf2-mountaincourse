@@ -217,7 +217,9 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
 
     spacing = float(o["spacing"] or ai.get("spacing_m", SPACING))
     n = int(round(lap / spacing))
-    stations = np.arange(n) * lap / n
+    org = float(info.get("finish_m", 0.0)) % lap          # waypoint 0 sits on the timing line (stock), wherever that is
+    stations = org + np.arange(n) * lap / n
+    idx = lambda x: int(round(np.mod(x - org, lap) / (lap / n))) % n      # noqa: E731  nearest lap waypoint
     pit = info["pit"]
     right = 1.0 if pit.get("side", "left") == "right" else -1.0
     p0, p1 = pit["from_m"], pit["from_m"] + pit["length_m"]              # pit strip, relative to the start line
@@ -225,8 +227,8 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
     gap, lane_w = pitcfg.get("wall_gap_m", 0.0), pitcfg.get("lane_width_m", 5.0)
     lane_off = lambda half: right * (half + gap + lane_w / 2)              # noqa: E731  lane centre
     box_off = lambda half: right * (half + (gap + lane_w + pit["width_m"]) / 2)   # noqa: E731  boxes beyond the lane
-    entry = int(round(np.mod(p0 + 5.0, lap) / (lap / n))) % n              # main-path waypoints where the lane
-    exit_ = int(round(np.mod(p1 - 5.0, lap) / (lap / n))) % n              # leaves and rejoins
+    entry = idx(p0 + 5.0)              # main-path waypoints where the lane
+    exit_ = idx(p1 - 5.0)              # leaves and rejoins
     lane_s = np.arange(p0 + taper + 5.0, p1 - taper - 4.9, min(spacing, SPACING))
     m = len(lane_s)
 
@@ -282,7 +284,7 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         wr.writerow(["station_m", "offset_right_m", "half_width_m", "speed_kph", "corner_limit_kph"])
         for i in range(n):
             wr.writerow([f"{stations[i]:.1f}", f"{off[i]:.2f}", f"{wH[i]:.2f}", f"{speed[i] * 3.6:.1f}", f"{corner[i] * 3.6:.1f}"])
-    splits = info.get("sector_splits_m") or [lap / SECTORS, lap * 2 / SECTORS]
+    splits = [float(np.mod(x - org, lap)) for x in (info.get("sector_splits_m") or [org + lap / SECTORS, org + lap * 2 / SECTORS])]
 
     teams = max(1, math.ceil(cars / GARAGES))
     box_s = p0 + taper + 20.0 + np.arange(teams) * TEAM_SPACING_M
@@ -315,6 +317,7 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         else:                                            # two staggered columns, pole on the driver's right
             st = -first - (i // 2) * GRID_ROW_M - (i % 2) * GRID_ROW_M / 2
             side_ = GRID_SIDE_M if i % 2 == 0 else -GRID_SIDE_M
+        st += org                                        # behind the timing line, not station 0
         pos, f, _, _ = beside(st, side_)
         grid.append((pos, yaw_of(f[0], f[2]), st, side_))
     for tag in ("GRID", "ALTGRID", "TELEPORT"):      # an empty block crashes the game
@@ -423,7 +426,7 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         a("WP_PTRS=(%d,%d,%d,%d)" % ptrs)
 
     def score(station):
-        d = float(np.mod(station, lap))
+        d = float(np.mod(station - org, lap))
         if d < 1e-3:        # on the line: stock files score it as the last sector, just short of the lap length,
             return 2, lap - 0.05   # LochDrummond_Long wp 0 = (2,3274.210) of 3274.264. Ours wrote (0,0.000) and the game put
         return (0 if d < splits[0] else 1 if d < splits[1] else 2), d   # the grid at ld -2..0 m (Run 14)
@@ -446,7 +449,7 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
     lead_from = {}
     if o["grid_branches"]:
         for k, (_, _, gst, _) in enumerate(grid):
-            ri = int(round(np.mod(gst - 4.9 - 12.5, lap) / (lap / n))) % n
+            ri = idx(gst - 4.9 - 12.5)
             while ri in third or ri == entry:            # one branch per racing-line waypoint
                 ri = (ri - 1) % n
             third[ri] = base_g + 2 * k + 1
@@ -473,7 +476,7 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         half = at(st)[3]
         pos, f, r, _ = beside(st, lane_off(half))
         pos = (pos[0], at(st)[0][1] - crossfall * half, pos[2])
-        near = int(round(np.mod(st, lap) / (lap / n))) % n
+        near = idx(st)
         waypoint(pos, f, r, (0.0, -1.0, 1.0, 0.0)[:len(paths)], (2.0, 2.0, 2.5, 2.5, 2.5, 2.5), -1.0, score(st), 1, 0,
                  1 if o["main_wp_pitlane"] else 0,
                  (entry if j == 0 else n + j - 1, exit_ if j == m - 1 else n + j + 1,
