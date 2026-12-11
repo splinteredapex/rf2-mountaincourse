@@ -399,15 +399,19 @@ def rim(f, base, road, cl, c, mats, band, rim_v):
     if not tris:
         return 0, base
     mats.add(TRUNK_MAT)
-    f.write("o CollSolid_rim\n")
-    for t_ in tris:
-        for x, y, z_ in t_:
-            f.write(f"v {x:.3f} {z_:.3f} {-y:.3f}\n")
-    f.write("vt 0 0\n" * (3 * len(tris)))
-    f.write(f"usemtl {TRUNK_MAT}\ns off\n")
-    for k in range(len(tris)):
-        b_ = base + 3 * k
-        f.write(f"f {b_}/{b_} {b_ + 1}/{b_ + 1} {b_ + 2}/{b_ + 2}\n")
+    b0 = base
+    for p_, k0 in enumerate(range(0, len(tris), 8000)):     # pieces under the 20,000-triangle object limit
+        part = tris[k0:k0 + 8000]
+        f.write(f"o CollSolid_rim{p_:02d}\n")
+        for t_ in part:
+            for x, y, z_ in t_:
+                f.write(f"v {x:.3f} {z_:.3f} {-y:.3f}\n")
+        f.write("vt 0 0\n" * (3 * len(part)))
+        f.write(f"usemtl {TRUNK_MAT}\ns off\n")
+        for k in range(len(part)):
+            b_ = b0 + 3 * k
+            f.write(f"f {b_}/{b_} {b_ + 1}/{b_ + 1} {b_ + 2}/{b_ + 2}\n")
+        b0 += 3 * len(part)
     print(f"collision rim: {len(tris)} triangles, {kept} of {total} points at {off:.0f} m kept "
           f"({total - kept} nearer another part of the course or off the band)")
     return len(tris), base + 3 * len(tris)
