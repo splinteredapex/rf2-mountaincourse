@@ -622,7 +622,7 @@ def macro_road(shape, size_m, rng, kind="main"):
         rough = np.where(seal, 0.3, rough)
     if "shaded" in flags:
         moss = np.clip((noise(shape, (W, H), rng, f_lo=0.5, f_hi=8, beta=2) + 0.5) * grime * 1.5, 0, 1)
-        tint = tint + moss[..., None] * (np.array([-0.06, 0.04, -0.07]))
+        tint = tint + moss[..., None] * (np.array([-0.03, 0.02, -0.035]))   # halved: a green cast in the shade (review-v16g, green road)
         lum *= 1 - 0.08 * np.exp(-(edge / 0.15) ** 2)
         leaves = (noise(shape, (W, H), rng, f_lo=10, f_hi=40, beta=1) > 1.9) & (edge < 0.2)
         tint = tint + leaves[..., None] * np.array([0.10, 0.02, -0.08])

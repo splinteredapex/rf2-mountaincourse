@@ -628,6 +628,7 @@ class Dressing:
 
     def _board_run(self, sc, sb, spec, name, i, col, named):
         half = int(spec.get("length_m", sb.get("length_m", 40)) / 2 / self.step)
+        i = int(np.clip(i + round(float(spec.get("shift_m", 0.0)) / self.step), 0, self.n - 1))   # along the road, as the film
         run = np.arange(max(0, i - half), min(self.n, i + half))
         across = bool(spec.get("across_mouths"))            # side roads closed on race days: boards run across them
         keep = (~self.block[run, col] | across) & ~sc.pit_rows[run]
@@ -642,6 +643,8 @@ class Dressing:
             k = sub[::every]
             o = sc.half[k] + np.where(self.block[k, col], 0.6,                  # across a mouth: 0.6 m off the edge
                                       np.maximum(np.array([self.boundary(int(j), col) for j in k]) - 0.35, 0.4))
+            if spec.get("setback_m") is not None:          # a fixed setback from the road edge (the Creg's, up the bank)
+                o = sc.half[k] + float(spec["setback_m"])
             dd = np.c_[sc.pe[k] + side * sc.le[k] * o, sc.pn[k] + side * sc.ln[k] * o]
             if sb.get("boards"):                    # rigid barrier boards, one colour per corner (film 2025)
                 look = spec.get("look") or (sb.get("colours") or {}).get(name, sb.get("default_colour", "board_red"))

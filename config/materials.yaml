@@ -37,7 +37,7 @@ settings:
   reflect_default: 0.0
   albedo_gain: 1.0             # one knob for overall brightness after the first look in the game
   detail_mean: 0.75            # stored brightness of grain textures; base = colour / detail_mean
-  base_size: 2048              # macro textures (ground 256 m tile = 12.5 cm per texel, under the grain); was 1024 (25 cm) under the old 256 MB budget
+  base_size: 1024              # macro textures (ground 256 m tile = 25 cm per texel, under the grain); 2048 in v16g added 164 MB with no visible gain (review-v16g 4)
   road_base_size: [256, 8192]  # across x along (7 m x 512 m): wear, repairs and joints repeat only every 512 m
   spec_size: 256
 
@@ -129,9 +129,9 @@ materials:
   # Grass less blue than Sentinel-2 (tint_mul), walls darker, weathered kerb black dark grey.
   road_asphalt:    {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: main, tile_m: 512},  colour: [91, 93, 96], reflect: 0.0,  spec: [0.22, 18], vcol: 0.08}
   tarmac_bumpy:    {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: bumpy, tile_m: 512}, colour: [89, 90, 93], reflect: 0.0,  spec: [0.22, 18], vcol: 0.08}
-  tarmac_highgrip: {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: main, tile_m: 512},  colour: [126, 110, 86], reflect: 0.0, spec: [0.12, 10], vcol: 0.08}   # buff high-friction surfacing (shell grip)
-  tarmac_shaded:   {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: shaded, tile_m: 512}, colour: [77, 80, 84], reflect: 0.0, spec: [0.26, 22], vcol: 0.08}
-  tarmac_bshade:   {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: bumpy+shaded, tile_m: 512}, colour: [77, 79, 83], reflect: 0.0, spec: [0.26, 22], vcol: 0.08}   # bumpy and under trees
+  tarmac_highgrip: {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: main, tile_m: 512},  colour: [96, 97, 98], reflect: 0.0, spec: [0.12, 10], vcol: 0.08}   # grey: no film shows a buff strip (review-v16g); grip unchanged
+  tarmac_shaded:   {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: shaded, tile_m: 512}, colour: [84, 86, 90], reflect: 0.0, spec: [0.26, 22], vcol: 0.08}   # lifted halfway to road_asphalt: trees now cast real shadows on it (review-v16g, shade counted twice)
+  tarmac_bshade:   {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: bumpy+shaded, tile_m: 512}, colour: [83, 85, 88], reflect: 0.0, spec: [0.26, 22], vcol: 0.08}   # lifted halfway to tarmac_bumpy, as tarmac_shaded
   tarmac_rubbered: {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: main, tile_m: 512},  colour: [86, 87, 90], reflect: 0.0, spec: [0.26, 20], vcol: 0.08}   # braking zones (pipeline/road_age.py): the look comes from the RoadAge rubber marks
   tarmac_worn:     {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: main, tile_m: 512},  colour: [77, 78, 81], reflect: 0.0, spec: [0.34, 30], vcol: 0.08}   # polished by traffic: darker, shinier (slippery_surface rows)
   road_pitlane:    {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 32, var: 0.05, hue: 0.0}, colour: [97, 98, 100], reflect: 0.04, spec: [0.2, 18]}

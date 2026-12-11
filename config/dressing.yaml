@@ -90,7 +90,7 @@ race_day:
     count: 41
     before_m: 10
     setback_m: 1.0
-    search_m: 40                   # slide up to this far along the road, outside then inside of the bend (towns: review-v16d)
+    search_m: 60                   # slide up to this far along the road, outside then inside of the bend (towns: review-v16d; 60 for Bray Hill and Crosby, review-v16g)
     mouth_clear_m: 6               # and keep this far from any road or drive mouth (review-v16f: Governor's, Whitegates)
     seen_spacing_m: 400            # no corner panel within this of a seen one (review-v16f: two at the Creg)
     seen:                          # panels seen in the films, placed first and counted in `count`
@@ -123,9 +123,9 @@ race_day:
     corners:
       Quarterbridge:       {look: board_red, side: R, across_mouths: true}             # film 2025 0:46-0:49 R
       Ramsey Hairpin:      {look: board_red}
-      Braddan Bridge:      {look: board_blue, side: L}            # film 2025 1:05-1:06 L
+      Braddan Bridge:      {look: board_blue, side: L, shift_m: 40}   # film 2025 1:05-1:06 L; ours ran 30-50 m early (review-v16g)
       "Governor's Bridge": {look: board_blue, side: B, across_mouths: true}            # film 2025 17:05-17:13 both sides
-      Creg-ny-Baa:         {look: board_black, side: R}           # film 2025 15:44-15:46 R, on a fence up the bank
+      Creg-ny-Baa:         {look: board_black, side: R, setback_m: 3.0}   # film 2025 15:44-15:46 R, on a fence up the bank (was at the kerb)
       Signpost Corner:     {look: board_black, height_m: 0.6, length_m: 30, side: R, across_mouths: true}   # low black-and-white blocks (film 2025); white tops not drawn
       Gooseneck:           {look: board_black, height_m: 0.6, length_m: 30, side: R}   # low black blocks with white tops (film 2025, 40,930)
 

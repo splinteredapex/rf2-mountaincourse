@@ -356,8 +356,8 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         a("PitPos=(%.3f,%.3f,%.3f)" % pos)
         a(f"PitOri=(0.000,{yaw:.3f},0.000)")
         for g in range(GARAGES):
-            gs = bs + (g - 1) * 5.5 + 2.75        # along the strip, none on the box itself (review-v16d), none off the strip (review-v16f)
-            gp, gf, _, gh = beside(gs, box_off(at(gs)[3]))
+            gs = bs + (g - 1) * 5.0                # a row behind the box, 2.4 m further from the road, on the strip (review-v16g:
+            gp, gf, _, gh = beside(gs, box_off(at(gs)[3]) + right * 2.4)   # beside it they overlapped the box by 1.85 m)
             a("GarPos=(%d,%.3f,%.3f,%.3f)" % (g, gp[0], at(gs)[0][1] - crossfall * gh, gp[2]))
             a("GarOri=(%d,0.000,%.3f,0.000)" % (g, yaw_of(gf[0], gf[2])))
     a("")
