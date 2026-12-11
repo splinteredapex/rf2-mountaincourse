@@ -2,9 +2,10 @@
 
 ## 11 Dec: read this first (Chris away from the gaming PC; no game run since 10 Dec 21:35)
 
-**Build**: **v16e** installing into ModDev on 11 Dec morning (log `out/logs/build_mod_v16e.log`; v16a backup
-`out/backup/v16a`). v16d plus review-v16d's fixes (pit gates clear of the grid, sRGB road albedo, AI crests, boards,
-Creg stand, round bales). What changed: `build/lap/CHANGES.md`. Reviews: `docs/reviews/review-v16d.md` (v16e's next).
+**Build**: **v16e** installed in ModDev 11 Dec (12,251 meshes; road albedo marked sRGB), with the newer **v16e.1
+`.aiw`** copied over it (3D lap length 60,831.5 m, garage spots, escape corridor, crest cap; original kept in
+`out/backup/`). What changed: `build/lap/CHANGES.md`. Reviews: `docs/reviews/review-v16d.md`, `review-v16e.md`.
+The first load after this install will be slow (collision cache, 52-112 s before); the test bed prints load times.
 
 **Test list for Chris** (run `TestBed.exe`, drive, quit from the menu; one item per drive is best):
 1. **Race start and timing first** (the line moved): AI leave the grid, the lap and sector times appear (sector 1
@@ -18,7 +19,8 @@ Creg stand, round bales). What changed: `build/lap/CHANGES.md`. Reviews: `docs/r
    road looks right? No difference = the game ignores the mark. Reinstalling puts the sRGB file back.
 3. **Measure**: load time (start to in the car), fps at Quarterbridge, Glen Helen, Ramsey, shadows Medium and Max. Pass mark: about 150 fps here for 90 on the rigs (RTX 3080, 5800X3D; estimated factor 1.7).
 4. **Feel**: Kerrowmoar (33.0 km) and the run to Windy Corner: no kinks; wider Glencrutchery Road, narrower Mountain.
-5. Tree shade at Glen Helen, Lezayre, Ballaugh; trace free of "AIW DEV- reseting Waypoints for grid and pit".
+5. **One AI pit stop** in a short race (review-v16e): the AI enter and leave the pits without a penalty.
+6. Tree shade at Glen Helen, Lezayre, Ballaugh; trace free of "AIW DEV- reseting Waypoints for grid and pit".
 
 **Decided by Chris (11 Dec)**: start line moved (2025 film), widths by majority of films, kinks smoothed; bales to
 sheeted barriers and boards; 16 new painted kerbs.
