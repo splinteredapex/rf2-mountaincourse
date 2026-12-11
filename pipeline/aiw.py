@@ -118,6 +118,8 @@ def speed_profile(X, Y, Z, ai, brake_scale=None, corner_scale=None):
     den = kh - mu * cc * kv                                     # v^2 * kh <= mu * (g + v^2 * kv)
     v2 = np.where(den > 1e-6, mu * G / np.maximum(den, 1e-6), top ** 2)
     unload = ai.get("crest_unload_max", 0.6)                    # share of the weight a crest may take off (0.6 keeps 40 %)
+    bend = kh > 1.0 / ai.get("crest_bend_radius_m", 1e9)       # crests inside bends keep more weight on the tyres (review-v16e 6)
+    unload = np.where(bend, min(unload, ai.get("crest_unload_bend_max", unload)), unload)
     v2 = np.minimum(v2, np.where(kv * cc < -1e-5, unload * G / np.maximum(-kv * cc, 1e-9), top ** 2))
     v = np.sqrt(np.clip(v2, 4.0 ** 2, top ** 2))
     if corner_scale is not None:

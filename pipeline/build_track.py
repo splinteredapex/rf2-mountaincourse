@@ -1160,8 +1160,9 @@ def build(section_name: str, config=None):
         pc0, pc1 = (c_road1, c_road1 + pit_cols) if pit_left else (c_road0 - pit_cols, c_road0)
         wrap = (lambda s_: s_ % lap) if closed else (lambda s_: s_)
         away = "b" if pit_left else "a"      # the pit columns sit beyond c_road1 when the lane is left, below c_road0 when right
-        gate("xpitin", wrap(s0 + pit["start_m"] + pit["taper_m"]), pc0, pc1, out_side=away)
-        gate("xpitout", wrap(s0 + pit["start_m"] + pit["length_m"] - pit["taper_m"]), pc0, pc1, out_side=away)
+        into = float(_g.get("pit_into_lane_m", 0.0))   # into the parallel lane, where the pit wall closes the gap (review-v16e 2-3)
+        gate("xpitin", wrap(s0 + pit["start_m"] + pit["taper_m"] + into), pc0, pc1, out_side=away)
+        gate("xpitout", wrap(s0 + pit["start_m"] + pit["length_m"] - pit["taper_m"] - into), pc0, pc1, out_side=away)
 
     # ---- start lights and pit lights (their own file: track_lights.obj)
     lights = []
