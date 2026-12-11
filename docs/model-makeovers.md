@@ -35,8 +35,9 @@ petrol stations 7 seen, 3 modelled; phone boxes 4 seen, 1 modelled.
 unmirrored, Grandstand crowd), 2 hedges (shaggy, v16l), 3 air fences (v16k), 4 traffic signals (v16k), 5 parked
 vehicles (closed bodies, v16m; end cards fitted v16o), 6 eaves (v16l), 7 flags (animated, round poles), 8 signs (round
 posts, plate rails), 10 bikes, tents, barriers (v16m), 11 digital flag panels, 12 bunting (v16m), 13 shop fronts
-(pilasters, stallriser, fascia box; v16o), 14 shrubs (fanned cards; v16o), 15 gates and marshal boards (v16o), 16
-wall tops (ridge; v16o). **Open:** 9 near trees; 17 landmarks one by one against the films; the count gaps below.
+(pilasters, stallriser, fascia box; v16p), 14 shrubs (fanned cards; v16o), 15 gates and marshal boards (v16o), 16
+wall tops (ridge; v16o), 9 near trees (limbs and 11 clusters within 20 m; v16p), gateposts and gates in film gaps
+(v16p). **Open:** 17 landmarks one by one against the films; the count gaps below.
 
 Order: Chris's three first (people, flags, traffic lights), then hedges, race-day barriers, parked vehicles,
 building fronts, signs, near trees, bikes/tents/yellow barriers.

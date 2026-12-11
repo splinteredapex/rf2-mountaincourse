@@ -881,6 +881,7 @@ class Scenery:
         src["old_log"] = self.lined & ~src["map"] & ~src["film"] & ~src["canopy"]
         self._edge_coverage(src, out)
         self._log_items(lay, surface, P)
+        self._survey_furniture(lay, surface, P)
         if self.c.get("junction_ends", True):
             self._junction_ends(lay, surface, P)
         self._grandstand(lay, surface, P)
@@ -1755,6 +1756,7 @@ class Scenery:
             return
         to_new = getattr(self, "to_new", None)
         cnt = {}
+        self._log_points = []
         for r in csv.DictReader(path.open()):
             ft = r["feature"]
             if ft not in sf.POINT and ft not in sf.LINEAR:
@@ -1826,8 +1828,50 @@ class Scenery:
                     else:
                         sf.POINT[ft](lay, x, y, z, t, f, P)
                     cnt[ft] = cnt.get(ft, 0) + 1
+                    self._log_points.append((ft, float(self.st[i] - self.st[0]), col))   # for _survey_furniture
         self.stats["film_log_items"] = sum(cnt.values())
         self.stats["film_log_by_kind"] = cnt
+
+    def _survey_furniture(self, lay, surface, P):
+        """Street furniture the film survey saw (data/roadside_survey.csv, med or high confidence): bus shelters,
+        phone boxes, post boxes, milestones (review-v16j count gaps: bus shelters 16 seen, 3 modelled). One per
+        sighting, skipped where the same kind already stands within 60 m on that side (the other film, the old
+        roadside log). Station from the film (anchored merge); offset by kind (street_furniture.OFFSET_M, ESTIMATED)."""
+        path = getattr(self, "work", self.root) / "data/roadside_survey.csv"
+        if not path.exists() or not self.c.get("survey_furniture", True):
+            return
+        kinds = ("bus_shelter", "phone_box", "post_box", "milestone")
+        st0 = self.st - self.st[0]
+        done = {(k, c_): [m_ for k2, m_, c2 in getattr(self, "_log_points", []) if k2 == k and c2 == c_] for k in kinds for c_ in (0, 1)}
+        cnt = {}
+        rows = [r for r in csv.DictReader(path.open(encoding="utf-8"))
+                if r["kind"] == "furniture" and r["value"] in kinds and r["confidence"] in ("med", "high")]
+        rows.sort(key=lambda r: (r["film"] != "video_2023", r["confidence"] != "high"))    # the primary film first
+        for r in rows:
+            s_ = float(r["station_from_m"])
+            for col, side in ((0, 1.0), (1, -1.0)):
+                if r["side"] not in ("B", "L" if col == 0 else "R"):
+                    continue
+                if any(abs(s_ - m_) < 60.0 for m_ in done[(r["value"], col)]):
+                    continue
+                i = int(np.clip(np.searchsorted(st0, s_), 0, len(st0) - 1))
+                if self.pit_rows[i] or self.junc[i, col]:
+                    continue
+                out = sf.OFFSET_M.get(r["value"], 1.0) + (0.6 if self.pav[i, col] and r["value"] != "bus_shelter" else 0.0)
+                o_ = side * (self.half[i] + out)
+                x, y = self.pe[i] + self.le[i] * o_, self.pn[i] + self.ln[i] * o_
+                if self.on_side_road(np.array([x]), np.array([y]))[0]:
+                    continue
+                z = float(surface(x, y)[0])
+                t = np.array([self.te[i], self.tn[i]])
+                f = -side * np.array([self.le[i], self.ln[i]])
+                kw = {}
+                if r["value"] == "bus_shelter" and re.search(r"timber|wood", r.get("notes", ""), re.I):
+                    kw["look"] = "pole_wood"
+                sf.POINT[r["value"]](lay, x, y, z, t, f, P, **kw)
+                done[(r["value"], col)].append(s_)
+                cnt[r["value"]] = cnt.get(r["value"], 0) + 1
+        self.stats["survey_furniture"] = cnt
 
     def _gap_barriers(self, lay, surface, P, panel_rows, step, every):
         """Yellow crowd-control barriers close the openings in the roadside (Chris, 7 Dec): across
