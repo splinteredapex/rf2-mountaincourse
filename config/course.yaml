@@ -172,6 +172,11 @@ output:
 scenery:                       # automatic layer from OpenStreetMap / Overture (see pipeline/scenery.py)
   keep_road_clear: {margin_m: 0.3, height_m: 4.2}   # nothing may stand on the road: faces further inside the road edge than margin_m and lower than height_m are left out (build/lap/carriageway_cleared.csv)
   reach_m: 400
+  # How far each side road is modelled beyond its mouth, carried on through the map's next pieces (the map splits a
+  # road at every junction, so the first piece alone stopped 20-40 m in: 111 of 382 under 30 m in v16i; Chris 11 Dec).
+  # Estimated: far enough that the road is seen to go somewhere from the course and in replays.
+  side_road_m_by_class: {trunk: 300, primary: 300, secondary: 250, tertiary: 200, unclassified: 150, residential: 150,
+                         living_street: 100, service: 60, track: 80, unknown: 60}
   max_trees: 40000
   # Neighbouring 250 m chunks merged into one object per kind and material (v16b): the worst 180-degree view
   # had 1,306 objects against the 1,200 budget, 362 of them buildings and roofs (review-v15 item 7).

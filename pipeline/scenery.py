@@ -318,7 +318,7 @@ class Scenery:
         self.water = load(raw / "iom_water.parquet", self.area)
         self.infra = load(raw / "iom_infrastructure.parquet", self.area)
         self.places = load(raw / "iom_place.parquet", self.line.buffer(self.c["building_reach_m"] + 50))
-        self.segments = load(raw / "iom_segments.parquet", self.line.buffer(self.c["side_road_m"] + 10),
+        self.segments = load(raw / "iom_segments.parquet", self.line.buffer(max(self.side_reach().values()) + 10),
                              lambda r: r["subtype"] == "road")
         self._ground_layers()
         self.stats = {}
@@ -469,6 +469,54 @@ class Scenery:
         return out
 
     # ------------------------------------------------------------------ junctions
+    def side_reach(self):
+        """How far each class of side road is modelled beyond the mouth: scenery.side_road_m_by_class, else
+        scenery.side_road_m (chris 11 Dec: roads that stopped after a few metres looked wrong)."""
+        base = float(self.c.get("side_road_m", 100))
+        by = self.c.get("side_road_m_by_class") or {}
+        return {k: float(by.get(k, base)) for k in SIDE_ROAD_WIDTH}
+
+    def _chain(self, d, cls, reach, parts, ends, used, tree):
+        """Carry a side road on past the end of its map piece: at each node take the piece that runs on
+        straightest (within 60 degrees), until `reach` metres from the mouth, until it comes back within
+        15 m of the course, or until no piece continues. The map splits a road at every junction, so the
+        first piece alone often stopped 20-40 m in."""
+        import shapely
+        def length(a):
+            return float(np.linalg.norm(np.diff(a, axis=0), axis=1).sum())
+        while length(d) < reach:
+            end, prev = d[-1], d[-2] if len(d) > 1 else d[-1]
+            head = end - prev
+            head = head / max(np.linalg.norm(head), 1e-9)
+            best, best_cos, best_c = None, math.cos(math.radians(60)), None
+            for k in ends.query_ball_point(end, 1.5):
+                j, at_start = divmod(k, 2)
+                if j in used:
+                    continue
+                c = parts[j][1]
+                c = c if at_start == 0 else c[::-1]
+                if len(c) < 2:
+                    continue
+                dirv = c[min(3, len(c) - 1)] - c[0]
+                dirv = dirv / max(np.linalg.norm(dirv), 1e-9)
+                cos = float(dirv @ head)
+                if cos > best_cos:
+                    best, best_cos, best_c = j, cos, c
+            if best is None:
+                break
+            used.add(best)
+            c = np.asarray(shapely.segmentize(shapely.LineString(best_c), 2.0).coords)[:, :2]
+            dist, i = tree.query(c)
+            o = (c[:, 0] - self.pe[i]) * self.le[i] + (c[:, 1] - self.pn[i]) * self.ln[i]
+            back = np.flatnonzero(np.abs(o) - self.half[i] < 15.0)
+            if len(back):
+                c = c[:back[0]]
+                d = np.vstack([d, c[1:]]) if len(c) > 1 else d
+                break
+            d = np.vstack([d, c[1:]])
+        cum = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
+        return d[cum <= reach + 1e-6]
+
     def junctions(self):
         """Every mapped road, lane, track and drive that meets the course (OpenStreetMap via Overture).
         Sets self.junc (per station and side: inside a junction mouth, where the kerb drops and the
@@ -482,18 +530,26 @@ class Scenery:
         tree = cKDTree(np.c_[self.pe, self.pn])
         self.junc = np.zeros((nst, 2), bool)
         self.junction_list, self._side_pieces, self._mouths = [], [], []
-        reach = self.c["side_road_m"]
+        reaches = self.side_reach()
+        reach = max(reaches.values())
         on_route = self.line.buffer(2.5)
         near = self.line.buffer(reach)
-        pit_side = getattr(self, "pit_side", 0)
+        # every road piece of the map that is not the course, for carrying side roads on (_chain)
+        parts = []
         for r, g in self.segments:
-            cls = r["class"]
-            if cls not in SIDE_ROAD_WIDTH:
+            if r["class"] not in SIDE_ROAD_WIDTH:
                 continue
-            name = ((r.get("names") or {}).get("primary") or "") if isinstance(r.get("names"), dict) else ""
             for part in (g.geoms if g.geom_type == "MultiLineString" else [g]):
                 if on_route.intersection(part).length > 0.8 * part.length:
-                    continue                               # this is the course itself
+                    continue
+                name = ((r.get("names") or {}).get("primary") or "") if isinstance(r.get("names"), dict) else ""
+                parts.append((r["class"], np.asarray(part.coords)[:, :2], part, name))
+        ends = cKDTree(np.array([c[[0, -1]] for _, c, _, _ in parts]).reshape(-1, 2)) if parts else None
+        used = set()
+        self.stats["side_roads_carried_on"] = 0
+        pit_side = getattr(self, "pit_side", 0)
+        for jself, (cls, _, part, name) in enumerate(parts):
+            if True:
                 p = part.intersection(near)
                 for piece in (p.geoms if hasattr(p, "geoms") else [p]):
                     if piece.is_empty or piece.length < 4 or piece.geom_type != "LineString":
@@ -505,6 +561,27 @@ class Scenery:
                     if ed.min() > 3.0 or (ed < 0).mean() > 0.6:
                         continue                           # does not meet the course, or runs along under it
                     w = SIDE_ROAD_WIDTH[cls]
+                    # from the course outwards, carried on past the end of the map piece, to this class's reach;
+                    # a piece that crosses the course (both ends away from it) is only cut to the reach
+                    was_used = jself in used
+                    used.add(jself)
+                    n0 = len(d)
+                    if min(ed[0], ed[-1]) < 3.0:
+                        if ed[0] > ed[-1]:
+                            d = d[::-1]
+                        if ends is not None and not was_used:
+                            d = self._chain(d, cls, reaches[cls], parts, ends, used, tree)
+                        cum = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
+                        d = d[cum <= reaches[cls] + 1e-6]
+                    else:
+                        d = d[ed <= reaches[cls]]
+                    if len(d) < 3:
+                        continue
+                    if len(d) > n0:
+                        self.stats["side_roads_carried_on"] += 1
+                    _, i = tree.query(d)
+                    o = (d[:, 0] - self.pe[i]) * self.le[i] + (d[:, 1] - self.pn[i]) * self.ln[i]
+                    ed = np.abs(o) - self.half[i]
                     met = False
                     for col in (0, 1):                     # 0 = left of travel, 1 = right
                         on_side = ((o > 0) == (col == 0)) & (ed > -0.5)
@@ -522,9 +599,9 @@ class Scenery:
                         self.junction_list.append({
                             "station_m": round(float(self.st[i[k]] - self.st[0])), "side": "L" if col == 0 else "R",
                             "class": cls, "name": name, "width_m": w, "mouth_m": round((2 * span + 1) * step, 1),
-                            "side_road_built_m": round(float(np.clip(ed[on_side], 0, None).max())),
+                            "side_road_built_m": round(float(np.linalg.norm(np.diff(d, axis=0), axis=1).sum())),
                             "basis": "map (OpenStreetMap); width and bellmouth by class, estimated"})
-                    if met:
+                    if met and not was_used:
                         self._side_pieces.append((cls, d, ed))
         self.junction_list.sort(key=lambda j: j["station_m"])
         self.stats["junction_mouths"] = len(self.junction_list)
