@@ -17,7 +17,7 @@ The first load after this install will be slow (collision cache, 52-112 s before
    `out\ab\smc_road_asphalt_Albr_plain.dds` as `smc_road_asphalt_Albr.dds` into
    `ModDev\Locations\SnaefellMountain\Assets\MAPs\` (same blocks, unmarked header, as v16a), drive again. Which
    road looks right? No difference = the game ignores the mark. Reinstalling puts the sRGB file back.
-3. **Measure**: load time (pass: warm scene load under 20 s, printed by the test bed), fps at Quarterbridge, Glen Helen, Ramsey, shadows Medium and Max. Pass mark: about 150 fps here for 90 on the rigs (RTX 3080, 5800X3D; estimated factor 1.7).
+3. **Measure**: load time (pass: warm scene load under 20 s, printed by the test bed), fps at Quarterbridge, Glen Helen, Ramsey, shadows Medium and Max. Pass mark: about 160 fps here for 120 on the TT rig (RTX 3080, 5800X3D, three 1080p projectors at 120 Hz; estimated).
 4. **Feel**: Kerrowmoar (33.0 km) and the run to Windy Corner: no kinks; wider Glencrutchery Road, narrower Mountain.
 5. **One AI pit stop** in a short race (review-v16e): the AI enter and leave the pits without a penalty.
 6. Tree shade at Glen Helen, Lezayre, Ballaugh; trace free of "AIW DEV- reseting Waypoints for grid and pit".
@@ -58,7 +58,7 @@ sheeted barriers and boards; 16 new painted kerbs.
 - **Test bed in one click: `TestBed.exe`** (repo root; source `windows/testbed.py`, rebuild line in
   `windows/testbed_launcher.py`): HDR off, Steam closed, capture + lap logger, ModDev; after the drive HDR
   back on and film-against-game sheets in `out/sheets`.
-- Rigs (11 Dec, owner "pretty sure"): RTX 3080, Ryzen 7 5800X3D (`docs/performance.md`). Still to confirm: 3080 10 or 12 GB, screens and refresh.
+- TT rig (11 Dec, owner): RTX 3080, Ryzen 7 5800X3D, three 1080p projectors at 120 Hz (5760 x 1080) (`docs/performance.md`). Still to confirm: 3080 10 or 12 GB.
 - Read `docs/knowledge.md` before modelling.
 
 ## History: cloud handover (final), 8 Dec 2026

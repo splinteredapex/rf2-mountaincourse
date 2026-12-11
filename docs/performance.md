@@ -9,10 +9,17 @@ draw range that is not behind the car.
 | Objects (one draw call each, more with shadows) | 1,200 | The same |
 | Texture memory | 1 GB (was 256 MB) | All textures of the lap; they are shared, so this does not change round the lap |
 
-**The rigs (Sim Centre owner via Chris, 11 Dec 2026, "pretty sure", to confirm):** RTX 3080 and Ryzen 7 5800X3D. Not
-yet known: the 3080's memory (10 or 12 GB), screen resolution and refresh. Against the test PC (RX 7900 XTX 24 GB,
-Ryzen 7 9800X3D), estimated, not measured: the rigs' CPU is about 20-30 % slower a thread (rF2's draw calls and
-physics run on few threads, so the object count is the tighter budget), the GPU about 35-45 % slower at 1440p.
+**The TT rig (Sim Centre owner via Chris, 11 Dec 2026):** RTX 3080 (10 or 12 GB to confirm), Ryzen 7 5800X3D, three
+1080p projectors at 120 Hz, 5760 x 1080 in all. **Target: 120 fps on the rig** (8.3 ms a frame). Against the test PC
+(RX 7900 XTX, 9800X3D, three 2560 x 1440 screens, 7680 x 1440), estimated, not measured:
+- GPU about even: the rig draws 56 % of the test PC's pixels on a card about 60 % as fast.
+- CPU the tight part: the 5800X3D is about 20-30 % slower a thread, and rF2's draw calls and physics run on few
+  threads, so the object count is the budget that decides it.
+- **Pass mark on the test PC: about 160 fps** at its own screens and the same settings (120 x 1.3), worst point
+  included (Douglas, 2 km).
+- Projectors: lower contrast and different gamma from monitors, so the final look of the road and light is checked on
+  the rig itself.
+
 **Texture budget 1 GB (Chris, 11 Dec 2026: "we know we're targeting a 3080")**, provisional until the 3080's memory
 (10 or 12 GB) is confirmed. Estimated split of 10 GB at 7680 x 1440: render targets, HDR and shadow maps about 1.5 GB,
 32 cars with liveries 2-3 GB, driver and UI about 1 GB, so the track could take more; 1 GB is set by load time, not

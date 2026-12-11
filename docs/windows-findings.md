@@ -983,7 +983,7 @@ Five films logged by Fable (`docs/film-*.md`). Chris: aim for the modern look th
 866 drawn-or-collision objects in range ahead (pipeline estimator: 1,139 drawn with its own rules); 295 cast
 shadows. Largest: Trees 99, Roofs 72, BldBack 62, Buildings 60, verges 104 (+104 collision), Walls 40, FarBuildings
 36, Horizon 34, Terrain 27, RaceSurface 26, TreesFar 24, RaceDay 22, Mist 21. Shadows render within 500 m only
-(`MaxShadowRange`). If fps at 2 km is under about 150 on the test PC (rigs: RTX 3080, 5800X3D), cut in this order,
+(`MaxShadowRange`). If fps at 2 km is under about 160 on the test PC (TT rig: RTX 3080, 5800X3D, 5760 x 1080 at 120 Hz), cut in this order,
 one at a time, measuring each (`config/track.yaml performance`): (1) Roofs and BldBack shadows to High up (groups 12);
 (2) mid Trees draw range 2,200 -> 1,500 m in town; (3) FarBuildings to High detail; (4) Walls shadows to Medium up.
 
