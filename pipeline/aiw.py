@@ -466,8 +466,9 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
             lead_from[k] = ri
     for i, st in enumerate(stations):                   # the lap itself: branch 0
         pos, f, r, half = at(st)
-        waypoint(pos, f, r, tuple(float(po[i]) for po in path_off),
-                 (half, half, half + legal, half + legal, half + drivable, half + drivable),
+        dr = min(drivable, gap - 0.2) if beside_pit[i] else drivable   # escape corridor stops short of the pit gates
+        waypoint(pos, f, r, tuple(float(po[i]) for po in path_off),       # (review-v16e: it overlapped xpitin by 0.9 m)
+                 (half, half, half + legal, half + legal, half + dr, half + dr),
                  float(speed[i]), score(st), 0, 0,                     # wp_pitlane is 1 on every waypoint in the working files
                  1 if o["main_wp_pitlane"] else (1 if i == entry else 0),
                  ((i - 1) % n, (i + 1) % n, n if i == entry else third.get(i, -1), 0),
