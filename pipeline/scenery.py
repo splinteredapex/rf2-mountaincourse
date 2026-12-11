@@ -483,6 +483,19 @@ class Scenery:
         on_side = (o > 0) == (getattr(self, "pit_side", 0) == 0)
         return self.pit_rows[i] & on_side & (np.abs(o) - self.half[i] < getattr(self, "pit_width", 0.0) + 0.5)
 
+    def on_tarmac(self, surface, e, n, margin=1.0):
+        """True for points on junction-mouth or pit-strip tarmac (plus a margin): no tree is planted there
+        (review-v16k: 40 trunks stood on mouth tarmac and 5 on the pit strip, drawn and solid)."""
+        e, n = np.atleast_1d(e), np.atleast_1d(n)
+        if not len(e):
+            return np.zeros(0, bool)
+        self.junctions()
+        i, o, _ = surface.station_offset(e, n)
+        col = np.where(o > 0, 0, 1)
+        past = np.abs(o) - self.half[i]
+        mouth = self.junc[i, col] & (past <= self.c["mouth_depth_m"] + margin)
+        return mouth | self.in_pit_strip(surface, np.c_[e, n])
+
     def classify(self, e, n, default):
         out = np.full(len(e), default, dtype=object)
         for m, g in self.ground:
@@ -888,6 +901,7 @@ class Scenery:
         if len(trees):
             trees = trees[edge_dist(trees[:, 0], trees[:, 1]) > self.c["tree_clearance_m"]]
             trees = trees[~self.on_side_road(trees[:, 0], trees[:, 1])]
+            trees = trees[~self.on_tarmac(surface, trees[:, 0], trees[:, 1])]
             if len(trees) > self.c["max_trees"]:
                 trees = trees[self.rng.choice(len(trees), self.c["max_trees"], replace=False)]
             zt = surface(trees[:, 0], trees[:, 1])
@@ -1926,6 +1940,9 @@ class Scenery:
         d_edge = edge_dist(e, n)
         keep = (d_edge > c["tree_clearance_m"]) & (d_edge < c["woods_reach_m"])
         keep &= ~self.on_side_road(e, n)                      # no tree in a side road
+        tarmac = self.on_tarmac(surface, e, n) & keep         # nor on a junction mouth or the pit strip
+        self.stats["trees_off_tarmac"] = int(tarmac.sum())
+        keep &= ~tarmac
         if len(self.buildings):
             tree_b = shapely.STRtree([g for _, g in self.buildings])
             inside = np.zeros(len(e), bool)
