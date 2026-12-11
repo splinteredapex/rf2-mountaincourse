@@ -1116,6 +1116,8 @@ def build(section_name: str, config=None):
     # point= lines in any Snaefell run; trace: TimeIntoLap -1 after 9 km). Both faces, so a crossing in
     # either direction meets a front face. Pit gates widen only away from the road, so a car on the
     # course never crosses a PITSTOP gate (track.yaml timing.gate).
+    _g = track.get("timing", {}).get("gate") or {}   # review-v16d: the grid passed 2.4 m from xpitin
+    pit_inset = float(_g.get("pit_inset_m", (track.get("pits") or {}).get("wall_gap_m", 0.0)))
     gcfg = {"below_m": 10.0, "above_m": 15.0, "beyond_m": 30.0, **(track.get("timing", {}).get("gate") or {})}
 
     def gate(name, station_m, c0, c1, material="gate", out_side=None):
@@ -1125,10 +1127,12 @@ def build(section_name: str, config=None):
         ext = float(gcfg["beyond_m"])
         if out_side is None:                 # road gates: both sides
             a, b = a - across * ext, b + across * ext
-        elif out_side == "a":                # pit gates: only on the side away from the road
-            a = a - across * ext
+        elif out_side == "a":                # pit gates: only on the side away from the road, and from the
+            a = a - across * ext             # pit wall, not the road edge, so grid cars beside it never cross one
+            b = b - across * pit_inset
         else:
             b = b + across * ext
+            a = a + across * pit_inset
         lo, hi = np.array([0, 0, -float(gcfg["below_m"])]), np.array([0, 0, float(gcfg["above_m"])])
         obj.add(name, material, np.array([a + lo, b + lo, b + hi, a + hi]),
                 np.array([[0, 0], [1, 0], [1, 1], [0, 1]]), np.array([[0, 1, 2, 3], [3, 2, 1, 0]]))

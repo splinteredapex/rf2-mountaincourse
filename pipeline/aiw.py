@@ -284,7 +284,7 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         wr = csv.writer(f)
         wr.writerow(["station_m", "offset_right_m", "half_width_m", "speed_kph", "corner_limit_kph"])
         for i in range(n):
-            wr.writerow([f"{stations[i]:.1f}", f"{off[i]:.2f}", f"{wH[i]:.2f}", f"{speed[i] * 3.6:.1f}", f"{corner[i] * 3.6:.1f}"])
+            wr.writerow([f"{stations[i] % lap:.1f}", f"{off[i]:.2f}", f"{wH[i]:.2f}", f"{speed[i] * 3.6:.1f}", f"{corner[i] * 3.6:.1f}"])
     splits = [float(np.mod(x - org, lap)) for x in (info.get("sector_splits_m") or [org + lap / SECTORS, org + lap * 2 / SECTORS])]
 
     teams = max(1, math.ceil(cars / GARAGES))
@@ -418,7 +418,7 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         a("wp_dwidth=(%.3f,%.3f,0.000,0.000)" % widths[4:])
         a("wp_lockedAlpha=(0)")
         a("wp_test_speed=(%.6f)" % speed)
-        a(f"wp_reverb=({rev_at(score[1])})")
+        a(f"wp_reverb=({rev_at(score[1] + org)})")   # zones are keyed by station; the score counts from the line
         a("wp_score=(%d,%.3f)" % score)
         a("wp_wpse=(0,0)")
         a("wp_branchID=(%d)" % branch)

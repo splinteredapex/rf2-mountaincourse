@@ -581,15 +581,21 @@ class Dressing:
             self.log("spectator_enclosure", i, col, "rule", name)
         sb = c.get("slow_corner_bales") or {}
         if sb:
+            named = sb.get("corners") or {}                 # film-placed corners: exactly these (review-v16d 6)
             for name, (s, d, rad) in corners.items():
-                if rad is None or rad > sb.get("max_radius_m", 45):
+                spec = named.get(name) if named else None
+                if named and spec is None:
+                    continue
+                if not named and (rad is None or rad > sb.get("max_radius_m", 45)):
                     continue
                 i, col = outside(name)
                 if i is None:
                     continue
-                half = int(sb.get("length_m", 40) / 2 / self.step)
+                spec = spec or {}
+                half = int(spec.get("length_m", sb.get("length_m", 40)) / 2 / self.step)
                 run = np.arange(max(0, i - half), min(self.n, i + half))
-                run = run[sc.lined[run, col] & ~self.block[run, col] & ~sc.pit_rows[run]]
+                keep = ~self.block[run, col] & ~sc.pit_rows[run]
+                run = run[keep if named else keep & sc.lined[run, col]]
                 if len(run) < 4:
                     continue
                 side = 1.0 if col == 0 else -1.0
@@ -601,8 +607,8 @@ class Dressing:
                     o = sc.half[k] + np.maximum(np.array([self.boundary(int(j), col) for j in k]) - 0.35, 0.4)
                     dd = np.c_[sc.pe[k] + side * sc.le[k] * o, sc.pn[k] + side * sc.ln[k] * o]
                     if sb.get("boards"):                    # rigid barrier boards, one colour per corner (film 2025)
-                        look = (sb.get("colours") or {}).get(name, sb.get("default_colour", "board_red"))
-                        sc._wall(self.lay, dd, sb.get("height_m", 1.0), 0.12, look, self.surface, self.P, kind="RaceDay")
+                        look = spec.get("look") or (sb.get("colours") or {}).get(name, sb.get("default_colour", "board_red"))
+                        sc._wall(self.lay, dd, spec.get("height_m", sb.get("height_m", 1.0)), 0.12, look, self.surface, self.P, kind="RaceDay")
                     else:
                         sc._wall(self.lay, dd, 0.9, 0.5, "straw", self.surface, self.P, kind="RaceDay")
                 self.log("corner_boards_run" if sb.get("boards") else "corner_bales", i, col, "rule", name)

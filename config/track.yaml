@@ -128,7 +128,7 @@ timing:
   splits: [glen_helen, ramsey]
   # Timing gates (invisible planes): extent below and above the road, and beyond its edges (pit gates: only
   # outwards). As stock; v16 and earlier spanned the road only, 0-5 m up, and never timed a car.
-  gate: {below_m: 10.0, above_m: 15.0, beyond_m: 30.0}
+  gate: {below_m: 10.0, above_m: 15.0, beyond_m: 30.0}   # pit gates start pit_inset_m into the lane (default pits.wall_gap_m): review-v16d, grid beside xpitin
 
 camber:
   # Corners the published guides call off-camber. The road tilts down towards the outside of the bend,
@@ -306,7 +306,7 @@ grandstand:
   scoreboard:  {enabled: false, from_m: -140, to_m: -60, beyond_edge_m: 5.0, height_m: 7.0}   # estimated: opposite the Grandstand; not on the map
   # Race-week LED screen opposite the Grandstand, about 8 x 5 m, top about 9 m, facing the stands and up the road
   # (seen: 2025 onboard 0:15.8, docs/film-2025-harrison.md 2a; station and set-back estimated). Drawn dark (off).
-  big_screen:  {enabled: true, station_m: -50, beyond_edge_m: 6.0, width_m: 8.0, height_m: 5.0, top_m: 9.0, turn_up_road_deg: 20}
+  big_screen:  {enabled: true, station_m: -80, beyond_edge_m: 6.0, width_m: 8.0, height_m: 5.0, top_m: 9.0, turn_up_road_deg: 20}   # 70 m after the timing line (-150), film 2025: 60-80 m (review-v16d 7)
   building_heights: {Grandstand: 12.0}                                   # footprint from the map; height estimated
   paddock:
     # Hard ground behind the Grandstand: a band behind the buildings (extent estimated) plus the mapped
