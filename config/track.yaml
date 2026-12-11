@@ -235,6 +235,7 @@ collision:
   trunk_height_m: 3.0
   terrain_band_m: 150              # far ground with collision (CollGround_*) out to this from the road edge; 0 = none
   solid_reach_m: 12                # walls, hedges, buildings, bridges and race-day kit wholly further than this from the road edge: none
+  building_reach_m: 40             # buildings: reached across an open verge or a fence (review-v16k: hollow past 12 m)
   # v13: separate collision meshes, never drawn (CollVerge* from build_track.py, CollSolid* from
   # collision.py). The drawn verges, walls, hedges, buildings and race-day kit then carry no collision.
   # The road itself is untouched: the car drives on the drawn road mesh.

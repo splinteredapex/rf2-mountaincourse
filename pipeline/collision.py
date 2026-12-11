@@ -176,7 +176,9 @@ def main(section="lap", config=None):
                     continue
             d, i = road.query(v[:, :2])
             edge = d - cl[i, 2] / 2
-            if edge.min() > c["solid_reach_m"]:
+            # buildings further back are still reached across an open verge or a fence (review-v16k: past 12 m hollow)
+            lim_ = float(c.get("building_reach_m", 40.0)) if o["name"].startswith("Buildings_") else c["solid_reach_m"]
+            if edge.min() > lim_:
                 continue                                          # out of reach: no collision at all (rf2_files.py)
             if edge.min() < -0.3:
                 kept["over the road"] += 1                        # footbridge, arch: stays as drawn
