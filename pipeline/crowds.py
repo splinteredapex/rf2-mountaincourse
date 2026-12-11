@@ -962,7 +962,9 @@ class Life:
                 for _ in range(self.rng.poisson(lam)):
                     al = self.rng.uniform(-seg * d.step / 2 + 0.4, seg * d.step / 2 - 0.4)
                     px, py = x + t[0] * al - side * sc.le[j] * 0.1, y + t[1] * al - side * sc.ln[j] * 0.1
-                    self.person(px, py, z0 + (k + 1) * tier_h - 0.35, f, t, SEATED + STANDING[:12], scale=(0.95, 1.03))
+                    # standing on the tier (review-v16m: chair figures sunk 0.35 m showed their chairs through the
+                    # boards); seats on a scaffold stand are benches, and people stand for the bikes
+                    self.person(px, py, z0 + (k + 1) * tier_h, f, t, STANDING, scale=(0.95, 1.03))
         return self.people - n0
 
     def vehicles_area(self, run, col, kind):
