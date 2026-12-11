@@ -561,8 +561,12 @@ class Dressing:
                     k = sub[::every]
                     o = sc.half[k] + np.maximum(np.array([self.boundary(int(j), col) for j in k]) - 0.35, 0.4)
                     dd = np.c_[sc.pe[k] + side * sc.le[k] * o, sc.pn[k] + side * sc.ln[k] * o]
-                    sc._wall(self.lay, dd, 0.9, 0.5, "straw", self.surface, self.P, kind="RaceDay")
-                self.log("corner_bales", i, col, "rule", name)
+                    if sb.get("boards"):                    # rigid barrier boards, one colour per corner (film 2025)
+                        look = (sb.get("colours") or {}).get(name, sb.get("default_colour", "board_red"))
+                        sc._wall(self.lay, dd, sb.get("height_m", 1.0), 0.12, look, self.surface, self.P, kind="RaceDay")
+                    else:
+                        sc._wall(self.lay, dd, 0.9, 0.5, "straw", self.surface, self.P, kind="RaceDay")
+                self.log("corner_boards_run" if sb.get("boards") else "corner_bales", i, col, "rule", name)
 
     # ------------------------------------------------------------------ woodland depth
     def woodland(self):

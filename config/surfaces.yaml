@@ -82,7 +82,7 @@ surfaces:
     materials: [straw, bale_white, bale_orange]   # v14: wrapped bales (films)
   air_fence:
     stock: twal
-    materials: [air_fence, air_fence_blue, air_fence_white, af_ad_01, af_ad_02, af_ad_03, af_ad_04, af_ad_05, af_ad_06, af_ad_07, af_ad_08, af_ad_09, af_ad_10, af_ad_11, af_ad_12, af_ad_13, af_ad_14, af_ad_15, af_ad_16, af_ad_17, af_ad_18]   # printed boards: assets/hoardings
+    materials: [air_fence, air_fence_blue, air_fence_white, board_red, board_blue, board_black, af_ad_01, af_ad_02, af_ad_03, af_ad_04, af_ad_05, af_ad_06, af_ad_07, af_ad_08, af_ad_09, af_ad_10, af_ad_11, af_ad_12, af_ad_13, af_ad_14, af_ad_15, af_ad_16, af_ad_17, af_ad_18]   # printed boards: assets/hoardings
   barrier:
     stock: grdr
     materials: [barrier_red_white, barrier_yellow, fence, fence_wire, fence_mesh, banner,

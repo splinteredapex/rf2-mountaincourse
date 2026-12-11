@@ -91,8 +91,14 @@ race_day:
   enclosure_length_m: 70
   enclosure_setback_m: 3.5
   slow_corner_bales:
-    max_radius_m: 45             # bends tighter than this get bales along the outside wall
+    max_radius_m: 45             # bends tighter than this get a barrier along the outside wall
     length_m: 40
+    # 11 Dec (Chris approved; docs/film-2025-harrison.md 2b): rigid barrier boards about 1 m high, one colour per corner,
+    # plain (no sponsor art); boards: false draws straw bales as before
+    boards: true
+    height_m: 1.0
+    default_colour: board_red
+    colours: {Quarterbridge: board_red, Ramsey Hairpin: board_red, Braddan Bridge: board_blue, "Governor's Bridge": board_blue, Creg-ny-Baa: board_black}
 
 woodland:
   # Depth beyond the near trees: canopy-height crowns out to far_reach_m as cheap crossed cards

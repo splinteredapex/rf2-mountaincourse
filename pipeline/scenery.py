@@ -46,7 +46,7 @@ COLOURS = {  # preview colours; real materials and TDF surface types are set in 
     "pavement": [0.62, 0.62, 0.60], "kerb": [0.75, 0.75, 0.72], "road_side": [0.30, 0.30, 0.32],
     "wall_house": [0.86, 0.82, 0.74], "wall_industrial": [0.62, 0.64, 0.66], "wall_brick": [0.62, 0.38, 0.30],
     "roof_slate": [0.28, 0.30, 0.34], "roof_flat": [0.42, 0.42, 0.42], "stone_wall": [0.58, 0.55, 0.50],
-    "bank": [0.30, 0.42, 0.20], "straw": [0.85, 0.74, 0.40], "air_fence": [0.80, 0.12, 0.10], "air_fence_blue": [0.13, 0.29, 0.63], "air_fence_white": [0.87, 0.87, 0.85], "bale_white": [0.89, 0.89, 0.87], "bale_orange": [0.86, 0.43, 0.12],
+    "bank": [0.30, 0.42, 0.20], "straw": [0.85, 0.74, 0.40], "air_fence": [0.80, 0.12, 0.10], "air_fence_blue": [0.13, 0.29, 0.63], "air_fence_white": [0.87, 0.87, 0.85], "board_red": [0.66, 0.13, 0.12], "board_blue": [0.10, 0.21, 0.50], "board_black": [0.10, 0.10, 0.11], "bale_white": [0.89, 0.89, 0.87], "bale_orange": [0.86, 0.43, 0.12],
     "barrier_red_white": [0.90, 0.35, 0.30], "banner": [0.95, 0.80, 0.10], "fence_mesh": [0.60, 0.62, 0.64], "marshal_hut": [0.25, 0.40, 0.30], "hedge": [0.18, 0.33, 0.14], "fence": [0.45, 0.36, 0.26], "fence_wire": [0.40, 0.33, 0.25], "tree_trunk": [0.32, 0.24, 0.16],
     "tree_crown": [0.17, 0.32, 0.13], "metal": [0.55, 0.57, 0.60], "sign": [0.15, 0.30, 0.60],
     "signal": [0.12, 0.12, 0.12], "post_red": [0.75, 0.10, 0.08], "paint_white": [0.92, 0.92, 0.88],
@@ -91,6 +91,7 @@ RACE_DAY = {"straw_bales": ("straw", 0.9, 0.5, 0.6), "air_fence": ("air_fence", 
             "padded_wall": ("air_fence", 1.2, 0.6, 0.3), "padded_bale": ("straw", 1.4, 1.2, 0.6)}
 
 BARE_STRAW = [False]          # set from scenery.bare_straw
+BALES_AS = ["sheeted"]        # scenery.bales_as: sheeted (films 2023-25) or bales (wrapped, as logged)
 
 
 def race_colour(feature, mat, notes):
@@ -109,6 +110,10 @@ def race_colour(feature, mat, notes):
     if feature in ("straw_bales", "padded_bale"):
         if "red-white" in n or "red and white" in n:
             return "barrier_red_white"
+        if not BARE_STRAW[0] and BALES_AS[0] == "sheeted":
+            # 2025 onboard (docs/film-2025-harrison.md 2b): no bales anywhere on the lap; fast places have block
+            # barriers under plain blue sheeting about 1.2 m high (Chris approved the swap, 11 Dec)
+            return "air_fence_blue"
         if "red padded" in n:
             return "air_fence"
         if "orange" in n:
@@ -591,6 +596,7 @@ class Scenery:
         lay = Layer(chunk_of)
         lay.merge = dict(self.c.get("chunk_merge") or {})
         BARE_STRAW[0] = bool(self.c.get("bare_straw", False))
+        BALES_AS[0] = str(self.c.get("bales_as", "sheeted"))
         P = lambda e, n, z: np.array([e - e0, n - n0, z - z0])  # noqa: E731
         up = np.array([0, 0, 1.0])
         road_core = self.line.buffer(float(self.half.max()) + 0.5)
@@ -1721,6 +1727,8 @@ class Scenery:
                     out = float(r["offset_m"])               # distance beyond the road edge, from the log
                 if r["height_m"]:
                     h = float(r["height_m"])
+                if r["feature"] in ("straw_bales", "padded_bale") and mat == "air_fence_blue":
+                    h, w = max(h, 1.2), 0.6                  # sheeted block barrier in place of bales
                 for col, side in ((0, 1.0), (1, -1.0)):
                     if r["side"] not in ("B", "L" if col == 0 else "R"):
                         continue
