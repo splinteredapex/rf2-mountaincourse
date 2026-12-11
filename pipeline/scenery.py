@@ -380,6 +380,16 @@ class Scenery:
             u = unary_union(merged[m]).intersection(self.area)
             shapely.prepare(u)
             self.ground.append((m, u))
+        # paved areas seen in the films (config/landmarks.yaml `type: ground`: car parks, forecourts, squares)
+        # go on top of the map's ground
+        from landmarks import ground_areas
+        for m, u in ground_areas(self):
+            shapely.prepare(u)
+            self.ground.append((m, u))
+        cl = [u for _, u in ground_areas(self, "clear")]
+        self.film_clear = unary_union(cl) if cl else None       # places a film shows open: no trees, tents, vehicles
+        if self.film_clear is not None:
+            shapely.prepare(self.film_clear)
 
     # ------------------------------------------------------------------ Grandstand, pits and paddock
     def _at(self, station, off_left):
@@ -2009,6 +2019,8 @@ class Scenery:
         tarmac = self.on_tarmac(surface, e, n) & keep         # nor on a junction mouth or the pit strip
         self.stats["trees_off_tarmac"] = int(tarmac.sum())
         keep &= ~tarmac
+        if getattr(self, "film_clear", None) is not None:      # open in the films (config/landmarks.yaml `type: clear`)
+            keep &= ~shapely.contains_xy(self.film_clear, e, n)
         if len(self.buildings):
             tree_b = shapely.STRtree([g for _, g in self.buildings])
             inside = np.zeros(len(e), bool)

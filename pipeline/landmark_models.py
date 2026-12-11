@@ -246,8 +246,13 @@ def inn(lm, it, poly, st, lay, surface, P):
     if not edges:
         return 0
     front = max(edges, key=lambda e: e[4] * min(e[2], 10.0))
+    if o.get("front") in ("approach", "departure"):
+        # the front faces up or down the road, not across it (Ballacraine: the three-bay front faces the riders
+        # coming from Douglas; the wall along the road is a plain gable)
+        want = -g["road_dir"] if o["front"] == "approach" else g["road_dir"]
+        front = max(edges, key=lambda e: float(np.dot(e[3], want)) * min(e[2], 10.0))
     storeys = max(1, int(o.get("storeys", st.get("storeys", 2))))
-    sh = float(st.get("storey_h", 2.9))
+    sh = float(o.get("storey_h", st.get("storey_h", 2.9)))
     zg = g["top_ground"]
     win_w, win_h = float(o.get("window_w", 1.0)), float(o.get("window_h", 1.35))
     n = 0
@@ -260,13 +265,19 @@ def inn(lm, it, poly, st, lay, surface, P):
         if not gable:                                                                       # eaves band
             rect(lay, trim, c, a, b, g["eave"] - 0.28, g["eave"], out, P, 0.05)
         count = int(min((ln - 0.8) // float(o.get("window_pitch_m", 2.4)), 9))
+        if is_front and o.get("bays"):
+            count = int(o["bays"])                                  # window columns counted on a film frame
+        elif not is_front and o.get("side_bays") is not None:
+            count = min(count, int(o["side_bays"]))
         if count < 1:
             continue
         ts = (np.arange(count) + 0.5) / count * ln
+        if not is_front and o.get("side_bays_at") is not None:      # e.g. 0.2: the column(s) near one corner
+            ts = np.array([ln * float(o["side_bays_at"]) + k_ * 2.4 for k_ in range(count)])
         for s_ in range(storeys):
-            z0 = zg + 0.85 + s_ * sh
+            z0 = zg + float(o.get("sill_m", 0.85)) + s_ * sh
             for tt in ts:
-                if is_front and s_ == 0 and abs(tt - ln * float(o.get("door_at", 0.5))) < 1.4:
+                if is_front and s_ == 0 and abs(tt - ln * float(o.get("door_at", 0.5))) < 1.4 and o.get("door", True):
                     continue
                 q = a + t * tt
                 if z0 + win_h + 0.3 > wall_top(g, q - out * 0.1):
@@ -274,6 +285,18 @@ def inn(lm, it, poly, st, lay, surface, P):
                 window(lay, c, q, t, out, z0, win_w, win_h if s_ == 0 else win_h * 0.9, P, frame_look,
                        style=o.get("window_style", "sash_white"))
                 n += 1
+    # cornice and parapet (Ballacraine, Georgian town houses): a moulded band standing proud at the eaves and a
+    # low parapet above it that hides a shallow roof
+    cor = o.get("cornice")
+    if cor:
+        ch, cp_, par = float(cor.get("h", 0.45)), float(cor.get("proj", 0.18)), float(cor.get("parapet", 0.0))
+        look_ = cor.get("look", st.get("wall", "render_white"))
+        for a_, b_, ln_, out_, facing_, t_ in facade_edges(g, 0.5):     # every wall: the parapet is seen from all round
+            m_ = (a_ + b_) / 2 + out_ * cp_ / 2
+            _abox(lay, KIND, look_, m_[0], m_[1], g["eave"] - ch, P, ln_ + 2 * cp_, cp_, ch, math.atan2(t_[1], t_[0]))
+            if par > 0:
+                rect(lay, look_, c, a_, b_, g["eave"], g["eave"] + par, out_, P, 0.0)
+                rect(lay, look_, c, b_, a_, g["eave"], g["eave"] + par, -out_, P, 0.0)
     # string courses / painted bands (Ginger Hall's black bands, Quarterbridge's blue and red)
     for bd in o.get("bands", []) or []:
         for a_, b_, ln_, out_, facing_, t_ in edges:
@@ -360,9 +383,11 @@ def inn(lm, it, poly, st, lay, surface, P):
     a, b, ln, out, facing, t = front
     if o.get("gable_sign"):
         gable_sign(lay, c, g, edges, o["gable_sign"], P)
-    if facing > 0:
+    if facing > 0 or o.get("front"):
         mid = a + t * ln * float(o.get("door_at", 0.5))
-        door(lay, c, mid, t, out, zg, P, o.get("door_look", st.get("door_look", "door")), frame_look)
+        if o.get("door", True):
+            door(lay, c, mid, t, out, zg, P, o.get("door_look", st.get("door_look", "door")), frame_look,
+                 h=float(o.get("door_h", 2.1)))
         if o.get("portico"):                                                                  # Georgian portico
             hd = math.atan2(t[1], t[0])
             for s in (-1, 1):
@@ -427,6 +452,131 @@ def inn(lm, it, poly, st, lay, surface, P):
             chimney(lay, c, xy, ridge - 1.2, ridge + float(o.get("chimney_h", 1.1)), P, hd,
                     o.get("chimney_look", st.get("chimney", "chimney_render")), int(o.get("pots", 2)), size=tuple(cs))
     return n
+
+
+def lancet(lay, c, mid, t, out, z0, w, h, P, surround="sill_stone", kind=KIND):
+    """Pointed church window: dark glass in a stone surround with a pointed head."""
+    rect(lay, surround, c, mid - t * (w / 2 + 0.12), mid + t * (w / 2 + 0.12), z0 - 0.12, z0 + h, out, P, 0.03, kind)
+    rect(lay, "window", c, mid - t * w / 2, mid + t * w / 2, z0, z0 + h, out, P, 0.05, kind)
+    a, b = mid - t * (w / 2 + 0.12) + out * 0.03, mid + t * (w / 2 + 0.12) + out * 0.03
+    lay.look(kind, surround, c[0], c[1], [P(*a, z0 + h), P(*b, z0 + h), P(*(mid + out * 0.03), z0 + h + w * 0.9 + 0.12)],
+             np.array([*out, 0.0]), corners=False)
+    a, b = mid - t * w / 2 + out * 0.05, mid + t * w / 2 + out * 0.05
+    lay.look(kind, "window", c[0], c[1], [P(*a, z0 + h), P(*b, z0 + h), P(*(mid + out * 0.05), z0 + h + w * 0.9)],
+             np.array([*out, 0.0]), corners=False)
+
+
+def church(lm, it, poly, st, lay, surface, P):
+    """Victorian stone parish church on its measured footprint (model_only), as Kirk Braddan in the 2023 onboard
+    (81-83 s): a tall nave under a steep slate roof, lower lean-to aisles with lancets, an apse at one end and a
+    square tower with louvred belfry openings and a low pyramid cap at the end the rider reaches first."""
+    o = it.get("model_opts") or {}
+    g = geom_of(lm, poly, surface)
+    fr = Frame(poly)
+    c = (g["cx"], g["cy"])
+    z = g["base"] + 0.3
+    L, W = fr.L, fr.W
+    u, v = fr.u, fr.v
+    wall, roof = o.get("wall", "stone_manx"), o.get("roof", "slate_dark")
+    hd = math.atan2(u[1], u[0])
+    # which end is reached first, and which side faces the road
+    ka = int(surface.station_offset(np.array([(fr.o - u * L)[0]]), np.array([(fr.o - u * L)[1]]))[0][0])
+    kb = int(surface.station_offset(np.array([(fr.o + u * L)[0]]), np.array([(fr.o + u * L)[1]]))[0][0])
+    s_app = -1.0 if lm.sc.st[ka] <= lm.sc.st[kb] else 1.0
+    if o.get("tower_end") == "far":
+        s_app = -s_app
+    s_road = 1.0 if float(np.dot(v, g["to_road"])) > 0 else -1.0
+    tw = o.get("tower", {})
+    ts = float(tw.get("size", 6.0))
+    th = float(tw.get("height", 24.0))
+    nave_w = float(o.get("nave_share", 0.56)) * W                  # half width of the nave
+    hw = float(o.get("nave_wall_m", 9.0))
+    ah = float(o.get("aisle_wall_m", 4.2))
+    pitch = math.radians(float(o.get("pitch_deg", 52.0)))
+    rise = math.tan(pitch) * nave_w
+    apse = float(o.get("apse_m", min(4.0, L * 0.25)))
+    a0, a1 = -s_app * (L - apse), s_app * (L - ts)                 # nave from the apse to the tower (along u)
+    lo, hi = min(a0, a1), max(a0, a1)
+
+    def pt(a, b):
+        return fr.o + u * a + v * b
+    # nave walls above the aisles, gables, roof
+    for s in (-1, 1):
+        n = v * s
+        p0, p1 = (pt(lo, s * nave_w), pt(hi, s * nave_w)) if s < 0 else (pt(hi, s * nave_w), pt(lo, s * nave_w))
+        rect(lay, wall, c, p0, p1, z + ah, z + hw, n, P, 0.0)
+        for a in np.arange(lo + 2.5, hi - 1.5, 4.0):               # clerestory lancet pairs
+            lancet(lay, c, pt(a, s * nave_w), u, n, z + ah + 1.6, 0.5, max(hw - ah - 3.2, 0.8), P)
+    for a, s in ((lo, -1), (hi, 1)):
+        n = u * s
+        p0, p1 = (pt(a, nave_w), pt(a, -nave_w)) if s < 0 else (pt(a, -nave_w), pt(a, nave_w))
+        rect(lay, wall, c, p0, p1, z - 0.3, z + hw, n, P, 0.0)
+        lay.textured(KIND, wall, c[0], c[1], [P(*p0, z + hw), P(*p1, z + hw), P(*pt(a, 0), z + hw + rise)], np.array([*n, 0.0]),
+                     corners=False)
+    gable_roof(lay, roof, c, pt(lo - 0.3, 0), pt(hi + 0.3, 0), nave_w + 0.35, z + hw - 0.2, rise + 0.2, P)
+    # aisles: lean-to each side, lancets between buttresses
+    for s in (-1, 1):
+        n = v * s
+        e0, e1 = pt(lo, s * W), pt(hi, s * W)
+        p0, p1 = (e0, e1) if s < 0 else (e1, e0)
+        rect(lay, wall, c, p0, p1, z - 0.3, z + ah, n, P, 0.0)
+        for a, se in ((lo, -1), (hi, 1)):                          # aisle end walls
+            q0, q1 = pt(a, s * nave_w), pt(a, s * W)
+            if (se < 0) == (s > 0):
+                q0, q1 = q1, q0
+            rect(lay, wall, c, q0, q1, z - 0.3, z + ah, u * se, P, 0.0)
+            lay.textured(KIND, wall, c[0], c[1], [P(*pt(a, s * W), z + ah), P(*pt(a, s * nave_w), z + ah),
+                                                 P(*pt(a, s * nave_w), z + ah + 1.6)][:: (1 if (se < 0) == (s < 0) else -1)],
+                         np.array([*(u * se), 0.0]), corners=False)
+        i0, i1 = pt(lo, s * nave_w), pt(hi, s * nave_w)
+        pts = [P(*pt(lo, s * (W + 0.3)), z + ah - 0.1), P(*pt(hi, s * (W + 0.3)), z + ah - 0.1), P(*i1, z + ah + 1.6), P(*i0, z + ah + 1.6)]
+        lay.look("Roofs", roof, c[0], c[1], pts if s < 0 else pts[::-1], np.array([*n, 1.5]), corners=True)
+        if float(np.dot(n, g["to_road"])) > -0.3 or o.get("all_sides"):
+            for a in np.arange(lo + 2.0, hi - 1.0, 4.0):
+                lancet(lay, c, pt(a, s * W), u, n, z + 1.3, 0.6, 1.7, P)
+                q = pt(a + 2.0, s * (W + 0.25))
+                _abox(lay, KIND, wall, q[0], q[1], z - 0.3, P, 0.5, 0.5, ah - 0.3, hd)             # buttress
+    # apse: half an octagon, three lancets, its own roof
+    ca = pt(-s_app * (L - apse), 0)
+    ring = [ca + v * (nave_w * math.cos(q_)) * 1.0 + (-s_app) * u * (apse * math.sin(q_)) for q_ in (0.0, math.pi / 4, math.pi / 2, 3 * math.pi / 4, math.pi)]
+    for k in range(4):
+        p0, p1 = ring[k], ring[k + 1]
+        n = (p0 + p1) / 2 - ca
+        n = n / max(np.linalg.norm(n), 1e-9)
+        tt = (p1 - p0) / max(np.linalg.norm(p1 - p0), 1e-9)
+        if float(np.dot(np.array([tt[1], -tt[0]]), n)) < 0:
+            p0, p1, tt = p1, p0, -tt
+        rect(lay, wall, c, p0, p1, z - 0.3, z + hw - 1.5, n, P, 0.0)
+        lancet(lay, c, (p0 + p1) / 2, tt, n, z + 2.0, 0.6, 2.6, P)
+        lay.look("Roofs", roof, c[0], c[1], [P(*(p0 + n * 0.3), z + hw - 1.6), P(*(p1 + n * 0.3), z + hw - 1.6), P(*ca, z + hw + rise * 0.55)],
+                 np.array([*n, 1.0]), corners=False)
+    # tower at the end reached first, on the road side
+    tq = pt(s_app * (L - ts / 2), s_road * (W - ts / 2) * float(tw.get("to_road", 1.0)))
+    _abox(lay, KIND, tw.get("look", wall), tq[0], tq[1], z - 0.3, P, ts, ts, th + 0.3, hd, top=False)
+    for sx, sy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        n = u * sx + v * sy
+        t_ = np.array([-n[1], n[0]])
+        f = tq + n * ts / 2
+        for zz in (z + th * 0.33, z + th * 0.62):                  # string courses
+            rect(lay, "sill_stone", c, f - t_ * ts / 2, f + t_ * ts / 2, zz, zz + 0.25, n, P, 0.06)
+        for dx in (-ts * 0.2, ts * 0.2):                           # belfry louvres
+            lancet(lay, c, f + t_ * dx, t_, n, z + th * 0.68, 0.7, th * 0.17, P)
+        lancet(lay, c, f, t_, n, z + th * 0.4, 0.6, th * 0.1, P)
+        rect(lay, tw.get("look", wall), c, f - t_ * (ts / 2 + 0.15), f + t_ * (ts / 2 + 0.15), z + th, z + th + 0.9, n, P, 0.15)   # parapet
+    for sx in (-1, 1):                                             # corner buttress strips
+        for sy in (-1, 1):
+            q = tq + u * sx * (ts / 2) + v * sy * (ts / 2)
+            _abox(lay, KIND, tw.get("look", wall), q[0], q[1], z - 0.3, P, 0.9, 0.9, th * 0.66, hd)
+    cap = float(tw.get("cap_m", 3.5))
+    cs = [tq + u * sx * (ts / 2) + v * sy * (ts / 2) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    for k in range(4):
+        a_, b_ = cs[k], cs[(k + 1) % 4]
+        lay.look("Roofs", tw.get("cap", roof), c[0], c[1], [P(*a_, z + th + 0.3), P(*b_, z + th + 0.3), P(*tq, z + th + 0.3 + cap)],
+                 np.array([*((a_ + b_) / 2 - tq), 1.0]), corners=False)
+    # west door in the tower's road face
+    n = v * s_road
+    door(lay, c, tq + n * (ts / 2), u, n, z + 0.1, P, "door", "sill_stone", w=1.4, h=2.4, fanlight=False)
+    return 1
 
 
 def shelter(lm, it, poly, st, lay, surface, P):
@@ -959,6 +1109,40 @@ def cabin(lm, it, lay, surface, P):
     lm.rows.append(lm._row(it, Point(*xy), "cabin", "landmark model"))
 
 
+def name_board(lm, it, lay, surface, P):
+    """A plain name board on two posts beside the road (an entrance sign seen in a film): our own block lettering
+    on a painted panel, no logo or brand art. Faces the riders coming (`faces: approach`, default) or the road."""
+    sc = lm.sc
+    k = lm._station_index(it["station_ref"])
+    side = 1.0 if it.get("side", "L") == "L" else -1.0
+    o = side * (sc.half[k] + float(it.get("beyond_edge_m", 3.0)))
+    xy = np.array([sc.pe[k] + sc.le[k] * o, sc.pn[k] + sc.ln[k] * o])
+    t = np.array([sc.te[k], sc.tn[k]])
+    lft = np.array([sc.le[k], sc.ln[k]])
+    out = -t if it.get("faces", "approach") == "approach" else -side * lft
+    yaw = math.radians(float(it.get("turn_deg", 25.0))) * side      # turned a little towards the road
+    if it.get("faces", "approach") == "approach":
+        out = out * math.cos(yaw) - side * lft * math.sin(abs(yaw))
+        out /= np.linalg.norm(out)
+    along = np.array([-out[1], out[0]])
+    z = float(surface(xy[0], xy[1])[0])
+    w, h, z0 = float(it.get("w", 2.4)), float(it.get("h", 1.2)), float(it.get("clear_m", 0.9))
+    hd = math.atan2(along[1], along[0])
+    for s_ in (-1, 1):
+        q = xy + along * s_ * (w / 2 - 0.1) - out * 0.06
+        _abox(lay, KIND, it.get("post", "pole_wood"), q[0], q[1], z - 0.2, P, 0.1, 0.1, z0 + h + 0.2, hd)
+    c = (xy[0], xy[1])
+    rect(lay, it.get("look", "sign_green"), c, xy - along * w / 2, xy + along * w / 2, z + z0, z + z0 + h, out, P, 0.0)
+    rect(lay, it.get("look", "sign_green"), c, xy + along * w / 2, xy - along * w / 2, z + z0, z + z0 + h, -out, P, 0.12)
+    rows = it.get("rows") or [it.get("text", "")]
+    lh = min(float(it.get("letter_h", 0.3)), (h - 0.2) / max(len(rows), 1) / 1.35)
+    for i_, r_ in enumerate(rows):
+        hh = min(lh, w * 0.9 / max(len(r_) * 0.8, 1))
+        zt = z + z0 + h - 0.15 - (i_ + 1) * lh * 1.35 + (lh - hh) / 2 + lh * 0.2
+        letters(lay, c, xy, along, out, zt, hh, r_, it.get("ink", "frame_white"), P, off=0.03)
+    lm.rows.append(lm._row(it, Point(*xy), "name board", "film"))
+
+
 def lamp_standard(lm, it, lay, surface, P):
     """Victorian cast-iron lamp standard on a small island (Parliament Square): stepped base, fluted
     column, three arms with lanterns, finial. Shape ESTIMATED from the road-car film."""
@@ -1109,4 +1293,4 @@ def geom_of(lm, poly, surface):
                 to_road=-np.sign(o_ or 1.0) * np.array([sc.le[i_], sc.ln[i_]]), dist_road=abs(o_) - sc.half[i_])
 
 
-MODELS = {"inn": inn, "cottage": inn, "shelter": shelter, "grandstand": grandstand, "station": station}
+MODELS = {"church": church, "inn": inn, "cottage": inn, "shelter": shelter, "grandstand": grandstand, "station": station}

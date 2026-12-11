@@ -16,6 +16,15 @@ Kinds of entry:
   footbridge a race-day footbridge across the road at a station (race-day layer)
   tramway    every mapped light railway near the road: ballast, rails, poles; rails set into the road
              where it crosses
+  ground     a paved area beside the road seen in a film (car park, forecourt, town square): the ground
+             between from_edge_m and to_edge_m beyond the road edge, over station_ref [from, to], on `side`,
+             takes `material` (carpark, hardstanding). Read by Scenery before the ground is classified.
+  clear      a place a film shows open (a churchyard in front of a church, a square): no trees, parked vehicles,
+             tents or dressing between from_edge_m and to_edge_m over station_ref, on `side`. A ground entry
+             with `clear: true` does both.
+  wall       a boundary wall seen in a film: along station_ref [from, to] on `side`, beyond_edge_m from the
+             road edge (one number, or [at the start, at the end]), height_m, look
+  board      a plain name board on two posts (an entrance sign seen in a film): our own block lettering, no logo
 """
 from __future__ import annotations
 import csv
@@ -169,6 +178,17 @@ class Landmarks:
                 elif kind == "lamp":
                     from landmark_models import lamp_standard
                     lamp_standard(self, it, lay, surface, P)
+                elif kind == "wall":
+                    self._wall_run(it, lay, surface, P)
+                elif kind == "board":
+                    from landmark_models import name_board
+                    name_board(self, it, lay, surface, P)
+                elif kind in ("ground", "clear"):
+                    rows = _rows(self.sc, it)
+                    if len(rows) < 2:
+                        raise _NotFound
+                    k = int(rows[len(rows) // 2])
+                    self.rows.append(self._row(it, Point(self.sc.pe[k], self.sc.pn[k]), kind, "film"))
             except _NotFound:
                 self.rows.append(dict(name=it["name"], type=kind, status="NOT FOUND", station_m="", offset_m="",
                                       measured=it.get("measured", ""), estimated=it.get("estimated", ""), source=""))
@@ -192,6 +212,24 @@ class Landmarks:
         if it.get("station_ref") is not None:
             return self._station_index(it["station_ref"]), None
         raise _NotFound
+
+    def _wall_run(self, it, lay, surface, P):
+        sc = self.sc
+        rows = _rows(sc, it)
+        if len(rows) < 2:
+            raise _NotFound
+        side = 1.0 if it.get("side", "L") == "L" else -1.0
+        be = it.get("beyond_edge_m", 1.5)
+        be = np.linspace(float(be[0]), float(be[1]), len(rows)) if isinstance(be, list) else np.full(len(rows), float(be))
+        w = float(it.get("width_m", 0.4))
+        o = sc.half[rows] + be + w / 2
+        d = np.c_[sc.pe[rows] + side * sc.le[rows] * o, sc.pn[rows] + side * sc.ln[rows] * o]
+        awall(lay, d, float(it.get("height_m", 1.0)), w, it.get("look", "render_white"), surface, P, "Walls")
+        if it.get("coping"):
+            from landmark_models import bridge_piers
+            bridge_piers(lay, d, float(it.get("height_m", 1.0)), w, it.get("look", "render_white"), surface, P, "Walls")
+        k = int(rows[len(rows) // 2])
+        self.rows.append(self._row(it, Point(*d[len(d) // 2]), "wall", "film"))
 
     def _parapets(self, it, lay, surface, P):
         sc = self.sc
@@ -514,6 +552,39 @@ class Landmarks:
 
 class _NotFound(Exception):
     pass
+
+
+def _rows(sc, it):
+    """Row indices of the built line inside an entry's station_ref [from, to] (lap stations)."""
+    a, b = (it["station_ref"] if isinstance(it["station_ref"], list) else [it["station_ref"]] * 2)
+    s_map = sc.s_map if getattr(sc, "s_map", None) is not None else sc.st
+    if getattr(sc, "to_new", None) is not None:
+        a, b = (float(sc.to_new(np.array([float(x)]))[0]) for x in (a, b))
+    return np.nonzero((s_map >= float(a)) & (s_map <= float(b)))[0]
+
+
+def ground_areas(sc, kind="ground"):
+    """(material, polygon) for every `type: ground` (or `type: clear`) landmark inside the built stretch (see the
+    module docstring). Called by Scenery._ground_layers, before any Landmarks object exists."""
+    from shapely.geometry import Polygon
+    path = sc.root / "config/landmarks.yaml"
+    items = (yaml.safe_load(path.read_text()) or {}).get("landmarks", []) if path.exists() else []
+    out = []
+    for it in items:
+        if it.get("type") != kind and not (kind == "clear" and it.get("type") == "ground" and it.get("clear")):
+            continue
+        rows = _rows(sc, it)
+        if len(rows) < 2:
+            continue
+        for side in ((1.0, -1.0) if it.get("side", "L") == "B" else ((1.0,) if it.get("side", "L") == "L" else (-1.0,))):
+            n0 = sc.half[rows] + float(it.get("from_edge_m", 0.0))
+            f0 = sc.half[rows] + float(it.get("to_edge_m", 15.0))
+            near = np.c_[sc.pe[rows] + side * sc.le[rows] * n0, sc.pn[rows] + side * sc.ln[rows] * n0]
+            far = np.c_[sc.pe[rows] + side * sc.le[rows] * f0, sc.pn[rows] + side * sc.ln[rows] * f0]
+            g = Polygon(np.r_[near, far[::-1]]).buffer(0)
+            if not g.is_empty:
+                out.append((it.get("material", "carpark"), g))
+    return out
 
 
 def awall(lay, d, h, w, look, surface, P, kind="Walls"):
