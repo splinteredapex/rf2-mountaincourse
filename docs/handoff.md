@@ -19,7 +19,7 @@ phases on a bent mesh, scaffold-stand people standing, car-park rows nose-in.
 
 **v16o checks** (review-v16m plan 1): cold and warm load time; fps at 2 km, Glen Helen, Ballaugh, Ramsey (Medium and
 Max shadows); people at Bray Hill and Quarterbridge from 30 to 60 degrees; a marshal as you pass; the Grandstand
-crowd; team-shirt lettering reads the right way; the Bungalow car park from behind; flags waving (trace free of
+crowd; a road sign and a logo tee read the right way (not mirrored); the Grandstand from the grid (does it look low?); the Bungalow car park from behind; flags waving (trace free of
 `flag_anim` errors); hit a Mountain fence at 47.3 km L (gives way); a tree (solid). The verge at 15.5 km still
 has a cliff in v16o (fixed in v16p).
 
