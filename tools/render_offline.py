@@ -1,0 +1,139 @@
+"""Rider's-eye still of a built lap from its OBJs and textures, rendered offline in Blender (no game needed).
+
+    python tools/render_offline.py <build dir> <station m> <out.png> [--reach 600] [--ahead 25] [--side 0]
+
+Step 1 (this Python): the objects within --reach of the station are cut out of the build's OBJs into one small
+OBJ, re-centred on the camera (world east, north, up), with a JSON of each material's textures.
+Step 2 (Blender 4.2 portable, work/tools/blender-4.2.23-windows-x64): imports it, builds each material as rF2
+combines it (base x detail x 2 x vertex colour; cut-outs for people, leaves, flags), one sun and a sky, and renders
+the view along the road from 1.15 m above it.
+
+NOT the game's renderer: lighting, shadows and the road shader differ. Use it to compare builds from the same
+place, not to judge the final look.
+"""
+import argparse
+import csv
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BLENDER = ROOT / "work/tools/blender-4.2.23-windows-x64/blender.exe"
+
+
+def camera(build, station, ahead, side):
+    rows = list(csv.DictReader(open(build / "centreline.csv")))
+    st = [float(r["station_m"]) for r in rows]
+    i = min(range(len(st)), key=lambda k: abs(st[k] - station))
+    j = min(range(len(st)), key=lambda k: abs(st[k] - (station + ahead)))
+    p = [float(rows[i][k]) for k in ("x_east", "y_north", "z_up")]
+    q = [float(rows[j][k]) for k in ("x_east", "y_north", "z_up")]
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    n = (dx * dx + dy * dy) ** 0.5 or 1.0
+    # side > 0: to the left of the centre line (metres)
+    p[0] += -dy / n * side
+    p[1] += dx / n * side
+    return p, q
+
+
+def cut(build, centre, reach, out_obj, parts=None):
+    """Objects with a vertex within reach of centre (east, north) -> one OBJ, re-centred, Z up."""
+    cx, cy, cz = centre
+    files = sorted(build.glob("track_s*.obj")) + sorted(build.glob("scenery_s*.obj"))
+    if parts:
+        files = [f for f in files if any(f.stem.endswith(f"_s{int(k):02d}") for k in parts)]
+    mats = set()
+    vout, vtout, fout = [], [], []
+    for path in files:
+        if "coll" in path.name or "horizon" in path.name:
+            continue
+        V, VT = [], []
+        objs = []                                         # (name, [(material, [face index lists])])
+        cur = None
+        with open(path, encoding="utf-8", errors="ignore") as f:
+            for line in f:
+                c = line[:2]
+                if c == "v ":
+                    V.append(line.split()[1:])
+                elif c == "vt":
+                    VT.append(line.split()[1:3])
+                elif c == "f ":
+                    cur[1][-1][1].append([tuple(int(x) for x in t.split("/")[:2]) for t in line.split()[1:]])
+                elif c == "o ":
+                    cur = (line.split()[1], [("", [])])
+                    objs.append(cur)
+                elif line.startswith("usemtl"):
+                    cur[1].append((line.split()[1], []))
+        for name, parts in objs:
+            if name.startswith(("Coll", "TreeShadow", "Mist", "x", "PITLIGHT", "StartLight")):
+                continue
+            idx = {a for _, fs in parts for face in fs for a, _ in face}
+            if not idx:
+                continue
+            near = False
+            for a in list(idx)[:: max(1, len(idx) // 200)]:
+                x, y = float(V[a - 1][0]), -float(V[a - 1][2])
+                if (x - cx) ** 2 + (y - cy) ** 2 < reach * reach:
+                    near = True
+                    break
+            if not near:
+                continue
+            remap_v, remap_t = {}, {}
+            for m, fs in parts:
+                if not fs:
+                    continue
+                mats.add(m)
+                fl = [f"usemtl {m}"]
+                for face in fs:
+                    out = []
+                    for a, t in face:
+                        if a not in remap_v:
+                            v = V[a - 1]
+                            x, z, y = float(v[0]) - cx, float(v[1]) - cz, -float(v[2]) - cy
+                            col = " ".join(v[3:6]) if len(v) >= 6 else "1 1 1"
+                            vout.append(f"v {x:.3f} {y:.3f} {z:.3f} {col}")
+                            remap_v[a] = len(vout)
+                        if t not in remap_t:
+                            vtout.append(f"vt {VT[t - 1][0]} {VT[t - 1][1]}")
+                            remap_t[t] = len(vtout)
+                        out.append(f"{remap_v[a]}/{remap_t[t]}")
+                    fl.append("f " + " ".join(out))
+                fout.append((name, fl))
+        print(f"{path.name}: {len(fout)} objects kept so far", flush=True)
+    with open(out_obj, "w") as f:
+        f.write("\n".join(vout) + "\n" + "\n".join(vtout) + "\n")
+        for name, fl in fout:
+            f.write(f"o {name}\n" + "\n".join(fl) + "\n")
+    return mats
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("build")
+    ap.add_argument("station", type=float)
+    ap.add_argument("out")
+    ap.add_argument("--reach", type=float, default=600.0)
+    ap.add_argument("--ahead", type=float, default=25.0)
+    ap.add_argument("--side", type=float, default=0.0)
+    ap.add_argument("--height", type=float, default=1.15)
+    ap.add_argument("--parts", default="", help="only these OBJ parts, e.g. 1,13 (default: all; slow)")
+    a = ap.parse_args()
+    build = Path(a.build)
+    p, q = camera(build, a.station, a.ahead, a.side)
+    tmp = Path(os.environ.get("TEMP", "/tmp")) / f"render_offline_{build.name}_{int(a.station)}"
+    tmp.mkdir(parents=True, exist_ok=True)
+    mats = cut(build, p, a.reach, tmp / "cut.obj", [x for x in a.parts.split(",") if x])
+    man = json.load(open(build / "textures/materials.json", encoding="utf-8"))["materials"]
+    spec = {"textures": str((build / "textures").resolve()), "materials": {m: man.get(m) for m in mats},
+            "cam": [0.0, 0.0, a.height], "look": [q[0] - p[0], q[1] - p[1], q[2] - p[2] + a.height * 0.6],
+            "obj": str((tmp / "cut.obj").resolve()), "out": str(Path(a.out).resolve())}
+    (tmp / "spec.json").write_text(json.dumps(spec))
+    r = subprocess.run([str(BLENDER), "--background", "--factory-startup", "--python",
+                        str(ROOT / "tools/render_offline_blender.py"), "--", str(tmp / "spec.json")])
+    sys.exit(r.returncode)
+
+
+if __name__ == "__main__":
+    main()

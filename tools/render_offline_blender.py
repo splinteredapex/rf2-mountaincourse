@@ -1,0 +1,130 @@
+"""Blender half of tools/render_offline.py: import the cut OBJ, build the materials, render. Run by that script."""
+import json
+import math
+import os
+import sys
+
+import bpy
+from mathutils import Vector
+
+spec = json.load(open(sys.argv[sys.argv.index("--") + 1]))
+tex = spec["textures"]
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.wm.obj_import(filepath=spec["obj"], forward_axis="Y", up_axis="Z", import_vertex_groups=False)
+
+images = {}
+
+
+def image(name):
+    if not name:
+        return None
+    p = os.path.join(tex, name)
+    if not os.path.exists(p):
+        return None
+    if p not in images:
+        images[p] = bpy.data.images.load(p, check_existing=True)
+    return images[p]
+
+
+def build(mat, e):
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Roughness"].default_value = 0.85
+    nt.links.new(bsdf.outputs[0], out.inputs[0])
+    vc = nt.nodes.new("ShaderNodeVertexColor")
+    vc.layer_name = "Color"
+    uvn = nt.nodes.new("ShaderNodeUVMap")
+    colour = vc.outputs["Color"]
+    if not e:
+        nt.links.new(colour, bsdf.inputs["Base Color"])
+        return
+    slots, uv = e.get("slots") or {}, e.get("uv") or {}
+
+    def sampled(slot, key):
+        img = image(slots.get(slot))
+        if img is None:
+            return None, None
+        mp = nt.nodes.new("ShaderNodeMapping")
+        sx, sy = (uv.get(key) or [1.0, 1.0])[:2]
+        mp.inputs["Scale"].default_value = (sx, sy, 1.0)
+        nt.links.new(uvn.outputs[0], mp.inputs[0])
+        t = nt.nodes.new("ShaderNodeTexImage")
+        t.image = img
+        nt.links.new(mp.outputs[0], t.inputs[0])
+        return t.outputs["Color"], t.outputs["Alpha"]
+
+    base, alpha = sampled("sBase", "UV_A")
+
+    col = colour
+    if base is not None:
+        m = nt.nodes.new("ShaderNodeMixRGB")
+        m.blend_type = "MULTIPLY"
+        m.inputs[0].default_value = 1.0
+        nt.links.new(base, m.inputs[1])
+        nt.links.new(colour, m.inputs[2])
+        col = m.outputs[0]
+    if e.get("kind") == "two_stage":
+        det, _ = sampled("sBase1", "UV_B")
+        if det is not None:
+            m2 = nt.nodes.new("ShaderNodeMixRGB")
+            m2.blend_type = "MULTIPLY"
+            m2.inputs[0].default_value = 1.0
+            nt.links.new(col, m2.inputs[1])
+            nt.links.new(det, m2.inputs[2])
+            k = nt.nodes.new("ShaderNodeMixRGB")          # rF2's two-stage doubles the product
+            k.blend_type = "MULTIPLY"
+            k.inputs[0].default_value = 1.0
+            k.inputs[2].default_value = (2.0, 2.0, 2.0, 1.0)
+            nt.links.new(m2.outputs[0], k.inputs[1])
+            col = k.outputs[0]
+    nt.links.new(col, bsdf.inputs["Base Color"])
+    cut_ = e.get("kind") in ("cutout", "blend")
+    for n in nt.nodes:                            # rF2 base maps carry alpha 0 where they are not cut out
+        if n.type == "TEX_IMAGE" and (not cut_ or n.image.name.startswith("d_")):
+            n.image.alpha_mode = "NONE"
+    if e.get("kind") in ("cutout", "blend") and alpha is not None:
+        nt.links.new(alpha, bsdf.inputs["Alpha"])
+        mat.surface_render_method = "DITHERED"
+    mat.use_backface_culling = False
+
+
+for mat in bpy.data.materials:
+    build(mat, spec["materials"].get(mat.name))
+
+# light and sky: a late-afternoon sun from the south-west
+world = bpy.data.worlds.new("sky")
+bpy.context.scene.world = world
+world.use_nodes = True
+sky = world.node_tree.nodes.new("ShaderNodeTexSky")
+sky.sky_type = "NISHITA"
+sky.sun_elevation = math.radians(28)
+sky.sun_rotation = math.radians(215)
+sky.sun_intensity = 0.4
+world.node_tree.links.new(sky.outputs[0], world.node_tree.nodes["Background"].inputs[0])
+world.node_tree.nodes["Background"].inputs[1].default_value = 0.35
+sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
+sun.data.energy = 3.5
+sun.data.angle = math.radians(1.0)
+sun.rotation_euler = (math.radians(62), 0, math.radians(215 - 180))
+bpy.context.scene.collection.objects.link(sun)
+
+cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+cam.data.lens = 20
+cam.data.clip_end = 3000
+cam.location = Vector(spec["cam"])
+d = Vector(spec["look"]) - Vector(spec["cam"])
+cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+bpy.context.scene.collection.objects.link(cam)
+sc = bpy.context.scene
+sc.camera = cam
+sc.render.engine = "BLENDER_EEVEE_NEXT"
+sc.eevee.taa_render_samples = 32
+sc.eevee.use_shadows = True
+sc.render.resolution_x, sc.render.resolution_y = 2400, 1000
+sc.view_settings.view_transform = "AgX"
+sc.render.filepath = spec["out"]
+bpy.ops.render.render(write_still=True)
+print("RENDERED", spec["out"])
