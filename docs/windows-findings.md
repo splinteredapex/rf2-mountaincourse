@@ -1017,6 +1017,31 @@ solids) stay triangulated, so the driving surface does not change. Option `perfo
 v16h; on in the next build. To check in the game: nothing missing or folded (trees, walls, verges), folder size,
 cold load.
 
+## v16q full lap (11 Dec evening, Chris driving; captures `out/capture/drive_20261211_2129_*`, 571 frames)
+
+Loads after the flag-frame fix (48 `<name>00NN.dds` copies, now written by the export). Seen by Chris:
+
+- **Invisible wall** under the temporary footbridge at the exit of Parliament Square (Ramsey, 38,404 m): the
+  collision outline of its side panels was extruded into a 6.6 m wall across the road. Fixed (`52aadab`): the
+  carriageway is cut out of every collision outline; lap scan 1 object on the road before, 0 after.
+- Give-way lines protrude into the circuit at junctions.
+- Crowd stands unrealistically close to the road edge; it should always be behind barriers, walls or banks.
+- Lamp-post tops look poor.
+- Drop off the road edge unrealistic in places (Glen Helen).
+- Road lightly bumpy from Glen Helen onwards.
+- Quarterbridge and Braddan junctions look wrong.
+- Low-polygon bushes ("like a gameboy"); tarmac grain repeats quickly.
+- Blue barriers are thin sheets, often without ends or depth; few red-and-white barriers.
+- Footbridges carry no hoardings (Bray Hill).
+- Iconic places not convincing: Grandstand, Ginger Hall, Ballacraine (2023 film: white three-storey building on
+  the outside of the corner, boards on it), the Crosby, Braddan church, Parliament Square, the Curraghs Wildlife
+  Park and car park, the Mitre at Kirk Michael.
+- The sea is visible coming down Bray Hill; it should not be.
+- Earlier the same evening: green tarmac gone, AI pull away from the grid, but the look is "a game from 1997":
+  colours vivid and bright (settings: HDR off, shadows medium, reflections low).
+
+All of these go into v16r (one build, morning of 12 Dec).
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.
