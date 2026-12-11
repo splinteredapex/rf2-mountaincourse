@@ -2052,11 +2052,17 @@ class Scenery:
             q = rank.get((r["film"], r["confidence"]), 0)
             if not q:
                 continue
+            # a fence on top of the bank or wall where the film notes say so (review-v16k 4c: the rule read only open
+            # rows): any fence on a sod bank; on a stone wall only "on top"
+            nt_ = r.get("notes", "")
+            topf = "1" if not re.search(r"\bno fenc", nt_, re.I) and (
+                (r["value"] == "sod_bank" and re.search(r"fenc", nt_, re.I)) or
+                (r["value"] == "stone_wall" and re.search(r"fenc\w* (on|along) (the )?top|on top", nt_, re.I))) else ""
             a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
             for side in ("L", "R") if r["side"] == "B" else (r["side"],):
                 for c10 in range(max(0, int(a // 10)), min(n10, int(np.ceil(b / 10)))):
                     if q > best.get((side, c10), (0,))[0]:
-                        best[(side, c10)] = (q, r["value"], r["height"], r["setback"])
+                        best[(side, c10)] = (q, r["value"], r["height"], r["setback"], topf)
         step = float(np.median(np.diff(self.st)))
         every = max(1, int(round(2.0 / step)))
         cell = (st0 // 10).astype(int)
@@ -2070,6 +2076,7 @@ class Scenery:
             val = np.array([g[1] if g else "" for g in got], dtype=object)[cell]
             hcl = np.array([g[2] if g else "" for g in got], dtype=object)[cell]
             sbk = np.array([g[3] if g else "" for g in got], dtype=object)[cell]
+            tfc = np.array([g[4] if g else "" for g in got], dtype=object)[cell]
             known = val != ""
             self.surveyed[:, col] = known & np.array([SURVEY_EDGE.get(v) is None for v in val])
             opened[side] = float(self.surveyed[:, col].sum() * step)
@@ -2085,7 +2092,7 @@ class Scenery:
                 "lined": round(float((want & self.lined[:, col]).sum()) * step / 1000, 1),
                 "opening": round(float((want & gap).sum()) * step / 1000, 1)}
             # one run per stretch of the same edge, height class and setback
-            key = np.array([f"{v}|{h}|{b}" for v, h, b in zip(val, hcl, sbk)], dtype=object)
+            key = np.array([f"{v}|{h}|{b}|{t_}" for v, h, b, t_ in zip(val, hcl, sbk, tfc)], dtype=object)
             brk = np.r_[True, key[1:] != key[:-1]]
             grp = np.cumsum(brk)
             for run in _runs(ok):
@@ -2121,6 +2128,15 @@ class Scenery:
                         dd = d[run_]
                         for p0 in range(0, len(dd) - 1, 100):
                             self._wall(lay, dd[p0:p0 + 101], h, w, mat, surface, P)
+                            if tfc[sub[0]] and self.c.get("fence_on_banks", True):
+                                # posts and wire on the bank's back shoulder (ESTIMATED place; seen in the film notes)
+                                kk = k[run_][p0:p0 + 101]
+                                ob = o[run_][p0:p0 + 101] + w * (0.25 if mat == "bank" else 0.0)
+                                df = np.c_[self.pe[kk] + sg * self.le[kk] * ob, self.pn[kk] + sg * self.ln[kk] * ob]
+                                if len(df) >= 2:
+                                    self._wall(lay, df, 1.1, 0.06, "fence_wire", surface, P, base=h * (0.8 if mat == "bank" else 0.95))
+                                    self.stats["survey_fence_on_top_m"] = self.stats.get("survey_fence_on_top_m", 0) + \
+                                        int(len(df) * every * step)
                     self.lined[sub, col] = True
                     drawn[side] += len(sub) * step
         self.stats["survey_edges_km"] = {s_: round(v / 1000, 1) for s_, v in drawn.items()}
