@@ -448,6 +448,35 @@ def bale_wrap(lay, x, y, z, t, f, P, h=1.8, rng=None):
     m.face([P(*p, z1) for p in ring], np.array([0, 0, 1.0]), [(1.5, 0.0)] * n)   # white top
 
 
+def tape_fence(lay, d, z, P, h=1.0, stake_every=3.0, kind="RaceDay"):
+    """Stakes and red-and-white barrier tape along the 2D line d (ground heights z): the line spectators stay
+    behind where a viewing spot has no wall, hedge or bank of its own (pipeline/crowds.py spot_fence). Timber
+    stakes every 3 m, one 75 mm tape at 1 m sagging a little between them, seen from both sides. About 5
+    triangles a metre. ESTIMATED (the TT's prohibited-area tape and rope lines; not surveyed per spot)."""
+    d = np.asarray(d, float)
+    arc = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
+    if arc[-1] < 1.5:
+        return 0
+    n = max(1, int(round(arc[-1] / stake_every)))
+    s_ = np.linspace(0.0, arc[-1], n + 1)
+    px, py, pz = np.interp(s_, arc, d[:, 0]), np.interp(s_, arc, d[:, 1]), np.interp(s_, arc, z)
+    for x, y, zz in zip(px, py, pz):
+        _octo(lay, "pole_wood", x, y, zz - 0.15, zz + h + 0.12, 0.03, 0.025, P=P, kind=kind, sides=4)
+    m = lay.mesh(kind, "barrier_red_white", px[len(px) // 2], py[len(py) // 2])
+    for k in range(n):
+        a, b = np.array([px[k], py[k]]), np.array([px[k + 1], py[k + 1]])
+        mid = (a + b) / 2
+        L = float(np.linalg.norm(b - a))
+        nrm = np.array([-(b - a)[1], (b - a)[0], 0.0]) / max(L, 1e-9)
+        za, zb, zm = pz[k] + h, pz[k + 1] + h, (pz[k] + pz[k + 1]) / 2 + h - 0.06
+        for (p0, z0, u0), (p1, z1, u1) in (((a, za, s_[k]), (mid, zm, s_[k] + L / 2)), ((mid, zm, s_[k] + L / 2), (b, zb, s_[k + 1]))):
+            pts = [P(*p0, z0 - 0.04), P(*p1, z1 - 0.04), P(*p1, z1 + 0.04), P(*p0, z0 + 0.04)]
+            uv = [(u0 * 2.5, 0.2), (u1 * 2.5, 0.2), (u1 * 2.5, 0.8), (u0 * 2.5, 0.8)]      # 0.2 m red, 0.2 m white
+            m.face(pts, nrm, uv)
+            m.face(pts, -nrm, uv)
+    return n
+
+
 def round_bale(lay, x, y, z, t, P, d=1.25, length=1.2, look="bale_black_wrap", kind="RaceDay", sides=8):
     """Race-week round bale in plastic wrap, lying with its axis along the road (`t`), as stacked by the
     marshals (seen, docs/film-2026-explained.md 2.7: Gooseneck, Sulby Bridge, the Mountain). Size ESTIMATED

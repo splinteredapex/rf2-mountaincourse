@@ -1551,6 +1551,9 @@ class Scenery:
         self.stats["air_fence_m"] = self.stats.get("air_fence_m", 0) + int(s_all[-1])
 
     def _wall(self, lay, d, h, w, mat, surface, P, kind=None, base=0.0, clumps=True):
+        # every wall, hedge, bank, fence and barrier drawn is logged, so the crowd can stand behind a real edge
+        # (pipeline/crowds.py edge_map; Chris v16q: spectators stood in front of the hedges)
+        self.__dict__.setdefault("edge_log", []).append((np.asarray(d, float), float(h), float(w), mat, kind, float(base)))
         if (mat == "hedge" and base == 0.0 and kind in (None, "Hedges") and self.c.get("hedge_on_bank", True)
                 and len(d) > 1 and h > 1.2 and self.c.get("leaf_cards", True) and self._on_bank(d, surface)):
             # A Manx hedge is a sod or stone bank with the hedge growing on top, not a wall of leaves from the
@@ -1919,6 +1922,7 @@ class Scenery:
         """Crowd-control barriers along the line d, one panel after another with the ends meeting:
         top and bottom rail, end posts and upright bars (4-sided tubes) and two feet."""
         g = PANEL
+        self.__dict__.setdefault("edge_log", []).append((np.asarray(d, float), float(g["height_m"]), 0.05, mat, "RaceDay", 0.0))
         seg = np.linalg.norm(np.diff(d, axis=0), axis=1)
         arc = np.r_[0, np.cumsum(seg)]
         n = int(arc[-1] // g["length_m"])

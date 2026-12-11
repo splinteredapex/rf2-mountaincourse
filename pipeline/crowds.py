@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import csv
 import math
+import os
 from pathlib import Path
 
 import numpy as np
@@ -796,6 +797,10 @@ class Life:
         self.people = 0
         self.dbg = {}
         self.taken = np.zeros((dr.n, 2), bool)        # stations already given a spot crowd
+        self.placed = []                    # (x, y, tag) of every person, for the behind-the-edge check
+        e = self.c.get("edges") or {}
+        self.behind = bool(e.get("behind_edges", True)) and os.environ.get("CROWD_BEHIND_EDGES", "1") != "0"
+        self.tag = "crowd"
 
     def mesh(self, kind, x, y):
         return self.d.lay.mesh(kind, MAT, x, y)
@@ -844,6 +849,117 @@ class Life:
             m.face(pts, -n3, uv, None)
             self.dbg["side_cards"] = self.dbg.get("side_cards", 0) + 1
         self.people += 1
+        self.placed.append((x, y, self.tag))
+
+    # .............................................................. behind the real edge
+    def where(self, j, col, setback, depth=0.0, need=None, open_ok=False):
+        """Where someone at station j stands (Chris, v16q: "always behind barriers, walls, verges"): behind the
+        nearest wall, hedge, bank, fence or barrier the build has drawn there (Dressing.behind_edge), `setback`
+        behind its far face plus `depth` for the rows, held inside the room before the next edge. Returns
+        (metres beyond the road edge, lift) or None when there is nowhere. lift: behind an edge taller than
+        `see_over_m` people stand on the higher ground of the field or garden behind it (ESTIMATED: Manx
+        fields mostly lie above the road; without it the published spots behind hedges would show nobody);
+        on a spectator bank they stand on its top. With no edge at all: None, or with open_ok the open ground
+        `open_back_m` away (the moor, a field with no boundary)."""
+        d = self.d
+        e = self.c.get("edges") or {}
+        if not self.behind:                                   # the v16q rule, kept to measure against
+            return d.boundary(j, col) + setback + depth, 0.0
+        got = d.behind_edge(j, col, need if need is not None else setback + 0.5)
+        if got is None:
+            if not open_ok:
+                return None
+            lo, hi = e.get("open_back_m", [5.0, 9.0])
+            return float(self.rng.uniform(lo, hi)) + depth, 0.0
+        far, room, tall, bank = got
+        if bank is not None:                                  # enclosure bank: on the top, a metre either way
+            return bank + float(self.rng.uniform(-0.9, 0.9)), max(tall - 0.1, 0.0)
+        beyond = far + setback + min(depth, max(room - setback - 0.4, 0.0))
+        beyond = max(beyond, min(float(e.get("min_from_road_m", 1.5)), far + max(room - 0.4, setback)))
+        see = float(e.get("see_over_m", 1.25))
+        lift = float(np.clip(tall - float(e.get("show_above_m", 1.15)), 0.0, e.get("max_lift_m", 1.3))) if tall > see else 0.0
+        return beyond, lift
+
+    def base(self, j, col):
+        """Far face of the first real edge at station j (the nominal boundary where none is drawn): car parks,
+        campsites, stands, flags and bunting start from here."""
+        if self.behind:
+            got = self.d.behind_edge(j, col, 2.0)
+            if got is not None:
+                return max(got[0], self.d.boundary(j, col))
+        return self.d.boundary(j, col)
+
+    def spot_fence(self, run, col, kind):
+        """A published viewing spot with nothing drawn between it and the road gets what stands there on race
+        days: crowd barriers along the kerb where the crowd is on a pavement (film 2025, bottom of Bray Hill),
+        else stakes and red-and-white tape `open_fence_m` off the road (the prohibited-area line; ESTIMATED
+        position and kind). The edge map is rebuilt, so the spot's people stand behind it."""
+        import street_furniture as sf
+        d, sc = self.d, self.sc
+        e = self.c.get("edges") or {}
+        if not self.behind or not e.get("spot_fence", True):
+            return
+        run = np.asarray(run)
+        bare = np.array([d.behind_edge(int(j), col, 0.0) is None for j in run]) & ~d.block[run, col] & ~sc.pit_rows[run]
+        side = 1.0 if col == 0 else -1.0
+        every = max(1, int(round(2.0 / d.step)))
+        made = False
+        for pav in (True, False):
+            ss = run[bare & (sc.pav[run, col] == pav)]
+            if not len(ss):
+                continue
+            for s2 in np.split(ss, np.where(np.diff(ss) > 1)[0] + 1):
+                if len(s2) * d.step < 4.0:
+                    continue
+                k = s2[::every]
+                o = sc.half[k] + (float(e.get("kerb_barrier_m", 0.35)) if pav else float(e.get("open_fence_m", 3.0)))
+                dd = np.c_[sc.pe[k] + side * sc.le[k] * o, sc.pn[k] + side * sc.ln[k] * o]
+                ok = np.flatnonzero(np.array([self.free(x, y, 0.3) for x, y in dd]))
+                if not len(ok):
+                    continue
+                for s3 in np.split(ok, np.where(np.diff(ok) > 1)[0] + 1):
+                    if len(s3) < 2:
+                        continue
+                    if pav:
+                        sc._panels(d.lay, dd[s3], "barrier_yellow", d.surface, d.P)
+                    else:
+                        sf.tape_fence(d.lay, dd[s3], d.surface(dd[s3, 0], dd[s3, 1]), d.P)
+                        sc.__dict__.setdefault("edge_log", []).append((dd[s3], 1.0, 0.05, "tape", "RaceDay", 0.0))
+                    key = "kerb_barrier_m" if pav else "tape_fence_m"
+                    self.dbg[key] = self.dbg.get(key, 0) + int(len(s3) * every * d.step)
+                    made = True
+        if made:
+            d.build_edges()
+
+    def edge_check(self):
+        """The measure (every build): people nearer the carriageway than the nearest edge drawn at their station,
+        and people with no edge at all within reach who stand closer than 4 m to the road."""
+        d, sc = self.d, self.sc
+        out = {}
+        if not self.placed:
+            return out
+        xy = np.array([(x, y) for x, y, _ in self.placed])
+        tags = np.array([t for _, _, t in self.placed])
+        i, o, _ = d.surface.station_offset(xy[:, 0], xy[:, 1])
+        ed = np.abs(o) - sc.half[i]
+        col = np.where(o > 0, 0, 1)
+        front = np.zeros(len(ed), bool)
+        bare = np.zeros(len(ed), bool)
+        for k in range(len(ed)):
+            gs = d.edges_at(i[k], col[k])
+            if not gs:
+                bare[k] = ed[k] < 4.0
+            else:
+                # in front of the first edge (standing on a spectator bank counts as behind its front face)
+                front[k] = ed[k] < (gs[0][0] if gs[0][3] is not None else gs[0][1] - 0.05)
+        self.check_rows = [(round(float(sc.st[i[k]]), 1), "LR"[col[k]], str(tags[k]), round(float(ed[k]), 2),
+                            "front" if front[k] else "bare") for k in np.flatnonzero(front | bare)]
+        for t in sorted({str(t_) for t_ in tags}):
+            m = tags == t
+            out[t] = {"people": int(m.sum()), "in_front_of_edge": int((front & m).sum()),
+                      "no_edge_within_4m_of_road": int((bare & m).sum()),
+                      "share_pct": round(100.0 * float(((front | bare) & m).sum()) / max(int(m.sum()), 1), 1)}
+        return out
 
     def crowd_line(self, idx, col, per10, rows, kind, mix):
         """Spectators along stations idx on one side: rows behind the boundary, density per 10 m."""
@@ -865,13 +981,21 @@ class Life:
                 along = self.rng.uniform(-d.step / 2, d.step / 2)
                 # behind the wall or hedge, nearer rows first if the spot is taken by a building; on a
                 # pavement (closed road, crowd barriers at the kerb) people stand on the pavement itself
-                tries = [d.boundary(j, col) + setback + k * row_m + self.rng.uniform(-0.25, 0.35) for k in range(r, -1, -1)]
-                if pav:
-                    tries.append(self.rng.uniform(min(1.0, pw - 0.4), max(1.1, pw - 0.2)))
-                for q_, beyond in enumerate(tries):
+                if self.behind:
+                    # behind the edge drawn at this station, the deeper rows first; nobody where there is none
+                    tries = [self.where(j, col, setback, k * row_m + self.rng.uniform(0.0, 0.35)) for k in range(r, -1, -1)]
+                    tries = [v for v in tries if v is not None]
+                else:
+                    tries = [(d.boundary(j, col) + setback + k * row_m + self.rng.uniform(-0.25, 0.35), 0.0) for k in range(r, -1, -1)]
+                    if pav:
+                        tries.append((self.rng.uniform(min(1.0, pw - 0.4), max(1.1, pw - 0.2)), 0.0))
+                if not tries:
+                    self.dbg["no_edge"] = self.dbg.get("no_edge", 0) + 1
+                    continue
+                for q_, (beyond, lift) in enumerate(tries):
                     x, y, z, t, f = self.pos(j, col, beyond, along)
                     if self.free(x, y, 0.4):
-                        self.person(x, y, z, f, t, mix, front_row=(q_ >= r))   # row 0, or the pavement
+                        self.person(x, y, z + lift, f, t, mix, front_row=(q_ >= r))   # row 0, or the pavement
                         break
                 else:
                     self.dbg["no_room"] = self.dbg.get("no_room", 0) + 1
@@ -918,6 +1042,8 @@ class Life:
             total = 0
             for col in cols:
                 p = per10                                   # people_per_10m is per side
+                if kind not in ("seats",):
+                    self.spot_fence(run, col, kind)
                 if kind == "seats":
                     total += self.stand(run, col, p, rows)
                 elif kind in ("car_park", "campsite"):
@@ -948,18 +1074,20 @@ class Life:
         tier_d, tier_h = pk.get("tier_depth_m", 0.85), pk.get("tier_rise_m", 0.42)
         seg = max(1, int(round(pk.get("segment_m", 5.0) / d.step)))
         n0 = self.people
+        self.tag = "stand"
         for a in range(0, len(run) - seg, seg):
             j = int(run[a + seg // 2])
             if sc.pit_rows[j] or d.block[j, col]:
                 continue
-            x0, y0, z0, t, f = self.pos(j, col, d.boundary(j, col) + pk.get("setback_m", 2.0))
-            ok = all(self.free(*self.pos(j, col, d.boundary(j, col) + 2.0 + k * tier_d)[:2], 1.0) for k in (0, rows - 1))
+            b0 = self.base(j, col)
+            x0, y0, z0, t, f = self.pos(j, col, b0 + pk.get("setback_m", 2.0))
+            ok = all(self.free(*self.pos(j, col, b0 + 2.0 + k * tier_d)[:2], 1.0) for k in (0, rows - 1))
             if not ok:
                 continue
             hd = math.atan2(t[1], t[0])
             side = 1.0 if col == 0 else -1.0
             for k in range(rows):
-                x, y, z, _, _ = self.pos(j, col, d.boundary(j, col) + 2.0 + (k + 0.5) * tier_d)
+                x, y, z, _, _ = self.pos(j, col, b0 + 2.0 + (k + 0.5) * tier_d)
                 sf._abox(d.lay, "Spectators", "pole_wood", x, y, z0 - 0.2, d.P, seg * d.step - 0.05, tier_d, 0.2 + (k + 1) * tier_h, hd)
                 lam = per10 * seg * d.step / 10.0 / rows * 1.4
                 for _ in range(self.rng.poisson(lam)):
@@ -968,6 +1096,7 @@ class Life:
                     # standing on the tier (review-v16m: chair figures sunk 0.35 m showed their chairs through the
                     # boards); seats on a scaffold stand are benches, and people stand for the bikes
                     self.person(px, py, z0 + (k + 1) * tier_h, f, t, STANDING, scale=(0.95, 1.03))
+        self.tag = "crowd"
         return self.people - n0
 
     def vehicles_area(self, run, col, kind):
@@ -986,7 +1115,7 @@ class Life:
                 j = int(run[a])
                 if rr.random() > v.get("fill", 0.6):
                     continue
-                beyond = d.boundary(j, col) + b + rr.uniform(-0.8, 0.8)
+                beyond = self.base(j, col) + b + rr.uniform(-0.8, 0.8)
                 x, y, z, t, f = self.pos(j, col, beyond, rr.uniform(-0.5, 0.5))
                 if not self.free(x, y, 3.0):
                     continue
@@ -1136,7 +1265,7 @@ class Life:
             j = int(run[a])
             if d.block[j, col] or self.sc.pit_rows[j]:
                 continue
-            x, y, z, t, f = self.pos(j, col, d.boundary(j, col) + rr.uniform(2.5, 6.0))
+            x, y, z, t, f = self.pos(j, col, self.base(j, col) + rr.uniform(2.5, 6.0))
             if self.free(x, y, 1.0):
                 self.flagpole(x, y, z, rr)
 
@@ -1147,8 +1276,8 @@ class Life:
             j0, j1 = int(run[a]), int(run[a + seg])
             if d.block[j0, col] or d.block[j1, col]:
                 continue
-            x0, y0, z0, _, _ = self.pos(j0, col, d.boundary(j0, col) + 0.6)
-            x1, y1, z1, _, _ = self.pos(j1, col, d.boundary(j1, col) + 0.6)
+            x0, y0, z0, _, _ = self.pos(j0, col, self.base(j0, col) + 0.6)
+            x1, y1, z1, _, _ = self.pos(j1, col, self.base(j1, col) + 0.6)
             r = np.array([x1 - x0, y1 - y0])
             L = float(np.linalg.norm(r))
             if L < 1:
@@ -1205,13 +1334,24 @@ class Life:
                 if sc.pit_rows[k] or d.block[k, col]:
                     continue
                 mix = self.mix("field")
+                e_ = c.get("edges") or {}
+                open_ok = bool(d.mountain[k] or not (d.town[k, col] or d.village[k, col]))
                 for _ in range(n):
                     kk = int(np.clip(k + rr.integers(-3, 4), 0, d.n - 1))
-                    x, y, z, t, f = self.pos(kk, col, d.boundary(kk, col) + rr.uniform(0.8, 2.6), rr.uniform(-1, 1))
+                    if not self.behind:
+                        w_ = (d.boundary(kk, col) + rr.uniform(0.8, 2.6), 0.0)
+                    else:
+                        # behind the edge; where it is too tall to see over, nobody (a group behind a 2 m hedge is
+                        # not seen, and is not lifted as the published spots are); on open ground well back
+                        w_ = self.where(kk, col, rr.uniform(0.6, 1.2), rr.uniform(0.0, 1.6), open_ok=open_ok)
+                        if w_ is None or w_[1] > float(e_.get("background_max_lift_m", 0.35)):
+                            self.dbg["background_skipped"] = self.dbg.get("background_skipped", 0) + 1
+                            continue
+                    x, y, z, t, f = self.pos(kk, col, w_[0], rr.uniform(-1, 1))
                     if self.free(x, y, 0.4):
-                        self.person(x, y, z, f, t, mix)
+                        self.person(x, y, z + w_[1], f, t, mix)
                 if n >= b.get("chairs_from", 4) and rr.random() < 0.3:
-                    x, y, z, t, f = self.pos(k, col, d.boundary(k, col) + 5.0)
+                    x, y, z, t, f = self.pos(k, col, self.base(k, col) + 5.0)
                     if self.free(x, y, 3.0):
                         self.parked(x, y, z, t, f, rr.choice(["saloon", "hatch", "estate", "van"]))
         self.groups.append(("background", 0.0, "B", self.people - n0, "rule", "groups along the whole lap"))
@@ -1221,6 +1361,7 @@ class Life:
         d, rr = self.d, self.rng
         m = self.c.get("marshals") or {}
         n0 = self.people
+        self.tag = "marshal"
         for (x, y, z, t, f) in getattr(d, "marshal_spots", []):
             for k in range(int(m.get("per_post", 2))):
                 px, py = x + t[0] * (k * 1.2 - 0.6) - f[0] * 0.3, y + t[1] * (k * 1.2 - 0.6) - f[1] * 0.3
@@ -1232,9 +1373,11 @@ class Life:
             for j in range(off + col * every // 2, d.n, every):
                 if d.block[j, col] or self.sc.pit_rows[j]:
                     continue
-                x, y, z, t, f = self.pos(j, col, d.boundary(j, col) + 0.8)
+                w_ = self.where(j, col, 0.7, open_ok=True)     # behind the edge; on open ground, well off the road
+                x, y, z, t, f = self.pos(j, col, w_[0])
                 if self.free(x, y, 0.6):
-                    self.person(x, y, z, f, t, MARSHALS, front_row=True)
+                    self.person(x, y, z + min(w_[1], 0.4), f, t, MARSHALS, front_row=True)
+        self.tag = "crowd"
         self.groups.append(("marshals", 0.0, "B", self.people - n0, "rule", "at posts and every ~320 m"))
 
     # .............................................................. everyday life
@@ -1287,6 +1430,7 @@ class Life:
     def build(self, out: Path, race_day: bool):
         if not self.c.get("enabled", True):
             return {}
+        self.d.build_edges()                 # every edge drawn so far (scenery, front gardens, race-day boards)
         if race_day:
             self.spots(out)
             self.background()
@@ -1297,5 +1441,14 @@ class Life:
             w = csv.writer(f)
             w.writerow(["what", "station_m", "side", "count", "source", "notes"])
             w.writerows(self.groups)
+        chk = self.edge_check()
+        with (out / "crowd_edge_check.csv").open("w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["station_m", "side", "who", "beyond_road_edge_m", "what"])
+            w.writerows(getattr(self, "check_rows", []))
+        print("crowd behind the edge (people / in front of the edge / no edge and under 4 m from the road): " +
+              "; ".join(f"{t_} {v['people']} / {v['in_front_of_edge']} / {v['no_edge_within_4m_of_road']} ({v['share_pct']} %)"
+                        for t_, v in chk.items()))
         return {"people": self.people, "spots": len(self.spot_rows), "no_room": self.dbg.get("no_room", 0),
+                "edge_check": chk, **{k_: v for k_, v in self.dbg.items() if k_ != "no_room"},
                 **{g: sum(r[3] for r in self.groups if r[0] == g) for g in ("house_car", "sheep", "car_park", "campsite")}}

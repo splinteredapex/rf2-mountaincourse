@@ -99,6 +99,74 @@ class Dressing:
             return sc.c["pavement_width_m"] + 0.3
         return float(sc.flavour(i).get("edge_to_boundary_m", 1.0))
 
+    # ------------------------------------------------------------------ the real roadside edge
+    def build_edges(self, reach=14.0, min_h=0.45, merge_m=0.9):
+        """Where the physical edge really stands, per station and side, from every wall, hedge, bank, fence and
+        barrier the build has drawn so far (Scenery.edge_log, filled by _wall and _panels). Chris, v16q lap: the
+        crowd stood on the verge in front of the hedges, because people were placed at a nominal boundary
+        (edge_to_boundary_m) and not behind what was drawn. Each station and side gets its edge groups, nearest
+        first: (near face, far face, height, bank-top centre or None), in metres beyond the road edge; pieces
+        closer than merge_m are one group (a hedge on its bank, an air fence against a wall)."""
+        sc = self.sc
+        I, C, LO, HI, H, BK = [], [], [], [], [], []
+        for pts, h, w, mat, kind, base in getattr(sc, "edge_log", []):
+            if len(pts) < 2 or base > 0.5 or h < min_h:
+                continue
+            seg = np.linalg.norm(np.diff(pts, axis=0), axis=1)
+            arc = np.r_[0.0, np.cumsum(seg)]
+            if arc[-1] < 0.5:
+                continue
+            s_ = np.linspace(0.0, arc[-1], max(2, int(arc[-1] / min(0.8, self.step * 0.6)) + 1))
+            x, y = np.interp(s_, arc, pts[:, 0]), np.interp(s_, arc, pts[:, 1])
+            i, o, along = self.surface.station_offset(x, y)
+            ed = np.abs(o) - sc.half[i]
+            ok = (ed > -0.5) & (ed < reach) & (np.abs(along) < 2.0)
+            if not ok.any():
+                continue
+            I.append(i[ok])
+            C.append(np.where(o[ok] > 0, 0, 1))
+            LO.append(ed[ok] - w / 2)
+            HI.append(ed[ok] + w / 2)
+            H.append(np.full(int(ok.sum()), h + base))
+            BK.append(np.where(mat == "bank" and w >= 2.5, ed[ok], np.nan))     # a spectator bank: people stand on it
+        self.edge_groups = {}
+        if not I:
+            return
+        I, C, LO, HI, H, BK = (np.concatenate(v) for v in (I, C, LO, HI, H, BK))
+        # a sample also covers the next station each way (the stations are closer than the samples in bends)
+        I = np.concatenate([I, np.clip(I + 1, 0, self.n - 1), np.clip(I - 1, 0, self.n - 1)])
+        C, LO, HI, H, BK = (np.tile(v, 3) for v in (C, LO, HI, H, BK))
+        key = I * 2 + C
+        order = np.lexsort((LO, key))
+        key, LO, HI, H, BK = key[order], LO[order], HI[order], H[order], BK[order]
+        cuts = np.flatnonzero(np.diff(key)) + 1
+        for a_, b_ in zip(np.r_[0, cuts], np.r_[cuts, len(key)]):
+            groups = []
+            for lo, hi, h, bk in zip(LO[a_:b_], HI[a_:b_], H[a_:b_], BK[a_:b_]):
+                bk = None if np.isnan(bk) else float(bk)
+                if groups and lo <= groups[-1][1] + merge_m:
+                    g = groups[-1]
+                    groups[-1] = (g[0], max(g[1], float(hi)), max(g[2], float(h)), g[3] if g[3] is not None else bk)
+                else:
+                    groups.append((float(lo), float(hi), float(h), bk))
+            self.edge_groups[int(key[a_])] = groups
+
+    def edges_at(self, i, col):
+        return getattr(self, "edge_groups", {}).get(int(i) * 2 + int(col), [])
+
+    def behind_edge(self, i, col, need=1.0):
+        """The nearest place behind a real edge with `need` metres of room at station i: (offset of the far face
+        beyond the road edge, room behind it, height of the tallest thing in front, bank-top centre or None).
+        None where nothing is drawn within reach."""
+        gs = self.edges_at(i, col)
+        tall = 0.0
+        for k, g in enumerate(gs):
+            tall = max(tall, g[2])
+            room = gs[k + 1][0] - g[1] if k + 1 < len(gs) else 1e9
+            if room >= need or g[3] is not None:
+                return g[1], room, tall, g[3]
+        return None
+
     def clear_of_buildings(self, x, y, r):
         """Free spot: no mapped building within r and not on a side road."""
         if hasattr(self.sc, "on_side_road") and bool(np.atleast_1d(self.sc.on_side_road(np.array([x]), np.array([y])))[0]):
@@ -138,7 +206,7 @@ class Dressing:
         counts = {f"life_{k}": v for k, v in (life or {}).items()}
         for k, *_ in self.items:
             counts[k] = counts.get(k, 0) + 1
-        return dict(sorted(counts.items()))
+        return dict(sorted(counts.items(), key=lambda kv: kv[0]))
 
     # ------------------------------------------------------------------ poles and wires
     def poles(self):
@@ -501,6 +569,7 @@ class Dressing:
 
     def race_day(self):
         sc, c = self.sc, self.c.get("race_day", {})
+        self.build_edges()
         path = getattr(sc, "work", sc.root) / "data/pace_notes.csv"
         corners = {}
         if path.exists():
@@ -537,7 +606,10 @@ class Dressing:
                     j = int(np.clip(i + round(di / self.step), 0, self.n - 1))
                     if self.block[j, col]:
                         continue
-                    x, y, z, t, f = self.at(j, col, self.boundary(j, col) + 2.5)
+                    # behind the wall, hedge or bank drawn there (v16q: posts and marshals stood on the verge in
+                    # front of the edge, or in it); 2.5 m off the nominal boundary where nothing is drawn
+                    got = self.behind_edge(j, col, 2.4)
+                    x, y, z, t, f = self.at(j, col, got[0] + 1.2 if got is not None and got[3] is None else self.boundary(j, col) + 2.5)
                     if self.clear_of_buildings(x, y, 1.5):
                         sf.marshal_post_board(self.lay, x, y, z, t, f, self.P)
                         self.marshal_spots.append((x, y, z, t, f))

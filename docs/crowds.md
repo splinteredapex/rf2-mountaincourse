@@ -35,6 +35,28 @@ does not say; campsite positions (Glenlough, Ballaugh, Braddan Bridge, Cronk-ny-
 modelled: people in the Douglas Grandstand and on the Hillberry stand (landmark models; would need
 their seat geometry).
 
+## Behind the real edge (v16r)
+
+Chris, v16q lap: "the crowd stands unrealistically close to the circuit's edge; they should always be behind
+barriers, walls, verges". Until v16q people stood at a nominal boundary (`edge_to_boundary_m`, or on the pavement),
+whatever was drawn there. Now every wall, hedge, bank, fence, board and barrier panel the build draws is logged
+(`Scenery.edge_log`), `Dressing.build_edges` turns the log into the edge groups at each station and side, and
+everybody (spot crowds, background groups, marshals, marshal posts, stands, flags, car parks) is placed behind the
+far face of the nearest one (`Life.where`, knobs under `edges:` in `config/crowds.yaml`):
+
+- behind an edge they can see over: on the ground, `setback_m` behind it, never under 1.5 m from the road edge;
+- behind a taller edge at a published spot: on higher ground behind it (lift, ESTIMATED), so heads show over the top;
+  background groups are left out there;
+- on the bank of a spectator enclosure: on its top;
+- a published spot with nothing drawn in front: crowd barriers along the kerb where there is a pavement, else stakes
+  and red-and-white tape 3 m off the road (`street_furniture.tape_fence`), and the crowd behind that (ESTIMATED);
+- no edge and no spot: nobody in towns and villages; on open ground (the Mountain, unfenced fields) 5 to 9 m back.
+
+**The measure, printed by every build** and written to `crowd_edge_check.csv` (the offenders, by station): people
+nearer the carriageway than the nearest edge drawn at their station, and people with no edge who stand under 4 m
+from the road. Pilot (Union Mills to Crosby): v16q rule 906 of 2,302 spectators (39.4 %) and 10 of 106 marshals -> 0 of 1,950 and 0 of 106. `CROWD_BEHIND_EDGES=0` in the
+environment builds with the v16q rule, to measure against.
+
 ## What is placed
 
 | Item | Rule |
