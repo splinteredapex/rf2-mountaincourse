@@ -524,6 +524,27 @@ def grandstand(lm, it, poly, st, lay, surface, P):
         lay.look(KIND, o.get("seat", "seat_blue") if k % 4 else o.get("tread", "concrete"), c[0], c[1],
                  [P(*pt(-L, b0), z0), P(*pt(L, b0), z0), P(*pt(L, b1), z0), P(*pt(-L, b1), z0)], _up())
         rect(lay, o.get("riser", "concrete"), c, pt(L, b1), pt(-L, b1), z0, z1, vf, P, 0.0)   # riser faces the road
+    # race-day crowd on the tiers (review-v16m: the Grandstand, the most crowded place on the course, was bare):
+    # standing figures facing the road, about 3 in 4 places taken, aisles clear. ESTIMATED fill; knob
+    # model_opts crowd_fill (0 = none).
+    fill = float(o.get("crowd_fill", 0.75))
+    if fill > 0 and lm.sc.c.get("race_day", True):
+        import crowds
+        rr = np.random.default_rng(4242)
+        cells = [k for k in crowds.STANDING if k not in crowds.BACKS]
+        right = np.array([-vf[1], vf[0]])                    # the viewer's right, seen from the road
+        aisles = np.arange(-L + 7.5, L - 3, 15.0)
+        for k in range(tiers):
+            b0 = depth * k / tiers + 0.35
+            z0 = z_front + (z_back - z_front) * k / tiers
+            for a in np.arange(-L + 0.6, L - 0.5, 0.62):
+                if rr.random() > fill or np.min(np.abs(aisles - a)) < 0.9:
+                    continue
+                q = pt(a + rr.uniform(-0.12, 0.12), b0 + rr.uniform(0.0, 0.25))
+                sc_ = rr.uniform(0.92, 1.05)
+                crowds.card(lay.mesh("Crowds", crowds.MAT, *q), P, (q[0], q[1], z0 - 0.02), right, sc_, 2.0 * sc_,
+                            f"p{int(rr.choice(cells))}")
+                lm.sc.stats["grandstand_people"] = lm.sc.stats.get("grandstand_people", 0) + 1
     # aisle stairs every 15 m (lighter strips)
     for a in np.arange(-L + 7.5, L - 3, 15.0):
         q0, q1 = pt(a - 0.6, 0), pt(a + 0.6, 0)
