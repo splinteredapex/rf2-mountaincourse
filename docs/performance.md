@@ -25,10 +25,10 @@ draw range that is not behind the car.
 32 cars with liveries 2-3 GB, driver and UI about 1 GB, so the track could take more; 1 GB is set by load time, not
 memory: every texture is read and uploaded at load, and the warm scene load must stay under 20 s. Spend it where the
 eye is: the road (albedo, all tarmacs on PBR), verges, walls and buildings by the road. Check the load time after each
-big texture increase. **Load time pass mark (Chris, 11 Dec 2026): warm scene load under 20 s on the test PC** (`windows/load_time.py`, the "scene" column; 11-12 s so far). **Rule of thumb: the test PC must show about 1.7 times the rigs' target** (90 fps on the rigs = about 150 fps on the
-test PC, same settings and screens). Texture memory (214 MB of 256) is small against 10 GB.
+big texture increase. **Load time pass mark (Chris, 11 Dec 2026): warm scene load under 20 s on the test PC** (`windows/load_time.py`, the "scene" column; 11-12 s so far). v16g: textures 404 MB of the 1 GB budget (macro maps 2048; review-v16g: 164 MB of that shows no visible gain, so
+1024 again if the load time is tight).
 
-The budget figures are guide values for 90 fps and more on a mid-range card, not measurements. The
+The triangle and object figures are guide values, not measurements; the pass mark is the TT rig's 120 fps above. The
 gaming PC run replaces them with real ones: `performance.budget` in `config/track.yaml`.
 
 `python pipeline/rf2_files.py lap` prints the worst point of the lap at each detail setting and writes
