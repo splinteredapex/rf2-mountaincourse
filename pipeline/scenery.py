@@ -697,8 +697,9 @@ class Scenery:
                 keep = (edge_dist(d[:, 0], d[:, 1]) >= clear) & ~self.in_pit_strip(surface, d)
                 if gone and mat == "fence_wire":
                     s_pt = np.asarray(self.st)[st_kd.query(d)[1]]
-                    for a_, b_ in gone:
-                        keep &= ~((s_pt >= a_) & (s_pt <= b_))
+                    near = edge_dist(d[:, 0], d[:, 1]) < float(self.c.get("fences_removed_within_m", 4.0))
+                    for a_, b_ in gone:                # only the fences at the road edge went (film 2025: set-back ones stand)
+                        keep &= ~((s_pt >= a_) & (s_pt <= b_) & near)
                 for run in _runs(keep):
                     if len(run) >= 2:
                         self._wall(lay, d[run], h, w, mat, surface, P)

@@ -445,7 +445,7 @@ def draw_chevron(img, right=True, colour="black", n=3, **kw):
 
 
 def draw_plate(img, lines=("",), bg=WHITE, fg=BLACK, border=True, names=HEAVY, x_px=None, italic_last=False,
-               band=None, band_frac=0.0, **kw):
+               band=None, band_frac=0.0, foot=None, foot_frac=0.0, **kw):
     """Rectangular plate with centred lines of text (place names, street names, distances). band: a colour
     band across the top (band_frac of the height), the text below it: the TT course boards' 2024 layout."""
     W, H = img.size
@@ -460,7 +460,11 @@ def draw_plate(img, lines=("",), bg=WHITE, fg=BLACK, border=True, names=HEAVY, x
         top = H * float(band_frac)
         d.rectangle([b, b, W - 1 - b, top], fill=tuple(band) + (255,))
         d.line([b, top, W - 1 - b, top], fill=fg + (255,), width=max(1, int(b * 0.6)))
-    Ht = H - top
+    bot = H
+    if foot and foot_frac > 0:
+        bot = H * (1 - float(foot_frac))
+        d.rectangle([b, bot, W - 1 - b, H - 1 - b], fill=tuple(foot) + (255,))
+    Ht = bot - top
     n = len(lines)
     for j, t in enumerate(lines):
         small = italic_last and j == n - 1 and n > 1

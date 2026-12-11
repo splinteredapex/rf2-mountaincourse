@@ -66,7 +66,9 @@ warnings_in_30: false          # bend and junction warnings inside 20/30 zones (
 # TT corner and milestone boards in their 2024 uniform layout (seen: iomtoday 686517, manxradio "tt-road-signs-get-a-refresh",
 # via review-v15 4.1 item 8): one design, orange band at the top, black lettering on white, no rider emblems.
 # Our own drawing, no logo. Colour and band depth estimated from photographs; remove the key for plain plates.
-course_boards: {band: [232, 119, 34], band_frac: 0.25}
+# 11 Dec: the 2025 onboard (docs/film-2025-harrison.md, five clear sightings) shows an orange-red body with a dark navy band
+# at the top and a dark band at the foot, white lettering. Colours estimated from a processed film; shape kept as ours.
+course_boards: {bg: [214, 72, 32], fg: [255, 255, 255], band: [22, 32, 64], band_frac: 0.18, foot: [22, 32, 64], foot_frac: 0.12}
 corner_boards: true            # name board 15 m before each named corner (data/pace_notes.csv, confidence high)
 corner_board_before_m: 15
 mile_boards: true              # mile number board at each whole mile from the start line
