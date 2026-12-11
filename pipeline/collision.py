@@ -147,7 +147,10 @@ def main(section="lap", config=None):
     with (out / "centreline.csv").open() as f:
         cl = np.array([(float(r["x_east"]), float(r["y_north"]), float(r["width_m"])) for r in csv.DictReader(f)])
     road = cKDTree(cl[:, :2])
-    groups: dict[str, list] = defaultdict(list)       # chunk -> (material, triangles)
+    spath = root / "config/surfaces.yaml"
+    resp = {m: name for name, s_ in ((yaml.safe_load(spath.read_text()) if spath.exists() else {}).get("surfaces") or {}).items()
+            for m in (s_.get("materials") or [])}               # material -> surface (response) name
+    groups: dict[str, list] = defaultdict(list)       # chunk[_response] -> (material, triangles)
     replaced, kept, before = [], Counter(), 0
     passing = set(c["pass_through"] or [])
     trunks: dict[str, list] = defaultdict(list)       # chunk -> posts
@@ -180,7 +183,12 @@ def main(section="lap", config=None):
                 continue
             before += sum(len(f) - 2 for f in o["f"])
             chunk = o["name"].split("_")[1]
-            groups[chunk].append((o["material"], v, o["f"]))
+            # one collision object per chunk and response (wall, barrier, air fence, bales...): review-v16k, 215 of
+            # 235 chunks mixed responses, so an air fence hit like the wall it stood beside
+            r_ = resp.get(o["material"], "wall")
+            r_ = r_ if r_ in ("barrier", "air_fence", "bales") else "wall"     # a solid is hard unless it gives
+            groups[f"{chunk}_{r_}" if c.get("split_by_response", True) else chunk].append(
+                (o["material"], v, o["f"]))
             replaced.append(o["name"])
     total = 0
     mats = set()
