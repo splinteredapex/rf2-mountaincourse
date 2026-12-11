@@ -667,6 +667,14 @@ class Signs:
             pts = [P(*a2, z0), P(*b2, z0), P(*b2, z0 + h), P(*a2, z0 + h)]
             u0, v0, u1, v1 = back_uv
             mesh.face(pts, np.array([*(-f), 0.0]), [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+            if w > 0.35 and h > 0.3:        # two channel rails across the back, as UK sign plates are fixed
+                bu = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+                for zr in (z0 + h * 0.25, z0 + h * 0.75):
+                    a3, b3 = a2 + right * 0.03 - f * 0.025, b2 - right * 0.03 - f * 0.025
+                    a4, b4 = a2 + right * 0.03, b2 - right * 0.03
+                    mesh.face([P(*a3, zr - 0.02), P(*b3, zr - 0.02), P(*b3, zr + 0.02), P(*a3, zr + 0.02)], np.array([*(-f), 0.0]), bu)
+                    mesh.face([P(*a4, zr + 0.02), P(*b4, zr + 0.02), P(*b3, zr + 0.02), P(*a3, zr + 0.02)], np.array([0, 0, 1.0]), bu)
+                    mesh.face([P(*a4, zr - 0.02), P(*b4, zr - 0.02), P(*b3, zr - 0.02), P(*a3, zr - 0.02)], np.array([0, 0, -1.0]), bu)
 
     def _belisha(self, lay, xy, z):
         """Belisha beacon: black-and-white banded pole and an amber globe (diagram 1001 crossings)."""
@@ -767,18 +775,23 @@ def _runs(mask):
     return np.split(idx, np.flatnonzero(np.diff(idx) > 1) + 1)
 
 
-def _post(mesh, P, p, z0, z1, s, f, uv, v_span=None, top=False):
-    """A square post (4 sides), s wide, from z0 to z1, its faces square to f."""
+def _post(mesh, P, p, z0, z1, s, f, uv, v_span=None, top=False, sides=None):
+    """A post s across from z0 to z1: round (8 sides, galvanised tube; Chris 11 Dec: models looked flat) unless
+    `sides` says otherwise; one side faces f. With v_span the texture wraps round it (banded poles)."""
+    sides = sides or (4 if top else 8)
     right = np.array([-f[1], f[0]])
-    corners = [p + (f * a + right * b) * s / 2 for a, b in ((1, -1), (1, 1), (-1, 1), (-1, -1))]
+    r = s / 2 if sides == 4 else s / 2 * 1.08
+    ang = np.linspace(0, 2 * np.pi, sides + 1)[:-1] + (np.pi / 4 if sides == 4 else np.pi / sides)
+    corners = [p + (f * np.cos(a) + right * np.sin(a)) * r * (np.sqrt(2) if sides == 4 else 1.0) for a in ang]
     u0, v0, u1, v1 = uv
-    for k in range(4):
-        a, b = corners[k], corners[(k + 1) % 4]
+    for k in range(sides):
+        a, b = corners[k], corners[(k + 1) % sides]
         n = (a + b) / 2 - p
         mesh.face([P(*a, z0), P(*b, z0), P(*b, z1), P(*a, z1)], np.array([*n, 0.0]),
-                  [(u0 + (u1 - u0) * k / 4, v0), (u0 + (u1 - u0) * (k + 1) / 4, v0), (u0 + (u1 - u0) * (k + 1) / 4, v1),
-                   (u0 + (u1 - u0) * k / 4, v1)] if v_span else [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
-    if top:
+                  [(u0 + (u1 - u0) * k / sides, v0), (u0 + (u1 - u0) * (k + 1) / sides, v0),
+                   (u0 + (u1 - u0) * (k + 1) / sides, v1), (u0 + (u1 - u0) * k / sides, v1)] if v_span
+                  else [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+    if top or sides > 4:
         mesh.face([P(*q, z1) for q in corners], np.array([0, 0, 1.0]), [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
 
 
