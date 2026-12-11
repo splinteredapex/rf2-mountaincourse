@@ -1828,7 +1828,7 @@ class Scenery:
                     else:
                         sf.POINT[ft](lay, x, y, z, t, f, P)
                     cnt[ft] = cnt.get(ft, 0) + 1
-                    self._log_points.append((ft, float(self.st[i] - self.st[0]), col))   # for _survey_furniture
+                    self._log_points.append((ft, float(self.st[i]), col))   # for _survey_furniture
         self.stats["film_log_items"] = sum(cnt.values())
         self.stats["film_log_by_kind"] = cnt
 
@@ -1841,7 +1841,7 @@ class Scenery:
         if not path.exists() or not self.c.get("survey_furniture", True):
             return
         kinds = ("bus_shelter", "phone_box", "post_box", "milestone")
-        st0 = self.st - self.st[0]
+        st0 = self.st                       # lap stations, as the survey (a section starts part-way)
         done = {(k, c_): [m_ for k2, m_, c2 in getattr(self, "_log_points", []) if k2 == k and c2 == c_] for k in kinds for c_ in (0, 1)}
         cnt = {}
         rows = [r for r in csv.DictReader(path.open(encoding="utf-8"))
@@ -1849,6 +1849,8 @@ class Scenery:
         rows.sort(key=lambda r: (r["film"] != "video_2023", r["confidence"] != "high"))    # the primary film first
         for r in rows:
             s_ = float(r["station_from_m"])
+            if not st0[0] <= s_ <= st0[-1]:
+                continue
             for col, side in ((0, 1.0), (1, -1.0)):
                 if r["side"] not in ("B", "L" if col == 0 else "R"):
                     continue
@@ -2102,7 +2104,7 @@ class Scenery:
         path = getattr(self, "work", self.root) / "data/roadside_survey.csv"
         if not path.exists():
             return
-        st0 = self.st - self.st[0]
+        st0 = self.st                       # lap stations, as the survey (the pilot starts at 2.8 km)
         n10 = int(st0[-1] // 10) + 1
         # mouths of the side roads that really leave the course (junctions()), not self.mouth, which marks
         # any mapped road within 9 m of the edge, parallel ones too (11 Dec: it blocked 24 of 49 km on the right)

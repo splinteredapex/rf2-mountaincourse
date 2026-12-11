@@ -425,6 +425,35 @@ class Dressing:
                         break
                 if placed:
                     break
+        # forecourts the films saw that the map has no place for (count gaps: 7 sightings, 3 modelled), at their side
+        # and station; skipped within 150 m of a forecourt already placed. ESTIMATED: size and depth, by rule.
+        path = getattr(sc, "work", sc.root) / "data/roadside_survey.csv"
+        if not path.exists() or not self.c.get("petrol_from_films", True):
+            return
+        st0 = sc.st                         # lap stations, as the survey
+        for r in csv.DictReader(path.open(encoding="utf-8")):
+            if r["kind"] != "building" or r["value"] != "petrol_station" or r["confidence"] not in ("med", "high") \
+                    or r["side"] not in ("L", "R") or "distance" in (r.get("notes") or ""):
+                continue
+            if not st0[0] <= float(r["station_from_m"]) <= st0[-1]:
+                continue
+            i = int(np.clip(np.searchsorted(st0, float(r["station_from_m"])), 0, self.n - 1))
+            if any(abs(i - j) * self.step < 150 for j in done) or sc.pit_rows[i]:
+                continue
+            col = 0 if r["side"] == "L" else 1
+            for be in (6.0, 8.0, 11.0, 14.0):
+                for di in (0, 6, -6, 12, -12, 20, -20):
+                    j = int(np.clip(i + round(di / self.step), 0, self.n - 1))
+                    x, y, z, t, f = self.at(j, col, be + 4.0)
+                    foot = shapely.Polygon([np.array([x, y]) + t * a * 6.5 + f * b * 4.5 for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+                    if self.btree is None or not len(self.btree.query(foot, predicate="intersects")):
+                        sf.petrol_station(self.lay, x, y, z, t, f, self.P)
+                        self.log("petrol_forecourt", j, col, "film sighting, canopy by rule", r.get("notes", "")[:60])
+                        done.append(i)
+                        break
+                else:
+                    continue
+                break
 
     # ------------------------------------------------------------------ race day
     def marker_posts(self):
