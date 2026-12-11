@@ -14,10 +14,10 @@ load times. No further build until this one has been driven (review-v16f).
    the Grandstand.
 2. **Road colour**: at the start line, is the road grey and normally bright (not green, not about three times too
    bright, not wet or dusty all over)? All tarmacs are now neutral-cool.
-   **A/B, sRGB albedo** (review-v16a 2.1 a; v16e's road albedo is marked sRGB): after the first drive, quit, copy
-   `out\ab\smc_road_asphalt_Albr_plain.dds` as `smc_road_asphalt_Albr.dds` into
-   `ModDev\Locations\SnaefellMountain\Assets\MAPs\` (same blocks, unmarked header, as v16a), drive again. Which
-   road looks right? No difference = the game ignores the mark. Reinstalling puts the sRGB file back.
+   **A/B, sRGB albedo** (review-v16a 2.1 a; every road albedo is marked sRGB): after the first drive, quit, run
+   `python windows/ab_albedo.py plain` (flips all seven road albedos to the unmarked header in ModDev, same blocks),
+   drive again. Which road looks right? `python windows/ab_albedo.py srgb` puts the mark back. No difference = the
+   game ignores the mark.
 3. **Measure**: load time (pass: warm scene load under 20 s, printed by the test bed), fps at Quarterbridge, Glen Helen, Ramsey, shadows Medium and Max. Pass mark: about 160 fps here for 120 on the TT rig (RTX 3080, 5800X3D, three 1080p projectors at 120 Hz; estimated).
 4. **Feel**: Kerrowmoar (33.0 km) and the run to Windy Corner: no kinks; wider Glencrutchery Road, narrower Mountain.
 5. **One AI pit stop** in a short race (review-v16e): the AI enter and leave the pits without a penalty.
