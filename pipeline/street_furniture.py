@@ -407,6 +407,30 @@ def bale_wrap(lay, x, y, z, t, f, P, h=1.8, rng=None):
     m.face([P(*p, z1) for p in ring], np.array([0, 0, 1.0]), [(1.5, 0.0)] * n)   # white top
 
 
+def round_bale(lay, x, y, z, t, P, d=1.25, length=1.2, look="bale_black_wrap", kind="RaceDay", sides=8):
+    """Race-week round bale in plastic wrap, lying with its axis along the road (`t`), as stacked by the
+    marshals (seen, docs/film-2026-explained.md 2.7: Gooseneck, Sulby Bridge, the Mountain). Size ESTIMATED
+    (farm round bales are about 1.2 m across and 1.2 m long). Eight sides and two ends: 10 faces."""
+    t = np.asarray(t, float) / max(np.linalg.norm(t), 1e-9)
+    s = np.array([-t[1], t[0]])
+    r = d / 2
+    m = lay.mesh(kind, look, x, y)
+    ang = [2 * math.pi * k / sides + math.pi / sides for k in range(sides)]
+    ring = [(s * r * math.cos(a_), z + r + r * math.sin(a_)) for a_ in ang]   # across the road, height
+    c = np.array([x, y])
+    e0, e1 = c - t * length / 2, c + t * length / 2
+    for k in range(sides):
+        (o0, h0), (o1, h1) = ring[k], ring[(k + 1) % sides]
+        mid = (o0 + o1) / 2
+        nrm = np.array([*mid, (h0 + h1) / 2 - z - r])
+        m.face([P(*(e0 + o0), h0), P(*(e0 + o1), h1), P(*(e1 + o1), h1), P(*(e1 + o0), h0)], nrm,
+               [(0.0, k / sides), (0.0, (k + 1) / sides), (1.0, (k + 1) / sides), (1.0, k / sides)])
+    for e, sg in ((e0, -1), (e1, 1)):
+        pts = [P(*(e + o), h) for (o, h) in ring]
+        m.face(pts if sg > 0 else pts[::-1], np.array([*(t * sg), 0.0]),
+               [(0.5 + 0.5 * math.cos(a_), 0.5 + 0.5 * math.sin(a_)) for a_ in (ang if sg > 0 else ang[::-1])])
+
+
 def five_bar_gate(lay, c, u, z, P, span=3.6, look="steel_grey", open_=False, kind="Furniture"):
     """Field gate: two posts and a five-bar gate with a diagonal brace, spanning `span` along u."""
     u = np.asarray(u, float) / max(np.linalg.norm(u), 1e-9)

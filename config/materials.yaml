@@ -212,6 +212,7 @@ materials:
   board_red:       {shader: bump, detail: vinyl, colour: [168, 32, 30], reflect: 0.04, spec: [0.3, 20]}     # rigid barrier boards at slow corners, plain (no sponsor art): Quarterbridge, Hairpin (film 2025)
   board_blue:      {shader: bump, detail: vinyl, colour: [26, 54, 128], reflect: 0.04, spec: [0.3, 20]}     # Braddan, Governor's (film 2025)
   board_black:     {shader: bump, detail: vinyl, colour: [26, 26, 28], reflect: 0.04, spec: [0.3, 20]}      # Creg-ny-Baa (film 2025)
+  bale_black_wrap: {shader: bump, detail: vinyl, colour: [22, 23, 24], reflect: 0.08, spec: [0.5, 30]}      # round bales in black silage wrap (film 2026 2.7); glossier than the boards (estimated)
   bale_white:      {shader: bump, detail: vinyl, colour: [226, 226, 222], reflect: 0.03, spec: [0.25, 16]}  # plastic-wrapped bales (films)
   bale_orange:     {shader: bump, detail: vinyl, colour: [220, 110, 30], reflect: 0.03, spec: [0.25, 16]}   # Kirk Michael area (film)
   barrier_yellow:  {shader: bump, detail: metal, colour: [214, 178, 30], reflect: 0.04, spec: [0.35, 24]}   # crowd-control barriers

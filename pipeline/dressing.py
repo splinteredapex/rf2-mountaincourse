@@ -124,6 +124,7 @@ class Dressing:
         self.small()
         self.petrol()
         self.marker_posts()
+        self.round_bales()
         if sc.c["race_day"]:
             self.race_day()
         if self.c.get("woodland", {}).get("enabled", True):
@@ -446,6 +447,22 @@ class Dressing:
                     sf._abox(self.lay, "Furniture", "trim_black", x, y, z + h - 0.35, self.P, 0.13, 0.13, 0.15, hd)
                     sf._abox(self.lay, "Furniture", "sign_red", x, y, z + h - 0.18, self.P, 0.13, 0.13, 0.1, hd)
                     self.log("marker_post", int(i), col, "rule (film 2025: Mountain Mile)")
+
+    def round_bales(self):
+        """Rows of wrapped round bales (dressing.race_day.round_bales): each {at_m, side, count, gap_m,
+        beyond_m, look}. Seen in the 2026 film (docs/film-2026-explained.md 2.7); stations ESTIMATED."""
+        sc = self.sc
+        for r in (self.c.get("race_day", {}).get("round_bales") or []):
+            col = 0 if r.get("side", "L") == "L" else 1
+            n, gap = int(r.get("count", 2)), float(r.get("gap_m", 1.3))
+            for k in range(n):
+                s = float(r["at_m"]) + (k - (n - 1) / 2) * gap
+                i = int(np.argmin(np.abs(sc.st - s)))
+                if self.block[i, col] or sc.pit_rows[i]:
+                    continue
+                x, y, z, t, f = self.at(i, col, float(r.get("beyond_m", 1.0)))
+                sf.round_bale(self.lay, x, y, z, t, self.P, look=r.get("look", "bale_black_wrap"))
+                self.log("round_bale", i, col, r.get("why", "film 2026"))
 
     def race_day(self):
         sc, c = self.sc, self.c.get("race_day", {})

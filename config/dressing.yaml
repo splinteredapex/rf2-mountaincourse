@@ -87,6 +87,11 @@ race_day:
   marshal_skip_near_logged_m: 250
   # digital red-flag panels (41 round the course from 2020s; positions not published, so spread over named corners)
   flag_panels: {count: 41, before_m: 10, setback_m: 1.0}
+  # black-wrapped round bales (seen, docs/film-2026-explained.md 2.7: the commonest bale on the Mountain); stations and sides ESTIMATED
+  round_bales:
+    - {at_m: 40950, side: L, count: 4, gap_m: 1.3, beyond_m: 1.2, why: "Gooseneck outside, four (f_0355)"}
+    - {at_m: 32244, side: L, count: 2, gap_m: 1.3, beyond_m: 1.0, why: "Sulby Bridge, a pair (f_0464)"}
+    - {at_m: 46140, side: R, count: 5, gap_m: 1.3, beyond_m: 2.0, why: "Mountain, a row by a marshal hut (f_0140, f_0360); placed by our Mountain Box post"}
   tv_towers: [Bray Hill, Quarterbridge, Braddan Bridge, Union Mills, Ballacraine, Glen Helen, Ballaugh Bridge,
               Sulby Bridge, Parliament Square, Ramsey Hairpin, Bungalow, Creg-ny-Baa, Signpost Corner, Governor's Bridge]
   tv_tower_setback_m: 9
