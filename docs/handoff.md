@@ -2,11 +2,11 @@
 
 ## 11 Dec: read this first (Chris away from the gaming PC; no game run since 10 Dec 21:35)
 
-**Build**: **v16g** installed in ModDev 11 Dec (12,264 meshes; the whole road on the PBR shader, 7 material files).
-v16h (review-v16g's fixes) is building and replaces it if it checks out; this line says which is in. What changed:
-`build/lap/CHANGES.md`. Reviews: `docs/reviews/review-v16g.md` (latest). Backups: `out/backup/v16g`, `out/backup/v16f`
-(copy one over `ModDev\Locations\SnaefellMountain` to go back). The first load after an install is slow; judge the
-second. The test bed prints load times.
+**Build**: **v16h** installed in ModDev 11 Dec (12,263 meshes; whole road on the PBR shader; review-v16g's fixes:
+grey high-grip strips, lighter shaded tarmac, 1024 macro maps, wider pit strip). What changed: `build/lap/CHANGES.md`.
+Reviews: `docs/reviews/` (latest first). Backups: `out/backup/v16g`, `out/backup/v16f` (copy one over
+`ModDev\Locations\SnaefellMountain` to go back). The first load after an install is slow; judge the second. The test
+bed prints load times.
 
 **Test list for Chris** (run `TestBed.exe`, drive, quit from the menu; one item per drive is best):
 1. **Race start and timing first** (the line moved): AI leave the grid, the lap and sector times appear (sector 1
