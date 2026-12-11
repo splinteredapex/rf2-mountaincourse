@@ -957,6 +957,19 @@ Five films logged by Fable (`docs/film-*.md`). Chris: aim for the modern look th
   (ours sits in the film's range). This is the reason for touching the road's colour.
 - Grass: Sentinel-2 tints are bluer than the films (blue 68 % of green; films 25-50 %): `tint_mul` 0.8 on blue
   (moor 0.72). Stone walls darker (100,94,85). Weathered kerb black 52 (was 34).
+- **Course length is right** (seen, `docs/film-2016-higgins.md`): speed-integrated distance agrees with ours within
+  35 m on all 19 stretches between anchors. Leave it.
+- **Start line ~145 m early? (Chris to decide)**: the 2016 timer starts at our 60,600-60,650; the 2025 onboard has the
+  Grandstand tower 70-90 m after the launch, where ours puts the Grandstand before our line. Two films agree; moving
+  the line moves the gates, grid, pits and AIW, so not done without Chris.
+- **Road width (Chris to decide)**: three films agree that 7.3 m everywhere is too wide on the open A3 and the
+  Mountain (about 6.3-6.8 m) and too narrow on Glencrutchery Road (8-12 m). Each film's scale is weak (6-20 %).
+  One tape measurement (4.5 km, or the Mountain Mile) would fix the scale.
+- **Centreline kinks (Chris to feel)**: heading turns sharply over 10 m inside a gentle bend at 9,311; 20,908;
+  27,492 (Ballaugh Bridge, may be real); 33,027 (Kerrowmoar: 31 m radius inside a 71 m bend; the 2016 car is flat
+  there at 109+ mph); 38,567; 51,767 (kink before Windy). Road shape, so not changed without Chris.
+- Pace notes corrected (boards, posts, cameras only): Kate's Cottage 54,620; Cruickshank's 38,450; Glen Duff and
+  Glen Tramman swapped.
 
 ## Not done yet
 

@@ -11,6 +11,9 @@
 4. **Load stall**: trace free of "AIW DEV- reseting Waypoints for grid and pit"?
 5. Tree shade on the road at Glen Helen, Lezayre, Ballaugh (grey blobs in crowns or hard diamonds = tell me).
 
+**Decisions for Chris** (findings, "11 Dec: films against the build"): move the start line ~145 m back (two films);
+road width by section instead of 7.3 m everywhere; feel for centreline kinks at Kerrowmoar (33.0 km) and five others.
+
 **Builds**: v16a installed overnight (backup `out/backup/v16a`). **v16c** exporting on 11 Dec morning, installs
 over it when done (v16b was built but not installed: its road age moved patches round the whole lap). v16c =
 2025 dressing, objects 1,133 and triangles 1.07 M in the worst view (both in budget), undated road as v16a.
