@@ -80,6 +80,13 @@ road:
     - [60300, 450, 8.5, "Glencrutchery Road, Grandstand to Bray Hill top: 2016 film 8.1-8.4 m, 2023 film 11-12 m (may include pit-side tarmac)"]
     - [9000, 22500, 6.7, "Greeba to Kirk Michael, open A3: 2023 film median 0.6 m under 7.3; 2016 film 6.3-6.8 m"]
     - [41000, 56800, 6.6, "Mountain, Ramsey to below the Creg: 2016 film median 6.5 m, 2023 film about 6.7 m of tarmac"]
+    # v16r (Chris, v16q: Quarterbridge and Braddan look completely unrealistic; the capture review: "one narrow lane"
+    # where the film has four). Lane counts SEEN in the 2023 film; widths ESTIMATED at about 3.3 m a lane, spread
+    # evenly about the mapped centre line, which does not move.
+    - [1870, 1935, 10.0, "Quarterbridge approach: three lanes (2023 film f_0054)"]
+    - [1935, 2010, 13.0, "Quarterbridge, both mini-roundabouts: four lanes (f_0057, f_0058)"]
+    - [2010, 2110, 10.0, "Quarterbridge exit: three lanes (f_0060, f_0061)"]
+    - [2610, 2800, 11.5, "Braddan Bridge: three to four lanes (f_0078 to f_0081)"]
   width_blend_m: 60
   # Kinks in the traced line (heading turns sharply over about 10 m inside a gentle bend), smoothed (Chris, 11 Dec):
   # [map station, sigma_m, half_m]. Found by the 5 m against 25 m radius check; Kerrowmoar is the clearest (31 m
@@ -163,6 +170,15 @@ horizon:                       # the middle and far distance (pipeline/horizon.p
   woods_cell_m: 18
   far_hedges_m: 700            # field hedges and tree lines (canopy-height data) out to here
   hedge_cell_m: 7.5
+  # v16r (Chris, v16q: "why can I see the sea coming down Bray Hill?"). Measured on the built v16q OBJs, eye 0.9 m,
+  # stations 0-850 every 50 m, 110 degrees each side: the sea is in view on 35 of 3,757 sight lines (166 with
+  # buildings alone), all between 80 and 100 degrees left at 150, 550 and 600 m: over the town's roofs to the
+  # sea 3 km and more away. The canopy-height data has 6 to 9 m trees across those lines 120 to 160 m from the
+  # road; v16q drew none of them (single trees stop at 75 m, where scenery.max_trees cuts them; tree lines were
+  # drawn 7 m high at most; garden and park clumps not at all). All three are now drawn from the same data:
+  far_copses: true             # clumps of trees too wide for a hedge, too thin for a wood (5 m and taller), in the FarHedges objects
+  copse_max_m: 20
+  far_treeline_max_m: 12       # a tree line is drawn at its own height up to this (was 7)
   far_buildings_m: 2500        # mapped buildings beyond the roadside ones, as plain pitched-roof houses, out to here
   building_tile_m: 1000
 

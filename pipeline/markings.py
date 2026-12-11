@@ -406,6 +406,22 @@ class Paint:
                 ctype[on] = np.where(r_ahead[on] < c["bend_radius_m"], "warning", "lane")
             else:
                 ctype[on] = t
+        # ---- more than two lanes (markings.lanes in config/track.yaml): lane lines at fractions of the half width,
+        # left positive; `centre: none` clears the centre line there (three lanes have no line down the middle)
+        for ln_ in c.get("lanes") or []:
+            a_, b_ = float(ln_["from_m"]), float(ln_["to_m"])
+            on = (sc.st >= a_) & (sc.st <= b_)
+            if not on.any():
+                continue
+            if ln_.get("centre") == "none":
+                ctype[on] = "none"
+            mark, gap = (4.0, 2.0) if ln_.get("kind", "warning") == "warning" else (2.0, 4.0)
+            r0, r1 = float(np.where(on)[0][0]), float(np.where(on)[0][-1]) + 1
+            for fr in ln_["at"]:
+                self.dashes("line_white", r0, r1, lambda f, fr=fr: fr * self.half(f) - W / 2,
+                            lambda f, fr=fr: fr * self.half(f) + W / 2, mark, gap)
+                self.stats["lane_line_m"] = self.stats.get("lane_line_m", 0) + (r1 - r0) * step
+            self.log.append(("lane_lines_x%d" % len(ln_["at"]), (r0 + r1) / 2, ln_.get("basis", "config")))
         km = lambda mask: round(float(mask.sum()) * step / 1000, 2)  # noqa: E731
         for t in ("lane", "warning", "double", "solid_broken", "broken_solid", "hatch", "none"):
             self.stats[f"centre_{t}_km"] = km(ctype == t)
@@ -690,11 +706,26 @@ class Paint:
                 self.log.append(("give_way_course_lane", f, "rule"))
 
         # ---- mini-roundabouts on the course (diagram 1003.4: a white disc), from the roadside log
-        for s_m in self.log_stations("mini_roundabout"):
+        for s_m in ([] if self.survey and c.get("mini_roundabouts") else self.log_stations("mini_roundabout")):
             f = float(np.argmin(np.abs(self.s_map - s_m)))
             ang = np.linspace(0, 2 * np.pi, 17)[:-1]
             self.poly("line_white", [(f + 1.5 * math.sin(a_) / step, 1.5 * math.cos(a_)) for a_ in ang])
             self.log.append(("mini_roundabout", f, "seen"))
+            self.stats["mini_roundabouts"] = self.stats.get("mini_roundabouts", 0) + 1
+
+        # mini-roundabout discs off the centre line (markings.mini_roundabouts: [station_m, offset_m, diameter_m, basis])
+        for s_m, o_m, dia, *why in c.get("mini_roundabouts") or []:
+            if not (sc.st[0] <= s_m <= sc.st[-1]):
+                continue
+            f = float(np.interp(s_m, sc.st, np.arange(n)))
+            r_ = min(float(dia) / 2, self.half(f) - abs(float(o_m)) - 0.3)
+            if r_ < 0.5:
+                continue
+            ang = np.linspace(0, 2 * np.pi, 21)[:-1]
+            ring = [(f + r_ * math.sin(a_) / step, float(o_m) + r_ * math.cos(a_)) for a_ in ang]
+            for k_ in range(len(ring)):                    # a fan, cut at mesh rows and columns by poly()
+                self.poly("line_white", [(f, float(o_m)), ring[k_], ring[(k_ + 1) % len(ring)]])
+            self.log.append(("mini_roundabout", f, why[0] if why else "config"))
             self.stats["mini_roundabouts"] = self.stats.get("mini_roundabouts", 0) + 1
 
         # ---- speed roundels where the mapped limit changes
