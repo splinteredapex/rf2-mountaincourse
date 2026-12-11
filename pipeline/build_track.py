@@ -870,6 +870,9 @@ def build(section_name: str, config=None):
     pit_cols = 0
     if pit:
         pit_cols = int(np.searchsorted(side, pit["width_m"] + 1e-6))  # ribbon columns the strip covers
+        if not np.isclose(side[pit_cols - 1], pit["width_m"], atol=0.01):   # review-v16h 4.1: 11.5 gave 9 m of tarmac
+            raise SystemExit(f"build_track: pit width_m {pit['width_m']} is not a corridor column "
+                             f"({[round(float(x), 2) for x in side]}); the strip would be {side[pit_cols - 1]:.2f} m")
     def add_ground(name, default, verts, uvs, faces, beyond_of=None):
         """Add faces, split by ground material when scenery is on."""
         if scn is None or not len(faces):

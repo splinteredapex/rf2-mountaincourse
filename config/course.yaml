@@ -191,7 +191,7 @@ sections:
     # Pit lane: on the left, in front of the Grandstand (map: Grandstand building and the fence between road
     # and pit lane are both on the left; film: stone wall in front of the grandstand, left). The strip is
     # sized to fit between the road and the mapped walls behind it.
-    pit: {side: left, start_m: -220, length_m: 310, width_m: 11.5, taper_m: 40}   # 11.5 (was 9): room for a row of garage spots behind the boxes (review-v16g)
+    pit: {side: left, start_m: -220, length_m: 310, width_m: 14.0, taper_m: 40}   # 14 (was 9; 11.5 in v16h but the mesh snapped it to 9): must be a corridor.offsets_m column; garage row inside it (review-v16h 4.1)
   pilot:                       # Union Mills to Crosby (starts just after Braddan Bridge)
     start_km: 2.80
     end_km: 7.80

@@ -104,6 +104,7 @@ pits:
   team_spacing_m: 17.0             # one pit box per team along the pit strip; 17 so 11 boxes, their garages and the AUX spots end 9 m before xpitout (review-v16f)
   wall_gap_m: 2.1                  # road edge to the pit lane's near edge (the pit wall stands in this gap)
   lane_width_m: 4.0                # driving lane; the boxes take the rest of the strip
+  box_from_lane_m: 2.7             # box row centre beyond the lane's far edge (8.8 m from the road edge, as v16h); garages 2.4 m behind
   garages_per_team: 3
 
 session:
@@ -160,7 +161,7 @@ performance:
   # about 87 % of our triangles come from quads, so about 0.7 GB off 2.7 GB of GMTs, estimated).
   # Collision meshes (road, verges, side roads, pit lane, solids) are triangulated as before. Not yet
   # seen in the game - check that nothing is missing or folded, then the GMT folder size and cold load.
-  export: {packed_quads: false}
+  export: {packed_quads: true}                 # on from v16i
   # Which kinds cast shadows (pipeline/rf2_files.py), as stock: solid = ShadowCaster=(Static, Solid),
   # texture = (Static, Texture) for cut-out foliage, anything missing = none. Up to v14 nothing cast a
   # shadow (review-v14, finding 6). Shadows are the main frame-rate cost: if the rigs fall short, drop

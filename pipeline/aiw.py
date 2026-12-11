@@ -231,7 +231,13 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
     taper = cfg["sections"][section]["pit"]["taper_m"]
     gap, lane_w = pitcfg.get("wall_gap_m", 0.0), pitcfg.get("lane_width_m", 5.0)
     lane_off = lambda half: right * (half + gap + lane_w / 2)              # noqa: E731  lane centre
-    box_off = lambda half: right * (half + (gap + lane_w + pit["width_m"]) / 2)   # noqa: E731  boxes beyond the lane
+    # Box row a fixed distance beyond the lane (review-v16h 4.1: halfway across the strip moved it with the width).
+    box_m = gap + lane_w + float(pitcfg.get("box_from_lane_m", (pit["width_m"] - gap - lane_w) / 2))
+    box_off = lambda half: right * (half + box_m)          # noqa: E731  boxes beyond the lane
+    reach = box_m + 2.4 + 1.0                              # garage row 2.4 m behind the boxes; a car about 2 m wide
+    if reach > pit["width_m"] - 0.5:
+        raise SystemExit(f"aiw: garage cars reach {reach:.1f} m from the road edge, the pit strip is {pit['width_m']:.1f} m: "
+                         "widen sections.<s>.pit.width_m (config/course.yaml) or lower pits.box_from_lane_m")
     entry = idx(p0 + 5.0)              # main-path waypoints where the lane
     exit_ = idx(p1 - 5.0)              # leaves and rejoins
     lane_s = np.arange(p0 + taper + 5.0, p1 - taper - 4.9, min(spacing, SPACING))
