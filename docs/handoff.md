@@ -17,7 +17,7 @@ six kinks smoothed. What changed: `build/lap/CHANGES.md` (copy `out/logs/CHANGES
    `out\ab\smc_road_asphalt_Albr.dds` over `ModDev\Locations\SnaefellMountain\Assets\MAPs\` (same blocks, header
    marked sRGB), drive again. Darker and richer = the game reads the format, keep it (v16e writes it by default:
    `pbr.road.albedo_srgb`). No change = it does not, and the other causes in the review come next.
-3. **Measure**: load time (start to in the car), fps at Quarterbridge, Glen Helen, Ramsey, shadows Medium and Max.
+3. **Measure**: load time (start to in the car), fps at Quarterbridge, Glen Helen, Ramsey, shadows Medium and Max. Pass mark: about 150 fps here for 90 on the rigs (RTX 3080, 5800X3D; estimated factor 1.7).
 4. **Feel**: Kerrowmoar (33.0 km) and the run to Windy Corner: no kinks; wider Glencrutchery Road, narrower Mountain.
 5. Tree shade at Glen Helen, Lezayre, Ballaugh; trace free of "AIW DEV- reseting Waypoints for grid and pit".
 
@@ -57,7 +57,7 @@ sheeted barriers and boards; 16 new painted kerbs.
 - **Test bed in one click: `TestBed.exe`** (repo root; source `windows/testbed.py`, rebuild line in
   `windows/testbed_launcher.py`): HDR off, Steam closed, capture + lap logger, ModDev; after the drive HDR
   back on and film-against-game sheets in `out/sheets`.
-- Waiting on Chris: the rigs' GPU and VRAM from The Sim Centre.
+- Rigs (11 Dec, owner "pretty sure"): RTX 3080, Ryzen 7 5800X3D (`docs/performance.md`). Still to confirm: 3080 10 or 12 GB, screens and refresh.
 - Read `docs/knowledge.md` before modelling.
 
 ## Cloud handover (final), 8 Dec 2026
