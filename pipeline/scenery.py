@@ -1548,6 +1548,13 @@ class Scenery:
                 top_m = lay.mesh(kind or "Walls", "grass_verge", *d[len(d) // 2])
         else:
             Lt, Rt = L, R
+        ridge = None
+        if rural and mat == "stone_wall" and w > 0.2 and self.c.get("wall_ridge", True):
+            # Manx stone walls end in a rounded mortar cap or stones on edge, not a planed slab (makeover #16):
+            # a ridge 8-14 cm above the edges, wandering along the wall. ESTIMATED from film frames.
+            rr_w = rng_for(("wall_ridge", round(float(d[0, 0]), 1), round(float(d[0, 1]), 1)))
+            pw = rr_w.uniform(0, 2 * np.pi, 2)
+            ridge = 0.11 + 0.03 * np.sin(2 * np.pi * s_all / 3.7 + pw[0]) * np.sin(2 * np.pi * s_all / 1.1 + pw[1])
         if board:   # printed boards: u = metres along the board from its start, v = 0 at ground, 1 at the top
             s_ = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
             vb = -0.2 / h
@@ -1569,12 +1576,18 @@ class Scenery:
             else:
                 m.face([P(*L[k], zb0), P(*L[k + 1], zb1), P(*Lt[k + 1], zt1), P(*Lt[k], zt0)], nn, uvl)
                 m.face([P(*R[k], zb0), P(*R[k + 1], zb1), P(*Rt[k + 1], zt1), P(*Rt[k], zt0)], -nn, uvr)
-            if w > 0.1:
+            if w > 0.1 and ridge is not None:     # hump-backed stone top: two slopes up to a wandering ridge
+                zr0, zr1 = zt0 + ridge[k], zt1 + ridge[k + 1]
+                top_m.face([P(*Lt[k], zt0), P(*Lt[k + 1], zt1), P(*d[k + 1], zr1), P(*d[k], zr0)], nn + up_vec() * 0.6)
+                top_m.face([P(*Rt[k], zt0), P(*Rt[k + 1], zt1), P(*d[k + 1], zr1), P(*d[k], zr0)], -nn + up_vec() * 0.6)
+            elif w > 0.1:
                 top_m.face([P(*Lt[k], zt0), P(*Lt[k + 1], zt1), P(*Rt[k + 1], zt1), P(*Rt[k], zt0)], up_vec())
         for k, s in ((0, -1), (len(d) - 1, 1)):
             if w > 0.1:
                 tt = np.array([*t[k], 0.0]) * s
                 m.face([P(*L[k], z[k] - 0.2), P(*R[k], z[k] - 0.2), P(*Rt[k], z[k] + hk[k]), P(*Lt[k], z[k] + hk[k])], tt)
+                if ridge is not None:
+                    top_m.face([P(*Lt[k], z[k] + hk[k]), P(*Rt[k], z[k] + hk[k]), P(*d[k], z[k] + hk[k] + ridge[k])], tt)
         if rural and mat == "hedge" and s_all[-1] > 1:
             # leafy, uneven top edge: a cut-out fringe (hedge_edge) standing on the hedge's centre line
             fr = lay.mesh("Shrubs", "hedge_edge", *d[len(d) // 2])

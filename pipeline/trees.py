@@ -460,13 +460,18 @@ def shrub_atlas(seed=11):
 
 
 def shrub_cards(mesh, P, rng, look, x, y, z, h, r):
-    """One clump: 2 crossed cards (3 for wide clumps), each with its own drawing of the look."""
+    """One clump: 3 fanned cards (4 for wide clumps), each with its own drawing of the look, pushed a little off
+    the centre and leaning out, so the clump has body from every side instead of a crossed X (makeover #14)."""
     look = look if look in SHRUBS else "gorse"
     a0 = rng.uniform(0, np.pi)
-    k = 3 if r > 1.1 else 2
-    up = np.array([0.0, 0.0, 1.0])
+    k = 4 if r > 1.1 else 3
     for j in range(k):
-        a = a0 + j * np.pi / k
+        a = a0 + j * np.pi / k + rng.uniform(-0.15, 0.15)
         right = np.array([math.cos(a), math.sin(a), 0.0])
+        nrm = np.array([-right[1], right[0], 0.0])
+        side = 1.0 if j % 2 == 0 else -1.0
+        off = nrm * side * r * rng.uniform(0.12, 0.28)            # off the centre line
+        up = np.array([0.0, 0.0, 1.0]) + nrm * side * rng.uniform(0.12, 0.30)   # leaning out
+        up /= np.linalg.norm(up)
         rect = cell_rect(SHRUB_CELL[(look, int(rng.integers(0, 2)))])
-        _card(mesh, P, (x, y, z - 0.12), right, up, 2 * r * rng.uniform(0.9, 1.1), h * 1.15 + 0.12, rect)
+        _card(mesh, P, (x + off[0], y + off[1], z - 0.12), right, up, 2 * r * rng.uniform(0.8, 1.05), h * 1.15 + 0.12, rect)
