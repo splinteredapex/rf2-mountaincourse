@@ -2,23 +2,17 @@
 
 ## 11 Dec: read this first (Chris away from the gaming PC; no game run since 10 Dec 21:35)
 
-**Build**: **v16j** installed in ModDev 11 Dec, afternoon (12,550 meshes, 2.5 GB with packed quads; v16h was 2.9 GB).
-v16h plus: walls, hedges, banks and fences from the film survey (edged within 6 m: left 50 -> 93 %, right
-56 -> 95 %), side roads carried on past their junctions, 14 m pit strip, frame-rate steps that act at Max.
-What changed: `build/lap/CHANGES.md`. Review: `docs/reviews/review-v16j.md`. Backups: `out/backup/v16h` (installed
-copy), `out/backup/build_lap_v16j`. The first load after an install is slow; judge the second.
-**v16k and v16l were never installed.** v16k failed to export (empty texture-animation list, fixed); v16l failed
-because the round sign-post caps broke the OBJ UV indices, so Blender merged objects and dropped faces (fixed, and
-guarded in `Mesh.face` and `write_obj`). **Building now: v16m**: everything planned for v16k and v16l (collision:
-wire fences give way, trunks solid, ground band; waving flags on round poles; 3D traffic signals; pillowed air
-fences; eaves; shaggy hedges; review-v16j edge fixes) plus the 96 rendered MakeHuman spectators (pavement and
-front rows get a side-view card), closed parked vehicles, 3D tents, tyred bikes, tube crowd barriers, sagging
-bunting, digital flag cabinets, real five-bar gates and thick marshal boards. Makeover list:
-`docs/model-makeovers.md`.
+**Build**: **v16m** installed in ModDev 11 Dec, evening (12,500 meshes, 2.9 GB). v16j plus collision as Chris
+asked (wire fences give way, trunks and walls solid, ground beyond the verge), waving flags, 3D traffic signals,
+pillowed air fences, eaves, rendered MakeHuman spectators with side cards for the front rows, closed parked
+vehicles, 3D tents, tube barriers, film-edge fixes. v16k and v16l were never installed (export failures, fixed).
+What changed: `build/lap/CHANGES.md`. Review: `docs/reviews/review-v16m.md`. Backups: `out/backup/v16j` (installed
+v16j), `out/backup/build_lap_v16m`. Worst view 1.14 M triangles, 1,140 objects; textures 273 MB. Makeover list:
+`docs/model-makeovers.md`. **Next**: crowd in motorsport wear (team tees, softshells, leathers; Chris 11 Dec).
 
-**v16j checks** (on top of the list below): walls and hedges where you know them (St Ninian's, Ballig, Kirk
-Michael, the Verandah); junctions show a road beyond the mouth; a Practice start from team 2's garage (v16j has a
-building on that spot; fixed in v16k); warm load time with the bigger edge set.
+**v16m checks** (on top of the list below): people at Bray Hill, Quarterbridge, Creg-ny-Baa (look right, not
+badly cut out); flags waving; a Grandstand car park and a campsite (solid cars, tents); hit a Mountain fence (gives
+way) and a tree (solid); warm load time (collision cache bigger); walls and hedges where you know them.
 
 **Test list for Chris** (run `TestBed.exe`, drive, quit from the menu; one item per drive is best):
 1. **Race start and timing first** (the line moved): AI leave the grid, the lap and sector times appear (sector 1
@@ -274,7 +268,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 
 ---
 
-Last updated: 8 Dec 2026, by the cloud build (final handover; the Windows session now owns both lists).
+Last updated: 11 Dec 2026, evening (Windows: v16m installed)
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## History: for the cloud build (v12)
