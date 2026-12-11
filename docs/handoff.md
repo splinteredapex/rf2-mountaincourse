@@ -2,10 +2,11 @@
 
 ## 11 Dec: read this first (Chris away from the gaming PC; no game run since 10 Dec 21:35)
 
-**Build**: **v16e** installed in ModDev 11 Dec (12,251 meshes; road albedo marked sRGB), with the newer **v16e.1
-`.aiw`** copied over it (3D lap length 60,831.5 m, garage spots, escape corridor, crest cap; original kept in
-`out/backup/`). What changed: `build/lap/CHANGES.md`. Reviews: `docs/reviews/review-v16d.md`, `review-v16e.md`.
-The first load after this install will be slow (collision cache, 52-112 s before); the test bed prints load times.
+**Build**: **v16f** installed in ModDev 11 Dec (12,261 meshes), with the newer **v16f.1 `.aiw`** (pit lane repacked,
+crest cap at four crests; original in `out/backup/`). What changed: `build/lap/CHANGES.md`. Reviews:
+`docs/reviews/review-v16f.md` (latest), v16e, v16d. To go back to v16e: copy `out/backup/v16e` over
+`ModDev\Locations\SnaefellMountain`. The first load after an install is slow (52-112 s before); the test bed prints
+load times. No further build until this one has been driven (review-v16f).
 
 **Test list for Chris** (run `TestBed.exe`, drive, quit from the menu; one item per drive is best):
 1. **Race start and timing first** (the line moved): AI leave the grid, the lap and sector times appear (sector 1
