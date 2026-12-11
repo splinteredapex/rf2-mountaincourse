@@ -455,8 +455,14 @@ class Dressing:
         for r in (self.c.get("race_day", {}).get("round_bales") or []):
             col = 0 if r.get("side", "L") == "L" else 1
             n, gap = int(r.get("count", 2)), float(r.get("gap_m", 1.3))
+            at = float(r["at_m"])
+            for dm in [0] + [v for m_ in range(2, 32, 2) for v in (m_, -m_)]:   # slide clear of junction mouths, up to 30 m
+                ks = [int(np.argmin(np.abs(sc.st - (at + dm + (k - (n - 1) / 2) * gap)))) for k in range(n)]
+                if not any(self.block[j, col] or sc.pit_rows[j] for j in ks):
+                    at += dm
+                    break
             for k in range(n):
-                s = float(r["at_m"]) + (k - (n - 1) / 2) * gap
+                s = at + (k - (n - 1) / 2) * gap
                 i = int(np.argmin(np.abs(sc.st - s)))
                 if self.block[i, col] or sc.pit_rows[i]:
                     continue
