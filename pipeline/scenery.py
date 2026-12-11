@@ -1414,14 +1414,14 @@ class Scenery:
         side = np.c_[-t[:, 1], t[:, 0]]
         joint = np.abs(np.sin(np.pi * si / module_m))           # 0 at a join, 1 mid-module
         # cross-section, left side up, over the top, right side down: (lateral fraction of w/2, height fraction)
-        prof = [(1.0, -0.2 / h), (1.0, 0.0), (1.12, 0.45), (0.95, 0.85), (0.55, 0.98), (0.0, 1.03)]
+        prof = [(1.0, -0.2 / h), (1.0, 0.0), (1.16, 0.45), (0.95, 0.85), (0.55, 0.98), (0.0, 1.03)]
         prof = prof + [(-a, b) for a, b in prof[-2::-1]]
         m = lay.mesh(kind or "Walls", mat, *d[len(d) // 2])
         board = mat.startswith("af_ad_")
         for k in range(len(d) - 1):
             ring = []
             for j in (k, k + 1):
-                pinch = 0.82 + 0.18 * joint[j]
+                pinch = 0.70 + 0.30 * joint[j]
                 ring.append([P(*(d[j] + side[j] * (w / 2) * (a if abs(a) <= 1 else np.sign(a) * (1 + (abs(a) - 1) * joint[j])) * (pinch if b > 0.5 else 1.0)),
                                z[j] + h * b * (1.0 if b <= 1 else 1 + (b - 1) * joint[j])) for a, b in prof])
             for q in range(len(prof) - 1):
@@ -1473,6 +1473,7 @@ class Scenery:
         s_all = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
         hk = np.full(len(d), float(h))
         top_m = m
+        shaggy = False
         if rural:
             # hand-built boundaries are never level: height wanders over 5-15 m (stable per wall), and the
             # sides lean in (a Manx sod hedge is battered, about half as wide on top, and grassed over)
@@ -1490,6 +1491,18 @@ class Scenery:
                 hk = np.maximum(hk * (1 + hv * swell), 0.5)
             lean = {"bank": 0.25, "stone_wall": 0.85, "hedge": 0.8}[mat]
             Lt, Rt = d + nrm * lean, d - nrm * lean
+            if mat == "hedge" and self.c.get("hedge_shaggy", True):
+                # each face bulges out at mid-height by 10-40 % of the half-width, varying along the hedge on
+                # two scales, and the top edge wanders in and out (ESTIMATED from film frames: field hedges are
+                # rounded and uneven, never a planed slab)
+                rr_s = rng_for(("hedge_shag", round(float(d[0, 0]), 1), round(float(d[0, 1]), 1)))
+                ps = rr_s.uniform(0, 2 * np.pi, 4)
+                bl = 0.25 + 0.10 * np.sin(2 * np.pi * s_all / 6.5 + ps[0]) + 0.05 * np.sin(2 * np.pi * s_all / 2.3 + ps[1])
+                br = 0.25 + 0.10 * np.sin(2 * np.pi * s_all / 7.1 + ps[2]) + 0.05 * np.sin(2 * np.pi * s_all / 2.7 + ps[3])
+                tw = 0.08 * np.sin(2 * np.pi * s_all / 3.3 + ps[0] + ps[2])
+                Lm, Rm = d + nrm * (1.0 + bl)[:, None], d - nrm * (1.0 + br)[:, None]
+                Lt, Rt = d + nrm * (lean + tw)[:, None], d - nrm * (lean - tw)[:, None]
+                shaggy = True
             if mat == "bank":
                 top_m = lay.mesh(kind or "Walls", "grass_verge", *d[len(d) // 2])
         else:
@@ -1507,8 +1520,14 @@ class Scenery:
                 A_, B_ = s_[-1] - a_, s_[-1] - b_
                 uvl = [(A_, vb), (B_, vb), (B_, 1.0), (A_, 1.0)]
                 uvr = [(a_, vb), (b_, vb), (b_, 1.0), (a_, 1.0)]
-            m.face([P(*L[k], zb0), P(*L[k + 1], zb1), P(*Lt[k + 1], zt1), P(*Lt[k], zt0)], nn, uvl)
-            m.face([P(*R[k], zb0), P(*R[k + 1], zb1), P(*Rt[k + 1], zt1), P(*Rt[k], zt0)], -nn, uvr)
+            if shaggy:              # hedge sides bulge at mid-height and wander (Chris 11 Dec: flat slabs)
+                zm0, zm1 = z[k] + 0.45 * hk[k], z[k + 1] + 0.45 * hk[k + 1]
+                for E, Et, M_, sg_ in ((L, Lt, Lm, 1.0), (R, Rt, Rm, -1.0)):
+                    m.face([P(*E[k], zb0), P(*E[k + 1], zb1), P(*M_[k + 1], zm1), P(*M_[k], zm0)], nn * sg_)
+                    m.face([P(*M_[k], zm0), P(*M_[k + 1], zm1), P(*Et[k + 1], zt1), P(*Et[k], zt0)], nn * sg_)
+            else:
+                m.face([P(*L[k], zb0), P(*L[k + 1], zb1), P(*Lt[k + 1], zt1), P(*Lt[k], zt0)], nn, uvl)
+                m.face([P(*R[k], zb0), P(*R[k + 1], zb1), P(*Rt[k + 1], zt1), P(*Rt[k], zt0)], -nn, uvr)
             if w > 0.1:
                 top_m.face([P(*Lt[k], zt0), P(*Lt[k + 1], zt1), P(*Rt[k + 1], zt1), P(*Rt[k], zt0)], up_vec())
         for k, s in ((0, -1), (len(d) - 1, 1)):
@@ -1525,6 +1544,16 @@ class Scenery:
                 nn = np.array([*nrm[k], 0.0])
                 fr.face(pts, nn, uv)
                 fr.face(pts, -nn, uv)
+                if shaggy:          # leafy sprays standing out of both faces, leaning outward, one per 2 m a side
+                    un = nrm[k] / max(np.linalg.norm(nrm[k]), 1e-9)
+                    for M_, Et, sg_ in ((Lm, Lt, 1.0), (Rm, Rt, -1.0)):
+                        zlo0, zlo1 = z[k] + 0.25 * hk[k], z[k + 1] + 0.25 * hk[k + 1]
+                        a0_, a1_ = M_[k] - sg_ * un * 0.05, M_[k + 1] - sg_ * un * 0.05
+                        t0_, t1_ = Et[k] + sg_ * un * 0.35, Et[k + 1] + sg_ * un * 0.35
+                        sp = [P(*a0_, zlo0), P(*a1_, zlo1), P(*t1_, z[k + 1] + hk[k + 1] - 0.05), P(*t0_, z[k] + hk[k] - 0.05)]
+                        so = np.array([*(un * sg_), 0.6])
+                        fr.face(sp, so, uv)
+                        fr.face(sp, -so, uv)
         if rural and mat == "hedge" and s_all[-1] > 6 and self.c.get("hedge_emergents", True):
             # hawthorn, ash and elder left to grow up out of the hedge, one every 20-70 m (film frames, the
             # hedgerow trees of the lowland stretches). ESTIMATED spacing and heights.
