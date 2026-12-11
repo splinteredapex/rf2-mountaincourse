@@ -328,3 +328,6 @@ gdb_extra: {SafetyCarAvailable: 0}   # no safety car or full-course yellow (60 k
 # our own in the .scn). fixed: our own white sun, ambient 100 and fog on top (up to v14; Run 14: overexposed,
 # yellow-green scene, "green tarmac"). pipeline/rf2_files.py
 scene_lighting: game
+# Global irradiance probe and static reflection mapper (pipeline/rf2_files.py): an open stretch of the course, not
+# the built-up start (review-v16a 8). Bishopscourt: open fields and hedges, between town, wood and moor (estimated choice)
+probe: {station_m: 25800, above_m: 2.0}

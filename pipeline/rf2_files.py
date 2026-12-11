@@ -435,14 +435,19 @@ def main(section="lap", config=None):
         wr.writeheader()
         wr.writerows(rows)
 
-    # start line in game axes (x east, y up, z north), for the static reflection probe
+    # the global probe and static reflection mapper (track.yaml probe): an open stretch, not the dressed start
+    # (review-v16a 8); game axes x east, y up, z north
+    pcfg = track.get("probe") or {}
     with (out / "centreline.csv").open() as f:
-        first = next(csv.DictReader(f))
+        rows_c = list(csv.DictReader(f))
+    ps = float(pcfg.get("station_m", 0.0))
+    first = min(rows_c, key=lambda r_: abs(float(r_["station_m"]) - ps))
+    probe_up = float(pcfg.get("above_m", 5.0))
     lay_dir = out / "rf2" / venue / layout
     lay_dir.mkdir(parents=True, exist_ok=True)
     lighting = FIXED_LIGHTING if track.get("scene_lighting", "game") == "fixed" else ""
     lines = [SCN_HEADER.format(title=cfg["course"]["name"], venue=venue, layout=layout, lighting=lighting,
-                               cx=float(first["x_east"]), cy=float(first["z_up"]) + 5.0, cz=float(first["y_north"]))]
+                               cx=float(first["x_east"]), cy=float(first["z_up"]) + probe_up, cz=float(first["y_north"]))]
     perf = track.get("performance") or {}
     draw_m = {**DRAW_M, **(perf.get("draw_m") or {})}
     detail = {**DETAIL, **(perf.get("detail") or {})}
