@@ -374,6 +374,7 @@ def flags(name: str):
 def main(section="lap", config=None):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from project import read
+    import numpy as np
     cfg, root, work = read(config)
     out = work / "build" / section
     info = yaml.safe_load((out / "build_info.yaml").read_text())
@@ -487,7 +488,9 @@ def main(section="lap", config=None):
     for lv, (s_w, t_w, o_w, ok) in draw_budget(rows, out, draw_m, lod, detail, budget).items():
         print(f"draw budget, {lv:6s} detail: worst point {s_w:6d} m, {t_w:9,} triangles, {o_w:5,} objects in a 180 degree view"
               + ("" if ok else "   OVER BUDGET"))
-    (lay_dir / f"{layout}.gdb").write_text(gdb_text(layout, venue, cfg, track, info), newline="\r\n")
+    xyz = np.array([[float(r_["x_east"]), float(r_["y_north"]), float(r_["z_up"])] for r_ in rows_c])
+    len3d = float(np.linalg.norm(np.diff(xyz, axis=0), axis=1).sum())   # 3D, as the game and the .aiw (review-v16f 4)
+    (lay_dir / f"{layout}.gdb").write_text(gdb_text(layout, venue, cfg, track, dict(info, length_m=len3d)), newline="\r\n")
     (lay_dir / f"{layout}.wet").write_text(wet_text(track), newline="\r\n")
     presets = {str(v) for v in (track.get("real_road", {}).get("presets") or {}).values() if str(v).lower() != "natural"}
     if presets:

@@ -524,11 +524,13 @@ class Dressing:
             reach = float(fp.get("search_m", 40))   # towns: junction mouths and buildings fill the corner itself
             shifts = [0.0] + [v for d_ in np.arange(4.0, reach + 0.1, 4.0) for v in (-d_, d_)]
 
+            clear = max(1, int(round(float(fp.get("mouth_clear_m", 6.0)) / self.step)))   # keep out of road mouths (review-v16f)
+
             def put(i, col, name, basis):
                 for c_ in (col, 1 - col):            # outside of the bend first, then the inside
                     for di in shifts:
                         j = int(np.clip(i + round(di / self.step), 0, self.n - 1))
-                        if self.block[j, c_] or sc.pit_rows[j]:
+                        if self.block[max(0, j - clear):j + clear + 1, c_].any() or sc.pit_rows[j]:
                             continue
                         for sb_ in (fp.get("setback_m", 1.0), 0.4):
                             x, y, z, t, f = self.at(j, c_, self.boundary(j, c_) + sb_)
@@ -546,6 +548,11 @@ class Dressing:
                 return put(i, col, name, "estimated (positions not published)")
 
             placed, failed = 0, []
+            seen_s = [float(r["station_m"]) for r in fp.get("seen") or []]
+            near_seen = float(fp.get("seen_spacing_m", 400.0))   # no corner panel this close to a seen one (the Creg pair)
+            for k_, (s_, _) in enumerate(named):
+                if any(abs(s_ - v) < near_seen for v in seen_s):
+                    used.add(k_)
             for r in fp.get("seen") or []:           # panels seen in the films, placed as seen
                 i = self.idx(float(r["station_m"]))
                 if i is not None and put(i, 0 if r.get("side", "L") == "L" else 1, r.get("why", "seen"), "seen (film)"):
@@ -622,7 +629,8 @@ class Dressing:
     def _board_run(self, sc, sb, spec, name, i, col, named):
         half = int(spec.get("length_m", sb.get("length_m", 40)) / 2 / self.step)
         run = np.arange(max(0, i - half), min(self.n, i + half))
-        keep = ~self.block[run, col] & ~sc.pit_rows[run]
+        across = bool(spec.get("across_mouths"))            # side roads closed on race days: boards run across them
+        keep = (~self.block[run, col] | across) & ~sc.pit_rows[run]
         run = run[keep if named else keep & sc.lined[run, col]]
         if len(run) < 4:
             return
@@ -632,7 +640,8 @@ class Dressing:
             if len(sub) < 4:
                 continue
             k = sub[::every]
-            o = sc.half[k] + np.maximum(np.array([self.boundary(int(j), col) for j in k]) - 0.35, 0.4)
+            o = sc.half[k] + np.where(self.block[k, col], 0.6,                  # across a mouth: 0.6 m off the edge
+                                      np.maximum(np.array([self.boundary(int(j), col) for j in k]) - 0.35, 0.4))
             dd = np.c_[sc.pe[k] + side * sc.le[k] * o, sc.pn[k] + side * sc.ln[k] * o]
             if sb.get("boards"):                    # rigid barrier boards, one colour per corner (film 2025)
                 look = spec.get("look") or (sb.get("colours") or {}).get(name, sb.get("default_colour", "board_red"))
@@ -640,6 +649,7 @@ class Dressing:
             else:
                 sc._wall(self.lay, dd, 0.9, 0.5, "straw", self.surface, self.P, kind="RaceDay")
         self.log("corner_boards_run" if sb.get("boards") else "corner_bales", i, col, "rule", name)
+        print(f"corner boards: {name} {'LR'[col]} {len(run) * self.step:.0f} m")
 
     # ------------------------------------------------------------------ woodland depth
     def woodland(self):
