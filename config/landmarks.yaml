@@ -301,6 +301,12 @@ landmarks:
     measured: footprint 30 x 13.5 m, 20 m from the centre line (map); photos (Chris's landmark photo set, 2026-12-08), pale grey-cream render, two storeys, slate roof with a dormer, white stacks, THE MITRE in large black letters between the floors; 2023 onboard (481.6 s) long white two-storey pub on the right behind an open tarmac forecourt with parked motorbikes, three white stacks, bunting, a hanging sign on a tall black post at the kerb, raised planters
     estimated: window count; white (film) rather than magnolia
 
+  - name: The Old Courthouse, Kirk Michael (right, before the Mitre)
+    building: The Old Courthouse
+    style: {kind: civic, wall: stone_manx, roof: slate_dark, roof_shape: flat, storeys: 2, storey_h: 3.2, windows: false, door: false, chimneys: 0}
+    measured: footprint 23 x 9 m, 4 m from the road edge (map); seen in the 2023 onboard (480.4-481.0 s), a grey rubble-stone block hard against the pavement on the right, castellated parapet, three tall pointed blind windows with grey shutters on the road wall, no visible roof
+    estimated: height 6.7 m from the lamp column beside it; the battlements and pointed windows are not modelled (plain stone walls, flat roof)
+
   - name: The Mitre, forecourt
     type: ground
     clear: true
@@ -406,12 +412,12 @@ landmarks:
     beyond_edge_m: 4.5
     w: 2.6
     h: 1.3
-    clear_m: 0.8
+    clear_m: 2.1
     look: sign_green
     ink: frame_white
     rows: ["CURRAGHS", "WILDLIFE PARK"]
     measured: seen in the 2023 onboard (604.0 s), a low sign board on posts beside the entrance (the slow lap shows boards here, capture review v16q)
-    estimated: size, colour and wording (plain text, our lettering; no logo)
+    estimated: size, colour and wording (plain text, our lettering; no logo); raised to 2.1 m so the spectators on the verge do not hide it
 
   - name: Quarry Bends, cream houses (right)
     station_ref: [29568, 29586]
@@ -441,6 +447,14 @@ landmarks:
     measured: footprint (map); photos (Chris's landmark photo set, 2026-12-08), white render with black plinth and black bands, hipped slate roof, one big stack, GINGER HALL HOTEL in black on both street faces (older paint was peach); 2023 onboard (656.3 s) tall white hotel on the outside (right) of the left-hander, three rows of windows on the wall facing the approach, dark stone wing beside it
     estimated: arched ground-floor windows drawn square; storey height 2.7 m (it stood one storey high up to v16q)
 
+  - name: Ginger Hall, stone wing before the hotel (right)
+    station_ref: [32488, 32496]
+    side: R
+    within_m: 16
+    style: {kind: outbuilding, wall: stone_manx, roof: slate_dark, roof_shape: gabled, pitch_deg: 35, storeys: 2, chimneys: 0}
+    measured: footprint 22 x 6 m (map); seen in the 2023 onboard (656.3 s), a dark stone wing beside the white hotel (the build drew it green clad with a red roof)
+    estimated: height, roof
+
   - name: Ginger Hall, forecourt before the hotel
     type: ground
     clear: true
@@ -455,7 +469,7 @@ landmarks:
   - name: Ginger Hall, white bungalow on the approach (right)
     station_ref: [32408, 32416]
     side: R
-    within_m: 8
+    within_m: 11
     style: {kind: detached, wall: render_white, roof: slate_grey, roof_shape: gabled, pitch_deg: 30, storeys: 1}
     measured: footprint (map); seen in the 2023 onboard (654.4 s) white bungalow hard against the kerb on the right, grey slate roof
     estimated: height
