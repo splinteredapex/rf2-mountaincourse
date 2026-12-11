@@ -764,8 +764,11 @@ def vehicle(mesh, P, x, y, z, fwd, name, tint):
                 ids = (0, j, j + 1)
                 mesh.face([P(*cap[i]) for i in ids], s * k, [UV(*ring_o[i]) for i in ids], None)
             n += 4
+            low = min(h for _, h in pts)                  # the body's underside
             for j in range(6):
                 j2 = (j + 1) % 6
+                if min(ring_o[j][1], ring_o[j2][1]) > low:  # tread inside the closed body: never seen (review-v16m)
+                    continue
                 mid = (np.array(ring_o[j]) + np.array(ring_o[j2])) / 2 - (wa, r_w)
                 nrm = f * mid[0] + up * mid[1]
                 mesh.face([P(*cap[j]), P(*cap[j2]), P(*ring_i[j2]), P(*ring_i[j])], nrm,
@@ -978,6 +981,7 @@ class Life:
         placed = 0
         stride = max(1, int(round(v.get("spacing_m", 3.0) / d.step)))
         for b in np.arange(start, start + depth, row_gap):
+            row_dir = 1.0 if rr.random() < 0.5 else -1.0     # one heading a row, nose in (review-v16m)
             for a in range(0, len(run), stride):
                 j = int(run[a])
                 if rr.random() > v.get("fill", 0.6):
@@ -998,7 +1002,11 @@ class Life:
                     if u < v.get("bike_share", 0.4):
                         self.bikes(x, y, z, t, f, int(rr.integers(2, 6)))
                     else:
-                        self.parked(x, y, z, t, f, rr.choice(["saloon", "hatch", "estate", "suv", "suv", "van", "camper"]), "Parked")
+                        hd = row_dir * (1.0 if rr.random() < 0.85 else -1.0)     # a few reversed in
+                        wob = rr.uniform(-0.08, 0.08)
+                        fwd = (f * math.cos(wob) + t * math.sin(wob)) * hd
+                        self.parked(x, y, z, t, f, rr.choice(["saloon", "hatch", "estate", "suv", "suv", "van", "camper"]), "Parked",
+                                    fwd=fwd)
                 placed += 1
         self.groups.append((kind, round(float(d.data_station()[run[0]]), 1), "L" if col == 0 else "R", placed, "rule", ""))
 
