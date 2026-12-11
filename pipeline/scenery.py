@@ -1657,9 +1657,16 @@ class Scenery:
                 uvr = [(a_, vb), (b_, vb), (b_, 1.0), (a_, 1.0)]
             if shaggy:              # hedge sides bulge at mid-height and wander (Chris 11 Dec: flat slabs)
                 zm0, zm1 = z[k] + 0.45 * hk[k], z[k + 1] + 0.45 * hk[k + 1]
-                for E, Et, M_, sg_ in ((L, Lt, Lm, 1.0), (R, Rt, Rm, -1.0)):
-                    m.face([P(*E[k], zb0), P(*E[k + 1], zb1), P(*M_[k + 1], zm1), P(*M_[k], zm0)], nn * sg_)
-                    m.face([P(*M_[k], zm0), P(*M_[k + 1], zm1), P(*Et[k + 1], zt1), P(*Et[k], zt0)], nn * sg_)
+                # UVs in metres along the hedge and up its face, continuous from segment to segment (v16r pilot
+                # render, station 3250: the per-face projection restarted the leaf texture at every segment, which
+                # read as vertical stripes); the far face is shifted so the two sides differ
+                for E, Et, M_, sg_, u_ in ((L, Lt, Lm, 1.0, 0.0), (R, Rt, Rm, -1.0, 37.3)):
+                    ua, ub = s_all[k] + u_, s_all[k + 1] + u_
+                    va, vb = 0.2 + 0.45 * hk[k], 0.2 + 0.45 * hk[k + 1]
+                    m.face([P(*E[k], zb0), P(*E[k + 1], zb1), P(*M_[k + 1], zm1), P(*M_[k], zm0)], nn * sg_,
+                           [(ua, 0.0), (ub, 0.0), (ub, vb), (ua, va)])
+                    m.face([P(*M_[k], zm0), P(*M_[k + 1], zm1), P(*Et[k + 1], zt1), P(*Et[k], zt0)], nn * sg_,
+                           [(ua, va), (ub, vb), (ub, 0.2 + hk[k + 1]), (ua, 0.2 + hk[k])])
             else:
                 m.face([P(*L[k], zb0), P(*L[k + 1], zb1), P(*Lt[k + 1], zt1), P(*Lt[k], zt0)], nn, uvl)
                 m.face([P(*R[k], zb0), P(*R[k + 1], zb1), P(*Rt[k + 1], zt1), P(*Rt[k], zt0)], -nn, uvr)
@@ -2930,6 +2937,9 @@ def write_obj(path: Path, lay: Layer, colours: dict):
             base_mat = mat.split("#")[0]
             vt = mesh.vt if base_mat in ATLAS or base_mat in ("veg_crowns", "veg_clusters", "veg_shrubs", "fence_wire", "bld_window", "bld_door", "hedge_edge", "crowd", road_signs.MATERIAL) or \
                 base_mat.startswith(("ad_", "af_ad_", "age_")) else metre_uvs(mesh)
+            if base_mat == "hedge":                # hedge faces carry their own metre UVs (continuous along the hedge);
+                given = [tuple(t) != (0.5, 0.5) for t in mesh.vt]          # tops and ends keep the projection
+                vt = [mesh.vt[i] if given[i] else tuple(vt[i]) for i in range(len(mesh.v))]
             if len(vt) != len(mesh.v):             # v and vt share indices: keep them in step whatever happened
                 print(f"WARNING {oname}: {len(mesh.v)} vertices but {len(vt)} UVs; padded")
                 vt = (list(vt) + [(0.5, 0.5)] * len(mesh.v))[:len(mesh.v)]

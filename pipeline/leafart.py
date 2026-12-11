@@ -397,15 +397,15 @@ def leaf_mass(shape, size_m, rng, sets=("hedge", "hedge2", "hedge3"), pal=((104,
     pal = np.array(pal, float) / 255.0
     px_m = W / size_m[0]
     clump = texgen.noise(shape, size_m, rng, f_lo=0.5, f_hi=5, beta=1.8)       # boughs and hollows over 0.3-2 m
-    cv.rgb[:] = pal[2] * 0.30
-    for layer, (shade, cover) in enumerate(((0.36, 0.9), (0.66, 0.8), (1.0, 0.62))):
+    cv.rgb[:] = pal[2] * 0.42
+    for layer, (shade, cover) in enumerate(((0.50, 0.9), (0.74, 0.9), (1.0, 0.75))):
         for name in sets:
             asset, leaf_m = LEAF_SET[name]
             spr = sprites(asset, max(leaf_m * px_m * scale, 4.0))
             area = max(spr[0][0][1].sum() * 0.8, 4.0)
             n = int(H * W / area * cover * 1.5 / len(sets))
             xs, ys = rng.uniform(0, W, n), rng.uniform(0, H, n)
-            keep = clump[ys.astype(int) % H, xs.astype(int) % W] > (0.55 * layer - 1.3 + rng.uniform(-0.7, 0.7, n)) if layer else np.ones(n, bool)
+            keep = clump[ys.astype(int) % H, xs.astype(int) % W] > (0.45 * layer - 1.7 + rng.uniform(-0.8, 0.8, n)) if layer else np.ones(n, bool)
             si, ri = rng.integers(0, len(spr), n), rng.integers(0, ROTS, n)
             for j in np.nonzero(keep)[0]:
                 lit = shade * (0.85 + 0.15 * np.clip(clump[int(ys[j]) % H, int(xs[j]) % W], -1, 1))
@@ -426,27 +426,35 @@ def fringe(W, H, length_m, height_m, rng, solid=0.38):
     top = 0.60 + 0.16 * texgen.noise((1, W), (length_m, 1.0), rng, f_lo=0.25, f_hi=3.0, beta=1.4)[0]   # share of the height
     top = np.clip(top, 0.42, 0.86)
     sets = [sprites(*[LEAF_SET[k][0], max(LEAF_SET[k][1] * px_m, 4.0)]) for k in ("hedge", "hedge2", "hedge3")]
-    for layer, shade in enumerate((0.40, 0.70, 1.0)):
-        for s_ in range(int(length_m * 9)):
+    for layer, shade in enumerate((0.45, 0.72, 1.0)):
+        # the mass under the top line: boughs scattered evenly (v16r first try stacked them under each shoot, which
+        # read as vertical stripes on the hedge face sprays, pilot render at station 3250)
+        for s_ in range(int(length_m * height_m * 55)):
             x = rng.uniform(0, W)
-            t = top[int(x) % W] * (rng.uniform(0.75, 1.02) if rng.random() > 0.05 else rng.uniform(1.05, 1.3))
-            y_top = H * (1 - min(t, 0.97))
-            x_top = x + rng.normal(0, 0.04 * px_m)
-            if layer:
-                for i in range(int(H - y_top)):                     # the shoot's stem
-                    xx = int(x + (x_top - x) * i / max(H - y_top, 1)) % W
-                    yy = int(H - 1 - i)
-                    cv.rgb[yy, xx] = stem
-                    cv.cov[yy, xx] = 1
-            spr = sets[int(rng.integers(3))]
-            y = y_top
-            while y < H:
-                r = rng.uniform(0.05, 0.10) * px_m * (1 + 0.8 * (y - y_top) / H)
-                xc = x_top + (x - x_top) * (y - y_top) / max(H - y_top, 1)
-                # wrap along the strip: stamp via the canvas wrap in x; rows off the top are clipped below
-                if y - r > 0:
-                    bough(cv, spr, pal * shade, rng, xc, y, r, r * 0.8, layer - 1.0, dens=0.7, top=1 - (y - y_top) / H, ragged=0.5)
-                y += r * 0.9
+            t = top[int(x) % W]
+            y = H * (1 - t * rng.uniform(0.0, 1.0) ** 0.7)
+            r = rng.uniform(0.05, 0.11) * px_m
+            if y - r * 0.6 > 0:
+                bough(cv, sets[int(rng.integers(3))], pal * shade, rng, x, y, r * rng.uniform(1.0, 1.5), r * 0.8, layer - 1.0,
+                      dens=0.75, top=float(np.clip(1.2 - y / H, 0, 1)), ragged=0.5)
+        if not layer:
+            continue
+        for s_ in range(int(length_m * 1.3)):                        # the odd shoot left to grow past the cut
+            x = rng.uniform(0, W)
+            t = min(top[int(x) % W] * rng.uniform(1.08, 1.4), 0.97)
+            y_top = H * (1 - t)
+            x_top = x + rng.normal(0, 0.06 * px_m)
+            for i in range(int(H * 0.5)):
+                yy = int(y_top + i)
+                if yy >= H:
+                    break
+                cv.rgb[yy, int(x_top + (x - x_top) * i / (H * 0.5)) % W] = stem
+                cv.cov[yy, int(x_top + (x - x_top) * i / (H * 0.5)) % W] = 1
+            for q in range(3):
+                r = rng.uniform(0.04, 0.07) * px_m
+                if y_top + q * r - r > 0:
+                    bough(cv, sets[int(rng.integers(3))], pal * shade, rng, x_top + rng.normal(0, r * 0.5), y_top + q * r * 1.2 + r, r, r * 0.9,
+                          layer - 1.0, dens=0.6, top=1.0, ragged=0.6)
     cv.cov[int(H * (1 - solid)):] = 1
     fill = cv.rgb.sum(-1) == 0
     cv.rgb[fill] = pal[2] * 0.4

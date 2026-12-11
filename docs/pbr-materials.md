@@ -63,6 +63,17 @@ colour / 0.75, so every two-stage surface showed at about twice its colour (bank
 clipped white). v16r: `settings.detail_mean` 0.5 and `two_stage_gain` 2 (the base is divided by it), except
 `two_stage_keep` (road paint and edge, which the driver rates; unchanged). Check in the game.
 
+## The stock road, measured 11 Dec (seen: Loch Drummond `ROADA_WET.json` and its maps; nothing copied)
+
+- Every map is on: albedo on `UV_A`; overlay, normal and AO/specular world-planar at scale 0.25 (a 4 m tile);
+  groove `UV_C`; details `UV_D`; `USEOVERLAYMASK` on with the mask in the wet map's R.
+- The stock **albedo** is the large-scale colour (mean 94, 90, 89; contrast std 3; roughness alpha 190) and the
+  **overlay** carries the chip grain around mid-grey (mean 133, std 39; alpha mean 130). Ours is the other way
+  round: grain in the albedo (`UV_B`), the 512 m wear macro in the overlay (`UV_A`), also centred on mid-grey
+  (127). So mid-grey is the overlay's neutral point (seen in stock), and v16r switches our overlay on.
+- Estimated until seen in the game: the overlay without `USEOVERLAYMASK` (we leave the mask off), and on `UV_A`.
+  To switch it off: `pbr.road.maps` in `config/materials.yaml`, or `OVERLAYMAP` in the Material Editor.
+
 ## What we write (pipeline/materials_json.py, config/materials.yaml `pbr.scenery`)
 
 - `standard_json`, `blend_json`, `write_scenery`, `write_cutout`: slot order and channels as above; maps
