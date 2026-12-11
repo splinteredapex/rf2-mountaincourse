@@ -530,6 +530,8 @@ class Scenery:
         return d[cum <= reach + 1e-6]
 
     def junctions(self):
+        if getattr(self, "_junc_done", False):
+            return self.junc
         """Every mapped road, lane, track and drive that meets the course (OpenStreetMap via Overture).
         Sets self.junc (per station and side: inside a junction mouth, where the kerb drops and the
         verge strip is road), and self.junction_list for build/<section>/junctions.csv. The mouth is
@@ -615,6 +617,7 @@ class Scenery:
                             "basis": "map (OpenStreetMap); width and bellmouth by class, estimated"})
                     if met and not was_used:
                         self._side_pieces.append((cls, d, ed))
+        self._junc_done = True
         self.junction_list.sort(key=lambda j: j["station_m"])
         self.stats["junction_mouths"] = len(self.junction_list)
         return self.junc
@@ -1822,7 +1825,7 @@ class Scenery:
             n = len(self.st)
             share = {k: round(100 * float(v[:, col].sum()) / n, 1) for k, v in src.items()}
             share["film_open"] = round(100 * float(self.surveyed[:, col].sum()) / n, 1)
-            bare = ~self.lined[:, col] & ~self.surveyed[:, col] & ~self.mouth[:, col] & ~self.pit_rows
+            bare = ~self.lined[:, col] & ~self.surveyed[:, col] & ~self.junctions()[:, col] & ~self.pit_rows
             runs = [r for r in _runs(bare) if len(r) * step > 100]
             share["bare_over_100m_km"] = round(sum(len(r) for r in runs) * step / 1000, 1)
             share["bare_runs_over_100m"] = len(runs)
@@ -1848,6 +1851,9 @@ class Scenery:
             return
         st0 = self.st - self.st[0]
         n10 = int(st0[-1] // 10) + 1
+        # mouths of the side roads that really leave the course (junctions()), not self.mouth, which marks
+        # any mapped road within 9 m of the edge, parallel ones too (11 Dec: it blocked 24 of 49 km on the right)
+        jm = self.junctions()
         rank = {("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3,
                 ("video_harrison", "med"): 2, ("video_2023", "low"): 1}
         best = {}
@@ -1875,12 +1881,12 @@ class Scenery:
             known = val != ""
             self.surveyed[:, col] = known & np.array([SURVEY_EDGE.get(v) is None for v in val])
             opened[side] = float(self.surveyed[:, col].sum() * step)
-            ok = known & ~self.pit_rows & ~self.mouth[:, col] & ~self.lined[:, col] & ~self.surveyed[:, col]
+            ok = known & ~self.pit_rows & ~jm[:, col] & ~self.lined[:, col] & ~self.surveyed[:, col]
             want = known & ~self.surveyed[:, col]
             self.stats.setdefault("survey_blocked_km", {})[side] = {
                 "wanted": round(float(want.sum()) * step / 1000, 1),
                 "pit": round(float((want & self.pit_rows).sum()) * step / 1000, 1),
-                "mouth": round(float((want & self.mouth[:, col]).sum()) * step / 1000, 1),
+                "mouth": round(float((want & jm[:, col]).sum()) * step / 1000, 1),
                 "lined": round(float((want & self.lined[:, col]).sum()) * step / 1000, 1)}
             # one run per stretch of the same edge, height class and setback
             key = np.array([f"{v}|{h}|{b}" for v, h, b in zip(val, hcl, sbk)], dtype=object)
@@ -1978,7 +1984,7 @@ class Scenery:
             for col, side in ((0, 1.0), (1, -1.0)):
                 if r["side"] not in ("B", "L" if col == 0 else "R"):
                     continue
-                free = (s_map >= a) & (s_map <= b) & ~self.pit_rows & ~self.mouth[:, col] & ~self.lined[:, col]                     & ~self.surveyed[:, col]
+                free = (s_map >= a) & (s_map <= b) & ~self.pit_rows & ~self.mouth[:, col] & ~self.lined[:, col] & ~self.surveyed[:, col]
                 for run in _runs(free):
                     if len(run) * step < self.c["roadside_min_run_m"]:
                         continue
