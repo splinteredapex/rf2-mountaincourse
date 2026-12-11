@@ -970,6 +970,13 @@ Five films logged by Fable (`docs/film-*.md`). Chris: aim for the modern look th
   there at 109+ mph); 38,567; 51,767 (kink before Windy). Road shape, so not changed without Chris.
 - Pace notes corrected (boards, posts, cameras only): Kate's Cottage 54,620; Cruickshank's 38,450; Glen Duff and
   Glen Tramman swapped.
+- **AI speed over crests (after v16d, `ai.crest_unload_max` 0.6 -> 0.85)**: on straight crests the AI's speed cap
+  (keep 40 % of the weight) held it to 126-139 mph where the 2016 record car does 160-174 (seen,
+  `docs/film-2016-higgins.md` 3). Now Ago's Leap 151, Crosby 150, Bishopscourt 153; AI lap estimate 19:16.8 -> 19:11.6.
+  The line itself is unchanged. Still slow (racing-line radius, not crests): after Handley's 117 / 157, Barregarrow
+  bottom 121 / 137, Kerrowmoar 86 / 116 (line radius 116 m), 26th Milestone 85 / 125, Verandah 113 / 145, Ballacrye
+  108 / 165 (sharp DEM crest in a bend). Those need the road shape checked, not the speed model.
+- Mile boards counted from station 0 until d80edfc; from v16e they count from the timing line.
 
 ## Not done yet
 

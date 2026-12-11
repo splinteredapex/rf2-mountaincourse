@@ -61,6 +61,7 @@ ai:
   accel_g: 0.50                 # at low speed; falls away with speed
   top_speed_kph: 280
   crest_caution: 1.0               # 1 = full loss of grip over crests counted, 0 = ignored
+  crest_unload_max: 0.85           # a crest may take this share of the weight off (was 0.6): on straight crests the 2016 record car is 160-174 mph where 0.6 held ours to 126-139 (docs/film-2016-higgins.md 3); grip in bends over crests still falls through crest_caution
   speed_scale: 0.95                 # margin on the whole profile. With these values the predicted lap is close to the 19:15.9 production-car record; raise it for faster cars
   starting_stretch_m: 20.0         # as the stock tracks
   lane_spacing_m: 4.5              # as the stock tracks; the steward lines cars up in lanes this far apart
