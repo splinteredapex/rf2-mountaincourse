@@ -44,6 +44,15 @@ Cloud feature branches (`claude/...`) are merged into `grip-and-events` by the c
   Windows run knows what to check.
 - Do not change the road paint, the road surface or the driving line without a reason in the
   findings; the driver rates them highly.
+- **The onboard films are the primary source for everything the rider sees beside the road** (Chris, 11 Dec 2026):
+  edges (walls, hedges, sod banks, fences, barriers), openings (gates, drives, junctions), buildings and what they
+  are (houses, shops, pubs, petrol stations, campsites, farms, churches), street furniture (bus stops, lamps, poles,
+  signs) and the side roads beyond each junction. Survey them continuously, per side, at station spacing (every 10 m
+  along the road, not one frame a second), across more than one film, into `data/`. The map and rules only fill what
+  no film shows, and are marked estimated. Missing wall or hedge that regulars know is there breaks immersion.
+- **Every build reports film coverage**: the share of each side of the lap whose edge comes from a film, from the
+  map, or from a rule, and the bare runs over 100 m with no edge. The review checks these against the films, not
+  only against the data.
 
 ## Review after every build (Chris, 10 Dec 2026)
 
