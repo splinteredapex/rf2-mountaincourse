@@ -996,6 +996,15 @@ warm, 66-131 s cold, but the middle phase sometimes takes 33-65 s, which probabl
 only the scene phase is a clean number. Pass mark (agreed by Chris, 11 Dec): warm scene load under 20 s
 on the test PC, which allows for the rigs' slower CPU and disks. The test bed now prints this after each run.
 
+### One road shader, ready for after the sRGB A/B (11 Dec, computed)
+
+`pbr.road.materials` in `config/materials.yaml` is a plain list: adding `tarmac_bumpy, tarmac_shaded, tarmac_bshade,
+tarmac_rubbered, tarmac_worn` (and `tarmac_highgrip` if it is used) moves them to the L2IBLROAD shader with marked
+albedo, with no code change. Cost: about 5.6 MB albedo plus overlay each, so textures 215 -> about 250 MB of the
+256 MB budget: halve the albedo (`pbr.road` size) or share one albedo per colour group first. Do it only once the A/B
+says which reading of the albedo is right; until then the joins between road_asphalt and the old-shader tarmacs may
+show a brightness step (review-v16e 5).
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.
