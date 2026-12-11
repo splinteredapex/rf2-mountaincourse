@@ -67,25 +67,60 @@ def yellow_post(lay, x, y, z, t, f, P):
     _abox(lay, KIND, "banner_yellow", x, y, z - 0.2, P, 0.12, 0.12, 1.2, _hd(t))
 
 
-def traffic_signals(lay, x, y, z, t, f, P):
-    """UK three-aspect signal: grey pole, black head on a backboard with a white border, lamps both ways."""
-    _octo(lay, "steel_grey", x, y, z - 0.2, z + 3.1, 0.06, P=P, sides=6)
+SIGNAL_LIT = "green"        # aspect drawn lit (scenery.signals_lit); ESTIMATED: films show signals working on race day
+
+
+def _disc(lay, look, ctr, o, n, z, r, P, sides=10):
+    """Flat round lens facing `o` (unit 2-vector), centre ctr (2D) at height z."""
+    ang = np.linspace(0, 2 * np.pi, sides + 1)[:-1]
+    pts = [P(*(ctr + n * math.cos(a) * r), z + math.sin(a) * r) for a in ang]
+    if np.cross(np.array([*n, 0.0]), np.array([0, 0, 1.0])) @ np.array([*o, 0.0]) < 0:
+        pts = pts[::-1]
+    lay.look(KIND, look, ctr[0], ctr[1], pts, np.array([*o, 0.0]), corners=False)
+
+
+def _visor(lay, ctr, o, n, z, r, L, P, seg=6):
+    """Tube visor over a lens: the upper 3/4 of a cylinder, `L` long, both faces drawn."""
+    ang = np.linspace(-0.25 * np.pi, 1.25 * np.pi, seg + 1)
+    for a0, a1 in zip(ang[:-1], ang[1:]):
+        p = [ctr + n * math.cos(a0) * r, ctr + n * math.cos(a1) * r]
+        zz = [z + math.sin(a0) * r, z + math.sin(a1) * r]
+        q = [P(*p[0], zz[0]), P(*p[1], zz[1]), P(*(p[1] + o * L), zz[1] - 0.012), P(*(p[0] + o * L), zz[0] - 0.012)]
+        mid = (a0 + a1) / 2
+        nrm = np.array([*(n * math.cos(mid)), math.sin(mid)])
+        lay.look(KIND, "trim_black", ctr[0], ctr[1], q, nrm, corners=False)
+        lay.look(KIND, "trim_black", ctr[0], ctr[1], q[::-1], -nrm, corners=False)
+
+
+def traffic_signals(lay, x, y, z, t, f, P, lit=None):
+    """UK three-aspect signal (Chris 11 Dec: they were flat): grey 8-sided pole with a cap, and for each
+    direction a black housing with depth on a short bracket, a backboard with a white border all round,
+    round lenses with tube visors, one aspect lit (`lit`: red, amber, green or none), the others dark
+    tinted glass. About 230 triangles. Sizes ESTIMATED (UK standard 200 mm aspects, 300 mm housing)."""
+    lit = (lit or SIGNAL_LIT).lower()
+    _octo(lay, "steel_grey", x, y, z - 0.2, z + 3.15, 0.057, P=P, sides=8)
+    _octo(lay, "trim_black", x, y, z + 3.15, z + 3.22, 0.065, P=P, sides=8)
     hd = _hd(t)
-    zh = z + 2.2
-    _abox(lay, KIND, "trim_black", x, y, zh, P, 0.26, 0.24, 0.85, hd)
+    zh = z + 2.15                                       # foot of the housing
     c = np.array([x, y])
-    for s in (-1, 1):                                   # faces up and down the road
+    for s in (-1, 1):                                   # one head facing each way along the road
         o = t * s
         n = np.array([-o[1], o[0]])
-        mid = c + o * 0.12
-        rect(lay, "trim_black", c, mid - n * 0.3, mid + n * 0.3, zh - 0.15, zh + 1.0, o, P, 0.01)
-        for a, b in ((-0.3, -0.26), (0.26, 0.3)):
-            rect(lay, "frame_white", c, mid + n * a, mid + n * b, zh - 0.15, zh + 1.0, o, P, 0.02)
-        for k, lamp in enumerate(("lamp_green", "lamp_amber", "lamp_red")):
-            zc = zh + 0.15 + k * 0.27
-            rect(lay, lamp, c, mid - n * 0.09, mid + n * 0.09, zc - 0.09, zc + 0.09, o, P, 0.03)
-            q = mid + o * 0.09
-            _abox(lay, KIND, "trim_black", q[0], q[1], zc + 0.1, P, 0.16, 0.22, 0.03, hd)   # hood
+        q = c + o * 0.20                                # housing centre: in front of the pole on a bracket
+        _abox(lay, KIND, "steel_grey", (c + o * 0.06)[0], (c + o * 0.06)[1], zh + 0.40, P, 0.10, 0.05, 0.12, hd)
+        _abox(lay, KIND, "trim_black", q[0], q[1], zh, P, 0.22, 0.32, 0.96, hd)
+        face = q + o * 0.11                             # front of the housing
+        # backboard just behind the front face, white border on all four sides
+        bb = q - o * 0.115                             # backboard behind the housing
+        rect(lay, "trim_black", c, bb - n * 0.30, bb + n * 0.30, zh - 0.12, zh + 1.08, o, P, 0.0)
+        rect(lay, "trim_black", c, bb + n * 0.30, bb - n * 0.30, zh - 0.12, zh + 1.08, -o, P, 0.0)
+        for a, b, z0, z1 in ((-0.30, -0.255, zh - 0.12, zh + 1.08), (0.255, 0.30, zh - 0.12, zh + 1.08),
+                             (-0.30, 0.30, zh - 0.12, zh - 0.075), (-0.30, 0.30, zh + 1.035, zh + 1.08)):
+            rect(lay, "frame_white", c, bb + n * a, bb + n * b, z0, z1, o, P, 0.004)
+        for k, (col, on) in enumerate((("green", "lamp_green"), ("amber", "lamp_amber"), ("red", "lamp_red"))):
+            zc = zh + 0.18 + k * 0.30
+            _disc(lay, on if lit == col else f"lens_{col}_off", face + o * 0.004, o, n, zc, 0.10, P)
+            _visor(lay, face, o, n, zc, 0.115, 0.20, P)
 
 
 def bus_shelter(lay, x, y, z, t, f, P, h=2.5, w=3.0, d=1.3, look="metal_green"):

@@ -194,6 +194,20 @@ def blend(mat, node):
         print(f"TEX {mat.name}: BLEND NOT SET, the sheet will be opaque. Related properties: {seen}")
 
 
+def animate(node, anim, name):
+    """Texture animation on an image node (Studio-397 add-on): type Texture, sub-type Cycle, the frame count
+    and frequency from materials.json `anim` (pipeline/flags.py). The frames are <base>00.dds .. <base>NN.dds
+    beside the first; the game is expected to load them by number (rFactor convention; NOT yet seen in rF2)."""
+    try:
+        node.Animation = "2"
+        node.Animation_Sub_Type = "1"
+        node.Animation_Frame_Count = int(anim["frames"])
+        node.Animation_Frequency = float(anim.get("fps", 12.0))
+        print(f"ANIM {name}: {int(anim['frames'])} frames at {float(anim.get('fps', 12.0))}")
+    except Exception as ex:                       # add-on without the properties: the flag stays still
+        print(f"ANIM NOT SET {name}: {ex}")
+
+
 def read_manifest(build, maps):
     """materials.json from pipeline/textures.py, with its DDS files copied into MAPs."""
     tex = os.path.join(build, "textures")
@@ -228,6 +242,8 @@ def material_for(name, tmpl, kd, maps, cache, man=None, shaders=None):
             node.image = img
             if e.get("kind") == "cutout" and slot == "sBase":
                 cut_out(mat, node, int(e.get("alpha_ref", 191)))
+                if e.get("anim"):
+                    animate(node, e["anim"], name)
             elif e.get("kind") == "blend" and slot == "sBase":
                 linear_filter(node)
                 blend(mat, node)

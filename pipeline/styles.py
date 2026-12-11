@@ -51,6 +51,7 @@ ATLAS = {
         # street furniture (pipeline/street_furniture.py)
         ("lamp_red", (0.85, 0.08, 0.06)), ("lamp_amber", (0.95, 0.55, 0.05)), ("lamp_green", (0.10, 0.75, 0.35)),
         ("post_red", (0.78, 0.06, 0.06)),
+        ("lens_red_off", (0.24, 0.05, 0.05)), ("lens_amber_off", (0.27, 0.16, 0.04)), ("lens_green_off", (0.04, 0.17, 0.10)),
         # landmark paint seen in photos (Halfway House salmon-pink render)
         ("render_salmon", (0.86, 0.58, 0.50)),
     ],

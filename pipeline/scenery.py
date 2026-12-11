@@ -16,7 +16,7 @@ scn_scenery.txt (SCN instances) and placements.csv (every point object by statio
 Data source attribution: (c) OpenStreetMap contributors (ODbL), Overture Maps Foundation; ESA WorldCover (CC BY 4.0).
 """
 from __future__ import annotations
-import csv, math
+import csv, math, re
 import yaml
 from pathlib import Path
 import numpy as np
@@ -100,6 +100,8 @@ SURVEY_EDGE = {"stone_wall": ("stone_wall", (0.8, 1.2, 1.8), 0.5), "rendered_wal
                "railings": ("metal", (0.9, 1.1, 1.4), 0.06), "armco": ("metal", (0.7, 0.75, 0.8), 0.08),
                "rock_cutting": ("rock", (1.5, 3.0, 5.0), 1.5),
                "open_grass": None, "open_moor": None, "pavement_only": None, "trees_no_boundary": None}
+OPENING_M = {"drive": 4.0, "field_gate": 4.0, "junction_lane": 7.0, "junction_road": 10.0, "car_park": 8.0,
+             "layby": 15.0, "forecourt": 12.0}   # gap cut in a film edge at a film opening (ESTIMATED widths)
 SURVEY_SETBACK = {"0": 0.2, "1": 1.0, "2": 2.0, "3-5": 4.0, "5+": 6.0}
 
 BARE_STRAW = [False]          # set from scenery.bare_straw
@@ -749,6 +751,10 @@ class Scenery:
                         continue
                     poly = shapely.simplify(cut, 0.05)
                     trimmed += 1
+                if self.in_pit_strip(surface, ext).any():
+                    dropped += 1                    # the pit strip and garages stay clear (review-v16j: one stood on it)
+                    self.stats["buildings_off_pit_strip"] = self.stats.get("buildings_off_pit_strip", 0) + 1
+                    continue
                 lm = self.landmarks.for_building(idx)
                 far_b = float(edge_dist(ext[:, 0], ext[:, 1]).min()) > self.c.get("building_collide_within_m", 8.0)
                 lay.kind_map = {"Buildings": "BldBack"} if far_b else {}
@@ -1857,9 +1863,22 @@ class Scenery:
         rank = {("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3,
                 ("video_harrison", "med"): 2, ("video_2023", "low"): 1}
         best = {}
-        for r in csv.DictReader(path.open(encoding="utf-8")):
+        gaps = {"L": [], "R": []}          # openings the film saw (drives, gates, lanes, lay-bys), same frame as the edges
+        rows_ = list(csv.DictReader(path.open(encoding="utf-8")))
+        for r in rows_:
+            if r["kind"] == "opening" and rank.get((r["film"], r["confidence"]), 0) >= 2 and r["value"] in OPENING_M:
+                a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
+                half = max(OPENING_M[r["value"]], b - a) / 2
+                for side in ("L", "R") if r["side"] == "B" else (r["side"],):
+                    gaps.setdefault(side, []).append(((a + b) / 2 - half, (a + b) / 2 + half))
+        for r in rows_:
             if r["kind"] != "edge" or r["value"] not in SURVEY_EDGE:
                 continue
+            if SURVEY_EDGE[r["value"]] is None and r["value"] in ("open_grass", "open_moor", "open_verge") and \
+                    re.search(r"(wire|post)[- ]?(and[- ]wire )?fenc|fence (behind|beyond)|fenced", r.get("notes", ""), re.I) and \
+                    not re.search(r"\bno fenc", r.get("notes", ""), re.I):
+                r = {**r, "value": "fence_post_wire", "setback": r["setback"] if r["setback"] in ("2", "3-5", "5+") else "3-5"}
+                self.stats["survey_fence_from_notes"] = self.stats.get("survey_fence_from_notes", 0) + 1
             q = rank.get((r["film"], r["confidence"]), 0)
             if not q:
                 continue
@@ -1871,6 +1890,9 @@ class Scenery:
         step = float(np.median(np.diff(self.st)))
         every = max(1, int(round(2.0 / step)))
         cell = (st0 // 10).astype(int)
+        gone = [(float(a_), float(b_)) for a_, b_, *_ in (self.c.get("fences_removed") or [])]
+        removed_within = float(self.c.get("fences_removed_within_m", 4.0))
+        btree = shapely.STRtree([g for _, g in self.buildings]) if self.buildings else None
         drawn = {"L": 0.0, "R": 0.0}
         opened = {"L": 0.0, "R": 0.0}
         for col, side, sg in ((0, "L", 1.0), (1, "R", -1.0)):
@@ -1881,13 +1903,17 @@ class Scenery:
             known = val != ""
             self.surveyed[:, col] = known & np.array([SURVEY_EDGE.get(v) is None for v in val])
             opened[side] = float(self.surveyed[:, col].sum() * step)
-            ok = known & ~self.pit_rows & ~jm[:, col] & ~self.lined[:, col] & ~self.surveyed[:, col]
+            gap = np.zeros(len(st0), bool)
+            for a_, b_ in gaps.get(side, []):
+                gap |= (st0 >= a_) & (st0 <= b_)
+            ok = known & ~self.pit_rows & ~jm[:, col] & ~self.lined[:, col] & ~self.surveyed[:, col] & ~gap
             want = known & ~self.surveyed[:, col]
             self.stats.setdefault("survey_blocked_km", {})[side] = {
                 "wanted": round(float(want.sum()) * step / 1000, 1),
                 "pit": round(float((want & self.pit_rows).sum()) * step / 1000, 1),
                 "mouth": round(float((want & jm[:, col]).sum()) * step / 1000, 1),
-                "lined": round(float((want & self.lined[:, col]).sum()) * step / 1000, 1)}
+                "lined": round(float((want & self.lined[:, col]).sum()) * step / 1000, 1),
+                "opening": round(float((want & gap).sum()) * step / 1000, 1)}
             # one run per stretch of the same edge, height class and setback
             key = np.array([f"{v}|{h}|{b}" for v, h, b in zip(val, hcl, sbk)], dtype=object)
             brk = np.r_[True, key[1:] != key[:-1]]
@@ -1900,11 +1926,31 @@ class Scenery:
                     mat, hs, w = SURVEY_EDGE[val[sub[0]]]
                     h = hs[{"low": 0, "mid": 1, "high": 2}.get(hcl[sub[0]], 1)]
                     back = SURVEY_SETBACK.get(sbk[sub[0]], 1.0)
+                    if mat == "fence_wire" and back <= removed_within and \
+                            any(a_ <= float(self.st[sub[len(sub) // 2]]) <= b_ for a_, b_ in gone):
+                        continue                    # Mountain Mile: the roadside fence went in 2023 (2025 film)
                     k = sub[::every] if len(sub) > 2 * every else sub[[0, -1]]
-                    o = self.half[k] + back + w / 2
+                    # the foot clear of the road edge (a hedge on a bank is drawn on a wider bank: review-v16j,
+                    # 5.5 km of bank foot was 0.1 m inside the edge), and behind a pavement where there is one
+                    foot = max(w + 0.6, 1.4) if mat == "hedge" else w
+                    back = np.maximum(max(back, 0.15), np.where(self.pav[k, col], self.c["pavement_width_m"] + 0.15, 0.0))
+                    o = self.half[k] + back + foot / 2
                     d = np.c_[self.pe[k] + sg * self.le[k] * o, self.pn[k] + sg * self.ln[k] * o]
-                    for p0 in range(0, len(d) - 1, 100):
-                        self._wall(lay, d[p0:p0 + 101], h, w, mat, surface, P)
+                    if btree is not None:           # not through or behind a building nearer the road
+                        e0 = np.c_[self.pe[k] + sg * self.le[k] * self.half[k], self.pn[k] + sg * self.ln[k] * self.half[k]]
+                        hit = btree.query(shapely.linestrings(np.stack([e0, d], axis=1)), predicate="intersects")[0]
+                        clear_ = np.ones(len(k), bool)
+                        clear_[np.unique(hit)] = False
+                        self.stats["survey_behind_building_m"] = self.stats.get("survey_behind_building_m", 0) + \
+                            int((~clear_).sum() * every * step)
+                    else:
+                        clear_ = np.ones(len(k), bool)
+                    for run_ in _runs(clear_):
+                        if len(run_) < 2:
+                            continue
+                        dd = d[run_]
+                        for p0 in range(0, len(dd) - 1, 100):
+                            self._wall(lay, dd[p0:p0 + 101], h, w, mat, surface, P)
                     self.lined[sub, col] = True
                     drawn[side] += len(sub) * step
         self.stats["survey_edges_km"] = {s_: round(v / 1000, 1) for s_, v in drawn.items()}
