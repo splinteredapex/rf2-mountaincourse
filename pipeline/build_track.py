@@ -279,7 +279,30 @@ def resample(s, e, n, s0, s1, step, tolerance, min_radius=None):
     return target, pe, pn, de / norm, dn / norm
 
 
-def resample_closed(s, e, n, step, tolerance, min_radius=None, pad_m=600.0):
+def smooth_kinks(fine, fe, fn, kinks, L=None):
+    """Local smoothing of the line at listed map stations (road.smooth_kinks: [station_m, sigma_m, half_m]):
+    a sharp heading change over a few metres inside a gentle bend (map vertices) is spread over the bend.
+    Weighted in with a smoothstep over half_m either side, so the rest of the road is untouched."""
+    if not kinks:
+        return fe, fn
+    spacing = float(fine[1] - fine[0])
+    fe, fn = fe.copy(), fn.copy()
+    for st_k, sig, half in kinks:
+        for rep in ((-L, 0.0, L) if L else (0.0,)):          # the padded lap repeats either side
+            c = float(st_k) + rep
+            d = np.abs(fine - c)
+            if d.min() > half:
+                continue
+            w = smoothstep(1.0 - d / half)                    # 1 at the kink, 0 at half_m
+            sel = d < half + 4 * sig
+            ge = gaussian_filter1d(fe[sel], sig / spacing, mode="nearest")
+            gn = gaussian_filter1d(fn[sel], sig / spacing, mode="nearest")
+            fe[sel] = fe[sel] * (1 - w[sel]) + ge * w[sel]
+            fn[sel] = fn[sel] * (1 - w[sel]) + gn * w[sel]
+    return fe, fn
+
+
+def resample_closed(s, e, n, step, tolerance, min_radius=None, pad_m=600.0, kinks=None):
     """A closed lap. The map polyline (last point = first point) is wrapped, splined and resampled so the
     lap divides into a whole number of rows. `pad` extra rows are returned before the start and after the
     end (the same road again), so every filter downstream sees the lap as continuous; the caller drops
@@ -295,6 +318,7 @@ def resample_closed(s, e, n, step, tolerance, min_radius=None, pad_m=600.0):
     tck, _ = splprep([ee, nn], u=ss, s=len(ss) * tolerance**2, k=3)
     fine = np.arange(ss[0], ss[-1], 0.25)
     fe, fn = (np.asarray(v) for v in splev(fine, tck))
+    fe, fn = smooth_kinks(fine, fe, fn, kinks, L)
     if min_radius:
         fe, fn = ease_corners(fe, fn, min_radius)
     # The smoothed line does not quite meet itself after one lap (it is not a periodic fit). Over the
@@ -561,7 +585,8 @@ def build(section_name: str, config=None):
     closed = bool(sec.get("closed", False))    # the whole course as one loop
     if closed:
         st, s_map, pe, pn, te, tn, pad, lap = resample_closed(
-            s_all, e_all, n_all, road["station_step_m"], road["centreline_tolerance_m"], road.get("min_radius_m"))
+            s_all, e_all, n_all, road["station_step_m"], road["centreline_tolerance_m"], road.get("min_radius_m"),
+            kinks=road.get("smooth_kinks"))
         s0, s1 = 0.0, lap
         s_map = s_map % s_all[-1]
     else:

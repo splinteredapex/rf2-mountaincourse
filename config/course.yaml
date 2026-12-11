@@ -73,6 +73,16 @@ road:
     - [9000, 22500, 6.7, "Greeba to Kirk Michael, open A3: 2023 film median 0.6 m under 7.3; 2016 film 6.3-6.8 m"]
     - [41000, 56800, 6.6, "Mountain, Ramsey to below the Creg: 2016 film median 6.5 m, 2023 film about 6.7 m of tarmac"]
   width_blend_m: 60
+  # Kinks in the traced line (heading turns sharply over about 10 m inside a gentle bend), smoothed (Chris, 11 Dec):
+  # [map station, sigma_m, half_m]. Found by the 5 m against 25 m radius check; Kerrowmoar is the clearest (31 m
+  # radius inside a 71 m bend, where the 2016 car is flat at 109+ mph, docs/film-2016-higgins.md).
+  smooth_kinks:
+    - [9313, 12, 60]
+    - [20910, 12, 60]
+    - [27494, 10, 50]       # Ballaugh Bridge approach: may be partly real, so a lighter touch
+    - [33029, 15, 70]       # Kerrowmoar
+    - [38569, 12, 60]
+    - [51769, 12, 60]       # the kink before Windy Corner
   max_width_sd_m: 0.5          # ignore measured widths (data/road_width.csv) less certain than this
   width_average_m: 120         # measured widths are averaged with neighbours within about this distance
   width_fade_m: 300            # a measured width eases back to the class width over this distance
