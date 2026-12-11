@@ -52,7 +52,7 @@ surfaces:
     set: {Dry: 0.92, Wet: 0.55}
   paint_green:                # coloured cycle-lane surfacing: a gritted coating, grips like the road
     stock: road
-    materials: [line_green]
+    materials: [line_green, line_buff]
     set: {Dry: 1.0, Wet: 0.78}
   kerb:                       # stone kerb face and top
     stock: pcrb

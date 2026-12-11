@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import csv
 import math
+import re
 from pathlib import Path
 
 import numpy as np
@@ -43,7 +44,53 @@ DEFAULTS = dict(
 CENTRE = {"centre_lane_dashes": "lane", "centre_warning_dashes": "warning", "centre_double_solid": "double",
           "centre_double_white": "double", "centre_solid_broken": "solid_broken", "no_centre_line": "none",
           "hatched_centre": "hatch", "roundabout_approach": "warning",
-          "hatching_turn_lane": "hatch"}
+          "hatching_turn_lane": "hatch",
+          # from the paint survey (data/road_paint_survey.csv): as seen, no bend rule
+          "survey_lane": "lane!", "survey_warning": "warning!", "centre_broken_solid": "broken_solid"}
+
+
+def survey_marking(r):
+    """A paint-survey row (docs/paint-survey.md) in the vocabulary of data/road_markings.csv, or None.
+    'unclear' rows give way to the older data; a low-confidence 'none' does not clear a line."""
+    k, v, conf = r["kind"], r["value"], r.get("confidence", "")
+    low = conf == "low"
+    if v in ("unclear", "worn", ""):
+        return None
+    if k == "centre":
+        return {"lane_dashes": "centre_lane_dashes" if low else "survey_lane",
+                "lane_line": "survey_lane",
+                "warning_dashes": "centre_warning_dashes" if low else "survey_warning",
+                "double_solid": "centre_double_solid", "solid_L_broken_R": "centre_solid_broken",
+                "broken_L_solid_R": "centre_broken_solid", "hatch": "hatched_centre",
+                "none": None if low else "no_centre_line"}.get(v)
+    if k == "edge":
+        return {"solid": "edge_line_solid", "broken": "edge_line_broken",
+                "none": None if low else "edge_line_none"}.get(v)
+    if k == "yellow":
+        return {"single": "yellow_line", "double": "double_yellow", "none": None if low else "yellow_none"}.get(v)
+    if k == "race" and v == "painted_kerb":
+        return "painted_kerb_black_white"
+    if k == "crossing":
+        return {"zebra": "zebra_zigzag", "signal_stop_line": "signal_stop_line", "pelican_zigzag": "pelican_zigzag"}.get(v)
+    if k == "hatch" and r["side"] == "C" and v in ("ghost_island", "chevron", "keep_clear_hatch"):
+        return "hatched_centre"
+    if k == "box" and v == "yellow_box":
+        return "yellow_box_hatch"
+    if k == "arrow":
+        return "deflection_arrow_large" if v == "deflection" else "road_arrow"
+    if k == "give_way":
+        if r["side"] == "C":
+            return {"give_way_line": "give_way_course", "stop_line": "stop_course"}.get(v)
+        return {"give_way_line": "side_give_way", "stop_line": "side_stop", "none": None if low else "side_no_line"}.get(v)
+    if k == "word":
+        return "word"
+    if k == "surface" and v == "green":                 # Ramsey: the green cycle lane (films)
+        return "cycle_lane_green"
+    if k == "surface" and v in ("red", "buff"):
+        return "surface_" + v
+    if k == "bay" and v == "bus_stop":
+        return "bus_stop_bay"
+    return None
 GIVE_WAY_CLASSES = ("motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential")
 
 # strokes on a unit square: x to the driver's right, y away from the driver
@@ -62,6 +109,15 @@ FONT = {
     "9": [[(1, 0.5), (0, 0.5), (0, 1), (1, 1), (1, 0), (0, 0)]],
     "L": [[(0, 1), (0, 0), (1, 0)]],
     "W": [[(0, 1), (0.25, 0), (0.5, 0.6), (0.75, 0), (1, 1)]],
+    "T": [[(0, 1), (1, 1)], [(0.5, 1), (0.5, 0)]],
+    "P": [[(0, 0), (0, 1), (1, 1), (1, 0.5), (0, 0.5)]],
+    "B": [[(0, 0), (0, 1), (0.8, 1), (0.8, 0.5), (0, 0.5)], [(0.8, 0.5), (1, 0.5), (1, 0), (0, 0)]],
+    "U": [[(0, 1), (0, 0), (1, 0), (1, 1)]],
+    "E": [[(1, 1), (0, 1), (0, 0), (1, 0)], [(0, 0.5), (0.8, 0.5)]],
+    "K": [[(0, 1), (0, 0)], [(1, 1), (0, 0.5), (1, 0)]],
+    "C": [[(1, 1), (0, 1), (0, 0), (1, 0)]],
+    "A": [[(0, 0), (0.5, 1), (1, 0)], [(0.25, 0.5), (0.75, 0.5)]],
+    "R": [[(0, 0), (0, 1), (1, 1), (1, 0.5), (0, 0.5), (1, 0)]],
 }
 
 
@@ -227,16 +283,37 @@ class Paint:
             self.stroke("line_white", a, b, 0.12, tf)
 
     # ------------------------------------------------------------------ data
+    # older film-log items the paint survey logs one by one: drawn from the survey alone once it is there
+    SURVEYED_ITEMS = ("deflection_arrow_large", "road_arrow", "yellow_box_hatch", "zebra_zigzag", "cycle_lane_green")
+
     def rows(self):
-        path = getattr(self.sc, "work", self.sc.root) / "data/road_markings.csv"
-        if not path.exists():
-            return []
+        """Paint rows: data/road_markings.csv (film log by stretch, 150-300 m) first, then the continuous
+        paint survey data/road_paint_survey.csv (docs/paint-survey.md), which wins wherever it saw the paint.
+        Within each source, long stretches first, so a specific row wins."""
+        root = getattr(self.sc, "work", self.sc.root)
+        path, spath = root / "data/road_markings.csv", root / "data/road_paint_survey.csv"
+        src = []
+        survey = self.c.get("use_paint_survey", True) and spath.exists()
+        self.survey = survey
+        if path.exists():
+            for r in csv.DictReader(path.open(encoding="utf-8")):
+                if not (survey and r["marking"] in self.SURVEYED_ITEMS):
+                    r["_src"] = 0
+                    src.append(r)
+        if survey:
+            for r in csv.DictReader(spath.open(encoding="utf-8")):
+                mk = survey_marking(r)
+                if mk:
+                    r["marking"], r["_src"] = mk, 1
+                    src.append(r)
         s_map = getattr(self.sc, "s_map", None)
         s_map = self.sc.st if s_map is None else s_map
         to_new = getattr(self.sc, "to_new", None)
         out = []
-        for r in csv.DictReader(path.open()):
+        for r in src:
             a, b = float(r["station_from_m"]), float(r["station_to_m"])
+            if r["_src"] and b - a < self.step:          # a point item: one row of mesh at least
+                b = a + self.step
             length = b - a
             if to_new is not None:
                 a, b = float(to_new(np.array([a]))[0]), float(to_new(np.array([b]))[0])
@@ -245,7 +322,7 @@ class Paint:
             on = (s_map >= a) & (s_map <= b) if b >= a else (s_map >= a) | (s_map <= b)
             if on.any():
                 out.append((length, r, on))
-        return sorted(out, key=lambda x: -x[0])          # long stretches first, so a specific row wins
+        return sorted(out, key=lambda x: (x[1]["_src"], -x[0]))
 
     def log_stations(self, feature):
         """Stations (on this build's map line) of one-off rows of a feature in the roadside log."""
@@ -309,19 +386,25 @@ class Paint:
 
         # ---- centre line type per row
         ctype = np.where(r_ahead < c["bend_radius_m"], "warning", "lane").astype(object)
+        csrc = np.zeros(n, int)                            # 0 rule, 1 film log, 2 paint survey
         for length, r, on in rows:
             t = CENTRE.get(r["marking"])
             if not t or length > 50000:
                 continue
-            if t == "lane":
+            csrc[on] = 2 if r["_src"] else 1
+            if t.endswith("!"):
+                ctype[on] = t[:-1]
+            elif t == "lane":
                 ctype[on] = np.where(r_ahead[on] < c["lane_bend_radius_m"], "warning", "lane")
             elif t == "warning":
                 ctype[on] = np.where(r_ahead[on] < c["bend_radius_m"], "warning", "lane")
             else:
                 ctype[on] = t
         km = lambda mask: round(float(mask.sum()) * step / 1000, 2)  # noqa: E731
-        for t in ("lane", "warning", "double", "solid_broken", "hatch", "none"):
+        for t in ("lane", "warning", "double", "solid_broken", "broken_solid", "hatch", "none"):
             self.stats[f"centre_{t}_km"] = km(ctype == t)
+        for k_, name in enumerate(("rule", "film_log", "survey")):
+            self.stats[f"centre_from_{name}_pct"] = round(100.0 * float((csrc == k_).mean()), 1)
 
         def module(k, kind):
             low = slow_zone[k]
@@ -336,15 +419,19 @@ class Paint:
             a, b = run[0], run[-1] + 1
             self.band("line_white", a, b, 0.0875, 0.0875 + W)
             self.band("line_white", a, b, -0.0875 - W, -0.0875)
-            if c["deflection_arrows_by_rule"] and (b - a) * step >= 150:
+            if c["deflection_arrows_by_rule"] and not self.survey and (b - a) * step >= 150:   # the survey logs them
                 for back in (25.0, 70.0):                   # diagram 1014, in the lane that must move back
                     self.arrow(a - back / step, -0.9, 6.0, +1, bend=0.9)
                     self.arrow(b + back / step, 0.9, 6.0, -1, bend=0.9)
                     self.log += [("deflection_arrow", a - back / step, "rule"), ("deflection_arrow", b + back / step, "rule")]
-        for run in _runs(ctype == "solid_broken"):         # which side is solid was not resolved: left taken
+        for run in _runs(ctype == "solid_broken"):         # solid on the rider's left (film log rows: side not seen)
             a, b = run[0], run[-1] + 1
             self.band("line_white", a, b, 0.0875, 0.0875 + W)
             self.dashes("line_white", a, b, -0.0875 - W, -0.0875, 1.0, 5.0)
+        for run in _runs(ctype == "broken_solid"):         # solid on the rider's right (paint survey)
+            a, b = run[0], run[-1] + 1
+            self.band("line_white", a, b, -0.0875 - W, -0.0875)
+            self.dashes("line_white", a, b, 0.0875, 0.0875 + W, 1.0, 5.0)
         for run in _runs(ctype == "hatch"):                # diagram 1040: tapering hatched centre
             a, b = run[0], run[-1] + 1
             taper = min(25.0, (b - a) * step / 3) / step
@@ -368,13 +455,26 @@ class Paint:
         yellow = np.zeros((n, 2), int)
         kerb = np.full((n, 2), "", dtype=object)
         bend = r_ahead < 250
+        esrc = np.zeros((n, 2), int)                      # 0 rule / none, 1 film log, 2 paint survey
         for length, r, on in rows:
             mk, cols = r["marking"], [k for k, s_ in enumerate("LR") if r["side"] in ("B", s_)]
             for col in cols:
+                if mk.startswith("edge_line_") and length <= 20000:
+                    esrc[on, col] = 2 if r["_src"] else 1
                 if mk == "edge_line_solid":
                     edge[on, col] = "solid"
                 elif mk == "edge_line_broken":
                     edge[on, col] = "broken"
+                elif mk == "edge_line_none":
+                    edge[on, col] = ""
+                elif mk == "yellow_none":
+                    yellow[on, col] = 0
+                elif mk in ("surface_red", "surface_buff"):    # coloured surfacing over one lane (B: both)
+                    sgn = 1.0 if col == 0 else -1.0
+                    for run in _runs(on):
+                        self.band("line_" + mk[8:], run[0], run[-1] + 1,
+                                  *sorted_pair(lambda f, s=sgn: s * 0.1, lambda f, s=sgn: s * (self.half(f) - 0.1), sgn))
+                    self.stats["coloured_surface_m"] = self.stats.get("coloured_surface_m", 0) + float(on.sum() * step)
                 elif mk == "edge_line_intermittent" and length < 20000:   # runs at bends only
                     edge[on & bend, col] = "solid"
                 elif mk == "double_yellow":
@@ -401,18 +501,26 @@ class Paint:
             def at(d0, d1, sgn=sgn):
                 """Offsets d0..d1 metres inside the road edge on this side."""
                 return sorted_pair(lambda f: sgn * (self.half(f) - d1), lambda f: sgn * (self.half(f) - d0), sgn)
-            for run in _runs((edge[:, col] == "solid") & free):
+            # where the survey saw the edge line, it runs on past drives and tracks (films): a solid line stops
+            # only at a public road's mouth, and a broken line (diagram 1010, drawn across mouths and laybys)
+            # does not stop; elsewhere every mapped mouth cuts it, as before
+            seen_e = esrc[:, col] == 2
+            pub = mouth_gw[:, col] | (sc.pit_rows if col == pit_side else False)
+            free_s = np.where(seen_e, ~pub, free)
+            free_b = np.where(seen_e, True, free)
+            for run in _runs((edge[:, col] == "solid") & free_s):
                 self.band("line_white", run[0], run[-1] + 1, *at(ins, ins + W))
-            for run in _runs((edge[:, col] == "broken") & free):            # diagram 1010
+            for run in _runs((edge[:, col] == "broken") & free_b):            # diagram 1010
                 self.dashes("line_white", run[0], run[-1] + 1, *at(ins, ins + W), 1.0, 1.0)
-            self.stats["edge_solid_km"] = self.stats.get("edge_solid_km", 0) + km((edge[:, col] == "solid") & free)
-            self.stats["edge_broken_km"] = self.stats.get("edge_broken_km", 0) + km((edge[:, col] == "broken") & free)
+            self.stats["edge_solid_km"] = self.stats.get("edge_solid_km", 0) + km((edge[:, col] == "solid") & free_s)
+            self.stats["edge_broken_km"] = self.stats.get("edge_broken_km", 0) + km((edge[:, col] == "broken") & free_b)
             yi = c["yellow_inset_m"]
-            for run in _runs((yellow[:, col] >= 1) & free):                 # diagrams 1017 / 1018.1, 75 mm lines
+            free_y = ~pub if self.survey else free                          # yellows run across drives (films)
+            for run in _runs((yellow[:, col] >= 1) & free_y):               # diagrams 1017 / 1018.1, 75 mm lines
                 self.band("line_yellow", run[0], run[-1] + 1, *at(yi, yi + 0.075))
-            for run in _runs((yellow[:, col] == 2) & free):
+            for run in _runs((yellow[:, col] == 2) & free_y):
                 self.band("line_yellow", run[0], run[-1] + 1, *at(yi + 0.15, yi + 0.225))
-            self.stats["yellow_km"] = self.stats.get("yellow_km", 0) + km((yellow[:, col] >= 1) & free)
+            self.stats["yellow_km"] = self.stats.get("yellow_km", 0) + km((yellow[:, col] >= 1) & free_y)
             for run in _runs((kerb[:, col] == "w") & free):
                 self.band("line_white", run[0], run[-1] + 1, *at(0.0, 0.15))
             for code, dark in (("bw", "line_black"), ("rw", "line_red")):     # 1 m blocks
@@ -422,27 +530,103 @@ class Paint:
                         self.band("line_white" if block else dark, f, f + 1, *at(0.0, 0.15))
             self.stats["kerb_paint_m"] = self.stats.get("kerb_paint_m", 0) + float((kerb[:, col] != "").sum() * step)
             # side-road mouths: the give-way line (diagram 1003) where a public road joins, by rule
+            # the paint survey: a mouth seen with a give-way or stop line, or seen with none (med/high confidence)
+            seen = {m_: [float(np.where(on)[0].mean()) for _, r, on in rows if r["marking"] == m_ and r["side"] == "LR"[col]]
+                    for m_ in ("side_give_way", "side_stop", "side_no_line")}
+            near = lambda f, lst: any(abs(f - g) * step <= 25 for g in lst)      # noqa: E731
             if c["give_way_at_side_roads"]:
                 gw = mouth_gw[:, col].copy()
                 if col == pit_side:
                     gw &= ~sc.pit_rows
+                spans = []
                 for run in _runs(gw):
                     if len(run) * step < 4:
                         continue
                     a, b = run[0] + 3 / step, run[-1] + 1 - 3 / step     # the mask is wider than the mouth
                     if b - a < 3 / step:
                         continue
-                    self.dashes("line_white", a, b, *at(0.0, 0.2), 0.6, 0.3, phase=a)
-                    self.dashes("line_white", a, b, *at(0.5, 0.7), 0.6, 0.3, phase=a)
+                    mid = (a + b) / 2
+                    if near(mid, seen["side_no_line"]) and not near(mid, seen["side_give_way"] + seen["side_stop"]):
+                        self.stats["side_road_give_ways_removed_seen"] = self.stats.get("side_road_give_ways_removed_seen", 0) + 1
+                        continue
+                    spans.append((a, b, "survey" if near(mid, seen["side_give_way"] + seen["side_stop"]) else "rule"))
+                for g in seen["side_give_way"] + seen["side_stop"]:   # seen where the map has no public road
+                    if not any(a - 25 / step <= g <= b + 25 / step for a, b, _ in spans):
+                        spans.append((g - 3.5 / step, g + 3.5 / step, "survey"))
+                for a, b, basis in spans:
+                    mid = (a + b) / 2
+                    if near(mid, seen["side_stop"]):                   # diagram 1002.1: one 300 mm solid line
+                        self.band("line_white", a, b, *at(0.0, 0.3))
+                        self.log.append(("stop_line_side_road", mid, "seen"))
+                    else:
+                        self.dashes("line_white", a, b, *at(0.0, 0.2), 0.6, 0.3, phase=a)
+                        self.dashes("line_white", a, b, *at(0.5, 0.7), 0.6, 0.3, phase=a)
                     self.stats["side_road_give_ways"] = self.stats.get("side_road_give_ways", 0) + 1
+                    if basis == "survey":
+                        self.stats["side_road_give_ways_seen"] = self.stats.get("side_road_give_ways_seen", 0) + 1
+            for k_, name in enumerate(("rule", "film_log", "survey")):
+                self.stats[f"edge_from_{name}_pct"] = round(self.stats.get(f"edge_from_{name}_pct", 0)
+                                                           + 50.0 * float((esrc[:, col] == k_).mean()), 1)
 
         # ---- single items from the films
         for length, r, on in rows:
             mk = r["marking"]
             mid = float(np.where(on)[0].mean())
-            if mk in ("deflection_arrow_large", "road_arrow"):
+            src = "seen (paint survey)" if r["_src"] else "seen"
+            if mk == "road_arrow" and r["_src"]:            # lane arrow: in the lane of the side it was seen on
+                d_ = -1 if r["side"] == "R" else +1          # right-hand lane: for oncoming traffic
+                self.arrow(mid - d_ * 2.25 / step, d_ * self.half(mid) / 2, 4.5, d_)
+                self.log.append((mk, mid, src))
+            elif mk in ("deflection_arrow_large", "road_arrow"):
                 self.arrow(mid, -0.9, 6.0 if mk == "deflection_arrow_large" else 4.5, +1, bend=0.9)
-                self.log.append((mk, mid, "seen"))
+                self.log.append((mk, mid, src))
+            elif mk in ("give_way_course", "stop_course", "signal_stop_line"):   # across one lane of the course
+                if mk == "signal_stop_line" and r.get("confidence") == "low":
+                    continue
+                f = float(np.where(on)[0][0])
+                notes = r.get("notes") or ""
+                d_ = -1 if re.search(r"opposing|oncoming", notes) else +1      # the lane it stops
+                lo, hi = (0.15, self.half(f) - 0.2) if d_ > 0 else (-self.half(f) + 0.2, -0.15)
+                if mk == "give_way_course":
+                    self.give_way_across(f, lo, hi, d_)
+                else:                                       # diagram 1001 (signals) / 1002.1: 200-300 mm solid
+                    wd = 0.3 if mk == "stop_course" else 0.2
+                    self.band("line_white", f - (wd / step if d_ < 0 else 0), f + (wd / step if d_ > 0 else 0), lo, hi)
+                    if mk == "stop_course" and re.search(r"\bSTOP\b", notes):
+                        self.text("line_white", "STOP", f - d_ * 4.0 / step, (lo + hi) / 2, 0.42, 1.6, d_)
+                self.log.append((mk, f, src))
+            elif mk == "pelican_zigzag":                    # zig-zags (diagram 1001.3) along both edges
+                h = self.half(mid)
+                for sgn in (1.0, -1.0):
+                    for j in range(-4, 4):
+                        o0, o1 = (h - 0.45, h - 0.75) if j % 2 == 0 else (h - 0.75, h - 0.45)
+                        a_, b_ = mid + j * 2.0 / step, mid + (j + 1) * 2.0 / step
+                        self.poly("line_white", [(a_, sgn * o0), (a_, sgn * (o0 - 0.1)), (b_, sgn * (o1 - 0.1)), (b_, sgn * o1)])
+                self.log.append((mk, mid, src))
+            elif mk == "word":                              # carriageway words the survey read (diagram 1024 letters)
+                # only words the survey places in a lane of the course (many are on side roads, off the course)
+                notes = r.get("notes") or ""
+                lane = re.search(r"opposing|oncoming|race-direction lane|in the lane", notes)
+                word = (r.get("value") or "").strip().upper() or (re.match(r"[A-Z]+", notes) or [""])[0]
+                if not lane or not word or len(word) > 6 or any(ch not in FONT for ch in word):
+                    continue
+                d_ = -1 if re.search(r"opposing|oncoming", notes) else +1
+                self.text("line_white", word, mid, d_ * self.half(mid) / 2, 0.42, 1.6, d_)
+                self.log.append((f"word_{word}", mid, src))
+            elif mk == "bus_stop_bay":                      # diagram 1025.1: yellow bay with BUS STOP, 2.7 m wide
+                if r.get("confidence") == "low":
+                    continue
+                f0, f1 = float(np.where(on)[0][0]), float(np.where(on)[0][-1]) + 1
+                if (f1 - f0) * step < 12:
+                    f0, f1 = (f0 + f1) / 2 - 6 / step, (f0 + f1) / 2 + 6 / step
+                sgn = 1.0 if r["side"] == "L" else -1.0
+                hm = self.half((f0 + f1) / 2)
+                self.band("line_yellow", f0, f1, *sorted((sgn * (hm - 2.7), sgn * (hm - 2.6))))
+                for f in (f0, f1 - 0.1 / step):
+                    self.band("line_yellow", f, f + 0.1 / step, *sorted((sgn * (hm - 2.7), sgn * (hm - 0.2))))
+                self.text("line_yellow", "BUS", (f0 + f1) / 2 + 1.2 / step, sgn * (hm - 1.4), 0.3, 1.0, +1 if sgn > 0 else -1)
+                self.text("line_yellow", "STOP", (f0 + f1) / 2 - 1.2 / step, sgn * (hm - 1.4), 0.3, 1.0, +1 if sgn > 0 else -1)
+                self.log.append((mk, (f0 + f1) / 2, src))
             elif mk == "yellow_box_hatch":                 # diagram 1043, on the lane the row names
                 sgn = 1.0 if r["side"] == "L" else -1.0
                 h = self.half(mid)
@@ -472,7 +656,7 @@ class Paint:
                             q = [(a_, sgn * o0), (a_, sgn * (o0 - 0.1)), (b_, sgn * (o1 - 0.1)), (b_, sgn * o1)]
                             self.poly("line_white", q)
                 self.log.append(("zebra_crossing", mid, "seen"))
-            elif mk == "roundabout_approach":              # give-way at the roundabout entry, by rule
+            elif mk == "roundabout_approach" and not self.survey:   # by rule; the survey logs the real ones
                 f = float(np.where(on)[0][0]) + 35 / step
                 if getattr(self, "_quarterbridge", None) is not None:
                     f = self._quarterbridge - 15 / step

@@ -52,7 +52,7 @@ COLOURS = {  # preview colours; real materials and TDF surface types are set in 
     "signal": [0.12, 0.12, 0.12], "post_red": [0.75, 0.10, 0.08], "paint_white": [0.92, 0.92, 0.88],
     "scoreboard": [0.10, 0.25, 0.14], "awning": [0.93, 0.93, 0.95],
     "line_white": [0.93, 0.93, 0.90], "line_yellow": [0.92, 0.76, 0.10], "line_green": [0.16, 0.42, 0.22],
-    "line_black": [0.08, 0.08, 0.08], "barrier_yellow": [0.96, 0.78, 0.05],
+    "line_black": [0.08, 0.08, 0.08], "line_red": [0.69, 0.14, 0.13], "line_buff": [0.69, 0.55, 0.38], "barrier_yellow": [0.96, 0.78, 0.05],
 }
 
 # ground material from map classes; later layers override earlier ones

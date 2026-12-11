@@ -145,6 +145,7 @@ materials:
   line_green:      {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 16, var: 0.08, hue: 0.02}, colour: [70, 120, 70], spec: [0.15, 14]}  # coloured cycle-lane surfacing
   line_black:      {shader: two_stage, detail: paint, macro: {gen: ground, tile_m: 16, var: 0.06, hue: 0.0}, colour: [52, 52, 52], reflect: 0.04, spec: [0.3, 24]}
   line_red:        {shader: two_stage, detail: paint, macro: {gen: ground, tile_m: 16, var: 0.06, hue: 0.0}, colour: [176, 36, 32], reflect: 0.04, spec: [0.3, 24]}   # red-white kerbs (films)
+  line_buff:       {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 16, var: 0.08, hue: 0.02}, colour: [176, 140, 96], spec: [0.15, 14]}   # buff anti-skid band (Kirk Michael gateway, paint survey)
   paint_white:     {shader: two_stage, detail: paint, macro: {gen: ground, tile_m: 16, var: 0.06, hue: 0.0}, colour: [196, 196, 190], reflect: 0.04, spec: [0.3, 24]}
 
   # ---- ground (hue from Sentinel-2, 16 May 2025)

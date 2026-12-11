@@ -267,7 +267,8 @@ markings:
   low_speed_mph: 40                # at or under this mapped limit the shorter dash lengths apply
   give_way_at_side_roads: true     # rule: double dashed line across the mouth of every public side road
   deflection_arrows_by_rule: true  # rule: two arrows before each double white line, in both directions
-  speed_roundels: true             # rule: a painted roundel where the mapped speed limit changes (none seen in the films)
+  speed_roundels: false            # rule: a painted roundel where the mapped speed limit changes. Off (11 Dec): the paint survey saw none on the course over the whole lap (e.g. 30 signs at Union Mills 3,480 m, bare road)
+  use_paint_survey: true           # data/road_paint_survey.csv (docs/paint-survey.md, every 20 m of the 2023 film) wins over road_markings.csv; it also replaces the rule arrows and roundabout give-ways
   slow: []                         # stations (m) for a painted SLOW; none seen in the films
 
 road_age:

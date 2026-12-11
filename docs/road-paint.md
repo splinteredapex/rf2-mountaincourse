@@ -2,8 +2,11 @@
 
 `pipeline/markings.py` draws the paint; `markings` in `config/track.yaml` holds the settings.
 
-**Where** each marking is comes from `data/road_markings.csv` (98 stretches seen in the onboard films;
-positions good to about 150-300 m) and from the map (side roads, speed limits, crossings).
+**Where** each marking is comes first from the continuous paint survey, `data/road_paint_survey.csv`
+(every 20 m of the 2023 onboard, all colours, `docs/paint-survey.md`; from v16q), then from
+`data/road_markings.csv` (98 stretches seen in the onboard films; positions good to about 150-300 m) and the map
+(side roads, crossings). The survey's findings against the v16p paint: `docs/reviews/road-paint-review.md`.
+Where the survey and this table differ, the survey wins.
 **Sizes** are the UK standard ones (Traffic Signs Regulations and General Directions 2016, Schedule 11):
 no film frame gave a measurable size.
 

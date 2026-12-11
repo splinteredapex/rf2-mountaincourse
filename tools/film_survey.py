@@ -365,9 +365,81 @@ def cmd_coverage(a):
             print(f"{film:15s} {side}: edge surveyed for {100 * cov.mean():4.0f} % of 10 m cells")
 
 
+PAINT_OUT = WORK / "paint_out"
+PAINT_CONT = (("centre", "C"), ("edge", "L"), ("edge", "R"), ("yellow", "L"), ("yellow", "R"))
+
+
+def cmd_paint(a):
+    """Paint survey (docs/paint-survey.md): agents' rows -> data/road_paint_survey.csv.
+    Agents give stations from the frame labels plus how far ahead the paint is. The labels came from
+    place.csv; `merge` has since tightened the same film's timing on junctions and landmarks, so each station
+    is moved by the same amount: label station -> film time (place.csv) -> merged station (the 2023 rows of
+    data/roadside_survey.csv). Give-way rows then snap to the nearest mapped mouth on their side within 40 m."""
+    film = PRIMARY
+    pl = np.array([(float(r["station_m"]), float(r["t_s"]))
+                   for r in csv.DictReader(open(WORK / film / "survey/place.csv"))])
+    ts = sorted({(float(r["t_from_s"]), float(r["station_from_m"]))
+                 for r in csv.DictReader(open(ROOT / "data/roadside_survey.csv", encoding="utf-8")) if r["film"] == film})
+    mono = [ts[0]]
+    for t_, s_ in ts[1:]:
+        if t_ > mono[-1][0] and s_ >= mono[-1][1]:
+            mono.append((t_, s_))
+    mt, ms = np.array(mono).T
+
+    def refine(s):
+        t_ = float(np.interp(s, pl[:, 0], pl[:, 1]))
+        return float(np.interp(t_, mt, ms)) if mt[0] <= t_ <= mt[-1] else s
+
+    junc = [(float(r["station_m"]), r["side"], r["class"], r["name"])
+            for r in csv.DictReader(open(ROOT / "build/lap/junctions.csv", encoding="utf-8"))]
+    rows, files = [], sorted(glob.glob(str(PAINT_OUT / "*.csv")))
+    for f in files:
+        for r in csv.DictReader(open(f, encoding="utf-8")):
+            if not r.get("kind"):
+                continue
+            r["film"] = film
+            r["prelim_from_m"], r["prelim_to_m"] = r["station_from_m"], r["station_to_m"]
+            a_, b_ = refine(float(r["station_from_m"])), refine(float(r["station_to_m"] or r["station_from_m"]))
+            r["snapped_to"] = ""
+            if r["kind"] == "give_way" and r["side"] in "LR":
+                k = [j for j in junc if j[1] == r["side"] and abs(j[0] - a_) <= 40]
+                if k:
+                    j = min(k, key=lambda j: abs(j[0] - a_))
+                    b_, a_ = b_ + j[0] - a_, j[0]
+                    r["snapped_to"] = f"{j[2]} {j[3]}".strip()
+            r["station_from_m"], r["station_to_m"] = f"{a_:.0f}", f"{max(a_, b_):.0f}"
+            rows.append(r)
+    if not rows:
+        sys.exit("paint: no agent output in work/paint_out")
+    cols = ["station_from_m", "station_to_m", "kind", "side", "value", "colour", "confidence", "notes", "film",
+            "t_from_s", "t_to_s", "prelim_from_m", "prelim_to_m", "snapped_to"]
+    rows.sort(key=lambda r: (float(r["station_from_m"]), r["kind"], r["side"]))
+    with open(ROOT / "data/road_paint_survey.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
+    shift = [float(r["station_from_m"]) - float(r["prelim_from_m"]) for r in rows]
+    print(f"data/road_paint_survey.csv: {len(rows)} rows from {len(files)} stretches; re-placed by median "
+          f"{np.median(np.abs(shift)):.0f} m (max {np.max(np.abs(shift)):.0f}); give-ways snapped "
+          f"{sum(1 for r in rows if r['snapped_to'])} of {sum(1 for r in rows if r['kind'] == 'give_way' and r['side'] in 'LR')}")
+    with open(ROOT / "build/lap/centreline.csv") as f:
+        lap = float(list(csv.DictReader(f))[-1]["station_m"])
+    n = int(lap // 10) + 1
+    for kind, side in PAINT_CONT:
+        cov, unc = np.zeros(n, bool), np.zeros(n, bool)
+        for r in rows:
+            if r["kind"] == kind and r["side"] == side:
+                a_, b_ = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
+                (unc if r["value"] == "unclear" else cov)[int(a_ // 10):int(b_ // 10) + 1] = True
+        print(f"paint {kind:6s} {side}: seen {100 * cov.mean():4.0f} %, unclear {100 * (unc & ~cov).mean():3.0f} % of 10 m cells")
+    from collections import Counter
+    c = Counter((r["kind"], r["value"]) for r in rows if (r["kind"], r["side"]) not in PAINT_CONT)
+    print("points: " + ", ".join(f"{k}/{v} {m}" for (k, v), m in sorted(c.items())))
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["place", "frames", "sheets", "merge", "coverage"])
+    ap.add_argument("cmd", choices=["place", "frames", "sheets", "merge", "coverage", "paint"])
     ap.add_argument("film", nargs="?", choices=list(FILMS))
     ap.add_argument("--no-landmarks", dest="landmarks", action="store_false",
                     help="merge: anchor on junctions only (as before 11 Dec), to compare the residuals")
