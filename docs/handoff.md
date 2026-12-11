@@ -42,7 +42,7 @@ sheeted barriers and boards; 16 new painted kerbs.
   1.07 M triangles, 1,139 objects; textures 214 MB). Red-white kerbs now drawn red. Next build: mile boards count
   from the timing line (d80edfc).
 
-## Windows session (owner from 8 Dec), last updated 8 Dec 2026, 19:25
+## History: Windows session, 8 Dec 2026 (superseded by the section above; kept for the record)
 
 - Current build: **v15.1** in ModDev (layout files and road textures on v14 meshes; `docs/windows-findings.md`, "v15").
   **v16a** built, not installed: first PBR material (`road_asphalt`), ShadowGroups, tree shadow hulls
@@ -61,7 +61,7 @@ sheeted barriers and boards; 16 new painted kerbs.
 - Rigs (11 Dec, owner "pretty sure"): RTX 3080, Ryzen 7 5800X3D (`docs/performance.md`). Still to confirm: 3080 10 or 12 GB, screens and refresh.
 - Read `docs/knowledge.md` before modelling.
 
-## Cloud handover (final), 8 Dec 2026
+## History: cloud handover (final), 8 Dec 2026
 
 The cloud sessions have stopped. The Windows session owns the whole project from here, including the
 Python pipeline. This section is the cloud's last word; older sections below are history.
@@ -256,7 +256,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 Last updated: 8 Dec 2026, by the cloud build (final handover; the Windows session now owns both lists).
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
-## For the cloud build (next: v12)
+## History: for the cloud build (v12)
 
 Details and evidence: `docs/windows-findings.md`, "Run 11", especially "In the game".
 
@@ -330,7 +330,7 @@ From Run 12 (interim; details in `docs/windows-findings.md`, "Run 12"):
   cuttings; stretched bank textures, faceted far hills, gravel-looking moorland; yellow railings,
   cyan kerbs (partly HDR); a repeated dark crack along the centre line.
 
-## For the Windows test (next: Run 12)
+## History: for the Windows test (Run 12)
 
 - [x] Chris gives the path of `full-lap-v12.zip` and the Run 12 prompt (checks A to L, AI start
   first). Unzip into an emptied `build/lap`; move `brand_logos` to `private/brand_logos`.
