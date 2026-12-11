@@ -128,20 +128,38 @@ def ground_tints():
     return {r["class"]: [float(r["r"]), float(r["g"]), float(r["b"])] for r in csv.DictReader(p.open())}
 
 
-def target_colour(spec, tints):
+def grade_green(rgb, G):
+    """Greens toward the stock foliage and grass (Loch Drummond: saturation ~0.38, hue ~80 degrees;
+    docs/pbr-materials.md): colours with a hue in G['band'] get saturation at most G['sat_max'] and
+    their hue moved G['hue_pull'] of the way to G['hue'], keeping their luminance. sRGB 0..1."""
+    import colorsys
+    if not G:
+        return rgb
+    h, s_, v = colorsys.rgb_to_hsv(*np.clip(rgb, 0, 1))
+    lo, hi = G.get("band", [55, 170])
+    if not (lo <= h * 360 <= hi) or s_ <= 0:
+        return rgb
+    h2 = h + float(G.get("hue_pull", 0.6)) * (float(G.get("hue", 80)) / 360 - h)
+    out = np.array(colorsys.hsv_to_rgb(h2, min(s_, float(G.get("sat_max", 0.40))), v))
+    return np.clip(out * lum(rgb) / max(lum(out), 1e-6), 0, 1)
+
+
+def target_colour(spec, tints, G=None):
     """Mean sRGB 0..1 the finished surface should have."""
     if spec.get("tint") and spec["tint"] in tints:
         t = np.array(tints[spec["tint"]]) * np.array(spec.get("tint_mul", [1.0, 1.0, 1.0]))   # e.g. less blue than the satellite
-        return t * (spec.get("lum", lum(t)) / lum(t)) / 255.0
-    return srgb01(spec.get("colour", [128, 128, 128]))
+        t = t * (spec.get("lum", lum(t)) / lum(t)) / 255.0
+    else:
+        t = srgb01(spec.get("colour", [128, 128, 128]))
+    return t if spec.get("grade") is False else grade_green(t, G)
 
 
 # ----------------------------------------------------------------------------- photos (PC)
 def photo_detail(name, d, shape):
     """Grain from a fetched CC0 photo set, as texgen would return it, or None."""
-    if not d.get("photo"):                   # no photo listed (or taken off the list): procedural grain
+    if not d.get("photo") and not d.get("photo_from"):   # no photo listed (or taken off the list): procedural grain
         return None, None
-    folder = PHOTO / name
+    folder = PHOTO / d.get("photo_from", name)    # photo_from: borrow another detail's set (verge <- pasture)
     alb = next(iter(sorted(folder.glob("albedo.*"))), None) if folder.exists() else None
     if alb is None:
         return None, None
@@ -155,7 +173,7 @@ def photo_detail(name, d, shape):
     out["rough"] = (np.asarray(Image.open(rgh).convert("L").resize(shape[::-1], Image.LANCZOS), float) / 255
                     if rgh is not None else np.full(shape, 0.8))
     out["height"] = np.zeros(shape)
-    tile = meta.get("tile_m")
+    tile = d.get("photo_tile_m") or meta.get("tile_m")
     if tile:   # snap to a divisor of 64 m so object UV shifts stay seamless
         tile = min((1, 2, 4, 8, 16), key=lambda t: abs(np.log(t / tile)))
     return out, tile
@@ -226,12 +244,19 @@ def advert(name, tex, put, board_m=(4.0, 1.0)):
             "specular": [0.25] * 3, "specular_power": 20}
 
 
-def tree_atlases(tex, put):
-    """Leaf-card atlases (pipeline/trees.py) as alpha-tested materials."""
+def tree_atlases(tex, put, keep=None, grade=None):
+    """Leaf-card atlases (pipeline/trees.py) as alpha-tested materials; keep: dict to receive the RGBA
+    arrays (for the PBR versions); grade: settings.leaf_grade, per atlas {lum, sat} toward the stock
+    foliage levels (materials_json.calibrate, over the leaf texels only)."""
     import trees
     out = {}
     for mat, kind in (("veg_crowns", "crowns"), ("veg_clusters", "clusters"), ("veg_shrubs", "shrubs")):
-        put(f"{mat}.dds", trees.shrub_atlas() if kind == "shrubs" else trees.atlas(kind))
+        a = trees.shrub_atlas() if kind == "shrubs" else trees.atlas(kind)
+        if grade and grade.get(mat):
+            a = materials_json.calibrate(a, grade[mat], a[..., 3] >= ALPHA_REF / 255)
+        if keep is not None:
+            keep[mat] = a
+        put(f"{mat}.dds", a)
         put("s_leaf.dds", np.full((64, 64, 3), 0.12))
         out[mat] = {"shader": SHADERS["bump"], "kind": "cutout", "detail": "leaf cards", "source": "pipeline/trees.py",
                     "slots": {"sBase": f"{mat}.dds", "sSpec": "s_leaf.dds", "sBump": "flat_nm.dds"},
@@ -611,6 +636,11 @@ def build(section="lap", use_photo=False, only=None, preview=False):
     tints = ground_tints()
     gain = float(S.get("albedo_gain", 1.0))
     dmean = float(S["detail_mean"])
+    x2 = float(S.get("two_stage_gain", 1.0))              # what the game's two-stage shader multiplies by
+    keep_x2 = tuple(S.get("two_stage_keep", []))           # materials left as they were (road paint and edge)
+    G = S.get("green_grade")
+    use_photo = use_photo or bool(S.get("use_photo", False))
+    photo_skip = set(S.get("photo_skip", []))
     period = float(S["period_m"])
     sizes = {}
 
@@ -625,8 +655,14 @@ def build(section="lap", use_photo=False, only=None, preview=False):
     def put(fname, rgb, normal=False, reflect=None, coverage=True):
         if only and not any(o in fname for o in only):
             return
-        if srgb_albedo and fname.endswith("_Albr.dds"):   # PBR colour maps: marked sRGB, alpha (roughness) stays as is
+        if srgb_albedo and fname.endswith(("_Albr.dds", "_Alb.dds")):   # PBR colour maps: marked sRGB, alpha (roughness) stays as is
             sizes[fname] = write_dds(tex / fname, rgb, normal, coverage=False, srgb=True)
+            return
+        if fname.endswith("_Alba.dds"):   # PBR cut-out colour: sRGB, alpha-test coverage kept down the mips
+            sizes[fname] = write_dds(tex / fname, rgb, normal, coverage=True, srgb=srgb_albedo)
+            return
+        if fname.startswith("smc_") and not normal and rgb.shape[2] == 3:   # PBR metal/rough: no reflect alpha
+            sizes[fname] = write_dds(tex / fname, rgb, normal, coverage=False)
             return
         if reflect_on and not normal and rgb.shape[2] == 3:
             r_ = reflect_default if reflect is None else float(reflect)
@@ -649,7 +685,7 @@ def build(section="lap", use_photo=False, only=None, preview=False):
         n = int(d["size"])
         tile = float(d["tile_m"])
         g = None
-        if use_photo:
+        if use_photo and dname not in photo_skip:
             g, ptile = photo_detail(dname, d, (n, n))
             tile = ptile or tile
         src = "photo" if g else "procedural"
@@ -666,13 +702,28 @@ def build(section="lap", use_photo=False, only=None, preview=False):
     PB = cfg.get("pbr") or {}
     pbr_road = set(PB.get("road", {}).get("materials", [])) if PB.get("enabled") else set()
     pbr_docs, pbr_shared = {}, {}
+    PS = PB.get("scenery") or {}
+    pbr_scen = {k: (v or {}) for k, v in (PS.get("materials") or {}).items()
+                if PB.get("enabled") and PS.get("enabled", True) and (v or {}).get("enabled", True)}
+
+    def vcol_on(name, spec, m):
+        """VERTEXCOLOR for materials whose look uses it: vcol drift, or tints per house / species."""
+        if "vertex_colour" in m:
+            return bool(m["vertex_colour"])
+        uses = float((spec or {}).get("vcol", 0)) > 0 or name.startswith(("bld_", "tree_bark_"))
+        return bool(PS.get("vertex_colour", True)) and uses
     entries = {}
     t0 = time.time()
     for name in names:
         spec = cfg["materials"].get(name)
         if name in ("veg_crowns", "veg_clusters", "veg_shrubs"):
             if "veg_crowns" not in entries:
-                entries.update(tree_atlases(tex, put))
+                atl = {}
+                entries.update(tree_atlases(tex, put, atl, S.get("leaf_grade")))
+                for an, rgba in atl.items():
+                    if an in pbr_scen and an in names:
+                        pbr_docs[an] = materials_json.write_cutout(an, put, rgba, PS, pbr_scen[an])
+                        entries[an]["pbr"] = "L2IBLSTANDARD"
             continue
         if name == "mist":
             entries[name] = mist(tex, put)
@@ -716,7 +767,7 @@ def build(section="lap", use_photo=False, only=None, preview=False):
             entries[name] = e
             continue
         rgb_d, rough_d, nm, dtile, src, _h = detail(spec["detail"])
-        target = np.clip(target_colour(spec, tints) * gain, 0, 1)
+        target = np.clip(target_colour(spec, tints, G) * gain, 0, 1)
         level, power = spec.get("spec", [0.1, 10])
         road = spec.get("uv") == "road"
         dname = spec["detail"]
@@ -738,7 +789,10 @@ def build(section="lap", use_photo=False, only=None, preview=False):
                 kw = {k: v for k, v in m.items() if k not in ("gen", "tile_m")}
                 macro = texgen.MACRO[m["gen"]]((bs, bs), (mt, mt), rng, **kw)
                 rough_m = np.full((bs, bs), float(np.mean(rough_d)))
-            base = macro / macro.reshape(-1, 3).mean(0) * (target / dmean)
+            # the game shows base x grain x two_stage_gain: divide it out, so the surface shows `colour`
+            # (v16q showed twice it: lime banks, white houses; plan-review-look-pass). Paint keeps its look.
+            comp = 1.0 if name.startswith(keep_x2) else x2
+            base = macro / macro.reshape(-1, 3).mean(0) * (target / (dmean * comp))
             put(f"b_{name}.dds", np.clip(base, 0, 1), reflect=refl)
             ss = int(S["spec_size"])
             sm = np.asarray(Image.fromarray((np.clip(1.15 - rough_m, 0, 1) * 255).astype(np.uint8)).resize(
@@ -757,6 +811,11 @@ def build(section="lap", use_photo=False, only=None, preview=False):
             else:
                 A, B = [1 / mt, 1 / mt], [1 / dtile, 1 / dtile]
             e["uv"] = {"UV_A": A, "UV_B": B, "UV_C": A, "UV_D": B}
+            if name in pbr_scen and not road:
+                pbr_docs[name] = materials_json.write_scenery(
+                    name, put, kind, dname, np.clip(rgb_d * target, 0, 1), detail(dname), macro, PS,
+                    pbr_scen[name], vcol_on(name, spec, pbr_scen[name]))
+                e["pbr"] = "L2IBLSTANDARDBLEND"
         else:   # bump: one colour texture with the grain baked in
             col = rgb_d * target
             if spec.get("pattern"):
@@ -766,6 +825,11 @@ def build(section="lap", use_photo=False, only=None, preview=False):
             sm = np.clip(1.15 - rough_d, 0, 1)
             put(f"s_{name}.dds", np.repeat(sm[..., None], 3, -1), reflect=refl)
             e["slots"] = {"sBase": f"c_{name}.dds", "sSpec": f"s_{name}.dds", "sBump": f"n_{dname}.dds"}
+            if name in pbr_scen:
+                pbr_docs[name] = materials_json.write_scenery(
+                    name, put, kind, dname, np.clip(col, 0, 1), detail(dname), None, PS,
+                    pbr_scen[name], vcol_on(name, spec, pbr_scen[name]))
+                e["pbr"] = "L2IBLSTANDARD"
             B = [1 / dtile, 1 / dtile]
             e["uv"] = {"UV_A": B, "UV_B": B, "UV_C": B, "UV_D": B}
         e["specular"] = [float(level)] * 3

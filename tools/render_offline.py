@@ -42,6 +42,7 @@ def cut(build, centre, reach, out_obj, parts=None):
     """Objects with a vertex within reach of centre (east, north) -> one OBJ, re-centred, Z up."""
     cx, cy, cz = centre
     files = sorted(build.glob("track_s*.obj")) + sorted(build.glob("scenery_s*.obj"))
+    files = files or [f for f in (build / "track.obj", build / "scenery.obj") if f.exists()]   # pilot: one file each
     if parts:
         files = [f for f in files if any(f.stem.endswith(f"_s{int(k):02d}") for k in parts)]
     mats = set()
