@@ -2,17 +2,13 @@
 
 ## 11 Dec: read this first (Chris on the gaming PC from 19:30; no game run since 10 Dec 21:35)
 
-**Build**: **v16p** installed in ModDev 11 Dec, 19:41 (12,981 meshes, 3.2 GB; worst view 1.20 M triangles, 1,155
-objects; bare runs L 0, R 1 of 133 m). v16o plus: collision skirt at the verge, a solid rim at 142 m, water slows the
-car, one collision object per response, buildings solid to 40 m, no trees on mouth or pit tarmac; film survey anchored
-on signals and bridges, the 2025 film wins for fences, the Mountain Mile set-back fence back, the permanent edge behind
-race barriers, fences on banks, gateposts and gates in film gaps; bus shelters, post and phone boxes and petrol
-forecourts from the films; flags in four phases on a bent mesh. What changed: `build/lap/CHANGES.md` (v16p section).
-Backups: `out/backup/build_lap_v16o`, `out/backup/build_lap_v16p`. **Drive v16p tonight.**
+**Build**: **v16q** installed in ModDev 11 Dec, about 21:00: v16p plus the road paint from the continuous paint
+survey and the fix for the v16p crash (flag_anim_p2 frame names; v16p cannot be driven). Worst view 1.21 M triangles,
+1,155 objects. What changed: `build/lap/CHANGES.md` (v16q, v16p sections). Backups: `out/backup/build_lap_v16p`,
+`out/backup/build_lap_v16q`. **Drive v16q.**
 
-**v16q (committed, not built)**: the road paint from the continuous paint survey (`docs/paint-survey.md`,
-`docs/reviews/road-paint-review.md`): lane vs warning dashes, edge lines and broken edges, double yellows, painted
-kerbs, signals, zig-zags, give-way and stop lines as seen; no roundels. Plus the bank-crowd fix below.
+**v16r (committed, not built)**: 200 survey rows with shifted columns repaired; fences removed only within 1.5 m (the
+Mountain fence at 43.2-43.5 km R stays). Next: sod banks, crowds on banks (below), review-v16p plan.
 
 **Known in v16p, fix in v16q** (seen in `tools/render_offline.py` stills, 11 Dec): at "bank" viewing spots (Glen
 Helen, likely Rhencullen and Ballaugh) people stand at ground level about 2 m back, behind the 1.8 m film bank at the
@@ -278,7 +274,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 
 ---
 
-Last updated: 11 Dec 2026, 19:50 (Windows: v16p installed; paint survey done, for v16q)
+Last updated: 11 Dec 2026, 21:00 (Windows: v16q installed; v16p crashed on flags)
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## History: for the cloud build (v12)
