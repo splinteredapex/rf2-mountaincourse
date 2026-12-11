@@ -1876,6 +1876,12 @@ class Scenery:
             self.surveyed[:, col] = known & np.array([SURVEY_EDGE.get(v) is None for v in val])
             opened[side] = float(self.surveyed[:, col].sum() * step)
             ok = known & ~self.pit_rows & ~self.mouth[:, col] & ~self.lined[:, col] & ~self.surveyed[:, col]
+            want = known & ~self.surveyed[:, col]
+            self.stats.setdefault("survey_blocked_km", {})[side] = {
+                "wanted": round(float(want.sum()) * step / 1000, 1),
+                "pit": round(float((want & self.pit_rows).sum()) * step / 1000, 1),
+                "mouth": round(float((want & self.mouth[:, col]).sum()) * step / 1000, 1),
+                "lined": round(float((want & self.lined[:, col]).sum()) * step / 1000, 1)}
             # one run per stretch of the same edge, height class and setback
             key = np.array([f"{v}|{h}|{b}" for v, h, b in zip(val, hcl, sbk)], dtype=object)
             brk = np.r_[True, key[1:] != key[:-1]]
