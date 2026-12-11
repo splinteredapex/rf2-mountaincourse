@@ -54,6 +54,8 @@ def survey_marking(r):
     'unclear' rows give way to the older data; a low-confidence 'none' does not clear a line."""
     k, v, conf = r["kind"], r["value"], r.get("confidence", "")
     low = conf == "low"
+    if k == "word":                                    # the text may be in the value or the notes
+        return "word"
     if v in ("unclear", "worn", ""):
         return None
     if k == "centre":
@@ -62,7 +64,8 @@ def survey_marking(r):
                 "warning_dashes": "centre_warning_dashes" if low else "survey_warning",
                 "double_solid": "centre_double_solid", "solid_L_broken_R": "centre_solid_broken",
                 "broken_L_solid_R": "centre_broken_solid", "hatch": "hatched_centre",
-                "none": None if low else "no_centre_line"}.get(v)
+                "none": None if low else "no_centre_line",
+                "zigzag": "no_centre_line"}.get(v)          # zebra / crossing zig-zags: no hatch or dashes through them
     if k == "edge":
         return {"solid": "edge_line_solid", "broken": "edge_line_broken",
                 "none": None if low else "edge_line_none"}.get(v)
@@ -74,7 +77,7 @@ def survey_marking(r):
         return {"zebra": "zebra_zigzag", "signal_stop_line": "signal_stop_line", "pelican_zigzag": "pelican_zigzag"}.get(v)
     if k == "hatch" and r["side"] == "C" and v in ("ghost_island", "chevron", "keep_clear_hatch"):
         return "hatched_centre"
-    if k == "box" and v == "yellow_box":
+    if k == "box" and v == "yellow_box" and r["side"] in "LR":   # side C boxes were off the course lanes (review-v16q)
         return "yellow_box_hatch"
     if k == "arrow":
         return "deflection_arrow_large" if v == "deflection" else "road_arrow"
@@ -315,11 +318,14 @@ class Paint:
             if r["_src"] and b - a < self.step:          # a point item: one row of mesh at least
                 b = a + self.step
             length = b - a
-            if to_new is not None:
+            # the film log is in old-trace stations (to_new maps them); the paint survey is in this build's own
+            # lap stations, as the roadside survey (review-v16q: through to_new the last 850 m sat ~40 m late)
+            ref = self.sc.st if r["_src"] else s_map
+            if to_new is not None and not r["_src"]:
                 a, b = float(to_new(np.array([a]))[0]), float(to_new(np.array([b]))[0])
             if not (np.isfinite(a) and np.isfinite(b)):
                 continue
-            on = (s_map >= a) & (s_map <= b) if b >= a else (s_map >= a) | (s_map <= b)
+            on = (ref >= a) & (ref <= b) if b >= a else (ref >= a) | (ref <= b)
             if on.any():
                 out.append((length, r, on))
         return sorted(out, key=lambda x: (x[1]["_src"], -x[0]))
@@ -521,14 +527,15 @@ class Paint:
             for run in _runs((yellow[:, col] == 2) & free_y):
                 self.band("line_yellow", run[0], run[-1] + 1, *at(yi + 0.15, yi + 0.225))
             self.stats["yellow_km"] = self.stats.get("yellow_km", 0) + km((yellow[:, col] >= 1) & free_y)
-            for run in _runs((kerb[:, col] == "w") & free):
+            free_k = free_y          # painted kerbs run past drives too (review-v16q: 4 of 9.9 km surveyed were cut)
+            for run in _runs((kerb[:, col] == "w") & free_k):
                 self.band("line_white", run[0], run[-1] + 1, *at(0.0, 0.15))
             for code, dark in (("bw", "line_black"), ("rw", "line_red")):     # 1 m blocks
-                for run in _runs((kerb[:, col] == code) & free):
+                for run in _runs((kerb[:, col] == code) & free_k):
                     for f in range(run[0], run[-1] + 1):
                         block = int(sc.st[f] // 1.0) % 2
                         self.band("line_white" if block else dark, f, f + 1, *at(0.0, 0.15))
-            self.stats["kerb_paint_m"] = self.stats.get("kerb_paint_m", 0) + float((kerb[:, col] != "").sum() * step)
+            self.stats["kerb_paint_m"] = self.stats.get("kerb_paint_m", 0) + float(((kerb[:, col] != "") & free_k).sum() * step)
             # side-road mouths: the give-way line (diagram 1003) where a public road joins, by rule
             # the paint survey: a mouth seen with a give-way or stop line, or seen with none (med/high confidence)
             seen = {m_: [float(np.where(on)[0].mean()) for _, r, on in rows if r["marking"] == m_ and r["side"] == "LR"[col]]
@@ -555,6 +562,8 @@ class Paint:
                         spans.append((g - 3.5 / step, g + 3.5 / step, "survey"))
                 for a, b, basis in spans:
                     mid = (a + b) / 2
+                    if (b - a) * step > 12:      # a road alongside makes a long mask (review-v16q: 11 lines 15-51 m)
+                        a, b = mid - 6 / step, mid + 6 / step
                     if near(mid, seen["side_stop"]):                   # diagram 1002.1: one 300 mm solid line
                         self.band("line_white", a, b, *at(0.0, 0.3))
                         self.log.append(("stop_line_side_road", mid, "seen"))
@@ -573,9 +582,10 @@ class Paint:
             mk = r["marking"]
             mid = float(np.where(on)[0].mean())
             src = "seen (paint survey)" if r["_src"] else "seen"
-            if mk == "road_arrow" and r["_src"]:            # lane arrow: in the lane of the side it was seen on
-                d_ = -1 if r["side"] == "R" else +1          # right-hand lane: for oncoming traffic
-                self.arrow(mid - d_ * 2.25 / step, d_ * self.half(mid) / 2, 4.5, d_)
+            if mk == "road_arrow" and r["_src"]:            # lane arrow, for race-direction traffic unless noted
+                d_ = -1 if re.search(r"opposing|oncoming", r.get("notes") or "") else +1
+                o_ = -self.half(mid) / 2 if d_ < 0 else (self.half(mid) / 2 if r["side"] != "R" else 1.0)
+                self.arrow(mid - d_ * 2.25 / step, o_, 4.5, d_)
                 self.log.append((mk, mid, src))
             elif mk in ("deflection_arrow_large", "road_arrow"):
                 self.arrow(mid, -0.9, 6.0 if mk == "deflection_arrow_large" else 4.5, +1, bend=0.9)
