@@ -14,7 +14,7 @@ six kinks smoothed. What changed: `build/lap/CHANGES.md` (copy `out/logs/CHANGES
 2. **Road colour**: at the start line, is the road grey and normally bright (not green, not about three times too
    bright, not wet or dusty all over)? All tarmacs are now neutral-cool.
    **A/B, sRGB albedo** (review-v16a 2.1 a), only if the road looks pale or chalky: quit, copy
-   `outout\ab\smc_road_asphalt_Albr.dds` over `ModDev\Locations\SnaefellMountain\Assets\MAPs\` (same blocks, header
+   `out\ab\smc_road_asphalt_Albr.dds` over `ModDev\Locations\SnaefellMountain\Assets\MAPs\` (same blocks, header
    marked sRGB), drive again. Darker and richer = the game reads the format, keep it (v16e writes it by default:
    `pbr.road.albedo_srgb`). No change = it does not, and the other causes in the review come next.
 3. **Measure**: load time (start to in the car), fps at Quarterbridge, Glen Helen, Ramsey, shadows Medium and Max.
