@@ -22,7 +22,7 @@ import yaml
 from PIL import Image, ImageDraw
 
 MAT = "crowd"
-AW = AH = 2048                       # atlas size (px)
+AW = AH = 4096                       # atlas size (px); v16m: 4096 for the rendered people (was 2048)
 PERSON_CELL = (128, 256)             # one person: 1.0 m x 2.0 m card
 PERSON_COLS = 16
 
@@ -30,7 +30,14 @@ PERSON_COLS = 16
 # name -> (x, y, w, h) in atlas pixels, image row 0 at the top
 CELLS: dict[str, tuple[int, int, int, int]] = {}
 for _i in range(96):
-    CELLS[f"p{_i}"] = ((_i % PERSON_COLS) * 128, (_i // PERSON_COLS) * 256, 128, 256)
+    # v16m: people rendered from 3D figures (tools/render_crowd.py, assets/crowd/people.png) at 256 x 512 in the
+    # right half and the bottom-left quarter; their side views (s<i>, the second card of the front rows) at
+    # 128 x 256 where the drawn people were
+    if _i < 64:
+        CELLS[f"p{_i}"] = (2048 + (_i % 8) * 256, (_i // 8) * 512, 256, 512)
+    else:
+        CELLS[f"p{_i}"] = ((_i - 64) % 8 * 256, 2048 + (_i - 64) // 8 * 512, 256, 512)
+    CELLS[f"s{_i}"] = ((_i % PERSON_COLS) * 128, (_i // PERSON_COLS) * 256, 128, 256)
 for _k, _n in enumerate(("saloon", "hatch", "estate", "suv")):
     CELLS[_n] = (_k * 384, 1536, 384, 128)
 CELLS["car_end"] = (1536, 1536, 128, 128)
@@ -566,10 +573,22 @@ def atlas(seed=7) -> np.ndarray:
         x, y, w, h = CELLS[name]
         out[y:y + h, x:x + w] = img
 
-    for i in range(96):
-        kind = ("seated" if i in SEATED else "kid" if i in KIDS else "marshal" if i in MARSHALS else
-                "flag" if i in FLAG_WAVERS else "standing")
-        put(f"p{i}", draw_person(rng, kind, back=i in BACKS))
+    sheet_path = Path(__file__).resolve().parents[1] / "assets/crowd/people.png"
+    if sheet_path.exists():                   # rendered people (tools/render_crowd.py, tools/pack_crowd.py)
+        sheet = np.asarray(Image.open(sheet_path).convert("RGBA"), float) / 255
+        for i in range(96):
+            fx, fy = (i % 16) * 256, (i // 16) * 512
+            put(f"p{i}", sheet[fy:fy + 512, fx:fx + 256])
+            sx, sy = (i % 32) * 128, 6 * 512 + (i // 32) * 256
+            put(f"s{i}", sheet[sy:sy + 256, sx:sx + 128])
+    else:                                     # the drawn people (up to v16l)
+        for i in range(96):
+            kind = ("seated" if i in SEATED else "kid" if i in KIDS else "marshal" if i in MARSHALS else
+                    "flag" if i in FLAG_WAVERS else "standing")
+            img = draw_person(rng, kind, back=i in BACKS)
+            put(f"s{i}", img)
+            big = np.asarray(Image.fromarray((img * 255).astype(np.uint8), "RGBA").resize((256, 512), Image.LANCZOS), float) / 255
+            put(f"p{i}", big)
     for n in VEHICLES:
         put(n, draw_vehicle(n, rng))
     for n in ("car_end", "van_end", "camper_end"):
@@ -690,8 +709,10 @@ class Life:
     def free(self, x, y, r):
         return self.d.clear_of_buildings(x, y, r)
 
-    def person(self, x, y, z, f, t, cells, scale=(0.93, 1.06)):
-        """One person card facing the road, turned towards oncoming cars so it never shows edge-on."""
+    def person(self, x, y, z, f, t, cells, scale=(0.93, 1.06), front_row=False):
+        """One person card facing the road, turned towards oncoming cars so it never shows edge-on. Front-row
+        and pavement people (Chris 11 Dec: front rows first) get a second card at right angles with their side
+        view, so they keep a body as the car passes them."""
         rr = self.rng
         turn = math.radians(self.c.get("people", {}).get("turn_to_traffic_deg", 35) + rr.uniform(-20, 20))
         # facing f; rotate towards -t (where the cars come from)
@@ -700,6 +721,10 @@ class Life:
         k = int(rr.choice(cells))
         s = rr.uniform(*scale)
         card(self.mesh("Crowds", x, y), self.d.P, (x, y, z - 0.03), right, 1.0 * s, 2.0 * s, f"p{k}")
+        if front_row and (self.c.get("people") or {}).get("side_card", True):
+            # side view, the figure's front towards `face` (the render shows it facing image-left)
+            card(self.mesh("Crowds", x, y), self.d.P, (x, y, z - 0.03), -face, 1.0 * s, 2.0 * s, f"s{k}")
+            self.dbg["side_cards"] = self.dbg.get("side_cards", 0) + 1
         self.people += 1
 
     def crowd_line(self, idx, col, per10, rows, kind, mix):
@@ -725,10 +750,10 @@ class Life:
                 tries = [d.boundary(j, col) + setback + k * row_m + self.rng.uniform(-0.25, 0.35) for k in range(r, -1, -1)]
                 if pav:
                     tries.append(self.rng.uniform(min(1.0, pw - 0.4), max(1.1, pw - 0.2)))
-                for beyond in tries:
+                for q_, beyond in enumerate(tries):
                     x, y, z, t, f = self.pos(j, col, beyond, along)
                     if self.free(x, y, 0.4):
-                        self.person(x, y, z, f, t, mix)
+                        self.person(x, y, z, f, t, mix, front_row=(q_ >= r))   # row 0, or the pavement
                         break
                 else:
                     self.dbg["no_room"] = self.dbg.get("no_room", 0) + 1

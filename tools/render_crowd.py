@@ -156,32 +156,60 @@ def chair(rng):
     return objs
 
 
-def tint_clothes(rng, kind):
-    """Recolour the outfit to a TT crowd palette by multiplying each clothes material's colour."""
-    dark = [(0.05, 0.05, 0.06), (0.10, 0.11, 0.14), (0.12, 0.16, 0.25), (0.20, 0.20, 0.22), (0.30, 0.10, 0.08),
-            (0.10, 0.20, 0.14), (0.45, 0.45, 0.47), (0.75, 0.75, 0.73), (0.55, 0.12, 0.10), (0.15, 0.30, 0.55)]
+UPPER = [(0.04, 0.04, 0.05), (0.06, 0.07, 0.10), (0.08, 0.12, 0.25), (0.20, 0.21, 0.23), (0.35, 0.36, 0.38),
+         (0.45, 0.06, 0.05), (0.07, 0.20, 0.12), (0.10, 0.28, 0.55), (0.70, 0.70, 0.68), (0.25, 0.17, 0.10),
+         (0.55, 0.50, 0.15), (0.04, 0.04, 0.05), (0.06, 0.07, 0.10), (0.85, 0.75, 0.08)]   # jackets, tops; last: hi-vis bike jacket
+LOWER = [(0.10, 0.16, 0.30), (0.14, 0.20, 0.34), (0.04, 0.04, 0.05), (0.18, 0.18, 0.19), (0.35, 0.30, 0.22),
+         (0.10, 0.16, 0.30), (0.05, 0.05, 0.06)]                                           # jeans, black, grey, khaki, leathers
+
+
+def tint_clothes(rng, kind, rig):
+    """Recolour each outfit to a TT crowd mix: one colour above the hips, another below (an outfit is one
+    texture, top and trousers together), times the texture's own light and dark (folds, seams), its own colour
+    and print dropped. Marshals: orange tabard over dark trousers."""
+    bpy.context.view_layer.update()
+    pel = rig.pose.bones.get("pelvis")
+    hip = (rig.matrix_world @ pel.head).z - 0.13 if pel else 0.80      # the hem of a top hangs below the hip joint
+    if kind == "seated":
+        hip += 0.20                                     # seated: the thighs lie level with the hip, keep them trousers
+    up = (1.0, 0.33, 0.02) if kind == "marshal" else rng.choice(UPPER)
+    lo = rng.choice(LOWER[2:4]) if kind == "marshal" else rng.choice(LOWER)
     for o in bpy.data.objects:
-        if o.type != "MESH" or not any(k in o.name for k in ("suit", "worksuit")):
+        if o.type != "MESH" or not any(k in o.name for k in ("suit",)):
             continue
         for slot in o.material_slots:
             m = slot.material
             if not m or not m.use_nodes:
                 continue
-            c = (1.0, 0.42, 0.05) if kind == "marshal" else rng.choice(dark)
-            mix = m.node_tree.nodes.new("ShaderNodeMix")
-            mix.data_type = "RGBA"
-            mix.blend_type = "MULTIPLY" if kind != "marshal" else "MIX"
-            mix.inputs[0].default_value = 0.85 if kind != "marshal" else 0.9
-            mix.inputs[7].default_value = (*c, 1)
-            for n in m.node_tree.nodes:
-                if n.type == "BSDF_PRINCIPLED":
-                    link = n.inputs["Base Color"].links
-                    if link:
-                        src = link[0].from_socket
-                        m.node_tree.links.new(src, mix.inputs[6])
-                        m.node_tree.links.new(mix.outputs[2], n.inputs["Base Color"])
-                    else:
-                        n.inputs["Base Color"].default_value = (*c, 1)
+            nt = m.node_tree
+            tex = nt.nodes.get("diffuseTexture")
+            bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+            if tex is None or bsdf is None:
+                continue
+            bw = nt.nodes.new("ShaderNodeRGBToBW")
+            nt.links.new(tex.outputs["Color"], bw.inputs[0])
+            mr = nt.nodes.new("ShaderNodeMapRange")
+            mr.inputs["From Min"].default_value, mr.inputs["From Max"].default_value = 0.0, 0.8
+            mr.inputs["To Min"].default_value, mr.inputs["To Max"].default_value = 0.45, 1.25
+            nt.links.new(bw.outputs[0], mr.inputs["Value"])
+            geo = nt.nodes.new("ShaderNodeNewGeometry")
+            sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+            nt.links.new(geo.outputs["Position"], sep.inputs[0])
+            cmp_ = nt.nodes.new("ShaderNodeMath")
+            cmp_.operation = "GREATER_THAN"
+            cmp_.inputs[1].default_value = hip
+            nt.links.new(sep.outputs["Z"], cmp_.inputs[0])
+            pick = nt.nodes.new("ShaderNodeMix")
+            pick.data_type = "RGBA"
+            nt.links.new(cmp_.outputs[0], pick.inputs[0])
+            pick.inputs[6].default_value = (*lo, 1)
+            pick.inputs[7].default_value = (*up, 1)
+            mul = nt.nodes.new("ShaderNodeVectorMath")
+            mul.operation = "SCALE"
+            nt.links.new(pick.outputs[2], mul.inputs[0])
+            nt.links.new(mr.outputs[0], mul.inputs["Scale"])
+            nt.links.new(mul.outputs[0], bsdf.inputs["Base Color"])
+            bsdf.inputs["Roughness"].default_value = 0.85
 
 
 def stage(res):
@@ -222,9 +250,10 @@ SKINS = {("young", 1): "young_caucasian_male", ("young", 0): "young_caucasian_fe
          ("old", 1): "old_caucasian_male", ("old", 0): "old_caucasian_female"}
 HAIR_M = ["short01", "short02", "short03", "short04", "short02"]
 HAIR_F = ["bob01", "bob02", "long01", "ponytail01", "braid01", "short04"]
-OUTFIT_M = ["male_casualsuit01", "male_casualsuit02", "male_casualsuit03", "male_casualsuit04", "male_casualsuit05",
-            "male_casualsuit06", "male_worksuit01"]
-OUTFIT_F = ["female_casualsuit01", "female_casualsuit02", "female_sportsuit01"]
+OUTFIT_M = ["male_casualsuit01", "male_casualsuit03", "male_casualsuit04", "male_casualsuit05", "male_casualsuit06",
+            "male_casualsuit05", "male_casualsuit01", "male_worksuit01"]   # no male_casualsuit02: printed emblem
+# no shorts or crop tops (female_casualsuit02, female_sportsuit01): a Manx June day; men's jackets fit any body
+OUTFIT_F = ["female_casualsuit01", "male_casualsuit01", "male_casualsuit03", "male_casualsuit05", "male_casualsuit06"]
 
 
 def spec_for(i, kind, rng):
@@ -233,7 +262,7 @@ def spec_for(i, kind, rng):
     band = "young" if age < 0.5 else "middleage" if age < 0.75 else "old"
     clothes = [rng.choice(OUTFIT_M if g else OUTFIT_F), rng.choice(["shoes01", "shoes02", "shoes03", "shoes04", "shoes05", "shoes06"])]
     if kind == "marshal":
-        clothes[0] = "male_worksuit01" if g else "female_sportsuit01"
+        clothes[0] = rng.choice(["male_casualsuit03", "male_casualsuit05", "male_casualsuit01"])
     return {"gender": float(g), "age": age, "skin": SKINS[(band, g)], "hair": rng.choice(HAIR_M if g else HAIR_F),
             "clothes": clothes, "kind": kind}
 
@@ -246,7 +275,7 @@ def person(i, kind, views, rng, res):
                "marshal": rng.choice(["down", "folded"]), "flag": "flag", "seated": "seated"}[kind], rng)
     if kind == "seated":
         chair(rng)
-    tint_clothes(rng, kind)
+    tint_clothes(rng, kind, rig)
     for o in bpy.data.objects:                           # a little turn so nobody stands square like a statue
         if o.parent is None and o.type in ("ARMATURE", "MESH") and o.name.startswith("Human"):
             o.rotation_euler.z += rng.uniform(-0.25, 0.25)
@@ -267,12 +296,23 @@ def main():
     rng = random.Random(11)
     res = (256, 512)
     todo = range(COUNT) if not TEST else [0, 64, 76, 84, 92][:COUNT]
+    only = [a for a in ARGS if a.startswith("--only=")]
+    if only:                                        # --only=64-75: re-render some, same people (same random draws)
+        a_, b_ = map(int, only[0][7:].split("-"))
+        keep = set(range(a_, b_ + 1))
+    else:
+        keep = None
     log = []
     for i in todo:
         kind = KINDS[i % len(KINDS)]
         views = ["front", "side"] + (["back"] if kind == "standing" else [])
+        if keep is not None and i not in keep:
+            spec_for(i, kind, rng)                  # keep the random sequence in step
+            continue
         log.append({"i": i, **person(i, kind, views, rng, res)})
         print("PERSON", i, kind, flush=True)
+    if keep is not None:
+        return
     with open(os.path.join(OUT, "people.json"), "w") as f:
         json.dump(log, f, indent=1)
 
