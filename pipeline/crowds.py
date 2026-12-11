@@ -1117,7 +1117,20 @@ class Life:
             L = float(np.linalg.norm(r))
             if L < 1:
                 continue
-            card(self.mesh("Crowds", x0, y0), d.P, ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2 + 2.1), r / L, L, L / 8, "bunting")
+            m = self.mesh("Crowds", x0, y0)          # a cord hung between two points: follows the ground, sags 0.2 m
+            u0, v0, u1, v1 = rect_uv("bunting")
+            nrm = np.array([-r[1] / L, r[0] / L, 0.0])
+            hb = L / 8
+            pts = []
+            for i in range(5):
+                t = i / 4
+                pts.append((np.array([x0 + r[0] * t, y0 + r[1] * t, z0 + (z1 - z0) * t + 2.1 - 0.8 * t * (1 - t)]),
+                            u0 + (u1 - u0) * t))
+            for (p0, ua), (p1, ub) in zip(pts, pts[1:]):
+                q = [d.P(*p0), d.P(*p1), d.P(*(p1 + [0, 0, hb])), d.P(*(p0 + [0, 0, hb]))]
+                uv = [(ua, v0), (ub, v0), (ub, v1), (ua, v1)]
+                m.face(q, nrm, uv, None)
+                m.face(q, -nrm, uv, None)
 
     # .............................................................. background crowds
     def background(self):
