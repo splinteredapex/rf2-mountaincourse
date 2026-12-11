@@ -13,7 +13,7 @@ draw range that is not behind the car.
 yet known: the 3080's memory (10 or 12 GB), screen resolution and refresh. Against the test PC (RX 7900 XTX 24 GB,
 Ryzen 7 9800X3D), estimated, not measured: the rigs' CPU is about 20-30 % slower a thread (rF2's draw calls and
 physics run on few threads, so the object count is the tighter budget), the GPU about 35-45 % slower at 1440p.
-**Rule of thumb: the test PC must show about 1.7 times the rigs' target** (90 fps on the rigs = about 150 fps on the
+**Load time pass mark (Chris, 11 Dec 2026): warm scene load under 20 s on the test PC** (`windows/load_time.py`, the "scene" column; 11-12 s so far). **Rule of thumb: the test PC must show about 1.7 times the rigs' target** (90 fps on the rigs = about 150 fps on the
 test PC, same settings and screens). Texture memory (214 MB of 256) is small against 10 GB.
 
 The budget figures are guide values for 90 fps and more on a mid-range card, not measurements. The

@@ -17,7 +17,7 @@ The first load after this install will be slow (collision cache, 52-112 s before
    `out\ab\smc_road_asphalt_Albr_plain.dds` as `smc_road_asphalt_Albr.dds` into
    `ModDev\Locations\SnaefellMountain\Assets\MAPs\` (same blocks, unmarked header, as v16a), drive again. Which
    road looks right? No difference = the game ignores the mark. Reinstalling puts the sRGB file back.
-3. **Measure**: load time (start to in the car), fps at Quarterbridge, Glen Helen, Ramsey, shadows Medium and Max. Pass mark: about 150 fps here for 90 on the rigs (RTX 3080, 5800X3D; estimated factor 1.7).
+3. **Measure**: load time (pass: warm scene load under 20 s, printed by the test bed), fps at Quarterbridge, Glen Helen, Ramsey, shadows Medium and Max. Pass mark: about 150 fps here for 90 on the rigs (RTX 3080, 5800X3D; estimated factor 1.7).
 4. **Feel**: Kerrowmoar (33.0 km) and the run to Windy Corner: no kinks; wider Glencrutchery Road, narrower Mountain.
 5. **One AI pit stop** in a short race (review-v16e): the AI enter and leave the pits without a penalty.
 6. Tree shade at Glen Helen, Lezayre, Ballaugh; trace free of "AIW DEV- reseting Waypoints for grid and pit".

@@ -993,7 +993,7 @@ Scene load (track meshes, textures, collision; no user input in it): **11-12 s w
 **52-112 s cold** (first load after an install: 64 s on 8 Dec, 52 s and 112 s on 10 Dec; likely the collision
 cache being built). AI related-waypoint pass about 1.0 s every time. Whole wait, scene to cars on the grid: 25-30 s
 warm, 66-131 s cold, but the middle phase sometimes takes 33-65 s, which probably includes time in the menus, so
-only the scene phase is a clean number. Proposed pass mark (to agree with Chris): warm scene load under 20 s
+only the scene phase is a clean number. Pass mark (agreed by Chris, 11 Dec): warm scene load under 20 s
 on the test PC, which allows for the rigs' slower CPU and disks. The test bed now prints this after each run.
 
 ## Not done yet
