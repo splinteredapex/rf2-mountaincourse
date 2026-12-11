@@ -115,7 +115,7 @@ station_from_m,station_to_m,side,marking,colour,confidence,video_t_s,notes,basis
 52950,53300,C,centre_double_solid,white,med,,approach to Keppel Gate; trail film 250 m survey,"seen, size by rule"
 53450,53500,C,deflection_arrow_large,white,high,866,large white turn arrow,"seen, size by rule"
 54200,54250,C,deflection_arrow_large,white,high,881,large white turn arrow,"seen, size by rule"
-54200,54250,L,painted_kerb_black_white,black/white,med,2947,Keppel Gate; road-car film,"seen, size by rule"
+54200,54250,L,painted_kerb_black_white,red/white,med,2947,Keppel Gate; road-car film; red-white in the Harrison onboard 15:24 (docs/film-2025-harrison.md),"seen, size by rule"
 54450,54800,C,centre_double_solid,white,high,,Kate's Cottage; trail film 250 m survey,"seen, size by rule"
 55440,55480,R,painted_kerb_black_white,black/white,med,3007,Creg-ny-Baa exit; road-car film,"seen, size by rule"
 55650,55850,C,no_centre_line,,med,,Creg-ny-Baa junction; trail film 250 m survey,"seen, size by rule"

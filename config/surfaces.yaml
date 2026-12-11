@@ -44,7 +44,7 @@ surfaces:
     set: {Dry: 1.02, Wet: 0.80}
   paint_white:                # road paint (RoadPaint_* objects, pipeline/markings.py): slippery when wet
     stock: road
-    materials: [line_white, line_black]
+    materials: [line_white, line_black, line_red]
     set: {Dry: 0.92, Wet: 0.55}
   paint_yellow:               # yellow kerb-side lines and the yellow box
     stock: road

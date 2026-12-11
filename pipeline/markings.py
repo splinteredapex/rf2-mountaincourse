@@ -382,7 +382,7 @@ class Paint:
                 elif mk == "yellow_line":
                     yellow[on, col] = np.maximum(yellow[on, col], 1)
                 elif mk == "painted_kerb_black_white":
-                    kerb[on, col] = "bw"
+                    kerb[on, col] = "rw" if "red" in (r.get("colour") or "") else "bw"
                 elif mk == "kerb_white_painted":
                     kerb[on, col] = "w"
                 elif mk == "cycle_lane_green":
@@ -415,10 +415,11 @@ class Paint:
             self.stats["yellow_km"] = self.stats.get("yellow_km", 0) + km((yellow[:, col] >= 1) & free)
             for run in _runs((kerb[:, col] == "w") & free):
                 self.band("line_white", run[0], run[-1] + 1, *at(0.0, 0.15))
-            for run in _runs((kerb[:, col] == "bw") & free):
-                for f in range(run[0], run[-1] + 1):
-                    block = int(sc.st[f] // 1.0) % 2
-                    self.band("line_white" if block else "line_black", f, f + 1, *at(0.0, 0.15))
+            for code, dark in (("bw", "line_black"), ("rw", "line_red")):     # 1 m blocks
+                for run in _runs((kerb[:, col] == code) & free):
+                    for f in range(run[0], run[-1] + 1):
+                        block = int(sc.st[f] // 1.0) % 2
+                        self.band("line_white" if block else dark, f, f + 1, *at(0.0, 0.15))
             self.stats["kerb_paint_m"] = self.stats.get("kerb_paint_m", 0) + float((kerb[:, col] != "").sum() * step)
             # side-road mouths: the give-way line (diagram 1003) where a public road joins, by rule
             if c["give_way_at_side_roads"]:
