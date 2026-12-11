@@ -79,7 +79,7 @@ sheeted barriers and boards; 16 new painted kerbs.
 - **Test bed in one click: `TestBed.exe`** (repo root; source `windows/testbed.py`, rebuild line in
   `windows/testbed_launcher.py`): HDR off, Steam closed, capture + lap logger, ModDev; after the drive HDR
   back on and film-against-game sheets in `out/sheets`.
-- TT rig (11 Dec, owner): RTX 3080, Ryzen 7 5800X3D, three 1080p projectors at 120 Hz (5760 x 1080) (`docs/performance.md`). Still to confirm: 3080 10 or 12 GB.
+- TT rig (11 Dec, owner): RTX 3080, Ryzen 7 5800X3D, three 1080p projectors at 120 Hz (5760 x 1080) (`docs/performance.md`). 3080 taken as 10 GB (Chris, 11 Dec).
 - Read `docs/knowledge.md` before modelling.
 
 ## History: cloud handover (final), 8 Dec 2026

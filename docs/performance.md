@@ -9,7 +9,7 @@ draw range that is not behind the car.
 | Objects (one draw call each, more with shadows) | 1,200 | The same |
 | Texture memory | 1 GB (was 256 MB) | All textures of the lap; they are shared, so this does not change round the lap |
 
-**The TT rig (Sim Centre owner via Chris, 11 Dec 2026):** RTX 3080 (10 or 12 GB to confirm), Ryzen 7 5800X3D, three
+**The TT rig (Sim Centre owner via Chris, 11 Dec 2026):** RTX 3080 10 GB (Chris, 11 Dec: assume 10 GB), Ryzen 7 5800X3D, three
 1080p projectors at 120 Hz, 5760 x 1080 in all. **Target: 120 fps on the rig** (8.3 ms a frame). Against the test PC
 (RX 7900 XTX, 9800X3D, three 2560 x 1440 screens, 7680 x 1440), estimated, not measured:
 - GPU about even: the rig draws 56 % of the test PC's pixels on a card about 60 % as fast.
@@ -20,8 +20,8 @@ draw range that is not behind the car.
 - Projectors: lower contrast and different gamma from monitors, so the final look of the road and light is checked on
   the rig itself.
 
-**Texture budget 1 GB (Chris, 11 Dec 2026: "we know we're targeting a 3080")**, provisional until the 3080's memory
-(10 or 12 GB) is confirmed. Estimated split of 10 GB at 7680 x 1440: render targets, HDR and shadow maps about 1.5 GB,
+**Texture budget 1 GB (Chris, 11 Dec 2026: "we know we're targeting a 3080")**, stays: Chris (11 Dec) says plan for the 10 GB 3080.
+Estimated split of 10 GB at 7680 x 1440: render targets, HDR and shadow maps about 1.5 GB,
 32 cars with liveries 2-3 GB, driver and UI about 1 GB, so the track could take more; 1 GB is set by load time, not
 memory: every texture is read and uploaded at load, and the warm scene load must stay under 20 s. Spend it where the
 eye is: the road (albedo, all tarmacs on PBR), verges, walls and buildings by the road. Check the load time after each
