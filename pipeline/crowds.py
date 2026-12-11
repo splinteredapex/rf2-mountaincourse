@@ -819,7 +819,7 @@ class Life:
     def free(self, x, y, r):
         return self.d.clear_of_buildings(x, y, r)
 
-    def person(self, x, y, z, f, t, cells, scale=(0.93, 1.06), front_row=False):
+    def person(self, x, y, z, f, t, cells, scale=(0.88, 1.0), front_row=False):
         """One person card facing the road, turned towards oncoming cars so it never shows edge-on. Front-row
         and pavement people (Chris 11 Dec: front rows first) get a second card at right angles with their side
         view, so they keep a body as the car passes them."""
@@ -834,7 +834,7 @@ class Life:
         s = rr.uniform(*scale)
         m = self.mesh("Crowds", x, y)
         card(m, self.d.P, (x, y, z - 0.03), right, 1.0 * s, 2.0 * s, f"p{k}")
-        if front_row and k not in BACKS and (self.c.get("people") or {}).get("side_card", True):
+        if front_row and k not in BACKS and (self.c.get("people") or {}).get("side_card", False):
             # side view, the figure's front towards `face` (the render shows it facing image-left); cropped to the
             # middle 60 % of the cell so the cross with the front card is small (review-v16m: crossed boards)
             u0, v0, u1, v1 = rect_uv(f"s{k}")
@@ -946,7 +946,7 @@ class Life:
         front = np.zeros(len(ed), bool)
         bare = np.zeros(len(ed), bool)
         for k in range(len(ed)):
-            gs = d.edges_at(i[k], col[k])
+            gs = d.edges_at(i[k], col[k], hard=True)       # padding alone (air fence, blocks) does not count
             if not gs:
                 bare[k] = ed[k] < 4.0
             else:

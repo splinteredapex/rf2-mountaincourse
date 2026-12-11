@@ -243,12 +243,9 @@ def post_box(lay, x, y, z, t, f, P):
     rect(lay, "score_white", c, mid - v * 0.08, mid + v * 0.08, z + 0.85, z + 1.0, f, P, 0.02)
 
 
-def lamp_post(lay, x, y, z, t, f, P, h=8.0):
-    """Street lamp: grey column, short arm over the road, flat lantern."""
-    _octo(lay, "steel_grey", x, y, z - 0.2, z + h, 0.1, 0.06, P=P, sides=6)
-    q = np.array([x, y]) + f * 0.9
-    _abox(lay, KIND, "steel_grey", x + f[0] * 0.45, y + f[1] * 0.45, z + h - 0.05, P, 1.0, 0.06, 0.06, _hd(f))
-    _abox(lay, KIND, "steel_grey", q[0], q[1], z + h - 0.12, P, 0.6, 0.28, 0.14, _hd(f))
+def lamp_post(lay, x, y, z, t, f, P, h=8.0, kind=KIND):
+    """Street lamp: tapered galvanised column, raked arm over the road, flat LED lantern (lamp_head)."""
+    lamp_head(lay, x, y, z, t, f, P, "column", kind, h)
 
 
 def telegraph_pole(lay, x, y, z, t, f, P, h=8.5):
@@ -371,28 +368,7 @@ def lamp_style(lay, x, y, z, t, f, P, style="column", kind="Poles"):
     """Street lamps by area. column: 8 m galvanised column, short arm, flat LED lantern (Douglas).
     column6: 6 m column with a slim post-top lantern (villages). swan: old concrete column with a
     swan-neck arm (Manx villages). heritage: black cast column with a lantern on a crook (Ramsey)."""
-    hd = _hd(f)
-    if style == "heritage":
-        _octo(lay, "trim_black", x, y, z - 0.2, z + 0.9, 0.16, 0.12, P=P, kind=kind)
-        _octo(lay, "trim_black", x, y, z + 0.9, z + 5.0, 0.08, 0.06, P=P, kind=kind, sides=6)
-        q = np.array([x, y]) + f * 0.55
-        _abox(lay, kind, "trim_black", x + f[0] * 0.3, y + f[1] * 0.3, z + 4.85, P, 0.65, 0.05, 0.05, hd)
-        _abox(lay, kind, "sign_cream", q[0], q[1], z + 4.35, P, 0.32, 0.32, 0.45, hd)
-        _abox(lay, kind, "trim_black", q[0], q[1], z + 4.8, P, 0.42, 0.42, 0.1, hd)
-        return
-    if style == "column6":
-        _octo(lay, "steel_grey", x, y, z - 0.2, z + 6.0, 0.08, 0.06, P=P, kind=kind, sides=6)
-        _octo(lay, "steel_grey", x, y, z + 6.0, z + 6.5, 0.12, 0.2, P=P, kind=kind, sides=6)
-        return
-    if style == "swan":
-        _octo(lay, "concrete", x, y, z - 0.2, z + 6.5, 0.12, 0.08, P=P, kind=kind, sides=6)
-        for k, (a, b) in enumerate(((0.0, 0.5), (0.5, 1.0), (1.0, 1.3))):
-            q = np.array([x, y]) + f * (a + b) / 2
-            _abox(lay, kind, "concrete", q[0], q[1], z + 6.5 + (0.25 - 0.12 * k), P, b - a + 0.05, 0.08, 0.08, hd)
-        q = np.array([x, y]) + f * 1.35
-        _abox(lay, kind, "steel_grey", q[0], q[1], z + 6.3, P, 0.5, 0.22, 0.14, hd)
-        return
-    lamp_post(lay, x, y, z, t, f, P)   # "column"
+    lamp_head(lay, x, y, z, t, f, P, style, kind)       # v16r: modelled arms and lanterns (was boxes)
 
 
 def wires(lay, a, b, za, zb, P, sag=0.5, n_wires=2, kind="Wires"):
@@ -424,7 +400,7 @@ def wires(lay, a, b, za, zb, P, sag=0.5, n_wires=2, kind="Wires"):
                                                       P(*(p0 + nrm * hw), z0)], np.array([0, 0, 1.0]), corners=False)
 
 
-POLE_PAD = dict(radius=0.32, band_m=0.6, sides=8)   # ESTIMATED from film frames (Bray Hill, Ballaugh lamp posts)
+POLE_PAD = dict(radius=0.22, band_m=0.5, sides=6)   # ESTIMATED from film frames (Bray Hill, Ballaugh lamp posts)
 
 
 def bale_wrap(lay, x, y, z, t, f, P, h=1.8, rng=None):
@@ -432,20 +408,23 @@ def bale_wrap(lay, x, y, z, t, f, P, h=1.8, rng=None):
     Seen in the films (docs/knowledge.md, "Known facts"): poles are padded red-white, not straw-baled; the
     earlier 1.3 x 1.1 x 1.8 m block in a flat atlas colour read as a plain cube (Run 12 stills). The
     `barrier_red_white` material stripes along U every metre, so U runs up the sleeve scaled to `band_m`.
-    Eight sides and a top: 9 faces. Name kept so the dressing callers stay as they are."""
-    r, band, n = POLE_PAD["radius"], POLE_PAD["band_m"], POLE_PAD["sides"]
-    m = lay.mesh("RaceDay", "barrier_red_white", x, y)
-    z0, z1 = z - 0.05, z + h
-    ang = [2 * math.pi * k / n + math.pi / n for k in range(n)]
-    ring = [np.array([x + r * math.cos(a_), y + r * math.sin(a_)]) for a_ in ang]
-    side = 2 * r * math.sin(math.pi / n)
-    for k in range(n):
-        p0, p1 = ring[k], ring[(k + 1) % n]
-        out = (p0 + p1) / 2 - np.array([x, y])
-        v0, v1 = k * side, (k + 1) * side
-        m.face([P(*p0, z0), P(*p1, z0), P(*p1, z1), P(*p0, z1)], np.array([*out, 0.0]),
-               [(0.0, v0), (0.0, v1), (h / band, v1), (h / band, v0)])
-    m.face([P(*p, z1) for p in ring], np.array([0, 0, 1.0]), [(1.5, 0.0)] * n)   # white top
+    Eight sides and a top: 9 faces. Name kept so the dressing callers stay as they are.
+    v16r (capture review, c009_008, c014_022: "striped pillars 2 m wide and 4 m high"): the stripe texture is
+    laid in metres along each face by the OBJ writer, so the bands came out upright and a metre wide. The sleeve
+    is now three bands in the atlas (red, white, red, each `band_m` high), 0.22 m in radius and 1.5 m high: the
+    size of the pads in film 2023 (under 1 m wide)."""
+    r, n = POLE_PAD["radius"], POLE_PAD["sides"]
+    h = min(h, 1.6)
+    # seen, film 2023 f_0141 (Ballagarey): a plain blue pad on a telegraph pole and a plain red one on a post; the
+    # banded red-and-white ones are in docs/knowledge.md. The mix by place is ESTIMATED (a third each).
+    pick = int(abs(x * 3.1 + y * 1.7)) % 3
+    if pick:
+        _octo(lay, "sign_blue" if pick == 1 else "sign_red", x, y, z - 0.05, z + h, r, P=P, kind="RaceDay", sides=n)
+        return
+    nb = 3
+    for b_ in range(nb):
+        z0, z1 = z - 0.05 + h * b_ / nb, z - 0.05 + h * (b_ + 1) / nb
+        _octo(lay, "sign_red" if b_ % 2 == 0 else "steel_white", x, y, z0, z1, r, P=P, kind="RaceDay", sides=n, top=(b_ == nb - 1))
 
 
 def tape_fence(lay, d, z, P, h=1.0, stake_every=3.0, kind="RaceDay"):
@@ -674,3 +653,237 @@ def petrol_station(lay, x, y, z, t, f, P, w=12.0, d=8.0, kind="Buildings"):
             _abox(lay, kind, "steel_white", p[0], p[1], z + 0.15, P, 0.7, 0.45, 1.7, hd)
             rect(lay, "sign_green", c, p + f * 0.23 - t * 0.33, p + f * 0.23 + t * 0.33, z + 1.35, z + 1.6, f, P, 0.01, kind)
             rect(lay, "trim_black", c, p - f * 0.23 + t * 0.33, p - f * 0.23 - t * 0.33, z + 0.9, z + 1.3, -f, P, 0.01, kind)
+
+
+# ---------------------------------------------------------------------- v16r race barriers and lamp heads
+def _resample(d, z, every):
+    """The 2D line d (ground heights z) at even spacing close to `every`: points, heights, arc lengths, unit
+    tangents and left normals."""
+    d = np.asarray(d, float)
+    arc = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
+    n = max(1, int(round(arc[-1] / every)))
+    s = np.linspace(0.0, arc[-1], n + 1)
+    p = np.c_[np.interp(s, arc, d[:, 0]), np.interp(s, arc, d[:, 1])]
+    zz = np.interp(s, arc, np.asarray(z, float))
+    t = np.gradient(p, axis=0)
+    t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
+    return p, zz, s, t, np.c_[-t[:, 1], t[:, 0]]
+
+
+def _tube(lay, kind, look, p0, p1, r, P, sides=4, r1=None):
+    """A thin n-sided tube between two 3D points (lamp arms, fence rails)."""
+    p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
+    ax = p1 - p0
+    L = float(np.linalg.norm(ax))
+    if L < 1e-6:
+        return
+    ax /= L
+    e1 = np.cross(ax, [0.0, 0.0, 1.0])
+    if np.linalg.norm(e1) < 1e-6:
+        e1 = np.array([1.0, 0.0, 0.0])
+    e1 /= np.linalg.norm(e1)
+    e2 = np.cross(ax, e1)
+    r1 = r if r1 is None else r1
+    off = [np.cos(a) * e1 + np.sin(a) * e2 for a in np.pi / sides + np.arange(sides) * 2 * np.pi / sides]
+    for j in range(sides):
+        o0, o1 = off[j], off[(j + 1) % sides]
+        lay.look(kind, look, p0[0], p0[1], [P(*(p0 + o0 * r)), P(*(p0 + o1 * r)), P(*(p1 + o1 * r1)), P(*(p1 + o0 * r1))],
+                 o0 + o1, corners=False)
+
+
+def air_fence(lay, d, z, P, h, w, mat, kind="RaceDay", module_m=2.7, board=False):
+    """Inflated air fence / foam safety barrier (race day). Chris, v16q lap: "blue barriers look like very thin
+    pieces, often without an end or any depth"; the capture review found 2 to 3 m lumpy masses (the old log's
+    1.6 m plus the bulge) with open ends. Now: modules `module_m` long, a flat-footed padded section with a
+    rounded shoulder and top, squeezed in and a little lower at every join (the strap line), and a closed, rounded
+    end at both ends of a run. Height is held to 1.3 m (the TT's air fences and Recticel blocks stand about
+    1.2 m; film 2023 f_0258 Ballaspur, f_0308 Glen Helen). About 16 triangles a metre. `board`: printed cover,
+    u = metres along (each side reads from its own side), v = 0 at the foot to 1 at the top. Returns the length."""
+    h = min(float(h), 1.3)
+    d = np.asarray(d, float)
+    arc = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
+    total = float(arc[-1])
+    if total < 0.6:
+        return 0.0
+    nm = max(1, int(round(total / module_m)))
+    L = total / nm
+    pin = min(0.22, L / 4)
+    s = np.unique(np.concatenate([[k * L, k * L + pin, (k + 1) * L - pin] for k in range(nm)] + [[total]]))
+    p = np.c_[np.interp(s, arc, d[:, 0]), np.interp(s, arc, d[:, 1])]
+    zz = np.interp(s, arc, np.asarray(z, float))
+    t = np.gradient(p, axis=0)
+    t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
+    side = np.c_[-t[:, 1], t[:, 0]]
+    ph = (s / L) % 1.0
+    join = (np.minimum(ph, 1.0 - ph) * L) < 1e-6           # at a join between modules (and the two ends)
+    # half section, left side up to the crown: (share of w/2, share of h)
+    prof = [(1.0, -0.12 / h), (1.0, 0.68), (0.74, 0.94), (0.26, 1.0)]
+    prof = prof + [(-a, b) for a, b in prof[::-1]]
+    m = lay.mesh(kind, mat, *p[len(p) // 2])
+
+    def ring(j, squeeze=1.0, low=1.0):
+        return [P(*(p[j] + side[j] * (w / 2) * a * squeeze), zz[j] + h * b * (low if b > 0.5 else 1.0)) for a, b in prof]
+
+    rings = [ring(j, 0.86 if join[j] else 1.0, 0.95 if join[j] else 1.0) for j in range(len(p))]
+    for k in range(len(p) - 1):
+        for q in range(len(prof) - 1):
+            a0, b0 = prof[q]
+            a1, b1 = prof[q + 1]
+            left = a0 + a1 >= 0
+            if abs(b1 - b0) < 1e-9:                       # the crown
+                nn = np.array([0.0, 0.0, 1.0])
+            else:
+                nn = np.array([*(side[k] * (1.0 if left else -1.0)), 0.35 if min(b0, b1) > 0.6 else 0.0])
+            uv = None
+            if board:
+                A_, B_ = (total - s[k], total - s[k + 1]) if left else (s[k], s[k + 1])
+                v0, v1 = float(np.clip(b0, 0.0, 1.0)), float(np.clip(b1, 0.0, 1.0))
+                uv = [(A_, v0), (B_, v0), (B_, v1), (A_, v1)]
+            m.face([rings[k][q], rings[k + 1][q], rings[k + 1][q + 1], rings[k][q + 1]], nn, uv)
+    for j, sg in ((0, -1.0), (len(p) - 1, 1.0)):            # closed, rounded ends: a smaller ring 0.18 m out, then a cap
+        tt = np.array([*t[j], 0.0]) * sg
+        c2 = p[j] + t[j] * sg * 0.18
+        cap = [P(*(c2 + side[j] * (w / 2) * a * 0.6), zz[j] + h * (b * 0.86 if b > 0.5 else b)) for a, b in prof]
+        r0 = rings[j]
+        for q in range(len(prof) - 1):
+            mid = np.array([*(side[j] * np.sign(prof[q][0] + prof[q + 1][0])), 0.4]) + tt
+            m.face([r0[q], r0[q + 1], cap[q + 1], cap[q]], mid, [(0.0, 0.0)] * 4 if board else None)
+        cen = np.mean(cap, axis=0)
+        for q in range(len(prof) - 1):
+            m.face([cap[q], cap[q + 1], cen], tt, [(0.0, 0.0)] * 3 if board else None)
+    return total
+
+
+def sheeted_barrier(lay, d, z, P, h, depth, mat, kind="RaceDay", panel_m=3.0, posts=True, board=False):
+    """Plastic sheeting or a plain banner on a fence (film 2023: bright blue tarpaulin on the fence at Glen Helen,
+    f_0308; dark blue banner on the rail fence at Braddan, f_0077; film 2025: one-colour boards at the slow
+    corners). Drawn as a body `depth` thick (never a single sheet: Chris, v16q, "thin pieces without an end or
+    any depth"): both faces, a top, closed ends, the sheet sagging between the posts (the top dips 5 cm at
+    mid-panel and the faces belly out 3 cm), and a steel post standing 12 cm proud of the top at every panel
+    joint and at both ends. About 9 triangles a metre. Sizes ESTIMATED from the frames. `board`: a printed
+    hoarding (ad_NN): u = metres along, each face reading from its own side, v = 0 at the foot to 1 at the top."""
+    total = float(np.linalg.norm(np.diff(np.asarray(d, float), axis=0), axis=1).sum())
+    if total < 0.8:
+        return 0.0
+    n_pan = max(1, int(round(total / panel_m)))           # whole panels: a post at every second point
+    p, zz, s, t, side = _resample(d, z, total / (2 * n_pan))
+    m = lay.mesh(kind, mat, *p[len(p) // 2])
+    mid = (np.arange(len(p)) % 2) == 1
+    hw = depth / 2 + np.where(mid, 0.03, 0.0)
+    top = zz + h - np.where(mid, 0.05, 0.0)
+    Lf, Rf = p + side * hw[:, None], p - side * hw[:, None]
+    vb = -0.1 / h
+    for k in range(len(p) - 1):
+        nn = np.array([*side[k], 0.0])
+        uvl = uvr = uvt = None
+        if board:
+            A_, B_ = s[-1] - s[k], s[-1] - s[k + 1]
+            uvl = [(A_, vb), (B_, vb), (B_, 1.0), (A_, 1.0)]
+            uvr = [(s[k], vb), (s[k + 1], vb), (s[k + 1], 1.0), (s[k], 1.0)]
+            uvt = [(0.0, 0.0)] * 4
+        m.face([P(*Lf[k], zz[k] - 0.1), P(*Lf[k + 1], zz[k + 1] - 0.1), P(*Lf[k + 1], top[k + 1]), P(*Lf[k], top[k])], nn, uvl)
+        m.face([P(*Rf[k], zz[k] - 0.1), P(*Rf[k + 1], zz[k + 1] - 0.1), P(*Rf[k + 1], top[k + 1]), P(*Rf[k], top[k])], -nn, uvr)
+        m.face([P(*Lf[k], top[k]), P(*Lf[k + 1], top[k + 1]), P(*Rf[k + 1], top[k + 1]), P(*Rf[k], top[k])], np.array([0, 0, 1.0]), uvt)
+    for j, sg in ((0, -1.0), (len(p) - 1, 1.0)):
+        m.face([P(*Lf[j], zz[j] - 0.1), P(*Rf[j], zz[j] - 0.1), P(*Rf[j], top[j]), P(*Lf[j], top[j])], np.array([*t[j], 0.0]) * sg,
+               [(0.0, 0.0)] * 4 if board else None)
+    if posts:
+        for j in range(0, len(p), 2):
+            q = p[j] - side[j] * (depth / 2 + 0.03) if depth < 0.3 else p[j]
+            _octo(lay, "steel_grey", q[0], q[1], zz[j] - 0.1, zz[j] + h + 0.12, 0.03, P=P, kind=kind, sides=4)
+            if depth < 0.3:                               # a foot towards the back, as a banner frame stands
+                b = q - side[j] * 0.45
+                _tube(lay, kind, "steel_grey", [q[0], q[1], zz[j] + h * 0.7], [b[0], b[1], zz[j] + 0.02], 0.02, P, sides=3)
+    return float(s[-1])
+
+
+def block_barrier(lay, d, z, P, h=1.05, depth=0.55, kind="RaceDay", module_m=2.7):
+    """Red-and-white padded barrier (seen, film 2023: Union Mills f_0108, Ballagarey f_0141, Glen Vine f_0195,
+    Kirk Michael f_0480, Glen Duff f_0712): foam modules about 2.7 m long and 1 m high standing end to end at
+    the road edge, alternately red and white, square-sided with soft shoulders. Each module is its own closed
+    box 3 cm from the next, so every run has ends and depth. 16 triangles a module (6 a metre). Module size
+    ESTIMATED from the frames; colours from the atlas (no texture needed)."""
+    p, zz, s, t, side = _resample(d, z, module_m)
+    prof = [(1.0, -0.05 / h), (1.0, 0.82), (0.72, 1.0), (-0.72, 1.0), (-1.0, 0.82), (-1.0, -0.05 / h)]
+    n = 0
+    for k in range(len(p) - 1):
+        look = "sign_red" if k % 2 == 0 else "steel_white"
+        tk = (p[k + 1] - p[k]) / max(np.linalg.norm(p[k + 1] - p[k]), 1e-9)
+        sd = np.array([-tk[1], tk[0]])
+        a, b = p[k] + tk * 0.015, p[k + 1] - tk * 0.015
+        c = (a + b) / 2
+        ra = [P(*(a + sd * (depth / 2) * u), zz[k] + h * v) for u, v in prof]
+        rb = [P(*(b + sd * (depth / 2) * u), zz[k + 1] + h * v) for u, v in prof]
+        for q in range(len(prof) - 1):
+            u0, v0 = prof[q]
+            u1, v1 = prof[q + 1]
+            nn = np.array([0.0, 0.0, 1.0]) if abs(v1 - v0) < 1e-9 else np.array([*(sd * np.sign(u0 + u1)), 0.5 if min(v0, v1) > 0.5 else 0.0])
+            lay.look(kind, look, c[0], c[1], [ra[q], rb[q], rb[q + 1], ra[q + 1]], nn, corners=False)
+        for ring, sg in ((ra, -1.0), (rb, 1.0)):
+            tt = np.array([*(tk * sg), 0.0])
+            lay.look(kind, look, c[0], c[1], [ring[0], ring[1], ring[4], ring[5]], tt, corners=False)
+            lay.look(kind, look, c[0], c[1], [ring[1], ring[2], ring[3], ring[4]], tt, corners=False)
+        n += 1
+    return n
+
+
+def _lantern(lay, kind, c, f, z, P, L=0.72, wd=0.28, th=0.09, look="steel_grey", tilt=0.06):
+    """A flat LED street lantern: a wedge-shaped body along `f` from its spigot at c (2D), thicker at the
+    column end, with a pale light panel underneath (the old head had no underside, so it was a hole from the
+    road). 12 triangles."""
+    c = np.asarray(c, float)
+    v = np.array([-f[1], f[0]])
+    a, b = c, c + f * L
+    za, zb = z, z + L * tilt
+    hw0, hw1 = wd * 0.32, wd / 2
+    top = [P(*(a + v * hw0), za + th), P(*(b + v * hw1), zb + th * 0.55), P(*(b - v * hw1), zb + th * 0.55), P(*(a - v * hw0), za + th)]
+    bot = [P(*(a + v * hw0), za), P(*(b + v * hw1), zb), P(*(b - v * hw1), zb), P(*(a - v * hw0), za)]
+    lay.look(kind, look, c[0], c[1], top, np.array([0, 0, 1.0]), corners=False)
+    lay.look(kind, "sign_cream", c[0], c[1], bot, np.array([0, 0, -1.0]), corners=False)
+    for i0, i1, nrm in ((0, 1, v), (1, 2, f), (2, 3, -v), (3, 0, -f)):
+        lay.look(kind, look, c[0], c[1], [bot[i0], bot[i1], top[i1], top[i0]], np.array([*nrm, 0.0]), corners=False)
+
+
+def lamp_head(lay, x, y, z, t, f, P, style="column", kind="Poles", h=None):
+    """Street lamps as the films show them (Chris, v16q: "the top of lamp-posts look terrible": a flat bar on a
+    pole, no lantern). Seen: tall galvanised columns with a short raked arm and a flat LED lantern in Douglas and
+    the villages (film 2023 f_0077 Braddan, slow lap), black columns with a hanging lantern in Ramsey; the
+    concrete swan necks are ESTIMATED (older village columns). Heights and arm lengths ESTIMATED.
+        column    8 m tapered column, 1.1 m arm rising 12 degrees, flat LED lantern        ~56 triangles
+        column6   6 m column, lantern on a 0.3 m spigot at the top                         ~40
+        swan      6.5 m concrete column, swan neck over the road, lantern hanging level    ~64
+        heritage  5 m black column on a fluted base, crook arm, hexagonal lantern and cap  ~80"""
+    f = np.asarray(f, float)
+    c = np.array([x, y])
+    if style == "heritage":
+        _octo(lay, "trim_black", x, y, z - 0.2, z + 0.9, 0.16, 0.11, P=P, kind=kind, top=False)
+        _octo(lay, "trim_black", x, y, z + 0.9, z + 5.0, 0.075, 0.055, P=P, kind=kind, sides=6)
+        pts = [(0.0, 4.75), (0.25, 5.15), (0.5, 5.15), (0.6, 4.95)]                 # crook: up, over and down
+        for (a0, h0), (a1, h1) in zip(pts, pts[1:]):
+            _tube(lay, kind, "trim_black", [*(c + f * a0), z + h0], [*(c + f * a1), z + h1], 0.025, P)
+        q = c + f * 0.6
+        _octo(lay, "sign_cream", q[0], q[1], z + 4.42, z + 4.82, 0.11, 0.17, P=P, kind=kind, sides=6, top=False)   # glass
+        _octo(lay, "trim_black", q[0], q[1], z + 4.82, z + 4.97, 0.2, 0.04, P=P, kind=kind, sides=6)                # cap
+        _octo(lay, "trim_black", q[0], q[1], z + 4.36, z + 4.42, 0.07, 0.11, P=P, kind=kind, sides=6, top=False)
+        return
+    if style == "column6":
+        h = h or 6.0
+        _octo(lay, "steel_grey", x, y, z - 0.2, z + h, 0.085, 0.05, P=P, kind=kind, sides=6, top=False)
+        _tube(lay, kind, "steel_grey", [x, y, z + h - 0.02], [*(c + f * 0.3), z + h + 0.1], 0.03, P)
+        _lantern(lay, kind, c + f * 0.25, f, z + h + 0.06, P, L=0.62, wd=0.26)
+        return
+    if style == "swan":
+        h = h or 6.5
+        _octo(lay, "concrete", x, y, z - 0.2, z + h, 0.13, 0.08, P=P, kind=kind, sides=6, top=False)
+        pts = [(0.0, h), (0.15, h + 0.55), (0.55, h + 0.8), (1.0, h + 0.7), (1.25, h + 0.45)]
+        for (a0, h0), (a1, h1) in zip(pts, pts[1:]):
+            _tube(lay, kind, "concrete", [*(c + f * a0), z + h0], [*(c + f * a1), z + h1], 0.045, P)
+        _lantern(lay, kind, c + f * 1.05, f, z + h + 0.32, P, L=0.6, wd=0.26, th=0.12, tilt=0.0)
+        return
+    h = h or 8.0                                          # "column"
+    _octo(lay, "steel_grey", x, y, z - 0.2, z + h, 0.1, 0.055, P=P, kind=kind, sides=6, top=False)
+    _octo(lay, "steel_grey", x, y, z - 0.2, z + 1.1, 0.12, 0.12, P=P, kind=kind, sides=6, top=False)       # door section
+    arm = [(0.0, h - 0.05), (0.45, h + 0.16), (1.1, h + 0.3)]
+    for (a0, h0), (a1, h1) in zip(arm, arm[1:]):
+        _tube(lay, kind, "steel_grey", [*(c + f * a0), z + h0], [*(c + f * a1), z + h1], 0.035, P)
+    _lantern(lay, kind, c + f * 1.02, f, z + h + 0.26, P)

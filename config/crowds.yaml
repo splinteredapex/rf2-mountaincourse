@@ -30,6 +30,8 @@ edges:
   open_fence_m: 3.0           #   stakes and red-and-white tape this far off the road elsewhere (ESTIMATED)
 
 people:
+  side_card: false            # the second, side-on card of front-row figures: off (capture review v16q: seen from the
+                              # front it shows as a white line down every figure, c006_010, c012_006, c016_018)
   turn_to_traffic_deg: 35     # cards face the road, turned this far towards oncoming cars (never edge-on)
 
 # How each kind of spot in data/viewing_spots.csv is laid out. setback_m: first row beyond the wall or

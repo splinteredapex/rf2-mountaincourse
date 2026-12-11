@@ -83,6 +83,19 @@ marker_posts:
 
 race_day:
   # Race-week items, in the RaceDay / Spectators layers.
+  # Race barriers where the films show them (v16r; Chris v16q: "I didn't see many red and white barriers"). The rows
+  # are data/roadside_survey.csv edge rows of value barrier_temp (SEEN: film and time on each row); the kind is read
+  # from the notes: red-and-white padded modules, air fence, sheeting, sponsor hoardings (our own boards), yellow crowd
+  # barriers. The older log's race rows (data/roadside_reference.csv) are no longer drawn (scenery
+  # race_barriers_from_survey: false in config/course.yaml brings them back).
+  survey_barriers:
+    enabled: true
+    # what the survey rows miss. kind: blocks | air | sheet | boards | panels; mat for air and sheet
+    extra:
+      - {from_m: 12520, to_m: 12560, side: L, kind: air, mat: air_fence_white, setback: "0",
+         why: "Ballaspur: white padding on the wall on the left, film 2023 f_0258 (12,549 m); length ESTIMATED"}
+      - {from_m: 22800, to_m: 22866, side: L, kind: blocks, mat: barrier_red_white, setback: "1",
+         why: "Kirk Michael: red and white padded modules on the left, film 2023 f_0477 to f_0480 (the survey row there reads them as a painted wall)"}
   marshal_posts_at_corners: true   # a marshal post at every named corner (data/pace_notes.csv), outside of the bend
   marshal_skip_near_logged_m: 250
   # digital red-flag panels (41 round the course from 2020s; positions not published, so spread over named corners)
