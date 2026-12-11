@@ -933,6 +933,20 @@ Workshop description (Steam API, 10 Dec; change notes not yet read):
 - Where we can beat it: its road is the pre-2006 road (before Windy Corner and Brandish were widened), from
   a GPL track begun in 2005; few trees (only some converted to billboards); textures kept from GPL.
 
+## v16b (11 Dec, full rebuild overnight; 2025 dressing and the object budget; `build/lap/CHANGES.md`)
+
+- Installed in ModDev; v16a kept in `out/backup/v16a`. Not yet driven.
+- Worst 180-degree view, full detail: **1,132 objects** (v16a 1,306; budget 1,200), 1.28 M triangles, from
+  `scenery.chunk_merge` (BldBack 4, Roofs 2, Buildings 2).
+- Flag panels: 24 of 41 placed (two targets picked the same corner, or the spot was blocked). Fixed in the code after
+  the build (falls back to the next-nearest free corner); from v16c.
+- **Heights, ICESat-2 (seen, all 47 passes 2022-25, `tools/check_heights.py`)**: laser minus Copernicus on 7,434
+  open-ground points: median +1.28 m, MAD 0.70 m. Most points are below 100 m altitude (+1.44 m there); above 100 m
+  +0.14 to +0.22 m. So our absolute level is about 1 m low near the coast and right on the hills. Only 3 laser points
+  lie on open road: too few to judge the road. No correction: an even offset of a metre does not change how the
+  road drives, and the low-ground figure may be Copernicus reading short crops as ground (estimated). Revisit if a
+  surveyed spot height (OS benchmark, Snaefell summit) disagrees.
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.
