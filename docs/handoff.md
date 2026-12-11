@@ -2,21 +2,23 @@
 
 ## 11 Dec: read this first (Chris away from the gaming PC; no game run since 10 Dec 21:35)
 
+**Build**: **v16d** installing into ModDev on 11 Dec afternoon (log `out/logs/build_mod_v16d.log`; v16a backup
+`out/backup/v16a`). It carries v16b/c plus Chris's three decisions: start line 150 m back, road width by stretch,
+six kinks smoothed. What changed: `build/lap/CHANGES.md` (copy `out/logs/CHANGES_v16d.md`). Fable review:
+`docs/reviews/review-v16d.md`.
+
 **Test list for Chris** (run `TestBed.exe`, drive, quit from the menu; one item per drive is best):
-1. **Road colour first**: at the start line, is the road grey and normally bright? review-v16a finding 1: if it
-   is about three times too bright or looks wet or dusty all over, say so (albedo format / effects switches).
-2. **Measure**: load time (start to in the car), fps at Quarterbridge, Glen Helen, Ramsey with shadows Medium
-   and Max. Nothing has been measured since v12.
-3. **Timing**: do sector and lap times appear (drive past Glen Helen, 15.3 km)?
-4. **Load stall**: trace free of "AIW DEV- reseting Waypoints for grid and pit"?
-5. Tree shade on the road at Glen Helen, Lezayre, Ballaugh (grey blobs in crowns or hard diamonds = tell me).
+1. **Race start and timing first** (the line moved): AI leave the grid, the lap and sector times appear (sector 1
+   ends near Glen Helen, 15.5 km after the line). Grid, lights and the timekeepers' box should sit just before
+   the Grandstand.
+2. **Road colour**: at the start line, is the road grey and normally bright (not green, not about three times too
+   bright, not wet or dusty all over)? All tarmacs are now neutral-cool.
+3. **Measure**: load time (start to in the car), fps at Quarterbridge, Glen Helen, Ramsey, shadows Medium and Max.
+4. **Feel**: Kerrowmoar (33.0 km) and the run to Windy Corner: no kinks; wider Glencrutchery Road, narrower Mountain.
+5. Tree shade at Glen Helen, Lezayre, Ballaugh; trace free of "AIW DEV- reseting Waypoints for grid and pit".
 
-**Decisions for Chris** (findings, "11 Dec: films against the build"): move the start line ~145 m back (two films);
-road width by section instead of 7.3 m everywhere; feel for centreline kinks at Kerrowmoar (33.0 km) and five others.
-
-**Builds**: v16a installed overnight (backup `out/backup/v16a`). **v16c** exporting on 11 Dec morning, installs
-over it when done (v16b was built but not installed: its road age moved patches round the whole lap). v16c =
-2025 dressing, objects 1,133 and triangles 1.07 M in the worst view (both in budget), undated road as v16a.
+**Decided by Chris (11 Dec)**: start line moved (2025 film), widths by majority of films, kinks smoothed; bales to
+sheeted barriers and boards; 16 new painted kerbs.
 
 **Log** (newest last):
 - 10 Dec 21:35 race start fixed (stock-sized timing gates), seen with Chris.
@@ -29,6 +31,9 @@ over it when done (v16b was built but not installed: its road age moved patches 
   fences, gains verge marker posts; bales become blue-sheeted barriers and slow-corner bales plain coloured
   boards (Chris approved); 16 new painted kerbs (approved; the red-white one at Douglas Road Corner draws
   black-white until markings.py has a red kerb); LED screen opposite the Grandstand; flatter terrain coarse.
+- 11 Dec: Chris decided start line, widths, kinks. v16d built (lap 60,792.5 m, timing line 60,642.5; worst view
+  1.07 M triangles, 1,139 objects; textures 214 MB). Red-white kerbs now drawn red. Next build: mile boards count
+  from the timing line (d80edfc).
 
 ## Windows session (owner from 8 Dec), last updated 8 Dec 2026, 19:25
 
