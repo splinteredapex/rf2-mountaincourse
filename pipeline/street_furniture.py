@@ -286,14 +286,20 @@ def marshal_post_board(lay, x, y, z, t, f, P):
 
 
 def flag_panel(lay, x, y, z, t, f, P):
-    """Digital red-flag panel (fitted 2020s): a dark 1 m square screen on a grey post, facing riders.
+    """Digital red-flag panel (fitted 2020s): a dark 1 m square screen in a grey cabinet with a sun hood, on a post.
     t runs along the road, f points at it; the screen faces oncoming riders (-t)."""
     c = np.array([x, y])
     hd = _hd(t)
     _abox(lay, "RaceDay", "metal_grey", c[0], c[1], z - 0.2, P, 0.1, 0.1, 3.0, hd)
-    q = c - t * 0.06
-    rect(lay, "trim_black", q, q - f * 0.5, q + f * 0.5, z + 2.0, z + 3.0, -t, P, 0.0, "RaceDay")
-    rect(lay, "metal_grey", q, q + f * 0.5, q - f * 0.5, z + 2.0, z + 3.0, t, P, 0.08, "RaceDay")
+    q = c - t * 0.12                                  # cabinet 0.2 m deep, clamped to the post
+    _abox(lay, "RaceDay", "metal_grey", q[0], q[1], z + 1.95, P, 0.2, 1.1, 1.1, hd)
+    q = c - t * 0.22                                  # the screen, inset in the front frame
+    rect(lay, "trim_black", q, q - f * 0.48, q + f * 0.48, z + 2.0, z + 3.0, -t, P, 0.004, "RaceDay")
+    q = c - t * 0.29                                  # sun hood over the screen
+    _abox(lay, "RaceDay", "metal_grey", q[0], q[1], z + 3.05, P, 0.34, 1.16, 0.035, hd)
+    for k in (-1, 1):                                 # hood cheeks
+        e = q + f * k * 0.565
+        _abox(lay, "RaceDay", "metal_grey", e[0], e[1], z + 2.75, P, 0.30, 0.03, 0.30, hd)
 
 
 # ---------------------------------------------------------------------- items along a stretch
