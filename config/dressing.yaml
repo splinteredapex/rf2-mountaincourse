@@ -76,6 +76,11 @@ signs_on_buildings:
   # forecourt canopy with pump islands. No brand names or logos are drawn.
   petrol_within_m: 45
 
+# Verge marker posts (seen: 2025 onboard, Mountain Mile, about 1 m, every 60-120 m, 1.5 m off the edge; review-v15
+# 4.1 item 5 says both sides). Spacing and the stretch's ends estimated.
+marker_posts:
+  - {from_m: 43066, to_m: 46165, side: B, every_m: 80, beyond_m: 1.5, height_m: 1.0}
+
 race_day:
   # Race-week items, in the RaceDay / Spectators layers.
   marshal_posts_at_corners: true   # a marshal post at every named corner (data/pace_notes.csv), outside of the bend

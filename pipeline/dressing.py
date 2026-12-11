@@ -123,6 +123,7 @@ class Dressing:
             self.field_gates()
         self.small()
         self.petrol()
+        self.marker_posts()
         if sc.c["race_day"]:
             self.race_day()
         if self.c.get("woodland", {}).get("enabled", True):
@@ -425,6 +426,27 @@ class Dressing:
                     break
 
     # ------------------------------------------------------------------ race day
+    def marker_posts(self):
+        """Verge marker posts on open stretches (dressing.marker_posts): about 1 m, white with a black band
+        and a red reflector band, set back from the road edge. Seen on the Mountain Mile in the 2025 onboard
+        (docs/film-2025-harrison.md 2e), where they replaced the fences in 2023."""
+        sc = self.sc
+        for r in self.c.get("marker_posts") or []:
+            every = max(1, int(round(float(r.get("every_m", 60)) / self.step)))
+            sides = (0, 1) if r.get("side", "B") == "B" else ((0,) if r["side"] == "L" else (1,))
+            on = np.nonzero((sc.st >= float(r["from_m"])) & (sc.st <= float(r["to_m"])))[0]
+            for col in sides:
+                for i in on[(col * every // 2)::every]:        # the two sides staggered
+                    if self.block[i, col] or sc.pit_rows[i]:
+                        continue
+                    x, y, z, t, f = self.at(int(i), col, float(r.get("beyond_m", 1.5)))
+                    hd = sf._hd(t)
+                    h = float(r.get("height_m", 1.0))
+                    sf._abox(self.lay, "Furniture", "frame_white", x, y, z - 0.1, self.P, 0.12, 0.12, h + 0.1, hd)
+                    sf._abox(self.lay, "Furniture", "trim_black", x, y, z + h - 0.35, self.P, 0.13, 0.13, 0.15, hd)
+                    sf._abox(self.lay, "Furniture", "sign_red", x, y, z + h - 0.18, self.P, 0.13, 0.13, 0.1, hd)
+                    self.log("marker_post", int(i), col, "rule (film 2025: Mountain Mile)")
+
     def race_day(self):
         sc, c = self.sc, self.c.get("race_day", {})
         path = getattr(sc, "work", sc.root) / "data/pace_notes.csv"
