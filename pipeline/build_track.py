@@ -570,7 +570,8 @@ def nearest_station(lat, lon, st, pe, pn):
     return float(st[i]), float(d[i])
 
 
-def build(section_name: str, config=None):
+def build(section_name: str, config=None, profile_only=False):
+    """profile_only: stop once the road and corridor heights are known and return them (measurements, no files)."""
     from project import read
     cfg, root, work = read(config)
     sec = cfg["sections"][section_name]
@@ -771,15 +772,21 @@ def build(section_name: str, config=None):
     # Beside the road, keep the ground within a bank slope of the road (elevation.max_bank_slope), so the
     # verge does not climb to treetop height.
     bank = cfg["elevation"].get("max_bank_slope")
-    if bank:
-        lim = bank * np.clip(beyond, 0, None) + 0.3
-        ground = zc[:, None] + np.clip(ground - zc[:, None], -lim, lim)
     # Carry the drive correction into the ground beside the road. Where the open model had the road
     # wrong (treetops, a narrow glen it cannot resolve) the ground next to it is wrong by much the same,
     # so the correction fades out over elevation.drive_ground_fade_m, well beyond the corridor.
     ground_fade = cfg["elevation"].get("drive_ground_fade_m", side[-1])
     delta_ground = gaussian_filter1d(delta, 30.0 / road["station_step_m"], mode="nearest")
     ground = ground + delta_ground[:, None] * (1 - smoothstep(beyond / ground_fade))
+    # The bank limit comes after the drive correction, as it does for the far terrain below (v16r). It used to
+    # come first: the ground was held within a bank slope of the corrected road and then moved by the whole
+    # correction again, so wherever the drives lower the road far below the open model (wooded glens: 24 m at
+    # Glen Helen, 15,580 m) the verge fell away from both road edges at once (10.7 m down at 5 m out; Chris,
+    # v16q: "the drop off the edge is completely unrealistic in places (Glen Helen)").
+    shoulder = float(rib.get("shoulder_m", 0.0))       # the bank slope starts this far beyond the road edge
+    if bank:
+        lim = bank * np.clip(beyond - shoulder, 0, None) + 0.3
+        ground = zc[:, None] + np.clip(ground - zc[:, None], -lim, lim)
     Z = plane * (1 - w) + (ground - rib["verge_drop_m"] * np.minimum(w * 4, 1.0)) * w
     Z = np.where(beyond <= 0, plane, Z)
 
@@ -794,6 +801,10 @@ def build(section_name: str, config=None):
         closure_mm = 1000 * float(max(np.abs(E[-1] - E[0]).max(), np.abs(N[-1] - N[0]).max(), np.abs(Z[-1] - Z[0]).max()))
         for a_ in (pe, pn, te, tn, le, ln, width, half, h2, zc, off2, E, N, Z, beyond, pit_shift, fit_l, fit_r):
             a_[-1] = a_[0]
+
+    if profile_only:
+        return dict(st=st, s_map=s_map, zc=zc, delta=delta, off2=off2, Z=Z, beyond=beyond, half=half, pe=pe, pn=pn,
+                    le=le, ln=ln, E=E, N=N, dem=dem, cfg=cfg, v_road=(v_road[core] if closed else v_road))
 
     # ---- optional scenery from open map data: pavements change the corridor heights, so it comes first
     scn = None
@@ -1041,7 +1052,7 @@ def build(section_name: str, config=None):
     local_edge = np.abs(np.where(left_side, off2[ci, -1], off2[ci, 0]))
     GZ = GZ + delta_ground[ci] * (1 - smoothstep((d - half[ci]) / ground_fade))   # same correction as the corridor
     if bank:  # same bank limit as the corridor, so the two meet at the corridor edge
-        lim = bank * np.clip(d - half[ci], 0, None) + 0.3
+        lim = bank * np.clip(d - half[ci] - shoulder, 0, None) + 0.3
         GZ = zc[ci] + np.clip(GZ - zc[ci], -lim, lim)
     GZ = GZ - far["sink_m"] * (1 - smoothstep((d - local_edge) / (2 * g)))  # tuck under the corridor edge
     G = GZ.reshape(nxf, nyf)

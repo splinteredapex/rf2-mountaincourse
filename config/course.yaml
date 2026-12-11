@@ -109,6 +109,12 @@ corridor:                      # ground strip either side of the road, blended i
   coarse_from_m: 0.5           # beyond this the strip is meshed every coarse_rows stations (v12: 0.5, was 5; a third fewer verge triangles to draw and collide)
   coarse_rows: 5
   verge_drop_m: 0.0
+  # v16r (Chris, v16q: the drop off the road edge is unrealistic in places): the ground keeps within 0.3 m of the
+  # road's own plane for this far beyond the edge, and only then may rise or fall at elevation.max_bank_slope.
+  # Estimated: the films show a verge, kerb or wall foot at road level nearly everywhere (2023 film at Glen Helen,
+  # 14.4-15.7 km: wall and hedge feet level with the tarmac on both sides); the 30 m elevation grid cannot place
+  # a bank to the metre, so it is not allowed to start one at the tarmac's edge.
+  shoulder_m: 2.0
 
 drives:                        # fusing logged runs into a road profile (pipeline/fuse_drives.py)
   station_step_m: 2.0
