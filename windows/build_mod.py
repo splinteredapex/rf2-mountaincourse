@@ -95,6 +95,19 @@ def main():
     if a.moddev:
         dst = os.path.join(RF2, "ModDev", "Locations", VENUE)
         if os.path.exists(dst):
+            # Material files saved from the game's Material Editor live only in ModDev: keep a copy of any that
+            # differ from what this install brings, so tuning done in the game is never lost (review-v16a).
+            old_m = os.path.join(dst, "Assets", "Materials")
+            if os.path.isdir(old_m):
+                import filecmp
+                import time
+                changed = [f for f in os.listdir(old_m) if not os.path.isfile(os.path.join(mats, f))
+                           or not filecmp.cmp(os.path.join(old_m, f), os.path.join(mats, f), shallow=False)]
+                if changed:
+                    keep = os.path.join(ROOT, "out", "backup", "materials_" + time.strftime("%Y%m%d_%H%M%S"))
+                    shutil.copytree(old_m, keep)
+                    print(f"kept {len(changed)} material file(s) edited in ModDev: {keep} -> copy the settings into "
+                          f"config/materials.yaml (pbr) to make them stick")
             shutil.rmtree(dst)
         shutil.copytree(venue, dst)
         print(f"copied to {dst}")

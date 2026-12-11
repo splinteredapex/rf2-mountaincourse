@@ -82,6 +82,7 @@ class RoadAge(Paint):
         self.a = {**DEFAULTS, **(cfg or {})}
         self.kind = "RoadAge"
         self.rng = np.random.default_rng(int(self.a["seed"]))
+        self.rng_d = np.random.default_rng(int(self.a["seed"]) + 7919)   # dated stretches only: the rest stays as before
         self.items = []
         self.state, self.w_patch, self.w_seal = self.dated()
 
@@ -107,10 +108,22 @@ class RoadAge(Paint):
             wp[sel], ws[sel] = float(w[0]), float(w[1])
         return state, wp, ws
 
-    def thin(self, rows, w):
-        """Keep each candidate row with probability w(row) / max(w): candidates were drawn max(w) times as dense."""
-        wm = max(float(w.max()), 1e-9)
-        return [f for f in rows if self.rng.random() < w[min(int(f), self.n - 1)] / wm]
+    def keep(self, f0, f1, w):
+        """Whether an item from row f0 to f1, drawn by the rule, is kept on the dated road: never if any row it
+        covers is weighted 0 (fresh), else with probability min(w, 1) at its start (separate stream rng_d)."""
+        i0, i1 = int(np.clip(min(f0, f1), 0, self.n - 1)), int(np.clip(max(f0, f1), 0, self.n - 1))
+        if (w[i0:i1 + 1] <= 0).any():
+            return False
+        wi = w[i0]
+        return wi >= 1 or self.rng_d.random() < wi
+
+    def extra(self, w, per_row):
+        """Extra rows where the dated weight is over 1: (w - 1) times the rule's density per_row, from rng_d."""
+        x = np.clip(w - 1, 0, None) * per_row
+        if x.sum() <= 0:
+            return []
+        n = self.rng_d.poisson(x.sum())
+        return list(self.rng_d.choice(self.n, n, p=x / x.sum()))
 
     # ------------------------------------------------------------------ geometry with UVs
     def upoly(self, mat, pts, lift, uvf, cut=True):
@@ -228,71 +241,94 @@ class RoadAge(Paint):
 
     def patches(self):
         a, rng = self.a, self.rng
-        L, Ls = a["lift_m"]["patch"], a["lift_m"]["seal"]
         vil = self.village().any(axis=1)
         km = self.n * self.step / 1000
-        wm = max(float(self.w_patch.max()), 1.0)
-        n_v = rng.poisson(a["patches_per_km_village"] * km * vil.mean() * wm)
-        n_r = rng.poisson(a["patches_per_km_rural"] * km * (1 - vil.mean()) * wm)
+        n_v = rng.poisson(a["patches_per_km_village"] * km * vil.mean())
+        n_r = rng.poisson(a["patches_per_km_rural"] * km * (1 - vil.mean()))
         rows = list(rng.choice(np.nonzero(vil)[0], n_v)) if vil.any() else []
         rows += list(rng.choice(np.nonzero(~vil)[0], n_r)) if (~vil).any() else []
-        rows = self.thin(rows, self.w_patch)
-        for f in rows:
-            f = float(f) + rng.random()
-            h = self.half(f)
-            mat = "age_patch_old" if rng.random() < a["old_share"] else "age_patch_new"
-            r = rng.random()
-            if r < a["trench_share"]:                      # utility trench along the road near one edge
-                ln, w = rng.uniform(*a["trench_len_m"]), rng.uniform(0.5, 0.9)
-                o = rng.choice([-1, 1]) * (h - rng.uniform(0.4, 1.4) - w / 2)
-                kind = "trench"
-            elif r < a["trench_share"] + a["cross_share"]:   # trench across one lane
-                ln, w = rng.uniform(0.6, 1.0), h * rng.uniform(0.8, 1.0)
-                o = rng.choice([-1, 1]) * w / 2
-                kind = "cross_trench"
-            else:                                          # wheel-track patch
-                ln, w = rng.uniform(*a["patch_len_m"]), rng.uniform(*a["patch_width_m"])
-                o = rng.choice([-1, 1]) * rng.uniform(w / 2, max(h - w / 2, w / 2))
-                kind = "patch"
-            fa, fb = f - ln / 2 / self.step, f + ln / 2 / self.step
-            self.strip(mat, fa, fb, o - w / 2, o + w / 2, L)
-            if rng.random() < a["seal_round_patch"]:      # over-banding round the saw cut
-                s = a["seal_m"]
-                for e_ in (o - w / 2, o + w / 2):
-                    self.strip("age_seal", fa - s / 2 / self.step, fb + s / 2 / self.step, e_ - s / 2, e_ + s / 2, Ls, 1.0)
-                for f_ in (fa, fb):
-                    self.strip("age_seal", f_ - s / 2 / self.step, f_ + s / 2 / self.step, o - w / 2 - s / 2, o + w / 2 + s / 2, Ls, 1.0)
-            self.items.append((kind, f))
-        return len(rows)
+        n = sum(self.patch(f, rng, True) for f in rows)     # the rule's patches, the same stream as before v16b
+        per_row = np.where(vil, a["patches_per_km_village"], a["patches_per_km_rural"]) * self.step / 1000
+        n += sum(self.patch(f, self.rng_d, False) for f in self.extra(self.w_patch, per_row))
+        return n
+
+    def patch(self, f, rng, ruled):
+        a = self.a
+        L, Ls = a["lift_m"]["patch"], a["lift_m"]["seal"]
+        f = float(f) + rng.random()
+        h = self.half(f)
+        mat = "age_patch_old" if rng.random() < a["old_share"] else "age_patch_new"
+        r = rng.random()
+        if r < a["trench_share"]:                      # utility trench along the road near one edge
+            ln, w = rng.uniform(*a["trench_len_m"]), rng.uniform(0.5, 0.9)
+            o = rng.choice([-1, 1]) * (h - rng.uniform(0.4, 1.4) - w / 2)
+            kind = "trench"
+        elif r < a["trench_share"] + a["cross_share"]:   # trench across one lane
+            ln, w = rng.uniform(0.6, 1.0), h * rng.uniform(0.8, 1.0)
+            o = rng.choice([-1, 1]) * w / 2
+            kind = "cross_trench"
+        else:                                          # wheel-track patch
+            ln, w = rng.uniform(*a["patch_len_m"]), rng.uniform(*a["patch_width_m"])
+            o = rng.choice([-1, 1]) * rng.uniform(w / 2, max(h - w / 2, w / 2))
+            kind = "patch"
+        fa, fb = f - ln / 2 / self.step, f + ln / 2 / self.step
+        sealed = rng.random() < a["seal_round_patch"]
+        if ruled and not self.keep(fa, fb, self.w_patch):
+            return 0
+        self.strip(mat, fa, fb, o - w / 2, o + w / 2, L)
+        if sealed:                                     # over-banding round the saw cut
+            s = a["seal_m"]
+            for e_ in (o - w / 2, o + w / 2):
+                self.strip("age_seal", fa - s / 2 / self.step, fb + s / 2 / self.step, e_ - s / 2, e_ + s / 2, Ls, 1.0)
+            for f_ in (fa, fb):
+                self.strip("age_seal", f_ - s / 2 / self.step, f_ + s / 2 / self.step, o - w / 2 - s / 2, o + w / 2 + s / 2, Ls, 1.0)
+        self.items.append((kind, f))
+        return 1
 
     def seals(self):
         a, rng = self.a, self.rng
-        Ls, s = a["lift_m"]["seal"], a["seal_m"]
         km = self.n * self.step / 1000
-        n = 0
-        wm = max(float(self.w_seal.max()), 1.0)
-        joints = self.thin([rng.uniform(0, self.n - 1) for _ in range(rng.poisson(a["joint_per_km"] * km * wm))], self.w_seal)
-        cracks = self.thin([rng.uniform(0, self.n - 1) for _ in range(rng.poisson(a["cracks_per_km"] * km * wm))], self.w_seal)
-        for f in joints:                                         # longitudinal joint, just off the centre line
-            ln = rng.uniform(*a["joint_len_m"]) / self.step
-            o0 = rng.choice([-1, 1]) * rng.uniform(0.35, 0.6)
-            ph = rng.uniform(0, 6.3)
-            wig = lambda f_, o0=o0, ph=ph: o0 + 0.05 * math.sin(f_ * self.step / 3.1 + ph)   # noqa: E731
-            self.strip("age_seal", f, f + ln, lambda f_, w=wig: w(f_) - s / 2, lambda f_, w=wig: w(f_) + s / 2, Ls, 1.0)
-            self.items.append(("joint_seal", f))
-            n += 1
-        for f in cracks:                                         # meandering crack seal
-            ln = rng.uniform(*a["crack_len_m"]) / self.step
-            h = self.half(f)
-            o0 = rng.uniform(-h + 0.6, h - 0.6)
-            k1, k2, p1, p2 = rng.uniform(0.3, 0.9), rng.uniform(1.2, 2.5), rng.uniform(0, 6.3), rng.uniform(0, 6.3)
-            drift = rng.uniform(-0.15, 0.15)
-            wig = lambda f_, o0=o0, f0=f: o0 + drift * (f_ - f0) * self.step + 0.3 * math.sin((f_ - f0) * self.step * k1 + p1) + 0.08 * math.sin((f_ - f0) * self.step * k2 + p2)   # noqa: E731
-            sw = s * 0.8
-            self.strip("age_seal", f, f + ln, lambda f_, w=wig: w(f_) - sw / 2, lambda f_, w=wig: w(f_) + sw / 2, Ls, 1.0)
-            self.items.append(("crack_seal", f))
-            n += 1
+        n = 0                                     # draw order as before v16b, so the undated road is unchanged
+        for _ in range(rng.poisson(a["joint_per_km"] * km)):
+            n += self.joint(rng.uniform(0, self.n - 1), rng, True)
+        for _ in range(rng.poisson(a["cracks_per_km"] * km)):
+            n += self.crack(rng.uniform(0, self.n - 1), rng, True)
+        n += sum(self.joint(float(f) + self.rng_d.random(), self.rng_d, False)
+                 for f in self.extra(self.w_seal, np.full(self.n, a["joint_per_km"] * self.step / 1000)))
+        n += sum(self.crack(float(f) + self.rng_d.random(), self.rng_d, False)
+                 for f in self.extra(self.w_seal, np.full(self.n, a["cracks_per_km"] * self.step / 1000)))
         return n
+
+    def joint(self, f, rng, ruled):
+        """Longitudinal joint seal, just off the centre line."""
+        a = self.a
+        Ls, s = a["lift_m"]["seal"], a["seal_m"]
+        ln = rng.uniform(*a["joint_len_m"]) / self.step
+        o0 = rng.choice([-1, 1]) * rng.uniform(0.35, 0.6)
+        ph = rng.uniform(0, 6.3)
+        if ruled and not self.keep(f, f + ln, self.w_seal):
+            return 0
+        wig = lambda f_, o0=o0, ph=ph: o0 + 0.05 * math.sin(f_ * self.step / 3.1 + ph)   # noqa: E731
+        self.strip("age_seal", f, f + ln, lambda f_, w=wig: w(f_) - s / 2, lambda f_, w=wig: w(f_) + s / 2, Ls, 1.0)
+        self.items.append(("joint_seal", f))
+        return 1
+
+    def crack(self, f, rng, ruled):
+        """Meandering crack seal."""
+        a = self.a
+        Ls, s = a["lift_m"]["seal"], a["seal_m"]
+        ln = rng.uniform(*a["crack_len_m"]) / self.step
+        h = self.half(f)
+        o0 = rng.uniform(-h + 0.6, h - 0.6)
+        k1, k2, p1, p2 = rng.uniform(0.3, 0.9), rng.uniform(1.2, 2.5), rng.uniform(0, 6.3), rng.uniform(0, 6.3)
+        drift = rng.uniform(-0.15, 0.15)
+        if ruled and not self.keep(f, f + ln, self.w_seal):
+            return 0
+        wig = lambda f_, o0=o0, f0=f: o0 + drift * (f_ - f0) * self.step + 0.3 * math.sin((f_ - f0) * self.step * k1 + p1) + 0.08 * math.sin((f_ - f0) * self.step * k2 + p2)   # noqa: E731
+        sw = s * 0.8
+        self.strip("age_seal", f, f + ln, lambda f_, w=wig: w(f_) - sw / 2, lambda f_, w=wig: w(f_) + sw / 2, Ls, 1.0)
+        self.items.append(("crack_seal", f))
+        return 1
 
     def rubber(self, v):
         """Braking marks into each heavy braking zone (v: speed in m/s per row)."""
