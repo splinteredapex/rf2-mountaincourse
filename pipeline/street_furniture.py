@@ -276,9 +276,9 @@ def marshal_post_board(lay, x, y, z, t, f, P):
     for s in (-1, 1):
         q = c + t * s * 0.9
         _abox(lay, "RaceDay", "pole_wood", q[0], q[1], z - 0.2, P, 0.1, 0.1, 2.2, hd)
-    rect(lay, "frame_white", c, c - t * 1.0, c + t * 1.0, z + 1.4, z + 2.0, f, P, 0.06, "RaceDay")
-    rect(lay, "frame_white", c, c + t * 1.0, c - t * 1.0, z + 1.4, z + 2.0, -f, P, 0.06, "RaceDay")
-    _strokes(lay, "trim_black", c, c + f * 0.06, t, f, z + 1.5, 1.4, 0.4, P, n=4, kind="RaceDay")
+    q = c + f * 0.07                                  # 25 mm board in front of the posts
+    _abox(lay, "RaceDay", "frame_white", q[0], q[1], z + 1.4, P, 2.0, 0.025, 0.6, hd)
+    _strokes(lay, "trim_black", c, c + f * 0.0825, t, f, z + 1.5, 1.4, 0.4, P, n=4, kind="RaceDay")
     q = c - f * 0.8
     _abox(lay, "RaceDay", "sign_red", q[0], q[1], z, P, 0.8, 0.5, 0.7, hd)
     q = c - f * 1.6
@@ -485,16 +485,26 @@ def five_bar_gate(lay, c, u, z, P, span=3.6, look="steel_grey", open_=False, kin
         c = c - np.array([u[1], -u[0]]) * 0.0
     a = c - u * span / 2
     n = np.array([-u[1], u[0]])
-    for k in range(5):
-        zr = z + 0.25 + k * 0.24
-        lay.look(kind, look, c[0], c[1], [P(*a, zr), P(*(a + u * span), zr), P(*(a + u * span), zr + 0.07), P(*a, zr + 0.07)],
-                 np.array([*n, 0.0]), corners=False)
-        lay.look(kind, look, c[0], c[1], [P(*(a + u * span), zr), P(*a, zr), P(*a, zr + 0.07), P(*(a + u * span), zr + 0.07)],
-                 np.array([*-n, 0.0]), corners=False)
-    for nn in (n, -n):                                  # diagonal brace
-        lay.look(kind, look, c[0], c[1], [P(*a, z + 0.25), P(*(a + u * 0.08), z + 0.25), P(*(a + u * span), z + 1.28),
-                                          P(*(a + u * (span - 0.08)), z + 1.28)], np.array([*nn, 0.0]), corners=False)
+    A = lambda q, h: np.array([q[0], q[1], h])         # noqa: E731
+    for k in range(5):                                  # five bars, 70 x 45 mm
+        zr = z + 0.25 + k * 0.24 + 0.035
+        _beam(lay, kind, look, c, A(a, zr), A(a + u * span, zr), n, 0.045, 0.07, P)
+    for t_ in (0.04, span - 0.04):                      # hanging and shutting stiles
+        _beam(lay, kind, look, c, A(a + u * t_, z + 0.22), A(a + u * t_, z + 1.30), n, 0.06, 0.08, P)
+    _beam(lay, kind, look, c, A(a + u * 0.08, z + 0.28), A(a + u * (span - 0.08), z + 1.25), n, 0.04, 0.07, P)   # brace
 
+
+def _beam(lay, kind, look, c, p0, p1, n, thick, deep, P):
+    """A rectangular bar from 3D p0 to p1: `thick` across the horizontal n, `deep` in the plane of the gate."""
+    ax = (p1 - p0) / max(np.linalg.norm(p1 - p0), 1e-9)
+    e1 = np.array([n[0], n[1], 0.0])
+    e2 = np.cross(ax, e1)
+    e2 /= max(np.linalg.norm(e2), 1e-9)
+    off = [e1 * thick / 2 + e2 * deep / 2, -e1 * thick / 2 + e2 * deep / 2, -e1 * thick / 2 - e2 * deep / 2,
+           e1 * thick / 2 - e2 * deep / 2]
+    for j in range(4):
+        o0, o1 = off[j], off[(j + 1) % 4]
+        lay.look(kind, look, c[0], c[1], [P(*(p0 + o0)), P(*(p0 + o1)), P(*(p1 + o1)), P(*(p1 + o0))], o0 + o1, corners=False)
 
 def grit_bin(lay, x, y, z, t, f, P):
     """Yellow highway grit bin with a sloping lid."""

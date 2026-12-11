@@ -792,7 +792,7 @@ def _post(mesh, P, p, z0, z1, s, f, uv, v_span=None, top=False, sides=None):
                    (u0 + (u1 - u0) * (k + 1) / sides, v1), (u0 + (u1 - u0) * k / sides, v1)] if v_span
                   else [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
     if top or sides > 4:
-        mesh.face([P(*q, z1) for q in corners], np.array([0, 0, 1.0]), [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+        mesh.face([P(*q, z1) for q in corners], np.array([0, 0, 1.0]), [((u0 + u1) / 2, (v0 + v1) / 2)] * sides)
 
 
 # ---------------------------------------------------------------------------- bus stops (scenery.FURNITURE)

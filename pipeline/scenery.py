@@ -233,6 +233,7 @@ class Surface:
 
 class Mesh:
     """Collects faces for one material in one chunk; orients every face to a wanted normal."""
+    uv_mismatch = 0             # faces given the wrong number of UVs (padded; reported by the build)
 
     def __init__(self):
         self.v: list = []
@@ -248,6 +249,12 @@ class Mesh:
                 (len(pts) == 3 or np.linalg.norm(np.cross(pts[2] - pts[0], pts[3] - pts[0])) < 1e-6):
             return                                      # no area: nothing to draw
         uv = list(uv) if uv is not None else [(0.5, 0.5)] * len(pts)
+        if len(uv) != len(pts):
+            # One UV per corner, always: the OBJ writer gives a face's v and vt the same index, so a short UV
+            # list shifts every later face's UVs and Blender's importer then merges and drops objects (v16l).
+            Mesh.uv_mismatch += 1
+            mean = tuple(np.mean(np.asarray(uv, float), axis=0)) if uv else (0.5, 0.5)
+            uv = (uv + [mean] * len(pts))[:len(pts)]
         if normal is not None:
             nrm = np.cross(pts[1] - pts[0], pts[2] - pts[0])
             if len(pts) == 4:
@@ -2625,6 +2632,9 @@ def write_obj(path: Path, lay: Layer, colours: dict):
             base_mat = mat.split("#")[0]
             vt = mesh.vt if base_mat in ATLAS or base_mat in ("veg_crowns", "veg_clusters", "veg_shrubs", "fence_wire", "bld_window", "bld_door", "hedge_edge", "crowd", road_signs.MATERIAL) or \
                 base_mat.startswith(("ad_", "af_ad_", "age_")) else metre_uvs(mesh)
+            if len(vt) != len(mesh.v):             # v and vt share indices: keep them in step whatever happened
+                print(f"WARNING {oname}: {len(mesh.v)} vertices but {len(vt)} UVs; padded")
+                vt = (list(vt) + [(0.5, 0.5)] * len(mesh.v))[:len(mesh.v)]
             for u, v in vt:
                 f.write(f"vt {u:.4f} {v:.4f}\n")
             f.write(f"usemtl {mat.split('#')[0]}\ns off\n")
