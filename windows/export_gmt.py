@@ -241,6 +241,23 @@ def material_for(name, tmpl, kd, maps, cache, man=None, shaders=None):
                                  for k in SHADER_SLOTS[shader]):
         mat = stmpl.copy()
         mat.name = name
+        anim = dict(e.get("anim") or {})
+        if anim and int(anim.get("start", 0)) and slots.get("sBase"):
+            # v16p crashed the game: "Invalid filename for texture file flag_anim0000.DDS ... material flag_anim_p2"
+            # (Chris, 11 Dec) - a rotated Animation_Frame_Sequence is not loadable. Each phase gets its own
+            # frames instead, copied rotated under a letter (flag_animc00..11 for the third), played 0..n-1
+            import re as _re
+            n, s0 = int(anim["frames"]), int(anim["start"])
+            base = _re.sub(r"\d+\.dds$", "", slots["sBase"], flags=_re.I)
+            letter = "abcdefgh"[min(7, s0 * 4 // max(n, 1))]
+            for j in range(n):
+                src = os.path.join(maps, f"{base}{(s0 + j) % n:02d}.dds")
+                if os.path.exists(src):
+                    shutil.copy2(src, os.path.join(maps, f"{base}{letter}{j:02d}.dds"))
+            slots = {**slots, "sBase": f"{base}{letter}00.dds"}
+            anim["start"] = 0
+            e = {**e, "anim": anim}
+            print(f"ANIM {name}: phase {s0} as its own frames {base}{letter}00..{n - 1:02d}")
         for slot in SHADER_SLOTS[shader]:
             img = bpy.data.images.load(os.path.join(maps, slots[slot]), check_existing=True)
             node = mat.node_tree.nodes[slot]
