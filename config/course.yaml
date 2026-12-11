@@ -109,6 +109,8 @@ far_terrain:
   max_distance_m: 1500         # full lap only: no terrain further than this from the road (horizon comes later)
   split_m: 1000                # full lap only: terrain is cut into objects of this length of road
   sink_m: 0.5
+  flat_tol_m: 0.3              # v16c: fine cells whose ground is this flat are drawn at grid_m (terrain was 40 % of the worst view)
+  always_fine_m: 60            # ... but never within this of the road
 
 horizon:                       # the middle and far distance (pipeline/horizon.py), none of it collidable
   enabled: true

@@ -1011,6 +1011,21 @@ def build(section_name: str, config=None):
     cx, cy = np.meshgrid(xs[:-1] + g / 2, ys[:-1] + g / 2, indexing="ij")
     cd, _ = cKDTree(np.c_[pe, pn]).query(np.c_[cx.ravel(), cy.ravel()])
     fine = (cd.reshape(nx_, ny_) < far.get("near_m", 0.0)) if f > 1 else np.zeros((nx_, ny_), bool)
+    if f > 1 and far.get("flat_tol_m"):
+        # A fine cell whose ground lies within flat_tol_m of its coarse cell's two triangles adds nothing
+        # but triangles: draw it coarse, unless it is within always_fine_m of the road (the ground there
+        # follows the corridor edge). Crack-free as before: a coarse cell's edges are straightened below.
+        I, J = np.where(fine & (cd.reshape(nx_, ny_) >= far.get("always_fine_m", 60.0)))
+        a_, b_ = np.meshgrid(np.arange(f + 1), np.arange(f + 1), indexing="ij")
+        u_, v_ = a_ / f, b_ / f
+        blk = G[(I * f)[:, None, None] + a_, (J * f)[:, None, None] + b_]
+        g00, g10, g01, g11 = blk[:, 0, 0, None, None], blk[:, f, 0, None, None], blk[:, 0, f, None, None], blk[:, f, f, None, None]
+        flat = np.where(u_ >= v_, g00 + u_ * (g10 - g00) + v_ * (g11 - g10), g00 + v_ * (g01 - g00) + u_ * (g11 - g01))
+        dev = np.abs(blk - flat).max(axis=(1, 2))
+        demote = dev < far["flat_tol_m"]
+        fine[I[demote], J[demote]] = False
+        print(f"terrain: {int(demote.sum()):,} of {len(I):,} fine cells beyond {far.get('always_fine_m', 60.0):.0f} m "
+              f"drawn coarse (flat within {far['flat_tol_m']} m)")
 
     def straight_coarse_edges(G):
         if f == 1:
