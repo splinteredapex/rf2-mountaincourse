@@ -524,7 +524,13 @@ def chain_link(shape, size_m, rng, mesh_m=0.05):
     return dict(rgb=norm_rgb(rgb), height=wire * 0.002, rough=np.full(shape, 0.4))
 
 
-DETAIL = {f.__name__: f for f in (bark_smooth, bark_birch, bark_plates, tarmac_grain, paint_grain, concrete, grass, moorland, leaf_litter, soil_gravel,
+def leaf_mass(shape, size_m, rng, **kw):
+    """Hedge and canopy faces from scanned leaves at real size (pipeline/leafart.py; v16r look pass)."""
+    import leafart
+    return leafart.leaf_mass(shape, size_m, rng, **kw)
+
+
+DETAIL = {f.__name__: f for f in (leaf_mass, bark_smooth, bark_birch, bark_plates, tarmac_grain, paint_grain, concrete, grass, moorland, leaf_litter, soil_gravel,
                                   stone_wall, sod_bank, render, brick, slate_roof, bark, foliage, straw, vinyl,
                                   metal, timber, rock_face, water, flat, chain_link, cladding, boards)}
 

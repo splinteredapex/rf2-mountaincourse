@@ -51,10 +51,14 @@ settings:
     veg_crowns:   {lum: 0.085, sat: 0.40}
     veg_clusters: {lum: 0.095, sat: 0.42}
     veg_shrubs:   {lum: 0.080, sat: 0.40}
+    hedge_edge:   {lum: 0.080, sat: 0.40}   # the hedge fringe, level with the hedge face under it
+  leaf_art: true               # crowns, clusters, shrubs from scanned leaves (pipeline/leafart.py); false = v16q's drawn ovals
+  # CC0 single-leaf scans (ambientCG), fetched to private/photo_textures/leaves by `python pipeline/textures.py fetch --only leaves`
+  leaf_sets: [LeafSet001, LeafSet004, LeafSet005, LeafSet010, LeafSet013, LeafSet014, LeafSet016, LeafSet019, LeafSet022, LeafSet024]
   # CC0 photo grain (private/photo_textures, fetched on the PC: python pipeline/textures.py fetch) where a
   # detail lists one; without the files the procedural grain is used. Credits: docs/textures.md
   use_photo: true
-  photo_skip: [tarmac, forest]   # tarmac: the road stays as rated; forest: the photo is orange autumn litter
+  photo_skip: [tarmac]           # tarmac: the road stays as rated
   base_size: 1024              # macro textures (ground 256 m tile = 25 cm per texel, under the grain); 2048 in v16g added 164 MB with no visible gain (review-v16g 4)
   road_base_size: [256, 8192]  # across x along (7 m x 512 m): wear, repairs and joints repeat only every 512 m
   spec_size: 256
@@ -69,7 +73,15 @@ pbr:
   enabled: true
   road:
     materials: [road_asphalt, tarmac_bumpy, tarmac_shaded, tarmac_bshade, tarmac_rubbered, tarmac_worn, tarmac_highgrip]   # the whole road on one shader (review-v16e 6; 1 GB budget, Chris 11 Dec)
-    maps: [albedo, normal, aospec]          # switched on; every slot still names a file. Add: overlay, details, groove, marble, wet
+    # switched on; every slot still names a file. Still off: details, groove, marble, wet.
+    # overlay (v16r, Chris 11 Dec: "the tarmac grain repeats very quickly"; run-v16q-captures: "one even tarmac, no
+    # patches, joins or wheel tracks"): the 512 m wear macro (wheel tracks, resurfacing runs and joints, repairs,
+    # edge grime) that the two-stage road showed until v16d and the PBR road lost (review-v16g 5). Stock precedent,
+    # measured 11 Dec: Loch Drummond's ROADA_WET has OVERLAYMAP on, its overlay map is linear and centred on
+    # mid-grey (mean 133, alpha 130), as ours is (127; alpha = roughness change). NOT yet seen in the game on our
+    # road: if the road looks wrong, take `overlay` out of this list and run `python pipeline/textures.py lap --only smc_`
+    # (or set OVERLAYMAP to @Undef in the Material Editor); nothing else depends on it.
+    maps: [albedo, normal, aospec, overlay]
     effects: [RRGROOVE, RRMARBLES, DUSTEFFECTS, WETEFFECTS]   # shader effects: Real Road rubber and marbles, dust, rain
     albedo_srgb: true                       # _Albr maps under a DX10 header marked sRGB (BC1/BC3 UNORM_SRGB), as stock marks its colour maps (review-v16a 2.1 a)
     roughness_range: [0.55, 0.92]           # grain roughness 0..1 -> albedo alpha (weathered asphalt is rough)
@@ -115,7 +127,7 @@ pbr:
       bld_render:    {standard: true}   # L2IBLSTANDARD, VERTEXCOLOR on (vertex_colour above), AlbedoTint 1
 
 details:                      # shared fine textures: generator (pipeline/texgen.py), tile, resolution
-  tarmac:    {gen: tarmac_grain, tile_m: 2, size: 2048, normal: 1.0, reflect: 0.04,
+  tarmac:    {gen: tarmac_grain, tile_m: 2, size: 2048, normal: 1.0, reflect: 0.04, even_m: 0.15,   # even_m: nothing coarser than 15 cm in the tile (repeat, Chris 11 Dec)
               photo: [polyhaven:asphalt_02, polyhaven:asphalt_04, ambientcg:Asphalt012, ambientcg:Asphalt026],
               keywords: [asphalt, road]}
   paint:     {gen: paint_grain, tile_m: 2, size: 512, normal: 0.6}
@@ -128,15 +140,19 @@ details:                      # shared fine textures: generator (pipeline/texgen
               photo: [ambientcg:Grass001, ambientcg:Grass005], keywords: [grass, meadow]}
   verge:     {gen: grass, tile_m: 2, size: 2048, photo_from: pasture,   # its own photo (rocky_trail) is beige gravel normal: 1.0, args: {density: 1.0, length: [0.04, 0.12], dead: 0.25, weeds: 0.15, soil_show: 0.35},
               photo: [polyhaven:rocky_trail, ambientcg:Ground037], keywords: [grass, ground, dirt]}
-  moor:      {gen: moorland, tile_m: 4, size: 1024, normal: 1.0}   # procedural only: the mud-and-leaves photo read as beige gravel (Run 12)
+  moor:      {gen: moorland, tile_m: 4, size: 1024, normal: 1.0,   # rough tussocky grass (v16r); the mud-and-leaves photo read as beige gravel (Run 12)
+              photo: [polyhaven:sparse_grass, polyhaven:grass_ground]}
   forest:    {gen: leaf_litter, tile_m: 2, size: 1024, normal: 1.0,
-              photo: [polyhaven:leaves_forest_ground, polyhaven:forest_leaves_02, ambientcg:Ground049], keywords: [forest, leaves]}
+              photo: [polyhaven:mud_forest, polyhaven:forest_ground_04], keywords: [forest, leaves]}   # dark woodland floor (leaves_forest_ground was orange autumn litter)
   gravel:    {gen: soil_gravel, tile_m: 2, size: 1024, normal: 1.0, args: {stones: 0.6, base: "6a5e4e"},
               photo: [ambientcg:Gravel022], keywords: [gravel]}
   sand:      {gen: soil_gravel, tile_m: 2, size: 512, normal: 0.5, args: {stones: 0.1, base: "c8b48a"}}
   stone:     {gen: stone_wall, tile_m: 4, size: 1024, normal: 1.4,
-              photo: [polyhaven:stone_wall, polyhaven:stone_wall_04, polyhaven:rustic_stone_wall, ambientcg:Rock030], keywords: [stone wall]}
-  sod:       {gen: sod_bank, tile_m: 4, size: 1024, normal: 1.2}
+              # Manx walls are small flat slate courses (F23 f_0021, f_0164; run-v16q-captures #2): a coursed flat-stone wall,
+              # not the rounded rubble of polyhaven:stone_wall (v16r pilot) or the hexagon cells of the procedural one (v16q)
+              photo: [polyhaven:rock_wall_05, polyhaven:medieval_wall_02, polyhaven:rock_wall_08], keywords: [stone wall]}
+  sod:       {gen: sod_bank, tile_m: 4, size: 1024, normal: 1.2,   # earth-and-grass turf (v16q: hexagon stones in yellow-green, "green paving")
+              photo: [polyhaven:grass_ground, polyhaven:sparse_grass]}
   rockface:  {gen: rock_face, tile_m: 4, size: 1024, normal: 1.5,   # run 12: 8 m made the joints in cuttings about 1 m apart
               photo: [polyhaven:rock_wall_08, polyhaven:rock_wall_05], keywords: [rock wall, cliff]}
   render:    {gen: render, tile_m: 4, size: 512, normal: 0.6,
@@ -145,8 +161,9 @@ details:                      # shared fine textures: generator (pipeline/texgen
   brick:     {gen: brick, tile_m: 4, size: 1024, normal: 1.0,
               photo: [polyhaven:red_brick_03, ambientcg:Bricks076], keywords: [brick]}
   slate:     {gen: slate_roof, tile_m: 4, size: 1024, normal: 1.2, args: {exposed: 0.2, width: 0.25},   # 0.25 divides the 4 m tile (0.3 left a seam)
-              photo: [polyhaven:roof_slates_02, ambientcg:RoofingTiles013], keywords: [slate, roof]}
-  stonework: {gen: stone_wall, tile_m: 4, size: 1024, normal: 1.3, args: {course_m: 0.2, mortar: true, lichen: 0.15}}   # coursed building stone
+              photo: [polyhaven:roof_slates_03, polyhaven:roof_slates_02, ambientcg:RoofingTiles013], keywords: [slate, roof]}   # even grey slates (02 read as wooden shingles)
+  stonework: {gen: stone_wall, tile_m: 4, size: 1024, normal: 1.3, args: {course_m: 0.2, mortar: true, lichen: 0.15},   # coursed building stone, mortared slate
+              photo: [polyhaven:castle_wall_slates, polyhaven:rock_wall_08]}
   rooftile:  {gen: slate_roof, tile_m: 4, size: 1024, normal: 1.3, args: {exposed: 0.1, width: 0.2}}                 # clay tiles
   cladding:  {gen: cladding, tile_m: 4, size: 512, normal: 1.2}                                                        # profiled steel sheet
   boards:    {gen: boards, tile_m: 4, size: 512, normal: 0.8}                                                          # horizontal weatherboard
@@ -156,8 +173,10 @@ details:                      # shared fine textures: generator (pipeline/texgen
   bark_cherry: {gen: bark_smooth, tile_m: 2, size: 512, normal: 0.9, args: {lenticels: 1.0}}                         # cherry: horizontal lenticels
   bark_birch:  {gen: bark_birch, tile_m: 2, size: 512, normal: 0.9}
   bark_plates: {gen: bark_plates, tile_m: 2, size: 512, normal: 1.6}                                                 # pine, Douglas fir
-  leaves:    {gen: foliage, tile_m: 2, size: 1024, normal: 1.0}
-  hedge:     {gen: foliage, tile_m: 1, size: 1024, normal: 1.2, args: {leaf_m: [0.012, 0.025], dark: 0.6}, vcol: 0.15}
+  # v16r look pass: hedge and canopy faces from scanned leaves at real size in depth layers (pipeline/leafart.py,
+  # ambientCG LeafSet scans, CC0). v16q: `foliage`, flat ovals in six greens ("one leaf tile", run-v16q-captures)
+  leaves:    {gen: leaf_mass, tile_m: 4, size: 1024, normal: 1.0, args: {sets: [hedge3, hedge2], scale: 1.6}}
+  hedge:     {gen: leaf_mass, tile_m: 2, size: 1024, normal: 1.2, vcol: 0.15}
   straw:     {gen: straw, tile_m: 1, size: 512, normal: 1.0}
   vinyl:     {gen: vinyl, tile_m: 4, size: 512, normal: 0.8}
   metal:     {gen: metal, tile_m: 2, size: 512, normal: 0.3}
@@ -214,21 +233,21 @@ materials:
   # ---- buildings (the scenery layer's atlases win where it uses them)
   wall_house:      {shader: two_stage, detail: render, macro: {gen: wall, tile_m: 32, streak: 0.02, var: 0.04}, colour: [178, 174, 164], spec: [0.05, 8], vcol: 0.15}
   wall_industrial: {shader: two_stage, detail: concrete, macro: {gen: wall, tile_m: 32}, colour: [140, 142, 142], spec: [0.08, 10]}
-  wall_brick:      {shader: two_stage, detail: brick, macro: {gen: wall, tile_m: 32}, colour: [126, 78, 62], spec: [0.05, 8]}
+  wall_brick:      {shader: two_stage, detail: brick, macro: {gen: wall, tile_m: 32}, colour: [120, 82, 68], spec: [0.05, 8]}   # v16r: brick less saturated (run-v16q-captures: brick and roofs over-saturated; c007_024 orange wall). ESTIMATED weathered red brick
   roof_slate:      {shader: two_stage, detail: slate, macro: {gen: wall, tile_m: 32, streak: 0.03}, colour: [64, 68, 74], reflect: 0.03, spec: [0.25, 20], vcol: 0.15}
   roof_flat:       {shader: two_stage, detail: gravel, macro: {gen: ground, tile_m: 16, var: 0.08, hue: 0.0}, colour: [86, 86, 86], spec: [0.05, 8]}
   # textured building families (styles.FAMILY): colour = the brightest look of the family; each look and
   # each house is tinted down from it by vertex colour, so one material serves every colour of render
   bld_render:      {shader: two_stage, detail: render,     macro: {gen: wall, tile_m: 32, streak: 0.05, var: 0.05}, colour: [200, 198, 192], spec: [0.05, 8]}
-  bld_pebbledash:  {shader: two_stage, detail: pebbledash, macro: {gen: wall, tile_m: 32, streak: 0.06, var: 0.06}, colour: [199, 184, 161], spec: [0.04, 6]}
+  bld_pebbledash:  {shader: two_stage, detail: pebbledash, macro: {gen: wall, tile_m: 32, streak: 0.06, var: 0.06}, colour: [184, 176, 160], spec: [0.04, 6]}   # v16r: greyer (c013_029 read as straw yellow)
   bld_stone:       {shader: two_stage, detail: stonework,  macro: {gen: wall, tile_m: 32, streak: 0.04}, colour: [158, 153, 148], spec: [0.06, 8]}
-  bld_brick:       {shader: two_stage, detail: brick,      macro: {gen: wall, tile_m: 32, streak: 0.03}, colour: [148, 82, 66], spec: [0.05, 8]}
-  bld_brick_buff:  {shader: two_stage, detail: brick,      macro: {gen: wall, tile_m: 32, streak: 0.03}, colour: [194, 163, 122], spec: [0.05, 8]}
+  bld_brick:       {shader: two_stage, detail: brick,      macro: {gen: wall, tile_m: 32, streak: 0.03}, colour: [136, 90, 76], spec: [0.05, 8]}   # v16r: saturation 0.55 -> 0.44 (ESTIMATED weathered red brick)
+  bld_brick_buff:  {shader: two_stage, detail: brick,      macro: {gen: wall, tile_m: 32, streak: 0.03}, colour: [178, 156, 124], spec: [0.05, 8]}   # v16r: less yellow
   bld_cladding:    {shader: two_stage, detail: cladding,   macro: {gen: wall, tile_m: 32, streak: 0.04}, colour: [190, 186, 168], reflect: 0.05, spec: [0.3, 20]}
   bld_timber:      {shader: two_stage, detail: boards,     macro: {gen: wall, tile_m: 32}, colour: [77, 61, 46], spec: [0.05, 8]}
   bld_concrete:    {shader: two_stage, detail: concrete,   macro: {gen: wall, tile_m: 32, streak: 0.06}, colour: [168, 168, 163], spec: [0.06, 8]}
   bld_slate:       {shader: two_stage, detail: slate,      macro: {gen: wall, tile_m: 32, streak: 0.03}, colour: [102, 107, 112], reflect: 0.03, spec: [0.25, 20]}
-  bld_tile:        {shader: two_stage, detail: rooftile,   macro: {gen: wall, tile_m: 32, streak: 0.03}, colour: [140, 97, 97], spec: [0.12, 12]}
+  bld_tile:        {shader: two_stage, detail: rooftile,   macro: {gen: wall, tile_m: 32, streak: 0.03}, colour: [128, 98, 94], spec: [0.12, 12]}
   bld_metalroof:   {shader: two_stage, detail: cladding,   macro: {gen: wall, tile_m: 32, streak: 0.05}, colour: [143, 148, 153], reflect: 0.08, spec: [0.35, 24]}
   bld_flatroof:    {shader: two_stage, detail: gravel,     macro: {gen: ground, tile_m: 16, var: 0.08, hue: 0.0}, colour: [115, 115, 112], spec: [0.05, 8]}
   bld_wall:        {shader: atlas}

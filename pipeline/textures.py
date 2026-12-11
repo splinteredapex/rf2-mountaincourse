@@ -38,6 +38,7 @@ import materials_json  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PHOTO = ROOT / "private/photo_textures"
+PHOTO_DIRS = [PHOTO, ROOT / "work/look/photo_textures"]   # the fetch target, then sets fetched by a worktree (work/ is shared)
 SHADERS = {"two_stage": "L2BUMPSPECMAPT0XT1", "bump": "L2BUMPSPECMAPT0", "plain": "L2DIFFUSET0", "atlas": "L2DIFFUSET0"}
 
 
@@ -159,11 +160,22 @@ def photo_detail(name, d, shape):
     """Grain from a fetched CC0 photo set, as texgen would return it, or None."""
     if not d.get("photo") and not d.get("photo_from"):   # no photo listed (or taken off the list): procedural grain
         return None, None
-    folder = PHOTO / d.get("photo_from", name)    # photo_from: borrow another detail's set (verge <- pasture)
-    alb = next(iter(sorted(folder.glob("albedo.*"))), None) if folder.exists() else None
-    if alb is None:
+    sub = d.get("photo_from", name)               # photo_from: borrow another detail's set (verge <- pasture)
+    want = [c.split(":", 1)[1] for c in d.get("photo", []) if ":" in c] if not d.get("photo_from") else []
+    best = None                                   # the folder holding the first-listed asset wins; else any fetched set
+    for folder in PHOTO_DIRS:
+        alb = next(iter(sorted((folder / sub).glob("albedo.*"))), None) if (folder / sub).exists() else None
+        if alb is None:
+            continue
+        meta = json.loads((folder / sub / "source.json").read_text()) if (folder / sub / "source.json").exists() else {}
+        rank = want.index(meta.get("asset")) if meta.get("asset") in want else len(want)
+        if best is None or rank < best[0]:
+            best = (rank, folder / sub, alb, meta)
+    if best is None:
         return None, None
-    meta = json.loads((folder / "source.json").read_text()) if (folder / "source.json").exists() else {}
+    _, folder, alb, meta = best
+    if want and meta.get("asset") != want[0]:
+        print(f"  photo {name}: using {meta.get('asset')}, not the first choice {want[0]} (run: python pipeline/textures.py fetch --only {name})")
     im = np.asarray(Image.open(alb).convert("RGB").resize(shape[::-1], Image.LANCZOS), float) / 255
     out = {"rgb": texgen.norm_rgb(im)}
     nrm = next(iter(sorted(folder.glob("normal_dx.*"))), None)
@@ -249,7 +261,9 @@ def tree_atlases(tex, put, keep=None, grade=None):
     arrays (for the PBR versions); grade: settings.leaf_grade, per atlas {lum, sat} toward the stock
     foliage levels (materials_json.calibrate, over the leaf texels only)."""
     import trees
+    import leafart
     out = {}
+    src = "leaf scans (pipeline/leafart.py)" if trees.LEAF_ART and leafart.have_photos() else "pipeline/trees.py"
     for mat, kind in (("veg_crowns", "crowns"), ("veg_clusters", "clusters"), ("veg_shrubs", "shrubs")):
         a = trees.shrub_atlas() if kind == "shrubs" else trees.atlas(kind)
         if grade and grade.get(mat):
@@ -258,7 +272,7 @@ def tree_atlases(tex, put, keep=None, grade=None):
             keep[mat] = a
         put(f"{mat}.dds", a)
         put("s_leaf.dds", np.full((64, 64, 3), 0.12))
-        out[mat] = {"shader": SHADERS["bump"], "kind": "cutout", "detail": "leaf cards", "source": "pipeline/trees.py",
+        out[mat] = {"shader": SHADERS["bump"], "kind": "cutout", "detail": "leaf cards", "source": src,
                     "slots": {"sBase": f"{mat}.dds", "sSpec": "s_leaf.dds", "sBump": "flat_nm.dds"},
                     "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
                     "alpha_ref": ALPHA_REF, "specular": [0.08] * 3, "specular_power": 8}
@@ -406,37 +420,22 @@ def mist(tex, put, length_m=800.0):
             "specular": [0.0] * 3, "specular_power": 1}
 
 
-def hedge_edge(tex, put, length_m=4.0, height_m=0.65):
-    """Leafy top fringe of a hedge as a cut-out strip, seamless along its length: solid foliage in the lower
-    half (it overlaps the hedge's top), an irregular crown of sprigs above, a few taller shoots."""
-    W, H = 1024, 256
-    rng = np.random.default_rng(17)
-    rgb, a = np.zeros((H, W, 3)), np.zeros((H, W))
-    pal = np.array([(70, 98, 44), (54, 80, 34), (38, 60, 26), (92, 118, 52)]) / 255.0
-    edge = 0.62 + 0.10 * texgen.noise((1, W), (length_m, 1.0), rng, f_lo=1.0, f_hi=12, beta=1.3)[0]   # top line, 0..1 up
-    xs = np.arange(W)
-    for _ in range(26000):
-        x = rng.integers(0, W)
-        top = edge[x] + (0.25 if rng.random() < 0.03 else 0.0)        # odd taller shoot
-        y = top * (1 - rng.random() ** 1.6)
-        row = int((1 - y) * (H - 1))
-        r = rng.uniform(3, 6)
-        ang = rng.uniform(0, np.pi)
-        R = int(r) + 1
-        yy, xx = np.mgrid[-R:R + 1, -R:R + 1]
-        u = (xx * np.cos(ang) + yy * np.sin(ang)) / r
-        v = (-xx * np.sin(ang) + yy * np.cos(ang)) / (r / 1.8)
-        m = u * u + v * v <= 1
-        X, Y = (x + xx[m]) % W, row + yy[m]
-        ok = (Y >= 0) & (Y < H)
-        k = rng.choice(4, p=[0.3, 0.35, 0.2, 0.15])
-        rgb[Y[ok], X[ok]] = pal[k] * (0.8 + 0.35 * y) * rng.uniform(0.9, 1.1)
-        a[Y[ok], X[ok]] = 1
-    a[int(H * 0.6):] = 1                                              # lower part solid (inside the hedge)
-    fill = rgb.sum(-1) == 0
-    rgb[fill] = pal[1] * 0.75
-    put("hedge_edge.dds", np.dstack([rgb, a]))
-    return {"shader": SHADERS["bump"], "kind": "cutout", "detail": "hedge fringe", "source": "procedural",
+HEDGE_EDGE_M = (8.0, 1.0)   # length and height of the hedge fringe strip (scenery.py draws it this tall)
+
+
+def hedge_edge(tex, put, length_m=HEDGE_EDGE_M[0], height_m=HEDGE_EDGE_M[1]):
+    """Leafy top fringe of a hedge as a cut-out strip, seamless along its length, from scanned leaves
+    (pipeline/leafart.py): solid in the lowest part (inside the hedge), ragged sprays and long shoots above.
+    v16q: a 4 m strip of flat oval leaves, 0.65 m tall."""
+    import leafart
+    cfg = yaml.safe_load((ROOT / "config/materials.yaml").read_text())
+    rgba = leafart.fringe(2048, 256, length_m, height_m, np.random.default_rng(17))
+    g = (cfg["settings"].get("leaf_grade") or {}).get("hedge_edge")
+    if g:
+        rgba = materials_json.calibrate(rgba, g, rgba[..., 3] >= ALPHA_REF / 255)
+    put("hedge_edge.dds", rgba)
+    return {"shader": SHADERS["bump"], "kind": "cutout", "detail": "hedge fringe",
+            "source": "leaf scans" if leafart.have_photos() else "procedural",
             "slots": {"sBase": "hedge_edge.dds", "sSpec": "s_leaf.dds", "sBump": "flat_nm.dds"},
             "uv": {k: [1 / length_m, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
             "alpha_ref": ALPHA_REF, "specular": [0.08] * 3, "specular_power": 8}
@@ -640,6 +639,8 @@ def build(section="lap", use_photo=False, only=None, preview=False):
     keep_x2 = tuple(S.get("two_stage_keep", []))           # materials left as they were (road paint and edge)
     G = S.get("green_grade")
     use_photo = use_photo or bool(S.get("use_photo", False))
+    import trees
+    trees.LEAF_ART = bool(S.get("leaf_art", True))
     photo_skip = set(S.get("photo_skip", []))
     period = float(S["period_m"])
     sizes = {}
@@ -661,8 +662,8 @@ def build(section="lap", use_photo=False, only=None, preview=False):
         if fname.endswith("_Alba.dds"):   # PBR cut-out colour: sRGB, alpha-test coverage kept down the mips
             sizes[fname] = write_dds(tex / fname, rgb, normal, coverage=True, srgb=srgb_albedo)
             return
-        if fname.startswith("smc_") and not normal and rgb.shape[2] == 3:   # PBR metal/rough: no reflect alpha
-            sizes[fname] = write_dds(tex / fname, rgb, normal, coverage=False)
+        if fname.startswith("smc_") and not normal:   # PBR data maps: no reflect alpha; alpha (roughness, masks) is data,
+            sizes[fname] = write_dds(tex / fname, rgb, normal, coverage=False)   # not a cut-out (v16q rescaled it down the mips)
             return
         if reflect_on and not normal and rgb.shape[2] == 3:
             r_ = reflect_default if reflect is None else float(reflect)
@@ -689,9 +690,20 @@ def build(section="lap", use_photo=False, only=None, preview=False):
             g, ptile = photo_detail(dname, d, (n, n))
             tile = ptile or tile
         src = "photo" if g else "procedural"
+        if g is None and d["gen"] == "leaf_mass":
+            import leafart
+            src = "leaf scans" if leafart.have_photos() else "procedural"
         if g is None:
             rng = np.random.default_rng(sum(map(ord, dname)) * 7919)
             g = texgen.DETAIL[d["gen"]]((n, n), (tile, tile), rng, **d.get("args", {}))
+        if d.get("even_m"):
+            # Against a visible repeat (Chris 11 Dec: "the tarmac grain repeats very quickly"): take out everything
+            # in the tile coarser than even_m (blotches a tile wide are what the eye picks up every 2 m), keeping
+            # the chips, their contrast and the mean colour exactly. The large-scale variation belongs to the
+            # non-repeating layers (the 512 m macro / overlay, the surface kinds, the RoadAge patches).
+            L = g["rgb"] @ np.array([0.2126, 0.7152, 0.0722])
+            low = texgen.blur(L, float(d["even_m"]) / tile * n)
+            g["rgb"] = texgen.norm_rgb(g["rgb"] / np.clip(low / low.mean(), 0.5, 2.0)[..., None])
         nm = g.get("normal")
         if nm is None:
             nm = normal_from_height(g["height"], (tile, tile), float(d.get("normal", 1.0)))
@@ -899,12 +911,30 @@ def _get(url, timeout=120):
     return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout).read()
 
 
-def fetch(only=None, res="2k"):
+def fetch(only=None, res="2k", dest=None):
     """Download CC0 photo sets for the details that list `photo:` candidates. First candidate that
     exists wins; if none does, the best Poly Haven keyword match is used. Writes albedo, normal_dx,
     rough and source.json (asset, licence, url, real-world size) per detail."""
     cfg = yaml.safe_load((ROOT / "config/materials.yaml").read_text())
+    global PHOTO
+    PHOTO = Path(dest) if dest else PHOTO
     PHOTO.mkdir(parents=True, exist_ok=True)
+    if not only or "leaves" in only:      # single-leaf scans for the foliage (pipeline/leafart.py)
+        for aid in cfg["settings"].get("leaf_sets", []):
+            folder = PHOTO / "leaves" / aid
+            try:
+                if not (folder / "source.json").exists():
+                    folder.mkdir(parents=True, exist_ok=True)
+                    z = zipfile.ZipFile(io.BytesIO(_get(f"https://ambientcg.com/get?file={aid}_1K-JPG.zip")))
+                    for member in z.namelist():
+                        for key in ("_Color.", "_Opacity."):
+                            if key in member:
+                                (folder / f"{aid}{key}jpg").write_bytes(z.read(member))
+                    (folder / "source.json").write_text(json.dumps({"source": "ambientCG", "asset": aid, "licence": "CC0",
+                                                                    "url": f"https://ambientcg.com/view?id={aid}"}, indent=1))
+                print(f"  leaves     <- ambientcg:{aid}")
+            except Exception as exc:
+                print(f"  leaves     {aid}: {exc}")
     ph_index = None
     for dname, d in cfg["details"].items():
         if only and dname not in only:
@@ -970,9 +1000,10 @@ if __name__ == "__main__":
     ap.add_argument("--photo", action="store_true", help="use fetched photos where present")
     ap.add_argument("--only", default=None, help="comma list of details / file name parts")
     ap.add_argument("--preview", action="store_true")
+    ap.add_argument("--dest", default=None, help="fetch: folder to fetch into (default private/photo_textures)")
     a = ap.parse_args()
     only = a.only.split(",") if a.only else None
     if a.what == "fetch":
-        fetch(only)
+        fetch(only, dest=a.dest)
     else:
         build(a.what, a.photo, only, a.preview)

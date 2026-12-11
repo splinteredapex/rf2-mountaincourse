@@ -18,6 +18,7 @@ import math
 
 import numpy as np
 
+import leafart
 import texgen
 
 CELL = 512
@@ -188,8 +189,16 @@ def _flowers(rgb, cov, rng, sp, light):
             cov[Y, X] = 1
 
 
+LEAF_ART = True   # v16r look pass: crowns, clusters and shrubs composed from scanned leaves (pipeline/leafart.py);
+                  # False = the v16q drawing (flat oval leaves), settings.leaf_art in config/materials.yaml
+
+
 def crown_texture(name, rng, n=CELL, variant=0):
     sp = SPECIES[name]
+    if LEAF_ART:
+        if variant:
+            rng = np.random.default_rng(rng.integers(1 << 30) + 77)
+        return leafart.crown(name, sp, rng, n, variant, BARK_PX.get(name, (62, 52, 44)))
     rgb = np.zeros((n, n, 3))
     cov = np.zeros((n, n))
     light = _light(n)
@@ -277,6 +286,8 @@ def crown_texture(name, rng, n=CELL, variant=0):
 
 def cluster_texture(name, rng, n=CELL):
     sp = SPECIES[name]
+    if LEAF_ART:
+        return leafart.cluster(name, sp, rng, n)
     light = np.clip(1.0 - np.mgrid[0:n, 0:n][0] / n * 0.7, 0, 1)
     mask = _blob_mask(n, rng, n / 2, n / 2, n * 0.46, n * 0.46, lumps=14, rough=0.3)
     holes = texgen.noise((n, n), (1.0, 1.0), rng, f_lo=3, f_hi=25, beta=1.6) > (1.5 - 1.8 * (1 - sp["dens"]))
@@ -365,13 +376,13 @@ def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top
     ry = (top - cb) / 2
     for _ in range(n):
         t = rng.uniform(0, 2 * np.pi)
-        el = rng.uniform(-0.3, 0.9)
+        el = rng.uniform(-0.75, 0.9)                              # some hang below the middle (v16q: none below -0.3; balls on poles)
         d = np.array([math.cos(t) * math.cos(el), math.sin(t) * math.cos(el), math.sin(el)])
         pos = mid + d * np.array([rad, rad, ry]) * 0.72
         right = np.array([-math.sin(t), math.cos(t), 0.0])
         upv = np.cross(d, right)
         upv /= np.linalg.norm(upv) + 1e-9
-        s = rad * rng.uniform(0.8, 1.05)
+        s = rad * rng.uniform(0.65, 1.2)
         _card(near_mesh, P, pos, right, upv, s, s, crect, zoff=-0.5)
 
 
@@ -427,6 +438,8 @@ def _fronds(n, rng, pal):
 
 def shrub_texture(look, rng, n=CELL):
     sp = SHRUBS[look]
+    if LEAF_ART:
+        return leafart.shrub(look, sp, rng, n)
     if sp.get("fronds"):
         return _fronds(n, rng, sp["pal"])
     d = sp["dome"]
