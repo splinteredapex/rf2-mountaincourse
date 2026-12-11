@@ -89,7 +89,7 @@ Trees are leaf cards, as stock rF2 tracks draw them (`pipeline/trees.py`):
 - Any atlas look that has a textured family uses it everywhere (`Layer.look`), so bridge parapets and
   landmark stonework are textured too.
 - `python tools/view_budget.py lap` estimates objects and triangles per 180-degree view, to check
-  against the triple-screen budget (1,200 objects, 1.5 M triangles, 256 MB textures).
+  against the triple-screen budget (1,200 objects, 1.5 M triangles, 1 GB textures).
 
 ## Bark and tree variety (v12)
 

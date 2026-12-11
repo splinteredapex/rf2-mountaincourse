@@ -7,13 +7,18 @@ draw range that is not behind the car.
 | --- | --- | --- |
 | Triangles | 1,500,000 | Objects whose nearest part is in draw range and not behind the car |
 | Objects (one draw call each, more with shadows) | 1,200 | The same |
-| Texture memory | 256 MB | All textures of the lap; they are shared, so this does not change round the lap |
+| Texture memory | 1 GB (was 256 MB) | All textures of the lap; they are shared, so this does not change round the lap |
 
 **The rigs (Sim Centre owner via Chris, 11 Dec 2026, "pretty sure", to confirm):** RTX 3080 and Ryzen 7 5800X3D. Not
 yet known: the 3080's memory (10 or 12 GB), screen resolution and refresh. Against the test PC (RX 7900 XTX 24 GB,
 Ryzen 7 9800X3D), estimated, not measured: the rigs' CPU is about 20-30 % slower a thread (rF2's draw calls and
 physics run on few threads, so the object count is the tighter budget), the GPU about 35-45 % slower at 1440p.
-**Load time pass mark (Chris, 11 Dec 2026): warm scene load under 20 s on the test PC** (`windows/load_time.py`, the "scene" column; 11-12 s so far). **Rule of thumb: the test PC must show about 1.7 times the rigs' target** (90 fps on the rigs = about 150 fps on the
+**Texture budget 1 GB (Chris, 11 Dec 2026: "we know we're targeting a 3080")**, provisional until the 3080's memory
+(10 or 12 GB) is confirmed. Estimated split of 10 GB at 7680 x 1440: render targets, HDR and shadow maps about 1.5 GB,
+32 cars with liveries 2-3 GB, driver and UI about 1 GB, so the track could take more; 1 GB is set by load time, not
+memory: every texture is read and uploaded at load, and the warm scene load must stay under 20 s. Spend it where the
+eye is: the road (albedo, all tarmacs on PBR), verges, walls and buildings by the road. Check the load time after each
+big texture increase. **Load time pass mark (Chris, 11 Dec 2026): warm scene load under 20 s on the test PC** (`windows/load_time.py`, the "scene" column; 11-12 s so far). **Rule of thumb: the test PC must show about 1.7 times the rigs' target** (90 fps on the rigs = about 150 fps on the
 test PC, same settings and screens). Texture memory (214 MB of 256) is small against 10 GB.
 
 The budget figures are guide values for 90 fps and more on a mid-range card, not measurements. The

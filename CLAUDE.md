@@ -36,8 +36,8 @@ Cloud feature branches (`claude/...`) are merged into `grip-and-events` by the c
 
 - Tune only in `config/` and `data/`. Never edit generated files (`.scn`, `.gdb`, `.aiw`, `.cam`,
   OBJ, textures) by hand; if a generated file is wrong, fix the generator.
-- Budgets per 180-degree view (`docs/performance.md`): 1.5 M triangles, 1,200 objects, 256 MB of
-  textures. Load time: the track must load promptly on the test PC, which is faster than the rigs.
+- Budgets per 180-degree view (`docs/performance.md`): 1.5 M triangles, 1,200 objects, 1 GB of
+  textures (Chris, 11 Dec: the rigs run RTX 3080s). Load time: the track must load promptly on the test PC, which is faster than the rigs.
 - Our own textures and models, or CC0 sources credited. No copied game, map, sign or brand art.
   Partner logos and the boards made from them stay in `private/`, never committed.
 - Mark what is seen (films, map, imagery) and what is estimated, in the data's notes, so the

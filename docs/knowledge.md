@@ -7,7 +7,7 @@ keep it current (add a line when a doc, data file or finding is added).
 ## Rules and the owner's decisions
 
 - Rules: `CLAUDE.md` (tune only `config/` and `data/`; never hand-edit generated files; budgets 1.5 M
-  triangles / 1,200 objects / 256 MB textures per 180-degree view; fps and load time are pass/fail;
+  triangles / 1,200 objects / 1 GB textures per 180-degree view; fps and load time are pass/fail;
   own or CC0 art; partner logos only in `private/`; mark seen vs estimated; leave road paint, surface
   and line alone without a reason in the findings).
 - Chris's decisions, with where they are recorded:
