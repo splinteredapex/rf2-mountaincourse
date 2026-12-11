@@ -14,6 +14,13 @@ the car only needs to be stopped by its outline.
 Kept as drawn (not replaced): bridges, and anything with a vertex over the road (a footbridge, an
 arch), because an outline pulled up from the ground would block the road.
 
+Also (Chris, 11 Dec 2026: walls, hedges, buildings, barriers and trees solid; wire fences on the Mountain
+break so the car can go down the slope):
+- faces in a `pass_through` material (wire fences) get no collision: the car goes through them;
+- `CollSolid_T<chunk>`: a six-sided post round every tree trunk within `trunk_reach_m` of the road edge;
+- `CollGround_<n>`: the far terrain out to `terrain_band_m` from the road edge (beyond the 32 m collision
+  verge the ground had none), so a car through a fence or over a bank lands on the hillside.
+
 Knobs: config/track.yaml `collision` (mesh, solid_reach_m, solid_tol_m, solid_segment_m).
 Run after build_track.py, before rf2_files.py. The verge collision mesh is made by build_track.py.
 """
@@ -31,11 +38,14 @@ from scipy.spatial import cKDTree
 
 SOLID = ("Buildings", "Walls", "Hedges", "RaceDay", "Poles")       # Bridges stay as drawn
 DEFAULTS = {"mesh": True, "solid_reach_m": 12.0, "solid_tol_m": 0.12, "solid_segment_m": 25.0, "solid_grow_m": 0.03,
-            "solid_close_m": 0.25, "solid_lid_below_m": 1.6}
+            "solid_close_m": 0.25, "solid_lid_below_m": 1.6, "pass_through": ["fence_wire"], "trunks": True,
+            "trunk_reach_m": 12.0, "trunk_height_m": 3.0, "terrain_band_m": 150.0}
+TRUNK_MAT = "coll_tree"                 # config/surfaces.yaml: wall (hard)
 
 
-def read_objects(path: Path):
-    """name, material, vertices (east, north, up), faces (lists of vertex rows) for each solid object."""
+def read_objects(path: Path, kinds=SOLID):
+    """name, material, vertices (east, north, up), faces (lists of vertex rows) and each face's material
+    ("fm") for each object whose kind is in `kinds`."""
     cur, base, nv = None, 0, 0
     with path.open() as fh:
         for line in fh:
@@ -50,11 +60,12 @@ def read_objects(path: Path):
                     yield cur
                 name = line.split()[1]
                 base = nv
-                cur = {"name": name, "material": "", "v": [], "f": [], "base": base} if name.split("_")[0] in SOLID else None
+                cur = {"name": name, "material": "", "v": [], "f": [], "fm": [], "base": base} if name.split("_")[0] in kinds else None
             elif c == "us" and cur is not None:
                 cur["material"] = line.split()[1]
             elif c == "f " and cur is not None:
                 cur["f"].append([int(t.split("/")[0]) - 1 - cur["base"] for t in line.split()[1:]])
+                cur["fm"].append(cur["material"])
     if cur is not None:
         yield cur
 
@@ -138,11 +149,25 @@ def main(section="lap", config=None):
     road = cKDTree(cl[:, :2])
     groups: dict[str, list] = defaultdict(list)       # chunk -> (material, triangles)
     replaced, kept, before = [], Counter(), 0
+    passing = set(c["pass_through"] or [])
+    trunks: dict[str, list] = defaultdict(list)       # chunk -> posts
     for path in sorted(out.glob("scenery_s[0-9]*.obj")):
-        for o in read_objects(path):
+        for o in read_objects(path, SOLID + (("Trees",) if c["trunks"] else ())):
             v = np.asarray(o["v"], float)
             if not len(v) or not o["f"]:
                 continue
+            if o["name"].startswith("Trees_"):
+                trunks[o["name"].split("_")[1]] += trunk_posts(v, o["f"], o["fm"], road, cl, c)
+                continue
+            if passing:
+                keep_f = [f for f, m in zip(o["f"], o["fm"]) if m not in passing]
+                if len(keep_f) < len(o["f"]):
+                    kept["pass-through faces"] += len(o["f"]) - len(keep_f)
+                    o["f"] = keep_f
+                    o["material"] = next((m for m in o["fm"] if m not in passing), o["material"])
+                if not keep_f:
+                    replaced.append(o["name"])                    # nothing solid left: the car goes through
+                    continue
             d, i = road.query(v[:, :2])
             edge = d - cl[i, 2] / 2
             if edge.min() > c["solid_reach_m"]:
@@ -182,10 +207,110 @@ def main(section="lap", config=None):
                 f.write(f"f {a}/{a} {a + 1}/{a + 1} {a + 2}/{a + 2}\n")
             base += 3 * len(tris)
             total += len(tris)
+        ntr = 0
+        for chunk in sorted(trunks):
+            posts = trunks[chunk]
+            if not posts:
+                continue
+            tris = [t for p_ in posts for t in prism(*p_)]
+            mats.add(TRUNK_MAT)
+            f.write(f"o CollSolid_T{chunk}\n")
+            for t in tris:
+                for x, y, z in t:
+                    f.write(f"v {x:.3f} {z:.3f} {-y:.3f}\n")
+            f.write("vt 0 0\n" * (3 * len(tris)))
+            f.write(f"usemtl {TRUNK_MAT}\ns off\n")
+            for k in range(len(tris)):
+                a = base + 3 * k
+                f.write(f"f {a}/{a} {a + 1}/{a + 1} {a + 2}/{a + 2}\n")
+            base += 3 * len(tris)
+            ntr += len(tris)
+        nground, base = ground_band(out, f, base, road, cl, c, mats)
     target.with_suffix(".mtl").write_text("".join(f"newmtl {m}\nKd 0.8 0.2 0.8\n\n" for m in sorted(mats)))
     listing.write_text("name\n" + "\n".join(replaced) + "\n")
     print(f"collision solids: {len(replaced)} drawn objects ({before:,} triangles) -> {len(groups)} objects, {total:,} triangles; "
           f"kept as drawn: {dict(kept) or 'none'}")
+    print(f"collision trunks: {sum(len(p) for p in trunks.values()):,} posts, {ntr:,} triangles; "
+          f"ground band to {c['terrain_band_m']:.0f} m: {nground:,} triangles; pass-through: {sorted(passing) or 'none'}")
+
+
+def trunk_posts(v, faces, fm, road, cl, c):
+    """(x, y, radius, z0, z1) of each tree trunk within reach: the bark faces of an object, joined where
+    they touch, measured over their lowest 2.5 m."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    bark = [f for f, m in zip(faces, fm) if m.startswith("tree_bark")]
+    if not bark:
+        return []
+    cen = np.array([v[f].mean(0) for f in bark])
+    d, i = road.query(cen[:, :2])
+    near = d - cl[i, 2] / 2 < float(c["trunk_reach_m"])
+    if not near.any():
+        return []
+    bark = [f for f, k in zip(bark, near) if k]
+    cen = cen[near]
+    pairs = cKDTree(cen[:, :2]).query_pairs(0.7, output_type="ndarray")
+    n = len(cen)
+    g = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(n, n)) if len(pairs) else coo_matrix((n, n))
+    _, lab = connected_components(g, directed=False)
+    out = []
+    for k in np.unique(lab):
+        pts = np.vstack([v[bark[j]] for j in np.flatnonzero(lab == k)])
+        z0 = pts[:, 2].min()
+        low = pts[pts[:, 2] < z0 + 2.5]
+        cx, cy = low[:, :2].mean(0)
+        r = float(np.clip(np.percentile(np.hypot(low[:, 0] - cx, low[:, 1] - cy), 90), 0.1, 0.8))
+        out.append((cx, cy, r, z0 - 0.3, z0 + float(c["trunk_height_m"])))
+    return out
+
+
+def prism(cx, cy, r, z0, z1, sides=6):
+    """Upright post, faces outward, no lid (12 triangles)."""
+    a = np.linspace(0, 2 * np.pi, sides, endpoint=False)
+    xy = np.c_[cx + r * np.cos(a), cy + r * np.sin(a)]
+    t = []
+    for i in range(sides):
+        j = (i + 1) % sides
+        a0, b0 = (*xy[i], z0), (*xy[j], z0)
+        a1, b1 = (*xy[i], z1), (*xy[j], z1)
+        t.append((a0, b0, b1))
+        t.append((a0, b1, a1))
+    return t
+
+
+def ground_band(out, f, base, road, cl, c, mats):
+    """The far terrain within terrain_band_m of the road edge, as CollGround_<n> objects (collide, drivable,
+    never drawn). Returns (triangles written, next vertex index)."""
+    band = float(c["terrain_band_m"] or 0)
+    if band <= 0:
+        return 0, base
+    total = 0
+    for path in sorted(out.glob("track_s[0-9]*.obj")):
+        for o in read_objects(path, ("Terrain",)):
+            v = np.asarray(o["v"], float)
+            if not len(v) or not o["f"]:
+                continue
+            d, i = road.query(v[:, :2])
+            edge = d - cl[i, 2] / 2
+            tris = [t for t in o["f"] if edge[t].min() < band]
+            tris = [t[:3] if len(t) == 3 else t for t in tris]
+            tris = [tt for t in tris for tt in ([t] if len(t) == 3 else [[t[0], t[k], t[k + 1]] for k in range(1, len(t) - 1)])]
+            if not tris:
+                continue
+            mat = o["material"] or "grass_terrain"
+            mats.add(mat)
+            f.write(f"o CollGround_{o['name'].split('_', 1)[1]}\n")
+            for t in tris:
+                for x, y, z in v[t]:
+                    f.write(f"v {x:.3f} {z:.3f} {-y:.3f}\n")
+            f.write("vt 0 0\n" * (3 * len(tris)))
+            f.write(f"usemtl {mat}\ns off\n")
+            for k in range(len(tris)):
+                a = base + 3 * k
+                f.write(f"f {a}/{a} {a + 1}/{a + 1} {a + 2}/{a + 2}\n")
+            base += 3 * len(tris)
+            total += len(tris)
+    return total, base
 
 
 if __name__ == "__main__":

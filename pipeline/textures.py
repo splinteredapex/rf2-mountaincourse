@@ -442,6 +442,22 @@ def crowd_atlas(put):
             "alpha_ref": ALPHA_REF, "specular": [0.12] * 3, "specular_power": 12}
 
 
+def flag_frames(put):
+    """Flying flags (pipeline/flags.py): the frames of a looping animated texture, flag_anim00.dds ..
+    flag_animNN.dds. The material points at frame 00; windows/export_gmt.py sets the animation from `anim`."""
+    import flags
+    c = flags.config()
+    fr = flags.frames(c)
+    for k, f in enumerate(fr):
+        put(f"{flags.MAT}{k:02d}.dds", f)
+    put("s_flag_anim.dds", np.full((64, 64, 3), 0.15))
+    return {"shader": SHADERS["bump"], "kind": "cutout", "detail": "flying flags, animated", "source": "pipeline/flags.py",
+            "slots": {"sBase": f"{flags.MAT}00.dds", "sSpec": "s_flag_anim.dds", "sBump": "flat_nm.dds"},
+            "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+            "alpha_ref": ALPHA_REF, "specular": [0.15] * 3, "specular_power": 16,
+            "anim": {"frames": len(fr), "fps": float(c["anim_fps"])}}
+
+
 def wire_fence(tex, put, post_m=2.5, height_m=1.1):
     """Post-and-wire stock fence as one cut-out strip: u in metres along (one post per post_m),
     v 0 at the foot (-0.2 m buried) to 1 at the top. Five strands, top one barbed."""
@@ -669,6 +685,9 @@ def build(section="lap", use_photo=False, only=None, preview=False):
             continue
         if name == "crowd":
             entries[name] = crowd_atlas(put)
+            continue
+        if name == "flag_anim":
+            entries[name] = flag_frames(put)
             continue
         if name == "fence_wire":
             entries[name] = wire_fence(tex, put)

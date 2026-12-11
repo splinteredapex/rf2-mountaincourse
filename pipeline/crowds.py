@@ -454,8 +454,11 @@ def _triskelion(d, cx, cy, r, col, gold):
     d.ellipse([cx - r * 0.18, cy - r * 0.18, cx + r * 0.18, cy + r * 0.18], fill=col)
 
 
-def draw_flag(name, rng):
+def draw_flag(name, rng, size=None, shade=True):
+    """A flag, flat; `size` (w, h) for pipeline/flags.py, which lights its own folds (shade=False)."""
     x, y0, w, h = CELLS[name]
+    if size:
+        w, h = size
     im, d, S = _canvas(w, h)
     W, Hc = w * S, h * S
     if name == "flag_manx":
@@ -483,9 +486,10 @@ def draw_flag(name, rng):
                 c = (0.05, 0.05, 0.05) if (i + j) % 2 else (0.97, 0.97, 0.97)
                 d.rectangle([W * i / n, Hc * j / 4, W * (i + 1) / n, Hc * (j + 1) / 4], fill=_c(c))
     arr = np.asarray(im, float) / 255
-    xs = np.arange(arr.shape[1]) / arr.shape[1]
-    wave = 0.88 + 0.14 * np.sin(xs * 2 * np.pi * 1.6 + 0.5)
-    arr[..., :3] *= wave[None, :, None]
+    if shade:
+        xs = np.arange(arr.shape[1]) / arr.shape[1]
+        wave = 0.88 + 0.14 * np.sin(xs * 2 * np.pi * 1.6 + 0.5)
+        arr[..., :3] *= wave[None, :, None]
     return _finish(arr, w, h)
 
 
@@ -906,6 +910,21 @@ class Life:
             card(m, self.d.P, (x, y, z - 0.1), np.array([math.cos(a), math.sin(a)]), 0.06, h + 0.1, "pole")
         a = rr.uniform(0, 2 * math.pi)
         r = np.array([math.cos(a), math.sin(a)])
+        if (self.c.get("flags") or {}).get("animated", True):
+            # flying flag: animated texture (pipeline/flags.py), hoist edge at the pole
+            import flags as flags_mod
+            w, hh = flags_mod.CARD_M
+            fm = self.d.lay.mesh("Crowds", flags_mod.MAT, x, y)
+            b0 = np.array([x, y, z + h - 0.05 - hh])
+            r3 = np.array([r[0], r[1], 0.0])
+            up = np.array([0.0, 0.0, 1.0])
+            pts = [self.d.P(*b0), self.d.P(*(b0 + r3 * w)), self.d.P(*(b0 + r3 * w + up * hh)), self.d.P(*(b0 + up * hh))]
+            u0, v0, u1, v1 = flags_mod.cell_uv(nm)
+            uv = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+            nrm = np.cross(r3, up)
+            fm.face(pts, nrm, uv, None)
+            fm.face(pts, -nrm, uv, None)
+            return
         card(m, self.d.P, (x + r[0] * 0.75, y + r[1] * 0.75, z + h - 0.85), r, 1.5, 0.75, nm)
 
     def flags(self, run, col, kind):

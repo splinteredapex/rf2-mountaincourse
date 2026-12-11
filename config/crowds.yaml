@@ -32,6 +32,16 @@ kinds:
 
 flags:
   every_m: {pub: 25, campsite: 30, car_park: 60, seats: 30, bank: 70}   # flagpoles (Manx flag mostly) behind the crowd
+  # Flying flags (pipeline/flags.py; Chris 11 Dec: "all flags need to look dynamic"): a looping animated texture.
+  # animated: false = the old still card. ESTIMATED wave; judge in the game (does it move, is the speed right).
+  animated: true
+  anim_frames: 12                  # frames in the loop (flag_anim00..11.dds, 0.7 MB each)
+  anim_fps: 12.0                   # written as the GMT texture animation frequency (unit not documented: if the
+                                   # flag races or crawls, this is the knob)
+  wave_count: 1.6                  # waves along the flag
+  wave_amp_m: 0.24                 # depth of the folds at the fly end
+  ripple_amp_m: 0.05               # faster ripple across the cloth
+  droop_m: 0.09                    # fly end sag (breathes with the wave)
 
 # Spectators away from the published spots: small groups by settlement, people per 10 m of each side.
 background:

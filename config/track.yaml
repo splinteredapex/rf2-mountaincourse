@@ -228,6 +228,12 @@ collision:
   # Only what the car can reach is given collision, to keep the game's collision cache (.cbash) and the
   # load time down. rf2_files.py prints the collision triangle count and the expected cache size.
   terrain: false                   # the far ground beyond the 32 m verge strip: no collision, the car cannot get there past the walls
+  # Chris 11 Dec 2026: walls, hedges, buildings, barriers, trees solid; wire fences give way (collision.py).
+  pass_through: [fence_wire]       # materials the car goes through (post-and-wire fences, Mountain and fields)
+  trunks: true                     # a six-sided post (12 triangles) round each tree trunk within trunk_reach_m
+  trunk_reach_m: 12
+  trunk_height_m: 3.0
+  terrain_band_m: 150              # far ground with collision (CollGround_*) out to this from the road edge; 0 = none
   solid_reach_m: 12                # walls, hedges, buildings, bridges and race-day kit wholly further than this from the road edge: none
   # v13: separate collision meshes, never drawn (CollVerge* from build_track.py, CollSolid* from
   # collision.py). The drawn verges, walls, hedges, buildings and race-day kit then carry no collision.

@@ -360,6 +360,8 @@ def flags(name: str):
         return "coll", True, True
     if kind == "CollSolid":
         return "coll", True, False
+    if kind == "CollGround":                # far terrain band (collision.py): the car can land on it
+        return "coll", True, True
     if kind == "TreeShadow":                # tree shadow hulls (scenery.py _tree_hull): cast, never drawn
         return "shadow", False, False
     if name in GATES:
