@@ -271,13 +271,15 @@ LEVELS = ("low", "medium", "high", "full")
 
 def shadow_flags(entry, kind=None):
     """performance.shadows entry -> the MeshFile line's shadow words, as stock writes them.
-    An entry is `solid` / `texture`, or {cast: solid|texture, groups: n}: groups add up 1 Low, 2 Medium,
+    An entry is `solid` / `texture` / `none`, or {cast: solid|texture|none, groups: n}: groups add up 1 Low, 2 Medium,
     4 High, 8 Max, the shadow settings at which it casts (15 = all, 14 = Medium up, 12 = High up, 8 = Max).
     Kind `shadow` (tree hulls) is a ShadowObject: casts and is never drawn, as stock's tunnel_shadow."""
     if not entry:
         return ""
     if isinstance(entry, str):
         entry = {"cast": entry}
+    if str(entry.get("cast", "solid")).lower() == "none":       # a frame-rate step can switch a kind off
+        return ""
     cast = {"solid": "Solid", "texture": "Texture"}[str(entry.get("cast", "solid")).lower()]
     word = "ShadowObject" if kind == "shadow" else "ShadowCaster"
     g = entry.get("groups")

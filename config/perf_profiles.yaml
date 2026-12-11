@@ -1,18 +1,20 @@
 # Frame-rate steps for the TT rig (RTX 3080, 5800X3D, 5760 x 1080 at 120 Hz; pass mark about 160 fps on the test PC).
-# The cut order from docs/windows-findings.md ("Worst view (Douglas, 2.0 km) by layer"). Steps add up: PERF_STEP=2
-# applies steps 1 and 2. Each step only touches performance.* in config/track.yaml (the .scn), never the meshes:
+# Steps add up: PERF_STEP=2 applies steps 1 and 2. Each step only touches performance.* in config/track.yaml (the .scn),
+# never the meshes:
 #     python windows/layout_only.py --step 2        # writes the layout files and copies them into ModDev
+# Every step acts at every shadow and track-detail setting (review-v16h 4.2: the first set only acted at Medium or
+# Low, so at Max three of four did nothing). Order: largest first at the worst view (Douglas, 2.0 km; findings 11 Dec).
 # Measure after each step; keep the first one that passes, then write it into config/track.yaml for good.
 steps:
-  - name: "1: roof and building-back shadows only at High and Max"
+  - name: "1: roofs and building backs cast no shadow (72 + 62 casters at 2 km)"
     set:
-      shadows: {Roofs: {cast: solid, groups: 12}, BldBack: {cast: solid, groups: 12}}
-  - name: "2: mid-distance trees drawn to 1,500 m (was 2,200)"
+      shadows: {Roofs: none, BldBack: none}
+  - name: "2: mid-distance trees drawn to 1,500 m (was 2,200; 99 objects at 2 km)"
     set:
       draw_m: {Trees: 1500}
-  - name: "3: far buildings from High detail up"
+  - name: "3: far buildings to 1,500 m (was 2,500), far woodland to 1,800 m (was 2,600)"
     set:
-      detail: {FarBuildings: high}
-  - name: "4: wall shadows from Medium up"
+      draw_m: {FarBuildings: 1500, TreesFar: 1800}
+  - name: "4: small things cast no shadow (hedges, race-day dressing, poles, furniture, parked, stands, rail)"
     set:
-      shadows: {Walls: {cast: solid, groups: 14}}
+      shadows: {Hedges: none, RaceDay: none, Poles: none, Furniture: none, Parked: none, Spectators: none, Rail: none}

@@ -23,10 +23,12 @@ bed prints load times.
    old road should return); `... pbr` puts the new shader back.
 3. **Measure**: load time (pass: warm scene load under 20 s, printed by the test bed), fps at Quarterbridge, Glen Helen, Ramsey, shadows Medium and Max. Pass mark: about 160 fps here for 120 on the TT rig (RTX 3080, 5800X3D, three 1080p projectors at 120 Hz; estimated).
    **If fps at 2 km is under about 160**: quit, `python windows/layout_only.py --step 1`, drive again; then `--step 2`,
-   3, 4 (they add up; `config/perf_profiles.yaml`). About a minute each, no rebuild. Note the first step that passes;
-   `--step 0` puts the build's settings back.
+   3, 4 (they add up; each acts at every setting: 1 roof shadows off, 2 trees to 1.5 km, 3 far buildings and woods
+   nearer, 4 small things' shadows off). About a minute each, no rebuild. Write the setting beside each fps figure.
+   Note the first step that passes; `--step 0` puts the build's settings back.
 4. **Feel**: Kerrowmoar (33.0 km) and the run to Windy Corner: no kinks; wider Glencrutchery Road, narrower Mountain.
-5. **One AI pit stop** in a short race (review-v16e): the AI enter and leave the pits without a penalty.
+5. **One AI pit stop** in a short **race** (not practice or qualifying with 31 or 32 cars: in v16h the garage row is
+   on grass and the last two spots touch a wall; fixed in the next build) (review-v16e): the AI enter and leave the pits without a penalty.
 6. Tree shade at Glen Helen, Lezayre, Ballaugh; trace free of "AIW DEV- reseting Waypoints for grid and pit".
 
 **Decided by Chris (11 Dec)**: start line moved (2025 film), widths by majority of films, kinks smoothed; bales to
