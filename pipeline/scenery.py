@@ -1789,7 +1789,7 @@ class Scenery:
 
     def _panels(self, lay, d, mat, surface, P):
         """Crowd-control barriers along the line d, one panel after another with the ends meeting:
-        top and bottom rail, end posts, upright bars (flat strips seen from both sides) and two feet."""
+        top and bottom rail, end posts and upright bars (4-sided tubes) and two feet."""
         g = PANEL
         seg = np.linalg.norm(np.diff(d, axis=0), axis=1)
         arc = np.r_[0, np.cumsum(seg)]
@@ -1809,21 +1809,28 @@ class Scenery:
             nrm = np.array([-u[1], u[0], 0.0])
             m = lay.mesh("RaceDay", mat, *a)
 
-            def at(t, hgt, a=a, u=u, L=L, za=za, zb=zb):
+            def w(t, hgt, a=a, u=u, L=L, za=za, zb=zb):
                 p = a + u * t
-                return P(p[0], p[1], za + (zb - za) * t / L + hgt)
+                return np.array([p[0], p[1], za + (zb - za) * t / L + hgt])
 
-            def strip(t0, t1, h0, h1, m=m, nrm=nrm, at=at):
-                q = [at(t0, h0), at(t1, h0), at(t1, h1), at(t0, h1)]
-                m.face(q, nrm)
-                m.face(q, -nrm)
-            strip(0, L, top - tb, top)                                 # top rail
-            strip(0, L, low, low + tb)                                 # bottom rail
-            strip(0, tb, 0.0, top)                                     # end posts, down to the feet
-            strip(L - tb, L, 0.0, top)
+            def tube(t0, h0, t1, h1, r, m=m, nrm=nrm, w=w):
+                """A 4-sided tube (square turned 45 deg) from (t0, h0) to (t1, h1): rails, posts and bars."""
+                p0, p1 = w(t0, h0), w(t1, h1)
+                ax = (p1 - p0) / max(np.linalg.norm(p1 - p0), 1e-9)
+                e1 = nrm
+                e2 = np.cross(ax, e1)
+                off = [r * (np.cos(th) * e1 + np.sin(th) * e2) for th in np.pi / 4 + np.arange(4) * np.pi / 2]
+                for j in range(4):
+                    o0, o1 = off[j], off[(j + 1) % 4]
+                    m.face([P(*(p0 + o0)), P(*(p0 + o1)), P(*(p1 + o1)), P(*(p1 + o0))], o0 + o1)
+            r = tb / 2
+            tube(0, top - r, L, top - r, r)                            # top rail
+            tube(0, low + r, L, low + r, r)                            # bottom rail
+            tube(r, 0.0, r, top, r)                                    # end posts, down to the feet
+            tube(L - r, 0.0, L - r, top, r)
             for j in range(1, g["bars"] + 1):
                 t = L * j / (g["bars"] + 1)
-                strip(t - tb / 3, t + tb / 3, low + tb, top - tb)
+                tube(t, low + tb, t, top - tb, r * 0.55)
             for t in (0.25, L - 0.25):                                 # flat feet across the line
                 p = a + u * t
                 zf = za + (zb - za) * t / L + 0.02
