@@ -183,7 +183,7 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   chunk_merge: {BldBack: 4, Roofs: 2, Buildings: 2, Walls: 2}   # Walls: 2 from v16k (review-v16j: 1,167 of 1,200 objects at 2 km, 54 of them Walls)
   fences_removed:              # mapped fences gone by 2025, [from_m, to_m, why]
     - [43066, 46165, "Mountain Mile (Guthrie's to the Mountain Box): fencing removed 2023, verge marker posts instead (review-v15 4.1 item 5)"]
-  fences_removed_within_m: 2.5 # ... only near the road: the set-back post-and-wire stands (both films log it 3-5 m back on the right; Chris 11 Dec: put it back)
+  fences_removed_within_m: 1.5 # ... only near the road (set-back 0-1 m): the set-back post-and-wire stands (both films log it 3-5 m back on the right; Chris 11 Dec: put it back). 1.5 (was 2.5, review-v16p): a 2023 row with set-back "2" at 43.2-43.5 km R removed a fence the frame shows 3-4 m out
   tree_shadow_m: 60            # invisible shadow hulls for trees this close to the centreline (TreeShadow, v16a); 0 = none
 
 sections:

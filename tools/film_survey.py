@@ -235,6 +235,13 @@ def cmd_merge(a):
         film = os.path.basename(f).split("__")[0]
         for r in csv.DictReader(open(f, encoding="utf-8")):
             r["film"] = film
+            # one stretch (2023, 29.4-34.9 km; review-v16p 9) wrote the confidence as a "med|" prefix on the notes
+            # and, where height and setback were left out, the setback in the confidence column
+            m_ = re.match(r"(high|med|low)\|\s*(.*)", r.get("notes") or "", re.S)
+            if m_ and r.get("confidence") not in ("high", "med", "low"):
+                if r.get("confidence") and not r.get("setback"):
+                    r["setback"] = r["confidence"]
+                r["confidence"], r["notes"] = m_.group(1), m_.group(2)
             rows.append(r)
     if not rows:
         sys.exit("merge: no agent output in work/survey_out")

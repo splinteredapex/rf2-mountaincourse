@@ -3843,12 +3843,12 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 29408,29447,L,building,house_detached,,3-5,"two-storey cream house behind hedge, slate roof",med,video_harrison,490.6,491.1
 29416,29436,L,edge,building_front,high,1,cream two-storey house at pavement edge; white sash windows,med,video_2023,600.5,600.8
 29416,29488,R,edge,hedge_bank,high,1,dense hedge on bank with trees; hillside behind,high,video_2023,600.5,601.6
-29416,29535,R,trees,canopy_over_road,,,med|trees over the hedge bank,,video_2023,600.5,602.4
+29416,29535,R,trees,canopy_over_road,,,trees over the hedge bank,med,video_2023,600.5,602.4
 29436,29456,L,edge,rendered_wall,mid,1,low rendered/stone garden wall curving away; white wall behind,med,video_2023,600.8,601.1
-29436,29535,L,trees,canopy_over_road,,,med|tall trees overhanging left,,video_2023,600.8,602.4
+29436,29535,L,trees,canopy_over_road,,,tall trees overhanging left,med,video_2023,600.8,602.4
 29447,29644,L,edge,unclear,,,left hidden by fairing,low,video_harrison,491.1,494.1
-29456,29482,L,edge,open_grass,,,med|tarmac apron then grass; stone wall far back,3-5,video_2023,601.1,601.5
-29456,29456,L,opening,car_park,,,med|tarmac apron/pull-in where marshals stand; yellow barrier fence behind,,video_2023,601.1,601.1
+29456,29482,L,edge,open_grass,,3-5,tarmac apron then grass; stone wall far back,med,video_2023,601.1,601.5
+29456,29456,L,opening,car_park,,,tarmac apron/pull-in where marshals stand; yellow barrier fence behind,med,video_2023,601.1,601.1
 29469,29483,R,edge,hedge_bank,high,1,grass bank with hedge,med,video_harrison,491.4,491.6
 29482,29506,L,edge,barrier_temp,low,3-5,yellow plastic barrier fencing around apron,med,video_2023,601.5,601.9
 29483,29567,R,edge,stone_wall,high,0,"grey stone wall, slate-grey; house behind at 29560",med,video_harrison,491.6,492.9
@@ -3856,22 +3856,22 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 29506,29535,L,edge,fence_timber,mid,2,timber rail fence with spectators behind,med,video_2023,601.9,602.4
 29530,29548,R,building,house_detached,,1,"two-storey cream house, windows above stone wall",med,video_harrison,492.3,492.6
 29535,29592,L,edge,barrier_temp,mid,2,blue sheeting race barrier with sponsor banners,high,video_2023,602.4,603.5
-29535,29561,R,building,house_detached,,,high|cream two-storey houses; white small cottage beyond,,video_2023,602.4,602.9
-29535,29782,R,trees,trees_close,,,med|trees on hedge bank,,video_2023,602.4,607.0
-29561,29561,L,furniture,marshal_post,,,med|small white marshal hut with marshals,3-5,video_2023,602.9,602.9
-29561,29577,R,edge,open_grass,,,high|gravel/grass opening; field behind,3-5,video_2023,602.9,603.2
+29535,29561,R,building,house_detached,,,cream two-storey houses; white small cottage beyond,high,video_2023,602.4,602.9
+29535,29782,R,trees,trees_close,,,trees on hedge bank,med,video_2023,602.4,607.0
+29561,29561,L,furniture,marshal_post,,3-5,small white marshal hut with marshals,med,video_2023,602.9,602.9
+29561,29577,R,edge,open_grass,,3-5,gravel/grass opening; field behind,high,video_2023,602.9,603.2
 29567,29624,R,edge,hedge_bank,high,1,grass and bush bank,med,video_harrison,492.9,493.8
-29567,29567,R,opening,car_park,,,high|gravel pull-in/drive with parked red car; wall ends,,video_2023,603.0,603.0
+29567,29567,R,opening,car_park,,,gravel pull-in/drive with parked red car; wall ends,high,video_2023,603.0,603.0
 29577,29661,R,edge,hedge_bank,high,0,tall hedge on bank with trees over,high,video_2023,603.2,604.8
-29592,29661,L,edge,open_grass,,,med|wide grass verge then yellow barrier; scrub behind,3-5,video_2023,603.5,604.8
+29592,29661,L,edge,open_grass,,3-5,wide grass verge then yellow barrier; scrub behind,med,video_2023,603.5,604.8
 29624,29644,R,edge,barrier_temp,low,1,yellow plastic barrier segments along hedge,low,video_harrison,493.8,494.1
 29644,29664,L,edge,trees_no_boundary,mid,2,grass verge then trees back; no clear boundary,low,video_harrison,494.1,494.4
 29644,29731,R,edge,hedge,high,1,hedge with red-leaved shrubs,med,video_harrison,494.1,495.4
 29661,29782,L,edge,hedge,high,3-5,grass verge then hedge and trees,med,video_2023,604.8,607.0
-29661,29803,L,trees,trees_close,,,med|trees and scrub on verge,,video_2023,604.8,607.4
+29661,29803,L,trees,trees_close,,,trees and scrub on verge,med,video_2023,604.8,607.4
 29661,29761,R,edge,hedge_bank,high,0,tall hedge bank with trees,high,video_2023,604.8,606.6
 29664,29731,L,edge,hedge,high,1,hedge with trees,med,video_harrison,494.4,495.4
-29727,29727,R,opening,layby,,,low|road widens on right to wide tarmac/pull-in; uncertain,,video_2023,606.0,606.0
+29727,29727,R,opening,layby,,,road widens on right to wide tarmac/pull-in; uncertain,low,video_2023,606.0,606.0
 29731,29867,L,edge,sod_bank,mid,1,"grass bank, bushes on top; film strongly tilted",med,video_harrison,495.4,497.6
 29731,29867,R,edge,trees_no_boundary,high,,right hidden by tilt; trees seen beyond,low,video_harrison,495.4,497.6
 29761,29874,R,edge,hedge_bank,high,0,wooded bank with tall hedge,high,video_2023,606.6,608.8
@@ -3879,7 +3879,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 29867,30019,L,edge,hedge,mid,2,low hedge behind verge,low,video_harrison,497.6,500.0
 29867,30006,R,edge,hedge_bank,high,0,ivy hedge on bank,med,video_harrison,497.6,499.8
 29874,29894,R,edge,barrier_temp,low,0,red and white painted barrier/bales on right; seen ahead only,low,video_2023,608.8,609.2
-29874,30003,R,trees,canopy_over_road,,,med|tall bank hedge tunnel,,video_2023,608.8,611.3
+29874,30003,R,trees,canopy_over_road,,,tall bank hedge tunnel,med,video_2023,608.8,611.3
 29894,29905,R,edge,hedge_bank,high,0,hedge bank,med,video_2023,609.2,609.4
 29905,30128,L,edge,hedge,mid,3-5,grass verge with low hedge/scrub and trees; fields beyond,med,video_2023,609.4,613.6
 29905,30106,R,edge,hedge_bank,high,0,tall hedge on stone-faced bank; ivy; drain at base near 29900,high,video_2023,609.4,613.2
@@ -3889,35 +3889,35 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 30106,30150,R,edge,hedge,mid,3-5,grass verge then hedge; shed beyond,med,video_2023,613.2,614.0
 30128,30202,L,edge,hedge,high,3-5,grass verge then tall hedge and trees,med,video_2023,613.6,614.9
 30139,30202,L,edge,hedge,mid,2,hedge and trees,low,video_harrison,501.8,502.7
-30145,30167,R,building,garage_workshop,,,med|corrugated shed with blue tarpaulin; yellow digger; white outbuilding,,video_2023,613.9,614.3
-30150,30167,R,edge,open_grass,,,med|wide tarmac yard entrance,3-5,video_2023,614.0,614.3
-30156,30156,R,opening,drive,,,med|wide yard entrance to workshop shed,,video_2023,614.1,614.1
+30145,30167,R,building,garage_workshop,,,corrugated shed with blue tarpaulin; yellow digger; white outbuilding,med,video_2023,613.9,614.3
+30150,30167,R,edge,open_grass,,3-5,wide tarmac yard entrance,med,video_2023,614.0,614.3
+30156,30156,R,opening,drive,,,wide yard entrance to workshop shed,med,video_2023,614.1,614.1
 30160,30195,R,edge,hedge,mid,2,hedge; low blue-grey building behind,low,video_harrison,502.1,502.6
 30167,30181,R,building,other,,5+,"single-storey blue-grey building behind hedge, picnic table",low,video_harrison,502.2,502.4
 30167,30208,R,edge,hedge,mid,2,hedge on grass verge; building behind,med,video_2023,614.3,615.0
 30195,30230,R,edge,fence_timber,mid,2,"timber fence, parked red car behind",low,video_harrison,502.6,503.1
 30202,30225,L,edge,building_front,mid,3-5,long low dark roofed structure with spectators,low,video_2023,614.9,615.3
 30202,30230,L,edge,hedge,high,1,hedge and trees,med,video_harrison,502.7,503.1
-30202,30374,R,trees,canopy_over_road,,,med|trees over tall hedge bank,,video_2023,614.9,617.8
+30202,30374,R,trees,canopy_over_road,,,trees over tall hedge bank,med,video_2023,614.9,617.8
 30208,30374,R,edge,hedge_bank,high,0,tall dense hedge bank with trees and ivy,high,video_2023,615.0,617.8
-30225,30248,L,building,house_detached,,,med|white two-storey house; slate roof; chimney,,video_2023,615.3,615.7
+30225,30248,L,building,house_detached,,,white two-storey house; slate roof; chimney,med,video_2023,615.3,615.7
 30225,30254,L,edge,garden_wall_low,low,1,low whitewashed stone wall in front of white house,med,video_2023,615.3,615.8
 30230,30309,L,edge,unclear,,,white wall and spectator glimpsed at bottom left near 30280,low,video_harrison,503.1,504.2
 30230,30309,R,edge,hedge,high,1,dense hedge,med,video_harrison,503.1,504.2
 30254,30272,L,edge,hedge,mid,3-5,hedge/scrub open,med,video_2023,615.8,616.1
 30272,30350,L,edge,hedge,mid,1,trimmed hedge at road edge with field behind; road gullies,high,video_2023,616.1,617.4
-30290,30290,L,furniture,telegraph_pole,,,high|timber pole with overhead wires,,video_2023,616.4,616.4
+30290,30290,L,furniture,telegraph_pole,,,timber pole with overhead wires,high,video_2023,616.4,616.4
 30309,30428,L,edge,hedge,high,1,"hedge, trees close",med,video_harrison,504.2,505.8
 30309,30428,L,trees,trees_close,,,,low,video_harrison,504.2,505.8
 30309,30428,R,edge,hedge,high,1,hedge and trees close,med,video_harrison,504.2,505.8
 30309,30428,R,trees,canopy_over_road,,,,low,video_harrison,504.2,505.8
-30338,30338,L,furniture,telegraph_pole,,,med|timber pole,,video_2023,617.2,617.2
+30338,30338,L,furniture,telegraph_pole,,,timber pole,med,video_2023,617.2,617.2
 30350,30374,L,edge,hedge,high,2,taller hedge and trees,med,video_2023,617.4,617.8
 30360,30360,L,furniture,telegraph_pole,,,ivy on pole; overhead line runs along 30260-30440,med,video_harrison,504.9,504.9
 30374,30436,L,edge,hedge,high,1,tall dense hedge at road edge,high,video_2023,617.8,618.8
 30374,30417,R,edge,hedge_bank,high,0,tall hedge bank,high,video_2023,617.8,618.5
-30380,30380,L,furniture,telegraph_pole,,,med|timber pole,,video_2023,617.9,617.9
-30417,30454,R,building,house_detached,,,high|long white two-storey house with porch and chimneys; slate roof,,video_2023,618.5,619.1
+30380,30380,L,furniture,telegraph_pole,,,timber pole,med,video_2023,617.9,617.9
+30417,30454,R,building,house_detached,,,long white two-storey house with porch and chimneys; slate roof,high,video_2023,618.5,619.1
 30417,30467,R,edge,rendered_wall,mid,1,low pale rendered garden wall by pavement; house behind,high,video_2023,618.5,619.3
 30428,30503,L,edge,hedge,high,1,dense hedge and trees,med,video_harrison,505.8,506.8
 30428,30466,R,edge,stone_wall,low,1,low dark stone wall,low,video_harrison,505.8,506.3
@@ -3925,38 +3925,38 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 30466,30488,R,building,house_detached,,2,"white-rendered two-storey, pink window frames, slate roof",med,video_harrison,506.3,506.6
 30466,30488,R,edge,building_front,high,2,white-rendered house with pink window frames at roadside,med,video_harrison,506.3,506.6
 30467,30536,L,edge,hedge,mid,3-5,hedge with field behind,med,video_2023,619.3,620.4
-30467,30467,L,furniture,telegraph_pole,,,high|pole with stay wire; black signboard/screen beside,,video_2023,619.3,619.3
+30467,30467,L,furniture,telegraph_pole,,,pole with stay wire; black signboard/screen beside,high,video_2023,619.3,619.3
 30467,30498,R,edge,stone_wall,mid,2,stone wall with yellow barrier fence in front,med,video_2023,619.3,619.8
-30467,30467,R,opening,drive,,,med|gap in wall with yellow barriers across,,video_2023,619.3,619.3
+30467,30467,R,opening,drive,,,gap in wall with yellow barriers across,med,video_2023,619.3,619.3
 30473,30473,L,furniture,telegraph_pole,,,pole near white house,low,video_harrison,506.4,506.4
-30473,30556,L,trees,canopy_over_road,,,med|large trees across the road,,video_2023,619.4,620.7
-30473,30556,R,trees,canopy_over_road,,,med|large trees across the road,,video_2023,619.4,620.7
+30473,30556,L,trees,canopy_over_road,,,large trees across the road,med,video_2023,619.4,620.7
+30473,30556,R,trees,canopy_over_road,,,large trees across the road,med,video_2023,619.4,620.7
 30481,30481,R,opening,junction_road,,,tarmac opening beside house at 30500-30520; seen only briefly,low,video_harrison,506.5,506.5
 30481,30481,R,side_road,unclear,,,view into road not seen; about 30 m of tarmac,low,video_harrison,506.5,506.5
-30486,30517,R,building,house_detached,,,med|white house with chimneys; slate roof,,video_2023,619.6,620.1
+30486,30517,R,building,house_detached,,,white house with chimneys; slate roof,med,video_2023,619.6,620.1
 30488,30510,R,building,cottage,,2,"small cottage with pink-tinged roof, low wall",low,video_harrison,506.6,506.9
 30488,30510,R,edge,garden_wall_low,low,2,cottage with low wall,low,video_harrison,506.6,506.9
 30498,30536,R,edge,stone_wall,low,2,low stone wall; garden with big trees behind,med,video_2023,619.8,620.4
 30503,30562,L,edge,hedge,low,2,"low hedge, green field beyond",med,video_harrison,506.8,507.6
 30510,30675,R,edge,hedge,high,1,hedge and trees,med,video_harrison,506.9,509.1
-30536,30601,L,edge,open_grass,,,med|grass verge with low hedge; open field,3-5,video_2023,620.4,621.4
+30536,30601,L,edge,open_grass,,3-5,grass verge with low hedge; open field,med,video_2023,620.4,621.4
 30536,30712,R,edge,hedge_bank,high,0,tall hedge bank with trees overhead,high,video_2023,620.4,623.1
 30562,30675,L,edge,sod_bank,mid,1,grassy bank,med,video_harrison,507.6,509.1
 30584,30584,L,furniture,road_sign,,,small sign on post in grass bank,low,video_harrison,507.9,507.9
-30594,30594,L,furniture,telegraph_pole,,,high|pole with yellow tag,,video_2023,621.3,621.3
+30594,30594,L,furniture,telegraph_pole,,,pole with yellow tag,high,video_2023,621.3,621.3
 30601,30640,L,edge,hedge,mid,3-5,overgrown verge and hedge; black timber fence behind,med,video_2023,621.4,622.0
-30627,30824,L,trees,canopy_over_road,,,med|avenue of mature trees,,video_2023,621.8,624.8
-30627,30851,R,trees,canopy_over_road,,,med|avenue of mature trees,,video_2023,621.8,625.2
+30627,30824,L,trees,canopy_over_road,,,avenue of mature trees,med,video_2023,621.8,624.8
+30627,30851,R,trees,canopy_over_road,,,avenue of mature trees,med,video_2023,621.8,625.2
 30640,30653,L,edge,fence_timber,high,3-5,dark/black tall fence or wall behind verge,low,video_2023,622.0,622.2
-30646,30646,L,furniture,telegraph_pole,,,med|pole with yellow tag,,video_2023,622.1,622.1
+30646,30646,L,furniture,telegraph_pole,,,pole with yellow tag,med,video_2023,622.1,622.1
 30653,30745,L,edge,stone_wall,mid,2,dry stone wall with iron railings section; garden shrubs and trees behind,med,video_2023,622.2,623.6
-30666,30666,L,opening,drive,,,low|gate in railings; garden entrance,,video_2023,622.4,622.4
+30666,30666,L,opening,drive,,,gate in railings; garden entrance,low,video_2023,622.4,622.4
 30668,30668,L,opening,field_gate,,,gap with marshals and grey box at 30700,low,video_harrison,509.0,509.0
 30675,30752,L,edge,stone_wall,mid,1,"brown dry stone wall, tree canopy over",med,video_harrison,509.1,510.1
 30675,30798,R,edge,hedge,high,1,trees and hedge,med,video_harrison,509.1,510.7
 30712,30738,R,edge,stone_wall,mid,1,stone/brick wall with gate and brown fence,med,video_2023,623.1,623.5
-30725,30725,R,opening,drive,,,low|gate in wall,,video_2023,623.3,623.3
-30731,30731,R,furniture,telegraph_pole,,,high|pole with yellow tag,,video_2023,623.4,623.4
+30725,30725,R,opening,drive,,,gate in wall,low,video_2023,623.3,623.3
+30731,30731,R,furniture,telegraph_pole,,,pole with yellow tag,high,video_2023,623.4,623.4
 30738,30764,R,edge,hedge,mid,3-5,grass verge then low hedge; marshal standing,med,video_2023,623.5,623.9
 30745,30804,L,edge,hedge,low,3-5,grass verge with low hedge; open field beyond,med,video_2023,623.6,624.5
 30752,30798,L,edge,sod_bank,mid,1,"grass bank, trees",med,video_harrison,510.1,510.7
@@ -3965,191 +3965,191 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 30798,30868,L,edge,hedge,low,2,"low hedge, open view of valley beyond",med,video_harrison,510.7,511.6
 30798,30868,R,edge,hedge,mid,1,"hedge, grass verge",low,video_harrison,510.7,511.6
 30804,30858,L,edge,hedge,mid,3-5,hedge and trees; white houses beyond,med,video_2023,624.5,625.3
-30804,30804,L,furniture,road_sign,,,high|40 mph sign and blue sign,,video_2023,624.5,624.5
-30811,30811,R,furniture,road_sign,,,high|40 mph sign on post,,video_2023,624.6,624.6
-30838,30892,L,building,house_semi,,,high|white two-storey rendered houses; slate roofs; start of village,,video_2023,625.0,625.8
-30845,30845,L,opening,drive,,,low|gravel gap with brown signpost,,video_2023,625.1,625.1
+30804,30804,L,furniture,road_sign,,,40 mph sign and blue sign,high,video_2023,624.5,624.5
+30811,30811,R,furniture,road_sign,,,40 mph sign on post,high,video_2023,624.6,624.6
+30838,30892,L,building,house_semi,,,white two-storey rendered houses; slate roofs; start of village,high,video_2023,625.0,625.8
+30845,30845,L,opening,drive,,,gravel gap with brown signpost,low,video_2023,625.1,625.1
 30858,30892,L,edge,building_front,high,1,white rendered houses at pavement; double yellow lines,high,video_2023,625.3,625.8
 30868,30947,L,building,hotel,,2,"three-storey cream building with balcony, spectators on pavement",med,video_harrison,511.6,512.6
 30868,30947,L,edge,building_front,high,2,"cream terrace/hotel at pavement, spectators in front",med,video_harrison,511.6,512.6
 30868,30915,R,edge,unclear,,,trees; hidden by tilt,low,video_harrison,511.6,512.2
 30871,30892,R,edge,hedge,high,1,tall hedge with trees,med,video_2023,625.5,625.8
-30892,30898,L,building,other,,,med|slate-hung/stone gable with plaque,,video_2023,625.8,625.9
+30892,30898,L,building,other,,,slate-hung/stone gable with plaque,med,video_2023,625.8,625.9
 30892,30898,L,edge,building_front,high,1,dark slate-faced stone building with plaque at pavement; double yellow lines,high,video_2023,625.8,625.9
 30892,30939,R,edge,hedge,mid,1,trimmed hedge with field and hills beyond,high,video_2023,625.8,626.5
-30898,30932,L,building,pub,,,high|grey/cream three-storey pub with sign reading BUL... and cafe,,video_2023,625.9,626.4
+30898,30932,L,building,pub,,,grey/cream three-storey pub with sign reading BUL... and cafe,high,video_2023,625.9,626.4
 30898,30932,L,edge,building_front,high,1,three-storey rendered pub/hotel with balustrade and cafe at pavement; spectators and bunting,high,video_2023,625.9,626.4
 30915,30947,R,edge,barrier_temp,low,1,yellow barriers with marshals and spectators,low,video_harrison,512.2,512.6
-30919,30939,R,building,hall,,,low|cream hip-roofed hall beyond hedge; white cottage behind,,video_2023,626.2,626.5
+30919,30939,R,building,hall,,,cream hip-roofed hall beyond hedge; white cottage behind,low,video_2023,626.2,626.5
 30932,30939,L,edge,barrier_temp,mid,2,yellow pedestrian barriers with spectators; shrubs behind; white junction markings,med,video_2023,626.4,626.5
-30932,30932,L,opening,junction_lane,,,low|white give-way style markings curving left behind yellow barriers; possible side lane,,video_2023,626.4,626.4
-30932,30932,L,side_road,open,,,low|cannot see beyond barriers and spectators,,video_2023,626.4,626.4
+30932,30932,L,opening,junction_lane,,,white give-way style markings curving left behind yellow barriers; possible side lane,low,video_2023,626.4,626.4
+30932,30932,L,side_road,open,,,cannot see beyond barriers and spectators,low,video_2023,626.4,626.4
 30939,31154,L,edge,hedge_bank,high,1,tall dense hedge with ivy; trees overhead,high,video_2023,626.5,629.8
-30939,30939,L,furniture,street_lamp,,,med|lamp post behind barrier,,video_2023,626.5,626.5
-30939,31167,L,trees,canopy_over_road,,,med|trees on hedge bank over road,,video_2023,626.5,630.0
-30939,30965,R,building,church,,,high|large grey stone Gothic church with tower; setback beyond wall and shrubs,,video_2023,626.5,626.9
+30939,30939,L,furniture,street_lamp,,,lamp post behind barrier,med,video_2023,626.5,626.5
+30939,31167,L,trees,canopy_over_road,,,trees on hedge bank over road,med,video_2023,626.5,630.0
+30939,30965,R,building,church,,,large grey stone Gothic church with tower; setback beyond wall and shrubs,high,video_2023,626.5,626.9
 30939,30939,R,edge,barrier_temp,mid,0,yellow barriers across side road mouth with STOP line painted,high,video_2023,626.5,626.5
 30939,30978,R,edge,stone_wall,low,1,low stone-faced bank with hedge and grass; spectators behind,high,video_2023,626.5,627.1
-30939,30939,R,opening,junction_road,,,med|side road to right closed with yellow barriers; STOP and give-way markings; spectators,,video_2023,626.5,626.5
-30939,30939,R,side_road,open,,,med|about 40 m seen; flat; church and trees at far end,,video_2023,626.5,626.5
+30939,30939,R,opening,junction_road,,,side road to right closed with yellow barriers; STOP and give-way markings; spectators,med,video_2023,626.5,626.5
+30939,30939,R,side_road,open,,,about 40 m seen; flat; church and trees at far end,med,video_2023,626.5,626.5
 30947,31008,L,edge,hedge,high,1,hedge and trees,med,video_harrison,512.6,513.4
 30947,30978,R,edge,stone_wall,low,1,"low wall at church, spectators",low,video_harrison,512.6,513.0
-30952,31088,R,trees,canopy_over_road,,,med|large trees over road,,video_2023,626.7,628.8
+30952,31088,R,trees,canopy_over_road,,,large trees over road,med,video_2023,626.7,628.8
 30956,30978,R,building,church,,5+,stone church with spire,med,video_harrison,512.7,513.0
 30978,31010,R,edge,stone_wall,low,2,low stone wall with spectators; trees,med,video_2023,627.1,627.6
 30978,31084,R,edge,open_grass,,3-5,"lawn with spectators, trees",low,video_harrison,513.0,514.4
 31008,31162,L,edge,hedge,high,1,tall hedge with ivy; avenue of trees,med,video_harrison,513.4,515.4
 31008,31077,L,trees,canopy_over_road,,,avenue of mature trees,med,video_harrison,513.4,514.3
 31008,31077,R,trees,canopy_over_road,,,,med,video_harrison,513.4,514.3
-31010,31101,R,edge,open_grass,,,high|open parkland grass with large trees; cars and houses far back,3-5,video_2023,627.6,629.0
+31010,31101,R,edge,open_grass,,3-5,open parkland grass with large trees; cars and houses far back,high,video_2023,627.6,629.0
 31031,31031,R,opening,car_park,,,cars parked on grass beside red-roofed building,low,video_harrison,513.7,513.7
-31056,31056,R,furniture,road_sign,,,med|post with signs,,video_2023,628.3,628.3
-31082,31121,R,building,other,,,med|stone house under renovation with scaffolding,,video_2023,628.7,629.3
+31056,31056,R,furniture,road_sign,,,post with signs,med,video_2023,628.3,628.3
+31082,31121,R,building,other,,,stone house under renovation with scaffolding,med,video_2023,628.7,629.3
 31084,31130,R,edge,open_grass,,3-5,"verge, houses and parked cars beyond",low,video_harrison,514.4,515.0
-31088,31088,R,furniture,road_sign,,,low|white board sign on verge,,video_2023,628.8,628.8
+31088,31088,R,furniture,road_sign,,,white board sign on verge,low,video_2023,628.8,628.8
 31093,31130,R,building,house_semi,,5+,grey and brick houses behind verge,low,video_harrison,514.5,515.0
-31101,31121,R,edge,pavement_only,,,med|kerbed pavement then building site yard with heras fencing and white van,1,video_2023,629.0,629.3
+31101,31121,R,edge,pavement_only,,1,kerbed pavement then building site yard with heras fencing and white van,med,video_2023,629.0,629.3
 31116,31116,R,furniture,telegraph_pole,,,pole beside red-brick hall,med,video_harrison,514.8,514.8
-31121,31147,R,edge,open_grass,,,med|kerbed lawn of church grounds,1,video_2023,629.3,629.7
+31121,31147,R,edge,open_grass,,1,kerbed lawn of church grounds,med,video_2023,629.3,629.7
 31130,31154,R,edge,garden_wall_low,low,2,"low stone wall, bungalow behind",low,video_harrison,515.0,515.3
-31134,31154,R,building,hall,,,med|long grey stone hall with slate roof and garage doors,,video_2023,629.5,629.8
-31134,31134,R,opening,car_park,,,med|tarmac forecourt with cars and red-white barriers by church hall,,video_2023,629.5,629.5
+31134,31154,R,building,hall,,,long grey stone hall with slate roof and garage doors,med,video_2023,629.5,629.8
+31134,31134,R,opening,car_park,,,tarmac forecourt with cars and red-white barriers by church hall,med,video_2023,629.5,629.5
 31139,31154,R,building,bungalow,,5+,red-roofed bungalow and church hall behind low wall,low,video_harrison,515.1,515.3
 31147,31167,R,edge,railings,mid,1,iron railings between stone gate piers,med,video_2023,629.7,630.0
 31154,31180,L,edge,hedge,mid,2,hedge with field behind,med,video_2023,629.8,630.2
-31154,31180,R,building,church,,,high|grey stone church with bellcote and gabled front; palm and shrubs; brown noticeboard,,video_2023,629.8,630.2
+31154,31180,R,building,church,,,grey stone church with bellcote and gabled front; palm and shrubs; brown noticeboard,high,video_2023,629.8,630.2
 31154,31169,R,edge,hedge,low,1,low hedge,low,video_harrison,515.3,515.5
-31154,31154,R,furniture,road_sign,,,med|white arrow/chevron sign by gate pier,,video_2023,629.8,629.8
+31154,31154,R,furniture,road_sign,,,white arrow/chevron sign by gate pier,med,video_2023,629.8,629.8
 31162,31262,L,edge,hedge,mid,1,"hedge, trees close",med,video_harrison,515.4,516.7
 31167,31173,R,edge,stone_wall,low,1,low stone wall,med,video_2023,630.0,630.1
 31169,31410,L,trees,trees_close,,,trunks at verge,med,video_harrison,515.5,518.6
 31169,31419,R,edge,hedge,low,2,"clipped low hedge, open field beyond",med,video_harrison,515.5,518.7
 31169,31410,R,trees,trees_back,,,,low,video_harrison,515.5,518.6
 31173,31359,R,edge,hedge,low,2,grass verge with low hedge and fence posts; fields beyond; avenue trees back,med,video_2023,630.1,632.9
-31173,31359,R,trees,trees_close,,,high|avenue of mature trees on verge,,video_2023,630.1,632.9
+31173,31359,R,trees,trees_close,,,avenue of mature trees on verge,high,video_2023,630.1,632.9
 31180,31359,L,edge,hedge,mid,2,trimmed hedge on grass verge; fields beyond; old ivy-covered tree at 31205,high,video_2023,630.2,632.9
-31180,31299,L,trees,canopy_over_road,,,med|trees leaning over road,,video_2023,630.2,632.0
-31233,31233,R,opening,field_gate,,,med|metal field gate in verge fence,,video_2023,631.0,631.0
+31180,31299,L,trees,canopy_over_road,,,trees leaning over road,med,video_2023,630.2,632.0
+31233,31233,R,opening,field_gate,,,metal field gate in verge fence,med,video_2023,631.0,631.0
 31262,31470,L,edge,hedge,mid,1,"hedge, trees close",med,video_harrison,516.7,519.3
 31262,31262,L,opening,junction_lane,,,gap with yellow barriers and marshals; lane or field entrance,low,video_harrison,516.7,516.7
 31262,31262,L,side_road,unclear,,,not seen beyond barriers,low,video_harrison,516.7,516.7
-31286,31286,L,opening,field_gate,,,low|gap with yellow barrier and marshal in hedge,,video_2023,631.8,631.8
-31286,31286,R,opening,field_gate,,,med|metal gate with gravel mouth,,video_2023,631.8,631.8
+31286,31286,L,opening,field_gate,,,gap with yellow barrier and marshal in hedge,low,video_2023,631.8,631.8
+31286,31286,R,opening,field_gate,,,metal gate with gravel mouth,med,video_2023,631.8,631.8
 31359,31472,L,edge,hedge,mid,2,trimmed hedge on verge; green wheat fields beyond,high,video_2023,632.9,634.6
-31359,31572,L,trees,canopy_over_road,,,med|mature avenue trees over road,,video_2023,632.9,636.1
+31359,31572,L,trees,canopy_over_road,,,mature avenue trees over road,med,video_2023,632.9,636.1
 31359,31472,R,edge,hedge,low,2,grass bank with shrubs and fence posts; avenue trees behind,high,video_2023,632.9,634.6
-31359,31499,R,trees,canopy_over_road,,,med|mature avenue trees over road,,video_2023,632.9,635.0
-31412,31412,L,opening,field_gate,,,low|grassy gap in hedge,,video_2023,633.7,633.7
+31359,31499,R,trees,canopy_over_road,,,mature avenue trees over road,med,video_2023,632.9,635.0
+31412,31412,L,opening,field_gate,,,grassy gap in hedge,low,video_2023,633.7,633.7
 31419,31444,R,edge,open_grass,,2,gap: sandy entrance,low,video_harrison,518.7,519.0
 31427,31427,R,opening,drive,,,sandy entrance,low,video_harrison,518.8,518.8
 31444,31563,R,edge,hedge,low,1,"low hedge, fields beyond",med,video_harrison,519.0,520.4
 31470,31589,L,edge,hedge,high,1,tall hedge,med,video_harrison,519.3,520.7
 31472,31532,L,edge,hedge,mid,1,hedge and shrubs with trees; field behind,med,video_2023,634.6,635.5
 31472,31525,R,edge,hedge,mid,1,hedge; cream house behind,med,video_2023,634.6,635.4
-31499,31532,R,building,house_semi,,,high|cream two-storey houses with chimneys; set back behind hedge,,video_2023,635.0,635.5
+31499,31532,R,building,house_semi,,,cream two-storey houses with chimneys; set back behind hedge,high,video_2023,635.0,635.5
 31512,31538,R,building,terrace,,5+,"cream terrace, far off",low,video_harrison,519.8,520.1
 31525,31545,R,edge,rendered_wall,mid,1,white rendered garden wall with pavement,high,video_2023,635.4,635.7
 31532,31565,L,edge,hedge,high,1,tall ivy-covered hedge and trees,med,video_2023,635.5,636.0
-31539,31579,R,building,house_semi,,,high|white/cream cottages with chimneys,,video_2023,635.6,636.2
+31539,31579,R,building,house_semi,,,white/cream cottages with chimneys,high,video_2023,635.6,636.2
 31545,31592,R,edge,stone_wall,low,1,low dry stone wall with lawn behind,high,video_2023,635.7,636.4
 31563,31580,R,building,cottage,,3-5,pink-washed house with low wall,med,video_harrison,520.4,520.6
 31563,31572,R,edge,garden_wall_low,low,2,pink house with low white wall,low,video_harrison,520.4,520.5
 31565,31592,L,edge,stone_wall,mid,1,dark dry stone wall with pavement; building site behind,med,video_2023,636.0,636.4
-31572,31592,L,building,other,,,med|timber-clad building under scaffolding,,video_2023,636.1,636.4
+31572,31592,L,building,other,,,timber-clad building under scaffolding,med,video_2023,636.1,636.4
 31572,31597,R,edge,stone_wall,low,1,dark low stone wall along grass,low,video_harrison,520.5,520.8
 31589,31606,L,edge,stone_wall,mid,1,"grey stone retaining wall, houses above",med,video_harrison,520.7,520.9
 31592,31606,L,edge,barrier_temp,mid,2,yellow barriers across wide tarmac mouth; portaloo and rubble beyond,med,video_2023,636.4,636.6
 31592,31612,R,edge,barrier_temp,mid,1,yellow pedestrian barriers along low wall; white house with scaffolding,high,video_2023,636.4,636.7
 31597,31615,R,edge,railings,low,1,black railings along grass,low,video_harrison,520.8,521.0
-31599,31599,L,opening,junction_road,,,low|wide tarmac mouth with give-way line; barriers across; houses further in,,video_2023,636.5,636.5
-31599,31599,L,side_road,open,,,low|about 30 m seen; flat; building site and houses beyond,,video_2023,636.5,636.5
-31606,31626,L,building,house_semi,,,high|blue rendered house; slate roof; chimneys,,video_2023,636.6,636.9
+31599,31599,L,opening,junction_road,,,wide tarmac mouth with give-way line; barriers across; houses further in,low,video_2023,636.5,636.5
+31599,31599,L,side_road,open,,,about 30 m seen; flat; building site and houses beyond,low,video_2023,636.5,636.5
+31606,31626,L,building,house_semi,,,blue rendered house; slate roof; chimneys,high,video_2023,636.6,636.9
 31606,31632,L,building,house_detached,,1,blue house against pavement,med,video_harrison,520.9,521.2
 31606,31626,L,edge,building_front,high,1,pale blue two-storey house with navy garage doors at pavement; double yellow lines,high,video_2023,636.6,636.9
 31606,31640,L,edge,building_front,high,1,blue house and dark stone gable at pavement,med,video_harrison,520.9,521.3
 31606,31632,R,building,house_detached,,2,scaffolded grey house,med,video_harrison,520.9,521.2
-31606,31606,R,opening,drive,,,med|wide gap by caravan with barriers,,video_2023,636.6,636.6
-31612,31633,R,building,house_semi,,,high|white two-storey houses; scaffolding on one,,video_2023,636.7,637.0
+31606,31606,R,opening,drive,,,wide gap by caravan with barriers,med,video_2023,636.6,636.6
+31612,31633,R,building,house_semi,,,white two-storey houses; scaffolding on one,high,video_2023,636.7,637.0
 31612,31633,R,edge,garden_wall_low,mid,1,rendered garden wall about 1 m; white houses with scaffolding behind,high,video_2023,636.7,637.0
 31615,31666,R,edge,garden_wall_low,low,2,scaffolded house then pastel terrace with low walls and railings,med,video_harrison,521.0,521.6
-31626,31639,L,building,house_semi,,,high|grey roughcast two-storey house; white uPVC windows,,video_2023,636.9,637.1
+31626,31639,L,building,house_semi,,,grey roughcast two-storey house; white uPVC windows,high,video_2023,636.9,637.1
 31626,31639,L,edge,building_front,high,1,grey pebbledash house with white porch/conservatory at pavement,high,video_2023,636.9,637.1
 31632,31666,L,building,house_detached,,1,sandstone then white house at pavement,med,video_harrison,521.2,521.6
 31632,31666,R,building,terrace,,3-5,"pastel terrace (pink, yellow), low walls",med,video_harrison,521.2,521.6
 31633,31653,R,edge,garden_wall_low,mid,1,rendered wall with gate; cream house behind,med,video_2023,637.0,637.3
 31639,31659,L,edge,fence_timber,mid,1,brown close-board timber fence on low stone wall; hedge behind,high,video_2023,637.1,637.4
 31640,31666,L,edge,building_front,high,2,white house at pavement,med,video_harrison,521.3,521.6
-31653,31680,R,building,house_detached,,,high|white and cream houses; slate roofs,,video_2023,637.3,637.7
+31653,31680,R,building,house_detached,,,white and cream houses; slate roofs,high,video_2023,637.3,637.7
 31653,31680,R,edge,building_front,high,1,white house with blue shutters and porch at pavement,high,video_2023,637.3,637.7
 31659,31680,L,edge,rendered_wall,mid,2,white block wall and outbuildings with metal field gate,low,video_2023,637.4,637.7
 31666,31700,L,edge,fence_timber,low,2,low grey fence in front of white houses,low,video_harrison,521.6,522.0
-31666,31666,L,opening,field_gate,,,med|metal farm gate between sheds,,video_2023,637.5,637.5
+31666,31666,L,opening,field_gate,,,metal farm gate between sheds,med,video_2023,637.5,637.5
 31666,31700,R,building,pub,,1,blue-painted building at pavement with doors,low,video_harrison,521.6,522.0
 31666,31743,R,edge,building_front,high,1,blue house and grey stone gables at pavement,high,video_harrison,521.6,522.5
 31674,31674,L,furniture,phone_box,,,red phone box beyond white house,low,video_harrison,521.7,521.7
-31680,31713,L,building,house_detached,,,med|white and grey two-storey houses set behind wall,,video_2023,637.7,638.2
+31680,31713,L,building,house_detached,,,white and grey two-storey houses set behind wall,med,video_2023,637.7,638.2
 31680,31707,L,edge,garden_wall_low,low,1,low whitewashed wall in front of houses,high,video_2023,637.7,638.1
 31680,31700,R,edge,barrier_temp,mid,2,yellow barriers on pavement edge; open yard,high,video_2023,637.7,638.0
-31680,31680,R,opening,car_park,,,high|yard of distillery with purple van parked,,video_2023,637.7,637.7
-31686,31713,R,building,other,,,high|white gabled distillery building with KELLA DISTILLERS on end wall,,video_2023,637.8,638.2
+31680,31680,R,opening,car_park,,,yard of distillery with purple van parked,high,video_2023,637.7,637.7
+31686,31713,R,building,other,,,white gabled distillery building with KELLA DISTILLERS on end wall,high,video_2023,637.8,638.2
 31692,31743,R,building,house_detached,,1,"whitewashed stone gable, dark stone wall and trees beyond",med,video_harrison,521.9,522.5
 31700,31760,L,edge,garden_wall_low,low,2,"low garden walls, houses behind",low,video_harrison,522.0,522.7
 31700,31720,R,edge,building_front,high,1,white buildings with green doors at pavement,high,video_2023,638.0,638.3
 31707,31727,L,edge,stone_wall,mid,1,dark stone wall with houses behind,med,video_2023,638.1,638.4
 31720,31740,R,edge,building_front,high,3-5,grey stone/brick building with gable to road; footway and barrier in front,med,video_2023,638.3,638.6
 31727,31760,L,edge,garden_wall_low,low,1,low white render wall; spectators on top; grey/white house behind,high,video_2023,638.4,638.9
-31727,31747,R,building,house_semi,,,high|light blue rendered house with climbing plants,,video_2023,638.4,638.7
-31727,31727,R,opening,junction_lane,,,med|narrow alley between buildings; yellow barrier across,,video_2023,638.4,638.4
-31727,31727,R,side_road,houses_both,,,med|about 20 m seen; flat,,video_2023,638.4,638.4
-31733,31760,L,building,house_semi,,,high|white two-storey house; slate roof,,video_2023,638.5,638.9
+31727,31747,R,building,house_semi,,,light blue rendered house with climbing plants,high,video_2023,638.4,638.7
+31727,31727,R,opening,junction_lane,,,narrow alley between buildings; yellow barrier across,med,video_2023,638.4,638.4
+31727,31727,R,side_road,houses_both,,,about 20 m seen; flat,med,video_2023,638.4,638.4
+31733,31760,L,building,house_semi,,,white two-storey house; slate roof,high,video_2023,638.5,638.9
 31740,31767,R,edge,rendered_wall,mid,1,white rendered garden wall with flower borders,high,video_2023,638.6,639.0
 31743,31743,L,furniture,street_lamp,,,lamp at far left,low,video_harrison,522.5,522.5
 31743,31760,R,building,house_detached,,1,pale blue house at pavement,med,video_harrison,522.5,522.7
 31743,31760,R,edge,building_front,high,1,pale blue house at pavement,med,video_harrison,522.5,522.7
-31747,31781,R,building,house_semi,,,high|yellow house under scaffolding at pavement; van parked,,video_2023,638.7,639.2
+31747,31781,R,building,house_semi,,,yellow house under scaffolding at pavement; van parked,high,video_2023,638.7,639.2
 31760,31794,L,edge,hedge,low,2,grass bank and low hedge; spectators seated on verge,high,video_2023,638.9,639.4
 31760,31829,L,edge,hedge,low,2,low hedge and trees,med,video_harrison,522.7,523.5
 31760,31812,R,edge,garden_wall_low,low,2,"blue bungalows with planted front gardens, skip and cone near 31860",med,video_harrison,522.7,523.3
-31767,31794,R,building,bungalow,,,high|long white bungalow; grey tiled roof; car parked,,video_2023,639.0,639.4
+31767,31794,R,building,bungalow,,,long white bungalow; grey tiled roof; car parked,high,video_2023,639.0,639.4
 31767,31794,R,edge,garden_wall_low,low,1,low kerbed flower bed bank with lupins,high,video_2023,639.0,639.4
 31769,31812,R,building,bungalow,,3-5,"blue and white bungalows with planted gardens, tiled roof",med,video_harrison,522.8,523.3
-31787,31787,R,trees,trees_close,,,med|palm trees at bungalow,,video_2023,639.3,639.3
+31787,31787,R,trees,trees_close,,,palm trees at bungalow,med,video_2023,639.3,639.3
 31794,31821,L,edge,hedge,mid,3-5,grass verge then hedge/trees; field behind,med,video_2023,639.4,639.8
 31794,31821,R,edge,hedge,high,1,tall dense hedge,high,video_2023,639.4,639.8
-31794,31794,R,opening,drive,,,high|driveway to bungalow with gate pier and flower planters,,video_2023,639.4,639.4
+31794,31794,R,opening,drive,,,driveway to bungalow with gate pier and flower planters,high,video_2023,639.4,639.4
 31812,31910,R,edge,hedge,high,0,tall clipped dark hedge,high,video_harrison,523.3,524.5
-31821,31929,L,edge,open_grass,,,high|dry grass verge sloping to fields; spectators and parked cars far back,3-5,video_2023,639.8,641.4
+31821,31929,L,edge,open_grass,,3-5,dry grass verge sloping to fields; spectators and parked cars far back,high,video_2023,639.8,641.4
 31821,31895,R,edge,hedge,high,1,tall dense trimmed hedge,high,video_2023,639.8,640.9
 31829,31953,L,edge,open_grass,,3-5,"grass verge, field and trees beyond",low,video_harrison,523.5,525.0
-31855,31855,L,furniture,road_sign,,,med|yellow diamond warning sign,,video_2023,640.3,640.3
-31862,31895,L,building,other,,,low|spectator scaffold stand with tipi marquee tents,,video_2023,640.4,640.9
+31855,31855,L,furniture,road_sign,,,yellow diamond warning sign,med,video_2023,640.3,640.3
+31862,31895,L,building,other,,,spectator scaffold stand with tipi marquee tents,low,video_2023,640.4,640.9
 31895,31909,R,edge,hedge,mid,2,hedge thins; shrubs,med,video_2023,640.9,641.1
-31902,31929,R,building,house_detached,,,high|white rendered two-storey house with chimney; slate roof,,video_2023,641.0,641.4
+31902,31929,R,building,house_detached,,,white rendered two-storey house with chimney; slate roof,high,video_2023,641.0,641.4
 31909,31923,R,edge,fence_timber,mid,3-5,timber fence either side of concrete yard,med,video_2023,641.1,641.3
-31909,31909,R,opening,drive,,,high|wide concrete yard/drive of white house,,video_2023,641.1,641.1
+31909,31909,R,opening,drive,,,wide concrete yard/drive of white house,high,video_2023,641.1,641.1
 31910,31969,R,building,house_semi,,1,dark stone and red-painted two-storey houses,med,video_harrison,524.5,525.2
 31910,31928,R,edge,garden_wall_low,low,2,drive and low hedge wall,med,video_harrison,524.5,524.7
 31918,31918,R,opening,drive,,,white car on drive beside dark stone house,med,video_harrison,524.6,524.6
-31923,31949,R,building,house_detached,,,high|dark slate-faced stone two-storey house with brick trim,,video_2023,641.3,641.7
+31923,31949,R,building,house_detached,,,dark slate-faced stone two-storey house with brick trim,high,video_2023,641.3,641.7
 31923,31949,R,edge,stone_wall,mid,1,dry stone wall; dark stone house behind,high,video_2023,641.3,641.7
 31928,31969,R,edge,building_front,high,1,dark stone and red-painted houses at roadside,med,video_harrison,524.7,525.2
 31929,32049,L,edge,hedge,high,3-5,scrub and hedge on slope with trees; spectators seated,med,video_2023,641.4,643.4
 31936,31936,L,furniture,road_sign,,,yellow bend sign,med,video_harrison,524.8,524.8
-31943,31969,R,building,bungalow,,,med|low bungalow with Manx flag; slate roof,,video_2023,641.6,642.0
+31943,31969,R,building,bungalow,,,low bungalow with Manx flag; slate roof,med,video_2023,641.6,642.0
 31949,31956,R,edge,stone_wall,low,1,low stone wall at drive,med,video_2023,641.7,641.8
 31953,32014,L,edge,hedge,mid,1,hedge with trees,med,video_harrison,525.0,525.8
 31956,31999,R,edge,hedge,high,1,tall trimmed dark hedge,high,video_2023,641.8,642.5
-31956,31956,R,opening,drive,,,med|drive to bungalow with flagpole and parked car,,video_2023,641.8,641.8
-31956,32022,R,trees,trees_close,,,med|large trees at hedge and verge,,video_2023,641.8,642.9
+31956,31956,R,opening,drive,,,drive to bungalow with flagpole and parked car,med,video_2023,641.8,641.8
+31956,32022,R,trees,trees_close,,,large trees at hedge and verge,med,video_2023,641.8,642.9
 31969,32036,R,edge,hedge,high,1,tall dark hedge,high,video_harrison,525.2,526.1
 31999,32016,R,edge,hedge,low,2,grass bank with low hedge and large tree,med,video_2023,642.5,642.8
-32005,32005,R,furniture,road_sign,,,low|small white sign on post,,video_2023,642.6,642.6
+32005,32005,R,furniture,road_sign,,,small white sign on post,low,video_2023,642.6,642.6
 32014,32043,L,edge,hedge,low,2,low hedge,med,video_harrison,525.8,526.2
 32016,32039,R,edge,stone_wall,low,3-5,low dry stone wall behind wide verge,med,video_2023,642.8,643.2
-32022,32044,R,building,terrace,,,med|white terrace of cottages; slate roofs,,video_2023,642.9,643.3
+32022,32044,R,building,terrace,,,white terrace of cottages; slate roofs,med,video_2023,642.9,643.3
 32036,32068,R,edge,hedge_bank,low,1,low hedge bank with flowers,med,video_harrison,526.1,526.6
-32039,32075,R,building,house_detached,,,high|white rendered two-storey house; porch; slate roof,,video_2023,643.2,643.9
-32039,32075,R,edge,pavement_only,,,high|kerbed pavement then paved apron,1,video_2023,643.2,643.9
+32039,32075,R,building,house_detached,,,white rendered two-storey house; porch; slate roof,high,video_2023,643.2,643.9
+32039,32075,R,edge,pavement_only,,1,kerbed pavement then paved apron,high,video_2023,643.2,643.9
 32043,32085,L,edge,sod_bank,low,1,grass bank with spectators sitting,med,video_harrison,526.2,526.9
 32043,32043,L,furniture,road_sign,,,"yellow sign, spectators beside",med,video_harrison,526.2,526.2
 32043,32068,R,building,house_detached,,3-5,white two-storey house,med,video_harrison,526.2,526.6
@@ -4157,42 +4157,42 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 32062,32062,R,opening,drive,,,white van on drive beside white house,med,video_harrison,526.5,526.5
 32068,32085,R,building,house_detached,,1,white building corner very near,low,video_harrison,526.6,526.9
 32068,32085,R,edge,building_front,high,1,white building corner very close at right,low,video_harrison,526.6,526.9
-32070,32070,L,furniture,road_sign,,,high|red triangle warning sign on post,,video_2023,643.8,643.8
-32075,32098,R,building,bungalow,,,high|grey roughcast bungalow; tiled roof; double garage,,video_2023,643.9,644.4
+32070,32070,L,furniture,road_sign,,,red triangle warning sign on post,high,video_2023,643.8,643.8
+32075,32098,R,building,bungalow,,,grey roughcast bungalow; tiled roof; double garage,high,video_2023,643.9,644.4
 32075,32094,R,edge,garden_wall_low,low,1,low pebbledash garden wall; bins,high,video_2023,643.9,644.3
 32085,32197,L,edge,hedge,high,1,"hedge and trees, spectators below",med,video_harrison,526.9,529.8
 32085,32107,R,edge,hedge,low,1,low hedge,med,video_harrison,526.9,527.3
 32091,32107,R,building,bungalow,,5+,red-roofed bungalow,low,video_harrison,527.0,527.3
-32094,32107,R,edge,pavement_only,,,med|paved drive and pavement; van parked,1,video_2023,644.3,644.6
-32098,32120,R,building,terrace,,,high|white cottages; dark slate roofs,,video_2023,644.4,644.9
-32107,32132,R,building,cottage,,,high|dark slate-hung cottage; white outbuilding,,video_2023,644.6,645.2
+32094,32107,R,edge,pavement_only,,1,paved drive and pavement; van parked,med,video_2023,644.3,644.6
+32098,32120,R,building,terrace,,,white cottages; dark slate roofs,high,video_2023,644.4,644.9
+32107,32132,R,building,cottage,,,dark slate-hung cottage; white outbuilding,high,video_2023,644.6,645.2
 32107,32136,R,building,house_detached,,1,"dark stone house, slate roof",med,video_harrison,527.3,527.9
 32107,32132,R,edge,garden_wall_low,low,1,white rendered low wall; dark slate-hung house behind,high,video_2023,644.6,645.2
 32107,32136,R,edge,building_front,high,1,dark stone house with low wall and railings,med,video_harrison,527.3,527.9
-32128,32148,R,building,bungalow,,,high|cream bungalow with dormer; grey roof,,video_2023,645.1,645.6
+32128,32148,R,building,bungalow,,,cream bungalow with dormer; grey roof,high,video_2023,645.1,645.6
 32131,32131,L,furniture,road_sign,,,yellow sign,med,video_harrison,527.8,527.8
-32132,32144,R,edge,pavement_only,,,med|paved drive apron,1,video_2023,645.2,645.5
+32132,32144,R,edge,pavement_only,,1,paved drive apron,med,video_2023,645.2,645.5
 32136,32158,R,edge,garden_wall_low,low,2,"low wall, cars parked on drives",med,video_harrison,527.9,528.5
-32136,32136,R,opening,drive,,,high|paved driveway to cream bungalow with van,,video_2023,645.3,645.3
+32136,32136,R,opening,drive,,,paved driveway to cream bungalow with van,high,video_2023,645.3,645.3
 32139,32139,R,opening,drive,,,cars parked on drives,low,video_harrison,528.0,528.0
 32144,32195,R,edge,stone_wall,low,1,low stone wall; gate pier; hedge and shrubs behind,high,video_2023,645.5,647.1
-32148,32195,R,building,house_detached,,,high|dark stone-faced two-storey houses with gables; slate roofs,,video_2023,645.6,647.1
+32148,32195,R,building,house_detached,,,dark stone-faced two-storey houses with gables; slate roofs,high,video_2023,645.6,647.1
 32158,32181,R,building,house_detached,,2,red-painted two-storey front,med,video_harrison,528.5,529.2
 32158,32181,R,edge,building_front,high,2,red-painted house at roadside,med,video_harrison,528.5,529.2
-32165,32208,L,trees,trees_close,,,med|dense conifers,,video_2023,646.1,647.6
+32165,32208,L,trees,trees_close,,,dense conifers,med,video_2023,646.1,647.6
 32181,32209,R,edge,hedge,low,1,hedge with flowers,med,video_harrison,529.2,530.2
 32195,32212,R,edge,stone_wall,mid,1,stone wall with hedge; bluebells,med,video_2023,647.1,647.8
 32197,32302,L,edge,unclear,,,left not visible in tilted frames,low,video_harrison,529.8,532.6
 32208,32239,L,edge,hedge,mid,3-5,scrub and shrubs on grass bank; tyre stack and marshals ahead,med,video_2023,647.6,649.2
 32209,32263,R,edge,sod_bank,mid,1,"grass bank, trees",med,video_harrison,530.2,531.7
-32212,32246,R,edge,open_grass,,,med|kerbed grass wedge on outside of bend; painted black and white kerb; orange RL360 hoarding barrier mid height 3-5 m behind from about 32215,1,video_2023,647.8,649.6
-32212,32246,R,trees,trees_back,,,med|trees behind grass and orange barrier,,video_2023,647.8,649.6
-32216,32216,L,furniture,road_sign,,,med|red triangle warning sign low in scrub,,video_2023,648.0,648.0
-32226,32226,L,furniture,street_lamp,,,low|pole with lamp arm,,video_2023,648.5,648.5
-32235,32235,L,furniture,marshal_post,,,low|tyre stack and marshals,,video_2023,649.0,649.0
+32212,32246,R,edge,open_grass,,1,kerbed grass wedge on outside of bend; painted black and white kerb; orange RL360 hoarding barrier mid height 3-5 m behind from about 32215,med,video_2023,647.8,649.6
+32212,32246,R,trees,trees_back,,,trees behind grass and orange barrier,med,video_2023,647.8,649.6
+32216,32216,L,furniture,road_sign,,,red triangle warning sign low in scrub,med,video_2023,648.0,648.0
+32226,32226,L,furniture,street_lamp,,,pole with lamp arm,low,video_2023,648.5,648.5
+32235,32235,L,furniture,marshal_post,,,tyre stack and marshals,low,video_2023,649.0,649.0
 32239,32246,L,edge,hedge,mid,3-5,shrubs and tree; tyre stack,low,video_2023,649.2,649.6
 32246,32276,L,edge,barrier_temp,mid,1,orange RL360 hoarding barrier on left of rider with trees behind; side checked against sheet 32280 frame 1,low,video_2023,649.6,650.8
-32246,32253,R,edge,open_grass,,,low|grass verge,2,video_2023,649.6,649.9
+32246,32253,R,edge,open_grass,,2,grass verge,low,video_2023,649.6,649.9
 32253,32276,R,edge,stone_wall,mid,2,stone wall with grass beyond; black and white kerb,med,video_2023,649.9,650.8
 32263,32302,R,edge,stone_wall,mid,0,dark stone wall at edge of frame,low,video_harrison,531.7,532.6
 32276,32365,L,edge,stone_wall,low,1,concrete-capped dry stone wall; open green field beyond; spectators in field,high,video_2023,650.8,653.4
@@ -4200,19 +4200,19 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 32300,32327,R,edge,fence_timber,mid,3-5,timber panel fence beside wide tarmac apron,med,video_2023,651.6,652.4
 32302,32398,L,edge,stone_wall,mid,0,"pink-brown dry stone wall, dry grass field behind",high,video_harrison,532.6,534.4
 32302,32404,R,edge,unclear,,,hidden by fairing; blue lattice steel structure ahead right 32350-32370,low,video_harrison,532.6,534.5
-32313,32331,R,building,garage_workshop,,,med|white garage with black timber gable and large white door,,video_2023,652.0,652.5
+32313,32331,R,building,garage_workshop,,,white garage with black timber gable and large white door,med,video_2023,652.0,652.5
 32327,32353,R,edge,garden_wall_low,low,3-5,low white wall; houses on slope behind,low,video_2023,652.4,653.1
 32343,32343,R,furniture,footbridge,,,"blue lattice steel structure ahead right; footbridge or stand, unsure",low,video_harrison,533.4,533.4
 32353,32382,R,edge,hedge,high,3-5,tall clipped dark hedge behind wide tarmac; pole,med,video_2023,653.1,653.8
-32361,32382,R,building,house_semi,,,low|white two-storey house; cars parked,,video_2023,653.3,653.8
+32361,32382,R,building,house_semi,,,white two-storey house; cars parked,low,video_2023,653.3,653.8
 32365,32397,L,edge,railings,mid,1,green painted metal railings on low bank; field and hedge behind,high,video_2023,653.4,654.1
 32382,32404,R,edge,barrier_temp,mid,3-5,yellow marshal barriers at side road mouth,high,video_2023,653.8,654.2
-32386,32434,R,building,bungalow,,,high|white rendered bungalow with grey slate roof; stone garden wall,,video_2023,653.9,654.6
-32390,32390,R,opening,junction_road,,,med|wide side road with give-way markings; marshals; yellow barriers; riders turned to it,,video_2023,654.0,654.0
-32390,32390,R,side_road,open,,,med|about 40 m seen; appears flat; white bungalow and timber fence along far side,,video_2023,654.0,654.0
+32386,32434,R,building,bungalow,,,white rendered bungalow with grey slate roof; stone garden wall,high,video_2023,653.9,654.6
+32390,32390,R,opening,junction_road,,,wide side road with give-way markings; marshals; yellow barriers; riders turned to it,med,video_2023,654.0,654.0
+32390,32390,R,side_road,open,,,about 40 m seen; appears flat; white bungalow and timber fence along far side,med,video_2023,654.0,654.0
 32397,32427,L,edge,hedge,low,2,grass bank with shrubs and brambles; fallen rider seen on verge,med,video_2023,654.1,654.5
 32398,32449,L,edge,railings,mid,1,"green metal railings, hedge behind",med,video_harrison,534.4,535.2
-32404,32404,L,furniture,telegraph_pole,,,high|leaning timber pole with wires,,video_2023,654.2,654.2
+32404,32404,L,furniture,telegraph_pole,,,leaning timber pole with wires,high,video_2023,654.2,654.2
 32404,32442,R,edge,stone_wall,low,3-5,low stone wall and timber fence of bungalow garden,med,video_2023,654.2,654.7
 32404,32436,R,edge,building_front,mid,1,"white-rendered building corner, tiled roof",low,video_harrison,534.5,535.0
 32410,32436,R,building,house_detached,,1,white house with tiled roof,low,video_harrison,534.6,535.0
@@ -4220,92 +4220,92 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 32436,32653,R,edge,unclear,,,right hidden by tilt,low,video_harrison,535.0,539.4
 32442,32506,R,edge,fence_timber,high,3-5,close-board timber fence about 1.8 m behind grass strip and wide tarmac,high,video_2023,654.7,655.5
 32449,32576,L,edge,hedge,high,1,clipped hedge,high,video_harrison,535.2,537.6
-32466,32466,R,furniture,telegraph_pole,,,med|pole behind fence,,video_2023,655.0,655.0
+32466,32466,R,furniture,telegraph_pole,,,pole behind fence,med,video_2023,655.0,655.0
 32506,32551,R,edge,barrier_temp,mid,3-5,yellow pedestrian barriers with spectators; white marquee stand behind,high,video_2023,655.5,656.3
 32514,32564,L,edge,hedge,mid,2,nettle and bramble hedge on grass bank; trees behind,high,video_2023,655.6,656.7
-32548,32620,L,trees,canopy_over_road,,,med|large leaning trees,,video_2023,656.2,658.4
+32548,32620,L,trees,canopy_over_road,,,large leaning trees,med,video_2023,656.2,658.4
 32551,32596,R,edge,barrier_temp,mid,1,blue Carole Nash hoarding barrier with spectator scaffold stand behind,high,video_2023,656.3,657.7
 32564,32599,L,edge,hedge,high,2,tall hedge and trees on bank,high,video_2023,656.7,657.8
 32576,32666,L,edge,stone_wall,high,0,dry stone wall with white railings above; yellow insurance banner on it 32580-32605,high,video_harrison,537.6,539.7
-32583,32606,R,building,hotel,,,high|white and black painted three-storey hotel with arched windows,,video_2023,657.3,658.0
+32583,32606,R,building,hotel,,,white and black painted three-storey hotel with arched windows,high,video_2023,657.3,658.0
 32596,32648,R,edge,barrier_temp,mid,3-5,blue barrier and spectators on bank beyond; side uncertain through the bend,low,video_2023,657.7,659.2
 32599,32641,L,edge,barrier_temp,mid,0,blue Carole Nash hoarding barrier on low stone wall; left of rider in the bend (frames 5-6 of sheet 32520),med,video_2023,657.8,659.0
-32627,32627,L,furniture,telegraph_pole,,,med|pole with stay wire,,video_2023,658.6,658.6
+32627,32627,L,furniture,telegraph_pole,,,pole with stay wire,med,video_2023,658.6,658.6
 32641,32663,L,edge,railings,mid,2,white painted metal railings on grass bank; house and shrubs behind,high,video_2023,659.0,659.6
-32648,32678,R,building,house_detached,,,high|large white two-storey house with bay windows and gable; slate roof,,video_2023,659.2,660.0
+32648,32678,R,building,house_detached,,,large white two-storey house with bay windows and gable; slate roof,high,video_2023,659.2,660.0
 32648,32670,R,edge,barrier_temp,mid,1,blue Carole Nash hoarding barrier,high,video_2023,659.2,659.8
 32653,32685,L,trees,canopy_over_road,,,,med,video_harrison,539.4,540.1
 32653,32781,R,edge,hedge,high,1,"dense trees, canopy",low,video_harrison,539.4,542.0
 32653,32685,R,trees,canopy_over_road,,,,med,video_harrison,539.4,540.1
 32663,32678,L,edge,garden_wall_low,low,1,low white rendered wall with yellow hedge behind,high,video_2023,659.6,660.0
 32666,32840,L,edge,hedge,high,1,hedge and trees,med,video_harrison,539.7,543.1
-32670,32758,L,trees,canopy_over_road,,,med|trees over tall hedge,,video_2023,659.8,662.0
+32670,32758,L,trees,canopy_over_road,,,trees over tall hedge,med,video_2023,659.8,662.0
 32670,32701,R,edge,barrier_temp,mid,0,red and white painted barrier then white tarp covered bales,high,video_2023,659.8,660.6
-32670,32758,R,trees,canopy_over_road,,,med|trees over tall hedge,,video_2023,659.8,662.0
+32670,32758,R,trees,canopy_over_road,,,trees over tall hedge,med,video_2023,659.8,662.0
 32678,32701,L,edge,hedge,high,2,overgrown hedge and trees,high,video_2023,660.0,660.6
 32701,32758,L,edge,hedge,high,1,tall overgrown hedge with trees,high,video_2023,660.6,662.0
-32701,32701,L,furniture,road_sign,,,med|yellow warning sign with blue banner post,,video_2023,660.6,660.6
+32701,32701,L,furniture,road_sign,,,yellow warning sign with blue banner post,med,video_2023,660.6,660.6
 32701,32758,R,edge,hedge,high,1,dense tall hedge,high,video_2023,660.6,662.0
-32701,32701,R,furniture,road_sign,,,high|50 mph sign,,video_2023,660.6,660.6
-32721,32721,L,furniture,telegraph_pole,,,med|pole in hedge,,video_2023,661.1,661.1
+32701,32701,R,furniture,road_sign,,,50 mph sign,high,video_2023,660.6,660.6
+32721,32721,L,furniture,telegraph_pole,,,pole in hedge,med,video_2023,661.1,661.1
 32758,32826,L,edge,hedge,high,1,overgrown hedge; ivy and trees on grass strip,high,video_2023,662.0,663.6
-32758,33095,L,trees,canopy_over_road,,,high|tunnel of mature trees over road,,video_2023,662.0,670.4
+32758,33095,L,trees,canopy_over_road,,,tunnel of mature trees over road,high,video_2023,662.0,670.4
 32758,32809,R,edge,hedge,high,0,tall dense hedge and trees,high,video_2023,662.0,663.2
-32758,32758,R,opening,drive,,,low|gravel gap in hedge with white bungalow beyond,,video_2023,662.0,662.0
+32758,32758,R,opening,drive,,,gravel gap in hedge with white bungalow beyond,low,video_2023,662.0,662.0
 32781,32938,R,edge,sod_bank,high,0,"rough stone-faced bank with bushes, ivy, red earth patches",med,video_harrison,542.0,544.8
 32809,32880,R,edge,hedge,high,1,tall hedge on stone-faced bank; grass verge,high,video_2023,663.2,664.8
-32809,32809,R,opening,junction_lane,,,low|kerbed tarmac mouth sweeping right; hedge-lined,,video_2023,663.2,663.2
-32809,32809,R,side_road,hedges_both,,,low|cannot see far; seems to curve away,,video_2023,663.2,663.2
-32813,32813,L,opening,drive,,,low|white wall and gate pier with marshals beside,,video_2023,663.3,663.3
+32809,32809,R,opening,junction_lane,,,kerbed tarmac mouth sweeping right; hedge-lined,low,video_2023,663.2,663.2
+32809,32809,R,side_road,hedges_both,,,cannot see far; seems to curve away,low,video_2023,663.2,663.2
+32813,32813,L,opening,drive,,,white wall and gate pier with marshals beside,low,video_2023,663.3,663.3
 32826,32880,L,edge,hedge,high,2,tall hedge and trees behind grass verge,high,video_2023,663.6,664.8
 32840,32915,L,edge,hedge,mid,1,hedge and trees,low,video_harrison,543.1,544.4
-32840,32840,L,furniture,telegraph_pole,,,med|pole in hedge,,video_2023,663.9,663.9
+32840,32840,L,furniture,telegraph_pole,,,pole in hedge,med,video_2023,663.9,663.9
 32840,33075,L,trees,trees_close,,,,low,video_harrison,543.1,547.7
 32858,32858,L,furniture,telegraph_pole,,,pole and wire,low,video_harrison,543.4,543.4
 32880,32940,L,edge,stone_wall,mid,1,dry stone wall about 1 m with trees and ivy on top,high,video_2023,664.8,666.1
 32880,32949,R,edge,hedge,high,0,very dark dense tall hedge with cow parsley at base,high,video_2023,664.8,666.3
-32880,33095,R,trees,canopy_over_road,,,high|trees over tall hedge,,video_2023,664.8,670.4
+32880,33095,R,trees,canopy_over_road,,,trees over tall hedge,high,video_2023,664.8,670.4
 32915,33008,L,edge,hedge,mid,2,"hedge, trees",low,video_harrison,544.4,546.1
-32936,32936,L,furniture,telegraph_pole,,,high|pole with yellow marker,,video_2023,666.0,666.0
+32936,32936,L,furniture,telegraph_pole,,,pole with yellow marker,high,video_2023,666.0,666.0
 32938,32961,R,edge,rendered_wall,mid,0,white rendered gate walls at drive,med,video_harrison,544.8,545.2
 32940,32974,L,edge,hedge,mid,2,clipped hedge on bank with trees behind,med,video_2023,666.1,666.9
 32949,32962,R,edge,stone_wall,mid,1,white-washed gate piers and curved low stone walls,med,video_2023,666.3,666.6
 32950,32950,R,opening,drive,,,white rendered gate walls,med,video_harrison,545.0,545.0
-32953,32953,R,opening,drive,,,med|gateway between white piers; house behind,,video_2023,666.4,666.4
+32953,32953,R,opening,drive,,,gateway between white piers; house behind,med,video_2023,666.4,666.4
 32961,33066,R,edge,sod_bank,high,0,ivy and red earth bank,med,video_harrison,545.2,547.5
 32962,33132,R,edge,hedge,high,0,very tall trimmed hedge about 2.5 to 3 m with trees over,high,video_2023,666.6,671.4
 32974,33047,L,edge,hedge,high,2,tall hedge and trees with grass verge,high,video_2023,666.9,669.0
-32989,32989,L,furniture,road_sign,,,low|yellow warning triangle in hedge,,video_2023,667.3,667.3
+32989,32989,L,furniture,road_sign,,,yellow warning triangle in hedge,low,video_2023,667.3,667.3
 33008,33070,L,edge,hedge,high,1,hedge and trees,med,video_harrison,546.1,547.6
 33047,33070,L,edge,hedge,mid,1,clipped hedge; white outbuildings behind,high,video_2023,669.0,669.7
 33066,33136,R,edge,hedge,high,1,dense hedge and trees,med,video_harrison,547.5,549.1
-33070,33091,L,building,chapel,,,med|small grey rendered/stone chapel with pointed arch windows; slate roof,,video_2023,669.7,670.3
+33070,33091,L,building,chapel,,,small grey rendered/stone chapel with pointed arch windows; slate roof,med,video_2023,669.7,670.3
 33070,33091,L,edge,building_front,high,2,grey stone chapel gable with arched windows near the road,med,video_2023,669.7,670.3
 33070,33109,L,edge,stone_wall,high,0,"dark stone wall, white gable house behind",low,video_harrison,547.6,548.5
 33075,33087,L,building,house_detached,,3-5,white gable house,low,video_harrison,547.7,548.0
-33091,33113,L,building,bungalow,,,med|white rendered house with garage door and slate roof,,video_2023,670.3,670.9
-33091,33113,L,edge,pavement_only,,,med|tarmac forecourt with parked car beside bungalow,2,video_2023,670.3,670.9
-33102,33102,L,opening,drive,,,med|open forecourt/drive with parked white car,,video_2023,670.6,670.6
+33091,33113,L,building,bungalow,,,white rendered house with garage door and slate roof,med,video_2023,670.3,670.9
+33091,33113,L,edge,pavement_only,,2,tarmac forecourt with parked car beside bungalow,med,video_2023,670.3,670.9
+33102,33102,L,opening,drive,,,open forecourt/drive with parked white car,med,video_2023,670.6,670.6
 33109,33150,L,building,terrace,,2,cream terrace with chimneys,med,video_harrison,548.5,549.4
 33109,33150,L,edge,building_front,high,2,cream terrace with chimneys at pavement,med,video_harrison,548.5,549.4
-33113,33140,L,building,house_detached,,,high|white two-storey house with lattice windows; slate roof; chimney,,video_2023,670.9,671.6
+33113,33140,L,building,house_detached,,,white two-storey house with lattice windows; slate roof; chimney,high,video_2023,670.9,671.6
 33113,33140,L,edge,garden_wall_low,mid,1,low white rendered wall with flower borders,high,video_2023,670.9,671.6
-33117,33236,L,trees,trees_close,,,med|trees along verge,,video_2023,671.0,674.0
+33117,33236,L,trees,trees_close,,,trees along verge,med,video_2023,671.0,674.0
 33132,33195,R,edge,hedge,high,1,tall hedge; white rendered wall near 33165; blue Carole Nash barrier seen far ahead in frames at 33140-33160 but not beside the road at 33180 so not placed,med,video_2023,671.4,673.0
-33136,33136,L,furniture,telegraph_pole,,,low|pole behind house,,video_2023,671.5,671.5
+33136,33136,L,furniture,telegraph_pole,,,pole behind house,low,video_2023,671.5,671.5
 33136,33136,L,opening,forecourt,,,concrete yard with bins and a van,low,video_harrison,549.1,549.1
 33136,33223,R,edge,hedge,high,1,"hedge and trees, red flowers 33200",med,video_harrison,549.1,550.9
 33140,33163,L,edge,hedge,high,2,tall clipped hedge on grass verge; marshal crouching with camera,high,video_2023,671.6,672.2
 33150,33174,L,edge,hedge,high,1,ivy hedge,med,video_harrison,549.4,549.9
-33163,33211,L,building,house_detached,,,high|red-pebbledash house with conservatory and white house; slate roofs,,video_2023,672.2,673.4
+33163,33211,L,building,house_detached,,,red-pebbledash house with conservatory and white house; slate roofs,high,video_2023,672.2,673.4
 33163,33191,L,edge,hedge,mid,1,clipped privet on stone-slate edged bank; houses behind,high,video_2023,672.2,672.9
 33164,33164,L,opening,drive,,,silver car on drive of white house,low,video_harrison,549.7,549.7
 33174,33223,L,building,house_semi,,3-5,white two-storey semis,low,video_harrison,549.9,550.9
 33174,33223,L,edge,garden_wall_low,low,2,"front gardens; white semis behind, silver car on drive",low,video_harrison,549.9,550.9
-33175,33175,R,furniture,telegraph_pole,,,low|pole beyond hedge,,video_2023,672.5,672.5
+33175,33175,R,furniture,telegraph_pole,,,pole beyond hedge,low,video_2023,672.5,672.5
 33191,33215,L,edge,building_front,high,1,white two-storey house at pavement edge with brown window frames,high,video_2023,672.9,673.5
 33195,33231,R,edge,hedge,high,0,tall dense hedge,high,video_2023,673.0,673.9
-33211,33211,L,opening,drive,,,med|tarmac drive with white car,,video_2023,673.4,673.4
+33211,33211,L,opening,drive,,,tarmac drive with white car,med,video_2023,673.4,673.4
 33215,33236,L,edge,hedge,mid,3-5,grass verge with white flowers and hedge; trees,med,video_2023,673.5,674.0
 33223,33350,L,edge,hedge,low,2,low hedge,med,video_harrison,550.9,553.3
 33223,33248,R,edge,brick_wall,low,1,"low pink-brown brick wall, houses behind",low,video_harrison,550.9,551.4
@@ -4313,44 +4313,44 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 33231,33240,R,edge,rendered_wall,low,1,low white wall,med,video_2023,673.9,674.1
 33236,33326,L,edge,hedge,mid,2,clipped hedge about 1.5 m on grass verge; fields beyond,high,video_2023,674.0,676.1
 33240,33282,R,edge,fence_timber,high,0,brown close-board timber fence about 1.8 m on concrete base at road edge,high,video_2023,674.1,675.1
-33244,33269,R,building,house_detached,,,high|cream rendered two-storey house with chimney and slate roof behind fence,,video_2023,674.2,674.8
+33244,33269,R,building,house_detached,,,cream rendered two-storey house with chimney and slate roof behind fence,high,video_2023,674.2,674.8
 33248,33269,R,edge,fence_timber,high,1,grey board fence,med,video_harrison,551.4,551.8
 33269,33372,R,edge,hedge,high,1,dense ivy hedge,high,video_harrison,551.8,553.7
-33274,33274,L,furniture,telegraph_pole,,,high|pole with blue barrel at base,,video_2023,674.9,674.9
+33274,33274,L,furniture,telegraph_pole,,,pole with blue barrel at base,high,video_2023,674.9,674.9
 33282,33358,R,edge,hedge_bank,high,0,tall hedge with long grass on top of bank,high,video_2023,675.1,676.8
-33326,33354,L,building,house_detached,,,med|white two-storey farmhouse with porch; slate roof,,video_2023,676.1,676.7
+33326,33354,L,building,house_detached,,,white two-storey farmhouse with porch; slate roof,med,video_2023,676.1,676.7
 33326,33354,L,edge,garden_wall_low,low,3-5,low wall and hedge in front of white farmhouse,low,video_2023,676.1,676.7
-33326,33326,R,furniture,telegraph_pole,,,med|pole beyond hedge,,video_2023,676.1,676.1
+33326,33326,R,furniture,telegraph_pole,,,pole beyond hedge,med,video_2023,676.1,676.1
 33350,33389,L,edge,hedge,mid,1,hedge and trees,med,video_harrison,553.3,554.0
 33354,33367,L,edge,hedge,mid,2,clipped hedge,med,video_2023,676.7,677.0
-33358,33395,R,edge,open_grass,,,high|steep grass bank and wide gravel mouth of track,1,video_2023,676.8,677.6
+33358,33395,R,edge,open_grass,,1,steep grass bank and wide gravel mouth of track,high,video_2023,676.8,677.6
 33367,33433,L,edge,hedge,mid,2,clipped hedge with trees behind; blue barn far back,high,video_2023,677.0,678.4
-33367,33367,L,opening,drive,,,low|gap in hedge with gate and stored items,,video_2023,677.0,677.0
+33367,33367,L,opening,drive,,,gap in hedge with gate and stored items,low,video_2023,677.0,677.0
 33372,33389,R,edge,open_grass,,1,"grass verge, pale house far ahead",low,video_harrison,553.7,554.0
-33377,33377,L,furniture,telegraph_pole,,,high|pole with red painted base,,video_2023,677.2,677.2
-33381,33381,R,opening,junction_lane,,,med|gravel farm track mouth about 8 m wide; grass banks; climbs away between hedges,,video_2023,677.3,677.3
-33381,33381,R,side_road,hedges_both,,,med|about 30 m seen; climbs gently,,video_2023,677.3,677.3
+33377,33377,L,furniture,telegraph_pole,,,pole with red painted base,high,video_2023,677.2,677.2
+33381,33381,R,opening,junction_lane,,,gravel farm track mouth about 8 m wide; grass banks; climbs away between hedges,med,video_2023,677.3,677.3
+33381,33381,R,side_road,hedges_both,,,about 30 m seen; climbs gently,med,video_2023,677.3,677.3
 33383,33383,R,opening,junction_road,,,"white curved arrow painted on road, grass triangle at right",low,video_harrison,553.9,553.9
 33383,33383,R,side_road,unclear,,,not seen; house beyond,low,video_harrison,553.9,553.9
 33389,33465,L,edge,hedge,high,1,hedge bank with trees,med,video_harrison,554.0,555.3
 33389,33507,R,edge,hedge,high,1,hedge and trees,med,video_harrison,554.0,556.0
 33395,33487,R,edge,hedge,high,1,tall hedge with trees behind,high,video_2023,677.6,679.5
-33405,33405,L,furniture,telegraph_pole,,,high|pole with red painted base,,video_2023,677.8,677.8
+33405,33405,L,furniture,telegraph_pole,,,pole with red painted base,high,video_2023,677.8,677.8
 33406,33406,L,furniture,post_box,,,red box on pole at top left of frame,low,video_harrison,554.3,554.3
 33433,33472,L,edge,hedge,high,1,dense shrubs and hedge with trees,high,video_2023,678.4,679.2
-33433,33714,L,trees,canopy_over_road,,,med|trees over hedges,,video_2023,678.4,683.9
-33433,33714,R,trees,canopy_over_road,,,med|trees over hedges,,video_2023,678.4,683.9
-33448,33448,L,furniture,telegraph_pole,,,med|pole by hedge,,video_2023,678.7,678.7
+33433,33714,L,trees,canopy_over_road,,,trees over hedges,med,video_2023,678.4,683.9
+33433,33714,R,trees,canopy_over_road,,,trees over hedges,med,video_2023,678.4,683.9
+33448,33448,L,furniture,telegraph_pole,,,pole by hedge,med,video_2023,678.7,678.7
 33465,33495,L,edge,stone_wall,high,0,dark stone wall; white rendered house behind,med,video_harrison,555.3,555.8
 33472,33496,L,edge,stone_wall,mid,1,whitewashed stone wall with pier; iron gate; marshals and white car behind,high,video_2023,679.2,679.7
 33477,33489,L,building,house_detached,,1,white rendered gable,low,video_harrison,555.5,555.7
-33482,33482,L,opening,drive,,,high|iron gate between stone piers into garden,,video_2023,679.4,679.4
+33482,33482,L,opening,drive,,,iron gate between stone piers into garden,high,video_2023,679.4,679.4
 33487,33526,R,edge,rendered_wall,mid,0,white painted wall about 1.3 m with coping; lawn behind,high,video_2023,679.5,680.3
 33495,33574,L,edge,hedge,mid,2,"hedge, trees; small orange-roofed shed glimpsed 33480",low,video_harrison,555.8,557.1
 33496,33562,L,edge,hedge,high,2,tall hedge and trees on grass strip,high,video_2023,679.7,681.0
 33507,33532,R,edge,open_grass,,3-5,"lawn, house with grey wall behind",low,video_harrison,556.0,556.4
 33519,33538,R,building,house_detached,,5+,"white/grey house, far",low,video_harrison,556.2,556.5
-33521,33562,R,building,bungalow,,,med|white gabled house with dormers on lawn; spectators,,video_2023,680.2,681.0
+33521,33562,R,building,bungalow,,,white gabled house with dormers on lawn; spectators,med,video_2023,680.2,681.0
 33526,33557,R,edge,rendered_wall,high,0,tall white rendered wall about 2.5 m with capped piers,high,video_2023,680.3,680.9
 33532,33556,R,building,house_detached,,2,"grey rendered two-storey, orange tiled roof",med,video_harrison,556.4,556.8
 33532,33556,R,edge,building_front,high,2,"grey rendered house, orange tiled roof",med,video_harrison,556.4,556.8
@@ -4360,24 +4360,24 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 33574,33643,L,edge,stone_wall,mid,0,grey stone wall at bottom of frame only,low,video_harrison,557.1,558.2
 33577,33619,R,edge,garden_wall_low,low,1,low curved white wall with gate piers,high,video_2023,681.3,682.1
 33581,33611,R,edge,rendered_wall,mid,0,"white rendered wall with gate pier, topiary behind",high,video_harrison,557.2,557.7
-33588,33588,R,opening,drive,,,high|wide drive entrance between white piers with iron gates,,video_2023,681.5,681.5
-33598,33598,L,furniture,telegraph_pole,,,med|pole and tree by wheelie bin,,video_2023,681.7,681.7
+33588,33588,R,opening,drive,,,wide drive entrance between white piers with iron gates,high,video_2023,681.5,681.5
+33598,33598,L,furniture,telegraph_pole,,,pole and tree by wheelie bin,med,video_2023,681.7,681.7
 33611,33714,R,edge,hedge,high,1,dense ivy hedge,med,video_harrison,557.7,559.3
 33619,33714,R,edge,hedge,high,0,tall dense hedge with trees,high,video_2023,682.1,683.9
 33634,33655,L,edge,garden_wall_low,low,1,low white wall and iron gate; shrubs; brown paved forecourt,med,video_2023,682.4,682.8
 33643,33720,L,edge,hedge,low,1,low hedge and trees,low,video_harrison,558.2,559.4
-33645,33645,L,opening,drive,,,med|brown block-paved forecourt,,video_2023,682.6,682.6
+33645,33645,L,opening,drive,,,brown block-paved forecourt,med,video_2023,682.6,682.6
 33655,33714,L,edge,hedge,high,1,dense shrubs and hedge with trees,high,video_2023,682.8,683.9
 33714,33879,L,edge,hedge,high,2,tall hedge and trees on grass verge,high,video_2023,683.9,686.9
-33714,33953,L,trees,canopy_over_road,,,high|tunnel of trees,,video_2023,683.9,688.2
+33714,33953,L,trees,canopy_over_road,,,tunnel of trees,high,video_2023,683.9,688.2
 33714,33730,R,edge,hedge,high,0,tall dense hedge,high,video_2023,683.9,684.2
 33714,33780,R,edge,sod_bank,high,0,red earth and ivy bank,med,video_harrison,559.3,560.3
-33714,34191,R,trees,canopy_over_road,,,high|trees over tall hedge,,video_2023,683.9,692.3
+33714,34191,R,trees,canopy_over_road,,,trees over tall hedge,high,video_2023,683.9,692.3
 33720,33839,L,edge,hedge,mid,1,hedge and verge,low,video_harrison,559.4,561.2
 33730,33779,R,edge,hedge,mid,1,lower hedge about 1.5 m with field visible beyond,med,video_2023,684.2,685.1
 33779,33790,R,edge,hedge,high,1,hedge,med,video_2023,685.1,685.3
 33780,33846,R,edge,hedge,high,1,hedge and trees,med,video_harrison,560.3,561.3
-33790,33823,R,edge,open_grass,,,med|grass verge then post and rail fence and field,3-5,video_2023,685.3,685.9
+33790,33823,R,edge,open_grass,,3-5,grass verge then post and rail fence and field,med,video_2023,685.3,685.9
 33823,34109,R,edge,hedge,high,0,very tall dense hedge on bank with trees,high,video_2023,685.9,690.9
 33839,33955,L,edge,hedge,mid,1,"hedge, trees close, canopy",med,video_harrison,561.2,562.9
 33846,33955,R,edge,hedge,high,1,"hedge with copper-leaved trees, canopy",med,video_harrison,561.3,562.9
@@ -4385,14 +4385,14 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 33860,33941,R,trees,canopy_over_road,,,,med,video_harrison,561.5,562.7
 33879,33924,L,edge,hedge,mid,3-5,hedge and trees; field seen through gaps,med,video_2023,686.9,687.7
 33924,33953,L,edge,hedge,mid,2,hedge; marshals at a gap with white and yellow barrier ahead,med,video_2023,687.7,688.2
-33941,33941,L,furniture,marshal_post,,,med|marshals at gap in hedge,,video_2023,688.0,688.0
-33941,33941,L,opening,field_gate,,,low|gap with marshals and barrier,,video_2023,688.0,688.0
-33941,33941,R,opening,field_gate,,,low|gravel gap in hedge seen ahead only,,video_2023,688.0,688.0
-33953,33993,L,edge,open_grass,,,high|grass verge then open field with trees,3-5,video_2023,688.2,688.9
+33941,33941,L,furniture,marshal_post,,,marshals at gap in hedge,med,video_2023,688.0,688.0
+33941,33941,L,opening,field_gate,,,gap with marshals and barrier,low,video_2023,688.0,688.0
+33941,33941,R,opening,field_gate,,,gravel gap in hedge seen ahead only,low,video_2023,688.0,688.0
+33953,33993,L,edge,open_grass,,3-5,grass verge then open field with trees,high,video_2023,688.2,688.9
 33955,34032,L,edge,hedge,low,2,"low hedge, fields beyond",med,video_harrison,562.9,564.0
 33955,34032,R,edge,hedge,high,1,dense clipped hedge,high,video_harrison,562.9,564.0
 33993,34051,L,edge,hedge,low,2,low scrub hedge on verge; field and big trees behind,med,video_2023,688.9,689.9
-34022,34191,L,trees,canopy_over_road,,,high|tunnel of trees,,video_2023,689.4,692.3
+34022,34191,L,trees,canopy_over_road,,,tunnel of trees,high,video_2023,689.4,692.3
 34032,34191,L,edge,hedge,high,1,hedge and trees,med,video_harrison,564.0,566.2
 34032,34191,L,trees,trees_close,,,,low,video_harrison,564.0,566.2
 34032,34140,R,edge,hedge,high,1,hedge and trees,med,video_harrison,564.0,565.5
@@ -4402,49 +4402,49 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 34109,34173,R,edge,hedge,high,0,tall hedge bank,high,video_2023,690.9,692.0
 34140,34169,R,edge,stone_wall,mid,1,stone retaining wall with clipped hedge above,med,video_harrison,565.5,565.9
 34155,34206,R,building,other,,2,"sandstone building with red window frames, maybe pub or hotel; people outside",low,video_harrison,565.7,566.4
-34161,34161,L,furniture,road_sign,,,med|red triangle warning sign in hedge,,video_2023,691.8,691.8
+34161,34161,L,furniture,road_sign,,,red triangle warning sign in hedge,med,video_2023,691.8,691.8
 34169,34206,R,edge,building_front,high,2,sandstone building with red window frames,med,video_harrison,565.9,566.4
 34173,34191,R,edge,hedge,mid,2,clipped hedge; cream cottage beyond,med,video_2023,692.0,692.3
-34191,34250,L,edge,open_grass,,,med|grass verge and field; low stone wall far back; trees,3-5,video_2023,692.3,693.3
+34191,34250,L,edge,open_grass,,3-5,grass verge and field; low stone wall far back; trees,med,video_2023,692.3,693.3
 34191,34308,L,edge,hedge,mid,1,trees and hedge; bare tree at 34205,low,video_harrison,566.2,567.8
-34191,34430,L,trees,trees_close,,,med|trees behind verge and hedge,,video_2023,692.3,696.3
-34191,34226,R,building,cottage,,,high|single-storey cream rendered cottage with slate roof; vans parked beyond,,video_2023,692.3,692.9
+34191,34430,L,trees,trees_close,,,trees behind verge and hedge,med,video_2023,692.3,696.3
+34191,34226,R,building,cottage,,,single-storey cream rendered cottage with slate roof; vans parked beyond,high,video_2023,692.3,692.9
 34191,34220,R,edge,garden_wall_low,mid,1,low rendered wall beside road,high,video_2023,692.3,692.8
-34191,34322,R,trees,trees_close,,,med|trees on hedge bank,,video_2023,692.3,694.5
+34191,34322,R,trees,trees_close,,,trees on hedge bank,med,video_2023,692.3,694.5
 34206,34228,R,edge,hedge_bank,high,1,clipped ivy hedge on bank,med,video_harrison,566.4,566.7
 34220,34250,R,edge,hedge,high,0,tall dense hedge,high,video_2023,692.8,693.3
 34228,34257,R,edge,sod_bank,high,0,grass bank with orange flowers,med,video_harrison,566.7,567.1
 34250,34280,L,edge,hedge,low,2,low hedge and stone wall with spectators seated,med,video_2023,693.3,693.8
 34250,34286,R,edge,sod_bank,mid,0,steep grass and wildflower bank about 1.5 m,high,video_2023,693.3,693.9
-34256,34256,L,furniture,telegraph_pole,,,med|pole beyond field wall,,video_2023,693.4,693.4
+34256,34256,L,furniture,telegraph_pole,,,pole beyond field wall,med,video_2023,693.4,693.4
 34257,34323,R,edge,hedge,high,1,dark hedge and trees,med,video_harrison,567.1,568.0
 34280,34304,L,edge,barrier_temp,mid,3,yellow barrier fence across a gap with marshals,med,video_2023,693.8,694.2
-34280,34280,L,furniture,marshal_post,,,med|marshals with yellow marker post,,video_2023,693.8,693.8
-34286,34298,R,edge,open_grass,,,med|grass and gravel mouth of lane,1,video_2023,693.9,694.1
-34286,34286,R,opening,junction_lane,,,med|tarmac lane curving right; low grass banks,,video_2023,693.9,693.9
-34286,34286,R,side_road,hedges_both,,,med|about 30 m seen; bends right; round-roofed barn beyond bushes,,video_2023,693.9,693.9
-34292,34292,L,opening,junction_lane,,,low|gap closed by yellow barrier; marshals; possible lane or gateway,,video_2023,694.0,694.0
-34292,34292,L,side_road,hedges_both,,,low|cannot see beyond barrier,,video_2023,694.0,694.0
-34292,34322,R,building,farm,,,low|dome or round roofed barn behind bushes,,video_2023,694.0,694.5
+34280,34280,L,furniture,marshal_post,,,marshals with yellow marker post,med,video_2023,693.8,693.8
+34286,34298,R,edge,open_grass,,1,grass and gravel mouth of lane,med,video_2023,693.9,694.1
+34286,34286,R,opening,junction_lane,,,tarmac lane curving right; low grass banks,med,video_2023,693.9,693.9
+34286,34286,R,side_road,hedges_both,,,about 30 m seen; bends right; round-roofed barn beyond bushes,med,video_2023,693.9,693.9
+34292,34292,L,opening,junction_lane,,,gap closed by yellow barrier; marshals; possible lane or gateway,low,video_2023,694.0,694.0
+34292,34292,L,side_road,hedges_both,,,cannot see beyond barrier,low,video_2023,694.0,694.0
+34292,34322,R,building,farm,,,dome or round roofed barn behind bushes,low,video_2023,694.0,694.5
 34298,34322,R,edge,hedge,high,0,dark clipped hedge on bank,high,video_2023,694.1,694.5
 34304,34363,L,edge,hedge,high,1,tall hedge and shrubs with trees,high,video_2023,694.2,695.2
 34308,34345,L,edge,hedge,high,1,dense hedge and trees,med,video_harrison,567.8,568.3
 34322,34381,R,edge,hedge,mid,2,clipped hedge on grass bank; trees behind,high,video_2023,694.5,695.5
-34322,34322,R,furniture,road_sign,,,med|red triangle warning sign on hedge,,video_2023,694.5,694.5
+34322,34322,R,furniture,road_sign,,,red triangle warning sign on hedge,med,video_2023,694.5,694.5
 34323,34345,R,building,bungalow,,5+,pink bungalow far right on lawn,low,video_harrison,568.0,568.3
 34323,34360,R,edge,stone_wall,low,1,low dark stone wall along lawn,med,video_harrison,568.0,568.5
 34345,34360,L,edge,stone_wall,mid,0,grey stone wall with hedge top,med,video_harrison,568.3,568.5
-34357,34388,R,building,other,,,med|long white chalet or carport on posts with cars,,video_2023,695.1,695.6
+34357,34388,R,building,other,,,long white chalet or carport on posts with cars,med,video_2023,695.1,695.6
 34360,34383,L,edge,fence_timber,high,0,tall brown board fence,med,video_harrison,568.5,568.8
 34360,34427,R,edge,open_grass,,3-5,lawn and parked cars,low,video_harrison,568.5,569.4
 34363,34381,L,edge,fence_timber,mid,1,dark slatted timber fence and gate post with hedge,med,video_2023,695.2,695.5
 34381,34430,L,edge,fence_timber,high,0,brown boarded timber wall/fence about 1.8 m at road edge; shrubs above,high,video_2023,695.5,696.3
-34381,34430,R,edge,pavement_only,,,low|wide tarmac pull-in and side road mouth; trees behind,3-5,video_2023,695.5,696.3
+34381,34430,R,edge,pavement_only,,3-5,wide tarmac pull-in and side road mouth; trees behind,low,video_2023,695.5,696.3
 34383,34427,L,edge,hedge,mid,1,trees and hedge; left partly hidden,low,video_harrison,568.8,569.4
-34394,34394,R,opening,junction_road,,,med|side road mouth with give-way dashes; marshals and spectators,,video_2023,695.7,695.7
-34394,34394,R,side_road,open,,,low|about 30 m seen; wide; slopes up to right,,video_2023,695.7,695.7
+34394,34394,R,opening,junction_road,,,side road mouth with give-way dashes; marshals and spectators,med,video_2023,695.7,695.7
+34394,34394,R,side_road,open,,,about 30 m seen; wide; slopes up to right,low,video_2023,695.7,695.7
 34412,34412,R,furniture,road_sign,,,yellow rectangular sign on lawn with white post,med,video_harrison,569.2,569.2
-34412,34412,R,opening,layby,,,med|gravel or tarmac pull-in with motorhome parked,,video_2023,696.0,696.0
+34412,34412,R,opening,layby,,,gravel or tarmac pull-in with motorhome parked,med,video_2023,696.0,696.0
 34427,34442,L,edge,rendered_wall,high,1,"white wall, tilted view, trees over",low,video_harrison,569.4,569.6
 34427,34442,R,edge,hedge,high,1,trees overhead,low,video_harrison,569.4,569.6
 34430,34460,L,edge,rendered_wall,mid,3-5,white rendered wall with gate piers at a wide drive mouth; gravel verge in front,med,video_2023,696.3,696.8
