@@ -26,7 +26,8 @@ WORK = ROOT / "work"
 STEP = 20.0                    # metres of lap between frames
 SHEET = 6                      # frames to a sheet (3 x 2)
 FILMS = {"video_2023": "tt2023_raw.mp4", "video_harrison": "harrison_raw.mp4"}
-OUT = WORK / "survey_out"      # one CSV per agent stretch
+OUT = WORK / "survey_out"
+ROAD_CLASSES = {"trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"}      # one CSV per agent stretch
 
 
 def lap_model():
@@ -139,6 +140,46 @@ EDGES = ["stone_wall", "rendered_wall", "brick_wall", "sod_bank", "hedge_bank", 
          "bridge_parapet", "trees_no_boundary", "open_grass", "open_moor", "pavement_only", "unclear"]
 
 
+PRIMARY = "video_2023"          # clearest view of both sides (pilot 11 Dec): other films are aligned to it
+EDGE_GROUP = {"stone_wall": "wall", "rendered_wall": "wall", "brick_wall": "wall", "garden_wall_low": "wall",
+              "bridge_parapet": "wall", "sod_bank": "green", "hedge_bank": "green", "hedge": "green",
+              "building_front": "building", "pavement_only": "open", "open_grass": "open", "open_moor": "open",
+              "trees_no_boundary": "open", "fence_post_wire": "fence", "fence_timber": "fence", "railings": "fence",
+              "armco": "fence", "barrier_temp": "barrier"}
+
+
+def edge_grid(rows):
+    """(side, 10 m cell) -> edge group, from a film's edge rows of med or high confidence."""
+    g = {}
+    for r in rows:
+        if r.get("kind") != "edge" or r.get("value") not in EDGE_GROUP or r.get("confidence") == "low":
+            continue
+        a_, b_ = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
+        for c in range(int(a_ // 10), int(b_ // 10)):
+            g[(r["side"], c)] = EDGE_GROUP[r["value"]]
+    return g
+
+
+def coarse_shift(seen, junc, window=1500.0, reach=400.0, cap=60.0):
+    """Per window of lap, the shift that brings the junctions seen (station, side) nearest the map's."""
+    if not seen:
+        return np.array([]), np.array([])
+    st = np.array([s_ for s_, _ in seen])
+    cs, sh = [], []
+    for w0 in np.arange(st.min() - window / 2, st.max() + 1, window / 2):
+        k = [(s_, sd) for s_, sd in seen if w0 <= s_ < w0 + window]
+        if len(k) < 3:
+            continue
+        best = None
+        for d in np.arange(-reach, reach + 1, 10.0):
+            cost = np.mean([min(min([abs(s_ + d - js) for js, jsd in junc if jsd == sd] or [cap]), cap) for s_, sd in k])
+            if best is None or cost < best[0] - 1e-9 or (abs(cost - best[0]) < 1e-9 and abs(d) < abs(best[1])):
+                best = (cost, d)
+        cs.append(w0 + window / 2)
+        sh.append(best[1])
+    return np.array(cs), np.array(sh)
+
+
 def cmd_merge(a):
     """Agents' rows -> data/roadside_survey.csv, stations re-placed from matched junctions."""
     rows = []
@@ -149,19 +190,31 @@ def cmd_merge(a):
             rows.append(r)
     if not rows:
         sys.exit("merge: no agent output in work/survey_out")
-    junc = [(float(r["station_m"]), r["side"]) for r in csv.DictReader(open(ROOT / "build/lap/junctions.csv"))]
+    # only public roads anchor: the map lists a mouth every 135 m or so, mostly drives and tracks, which any shift
+    # can match (pilot 11 Dec); a road junction seen in the film is matched to a road junction on the map
+    junc = [(float(r["station_m"]), r["side"]) for r in csv.DictReader(open(ROOT / "build/lap/junctions.csv"))
+            if r["class"] in ROAD_CLASSES]
     jst = np.array([j[0] for j in junc])
     model = lap_model()
     placed = []
-    for film in sorted({r["film"] for r in rows}):
+    primary = PRIMARY if any(r["film"] == PRIMARY for r in rows) else None
+    films = sorted({r["film"] for r in rows}, key=lambda f: f != primary)    # the primary film first
+    ref = None
+    for film in films:
         fr = [r for r in rows if r["film"] == film]
         anc = list(map(tuple, anchors(film)))
         # junction mouths the survey saw: (film time, side, prelim station) -> nearest map junction on that side
         seen = sorted((float(r["t_from_s"]), r["side"], float(r["station_from_m"]))
-                      for r in fr if r.get("kind") == "opening" and r.get("value", "").startswith("junction"))
+                      for r in fr if r.get("kind") == "opening" and r.get("value", "") == "junction_road")
+        # coarse: in 1.5 km windows, the shift (up to +-400 m) that best lays the junctions seen on the map's
+        # (pilot 11 Dec: 2023 about +50 m, Harrison about -150 m out, beyond a one-by-one match)
+        cs, sh = coarse_shift([(s_, side) for _, side, s_ in seen], junc)
+        if len(cs):
+            seen = [(t_, side, s_ + float(np.interp(s_, cs, sh))) for t_, side, s_ in seen]
+            print(f"merge {film}: coarse shifts " + ", ".join(f"{c / 1000:.1f} km {v:+.0f} m" for c, v in zip(cs, sh)))
         extra, last_t, last_s = [], -1, -1
         for t_, side, s_ in seen:
-            k = [i for i, (js, jsd) in enumerate(junc) if jsd == side and abs(js - s_) < 100]
+            k = [i for i, (js, jsd) in enumerate(junc) if jsd == side and abs(js - s_) < 60]
             if not k:
                 continue
             js = min((junc[i][0] for i in k), key=lambda x: abs(x - s_))
@@ -181,6 +234,34 @@ def cmd_merge(a):
             r["station_from_m"] = f"{to_st(float(r['t_from_s'])):.0f}"
             r["station_to_m"] = f"{to_st(float(r.get('t_to_s') or r['t_from_s'])):.0f}"
             placed.append(r)
+        if film == primary:
+            ref = edge_grid(fr)
+        elif ref:
+            # other films: per 1 km window, the shift (up to +-300 m) at which their edges best match the
+            # primary film's (pilot 11 Dec: the 2025 sidecar camera sees few junctions; it sat 100-200 m out)
+            g = edge_grid(fr)
+            cells = sorted({c for _, c in g})
+            pts = []
+            for c0 in range(cells[0], cells[-1] + 1, 50) if cells else []:
+                best = None
+                for d in range(-30, 31):
+                    k = [(sd, c + d) for (sd, c) in g if c0 <= c < c0 + 100 and (sd, c + d) in ref]
+                    if len(k) < 40:
+                        continue
+                    ag = np.mean([g[(sd, c - d)] == ref[(sd, c)] for sd, c in k])
+                    if best is None or ag > best[0] + 0.02 or (abs(ag - best[0]) <= 0.02 and abs(d) < abs(best[1])):
+                        best = (ag, d)
+                if best:
+                    pts.append((c0 * 10 + 500, best[1] * 10))
+            if pts:
+                pc, pv = np.array(pts, dtype=float).T
+                pv = np.array([np.median(pv[max(0, i - 1):i + 2]) for i in range(len(pv))])   # one odd window out
+                pts = list(zip(pc, pv))
+                for r in fr:
+                    for key in ("station_from_m", "station_to_m"):
+                        v = float(r[key])
+                        r[key] = f"{v + float(np.interp(v, pc, pv)):.0f}"
+                print(f"merge {film}: aligned to {primary} by edges: " + ", ".join(f"{c / 1000:.1f} km {v:+.0f} m" for c, v in pts))
         print(f"merge {film}: {len(fr)} rows, anchors {len(anc)} + {len(extra)} from junctions "
               f"(median spacing {np.median(np.diff(anc2[:, 0])):.0f} m)")
     cols = ["station_from_m", "station_to_m", "side", "kind", "value", "height", "setback", "notes", "confidence",
