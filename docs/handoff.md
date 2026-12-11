@@ -7,8 +7,13 @@ v16h plus: walls, hedges, banks and fences from the film survey (edged within 6 
 56 -> 95 %), side roads carried on past their junctions, 14 m pit strip, frame-rate steps that act at Max.
 What changed: `build/lap/CHANGES.md`. Review: `docs/reviews/review-v16j.md`. Backups: `out/backup/v16h` (installed
 copy), `out/backup/build_lap_v16j`. The first load after an install is slow; judge the second.
-**Building next: v16k** (collision as Chris asked: wire fences give way, tree trunks solid, ground beyond the verge;
-flying flags; 3D traffic signals; inflated air fences; review-v16j edge fixes). Model makeover list:
+**v16k and v16l were never installed.** v16k failed to export (empty texture-animation list, fixed); v16l failed
+because the round sign-post caps broke the OBJ UV indices, so Blender merged objects and dropped faces (fixed, and
+guarded in `Mesh.face` and `write_obj`). **Building now: v16m**: everything planned for v16k and v16l (collision:
+wire fences give way, trunks solid, ground band; waving flags on round poles; 3D traffic signals; pillowed air
+fences; eaves; shaggy hedges; review-v16j edge fixes) plus the 96 rendered MakeHuman spectators (pavement and
+front rows get a side-view card), closed parked vehicles, 3D tents, tyred bikes, tube crowd barriers, sagging
+bunting, digital flag cabinets, real five-bar gates and thick marshal boards. Makeover list:
 `docs/model-makeovers.md`.
 
 **v16j checks** (on top of the list below): walls and hedges where you know them (St Ninian's, Ballig, Kirk
