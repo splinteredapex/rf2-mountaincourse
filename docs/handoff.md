@@ -2,11 +2,18 @@
 
 ## 11 Dec: read this first (Chris away from the gaming PC; no game run since 10 Dec 21:35)
 
-**Build**: **v16h** installed in ModDev 11 Dec (12,263 meshes; whole road on the PBR shader; review-v16g's fixes:
-grey high-grip strips, lighter shaded tarmac, 1024 macro maps, wider pit strip). What changed: `build/lap/CHANGES.md`.
-Reviews: `docs/reviews/` (latest first). Backups: `out/backup/v16g`, `out/backup/v16f` (copy one over
-`ModDev\Locations\SnaefellMountain` to go back). The first load after an install is slow; judge the second. The test
-bed prints load times.
+**Build**: **v16j** installed in ModDev 11 Dec, afternoon (12,550 meshes, 2.5 GB with packed quads; v16h was 2.9 GB).
+v16h plus: walls, hedges, banks and fences from the film survey (edged within 6 m: left 50 -> 93 %, right
+56 -> 95 %), side roads carried on past their junctions, 14 m pit strip, frame-rate steps that act at Max.
+What changed: `build/lap/CHANGES.md`. Review: `docs/reviews/review-v16j.md`. Backups: `out/backup/v16h` (installed
+copy), `out/backup/build_lap_v16j`. The first load after an install is slow; judge the second.
+**Building next: v16k** (collision as Chris asked: wire fences give way, tree trunks solid, ground beyond the verge;
+flying flags; 3D traffic signals; inflated air fences; review-v16j edge fixes). Model makeover list:
+`docs/model-makeovers.md`.
+
+**v16j checks** (on top of the list below): walls and hedges where you know them (St Ninian's, Ballig, Kirk
+Michael, the Verandah); junctions show a road beyond the mouth; a Practice start from team 2's garage (v16j has a
+building on that spot; fixed in v16k); warm load time with the bigger edge set.
 
 **Test list for Chris** (run `TestBed.exe`, drive, quit from the menu; one item per drive is best):
 1. **Race start and timing first** (the line moved): AI leave the grid, the lap and sector times appear (sector 1
