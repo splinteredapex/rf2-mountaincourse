@@ -1382,16 +1382,48 @@ class Scenery:
                                  [P(*p0_, top_ground), P(*p1_, top_ground), P(*p1_, zt_), P(*p0_, zt_)],
                                  normal=np.array([*outward, 0.0]))
                 at_ += w_
+        sign = st_.get("sign_look") or ("sign_cream" if st_["kind"] == "shop" else "trim_black")
+        tall = wall_h > 3.6
         if st_["shopfront"] and facing > 0 and ln > 3.5:
-            p0, p1 = a + t_dir * 0.4 + outward * 0.05, b - t_dir * 0.4 + outward * 0.05
+            # a shopfront with depth (makeover #13): pilasters each side, a stallriser under the glass, the glass set
+            # back between them, so the reveals show. ESTIMATED proportions (traditional Manx and UK shopfronts).
+            o3 = np.array([*outward, 0.0])
+            t3 = np.array([*t_dir, 0.0])
+
+            def box(q0, q1, d0, d1, z0, z1, look):
+                """A box on the front wall from along-points q0..q1, d0..d1 metres out, z0..z1 high."""
+                A0, A1, B0, B1 = q0 + outward * d0, q1 + outward * d0, q0 + outward * d1, q1 + outward * d1
+                lay.look("Buildings", look, cx, cy, [P(*B0, z0), P(*B1, z0), P(*B1, z1), P(*B0, z1)], o3)
+                lay.look("Buildings", look, cx, cy, [P(*B0, z1), P(*B1, z1), P(*A1, z1), P(*A0, z1)], np.array([0, 0, 1.0]))
+                lay.look("Buildings", look, cx, cy, [P(*A0, z0), P(*B0, z0), P(*B0, z1), P(*A0, z1)], -t3)
+                lay.look("Buildings", look, cx, cy, [P(*B1, z0), P(*A1, z0), P(*A1, z1), P(*B1, z1)], t3)
+            zf = top_ground + (2.7 if tall else 2.55)
+            for q in (a + t_dir * 0.18, b - t_dir * 0.48):           # pilasters, 0.3 m wide, 0.14 proud
+                box(q, q + t_dir * 0.30, 0.0, 0.14, top_ground - 0.1, zf, sign)
+            box(a + t_dir * 0.48, b - t_dir * 0.48, 0.0, 0.10, top_ground - 0.1, top_ground + 0.42, sign)   # stallriser
+            p0, p1 = a + t_dir * 0.48 + outward * 0.04, b - t_dir * 0.48 + outward * 0.04
             lay.mesh("Buildings", "bld_window", cx, cy).face(
-                [P(*p0, top_ground + 0.3), P(*p1, top_ground + 0.3), P(*p1, top_ground + 2.6), P(*p0, top_ground + 2.6)],
-                np.array([*outward, 0.0]), window_uv("shopfront" if hr.random() < 0.6 else "shopfront_timber"))
-        if (st_["shopfront"] or st_["kind"] == "pub") and facing > 0 and ln > 3.5 and wall_h > 3.6:
-            sign = st_.get("sign_look") or ("sign_cream" if st_["kind"] == "shop" else "trim_black")
-            p0, p1 = a + t_dir * 0.3 + outward * 0.07, b - t_dir * 0.3 + outward * 0.07
-            lay.look("Buildings", sign, cx, cy, [P(*p0, top_ground + 2.7), P(*p1, top_ground + 2.7),
-                                                 P(*p1, top_ground + 3.3), P(*p0, top_ground + 3.3)], np.array([*outward, 0.0]))
+                [P(*p0, top_ground + 0.42), P(*p1, top_ground + 0.42), P(*p1, zf - 0.05), P(*p0, zf - 0.05)],
+                o3, window_uv("shopfront" if hr.random() < 0.6 else "shopfront_timber"))
+            if not tall:
+                box(a + t_dir * 0.12, b - t_dir * 0.12, 0.0, 0.16, zf, zf + 0.12, sign)   # head over a low front
+        if (st_["shopfront"] or st_["kind"] == "pub") and facing > 0 and ln > 3.5 and tall:
+            p0, p1 = a + t_dir * 0.3 + outward * 0.15, b - t_dir * 0.3 + outward * 0.15
+            if st_["shopfront"]:
+                q0, q1 = a + t_dir * 0.12, b - t_dir * 0.12
+                o3, t3 = np.array([*outward, 0.0]), np.array([*t_dir, 0.0])
+                for (d0, d1, z0, z1) in ((0.0, 0.15, 2.7, 3.3), (0.0, 0.21, 3.3, 3.37)):   # fascia box, cornice lip
+                    A0, A1, B0, B1 = q0 + outward * d0, q1 + outward * d0, q0 + outward * d1, q1 + outward * d1
+                    zz0, zz1 = top_ground + z0, top_ground + z1
+                    lay.look("Buildings", sign, cx, cy, [P(*B0, zz0), P(*B1, zz0), P(*B1, zz1), P(*B0, zz1)], o3)
+                    lay.look("Buildings", sign, cx, cy, [P(*B0, zz1), P(*B1, zz1), P(*A1, zz1), P(*A0, zz1)], np.array([0, 0, 1.0]))
+                    lay.look("Buildings", sign, cx, cy, [P(*A0, zz0), P(*A1, zz0), P(*B1, zz0), P(*B0, zz0)], np.array([0, 0, -1.0]))
+                    lay.look("Buildings", sign, cx, cy, [P(*A0, zz0), P(*B0, zz0), P(*B0, zz1), P(*A0, zz1)], -t3)
+                    lay.look("Buildings", sign, cx, cy, [P(*B1, zz0), P(*A1, zz0), P(*A1, zz1), P(*B1, zz1)], t3)
+            else:
+                p0, p1 = a + t_dir * 0.3 + outward * 0.07, b - t_dir * 0.3 + outward * 0.07
+                lay.look("Buildings", sign, cx, cy, [P(*p0, top_ground + 2.7), P(*p1, top_ground + 2.7),
+                                                     P(*p1, top_ground + 3.3), P(*p0, top_ground + 3.3)], np.array([*outward, 0.0]))
             # painted lettering on the fascia: one stroke per letter, centred (reads as a name at road
             # speed; no real name or brand is written)
             ink = "trim_black" if sign in ("sign_cream", "render_white", "score_white") else "score_white"
@@ -2225,8 +2257,33 @@ class Scenery:
                 top = cb + (top - cb) * 0.7
             if shape == "umbrella":
                 cb = z + h * 0.6
+            # trees beside the road (makeover #9: the crossed cards showed close up): more clusters, and limbs from
+            # the trunk top into the crown, seen through the gaps. ESTIMATED; knob scenery.near_tree_m (0 = off).
+            near_m = float(self.c.get("near_tree_m", 20.0))
+            near = False
+            if near_m > 0:
+                if getattr(self, "_hull_kd", None) is None:
+                    self._hull_kd = cKDTree(np.c_[self.pe, self.pn])
+                near = self._hull_kd.query((x, y))[0] < near_m + rad
+            if near and shape not in ("cone",):
+                for j in range(int(rng.integers(3, 5))):
+                    az = rng.uniform(0, 2 * np.pi) + j * 2.1
+                    root = np.array([x + rings[-1][2][0], y + rings[-1][2][1], top_tr - 0.3])
+                    tip = np.array([cx + math.cos(az) * rad * rng.uniform(0.5, 0.75), cy + math.sin(az) * rad * rng.uniform(0.5, 0.75),
+                                    cb + (top - cb) * rng.uniform(0.35, 0.7)])
+                    ax_ = (tip - root) / max(np.linalg.norm(tip - root), 1e-9)
+                    e1 = np.cross(ax_, [0.0, 0.0, 1.0])
+                    e1 = e1 / np.linalg.norm(e1) if np.linalg.norm(e1) > 1e-6 else np.array([1.0, 0.0, 0.0])
+                    e2 = np.cross(ax_, e1)
+                    r0, r1 = tr * 0.45, tr * 0.12
+                    for q in range(4):
+                        c0 = math.cos(q * np.pi / 2) * e1 + math.sin(q * np.pi / 2) * e2
+                        c1 = math.cos((q + 1) * np.pi / 2) * e1 + math.sin((q + 1) * np.pi / 2) * e2
+                        lay.look("Trees", sp["bark"], x, y, [P(*(root + c0 * r0)), P(*(root + c1 * r0)), P(*(tip + c1 * r1)),
+                                                             P(*(tip + c0 * r1))], c0 + c1, corners=False)
+                self.stats["near_trees"] = self.stats.get("near_trees", 0) + 1
             crown_cards(lay.mesh("Trees", "veg_crowns", x, y), lay.mesh("TreesNear", "veg_clusters", x, y),
-                        P, rng, species or "sycamore", cx, cy, z, h, rad, cb, top)
+                        P, rng, species or "sycamore", cx, cy, z, h, rad, cb, top, clusters=11 if near else None)
             self._tree_hull(lay, x, y, z, P, cx, cy, cb, top, rad, tr)
             return
 

@@ -337,8 +337,9 @@ def _card(mesh, P, centre, right, up, w, h, rect, zoff=0.0):
     mesh.face(pts, -nrm, uv)
 
 
-def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top):
-    """Crown of one tree. far_mesh: silhouettes (always drawn); near_mesh: clusters (or None)."""
+def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top, clusters=None):
+    """Crown of one tree. far_mesh: silhouettes (always drawn); near_mesh: clusters (or None). clusters: how many
+    cluster cards (default 6; more for trees beside the road, makeover #9)."""
     sp = SPECIES.get(species) or SPECIES["sycamore"]
     o = sp["outline"]
     if o == "cone":
@@ -359,7 +360,7 @@ def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top
     if near_mesh is None or species not in CLUSTER_CELL:
         return
     crect = cell_rect(CLUSTER_CELL[species])                      # 4 x 4 atlas
-    n = 3 if species == "ash_dying" else 6
+    n = 3 if species == "ash_dying" else (clusters or 6)
     mid = np.array([cx, cy, (cb + top) / 2])
     ry = (top - cb) / 2
     for _ in range(n):
