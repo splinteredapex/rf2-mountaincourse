@@ -40,6 +40,42 @@ def write_tdf(dst, build):
     tdf.main(STOCK_TDF, dst, os.path.join(build, "objects.csv"))
 
 
+def preflight(build):
+    """Check every OBJ before Blender starts (review-v16m plan 7; the v16l export ran 25 minutes before failing on
+    a broken file): in each object, as many vt as v lines, and every face index inside the object's own vertices.
+    Returns a list of problems (empty when all is well)."""
+    bad = []
+    for f in sorted(os.listdir(build)):
+        if not (f.endswith(".obj") and (f.startswith("track_") or f.startswith("scenery_"))):
+            continue
+        name, nv, nt, v0, t0 = None, 0, 0, 0, 0
+        lo = hi = None
+
+        def close():
+            if name is not None:
+                if nv - v0 != nt - t0:
+                    bad.append(f"{f} {name}: {nv - v0} v but {nt - t0} vt")
+                elif lo is not None and (lo <= v0 or hi > nv):
+                    bad.append(f"{f} {name}: face index outside its vertices")
+        with open(os.path.join(build, f), encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                c = line[:2]
+                if c == "v ":
+                    nv += 1
+                elif c == "vt":
+                    nt += 1
+                elif c == "f ":
+                    idx = [int(q.split("/")[0]) for q in line.split()[1:]]
+                    a, b = min(idx), max(idx)
+                    lo = a if lo is None else min(lo, a)
+                    hi = b if hi is None else max(hi, b)
+                elif c == "o ":
+                    close()
+                    name, v0, t0, lo, hi = line.split()[1], nv, nt, None, None
+            close()
+    return bad
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--build", default=os.path.join(ROOT, "build", "lap"))
@@ -52,6 +88,13 @@ def main():
     assets = os.path.join(venue, "Assets")
 
     if not a.skip_gmt:
+        bad = preflight(a.build)
+        if bad:
+            print(f"PREFLIGHT FAILED: {len(bad)} problems in the OBJs, export not started:")
+            for b in bad[:30]:
+                print("  " + b)
+            sys.exit(2)
+        print("preflight: every OBJ object has v and vt in step and its faces in range", flush=True)
         gmts = os.path.join(assets, "GMTs")                 # Run 11: GMTs of earlier builds were left behind and copied on
         if os.path.isdir(gmts):
             shutil.rmtree(gmts)
@@ -139,4 +182,5 @@ def main():
             print(f"{name}: {os.path.getsize(target) / 2**20:.0f} MiB")
 
 
-main()
+if __name__ == "__main__":
+    main()
