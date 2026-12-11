@@ -59,7 +59,7 @@ landmarks:
 
   - name: Timekeepers' box
     type: cabin
-    station_ref: 60640               # just before the timing line (moved with it, 11 Dec; was 60790)
+    station_ref: 60640               # built about 36 m after the timing line, as the 2025 film's black two-storey cabin at +40 m R (review-v16d)
     side: R
     beyond_edge_m: 4.0
     w: 7.0
@@ -68,6 +68,19 @@ landmarks:
     look: trim_black
     measured: two-storey black box with window bands on the right just before the start line, behind the wall (road-car film)
     estimated: size, exact station (+-20 m)
+
+  - name: Start straight tower (sponsor front)
+    type: cabin
+    station_ref: 60782
+    side: R
+    beyond_edge_m: 6.0
+    w: 7.0
+    d: 3.0
+    floors: 3
+    look: sign_blue
+    roof_look: trim_black
+    measured: a second tall structure on the right 130-150 m after the start, dark blue with a large sponsor front, about 8 m high, the back of another screen or a tower (seen, docs/film-2025-harrison.md 2a, 0:17.5, medium confidence)
+    estimated: station (film metres from the launch, about 140 m after the timing line), size, plain blue face (no sponsor art)
 
   - name: St Ninian's Church (top of Bray Hill)
     place: St Ninians Church

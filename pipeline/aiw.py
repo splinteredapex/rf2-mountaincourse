@@ -223,7 +223,7 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
     idx = lambda x: int(round(np.mod(x - org, lap) / (lap / n))) % n      # noqa: E731  nearest lap waypoint
     pit = info["pit"]
     right = 1.0 if pit.get("side", "left") == "right" else -1.0
-    p0, p1 = pit["from_m"], pit["from_m"] + pit["length_m"]              # pit strip, relative to the start line
+    p0, p1 = pit["from_m"], pit["from_m"] + pit["length_m"]              # pit strip, from station 0 (not the timing line, which is finish_m)
     taper = cfg["sections"][section]["pit"]["taper_m"]
     gap, lane_w = pitcfg.get("wall_gap_m", 0.0), pitcfg.get("lane_width_m", 5.0)
     lane_off = lambda half: right * (half + gap + lane_w / 2)              # noqa: E731  lane centre
