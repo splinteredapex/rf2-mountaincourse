@@ -1217,6 +1217,40 @@ class Scenery:
         top = eave + fr(ring)
         n = len(ring)
         front_look = st_.get("front_look")
+        over = float(self.c.get("eave_overhang_m", 0.3))
+        if over > 0 and shape != "flat" and dist_road <= self.c["detail_reach_m"] and not front_look:
+            # eaves and verges (Chris 11 Dec: buildings looked flat; audit: no overhang on generic buildings):
+            # the roof carried `over` past each wall on its own slope, a white soffit under it and a fascia board
+            # on its edge, corners filled. ESTIMATED 0.3 m (Manx houses: 0.2-0.4 m)
+            outs = []
+            for k in range(n):
+                dv = ring[(k + 1) % n] - ring[k]
+                ln = float(np.linalg.norm(dv))
+                outs.append(np.array([dv[1], -dv[0]]) / ln if ln > 1e-6 else None)
+            up_, dn_ = up_vec(), -up_vec()
+            for k in range(n):
+                o_ = outs[k]
+                if o_ is None:
+                    continue
+                a_, b_ = ring[k], ring[(k + 1) % n]
+                a2, b2 = a_ + o_ * over, b_ + o_ * over
+                za, zb = float(top[k]), float(top[(k + 1) % n])
+                za2, zb2 = (eave + fr(np.array([a2, b2]))).tolist()
+                lay.textured("Roofs", st_["roof"], cx, cy, [P(*a_, za), P(*b_, zb), P(*b2, zb2), P(*a2, za2)], up_,
+                             corners=False, house=roof_tint)
+                lay.textured("Buildings", "frame_white", cx, cy, [P(*a2, za2 - 0.02), P(*b2, zb2 - 0.02), P(*b_, zb - 0.02),
+                             P(*a_, za - 0.02)], normal=dn_)
+                lay.textured("Buildings", "frame_white", cx, cy, [P(*a2, za2 - 0.18), P(*b2, zb2 - 0.18), P(*b2, zb2),
+                             P(*a2, za2)], normal=np.array([*o_, 0.0]))
+                op = outs[k - 1]
+                if op is not None and float(op[0] * o_[1] - op[1] * o_[0]) > 1e-3:       # convex corner (outline anticlockwise): fill the gap
+                    c2, c3 = a_ + op * over, a2
+                    zc2, zc3 = (eave + fr(np.array([c2, c3]))).tolist()
+                    lay.textured("Roofs", st_["roof"], cx, cy, [P(*a_, za), P(*c2, zc2), P(*c3, zc3)], up_,
+                                 corners=False, house=roof_tint)
+                    lay.textured("Buildings", "frame_white", cx, cy, [P(*a_, za - 0.02), P(*c3, zc3 - 0.02), P(*c2, zc2 - 0.02)],
+                                 normal=dn_)
+            self.stats["eaves_buildings"] = self.stats.get("eaves_buildings", 0) + 1
         best = (-2.0, None)
         for k in range(n):
             a, b = ring[k], ring[(k + 1) % n]
