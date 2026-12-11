@@ -923,7 +923,8 @@ def lamp_standard(lm, it, lay, surface, P):
 
 def stand(lm, it, lay, surface, P):
     """Small covered spectator stand beside the road (Hillberry): stepped seating rows on a steel frame,
-    open front to the road, mono-pitch roof on posts, closed back and ends. Rows and size ESTIMATED."""
+    open front to the road, mono-pitch roof on posts, closed back and ends. roof: none = open race-week
+    scaffold stand (no roof or fascia). Rows and size ESTIMATED."""
     sc = lm.sc
     k, _ = lm._anchor(it)
     side = 1.0 if it.get("side", "L") == "L" else -1.0
@@ -974,6 +975,9 @@ def stand(lm, it, lay, surface, P):
     for j in np.linspace(-L / 2, L / 2, int(L // 6) + 1):           # front posts
         q = c + f * (D / 2 + 0.3) + t * j
         _abox(lay, KIND, frame, q[0], q[1], z - 0.2, P, 0.15, 0.15, top - z - 0.3, hd)
+    if str(it.get("roof", "metal_grey")).lower() == "none":    # open scaffold stand (Creg-ny-Baa): no roof, no fascia
+        lm.rows.append(lm._row(it, Point(*c), "stand", "landmark model"))
+        return
     fr = c + f * (D / 2 + 0.8)
     pts = [P(*(back - t * (L / 2 + 0.3)), top + 0.1), P(*(back + t * (L / 2 + 0.3)), top + 0.1),
            P(*(fr + t * (L / 2 + 0.3)), top - 0.4), P(*(fr - t * (L / 2 + 0.3)), top - 0.4)]

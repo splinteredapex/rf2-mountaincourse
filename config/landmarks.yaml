@@ -407,6 +407,21 @@ landmarks:
     measured: photos (Chris's landmark photo set, 2026-12-08), two-storey box on the outside of the bend just before the pub, cream base, glazed all round upstairs, green roof with a deep overhang
     estimated: size and exact station (+-20 m)
 
+  - name: Creg-ny-Baa scaffold stand
+    type: stand
+    station_ref: 55370
+    side: L
+    beyond_edge_m: 6.0
+    length_m: 24
+    depth_m: 5.0
+    rows: 5
+    frame: steel_grey
+    seat: steel_grey
+    back: board_black
+    roof: none
+    measured: a race-week scaffold spectator stand by the pub on the outside of the bend (seen in two films, docs/film-2025-harrison.md 2f "a stand ahead on the outside" and 3, 55,190-55,300 L "scaffold grandstand"; docs/film-2026-explained.md 391-392 "beside the pub")
+    estimated: station (+-60 m, the builder moves it clear of the pub), size, rows, open top, black sheeted back
+
   - name: Hillberry grandstand
     type: stand
     station_ref: 57782
