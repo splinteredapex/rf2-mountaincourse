@@ -160,7 +160,7 @@ def edge_grid(rows):
     return g
 
 
-def coarse_shift(seen, junc, window=1500.0, reach=400.0, cap=60.0):
+def coarse_shift(seen, junc, window=1500.0, reach=400.0, cap=60.0, margin=8.0):
     """Per window of lap, the shift that brings the junctions seen (station, side) nearest the map's."""
     if not seen:
         return np.array([]), np.array([])
@@ -175,9 +175,12 @@ def coarse_shift(seen, junc, window=1500.0, reach=400.0, cap=60.0):
             cost = np.mean([min(min([abs(s_ + d - js) for js, jsd in junc if jsd == sd] or [cap]), cap) for s_, sd in k])
             if best is None or cost < best[0] - 1e-9 or (abs(cost - best[0]) < 1e-9 and abs(d) < abs(best[1])):
                 best = (cost, d)
+        zero = np.mean([min(min([abs(s_ - js) for js, jsd in junc if jsd == sd] or [cap]), cap) for s_, sd in k])
         cs.append(w0 + window / 2)
-        sh.append(best[1])
-    return np.array(cs), np.array(sh)
+        sh.append(best[1] if best[0] < zero - margin else 0.0)     # a shift must fit clearly better than none
+    sh = np.array(sh, dtype=float)
+    sh = np.array([np.median(sh[max(0, i - 1):i + 2]) for i in range(len(sh))])   # one odd window out
+    return np.array(cs), sh
 
 
 def cmd_merge(a):
@@ -208,7 +211,9 @@ def cmd_merge(a):
                       for r in fr if r.get("kind") == "opening" and r.get("value", "") == "junction_road")
         # coarse: in 1.5 km windows, the shift (up to +-400 m) that best lays the junctions seen on the map's
         # (pilot 11 Dec: 2023 about +50 m, Harrison about -150 m out, beyond a one-by-one match)
-        cs, sh = coarse_shift([(s_, side) for _, side, s_ in seen], junc)
+        # the primary film's own anchors (checked by hand, about every 2 km) hold; a window shift may not
+        # override them (11 Dec: +350 m at 3-4 km from chance matches, where Union Mills fits with none)
+        cs, sh = coarse_shift([(s_, side) for _, side, s_ in seen], junc) if film != primary else ([], [])
         if len(cs):
             seen = [(t_, side, s_ + float(np.interp(s_, cs, sh))) for t_, side, s_ in seen]
             print(f"merge {film}: coarse shifts " + ", ".join(f"{c / 1000:.1f} km {v:+.0f} m" for c, v in zip(cs, sh)))

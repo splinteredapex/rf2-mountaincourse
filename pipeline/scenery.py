@@ -90,6 +90,18 @@ RACE_DAY = {"straw_bales": ("straw", 0.9, 0.5, 0.6), "air_fence": ("air_fence", 
             # 2008 circuit guide: padding on walls and single big bales
             "padded_wall": ("air_fence", 1.2, 0.6, 0.3), "padded_bale": ("straw", 1.4, 1.2, 0.6)}
 
+# film survey (data/roadside_survey.csv, tools/film_survey.py; CLAUDE.md rule, Chris 11 Dec): edge -> material,
+# height by class (low, mid, high), thickness. None = surveyed open: nothing is drawn and no rule may fill it.
+SURVEY_EDGE = {"stone_wall": ("stone_wall", (0.8, 1.2, 1.8), 0.5), "rendered_wall": ("wall_house", (0.8, 1.3, 1.9), 0.3),
+               "brick_wall": ("wall_brick", (0.8, 1.3, 1.9), 0.3), "garden_wall_low": ("wall_house", (0.6, 0.9, 1.2), 0.25),
+               "bridge_parapet": ("stone_wall", (0.9, 1.1, 1.4), 0.5), "sod_bank": ("bank", (0.9, 1.3, 1.8), 1.6),
+               "hedge_bank": ("hedge", (1.2, 1.6, 2.4), 1.5), "hedge": ("hedge", (1.0, 1.6, 2.4), 0.9),
+               "fence_post_wire": ("fence_wire", (1.0, 1.1, 1.3), 0.06), "fence_timber": ("fence", (0.9, 1.2, 1.6), 0.08),
+               "railings": ("metal", (0.9, 1.1, 1.4), 0.06), "armco": ("metal", (0.7, 0.75, 0.8), 0.08),
+               "rock_cutting": ("rock", (1.5, 3.0, 5.0), 1.5),
+               "open_grass": None, "open_moor": None, "pavement_only": None, "trees_no_boundary": None}
+SURVEY_SETBACK = {"0": 0.2, "1": 1.0, "2": 2.0, "3-5": 4.0, "5+": 6.0}
+
 BARE_STRAW = [False]          # set from scenery.bare_straw
 BALES_AS = ["sheeted"]        # scenery.bales_as: sheeted (films 2023-25) or bales (wrapped, as logged)
 
@@ -808,11 +820,21 @@ class Scenery:
                         nbar += 1
         self.stats["barrier_pieces"] = nbar
 
+        # ---- edges from the film survey (first, after the mapped barriers, which keep their exact line)
+        self.surveyed = np.zeros((len(self.st), 2), bool)
+        src = {"map": self.lined.copy()}
+        if self.c.get("use_film_survey", True):
+            self._survey_edges(lay, surface, P)
+        src["film"] = self.lined & ~src["map"]
+
         # ---- trees and roadside hedges from canopy-height data, where it has been fetched
         canopy = self.root / "data/raw/canopy_height.tif"
         if self.c["use_canopy"] and canopy.exists():
             self._canopy(canopy, lay, surface, edge_dist, P)
+        src["canopy"] = self.lined & ~src["map"] & ~src["film"]
         self._roadside(lay, surface, P)
+        src["old_log"] = self.lined & ~src["map"] & ~src["film"] & ~src["canopy"]
+        self._edge_coverage(src, out)
         self._log_items(lay, surface, P)
         if self.c.get("junction_ends", True):
             self._junction_ends(lay, surface, P)
@@ -1773,7 +1795,7 @@ class Scenery:
             o = self.half[:, None] + offs[None, :]
             v = sample(self.pe[:, None] + side * self.le[:, None] * o, self.pn[:, None] + side * self.ln[:, None] * o)
             ok = (v >= lo) & (v <= hi) & (offs[None, :] >= first[:, None])
-            has = ok.any(axis=1) & ~self.pit_rows & ~self.mouth[:, col] & ~self.lined[:, col]
+            has = ok.any(axis=1) & ~self.pit_rows & ~self.mouth[:, col] & ~self.lined[:, col] & ~self.surveyed[:, col]
             j = np.where(has, ok.argmax(axis=1), 0)
             off = np.where(has, offs[j], 0.0)                                 # offset of the hedge beyond the edge
             hgt = np.where(has, v[np.arange(len(j)), j], 0.0)
@@ -1788,6 +1810,93 @@ class Scenery:
                 self.lined[run, col] = True
                 runs += 1
         self.stats["hedges_from_canopy"] = runs
+
+    def _edge_coverage(self, src, out):
+        """CLAUDE.md rule: every build reports where each side's edge came from, and the bare runs over 100 m
+        (surveyed open does not count as bare). Written to <out>/edge_coverage.csv and the build log."""
+        step = float(np.median(np.diff(self.st)))
+        st0 = self.st - self.st[0]
+        rep = {}
+        rows = []
+        for col, side in ((0, "L"), (1, "R")):
+            n = len(self.st)
+            share = {k: round(100 * float(v[:, col].sum()) / n, 1) for k, v in src.items()}
+            share["film_open"] = round(100 * float(self.surveyed[:, col].sum()) / n, 1)
+            bare = ~self.lined[:, col] & ~self.surveyed[:, col] & ~self.mouth[:, col] & ~self.pit_rows
+            runs = [r for r in _runs(bare) if len(r) * step > 100]
+            share["bare_over_100m_km"] = round(sum(len(r) for r in runs) * step / 1000, 1)
+            share["bare_runs_over_100m"] = len(runs)
+            rep[side] = share
+            for r in runs:
+                rows.append((side, round(float(st0[r[0]])), round(float(st0[r[-1]])), round(len(r) * step)))
+        self.stats["edge_coverage_pct"] = rep
+        if out is not None:
+            with (Path(out) / "edge_coverage.csv").open("w", newline="") as f:
+                wr = csv.writer(f)
+                wr.writerow(["side", "from_m", "to_m", "length_m"])
+                wr.writerows(sorted(rows, key=lambda x: -x[3]))
+        print("edge coverage (% of each side): " + "; ".join(f"{s_} {v}" for s_, v in rep.items()))
+
+    def _survey_edges(self, lay, surface, P):
+        """Walls, hedges, banks and fences from the film survey (data/roadside_survey.csv): per 10 m of each
+        side, the 2023 film's reading at med or high confidence, else the 2025 film's, else a low-confidence
+        2023 reading; `unclear` is left to the map and the rules. Mapped barriers keep their own line (they
+        are drawn first); mouths and the pit strip stay clear. Where the survey says open, self.surveyed
+        stops the canopy hedges, the old roadside log and the fill rule from adding anything."""
+        path = getattr(self, "work", self.root) / "data/roadside_survey.csv"
+        if not path.exists():
+            return
+        st0 = self.st - self.st[0]
+        n10 = int(st0[-1] // 10) + 1
+        rank = {("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3,
+                ("video_harrison", "med"): 2, ("video_2023", "low"): 1}
+        best = {}
+        for r in csv.DictReader(path.open(encoding="utf-8")):
+            if r["kind"] != "edge" or r["value"] not in SURVEY_EDGE:
+                continue
+            q = rank.get((r["film"], r["confidence"]), 0)
+            if not q:
+                continue
+            a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
+            for side in ("L", "R") if r["side"] == "B" else (r["side"],):
+                for c10 in range(max(0, int(a // 10)), min(n10, int(np.ceil(b / 10)))):
+                    if q > best.get((side, c10), (0,))[0]:
+                        best[(side, c10)] = (q, r["value"], r["height"], r["setback"])
+        step = float(np.median(np.diff(self.st)))
+        every = max(1, int(round(2.0 / step)))
+        cell = (st0 // 10).astype(int)
+        drawn = {"L": 0.0, "R": 0.0}
+        opened = {"L": 0.0, "R": 0.0}
+        for col, side, sg in ((0, "L", 1.0), (1, "R", -1.0)):
+            got = [best.get((side, c10)) for c10 in range(n10)]
+            val = np.array([g[1] if g else "" for g in got], dtype=object)[cell]
+            hcl = np.array([g[2] if g else "" for g in got], dtype=object)[cell]
+            sbk = np.array([g[3] if g else "" for g in got], dtype=object)[cell]
+            known = val != ""
+            self.surveyed[:, col] = known & np.array([SURVEY_EDGE.get(v) is None for v in val])
+            opened[side] = float(self.surveyed[:, col].sum() * step)
+            ok = known & ~self.pit_rows & ~self.mouth[:, col] & ~self.lined[:, col] & ~self.surveyed[:, col]
+            # one run per stretch of the same edge, height class and setback
+            key = np.array([f"{v}|{h}|{b}" for v, h, b in zip(val, hcl, sbk)], dtype=object)
+            brk = np.r_[True, key[1:] != key[:-1]]
+            grp = np.cumsum(brk)
+            for run in _runs(ok):
+                for g in np.unique(grp[run]):
+                    sub = run[grp[run] == g]
+                    if len(sub) * step < 4.0:
+                        continue
+                    mat, hs, w = SURVEY_EDGE[val[sub[0]]]
+                    h = hs[{"low": 0, "mid": 1, "high": 2}.get(hcl[sub[0]], 1)]
+                    back = SURVEY_SETBACK.get(sbk[sub[0]], 1.0)
+                    k = sub[::every] if len(sub) > 2 * every else sub[[0, -1]]
+                    o = self.half[k] + back + w / 2
+                    d = np.c_[self.pe[k] + sg * self.le[k] * o, self.pn[k] + sg * self.ln[k] * o]
+                    for p0 in range(0, len(d) - 1, 100):
+                        self._wall(lay, d[p0:p0 + 101], h, w, mat, surface, P)
+                    self.lined[sub, col] = True
+                    drawn[side] += len(sub) * step
+        self.stats["survey_edges_km"] = {s_: round(v / 1000, 1) for s_, v in drawn.items()}
+        self.stats["survey_open_km"] = {s_: round(v / 1000, 1) for s_, v in opened.items()}
 
     def _roadside(self, lay, surface, P):
         """Walls, hedges and banks from the roadside log, where the map and the canopy data left the
@@ -1863,7 +1972,7 @@ class Scenery:
             for col, side in ((0, 1.0), (1, -1.0)):
                 if r["side"] not in ("B", "L" if col == 0 else "R"):
                     continue
-                free = (s_map >= a) & (s_map <= b) & ~self.pit_rows & ~self.mouth[:, col] & ~self.lined[:, col]
+                free = (s_map >= a) & (s_map <= b) & ~self.pit_rows & ~self.mouth[:, col] & ~self.lined[:, col]                     & ~self.surveyed[:, col]
                 for run in _runs(free):
                     if len(run) * step < self.c["roadside_min_run_m"]:
                         continue
