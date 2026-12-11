@@ -420,7 +420,7 @@ landmarks:
     back: trim_black
     roof: none
     measured: a race-week scaffold spectator stand by the pub on the outside of the bend (seen in two films, docs/film-2025-harrison.md 2f "a stand ahead on the outside" and 3, 55,190-55,300 L "scaffold grandstand"; docs/film-2026-explained.md 391-392 "beside the pub")
-    estimated: station (+-60 m, the builder moves it clear of the pub), size, rows, open top, black sheeted back (trim_black: the stand back takes atlas looks only)
+    estimated: station (+-60 m, the builder moves it clear of the pub), size, rows, open top, black sheeted back (trim_black, as the stand back takes atlas looks only)
 
   - name: Hillberry grandstand
     type: stand
