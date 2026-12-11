@@ -192,6 +192,9 @@ def road_events(s_map, path: Path, ecfg: dict, to_new=None, speed=None, zc=None,
         if not (np.isfinite(a) and np.isfinite(b)):
             continue
         if r["event"] in EVENT_SURFACE:
+            # a bumpy_section milder than elevation.bumpy_surface_min_severity keeps the plain road surface
+            if r["event"] == "bumpy_section" and int(float(r.get("severity") or 1)) < int(ecfg.get("bumpy_surface_min_severity", 1)):
+                continue
             surface[(s_map >= a) & (s_map <= b)] = EVENT_SURFACE[r["event"]]
             n += 1
         elif r["event"] in EVENT_SIGN and r["amp_m_guess"] and r["length_m_guess"]:
@@ -804,7 +807,7 @@ def build(section_name: str, config=None, profile_only=False):
 
     if profile_only:
         return dict(st=st, s_map=s_map, zc=zc, delta=delta, off2=off2, Z=Z, beyond=beyond, half=half, pe=pe, pn=pn,
-                    le=le, ln=ln, E=E, N=N, dem=dem, cfg=cfg, v_road=(v_road[core] if closed else v_road))
+                    le=le, ln=ln, E=E, N=N, dem=dem, cfg=cfg, road_surface=road_surface, v_road=(v_road[core] if closed else v_road))
 
     # ---- optional scenery from open map data: pavements change the corridor heights, so it comes first
     scn = None

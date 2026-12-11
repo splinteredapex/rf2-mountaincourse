@@ -39,6 +39,14 @@ elevation:
   drive_fade_m: 200            # distance over which the road rejoins open data beyond the drives
   drive_smooth_m: 8            # smoothing of the logged profile (closed lap); rides and phone logs are noisy below this
   use_road_events: true        # bumps, crests, compressions and jumps from data/road_events.csv (film commentary)
+  # v16r (Chris, v16q: "the road gets very lightly bumpy from Glen Helen onwards"). The road mesh is no rougher there
+  # (vertical g at road speed, RMS per km: 0.20 before 14 km, 0.16 after; heights at 3-12 m wavelengths 2.2 against
+  # 2.4 mm). What starts at Laurel Bank (13.8 km) is the bumpy road surface: physics-only roughness (BumpAmp 12 mm
+  # every 4 m, config/surfaces.yaml) laid over every bumpy_section row, the severity-1 ones from the 2008 circuit
+  # guide ("rippled", "bike moves around") as hard as Ginger Hall to Ramsey (severity 3, both films). Rows milder
+  # than this now keep the plain surface: the first bumpy stretch is the 13th Milestone approach (21.3 km), then
+  # Ginger Hall to Ramsey, May Hill, Waterworks, Whitegates and Creg to Cronk-ny-Mona. 1 = as before.
+  bumpy_surface_min_severity: 2
   # Run 11: bumps felt like speed bumps. Each event is now shaped by speed: no sharper than its peak_g
   # (vertical acceleration in g at the car's speed there; per row in the data files, else by kind:
   # bump 0.5, crest 0.7, jump 1.15, compression 0.8, dip 0.7). build/<section>/road_events_built.csv
