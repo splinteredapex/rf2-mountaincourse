@@ -65,6 +65,13 @@ road:
     unclassified: 5.5
     residential: 5.5
     service: 5.0
+  # 11 Dec (Chris: "reconfig the road width based on the majority"): where two or more onboard films agree
+  # (docs/film-2016-higgins.md, docs/film-2023-2017.md; scale of each film 6-20 %, so estimated). Measured rows
+  # in data/road_width.csv still blend on top. Elsewhere the class width (7.3 m trunk) stays.
+  width_sections:
+    - [60300, 450, 8.5, "Glencrutchery Road, Grandstand to Bray Hill top: 2016 film 8.1-8.4 m, 2023 film 11-12 m (may include pit-side tarmac)"]
+    - [9000, 22500, 6.7, "Greeba to Kirk Michael, open A3: 2023 film median 0.6 m under 7.3; 2016 film 6.3-6.8 m"]
+    - [41000, 56800, 6.6, "Mountain, Ramsey to below the Creg: 2016 film median 6.5 m, 2023 film about 6.7 m of tarmac"]
   width_blend_m: 60
   max_width_sd_m: 0.5          # ignore measured widths (data/road_width.csv) less certain than this
   width_average_m: 120         # measured widths are averaged with neighbours within about this distance

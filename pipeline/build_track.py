@@ -82,6 +82,12 @@ def road_width(st, s_all, cls_all, road):
     # class of the map segment each station lies on (rows hold the class of the segment ending there)
     i = np.searchsorted(s_all, st, side="left").clip(1, len(s_all) - 1)
     w = np.array([float(by.get(c, road["width_m"])) for c in cls_all[i]])
+    # Widths by stretch where the onboard films agree (road.width_sections: [from_m, to_m, width_m, why]); a stretch
+    # may wrap through station 0 (from > to). Stations are taken round the lap.
+    u = np.mod(st, float(s_all[-1]))
+    for a_, b_, w_, *_ in road.get("width_sections") or []:
+        on = ((u >= a_) & (u <= b_)) if a_ <= b_ else ((u >= a_) | (u <= b_))
+        w[on] = float(w_)
     sigma = road.get("width_blend_m", 40.0) / road["station_step_m"] / 2
     return gaussian_filter1d(w, sigma, mode="nearest")
 
