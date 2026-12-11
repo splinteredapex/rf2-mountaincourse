@@ -349,7 +349,7 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         a(f"PitOri=(0.000,{yaw:.3f},0.000)")
         for g in range(GARAGES):
             gs = bs + (g - 1) * 6.0
-            gp, gf, _, gh = beside(gs, box_off(at(gs)[3]))
+            gp, gf, _, gh = beside(gs, box_off(at(gs)[3]) + right * 2.0)   # 2 m beyond the box, inside the strip (review-v16d: GarPos 1 was PitPos)
             a("GarPos=(%d,%.3f,%.3f,%.3f)" % (g, gp[0], at(gs)[0][1] - crossfall * gh, gp[2]))
             a("GarOri=(%d,0.000,%.3f,0.000)" % (g, yaw_of(gf[0], gf[2])))
     a("")
