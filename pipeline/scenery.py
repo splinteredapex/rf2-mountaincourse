@@ -2072,6 +2072,8 @@ class Scenery:
                 half = max(OPENING_M[r["value"]], b - a) / 2
                 for side in ("L", "R") if r["side"] == "B" else (r["side"],):
                     gaps.setdefault(side, []).append(((a + b) / 2 - half, (a + b) / 2 + half, r["value"]))
+        if self.c.get("edge_behind_barriers", True):
+            rows_ = self._behind_barriers(rows_)
         for r in rows_:
             if r["kind"] != "edge" or r["value"] not in SURVEY_EDGE:
                 continue
@@ -2185,6 +2187,45 @@ class Scenery:
         self.stats["survey_open_km"] = {s_: round(v / 1000, 1) for s_, v in opened.items()}
         if self.c.get("gateposts", True):
             self._gateposts(gaps, st0, surface, P, lay)
+
+    def _behind_barriers(self, rows_):
+        """Film rows that saw only race barriers (`barrier_temp`) hide the permanent edge behind them (review-v16k:
+        the bare runs at 5.9, 9.3, 32.5 and 59.9 km). Give each the edge its notes name, else the nearest solid
+        edge row on the same side within 80 m; at low confidence, so any row that saw the edge itself wins.
+        ESTIMATED: the edge behind the barrier is inferred, not seen."""
+        named = ((r"stone wall|dry stone", "stone_wall"), (r"hedge ?bank|hedge on (a )?bank", "hedge_bank"),
+                 (r"hedge", "hedge"), (r"sod bank|grass bank|\bbank\b", "sod_bank"),
+                 (r"rendered|garden wall|(?<!pit-lane )(?<!pit lane )\bwall\b", "rendered_wall"),
+                 (r"(?<!air )(?<!air-)fence", "fence_timber"))
+        solid = [r for r in rows_ if r["kind"] == "edge" and SURVEY_EDGE.get(r["value"])]
+        by_side = {}
+        for r in solid:
+            m_ = (float(r["station_from_m"]) + float(r["station_to_m"])) / 2
+            for sd in ("L", "R") if r["side"] == "B" else (r["side"],):
+                by_side.setdefault(sd, []).append((m_, r))
+        for sd in by_side:
+            by_side[sd].sort(key=lambda t: t[0])
+        out_, n_note, n_near = [], 0, 0
+        for r in rows_:
+            out_.append(r)
+            if r["kind"] != "edge" or r["value"] != "barrier_temp":
+                continue
+            v = next((val for pat, val in named if re.search(pat, r.get("notes", ""), re.I)), None)
+            if v:
+                n_note += 1
+                out_.append({**r, "value": v, "confidence": "low", "setback": r["setback"] or "1"})
+                continue
+            a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
+            for sd in ("L", "R") if r["side"] == "B" else (r["side"],):
+                cand = [(min(abs(m_ - a), abs(m_ - b)), q) for m_, q in by_side.get(sd, [])]
+                cand = [c_ for c_ in cand if c_[0] <= 80.0]
+                if cand:
+                    q = min(cand, key=lambda c_: c_[0])[1]
+                    out_.append({**r, "side": sd, "value": q["value"], "height": q["height"], "setback": q["setback"],
+                                 "confidence": "low", "notes": r.get("notes", "") + " | edge behind barrier from a neighbour"})
+                    n_near += 1
+        self.stats["survey_edge_behind_barrier"] = {"from_notes": n_note, "from_neighbour": n_near}
+        return out_
 
     def _gateposts(self, gaps, st0, surface, P, lay):
         """Gateposts at the ends of a film opening (drive, field gate) cut in a drawn edge, and a five-bar gate
