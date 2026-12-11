@@ -70,6 +70,7 @@ FLAG_WAVERS = list(range(92, 96))
 VEHICLES = {"saloon": (4.6, 1.8, 1.45), "hatch": (4.1, 1.75, 1.48), "estate": (4.8, 1.82, 1.5), "suv": (4.6, 1.88, 1.7),
             "van": (5.2, 2.0, 2.05), "camper": (5.4, 2.0, 2.6), "motorhome": (6.8, 2.3, 3.0)}
 BIKES = {"bike_sport": (2.05, 1.12), "bike_naked": (2.1, 1.1), "bike_adv": (2.3, 1.45), "bike_tourer": (2.4, 1.4)}
+END_SPEC = {"car_end": (1.8, 1.48), "van_end": (2.0, 2.05), "camper_end": (2.3, 3.0)}   # drawn width, height (m)
 END_CELL = {"saloon": "car_end", "hatch": "car_end", "estate": "car_end", "suv": "car_end", "van": "van_end",
             "camper": "camper_end", "motorhome": "camper_end"}
 
@@ -428,7 +429,7 @@ def draw_end(name, rng):
     x, y0, w, h = CELLS[name]
     im, d, S = _canvas(w, h)
     W, Hc = w * S, h * S
-    spec = {"car_end": (1.8, 1.48), "van_end": (2.0, 2.05), "camper_end": (2.3, 3.0)}[name]
+    spec = END_SPEC[name]
     span = max(spec)
     ppm = W / span
     cx = W / 2
@@ -740,10 +741,14 @@ def vehicle(mesh, P, x, y, z, fwd, name, tint):
         mesh.face([P(*q) for q in quad], nrm, [(wu0, wv0), (wu1, wv0), (wu1, wv1), (wu0, wv1)], col)
         n += 2
     endc = END_CELL[name]                             # the back end, drawn: lights, glass, blank plate
-    span = {"car_end": 1.8, "van_end": 2.0, "camper_end": 3.0}[endc]
+    bw, bh = END_SPEC[endc]
+    span = max(bw, bh) * Wd / bw                      # the drawing scaled so its body is the vehicle's width
+    h_tail = max(h for a, h in pts if a >= L - 0.15) + 0.03     # cropped at the body's height at the tail
+    hc_ = min(span, h_tail)                           # (review-v16m: camper end too big, saloon's over the boot)
     eu0, ev0, eu1, ev1 = rect_uv(endc)
+    ev1 = ev0 + (ev1 - ev0) * hc_ / span
     back = c + f * (L / 2 + 0.015)
-    q = [back - s * span / 2, back + s * span / 2, back + s * span / 2 + up * span, back - s * span / 2 + up * span]
+    q = [back - s * span / 2, back + s * span / 2, back + s * span / 2 + up * hc_, back - s * span / 2 + up * hc_]
     mesh.face([P(*p_) for p_ in q], f, [(eu0, ev0), (eu1, ev0), (eu1, ev1), (eu0, ev1)], tint)
     n += 2
     for wa in wheels:                                 # wheels: 6-sided, outer cap shows the drawn wheel
@@ -814,13 +819,26 @@ class Life:
         turn = math.radians(self.c.get("people", {}).get("turn_to_traffic_deg", 35) + rr.uniform(-20, 20))
         # facing f; rotate towards -t (where the cars come from)
         face = f * math.cos(turn) - t * math.sin(turn)
-        right = np.array([face[1], -face[0]])
+        # the viewer's right as seen from the road (looking along -face): card() puts the image's left edge at
+        # base - right, so the picture reads the right way round (review-v16m: the fronts were mirrored)
+        right = np.array([-face[1], face[0]])
         k = int(rr.choice(cells))
         s = rr.uniform(*scale)
-        card(self.mesh("Crowds", x, y), self.d.P, (x, y, z - 0.03), right, 1.0 * s, 2.0 * s, f"p{k}")
-        if front_row and (self.c.get("people") or {}).get("side_card", True):
-            # side view, the figure's front towards `face` (the render shows it facing image-left)
-            card(self.mesh("Crowds", x, y), self.d.P, (x, y, z - 0.03), -face, 1.0 * s, 2.0 * s, f"s{k}")
+        m = self.mesh("Crowds", x, y)
+        card(m, self.d.P, (x, y, z - 0.03), right, 1.0 * s, 2.0 * s, f"p{k}")
+        if front_row and k not in BACKS and (self.c.get("people") or {}).get("side_card", True):
+            # side view, the figure's front towards `face` (the render shows it facing image-left); cropped to the
+            # middle 60 % of the cell so the cross with the front card is small (review-v16m: crossed boards)
+            u0, v0, u1, v1 = rect_uv(f"s{k}")
+            c0, c1 = u0 + (u1 - u0) * 0.2, u0 + (u1 - u0) * 0.8
+            b = np.array([x, y, z - 0.03])
+            r3 = np.array([-face[0], -face[1], 0.0]) * 0.3 * s
+            h3 = np.array([0.0, 0.0, 2.0 * s])
+            pts = [self.d.P(*(b - r3)), self.d.P(*(b + r3)), self.d.P(*(b + r3 + h3)), self.d.P(*(b - r3 + h3))]
+            uv = [(c0, v0), (c1, v0), (c1, v1), (c0, v1)]
+            n3 = np.array([face[1], -face[0], 0.0])
+            m.face(pts, n3, uv, None)
+            m.face(pts, -n3, uv, None)
             self.dbg["side_cards"] = self.dbg.get("side_cards", 0) + 1
         self.people += 1
 
@@ -1189,7 +1207,7 @@ class Life:
             for k in range(int(m.get("per_post", 2))):
                 px, py = x + t[0] * (k * 1.2 - 0.6) - f[0] * 0.3, y + t[1] * (k * 1.2 - 0.6) - f[1] * 0.3
                 pz = float(d.surface(np.array([px]), np.array([py]))[0])
-                self.person(px, py, pz, f, t, MARSHALS)
+                self.person(px, py, pz, f, t, MARSHALS, front_row=True)
         every = int(round(float(m.get("every_m", 320)) / d.step))
         for col in (0, 1):
             off = int(rr.integers(0, every))
@@ -1198,7 +1216,7 @@ class Life:
                     continue
                 x, y, z, t, f = self.pos(j, col, d.boundary(j, col) + 0.8)
                 if self.free(x, y, 0.6):
-                    self.person(x, y, z, f, t, MARSHALS)
+                    self.person(x, y, z, f, t, MARSHALS, front_row=True)
         self.groups.append(("marshals", 0.0, "B", self.people - n0, "rule", "at posts and every ~320 m"))
 
     # .............................................................. everyday life
