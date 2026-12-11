@@ -947,6 +947,17 @@ Workshop description (Steam API, 10 Dec; change notes not yet read):
   road drives, and the low-ground figure may be Copernicus reading short crops as ground (estimated). Revisit if a
   surveyed spot height (OS benchmark, Snaefell summit) disagrees.
 
+## 11 Dec: films against the build (reason for the colour and road-data changes)
+
+Five films logged by Fable (`docs/film-*.md`). Chris: aim for the modern look the films agree on.
+- **Green tarmac, a material cause (seen, `docs/film-2026-explained.md` 3)**: real dry tarmac on the course is neutral
+  to slightly cool grey (drone samples, e.g. Kirk Michael 120,130,128; shade 48,52,53). Every one of our tarmac
+  colours had blue lowest (olive), and `tarmac_shaded` / `tarmac_bshade` had green highest. Changed in
+  `config/materials.yaml` to neutral-cool (e.g. road_asphalt 91,93,96; tarmac_shaded 77,80,84). Lightness unchanged
+  (ours sits in the film's range). This is the reason for touching the road's colour.
+- Grass: Sentinel-2 tints are bluer than the films (blue 68 % of green; films 25-50 %): `tint_mul` 0.8 on blue
+  (moor 0.72). Stone walls darker (100,94,85). Weathered kerb black 52 (was 34).
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.

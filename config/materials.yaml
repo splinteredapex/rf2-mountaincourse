@@ -123,15 +123,18 @@ details:                      # shared fine textures: generator (pipeline/texgen
 
 materials:
   # ---- the race surface (u across the road): wheel tracks, grit at the edges, joint, cracks
-  road_asphalt:    {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: main, tile_m: 512},  colour: [92, 92, 90], reflect: 0.0,  spec: [0.22, 18], vcol: 0.08}
-  tarmac_bumpy:    {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: bumpy, tile_m: 512}, colour: [90, 89, 87], reflect: 0.0,  spec: [0.22, 18], vcol: 0.08}
+  # 11 Dec (docs/film-2026-explained.md 3): real dry tarmac on the course is neutral to slightly cool grey; ours had blue
+  # lowest in every tarmac (olive) and the shaded ones green-highest: the likeliest material cause of the green road.
+  # Grass less blue than Sentinel-2 (tint_mul), walls darker, weathered kerb black dark grey.
+  road_asphalt:    {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: main, tile_m: 512},  colour: [91, 93, 96], reflect: 0.0,  spec: [0.22, 18], vcol: 0.08}
+  tarmac_bumpy:    {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: bumpy, tile_m: 512}, colour: [89, 90, 93], reflect: 0.0,  spec: [0.22, 18], vcol: 0.08}
   tarmac_highgrip: {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: main, tile_m: 512},  colour: [126, 110, 86], reflect: 0.0, spec: [0.12, 10], vcol: 0.08}   # buff high-friction surfacing (shell grip)
-  tarmac_shaded:   {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: shaded, tile_m: 512}, colour: [80, 82, 77], reflect: 0.0, spec: [0.26, 22], vcol: 0.08}
-  tarmac_bshade:   {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: bumpy+shaded, tile_m: 512}, colour: [80, 81, 77], reflect: 0.0, spec: [0.26, 22], vcol: 0.08}   # bumpy and under trees
-  tarmac_rubbered: {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: main, tile_m: 512},  colour: [88, 88, 86], reflect: 0.0, spec: [0.26, 20], vcol: 0.08}   # braking zones (pipeline/road_age.py): the look comes from the RoadAge rubber marks
-  tarmac_worn:     {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: main, tile_m: 512},  colour: [78, 78, 77], reflect: 0.0, spec: [0.34, 30], vcol: 0.08}   # polished by traffic: darker, shinier (slippery_surface rows)
-  road_pitlane:    {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 32, var: 0.05, hue: 0.0}, colour: [98, 98, 97], reflect: 0.04, spec: [0.2, 18]}
-  road_side:       {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 32, var: 0.08, hue: 0.0}, colour: [86, 86, 84], reflect: 0.03, spec: [0.18, 16], vcol: 0.08}
+  tarmac_shaded:   {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: shaded, tile_m: 512}, colour: [77, 80, 84], reflect: 0.0, spec: [0.26, 22], vcol: 0.08}
+  tarmac_bshade:   {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: bumpy+shaded, tile_m: 512}, colour: [77, 79, 83], reflect: 0.0, spec: [0.26, 22], vcol: 0.08}   # bumpy and under trees
+  tarmac_rubbered: {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: main, tile_m: 512},  colour: [86, 87, 90], reflect: 0.0, spec: [0.26, 20], vcol: 0.08}   # braking zones (pipeline/road_age.py): the look comes from the RoadAge rubber marks
+  tarmac_worn:     {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: main, tile_m: 512},  colour: [77, 78, 81], reflect: 0.0, spec: [0.34, 30], vcol: 0.08}   # polished by traffic: darker, shinier (slippery_surface rows)
+  road_pitlane:    {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 32, var: 0.05, hue: 0.0}, colour: [97, 98, 100], reflect: 0.04, spec: [0.2, 18]}
+  road_side:       {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 32, var: 0.08, hue: 0.0}, colour: [85, 86, 89], reflect: 0.03, spec: [0.18, 16], vcol: 0.08}
   carpark:         {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 32, var: 0.1, hue: 0.0}, colour: [88, 88, 86], spec: [0.15, 14]}
   hardstanding:    {shader: two_stage, detail: concrete, macro: {gen: ground, tile_m: 256, var: 0.1, hue: 0.02}, colour: [118, 115, 108], spec: [0.1, 10]}
   pavement:        {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 16, var: 0.06, hue: 0.0}, colour: [104, 103, 100], spec: [0.12, 12], vcol: 0.08}   # Manx footways are mostly tarmac
@@ -139,23 +142,23 @@ materials:
   line_white:      {shader: two_stage, detail: paint, macro: {gen: ground, tile_m: 16, var: 0.08, hue: 0.0}, colour: [196, 196, 190], reflect: 0.04, spec: [0.3, 24]}   # RoadPaint_* (pipeline/markings.py)
   line_yellow:     {shader: two_stage, detail: paint, macro: {gen: ground, tile_m: 16, var: 0.08, hue: 0.0}, colour: [206, 168, 40], reflect: 0.04, spec: [0.3, 24]}
   line_green:      {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 16, var: 0.08, hue: 0.02}, colour: [70, 120, 70], spec: [0.15, 14]}  # coloured cycle-lane surfacing
-  line_black:      {shader: two_stage, detail: paint, macro: {gen: ground, tile_m: 16, var: 0.06, hue: 0.0}, colour: [34, 34, 34], reflect: 0.04, spec: [0.3, 24]}
+  line_black:      {shader: two_stage, detail: paint, macro: {gen: ground, tile_m: 16, var: 0.06, hue: 0.0}, colour: [52, 52, 52], reflect: 0.04, spec: [0.3, 24]}
   line_red:        {shader: two_stage, detail: paint, macro: {gen: ground, tile_m: 16, var: 0.06, hue: 0.0}, colour: [176, 36, 32], reflect: 0.04, spec: [0.3, 24]}   # red-white kerbs (films)
   paint_white:     {shader: two_stage, detail: paint, macro: {gen: ground, tile_m: 16, var: 0.06, hue: 0.0}, colour: [196, 196, 190], reflect: 0.04, spec: [0.3, 24]}
 
   # ---- ground (hue from Sentinel-2, 16 May 2025)
-  grass_verge:     {shader: two_stage, detail: verge,   macro: {gen: ground, tile_m: 256, var: 0.12, hue: 0.06, patches: [1.15, 1.05, 0.8]}, tint: grass, lum: 70, spec: [0.05, 8], vcol: 0.22}
-  grass_terrain:   {shader: two_stage, detail: pasture, macro: {gen: ground, tile_m: 256, var: 0.16, hue: 0.08, patches: [1.1, 1.08, 0.85]}, tint: grass, lum: 72, spec: [0.04, 8], vcol: 0.22}
-  field:           {shader: two_stage, detail: pasture, macro: {gen: ground, tile_m: 256, var: 0.14, hue: 0.06}, tint: field, lum: 72, spec: [0.04, 8], vcol: 0.22}
-  lawn:            {shader: two_stage, detail: lawn,    macro: {gen: ground, tile_m: 32, var: 0.08, hue: 0.04}, tint: grass, lum: 78, spec: [0.05, 8], vcol: 0.22}
-  scrub:           {shader: two_stage, detail: moor,    macro: {gen: ground, tile_m: 256, var: 0.18, hue: 0.1, patches: [0.75, 0.7, 0.75]}, tint: moorland_grass, lum: 74, spec: [0.03, 6], vcol: 0.22}
+  grass_verge:     {shader: two_stage, detail: verge,   macro: {gen: ground, tile_m: 256, var: 0.12, hue: 0.06, patches: [1.15, 1.05, 0.8]}, tint: grass, tint_mul: [1.0, 1.0, 0.8], lum: 70, spec: [0.05, 8], vcol: 0.22}
+  grass_terrain:   {shader: two_stage, detail: pasture, macro: {gen: ground, tile_m: 256, var: 0.16, hue: 0.08, patches: [1.1, 1.08, 0.85]}, tint: grass, tint_mul: [1.0, 1.0, 0.8], lum: 72, spec: [0.04, 8], vcol: 0.22}
+  field:           {shader: two_stage, detail: pasture, macro: {gen: ground, tile_m: 256, var: 0.14, hue: 0.06}, tint: field, tint_mul: [1.0, 1.0, 0.8], lum: 72, spec: [0.04, 8], vcol: 0.22}
+  lawn:            {shader: two_stage, detail: lawn,    macro: {gen: ground, tile_m: 32, var: 0.08, hue: 0.04}, tint: grass, tint_mul: [1.0, 1.0, 0.8], lum: 78, spec: [0.05, 8], vcol: 0.22}
+  scrub:           {shader: two_stage, detail: moor,    macro: {gen: ground, tile_m: 256, var: 0.18, hue: 0.1, patches: [0.75, 0.7, 0.75]}, tint: moorland_grass, tint_mul: [1.02, 1.0, 0.72], lum: 74, spec: [0.03, 6], vcol: 0.22}
   woodland:        {shader: two_stage, detail: forest,  macro: {gen: ground, tile_m: 256, var: 0.15, hue: 0.08}, colour: [60, 66, 44], spec: [0.05, 8], vcol: 0.22}
   sand:            {shader: two_stage, detail: sand,    macro: {gen: ground, tile_m: 32, var: 0.08, hue: 0.02}, colour: [176, 162, 128], spec: [0.05, 8]}
   rock:            {shader: two_stage, detail: rockface, macro: {gen: wall, tile_m: 32}, colour: [108, 104, 97], spec: [0.08, 10], vcol: 0.15}
   water:           {shader: bump, detail: water, colour: [42, 56, 62], reflect: 0.5, spec: [0.8, 60]}
 
   # ---- roadside boundaries
-  stone_wall:      {shader: two_stage, detail: stone, macro: {gen: wall, tile_m: 32}, colour: [112, 108, 100], spec: [0.08, 10], vcol: 0.15}
+  stone_wall:      {shader: two_stage, detail: stone, macro: {gen: wall, tile_m: 32}, colour: [100, 94, 85], spec: [0.08, 10], vcol: 0.15}
   bank:            {shader: two_stage, detail: sod,   macro: {gen: ground, tile_m: 16, var: 0.15, hue: 0.06}, colour: [74, 86, 52], spec: [0.05, 8], vcol: 0.22}
   hedge:           {shader: bump, detail: hedge, colour: [50, 66, 34], spec: [0.08, 8]}
   fence:           {shader: bump, detail: timber, colour: [112, 94, 72], spec: [0.05, 8]}

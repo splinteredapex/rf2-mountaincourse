@@ -129,7 +129,7 @@ def ground_tints():
 def target_colour(spec, tints):
     """Mean sRGB 0..1 the finished surface should have."""
     if spec.get("tint") and spec["tint"] in tints:
-        t = np.array(tints[spec["tint"]])
+        t = np.array(tints[spec["tint"]]) * np.array(spec.get("tint_mul", [1.0, 1.0, 1.0]))   # e.g. less blue than the satellite
         return t * (spec.get("lum", lum(t)) / lum(t)) / 255.0
     return srgb01(spec.get("colour", [128, 128, 128]))
 
