@@ -13,6 +13,10 @@ six kinks smoothed. What changed: `build/lap/CHANGES.md` (copy `out/logs/CHANGES
    the Grandstand.
 2. **Road colour**: at the start line, is the road grey and normally bright (not green, not about three times too
    bright, not wet or dusty all over)? All tarmacs are now neutral-cool.
+   **A/B, sRGB albedo** (review-v16a 2.1 a), only if the road looks pale or chalky: quit, copy
+   `outb\smc_road_asphalt_Albr.dds` over `ModDev\Locations\SnaefellMountain\Assets\MAPs\` (same blocks, header
+   marked sRGB), drive again. Darker and richer = the game reads the format, keep it (v16e writes it by default:
+   `pbr.road.albedo_srgb`). No change = it does not, and the other causes in the review come next.
 3. **Measure**: load time (start to in the car), fps at Quarterbridge, Glen Helen, Ramsey, shadows Medium and Max.
 4. **Feel**: Kerrowmoar (33.0 km) and the run to Windy Corner: no kinks; wider Glencrutchery Road, narrower Mountain.
 5. Tree shade at Glen Helen, Lezayre, Ballaugh; trace free of "AIW DEV- reseting Waypoints for grid and pit".
@@ -31,6 +35,8 @@ sheeted barriers and boards; 16 new painted kerbs.
   fences, gains verge marker posts; bales become blue-sheeted barriers and slow-corner bales plain coloured
   boards (Chris approved); 16 new painted kerbs (approved; the red-white one at Douglas Road Corner draws
   black-white until markings.py has a red kerb); LED screen opposite the Grandstand; flatter terrain coarse.
+- In code for **v16e**: sRGB albedo, AI crest cap 0.85 (straight crests 150 mph, lap estimate 19:11.6), Creg-ny-Baa
+  scaffold stand, black-wrapped round bales (Gooseneck, Sulby Bridge, Mountain Box), mile boards from the line.
 - 11 Dec: Chris decided start line, widths, kinks. v16d built (lap 60,792.5 m, timing line 60,642.5; worst view
   1.07 M triangles, 1,139 objects; textures 214 MB). Red-white kerbs now drawn red. Next build: mile boards count
   from the timing line (d80edfc).
