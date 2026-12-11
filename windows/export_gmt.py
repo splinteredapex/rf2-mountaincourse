@@ -1,7 +1,12 @@
 """OBJ sectors to rFactor 2 GMT meshes, run inside Blender 3.6 with the Studio-397 add-on.
 
     blender --background --factory-startup --python windows/export_gmt.py -- \
-        build/lap out/SnaefellMountain/Assets [--only track_s01]
+        build/lap out/SnaefellMountain/Assets [--only track_s01] [--packed-quads]
+
+--packed-quads (config/track.yaml performance.export.packed_quads): meshes the .scn does not collide
+with keep their quads and go to the add-on with export_packed_quads, 4 points a quad instead of 6
+(tested 11 Dec: 800 triangles 275,088 B -> 198,288 B). Anything with CollTarget=True (road, verges,
+side roads, pit lane, solids) is still triangulated here, so the driving surface is unchanged.
 
 Writes one GMT per OBJ object (named as in the .scn) to <assets>/GMTs. Textures: when
 <build>/textures/materials.json exists (pipeline/textures.py), each material gets the shader it
@@ -36,11 +41,13 @@ MAX_TRIS = 20000
 def args():
     a = sys.argv[sys.argv.index("--") + 1:]
     only = None
+    packed = "--packed-quads" in a
+    a = [x for x in a if x != "--packed-quads"]
     if "--only" in a:
         i = a.index("--only")
         only = a[i + 1].split(",")
         a = a[:i] + a[i + 2:]
-    return os.path.abspath(a[0]), os.path.abspath(a[1]), only
+    return os.path.abspath(a[0]), os.path.abspath(a[1]), only, packed
 
 
 def read_kd(build):
@@ -293,6 +300,17 @@ def set_uv_layers(me, scales):
         me.uv_layers[uv].data.foreach_set("uv", (base * [su, sv]).astype(np.float32).ravel())
 
 
+def collide_meshes(scn):
+    """GMT names (no extension) that some .scn instance collides with (CollTarget=True)."""
+    out = set()
+    if not scn or not os.path.exists(scn):
+        return out
+    for line in open(scn, encoding="utf-8"):
+        if "CollTarget=True" in line and "MeshFile=" in line:
+            out.add(line.split("MeshFile=")[1].split()[0].rsplit(".", 1)[0])
+    return out
+
+
 def lod_out(scn):
     """Instance name -> LODOut from the draft .scn, where it sets one."""
     out, name = {}, None
@@ -307,7 +325,8 @@ def lod_out(scn):
     return out
 
 
-def export_file(obj_path, gmts, tmpl, kd, maps, cache, lods, man=None):
+def export_file(obj_path, gmts, tmpl, kd, maps, cache, lods, man=None, quads=None):
+    """quads: names of meshes to export with packed quads (None: every mesh triangulated)."""
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o, do_unlink=True)
     for me in list(bpy.data.meshes):
@@ -336,11 +355,20 @@ def export_file(obj_path, gmts, tmpl, kd, maps, cache, lods, man=None):
         import bmesh
         bm = bmesh.new()
         bm.from_mesh(me)
-        bmesh.ops.triangulate(bm, faces=bm.faces[:])
+        if quads is not None and name in quads:
+            # Packed quads: only faces the add-on cannot store as one quad (n-gons; concave or
+            # folded quads, whose split the game might choose differently) become triangles.
+            bm.normal_update()
+            odd = [f for f in bm.faces if len(f.verts) > 4 or (len(f.verts) == 4 and not quad_ok(f))]
+            if odd:
+                bmesh.ops.triangulate(bm, faces=odd)
+        else:
+            bmesh.ops.triangulate(bm, faces=bm.faces[:])
         bm.to_mesh(me)
         bm.free()
-        if len(me.polygons) > MAX_TRIS:
-            over.append((name, len(me.polygons)))
+        ntri = sum(len(p.vertices) - 2 for p in me.polygons)
+        if ntri > MAX_TRIS:
+            over.append((name, ntri))
         mnames = [m.name.removeprefix("_obj_").split(".")[0] if m else "default" for m in me.materials] or ["default"]
         mats = [material_for(n_, tmat, kd, maps, cache, man, shaders) for n_ in mnames]
         # Replace slot by slot: materials.clear() would reset every face to material 0, so a
@@ -391,16 +419,51 @@ def export_file(obj_path, gmts, tmpl, kd, maps, cache, lods, man=None):
                 part.data.materials.append(m)
                 part.parent = e
             bpy.data.objects.remove(ob, do_unlink=True)
-    for o in bpy.data.objects:
-        o.select_set(True)
-    bpy.context.view_layer.objects.active = next(o for o in bpy.data.objects if o.type == "EMPTY")
-    r = bpy.ops.export_scene.export_gmt_override(directory=gmts, filename="x.gmt",
-                                                  filepath=os.path.join(gmts, "x.gmt"))
+    # One add-on call per packing mode: export_packed_quads is a setting of the call, and the add-on
+    # writes the selected empties (with their child meshes).
+    r = []
+    empties = [o for o in bpy.data.objects if o.type == "EMPTY"]
+    for packed in (False, True):
+        group = [e for e in empties if (quads is not None and e.name in quads) == packed]
+        if not group:
+            continue
+        for o in bpy.data.objects:
+            o.select_set(o in group or o.parent in group)
+        bpy.context.view_layer.objects.active = group[0]
+        r.append(bpy.ops.export_scene.export_gmt_override(directory=gmts, filename="x.gmt",
+                                                          filepath=os.path.join(gmts, "x.gmt"),
+                                                          export_packed_quads=packed))
     return len(meshes), over, r
 
 
+def quad_ok(f):
+    """A quad the game can draw as one: convex, and its two halves on either diagonal within 2
+    degrees of each other (so the split it picks does not show)."""
+    v = [x.co for x in f.verts]
+    n = f.normal
+    for i in range(4):
+        a, b, c = v[i - 1], v[i], v[(i + 1) % 4]
+        if (b - a).cross(c - b).dot(n) <= 0:
+            return False
+    for i in (0, 1):
+        n1 = (v[i + 1] - v[i]).cross(v[(i + 2) % 4] - v[i])
+        n2 = (v[(i + 2) % 4] - v[i]).cross(v[(i + 3) % 4] - v[i])
+        if n1.length < 1e-12 or n2.length < 1e-12 or n1.angle(n2) > 0.035:
+            return False
+    return True
+
+
+class _NotIn:
+    """`name in quads` for every mesh not in the collision set."""
+    def __init__(self, s):
+        self.s = s
+
+    def __contains__(self, name):
+        return name not in self.s
+
+
 def main():
-    build, assets, only = args()
+    build, assets, only, packed = args()
     gmts, maps = os.path.join(assets, "GMTs"), os.path.join(assets, "MAPs")
     os.makedirs(gmts, exist_ok=True)
     os.makedirs(maps, exist_ok=True)
@@ -421,6 +484,9 @@ def main():
     for root, _, files in os.walk(build):
         scn = scn or next((os.path.join(root, f) for f in files if f.endswith(".scn")), None)
     lods = lod_out(scn)
+    coll = collide_meshes(scn)
+    if packed:
+        print(f"GMT packed quads on: {len(coll)} collision meshes stay triangles")
     man = read_manifest(build, maps)
     cache = {}
     files = sorted(f for f in os.listdir(build) if f.endswith(".obj")
@@ -430,7 +496,8 @@ def main():
     total, all_over = 0, []
     for f in files:
         t = time.time()
-        n, over, r = export_file(os.path.join(build, f), gmts, tmpl, kd, maps, cache, lods, man)
+        quads = _NotIn(coll) if packed else None
+        n, over, r = export_file(os.path.join(build, f), gmts, tmpl, kd, maps, cache, lods, man, quads)
         total += n
         all_over += over
         print(f"GMT {f}: {n} meshes {r} in {time.time() - t:.0f} s", flush=True)

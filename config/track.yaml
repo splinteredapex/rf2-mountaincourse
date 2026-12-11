@@ -155,6 +155,12 @@ performance:
   # worst point of the lap. Guide figures for rFactor 2 at 90 fps and more on a mid-range card;
   # rf2_files.py prints OVER BUDGET when a detail level passes them.
   budget: {triangles: 1500000, objects: 1200}
+  # GMT export (windows/build_mod.py, export_gmt.py). packed_quads - meshes the game does not collide
+  # with keep their quads, 4 points a quad in place of 6 (computed 11 Dec - a test mesh 28 % smaller;
+  # about 87 % of our triangles come from quads, so about 0.7 GB off 2.7 GB of GMTs, estimated).
+  # Collision meshes (road, verges, side roads, pit lane, solids) are triangulated as before. Not yet
+  # seen in the game - check that nothing is missing or folded, then the GMT folder size and cold load.
+  export: {packed_quads: false}
   # Which kinds cast shadows (pipeline/rf2_files.py), as stock: solid = ShadowCaster=(Static, Solid),
   # texture = (Static, Texture) for cut-out foliage, anything missing = none. Up to v14 nothing cast a
   # shadow (review-v14, finding 6). Shadows are the main frame-rate cost: if the rigs fall short, drop

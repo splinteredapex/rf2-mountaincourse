@@ -55,8 +55,11 @@ def main():
         gmts = os.path.join(assets, "GMTs")                 # Run 11: GMTs of earlier builds were left behind and copied on
         if os.path.isdir(gmts):
             shutil.rmtree(gmts)
+        import yaml
+        perf = (yaml.safe_load(open(os.path.join(ROOT, "config", "track.yaml"), encoding="utf-8")) or {}).get("performance") or {}
+        extra = ["--packed-quads"] if (perf.get("export") or {}).get("packed_quads") else []
         run([BLENDER, "--background", "--factory-startup", "--python-exit-code", "1",
-             "--python", os.path.join(ROOT, "windows", "export_gmt.py"), "--", a.build, assets])
+             "--python", os.path.join(ROOT, "windows", "export_gmt.py"), "--", a.build, assets] + extra)
 
     layout_src = os.path.join(a.build, "rf2", VENUE, LAYOUT)
     layout = os.path.join(venue, LAYOUT)
