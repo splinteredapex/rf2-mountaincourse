@@ -219,7 +219,7 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # as a semi, terrace, cottage, bungalow, detached, villa, farmhouse, shop or pub (type from the film row, else the rule);
   # within near_m windows and doors are set back in the wall and the small parts (kind HouseTrim, drawn to 250 m) are added.
   # false = every building as its extruded footprint, as before.
-  house_types: {on: true, reach_m: 60, near_m: 28, min_fill: 0.76}
+  house_types: {on: true, reach_m: 60, near_m: 28, min_fill: 0.6}
   # How far each side road is modelled beyond its mouth, carried on through the map's next pieces (the map splits a
   # road at every junction, so the first piece alone stopped 20-40 m in: 111 of 382 under 30 m in v16i; Chris 11 Dec).
   # Estimated: far enough that the road is seen to go somewhere from the course and in replays.

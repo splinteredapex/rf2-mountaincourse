@@ -58,7 +58,7 @@ HOUSE_KINDS = ("detached", "semi", "terrace", "cottage", "pub", "shop")
 VALUE_TYPE = {"house_semi": "semi", "terrace": "terrace", "bungalow": "bungalow", "cottage": "cottage",
               "farm": "farmhouse", "pub": "pub", "hotel": "pub", "shop": "shop", "cafe": "shop",
               "house_detached": "detached"}
-DEFAULTS = dict(on=True, reach_m=60.0, near_m=28.0, min_fill=0.76)
+DEFAULTS = dict(on=True, reach_m=60.0, near_m=28.0, min_fill=0.6)
 PASTELS = ["render_white", "render_cream", "render_magnolia", "pastel_blue", "pastel_pink", "pastel_yellow",
            "pastel_green", "pebbledash_grey"]
 
@@ -209,6 +209,10 @@ def roof(h, look, wall_look, x0, x1, D, eave, rise, hips=(False, False), verge=(
             h.roof(look, pts, (sg * s, 0, 1))
         elif gables[k]:
             h.wall(wall_look, [(xe, 0, eave), (xe, D, eave), (xe, W, eave + rise)], (sg, 0, 0), tint)
+            if h.near and verge[k] > 0.05:          # barge boards under the verge
+                xv = xe + sg * verge[k]
+                for d_e, d_r in ((-over, W), (D + over, W)):
+                    h.flat(trim, [(xv, d_e, zo - 0.16), (xv, d_r, zr - 0.16), (xv, d_r, zr), (xv, d_e, zo)], (sg, 0, 0))
     if h.near:                                      # fascia board and soffit along the front eave
         h.flat(trim, [(ex0, -over, zo - 0.16), (ex1, -over, zo - 0.16), (ex1, -over, zo + 0.02), (ex0, -over, zo + 0.02)],
                (0, -1, 0))
@@ -481,6 +485,24 @@ def house(h, typ, x0, x1, D, zf, zb, S, sh, looks, rng, opts):
     if ends[1]:
         h.wall(wall, [(x1, 0, zb), (x1, D, zb), (x1, D, eave), (x1, 0, eave)], (1, 0, 0), tint)
     h.wall(wall, [(x0, D, zb), (x1, D, zb), (x1, D, eave), (x0, D, eave)], (0, 1, 0), tint)
+    if opts.get("end_windows") and D >= 5.0:        # a window or two in each end wall: the wall a rider sees first
+        for xe, sg, on in ((x0, -1, ends[0]), (x1, 1, ends[1])):
+            for s_ in range(full):
+                if not on or rng.random() > 0.55:
+                    continue
+                dm, z0 = D * (0.3 if rng.random() < 0.5 else 0.7), zf + s_ * sh + sill_z
+                ww, hh = min(win_w, 0.9), min(win_h, 1.2)
+                if z0 + hh > eave - 0.1:
+                    continue
+                xo = xe + sg * 0.03
+                h.glass(looks["win"], [(xo, dm - sg * ww / 2, z0), (xo, dm + sg * ww / 2, z0), (xo, dm + sg * ww / 2, z0 + hh),
+                                       (xo, dm - sg * ww / 2, z0 + hh)], (sg, 0, 0))
+                if h.near:
+                    h.flat(looks["trim"], [(xo + sg * 0.05, dm - ww / 2 - 0.07, z0 - 0.07), (xo + sg * 0.05, dm + ww / 2 + 0.07, z0 - 0.07),
+                                           (xo + sg * 0.05, dm + ww / 2 + 0.07, z0), (xo + sg * 0.05, dm - ww / 2 - 0.07, z0)], (sg, 0, 0))
+    if h.near and w > 3.0:                          # a black downpipe at one front corner
+        xp = x0 + 0.18 if not opts.get("mirror") else x1 - 0.18
+        h.box("trim_black", xp - 0.04, xp + 0.04, -0.1, -0.02, zb, eave - 0.1, faces="flr")
     hips = opts.get("hips", (False, False))
     if across:
         g = h.turned(x1)
@@ -623,7 +645,8 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
             best = (sc_, a, b, ln, out)
     _, a, b, fl, out = best
     depth = rect.area / fl
-    if not (3.4 <= fl <= 90.0 and 3.5 <= depth <= 15.0):
+    depth = max(poly.area / fl, min(depth, 4.5))    # an L or T plan: the front wall where it is, the depth of its area
+    if not (3.4 <= fl <= 90.0 and 3.5 <= depth <= 18.0):
         stats["odd_size"] = stats.get("odd_size", 0) + 1
         return False
     typ, src = pick_type(st_, row, fl, depth)
@@ -664,6 +687,7 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
     looks["door"] = door_style()
     shape = st_.get("roof_shape", "gabled")
     hipped = shape in ("hipped", "pyramid") or "hipped" in notes
+    ew = dict(end_windows=True)
     if shape in ("flat", "mono"):
         return False                                # a flat-roofed block: as the footprint, as before
     wants_bay = bool(st_.get("bays")) or bool(re.search(r"\bbays?\b|bay window", notes))
@@ -716,6 +740,7 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
             # the storey height carries each house's own eaves height
             house(h, "terrace", i * wu, (i + 1) * wu, depth, zfs[i], zb, S, sh + jit / max(int(S), 1), lk, hr, o_)
     elif typ == "semi":
+        hipped = hipped or "map:roof_shape" not in st_.get("source", "")     # the films' semis are hipped (Crosby, s_07200)
         pairs = max(1, int(round(fl / 14.5)))
         if fl < 9.0:                                # the map has this half on its own
             typ = "semi_half"
@@ -727,7 +752,7 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
                 mirror = float(np.dot(np.array([nb_.x, nb_.y]) - a, t)) < fl / 2     # the door goes to the party side
             lk = dict(looks, win="casement_white")
             house(h, "semi_half", 0.0, fl, depth, zf1, zb, S, sh, lk, hr,
-                  dict(opts, hips=(hipped and not mirror, hipped and mirror), ends=(True, True), mirror=not mirror,
+                  dict(opts, **ew, hips=(hipped and not mirror, hipped and mirror), ends=(True, True), mirror=not mirror,
                        stacks=[0.4 if mirror else fl - 0.4],
                        bays=(min(int(S), 2) if bay_room else 0), bay_roof=True,
                        apron="chimney_brick" if st_["roof"].startswith("tile") else None, win=(1.0, 1.3, 0.9), pitch=35.0))
@@ -744,7 +769,7 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
                 g_ = float(hr.uniform(0.9, 1.0))
                 lk["tint"] = (g_, g_, g_)
                 zf = (ground(xa + wp / 2) + 0.25) if pairs > 1 else zf1
-                kw = dict(bays=(min(int(S), 2) if bay_room else 0), bay_roof=True, win=(1.0, 1.3, 0.9), pitch=35.0,
+                kw = dict(end_windows=True, bays=(min(int(S), 2) if bay_room else 0), bay_roof=True, win=(1.0, 1.3, 0.9), pitch=35.0,
                           apron="chimney_brick" if st_["roof"].startswith("tile") else None, ground=ground(xa + wp / 2))
                 house(h, "semi_half", xa, xa + wp / 2, depth, zf, zb, S, sh, dict(lk, door=door_style()), hr,
                       dict(kw, hips=(hipped, False), ends=(True, False), gables=(True, False), verge=(0.2, 0.0),
@@ -758,14 +783,14 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
         looks["win"] = "casement_white"
         across = fl < 0.72 * depth
         house(h, "bungalow", 0.0, fl, depth, zf1, zb, 1, 2.45, looks, hr,
-              dict(opts, hips=(hipped, hipped), stacks=[fl * 0.3] if hr.random() < 0.6 else [], pitch=27.0, pots=1,
+              dict(opts, **ew, hips=(hipped, hipped), stacks=[fl * 0.3] if hr.random() < 0.6 else [], pitch=27.0, pots=1,
                    dormers=wants_dormer, porch="gabled" if wants_porch and dist > 2.2 else None, ridge_across=across,
                    win=(1.2, 1.25, 0.9), stack_h=0.8))
     elif typ == "cottage":
         looks["win"] = "cottage_white"
         Sc = S if S in (1.0, 1.5, 2.0) else min(S, 2.0)
         house(h, "cottage", 0.0, fl, depth, zf1, zb, Sc, 2.4, looks, hr,
-              dict(opts, stacks=[0.4, fl - 0.4] if fl > 6 else [0.4], pitch=40.0, reveal=0.22, win=(0.8, 1.0, 0.95),
+              dict(opts, **ew, stacks=[0.4, fl - 0.4] if fl > 6 else [0.4], pitch=40.0, reveal=0.22, win=(0.8, 1.0, 0.95),
                    porch="gabled" if wants_porch and dist > 2.2 else None, verge=(0.1, 0.1), pots=1, stack_w=0.8))
     elif typ in ("detached", "farmhouse"):
         out_w = 0.0
@@ -792,13 +817,13 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
         w_ = hx[1] - hx[0]
         across = w_ < 0.72 * depth and typ == "detached"
         house(h, "detached", hx[0], hx[1], depth, zf1, zb, S, sh, looks, hr,
-              dict(opts, hips=(hipped, hipped), stacks=([0.4, w_ - 0.4] if w_ > 8 and not hipped else [w_ - 0.4 if not hipped else w_ / 2]),
+              dict(opts, **ew, hips=(hipped, hipped), stacks=([0.4, w_ - 0.4] if w_ > 8 and not hipped else [w_ - 0.4 if not hipped else w_ / 2]),
                    porch=("gabled" if wants_porch and dist > 2.2 else None), bays=(1 if wants_bay and bay_room else 0),
                    dormers=wants_dormer, ridge_across=across, win=(1.0, 1.35, 0.85), pitch=37.0,
                    surrounds=stone or hr.random() < 0.3))
     elif typ == "villa":
         house(h, "villa", 0.0, fl, depth, zf1, zb, max(S, 2), max(sh, 3.0), looks, hr,
-              dict(opts, hips=(True, True) if fl > depth * 0.9 else (False, False),
+              dict(opts, **ew, hips=(True, True) if fl > depth * 0.9 else (False, False),
                    stacks=[fl * 0.25, fl * 0.75] if fl > 9 else [fl / 2], bays=(1 if bay_room and fl >= 8.5 else 0),
                    porch="flat" if dist > 2.4 else None, win=(1.05, 1.7, 0.75), pitch=33.0, surrounds=True,
                    band="frame_white" if not stone else "sill_stone", stack_w=1.0, pots=3, dormers=wants_dormer))
@@ -810,7 +835,7 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
             sh = 3.4
         looks["win"] = "sash_white"
         res = house(h, typ, 0.0, fl, depth, zf1, zb, S, max(sh, 3.0) if typ == "pub" else sh, looks, hr,
-                    dict(opts, hips=(hipped, hipped), stacks=[0.45, fl - 0.45] if fl > 9 else [0.45], pitch=36.0,
+                    dict(opts, **ew, hips=(hipped, hipped), stacks=[0.45, fl - 0.45] if fl > 9 else [0.45], pitch=36.0,
                          surrounds=typ == "pub", win=(1.05, 1.5, 0.85), stack_w=0.95, pots=3))
         if typ == "pub":
             sign = st_.get("sign_look") or "trim_black"
@@ -842,6 +867,7 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
     sc.house_type_rows.append(dict(station_m=int(where[0]) if where else "", side=where[1] if where else "", type=typ,
                                    houses=units, front_m=round(fl, 1), depth_m=round(depth, 1), storeys=S,
                                    wall=st_["wall"], roof=st_["roof"], edge_m=round(dist, 1), level="near" if near else "mid",
+                                   film_setback=(row or {}).get("setback", ""),
                                    source=src, notes=(row or {}).get("notes", "")[:80]))
     return True
 
