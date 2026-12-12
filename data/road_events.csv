@@ -51,3 +51,4 @@ station_from_m,station_to_m,side,event,severity,amp_m_guess,length_m_guess,ramp,
 59000,59300,B,braking_zone,2,,,,,Signpost Corner,med,2674-2677,"heavy braking, easy to make a mistake"
 59866,60016,B,damp_patch,2,,,,,Governor's Bridge dip,high,997-1003,"PH18: normally wet, damp and green under the trees (Hickman 2018 Senior lap 6 onboard commentary, paraphrased)"
 59900,60200,B,dip,2,0.5,40.0,,,Governor's Bridge,med,2698-2707,tight hairpin; brakes fading by here
+39340,39860,B,fresh_surface,1,,,,,Ramsey Hairpin to Waterworks,med,,SEEN: fresh near-black surfacing with crisp lines from Ramsey Hairpin to Waterworks in the onboard films (docs/reviews/road-surface-v16s.md section 2); extent ESTIMATED from the named corners; A/B colour test approved by Chris 12 Dec; grip unchanged

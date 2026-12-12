@@ -10,3 +10,4 @@ from_m,to_m,year,state,seen_or_estimated,source,note
 22437,23437,2025,patched,seen (extent estimated),"iomtoday via review-v15 4.1 item 9","Kirk Michael village: patch repairs, spring 2025"
 26974,27974,2025,patched,seen (extent estimated),"iomtoday via review-v15 4.1 item 9","Ballaugh: patch repairs, spring 2025"
 37662,38662,2025,patched,seen (extent estimated),"iomtoday via review-v15 4.1 item 9","Ramsey (around Parliament Square): patch repairs, spring 2025"
+39340,39860,2025,fresh,seen (extent estimated),onboard films via docs/reviews/road-surface-v16s.md,"Ramsey Hairpin to Waterworks: fresh near-black surfacing (A/B test, tarmac_fresh)"

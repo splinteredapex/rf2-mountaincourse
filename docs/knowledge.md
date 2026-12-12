@@ -11,10 +11,10 @@ keep it current (add a line when a doc, data file or finding is added).
   own or CC0 art; partner logos only in `private/`; mark seen vs estimated; leave road paint, surface
   and line alone without a reason in the findings).
 - Chris's decisions, with where they are recorded:
-  - Race-day barriers are yellow crowd-control panels, 2.3 x 1.1 m, hooked end to end, only across
-    openings (`pipeline/scenery.py` RACE_DAY/PANEL, 7 Dec). FINAL (Chris, 8 Dec: "Barriers should be
-    yellow"), although the films mostly show red-white (`data/roadside_reference.csv` temp_barrier rows).
-    Do not change them back.
+  - Race-day barriers **follow the films** (Chris, 12 Dec: "Follow the films for barriers"; replaces the 8 Dec
+    "Barriers should be yellow"): each run in the kind and colour the films show (data/raceday_survey.csv,
+    data/roadside_survey.csv: yellow crowd panels 147 rows, red-and-white blocks 41, grey steel panels 9, air fences,
+    bales, sheeting). Yellow panels only where a film shows them or no film covers (rule, estimated).
   - Partner logos approved 8 Dec (`config/hoardings.yaml`); house boards 01-04 and 18 are his artwork.
   - Corner moves from the open-roads film captions approved 8 Dec (`docs/track-settings.md`).
   - Road age **follows the real 2025 road** (10 Dec; replaces the 8 Dec rule "apply realistic age, don't match

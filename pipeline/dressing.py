@@ -928,7 +928,11 @@ class Dressing:
             if re.search(r"advertis|hoarding|sponsor|banner", n):
                 return "boards", None
             return "blocks", "barrier_red_white"
+        # the films decide the colour (Chris, 12 Dec: "Follow the films for barriers"; replaces the 8 Dec "barriers
+        # should be yellow"): grey or galvanised steel where the notes say so, yellow where they say yellow or give none
         if re.search(r"yellow|crowd[- ]control|crowd barrier|pedestrian barrier|steel barrier|metal barrier", n) and "air" not in n:
+            if "yellow" not in n and re.search(r"grey|gray|galvani|silver|steel|metal", n):
+                return "panels", "barrier_grey"
             return "panels", "barrier_yellow"
         if re.search(r"air[- ]?fence|inflat|padded|foam|cushion", n):
             return "air", col
@@ -992,7 +996,7 @@ class Dressing:
                              "sheeted_fence": ("fence", "fence_mesh" if re.search(r"bare|no sheet", n_) else "board_black" if "black" in n_ else
                                                "air_fence_white" if "white" in n_ and "blue" not in n_ else "air_fence_blue"),
                              "boards": ("boards", None), "banner": ("boards", None),
-                             "crowd_barrier_yellow": ("panels", "barrier_yellow"), "crowd_barrier_grey": ("panels", "barrier_yellow"),
+                             "crowd_barrier_yellow": ("panels", "barrier_yellow"), "crowd_barrier_grey": ("panels", "barrier_grey"),
                              "tape": ("tape", None)}[value]
                 rows.append((q + 0.5, a, b, side_, kind, mat, hcl, sbk, notes, src))
         # typed sightings first, either film (race furniture changes from year to year: what the 2025 film shows and
@@ -1066,7 +1070,7 @@ class Dressing:
                             continue
                         d2 = dd[sub]
                         if kind == "panels":
-                            sc._panels(self.lay, d2, "barrier_yellow", self.surface, self.P)
+                            sc._panels(self.lay, d2, mat or "barrier_yellow", self.surface, self.P)   # the colour the films show (Chris 12 Dec)
                         elif kind == "tape":
                             sf.tape_fence(self.lay, d2, self.surface(d2[:, 0], d2[:, 1]), self.P)
                             sc.__dict__.setdefault("edge_log", []).append((d2, 1.0, 0.05, "tape", "RaceDay", 0.0))

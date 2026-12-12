@@ -44,7 +44,20 @@ DEFAULTS = dict(
     seal_round_patch=0.7, seal_m=0.09, joint_per_km=1.2, joint_len_m=[30, 220], cracks_per_km=6, crack_len_m=[2.5, 12],
     rubber_min_drop_kph=30, rubber_cars=2, rubber_tyre_m=0.24, rubber_track_m=1.55, rubber_outside_m=1.3,
     rubber_start=0.2, rubber_end=0.92, rubbered_surface=True, rubber_stride=3,
+    # to the films (Chris, 12 Dec, approving docs/reviews/road-surface-v16s.md items 3-5); None = the old rules
+    seal_zones_m=None, patches_per_km_rural_dated=None, cracks_per_km_dated=None, gullies_rural=True,
+    no_covers_m=None, rubber_film_m=None, rubber_film_reach_m=[150, 60],
 )
+
+
+def film_zone_ok(st_a, st_b, cfg):
+    """A braking zone from station st_a to st_b is kept where `rubber_film_m` lists a film-seen stretch that it
+    meets (reach_m before / after the zone); every zone is kept when no list is given."""
+    zs = cfg.get("rubber_film_m")
+    if not zs:
+        return True
+    ra, rb = cfg.get("rubber_film_reach_m") or [150, 60]
+    return any(st_a - ra <= b and st_b + rb >= a for a, b, *_ in zs)
 
 
 def braking_zones(v, step, min_drop_kph=30.0):
@@ -65,12 +78,14 @@ def braking_zones(v, step, min_drop_kph=30.0):
     return zones
 
 
-def rubbered_mask(v, step, cfg=None):
+def rubbered_mask(v, step, cfg=None, st=None):
     c = {**DEFAULTS, **(cfg or {})}
     m = np.zeros(len(v), bool)
     if not c["enabled"] or not c["rubbered_surface"]:
         return m
     for a, b, _ in braking_zones(v, step, c["rubber_min_drop_kph"]):
+        if st is not None and not film_zone_ok(float(st[a]), float(st[min(b, len(st) - 1)]), c):
+            continue                       # the grip follows the marks: only where a film shows rubber
         L = b - a
         m[int(a + L * c["rubber_start"]):int(a + L * c["rubber_end"]) + 1] = True
     return m
@@ -85,6 +100,17 @@ class RoadAge(Paint):
         self.rng_d = np.random.default_rng(int(self.a["seed"]) + 7919)   # dated stretches only: the rest stays as before
         self.items = []
         self.state, self.w_patch, self.w_seal = self.dated()
+        sm = getattr(self.sc, "s_map", None)                  # data stations (the films' and the config's)
+        st = np.asarray(self.sc.st if sm is None or len(sm) != self.n else sm, float)
+        self.dst = st
+        self.seal_ok = self.village().any(axis=1).copy()      # seals: villages, plus the listed stretches
+        for a_, b_, *_ in self.a.get("seal_zones_m") or []:
+            self.seal_ok |= (st >= a_) & (st <= b_)
+        if not self.a.get("seal_zones_m"):
+            self.seal_ok[:] = True                             # no list: the old rule, seals anywhere
+        self.covers_off = np.zeros(self.n, bool)               # no covers or gullies off the kerbed road here
+        for a_, b_, *_ in self.a.get("no_covers_m") or []:
+            self.covers_off |= (st >= a_) & (st <= b_)
 
     def dated(self):
         """Per road row: the 2025 state from data/road_resurfaced.csv (road_age.resurfaced), and weights on
@@ -204,7 +230,7 @@ class RoadAge(Paint):
     def covers(self):
         a, L = self.a, self.a["lift_m"]["cover"]
         vil = self.village().any(axis=1)
-        rows = self.spaced(vil, a["covers_village_m"]) + self.spaced(~vil, a["covers_rural_m"])
+        rows = self.spaced(vil, a["covers_village_m"]) + self.spaced(~vil & ~self.covers_off, a["covers_rural_m"])
         for f in rows:
             h = self.half(f)
             o = self.rng.choice([-1, 1]) * self.rng.uniform(0.6, max(h - 1.0, 0.8))
@@ -229,7 +255,8 @@ class RoadAge(Paint):
         n = 0
         for side in (0, 1):                     # 0 left, 1 right
             rows = self.spaced(vil[:, side] & ~jn[:, side], a["gullies_village_m"])
-            rows += [f for f in self.spaced(~vil[:, side] & ~jn[:, side], a["gullies_rural_m"]) if self.rng.random() < 0.5]   # one side in the country
+            rural = [f for f in self.spaced(~vil[:, side] & ~jn[:, side] & ~self.covers_off, a["gullies_rural_m"]) if self.rng.random() < 0.5]   # one side in the country
+            rows += rural if a.get("gullies_rural", True) else []      # no kerb to drain into: none (films, review road-surface-v16s)
             for f in rows:
                 h = self.half(f)
                 sgn = 1 if side == 0 else -1
@@ -248,7 +275,8 @@ class RoadAge(Paint):
         rows = list(rng.choice(np.nonzero(vil)[0], n_v)) if vil.any() else []
         rows += list(rng.choice(np.nonzero(~vil)[0], n_r)) if (~vil).any() else []
         n = sum(self.patch(f, rng, True) for f in rows)     # the rule's patches, the same stream as before v16b
-        per_row = np.where(vil, a["patches_per_km_village"], a["patches_per_km_rural"]) * self.step / 1000
+        rur_d = a["patches_per_km_rural_dated"] if a.get("patches_per_km_rural_dated") is not None else a["patches_per_km_rural"]
+        per_row = np.where(vil, a["patches_per_km_village"], rur_d) * self.step / 1000
         n += sum(self.patch(f, self.rng_d, False) for f in self.extra(self.w_patch, per_row))
         return n
 
@@ -290,13 +318,16 @@ class RoadAge(Paint):
         km = self.n * self.step / 1000
         n = 0                                     # draw order as before v16b, so the undated road is unchanged
         for _ in range(rng.poisson(a["joint_per_km"] * km)):
-            n += self.joint(rng.uniform(0, self.n - 1), rng, True)
+            f = rng.uniform(0, self.n - 1)
+            n += self.joint(f, rng, True) if self.seal_ok[int(f)] else 0
         for _ in range(rng.poisson(a["cracks_per_km"] * km)):
-            n += self.crack(rng.uniform(0, self.n - 1), rng, True)
+            f = rng.uniform(0, self.n - 1)
+            n += self.crack(f, rng, True) if self.seal_ok[int(f)] else 0
+        crk_d = a["cracks_per_km_dated"] if a.get("cracks_per_km_dated") is not None else a["cracks_per_km"]
         n += sum(self.joint(float(f) + self.rng_d.random(), self.rng_d, False)
                  for f in self.extra(self.w_seal, np.full(self.n, a["joint_per_km"] * self.step / 1000)))
         n += sum(self.crack(float(f) + self.rng_d.random(), self.rng_d, False)
-                 for f in self.extra(self.w_seal, np.full(self.n, a["cracks_per_km"] * self.step / 1000)))
+                 for f in self.extra(self.w_seal, np.full(self.n, crk_d * self.step / 1000)))
         return n
 
     def joint(self, f, rng, ruled):
@@ -336,6 +367,8 @@ class RoadAge(Paint):
         L = a["lift_m"]["rubber"]
         zones = braking_zones(v, self.step, a["rubber_min_drop_kph"])
         tyre, track = a["rubber_tyre_m"], a["rubber_track_m"]
+        st = self.dst
+        zones = [z for z in zones if film_zone_ok(float(st[z[0]]), float(st[min(z[1], self.n - 1)]), a)]
         for z0, z1, drop in zones:
             Lz = z1 - z0
             apex_turn = float(np.sign(self.curv[min(z1, self.n - 1)]) or 1.0)   # + = left-hander

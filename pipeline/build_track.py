@@ -138,7 +138,8 @@ def measured_width(st, width, road, path: Path, to_new=None, period=None):
 EVENT_SIGN = {"bump": 1.0, "crest": 1.0, "blind_crest": 1.0, "jump": 1.0, "compression": -1.0, "dip": -1.0}
 EVENT_SURFACE = {"bumpy_section": "tarmac_bumpy", "high_grip_surface": "tarmac_highgrip",
                  "damp_patch": "tarmac_shaded",        # "normally damp under the trees"
-                 "slippery_surface": "tarmac_worn"}    # polished by everyday traffic (2008 circuit guide)
+                 "slippery_surface": "tarmac_worn",    # polished by everyday traffic (2008 circuit guide)
+                 "fresh_surface": "tarmac_fresh"}      # film-seen recent resurfacing (review road-surface-v16s item 6)
 
 
 EVENT_PEAK_G = {"bump": 0.5, "crest": 0.7, "blind_crest": 0.7, "jump": 1.15, "compression": 0.8, "dip": 0.7}
@@ -737,7 +738,7 @@ def build(section_name: str, config=None, profile_only=False):
     age_cfg = track.get("road_age") or {}
     if age_cfg.get("enabled", True):
         import road_age
-        rub = road_age.rubbered_mask(v_road, road["station_step_m"], age_cfg) & (road_surface == "")
+        rub = road_age.rubbered_mask(v_road, road["station_step_m"], age_cfg, s_map) & (road_surface == "")
         road_surface[rub] = "tarmac_rubbered"
 
     # Curvature check: the corridor ribbon folds over itself inside bends tighter than its width.

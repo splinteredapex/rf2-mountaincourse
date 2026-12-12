@@ -323,7 +323,7 @@ road_age:
   gullies_village_m: [25, 45]      # kerb-side drain grates, both sides, through built-up stretches
   gullies_rural_m: [90, 180]       # in the country (half of them, so mostly one side)
   patches_per_km_village: 7        # saw-cut repairs in darker tarmac
-  patches_per_km_rural: 3
+  patches_per_km_rural: 0.5        # was 3: films show plain tarmac in the country (road-surface-v16s item 3)
   trench_share: 0.2                # of patches: long utility trenches near one edge
   cross_share: 0.12                # ... trenches across a lane
   old_share: 0.5                   # ... older repairs, barely darker than the road
@@ -337,6 +337,21 @@ road_age:
   rubber_start: 0.2                # marks run from this share of the braking distance ...
   rubber_end: 0.92                 # ... to this share (the turn-in)
   rubbered_surface: true           # braking zones on plain road use tarmac_rubbered (config/surfaces.yaml)
+  # To the films (Chris, 12 Dec: "Approve the cuts", docs/reviews/road-surface-v16s.md items 3-5). The films show
+  # seals, joints and patches in villages and on Glencrutchery Road, plain tarmac elsewhere (Bray Hill 830, Glen Helen
+  # 15,300, Kirk Michael, Ballaugh frames); rubber only at slow corners (2023/2026 films: Quarterbridge, Union Mills,
+  # Sulby Bridge, Cruickshank's); no kerbs to drain into on the open Mountain (frames at the Verandah, Guthrie's,
+  # the Bungalow show no covers). Stretch ends ESTIMATED.
+  seal_zones_m: [[59950, 60800, "Glencrutchery Road to the line"], [0, 380, "Glencrutchery Road to St Ninian's"]]
+  cracks_per_km_dated: 1.5         # crack seals on the dated worn / patched stretches (33rd to Kate's: the weight there)
+  patches_per_km_rural_dated: 3    # the worn / patched stretches keep their repairs
+  gullies_rural: false             # kerb-side gullies only where there is a kerb (villages)
+  no_covers_m: [[41000, 55400, "open Mountain: verge and ditch drainage"]]
+  rubber_film_m:                   # braking rubber (marks and the rubbered grip) only where a film shows it
+    - [1700, 1970, "Quarterbridge (F26 f_0021, f_0160)"]
+    - [3900, 4060, "Union Mills (F26 f_0068)"]
+    - [31900, 32090, "Sulby Bridge (F26 f_0467)"]
+    - [38600, 38800, "Cruickshank's (F26 f_0132)"]
 
 start_lights:
   # A gantry over the road just past the start line, with one lamp per starting light
