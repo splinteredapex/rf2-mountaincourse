@@ -235,6 +235,13 @@ materials:                     # preview colours only; real materials are set in
   tarmac_worn:     [0.22, 0.22, 0.23]
   tarmac_fresh:    [0.16, 0.16, 0.17]   # recent resurfacing (A/B, Hairpin to Waterworks)
   tarmac_rubbered: [0.23, 0.23, 0.23]   # braking zones (pipeline/road_age.py)
+  road_asphalt_patched:    [0.25, 0.25, 0.27]   # wear layer: village twins (config/track.yaml wear_layer)
+  tarmac_bumpy_patched:    [0.27, 0.26, 0.26]
+  tarmac_highgrip_patched: [0.33, 0.30, 0.28]
+  tarmac_shaded_patched:   [0.21, 0.22, 0.23]
+  tarmac_bshade_patched:   [0.23, 0.23, 0.23]
+  tarmac_worn_patched:     [0.22, 0.22, 0.23]
+  tarmac_rubbered_patched: [0.23, 0.23, 0.23]
   grass_verge:   [0.25, 0.45, 0.20]
   grass_terrain: [0.22, 0.38, 0.18]
   gate:          [0.90, 0.10, 0.10]

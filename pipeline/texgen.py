@@ -554,9 +554,20 @@ def macro_road(shape, size_m, rng, kind="main"):
     longitudinal joint near the centre; occasional cracks; patches on bumpy roads.
     kind "fresh" (recent resurfacing, tarmac_fresh: the films' Hairpin to Waterworks run is one even near-black
     surface, review-v16t 4.1): faint wheel tracks and edge grime only; no joints, cracks, oil, resurfacing runs
-    or overbands. The other kinds draw exactly as before."""
+    or overbands.
+    Wear layer (Chris, 12 Dec: approved wear-layer proposal; review-v16t 4.2):
+    kind "plain" (country and the open Mountain): wheel tracks, edge grime and the ragged margin only; no
+        resurfacing runs, transverse joints, centre joint, cracks, oil or repairs. The films show plain road there
+        (Cronk y Voddy 16,800 sheet 05, Bray Hill 830, Glen Helen 15,300, the Verandah, the Bungalow).
+    kind "patched" (villages and Glencrutchery Road, where the films show repairs and sealing; F23 and F17 notes):
+        plain wear plus rectangular repairs, bitumen crack sealing and a sealed centre joint on some runs. Still no
+        tone runs or transverse joints: a resurfacing joint is drawn only where a film shows a run ending (the
+        RoadAge joint_seal_across items at the ends of tarmac_fresh).
+    "+shaded" adds moss and leaves at the edges to any kind; "+bumpy" alone keeps the old look (runs and repairs).
+    "main" and "bumpy" without "plain" or "patched" draw exactly as before."""
     h, w = shape
-    fresh = "fresh" in set((kind or "").split("+"))
+    flags = set((kind or "").split("+"))
+    fresh = "fresh" in flags
     W, H = size_m
     u = (np.arange(w) + 0.5) / w
     v = (np.arange(h) + 0.5) / h
@@ -578,6 +589,8 @@ def macro_road(shape, size_m, rng, kind="main"):
     lum = np.where(edge < 0.015 + 0.01 * rag, lum * 0.82, lum)
     if fresh:
         return np.repeat(lum[..., None], 3, axis=-1), np.clip(rough, 0.05, 1)
+    if flags & {"plain", "patched"}:
+        return _road_wear(lum, rough, flags, U, u, edge, grime, (W, H), rng)
     # longitudinal joint just off centre and thin cracks
     # (Run 12 stills: one dark crack down the centre on almost every stretch, the same each time, because
     # this tile repeats every 512 m. Now the joint shows only on some resurfacing runs, at a slightly
@@ -640,6 +653,52 @@ def macro_road(shape, size_m, rng, kind="main"):
         tint = tint + leaves[..., None] * np.array([0.10, 0.02, -0.08])
     rgb = lum[..., None] * (1 + tint)
     return rgb, np.clip(rough, 0.05, 1)
+
+
+def _road_wear(lum, rough, flags, U, u, edge, grime, size_m, rng):
+    """The wear layer's plain and patched kinds (see macro_road): `lum`/`rough` already carry the wheel tracks,
+    edge grime and ragged margin."""
+    W, H = size_m
+    shape = lum.shape
+    h = shape[0]
+    vv = (np.arange(h) + 0.5) / h
+    tint = np.zeros(shape + (3,))
+    if "patched" in flags:
+        # a sealed centre joint on some runs (Crosby, Milntown: F26 f_0059, f_0104), the seal a little shiny
+        runs = np.sort(rng.uniform(0, 1, max(2, int(H / 90))))
+        rseg = np.searchsorted(runs, vv) % len(runs)
+        show = (rng.random(len(runs)) < 0.4)[rseg]
+        shift = rng.uniform(-0.03, 0.03, len(runs))[rseg]
+        joint = show[:, None] & (np.abs(U - 0.5 - shift[:, None]
+                                        - 0.004 * noise((h, 1), (1, H), rng, f_lo=0.5, beta=2)[:, 0][:, None]) < 0.003)
+        lum = np.where(joint, lum * 0.8, lum)
+        rough = np.where(joint, 0.4, rough)
+        # rectangular repairs, newer (darker) and older (near the road's tone), sharp-edged: about 50 per km
+        # (ESTIMATED from "more patches in Kirk Michael, Ramsey and Glencrutchery Road", F17), most in the lanes
+        for _ in range(int(H / 20)):
+            u0 = rng.uniform(0.05, 0.75)
+            uw = rng.uniform(0.12, 0.4)
+            v0 = rng.uniform(0, 1)
+            vl = rng.uniform(1.0, 5.0) / H
+            inv = ((vv - v0) % 1) < vl
+            inu = (u >= u0) & (u <= min(u0 + uw, 0.98))
+            m = inv[:, None] & inu[None, :]
+            f = rng.uniform(0.84, 0.97)
+            lum = np.where(m, lum * f, lum)
+            rough = np.where(m, rough * 0.88, rough)
+        # bitumen crack sealing: dark squiggles, rarer and less black than the old bumpy kind
+        seal = (np.abs(noise(shape, (W, H), rng, f_lo=0.3, f_hi=3, beta=2.3)) < 0.02) & \
+               (noise(shape, (W, H), rng, f_lo=0.1, f_hi=1, beta=2) > 0.6)
+        seal = blur(seal.astype(float), 1.0) > 0.25
+        lum = np.where(seal, lum * 0.6, lum)
+        rough = np.where(seal, 0.35, rough)
+    if "shaded" in flags:
+        moss = np.clip((noise(shape, (W, H), rng, f_lo=0.5, f_hi=8, beta=2) + 0.5) * grime * 1.5, 0, 1)
+        tint = tint + moss[..., None] * (np.array([-0.03, 0.02, -0.035]))
+        lum *= 1 - 0.08 * np.exp(-(edge / 0.15) ** 2)
+        leaves = (noise(shape, (W, H), rng, f_lo=10, f_hi=40, beta=1) > 1.9) & (edge < 0.2)
+        tint = tint + leaves[..., None] * np.array([0.10, 0.02, -0.08])
+    return lum[..., None] * (1 + tint), np.clip(rough, 0.05, 1)
 
 
 def macro_wall(shape, size_m, rng, streak=0.06, var=0.08, hue=0.03):

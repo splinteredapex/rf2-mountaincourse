@@ -72,7 +72,9 @@ settings:
 pbr:
   enabled: true
   road:
-    materials: [road_asphalt, tarmac_bumpy, tarmac_shaded, tarmac_bshade, tarmac_rubbered, tarmac_worn, tarmac_highgrip, tarmac_fresh]   # the whole road on one shader (review-v16e 6; 1 GB budget, Chris 11 Dec)
+    materials: [road_asphalt, tarmac_bumpy, tarmac_shaded, tarmac_bshade, tarmac_rubbered, tarmac_worn, tarmac_highgrip, tarmac_fresh,
+                road_asphalt_patched, tarmac_bumpy_patched, tarmac_shaded_patched, tarmac_bshade_patched, tarmac_rubbered_patched,
+                tarmac_worn_patched, tarmac_highgrip_patched]   # the whole road on one shader (review-v16e 6; 1 GB budget, Chris 11 Dec)
     # switched on; every slot still names a file. Still off: details, groove, marble, wet.
     # overlay (v16r, Chris 11 Dec: "the tarmac grain repeats very quickly"; run-v16q-captures: "one even tarmac, no
     # patches, joins or wheel tracks"): the 512 m wear macro (wheel tracks, resurfacing runs and joints, repairs,
@@ -194,14 +196,27 @@ materials:
   # 11 Dec (docs/film-2026-explained.md 3): real dry tarmac on the course is neutral to slightly cool grey; ours had blue
   # lowest in every tarmac (olive) and the shaded ones green-highest: the likeliest material cause of the green road.
   # Grass less blue than Sentinel-2 (tint_mul), walls darker, weathered kerb black dark grey.
-  road_asphalt:    {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: main, tile_m: 512},  colour: [91, 93, 96], reflect: 0.0,  spec: [0.22, 18], vcol: 0.08}
+  road_asphalt:    {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: plain, tile_m: 512},  colour: [91, 93, 96], reflect: 0.0,  spec: [0.22, 18], vcol: 0.08}
   tarmac_fresh:    {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: fresh, tile_m: 512},  colour: [64, 66, 69], reflect: 0.0,  spec: [0.24, 20], vcol: 0.08}   # recent resurfacing, near-black (films: Hairpin to Waterworks; drone fresh Gooseneck 96,104,107 vs old 152-166); A/B test, Chris 12 Dec (road-surface-v16s item 6); tone ESTIMATED
-  tarmac_bumpy:    {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: bumpy, tile_m: 512}, colour: [89, 90, 93], reflect: 0.0,  spec: [0.22, 18], vcol: 0.08}
-  tarmac_highgrip: {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: main, tile_m: 512},  colour: [96, 97, 98], reflect: 0.0, spec: [0.12, 10], vcol: 0.08}   # grey: no film shows a buff strip (review-v16g); grip unchanged
-  tarmac_shaded:   {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: shaded, tile_m: 512}, colour: [84, 86, 90], reflect: 0.0, spec: [0.26, 22], vcol: 0.08}   # lifted halfway to road_asphalt: trees now cast real shadows on it (review-v16g, shade counted twice)
-  tarmac_bshade:   {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: bumpy+shaded, tile_m: 512}, colour: [83, 85, 88], reflect: 0.0, spec: [0.26, 22], vcol: 0.08}   # lifted halfway to tarmac_bumpy, as tarmac_shaded
-  tarmac_rubbered: {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: main, tile_m: 512},  colour: [86, 87, 90], reflect: 0.0, spec: [0.26, 20], vcol: 0.08}   # braking zones (pipeline/road_age.py): the look comes from the RoadAge rubber marks
-  tarmac_worn:     {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: main, tile_m: 512},  colour: [77, 78, 81], reflect: 0.0, spec: [0.34, 30], vcol: 0.08}   # polished by traffic: darker, shinier (slippery_surface rows)
+  tarmac_bumpy:    {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: plain, tile_m: 512}, colour: [89, 90, 93], reflect: 0.0,  spec: [0.22, 18], vcol: 0.08}
+  tarmac_highgrip: {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: plain, tile_m: 512},  colour: [96, 97, 98], reflect: 0.0, spec: [0.12, 10], vcol: 0.08}   # grey: no film shows a buff strip (review-v16g); grip unchanged
+  tarmac_shaded:   {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: plain+shaded, tile_m: 512}, colour: [84, 86, 90], reflect: 0.0, spec: [0.26, 22], vcol: 0.08}   # lifted halfway to road_asphalt: trees now cast real shadows on it (review-v16g, shade counted twice)
+  tarmac_bshade:   {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: plain+shaded, tile_m: 512}, colour: [83, 85, 88], reflect: 0.0, spec: [0.26, 22], vcol: 0.08}   # lifted halfway to tarmac_bumpy, as tarmac_shaded
+  tarmac_rubbered: {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: plain, tile_m: 512},  colour: [86, 87, 90], reflect: 0.0, spec: [0.26, 20], vcol: 0.08}   # braking zones (pipeline/road_age.py): the look comes from the RoadAge rubber marks
+  tarmac_worn:     {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: plain, tile_m: 512},  colour: [77, 78, 81], reflect: 0.0, spec: [0.34, 30], vcol: 0.08}   # polished by traffic: darker, shinier (slippery_surface rows)
+  # Wear layer (Chris, 12 Dec: approved wear-layer proposal; review-v16t 4.2): the tarmacs above draw PLAIN wear (wheel
+  # tracks, edge grime; no resurfacing runs, transverse joints, cracks or repairs: the films show plain road in the
+  # country and on the Mountain, e.g. Cronk y Voddy 16,800 sheet 05). The *_patched twins below are the same surfaces
+  # with repairs, crack sealing and a sealed centre joint, laid only in the patched zones (config/track.yaml
+  # wear_layer: villages, Glencrutchery Road, dated patched stretches). Each shares its twin's maps (maps_of) and
+  # differs only in the 512 m overlay; colour, grain and spec must match the twin's. Grip: the twin's surface group.
+  road_asphalt_patched:    {maps_of: road_asphalt,    shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: patched, tile_m: 512}, colour: [91, 93, 96], reflect: 0.0, spec: [0.22, 18], vcol: 0.08}
+  tarmac_bumpy_patched:    {maps_of: tarmac_bumpy,    shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: patched, tile_m: 512}, colour: [89, 90, 93], reflect: 0.0, spec: [0.22, 18], vcol: 0.08}
+  tarmac_highgrip_patched: {maps_of: tarmac_highgrip, shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: patched, tile_m: 512}, colour: [96, 97, 98], reflect: 0.0, spec: [0.12, 10], vcol: 0.08}
+  tarmac_shaded_patched:   {maps_of: tarmac_shaded,   shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: patched+shaded, tile_m: 512}, colour: [84, 86, 90], reflect: 0.0, spec: [0.26, 22], vcol: 0.08}
+  tarmac_bshade_patched:   {maps_of: tarmac_bshade,   shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: patched+shaded, tile_m: 512}, colour: [83, 85, 88], reflect: 0.0, spec: [0.26, 22], vcol: 0.08}
+  tarmac_rubbered_patched: {maps_of: tarmac_rubbered, shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: patched, tile_m: 512}, colour: [86, 87, 90], reflect: 0.0, spec: [0.26, 20], vcol: 0.08}
+  tarmac_worn_patched:     {maps_of: tarmac_worn,     shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: patched, tile_m: 512}, colour: [77, 78, 81], reflect: 0.0, spec: [0.34, 30], vcol: 0.08}
   road_pitlane:    {shader: two_stage, detail: concrete, macro: {gen: ground, tile_m: 32, var: 0.05, hue: 0.0}, colour: [142, 142, 137], reflect: 0.03, spec: [0.12, 12]}   # pale concrete slabs, lighter than the road (SEEN: film 2023 1266.0-1268.0 s; photographs 2013, 2015); was tarmac grey 97, 98, 100. Grip unchanged (config/surfaces.yaml road_pit)
   road_side:       {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 32, var: 0.08, hue: 0.0}, colour: [85, 86, 89], reflect: 0.03, spec: [0.18, 16], vcol: 0.08}
   carpark:         {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 32, var: 0.1, hue: 0.0}, colour: [88, 88, 86], spec: [0.15, 14]}

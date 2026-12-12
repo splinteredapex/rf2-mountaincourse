@@ -640,6 +640,44 @@ def track_settings(root: Path) -> dict:
     return yaml.safe_load(path.read_text()) if path.exists() else {}
 
 
+def wear_zone(s_map, step, scn, track, root: Path):
+    """True per station where the road wears the PATCHED overlay (config/track.yaml wear_layer; Chris, 12 Dec:
+    approved wear-layer proposal): built-up stretches, road_age.seal_zones_m and the dated stretches of
+    data/road_resurfaced.csv in wear_layer.states. Elsewhere the road wears the plain overlay."""
+    from scipy.ndimage import binary_closing, binary_dilation, binary_opening
+    c = track.get("wear_layer") or {}
+    s_map = np.asarray(s_map, float)
+    z = np.zeros(len(s_map), bool)
+    if not c.get("enabled", False):
+        return z
+    if c.get("villages", True) and scn is not None and getattr(scn, "pav_area", None) is not None \
+            and len(scn.pav_area) == len(z):
+        vil = np.asarray(scn.pav_area).any(axis=1)
+        forms = set(c.get("built_forms") or [])
+        sty = root / "data/scenery_style.csv"
+        if forms and sty.exists():                       # only inside the stretches the film calls built-up
+            inside = np.zeros(len(z), bool)
+            for r in csv.DictReader(sty.open(encoding="utf-8")):
+                if (r.get("built_form") or "").strip() in forms:
+                    inside |= (s_map >= float(r["station_from_m"])) & (s_map < float(r["station_to_m"]))
+            vil &= inside
+        z |= vil
+    if c.get("seal_zones", True):
+        for a_, b_, *_ in (track.get("road_age") or {}).get("seal_zones_m") or []:
+            z |= (s_map >= a_) & (s_map <= b_)
+    states = set(c.get("states") or [])
+    path = root / "data/road_resurfaced.csv"
+    if states and path.exists():
+        for r in csv.DictReader(path.open(encoding="utf-8")):
+            if r.get("state") in states:
+                z |= (s_map >= float(r["from_m"])) & (s_map <= float(r["to_m"]))
+    n_ = max(1, int(round(float(c.get("pad_m", 0)) / step)))
+    m_ = max(1, int(round(float(c.get("min_run_m", 0)) / step)))
+    z = binary_closing(z, np.ones(2 * n_ + 1)) | z
+    z = binary_opening(z, np.ones(m_))
+    return binary_dilation(z, np.ones(2 * n_ + 1))
+
+
 def shaded_road(pe, pn, le, ln, half, step, canopy: Path, c: dict):
     """True where trees stand over the road: the canopy-height raster is at least canopy_min_m over
     enough of the road's width and length. Those stretches get their own surface (slower to lose
@@ -1083,11 +1121,25 @@ def build(section_name: str, config=None, profile_only=False):
     group_of = (lambda k_: f"s{k_ // sector_chunks + 1:02d}") if sector_chunks else (lambda k_: "")
     nchunks = len(range(0, nst - 1, chunk))
 
+    # Wear layer: in the patched zones every road surface that has a *_patched twin in config/materials.yaml
+    # wears it (same grip; only the 512 m overlay differs). road_surface itself is left as it is (road_age reads it).
+    mats_cfg = yaml.safe_load((root / "config/materials.yaml").read_text()).get("materials", {})
+    patched = wear_zone(s_map, road["station_step_m"], scn, track, root)
+    road_mat = road_surface.copy()
+    for i_ in np.flatnonzero(patched[:nst]):
+        twin = f"{road_surface[i_] or 'road_asphalt'}_patched"
+        if twin in mats_cfg:
+            road_mat[i_] = twin
+    stats_wear = {"patched_m": round(float(patched[:nst - 1].sum() * road["station_step_m"])),
+                  "by_surface_m": {k_: round(float((road_mat[:nst - 1] == k_).sum() * road["station_step_m"]))
+                                   for k_ in sorted(set(road_mat[:nst - 1]))}}
+    print(f"Wear layer: patched overlay on {stats_wear['patched_m']} m; {stats_wear['by_surface_m']}", flush=True)
+
     for k, r0 in enumerate(range(0, nst - 1, chunk)):
         obj.group = group_of(k)
         rows = range(r0, min(r0 + chunk, nst - 1))
         road_faces = grid_faces(rows, range(c_road0, c_road1), ncols)
-        kind_ = road_surface[road_faces[:, 0] // ncols]         # stretches with their own grip settings
+        kind_ = road_mat[road_faces[:, 0] // ncols]             # stretches with their own grip settings or wear
         for m_ in sorted(set(kind_)):
             obj.add(f"RaceSurface_{k + 1:03d}" + (f"_{m_}" if m_ else ""), m_ or "road_asphalt", V, UV_road, road_faces[kind_ == m_])
         right = verge_faces(rows, range(max(ns - 1 - jc, 0), c_road0), range(0, max(ns - 1 - jc, 0)))
@@ -1441,7 +1493,7 @@ def build(section_name: str, config=None, profile_only=False):
         "measured_widths_used": n_widths, "road_events_used": n_events,
         "vertical_g": {"limit": float(ecfg.get("max_vertical_g", 1.0)), "worst_before_limit": round(float(np.abs(g_before[core]).max()), 2),
                        "sharpest_places": worst_g},
-        "shaded_road_km": round(shaded_m / 1000.0, 2), "adverse_camber_m": round(camber_m),
+        "shaded_road_km": round(shaded_m / 1000.0, 2), "adverse_camber_m": round(camber_m), "wear_layer": stats_wear,
         "sector_splits_m": [round(float(x - s0), 1) for x in splits], "sector_split_names": split_names,
         "finish_m": round(float((fin if fin >= 0 else length + fin)), 1),   # the timing line, from station 0
         "closed_lap": closed, "loop_closure_mm_before_snap": round(closure_mm, 2),

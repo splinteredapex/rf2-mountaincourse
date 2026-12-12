@@ -364,6 +364,25 @@ road_age:
     - [31900, 32090, "Sulby Bridge (F26 f_0467)"]
     - [38600, 38800, "Cruickshank's (F26 f_0132)"]
 
+wear_layer:
+  # Which road wears the PATCHED overlay (repairs, crack sealing, a sealed centre joint) and which the PLAIN one (wheel
+  # tracks and edge grime only). Chris, 12 Dec: approved wear-layer proposal (review-v16t 4.2: the 512 m overlay painted
+  # resurfacing runs and joints every ~110 m on every road, e.g. two pale rectangles at Cronk y Voddy 16,780 where the
+  # 2023 frame, sheet 05, shows plain road). Rows in a patched zone use the *_patched twin of their surface
+  # (config/materials.yaml), same grip. Zones: built-up stretches (scenery pav_area: buildings and mapped pavements
+  # beside the road), road_age.seal_zones_m (Glencrutchery Road) and the dated stretches of data/road_resurfaced.csv in
+  # `states`. The worn 33rd-to-Kate's stretch stays plain (open Mountain; its extra seals are RoadAge items). Resurfacing
+  # joints are not in either overlay: only the RoadAge joint_seal_across items at the ends of film-seen fresh tarmac.
+  enabled: true
+  villages: true                   # pav_area rows (map buildings and pavements beside the road; extents ESTIMATED) ...
+  built_forms: [village, town, suburban, suburban/village, village + farmland]   # ... inside the data/scenery_style.csv
+                                   # stretches of these built forms (2023 onboard, +-150-300 m). pav_area alone marked
+                                   # 16,400-17,650 at Cronk y Voddy (a few houses), "open farmland" there and plain in the film
+  seal_zones: true                 # road_age.seal_zones_m (Glencrutchery Road to St Ninian's)
+  states: [patched]                # data/road_resurfaced.csv states that wear the patched overlay
+  pad_m: 20                        # widen each zone so it does not flicker at its ends; runs shorter than min_run_m dropped
+  min_run_m: 60
+
 start_lights:
   # A gantry over the road just past the start line, with one lamp per starting light
   # (session.starting_lights). The game finds it by name; without it a race never starts.

@@ -818,10 +818,23 @@ def build(section="lap", use_photo=False, only=None, preview=False):
             m = spec["macro"]
             mt = float(m["tile_m"])
             assert period % mt == 0, f"{name}: macro tile {mt} m must divide period_m {period}"
-            rng = np.random.default_rng(sum(map(ord, name)) * 104729)
+            # maps_of (the wear layer, Chris 12 Dec): a road material that differs from `maps_of` only in its 512 m
+            # wear overlay. It shares that material's legacy maps (b_, s_) and PBR albedo, so it costs one small
+            # overlay map (_Ova, about 0.2 MB) instead of about 9 MB. Colour, grain, spec and tile must match.
+            tname = spec.get("maps_of") or name
+            mspec = cfg["materials"][tname] if tname != name else spec
+            if tname != name:
+                for k_ in ("detail", "colour", "spec", "reflect", "uv"):
+                    assert mspec.get(k_) == spec.get(k_), f"{name}: {k_} differs from maps_of {tname}"
+                assert mspec["macro"]["tile_m"] == m["tile_m"], f"{name}: macro tile differs from maps_of {tname}"
+            rng = np.random.default_rng(sum(map(ord, tname)) * 104729)
+            overlay = None
             if m["gen"] == "road":
                 shape = tuple(S["road_base_size"])[::-1]
-                macro, rough_m = texgen.macro_road(shape, (7.0, mt), rng, kind=m.get("kind", "main"))
+                macro, rough_m = texgen.macro_road(shape, (7.0, mt), rng, kind=mspec["macro"].get("kind", "main"))
+                if tname != name:
+                    overlay = texgen.macro_road(shape, (7.0, mt), np.random.default_rng(sum(map(ord, name)) * 104729),
+                                                kind=m.get("kind", "main"))
             else:
                 bs = int(S["base_size"])
                 kw = {k: v for k, v in m.items() if k not in ("gen", "tile_m")}
@@ -831,18 +844,20 @@ def build(section="lap", use_photo=False, only=None, preview=False):
             # (v16q showed twice it: lime banks, white houses; plan-review-look-pass). Paint keeps its look.
             comp = 1.0 if name.startswith(keep_x2) else x2
             base = macro / macro.reshape(-1, 3).mean(0) * (target / (dmean * comp))
-            put(f"b_{name}.dds", np.clip(base, 0, 1), reflect=refl)
+            put(f"b_{tname}.dds", np.clip(base, 0, 1), reflect=refl)
             ss = int(S["spec_size"])
             sm = np.asarray(Image.fromarray((np.clip(1.15 - rough_m, 0, 1) * 255).astype(np.uint8)).resize(
                 (ss, ss if not road else ss * 4)), float) / 255
-            put(f"s_{name}.dds", np.repeat(sm[..., None], 3, -1), reflect=refl)
-            e["slots"] = {"sBase": f"b_{name}.dds", "sBase1": f"d_{dname}.dds",
-                          "sSpec": f"s_{name}.dds", "sBump": f"n_{dname}.dds"}
+            put(f"s_{tname}.dds", np.repeat(sm[..., None], 3, -1), reflect=refl)
+            e["slots"] = {"sBase": f"b_{tname}.dds", "sBase1": f"d_{dname}.dds",
+                          "sSpec": f"s_{tname}.dds", "sBump": f"n_{dname}.dds"}
             if road and name in pbr_road:
                 if not pbr_shared:   # the road maps every road material shares
                     pbr_shared.update(materials_json.road_detail_maps(put, PB["road"], period))
+                ov_, ovr_ = overlay if overlay is not None else (macro, rough_m)
                 pbr_docs[name] = materials_json.write_road(
-                    name, put, tex, spec, detail(dname), macro, rough_m, target, PB["road"], period, pbr_shared)
+                    name, put, tex, spec, detail(dname), ov_, ovr_, target, PB["road"], period, pbr_shared,
+                    albedo_of=tname)
                 e["pbr"] = "L2IBLROAD"
             if road:   # OBJ u = 0..1 across the road, v = metres; the grain assumes a 7 m road
                 A, B = [1.0, 1 / mt], [7.0 / dtile, 1 / dtile]
