@@ -35,6 +35,14 @@ landmarks:
       - {station_ref: 12989, within_m: 40, look: render_white, adverts: false}    # Ballig Bridge (268.4-269.5 s)
       - {station_ref: 13083, within_m: 40, look: render_white, adverts: false}    # Ballig, the long white parapet wall on the right (269.1 s)
       - {station_ref: 20887, within_m: 40, look: render_white, adverts: false}    # Barregarrow Bottom, about 0.9 m (434.9-435.5 s)
+    # footbridges whose shape a film shows (details pass, 12 Dec). 59,155 m, between Signpost Corner and Bedstead: the
+    # permanent green bridge, 2023 onboard 1219.0-1219.4 s: a deck rising in a shallow camber between open lattice sides on
+    # splayed lattice trestles, ramps down along the road, no banner (also Geograph 3936898; iomtoday 23 May 2024). SEEN:
+    # the camber, blue-green paint, open lattice sides, trestles, a ramp on each bank. ESTIMATED: rise 0.7 m, clearance
+    # 5.3 m, truss 1.9 m, ramp lengths.
+    # (The other green bridge, Lezayre Road at 37,576 m, is a flat lattice span: 2023 onboard 759.3 s; unchanged.)
+    footbridges:
+      - {station_ref: 59155, within_m: 80, form: arch, look: copper_green, rise_m: 0.7, clearance_m: 5.3}
     measured: road bridges (OpenStreetMap bridge segments on the course) and footbridges over it; Greeba Bridge from its named point
     estimated: parapet height 1.0 m and stone; footbridge structure
 
@@ -351,7 +359,11 @@ landmarks:
     # a door with a white surround and transom light, black iron railings in front of the two ground-floor front
     # windows, a small dark plaque between the floors by the corner. The 2023 film has it near white in full sun
     # (wall 222, 217, 222 at 250.0 s): the same paint, washed out.
-    model_opts: {storeys: 2, front: approach, bays: 3, side_bays: 1, window_h: 1.9, window_w: 1.05, sill_m: 1.0, window_style: cottage_white,
+    # details pass 12 Dec: the corner between the three-bay front and the wall along the A3 is canted and carries the
+    # fourth bay (photograph Geograph 8167593 of 5 Oct 2023 counts four bays, the fourth on the cant). SEEN: the cant
+    # and its window column. ESTIMATED: the cant's width 2.6 m.
+    canted_corner: {where: approach_road, w_m: 2.6}
+    model_opts: {storeys: 2, front: approach, bays: 3, side_bays: 1, canted_corner: true, window_h: 1.9, window_w: 1.05, sill_m: 1.0, window_style: cottage_white,
                  portico: false, porch: false, benches: 0, chimneys: 0, door_look: steel_grey, door_h: 2.3,
                  plinth: render_lilac, trim: render_lilac, frame: frame_white, sill_look: frame_white,
                  window_guards: trim_black, plaque: {z: 3.9, w: 0.7, h: 0.45, look: trim_black},
@@ -568,13 +580,14 @@ landmarks:
     building: The Sulby Glen Hotel
     model: inn
     model_opts: {storeys: 3, bays: 8, benches: 3, chimneys: 4, chimney_look: chimney_render, chimney_h: 1.5, pots: 2, frame: frame_white, trim: timber_dark,
-                 plinth: timber_dark, window_style: sash_white, front_bearing_deg: 161, porch: true, door_at: 0.45, door_look: timber_dark,
+                 plinth: timber_dark, window_style: sash_white, front_bearing_deg: 161, porch: false, door_at: 0.48, door_look: timber_dark,
                  bands: [{z: 3.0, h: 0.3, look: timber_dark, front_only: true}],
-                 front_gables: {at: [0.66, 0.88], w: 3.6, depth: 1.0, gable_look: render_cream, pitch_deg: 42},
+                 canted_bays: {at: [0.66, 0.88], w: 3.6, depth: 1.1, top: gable, pitch_deg: 42},
+                 veranda: {along: [0.03, 0.36], depth: 2.0, h: 2.6, look: timber_dark, posts_m: 2.4}, portico: true,
                  wall_texts: [{text: "SULBY GLEN HOTEL", at: front, along: 0.4, z: 3.42, h: 0.36, ink: timber_dark}]}
     style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_cream, roof: slate_grey, roof_shape: gabled, pitch_deg: 30, storeys: 3, storey_h: 2.9}
     measured: footprint 333 m2, south front 28.8 m about 3 m from the left road edge (map); seen in the 2023 onboard (about 626 s) on the LEFT before the crossroads, a tall cream hotel with two projecting gabled bays towards its far end, a stone building before it, spectators on benches at its foot; seen in photographs of 23 Mar 2016 (Geograph 4876983), a sale listing (Rightmove 171782375) and iomtoday (5 Feb 2026) three storeys, cream to pale yellow stucco with dark brown bands and window surrounds, two canted bay towers with gabled tops on the east block, a portico with four white columns, a timber veranda, SULBY GLEN HOTEL on the fascia, a tarmac apron 4-5 m deep, four rendered stacks; built 1806
-    estimated: heights; the bays are drawn square, not canted; the portico is a plain porch; the veranda is not modelled; which end the bays stand at follows the film
+    estimated: heights; which end the bays stand at follows the film. Details pass 12 Dec, the two bays are canted towers under gables, the door has a white portico (two columns drawn, the photographs show four) and a timber veranda with a rail runs along the west part of the front; the veranda's extent (3 to 36 % of the front) and depth 2 m are estimated
 
   - name: Sulby Methodist Church
     building: Sulby Methodist Church
@@ -735,12 +748,12 @@ landmarks:
   # 2020); the 2023 onboard (778.8 s) shows a low white canopy with a red band on the right. The map still holds the old footprints.
   - name: Parliament Square, forecourt south of the Swan (right)
     building: Ramsey Automotive Centre
-    model: inn
-    model_opts: {storeys: 1, bays: 4, benches: 0, chimneys: 0, porch: false, window_style: casement_white, plinth: render_white, trim: render_white,
-                 bands: [{z: 3.5, h: 0.6, look: sign_red}]}
-    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_white, roof: slate_grey, roof_shape: flat, storeys: 1, storey_h: 4.3}
+    model: forecourt
+    model_only: true
+    model_opts: {stripe: sign_red, fill: 0.62, h: 4.6, max_w: 22, max_d: 11}
+    style: {kind: forecourt}
     measured: footprint 653 m2, 15 m from the right road edge (map, the old garage); seen in the 2023 onboard (778.8 s) a low flat white canopy with a red band on the right after the square, spectators along its front; published (iomtoday 16 Apr 2020) the garage closed in October 2017 and the site reopened as a forecourt and shop in April 2020
-    estimated: drawn as one low flat-roofed white block with a red band on the old footprint, not an open canopy on columns with pumps; height 4.3 m. No brand name is drawn
+    estimated: details pass 12 Dec, an open flat canopy on four columns over two pump islands, white with a thin red stripe, covering 62 % of the old footprint each way (it was a closed white block); height 4.6 m; the canopy's exact place on the site. No brand name is drawn
 
   - name: Parliament Square, forecourt shop (right)
     station_ref: [38200, 38216]
@@ -769,14 +782,25 @@ landmarks:
     measured: footprint (map); seen in the 2023 onboard (774.0 s) grey rendered two-storey hall on the right before the square, FREEMASONS HALL in blue letters over a porch
     estimated: window count; the porch is not modelled
 
+  - name: Parliament Square, three-storey buff block beside the Town Hall (left)
+    station_ref: [38130, 38148]
+    side: L
+    within_m: 40
+    area_m2: [295, 315]
+    style: {kind: shop, wall: brick_buff, roof: slate_grey, roof_shape: hipped, pitch_deg: 50, storeys: 3, storey_h: 3.1, chimneys: 0, shopfront: true}
+    measured: footprint 306 m2, 25 m from the left road edge (map, commercial); seen in the 2023 onboard (775.0-775.8 s) the buff range running on to the left of the Town Hall's clock gable, three floors of windows under a grey slate roof, shop windows and awnings on the ground floor
+    estimated: that this footprint is that range; storey heights, roof pitch; shop names not drawn (it was a two-storey magnolia shop)
+
   - name: Ramsey Town Hall
     building: Ramsey Town Hall
     model: inn
-    model_opts: {storeys: 2, benches: 0, chimneys: 0, dormers: 10, window_style: sash_white, window_pitch_m: 2.6, plinth: brick_buff, trim: render_cream,
-                 bands: [{z: 3.3, h: 0.3, look: render_cream}, {z: 6.4, h: 0.25, look: render_cream}]}
+    model_opts: {storeys: 2, benches: 0, chimneys: 0, dormers: 10, window_style: sash_black, window_pitch_m: 2.6, plinth: brick_buff, trim: render_cream,
+                 frame: sign_blue,
+                 bands: [{z: 3.45, h: 3.4, look: render_cream, out_m: 0.015}, {z: 3.3, h: 0.3, look: render_cream}, {z: 6.4, h: 0.25, look: render_cream}],
+                 front_gables: {at: [0.5], w: 6.5, depth: 0.5, look: brick_buff, gable_look: render_cream, pitch_deg: 38, back_m: 5.0}}
     style: {windows: false, door: false, chimneys: 0, kind: shop, wall: brick_buff, roof: slate_grey, roof_shape: hipped, pitch_deg: 52, storeys: 2, storey_h: 3.3, shopfront: false}
     measured: footprint (map); seen in the 2023 onboard (775.3 s) the big building across the square on the outside of the right-hander, buff walls with pale stone bands, three storeys, a grey roof with a row of dormers, a taller gabled centrepiece
-    estimated: heights, window and dormer counts; the centrepiece is not modelled. 12 Dec, Town Hall and Library opened 2002 (Wikipedia; photograph Commons 2 May 2023), two full storeys and an attic in a grey slate mansard with about twelve dormers, a curved front of ten bays, banded buff ground floor, cream first floor, dark blue frames; modelled as two storeys under a steep roof with ten dormers (it stood three storeys); the cream first floor, the curve and the blue frames are not modelled
+    estimated: heights, window and dormer counts; the centrepiece is not modelled. 12 Dec, Town Hall and Library opened 2002 (Wikipedia; photograph Commons 2 May 2023), two full storeys and an attic in a grey slate mansard with about twelve dormers, a curved front of ten bays, banded buff ground floor, cream first floor, dark blue frames; modelled as two storeys under a steep roof with ten dormers (it stood three storeys); details pass 12 Dec, two-tone as the film and the photograph show it (buff ground floor, cream first floor), dark blue frames, and the taller gabled centrepiece as one gabled bay in the middle of the front; the curve of the front is not modelled, the centrepiece's width 6.5 m is estimated
 
   - name: Parliament Square footbridge
     type: footbridge
@@ -859,6 +883,15 @@ landmarks:
     style: {kind: outbuilding, wall: stone_manx, roof: slate_dark, pitch_deg: 50, storeys: 1, windows: false, door: false, chimneys: 0}
     measured: footprint (map); photos (Chris's landmark photo set, 2026-12-08), grey stone walls under a steep slate roof; seen in photographs (Geograph 1925920, 5071942, 5770908, 8385399 of 2025) the building of 2001-02 has rubble stone lower walls, a pale boarded band, a very large steep slate gabled roof with deep overhangs and no separate veranda, BOOKING OFFICE on a cream board
     estimated: the overhang is drawn as a 1 m eaves canopy on posts; the boarded band is not modelled; the board carries no lettering
+
+  - name: Joey Dunlop statue, Bungalow
+    type: memorial
+    model: statue
+    station_ref: 49340
+    side: R
+    min_edge_m: 16.0
+    measured: bronze of the rider sitting on his machine, helmet off and arms folded, on a chamfered rectangular base over a rubble plinth, overlooking the Bungalow bend from the old museum ground below the Victory Cafe; unveiled June 2002 (Art UK; Wikipedia; photograph Geograph 7548353)
+    estimated: exact spot (station +-30 m, 16 m beyond the right edge), sizes (plinth about 1.5 m, figure about life size); the figure is blocked out in a few faces, no likeness, no lettering
 
   - name: Victory Cafe
     building: Victory Cafe

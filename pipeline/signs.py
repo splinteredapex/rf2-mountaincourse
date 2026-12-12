@@ -80,7 +80,10 @@ class Signs:
         m = float(self.to_new(np.array([station_v1]))[0]) if self.to_new is not None else station_v1
         if not np.isfinite(m):
             return None
-        return int(np.argmin(np.abs(self.s_map - m)))
+        i = int(np.argmin(np.abs(self.s_map - m)))
+        if abs(float(self.s_map[i]) - m) > 5.0:              # a section build: the station is outside it
+            return None
+        return i
 
     def rows_ahead(self, i, metres):
         return (i + int(round(metres / self.step))) % self.n
@@ -446,8 +449,10 @@ class Signs:
             i0 = jj["i"]
             lv = np.array([sc.le[i0], sc.ln[i0]])
             o_p = float((jj["p"] - np.array([sc.pe[i0], sc.pn[i0]])) @ lv)
-            along = (sc.half[i0] + 2.0 - abs(o_p)) / max(abs(float(v @ lv)), 0.3)
-            pos = jj["p"] + v * float(np.clip(along, 1.0, 20.0)) + left * (w / 2 + 0.7)
+            # far enough up the side road to stand 2 m beyond the course's edge (a side road leaving at a shallow
+            # angle needs a long way: with the old floor of 0.3 and cap of 20 m the sign stood on the course)
+            along = (sc.half[i0] + 2.0 - abs(o_p)) / max(abs(float(v @ lv)), 0.12)
+            pos = jj["p"] + v * float(np.clip(along, 1.0, 45.0)) + left * (w / 2 + 0.7)
             self.add(jj["i"], jj["side"], 0, [face], basis=basis, what=cls, text=jj["name"], prio=2, f=v, pos=pos,
                      ignore_gap=True)
             self.stats[cls] = self.stats.get(cls, 0) + 1
@@ -536,6 +541,8 @@ class Signs:
             org = fin % lap_m
             for mile in range(1, int(lap_m / 1609.344) + 1):
                 i = int(np.argmin(np.abs(self.s_map - (org + mile * 1609.344) % lap_m)))
+                if abs(float(self.s_map[i]) - (org + mile * 1609.344) % lap_m) > 5.0:
+                    continue                                 # a section build: that mile is outside it
                 face = self.text_face("mile_board", (str(mile),), xm, min_w=0.35, pad=xm * 1.2, **self.board_style())
                 self.add(i, 1, 1, [face], basis="estimated (whole miles from the timing line; look not seen)",
                          what="mile_board", text=str(mile), prio=7, h0=0.9)
@@ -602,6 +609,7 @@ class Signs:
         F, P, sc, c = self.faces, self.P, self.sc, self.c
         F.pack()
         F.save(self.out)
+        self.in_road = []
         post = F.uv("#post")
         tris0 = 0
         for r in self.recs:
@@ -616,12 +624,15 @@ class Signs:
                 if pav and r["posts"] != "belisha":
                     off = max(off, c["footway_offset_m"])
                 xy = np.array([sc.pe[i], sc.pn[i]]) + lvec * side * (sc.half[i] + off)
+            f = r["f"] if r["f"] is not None else -r["d"] * t
+            f = np.asarray(f, float)
+            f = f / np.linalg.norm(f) if np.linalg.norm(f) > 1e-9 else t          # a beacon faces nowhere
+            wide = max([F.size_m(k)[0] for k in r["front"] + r["rear"]] or [0.3 if r["posts"] == "belisha" else 0.0])
+            xy, r["moved"] = self.off_road(xy, np.array([-f[1], f[0]]), wide, lvec * side, r)
             z = float(self.surface(xy[0], xy[1])[0])
             if r["posts"] == "belisha":
                 self._belisha(lay, xy, z)
                 continue
-            f = r["f"] if r["f"] is not None else -r["d"] * t
-            f = np.asarray(f, float) / np.linalg.norm(f)
             h0 = r["h0"] if r["h0"] is not None else (c["footway_height_m"] if pav else c["mount_height_m"])
             mesh = lay.mesh(KIND, MATERIAL, xy[0], xy[1])
             c_ = xy + f * (c["post_size_m"] / 2 + 0.01)
@@ -655,6 +666,45 @@ class Signs:
         self.stats["signs_drawn"] = tris0
         self.stats["sign_faces"] = len(F.items)
         self.stats["sign_atlas_px"] = f"{F.img.shape[1]}x{F.img.shape[0]}"
+
+    def off_road(self, xy, right, wide, out, r):
+        """Keep a sign clear of the carriageway (review-v16r 6: seven signs and a beacon drawn in the road).
+
+        Three things put them there: the verge offset was taken to the POST, so a plate set square to the road hung
+        half its width over it (a 2.2 m direction sign reached 0.5 m into the lane); give-way and stop signs are
+        placed from the side road's mapped end, which lies on the course's own centre line where the side road
+        leaves at a shallow angle or the mouth is wide; and bus stop flags stand at their mapped point. Here the
+        sign's ends and post are measured against every part of the course nearby (not only its own station) and
+        the sign is moved out, along the outward direction `out`, until its nearest edge is road_clearance_m
+        beyond the road edge. The build's last guard (scenery.clear_carriageway) only deletes faces: it left
+        posts without plates. Returns the position and how far it was moved."""
+        sc = self.sc
+        clear = float(self.c.get("road_clearance_m", 0.45))
+        xy0 = np.asarray(xy, float).copy()
+        xy = xy0.copy()
+        ends = np.array([-wide / 2, 0.0, wide / 2])
+        was_in = False
+        for n_ in range(8):
+            pts = xy[None, :] + ends[:, None] * right[None, :]
+            i, o, along = self.surface.station_offset(pts[:, 0], pts[:, 1])
+            short = np.where(np.abs(along) < 3.0, sc.half[i] + clear - np.abs(o), -1.0)
+            k = int(np.argmax(short))
+            if n_ == 0:
+                was_in = bool((np.where(np.abs(along) < 3.0, sc.half[i] - np.abs(o), -1.0) > 0.02).any())
+            if short[k] <= 0.005:
+                break
+            # outward at the offending point: away from the centre line there, else the sign's own outward side
+            lv = np.array([sc.le[i[k]], sc.ln[i[k]]]) * (1.0 if o[k] > 0 else -1.0)
+            if abs(o[k]) < 0.5 or float(lv @ out) < -0.2:
+                lv = np.asarray(out, float)
+            xy = xy + lv * (short[k] + 0.01)
+        moved = float(np.hypot(*(xy - xy0)))
+        if was_in:
+            self.stats["signs_placed_in_the_road"] = self.stats.get("signs_placed_in_the_road", 0) + 1
+            self.in_road.append((r, moved))
+        if moved > 0.02:
+            self.stats["signs_moved_clear_of_road"] = self.stats.get("signs_moved_clear_of_road", 0) + 1
+        return xy, moved
 
     def _plate(self, mesh, c, right, f, z0, w, h, uv, back_uv):
         P = self.P
@@ -744,7 +794,7 @@ class Signs:
         F = self.faces
         with (self.out / "signs.csv").open("w", newline="") as f:
             wr = csv.writer(f)
-            wr.writerow(["station_m", "map_station_m", "side", "facing", "sign", "tsrgd_diagram", "faces", "size_m", "text", "basis"])
+            wr.writerow(["station_m", "map_station_m", "side", "facing", "sign", "tsrgd_diagram", "faces", "size_m", "text", "basis", "moved_off_road_m"])
             for r in self.recs:
                 kinds = [F.items[k]["kind"] for k in r["front"]]
                 sizes = ["x".join(f"{v:.2f}" for v in F.size_m(k)) for k in r["front"]]
@@ -752,7 +802,7 @@ class Signs:
                 wr.writerow([f"{self.sc.st[r['i']]:.0f}", f"{self.s_map[r['i']]:.0f}", "L" if r["side"] > 0 else "R",
                              {1: "with course", -1: "against course", 0: "side road"}[r["d"]], r["what"], diag,
                              "+".join(kinds) + (" | rear " + "+".join(F.items[k]["kind"] for k in r["rear"]) if r["rear"] else ""),
-                             " ".join(sizes), r["text"], r["basis"]])
+                             " ".join(sizes), r["text"], r["basis"], f"{r.get('moved', 0.0):.2f}" if r.get("moved", 0) > 0.02 else ""])
             for what, i, side, d_, basis, text, _ in self.log_extra:
                 wr.writerow([f"{self.sc.st[i]:.0f}", f"{self.s_map[i]:.0f}", "L" if side > 0 else "R", "", what, "", "", "", text, basis])
         juncs = getattr(self, "junction_list", [])

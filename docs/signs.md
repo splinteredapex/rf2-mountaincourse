@@ -52,6 +52,20 @@ are kept 25 m apart, the more important one winning.
 Isle of Man: UK designs; the national speed limit sign means no limit (much of the island, the
 Mountain Road included, is derestricted); place names and many street names are bilingual.
 
+## Clear of the road (12 Dec, review-v16r finding 8)
+
+Signs stood in the carriageway for three reasons: the verge offset was measured to the post, so a wide plate hung
+over the lane; give-way, stop and bus-stop signs took their place from a side-road end that lay on the course; and
+the carriageway clearance then deleted the faces in the road and left posts. `Signs.off_road` now moves every sign
+outwards until its ends and post are `road_clearance_m` (0.45 m, `config/signs.yaml`) beyond the road edge, against
+every nearby part of the course. Measured on a full-lap data build: 68 of 643 signs were placed in the road before
+(13 sign objects lost faces to the clearance in v16r); 0 after. 300 signs moved, most by 0.1-0.45 m; six by more than
+1 m (2,616 R, 23,556 R, 38,294 L, 42,394 L, 60,085 R, 60,125 R: check these in the game). `signs.csv` has the
+distance in `moved_off_road_m`. `python tools/road_clear_check.py build/lap` measures signs, furniture, poles, lamps,
+dressing and race-day items against the road mesh every build; it still finds 3 furniture items 0.24-0.30 m inside
+(1,707 L, 15,984 R, 56,434 L) and the feet of race barriers 0.15 m inside (193 places), which are not signs and are
+not fixed here.
+
 ## Performance
 
 All signs, posts and backs are one material in one `Signs` object per chunk, drawn to 300 m

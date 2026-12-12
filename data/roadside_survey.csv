@@ -68,7 +68,8 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 415,585,R,building,house_semi,high,3-5,"2-storey rendered/pebbledash semis, red tile roofs, garages",med,video_harrison,25.0,27.3
 415,444,R,edge,barrier_temp,mid,2,yellow/black barriers with spectators along the forecourt,high,video_2023,21.9,22.4
 415,444,R,opening,forecourt,,,"petrol station forecourt with red canopy, orange sign",high,video_2023,21.9,22.4
-427,484,L,edge,stone_wall,mid,2,"stone wall ~1 m, blue steel railings on top, pavement 2 m",high,video_2023,22.1,23.1
+425,482,L,trees,trees_close,,3-5,line of small broadleaf trees behind the railings in front of the school,high,video_2023,22.0,22.6
+427,484,L,edge,stone_wall,mid,2,"stone wall ~1 m, blue steel railings on top between dark slate-stone piers, pavement 2 m",high,video_2023,22.1,23.1
 427,427,L,furniture,footbridge,,,"steel footbridge over the road, blue/white banner",high,video_2023,22.1,22.1
 432,524,L,building,school,,3-5,"three-storey tan brick building, large windows, flat roof; school or public building behind railings",med,video_2023,22.2,23.8
 444,484,R,building,garage_workshop,,3-5,"two-storey grey/cream unit, Hi-Tech Coatings sign",high,video_2023,22.4,23.1
@@ -76,7 +77,8 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 455,565,R,building,house_semi,,5+,"2-storey semis, cream/pebble-dash, bay windows, tiled roofs",high,video_2023,22.6,24.5
 458,518,L,building,school,high,2,3-storey brick building with long window bands,low,video_harrison,25.4,26.3
 458,518,L,edge,building_front,high,2,"3-storey brick building behind pavement, spectators at its wall",low,video_harrison,25.4,26.3
-484,530,L,edge,railings,mid,2,"blue steel railings on low stone plinth, pavement, then cream school block",high,video_2023,23.1,23.9
+474,494,R,building,house_semi,,5+,"pair of 2-storey semis, cream render, gabled bays with mock-Tudor timbering (red-brown studs on white) on the upper floor, tiled roof",high,video_2023,22.3,22.6
+484,530,L,edge,railings,mid,2,"blue steel railings on low stone plinth between dark slate-stone piers, pavement, then cream school block",high,video_2023,23.1,23.9
 484,501,R,edge,garden_wall_low,low,2,"low wall, wide concrete drive beside it",med,video_2023,23.1,23.4
 484,484,R,opening,drive,,,wide concrete driveway between gate piers,med,video_2023,23.1,23.1
 495,541,L,building,public_building,,3-5,"cream/white flat-roof two-storey block, large windows",med,video_2023,23.3,24.1
@@ -3636,6 +3638,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 27523,27542,R,edge,building_front,high,0,The Raven pub gable at corner with banner,high,video_2023,565.5,566.1
 27525,27602,L,edge,building_front,high,1,white painted buildings/shopfronts at pavement; not clearly seen at tilt,low,video_harrison,461.6,463.5
 27525,27563,R,edge,barrier_temp,mid,1,"yellow crowd barrier, Metzeler boards, spectators; The Raven behind",med,video_harrison,461.6,462.6
+27538,27598,L,building,terrace,,3-5,"long white two-storey terrace, slate roof, white stacks, lean-to porch; low white wall with piers in front; not on the map",high,video_2023,565.4,567.6
 27542,27564,R,edge,stone_wall,low,1,low stone wall with yellow barrier at pub car park,high,video_2023,566.1,566.8
 27543,27563,R,building,pub,,,"The Raven: cream/white, 2-3 storeys, name on gable",high,video_harrison,462.1,462.6
 27547,27547,R,opening,junction_road,,,"corner at The Raven; STOP painted on the road ahead at 27545, so a side road meets here, side uncertain",low,video_harrison,462.2,462.2

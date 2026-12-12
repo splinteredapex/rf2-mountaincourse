@@ -319,7 +319,7 @@ Render beside the film frame: `work/landmarks/st_ninians_film_vs_render.jpg` (no
 | Graham Memorial: an A-frame chalet, roof nearly to the ground | photo Geograph 5778387 | walls 0.9 m under a 3.6 m roof (walls were 2.4 m) |
 | Windy Corner and Keppel Gate shelters: stone, pyramidal slate roofs, brown-framed glazing | photo Commons (8 Feb and 25 Apr 2015), Geograph 4876280, 4876273 | Windy Corner roof now a pyramid (it was gabled); glazing not modelled |
 | Kate's Cottage: two storeys, white render, slate, blank road-end gable about 1 m from the road, dark grey sashes since 2017, dry-stone wall | film (place frame 54,600 m); text iomtoday (27 May 2026), planning 17/00406/GB, 18/00440/GB, Manx Radio (24 May 2018) | checked in a render: white, gable to the approach, hard on the road; unchanged (one small gable window and white sashes remain) |
-| Guthrie's cairn about 2 m with a slate pillar; Joey Dunlop statue on a rubble plinth; Verandah memorials | photo Geograph 7548353; nothing found for the Verandah | unchanged; the statue is not modelled |
+| Guthrie's cairn about 2 m with a slate pillar; Joey Dunlop statue on a rubble plinth; Verandah memorials | photo Geograph 7548353; nothing found for the Verandah | cairn unchanged; the statue is modelled (sheet 13) |
 
 Cost, t_bu 49.25-49.95 km: 116,567 / 123 -> 116,552 / 122.
 
@@ -334,3 +334,28 @@ Cost, t_bu 49.25-49.95 km: 116,567 / 123 -> 116,552 / 122.
 | Signpost bungalows behind a hedge; Governor's Bridge stone walls with slate coping and a white rounded pier; no lodge found | photo Geograph 3936855, 3936929; Commons (12 Jun 2015) | checked only; not changed |
 
 Cost, t_cg 54.60-55.70 km: 112,566 / 190 -> 112,417 / 188.
+
+### 13 Details pass (12 Dec): what review-v16r listed as missing
+
+Each is proved by a render beside the 2023 film frame under `out/renders/details_landmarks/` (not committed).
+SEEN means the film or a dated photograph shows it; EST means our guess.
+
+| Detail | Source | Modelled | Knob |
+| --- | --- | --- | --- |
+| Ballacraine: the corner towards the junction is cut off (canted) with one window column | SEEN film 250.0 s; photo 2019, 2023 (sheet 6) | the footprint's tip towards the approach and the road is cut by a line 2.6 m wide; cant width EST | `canted_corner` on the entry and in `model_opts` |
+| Sulby Glen Hotel: two canted bay towers with gabled tops, timber veranda, portico | SEEN photo Geograph (sheet 8); film 626 s | two three-storey canted towers under gables at 66 % and 88 % of the front, a dark timber veranda on posts, portico; positions along the front EST | `canted_bays`, `veranda` |
+| Parliament Square: an open forecourt canopy, not a white block | SEEN film 777.8-778.8 s; text iomtoday (16 Apr 2020) | open white canopy on columns with a red stripe and pump islands on 62 % of the old footprint; size EST | `model: forecourt` |
+| Ramsey Town Hall: buff ground floor, cream first floor, dark blue frames, taller centrepiece | SEEN film 775.0-775.8 s; photo Commons (2 May 2023) | two-tone, blue frames, one gabled bay in the middle; the curve of the front is not modelled; centrepiece width EST | `bands` with `out_m: 0.015`, `front_gables` |
+| The buff range beside the Town Hall: three storeys with shop windows | SEEN film 775.0-775.8 s | the 306 m2 footprint at 38,139 m L as three storeys of buff brick with a shop front; that it is this footprint EST | landmark entry |
+| Green footbridge between Signpost and Bedstead (59,155 m): a gently cambered open-lattice span with ramps. The Lezayre Road bridge in Ramsey (37,576 m) is flat and was left alone | SEEN film 1218.6 s; photo Geograph 3936898 | camber 0.7 m, lattice sides, trestles, ramps, copper green; member sizes EST | `footbridges:` under the map bridges |
+| Joey Dunlop statue at the Bungalow | SEEN photo Geograph 7548353; text Art UK, Wikipedia | rubble plinth, chamfered base, a rider on his machine blocked out in bronze (no likeness, no lettering); 19 m right of the road at 49,340 m; spot and sizes EST | `type: memorial, model: statue` |
+| Ballaugh: the long white terrace on the left opposite and after the Raven, which the map lacks | SEEN film 565.6, 566.4 s | three 20 m lengths 4.5 m behind the edge, 27,538-27,598 m L, white, slate, porches; length and set-back EST | survey row with "not on the map" in its notes |
+| Union Mills filling station: white canopy, red stripe (ours was green) | SEEN film 112.8-113.0 s; photo Geograph 5736047 | white slab, thin stripe in the colour the film row names; green only where no film names one (EST) | the row's notes |
+| St Ninian's: dark slate-stone piers between the blue railings; a line of small trees behind them | SEEN film 21.2-22.6 s | piers every 3.2 m, six small trees just inside the wall; the school front stands nearer the road than in the film, so the trees touch it | row notes "between ... piers", "behind the railings" |
+| Semis opposite St Ninian's: mock-Tudor gables | SEEN film 22.3-22.6 s | white gable with dark studs over the bay, timbering between the upper windows; the row's station is good to about 15 m | row notes "mock-Tudor" |
+
+Cost after (faces / objects): t_bh 133,740 / 151; t_um 195,741 / 173; t_bc 227,805 / 150; t_ba 152,350 / 188;
+t_sg 176,001 / 110; t_ra 179,026 / 175; t_bu 95,934 / 103; t_fb 101,261 / 97. No section moved by more than 2 %.
+
+Two general faults found on the way: a landmark given by `station_ref` stood at the end of every section build that
+did not hold it (now left out); and YAML reads the key `off` as false, so a band's set-out is `out_m`.

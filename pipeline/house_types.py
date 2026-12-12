@@ -250,8 +250,34 @@ def surround(h, o, look, w=0.12):
     h.flat(look, [(a, p, z1), (b, p, z1), (b, p, z1 + w), (a, p, z1 + w)], (0, -1, 0))
 
 
-def bay(h, xc, z0, storeys, sh, wall_look, style, roof_look, tint, w=2.5, depth=0.75, apron=None):
-    """Canted bay window: three faces, glass on each floor, a small hipped roof against the wall."""
+TUDOR_INK = "tram_teak"         # the red-brown of painted mock-Tudor timbers (2023 onboard 22.3 s, Bray Hill right)
+
+
+def timbering(h, xa, xb, z0, z1, d, skip=(), ink=TUDOR_INK, every=0.55):
+    """Mock-Tudor timbering on a white panel from xa to xb, z0 to z1, standing at depth d (negative = proud of the
+    wall): a rail top and bottom and studs between, left out across the x ranges in `skip` (windows)."""
+    spans, x = [], xa
+    for a, b in sorted(skip):
+        if a > x + 0.05:
+            spans.append((x, min(a, xb)))
+        x = max(x, b)
+    if x < xb - 0.05:
+        spans.append((x, xb))
+    for a, b in spans:
+        h.flat("render_white", [(a, d, z0), (b, d, z0), (b, d, z1), (a, d, z1)], (0, -1, 0), kind="Buildings")
+        n = max(1, int(round((b - a) / every)))
+        for k in range(n + 1):
+            xs = min(max(a + (b - a) * k / n, a + 0.045), b - 0.045)
+            h.flat(ink, [(xs - 0.045, d - 0.015, z0), (xs + 0.045, d - 0.015, z0), (xs + 0.045, d - 0.015, z1),
+                         (xs - 0.045, d - 0.015, z1)], (0, -1, 0), kind="Buildings")
+    for zr in (z0, z1 - 0.1):
+        h.flat(ink, [(xa, d - 0.015, zr), (xb, d - 0.015, zr), (xb, d - 0.015, zr + 0.1), (xa, d - 0.015, zr + 0.1)], (0, -1, 0),
+               kind="Buildings")
+
+
+def bay(h, xc, z0, storeys, sh, wall_look, style, roof_look, tint, w=2.5, depth=0.75, apron=None, tudor=False):
+    """Canted bay window: three faces, glass on each floor, a small hipped roof against the wall. tudor: the bay
+    carries a gable instead, white with dark studs (the inter-war semis of Douglas: Bray Hill, 2023 onboard 22.3 s)."""
     c = 0.55
     plan = [(xc - w / 2, 0.0), (xc - w / 2 + c, -depth), (xc + w / 2 - c, -depth), (xc + w / 2, 0.0)]
     zt = z0 + (storeys - 1) * sh + 2.45
@@ -278,6 +304,27 @@ def bay(h, xc, z0, storeys, sh, wall_look, style, roof_look, tint, w=2.5, depth=
                 za = z0 + s_ * sh
                 h.flat(apron, [(xa + nrm[0] * 0.04, da + nrm[1] * 0.04, za - 0.45), (xb + nrm[0] * 0.04, db + nrm[1] * 0.04, za - 0.45),
                                (xb + nrm[0] * 0.04, db + nrm[1] * 0.04, za + 0.7), (xa + nrm[0] * 0.04, da + nrm[1] * 0.04, za + 0.7)], nrm)
+    if tudor:
+        hw = w / 2 + 0.25
+        rise = hw * 0.8
+        dg = -depth - 0.12                           # the gable front oversails the bay a little
+        h.flat("render_white", [(xc - hw, dg, zt), (xc + hw, dg, zt), (xc, dg, zt + rise)], (0, -1, 0), kind="Buildings")
+        for k in range(-3, 4):                       # studs, shortened under the rake
+            xs = xc + k * hw / 4
+            top = zt + rise * (1 - abs(xs - xc) / hw) - 0.05
+            if top > zt + 0.15:
+                h.flat(TUDOR_INK, [(xs - 0.045, dg - 0.015, zt), (xs + 0.045, dg - 0.015, zt), (xs + 0.045, dg - 0.015, top),
+                                   (xs - 0.045, dg - 0.015, top)], (0, -1, 0), kind="Buildings")
+        h.flat(TUDOR_INK, [(xc - hw, dg - 0.015, zt), (xc + hw, dg - 0.015, zt), (xc + hw, dg - 0.015, zt + 0.12),
+                           (xc - hw, dg - 0.015, zt + 0.12)], (0, -1, 0), kind="Buildings")
+        for sg in (-1, 1):                           # barge boards and the two slopes running back into the main roof
+            h.flat(TUDOR_INK, [(xc + sg * (hw + 0.1), dg - 0.02, zt - 0.02), (xc + sg * (hw + 0.1), dg - 0.02, zt + 0.16),
+                               (xc, dg - 0.02, zt + rise + 0.18), (xc, dg - 0.02, zt + rise)][::sg], (0, -1, 0), kind="Buildings")
+            h.roof(roof_look, [(xc + sg * (hw + 0.1), dg - 0.15, zt), (xc, dg - 0.15, zt + rise + 0.1),
+                               (xc, 1.6, zt + rise + 0.1), (xc + sg * (hw + 0.1), 1.6, zt)][::sg], (sg * 0.8, 0, 1))
+        h.flat("render_white", [(xc - hw, dg, zt), (xc + hw, dg, zt), (xc + hw, 0.0, zt), (xc - hw, 0.0, zt)], (0, 0, -1),
+               kind="Buildings")
+        return
     zc = zt + 0.5
     a, b, c_, d_ = [(p[0], p[1], zt) for p in plan]
     h.roof(roof_look, [a, b, (plan[0][0] + 0.15, 0.0, zc)], (-0.6, -0.4, 1))
@@ -524,7 +571,13 @@ def house(h, typ, x0, x1, D, zf, zb, S, sh, looks, rng, opts):
                 dormer(h, x0 + c, eave, rise / (D / 2), wall, looks["roof"], looks["win"], tint)
     for i in bay_cols:
         bay(h, x0 + cols[i], zf, nb, sh, wall, looks["win"], looks["roof"] if opts.get("bay_roof") else "lead_grey", tint,
-            w=min(2.5, w * 0.42), apron=opts.get("apron"))
+            w=min(2.5, w * 0.42), apron=opts.get("apron"), tudor=bool(opts.get("tudor")))
+    if opts.get("tudor") and full >= 2:
+        # the upper floor white with dark studs between the windows (film row notes: "mock-Tudor", "half-timbered")
+        bw = min(2.5, w * 0.42) / 2
+        skip = [(o["x0"] - 0.08, o["x1"] + 0.08) for o in done if o["what"] == "win" and o["z0"] > zf + sh] + \
+               [(x0 + cols[i] - bw, x0 + cols[i] + bw) for i in bay_cols if nb >= 2]
+        timbering(h, x0 + 0.02, x1 - 0.02, zf + sh - 0.1, eave - 0.05, -0.03, skip)
     zg = opts.get("ground", zf)
     if door_x is not None:
         if opts.get("porch") == "gabled":
@@ -715,6 +768,7 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
     wants_bay = bool(st_.get("bays")) or bool(re.search(r"\bbays?\b|bay window", notes))
     wants_porch = bool(re.search(r"porch", notes)) or (row is None and bool(st_.get("porch")))
     wants_dormer = bool(re.search(r"dormer", notes))
+    tudor = bool(re.search(r"tudor|half.timber|timbered gable|timbering", notes))
     bay_room = dist > 1.5                           # a bay needs the pavement clear of it
     zg_mid = ground(fl / 2)
     zf1 = max(min(top_ground, zg_mid + 0.6), zg_mid + 0.1)      # one house: floor just above the ground at its front
@@ -780,7 +834,7 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
                 mirror = float(np.dot(np.array([nb_.x, nb_.y]) - a, t)) < fl / 2     # the door goes to the party side
             lk = dict(looks, win="casement_white")
             house(h, "semi_half", 0.0, fl, depth, zf1, zb, S, sh, lk, hr,
-                  dict(opts, **ew, hips=(hipped and not mirror, hipped and mirror), ends=(True, True), mirror=not mirror,
+                  dict(opts, **ew, tudor=tudor, hips=(hipped and not mirror, hipped and mirror), ends=(True, True), mirror=not mirror,
                        stacks=[0.4 if mirror else fl - 0.4],
                        bays=(min(int(S), 2) if bay_room else 0), bay_roof=True,
                        apron="chimney_brick" if st_["roof"].startswith("tile") else None, win=(1.0, 1.3, 0.9), pitch=35.0))
@@ -797,7 +851,7 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
                 g_ = float(hr.uniform(0.9, 1.0))
                 lk["tint"] = (g_, g_, g_)
                 zf = (ground(xa + wp / 2) + 0.25) if pairs > 1 else zf1
-                kw = dict(end_windows=True, bays=(min(int(S), 2) if bay_room else 0), bay_roof=True, win=(1.0, 1.3, 0.9), pitch=35.0,
+                kw = dict(end_windows=True, tudor=tudor, bays=(min(int(S), 2) if bay_room else 0), bay_roof=True, win=(1.0, 1.3, 0.9), pitch=35.0,
                           apron="chimney_brick" if st_["roof"].startswith("tile") else None, ground=ground(xa + wp / 2))
                 house(h, "semi_half", xa, xa + wp / 2, depth, zf, zb, S, sh, dict(lk, door=door_style()), hr,
                       dict(kw, hips=(hipped, False), ends=(True, False), gables=(True, False), verge=(0.2, 0.0),

@@ -111,6 +111,37 @@ class Landmarks:
     def for_building(self, idx):
         return self.by_building.get(idx)
 
+    def canted(self, it, poly, surface):
+        """The footprint with one corner cut off at 45 degrees (`canted_corner: {where: approach_road, w_m: 2.6}`):
+        the corner between the wall facing the approaching riders and the wall along the road, or the one a
+        compass bearing names (`bearing_deg`). MEASURED: the footprint. SEEN: that the corner is canted.
+        ESTIMATED: the width of the cant."""
+        sc = self.sc
+        cc = it["canted_corner"] if isinstance(it["canted_corner"], dict) else {}
+        ext = np.asarray(shapely.orient_polygons(poly).exterior.coords)[:-1, :2]
+        cen = np.array([poly.centroid.x, poly.centroid.y])
+        i, o, _ = surface.station_offset(np.array([cen[0]]), np.array([cen[1]]))
+        i, o = int(i[0]), float(o[0])
+        to_road = -np.sign(o or 1.0) * np.array([sc.le[i], sc.ln[i]])
+        want = to_road - np.array([sc.te[i], sc.tn[i]])
+        if cc.get("where") == "departure_road":
+            want = to_road + np.array([sc.te[i], sc.tn[i]])
+        if cc.get("bearing_deg") is not None:
+            b = math.radians(float(cc["bearing_deg"]))
+            want = np.array([math.sin(b), math.cos(b)])
+        # cut the tip off with a line square to that direction: on a right-angled corner a cut w/2 deep leaves a
+        # cant w wide (the footprint may have small steps at the corner, so no single vertex is moved)
+        w = want / np.linalg.norm(want)
+        n = np.array([-w[1], w[0]])
+        top = float(((ext - cen) @ w).max())
+        d = float(cc.get("w_m", 2.6)) / 2.0
+        p0 = cen + w * (top - d)
+        tip = shapely.Polygon([p0 - n * 50, p0 + n * 50, p0 + n * 50 + w * 50, p0 - n * 50 + w * 50])
+        new = poly.difference(tip)
+        ok = new.geom_type == "Polygon" and new.is_valid and new.area > 0.8 * poly.area
+        print(f"canted corner: {it['name']}: {'cut' if ok else 'NOT CUT'}, area {poly.area:.0f} -> {new.area:.0f} m2")
+        return shapely.simplify(new, 0.05) if ok else poly
+
     # ------------------------------------------------------------------ building extras
     def built(self, it, poly, style, lay, surface, P):
         from scenery import abox
@@ -240,6 +271,9 @@ class Landmarks:
             k, _, _ = self.surface.station_offset(np.array([p.x]), np.array([p.y]))
             return int(k[0]), p
         if it.get("station_ref") is not None:
+            ref = np.atleast_1d(np.asarray(it["station_ref"], float))
+            if ref.max() < float(self.sc.st[0]) - 5.0 or ref.min() > float(self.sc.st[-1]) + 5.0:
+                raise _NotFound                 # outside this section (it stood at the section's end in a section build)
             return self._station_index(it["station_ref"]), None
         raise _NotFound
 
@@ -433,7 +467,11 @@ class Landmarks:
             if race and not sc.c["race_day"]:
                 continue
             seen = [lk for s_, lk in paint if abs(float(sc.st[k]) - s_) < 60.0]
-            self._footbridge({"name": nm or "footbridge", **({"look": seen[0]} if seen else {})}, lay, surface, P, k=k,
+            # a bridge whose shape a film or photograph shows (config `footbridges:` list: station_ref, within_m, form ...)
+            own = next((fb for fb in it.get("footbridges", []) or []
+                        if abs(float(sc.st[k]) - float(sc.st[self._station_index(fb["station_ref"])])) < float(fb.get("within_m", 60.0))), {})
+            self._footbridge({"name": nm or "footbridge", **({"look": seen[0]} if seen else {}),
+                              **{k_: v_ for k_, v_ in own.items() if k_ not in ("station_ref", "within_m")}}, lay, surface, P, k=k,
                              kind="RaceDay" if race else "Bridges",
                              banner=race or any(abs(float(sc.st[k]) - s_) < 60.0 for s_ in ban_st))
             self.rows[-1].update(name=f"Footbridge{': ' + nm if nm else ''}", type="footbridge",
@@ -456,6 +494,12 @@ class Landmarks:
         hd = math.atan2(sc.tn[k], sc.te[k])
         look = it.get("look", "memorial_granite")
         h = float(it.get("height_m", 3.5))
+        if it.get("model") == "statue":
+            from landmark_models import statue
+            it["_to_road"] = -side * np.array([sc.le[k], sc.ln[k]])
+            statue(self, it, lay, surface, P, x, y, z, hd)
+            self.rows.append(self._row(it, Point(x, y), "memorial", "landmark; model statue"))
+            return
         if it.get("model") == "cairn":
             from landmark_models import memorial_tower
             it["_to_road"] = -side * np.array([sc.le[k], sc.ln[k]])
@@ -490,6 +534,14 @@ class Landmarks:
         reach = sc.half[k] + float(it.get("beyond_edge_m", 2.5))
         hd_across = math.atan2(lft[1], lft[0])
         deck_w = float(it.get("deck_width_m", 2.0))
+        if it.get("form") == "arch":
+            # a permanent arched bridge (config `footbridges:` under the map bridges entry)
+            from landmark_models import arched_footbridge
+            arched_footbridge(lay, lay_kind, c0, t, lft, reach, zr, lambda q: float(surface(q[0], q[1])[0]), P,
+                              it.get("look") or "copper_green", float(it.get("clearance_m", 5.3)), float(it.get("deck_width_m", 2.2)),
+                              float(it.get("rise_m", 0.7)))
+            self.rows.append(self._row(it, Point(*c0), "footbridge", "arched steel, plated parapets, lattice trestles (film)"))
+            return
         if it.get("lattice", True):
             # steel Warren truss, permanent or race-week (film 2023 f_0784: the Ramsey TT bridge is a white lattice
             # too, not a slab; v16q drew the race-week ones as a grey slab with a thin strip); grey on the Mountain

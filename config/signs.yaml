@@ -27,7 +27,9 @@ x_height_m: {place: 0.10, street: 0.065, direction_urban: 0.06, direction_rural:
 warning_distance_m: {20: 30, 30: 45, 40: 80, 50: 130, 60: 180}
 
 # Mounting
-edge_offset_m: 0.6             # sign edge to the carriageway edge on a verge (TSM minimum 0.45-0.6 m)
+edge_offset_m: 0.6             # post to the carriageway edge on a verge
+road_clearance_m: 0.45         # no part of a sign nearer the carriageway edge than this (TSM minimum 0.45 m): a sign
+                               # whose plate or post would be, is moved out until it is clear (signs.off_road)
 footway_offset_m: 0.5          # from the kerb where there is a pavement
 mount_height_m: 1.15           # lower edge of the lowest plate above the ground, on a verge
 footway_height_m: 2.1          # over a pavement (headroom)

@@ -134,6 +134,19 @@ nearer the carriageway than the nearest edge drawn at their station, and people 
 from the road. Pilot (Union Mills to Crosby): v16q rule 906 of 2,302 spectators (39.4 %) and 10 of 106 marshals -> 0 of 1,950 and 0 of 106. Full lap: v16q rule 17,720 of 35,866 spectators (49.4 %) and 203 of 358 marshals -> 8 of 32,303 (0.02 %) and 1 of 365; the nine left are listed in `crowd_edge_check.csv` (2,011 R, 23,693 R, 24,564 L, 31,148 R, 37,469 R, 38,148 R, 38,216 L, 47,826 R, marshal 54,624 R). `CROWD_BEHIND_EDGES=0` in the
 environment builds with the v16q rule, to measure against.
 
+### Marshals in openings (12 Dec, review-v16r)
+
+The film marshals flagged as standing on bare ground 4 m from the road were at stations where nothing is drawn: the
+rows say "at gateway", "at junction", "at junction mouth", "at wooden bus shelter", "at end of air fence". They now
+stand in the opening, 0.7 m behind the line of the wall, hedge or bank that ends beside it (`Life.edge_line`, within
+20 m along the road); a step back where something is in the way; on a closed side-road mouth where the film puts them
+there (Quarterbridge, 1,988 m L, where none could be placed before). With no edge within 20 m they stand 4.3 m out on
+the open verge. SEEN: station, side, count and the opening named in the row. ESTIMATED: the exact spot. The check
+counts a person in an opening behind the edge line separately (`in_opening_behind_edge_line`), not as bare ground.
+Seven section builds over the flagged stations (1,987 L, 4,686 R, 4,735 R, 7,538 R, 18,384 R, 33,482 L, 56,761 L,
+58,024 R): marshals in front of an edge 0, on bare ground 0; every film group now has its full count. All of them go
+through `self.tag == "marshal"`, so the Mountain's closed zone keeps them.
+
 ## What is placed
 
 | Item | Rule |
