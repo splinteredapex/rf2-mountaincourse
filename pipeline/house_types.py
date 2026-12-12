@@ -562,6 +562,9 @@ def film_row(sc, poly):
             continue
         if fr["setback"] in ("0", "1", "2") and dist > 14:
             continue
+        own = getattr(sc, "film_single", {}).get((fr["film"], fr["a"], fr["b"], fr["side"], fr["value"]))
+        if own is not None and own != (round(float(poly.centroid.x), 1), round(float(poly.centroid.y), 1)):
+            continue                                # a one-building row given to another footprint (film_buildings.apply)
         key = (fr["q"], -abs(sm - (fr["a"] + fr["b"]) / 2))
         if best is None or key > best[0]:
             best = (key, fr)

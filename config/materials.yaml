@@ -246,7 +246,12 @@ materials:
   # accuracy pass 12 Dec: painted render and pebbledash keep an even colour (hue drift 0.03 -> 0.004 / 0.008, tone and
   # streaks halved). With the stone walls' drift the white Ballacraine Hotel and every rendered house on the lap showed
   # blue-and-tan blotches 2-3 m across and read as dressed stone (demo render 05_ballacraine; 2023 film 249-251 s: clean white).
-  bld_render:      {shader: two_stage, detail: render,     macro: {gen: wall, tile_m: 32, streak: 0.02, var: 0.025, hue: 0.004}, colour: [200, 198, 192], spec: [0.05, 8]}
+  # villages pass 12 Dec: 200 -> 236. The texture is the family's lightest look (styles.FAMILY_RGB, 0.95); each house's
+  # paint comes from its vertex colour (render_white = 0.97 of it). At 200 a white house was albedo 0.5, a mid-grey as
+  # dark as the tarmac beside it (render at 23,369 m against the 2023 film at 488.5 s: white walls 240-250, road 120);
+  # white masonry paint reflects about 0.75-0.85. v16q's 255 was clipped; 236 x 0.97 = 228 (albedo 0.77). ESTIMATED
+  # until seen in the game's light.
+  bld_render:      {shader: two_stage, detail: render,     macro: {gen: wall, tile_m: 32, streak: 0.02, var: 0.025, hue: 0.004}, colour: [236, 235, 231], spec: [0.05, 8]}
   bld_pebbledash:  {shader: two_stage, detail: pebbledash, macro: {gen: wall, tile_m: 32, streak: 0.03, var: 0.035, hue: 0.008}, colour: [184, 176, 160], spec: [0.04, 6]}   # v16r: greyer (c013_029 read as straw yellow)
   bld_stone:       {shader: two_stage, detail: stonework,  macro: {gen: wall, tile_m: 32, streak: 0.04}, colour: [158, 153, 148], spec: [0.06, 8]}
   bld_brick:       {shader: two_stage, detail: brick,      macro: {gen: wall, tile_m: 32, streak: 0.03}, colour: [136, 90, 76], spec: [0.05, 8]}   # v16r: saturation 0.55 -> 0.44 (ESTIMATED weathered red brick)

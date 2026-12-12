@@ -339,7 +339,10 @@ class Dressing:
             hs = np.zeros(self.n, bool)
             for i in houses[col]:
                 hs[max(0, i - int(6 / self.step)):i + int(6 / self.step) + 1] = True
-            free = hs & (self.town[:, col] | self.village[:, col]) & ~sc.lined[:, col] & ~self.block[:, col] & ~sc.pit_rows
+            # not where the film survey says the side is open or a building front (sc.surveyed): the rule put a garden
+            # wall before houses the films show at the pavement (villages pass 12 Dec)
+            free = hs & (self.town[:, col] | self.village[:, col]) & ~sc.lined[:, col] & ~self.block[:, col] & ~sc.pit_rows & \
+                ~sc.surveyed[:, col]
             hpos = np.array(sorted(set(houses[col])))
             for run in _runs(free):
                 if len(run) * self.step < c["min_run_m"]:

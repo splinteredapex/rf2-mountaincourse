@@ -23,6 +23,7 @@ import numpy as np
 import pyarrow.parquet as pq
 import shapely
 import shapely.ops
+import shapely.affinity
 from pyproj import Transformer
 from scipy.ndimage import gaussian_filter1d
 from scipy.spatial import cKDTree
@@ -101,7 +102,11 @@ SURVEY_EDGE = {"stone_wall": ("stone_wall", (0.8, 1.2, 1.8), 0.5), "rendered_wal
                "fence_post_wire": ("fence_wire", (1.0, 1.1, 1.3), 0.06), "fence_timber": ("fence", (0.9, 1.2, 1.6), 0.08),
                "railings": ("metal", (0.9, 1.1, 1.4), 0.06), "armco": ("metal", (0.7, 0.75, 0.8), 0.08),
                "rock_cutting": ("rock", (1.5, 3.0, 5.0), 1.5),
-               "open_grass": None, "open_moor": None, "pavement_only": None, "trees_no_boundary": None}
+               "open_grass": None, "open_moor": None, "pavement_only": None, "trees_no_boundary": None,
+               # the building's own wall is the edge: nothing is drawn in front of it and no rule may add a garden wall
+               # (villages pass 12 Dec: the value was unknown here, so a `building_front` row never claimed its cells and
+               # a lower-ranked row, the map or the front-garden rule put a wall before a house the film has at the kerb)
+               "building_front": None}
 OPENING_M = {"drive": 4.0, "field_gate": 4.0, "junction_lane": 7.0, "junction_road": 10.0, "car_park": 8.0,
              "layby": 15.0, "forecourt": 12.0}   # gap cut in a film edge at a film opening (ESTIMATED widths)
 WHITE_WALL = re.compile(r"white[- ]?washed|white-painted|whitened wall|white[- ](painted |rendered |washed )?(rubble |stone |concrete |bridge |gate |front |massive stone )*"
@@ -121,7 +126,9 @@ SURVEY_SETBACK = {"0": 0.2, "1": 1.0, "2": 2.0, "3-5": 4.0, "5+": 6.0}
 # ---- buildings as the films show them (data/roadside_survey.csv `building` rows; accuracy pass, 12 Dec 2026)
 FILM_RANK = {("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3,
              ("video_harrison", "med"): 2, ("video_2023", "low"): 1, ("video_harrison", "low"): 0.5}
-_FILM_WALL = [(r"(tan|buff|yellow|brown|cream|sand\w*)[- ]brick", "brick_buff"), (r"white(washed)?|whitewash", "render_white"), (r"cream|beige|magnolia|buff|ivory", "render_cream"),
+_FILM_WALL = [(r"blue[- /]gr[ea]y|gr[ea]y[- /]blue|slate[- ]blue", "render_blue_grey"), (r"(gr[ea]y[- /])?(mauve|lilac)", "render_mauve"),
+              (r"\bteal\b|turquoise", "render_teal"),     # villages pass 12 Dec: paint the 2023 film shows in Kirk Michael
+              (r"(tan|buff|yellow|brown|cream|sand\w*)[- ]brick", "brick_buff"), (r"white(washed)?|whitewash", "render_white"), (r"cream|beige|magnolia|buff|ivory", "render_cream"),
               (r"pebble-?dash", "pebbledash_buff"), (r"red[- ]brick|brick", "brick_red"),
               (r"(grey|gray|dark|manx|rubble|slate)[- ]stone|stone", "stone_manx"),
               (r"grey|gray", "pebbledash_grey"), (r"pink|salmon", "pastel_pink"), (r"yellow", "pastel_yellow"),
@@ -149,6 +156,9 @@ FILM_FOOTPRINT = {"bungalow": (12.0, 8.0), "house_detached": (9.5, 7.5), "house_
 FILM_SETBACK_M = {"0": 0.6, "1": 1.5, "2": 2.5, "3": 3.5, "3-5": 4.5, "5+": 9.0, "": 7.0}
 
 
+_COLOUR_WORD = r"(?:white|cream|magnolia|teal|turquoise|pink|blue|blue-grey|grey|gray|green|yellow|mauve|lilac|beige|buff)"
+
+
 def film_building_style(value, notes):
     """Style facts read from one film `building` row: wall and roof looks, storeys and kind, only what the row
     states (SEEN). Clauses about doors, cars, fences and the like are skipped; a clause naming the roof gives
@@ -156,6 +166,8 @@ def film_building_style(value, notes):
     out = {}
     walls = []
     n = (notes or "").lower()
+    # a list of paint colours is one clause ("teal, cream and white terrace": the comma used to end the building at teal)
+    n = re.sub(rf"\b({_COLOUR_WORD}),\s*(?=(?:pale |light |dark )?{_COLOUR_WORD}\b)", r"\1 and ", n)
     for clause in re.split(r"[,;]| with | behind | beyond ", n):
         if re.search(r"roof|\btil|slate", clause):
             for pat, look in _FILM_ROOF:
@@ -173,6 +185,7 @@ def film_building_style(value, notes):
         seen = set()
         for at, _, look in hits:
             if look not in seen and not (look == "pebbledash_grey" and "stone_manx" in seen) \
+                    and not (look in ("pebbledash_grey", "pastel_blue") and seen & {"render_blue_grey", "render_mauve"}) \
                     and not (look in ("brick_red", "render_cream") and "brick_buff" in seen):   # "tan brick" is one colour
                 walls.append(look)
                 seen.add(look)
@@ -927,7 +940,7 @@ class Scenery:
         import film_buildings
         n_map = len(self.buildings)
         film_buildings.apply(self, surface, out)
-        if len(self.buildings) != n_map:
+        if self._fronts_to_pavement() or len(self.buildings) != n_map:
             self._prepare_building_context()
         nb = dropped = trimmed = 0
         blist = []                                    # build/<section>/buildings.csv: what stands where, and from what
@@ -1456,6 +1469,113 @@ class Scenery:
             self.stats["film_buildings_added" if done else "film_buildings_no_room"] = \
                 self.stats.get("film_buildings_added" if done else "film_buildings_no_room", 0) + 1
 
+    def _fronts_to_pavement(self):
+        """A house the films show at the pavement stands there (Chris, 12 Dec; villages pass). The map has some of them
+        4 to 14 m back (a footprint traced off a roof, a road line a few metres out), and the gap was then filled by a
+        garden wall the film does not have. A mapped house is moved, footprint and all, straight towards the road when
+          - its film `building` row gives a set-back of 0, 1 or 2 (SEEN),
+          - the best film `edge` row on at least half of its 10 m cells is `building_front` (SEEN: its wall is the edge),
+          - no other building on that side stands nearer the road along its span (that one is then the film's), and
+          - the moved footprint touches no other building and no side road.
+        It stops at the back of the pavement (or the row's set-back, if larger). ESTIMATED: the exact distance.
+        Returns how many moved; each is noted in buildings.csv and listed in self.fronts_moved."""
+        self.fronts_moved = []
+        path = getattr(self, "work", self.root) / "data/roadside_survey.csv"
+        if not self.c.get("fronts_to_pavement", True) or not path.exists() or not getattr(self, "film_rows", None):
+            return 0
+        rank = {("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3,
+                ("video_harrison", "med"): 2, ("video_2023", "low"): 1}
+        best = {}
+        for r in csv.DictReader(path.open(encoding="utf-8")):
+            q = rank.get((r["film"], r["confidence"]), 0)
+            if r["kind"] != "edge" or not q or r["value"] not in SURVEY_EDGE:
+                continue
+            try:
+                a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
+            except ValueError:
+                continue
+            for side in ("L", "R") if r["side"] in ("B", "both") else (r["side"],):
+                for c10 in range(int(a // 10), int(np.ceil(b / 10))):
+                    if q > best.get((side, c10), (0,))[0]:
+                        best[(side, c10)] = (q, r["value"])
+        tree = cKDTree(np.c_[self.pe, self.pn])
+
+        def place(g):
+            xy = np.asarray(g.exterior.coords)[:, :2]
+            _, j = tree.query(xy)
+            lat = (xy[:, 0] - self.pe[j]) * self.le[j] + (xy[:, 1] - self.pn[j]) * self.ln[j]
+            k = int(np.argmin(np.abs(lat) - self.half[j]))
+            return (float(self.st[j].min()), float(self.st[j].max()), "L" if lat[k] > 0 else "R",
+                    float(abs(lat[k]) - self.half[j[k]]), int(j[k]))
+        polys = [(i, g) for i, (_, g) in enumerate(self.buildings) if g.geom_type == "Polygon" and g.area >= 4.0]
+        info = {i: place(g) for i, g in polys}
+        bt = shapely.STRtree([g for _, g in polys])
+        on_route = self.line.buffer(2.5)
+        roads = [g for r_, g in self.segments if g.length >= 4 and on_route.intersection(g).length < 0.8 * g.length]
+        rt = shapely.STRtree(roads) if roads else None
+        pw = float(self.c.get("pavement_width_m", 1.8))
+        pav = getattr(self, "pav", None)
+        pos = {i: k for k, (i, _) in enumerate(polys)}
+        done = set()
+        for i, g in polys:
+            s0, s1, side, d, jn = info[i]
+            if i in done or not 4.0 < d <= 14.0 or g.area < 30.0 or self.landmarks.for_building(i) or \
+                    (self.film_style.get(i) or {}).get("_skip"):
+                continue
+            row, _ = house_types.film_row(self, g)
+            if row is None or row["setback"] not in ("0", "1", "2"):
+                continue
+            # the houses joined to it (a terrace, a pair, its own back extension) move with it
+            grp, todo = {i}, [i]
+            while todo:
+                k0 = todo.pop()
+                for k in bt.query(polys[pos[k0]][1].buffer(0.3), predicate="intersects"):
+                    if polys[k][0] not in grp:
+                        grp.add(polys[k][0])
+                        todo.append(polys[k][0])
+            if any(info[k][3] < d - 0.05 or info[k][2] != side or self.landmarks.for_building(k) for k in grp):
+                continue                            # it is not the front of its group, or the group holds a landmark
+            cells = range(int(s0 // 10), int(s1 // 10) + 1)
+            if 2 * sum(best.get((side, c), (0, ""))[1] == "building_front" for c in cells) < len(cells):
+                continue
+            if any(k not in grp and v[2] == side and v[1] >= s0 - 2.0 and v[0] <= s1 + 2.0 and v[3] < d - 2.0 for k, v in info.items()):
+                continue
+            col = 0 if side == "L" else 1
+            target = max(SURVEY_SETBACK.get(row["setback"], 1.0), pw + 0.3 if pav is not None and pav[jn, col] else 0.5)
+            sg = -1.0 if side == "L" else 1.0
+            vec = sg * np.array([self.le[jn], self.ln[jn]])
+            shift, moved = d - target, None
+            for _ in range(3):
+                if shift < 1.0:
+                    break
+                cand = shapely.affinity.translate(g, vec[0] * shift, vec[1] * shift)
+                short = target - place(cand)[3]
+                if short > 0.05:
+                    shift -= short + 0.05          # the road bends towards it: stop that much sooner
+                    continue
+                moved = cand
+                break
+            if moved is None:
+                continue
+            dx, dy = vec[0] * shift, vec[1] * shift
+            new = {k: shapely.affinity.translate(polys[pos[k]][1], dx, dy) for k in grp}
+            if any(polys[k][0] not in grp for g_ in new.values() for k in bt.query(g_.buffer(0.2), predicate="intersects")) or \
+                    (rt is not None and any(len(rt.query(g_.buffer(2.0), predicate="intersects")) for g_ in new.values())):
+                self.stats["fronts_to_pavement_no_room"] = self.stats.get("fronts_to_pavement_no_room", 0) + 1
+                continue
+            for k, g_ in new.items():
+                self.buildings[k] = (self.buildings[k][0], g_)
+                info[k] = place(g_)
+                done.add(k)
+            note = f"moved {shift:.1f} m to the pavement line (film {row['film'].replace('video_', '')} {row['t']} s: set-back {row['setback']}, edge building_front)"
+            self.film_note[i] = (self.film_note.get(i, "") + "; " if self.film_note.get(i) else "") + note
+            self.fronts_moved.append(dict(station_m=round((s0 + s1) / 2), side=side, was_m=round(d, 1), now_m=round(info[i][3], 1),
+                                          notes=row["notes"][:80]))
+        self.stats["fronts_to_pavement"] = len(self.fronts_moved)
+        if self.fronts_moved:
+            print("fronts to the pavement: " + ", ".join(f"{m['station_m']} {m['side']} {m['was_m']}->{m['now_m']} m" for m in self.fronts_moved), flush=True)
+        return len(self.fronts_moved)
+
     def _film_style(self, poly, base_kind):
         """Style override for one building from the film row that covers its station and side (see _film_buildings),
         or None. The best row wins (2023 high first), then the nearest in station; a row logged at the kerb (set-back
@@ -1481,6 +1601,9 @@ class Scenery:
                 continue
             if fr_["value"] in ("campsite", "caravan_site", "church", "industrial", "petrol_station", "ruin"):
                 continue
+            own = getattr(self, "film_single", {}).get((fr_["film"], fr_["a"], fr_["b"], fr_["side"], fr_["value"]))
+            if own is not None and own != (round(float(poly.centroid.x), 1), round(float(poly.centroid.y), 1)):
+                continue                          # a one-building row that film_buildings.apply gave to another footprint
             fs = film_building_style(fr_["value"], fr_["notes"])
             if not fs:
                 continue
@@ -1578,6 +1701,8 @@ class Scenery:
         if film:
             # the film row's colour, storeys, roof and kind (SEEN) replace the rule's random pick
             st_.update({k: v for k, v in film.items() if k in st_ or k == "film_walls"})
+            if film.get("kind") and film["kind"] != "shop":
+                st_["shopfront"] = False            # the film calls it a house or a terrace: no shopfront by the rule's dice
             st_["source"] = (st_["source"] + ";" if st_["source"] != "rule" else "") + film["film_source"]
             if "storeys" in film:
                 st_["wall_h"] = float(st_["storeys"]) * float(st_["storey_h"]) + 0.3
@@ -1822,13 +1947,18 @@ class Scenery:
                 lay.look("Buildings", look, cx, cy, [P(*A0, z0), P(*B0, z0), P(*B0, z1), P(*A0, z1)], -t3)
                 lay.look("Buildings", look, cx, cy, [P(*B1, z0), P(*A1, z0), P(*A1, z1), P(*B1, z1)], t3)
             zf = top_ground + (2.7 if tall else 2.55)
-            for q in (a + t_dir * 0.18, b - t_dir * 0.48):           # pilasters, 0.3 m wide, 0.14 proud
-                box(q, q + t_dir * 0.30, 0.0, 0.14, top_ground - 0.1, zf, sign)
-            box(a + t_dir * 0.48, b - t_dir * 0.48, 0.0, 0.10, top_ground - 0.1, top_ground + 0.42, sign)   # stallriser
-            p0, p1 = a + t_dir * 0.48 + outward * 0.04, b - t_dir * 0.48 + outward * 0.04
-            lay.mesh("Buildings", "bld_window", cx, cy).face(
-                [P(*p0, top_ground + 0.42), P(*p1, top_ground + 0.42), P(*p1, zf - 0.05), P(*p0, zf - 0.05)],
-                o3, window_uv("shopfront" if hr.random() < 0.6 else "shopfront_timber"))
+            # one pane is a shop window, not a wall of glass: a long front is divided into bays of about 3.5 m, a
+            # pilaster between each (villages pass 12 Dec: one 30 m pane of dark glass, Kirk Michael 23,255 m R)
+            nb_ = max(1, int(round(ln / 3.5)))
+            for kb_ in range(nb_):
+                a_, b_ = a + t_dir * (ln * kb_ / nb_), a + t_dir * (ln * (kb_ + 1) / nb_)
+                for q in (a_ + t_dir * 0.18, b_ - t_dir * 0.48):           # pilasters, 0.3 m wide, 0.14 proud
+                    box(q, q + t_dir * 0.30, 0.0, 0.14, top_ground - 0.1, zf, sign)
+                box(a_ + t_dir * 0.48, b_ - t_dir * 0.48, 0.0, 0.10, top_ground - 0.1, top_ground + 0.42, sign)   # stallriser
+                p0, p1 = a_ + t_dir * 0.48 + outward * 0.04, b_ - t_dir * 0.48 + outward * 0.04
+                lay.mesh("Buildings", "bld_window", cx, cy).face(
+                    [P(*p0, top_ground + 0.42), P(*p1, top_ground + 0.42), P(*p1, zf - 0.05), P(*p0, zf - 0.05)],
+                    o3, window_uv("shopfront" if hr.random() < 0.6 else "shopfront_timber"))
             if not tall:
                 box(a + t_dir * 0.12, b - t_dir * 0.12, 0.0, 0.16, zf, zf + 0.12, sign)   # head over a low front
         if (st_["shopfront"] or st_["kind"] == "pub") and facing > 0 and ln > 3.5 and tall:
