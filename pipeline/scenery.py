@@ -2258,8 +2258,13 @@ class Scenery:
             # (accuracy pass 12 Dec: they were a solid grey sheet; Ballaugh Bridge, Milntown, the school, Lezayre Road)
             rail = ""
             if r["value"] == "railings":
-                look = next((lk for pat, lk in ((r"white", "steel_white"), (r"green", "sign_green"), (r"blue", "sign_blue"),
-                                                (r"black|iron|dark", "trim_black")) if re.search(pat, nt_, re.I)), "steel_grey")
+                # the colour word that stands before "railings" ("black iron railings on low brick wall, white flats
+                # behind" is black), else any colour word in the notes
+                paint_ = (("white", "steel_white"), ("green", "sign_green"), ("blue", "sign_blue"), ("black", "trim_black"),
+                          ("iron", "trim_black"), ("dark", "trim_black"))
+                own_ = re.search(r"\b(white|green|blue|black|iron)\b(?:[ -]\w+){0,3}?[ -]+railings", nt_, re.I)
+                look = dict(paint_)[own_.group(1).lower()] if own_ else next(
+                    (lk for w_, lk in paint_ if re.search(w_, nt_, re.I)), "steel_grey")
                 foot_ = re.search(r"on (?:a |the )?(?:low |white |painted )*(stone|slate|rendered|brick|white)?\s*wall|"
                                   r"(stone|rendered|brick)? ?wall at (?:the |its )?foot", nt_, re.I)
                 wm = ""
