@@ -1308,6 +1308,15 @@ class Scenery:
             k = int(np.argmin(np.abs(o) - self.half[i]))
             return float(st[i].min()), float(st[i].max()), "L" if o[k] > 0 else "R", float(abs(o[k]) - self.half[i[k]])
         have = [place(g) for _, g in self.buildings if g.geom_type in ("Polygon", "MultiPolygon")]
+        # a building already modelled by hand from the film (config/landmarks.yaml: cabin, stand, hut at a station and
+        # side) is not added a second time as a house (v16r + s4: four marshals' cabins on the Mountain stood twice)
+        lmp = self.root / "config/landmarks.yaml"
+        for it in ((yaml.safe_load(lmp.read_text(encoding="utf-8")) or {}).get("landmarks", []) if lmp.exists() else []):
+            ref = it.get("station_ref")
+            if ref is None or it.get("side") not in ("L", "R") or it.get("type") in ("ground", "clear", "wall"):
+                continue
+            a_, b_ = (ref if isinstance(ref, list) else [ref, ref])
+            have.append((float(a_), float(b_), it["side"], float(it.get("beyond_edge_m", 0.0))))
         btree = shapely.STRtree([g for _, g in self.buildings])
         roads = [g.buffer(SIDE_ROAD_WIDTH[r["class"]] / 2 + 1.0) for r, g in self.segments
                  if r["class"] in SIDE_ROAD_WIDTH and self.line.buffer(2.5).intersection(g).length < 0.8 * g.length]
