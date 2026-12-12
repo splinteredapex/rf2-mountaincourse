@@ -517,10 +517,21 @@ class Scenery:
         scoreboard and the paddock awnings."""
         self.gs, self.pit_width = g or {}, pit_width
         self.paddock = None
+        side = 1.0 if getattr(self, "pit_side", 0) == 0 else -1.0
+        ap = self.gs.get("apron")
+        if ap:                                          # concrete between the pit lane and the Grandstand (photographs 2013-2023)
+            stations = np.arange(ap["from_m"], ap["to_m"] + 1, 5.0)
+            near, far = [], []
+            for s_ in stations:
+                _, i = self._at(s_, 0.0)
+                near.append(self._at(s_, side * (self.half[i] + pit_width - 0.5))[0])
+                far.append(self._at(s_, side * (self.half[i] + ap["to_beyond_edge_m"]))[0])
+            area = Polygon(near + far[::-1]).buffer(0)
+            self.stats["grandstand_apron_m2"] = int(area.area)
+            self.ground.append((ap.get("material", "hardstanding"), area))
         pd = self.gs.get("paddock")
         if not pd:
             return
-        side = 1.0 if getattr(self, "pit_side", 0) == 0 else -1.0
         stations = np.arange(pd["from_m"], pd["to_m"] + 1, 5.0)
         near = [self._at(s_, side * pd["near_m"])[0] for s_ in stations]
         far = [self._at(s_, side * pd["far_m"])[0] for s_ in stations]
@@ -554,7 +565,44 @@ class Scenery:
         if w:                                           # between the road and the pit lane
             _, i = self._at(w["from_m"], 0.0)
             d = run(w["from_m"], w["to_m"], side * (self.half[i] + w["gap_m"]))
-            self._wall(lay, d, w.get("height_m", 1.0), 0.3, "stone_wall", surface, P, kind="Walls")
+            if w.get("look"):
+                # a smooth cast-concrete barrier with a level top (film 2023, 1266.0-1268.0 s), not a rubble field wall
+                # with a wandering top; logged as an edge like any wall, so boards and crowd treat it the same
+                self.__dict__.setdefault("edge_log", []).append((d, float(w.get("height_m", 1.0)), 0.3, "stone_wall", "Walls", 0.0))
+                lm_.pit_wall(lay, d, surface(d[:, 0], d[:, 1]), P, w.get("height_m", 1.0), 0.3, w["look"])
+            else:
+                self._wall(lay, d, w.get("height_m", 1.0), 0.3, "stone_wall", surface, P, kind="Walls")
+            fs_ = gs.get("fuel_stands")
+            if fs_ and fs_.get("enabled", True):        # refuelling stands along the pit side of the wall
+                k_ = 0
+                for s_ in np.arange(fs_["from_m"], fs_["to_m"] + 0.01, float(fs_.get("pitch_m", 3.4))):
+                    q, i = self._at(s_, side * (self.half[i] + w["gap_m"] + 0.15))
+                    k_ += 1
+                    lm_.fuel_stand(lay, q, np.array([self.te[i], self.tn[i]]), side * np.array([self.le[i], self.ln[i]]),
+                                   float(surface(*q)[0]), P, number=k_ if fs_.get("numbers", True) else None, o=fs_)
+                self.stats["fuel_stands"] = k_
+            hut = gs.get("exit_hut")
+            if hut and hut.get("enabled", True):        # the brown hut and chequered board at the end of the pit wall
+                q, i = self._at(hut.get("station_m", w["to_m"] - 2.0), side * (self.half[i] + w["gap_m"]))
+                lm_.exit_hut(lay, q, np.array([self.te[i], self.tn[i]]), side * np.array([self.le[i], self.ln[i]]),
+                             float(surface(*q)[0]), P, hut)
+                self.stats["pit_exit_hut"] = 1
+        aw = gs.get("apron_wall")
+        if aw and aw.get("enabled", True):              # low white wall between the pit lane and the Grandstand apron
+            gap_every, gap_m = float(aw.get("gap_every_m", 18.0)), float(aw.get("gap_m", 3.0))
+            n_ = 0
+            for s_ in np.arange(aw["from_m"], aw["to_m"] - 1.0, gap_every):
+                e_ = min(s_ + gap_every - gap_m, aw["to_m"])
+                _, i = self._at(s_, 0.0)
+                off = side * (self.half[i] + self.pit_width + float(aw.get("beyond_strip_m", 0.4)))
+                seg = np.array([self._at(x_, off)[0] for x_ in np.arange(s_, e_ + 0.01, 5.0)])
+                zs = surface(seg[:, 0], seg[:, 1])
+                for k_ in range(len(seg) - 1):
+                    lm_.low_wall(lay, seg[k_], seg[k_ + 1], float(zs[k_]), float(zs[k_ + 1]), P, float(aw.get("height_m", 0.85)),
+                                 float(aw.get("width_m", 0.25)), aw.get("look", "render_white"))
+                self.__dict__.setdefault("edge_log", []).append((seg, float(aw.get("height_m", 0.85)), 0.25, "wall_house", "Walls", 0.0))
+                n_ += 1
+            self.stats["apron_wall_lengths"] = n_
         sb = gs.get("scoreboard")
         if sb and sb.get("enabled", True):              # opposite the Grandstand
             _, i = self._at(sb["from_m"], 0.0)

@@ -69,3 +69,98 @@ Ginger Hall 126,904 -> 127,300; Curraghs 279,185 -> 279,102. Objects unchanged o
 
 Not done: Quarterbridge and Braddan Bridge buildings, Ballaugh pub (27,621), the white cottage at 8,761, the
 village terraces (capture review item 12), the Wildlife Park car park beyond the entrance.
+
+## Ballacraine and the Grandstand, from dated photographs (12 Dec 2026)
+
+Chris (12 Dec): Ballacraine "is actually a light lilac colour on the external walls ... an iconic building"; "refine
+the grandstand building and the pit lane/pit wall area again. There are lots of photographs online". Photographs were
+used as reference for shape, size and colour only: nothing is copied or traced, and no logo or lettering is drawn.
+Marks: **photo** = seen in a dated photograph online, **film** = seen in an onboard frame, **map** = measured from map
+data, **text** = read in a published page, **est** = estimated. Renders: `out/renders/grandstand_*/` (not committed).
+
+Photographs (Wikimedia Commons, most from Geograph, CC BY-SA; viewed 12 Dec 2026):
+
+| Ref | File | Date |
+| --- | --- | --- |
+| B1 | A3 at Ballacraine (geograph 7603610) | 15 Aug 2023 |
+| B2 | Former Ballacraine Hotel (geograph 8167593) | 5 Oct 2023 |
+| B3 | Former Ballacraine Hotel, Main Road, St John's (geograph 6286992) | 22 Sep 2019 |
+| B4 | Ballacraine Cornering.JPG | 30 May 2014 |
+| G1 | TT Grandstand in Douglas.jpg | 19 Dec 2020 |
+| G2 | TT Grandstand (geograph 8155090) | 6 Oct 2023 |
+| G3 | TT Grandstand, Glencrutchery Road (geograph 8170923) | 6 Oct 2025 |
+| G4 | Isle of Man TT Course, Glencrutchery Road (geograph 8397402) | 6 Oct 2025 |
+| G5 | TT Grandstand Isle of Man pit refuelling stands and scoreboard.jpg | 4 Jun 2013 |
+| G6 | Pit lane on TT circuit (geograph 3620961); Pit lane and leaderboards from VIP area (3620984) | 25 Aug 2013 |
+| G7 | Rear of Manx TT Grandstand (geograph 3620170) | 25 Aug 2013 |
+| G8 | Douglas, grandstand (geograph 4613938) | 10 Aug 2015 |
+| G9 | Pit lane exit IMG 0269.JPG; The Pits (geograph 416604) | 2010; about 2007 |
+
+Text: Wikipedia "TT Grandstand"; iomttraces.com 8 Oct 2020 and Manx Radio 4 Mar 2022, 20 Mar 2024 (scoreboard);
+iomtoday.co.im 29 Aug 2025 (screens); Manx Radio 9 Feb 2025 (winners' enclosure); planning 06/01678/B (units under the
+seats); Motorcycle News June 2010 (pit lane limit). Map: OpenStreetMap way 59392898 (Grandstand) and 1163905683 (pit
+lane); our own building data. Films: 2023 onboard `work/video_2023` (249.3-250.6 s, 1266.0-1268.4 s), 2025 onboard
+`work/video_harrison` (f_0015 to f_0018).
+
+### Ballacraine (the former hotel, 12,250 m, outside of the right-hander)
+
+| Fact | Source | Modelled |
+| --- | --- | --- |
+| Walls a very pale pink-lilac; near white in full sun or at dusk | photo B1 (clearest), B2, B3, B4; film 2023 250.0 s wall 222, 217, 222; Chris | look `render_lilac` 0.90, 0.85, 0.91 (value est) |
+| No repaint seen between 2014 and 2023; nothing newer than Oct 2023 found | photo B1-B4 | |
+| Two storeys; smooth render, plinth, moulded cornice | photo B2, B3; film | as before |
+| Dark grey fascia band above the cornice, low hipped slate roof hidden behind | photo B2, B3; film 249.6 s | `cornice.parapet_look: flashing_lead` |
+| Two tall end stacks in the wall colour, dark caps, four or five terracotta pots | photo B2, B3 | `end_stacks` (height 2.6 m est) |
+| Six-over-six sashes, white frames, plain white sills | photo B2, B4 | `window_style: cottage_white`, white sills |
+| Door with a white surround and transom light, no porch; black in 2014 and 2019, grey-blue in Oct 2023 | photo B2-B4 | grey door |
+| Black iron railings before the two ground-floor front windows; small dark plaque between the floors by the corner | photo B2, B3; film 250.0 s (plaque) | `window_guards`, `plaque` |
+| Three bays face the riders, one window column on the wall along the A3 (the photographs count four bays, the fourth on a canted corner) | film 249.6-250.0 s; photo B2 | three bays and a side column; the cant is not modelled |
+| Open tarmac forecourt, no front wall; planters | photo B2, B3 | forecourt open; planters not modelled |
+| Dark stone wall about 2 m and a slate-roofed outbuilding along the A3 | photo B1; film 250.6 s | existing entry (left) |
+| Race week: boards across the junction mouth in front of it and round its foot, blue sheeting; red-and-white padding with banners in 2014 | film 2023 249.6-250.6 s; photo B4 | `config/dressing.yaml` extra boards 12,243-12,300 L (36 m drawn; stations est from the mapped mouth); the yellow barriers that stood across the mouth are gone |
+| Size: frontage 12-13 m, cornice about 6.5 m | est from photographs; map 12.7 x 12.4 m | eaves 7.5 m (storey 3.6 m, est) |
+
+### Grandstand, pit lane and pit wall (Glencrutchery Road)
+
+| Fact | Source | Modelled |
+| --- | --- | --- |
+| Built for the 1986 TT in brick, replacing the 1920s timber stand; seating 30 ft further from the refuellers | text (Wikipedia) | |
+| No roof: one raked tier of bench rows on a single-storey red-brick base, about 8-10 rows, pale grey seats, dark rail | photo G1, G2, G7, G8; film 2023 1266.0 s | 10 rows, top at 8.3 m (rows est) |
+| Footprint 112.7 x 8.3 m, long axis 51 deg, with a 7.7 x 6.6 m step at the back 45-53 m from the south-west end | map (OSM, our data) | seating 8.3 m deep (was 12.5) |
+| Row of about ten white flagpoles along the back | photo G1, G2; film 2023, 2025 | flags every 7 m |
+| Under the seats, facing the pit lane: brick bays with doors and small windows; a banner strip on the deck edge | photo G2, G8; text (planning 2006); film | doors and windows (rhythm est), white band with generic boards |
+| Rear: glazed units, two open brick stairs, lift towers at both ends | photo G7, G8 | not modelled (not seen from the road) |
+| Tower: red brick, near the middle of the stand, control floors over the pit-lane side on concrete columns with a canted front, banner bands under white-framed glazing, flat roof with rails, lattice mast behind | photo G1, G2, G3, G8; film 2023 1266.0 s, 2025 f_0016-17 | rebuilt so; three glazed floors (film), 17.5 m (est) |
+| Tower 59 m from the north-east end (reached first), 48 m from the other | map (the step at the back); film 2023: tower 1266.5 s, stand end 1267.2 s | 56 % along (was 30 %) |
+| Pit lane on the grandstand side, between road and stand, pale concrete slabs with white lane lines | photo G5, G6, G8; film 2023 | `road_pitlane` pale concrete; lane lines not drawn |
+| Pit lane about 330 m, centre about 11 m from the road centre; stand front about 17 m beyond | map (OSM) | ours 310 m, strip 14 m wide, stand front 24.6 m from the road edge: left as it is |
+| Pit wall: low concrete barrier, dark road face (2020), Armco in 2013; race banners on the road face | photo G1, G5; film 2023 | `pit_wall.look: concrete`, 1.0 m (est); boards from the film survey |
+| Refuelling stands on the road side of the pit lane against the wall: posts with numbered head boards and galvanised stepped frames, about 3 m apart | photo G1, G2, G5, G6; film 2023 1266.0-1268.0 s | 56 at 3.4 m (count and pitch est) |
+| Low white wall with gaps and "No smoking" signs between pit lane and apron; concrete apron | photo G2, G5, G6 | `apron`, `apron_wall` (run, height est); signs not drawn |
+| 60 km/h sign and STOP box at the pit entry; limit from 2010 | photo G9; text (MCN 2010) | not modelled |
+| No start gantry; start lights on a post at the pit exit (2010) | photo G9; film 2023 | our gantry stays: the game needs its lamps to start a race |
+| Brown flat-roofed hut and a chequered board on a pole where the pit wall ends | film 2023 1268.4 s | `exit_hut` (size est) |
+| Scoreboard opposite dismantled Nov 2020; replacement on hold; temporary screens since 2022 | text (iomttraces, Manx Radio, iomtoday) | scoreboard off, big screen on (already so) |
+| Opposite, out of season: two-storey grey timber-clad timekeepers' hut, mesh fence | photo G4, G1; film 2025 f_0015 | existing cabin |
+| Opposite: Douglas Borough Cemetery, stone wall with coping, green railings between stone piers, trees, pavement with lamp posts | photo G1; film 2023 1266.6-1267.6 s | film survey rows (right side); railings not modelled |
+| Rider leaving for Bray Hill has the stand on the left | map; films | as built |
+| Capacity about 1,050 | text (secondary; unconfirmed) | |
+| Noble's Park behind: grass, paths, marquees in season | photo G7 | paddock as before |
+
+**Pit geometry and AI: unchanged.** `config/course.yaml` `pit` and `config/track.yaml` `pits` are as they were, so the
+pit path, boxes and gates in the `.aiw` are the same. The real pit lane has the stopping places against the pit wall
+and the through lane on the grandstand side; ours has the driving lane beside the wall (centre 2.0 m from it) and the
+boxes beyond. The stands therefore reach 0.65 m into the 4 m lane and are not solid.
+
+Cost, test sections before and after (scenery faces / objects): Grandstand 60.19-60.80 km 198,725 / 152 -> 202,867 /
+153; Ballacraine 11.95-12.55 km 342,325 / 184 -> 342,338 / 186 (the two objects are the boards). No new material.
+
+Full-lap build on the merged branch (70c0c36 plus this work): 56 refuelling stands, 1 exit hut, 9 lengths of apron
+wall, apron 8,117 m2; the boards on the pit wall's road face are sector 4's (`pit_wall.boards`). `tools/view_budget.py
+lap`: busiest view 744 objects and 765,227 triangles at 2,000 m, so the start area is not the worst view. The `.aiw`
+made from it has 45 pit lane waypoints and 11 pit boxes, and its pit, garage and AUX lines are the same as the main
+tree's.
+
+Not done: the stand's rear (stairs, lift towers); the canted corner of Ballacraine; pit lane lane lines, STOP box and
+60 km/h sign; cemetery railings; a 2024-2026 photograph of Ballacraine (none found); the boards and blue
+sheeting along Ballacraine's side wall after 12,300 m (the wall is too close to the road edge for the board model).

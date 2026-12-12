@@ -54,6 +54,10 @@ ATLAS = {
         ("lens_red_off", (0.24, 0.05, 0.05)), ("lens_amber_off", (0.27, 0.16, 0.04)), ("lens_green_off", (0.04, 0.17, 0.10)),
         # landmark paint seen in photos (Halfway House salmon-pink render)
         ("render_salmon", (0.86, 0.58, 0.50)),
+        # Ballacraine (the former hotel): light lilac render. Chris (12 Dec, local): "a light lilac colour on the external
+        # walls"; photographs of 15 Aug 2023, 5 Oct 2023 and 22 Sep 2019 (Wikimedia Commons / Geograph, docs/model-makeovers.md)
+        # show a very pale pink-lilac, near white in full sun (2023 onboard 250.0 s: wall 222, 217, 222). Value ESTIMATED by eye.
+        ("render_lilac", (0.90, 0.85, 0.91)),
     ],
     "bld_roof": [
         ("slate_grey", (0.30, 0.32, 0.36)), ("slate_dark", (0.22, 0.23, 0.26)), ("slate_blue", (0.28, 0.32, 0.38)),
@@ -82,7 +86,7 @@ CELLS = {name: (atlas, i) for atlas, cells in ATLAS.items() for i, (name, _) in 
 # rows keep their real size on every building. Looks not listed stay flat atlas colours.
 FAMILY = {
     "bld_render": ["render_white", "render_cream", "render_magnolia", "pastel_blue", "pastel_pink",
-                   "pastel_yellow", "pastel_green", "render_black_white", "chimney_render", "render_salmon"],
+                   "pastel_yellow", "pastel_green", "render_black_white", "chimney_render", "render_salmon", "render_lilac"],
     "bld_pebbledash": ["pebbledash_grey", "pebbledash_buff"],
     "bld_stone": ["stone_manx", "stone_warm", "sandstone_red", "chimney_stone", "bridge_stone", "memorial_granite"],
     "bld_brick": ["brick_red", "chimney_brick"],

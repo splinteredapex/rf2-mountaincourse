@@ -63,13 +63,18 @@ landmarks:
     # v16r, from the 2023 onboard at 1266.0-1267.6 s (work/video_2023): the stand is OPEN (no canopy), pale seats over a
     # red-brick building with a white sponsor band, flags along the back; the tower is a brick shaft with three glazed
     # floors, dark bands and a lattice mast, standing at the front with the longer part of the stand after it.
-    model_opts: {height_m: 9.5, tiers: 12, seating_depth_m: 12.5, front_wall_m: 3.4, wall: brick_red, band: steel_white,
+    # 12 Dec, refined from dated photographs and the map footprint (docs/model-makeovers.md "Grandstand, pit lane and
+    # pit wall"): the stand is one raked tier of about ten bench rows on a single-storey brick building 8.3 m deep (map
+    # footprint 112.7 x 8.3 m), so it is lower and shallower than v16r had it (12 rows, 12.5 m, 9.5 m high); the tower
+    # stands where the footprint steps out at the back, 56 % along from the end reached first (it was put at 30 %),
+    # with its control floors forward over the apron on columns and a canted front.
+    model_opts: {height_m: 8.3, tiers: 10, seating_depth_m: 8.3, front_wall_m: 3.4, wall: brick_red, band: steel_white,
                  riser: concrete, tread: concrete, seat: sill_stone, crowd_fill: 0.45,
-                 tower: {w: 7.5, d: 7.5, h: 19.0, look: brick_red, band: trim_black, floor_h: 2.8, glazed_floors: 3,
-                         overhang_m: 0.6, mast_m: 7.0, along: 0.3, forward_m: 2.0}}
+                 tower: {w: 7.7, h: 17.5, look: brick_red, band: trim_black, floor_h: 2.9, glazed_floors: 3, band_h: 1.05,
+                         glazing: casement_white, forward_m: 2.5, chamfer_m: 2.3, overhang_m: 0.35, mast_m: 7.0}}
     style: {kind: church, roof_shape: flat, wall: brick_red, roof: flat_grey, windows: false, door: false, chimneys: 0}
-    measured: footprint 113 x 15 m (map); seen in the 2023 onboard (1266.0-1267.6 s) open terraced seating with no roof, red-brick base with a white band of boards, white rails, flags on poles along the back, brick tower with three glazed floors and a mast; 1986 brick grandstand with a race control tower (published history)
-    estimated: heights (stand 9.5 m, tower 19 m plus a 7 m mast), tower 7.5 m square and 30 % along the stand from the end reached first, door and window rhythm of the brick front, seat colour (pale grey), crowd fill
+    measured: footprint 112.7 x 8.3 m with a 7.7 x 6.6 m step at the back 45-53 m from the south-west end, where the tower stands (map); seen in photographs of 19 Dec 2020, 6 Oct 2023 and 6 Oct 2025 (Wikimedia Commons / Geograph) an unroofed single raked tier of bench rows on a single-storey red-brick base, a row of white flagpoles along the back, the brick tower with a canted front on concrete columns over the pit-lane side, flat roof with rails, lattice mast behind; seen in the 2023 onboard (1266.0-1267.6 s) open terraced seating with no roof, red-brick base with a white band of boards, white rails, flags on poles along the back, brick tower with three glazed floors and a mast; 1986 brick grandstand with a race control tower (published history)
+    estimated: heights (stand 8.3 m to the top rail's foot, tower 17.5 m plus a 7 m mast), the tower's width 7.7 m (the footprint's rear step) and its 2.5 m overhang, door and window rhythm of the brick front, seat colour (pale grey), crowd fill
 
   - name: Timekeepers' box
     type: cabin
@@ -246,18 +251,29 @@ landmarks:
   - name: Ballacraine Hotel
     building: Ballacraine Inn
     model: inn
-    # v16r, 2023 onboard 249.3-250.6 s (Chris's screenshot is from this film): the white block on the outside of the
-    # right-hander, hard against the road, two tall storeys under a deep white cornice with the low roof hidden
+    # v16r, 2023 onboard 249.3-250.6 s (Chris's screenshot is from this film): the block on the outside of the
+    # right-hander, hard against the road, two tall storeys under a deep cornice with the low roof hidden
     # behind it, three bays of tall white sashes and a central door facing the riders coming from Douglas, a plain
-    # white wall along the road with one column of windows. It stood one storey high up to v16q.
-    model_opts: {storeys: 2, front: approach, bays: 3, side_bays: 1, window_h: 1.9, window_w: 1.05, sill_m: 1.0, window_style: sash_white,
-                 portico: false, porch: false, benches: 0, chimneys: 0, door_look: trim_black, door_h: 2.3,
-                 plinth: render_white, trim: render_white, frame: frame_white,
-                 cornice: {h: 0.55, proj: 0.22, parapet: 0.7, look: render_white}}
-    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_white, roof: slate_grey, roof_shape: hipped, pitch_deg: 10,
+    # wall along the road with one column of windows. It stood one storey high up to v16q.
+    # 12 Dec (Chris, local: "a light lilac colour on the external walls ... an iconic building"), checked against dated
+    # photographs (docs/model-makeovers.md "Ballacraine"): Wikimedia Commons / Geograph 7603610 (15 Aug 2023, walls plainly
+    # pale pink-lilac), 8167593 (5 Oct 2023, off-white with a lilac cast, grey-blue door), 6286992 (22 Sep 2019, lilac tint,
+    # black door), "Ballacraine Cornering" (30 May 2014, lilac-white). SEEN in those: smooth painted render with a plinth and
+    # a moulded cornice, a dark grey fascia band above it hiding a low hipped slate roof, two tall end stacks in the wall
+    # colour with dark caps and four or five terracotta pots, six-over-six white sashes with plain white sills, no porch,
+    # a door with a white surround and transom light, black iron railings in front of the two ground-floor front
+    # windows, a small dark plaque between the floors by the corner. The 2023 film has it near white in full sun
+    # (wall 222, 217, 222 at 250.0 s): the same paint, washed out.
+    model_opts: {storeys: 2, front: approach, bays: 3, side_bays: 1, window_h: 1.9, window_w: 1.05, sill_m: 1.0, window_style: cottage_white,
+                 portico: false, porch: false, benches: 0, chimneys: 0, door_look: steel_grey, door_h: 2.3,
+                 plinth: render_lilac, trim: render_lilac, frame: frame_white, sill_look: frame_white,
+                 window_guards: trim_black, plaque: {z: 3.9, w: 0.7, h: 0.45, look: trim_black},
+                 end_stacks: {h: 2.6, size: [0.7, 1.7], pots: 4, look: render_lilac},
+                 cornice: {h: 0.55, proj: 0.22, parapet: 0.7, look: render_lilac, parapet_look: flashing_lead}}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_lilac, roof: slate_grey, roof_shape: hipped, pitch_deg: 10,
             storeys: 2, storey_h: 3.6}
-    measured: footprint 12.7 x 12.4 m, 3.7 m from the centre line (map); seen in the 2023 onboard (249.3-250.6 s) white render, two tall storeys, cornice and parapet, three-bay front with tall sashes and a central door facing the approach, plain wall with one window column along the road; former inn, now a private house (published); Chris's landmark photo set (2026-12-08)
-    estimated: storey height 3.6 m (eaves 7.5 m, parapet to 8.2 m, the film shows two storeys, Chris's note says three; check in the game), window sizes, which wall of the footprint is the front (the one facing the approach)
+    measured: footprint 12.7 x 12.4 m, 3.7 m from the centre line (map); seen in the 2023 onboard (249.3-250.6 s) pale render, two tall storeys, cornice and parapet band, three-bay front with tall sashes and a central door facing the approach, plain wall with one window column along the road; seen in dated photographs 2014-2023 (Wikimedia Commons / Geograph, listed in docs/model-makeovers.md) light lilac walls, grey fascia band, two end stacks with pots, six-over-six sashes, railings, plaque, door grey-blue in Oct 2023; Chris (12 Dec 2026) light lilac; former inn (closed 1984), now a private house (published)
+    estimated: the lilac's exact value (0.90, 0.85, 0.91; by eye from the Aug 2023 photograph and Chris's word), storey height 3.6 m (eaves 7.5 m, band to 8.2 m; the films and photographs show two storeys), window sizes, stack height 2.6 m and their place at mid-depth of the end walls, which wall of the footprint is the front (the one facing the approach)
 
   - name: Ballacraine, white cottage before the corner (right)
     station_ref: [12205, 12225]
