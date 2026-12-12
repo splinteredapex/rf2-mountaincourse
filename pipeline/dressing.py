@@ -216,11 +216,20 @@ class Dressing:
             if self.block[j, col] or sc.pit_rows[j]:
                 continue
             beyond = back
-            if bare_min is not None and not self.edges_at(j, col, hard=True):
-                beyond = max(back, bare_min)                 # nothing drawn here: well off the road (Chris, v16q)
-            for g in self.edges_at(j, col, hard=True):
-                if g[0] - gap - need / 2 < beyond < g[1] + gap:          # inside or hard up against an edge: behind it
-                    beyond = g[1] + gap + need / 2
+            if bare_min is not None:
+                # people and what they use (posts, huts, towers, tents): behind the first real edge with room, as the
+                # crowd (Chris, v16q: never in front of it); nothing drawn here: well off the road
+                got = self.behind_edge(j, col, need + gap)
+                if got is None:
+                    beyond = max(back, bare_min)
+                elif got[3] is not None:
+                    beyond = got[3]
+                else:
+                    beyond = max(back, got[0] + gap + need / 2) if back < got[0] + got[1] - need / 2 else got[0] + gap + need / 2
+            else:
+                for g in self.edges_at(j, col, hard=True):
+                    if g[0] - gap - need / 2 < beyond < g[1] + gap:          # inside or hard up against an edge: behind it
+                        beyond = g[1] + gap + need / 2
             x, y, z, t, f = self.at(j, col, beyond)
             if self.clear_of_buildings(x, y, need / 2):
                 return j, x, y, z, t, f
@@ -955,7 +964,10 @@ class Dressing:
                 if value in ("padding", "tyre_stack") or (value == "straw_bales" and b - a < 6.0):
                     points.append((value, a, b, side_, sbk, notes, src))        # single things, placed below
                     continue
-                kind, mat = {"red_white_blocks": ("blocks", "barrier_red_white"), "air_fence": ("air", col_),
+                rw = bool(re.search(r"red[ /-]*(and|&)?[ /-]*white|white[ /-]*(and|&)?[ /-]*red|alternat", n_)) and "letter" not in n_
+                kind, mat = {"red_white_blocks": ("blocks", "barrier_red_white"),
+                             # padded modules in alternating red and white read as the red-and-white run they are
+                             "air_fence": ("blocks", "barrier_red_white") if rw else ("air", col_),
                              "straw_bales": ("bales", "bale_black_wrap" if re.search(r"black|dark|wrap", n_) else "straw"),
                              "sheeted_fence": ("fence", "fence_mesh" if re.search(r"bare|no sheet", n_) else "board_black" if "black" in n_ else
                                                "air_fence_white" if "white" in n_ and "blue" not in n_ else "air_fence_blue"),
@@ -963,7 +975,10 @@ class Dressing:
                              "crowd_barrier_yellow": ("panels", "barrier_yellow"), "crowd_barrier_grey": ("panels", "barrier_yellow"),
                              "tape": ("tape", None)}[value]
                 rows.append((q + 0.5, a, b, side_, kind, mat, hcl, sbk, notes, src))
-        rows.sort(key=lambda t_: -t_[0])
+        # typed sightings first, either film (race furniture changes from year to year: what the 2025 film shows and
+        # the 2023 film does not is still seen); then the rest by rank, so a `none` overrules only the older untyped
+        # rows ranked below it
+        rows.sort(key=lambda t_: (not (self.film_on and t_[0] % 1 == 0.5), -t_[0]))
         layer_of = {"blocks": "safety", "air": "safety", "sheet": "safety", "bales": "safety"}
         st0 = sc.st
         cell = (st0 // 10).astype(int)
