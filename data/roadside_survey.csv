@@ -1240,7 +1240,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 7601,7721,R,trees,none,,,,med,video_2023,165.2,166.9
 7604,7670,R,edge,unclear,,,junction mouth with kerbs and signals,low,video_harrison,137.7,138.4
 7608,7629,L,edge,open_grass,low,1,"grass verge, spectators",med,video_2023,165.3,165.6
-7608,7657,R,edge,garden_wall_low,low,2,"rendered walls and hedges, terrace and houses set back",high,video_2023,165.3,166.0
+7608,7657,R,edge,hedge_bank,mid,2,"clipped hedge over a low white rendered wall, terrace and houses set back (value corrected 12 Dec from garden_wall_low: frame 165.2 s shows the hedge running the whole length)",high,video_2023,165.3,166.0
 7612,7723,L,edge,open_grass,low,3-5,"grass, kerb bend",low,video_harrison,137.8,138.8
 7622,7622,R,furniture,telegraph_pole,,,pole,high,video_2023,165.5,165.5
 7624,7624,R,opening,junction_road,,,wide mouth with signals and kerbs,med,video_harrison,138.0,138.0
