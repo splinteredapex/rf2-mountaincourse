@@ -319,14 +319,26 @@ class Landmarks:
             length = abs(length)
             half_len = int((length / 2 + float(it.get("extra_m", 3.0))) / step)
             rows = np.arange(k - half_len, k + half_len + 1) % (len(sc.st) - 1)
+            # a bridge the films show differently from the default stone parapet (overrides: station_ref, within_m, and
+            # any of look, railings (a look: railings on a low wall of wall_m), ads: false)
+            ov = next((o_ for o_ in it.get("overrides", [])
+                       if abs(float(sc.st[k]) - float(o_["station_ref"])) <= float(o_.get("within_m", 60.0))), {})
+            look_b = ov.get("look", it.get("look", "bridge_stone"))
             for side in (1.0, -1.0):
                 o = sc.half[rows] + float(it.get("gap_m", 0.4)) + w / 2
                 d = np.c_[sc.pe[rows] + side * sc.le[rows] * o, sc.pn[rows] + side * sc.ln[rows] * o]
-                awall(lay, d, h, w, it.get("look", "bridge_stone"), surface, P, "Walls")
+                if ov.get("railings"):
+                    import street_furniture as sf_
+                    hw = float(ov.get("wall_m", 0.45))
+                    awall(lay, d, hw, w, look_b, surface, P, "Walls")
+                    sf_.railings(lay, d, surface(d[:, 0], d[:, 1]) + hw, P, look=ov["railings"], h=max(h + 0.1 - hw, 0.6), post_every=1.5)
+                else:
+                    awall(lay, d, h, w, look_b, surface, P, "Walls")
                 if it.get("piers", True):
                     from landmark_models import bridge_piers
-                    bridge_piers(lay, d, h, w, it.get("look", "bridge_stone"), surface, P, "Walls")
-                self._parapet_ads(lay, rows, side, o, w, h, surface, P, it)
+                    bridge_piers(lay, d, float(ov.get("wall_m", 0.45)) + 0.15 if ov.get("railings") else h, w, look_b, surface, P, "Walls")
+                if ov.get("ads", True):
+                    self._parapet_ads(lay, rows, side, o, w, h, surface, P, it)
             self.rows.append(dict(name=f"Bridge: {nm}", type="road bridge", status="placed", station_m=f"{sc.st[k]:.0f}",
                                   offset_m="0.0", measured="named map point" if point else f"map bridge, {length:.0f} m",
                                   estimated=("bridge length, " if point else "") + "parapet height and stone",

@@ -1207,27 +1207,31 @@ def stand(lm, it, lay, surface, P):
         return
     k, c, t, f = best
     hd = math.atan2(t[1], t[0])
-    z = float(surface(c[0], c[1])[0])
+    zg = float(surface(c[0], c[1])[0])
+    # where the ground falls away from the road (Glen Helen approach, 14.5 km: the stand stood in the valley, below
+    # the rider's sight), the lowest row stands just under road level and the frame runs down to the ground (12 Dec)
+    ze = float(surface(sc.pe[k] + sc.le[k] * side * sc.half[k], sc.pn[k] + sc.ln[k] * side * sc.half[k])[0])
+    z = max(zg, ze - 0.3)
     frame, seat = it.get("frame", "steel_grey"), it.get("seat", "seat_blue")
     rd = D / rows
     for r in range(rows):                                       # treads stepping up away from the road
         q = c + f * (D / 2 - rd * (r + 0.5))
-        _abox(lay, KIND, "concrete", q[0], q[1], z - 0.2, P, L, rd, 0.2 + rise * (r + 1), hd)
+        _abox(lay, KIND, "concrete", q[0], q[1], zg - 0.2, P, L, rd, z - zg + 0.2 + rise * (r + 1), hd)
         sq = q + f * (rd * 0.15)
         _abox(lay, KIND, seat, sq[0], sq[1], z + rise * (r + 1), P, L - 0.4, 0.35, 0.42, hd)
     back = c - f * D / 2
     top = z + rise * rows + 2.6
-    rect(lay, it.get("back", "cladding_grey"), (c[0], c[1]), back + t * L / 2, back - t * L / 2, z - 0.2, top, -f, P, 0.0)
-    rect(lay, it.get("back", "cladding_grey"), (c[0], c[1]), back - t * L / 2, back + t * L / 2, z - 0.2, top, f, P, 0.0)
+    rect(lay, it.get("back", "cladding_grey"), (c[0], c[1]), back + t * L / 2, back - t * L / 2, zg - 0.2, top, -f, P, 0.0)
+    rect(lay, it.get("back", "cladding_grey"), (c[0], c[1]), back - t * L / 2, back + t * L / 2, zg - 0.2, top, f, P, 0.0)
     for s_ in (-1, 1):
         e = c + t * s_ * L / 2
         for nn in (t * s_, -t * s_):
             lay.look(KIND, it.get("back", "cladding_grey"), c[0], c[1],
-                     [P(*(e - f * D / 2), z - 0.2), P(*(e + f * D / 2), z - 0.2), P(*(e + f * D / 2), z + 1.0),
+                     [P(*(e - f * D / 2), zg - 0.2), P(*(e + f * D / 2), zg - 0.2), P(*(e + f * D / 2), z + 1.0),
                       P(*(e - f * D / 2), top)], np.array([*nn, 0.0]), corners=False)
     for j in np.linspace(-L / 2, L / 2, int(L // 6) + 1):           # front posts
         q = c + f * (D / 2 + 0.3) + t * j
-        _abox(lay, KIND, frame, q[0], q[1], z - 0.2, P, 0.15, 0.15, top - z - 0.3, hd)
+        _abox(lay, KIND, frame, q[0], q[1], zg - 0.2, P, 0.15, 0.15, top - zg - 0.1, hd)
     if str(it.get("roof", "metal_grey")).lower() == "none":    # open scaffold stand (Creg-ny-Baa): no roof, no fascia
         lm.rows.append(lm._row(it, Point(*c), "stand", "landmark model"))
         return

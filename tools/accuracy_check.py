@@ -44,8 +44,8 @@ EDGE_CLASS = {
 }
 # what may stand for what: a hedge on a bank is built as bank + hedge; trees close is met by trees or hedge
 COMPATIBLE = {
-    "hedge": {"hedge", "bank"}, "wall": {"wall"}, "bank": {"bank", "hedge"}, "fence": {"fence"},
-    "barrier": {"barrier"}, "rock": {"rock", "bank", "wall"}, "trees": {"trees", "hedge"},
+    "hedge": {"hedge", "bank"}, "wall": {"wall", "blocks"}, "bank": {"bank", "hedge"}, "fence": {"fence"},
+    "barrier": {"barrier", "blocks"}, "rock": {"rock", "bank", "wall"}, "trees": {"trees", "hedge"},
     "building": {"building", "wall"},
 }
 SETBACK_MAX = {"0-1": 1.5, "0": 1.0, "1-3": 3.5, "3-5": 5.5, "5+": 12.0, "": 6.0}
@@ -58,12 +58,14 @@ def built_class(prefix, mat):
         return "hedge"
     if prefix in ("Buildings", "BldBack", "Landmarks", "Landmark"):
         return "building"
+    if mat == "barrier_red_white" or (prefix == "RaceDay" and mat == "bld_wall"):
+        return "blocks"                     # red-and-white blocks (drawn in atlas looks): a race barrier, or a wall painted so
     if prefix == "RaceDay" and (mat.startswith(("barrier", "air_fence", "ad_", "af_ad", "board_")) or mat == "banner"):
         return "barrier"
     if prefix == "Walls":
         if mat in ("bank", "grass_verge", "turf_bank"):
             return "bank"
-        if mat.startswith("fence") or mat == "railings":
+        if mat.startswith("fence") or mat in ("railings", "bld_wall"):   # bld_wall in Walls: posts and rails in atlas looks
             return "fence"
         if mat.startswith("rock"):
             return "rock"

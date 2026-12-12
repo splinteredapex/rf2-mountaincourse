@@ -130,8 +130,8 @@ def _light(n, mask_c=None):
 
 # trunk and branch colour drawn on the crown cards, per species (matches the 3D trunk's bark family)
 BARK_PX = {"birch": (196, 192, 182), "beech": (118, 116, 108), "copper_beech": (112, 108, 100), "rowan": (112, 108, 100),
-           "holly": (108, 106, 98), "sycamore": (112, 102, 96), "cherry": (108, 66, 52), "pine": (128, 76, 50),
-           "monterey_cypress": (110, 68, 48), "douglas_fir": (100, 64, 46)}
+           "holly": (108, 106, 98), "sycamore": (112, 102, 96), "cherry": (108, 66, 52), "pine": (92, 80, 70),
+           "monterey_cypress": (88, 76, 66), "douglas_fir": (84, 72, 64)}   # 12 Dec: (128, 76, 50) and its kin read as orange poles (Glen Helen)
 
 
 def _trunk(rgb, cov, n, base_x, base_y, top_y, colour, width):
