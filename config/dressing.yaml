@@ -100,6 +100,13 @@ race_day:
     setback_fixes:
       - {from_m: 14660, to_m: 14725, side: R, setback: "3-5",
          why: "Glen Helen: the blue barrier stands on the grass verge 3-5 m off the edge line (2023 film 307.2 and 308.2 s; roadside_survey 14,630-14,692 R barrier_temp at 3-5); the race-day row said 0. SEEN"}
+      - {from_m: 36715, to_m: 36770, side: R, setback: "3-5",
+         why: "36,721 R: the plain blue barrier with a white block at its start stands beyond a strip of tarmac outside the edge line, in front of the bungalow gardens (2023 film 744.1 s; roadside_survey 36,692-36,756 R barrier_temp at 3-5); the race-day row said 0. SEEN. The built hedge at 1.9 m still holds it nearer than the film"}
+      - {from_m: 37712, to_m: 37760, side: R, setback: "5+",
+         why: "37,716 R: the blue sponsor barrier stands on the grass strip behind the kerb of a widened road, well off the edge line (2023 film 763.5 s; roadside_survey 37,709-37,744 R at 5+); the race-day row said 1. SEEN. The built wall at 2.1 m still holds it at about 1.4 m (the wall's own set-back needs fixing first)"}
+      # 2,698 L (Braddan) checked, no fix: the Metzeler barrier stands at the tarmac edge (2023 film 79.9 and 81.0 s), and
+      # the built road is 11.5 m wide there (course.yaml width_sections), so 0.2 m off the built edge is right. The
+      # roadside row's 5+ is measured from the rider's lane line, not the kerb.
     extra:
       - {from_m: 12520, to_m: 12560, side: L, kind: air, mat: air_fence_white, setback: "0",
          why: "Ballaspur: white padding on the wall on the left, film 2023 f_0258 (12,549 m); length ESTIMATED"}
