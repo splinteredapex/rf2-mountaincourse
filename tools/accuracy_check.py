@@ -48,7 +48,9 @@ COMPATIBLE = {
     "barrier": {"barrier"}, "rock": {"rock", "bank", "wall"}, "trees": {"trees", "hedge"},
     "building": {"building", "wall"},
 }
-SETBACK_MAX = {"0-1": 1.5, "0": 1.0, "1-3": 3.5, "3-5": 5.5, "5+": 12.0, "": 6.0}
+RANK = {("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3,
+        ("video_harrison", "med"): 2, ("video_2023", "low"): 1}
+SETBACK_MAX = {"0-1": 1.5, "0": 1.0, "1": 1.5, "2": 2.5, "3": 3.5, "1-3": 3.5, "3-5": 5.5, "5+": 12.0, "": 6.0}
 SECTORS = [(0, 12300, "Grandstand - Ballacraine"), (12300, 27500, "Ballacraine - Ballaugh"),
            (27500, 38500, "Ballaugh - Ramsey"), (38500, 61000, "Ramsey - Grandstand (Mountain)")]
 
@@ -63,7 +65,7 @@ def built_class(prefix, mat):
     if prefix == "Walls":
         if mat in ("bank", "grass_verge", "turf_bank"):
             return "bank"
-        if mat.startswith("fence") or mat == "railings":
+        if mat.startswith("fence") or mat in ("railings", "metal"):      # metal = surveyed railings and armco
             return "fence"
         if mat.startswith("rock"):
             return "rock"
@@ -139,15 +141,22 @@ def main():
                 if not c:
                     continue
                 sb = SETBACK_MAX.get((r.get("setback") or "").strip(), 6.0)
+                # the row the generator uses: 2023 high, 2023 med, 2025 high, 2025 med, 2023 low (scenery._survey_edges;
+                # 2025 low is not used). Before 12 Dec the last row in the file won, so a low-confidence 2025 row
+                # ("left hidden by fairing") was scored against an edge built from a 2023 high row.
+                q = RANK.get((r.get("film", ""), r.get("confidence", "")), 0)
+                if not q:
+                    continue
                 for s in sides:
-                    for b in range(int(max(s0, 0) // BIN), int(min(s1, lap) // BIN) + 1):
-                        film[(b, s)] = (c, sb, r.get("film", ""), (r.get("notes") or "")[:60], r.get("confidence", ""))
+                    for b in range(int(max(s0, 0) // BIN), int(np.ceil(min(s1, lap) / BIN))):
+                        if q > film.get((b, s), (0,) * 6)[5]:
+                            film[(b, s)] = (c, sb, r.get("film", ""), (r.get("notes") or "")[:60], r.get("confidence", ""), q)
             elif r["kind"] == "building":
                 for s in sides:
                     bld_rows.append((s0, s1, s, r["value"], r.get("film", ""), (r.get("notes") or "")[:60]))
 
     rows, score = [], defaultdict(lambda: defaultdict(int))
-    for (b, s), (c, sb, fl, notes, conf) in sorted(film.items()):
+    for (b, s), (c, sb, fl, notes, conf, _q) in sorted(film.items()):
         got = builtmap.get((b, s), {})
         edges = {k: v for k, v in got.items() if k != "trees" or c == "trees"}
         if c == "open":
