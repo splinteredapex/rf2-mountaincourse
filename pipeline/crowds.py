@@ -19,6 +19,7 @@ import os
 from pathlib import Path
 
 import numpy as np
+import shapely
 import yaml
 from PIL import Image, ImageDraw
 
@@ -885,6 +886,18 @@ class Life:
         lift = float(np.clip(tall - float(e.get("show_above_m", 1.15)), 0.0, e.get("max_lift_m", 1.3))) if tall > see else 0.0
         return beyond, lift
 
+    def edge_line(self, j, col, reach_m=20.0):
+        """Far face (metres beyond the road edge) of the nearest real edge drawn within `reach_m` along the road on
+        that side, or None: the line of the wall or hedge on either side of an opening."""
+        d = self.d
+        for k in range(1, int(reach_m / d.step) + 1):
+            for jj in (j - k, j + k):
+                if 0 <= jj < d.n:
+                    gs = d.edges_at(jj, col, hard=True)
+                    if gs:
+                        return float(gs[0][1])
+        return None
+
     def base(self, j, col):
         """Far face of the first real edge at station j (the nominal boundary where none is drawn): car parks,
         campsites, stands, flags and bunting start from here."""
@@ -950,10 +963,14 @@ class Life:
         col = np.where(o > 0, 0, 1)
         front = np.zeros(len(ed), bool)
         bare = np.zeros(len(ed), bool)
+        opening = np.zeros(len(ed), bool)
         for k in range(len(ed)):
             gs = d.edges_at(i[k], col[k], hard=True)       # padding alone (air fence, blocks) does not count
             if not gs:
-                bare[k] = ed[k] < 4.0
+                # in an opening (gateway, junction mouth) behind the line of the edge beside it: not bare ground
+                line_ = self.edge_line(int(i[k]), int(col[k])) if ed[k] < 4.0 else None
+                bare[k] = ed[k] < 4.0 and (line_ is None or line_ > 3.3 or ed[k] < line_ + 0.3)
+                opening[k] = ed[k] < 4.0 and not bare[k]
             else:
                 # in front of the first edge (standing on a spectator bank counts as behind its front face)
                 front[k] = ed[k] < (gs[0][0] if gs[0][3] is not None else gs[0][1] - 0.05)
@@ -963,6 +980,7 @@ class Life:
             m = tags == t
             out[t] = {"people": int(m.sum()), "in_front_of_edge": int((front & m).sum()),
                       "no_edge_within_4m_of_road": int((bare & m).sum()),
+                      "in_opening_behind_edge_line": int((opening & m).sum()),
                       "share_pct": round(100.0 * float(((front | bare) & m).sum()) / max(int(m.sum()), 1), 1)}
         return out
 
@@ -1427,15 +1445,33 @@ class Life:
                         continue
                     w_ = self.where(j, col, 0.7)
                     if w_ is None:
-                        w_ = (max(raceday.BACK_M.get(r["setback"], 2.0), float((self.c.get("film") or {}).get("bare_min_m", 4.0))), 0.0)
+                        # nothing drawn at their station. The films put these marshals in a gateway, a junction mouth,
+                        # at a bus shelter (review-v16r: 11 stood on bare ground 4 m out): they stand in the opening,
+                        # behind the line of the wall, hedge or bank that ends beside it (SEEN: station, side and the
+                        # opening in the row's notes; ESTIMATED: the exact spot). With no edge within 20 m either,
+                        # on the open verge clear of the road.
+                        line_ = self.edge_line(j, col)
+                        if line_ is not None and line_ <= 3.3:
+                            w_ = (max(line_ + 0.7, 1.6), 0.0)
+                            self.fstat["marshals_in_openings"] = self.fstat.get("marshals_in_openings", 0) + 1
+                        else:
+                            w_ = (max(raceday.BACK_M.get(r["setback"], 2.0), float((self.c.get("film") or {}).get("bare_min_m", 4.0)) + 0.3), 0.0)
+                            self.fstat["marshals_on_open_verge"] = self.fstat.get("marshals_on_open_verge", 0) + 1
                     x0, y0, *_ = self.pos(j, col, w_[0])
                     if len(posts) and np.hypot(posts[:, 0] - x0, posts[:, 1] - y0).min() < 15.0:
                         continue
                     k0 = self.people
                     for k in range(n_):
-                        x, y, z, t, f = self.pos(j, col, w_[0], (k - (n_ - 1) / 2) * 0.9)
-                        if self.free(x, y, 0.5):
-                            self.person(x, y, z + min(w_[1], 0.4), f, t, MARSHALS, front_row=True)
+                        # a step back where something stands in the way; in front of a building that fills the
+                        # ground behind (the pavement at the air fence, 1,988 m L), a step towards the road
+                        for back_ in (0.0, 1.0, 2.0, 3.0, -0.9, -1.8):
+                            if w_[0] + back_ < 1.6:
+                                continue
+                            x, y, z, t, f = self.pos(j, col, w_[0] + back_, (k - (n_ - 1) / 2) * 0.9)
+                            # the mouth of a side road is closed with the course: marshals stand on it (Quarterbridge)
+                            if d.btree is None or not len(d.btree.query(shapely.Point(x, y).buffer(0.5), predicate="intersects")):
+                                self.person(x, y, z + min(w_[1], 0.4), f, t, MARSHALS, front_row=True)
+                                break
                     nf += self.people - k0
                     self.groups.append(("film_marshals", round(float(sc.st[j]), 1), "LR"[col], self.people - k0, r["src"], r["notes"][:80]))
             self.fstat["marshals_from_film"] = nf

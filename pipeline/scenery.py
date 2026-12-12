@@ -295,6 +295,8 @@ def load(path: Path, area, kind_filter=None):
     bb = t.column("bbox").to_pylist()
     keep = [i for i, b in enumerate(bb) if b["xmin"] < lon1 and b["xmax"] > lon0 and b["ymin"] < lat1 and b["ymax"] > lat0]
     out = []
+    if not keep:                                    # nothing of this kind near the section (pyarrow cannot take an empty list)
+        return out
     for r in t.take(keep).to_pylist():
         if kind_filter and not kind_filter(r):
             continue
