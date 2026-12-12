@@ -180,6 +180,11 @@ grain repeats very quickly". Capture review: `docs/reviews/run-v16q-captures.md`
   uses the same way (Loch Drummond ROADA_WET: overlay on, map centred on mid-grey: measured, not copied). The
   grain tile holds nothing coarser than 15 cm (`details.tarmac.even_m`); its mean colour and chip contrast are
   unchanged (std 0.2899 -> 0.2897). Grip, paint and line are untouched. **Not yet seen in the game.**
+- **Fresh tarmac** (`tarmac_fresh`, macro `kind: fresh`; 12 Dec, review-v16t 4.1): the fresh test stretch (Ramsey
+  Hairpin to Waterworks, 39,340-39,860) carries no resurfacing runs, overbands, joints, cracks or oil in its 512 m wear
+  macro, only faint wheel tracks and edge grime; every other road material draws exactly as before. Each end of a
+  `tarmac_fresh` stretch gets a sealed transverse joint across the road (`road_age.fresh_joint_m` 0.25 m, `age_seal`;
+  item `joint_seal_across` in `road_age_items.csv`). SEEN: such joints in the films; ESTIMATED: width, square across.
 - **Colour**: brick, buff brick, clay tile and pebble-dash less saturated (estimated; no film value measured).
 
 ## Sources and credit

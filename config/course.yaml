@@ -252,6 +252,12 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   moor_look: true
   moor_bank_above_m: 230       # cut slopes above this height are drawn in the moor's ground material (as horizon.moor_above_m)
   cut_slope_merge: true        # the Mountain's cut slopes as continuous strips (false: one piece per film run, with end walls)
+  # Edges after the bend eases (review-v16t 4, 12 Dec): mapped walls and side roads are judged against the map's own road
+  # line, not the eased one, so an ease does not turn a wall 9 m back into the edge (below Kate's) or a lane's end into a
+  # mouth on the far side (Kerrowmoar 33,026 R). false = as v16t.
+  map_offset_before_ease: true
+  film_bank_before_mapped_wall: true   # a film bank at 0-2 m is drawn in front of a mapped wall 3-8 m back (Kate's, the Gooseneck)
+  edge_behind_barrier_fix: true   # the edge behind a barrier in dressing.yaml setback_fixes stands at the fix's set-back (36,721 R, 37,716 R)
   # heather and moor-grass clumps beside the Mountain road: bands [from m, to m beyond the road edge, m2 of ground per clump]
   moor_cover: {draw: true, bands: [[2.2, 8.0, 5.0], [8.0, 20.0, 14.0], [20.0, 38.0, 40.0]]}
   keep_road_clear: {margin_m: 0.3, height_m: 4.2}   # nothing may stand on the road: faces further inside the road edge than margin_m and lower than height_m are left out (build/lap/carriageway_cleared.csv)

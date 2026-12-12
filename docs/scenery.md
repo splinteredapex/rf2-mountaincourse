@@ -169,6 +169,26 @@ house-types sheets is really 23,369 m).
   ten yellow pubs). House rows still lend their look to unsurveyed neighbours.
 - **Shopfronts from the film.** A building whose film row calls it a house or terrace gets no shopfront (the rule gave
   one town terrace in twelve one); the old full-width pane is drawn in 3.5 m bays.
+
+### Edges after the bend eases and behind measured barriers (12 Dec 2026, review-v16t 4 and 6)
+
+- **The map is read against its own road** (`scenery.map_offset_before_ease`): `build_track.ease_shift` gives, per
+  station, how far the eases (`road.smooth_kinks`) moved the centre sideways; `Scenery.map_offset` adds it back before a
+  mapped wall, fence or side road is judged to line the road (0-8 m) or meet it (a mouth). Without it the ease below
+  Kate's brought a mapped wall from 8-9 m to 3.6-7.9 m off the edge, which then blocked 40 m of the film's bank at
+  54,610-54,650 L, and at Kerrowmoar the end of the lane that meets the course on the left crossed the moved centre and
+  made a second mouth at 33,026 R, cutting 10 m of the tall hedge. A lap check of the junctions alone: 388 mouths -> 387,
+  33,022 R + 33,026 R + 33,028 L -> 33,021 R + 33,027 L (as v16s); the others move by a metre (20,903 R, 20,947 R, 38,555 L).
+- **A film bank in front of a mapped wall** (`scenery.film_bank_before_mapped_wall`): a sod bank or rock the film sees at
+  set-back 0-2 is drawn where a mapped wall or hedge stands 3-8 m back (and none nearer); the wall runs along its top or
+  behind it. Before, such a wall blocked the bank: below Kate's 54,630-54,640 L and the Gooseneck 42,420-42,470 and
+  42,660-42,700 L (the 21 such cells in v16t's film check).
+- **The edge behind a measured barrier** (`scenery.edge_behind_barrier_fix`): where `config/dressing.yaml`
+  `race_day.survey_barriers.setback_fixes` moves a barrier back, a film edge row of lower rank than the 2023 film's best
+  (the other film, or the edge `_behind_barriers` infers from the next row) is not drawn nearer than that set-back.
+  36,715-36,770 R and 37,712-37,760 R. Only at the fixes: lap-wide, barrier rows measured from the lane line would move
+  real walls (Braddan 2,700-2,820 L).
+
 ### Banks, hedges and trees from the notes (item 5, 12 Dec 2026)
 
 `pipeline/verdure.py` turns each edge row's note into traits, and `scenery._wall`, `_survey_edges`, `_survey_trees`

@@ -46,7 +46,7 @@ DEFAULTS = dict(
     rubber_start=0.2, rubber_end=0.92, rubbered_surface=True, rubber_stride=3,
     # to the films (Chris, 12 Dec, approving docs/reviews/road-surface-v16s.md items 3-5); None = the old rules
     seal_zones_m=None, patches_per_km_rural_dated=None, cracks_per_km_dated=None, gullies_rural=True,
-    no_covers_m=None, rubber_film_m=None, rubber_film_reach_m=[150, 60],
+    no_covers_m=None, rubber_film_m=None, rubber_film_reach_m=[150, 60], fresh_joint_m=0.0,
 )
 
 
@@ -89,6 +89,12 @@ def rubbered_mask(v, step, cfg=None, st=None):
         L = b - a
         m[int(a + L * c["rubber_start"]):int(a + L * c["rubber_end"]) + 1] = True
     return m
+
+
+def _runs(mask):
+    """Index arrays of the runs of True in a boolean array."""
+    idx = np.flatnonzero(mask)
+    return np.split(idx, np.flatnonzero(np.diff(idx) > 1) + 1) if len(idx) else []
 
 
 class RoadAge(Paint):
@@ -344,6 +350,28 @@ class RoadAge(Paint):
         self.items.append(("joint_seal", f))
         return 1
 
+    def fresh_joints(self):
+        """A sealed transverse joint across the whole road at each end of a stretch of fresh surfacing (tarmac_fresh:
+        data/road_events.csv fresh_surface): the saw-cut where the new mat meets the old, sealed with a band of bitumen,
+        as the onboard films show where a resurfacing run ends (review-v16t 4.1: the Hairpin to Waterworks test
+        stretch, 39,340 and 39,860, met the old road in a bare change of material). SEEN: that such joints are sealed;
+        ESTIMATED: the band's width (fresh_joint_m) and that it runs square across."""
+        rs = getattr(self.sc, "road_surface", None)
+        w = float(self.a.get("fresh_joint_m", 0.0) or 0.0)
+        if rs is None or w <= 0 or len(rs) != self.n:
+            return 0
+        fresh = np.asarray(rs) == "tarmac_fresh"
+        n = 0
+        for run in _runs(fresh):
+            for f in {int(run[0]), int(run[-1]) + 1} - {0, self.n}:   # where the run meets old road (not a section's end)
+                f = float(min(f, self.n - 1))
+                h = self.half(f)
+                self.strip("age_seal", f - w / 2 / self.step, f + w / 2 / self.step, -h + 0.05, h - 0.05,
+                           self.a["lift_m"]["seal"], 1.0)
+                self.items.append(("joint_seal_across", f))
+                n += 1
+        return n
+
     def crack(self, f, rng, ruled):
         """Meandering crack seal."""
         a = self.a
@@ -397,7 +425,8 @@ class RoadAge(Paint):
     def build(self, v):
         if not self.a["enabled"]:
             return {}
-        st = {"covers": self.covers(), "gullies": self.gullies(), "patches": self.patches(), "seals": self.seals()}
+        st = {"covers": self.covers(), "gullies": self.gullies(), "patches": self.patches(), "seals": self.seals(),
+              "fresh_joints": self.fresh_joints()}
         zones = self.rubber(v) if v is not None else []
         st["braking_zones"] = len(zones)
         return st
@@ -411,6 +440,8 @@ class RoadAge(Paint):
                 s1 = float(np.interp(it[2], np.arange(self.n), self.sc.st)) if len(it) > 2 else ""
                 st_ = self.state[min(int(it[1]), self.n - 1)]
                 basis = ("AI speed model" if it[0] == "rubber" else
+                         "end of fresh surfacing (data/road_events.csv fresh_surface); sealed joint seen in the films, width estimated"
+                         if it[0] == "joint_seal_across" else
                          f"rule, weighted for a {st_} 2025 surface (data/road_resurfaced.csv)" if st_ else
                          "rule (not matched to the real road)")
                 wr.writerow([it[0], f"{s0:.0f}", f"{s1:.0f}" if s1 != "" else "", it[3] if len(it) > 3 else "", basis])
