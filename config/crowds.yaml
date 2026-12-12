@@ -38,10 +38,12 @@ film:
   density_scale: 1.0          # people per 10 m for few / group / crowd is 1 / 3.5 / 9 (the middle of each class) times this
   # At a published spot where the film shows people, the spot's published race-day density counts for this share
   # by what the film saw (the 2023 lap is a quieter session than race day). ESTIMATED.
-  spot_share: {few: 0.3, group: 0.6, crowd: 1.0}
+  # Race day (Chris, 12 Dec: "race day crowds please"): every published spot at its full race-day density, whatever
+  # the quieter 2023 session showed. The films still decide where people may stand (edges, setbacks, bare openings).
+  spot_share: {few: 1.0, group: 1.0, crowd: 1.0}
   bare_min_m: 4.0             # people the film saw where the build draws no edge stand at least this far off the road
                               # (Chris, v16q: never at the road's edge), whatever the surveyed setback
-  spot_when_film_empty: 0.0   # share of a published spot's crowd kept where the film shows nobody (0 = as the film)
+  spot_when_film_empty: 1.0   # share of a published spot's crowd kept where the film shows nobody (0 = as the film; 1 = race day)
 
 people:
   side_card: false            # the second, side-on card of front-row figures: off (capture review v16q: seen from the
