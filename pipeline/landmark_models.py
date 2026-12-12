@@ -591,6 +591,15 @@ def church(lm, it, poly, st, lay, surface, P):
         s_app = -s_app
     s_road = 1.0 if float(np.dot(v, g["to_road"])) > 0 else -1.0
     tw = o.get("tower", {})
+    beside = bool(tw.get("beside_apse"))
+    if o.get("apse_bearing_deg") is not None:
+        # the apse end by compass (Kirk Braddan: the apse faces north-east, to the road, and the tower stands on the
+        # south side of the chancel beside it; photographs and the 2023 onboard at 81.3-82.5 s)
+        ab = math.radians(float(o["apse_bearing_deg"]))
+        s_app = -1.0 if float(np.dot(u, [math.sin(ab), math.cos(ab)])) > 0 else 1.0
+    if tw.get("side_bearing_deg") is not None:
+        sb = math.radians(float(tw["side_bearing_deg"]))
+        s_road = 1.0 if float(np.dot(v, [math.sin(sb), math.cos(sb)])) > 0 else -1.0
     ts = float(tw.get("size", 6.0))
     th = float(tw.get("height", 24.0))
     nave_w = float(o.get("nave_share", 0.56)) * W                  # half width of the nave
@@ -599,7 +608,7 @@ def church(lm, it, poly, st, lay, surface, P):
     pitch = math.radians(float(o.get("pitch_deg", 52.0)))
     rise = math.tan(pitch) * nave_w
     apse = float(o.get("apse_m", min(4.0, L * 0.25)))
-    a0, a1 = -s_app * (L - apse), s_app * (L - ts)                 # nave from the apse to the tower (along u)
+    a0, a1 = -s_app * (L - apse), s_app * (L if beside else L - ts)    # nave from the apse to the tower (along u)
     lo, hi = min(a0, a1), max(a0, a1)
 
     def pt(a, b):
@@ -656,6 +665,8 @@ def church(lm, it, poly, st, lay, surface, P):
                  np.array([*n, 1.0]), corners=False)
     # tower at the end reached first, on the road side
     tq = pt(s_app * (L - ts / 2), s_road * (W - ts / 2) * float(tw.get("to_road", 1.0)))
+    if beside:                                                     # against the chancel, just short of the apse
+        tq = pt(-s_app * (L - apse - ts / 2 - float(tw.get("from_apse_m", 0.5))), s_road * (W - ts / 2 + float(tw.get("out_m", 0.0))))
     _abox(lay, KIND, tw.get("look", wall), tq[0], tq[1], z - 0.3, P, ts, ts, th + 0.3, hd, top=False)
     for sx, sy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         n = u * sx + v * sy
@@ -673,7 +684,9 @@ def church(lm, it, poly, st, lay, surface, P):
             _abox(lay, KIND, tw.get("look", wall), q[0], q[1], z - 0.3, P, 0.9, 0.9, th * 0.66, hd)
     cap = float(tw.get("cap_m", 3.5))
     cs = [tq + u * sx * (ts / 2) + v * sy * (ts / 2) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-    for k in range(4):
+    if cap <= 0:                                                   # flat top behind the parapet (Kirk Braddan: the spire blew down in 1886)
+        lay.look("Roofs", tw.get("cap", "flashing_lead"), c[0], c[1], [P(*q_, z + th + 0.3) for q_ in cs], _up(), corners=False)
+    for k in range(4 if cap > 0 else 0):
         a_, b_ = cs[k], cs[(k + 1) % 4]
         lay.look("Roofs", tw.get("cap", roof), c[0], c[1], [P(*a_, z + th + 0.3), P(*b_, z + th + 0.3), P(*tq, z + th + 0.3 + cap)],
                  np.array([*((a_ + b_) / 2 - tq), 1.0]), corners=False)

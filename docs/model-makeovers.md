@@ -191,3 +191,18 @@ camra.org.uk. All viewed 12 Dec 2026. Test sections were built before and after 
 
 Cost, t_qb 1.75-3.00 km: 318,344 / 283 -> 318,130 / 283. Not done: the cafe's tiers and stair; the pub's terrace fence;
 round heads on the bay's upper windows.
+
+### 2 Braddan (2,620-2,800 m)
+
+| Fact | Source | Modelled |
+| --- | --- | --- |
+| New Kirk Braddan (J. L. Pearson, consecrated 1876): the polygonal apse is the end towards the road and the tower stands against the chancel beside it, on the side riders approach from; nave and lean-to aisles run away from the road | film 81.3-82.5 s; photo Geograph 2539787 (1 Aug 2011), 7638761 (24 Oct 2023); text Archiseek; map (long axis 48 deg) | `apse_bearing_deg`, tower `beside_apse` (it stood at the far end, with a plain gable to the road) |
+| Tower square, four stages, paired louvred belfry lancets, flat top with a plain parapet: the timber spire blew down in 1884 and 1886 | photo; film; text Manx Notebook, Archiseek | `cap_m: 0` (it had a pyramid cap); 24 m (est) |
+| Dark grey-brown rubble, pale dressings, steep slate roofs, lancets, buttressed apse | photo; film | as before |
+| Banked churchyard with benches and spectators, copper beech between church and road, stone wall 1.2-1.5 m | film 81.0-82.8 s; photo Geograph 6197377 (30 Jun 2019) | churchyard kept open (as before); beech not planted |
+| Old Kirk Braddan (1773), 66 m to the left behind trees: grey rubble, never whitewashed, slim west tower with an open bell stage and pinnacles | photo Geograph 7638812, 7638813 (24 Oct 2023); text Manx Notebook; map | stone (was white), west tower 13 m (est); pinnacles not modelled |
+| Braddan Bridge House (Joey Dunlop Foundation) straight ahead on the outside of the left-hander: red brick, two storeys, slate, two front gables, balcony | film 76.2-76.9 s; photo Geograph 7602773 (15 Aug 2023) | red-brick front with windows facing the approach, two dormers for the gables (it was a blank brick box) |
+| Bridge: low two-arch stone bridge; from the road rubble parapets about 1 m, white railings on the left of the approach | photo Geograph 7638802 (2023), 4428592 (2015); film 77.5-79.0 s | map bridge and film survey rows (unchanged) |
+| Jubilee Oak on the mini-roundabout island at the left-hander (roundabout built round it from 2007) | photo Geograph 5742825 (14 Apr 2018); text Wikipedia, Manx Radio (6 Feb 2024) | not modelled: it stands inside the carriageway the riders use |
+
+Cost, t_qb: 318,130 / 283 -> 318,389 / 283. Not done: the lych gate, parish rooms, the copper beech, the Jubilee Oak.

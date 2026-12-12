@@ -157,24 +157,39 @@ landmarks:
     measured: footprint 105 m2 (map); seen in the 2023 onboard (59.1-60.1 s) a low white single-storey lodge with a hipped slate roof on the left after the turn, behind boards and a hedge; seen in a photograph of 4 Apr 2013 (Geograph 3408164) white, hipped slate roof, one central white stack, low stone wall and hedge
     estimated: height; that it is the 1873 railway gatehouse Wikipedia mentions
 
+  - name: Braddan Bridge House (Joey Dunlop Foundation), outside of the left-hander
+    building: Joey Dunlop Foundation
+    model: cottage
+    model_opts: {storeys: 2, front_bearing_deg: 173, benches: 0, porch: false, chimneys: 0, dormers: 2, frame: frame_white, trim: brick_red, plinth: brick_red,
+                 window_style: casement_white, window_pitch_m: 3.0, window_h: 1.5, sill_look: sill_stone,
+                 bands: [{z: 2.85, h: 0.3, look: trim_black}]}
+    style: {windows: false, door: false, kind: detached, wall: brick_red, roof: slate_grey, roof_shape: gabled, pitch_deg: 42, storeys: 2, chimneys: 0}
+    measured: footprint 171 m2, 31 m from the centre line (map); seen in the 2023 onboard (76.2-76.9 s) a red-brick two-storey house with two big front gables straight ahead on the outside of the left-hander onto the bridge; seen in a photograph of 15 Aug 2023 (Geograph 7602773) red brick, slate roof, two front gables with paired pointed windows, two small dormers between, a first-floor balcony
+    estimated: heights, window spacing; the two front gables are drawn as dormers on one gabled roof, the balcony as a dark band (its lettering is not drawn)
+
   - name: Old Kirk Braddan
     building: Old Kirk Braddan
-    style: {kind: church, wall: render_white, roof: slate_grey, chimneys: 0, tower: {height: 11, size: 3.2, at: far}}
-    measured: footprint and position (map)
-    estimated: whitewash, small west tower
+    style: {kind: church, wall: stone_manx, roof: slate_grey, chimneys: 0, tower: {height: 13, size: 3.0, at: west}}
+    measured: footprint 26 x 8.5 m, 66 m left of the course behind trees (map); seen in photographs of 24 Oct 2023 (Geograph 7638812, 7638813) and 2005 (24358) grey rubble stone, a single low range under a slate roof, round-headed windows, a slim square west tower with an open arched bell stage and four corner pinnacles, a churchyard packed with upright headstones behind an ivy-covered wall; never whitewashed (Manx Notebook); built 1773
+    estimated: tower 13 m and 3 m square (photographs give no size); pinnacles and the open bell stage are not modelled; it was drawn white up to v16r
 
   - name: Kirk Braddan (new church)
     building: Kirk Braddan
     model: church
     model_only: true
-    # v16r, 2023 onboard 80.4-82.7 s (film stations 2,720-2,780): dark grey stone church on the left after the bridge, a
-    # tall square tower with paired belfry openings at the end nearest the bridge, steep slate nave roof, lower aisle,
-    # lancet windows, a polygonal apse at the far end; spectators on chairs in the churchyard behind the wall.
-    model_opts: {wall: stone_manx, roof: slate_dark, nave_wall_m: 9.5, aisle_wall_m: 4.5, pitch_deg: 52, apse_m: 4.0,
-                 tower: {size: 6.0, height: 25, cap_m: 3.0}}
+    # v16r, 2023 onboard 80.4-82.7 s: dark grey stone church on the left after the bridge, tall square tower, steep slate
+    # nave roof, lower aisle, lancets, a polygonal apse; spectators in the churchyard behind the wall.
+    # 12 Dec, from photographs and the film at full size (81.3-82.5 s): the APSE is the end towards the road (north-east)
+    # and the tower stands against the chancel beside it, on the side the rider approaches from, so tower and apse
+    # are passed together; the nave runs away from the road behind them. The tower has a flat top behind a plain
+    # parapet (the timber spire blew down in 1884 and 1886 and was not replaced). Up to v16r the tower stood at the far
+    # (south-west) end of the nave with a pyramid cap and the road end was a plain gable.
+    model_opts: {wall: stone_manx, roof: slate_dark, nave_wall_m: 9.5, aisle_wall_m: 4.5, pitch_deg: 52, apse_m: 4.5, all_sides: true,
+                 apse_bearing_deg: 48,
+                 tower: {size: 6.0, height: 24, cap_m: 0, beside_apse: true, side_bearing_deg: 138, from_apse_m: 0.5}}
     style: {kind: church, wall: stone_manx, roof: slate_dark, chimneys: 0}
-    measured: footprint 28 x 18 m (map); seen in the 2023 onboard (80.4-82.7 s) tall square grey stone tower at the bridge end, steep slate roof, aisle with lancets, apse at the far end; also the road-car film
-    estimated: tower 25 m and 6 m square, low pyramid cap, nave and aisle wall heights, window spacing, which corner of the footprint the tower stands on (road side)
+    measured: footprint 28 x 18 m, long axis 48 deg, the north-east end 28 m from the centre line (map); seen in the 2023 onboard (80.4-82.7 s) tall square grey stone tower with a flat top standing beside the polygonal apse at the road end, tall gable and steep slate roof behind, a copper beech between church and road, spectators on a banked churchyard; seen in photographs of 1 Aug 2011 (Geograph 2539787) and 24 Oct 2023 (7638761) dark grey-brown rubble with pale stone dressings, apse with tall paired lancets between buttresses, tower of four stages with paired louvred belfry lancets and a plain parapet, lean-to aisles; J. L. Pearson, consecrated 1876, tower on the south side of the chancel, spire lost 1884 and 1886 (Archiseek, Manx Notebook)
+    estimated: tower 24 m and 6 m square, nave and aisle wall heights, window spacing; the roundels over the belfry lancets, the north transept and the lych gate are not modelled
 
   - name: Kirk Braddan, churchyard kept open
     type: clear
