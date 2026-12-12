@@ -263,3 +263,14 @@ Cost, t_km 22.70-23.50 km: 185,852 / 184 -> 185,997 / 185. New models: `chapel`,
 | Three-storey Victorian villa opposite, left: pale green and cream, bay windows; a long white two-storey terrace with porches after it | film 564.6-565.2 s; photo Geograph 6286504 (27 Sep 2019) | three storeys, pale green (which footprints: est); bays not modelled. The terrace is not on the map: for the house survey |
 
 Cost, t_ba 27.25-27.85 km: 220,859 / 197 -> 220,661 / 197.
+
+### 7 Quarry Bends, Sulby Bridge, Sulby Glen Hotel and 8 Ginger Hall
+
+| Fact | Source | Modelled |
+| --- | --- | --- |
+| Sulby Glen Hotel (1806), LEFT before the crossroads, hard on the road: three storeys, cream to pale yellow stucco with dark brown bands and surrounds, two canted bay towers with gabled tops on the east block, portico with four white columns, timber veranda, SULBY GLEN HOTEL on the fascia, tarmac apron 4-5 m, four rendered stacks | film about 626 s; photo Geograph 4876983 (23 Mar 2016), Rightmove 171782375, iomtoday (5 Feb 2026), CAMRA | three storeys, cream, brown plinth and band, two projecting bays at the far end, porch, name, four stacks (it was a two-storey white box with a green band). Bays square not canted, veranda not modelled, heights est |
+| Sulby Bridge: steel two-rail fence about 60 m on the outside of the bend, stone terrace on the approach right, stone wall and hedge left | photo Geograph 5770733, 5776094, 5776103 (2018), 8399409 (2025) | checked only: edges belong to the film survey, houses to the house survey |
+| Quarry Bends | photo Geograph 8397076, 8397079 (7 Oct 2025) | checked only; entries of v16r stand |
+| Ginger Hall Hotel, right on the outside of the left-hander: TWO tall storeys (the config had three), white stucco with gloss-black plinth, bands and hoods (pink before 2015), canted corner, hipped slate roof, one very tall white stack, the name in blackletter; a white lean-to first, a two-storey stone wing set back | film 656.6-657.4 s; photo CAMRA, gef.im (29 Nov 2023), Commons (15 Feb 2015), Geograph 475568, 1888683 | two storeys of 3.3 m, taller stack, generic pub fascia and hanging sign removed. Canted corner, blackletter and the white lean-to not modelled |
+
+Cost, t_su 29.40-32.70 km: 529,120 / 610 -> 529,359 / 611.

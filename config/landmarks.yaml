@@ -560,13 +560,18 @@ landmarks:
     measured: footprints 46-82 m2, 12-21 m from the left road edge (map); seen in the 2023 onboard (564.6-565.2 s) a three-storey Victorian villa in pale green and cream with bay windows on the left opposite the pub, a long white two-storey terrace with porches after it; seen in a photograph of 27 Sep 2019 (Geograph 6286504) the same villa, green and cream, bay windows
     estimated: that these three footprints are the villa; bays not modelled. The white terrace after it is not on the map and is not built here
 
+  # 12 Dec, from photographs and the 2023 onboard (docs/model-makeovers.md "Sulby"): three storeys, cream with brown bands, two gabled bays.
   - name: Sulby Glen Hotel
     building: The Sulby Glen Hotel
     model: inn
-    model_opts: {benches: 3}
-    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, sign_look: sign_green}
-    measured: footprint (map)
-    estimated: colours
+    model_opts: {storeys: 3, bays: 8, benches: 3, chimneys: 4, chimney_look: chimney_render, chimney_h: 1.5, pots: 2, frame: frame_white, trim: timber_dark,
+                 plinth: timber_dark, window_style: sash_white, front_bearing_deg: 161, porch: true, door_at: 0.45, door_look: timber_dark,
+                 bands: [{z: 3.0, h: 0.3, look: timber_dark, front_only: true}],
+                 front_gables: {at: [0.66, 0.88], w: 3.6, depth: 1.0, gable_look: render_cream, pitch_deg: 42},
+                 wall_texts: [{text: "SULBY GLEN HOTEL", at: front, along: 0.4, z: 3.42, h: 0.36, ink: timber_dark}]}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_cream, roof: slate_grey, roof_shape: gabled, pitch_deg: 30, storeys: 3, storey_h: 2.9}
+    measured: footprint 333 m2, south front 28.8 m about 3 m from the left road edge (map); seen in the 2023 onboard (about 626 s) on the LEFT before the crossroads, a tall cream hotel with two projecting gabled bays towards its far end, a stone building before it, spectators on benches at its foot; seen in photographs of 23 Mar 2016 (Geograph 4876983), a sale listing (Rightmove 171782375) and iomtoday (5 Feb 2026) three storeys, cream to pale yellow stucco with dark brown bands and window surrounds, two canted bay towers with gabled tops on the east block, a portico with four white columns, a timber veranda, SULBY GLEN HOTEL on the fascia, a tarmac apron 4-5 m deep, four rendered stacks; built 1806
+    estimated: heights; the bays are drawn square, not canted; the portico is a plain porch; the veranda is not modelled; which end the bays stand at follows the film
 
   - name: Sulby Methodist Church
     building: Sulby Methodist Church
@@ -634,14 +639,14 @@ landmarks:
   - name: Ginger Hall
     building: Ginger Hall Hotel
     model: inn
-    model_opts: {storeys: 3, benches: 3, chimneys: 1, chimney_size: [1.2, 1.6], chimney_h: 1.6, frame: frame_white, trim: trim_black,
+    model_opts: {storeys: 2, benches: 3, chimneys: 1, chimney_size: [1.2, 1.6], chimney_h: 2.4, frame: frame_white, trim: trim_black,
                  plinth: trim_black, window_style: sash_white, porch: false,
-                 bands: [{z: 2.7, h: 0.25, look: trim_black}],
-                 wall_text: {text: "GINGER HALL HOTEL", z: 3.05, h: 0.4, ink: trim_black, min_facing: 0.25}}
-    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_dark, roof_shape: hipped, pitch_deg: 28, sign_look: trim_black,
-            storeys: 3, storey_h: 2.7}
+                 bands: [{z: 3.3, h: 0.25, look: trim_black}],
+                 wall_text: {text: "GINGER HALL HOTEL", z: 3.65, h: 0.4, ink: trim_black, min_facing: 0.25}}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_white, roof: slate_dark, roof_shape: hipped, pitch_deg: 28,
+            storeys: 2, storey_h: 3.3}
     measured: footprint (map); photos (Chris's landmark photo set, 2026-12-08), white render with black plinth and black bands, hipped slate roof, one big stack, GINGER HALL HOTEL in black on both street faces (older paint was peach); 2023 onboard (656.3 s) tall white hotel on the outside (right) of the left-hander, three rows of windows on the wall facing the approach, dark stone wing beside it
-    estimated: arched ground-floor windows drawn square; storey height 2.7 m (it stood one storey high up to v16q)
+    estimated: arched ground-floor windows drawn square; storey height 3.3 m. 12 Dec, TWO tall storeys, not three (2023 onboard 656.6-657.0 s; photographs CAMRA, gef.im 29 Nov 2023, Commons 15 Feb 2015, white stucco with gloss-black plinth, bands and hoods since 2015, pink before; canted corner, one very tall white stack, the name in blackletter); the generic pub fascia and hanging sign are gone; the canted corner and the blackletter are not modelled
 
   - name: Ginger Hall, stone wing before the hotel (right)
     station_ref: [32488, 32496]
