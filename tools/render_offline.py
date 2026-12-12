@@ -74,7 +74,9 @@ def cut(build, centre, reach, out_obj, parts=None):
             if not idx:
                 continue
             near = False
-            for a in list(idx)[:: max(1, len(idx) // 200)]:
+            # a sample of the object's vertices; a section build's far terrain is one object of 80,000 or more, and 200
+            # samples could all miss the 600 m disc (accuracy pass s4: the hill at Windy Corner came and went between renders)
+            for a in list(idx)[:: max(1, len(idx) // (200 if len(idx) < 20000 else 8000))]:
                 x, y = float(V[a - 1][0]), -float(V[a - 1][2])
                 if (x - cx) ** 2 + (y - cy) ** 2 < reach * reach:
                     near = True

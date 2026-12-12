@@ -686,6 +686,68 @@ landmarks:
     measured: position from the onboard film log (temporary footbridge, 49.25-49.35 km)
     estimated: structure, height 5.5 m
 
+  # ---- Mountain marshals' shelters and huts the 2023 onboard shows (12 Dec accuracy pass). Each is a small mapped
+  # building the generic rule had drawn as a flat-roofed rendered box 4 to 6 m high.
+  # The blue marshals' cabin the 2023 film shows on the right at 885.2 s (survey 42,108 m) is the mapped building at
+  # 42,045 m once the survey's stations are corrected (data/survey_station_fixes.csv): no second cabin is placed.
+
+  - name: Guthrie's, marshals' cabin on a scaffold tower (left)
+    type: cabin
+    station_ref: 43566      # film station 43,690 moved by data/survey_station_fixes.csv
+    side: L
+    beyond_edge_m: 1.5
+    w: 2.6
+    d: 2.2
+    floors: 2
+    look: sign_green
+    roof_look: steel_grey
+    measured: teal marshals' cabin raised on a scaffold tower with a padded base, left, 43.68-43.70 km, about 1 m back (2023 onboard, 917.9 s; survey row "other", high confidence)
+    estimated: size; drawn as a two-storey green box (the open scaffold and the padding are not modelled)
+
+  - name: Verandah, green site hut (left)
+    type: cabin
+    station_ref: 47941      # film station 47,915 moved by data/survey_station_fixes.csv
+    side: L
+    beyond_edge_m: 6.0
+    w: 3.0
+    d: 2.4
+    floors: 1
+    look: sign_green
+    measured: green metal site hut with marshals, left, 47.91-47.92 km, over 5 m back (2023 onboard, 993.7 s; survey row "other", medium confidence)
+    estimated: size, exact station (+-20 m)
+
+  - name: George's Folly hut
+    station_ref: [47030, 47110]
+    side: L
+    within_m: 12
+    style: {kind: outbuilding, wall: stone_manx, roof: slate_dark, roof_shape: gabled, pitch_deg: 35, height_m: 3.4, windows: false, door: false, chimneys: 0}
+    measured: footprint (map, 20 m2); small dark stone hut with a slate roof and a flagpole, left, 47.03-47.06 km (2023 onboard, 986.5 s; survey row "other")
+    estimated: roof pitch, height
+
+  - name: Duke's marshals' shelter
+    station_ref: [51590, 51660]
+    side: L
+    within_m: 12
+    style: {kind: outbuilding, wall: stone_manx, roof: slate_grey, roof_shape: pyramid, pitch_deg: 30, height_m: 3.3, windows: false, door: false, chimneys: 0}
+    measured: footprint (map, 14 m2); small stone-walled shelter with a slate pyramid roof and glazed front, left, 51.61 km (2023 onboard, frame s_51640)
+    estimated: roof pitch, height; the glazing is not modelled
+
+  - name: Windy Corner marshals' hut
+    station_ref: [52190, 52290]
+    side: L
+    within_m: 25
+    style: {kind: outbuilding, wall: stone_manx, roof: slate_dark, roof_shape: gabled, pitch_deg: 35, height_m: 3.4, windows: false, door: false, chimneys: 0}
+    measured: footprint (map, 17 m2); dark pitched-roof stone hut with marshals, left, 52.24-52.28 km (2023 onboard; survey row "other")
+    estimated: roof pitch, height
+
+  - name: Keppel Gate marshals' shelter
+    station_ref: [53560, 53680]
+    side: L
+    within_m: 12
+    style: {kind: outbuilding, wall: stone_manx, roof: slate_grey, roof_shape: pyramid, pitch_deg: 30, height_m: 3.3, windows: false, door: false, chimneys: 0}
+    measured: footprint (map, 15 m2); small stone shelter with a slate pyramid roof and large windows on the bank, left, 53.58 km (2023 onboard, frame s_53580)
+    estimated: roof pitch, height; the glazing is not modelled
+
   - name: Kate's Cottage
     place: Kate's Cottage, Isle of Man
     model: cottage
@@ -736,9 +798,23 @@ landmarks:
     measured: a race-week scaffold spectator stand by the pub on the outside of the bend (seen in two films, docs/film-2025-harrison.md 2f "a stand ahead on the outside" and 3, 55,190-55,300 L "scaffold grandstand"; docs/film-2026-explained.md 391-392 "beside the pub")
     estimated: station (+-60 m, the builder moves it clear of the pub), size, rows, open top, black sheeted back (trim_black, as the stand back takes atlas looks only)
 
+  # 12 Dec: the map has a 92 m2 building 5 m from the left edge at 57.77 km; the rule drew it as a two-storey stone
+  # house 2 m from the road. The 2023 onboard shows no house at the roadside anywhere on the approach (frames s_57700
+  # to s_57860: a 1 m parapet wall, a verge with spectators, trees, then the covered stand). The footprint lies
+  # behind the grandstand (map point 57,782 m), so it is kept low and dark: the stand's back, or a shed behind it.
+  - name: Hillberry building in the trees
+    station_ref: [57740, 57800]
+    side: L
+    within_m: 12
+    style: {kind: outbuilding, wall: timber_dark, roof: felt_dark, roof_shape: gabled, pitch_deg: 20, height_m: 2.8, windows: false, door: false, chimneys: 0}
+    measured: footprint (map, 92 m2); no house at the roadside in the 2023 onboard (parapet wall, trees, the stand)
+    estimated: what it is, height, materials (kept low and dark behind the stand)
+
   - name: Hillberry grandstand
     type: stand
-    station_ref: 57782
+    station_ref: 57782      # map point. The 2023 film frames put the stand at 57.84-57.87 km (s_57840, s_57860), but the film
+                            # is registered about 70-90 m late here: the stand comes 30-40 m before the Ballacottier Road
+                            # mouth (frames s_57880, s_57900), which the map has at 57,820 m (data/survey_station_fixes_s4.csv)
     side: L
     beyond_edge_m: 6.0
     length_m: 24

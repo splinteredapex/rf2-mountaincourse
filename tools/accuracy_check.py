@@ -13,7 +13,16 @@ is read the same way: the nearest edge object of each class within 12 m of the r
     extra    an edge stands where the film saw open ground
     far      the right class, but further back than the film's setback allows
 
-Buildings: a film building row agrees if a building object stands on that side within its span and 45 m.
+Which film row speaks for a station is ranked as the generator ranks it (pipeline/scenery.py _survey_edges): the
+2023 film at high, then med confidence, the 2025 film at high, then med, then a low-confidence 2023 row; a
+low-confidence 2025 row counts only where nothing else covers the station (12 Dec: the last row in the file used to
+win, so a "side hidden" 2025 row could overrule a clear 2023 one). A film bank or rock cutting also agrees where
+the ground itself rises at the roadside (0.6 m or more within 8 m of the edge, read from the Verge and Terrain
+meshes): on the Mountain the "bank" is the hillside, and the generator rightly draws no free-standing bank in
+front of it (built column: hillside@rise).
+
+Buildings: a film building row agrees if a building object stands on that side within its span (30 m either
+way along the road: the film sees a building ahead of the camera) and 45 m.
 Writes <out>.csv (one row per station and side), <out>_runs.csv (runs of 30 m or more not agreeing, longest first)
 and prints the score per sector and per kilometre. Seen = the film rows; the build side is measured from its meshes.
 """
@@ -36,7 +45,7 @@ EDGE_CLASS = {
     "stone_wall": "wall", "garden_wall_low": "wall", "rendered_wall": "wall", "brick_wall": "wall",
     "bridge_parapet": "wall",
     "sod_bank": "bank",
-    "fence_timber": "fence", "fence_post_wire": "fence", "railings": "fence",
+    "fence_timber": "fence", "fence_post_wire": "fence", "railings": "fence", "armco": "fence",
     "barrier_temp": "barrier",
     "open_grass": "open", "open": "open", "open_moor": "open", "pavement_only": "open", "none": "open",
     "car_park": "open", "layby": "open",
@@ -75,6 +84,29 @@ def built_class(prefix, mat):
     if prefix in ("TreesNear", "Trees") and mat.startswith(("veg_", "tree_")):
         return "trees"
     return None
+
+
+RANK = {("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3,
+        ("video_harrison", "med"): 2, ("video_2023", "low"): 1}
+RISE_M = 0.6                   # ground this much above the road within RISE_REACH of the edge is a bank
+RISE_REACH = 8.0
+
+
+
+
+def read_ground(build):
+    """Vertices of the verge and terrain meshes, as (x_east, y_north, z_up)."""
+    pts = []
+    for f in sorted(Path(build).glob("track_s*.obj")) or [Path(build) / "track.obj"]:
+        on = False
+        with open(f, "r", errors="ignore") as fh:
+            for line in fh:
+                if line.startswith("o "):
+                    on = line[2:].startswith(("VergeL", "VergeR", "Terrain"))
+                elif on and line.startswith("v "):
+                    p = line.split()
+                    pts.append((float(p[1]), -float(p[3]), float(p[2])))
+    return np.array(pts)
 
 
 def read_meshes(build):
@@ -131,6 +163,18 @@ def main():
         d = builtmap[(b, s)]
         if o < d.get(c, 1e9):
             d[c] = o
+    # rising ground beside the road: the highest verge or terrain vertex within RISE_REACH of the edge, over the road
+    g = read_ground(build)
+    rise = {}
+    if len(g):
+        _, jg = tree.query(g[:, :2])
+        latg = np.einsum("ij,ij->i", g[:, :2] - xy[jg], left[jg])
+        offg = np.abs(latg) - wid[jg] / 2
+        okg = (offg > 0.5) & (offg < RISE_REACH)
+        dz = g[okg, 2] - cl["z_up"][jg[okg]]
+        for b, s_, d_ in zip((st[jg][okg] // BIN).astype(int), np.where(latg[okg] > 0, "L", "R"), dz):
+            if d_ > rise.get((b, s_), -1e9):
+                rise[(b, s_)] = float(d_)
     # buildings: any building vertex within 45 m on that side
     bmask = (cls == "building") & (np.abs(lat) - wid[j] / 2 < 45)
     bldbins = defaultdict(set)
@@ -180,6 +224,9 @@ def main():
             seen_b = ",".join(sorted(hard))
         else:
             ok = {k: v for k, v in edges.items() if k in COMPATIBLE[c]}
+            if c in ("bank", "rock") and not ok and rise.get((b, s), 0.0) >= RISE_M:
+                ok = {f"hillside+{rise[(b, s)]:.1f}m": 0.0}
+                edges = {**edges, **ok}
             if ok and min(ok.values()) <= sb + 2.5:
                 v = "agree"
             elif ok:

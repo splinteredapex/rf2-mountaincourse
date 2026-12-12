@@ -341,7 +341,7 @@ grandstand:
   # The start area. Distances along the road are from the start line (minus = before it); the pit side
   # (left) is set with the pit strip in config/course.yaml. "map" = position from OpenStreetMap data,
   # "estimated" = no measurement, set by eye from the film and general knowledge of the place.
-  pit_wall:    {from_m: -175, to_m: 45, gap_m: 1.8, height_m: 1.0, look: concrete}       # map: a fence from -160 to -10; run from -175 to +45 (estimated) so it closes the gaps behind xpitin (-170) and beside xpitout (+40) (review-v16e, v16f); height estimated
+  pit_wall:    {from_m: -175, to_m: 45, gap_m: 1.8, height_m: 1.0, boards: true, look: concrete}       # map: a fence from -160 to -10; run from -175 to +45 (estimated) so it closes the gaps behind xpitin (-170) and beside xpitout (+40) (review-v16e, v16f); height estimated
   # 12 Dec (Chris: "refine the grandstand building and the pit lane/pit wall area again"). Sources and dates in
   # docs/model-makeovers.md "Grandstand, pit lane and pit wall". look: concrete = a smooth cast barrier with a level top
   # (SEEN, film 2023 1266.0-1268.0 s; photograph 19 Dec 2020); without `look` it is the rubble field wall it was.
