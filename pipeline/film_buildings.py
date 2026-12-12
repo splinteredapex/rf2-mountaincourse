@@ -1,18 +1,28 @@
-"""Buildings as the onboard films saw them (data/roadside_survey.csv, kind = building).
+"""Buildings as the onboard films show them (accuracy pass, 12 Dec 2026; CLAUDE.md: the films are the primary
+source for buildings and what they are).
 
-Project rule (CLAUDE.md, Chris 11 Dec): the films are the primary source for the buildings beside the road and what
-they are. The map (OpenStreetMap via Overture) gives footprints but almost never a colour or a storey count, and it
-lacks many farm buildings, cottages and sheds. Two things happen here, both before the buildings are drawn:
+The map gives footprints; until now each building's look came from a rule (pipeline/styles.py), so a village the
+films show white and cream came out stone, brick or pastel at random, and a building the films show but the map
+lacks was not there at all. This module reads the `building` rows of data/roadside_survey.csv and
 
-  look    a mapped building beside a film row takes the row's look: wall colour or material, storeys, roof, read from
-          the row's value and notes (SEEN). Its footprint and position stay the map's (MEASURED).
-  added   a film row with no mapped building on its side within reach gets a plain building of its type at the row's
-          station and set-back (SEEN: that a building of that kind and colour stands there; ESTIMATED: its footprint,
-          from the type, and its exact place, the film placing being good to 20-60 m).
+1. restyles the mapped buildings beside each row (same side, the row's stations +- `match_slack_m`, within
+   `match_reach_m` of the road edge) with what the row says: wall look from the colour and material words of its
+   notes, storeys from the row's value (bungalow = 1) or its notes ("two storey", "3-storey"), roof look and shape
+   where the notes name them. SEEN: colour, material, storeys. ESTIMATED: which mapped building a row means
+   (stations are good to about 20 m), window and door layout.
+2. adds a building where a row at med or high confidence has no mapped building near it: a plain rectangle of the
+   row's kind at the row's setback, along the road. SEEN: that a building of that kind and colour stands there.
+   ESTIMATED: its footprint, its exact place (+- 20 m), its height.
 
-A landmark entry (config/landmarks.yaml) always wins over a film row. Knobs: scenery.film_buildings (true),
-scenery.film_buildings_add (true), scenery.film_building_tol_m (20). Each build lists what was done in
-build/<section>/buildings.csv (source column: film look, film added).
+3. draws a filling station's canopy (rows of value `petrol_station` in the 2023 film at med or high confidence):
+   the map draws a canopy as a building of class "roof"; where one stands on the row's side within 160 m, that
+   footprint becomes a canopy on posts (Scenery.build draws sc.film_canopies) instead of a shed, and the nearest
+   building beside it the white flat-roofed shop. MEASURED: the canopy's place and size (map). SEEN: that it is a
+   filling station and the fascia colour. ESTIMATED: clear height 4.3 m. Plain colours, no brand art. (Sector 2,
+   Kirk Michael: the canopy at 24,025 m left, 2023 film 499.7 s.)
+
+Landmarks (config/landmarks.yaml) keep their hand-set look. Knobs: scenery.film_buildings (on/off, slacks).
+Called from Scenery.build before the buildings are drawn; writes <out>/film_buildings.csv.
 """
 from __future__ import annotations
 import csv
@@ -20,241 +30,265 @@ import re
 
 import numpy as np
 import shapely
+from scipy.spatial import cKDTree
 from shapely.geometry import Polygon
 
-RANK = {("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3, ("video_harrison", "med"): 2}
-SKIP = {"other", "ruin", "caravan_site", "campsite"}       # not a house-like building, or drawn elsewhere
-# film value -> (style kind, length along the road m, depth m, storeys or None = by rule); sizes ESTIMATED (typical Manx)
-TYPES = {
-    "house_detached": ("detached", 10.0, 7.5, 2), "house_semi": ("semi", 12.0, 8.0, 2), "terrace": ("terrace", 12.0, 8.0, 2),
-    "bungalow": ("detached", 12.0, 8.0, 1), "cottage": ("cottage", 9.0, 6.0, None), "farm": ("barn", 14.0, 7.0, None),
-    "shop": ("shop", 10.0, 8.0, 2), "pub": ("pub", 16.0, 9.0, 2), "hotel": ("pub", 22.0, 10.0, 3), "cafe": ("shop", 9.0, 7.0, 1),
-    "garage_workshop": ("outbuilding", 8.0, 6.0, None), "church": ("church", 18.0, 9.0, None), "chapel": ("church", 12.0, 8.0, None),
-    "school": ("detached", 18.0, 9.0, 1), "hall": ("detached", 14.0, 9.0, 1), "industrial": ("industrial", 20.0, 12.0, None),
-    "public_building": ("detached", 14.0, 9.0, 2),
-    # a filling station: a plain single-storey shop behind a forecourt, and a canopy on posts over the pumps (drawn by
-    # scenery.py from sc.film_canopies). Plain colours only: no brand art.
-    "petrol_station": ("shop", 12.0, 7.0, 1),
-}
-CANOPY = (11.0, 7.0, 4.3, 0.6)      # canopy length along the road, depth, clear height, fascia depth (m, ESTIMATED: typical)
-HOUSE_LIKE = {"house_detached", "house_semi", "bungalow", "cottage", "shop", "pub", "hotel", "cafe"}
-STRETCH = {"terrace": 60.0, "pub": 40.0, "hotel": 50.0, "farm": 30.0, "industrial": 40.0, "school": 30.0}   # may be as long as the row
-# map class that makes styles.building_style treat an added footprint as its kind (windows, doors, chimneys, ridge)
-CLASS = {"detached": "house", "semi": "semidetached_house", "terrace": "terrace", "cottage": "house", "barn": "barn",
-         "shop": "retail", "pub": "retail", "outbuilding": "garage", "church": "church", "industrial": "industrial"}
-SETBACK = {"0": 0.6, "1": 1.5, "2": 2.5, "3-5": 5.0, "5+": 9.0, "": 6.0}
-# first match in the part of the note that describes the building itself wins
-WALLS = [(r"pebble-?dash", "pebbledash_grey"), (r"white[- ]?washed|\bwhite\b", "render_white"), (r"\bcream\b", "render_cream"),
-         (r"magnolia|off-white|pale", "render_magnolia"), (r"\bpink\b|salmon", "pastel_pink"), (r"\byellow\b", "pastel_yellow"),
-         (r"grey-blue|blue-grey|\bblue\b", "pastel_blue"), (r"\bteal\b|pale green|mint", "pastel_green"),
-         (r"corrugated|metal[- ]clad|tin\b", "cladding_grey"), (r"green[- ]clad|green/grey|\bgreen\b", "cladding_green"),
-         (r"timber[- ]clad|\btimber\b|wooden|\bbrown\b", "timber_dark"), (r"red[- ]?brick|\bbrick\b", "brick_red"),
-         (r"sandstone", "sandstone_red"), (r"\bstone|rubble|slate stone", "stone_manx"),
-         (r"grey render|grey rendered|\bgrey\b", "pebbledash_grey")]
-ROOFS = [(r"red (tile|roof)|red-tiled", "tile_red"), (r"corrugated|tin roof|metal roof", "metal_grey"),
-         (r"slate", "slate_grey"), (r"thatch", "thatch")]
-HEAD_END = re.compile(r"\b(behind|beyond|with|above|below|near|seen|before|after|beside|next to|on|in front)\b|[;(]", re.I)
+RANK = {("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3,
+        ("video_harrison", "med"): 2, ("video_2023", "low"): 1}
+# words that describe something other than the walls: taken out of the notes before the colours are read
+NOT_WALL = re.compile(
+    r"\b(?:(?:white|red|black|blue|green|grey|gray|dark|brown|yellow|orange|stone|brick|timber|slate|tiled?|pale|"
+    r"low|large|small|picket|iron|metal|upvc|sash|lattice|arched|bay|dormer|garden|rendered|whitewashed)[\s/-]+){1,3}"
+    r"(?:roofs?|slates?|tiles?|windows?|doors?|trims?|frames?|porch|walls?|barriers?|banners?|canopy|signs?|fences?|"
+    r"railings?|gate\w*|chimneys?|vans?|cars?|tarpaulin|digger|flags?|shrubs?|hedges?|letters|"
+    r"marquee|tents?|bank|posts?|plaque|noticeboard|cupola|parapet|balcon\w+)\b", re.I)
+BEHIND = re.compile(r"\b(?:behind|beyond|above|over|with|under|against|across)\b[^;,]*", re.I)
+WALL_WORDS = [
+    (r"(?:gr[ea]y|dark)[\s/-]+(?:rubble[\s-]+)?(?:slate[\s-]+)?stone", "stone_manx"), (r"pale[\s-]+cream", "render_cream"),
+    (r"(?:pale|light)[\s-]+blue", "pastel_blue"), (r"pale[\s-]+brick", "brick_buff"),
+    (r"red[- ]pebble-?dash", "render_salmon"), (r"red[- ]brick|orange[- ]brick", "brick_red"), (r"\bbrick", "brick_buff"),
+    (r"sandstone", "stone_warm"), (r"slate[- ](?:hung|faced)|\bstone", "stone_manx"),
+    (r"roughcast|pebble-?dash", "pebbledash_grey"), (r"timber[- ]clad|\btimber\b", "timber_dark"),
+    (r"corrugated", "cladding_grey"), (r"whitewash|\bwhite\b", "render_white"), (r"\bcream\b|magnolia", "render_cream"),
+    (r"pale yellow|\byellow\b", "pastel_yellow"), (r"\bpink\b", "pastel_pink"), (r"\bblue\b", "pastel_blue"),
+    (r"\bgreen\b", "cladding_green"), (r"\bgr[ea]y\b", "pebbledash_grey"), (r"\bpale\b", "render_magnolia"),
+]
+ROOF_WORDS = [(r"(?:red|orange)[\w\s-]{0,10}til", "tile_red"), (r"\btil(?:e|es|ed)\b", "tile_grey"),
+              (r"dark slate|\bslate\b", "slate_grey"), (r"corrugated|\btin\b", "metal_grey")]
+STOREYS = [(r"\b(?:three|3)[- ]store?y", 3), (r"\b(?:two|2)[- ]store?y", 2), (r"\b(?:single|one|1)[- ]store?y", 1)]
+# a house the film names without a storey count is two storeys, as the style rule has it for a detached or
+# semi-detached house: the rule had already sized the footprint by its area (a 300 m2 "terrace" at three storeys:
+# Sulby village 31,704-31,737 m R) before the film row said what it is. Terraces keep the rule's height unless
+# the notes count the storeys.
+VALUE_STOREYS = {"bungalow": 1, "house_detached": 2, "house_semi": 2}
+KIND = {"house_detached": "detached", "house_semi": "semi", "terrace": "terrace", "bungalow": "detached",
+        "cottage": "cottage", "farm": "detached", "shop": "shop", "pub": "pub", "hotel": "pub", "cafe": "shop",
+        "church": "church", "chapel": "church", "school": "detached", "hall": "detached",
+        "public_building": "detached", "garage_workshop": "outbuilding", "petrol_station": "outbuilding",
+        "industrial": "industrial"}
+# a building added from a film row: length along the road (most), depth, default storeys. ESTIMATED sizes.
+SIZE = {"house_detached": (11, 8, 2), "house_semi": (14, 8, 2), "terrace": (30, 8, 2), "bungalow": (14, 9, 1),
+        "cottage": (10, 6, 1.5), "farm": (16, 7, 2), "shop": (10, 8, 2), "pub": (16, 9, 2), "hotel": (22, 10, 3),
+        "cafe": (10, 8, 1), "church": (20, 10, 1), "chapel": (12, 8, 1), "school": (24, 10, 1), "hall": (18, 9, 1),
+        "public_building": (20, 10, 2), "garage_workshop": (12, 8, 1), "industrial": (24, 14, 1)}
+SETBACK = {"0": 1.0, "1": 2.0, "2": 3.0, "3-5": 5.0, "5+": 10.0, "": 8.0}
+HOMES = {"house_detached", "house_semi", "terrace", "bungalow", "cottage", "pub", "hotel", "shop", "cafe"}
+CANOPY = (11.0, 7.0, 4.3, 0.6)      # canopy length along the road, depth, clear height, fascia depth (m; height ESTIMATED)
+SKIP_NOTES = re.compile(r"scaffold stand|marquee|tipi|grandstand|carport|chalet|canopy seen|caravan|tent\b", re.I)
 
 
-def read_look(value: str, notes: str) -> dict:
-    """What a film row says about a building: {wall, roof, storeys} (only the keys it states)."""
-    n = (notes or "").lower()
-    head = HEAD_END.split(n, 1)[0]              # the part that describes the building itself, not what stands by it
-    out = {}
-    hits = [(m.start(), look) for pat, look in WALLS for m in [re.search(pat, head)] if m]
-    if hits:
-        out["wall"] = min(hits)[1]
-    for pat, look in ROOFS:
-        if re.search(pat, n):
-            out["roof"] = look
-            break
-    if re.search(r"\b(three|3)[- ]?stor|2-3 stor", n):
-        out["storeys"] = 3
-    elif re.search(r"\b(two|2)[- ]?stor", n):
-        out["storeys"] = 2
-    elif re.search(r"\b(single|one|1)[- ]?stor", n) or value == "bungalow":
-        out["storeys"] = 1
-    if out.get("wall") in ("cladding_grey", "cladding_green") and "roof" not in out:
-        out["roof"] = "metal_grey"
-    return out
+def read_notes(value, notes):
+    """(wall looks in the order named, roof look or None, roof shape or None, storeys or None) from a row."""
+    n = notes or ""
+    roof = next((look for pat, look in ROOF_WORDS if re.search(pat, n, re.I)), None)
+    shape = "flat" if re.search(r"flat roof", n, re.I) else ("hipped" if re.search(r"hipped|hip-roof", n, re.I) else None)
+    storeys = next((k for pat, k in STOREYS if re.search(pat, n, re.I)), VALUE_STOREYS.get(value))
+    body = BEHIND.sub(" ", NOT_WALL.sub(" ", n))
+    found = []
+    for pat, look in WALL_WORDS:
+        for m in re.finditer(pat, body, re.I):
+            found.append((m.start(), look))
+        body = re.sub(pat, lambda m: " " * len(m.group(0)), body, flags=re.I)   # a word is read once
+    walls = []
+    for _, look in sorted(found):
+        if look not in walls:
+            walls.append(look)
+    if value in ("farm", "garage_workshop", "industrial") and "cladding_green" not in walls:
+        walls = [w for w in walls if w != "cladding_green"]
+    elif value not in ("farm", "garage_workshop", "industrial"):
+        walls = ["pastel_green" if w == "cladding_green" else w for w in walls]
+    return walls, roof, shape, storeys
 
 
-def film_rows(path, lo, hi):
-    rows = []
-    if not path.exists():
-        return rows
-    for r in csv.DictReader(path.open(encoding="utf-8")):
-        q = RANK.get((r.get("film"), r.get("confidence")), 0)
-        if r.get("kind") != "building" or not q or r.get("value") in SKIP or r.get("value") not in TYPES:
-            continue
-        try:
-            a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
-        except (TypeError, ValueError):
-            continue
-        if b < lo or a > hi:
-            continue
-        for side in ("L", "R") if r["side"] in ("B", "both") else (r["side"],):
-            rows.append(dict(a=a, b=b, side=side, value=r["value"], notes=r.get("notes") or "", setback=(r.get("setback") or "").strip(),
-                             q=q, film=r.get("film"), t=r.get("t_from_s") or ""))
-    rows.sort(key=lambda r: (-r["q"], r["a"]))
-    return rows
-
-
-def apply(sc, surface):
-    """Sets sc.film_style {building index: style override} and appends the added buildings to sc.buildings."""
+def apply(sc, surface, out=None):
+    """Sets sc.film_style {building index: style override} and appends the buildings only the films know to
+    sc.buildings. Returns the report rows."""
+    c = sc.c.get("film_buildings")
+    c = {} if c is None or c is True else ({"on": False} if c is False else dict(c))
     sc.film_style, sc.film_note, sc.film_canopies = {}, {}, []
-    if not sc.c.get("film_buildings", True):
-        return
     path = getattr(sc, "work", sc.root) / "data/roadside_survey.csv"
-    st = sc.st
-    rows = film_rows(path, float(st[0]), float(st[-1]))
-    if not rows:
-        return
-    tol = float(sc.c.get("film_building_tol_m", 20.0))
-    reach = 45.0
-    # every mapped building near the road: station span, side, distance from the road edge
-    facts = []
-    for idx, (r, g) in enumerate(sc.buildings):
-        if g.is_empty or g.area < 4:
-            continue
-        ext = np.asarray((g if g.geom_type == "Polygon" else g.convex_hull).exterior.coords)[:, :2]
-        k, o, _ = surface.station_offset(ext[:, 0], ext[:, 1])
-        d = np.abs(o) - sc.half[k]
-        if d.min() > reach:
-            continue
-        kc, oc, _ = surface.station_offset(np.array([g.centroid.x]), np.array([g.centroid.y]))
-        facts.append((idx, float(st[k].min()), float(st[k].max()), "L" if float(oc[0]) > 0 else "R", float(d.min()), g.area))
-    jm = sc.junctions()
-    pav = getattr(sc, "pav", None)
-    solid = shapely.STRtree([g for _, g in sc.buildings]) if sc.buildings else None
-    added_polys = []
-    n_look = n_add = n_noroom = 0
-    for r in rows:
-        a, b, side = r["a"], r["b"], r["side"]
-        look = read_look(r["value"], r["notes"])
-        cands = [f for f in facts if f[3] == side and f[2] >= a - tol and f[1] <= b + tol]
-        petrol = r["value"] == "petrol_station"
-        if petrol:
-            if r["q"] < 4 or any(abs(c_[0] - (a + b) / 2) < 150 and c_[1] == side for c_ in sc.film_canopies):
-                continue                    # only where the primary film saw it clearly; one per place
-            n_ = r["notes"].lower()
-            fascia = "sign_red" if re.search("red|orange", n_) else "banner_yellow" if "yellow" in n_ else \
-                "sign_blue" if "blue" in n_ else "sign_green" if "green" in n_ else "steel_white"
+    if not c.get("on", True) or not path.exists():
+        return []
+    slack, reach = float(c.get("match_slack_m", 12.0)), float(c.get("match_reach_m", 45.0))
+    add_slack = float(c.get("add_slack_m", 25.0))
+    st = np.asarray(sc.st, float)
+    lo, hi = float(st[0]), float(st[-1])
+    tree = cKDTree(np.c_[sc.pe, sc.pn])
+
+    def place(g):
+        """(station from, station to, side, distance beyond the road edge) of a footprint."""
+        xy = shapely.get_coordinates(g)[:, :2]
+        _, j = tree.query(xy)
+        lat = (xy[:, 0] - sc.pe[j]) * sc.le[j] + (xy[:, 1] - sc.pn[j]) * sc.ln[j]
+        cx, cy = g.centroid.x, g.centroid.y
+        jc = int(tree.query([cx, cy])[1])
+        side = "L" if (cx - sc.pe[jc]) * sc.le[jc] + (cy - sc.pn[jc]) * sc.ln[jc] > 0 else "R"
+        return float(st[j].min()), float(st[j].max()), side, float((np.abs(lat) - sc.half[j]).min())
+
+    placed = [place(g) for _, g in sc.buildings]
+    landmark = set(getattr(getattr(sc, "landmarks", None), "by_building", {}) or {})
+    rows = []
+    with path.open(encoding="utf-8", newline="") as fh:
+        for r in csv.DictReader(fh):
+            q = RANK.get((r["film"], r["confidence"]), 0)
+            if r["kind"] != "building" or not q:
+                continue
+            try:
+                a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
+            except ValueError:
+                continue
+            if b < lo or a > hi:
+                continue
+            for side in ("L", "R") if r["side"] in ("B", "both") else (r["side"],):
+                rows.append((q, a, b, side, r))
+    rows.sort(key=lambda t: (-t[0], t[1]))
+    best = {}                                   # building index -> (rank, overlap)
+    restyled = {}
+    report = []
+    segs = shapely.STRtree([g for _, g in sc.segments]) if getattr(sc, "segments", None) else None
+    seg_geoms = [g for _, g in sc.segments] if segs is not None else []
+    n_style = n_add = 0
+    for q, a, b, side, r in rows:
+        walls, roof, shape, storeys = read_notes(r["value"], r.get("notes", ""))
+        if r["value"] == "petrol_station":
             mid = (a + b) / 2
-            # the map draws a canopy as a building of class "roof": where one stands on this side within 160 m the canopy
-            # goes there (MEASURED place and size; Kirk Michael: the film row is 110 m early) and the map's "roof" is not
-            # drawn as a shed; the nearest building beside it becomes the white shop
-            roofs = [f for f in facts if f[3] == side and abs((f[1] + f[2]) / 2 - mid) < 160.0
-                     and (sc.buildings[f[0]][0].get("class") or "") == "roof"]
-            if roofs:
-                f = min(roofs, key=lambda f_: abs((f_[1] + f_[2]) / 2 - mid))
-                g = sc.buildings[f[0]][1]
-                kc, _, _ = surface.station_offset(np.array([g.centroid.x]), np.array([g.centroid.y]))
-                kc = int(kc[0])
+            roofs = [(i, p) for i, p in enumerate(placed) if p[2] == side and p[3] < reach and i not in landmark
+                     and abs((p[0] + p[1]) / 2 - mid) < 160.0 and (sc.buildings[i][0].get("class") or "") == "roof"]
+            if q >= 4 and roofs and not any(abs(c_[0] - mid) < 200.0 and c_[1] == side for c_ in sc.film_canopies):
+                n_ = r.get("notes", "").lower()
+                fascia = "sign_red" if re.search("red|orange", n_) else "banner_yellow" if "yellow" in n_ else \
+                    "sign_blue" if "blue" in n_ else "sign_green" if "green" in n_ else "steel_white"
+                i0, p0 = min(roofs, key=lambda t: abs((t[1][0] + t[1][1]) / 2 - mid))
+                g = sc.buildings[i0][1]
+                kc = int(tree.query([g.centroid.x, g.centroid.y])[1])
                 rc = np.asarray(g.minimum_rotated_rectangle.exterior.coords)[:, :2]
                 e1, e2 = np.linalg.norm(rc[1] - rc[0]), np.linalg.norm(rc[2] - rc[1])
                 sc.film_canopies.append((float(st[kc]), side, float(g.centroid.x), float(g.centroid.y),
                                          float(np.arctan2(sc.tn[kc], sc.te[kc])), fascia,
                                          float(np.clip(max(e1, e2), 6.0, 18.0)), float(np.clip(min(e1, e2), 4.0, 10.0))))
-                sc.film_style[f[0]] = {"_skip": True}
-                shops = [h for h in facts if h[3] == side and h[0] != f[0] and h[5] >= 30.0 and h[0] not in sc.film_style
-                         and abs((h[1] + h[2]) / 2 - (f[1] + f[2]) / 2) < 45.0]
+                sc.film_style[i0] = {"_skip": True}         # not drawn as a shed: Scenery.build draws the canopy
+                best[i0] = (9, 9, 9)
+                c0 = (p0[0] + p0[1]) / 2
+                shops = [(i, p) for i, p in enumerate(placed) if p[2] == side and i != i0 and i not in landmark and
+                         i not in best and sc.buildings[i][1].area >= 30.0 and abs((p[0] + p[1]) / 2 - c0) < 45.0]
                 if shops:
-                    h = min(shops, key=lambda h_: abs((h_[1] + h_[2]) / 2 - (f[1] + f[2]) / 2) + h_[4])
-                    sc.film_style[h[0]] = dict(kind="shop", wall="render_white", storeys=1, roof_shape="flat", roof="flat_grey",
-                                               chimneys=0, _source="film look")
-                    sc.film_note[h[0]] = f"film look ({r['film']} {r['t']} s): the shop of the filling station: {r['notes'][:60]}"
-                    n_look += 1
+                    i1, _ = min(shops, key=lambda t: abs((t[1][0] + t[1][1]) / 2 - c0) + t[1][3])
+                    sc.film_style[i1] = dict(kind="shop", wall="render_white", storeys=1, roof_shape="flat", roof="flat_grey",
+                                             chimneys=0, _source=f"film:{r['film']}")
+                    sc.film_note[i1] = f"film ({r['film']} {r.get('t_from_s', '')} s): the shop of the filling station"
+                    best[i1] = (9, 9, 9)
+                report.append(dict(station_m=int(c0), side=side, what="canopy", value=r["value"], wall=fascia,
+                                   film=r["film"], notes=r.get("notes", "")[:80]))
                 continue
-            cands = []                      # no mapped canopy: canopy and shop are placed at the row (ESTIMATED place)
-            look = {"wall": "render_white", "storeys": 1}
-        if cands:
-            # what the building is comes from the film too, when the primary film saw a house, shop or pub clearly: a
-            # mapped "barn" or unclassed block the film calls a bungalow is drawn as one (windows, door, chimney), not as
-            # a blank shed wall at the kerb (Kirk Michael north end, 23,902 m right)
-            if r["q"] >= 4 and r["value"] in HOUSE_LIKE:
-                look = dict(look, kind=TYPES[r["value"]][0])
-                if r["value"] == "bungalow":
-                    look.setdefault("storeys", 1)
-            if not look:
+        hits = [(i, p) for i, p in enumerate(placed) if p[2] == side and p[3] < reach and p[1] >= a - slack and p[0] <= b + slack]
+        if not hits and q >= 2 and r["value"] in SIZE and not SKIP_NOTES.search(r.get("notes", "")) and \
+                not any(p[2] == side and p[3] < reach and p[1] >= a - add_slack and p[0] <= b + add_slack for p in placed):
+            new = _footprint(sc, tree, st, (a + b) / 2, b - a, side, r, sc.buildings, segs, seg_geoms)
+            if new is not None:
+                rec = {"id": f"film:{r['film']}:{int(a)}:{side}", "class": "", "subtype": "", "names": None,
+                       "film_added": True}
+                sc.buildings.append((rec, new))
+                placed.append(place(new))
+                hits = [(len(placed) - 1, placed[-1])]
+                n_add += 1
+                report.append(dict(station_m=int((a + b) / 2), side=side, what="added", value=r["value"],
+                                   wall=",".join(walls), film=r["film"], notes=r.get("notes", "")[:80]))
+        hits.sort(key=lambda t: t[1][0])
+        k = 0
+        for i, p in hits:
+            if i in landmark:
                 continue
-            mid = (a + b) / 2
-            # a house-sized building first, the one nearest the row's middle and the road; a terrace row dresses all
-            big = [f for f in cands if f[5] >= 30.0] or cands
-            pick = big if r["value"] == "terrace" else [min(big, key=lambda f: abs((f[1] + f[2]) / 2 - mid) + 0.5 * f[4])]
-            for f in pick:
-                if f[0] in sc.film_style:
-                    continue                # a better-ranked row already spoke for it
-                sc.film_style[f[0]] = dict(look, _source="film look")
-                if f[5] < 45.0:
-                    sc.film_style[f[0]].pop("kind", None)   # a shed-sized footprint stays what the map and rule make it
-                sc.film_note[f[0]] = f"film look ({r['film']} {r['t']} s): {r['notes'][:80]}"
-                n_look += 1
-            continue
-        if not sc.c.get("film_buildings_add", True):
-            continue
-        kind, length, depth, storeys = TYPES[r["value"]]
-        length = float(np.clip(b - a, length, STRETCH.get(r["value"], length)))
-        far = bool(re.search(r"\bfar\b|distant|glimpsed|roof only|roofs? (only )?seen", r["notes"], re.I))
-        back = 20.0 if far else SETBACK.get(r["setback"], 6.0)
-        if petrol:
-            back = CANOPY[1] + 8.5          # forecourt: 6 m, the canopy, 2.5 m, then the shop
-        col, sg = (0, 1.0) if side == "L" else (1, -1.0)
-        poly = None
-        for shift in (0.0, 10.0, -10.0, 20.0, -20.0):
-            c = (a + b) / 2 + shift
-            if c < st[0] + length or c > st[-1] - length:
+            # how much of the shorter of the two (the row, the building) the overlap covers: a short row that lies
+            # on one building names it, against a long row that only brushes it (Sulby, 30,885-30,897 m L: the
+            # slate-faced building before the hotel went white from the 54 m "white houses" row beside it)
+            ov = (min(p[1], b) - max(p[0], a)) / max(min(b - a, p[1] - p[0]), 1.0)
+            # one film's rows compete on that cover, then on confidence; the 2023 film still outranks Harrison
+            tier = 2 if q >= 4 else 1 if q >= 2 else 0
+            if i in best and best[i] >= (tier, round(ov, 2), q):
                 continue
-            k = int(np.argmin(np.abs(st - c)))
-            if jm[max(k - 3, 0):k + 4, col].any():
-                continue                    # a side road's mouth
-            pv = sc.c["pavement_width_m"] if pav is not None and pav[k, col] else 0.0
-            o0 = sc.half[k] + pv + back
+            # a far outbuilding behind the house the film means keeps its own look
+            if p[3] > 25 and any(pp[3] < p[3] - 8 for _, pp in hits):
+                continue
+            best[i] = (tier, round(ov, 2), q)
+            style = {"_source": f"film:{r['film']}"}
+            if walls:
+                style["wall"] = walls[k % len(walls)]
+                style["chimney"] = "chimney_stone" if style["wall"].startswith("stone") else (
+                    "chimney_brick" if style["wall"].startswith("brick") else "chimney_render")
+                k += 1
+            if roof:
+                style["roof"] = roof
+            if shape:
+                style["roof_shape"] = shape
+            if storeys and (sc.buildings[i][1].area >= 45.0 or
+                            any(re.search(pat, r.get("notes", ""), re.I) for pat, _ in STOREYS)):
+                style["storeys"] = storeys      # not a shed beside the house, unless the notes count its storeys
+            added = bool(sc.buildings[i][0].get("film_added"))
+            if added or (r["value"] in HOMES and sc.buildings[i][1].area >= 45.0):
+                # a mapped building the rule would draw as a windowless barn or shed is a house if the film says so
+                kind = KIND.get(r["value"], "detached")
+                if r["value"] == "farm" and re.search(r"barn|shed|outbuilding", r.get("notes", ""), re.I):
+                    kind = "barn"
+                homes = kind in ("detached", "semi", "terrace", "cottage", "pub", "shop")
+                style.update(kind=kind, windows=homes or kind == "church", door=homes,
+                             chimneys=(2 if kind in ("terrace", "cottage", "pub") else 1) if homes else 0)
+            if added:
+                style.update(ridge="road", shopfront=False, porch=False, bays=0)
+                style.setdefault("storeys", SIZE[r["value"]][2])
+                style.setdefault("wall", "render_white" if homes else "stone_manx")
+                style.setdefault("roof", "metal_grey" if kind in ("barn", "industrial") else "slate_grey")
+                style.setdefault("roof_shape", "gabled")
+            if len(style) > 1:
+                sc.film_style[i] = style
+                sc.film_note[i] = f"film {'added' if added else 'look'} ({r['film']} {r.get('t_from_s', '')} s): {r.get('notes', '')[:80]}"
+                if not added:
+                    restyled[i] = dict(station_m=int((p[0] + p[1]) / 2), side=side, what="restyled", value=r["value"],
+                                       wall=style.get("wall", ""), film=r["film"], notes=r.get("notes", "")[:80])
+    report += [restyled[i] for i in sorted(restyled, key=lambda i: restyled[i]["station_m"])]
+    n_style = sum(1 for v in sc.film_style.values() if not v.get("_skip"))
+    sc.stats["film_buildings"] = {"rows": len(rows), "restyled": n_style - n_add, "added": n_add,
+                                "canopies": len(sc.film_canopies)}
+    print(f"film buildings: {len(rows)} rows, {n_style - n_add} mapped buildings restyled, {n_add} added", flush=True)
+    if out is not None:
+        with open(out / "film_buildings.csv", "w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=["station_m", "side", "what", "value", "wall", "film", "notes"])
+            w.writeheader()
+            w.writerows(report)
+    return report
+
+
+def _footprint(sc, tree, st, station, span, side, r, buildings, segs, seg_geoms):
+    """A rectangle along the road for a building the film saw and the map lacks, or None where it will not fit."""
+    length, depth, _ = SIZE[r["value"]]
+    length = float(np.clip(span, 8.0, length)) if r["value"] != "terrace" else float(np.clip(span, 12.0, length))
+    back = SETBACK.get((r.get("setback") or "").strip(), 8.0)
+    n = r.get("notes", "")
+    if re.search(r"\bfar\b|far off|distance", n, re.I):
+        back = max(back, 20.0)
+    elif re.search(r"set back|behind|beyond", n, re.I):
+        back = max(back, 8.0)
+    sg = 1.0 if side == "L" else -1.0
+    near = shapely.STRtree([g for _, g in buildings]) if buildings else None
+    for dback in (0.0, 3.0, 6.0):
+        for dalong in (0.0, 8.0, -8.0):
+            k = int(np.argmin(np.abs(st - (station + dalong))))
             t = np.array([sc.te[k], sc.tn[k]])
-            lft = sg * np.array([sc.le[k], sc.ln[k]])
-            ctr = np.array([sc.pe[k], sc.pn[k]]) + lft * (o0 + depth / 2)
-            q = Polygon([ctr + t * sx * length / 2 + lft * sy * depth / 2 for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
-            ring = np.asarray(q.exterior.coords)[:-1]
-            kk, oo, _ = surface.station_offset(ring[:, 0], ring[:, 1])
-            if (np.abs(oo) - sc.half[kk]).min() < sc.c["clearance_m"] + 0.2:
-                continue                    # the road bends into it
-            if petrol:                      # the forecourt in front of the shop must be clear of buildings too
-                q_ = Polygon([ctr + t * sx * length / 2 + lft * sy for sx, sy in
-                              ((-1, -depth / 2 - back + 1.0), (1, -depth / 2 - back + 1.0), (1, depth / 2), (-1, depth / 2))])
-                if solid is not None and len(solid.query(q_, predicate="intersects")):
-                    continue
-            if solid is not None and len(solid.query(q.buffer(1.0), predicate="intersects")):
+            nrm = sg * np.array([sc.le[k], sc.ln[k]])
+            o = float(sc.half[k]) + back + dback
+            c0 = np.array([sc.pe[k], sc.pn[k]]) + nrm * o
+            pts = [c0 - t * length / 2, c0 + t * length / 2, c0 + t * length / 2 + nrm * depth, c0 - t * length / 2 + nrm * depth]
+            poly = Polygon(pts)
+            # the whole footprint clear of the course (a bend can swing the road into it)
+            xy = np.asarray(poly.exterior.coords)[:, :2]
+            _, j = tree.query(xy)
+            lat = np.abs((xy[:, 0] - sc.pe[j]) * sc.le[j] + (xy[:, 1] - sc.pn[j]) * sc.ln[j]) - sc.half[j]
+            if lat.min() < min(back, 1.0) - 0.05:
                 continue
-            if any(q.buffer(1.0).intersects(p_) for p_ in added_polys):
+            if near is not None and len(near.query(poly.buffer(1.5), predicate="intersects")):
                 continue
-            if sc.on_side_road(np.r_[ring[:, 0], ctr[0]], np.r_[ring[:, 1], ctr[1]], margin=1.5).any():
+            if segs is not None and any(seg_geoms[i].distance(poly) < 3.0 for i in segs.query(poly.buffer(3.0))
+                                        if seg_geoms[i].distance(shapely.geometry.Point(sc.pe[k], sc.pn[k])) > 1.5 or
+                                        seg_geoms[i].distance(poly) < 0.5):
                 continue
-            poly = q
-            if petrol:
-                cc = np.array([sc.pe[k], sc.pn[k]]) + lft * (sc.half[k] + pv + 6.0 + CANOPY[1] / 2)
-                sc.film_canopies.append(((a + b) / 2, side, float(cc[0]), float(cc[1]), float(np.arctan2(t[1], t[0])),
-                                         fascia, CANOPY[0], CANOPY[1]))
-            break
-        if poly is None:
-            n_noroom += 1
-            continue
-        style = dict(look, _source="film added")
-        style["kind"] = kind
-        if kind in ("barn", "outbuilding", "church", "industrial"):
-            style.pop("storeys", None)                      # their wall height is by kind
-        elif "storeys" not in style and storeys:
-            style["storeys"] = storeys
-        if kind in ("detached", "semi", "terrace", "cottage", "pub", "shop"):
-            style.setdefault("wall", "render_white")        # ESTIMATED where the note gives no colour: most Manx houses
-            style.setdefault("roof", "slate_grey")
-            style["roof_shape"] = "gabled"
-        if petrol:
-            style.update(roof_shape="flat", roof="flat_grey", chimneys=0)
-        idx = len(sc.buildings)
-        sc.buildings.append(({"id": f"film:{r['film']}:{a:.0f}:{side}", "class": CLASS[kind], "subtype": "", "names": None}, poly))
-        added_polys.append(poly)
-        facts.append((idx, a, b, side, back, poly.area))
-        sc.film_style[idx] = style
-        sc.film_note[idx] = f"film added ({r['film']} {r['t']} s; footprint and exact place estimated): {r['notes'][:80]}"
-        n_add += 1
-    sc.stats["film_buildings"] = {"rows": len(rows), "look_from_film": n_look, "added": n_add, "no_room": n_noroom}
+            return poly
+    return None

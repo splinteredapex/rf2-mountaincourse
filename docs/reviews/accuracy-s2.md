@@ -58,7 +58,7 @@ junctions and building footprints, by film frame, the 2023 rows sat:
 So from Kirk Michael to Ballaugh (about 5 km) and at Barregarrow the film's houses, walls, fences and barriers were
 being drawn 50 to 190 m from where they stand, and the film looks were going onto the wrong mapped houses.
 
-Recorded as data: `data/survey_station_fixes_s2.csv` (44 rows; columns `film,station_m,shift_m,basis`, the format and
+Recorded as data: `data/survey_station_fixes.csv` (44 rows; columns `film,station_m,shift_m,basis`, the format and
 meaning of sector 3's `data/survey_station_fixes.csv`: linear between rows, a shift of 0 closes a group). 35 rows for
 the 2023 film and 9 for the 2025 film at Rhencullen, which drifts the same way by a little less. Each row says what
 was seen and at what film time; rows marked ESTIMATED or MEDIUM rest on a fit or a single junction. For the test
@@ -104,7 +104,7 @@ General (whole lap, keyed to the survey's words or to materials; other sectors n
 
 Sector facts (data and config):
 
-- `data/survey_station_fixes_s2.csv` (above). SEEN by frame except the rows marked.
+- `data/survey_station_fixes.csv` (above). SEEN by frame except the rows marked.
 - `config/landmarks.yaml`: Glen Helen Hotel (cream, pub) on its mapped footprint; Black Dub buildings; a scaffold
   stand before Black Dub (SEEN 302.9 to 304.2 s; place within 30 m and size ESTIMATED); a cream house at the road
   before Ballaugh (SEEN 558.5 s; which footprint ESTIMATED); bridge overrides: Ballig and Barregarrow Bottom

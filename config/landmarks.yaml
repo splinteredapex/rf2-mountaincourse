@@ -20,11 +20,17 @@ landmarks:
     named_places: ["Ballig", "Greeba Bridge (Isle of Man TT)", "Braddan Bridge", "Sulby Bridge (TT Course)", "Ballaugh Bridge (TT Course)",
                    "Governor's Bridge (Isle of Man TT)"]
     default_length_m: 18
-    overrides:      # bridges the 2023 onboard shows differently from the default bare stone parapet (SEEN; times in s)
-      - {station_ref: 12989, within_m: 40, look: render_white, ads: false}    # Ballig Bridge: white-painted parapets (268.4-269.5)
-      - {station_ref: 13083, within_m: 40, look: render_white, ads: false}    # Ballig, the long white parapet wall on the right (269.1)
-      - {station_ref: 20887, within_m: 40, look: render_white, ads: false}    # Barregarrow Bottom: white-painted parapets ~0.9 m (434.9-435.5)
-      - {station_ref: 27500, within_m: 60, railings: steel_white, wall_m: 0.45, ads: false}   # Ballaugh Bridge: white iron railings on a low wall, both sides (563.4-565.4)
+    # bridges a film shows without the default stone parapet (accuracy pass, 12 Dec)
+    styles:
+      # Ballaugh Bridge, 2023 onboard 564.0-564.8 s: white-painted iron railings on a low white wall on both sides of
+      # the hump, black-and-white kerb at its foot; no stone parapet, no boards on the railings. SEEN: railings,
+      # colour, both sides. ESTIMATED: wall 0.5 m, rails 0.7 m, run 22 m.
+      - {station_ref: 27496, within_m: 40, look: render_white, height_m: 0.5, width_m: 0.35, piers: false,
+         railings: steel_white, railings_h_m: 0.7, extra_m: 4.0, adverts: false}
+      # sector 2 (accuracy pass, 12 Dec), 2023 onboard, SEEN: white-painted parapets, no boards on them
+      - {station_ref: 12989, within_m: 40, look: render_white, adverts: false}    # Ballig Bridge (268.4-269.5 s)
+      - {station_ref: 13083, within_m: 40, look: render_white, adverts: false}    # Ballig, the long white parapet wall on the right (269.1 s)
+      - {station_ref: 20887, within_m: 40, look: render_white, adverts: false}    # Barregarrow Bottom, about 0.9 m (434.9-435.5 s)
     measured: road bridges (OpenStreetMap bridge segments on the course) and footbridges over it; Greeba Bridge from its named point
     estimated: parapet height 1.0 m and stone; footbridge structure
 
@@ -312,7 +318,7 @@ landmarks:
     side: R
     within_m: 8
     style: {kind: detached, wall: render_cream, roof: slate_grey, roof_shape: gabled, storeys: 2}
-    measured: footprint (map, 205 m2, 1.8 m from the edge); seen in the 2023 onboard (558.5-558.9 s) a cream rendered two-storey house with a slate roof and a white garden wall on the right, 65 m further on than the survey first placed it (data/survey_station_fixes_s2.csv)
+    measured: footprint (map, 205 m2, 1.8 m from the edge); seen in the 2023 onboard (558.5-558.9 s) a cream rendered two-storey house with a slate roof and a white garden wall on the right, 65 m further on than the survey first placed it (data/survey_station_fixes.csv)
     estimated: that the film's house is this footprint rather than the smaller one 12.8 m back at 27,304; windows
 
   - name: Sarah's Cottage

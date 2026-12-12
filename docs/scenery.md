@@ -121,9 +121,29 @@ railings at Ballaugh).
 A race barrier the film saw (`pipeline/dressing.py` `survey_barriers`) is left out only across a real junction mouth,
 not beside every mapped path that runs along the course. A scaffold stand (`landmark_models.stand`) keeps its lowest
 row just under road level where the ground falls away. Where the survey's stations are off against mapped junctions
-and footprints, the correction is data: `data/survey_station_fixes_s2.csv` (film, station as placed, shift, basis;
-sector 2: up to +186 m at Barregarrow and +72 to +135 m from Kirk Michael to Bishopscourt), in the format of
-`data/survey_station_fixes.csv` (sector 3), whose `tools/film_survey.py merge` is to apply both.
+and footprints, the correction is data: `data/survey_station_fixes.csv` (film, station as placed, shift, basis;
+sector 2: up to +186 m at Barregarrow and +72 to +135 m from Kirk Michael to Bishopscourt), the rows naming a film, beside sector 3's `*` rows). They are written against the file's own stations and were
+laid on it once with `tools/film_survey.py merge --fix-window 12300 27500` (1,127 rows moved, no other row).
+### What the film survey drives beyond the edge type (accuracy pass, 12 Dec 2026)
+
+`data/roadside_survey.csv` (the continuous per-side survey) also sets, each with a knob under `scenery`:
+
+- **Buildings** (`pipeline/film_buildings.py`, `film_buildings`): each `building` row restyles the mapped building
+  beside it (wall colour, roof, storeys, kind, read from the row's value and notes), or adds one where the map has
+  none (footprint size ESTIMATED by kind, at the row's setback). `build/<section>/film_buildings.csv` lists both.
+- **Hedge bases** (`hedge_bank_from_film`): `hedge_bank` gets a turf bank under the hedge, `hedge` goes down to the
+  verge. Before, a random share of hedges stood on a bank.
+- **Railings** (`survey_railings`): a `railings` edge is posts and rails in the colour the notes name, on a low wall
+  where they say so; a wall whose notes mention railings gets them on top (heights ESTIMATED).
+- **Trees** (`film_tree_clear`): where the `trees` rows say `trees_back` or `none`, the canopy map plants nothing
+  within `film_trees_back_clear_m` (6 m) or `film_trees_none_clear_m` (20 m) of the road edge on that side.
+- **Stations** (`data/survey_station_fixes.csv`, applied by `tools/film_survey.py merge`): between anchors the
+  survey's stations follow a speed model and were 40 to 85 m out in places; each line is a shift at a station,
+  checked against a mapped building or junction, interpolated between lines.
+
+One bridge can be styled apart from the rest under `bridges: styles:` in `config/landmarks.yaml` (Ballaugh Bridge:
+white railings on a low white wall). `tools/accuracy_check.py <build> --from --to` scores a section build against
+the survey with the same film precedence as the generator.
 
 ## Bumps, jumps and surfaces from the film commentary
 

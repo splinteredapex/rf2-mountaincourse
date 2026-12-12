@@ -803,6 +803,7 @@ class Dressing:
         every = max(1, int(round(2.0 / self.step)))
         dims = {"blocks": (1.05, 0.55), "air": (1.2, 0.7), "sheet": (1.2, 0.45), "boards": (1.0, 0.12), "panels": (1.1, 0.05)}
         stats = {}
+        jm_ = sc.junctions() if hasattr(sc, "junctions") else self.block
         for q, a, b, side_, kind, mat, hcl, sbk, notes, src in rows:
             a, b = min(a, b), max(a, b)
             for sd in ("L", "R") if side_ == "B" else (side_,):
@@ -811,12 +812,14 @@ class Dressing:
                 taken.update((sd, c10) for c10 in cells)            # a row with no model still claims its cells
                 if kind is None or not cells:
                     continue
-                on = (st0 >= a) & (st0 <= b) & np.isin(cell, cells) & ~sc.pit_rows
+                on = (st0 >= a) & (st0 <= b) & np.isin(cell, cells)
+                if col == getattr(sc, "pit_side", 0):
+                    on &= ~sc.pit_rows                  # the pit strip's own side only (the far side has its boards)
                 if not re.search(r"across|mouth|junction", notes, re.I):
-                    # only real junction mouths stop a barrier the film saw: sc.mouth also marks every mapped path or
-                    # service road that runs within 9 m beside the course, which dropped the blue barrier at Glen Helen
-                    # (14,662-14,725 m right, film 2023 306.8 s) and the boards by the stand before it (12 Dec)
-                    on &= ~self.junc[:, col]
+                    # the mouths of roads that really leave the course, not self.block: that takes sc.mouth too, which
+                    # marks any mapped road within 9 m of the edge, parallel ones included (the service road beside
+                    # Glencrutchery Road hid the boards on the right of the start straight in v16r; as _survey_edges)
+                    on &= ~jm_[:, col]
                 h, depth = dims[kind]
                 if kind == "boards":
                     h = {"low": 0.8, "mid": 1.0, "high": 1.4}.get(hcl, 1.0)

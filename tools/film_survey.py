@@ -56,6 +56,22 @@ def anchors(film):
     return np.array(out)
 
 
+def checked_anchors(film):
+    """data/film_anchors.csv: (station, film time) pairs checked by hand against the map (junction order, signals,
+    named buildings, steady speed), per film. They are authoritative in `merge`: a hand anchor of anchors.csv or an
+    automatic junction or landmark match within 2.5 s of one is dropped. A row with no station only drops."""
+    path = ROOT / "data/film_anchors.csv"
+    keep, drop = [], []
+    if path.exists():
+        for r in csv.DictReader(open(path, encoding="utf-8")):
+            if r["film"] != film:
+                continue
+            if (r.get("station_m") or "").strip():
+                keep.append((float(r["station_m"]), float(r["video_s"])))
+            drop.append(float(r["video_s"]))
+    return sorted(keep), drop
+
+
 def time_at(stations, anc, model):
     """Film time at each station: model time between anchors, stretched to meet them."""
     ms, mt, _ = model
@@ -230,6 +246,23 @@ def residuals(fr, targets, reach=200.0):
 
 def cmd_merge(a):
     """Agents' rows -> data/roadside_survey.csv, stations re-placed from matched junctions."""
+    fw = getattr(a, "fix_window", None)
+    if fw:
+        # a sector's hand-checked fixes laid on the file as it stands, nothing re-placed: for fix rows written
+        # against the file's own stations (sector 2, 12 Dec 2026). Once per window: a second run shifts again.
+        lo, hi = map(float, fw)
+        cur = ROOT / "data/roadside_survey.csv"
+        rd = csv.DictReader(open(cur, encoding="utf-8"))
+        cols, allr = rd.fieldnames, list(rd)
+        n = apply_station_fixes([r for r in allr if lo <= float(r["station_from_m"]) < hi])
+        allr.sort(key=lambda r: (float(r["station_from_m"]), r["side"], r["kind"]))
+        with open(cur, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=cols)
+            w.writeheader()
+            w.writerows(allr)
+        print(f"merge --fix-window {lo:.0f} {hi:.0f}: {n} rows moved by data/survey_station_fixes.csv; "
+              f"every other row kept ({len(allr)} rows)")
+        return
     rows = []
     for f in sorted(glob.glob(str(OUT / "*.csv"))):
         film = os.path.basename(f).split("__")[0]
@@ -294,7 +327,20 @@ def cmd_merge(a):
                         held.add((typ, float(ms[k])))      # test: every other landmark left out of the anchors
                         continue
                     lm_extra.append((float(ms[k]), t_))
-        anc2 = np.array(sorted(set(anc) | set(extra) | set(lm_extra)))
+        # anchors checked by hand against the map (data/film_anchors.csv) come first: nothing else within 2.5 s of
+        # one, and no automatic match that would run the film backwards against them (accuracy pass, 12 Dec: the
+        # nearest-junction match had put the Crosby crossroads' second mouth on Kissacks Lane, 77-91 m early)
+        chk, chk_t = checked_anchors(film)
+        if chk_t:
+            near = lambda t_: any(abs(t_ - c_) <= 2.5 for c_ in chk_t)                     # noqa: E731
+            order = lambda s_, t_: all((s_ - cs_) * (t_ - ct_) > 0 for cs_, ct_ in chk)    # noqa: E731
+            n0 = len(anc) + len(extra) + len(lm_extra)
+            anc = [p for p in anc if not near(p[1])]
+            extra = [p for p in extra if not near(p[1]) and order(*p)]
+            lm_extra = [p for p in lm_extra if not near(p[1]) and order(*p)]
+            print(f"merge {film}: {len(chk)} checked anchors (data/film_anchors.csv) replace "
+                  f"{n0 - len(anc) - len(extra) - len(lm_extra)} others")
+        anc2 = np.array(sorted(set(anc) | set(extra) | set(lm_extra) | set(chk)))
         keep = [anc2[0]]
         for p in anc2[1:]:
             if p[0] > keep[-1][0] + 1 and p[1] > keep[-1][1]:
@@ -348,12 +394,107 @@ def cmd_merge(a):
               f"(median spacing {np.median(np.diff(anc2[:, 0])):.0f} m)")
     cols = ["station_from_m", "station_to_m", "side", "kind", "value", "height", "setback", "notes", "confidence",
             "film", "t_from_s", "t_to_s"]
+    # station fixes first: with --window, rows outside it then take their stations from the file (already fixed)
+    print(f"merge: {apply_station_fixes(placed)} rows moved by data/survey_station_fixes.csv (hand-checked against mapped buildings)")
+    win = getattr(a, "window", None)
+    cur = ROOT / "data/roadside_survey.csv"
+    if win and cur.exists():
+        # re-place one stretch only (a sector's accuracy pass): the primary film's rows that stood inside the window
+        # take their new stations; the other films' rows there move by the primary's shift at their station, so the
+        # films stay aligned to each other as they were; every other row keeps the station it has in the file
+        lo, hi = map(float, win)
+        key = lambda r: (r["film"], r["t_from_s"], r.get("t_to_s", ""), r["side"], r["kind"], r["value"], (r.get("notes") or "")[:60])  # noqa: E731
+        old = {}
+        for r in csv.DictReader(open(cur, encoding="utf-8")):
+            old.setdefault(key(r), r)
+        pts = sorted((float(old[key(r)]["station_from_m"]), float(r["station_from_m"]) - float(old[key(r)]["station_from_m"]))
+                     for r in placed if r["film"] == primary and key(r) in old
+                     and lo <= float(old[key(r)]["station_from_m"]) <= hi)
+        ps, pd = np.array([p[0] for p in pts]), np.array([p[1] for p in pts])
+        grid = np.arange(lo, hi + 1, 50.0)
+        med = np.array([np.median(pd[np.abs(ps - g) <= 60]) if (np.abs(ps - g) <= 60).any() else np.nan for g in grid])
+        okg = np.isfinite(med)
+        shift = lambda s_: float(np.interp(s_, grid[okg], med[okg]))     # noqa: E731
+        n_p = n_o = 0
+        for r in placed:
+            q = old.get(key(r))
+            if q is None:
+                continue
+            f0, f1 = float(q["station_from_m"]), float(q["station_to_m"])
+            if r["film"] == primary and lo <= f0 <= hi:
+                n_p += 1
+                continue
+            if r["film"] != primary and lo <= f0 <= hi:
+                r["station_from_m"], r["station_to_m"] = f"{f0 + shift(f0):.0f}", f"{f1 + shift(f1):.0f}"
+                n_o += 1
+            else:
+                r["station_from_m"], r["station_to_m"] = q["station_from_m"], q["station_to_m"]
+        print(f"merge --window {lo:.0f} {hi:.0f}: {n_p} {primary} rows re-placed, {n_o} rows of other films moved with them, "
+              f"the rest kept; shift median {np.nanmedian(np.abs(med)):.0f} m, max {np.nanmax(np.abs(med)):.0f} m")
+    extra_rows = additions()
+    placed += extra_rows
+    print(f"merge: {len(extra_rows)} rows added from data/survey_additions.csv (seen in a film frame by a reviewer)")
     placed.sort(key=lambda r: (float(r["station_from_m"]), r["side"], r["kind"]))
     with open(ROOT / "data/roadside_survey.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
         w.writeheader()
         w.writerows(placed)
     print(f"data/roadside_survey.csv: {len(placed)} rows")
+
+
+def additions(path=None):
+    """Rows a reviewer saw in a film frame and the survey lacks (data/survey_additions.csv; accuracy pass, 12 Dec
+    2026): the survey's columns with final lap stations, plus `basis` (film time and what the frame shows). `merge`
+    appends them after the station fixes, so they survive a re-merge; they are not shifted."""
+    path = path or ROOT / "data/survey_additions.csv"
+    if not path.exists():
+        return []
+    return [{k: v for k, v in r.items() if k != "basis"} for r in csv.DictReader(open(path, encoding="utf-8"))]
+
+
+def station_fixes(path=None):
+    """Hand-checked station corrections (data/survey_station_fixes.csv; accuracy pass, 12 Dec 2026).
+
+    The placement above is good to about 20 m where a junction, bridge or footbridge anchors it; between anchors
+    it follows a speed model and can sit 50-85 m out (Sulby village +50 m, Ginger Hall to Kerrowmoar -65 to -85 m,
+    Lezayre Road -40 m), which put film buildings and edges beside the wrong mapped buildings. Each fix row gives
+    a station as `merge` places it and the shift that lays a film feature on the mapped feature it shows (basis:
+    film time, row stations, mapped stations). Between fix rows of one group the shift is linear; a shift of 0
+    closes a group, so nothing outside the checked stretches moves. Returns shift(film, station)."""
+    path = path or ROOT / "data/survey_station_fixes.csv"
+    if not path.exists():
+        return lambda film, s: 0.0
+    by = {}
+    for r in csv.DictReader(open(path, encoding="utf-8")):
+        by.setdefault(r["film"], []).append((float(r["station_m"]), float(r["shift_m"])))
+    tabs = {f: np.array(sorted(v)).T for f, v in by.items()}
+
+    def shift(film, s):
+        d = 0.0
+        for f in ("*", film):
+            if f in tabs:
+                xs, ys = tabs[f]
+                d += float(np.interp(s, xs, ys, left=0.0, right=0.0))
+        return d
+    return shift
+
+
+def apply_station_fixes(rows):
+    """Moves each row's stations by station_fixes(); returns the number of rows moved."""
+    shift, n = station_fixes(), 0
+    for r in rows:
+        moved = False
+        for key in ("station_from_m", "station_to_m"):
+            try:
+                v = float(r[key])
+            except (TypeError, ValueError):
+                continue
+            d = shift(r.get("film", ""), v)
+            if abs(d) >= 0.5:
+                r[key] = f"{v + d:.0f}"
+                moved = True
+        n += moved
+    return n
 
 
 def cmd_coverage(a):
@@ -448,6 +589,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["place", "frames", "sheets", "merge", "coverage", "paint"])
     ap.add_argument("film", nargs="?", choices=list(FILMS))
+    ap.add_argument("--window", nargs=2, type=float, metavar=("FROM_M", "TO_M"),
+                    help="merge: re-place only the rows that now stand between these stations; keep the rest of the file")
+    ap.add_argument("--fix-window", nargs=2, type=float, metavar=("FROM_M", "TO_M"),
+                    help="merge: no re-placing; apply data/survey_station_fixes.csv to the file's rows that stand "
+                         "between these stations (once per window)")
     ap.add_argument("--no-landmarks", dest="landmarks", action="store_false",
                     help="merge: anchor on junctions only (as before 11 Dec), to compare the residuals")
     a = ap.parse_args()

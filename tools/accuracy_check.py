@@ -48,7 +48,9 @@ COMPATIBLE = {
     "barrier": {"barrier", "blocks"}, "rock": {"rock", "bank", "wall"}, "trees": {"trees", "hedge"},
     "building": {"building", "wall"},
 }
-SETBACK_MAX = {"0-1": 1.5, "0": 1.0, "1-3": 3.5, "3-5": 5.5, "5+": 12.0, "": 6.0}
+RANK = {("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3,
+        ("video_harrison", "med"): 2, ("video_2023", "low"): 1}
+SETBACK_MAX = {"0-1": 1.5, "0": 1.0, "1": 1.5, "2": 2.5, "3": 3.5, "1-3": 3.5, "3-5": 5.5, "5+": 12.0, "": 6.0}
 SECTORS = [(0, 12300, "Grandstand - Ballacraine"), (12300, 27500, "Ballacraine - Ballaugh"),
            (27500, 38500, "Ballaugh - Ramsey"), (38500, 61000, "Ramsey - Grandstand (Mountain)")]
 
@@ -65,7 +67,7 @@ def built_class(prefix, mat):
     if prefix == "Walls":
         if mat in ("bank", "grass_verge", "turf_bank"):
             return "bank"
-        if mat.startswith("fence") or mat in ("railings", "bld_wall"):   # bld_wall in Walls: posts and rails in atlas looks
+        if mat.startswith("fence") or mat in ("railings", "metal", "bld_wall"):   # metal = a railing drawn as a sheet; bld_wall in Walls: posts and rails in atlas looks
             return "fence"
         if mat.startswith("rock"):
             return "rock"
@@ -78,8 +80,9 @@ def built_class(prefix, mat):
 def read_meshes(build):
     """Vertices of every edge-like object, as (x_east, y_north, class)."""
     pts, cls = [], []
-    files = sorted(Path(build).glob("scenery_s*.obj")) or [Path(build) / "scenery.obj"]     # a section build has one file
-    for f in files + sorted(Path(build).glob("landmark*.obj")):
+    files = sorted(Path(build).glob("scenery_s*.obj")) + sorted(Path(build).glob("landmark*.obj"))
+    files = files or [f for f in (Path(build) / "scenery.obj",) if f.exists()]      # a section build: one file
+    for f in files:
         cur = None
         with open(f, "r", errors="ignore") as fh:
             for line in fh:
@@ -101,6 +104,8 @@ def main():
     ap.add_argument("--survey", default=str(ROOT / "data/roadside_survey.csv"))
     ap.add_argument("--building-tol", type=float, default=0.0,
                     help="metres a film building may be off along the road (film rows are placed to 20-60 m); 0 = strict")
+    ap.add_argument("--from", dest="lo", type=float, default=None, help="only stations from here (m)")
+    ap.add_argument("--to", dest="hi", type=float, default=None, help="only stations up to here (m)")
     a = ap.parse_args()
     build = Path(a.build)
     out = Path(a.out) if a.out else build / "accuracy"
@@ -112,7 +117,8 @@ def main():
     left = np.c_[-t[:, 1], t[:, 0]]
     tree = cKDTree(xy)
     lap = float(st[-1])
-    lo_st = float(st[0])              # a section build starts part-way round the lap: only its own stations are judged
+    lo = max(float(st[0]), a.lo if a.lo is not None else -1e9)        # a section build covers part of the lap
+    hi = min(lap, a.hi if a.hi is not None else 1e9)
 
     pts, cls = read_meshes(build)
     print(f"{len(pts):,} edge vertices read", file=sys.stderr)
@@ -132,12 +138,7 @@ def main():
         bldbins[s].add(b)
 
     film = {}                                         # (bin, side) -> (class, setback max, film, notes)
-    # which film row speaks for a cell: the generator's own order (scenery._survey_edges), so the build is judged
-    # against the reading it was asked to draw, not whichever row comes last in the file (12 Dec: a low-confidence
-    # 2025 row could overrule a high-confidence 2023 one here but not in the build)
-    RANK = {("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3,
-            ("video_harrison", "med"): 2, ("video_2023", "low"): 1}
-    rank_of = {}
+    rank = {}
     bld_rows = []
     with open(a.survey, newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
@@ -151,19 +152,26 @@ def main():
                 if not c:
                     continue
                 sb = SETBACK_MAX.get((r.get("setback") or "").strip(), 6.0)
+                # where the two films or two rows disagree, the same precedence as the generator
+                # (scenery._survey_edges): 2023 high, 2023 med, 2025 high, 2025 med, 2023 low. Before 12 Dec the
+                # last row in the file won, so the build was marked wrong against a reading it rightly did not use.
                 q = RANK.get((r.get("film", ""), r.get("confidence", "")), 0)
+                if not q:                   # 2025 low is not used by the generator
+                    continue
                 for s in sides:
-                    for b in range(int(max(s0, lo_st) // BIN), int(min(s1, lap) // BIN) + 1):
-                        if (b, s) in film and q < rank_of[(b, s)]:
-                            continue
-                        rank_of[(b, s)] = q
-                        film[(b, s)] = (c, sb, r.get("film", ""), (r.get("notes") or "")[:60], r.get("confidence", ""))
-            elif r["kind"] == "building" and s1 >= lo_st and s0 <= lap:
+                    for b in range(int(max(s0, lo) // BIN), int(min(s1, hi) // BIN) + 1):
+                        if q > rank.get((b, s), -1):
+                            rank[(b, s)] = q
+                            film[(b, s)] = (c, sb, r.get("film", ""), (r.get("notes") or "")[:60], r.get("confidence", ""), q)
+            elif r["kind"] == "building" and s1 >= lo and s0 <= hi:
                 for s in sides:
                     bld_rows.append((s0, s1, s, r["value"], r.get("film", ""), (r.get("notes") or "")[:60]))
 
+    lo_b, hi_b = float(st[0]) // BIN, float(st[-1]) // BIN        # a section build: only the stations it covers
+    film = {k: v for k, v in film.items() if lo_b <= k[0] <= hi_b}
+    bld_rows = [r for r in bld_rows if r[1] >= float(st[0]) and r[0] <= float(st[-1])]
     rows, score = [], defaultdict(lambda: defaultdict(int))
-    for (b, s), (c, sb, fl, notes, conf) in sorted(film.items()):
+    for (b, s), (c, sb, fl, notes, conf, _q) in sorted(film.items()):
         got = builtmap.get((b, s), {})
         edges = {k: v for k, v in got.items() if k != "trees" or c == "trees"}
         if c == "open":
