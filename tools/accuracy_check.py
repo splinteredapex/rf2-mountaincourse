@@ -74,7 +74,7 @@ def built_class(prefix, mat):
     if prefix == "RaceDay" and (mat.startswith(("barrier", "air_fence", "ad_", "af_ad", "board_")) or mat == "banner"):
         return "barrier"
     if prefix == "Walls":
-        if mat in ("bank", "grass_verge", "turf_bank"):
+        if mat in ("grass_verge",) or "bank" in mat:   # bank, turf_bank, moor_bank (review-v16s: moor_bank was read as wall)
             return "bank"
         if mat.startswith("fence") or mat in ("railings", "metal", "bld_wall"):   # metal = a railing drawn as a sheet; bld_wall in Walls: posts and rails in atlas looks
             return "fence"

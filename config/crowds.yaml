@@ -59,7 +59,10 @@ closed:
               # Chris, 12 Dec: "Bring the Bungalow crowd back as the films show". Both films SEE spectators here: 2023
               # about 15 behind yellow barriers and a row of 12 along the fence, cars and campers in the field (R);
               # video_harrison 40-50 on the bank behind a rope; people on the footbridge stairs and slope (L and R)
-              {from: 49380, to: 49860, side: B, note: "the Bungalow, as the films show"}]}
+              # review-v16s: the films show the left empty moor until the tram crossing (2023 49,302-49,645 L "none"),
+              # people only from there to past the footbridge
+              {from: 49380, to: 49860, side: R, note: "the Bungalow, right side, as the films show"},
+              {from: 49640, to: 49860, side: L, note: "the Bungalow, left from the tram crossing, as the films show"}]}
 
 people:
   side_card: false            # the second, side-on card of front-row figures: off (capture review v16q: seen from the
