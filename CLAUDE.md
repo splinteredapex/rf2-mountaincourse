@@ -57,7 +57,8 @@ Cloud feature branches (`claude/...`) are merged into `grip-and-events` by the c
 ## Review after every build (Chris, 10 Dec 2026)
 
 Each time a build is completed (a new `build/lap`, numbered vNN and installed in ModDev), start a
-**Fable 5.2 sub-agent** (Agent tool, `model: "fable"`) to review it for **quality, reliability,
+**Opus sub-agent** (Agent tool, `model: "opus"`; Chris, 12 Dec: default to Opus, Fable 5.2 only for the
+biggest challenges, such as a milestone review before a Sim Centre release) to review it for **quality, reliability,
 performance, immersion and closeness to reality**. Brief it with the build number, what changed
 (`build/lap/CHANGES.md`, the findings), and the previous review. It writes its findings to
 `docs/reviews/review-vNN.md`: evidence-based, seen vs estimated marked, sources credited. The file must
