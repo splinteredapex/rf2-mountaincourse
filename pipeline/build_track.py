@@ -747,8 +747,11 @@ def build(section_name: str, config=None, profile_only=False):
         along = np.abs(st[i_] - st[j_])
         if closed:
             along = np.minimum(along % lap, lap - along % lap)
-        far_along = along > 2 * (half.max() + side[-1])
-        i_, j_ = i_[far_along], j_[far_along]
+        # another leg: well apart along the road and running back the other way (more than 120 degrees round).
+        # An ordinary bend also brings rows 70 m apart along the road within reach of each other; the curvature
+        # squeeze above deals with those.
+        other_leg = (along > 2 * (half.max() + side[-1])) & (te[i_] * te[j_] + tn[i_] * tn[j_] < -0.5)
+        i_, j_ = i_[other_leg], j_[other_leg]
         de_, dn_ = pe[j_] - pe[i_], pn[j_] - pn[i_]
         room = np.clip((np.hypot(de_, dn_) - half[i_] - half[j_]) / 2 - 0.5, 0.0, None) / side[-1]
         for a_, b_, sg_ in ((i_, j_, 1.0), (j_, i_, -1.0)):          # b_ lies on which side of a_
