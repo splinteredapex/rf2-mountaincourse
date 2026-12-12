@@ -96,6 +96,10 @@ def build(mat, e):
     if e.get("kind") in ("cutout", "blend") and alpha is not None:
         nt.links.new(alpha, bsdf.inputs["Alpha"])
         mat.surface_render_method = "DITHERED"
+        # cut-out cards cast the shadow of their leaves, not of the whole quad (12 Dec: every shrub and leaf card
+        # threw a solid rectangle on the bank beside it)
+        if hasattr(mat, "use_transparent_shadow"):
+            mat.use_transparent_shadow = True
     mat.use_backface_culling = False
 
 

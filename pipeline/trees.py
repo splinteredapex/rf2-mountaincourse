@@ -348,9 +348,12 @@ def _card(mesh, P, centre, right, up, w, h, rect, zoff=0.0):
     mesh.face(pts, -nrm, uv)
 
 
-def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top, clusters=None):
+def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top, clusters=None, full=False, floor=None):
     """Crown of one tree. far_mesh: silhouettes (always drawn); near_mesh: clusters (or None). clusters: how many
-    cluster cards (default 6; more for trees beside the road, makeover #9)."""
+    cluster cards (default 6; more for trees beside the road, makeover #9).
+    full (item 5, 12 Dec): every silhouette is the species' full drawing, leaves down to the card's foot; the second
+    drawing (an older, high-crowned tree: a third of the card bare stem) made roadside trees read as balls on poles.
+    floor: no cluster card may hang below this height (a crown lifted clear of the carriageway)."""
     sp = SPECIES.get(species) or SPECIES["sycamore"]
     o = sp["outline"]
     if o == "cone":
@@ -366,7 +369,7 @@ def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top
     for k in range(3):
         a = a0 + k * np.pi / 3
         right = np.array([math.cos(a), math.sin(a), 0.0])
-        rect = crown_rect(species, (v0 + k) % nv if k < 2 else v0)    # mix both drawings on one tree
+        rect = crown_rect(species, 0 if full else (v0 + k) % nv if k < 2 else v0)    # mix both drawings on one tree
         _card(far_mesh, P, (cx, cy, base), right, up, width * rng.uniform(0.86, 1.1), height * rng.uniform(0.95, 1.04), rect)
     if near_mesh is None or species not in CLUSTER_CELL:
         return
@@ -383,6 +386,9 @@ def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top
         upv = np.cross(d, right)
         upv /= np.linalg.norm(upv) + 1e-9
         s = rad * rng.uniform(0.65, 1.2)
+        if floor is not None:
+            s = min(s, max((top - floor) * 0.9, 1.0))
+            pos[2] = max(pos[2], floor + s * 0.5)
         _card(near_mesh, P, pos, right, upv, s, s, crect, zoff=-0.5)
 
 
@@ -396,8 +402,18 @@ SHRUBS = {
                          flowers=(226, 188, 46), fl=0.10),
     "heather":      dict(pal=[(96, 92, 60), (76, 74, 50), (54, 54, 40)], leaf=2.2, asp=3.0, dome=0.42),
     "bracken":      dict(pal=[(132, 156, 62), (104, 130, 48), (74, 98, 36)], fronds=True),
+    # 12 Dec (item 5: banks as the films show them). What the 2023 onboard has on the lowland sod hedges besides gorse
+    # and bracken: long June grass with seed heads on every face (15,100 m left; 54,800 m right), fuchsia in flower
+    # (Manx hedges, from late May), bramble arching out of the top, and hawthorn left to grow (20,700 m right).
+    # Our own drawings from the CC0 leaf scans; colours ESTIMATED from the film frames.
+    "grass":        dict(pal=[(122, 158, 62), (94, 132, 48), (66, 100, 38)], blades=True, seed=(170, 158, 100)),
+    "fuchsia":      dict(pal=[(74, 104, 50), (56, 84, 40), (38, 60, 30)], leaf=3.0, asp=1.8, dome=0.86,
+                         flowers=(176, 30, 62), fl=0.07),
+    "bramble":      dict(pal=[(84, 110, 52), (62, 88, 40), (42, 64, 30)], leaf=4.0, asp=1.3, dome=0.66, arch=True),
+    "hawthorn":     dict(pal=[(74, 102, 46), (56, 82, 36), (38, 58, 26)], leaf=3.0, asp=1.2, dome=0.95),   # the may is over by race week
 }
-SHRUB_CELL = {(s, k): i for i, (s, k) in enumerate((s, k) for s in SHRUBS for k in range(2))}   # 8 cells
+SHRUB_CELL = {(s, k): i for i, (s, k) in enumerate((s, k) for s in SHRUBS for k in range(2))}   # 16 cells: the 4 x 4 atlas is full
+assert len(SHRUB_CELL) <= GRID * GRID
 
 
 def _fronds(n, rng, pal):
@@ -473,12 +489,13 @@ def shrub_atlas(seed=11):
     return big
 
 
-def shrub_cards(mesh, P, rng, look, x, y, z, h, r):
+def shrub_cards(mesh, P, rng, look, x, y, z, h, r, cards=None):
     """One clump: 3 fanned cards (4 for wide clumps), each with its own drawing of the look, pushed a little off
-    the centre and leaning out, so the clump has body from every side instead of a crossed X (makeover #14)."""
+    the centre and leaning out, so the clump has body from every side instead of a crossed X (makeover #14).
+    cards: how many (2 for the small clumps that stand thick on a bank face: item 5, 12 Dec)."""
     look = look if look in SHRUBS else "gorse"
     a0 = rng.uniform(0, np.pi)
-    k = 4 if r > 1.1 else 3
+    k = cards or (4 if r > 1.1 else 3)
     for j in range(k):
         a = a0 + j * np.pi / k + rng.uniform(-0.15, 0.15)
         right = np.array([math.cos(a), math.sin(a), 0.0])
@@ -489,3 +506,26 @@ def shrub_cards(mesh, P, rng, look, x, y, z, h, r):
         up /= np.linalg.norm(up)
         rect = cell_rect(SHRUB_CELL[(look, int(rng.integers(0, 2)))])
         _card(mesh, P, (x + off[0], y + off[1], z - 0.12), right, up, 2 * r * rng.uniform(0.8, 1.05), h * 1.15 + 0.12, rect)
+
+
+def bank_clump(mesh, P, rng, look, x, y, z, h, r, out, slope=0.0):
+    """One clump growing on a bank's face (item 5, 12 Dec): two cards. One stands along the bank, leaning out a little;
+    one stands across it, facing along the road, its foot following the face down toward the road (`slope`, radians
+    below level; 0 at the foot, on the verge), so no card hangs in the air over a steep face with a straight-cut
+    foot, as the fanned cards of shrub_cards did. out: unit vector (east, north) from the bank toward the road."""
+    look = look if look in SHRUBS else "grass"
+    out3 = np.array([out[0], out[1], 0.0])
+    along = np.array([-out[1], out[0], 0.0])
+    up = np.array([0.0, 0.0, 1.0])
+    a = rng.uniform(-0.35, 0.35)                                   # turned a little, so a row of clumps is not a fence
+    ca, sa = math.cos(a), math.sin(a)
+    al2, out2 = along * ca + out3 * sa, out3 * ca - along * sa
+    lean = up + out3 * rng.uniform(0.10, 0.30)
+    lean /= np.linalg.norm(lean)
+    rect = cell_rect(SHRUB_CELL[(look, int(rng.integers(0, 2)))])
+    _card(mesh, P, (x, y, z - 0.10), al2, lean, 2 * r * rng.uniform(0.85, 1.1), h * 1.1 + 0.10, rect)
+    down = out2 * math.cos(slope) - up * math.sin(slope)           # across the face, falling toward the road
+    rect = cell_rect(SHRUB_CELL[(look, int(rng.integers(0, 2)))])
+    c = np.array([x, y, z]) + along * rng.uniform(-0.3, 0.3) * r
+    _card(mesh, P, c - up * 0.10, down, up, 2 * r * rng.uniform(0.8, 1.0), h * 1.15 + 0.10, rect)
+

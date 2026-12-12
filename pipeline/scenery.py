@@ -31,7 +31,8 @@ from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
 from shapely.ops import unary_union
 import vcol
 import adverts
-from trees import crown_cards, shrub_cards, CLUSTER_CELL  # noqa: F401
+import verdure
+from trees import crown_cards, shrub_cards, bank_clump, CLUSTER_CELL  # noqa: F401
 from styles import ATLAS, SPECIES, FAMILY_RGB, family_of, window_uv, WINDOW_STYLES, door_uv, DOOR_STYLES, choose_species, rng_for, CELLS, Frame, atlas_colours, building_style, cell_uv, outline_with_breaks, roof_pieces
 from markings import GIVE_WAY_CLASSES, Paint
 import landmark_models as lm_
@@ -1968,12 +1969,22 @@ class Scenery:
             # above it, narrower and set back a little. ESTIMATED proportions (Manx sod hedges, film frames).
             rr = rng_for(("hedge_bank_h", round(float(d[0, 0]), 1), round(float(d[0, 1]), 1)))
             bh = float(np.clip(h * self.c.get("hedge_bank_share", 0.45), 0.7, 1.3) * rr.uniform(0.85, 1.15))
-            self._wall(lay, d, bh, max(w + 0.6, 1.4), "bank", surface, P, kind="Walls", base=base, clumps=False)
+            wb_ = max(w + 0.6, 1.4)
+            self._bank_under_hedge = True
+            self._wall(lay, d, bh, wb_, "bank", surface, P, kind="Walls", base=base, clumps=False)
+            self._bank_under_hedge = False
             # the hedge as wide as its bank's shoulder (was 0.8 of the hedge width, so the bank stood 0.3-0.45 m proud of
             # the leaves as a bare step along 21 km of the Ballacraine-Ballaugh sides; the 2023 onboard shows the hedge
             # overhanging its bank, e.g. 461-467 s Westwood, 529-539 s Bishopscourt to Alpine)
-            self._wall(lay, d, max(h - bh, 0.6) + 0.3, w * self.c.get("hedge_on_bank_width", 1.0), "hedge", surface, P, kind="Hedges",
-                       base=base + bh - 0.3)
+            if self.c.get("film_verdure", True) and verdure.decode(getattr(self, "_edge_traits", None))["style"] != "c":
+                # 12 Dec, item 5 (s3: "hedge banks are planed turf slabs", 28,500-29,300 m): an unclipped hedge grows
+                # down over its bank. It starts at the top of the bank's steep lower face (45 % of the bank's height) and
+                # is as wide as the bank there, so only that low face shows under the leaves, in earth or stone.
+                # A clipped hedge keeps its bank in view, as at 28,100 m left. ESTIMATED proportions.
+                self._wall(lay, d, max(h - 0.45 * bh, 0.9), wb_ * 0.84, "hedge", surface, P, kind="Hedges", base=base + 0.45 * bh)
+            else:
+                self._wall(lay, d, max(h - bh, 0.6) + 0.3, w * self.c.get("hedge_on_bank_width", 1.0), "hedge", surface, P, kind="Hedges",
+                           base=base + bh - 0.3)
             self.stats["hedges_on_banks"] = self.stats.get("hedges_on_banks", 0) + 1
             return
         if len(d) > 1 and self.c.get("race_barrier_models", True):
@@ -2019,36 +2030,79 @@ class Scenery:
         top_m = m
         shaggy = False
         bank_round = False
+        self._surf = surface
+        # what the film note says of this stretch (verdure.traits, set by _survey_edges), and the stretch's own rule
+        tr = verdure.decode(getattr(self, "_edge_traits", None))
+        veg = self.c.get("film_verdure", True) and rural
+        mid_ = len(d) // 2
+        sg_f = 1.0                                  # +1: the face on the +nrm side looks at the road
+        fl_ = {}
+        if rural and len(d) > 1:
+            if getattr(self, "_hull_kd", None) is None:
+                self._hull_kd = cKDTree(np.c_[self.pe, self.pn])
+            un_ = nrm[mid_] / max(np.linalg.norm(nrm[mid_]), 1e-9)
+            qa, qb = self._hull_kd.query(d[mid_] + un_), self._hull_kd.query(d[mid_] - un_)
+            sg_f = 1.0 if qa[0] < qb[0] else -1.0
+            fl_ = self.flavour(int(qa[1]))
+        seed_ = (round(float(d[0, 0]), 1), round(float(d[0, 1]), 1))
+        clipped = False
+        tint_k = None
         if rural:
             # hand-built boundaries are never level: height wanders over 5-15 m (stable per wall), and the
             # sides lean in (a Manx sod hedge is battered, about half as wide on top, and grassed over)
-            ph = rng_for(("wall", round(float(d[0, 0]), 1), round(float(d[0, 1]), 1))).uniform(0, 2 * np.pi, 3)
+            ph = rng_for(("wall", *seed_)).uniform(0, 2 * np.pi, 3)
             hk = h * (1 + 0.10 * np.sin(2 * np.pi * s_all / 13.0 + ph[0]) + 0.06 * np.sin(2 * np.pi * s_all / 5.3 + ph[1])
                       + 0.03 * np.sin(2 * np.pi * s_all / 2.1 + ph[2]))
             if mat == "hedge":
-                # field hedges are cut unevenly and grow out between cuts: slow swells of a quarter of the
-                # height over 20-40 m and gappy dips (Run 12 stills: a ruler-straight top on every hedge).
-                # ESTIMATED amplitudes; knob scenery.hedge_top_vary (0 = as v13).
+                # field hedges are cut unevenly and grow out between cuts (Run 12 stills: a ruler-straight top on
+                # every hedge). Knob scenery.hedge_top_vary (0 = level).
                 hv = self.c.get("hedge_top_vary", 1.0)
-                rr_ = rng_for(("hedge_top", round(float(d[0, 0]), 1), round(float(d[0, 1]), 1)))
-                ph2 = rr_.uniform(0, 2 * np.pi, 2)
-                swell = 0.14 * np.sin(2 * np.pi * s_all / rr_.uniform(20, 40) + ph2[0])                     + 0.08 * np.sin(2 * np.pi * s_all / rr_.uniform(7, 11) + ph2[1])
-                hk = np.maximum(hk * (1 + hv * swell), 0.5)
+                rr_ = rng_for(("hedge_top", *seed_))
+                if veg:
+                    # 12 Dec, item 5 (accuracy pass: "hedge too regular", 15,500 m left and others): the top was two sine
+                    # waves, so every hedge rose and fell in the same rhythm. Now a random wander that never repeats, and
+                    # how much depends on what the film says of the hedge: clipped or trimmed hedges (173 rows) stay
+                    # nearly level; a hedge the note calls tall, overgrown, thorn or with trees (2023 film 20,700 m right,
+                    # 28,500 m left) swells, has gappy dips and shoots left to grow out; the rest lie between.
+                    # SEEN: clipped or ragged, per row. ESTIMATED: the amplitudes.
+                    clipped = tr["style"] == "c"
+                    amp = {"c": 0.045, "r": 0.22, "-": 0.13}[tr["style"]] * hv
+                    hk = h * (1 + verdure.wander(s_all, rr_, rr_.uniform(9, 18), amp) + verdure.wander(s_all, rr_, rr_.uniform(3, 5.5), amp * 0.5))
+                    if not clipped and hv > 0:
+                        ragged_ = tr["style"] == "r"
+                        hk += h * verdure.events(s_all, rr_, (12, 40) if ragged_ else (30, 90), (3, 8), -0.36)
+                        hk += h * verdure.events(s_all, rr_, (14, 45) if ragged_ else (35, 110), (2.5, 6), 0.30)
+                    hk = np.maximum(hk, 0.5)
+                    # the leaf colour drifts along the hedge (hawthorn, blackthorn, bramble, fresh growth): a tint per
+                    # point, 0.84 to 1.0 with a little yellow-blue drift. ESTIMATED.
+                    tv = 0.92 + verdure.wander(s_all, rr_, rr_.uniform(12, 30), 0.08)
+                    tq = verdure.wander(s_all, rr_, rr_.uniform(15, 40), 0.05)
+                    tint_k = np.clip(np.c_[tv * (1 + tq), tv, tv * (1 - tq)], 0.0, 1.0)
+                else:
+                    ph2 = rr_.uniform(0, 2 * np.pi, 2)
+                    swell = 0.14 * np.sin(2 * np.pi * s_all / rr_.uniform(20, 40) + ph2[0]) + 0.08 * np.sin(2 * np.pi * s_all / rr_.uniform(7, 11) + ph2[1])
+                    hk = np.maximum(hk * (1 + hv * swell), 0.5)
             if ends is not None:
                 hk = hk * (0.30 + 0.70 * ends)
                 nrm = nrm * (0.45 + 0.55 * ends)[:, None]
                 L, R = d + nrm, d - nrm
-            lean = {"bank": 0.25, "stone_wall": 0.85, "hedge": 0.8, "rock": 0.35}[mat]
+            lean = {"bank": 0.25, "stone_wall": 0.85, "hedge": 0.8 if not clipped else 0.9, "rock": 0.35}[mat]
             Lt, Rt = d + nrm * lean, d - nrm * lean
             if mat == "hedge" and self.c.get("hedge_shaggy", True):
                 # each face bulges out at mid-height by 10-40 % of the half-width, varying along the hedge on
                 # two scales, and the top edge wanders in and out (ESTIMATED from film frames: field hedges are
                 # rounded and uneven, never a planed slab)
-                rr_s = rng_for(("hedge_shag", round(float(d[0, 0]), 1), round(float(d[0, 1]), 1)))
+                rr_s = rng_for(("hedge_shag", *seed_))
                 ps = rr_s.uniform(0, 2 * np.pi, 4)
-                bl = 0.25 + 0.10 * np.sin(2 * np.pi * s_all / 6.5 + ps[0]) + 0.05 * np.sin(2 * np.pi * s_all / 2.3 + ps[1])
-                br = 0.25 + 0.10 * np.sin(2 * np.pi * s_all / 7.1 + ps[2]) + 0.05 * np.sin(2 * np.pi * s_all / 2.7 + ps[3])
-                tw = 0.08 * np.sin(2 * np.pi * s_all / 3.3 + ps[0] + ps[2])
+                if veg:
+                    ba = 0.07 if clipped else 0.30 if tr["style"] == "r" else 0.24
+                    bl = ba + verdure.wander(s_all, rr_s, 7.0, ba * 0.5) + verdure.wander(s_all, rr_s, 2.6, ba * 0.25)
+                    br = ba + verdure.wander(s_all, rr_s, 7.5, ba * 0.5) + verdure.wander(s_all, rr_s, 2.9, ba * 0.25)
+                    tw = verdure.wander(s_all, rr_s, 3.5, 0.03 if clipped else 0.10)
+                else:
+                    bl = 0.25 + 0.10 * np.sin(2 * np.pi * s_all / 6.5 + ps[0]) + 0.05 * np.sin(2 * np.pi * s_all / 2.3 + ps[1])
+                    br = 0.25 + 0.10 * np.sin(2 * np.pi * s_all / 7.1 + ps[2]) + 0.05 * np.sin(2 * np.pi * s_all / 2.7 + ps[3])
+                    tw = 0.08 * np.sin(2 * np.pi * s_all / 3.3 + ps[0] + ps[2])
                 Lm, Rm = d + nrm * (1.0 + bl)[:, None], d - nrm * (1.0 + br)[:, None]
                 Lt, Rt = d + nrm * (lean + tw)[:, None], d - nrm * (lean - tw)[:, None]
                 shaggy = True
@@ -2056,19 +2110,38 @@ class Scenery:
                 top_m = lay.mesh(kind or "Walls", "grass_verge", *d[len(d) // 2])
                 if self.c.get("bank_rounded", True) and w >= 1.0:
                     # v16r Glen Helen (14,700 m) drew sod banks as flat-faced dark slabs, "walls 2-3 m high". The 2023
-                    # onboard (305-310 s) shows rounded mounds of long grass and fern: the face is battered to a
-                    # shoulder at 62 % of the height (ESTIMATED), which wanders in and out, and the turf of the top
-                    # (grass_verge) rolls over the shoulder, so only the lower face is the earth-and-grass sod
-                    rr_b = rng_for(("bank_face", round(float(d[0, 0]), 1), round(float(d[0, 1]), 1)))
-                    pb = rr_b.uniform(0, 2 * np.pi, 4)
-                    # slow wander only (17-31 m): the faces are flat-shaded, and a wander shorter than the 5 m between
-                    # points turned every panel to a different angle, so the bank read as a quilt of light and dark panels
-                    sl = 0.58 + 0.07 * np.sin(2 * np.pi * s_all / 23.0 + pb[0]) + 0.04 * np.sin(2 * np.pi * s_all / 17.0 + pb[1])
-                    sr = 0.58 + 0.07 * np.sin(2 * np.pi * s_all / 31.0 + pb[2]) + 0.04 * np.sin(2 * np.pi * s_all / 19.0 + pb[3])
-                    hk = h * (1 + 0.10 * np.sin(2 * np.pi * s_all / 37.0 + ph[0]) + 0.05 * np.sin(2 * np.pi * s_all / 19.0 + ph[1]))
+                    # onboard (305-310 s) shows rounded mounds of long grass and fern.
+                    # 12 Dec, item 5: the accuracy pass still found "flat-topped turf wedges" (s1, s3, s4): the first
+                    # rounding had one shoulder and a level top a quarter of the width across. Now the Manx sod hedge's
+                    # own section: a steep lower face (the stone-faced part, about 74 degrees to 45 % of the height), a
+                    # battered upper face, a rounded shoulder and a crown that is a ridge, not a table; every line of it
+                    # wanders along the bank without repeating, and the crest slumps here and there. The far side, which
+                    # the rider never sees, is two plain faces. SEEN: the rounded, uneven form (2023 film 15,100 m left,
+                    # 40,000 m right, 54,800 m right). ESTIMATED: the section's proportions and the wander.
+                    rr_b = rng_for(("bank_face", *seed_))
+                    rough = 1.0 if tr["face"] != "b" else 0.5            # a mown bank is smoother
+                    hk = h * (1 + verdure.wander(s_all, rr_b, rr_b.uniform(14, 26), 0.11 * rough) + verdure.wander(s_all, rr_b, rr_b.uniform(5, 8), 0.05 * rough)
+                              + verdure.events(s_all, rr_b, (25, 80), (4, 9), -0.22 * rough))
                     if ends is not None:
                         hk = hk * (0.30 + 0.70 * ends)
-                    Ls, Rs = d + nrm * sl[:, None], d - nrm * sr[:, None]
+                    # rings of the section: (share of the half-width out from the centre line, share of the height)
+                    ring_a = [np.full(len(d), 1.0),
+                              0.80 + verdure.wander(s_all, rr_b, 9.0, 0.06 * rough),
+                              0.50 + verdure.wander(s_all, rr_b, 11.0, 0.08 * rough),
+                              0.17 + verdure.wander(s_all, rr_b, 7.0, 0.05 * rough),
+                              verdure.wander(s_all, rr_b, 8.0, 0.10)]                                   # the ridge
+                    ring_b = [np.zeros(len(d)), 0.45 + verdure.wander(s_all, rr_b, 10.0, 0.05), 0.80 + verdure.wander(s_all, rr_b, 9.0, 0.04),
+                              np.full(len(d), 0.96), np.full(len(d), 1.0)]
+                    if not veg:
+                        ring_a = [np.full(len(d), v_) for v_ in (1.0, 0.80, 0.50, 0.17, 0.0)]
+                        ring_b = [np.full(len(d), v_) for v_ in (0.0, 0.45, 0.80, 0.96, 1.0)]
+                    # stone showing in the lower face: all of it where the note says stone-faced, about half where it
+                    # names stone at all, a patch now and then elsewhere (sod hedges are earth on a stone footing; most
+                    # is grown over). SEEN: stone-faced or not, per row. ESTIMATED: where each patch lies.
+                    thr = {"s": -2.0, "m": 0.0, "b": 2.0, "e": 2.0}.get(tr["face"], float(self.c.get("bank_stone_patch_level", 0.72)))
+                    stone_k = (verdure.wander(s_all, rr_b, 18.0, 1.0) > thr) if (mat == "bank" and veg) else np.zeros(len(d), bool)
+                    under_hedge = bool(getattr(self, "_bank_under_hedge", False))
+                    earth_k = verdure.wander(s_all, rr_b, 6.0, 1.0) > (0.2 if tr["face"] == "e" else 0.8)   # bare earth at the foot
                     bank_round = True
         else:
             Lt, Rt = L, R
@@ -2076,12 +2149,28 @@ class Scenery:
         if rural and mat == "stone_wall" and w > 0.2 and self.c.get("wall_ridge", True):
             # Manx stone walls end in a rounded mortar cap or stones on edge, not a planed slab (makeover #16):
             # a ridge 8-14 cm above the edges, wandering along the wall. ESTIMATED from film frames.
-            rr_w = rng_for(("wall_ridge", round(float(d[0, 0]), 1), round(float(d[0, 1]), 1)))
+            rr_w = rng_for(("wall_ridge", *seed_))
             pw = rr_w.uniform(0, 2 * np.pi, 2)
             ridge = 0.11 + 0.03 * np.sin(2 * np.pi * s_all / 3.7 + pw[0]) * np.sin(2 * np.pi * s_all / 1.1 + pw[1])
         if board:   # printed boards: u = metres along the board from its start, v = 0 at ground, 1 at the top
             s_ = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
             vb = -0.2 / h
+        if bank_round:
+            stone_m = lay.mesh(kind or "Walls", "stone_wall", *d[mid_]) if stone_k.any() else None
+            # the section's points: road side 0 (foot) .. 3 (shoulder), 4 the ridge, then the far side's shoulder and foot
+            rd = nrm * sg_f
+            pr = [np.c_[d + rd * ring_a[j][:, None], z + (ring_b[j] * hk if j else -0.2)] for j in range(5)]
+            pr.append(np.c_[d - rd * 0.55, z + 0.72 * hk])
+            pr.append(np.c_[d - rd, z - 0.2])
+            vv = [np.zeros(len(d))]                                   # metres up the section, for the UVs
+            for j in range(1, 7):
+                vv.append(vv[-1] + np.linalg.norm(pr[j] - pr[j - 1], axis=1))
+            pr = [[P(*q) for q in ring] for ring in pr]              # into the layer's own frame
+            mossy = (0.90, 0.94, 0.84)                                # stone under turf: damp and green (ESTIMATED tint)
+            earthy = (1.0, 0.90, 0.74)
+            # under a hedge the bank's face is in shade, earth and roots more than turf (2023 film 28,100 m left: brown
+            # earth and stone under the clipped hedge; no hedge in either film stands on a bright turf step). ESTIMATED tint.
+            shaded = (0.74, 0.66, 0.52) if under_hedge else None
         for k in range(len(d) - 1):
             zb0, zb1 = z[k] - 0.2, z[k + 1] - 0.2
             zt0, zt1 = z[k] + hk[k], z[k + 1] + hk[k + 1]
@@ -2094,27 +2183,39 @@ class Scenery:
                 uvr = [(a_, vb), (b_, vb), (b_, 1.0), (a_, 1.0)]
             if shaggy:              # hedge sides bulge at mid-height and wander (Chris 11 Dec: flat slabs)
                 zm0, zm1 = z[k] + 0.45 * hk[k], z[k + 1] + 0.45 * hk[k + 1]
+                tn_ = None if tint_k is None else tuple(float(v_) for v_ in (tint_k[k] + tint_k[k + 1]) / 2)
                 # UVs in metres along the hedge and up its face, continuous from segment to segment (v16r pilot
                 # render, station 3250: the per-face projection restarted the leaf texture at every segment, which
                 # read as vertical stripes); the far face is shifted so the two sides differ
                 for E, Et, M_, sg_, u_ in ((L, Lt, Lm, 1.0, 0.0), (R, Rt, Rm, -1.0, 37.3)):
                     ua, ub = s_all[k] + u_, s_all[k + 1] + u_
                     va, vb = 0.2 + 0.45 * hk[k], 0.2 + 0.45 * hk[k + 1]
+                    if veg and sg_ != sg_f:     # the face away from the road: one plain face (pays for the growth, item 5)
+                        m.face([P(*E[k], zb0), P(*E[k + 1], zb1), P(*Et[k + 1], zt1), P(*Et[k], zt0)], nn * sg_,
+                               [(ua, 0.0), (ub, 0.0), (ub, 0.2 + hk[k + 1]), (ua, 0.2 + hk[k])], tint=tn_)
+                        continue
                     m.face([P(*E[k], zb0), P(*E[k + 1], zb1), P(*M_[k + 1], zm1), P(*M_[k], zm0)], nn * sg_,
-                           [(ua, 0.0), (ub, 0.0), (ub, vb), (ua, va)])
+                           [(ua, 0.0), (ub, 0.0), (ub, vb), (ua, va)], tint=tn_)
                     m.face([P(*M_[k], zm0), P(*M_[k + 1], zm1), P(*Et[k + 1], zt1), P(*Et[k], zt0)], nn * sg_,
-                           [(ua, va), (ub, vb), (ub, 0.2 + hk[k + 1]), (ua, 0.2 + hk[k])])
-            elif bank_round:        # a sod bank is a rounded mound: battered earth face, turf rolling over the shoulder
-                zs0, zs1 = z[k] + 0.62 * hk[k], z[k + 1] + 0.62 * hk[k + 1]
-                # UVs in metres along the bank and up its face, continuous from segment to segment (as the hedges): the
-                # per-face projection restarted the texture at every segment, so a bank read as a quilt of panels
-                for E, Es, Et, sg_, u_ in ((L, Ls, Lt, 1.0, 0.0), (R, Rs, Rt, -1.0, 23.7)):
-                    ua, ub = s_all[k] + u_, s_all[k + 1] + u_
-                    va, vb_ = 0.2 + 0.68 * hk[k], 0.2 + 0.68 * hk[k + 1]
-                    m.face([P(*E[k], zb0), P(*E[k + 1], zb1), P(*Es[k + 1], zs1), P(*Es[k], zs0)], nn * sg_ + up_vec() * 0.25,
-                           [(ua, 0.0), (ub, 0.0), (ub, vb_), (ua, va)])
-                    top_m.face([P(*Es[k], zs0), P(*Es[k + 1], zs1), P(*Et[k + 1], zt1), P(*Et[k], zt0)], nn * sg_ + up_vec() * 0.8,
-                               [(ua, va), (ub, vb_), (ub, vb_ + 0.6 * hk[k + 1]), (ua, va + 0.6 * hk[k])])
+                           [(ua, va), (ub, vb), (ub, 0.2 + hk[k + 1]), (ua, 0.2 + hk[k])], tint=tn_)
+            elif bank_round:        # a sod hedge: steep lower face, battered upper face, rounded shoulder, ridge
+                ua, ub = s_all[k], s_all[k + 1]
+                nr_ = nn * sg_f
+                for j in range(6):
+                    a0, a1, b1, b0 = pr[j][k], pr[j][k + 1], pr[j + 1][k + 1], pr[j + 1][k]
+                    uv_ = [(ua, vv[j][k]), (ub, vv[j][k + 1]), (ub, vv[j + 1][k + 1]), (ua, vv[j + 1][k])]
+                    if j == 0 and stone_m is not None and stone_k[k]:
+                        stone_m.face([a0, a1, b1, b0], nr_ + up_vec() * 0.25, None, tint=mossy)
+                    elif j == 0:
+                        m.face([a0, a1, b1, b0], nr_ + up_vec() * 0.25, uv_, tint=shaded or (earthy if earth_k[k] else None))
+                    elif j == 1:
+                        m.face([a0, a1, b1, b0], nr_ + up_vec() * 0.4, uv_, tint=shaded)
+                    elif j in (2, 3):
+                        top_m.face([a0, a1, b1, b0], nr_ * (0.5 if j == 2 else 0.1) + up_vec(), uv_)
+                    elif j == 4:
+                        top_m.face([a0, a1, b1, b0], -nr_ * 0.3 + up_vec(), uv_)
+                    else:
+                        m.face([a0, a1, b1, b0], -nr_ + up_vec() * 0.3, uv_)
             else:
                 m.face([P(*L[k], zb0), P(*L[k + 1], zb1), P(*Lt[k + 1], zt1), P(*Lt[k], zt0)], nn, uvl)
                 m.face([P(*R[k], zb0), P(*R[k + 1], zb1), P(*Rt[k + 1], zt1), P(*Rt[k], zt0)], -nn, uvr)
@@ -2123,33 +2224,40 @@ class Scenery:
                 top_m.face([P(*Lt[k], zt0), P(*Lt[k + 1], zt1), P(*d[k + 1], zr1), P(*d[k], zr0)], nn + up_vec() * 0.6)
                 top_m.face([P(*Rt[k], zt0), P(*Rt[k + 1], zt1), P(*d[k + 1], zr1), P(*d[k], zr0)], -nn + up_vec() * 0.6)
             elif w > 0.1 and bank_round:
-                top_m.face([P(*Lt[k], zt0), P(*Lt[k + 1], zt1), P(*Rt[k + 1], zt1), P(*Rt[k], zt0)], up_vec(),
-                           [(s_all[k], 0.0), (s_all[k + 1], 0.0), (s_all[k + 1], w * 0.3), (s_all[k], w * 0.3)])
+                pass                              # the section above closes its own top
             elif w > 0.1:
                 top_m.face([P(*Lt[k], zt0), P(*Lt[k + 1], zt1), P(*Rt[k + 1], zt1), P(*Rt[k], zt0)], up_vec())
         for k, s in ((0, -1), (len(d) - 1, 1)):
             if w > 0.1:
                 tt = np.array([*t[k], 0.0]) * s
+                if bank_round:                    # the section closed as a fan about its middle
+                    cc_ = P(*d[k], z[k] + 0.35 * hk[k])
+                    for j in range(6):
+                        m.face([pr[j][k], pr[j + 1][k], cc_], tt)
+                    continue
                 m.face([P(*L[k], z[k] - 0.2), P(*R[k], z[k] - 0.2), P(*Rt[k], z[k] + hk[k]), P(*Lt[k], z[k] + hk[k])], tt)
                 if ridge is not None:
                     top_m.face([P(*Lt[k], z[k] + hk[k]), P(*Rt[k], z[k] + hk[k]), P(*d[k], z[k] + hk[k] + ridge[k])], tt)
         if rural and mat == "hedge" and s_all[-1] > 1:
             # leafy, uneven top edge: a cut-out fringe (hedge_edge) standing on the hedge's centre line
             fr = lay.mesh("Shrubs", "hedge_edge", *d[len(d) // 2])
+            sink = 0.4 if not clipped else 0.68       # a clipped hedge shows only the fringe's short sprays
             for k in range(len(d) - 1):
                 # the strip is 1.0 m tall (textures.HEDGE_EDGE_M), its solid lowest 0.38 m sunk into the hedge
-                z0, z1 = z[k] + hk[k] - 0.4, z[k + 1] + hk[k + 1] - 0.4
+                z0, z1 = z[k] + hk[k] - sink, z[k + 1] + hk[k + 1] - sink
                 uv = [(s_all[k], 0.0), (s_all[k + 1], 0.0), (s_all[k + 1], 1.0), (s_all[k], 1.0)]
                 pts = [P(*d[k], z0), P(*d[k + 1], z1), P(*d[k + 1], z1 + 1.0), P(*d[k], z0 + 1.0)]
                 nn = np.array([*nrm[k], 0.0])
                 fr.face(pts, nn, uv)
                 fr.face(pts, -nn, uv)
-                if shaggy and (ends is None or min(ends[k], ends[k + 1]) > 0.98):
+                if shaggy and not clipped and (ends is None or min(ends[k], ends[k + 1]) > 0.98):
                     # leafy sprays standing out of both faces, leaning outward, one per 2 m a side; not on the tapered
                     # ends, where a spray spanned the taper as one flat pale triangle 2-3 m tall (12 Dec, every hedge end at
                     # a gate or junction: 14,500 m right, 17,500 m right, 18,312 m left)
                     un = nrm[k] / max(np.linalg.norm(nrm[k]), 1e-9)
                     for M_, Et, sg_ in ((Lm, Lt, 1.0), (Rm, Rt, -1.0)):
+                        if veg and sg_ != sg_f:
+                            continue                  # none on the face away from the road
                         zlo0, zlo1 = z[k] + 0.25 * hk[k], z[k + 1] + 0.25 * hk[k + 1]
                         a0_, a1_ = M_[k] - sg_ * un * 0.05, M_[k + 1] - sg_ * un * 0.05
                         t0_, t1_ = Et[k] + sg_ * un * 0.35, Et[k + 1] + sg_ * un * 0.35
@@ -2157,11 +2265,43 @@ class Scenery:
                         so = np.array([*(un * sg_), 0.6])
                         fr.face(sp, so, uv)
                         fr.face(sp, -so, uv)
+            if veg and not clipped and s_all[-1] > 6 and base < 0.5:
+                # what grows out of and under a field hedge (2023 film 28,500 m left: bramble and long grass at the foot,
+                # shoots above the cut; 20,700 m right: thorn grown out). A clump at the road-side foot every 2.5-6 m (long
+                # grass, bracken, bramble) and, in a ragged hedge, a bush standing out of the top every 8-25 m, the plants
+                # the note names first. SEEN: ragged or clipped, the plants named. ESTIMATED: places and sizes.
+                rr_g = rng_for(("hedge_growth", *seed_))
+                sh = lay.mesh("Shrubs", "veg_shrubs", *d[mid_])
+                looks_f, p_f = verdure.growth_mix(tr, fl_, "face")
+                at = rr_g.uniform(0, 5)
+                while at < s_all[-1]:
+                    kk_ = min(int(np.searchsorted(s_all, at)), len(d) - 1)
+                    un2 = nrm[kk_] / max(np.linalg.norm(nrm[kk_]), 1e-9)
+                    out_ = np.linalg.norm(nrm[kk_]) * (1.15 + rr_g.uniform(0.0, 0.3))
+                    x_ = float(np.interp(at, s_all, d[:, 0])) + sg_f * un2[0] * out_
+                    y_ = float(np.interp(at, s_all, d[:, 1])) + sg_f * un2[1] * out_
+                    bank_clump(sh, P, rr_g, str(rr_g.choice(looks_f, p=p_f)), x_, y_, float(surface(np.array([x_]), np.array([y_]))[0]) + base,
+                               rr_g.uniform(0.45, 0.85), rr_g.uniform(0.5, 0.9), sg_f * un2)
+                    self.stats["hedge_foot_clumps"] = self.stats.get("hedge_foot_clumps", 0) + 1
+                    at += rr_g.uniform(2.5, 6.0) * (0.6 if tr["lush"] else 1.0)
+                if tr["style"] == "r":
+                    looks_t = [g for g in tr["growth"] if g in ("hawthorn", "bramble", "fuchsia", "gorse", "gorse_flower")] or ["hawthorn", "bramble"]
+                    at = rr_g.uniform(0, 20)
+                    while at < s_all[-1]:
+                        look = str(rr_g.choice(looks_t))
+                        tall_ = look in ("hawthorn", "fuchsia")
+                        shrub_cards(sh, P, rr_g, look, float(np.interp(at, s_all, d[:, 0])), float(np.interp(at, s_all, d[:, 1])),
+                                    float(np.interp(at, s_all, z + hk)) - 0.35, rr_g.uniform(1.0, 1.9) if tall_ else rr_g.uniform(0.6, 1.0),
+                                    rr_g.uniform(0.8, 1.3))
+                        self.stats["hedge_top_bushes"] = self.stats.get("hedge_top_bushes", 0) + 1
+                        at += rr_g.uniform(8, 25)
         if rural and mat == "hedge" and s_all[-1] > 6 and self.c.get("hedge_emergents", True):
             # hawthorn, ash and elder left to grow up out of the hedge, one every 20-70 m (film frames, the
             # hedgerow trees of the lowland stretches). ESTIMATED spacing and heights.
-            rr = rng_for(("hedge_tree", round(float(d[0, 0]), 1), round(float(d[0, 1]), 1)))
+            rr = rng_for(("hedge_tree", *seed_))
             lo_, hi_ = self.c.get("hedge_emergent_every_m", [20.0, 70.0])
+            if clipped:                                   # a clipped hedge has few trees left in it (ESTIMATED: half as many)
+                lo_, hi_ = lo_ * 2, hi_ * 2
             if getattr(self, "_hedge_tall", False):       # an overgrown hedge: its height is trees (see the cap above)
                 lo_, hi_ = self.c.get("hedge_tall_tree_every_m", [7.0, 16.0])
             at = rr.uniform(0, hi_)
@@ -2171,46 +2311,84 @@ class Scenery:
                 ztop = float(np.interp(at, s_all, hk))
                 sp_ = str(rr.choice(["hawthorn", "hawthorn", "ash", "elder"]))
                 self._tree(lay, x_, y_, float(np.interp(at, s_all, z)), P, h=ztop + (rr.uniform(1.0, 3.5) if not getattr(self, "_hedge_tall", False) else rr.uniform(2.5, 5.5)),
-                           rad=rr.uniform(1.4, 2.4), species=sp_)
+                           rad=rr.uniform(1.4, 2.4), species=sp_, full=veg)
                 self.stats["hedge_emergents"] = self.stats.get("hedge_emergents", 0) + 1
                 at += rr.uniform(lo_, hi_)
         if rural and mat in ("bank", "rock") and bank_round and s_all[-1] > 3 and self.c.get("bank_face_growth", True):
-            # fern, bracken and gorse growing out of the face that looks at the road, one clump every 0.9-2.6 m between
-            # a quarter and the full height, and at the foot (2023 onboard, Glen Helen 305-310 s, Cronk-y-Voddy,
-            # Rhencullen: no Manx bank shows a bare face). SEEN: that the faces are clothed; ESTIMATED: spacing, sizes
-            if getattr(self, "_hull_kd", None) is None:
-                self._hull_kd = cKDTree(np.c_[self.pe, self.pn])
-            mid_ = len(d) // 2
-            un_ = nrm[mid_] / max(np.linalg.norm(nrm[mid_]), 1e-9)
-            sg_f = 1.0 if self._hull_kd.query(d[mid_] + un_)[0] < self._hull_kd.query(d[mid_] - un_)[0] else -1.0
-            rr = rng_for(("bank_face_growth", round(float(d[0, 0]), 1), round(float(d[0, 1]), 1)))
+            # what clothes the face that looks at the road (2023 onboard, Glen Helen 305-310 s, Cronk-y-Voddy, Rhencullen:
+            # no Manx bank shows a bare face). 12 Dec, item 5: the plants and how thick they stand now follow the film
+            # row's note. Long June grass and bracken everywhere (15,100 m left is a wall of both), the plants the note
+            # names in their place (gorse, fuchsia, bramble, heather), twice as thick where it says dense or overgrown,
+            # thin where it says mown. Two cards a clump (was three), so twice the clumps cost a third more.
+            # SEEN: that the faces are clothed, and the plants named. ESTIMATED: spacing, sizes, each clump's place.
+            rr = rng_for(("bank_face_growth", *seed_))
             sh = lay.mesh("Shrubs", "veg_shrubs", *d[len(d) // 2])
             lo_f, hi_f = self.c.get("bank_face_growth_every_m", [0.9, 2.6])
+            if veg and mat == "bank":
+                looks_f, p_f = verdure.growth_mix(tr, fl_, "face")
+                k_f = 0.3 if tr["lush"] or "bracken" in tr["growth"] or tr["style"] == "r" else 3.0 if tr["face"] == "b" else 0.45
+                ra_ = [1.0, 0.80, 0.50, 0.17]
+                rb_ = [0.0, 0.45, 0.80, 0.96]
+            else:
+                looks_f, p_f = ["bracken", "gorse", "heather"], ([0.7, 0.2, 0.1] if mat == "bank" else [0.25, 0.5, 0.25])
+                k_f = 1.0 if mat == "bank" else 1.8
+                ra_, rb_ = [1.0, 0.32], [0.0, 1.0]
             at = rr.uniform(0, hi_f)
             while at < s_all[-1]:
-                f_ = rr.uniform(0.0, 0.85)                 # how far up the face
                 kk_ = min(int(np.searchsorted(s_all, at)), len(d) - 1)
                 un2 = nrm[kk_] / max(np.linalg.norm(nrm[kk_]), 1e-9)
-                out_ = (w / 2) * (1.0 - 0.68 * f_) + 0.05
-                x_ = float(np.interp(at, s_all, d[:, 0])) + sg_f * un2[0] * out_
-                y_ = float(np.interp(at, s_all, d[:, 1])) + sg_f * un2[1] * out_
-                zf = float(np.interp(at, s_all, z)) + f_ * float(np.interp(at, s_all, hk)) * 0.9
-                look = str(rr.choice(["bracken", "gorse", "heather"], p=[0.7, 0.2, 0.1] if mat == "bank" else [0.25, 0.5, 0.25]))
-                shrub_cards(sh, P, rr, look, x_, y_, zf, rr.uniform(0.5, 1.0), rr.uniform(0.45, 0.85))
-                at += rr.uniform(lo_f, hi_f) * (1.0 if mat == "bank" else 1.8)
+                hw_, hh_k = float(np.linalg.norm(nrm[kk_])), float(np.interp(at, s_all, hk))
+                look = str(rr.choice(looks_f, p=p_f))
+                big_ = look in ("bramble", "gorse", "gorse_flower", "fuchsia")
+                if veg and mat == "bank":
+                    # at the foot, on the verge (a third of the clumps), or on the battered upper face and the shoulder:
+                    # nothing stands on the steep lower face, where growth hangs down from above (films)
+                    if rr.random() < 0.36:
+                        f_, out_, slope_ = 0.0, hw_ * 1.0 + rr.uniform(0.0, 0.25), 0.0
+                    else:
+                        f_ = rr.uniform(0.45, 0.97)
+                        out_ = hw_ * float(np.interp(f_, rb_, ra_)) + 0.03
+                        j_ = 1 if f_ < 0.80 else 2
+                        slope_ = float(np.arctan2((rb_[j_ + 1] - rb_[j_]) * hh_k, max((ra_[j_] - ra_[j_ + 1]) * hw_, 0.05)))
+                    x_ = float(np.interp(at, s_all, d[:, 0])) + sg_f * un2[0] * out_
+                    y_ = float(np.interp(at, s_all, d[:, 1])) + sg_f * un2[1] * out_
+                    zf = float(np.interp(at, s_all, z)) + f_ * hh_k
+                    if f_ == 0.0:                              # at the foot: on the verge as it lies there
+                        zf = float(surface(np.array([x_]), np.array([y_]))[0]) + base
+                    bank_clump(sh, P, rr, look, x_, y_, zf, rr.uniform(0.5, 1.0) * (1.15 if look == "bracken" else 1.0),
+                               rr.uniform(0.55, 1.0) * (1.25 if big_ else 1.0), sg_f * un2, slope_)
+                else:
+                    f_ = rr.uniform(0.0, 0.85)                 # how far up the face
+                    out_ = hw_ * float(np.interp(f_, rb_, ra_)) + 0.05
+                    x_ = float(np.interp(at, s_all, d[:, 0])) + sg_f * un2[0] * out_
+                    y_ = float(np.interp(at, s_all, d[:, 1])) + sg_f * un2[1] * out_
+                    zf = float(np.interp(at, s_all, z)) + f_ * hh_k * 0.9
+                    shrub_cards(sh, P, rr, look, x_, y_, zf, rr.uniform(0.5, 1.0), rr.uniform(0.45, 0.85))
+                at += rr.uniform(lo_f, hi_f) * k_f
                 self.stats["bank_face_clumps"] = self.stats.get("bank_face_clumps", 0) + 1
         if rural and mat == "bank" and clumps and s_all[-1] > 3:
-            # growth on the bank top: gorse, bracken and heather, one clump every 3-9 m
-            rr = rng_for(("bank_top", round(float(d[0, 0]), 1), round(float(d[0, 1]), 1)))
+            # growth on the bank top. 12 Dec, item 5 ("bank tops without growth"): one clump every 3-9 m of gorse, bracken
+            # and heather left most of every top bare. Now every 1.5-4.5 m (8-20 m on a bank the note calls mown), from
+            # the plants the note names and the stretch's mix: gorse on the exposed stretches, fuchsia, bramble and
+            # hawthorn bushes in the lowlands, long grass between. ESTIMATED places and sizes; SEEN: the plants named.
+            rr = rng_for(("bank_top", *seed_))
             sh = lay.mesh("Shrubs", "veg_shrubs", *d[len(d) // 2])
+            if veg:
+                looks_t, p_t = verdure.growth_mix(tr, fl_, "top")
+                gap_t = (8.0, 20.0) if tr["face"] == "b" else (1.5, 4.5)
+            else:
+                looks_t, p_t, gap_t = ["gorse", "bracken", "heather", "gorse_flower"], [0.45, 0.35, 0.15, 0.05], (3.0, 9.0)
             at = rr.uniform(0, 4)
             while at < s_all[-1]:
                 x_ = float(np.interp(at, s_all, d[:, 0])) + rr.normal(0, w * 0.08)
                 y_ = float(np.interp(at, s_all, d[:, 1])) + rr.normal(0, w * 0.08)
-                zt = float(np.interp(at, s_all, z + hk))
-                look = str(rr.choice(["gorse", "bracken", "heather", "gorse_flower"], p=[0.45, 0.35, 0.15, 0.05]))
-                shrub_cards(sh, P, rr, look, x_, y_, zt, rr.uniform(0.4, 0.9), rr.uniform(0.4, 0.8))
-                at += rr.uniform(3, 9)
+                zt = float(np.interp(at, s_all, z + hk)) - 0.1
+                look = str(rr.choice(looks_t, p=p_t))
+                hh_, rr2 = {"hawthorn": ((1.1, 2.2), (0.8, 1.3)), "fuchsia": ((0.9, 1.6), (0.7, 1.2)), "bramble": ((0.5, 0.9), (0.8, 1.4)),
+                            "gorse": ((0.6, 1.3), (0.6, 1.1)), "gorse_flower": ((0.6, 1.3), (0.6, 1.1)), "grass": ((0.45, 0.8), (0.5, 0.9)),
+                            "bracken": ((0.6, 1.1), (0.5, 0.9))}.get(look, ((0.4, 0.9), (0.4, 0.8)))
+                shrub_cards(sh, P, rr, look, x_, y_, zt, rr.uniform(*hh_), rr.uniform(*rr2))
+                at += rr.uniform(*gap_t)
                 self.stats["bank_top_clumps"] = self.stats.get("bank_top_clumps", 0) + 1
 
     def _cut_slope(self, lay, k, sg, o_foot, h, surface, P, fence=False, rock=False):
@@ -2317,6 +2495,18 @@ class Scenery:
             else:
                 shrub_cards(sh, P, rr, look, x_, y_, z_, rr.uniform(0.3, 0.7), rr.uniform(0.4, 0.9))
             at += rr.uniform(4, 11) if tall else rr.uniform(6, 16)
+        if self.c.get("film_verdure", True):
+            # rough moor grass and rushes in tussocks over the slope, one every 2-5 m (2023 film 54,800 m: no Mountain bank
+            # is mown turf; the clumps above stood 6-16 m apart on a plain face). Two cards each. ESTIMATED places, sizes.
+            at = rr.uniform(0, 4)
+            while at < sa[-1]:
+                i = int(np.searchsorted(sa, at).clip(0, len(k) - 1))
+                f_ = rr.uniform(0.05, 1.1)
+                x_, y_ = fx[i] + ex[i] * rc[i] * f_, fy[i] + ey[i] * rc[i] * f_
+                z_ = float(zf[i] + (zc[i] - zf[i]) * min(f_, 1.0))
+                shrub_cards(sh, P, rr, "grass", x_, y_, z_, rr.uniform(0.35, 0.7), rr.uniform(0.5, 0.9), cards=2)
+                self.stats["cut_slope_tussocks"] = self.stats.get("cut_slope_tussocks", 0) + 1
+                at += rr.uniform(2, 5)
         if fence:                                             # posts and wire: where the bank meets the hill (films:
             if tied.sum() >= 2:                               # several metres back up the slope), else on a free bank's top
                 df, b_ = np.c_[tx, ty][tied], 0.0
@@ -2783,6 +2973,8 @@ class Scenery:
             return
         st0 = self.st                       # lap stations, as the survey (the pilot starts at 2.8 km)
         n10 = int(st0[-1] // 10) + 1
+        self._surf = surface
+        cell_note = {}                      # (side, 10 m cell) -> the note of the row that won it (for its trees)
         # mouths of the side roads that really leave the course (junctions()), not self.mouth, which marks
         # any mapped road within 9 m of the edge, parallel ones too (11 Dec: it blocked 24 of 49 km on the right)
         jm = self.junctions()
@@ -2893,13 +3085,17 @@ class Scenery:
                     (sd_, int((float(r["station_from_m"]) + float(r["station_to_m"])) / 20)) in tree_cells
                     for sd_ in (("L", "R") if r["side"] == "B" else (r["side"],))):
                 topf += "O" if OVER_TREES.search(nt_) else "T"
+            # what the note says grows on the bank or in the hedge, and how it is kept (verdure.traits; item 5, 12 Dec)
+            tcode = verdure.traits(r["value"], nt_) if r["value"] in ("sod_bank", "hedge_bank", "hedge", "rock_cutting") and \
+                self.c.get("film_verdure", True) else ""
             a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
             if r["film"] == NEWER_FILM and r["confidence"] in ("med", "high") and r["value"] in CHANGES:
                 newer.append((r, a, b))
             for side in ("L", "R") if r["side"] == "B" else (r["side"],):
                 for c10 in range(max(0, int(a // 10)), min(n10, int(np.ceil(b / 10)))):
                     if q > best.get((side, c10), (0,))[0]:
-                        best[(side, c10)] = (q, r["value"], r["height"], r["setback"], topf, rail)
+                        best[(side, c10)] = (q, r["value"], r["height"], r["setback"], topf, rail, tcode)
+                        cell_note[(side, c10)] = nt_
         # the newer film wins for what changes year to year (fences, rails, barriers, an open verge), but only over
         # a cell whose edge is itself one of those: walls, banks and hedges do not come and go (review-v16j plan 2)
         n_new = 0
@@ -2929,6 +3125,7 @@ class Scenery:
             sbk = np.array([g[3] if g else "" for g in got], dtype=object)[cell]
             tfc = np.array([g[4] if g else "" for g in got], dtype=object)[cell]
             rlc = np.array([g[5] if g and len(g) > 5 else "" for g in got], dtype=object)[cell]
+            trc = np.array([g[6] if g and len(g) > 6 else "" for g in got], dtype=object)[cell]
             known = val != ""
             self.surveyed[:, col] = known & np.array([SURVEY_EDGE.get(v) is None for v in val])
             opened[side] = float(self.surveyed[:, col].sum() * step)
@@ -2951,7 +3148,7 @@ class Scenery:
                 "lined": round(float((want & self.lined[:, col]).sum()) * step / 1000, 1),
                 "opening": round(float((want & gap).sum()) * step / 1000, 1)}
             # one run per stretch of the same edge, height class and setback
-            key = np.array([f"{v}|{h}|{b}|{t_}|{rl}" for v, h, b, t_, rl in zip(val, hcl, sbk, tfc, rlc)], dtype=object)
+            key = np.array([f"{v}|{h}|{b}|{t_}|{rl}|{tc}" for v, h, b, t_, rl, tc in zip(val, hcl, sbk, tfc, rlc, trc)], dtype=object)
             brk = np.r_[True, key[1:] != key[:-1]]
             grp = np.cumsum(brk)
             for run in _runs(ok):
@@ -2961,6 +3158,8 @@ class Scenery:
                         continue
                     mat, hs, w = SURVEY_EDGE[val[sub[0]]]
                     h = hs[{"low": 0, "mid": 1, "high": 2}.get(hcl[sub[0]], 1)]
+                    self._edge_traits = trc[sub[0]] or None      # read by _wall for this run's bank, hedge and growth
+                    note_ = cell_note.get((side, int(cell[sub[0]])), "")
                     mh_ = re.search(r"@([\d.]+)@", tfc[sub[0]])
                     if mh_:
                         h = float(mh_.group(1))
@@ -3036,15 +3235,28 @@ class Scenery:
                             lo_t, hi_t = self.c.get("survey_tree_every_m", [7.0, 14.0])
                             if over:
                                 lo_t, hi_t = self.c.get("survey_tree_over_every_m", [5.0, 9.0])
+                            # kinds, size and spacing from the note's own words ("ash trees", "large sycamores", "scattered
+                            # hawthorn", "conifers"), else the stretch's mix (verdure.tree_mix; item 5, 12 Dec)
+                            fv_ = self.c.get("film_verdure", True)
+                            mix_t, size_t, gap_t = verdure.tree_mix(note_, self.flavour(int(kk[len(kk) // 2]))) if fv_ else ({}, 1.0, 1.0)
+                            lo_t, hi_t = lo_t * gap_t, hi_t * gap_t
                             at_t = rr_t.uniform(0, hi_t)
                             while at_t < sa[-1]:
                                 x_, y_ = float(np.interp(at_t, sa, dt[:, 0])), float(np.interp(at_t, sa, dt[:, 1]))
                                 if btree is None or not len(btree.query(Point(x_, y_).buffer(2.0), predicate="intersects")):
-                                    self._tree(lay, x_, y_, float(surface(np.array([x_]), np.array([y_]))[0]), P,
-                                               h=rr_t.uniform(8.0, 13.0) if over else rr_t.uniform(5.5, 9.5),
-                                               rad=rr_t.uniform(3.0, 4.5) if over else rr_t.uniform(2.0, 3.2),
-                                               species=str(rr_t.choice(["ash", "sycamore", "hawthorn", "oak", "beech", "elder", "holly"],
-                                                                       p=[0.22, 0.22, 0.2, 0.12, 0.1, 0.08, 0.06])))
+                                    if fv_:
+                                        sp_t = verdure.pick(rr_t, mix_t)
+                                        small_ = sp_t in ("hawthorn", "elder", "holly", "rowan")
+                                        h_t = (rr_t.uniform(11.0, 16.0) if over and not small_ else rr_t.uniform(6.5, 11.0) if not small_
+                                               else rr_t.uniform(4.5, 7.5)) * size_t
+                                        self._tree(lay, x_, y_, float(surface(np.array([x_]), np.array([y_]))[0]), P, h=h_t,
+                                                   species=sp_t, full=True, over=over and not small_)
+                                    else:
+                                        self._tree(lay, x_, y_, float(surface(np.array([x_]), np.array([y_]))[0]), P,
+                                                   h=rr_t.uniform(8.0, 13.0) if over else rr_t.uniform(5.5, 9.5),
+                                                   rad=rr_t.uniform(3.0, 4.5) if over else rr_t.uniform(2.0, 3.2),
+                                                   species=str(rr_t.choice(["ash", "sycamore", "hawthorn", "oak", "beech", "elder", "holly"],
+                                                                           p=[0.22, 0.22, 0.2, 0.12, 0.1, 0.08, 0.06])))
                                     self.stats["survey_edge_trees"] = self.stats.get("survey_edge_trees", 0) + 1
                                 at_t += rr_t.uniform(lo_t, hi_t)
                         if mat == "bank" and ("G" in tfc[sub[0]] or "S" in tfc[sub[0]]) and self.c.get("survey_bank_growth", True):
@@ -3062,7 +3274,12 @@ class Scenery:
                                 while at_s < sb[-1]:
                                     x_ = float(np.interp(at_s, sb, dd[:, 0])) + rr_s.normal(0, w * 0.12)
                                     y_ = float(np.interp(at_s, sb, dd[:, 1])) + rr_s.normal(0, w * 0.12)
-                                    shrub_cards(sh_, P, rr_s, str(rr_s.choice(["gorse", "gorse_flower", "bracken", "heather"], p=[0.5, 0.15, 0.25, 0.1])),
+                                    if self.c.get("film_verdure", True):    # the plants the note names (was always the gorse mix)
+                                        lk_, pk_ = verdure.growth_mix(verdure.decode(trc[sub[0]]), self.flavour(int(k[run_][len(run_) // 2])), "top")
+                                        look_s = str(rr_s.choice(lk_, p=pk_))
+                                    else:
+                                        look_s = str(rr_s.choice(["gorse", "gorse_flower", "bracken", "heather"], p=[0.5, 0.15, 0.25, 0.1]))
+                                    shrub_cards(sh_, P, rr_s, look_s,
                                                 x_, y_, float(np.interp(at_s, sb, zb_)) + h * 0.9, rr_s.uniform(0.8, 1.5), rr_s.uniform(0.7, 1.3))
                                     self.stats["survey_bank_scrub"] = self.stats.get("survey_bank_scrub", 0) + 1
                                     at_s += rr_s.uniform(1.5, 3.5)
@@ -3139,6 +3356,7 @@ class Scenery:
                                         int(len(df) * every * step)
                     self.lined[sub, col] = True
                     drawn[side] += len(sub) * step
+        self._edge_traits = None
         self.stats["survey_edges_km"] = {s_: round(v / 1000, 1) for s_, v in drawn.items()}
         self.stats["survey_open_km"] = {s_: round(v / 1000, 1) for s_, v in opened.items()}
         if self.c.get("gateposts", True):
@@ -3165,15 +3383,18 @@ class Scenery:
             for side in ("L", "R") if r["side"] == "B" else (r["side"],):
                 for c10 in range(int(a // 10), int(b // 10) + 1):
                     if q > best.get((side, c10), (0, ""))[0]:
-                        best[(side, c10)] = (q, r["value"])
+                        best[(side, c10)] = (q, r["value"], r.get("notes") or "")
         if not best:
             return
+        self._surf = surface
+        fv_ = self.c.get("film_verdure", True)
         jm = self.junctions()
         btree = shapely.STRtree([g for _, g in self.buildings]) if self.buildings else None
         cell = (self.st // 10).astype(int)
         n_ = {"canopy_over_road": 0, "trees_close": 0}
         for col, (side, sg) in enumerate((("L", 1.0), ("R", -1.0))):
             val = np.array([best.get((side, int(c)), (0, ""))[1] for c in cell], dtype=object)
+            note = np.array([best.get((side, int(c)), (0, "", ""))[2] for c in cell], dtype=object)
             for kind_, (lo_d, hi_d), (lo_h, hi_h), (lo_r, hi_r), every_ in (
                     ("canopy_over_road", (2.2, 3.5), (9.0, 14.0), (3.4, 4.8), self.c.get("survey_tree_over_every_m", [5.0, 9.0])),
                     ("trees_close", (3.0, 5.0), (6.0, 10.0), (2.2, 3.4), self.c.get("survey_tree_every_m", [7.0, 14.0]))):
@@ -3186,15 +3407,29 @@ class Scenery:
                         i = int(np.argmin(np.abs(self.st - at)))
                         o = self.half[i] + (self.c["pavement_width_m"] if self.pav[i, col] else 0.0) + rr.uniform(lo_d, hi_d)
                         x_, y_ = float(self.pe[i] + sg * self.le[i] * o), float(self.pn[i] + sg * self.ln[i] * o)
-                        at += rr.uniform(*every_)
+                        # kinds, size and spacing from the row's own words ("long tree tunnel", "scattered ash trees",
+                        # "conifers"), else the stretch's mix (verdure.tree_mix; item 5, 12 Dec)
+                        mix_t, size_t, gap_t = verdure.tree_mix(note[i], self.flavour(i)) if fv_ else ({}, 1.0, 1.0)
+                        at += rr.uniform(*every_) * gap_t * (1.35 if fv_ and kind_ == "canopy_over_road" else 1.0)   # wider crowns, fewer stems
                         if btree is not None and len(btree.query(Point(x_, y_).buffer(2.5), predicate="intersects")):
                             continue
                         if self.on_side_road(np.array([x_]), np.array([y_]), margin=2.0).any():
                             continue
-                        self._tree(lay, x_, y_, float(surface(np.array([x_]), np.array([y_]))[0]), P,
-                                   h=rr.uniform(lo_h, hi_h), rad=rr.uniform(lo_r, hi_r),
-                                   species=str(rr.choice(["sycamore", "ash", "beech", "oak", "hawthorn", "elder", "holly"],
-                                                         p=[0.26, 0.24, 0.14, 0.12, 0.12, 0.06, 0.06])))
+                        if fv_:
+                            over_ = kind_ == "canopy_over_road"
+                            sp_t = verdure.pick(rr, mix_t)
+                            small_ = sp_t in ("hawthorn", "elder", "holly", "rowan")
+                            # a tunnel is made by tall trees: 12-17 m where the crowns meet over the road (was 9-14 m with
+                            # crowns 3.4-4.8 m across, which reached the edge line at most); close trees 7-12 m (was 6-10)
+                            h_t = (rr.uniform(12.0, 17.0) if over_ and not small_ else rr.uniform(7.0, 12.0) if not small_
+                                   else rr.uniform(4.5, 7.5)) * size_t
+                            self._tree(lay, x_, y_, float(surface(np.array([x_]), np.array([y_]))[0]), P, h=h_t, species=sp_t,
+                                       full=True, over=over_ and not small_)
+                        else:
+                            self._tree(lay, x_, y_, float(surface(np.array([x_]), np.array([y_]))[0]), P,
+                                       h=rr.uniform(lo_h, hi_h), rad=rr.uniform(lo_r, hi_r),
+                                       species=str(rr.choice(["sycamore", "ash", "beech", "oak", "hawthorn", "elder", "holly"],
+                                                             p=[0.26, 0.24, 0.14, 0.12, 0.12, 0.06, 0.06])))
                         n_[kind_] += 1
         self.stats["survey_trees"] = n_
 
@@ -3366,27 +3601,76 @@ class Scenery:
         self.stats["roadside_log_runs"] = runs
         self.stats["roadside_log_km"] = round(metres / 1000, 1)
 
-    def _tree(self, lay, x, y, z, P, h=None, rad=None, species=None):
+    def _tree(self, lay, x, y, z, P, h=None, rad=None, species=None, full=False, over=False):
         """One tree of a species (styles.SPECIES): trunk plus a crown shaped for the species, in the
-        veg_leaf atlas. Crowns are irregular (each ring point jittered) so no two trees match."""
+        veg_leaf atlas. Crowns are irregular (each ring point jittered) so no two trees match.
+
+        12 Dec, item 5 (trees as the films show them; the accuracy pass: "trees too thin", "canopy over the road
+        missing"):
+        - full: a tree the film puts at the roadside. Its crown is the species' full drawing on every card, it starts
+          lower (the films' edge trees are in leaf from 2-3 m: 8,000 m, 33,700 m, 36,300 m), the trunk is stouter.
+        - over: its crown reaches past the centre line, so the crowns of the two sides meet (2023 film 11,400 m,
+          28,100 m, 33,700 m: tunnels). The film row decides where (`canopy_over_road`, "trees overhead").
+        - A crown that would hang over the carriageway is lifted clear of it (4.65 m, as lorries keep real ones): before,
+          clear_carriageway deleted every card with a corner over the road under 4.2 m, whole crown cards with it
+          (v16r: 2,068 crown faces and 1,258 cluster faces gone, all on the trees nearest the road, which stood as
+          bare trunks). A tree too short to be lifted is drawn narrower instead.
+        - Paid for with the trunks: beyond scenery.trunk_full_m (35 m) from the centre line a trunk is three sides in
+          one piece (6 triangles, was 20), and only trees within 25 m cast a trunk shadow.
+        SEEN: where trees stand at the edge and where they close over the road. ESTIMATED: every size."""
         rng = self.rng
         h = rng.uniform(7, 13) if h is None else h
         sp = SPECIES[species or "sycamore"]
         rad = (h * sp["rad"] * rng.uniform(0.85, 1.15)) if rad is None or species else rad
         shape = sp["shape"]
-        cb = z + h * sp["base"]                     # crown base
+        veg = self.c.get("film_verdure", True)
+        if getattr(self, "_hull_kd", None) is None:
+            self._hull_kd = cKDTree(np.c_[self.pe, self.pn])
+        d_c, i_c = self._hull_kd.query((x, y))
+        d_edge = float(d_c - self.half[i_c])        # metres beyond the road edge
+        broad = shape in ("round", "oval", "windswept")
+        base_f = sp["base"]
+        if veg and full and broad:
+            base_f = min(base_f, (2.0 + 0.07 * h) / h)      # leaves from 2.5-3 m on a roadside tree
+            rad *= 1.2                                      # grown in the open, not in a wood: a wide crown
+        cb = z + h * base_f                         # crown base
+        floor = None
+        if veg and broad and over:
+            rad = max(rad, float(d_c) + rng.uniform(0.3, 1.8))      # past the centre line
+            rad = min(rad, 0.62 * h)
+        surf = getattr(self, "_surf", None)
+        if veg and broad and surf is not None and rad * 1.35 > d_edge - 0.3 and d_edge > -0.5:
+            if getattr(self, "_road_z", None) is None:
+                self._road_z = surf(self.pe, self.pn)
+            j0, j1 = max(i_c - 5, 0), min(i_c + 6, len(self.pe))
+            clear = float(self._road_z[j0:j1].max()) + 4.65
+            if z + h - clear >= max(2.5, 0.28 * h):
+                floor = clear
+                cb = max(cb, clear + 0.2 + rng.uniform(0.0, 1.0))   # the cards start 0.2 m under the crown base
+                self.stats["trees_lifted_over_road"] = self.stats.get("trees_lifted_over_road", 0) + 1
+            else:
+                rad = max((d_edge - 0.3) / 1.35, 0.8)
+                self.stats["trees_narrowed_at_road"] = self.stats.get("trees_narrowed_at_road", 0) + 1
         lean = np.zeros(2)
         if shape == "windswept":                    # bent away from the prevailing south-westerly
             lean = np.array([0.7, 0.7]) * rad * 0.35
+            if floor is not None or d_edge < rad * 1.5:
+                lean = lean * 0.0                   # not into the road
         # trunk: five sides in two pieces, a root flare up to about 0.8 m, then tapering with a slight bend
         # (Run 12 stills: the three-sided straight prism read as a post). ESTIMATED shape.
         tr = 0.12 + 0.012 * h
-        ang = np.linspace(0, 2 * np.pi, 6)[:-1] + rng.uniform(0, 1)
-        top_tr = z + (h * 0.92 if shape in ("palm", "cone") else max(h * sp["base"] + 0.6, 1.5))
+        if veg and (full or over) and broad:
+            tr = 0.15 + 0.017 * h                   # roadside trees in the films are old: 0.6-0.9 m through at 12-16 m
+        far_trunk = veg and d_c > float(self.c.get("trunk_full_m", 35.0))
+        ang = np.linspace(0, 2 * np.pi, 4 if far_trunk else 6)[:-1] + rng.uniform(0, 1)
+        top_tr = z + (h * 0.92 if shape in ("palm", "cone") else max(cb - z + 0.6, 1.5))
         bend = rng.normal(0, 0.06 * h, 2) * (0.3 if shape in ("cone", "palm") else 1.0)
         z_fl = z + min(0.8, (top_tr - z) * 0.3)
         rings = [(z - 0.3, 1.35, np.zeros(2)), (z_fl, 1.0, bend * 0.1),
                  (top_tr, 0.55 if shape in ("cone", "palm") else 0.62, lean * 0.5 + bend * 0.5)]
+        if far_trunk:
+            rings = [(z - 0.3, 1.25, np.zeros(2)), rings[-1]]
+            self.stats["far_trunks"] = self.stats.get("far_trunks", 0) + 1
         cs = [np.array([math.cos(a), math.sin(a)]) * tr for a in ang]
         for (za, fa, oa), (zb, fb, ob) in zip(rings[:-1], rings[1:]):
             for p0, p1 in zip(cs, cs[1:] + cs[:1]):
@@ -3409,11 +3693,9 @@ class Scenery:
             near_m = float(self.c.get("near_tree_m", 20.0))
             near = False
             if near_m > 0:
-                if getattr(self, "_hull_kd", None) is None:
-                    self._hull_kd = cKDTree(np.c_[self.pe, self.pn])
-                near = self._hull_kd.query((x, y))[0] < near_m + rad
+                near = d_c < near_m + rad
             if near and shape not in ("cone",):
-                for j in range(int(rng.integers(3, 5))):
+                for j in range(int(rng.integers(3, 5)) + (2 if veg and over else 0)):
                     az = rng.uniform(0, 2 * np.pi) + j * 2.1
                     root = np.array([x + rings[-1][2][0], y + rings[-1][2][1], top_tr - 0.3])
                     tip = np.array([cx + math.cos(az) * rad * rng.uniform(0.5, 0.75), cy + math.sin(az) * rad * rng.uniform(0.5, 0.75),
@@ -3429,9 +3711,37 @@ class Scenery:
                         lay.look("Trees", sp["bark"], x, y, [P(*(root + c0 * r0)), P(*(root + c1 * r0)), P(*(tip + c1 * r1)),
                                                              P(*(tip + c0 * r1))], c0 + c1, corners=False)
                 self.stats["near_trees"] = self.stats.get("near_trees", 0) + 1
+            n_cl = 11 if near else None
+            if veg:
+                # clusters: 14 on a film roadside tree, 11 on other trees beside the road, 6 further out and 4 beyond
+                # scenery.trunk_full_m, where nearer crowns hide most of them (pays for the roadside trees)
+                n_cl = 14 if (full or over) and broad else 11 if near else 4 if far_trunk else 6
             crown_cards(lay.mesh("Trees", "veg_crowns", x, y), lay.mesh("TreesNear", "veg_clusters", x, y),
-                        P, rng, species or "sycamore", cx, cy, z, h, rad, cb, top, clusters=11 if near else None)
-            self._tree_hull(lay, x, y, z, P, cx, cy, cb, top, rad, tr)
+                        P, rng, species or "sycamore", cx, cy, z, h, rad, cb, top, clusters=n_cl,
+                        full=veg and broad and (full or over or near), floor=floor)
+            if veg and floor is not None and d_edge > 1.2 and rng.random() < 0.65:
+                # under a lifted crown: the low boughs, ivy and young growth round the stem on the sides away from the
+                # carriageway (2023 film 15,787-16,041 m "ivy-clad trees"; 33,700 m). Two crossed cards of the species'
+                # drawing, one along the road and one across it that stops 0.4 m short of the road edge. ESTIMATED.
+                away = np.array([x - self.pe[i_c], y - self.pn[i_c]])
+                away /= max(np.linalg.norm(away), 1e-9)
+                along = np.array([-away[1], away[0]])
+                wa = min(rad * rng.uniform(0.9, 1.3), 7.0)
+                hw = min(rad * rng.uniform(0.35, 0.55), 3.0)
+                top_s = floor + 1.4                              # into the crown's underside
+                h_s = min(top_s - (z + rng.uniform(1.0, 2.2)), wa * 0.8)
+                if h_s > 1.8:
+                    from trees import _card, crown_rect
+                    z0_ = top_s - h_s
+                    w2 = max(2 * hw, h_s * 0.8)
+                    sh_ = max(0.0, w2 / 2 - (d_edge - 0.4))      # the card across the road stops 0.4 m short of its edge
+                    far_m = lay.mesh("Trees", "veg_crowns", x, y)
+                    upz = np.array([0.0, 0.0, 1.0])
+                    _card(far_m, P, (x + away[0] * 0.2, y + away[1] * 0.2, z0_), np.array([*along, 0.0]), upz, wa, h_s, crown_rect(species or "sycamore", 0))
+                    _card(far_m, P, (x + away[0] * sh_, y + away[1] * sh_, z0_), np.array([*away, 0.0]), upz, w2, h_s * rng.uniform(0.85, 1.0),
+                          crown_rect(species or "sycamore", 0))
+                    self.stats["tree_skirts"] = self.stats.get("tree_skirts", 0) + 1
+            self._tree_hull(lay, x, y, z, P, cx, cy, cb, top, rad, tr, trunk=not veg or d_c < 25.0)
             return
 
         def ring(zr, r_, n, jit=0.18):
@@ -3480,7 +3790,7 @@ class Scenery:
                 lay.look("Trees", leaf, x, y, [base_a, base_b, tip], np.array([0, 0, 1.0]), corners=False)
                 lay.look("Trees", leaf, x, y, [base_b, base_a, tip], np.array([0, 0, -1.0]), corners=False)
 
-    def _tree_hull(self, lay, x, y, z, P, cx, cy, cb, top, rad, tr):
+    def _tree_hull(self, lay, x, y, z, P, cx, cy, cb, top, rad, tr, trunk=True):
         """Shadow hull of a tree near the road (review-v15 2.4): a closed blob per crown (a six-sided ring
         between two apexes, 12 triangles) and a four-sided trunk (8), in "TreeShadow" objects that only cast
         (ShadowObject in the .scn), never drawn. Solid casters at every detail level, so the road is dappled
@@ -3505,7 +3815,7 @@ class Scenery:
             m.face([a_, b_, hi], out + np.array([0, 0, rad]))
             m.face([b_, a_, lo], out - np.array([0, 0, rad]))
         sq = [np.array([math.cos(a), math.sin(a)]) * tr for a in np.linspace(0, 2 * np.pi, 5)[:-1] + 0.4]
-        for p0, p1 in zip(sq, sq[1:] + sq[:1]):
+        for p0, p1 in zip(sq, sq[1:] + sq[:1]) if trunk else ():
             m.face([P(x + p0[0], y + p0[1], z), P(x + p1[0], y + p1[1], z), P(cx + p1[0], cy + p1[1], cb),
                     P(cx + p0[0], cy + p0[1], cb)], np.array([*(p0 + p1), 0.0]))
 
