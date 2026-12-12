@@ -85,6 +85,7 @@ station_from_m,station_to_m,kind,side,value,colour,confidence,notes,film,t_from_
 1971,2462,yellow,R,none,,med,,video_2023,57.0,71.1,1950,2440,
 1992,1992,other,C,,white,med,painted white roundabout circle,video_2023,58.2,58.2,1965,1965,
 1993,1993,give_way,L,give_way_line,white,high,"entry from left, double broken line",video_2023,58.2,58.2,1965,1965,trunk New Castletown Road
+2000,2040,race,L,painted_kerb,white,med,"black and white kerb blocks on the left leaving Quarterbridge (f_0060, f_0061); added 12 Dec from the frames, ends estimated",video_2023,60,61,2000,2040,
 2004,2097,edge,L,broken,white,high,bold dashes both sides after roundabout,video_2023,58.8,62.3,1975,2060,
 2012,2016,crossing,C,zebra,white,high,zebra stripes across exit,video_2023,59.2,59.4,1982,1986,
 2021,2322,centre,C,lane_dashes,white,high,,video_2023,59.5,68.1,1990,2290,
@@ -114,6 +115,7 @@ station_from_m,station_to_m,kind,side,value,colour,confidence,notes,film,t_from_
 2649,2781,edge,L,unclear,,low,left of rider is wide multi-lane area; road edge out of view,video_2023,77.6,82.0,2660,2760,
 2660,2823,edge,R,broken,white,high,bold dashes along barrier,video_2023,78.5,83.2,2680,2800,
 2680,2750,hatch,L,chevron,white,med,hatched area with arrows to left of rider,video_2023,79.4,81.2,2700,2740,
+2700,2745,race,R,painted_kerb,white,high,"black and white kerb blocks on the inside (right) of the right-hander at Braddan Bridge, by the railings (f_0080, f_0081); added 12 Dec from the frames, ends estimated",video_2023,80,81,2700,2745,
 2766,2766,arrow,C,ahead,white,med,,video_2023,81.6,81.6,2750,2750,
 2781,2818,centre,C,none,,med,give-way and painted mini-roundabout junction,video_2023,82.0,83.0,2760,2795,
 2781,2823,edge,L,broken,white,med,dashes along barrier,video_2023,82.0,83.2,2760,2800,

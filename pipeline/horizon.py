@@ -237,7 +237,11 @@ def main(section="lap", config=None):
             flip = lambda a: a[::-1].T      # noqa: E731
             return b * res, T.c, T.f - hh * res, B, flip
 
-        woods_from = float(sco.get("woods_reach_m", 120.0)) - 15.0
+        # The single trees stop at scenery.woods_reach_m, or nearer where scenery.max_trees cut them (v16q: 61,162
+        # crowns within 120 m, 40,000 kept, so none beyond 75 m of the road edge; build_info trees_kept_within_m).
+        # The shells start where the trees really stop, not where they were meant to.
+        woods_from = min(float(sco.get("woods_reach_m", 120.0)), float(info.get("trees_kept_within_m") or 1e9)) - 15.0
+        stats["canopy_shells_from_m"] = round(woods_from, 1)
         cell, x0, y0, B, flip = blocks(c["woods_cell_m"])
         share = flip((B >= c["woods_min_m"]).mean(axis=2))
         top = flip(np.percentile(B, 80, axis=2))
@@ -262,6 +266,8 @@ def main(section="lap", config=None):
         # a boundary is narrow: drop whatever survives an opening 3 cells wide (woods, copses, gardens)
         blob = binary_opening(tall, np.ones((3, 3)))
         blob = binary_closing(blob, np.ones((3, 3)))
+        # hedge_max_m no longer caps what counts (it never did: only the drawn height was cut to hedge_max_m + 2);
+        # a line of trees is drawn at its own height up to far_treeline_max_m
         hedge = tall & ~blob & (dh > hedge_from) & (dh < c["far_hedges_m"])
         wi = np.clip(((ex - x0) / cell).astype(int), 0, wood_fine.shape[0] - 1)
         wj = np.clip(((ny - y0) / cell).astype(int), 0, wood_fine.shape[1] - 1)
@@ -271,8 +277,24 @@ def main(section="lap", config=None):
         hedge &= nb >= 1
         stats["far_hedge_cells"] = int(hedge.sum())
         stats["far_hedge_km"] = round(float(hedge.sum() * cell_h / 1000), 1)
-        stats["far_hedge_objects"] = shell(out, "FarHedges", "far_canopy", x0h, y0h, cell_h, hedge,
-                                           np.clip(p80, c["hedge_min_m"], c["hedge_max_m"] + 2.0), ground, c["hedge_tile_m"],
+        # v16r: copses, garden and park trees. The canopy-height data's clumps too wide for a hedge and too thin
+        # for a wood (woods_share over 18 m cells) were drawn by neither, so between the single trees (to
+        # scenery.woods_reach_m) and the far woods a town stood bare: from the top of Bray Hill the sea showed
+        # down every side street (Chris, v16q; the 2023 and 2025 onboards show houses and trees). Over bare
+        # ground the sea is in view on 349 of 1,776 sight lines there (0-800 m, every 50 m, 110 degrees each
+        # side); with the canopy data's trees standing, on 50; with the mapped buildings as well, on 23, and
+        # 155 of those 349 are first blocked by trees 120 to 400 m from the road: these. Seen (data), at
+        # their own height; they share the FarHedges objects, so no object is added.
+        copse = np.zeros_like(hedge)
+        if c.get("far_copses", True):
+            copse = blob & (p80 >= float(c.get("copse_min_m", 5.0))) & (dh > woods_from) & (dh < float(c.get("far_copses_m", c["far_hedges_m"])))
+            copse &= ~wood_fine[wi, wj]
+        stats["far_copse_cells"] = int(copse.sum())
+        stats["far_copse_ha"] = round(float(copse.sum() * cell_h * cell_h / 1e4), 1)
+        top_h = np.where(copse, np.clip(p80, 5.0, float(c.get("copse_max_m", 20.0))) * 0.92,
+                         np.clip(p80, c["hedge_min_m"], float(c.get("far_treeline_max_m", c["hedge_max_m"] + 2.0))))
+        stats["far_hedge_objects"] = shell(out, "FarHedges", "far_canopy", x0h, y0h, cell_h, hedge | copse,
+                                           top_h, ground, c["hedge_tile_m"],
                                            origin, jitter=0.15, seed=5, vary=0.35)
 
     # ------------------------------------------------------------------ distant buildings

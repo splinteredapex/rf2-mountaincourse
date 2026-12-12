@@ -39,6 +39,14 @@ elevation:
   drive_fade_m: 200            # distance over which the road rejoins open data beyond the drives
   drive_smooth_m: 8            # smoothing of the logged profile (closed lap); rides and phone logs are noisy below this
   use_road_events: true        # bumps, crests, compressions and jumps from data/road_events.csv (film commentary)
+  # v16r (Chris, v16q: "the road gets very lightly bumpy from Glen Helen onwards"). The road mesh is no rougher there
+  # (vertical g at road speed, RMS per km: 0.20 before 14 km, 0.16 after; heights at 3-12 m wavelengths 2.2 against
+  # 2.4 mm). What starts at Laurel Bank (13.8 km) is the bumpy road surface: physics-only roughness (BumpAmp 12 mm
+  # every 4 m, config/surfaces.yaml) laid over every bumpy_section row, the severity-1 ones from the 2008 circuit
+  # guide ("rippled", "bike moves around") as hard as Ginger Hall to Ramsey (severity 3, both films). Rows milder
+  # than this now keep the plain surface: the first bumpy stretch is the 13th Milestone approach (21.3 km), then
+  # Ginger Hall to Ramsey, May Hill, Waterworks, Whitegates and Creg to Cronk-ny-Mona. 1 = as before.
+  bumpy_surface_min_severity: 2
   # Run 11: bumps felt like speed bumps. Each event is now shaped by speed: no sharper than its peak_g
   # (vertical acceleration in g at the car's speed there; per row in the data files, else by kind:
   # bump 0.5, crest 0.7, jump 1.15, compression 0.8, dip 0.7). build/<section>/road_events_built.csv
@@ -72,6 +80,13 @@ road:
     - [60300, 450, 8.5, "Glencrutchery Road, Grandstand to Bray Hill top: 2016 film 8.1-8.4 m, 2023 film 11-12 m (may include pit-side tarmac)"]
     - [9000, 22500, 6.7, "Greeba to Kirk Michael, open A3: 2023 film median 0.6 m under 7.3; 2016 film 6.3-6.8 m"]
     - [41000, 56800, 6.6, "Mountain, Ramsey to below the Creg: 2016 film median 6.5 m, 2023 film about 6.7 m of tarmac"]
+    # v16r (Chris, v16q: Quarterbridge and Braddan look completely unrealistic; the capture review: "one narrow lane"
+    # where the film has four). Lane counts SEEN in the 2023 film; widths ESTIMATED at about 3.3 m a lane, spread
+    # evenly about the mapped centre line, which does not move.
+    - [1870, 1935, 10.0, "Quarterbridge approach: three lanes (2023 film f_0054)"]
+    - [1935, 2010, 13.0, "Quarterbridge, both mini-roundabouts: four lanes (f_0057, f_0058)"]
+    - [2010, 2110, 10.0, "Quarterbridge exit: three lanes (f_0060, f_0061)"]
+    - [2610, 2800, 11.5, "Braddan Bridge: three to four lanes (f_0078 to f_0081)"]
   width_blend_m: 60
   # Kinks in the traced line (heading turns sharply over about 10 m inside a gentle bend), smoothed (Chris, 11 Dec):
   # [map station, sigma_m, half_m]. Found by the 5 m against 25 m radius check; Kerrowmoar is the clearest (31 m
@@ -109,6 +124,12 @@ corridor:                      # ground strip either side of the road, blended i
   coarse_from_m: 0.5           # beyond this the strip is meshed every coarse_rows stations (v12: 0.5, was 5; a third fewer verge triangles to draw and collide)
   coarse_rows: 5
   verge_drop_m: 0.0
+  # v16r (Chris, v16q: the drop off the road edge is unrealistic in places): the ground keeps within 0.3 m of the
+  # road's own plane for this far beyond the edge, and only then may rise or fall at elevation.max_bank_slope.
+  # Estimated: the films show a verge, kerb or wall foot at road level nearly everywhere (2023 film at Glen Helen,
+  # 14.4-15.7 km: wall and hedge feet level with the tarmac on both sides); the 30 m elevation grid cannot place
+  # a bank to the metre, so it is not allowed to start one at the tarmac's edge.
+  shoulder_m: 2.0
 
 drives:                        # fusing logged runs into a road profile (pipeline/fuse_drives.py)
   station_step_m: 2.0
@@ -149,6 +170,15 @@ horizon:                       # the middle and far distance (pipeline/horizon.p
   woods_cell_m: 18
   far_hedges_m: 700            # field hedges and tree lines (canopy-height data) out to here
   hedge_cell_m: 7.5
+  # v16r (Chris, v16q: "why can I see the sea coming down Bray Hill?"). Measured on the built v16q OBJs, eye 0.9 m,
+  # stations 0-850 every 50 m, 110 degrees each side: the sea is in view on 35 of 3,757 sight lines (166 with
+  # buildings alone), all between 80 and 100 degrees left at 150, 550 and 600 m: over the town's roofs to the
+  # sea 3 km and more away. The canopy-height data has 6 to 9 m trees across those lines 120 to 160 m from the
+  # road; v16q drew none of them (single trees stop at 75 m, where scenery.max_trees cuts them; tree lines were
+  # drawn 7 m high at most; garden and park clumps not at all). All three are now drawn from the same data:
+  far_copses: true             # clumps of trees too wide for a hedge, too thin for a wood (5 m and taller), in the FarHedges objects
+  copse_max_m: 20
+  far_treeline_max_m: 12       # a tree line is drawn at its own height up to this (was 7)
   far_buildings_m: 2500        # mapped buildings beyond the roadside ones, as plain pitched-roof houses, out to here
   building_tile_m: 1000
 

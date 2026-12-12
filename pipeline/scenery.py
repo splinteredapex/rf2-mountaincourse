@@ -2064,6 +2064,9 @@ class Scenery:
         e, n, h, d_edge = e[keep], n[keep], h[keep], d_edge[keep]
         if len(e) > c["max_trees"]:                    # keep the ones nearest the road
             order = np.argsort(d_edge)[:c["max_trees"]]
+            # how far out the trees then reach: horizon.py starts its canopy shells there (v16r)
+            self.stats["trees_kept_within_m"] = round(float(d_edge[order[-1]]), 1)
+            self.stats["trees_cut_by_max_trees"] = int(len(e) - c["max_trees"])
             e, n, h = e[order], n[order], h[order]
         # species: from the map's leaf type where mapped, else by rule from the stretch of course
         # (config/scenery_style.yaml), height above sea level, woodland or open, town or garden

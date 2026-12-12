@@ -406,6 +406,22 @@ class Paint:
                 ctype[on] = np.where(r_ahead[on] < c["bend_radius_m"], "warning", "lane")
             else:
                 ctype[on] = t
+        # ---- more than two lanes (markings.lanes in config/track.yaml): lane lines at fractions of the half width,
+        # left positive; `centre: none` clears the centre line there (three lanes have no line down the middle)
+        for ln_ in c.get("lanes") or []:
+            a_, b_ = float(ln_["from_m"]), float(ln_["to_m"])
+            on = (sc.st >= a_) & (sc.st <= b_)
+            if not on.any():
+                continue
+            if ln_.get("centre") == "none":
+                ctype[on] = "none"
+            mark, gap = (4.0, 2.0) if ln_.get("kind", "warning") == "warning" else (2.0, 4.0)
+            r0, r1 = float(np.where(on)[0][0]), float(np.where(on)[0][-1]) + 1
+            for fr in ln_["at"]:
+                self.dashes("line_white", r0, r1, lambda f, fr=fr: fr * self.half(f) - W / 2,
+                            lambda f, fr=fr: fr * self.half(f) + W / 2, mark, gap)
+                self.stats["lane_line_m"] = self.stats.get("lane_line_m", 0) + (r1 - r0) * step
+            self.log.append(("lane_lines_x%d" % len(ln_["at"]), (r0 + r1) / 2, ln_.get("basis", "config")))
         km = lambda mask: round(float(mask.sum()) * step / 1000, 2)  # noqa: E731
         for t in ("lane", "warning", "double", "solid_broken", "broken_solid", "hatch", "none"):
             self.stats[f"centre_{t}_km"] = km(ctype == t)
@@ -540,39 +556,55 @@ class Paint:
             # the paint survey: a mouth seen with a give-way or stop line, or seen with none (med/high confidence)
             seen = {m_: [float(np.where(on)[0].mean()) for _, r, on in rows if r["marking"] == m_ and r["side"] == "LR"[col]]
                     for m_ in ("side_give_way", "side_stop", "side_no_line")}
-            near = lambda f, lst: any(abs(f - g) * step <= 25 for g in lst)      # noqa: E731
             if c["give_way_at_side_roads"]:
-                gw = mouth_gw[:, col].copy()
-                if col == pit_side:
-                    gw &= ~sc.pit_rows
+                # v16r (Chris, v16q: "give-way lines protrude into the circuit at junctions"). The line belongs
+                # to the side road: it is painted on the mouth's own tarmac, across the side road, from 0.05 m
+                # beyond the course's edge outwards (diagram 1003: two 200 mm broken lines 300 mm apart), and
+                # only as long as the mouth that scenery.junctions() built (side-road width plus its splays).
+                # Before, it was drawn 0 to 0.7 m INSIDE the course's edge, 0.45 m past the edge line, along a
+                # mask up to 12 m long whether or not a mouth was built there.
+                def beyond_edge(d0, d1, sgn=sgn):
+                    return sorted_pair(lambda f: sgn * (self.half(f) + d0), lambda f: sgn * (self.half(f) + d1), sgn)
+                mouths = [(row, span, cls) for cls, row, c_, span in getattr(sc, "_mouths", []) if c_ == col
+                          and not (col == pit_side and sc.pit_rows[row])]
+                public = np.zeros(n, bool)
+                for row, span, cls in mouths:
+                    if cls in GIVE_WAY_CLASSES:
+                        public[max(row - span, 0):min(row + span + 1, n)] = True
                 spans = []
-                for run in _runs(gw):
-                    if len(run) * step < 4:
-                        continue
-                    a, b = run[0] + 3 / step, run[-1] + 1 - 3 / step     # the mask is wider than the mouth
-                    if b - a < 3 / step:
-                        continue
+                for run in _runs(public):
+                    a, b = float(run[0]), float(run[-1] + 1)
                     mid = (a + b) / 2
-                    if near(mid, seen["side_no_line"]) and not near(mid, seen["side_give_way"] + seen["side_stop"]):
+                    hit = lambda lst, a=a, b=b: any(a - 25 / step <= g <= b + 25 / step for g in lst)   # noqa: E731
+                    if hit(seen["side_no_line"]) and not hit(seen["side_give_way"] + seen["side_stop"]):
                         self.stats["side_road_give_ways_removed_seen"] = self.stats.get("side_road_give_ways_removed_seen", 0) + 1
                         continue
-                    spans.append((a, b, "survey" if near(mid, seen["side_give_way"] + seen["side_stop"]) else "rule"))
-                for g in seen["side_give_way"] + seen["side_stop"]:   # seen where the map has no public road
-                    if not any(a - 25 / step <= g <= b + 25 / step for a, b, _ in spans):
-                        spans.append((g - 3.5 / step, g + 3.5 / step, "survey"))
-                for a, b, basis in spans:
+                    spans.append((a, b, "survey" if hit(seen["side_give_way"] + seen["side_stop"]) else "rule",
+                                  hit(seen["side_stop"])))
+                for g in seen["side_give_way"] + seen["side_stop"]:   # seen at a mouth the map calls a drive or track
+                    if any(a - 25 / step <= g <= b + 25 / step for a, b, *_ in spans):
+                        continue
+                    close = [(abs(row - g), row, span) for row, span, cls in mouths if abs(row - g) * step <= 25]
+                    if close:
+                        _, row, span = min(close)
+                        spans.append((float(max(row - span, 0)), float(min(row + span + 1, n)), "survey", g in seen["side_stop"]))
+                    else:                                             # no mouth built there: nothing to paint it on
+                        self.stats["side_road_give_ways_seen_no_mouth"] = self.stats.get("side_road_give_ways_seen_no_mouth", 0) + 1
+                        self.log.append(("give_way_side_road_not_drawn_no_mouth", g, "seen (paint survey)"))
+                for a, b, basis, stop in spans:
+                    a, b = a + 0.5 / step, b - 0.5 / step
                     mid = (a + b) / 2
-                    if (b - a) * step > 12:      # a road alongside makes a long mask (review-v16q: 11 lines 15-51 m)
-                        a, b = mid - 6 / step, mid + 6 / step
-                    if near(mid, seen["side_stop"]):                   # diagram 1002.1: one 300 mm solid line
-                        self.band("line_white", a, b, *at(0.0, 0.3))
+                    if stop:                                           # diagram 1002.1: one 300 mm solid line
+                        self.band("line_white", a, b, *beyond_edge(0.05, 0.35))
                         self.log.append(("stop_line_side_road", mid, "seen"))
                     else:
-                        self.dashes("line_white", a, b, *at(0.0, 0.2), 0.6, 0.3, phase=a)
-                        self.dashes("line_white", a, b, *at(0.5, 0.7), 0.6, 0.3, phase=a)
+                        self.dashes("line_white", a, b, *beyond_edge(0.05, 0.25), 0.6, 0.3, phase=a)
+                        self.dashes("line_white", a, b, *beyond_edge(0.55, 0.75), 0.6, 0.3, phase=a)
+                        self.log.append(("give_way_side_road", mid, "seen (paint survey)" if basis == "survey" else "rule"))
                     self.stats["side_road_give_ways"] = self.stats.get("side_road_give_ways", 0) + 1
                     if basis == "survey":
                         self.stats["side_road_give_ways_seen"] = self.stats.get("side_road_give_ways_seen", 0) + 1
+                self.stats.setdefault("side_road_give_ways_on_carriageway", 0)   # by construction; was every one of them
             for k_, name in enumerate(("rule", "film_log", "survey")):
                 self.stats[f"edge_from_{name}_pct"] = round(self.stats.get(f"edge_from_{name}_pct", 0)
                                                            + 50.0 * float((esrc[:, col] == k_).mean()), 1)
@@ -674,11 +706,26 @@ class Paint:
                 self.log.append(("give_way_course_lane", f, "rule"))
 
         # ---- mini-roundabouts on the course (diagram 1003.4: a white disc), from the roadside log
-        for s_m in self.log_stations("mini_roundabout"):
+        for s_m in ([] if self.survey and c.get("mini_roundabouts") else self.log_stations("mini_roundabout")):
             f = float(np.argmin(np.abs(self.s_map - s_m)))
             ang = np.linspace(0, 2 * np.pi, 17)[:-1]
             self.poly("line_white", [(f + 1.5 * math.sin(a_) / step, 1.5 * math.cos(a_)) for a_ in ang])
             self.log.append(("mini_roundabout", f, "seen"))
+            self.stats["mini_roundabouts"] = self.stats.get("mini_roundabouts", 0) + 1
+
+        # mini-roundabout discs off the centre line (markings.mini_roundabouts: [station_m, offset_m, diameter_m, basis])
+        for s_m, o_m, dia, *why in c.get("mini_roundabouts") or []:
+            if not (sc.st[0] <= s_m <= sc.st[-1]):
+                continue
+            f = float(np.interp(s_m, sc.st, np.arange(n)))
+            r_ = min(float(dia) / 2, self.half(f) - abs(float(o_m)) - 0.3)
+            if r_ < 0.5:
+                continue
+            ang = np.linspace(0, 2 * np.pi, 21)[:-1]
+            ring = [(f + r_ * math.sin(a_) / step, float(o_m) + r_ * math.cos(a_)) for a_ in ang]
+            for k_ in range(len(ring)):                    # a fan, cut at mesh rows and columns by poly()
+                self.poly("line_white", [(f, float(o_m)), ring[k_], ring[(k_ + 1) % len(ring)]])
+            self.log.append(("mini_roundabout", f, why[0] if why else "config"))
             self.stats["mini_roundabouts"] = self.stats.get("mini_roundabouts", 0) + 1
 
         # ---- speed roundels where the mapped limit changes
