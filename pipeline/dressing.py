@@ -1130,10 +1130,15 @@ class Dressing:
         if self.film_on:
             # set-backs a reviewer measured in the film where the race-day row says "at the road" (review-v16s 1.4:
             # the Glen Helen blue barrier stood at the white line, the 2023 film has it 3-5 m back on a verge)
-            fixes = [(float(f_["from_m"]), float(f_["to_m"]), f_["side"], str(f_["setback"])) for f_ in c.get("setback_fixes") or []]
+            # match "overlap" (review-v16u 4): the fix takes any row it covers 5 m or more of, not only rows it covers
+            # over half of; the run is still drawn in front of the permanent edge point by point, so the row's part
+            # along a hedge at the road stays at that hedge (37,692-37,712 R: hedge, then the paved junction apron)
+            fixes = [(float(f_["from_m"]), float(f_["to_m"]), f_["side"], str(f_["setback"]), f_.get("match", "half"))
+                     for f_ in c.get("setback_fixes") or []]
             for q, a, b, side_, value, layer, cls, hcl, sbk, notes, src in self.film.barrier_rows():
-                for f0, f1, fs, fsb in fixes:
-                    if fs in (side_, "B") and min(b, f1) - max(a, f0) > 0.5 * max(b - a, 1.0):
+                for f0, f1, fs, fsb, fm in fixes:
+                    ov = min(b, f1) - max(a, f0)
+                    if fs in (side_, "B") and (ov > 0.5 * max(b - a, 1.0) or (fm == "overlap" and ov >= min(5.0, b - a))):
                         sbk = fsb
                 n_ = notes.lower()
                 col_ = "air_fence_blue" if "blue" in n_ else "air_fence_white" if "white" in n_ and "red" not in n_ else "air_fence"
