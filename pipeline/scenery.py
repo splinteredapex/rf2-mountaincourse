@@ -16,7 +16,7 @@ scn_scenery.txt (SCN instances) and placements.csv (every point object by statio
 Data source attribution: (c) OpenStreetMap contributors (ODbL), Overture Maps Foundation; ESA WorldCover (CC BY 4.0).
 """
 from __future__ import annotations
-import csv, math, re
+import csv, math, os, re
 import yaml
 from pathlib import Path
 import numpy as np
@@ -1590,11 +1590,14 @@ class Scenery:
         """A house the films show at the pavement stands there (Chris, 12 Dec; villages pass). The map has some of them
         4 to 14 m back (a footprint traced off a roof, a road line a few metres out), and the gap was then filled by a
         garden wall the film does not have. A mapped house is moved, footprint and all, straight towards the road when
-          - its film `building` row gives a set-back of 0, 1 or 2 (SEEN),
-          - the best film `edge` row on at least two thirds of its 10 m cells is `building_front`, and its row covers half its length (SEEN: its wall is the edge),
+          - a film `building` row beside it (the best of those that do) gives a set-back of 0, 1 or 2, or none (SEEN),
+          - the best film `edge` row is `building_front` at 0-2 m over half its length (two thirds if its row gives no
+            set-back), read in 2 m cells, and the row covers half of it or lies on it (SEEN: its wall is the edge),
           - no other building on that side stands nearer the road along its span (that one is then the film's), and
           - the moved footprint touches no other building and no side road.
-        It stops at the back of the pavement (or the row's set-back, if larger). ESTIMATED: the exact distance.
+        It stops at the back of the pavement (or the row's set-back, if larger), or as far short of that as there is room,
+        if that is a metre or more. ESTIMATED: the exact distance. Each skip is counted by reason in
+        stats fronts_to_pavement_skipped (FRONTS_DEBUG=1 prints each one; review-v16s 3.1: the rule moved one house).
         Returns how many moved; each is noted in buildings.csv and listed in self.fronts_moved."""
         self.fronts_moved = []
         path = getattr(self, "work", self.root) / "data/roadside_survey.csv"
@@ -1612,10 +1615,27 @@ class Scenery:
             except ValueError:
                 continue
             for side in ("L", "R") if r["side"] in ("B", "both") else (r["side"],):
-                for c10 in range(int(a // 10), int(np.ceil(b / 10))):
-                    if q > best.get((side, c10), (0,))[0]:
-                        best[(side, c10)] = (q, r["value"])
+                for c2 in range(int(a // 2), int(np.ceil(b / 2))):     # 2 m cells: a 10 m cell went to whichever
+                    if q > best.get((side, c2), (0,))[0]:              # row ended in it first (review-v16s 3.1)
+                        best[(side, c2)] = (q, r["value"], (r.get("setback") or "").strip())
         tree = cKDTree(np.c_[self.pe, self.pn])
+
+        def front_share(side, s0, s1):
+            """Share of the stations s0..s1 whose best film edge row is a building front at 0-2 m (SEEN)."""
+            got = 0.0
+            for c in range(int(s0 // 2), int(s1 // 2) + 1):
+                v = best.get((side, c))
+                if v and v[1] == "building_front" and v[2] in ("0", "1", "2", ""):
+                    got += max(0.0, min(s1, c * 2 + 2) - max(s0, c * 2))
+            return got / max(s1 - s0, 1.0)
+
+        def kerb_row(side, s0, s1):
+            """The best film building row beside s0..s1 (same side, within 8 m) that puts its front at 0-2 m, or
+            None. Not house_types.film_row's pick: that is the nearest-centred row, and a set-back row beside it
+            (a garden, a yard) hid the row of the house at the kerb (review-v16s 3.1: Barregarrow 20,916 m L)."""
+            rows_ = [r_ for r_ in self.film_rows if r_["side"] == side and s1 >= r_["a"] - 8 and s0 <= r_["b"] + 8 and
+                     r_["value"] in house_types.VALUE_TYPE and r_["setback"] in ("0", "1", "2", "")]
+            return max(rows_, key=lambda r_: (r_["q"], min(s1, r_["b"]) - max(s0, r_["a"])), default=None)
 
         def place(g):
             xy = np.asarray(g.exterior.coords)[:, :2]
@@ -1634,13 +1654,25 @@ class Scenery:
         pav = getattr(self, "pav", None)
         pos = {i: k for k, (i, _) in enumerate(polys)}
         done = set()
+        skipped = {}
+        dbg = os.environ.get("FRONTS_DEBUG")
+
+        def skip(why, i_=None):
+            skipped[why] = skipped.get(why, 0) + 1
+            if dbg and i_ is not None:
+                print(f"  fronts skip {info[i_][0]:.0f}-{info[i_][1]:.0f} {info[i_][2]} d={info[i_][3]:.1f}: {why}", flush=True)
         for i, g in polys:
             s0, s1, side, d, jn = info[i]
-            if i in done or not 4.0 < d <= 14.0 or g.area < 30.0 or self.landmarks.for_building(i) or \
-                    (self.film_style.get(i) or {}).get("_skip"):
+            if i in done or not 4.0 < d <= 14.0:
                 continue
-            row, _ = house_types.film_row(self, g)
-            if row is None or row["setback"] not in ("0", "1", "2"):
+            if g.area < 30.0 or self.landmarks.for_building(i) or (self.film_style.get(i) or {}).get("_skip"):
+                skip("small, landmark or skipped", i)
+                continue
+            # a building row with no set-back counts where the edge rows say building front (review-v16s 3.1)
+            row = kerb_row(side, s0, s1)
+            if row is None:
+                if dbg:
+                    skip("no film row at 0-2 m", i)
                 continue
             # the houses joined to it (a terrace, a pair, its own back extension) move with it
             grp, todo = {i}, [i]
@@ -1651,15 +1683,22 @@ class Scenery:
                         grp.add(polys[k][0])
                         todo.append(polys[k][0])
             if any(info[k][3] < d - 0.05 or info[k][2] != side or self.landmarks.for_building(k) for k in grp):
+                skip("not the front of its group", i)
                 continue                            # it is not the front of its group, or the group holds a landmark
-            cells = range(int(s0 // 10), int(s1 // 10) + 1)
-            if 3 * sum(best.get((side, c), (0, ""))[1] == "building_front" for c in cells) < 2 * len(cells):
+            # half its length in metres (review-v16s 3.1: two thirds of its 10 m cells failed a house whose span
+            # brushed the next row's cell, Kirk Michael 23,546-23,556 m R)
+            need = 0.5 if row["setback"] in ("0", "1", "2") else 0.67
+            if front_share(side, s0, s1) < need:
+                skip("edge cells not building_front", i)
                 continue
             # the row is this house's: it covers at least half of the house's length (Crosby 6,306 m L: a 47 m2 footprint
             # 3 m inside the next cottage's row was pulled to the kerb of a yard the 2023 film shows open at 145.9 s)
-            if min(s1, row["b"]) - max(s0, row["a"]) < 0.5 * (s1 - s0):
+            # (or the row lies on it: a shop block longer than its row, Crosby 6,544-6,572 m L, review-v16s 3.1)
+            if min(s1, row["b"]) - max(s0, row["a"]) < 0.5 * min(s1 - s0, row["b"] - row["a"]):
+                skip("row covers under half", i)
                 continue
             if any(k not in grp and v[2] == side and v[1] >= s0 - 2.0 and v[0] <= s1 + 2.0 and v[3] < d - 2.0 for k, v in info.items()):
+                skip("another building nearer the road", i)
                 continue
             col = 0 if side == "L" else 1
             target = max(SURVEY_SETBACK.get(row["setback"], 1.0), pw + 0.3 if pav is not None and pav[jn, col] else 0.5)
@@ -1677,12 +1716,27 @@ class Scenery:
                 moved = cand
                 break
             if moved is None:
+                skip("road bends in", i)
                 continue
-            dx, dy = vec[0] * shift, vec[1] * shift
-            new = {k: shapely.affinity.translate(polys[pos[k]][1], dx, dy) for k in grp}
-            if any(polys[k][0] not in grp for g_ in new.values() for k in bt.query(g_.buffer(0.2), predicate="intersects")) or \
-                    (rt is not None and any(len(rt.query(g_.buffer(2.0), predicate="intersects")) for g_ in new.values())):
+            # all the way if there is room, else as far as there is (a house in front, a side road beside it: review-v16s
+            # 3.1, Kirk Michael), so long as it moves a metre; the buildings already moved stand where they now are
+            others = [self.buildings[k][1] for k in range(len(self.buildings)) if k not in grp and
+                      self.buildings[k][1].geom_type == "Polygon" and info.get(k, (0, 0, side))[2] == side]
+            ot = shapely.STRtree(others) if others else None
+            new = None
+            for f_ in np.arange(1.0, 0.0, -0.1):
+                sh_ = shift * f_
+                if sh_ < 1.0:
+                    break
+                cand_ = {k: shapely.affinity.translate(polys[pos[k]][1], vec[0] * sh_, vec[1] * sh_) for k in grp}
+                if (ot is not None and any(len(ot.query(g_.buffer(0.2), predicate="intersects")) for g_ in cand_.values())) or \
+                        (rt is not None and any(len(rt.query(g_.buffer(2.0), predicate="intersects")) for g_ in cand_.values())):
+                    continue
+                new, shift = cand_, sh_
+                break
+            if new is None:
                 self.stats["fronts_to_pavement_no_room"] = self.stats.get("fronts_to_pavement_no_room", 0) + 1
+                skip("no room (building or side road)", i)
                 continue
             for k, g_ in new.items():
                 self.buildings[k] = (self.buildings[k][0], g_)
@@ -1693,6 +1747,7 @@ class Scenery:
             self.fronts_moved.append(dict(station_m=round((s0 + s1) / 2), side=side, was_m=round(d, 1), now_m=round(info[i][3], 1),
                                           notes=row["notes"][:80]))
         self.stats["fronts_to_pavement"] = len(self.fronts_moved)
+        self.stats["fronts_to_pavement_skipped"] = skipped
         if self.fronts_moved:
             print("fronts to the pavement: " + ", ".join(f"{m['station_m']} {m['side']} {m['was_m']}->{m['now_m']} m" for m in self.fronts_moved), flush=True)
         return len(self.fronts_moved)

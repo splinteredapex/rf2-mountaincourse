@@ -200,9 +200,23 @@ def apply(sc, surface, out=None):
                 report.append(dict(station_m=int(c0), side=side, what="canopy", value=r["value"], wall=fascia,
                                    film=r["film"], notes=r.get("notes", "")[:80]))
                 continue
-        hits = [(i, p) for i, p in enumerate(placed) if p[2] == side and p[3] < reach and p[1] >= a - slack and p[0] <= b + slack]
+        # a row the film puts at the pavement (set-back 0-2) is not a mapped house far back in its garden: only a
+        # footprint within front_reach_m answers it (Scenery._fronts_to_pavement moves those within 14 m); else a house
+        # is added at the pavement if there is room (review-v16s 3.1: Kirk Michael's Tack Box shop, 2023 film 491.9 s,
+        # styled a footprint 35 m back and nothing stood at the pavement). Its far neighbours keep their own looks.
+        at_kerb = (r.get("setback") or "").strip() in ("0", "1", "2") and r["value"] in HOMES
+        # (and on the row's own stations, +- kerb_slack_m, not a shed: a neighbour's outbuilding 10 m before the row
+        # answered the Tack Box row)
+        reach_ = float(c.get("front_reach_m", 14.0)) if at_kerb else reach
+        sl_, asl_ = (float(c.get("kerb_slack_m", 4.0)),) * 2 if at_kerb else (slack, add_slack)
+
+        def house(i):
+            return not at_kerb or sc.buildings[i][1].area >= 30.0
+        hits = [(i, p) for i, p in enumerate(placed) if p[2] == side and p[3] < reach_ and p[1] >= a - sl_ and p[0] <= b + sl_ and house(i)]
+        far_hits = [] if hits or not at_kerb else \
+            [(i, p) for i, p in enumerate(placed) if p[2] == side and p[3] < reach and p[1] >= a - slack and p[0] <= b + slack]
         if not hits and q >= 2 and r["value"] in SIZE and not SKIP_NOTES.search(r.get("notes", "")) and \
-                not any(p[2] == side and p[3] < reach and p[1] >= a - add_slack and p[0] <= b + add_slack for p in placed) and \
+                not any(p[2] == side and p[3] < reach_ and p[1] >= a - asl_ and p[0] <= b + asl_ and house(i) for i, p in enumerate(placed)) and \
                 not any(m[2] == side and m[1] >= a - add_slack and m[0] <= b + add_slack for m in modelled):
             new = _footprint(sc, tree, st, (a + b) / 2, b - a, side, r, sc.buildings, segs, seg_geoms)
             if new is not None:
@@ -214,6 +228,9 @@ def apply(sc, surface, out=None):
                 n_add += 1
                 report.append(dict(station_m=int((a + b) / 2), side=side, what="added", value=r["value"],
                                    wall=",".join(walls), film=r["film"], notes=r.get("notes", "")[:80]))
+        if at_kerb and __import__("os").environ.get("FRONTS_DEBUG"):
+            print(f"  kerb row {a:.0f}-{b:.0f} {side} {r['value']} q={q}: hits {[(round(p[0]), round(p[3], 1)) for _, p in hits]} far {len(far_hits)}", flush=True)
+        hits = hits or far_hits                     # nothing added at the pavement: the far house carries the film's look
         # a row that names one building (a chapel, a pub, "white house at the corner") styles one building: the nearest
         # the road of those on its span, not every footprint within the slack (villages pass 12 Dec, Kirk Michael
         # 23,392-23,410 m R: one "small dark stone chapel" row turned four buildings to stone, three of them the white
