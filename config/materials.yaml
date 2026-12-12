@@ -201,7 +201,7 @@ materials:
   tarmac_bshade:   {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: bumpy+shaded, tile_m: 512}, colour: [83, 85, 88], reflect: 0.0, spec: [0.26, 22], vcol: 0.08}   # lifted halfway to tarmac_bumpy, as tarmac_shaded
   tarmac_rubbered: {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: main, tile_m: 512},  colour: [86, 87, 90], reflect: 0.0, spec: [0.26, 20], vcol: 0.08}   # braking zones (pipeline/road_age.py): the look comes from the RoadAge rubber marks
   tarmac_worn:     {shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: main, tile_m: 512},  colour: [77, 78, 81], reflect: 0.0, spec: [0.34, 30], vcol: 0.08}   # polished by traffic: darker, shinier (slippery_surface rows)
-  road_pitlane:    {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 32, var: 0.05, hue: 0.0}, colour: [97, 98, 100], reflect: 0.04, spec: [0.2, 18]}
+  road_pitlane:    {shader: two_stage, detail: concrete, macro: {gen: ground, tile_m: 32, var: 0.05, hue: 0.0}, colour: [142, 142, 137], reflect: 0.03, spec: [0.12, 12]}   # pale concrete slabs, lighter than the road (SEEN: film 2023 1266.0-1268.0 s; photographs 2013, 2015); was tarmac grey 97, 98, 100. Grip unchanged (config/surfaces.yaml road_pit)
   road_side:       {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 32, var: 0.08, hue: 0.0}, colour: [85, 86, 89], reflect: 0.03, spec: [0.18, 16], vcol: 0.08}
   carpark:         {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 32, var: 0.1, hue: 0.0}, colour: [88, 88, 86], spec: [0.15, 14]}
   hardstanding:    {shader: two_stage, detail: concrete, macro: {gen: ground, tile_m: 256, var: 0.1, hue: 0.02}, colour: [118, 115, 108], spec: [0.1, 10]}
