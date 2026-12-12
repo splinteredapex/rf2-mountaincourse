@@ -65,6 +65,47 @@ def build(mat, e):
         nt.links.new(mp.outputs[0], t.inputs[0])
         return t.outputs["Color"], t.outputs["Alpha"]
 
+    pr = e.get("pbr_road")
+    if pr:
+        # the road as the game's L2IBLROAD draws it: PBR albedo on UV_B (sRGB colour, roughness in alpha) x the
+        # material's AlbedoTint, then the 512 m macro on UV_A through Overlay (mid-grey = no change). No x2: the
+        # PBR albedo is the surface colour itself (road-surface-v16s section 1: the legacy maps drew it ~4.5x too bright)
+        slots = {"sBase": pr["albedo"], "sOv": pr.get("overlay")}
+        alb, rough = sampled("sBase", "UV_B")
+        if alb is None:
+            pr = None
+    if pr:
+        alb.node.image.alpha_mode = "CHANNEL_PACKED"
+        col = alb
+        tint = pr.get("tint") or [1, 1, 1]
+        if any(abs(t - 1) > 1e-6 for t in tint):
+            mt = nt.nodes.new("ShaderNodeMixRGB")
+            mt.blend_type = "MULTIPLY"
+            mt.inputs[0].default_value = 1.0
+            mt.inputs[2].default_value = (*tint, 1.0)
+            nt.links.new(col, mt.inputs[1])
+            col = mt.outputs[0]
+        ov, _ = sampled("sOv", "UV_A")
+        if ov is not None:
+            ov.node.image.colorspace_settings.name = "Non-Color"
+            ov.node.image.alpha_mode = "CHANNEL_PACKED"
+            mo = nt.nodes.new("ShaderNodeMixRGB")
+            mo.blend_type = "OVERLAY"
+            mo.inputs[0].default_value = 1.0
+            nt.links.new(col, mo.inputs[1])
+            nt.links.new(ov, mo.inputs[2])
+            col = mo.outputs[0]
+        mv = nt.nodes.new("ShaderNodeMixRGB")
+        mv.blend_type = "MULTIPLY"
+        mv.inputs[0].default_value = 1.0
+        nt.links.new(col, mv.inputs[1])
+        nt.links.new(colour, mv.inputs[2])
+        nt.links.new(mv.outputs[0], bsdf.inputs["Base Color"])
+        nt.links.new(rough, bsdf.inputs["Roughness"])
+        bsdf.inputs["Specular IOR Level"].default_value = 0.5
+        mat.use_backface_culling = False
+        return
+
     base, alpha = sampled("sBase", "UV_A")
 
     col = colour

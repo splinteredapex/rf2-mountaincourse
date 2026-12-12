@@ -5,10 +5,12 @@
 Step 1 (this Python): the objects within --reach of the station are cut out of the build's OBJs into one small
 OBJ, re-centred on the camera (world east, north, up), with a JSON of each material's textures.
 Step 2 (Blender 4.2 portable, work/tools/blender-4.2.23-windows-x64): imports it, builds each material as rF2
-combines it (base x detail x 2 x vertex colour; cut-outs for people, leaves, flags), one sun and a sky, and renders
+combines it (base x detail x 2 x vertex colour; cut-outs for people, leaves, flags; the road materials from their
+PBR albedo and overlay, as L2IBLROAD draws them), one sun and a sky, and renders
 the view along the road from 1.15 m above it.
 
-NOT the game's renderer: lighting, shadows and the road shader differ. Use it to compare builds from the same
+NOT the game's renderer: lighting and shadows differ. Road tone checked against the game on 12 Dec: Kirk Michael
+22,960 renders the road at sRGB 102, 114, 127 where the v16q still shows 104, 116, 118 (was 167, 175, 184). Use it to compare builds from the same
 place, not to judge the final look.
 """
 import argparse
@@ -127,6 +129,31 @@ def cut(build, centre, reach, out_obj, parts=None, no_normals=False):
     return mats
 
 
+def pbr_road(build, name, e):
+    """The game draws the road materials (`pbr: L2IBLROAD`) from their PBR maps, not from the legacy two-stage
+    maps that materials.json still lists for the GMT. Hand the renderer the PBR albedo (smc_<name>_Albr, sRGB colour
+    with roughness in alpha) and the 512 m overlay (smc_<name>_Ova, mid-grey = no change) as the game's material JSON
+    names them. Before 12 Dec the renders drew the road from b_*/d_* at about sRGB 183 where the game shows about 91
+    to 115 (docs/reviews/road-surface-v16s.md section 1), so every road tone and road mark was misjudged."""
+    if not e or e.get("pbr") != "L2IBLROAD" or "--legacy-road" in sys.argv:
+        return e
+    f = build / "materials" / f"{name}.json"
+    if not f.exists():
+        return e
+    j = json.load(open(f, encoding="utf-8"))
+    on = {k for k, v in (j.get("preprocessorFlags") or {}).items() if v == "@Null"}
+    tex = {t["Name"]: t.get("Texture") for t in j.get("textures", []) if t.get("Texture")}
+    maps = {}
+    if "ALBEDOROUGHMAP" in on and tex.get("albedoMap"):
+        maps["albedo"] = tex["albedoMap"] + ".dds"
+    if "OVERLAYMAP" in on and tex.get("overlayMap"):
+        maps["overlay"] = tex["overlayMap"] + ".dds"
+    if not maps.get("albedo"):
+        return e
+    adj = ((j.get("parameters") or {}).get("cbParameters") or {}).get("Material_Adjust") or {}
+    return {**e, "pbr_road": {**maps, "tint": adj.get("AlbedoTint", [1, 1, 1, 1])[:3]}}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("build")
@@ -139,6 +166,8 @@ def main():
     ap.add_argument("--parts", default="", help="only these OBJ parts, e.g. 1,13 (default: all; slow)")
     ap.add_argument("--faceted", action="store_true", help="ignore the OBJ's normals and smoothing: every face flat (as the offline renders were before 12 Dec)")
     ap.add_argument("--res", default="2400x1000")
+    ap.add_argument("--legacy-road", action="store_true",
+                    help="draw the road from its legacy two-stage maps (the renders before 12 Dec), not the game's PBR albedo")
     ap.add_argument("--grain-linear", action="store_true",
                     help="read grain maps as numbers, not sRGB colour (see render_offline_blender.py); default off = as v16r's renders")
     a = ap.parse_args()
@@ -148,7 +177,8 @@ def main():
     tmp.mkdir(parents=True, exist_ok=True)
     mats = cut(build, p, a.reach, tmp / "cut.obj", [x for x in a.parts.split(",") if x], a.faceted)
     man = json.load(open(build / "textures/materials.json", encoding="utf-8"))["materials"]
-    spec = {"textures": str((build / "textures").resolve()), "materials": {m: man.get(m) for m in mats},
+    mats_spec = {m: pbr_road(build, m, man.get(m)) for m in mats}
+    spec = {"textures": str((build / "textures").resolve()), "materials": mats_spec,
             "cam": [0.0, 0.0, a.height], "look": [q[0] - p[0], q[1] - p[1], q[2] - p[2] + a.height * 0.6],
             "obj": str((tmp / "cut.obj").resolve()), "out": str(Path(a.out).resolve()),
             "grain_linear": bool(a.grain_linear), "res": [int(x) for x in a.res.split("x")]}
