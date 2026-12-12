@@ -24,6 +24,7 @@ import pyarrow.parquet as pq
 import shapely
 import shapely.ops
 from pyproj import Transformer
+from scipy.ndimage import gaussian_filter1d
 from scipy.spatial import cKDTree
 from shapely import wkb
 from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
@@ -105,6 +106,32 @@ OPENING_M = {"drive": 4.0, "field_gate": 4.0, "junction_lane": 7.0, "junction_ro
 NEWER_FILM = "video_harrison"   # the 2025 onboard: newer than the 2023 primary
 CHANGES = {"fence_post_wire", "fence_timber", "railings", "armco", "open_grass", "open_moor", "open_verge"}   # come and go
 SURVEY_SETBACK = {"0": 0.2, "1": 1.0, "2": 2.0, "3-5": 4.0, "5+": 6.0}
+
+FILM_RANK = {("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3,
+             ("video_harrison", "med"): 2, ("video_2023", "low"): 1}
+_FILM_CELLS = {}
+
+
+def film_edge_cells(path):
+    """(side, 10 m cell) -> (edge value, setback class, notes) of the film survey there, best row first (ranks as
+    _survey_edges). For generators that place something from the map and must not contradict the film
+    (landmarks._map_bridges), and for what grows on a bank (_cut_slope reads gorse, bracken, heather in the notes)."""
+    path = Path(path)
+    if path not in _FILM_CELLS:
+        best = {}
+        if path.exists():
+            for r in csv.DictReader(path.open(encoding="utf-8")):
+                q = FILM_RANK.get((r["film"], r["confidence"]), 0)
+                if r["kind"] != "edge" or not q or r["value"] == "unclear":
+                    continue
+                a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
+                for side in ("L", "R") if r["side"] == "B" else (r["side"],):
+                    for c10 in range(max(0, int(a // 10)), int(np.ceil(b / 10))):
+                        if q > best.get((side, c10), (0,))[0]:
+                            best[(side, c10)] = (q, r["value"], r["setback"], r.get("notes") or "")
+        _FILM_CELLS[path] = {k_: v[1:] for k_, v in best.items()}
+    return _FILM_CELLS[path]
+
 
 BARE_STRAW = [False]          # set from scenery.bare_straw
 BALES_AS = ["sheeted"]        # scenery.bales_as: sheeted (films 2023-25) or bales (wrapped, as logged)
@@ -811,6 +838,8 @@ class Scenery:
         # Which side of which station already has something beside the road (column 0 = left, 1 = right),
         # and where a side road joins, so nothing is drawn across its mouth.
         self.lined = np.zeros((len(self.st), 2), bool)
+        self.lined_soft = np.zeros((len(self.st), 2), bool)   # lined only by a mapped wire fence set back from the road
+        lined_hard = np.zeros((len(self.st), 2), bool)
         self.mouth = np.zeros((len(self.st), 2), bool)
         self.mouth_gw = np.zeros((len(self.st), 2), bool)      # mouths of public roads (give-way lines)
 
@@ -849,6 +878,14 @@ class Scenery:
                     continue
                 d = np.asarray(shapely.segmentize(part, 2.0).coords)[:, :2]
                 mark(self.lined, d, 0.0, 8.0, 2)
+                # a mapped wire fence 3 m or more back is "soft": it does not stop a wall, bank or hedge the film saw
+                # nearer the road (12 Dec, the Verandah, 47.5-48.2 km right: 2023 film, high confidence, a 1 m
+                # slate retaining wall at the road edge with the fence above it; the mapped fence blocked 250 m of it)
+                if mat == "fence_wire":
+                    mark(self.lined_soft, d, 3.0, 8.0, 2)
+                    mark(lined_hard, d, 0.0, 3.0, 2)
+                else:
+                    mark(lined_hard, d, 0.0, 8.0, 2)
                 keep = (edge_dist(d[:, 0], d[:, 1]) >= clear) & ~self.in_pit_strip(surface, d)
                 if hasattr(self, "pav") and self.c.get("walls_behind_pavement", True):
                     # a mapped wall in a pavement cell stands behind the pavement, not on it (review-v16k 5a: 464
@@ -874,6 +911,7 @@ class Scenery:
                         self._wall(lay, d[run], h, w, mat, surface, P)
                         nbar += 1
         self.stats["barrier_pieces"] = nbar
+        self.lined_soft &= ~lined_hard
 
         # ---- edges from the film survey (first, after the mapped barriers, which keep their exact line)
         self.surveyed = np.zeros((len(self.st), 2), bool)
@@ -1766,6 +1804,119 @@ class Scenery:
                 at += rr.uniform(3, 9)
                 self.stats["bank_top_clumps"] = self.stats.get("bank_top_clumps", 0) + 1
 
+    def _cut_slope(self, lay, k, sg, o_foot, h, surface, P, fence=False, rock=False):
+        """A roadside bank on open moor, drawn as the films show it (2023 onboard 43.0-45.4 km, 46.2-47.0 km, left):
+        not a free-standing sod hedge but the foot of the hillside cut back for the road, a grass face at about 37
+        degrees rising 1 to 2 m and then running back, nearly level, into the hill. Before 12 Dec these were the
+        lowland bank: a sheer 1.8 m slab with a flat top, standing in front of the slope ("a green wall").
+        Per station: foot at o_foot from the centre line, crest h up the face, then a line rising 1 in 10 until
+        it meets the ground (searched 12 m back); where the ground never rises to meet it (level or falling moor)
+        the bank stands free, 1.2 m across the top with a 1 in 1.5 back. The face is a Walls object (solid, as any
+        bank); the top and back are Spectators (drawn, not solid). SEEN: that the bank is a slope tied into the
+        hill. ESTIMATED: the angles, and the height within the film's class (low, mid, high)."""
+        k = np.asarray(k)
+        if len(k) < 2:
+            return
+        run = 1.0 / 0.75                                      # metres back per metre up the face
+        s_ = self.st[k]
+        ph = rng_for(("cut_slope", int(s_[0]), int(sg))).uniform(0, 2 * np.pi, 2)
+        hk = h * (1 + 0.14 * np.sin(2 * np.pi * s_ / 37.0 + ph[0]) + 0.07 * np.sin(2 * np.pi * s_ / 11.0 + ph[1]))
+        ex, ey = sg * self.le[k], sg * self.ln[k]             # unit vector away from the road
+        fx, fy = self.pe[k] + ex * o_foot, self.pn[k] + ey * o_foot
+        zf = surface(fx, fy)
+        rc = hk * run
+        us = np.arange(0.0, 13.0, 1.0)
+        tail = np.full(len(k), np.nan)
+        for u in us:                                          # first place the hill reaches the 1 in 10 line
+            g = surface(fx + ex * (rc + u), fy + ey * (rc + u))
+            hit = np.isnan(tail) & (g >= zf + hk + 0.10 * u - 0.05)
+            tail[hit] = u
+        tied = ~np.isnan(tail)
+        if tied.any() and not tied.all():                     # ragged ends: carry the nearest tied value a little way
+            idx = np.arange(len(k))
+            near = np.interp(idx, idx[tied], tail[tied])
+            gap = np.abs(idx - idx[tied][np.argmin(np.abs(idx[:, None] - idx[tied][None, :]), axis=1)])
+            tail = np.where(tied | (gap <= 3), near, np.nan)
+            tied = ~np.isnan(tail)
+        if tied.sum() > 4:                                    # no saw-tooth edge up the hill
+            tail[tied] = gaussian_filter1d(tail[tied], 2.0, mode="nearest")
+        ut = np.where(tied, np.maximum(tail, 0.6), 1.2 + 1.5 * hk)       # crest to tail, metres
+        um = np.where(tied, ut * 0.5, 1.2)                               # crest to shoulder
+        cx, cy = fx + ex * rc, fy + ey * rc
+        mx, my = cx + ex * um, cy + ey * um
+        tx, ty = cx + ex * ut, cy + ey * ut
+        zc = np.maximum(zf + hk, surface(cx, cy) + 0.05)
+        zm = np.maximum(np.where(tied, zf + hk + 0.10 * um, zf + hk), surface(mx, my) + 0.05)
+        zt = surface(tx, ty) - np.where(tied, 0.05, 0.25)
+        face = lay.mesh("Walls", "bank", fx[len(k) // 2], fy[len(k) // 2])
+        top = lay.mesh("Spectators", "grass_verge", fx[len(k) // 2], fy[len(k) // 2])
+        if rock:
+            # rock at the foot: the lowest 35-60 % of the face, steeper, wandering along the cutting (SEEN: grey rock
+            # under heather at 53.64 km, mesh-covered rock at 45.0 km; ESTIMATED: the share and its shape)
+            rk = lay.mesh("Walls", "rock", fx[len(k) // 2], fy[len(k) // 2])
+            fr_ = 0.48 + 0.12 * np.sin(2 * np.pi * s_ / 9.0 + ph[1])
+            rx, ry = fx + ex * rc * fr_ * 0.55, fy + ey * rc * fr_ * 0.55
+            rz = zf + (zc - zf) * fr_
+        for i in range(len(k) - 1):
+            j = i + 1
+            nn = np.array([-ex[i], -ey[i], 0.8])
+            if rock:
+                rk.face([P(fx[i], fy[i], zf[i] - 0.2), P(fx[j], fy[j], zf[j] - 0.2), P(rx[j], ry[j], rz[j]), P(rx[i], ry[i], rz[i])], nn)
+                face.face([P(rx[i], ry[i], rz[i]), P(rx[j], ry[j], rz[j]), P(cx[j], cy[j], zc[j]), P(cx[i], cy[i], zc[i])], nn)
+                continue
+            face.face([P(fx[i], fy[i], zf[i] - 0.2), P(fx[j], fy[j], zf[j] - 0.2), P(cx[j], cy[j], zc[j]), P(cx[i], cy[i], zc[i])], nn)
+            top.face([P(cx[i], cy[i], zc[i]), P(cx[j], cy[j], zc[j]), P(mx[j], my[j], zm[j]), P(mx[i], my[i], zm[i])], up_vec())
+            top.face([P(mx[i], my[i], zm[i]), P(mx[j], my[j], zm[j]), P(tx[j], ty[j], zt[j]), P(tx[i], ty[i], zt[i])], up_vec())
+        for i, sgn in ((0, -1.0), (len(k) - 1, 1.0)):         # closed ends
+            tt = np.array([self.te[k[i]], self.tn[k[i]], 0.0]) * sgn
+            top.face([P(fx[i], fy[i], zf[i] - 0.2), P(cx[i], cy[i], zc[i]), P(mx[i], my[i], zm[i]), P(tx[i], ty[i], zt[i])], tt)
+        crest = np.c_[cx, cy]
+        self.__dict__.setdefault("edge_log", []).append((crest, float(h), 1.0, "bank", "Walls", 0.0))
+        length = float(np.linalg.norm(np.diff(crest, axis=0), axis=1).sum())
+        self.stats["cut_slope_m"] = self.stats.get("cut_slope_m", 0) + int(length)
+        self.stats["cut_slope_tied_m"] = self.stats.get("cut_slope_tied_m", 0) + int(length * tied.mean())
+        # heather, bracken and gorse on the slope, in patches (films: patches, not a row). What grows there is read
+        # from the film row's notes at each clump: gorse where the film names it (41.3-42.1 km left: "bank topped
+        # with gorse", bushes 1 m and more), bracken or fern (42.6-42.8 km), heather; else the moor mix. SEEN: the
+        # plant named in the notes. ESTIMATED: every clump's place and size.
+        rr = rng_for(("cut_slope_veg", int(s_[0]), int(sg)))
+        sh = lay.mesh("Shrubs", "veg_shrubs", fx[len(k) // 2], fy[len(k) // 2])
+        cells = film_edge_cells(getattr(self, "work", self.root) / "data/roadside_survey.csv")
+        sd_ = "L" if sg > 0 else "R"
+        looks = ["heather", "bracken", "gorse", "gorse_flower"]
+        at = rr.uniform(0, 8)
+        sa = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(crest, axis=0), axis=1))]
+        while at < sa[-1]:
+            i = int(np.searchsorted(sa, at).clip(0, len(k) - 1))
+            note = (cells.get((sd_, int(s_[i] // 10))) or ("", "", ""))[2].lower()
+            tall = "gorse" in note
+            if tall:
+                pr = [0.15, 0.15, 0.40, 0.30]
+            elif "bracken" in note or "fern" in note:
+                pr = [0.15, 0.65, 0.15, 0.05]
+            elif "heather" in note:
+                pr = [0.65, 0.20, 0.10, 0.05]
+            else:
+                pr = [0.45, 0.35, 0.15, 0.05]
+            look = str(rr.choice(looks, p=pr))
+            gorse = look.startswith("gorse")
+            f_ = rr.uniform(0.75, 1.25) if gorse and tall else rr.uniform(0.3, 1.0)   # up the face; gorse on the crest
+            x_, y_ = fx[i] + ex[i] * rc[i] * f_, fy[i] + ey[i] * rc[i] * f_
+            z_ = float(zf[i] + (zc[i] - zf[i]) * min(f_, 1.0))
+            if gorse and tall:
+                shrub_cards(sh, P, rr, look, x_, y_, z_, rr.uniform(0.7, 1.3), rr.uniform(0.7, 1.3))
+            else:
+                shrub_cards(sh, P, rr, look, x_, y_, z_, rr.uniform(0.3, 0.7), rr.uniform(0.4, 0.9))
+            at += rr.uniform(4, 11) if tall else rr.uniform(6, 16)
+        if fence:                                             # posts and wire: where the bank meets the hill (films:
+            if tied.sum() >= 2:                               # several metres back up the slope), else on a free bank's top
+                df, b_ = np.c_[tx, ty][tied], 0.0
+            else:
+                df, b_ = np.c_[mx, my], float(h)
+            if len(df) >= 2:
+                self._wall(lay, df, 1.1, 0.06, "fence_wire", surface, P, base=b_)
+                self.stats["survey_fence_on_top_m"] = self.stats.get("survey_fence_on_top_m", 0) + int(length)
+
     def _junction_ends(self, lay, surface, P):
         """How the roadside boundary ends at each opening (Run 11: "missing junctions"; Run 12 stills: walls
         and hedges simply stop). Farm and private entrances (service, track) get a pair of gate piers,
@@ -2211,7 +2362,15 @@ class Scenery:
             nt_ = r.get("notes", "")
             topf = "1" if not re.search(r"\bno fenc", nt_, re.I) and (
                 (r["value"] == "sod_bank" and re.search(r"fenc", nt_, re.I)) or
-                (r["value"] == "stone_wall" and re.search(r"fenc\w* (on|along) (the )?top|on top", nt_, re.I))) else ""
+                (r["value"] == "stone_wall" and re.search(r"fenc\w* (on|along) (the )?top|fenc\w* (above|on the crest)|(wire|posts?)[^,;]* on top", nt_, re.I))) else ""
+            # 12 Dec: a bare "on top" used to put a wire fence on every wall whose notes said "hedge on top",
+            # "spectators on top" or "timber rail on top" (Tower Bends 40.4-40.7 km right, the Gooseneck). What the
+            # notes name is drawn: "h" a hedge growing on the wall, "t" a timber rail. SEEN (film notes); sizes ESTIMATED.
+            if r["value"] in ("stone_wall", "rendered_wall", "brick_wall", "garden_wall_low", "bridge_parapet") and not topf:
+                if re.search(r"hedge (on|along) (the )?(top|wall)|topped with (a |an )?(\w+ )?hedge|wall with (a |an )?(\w+ )?hedge|with (a |an )?(\w+ )?hedge on top|hedge above", nt_, re.I):
+                    topf = "h"
+                elif re.search(r"(timber|wooden) (rail|fence)\w* (on|along) (the )?top", nt_, re.I):
+                    topf = "t"
             a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
             if r["film"] == NEWER_FILM and r["confidence"] in ("med", "high") and r["value"] in CHANGES:
                 newer.append((r, a, b))
@@ -2253,7 +2412,11 @@ class Scenery:
             gap = np.zeros(len(st0), bool)
             for a_, b_, *_ in gaps.get(side, []):
                 gap |= (st0 >= a_) & (st0 <= b_)
-            ok = known & ~self.pit_rows & ~jm[:, col] & ~self.lined[:, col] & ~self.surveyed[:, col] & ~gap
+            solid_near = np.array([SURVEY_EDGE.get(v) is not None and SURVEY_EDGE[v][0] in ("stone_wall", "wall_house", "wall_brick", "bank", "hedge", "rock")
+                                   for v in val]) & np.array([b_ in ("0", "1", "2") for b_ in sbk])
+            through = self.lined_soft[:, col] & solid_near if self.c.get("film_edge_before_mapped_fence", True) else np.zeros(len(st0), bool)
+            self.stats.setdefault("survey_through_mapped_fence_m", {})[side] = int((through & known & ~gap).sum() * step)
+            ok = known & ~self.pit_rows & ~jm[:, col] & ~(self.lined[:, col] & ~through) & ~self.surveyed[:, col] & ~gap
             want = known & ~self.surveyed[:, col]
             self.stats.setdefault("survey_blocked_km", {})[side] = {
                 "wanted": round(float(want.sum()) * step / 1000, 1),
@@ -2306,6 +2469,13 @@ class Scenery:
                     for run_ in _runs(clear_):
                         if len(run_) < 2:
                             continue
+                        if mat in ("bank", "rock") and self.flavour(int(k[run_][len(run_) // 2])).get("cut_slope_banks"):
+                            # open moor: the bank is the hillside cut back for the road (config/scenery_style.yaml); a
+                            # rock cutting is the same slope with the rock showing at its foot (2023 film, 53.64 km)
+                            self._cut_slope(lay, k[run_], sg, (self.half[k] + back)[run_] + 0.3, min(h, 3.2), surface, P,
+                                            fence=tfc[sub[0]] == "1" and self.c.get("fence_on_banks", True),
+                                            rock=mat == "rock")
+                            continue
                         dd = d[run_]
                         for p0 in range(0, len(dd) - 1, 100):
                             self._wall(lay, dd[p0:p0 + 101], h, w, mat, surface, P)
@@ -2314,6 +2484,14 @@ class Scenery:
                                 kk = k[run_][p0:p0 + 101]
                                 ob = o[run_][p0:p0 + 101] + w * (0.25 if mat == "bank" else 0.0)
                                 df = np.c_[self.pe[kk] + sg * self.le[kk] * ob, self.pn[kk] + sg * self.ln[kk] * ob]
+                                if len(df) >= 2 and tfc[sub[0]] == "h":
+                                    self._wall(lay, df, 0.9, 0.7, "hedge", surface, P, kind="Hedges", base=h * 0.95)
+                                    self.stats["survey_hedge_on_wall_m"] = self.stats.get("survey_hedge_on_wall_m", 0) + int(len(df) * every * step)
+                                    continue
+                                if len(df) >= 2 and tfc[sub[0]] == "t":
+                                    self._wall(lay, df, 0.45, 0.08, "fence", surface, P, base=h * 0.95)
+                                    self.stats["survey_rail_on_wall_m"] = self.stats.get("survey_rail_on_wall_m", 0) + int(len(df) * every * step)
+                                    continue
                                 if len(df) >= 2:
                                     self._wall(lay, df, 1.1, 0.06, "fence_wire", surface, P, base=h * (0.8 if mat == "bank" else 0.95))
                                     self.stats["survey_fence_on_top_m"] = self.stats.get("survey_fence_on_top_m", 0) + \
