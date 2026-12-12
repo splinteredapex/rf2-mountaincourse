@@ -874,6 +874,10 @@ class Scenery:
             pass
         from landmarks import Landmarks
         self.landmarks = Landmarks(self, surface)
+        # every build checks the film survey's junction and building rows against this build's map side and stops if
+        # a kilometre is more than survey_alignment.fail_m out (pipeline/survey_alignment.py, docs/film-survey.md)
+        import survey_alignment
+        survey_alignment.build_hook(self, out)
         # buildings as the films show them: looks for the mapped ones, and the ones the map lacks (film_buildings.py)
         import film_buildings
         n_map = len(self.buildings)
