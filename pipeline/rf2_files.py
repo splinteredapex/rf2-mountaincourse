@@ -5,7 +5,9 @@ against the limits of the game's GMT format.
 
 Reads build/<section>/*.obj and build_info.yaml. Writes build/<section>/rf2/<Venue>/<Venue>_<Layout>/:
     <Venue>_<Layout>.scn   every mesh as an Instance, with collision / drivable / timing flags
-    <Venue>_<Layout>.gdb   name, length, position on Earth, session times
+    <Venue>_<Layout>.gdb   name, length, place and date (the sun), session rules, track limits
+    <Venue>_<Layout>.wet   rubber on the road per session and the default weather
+The .gdb and .wet settings are in config/track.yaml.
 and build/<section>/objects.csv (every mesh: file, triangles, flags), which the Windows stage reads.
 
 STATUS: not yet loaded in the game. The file layouts follow those written by a working open-source
@@ -17,16 +19,17 @@ rFactor 2 axes: x = east, y = up, z = north here (left-handed). The Blender expo
 vertex (x, y, z) as (x, z, y), so importing our OBJ with Blender's defaults lands it the right way round.
 """
 from __future__ import annotations
-import csv, re, sys
+import csv, os, re, sys
 from pathlib import Path
 import yaml
 
 MAX_TRIS = 20000          # a GMT indexes vertices with 16 bits; the exporter crashes past about 21,800 triangles
 MAX_NAME = 31             # SCN instance names
 
-DRIVABLE = ("RaceSurface", "PitLane", "VergeL", "VergeR", "Terrain", "SideRoads")
-SOLID = ("Buildings", "Walls", "Hedges", "RaceDay")
+DRIVABLE = ("RaceSurface", "PitLane", "VergeL", "VergeR", "Terrain", "SideRoads", "RoadPaint", "Water")   # Water: rivers bog the car down (surfaces.yaml)
+SOLID = ("Buildings", "Walls", "Hedges", "RaceDay", "Bridges", "Poles")
 GATES = ("xfinish", "xsector1", "xsector2", "xpitin", "xpitout")
+LIGHTS = ("StartLight", "PITLIGHTIN", "PITLIGHTOUT")     # found by the game by instance name
 
 SCN_HEADER = """CUBEASF
 // {title}
@@ -62,14 +65,7 @@ View=mainview
 
 GroupMethod=Dynamic
 MaxShadowRange=(500.00)
-AmbientColor=(100, 100, 100)
-ReflectPlane=(0.000, 1.000, 0.000, 0.000)
-FogMode=LINEAR FogIn=(50.00) FogOut=(5000.00) FogDensity=(0.00015) FogColor=(205, 215, 235)
-
-Light=Direct00
-{{
- Type=Directional Color=(255, 255, 255) Dir=(0.250, -0.950, 0.180)
-}}
+{lighting}ReflectPlane=(0.000, -1.000, 0.000, 1.0)
 
 ReflectionMapper=STATIC01
 {{
@@ -89,40 +85,134 @@ ReflectionMapper=REFMAP0
   TrackingIns=True
 }}
 
-"""
-
-GDB = """{layout}
+// The global irradiance probe: the ambient light source, required on every track (Studio 397; every
+// stock scene has one). Missing up to v15 (review-v15, finding 7).
+IRRADIANCE_PROBE=IRRAD_GLOBAL
 {{
-  Filter Properties = StockV8 Historic Modern rFRS TMOD
-  Attrition = 30
-  Max Vehicles = {max_vehicles}
-  TrackName = {track_name}
-  EventName = {track_name}
-  VenueName = {venue_name}
-  Location = Isle of Man
-  Length = {km:.3f} KM / {mi:.2f} Miles
-  TrackType = Road Course
-  TerrainDataFile = ..\\{venue}.tdf
-  HeadlightsRequired = false
-  FormationAndStart = 0
-  GarageDepth = 3.5
-  PitlaneBoundary = 1
-  NumStartingLights = 2
-  RaceLaps = 3
-
-  TestDayStart = 12:00
-  Practice1Start = 12:00
-  Practice2Start = 12:00
-  Practice3Start = 12:00
-  QualifyStart = 12:00
-  WarmupStart = 12:00
-  RaceStart = 12:00
-
-  Latitude = {lat:.3f}
-  Longitude = {lon:.3f}
-  Altitude = {alt:.0f}
+  INFLUENCE_RANGE = (0.0)
+  PROBE_POSITION = ({cx:.2f}, {cy:.2f}, {cz:.2f})
 }}
+
 """
+
+# scene_lighting "fixed" (up to v14): our own sun, ambient and fog on top of the game's. Stock tracks
+# (LochDrummond) define none of them: the game's sky and weather light the scene. Run 14: with ours the
+# whole scene was overexposed and yellow-green ("green tarmac"). Default "game" writes nothing.
+FIXED_LIGHTING = """AmbientColor=(100, 100, 100)
+FogMode=LINEAR FogIn=(50.00) FogOut=(5000.00) FogDensity=(0.00015) FogColor=(205, 215, 235)
+
+Light=Direct00
+{
+ Type=Directional Color=(255, 255, 255) Dir=(0.250, -0.950, 0.180)
+}
+
+"""
+
+
+def _hm(text: str) -> int:
+    h, m = str(text).split(":")
+    return int(h) * 60 + int(m)
+
+
+def gdb_text(layout, venue, cfg, track, info):
+    """The track database: name, place and date (which set the sun), session rules, track limits.
+    Settings come from config/track.yaml; see docs/track-settings.md for what each one does."""
+    rf2 = cfg.get("rf2", {})
+    loc, ses, lim, pits = (track.get(k, {}) for k in ("location", "session", "limits", "pits"))
+    wx = track.get("weather", {})
+    km = info["length_m"] / 1000.0
+    name = rf2.get("track_name", cfg["course"]["name"])
+    start = lambda k, d="12:00": wx.get(k, {}).get("start", d)          # noqa: E731
+    L = [layout, "{",
+         "  Filter Properties = StockV8 Historic Modern rFRS TMOD",
+         f"  Attrition = {ses.get('attrition', 30)}",
+         f"  Max Vehicles = {ses.get('max_vehicles', rf2.get('max_vehicles', 32))}",
+         f"  TrackName = {name}", f"  EventName = {name}",
+         f"  VenueName = {rf2.get('venue_name', cfg['course']['name'])}",
+         f"  Location = {loc.get('place', 'Isle of Man')}",
+         f"  Length = {km:.3f} KM / {km * 0.621371:.2f} Miles",
+         "  TrackType = Road Course",
+         f"  TerrainDataFile = ..\\{venue}.tdf",
+         f"  HeadlightsRequired = {str(bool(ses.get('headlights_required', False))).lower()}",
+         "",
+         "  // start and pits",
+         f"  FormationAndStart = {ses.get('formation_and_start', 0)}",
+         f"  NumStartingLights = {ses.get('starting_lights', 2)}",
+         f"  RaceLaps = {ses.get('race_laps', 3)}",
+         f"  GarageDepth = {pits.get('garage_depth_m', 3.5)}",
+         "  PitlaneBoundary = 1",
+         f"  RacePitKPH = {pits.get('speed_limit_kph', 60)}",
+         f"  NormalPitKPH = {pits.get('speed_limit_kph', 60)}",
+         "",
+         "  // session start times (local)",
+         f"  TestDayStart = {start('practice')}",
+         f"  Practice1Start = {start('practice')}", f"  Practice2Start = {start('practice')}",
+         f"  Practice3Start = {start('practice')}", f"  QualifyStart = {start('qualifying')}",
+         f"  WarmupStart = {start('race')}", f"  RaceStart = {start('race')}",
+         "",
+         "  // place and date: these set where the sun is",
+         f"  Latitude = {info['origin_lat']:.3f}", f"  Longitude = {info['origin_lon']:.3f}",
+         f"  Altitude = {(info['height_min_asl_m'] + info['height_max_asl_m']) / 2:.0f}",
+         f"  RaceDate = {loc.get('race_date', 'June 6, 2026')}",
+         f"  TimezoneRelativeGMT = {float(loc.get('timezone_gmt_h', 0.0)):.1f}"]
+    if loc.get("dst_range"):
+        L.append("  DSTRange=(%s)" % ", ".join(str(v) for v in loc["dst_range"]))
+    if track.get("sky"):
+        L += ["", "  // air and haze"] + [f"  {k}={float(v):g}" for k, v in track["sky"].items()]
+    if lim:
+        pe_, nl = lim.get("pit_exit_limits", {}), lim.get("next_lap_thresh", {})
+        L += ["", "  // track limits: loose, the walls are the limit",
+              f"  CutLeavingScalar = {lim.get('cut_leaving_scalar', 0.5)}",
+              f"  CutJoiningScalar = {lim.get('cut_joining_scalar', 0.0)}",
+              f"  CutNextLapThreshPractice = {float(nl.get('practice', 3.0)):.1f}",
+              f"  CutNextLapThreshQualifying = {float(nl.get('qualifying', 3.0)):.1f}",
+              f"  CutNextLapThreshRace = {float(nl.get('race', 50000.0)):.1f}",
+              f"  CutPitlaneLimits = {pe_.get('all', 1)}",
+              f"  CutPitlaneLimitsPractice = {pe_.get('practice', 1)}",
+              f"  CutPitlaneLimitsQualifying = {pe_.get('qualifying', 1)}",
+              f"  CutPitlaneLimitsPrivate = {pe_.get('private', 1)}",
+              f"  CutPitlaneLimitsRace = {pe_.get('race', 1)}"]
+    extra = track.get("gdb_extra") or {}
+    if extra:
+        L += ["", "  // gdb_extra"] + [f"  {k} = {v}" for k, v in extra.items()]
+    L += [f"", f"  SettingsFolder = {layout}", f"  SettingsCopy = {layout}.svm", f"  SettingsAI = {layout}.svm", "}", ""]
+    return "\n".join(L)
+
+
+def wet_text(track):
+    """The weather file: rubber on the road at the start of each session (a preset that ships with the
+    game) and the default scripted weather, five slots per session."""
+    rr = track.get("real_road", {}).get("presets", {})
+    wx = track.get("weather", {})
+    d = {"sky": 1, "rain_change": 0, "rain_density": 0, "temperature_c": 15, "humidity": 50, "wind_kph": 5,
+         "wind_dir_deg": 0, **wx.get("defaults", {})}
+    slot = int(wx.get("slot_minutes", 30))
+    def pre(k):
+        """`natural` = no preset: the road starts as the game makes it. Any other name is a preset file
+        <name>.rrbin, which must be in the layout folder (the game looks nowhere else): save one from a
+        ModDev session on this track and ship it. Values are quoted, as in the stock tracks."""
+        v = str(rr.get(k, "natural"))
+        return '"natural"' if v.lower() == "natural" else f'"preset:{v[:-6] if v.lower().endswith(".rrbin") else v}.rrbin"'
+    L = ["//[[gMa1.002f (c)2016    ]] [[            ]]", "[Weather Info]", "abstractnodes=1",
+         f"RealRoadTD={pre('test_day')}"]
+    L += [f"RealRoadP{i}={pre('practice')}" for i in range(1, 5)]
+    L += [f"RealRoadQ{i}={pre('qualifying')}" for i in range(1, 5)]
+    L += [f"RealRoadWU={pre('warmup')}"]
+    L += [f"RealRoadR{i}={pre('race')}" for i in range(1, 5)]
+    for head, key in (("Practice Info", "practice"), ("Qualifying Info", "qualifying"), ("Race Info", "race")):
+        s_ = wx.get(key, {})
+        t0 = _hm(s_.get("start", "12:00"))
+        L += ["", f"[{head}]"]
+
+        def val(name, i):
+            v = s_.get(name, d[name])
+            return v[min(i, len(v) - 1)] if isinstance(v, list) else v
+        for i in range(5):
+            L += [f"StartTime=({t0 + i * slot})", f"Duration=({slot})", f"Sky=({val('sky', i)})",
+                  f"RainChange=({val('rain_change', i)})", f"RainDensity=({val('rain_density', i)})",
+                  f"Temperature=({val('temperature_c', i)})", f"Humidity=({val('humidity', i)})",
+                  f"WindSpeed=({val('wind_kph', i)})", f"WindDirection=({val('wind_dir_deg', i)})"]
+    return "\n".join(L) + "\n"
 
 
 def scan(folder: Path):
@@ -133,20 +223,151 @@ def scan(folder: Path):
         with f.open() as fh:
             for line in fh:
                 c = line[0]
-                if c == "o":
-                    cur = {"name": line.split()[1], "file": f.name, "material": "", "triangles": 0}
+                if c == "v" and line[1] == " " and cur is not None:
+                    q = line.split()
+                    x, y, z = float(q[1]), float(q[2]), float(q[3])
+                    b = cur["_box"]
+                    b[0], b[1], b[2] = min(b[0], x), min(b[1], y), min(b[2], z)
+                    b[3], b[4], b[5] = max(b[3], x), max(b[4], y), max(b[5], z)
+                    if cur["_pts"] is not None:
+                        cur["_pts"].append((x, -z))
+                elif c == "o":
+                    cur = {"name": line.split()[1], "file": f.name, "material": "", "triangles": 0,
+                           "_box": [1e12, 1e12, 1e12, -1e12, -1e12, -1e12]}
+                    cur["_pts"] = [] if cur["name"].split("_")[0] in SOLID else None   # for the reach test
                     rows.append(cur)
                 elif c == "u" and cur is not None:
                     cur["material"] = line.split()[1]
                 elif c == "f" and cur is not None:
                     cur["triangles"] += line.count(" ") - 2
+    for r in rows:                      # centre (east, north) and radius of each object, for draw distances
+        b = r.pop("_box")
+        if b[0] > b[3]:
+            b = [0.0] * 6
+        r["east"], r["north"] = round((b[0] + b[3]) / 2, 1), round(-(b[2] + b[5]) / 2, 1)
+        r["radius_m"] = round(0.5 * ((b[3] - b[0]) ** 2 + (b[4] - b[1]) ** 2 + (b[5] - b[2]) ** 2) ** 0.5, 1)
     return rows
+
+
+# How far each kind of object is drawn, in metres from the car to the nearest part of the object
+# (the .scn LODOut is this plus the object's radius). Ground is always drawn. `performance.draw_m`
+# in config/track.yaml overrides any of these.
+DRAW_M = {"RoadPaint": 350, "RoadAge": 250, "Furniture": 400, "Signs": 300, "Shrubs": 450, "TreesNear": 350, "Rail": 600, "RaceDay": 700,
+          "Water": 1200, "Hedges": 900, "Walls": 1000, "SideRoads": 1000, "Markings": 350, "Roofs": 2000,
+          "Buildings": 2000, "Bridges": 2000, "Trees": 2200,
+          "TreeShadow": 500}
+DRAW_DEFAULT_M = 1500
+
+
+# Track detail setting (game menu: Low / Medium / High / Full) at which each kind first appears.
+# Written as VisGroups in the .scn, in the stock tracks' pattern (compared on the gaming PC, run 11):
+# 32 = always, 36 = left out at Low, 34 = High and Full only, 33 = Full only. Which level each bit
+# cuts in at is inferred from the stock objects, not yet seen in the game. Only kinds the car cannot
+# touch are listed, so the detail setting never changes what the car hits.
+DETAIL = {"TreesNear": "full", "Shrubs": "high", "Rail": "high", "Furniture": "medium", "Water": "medium"}
+VIS = {"low": 32, "medium": 36, "high": 34, "full": 33}
+LEVELS = ("low", "medium", "high", "full")
+
+
+def shadow_flags(entry, kind=None):
+    """performance.shadows entry -> the MeshFile line's shadow words, as stock writes them.
+    An entry is `solid` / `texture` / `none`, or {cast: solid|texture|none, groups: n}: groups add up 1 Low, 2 Medium,
+    4 High, 8 Max, the shadow settings at which it casts (15 = all, 14 = Medium up, 12 = High up, 8 = Max).
+    Kind `shadow` (tree hulls) is a ShadowObject: casts and is never drawn, as stock's tunnel_shadow."""
+    if not entry:
+        return ""
+    if isinstance(entry, str):
+        entry = {"cast": entry}
+    if str(entry.get("cast", "solid")).lower() == "none":       # a frame-rate step can switch a kind off
+        return ""
+    cast = {"solid": "Solid", "texture": "Texture"}[str(entry.get("cast", "solid")).lower()]
+    word = "ShadowObject" if kind == "shadow" else "ShadowCaster"
+    g = entry.get("groups")
+    return f" {word}=(Static, {cast})" + (f" ShadowGroups=({int(g)})" if g else "")
+
+
+def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, budget: dict, every_m=250.0):
+    """What the game has to draw from each point of the lap with these draw distances, for a view
+    180 degrees wide (three screens): triangles and objects (one draw call each, more with shadows)
+    whose nearest part is in range and not behind the car. Worst point of each 5 km, by kind, at
+    Full detail, plus the worst point of the lap at each detail setting."""
+    import numpy as np
+    with (out / "centreline.csv").open() as f:
+        cl = np.array([(float(r["station_m"]), float(r["x_east"]), float(r["y_north"]), float(r["heading_deg"]))
+                       for r in csv.DictReader(f)])
+    step = max(1, int(every_m / max(cl[1, 0] - cl[0, 0], 1e-6)))
+    pts = cl[::step]
+    te, tn = np.gradient(cl[:, 1])[::step], np.gradient(cl[:, 2])[::step]
+    nr = np.hypot(te, tn)
+    te, tn = te / nr, tn / nr
+    kinds = sorted({r["name"].split("_")[0] for r in rows if r["kind"] not in ("gate", "light", "coll", "shadow")})
+    tri = np.zeros((len(pts), len(kinds)))
+    obj = np.zeros((len(pts), len(kinds)))
+    for r in rows:
+        if r["kind"] in ("gate", "light", "coll", "shadow"):   # never drawn (shadow hulls only cast)
+            continue
+        kd = r["name"].split("_")[0]
+        de, dn = r["east"] - pts[:, 1], r["north"] - pts[:, 2]
+        ground = r["kind"] == "ground" or kd in ("VergeL", "VergeR", "Terrain")   # always drawn, collidable or not
+        lim = 13000.0 if ground else float(draw_m.get(kd, default_m))
+        if ground and kd != "Terrain":
+            lim = 4000.0                                  # beyond this the road and verges are hidden by the land
+        seen = (np.hypot(de, dn) - r["radius_m"] <= lim) & (de * te + dn * tn > -r["radius_m"])
+        tri[seen, kinds.index(kd)] += r["triangles"]
+        obj[seen, kinds.index(kd)] += 1
+    lines = ["from_km,to_km,worst_station_m,triangles,objects,average_triangles," + ",".join(kinds)]
+    for a in np.arange(0, cl[-1, 0], 5000.0):
+        sel = np.where((pts[:, 0] >= a) & (pts[:, 0] < a + 5000.0))[0]
+        if not len(sel):
+            continue
+        s_ = tri[sel].sum(axis=1)
+        w = sel[int(np.argmax(s_))]
+        lines.append(f"{a / 1000:.0f},{min(a + 5000, cl[-1, 0]) / 1000:.1f},{pts[w, 0]:.0f},{int(s_.max())},{int(obj[w].sum())},"
+                     f"{int(s_.mean())}," + ",".join(str(int(v)) for v in tri[w]))
+    lines.append("")
+    lines.append("detail,worst_station_m,triangles,objects,budget_triangles,budget_objects,within_budget")
+    summary = {}
+    for lv in LEVELS:
+        on = np.array([LEVELS.index(detail.get(k, "low")) <= LEVELS.index(lv) for k in kinds])
+        t_, o_ = tri[:, on].sum(axis=1), obj[:, on].sum(axis=1)
+        w = int(np.argmax(t_))
+        ok = t_.max() <= budget["triangles"] and o_.max() <= budget["objects"]
+        summary[lv] = (int(pts[w, 0]), int(t_.max()), int(o_.max()), bool(ok))
+        lines.append(f"{lv},{pts[w, 0]:.0f},{int(t_.max())},{int(o_.max())},{budget['triangles']},{budget['objects']},{'yes' if ok else 'NO'}")
+    (out / "draw_budget.csv").write_text("\n".join(lines) + "\n")
+    return summary
+
+
+def reach(rows, out: Path):
+    """For every solid object: metres from the road edge to its nearest vertex (near_edge_m). An
+    object wholly beyond collision.solid_reach_m cannot be hit, so it gets no collision."""
+    import numpy as np
+    from scipy.spatial import cKDTree
+    with (out / "centreline.csv").open() as f:
+        cl = np.array([(float(r["x_east"]), float(r["y_north"]), float(r["width_m"])) for r in csv.DictReader(f)][::3])
+    tree = cKDTree(cl[:, :2])
+    for r in rows:
+        pts = r.pop("_pts", None)
+        r["near_edge_m"] = ""
+        if pts:
+            d, i = tree.query(np.array(pts))
+            r["near_edge_m"] = round(float((d - cl[i, 2] / 2).min()), 1)
 
 
 def flags(name: str):
     kind = name.split("_")[0]
+    if kind.startswith("CollVerge"):        # collision meshes (build_track.py, collision.py): never drawn
+        return "coll", True, True
+    if kind == "CollSolid":
+        return "coll", True, False
+    if kind == "CollGround":                # far terrain band (collision.py): the car can land on it
+        return "coll", True, True
+    if kind == "TreeShadow":                # tree shadow hulls (scenery.py _tree_hull): cast, never drawn
+        return "shadow", False, False
     if name in GATES:
         return "gate", True, False
+    if name in LIGHTS:
+        return "light", False, False
     if kind in DRIVABLE:
         return "ground", True, True
     if kind in SOLID:
@@ -157,6 +378,7 @@ def flags(name: str):
 def main(section="lap", config=None):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from project import read
+    import numpy as np
     cfg, root, work = read(config)
     out = work / "build" / section
     info = yaml.safe_load((out / "build_info.yaml").read_text())
@@ -167,10 +389,33 @@ def main(section="lap", config=None):
     if not rows:
         sys.exit(f"no OBJ files in {out}: run build_track.py {section} first")
 
+    # Collision: only what the car can reach (Run 11: the game's collision cache was 199 MB against
+    # 8 MB for a stock track, because 3.3 M triangles were collidable).
+    track_path = root / "config/track.yaml"
+    track = yaml.safe_load(track_path.read_text()) if track_path.exists() else {}
+    col = {"terrain": False, "solid_reach_m": 12.0, **(track.get("collision") or {})}
+    paint = bool((track.get("markings") or {}).get("collide", False))
+    reach(rows, out)
+    # Separate collision meshes (collision.mesh): the drawn verge of a chunk that has a CollVerge mesh,
+    # and the drawn solids listed by collision.py, are then only drawn.
+    coll_chunks = {r["name"].split("_")[1] for r in rows if r["name"].startswith("CollVerge")}
+    lst = out / "collision_replaced.csv"
+    replaced = set(lst.read_text().split()[1:]) if lst.exists() and any(r["name"].startswith("CollSolid") for r in rows) else set()
+    if not (track.get("mist") or {}).get("draw", True):       # hill fog left out of the game files
+        rows = [r for r in rows if not r["name"].startswith("Mist")]
     problems = []
     seen = set()
     for r in rows:
         r["kind"], r["collide"], r["drivable"] = flags(r["name"])
+        k0 = r["name"].split("_")[0]
+        if (k0 == "Terrain" and not col["terrain"]) or (k0 == "RoadPaint" and not paint):
+            r["kind"], r["collide"], r["drivable"] = "scenery_ground", False, False
+        elif r["kind"] == "solid" and r["near_edge_m"] != "" and r["near_edge_m"] > float(col["solid_reach_m"]):
+            r["kind"], r["collide"] = "visual", False
+        if k0 in ("VergeL", "VergeR") and r["name"].split("_")[1] in coll_chunks:
+            r["kind"], r["collide"], r["drivable"] = "scenery_ground", False, False
+        elif r["name"] in replaced:
+            r["kind"], r["collide"] = "visual", False
         if r["triangles"] > MAX_TRIS:
             problems.append(f"{r['name']}: {r['triangles']} triangles (limit {MAX_TRIS}); the Windows stage must split it")
         if len(r["name"]) > MAX_NAME:
@@ -178,40 +423,100 @@ def main(section="lap", config=None):
         if r["name"].lower() in seen:
             problems.append(f"{r['name']}: duplicate object name")
         seen.add(r["name"].lower())
+    # every material the car can touch needs a surface in config/surfaces.yaml, or it has no grip in the game
+    surf_path = root / "config/surfaces.yaml"
+    if surf_path.exists():
+        known = {m for s_ in yaml.safe_load(surf_path.read_text())["surfaces"].values() for m in s_["materials"]}
+        loose = sorted({r["material"] for r in rows if r["collide"] and r["material"] not in known})
+        problems += [f"material {m}: no surface in config/surfaces.yaml" for m in loose]
     missing = [g for g in ("xfinish", "xsector1", "xsector2") if g not in {r["name"] for r in rows}]
     problems += [f"missing timing gate {g}" for g in missing]
+    if info.get("closed_lap") and "StartLight" not in {r["name"] for r in rows}:
+        problems.append("missing StartLight object: a race will not start without it")
 
     with (out / "objects.csv").open("w", newline="") as f:
-        wr = csv.DictWriter(f, fieldnames=["name", "file", "kind", "material", "triangles", "collide", "drivable"])
+        wr = csv.DictWriter(f, fieldnames=["name", "file", "kind", "material", "triangles", "collide", "drivable", "near_edge_m",
+                                           "east", "north", "radius_m"])
         wr.writeheader()
         wr.writerows(rows)
 
-    # start line in game axes (x east, y up, z north), for the static reflection probe
+    # the global probe and static reflection mapper (track.yaml probe): an open stretch, not the dressed start
+    # (review-v16a 8); game axes x east, y up, z north
+    pcfg = track.get("probe") or {}
     with (out / "centreline.csv").open() as f:
-        first = next(csv.DictReader(f))
+        rows_c = list(csv.DictReader(f))
+    ps = float(pcfg.get("station_m", 0.0))
+    first = min(rows_c, key=lambda r_: abs(float(r_["station_m"]) - ps))
+    probe_up = float(pcfg.get("above_m", 5.0))
     lay_dir = out / "rf2" / venue / layout
     lay_dir.mkdir(parents=True, exist_ok=True)
-    lines = [SCN_HEADER.format(title=cfg["course"]["name"], venue=venue, layout=layout,
-                               cx=float(first["x_east"]), cy=float(first["z_up"]) + 5.0, cz=float(first["y_north"]))]
-    lod = rf2.get("scenery_lod_out_m", 1500.0)
+    lighting = FIXED_LIGHTING if track.get("scene_lighting", "game") == "fixed" else ""
+    # A fog line of our own with the game's lighting (config/track.yaml scene_fog; docs/far-view.md): a test of whether
+    # the game still honours the scene's fog keys. Off by default: stock scenes write none.
+    fog = track.get("scene_fog") or {}
+    if fog.get("enabled") and not lighting:
+        lighting = ("FogMode=%s FogIn=(%.2f) FogOut=(%.2f) FogDensity=(%.6f) FogColor=(%d, %d, %d)\n\n" % (
+            fog.get("mode", "EXP"), float(fog.get("in_m", 50.0)), float(fog.get("out_m", 13000.0)),
+            float(fog.get("density", 0.00014)), *[int(v) for v in fog.get("colour", [196, 213, 237])]))
+    lines = [SCN_HEADER.format(title=cfg["course"]["name"], venue=venue, layout=layout, lighting=lighting,
+                               cx=float(first["x_east"]), cy=float(first["z_up"]) + probe_up, cz=float(first["y_north"]))]
+    perf = track.get("performance") or {}
+    # Frame-rate steps for the TT rig (config/perf_profiles.yaml), applied on top when PERF_STEP=N is set, so a cut can
+    # be tried in minutes with windows/layout_only.py (layout files only, no mesh export)
+    step_n = int(os.environ.get("PERF_STEP", "0") or 0)
+    prof_path = root / "config/perf_profiles.yaml"
+    if step_n and prof_path.exists():
+        import copy
+        perf = copy.deepcopy(perf)
+        for st_ in (yaml.safe_load(prof_path.read_text()) or {}).get("steps", [])[:step_n]:
+            for key, val in (st_.get("set") or {}).items():
+                perf.setdefault(key, {}).update(val)
+            print(f"performance step: {st_.get('name')}")
+    draw_m = {**DRAW_M, **(perf.get("draw_m") or {})}
+    detail = {**DETAIL, **(perf.get("detail") or {})}
+    shadows = perf.get("shadows") or {}
+    budget ={"triangles": 1500000, "objects": 1200, **(perf.get("budget") or {})}
+    lod = float(perf.get("default_m", rf2.get("scenery_lod_out_m", DRAW_DEFAULT_M)))
+    if "tree_near_lod_out_m" in rf2 and "TreesNear" not in (perf.get("draw_m") or {}):
+        draw_m["TreesNear"] = rf2["tree_near_lod_out_m"]
     for r in rows:
         n, gmt = r["name"], r["name"] + ".gmt"
         coll, hat = str(r["collide"]), str(r["drivable"])
         if r["kind"] == "gate":
-            lines.append(f"Instance={n}\n{{\n  Render=False Change=False VisGroups=(32)\n"
-                         f"  MeshFile={gmt} CollTarget=True HATTarget=False\n  Response=VEHICLE,TIMING\n}}\n")
-        elif r["kind"] == "ground":
+            # as stock (LochDrummond_Long.scn): pit gates respond PITSTOP, the finish and sectors TIMING;
+            # no Change/VisGroups on gates. Up to v14 all five were TIMING (review-v14 5.1 C: likely
+            # the "Speeding In Pitlane" on the open road)
+            resp = "PITSTOP" if n in ("xpitin", "xpitout") else "TIMING"
+            lines.append(f"Instance={n}\n{{\n  Render=False\n"
+                         f"  MeshFile={gmt} CollTarget=True HATTarget=False\n  Response=VEHICLE,{resp}\n}}\n")
+        elif r["kind"] == "coll":
+            lines.append(f"Instance={n}\n{{\n  Render=False\n  MeshFile={gmt} CollTarget=True HATTarget={hat}\n}}\n")
+        elif r["kind"] == "light":
+            lines.append(f"Instance={n}\n{{\n  MeshFile={gmt} CollTarget=False HATTarget=False\n}}\n")
+        elif r["kind"] == "scenery_ground" and r["name"].startswith("RoadPaint"):
+            lod_ = float(draw_m.get("RoadPaint", lod)) + float(r["radius_m"])
+            lines.append(f"Instance={n}\n{{\n  VisGroups=(32)\n  MeshFile={gmt} CollTarget=False HATTarget=False "
+                         f"LODIn=(0.0) LODOut=({lod_:.1f})\n}}\n")
+        elif r["kind"] in ("ground", "scenery_ground"):
             lines.append(f"Instance={n}\n{{\n  MeshFile={gmt} CollTarget={coll} HATTarget={hat}\n}}\n")
         else:
-            lines.append(f"Instance={n}\n{{\n  MeshFile={gmt} CollTarget={coll} HATTarget={hat} "
-                         f"LODIn=(0.0) LODOut=({lod:.1f})\n}}\n")
+            lod_ = float(draw_m.get(n.split("_")[0], lod)) + float(r["radius_m"])
+            vis = VIS[detail.get(n.split("_")[0], "low")] if r["kind"] == "visual" else 0
+            vis = f"  VisGroups=({vis})\n" if vis else ""       # collidable objects carry none, as the stock walls
+            sh = shadow_flags(shadows.get(n.split("_")[0]), r["kind"])   # performance.shadows in config/track.yaml
+            lines.append(f"Instance={n}\n{{\n{vis}  MeshFile={gmt} CollTarget={coll} HATTarget={hat}{sh} "
+                         f"LODIn=(0.0) LODOut=({lod_:.1f})\n}}\n")
     (lay_dir / f"{layout}.scn").write_text("\n".join(lines), newline="\r\n")
-    km = info["length_m"] / 1000.0
-    (lay_dir / f"{layout}.gdb").write_text(GDB.format(
-        layout=layout, venue=venue, track_name=rf2.get("track_name", cfg["course"]["name"]),
-        venue_name=rf2.get("venue_name", cfg["course"]["name"]), km=km, mi=km * 0.621371,
-        max_vehicles=rf2.get("max_vehicles", 32), lat=info["origin_lat"], lon=info["origin_lon"],
-        alt=info["origin_height_asl_m"]), newline="\r\n")
+    for lv, (s_w, t_w, o_w, ok) in draw_budget(rows, out, draw_m, lod, detail, budget).items():
+        print(f"draw budget, {lv:6s} detail: worst point {s_w:6d} m, {t_w:9,} triangles, {o_w:5,} objects in a 180 degree view"
+              + ("" if ok else "   OVER BUDGET"))
+    xyz = np.array([[float(r_["x_east"]), float(r_["y_north"]), float(r_["z_up"])] for r_ in rows_c])
+    len3d = float(np.linalg.norm(np.diff(xyz, axis=0), axis=1).sum())   # 3D, as the game and the .aiw (review-v16f 4)
+    (lay_dir / f"{layout}.gdb").write_text(gdb_text(layout, venue, cfg, track, dict(info, length_m=len3d)), newline="\r\n")
+    (lay_dir / f"{layout}.wet").write_text(wet_text(track), newline="\r\n")
+    presets = {str(v) for v in (track.get("real_road", {}).get("presets") or {}).values() if str(v).lower() != "natural"}
+    if presets:
+        print(f"note: Real Road presets {sorted(presets)} need <name>.rrbin files in the layout folder on Windows")
 
     tris = sum(r["triangles"] for r in rows)
     by = {}
@@ -219,9 +524,12 @@ def main(section="lap", config=None):
         k = re.sub(r"_.*", "", r["name"])
         by[k] = by.get(k, 0) + r["triangles"]
     print(f"{len(rows)} meshes, {tris:,} triangles")
+    ctris = sum(r["triangles"] for r in rows if r["collide"])
+    print(f"collision: {ctris:,} triangles in {sum(1 for r in rows if r['collide'])} objects; expected collision cache "
+          f"(.cbash) about {ctris * 199 / 3290313:.0f} MB (v11: 3,290,313 triangles made 199 MB)")
     for k, v in sorted(by.items(), key=lambda kv: -kv[1]):
         print(f"  {k:<14}{v:>10,}")
-    print(f"wrote {lay_dir.relative_to(work)}/{layout}.scn and .gdb, and objects.csv")
+    print(f"wrote {lay_dir.relative_to(work)}/{layout}.scn, .gdb and .wet, and objects.csv")
     if problems:
         print(f"{len(problems)} problems:")
         for p_ in problems[:20]:

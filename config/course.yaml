@@ -31,12 +31,36 @@ route:
 elevation:
   dem_smooth_px: 1.0           # blur of the 30 m elevation grid, in cells
   profile_smooth_m: 100        # heavy, because the open data includes treetops and roofs
+  dem_order: 3                 # cubic reading of the elevation grid: hills curve instead of creasing on the 30 m cells (v14)
   ground_opening_px: 3         # strip trees and roofs narrower than ~90 m from the surface model
   max_bank_slope: 0.5          # ground beside the road rises or falls at most 1 in 2
   use_drive_profile: true      # use data/road_profile.csv (logged drives) where it exists
   min_passes: 1                # ignore stretches driven fewer times than this
   drive_fade_m: 200            # distance over which the road rejoins open data beyond the drives
   drive_smooth_m: 8            # smoothing of the logged profile (closed lap); rides and phone logs are noisy below this
+  use_road_events: true        # bumps, crests, compressions and jumps from data/road_events.csv (film commentary)
+  # v16r (Chris, v16q: "the road gets very lightly bumpy from Glen Helen onwards"). The road mesh is no rougher there
+  # (vertical g at road speed, RMS per km: 0.20 before 14 km, 0.16 after; heights at 3-12 m wavelengths 2.2 against
+  # 2.4 mm). What starts at Laurel Bank (13.8 km) is the bumpy road surface: physics-only roughness (BumpAmp 12 mm
+  # every 4 m, config/surfaces.yaml) laid over every bumpy_section row, the severity-1 ones from the 2008 circuit
+  # guide ("rippled", "bike moves around") as hard as Ginger Hall to Ramsey (severity 3, both films). Rows milder
+  # than this now keep the plain surface: the first bumpy stretch is the 13th Milestone approach (21.3 km), then
+  # Ginger Hall to Ramsey, May Hill, Waterworks, Whitegates and Creg to Cronk-ny-Mona. 1 = as before.
+  bumpy_surface_min_severity: 2
+  # Run 11: bumps felt like speed bumps. Each event is now shaped by speed: no sharper than its peak_g
+  # (vertical acceleration in g at the car's speed there; per row in the data files, else by kind:
+  # bump 0.5, crest 0.7, jump 1.15, compression 0.8, dip 0.7). build/<section>/road_events_built.csv
+  # lists what each event became.
+  event_g_scale: 1.0           # THE knob to tune by feel: 0.7 = every bump, crest and jump 30 % gentler, 1.3 = sharper
+  event_max_stretch: 3.0       # an event too sharp for its speed is first lengthened, up to this many times; then lowered
+  event_smooth_m: 0.0          # extra smoothing of all events together (metres); 0 = none
+  event_scale_short: 1.0       # scale of logged heights for features shorter than event_long_m
+  event_scale_long: 1.0        # and for longer ones
+  event_long_m: 20
+  event_check_profile: true    # long events: add only the height the logged rides do not already show
+  max_vertical_g: 1.0          # ceiling on the road profile away from events (v * v * curvature, in g); smoothed where over.
+                               # Inside an event the ceiling is that event's own peak_g plus 10 %
+  limit_smooth_m: 6.0          # how wide that smoothing is
   drive_ground_fade_m: 250     # sideways distance over which the ground takes the same correction as the road
 
 road:
@@ -49,7 +73,40 @@ road:
     unclassified: 5.5
     residential: 5.5
     service: 5.0
+  # 11 Dec (Chris: "reconfig the road width based on the majority"): where two or more onboard films agree
+  # (docs/film-2016-higgins.md, docs/film-2023-2017.md; scale of each film 6-20 %, so estimated). Measured rows
+  # in data/road_width.csv still blend on top. Elsewhere the class width (7.3 m trunk) stays.
+  width_sections:
+    - [60300, 450, 8.5, "Glencrutchery Road, Grandstand to Bray Hill top: 2016 film 8.1-8.4 m, 2023 film 11-12 m (may include pit-side tarmac)"]
+    - [9000, 22500, 6.7, "Greeba to Kirk Michael, open A3: 2023 film median 0.6 m under 7.3; 2016 film 6.3-6.8 m"]
+    - [41000, 56800, 6.6, "Mountain, Ramsey to below the Creg: 2016 film median 6.5 m, 2023 film about 6.7 m of tarmac"]
+    # v16r (Chris, v16q: Quarterbridge and Braddan look completely unrealistic; the capture review: "one narrow lane"
+    # where the film has four). Lane counts SEEN in the 2023 film; widths ESTIMATED at about 3.3 m a lane, spread
+    # evenly about the mapped centre line, which does not move.
+    - [1870, 1935, 10.0, "Quarterbridge approach: three lanes (2023 film f_0054)"]
+    - [1935, 2010, 13.0, "Quarterbridge, both mini-roundabouts: four lanes (f_0057, f_0058)"]
+    - [2010, 2110, 10.0, "Quarterbridge exit: three lanes (f_0060, f_0061)"]
+    - [2610, 2800, 11.5, "Braddan Bridge: three to four lanes (f_0078 to f_0081)"]
   width_blend_m: 60
+  # Kinks in the traced line (heading turns sharply over about 10 m inside a gentle bend), smoothed (Chris, 11 Dec):
+  # [map station, sigma_m, half_m]. Found by the 5 m against 25 m radius check; Kerrowmoar is the clearest (31 m
+  # radius inside a 71 m bend, where the 2016 car is flat at 109+ mph, docs/film-2016-higgins.md).
+  smooth_kinks:
+    - [9313, 12, 60]
+    - [20910, 12, 60]
+    - [27494, 10, 50]       # Ballaugh Bridge approach: may be partly real, so a lighter touch
+    - [33029, 15, 70]       # Kerrowmoar
+    - [38569, 12, 60]
+    - [51769, 12, 60]       # the kink before Windy Corner
+    # v16r bend eases (Chris, 11 Dec: "within the road edges, without moving the road paint"; docs/flow-check.md 3).
+    # Each bend's map nodes zig-zag (radius 63-270 m node to node inside one sweep); the 2023 film shows gentle
+    # sweeps and the 2016 record car takes them 15-40 mph faster than our AI. Line moves 0.9-2.2 m sideways,
+    # the lap is 2.4 m shorter (stations shift at most 2.4 m).
+    - [3868, 22, 80]        # Braddan Bridge to Union Mills, the sweep at lap 3,870 (centre radius 110 -> 176 m)
+    - [4060, 15, 60]        # Union Mills, the bend by the Railway Inn (76 -> 96 m; walls close, so a light touch)
+    - [4160, 15, 65]        # Union Mills bridge (109 -> 133 m; parapets, light touch)
+    - [41962, 20, 75]       # after the Gooseneck, lap 41,955 (69 -> 129 m; open moor, grass verges)
+    - [57830, 15, 60]       # Hillberry: the 3 m node kink at map 57,811 (107 -> 137 m)
   max_width_sd_m: 0.5          # ignore measured widths (data/road_width.csv) less certain than this
   width_average_m: 120         # measured widths are averaged with neighbours within about this distance
   width_fade_m: 300            # a measured width eases back to the class width over this distance
@@ -60,14 +117,22 @@ road:
   crossfall: 0.025             # 2.5 % fall from the crown to each edge
   centreline_tolerance_m: 0.5  # how far the smoothed line may move from the map polyline
   chunk_m: 250                 # road is split into objects of this length for culling
-  uv_tile_m: 4.0
 
 corridor:                      # ground strip either side of the road, blended into the terrain
   offsets_m: [0.05, 0.5, 2, 5, 9, 14, 22, 32]   # distances beyond the road edge; 0.05 = kerb face
   blend_m: 10                  # distance over which road height blends to terrain height
-  coarse_from_m: 5             # beyond this the strip is meshed every coarse_rows stations (fewer triangles)
+  coarse_from_m: 0.5           # beyond this the strip is meshed every coarse_rows stations (v12: 0.5, was 5; a third fewer verge triangles to draw and collide)
   coarse_rows: 5
   verge_drop_m: 0.0
+  # v16r (Chris, v16q: the drop off the road edge is unrealistic in places): the ground keeps within 0.3 m of the
+  # road's own plane for this far beyond the edge, and only then may rise or fall at elevation.max_bank_slope.
+  # Estimated: the films show a verge, kerb or wall foot at road level nearly everywhere (2023 film at Glen Helen,
+  # 14.4-15.7 km: wall and hedge feet level with the tarmac on both sides); the 30 m elevation grid cannot place
+  # a bank to the metre, so it is not allowed to start one at the tarmac's edge.
+  shoulder_m: 2.0
+  # Ground shading: verges and terrain share normals across chunks and materials (pipeline/normals.py); two faces
+  # that differ by more than this stay a hard edge (a kerb face, a wall-like cutting).
+  smooth_crease_deg: 50
 
 drives:                        # fusing logged runs into a road profile (pipeline/fuse_drives.py)
   station_step_m: 2.0
@@ -89,16 +154,67 @@ drives:                        # fusing logged runs into a road profile (pipelin
 far_terrain:
   grid_m: 30
   near_grid_m: 10              # finer ground within near_m of the road
-  near_m: 200
+  near_m: 250                  # v14: was 200; 400 doubled the terrain in the worst view (722k triangles), the cubic DEM does the rest
   margin_m: 600
   max_distance_m: 1500         # full lap only: no terrain further than this from the road (horizon comes later)
   split_m: 1000                # full lap only: terrain is cut into objects of this length of road
   sink_m: 0.5
-  uv_tile_m: 20.0
+  flat_tol_m: 0.3              # v16c: fine cells whose ground is this flat are drawn at grid_m (terrain was 40 % of the worst view)
+  always_fine_m: 60            # ... but never within this of the road
+
+horizon:                       # the middle and far distance (pipeline/horizon.py), none of it collidable
+  enabled: true
+  cell_m: 150                  # island terrain beyond far_terrain.max_distance_m, from the elevation model
+  tile_m: 10000
+  extent_m: 45000              # half-size of the sea sheet and of the area searched for land
+  sink_m: 6                    # the island mesh sits this far under the near terrain where they overlap
+  moor_above_m: 230            # unmapped ground above this height is drawn as moorland, below as fields (estimate)
+  far_woods_m: 2500            # woodland canopy (canopy-height data) from where single trees stop out to here
+  woods_cell_m: 18
+  far_hedges_m: 700            # field hedges and tree lines (canopy-height data) out to here
+  hedge_cell_m: 7.5
+  # v16r (Chris, v16q: "why can I see the sea coming down Bray Hill?"). Measured on the built v16q OBJs, eye 0.9 m,
+  # stations 0-850 every 50 m, 110 degrees each side: the sea is in view on 35 of 3,757 sight lines (166 with
+  # buildings alone), all between 80 and 100 degrees left at 150, 550 and 600 m: over the town's roofs to the
+  # sea 3 km and more away. The canopy-height data has 6 to 9 m trees across those lines 120 to 160 m from the
+  # road; v16q drew none of them (single trees stop at 75 m, where scenery.max_trees cuts them; tree lines were
+  # drawn 7 m high at most; garden and park clumps not at all). All three are now drawn from the same data:
+  far_copses: true             # clumps of trees too wide for a hedge, too thin for a wood (5 m and taller), in the FarHedges objects
+  copse_max_m: 20
+  far_treeline_max_m: 12       # a tree line is drawn at its own height up to this (was 7)
+  # v16s, the far view (docs/far-view.md; pipeline/farland.py lists every knob and its default).
+  soft_treeline: true          # far woods and hedge lines: crown strips on every edge and across the canopy, sloped flanks (false: the v16r blocks)
+  canopy_rgb: [60, 80, 46]     # far foliage near the road; it pales towards far_land.haze_rgb with distance
+  far_land:
+    enabled: true              # one colour map per 4.2 km tile: field parcels (mapped) in their Sentinel-2 colours, bank and hedge lines, woods, roofs, roads
+    px_near: 2048              # map size for tiles within near_m of the course (2 m a texel); 1024 beyond, 512 past far_m. 31 + 16 + 8 tiles, about 190 MB
+    haze_rgb: [138, 156, 174]  # the horizon colour at our ground level (2023 film: 180, 202, 226 against grass at 117; ours 88). ESTIMATED
+    haze_length_m: 7000        # mix = 1 - exp(-(distance from the course - haze_from_m) / this): the film's land is half-way to the horizon colour by 5 km
+    haze_from_m: 1200
+    haze_strength: 1.0         # lower it if the game's own haze (track.yaml sky, scene_fog) turns out to add to this
+    sea_rgb: [64, 100, 132]    # 2023 film: 113, 168, 217 at the Verandah, darker and bluer than the sky above it; scaled to our ground level. ESTIMATED
+  far_buildings_m: 2500        # mapped buildings beyond the roadside ones, as plain pitched-roof houses, out to here
+  building_tile_m: 1000
+
+mist:                          # hill fog sitting on the tops (pipeline/horizon.py); drawn, not weather: it does not cut visibility on the road
+  enabled: true
+  base_m: 470                  # cloud base, metres above sea level. The road tops out at 422 m. Estimate: a common hill-fog day
+  fade_m: 70                   # height over which the fog thickens from nothing
+  layers: 5                    # see-through shells stacked off the ground; more = denser and heavier to draw
+  lift_m: 6
+  layer_gap_m: 12
+  cell_m: 100
+  clear_road_m: 150            # no fog sheet nearer the road than this, so the car never passes through one
 
 materials:                     # preview colours only; real materials are set in Blender / ModDev
   road_asphalt:  [0.25, 0.25, 0.27]
   road_pitlane:  [0.35, 0.35, 0.37]
+  tarmac_bumpy:    [0.27, 0.26, 0.26]
+  tarmac_highgrip: [0.33, 0.30, 0.28]
+  tarmac_shaded:   [0.21, 0.22, 0.23]
+  tarmac_bshade:   [0.23, 0.23, 0.23]
+  tarmac_worn:     [0.22, 0.22, 0.23]
+  tarmac_rubbered: [0.23, 0.23, 0.23]   # braking zones (pipeline/road_age.py)
   grass_verge:   [0.25, 0.45, 0.20]
   grass_terrain: [0.22, 0.38, 0.18]
   gate:          [0.90, 0.10, 0.10]
@@ -107,14 +223,57 @@ output:
   sector_km: 5                 # full lap is written as one OBJ pair per sector of this length
 
 scenery:                       # automatic layer from OpenStreetMap / Overture (see pipeline/scenery.py)
+  # Shading (12 Dec, Chris: "the polygonal nature of the rendering"): curved surfaces carry smooth normals in the OBJs
+  # (pipeline/normals.py: banks, cut slopes, hedges, trunks, dome crowns; leaf and shrub cards lit as a volume; the
+  # ground via corridor.smooth_crease_deg). false = no normals written, every scenery face faceted as before.
+  smooth_normals: true
+  card_round: 0.45             # leaf and shrub cards: how far each face's normal turns toward "out of the clump and up" (0 = flat boards)
+  # The open Mountain (look pass, 12 Dec; docs/scenery.md "The Mountain as open moor"). moor_look: false = as before.
+  moor_look: true
+  moor_bank_above_m: 230       # cut slopes above this height are drawn in the moor's ground material (as horizon.moor_above_m)
+  cut_slope_merge: true        # the Mountain's cut slopes as continuous strips (false: one piece per film run, with end walls)
+  # heather and moor-grass clumps beside the Mountain road: bands [from m, to m beyond the road edge, m2 of ground per clump]
+  moor_cover: {draw: true, bands: [[2.2, 8.0, 5.0], [8.0, 20.0, 14.0], [20.0, 38.0, 40.0]]}
+  keep_road_clear: {margin_m: 0.3, height_m: 4.2}   # nothing may stand on the road: faces further inside the road edge than margin_m and lower than height_m are left out (build/lap/carriageway_cleared.csv)
   reach_m: 400
+  # Buildings from the film rows: accuracy sectors 1 and 3 each wrote one (12 Dec merge). pipeline/film_buildings.py
+  # (sector 3) styles first and is the only one that adds the buildings the map lacks; Scenery._film_style (sector 1)
+  # styles what it did not reach. Both adding drew each film-only house twice.
+  film_buildings_missing: false
+  # Manx house types (pipeline/house_types.py, 12 Dec): near-rectangular houses within reach_m of the road edge are drawn
+  # as a semi, terrace, cottage, bungalow, detached, villa, farmhouse, shop or pub (type from the film row, else the rule);
+  # within near_m windows and doors are set back in the wall and the small parts (kind HouseTrim, drawn to 250 m) are added.
+  # false = every building as its extruded footprint, as before.
+  house_types: {enabled: true, reach_m: 60, near_m: 28, min_fill: 0.6}
+  # Every build checks the film survey against this build's junction mouths and mapped footprints, per film and
+  # kilometre (pipeline/survey_alignment.py, docs/film-survey.md; build/<section>/survey_alignment.csv). A kilometre
+  # whose median offset over three rows or more is above fail_m stops the build (strict: false only logs it).
+  survey_alignment: {fail_m: 40, reach_m: 150, strict: true}
+  # How far each side road is modelled beyond its mouth, carried on through the map's next pieces (the map splits a
+  # road at every junction, so the first piece alone stopped 20-40 m in: 111 of 382 under 30 m in v16i; Chris 11 Dec).
+  # Estimated: far enough that the road is seen to go somewhere from the course and in replays.
+  side_road_m_by_class: {trunk: 300, primary: 300, secondary: 250, tertiary: 200, unclassified: 150, residential: 150,
+                         living_street: 100, service: 60, track: 80, unknown: 60}
   max_trees: 40000
+  # Neighbouring 250 m chunks merged into one object per kind and material (v16b): the worst 180-degree view
+  # had 1,306 objects against the 1,200 budget, 362 of them buildings and roofs (review-v15 item 7).
+  chunk_merge: {BldBack: 4, Roofs: 2, Buildings: 2, Walls: 2, HouseTrim: 2}   # Walls: 2 from v16k (review-v16j: 1,167 of 1,200 objects at 2 km, 54 of them Walls)
+  fences_removed:              # mapped fences gone by 2025, [from_m, to_m, why]
+    - [43066, 46165, "Mountain Mile (Guthrie's to the Mountain Box): fencing removed 2023, verge marker posts instead (review-v15 4.1 item 5)"]
+  fences_removed_within_m: 1.5 # ... only near the road (set-back 0-1 m): the set-back post-and-wire stands (both films log it 3-5 m back on the right; Chris 11 Dec: put it back). 1.5 (was 2.5, review-v16p): a 2023 row with set-back "2" at 43.2-43.5 km R removed a fence the frame shows 3-4 m out
+  tree_shadow_m: 60            # invisible shadow hulls for trees this close to the centreline (TreeShadow, v16a); 0 = none
 
 sections:
   lap:                         # the whole course as one closed loop, start line at the Grandstand
     closed: true
-    finish_m: 0
-    pit: {side: right, start_m: -220, length_m: 460, width_m: 9.0, taper_m: 40}
+    # Timing line 150 m before station 0 (Chris, 11 Dec, "per the 2025 film"): the 2025 onboard has the Grandstand
+    # 30-90 m after the launch (ours is centred 96 m before station 0); the 2016 lap timer starts at our 60,600-60,650.
+    # Stations stay as they were; the gates, start lights, grid and waypoint 0 follow the line.
+    finish_m: -150
+    # Pit lane: on the left, in front of the Grandstand (map: Grandstand building and the fence between road
+    # and pit lane are both on the left; film: stone wall in front of the grandstand, left). The strip is
+    # sized to fit between the road and the mapped walls behind it.
+    pit: {side: left, start_m: -220, length_m: 310, width_m: 14.0, taper_m: 40}   # 14 (was 9; 11.5 in v16h but the mesh snapped it to 9): must be a corridor.offsets_m column; garage row inside it (review-v16h 4.1)
   pilot:                       # Union Mills to Crosby (starts just after Braddan Bridge)
     start_km: 2.80
     end_km: 7.80

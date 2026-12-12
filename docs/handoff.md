@@ -1,0 +1,383 @@
+# Handoff between the cloud build and the Windows test
+
+## 12 Dec: read this first
+
+**Build**: **v16r** installed in ModDev 12 Dec, 08:30: Chris's v16q lap fixed (Ramsey footbridge wall, verge drop,
+bumpy surface, give-ways in the mouths, Quarterbridge/Braddan, crowd behind edges, race barriers from the films, lamp
+heads, footbridge banners, look pass with leaf-scan foliage and photo stone, iconic places from the 2023 film).
+What changed and what to check: `build/lap/CHANGES.md` (= `out/logs/CHANGES_v16r.md`). Backup `out/backup/build_lap_v16r`.
+Before/after renders: `out/renders/demo/*_compare.jpg`. Review: `docs/reviews/review-v16r.md` (Fable, in progress).
+Known regressions (renders): Glen Helen turf banks flat and dark; Ballacraine grey (film: white); Grandstand right-side
+boards gone; tan block at Quarterbridge. **Drive v16r** for the in-game checks in CHANGES (colour, vertex colour on
+rendered houses, road wear overlay, frame rate at Glen Helen and Lezayre), and Ramsey to the finish (not captured yet).
+
+**Accuracy pass (for v16s)**: `tools/accuracy_check.py` measures the film survey against the built meshes per 10 m
+station and side. Four Fable agents, one per sector, render every 200 m beside the film frame, score 0-3 and remodel
+from the films (worktrees; report by 13:00). Found so far: survey stations 45-85 m off at Sulby, Ginger Hall-Kerrowmoar
+and Lezayre Road (corrected, `data/survey_station_fixes.csv`); film buildings now restyle the mapped ones.
+
+## 11 Dec (superseded) (Chris on the gaming PC from 19:30; no game run since 10 Dec 21:35)
+
+**Build**: **v16q** installed in ModDev 11 Dec, about 21:00: v16p plus the road paint from the continuous paint
+survey and the fix for the v16p crash (flag_anim_p2 frame names; v16p cannot be driven). Worst view 1.21 M triangles,
+1,155 objects. What changed: `build/lap/CHANGES.md` (v16q, v16p sections). Backups: `out/backup/build_lap_v16p`,
+`out/backup/build_lap_v16q`. **Drive v16q.**
+
+**v16r (committed, not built)**: 200 survey rows with shifted columns repaired; fences removed only within 1.5 m (the
+Mountain fence at 43.2-43.5 km R stays). Next: sod banks, crowds on banks (below), review-v16p plan.
+
+**Known in v16p, fix in v16q** (seen in `tools/render_offline.py` stills, 11 Dec): at "bank" viewing spots (Glen
+Helen, likely Rhencullen and Ballaugh) people stand at ground level about 2 m back, behind the 1.8 m film bank at the
+kerb, so the crowd is hidden; on the real course they stand on top of the bank. Sod banks also read as mossy stone.
+
+**v16o checks** (review-v16m plan 1): cold and warm load time; fps at 2 km, Glen Helen, Ballaugh, Ramsey (Medium and
+Max shadows); people at Bray Hill and Quarterbridge from 30 to 60 degrees; a marshal as you pass; the Grandstand
+crowd; a road sign and a logo tee read the right way (not mirrored); the Grandstand from the grid (does it look low?); the Bungalow car park from behind; flags waving (trace free of
+`flag_anim` errors); hit a Mountain fence at 47.3 km L (gives way); a tree (solid). The verge at 15.5 km still
+has a cliff in v16o (fixed in v16p).
+
+**Test list for Chris** (run `TestBed.exe`, drive, quit from the menu; one item per drive is best):
+1. **Race start and timing first** (the line moved): AI leave the grid, the lap and sector times appear (sector 1
+   ends near Glen Helen, 15.5 km after the line). Grid, lights and the timekeepers' box should sit just before
+   the Grandstand.
+2. **Road colour**: at the start line, is the road grey and normally bright (not green, not about three times too
+   bright, not wet or dusty all over)? All tarmacs are now neutral-cool.
+   **A/B, sRGB albedo** (review-v16a 2.1 a; every road albedo is marked sRGB): after the first drive, quit, run
+   `python windows/ab_albedo.py plain` (flips all seven road albedos to the unmarked header in ModDev, same blocks),
+   drive again. Which road looks right? `python windows/ab_albedo.py srgb` puts the mark back. No difference = the
+   game ignores the mark.
+   **If the road is black, pink or chalky all over** (the whole road is on the new shader, unseen): quit, run
+   `python windows/ab_albedo.py oldshader` and reload (estimated: the old-shader maps are still installed, so the
+   old road should return); `... pbr` puts the new shader back.
+3. **Measure**: load time (pass: warm scene load under 20 s, printed by the test bed), fps at Quarterbridge, Glen Helen, Ramsey, shadows Medium and Max. Pass mark: about 160 fps here for 120 on the TT rig (RTX 3080, 5800X3D, three 1080p projectors at 120 Hz; estimated).
+   **If fps at 2 km is under about 160**: quit, `python windows/layout_only.py --step 1`, drive again; then `--step 2`,
+   3, 4 (they add up; each acts at every setting: 1 roof shadows off, 2 trees to 1.5 km, 3 far buildings and woods
+   nearer, 4 small things' shadows off). About a minute each, no rebuild. Write the setting beside each fps figure.
+   Note the first step that passes; `--step 0` puts the build's settings back.
+4. **Feel**: Kerrowmoar (33.0 km) and the run to Windy Corner: no kinks; wider Glencrutchery Road, narrower Mountain.
+5. **One AI pit stop** in a short **race** (not practice or qualifying with 31 or 32 cars: in v16h the garage row is
+   on grass and the last two spots touch a wall; fixed in the next build) (review-v16e): the AI enter and leave the pits without a penalty.
+6. Tree shade at Glen Helen, Lezayre, Ballaugh; trace free of "AIW DEV- reseting Waypoints for grid and pit".
+
+**Decided by Chris (11 Dec)**: start line moved (2025 film), widths by majority of films, kinks smoothed; bales to
+sheeted barriers and boards; 16 new painted kerbs.
+
+**Log** (newest last):
+- 10 Dec 21:35 race start fixed (stock-sized timing gates), seen with Chris.
+- v16a built and installed; review `docs/reviews/review-v16a.md` (Fable). Its two v16b bugs fixed in v16c.
+- Heights: ICESat-2, all 47 passes: Copernicus 1.3 m low near the coast, right on the hills; no correction.
+- 11 Dec: five films fetched to `work/` (never committed) and logged by Fable: `docs/film-2025-harrison.md`
+  (done), `docs/film-2023-2017.md`, `docs/film-2016-higgins.md`, `docs/film-2026-explained.md` (running).
+  Chris: aim for a modern look the films agree on, not strictly 2025.
+- In code for **v16d** (after v16c): boards orange-red with navy bands (film); Mountain Mile keeps its set-back
+  fences, gains verge marker posts; bales become blue-sheeted barriers and slow-corner bales plain coloured
+  boards (Chris approved); 16 new painted kerbs (approved; the red-white one at Douglas Road Corner draws
+  black-white until markings.py has a red kerb); LED screen opposite the Grandstand; flatter terrain coarse.
+- In code for **v16e**: sRGB albedo, AI crest cap 0.85 (straight crests 150 mph, lap estimate 19:11.6), Creg-ny-Baa
+  scaffold stand, black-wrapped round bales (Gooseneck, Sulby Bridge, Mountain Box), mile boards from the line.
+- 11 Dec: Chris decided start line, widths, kinks. v16d built (lap 60,792.5 m, timing line 60,642.5; worst view
+  1.07 M triangles, 1,139 objects; textures 214 MB). Red-white kerbs now drawn red. Next build: mile boards count
+  from the timing line (d80edfc).
+
+## History: Windows session, 8 Dec 2026 (superseded by the section above; kept for the record)
+
+- Current build: **v15.1** in ModDev (layout files and road textures on v14 meshes; `docs/windows-findings.md`, "v15").
+  **v16a** built, not installed: first PBR material (`road_asphalt`), ShadowGroups, tree shadow hulls
+  (findings "v16a"). Then v16b: 2025 dressing, heights from free data, PBR on the rest.
+- **Race start FIXED 10 Dec**: the timing gates were too small for the game to see a car cross (findings, "Lap distance 0"). AI now leave the grid; a timed lap is still to be seen.
+- Race start (Run 14 in `docs/windows-findings.md`): stock control starts; ours reaches green but no AI
+  moves (retired at 30 s); grid is right on screen but the game measures it at -2..0 m. `v5_like` variant
+  ruled out six `.aiw` settings. Next: the ideas at the end of Run 14 (GRID/ALTGRID/TELEPORT sections).
+  Batch runner: `variants.sh` idea in Run 14; `race_test.py` closes Steam, retries drive, forces quit.
+- Realism: game-against-film loop agreed. Next session: start `capture_lap.ps1 -Name run14` and
+  `rf2_state.py`, Chris drives (HDR off), then `lap_sheets.py --capture out/capture/run14_*`.
+  First target: the green road (textures are grey, so shading or material).
+- **Test bed in one click: `TestBed.exe`** (repo root; source `windows/testbed.py`, rebuild line in
+  `windows/testbed_launcher.py`): HDR off, Steam closed, capture + lap logger, ModDev; after the drive HDR
+  back on and film-against-game sheets in `out/sheets`.
+- TT rig (11 Dec, owner): RTX 3080, Ryzen 7 5800X3D, three 1080p projectors at 120 Hz (5760 x 1080) (`docs/performance.md`). 3080 taken as 10 GB (Chris, 11 Dec).
+- Read `docs/knowledge.md` before modelling.
+
+## History: cloud handover (final), 8 Dec 2026
+
+The cloud sessions have stopped. The Windows session owns the whole project from here, including the
+Python pipeline. This section is the cloud's last word; older sections below are history.
+
+- Branch: `grip-and-events` holds everything. Baseline build: `full-lap-v13.zip` (project files,
+  `full-lap-v13/`; private content inside, so not a GitHub release).
+- Private inputs: `handover-private.zip` (project files, `handover/`), with a README that says where
+  each file goes. A rebuild needs it.
+- Knowledge that was only in chats is now in `docs/cloud-knowledge.md` (decisions, sources and
+  their rules, method facts, what failed, what is estimated).
+
+### v13 baseline numbers
+
+| | v13 | v12 |
+| --- | --- | --- |
+| Meshes / triangles | 12,728 / 6.72 M | 9,855 / 5.94 M |
+| Textures | 243 files, 197 MB (budget 256) | 225, 186 MB |
+| Collision triangles, predicted `.cbash` | 1.03 M, 62 MB | 2.04 M, 123 MB |
+| Worst 180-degree view, Full | 1.08 M triangles, 1,281 objects at 2.0 km | reported 685,000 / 1,075 |
+| AI lap (predicted) | 19:16 | 19:16 |
+
+The v12 worst-view figure left the far terrain out by mistake (it is always drawn); counted the same
+way v12 was about 1.0 M and 1,200. v13 is 7 % over the 1,200-object guide at Quarterbridge. v12
+measured 234 fps median on the test PC, so the guide is cautious; if the rigs are short, turn down
+`density_scale` in `config/crowds.yaml` first. `full-lap-v13.zip` is 305 MB; `CHANGES.md` inside
+lists what is new.
+
+Nothing in v13 beyond v12 has been seen in the game. v12 as driven (Run 12 interim): loads with AI,
+234 fps median on the triple screens.
+
+### What each merged thread added, and what to check in the game
+
+| Thread (branch) | Added | Docs | Check in the game |
+| --- | --- | --- | --- |
+| Build (`claude/v13-collision-mist`) | v12: AI-hang fix, reflection alpha, bumps by speed, collision reach, junctions (383), far distance. v13: separate collision meshes (`CollVerge*`, `CollSolid*`), hill fog (`Mist_*`), pit-box waypoints back, `clear_carriageway` guard | `performance.md`, `scenery.md` (junctions, far distance, hill fog), `track-settings.md` | Car drives on verges and is stopped by walls with `collision.mesh: true` (never tested: `Render=False` + `CollTarget/HATTarget`); `.cbash` size and load time; fog exports see-through (`export_gmt.py blend()` is a guess: read its `TEX mist:` line); nothing see-through or black from the reflection alpha; seam at 1.2 to 1.5 km; far clip |
+| Scenery and landmarks (`-nnpj57`) | Building styles, 41 landmarks, dressing (poles, wires, lamps, gates, garden walls, marshal posts, TV towers), near woodland; v13: 12 landmarks corrected from the photo set, painted names, Halfway House | `scenery.md` ("Landmarks checked against photos", "Notes for the next owner"), `dressing.md` | Lettering legible and not flickering; Creg gables; Quarterbridge tower end; Run 12 list: hedges as flat boxes, untextured blocks in verges, plain buildings |
+| Textures (`-17g1k8`) | Materials and shaders, anti-tiling, leaf-card trees, bark, 22 species, hoardings and adverts placement; v13: road age (covers, gullies, patches, seals, braking rubber, `tarmac_rubbered`) | `textures.md`, `road-age.md` | Flicker between road layers at 50 to 150 m; rubber reads as rubber; covers flush; Run 12: orange-red trunks, stone too large, moorland like gravel, repeated centre-line crack |
+| Signs (`-dm14xi`) | 639 signs, 233 own-drawn faces, Manx names | `signs.md` | Faces not mirrored, cut-outs clean, none in the road (Run 12 found two: 23,550 and 38,300 m; the guard now removes them) |
+| Crowds (`-356h4n`) | 38,300 people, parked vehicles, campsites, sheep at 89 published viewing spots | `crowds.md` | Cut-out cards clean (no black boxes), tinted vehicles not black, fps at Creg, Ballaugh, Bungalow; knob `density_scale` |
+| Sound (`-00dxwy`) | Reverb per waypoint, seven ambient loops, 245 emitters | `sound.md` (five checks) | Compare with a stock track first |
+| Pace notes and circuit guide (`-0it1mq`) | Corners, events, surfaces from published notes and the 2008 guide | `pace-notes.md` | Bumps verdict (`event_g_scale`); Sartfell rise at 17.5 km |
+| Video reference (`-sl47no`) | Film placement tools, roadside log, markings, corner names | `video-reference.md` | Nothing new in the game: its data has been in the build since v11. Its "proposals awaiting Chris's OK" (the road-car film rows) were approved by Chris on 8 Dec and are in the build |
+| Data sources (`-labtda`), photo sources (`-d1x9pq`) | Source registers, `import_gpx.py`, `fetch_photos.py` | `data-sources.md`, `photo-sources.md` | Nothing |
+
+### Older branches and pull requests
+
+Fully contained in `grip-and-events` (nothing unique left): `pilot-pipeline` (PR 1), `logger` and
+`claude/project-thread-vuc4fa` (PR 2), `p3` (PR 3 as first pushed), `full-lap` (PR 6), `windows-stage`
+(PR 7), `pr9` and `-0it1mq` (PR 9), `-nnpj57` (PRs 10, 12), `-dm14xi`, `-00dxwy`, `-356h4n`, `-17g1k8`,
+`claude/v13-collision-mist`, and, merged at this handover, `-sl47no` with `p4` (PR 4), `-labtda`
+with `p5` (PR 5), `-d1x9pq` (PR 11). PR 8 is `grip-and-events` itself.
+
+Still holding something unique:
+- `claude/project-thread-4v5x8c` (PR 3): one commit, "skip side roads that run alongside the
+  course". Not merged: the code it patched was rewritten by the v12 junction work. If a slip road
+  is drawn beside the course, that rule is the idea to port into `Scenery.junctions`.
+- `claude/project-thread-d1x9pq`: `.github/workflows/photo-index.yml` only. Left off this branch on
+  purpose, because it starts a two-hour Actions run on push. `pipeline/fetch_photos.py` runs fine
+  on the PC instead.
+
+No pull request was merged by the cloud. GitHub shows a PR as merged when its branch is contained in
+its base, which is how PRs 9 to 12 read.
+
+### Rebuild `build/lap` from a clean checkout
+
+Needs Python 3.12 or 3.13 and `handover-private.zip` unpacked over the checkout (its README). Cloud
+versions: numpy 2.5, scipy 1.18, shapely 2.2 (2.1 or later is required by `collision.py`), pyproj 3.8,
+rasterio 1.5, pyarrow 26, pandas 3.0, pillow 13, matplotlib 3.11, PyYAML 6, cairosvg 2.9.
+
+```
+pip install -r requirements.txt cairosvg
+# 1. Open data. Skip if data/raw/ came from the private zip (it is the copy that made v13).
+python pipeline/fetch_data.py                 # Overture release 2026-11-18.0 (set in fetch_data.py), Copernicus tile; about 1 min
+python pipeline/fetch_data.py canopy          # canopy heights along the course
+# 2. Centre line. Skip unless the route changes: data/course_centreline.csv is in git.
+python pipeline/route.py
+# 3. Heights from recorded laps. Skip unless a ride or drive is added: data/road_profile.csv is in the private zip.
+#    python pipeline/import_gpx.py <file.gpx> ... ; python pipeline/fuse_drives.py     (drives.max_gap_s: 30)
+# 4. The lap. About 20 min. Runs, inside it: scenery, landmarks, street furniture, dressing, crowds,
+#    signs, adverts, road paint, road age.
+python pipeline/build_track.py lap
+python pipeline/collision.py lap              # 40 s. CollSolid_* and collision_replaced.csv
+python pipeline/horizon.py lap                # 1 min. Island, sea, far woods, hedges, houses, hill fog
+python pipeline/sound.py lap                  # reverb zones, ambient loops; must come before aiw.py
+python pipeline/rf2_files.py lap              # .scn, .gdb, .wet, objects.csv, draw_budget.csv, limit checks
+python pipeline/aiw.py lap --variants         # .aiw and build/lap/aiw_variants/
+python pipeline/hoardings.py                  # partner boards into private/hoardings; must say "logos missing: none"
+python pipeline/textures.py lap               # 2 min. Add --photo on the PC after `textures.py fetch`
+python pipeline/cameras.py lap
+python pipeline/package_files.py lap          # loading screen, thumbnail, map, credits
+python tools/film_check.py build/lap --tag vNN   # film check (12 Dec): accuracy against the films into out/film_check/history.csv, and 30 named places beside the 2023 film for the review and for Chris to rate (rate.csv); ~25 min
+git checkout -- assets/hoardings              # the build rewrites these tracked files
+```
+
+About 30 minutes in all on the cloud machine. Then, on Windows: `python windows/build_mod.py --moddev`
+(empties the GMT folder, exports, runs `pipeline/tdf.py`, installs). `ground_tint.py` (Sentinel-2
+colour) only needs re-running if the tint source changes: `data/ground_tint.csv` is in git.
+`pytest`: 18 of 21 tests pass. The 3 failures are all in `tests/test_video_reference.py`, which came in with the video-reference merge and was written against the old pilot branch (`road_half_width` is now `measured_width`; two config keys moved). The film tools themselves were not changed; the tests want updating.
+
+### Open problems
+
+1. **The race never starts** (below).
+2. **"Speeding In Pitlane" on the open road at 166 km/h** (Run 12). The pit gates are right
+   (`xpitin` at 60,616 m and `xpitout` at 50 m span only the pit strip, 3.7 to 12.7 m left of the
+   centre line). Two candidates: (a) since v6 every racing-line waypoint has `wp_pitlane=(1)`, copied
+   from a reading of the working files; the variant `wp_pitlane_0_on_racing_line.aiw` tests it.
+   (b) A Practice session starts in the pits, and there is no wall between the pit strip and the road,
+   so a car can leave the strip sideways without crossing `xpitout` and stay "in the pit lane" for
+   ever. Test: leave through the exit gate and see if the penalty still comes.
+3. **Pit boxes:** v13 writes self-looped box waypoints (`box_stubs="self"`), the variant that
+   cleared the warning in Run 12 in a Practice session. Not yet seen: an AI car actually pitting.
+4. **Things on the road** (Run 12): `clear_carriageway` in `pipeline/scenery.py` now removes every
+   face more than 0.3 m inside the road edge and under 4.2 m (`scenery.keep_road_clear`), and lists
+   what it removed in `build/lap/carriageway_cleared.csv`. That is a guard: the sources still want
+   fixing (barriers at Governor's Bridge 59,830 to 59,860 m come from the other leg of the dip;
+   shrubs inside Ramsey Hairpin). It also trims the 254 leaf cards that hung over the road.
+5. **Bumps "built at 0 m"** (Bottom of Bray Hill, Glen Duff): by design. The recorded heights
+   already hold that dip or crest (`seen_in_rides_m` is larger than the event), so nothing is added.
+6. **Realism list from the Run 12 stills**, none of it done: hedges as 3 to 4 m flat boxes (wanted:
+   sod or stone banks with a planted, uneven top), untextured pale blocks in verges, plain buildings,
+   untapered and orange-red trunks, stone texture too large, gravel-looking moorland, yellow
+   railings, a repeated dark centre-line crack.
+7. **Collision cache and load time:** never measured for v12 or v13. v13 predicts 62 MB.
+   If still slow, the remaining lever is a lighter collision road (486,000 triangles now).
+8. **Known wrong shapes:** Hailwood's Height about 4 m high; Glen Tramman.
+9. `wp_wpse=(1,<n>)` is still not written on the pit lane (its meaning is unknown).
+10. CC0 photo textures from the PC (`cc0_textures.zip`) were not wired in.
+
+### The race start: what we know and every hypothesis
+
+Facts (Runs 4 to 7, 12): AI drive off in Practice (no lap or sector was ever scored: review-v14 5.1). In a Race the cars sit on the grid, no light
+sequence runs, the steward logs `After plugin: yfs=0 SC=0 laps=0 ld=...` every 5 s and lines the field
+up as `lane=0` / `lane=4`, `reldist` -2 to +2 m; the driver saw "FCY, pit lane open"; at 30 s every AI
+car is retired for standing still. `StartLight` with `RDLTA`/`RDLTB` exists since Run 7 and the
+"could not find light" line is gone. Not yet repeated on v12 or v13.
+
+First, a control that has never been run: **start a Race with AI on a stock track in the same
+ModDev install**, with the same `player.JSON`. If that does not start either, the cause is the ModDev
+set-up (formation setting, rules plugin), not the track.
+
+Hypotheses, most likely first:
+
+1. **The game thinks the field is in the pit lane or under caution.** "FCY, pit lane open" and the
+   two-lane line-up are what a formation or safety-car phase does, not a standing start. Since v6
+   every racing-line waypoint carries `wp_pitlane=(1)`; Run 12's pit-lane speeding on the open road
+   points the same way. Test `wp_pitlane_0_on_racing_line.aiw` in a Race. Generator:
+   `pipeline/aiw.py`, `OPTS["main_wp_pitlane"]`.
+2. **Start type.** The `.gdb` writes `FormationAndStart = 0` and `SafetyCarAvailable = 0`
+   (`config/track.yaml`: `session.formation_and_start`, `gdb_extra`); stock files leave
+   `FormationAndStart` out. ModDev's `player.JSON` has "Formation Lap: 3" (track default). Try: remove
+   the key from the `.gdb`; force a standing start in `player.JSON`; try 4 (fast rolling). If a
+   rolling start works, the standing-start path is what is broken (lights or grid).
+3. **Start lights are found but not usable.** The log still says `Could not find glow "STARTGLOW"`.
+   We wrote it off as optional because no stock scene names it. Check how a stock `StartLight.gmt`
+   is built: material count against `NumStartingLights` (ours 2), whether the lamps need a second,
+   lit material or an animated texture (`rdlt.dds` with frames), and whether the instance needs to
+   be in a particular `VisGroups` or carry a flag. Generator: `build_track.py write_lights`,
+   `rf2_files.py` (`LIGHTS`), `windows/export_gmt.py` (flat `RDLTA.tga`).
+4. **Grid spots and the line.** Grid spot 0 is about 10 m behind the line at the end of the lap
+   distance (about 60,780 m); our first waypoint is at 0.00 m and the last at 60,790.9 m, where stock
+   files start at the lap length. The pit entry gate (60,616 m) is behind the grid and the exit gate
+   (50 m) ahead of it, so the whole grid stands between the two pit gates. If the game decides "in the
+   pits" by lap distance between those gates, the grid is in the pit lane. Test: move the pit exit
+   behind the line, or the grid further back (`config/track.yaml` `pits`, `session.grid`).
+5. **Too few pit or garage spots.** `pitspots=11` against 9 to 20 AI; stock
+   has 52. Cars without a spot may never be "ready". Test with 5 AI.
+6. **Paths.** "less than 3 paths defined in AIW" is still logged although four are written
+   (`FASTEST, LEFT, RIGHT, BLOCK`); stock has five. `lane=4` in the steward line-up may want a fifth.
+   Add a `60S_FAST`-style fifth path as a copy of the line.
+7. **`.aiw` header values that differ from every working file:** `StartingStretch`, `LaneSpacing`,
+   `autogengridf` and `autogenaltgridf` (now -1), `teleportwp`, `AIBrakingStiffness`, `BestAdjust`,
+   `MidAdjust`. The variants folder covers the first group.
+8. **Race length.** A 60.7 km lap with the default race distance could round to zero laps
+   (`laps=0` in the steward line may be laps set, not laps done). Set laps explicitly in the session.
+9. **Timing gates.** `xfinish`, `xsector1`, `xsector2` are 5 m tall quads across the road only. If
+   grid cars straddle `xfinish` (it is 1 m past the line), the start detection could trip. Gates:
+   `build_track.py gate()`.
+
+What to capture on the next Race attempt: the steward lines around `et` 0 to 45 s, whether the pit
+light and "pit lane open" message show, and the same session on a stock track.
+
+### Windows-side notes for the fog and collision
+
+- `export_gmt.py` now has a material kind `blend` (hill fog). Its `blend()` tries likely add-on
+  property names; if the log says `BLEND NOT SET`, it lists the properties to use instead. Until it
+  works: `mist.draw: false` in `config/track.yaml`, then `python pipeline/rf2_files.py lap`.
+- If the car falls through the verge or drives through walls: `collision.mesh: false` in
+  `config/track.yaml`, then `build_track.py`, `collision.py`, `rf2_files.py`. The `.scn` then matches v12.
+- 12,700 meshes: allow about 40 minutes for the export.
+
+---
+
+Last updated: 12 Dec 2026, 08:35 (Windows: v16r installed; accuracy pass running for v16s)
+Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
+
+## History: for the cloud build (v12)
+
+Details and evidence: `docs/windows-findings.md`, "Run 11", especially "In the game".
+
+Blockers: fixes pushed 8 Dec (code and config; they reach the game with the v12 zip):
+- [x] **AI hang**: `pipeline/aiw.py`. Likeliest cause: every pit-lane waypoint carried a branch
+  pointer back to the racing line (third number of `WP_PTRS`), so once v6 switched the pit lane on
+  (`wp_pitlane=(1)` everywhere, `pitlanepaths=(2,3)`) a path search could go round for ever. v12
+  writes -1 there, drops the 22 pit-box stub waypoints (the game has `[PITS]`), and writes a real
+  `[AUX]` section (two spots, `auxspots=8`, as the working files). NOT proven: it cannot be tested
+  in the cloud. `build/lap/aiw_variants/` holds 13 files that each change one thing (README.txt
+  there); `python pipeline/aiw.py lap --variants` rewrites them. Still not written: `wp_wpse=(1,<n>)`
+  on the pit lane (the meaning of the number is unknown).
+- [x] **Green road**: every colour and spec map now carries its material's `reflect` as alpha (DXT5;
+  `settings.reflect_alpha`, `reflect_default: 0` and `reflect:` per material in
+  `config/materials.yaml`). Road 0.03-0.08, water 0.5, metal 0.12, everything else 0. Texture memory
+  163 MB (was 97; budget 256). To check: nothing has turned see-through, and the road is grey. If
+  alpha is not what scales the reflection, say which stage does.
+- [x] **Bumps**: each event is shaped by the car's speed there (`peak_g` per kind or per row, new
+  columns `ramp` and `peak_g` in `data/road_events.csv` and `data/pace_events.csv`); one knob,
+  `elevation.event_g_scale` in `config/course.yaml`; ceiling `max_vertical_g` on the rest of the
+  profile. v11 peaked at 8.8 g of vertical acceleration at road speed; v12 at about 1.5 g (Ballaugh
+  Bridge). `build/lap/road_events_built.csv` lists what each event became.
+- [x] **Collision cache**: far terrain and road paint no longer collide; walls, hedges, buildings
+  and race-day kit wholly more than 12 m from the road edge do not either (`collision` in
+  `config/track.yaml`); verge mesh coarser beyond 0.5 m. Collision triangles 3.29 M -> 1.88 M,
+  expected `.cbash` about 114 MB (1.9 MB per km; road, verges and nearby walls are what is left).
+  Road paint is now visual only (`markings.collide: false`): the wet-grip difference on lines is gone.
+
+Realism: built into v12 (8 Dec). What each is and what is estimated: `CHANGES.md` in the zip.
+- [x] Far distance to the coast: `pipeline/horizon.py` (island mesh, sea, far woods, field hedges,
+  far houses, moorland above 230 m). `docs/scenery.md`, last section.
+- [x] Bark, 7 more species, woodland with depth.
+- [x] Road signs: 639, own-drawn faces (`docs/signs.md`, `build/lap/signs.csv`).
+- [x] Junctions: 383 mouths with 100 m of side road (`build/lap/junctions.csv`).
+- [x] Furniture (`docs/dressing.md`, `build/lap/dressing_items.csv`).
+- [x] Buildings: Grandstand tower and stands, footbridges, pubs. Landmark corrections from the
+  course photos and the Halfway House are for v13.
+- [ ] GitHub release `build-v12`: NOT published. The zip holds the partner boards (private), so it
+  cannot go on a public release as it is. Chris has the zip (project files, `full-lap-v12/`).
+
+v12 numbers: 9,855 meshes, 5.94 M triangles, 186 MB textures, predicted `.cbash` 123 MB, worst
+view 685,000 triangles / 1,075 objects at 2.0 km (Full), AI lap 19:16.
+
+Open for v13: `wp_wpse` on the pit lane; Hailwood's Height about 4 m high; Glen Tramman shape;
+a low-detail collision mesh if the cache is still too slow to build.
+Sound for v13 (branch `claude/project-thread-00dxwy`, `docs/sound.md`): run `python pipeline/sound.py lap`
+after the scenery and before `aiw.py`; it writes `wp_reverb` levels, 191 `AMBIENTSOUND` emitters in
+the `.cam` and seven synthesised `.wav` loops (14 MB) in the layout folder.
+
+v13, built on this branch but not yet in a zip (waits for Run 12):
+- [x] Separate collision meshes (`docs/performance.md`, last section): 1.03 M collision triangles
+  (v12: 2.04 M), predicted `.cbash` 62 MB. Road untouched. `collision.mesh: false` undoes it.
+- [x] Hill fog on the Mountain tops (`docs/scenery.md`, last section). Needs alpha blending in
+  `windows/export_gmt.py` `blend()`, which is a guess until the Windows run sees its printout.
+
+Already done by the cloud since Run 11: VisGroups in the stock pattern; credits wording.
+
+From Run 12 (interim; details in `docs/windows-findings.md`, "Run 12"):
+- [ ] **Pit boxes**: v12 loads with AI (hang cured) but warns "No pit box waypoints found";
+  `box_stubs_v5_selfloop` removes the warning. Make it the default in `pipeline/aiw.py`.
+- [ ] **"Speeding In Pitlane" on the open road** at 166 km/h: some racing-line waypoints (or the
+  pit-lane boundary) still count as pit lane.
+- [ ] **On the carriageway**: race-day kit at 59,830-59,860 m (Governor's Bridge), shrubs at
+  39,360-39,480 m, furniture at 14,300 and 60,540 m, signs at 23,550 and 38,300 m; tree cards
+  overhang the road in 254 stretches.
+- [ ] **Bumps built at 0 m**: Bottom of Bray Hill and the Glen Duff crest (`road_events_built.csv`).
+- [ ] **Realism from the lap stills**, biggest first: hedges as 3-4 m flat boxes (make them sod or
+  stone banks with an uneven planted top); untextured pale yellow or lime blocks in verges;
+  buildings as plain boxes (sills, gutters, chimneys, doors, shop fronts, variety); tree trunks
+  untapered, in even rows, many bright orange-red; stone texture too large on some walls and
+  cuttings; stretched bank textures, faceted far hills, gravel-looking moorland; yellow railings,
+  cyan kerbs (partly HDR); a repeated dark crack along the centre line.
+
+## History: for the Windows test (Run 12)
+
+- [x] Chris gives the path of `full-lap-v12.zip` and the Run 12 prompt (checks A to L, AI start
+  first). Unzip into an emptied `build/lap`; move `brand_logos` to `private/brand_logos`.
+- [x] `python pipeline/hoardings.py` before any `textures.py` run, or the boards are stale.
+- [ ] Record everything as "Run 12" in `docs/windows-findings.md` and update this file.
+
+Still to drive in Run 12: race start with AI (lights, AI lap), load times and `.cbash`, fps at the
+listed places with 20 AI, checks D to L. Recapture the stills with Windows HDR off.
+
+- [ ] Run 13: the five sound checks at the end of `docs/sound.md` (stock reference first).
+
+Waiting on Chris: Run 12 on the gaming PC.

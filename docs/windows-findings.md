@@ -43,7 +43,7 @@ python windows/build_mod.py --moddev --mas
 | Run | Result |
 | --- | --- |
 | 1 | Track in the list. Scene, `.tdf`, all meshes and the car loaded in about 60 s. A warning box listed missing car sounds (`Skip_TC_in.wav`, `Caterham_*.wav`): that is the ModDev Skip Barber car, not the track. After it was dismissed the session started, but **the cars spawned in the air and fell**. Cause and fix below (fix 4). |
-| 2 | Not run yet (axis fix). |
+| 2 | Not run (superseded by the v4 build below, which has the axis fix). |
 
 No `.scn`, `.gdb` or `.aiw` error appeared in `trace.txt`. Expected noise: `Could not find
 SnaefellMountain_Lap.svm` (no default setup; harmless), `AIW PATH LOGGING: less than 3 paths
@@ -68,6 +68,15 @@ All in `windows/`; no generated file (`.scn`, `.gdb`, `.aiw`, OBJ) was edited by
    fixes it. Checked: road vertex near the start is now (1277.8, 77.9, -8021.8), grid spot 0 is
    (1286.8, 77.9, -8017.1).
 
+5. **Meshes with more than one material (found on v5's `track_lights.obj`).** The first two
+   lights exported with only `gantry`: the lamp materials `RDLTA`/`RDLTB` were missing from the
+   GMT. Three causes, all fixed in `windows/export_gmt.py`: `me.materials.clear()` resets every
+   face to material 0, so slots are now replaced in place; the importer's own materials clashed
+   by name with the rF2 template copies (now renamed `_obj_*` first); and the exporter writes only
+   the first material of each mesh object, so a multi-material mesh is split into one child mesh
+   per material under the same empty, which still exports as one GMT. None of the 3,901 lap meshes
+   has more than one material, so they are unaffected.
+
 ## Corrections to docs/windows-toolchain.md
 
 - **Axes.** "Import with Blender's default axes ... after import Blender has x east, y north, z up"
@@ -88,21 +97,1028 @@ All in `windows/`; no generated file (`.scn`, `.gdb`, `.aiw`, OBJ) was edited by
   game exits, and the dated file is only flushed then too. `+trace=3` on the command line works,
   so `player.JSON` need not be edited.
 
-## .tdf
+## full-lap-v4 on grip-and-events (PR 8)
 
-A copy of the stock `ModDev\Locations\Joesville\Joesville_Speedway.tdf`, with our material names
-added to the `Materials=` line of stock surfaces (`SURFACES` in `windows/build_mod.py`): roads
-(`road_*`, `carpark`, `hardstanding`), painted kerb (`kerb`, `pavement`), grass (`field`, `lawn`,
-`grass_terrain`, `water`), rough grass (`woodland`, `scrub`), gravel (`sand`), concrete walls
-(walls, `hedge`, `bank`, `rock`), hay bales (`straw`), tyre wall (`air_fence`), guardrail
-(fences, barriers, banners). Grip is stock; nothing tuned.
+`build/lap/` emptied and replaced with `full-lap-v4.zip` (logged drives, 99.7 %, 20 road events
+used, 3,901 meshes). `python windows/build_mod.py --moddev`: 3,901 GMTs, 42 materials, none over
+the triangle limit, new `.wet` copied.
+
+### 4a. .tdf (`pipeline/tdf.py`)
+
+`note:` lines, all of them:
+
+```
+note: material road_asphalt (surface road) also contains the stock token 'asph'
+note: material road_pitlane (surface road_pit) also contains the stock token 'road'
+```
+
+- No "stock block has no <key>=" note: every key in `config/surfaces.yaml` (`Dry`, `Wet`,
+  `BumpAmp`, `BumpWavelen`, `Resistance`) exists in the stock Joesville blocks and was written.
+- No trackvars note: the stock `[TRACKVARS]` has `RoadDryGrip`, `RoadBumpAmp`, `RoadBumpLen`
+  (also `RoadWetGrip`, `RumbleDryGrip` and others); ours are written (1.0, 0.002, 5.7).
+- Block order in the written file: our own blocks (`road_pit`, `road_bumpy`, `road_highgrip`,
+  `road_shaded`, `kerb`, `pavement`) first, then the stock `road` block carrying `road_asphalt`,
+  then stock `asph`. So with first-match, `road_pitlane` gets `road_pit` and `road_asphalt` gets
+  `road`. **Whether the game takes the first matching block is not confirmed**: nothing in the
+  log shows which block a material got, and the grip difference (1.00 vs 1.02) is too small to feel.
+  A test would be a throwaway build with `road_pit` set to `Dry: 0.3` and a drive down the pit lane.
+
+### 4b. .gdb and .wet keys, checked against the stock ModDev tracks before the game run
+
+| Key | In a stock `.gdb`? |
+| --- | --- |
+| `RacePitKPH`, `NormalPitKPH`, `FormationAndStart` | Yes, Joesville |
+| `RaceDate`, `TimezoneRelativeGMT`, `DSTRange` | Yes, Joesville and LochDrummond |
+| `AirPollution`, `NightLightPollution`, `Haze*Scale` | Yes, LochDrummond, written without brackets (`AirPollution=0.1`); ours have brackets |
+| `Cut*` (all) | Not in any stock ModDev file; only the game can tell |
+
+**`.wet` Real Road presets are probably wrong.** We write `RealRoadTD=preset:Light.rrbin`. The stock
+tracks ship their own preset files in the layout folder (`LochDrummond_Long\Light.rrbin`,
+`Joesville\...\TestTeam_Light.rrbin`) and quote the value (`"preset:TestTeam_Medium.rrbin"`), and
+use `"natural"` for no preset. Our layout folder has no `.rrbin`. If the log confirms the game can't
+find it, the fix is in `pipeline/rf2_files.py` (allow `natural`, quote the value) or shipping our
+own `.rrbin` made in ModDev; `config/track.yaml` alone can't produce `natural`.
+
+### Run 3 (v4, 7 Dec 16:21): what the log and the driver saw
+
+Practice session, 9 AI cars, about 3 minutes on track. Log `ModDev\UserData\Log\trace_2026_12_07_16_21_41-34.txt`.
+
+- **Loads and drives.** Scene, `.tdf`, `.aiw` and `.wet` loaded; no crash. The car sits on the road
+  (the axis fix works) and the first part of the lap drives "like the TT course".
+- **4b keys.** No `.gdb` or `.wet` key was rejected or reported as unknown. Evidence that some are
+  read: a "Speeding In Pitlane" penalty was given in the pit lane (`RacePitKPH`/`NormalPitKPH` or
+  the game default), and track-limit scoring ran (see 4f). No log line confirms or denies `Cut*`,
+  `DSTRange` or the haze keys individually.
+- **Real Road: confirmed broken.** `RF2 Warning : RRBIN file not found: "...\SnaefellMountain_Lap\LIGHT.RRBIN"`.
+  The game looks for the preset in the track's own layout folder. Fix in the pipeline (below).
+- **Pits and garages.** All 10 cars got a pit box (0 to 4) and a garage spot; pit lap distance
+  60,636 to 60,708 m, i.e. just before the line. No "invalid garage location" errors.
+- **4e AI.** The AI cars did not leave the garage. Not yet conclusive: in a short practice session
+  rFactor 2 AI often stay in. Next test: a race session (standing start) or the player car under
+  AI control.
+- **4f Track limits.** Running wide gave `Off Track WP: 106 ... LeftTrack: -3.99 WallRiding: 1`,
+  then `Track Limits Back On Track` and `No Track Cut`: detection works, no penalty, as intended by
+  the loose `Cut*` settings (or the defaults; the log can't tell which).
+- **Frame rate.** `RealTimeLogging_PT.csv`: main-thread frame time median 3.4 ms, 99th percentile
+  4.1 ms (CPU side; about 290 fps), physics 2.5 ms. 3,901 meshes are not a problem at this point
+  of the lap.
+- **Noise, not ours.** Car files: `FrontWheelTrackRange` argument errors, missing livery
+  materials, missing car sounds; `Could not find SnaefellMountain_Lap.svm` (no default setup).
+
+Still to check by eye: 4c start area, 4d sun and sectors, 4e AI line, 4g Ballaugh, Bray Hill,
+Creg-ny-Baa and Glen Helen in the wet.
+
+### Run 4 (new .gdb/.wet from 001d3b7, race session, 7 Dec 16:46)
+
+Log `trace_2026_12_07_16_46_37-68.txt`.
+
+- **Real Road fixed.** No `RRBIN file not found` warning with `RealRoadXX="natural"`.
+- **AI do not drive.** The race started; 30 s later every AI car was retired with
+  `Setting Network DNF status because driver ... exceeded stationary time. 30.000078 > 30.000000`.
+  No AIW error is logged.
+- **Cause, almost certainly: no path speed in the .aiw.** In `wp_pathinfo2=(path, offset, A, B)`
+  the stock LochDrummond file has, on every racing-line waypoint, B = target speed on that path in
+  m/s (21 to 61 m/s round the lap; on the path that `wp_test_speed` came from, B equals it) and
+  A = time to the next waypoint in seconds (= spacing / B, e.g. 5.00 m / 58.73 = 0.085; stock
+  0.0665 to 0.248). Stock uses `-1` only on pit-lane waypoints. Ours has `-1.0000,-1.0000` on all
+  12,226 waypoints, so the AI has no speed to drive at. Fix in `pipeline/aiw.py` (below).
+- **Checked and matching the stock file:** heading `wp_oriantation` y = atan2(-dx, -dz) of the
+  direction of travel, `wp_perp` = (dz, 0, -dx), grid spot 0 about 10 m behind the line, rows
+  stepping back. Stock has five paths (FASTEST, LEFT, RIGHT, BLOCK, 60S_FAST); ours three. The log
+  line `less than 3 paths defined in AIW, setting 3 paths a default` appears before the AIW is read
+  and is followed by three `Adding a new AI path time` lines, so three is accepted.
+- **Grid.** Cars line up in two lanes on the grid; the player drove off. 4c, 4d, 4g still to be
+  checked by eye.
+- **Controls.** ModDev has its own `ModDev\UserData\player\Controller.JSON`, separate from the
+  game's `UserData\player\Controller.JSON`, so a wheel set up in the game is keyboard-only in
+  ModDev until bound there (or the file copied over).
+
+### Run 5 (.aiw from c82894d with path speeds, race session, 7 Dec 17:11)
+
+Log `trace_2026_12_07_17_11_02-78.txt`. Wheel and pedals: the game's `UserData\player\Controller.JSON`
+copied over ModDev's (backup `Controller.JSON.bak-20261207` beside it).
+
+- **The `.aiw` now has time and speed** on every racing-line waypoint (`(0,0.3332,0.0842,59.4240)`);
+  201 entries keep `-1,-1` = 67 pit-lane waypoints x 3 paths, as in the stock file.
+- **The start never happens.** All cars on the grid correctly; no start lights. At et 11.4 the
+  steward lines the field up in two lanes (`After plugin: yfs=0 SC=0 laps=0 ld=3069.0`, then
+  `lane=0` / `lane=4`, `reldist` -2 to +2 m, 1 m apart); the driver saw "FCY, pit lane open". At
+  et 41 every AI car is retired: `exceeded stationary time. 30.000078 > 30.000000`, then towed to
+  the garage. No AIW or GDB error is logged. Same sequence as run 4.
+- **Start settings in play:** ModDev `player.JSON` has `Formation Lap: 3` (use track default) for
+  every series, so the `.gdb`'s `FormationAndStart = 0` (standing start) applies.
+- **Checked and like stock:** lap distance across the line (ours: wp 0 at 0.00 m, last wp at
+  60,790.9 m; stock: first wp at the lap length, next at 4.95 m), grid spots 1.8 to 2.1 m from a
+  racing-line waypoint at 5 m steps back from the line (stock 3.9 to 4.2 m).
+- **Differences from the stock files still open:** `autogengridf=(0.0,11.00)` and
+  `autogenaltgridf=(1.0,8.00)` (stock `(-1.0,15.00)` both: -1 presumably "use the [GRID] spots, don't
+  generate"); `StartingStretch=40` (stock 20); 3 paths (stock 5); no `.cam` file of ours (the game
+  loads `SnaefellMountain_Lap.CAM` if present). Not yet known whether any of these stops the start.
+- **Next test:** a Practice session, where there is no start procedure. If the AI leave the garage
+
+### Run 7 (v5: StartLight, PITLIGHTIN, PITLIGHTOUT; race, 7 Dec 17:59)
+
+Log `trace_2026_12_07_17_59_18-34.txt`.
+
+- `Could not find light "STARTLIGHT"` is **gone**; the gantry is visible. Left: `Could not find glow
+  "STARTGLOW"`, `"PITGLOWIN"`, `"PITGLOWOUT"` (no stock scene has these; probably optional).
+- **Still no start.** `After plugin: yfs=0 SC=0 laps=0 ld=0.0` every 5 s, no lights sequence; at
+  et 40 every AI car is retired as stationary and towed to the garage.
+- **`.aiw` compared value by value** with two working files (Bathurst mod and the old IoM mod). The
+  waypoint keys are identical and in the same order. Where ours differs from both:
+
+| | Bathurst | old IoM mod | ours |
+| --- | --- | --- | --- |
+| `trackstate` | 395 | 499 | 4507 (bit 4096 set, which neither has) |
+| `pitlanepaths` | (2,3) | (2,3) | (1,1) |
+| `wp_pitlane` on racing-line waypoints | 1 on all 1,668 | 1 on all 10,427 | 0 (1 only on the 68 pit waypoints) |
+| `wp_wpse=(1,<n>)` special events | 2 waypoints | 2 waypoints | none |
+| `wp_pathflags=(0,1)` on path 0 | 1 waypoint | 3,293 waypoints | none |
+| last pit waypoint's next pointer | another pit waypoint | another pit waypoint (10375) | itself (12225 to 12225) |
+| `[AUX]` section | yes | yes | no (`auxspots=0`) |
+| header `DelayPitCrewLoad`, `ultracarefulyellow`, `SafetyCarReleaseDist`, `AIDraftStickiness` | yes | yes | no |
+
+  Which of these keeps the AI still is not known from the files alone.
+
+### Settings learned from a working 60 km rF2 track mod
+
+Compared, for settings only (no content copied), with the full-lap layout of an older third-party
+Isle of Man mod installed on this PC (its `.gdb` and `.aiw`, extracted to a scratch folder with
+`ModMgr -x`). Its AI start and lap, so where it differs from ours it is the first suspect:
+
+| Setting | That mod | Stock (LochDrummond) | Ours |
+| --- | --- | --- | --- |
+| `.aiw` `autogengridf` / `autogenaltgridf` | `(-1.0,9.00)` both | `(-1.0,15.00)` both | `(0.0,11.00)` / `(1.0,8.00)` |
+| `.aiw` paths | 4: FASTEST, LEFT, RIGHT, BLOCK; time and speed on all 4 on every waypoint | 5 (adds 60S_FAST) | 3: FASTEST, LEFT, RIGHT |
+| `.aiw` `StartingStretch` | 20 | 20 | 40 |
+| `.aiw` `teleportwp` | -1 | 604 | 12156 |
+| `.aiw` `LaneSpacing` | 4.50 | 4.50 | 3.00 |
+| `.aiw` `startinggrid` / `auxspots` | 104 / 8 | 104 / 8 | 32 / 0 |
+| `.gdb` `FormationAndStart` | not set (game default) | not set | 0 |
+| `.gdb` `SafetyCarAvailable` | 0 | not set | now 0 (below) |
+| `.gdb` `Cut*` | not set | not set | set |
+| pathtime FASTEST | 853 s for 60.77 km | | |
+
+Most likely cause of the start that never comes (run 5): `autogengridf` not -1, which as far as
+can be told makes the game generate its own grid from the path instead of using `[GRID]`; and the
+missing BLOCK path (the steward lined half the field up in `lane=4`, a path we do not have).
+
+**Changed here (config only):** `gdb_extra: {SafetyCarAvailable: 0}` in `config/track.yaml`, so a
+stopped car on a 60 km lap does not bring out a full-course yellow. `.gdb` regenerated with
+`python pipeline/rf2_files.py lap` on this PC; diffed against the cloud build: only that line
+differs (`.scn`, `.wet`, `objects.csv` byte-identical).
+
+### Run 6 (.aiw from a0e6d3d: our grid, BLOCK path, stretch 20; SafetyCarAvailable=0; race, 7 Dec 17:36)
+
+Log `trace_2026_12_07_17_36_16-78.txt`. Still nobody moves; no lights.
+
+- **Cause found: no start lights in the scene.** At load:
+  `steward.cpp 2658: Could not find light "STARTLIGHT"` and `steward.cpp 2680: Could not find glow "STARTGLOW"`.
+  In the race the steward then logs `After plugin: yfs=0 SC=0 laps=0 ld=0.0` every 5 s and never
+  starts; at et 40 every AI car is retired as stationary. (The same two lines are in the earlier
+  runs; they were filtered out of the reading then.)
+- **What the game expects**, from tracks whose start works:
+  - an instance named `StartLight` in the `.scn` (Joesville: `MeshFile=SFTower.gmt`; LochDrummond:
+    `MeshFile=StartLight.gmt`; Bathurst mod: `Instance=startlight`, `MeshFile=startlight.gmt`, next to
+    `PITLIGHTIN` and `PITLIGHTOUT` instances), `CollTarget=False HATTarget=False`;
+  - inside that GMT, one material per light named `RDLTA`, `RDLTB`, ... (Joesville 2, matching its
+    `NumStartingLights = 2`; LochDrummond 5), textured with a red-light map (`rdlt.tga`/`rdlt.dds`;
+    Joesville also has `grlt.bmp`, green).
+  - `STARTGLOW` appears to be optional (no stock scene names it; the warning is logged anyway).
+- The old third-party IoM mod has no `StartLight` either, which fits it being made for time trials.
+- **Bathurst mod `.aiw`, for reference:** 4 paths, unused LEFT/RIGHT with `pathtime=999999.8750`;
+  `autogengridf=(-1.0,12.10)`, `autogenaltgridf=(0.0,13.50)`, so `0.0` there is not fatal on its own;
+  `StartingStretch=20`; `garagespots=2`. `.gdb`: `NumStartingLights = 6`, `FormationAndStart` commented out.
+
+
+  and lap, the path is fine and the problem is in the start (grid or formation settings).
+
+
+
+## Run 11 (full-lap-v11 on grip-and-events, 8 Dec)
+
+v11 replaces v8, v9 and v10. None of those was ever run on this PC, so there are no findings of
+theirs to keep. `build/lap` was emptied and `full-lap-v11.zip` unpacked into it: 13 track and 13
+scenery OBJ files, the layout folder, objects, draw budget, cameras, packaging and textures.
+
+**This run did the set-up, the file checks, the textures and the export. Nobody drove it.** Every
+in-game check below is "not checked". Where the files could stand in for a check, the result is a
+prediction from the build's own geometry, and it says so.
+
+### PC
+
+| | |
+| --- | --- |
+| Graphics card | AMD Radeon RX 7900 XTX (driver 32.0.32029.2010); CPU Ryzen 7 9800X3D; 31 GB RAM |
+| Screens | **Three 2560 x 1440 at 165 Hz** side by side (7680 x 1440 in all), so a real triple-screen test is possible here |
+| ModDev before | One screen: `VideoResW=2560`, `VideoResH=1440`, MSAA 1, no FXAA, `Track Detail` 2, `Shadows` 3, `Shadow Blur` 2, `Texture Detail` 3, `Vertical FOV Degrees` 9 (default) |
+| ModDev now (set for the fps test) | Triple screens copied from the main game's own set-up: `VideoResW=7680`, `VideoResH=1440`, `CustomVidRes=(7680, 1440)`, borderless window (`WindowedMode=1`), 165 Hz, MSAA 4. `ViewParams`, `LeftView` and `RightView` are `(0.597, 0.341, 0.690, 48.000, 0.007)`: screen 0.597 x 0.341 m, eye 0.69 m, side angle 48 degrees, bezel 7 mm |
+| Graphics, from the main game's `player.JSON` | `Track Detail` 3 (Full), `Shadows` 2, `Environment Reflections` 1, `Road Reflections` 1, `Opponent Detail` 3, `Rain FX Quality` 2, `Special FX` 1, `Texture Filter` 5, `Vertical FOV Degrees` 28, `Live TV Displays` 0, `Rearview Driving` 2, `Rearview Cull` false, `Virtual Rearview In Cockpit` true. HUD, seat and steering-wheel settings were left as they were |
+
+The ModDev files from before are kept as `Config_DX11.ini.bak-run11` and `player\player.JSON.bak-run11`.
+
+### Step 4: our layout files against the stock Studio-397 ones
+
+**a. `.cam`: fixed.** One `TrackingCam` block compared key by key with `LochDrummond_Long.cam` and
+`Joesville_Speedway.cam`. Our key names and their order were already the same as LochDrummond's
+(`Fov` ... `MinimumFOV`, including `mPostProcessPresetIndex` and the eight `ShadowParams`). Two differences:
+- Both stock files start with the line `//[[gMa1.002f (c)2016    ]] [[            ]]`. Ours had none.
+- LochDrummond ends each block with `MaximumZoomFactor=(0.010000)`. Ours had none (Joesville has none either).
+
+Both were added in the `BLOCK` template in `pipeline/cameras.py`; the file was regenerated with `python pipeline/cameras.py lap`.
+Values that differ but were not changed, for the record: ours `Flags2=(1)`, stock `(0)`; ours
+`MaxShadowRange=(1500)`, stock 450 to 500; ours `TrackingRate=(20)`, stock 0 to 10. Stock `.cam`
+files also hold `StaticCam` and `AMBIENTSOUND` blocks; ours has only `TrackingCam`s.
+
+**b. Loading screen, thumbnail, map: names were wrong, fixed.** A stock layout folder holds:
+
+| File | Size | Ours before | Ours now |
+| --- | --- | --- | --- |
+| `<layout>_loading.jpg` | 1920 x 1080 | same name | unchanged |
+| `<layout>Thmb.tga` (not `Thumb`) | 190 x 128, track outline on transparent | `<layout>Thumb.jpg` | `SnaefellMountain_LapThmb.tga` |
+| `<layout>icon.tga` | 102 x 87 | none | `SnaefellMountain_Lapicon.tga` |
+| `<layout>SMicon.dds` | 512 x 512 | none | `SnaefellMountain_LapSMicon.dds` |
+| `<venue>Icon.dds`, beside the layout folder | 512 x 512 | none | `SnaefellMountainIcon.dds` |
+| `swheel_trackmap.dds` | 128 x 256, map for steering-wheel displays | none | none (optional) |
+
+No stock track has a `mini` file: `SnaefellMountain_Lapmini.tga` is no longer written. Our new files
+are the same size in bytes as the stock ones. Fixed in `pipeline/package_files.py` and re-run.
+`windows/build_mod.py` now also copies the venue-level `.dds` into the venue folder.
+
+**c. VisGroups: ours are different. Not edited; the right numbers are:**
+
+| Detail | Ours (`VIS` in `pipeline/rf2_files.py`) | Stock pattern |
+| --- | --- | --- |
+| Always | none | `32`, or none (race surfaces, walls) |
+| Hidden at Low | `1` | `32 + 4 = 36` |
+| Hidden at Low and Medium (High and Full) | `3` | `32 + 2 = 34` |
+| Full only | `7` | `32 + 1 = 33` |
+
+Evidence: LochDrummond, Joesville, the Bathurst mod and the old IoM mod give almost every scenery
+object `VisGroups=(32)`. Objects that depend on the detail setting add exactly one of 1, 2 or 4:
+- 33: pit-box props "LOD0", tents (the finest detail);
+- 34: pit-box interiors, paddock props, the castle;
+- 36: parked vehicles, ambulances, a tree wall.
+
+Joesville has one 38 (2 + 4); no file has 3 or 7. Bits from 64 up hide an object in a session. For
+example, LochDrummond's race crowd is 96 (64 + 32) and its practice crowd 416 (256 + 128 + 32).
+Which detail level each of 1, 2 and 4 cuts in at is inferred from what the stock objects are, not
+seen in the game. Confirm by switching Track Detail with a 33 object and a 36 object in view. The pipeline fix: `VIS = {"low": 32, "medium": 36,
+"high": 34, "full": 33}`, plus 32 on every other visual object.
+
+### Step 5: photo textures
+
+`textures.py fetch`: 14 photo sets from Poly Haven and ambientCG in 32 s. `textures.py lap --photo`
+first stopped with `ModuleNotFoundError: No module named 'shapely'`. `styles.py` needs it; it is in
+`requirements.txt` but not in the install list for this run. After `pip install shapely` it worked:
+206 DDS files, **97.1 MB** of video memory, 112 materials, in 85 s. The run rewrote the five house
+boards in `assets/hoardings/`; they were put back from git, as they are not config or data. Logos for
+the 11 partner brands are not on this PC, so those boards are plain placeholders, as expected.
+
+### Step 6: export and install
+
+`python windows/build_mod.py --moddev`: exit 0, **18 min 5 s** for export and install together (about
+8 min for v4's 3,901 meshes). The GMT step took about 18 min, the copy under a minute.
+
+| | |
+| --- | --- |
+| GMTs | 6,313 meshes, 100 materials, none over the triangle limit. Per file: 7 to 110 s, slowest `scenery_s01` (558 meshes) |
+| `TEX ... plain shader instead` | **None** |
+| `TEX L2BUMPSPECMAPT0XT1: template ready ['sBase', 'sBase1', 'sSpec', 'sBump']` | **Yes**, and `L2BUMPSPECMAPT0` ready too |
+| Cut-outs (`veg_crowns`, `veg_clusters`, `veg_shrubs`, `fence_wire`, and `hedge_edge`) | Exported with ColorKey and `Alpha_Reference` 191: no `TEX <mat>: cannot set ColorKey` line, which `export_gmt.py` prints on failure. That it survives into the game is check C |
+| `.tdf` notes | Only the two known ones (`road_asphalt` also matches `asph`, `road_pitlane` also matches `road`) |
+| Installed | `ModDev\Locations\SnaefellMountain`, 2.2 GB, with the new `.cam` and image names |
+
+`out/SnaefellMountain/Assets/GMTs` holds 7,908 files for 6,313 meshes: GMTs from earlier builds are
+never cleared, and they are copied to ModDev too. The `.scn` does not name them, so they are only
+dead weight (and would go into a MAS). `build_mod.py` should empty the GMT folder before the export.
+
+The track has not been loaded in this run. If it does not load, take the `.cam` out of the layout
+folder first, as the steps say.
+
+### Checks in ModDev
+
+| Check | Result |
+| --- | --- |
+| A. Frame rate | **Not checked** (not driven). Prediction below |
+| B. AI start, lap, line | **Not checked** in the game. File comparison below |
+| C. Cut-out trees, shrubs, fences | **Not checked** in the game. See the export notes for ColorKey |
+| D. Buildings, textures, brightness | **Not checked**. Texture memory 97.1 MB (budget 256 MB) |
+| E. Road paint | **Not checked** in the game. Every item asked for is in `road_paint_items.csv` at the right place (below) |
+| F. Yellow barriers | **Not checked** in the game. Long runs found in the geometry (below) |
+| G. Replay cameras | **Not checked** in the game. Sight lines tested on the geometry; 14 cameras moved (below) |
+| H. Scenery | **Not checked**. All 62 landmarks have the status "placed", including six footbridges, the tram car, the Bungalow station and the Grandstand |
+| I. Drive | **Not checked** |
+| J. Start area and menus | **Not checked**. Files: `RaceStart = 10:45` on 6 June 2026; sectors at 15,300 m (Glen Helen) and 38,169 m (Ramsey); new file names in 4b |
+| K. Wet | **Not checked** |
+| L. Track limits | **Not checked** |
+| M. TDF | Surface swap test **not checked**. Stock blocks pasted below |
+| N. Real Road | **Not checked** in the game. What the export would need is below |
+| O. Install file | **Not built** (below) |
+
+**A, predicted.** From `draw_budget.csv`, an object counts when its nearest part is in range and not
+behind the car. The worst point is 2,250 m, between Bray Hill and Quarterbridge: 962,769 triangles and
+900 objects at Full. Terrain alone is 463,468 of those triangles. At 41,000 m (the Gooseneck) the
+estimate is 961,045 triangles and 736 objects. Low, Medium and High change the worst point by under
+1 %, because only small things depend on the detail setting. `tools/view_budget.py` counts an object
+by its centre instead: median 201 objects and 179 k triangles per view, peaks 505 objects (2,000 m)
+and 373 k triangles (41,000 m). Both are within the guide budget (1.5 M, 1,200). If the game is short
+of 90 fps, terrain is the first suspect.
+
+**B, the `.aiw` against working files.** v11 has now taken up most of the run 7 list: `trackstate=395`,
+`pitlanepaths=(2,3)`, `wp_pitlane=(1)` on all 12,226 waypoints, `wp_wpse` and `wp_pathflags` on every
+waypoint, 4 paths, `autogengridf=(-1.0,11.00)`, `StartingStretch=20`. The predicted lap, `pathtime=1158.1`,
+is 19:18.
+- **Where the two keys live:** `DelayPitCrewLoad`, `ultracarefulyellow`, `SafetyCarReleaseDist` and
+  `AIDraftStickiness` are in the `[Waypoint]` section header, after the `[AUX]` section and before the
+  first waypoint: Bathurst lines 1094 to 1103 (`AIDraftStickiness=(3.0000)`), old IoM mod lines 363 to
+  372, LochDrummond 850 to 859 (`(4.0000)`). Ours now has them in the same place, lines 429 to 433.
+- **Still missing from ours:**
+  - `wp_wpse=(1,<n>)`: two waypoints in Bathurst and the IoM mod, one in LochDrummond. All are on the
+    pit-lane branch (`wp_branchID=(1)`, `wp_pitlane=(1)`), in the middle of the pit lane. Examples:
+    `wp_wpse=(1,2096472812)` in the IoM mod, `wp_wpse=(1,2111685596)` in LochDrummond. Ours has `(0,0)`
+    on every waypoint.
+  - The `[AUX]` section with `LocationIndex=0`/`1`, `Pos` and `Ori` (two aux spots in every working
+    file, with `auxspots=8`). Ours has `auxspots=0` and no section.
+  - `wp_pathflags=(0,1)`: 1 waypoint in Bathurst, 3,298 in the IoM mod, none in LochDrummond. So it
+    cannot be what the start needs.
+- Other values that differ: `AIBrakingStiffness=(0.85,0.85,0.80)` (stock 1.0,1.0,0.9),
+  `BestAdjust=1.16` and `MidAdjust=0.98` (stock 1.2 and 1.0), `pitspots=11` (stock 52), `startinggrid=32`.
+
+**C/D, export side.** See Step 6 for the shaders and the ColorKey result. Brightness and repeat need the game.
+
+**E, in the data** (`road_paint_items.csv`):
+- roundels at 2,038 and 2,054 m and at 7,798 and 7,814 m (30 and 40, one each way);
+- give-way at Quarterbridge, 1,933 m;
+- mini-roundabouts at 2,700 and 58,920 m;
+- zebras at 23,119 and 23,719 m;
+- yellow box at 49,774 m.
+
+Which way up and which way they point needs the game.
+
+**F, barrier runs in the geometry.** The yellow blocks were chained into runs wherever pieces are
+within 1 m of each other. That gives 227 runs: median 11 m, 90 % under 25.4 m, set 3.7 m and more
+from the centre line. These runs are longer than a side-road mouth would need and are the first
+places to look:
+- 38,185 to 38,249 m (64 m) and 38,294 to 38,372 m (78 m), Ramsey;
+- 32,430 to 32,482 m (52 m);
+- 40,723 to 40,773 m (50 m), before the Gooseneck;
+- 12,243 to 12,286 m (43 m), Ballacraine;
+- 49,560 to 49,598 m and 50,000 to 50,037 m, the Bungalow;
+- 54,210 to 54,246 m, Keppel Gate / Kate's.
+
+**G, camera sight lines (geometry, not the game).** From every camera, a line was drawn to each of
+its trigger points, 1 m above the road, and tested against the build's triangles: buildings, roofs,
+walls, hedges, terrain, verges, bridges and side roads. Trees were counted apart, because leaf cards
+have holes, so the tree figures are a worst case. No camera is under the ground (all are 0.2 to 9.7 m
+above it). Before this run, 18 of the 39 named cameras had a solid object in the way of half or more
+of their sight lines. These 14 were moved in `config/cameras.yaml` (comment `run 11`):
+
+| Camera | Was | Now | Blocked by solid, before -> after |
+| --- | --- | --- | --- |
+| BrayHillBottom | L, 2 m high | R, 2 m out, 15 m high | houses 0.91 -> 0.18 |
+| Quarterbridge | L, 3 m | L, 10 m out, 15 m | walls, houses 0.57 -> 0.00 |
+| UnionMills | outside (L), 3 m | L, 2 m out, 10 m | houses 1.00 -> 0.14 |
+| Ballacraine | L, 3 m | L, 5 m out, 15 m | houses 0.83 -> 0.00 |
+| BarregarrowBottom | L, 1.5 m | R, 20 m out, 3 m | houses, hedge 1.00 -> 0.00 |
+| KirkMichael | R, 4 m | L, 10 m out, 10 m | houses 1.00 -> 0.14 |
+| Rhencullen | outside (R), 1.5 m | R, 20 m out, 15 m | houses 0.62 -> 0.25 |
+| Ballacrye | L, 1.5 m | R, 2 m out, 15 m | houses, hedge 0.50 -> 0.00 |
+| ParliamentSquare | L, 4 m | L, 10 m out, 15 m | houses 0.86 -> 0.43 |
+| RamseyHairpin | R, 3 m | L, 20 m out, 3 m | bank, wall 0.80 -> 0.00 |
+| Waterworks | outside (L), 3.5 m | L, 2 m out, 15 m | bank 0.71 -> 0.29 |
+| GuthrieSMemorial | outside (L), 4 m | L, 2 m out, 3 m | wall 0.43 -> 0.00 |
+| KateSCottage | L, 3 m | R, 2 m out, 3 m | wall 1.00 -> 0.00 |
+| SignpostCorner | L, 3 m | R, 2 m out, 15 m | hedge 0.67 -> 0.00 |
+
+Left as they were, because no side, distance or height tried was clearly better:
+- BraddanBridge (walls 0.50; every clear spot is in trees);
+- GlenHelen (0.50, a wooded glen);
+- SarahSCottage (hedge 0.57; the clear spots are in trees);
+- SulbyBridge (houses 0.50 everywhere tried);
+- Verandah (bank 0.67 everywhere tried).
+
+Named cameras with half or more blocked: 18 -> 5. The automatic cameras that are still blocked share
+one height and distance (`auto` in the yaml), so they cannot be moved one by one:
+
+| Camera | Station | Blocked |
+| --- | --- | --- |
+| Auto024 | 10,718 | 0.86 |
+| Auto057 | 23,959 | 0.86 |
+| Auto091 | 37,931 | 0.86 |
+| Auto073 | 31,638 | 0.75 |
+| Auto029 | 12,655 | 0.71 |
+| Auto011, Auto049, Auto090 | 5,613, 20,614, 37,620 | 0.57 |
+| Auto067, Auto140, Auto141 | 27,931, 58,660, 59,351 | 0.50 |
+
+Every 50 m of road triggers a camera, so in the file there is always one on the car. Whether the car
+can be seen is what the replay has to show. 15 m is a tall camera; if it looks wrong, 10 m is the next choice.
+
+**M, stock TDF** (`ModDev\Locations\Joesville\Joesville_Speedway.tdf`). The whole stock `[TRACKVARS]`:
+
+```
+[TRACKVARS]
+RoadDryGrip=1.00
+RoadWetGrip=0.85
+RoadmetalGrip=0.80
+RoadDustGrip=0.90
+RoadBumpAmp=0.001
+RoadBumpLen=3.0
+RumbleDryGrip=0.96
+RumbleWetGrip=0.60
+RumbleBumpAmp=0.003
+RumbleBumpLen=2.0
+HATFilterMaxOffset=0.003
+```
+
+The stock road `[FEEDBACK]` block:
+
+```
+// Roads
+[FEEDBACK]
+Wear=1.00 Dry=1.00 Wet=0.84 Roughness=(0.50,0.25) Resistance=0 BumpAmp=RoadBumpAmp BumpWavelen=RoadBumpLen Legal=true Spring=0 Damper=0 CollFrict=0.4 Sparks=1 Scraping=1 Sound=dry
+Reaction=tiresmoke Tex=SMOKETire.tga Max=1024 Scale=(0.5,0.5,0.5) Growth=(2.5,2.0,2.0) ASDEnvelope=(0.1,0.7,3.8) Suspension=0.98 DestBlend=InvSrcAlpha SrcBlend=SrcAlpha
+Reaction=skid Tex=skidhard.tga Max=2500 Pixel=NoReduceDetail Particle=Plane+Deformable+SingleSided DestBlend=InvSrcAlpha SrcBlend=SrcAlpha
+Reaction=wetskid Tex=skidwet.tga Max=1024 Duration=0.40 Pixel=NoReduceDetail Particle=Plane+Deformable+SingleSided DestBlend=One SrcBlend=SrcAlpha
+Reaction=spray Tex=rainspray.tga Max=1024 Scale=(1.3,0.02,0.02) Growth=(2.0,0.19,0.19) GrowthVel=(0.17,0.13,0.13) Power=0.41 RampSpeed=90 OffsetVel=0.10 ASDEnvelope=(0.01,3.0,2.0) DestBlend=InvSrcAlpha SrcBlend=SrcAlpha
+Materials=road
+```
+
+Keys that mention wet, dry rate, drainage, puddle or groove, searched in the stock `.tdf`s (Joesville,
+LochDrummond, `terrain.tdf`), the stock `.gdb`s and the stock `.wet`s:
+- the `.tdf` has only `RoadWetGrip`, `RumbleWetGrip`, `Wet=` in each `[FEEDBACK]` line, and the `wetskid`
+  and `spray` reactions;
+- the `.wet` has only the `RealRoad*` presets and the per-session weather;
+- **no key for drainage, puddles, grooves or a drying rate exists** in any stock file. The game's
+  drying and puddles come from Real Road, not from these files.
+
+**N, Real Road.** The race surface is exported with `L2BUMPSPECMAPT0XT1` and no Deform flag. To show
+rubber and a wet sheen, the road GMTs need:
+- the *Deform* flag (Real Road deforms the road mesh to store grip and water);
+- a Real Road road shader (`L2IBLROAD` family) with its maps, set up in the ModDev Material Editor.
+
+That is an export change (`windows/export_gmt.py` plus a material JSON), not a config one.
+
+**O, `.rfcmp`.** The MAS files are built; the `.rfcmp` is not.
+- `python windows/build_mod.py --skip-gmt --mas` made three MAS files in `out/mas`:
+  `SnaefellMountain_GMT.mas` (551 MiB, the 6,313 GMTs named in the `.scn`),
+  `SnaefellMountain_MAPS.mas` (48 MiB) and `SnaefellMountain_Lap.mas` (1 MiB). The layout MAS holds
+  the layout files, `CREDITS.txt`, the new images, the `.tdf` and, after a change to `build_mod.py`, `SnaefellMountainIcon.dds`.
+- Before that, the 1,595 old GMTs in `out/` that the `.scn` does not name were deleted, so they are
+  not in the MAS. The copy in ModDev still has them.
+- `ModMgr.exe` does have a command-line build, `-b[DatFile] [index]`, which builds a component from
+  MAS2's package file (`cmpinfo.dat`: `[Component]`/`[Package]` blocks with `BaseVersion`,
+  `CurLocation`, `NumLocations`, `Location`, `NumMASFiles`, `MASFile`, `IconFile`, `SmallIconFile`).
+  It was tried with two layouts of that file and indices 0 and 1. Each time it exited with code 0
+  and wrote nothing. ModMgr prints nothing to a console, not even for `-h`, so the reason can't be
+  seen. A `cmpinfo.dat` that MAS2 itself saves would show the exact layout, and after that `-b`
+  could be scripted.
+- Values for the MAS2 form: name, version, author and description from
+  `build/lap/packaging/package.txt`, the icon `packaging/icon.png`, type Location, and the three MAS
+  files above. Installed track manifests on this PC use `Type=1`, `Origin=0`, `Category=0`.
+
+One thing to correct: `CREDITS.txt` still says "Adverts:
+Fictional brands made for this project". Since 8 Dec the boards carry partner brands, so that line
+in `pipeline/package_files.py` needs rewording in the cloud build.
+
+### In the game (8 Dec, after the export)
+
+Launched with `Bin64\rFactor2 Mod Mode.exe +path=".\ModDev" +trace=3` at 7680 x 1440, Full detail.
+The rF2 Steam update installed at 11:19, just before the first launch.
+
+| Attempt | Result |
+| --- | --- |
+| 1. Race, with AI (the log shows 9 AI cars being loaded), with the `.cam` | The bar filled in about 75 s, including the first build of the collision cache: `SnaefellMountain_Lap.cbash`, **199 MB** (LochDrummond's is 8 MB), and `.rrshd` 1.2 MB, both done 70 s into the load. Then it hung: not responding, one CPU core at 100 %, memory flat at 3.3 GB for 5+ minutes. Ended from Task Manager. The trace stops at 77 s while the AI liveries load, because the log is only written in pieces and the last part was never saved. No track error in what was written |
+| 2. Same, `.cam` parked in `ModDev\_run11_parked` | **Same hang.** The `.cam` is not the cause |
+| 3. Stock LochDrummond, same settings | **Loads and drives.** So the triple-screen settings and the rF2 update are not the cause |
+| 4. Our track, **0 AI** | **Loads and drives** |
+
+**The hang is in the AI or grid setup with AI cars on our track.** The v11 `.aiw` is the prime suspect
+(it changed most since the last build that loaded with AI, v5). The pit branch was checked offline and is
+sound (45 waypoints, rejoins the racing line, no loop; the racing line closes after 12,159 waypoints).
+Load time is a pass/fail requirement: this PC is faster than the Sim Centre rigs.
+
+**Driver's first impressions** (Chris, 0 AI):
+- The flow of the track is very good. The road paint is exceptionally good.
+- **Everything is very green, the tarmac most of all.** The texture files are neutral (`road_asphalt`
+  base 123,123,120; grain 185,185,184) and so are the road's vertex colours (0.90 grey), so the tint
+  comes from the material in the game. The rear-view mirror, which draws without reflections, shows
+  grey tarmac. The trace names the shader as `ps30_blinnBumpCmapSpecMapAddAlphaReflectT0lerpT1VertexAlpha`:
+  it adds a cube-map reflection scaled by the base map's alpha. Our base maps are DXT1 (alpha 1
+  everywhere), so the road probably reflects 100 % of the green environment map. Test: Environment
+  and Road Reflections off. Fix in the export or textures: give the base maps an alpha that sets the
+  reflection amount (low for tarmac, about 0 for walls and grass), or turn the reflection off.
+- **Bumps are far too sharp**, like speed bumps: the car is launched.
+- Scenery is underwhelming:
+  - tree trunks have no texture;
+  - too little trackside furniture and environment: you see through the tree line into the void;
+  - every road sign is the same post with a blue square;
+  - some junctions are missing, such as the crossroads at the bottom of Bray Hill.
+
+### What run 11 changed
+
+- `pipeline/cameras.py`: `.cam` header line and `MaximumZoomFactor` (4a; the user asked for this template fix).
+- `pipeline/package_files.py`: stock file names and sizes (4b; the user asked for this).
+- `windows/build_mod.py`: copies `<venue>Icon.dds`.
+- `config/cameras.yaml`: 14 named cameras moved (G).
+- Nothing generated was edited by hand.
+
+### Real Road on the meshes: not done
+
+`docs/track-settings.md` says Real Road needs the road GMTs exported with *Deform* and a Real Road
+shader. `windows/export_gmt.py` still uses the template's `L2DIFFUSET0` shader with no Deform flag.
+
+## Run 12 (full-lap-v12 on grip-and-events, 8 Dec), interim
+
+Same PC and ModDev settings as Run 11 (triple 7680 x 1440, Track Detail Full). Interim: the race
+start (A), load times (B), fps at the listed places (C) and checks D to L are still to drive.
+
+### Setup and export
+
+- `hoardings.py`: logos missing: none. `textures.py lap --photo`: 225 DDS, 186.4 MB; alpha is the
+  reflect amount (road 0.04, grass 0, water 0.5).
+- Export and install 30 min 53 s: 9,855 meshes, 103 materials, 0 plain-shader lines, 0 cannot-set,
+  0 over-limit; `road_signs` exported as a cut-out. Install 2.2 GB.
+
+### A. AI (Practice sessions so far, not a race)
+
+| .aiw | Loads with 9 AI | Pit box warning |
+| --- | --- | --- |
+| v12 as built | yes, 8 min and a clean exit: **the Run 11 hang is cured** | "No pit box waypoints found! AI Cars will be unable to pit" |
+| `aiw_variants/box_stubs_v5_selfloop.aiw` | yes | **gone** |
+
+Both sessions were Practice, so lights and the race start are still untested. Still logged in both:
+"Could not find glow STARTGLOW/PITGLOWIN/PITGLOWOUT" and "less than 3 paths". New: a
+**"Speeding In Pitlane" stop-go on the open road at 166 km/h**, so some racing-line waypoints (or
+the pit-lane boundary) still count as pit lane. ModDev now holds the v5_selfloop file under the
+layout's name.
+
+### C. Frame rate (Practice, 9 AI, triple screens, Full; RealTimeLogging_PT.csv)
+
+| Measure | Value |
+| --- | --- |
+| Median | 234 fps |
+| 5 % of seconds below | 167 fps |
+| Worst minute (420-480 s) | about 159 fps |
+| Worst single second | 64 fps (a hitch) |
+| Main-thread frame time | median 4.1 ms, p99 7.7 ms |
+
+### Offline: things on the carriageway (vertices more than 1 m inside the road edge, 0.05-3 m up)
+
+- RaceDay kit at 59,830-59,860 m (Governor's Bridge), about 300 vertices within 0.3 m of the centre line.
+- Shrubs at 39,360-39,480 m (Ramsey Hairpin); Furniture at 14,300 and 60,540 m; Signs at 23,550 and 38,300 m.
+- 254 stretches where tree leaf cards overhang the road 0.1-3 m up.
+
+### E (offline). Bumps as built (`road_events_built.csv`)
+
+Bottom of Bray Hill and the Glen Duff crest were built at 0.00 m height (the event did nothing);
+Ballaugh peaks at 1.5 g. The driven verdict is still to come.
+
+### Lap stills (`windows/capture_lap.ps1`, 510 stills every 2 s, 51 reviewed)
+
+Windows HDR was on, so the stills are washed out and yellow-green: the colours below are not
+evidence (the road looked grey to the driver, not yellow). Shapes, sizes and layout are reliable.
+In order of how much they hurt the look:
+
+1. **Hedges are flat green boxes**: vertical walls 3-4 m high with sharp square tops and ends, one
+   tiled leaf texture, on nearly every rural stretch, often both sides. The Manx hedge is a sod or
+   stone bank (1-1.5 m) with grass, gorse, ferns and an uneven top, and often a hawthorn line above.
+   This is the biggest single realism gap.
+2. **Untextured solid blocks**: plain pale yellow or lime cubes 1-2 m across in verges and gateways,
+   many per km (seen at 220, 240, 640, 660, 680, 780 and 860 s). A material with no texture, or
+   placeholder furniture (bins, boxes, pillars?).
+   Probably most are the race-day padding round poles (`bale_wrap`: one 1.3 x 1.1 x 1.8 m block in the
+   `pot_buff` atlas cell, placed beside every pole within 3-4 m of the edge). v14 replaces it with a
+   red-white padded sleeve round the pole, as the films show.
+3. **Buildings are plain boxes**: flat walls, a few small windows, few doors; no sills, gutters,
+   chimneys, porches or shop fronts (one shop front seen). Terraces repeat the same face. Some stone
+   faces are good.
+4. **Trees**: trunks are straight columns with no taper or branches, some very pale and wide;
+   evenly spaced rows look planted; many trunks or posts are bright orange-red (280, 640, 660, 820,
+   880 s). Leaf cards close up show big flat leaves.
+5. **Stone texture too large** on some walls and rock cuttings: stones about 1 m across in a
+   crazy-paving pattern (260, 280, 880 s). Walls with the smaller stones (560, 640 s) look right.
+6. **Ground**: banks with stretched, smeared textures (380, 740 s); faceted low-poly hills beyond the
+   hedges (640, 860 s); the moorland above 230 m reads as beige gravel, not heather and grass (1000 s).
+7. **Railings and kerbs**: pedestrian railings bright yellow everywhere, kerbs cyan and black,
+   post-and-rail cyan. Partly HDR, but the railings should be grey or galvanised, the kerbs black and
+   white.
+   CORRECTION (8 Dec, after the knowledge review): the yellow "railings" are the race-day crowd
+   barriers, yellow by Chris's decision (final). Not a fault. Kerb and post-and-rail colours are HDR.
+8. **A dark crack along the centre line** on almost every stretch, the same each time. (Road paint
+   itself: unchanged and good.)
+
+What reads well: signs now vary (triangles, give way, 40 roundels, chevrons, street plates such as
+"GLEN VINE ROAD"), telegraph poles and wires, junction mouths with arrows, the open mountain with
+wire fences and walls, the Grandstand hoardings.
+
+## Run 13 / v14 (8 Dec, Windows owns the project; built locally)
+
+### What was done without the driver
+
+- **v13 export** into ModDev: 12,728 meshes, 112 materials, 0 plain-shader / cannot-set / over-limit
+  lines, 34 min. Not yet driven.
+- **Race start, desk checks.** The cloud's first guess is ruled out: the stock Loch Drummond and
+  Joesville `.AIW` files in ModDev also set `wp_pitlane=(1)` on every waypoint. Our grid order matches
+  stock (pole nearest the line). Still differing from stock: `pitspots` 11 (stock 52), 4 paths (stock 5),
+  first waypoint score 0.0 (stock: the lap length).
+- **`windows/race_test.py`**: drives the game's own menu service (REST on localhost:5397, paths read
+  from `Bin/Bundles/*.jar`): pick track, set AI count, start, skip to the Race, get in the car, log phase
+  / lights / cars moving from shared memory, then `quitGame` for a clean exit and full trace.
+  `--aiw` swaps in a variant for one run. **The unattended launch stopped before the game window**:
+  no process, no crash event; most likely Steam's "launch with arguments" prompt, which needs a click.
+  So the control race (stock track) has still not been run.
+- **v14 build** (all generators run locally on this PC, about 15 min, then textures):
+
+| | v14 | v13 |
+| --- | --- | --- |
+| Meshes / triangles | 13,309 / 7.76 M | 12,728 / 6.72 M |
+| Worst 180-degree view, Full | 1.26 M triangles, 1,310 objects | 1.08 M, 1,281 |
+| Textures | 251 files, 199.8 MB | 243, 197 MB |
+| Collision | 1.04 M triangles, `.cbash` about 63 MB | 1.03 M, 62 MB |
+
+  A first try with the fine terrain out to 400 m put 722,000 terrain triangles in one view; 250 m
+  with the cubic elevation reading is the compromise. The object count is 9 % over the 1,200 guide
+  (v13 was 7 % over; v12 ran at 234 fps median).
+
+### v14 changes (from the Run 12 stills and the film log; all ESTIMATED unless said)
+
+1. Hedges: on a 0.7-1.3 m grassed sod bank where the stretch has sod hedges (`sod_hedges`, 522
+   hedges), tops swelling and dipping by a quarter over 20-40 m (`hedge_top_vary`), and 893 hawthorn,
+   ash and elder trees standing out of them every 20-70 m.
+2. Road: the centre joint shows on about a third of resurfacing runs, at a slightly different
+   offset each, and the cracks are fainter and rarer; the 512 m macro tile no longer repeats one crack.
+3. Moorland: greener procedural grain (moor grass, rush tussocks, dark heather); the
+   mud-and-leaves photo is off the list; `scrub` lum 82 -> 74.
+4. Terrain: elevation read with a cubic spline (`elevation.dem_order: 3`), fine 10 m grid out to
+   250 m (was 200).
+5. Houses: sills and gutters; 451 gabled porches; shop fronts on some village terraces
+   (`shop_share`: Kirk Michael, Ballaugh 0.15, Ramsey 0.3); each 4.5-6.5 m of a terrace front its own
+   paint colour.
+6. Roadside corridor UVs measured along the slope, so banks and cuttings are not stretched.
+7. Race kit in the film colours (`race_colour` in `scenery.py`): blue air fences at Braddan and Sulby
+   Bridge, white on the Mountain, red-white at Keppel Gate; white-, orange- and red-white-wrapped
+   bales where the log says so; poles padded red-white instead of the pale 1.3 m block.
+8. Junction mouths: 439 gate piers at farm and private entrances (whitewashed or stone), 224 splayed
+   stone wall returns at side roads.
+9. Railings: galvanised grey unless the log says black or white (the logged ones are white, as
+   filmed). The yellow "railings" in the Run 12 stills are the crowd barriers: yellow by decision.
+10. `windows/lap_sheets.py`: one sheet per named corner with the slow-lap and Hickman frames (from
+    the placed frame times) and our still at the same place (needs a lap captured with
+    `rf2_state.py` running). Sheets go to `out/sheets` (private).
+
+Also: trees with flared five-sided trunks and jittered positions, rock-face texture at half size.
+
+### To do with the driver
+
+1. Click OK on Steam's prompt and run `python windows/race_test.py --track Drummond` (control),
+   then `--track Snaefell`, then the variants with `--aiw build/lap/aiw_variants/<file>`.
+2. Drive v14 with `capture_lap.ps1` and `rf2_state.py` running, then `lap_sheets.py --capture`.
+3. Load time and `.cbash` size.
+
+## Run 14 (8 Dec evening, v14, race-start tests with Chris at the PC)
+
+### Race start
+- **Control passed**: Loch Drummond Long, 5 AI, same ModDev and `player.JSON`: grid walk, countdown, 5 red
+  lights, green at 11.6 s, AI drive off. Grid lap distances -10, -17, -24, -32, -39, -47 m (7 m stagger).
+  So ModDev is fine; the fault is in our track.
+- **Snaefell (v14) reaches green now**: grid walk, countdown, 1 light, green, but **no AI moves** and all
+  are retired at 30 s ("exceeded stationary time"), as in every run since Run 5. The countdown only starts
+  once the player is in the car (`/rest/garage/drive`); earlier runs may never have got that far.
+- Steward line-up on Snaefell: all six cars at lap distance **-2.4 to +0.1 m**, about 1 m apart, the
+  cars further back scored *higher*. Our `[GRID]` spots are fine in 3D (rows ~9 m, lanes 5.8 m, heading right).
+- Tried and **ruled out**: waypoint 0 scored `(2, lap length)` as stock (ours was `(0, 0.000)`).
+  Generator changed (`aiw.py score()`, kept: it matches stock), installed; line-up identical to the decimal.
+- The paths warning, `After plugin` and `lane=` lines also appear on the stock track: not a symptom.
+- Chris saw the grid formed properly on the boxes (gantry out of view), then every AI went back to the
+  garage. So the cars are placed right and the game *measures* them wrongly: its lap distances are about
+  -2.9 + 0.1 x (metres behind the line) in one lane and -3.9 + 0.1 x in the other (real: -10 to -35 m).
+- **`v5_like_should_load.aiw` (19:14): no change.** Same line-up to the decimal, green, no car moved,
+  5 retired. It changes main `wp_pitlane` 0, `pitlanepaths` (1,1), trackstate 4507, no `[AUX]`, no extra
+  header keys, near pit branch pointer: none of these is the cause. The other 7 variants were not run.
+- Next ideas (not tried): the `[GRID]` / `[ALTGRID]` / `[TELEPORT]` sections against stock (counts, order,
+  `startinggrid=32`, ALTGRID empty in stock Drummond); `wp_pathinfo2` time/speed values on the last
+  waypoints before the line; a race with the grid moved 100 m back (`config/track.yaml` `session.grid`).
+
+### Tools (all in `windows/`)
+- `race_test.py`: track id must be posted unquoted (the menu's axios sends it as a form body); closes Steam
+  first (with Steam already open the game never appears; with it closed it starts Steam itself, menu in 13 s).
+  Its "STARTED / cars that moved" verdict is wrong: it counts cars placed on the grid. To fix.
+  `quitGame` waits for the race to end; Chris closed the game by hand once.
+- `rf2_state.py`: scoring buffer is 12 + 548 + 128 x 584 bytes; asking for more gives "Access is denied".
+- `build_mod.py --moddev` now also copies `SMC_amb_*.wav` into `ModDev\Sounds\Ambient`: the game reads
+  `AMBIENTSOUND FILE=` there, not in the layout (trace: "Could not find audio file"). Releases will need
+  the same (sound files in a component the game searches). Caterham and commentary wav warnings are stock.
+- `lap_sheets.py` films-only works (`--only Ballaugh`); the Hickman frame there is off by some 100 m.
+
+### Look (Chris, 8 Dec): "the track still looks terrible", tarmac still green
+- Road colour textures are neutral grey (mean RGB ~125): the green comes from shading, material or
+  lighting, not the texture. Not yet diagnosed.
+- Agreed: a comparison loop, game against film. Claude prepares capture (`capture_lap.ps1`,
+  `rf2_state.py`), Chris drives a few minutes with HDR off, then `lap_sheets.py --capture` and analysis.
+- Budgets: Chris asked if they hold realism back; partly (1024 px macro textures, 256 MB nearly used,
+  terrain fine zone 250 m), but not the green road or box shapes. Decision: keep the budgets for now.
+
+
+### 10 Dec: test bed and the colours
+- `TestBed.exe` (repo root, `windows/testbed.py`) works end to end. First run: the Mod Mode process exits and
+  Steam relaunches it, so the test bed thought the game had closed after 3 s; fixed (60 s without a process).
+- **Lap distance is broken everywhere**: in a 2-minute drive at up to 146 km/h, shared-memory `mLapDist`
+  stayed -3.4 to +2.8 m (`out/rf2_state_20261210_2009.csv`). Likely the same fault as the race start.
+- Chris: the stills (overexposed, yellow-green) match what he sees. Cause candidate: our `.scn` adds its own
+  white directional sun, `AmbientColor=(100,100,100)` and fog on top of the game's sky lighting; the stock
+  Loch Drummond scene has none of them (its 26 lights are night lamps). New `scene_lighting: game` in
+  `config/track.yaml` (default) leaves them out; `fixed` puts them back. Installed in ModDev; to be seen.
+
+
+## v15 (10 Dec, in ModDev; layout files and road textures only, meshes as v14)
+
+From `docs/reviews/review-v14.md` and Run 14. Not yet driven.
+1. **`.aiw` as stock** (`pipeline/aiw.py`): a two-waypoint branch per grid spot (branches 2-33), its lead-in
+   hung off a racing-line waypoint's third pointer; pit boxes (branches 34 up) tied to the lane both ways;
+   stock header order; wp 0 scored 0.05 m short of the lap. 12,290 waypoints. Variants for bisecting in
+   `build/lap/aiw_variants` (`v14_structure`, `no_grid_branches_v14`, `box_links_none_v14`,
+   `header_order_v14`, `spacing_10m`).
+2. **Pit gates** `xpitin`/`xpitout` respond `PITSTOP` (were `TIMING`).
+3. **Lighting from the game** (`scene_lighting: game`): no own sun, ambient or fog in the `.scn`.
+4. **Shadows** (`performance.shadows` in `config/track.yaml`): 5,149 solid, 716 cut-out casters; mid-distance
+   trees off. Main frame-rate risk of this build: measure.
+5. **Road reflection off** (test): `reflect: 0` on the 7 road materials in `config/materials.yaml`. If the
+   road turns grey, reflection was the green; then tune a small value back.
+Tools: `race_test.py` verdicts LOCALISED / STARTED; `rf2_state.py` logs every car
+(`out/rf2_cars_*.csv`); `tools/aiw_bisect.py` makes stock Loch Drummond variants.
+
+To check: race test on Snaefell (LOCALISED, STARTED); road colour with HDR off; fps with shadows at
+Quarterbridge, Ballaugh, Glen Helen, Creg; "Speeding In Pitlane" gone.
+
+
+### v15.1 (10 Dec, `.scn` only, from `docs/reviews/review-v15.md`)
+- `IRRADIANCE_PROBE=IRRAD_GLOBAL` at the start (every stock scene has one; Studio 397 call it required):
+  the ambient light source, a new suspect for the yellow-green cast. `ReflectPlane` as stock.
+- `race_test.py`: STARTED counts only distance driven on the road (steps under 60 m, out of the pits, not
+  finished/DNF, moving), so a retired car moved to its garage no longer passes; RETIRED reported;
+  LOCALISED also judged at green. `rf2_state.py` logs `finish` and `speed`.
+- Still to do from the review: `ShadowGroups` by kind; `REFLECTEDENV` (wet road); `.aiw` 3D scores and
+  pit-lane-to-lap links if v15.1 is NOT LOCALISED.
+
+## v16a (10 Dec, full rebuild; from `docs/reviews/review-v15.md` 2.4 and 4.3)
+
+Not yet in ModDev (Chris was testing v15.1). All values ESTIMATED until seen in the game.
+1. **First PBR material** (`pipeline/materials_json.py`, `config/materials.yaml` `pbr:`): `road_asphalt` gets
+   `Assets/Materials/road_asphalt.json`, shader `L2IBLROAD`, which the game uses in place of the GMT material
+   of that name. Proof step (i): albedo (colour sRGB 92, roughness 0.84 in alpha), the grain normal and an
+   AO/specular map switched on. Overlay (512 m wear macro), road details (dust at the edges, two wheel tracks
+   per lane, wear, puddles), groove, marble/dust and wet maps are written and named in the file but switched
+   off. Real Road rubber, marbles, dust and rain effects on. Files: `smc_*.dds` in MAPs.
+   `build_mod.py` installs the JSON and maps even with `--skip-gmt`.
+2. **ShadowGroups** by kind (`performance.shadows`): walls, bridges, tree hulls cast at every shadow setting
+   (15); buildings, roofs, hedges Medium up (14); race-day kit, poles, furniture, parked, spectators, rail
+   High up (12); shrubs Max only (8). The player's shadow setting now sheds load.
+3. **Tree shadow hulls** (`TreeShadow_*`, `scenery.tree_shadow_m: 60`): per tree within 60 m of the line an
+   invisible 20-triangle blob and trunk, `ShadowObject=(Static, Solid)`, group 15. `TreesNear` leaf cards no
+   longer cast. Under trees the road should be dappled at every detail level.
+
+To check, one at a time:
+- Road: is `road_asphalt` grey and lit like Loch Drummond's road (HDR off, still at Quarterbridge and the
+  Mountain)? The other six tarmacs still use the old shader: the joins show the difference. Is the material
+  name matched (log line about `road_asphalt.json`, or the Material Editor at
+  `http://localhost:5397/materialeditor/index.html#/` listing it)? Then switch `overlay` and `details` on
+  live in the editor and note what each does.
+- Shadows: tree shade on the road at Glen Helen, Lezayre, Ballaugh at High and Max; fps at shadow Low,
+  Medium, High, Max at Quarterbridge, Ramsey and Glen Helen.
+
+## Lap distance 0: the timing gates (10 Dec, from the v15.1 drive and two Fable reports)
+
+- Seen: in Chris's 21:03 drive the player's lap distance stayed within ±3 m over 8 km; shared memory track
+  length read 0.0 once the session ran; the trace logs `TimeIntoLap: -1.00 ... PredictedLapTime: 0.00` at
+  9.4 km. All 19 Snaefell results XMLs hold `<TrackLength>60795.9` but **no `point=` line in any run**;
+  Loch Drummond's do, and so do the reference IoM mod's (60,768 m, nine AI timed within two minutes, same
+  PC). So: the game never sees a car cross our gates, no lap starts, and the lap distance stays 0.
+- The grid is right (pole 10 m behind the line). The waypoint graph is right (12,159 steps back to wp 0).
+- Gate GMTs: stock `xfinish` is a plane about 137 m across, from 10 m below to 15 m above the road, header
+  flags 0. Ours spanned only the road, 0 to 5 m up, flags `0x04000020` (Lit at night + TriList, as all our
+  GMTs; TriList is in no stock GMT). Fixed in the generator: gates as stock in size, two-sided (`timing.gate`).
+  Flags not yet changed: next suspect if the bigger gates still do not time.
+- The reference mod's v2.03 fixed a "no timing" bug by moving the pit-exit gate further from the finish;
+  ours is 50 m after it. Next suspect after that.
+- Waiting tests, in order: new gates alone (export `--only track_gates`, five GMTs into ModDev);
+  then `out/aiw_tests/spacing_10m.aiw`, `score_3d.aiw`, `score_3d_heights.aiw` (`tools/aiw_rescore.py`).
+- Also seen in the 21:03 trace: a 60.7 s stall then `AIW DEV- reseting Waypoints for grid and pit because
+  they are found to be different than set locations` and `No pit box waypoints found!`: a load-time defect of
+  the v15 `.aiw` to fix separately.
+
+### Result, 21:35 race test: FIXED (seen)
+New gates (five GMTs exported `--only track_gates`, copied into the v15.1 install; `.cbash` moved aside so the
+game rebuilt it; old files in `out/gates_test/v15_backup`). Green at 21:35:16; four AI drove 4.4 to 6.1 km in
+2 min 15 s; LOCALISED (grid read within 3.4 m, no spread); track length now 60,833.4 m in shared memory (the
+game's own 3D sum; was 0.0). One AI retired: it started two rows behind the unattended player car on the same
+side, stopped behind it after 5 m and was retired at 38 s: a test artefact. Chris watched the AI drive away.
+Not yet seen: a timed lap or sector (the results XML was not written: quit hung 4 min and was forced; the
+older XMLs give every AI "DNF Fuel"). The race test should put the player car at the back or in the pits.
+
+## Reference: the Jim Pearson / Xiang rF2 conversion (Workshop 2261065561), 10 Dec
+
+Third-party, encrypted, kept in `reference-files/` (git-ignored; never copy anything from it). From its public
+Workshop description (Steam API, 10 Dec; change notes not yet read):
+- **60.72 km, up to 48 cars, AI race it** (rebuilt fastest, left, right and block paths). So a full-length lap
+  with working AI is possible in rF2: length alone does not explain our lap distance 0 (seen: their claim).
+- **Timing starts at the pit exit** ("out lap timing"); a car that leaves the garage before the pit opens is
+  never timed, and each exit from the garage counts as a lap. Their own workaround for the length; worth
+  knowing for our start and pit gates.
+- **World origin near the Mountain Box** (centre of the course): the game shakes the view further from the
+  origin (float precision). Ours is at one end; to check: where is our origin, how far is Ramsey from it.
+- **Real Road mesh at 0.9 to 1.0 m**, 10 cm crossfall (2.7 %); all materials PBR (IBL shaders); a 120 km
+  collision wall round the whole drivable area; LOD set for the cockpit view (LODMultiplier 1.0).
+- Also a "Rally" layout cut into seven 15 to 19 km stages.
+- Where we can beat it: its road is the pre-2006 road (before Windy Corner and Brandish were widened), from
+  a GPL track begun in 2005; few trees (only some converted to billboards); textures kept from GPL.
+
+## v16b (11 Dec, full rebuild overnight; 2025 dressing and the object budget; `build/lap/CHANGES.md`)
+
+- Installed in ModDev; v16a kept in `out/backup/v16a`. Not yet driven.
+- Worst 180-degree view, full detail: **1,132 objects** (v16a 1,306; budget 1,200), 1.28 M triangles, from
+  `scenery.chunk_merge` (BldBack 4, Roofs 2, Buildings 2).
+- Flag panels: 24 of 41 placed (two targets picked the same corner, or the spot was blocked). Fixed in the code after
+  the build (falls back to the next-nearest free corner); from v16c.
+- **Heights, ICESat-2 (seen, all 47 passes 2022-25, `tools/check_heights.py`)**: laser minus Copernicus on 7,434
+  open-ground points: median +1.28 m, MAD 0.70 m. Most points are below 100 m altitude (+1.44 m there); above 100 m
+  +0.14 to +0.22 m. So our absolute level is about 1 m low near the coast and right on the hills. Only 3 laser points
+  lie on open road: too few to judge the road. No correction: an even offset of a metre does not change how the
+  road drives, and the low-ground figure may be Copernicus reading short crops as ground (estimated). Revisit if a
+  surveyed spot height (OS benchmark, Snaefell summit) disagrees.
+
+## 11 Dec: films against the build (reason for the colour and road-data changes)
+
+Five films logged by Fable (`docs/film-*.md`). Chris: aim for the modern look the films agree on.
+- **Green tarmac, a material cause (seen, `docs/film-2026-explained.md` 3)**: real dry tarmac on the course is neutral
+  to slightly cool grey (drone samples, e.g. Kirk Michael 120,130,128; shade 48,52,53). Every one of our tarmac
+  colours had blue lowest (olive), and `tarmac_shaded` / `tarmac_bshade` had green highest. Changed in
+  `config/materials.yaml` to neutral-cool (e.g. road_asphalt 91,93,96; tarmac_shaded 77,80,84). Lightness unchanged
+  (ours sits in the film's range). This is the reason for touching the road's colour.
+- Grass: Sentinel-2 tints are bluer than the films (blue 68 % of green; films 25-50 %): `tint_mul` 0.8 on blue
+  (moor 0.72). Stone walls darker (100,94,85). Weathered kerb black 52 (was 34).
+- **Course length is right** (seen, `docs/film-2016-higgins.md`): speed-integrated distance agrees with ours within
+  35 m on all 19 stretches between anchors. Leave it.
+- **Start line ~145 m early? (Chris to decide)**: the 2016 timer starts at our 60,600-60,650; the 2025 onboard has the
+  Grandstand tower 70-90 m after the launch, where ours puts the Grandstand before our line. Two films agree; moving
+  the line moves the gates, grid, pits and AIW, so not done without Chris.
+- **Road width (Chris to decide)**: three films agree that 7.3 m everywhere is too wide on the open A3 and the
+  Mountain (about 6.3-6.8 m) and too narrow on Glencrutchery Road (8-12 m). Each film's scale is weak (6-20 %).
+  One tape measurement (4.5 km, or the Mountain Mile) would fix the scale.
+- **Centreline kinks (Chris to feel)**: heading turns sharply over 10 m inside a gentle bend at 9,311; 20,908;
+  27,492 (Ballaugh Bridge, may be real); 33,027 (Kerrowmoar: 31 m radius inside a 71 m bend; the 2016 car is flat
+  there at 109+ mph); 38,567; 51,767 (kink before Windy). Road shape, so not changed without Chris.
+- Pace notes corrected (boards, posts, cameras only): Kate's Cottage 54,620; Cruickshank's 38,450; Glen Duff and
+  Glen Tramman swapped.
+- **AI speed over crests (after v16d, `ai.crest_unload_max` 0.6 -> 0.85)**: on straight crests the AI's speed cap
+  (keep 40 % of the weight) held it to 126-139 mph where the 2016 record car does 160-174 (seen,
+  `docs/film-2016-higgins.md` 3). Now Ago's Leap 151, Crosby 150, Bishopscourt 153; AI lap estimate 19:16.8 -> 19:11.6.
+  The line itself is unchanged. Still slow (racing-line radius, not crests): after Handley's 117 / 157, Barregarrow
+  bottom 121 / 137, Kerrowmoar 86 / 116 (line radius 116 m), 26th Milestone 85 / 125, Verandah 113 / 145, Ballacrye
+  108 / 165 (sharp DEM crest in a bend). Those need the road shape checked, not the speed model.
+- Mile boards counted from station 0 until d80edfc; from v16e they count from the timing line.
+
+### Worst view (Douglas, 2.0 km) by layer, for tonight's fps (11 Dec, computed from v16e objects.csv)
+
+866 drawn-or-collision objects in range ahead (pipeline estimator: 1,139 drawn with its own rules); 295 cast
+shadows. Largest: Trees 99, Roofs 72, BldBack 62, Buildings 60, verges 104 (+104 collision), Walls 40, FarBuildings
+36, Horizon 34, Terrain 27, RaceSurface 26, TreesFar 24, RaceDay 22, Mist 21. Shadows render within 500 m only
+(`MaxShadowRange`). If fps at 2 km is under about 160 on the test PC (TT rig: RTX 3080, 5800X3D, 5760 x 1080 at 120 Hz), cut in this order,
+one at a time, measuring each (`config/track.yaml performance`): (1) Roofs and BldBack shadows to High up (groups 12);
+(2) mid Trees draw range 2,200 -> 1,500 m in town; (3) FarBuildings to High detail; (4) Walls shadows to Medium up.
+
+### Load times so far, from the traces (11 Dec, `windows/load_time.py`; seen)
+
+Scene load (track meshes, textures, collision; no user input in it): **11-12 s warm** (8 and 10 Dec repeat loads),
+**52-112 s cold** (first load after an install: 64 s on 8 Dec, 52 s and 112 s on 10 Dec; likely the collision
+cache being built). AI related-waypoint pass about 1.0 s every time. Whole wait, scene to cars on the grid: 25-30 s
+warm, 66-131 s cold, but the middle phase sometimes takes 33-65 s, which probably includes time in the menus, so
+only the scene phase is a clean number. Pass mark (agreed by Chris, 11 Dec): warm scene load under 20 s
+on the test PC, which allows for the rigs' slower CPU and disks. The test bed now prints this after each run.
+
+### One road shader, ready for after the sRGB A/B (11 Dec, computed)
+
+`pbr.road.materials` in `config/materials.yaml` is a plain list: adding `tarmac_bumpy, tarmac_shaded, tarmac_bshade,
+tarmac_rubbered, tarmac_worn` (and `tarmac_highgrip` if it is used) moves them to the L2IBLROAD shader with marked
+albedo, with no code change. Cost: about 5.6 MB albedo plus overlay each, so textures 215 -> about 250 MB, well inside the
+1 GB budget (Chris, 11 Dec), so no halving needed. Do it only once the A/B
+says which reading of the albedo is right; until then the joins between road_asphalt and the old-shader tarmacs may
+show a brightness step (review-v16e 5).
+
+### GMT size: welding does nothing, packed quads do (11 Dec, tested in Blender; in game not seen)
+
+review-v14 item 9 c asked for welded vertices. Tested with the add-on (`io_rf2_gmt_release`, Blender 3.6) on one
+800-triangle mesh: 275,088 B whether its 441 points are shared or not, with four UV layers or one, with or without the
+colour layers. The add-on writes about 114 B for every triangle corner, so welding and dropping layers save nothing.
+Its one option, `export_packed_quads`, with the quads left whole: 198,288 B (4 points a quad, not 6; 28 % smaller).
+On v16h, 67 % of all triangles are in quads that are convex and flat to 2 degrees, outside any collision mesh:
+about 618 MB off 2.76 GB of GMTs (computed). Collision meshes (`CollTarget=True`: road, verges, side roads, pit lane,
+solids) stay triangulated, so the driving surface does not change. Option `performance.export.packed_quads`, off in
+v16h; on in the next build. To check in the game: nothing missing or folded (trees, walls, verges), folder size,
+cold load.
+
+## v16q full lap (11 Dec evening, Chris driving; captures `out/capture/drive_20261211_2129_*`, 571 frames)
+
+Loads after the flag-frame fix (48 `<name>00NN.dds` copies, now written by the export). Seen by Chris:
+
+- **Invisible wall** under the temporary footbridge at the exit of Parliament Square (Ramsey, 38,404 m): the
+  collision outline of its side panels was extruded into a 6.6 m wall across the road. Fixed (`52aadab`): the
+  carriageway is cut out of every collision outline; lap scan 1 object on the road before, 0 after.
+- Give-way lines protrude into the circuit at junctions.
+- Crowd stands unrealistically close to the road edge; it should always be behind barriers, walls or banks.
+- Lamp-post tops look poor.
+- Drop off the road edge unrealistic in places (Glen Helen).
+- Road lightly bumpy from Glen Helen onwards.
+- Quarterbridge and Braddan junctions look wrong.
+- Low-polygon bushes ("like a gameboy"); tarmac grain repeats quickly.
+- Blue barriers are thin sheets, often without ends or depth; few red-and-white barriers.
+- Footbridges carry no hoardings (Bray Hill).
+- Iconic places not convincing: Grandstand, Ginger Hall, Ballacraine (2023 film: white three-storey building on
+  the outside of the corner, boards on it), the Crosby, Braddan church, Parliament Square, the Curraghs Wildlife
+  Park and car park, the Mitre at Kirk Michael.
+- The sea is visible coming down Bray Hill; it should not be.
+- Earlier the same evening: green tarmac gone, AI pull away from the grid, but the look is "a game from 1997":
+  colours vivid and bright (settings: HDR off, shadows medium, reflections low).
+
+All of these go into v16r (one build, morning of 12 Dec).
+
+## 12 Dec: pit boxes against the pit wall (Chris; not yet run in the game)
+
+Chris, 12 Dec: "move the pit boxes against the pit wall now, as on the real course". Seen in photographs of 2013 to
+2023 and the 2023 onboard at 1266.0-1268.0 s (`docs/model-makeovers.md`): from the road, the pit wall, the stopping
+places beside the refuelling stands, then the fast lane on the paddock side. Up to v16r our driving lane ran beside
+the wall and the stands reached 0.65 m into it.
+
+| Metres from the road edge | Up to v16r (`lane_at_wall`) | Now (`pits.layout: boxes_at_wall`) |
+| --- | --- | --- |
+| Pit wall | 1.65 to 1.95 | same |
+| Refuelling stands | 1.95 to 2.45 | same; moved 1.6 m along so every fifth post stands at a pit box |
+| Pit boxes (PitPos), centre | 8.8 | 3.9: a 2 m car is 0.45 m clear of the stands |
+| Fast lane (pit lane waypoints), centre | 4.1 (2.1 to 6.1) | 7.4 (5.4 to 9.4), still 4 m wide |
+| Garage spots, centre | 11.2 | 11.4, now beyond the fast lane |
+| AUX spots (2), centre | 8.8 | 3.9, against the wall after the last box |
+
+Unchanged: the pit strip (310 m, 14 m wide, 40 m tapers; `config/course.yaml`), the pit wall, the `xpitin` and
+`xpitout` gates (they span the whole strip), the pit lights, 11 boxes every 17 m from -160 to +10 m, 45 lane
+waypoints from -175 to +45 m, the speed limit. All distances are estimated.
+
+Checked on the generated `.aiw` against the one from the same build with the old layout:
+- `[Features]`, `[GRID]`, `[ALTGRID]`, `[TELEPORT]` and the waypoint header (`autogengridf=(-1.0,11.00)`,
+  `teleportwp`, `pitlanepaths=(2,3)`, `trackstate=395`, `number_waypoints=12289`) are identical.
+- All 12,158 lap waypoints are identical: same racing line and speeds. The lane leaves the lap at waypoint
+  12145 (60,575 m, 5 m into the strip) and rejoins at waypoint 47 (85 m), as before.
+- Only `[PITS]`, `[AUX]`, the 45 pit lane waypoints and the 22 pit box waypoints differ.
+- Rules of "For the Python pipeline" 5: `wp_pitlane=(1)` on every waypoint; the last pit waypoint points on to
+  waypoint 47 on the racing line; each of the 11 boxes has a box and an approach waypoint (branches 34 to 44), the box
+  0.100 m above its `PitPos`, linked from a lane waypoint's third pointer; `[AUX]` has two spots.
+- "No pit box waypoints found" (11 Dec trace) cannot be checked offline. The boxes were already defined in that
+  build, so this change alone may not clear it: read the next trace.
+
+To check in the game (Chris):
+1. AI pit stops in a race: cars leave the fast lane, stop beside the wall at a stand, rejoin the lane and the road.
+2. The trace: "No pit box waypoints found" and "reseting Waypoints for grid and pit" present or gone.
+3. Pit limiter zone: 60 km/h from the entry gate to the exit gate; no speeding penalty on the fast lane.
+4. The player's pit box: the marker is against the wall beside a stand, and the car fits between stand and lane.
+5. Leaving the garage: the spots are now on the paddock side of the fast lane; the car joins the lane without
+   crossing a box.
+6. AI starting from the grid: all cars pull away as in v16r (grid and start are unchanged).
 
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.
-- Driving checks: pit strip on the driver's right, timing gates in order, frame rate, shaking far
-  from the origin, AI.
+- Driving checks 4c to 4g on the v4 build.
 
 ## For the Python pipeline
 
-Nothing yet: no generated file needed a hand edit.
+12 Dec: road paint re-stationed with the film survey (reason: s2/s3 paint rows sat 72-185 m from the film's place;
+give-ways re-snapped). 414 paint rows moved more than 3 m (s1 69, s2 275, s3 66, s4 4; most 186 m, at Barregarrow):
+the s1 rows follow seven new map-checked anchors for the 2023 film between the Highlander and Greeba Bridge
+(8.7-10.3 km, up to 110 m). Check in the car: centre lines and give-ways at Glen Helen, Barregarrow, Kirk Michael
+(Station Road, Slieau Curn Park, Orrisdale), Sulby, and Greeba Castle.
+
+No generated file was edited by hand. Needed from the cloud build:
+
+1. **`.wet` Real Road presets** (`pipeline/rf2_files.py`): the game looks for `preset:Light.rrbin`
+   in the layout folder and does not find it. Allow `natural` (no preset; the public-road case) and
+   quote the value as the stock files do (`RealRoadTD="natural"`). A real preset needs an `.rrbin`
+   saved from a ModDev session on this track and shipped in the layout folder.
+2. **`.aiw` path speed and time** (`pipeline/aiw.py`): write `wp_pathinfo2=(path, offset, time_to_next_s,
+   speed_mps)` on every racing-line waypoint for every path, instead of `-1,-1`. Speed from the
+   speed profile (`ai_line.csv`; LEFT/RIGHT can take the same speed), time = distance to the next
+   waypoint on that path / speed. Keep `-1,-1` only on pit-lane waypoints, as the stock files do.
+3. **`.aiw` start settings** (`pipeline/aiw.py`), to match the stock and working files: `autogengridf=(-1.0,
+   ...)` and `autogenaltgridf=(-1.0, ...)` so the game uses our `[GRID]` spots; a fourth path
+   `definepath=BLOCK` (its own `pathtime`, and `wp_pathinfo2`/`wp_oriantation`/`wp_pathflags` for
+   path 3 on every waypoint; the racing line itself will do); `StartingStretch=20`;
+   `LaneSpacing=4.50`. Possibly `teleportwp=(-1)`.
+4. **Start lights** (`pipeline/build_track.py` / `rf2_files.py`): a `StartLight` object over the start
+   line (a gantry, out of the car's way), written to an OBJ with one material per light named
+   `RDLTA`, `RDLTB`, ... (as many as `NumStartingLights`, now 2), and an `Instance=StartLight` in the
+   `.scn` with `MeshFile=StartLight.gmt CollTarget=False HATTarget=False`. `windows/export_gmt.py`
+   gives each material a flat texture named after it (`RDLTA.tga`), dark red. Optional: `PITLIGHTIN`
+   / `PITLIGHTOUT` at the pit lane ends, same idea.
+5. **`.aiw` values that differ from every working file** (run 7 table): `wp_pitlane=(1)` on every
+   waypoint, `pitlanepaths=(2,3)`, a `trackstate` like the stock ones (395), the last pit waypoint
+   pointing on to another pit waypoint or back to the racing line rather than to itself, an `[AUX]`
+   section, and the four missing header keys (`DelayPitCrewLoad=0`, `ultracarefulyellow=0`,
+   `SafetyCarReleaseDist=(0.8500, 0.9500)`, `AIDraftStickiness=(4.0000)`).

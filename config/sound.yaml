@@ -1,0 +1,135 @@
+# Trackside sound: reverb along the road and ambient sound emitters (pipeline/sound.py, docs/sound.md).
+#
+#   python pipeline/sound.py lap        # after build_track / dressing / horizon; re-runs cameras.py
+#
+# Two things reach the game, and both are UNCONFIRMED in it (Run 13 checklist in docs/sound.md):
+#  1. wp_reverb on every AI waypoint (.aiw): how much the car sound echoes there. We assume a level
+#     0..1; `aiw_reverb` chooses how it is written.
+#  2. AMBIENTSOUND blocks in the .cam (format from the Studio-397 developer guide's camera example):
+#     looping .wav files placed at points beside the road.
+# Every sound file is synthesised by pipeline/soundgen.py (our own, no samples). A CC0 recording can
+# replace any of them: put it in private/sound/<kind>.wav (or assets/sound/<kind>.wav if it is CC0 and
+# credited in docs/sound.md) and it is used instead, resampled to mono 44.1 kHz.
+
+aiw_reverb: level            # level: wp_reverb=(0.000..1.000); flag: 1 where level >= flag_threshold, else 0;
+                             # off: 0 everywhere (as v12)
+flag_threshold: 0.45
+station_step_m: 5            # analysis grid along the road
+
+reverb:
+  # What reflects, by mesh group (first part of the object name). 1 = hard stone or brick, 0 = nothing.
+  reflectivity:
+    Walls: 1.0
+    Buildings: 1.0
+    BldBack: 0.8
+    Bridges: 1.0
+    Rail: 0.3
+    Hedges: 0.25
+    Spectators: 0.3          # earth banks and stands
+    RaceDay: 0.15            # bales and air fences soak sound up
+    VergeL: 0.5              # verge mesh standing up beside the road = a bank or a rock cutting
+    VergeR: 0.5
+  material_reflectivity:     # overrides by material (last part of the object name), whatever the group
+    bank: 0.45               # earth and turf banks: soft
+    grass_verge: 0.3
+    hedge: 0.25
+    fence_wire: 0.0          # see-through
+    rock: 1.0
+    stone_wall: 1.0
+  bank_min_slope: 0.6       # verge ground counts only where it rises at least this steeply from the road edge
+  min_height_m: 1.2          # surfaces lower than this above the road reflect nothing useful
+  full_height_m: 4.0         # at this height and above a surface counts fully
+  near_m: 6.0                # from the centreline: a surface this close counts fully...
+  far_m: 28.0                # ...fading to nothing at this distance
+  overhead_height_m: 4.0     # solid above the road (footbridge, bridge deck) within half the road width
+  bridge_m: 15.0             # landmarks.csv road bridges without a measured length
+  footbridge_m: 8.0          # footbridges over the course count as overhead over this length
+  parapet_strength: 0.8      # stone parapets both sides of a road bridge
+  canopy_crown_m: 5.0        # tree vertices this far above the road and within canopy_reach_m count as canopy
+  canopy_reach_m: 10.0
+  # level = enclosure * w_enclosure + canyon * w_canyon + canopy * w_canopy + overhead * w_overhead
+  # enclosure = mean of the two sides, canyon = the weaker side (walls on BOTH sides = a village street)
+  w_enclosure: 0.6
+  w_canyon: 0.4
+  w_canopy: 0.30
+  w_overhead: 1.0
+  smooth_m: 25               # sound changes over a car length or two, not in 5 m steps
+  classes:                   # for notes and the profile plot; the first that matches wins
+    overhead:  {overhead: 0.3}
+    bridge:    {bridge: 0.4}
+    village:   {canyon: 0.35}
+    one_wall:  {side_max: 0.4}
+    woods:     {canopy: 0.5}
+    bank_hedge: {side_max: 0.12}
+    open:      {}
+
+emitters:
+  max_total: 250             # hard cap across all kinds; the quietest are dropped first
+  defaults:
+    # ATTENUATION=(a, b, c, d) as the developer guide's example (1.0, 0.75, 3.0, 0.022). The meaning of
+    # each number is not documented; we take a = volume and keep b, c, d per kind. Run 13 checks.
+    attenuation: [1.0, 0.75, 3.0, 0.022]
+  wind:
+    max: 45
+    file: wind
+    min_asl_m: 230           # moorland: Mountain Mile to Brandish, and the open top of Barregarrow
+    max_canopy: 0.2
+    spacing_m: 280
+    side_offset_m: 22
+    height_m: 2.0
+    volume: [0.55, 1.0]      # at min_asl_m .. at 420 m
+    attenuation: [1.0, 0.75, 6.0, 0.012]
+  gusts:                     # a second, sparser wind layer so the loop never sounds the same
+    max: 15
+    file: wind_gusts
+    min_asl_m: 300
+    max_canopy: 0.2
+    spacing_m: 650
+    side_offset_m: 35
+    height_m: 3.0
+    volume: [0.5, 0.85]
+    attenuation: [1.0, 0.75, 6.0, 0.010]
+  birds:
+    max: 70
+    files: [birds_a, birds_b]  # alternated, so neighbours differ
+    min_canopy: 0.45
+    min_stretch_m: 90
+    spacing_m: 200
+    into_trees_m: 14
+    height_m: 6.0
+    volume: 0.7
+    attenuation: [1.0, 0.75, 3.0, 0.022]
+  stream:
+    max: 35
+    file: stream
+    max_distance_m: 45       # water mesh this close to the road
+    spacing_m: 160
+    height_m: 0.5
+    volume: 0.8
+    attenuation: [1.0, 0.75, 2.0, 0.035]
+  crowd:
+    max: 80
+    files: [crowd_a, crowd_b]
+    spots_csv: data/viewing_spots.csv   # name, station_m, side, length_m, density 0..1 (crowds thread)
+    fallback_density: 0.6               # enclosures in config/dressing.yaml when the CSV is missing
+    fallback_length_m: 70
+    spacing_m: 45
+    side_offset_m: 9
+    height_m: 1.6
+    volume: [0.35, 1.0]                 # at density 0 .. 1
+    min_density: 0.15
+    attenuation: [1.0, 0.75, 4.0, 0.018]
+
+audio:
+  sample_rate: 44100
+  loop_s: 24
+  seed: 397
+  prefix: SMC_amb_           # every file name starts with this, so nothing clashes with another mod
+  target_rms_dbfs:           # loudness of each loop before the in-game volume
+    wind: -20
+    wind_gusts: -21
+    birds_a: -26
+    birds_b: -26
+    stream: -22
+    crowd_a: -21
+    crowd_b: -21

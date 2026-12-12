@@ -1,0 +1,490 @@
+"""Foliage drawn from scanned leaves (look pass, v16r): every crown, leaf cluster, shrub, hedge face and hedge
+fringe is composed by us from single-leaf photo scans (ambientCG "LeafSet" atlases, CC0; credited in
+docs/textures.md and docs/photo-sources.md), stamped at their real size in depth layers with baked shade:
+dark leaves deep in the crown, lit ones on the outside of each bough, sky showing between the boughs.
+
+Why: v16q drew each leaf as a flat ellipse 20-30 cm across in three colours, on round crowns ("budget polygonal
+bushes that look like they belong on a gameboy", Chris 11 Dec; captures drive_20261211_2129 c009_011, c010_027).
+
+Leaf scans are looked for in LEAF_DIRS (private/photo_textures/leaves/<asset>/, fetched by
+`python pipeline/textures.py fetch --only leaves`). Without them (the cloud) a leaf shape drawn by code is
+used, so the build never fails; the look is then estimated only.
+"""
+import math
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+import texgen
+
+ROOT = Path(__file__).resolve().parents[1]
+LEAF_DIRS = [ROOT / "private/photo_textures/leaves", ROOT / "work/look/leafsets"]
+ROTS = 16
+
+# species or use -> (ambientCG asset, real length of one scanned piece in metres). ESTIMATED lengths (typical
+# June leaf sizes); the asset is the nearest leaf shape among the CC0 scans, not always the same species.
+LEAF_SET = {
+    "oak": ("LeafSet016", 0.10), "ash": ("LeafSet005", 0.10), "ash_dying": ("LeafSet005", 0.10),
+    "sycamore": ("LeafSet010", 0.14), "beech": ("LeafSet014", 0.08), "copper_beech": ("LeafSet014", 0.08),
+    "lime": ("LeafSet004", 0.09), "cherry": ("LeafSet001", 0.09), "birch": ("LeafSet001", 0.05),
+    "hawthorn": ("LeafSet016", 0.045), "spruce": ("LeafSet019", 0.30), "douglas_fir": ("LeafSet019", 0.32),
+    "larch": ("LeafSet019", 0.26), "leylandii": ("LeafSet019", 0.22), "pine": ("LeafSet019", 0.30),
+    "horse_chestnut": ("LeafSet005", 0.20), "alder": ("LeafSet024", 0.08), "willow": ("LeafSet013", 0.10),
+    "rowan": ("LeafSet005", 0.07), "holly": ("LeafSet024", 0.06), "elder": ("LeafSet022", 0.09),
+    "monterey_cypress": ("LeafSet019", 0.25),
+    "gorse": ("LeafSet019", 0.14), "gorse_flower": ("LeafSet019", 0.14), "heather": ("LeafSet019", 0.08),
+    "bracken": ("LeafSet019", 0.55),
+    "fuchsia": ("LeafSet001", 0.05), "bramble": ("LeafSet022", 0.08), "grass": ("LeafSet013", 0.30),
+    "hedge": ("LeafSet016", 0.045), "hedge2": ("LeafSet024", 0.05), "hedge3": ("LeafSet001", 0.05),
+}
+ASSETS = sorted({v[0] for v in LEAF_SET.values()})
+
+_cache = {}
+
+
+def find_set(asset):
+    for d in LEAF_DIRS:
+        f = d / asset
+        col = next(iter(sorted(f.glob("*olor.jpg")) + sorted(f.glob("*olor.png"))), None) if f.exists() else None
+        opa = next(iter(sorted(f.glob("*pacity.jpg")) + sorted(f.glob("*pacity.png"))), None) if f.exists() else None
+        if col and opa:
+            return col, opa
+    return None
+
+
+def have_photos():
+    return all(find_set(a) for a in ASSETS)
+
+
+def _drawn_leaf(asp=1.8, n=96):
+    """Fallback leaf (no scans on this machine): a pointed oval with a midrib and veins."""
+    yy, xx = np.mgrid[0:n, 0:n] / (n - 1) * 2 - 1
+    w = (1 - yy ** 2) ** 0.8 / asp
+    m = np.abs(xx) < w
+    shade = 0.9 + 0.1 * np.cos(xx * 9) - 0.25 * (np.abs(xx) < 0.03) - 0.1 * (np.abs(((yy * 6) % 1) - np.abs(xx) * 1.2) < 0.06)
+    rgb = np.stack([0.42 * shade, 0.55 * shade, 0.25 * shade], -1)
+    return [np.dstack([rgb, m.astype(float)])]
+
+
+def scans(asset):
+    """The single leaves (or sprays) of one atlas: list of RGBA float arrays, cropped, colour bled past the edge."""
+    if asset in _cache:
+        return _cache[asset]
+    from scipy import ndimage
+    found = find_set(asset)
+    if not found:
+        _cache[asset] = _drawn_leaf(3.0 if asset == "LeafSet013" else 1.7)
+        return _cache[asset]
+    col = np.asarray(Image.open(found[0]).convert("RGB"), float) / 255
+    opa = np.asarray(Image.open(found[1]).convert("L"), float) / 255
+    lab, n = ndimage.label(opa > 0.5)
+    out = []
+    big = max(ndimage.sum(opa > 0.5, lab, range(1, n + 1)))
+    for k, sl in enumerate(ndimage.find_objects(lab), 1):
+        m = lab[sl] == k
+        if m.sum() < 0.12 * big:
+            continue
+        m2 = ndimage.binary_erosion(m, iterations=2)          # the scan's dark rim
+        rgb = col[sl].copy()
+        rgb[~m2] = rgb[m2].mean(0)
+        out.append(np.dstack([rgb, m2.astype(float)]))
+    _cache[asset] = out or _drawn_leaf()
+    return _cache[asset]
+
+
+def sprites(asset, length_px, rng_seed=0):
+    """Rotated, resized stamps of an atlas's leaves: list (per leaf) of ROTS (rgb (h,w,3) with mean 1, mask (h,w))."""
+    key = (asset, round(float(length_px), 1))
+    if key in _cache:
+        return _cache[key]
+    out = []
+    for s in scans(asset):
+        h, w = s.shape[:2]
+        k = length_px / max(h, w)
+        im = Image.fromarray((np.clip(s, 0, 1) * 255).astype(np.uint8), "RGBA")
+        mean = s[..., :3][s[..., 3] > 0.5].mean(0)
+        per = []
+        for r in range(ROTS):
+            q = im.rotate(360.0 * r / ROTS, resample=Image.BICUBIC, expand=True)
+            q = q.resize((max(2, int(round(q.width * k))), max(2, int(round(q.height * k)))), Image.BOX if k < 0.5 else Image.BILINEAR)
+            a = np.asarray(q, float) / 255
+            mask = a[..., 3] > 0.45
+            if not mask.any():
+                mask[a.shape[0] // 2, a.shape[1] // 2] = True
+            per.append((a[..., :3] / mean, mask))
+        out.append(per)
+    _cache[key] = out
+    return out
+
+
+class Canvas:
+    """RGB + coverage + a depth map (0 back .. 1 front) that leaves are stamped into; wrap=True for seamless tiles."""
+
+    def __init__(self, h, w, wrap=False):
+        self.rgb = np.zeros((h, w, 3))
+        self.cov = np.zeros((h, w))
+        self.depth = np.zeros((h, w))
+        self.wrap = wrap
+
+    def stamp(self, spr, cx, cy, colour, depth=1.0):
+        rgb, mask = spr
+        h, w = mask.shape
+        H, W = self.cov.shape
+        x0, y0 = int(cx) - w // 2, int(cy) - h // 2
+        if self.wrap:
+            ys = np.arange(y0, y0 + h)[:, None]
+            xs = (np.arange(x0, x0 + w) % W)[None, :]
+            Y, X = np.broadcast_arrays(ys % H if self.wrap != "x" else ys, xs)
+            Y, X = Y[mask], X[mask]
+            if self.wrap == "x":
+                ok = (Y >= 0) & (Y < H)
+                Y, X = Y[ok], X[ok]
+                self.rgb[Y, X] = (rgb * colour)[mask][ok]
+                self.cov[Y, X] = 1
+                self.depth[Y, X] = depth
+                return
+            self.rgb[Y, X] = rgb[mask] * colour
+            self.cov[Y, X] = 1
+            self.depth[Y, X] = depth
+            return
+        xa, ya, xb, yb = max(x0, 0), max(y0, 0), min(x0 + w, W), min(y0 + h, H)
+        if xa >= xb or ya >= yb:
+            return
+        m = mask[ya - y0:yb - y0, xa - x0:xb - x0]
+        self.rgb[ya:yb, xa:xb][m] = (rgb[ya - y0:yb - y0, xa - x0:xb - x0] * colour)[m]
+        self.cov[ya:yb, xa:xb][m] = 1
+        self.depth[ya:yb, xa:xb][m] = depth
+
+
+LIGHT = np.array([-0.25, -0.80, 0.55]) / np.linalg.norm([-0.25, -0.80, 0.55])   # image x right, y down, z to the eye
+
+
+def _leaf_colour(pal, rng, shade):
+    """One leaf's colour: a palette entry, a little hue wander, the bough's shade; a few pale (underside, sunlit through)."""
+    k = rng.choice(3, p=[0.30, 0.45, 0.25])
+    c = pal[k] * rng.uniform(0.90, 1.10)
+    if rng.random() < 0.07:
+        c = c * np.array([1.22, 1.18, 0.95])
+    return c * shade
+
+
+def bough(cv, spr, pal, rng, cx, cy, rx, ry, z, dens=1.0, top=1.0, ragged=0.28):
+    """One bough of leaves: an ellipsoid lit from above, leaves stamped dark-first so the lit ones lie on top.
+    z -1 (far side of the crown) .. 1 (near side) dims it; top 0..1 scales the light (lower boughs are shaded)."""
+    mask0 = spr[0][0][1]
+    leaf_area = max(mask0.sum() * 0.8, 4.0)
+    n = int(np.pi * rx * ry / leaf_area * 2.6 * dens)
+    if n <= 0:
+        return
+    t = rng.uniform(0, 2 * np.pi, n)
+    lobes = 1 + ragged * (np.sin(3 * t + rng.uniform(0, 6.3)) * 0.6 + np.sin(7 * t + rng.uniform(0, 6.3)) * 0.4)
+    d = rng.uniform(0, 1, n) ** 0.62 * lobes * np.where(rng.random(n) < 0.06, rng.uniform(1.0, 1.35, n), 1.0)   # thinner toward the rim, a few strays
+    dx, dy = np.cos(t) * d, np.sin(t) * d
+    nz = np.sqrt(np.clip(1 - dx * dx - dy * dy, 0.02, 1))
+    lam = np.clip(dx * LIGHT[0] + dy * LIGHT[1] + nz * LIGHT[2], 0, 1)
+    shade = (0.46 + 0.74 * lam) * (0.72 + 0.28 * (z + 1) / 2) * (0.74 + 0.26 * top)
+    shade *= rng.uniform(0.82, 1.12, n)                          # leaf to leaf: angle to the light                 # the rim falls away into the crown
+    order = np.argsort(shade + rng.normal(0, 0.10, n))
+    ns, nr = len(spr), ROTS
+    si, ri = rng.integers(0, ns, n), rng.integers(0, nr, n)
+    for j in order:
+        cv.stamp(spr[si[j]][ri[j]], cx + dx[j] * rx, cy + dy[j] * ry, _leaf_colour(pal, rng, shade[j]), 0.5 + 0.25 * (z + 1))
+
+
+def limb(cv, rng, x0, y0, x1, y1, w0, w1, colour, sag=0.0):
+    """A tapering, slightly crooked limb from (x0, y0) to (x1, y1), bark-streaked."""
+    L = max(int(math.hypot(x1 - x0, y1 - y0)), 2)
+    col = np.asarray(colour, float)
+    nx, ny = -(y1 - y0) / L, (x1 - x0) / L
+    bend = rng.normal(0, 0.06) * L
+    H, W = cv.cov.shape
+    for i in range(L + 1):
+        t = i / L
+        x = x0 + (x1 - x0) * t + nx * bend * math.sin(np.pi * t)
+        y = y0 + (y1 - y0) * t + ny * bend * math.sin(np.pi * t) + sag * math.sin(np.pi * t)
+        w = w0 + (w1 - w0) * t
+        xa, xb = int(round(x - w)), int(round(x + w)) + 1
+        ya, yb = int(round(y - max(w * 0.5, 0.5))), int(round(y + max(w * 0.5, 0.5))) + 1
+        xa, xb, ya, yb = max(xa, 0), min(xb, W), max(ya, 0), min(yb, H)
+        if xa < xb and ya < yb:
+            k = 0.78 + 0.3 * (np.arange(xa, xb) - xa) / max(xb - xa - 1, 1)       # lit on one side
+            cv.rgb[ya:yb, xa:xb] = col * k[None, :, None] * rng.uniform(0.9, 1.08)
+            cv.cov[ya:yb, xa:xb] = 1
+            cv.depth[ya:yb, xa:xb] = 0.4
+
+
+def crown(species, sp, rng, n, variant=0, bark=(62, 52, 44)):
+    """Side view of one tree on an n x n cell: trunk, limbs, boughs of scanned leaves with sky between them."""
+    asset, leaf_m = LEAF_SET.get(species, LEAF_SET["sycamore"])
+    pal = np.array(sp["pal"], float) / 255.0
+    o = sp["outline"]
+    cv = Canvas(n, n)
+    barkc = np.array(bark) / 255.0
+    crown_m = {"cone": 16.0, "umbrella": 12.0}.get(o, 10.0)        # metres the cell stands for (ESTIMATED typical card)
+    lpx = float(np.clip(leaf_m / crown_m * n * 1.25, 4.5, 26.0))    # leaves a little over size so they survive the mips
+    spr = sprites(asset, lpx)
+    dens = sp.get("dens", 1.0)
+    boughs = []                                                     # (cx, cy, rx, ry, z)
+    if o == "cone":
+        tiers = sp.get("tiers", 10)
+        if variant:
+            tiers = max(5, int(tiers * rng.uniform(0.7, 0.9)))
+        top_y, bot_y = n * 0.04, n * (0.93 if not variant else 0.80)
+        half_w = n * (0.40 if not variant else 0.31) * (0.62 if sp.get("dense") else 1.0)
+        limb(cv, rng, n / 2, n * 0.995, n / 2 + rng.normal(0, 2), top_y + 4, n * 0.016, 1.0, barkc)
+        for k in range(tiers):
+            t = (k + 0.6) / tiers
+            y = top_y + (bot_y - top_y) * t
+            half = half_w * (0.08 + 0.92 * t) * rng.uniform(0.85, 1.1)
+            th = (bot_y - top_y) / tiers
+            m = 1 if half < n * 0.06 else int(rng.integers(2, 4)) + (2 if sp.get("dense") else 0)
+            for j in range(m):
+                u = (j + 0.5) / m * 2 - 1 + rng.normal(0, 0.12)
+                if not sp.get("dense") and abs(u) > 0.2:
+                    limb(cv, rng, n / 2, y - th * 0.2, n / 2 + u * half, y + abs(u) * th * 0.5, 1.6, 0.6, barkc * 0.8)
+                boughs.append((n / 2 + u * half * 0.8, y + abs(u) * th * 0.55, max(half / m * 1.15, n * 0.035),
+                               th * (0.78 if not sp.get("airy") else 0.55), rng.uniform(-1, 1), 1 - 0.5 * abs(u)))
+        dens *= 1.0 if not sp.get("airy") else 0.6
+    else:
+        if o == "umbrella":
+            RX, RY, CY = n * 0.42, n * (0.20 if not sp.get("dense") else 0.30), n * (0.26 if not sp.get("dense") else 0.36)
+            if variant:
+                RX, RY, CY = n * 0.34, n * 0.14, n * 0.18
+            trunk_top = CY + RY * 0.3
+            nb = 9 if not sp.get("dense") else 14
+        else:
+            RX = n * {"oval": 0.34, "narrow": 0.26, "dome": 0.44, "weeping": 0.42, "windswept": 0.36}.get(o, 0.42)
+            # the crown fills the cell down to its foot: the card starts at the crown base, so any bare stem drawn
+            # here lifts the leaves off the 3D trunk (v16r pilot: balls on poles)
+            RY = n * (0.45 if o != "dome" else 0.40)
+            CY = n * (0.50 if o != "dome" else 0.46)
+            trunk_top = (CY + RY * 0.55) if o != "narrow" else CY + RY * 0.2
+            nb = 15
+            if variant:                                              # older, high-crowned, lopsided
+                RX *= rng.uniform(0.74, 0.86)
+                RY *= rng.uniform(0.70, 0.80)
+                CY = n * 0.06 + RY
+                trunk_top = CY + RY * 0.5
+                nb = 11
+        CX = n * (0.5 if o != "windswept" else 0.52) + (n * rng.choice([-1, 1]) * rng.uniform(0.03, 0.07) if variant else 0)
+        tx = n * 0.5
+        limb(cv, rng, tx, n * 0.995, tx + (CX - tx) * 0.4, trunk_top, n * 0.024, n * 0.013, barkc)
+        # boughs: spread over the outline, big ones inside and smaller ones pushing out past it unevenly
+        for k in range(nb):
+            a = 2 * np.pi * (k + rng.uniform(0, 0.8)) / nb
+            d = rng.uniform(0.25, 0.80) if k % 3 else rng.uniform(0.0, 0.35)
+            r = rng.uniform(0.20, 0.40) * min(RX, RY) * (1.25 - 0.45 * d)
+            bx, by = CX + math.cos(a) * d * RX, CY + math.sin(a) * d * RY * (1.0 if math.sin(a) < 0 else 0.8)
+            if o == "windswept":
+                bx += (CY + RY - by) * 0.16
+            boughs.append((bx, by, r * rng.uniform(1.0, 1.35), r * rng.uniform(0.75, 1.0), rng.uniform(-1, 1),
+                           float(np.clip(1 - (by - (CY - RY)) / (2 * RY), 0, 1))))
+        if not variant and o != "umbrella":                          # low boughs hanging below the crown's widest part
+            for k in range(5):
+                bx = CX + rng.uniform(-0.8, 0.8) * RX
+                boughs.append((bx, CY + RY * rng.uniform(0.62, 0.92), RX * rng.uniform(0.16, 0.26), RY * rng.uniform(0.10, 0.18),
+                               rng.uniform(-1, 1), 0.25))
+        if o == "weeping":
+            for k in range(9):
+                bx = CX + rng.uniform(-0.95, 0.95) * RX
+                boughs.append((bx, CY + RY * rng.uniform(0.3, 0.9), RX * 0.10, RY * rng.uniform(0.35, 0.6), rng.uniform(-1, 1), 0.4))
+        # limbs from the trunk top to the boughs (seen through the gaps)
+        lx, ly = tx + (CX - tx) * 0.4, trunk_top
+        for bx, by, rx_, ry_, z, _ in sorted(boughs, key=lambda b: -b[4])[: (9 if not sp.get("twigs") else 14)]:
+            limb(cv, rng, lx, ly + rng.uniform(0, n * 0.06), bx, by, n * 0.010, 1.0, barkc * rng.uniform(0.8, 1.0))
+        if sp.get("twigs"):                                          # ash dieback: bare grey twigs out of the top
+            for _ in range(22):
+                a = rng.uniform(-2.6, -0.5)
+                limb(cv, rng, CX + rng.uniform(-0.5, 0.5) * RX, CY, CX + math.cos(a) * RX * rng.uniform(0.7, 1.1),
+                     CY + math.sin(a) * RY * rng.uniform(0.7, 1.1), 1.2, 0.5, np.array([0.50, 0.48, 0.44]))
+    # deep interior first: small dark boughs behind everything, so gaps show shaded leaves, not only sky
+    for bx, by, rx_, ry_, z, top in boughs:
+        if rng.random() < 0.6 * min(dens + 0.1, 1.0):
+            bough(cv, spr, pal * 0.42, rng, bx + rng.normal(0, rx_ * 0.3), by + rng.normal(0, ry_ * 0.3), rx_ * 0.7, ry_ * 0.7,
+                  -1.0, dens=0.4 * dens, top=0.3)
+    for bx, by, rx_, ry_, z, top in sorted(boughs, key=lambda b: b[4]):
+        bough(cv, spr, pal, rng, bx, by, rx_, ry_, z, dens=dens, top=top)
+    if sp.get("flowers"):
+        _flowers(cv, rng, sp)
+    return cv.rgb, cv.cov
+
+
+def _flowers(cv, rng, sp, size=(2, 4)):
+    f = np.array(sp["flowers"]) / 255.0
+    ys, xs = np.nonzero((cv.cov > 0) & (cv.depth > 0.6))
+    if not len(xs):
+        return
+    for j in rng.integers(0, len(xs), int(len(xs) * sp["fl"] / 30)):
+        r = int(rng.integers(*size))
+        y, x = ys[j], xs[j]
+        cv.rgb[max(y - r, 0):y + r, max(x - r, 0):x + r] = f * rng.uniform(0.8, 1.0)
+
+
+def cluster(species, sp, rng, n):
+    """A spray of boughs seen close (the cards on a crown's surface): leaves at about 7 mm a texel, twigs showing."""
+    asset, leaf_m = LEAF_SET.get(species, LEAF_SET["sycamore"])
+    pal = np.array(sp["pal"], float) / 255.0
+    cv = Canvas(n, n)
+    card_m = 3.6                                                    # ESTIMATED: cards are 0.8-1.05 x the crown radius
+    lpx = float(np.clip(leaf_m / card_m * n, 7.0, 40.0))
+    spr = sprites(asset, lpx)
+    c = n / 2
+    twig = np.array([0.24, 0.20, 0.16])
+    pts = []
+    for k in range(7):
+        a = 2 * np.pi * (k + rng.uniform(0, 0.7)) / 7
+        d = rng.uniform(0.30, 0.62) * n * 0.5 if k else 0.0
+        pts.append((c + math.cos(a) * d, c + math.sin(a) * d, rng.uniform(0.17, 0.27) * n, rng.uniform(-1, 1)))
+    for x, y, r, z in pts[1:]:
+        limb(cv, rng, c, c + n * 0.05, x, y, 2.2, 0.8, twig)
+    dens = sp.get("dens", 1.0)
+    for x, y, r, z in pts:
+        bough(cv, spr, pal * 0.45, rng, x, y, r * 0.8, r * 0.8, -1, dens=0.45 * dens, top=0.4)
+    for x, y, r, z in sorted(pts, key=lambda p: p[3]):
+        bough(cv, spr, pal, rng, x, y, r * rng.uniform(1.0, 1.25), r * rng.uniform(0.8, 1.0), z, dens=0.9 * dens,
+              top=float(np.clip(1 - y / n, 0, 1)), ragged=0.4)
+    if sp.get("flowers"):
+        _flowers(cv, rng, sp, (3, 7))
+    return cv.rgb, cv.cov
+
+
+def shrub(look, sp, rng, n):
+    """Gorse, heather, bracken: a low ragged clump rising from the foot of the cell; no dome outline."""
+    asset, leaf_m = LEAF_SET.get(look, LEAF_SET["gorse"])
+    pal = np.array(sp["pal"], float) / 255.0
+    cv = Canvas(n, n)
+    card_m = 1.6 if not sp.get("fronds") else 1.3
+    spr = sprites(asset, float(np.clip(leaf_m / card_m * n, 8.0, 240.0)))
+    if sp.get("fronds"):                                             # bracken: whole fronds arching out of the ground
+        k = int(rng.integers(16, 24))
+        for j in sorted(range(k), key=lambda _: rng.random()):
+            x = n * rng.uniform(0.18, 0.82)
+            y = n * rng.uniform(0.50, 0.86)
+            shade = rng.uniform(0.55, 1.0) * (0.6 + 0.4 * (1 - y / n))
+            s = spr[int(rng.integers(len(spr)))]
+            # fronds stand up and lean: the scans lie flat, so use the rotations near vertical
+            r = int(rng.choice([3, 4, 5, 11, 12, 13]))
+            cv.stamp(s[r], x, y, _leaf_colour(pal, rng, shade), 0.6)
+        cv.cov[int(n * 0.985):] = 0
+        return cv.rgb, cv.cov
+    if sp.get("blades"):                                             # long June grass: a tussock of blades, seed heads above
+        seed = np.array(sp.get("seed", (176, 160, 104)), float) / 255.0
+        k = int(rng.integers(260, 330))
+        for j in range(k):
+            x0 = n * float(np.clip(0.5 + rng.normal(0, 0.20), 0.04, 0.96))
+            lean = rng.normal(0, 0.22) + (x0 / n - 0.5) * 0.9
+            L = n * rng.uniform(0.25, 0.80) * (1 - 0.45 * min(abs(x0 / n - 0.5) * 2, 1) ** 2)
+            shade = rng.uniform(0.55, 1.05)
+            c = _leaf_colour(pal, rng, shade)
+            x1, y1 = x0 + lean * L, n * 0.99 - L * math.cos(min(abs(lean), 1.2))
+            limb(cv, rng, x0, n * 0.99, x1, y1, rng.uniform(2.2, 4.0), 0.6, c, sag=-abs(lean) * L * 0.10)
+            if rng.random() < 0.22 and L > n * 0.5:                  # a seed head: buff, a little above the blade
+                for q in range(int(rng.integers(5, 9))):
+                    yy, xx = int(y1 - q * 2.2), int(x1 + lean * q * 1.5 + rng.normal(0, 1.0))
+                    if 1 <= yy < n - 2 and 1 <= xx < n - 2:
+                        cv.rgb[yy:yy + 2, xx - 1:xx + 2] = seed * rng.uniform(0.85, 1.1)
+                        cv.cov[yy:yy + 2, xx - 1:xx + 2] = 1
+        cv.cov[int(n * 0.985):] = 0
+        return cv.rgb, cv.cov
+    d = sp.get("dome", 0.6)
+    stem = np.array([0.22, 0.19, 0.14])
+    tops = []
+    if sp.get("arch"):                                               # bramble: long shoots arching out and down
+        for k in range(int(rng.integers(5, 8))):
+            x1 = n * rng.uniform(0.06, 0.94)
+            y1 = n * rng.uniform(0.35, 0.8)
+            limb(cv, rng, n * rng.uniform(0.4, 0.6), n * 0.99, x1, y1, 1.6, 0.7, stem * 1.5, sag=-n * rng.uniform(0.10, 0.22))
+            for q in range(4):
+                t = (q + 1) / 4
+                bough(cv, spr, pal * rng.uniform(0.8, 1.0), rng, n * 0.5 + (x1 - n * 0.5) * t, n * 0.99 + (y1 - n * 0.99) * t - n * 0.16 * math.sin(np.pi * t),
+                      n * 0.07, n * 0.05, rng.uniform(-1, 1), dens=0.7, top=0.8, ragged=0.5)
+    for k in range(int(rng.integers(7, 11))):
+        x = n * rng.uniform(0.16, 0.84)
+        hgt = d * rng.uniform(0.45, 1.0) * (1 - 0.5 * abs(x / n - 0.5) * 2)
+        tops.append((x, n * (1 - hgt), rng.uniform(0.09, 0.17) * n, rng.uniform(-1, 1)))
+        limb(cv, rng, n * 0.5 + (x - n * 0.5) * 0.3, n * 0.99, x, n * (1 - hgt), 2.0, 0.8, stem)
+    for x, y, r, z in sorted(tops, key=lambda p: p[3]):
+        yb = y
+        while yb < n * 0.97:                                        # leaves down the whole stem to the ground
+            t = (yb - y) / max(n - y, 1)
+            bough(cv, spr, pal * (0.5 if z < -0.3 else 1.0), rng, x + (n * 0.5 - x) * 0.3 * t, yb, r * (1 + 0.5 * t), r * 0.8, z,
+                  dens=0.8, top=1 - t, ragged=0.45)
+            yb += r * 0.9
+    if sp.get("flowers"):
+        _flowers(cv, rng, sp, (2, 4))
+    cv.cov[int(n * 0.985):] = 0
+    return cv.rgb, cv.cov
+
+
+def leaf_mass(shape, size_m, rng, sets=("hedge", "hedge2", "hedge3"), pal=((104, 128, 62), (80, 104, 48), (58, 80, 38)),
+              gaps=0.10, scale=1.0):
+    """Seamless tile of a hedge or canopy face: scanned leaves at real size in three depth layers, dark gaps
+    between them. Returns the detail dict texgen generators return (rgb mean 1, height m, roughness)."""
+    H, W = shape
+    cv = Canvas(H, W, wrap=True)
+    pal = np.array(pal, float) / 255.0
+    px_m = W / size_m[0]
+    clump = texgen.noise(shape, size_m, rng, f_lo=0.5, f_hi=5, beta=1.8)       # boughs and hollows over 0.3-2 m
+    cv.rgb[:] = pal[2] * 0.42
+    for layer, (shade, cover) in enumerate(((0.50, 0.9), (0.74, 0.9), (1.0, 0.75))):
+        for name in sets:
+            asset, leaf_m = LEAF_SET[name]
+            spr = sprites(asset, max(leaf_m * px_m * scale, 4.0))
+            area = max(spr[0][0][1].sum() * 0.8, 4.0)
+            n = int(H * W / area * cover * 1.5 / len(sets))
+            xs, ys = rng.uniform(0, W, n), rng.uniform(0, H, n)
+            keep = clump[ys.astype(int) % H, xs.astype(int) % W] > (0.45 * layer - 1.7 + rng.uniform(-0.8, 0.8, n)) if layer else np.ones(n, bool)
+            si, ri = rng.integers(0, len(spr), n), rng.integers(0, ROTS, n)
+            for j in np.nonzero(keep)[0]:
+                lit = shade * (0.85 + 0.15 * np.clip(clump[int(ys[j]) % H, int(xs[j]) % W], -1, 1))
+                cv.stamp(spr[si[j]][ri[j]], xs[j], ys[j], _leaf_colour(pal, rng, lit), (layer + 1) / 3)
+    hole = cv.depth < 0.2
+    hole &= texgen.noise(shape, size_m, rng, f_lo=1, f_hi=12, beta=1.5) > (1.6 - 6 * gaps)
+    height = texgen.blur(cv.depth, 1.0) * 0.05
+    return dict(rgb=texgen.norm_rgb(cv.rgb), height=height, rough=np.full(shape, 0.82), depth=cv.depth)
+
+
+def fringe(W, H, length_m, height_m, rng, solid=0.38):
+    """Ragged top of a hedge as a cut-out strip, seamless along its length: solid leaves in the lowest `solid`
+    of the height (it sits inside the hedge), above it uneven sprays and the odd long shoot. RGBA 0..1."""
+    cv = Canvas(H, W, wrap="x")
+    pal = np.array(((104, 128, 62), (80, 104, 48), (58, 80, 38)), float) / 255.0
+    px_m = W / length_m
+    stem = np.array([0.20, 0.17, 0.13])
+    top = 0.60 + 0.16 * texgen.noise((1, W), (length_m, 1.0), rng, f_lo=0.25, f_hi=3.0, beta=1.4)[0]   # share of the height
+    top = np.clip(top, 0.42, 0.86)
+    sets = [sprites(*[LEAF_SET[k][0], max(LEAF_SET[k][1] * px_m, 4.0)]) for k in ("hedge", "hedge2", "hedge3")]
+    for layer, shade in enumerate((0.45, 0.72, 1.0)):
+        # the mass under the top line: boughs scattered evenly (v16r first try stacked them under each shoot, which
+        # read as vertical stripes on the hedge face sprays, pilot render at station 3250)
+        for s_ in range(int(length_m * height_m * 55)):
+            x = rng.uniform(0, W)
+            t = top[int(x) % W]
+            y = H * (1 - t * rng.uniform(0.0, 1.0) ** 0.7)
+            r = rng.uniform(0.05, 0.11) * px_m
+            if y - r * 0.6 > 0:
+                bough(cv, sets[int(rng.integers(3))], pal * shade, rng, x, y, r * rng.uniform(1.0, 1.5), r * 0.8, layer - 1.0,
+                      dens=0.75, top=float(np.clip(1.2 - y / H, 0, 1)), ragged=0.5)
+        if not layer:
+            continue
+        for s_ in range(int(length_m * 1.3)):                        # the odd shoot left to grow past the cut
+            x = rng.uniform(0, W)
+            t = min(top[int(x) % W] * rng.uniform(1.08, 1.4), 0.97)
+            y_top = H * (1 - t)
+            x_top = x + rng.normal(0, 0.06 * px_m)
+            for i in range(int(H * 0.5)):
+                yy = int(y_top + i)
+                if yy >= H:
+                    break
+                cv.rgb[yy, int(x_top + (x - x_top) * i / (H * 0.5)) % W] = stem
+                cv.cov[yy, int(x_top + (x - x_top) * i / (H * 0.5)) % W] = 1
+            for q in range(3):
+                r = rng.uniform(0.04, 0.07) * px_m
+                if y_top + q * r - r > 0:
+                    bough(cv, sets[int(rng.integers(3))], pal * shade, rng, x_top + rng.normal(0, r * 0.5), y_top + q * r * 1.2 + r, r, r * 0.9,
+                          layer - 1.0, dens=0.6, top=1.0, ragged=0.6)
+    cv.cov[int(H * (1 - solid)):] = 1
+    fill = cv.rgb.sum(-1) == 0
+    cv.rgb[fill] = pal[2] * 0.4
+    return np.dstack([cv.rgb, cv.cov])

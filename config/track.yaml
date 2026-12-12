@@ -1,0 +1,408 @@
+# Everything about the track that is a setting, not a shape: place and sky, weather, Real Road, AI,
+# track limits, pits and the session. Grip per surface is in config/surfaces.yaml.
+#
+# The pipeline writes these into the .gdb, .wet and .aiw (pipeline/rf2_files.py, pipeline/aiw.py).
+# Every number is a starting point. Tune in the game, change it here, rebuild.
+#
+# Key names: `gdb_extra` at the bottom is written to the .gdb as is, so a key the game turns out to
+# spell differently can be fixed there without touching code.
+
+location:
+  # latitude, longitude and altitude come from the build (the middle of the course)
+  place: Isle of Man
+  timezone_gmt_h: 0.0              # hours from GMT
+  dst_range: [87.8, 301.3, 1987, 2100]   # day-of-year range of summer time (last Sunday of March to October)
+  race_date: June 6, 2026          # sets the sun's path: early June, sunrise about 04:50, sunset about 21:40 local
+
+sky:                               # written to the .gdb; adjustable live in ModDev (Time rollout)
+  AirPollution: 0.15               # 0 to 1; clean island air
+  NightLightPollution: 0.6         # 0.01 to 30; small towns only
+  HazeBaseScale: 1.2               # sea haze on a clear day
+  HazeCloudyScale: 1.3
+  HazeStormScale: 1.5
+  HazeDawnScale: 1.3
+
+weather:                           # the .wet file: the default scripted weather, five slots per session
+  slot_minutes: 30
+  defaults: {sky: 1, rain_change: 0, rain_density: 0, temperature_c: 15, humidity: 70, wind_kph: 18, wind_dir_deg: 225}
+  # sky: 0 clear .. 4 overcast (higher numbers are rain). Each list has five slots; a short list repeats its last value.
+  practice:   {start: "10:20", sky: [2, 2, 1, 1, 1], temperature_c: [13, 14, 15, 15, 16]}
+  qualifying: {start: "18:20", sky: [1, 1, 1, 0, 0], temperature_c: [15, 15, 14, 14, 13]}   # evening, like practice week
+  race:       {start: "10:45", sky: [1, 1, 1, 2, 1], temperature_c: [14, 15, 16, 16, 17]}
+
+real_road:
+  # Rubber on the road at the start of each session. `natural` = no preset, the road as the game makes
+  # it, which suits a public road that opens to traffic every night. Any other value names a preset
+  # file, e.g. Light -> Light.rrbin: the game only looks for it in the track's own layout folder, so it
+  # has to be saved from a ModDev session on this track and shipped with the layout.
+  presets: {test_day: natural, practice: natural, qualifying: natural, warmup: natural, race: natural}
+  # [TRACKVARS] in the .tdf: grip of the whole road before any rubber.
+  trackvars: {RoadDryGrip: 1.0, RoadBumpAmp: 0.002, RoadBumpLen: 5.7}
+  # Road under trees. rFactor 2 has no per-stretch drying rate, so "damp under the trees" is done as a
+  # surface: tarmac under tree cover is its own material (tarmac_shaded), with less wet grip in
+  # config/surfaces.yaml. Dry grip is the same, so it only matters when it rains.
+  shaded:
+    enabled: true
+    canopy_min_m: 6.0              # canopy at least this high over the road counts as cover
+    cover_fraction: 0.5            # share of the road width and length that must be covered
+    window_m: 60                   # judged over this length of road
+    min_run_m: 80                  # shorter covered stretches are ignored
+  # Not track settings (set per session in the game or in player.JSON, same for every track):
+  # Real Road time scale (how fast rubber builds) and whether rain is on at all.
+
+ai:
+  spacing_m: 5.0                 # metres between racing-line waypoints (stock 4.5-5; 12,159 on our lap). 10 halves the count (pipeline/aiw.py)
+  racing_line: true                # false = the middle of the road
+  edge_margin_m: 1.3               # the line keeps the car's centre this far inside the road edge (walls are close)
+  line_smooth: 0.15                # 0 = shortest-curvature line, higher = stays nearer the middle
+  side_paths_m: 1.5                # the LEFT / RIGHT overtaking paths sit this far either side
+  grip_g: 1.35                 # cornering grip used for the speed profile
+  brake_g: 1.10
+  accel_g: 0.50                 # at low speed; falls away with speed
+  top_speed_kph: 280
+  crest_caution: 1.0               # 1 = full loss of grip over crests counted, 0 = ignored
+  crest_unload_max: 0.85           # a crest may take this share of the weight off (was 0.6): on straight crests the 2016 record car is 160-174 mph where 0.6 held ours to 126-139 (docs/film-2016-higgins.md 3); grip in bends over crests still falls through crest_caution
+  crest_unload_bend_max: 0.6       # where the line bends tighter than crest_bend_radius_m, and at crest_careful_at
+  crest_bend_radius_m: 800        # Glencrutchery Road (843 m) still counts as straight
+  # crests in long bends (1,100-1,400 m) with side load on 26-34 % of the weight (review-v16f 5): the bend cap there too
+  crest_careful_at: [[17491, 120], [20306, 120], [21256, 120], [36467, 120]]
+  speed_scale: 0.95                 # margin on the whole profile. With these values the predicted lap is close to the 19:15.9 production-car record; raise it for faster cars
+  starting_stretch_m: 20.0         # as the stock tracks
+  lane_spacing_m: 4.5              # as the stock tracks; the steward lines cars up in lanes this far apart
+  # Corners where the published guides say to brake early or that catch drivers out
+  # (data/pace_notes.csv, by corner name). Over approach_m before the corner the AI brakes at
+  # brake_scale of its normal effort, and takes the corner at speed_scale of the geometric limit.
+  caution:
+    approach_m: 250
+    corner_m: 40
+    corners:
+      Quarterbridge:     {brake_scale: 0.80, speed_scale: 0.95}   # first heavy stop, downhill, cold brakes
+      Braddan Bridge:    {brake_scale: 0.85, speed_scale: 0.95}   # brake more than it looks
+      Ballacraine:       {brake_scale: 0.85, speed_scale: 0.96}   # heavy stop
+      Ballaugh Bridge:   {brake_scale: 1.00, speed_scale: 0.90}   # brake late, but the bridge is a jump
+      Sulby Bridge:      {brake_scale: 0.85, speed_scale: 0.96}   # hard stop from top speed
+      Windy Corner:      {brake_scale: 0.90, speed_scale: 0.96}   # brake just after the kink
+      Creg-ny-Baa:       {brake_scale: 0.80, speed_scale: 0.95}   # brake early and gently, downhill
+      Cronk-ny-Mona:     {brake_scale: 0.85, speed_scale: 0.96}   # brake hard after the last kink
+      Signpost Corner:   {brake_scale: 0.85, speed_scale: 0.94}   # easy to overcook
+      Governor's Bridge: {brake_scale: 1.00, speed_scale: 0.95}   # brake late; dip
+      Ballagarey:        {brake_scale: 0.70, speed_scale: 0.94}   # v16r: the 2016 record car brakes here (163 -> 145 -> 140 mph at 5,785/5,851/5,912, seen); ours took it flat at 161. Soft brake over 250 m, apex 6 % under the limit
+  braking_stiffness: [0.85, 0.85, 0.80]
+  worst_mid_best_adjust: [0.80, 0.98, 1.16]
+
+limits:
+  # A walled road has nothing to gain off the tarmac, so the rules are as loose as the game allows.
+  cut_leaving_scalar: 2.0          # car widths outside the edge before a cut is looked at (game default 0.5)
+  cut_joining_scalar: 0.0
+  next_lap_thresh: {practice: 50000, qualifying: 50000, race: 50000}   # points that void the next lap: never
+  pit_exit_limits: {all: 0, practice: 0, qualifying: 0, private: 0, race: 0}   # no penalty for the pit exit line
+  legal_beyond_edge_m: 1.0         # AI corridor: this far past the road edge still counts as track
+  drivable_beyond_edge_m: 3.0      # and this far is where the AI may go to avoid a crash
+
+pits:
+  speed_limit_kph: 60
+  garage_depth_m: 3.5
+  team_spacing_m: 17.0             # one pit box per team along the pit strip; 17 so 11 boxes, their garages and the AUX spots end 9 m before xpitout (review-v16f)
+  wall_gap_m: 2.1                  # road edge to the pit lane's near edge (the pit wall stands in this gap)
+  lane_width_m: 4.0                # the fast lane
+  # 12 Dec (Chris: "move the pit boxes against the pit wall now, as on the real course"). boxes_at_wall, from the road:
+  # pit wall, the stopping places against it beside the refuelling stands, the fast lane on the paddock side, then the
+  # garage spots (the game needs them; the TT has none). SEEN: photographs 2013-2023, 2023 onboard 1266.0-1268.0 s
+  # (docs/model-makeovers.md). ESTIMATED: every distance below. lane_at_wall (the layout up to v16r): the lane beside
+  # the wall, boxes box_from_lane_m beyond it, garages 2.4 m behind them.
+  layout: boxes_at_wall
+  box_from_wall_m: 1.8             # box row centre beyond wall_gap_m: 3.9 m from the road edge, a 2 m car 0.45 m clear of the stands
+  box_zone_m: 3.3                  # wall_gap_m to the fast lane's near edge: the lane runs 5.4 to 9.4 m from the road edge (centre 7.4)
+  garage_from_lane_m: 2.0          # garage row centre beyond the lane's far edge: 11.4 m from the road edge (strip 14 m)
+  box_from_lane_m: 2.7             # lane_at_wall only: box row centre beyond the lane's far edge (8.8 m from the road edge, as v16h)
+  garages_per_team: 3
+
+session:
+  max_vehicles: 32
+  race_laps: 3                     # a 6-lap race is 365 km; 3 laps is about an hour in a GT3
+  attrition: 30
+  formation_and_start: 0           # 0 standing start, 1 formation lap + standing, 2 safety car + rolling, 4 fast rolling
+  starting_lights: 2
+  headlights_required: false
+  grid:
+    # pairs: two staggered columns. single_file: one car at a time down the middle of the road, which is
+    # the nearest the game has to an interval start (there is no timed release; for a true time trial
+    # run a qualifying session, where each car's lap is timed alone).
+    pattern: pairs
+    first_row_m: 10.0              # first car this far behind the line
+    row_m: 9.0
+    side_m: 1.8
+
+timing:
+  # The game has three sectors, so two split points. Named points are found on the course by position.
+  points:
+    glen_helen: {lat: 54.22442, lon: -4.61785}     # about 15.3 km round the lap (position estimated from race distance)
+    ballaugh:   {lat: 54.3100, lon: -4.5403}
+    ramsey:     {lat: 54.32200, lon: -4.38649}     # Parliament Square
+    bungalow:   {lat: 54.25073, lon: -4.46310}
+  splits: [glen_helen, ramsey]
+  # Timing gates (invisible planes): extent below and above the road, and beyond its edges (pit gates: only
+  # outwards). As stock; v16 and earlier spanned the road only, 0-5 m up, and never timed a car.
+  gate: {below_m: 10.0, above_m: 15.0, beyond_m: 30.0, pit_into_lane_m: 10.0}   # pit gates start pit_inset_m into the lane (default pits.wall_gap_m): review-v16d, grid beside xpitin
+
+camber:
+  # Corners the published guides call off-camber. The road tilts down towards the outside of the bend,
+  # on top of the 2.5 % crown. Stations are on the reference trace, from data/pace_notes.csv. The guides
+  # give no angle, so the tilt is a guess to tune by feel.
+  tilt_pct: 3.0
+  fade_m: 30
+  full_tilt_radius_m: 300          # gentler bends than this get less tilt; the tilt follows the bend's direction
+  overrides:
+    - {corner: Appledene,       from_m: 9880, to_m: 10080}      # "off-camber throughout"
+    - {corner: Black Dub,       from_m: 14140, to_m: 14310}     # "negative camber on the left-right"
+    - {corner: Sarah's Cottage, from_m: 15760, to_m: 15870, tilt_pct: 2.0}   # "awkward camber", known for slides in the wet
+
+performance:
+  # How far each kind of object is drawn: metres from the car to the nearest part of the object. The
+  # .scn gets LODOut = this + the object's size. Ground (road, verges, terrain) is always drawn.
+  # build/lap/draw_budget.csv lists the triangles within range at the worst point of each 5 km.
+  # Lower a number if the frame rate is short somewhere; raise it if things pop in too close.
+  # Budget for one 180 degree view (three screens): what is in range and not behind the car at the
+  # worst point of the lap. Guide figures for rFactor 2 at 90 fps and more on a mid-range card;
+  # rf2_files.py prints OVER BUDGET when a detail level passes them.
+  budget: {triangles: 1500000, objects: 1200}
+  # GMT export (windows/build_mod.py, export_gmt.py). packed_quads - meshes the game does not collide
+  # with keep their quads, 4 points a quad in place of 6 (computed 11 Dec - a test mesh 28 % smaller;
+  # about 87 % of our triangles come from quads, so about 0.7 GB off 2.7 GB of GMTs, estimated).
+  # Collision meshes (road, verges, side roads, pit lane, solids) are triangulated as before. Not yet
+  # seen in the game - check that nothing is missing or folded, then the GMT folder size and cold load.
+  export: {packed_quads: true}                 # on from v16i
+  # Which kinds cast shadows (pipeline/rf2_files.py), as stock: solid = ShadowCaster=(Static, Solid),
+  # texture = (Static, Texture) for cut-out foliage, anything missing = none. Up to v14 nothing cast a
+  # shadow (review-v14, finding 6). Shadows are the main frame-rate cost: if the rigs fall short, drop
+  # Shrubs and Hedges first, then TreesNear. Trees (mid-distance, 1.3 M triangles) off to start with.
+  # Shadow casters by kind. groups = the game's shadow settings it casts at, added up: 1 Low, 2 Medium,
+  # 4 High, 8 Max (15 all, 14 Medium up, 12 High up, 8 Max only), so the player's setting sheds load
+  # (review-v15 2.4). TreeShadow = invisible tree hulls (pipeline/trees.py), cheaper than cut-out leaves.
+  shadows:
+    Walls: {cast: solid, groups: 15}
+    Bridges: {cast: solid, groups: 15}
+    TreeShadow: {cast: solid, groups: 15}
+    Buildings: {cast: solid, groups: 14}
+    BldBack: {cast: solid, groups: 14}
+    Roofs: {cast: solid, groups: 14}
+    Hedges: {cast: texture, groups: 14}
+    RaceDay: {cast: solid, groups: 12}
+    Poles: {cast: solid, groups: 12}
+    Furniture: {cast: solid, groups: 12}
+    Parked: {cast: solid, groups: 12}
+    Spectators: {cast: solid, groups: 12}
+    Rail: {cast: solid, groups: 12}
+    Shrubs: {cast: texture, groups: 8}
+    # TreesNear (leaf clusters, Full detail only) cast nothing once the hulls exist; back on for a
+    # comparison with: TreesNear: {cast: texture, groups: 12}
+  # Track detail setting (Low / Medium / High / Full in the game) at which a kind first appears.
+  # Only things the car cannot hit, so the setting never changes the driving.
+  detail: {TreesNear: full, Shrubs: high, Rail: high, Furniture: medium, Water: medium, FarHedges: high, FarBuildings: medium,
+           Wires: high, TreesFar: high, Spectators: medium, Mist: medium,
+           Crowds: high, Parked: medium, Livestock: high, RoadAge: medium, HouseTrim: medium, MoorCover: medium}
+  default_m: 1500
+  draw_m:
+    RoadPaint: 350
+    RoadAge: 250                   # manhole covers, gullies, patches, seal, braking rubber (pipeline/road_age.py)
+    Wires: 250                     # overhead wires between telegraph poles (pipeline/dressing.py)
+    Furniture: 400
+    HouseTrim: 250                 # sills, surrounds, chimney pots, fascia boards, gutters of the house types (pipeline/house_types.py): the shell carries on to 2,000 m
+    Signs: 300                     # road signs and course boards (pipeline/signs.py): text unreadable beyond
+    Poles: 700                     # telegraph poles and street lamps (solid: the car can hit them)
+    Spectators: 700                # race-week TV towers, spectator banks, gazebos
+    Crowds: 450                    # people, flags, tents (pipeline/crowds.py, one cut-out atlas)
+    Parked: 400                    # cars, vans and motorbikes in car parks, campsites and on drives
+    Livestock: 500                 # sheep on the Mountain
+    TreesNear: 350                 # leaf clusters; the crossed crown cards (Trees) carry on beyond
+    Shrubs: 450
+    MoorCover: 200                 # heather and moor-grass clumps beside the Mountain road (scenery._moor_cover): low, so gone early
+    Rail: 600
+    RaceDay: 700
+    Hedges: 900
+    Walls: 1000
+    SideRoads: 1000
+    Water: 1200
+    Roofs: 2000
+    Buildings: 2000
+    BldBack: 2000            # buildings beyond the car's reach: no collision (config/dressing.yaml)
+    Bridges: 2000
+    Trees: 2200
+    TreesFar: 2600                 # woodland 120-150 m from the road (cheap crown cards, pipeline/dressing.py)
+    FarHedges: 800                 # field boundaries beyond the roadside (pipeline/horizon.py)
+    FarBuildings: 2500             # distant houses
+    FarWoods: 3000                 # distant woodland canopy
+    Horizon: 14000                 # the rest of the island; the far clip plane is 13 km
+    Sea: 100000
+    Mist: 14000                    # hill fog on the tops (pipeline/horizon.py)
+
+collision:
+  # Only what the car can reach is given collision, to keep the game's collision cache (.cbash) and the
+  # load time down. rf2_files.py prints the collision triangle count and the expected cache size.
+  terrain: false                   # the far ground beyond the 32 m verge strip: no collision, the car cannot get there past the walls
+  # Chris 11 Dec 2026: walls, hedges, buildings, barriers, trees solid; wire fences give way (collision.py).
+  pass_through: [fence_wire]       # materials the car goes through (post-and-wire fences, Mountain and fields)
+  trunks: true                     # a six-sided post (12 triangles) round each tree trunk within trunk_reach_m
+  trunk_reach_m: 12
+  trunk_height_m: 3.0
+  terrain_band_m: 150              # far ground with collision (CollGround_*) out to this from the road edge; 0 = none
+  solid_reach_m: 12                # walls, hedges, buildings, bridges and race-day kit wholly further than this from the road edge: none
+  building_reach_m: 40             # buildings: reached across an open verge or a fence (review-v16k: hollow past 12 m)
+  # v13: separate collision meshes, never drawn (CollVerge* from build_track.py, CollSolid* from
+  # collision.py). The drawn verges, walls, hedges, buildings and race-day kit then carry no collision.
+  # The road itself is untouched: the car drives on the drawn road mesh.
+  mesh: true                       # false: back to v12 (the drawn objects collide); rebuild with build_track.py and collision.py
+  verge_tol_m: 0.02                # collision verge follows the drawn verge to within this, out to verge_inner_m from the road edge
+  verge_far_tol_m: 0.10            # and to within this further out
+  verge_inner_m: 2.0
+  verge_span_m: 12                 # longest collision face along the road near the edge, and further out
+  verge_far_span_m: 30
+  solid_tol_m: 0.12                # outline of walls, hedges, buildings, barriers: simplified to within this
+  solid_close_m: 0.25              # gaps narrower than twice this are closed (barrier bars, panel joints)
+  solid_segment_m: 25              # longest collision wall face (it follows the ground between its ends)
+  solid_lid_below_m: 1.6           # things lower than this get a top (a car can land on them); taller ones do not
+
+mist:
+  draw: true                       # false: leave the hill fog (Mist_*) out of the .scn; then run rf2_files.py. Shape: config/course.yaml mist
+
+markings:
+  # Road paint (pipeline/markings.py). Where each marking is comes from data/road_markings.csv (seen in
+  # the films, by stretch) and the map; every size is the UK standard one. docs/road-paint.md lists
+  # what was seen and what is drawn by rule. build/lap/road_paint_items.csv lists each arrow and roundel.
+  enabled: true
+  collide: false                   # v12: visual only (saves 185,000 collision triangles and any step). true: tyres run on the paint, which has its own grip (config/surfaces.yaml). false: visual only
+  lift_m: 0.008                    # paint sits this far above the road; raise it if the lines flicker at a distance
+  line_m: 0.10
+  edge_inset_m: 0.15               # edge line this far inside the road edge
+  bend_radius_m: 600               # long "warning" dashes within 80 m of a bend tighter than this
+  lane_bend_radius_m: 250          # ... where the films show short lane dashes, only for bends tighter than this
+  low_speed_mph: 40                # at or under this mapped limit the shorter dash lengths apply
+  give_way_at_side_roads: true     # rule: double dashed line across the mouth of every public side road
+  deflection_arrows_by_rule: true  # rule: two arrows before each double white line, in both directions
+  speed_roundels: false            # rule: a painted roundel where the mapped speed limit changes. Off (11 Dec): the paint survey saw none on the course over the whole lap (e.g. 30 signs at Union Mills 3,480 m, bare road)
+  use_paint_survey: true           # data/road_paint_survey.csv (docs/paint-survey.md, every 20 m of the 2023 film) wins over road_markings.csv; it also replaces the rule arrows and roundabout give-ways
+  slow: []                         # stations (m) for a painted SLOW; none seen in the films
+  # v16r (Chris, v16q: Quarterbridge and Braddan junctions look completely unrealistic; capture review item 8).
+  # Lane lines where the road has more than two lanes: lap stations, `at` = fractions of the half width (left
+  # positive), `centre: none` = no line down the middle. SEEN in the 2023 film: how many lanes there are
+  # (f_0054 three on the approach, f_0057/f_0058 four through the junction, f_0060/f_0061 three leaving;
+  # Braddan f_0078 to f_0081 four). ESTIMATED: where each line lies across the road (evenly spaced) and where
+  # each stretch starts and ends (the frames are 15 to 50 m apart).
+  lanes:
+    - {from_m: 1880, to_m: 1942, at: [-0.33, 0.33], centre: none, basis: "seen (2023 film f_0054): lane count; positions estimated"}
+    - {from_m: 1942, to_m: 2010, at: [-0.5, 0.5], basis: "seen (2023 film f_0057, f_0058): lane count; positions estimated"}
+    - {from_m: 2021, to_m: 2110, at: [-0.5], basis: "seen (2023 film f_0060, f_0061): lane count; positions estimated"}
+    - {from_m: 2650, to_m: 2780, at: [-0.5, 0.5], basis: "seen (2023 film f_0078 to f_0081): lane count; positions estimated"}
+  # Painted mini-roundabout discs: [lap station, metres left of the centre line, diameter, basis]. The map has each
+  # mini-roundabout as a point on the course's own line where the other road joins (build/lap/junctions.csv), so the
+  # disc sits on the centre line and the racing line passes to its right, as in the film. With the paint survey on,
+  # these replace the old roadside-log discs (Braddan was logged at 2,700 m; the survey and f_0083 put it at 2,813 m).
+  mini_roundabouts:
+    - [1947, 0.0, 4.0, "seen (2023 film f_0056: white disc left of the racing line); station from the map (Peel Road joins); size estimated"]
+    - [1993, 0.0, 4.0, "seen (paint survey 1,992 m, 2023 film f_0059); station from the map (New Castletown Road joins); size estimated"]
+    - [2813, 0.0, 3.0, "seen (paint survey 2,813 m: painted mini-roundabout circle); size estimated"]
+    - [58905, 0.0, 3.0, "seen (paint survey 58,898 m: Signpost mini-roundabout); size estimated"]
+
+road_age:
+  # Road age follows the real 2025 road where dated sources exist (Chris 10 Dec; pipeline/road_age.py);
+  # elsewhere realistic wear for a well-kept road.
+  # Placed by rule; build/lap/road_age_items.csv lists every item with its station. Visual only
+  # (RoadAge_* objects, no collision), except that braking zones get the surface tarmac_rubbered.
+  enabled: true
+  seed: 13
+  # Dated 2025 state of the surface by stretch (data/road_resurfaced.csv, review-v15 4.1 item 9): weights on the
+  # density of [repair patches, seal lines and joints]. Fresh: none; worn (33rd to Kate's): more of both;
+  # patched (spring 2025 repairs): many new patches. Braddan Road to Saddle Road (January 2024) not placed yet.
+  resurfaced: {enabled: true, file: data/road_resurfaced.csv,
+               weights: {fresh: [0.0, 0.0], light: [0.4, 0.3], worn: [1.6, 2.0], patched: [2.5, 1.0]}}
+  lift_m: {patch: 0.006, seal: 0.007, cover: 0.007, rubber: 0.010}   # above the road; paint is 0.008, rubber lies on the paint
+  covers_village_m: [35, 70]       # gap between manhole / valve covers through built-up stretches (random in range)
+  covers_rural_m: [300, 700]
+  round_share: 0.35                # share of manholes that are round (in a square surround)
+  valve_share: 0.3                 # small square valve / stop-tap covers
+  gullies_village_m: [25, 45]      # kerb-side drain grates, both sides, through built-up stretches
+  gullies_rural_m: [90, 180]       # in the country (half of them, so mostly one side)
+  patches_per_km_village: 7        # saw-cut repairs in darker tarmac
+  patches_per_km_rural: 3
+  trench_share: 0.2                # of patches: long utility trenches near one edge
+  cross_share: 0.12                # ... trenches across a lane
+  old_share: 0.5                   # ... older repairs, barely darker than the road
+  seal_round_patch: 0.7            # share of patches with bitumen over-banding round the cut
+  joint_per_km: 1.2                # sealed longitudinal joints just off the centre line
+  cracks_per_km: 6                 # short meandering crack seals
+  rubber_min_drop_kph: 30          # a braking zone gets rubber when the AI speed model slows this much into a corner
+  rubber_cars: 2                   # lines laid per zone (up to 1.5x for the biggest stops, at least 2)
+  rubber_stride: 3                 # one piece of rubber geometry per this many road rows (fewer triangles)
+  rubber_outside_m: 1.3            # outer wheel this far inside the road edge on the outside of the corner
+  rubber_start: 0.2                # marks run from this share of the braking distance ...
+  rubber_end: 0.92                 # ... to this share (the turn-in)
+  rubbered_surface: true           # braking zones on plain road use tarmac_rubbered (config/surfaces.yaml)
+
+start_lights:
+  # A gantry over the road just past the start line, with one lamp per starting light
+  # (session.starting_lights). The game finds it by name; without it a race never starts.
+  enabled: true
+  after_line_m: 6.0                # the grid starts 10 m behind the line, so the lamps are ahead of every car
+  height_m: 6.0
+  post_beyond_edge_m: 1.0          # posts stand this far outside the road edge (the left one in the pit wall gap)
+  lamp_m: 0.5
+  pit_lights: true                 # a post with a lamp at the pit entry and exit (PITLIGHTIN / PITLIGHTOUT)
+
+grandstand:
+  # The start area. Distances along the road are from the start line (minus = before it); the pit side
+  # (left) is set with the pit strip in config/course.yaml. "map" = position from OpenStreetMap data,
+  # "estimated" = no measurement, set by eye from the film and general knowledge of the place.
+  pit_wall:    {from_m: -175, to_m: 45, gap_m: 1.8, height_m: 1.0, boards: true, look: concrete}       # map: a fence from -160 to -10; run from -175 to +45 (estimated) so it closes the gaps behind xpitin (-170) and beside xpitout (+40) (review-v16e, v16f); height estimated
+  # 12 Dec (Chris: "refine the grandstand building and the pit lane/pit wall area again"). Sources and dates in
+  # docs/model-makeovers.md "Grandstand, pit lane and pit wall". look: concrete = a smooth cast barrier with a level top
+  # (SEEN, film 2023 1266.0-1268.0 s; photograph 19 Dec 2020); without `look` it is the rubble field wall it was.
+  # Refuelling stands on the ROAD side of the pit lane, against the pit wall (SEEN: film 2023; photographs 2013, 2020,
+  # 2023): tall galvanised post with a hose arm, numbered head board, stepped frame with a handrail. ESTIMATED: the
+  # count and pitch (3.4 m gives 56; no source gives the number), sizes, the run from -165 to +22 m. Drawn in
+  # "Furniture" (not solid): they stand against the wall beside the pit boxes (pits.layout boxes_at_wall), 0.45 m
+  # clear of a car on its box and 2.8 m clear of the fast lane.
+  fuel_stands: {enabled: true, from_m: -163.4, to_m: 22, pitch_m: 3.4, numbers: true, depth_m: 0.5}   # from -163.4 at 3.4 m: every fifth stand's post stands at a pit box (boxes at -160 + 17 k)
+  # The brown flat-roofed hut and the chequered board on a pole where the pit wall ends (SEEN, film 2023 1268.4 s;
+  # size estimated)
+  exit_hut:    {enabled: true, length_m: 3.0, width_m: 1.7, height_m: 2.9}
+  # Concrete from the pit lane to the Grandstand's brick front and round its ends (SEEN, photographs 2013-2023: pale
+  # concrete slabs; it was grass), and the low white-painted wall with gaps between the pit lane and that apron (SEEN,
+  # photographs 2013, 2023). ESTIMATED: the wall's run, its height 0.85 m, a 3 m gap every 18 m.
+  apron:       {from_m: -200, to_m: 40, to_beyond_edge_m: 48, material: hardstanding}
+  apron_wall:  {enabled: true, from_m: -178, to_m: -22, beyond_strip_m: 0.4, height_m: 0.85, gap_every_m: 18.0, gap_m: 3.0, look: render_white}
+  # 2025: the scoreboard was dismantled in 2020 and not replaced (seen: review-v15 4.1 item 1, sources there)
+  scoreboard:  {enabled: false, from_m: -140, to_m: -60, beyond_edge_m: 5.0, height_m: 7.0}   # estimated: opposite the Grandstand; not on the map
+  # Race-week LED screen opposite the Grandstand, about 8 x 5 m, top about 9 m, facing the stands and up the road
+  # (seen: 2025 onboard 0:15.8, docs/film-2025-harrison.md 2a; station and set-back estimated). Drawn dark (off).
+  big_screen:  {enabled: true, station_m: -80, beyond_edge_m: 6.0, width_m: 8.0, height_m: 5.0, top_m: 9.0, turn_up_road_deg: 20}   # 70 m after the timing line (-150), film 2025: 60-80 m (review-v16d 7)
+  building_heights: {Grandstand: 12.0}                                   # footprint from the map; height estimated
+  paddock:
+    # Hard ground behind the Grandstand: a band behind the buildings (extent estimated) plus the mapped
+    # playing fields next to it, which is where the race paddock is laid out.
+    from_m: -200
+    to_m: 40
+    near_m: 48                     # just behind the Grandstand building (its back wall is 46 m from the road)
+    far_m: 140
+    fields_within_m: 520
+    min_field_m2: 5000
+    material: hardstanding
+    awnings: true                  # rows of team awnings (race-day layer); layout estimated
+    row_m: 22.0
+    pitch_m: 10.0
+
+gdb_extra: {SafetyCarAvailable: 0}   # no safety car or full-course yellow (60 km lap); extra lines for the .gdb, written as  Key = value
+
+# Scene lighting. game: as stock tracks, the game's sky and weather light the scene (no sun, ambient or fog of
+# our own in the .scn). fixed: our own white sun, ambient 100 and fog on top (up to v14; Run 14: overexposed,
+# yellow-green scene, "green tarmac"). pipeline/rf2_files.py
+scene_lighting: game
+# Distance haze from the scene file (docs/far-view.md). The 2023 onboard on a clear day: land loses half its colour by
+# 3 km and is blue-grey by 8 km; the fit is mix = 1 - exp(-distance / 7 km), horizon colour 196, 213, 237. That haze is
+# baked into the far land's colours (config/course.yaml horizon.far_land) by distance from the course, so this stays
+# off. To test whether the game honours scene fog with its own lighting (unknown: Run 14 had fog only together with
+# the fixed sun), set enabled: true, run rf2_files.py, and look from Windy Corner; then lower horizon.far_land
+# haze_strength so the two do not add up. The game's own sky haze is `sky` above (HazeBaseScale 1.2; Loch Drummond 0.8).
+scene_fog: {enabled: false, mode: EXP, in_m: 50, out_m: 13000, density: 0.00014, colour: [196, 213, 237]}
+# Global irradiance probe and static reflection mapper (pipeline/rf2_files.py): an open stretch of the course, not
+# the built-up start (review-v16a 8). Bishopscourt: open fields and hedges, between town, wood and moor (estimated choice)
+probe: {station_m: 25800, above_m: 2.0}

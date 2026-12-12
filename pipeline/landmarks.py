@@ -1,0 +1,769 @@
+"""Named course landmarks (config/landmarks.yaml): the pubs, churches, bridges, memorials and huts riders
+and drivers know the course by, placed where the map has them and given a hand-set look.
+
+What is measured and what is not, for every landmark:
+  position and footprint  from the map (OpenStreetMap via Overture buildings; Overture places for points)
+  look (colours, height, tower, sign)  estimated, set by hand in config/landmarks.yaml
+  race-day footbridges    position from the onboard film log (station), structure estimated
+
+Kinds of entry:
+  building   restyles a mapped building, found by `building:` (its map name), `place:` (a named map point;
+             the building that contains it, or the nearest within within_m) or `station_ref:` + `side:`
+             (every building beside that stretch of road, stations as in data/roadside_reference.csv).
+             `tower:` adds a church tower (and spire).
+  parapets   stone bridge walls on both sides of the road around a place or a station
+  memorial   a stone memorial at a place, kept at least min_edge_m from the road edge
+  footbridge a race-day footbridge across the road at a station (race-day layer)
+  tramway    every mapped light railway near the road: ballast, rails, poles; rails set into the road
+             where it crosses
+  ground     a paved area beside the road seen in a film (car park, forecourt, town square): the ground
+             between from_edge_m and to_edge_m beyond the road edge, over station_ref [from, to], on `side`,
+             takes `material` (carpark, hardstanding). Read by Scenery before the ground is classified.
+  clear      a place a film shows open (a churchyard in front of a church, a square): no trees, parked vehicles,
+             tents or dressing between from_edge_m and to_edge_m over station_ref, on `side`. A ground entry
+             with `clear: true` does both.
+  wall       a boundary wall seen in a film: along station_ref [from, to] on `side`, beyond_edge_m from the
+             road edge (one number, or [at the start, at the end]), height_m, look
+  board      a plain name board on two posts (an entrance sign seen in a film): our own block lettering, no logo
+"""
+from __future__ import annotations
+import csv
+import math
+from pathlib import Path
+import numpy as np
+import shapely
+import shapely.ops
+import yaml
+from shapely.geometry import Point
+
+from styles import Frame
+
+
+class Landmarks:
+    def __init__(self, sc, surface):
+        self.sc, self.surface = sc, surface
+        path = sc.root / "config/landmarks.yaml"
+        self.items = (yaml.safe_load(path.read_text()) or {}).get("landmarks", []) if path.exists() else []
+        self.by_building: dict[int, dict] = {}
+        self.rows = []
+        names = [((r.get("names") or {}).get("primary") or "") if isinstance(r.get("names"), dict) else ""
+                 for r, _ in sc.buildings]
+        self._bnames = [n.lower() for n in names]
+        self._places = {}
+        for r, g in sc.places:
+            nm = (r.get("names") or {}).get("primary") if isinstance(r.get("names"), dict) else None
+            if nm and g.geom_type == "Point":
+                self._places.setdefault(nm.lower(), g)
+        for it in self.items:
+            it["_found"] = []
+            kind = it.get("type", "building")
+            if kind == "building":
+                for idx in self._match_buildings(it):
+                    if idx not in self.by_building:
+                        self.by_building[idx] = it
+                        it["_found"].append(idx)
+
+    # ------------------------------------------------------------------ matching
+    def _station_index(self, ref):
+        sc = self.sc
+        x = float(sc.to_new(np.array([float(ref)]))[0]) if getattr(sc, "to_new", None) is not None else float(ref)
+        s_map = sc.s_map if getattr(sc, "s_map", None) is not None else sc.st
+        return int(np.argmin(np.abs(s_map - x)))
+
+    def _place(self, name):
+        return self._places.get(str(name).lower())
+
+    def _match_buildings(self, it):
+        sc = self.sc
+        if it.get("building"):
+            want = str(it["building"]).lower()
+            hits = [i for i, n in enumerate(self._bnames) if n == want] or \
+                   [i for i, n in enumerate(self._bnames) if n.startswith(want)]
+            if len(hits) > 1:            # same name twice: the one nearest the road
+                hits = [min(hits, key=lambda i: sc._bpolys[i].distance(sc.line))]
+            return hits
+        if it.get("place"):
+            p = self._place(it["place"])
+            if p is None:
+                return []
+            for i in sc._btree.query(p.buffer(1.0), predicate="intersects"):
+                return [int(i)]
+            near = sc._btree.query(p.buffer(it.get("within_m", 35.0)))
+            if len(near):
+                return [int(min(near, key=lambda i: sc._bpolys[i].distance(p)))]
+            return []
+        if it.get("station_ref") is not None:
+            a, b = (it["station_ref"] if isinstance(it["station_ref"], list) else [it["station_ref"]] * 2)
+            i0, i1 = self._station_index(a), self._station_index(b)
+            out = []
+            for i, g in enumerate(sc._bpolys):
+                c = g.centroid
+                k, o, _ = self.surface.station_offset(np.array([c.x]), np.array([c.y]))
+                k, o = int(k[0]), float(o[0])
+                side_ok = it.get("side", "B") == "B" or (it["side"] == "L") == (o > 0)
+                # area_m2: [min, max] tells two neighbours on one stretch apart (Union Mills: the hall and the chapel)
+                amin, amax = it.get("area_m2", [0.0, 1e9])
+                if i0 - 30 <= k <= i1 + 30 and side_ok and abs(o) - sc.half[k] < it.get("within_m", 40.0) and amin <= g.area <= amax:
+                    out.append(i)
+            return out
+        return []
+
+    def for_building(self, idx):
+        return self.by_building.get(idx)
+
+    def canted(self, it, poly, surface):
+        """The footprint with one corner cut off at 45 degrees (`canted_corner: {where: approach_road, w_m: 2.6}`):
+        the corner between the wall facing the approaching riders and the wall along the road, or the one a
+        compass bearing names (`bearing_deg`). MEASURED: the footprint. SEEN: that the corner is canted.
+        ESTIMATED: the width of the cant."""
+        sc = self.sc
+        cc = it["canted_corner"] if isinstance(it["canted_corner"], dict) else {}
+        ext = np.asarray(shapely.orient_polygons(poly).exterior.coords)[:-1, :2]
+        cen = np.array([poly.centroid.x, poly.centroid.y])
+        i, o, _ = surface.station_offset(np.array([cen[0]]), np.array([cen[1]]))
+        i, o = int(i[0]), float(o[0])
+        to_road = -np.sign(o or 1.0) * np.array([sc.le[i], sc.ln[i]])
+        want = to_road - np.array([sc.te[i], sc.tn[i]])
+        if cc.get("where") == "departure_road":
+            want = to_road + np.array([sc.te[i], sc.tn[i]])
+        if cc.get("bearing_deg") is not None:
+            b = math.radians(float(cc["bearing_deg"]))
+            want = np.array([math.sin(b), math.cos(b)])
+        # cut the tip off with a line square to that direction: on a right-angled corner a cut w/2 deep leaves a
+        # cant w wide (the footprint may have small steps at the corner, so no single vertex is moved)
+        w = want / np.linalg.norm(want)
+        n = np.array([-w[1], w[0]])
+        top = float(((ext - cen) @ w).max())
+        d = float(cc.get("w_m", 2.6)) / 2.0
+        p0 = cen + w * (top - d)
+        tip = shapely.Polygon([p0 - n * 50, p0 + n * 50, p0 + n * 50 + w * 50, p0 - n * 50 + w * 50])
+        new = poly.difference(tip)
+        ok = new.geom_type == "Polygon" and new.is_valid and new.area > 0.8 * poly.area
+        print(f"canted corner: {it['name']}: {'cut' if ok else 'NOT CUT'}, area {poly.area:.0f} -> {new.area:.0f} m2")
+        return shapely.simplify(new, 0.05) if ok else poly
+
+    # ------------------------------------------------------------------ building extras
+    def built(self, it, poly, style, lay, surface, P):
+        from scenery import abox
+        self.rows.append(self._row(it, poly.centroid, "building", style.get("source", "")))
+        if it.get("model"):
+            from landmark_models import MODELS
+            MODELS[it["model"]](self, it, poly, style, lay, surface, P)
+            self.rows[-1]["source"] = f"model {it['model']}; " + self.rows[-1]["source"]
+            self.models = getattr(self, "models", 0) + 1
+        bc = (it.get("style") or {}).get("bellcote")
+        if bc and style.get("_geom"):
+            # a stone bellcote on one gable (Marown new church, 2023 onboard 152.9 s: a gabled upstand with one arched
+            # opening on the gable passed last). at: last | first (along the lap) | west
+            g = style["_geom"]
+            fr = g["frame"]
+            ends = [fr.to_world(np.array([s_ * (fr.L - 0.35)]), np.array([0.0]))[0] for s_ in (-1, 1)]
+            ks = [int(surface.station_offset(np.array([p[0]]), np.array([p[1]]))[0][0]) for p in ends]
+            at = bc.get("at", "last")
+            c = min(ends, key=lambda p: p[0]) if at == "west" else ends[int(np.argmax(ks)) if at == "last" else int(np.argmin(ks))]
+            zb = g["eave"] + g["rise"] - 0.4
+            w, d, h = float(bc.get("w", 1.3)), float(bc.get("d", 0.6)), float(bc.get("h", 2.2))
+            hd = math.atan2(fr.v[1], fr.v[0])                    # the upstand lies across the ridge
+            look = bc.get("look", style["wall"])
+            abox(lay, "Buildings", look, c[0], c[1], zb, P, w, d, h, hd, top=False)
+            for s_ in (-1, 1):                                    # the opening, dark, on both faces
+                q0, q1 = c + fr.u * s_ * (d / 2 + 0.02) - fr.v * s_ * 0.22, c + fr.u * s_ * (d / 2 + 0.02) + fr.v * s_ * 0.22
+                lay.look("Buildings", "trim_black", c[0], c[1], [P(*q0, zb + h * 0.4), P(*q1, zb + h * 0.4), P(*q1, zb + h * 0.85), P(*q0, zb + h * 0.85)],
+                         np.array([*(fr.u * s_), 0.0]))
+            a0, a1 = c - fr.v * (w / 2 + 0.08), c + fr.v * (w / 2 + 0.08)   # gabled cap
+            for s_ in (-1, 1):
+                e0, e1 = a0 + fr.u * s_ * (d / 2 + 0.08), a1 + fr.u * s_ * (d / 2 + 0.08)
+                lay.look("Buildings", look, c[0], c[1], [P(*e0, zb + h), P(*e1, zb + h), P(*c, zb + h + w * 0.55)][::s_],
+                         np.array([*(fr.u * s_), 0.3]), corners=False)
+            for q_, s_ in ((a0, -1), (a1, 1)):
+                e0, e1 = q_ - fr.u * (d / 2 + 0.08), q_ + fr.u * (d / 2 + 0.08)
+                lay.look("Buildings", look, c[0], c[1], [P(*e0, zb + h), P(*e1, zb + h), P(*c, zb + h + w * 0.55)][::-s_],
+                         np.array([*(fr.v * s_), 0.6]), corners=False)
+        tw = (it.get("style") or {}).get("tower")
+        if not tw:
+            return
+        fr = Frame(poly)
+        size = float(tw.get("size", 4.5))
+        ends = [fr.to_world(np.array([s_ * max(fr.L - size / 2, 0.0)]), np.array([0.0]))[0] for s_ in (-1, 1)]
+        at = tw.get("at", "road")
+        if at == "west":
+            c = min(ends, key=lambda p: p[0])
+        elif at == "far":
+            c = max(ends, key=lambda p: Point(*p).distance(self.sc.line))
+        else:
+            c = min(ends, key=lambda p: Point(*p).distance(self.sc.line))
+        z = float(surface(c[0], c[1])[0]) - 0.3
+        h = float(tw.get("height", 16.0))
+        hd = math.atan2(fr.u[1], fr.u[0])
+        look = tw.get("look", style["wall"])
+        abox(lay, "Buildings", look, c[0], c[1], z, P, size, size, h, hd)
+        top = z + h
+        if tw.get("battlements", True) and not tw.get("spire"):
+            for dx in (-1, 1):
+                for dy in (-1, 1):
+                    q = c + fr.u * dx * (size / 2 - 0.35) + fr.v * dy * (size / 2 - 0.35)
+                    abox(lay, "Buildings", look, q[0], q[1], top, P, 0.7, 0.7, 1.1, hd)
+        sp = float(tw.get("spire", 0.0))
+        cap = sp if sp else 0.0
+        if cap:
+            ax, ay = fr.u * size / 2, fr.v * size / 2
+            corners = [c - ax - ay, c + ax - ay, c + ax + ay, c - ax + ay]
+            apex = P(c[0], c[1], top + cap)
+            for k in range(4):
+                a, b = corners[k], corners[(k + 1) % 4]
+                out = np.array([*((a + b) / 2 - c), 0.5])
+                lay.look("Roofs", tw.get("spire_look", "lead_grey"), c[0], c[1], [P(*a, top), P(*b, top), apex], out, corners=False)
+
+    # ------------------------------------------------------------------ standalone pieces
+    def standalone(self, lay, surface, P):
+        for it in self.items:
+            kind = it.get("type", "building")
+            try:
+                if kind == "parapets":
+                    self._parapets(it, lay, surface, P)
+                elif kind == "memorial":
+                    self._memorial(it, lay, surface, P)
+                elif kind == "footbridge":
+                    if self.sc.c["race_day"]:
+                        self._footbridge(it, lay, surface, P)
+                elif kind == "tramway":
+                    self._tramway(it, lay, surface, P)
+                elif kind == "map_bridges":
+                    self._map_bridges(it, lay, surface, P)
+                elif kind == "cabin":
+                    from landmark_models import cabin
+                    cabin(self, it, lay, surface, P)
+                elif kind == "stand":
+                    from landmark_models import stand
+                    stand(self, it, lay, surface, P)
+                elif kind == "lamp":
+                    from landmark_models import lamp_standard
+                    lamp_standard(self, it, lay, surface, P)
+                elif kind == "wall":
+                    self._wall_run(it, lay, surface, P)
+                elif kind == "board":
+                    from landmark_models import name_board
+                    name_board(self, it, lay, surface, P)
+                elif kind in ("ground", "clear"):
+                    rows = _rows(self.sc, it)
+                    if len(rows) < 2:
+                        raise _NotFound
+                    k = int(rows[len(rows) // 2])
+                    self.rows.append(self._row(it, Point(self.sc.pe[k], self.sc.pn[k]), kind, "film"))
+            except _NotFound:
+                self.rows.append(dict(name=it["name"], type=kind, status="NOT FOUND", station_m="", offset_m="",
+                                      measured=it.get("measured", ""), estimated=it.get("estimated", ""), source=""))
+        built_names = {r["name"] for r in self.rows}
+        for it in self.items:
+            if it.get("type", "building") == "building" and it["_found"] and it["name"] not in built_names:
+                self.rows.append(dict(name=it["name"], type="building", status="NOT BUILT (footprint on the road)", station_m="",
+                                      offset_m="", measured=it.get("measured", ""), estimated=it.get("estimated", ""), source=""))
+            if it.get("type", "building") == "building" and not it["_found"]:
+                self.rows.append(dict(name=it["name"], type="building", status="NOT FOUND", station_m="", offset_m="",
+                                      measured=it.get("measured", ""), estimated=it.get("estimated", ""), source=""))
+
+    def _anchor(self, it):
+        """Station index of an entry given by place or by station_ref."""
+        if it.get("place"):
+            p = self._place(it["place"])
+            if p is None:
+                raise _NotFound
+            k, _, _ = self.surface.station_offset(np.array([p.x]), np.array([p.y]))
+            return int(k[0]), p
+        if it.get("station_ref") is not None:
+            ref = np.atleast_1d(np.asarray(it["station_ref"], float))
+            if ref.max() < float(self.sc.st[0]) - 5.0 or ref.min() > float(self.sc.st[-1]) + 5.0:
+                raise _NotFound                 # outside this section (it stood at the section's end in a section build)
+            return self._station_index(it["station_ref"]), None
+        raise _NotFound
+
+    def _wall_run(self, it, lay, surface, P):
+        sc = self.sc
+        rows = _rows(sc, it)
+        if len(rows) < 2:
+            raise _NotFound
+        side = 1.0 if it.get("side", "L") == "L" else -1.0
+        be = it.get("beyond_edge_m", 1.5)
+        be = np.linspace(float(be[0]), float(be[1]), len(rows)) if isinstance(be, list) else np.full(len(rows), float(be))
+        w = float(it.get("width_m", 0.4))
+        o = sc.half[rows] + be + w / 2
+        d = np.c_[sc.pe[rows] + side * sc.le[rows] * o, sc.pn[rows] + side * sc.ln[rows] * o]
+        awall(lay, d, float(it.get("height_m", 1.0)), w, it.get("look", "render_white"), surface, P, "Walls")
+        if it.get("coping"):
+            from landmark_models import bridge_piers
+            bridge_piers(lay, d, float(it.get("height_m", 1.0)), w, it.get("look", "render_white"), surface, P, "Walls")
+        k = int(rows[len(rows) // 2])
+        self.rows.append(self._row(it, Point(*d[len(d) // 2]), "wall", "film"))
+
+    def _parapets(self, it, lay, surface, P):
+        sc = self.sc
+        k, _ = self._anchor(it)
+        step = float(np.median(np.diff(sc.st)))
+        half_len = int(it.get("length_m", 30.0) / 2 / step)
+        rows = np.arange(k - half_len, k + half_len + 1) % (len(sc.st) - 1)
+        h, w = float(it.get("height_m", 1.1)), float(it.get("width_m", 0.45))
+        for side in (1.0, -1.0):
+            o = sc.half[rows] + float(it.get("gap_m", 0.4)) + w / 2
+            d = np.c_[sc.pe[rows] + side * sc.le[rows] * o, sc.pn[rows] + side * sc.ln[rows] * o]
+            awall(lay, d, h, w, it.get("look", "bridge_stone"), surface, P, "Walls")
+            if it.get("piers", True):
+                from landmark_models import bridge_piers
+                bridge_piers(lay, d, h, w, it.get("look", "bridge_stone"), surface, P, "Walls")
+            self._parapet_ads(lay, rows, side, o, w, h, surface, P, it)
+        self.rows.append(self._row(it, Point(sc.pe[k], sc.pn[k]), "parapets", "landmark"))
+
+    def _parapet_ads(self, lay, rows, side, o, w, h, surface, P, it):
+        """Sponsor banners tied to the road side of a bridge parapet (adverts.py, carrier 'bridge')."""
+        if it.get("adverts", True) is False or len(rows) < 3:
+            return
+        import adverts
+        sc = self.sc
+        of = o - w / 2 - 0.03
+        d = np.c_[sc.pe[rows] + side * sc.le[rows] * of, sc.pn[rows] + side * sc.ln[rows] * of]
+        zr = surface(d[:, 0], d[:, 1])
+        out = -side * np.c_[sc.le[rows], sc.ln[rows]]
+        top = min(h - 0.1, 0.95)
+        adverts.board_runs(lay, "RaceDay", "bridge", sc.st[rows], d, zr + 0.15, zr + top, out, P, piece_m=10.0,
+                           salt=int(side + 2) * 53)
+
+    def _map_bridges(self, it, lay, surface, P):
+        """Every bridge the map knows on or over the course.
+        Road bridges: course segments flagged is_bridge (OpenStreetMap bridge=yes) get stone parapets along
+        the mapped bridge length plus `extra_m` each end; named bridge places with no flagged segment within
+        60 m (e.g. Greeba Bridge) get `default_length_m`. Footbridges: mapped footways on a bridge that cross
+        the course at more than 55 degrees. A footbridge is race-day (temporary) when a film log row within
+        250 m calls it temporary or sponsor; otherwise permanent."""
+        from scenery import load
+        sc = self.sc
+        road_line = sc.line
+        segs = load(sc.root / "data/raw/iom_segments.parquet", road_line.buffer(30.0))
+        on_course = road_line.buffer(4.0)
+        found = []                    # (station index, length, name)
+        foot = []                     # (station index, deck length, name)
+        for r, g in segs:
+            flags = (r.get("road_flags") or [])
+            lv = r.get("level_rules") or []
+            br = [f for f in flags if "is_bridge" in (f.get("values") or [])]
+            if not br:
+                continue
+            for f in br:
+                bt = f.get("between")
+                for gg in getattr(g, "geoms", [g]):
+                    part = shapely.ops.substring(gg, bt[0], bt[1], normalized=True) if bt else gg
+                    if part.length < 2:
+                        continue
+                    mid = part.interpolate(0.5, normalized=True)
+                    k, _, _ = self.surface.station_offset(np.array([mid.x]), np.array([mid.y]))
+                    k = int(k[0])
+                    nm = (r.get("names") or {}).get("primary") if isinstance(r.get("names"), dict) else None
+                    if r.get("class") == "footway" or r.get("subtype") != "road" or (r.get("class") in ("path", "cycleway", "steps")):
+                        if not part.intersects(road_line):
+                            continue
+                        c = np.asarray(part.coords)
+                        d = c[-1, :2] - c[0, :2]
+                        t = np.array([sc.te[k], sc.tn[k]])
+                        ang = math.degrees(math.acos(min(1.0, abs(float(np.dot(d, t))) / max(np.linalg.norm(d), 1e-9))))
+                        x = part.intersection(road_line).representative_point()
+                        kx = int(self.surface.station_offset(np.array([x.x]), np.array([x.y]))[0][0])
+                        if ang > 55:
+                            foot.append((kx, part.length, nm))
+                    elif on_course.intersection(part).length > 0.6 * part.length:
+                        found.append((k, part.length, nm or "bridge"))
+        for name in it.get("named_places", []):
+            p = self._place(name)
+            if p is None:
+                continue
+            k = int(self.surface.station_offset(np.array([p.x]), np.array([p.y]))[0][0])
+            if not any(abs(sc.st[k] - sc.st[j]) < 60 for j, _, _ in found):
+                found.append((k, -float(it.get("default_length_m", 18.0)), name))   # negative: from a named point
+        step = float(np.median(np.diff(sc.st)))
+        h, w = float(it.get("height_m", 1.0)), float(it.get("width_m", 0.45))
+        # The film decides whether a mapped bridge shows at the roadside (12 Dec, 2023 onboard: the Mountain's
+        # mapped "bridges" at 42.4, 45.6 and 48.8 km are culverts under open verge, yet each had 1 m stone parapets
+        # with piers and banners). A side gets its parapet unless the film survey says otherwise: where two or more
+        # of the bridge's 10 m cells on that side are surveyed, and no cell on it or within 20 m of it is a wall,
+        # parapet or railing, no parapet is drawn there and the survey's edge (open, bank, fence, hedge) stands.
+        from scenery import film_edge_cells
+        cells = film_edge_cells(getattr(sc, "work", sc.root) / "data/roadside_survey.csv") if it.get("film_decides", True) else {}
+        wallish = ("stone_wall", "bridge_parapet", "rendered_wall", "brick_wall", "garden_wall_low", "railings")
+        h0, w0 = h, w
+        for k, length, nm in found:
+            point = length < 0
+            length = abs(length)
+            # a bridge a film shows differently from the default stone parapet (`styles:` entries, matched by
+            # station_ref within within_m): e.g. Ballaugh Bridge, white railings on a low white wall
+            sty = next((s_ for s_ in it.get("styles") or []
+                        if abs(float(sc.st[k]) - float(sc.st[self._station_index(s_["station_ref"])])) <= float(s_.get("within_m", 40))), {})
+            bi = {**it, **sty}
+            h, w = float(bi.get("height_m", h0)), float(bi.get("width_m", w0))
+            half_len = int((length / 2 + float(bi.get("extra_m", 3.0))) / step)
+            rows = np.arange(k - half_len, k + half_len + 1) % (len(sc.st) - 1)
+            sides = []
+            for side in (1.0, -1.0):
+                sd_ = "L" if side > 0 else "R"
+                c10 = np.unique(sc.st[rows] // 10).astype(int)
+                seen = [v[0] for v in (cells.get((sd_, int(c_))) for c_ in c10) if v and v[0] != "barrier_temp"]   # barriers hide the edge
+                # the survey places rows to 10-20 m: a wall seen at the roadside (not one 3 m or more back, which the
+                # survey draws where it stands) within two cells of the bridge keeps the parapet
+                near = any((cells.get((sd_, int(c_))) or ("", ""))[0] in wallish and (cells.get((sd_, int(c_))) or ("", ""))[1] not in ("3-5", "5+")
+                           for c_ in range(int(c10.min()) - 2, int(c10.max()) + 3))
+                # a bridge with its own film style (`styles:`) was seen with its parapet: the survey does not overrule it
+                if len(seen) >= 2 and not near and bi.get("film_decides", not sty):
+                    sc.stats["bridge_sides_off_by_film"] = sc.stats.get("bridge_sides_off_by_film", 0) + 1
+                    continue
+                sides.append(side)
+            if not sides:
+                self.rows.append(dict(name=f"Bridge: {nm}", type="road bridge", status="not drawn (film: no parapet either side)",
+                                      station_m=f"{sc.st[k]:.0f}", offset_m="0.0", measured=f"map bridge, {length:.0f} m; film survey: no wall on either side",
+                                      estimated="", source="map, film", e=sc.pe[k], n=sc.pn[k]))
+                continue
+            for side in sides:
+                o = sc.half[rows] + float(bi.get("gap_m", 0.4)) + w / 2
+                d = np.c_[sc.pe[rows] + side * sc.le[rows] * o, sc.pn[rows] + side * sc.ln[rows] * o]
+                awall(lay, d, h, w, bi.get("look", "bridge_stone"), surface, P, "Walls")
+                if bi.get("piers", True):
+                    from landmark_models import bridge_piers
+                    bridge_piers(lay, d, h, w, bi.get("look", "bridge_stone"), surface, P, "Walls")
+                if bi.get("railings"):
+                    import street_furniture as sf
+                    sf.railings(lay, d[::2], surface(d[::2, 0], d[::2, 1]) + h, P, look=bi["railings"],
+                                h=float(bi.get("railings_h_m", 0.7)))
+                self._parapet_ads(lay, rows, side, o, w, h, surface, P, bi)
+            self.rows.append(dict(name=f"Bridge: {nm}", type="road bridge", status="placed", station_m=f"{sc.st[k]:.0f}",
+                                  offset_m="0.0", measured="named map point" if point else f"map bridge, {length:.0f} m",
+                                  estimated=("bridge length, " if point else "") + "parapet height and stone",
+                                  source="map", e=sc.pe[k], n=sc.pn[k]))
+        temp_rows = []
+        path = getattr(sc, "work", sc.root) / "data/roadside_reference.csv"
+        if path.exists():
+            for r in csv.DictReader(path.open()):
+                if "footbridge" in (r.get("notes") or "") and any(w_ in r["notes"] for w_ in ("temporary", "sponsor")):
+                    temp_rows.append(self._station_index((float(r["station_from_m"]) + float(r["station_to_m"])) / 2))
+        kept = []
+        for k, length, nm in sorted(foot):
+            if kept and abs(sc.st[k] - sc.st[kept[-1][0]]) < 30:
+                continue
+            kept.append((k, length, nm))
+        # banners: the footbridges the film survey saw with one (data/roadside_survey.csv furniture rows, SEEN:
+        # Bray Hill 427 m "blue/white banner", Ramsey 38,407 / 38,410 m "TT Shop banner"); the Bungalow, Lezayre
+        # Road and Hillberry bridges are seen without (film 2023 f_1030, f_0759, f_1219)
+        ban_st, paint = [], []
+        spath = getattr(sc, "work", sc.root) / "data/roadside_survey.csv"
+        if spath.exists():
+            for r in csv.DictReader(spath.open(encoding="utf-8")):
+                if r["kind"] == "furniture" and r["value"] == "footbridge" and "banner" in (r.get("notes") or "").lower():
+                    ban_st.append(float(r["station_from_m"]))
+                # the paint the film shows (accuracy pass 12 Dec: Lezayre Road, 37,586 m, "green steel footbridge")
+                if r["kind"] == "furniture" and r["value"] == "footbridge" and r.get("confidence") in ("high", "med"):
+                    lk = next((v for w_, v in (("green", "sign_green"), ("white", "steel_white"), ("grey", "steel_grey"),
+                                               ("blue", "sign_blue")) if w_ in (r.get("notes") or "").lower()), None)
+                    if lk:
+                        paint.append((float(r["station_from_m"]), lk))
+        skip = [self._station_index(s_) for s_ in it.get("no_footbridge_at", [])]
+        # a mapped footway bridge a film shows is not over the course (Quarterbridge: the footway beside the road bridge)
+        kept = [q for q in kept if not any(abs(sc.st[q[0]] - sc.st[j]) < 40.0 for j in skip)]
+        for k, length, nm in kept:
+            race = any(abs(sc.st[k] - sc.st[j]) < 250 for j in temp_rows)
+            if race and not sc.c["race_day"]:
+                continue
+            seen = [lk for s_, lk in paint if abs(float(sc.st[k]) - s_) < 60.0]
+            # a bridge whose shape a film or photograph shows (config `footbridges:` list: station_ref, within_m, form ...)
+            own = next((fb for fb in it.get("footbridges", []) or []
+                        if abs(float(sc.st[k]) - float(sc.st[self._station_index(fb["station_ref"])])) < float(fb.get("within_m", 60.0))), {})
+            self._footbridge({"name": nm or "footbridge", **({"look": seen[0]} if seen else {}),
+                              **{k_: v_ for k_, v_ in own.items() if k_ not in ("station_ref", "within_m")}}, lay, surface, P, k=k,
+                             kind="RaceDay" if race else "Bridges",
+                             banner=race or any(abs(float(sc.st[k]) - s_) < 60.0 for s_ in ban_st))
+            self.rows[-1].update(name=f"Footbridge{': ' + nm if nm else ''}", type="footbridge",
+                                 measured="map (footway on a bridge over the course)" + ("; film: temporary" if race else ""),
+                                 estimated="structure, clearance 5.5 m")
+        self.found_footbridges = [sc.st[k] for k, _, _ in kept]
+
+    def _memorial(self, it, lay, surface, P):
+        from scenery import abox
+        sc = self.sc
+        k, p = self._anchor(it)
+        _, o, _ = self.surface.station_offset(np.array([p.x]), np.array([p.y])) if p is not None else (0, np.array([3.0]), 0)
+        o = float(o[0])
+        side = 1.0 if o >= 0 else -1.0
+        if it.get("side") in ("L", "R"):
+            side = 1.0 if it["side"] == "L" else -1.0
+        o = side * max(abs(o), sc.half[k] + float(it.get("min_edge_m", 3.0)))
+        x, y = sc.pe[k] + sc.le[k] * o, sc.pn[k] + sc.ln[k] * o
+        z = float(surface(x, y)[0]) - 0.2
+        hd = math.atan2(sc.tn[k], sc.te[k])
+        look = it.get("look", "memorial_granite")
+        h = float(it.get("height_m", 3.5))
+        if it.get("model") == "statue":
+            from landmark_models import statue
+            it["_to_road"] = -side * np.array([sc.le[k], sc.ln[k]])
+            statue(self, it, lay, surface, P, x, y, z, hd)
+            self.rows.append(self._row(it, Point(x, y), "memorial", "landmark; model statue"))
+            return
+        if it.get("model") == "cairn":
+            from landmark_models import memorial_tower
+            it["_to_road"] = -side * np.array([sc.le[k], sc.ln[k]])
+            memorial_tower(self, it, lay, surface, P, x, y, z, hd)
+            self.rows.append(self._row(it, Point(x, y), "memorial", "landmark; model cairn"))
+            return
+        abox(lay, "Buildings", look, x, y, z, P, 1.6, 1.6, 0.8, hd)
+        abox(lay, "Buildings", look, x, y, z + 0.8, P, 0.8, 0.8, h - 1.4, hd)
+        c, s = math.cos(hd), math.sin(hd)
+        ax, ay = np.array([c, s]) * 0.45, np.array([-s, c]) * 0.45
+        corners = [np.array([x, y]) + u * ax + v * ay for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        top = z + h - 0.6
+        for q in range(4):
+            a, b = corners[q], corners[(q + 1) % 4]
+            lay.look("Buildings", look, x, y, [P(*a, top), P(*b, top), P(x, y, z + h)],
+                     np.array([*((a + b) / 2 - [x, y]), 0.3]), corners=False)
+        self.rows.append(self._row(it, Point(x, y), "memorial", "landmark"))
+
+    def _footbridge(self, it, lay, surface, P, k=None, kind="RaceDay", banner=True):
+        from scenery import abox
+        sc = self.sc
+        if k is None:
+            k, _ = self._anchor(it)
+            if any(abs(sc.st[k] - s_) < 500 for s_ in getattr(self, "found_footbridges", [])):
+                return                           # the map already has this one, at a better position (film placement is +-300 m)
+        lay_kind = kind
+        t = np.array([sc.te[k], sc.tn[k]])
+        lft = np.array([sc.le[k], sc.ln[k]])
+        c0 = np.array([sc.pe[k], sc.pn[k]])
+        zr = float(surface(c0[0], c0[1])[0])
+        clear = float(it.get("clearance_m", 5.5))
+        reach = sc.half[k] + float(it.get("beyond_edge_m", 2.5))
+        hd_across = math.atan2(lft[1], lft[0])
+        deck_w = float(it.get("deck_width_m", 2.0))
+        if it.get("form") == "arch":
+            # a permanent arched bridge (config `footbridges:` under the map bridges entry)
+            from landmark_models import arched_footbridge
+            arched_footbridge(lay, lay_kind, c0, t, lft, reach, zr, lambda q: float(surface(q[0], q[1])[0]), P,
+                              it.get("look") or "copper_green", float(it.get("clearance_m", 5.3)), float(it.get("deck_width_m", 2.2)),
+                              float(it.get("rise_m", 0.7)))
+            self.rows.append(self._row(it, Point(*c0), "footbridge", "arched steel, plated parapets, lattice trestles (film)"))
+            return
+        if it.get("lattice", True):
+            # steel Warren truss, permanent or race-week (film 2023 f_0784: the Ramsey TT bridge is a white lattice
+            # too, not a slab; v16q drew the race-week ones as a grey slab with a thin strip); grey on the Mountain
+            from landmark_models import lattice_footbridge
+            look = it.get("look") or ("steel_grey" if 41000 < sc.st[k] < 55400 else "steel_white")
+            lattice_footbridge(lay, lay_kind, c0, t, lft, reach, zr, lambda q: float(surface(q[0], q[1])[0]), P, look, clear, deck_w)
+            if banner and sc.c.get("race_day", True):
+                # Chris, v16q: "footbridges don't have sponsor hoardings (e.g. Bray Hill)". A banner the full width of
+                # the span over the truss on both faces (seen: film 2023 f_0784 Ramsey, f_0021 and the Hickman
+                # onboard at 14 s on Bray Hill; 1.2 m high ESTIMATED from the truss height). The boards are the
+                # public house boards (assets/hoardings, pipeline/adverts.py slots); the private build fills the
+                # same slots from private/, as on every other hoarding.
+                import adverts
+                span = 2 * reach + 3.0
+                n = max(2, int(span / 1.5) + 1)
+                z0, z1 = zr + clear + 0.28, zr + clear + 1.5
+                for s_ in (-1, 1):
+                    q2 = c0 + t * s_ * (deck_w / 2 + 0.09)
+                    d = q2 + lft * np.linspace(-span / 2, span / 2, n)[:, None]
+                    out = np.repeat((t * s_)[None], n, 0)
+                    nb = adverts.board_runs(lay, "RaceDay", "footbridge", np.full(n, float(sc.st[k])), d,
+                                            np.full(n, z0), np.full(n, z1), out, P, piece_m=span + 1.0, salt=int(s_ + 2) * 31)
+                    if nb:              # a dark back, so the print is not seen mirrored through the truss
+                        d_b = d - t * s_ * 0.03
+                        lay.look("RaceDay", "trim_black", c0[0], c0[1], [P(*d_b[0], z0), P(*d_b[-1], z0), P(*d_b[-1], z1), P(*d_b[0], z1)],
+                                 np.array([*(-t * s_), 0.0]), corners=False)
+            self.rows.append(self._row(it, Point(*c0), "footbridge", "lattice steel (film: May Hill, Ramsey)" + ("; race-week banner" if banner else "")))
+            return
+        # deck and side panels (sponsor banners) across the road
+        abox(lay, lay_kind, "steel_grey", *c0, zr + clear, P, 2 * reach + 3.0, deck_w, 0.35, hd_across)
+        for s_ in ((-1, 1) if banner else ()):
+            q = c0 + t * s_ * (deck_w / 2 + 0.03)
+            abox(lay, lay_kind, it.get("banner_look", "banner_yellow"), *q, zr + clear + 0.35, P, 2 * reach + 3.0, 0.05, 1.1,
+                 hd_across)
+        if sc.c.get("race_day", True):
+            # race-week sponsor boards on both faces, one per ~6 m (adverts.py): on the side panels of a
+            # temporary bridge, hung below the deck of a permanent one. The face towards the oncoming cars
+            # (s_ = -1) is the one on TV.
+            import adverts
+            n = max(2, int((2 * reach + 3.0) / 1.5) + 1)
+            z0, z1 = (zr + clear + 0.4, zr + clear + 1.4) if banner else (zr + clear - 0.8, zr + clear + 0.3)
+            for s_ in (-1, 1):
+                q2 = c0 + t * s_ * (deck_w / 2 + (0.06 if banner else 0.04))
+                d = q2 + lft * np.linspace(-(reach + 1.5), reach + 1.5, n)[:, None]
+                out = np.repeat((t * s_)[None], n, 0)
+                adverts.board_runs(lay, "RaceDay", "footbridge", np.full(n, float(sc.st[k])) + np.arange(n), d,
+                                   np.full(n, z0), np.full(n, z1), out, P, piece_m=6.0, salt=int(s_ + 2) * 31)
+        # stair towers either side, beyond the road edge
+        for s_ in (-1, 1):
+            q = c0 + lft * s_ * (reach + 1.5)
+            zq = float(surface(q[0], q[1])[0])
+            abox(lay, lay_kind, "steel_grey", *q, zq - 0.2, P, 3.0, 3.0, zr + clear - zq + 0.6, hd_across)
+        self.rows.append(self._row(it, Point(*c0), "footbridge", "film station; structure estimated"))
+
+    def _tramway(self, it, lay, surface, P):
+        from scenery import load, abox
+        sc = self.sc
+        segs = load(sc.root / "data/raw/iom_segments.parquet", sc.line.buffer(float(it.get("reach_m", 150.0))),
+                    lambda r: r["subtype"] == "rail" and r["class"] in tuple(it.get("classes", ["light_rail"])))
+        gauge = float(it.get("gauge_m", 1.067))
+        road = sc.line.buffer(float(sc.half.max()) + 0.3)
+        n_cross = 0
+        poles = 0
+        for r, g in segs:
+            for part in getattr(g, "geoms", [g]):
+                if part.geom_type != "LineString" or part.length < 2:
+                    continue
+                d = np.asarray(shapely.segmentize(part, 2.0).coords)[:, :2]
+                k, o, _ = self.surface.station_offset(d[:, 0], d[:, 1])
+                on_road = np.abs(o) < sc.half[k] + 0.3
+                tt = np.gradient(d, axis=0)
+                tt /= np.maximum(np.linalg.norm(tt, axis=1, keepdims=True), 1e-9)
+                nrm = np.c_[-tt[:, 1], tt[:, 0]]
+                z = surface(d[:, 0], d[:, 1])
+                for j in range(len(d) - 1):
+                    lift = 0.012 if (on_road[j] or on_road[j + 1]) else 0.06
+                    if not (on_road[j] or on_road[j + 1]):          # ballast bed off the road
+                        a0, a1 = d[j] + nrm[j] * 1.3, d[j + 1] + nrm[j + 1] * 1.3
+                        b0, b1 = d[j] - nrm[j] * 1.3, d[j + 1] - nrm[j + 1] * 1.3
+                        lay.look("Rail", "ballast", *d[j], [P(*a0, z[j] + 0.04), P(*b0, z[j] + 0.04), P(*b1, z[j + 1] + 0.04),
+                                                            P(*a1, z[j + 1] + 0.04)], np.array([0, 0, 1.0]), corners=False)
+                    for s_ in (-1, 1):                               # the two rails
+                        o0 = s_ * gauge / 2
+                        a0, a1 = d[j] + nrm[j] * (o0 - 0.035), d[j + 1] + nrm[j + 1] * (o0 - 0.035)
+                        b0, b1 = d[j] + nrm[j] * (o0 + 0.035), d[j + 1] + nrm[j + 1] * (o0 + 0.035)
+                        lay.look("Rail", "tram_rail", *d[j], [P(*a0, z[j] + lift + 0.04), P(*b0, z[j] + lift + 0.04),
+                                                              P(*b1, z[j + 1] + lift + 0.04), P(*a1, z[j + 1] + lift + 0.04)],
+                                 np.array([0, 0, 1.0]), corners=False)
+                n_cross += int(on_road.any())
+                # overhead line poles every pole_spacing_m on one side, not on the road
+                sp = float(it.get("pole_spacing_m", 35.0))
+                for dist in np.arange(sp / 2, part.length, sp):
+                    p = part.interpolate(dist)
+                    q = part.interpolate(min(dist + 1, part.length))
+                    tv = np.array([q.x - p.x, q.y - p.y])
+                    tv /= max(np.linalg.norm(tv), 1e-9)
+                    xy = np.array([p.x, p.y]) + np.array([-tv[1], tv[0]]) * 2.2
+                    if road.buffer(2.0).contains(Point(*xy)):
+                        continue
+                    zp = float(surface(xy[0], xy[1])[0])
+                    abox(lay, "Rail", it.get("pole_look", "steel_grey"), *xy, zp - 0.2, P, 0.25, 0.25, 6.5, math.atan2(tv[1], tv[0]))
+                    poles += 1
+        car = it.get("tram_car")
+        if car and segs:
+            from landmark_models import tram_car
+            lines = [p_ for _, g in segs for p_ in getattr(g, "geoms", [g]) if p_.geom_type == "LineString"]
+            target = None
+            if car.get("near_building"):
+                want = str(car["near_building"]).lower()
+                hits = [sc._bpolys[i] for i, n_ in enumerate(getattr(self, "_bnames", [])) if n_ == want]
+                target = hits[0].centroid if hits else None
+            if target is None:
+                target = shapely.ops.nearest_points(lines[0], sc.line)[0]
+            best = None
+            near = target.buffer(300.0)
+            rb = sc.line.intersection(near.buffer(50)).buffer(float(sc.half.max()) + float(car.get("clear_of_road_m", 9.0)))
+            shapely.prepare(rb)
+            for ln_ in lines:                     # a spot on the rails near the target, clear of the road
+                if not ln_.intersects(near):
+                    continue
+                for dist in np.arange(0, ln_.length, 2.0):
+                    p_ = ln_.interpolate(dist)
+                    if not near.contains(p_) or rb.contains(p_):
+                        continue
+                    dd = p_.distance(target)
+                    if best is None or dd < best[0]:
+                        best = (dd, ln_, dist)
+            if best:
+                _, ln_, dist = best
+                p_, q_ = ln_.interpolate(max(dist - 1, 0)), ln_.interpolate(min(dist + 1, ln_.length))
+                tv = np.array([q_.x - p_.x, q_.y - p_.y])
+                tv /= max(np.linalg.norm(tv), 1e-9)
+                mid = ln_.interpolate(dist)
+                tram_car(lay, np.array([mid.x, mid.y]), tv, float(surface(mid.x, mid.y)[0]) + 0.05, P, car)
+                self.rows.append(self._row({"name": "Snaefell tram car", "measured": "on the mapped rails",
+                                            "estimated": "car shape, livery, where it stands"}, mid, "tram car", "model"))
+        if segs:
+            g0 = segs[0][1]
+            self.rows.append(self._row(it, g0.interpolate(0.5, normalized=True), "tramway",
+                                       f"map line; {n_cross} road crossings, {poles} poles"))
+
+    # ------------------------------------------------------------------ report
+    def _row(self, it, pt, kind, source):
+        k, o, _ = self.surface.station_offset(np.array([pt.x]), np.array([pt.y]))
+        k = int(k[0])
+        return dict(name=it["name"], type=kind, status="placed", station_m=f"{self.sc.st[k]:.0f}",
+                    offset_m=f"{float(o[0]):.1f}", measured=it.get("measured", ""), estimated=it.get("estimated", ""),
+                    source=source, e=pt.x, n=pt.y)
+
+    def report(self, out: Path):
+        rows = sorted(self.rows, key=lambda r: float(r["station_m"] or 1e9))
+        # one line per landmark (a landmark matched to several buildings is listed once)
+        seen, uniq = set(), []
+        for r in rows:
+            if (r["name"], r["type"]) in seen and r["type"] not in ("road bridge", "footbridge"):
+                continue
+            seen.add((r["name"], r["type"]))
+            uniq.append(r)
+        cols = ["name", "type", "status", "station_m", "offset_m", "measured", "estimated", "e", "n"]
+        with (Path(out) / "landmarks.csv").open("w", newline="") as f:
+            wr = csv.DictWriter(f, cols, extrasaction="ignore")
+            wr.writeheader()
+            for r in uniq:
+                wr.writerow({**r, "e": f"{r.get('e', 0):.1f}" if r.get("e") else "", "n": f"{r.get('n', 0):.1f}" if r.get("n") else ""})
+        placed = sum(r["status"] == "placed" for r in uniq)
+        missing = [r["name"] for r in uniq if r["status"] != "placed"]
+        return {"placed": placed, "not_found": missing}
+
+
+class _NotFound(Exception):
+    pass
+
+
+def _rows(sc, it):
+    """Row indices of the built line inside an entry's station_ref [from, to] (lap stations)."""
+    a, b = (it["station_ref"] if isinstance(it["station_ref"], list) else [it["station_ref"]] * 2)
+    s_map = sc.s_map if getattr(sc, "s_map", None) is not None else sc.st
+    if getattr(sc, "to_new", None) is not None:
+        a, b = (float(sc.to_new(np.array([float(x)]))[0]) for x in (a, b))
+    return np.nonzero((s_map >= float(a)) & (s_map <= float(b)))[0]
+
+
+def ground_areas(sc, kind="ground"):
+    """(material, polygon) for every `type: ground` (or `type: clear`) landmark inside the built stretch (see the
+    module docstring). Called by Scenery._ground_layers, before any Landmarks object exists."""
+    from shapely.geometry import Polygon
+    path = sc.root / "config/landmarks.yaml"
+    items = (yaml.safe_load(path.read_text()) or {}).get("landmarks", []) if path.exists() else []
+    out = []
+    for it in items:
+        if it.get("type") != kind and not (kind == "clear" and it.get("type") == "ground" and it.get("clear")):
+            continue
+        rows = _rows(sc, it)
+        if len(rows) < 2:
+            continue
+        for side in ((1.0, -1.0) if it.get("side", "L") == "B" else ((1.0,) if it.get("side", "L") == "L" else (-1.0,))):
+            n0 = sc.half[rows] + float(it.get("from_edge_m", 0.0))
+            f0 = sc.half[rows] + float(it.get("to_edge_m", 15.0))
+            near = np.c_[sc.pe[rows] + side * sc.le[rows] * n0, sc.pn[rows] + side * sc.ln[rows] * n0]
+            far = np.c_[sc.pe[rows] + side * sc.le[rows] * f0, sc.pn[rows] + side * sc.ln[rows] * f0]
+            g = Polygon(np.r_[near, far[::-1]]).buffer(0)
+            if not g.is_empty:
+                out.append((it.get("material", "carpark"), g))
+    return out
+
+
+def awall(lay, d, h, w, look, surface, P, kind="Walls"):
+    """A wall along the polyline d in an atlas look (as Scenery._wall)."""
+    z = surface(d[:, 0], d[:, 1])
+    t = np.gradient(d, axis=0)
+    t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
+    nrm = np.c_[-t[:, 1], t[:, 0]] * (w / 2)
+    L, R = d + nrm, d - nrm
+    mid = d[len(d) // 2]
+    for k in range(len(d) - 1):
+        zb0, zb1 = z[k] - 0.2, z[k + 1] - 0.2
+        zt0, zt1 = z[k] + h, z[k + 1] + h
+        nn = np.array([*nrm[k], 0.0])
+        lay.look(kind, look, *mid, [P(*L[k], zb0), P(*L[k + 1], zb1), P(*L[k + 1], zt1), P(*L[k], zt0)], nn)
+        lay.look(kind, look, *mid, [P(*R[k], zb0), P(*R[k + 1], zb1), P(*R[k + 1], zt1), P(*R[k], zt0)], -nn)
+        lay.look(kind, look, *mid, [P(*L[k], zt0), P(*L[k + 1], zt1), P(*R[k + 1], zt1), P(*R[k], zt0)],
+                 np.array([0, 0, 1.0]), corners=False)
+    for k, s in ((0, -1), (len(d) - 1, 1)):
+        tt = np.array([*t[k], 0.0]) * s
+        lay.look(kind, look, *mid, [P(*L[k], z[k] - 0.2), P(*R[k], z[k] - 0.2), P(*R[k], z[k] + h), P(*L[k], z[k] + h)], tt)

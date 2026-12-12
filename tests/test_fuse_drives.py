@@ -29,7 +29,12 @@ def test_partial_runs_recover_profile(tmp_path, monkeypatch):
         shutil.copytree(ROOT / d, proj / d)
     (proj / "data").mkdir()
     shutil.copy(ROOT / "data/course_centreline.csv", proj / "data")
-    (proj / "data/raw").symlink_to(ROOT / "data/raw")
+    try:
+        (proj / "data/raw").symlink_to(ROOT / "data/raw")
+    except OSError:                       # Windows without symlink rights: a directory junction does the same
+        import subprocess
+        subprocess.run(["cmd", "/c", "mklink", "/J", str(proj / "data/raw"), str(ROOT / "data/raw")],
+                       check=True, capture_output=True)
     drives = proj / "data/drives"
     plan = [  # name, from, to (m), speed (m/s): partial, overlapping, both directions
         ("run_a", 2800, 5600, 18), ("run_b", 5200, 7800, 20), ("run_c", 7800, 4900, 17),

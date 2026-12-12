@@ -1,0 +1,78 @@
+# Snaefell Mountain Course for rFactor 2: project context
+
+Read this first, then `docs/handoff.md`.
+
+## Goal
+
+The most realistic model of the TT Mountain Course ever made, for The Sim Centre (Union Mills).
+The Sim Centre runs triple-screen rFactor 2 rigs, so frame rate and load time are pass/fail, as
+important as looks. Chris (SplinteredApex) owns the project and drives every build.
+
+## Two sessions, one branch
+
+| Side | Where | Does |
+| --- | --- | --- |
+| **Cloud build** | Claude Code in the cloud, Linux | Data, generators (`pipeline/`), the build: `build/lap` zipped as `full-lap-vNN.zip` |
+| **Windows test** | Chris's gaming PC, Claude Code in VS Code | Blender GMT export, ModDev install and tests, `.rfcmp`; records each run in `docs/windows-findings.md` |
+
+Both work on **`grip-and-events`**: pull before starting, push when done. Never merge a pull request.
+Cloud feature branches (`claude/...`) are merged into `grip-and-events` by the cloud side.
+
+## Handing work over
+
+- `docs/handoff.md` is the to-do list between the two sides. At the start of a session, read it
+  and do the items for your side. At the end, tick what is done, add what the other side needs,
+  set "Last updated", and push. Keep it short: details go in the findings or the docs it links to.
+- `docs/windows-findings.md` holds one section per Windows run ("Run NN"); its last section,
+  "For the Python pipeline", is the standing list for the cloud.
+- **Builds:** the cloud publishes each zip as a GitHub release asset, so the Windows side can fetch
+  it without Chris:
+  `gh release create build-vNN full-lap-vNN.zip --target grip-and-events --title "full-lap vNN" --notes-file <changes>`.
+  Releases are public on a public repo; the zip must hold nothing private (no partner logos or
+  boards, no rider recordings). If `gh` is not available, say so in the handoff, and Chris
+  downloads the zip to `C:\Users\cp-s\Downloads`.
+
+## Rules
+
+- Tune only in `config/` and `data/`. Never edit generated files (`.scn`, `.gdb`, `.aiw`, `.cam`,
+  OBJ, textures) by hand; if a generated file is wrong, fix the generator.
+- Budgets per 180-degree view (`docs/performance.md`): 1.5 M triangles, 1,200 objects, 1 GB of
+  textures (Chris, 11 Dec: the rigs run RTX 3080s). Load time: the track must load promptly on the test PC, which is faster than the rigs.
+- Our own textures and models, or CC0 sources credited. No copied game, map, sign or brand art.
+  Partner logos and the boards made from them stay in `private/`, never committed.
+- Mark what is seen (films, map, imagery) and what is estimated, in the data's notes, so the
+  Windows run knows what to check.
+- Do not change the road paint, the road surface or the driving line without a reason in the
+  findings; the driver rates them highly.
+- **The onboard films are the primary source for everything the rider sees beside the road** (Chris, 11 Dec 2026):
+  edges (walls, hedges, sod banks, fences, barriers), openings (gates, drives, junctions), buildings and what they
+  are (houses, shops, pubs, petrol stations, campsites, farms, churches), street furniture (bus stops, lamps, poles,
+  signs) and the side roads beyond each junction. Survey them continuously, per side, at station spacing (every 10 m
+  along the road, not one frame a second), across more than one film, into `data/`. The map and rules only fill what
+  no film shows, and are marked estimated. Missing wall or hedge that regulars know is there breaks immersion.
+- **Every build reports film coverage**: the share of each side of the lap whose edge comes from a film, from the
+  map, or from a rule, and the bare runs over 100 m with no edge. The review checks these against the films, not
+  only against the data.
+
+## Review after every build (Chris, 10 Dec 2026)
+
+Each time a build is completed (a new `build/lap`, numbered vNN and installed in ModDev), start a
+**Opus sub-agent** (Agent tool, `model: "opus"`; Chris, 12 Dec: default to Opus, Fable 5.2 only for the
+biggest challenges, such as a milestone review before a Sim Centre release) to review it for **quality, reliability,
+performance, immersion and closeness to reality**. Brief it with the build number, what changed
+(`build/lap/CHANGES.md`, the findings), and the previous review. It writes its findings to
+`docs/reviews/review-vNN.md`: evidence-based, seen vs estimated marked, sources credited. The file must
+end with **the delta between this build and the north star** (the most realistic rFactor 2 model of the
+TT Mountain Course possible, at pass/fail frame rate and load time): what is still missing or wrong, by
+area, ranked by how far it holds the course back, and a prioritised plan to close it. Read-only apart
+from that file. Relay its top findings to Chris and commit the review. The first review (v14, before this
+rule) is `docs/reviews/review-v14.md`.
+
+## Where things are
+
+- `pipeline/`: generators. `windows/`: export (`build_mod.py`, `export_gmt.py`). `tools/`: estimators.
+- `docs/performance.md`, `docs/textures.md`, `docs/road-paint.md`, `docs/track-settings.md`,
+  `docs/scenery.md`: what each part does and its knobs.
+- Windows: rF2 at `C:\Program Files (x86)\Steam\steamapps\common\rFactor 2`; ModDev with
+  `Bin64\rFactor2 Mod Mode.exe +path=".\ModDev" +trace=3`; logs in `ModDev\UserData\Log` (the trace
+  is only written on a clean exit). Test PC: RX 7900 XTX, Ryzen 7 9800X3D, three 2560 x 1440 screens.

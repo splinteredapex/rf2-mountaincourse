@@ -1,0 +1,117 @@
+# Race-day life (pipeline/crowds.py): spectators, marshals, flags, car parks, campsites, cars on drives,
+# sheep on the Mountain. Where the crowds are and how dense comes from data/viewing_spots.csv (published
+# viewing spots with sources); this file holds the knobs. Every placement is ESTIMATED: the right kind
+# of thing at a published spot, not a surveyed position. build/lap/crowd_spots.csv lists each spot with
+# its build station and head count; build/lap/life_items.csv every group.
+#
+# Performance: one cut-out atlas (material `crowd`), so each 100 m chunk is one object per kind:
+#   Crowds (people, flags, tents, bunting)  High detail up, drawn to 450 m
+#   Parked (cars, vans, motorbikes)         Medium up, 400 m
+#   Livestock (sheep)                       High up, 500 m
+# (config/track.yaml performance.detail and draw_m). Nothing here collides.
+enabled: true
+seed: 2026
+density_scale: 1.0            # one knob for every spot's people_per_10m (0.5 = half the crowds)
+
+# Behind the real edge (Chris, v16q lap: "the crowd stands unrealistically close to the circuit's edge; they should
+# always be behind barriers, walls, verges"). People stand behind the nearest wall, hedge, bank, fence or barrier
+# the build has DRAWN at their station (every _wall and barrier panel is logged; pipeline/dressing.py build_edges),
+# not at a nominal boundary. Every build prints the check and writes crowd_edge_check.csv (the offenders).
+edges:
+  behind_edges: true          # false = the v16q rule (nominal boundary; pavement crowds), kept to measure against
+  min_from_road_m: 1.5        # and never nearer the road edge than this, edge or not (capture review v16q, fix 1)
+  see_over_m: 1.25            # behind an edge taller than this, spot crowds stand on higher ground (field or garden
+  show_above_m: 1.15          #   above the road; ESTIMATED), so this much of the edge still hides their legs
+  max_lift_m: 1.3
+  background_max_lift_m: 0.35 # background groups are not lifted: none behind an edge they could not see over
+  open_back_m: [5.0, 9.0]     # no edge at all (open moor, unfenced field): groups and marshals sit this far back
+  spot_fence: true            # a published spot with nothing drawn in front of it gets its race-day line:
+  kerb_barrier_m: 0.35        #   crowd barriers at the kerb where there is a pavement (film 2025, Bray Hill)
+  open_fence_m: 3.0           #   stakes and red-and-white tape this far off the road elsewhere (ESTIMATED)
+
+# The films first (Chris, 12 Dec; data/raceday_survey.csv, pipeline/raceday.py): every 10 m of each side the 2023 and
+# 2025 onboard films say nobody / few / group / crowd and where they stand (SEEN). People are placed from that; the
+# published spots (data/viewing_spots.csv) and the background rule fill only cells no film covers.
+# RACEDAY_FROM_FILM=0 in the environment builds with the old rules, to measure against.
+film:
+  enabled: true
+  density_scale: 1.0          # people per 10 m for few / group / crowd is 1 / 3.5 / 9 (the middle of each class) times this
+  # At a published spot where the film shows people, the spot's published race-day density counts for this share
+  # by what the film saw (the 2023 lap is a quieter session than race day). ESTIMATED.
+  # Race day (Chris, 12 Dec: "race day crowds please"): every published spot at its full race-day density, whatever
+  # the quieter 2023 session showed. The films still decide where people may stand (edges, setbacks, bare openings).
+  spot_share: {few: 1.0, group: 1.0, crowd: 1.0}
+  bare_min_m: 4.0             # people the film saw where the build draws no edge stand at least this far off the road
+                              # (Chris, v16q: never at the road's edge), whatever the surveyed setback
+  spot_when_film_empty: 1.0   # share of a published spot's crowd kept where the film shows nobody (0 = as the film; 1 = race day)
+
+# Closed to spectators (Chris, 12 Dec, after the Mountain renders: "There's no crowd on the mountain, maybe only on the
+# outside of Windy Corner. The only other people would be marshals at the marshal's posts"). Inside a zone: no
+# spectators, parked cars, campsites, tents, flags, bunting, stands or tape, whatever the films, published spots or
+# rules say; marshals (posts, film sightings, the every_m rule) and sheep stay. `keep` reopens a side for a stretch.
+# Stations are course (data) stations. Ends ESTIMATED: from past the Gooseneck crowd to Keppel Gate; Windy Corner
+# (right-hander, 52,210 m) keeps its outside, the left.
+closed:
+  enabled: true
+  zones:
+    - {from: 41250, to: 54300, note: "the Mountain, Gooseneck to Keppel Gate",
+       keep: [{from: 52050, to: 52400, side: L, note: "outside of Windy Corner"}]}
+
+people:
+  side_card: false            # the second, side-on card of front-row figures: off (capture review v16q: seen from the
+                              # front it shows as a white line down every figure, c006_010, c012_006, c016_018)
+  turn_to_traffic_deg: 35     # cards face the road, turned this far towards oncoming cars (never edge-on)
+
+# How each kind of spot in data/viewing_spots.csv is laid out. setback_m: first row beyond the wall or
+# hedge line; row_m: depth between rows; seated_share: tenths of the mix on camping chairs.
+kinds:
+  pavement:  {setback_m: 0.6, row_m: 0.7, seated_share: 0.05}
+  bank:      {setback_m: 1.0, row_m: 0.9, seated_share: 0.20}
+  field:     {setback_m: 1.5, row_m: 1.1, seated_share: 0.30}
+  hedge_top: {setback_m: 0.8, row_m: 1.0, seated_share: 0.10}
+  hillside:  {setback_m: 3.0, row_m: 4.0, seated_share: 0.15}
+  perch:     {setback_m: 1.0, row_m: 1.2, seated_share: 0.10}
+  pub:       {setback_m: 1.0, row_m: 1.0, seated_share: 0.40}
+  seats:     {setback_m: 2.0, tier_depth_m: 0.85, tier_rise_m: 0.42, segment_m: 5.0}   # scaffold grandstand, timber tiers
+  car_park:  {start_m: 7.0, depth_m: 35.0, row_gap_m: 6.5, spacing_m: 3.0, fill: 0.55, bike_share: 0.45}
+  campsite:  {start_m: 8.0, depth_m: 50.0, row_gap_m: 7.0, spacing_m: 5.0, fill: 0.55, tent_share: 0.55, camper_share: 0.25}
+
+flags:
+  every_m: {pub: 25, campsite: 30, car_park: 60, seats: 30, bank: 70}   # flagpoles (Manx flag mostly) behind the crowd
+  # Flying flags (pipeline/flags.py; Chris 11 Dec: "all flags need to look dynamic"): a looping animated texture.
+  # animated: false = the old still card. ESTIMATED wave; judge in the game (does it move, is the speed right).
+  animated: true
+  anim_frames: 12                  # frames in the loop (flag_anim00..11.dds, 0.7 MB each)
+  anim_fps: 12.0                   # written as the GMT texture animation frequency (unit not documented: if the
+                                   # flag races or crawls, this is the knob)
+  wave_count: 1.6                  # waves along the flag
+  wave_amp_m: 0.24                 # depth of the folds at the fly end
+  ripple_amp_m: 0.05               # faster ripple across the cloth
+  droop_m: 0.09                    # fly end sag (breathes with the wave)
+
+# Spectators away from the published spots: small groups by settlement, people per 10 m of each side.
+background:
+  enabled: true
+  town: 0.8
+  village: 1.2
+  rural: 0.3
+  mountain: 0.12
+  clump_m: 60                 # a group, or nobody, every 60 m
+  clump_share: 0.45           # share of 60 m stretches that have a group
+  chairs_from: 4              # groups this big sometimes have a car parked behind them
+  stretch_scale: []           # e.g. [{from: 41000, to: 46000, scale: 0.5}]
+
+marshals:
+  per_post: 2                 # orange tabards at every race-day marshal post (pipeline/dressing.py)
+  every_m: 320                # plus one marshal along each side this often
+
+house_cars:
+  share: 0.65                 # cars on this share of the house drives (pipeline/dressing.py front boundaries)
+
+sheep:
+  enabled: true               # open Mountain (dressing settlement.mountain), both sides
+  group_every_m: 140
+  share: 0.6
+  group_size: [2, 9]
+  from_edge_m: [18, 160]
+  skip: [[49200, 49800]]      # the Bungalow: car parks and crowds

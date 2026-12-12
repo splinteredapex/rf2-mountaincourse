@@ -2,13 +2,16 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 0,600,B,building_frontage,,,intermittent,0,med,,"Glencrutchery Road: grandstand and timing buildings, start straight"
 0,600,B,banner,0.3,1.0,continuous,1,high,,sponsor boards along both sides of the start straight
 300,900,L,grass_field,,,continuous,0,med,,top of Bray Hill: open field / parking beyond a low wall
+450,560,B,traffic_signals,,,single,0,high,40,St Ninian's Crossroads: signals and side-road give-ways; road-car film (open roads)
 500,1300,B,house,,,continuous,0,high,,Bray Hill: terraced and semi-detached houses both sides
 500,1300,B,kerb_footpath,,,continuous,0,high,,footpaths and kerbs both sides down Bray Hill
 500,1300,B,temp_barrier,0.5,1.0,intermittent,1,high,,red and white barriers at junctions and gardens
 590,710,B,banner,0.3,1.0,continuous,1,med,,start gantry and sponsor boards; in-car lap dense sheet; offset/height by type rule
 780,860,L,temp_barrier,0.5,1.0,continuous,1,med,,red-white water barriers; in-car lap dense sheet; offset/height by type rule
+1150,1200,R,traffic_signals,,,single,0,med,91,Bray Hill: pedestrian signals; road-car film (open roads)
 1300,1950,L,stone_wall,,1.2,continuous,0,med,,Quarter Bridge Road: stone wall on the left
 1300,1950,R,house,,,intermittent,0,med,,houses and garden walls on the right
+1610,1611,L,milestone,1,0.6,single,0,med,,1st Milestone: published mileage; road-car film caption agrees within ~200 m
 1700,1750,R,post_box,,,single,0,low,,red post box or phone box on the right
 1840,1940,L,air_fence,1.0,1.6,continuous,1,med,,"red sponsor air fence, crowd behind (Quarterbridge); in-car lap dense sheet; offset/height by type rule"
 1840,1940,L,spectator_fence,2.0,1.2,continuous,1,med,,crowd behind air fence (Quarterbridge); in-car lap dense sheet; offset/height by type rule
@@ -20,60 +23,87 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 2500,2700,B,junction,,,single,0,high,,"Braddan Bridge: church grounds, trees, left-right over the bridge"
 2570,2690,R,spectator_fence,2.0,1.2,continuous,1,med,,crowd (Braddan); in-car lap dense sheet; offset/height by type rule
 2590,2670,R,banner,0.3,1.0,continuous,1,med,,"yellow/red banner, crowd (Braddan); in-car lap dense sheet; offset/height by type rule"
+2600,2760,R,air_fence,1.0,1.6,continuous,1,med,,blue sponsor air fence on the Braddan left-right; Todd onboard; offset/height by type rule
+2690,2710,C,mini_roundabout,,,single,0,high,211,Braddan: open-road mini-roundabout disc on the course; road-car film (open roads)
 2700,3300,L,hedge_bank,,1.5,continuous,0,med,,"stone-faced hedge bank, straw bales on it in race trim"
 2700,3300,L,straw_bales,0.5,0.9,intermittent,1,med,,bales on the left bank
 2700,3300,R,hedge_bank,,2.5,continuous,0,med,,tall dense hedge and trees
+2850,2900,R,house,,,single,0,low,,white/blue house after Braddan; Todd onboard
+3220,3221,L,milestone,1,0.6,single,0,med,,2nd Milestone: published mileage; road-car film caption agrees within ~200 m
 3230,3250,R,marshal_post,3.0,2.2,single,1,low,,marshals; in-car lap dense sheet; offset/height by type rule
 3400,3900,B,trees_dense,,,continuous,0,med,,"tall trees both sides, kerbs with black and white paint in places"
-3850,3950,B,temp_barrier,0.5,1.0,single,1,high,,Union Mills: red and white barriers at the bridge
-3930,4010,L,temp_barrier,0.5,1.0,continuous,1,med,,red-white barrier (Union Mills); in-car lap dense sheet; offset/height by type rule
-3950,4300,B,house,,,continuous,0,high,,"Union Mills village: houses both sides, footpaths"
+3760,3780,L,bus_shelter,,2.5,single,0,med,259,Snugborough: green bus shelter; road-car film (open roads)
+4050,4150,B,temp_barrier,0.5,1.0,single,1,high,,Union Mills: red and white barriers at the bridge; shifted +200 m to match the Todd onboard (Union Mills anchored)
+4080,4180,B,temp_barrier,0.5,1.0,continuous,1,med,,red-white barriers on the descent into Union Mills; Todd onboard; offset/height by type rule
 4100,4140,R,banner,0.3,1.0,continuous,1,med,,white banner; in-car lap dense sheet; offset/height by type rule
+4130,4210,L,temp_barrier,0.5,1.0,continuous,1,med,,red-white barrier (Union Mills); in-car lap dense sheet; offset/height by type rule; shifted +200 m to match the Todd onboard (Union Mills anchored)
+4150,4500,B,house,,,continuous,0,high,,"Union Mills village: houses both sides, footpaths; shifted +200 m to match the Todd onboard (Union Mills anchored)"
+4200,4300,R,spectator_fence,2.0,1.2,continuous,1,med,,blue fence and crowd opposite the pub (Union Mills); Todd onboard; offset/height by type rule
 4250,4550,L,stone_wall,,1.0,continuous,0,med,,"low stone wall, green fence above"
 4250,4550,R,hedge,,2.0,continuous,0,med,,tall hedge
+4320,4400,L,pub_or_shop,,,single,0,med,,"Railway Inn, white, at the kerb (Union Mills); Todd onboard"
+4400,4550,R,house,,,intermittent,0,med,,houses after the bridge; Todd onboard
 4500,5000,R,grass_field,,,intermittent,0,low,,fields beyond hedge gaps
 4700,5900,B,hedge_bank,,1.5,continuous,0,med,,"Glen Vine: hedge banks both sides, trees overhang"
+4830,4831,L,milestone,1,0.6,single,0,med,,3rd Milestone: published mileage; road-car film caption agrees within ~200 m
+5180,5260,R,spectator_fence,2.0,1.2,continuous,1,med,,spectators on the verge (Ballahutchin); Todd onboard; offset/height by type rule
 5200,5300,B,road_sign,,,single,0,low,,double white centre lines
 5460,5480,L,marshal_post,3.0,2.2,single,1,low,,marshals; in-car lap dense sheet; offset/height by type rule
 5700,5950,R,telegraph_pole,,,intermittent,0,med,,poles on the right
+5880,5930,B,traffic_signals,,,single,0,med,379,Glen Vine: pedestrian signals; road-car film (open roads)
 5900,6000,R,kerb_footpath,,,continuous,0,med,,footpath on the right
 5910,5930,L,marshal_post,3.0,2.2,single,1,low,,marshals; in-car lap dense sheet; offset/height by type rule
 6000,6950,B,house,,,intermittent,0,med,,"Crosby approach: cottages (white cottage left at 6.3 km), hedges between"
+6400,6420,L,bus_shelter,,2.5,single,0,med,409,Glen Vine: green bus shelter; road-car film (open roads)
+6440,6441,L,milestone,1,0.6,single,0,med,,4th Milestone: published mileage; road-car film caption agrees within ~200 m
+6600,6650,B,traffic_signals,,,single,0,med,421,Glen Vine: signals with stop line; road-car film (open roads)
 6800,6950,R,stone_wall,,1.2,continuous,0,med,,slate stone wall on the right
+6820,6850,L,pub_or_shop,,,single,0,med,433,Crosby: blue-painted pub/shop at the kerb; road-car film (open roads)
+6950,7100,L,rendered_wall,0.2,1.0,continuous,0,low,,long white-painted wall flush with the road; raised trailing-camera film; offset judged against the lane width
 7100,7750,B,house,,,continuous,0,high,,Crosby village: semi-detached houses with low front walls
 7100,7750,B,kerb_footpath,,,continuous,0,high,,footpaths both sides
 7450,7500,L,junction,,,single,0,med,,side road with white gate posts
 7640,7740,R,temp_barrier,0.5,1.0,continuous,1,med,,red-white barriers (Crosby); in-car lap dense sheet; offset/height by type rule
 7650,7750,L,banner,0.3,1.0,single,1,high,,sponsor banner and spectators by a white house
 7660,7720,R,straw_bales,0.5,0.9,continuous,1,med,,white wrapped bales (Crosby); in-car lap dense sheet; offset/height by type rule
+7850,7900,B,traffic_signals,,,single,0,high,493,Crosby Crossroads: signals; road-car film (open roads)
 7900,8300,L,earth_bank,,1.5,continuous,0,med,,"grassy bank, spectators on it in race trim"
 7900,8300,R,hedge,,2.0,continuous,0,med,,hedge with trees
+8050,8051,L,milestone,1,0.6,single,0,med,,5th Milestone: published mileage; road-car film caption agrees within ~200 m
 8130,8250,B,spectator_fence,2.0,1.2,continuous,1,med,,spectators both sides; in-car lap dense sheet; offset/height by type rule
 8500,9100,L,stone_wall,,0.8,continuous,0,med,,low stone wall topped by hedge
 8500,9100,R,hedge_bank,,1.5,continuous,0,med,,"hedge bank, trees overhanging both sides"
 9250,9350,R,banner,0.3,1.0,continuous,1,med,,advertising boards on the right
 9450,9500,L,temp_barrier,0.5,1.0,single,1,med,,red barrier on the left
+9661,9662,L,milestone,1,0.6,single,0,med,,6th Milestone: published mileage; road-car film caption agrees within ~200 m
 9700,10100,B,trees_dense,,,continuous,0,med,,tall trees both sides
+9750,9900,L,hedge,0.3,1.2,continuous,0,low,,clipped hedge right at the edge; raised trailing-camera film; offset judged against the lane width
 10050,10650,L,stone_wall,,1.0,continuous,0,high,,slate dry-stone wall tight to the road edge
 10050,10650,R,hedge,,2.0,continuous,0,med,,hedge
 10390,10450,R,temp_barrier,0.5,1.0,continuous,1,med,,red-white barrier; in-car lap dense sheet; offset/height by type rule
+10400,10600,L,stone_wall,0.3,0.8,continuous,0,low,,stone-faced bank with low wall at the edge (Greeba); raised trailing-camera film; offset judged against the lane width
 10700,10900,L,house,,,single,0,low,,house and wall on the left
 11000,11150,L,building_frontage,,,single,0,med,,stone farm building with slate wall on the left
 11050,11070,L,marshal_post,3.0,2.2,single,1,low,,marshals; in-car lap dense sheet; offset/height by type rule
 11160,11300,L,spectator_fence,2.0,1.2,continuous,1,med,,crowd behind barrier; in-car lap dense sheet; offset/height by type rule
+11271,11272,L,milestone,1,0.6,single,0,med,,7th Milestone: published mileage; road-car film caption agrees within ~200 m
 11300,11900,R,hedge_bank,,1.5,continuous,0,med,,"hedge bank with field gate, trees"
 11445,11475,L,banner,0.3,1.0,continuous,1,med,,white/orange board; in-car lap dense sheet; offset/height by type rule
 12000,12260,L,trees_sparse,,,continuous,0,low,,spectators under trees in race trim
 12170,12290,L,spectator_fence,2.0,1.2,continuous,1,med,,crowd (Ballacraine); in-car lap dense sheet; offset/height by type rule
 12170,12290,R,temp_barrier,0.5,1.0,continuous,1,med,,red sponsor barriers (Ballacraine); in-car lap dense sheet; offset/height by type rule
 12200,12260,R,straw_bales,0.5,0.9,continuous,1,med,,white bales (Ballacraine); in-car lap dense sheet; offset/height by type rule
+12210,12270,B,traffic_signals,,,single,0,high,751,Ballacraine crossroads: signals (open roads); road-car film (open roads)
 12260,12300,R,junction,,,single,0,high,,"Ballacraine: white hotel on the corner, crowds and sponsor barriers"
 12300,13050,L,stone_wall,,0.8,continuous,0,med,,"low wall with hedge, wooded valley"
 12300,13050,R,earth_bank,,3.0,continuous,0,med,,steep grass bank with trees
 12450,12500,R,temp_barrier,0.5,1.0,single,1,med,,red and white barrier
 12500,12560,R,temp_barrier,0.5,1.0,continuous,1,med,,red-white barrier; in-car lap dense sheet; offset/height by type rule
+12530,12560,L,rendered_wall,0,1.2,continuous,0,med,775,white-painted wall on the bend after Ballacraine; road-car film (open roads)
+12881,12882,L,milestone,1,0.6,single,0,med,,8th Milestone: published mileage; road-car film caption agrees within ~200 m
 13050,13500,L,earth_bank,,1.5,continuous,0,low,,grass bank
 13050,13150,R,rendered_wall,,0.8,continuous,0,med,,white-painted low wall
+13110,13140,R,rendered_wall,0,1.0,continuous,0,med,805,white-painted wall; road-car film (open roads)
 13280,13300,R,marshal_post,3.0,2.2,single,1,low,,marshal; in-car lap dense sheet; offset/height by type rule
 13680,13740,R,temp_barrier,0.5,1.0,continuous,1,med,,red barrier on bend; in-car lap dense sheet; offset/height by type rule
 13700,14100,B,trees_dense,,,continuous,0,med,,"Laurel Bank: wooded, steep banks, barriers in race trim"
@@ -81,6 +111,8 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 13970,14070,R,temp_barrier,0.5,1.0,continuous,1,med,,red-white barriers on outside of bend (Glen Helen); in-car lap dense sheet; offset/height by type rule
 14300,14900,B,trees_dense,,,continuous,0,high,,Glen Helen: dense woodland both sides
 14450,14550,R,building_frontage,,,single,0,med,,white buildings of the Glen Helen hotel
+14491,14492,L,milestone,1,0.6,single,0,med,,9th Milestone: published mileage; road-car film caption agrees within ~200 m
+14500,14560,R,building_frontage,,,single,0,med,883,Black Dub: large white barn/shed at the road edge; road-car film (open roads)
 14610,14650,L,banner,0.3,1.0,continuous,1,med,,yellow sponsor banner; in-car lap dense sheet; offset/height by type rule
 15000,15150,L,grass_field,,,single,0,med,,field used for parking and tents in race trim
 15050,15150,R,spectator_fence,2.0,1.2,continuous,1,med,,crowd on bank; in-car lap dense sheet; offset/height by type rule
@@ -88,12 +120,15 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 15300,15950,L,stone_wall,,1.0,continuous,0,med,,wall with advertising boards in race trim (Creg Willeys climb)
 15300,16100,R,hedge_bank,,2.5,continuous,0,med,,"high hedge bank, trees"
 15490,15550,R,banner,0.3,1.0,continuous,1,med,,red-white banner on wall; in-car lap dense sheet; offset/height by type rule
+15740,15760,L,house,,,single,0,high,955,Sarah's Cottage: white cottage on the bend; road-car film (open roads)
+16101,16102,L,milestone,1,0.6,single,0,med,,10th Milestone: published mileage; road-car film caption agrees within ~200 m
 16300,17350,B,hedge_bank,,1.5,continuous,0,high,,"Cronk-y-Voddy: open, sod hedge banks both sides, fields beyond"
 16300,17350,B,telegraph_pole,,,intermittent,0,med,,poles along the straight
 16870,16890,L,marshal_post,3.0,2.2,single,1,low,,marshals in orange; in-car lap dense sheet; offset/height by type rule
 17300,17360,L,spectator_fence,2.0,1.2,continuous,1,med,,spectators on verge; in-car lap dense sheet; offset/height by type rule
 17500,17900,R,earth_bank,,2.0,continuous,0,med,,"grass bank, spectators in race trim"
 17600,17680,L,spectator_fence,2.0,1.2,continuous,1,med,,spectators on bank; in-car lap dense sheet; offset/height by type rule
+17711,17712,L,milestone,1,0.6,single,0,med,,11th Milestone: published mileage; road-car film caption agrees within ~200 m
 17800,17900,B,road_sign,,,single,0,low,,double white lines
 17940,17960,L,marshal_post,3.0,2.2,single,1,low,,marshal; in-car lap dense sheet; offset/height by type rule
 18020,18080,L,spectator_fence,2.0,1.2,continuous,1,med,,spectators; in-car lap dense sheet; offset/height by type rule
@@ -103,6 +138,7 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 18450,18550,R,banner,0.3,1.0,continuous,1,med,,sponsor boards
 18900,19550,B,trees_dense,,,continuous,0,med,,tree tunnel with hedge banks
 18940,18960,B,straw_bales,0.5,0.9,single,1,low,,red-white padded poles both sides; in-car lap dense sheet; offset/height by type rule
+19321,19322,L,milestone,1,0.6,single,0,med,,12th Milestone: published mileage; road-car film caption agrees within ~200 m
 19700,20550,B,hedge_bank,,1.8,continuous,0,med,,"hedge banks with grass, trees"
 20280,20400,B,spectator_fence,2.0,1.2,continuous,1,med,,crowd both sides at chapel; in-car lap dense sheet; offset/height by type rule
 20450,20510,R,spectator_fence,2.0,1.2,continuous,1,med,,spectators; in-car lap dense sheet; offset/height by type rule
@@ -110,12 +146,14 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 20700,21550,B,hedge,,,continuous,0,med,,narrow road between hedgerows and fields
 20880,20940,R,spectator_fence,2.0,1.2,continuous,1,med,,spectators at gate; in-car lap dense sheet; offset/height by type rule
 20900,20950,L,rendered_wall,,1.2,single,0,high,,whitewashed wall on the left (Barregarrow area)
+20931,20932,L,milestone,1,0.6,single,0,med,,13th Milestone: published mileage; road-car film caption agrees within ~200 m
 21650,22350,L,hedge,,,continuous,0,med,,hedges
 21650,22350,R,stone_wall,,2.0,continuous,0,med,,"high stone wall, woodland"
 21800,21880,R,temp_barrier,0.5,1.0,continuous,1,med,,red-white barriers; in-car lap dense sheet; offset/height by type rule
 21900,21950,R,straw_bales,0.5,0.9,single,1,med,,bales
 22360,22420,R,temp_barrier,0.5,1.0,continuous,1,med,,white barrier; in-car lap dense sheet; offset/height by type rule
 22450,22800,L,house,,,intermittent,0,med,,bungalows with gardens before Kirk Michael
+22541,22542,L,milestone,1,0.6,single,0,med,,14th Milestone: published mileage; road-car film caption agrees within ~200 m
 22570,22630,R,spectator_fence,2.0,1.2,continuous,1,med,,spectators; in-car lap dense sheet; offset/height by type rule
 22720,23020,L,temp_barrier,0.5,1.0,continuous,1,med,,long red-white barrier run (Kirk Michael); in-car lap dense sheet; offset/height by type rule
 22790,22950,R,spectator_fence,2.0,1.2,continuous,1,med,,crowd (Kirk Michael); in-car lap dense sheet; offset/height by type rule
@@ -124,8 +162,11 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 22850,23950,B,temp_barrier,0.5,1.0,intermittent,1,high,,red and white barriers and bales
 23015,23045,R,banner,0.3,1.0,continuous,1,med,,pink sponsor banner; in-car lap dense sheet; offset/height by type rule
 23100,23260,L,spectator_fence,2.0,1.2,continuous,1,med,,crowd (Kirk Michael); in-car lap dense sheet; offset/height by type rule
+23100,23120,B,zebra_crossing,,,single,0,high,1330,Kirk Michael: zebra with zig-zags and beacons; road-car film (open roads)
+23710,23730,B,zebra_crossing,,,single,0,high,1369,"Kirk Michael: second zebra with zig-zags, guard railing L; road-car film (open roads)"
 23760,23820,R,spectator_fence,2.0,1.2,continuous,1,med,,crowd on raised stand; in-car lap dense sheet; offset/height by type rule
 24100,24350,R,gorse_moor,,1.5,continuous,0,med,,grass bank with gorse
+24151,24152,L,milestone,1,0.6,single,0,med,,15th Milestone: published mileage; road-car film caption agrees within ~200 m
 24220,24240,R,straw_bales,0.5,0.9,single,1,low,,orange-wrapped bale; in-car lap dense sheet; offset/height by type rule
 24510,24530,R,straw_bales,0.5,0.9,single,1,low,,red-white bale; in-car lap dense sheet; offset/height by type rule
 24600,25550,L,stone_wall,,1.8,continuous,0,med,,slate stone wall
@@ -133,11 +174,13 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 24800,24820,L,straw_bales,0.5,0.9,single,1,low,,white bale; in-car lap dense sheet; offset/height by type rule
 25360,25420,R,temp_barrier,0.5,1.0,continuous,1,med,,white barrier; in-car lap dense sheet; offset/height by type rule
 25700,26350,B,hedge,,,continuous,0,med,,"hedgerows and trees, fields beyond"
+25761,25762,L,milestone,1,0.6,single,0,med,,16th Milestone: published mileage; road-car film caption agrees within ~200 m
 26450,26550,R,house,,,intermittent,0,low,,houses
 26475,26505,L,straw_bales,0.5,0.9,continuous,1,med,,red-white bales; in-car lap dense sheet; offset/height by type rule
 26600,26700,B,trees_dense,,,continuous,0,med,,short tree tunnel
 26850,26950,L,house,,,single,0,med,,white house
 27050,27350,B,hedge_bank,,1.0,continuous,0,med,,"low hedge banks, open"
+27372,27373,L,milestone,1,0.6,single,0,med,,17th Milestone: published mileage; road-car film caption agrees within ~200 m
 27450,27900,B,house,,,continuous,0,high,,"Ballaugh village, the hump bridge with walls"
 27450,27900,L,temp_barrier,0.5,1.0,intermittent,1,med,,yellow barriers by the bridge
 27600,27720,R,spectator_fence,2.0,1.2,continuous,1,med,,crowd behind barrier (Ballaugh village); in-car lap dense sheet; offset/height by type rule
@@ -147,6 +190,7 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 28050,28400,B,hedge,,,continuous,0,med,,hedges with grass verge
 28450,29000,L,stone_wall,,1.0,continuous,0,med,,low stone walls and cottages
 28450,29000,R,trees_dense,,,continuous,0,med,,dense trees and hedge
+28982,28983,L,milestone,1,0.6,single,0,med,,18th Milestone: published mileage; road-car film caption agrees within ~200 m
 29050,29950,B,trees_dense,,,continuous,0,high,,tree tunnel (Quarry Bends area)
 29635,29645,L,straw_bales,0.5,0.9,single,1,low,,red-white padded pole; in-car lap dense sheet; offset/height by type rule
 29850,29950,L,kerb_footpath,,,continuous,0,med,,black and white painted kerb
@@ -154,6 +198,7 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 30050,30150,R,trees_dense,,,continuous,0,med,,"wooded hillside on the right, fields left"
 30250,30950,L,hedge,,,continuous,0,med,,"hedge, black and white kerbs"
 30250,30950,R,hedge_bank,,2.0,continuous,0,med,,high hedge bank
+30592,30593,L,milestone,1,0.6,single,0,med,,19th Milestone: published mileage; road-car film caption agrees within ~200 m
 30930,31010,B,spectator_fence,2.0,1.2,continuous,1,med,,crowd ahead; in-car lap dense sheet; offset/height by type rule
 31050,31100,L,church,,,single,0,med,,church on the left
 31250,31350,R,grass_field,,,single,0,med,,"field, spectators in race trim"
@@ -163,35 +208,50 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 31980,32060,L,spectator_fence,2.0,1.2,continuous,1,med,,spectators on verge; in-car lap dense sheet; offset/height by type rule
 32100,32550,B,grass_field,,,intermittent,0,med,,"open, spectators in fields at the bridge"
 32130,32210,L,spectator_fence,2.0,1.2,continuous,1,med,,spectators on verge; in-car lap dense sheet; offset/height by type rule
+32202,32203,L,milestone,1,0.6,single,0,med,,20th Milestone: published mileage; road-car film caption agrees within ~200 m
 32250,32300,B,bridge_parapet,,,single,0,med,,Sulby Bridge
 32420,32500,R,spectator_fence,2.0,1.2,continuous,1,med,,crowd; in-car lap dense sheet; offset/height by type rule
+32470,32520,L,railings,0,1.1,continuous,0,high,1861,"white railings, Ginger Hall; road-car film (open roads)"
+32480,32520,L,pub_or_shop,,,single,0,high,1861,"Ginger Hall: white pub, white railings along the kerb; road-car film (open roads)"
+32500,32700,L,air_fence,1.0,1.6,continuous,1,low,,blue sponsor air fence (Sulby Bridge); raised trailing-camera film; offset judged against the lane width
 32700,32750,R,phone_box,,,single,0,low,,red box on the right
 33050,33150,R,temp_barrier,0.5,1.0,single,1,med,,red and white barrier
 33060,33080,R,marshal_post,3.0,2.2,single,1,low,,marshal; in-car lap dense sheet; offset/height by type rule
+33220,33260,L,rendered_wall,0,1.0,continuous,0,med,1909,white wall at the road edge; road-car film (open roads)
 33250,33950,B,trees_dense,,,continuous,0,high,,tree tunnel with hedges
+33812,33813,L,milestone,1,0.6,single,0,med,,21st Milestone: published mileage; road-car film caption agrees within ~200 m
 34100,34750,L,hedge,,,continuous,0,med,,hedge
 34100,34750,R,stone_wall,,1.2,continuous,0,med,,"wall and hedge, black and white kerbs (Ginger Hall)"
 34420,34440,L,marshal_post,3.0,2.2,single,1,low,,marshals; in-car lap dense sheet; offset/height by type rule
 34850,35950,B,trees_dense,,,intermittent,0,low,,woodland and gardens
 34875,34885,L,straw_bales,0.5,0.9,single,1,low,,red-white padded pole; in-car lap dense sheet; offset/height by type rule
 34980,35040,R,temp_barrier,0.5,1.0,continuous,1,med,,white barrier; in-car lap dense sheet; offset/height by type rule
+35422,35423,L,milestone,1,0.6,single,0,med,,22nd Milestone: published mileage; road-car film caption agrees within ~200 m
 35590,35670,R,spectator_fence,2.0,1.2,continuous,1,med,,crowd; in-car lap dense sheet; offset/height by type rule
 35750,35950,R,spectator_fence,2.0,1.2,continuous,1,med,,long crowd fence; in-car lap dense sheet; offset/height by type rule
 36050,36950,L,stone_wall,,1.2,continuous,0,med,,stone wall
 36050,36950,R,hedge,,,continuous,0,med,,"hedges and trees, high wall at 36.7 km"
+36700,36850,L,stone_wall,0.3,0.9,continuous,0,low,,"low stone wall at the edge, spectators behind; raised trailing-camera film; offset judged against the lane width"
+37032,37033,L,milestone,1,0.6,single,0,med,,23rd Milestone: published mileage; road-car film caption agrees within ~200 m
 37050,37550,B,stone_wall,,1.5,continuous,0,med,,Ramsey outskirts: walls both sides
 37250,37350,L,spectator_fence,2.0,1.2,single,1,med,,crowd fencing
+37380,37400,B,footbridge,,5.5,single,0,high,2125,"Ramsey, Schoolhouse Corner: green steel lattice footbridge (permanent); road-car film (open roads)"
 37650,37950,L,house,,,continuous,0,med,,houses with fences and walls
 37650,37950,R,hedge,,,continuous,0,med,,hedges
 37810,37910,L,spectator_fence,2.0,1.2,continuous,1,med,,crowd (Ramsey); in-car lap dense sheet; offset/height by type rule
 38100,38350,B,building_frontage,,,continuous,0,high,,"Parliament Square: shops and houses, kerbs and footpaths"
 38120,38220,L,spectator_fence,2.0,1.2,continuous,1,med,,crowd (Ramsey); in-car lap dense sheet; offset/height by type rule
+38150,38300,L,temp_barrier,0.5,1.0,continuous,1,low,,yellow crowd barriers (Parliament Square); raised trailing-camera film; offset judged against the lane width
+38150,38190,B,traffic_signals,,,single,0,high,2170,Parliament Square: signals; road-car film (open roads)
 38250,38350,B,banner,0.3,1.0,single,1,high,,sponsor footbridge over the road
 38270,38390,B,temp_barrier,0.5,1.0,continuous,1,med,,"red-white barriers, crowd both sides (Parliament Square); in-car lap dense sheet; offset/height by type rule"
+38420,38450,B,traffic_signals,,,single,0,med,2191,May Hill: signals at the junction; road-car film (open roads)
+38420,38440,B,footbridge,,5.5,single,0,med,2191,May Hill: white footbridge over the road; road-car film (open roads)
 38450,38750,B,house,,,continuous,0,med,,May Hill: houses and walls
 38450,38750,L,temp_barrier,0.5,1.0,continuous,1,high,,red and white barriers
 38450,38510,L,temp_barrier,0.5,1.0,continuous,1,med,,red-white barrier; in-car lap dense sheet; offset/height by type rule
 38570,38670,R,temp_barrier,0.5,1.0,continuous,1,med,,"red-white barrier with banners, crowd; in-car lap dense sheet; offset/height by type rule"
+38642,38643,L,milestone,1,0.6,single,0,med,,24th Milestone: published mileage; road-car film caption agrees within ~200 m
 38925,38935,R,straw_bales,0.5,0.9,single,1,low,,red padded pole; in-car lap dense sheet; offset/height by type rule
 39030,39090,B,banner,0.3,1.0,continuous,1,med,,green Slow Down banner and red-white barrier; in-car lap dense sheet; offset/height by type rule
 39050,39350,L,earth_bank,,3.0,continuous,0,med,,steep wooded bank round the Hairpin
@@ -201,6 +261,7 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 39630,39730,B,temp_barrier,0.5,1.0,continuous,1,med,,red-white barriers on outside (Hairpin approach); in-car lap dense sheet; offset/height by type rule
 39850,40350,B,grass_field,,,continuous,0,med,,"Gooseneck: open hillside, scattered trees"
 39900,40000,L,temp_barrier,0.5,1.0,continuous,1,med,,red and white barrier on the bend
+40252,40253,L,milestone,1,0.6,single,0,med,,25th Milestone: published mileage; road-car film caption agrees within ~200 m
 40390,40450,L,spectator_fence,2.0,1.2,continuous,1,med,,spectators; in-car lap dense sheet; offset/height by type rule
 40450,40550,L,stone_wall,,1.5,single,0,med,,stone-faced bank with gorse
 40520,40620,L,spectator_fence,2.0,1.2,continuous,1,med,,crowd behind fence; in-car lap dense sheet; offset/height by type rule
@@ -209,6 +270,8 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 40850,41950,L,stone_wall,,0.8,intermittent,0,med,,"low dry-stone wall, moorland beyond"
 40850,41950,R,fence_wire,,,continuous,0,high,,"post and wire fence, heather moor"
 41600,41640,L,straw_bales,0.5,0.9,continuous,1,med,,white bales against rock; in-car lap dense sheet; offset/height by type rule
+41862,41863,L,milestone,1,0.6,single,0,med,,26th Milestone: published mileage; road-car film caption agrees within ~200 m
+41980,42000,R,marshal_hut,2,1.8,single,0,low,2401,green cabinet/hut by the verge; road-car film (open roads)
 42050,44950,B,gorse_moor,,,continuous,0,high,,"Mountain Mile: open moor, no trees"
 42050,44950,B,earth_bank,,1.0,intermittent,0,med,,low earth banks
 42100,42250,R,marshal_post,3.0,2.2,single,1,med,,in-car lap: marshal point with banners
@@ -218,22 +281,28 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 42520,42560,R,temp_barrier,0.5,1.0,continuous,1,med,,white barrier; in-car lap dense sheet; offset/height by type rule
 42650,42950,L,rock_cutting,,2.5,continuous,0,med,,rock and grass cutting
 42700,44900,L,earth_bank,,3.0,continuous,0,high,,in-car lap: steep grass hillside rising from the road edge
-42700,44900,R,fence_wire,,1.2,continuous,0,high,,post and wire fence along the drop side
+42700,43066,R,fence_wire,,1.2,continuous,0,high,,"post and wire fence along the drop side; 2023: fencing removed on the Mountain Mile (43,066-46,165), verge marker posts instead (seen: review-v15 4.1 item 5)"
 42955,42965,L,marshal_post,3.0,2.2,single,1,low,,"scaffold marshal post, red flag; in-car lap dense sheet; offset/height by type rule"
+43472,43473,L,milestone,1,0.6,single,0,med,,27th Milestone: published mileage; road-car film caption agrees within ~200 m
 45050,46050,B,gorse_moor,,,continuous,0,high,,open moor with a stream ditch
+45083,45084,L,milestone,1,0.6,single,0,med,,28th Milestone: published mileage; road-car film caption agrees within ~200 m
 45350,45450,B,straw_bales,0.5,0.9,intermittent,1,med,,bales and air fence both sides on the bend
 45612,45628,R,marshal_post,3.0,2.2,single,1,low,,marshal hut; in-car lap dense sheet; offset/height by type rule
-45700,46400,B,fence_wire,,1.2,continuous,0,high,,"post and wire fences both sides, open moor"
-45850,45950,R,fence_wire,,,continuous,0,med,,fence and marshal hut
+46165,46400,B,fence_wire,,1.2,continuous,0,high,,"post and wire fences both sides, open moor; 2023: fencing removed on the Mountain Mile (43,066-46,165), verge marker posts instead (seen: review-v15 4.1 item 5)"
+45740,45760,R,windsock,3,6,single,0,med,2569,Mountain: red/white windsock; road-car film (open roads)
+45890,45910,R,marshal_hut,4,3,single,0,med,2575,Mountain Box: small building at the roadside; road-car film (open roads)
 46250,46550,L,earth_bank,,2.0,continuous,0,med,,earth and rock bank
 46250,46550,R,fence_wire,,,continuous,0,high,,post and wire fence
 46650,48050,B,gorse_moor,,,continuous,0,med,,"Verandah: moorland, grass banks"
 46650,48050,L,fence_wire,,,intermittent,0,med,,wire fence
+46693,46694,L,milestone,1,0.6,single,0,med,,29th Milestone: published mileage; road-car film caption agrees within ~200 m
 46715,46725,R,straw_bales,0.5,0.9,single,1,low,,red-white padded post; in-car lap dense sheet; offset/height by type rule
 46900,47000,R,marshal_post,3.0,2.2,single,1,med,,"red and white marshal hut, white posts"
 47200,47800,L,fence_wire,,1.2,continuous,0,med,,"fence on the left, sea view beyond"
 47200,47800,R,earth_bank,,3.0,continuous,0,med,,steep bank on the right
+47640,47660,L,marshal_hut,4,2.5,single,0,low,2653,small stone hut (Black Hut area); road-car film (open roads)
 48250,48350,L,earth_bank,,1.5,continuous,0,low,,grass bank
+48303,48304,L,milestone,1,0.6,single,0,med,,30th Milestone: published mileage; road-car film caption agrees within ~200 m
 48950,49050,R,spectator_fence,2.0,1.2,continuous,1,med,,"crowd, truck (Bungalow); in-car lap dense sheet; offset/height by type rule"
 49000,49100,B,junction,,,single,0,high,,"Bungalow: tram station building, blue sign, barriers in race trim"
 49000,49100,B,temp_barrier,0.5,1.0,intermittent,1,med,,blue and white barriers at the Bungalow
@@ -243,18 +312,22 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 49450,50000,B,milestone,,,intermittent,0,med,,white marker posts with red tops along both edges
 49450,50000,R,fence_wire,,,continuous,0,med,,"fence, open moor"
 49560,49600,L,spectator_fence,2.0,1.2,continuous,1,med,,spectator on bank; in-car lap dense sheet; offset/height by type rule
+49580,49680,B,traffic_signals,,,single,0,high,2740,Bungalow: tram crossing signals and warning signs both sides; road-car film (open roads)
 49600,50000,L,fence_wire,,1.2,continuous,0,med,,"fence posts, marshals"
+49913,49914,L,milestone,1,0.6,single,0,med,,31st Milestone: published mileage; road-car film caption agrees within ~200 m
 49980,50040,L,spectator_fence,2.0,1.2,continuous,1,med,,spectators; in-car lap dense sheet; offset/height by type rule
 50050,50150,B,junction,,,single,0,med,,signs and junction
 50160,50240,R,spectator_fence,2.0,1.2,continuous,1,med,,crowd; in-car lap dense sheet; offset/height by type rule
 50250,50300,R,marshal_post,3.0,2.2,single,1,med,,Brandywell: marshal hut and spectators
 50450,50750,R,fence_wire,,,continuous,0,med,,"fence, grass bank"
 50500,50900,R,milestone,,,intermittent,0,med,,white marker posts
+50760,50780,R,marshal_hut,6,3,single,0,med,2791,roadside shelter building (32nd Milestone area); road-car film (open roads)
 51050,51150,B,milestone,,,intermittent,0,med,,marker posts on the bend
 51100,51200,L,marshal_post,3.0,2.2,single,1,high,,marshal post with hut on the left
 51250,51350,L,earth_bank,,1.5,continuous,0,low,,tall grass bank
 51400,51800,B,straw_bales,0.5,0.9,continuous,1,med,,long white bale run on outside of bend; in-car lap dense sheet; offset/height by type rule
 51450,51750,B,road_sign,,,intermittent,0,med,,chevrons; parking field above in race trim (Windy Corner area)
+51523,51524,L,milestone,1,0.6,single,0,med,,32nd Milestone: published mileage; road-car film caption agrees within ~200 m
 51700,51850,L,air_fence,1.0,1.6,continuous,1,high,,long white air fence on the left (Windy Corner)
 51900,51950,L,rendered_wall,,0.6,single,0,low,,white-painted wall
 51945,51955,L,marshal_post,3.0,2.2,single,1,low,,marshal; in-car lap dense sheet; offset/height by type rule
@@ -264,39 +337,49 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 52250,52950,B,gorse_moor,,,continuous,0,med,,open moor
 52250,52950,R,fence_wire,,,continuous,0,med,,fence posts
 53050,53350,L,earth_bank,,2.0,continuous,0,med,,heather and grass cutting
+53133,53134,L,milestone,1,0.6,single,0,med,,33rd Milestone: published mileage; road-car film caption agrees within ~200 m
 53450,53950,L,stone_wall,,1.0,intermittent,0,med,,"dry-stone wall beyond a fence, marker posts"
 53730,53850,B,temp_barrier,0.5,1.0,continuous,1,med,,"red-white barriers, crowd; in-car lap dense sheet; offset/height by type rule"
 53750,53850,R,air_fence,1.0,1.6,continuous,1,high,,"red and white air fence, cars parked above (Keppel Gate area)"
+53900,54100,L,rock_cutting,0.5,3.0,continuous,0,low,,rock cutting at the edge (Keppel Gate area); raised trailing-camera film; offset judged against the lane width
 54050,54150,R,fence_wire,,,continuous,0,med,,"fence, sea view"
 54070,54090,R,marshal_post,3.0,2.2,single,1,low,,"marshal car, red arrow board; in-car lap dense sheet; offset/height by type rule"
 54170,54250,B,spectator_fence,2.0,1.2,continuous,1,med,,"crowd L, marshals R; in-car lap dense sheet; offset/height by type rule"
 54250,54350,L,earth_bank,,2.0,continuous,0,med,,grass and heather bank
-54450,54750,L,gorse_moor,,,continuous,0,med,,heather moor (Kate's Cottage descent)
-54450,54750,R,grass_field,,,continuous,0,med,,"fields, low hedge bank"
-54520,54680,L,spectator_fence,2.0,1.2,continuous,1,med,,crowd; in-car lap dense sheet; offset/height by type rule
-54780,54900,R,spectator_fence,2.0,1.2,continuous,1,med,,crowd at hotel (Creg-ny-Baa); in-car lap dense sheet; offset/height by type rule
-54790,54890,L,temp_barrier,0.5,1.0,continuous,1,med,,white padded barrier (Creg-ny-Baa); in-car lap dense sheet; offset/height by type rule
-54850,55150,B,pub_or_shop,,,single,0,high,,"Creg-ny-Baa: white hotel, crowds"
-54910,54990,L,air_fence,1.0,1.6,continuous,1,med,,sponsor air fence below scaffold grandstand; in-car lap dense sheet; offset/height by type rule
-54910,54990,L,spectator_fence,2.0,1.2,continuous,1,med,,scaffold grandstand; in-car lap dense sheet; offset/height by type rule
-55050,55150,R,air_fence,1.0,1.6,continuous,1,high,,air fence and bales on the corner
-55100,55300,L,spectator_fence,2.0,1.2,continuous,1,med,,crowd; in-car lap dense sheet; offset/height by type rule
-55250,55550,B,earth_bank,,1.5,continuous,0,med,,"Brandish descent: grass banks, hedges"
-55650,56950,B,grass_field,,,continuous,0,med,,"open fields, grass verges, low hedges"
-56290,56390,L,temp_barrier,0.5,1.0,continuous,1,med,,white barrier on outside (Brandish); in-car lap dense sheet; offset/height by type rule
-56450,56750,L,air_fence,1.0,1.6,intermittent,1,med,,air fence and bales
+54530,54960,L,gorse_moor,,,continuous,0,med,,"heather moor (Kate's Cottage descent); re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
+54530,54960,R,grass_field,,,continuous,0,med,,"fields, low hedge bank; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
+54630,54860,L,spectator_fence,2.0,1.2,continuous,1,med,,"crowd; in-car lap dense sheet; offset/height by type rule; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
+54743,54744,L,milestone,1,0.6,single,0,med,,34th Milestone: published mileage; road-car film caption agrees within ~200 m
+55000,55170,R,spectator_fence,2.0,1.2,continuous,1,med,,"crowd at hotel (Creg-ny-Baa); in-car lap dense sheet; offset/height by type rule; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
+55020,55160,L,temp_barrier,0.5,1.0,continuous,1,med,,"white padded barrier (Creg-ny-Baa); in-car lap dense sheet; offset/height by type rule; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
+55100,55500,B,pub_or_shop,,,single,0,high,,"Creg-ny-Baa: white hotel, crowds; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
+55190,55300,L,air_fence,1.0,1.6,continuous,1,med,,"sponsor air fence below scaffold grandstand; in-car lap dense sheet; offset/height by type rule; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
+55190,55300,L,spectator_fence,2.0,1.2,continuous,1,med,,"scaffold grandstand; in-car lap dense sheet; offset/height by type rule; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
+55380,55420,R,pub_or_shop,,,single,0,high,3001,"Creg-ny-Baa hotel, cream, with balcony; road-car film (open roads)"
+55390,55500,R,air_fence,1.0,1.6,continuous,1,high,,"air fence and bales on the corner; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
+55460,55620,L,spectator_fence,2.0,1.2,continuous,1,med,,"crowd; in-car lap dense sheet; offset/height by type rule; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
+55580,55820,B,earth_bank,,1.5,continuous,0,med,,"Brandish descent: grass banks, hedges; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
+55900,56950,B,grass_field,,,continuous,0,med,,"open fields, grass verges, low hedges; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
+56353,56354,L,milestone,1,0.6,single,0,med,,35th Milestone: published mileage; road-car film caption agrees within ~200 m
+56420,56500,L,temp_barrier,0.5,1.0,continuous,1,med,,"white barrier on outside (Brandish); in-car lap dense sheet; offset/height by type rule; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
+56550,56790,L,air_fence,1.0,1.6,intermittent,1,med,,"air fence and bales; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
+56750,56870,R,stone_wall,0.3,1.2,continuous,0,low,,"stone wall at the edge; raised trailing-camera film; offset judged against the lane width; re-anchored: Creg-ny-Baa bend is at 55,458 m on the map line (rows had it at about 55,100)"
 57050,57130,R,spectator_fence,2.0,1.2,continuous,1,med,,crowd behind wall; in-car lap dense sheet; offset/height by type rule
 57140,57260,L,spectator_fence,2.0,1.2,continuous,1,med,,large crowd (Hillberry); in-car lap dense sheet; offset/height by type rule
 57250,57950,B,trees_sparse,,,continuous,0,med,,"Hillberry: trees, crowds on banks in race trim"
 57850,57950,L,house,,,single,0,med,,white house and stone wall
+57963,57964,L,milestone,1,0.6,single,0,med,,36th Milestone: published mileage; road-car film caption agrees within ~200 m
 58050,58550,L,grass_field,,,continuous,0,med,,Cronk-ny-Mona: field
 58050,58550,R,garden,,,continuous,0,med,,gardens and sheds behind a hedge
 58360,58460,R,spectator_fence,2.0,1.2,continuous,1,med,,crowd; in-car lap dense sheet; offset/height by type rule
 58380,58440,R,straw_bales,0.5,0.9,continuous,1,med,,"white bales, crowd; in-car lap dense sheet; offset/height by type rule"
 58650,59150,B,hedge_bank,,1.5,continuous,0,med,,grass banks and hedges
+58910,58930,C,mini_roundabout,,,single,0,med,3187,Signpost/Bedstead: open-road mini-roundabout; road-car film (open roads)
 59160,59200,L,straw_bales,0.5,0.9,continuous,1,med,,white bales; in-car lap dense sheet; offset/height by type rule
+59170,59190,B,footbridge,,5.5,single,0,med,3205,Bedstead approach: green steel footbridge; road-car film (open roads)
 59250,59550,B,trees_dense,,,continuous,0,med,,"Signpost to Bedstead: tree-lined, hedges"
 59440,59540,R,air_fence,1.0,1.6,continuous,1,med,,"sponsor air fence, crowd L; in-car lap dense sheet; offset/height by type rule"
+59573,59574,L,milestone,1,0.6,single,0,med,,37th Milestone: published mileage; road-car film caption agrees within ~200 m
 59590,59670,B,air_fence,1.0,1.6,continuous,1,med,,sponsor air fences both sides; in-car lap dense sheet; offset/height by type rule
 59650,59750,B,temp_barrier,0.5,1.0,continuous,1,med,,barriers and crowds before Governor's Bridge
 59720,59820,B,air_fence,1.0,1.6,continuous,1,med,,sponsor air fences both sides (Governor's Bridge); in-car lap dense sheet; offset/height by type rule
@@ -307,3 +390,38 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 60460,60540,B,temp_barrier,0.5,1.0,continuous,1,med,,red barriers; in-car lap dense sheet; offset/height by type rule
 60540,60740,B,banner,0.3,1.0,continuous,1,med,,"grandstand, banners and barriers both sides; in-car lap dense sheet; offset/height by type rule"
 60650,60754,L,stone_wall,,1.5,continuous,0,high,,stone wall in front of the grandstand area
+2590,2640,L,railings,,1.0,continuous,0,med,,CG08 (2008 circuit guide): white railings on the left at the first (left) apex of Braddan Bridge
+2700,2760,B,church_wall,,,continuous,0,low,,"CG08 (2008 circuit guide): exit of Braddan Bridge flicks round the end of the church wall; side not stated, check against the map walls"
+9200,9260,R,kerb_painted,,,continuous,0,med,,CG08 (2008 circuit guide): black-and-white painted kerb on the right after the blind right at the Highlander (braking marker for Greeba Castle)
+10560,10620,R,kerb_painted,,,continuous,0,med,,CG08 (2008 circuit guide): black-and-white painted kerb on the right approaching Greeba Bridge (turn-in marker)
+10680,10720,B,telegraph_pole,,,single,0,low,,CG08 (2008 circuit guide): telegraph pole and a big padded bale on the exit of Greeba Bridge
+10680,10720,B,padded_bale,,,single,1,low,,"CG08 (2008 circuit guide): big padded bale on the exit of Greeba Bridge, beside the telegraph pole"
+12090,12140,R,trees_sparse,,,single,0,med,,CG08 (2008 circuit guide): two big trees on the right just before the dairy at Ballacraine (braking marker)
+13840,13900,B,rock_face,,3.0,continuous,0,low,,CG08 (2008 circuit guide): rock face on the approach to Laurel Bank; side not stated
+13900,14000,B,padded_wall,,,continuous,1,low,,CG08 (2008 circuit guide): padded wall at the second part of Laurel Bank
+19060,19160,B,high_wall,,,continuous,0,med,,"CG08 (2008 circuit guide): high wall at Handley's; side not stated, check against the map walls"
+20150,20250,L,house,,,single,0,low,,CG08 (2008 circuit guide): little cottage on the left just before the rise at the top of Barregarrow
+23140,23200,B,pub_or_shop,,,single,0,low,,CG08 (2008 circuit guide): little shop by the dip after the zebra crossing in Kirk Michael
+24380,24440,L,kerb_footpath,,,single,0,low,,CG08 (2008 circuit guide): kerb sticks out a little on the left at the rise with the 30 signs (Rhencullen)
+24450,24550,R,house,,,single,0,low,,CG08 (2008 circuit guide): little cottage on the right at Rhencullen; the wall is well back down the hill
+29850,29950,L,layby,,,single,0,low,,"CG08 (2008 circuit guide): layby where the old road was, after the blind right at Quarry Bends"
+29950,30010,R,stone_wall_ivy,,1.0,continuous,0,low,,CG08 (2008 circuit guide): little ivy-covered wall round the right-hander in Quarry Bends
+32030,32060,B,road_sign,,,single,1,med,,CG08 (2008 circuit guide): 200 m board on a telegraph pole before Sulby Bridge (braking marker); side not stated
+34600,34700,B,high_wall,,,continuous,0,med,,CG08 (2008 circuit guide): stepped wall on the outside at Glen Tramman (the Water Trough)
+35400,35650,B,stone_walls_check,,1.2,continuous,0,med,,CG08 (2008 circuit guide): Churchtown: flat-out right-left between stone walls and trees (Lezayre war memorial); check against the map walls before drawing
+36540,36620,R,high_wall,,1.5,continuous,0,med,,CG08 (2008 circuit guide): Milntown: stone wall tight on the inside of the right after the bridge; kerbs very steep here (film also has a high wall at 36.7 km)
+37480,37600,L,bus_shelter,,,single,0,med,,CG08 (2008 circuit guide): big bus stop at Schoolhouse used as run-off (film bus_stop_runoff row agrees)
+38270,38330,B,building_frontage,,,single,0,low,,CG08 (2008 circuit guide): Raymotors at the flick after Parliament Square
+38980,39020,R,driveway,,,single,0,low,,CG08 (2008 circuit guide): estate driveway on the exit of Whitegates (Barrule Park entrance)
+41930,42010,R,posts,,,intermittent,0,med,,CG08 (2008 circuit guide): posts on the outside after the 26th Milestone kink; grass layby on the left at the exit
+44200,44400,L,marshal_hut,,,single,1,low,,"CG08 (2008 circuit guide): marshals' caravan about halfway along the Mountain Mile, at the left kink"
+47400,47480,L,rock_cutting,,2.5,continuous,0,low,,CG08 (2008 circuit guide): Black Hut shelter sits in an old quarry on the left-hander; wall close on the inside
+48820,48860,L,drain_grid,,,intermittent,0,med,,"CG08 (2008 circuit guide): drainage grids on the inside of Bungalow Bridge, road dipped around them"
+49400,49460,B,memorial,,,single,0,med,,CG08 (2008 circuit guide): Bob McIntyre memorial box visible at the last kink before the Bungalow
+51300,51400,L,marshal_hut,,,single,0,low,,CG08 (2008 circuit guide): shelter on the left at the 32nd Milestone
+54000,54220,R,posts_yellow,,,intermittent,0,med,,CG08 (2008 circuit guide): posts on the right round the last right kink before Keppel Gate are painted yellow (braking marker)
+54200,54300,B,road_marking,,,continuous,0,med,,CG08 (2008 circuit guide): double white lines at Keppel Gate
+56700,56730,R,road_sign,,,single,1,low,,CG08 (2008 circuit guide): Brandish 200 m board on a big hawthorn tree on the right (text predates the 2006/07 re-profiling)
+56700,56730,R,trees_sparse,,,single,0,low,,CG08 (2008 circuit guide): big hawthorn tree on the right before Brandish
+57780,57840,R,low_wall,,0.8,continuous,0,low,,CG08 (2008 circuit guide): little wall on the inside at Hillberry; grass bank on the exit
+58150,58250,B,telegraph_pole,,,single,0,low,,CG08 (2008 circuit guide): telegraph pole at the end of Johnny Watterson's Lane (aim point after Hillberry)

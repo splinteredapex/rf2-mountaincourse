@@ -33,6 +33,7 @@ ESA WorldCover; Copernicus DEM (c) DLR / Airbus, provided under COPERNICUS by th
 | Trees | single trees and tree rows where mapped | woods are scattered at about 9 m spacing within 120 m of the road |
 | Side roads | position and class | width by class; first 70 m only |
 | Furniture | bus stops, signals, lamps, poles, post boxes where mapped | simple shapes |
+| Road signs | speed limits, give way/stop, side roads, street and place names (with Manx names), schools, zebras, bus stops | bend/junction warnings, direction-sign destinations, sizes and heights by rule; see docs/signs.md |
 | Markings | zebra crossings where mapped as marked | centre line: 3 m dash, 6 m gap throughout |
 
 ## Ground height near the road
@@ -80,7 +81,7 @@ just beyond the edge (beyond the pavement where there is one), at the logged hei
 gives a stretch and a side, not a position, so these are placed by rule, not measured. Side-road mouths
 are left open.
 
-**Race-day items** (straw bales, air fences, red and white barriers, banners, spectator fences) are built
+**Race-day items** (straw bales, air fences, yellow crowd-control barriers, banners) are built
 by default, in front of the permanent roadside, as their own `RaceDay_*` objects. Set
 `scenery.race_day: false`, or leave the `RaceDay_*` instances out of the `.scn`, for the open-road look.
 
@@ -90,3 +91,425 @@ station and eases back to the width by road class over `road.width_fade_m`.
 Both files are keyed to the first trace of the course (`data/centreline_v1.csv`, named in
 `data.station_reference`). `pipeline/restation.py` moves their stations onto the current line, so new
 versions of either file can be dropped in unchanged.
+
+### What the film survey's notes and other rows now drive (accuracy pass, 12 Dec 2026)
+
+`data/roadside_survey.csv` (docs/film-survey.md) gives the edge kind per 10 m and side. Its notes, and its building
+and tree rows, are read as well; every rule below is general (whole lap) and keyed to the survey's own words.
+Seen: that the thing is there. Estimated: sizes, spacing and exact places.
+
+| What | Read from | Drawn as | Knob (`scenery.` in config/course.yaml) |
+| --- | --- | --- | --- |
+| Buildings: colour, storeys, roof, kind | `building` rows (value and notes) | the mapped building beside the row takes the look; a row with no mapped building gets a plain one of its type (`pipeline/film_buildings.py`, listed in `build/<section>/buildings.csv`) | `film_buildings`, `film_buildings_add`, `film_building_tol_m` |
+| Filling stations | `building` rows, value `petrol_station` | a canopy on posts (on the map's `roof` footprint where there is one) and a white flat-roofed shop | as above |
+| Trees at the edge | `trees` rows: `canopy_over_road`, `trees_close` | a row of trees 2-5 m from the edge (`_survey_trees`); where no tree row covers a stretch, trees an edge note mentions ("hedge and trees", "trees overhead") | `survey_trees`, `survey_edge_trees`, `survey_tree_every_m`, `survey_tree_over_every_m` |
+| White walls | edge notes: white-painted, whitewashed, white rendered | material `wall_white` | - |
+| Red-and-white painted walls | edge notes: "painted red and white" | red and white blocks | - |
+| Railings | edge value `railings`; colour and "on low wall" from the note | posts and rails (was a solid sheet) | - |
+| Timber fences | edge value `fence_timber`; "post-and-rail", "rail fence", "picket", "paling" in the note | open posts and rails, or pickets; other timber fences stay boarded | - |
+| Hedge behind a fence | "hedge behind" in a fence note | a hedge 1.1 m behind the fence | - |
+| Growth on sod banks | sod-bank notes: hedge; gorse, hawthorn, scrub | a hedge on the top, or gorse and scrub over it | `survey_bank_growth` |
+| Heights | "~0.9 m", "about 2 m high" in an edge note | that height instead of the low/mid/high class | - |
+
+Sod banks and rock cuttings are rounded (a shoulder at 62 % of the height, turf over the top, ends tapered), a bank
+at least 1.25 times as wide as it is tall, with bracken, gorse and heather on the face that looks at the road
+(`bank_rounded`, `bank_face_growth`, `bank_face_growth_every_m`). A hedge on a bank is as wide as the bank's shoulder
+(`hedge_on_bank_width`). Bridges the films show differently from bare stone are listed under `overrides` of the
+"Bridges from the map" entry in `config/landmarks.yaml` (white parapets at Ballig and Barregarrow Bottom, white
+railings at Ballaugh).
+
+A race barrier the film saw (`pipeline/dressing.py` `survey_barriers`) is left out only across a real junction mouth,
+not beside every mapped path that runs along the course. A scaffold stand (`landmark_models.stand`) keeps its lowest
+row just under road level where the ground falls away. Where the survey's stations are off against mapped junctions
+and footprints, the correction is an anchor in `data/film_anchors.csv`, applied by `tools/film_survey.py merge`
+(docs/film-survey.md, "Alignment"). The sectors' station fixes of 12 Dec (up to +186 m at Barregarrow, +72 to
++135 m from Kirk Michael to Bishopscourt) are anchors there now.
+### What the film survey drives beyond the edge type (accuracy pass, 12 Dec 2026)
+
+`data/roadside_survey.csv` (the continuous per-side survey) also sets, each with a knob under `scenery`:
+
+- **Buildings** (`pipeline/film_buildings.py`, `film_buildings`): each `building` row restyles the mapped building
+  beside it (wall colour, roof, storeys, kind, read from the row's value and notes), or adds one where the map has
+  none (footprint size ESTIMATED by kind, at the row's setback). `build/<section>/film_buildings.csv` lists both.
+- **Hedge bases** (`hedge_bank_from_film`): `hedge_bank` gets a turf bank under the hedge, `hedge` goes down to the
+  verge. Before, a random share of hedges stood on a bank.
+- **Railings** (`survey_railings`): a `railings` edge is posts and rails in the colour the notes name, on a low wall
+  where they say so; a wall whose notes mention railings gets them on top (heights ESTIMATED).
+- **Trees** (`film_tree_clear`): where the `trees` rows say `trees_back` or `none`, the canopy map plants nothing
+  within `film_trees_back_clear_m` (6 m) or `film_trees_none_clear_m` (20 m) of the road edge on that side.
+- **Stations** (`data/film_anchors.csv`, applied by `tools/film_survey.py merge`): one film time to station curve
+  per film, corrected by anchors checked against mapped buildings, junctions and bridges; every merge and build
+  checks the rows against the map (docs/film-survey.md, "Alignment").
+
+One bridge can be styled apart from the rest under `bridges: styles:` in `config/landmarks.yaml` (Ballaugh Bridge:
+white railings on a low white wall). `tools/accuracy_check.py <build> --from --to` scores a section build against
+the survey with the same film precedence as the generator.
+
+### Village fronts: paint, frontage and shopfronts (villages pass, 12 Dec 2026)
+
+Found by rendering each village beside the 2023 film at the film's own station (`tools/accuracy_sheet.py` method:
+film time from the merged survey, not the first-pass frame label, which is 20 to 135 m out; the "s_23260" frame of the
+house-types sheets is really 23,369 m).
+
+- **Painted render is white.** `bld_render` is one texture tinted per house by vertex colour (`styles.FAMILY`). Its
+  colour was 200, so a `render_white` house came out at albedo 0.5, as dark as the tarmac. Now 236 (`config/materials.yaml`),
+  so white is about 228, cream (made paler) about 222, 216, 194. New looks seen in Kirk Michael: `render_blue_grey`,
+  `render_mauve`, `render_teal` ("blue-grey", "grey-mauve", "teal" in a row's notes). ESTIMATED values; check in the game.
+- **A `building_front` edge row claims its cells.** The value was not in `SURVEY_EDGE`, so the row was skipped and a
+  lower-ranked row, the map or the front-garden rule (`dressing.front_boundaries`, which did not look at `sc.surveyed`)
+  put a wall before a house the film has at the kerb. It is now a surveyed-open edge: nothing is drawn, no rule fills it.
+- **Houses the film has at the pavement stand there** (`Scenery._fronts_to_pavement`, knob `scenery.fronts_to_pavement`):
+  a mapped house 4 to 14 m back moves, with the houses joined to it, to the back of the pavement when its film building
+  row has set-back 0 to 2, the best film edge row on at least two thirds of its cells is `building_front`, the row covers half the house's length, no other building
+  stands nearer the road on its span, and the moved footprint touches no building or side road. Listed in the build log
+  and noted in `buildings.csv`. Most of the 25 houses with a kerb-side row and a front more than 4 m back have a wall
+  or hedge row in front (seen in the film), so they stay.
+- **One-building rows style one building** (`film_buildings.SINGLE`): a chapel, pub, hotel, hall, shop row goes to the
+  footprint nearest the road on its span (Kirk Michael: one chapel row made four stone buildings; Ramsey: one row made
+  ten yellow pubs). House rows still lend their look to unsurveyed neighbours.
+- **Shopfronts from the film.** A building whose film row calls it a house or terrace gets no shopfront (the rule gave
+  one town terrace in twelve one); the old full-width pane is drawn in 3.5 m bays.
+### Banks, hedges and trees from the notes (item 5, 12 Dec 2026)
+
+`pipeline/verdure.py` turns each edge row's note into traits, and `scenery._wall`, `_survey_edges`, `_survey_trees`
+and `_tree` shape the stretch from them. SEEN: the words of the note. ESTIMATED: every number they become, and
+everything where the note is silent (then the stretch's rule in `config/scenery_style.yaml`). One switch,
+`scenery.film_verdure` (true); false draws banks, hedges and trees as before.
+
+| The note says | The build draws |
+| --- | --- |
+| stone-faced, stone footing, earth-and-stone | the bank's steep lower face in stone (all of it); "stone" alone: about half; nothing said: a patch now and then (`bank_stone_patch_level`, 0.72; 2 = none) |
+| mown, short or neat grass | a smoother bank, a clump only every 8 to 20 m |
+| gorse, fuchsia, bracken or fern, bramble or ivy, hawthorn, heather, long grass, scrub | those plants on the bank's face and top (75 % between them, the stretch's mix the rest); yellow or flowering gorse in flower |
+| dense, overgrown, thick, covered | clumps on the face twice as close |
+| clipped, trimmed, neat, privet (hedges) | a nearly level top, upright faces, a short fringe, no sprays, half the hedgerow trees |
+| overgrown, ragged, tall, thorn, gappy, with trees (hedges) | a top that swells and dips, gaps, shoots left to grow, a thorn or bramble bush out of the top every 8 to 25 m |
+| ash, sycamore, beech, oak, conifers, pines, willow ... (edge and `trees` rows) | those species (70 %), the stretch's mix the rest |
+| large, mature, tall, tunnel / small, young, scrubby | trees 1.25 x / 0.75 x the usual height |
+| scattered, the odd tree / dense, a line, an avenue | spacing 1.7 x / 0.8 x |
+
+- **Sod hedge section**: foot, a steep lower face to 45 % of the height, a battered upper face, a rounded shoulder
+  and a ridge; each line wanders along the bank without repeating and the crest slumps now and then. The far side
+  is two plain faces. Long June grass (new), bracken and bramble stand on every face; the top carries gorse,
+  fuchsia, bramble, hawthorn and grass by stretch (`gorse_banks`, `exposed`). Shrub atlas `veg_shrubs`: 8 looks,
+  two drawings each (grass, fuchsia, bramble and hawthorn added; our own art from the CC0 leaf scans).
+- **Hedges**: a random wander in place of two sine waves, on the top, the faces and the leaf colour; the face
+  away from the road is one plain face without sprays; clumps of grass, bracken and bramble at the road-side foot.
+- **Trees at the road**: a tree the film puts at the edge has the species' full crown on every card, leaves from
+  2.5 to 3 m and a stouter trunk. Where the film says the canopy closes over the road (`canopy_over_road`, "trees
+  overhead") the trees are 12 to 17 m and their crowns reach past the centre line. A crown over the carriageway
+  starts 4.65 m above it; before, `clear_carriageway` deleted any crown card that dipped under 4.2 m over the
+  road, so the trees nearest the road lost their crowns. A lifted tree gets low growth round its stem on the
+  sides away from the road.
+- **Paid for with trunks**: beyond `trunk_full_m` (35 m) from the centre line a trunk is 6 triangles (was 20)
+  and the tree has 4 leaf clusters (was 6); only trees within 25 m cast a trunk shadow.
+- **Mountain cut slopes** (`_cut_slope`): rough grass tussocks every 2 to 5 m between the heather and gorse.
+
+To check in the game: crowns over the road at 4.65 m from the rider's eye (Glen Helen, Ballacrye, Glen Duff,
+Lezayre); the shrub cards on bank faces at speed (pop-in at the Shrubs draw distance); frame rate in the tunnels.
+
+## Smooth shading (look pass, 12 Dec 2026)
+
+Chris, 11 Dec: "the polygonal nature of the rendering still makes it feel under-developed".
+
+**What was wrong** (measured, `tools/gmt_normals.py`):
+
+- No OBJ carried a normal. The scenery wrote every face with its own vertices and `s off`: banks, hedges, cut
+  slopes, trunks and crowns were lit one flat facet at a time. The track wrote `s 1`, which Blender averages inside
+  one object only, so the ground changed shade at every chunk and material boundary.
+- **1,388 of the 12,947 GMTs installed as v16r have a zero normal on every vertex** (all Rail, Wires, Bridges,
+  TreeShadow; half of Furniture and Poles; a third of RaceDay; a fifth of Buildings and Roofs). The add-on writes
+  `MeshLoop.normal`, which Blender 3.6 leaves at (0, 0, 0) until `calc_normals_split()` runs. Meshes with a bump
+  shader got it by accident (the add-on computes tangents for them); meshes with the plain shader (the atlases)
+  never did. How the game lights a zero normal has not been seen; it cannot be right.
+
+**What is done now**
+
+- `pipeline/normals.py`: a curved surface gets one normal per corner, averaged over the faces that meet there
+  **across objects and materials** (points welded to 2 mm), weighted by area. Two faces only share a normal when
+  they are within the surface's crease angle, so hard edges stay hard:
+
+  | Surface | Crease | Stays hard |
+  | --- | ---: | --- |
+  | Verges and terrain (`corridor.smooth_crease_deg`) | 50 | kerb faces, wall-like cuttings |
+  | Sod banks, cut slopes, viewing banks | 72 | bank ends |
+  | Rock at a cutting's foot | 50 | broken rock |
+  | Hedges | 100 | nothing: rounded over the top |
+  | Trunks, dome crowns | 100 | |
+
+  Walls, buildings, roofs, kerbs, boards, barriers and paint get no normals and stay faceted. **The road surface
+  gets none either**: its GMTs are the same as before to 2 parts in 10 million (float noise), and its collision
+  mesh is not touched.
+- Leaf, shrub and grass cards: each face keeps its own normal, turned part of the way (`scenery.card_round`, 0.45)
+  out from the middle of the crown or clump and up. Tried first with the full "out and up" normal: offline at
+  Hillberry every crown card seen at a glancing angle came out as a pale flat board, so the face normal dominates.
+- `windows/export_gmt.py`: keeps the OBJ's normals through triangulation and the per-material split
+  (`keep_normals`, `apply_normals`) and computes loop normals for every mesh (`calc_normals_split`), so no GMT has
+  zero normals any more. Checked on the Mountain section (1,304 scenery meshes, Blender 3.6): GMT normal against
+  OBJ `vn` within 0.3 degrees; a building's stay its face normals.
+- `tools/render_offline.py` carries `vn` and the `s` flag into the cut OBJ (it dropped both, so every offline
+  render to date drew the ground faceted as well; `--faceted` gives the old picture).
+
+**Cost** (Mountain section, 42.4-58.3 km): `scenery.obj` 178 to 206 MB (+16 %), `track.obj` 52 to 63 MB (+22 %);
+GMTs unchanged in size (317 MB: the format always had room for a normal); build +7 s; scenery export 594 to 598 s.
+No triangles or objects added. `scenery.smooth_normals: false` writes no normals (as before).
+
+**Estimated, to check in the game**: all of it. The offline renderer shows the direction (banks and slopes read
+as one surface); how rFactor 2 lights these normals has not been seen. Look at: the ground at chunk boundaries
+(no change of shade), hedges (rounded, not striped), tree crowns and shrubs against v16r, and whether the atlas
+meshes that had zero normals (rails, wires, poles, furniture) now look different (they should be lit properly
+for the first time).
+
+## The Mountain as open moor (look pass, 12 Dec 2026)
+
+Films: 2023 onboard, frames `s_43000` to `s_54600` (pale straw moor grass, darker heather in drifts, green flushes,
+a grass verge to the tarmac, banks that are the hillside cut back). Before/after sheets for ten places:
+`work/smooth/places/sheets_1.jpg`, `sheets_2.jpg` (film | before | after; not committed).
+
+| What | Before | Now |
+| --- | --- | --- |
+| Ground material | The satellite land cover calls the open Mountain "grass", drawn as green `field`: every verge and a third of the terrain from Guthrie's to Kate's | Above `horizon.moor_above_m` it is moor unless the map has an enclosed meadow there (`scenery.in_pasture`): `moor_grass` beyond 5 m, `moor_verge` (greener, no heather) beside the road |
+| Colour | One green | `moor_patches` in `config/materials.yaml` (`pipeline/vcol.py`): 30 % heather drifts, 13 % green flush, straw between, as vertex colour over one texture |
+| Cut slopes (9.3 km) | One piece per film run: a step and a triangular end wall every 10-40 m; dark `bank` face under a `grass_verge` top; the verge mesh cutting through the face in a saw-tooth | Continuous strips (`_cut_slopes_merged`): height and foot line smoothed along, run out over 8 m at the ends; six rows across with a hollow toe and a rounded brow; all in `moor_bank`; lifted clear of the verge |
+| Low vegetation | A clump every 20-40 m | `_moor_cover`: 37,500 heather, tussock and bracken clumps in three bands out to 38 m, placed by the same drifts as the colour; kind `MoorCover`, drawn to 200 m, Medium detail and up, never solid |
+
+**Budget** (`tools/view_budget.py`, Mountain section 42.4-58.3 km, worst 180-degree view, before to after):
+triangles 467,976 to 474,062 (+1.3 %; median 345,553 to 352,611); objects 261 to 276 (median 112 to 137: one
+`MoorCover` object per 250 m in range, and each verge chunk is two materials where it was one). Against 1.5 M and
+1,200. Texture memory +4.2 MB (three more base maps). The build takes 35 s longer for this section.
+
+The new ground names keep the way the ground drives (`config/surfaces.yaml`): `moor_grass` and `moor_verge` are
+grass (as `field` was), `moor_bank` is a wall (as `bank`), `scrub` stays rough grass where it already was.
+
+**Seen**: the three colours and that they lie in drifts; grass verge to the tarmac; banks tied into the hill;
+tussocks and heather to the road's edge. **Estimated**: the shares, where each drift and clump lies, the bank
+profile and smoothing lengths.
+
+**Not done** (found comparing the ten places with the film):
+- Walls and fences across the moor are drawn where the map has them (`barrier` rows within 400 m) and where the
+  survey has them at the roadside. The films' sheep-fence lines further up the hill and the stone wall from Windy
+  Corner to Kate's (s_53400, left) were not added: they need survey rows, not a rule.
+- The moor texture itself is still soft close up (no tussock relief).
+- Guthrie's (43,060 m, right): the film's wall is white-painted on top; ours is plain stone, as before.
+- Shallow ditches beside the road: not modelled (the corridor mesh would have to carry them).
+
+## Bumps, jumps and surfaces from the film commentary
+
+`data/road_events.csv` lists what the driver says about the road: bumps, crests, compressions, jumps,
+bumpy stretches, high-grip surfacing, kerbs used. `build_track.py` adds each bump, crest and jump as a
+smooth hump (compressions and dips as a hollow) of the logged length at the middle of its stretch.
+Amplitudes are guesses: `elevation.event_scale_short` and `event_scale_long` scale them (long features
+start at half, because the logged ride heights already show part of them). Bumpy and high-grip
+stretches become their own road material (`tarmac_bumpy`, `tarmac_highgrip`) with their own grip
+settings in `config/surfaces.yaml`. Kerb, pavement and wall notes are not built yet.
+
+## Real-world look: building styles, tree species, landmarks
+
+`pipeline/styles.py`, `pipeline/landmarks.py`, `config/scenery_style.yaml` and `config/landmarks.yaml`.
+
+**Buildings.** Every map footprint is kept exactly; the look comes from the map where it says (class,
+floors, roof shape, roof and wall colour or material: about 1,800 of 6,500 buildings carry at least one of
+these) and otherwise by rule from where the building stands: shared walls (terrace, semi), size and shape,
+land use (farmyard barns, industrial sheds), the business inside it (Overture places: pubs, hotels, shops)
+and how built-up the area is. Ten kinds (terrace, semi, detached, cottage, apartments, shop, pub, church,
+barn, industrial, outbuilding) set storeys, roof shape (gabled, hipped, pyramid, mono-pitch, flat; fitted
+over any footprint shape), pitch, wall and roof look. Within 70 m of the road: windows per storey, a
+front door facing the road, shop fronts and fascias, pub signs, chimneys. The palette per stretch of course
+(Bray Hill semis in render and red brick, Glen Vine bungalows, white Kirk Michael terraces, Ramsey pastel
+terraces...) is in `config/scenery_style.yaml`, taken from the 2023 onboard lap notes. Choices are seeded
+by the map id, so a rebuild does not repaint a building.
+
+**House types** (`pipeline/house_types.py`, `scenery.house_types`, 12 Dec 2026). A house whose front wall is within
+`reach_m` (60 m) of the road edge and whose footprint fills at least `min_fill` (60 %) of its bounding rectangle is
+drawn as a type, not as its extruded footprint: semi pair (two-storey bays, paired doors under a canopy, shared
+stack, hipped), terrace (split into houses 4.5 to 6 m wide, each with its own door, colour, eaves and floor, a stack
+at each party wall), cottage, bungalow, detached, villa, farmhouse with an outbuilding, shop, pub. The type comes
+from the film row beside it (value and notes: SEEN), else from the rule's kind (ESTIMATED); colour, storeys and roof
+look as before. Dimensions are estimated from the 2023 film frames named in the module. Within `near_m` (28 m) the
+front wall has real openings (glass set back in reveals) and the small parts (sills, surrounds, pots, barge boards,
+gutters, downpipes, lettering strokes) are added in the kind `HouseTrim`, drawn to 250 m (`config/track.yaml`), in
+atlas colours only: one more object per pair of chunks. Landmarks, flat-roofed blocks, churches, sheds and odd
+footprints are drawn as before. `build/<section>/house_types.csv` lists every typed building, its type and the film
+row it came from. `enabled: false` switches the types off (the key is not `on`: YAML reads a bare `on` as true).
+
+**Trees** stand where the canopy-height data has a crown, at its height, as one of 14 species with their
+own shape (round, oval, wind-bent hawthorn, cone, umbrella pine, Cordyline "Manx palm"). Species: from the
+map's leaf type where mapped (about 3,000 trees), otherwise by rule: stretch mix, garden or town, woodland
+block or single tree, upland plantation (conifer above 150 m). No trees within 80 m of the road on the
+Mountain. The mix is checked against Manx sources: DEFA plantations are mainly Sitka spruce, Douglas fir
+and pines, with most larch lost to *Phytophthora ramorum* ([biosphere.im](https://www.biosphere.im/news/celebrating-international-day-forests));
+lowland estates are mainly sycamore, ash and beech ([manx.news, Government House](https://www.manx.news/tree-surgeons-attend-to-needy-trees-at-gov-house/));
+about one hedgerow tree in five is ash and most ash has dieback ([Manx Radio](https://www.manxradio.com/news/isle-of-man-news/always-look-to-plant-disease-resistant-species-says-tree-expert)),
+so a third of ash is drawn with a thin, pale crown; Glen Helen has beech, sycamore, oak, spruces and Douglas fir
+([gov.im](https://gov.im/categories/leisure-and-entertainment/walking/national-glens/glen-helen)); hedges are hawthorn,
+blackthorn, hazel, ash and oak, sod banks carry gorse ([Manx hedge code](https://www.gov.im/media/277574/revised-hedge-code-2017.pdf)).
+Gorse is mostly out of flower in race fortnight (common gorse flowers in spring, western gorse in late
+summer: [Manx National Heritage](https://imuseum.im/search/collections/objects/mnh-museum-508012.html)). **Shrubs**: gorse clumps on the roadside banks (Cronk-y-Voddy, Creg to Hillberry) and in mapped
+scrub and heath; heather and bracken on the Mountain. **Rivers and streams** mapped as lines are drawn as
+water ribbons within 150 m of the road (on the ground, not cut into it).
+
+**Atlases.** Buildings, trees and shrubs use three materials, `bld_wall`, `bld_roof`, `veg_leaf`, each an
+8 x 8 atlas (`build/<section>/textures/*.tga`, PNG copies alongside) with one cell per look. Faces map to
+their cell, so a painted texture can replace a flat colour cell later with no geometry change.
+`windows/export_gmt.py` copies the atlases into MAPs.
+
+**Landmarks** (`config/landmarks.yaml`, about 40): pubs, hotels and churches restyled on their real
+footprints (towers and spires added to churches), stone parapets at Braddan, Ballaugh and Sulby bridges,
+Guthrie's Memorial, the Mountain Box, Black Hut and Graham Memorial, the Snaefell Mountain Railway with
+its crossing at the Bungalow, and the race-day footbridges at Parliament Square and the Bungalow.
+Position and footprint are measured (map; footbridges from the film log); the look is estimated and
+written next to each entry. `build/<section>/landmarks.csv` lists what was placed, where, and anything
+not found.
+
+**Detailed landmark models** (`pipeline/landmark_models.py`, `model:` in `config/landmarks.yaml`). Key
+landmarks are modelled on their measured footprint instead of a plain box:
+
+| Model | Used for | What it adds (all ESTIMATED, set in `model_opts`) |
+|---|---|---|
+| `inn` / `cottage` | Creg-ny-Baa, Ballacraine, Quarterbridge, The Raven, The Central, The Swan, 7 more pubs; Kate's and Sarah's Cottage | framed sash windows with glazing bars and stone sills on every wall a driver sees, door with surround, fanlight and step, porch, painted plinth and eaves band, front dormers (Creg-ny-Baa: 4, from the film), chimney stacks with caps and pots, picnic benches out front |
+| `grandstand` | Douglas Grandstand (replaces the box) | 14 stepped seating tiers, aisle steps, front wall and rail, back and stepped end walls, mono-pitch canopy on steel columns with a fascia board, glazed race-control tower at the approach end |
+| scoreboard | opposite the Grandstand (`grandstand.scoreboard` in track.yaml) | plinth, dark green board, columns of white number plates, clock faces along the top, sloping roof |
+| `station` | Bungalow station | veranda on posts with valance, name board, windows and door; a Snaefell tram car on the mapped rails beside it (teak and cream, clerestory roof, bow collector) |
+| `shelter` | Graham Memorial | open stone shelter: corner piers, low walls, solid back, pyramid slate roof, bench and plaque |
+| `cairn` | Guthrie's Memorial | stepped base, tapering stone shaft and cap, bronze plaque to the road, flagpole |
+
+Accuracy pass (2026-12-08), from the open-roads road-car film (frames at each landmark) and published notes
+(Protected Buildings Register entry for Kate's Cottage, TT Grandstand and scoreboard histories, CAMRA pub
+listings): Grandstand race-control tower red brick with white floor bands, white steel stands over a dark
+wall, timekeepers' box at the start line; Kirk Braddan's tower flat-topped (no spire); Ballacraine is a
+white Georgian house with a portico (a pub no more); Quarterbridge low and cream with the brewery name on
+the approach gable (generic strokes, no brand); The Raven and Creg-ny-Baa with their names on the gables;
+Ginger Hall black-framed; Kate's two storeys with a porch; Sarah's in stone; Graham Memorial an alpine
+gable; Guthrie's a rough cairn with an obelisk; Parliament Square's three-armed lamp; permanent footbridges
+as white steel trusses (grey on the Mountain); Bray Hill semis with two-storey bays and tiled roofs.
+
+Every stone road bridge also gets coping along its parapets and a capped pier at each end. Town buildings
+get detailed shop fronts (stall riser, mullions, pilasters, fascia, cornice), and two-storey houses on Bray
+Hill and in Ramsey get canted bay windows (`bay_share` in scenery_style.yaml; film shows Victorian bays).
+Model parts use the atlas cells, the textured wall families and the drawn windows (bld_window), so they add no materials. The shapes are general for each type; Chris's
+Mapillary photos and the Geograph index (PR 11) are the next step to correct each landmark's details.
+
+**Roadside one-offs (pipeline/street_furniture.py).** Items logged once in the films and the 2008 circuit
+guide (data/roadside_reference.csv) are modelled, not boxes: the 37 published milestones (white-painted
+stone, black top and figures), Mountain marker posts (white with red tops, intermittent rows), UK
+three-aspect signals on backboards, the green bus shelters (Snugborough, Glen Vine, Schoolhouse), the red
+and white windsock on the Mountain, marshal huts by type (green cabinet, timber hut with post board, stone
+hut, rendered box, race-week caravan), race-day marshal posts (board, flag box, bench), K6 phone box,
+pillar box, lamp posts, telegraph poles, railings (Braddan, Ginger Hall, Bedstead) and black-and-white
+painted kerbs. OSM points for signals, lamps, power poles and post boxes use the same models. CG08 walls
+(Handley's and Glen Tramman high walls, Milntown, Hillberry low wall, Quarry Bends ivy wall, Churchtown,
+Braddan church wall, Laurel Bank rock face) are drawn only where the map left the roadside empty; padded
+walls and big bales join the race-day layer. Sizes are UK/Manx standard items, ESTIMATED.
+
+**Added landmarks.** Lezayre War Memorial (Churchtown): red sandstone cross on a pillar about 6 m high,
+white marble tablets, bowed WWI soldier on the front ledge (published description, Protected Building 319;
+exact spot estimated). Hillberry grandstand: small covered stand on the outside of the corner (the
+post-war stand was replaced in 2017; side, size and colours estimated, no photo yet).
+
+**Corner notes.** `pipeline/course_notes.py lap` writes `build/lap/course_notes.md`: every named corner on
+the map with its direction, tightest radius, our AI speed and the film commentary for that stretch.
+
+## Landmarks checked against photos (v13)
+
+Chris's landmark photo set (323 photos, 23 landmarks, 2026-12-08) is reference only and stays out of
+the repo. Each corrected entry in `config/landmarks.yaml` says what the photos show. New model options
+(`pipeline/landmark_models.py`, `inn()`): `wall_text` (real painted names in a 3x5 block font),
+`bands` (painted string courses), `quoins`, `balcony`, `turret` (corner bay tower); `gable_sign` takes
+`at: departure`, `full: true` (whole gable painted) and `rows_second`; `cabin` takes `glazed_floors`,
+`roof_look`, `roof_overhang_m`. New wall look `render_salmon` (Halfway House).
+
+| Landmark | Changed |
+| --- | --- |
+| Quarterbridge | 2 storeys, corner bay tower, blue plinth and band, THE QUARTERBRIDGE on the front |
+| The Crosby | white, dark slate, dormers, big beer garden |
+| Halfway House (new) | the old Waggon & Horses, 8.29 km on the LEFT (geotagged photos); salmon render, cream quoins and surrounds, HALF WAY HOUSE on the cream west gable |
+| Ballacraine | no portico (a door hood), tall end stacks |
+| Glen Helen | long white two-storey front, black plinth |
+| Sarah's Cottage | white painted, not bare stone |
+| The Mitre | pale render, THE MITRE between the floors |
+| The Raven | light grey render, THE RAVEN on the front, cream gable |
+| Ginger Hall | hipped roof, black bands, GINGER HALL HOTEL on both faces |
+| The Central | white, three storeys, black name fascia |
+| Bungalow station | stone walls, steep slate roof |
+| Creg-ny-Baa | first-floor balcony with white railings, real gable lines, race box with green roof (new) |
+
+Still estimated: window counts, which end/gable carries a feature where the photos do not show it.
+
+### Notes for the next owner (cloud handover, 2026-12-08)
+
+- Ownership while the cloud ran: landmarks (`config/landmarks.yaml`, `pipeline/landmark_models.py`),
+  building styles (`pipeline/styles.py`, `config/scenery_style.yaml`), roadside one-offs
+  (`Scenery._log_items`, `pipeline/street_furniture.py`), trackside dressing (`pipeline/dressing.py`,
+  `config/dressing.yaml`, see `docs/dressing.md`) and woodland within ~150 m.
+- Chris's decisions: race trim by default (bales, air fences); yellow interlinked crowd barriers only at
+  junction mouths, gateways and unlined gaps; no real brands or event marks in scenery lettering
+  (generic names only; pub and place names are fine); the photo set is reference only.
+- Halfway House: Chris remembered it as red brick on the right; geotagged 2025-26 photos show salmon
+  render on the LEFT at 8.29 km (race direction). The build follows the photos.
+- Still to check in game: lettering legibility and z-fighting (letters sit 6-7 cm off the wall), Creg
+  gable lines (which gable says DINING ROOM vs RESTAURANT is a guess), Quarterbridge bay-tower end,
+  window counts everywhere, Ballacraine's red-window cottage (generic building), Ginger Hall arched windows
+  (drawn square), the Crosby's timbered gables (dormers stand in).
+- Photo sheets not yet used for model changes: Braddan, Union Mills, Kirk Michael church/chapels, May Hill,
+  Gooseneck, Guthrie's, Hillberry, Signpost, Governor's, Bray Hill (no single building at the open corners).
+- Pitfalls met: kind names must keep object names <= 31 characters (hence `BldBack`); `SPECIES` has no
+  holly; plain-scalar `measured:` notes in landmarks.yaml must not contain ": ".
+- Cloud previews were three.js in headless Chromium reading the OBJs (atlas cells by UV, textured
+  families as family colour x vertex tint); they are not in the repo and only approximate the game.
+
+## Junctions and side roads (v12)
+
+Run 11: junctions looked missing (the crossroads at the bottom of Bray Hill). They were in the build,
+but the kerb, pavement and grass verge ran straight across every mouth and the side road started
+underneath them. Now (`Scenery.junctions`, `_side_roads` in `pipeline/scenery.py`):
+
+- every mapped road, lane, farm track and drive that meets the course gets a mouth: the kerb drops,
+  the pavement stops, and the verge strip is tarmac for `mouth_depth_m` (5 m) over the side road's
+  width plus a bellmouth splay each side;
+- the side road itself runs `side_road_m` (100 m) from the course, with a boundary each side beyond
+  the bellmouth: garden walls in built-up stretches, hedge, stone wall or sod bank in the country,
+  nothing on the open Mountain;
+- no tree stands in a side road;
+- `build/lap/junctions.csv` lists every mouth with its station, side, class and name.
+
+Seen: where each road meets the course, its class and name (OpenStreetMap). Estimated: widths and
+bellmouth sizes (by class), which kind of boundary each side road has, and that every lane's first
+100 m is tarmac (farm tracks included).
+
+## The middle and far distance (v12)
+
+Run 11: "you see straight through the tree line into the void". `pipeline/horizon.py` (settings:
+`horizon` in `config/course.yaml`) adds everything beyond the roadside scenery, none of it collidable:
+
+| Objects | What | From | To |
+| --- | --- | --- | --- |
+| `Horizon_*` | the rest of the island, 150 m cells, coloured by land cover; moorland above 230 m | 1.2 km | the coast |
+| `Sea` | one sheet at sea level | | 45 km |
+| `FarWoods_*` | woodland canopy as one draped surface with sides | where single trees stop (105 m) | 2.5 km |
+| `FarHedges_*` | field hedges and tree lines as low green ridges | 12 m | 700 m |
+| `FarBuildings_*` | every mapped building as a plain pitched-roof house, tinted per house | 250 m | 2.5 km |
+
+Seen: terrain (Copernicus), where woods and hedges stand and how tall (Meta/WRI canopy height),
+building footprints (OpenStreetMap). Estimated: building heights without a mapped height, roof
+shapes, all colours, and the moorland line. The far clip plane in the `.scn` is 13 km, so the far
+south of the island is not drawn from the Mountain; raise `ClipPlanes` only if the game's depth
+precision allows it (to check on Windows).
+
+## v13: hill fog on the Mountain (`pipeline/horizon.py`, `Mist_*`)
+
+The game has no local fog, and time of day and weather are the player's choice, so the mist is drawn:
+five see-through shells that follow the ground above the cloud base (`mist.base_m`, 470 m; the road
+tops out at 422 m), each a little further off the ground, thin at the base and adding up to white on
+the summits. Snaefell, Beinn-y-Phott, Clagh Ouyr and North Barrule lose their tops in cloud, as on
+many days. No sheet comes within `mist.clear_road_m` (150 m) of the road, so the car never passes
+through one, and it does not shorten visibility along the road.
+
+- Shape: `mist` in `config/course.yaml`. On/off without a rebuild: `mist.draw` in `config/track.yaml`,
+  then `python pipeline/rf2_files.py lap`.
+- Estimated: all of it (where the cloud sits, its density). Shown from Medium detail up.
+- **Not proven:** the material needs alpha blending, which the exporter has not done before
+  (`windows/export_gmt.py`, `blend()`: it tries the likely add-on property names and prints which took,
+  or lists the related properties if none did). If the fog exports opaque, fix the name there or switch
+  `mist.draw` off. Also to judge: draw order against trees and the sky, and whether the cloud
+  reflection term (colour-map alpha) tints it.
+

@@ -1,0 +1,929 @@
+"""Small roadside items, modelled: Manx milestones, Mountain marker posts, traffic signals, bus shelters,
+the Mountain windsock, marshal huts and posts, phone and post boxes, lamp posts, telegraph poles,
+railings, painted kerbs, yellow posts and the Bob McIntyre memorial.
+
+Placed by scenery.Scenery._log_items from data/roadside_reference.csv (film log + 2008 circuit guide),
+and by the OSM furniture points (scenery.FURNITURE). Every model is built from atlas cells, so none adds
+a material (except the race-day pole pads, in the existing `barrier_red_white` material). Sizes and colours are ESTIMATED (UK/Manx standard items; film frames for the windsock and
+the marshal huts) unless a row gives a height.
+
+Conventions: (x, y, z) is the foot of the item; `t` is the unit road direction; `f` is the unit vector
+from the item towards the road (the side a sign or window faces).
+"""
+from __future__ import annotations
+import math
+import numpy as np
+
+from landmark_models import _abox, rect
+
+KIND = "Furniture"
+
+
+def _hd(v):
+    return math.atan2(v[1], v[0])
+
+
+def _octo(lay, look, x, y, z0, z1, r0, r1=None, P=None, kind=KIND, sides=8, top=True):
+    """An upright n-sided prism (tapered if r1 differs): posts, pillar boxes, poles."""
+    r1 = r0 if r1 is None else r1
+    ang = np.linspace(0, 2 * np.pi, sides + 1)[:-1] + np.pi / sides
+    for a0, a1 in zip(ang, np.roll(ang, -1)):
+        c0, c1 = np.array([math.cos(a0), math.sin(a0)]), np.array([math.cos(a1), math.sin(a1)])
+        pts = [P(x + c0[0] * r0, y + c0[1] * r0, z0), P(x + c1[0] * r0, y + c1[1] * r0, z0),
+               P(x + c1[0] * r1, y + c1[1] * r1, z1), P(x + c0[0] * r1, y + c0[1] * r1, z1)]
+        lay.look(kind, look, x, y, pts, np.array([*(c0 + c1), 0.0]), corners=False)
+    if top:
+        lay.look(kind, look, x, y, [P(x + math.cos(a) * r1, y + math.sin(a) * r1, z1) for a in ang[::-1]],
+                 np.array([0, 0, 1.0]), corners=False)
+
+
+def _strokes(lay, look, c, mid, t, out, z0, w, h, P, n=2, kind=KIND):
+    """Painted lettering as short dark bars (reads as text at driving distance)."""
+    for k in range(n):
+        u = (k - (n - 1) / 2) * w / max(n, 1)
+        rect(lay, look, c, mid + t * (u - w / (2.6 * n)), mid + t * (u + w / (2.6 * n)), z0, z0 + h, out, P, 0.012, kind)
+
+
+# ---------------------------------------------------------------------- point items
+def milestone(lay, x, y, z, t, f, P, h=0.6):
+    """Manx highway milestone: a white-painted stone with a black-painted top and the miles in black
+    on the face to the road (the TT course's published mile points)."""
+    c = np.array([x, y])
+    hd = _hd(t)
+    _abox(lay, KIND, "render_white", x, y, z - 0.2, P, 0.36, 0.24, h + 0.2 - 0.07, hd)
+    _abox(lay, KIND, "trim_black", x, y, z + h - 0.07, P, 0.38, 0.26, 0.07, hd)
+    mid = c + f * 0.12
+    _strokes(lay, "trim_black", c, mid, t, f, z + h * 0.45, 0.2, h * 0.28, P, n=2)
+
+
+def marker_post(lay, x, y, z, t, f, P, top="sign_red"):
+    """Mountain edge marker: white post with a coloured top, about 1 m."""
+    hd = _hd(t)
+    _abox(lay, KIND, "steel_white", x, y, z - 0.2, P, 0.1, 0.1, 1.05, hd)
+    _abox(lay, KIND, top, x, y, z + 0.65, P, 0.11, 0.11, 0.2, hd, top=False)
+
+
+def yellow_post(lay, x, y, z, t, f, P):
+    _abox(lay, KIND, "banner_yellow", x, y, z - 0.2, P, 0.12, 0.12, 1.2, _hd(t))
+
+
+SIGNAL_LIT = "green"        # aspect drawn lit (scenery.signals_lit); ESTIMATED: films show signals working on race day
+
+
+def _disc(lay, look, ctr, o, n, z, r, P, sides=10):
+    """Flat round lens facing `o` (unit 2-vector), centre ctr (2D) at height z."""
+    ang = np.linspace(0, 2 * np.pi, sides + 1)[:-1]
+    pts = [P(*(ctr + n * math.cos(a) * r), z + math.sin(a) * r) for a in ang]
+    if np.cross(np.array([*n, 0.0]), np.array([0, 0, 1.0])) @ np.array([*o, 0.0]) < 0:
+        pts = pts[::-1]
+    lay.look(KIND, look, ctr[0], ctr[1], pts, np.array([*o, 0.0]), corners=False)
+
+
+def _visor(lay, ctr, o, n, z, r, L, P, seg=6):
+    """Tube visor over a lens: the upper 3/4 of a cylinder, `L` long, both faces drawn."""
+    ang = np.linspace(-0.25 * np.pi, 1.25 * np.pi, seg + 1)
+    for a0, a1 in zip(ang[:-1], ang[1:]):
+        p = [ctr + n * math.cos(a0) * r, ctr + n * math.cos(a1) * r]
+        zz = [z + math.sin(a0) * r, z + math.sin(a1) * r]
+        q = [P(*p[0], zz[0]), P(*p[1], zz[1]), P(*(p[1] + o * L), zz[1] - 0.012), P(*(p[0] + o * L), zz[0] - 0.012)]
+        mid = (a0 + a1) / 2
+        nrm = np.array([*(n * math.cos(mid)), math.sin(mid)])
+        lay.look(KIND, "trim_black", ctr[0], ctr[1], q, nrm, corners=False)
+        lay.look(KIND, "trim_black", ctr[0], ctr[1], q[::-1], -nrm, corners=False)
+
+
+def traffic_signals(lay, x, y, z, t, f, P, lit=None):
+    """UK three-aspect signal (Chris 11 Dec: they were flat): grey 8-sided pole with a cap, and for each
+    direction a black housing with depth on a short bracket, a backboard with a white border all round,
+    round lenses with tube visors, one aspect lit (`lit`: red, amber, green or none), the others dark
+    tinted glass. About 230 triangles. Sizes ESTIMATED (UK standard 200 mm aspects, 300 mm housing)."""
+    lit = (lit or SIGNAL_LIT).lower()
+    _octo(lay, "steel_grey", x, y, z - 0.2, z + 3.15, 0.057, P=P, sides=8)
+    _octo(lay, "trim_black", x, y, z + 3.15, z + 3.22, 0.065, P=P, sides=8)
+    hd = _hd(t)
+    zh = z + 2.15                                       # foot of the housing
+    c = np.array([x, y])
+    for s in (-1, 1):                                   # one head facing each way along the road
+        o = t * s
+        n = np.array([-o[1], o[0]])
+        q = c + o * 0.20                                # housing centre: in front of the pole on a bracket
+        _abox(lay, KIND, "steel_grey", (c + o * 0.06)[0], (c + o * 0.06)[1], zh + 0.40, P, 0.10, 0.05, 0.12, hd)
+        _abox(lay, KIND, "trim_black", q[0], q[1], zh, P, 0.22, 0.32, 0.96, hd)
+        face = q + o * 0.11                             # front of the housing
+        # backboard just behind the front face, white border on all four sides
+        bb = q - o * 0.115                             # backboard behind the housing
+        rect(lay, "trim_black", c, bb - n * 0.30, bb + n * 0.30, zh - 0.12, zh + 1.08, o, P, 0.0, KIND)
+        rect(lay, "trim_black", c, bb + n * 0.30, bb - n * 0.30, zh - 0.12, zh + 1.08, -o, P, 0.0, KIND)
+        for a, b, z0, z1 in ((-0.30, -0.255, zh - 0.12, zh + 1.08), (0.255, 0.30, zh - 0.12, zh + 1.08),
+                             (-0.30, 0.30, zh - 0.12, zh - 0.075), (-0.30, 0.30, zh + 1.035, zh + 1.08)):
+            rect(lay, "frame_white", c, bb + n * a, bb + n * b, z0, z1, o, P, 0.004, KIND)   # Furniture, not Buildings
+        for k, (col, on) in enumerate((("green", "lamp_green"), ("amber", "lamp_amber"), ("red", "lamp_red"))):
+            zc = zh + 0.18 + k * 0.30
+            _disc(lay, on if lit == col else f"lens_{col}_off", face + o * 0.004, o, n, zc, 0.10, P)
+            _visor(lay, face, o, n, zc, 0.115, 0.20, P)
+
+
+def bus_shelter(lay, x, y, z, t, f, P, h=2.5, w=3.0, d=1.3, look="metal_green"):
+    """Bus shelter, open to the road: four posts, glass back and ends, sloping roof, perch seat.
+    Green frame (Snugborough and Glen Vine, road-car film)."""
+    c = np.array([x, y])
+    hd = _hd(t)
+    back, front = c - f * d / 2, c + f * d / 2
+    for p in (back - t * w / 2, back + t * w / 2, front - t * w / 2, front + t * w / 2):
+        _abox(lay, KIND, look, p[0], p[1], z - 0.1, P, 0.07, 0.07, h + 0.1, hd)
+    rect(lay, "glass", c, back - t * w / 2, back + t * w / 2, z + 0.1, z + h - 0.1, f, P, 0.0)
+    rect(lay, "glass", c, back + t * w / 2, back - t * w / 2, z + 0.1, z + h - 0.1, -f, P, 0.0)
+    for s in (-1, 1):                                   # half-depth glass ends
+        e = c + t * s * w / 2
+        a, b = e - f * d / 2, e + f * d * 0.05
+        rect(lay, "glass", c, a, b, z + 0.1, z + h - 0.1, t * s, P, 0.0)
+        rect(lay, "glass", c, b, a, z + 0.1, z + h - 0.1, -t * s, P, 0.0)
+    # roof: thin slab, a little over the posts
+    rc = c
+    _abox(lay, KIND, look, rc[0], rc[1], z + h, P, w + 0.25, d + 0.3, 0.1, hd)
+    q = back + f * 0.25
+    _abox(lay, KIND, look, q[0], q[1], z + 0.6, P, w * 0.7, 0.3, 0.05, hd)
+
+
+def windsock(lay, x, y, z, t, f, P, h=6.0, wind=(0.7, 0.7)):
+    """Mast with a red and white windsock blowing downwind (prevailing south-westerly)."""
+    _octo(lay, "steel_grey", x, y, z - 0.2, z + h, 0.06, P=P, sides=6)
+    wv = np.array(wind) / np.linalg.norm(wind)
+    nv = np.array([-wv[1], wv[0]])
+    n_band, L = 5, 2.2
+    r0, r1 = 0.32, 0.14
+    for k in range(n_band):
+        a, b = k / n_band, (k + 1) / n_band
+        ra, rb = r0 + (r1 - r0) * a, r0 + (r1 - r0) * b
+        ca = np.array([x, y]) + wv * (0.1 + L * a)
+        cb = np.array([x, y]) + wv * (0.1 + L * b)
+        za, zb = z + h - 0.35 - 0.25 * a * a, z + h - 0.35 - 0.25 * b * b      # droops a little
+        look = "sign_red" if k % 2 == 0 else "steel_white"
+        ang = np.linspace(0, 2 * np.pi, 7)[:-1]
+        for a0, a1 in zip(ang, np.roll(ang, -1)):
+            def ring(cc, zz, rr, aa):
+                return P(*(cc + nv * math.cos(aa) * rr), zz + math.sin(aa) * rr)
+            nn = np.array([*(nv * (math.cos(a0) + math.cos(a1))), math.sin(a0) + math.sin(a1)])
+            lay.look(KIND, look, x, y, [ring(ca, za, ra, a0), ring(cb, zb, rb, a0), ring(cb, zb, rb, a1),
+                                        ring(ca, za, ra, a1)], nn, corners=False)
+
+
+def marshal_hut(lay, x, y, z, t, f, P, kind_of="hut", h=None, w=None, race=False):
+    """Marshal huts and roadside shelters. kind_of: cabinet (green steel cabinet), hut (timber shed,
+    window to the road, mono-pitch felt roof), stone (stone hut, slate roof), building (small rendered
+    block, e.g. the Mountain Box), caravan (white touring caravan, race week)."""
+    c = np.array([x, y])
+    hd = _hd(t)
+    k = "RaceDay" if race else KIND
+    if kind_of == "cabinet":
+        _abox(lay, k, "metal_green", x, y, z - 0.1, P, 1.1, 0.5, (h or 1.3) + 0.1, hd)
+        return
+    if kind_of == "caravan":
+        _abox(lay, k, "steel_white", x, y, z + 0.35, P, 5.0, 2.2, 2.2, hd)
+        rect(lay, "window", c, c + f * 1.12 - t * 2.0, c + f * 1.12 + t * 1.6, z + 1.35, z + 2.0, f, P, 0.0, k)
+        rect(lay, "sign_cream", c, c + f * 1.12 - t * 2.5, c + f * 1.12 + t * 2.5, z + 0.75, z + 0.95, f, P, 0.0, k)
+        for s in (-1, 1):
+            q = c + t * s * 1.0
+            _abox(lay, k, "trim_black", q[0], q[1], z, P, 0.5, 2.0, 0.35, hd)
+        return
+    w = w or (2.4 if kind_of == "hut" else 3.5)
+    d = 2.0 if kind_of == "hut" else 3.0
+    h = h or (2.2 if kind_of == "hut" else 2.6)
+    wall = {"hut": "timber_dark", "stone": "stone_manx", "building": "render_white"}.get(kind_of, "timber_dark")
+    _abox(lay, k, wall, x, y, z - 0.2, P, w, d, h + 0.2, hd, top=False)
+    front = c + f * d / 2
+    rect(lay, "win:modern_dark" if kind_of != "stone" else "win:casement_white", c,
+         front - t * w * 0.35, front + t * w * 0.2, z + 1.0, z + 1.8, f, P, 0.03, k)
+    rect(lay, "door_green" if kind_of != "hut" else "door", c, front + t * (w * 0.25), front + t * (w * 0.25 + 0.8),
+         z, z + 1.95, f, P, 0.03, k)
+    if kind_of == "hut":                                   # mono-pitch, high side to the road
+        b0, b1 = c - f * (d / 2 + 0.15), c + f * (d / 2 + 0.25)
+        pts = [P(*(b0 - t * (w / 2 + 0.15)), z + h - 0.25), P(*(b0 + t * (w / 2 + 0.15)), z + h - 0.25),
+               P(*(b1 + t * (w / 2 + 0.15)), z + h + 0.2), P(*(b1 - t * (w / 2 + 0.15)), z + h + 0.2)]
+        if np.cross(np.r_[t, 0], np.r_[f, 0])[2] < 0:
+            pts = pts[::-1]
+        lay.look("Roofs", "felt_dark", x, y, pts, np.array([*(-f * 0.4), 1.0]), corners=True)
+    else:                                                  # low gable along the road
+        from landmark_models import gable_roof
+        gable_roof(lay, "slate_grey" if kind_of == "stone" else "felt_dark", c, c - t * (w / 2 + 0.2),
+                   c + t * (w / 2 + 0.2), d / 2 + 0.25, z + h, 0.9, P, ends_look=wall)
+    if kind_of == "hut":                                   # post number board
+        q = front + t * (-w * 0.35)
+        rect(lay, "frame_white", c, q - t * 0.4, q + t * 0.4, z + h - 0.15, z + h + 0.15, f, P, 0.05, k)
+        _strokes(lay, "trim_black", c, q, t, f, z + h - 0.1, 0.5, 0.2, P, n=2, kind=k)
+
+
+def phone_box(lay, x, y, z, t, f, P):
+    """Red K6 kiosk: glazed sides, white TELEPHONE panels under a domed top."""
+    c = np.array([x, y])
+    hd = _hd(t)
+    _abox(lay, KIND, "sill_stone", x, y, z - 0.15, P, 1.05, 1.05, 0.2, hd)
+    _abox(lay, KIND, "door_red", x, y, z + 0.05, P, 0.92, 0.92, 2.15, hd, top=False)
+    for u in (t, -t, f, -f):
+        v = np.array([-u[1], u[0]])
+        mid = c + u * 0.46
+        rect(lay, "window", c, mid - v * 0.3, mid + v * 0.3, z + 0.55, z + 1.95, u, P, 0.01)
+        for zz in np.linspace(z + 0.55, z + 1.95, 7):
+            rect(lay, "door_red", c, mid - v * 0.3, mid + v * 0.3, zz - 0.02, zz + 0.02, u, P, 0.02)
+        rect(lay, "score_white", c, mid - v * 0.32, mid + v * 0.32, z + 2.0, z + 2.13, u, P, 0.02)
+    _abox(lay, KIND, "door_red", x, y, z + 2.2, P, 1.0, 1.0, 0.12, hd)
+    _abox(lay, KIND, "door_red", x, y, z + 2.32, P, 0.82, 0.82, 0.12, hd)
+    _abox(lay, KIND, "door_red", x, y, z + 2.44, P, 0.5, 0.5, 0.1, hd)
+
+
+def post_box(lay, x, y, z, t, f, P):
+    """Pillar box: red, black plinth, domed cap, posting slot to the road."""
+    c = np.array([x, y])
+    _octo(lay, "trim_black", x, y, z - 0.2, z + 0.12, 0.3, P=P, top=False)
+    _octo(lay, "post_red", x, y, z + 0.12, z + 1.42, 0.27, P=P, top=False)
+    _octo(lay, "post_red", x, y, z + 1.42, z + 1.58, 0.31, 0.2, P=P)
+    mid = c + f * 0.27
+    v = np.array([-f[1], f[0]])
+    rect(lay, "trim_black", c, mid - v * 0.11, mid + v * 0.11, z + 1.2, z + 1.24, f, P, 0.02)
+    rect(lay, "score_white", c, mid - v * 0.08, mid + v * 0.08, z + 0.85, z + 1.0, f, P, 0.02)
+
+
+def lamp_post(lay, x, y, z, t, f, P, h=8.0, kind=KIND):
+    """Street lamp: tapered galvanised column, raked arm over the road, flat LED lantern (lamp_head)."""
+    lamp_head(lay, x, y, z, t, f, P, "column", kind, h)
+
+
+def telegraph_pole(lay, x, y, z, t, f, P, h=8.5):
+    """Wooden telegraph pole with a cross-arm."""
+    _octo(lay, "pole_wood", x, y, z - 0.3, z + h, 0.14, 0.11, P=P, sides=6)
+    _abox(lay, KIND, "pole_wood", x, y, z + h - 0.5, P, 1.4, 0.1, 0.1, _hd(t))
+
+
+def memorial(lay, x, y, z, t, f, P):
+    """Small roadside memorial: granite plinth with a bronze plaque to the road (Bob McIntyre
+    memorial, Bungalow; form estimated)."""
+    c = np.array([x, y])
+    hd = _hd(t)
+    _abox(lay, KIND, "memorial_granite", x, y, z - 0.2, P, 1.4, 0.9, 0.35, hd)
+    _abox(lay, KIND, "memorial_granite", x, y, z + 0.15, P, 0.9, 0.55, 1.05, hd)
+    _abox(lay, KIND, "sill_stone", x, y, z + 1.2, P, 1.0, 0.65, 0.08, hd)
+    mid = c + f * 0.275
+    rect(lay, "plaque_bronze", c, mid - t * 0.3, mid + t * 0.3, z + 0.5, z + 1.0, f, P, 0.02)
+
+
+def marshal_post_board(lay, x, y, z, t, f, P):
+    """Race-day marshal post: white board on two posts with a red flag box and a timber bench."""
+    c = np.array([x, y])
+    hd = _hd(t)
+    for s in (-1, 1):
+        q = c + t * s * 0.9
+        _abox(lay, "RaceDay", "pole_wood", q[0], q[1], z - 0.2, P, 0.1, 0.1, 2.2, hd)
+    q = c + f * 0.07                                  # 25 mm board in front of the posts
+    _abox(lay, "RaceDay", "frame_white", q[0], q[1], z + 1.4, P, 2.0, 0.025, 0.6, hd)
+    _strokes(lay, "trim_black", c, c + f * 0.0825, t, f, z + 1.5, 1.4, 0.4, P, n=4, kind="RaceDay")
+    q = c - f * 0.8
+    _abox(lay, "RaceDay", "sign_red", q[0], q[1], z, P, 0.8, 0.5, 0.7, hd)
+    q = c - f * 1.6
+    _abox(lay, "RaceDay", "pole_wood", q[0], q[1], z + 0.42, P, 1.8, 0.35, 0.05, hd)
+
+
+def flag_panel(lay, x, y, z, t, f, P):
+    """Digital red-flag panel (fitted 2020s): a dark 1 m square screen in a grey cabinet with a sun hood, on a post.
+    t runs along the road, f points at it; the screen faces oncoming riders (-t)."""
+    c = np.array([x, y])
+    hd = _hd(t)
+    _abox(lay, "RaceDay", "metal_grey", c[0], c[1], z - 0.2, P, 0.1, 0.1, 3.0, hd)
+    q = c - t * 0.12                                  # cabinet 0.2 m deep, clamped to the post
+    _abox(lay, "RaceDay", "metal_grey", q[0], q[1], z + 1.95, P, 0.2, 1.1, 1.1, hd)
+    q = c - t * 0.22                                  # the screen, inset in the front frame
+    rect(lay, "trim_black", q, q - f * 0.48, q + f * 0.48, z + 2.0, z + 3.0, -t, P, 0.004, "RaceDay")
+    q = c - t * 0.29                                  # sun hood over the screen
+    _abox(lay, "RaceDay", "metal_grey", q[0], q[1], z + 3.05, P, 0.34, 1.16, 0.035, hd)
+    for k in (-1, 1):                                 # hood cheeks
+        e = q + f * k * 0.565
+        _abox(lay, "RaceDay", "metal_grey", e[0], e[1], z + 2.75, P, 0.30, 0.03, 0.30, hd)
+
+
+# ---------------------------------------------------------------------- items along a stretch
+def railings(lay, d, z, P, look="steel_white", h=1.05, post_every=2.0, kind="Walls"):
+    """Railings along the points d (n x 2) at ground heights z: square posts, top and mid rails."""
+    seg = np.linalg.norm(np.diff(d, axis=0), axis=1)
+    s = np.r_[0, np.cumsum(seg)]
+    if s[-1] < 1.0:
+        return
+    for at in np.arange(0, s[-1] + 0.01, post_every):
+        x, y = np.interp(at, s, d[:, 0]), np.interp(at, s, d[:, 1])
+        k = min(int(np.searchsorted(s, at, side="right")) - 1, len(seg) - 1)
+        hd = math.atan2(*(d[k + 1] - d[k])[::-1])
+        _abox(lay, kind, look, x, y, float(np.interp(at, s, z)) - 0.2, P, 0.06, 0.06, h + 0.2, hd)
+    for k in range(len(d) - 1):
+        a, b = d[k], d[k + 1]
+        t = (b - a) / max(seg[k], 1e-9)
+        n = np.array([-t[1], t[0]])
+        c = (a + b) / 2
+        for zr in (h - 0.05, h * 0.45):
+            for o in (n, -n):
+                pts = [P(*(a + o * 0.025), z[k] + zr - 0.04), P(*(b + o * 0.025), z[k + 1] + zr - 0.04),
+                       P(*(b + o * 0.025), z[k + 1] + zr + 0.04), P(*(a + o * 0.025), z[k] + zr + 0.04)]
+                if o is n:
+                    pts = pts[::-1]
+                lay.look(kind, look, c[0], c[1], pts, np.array([*o, 0.0]), corners=False)
+
+
+def rail_piers(lay, d, z, P, h=1.6, every=3.2, size=0.55, look="stone_manx", kind="Walls"):
+    """Square stone piers with a cap along a run of railings, one every `every` metres and at both ends (St Ninian's
+    High School, Bray Hill: dark slate piers about 1.6 m between blue railing panels; 2023 onboard 22.3-23.2 s).
+    SEEN: that there are piers, their stone. ESTIMATED: spacing, size. Returns the number drawn."""
+    seg = np.linalg.norm(np.diff(d, axis=0), axis=1)
+    s = np.r_[0, np.cumsum(seg)]
+    if s[-1] < 2.0:
+        return 0
+    n = max(1, int(round(s[-1] / every)))
+    for at in np.linspace(0, s[-1], n + 1):
+        x, y = np.interp(at, s, d[:, 0]), np.interp(at, s, d[:, 1])
+        k = min(int(np.searchsorted(s, at, side="right")) - 1, len(seg) - 1)
+        hd = math.atan2(*(d[k + 1] - d[k])[::-1])
+        z0 = float(np.interp(at, s, z))
+        _abox(lay, kind, look, x, y, z0 - 0.3, P, size, size, h + 0.3, hd, top=False)
+        _abox(lay, kind, look, x, y, z0 + h, P, size + 0.1, size + 0.1, 0.1, hd)
+    return n + 1
+
+
+def painted_kerb(lay, d, z, P, block=1.0, kind="Walls"):
+    """Black-and-white painted kerb blocks along d: 0.15 m wide, 0.15 m high, alternating every metre."""
+    seg = np.linalg.norm(np.diff(d, axis=0), axis=1)
+    s = np.r_[0, np.cumsum(seg)]
+    for j, at in enumerate(np.arange(0, s[-1] - block * 0.5, block)):
+        m = at + block / 2
+        x, y = np.interp(m, s, d[:, 0]), np.interp(m, s, d[:, 1])
+        k = min(int(np.searchsorted(s, m, side="right")) - 1, len(seg) - 1)
+        hd = math.atan2(*(d[k + 1] - d[k])[::-1])
+        _abox(lay, kind, "trim_black" if j % 2 else "steel_white", x, y, float(np.interp(m, s, z)) - 0.1,
+              P, block - 0.02, 0.15, 0.25, hd)
+
+
+POINT = {"milestone": milestone, "traffic_signals": traffic_signals, "bus_shelter": bus_shelter,
+         "windsock": windsock, "phone_box": phone_box, "post_box": post_box, "lamp_post": lamp_post,
+         "telegraph_pole": telegraph_pole, "memorial": memorial, "marshal_hut": marshal_hut,
+         "marshal_post": marshal_post_board, "posts": marker_post, "posts_yellow": yellow_post}
+# spacing of the items along an intermittent row, metres
+EVERY_M = {"milestone": 25.0, "telegraph_pole": 55.0, "lamp_post": 35.0, "posts": 10.0, "posts_yellow": 6.0}
+OFFSET_M = {"milestone": 1.0, "traffic_signals": 0.8, "bus_shelter": 2.2, "windsock": 4.0, "phone_box": 2.0,
+            "post_box": 1.0, "lamp_post": 0.8, "telegraph_pole": 2.5, "memorial": 3.0, "marshal_hut": 3.0,
+            "marshal_post": 2.5, "posts": 0.8, "posts_yellow": 0.8}
+LINEAR = ("railings", "kerb_painted")
+
+
+def hut_kind(notes: str, race_only: bool) -> str:
+    n = notes.lower()
+    if "caravan" in n:
+        return "caravan"
+    if "cabinet" in n:
+        return "cabinet"
+    if "stone" in n:
+        return "stone"
+    if "building" in n:
+        return "building"
+    return "hut"
+
+
+# ---------------------------------------------------------------------- v12 dressing models
+def lamp_style(lay, x, y, z, t, f, P, style="column", kind="Poles"):
+    """Street lamps by area. column: 8 m galvanised column, short arm, flat LED lantern (Douglas).
+    column6: 6 m column with a slim post-top lantern (villages). swan: old concrete column with a
+    swan-neck arm (Manx villages). heritage: black cast column with a lantern on a crook (Ramsey)."""
+    lamp_head(lay, x, y, z, t, f, P, style, kind)       # v16r: modelled arms and lanterns (was boxes)
+
+
+def wires(lay, a, b, za, zb, P, sag=0.5, n_wires=2, kind="Wires"):
+    """Overhead wires between two pole tops: thin crossed strips that sag between the poles."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    d = b - a
+    L = float(np.linalg.norm(d))
+    if L < 1:
+        return
+    t = d / L
+    nrm = np.array([-t[1], t[0]])
+    seg = 4
+    for w in range(n_wires):
+        off = (w - (n_wires - 1) / 2) * 0.55
+        pa, pb = a + nrm * off, b + nrm * off
+        pts = []
+        for k in range(seg + 1):
+            s = k / seg
+            xy = pa + (pb - pa) * s
+            zz = za + (zb - za) * s - sag * 4 * s * (1 - s) - 0.15 * w
+            pts.append((xy, zz))
+        c = (pa + pb) / 2
+        for k in range(seg):
+            (p0, z0), (p1, z1) = pts[k], pts[k + 1]
+            hw = 0.018
+            lay.look(kind, "trim_black", c[0], c[1], [P(*p0, z0 - hw), P(*p1, z1 - hw), P(*p1, z1 + hw), P(*p0, z0 + hw)],
+                     np.array([*nrm, 0.0]), corners=False)
+            lay.look(kind, "trim_black", c[0], c[1], [P(*(p0 - nrm * hw), z0), P(*(p1 - nrm * hw), z1), P(*(p1 + nrm * hw), z1),
+                                                      P(*(p0 + nrm * hw), z0)], np.array([0, 0, 1.0]), corners=False)
+
+
+POLE_PAD = dict(radius=0.22, band_m=0.5, sides=6)   # ESTIMATED from film frames (Bray Hill, Ballaugh lamp posts)
+
+
+def bale_wrap(lay, x, y, z, t, f, P, h=1.8, rng=None):
+    """Race-day padding round a pole or lamp beside the road: a padded sleeve in red and white bands.
+    Seen in the films (docs/knowledge.md, "Known facts"): poles are padded red-white, not straw-baled; the
+    earlier 1.3 x 1.1 x 1.8 m block in a flat atlas colour read as a plain cube (Run 12 stills). The
+    `barrier_red_white` material stripes along U every metre, so U runs up the sleeve scaled to `band_m`.
+    Eight sides and a top: 9 faces. Name kept so the dressing callers stay as they are.
+    v16r (capture review, c009_008, c014_022: "striped pillars 2 m wide and 4 m high"): the stripe texture is
+    laid in metres along each face by the OBJ writer, so the bands came out upright and a metre wide. The sleeve
+    is now three bands in the atlas (red, white, red, each `band_m` high), 0.22 m in radius and 1.5 m high: the
+    size of the pads in film 2023 (under 1 m wide)."""
+    r, n = POLE_PAD["radius"], POLE_PAD["sides"]
+    h = min(h, 1.6)
+    # seen, film 2023 f_0141 (Ballagarey): a plain blue pad on a telegraph pole and a plain red one on a post; the
+    # banded red-and-white ones are in docs/knowledge.md. The mix by place is ESTIMATED (a third each).
+    pick = int(abs(x * 3.1 + y * 1.7)) % 3
+    if pick:
+        _octo(lay, "sign_blue" if pick == 1 else "sign_red", x, y, z - 0.05, z + h, r, P=P, kind="RaceDay", sides=n)
+        return
+    nb = 3
+    for b_ in range(nb):
+        z0, z1 = z - 0.05 + h * b_ / nb, z - 0.05 + h * (b_ + 1) / nb
+        _octo(lay, "sign_red" if b_ % 2 == 0 else "steel_white", x, y, z0, z1, r, P=P, kind="RaceDay", sides=n, top=(b_ == nb - 1))
+
+
+def tape_fence(lay, d, z, P, h=1.0, stake_every=3.0, kind="RaceDay"):
+    """Stakes and red-and-white barrier tape along the 2D line d (ground heights z): the line spectators stay
+    behind where a viewing spot has no wall, hedge or bank of its own (pipeline/crowds.py spot_fence). Timber
+    stakes every 3 m, one 75 mm tape at 1 m sagging a little between them, seen from both sides. About 5
+    triangles a metre. ESTIMATED (the TT's prohibited-area tape and rope lines; not surveyed per spot)."""
+    d = np.asarray(d, float)
+    arc = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
+    if arc[-1] < 1.5:
+        return 0
+    n = max(1, int(round(arc[-1] / stake_every)))
+    s_ = np.linspace(0.0, arc[-1], n + 1)
+    px, py, pz = np.interp(s_, arc, d[:, 0]), np.interp(s_, arc, d[:, 1]), np.interp(s_, arc, z)
+    for x, y, zz in zip(px, py, pz):
+        _octo(lay, "pole_wood", x, y, zz - 0.15, zz + h + 0.12, 0.03, 0.025, P=P, kind=kind, sides=4)
+    m = lay.mesh(kind, "barrier_red_white", px[len(px) // 2], py[len(py) // 2])
+    for k in range(n):
+        a, b = np.array([px[k], py[k]]), np.array([px[k + 1], py[k + 1]])
+        mid = (a + b) / 2
+        L = float(np.linalg.norm(b - a))
+        nrm = np.array([-(b - a)[1], (b - a)[0], 0.0]) / max(L, 1e-9)
+        za, zb, zm = pz[k] + h, pz[k + 1] + h, (pz[k] + pz[k + 1]) / 2 + h - 0.06
+        for (p0, z0, u0), (p1, z1, u1) in (((a, za, s_[k]), (mid, zm, s_[k] + L / 2)), ((mid, zm, s_[k] + L / 2), (b, zb, s_[k + 1]))):
+            pts = [P(*p0, z0 - 0.04), P(*p1, z1 - 0.04), P(*p1, z1 + 0.04), P(*p0, z0 + 0.04)]
+            uv = [(u0 * 2.5, 0.2), (u1 * 2.5, 0.2), (u1 * 2.5, 0.8), (u0 * 2.5, 0.8)]      # 0.2 m red, 0.2 m white
+            m.face(pts, nrm, uv)
+            m.face(pts, -nrm, uv)
+    return n
+
+
+def round_bale(lay, x, y, z, t, P, d=1.25, length=1.2, look="bale_black_wrap", kind="RaceDay", sides=8):
+    """Race-week round bale in plastic wrap, lying with its axis along the road (`t`), as stacked by the
+    marshals (seen, docs/film-2026-explained.md 2.7: Gooseneck, Sulby Bridge, the Mountain). Size ESTIMATED
+    (farm round bales are about 1.2 m across and 1.2 m long). Eight sides and two ends: 10 faces."""
+    t = np.asarray(t, float) / max(np.linalg.norm(t), 1e-9)
+    s = np.array([-t[1], t[0]])
+    r = d / 2
+    m = lay.mesh(kind, look, x, y)
+    ang = [2 * math.pi * k / sides + math.pi / sides for k in range(sides)]
+    ring = [(s * r * math.cos(a_), z + r + r * math.sin(a_)) for a_ in ang]   # across the road, height
+    c = np.array([x, y])
+    e0, e1 = c - t * length / 2, c + t * length / 2
+    for k in range(sides):
+        (o0, h0), (o1, h1) = ring[k], ring[(k + 1) % sides]
+        mid = (o0 + o1) / 2
+        nrm = np.array([*mid, (h0 + h1) / 2 - z - r])
+        m.face([P(*(e0 + o0), h0), P(*(e0 + o1), h1), P(*(e1 + o1), h1), P(*(e1 + o0), h0)], nrm,
+               [(0.0, k / sides), (0.0, (k + 1) / sides), (1.0, (k + 1) / sides), (1.0, k / sides)])
+    for e, sg in ((e0, -1), (e1, 1)):
+        pts = [P(*(e + o), h) for (o, h) in ring]
+        m.face(pts if sg > 0 else pts[::-1], np.array([*(t * sg), 0.0]),
+               [(0.5 + 0.5 * math.cos(a_), 0.5 + 0.5 * math.sin(a_)) for a_ in (ang if sg > 0 else ang[::-1])])
+
+
+def five_bar_gate(lay, c, u, z, P, span=3.6, look="steel_grey", open_=False, kind="Furniture"):
+    """Field gate: two posts and a five-bar gate with a diagonal brace, spanning `span` along u."""
+    u = np.asarray(u, float) / max(np.linalg.norm(u), 1e-9)
+    hd = _hd(u)
+    post = "pole_wood"
+    for s in (-1, 1):
+        q = c + u * s * (span / 2 + 0.12)
+        _abox(lay, kind, post, q[0], q[1], z - 0.3, P, 0.2, 0.2, 1.65, hd)
+    if open_:
+        u = np.array([-u[1], u[0]])
+        c = c - np.array([u[1], -u[0]]) * 0.0
+    a = c - u * span / 2
+    n = np.array([-u[1], u[0]])
+    A = lambda q, h: np.array([q[0], q[1], h])         # noqa: E731
+    for k in range(5):                                  # five bars, 70 x 45 mm
+        zr = z + 0.25 + k * 0.24 + 0.035
+        _beam(lay, kind, look, c, A(a, zr), A(a + u * span, zr), n, 0.045, 0.07, P)
+    for t_ in (0.04, span - 0.04):                      # hanging and shutting stiles
+        _beam(lay, kind, look, c, A(a + u * t_, z + 0.22), A(a + u * t_, z + 1.30), n, 0.06, 0.08, P)
+    _beam(lay, kind, look, c, A(a + u * 0.08, z + 0.28), A(a + u * (span - 0.08), z + 1.25), n, 0.04, 0.07, P)   # brace
+
+
+def _beam(lay, kind, look, c, p0, p1, n, thick, deep, P):
+    """A rectangular bar from 3D p0 to p1: `thick` across the horizontal n, `deep` in the plane of the gate."""
+    ax = (p1 - p0) / max(np.linalg.norm(p1 - p0), 1e-9)
+    e1 = np.array([n[0], n[1], 0.0])
+    e2 = np.cross(ax, e1)
+    e2 /= max(np.linalg.norm(e2), 1e-9)
+    off = [e1 * thick / 2 + e2 * deep / 2, -e1 * thick / 2 + e2 * deep / 2, -e1 * thick / 2 - e2 * deep / 2,
+           e1 * thick / 2 - e2 * deep / 2]
+    for j in range(4):
+        o0, o1 = off[j], off[(j + 1) % 4]
+        lay.look(kind, look, c[0], c[1], [P(*(p0 + o0)), P(*(p0 + o1)), P(*(p1 + o1)), P(*(p1 + o0))], o0 + o1, corners=False)
+
+def grit_bin(lay, x, y, z, t, f, P):
+    """Yellow highway grit bin with a sloping lid."""
+    hd = _hd(t)
+    _abox(lay, KIND, "banner_yellow", x, y, z - 0.1, P, 0.9, 0.6, 0.75, hd)
+    _abox(lay, KIND, "banner_yellow", x, y, z + 0.65, P, 0.95, 0.65, 0.1, hd)
+
+
+def bollard(lay, x, y, z, t, f, P, look="trim_black"):
+    _octo(lay, look, x, y, z - 0.1, z + 0.95, 0.09, 0.08, P=P, sides=6)
+    _octo(lay, "frame_white", x, y, z + 0.75, z + 0.82, 0.095, P=P, sides=6, top=False)
+
+
+def bench(lay, x, y, z, t, f, P):
+    """Roadside bench facing the road: timber seat and back on two metal ends."""
+    hd = _hd(t)
+    c = np.array([x, y])
+    for s in (-1, 1):
+        q = c + t * s * 0.8
+        _abox(lay, KIND, "trim_black", q[0], q[1], z - 0.1, P, 0.06, 0.5, 0.55, hd)
+    q = c + f * 0.05
+    _abox(lay, KIND, "pole_wood", q[0], q[1], z + 0.42, P, 1.8, 0.42, 0.05, hd)
+    q = c - f * 0.2
+    _abox(lay, KIND, "pole_wood", q[0], q[1], z + 0.6, P, 1.8, 0.05, 0.4, hd)
+
+
+def litter_bin(lay, x, y, z, t, f, P, look="metal_green"):
+    _octo(lay, look, x, y, z - 0.1, z + 0.95, 0.26, 0.24, P=P, sides=8)
+    _octo(lay, "trim_black", x, y, z + 0.95, z + 1.02, 0.27, 0.2, P=P, sides=8)
+
+
+def bus_stop_flag(lay, x, y, z, t, f, P, bench_=False, bin_=False):
+    """Bus stop: grey pole with a double-sided flag across the pavement and a timetable case.
+    Flag colours ESTIMATED (white flag, red panel); no operator logo is drawn."""
+    _octo(lay, "steel_grey", x, y, z - 0.2, z + 2.9, 0.045, P=P, sides=6)
+    c = np.array([x, y])
+    u = np.array([-f[1], f[0]])                         # flag stands across the pavement, faces along the road
+    q = c + f * 0.25
+    _abox(lay, KIND, "score_white", q[0], q[1], z + 2.25, P, 0.5, 0.03, 0.55, _hd(f))
+    _abox(lay, KIND, "sign_red", q[0], q[1], z + 2.6, P, 0.52, 0.035, 0.16, _hd(f))
+    _abox(lay, KIND, "trim_black", x, y, z + 1.2, P, 0.32, 0.08, 0.45, _hd(t))
+    if bench_:
+        b = c - f * 1.0 + t * 1.5
+        bench(lay, b[0], b[1], z, t, f, P)
+    if bin_:
+        b = c - t * 1.2 - f * 0.3
+        litter_bin(lay, b[0], b[1], z, t, f, P)
+
+
+def gate_pillars(lay, c, u, z, P, gap, look="render_white", cap="sill_stone", h=1.15, kind="Walls"):
+    """Pair of square pillars with caps either side of a driveway or garden gate."""
+    u = np.asarray(u, float)
+    hd = _hd(u)
+    for s in (-1, 1):
+        q = c + u * s * (gap / 2 + 0.22)
+        _abox(lay, kind, look, q[0], q[1], z - 0.2, P, 0.44, 0.44, h + 0.2, hd)
+        _abox(lay, kind, cap, q[0], q[1], z + h, P, 0.52, 0.52, 0.08, hd)
+
+
+def garden_gate(lay, c, u, z, P, w=1.0, look="trim_black", kind="Furniture"):
+    u = np.asarray(u, float)
+    n = np.array([-u[1], u[0]])
+    a = c - u * w / 2
+    for nn in (n, -n):
+        lay.look(kind, look, c[0], c[1], [P(*a, z + 0.1), P(*(a + u * w), z + 0.1), P(*(a + u * w), z + 1.0),
+                                          P(*a, z + 1.0)], np.array([*nn, 0.0]), corners=False)
+
+
+def tv_tower(lay, x, y, z, t, f, P, h=6.0, kind="Spectators"):
+    """Race-week TV camera tower: scaffold legs and braces, a boarded platform with a rail, a camera
+    under a small canopy facing the road."""
+    c = np.array([x, y])
+    hd = _hd(t)
+    s = 1.25
+    for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+        q = c + t * a * s + f * b * s
+        _abox(lay, kind, "steel_grey", q[0], q[1], z - 0.2, P, 0.06, 0.06, h + 1.3, hd)
+    for zz in np.arange(z + 1.5, z + h, 1.5):
+        for u in (t, f):
+            for b in (-1, 1):
+                v = np.array([-u[1], u[0]])
+                q = c + v * b * s
+                lay.look(kind, "steel_grey", x, y, [P(*(q - u * s), zz), P(*(q + u * s), zz), P(*(q + u * s), zz + 0.06),
+                                                     P(*(q - u * s), zz + 0.06)], np.array([*v * b, 0.0]), corners=False)
+    _abox(lay, kind, "pole_wood", x, y, z + h, P, 2 * s + 0.3, 2 * s + 0.3, 0.12, hd)
+    for b in (-1, 1):                                   # side rails
+        q = c + t * b * (s + 0.1)
+        lay.look(kind, "steel_grey", x, y, [P(*(q - f * s), z + h + 1.0), P(*(q + f * s), z + h + 1.0),
+                                            P(*(q + f * s), z + h + 1.08), P(*(q - f * s), z + h + 1.08)],
+                 np.array([*t * b, 0.0]), corners=False)
+    q = c + f * 0.5
+    _abox(lay, kind, "trim_black", q[0], q[1], z + h + 0.12, P, 0.3, 0.3, 1.2, hd)
+    _abox(lay, kind, "trim_black", q[0] + f[0] * 0.3, q[1] + f[1] * 0.3, z + h + 1.3, P, 0.35, 0.6, 0.3, hd)
+    _abox(lay, kind, "steel_white", x, y, z + h + 2.2, P, 2 * s + 0.4, 2 * s + 0.4, 0.06, hd)
+    for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+        q = c + t * a * s + f * b * s
+        _abox(lay, kind, "steel_grey", q[0], q[1], z + h + 1.1, P, 0.05, 0.05, 1.1, hd)
+
+
+def gazebo(lay, x, y, z, t, f, P, look="steel_white", kind="Spectators"):
+    """3 x 3 m pop-up gazebo: four legs and a pyramid roof."""
+    c = np.array([x, y])
+    hd = _hd(t)
+    for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+        q = c + t * a * 1.45 + f * b * 1.45
+        _abox(lay, kind, "steel_grey", q[0], q[1], z - 0.1, P, 0.05, 0.05, 2.2, hd)
+    cs = [c + t * a * 1.5 + f * b * 1.5 for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    ap = P(x, y, z + 2.9)
+    for k in range(4):
+        a_, b_ = cs[k], cs[(k + 1) % 4]
+        nn = np.array([*((a_ + b_) / 2 - c), 0.8])
+        lay.look(kind, look, x, y, [P(*a_, z + 2.1), P(*b_, z + 2.1), ap], nn, corners=False)
+        lay.look(kind, look, x, y, [P(*b_, z + 2.1), P(*a_, z + 2.1), ap], -nn, corners=False)
+        lay.look(kind, look, x, y, [P(*a_, z + 1.85), P(*b_, z + 1.85), P(*b_, z + 2.1), P(*a_, z + 2.1)],
+                 np.array([*((a_ + b_) / 2 - c), 0.0]), corners=False)
+
+
+def petrol_station(lay, x, y, z, t, f, P, w=12.0, d=8.0, kind="Buildings", stripe="sign_green", h=4.8, pumps=True):
+    """Forecourt canopy on four columns over two pump islands: a white slab with a thin coloured stripe round its
+    fascia (no brand). Open underneath: the rider sees through it to the shop and the cars (Union Mills, 2023
+    onboard 112.6 s and photograph Geograph 5736047 of 2018: white canopy, red stripe; Parliament Square 778.8 s)."""
+    c = np.array([x, y])
+    hd = _hd(t)
+    for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+        q = c + t * a * (w / 2 - 1.2) + f * b * (d / 2 - 1.0)
+        _abox(lay, kind, "steel_white", q[0], q[1], z - 0.2, P, 0.35, 0.35, h + 0.2, hd, top=False)
+    _abox(lay, kind, "steel_white", x, y, z + h, P, w, d, 0.9, hd)
+    # the soffit: the box has no underside, and that is the face the rider sees
+    lay.look(kind, "steel_white", x, y, [P(*(c + t * a * w / 2 + f * b * d / 2), z + h) for a, b in ((-1, -1), (-1, 1), (1, 1), (1, -1))],
+             np.array([0, 0, -1.0]), corners=False)
+    if stripe:
+        for s in (f, -f, t, -t):
+            v = np.array([-s[1], s[0]])
+            L = w if abs(np.dot(s, t)) < 0.5 else d
+            D = d if abs(np.dot(s, t)) < 0.5 else w
+            q = c + s * (D / 2)
+            rect(lay, stripe, c, q - v * L / 2, q + v * L / 2, z + h + 0.12, z + h + 0.42, s, P, 0.02, kind)
+    if not pumps:
+        return
+    for b in (-1, 1):
+        q = c + f * b * (d / 2 - min(2.5, d * 0.3))
+        _abox(lay, kind, "concrete", q[0], q[1], z - 0.1, P, min(5.0, w * 0.45), 1.0, 0.25, hd)
+        for a in (-1, 1):
+            p = q + t * a * min(1.3, w * 0.12)
+            _abox(lay, kind, "steel_white", p[0], p[1], z + 0.15, P, 0.7, 0.45, 1.7, hd)
+            rect(lay, stripe or "sign_green", c, p + f * 0.23 - t * 0.33, p + f * 0.23 + t * 0.33, z + 1.35, z + 1.6, f, P, 0.01, kind)
+            rect(lay, "trim_black", c, p - f * 0.23 + t * 0.33, p - f * 0.23 - t * 0.33, z + 0.9, z + 1.3, -f, P, 0.01, kind)
+
+
+# ---------------------------------------------------------------------- v16r race barriers and lamp heads
+def _resample(d, z, every):
+    """The 2D line d (ground heights z) at even spacing close to `every`: points, heights, arc lengths, unit
+    tangents and left normals."""
+    d = np.asarray(d, float)
+    arc = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
+    n = max(1, int(round(arc[-1] / every)))
+    s = np.linspace(0.0, arc[-1], n + 1)
+    p = np.c_[np.interp(s, arc, d[:, 0]), np.interp(s, arc, d[:, 1])]
+    zz = np.interp(s, arc, np.asarray(z, float))
+    t = np.gradient(p, axis=0)
+    t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
+    return p, zz, s, t, np.c_[-t[:, 1], t[:, 0]]
+
+
+def _tube(lay, kind, look, p0, p1, r, P, sides=4, r1=None):
+    """A thin n-sided tube between two 3D points (lamp arms, fence rails)."""
+    p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
+    ax = p1 - p0
+    L = float(np.linalg.norm(ax))
+    if L < 1e-6:
+        return
+    ax /= L
+    e1 = np.cross(ax, [0.0, 0.0, 1.0])
+    if np.linalg.norm(e1) < 1e-6:
+        e1 = np.array([1.0, 0.0, 0.0])
+    e1 /= np.linalg.norm(e1)
+    e2 = np.cross(ax, e1)
+    r1 = r if r1 is None else r1
+    off = [np.cos(a) * e1 + np.sin(a) * e2 for a in np.pi / sides + np.arange(sides) * 2 * np.pi / sides]
+    for j in range(sides):
+        o0, o1 = off[j], off[(j + 1) % sides]
+        lay.look(kind, look, p0[0], p0[1], [P(*(p0 + o0 * r)), P(*(p0 + o1 * r)), P(*(p1 + o1 * r1)), P(*(p1 + o0 * r1))],
+                 o0 + o1, corners=False)
+
+
+def air_fence(lay, d, z, P, h, w, mat, kind="RaceDay", module_m=2.7, board=False):
+    """Inflated air fence / foam safety barrier (race day). Chris, v16q lap: "blue barriers look like very thin
+    pieces, often without an end or any depth"; the capture review found 2 to 3 m lumpy masses (the old log's
+    1.6 m plus the bulge) with open ends. Now: modules `module_m` long, a flat-footed padded section with a
+    rounded shoulder and top, squeezed in and a little lower at every join (the strap line), and a closed, rounded
+    end at both ends of a run. Height is held to 1.3 m (the TT's air fences and Recticel blocks stand about
+    1.2 m; film 2023 f_0258 Ballaspur, f_0308 Glen Helen). About 16 triangles a metre. `board`: printed cover,
+    u = metres along (each side reads from its own side), v = 0 at the foot to 1 at the top. Returns the length."""
+    h = min(float(h), 1.3)
+    d = np.asarray(d, float)
+    arc = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
+    total = float(arc[-1])
+    if total < 0.6:
+        return 0.0
+    nm = max(1, int(round(total / module_m)))
+    L = total / nm
+    pin = min(0.22, L / 4)
+    s = np.unique(np.concatenate([[k * L, k * L + pin, (k + 1) * L - pin] for k in range(nm)] + [[total]]))
+    p = np.c_[np.interp(s, arc, d[:, 0]), np.interp(s, arc, d[:, 1])]
+    zz = np.interp(s, arc, np.asarray(z, float))
+    t = np.gradient(p, axis=0)
+    t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
+    side = np.c_[-t[:, 1], t[:, 0]]
+    ph = (s / L) % 1.0
+    join = (np.minimum(ph, 1.0 - ph) * L) < 1e-6           # at a join between modules (and the two ends)
+    # half section, left side up to the crown: (share of w/2, share of h)
+    prof = [(1.0, -0.12 / h), (1.0, 0.68), (0.74, 0.94), (0.26, 1.0)]
+    prof = prof + [(-a, b) for a, b in prof[::-1]]
+    m = lay.mesh(kind, mat, *p[len(p) // 2])
+
+    def ring(j, squeeze=1.0, low=1.0):
+        return [P(*(p[j] + side[j] * (w / 2) * a * squeeze), zz[j] + h * b * (low if b > 0.5 else 1.0)) for a, b in prof]
+
+    rings = [ring(j, 0.86 if join[j] else 1.0, 0.95 if join[j] else 1.0) for j in range(len(p))]
+    for k in range(len(p) - 1):
+        for q in range(len(prof) - 1):
+            a0, b0 = prof[q]
+            a1, b1 = prof[q + 1]
+            left = a0 + a1 >= 0
+            if abs(b1 - b0) < 1e-9:                       # the crown
+                nn = np.array([0.0, 0.0, 1.0])
+            else:
+                nn = np.array([*(side[k] * (1.0 if left else -1.0)), 0.35 if min(b0, b1) > 0.6 else 0.0])
+            uv = None
+            if board:
+                A_, B_ = (total - s[k], total - s[k + 1]) if left else (s[k], s[k + 1])
+                v0, v1 = float(np.clip(b0, 0.0, 1.0)), float(np.clip(b1, 0.0, 1.0))
+                uv = [(A_, v0), (B_, v0), (B_, v1), (A_, v1)]
+            m.face([rings[k][q], rings[k + 1][q], rings[k + 1][q + 1], rings[k][q + 1]], nn, uv)
+    for j, sg in ((0, -1.0), (len(p) - 1, 1.0)):            # closed, rounded ends: a smaller ring 0.18 m out, then a cap
+        tt = np.array([*t[j], 0.0]) * sg
+        c2 = p[j] + t[j] * sg * 0.18
+        cap = [P(*(c2 + side[j] * (w / 2) * a * 0.6), zz[j] + h * (b * 0.86 if b > 0.5 else b)) for a, b in prof]
+        r0 = rings[j]
+        for q in range(len(prof) - 1):
+            mid = np.array([*(side[j] * np.sign(prof[q][0] + prof[q + 1][0])), 0.4]) + tt
+            m.face([r0[q], r0[q + 1], cap[q + 1], cap[q]], mid, [(0.0, 0.0)] * 4 if board else None)
+        cen = np.mean(cap, axis=0)
+        for q in range(len(prof) - 1):
+            m.face([cap[q], cap[q + 1], cen], tt, [(0.0, 0.0)] * 3 if board else None)
+    return total
+
+
+def sheeted_barrier(lay, d, z, P, h, depth, mat, kind="RaceDay", panel_m=3.0, posts=True, board=False):
+    """Plastic sheeting or a plain banner on a fence (film 2023: bright blue tarpaulin on the fence at Glen Helen,
+    f_0308; dark blue banner on the rail fence at Braddan, f_0077; film 2025: one-colour boards at the slow
+    corners). Drawn as a body `depth` thick (never a single sheet: Chris, v16q, "thin pieces without an end or
+    any depth"): both faces, a top, closed ends, the sheet sagging between the posts (the top dips 5 cm at
+    mid-panel and the faces belly out 3 cm), and a steel post standing 12 cm proud of the top at every panel
+    joint and at both ends. About 9 triangles a metre. Sizes ESTIMATED from the frames. `board`: a printed
+    hoarding (ad_NN): u = metres along, each face reading from its own side, v = 0 at the foot to 1 at the top."""
+    total = float(np.linalg.norm(np.diff(np.asarray(d, float), axis=0), axis=1).sum())
+    if total < 0.8:
+        return 0.0
+    n_pan = max(1, int(round(total / panel_m)))           # whole panels: a post at every second point
+    p, zz, s, t, side = _resample(d, z, total / (2 * n_pan))
+    m = lay.mesh(kind, mat, *p[len(p) // 2])
+    mid = (np.arange(len(p)) % 2) == 1
+    hw = depth / 2 + np.where(mid, 0.03, 0.0)
+    top = zz + h - np.where(mid, 0.05, 0.0)
+    Lf, Rf = p + side * hw[:, None], p - side * hw[:, None]
+    vb = -0.1 / h
+    for k in range(len(p) - 1):
+        nn = np.array([*side[k], 0.0])
+        uvl = uvr = uvt = None
+        if board:
+            A_, B_ = s[-1] - s[k], s[-1] - s[k + 1]
+            uvl = [(A_, vb), (B_, vb), (B_, 1.0), (A_, 1.0)]
+            uvr = [(s[k], vb), (s[k + 1], vb), (s[k + 1], 1.0), (s[k], 1.0)]
+            uvt = [(0.0, 0.0)] * 4
+        m.face([P(*Lf[k], zz[k] - 0.1), P(*Lf[k + 1], zz[k + 1] - 0.1), P(*Lf[k + 1], top[k + 1]), P(*Lf[k], top[k])], nn, uvl)
+        m.face([P(*Rf[k], zz[k] - 0.1), P(*Rf[k + 1], zz[k + 1] - 0.1), P(*Rf[k + 1], top[k + 1]), P(*Rf[k], top[k])], -nn, uvr)
+        m.face([P(*Lf[k], top[k]), P(*Lf[k + 1], top[k + 1]), P(*Rf[k + 1], top[k + 1]), P(*Rf[k], top[k])], np.array([0, 0, 1.0]), uvt)
+    for j, sg in ((0, -1.0), (len(p) - 1, 1.0)):
+        m.face([P(*Lf[j], zz[j] - 0.1), P(*Rf[j], zz[j] - 0.1), P(*Rf[j], top[j]), P(*Lf[j], top[j])], np.array([*t[j], 0.0]) * sg,
+               [(0.0, 0.0)] * 4 if board else None)
+    if posts:
+        for j in range(0, len(p), 2):
+            q = p[j] - side[j] * (depth / 2 + 0.03) if depth < 0.3 else p[j]
+            _octo(lay, "steel_grey", q[0], q[1], zz[j] - 0.1, zz[j] + h + 0.12, 0.03, P=P, kind=kind, sides=4)
+            if depth < 0.3:                               # a foot towards the back, as a banner frame stands
+                b = q - side[j] * 0.45
+                _tube(lay, kind, "steel_grey", [q[0], q[1], zz[j] + h * 0.7], [b[0], b[1], zz[j] + 0.02], 0.02, P, sides=3)
+    return float(s[-1])
+
+
+def block_barrier(lay, d, z, P, h=1.05, depth=0.55, kind="RaceDay", module_m=2.7):
+    """Red-and-white padded barrier (seen, film 2023: Union Mills f_0108, Ballagarey f_0141, Glen Vine f_0195,
+    Kirk Michael f_0480, Glen Duff f_0712): foam modules about 2.7 m long and 1 m high standing end to end at
+    the road edge, alternately red and white, square-sided with soft shoulders. Each module is its own closed
+    box 3 cm from the next, so every run has ends and depth. 16 triangles a module (6 a metre). Module size
+    ESTIMATED from the frames; colours from the atlas (no texture needed)."""
+    p, zz, s, t, side = _resample(d, z, module_m)
+    prof = [(1.0, -0.05 / h), (1.0, 0.82), (0.72, 1.0), (-0.72, 1.0), (-1.0, 0.82), (-1.0, -0.05 / h)]
+    n = 0
+    for k in range(len(p) - 1):
+        look = "sign_red" if k % 2 == 0 else "steel_white"
+        tk = (p[k + 1] - p[k]) / max(np.linalg.norm(p[k + 1] - p[k]), 1e-9)
+        sd = np.array([-tk[1], tk[0]])
+        a, b = p[k] + tk * 0.015, p[k + 1] - tk * 0.015
+        c = (a + b) / 2
+        ra = [P(*(a + sd * (depth / 2) * u), zz[k] + h * v) for u, v in prof]
+        rb = [P(*(b + sd * (depth / 2) * u), zz[k + 1] + h * v) for u, v in prof]
+        for q in range(len(prof) - 1):
+            u0, v0 = prof[q]
+            u1, v1 = prof[q + 1]
+            nn = np.array([0.0, 0.0, 1.0]) if abs(v1 - v0) < 1e-9 else np.array([*(sd * np.sign(u0 + u1)), 0.5 if min(v0, v1) > 0.5 else 0.0])
+            lay.look(kind, look, c[0], c[1], [ra[q], rb[q], rb[q + 1], ra[q + 1]], nn, corners=False)
+        for ring, sg in ((ra, -1.0), (rb, 1.0)):
+            tt = np.array([*(tk * sg), 0.0])
+            lay.look(kind, look, c[0], c[1], [ring[0], ring[1], ring[4], ring[5]], tt, corners=False)
+            lay.look(kind, look, c[0], c[1], [ring[1], ring[2], ring[3], ring[4]], tt, corners=False)
+        n += 1
+    return n
+
+
+def _lantern(lay, kind, c, f, z, P, L=0.72, wd=0.28, th=0.09, look="steel_grey", tilt=0.06):
+    """A flat LED street lantern: a wedge-shaped body along `f` from its spigot at c (2D), thicker at the
+    column end, with a pale light panel underneath (the old head had no underside, so it was a hole from the
+    road). 12 triangles."""
+    c = np.asarray(c, float)
+    v = np.array([-f[1], f[0]])
+    a, b = c, c + f * L
+    za, zb = z, z + L * tilt
+    hw0, hw1 = wd * 0.32, wd / 2
+    top = [P(*(a + v * hw0), za + th), P(*(b + v * hw1), zb + th * 0.55), P(*(b - v * hw1), zb + th * 0.55), P(*(a - v * hw0), za + th)]
+    bot = [P(*(a + v * hw0), za), P(*(b + v * hw1), zb), P(*(b - v * hw1), zb), P(*(a - v * hw0), za)]
+    lay.look(kind, look, c[0], c[1], top, np.array([0, 0, 1.0]), corners=False)
+    lay.look(kind, "sign_cream", c[0], c[1], bot, np.array([0, 0, -1.0]), corners=False)
+    for i0, i1, nrm in ((0, 1, v), (1, 2, f), (2, 3, -v), (3, 0, -f)):
+        lay.look(kind, look, c[0], c[1], [bot[i0], bot[i1], top[i1], top[i0]], np.array([*nrm, 0.0]), corners=False)
+
+
+def lamp_head(lay, x, y, z, t, f, P, style="column", kind="Poles", h=None):
+    """Street lamps as the films show them (Chris, v16q: "the top of lamp-posts look terrible": a flat bar on a
+    pole, no lantern). Seen: tall galvanised columns with a short raked arm and a flat LED lantern in Douglas and
+    the villages (film 2023 f_0077 Braddan, slow lap), black columns with a hanging lantern in Ramsey; the
+    concrete swan necks are ESTIMATED (older village columns). Heights and arm lengths ESTIMATED.
+        column    8 m tapered column, 1.1 m arm rising 12 degrees, flat LED lantern        ~56 triangles
+        column6   6 m column, lantern on a 0.3 m spigot at the top                         ~40
+        swan      6.5 m concrete column, swan neck over the road, lantern hanging level    ~64
+        heritage  5 m black column on a fluted base, crook arm, hexagonal lantern and cap  ~80"""
+    f = np.asarray(f, float)
+    c = np.array([x, y])
+    if style == "heritage":
+        _octo(lay, "trim_black", x, y, z - 0.2, z + 0.9, 0.16, 0.11, P=P, kind=kind, top=False)
+        _octo(lay, "trim_black", x, y, z + 0.9, z + 5.0, 0.075, 0.055, P=P, kind=kind, sides=6)
+        pts = [(0.0, 4.75), (0.25, 5.15), (0.5, 5.15), (0.6, 4.95)]                 # crook: up, over and down
+        for (a0, h0), (a1, h1) in zip(pts, pts[1:]):
+            _tube(lay, kind, "trim_black", [*(c + f * a0), z + h0], [*(c + f * a1), z + h1], 0.025, P)
+        q = c + f * 0.6
+        _octo(lay, "sign_cream", q[0], q[1], z + 4.42, z + 4.82, 0.11, 0.17, P=P, kind=kind, sides=6, top=False)   # glass
+        _octo(lay, "trim_black", q[0], q[1], z + 4.82, z + 4.97, 0.2, 0.04, P=P, kind=kind, sides=6)                # cap
+        _octo(lay, "trim_black", q[0], q[1], z + 4.36, z + 4.42, 0.07, 0.11, P=P, kind=kind, sides=6, top=False)
+        return
+    if style == "column6":
+        h = h or 6.0
+        _octo(lay, "steel_grey", x, y, z - 0.2, z + h, 0.085, 0.05, P=P, kind=kind, sides=6, top=False)
+        _tube(lay, kind, "steel_grey", [x, y, z + h - 0.02], [*(c + f * 0.3), z + h + 0.1], 0.03, P)
+        _lantern(lay, kind, c + f * 0.25, f, z + h + 0.06, P, L=0.62, wd=0.26)
+        return
+    if style == "swan":
+        h = h or 6.5
+        _octo(lay, "concrete", x, y, z - 0.2, z + h, 0.13, 0.08, P=P, kind=kind, sides=6, top=False)
+        pts = [(0.0, h), (0.15, h + 0.55), (0.55, h + 0.8), (1.0, h + 0.7), (1.25, h + 0.45)]
+        for (a0, h0), (a1, h1) in zip(pts, pts[1:]):
+            _tube(lay, kind, "concrete", [*(c + f * a0), z + h0], [*(c + f * a1), z + h1], 0.045, P)
+        _lantern(lay, kind, c + f * 1.05, f, z + h + 0.32, P, L=0.6, wd=0.26, th=0.12, tilt=0.0)
+        return
+    h = h or 8.0                                          # "column"
+    _octo(lay, "steel_grey", x, y, z - 0.2, z + h, 0.1, 0.055, P=P, kind=kind, sides=6, top=False)
+    _octo(lay, "steel_grey", x, y, z - 0.2, z + 1.1, 0.12, 0.12, P=P, kind=kind, sides=6, top=False)       # door section
+    arm = [(0.0, h - 0.05), (0.45, h + 0.16), (1.1, h + 0.3)]
+    for (a0, h0), (a1, h1) in zip(arm, arm[1:]):
+        _tube(lay, kind, "steel_grey", [*(c + f * a0), z + h0], [*(c + f * a1), z + h1], 0.035, P)
+    _lantern(lay, kind, c + f * 1.02, f, z + h + 0.26, P)
+
+
+def portaloo(lay, x, y, z, t, f, P, look="sign_blue", kind="Spectators"):
+    """Portable toilet cabin (seen at viewing spots in the 2023 and 2025 films; data/raceday_survey.csv): a
+    1.1 m square cabin 2.2 m high with a white roof cap, door to the road. 22 triangles. Size ESTIMATED."""
+    hd = _hd(t)
+    _abox(lay, kind, look, x, y, z - 0.1, P, 1.1, 1.1, 2.25, hd)
+    _abox(lay, kind, "steel_white", x, y, z + 2.15, P, 1.16, 1.16, 0.1, hd)
+
+
+def tyre_stack(lay, x, y, z, P, n=4, kind="RaceDay"):
+    """A stack of car tyres (seen: 2023 film, a few wall ends and gateways; data/raceday_survey.csv): one black
+    eight-sided drum 0.62 m across, 0.2 m a tyre. ESTIMATED size."""
+    _octo(lay, "trim_black", x, y, z - 0.05, z + 0.2 * n, 0.31, P=P, kind=kind, sides=8)

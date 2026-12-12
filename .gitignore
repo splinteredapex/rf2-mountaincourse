@@ -11,3 +11,10 @@ android-logger/app/build/
 android-logger/local.properties
 private/
 data/road_profile.csv
+work/
+
+# test bed launcher, built locally (windows/testbed_launcher.py)
+TestBed.exe
+
+# third-party tracks kept for reference only: never commit
+reference-files/

@@ -1,0 +1,1055 @@
+# Named course landmarks, in lap order. Read by pipeline/landmarks.py (see its docstring for the kinds).
+#
+# MEASURED for every building entry: footprint and position (OpenStreetMap via Overture buildings) or
+# position of a named point (Overture places). ESTIMATED: everything under `style:` and `tower:` (colours,
+# heights, roof, sign), set by hand from general knowledge of the place and the 2011 onboard film; check
+# against your own photos and correct here. Looks are cell names from pipeline/styles.py ATLAS.
+#
+# model: a detailed model from pipeline/landmark_models.py (inn, cottage, shelter, grandstand, station,
+# cairn) drawn on the measured footprint; model_opts are its ESTIMATED details (storeys, dormers, benches,
+# porch, trim). model_only: the model replaces the generic building entirely.
+#
+# station_ref values are stations as in data/roadside_reference.csv (the onboard film log).
+
+landmarks:
+  # ---- every bridge the map knows (runs first, so the film footbridges below only fill gaps)
+  - name: Bridges from the map
+    type: map_bridges
+    extra_m: 3.0
+    height_m: 1.0
+    named_places: ["Ballig", "Greeba Bridge (Isle of Man TT)", "Braddan Bridge", "Sulby Bridge (TT Course)", "Ballaugh Bridge (TT Course)",
+                   "Governor's Bridge (Isle of Man TT)"]
+    default_length_m: 18
+    # Quarterbridge, 1,965 m: the map has a footway on a bridge crossing the course here (the footway of the Quarter
+    # Bridge over the Glass, beside the carriageway). The 2023 onboard (56.1-57.9 s) and the 2025 onboard show no bridge
+    # over the road anywhere at the junction, so none is built.
+    no_footbridge_at: [1965]
+    # bridges a film shows without the default stone parapet (accuracy pass, 12 Dec)
+    styles:
+      # Ballaugh Bridge, 2023 onboard 564.0-564.8 s: white-painted iron railings on a low white wall on both sides of
+      # the hump, black-and-white kerb at its foot; no stone parapet, no boards on the railings. SEEN: railings,
+      # colour, both sides. ESTIMATED: wall 0.5 m, rails 0.7 m, run 22 m.
+      - {station_ref: 27496, within_m: 40, look: render_white, height_m: 0.5, width_m: 0.35, piers: false,
+         railings: steel_white, railings_h_m: 0.7, extra_m: 4.0, adverts: false}
+      # sector 2 (accuracy pass, 12 Dec), 2023 onboard, SEEN: white-painted parapets, no boards on them
+      - {station_ref: 12989, within_m: 40, look: render_white, adverts: false}    # Ballig Bridge (268.4-269.5 s)
+      - {station_ref: 13083, within_m: 40, look: render_white, adverts: false}    # Ballig, the long white parapet wall on the right (269.1 s)
+      - {station_ref: 20887, within_m: 40, look: render_white, adverts: false}    # Barregarrow Bottom, about 0.9 m (434.9-435.5 s)
+    # footbridges whose shape a film shows (details pass, 12 Dec). 59,155 m, between Signpost Corner and Bedstead: the
+    # permanent green bridge, 2023 onboard 1219.0-1219.4 s: a deck rising in a shallow camber between open lattice sides on
+    # splayed lattice trestles, ramps down along the road, no banner (also Geograph 3936898; iomtoday 23 May 2024). SEEN:
+    # the camber, blue-green paint, open lattice sides, trestles, a ramp on each bank. ESTIMATED: rise 0.7 m, clearance
+    # 5.3 m, truss 1.9 m, ramp lengths.
+    # (The other green bridge, Lezayre Road at 37,576 m, is a flat lattice span: 2023 onboard 759.3 s; unchanged.)
+    footbridges:
+      - {station_ref: 59155, within_m: 80, form: arch, look: copper_green, rise_m: 0.7, clearance_m: 5.3}
+    measured: road bridges (OpenStreetMap bridge segments on the course) and footbridges over it; Greeba Bridge from its named point
+    estimated: parapet height 1.0 m and stone; footbridge structure
+
+  # ---- Douglas: start to Quarterbridge
+  # 12 Dec (Chris, local): "the building on the left of the junction at Bray Hill is St Ninian's High School, not a grandstand."
+  # The estimated "Noble's Park grandstand" (a blue covered stand at 400 m left, placed from a web page) is removed: neither film
+  # shows a stand there (2023 onboard 21.7-22.0 s: a spectator area and barrels at the crossroads; the scaffold stands the films
+  # do show stand behind the wall at 36-116 m left, by the Grandstand, and come from the survey).
+  - name: St Ninian's High School (left, St Ninian's crossroads)
+    station_ref: [465, 485]
+    side: L
+    within_m: 60
+    area_m2: [6000, 6300]
+    model: inn
+    model_opts: {storeys: 3, bays: 15, benches: 0, chimneys: 0, porch: false, door_at: 0.12, door_look: sign_blue, window_style: casement_white, window_pitch_m: 3.4,
+                 frame: frame_white, trim: sill_stone, plinth: brick_buff, front_bearing_deg: 315,
+                 bands: [{z: 3.4, h: 0.2, look: sill_stone, front_only: true}, {z: 6.8, h: 0.2, look: sill_stone, front_only: true}],
+                 cornice: {h: 0.3, proj: 0.1, parapet: 0.5, look: sill_stone}}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: brick_buff, roof: slate_dark, roof_shape: flat, storeys: 3, storey_h: 3.4}
+    measured: footprint 6,142 m2, front 61 m along the left of the road from 457 to 518 m, 4 m behind the road edge (map, "St Ninians High School" point on it); seen in the 2023 onboard (21.2-23.6 s) a long brick school on the left straight after the crossroads lights, a gabled centrepiece with the name on the range facing the junction, then a three-storey grey-tan brick block with big blue-framed windows in regular bays behind blue railings on stone piers, then a cream flat-roofed two-storey block; seen in the 2025 onboard (25.4-26.3 s) the same three-storey brick front with long window bands
+    estimated: one block of three storeys over the whole mapped footprint (the cream two-storey end block and the gabled range are not split off); storey height 3.4 m; white frames (the film's are blue); bay count
+
+  - name: Bray Hill footbridge
+    type: footbridge
+    station_ref: 430
+    measured: a temporary steel footbridge over Bray Hill between St Ninian's High School and the fuel station in race weeks (iomtoday 944426 via review-v15 4.1 item 2); seen in the 2023 onboard (21.8-22.1 s) straight after the crossroads lights, its stair tower on the left at the school's corner, a blue and white banner on the span (survey row 427 m)
+    estimated: structure, height 5.5 m (12 Dec, moved from 500 m to the film's 430 m)
+
+  - name: Grandstand
+    building: Grandstand
+    model: grandstand
+    model_only: true
+    # v16r, from the 2023 onboard at 1266.0-1267.6 s (work/video_2023): the stand is OPEN (no canopy), pale seats over a
+    # red-brick building with a white sponsor band, flags along the back; the tower is a brick shaft with three glazed
+    # floors, dark bands and a lattice mast, standing at the front with the longer part of the stand after it.
+    # 12 Dec, refined from dated photographs and the map footprint (docs/model-makeovers.md "Grandstand, pit lane and
+    # pit wall"): the stand is one raked tier of about ten bench rows on a single-storey brick building 8.3 m deep (map
+    # footprint 112.7 x 8.3 m), so it is lower and shallower than v16r had it (12 rows, 12.5 m, 9.5 m high); the tower
+    # stands where the footprint steps out at the back, 56 % along from the end reached first (it was put at 30 %),
+    # with its control floors forward over the apron on columns and a canted front.
+    model_opts: {height_m: 8.3, tiers: 10, seating_depth_m: 8.3, front_wall_m: 3.4, wall: brick_red, band: steel_white,
+                 riser: concrete, tread: concrete, seat: sill_stone, crowd_fill: 0.45,
+                 tower: {w: 7.7, h: 17.5, look: brick_red, band: trim_black, floor_h: 2.9, glazed_floors: 3, band_h: 1.05,
+                         glazing: casement_white, forward_m: 2.5, chamfer_m: 2.3, overhang_m: 0.35, mast_m: 7.0}}
+    style: {kind: church, roof_shape: flat, wall: brick_red, roof: flat_grey, windows: false, door: false, chimneys: 0}
+    measured: footprint 112.7 x 8.3 m with a 7.7 x 6.6 m step at the back 45-53 m from the south-west end, where the tower stands (map); seen in photographs of 19 Dec 2020, 6 Oct 2023 and 6 Oct 2025 (Wikimedia Commons / Geograph) an unroofed single raked tier of bench rows on a single-storey red-brick base, a row of white flagpoles along the back, the brick tower with a canted front on concrete columns over the pit-lane side, flat roof with rails, lattice mast behind; seen in the 2023 onboard (1266.0-1267.6 s) open terraced seating with no roof, red-brick base with a white band of boards, white rails, flags on poles along the back, brick tower with three glazed floors and a mast; 1986 brick grandstand with a race control tower (published history)
+    estimated: heights (stand 8.3 m to the top rail's foot, tower 17.5 m plus a 7 m mast), the tower's width 7.7 m (the footprint's rear step) and its 2.5 m overhang, door and window rhythm of the brick front, seat colour (pale grey), crowd fill
+
+  - name: Timekeepers' box
+    type: cabin
+    station_ref: 60640               # built about 36 m after the timing line, as the 2025 film's black two-storey cabin at +40 m R (review-v16d)
+    side: R
+    beyond_edge_m: 4.0
+    w: 7.0
+    d: 3.2
+    floors: 2
+    look: trim_black
+    measured: two-storey black box with window bands on the right, behind the wall, about 40 m after the start line (road-car film; 2025 onboard 0:14.5, black timber-clad cabin)
+    estimated: size, exact station (+-20 m)
+
+  - name: Start straight tower (sponsor front)
+    type: cabin
+    station_ref: 60782
+    side: R
+    beyond_edge_m: 6.0
+    w: 7.0
+    d: 3.0
+    floors: 3
+    look: sign_blue
+    roof_look: trim_black
+    measured: a second tall structure on the right 130-150 m after the start, dark blue with a large sponsor front, about 8 m high, the back of another screen or a tower (seen, docs/film-2025-harrison.md 2a, 0:17.5, medium confidence)
+    estimated: station (film metres from the launch, about 140 m after the timing line), size, plain blue face (no sponsor art)
+
+  - name: St Ninian's Church (top of Bray Hill)
+    place: St Ninians Church
+    style: {kind: church, roof_shape: gabled, pitch_deg: 50, wall: stone_warm, roof: slate_dark, chimneys: 0,
+            tower: {height: 22, size: 5.5, at: road}}
+    measured: footprint and position (map)
+    estimated: tower height and size, stone colour
+
+  - name: St Andrew's Church, Bray Hill
+    building: Saint Andrews
+    style: {kind: church, wall: stone_manx, roof: slate_dark, chimneys: 0, tower: {height: 16, size: 4.0, at: road, spire: 14}}
+    measured: footprint (map)
+    estimated: tower and spire
+
+  # 12 Dec, from dated photographs and the 2023 onboard (docs/model-makeovers.md "Quarterbridge"). The rider coming down
+  # Quarterbridge Road faces the pub's EAST END across the junction (film 55.4-56.3 s): a blank buff wall two storeys
+  # high under the hipped end of the slate roof, two rows of dark lettering on it, a rendered stack behind, a low
+  # flat-roofed block and a fenced terrace at its foot. The long north front, passed on the left after the turn, has
+  # the flat-roofed bar front with a dark canopy, three sashes above, the name in black capitals, and at its west end
+  # the two-storey canted bay under its own slate roof, with a window on every face (photographs 2018, 2020). Up to
+  # v16r the bay stood at the east end, in the rider's face, and every wall had windows.
+  - name: Quarterbridge pub
+    building: The Quarterbridge
+    model: inn
+    model_opts: {storeys: 2, storey_h: 3.1, benches: 0, porch: false, door: false, plinth: sign_blue, trim: sign_blue, frame: frame_white, chimneys: 1,
+                 chimney_look: chimney_render, window_pitch_m: 2.6, sill_look: sign_blue,
+                 front_bearing_deg: 340, blank_bearing_deg: [62],
+                 bands: [{z: 2.95, h: 0.22, look: sign_blue}],
+                 bar_front: {along: [-0.55, 0.95], depth: 2.3, h: 2.9, fascia: trim_black, window: casement_white, plinth: sign_blue},
+                 turret: {at: 1.48, out: -0.3, r: 3.2, h: 7.3, roof_h: 2.2, roof: slate_grey},
+                 wall_texts: [{text: "THE QUARTERBRIDGE", at: front, along: 0.3, z: 3.32, h: 0.3, ink: trim_black},
+                              {rows: ["FINE ALES"], bearing_deg: 62, along: 0.5, z: 3.3, h: 0.5, ink: trim_black}]}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_cream, roof: slate_grey, roof_shape: hipped, pitch_deg: 30, storeys: 2, storey_h: 3.1}
+    measured: footprint (map); seen in the 2023 onboard (55.4-56.3 s) the east end facing the approach is a blank buff wall under a hipped slate roof with two rows of dark lettering, a rendered stack behind it, spectators on a fenced terrace at its foot; seen in photographs of 31 Mar 2018 (Geograph 5734331) and 29 Jun 2020 (CAMRA) cream-yellow render with navy plinth, band, sills and gutters, hipped slate roof, three first-floor sashes over a flat-roofed bar front with a dark canopy, a two-storey canted bay at the west end with a window on each face and its own hipped slate roof, THE QUARTERBRIDGE in black capitals on the front; pink-cream with red bands in 2010-11 (Geograph 1883807, 2389987); closed 30 Jun 2020, future uncertain (CAMRA, 3 Jul 2023); Chris's landmark photo set (8 Dec 2026)
+    estimated: heights; the bar front's reach along the front (30-86 %) and depth 2.2 m; the bay's size and that it stands at the far end of the front as built (check in the game); the lettering on the east wall is the film's second row only, in our block letters (the brewery's name above it is not drawn); present state of the closed pub (nothing dated after June 2020 found; the 2023 film shows it still painted cream)
+
+  # 12 Dec: the two other buildings a regular looks for at the junction.
+  - name: Quarterbridge, white flat-roofed cafe building (left, before the junction)
+    station_ref: [1895, 1925]
+    side: L
+    within_m: 22
+    style: {kind: detached, wall: render_white, roof: flat_grey, roof_shape: flat, storeys: 2, storey_h: 2.7, chimneys: 0, window_style: modern_dark}
+    measured: footprint 174 m2, 14 m from the centre line (map); seen in the 2023 onboard (53.2 s) a white flat-roofed building hard on the left of Quarterbridge Road with a roller shutter and a name board, spectators on its upper terrace; seen in photographs of 15 Aug and 5 Oct 2023 (Geograph 7602770, 8183816) white, flat roofs in two stepped tiers, an outside stair with black tube railings, the ground floor recessed on square piers; a 1930s prefabricated concrete roadside cafe (Wikipedia)
+    estimated: height (two storeys of 2.7 m); the stepped tiers, stair and terrace are not modelled
+
+  - name: Quarterbridge, white lodge on the exit (left)
+    station_ref: [2015, 2035]
+    side: L
+    within_m: 22
+    style: {kind: cottage, wall: render_white, roof: slate_grey, roof_shape: hipped, pitch_deg: 32, storeys: 1, chimneys: 1}
+    measured: footprint 105 m2 (map); seen in the 2023 onboard (59.1-60.1 s) a low white single-storey lodge with a hipped slate roof on the left after the turn, behind boards and a hedge; seen in a photograph of 4 Apr 2013 (Geograph 3408164) white, hipped slate roof, one central white stack, low stone wall and hedge
+    estimated: height; that it is the 1873 railway gatehouse Wikipedia mentions
+
+  - name: Braddan Bridge House (Joey Dunlop Foundation), outside of the left-hander
+    building: Joey Dunlop Foundation
+    model: cottage
+    model_opts: {storeys: 2, front_bearing_deg: 173, benches: 0, porch: false, chimneys: 0, dormers: 2, frame: frame_white, trim: brick_red, plinth: brick_red,
+                 window_style: casement_white, window_pitch_m: 3.0, window_h: 1.5, sill_look: sill_stone,
+                 bands: [{z: 2.85, h: 0.3, look: trim_black}]}
+    style: {windows: false, door: false, kind: detached, wall: brick_red, roof: slate_grey, roof_shape: gabled, pitch_deg: 42, storeys: 2, chimneys: 0}
+    measured: footprint 171 m2, 31 m from the centre line (map); seen in the 2023 onboard (76.2-76.9 s) a red-brick two-storey house with two big front gables straight ahead on the outside of the left-hander onto the bridge; seen in a photograph of 15 Aug 2023 (Geograph 7602773) red brick, slate roof, two front gables with paired pointed windows, two small dormers between, a first-floor balcony
+    estimated: heights, window spacing; the two front gables are drawn as dormers on one gabled roof, the balcony as a dark band (its lettering is not drawn)
+
+  - name: Old Kirk Braddan
+    building: Old Kirk Braddan
+    style: {kind: church, wall: stone_manx, roof: slate_grey, chimneys: 0, tower: {height: 13, size: 3.0, at: west}}
+    measured: footprint 26 x 8.5 m, 66 m left of the course behind trees (map); seen in photographs of 24 Oct 2023 (Geograph 7638812, 7638813) and 2005 (24358) grey rubble stone, a single low range under a slate roof, round-headed windows, a slim square west tower with an open arched bell stage and four corner pinnacles, a churchyard packed with upright headstones behind an ivy-covered wall; never whitewashed (Manx Notebook); built 1773
+    estimated: tower 13 m and 3 m square (photographs give no size); pinnacles and the open bell stage are not modelled; it was drawn white up to v16r
+
+  - name: Kirk Braddan (new church)
+    building: Kirk Braddan
+    model: church
+    model_only: true
+    # v16r, 2023 onboard 80.4-82.7 s: dark grey stone church on the left after the bridge, tall square tower, steep slate
+    # nave roof, lower aisle, lancets, a polygonal apse; spectators in the churchyard behind the wall.
+    # 12 Dec, from photographs and the film at full size (81.3-82.5 s): the APSE is the end towards the road (north-east)
+    # and the tower stands against the chancel beside it, on the side the rider approaches from, so tower and apse
+    # are passed together; the nave runs away from the road behind them. The tower has a flat top behind a plain
+    # parapet (the timber spire blew down in 1884 and 1886 and was not replaced). Up to v16r the tower stood at the far
+    # (south-west) end of the nave with a pyramid cap and the road end was a plain gable.
+    model_opts: {wall: stone_manx, roof: slate_dark, nave_wall_m: 9.5, aisle_wall_m: 4.5, pitch_deg: 52, apse_m: 4.5, all_sides: true,
+                 apse_bearing_deg: 48,
+                 tower: {size: 6.0, height: 24, cap_m: 0, beside_apse: true, side_bearing_deg: 138, from_apse_m: 0.5}}
+    style: {kind: church, wall: stone_manx, roof: slate_dark, chimneys: 0}
+    measured: footprint 28 x 18 m, long axis 48 deg, the north-east end 28 m from the centre line (map); seen in the 2023 onboard (80.4-82.7 s) tall square grey stone tower with a flat top standing beside the polygonal apse at the road end, tall gable and steep slate roof behind, a copper beech between church and road, spectators on a banked churchyard; seen in photographs of 1 Aug 2011 (Geograph 2539787) and 24 Oct 2023 (7638761) dark grey-brown rubble with pale stone dressings, apse with tall paired lancets between buttresses, tower of four stages with paired louvred belfry lancets and a plain parapet, lean-to aisles; J. L. Pearson, consecrated 1876, tower on the south side of the chancel, spire lost 1884 and 1886 (Archiseek, Manx Notebook)
+    estimated: tower 24 m and 6 m square, nave and aisle wall heights, window spacing; the roundels over the belfry lancets, the north transept and the lych gate are not modelled
+
+  - name: Kirk Braddan, churchyard kept open
+    type: clear
+    station_ref: [2722, 2800]
+    side: L
+    from_edge_m: 1.0
+    to_edge_m: 27
+    measured: seen in the 2023 onboard (80.4-82.7 s), the church stands clear behind its wall with spectators on chairs in the churchyard; one copper beech beside it, no wood in front of it
+    estimated: extent; the copper beech is not planted
+
+  # ---- Union Mills (12 Dec, from photographs and the 2023 onboard at 107.0-113.3 s; docs/model-makeovers.md)
+  - name: Railway Inn, Union Mills
+    building: Railway Inn
+    model: inn
+    model_opts: {storeys: 2, bays: 3, benches: 2, porch: false, plinth: trim_black, trim: render_cream, frame: frame_white, window_style: sash_white,
+                 chimneys: 2, chimney_look: chimney_stone, door_look: door,
+                 bands: [{z: 2.6, h: 0.5, look: trim_black, front_only: true}],
+                 wall_text: {text: "RAILWAY INN", at: front, along: 0.5, z: 2.7, h: 0.3, ink: sign_cream}}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_cream, roof: slate_grey, roof_shape: gabled, pitch_deg: 35, storeys: 2}
+    measured: footprint 142 m2, front 10.4 m facing the road, on the left (map); seen in the 2023 onboard (107.5-108.0 s) a pale cream two-storey building on the left on the inside of the bend, slate roof, dark stack, red-and-white barriers before it; seen in photographs of 21 Apr 2009 (Wikimedia Commons) and 2020-21 (CAMRA) two storeys, three bays, cream render on a dark plinth, slate gabled roof, a dark rendered stack with two pots on each gable, sashes above, a black fascia the full width between the floors with RAILWAY INN in cream capitals, open tarmac forecourt; open (CAMRA survey 24 Jan 2026)
+    estimated: heights; the ground-floor three-light windows are drawn as sashes; the side deck and beer garden are not modelled
+
+  - name: The Sim Centre, Union Mills
+    place: The Sim Centre - Isle of Man
+    style: {kind: industrial, roof_shape: gabled, pitch_deg: 22, height_m: 6.0, wall: render_white, roof: metal_grey,
+            windows: false, chimneys: 0, brand: {slot: ad_02, sign_h_m: 1.4, height_m: 1.1, faces: [road, oncoming]}}
+    measured: footprint and position (map; the map's Sim Centre point lies inside it, at the industrial estate mouth on the
+      left of the course; Chris marked it on a map and a street photo)
+    estimated: height, roof pitch, wall and roof colours (to check against Mapillary or Chris); Sim Centre signs
+      (house slot ad_02) on the road wall and the wall facing oncoming cars
+
+  - name: Union Mills Methodist Church
+    building: Union Mills Methodist Church
+    style: {kind: church, wall: pebbledash_buff, roof: slate_grey, chimneys: 0}
+    measured: footprint 272 m2, 34 m right of the centre line behind the shop (map); seen in the 2023 onboard (111.0 s) a brown-buff roughcast building with red-brick corners and two gables on the right beyond the hoarding; seen in a photograph of 15 Aug 2023 (Geograph 7602876) grey-buff pebble-dash with red-brick quoins and window surrounds, slate roof, red bargeboards, two gabled ranges, round-arched windows, built 1930
+    estimated: heights; the brick dressings and round-arched windows are not modelled (it was dark Manx stone up to v16r)
+
+  - name: Union Mills shop and post office (right)
+    station_ref: [4200, 4212]
+    side: R
+    within_m: 20
+    area_m2: [170, 182]
+    style: {kind: shop, wall: render_white, roof: slate_grey, roof_shape: gabled, storeys: 2, chimneys: 2, sign_look: sign_red, shopfront: true}
+    measured: footprint 176 m2, 9 m from the centre line (map); seen in the 2023 onboard (111.4-111.8 s) a white two-storey shop on the right with a red fascia, white stacks, a red telephone kiosk at its far end; seen in photographs of 31 Mar 2018 (Geograph 5736039, 5736042) cream-white roughcast, two storeys, five first-floor windows, slate roof, two rendered stacks, a red fascia over the door, a flat-roofed block to one side, red kiosk and pillar box
+    estimated: heights; plain red fascia with strokes for lettering (no brand); the flat-roofed block is not split from the footprint
+
+  - name: Union Mills Memorial Hall (right)
+    station_ref: [4262, 4280]
+    side: R
+    within_m: 26
+    area_m2: [180, 200]
+    model: cottage
+    model_opts: {storeys: 1, chimneys: 2, pots: 2, porch: true, porch_look: render_black_white, porch_rise: 1.3, benches: 0, frame: trim_black, trim: render_white,
+                 plinth: render_white, window_style: sash_black, window_pitch_m: 2.8}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_white, roof: tile_red, roof_shape: hipped, pitch_deg: 38, storeys: 1, storey_h: 3.0}
+    measured: footprint 189 m2 (map; the map's "Memorial Hall, Union Mills" point lies beside it); seen in the 2023 onboard (112.6-112.9 s) a low white hall with a red tiled roof and a black-and-white timbered gable on the right opposite the filling station, people on the wall in front; seen in a photograph of 15 Aug 2023 (Geograph 7602877) single storey, white roughcast, red clay tile hipped roof, half-timbered gabled porch, white stacks with red pots, dark window frames, lawn with a flagpole, a rubble wall topped by a hedge; built 1903 (photograph caption)
+    estimated: that the hall is this footprint and not the 220 m2 one 27 m before it; heights; flagpole not modelled
+
+  - name: Union Mills, former church with a spire (right, after the hall)
+    station_ref: [4284, 4298]
+    side: R
+    within_m: 26
+    area_m2: [80, 130]
+    style: {kind: church, wall: stone_manx, roof: slate_grey, chimneys: 0, tower: {height: 10, size: 3.0, at: road, spire: 9}}
+    measured: footprint 103 m2, mapped as a church (map); seen in the 2023 onboard (112.2-112.9 s) a slim slated spire on a short tower above the roofs on the right beyond the hall, a monkey-puzzle beside it; seen in photographs of 31 Mar 2018 (Geograph 5736113) and 15 Aug 2023 (7602877) dark rubble with pale dressings, lancets, slate roof with rooflights, a short square tower with a clock face and a slim slated broach spire
+    estimated: tower 10 m and spire 9 m (18-20 m to the tip by eye), which end the tower stands at; whether it is the former Congregational chapel of 1863 (Manx Notebook) is not confirmed; clock and monkey-puzzle not modelled
+
+  # ---- Crosby (12 Dec, from photographs and the 2023 onboard; docs/model-makeovers.md). No church stands on the A1 in
+  # Crosby village itself; the church riders pass is the new Marown parish church, 900 m before the crossroads.
+  - name: Marown Parish Church (Crosby)
+    building: Saint Runius (Marown Parish Church)
+    style: {kind: church, wall: stone_warm, roof: slate_dark, pitch_deg: 50, chimneys: 0, bellcote: {at: last, h: 2.4, w: 1.4}}
+    measured: footprint 33 x 17 m, 6 m from the left road edge (map); seen in the 2023 onboard (152.6-153.1 s) on the LEFT at the roadside, brown rubble stone, steep slate roofs, a lower chancel with three lancets in its gable reached first, the taller nave after it, a stone bellcote with one opening on the far gable, a gabled porch near the far end, headstones before it and spectators along the churchyard wall; seen in a photograph of 10 Aug 2015 (Geograph 4619270) grey-brown rubble with pale dressings, lancets, bellcote on the west gable, no tower or spire; built 1859 (Wikipedia)
+    estimated: heights; the lower chancel and the porch are not split from the footprint. Up to v16r it had a 16 m tower with a 12 m spire, which the church does not have
+
+  - name: The Crosby
+    building: The Crosby
+    model: inn
+    model_opts: {storeys: 2, benches: 8, bench_out_m: 5.0, dormers: 1, trim: trim_black, frame: frame_white, plinth: render_white, porch: true,
+                 chimneys: 2, chimney_look: chimney_render, pots: 3, chimney_h: 1.6, window_style: casement_white, window_pitch_m: 3.2,
+                 front_gables: {at: [0.2, 0.66], w: 5.6, depth: 1.2, gable_look: render_black_white, pitch_deg: 45},
+                 wall_text: {text: "THE CROSBY", at: front, along: 0.43, z: 3.1, h: 0.34, ink: trim_black}}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_white, roof: slate_dark, roof_shape: hipped, pitch_deg: 24, storeys: 2}
+    measured: footprint 21.5 x 21.7 m, 14 m from the right road edge (map); seen in the 2023 onboard (166.0-166.4 s) white pub on the right behind a beer garden full of people, two gables with black timbering to the road, dark slate roofs, white stacks, a pale fence and banners along the road, a tall post sign; seen in photographs of 23 Jun 2020 (CAMRA) and 15 Aug 2023 (Geograph 7602970) white render unchanged 2020-2023, two storeys and attic, a two-storey gabled bay with a bay window, a second smaller gable, black bargeboards, a gabled entrance porch with THE CROSBY in black letters, steep dark slate roofs, three stacks (one tall red-brick stack on the west gable), lawn with picnic tables, grey timber palisade fence about 1.2 m; Chris's landmark photo set (8 Dec 2026)
+    estimated: the gables' places along the front (20 % and 66 %) and width, roof (one low hipped roof stands in for the rambling roofs), stacks all rendered
+
+  - name: The Crosby, post sign
+    type: board
+    station_ref: 7676
+    side: R
+    beyond_edge_m: 2.2
+    w: 1.3
+    h: 1.7
+    clear_m: 3.2
+    turn_deg: 0
+    look: sign_cream
+    ink: trim_black
+    post: trim_black
+    rows: ["THE", "CROSBY"]
+    measured: seen in the 2023 onboard (166.1 s), a cream pub sign board on a tall post at the roadside before the garden
+    estimated: station (+-10 m), size; plain lettering, no picture
+
+  - name: The Crosby, garden fence
+    type: wall
+    station_ref: [7682, 7722]
+    side: R
+    beyond_edge_m: 3.2
+    height_m: 1.1
+    width_m: 0.08
+    look: sign_cream
+    measured: seen in the 2023 onboard (166.1 s), a pale timber picket fence along the beer garden behind the banner barriers
+    estimated: stations, set-back 3.2 m; drawn as a solid pale panel
+
+  - name: The Crosby, beer garden kept open
+    type: clear
+    station_ref: [7680, 7724]
+    side: R
+    from_edge_m: 1.0
+    to_edge_m: 17
+    measured: seen in the 2023 onboard (166.1 s), an open lawn with tables and people between the road and the pub; no trees or vehicles
+    estimated: extent
+
+  - name: Halfway House
+    station_ref: [8280, 8300]
+    side: L
+    within_m: 30
+    model: inn
+    model_opts: {storeys: 2, benches: 0, porch: false, frame: sign_cream, trim: sign_cream, plinth: sign_cream, quoins: sign_cream,
+                 chimneys: 2, chimney_look: chimney_render, chimney_size: [0.9, 1.3], window_pitch_m: 2.6, window_style: sash_white,
+                 gable_sign: {at: departure, look: sign_cream, full: true, ink: trim_black, rows: ["HALF WAY HOUSE"]}}
+    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_salmon, roof: slate_grey, roof_shape: gabled, pitch_deg: 35, storeys: 2}
+    measured: position from geotagged photos (Mapillary, 2025-26) = the mapped building at 8.29 km on the LEFT going towards Greeba; photos (Chris's landmark photo set, 2026-12-08), the old Waggon & Horses, salmon-pink render, cream quoins and window surrounds, two storeys, end chimneys, HALF WAY HOUSE in black on the cream west gable
+    estimated: window count; the photos show salmon render, not red brick
+
+  - name: The Hawthorn (Greeba)
+    building: The Hawthorn
+    model: inn
+    model_opts: {benches: 3}
+    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, sign_look: sign_green}
+    measured: footprint (map)
+    estimated: colours
+
+  - name: Ballacraine Hotel
+    building: Ballacraine Inn
+    model: inn
+    # v16r, 2023 onboard 249.3-250.6 s (Chris's screenshot is from this film): the block on the outside of the
+    # right-hander, hard against the road, two tall storeys under a deep cornice with the low roof hidden
+    # behind it, three bays of tall white sashes and a central door facing the riders coming from Douglas, a plain
+    # wall along the road with one column of windows. It stood one storey high up to v16q.
+    # 12 Dec (Chris, local: "a light lilac colour on the external walls ... an iconic building"), checked against dated
+    # photographs (docs/model-makeovers.md "Ballacraine"): Wikimedia Commons / Geograph 7603610 (15 Aug 2023, walls plainly
+    # pale pink-lilac), 8167593 (5 Oct 2023, off-white with a lilac cast, grey-blue door), 6286992 (22 Sep 2019, lilac tint,
+    # black door), "Ballacraine Cornering" (30 May 2014, lilac-white). SEEN in those: smooth painted render with a plinth and
+    # a moulded cornice, a dark grey fascia band above it hiding a low hipped slate roof, two tall end stacks in the wall
+    # colour with dark caps and four or five terracotta pots, six-over-six white sashes with plain white sills, no porch,
+    # a door with a white surround and transom light, black iron railings in front of the two ground-floor front
+    # windows, a small dark plaque between the floors by the corner. The 2023 film has it near white in full sun
+    # (wall 222, 217, 222 at 250.0 s): the same paint, washed out.
+    # details pass 12 Dec: the corner between the three-bay front and the wall along the A3 is canted and carries the
+    # fourth bay (photograph Geograph 8167593 of 5 Oct 2023 counts four bays, the fourth on the cant). SEEN: the cant
+    # and its window column. ESTIMATED: the cant's width 2.6 m.
+    canted_corner: {where: approach_road, w_m: 2.6}
+    model_opts: {storeys: 2, front: approach, bays: 3, side_bays: 1, canted_corner: true, window_h: 1.9, window_w: 1.05, sill_m: 1.0, window_style: cottage_white,
+                 portico: false, porch: false, benches: 0, chimneys: 0, door_look: steel_grey, door_h: 2.3,
+                 plinth: render_lilac, trim: render_lilac, frame: frame_white, sill_look: frame_white,
+                 window_guards: trim_black, plaque: {z: 3.9, w: 0.7, h: 0.45, look: trim_black},
+                 end_stacks: {h: 2.6, size: [0.7, 1.7], pots: 4, look: render_lilac},
+                 cornice: {h: 0.55, proj: 0.22, parapet: 0.7, look: render_lilac, parapet_look: flashing_lead}}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_lilac, roof: slate_grey, roof_shape: hipped, pitch_deg: 10,
+            storeys: 2, storey_h: 3.6}
+    measured: footprint 12.7 x 12.4 m, 3.7 m from the centre line (map); seen in the 2023 onboard (249.3-250.6 s) pale render, two tall storeys, cornice and parapet band, three-bay front with tall sashes and a central door facing the approach, plain wall with one window column along the road; seen in dated photographs 2014-2023 (Wikimedia Commons / Geograph, listed in docs/model-makeovers.md) light lilac walls, grey fascia band, two end stacks with pots, six-over-six sashes, railings, plaque, door grey-blue in Oct 2023; Chris (12 Dec 2026) light lilac; former inn (closed 1984), now a private house (published)
+    estimated: the lilac's exact value (0.90, 0.85, 0.91; by eye from the Aug 2023 photograph and Chris's word), storey height 3.6 m (eaves 7.5 m, band to 8.2 m; the films and photographs show two storeys), window sizes, stack height 2.6 m and their place at mid-depth of the end walls, which wall of the footprint is the front (the one facing the approach)
+
+  - name: Ballacraine, white cottage before the corner (right)
+    station_ref: [12205, 12225]
+    side: R
+    within_m: 22
+    model: cottage
+    model_opts: {storeys: 2, chimneys: 1, porch: false, benches: 0, frame: sign_red, trim: render_white, plinth: render_white, window_style: sash_timber,
+                 window_h: 1.1, window_pitch_m: 3.4}
+    style: {windows: false, door: false, chimneys: 0, kind: cottage, wall: render_white, roof: slate_grey, roof_shape: gabled, pitch_deg: 35, storeys: 2, storey_h: 2.5}
+    measured: footprints (map); seen in the 2023 onboard (249.3 s) long white-rendered cottage on the right before the corner, slate roof, dark red window frames, a clipped hedge on a low red-painted wall in front, tarmac apron beside it
+    estimated: storey height, window spacing; the hedge and apron come from the film survey rows, not from here
+
+  - name: Ballacraine, stone house and outbuilding (left)
+    station_ref: [12250, 12260]
+    side: L
+    within_m: 20
+    style: {kind: detached, wall: stone_manx, roof: slate_grey, roof_shape: gabled, pitch_deg: 35, storeys: 2, chimneys: 2}
+    measured: footprints (map); seen in the 2023 onboard (249.3 s) grey stone two-storey house with stone chimneys on the left before the corner, spectators behind yellow barriers in front; (250.6 s) a low slate-roofed stone outbuilding and a dark stone wall with trellis after the hotel
+    estimated: heights; the outbuilding takes the same two storeys (it is lower in the film)
+
+  # 12 Dec (accuracy pass, sector 2): this entry stood at 14,450-14,550 m on the RIGHT, a kilometre early and on the wrong
+  # side. The 2023 onboard has the hotel at 326.6-327.4 s: a long cream two-storey front hard on the LEFT edge of the road
+  # at Glen Helen (map footprint 148 m2 at 15,474 m, left, touching the road), black plinth, white door and frames, the
+  # car park, phone box and yellow barriers opposite. Chris's photo set describes the same building.
+  - name: Glen Helen Hotel
+    station_ref: [15450, 15500]
+    side: L
+    within_m: 12
+    style: {kind: pub, wall: render_cream, roof: slate_grey, roof_shape: gabled, storeys: 2, chimneys: 2, sign_look: trim_black}
+    measured: footprint (map); seen in the 2023 onboard (326.6-327.4 s) long cream rendered two-storey front at the left road edge, black plinth, white door and window frames, slate roof; photos (Chris's landmark photo set, 2026-12-08)
+    estimated: window and door places, chimneys
+
+  - name: Black Dub, house and long low building (right)
+    station_ref: [14520, 14585]
+    side: R
+    within_m: 20
+    style: {kind: detached, wall: pebbledash_grey, roof: slate_grey, roof_shape: gabled, storeys: 1, windows: false, door: false, chimneys: 0}
+    measured: footprints (map); seen in the 2023 onboard (304.6-305.4 s) a long low grey rendered building with a blank wall to the road and a slate roof with rooflights, hard on the right edge after the spectator stand
+    estimated: the white two-storey house behind the stand (304.2 s) takes the same grey look here; heights
+
+  - name: Glen Helen approach spectator stand (right)
+    type: stand
+    station_ref: 14505
+    side: R
+    beyond_edge_m: 5.0
+    length_m: 30
+    depth_m: 5.0
+    rows: 5
+    frame: steel_grey
+    seat: steel_grey
+    back: trim_black
+    roof: none
+    measured: a race-week scaffold stand full of spectators on the right before the Black Dub buildings, sponsor boards along its front (seen in the 2023 onboard, 302.9-304.2 s; survey row 14,500-14,540 R "barrier fence in front of spectator grandstand")
+    estimated: station (+-30 m, the builder moves it clear of buildings), length, depth, rows
+
+  - name: Ballaugh approach, cream house at the road (right)
+    station_ref: [27305, 27335]
+    side: R
+    within_m: 8
+    style: {kind: detached, wall: render_cream, roof: slate_grey, roof_shape: gabled, storeys: 2}
+    measured: footprint (map, 205 m2, 1.8 m from the edge); seen in the 2023 onboard (558.5-558.9 s) a cream rendered two-storey house with a slate roof and a white garden wall on the right, 65 m further on than the survey first placed it (data/survey_station_fixes.csv)
+    estimated: that the film's house is this footprint rather than the smaller one 12.8 m back at 27,304; windows
+
+  - name: Sarah's Cottage
+    building: Sarah's Cottage
+    model: cottage
+    model_opts: {storeys: 1, chimneys: 2, pots: 1, plinth: trim_black, trim: render_white, frame: frame_white, window_style: cottage_white}
+    style: {windows: false, door: false, chimneys: 0, kind: cottage, wall: render_white, roof: slate_grey, storeys: 1.5}
+    measured: footprint (map); photos (Chris's landmark photo set, 2026-12-08), small white-painted cottage (not bare stone), slate roof, white end chimneys, low stone wall at the road; front garden used as a spectator area in race weeks
+    estimated: windows
+
+  - name: Barregarrow Chapel
+    building: Barregarrow Chapel
+    style: {kind: church, wall: render_white, roof: slate_grey, chimneys: 0}
+    measured: footprint (map)
+    estimated: colours
+
+  # ---- Kirk Michael (12 Dec, from photographs and the 2023 onboard at 480.4-486.2 s; docs/model-makeovers.md)
+  - name: The Mitre, Kirk Michael
+    building: The Mitre
+    model: inn
+    model_opts: {storeys: 2, bays: 7, benches: 4, bench_out_m: 2.0, dormers: 0, frame: frame_white, trim: render_white, chimneys: 2, chimney_look: chimney_render,
+                 pots: 2, plinth: pebbledash_grey, window_style: sash_white, porch: true, door_at: 0.6, door_look: sign_blue, front_bearing_deg: 285,
+                 wall_text: {text: "THE MITRE", at: front, along: 0.3, z: 2.75, h: 0.42, ink: trim_black}}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_white, roof: slate_grey, roof_shape: gabled, pitch_deg: 35, storeys: 2}
+    measured: footprint 30 x 13.5 m, front 24.4 m facing the road, 20 m from the centre line (map); seen in the 2023 onboard (481.3-481.7 s) long white two-storey pub on the right behind an open tarmac forecourt with parked motorbikes, white stacks, flags, a post sign at the kerb; seen in photographs of 5 Aug 2015 (Geograph 4614608), 12 Jun 2020 (Waymarking) and 29 Jun 2020 (CAMRA) smooth render, pale grey-green in 2015, pale warm grey with a darker grey plinth in 2020, two storeys, about seven window bays, grey slate gabled roof, white two-over-two sashes, flat-roofed rendered porches with a dark navy door, three white rendered stacks, THE MITRE in black individual letters between the floors on the south section; plaque "Mitre Hotel 1789" (registered building 294)
+    estimated: wall colour (white as the 2023 film has it in sun; pale grey in the 2020 photographs); one gabled porch for the two flat-roofed ones; two stacks of the three; which end the name is at; the brewery's name on the north section is not drawn
+
+  - name: The Old Courthouse, Kirk Michael (right, before the Mitre)
+    building: The Old Courthouse
+    model: castellated
+    model_only: true
+    model_opts: {wall: stone_manx, glass: steel_grey, sill_m: 1.2, window_w: 1.3,
+                 parts: [[0.0, 0.2, 3.6, 1, 1.5], [0.2, 0.76, 6.8, 3, 3.3], [0.76, 1.0, 4.4, 2, 1.9]], door_end: last}
+    style: {kind: civic, wall: stone_manx, roof: slate_dark, roof_shape: flat, storeys: 2, storey_h: 3.2, windows: false, door: false, chimneys: 0}
+    measured: footprint 23 x 9 m, 4 m from the road edge (map); seen in the 2023 onboard (480.4-481.0 s) a grey rubble-stone block hard against the pavement on the right, battlemented parapets, a low part reached first with one pointed window, then the tall hall with three tall pointed windows closed in grey, no visible roof; seen in an estate agent's photograph published 9 Oct 2019 (iomtoday) from the south a small single-storey castellated cell block, the hall of two-storey height, then a lower castellated wing facing the Mitre forecourt with two smaller pointed windows and a plank door in its end; built 1835, registered (iomtoday 19 Feb 2017, 9 Oct 2019)
+    estimated: heights (hall 6.8 m from the lamp column beside it, cell block 3.6 m, wing 4.4 m), the split of the length between the three parts, window sizes. Up to v16r it was a windowless flat-topped box
+
+  - name: The Mitre, forecourt
+    type: ground
+    clear: true
+    station_ref: [22992, 23040]
+    side: R
+    from_edge_m: 1.5
+    to_edge_m: 17
+    material: carpark
+    measured: seen in the 2023 onboard (481.6 s), open tarmac from the pavement to the pub front, bikes parked on it
+    estimated: extent (stations +-10 m)
+
+  - name: The Mitre, post sign
+    type: board
+    station_ref: 23000
+    side: R
+    beyond_edge_m: 2.4
+    w: 1.1
+    h: 1.5
+    clear_m: 3.4
+    turn_deg: 0
+    look: sign_cream
+    ink: trim_black
+    post: trim_black
+    rows: ["THE", "MITRE"]
+    measured: seen in the 2023 onboard (481.6 s), a hanging pub sign on a tall black post at the kerb in front of the forecourt
+    estimated: station (+-10 m), size; plain lettering, no picture
+
+  - name: Kirk Michael, village hall with the red tiled roof (right, before the chapel)
+    station_ref: [23108, 23118]
+    side: R
+    within_m: 24
+    area_m2: [165, 170]
+    model: chapel
+    model_only: true
+    model_opts: {wall: pebbledash_buff, roof: tile_red, pitch_deg: 48, wall_m: 4.2, front_windows: 1, window_w: 2.4, sill_m: 2.6, head: 0.5, side_windows: 3,
+                 surround: sill_stone, bargeboards: cladding_green, porch: {w: 7.0, d: 2.4, h: 2.5, roof: tile_red, pitch_deg: 40, door_look: door_green}}
+    style: {kind: church, wall: pebbledash_buff, roof: tile_red, chimneys: 0}
+    measured: footprint 167 m2 (map); seen in the 2023 onboard (483.8 s) a hall on the right with a steep red tiled roof, green bargeboards and a round-arched window, a lower porch range with red tiles at the pavement, gate piers and green railings; seen in a photograph of 8 Aug 2016 (Geograph 5076613, titled "Primitive Methodist Hall") pebbledash with buff stone dressings, steep red tile roof with green bargeboards, a large round-arched gable window, a lower porch range with round-headed windows, rough-cast gate piers with green railings
+    estimated: that the hall is this footprint; which wall is the gable front (taken as the one towards the road); heights; railings not modelled
+
+  - name: Ebenezer Methodist, Kirk Michael
+    building: Ebenezer Methodist
+    model: chapel
+    model_only: true
+    model_opts: {wall: stone_manx, side_wall: pebbledash_grey, roof: slate_grey, pitch_deg: 38, wall_m: 6.0, front_bearing_deg: 295, front_windows: 3, window_w: 1.1,
+                 sill_m: 2.4, flank_windows: true, head: 0.5, surround: brick_buff, side_windows: 4}
+    style: {kind: church, wall: stone_manx, roof: slate_grey, chimneys: 0}
+    measured: footprint 15.9 x 10.2 m, the 10.2 m gable 4 m from the road edge (map); seen in the 2023 onboard (484.0-484.2 s) on the right a dark rubble gable front to the road with three tall round-headed windows and a smaller one each side, pale brick arches, green railings on a low wall, notice boards; seen in a photograph of 6 Aug 2015 (Geograph 4614644) the same, with a slate roof and rendered side walls; Ebenezer chapel, 1868 (Manx Notebook)
+    estimated: heights, window sizes; railings and notice boards not modelled. Up to v16r it was a plain cream box
+
+  - name: Kirk Michael, former bank (left, opposite the chapel)
+    building: Isle of Man Bank
+    model: inn
+    model_opts: {storeys: 2, bays: 5, benches: 0, porch: false, chimneys: 0, frame: sill_stone, trim: stone_manx, plinth: stone_manx, window_style: sash_black,
+                 sill_look: sill_stone, cornice: {h: 0.4, proj: 0.15, parapet: 0.7, look: sill_stone, parapet_look: stone_manx}}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: stone_manx, roof: slate_grey, roof_shape: hipped, pitch_deg: 12, storeys: 2, storey_h: 3.2}
+    measured: footprint 175 m2, 19 m from the centre line on the left (map); seen in the 2023 onboard (484.0 s) a dark stone two-storey block on the left with pale stone bands, round-arched ground-floor windows, a parapet and steps up to its door; seen in a photograph of 11 Dec 2013 (Geograph 3781274) dark stone, two storeys, five bays, round-arched ground-floor windows, parapet, set back behind a stone wall
+    estimated: heights; the ground-floor windows are drawn square-headed
+
+  - name: Kirk Michael Parish Church
+    building: St Michael & All Angels (Michael Parish Church)
+    style: {kind: church, wall: pebbledash_buff, roof: slate_grey, chimneys: 0, tower: {height: 17, size: 4.6, at: west}}
+    measured: footprint 22 x 22 m (cruciform), 30-50 m left of the course at the north end of the village (map); seen in the 2023 onboard (485.6-486.2 s) its square tower with corner pinnacles above the roofs ahead on the left; seen in photographs of 6 Aug 2015 (Geograph 4614699), 16 May 2023 (7551356) and 20 Feb 2024 (Wikimedia Commons) brown and buff render with stone dressings, grey slate, cruciform with gabled transepts and slim octagonal turrets at the east corners, a west tower of three stages with louvred belfry openings, battlements and four corner pinnacles, a stone and timber lych gate on the road edge; 1835, by John Welch (Michael Commissioners)
+    estimated: tower 17 m to the parapet (about 20 m to the pinnacle tips by eye) and 4.6 m square; the transepts, east turrets and the lych gate are not modelled (it was dark stone with a 15 m tower)
+
+  - name: Bishopscourt
+    building: Bishopscourt
+    style: {kind: church, wall: stone_warm, roof: slate_dark, chimneys: 2, tower: {height: 14, size: 5.0, at: road}}
+    measured: footprint (map)
+    estimated: castellated tower, stone
+
+  # ---- Ballaugh, Sulby, Ginger Hall
+  # 12 Dec, from photographs and the 2023 onboard (564.6-566.4 s; docs/model-makeovers.md "Ballaugh Bridge"): the Raven
+  # stands on the RIGHT just after the bridge, its west gable with THE / RAVEN facing the riders as they land.
+  - name: The Raven, Ballaugh
+    building: The Raven
+    model: inn
+    model_opts: {storeys: 2, bays: 5, benches: 0, chimneys: 2, chimney_size: [1.0, 1.6], chimney_h: 1.5, pots: 3, porch: false, door_at: 0.7, door_look: trim_black,
+                 frame: frame_white, trim: render_cream, plinth: trim_black, window_style: sash_white, chimney_look: chimney_render, front_bearing_deg: 6, blank_bearing_deg: [276],
+                 cornice: {h: 0.3, proj: 0.12, parapet: 0.6, look: render_cream},
+                 wall_texts: [{text: "THE RAVEN", at: front, along: 0.82, z: 2.75, h: 0.4, ink: trim_black},
+                              {rows: ["THE", "RAVEN"], bearing_deg: 276, len_m: [9, 10], along: 0.5, z: 4.6, h: 0.6, ink: trim_black}]}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_cream, roof: slate_grey, roof_shape: gabled, pitch_deg: 22, storeys: 2}
+    measured: footprint 235 m2, north front 14.7 m at the right road edge, west gable 9.4 m towards the bridge (map); seen in the 2023 onboard (564.6-566.4 s) on the RIGHT after the bridge, a cream-buff gable with THE RAVEN in black letters facing the riders, two rendered stacks, spectators behind barriers at its foot, the name again on the wing beyond; seen in photographs of 6 Aug 2015 (Geograph 4615419), 27 Sep 2019 (6279988) and 19 Jan 2021 (CAMRA) buff roughcast with a black plinth unchanged 2015-2021, two storeys, five window bays on the front, a low slate roof behind a panelled parapet with ball finials, white two-over-two sashes, a flat-roofed porch with a black door, a rendered stack on each gable, THE RAVEN in black individual letters right of the porch and THE / RAVEN on the west gable, a hanging board at the north-west corner; formerly the Ballaugh Railway Hotel
+    estimated: heights; the porch and finials are not modelled; the brewery's name left of the porch is not drawn; the single-storey east wing is not split from the footprint (it was grey pebbledash with a painted cream gable)
+
+  - name: Ballaugh, small building at the Raven's east end (right)
+    station_ref: [27552, 27560]
+    side: R
+    within_m: 6
+    area_m2: [4, 14]
+    style: {kind: outbuilding, wall: render_cream, roof: slate_grey, roof_shape: gabled, pitch_deg: 25, height_m: 2.6, windows: false, door: false, chimneys: 0}
+    measured: footprint 8 m2 at the road edge (map)
+    estimated: height 2.6 m (the film rule drew it two storeys high, a tower 2 m wide)
+
+  - name: Ballaugh, three-storey villa opposite the Raven (left)
+    station_ref: [27520, 27532]
+    side: L
+    within_m: 26
+    area_m2: [40, 90]
+    style: {kind: detached, wall: pastel_green, roof: slate_grey, roof_shape: gabled, pitch_deg: 38, storeys: 3, chimneys: 2}
+    measured: footprints 46-82 m2, 12-21 m from the left road edge (map); seen in the 2023 onboard (564.6-565.2 s) a three-storey Victorian villa in pale green and cream with bay windows on the left opposite the pub, a long white two-storey terrace with porches after it; seen in a photograph of 27 Sep 2019 (Geograph 6286504) the same villa, green and cream, bay windows
+    estimated: that these three footprints are the villa; bays not modelled. The white terrace after it is not on the map and is not built here
+
+  # 12 Dec, from photographs and the 2023 onboard (docs/model-makeovers.md "Sulby"): three storeys, cream with brown bands, two gabled bays.
+  - name: Sulby Glen Hotel
+    building: The Sulby Glen Hotel
+    model: inn
+    model_opts: {storeys: 3, bays: 8, benches: 3, chimneys: 4, chimney_look: chimney_render, chimney_h: 1.5, pots: 2, frame: frame_white, trim: timber_dark,
+                 plinth: timber_dark, window_style: sash_white, front_bearing_deg: 161, porch: false, door_at: 0.48, door_look: timber_dark,
+                 bands: [{z: 3.0, h: 0.3, look: timber_dark, front_only: true}],
+                 canted_bays: {at: [0.66, 0.88], w: 3.6, depth: 1.1, top: gable, pitch_deg: 42},
+                 veranda: {along: [0.03, 0.36], depth: 2.0, h: 2.6, look: timber_dark, posts_m: 2.4}, portico: true,
+                 wall_texts: [{text: "SULBY GLEN HOTEL", at: front, along: 0.4, z: 3.42, h: 0.36, ink: timber_dark}]}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_cream, roof: slate_grey, roof_shape: gabled, pitch_deg: 30, storeys: 3, storey_h: 2.9}
+    measured: footprint 333 m2, south front 28.8 m about 3 m from the left road edge (map); seen in the 2023 onboard (about 626 s) on the LEFT before the crossroads, a tall cream hotel with two projecting gabled bays towards its far end, a stone building before it, spectators on benches at its foot; seen in photographs of 23 Mar 2016 (Geograph 4876983), a sale listing (Rightmove 171782375) and iomtoday (5 Feb 2026) three storeys, cream to pale yellow stucco with dark brown bands and window surrounds, two canted bay towers with gabled tops on the east block, a portico with four white columns, a timber veranda, SULBY GLEN HOTEL on the fascia, a tarmac apron 4-5 m deep, four rendered stacks; built 1806
+    estimated: heights; which end the bays stand at follows the film. Details pass 12 Dec, the two bays are canted towers under gables, the door has a white portico (two columns drawn, the photographs show four) and a timber veranda with a rail runs along the west part of the front; the veranda's extent (3 to 36 % of the front) and depth 2 m are estimated
+
+  - name: Sulby Methodist Church
+    building: Sulby Methodist Church
+    style: {kind: church, wall: stone_manx, roof: slate_dark, chimneys: 0}
+    measured: footprint (map)
+    estimated: colours
+
+  - name: St Stephen's, Sulby
+    building: Saint Stephen Chapelry, Sulby
+    style: {kind: church, wall: render_white, roof: slate_grey, chimneys: 0, tower: {height: 9, size: 2.8, at: far}}
+    measured: footprint (map); church on the left (film, 31.05 km)
+    estimated: bellcote tower
+
+  # ---- Quarry Bends: the Curraghs Wildlife Park entrance (map: car park polygon and two service roads on the left)
+  - name: Curraghs Wildlife Park, entrance apron
+    type: ground
+    clear: true
+    station_ref: [29622, 29652]
+    side: L
+    from_edge_m: 0.0
+    to_edge_m: 13
+    material: carpark
+    measured: map (service road into the mapped car park at 29,633 m, left); seen in the 2023 onboard (604.0-604.4 s) a wide tarmac bellmouth on the left behind a grass verge, a gravel car park beyond it, low sign boards, scrub behind
+    estimated: width and depth of the apron (30 x 13 m)
+
+  - name: Curraghs Wildlife Park, verge kept open
+    type: clear
+    station_ref: [29600, 29665]
+    side: L
+    from_edge_m: 0.5
+    to_edge_m: 10
+    measured: seen in the 2023 onboard (603.6-604.8 s), a wide mown verge on the left either side of the entrance, the car park visible over it
+    estimated: extent
+
+  - name: Curraghs Wildlife Park, name board
+    type: board
+    station_ref: 29618
+    side: L
+    beyond_edge_m: 4.5
+    w: 2.6
+    h: 1.3
+    clear_m: 2.1
+    look: sign_green
+    ink: frame_white
+    rows: ["CURRAGHS", "WILDLIFE PARK"]
+    measured: seen in the 2023 onboard (604.0 s), a low sign board on posts beside the entrance (the slow lap shows boards here, capture review v16q)
+    estimated: size, colour and wording (plain text, our lettering; no logo); raised to 2.1 m so the spectators on the verge do not hide it
+
+  - name: Quarry Bends, cream houses (right)
+    station_ref: [29568, 29586]
+    side: R
+    within_m: 12
+    style: {kind: detached, wall: render_cream, roof: slate_grey, roof_shape: gabled, pitch_deg: 35, storeys: 2, chimneys: 1}
+    measured: footprints (map); seen in the 2023 onboard (602.4 s) and the 2025 onboard (492.3 s), two-storey cream rendered houses on the right above a stone wall (the build had red brick)
+    estimated: heights
+
+  - name: Quarry Bends, marshals' hut (left)
+    station_ref: [29594, 29602]
+    side: L
+    within_m: 12
+    style: {kind: detached, wall: render_cream, roof: slate_grey, roof_shape: gabled, pitch_deg: 30, storeys: 1, chimneys: 0}
+    measured: footprint (map); seen in the 2023 onboard (602.8 s) a small cream single-storey building on the left with marshals beside it
+    estimated: height
+
+  - name: Ginger Hall
+    building: Ginger Hall Hotel
+    model: inn
+    model_opts: {storeys: 2, benches: 3, chimneys: 1, chimney_size: [1.2, 1.6], chimney_h: 2.4, frame: frame_white, trim: trim_black,
+                 plinth: trim_black, window_style: sash_white, porch: false,
+                 bands: [{z: 3.3, h: 0.25, look: trim_black}],
+                 wall_text: {text: "GINGER HALL HOTEL", z: 3.65, h: 0.4, ink: trim_black, min_facing: 0.25}}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_white, roof: slate_dark, roof_shape: hipped, pitch_deg: 28,
+            storeys: 2, storey_h: 3.3}
+    measured: footprint (map); photos (Chris's landmark photo set, 2026-12-08), white render with black plinth and black bands, hipped slate roof, one big stack, GINGER HALL HOTEL in black on both street faces (older paint was peach); 2023 onboard (656.3 s) tall white hotel on the outside (right) of the left-hander, three rows of windows on the wall facing the approach, dark stone wing beside it
+    estimated: arched ground-floor windows drawn square; storey height 3.3 m. 12 Dec, TWO tall storeys, not three (2023 onboard 656.6-657.0 s; photographs CAMRA, gef.im 29 Nov 2023, Commons 15 Feb 2015, white stucco with gloss-black plinth, bands and hoods since 2015, pink before; canted corner, one very tall white stack, the name in blackletter); the generic pub fascia and hanging sign are gone; the canted corner and the blackletter are not modelled
+
+  - name: Ginger Hall, stone wing before the hotel (right)
+    station_ref: [32488, 32496]
+    side: R
+    within_m: 16
+    style: {kind: outbuilding, wall: stone_manx, roof: slate_dark, roof_shape: gabled, pitch_deg: 35, storeys: 2, chimneys: 0}
+    measured: footprint 22 x 6 m (map); seen in the 2023 onboard (656.3 s), a dark stone wing beside the white hotel (the build drew it green clad with a red roof)
+    estimated: height, roof
+
+  - name: Ginger Hall, forecourt before the hotel
+    type: ground
+    clear: true
+    station_ref: [32436, 32486]
+    side: R
+    from_edge_m: 1.0
+    to_edge_m: 15
+    material: hardstanding
+    measured: seen in the 2023 onboard (655.6 s), a concrete forecourt on the right before the hotel with yellow barriers, a white marquee and spectators
+    estimated: extent (stations +-20 m, the film runs about 100 m ahead of our stations here); the marquee is not modelled
+
+  - name: Ginger Hall, white bungalow on the approach (right)
+    station_ref: [32408, 32416]
+    side: R
+    within_m: 11
+    style: {kind: detached, wall: render_white, roof: slate_grey, roof_shape: gabled, pitch_deg: 30, storeys: 1}
+    measured: footprint (map); seen in the 2023 onboard (654.4 s) white bungalow hard against the kerb on the right, grey slate roof
+    estimated: height
+
+  - name: The Central, Parliament Square
+    building: The Central
+    model: inn
+    model_opts: {storeys: 2, bays: 5, benches: 0, chimneys: 4, chimney_look: chimney_render, window_style: sash_white, plinth: trim_black, trim: render_cream,
+                 cornice: {h: 0.3, proj: 0.12, parapet: 0.5, look: render_cream},
+                 wall_text: {text: "THE CENTRAL", at: front, along: 0.3, z: 2.95, h: 0.32, ink: sign_cream, panel: trim_black},
+                 gable_sign: {at: approach, look: null, rows: ["THE", "CENTRAL"]}}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: pebbledash_grey, roof: slate_grey, roof_shape: gabled, pitch_deg: 25, storeys: 2, storey_h: 3.0}
+    measured: footprint (map); Georgian, built c.1797 as the High Bailiff's house, listed (published); photos (Chris's landmark photo set, 2026-12-08), white render, three storeys, white stacks, black fascia with the name over the ground floor; 2023 onboard (774.6 s) the pale gable towards Lezayre Road carries THE CENTRAL in large letters, two stacks on the gable
+    estimated: storey height 3.0 m; the gable letters are our block font (the film's are a curved script). 12 Dec, TWO storeys of five bays, not three (photographs Commons 6 Jun 2016, iomtoday 7 Sep 2023, CAMRA), grey-beige with cream dressings and a parapet, four stacks, black fascia boards with gold letters; the 2023 onboard (774.8 s) shows the gable already grey with the name on it; our grey is the roughcast look (the real wall is smooth render)
+
+  - name: The Swan, Parliament Square
+    building: The Swan
+    model: inn
+    model_opts: {storeys: 2, benches: 0, chimneys: 0, window_style: sash_white, plinth: render_cream, trim: render_cream,
+                 wall_text: {text: "THE SWAN", at: front, along: 0.5, z: 3.0, h: 0.5, ink: trim_black}}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_cream, roof: tile_grey, storeys: 2}
+    measured: footprint (map); seen in photographs (CAMRA; Geograph 7643183 of 25 Oct 2023, 4618670) cream render, two storeys, a dark concrete tile roof, a canted bay on the east gable (not modelled), the name on a cream board; seen in the 2023 onboard (775.3 s) cream render, two storeys, THE SWAN in black letters on the wall facing the square, a low white-painted stone wall round the corner with spectators behind it; rebuilt in the early 1970s (published)
+    estimated: window count, letter size
+
+  - name: The Swan, low white wall round the corner
+    type: wall
+    station_ref: [38108, 38146]
+    side: R
+    beyond_edge_m: 2.6
+    height_m: 1.0
+    width_m: 0.45
+    look: render_white
+    measured: seen in the 2023 onboard (775.3-776.4 s), a waist-high white-painted wall on the inside of the right-hander in front of the Swan, people standing behind it
+    estimated: stations (+-10 m), 2.6 m behind the kerb
+
+  - name: Parliament Square, open tarmac (left)
+    type: ground
+    clear: true
+    station_ref: [38118, 38205]
+    side: L
+    from_edge_m: 1.5
+    to_edge_m: 15
+    material: carpark
+    measured: seen in the 2023 onboard (775.3-778.5 s), the square is one open sheet of tarmac from the course to the buildings, with road markings, no lawn and no trees
+    estimated: extent (stations +-10 m, 15 m deep)
+
+  - name: Parliament Square, paved corner by the Swan (right)
+    type: ground
+    clear: true
+    station_ref: [38108, 38210]
+    side: R
+    from_edge_m: 0.0
+    to_edge_m: 12
+    material: hardstanding
+    measured: seen in the 2023 onboard (776.4-777.6 s), paving slabs and a raised white planter on the inside after the Swan; no lawn
+    estimated: extent
+
+  # 12 Dec: the old Raymotors showroom site south of the Swan has been a filling station forecourt since April 2020 (iomtoday 16 Apr
+  # 2020); the 2023 onboard (778.8 s) shows a low white canopy with a red band on the right. The map still holds the old footprints.
+  - name: Parliament Square, forecourt south of the Swan (right)
+    building: Ramsey Automotive Centre
+    model: forecourt
+    model_only: true
+    model_opts: {stripe: sign_red, fill: 0.62, h: 4.6, max_w: 22, max_d: 11}
+    style: {kind: forecourt}
+    measured: footprint 653 m2, 15 m from the right road edge (map, the old garage); seen in the 2023 onboard (778.8 s) a low flat white canopy with a red band on the right after the square, spectators along its front; published (iomtoday 16 Apr 2020) the garage closed in October 2017 and the site reopened as a forecourt and shop in April 2020
+    estimated: details pass 12 Dec, an open flat canopy on four columns over two pump islands, white with a thin red stripe, covering 62 % of the old footprint each way (it was a closed white block); height 4.6 m; the canopy's exact place on the site. No brand name is drawn
+
+  - name: Parliament Square, forecourt shop (right)
+    station_ref: [38200, 38216]
+    side: R
+    within_m: 40
+    area_m2: [255, 270]
+    style: {kind: detached, wall: brick_red, roof: slate_grey, roof_shape: flat, storeys: 1, windows: false, door: false, chimneys: 0}
+    measured: footprint 262 m2, 30 m back (map); published as a brick shop block behind the forecourt (iomtoday 16 Apr 2020)
+    estimated: height, flat roof (the film survey drew it as a second Swan with a pub sign)
+
+  - name: Parliament Square, ranges behind the Swan (right)
+    station_ref: [38186, 38204]
+    side: R
+    within_m: 30
+    area_m2: [55, 100]
+    style: {kind: outbuilding, wall: render_cream, roof: slate_grey, roof_shape: gabled, storeys: 1, windows: false, door: false, chimneys: 0}
+    measured: footprints 63 and 96 m2 behind the corner (map)
+    estimated: one storey, cream (the film survey drew both as the Swan again, two storeys with pub signs)
+
+  - name: Freemasons Hall, Lezayre Road
+    building: Freemasons Hall
+    model: inn
+    model_opts: {storeys: 2, benches: 0, chimneys: 1, window_style: sash_white, plinth: pebbledash_grey, trim: pebbledash_grey,
+                 wall_text: {text: "FREEMASONS HALL", at: front, along: 0.5, z: 3.2, h: 0.3, ink: sign_blue}}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: pebbledash_grey, roof: slate_grey, storeys: 2}
+    measured: footprint (map); seen in the 2023 onboard (774.0 s) grey rendered two-storey hall on the right before the square, FREEMASONS HALL in blue letters over a porch
+    estimated: window count; the porch is not modelled
+
+  - name: Parliament Square, three-storey buff block beside the Town Hall (left)
+    station_ref: [38130, 38148]
+    side: L
+    within_m: 40
+    area_m2: [295, 315]
+    style: {kind: shop, wall: brick_buff, roof: slate_grey, roof_shape: hipped, pitch_deg: 50, storeys: 3, storey_h: 3.1, chimneys: 0, shopfront: true}
+    measured: footprint 306 m2, 25 m from the left road edge (map, commercial); seen in the 2023 onboard (775.0-775.8 s) the buff range running on to the left of the Town Hall's clock gable, three floors of windows under a grey slate roof, shop windows and awnings on the ground floor
+    estimated: that this footprint is that range; storey heights, roof pitch; shop names not drawn (it was a two-storey magnolia shop)
+
+  - name: Ramsey Town Hall
+    building: Ramsey Town Hall
+    model: inn
+    model_opts: {storeys: 2, benches: 0, chimneys: 0, dormers: 10, window_style: sash_black, window_pitch_m: 2.6, plinth: brick_buff, trim: render_cream,
+                 frame: sign_blue,
+                 bands: [{z: 3.45, h: 3.4, look: render_cream, out_m: 0.015}, {z: 3.3, h: 0.3, look: render_cream}, {z: 6.4, h: 0.25, look: render_cream}],
+                 front_gables: {at: [0.5], w: 6.5, depth: 0.5, look: brick_buff, gable_look: render_cream, pitch_deg: 38, back_m: 5.0}}
+    style: {windows: false, door: false, chimneys: 0, kind: shop, wall: brick_buff, roof: slate_grey, roof_shape: hipped, pitch_deg: 52, storeys: 2, storey_h: 3.3, shopfront: false}
+    measured: footprint (map); seen in the 2023 onboard (775.3 s) the big building across the square on the outside of the right-hander, buff walls with pale stone bands, three storeys, a grey roof with a row of dormers, a taller gabled centrepiece
+    estimated: heights, window and dormer counts; the centrepiece is not modelled. 12 Dec, Town Hall and Library opened 2002 (Wikipedia; photograph Commons 2 May 2023), two full storeys and an attic in a grey slate mansard with about twelve dormers, a curved front of ten bays, banded buff ground floor, cream first floor, dark blue frames; modelled as two storeys under a steep roof with ten dormers (it stood three storeys); details pass 12 Dec, two-tone as the film and the photograph show it (buff ground floor, cream first floor), dark blue frames, and the taller gabled centrepiece as one gabled bay in the middle of the front; the curve of the front is not modelled, the centrepiece's width 6.5 m is estimated
+
+  - name: Parliament Square footbridge
+    type: footbridge
+    station_ref: 38300
+    measured: position from the onboard film log (sponsor footbridge, 38.25-38.35 km)
+    estimated: structure, height 5.5 m
+
+  - name: Parliament Square lamp standard
+    type: lamp
+    place: Parliament Square, Ramsey
+    measured: position (map point of the square); cast-iron three-armed lamp on an island in the square (road-car film)
+    estimated: exact spot (moved off the racing line if the point falls on it), height 5.5 m
+
+  - name: Lezayre War Memorial
+    type: memorial
+    model: cairn
+    model_opts: {form: war_cross, look: sandstone_red, shaft_h: 3.0}
+    station_ref: 35560
+    side: R
+    min_edge_m: 4.0
+    measured: red sandstone cross on a pillar, about 20 ft, white marble name tablets, WWI soldier on a ledge at the front; at the A3 / Churchtown Road junction by Kirk Christ Lezayre (Protected Building 319; War Memorials Online / waymarking descriptions)
+    estimated: exact spot (church is 76 m off the course on the right; memorial set 4 m beyond the edge), proportions
+
+  # ---- Mountain
+  # 12 Dec, Ramsey Hairpin to the Gooseneck (docs/model-makeovers.md "10"): no house stands at the hairpin itself (wooded; Geograph
+  # 469730, 5770812) and the Gooseneck has a marshals' shelter, not a cottage.
+  - name: Gooseneck marshals' shelter
+    type: cabin
+    station_ref: 41030
+    side: L
+    beyond_edge_m: 7.0
+    w: 3.6
+    d: 3.6
+    floors: 1
+    glazed_floors: 1
+    look: stone_manx
+    roof_look: slate_grey
+    roof_overhang_m: 0.4
+    roof_h: 0.12
+    roof_shape: pyramid
+    roof_rise: 1.5
+    measured: seen in the 2023 onboard (place frames 40,990-41,010 m) a small square shelter with a grey pyramid roof and a glazed front on the bank on the left just after the bend, marshals in orange beside it; seen in photographs (Commons 2015; Geograph 4618296) stone walls, pyramidal slate roof, glazed front
+    estimated: station (+-30 m), 7 m behind the road edge, size 3.6 m square; glazed all round here (the real one has stone side walls)
+
+  - name: Guthrie's Memorial
+    type: memorial
+    model: cairn
+    model_opts: {form: cairn_obelisk, obelisk_h: 3.6}
+    place: Guthrie's Memorial
+    height_m: 4.0
+    min_edge_m: 4.0
+    measured: position (map point); rough stone cairn carrying a tall stone obelisk, right of the road after the bend (road-car film); built 1939 (published)
+    estimated: sizes
+
+  - name: Mountain Box
+    building: Mountain Box
+    style: {kind: outbuilding, wall: render_white, roof: slate_grey, roof_shape: gabled, pitch_deg: 30}
+    measured: footprint (map, 18 m2)
+    estimated: colours
+
+  - name: Black Hut
+    building: Black Hut
+    style: {kind: outbuilding, wall: timber_dark, roof: felt_dark, roof_shape: gabled, pitch_deg: 25}
+    measured: footprint (map, 18 m2)
+    estimated: colours (dark timber, as the name)
+
+  - name: Graham Memorial
+    building: Graham Memorial
+    model: shelter
+    model_only: true
+    model_opts: {wall: stone_manx, roof: slate_dark, wall_h: 0.9, roof_shape: gabled, roof_rise: 3.6, gable: timber_dark}
+    style: {kind: outbuilding, wall: stone_manx, roof: slate_dark, roof_shape: pyramid, pitch_deg: 35, height_m: 4.5}
+    measured: footprint (map, 13 m2); 1955 stone shelter in an alpine-lodge style (published); steep gable in fog (road-car film)
+    estimated: roof pitch, open front. 12 Dec, a photograph (Geograph 5778387) shows an A-frame chalet whose roof comes nearly to the ground; walls lowered to 0.9 m under a 3.6 m roof
+
+  - name: Bungalow tram station
+    building: Bungalow Station
+    model: station
+    model_opts: {veranda_m: 1.0, sign_look: sign_cream}
+    style: {kind: outbuilding, wall: stone_manx, roof: slate_dark, pitch_deg: 50, storeys: 1, windows: false, door: false, chimneys: 0}
+    measured: footprint (map); photos (Chris's landmark photo set, 2026-12-08), grey stone walls under a steep slate roof; seen in photographs (Geograph 1925920, 5071942, 5770908, 8385399 of 2025) the building of 2001-02 has rubble stone lower walls, a pale boarded band, a very large steep slate gabled roof with deep overhangs and no separate veranda, BOOKING OFFICE on a cream board
+    estimated: the overhang is drawn as a 1 m eaves canopy on posts; the boarded band is not modelled; the board carries no lettering
+
+  - name: Joey Dunlop statue, Bungalow
+    type: memorial
+    model: statue
+    station_ref: 49340
+    side: R
+    min_edge_m: 16.0
+    measured: bronze of the rider sitting on his machine, helmet off and arms folded, on a chamfered rectangular base over a rubble plinth, overlooking the Bungalow bend from the old museum ground below the Victory Cafe; unveiled June 2002 (Art UK; Wikipedia; photograph Geograph 7548353)
+    estimated: exact spot (station +-30 m, 16 m beyond the right edge), sizes (plinth about 1.5 m, figure about life size); the figure is blocked out in a few faces, no likeness, no lettering
+
+  - name: Victory Cafe
+    building: Victory Cafe
+    style: {kind: outbuilding, wall: cladding_grey, roof: slate_dark, roof_shape: flat, storeys: 1, windows: false, door: false, chimneys: 0}
+    measured: footprint 701 m2, 60-85 m from the road on the right (map); seen in the 2023 onboard (place frames 49,280-49,360 m) a row of low dark flat-roofed blocks on the skyline to the right; seen in photographs (Geograph 8016392, 8008954 of 3 Oct 2023, 8402333 of 8 Oct 2025; iomtoday 5 Sep 2023) charcoal flat-roofed blocks with white script lettering
+    estimated: height; our grey cladding is lighter than the charcoal; the lettering is not drawn (it was a white shop with a slate roof)
+
+  - name: Snaefell Mountain Railway
+    type: tramway
+    classes: [light_rail]
+    reach_m: 150
+    tram_car: {near_building: Bungalow Station, clear_of_road_m: 9}
+    measured: track position (map), crossing at the Bungalow
+    estimated: gauge 1.067 m (3 ft 6 in), pole spacing, rails set into the road
+
+  - name: Bungalow footbridge
+    type: footbridge
+    station_ref: 49300
+    measured: position from the onboard film log (temporary footbridge, 49.25-49.35 km)
+    estimated: structure, height 5.5 m
+
+  # ---- Mountain marshals' shelters and huts the 2023 onboard shows (12 Dec accuracy pass). Each is a small mapped
+  # building the generic rule had drawn as a flat-roofed rendered box 4 to 6 m high.
+  # The blue marshals' cabin the 2023 film shows on the right at 885.2 s (survey 42,108 m) is the mapped building at
+  # 42,045 m once the survey's stations are corrected (data/survey_station_fixes.csv): no second cabin is placed.
+
+  - name: Guthrie's, marshals' cabin on a scaffold tower (left)
+    type: cabin
+    station_ref: 43566      # film station 43,690 moved by data/survey_station_fixes.csv
+    side: L
+    beyond_edge_m: 1.5
+    w: 2.6
+    d: 2.2
+    floors: 2
+    look: sign_green
+    roof_look: steel_grey
+    measured: teal marshals' cabin raised on a scaffold tower with a padded base, left, 43.68-43.70 km, about 1 m back (2023 onboard, 917.9 s; survey row "other", high confidence)
+    estimated: size; drawn as a two-storey green box (the open scaffold and the padding are not modelled)
+
+  - name: Verandah, green site hut (left)
+    type: cabin
+    station_ref: 47941      # film station 47,915 moved by data/survey_station_fixes.csv
+    side: L
+    beyond_edge_m: 6.0
+    w: 3.0
+    d: 2.4
+    floors: 1
+    look: sign_green
+    measured: green metal site hut with marshals, left, 47.91-47.92 km, over 5 m back (2023 onboard, 993.7 s; survey row "other", medium confidence)
+    estimated: size, exact station (+-20 m)
+
+  - name: George's Folly hut
+    station_ref: [47030, 47110]
+    side: L
+    within_m: 12
+    style: {kind: outbuilding, wall: stone_manx, roof: slate_dark, roof_shape: gabled, pitch_deg: 35, height_m: 3.4, windows: false, door: false, chimneys: 0}
+    measured: footprint (map, 20 m2); small dark stone hut with a slate roof and a flagpole, left, 47.03-47.06 km (2023 onboard, 986.5 s; survey row "other")
+    estimated: roof pitch, height
+
+  - name: Duke's marshals' shelter
+    station_ref: [51590, 51660]
+    side: L
+    within_m: 12
+    style: {kind: outbuilding, wall: stone_manx, roof: slate_grey, roof_shape: pyramid, pitch_deg: 30, height_m: 3.3, windows: false, door: false, chimneys: 0}
+    measured: footprint (map, 14 m2); small stone-walled shelter with a slate pyramid roof and glazed front, left, 51.61 km (2023 onboard, frame s_51640)
+    estimated: roof pitch, height; the glazing is not modelled
+
+  - name: Windy Corner marshals' hut
+    station_ref: [52190, 52290]
+    side: L
+    within_m: 25
+    style: {kind: outbuilding, wall: stone_manx, roof: slate_grey, roof_shape: pyramid, pitch_deg: 30, height_m: 3.3, windows: false, door: false, chimneys: 0}
+    measured: footprint (map, 17 m2); dark pitched-roof stone hut with marshals, left, 52.24-52.28 km (2023 onboard; survey row "other")
+    estimated: roof pitch, height; the glazing is not modelled. 12 Dec, photographs (Commons 8 Feb 2015; Geograph 4876280) show a stone shelter with a pyramidal slate roof and brown-framed glazing, as at Keppel Gate, not a gabled hut
+
+  - name: Keppel Gate marshals' shelter
+    station_ref: [53560, 53680]
+    side: L
+    within_m: 12
+    style: {kind: outbuilding, wall: stone_manx, roof: slate_grey, roof_shape: pyramid, pitch_deg: 30, height_m: 3.3, windows: false, door: false, chimneys: 0}
+    measured: footprint (map, 15 m2); small stone shelter with a slate pyramid roof and large windows on the bank, left, 53.58 km (2023 onboard, frame s_53580)
+    estimated: roof pitch, height; the glazing is not modelled
+
+  - name: Kate's Cottage
+    place: Kate's Cottage, Isle of Man
+    model: cottage
+    model_opts: {storeys: 2, chimneys: 2, pots: 2, porch: true, window_pitch_m: 2.8, window_style: sash_white}
+    within_m: 60
+    style: {windows: false, door: false, chimneys: 0, kind: cottage, wall: render_white, roof: slate_grey, storeys: 2}
+    measured: position (map point); two-storey three-bay cottage, white painted render, slate roofs, porch, single-storey former cattle store on the west gable (Protected Buildings Register); white, gable towards the descent (road-car film)
+    estimated: the cattle store is not split from the house footprint
+
+  - name: Creg-ny-Baa
+    building: Creg-ny-baa
+    model: inn
+    model_opts: {storeys: 2, dormers: 0, benches: 6, porch: false, trim: trim_black, plinth: trim_black, frame: frame_white, chimneys: 2, chimney_size: [0.9, 1.2],
+                 balcony: {along: [0.08, 0.92], depth: 3.2, z: 3.1, deck: render_cream, rail: frame_white},
+                 gable_sign: {at: both, look: null, rows: ["CREG-NY-BAA", "THE DINING ROOM"], rows_second: ["CREG-NY-BAA", "THE RESTAURANT"]}}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_cream, roof: slate_grey, storeys: 2}
+    measured: footprint (map); photographs (Geograph 4876288 of 23 Mar 2016, 5770934; CAMRA 23 Jun 2020) cream to magnolia with a black plinth, two road-facing gables joined by a lower range, balconies with white balusters, raised gold-brown lettering; photos (Chris's landmark photo set, 2026-12-08), cream render, two storeys, a full-width first-floor balcony with white railings over the glazed bar front, CREG-NY-BAA with THE DINING ROOM / THE RESTAURANT on the gables, chimneys on the gables; built c.1885 as the Keppel Gate Inn (published)
+    estimated: balcony depth; the lettering is black, not gold-brown; the lower middle range is not split from the footprint. 12 Dec, THE RESTAURANT is on the uphill gable and THE DINING ROOM on the downhill one (photographs); the generic pub fascia and hanging sign are removed
+
+  - name: Race box, Creg-ny-Baa
+    type: cabin
+    station_ref: 55405
+    side: L
+    beyond_edge_m: 7.0
+    w: 6.0
+    d: 5.0
+    floors: 2
+    glazed_floors: 1
+    look: pebbledash_buff
+    roof_look: metal_green
+    roof_overhang_m: 0.6
+    roof_h: 0.45
+    measured: photos (Chris's landmark photo set, 2026-12-08), two-storey box on the outside of the bend just before the pub, cream base (brown pebble-dash with a green fascia and green railings in photographs, Geograph 5770943, 5770968; now buff pebble-dash), glazed all round upstairs, green roof with a deep overhang
+    estimated: size and exact station (+-20 m)
+
+  - name: Creg-ny-Baa scaffold stand
+    type: stand
+    station_ref: 55370
+    side: L
+    beyond_edge_m: 6.0
+    length_m: 24
+    depth_m: 5.0
+    rows: 5
+    frame: steel_grey
+    seat: steel_grey
+    back: trim_black
+    roof: none
+    measured: a race-week scaffold spectator stand by the pub on the outside of the bend (seen in two films, docs/film-2025-harrison.md 2f "a stand ahead on the outside" and 3, 55,190-55,300 L "scaffold grandstand"; docs/film-2026-explained.md 391-392 "beside the pub")
+    estimated: station (+-60 m, the builder moves it clear of the pub), size, rows, open top, black sheeted back (trim_black, as the stand back takes atlas looks only)
+
+  # 12 Dec: the map has a 92 m2 building 5 m from the left edge at 57.77 km; the rule drew it as a two-storey stone
+  # house 2 m from the road. The 2023 onboard shows no house at the roadside anywhere on the approach (frames s_57700
+  # to s_57860: a 1 m parapet wall, a verge with spectators, trees, then the covered stand). The footprint lies
+  # behind the grandstand (map point 57,782 m), so it is kept low and dark: the stand's back, or a shed behind it.
+  - name: Hillberry building in the trees
+    station_ref: [57740, 57800]
+    side: L
+    within_m: 12
+    style: {kind: outbuilding, wall: timber_dark, roof: felt_dark, roof_shape: gabled, pitch_deg: 20, height_m: 2.8, windows: false, door: false, chimneys: 0}
+    measured: footprint (map, 92 m2); no house at the roadside in the 2023 onboard (parapet wall, trees, the stand)
+    estimated: what it is, height, materials (kept low and dark behind the stand)
+
+  - name: Hillberry grandstand
+    type: stand
+    station_ref: 57782      # map point. The 2023 film frames put the stand at 57.84-57.87 km (s_57840, s_57860), but the film
+                            # is registered about 70-90 m late here: the stand comes 30-40 m before the Ballacottier Road
+                            # mouth (frames s_57880, s_57900), which the map has at 57,820 m (data/survey_station_fixes_s4.csv)
+    side: L
+    beyond_edge_m: 6.0
+    length_m: 24
+    depth_m: 6.0
+    rows: 6
+    seat: seat_blue
+    roof: metal_grey
+    back: cladding_grey
+    fascia: sign_green
+    measured: position (map point "TT Course, Hillberry", outside of the right-hander); the only covered grandstand round the course, about 170 seats, replaced the post-war stand from 2017 (iomtt.com, Duke ticket pages)
+    estimated: side of the road, size, rows, colours (no photo yet)
