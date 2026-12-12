@@ -432,21 +432,26 @@ landmarks:
     measured: footprint (map)
     estimated: colours
 
+  # ---- Kirk Michael (12 Dec, from photographs and the 2023 onboard at 480.4-486.2 s; docs/model-makeovers.md)
   - name: The Mitre, Kirk Michael
     building: The Mitre
     model: inn
-    model_opts: {storeys: 2, benches: 5, bench_out_m: 2.0, dormers: 1, frame: frame_white, trim: trim_black, chimneys: 2, chimney_look: chimney_render,
-                 plinth: render_white, window_style: sash_white,
-                 wall_text: {text: "THE MITRE", at: front, along: 0.6, z: 2.7, h: 0.5, ink: trim_black}}
-    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, sign_look: trim_black, storeys: 2}
-    measured: footprint 30 x 13.5 m, 20 m from the centre line (map); photos (Chris's landmark photo set, 2026-12-08), pale grey-cream render, two storeys, slate roof with a dormer, white stacks, THE MITRE in large black letters between the floors; 2023 onboard (481.6 s) long white two-storey pub on the right behind an open tarmac forecourt with parked motorbikes, three white stacks, bunting, a hanging sign on a tall black post at the kerb, raised planters
-    estimated: window count; white (film) rather than magnolia
+    model_opts: {storeys: 2, bays: 7, benches: 4, bench_out_m: 2.0, dormers: 0, frame: frame_white, trim: render_white, chimneys: 2, chimney_look: chimney_render,
+                 pots: 2, plinth: pebbledash_grey, window_style: sash_white, porch: true, door_at: 0.6, door_look: sign_blue, front_bearing_deg: 285,
+                 wall_text: {text: "THE MITRE", at: front, along: 0.3, z: 2.75, h: 0.42, ink: trim_black}}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_white, roof: slate_grey, roof_shape: gabled, pitch_deg: 35, storeys: 2}
+    measured: footprint 30 x 13.5 m, front 24.4 m facing the road, 20 m from the centre line (map); seen in the 2023 onboard (481.3-481.7 s) long white two-storey pub on the right behind an open tarmac forecourt with parked motorbikes, white stacks, flags, a post sign at the kerb; seen in photographs of 5 Aug 2015 (Geograph 4614608), 12 Jun 2020 (Waymarking) and 29 Jun 2020 (CAMRA) smooth render, pale grey-green in 2015, pale warm grey with a darker grey plinth in 2020, two storeys, about seven window bays, grey slate gabled roof, white two-over-two sashes, flat-roofed rendered porches with a dark navy door, three white rendered stacks, THE MITRE in black individual letters between the floors on the south section; plaque "Mitre Hotel 1789" (registered building 294)
+    estimated: wall colour (white as the 2023 film has it in sun; pale grey in the 2020 photographs); one gabled porch for the two flat-roofed ones; two stacks of the three; which end the name is at; the brewery's name on the north section is not drawn
 
   - name: The Old Courthouse, Kirk Michael (right, before the Mitre)
     building: The Old Courthouse
+    model: castellated
+    model_only: true
+    model_opts: {wall: stone_manx, glass: steel_grey, sill_m: 1.2, window_w: 1.3,
+                 parts: [[0.0, 0.2, 3.6, 1, 1.5], [0.2, 0.76, 6.8, 3, 3.3], [0.76, 1.0, 4.4, 2, 1.9]], door_end: last}
     style: {kind: civic, wall: stone_manx, roof: slate_dark, roof_shape: flat, storeys: 2, storey_h: 3.2, windows: false, door: false, chimneys: 0}
-    measured: footprint 23 x 9 m, 4 m from the road edge (map); seen in the 2023 onboard (480.4-481.0 s), a grey rubble-stone block hard against the pavement on the right, castellated parapet, three tall pointed blind windows with grey shutters on the road wall, no visible roof
-    estimated: height 6.7 m from the lamp column beside it; the battlements and pointed windows are not modelled (plain stone walls, flat roof)
+    measured: footprint 23 x 9 m, 4 m from the road edge (map); seen in the 2023 onboard (480.4-481.0 s) a grey rubble-stone block hard against the pavement on the right, battlemented parapets, a low part reached first with one pointed window, then the tall hall with three tall pointed windows closed in grey, no visible roof; seen in an estate agent's photograph published 9 Oct 2019 (iomtoday) from the south a small single-storey castellated cell block, the hall of two-storey height, then a lower castellated wing facing the Mitre forecourt with two smaller pointed windows and a plank door in its end; built 1835, registered (iomtoday 19 Feb 2017, 9 Oct 2019)
+    estimated: heights (hall 6.8 m from the lamp column beside it, cell block 3.6 m, wing 4.4 m), the split of the length between the three parts, window sizes. Up to v16r it was a windowless flat-topped box
 
   - name: The Mitre, forecourt
     type: ground
@@ -475,17 +480,43 @@ landmarks:
     measured: seen in the 2023 onboard (481.6 s), a hanging pub sign on a tall black post at the kerb in front of the forecourt
     estimated: station (+-10 m), size; plain lettering, no picture
 
-  - name: Kirk Michael Parish Church
-    building: St Michael & All Angels (Michael Parish Church)
-    style: {kind: church, wall: stone_manx, roof: slate_dark, chimneys: 0, tower: {height: 15, size: 4.2, at: far}}
-    measured: footprint (map)
-    estimated: tower
+  - name: Kirk Michael, village hall with the red tiled roof (right, before the chapel)
+    station_ref: [23108, 23118]
+    side: R
+    within_m: 24
+    area_m2: [165, 170]
+    model: chapel
+    model_only: true
+    model_opts: {wall: pebbledash_buff, roof: tile_red, pitch_deg: 48, wall_m: 4.2, front_windows: 1, window_w: 2.4, sill_m: 2.6, head: 0.5, side_windows: 3,
+                 surround: sill_stone, bargeboards: cladding_green, porch: {w: 7.0, d: 2.4, h: 2.5, roof: tile_red, pitch_deg: 40, door_look: door_green}}
+    style: {kind: church, wall: pebbledash_buff, roof: tile_red, chimneys: 0}
+    measured: footprint 167 m2 (map); seen in the 2023 onboard (483.8 s) a hall on the right with a steep red tiled roof, green bargeboards and a round-arched window, a lower porch range with red tiles at the pavement, gate piers and green railings; seen in a photograph of 8 Aug 2016 (Geograph 5076613, titled "Primitive Methodist Hall") pebbledash with buff stone dressings, steep red tile roof with green bargeboards, a large round-arched gable window, a lower porch range with round-headed windows, rough-cast gate piers with green railings
+    estimated: that the hall is this footprint; which wall is the gable front (taken as the one towards the road); heights; railings not modelled
 
   - name: Ebenezer Methodist, Kirk Michael
     building: Ebenezer Methodist
-    style: {kind: church, wall: render_cream, roof: slate_grey, chimneys: 0}
-    measured: footprint (map)
-    estimated: colours
+    model: chapel
+    model_only: true
+    model_opts: {wall: stone_manx, side_wall: pebbledash_grey, roof: slate_grey, pitch_deg: 38, wall_m: 6.0, front_bearing_deg: 295, front_windows: 3, window_w: 1.1,
+                 sill_m: 2.4, flank_windows: true, head: 0.5, surround: brick_buff, side_windows: 4}
+    style: {kind: church, wall: stone_manx, roof: slate_grey, chimneys: 0}
+    measured: footprint 15.9 x 10.2 m, the 10.2 m gable 4 m from the road edge (map); seen in the 2023 onboard (484.0-484.2 s) on the right a dark rubble gable front to the road with three tall round-headed windows and a smaller one each side, pale brick arches, green railings on a low wall, notice boards; seen in a photograph of 6 Aug 2015 (Geograph 4614644) the same, with a slate roof and rendered side walls; Ebenezer chapel, 1868 (Manx Notebook)
+    estimated: heights, window sizes; railings and notice boards not modelled. Up to v16r it was a plain cream box
+
+  - name: Kirk Michael, former bank (left, opposite the chapel)
+    building: Isle of Man Bank
+    model: inn
+    model_opts: {storeys: 2, bays: 5, benches: 0, porch: false, chimneys: 0, frame: sill_stone, trim: stone_manx, plinth: stone_manx, window_style: sash_black,
+                 sill_look: sill_stone, cornice: {h: 0.4, proj: 0.15, parapet: 0.7, look: sill_stone, parapet_look: stone_manx}}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: stone_manx, roof: slate_grey, roof_shape: hipped, pitch_deg: 12, storeys: 2, storey_h: 3.2}
+    measured: footprint 175 m2, 19 m from the centre line on the left (map); seen in the 2023 onboard (484.0 s) a dark stone two-storey block on the left with pale stone bands, round-arched ground-floor windows, a parapet and steps up to its door; seen in a photograph of 11 Dec 2013 (Geograph 3781274) dark stone, two storeys, five bays, round-arched ground-floor windows, parapet, set back behind a stone wall
+    estimated: heights; the ground-floor windows are drawn square-headed
+
+  - name: Kirk Michael Parish Church
+    building: St Michael & All Angels (Michael Parish Church)
+    style: {kind: church, wall: pebbledash_buff, roof: slate_grey, chimneys: 0, tower: {height: 17, size: 4.6, at: west}}
+    measured: footprint 22 x 22 m (cruciform), 30-50 m left of the course at the north end of the village (map); seen in the 2023 onboard (485.6-486.2 s) its square tower with corner pinnacles above the roofs ahead on the left; seen in photographs of 6 Aug 2015 (Geograph 4614699), 16 May 2023 (7551356) and 20 Feb 2024 (Wikimedia Commons) brown and buff render with stone dressings, grey slate, cruciform with gabled transepts and slim octagonal turrets at the east corners, a west tower of three stages with louvred belfry openings, battlements and four corner pinnacles, a stone and timber lych gate on the road edge; 1835, by John Welch (Michael Commissioners)
+    estimated: tower 17 m to the parapet (about 20 m to the pinnacle tips by eye) and 4.6 m square; the transepts, east turrets and the lych gate are not modelled (it was dark stone with a 15 m tower)
 
   - name: Bishopscourt
     building: Bishopscourt

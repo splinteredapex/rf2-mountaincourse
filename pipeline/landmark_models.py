@@ -579,16 +579,151 @@ def inn(lm, it, poly, st, lay, surface, P):
     return n
 
 
-def lancet(lay, c, mid, t, out, z0, w, h, P, surround="sill_stone", kind=KIND):
-    """Pointed church window: dark glass in a stone surround with a pointed head."""
+def lancet(lay, c, mid, t, out, z0, w, h, P, surround="sill_stone", kind=KIND, glass="window", head=0.9):
+    """Pointed church window: dark glass in a stone surround with a pointed head (head = its height / width; about
+    0.5 reads as a round head)."""
     rect(lay, surround, c, mid - t * (w / 2 + 0.12), mid + t * (w / 2 + 0.12), z0 - 0.12, z0 + h, out, P, 0.03, kind)
-    rect(lay, "window", c, mid - t * w / 2, mid + t * w / 2, z0, z0 + h, out, P, 0.05, kind)
+    rect(lay, glass, c, mid - t * w / 2, mid + t * w / 2, z0, z0 + h, out, P, 0.05, kind)
     a, b = mid - t * (w / 2 + 0.12) + out * 0.03, mid + t * (w / 2 + 0.12) + out * 0.03
-    lay.look(kind, surround, c[0], c[1], [P(*a, z0 + h), P(*b, z0 + h), P(*(mid + out * 0.03), z0 + h + w * 0.9 + 0.12)],
+    lay.look(kind, surround, c[0], c[1], [P(*a, z0 + h), P(*b, z0 + h), P(*(mid + out * 0.03), z0 + h + w * head + 0.12)],
              np.array([*out, 0.0]), corners=False)
     a, b = mid - t * w / 2 + out * 0.05, mid + t * w / 2 + out * 0.05
-    lay.look(kind, "window", c[0], c[1], [P(*a, z0 + h), P(*b, z0 + h), P(*(mid + out * 0.05), z0 + h + w * 0.9)],
+    lay.look(kind, glass, c[0], c[1], [P(*a, z0 + h), P(*b, z0 + h), P(*(mid + out * 0.05), z0 + h + w * head)],
              np.array([*out, 0.0]), corners=False)
+
+
+def _first_end(lm, fr, surface):
+    """-1 or +1: the end of the footprint's long axis (fr.u) that the lap reaches first."""
+    ka = int(surface.station_offset(np.array([(fr.o - fr.u * fr.L)[0]]), np.array([(fr.o - fr.u * fr.L)[1]]))[0][0])
+    kb = int(surface.station_offset(np.array([(fr.o + fr.u * fr.L)[0]]), np.array([(fr.o + fr.u * fr.L)[1]]))[0][0])
+    return -1.0 if lm.sc.st[ka] <= lm.sc.st[kb] else 1.0
+
+
+def chapel(lm, it, poly, st, lay, surface, P):
+    """Gabled chapel or village hall on its measured footprint (model_only): a plain rectangular hall under one
+    pitched roof with its gable front to a compass bearing (or to the road), stepped round- or pointed-headed windows
+    in the gable, windows down the sides, optional door, bargeboards and a lower gabled porch range in front.
+    As Ebenezer Methodist and the hall beside it at Kirk Michael (2023 onboard 483.8-484.2 s, photographs 2015-16)."""
+    o = it.get("model_opts") or {}
+    g = geom_of(lm, poly, surface)
+    fr = Frame(poly)
+    c = (g["cx"], g["cy"])
+    u, v, L, W = fr.u, fr.v, fr.L, fr.W
+    if o.get("front_bearing_deg") is not None:
+        fb = math.radians(float(o["front_bearing_deg"]))
+        want = np.array([math.sin(fb), math.cos(fb)])
+    else:
+        want = g["to_road"]
+    if abs(float(np.dot(v, want))) > abs(float(np.dot(u, want))) and not o.get("keep_axis"):
+        u, v, L, W = v, -u, W, L                                    # the gable front is the wall facing `want`
+    sf = 1.0 if float(np.dot(u, want)) > 0 else -1.0
+    z = g["top_ground"]
+    wall, side, roof = o.get("wall", "stone_manx"), o.get("side_wall", o.get("wall", "stone_manx")), o.get("roof", "slate_grey")
+    hw = float(o.get("wall_m", 5.0))
+    rise = math.tan(math.radians(float(o.get("pitch_deg", 40.0)))) * W
+    sur = o.get("surround", "sill_stone")
+    head = float(o.get("head", 0.5))
+
+    def pt(a, b):
+        return fr.o + u * a + v * b
+    for s_ in (-1, 1):                                              # side walls and their windows
+        n = v * s_
+        p0, p1 = (pt(-L, s_ * W), pt(L, s_ * W)) if s_ < 0 else (pt(L, s_ * W), pt(-L, s_ * W))
+        rect(lay, side, c, p0, p1, g["base"], z + hw, n, P, 0.0)
+        ns = int(o.get("side_windows", 3))
+        for k in range(ns):
+            lancet(lay, c, pt(-L + 2 * L * (k + 0.5) / ns, s_ * W), u, n, z + float(o.get("side_sill_m", 1.6)), 0.8,
+                   max(hw - float(o.get("side_sill_m", 1.6)) - 1.3, 0.8), P, sur, head=head)
+    for s_ in (-1, 1):                                              # gable walls
+        n = u * s_
+        lk = wall if s_ == sf else side
+        p0, p1 = (pt(s_ * L, W), pt(s_ * L, -W)) if s_ < 0 else (pt(s_ * L, -W), pt(s_ * L, W))
+        rect(lay, lk, c, p0, p1, g["base"], z + hw, n, P, 0.0)
+        lay.textured(KIND, lk, c[0], c[1], [P(*p0, z + hw), P(*p1, z + hw), P(*pt(s_ * L, 0), z + hw + rise)], np.array([*n, 0.0]),
+                     corners=False)
+    gable_roof(lay, roof, c, pt(-L - 0.3, 0), pt(L + 0.3, 0), W + 0.3, z + hw - 0.15, rise * (W + 0.3) / W, P)
+    # the front: door, stepped windows, flanking lights, bargeboards
+    n, tt = u * sf, v * sf
+    fm = pt(sf * L, 0)
+    zs = z + float(o.get("sill_m", 2.2))
+    if o.get("door", False):
+        door(lay, c, fm, tt, n, z, P, o.get("door_look", "door"), sur, w=1.5, h=2.3, fanlight=False)
+        zs = max(zs, z + 3.2)
+    nw = int(o.get("front_windows", 3))
+    ww = float(o.get("window_w", 1.0))
+    for k in range(nw):
+        off = (k - (nw - 1) / 2) * (ww + 0.55)
+        tall = hw + rise * 0.45 - (zs - z) - abs(off) * 0.55
+        lancet(lay, c, fm + tt * off, tt, n, zs, ww, max(tall, 1.0), P, sur, head=head)
+    if o.get("flank_windows", False):
+        for s_ in (-1, 1):
+            lancet(lay, c, fm + tt * s_ * (W - 1.3), tt, n, zs, 0.7, max(hw - (zs - z) - 1.2, 0.8), P, sur, head=head)
+    bb = o.get("bargeboards")
+    if bb:
+        ap = pt(sf * (L + 0.32), 0)
+        for s_ in (-1, 1):
+            e = pt(sf * (L + 0.32), s_ * (W + 0.3))
+            pts = [P(*e, z + hw - 0.15), P(*ap, z + hw - 0.15 + rise * (W + 0.3) / W), P(*ap, z + hw - 0.4 + rise * (W + 0.3) / W), P(*e, z + hw - 0.4)]
+            lay.look(KIND, bb, c[0], c[1], pts if s_ * sf > 0 else pts[::-1], np.array([*n, 0.0]), corners=False)
+    pr = o.get("porch")
+    if pr:                                                          # a lower gabled range across the front
+        pw, pd, ph = float(pr.get("w", W * 1.2)), float(pr.get("d", 2.5)), float(pr.get("h", 2.6))
+        q = fm + n * pd / 2
+        _abox(lay, KIND, pr.get("wall", wall), q[0], q[1], g["base"], P, pd, pw, z + ph - g["base"], math.atan2(n[1], n[0]), top=False)
+        gable_roof(lay, pr.get("roof", roof), c, fm + n * (pd + 0.25), fm - n * 0.05, pw / 2 + 0.2, z + ph - 0.1,
+                   pw / 2 * math.tan(math.radians(float(pr.get("pitch_deg", 40.0)))), P, ends_look=pr.get("wall", wall))
+        door(lay, c, fm + n * pd, tt, n, z, P, pr.get("door_look", "door"), sur, w=1.3, h=2.1, fanlight=False)
+    return 1
+
+
+def castellated(lm, it, poly, st, lay, surface, P):
+    """Battlemented stone block in parts of different height along its footprint (model_only): the Old Courthouse at
+    Kirk Michael (2023 onboard 480.9 s, estate agent photograph of about 2016-19): flat roofs hidden behind
+    crenellated parapets, tall pointed windows on the road wall. model_opts.parts: [from, to, height_m, windows,
+    window_h] with from/to as fractions of the length, starting at the end the lap reaches first."""
+    o = it.get("model_opts") or {}
+    g = geom_of(lm, poly, surface)
+    fr = Frame(poly)
+    c = (g["cx"], g["cy"])
+    u, v, L, W = fr.u, fr.v, fr.L, fr.W
+    s0 = _first_end(lm, fr, surface)
+    s_road = 1.0 if float(np.dot(v, g["to_road"])) > 0 else -1.0
+    z = g["top_ground"]
+    wall = o.get("wall", "stone_manx")
+    hd = math.atan2(u[1], u[0])
+    mw, mh, md, gap = float(o.get("merlon_w", 0.7)), float(o.get("merlon_h", 0.55)), 0.35, float(o.get("merlon_gap", 0.6))
+
+    def pt(f, b):
+        return fr.o + u * s0 * (L - 2 * L * f) + v * b
+    for f0, f1, h, nwin, wh in o.get("parts", [[0.0, 1.0, 6.5, 3, 3.2]]):
+        cs = [pt(f0, -W), pt(f1, -W), pt(f1, W), pt(f0, W)]
+        _prism(lay, KIND, wall, cs, g["base"], z + h + 0.5, P, top=False)                       # walls and the parapet's solid course
+        lay.look("Roofs", o.get("roof", "flashing_lead"), c[0], c[1], [P(*q, z + h) for q in cs], _up(), corners=False)
+        cen = np.mean(cs, axis=0)
+        for k in range(4):                                                                       # merlons
+            a, b = cs[k], cs[(k + 1) % 4]
+            ln = float(np.linalg.norm(b - a))
+            t = (b - a) / ln
+            nrm = np.array([t[1], -t[0]])
+            if float(np.dot(nrm, (a + b) / 2 - cen)) < 0:
+                nrm = -nrm
+            if float(np.dot(nrm, g["to_road"])) < -0.5:
+                continue                                                                         # the back is not seen
+            nm = max(2, int(round((ln + gap) / (mw + gap))))
+            for j in range(nm):
+                q = a + t * (mw / 2 + (ln - mw) * j / (nm - 1)) - nrm * md / 2
+                _abox(lay, KIND, wall, q[0], q[1], z + h + 0.5, P, mw, md, mh, math.atan2(t[1], t[0]))
+        n = v * s_road
+        for j in range(int(nwin)):                                                               # pointed windows, road wall
+            f = f0 + (f1 - f0) * (j + 0.5) / nwin
+            lancet(lay, c, pt(f, s_road * W), u, n, z + float(o.get("sill_m", 1.3)), float(o.get("window_w", 1.25)), float(wh), P,
+                   o.get("surround", "sill_stone"), glass=o.get("glass", "window"), head=0.8)
+    if o.get("door_end") in ("last", "first"):                                                   # plank door in an end wall
+        f = 1.0 if o["door_end"] == "last" else 0.0
+        n = u * s0 * (1.0 if f else -1.0)
+        door(lay, c, pt(f, 0.0), v, n, z, P, o.get("door_look", "door"), "sill_stone", w=1.1, h=2.1, fanlight=False)
+    _ = hd
+    return 1
 
 
 def church(lm, it, poly, st, lay, surface, P):
@@ -1573,4 +1708,4 @@ def geom_of(lm, poly, surface):
                 to_road=-np.sign(o_ or 1.0) * np.array([sc.le[i_], sc.ln[i_]]), dist_road=abs(o_) - sc.half[i_])
 
 
-MODELS = {"church": church, "inn": inn, "cottage": inn, "shelter": shelter, "grandstand": grandstand, "station": station}
+MODELS = {"chapel": chapel, "castellated": castellated, "church": church, "inn": inn, "cottage": inn, "shelter": shelter, "grandstand": grandstand, "station": station}

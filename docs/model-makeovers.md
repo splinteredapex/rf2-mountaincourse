@@ -238,3 +238,17 @@ church on the A1 between Glen Vine and Crosby.
 | Halfway House (former Waggon & Horses), closed about 1995, now a house | text CAMRA (10 Jan 2019) | unchanged (salmon render from Chris's photo set) |
 
 Cost, t_cr 6.50-8.50 km: 360,091 / 362 -> 360,161 / 362. New: `style.bellcote`, inn `front_gables`.
+
+### 5 Kirk Michael (22,980-23,330 m)
+
+| Fact | Source | Modelled |
+| --- | --- | --- |
+| Old Courthouse (1835, registered), right, hard on the pavement before the Mitre: grey rubble, battlemented parapets hiding the roofs; from the south a small single-storey cell block, the hall of two-storey height with three tall pointed windows (closed in grey in 2023), a lower castellated wing with two smaller pointed windows and a plank door facing the Mitre forecourt | film 480.4-481.0 s; photo iomtoday (9 Oct 2019, agent's photograph of about 2016-19); text iomtoday (19 Feb 2017) | new `castellated` model: three parts 3.6 / 6.8 / 4.4 m (est), merlons, pointed windows (it was a windowless box) |
+| The Mitre, right, behind an open forecourt: long two-storey range of about seven bays, smooth render (pale grey-green 2015, pale warm grey with a darker plinth 2020, near white in the 2023 film), slate, white two-over-two sashes, flat-roofed porches with a navy door, three white stacks, THE MITRE in black letters between the floors, post sign; "Mitre Hotel 1789" | film 481.3-481.7 s; photo Geograph 4614608 (5 Aug 2015), Waymarking (12 Jun 2020), CAMRA (29 Jun 2020) | seven bays, grey plinth, porch, navy door, name; white (est, as the film) |
+| Beer garden at the north end above a rubble wall about 1.3 m, people on benches | film 482.1 s; photo CAMRA | not modelled |
+| Village hall, right: pebbledash, steep red tile roof, green bargeboards, big round-arched gable window, lower red-tiled porch range, gate piers with green railings | film 483.8 s; photo Geograph 5076613 (8 Aug 2016) | new `chapel` model (which footprint and which wall is the front: est) |
+| Ebenezer chapel (1868), right: dark rubble gable front to the road, three tall round-headed windows and one each side, yellow-brick arches, slate roof, rendered sides, green railings | film 484.0-484.2 s; photo Geograph 4614644 (6 Aug 2015); text Manx Notebook | `chapel` model, gable front to 295 deg (it was a cream box) |
+| Former bank, left, opposite: dark stone, two storeys, five bays, round-arched ground-floor windows, parapet, steps | film 484.0 s; photo Geograph 3781274 (11 Dec 2013) | stone block with parapet and five bays |
+| St Michael and All Angels (1835), left at the north end, 30-50 m back: brown-buff render, slate, cruciform, east turrets, west tower of three stages with battlements and four pinnacles, lych gate on the road edge | film 485.6-486.2 s (tower above the roofs); photo Geograph 4614699 (2015), 7551356 (16 May 2023), Commons (20 Feb 2024) | buff render, west tower 17 m with pinnacles (it was dark stone, tower at the far end); lych gate not modelled |
+
+Cost, t_km 22.70-23.50 km: 185,852 / 184 -> 185,997 / 185. New models: `chapel`, `castellated`.
