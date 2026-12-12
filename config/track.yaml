@@ -200,7 +200,7 @@ performance:
   # Only things the car cannot hit, so the setting never changes the driving.
   detail: {TreesNear: full, Shrubs: high, Rail: high, Furniture: medium, Water: medium, FarHedges: high, FarBuildings: medium,
            Wires: high, TreesFar: high, Spectators: medium, Mist: medium,
-           Crowds: high, Parked: medium, Livestock: high, RoadAge: medium, HouseTrim: medium}
+           Crowds: high, Parked: medium, Livestock: high, RoadAge: medium, HouseTrim: medium, MoorCover: medium}
   default_m: 1500
   draw_m:
     RoadPaint: 350
@@ -216,6 +216,7 @@ performance:
     Livestock: 500                 # sheep on the Mountain
     TreesNear: 350                 # leaf clusters; the crossed crown cards (Trees) carry on beyond
     Shrubs: 450
+    MoorCover: 200                 # heather and moor-grass clumps beside the Mountain road (scenery._moor_cover): low, so gone early
     Rail: 600
     RaceDay: 700
     Hedges: 900

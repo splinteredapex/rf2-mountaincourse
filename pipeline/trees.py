@@ -20,6 +20,7 @@ import numpy as np
 
 import leafart
 import texgen
+from normals import card_normal
 
 CELL = 512
 GRID = 4          # 4 x 4 cells in a 2048 atlas
@@ -335,17 +336,22 @@ def atlas(kind, seed=7):
 
 
 # ----------------------------------------------------------------------------- geometry
-def _card(mesh, P, centre, right, up, w, h, rect, zoff=0.0):
-    """Double-sided vertical/tilted quad, centre at the bottom-middle when zoff=0 else centred."""
+def _card(mesh, P, centre, right, up, w, h, rect, zoff=0.0, mass=None, up_weight=1.0, tint=None):
+    """Double-sided vertical/tilted quad, centre at the bottom-middle when zoff=0 else centred.
+    Shading (12 Dec, pipeline/normals.py card_normal): each face keeps its own normal, turned part of the way
+    out from `mass` (world point: the middle of the crown or clump; default the card's own foot) and up by
+    up_weight, so the cards of one crown or clump are lit more alike."""
     u0, v0, u1, v1 = rect
     c = np.asarray(centre, float)
     a = c - right * w / 2 + up * zoff * h
     b = c + right * w / 2 + up * zoff * h
-    pts = [P(*a), P(*b), P(*(b + up * h)), P(*(a + up * h))]
+    world = [a, b, b + up * h, a + up * h]
+    pts = [P(*q) for q in world]
     uv = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
     nrm = np.cross(right, up)
-    mesh.face(pts, nrm, uv)
-    mesh.face(pts, -nrm, uv)
+    nrm = nrm / max(np.linalg.norm(nrm), 1e-9)
+    for sgn in (1.0, -1.0):
+        mesh.face(pts, nrm * sgn, uv, tint=tint, vn=card_normal(world, c if mass is None else mass, up_weight, nrm * sgn))
 
 
 def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top, clusters=None, full=False, floor=None):
@@ -370,7 +376,8 @@ def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top
         a = a0 + k * np.pi / 3
         right = np.array([math.cos(a), math.sin(a), 0.0])
         rect = crown_rect(species, 0 if full else (v0 + k) % nv if k < 2 else v0)    # mix both drawings on one tree
-        _card(far_mesh, P, (cx, cy, base), right, up, width * rng.uniform(0.86, 1.1), height * rng.uniform(0.95, 1.04), rect)
+        _card(far_mesh, P, (cx, cy, base), right, up, width * rng.uniform(0.86, 1.1), height * rng.uniform(0.95, 1.04), rect,
+              mass=(cx, cy, (cb + top) / 2), up_weight=0.45)
     if near_mesh is None or species not in CLUSTER_CELL:
         return
     crect = cell_rect(CLUSTER_CELL[species])                      # 4 x 4 atlas
@@ -389,7 +396,7 @@ def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top
         if floor is not None:
             s = min(s, max((top - floor) * 0.9, 1.0))
             pos[2] = max(pos[2], floor + s * 0.5)
-        _card(near_mesh, P, pos, right, upv, s, s, crect, zoff=-0.5)
+        _card(near_mesh, P, pos, right, upv, s, s, crect, zoff=-0.5, mass=mid, up_weight=0.45)
 
 
 # ----------------------------------------------------------------------------- shrubs
@@ -489,7 +496,7 @@ def shrub_atlas(seed=11):
     return big
 
 
-def shrub_cards(mesh, P, rng, look, x, y, z, h, r, cards=None):
+def shrub_cards(mesh, P, rng, look, x, y, z, h, r, cards=None, tint=None):
     """One clump: 3 fanned cards (4 for wide clumps), each with its own drawing of the look, pushed a little off
     the centre and leaning out, so the clump has body from every side instead of a crossed X (makeover #14).
     cards: how many (2 for the small clumps that stand thick on a bank face: item 5, 12 Dec)."""
@@ -505,7 +512,8 @@ def shrub_cards(mesh, P, rng, look, x, y, z, h, r, cards=None):
         up = np.array([0.0, 0.0, 1.0]) + nrm * side * rng.uniform(0.12, 0.30)   # leaning out
         up /= np.linalg.norm(up)
         rect = cell_rect(SHRUB_CELL[(look, int(rng.integers(0, 2)))])
-        _card(mesh, P, (x + off[0], y + off[1], z - 0.12), right, up, 2 * r * rng.uniform(0.8, 1.05), h * 1.15 + 0.12, rect)
+        _card(mesh, P, (x + off[0], y + off[1], z - 0.12), right, up, 2 * r * rng.uniform(0.8, 1.05), h * 1.15 + 0.12, rect,
+              mass=(x, y, z - 0.12), up_weight=1.3, tint=tint)
 
 
 def bank_clump(mesh, P, rng, look, x, y, z, h, r, out, slope=0.0):
