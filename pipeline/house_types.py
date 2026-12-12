@@ -562,6 +562,9 @@ def film_row(sc, poly):
             continue
         if fr["setback"] in ("0", "1", "2") and dist > 14:
             continue
+        own = getattr(sc, "film_single", {}).get((fr["film"], fr["a"], fr["b"], fr["side"], fr["value"]))
+        if own is not None and own != (round(float(poly.centroid.x), 1), round(float(poly.centroid.y), 1)):
+            continue                                # a one-building row given to another footprint (film_buildings.apply)
         key = (fr["q"], -abs(sm - (fr["a"] + fr["b"]) / 2))
         if best is None or key > best[0]:
             best = (key, fr)
@@ -728,10 +731,16 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
         film_walls = [w_ for w_ in (st_.get("film_walls") or []) if w_ in CELLS]
         zfs = [ground((i + 0.5) * wu) + 0.12 for i in range(n)]
         eaves, specs = [], []
+        # "blue-grey house then white cottages": the colours in the order the rider meets them (villages pass 12 Dec)
+        order = bool(st_.get("film_order")) and len(film_walls) > 1
+        ja, jb = (int(tree.query(q_)[1]) for q_ in (a, b))
+        fwd = sc.st[jb] >= sc.st[ja]
         for i in range(n):
             lk = dict(looks)
             lk["door"] = door_style()
-            if len(film_walls) > 1:
+            if order:
+                lk["wall"] = film_walls[min(i if fwd else n - 1 - i, len(film_walls) - 1)]
+            elif len(film_walls) > 1:
                 lk["wall"] = str(hr.choice(film_walls))
             elif row is None and not stone and not brick and n > 1 and hr.random() < 0.45:
                 lk["wall"] = str(hr.choice(PASTELS))

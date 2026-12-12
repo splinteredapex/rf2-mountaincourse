@@ -56,6 +56,30 @@ be seen, e.g. `walls_both`, `hedges_both`, `houses_both`, `wall_L_hedge_R`, `ope
 
 **trees**: `canopy_over_road`, `trees_close` (trunks within 5 m), `trees_back` (beyond 5 m), `none`.
 
+## Race day: people, marshals, race barriers, flags, race furniture (12 Dec 2026)
+
+`data/raceday_survey.csv`: the same sheets read a second time, for what stands there only on race days. Same columns
+as `data/roadside_survey.csv`, same confidence, placed by the same alignment model in every `merge`. 24 stretches of
+5 km (12 a film), every sheet read; the stretch files are `work/raceday_out/<film>__<from>_<to>.csv` and `ingest`
+adds them. All rows are SEEN. Reader: `pipeline/raceday.py`. Generators: `docs/crowds.md` ("From the films").
+
+| kind | value | notes |
+| --- | --- | --- |
+| `people` | `<density>@<place>`: density `none`, `few` (1-3 per 20 m), `group` (4-10), `crowd` (over 10), `unclear`; place `verge`, `pavement`, `bank_top`, `wall`, `garden`, `behind_barrier`, `grandstand`, `field`, `building`, `junction`, `hillside` | continuous on both sides; spectators only, not marshals; `setback` = front row from the road edge |
+| `marshal` | `marshals` (count in notes), `post`, `hut`, `medic`, `police` | points |
+| `barrier` | `none`, `red_white_blocks`, `air_fence`, `straw_bales`, `padding`, `tyre_stack`, `sheeted_fence`, `boards`, `banner`, `crowd_barrier_yellow`, `crowd_barrier_grey`, `tape`, `unclear` | continuous on both sides; `height` and `setback` as for edges |
+| `flag` | `flagpole`, `bunting`, `feather_flag`, `marshal_flag` | points or runs |
+| `furniture` | `tv_tower`, `camera_platform`, `scaffold`, `stand`, `van`, `cars`, `tent`, `campsite`, `portaloo`, `big_screen`, `speaker`, `footbridge`, `gantry`, `burger_van` | points or runs |
+
+What the films are: the 2023 lap looks like a practice or evening session (people on 10.6 % of side cells); the 2025
+Harrison film is a sidecar onboard that banks hard, so the outside of each bend is often out of frame (`unclear`) and
+its screen reflects the fairing (red, white and blue patches the surveyors ignored). Things seen ahead are placed
+10 to 40 m beyond the frame label, so a row's station is good to about 20 m. Blue sheeted padding is logged as
+`air_fence` at medium confidence where it could be sheeted bales.
+
+`python tools/raceday_check.py build/lap` scores a build against these rows from its meshes (people present or
+absent; barriers by class), per sector.
+
 ## After the survey
 
 `python tools/film_survey.py ingest` adds new stretches' rows to `data/roadside_survey.csv` (and paint rows to

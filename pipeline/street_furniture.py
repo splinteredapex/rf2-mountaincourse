@@ -887,3 +887,17 @@ def lamp_head(lay, x, y, z, t, f, P, style="column", kind="Poles", h=None):
     for (a0, h0), (a1, h1) in zip(arm, arm[1:]):
         _tube(lay, kind, "steel_grey", [*(c + f * a0), z + h0], [*(c + f * a1), z + h1], 0.035, P)
     _lantern(lay, kind, c + f * 1.02, f, z + h + 0.26, P)
+
+
+def portaloo(lay, x, y, z, t, f, P, look="sign_blue", kind="Spectators"):
+    """Portable toilet cabin (seen at viewing spots in the 2023 and 2025 films; data/raceday_survey.csv): a
+    1.1 m square cabin 2.2 m high with a white roof cap, door to the road. 22 triangles. Size ESTIMATED."""
+    hd = _hd(t)
+    _abox(lay, kind, look, x, y, z - 0.1, P, 1.1, 1.1, 2.25, hd)
+    _abox(lay, kind, "steel_white", x, y, z + 2.15, P, 1.16, 1.16, 0.1, hd)
+
+
+def tyre_stack(lay, x, y, z, P, n=4, kind="RaceDay"):
+    """A stack of car tyres (seen: 2023 film, a few wall ends and gateways; data/raceday_survey.csv): one black
+    eight-sided drum 0.62 m across, 0.2 m a tyre. ESTIMATED size."""
+    _octo(lay, "trim_black", x, y, z - 0.05, z + 0.2 * n, 0.31, P=P, kind=kind, sides=8)
