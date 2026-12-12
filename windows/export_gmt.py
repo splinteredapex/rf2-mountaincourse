@@ -334,6 +334,70 @@ def vertex_colours(me):
     return vals.ravel().tolist()
 
 
+NORMAL_ATTR = "smc_n"
+
+
+def objects_with_vn(obj_path):
+    """Names of the OBJ's objects whose faces name a normal (v/vt/vn). Blender's importer marks every mesh of a
+    file as having custom normals as soon as one object has them, so the mesh cannot tell us."""
+    out, name, seen = set(), None, False
+    with open(obj_path, encoding="utf-8", errors="ignore") as f:
+        for line in f:
+            if line.startswith("o "):
+                name, seen = line.split()[1], False
+            elif not seen and line.startswith("f "):
+                seen = True
+                t = line.split()[1].split("/")
+                if len(t) > 2 and t[2]:
+                    out.add(name)
+    return out
+
+
+def plain_normals(me):
+    """A mesh the OBJ gave no normals: back to what its smoothing flag alone gives (s 1: averaged at each vertex of
+    the object; s off: the face's own), exactly as before 12 Dec. The road surface is one of these."""
+    if me.has_custom_normals:
+        me.normals_split_custom_set([(0.0, 0.0, 0.0)] * len(me.loops))
+    me.use_auto_smooth = False
+
+
+def keep_normals(me):
+    """The mesh's shading normals as it was imported, one per face corner, into a corner attribute that survives
+    triangulation and the per-material split. Where the OBJ carries normals (vn: pipeline/normals.py gives curved
+    surfaces smooth ones and leaves walls, buildings and kerbs faceted) these are the OBJ's; without vn they are
+    what the OBJ's smoothing flag gives (s 1: averaged at each vertex of the object; s off: the face's own)."""
+    import numpy as np
+    me.calc_normals_split()
+    n = np.empty(len(me.loops) * 3, dtype=np.float32)
+    me.loops.foreach_get("normal", n)
+    a = me.attributes.get(NORMAL_ATTR) or me.attributes.new(NORMAL_ATTR, "FLOAT_VECTOR", "CORNER")
+    a.data.foreach_set("vector", n)
+    return bool(me.has_custom_normals)
+
+
+def apply_normals(me):
+    """Give the finished mesh the kept normals as custom split normals and compute the loop normals the add-on
+    writes. Until 12 Dec nothing computed them: the add-on reads MeshLoop.normal (mesh "Normals" = 0), which Blender
+    3.6 leaves at (0, 0, 0) until calc_normals_split() is called, so every GMT up to v16r carried zero normals
+    (measured: tools/gmt_normals.py) and the game had nothing to shade a curved surface with."""
+    import numpy as np
+    a = me.attributes.get(NORMAL_ATTR)
+    if a is None or len(a.data) != len(me.loops):
+        me.calc_normals_split()
+        return
+    n = np.empty(len(me.loops) * 3, dtype=np.float32)
+    a.data.foreach_get("vector", n)
+    n = n.reshape(-1, 3).astype(np.float64)
+    ln = np.linalg.norm(n, axis=1)
+    n[ln < 1e-6] = (0.0, 0.0, 1.0)
+    n /= np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None]
+    for poly in me.polygons:                 # custom normals are only used on smooth faces
+        poly.use_smooth = True
+    me.use_auto_smooth = True
+    me.normals_split_custom_set(n.tolist())
+    me.calc_normals_split()
+
+
 def set_uv_layers(me, scales):
     """UV_A..UV_D = the OBJ's UV (metres) times each layer's scale (materials.json)."""
     import numpy as np
@@ -394,6 +458,8 @@ def export_file(obj_path, gmts, tmpl, kd, maps, cache, lods, man=None, quads=Non
             m.name = "_obj_" + m.name
     meshes = [o for o in bpy.data.objects if o.type == "MESH"]
     over = []
+    custom_n = 0
+    with_vn = objects_with_vn(obj_path)
     for ob in meshes:
         name = ob.name
         me = ob.data
@@ -401,6 +467,11 @@ def export_file(obj_path, gmts, tmpl, kd, maps, cache, lods, man=None, quads=Non
         # object rotation. The exporter ignores object transforms, so bake it into the mesh.
         me.transform(ob.matrix_world)
         ob.matrix_world = Matrix.Identity(4)
+        own_n = name in with_vn
+        if own_n:
+            custom_n += keep_normals(me)
+        else:
+            plain_normals(me)
         # Triangulate: the GMT stores triangles.
         import bmesh
         bm = bmesh.new()
@@ -468,7 +539,10 @@ def export_file(obj_path, gmts, tmpl, kd, maps, cache, lods, man=None, quads=Non
                 part.data.materials.clear()
                 part.data.materials.append(m)
                 part.parent = e
+                apply_normals(part.data) if own_n else part.data.calc_normals_split()
             bpy.data.objects.remove(ob, do_unlink=True)
+        else:
+            apply_normals(me) if own_n else me.calc_normals_split()
     # One add-on call per packing mode: export_packed_quads is a setting of the call, and the add-on
     # writes the selected empties (with their child meshes).
     r = []
@@ -483,6 +557,7 @@ def export_file(obj_path, gmts, tmpl, kd, maps, cache, lods, man=None, quads=Non
         r.append(bpy.ops.export_scene.export_gmt_override(directory=gmts, filename="x.gmt",
                                                           filepath=os.path.join(gmts, "x.gmt"),
                                                           export_packed_quads=packed))
+    print(f"GMT normals: {custom_n} of {len(meshes)} meshes carry the OBJ's own (vn)")
     return len(meshes), over, r
 
 

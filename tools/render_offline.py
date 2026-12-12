@@ -38,7 +38,7 @@ def camera(build, station, ahead, side):
     return p, q
 
 
-def cut(build, centre, reach, out_obj, parts=None):
+def cut(build, centre, reach, out_obj, parts=None, no_normals=False):
     """Objects with a vertex within reach of centre (east, north) -> one OBJ, re-centred, Z up."""
     cx, cy, cz = centre
     files = sorted(build.glob("track_s*.obj")) + sorted(build.glob("scenery_s*.obj"))
@@ -46,11 +46,11 @@ def cut(build, centre, reach, out_obj, parts=None):
     if parts:
         files = [f for f in files if any(f.stem.endswith(f"_s{int(k):02d}") for k in parts)]
     mats = set()
-    vout, vtout, fout = [], [], []
+    vout, vtout, vnout, fout = [], [], [], []
     for path in files:
         if "coll" in path.name or "horizon" in path.name:
             continue
-        V, VT = [], []
+        V, VT, VN = [], [], []
         objs = []                                         # (name, [(material, [face index lists])])
         cur = None
         with open(path, encoding="utf-8", errors="ignore") as f:
@@ -60,17 +60,25 @@ def cut(build, centre, reach, out_obj, parts=None):
                     V.append(line.split()[1:])
                 elif c == "vt":
                     VT.append(line.split()[1:3])
+                elif c == "vn":
+                    VN.append(line.split()[1:4])
                 elif c == "f ":
-                    cur[1][-1][1].append([tuple(int(x) for x in t.split("/")[:2]) for t in line.split()[1:]])
+                    # (v, vt, vn): vn 0 when the OBJ gives the face no normal (faceted, or smoothed by its `s` flag)
+                    cur[1][-1][1].append([tuple(int(x) if x else 0 for x in (t.split("/") + ["0"])[:3]) for t in line.split()[1:]])
                 elif c == "o ":
-                    cur = (line.split()[1], [("", [])])
+                    cur = (line.split()[1], [("", [])], {})
                     objs.append(cur)
                 elif line.startswith("usemtl"):
                     cur[1].append((line.split()[1], []))
-        for name, parts in objs:
+                elif c == "s ":
+                    # the smoothing flag, kept per material block: `s 1` = lit smooth across the object's shared
+                    # vertices (the track's ground and road, as the game draws them), `s off` = faceted. Before
+                    # 12 Dec the cut dropped it, so every offline render drew the ground faceted as well.
+                    cur[2][len(cur[1]) - 1] = line.split()[1] not in ("off", "0")
+        for name, parts, smooth in objs:
             if name.startswith(("Coll", "TreeShadow", "Mist", "x", "PITLIGHT", "StartLight")):
                 continue
-            idx = {a for _, fs in parts for face in fs for a, _ in face}
+            idx = {c_[0] for _, fs in parts for face in fs for c_ in face}
             if not idx:
                 continue
             near = False
@@ -83,15 +91,15 @@ def cut(build, centre, reach, out_obj, parts=None):
                     break
             if not near:
                 continue
-            remap_v, remap_t = {}, {}
-            for m, fs in parts:
+            remap_v, remap_t, remap_n = {}, {}, {}
+            for pi, (m, fs) in enumerate(parts):
                 if not fs:
                     continue
                 mats.add(m)
-                fl = [f"usemtl {m}"]
+                fl = [f"usemtl {m}", "s 1" if smooth.get(pi) and not no_normals else "s off"]
                 for face in fs:
                     out = []
-                    for a, t in face:
+                    for a, t, nn in face:
                         if a not in remap_v:
                             v = V[a - 1]
                             x, z, y = float(v[0]) - cx, float(v[1]) - cz, -float(v[2]) - cy
@@ -101,12 +109,19 @@ def cut(build, centre, reach, out_obj, parts=None):
                         if t not in remap_t:
                             vtout.append(f"vt {VT[t - 1][0]} {VT[t - 1][1]}")
                             remap_t[t] = len(vtout)
-                        out.append(f"{remap_v[a]}/{remap_t[t]}")
+                        if nn and not no_normals:
+                            if nn not in remap_n:
+                                q = VN[nn - 1]
+                                vnout.append(f"vn {q[0]} {-float(q[2]):.3f} {q[1]}")      # (x, up, -north) -> (east, north, up)
+                                remap_n[nn] = len(vnout)
+                            out.append(f"{remap_v[a]}/{remap_t[t]}/{remap_n[nn]}")
+                        else:
+                            out.append(f"{remap_v[a]}/{remap_t[t]}")
                     fl.append("f " + " ".join(out))
                 fout.append((name, fl))
         print(f"{path.name}: {len(fout)} objects kept so far", flush=True)
     with open(out_obj, "w") as f:
-        f.write("\n".join(vout) + "\n" + "\n".join(vtout) + "\n")
+        f.write("\n".join(vout) + "\n" + "\n".join(vtout) + "\n" + "\n".join(vnout) + "\n")
         for name, fl in fout:
             f.write(f"o {name}\n" + "\n".join(fl) + "\n")
     return mats
@@ -122,6 +137,8 @@ def main():
     ap.add_argument("--side", type=float, default=0.0)
     ap.add_argument("--height", type=float, default=1.15)
     ap.add_argument("--parts", default="", help="only these OBJ parts, e.g. 1,13 (default: all; slow)")
+    ap.add_argument("--faceted", action="store_true", help="ignore the OBJ's normals and smoothing: every face flat (as the offline renders were before 12 Dec)")
+    ap.add_argument("--res", default="2400x1000")
     ap.add_argument("--grain-linear", action="store_true",
                     help="read grain maps as numbers, not sRGB colour (see render_offline_blender.py); default off = as v16r's renders")
     a = ap.parse_args()
@@ -129,12 +146,12 @@ def main():
     p, q = camera(build, a.station, a.ahead, a.side)
     tmp = Path(os.environ.get("TEMP", "/tmp")) / f"render_offline_{build.name}_{int(a.station)}"
     tmp.mkdir(parents=True, exist_ok=True)
-    mats = cut(build, p, a.reach, tmp / "cut.obj", [x for x in a.parts.split(",") if x])
+    mats = cut(build, p, a.reach, tmp / "cut.obj", [x for x in a.parts.split(",") if x], a.faceted)
     man = json.load(open(build / "textures/materials.json", encoding="utf-8"))["materials"]
     spec = {"textures": str((build / "textures").resolve()), "materials": {m: man.get(m) for m in mats},
             "cam": [0.0, 0.0, a.height], "look": [q[0] - p[0], q[1] - p[1], q[2] - p[2] + a.height * 0.6],
             "obj": str((tmp / "cut.obj").resolve()), "out": str(Path(a.out).resolve()),
-            "grain_linear": bool(a.grain_linear)}
+            "grain_linear": bool(a.grain_linear), "res": [int(x) for x in a.res.split("x")]}
     (tmp / "spec.json").write_text(json.dumps(spec))
     r = subprocess.run([str(BLENDER), "--background", "--factory-startup", "--python",
                         str(ROOT / "tools/render_offline_blender.py"), "--", str(tmp / "spec.json")])
