@@ -14,8 +14,13 @@ lacks. Per kilometre and film it reports the median and the worst offset; a kilo
 or more (all rows, or the junction rows alone) is over `fail_m` FAILS, and the merge or the build stops. A single row over `fail_m` is listed as a warning:
 it is either a row to look at or a thing the map has elsewhere. Written to build/<section>/survey_alignment.csv.
 
-What it cannot see: the nearest mapped thing is taken, so in a town with a mouth every 60 m an error of 100 m
-can read as 20 m. It catches drift, not the last 20 m; checked anchors (data/film_anchors.csv) do that.
+In a town the nearest mouth or footprint is never far, so rows 90 m out can each read as 10 m. The check therefore
+also slides each kilometre's rows along the road (-150 to +150 m): if they fit the map clearly better somewhere
+else, that distance is the kilometre's drift (see drift()): a warning, and a FAIL when it is over `fail_m`, saves
+10 m of mean offset or more and rests on twelve rows or more. Run on the survey as it stood before the accuracy
+passes of 12 Dec it names the kilometres the four sectors then corrected by hand (5, 7, 10, 16, 23, 24, 37). It
+cannot see a stretch with no mapped building or road junction (Barregarrow, the Mountain), nor the last 20 m:
+checked anchors (data/film_anchors.csv) do that.
 MEASURED: the map side (junction mouths, footprints). SEEN: the film rows. Knobs: scenery.survey_alignment
 (fail_m, reach_m, strict).
 """
@@ -28,47 +33,107 @@ import numpy as np
 ROAD_CLASSES = {"trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"}
 NOT_BUILDINGS = {"other", "campsite", "caravan_site", "ruin"}
 FAIL_M, REACH_M, MIN_ROWS, NEAR_M = 40.0, 150.0, 3, 25.0
+DRIFT_GAIN_FAIL, DRIFT_FAIL_ROWS = 10.0, 12   # a slide must save this many metres of mean offset, over this many
+#                                               rows or more, to FAIL a kilometre; below that it is a warning (with 8
+#                                               or 9 rows the same kilometre read 40 m on before and after a 95 m move)
 COLS = ["film", "km", "rows", "median_m", "worst_m", "worst_at_m", "junction_rows", "junction_median_m",
-        "junction_worst_m", "building_rows", "building_median_m", "building_worst_m", "unmatched", "status"]
+        "junction_worst_m", "building_rows", "building_median_m", "building_worst_m", "unmatched", "drift_m", "status"]
 
 
-def offsets(rows, junctions, buildings, lo=-1e9, hi=1e9, reach=REACH_M):
-    """[(film, kind, station, side, offset or None, what)] for the junction and building rows between lo and hi.
-    junctions: (station, side, class, name); buildings: (station from, station to, side)."""
-    # a film junction is matched to a public road's mouth, or to a mouth of any class (service road, track) that
-    # stands within NEAR_M of it: the films call many of those a road
-    jroad = {sd: np.array(sorted(s for s, side, cls, _ in junctions if side == sd and cls in ROAD_CLASSES)) for sd in "LR"}
-    jany = {sd: np.array(sorted(s for s, side, cls, _ in junctions if side == sd)) for sd in "LR"}
-    bby = {sd: np.array(sorted((a, b) for a, b, side in buildings if side == sd)).reshape(-1, 2) for sd in "LR"}
+class MapSide:
+    """The map's junction mouths and footprints by side, and the offset of a film row from the nearest one."""
+
+    def __init__(self, junctions, buildings):
+        # a film junction is matched to a public road's mouth, or to a mouth of any class (service road, track)
+        # that stands within NEAR_M of it: the films call many of those a road
+        self.jroad = {sd: np.array(sorted(s for s, side, cls, _ in junctions if side == sd and cls in ROAD_CLASSES))
+                      for sd in "LR"}
+        self.jany = {sd: np.array(sorted(s for s, side, cls, _ in junctions if side == sd)) for sd in "LR"}
+        self.b = {sd: np.array(sorted((a, b) for a, b, side in buildings if side == sd)).reshape(-1, 2) for sd in "LR"}
+
+    def offset(self, kind, a, b, sd, reach=REACH_M):
+        """Row minus map (m) for a junction at a, or a building from a to b, on side sd; None if nothing in reach."""
+        if kind == "junction":
+            d = np.r_[a - self.jroad[sd], [x for x in a - self.jany[sd] if abs(x) <= NEAR_M]]
+        else:
+            bs = self.b[sd]
+            d = np.where(bs[:, 0] > b, b - bs[:, 0], np.where(bs[:, 1] < a, a - bs[:, 1], 0.0)) if len(bs) else np.array([])
+        if not len(d):
+            return None
+        k = int(np.argmin(np.abs(d)))
+        return float(d[k]) if abs(d[k]) <= reach else None
+
+
+def survey_rows(rows, lo=-1e9, hi=1e9):
+    """(film, kind, from, to, side, what) of the rows the check uses: junction_road and building rows of med or
+    high confidence between lo and hi."""
     out = []
     for r in rows:
         try:
             a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"] or r["station_from_m"])))
         except (TypeError, ValueError):
             continue
-        if b < lo or a > hi or r.get("side") not in ("L", "R"):
+        if b < lo or a > hi or r.get("side") not in ("L", "R") or r.get("confidence") not in ("med", "high"):
             continue
-        sd = r["side"]
-        if r.get("kind") == "opening" and r.get("value") == "junction_road" and r.get("confidence") in ("med", "high"):
-            d = np.r_[a - jroad[sd], [x for x in a - jany[sd] if abs(x) <= NEAR_M]]
-            k = int(np.argmin(np.abs(d))) if len(d) else -1
-            off = float(d[k]) if k >= 0 and abs(d[k]) <= reach else None
-            out.append((r["film"], "junction", a, sd, off, (r.get("notes") or "")[:60]))
-        elif r.get("kind") == "building" and r.get("confidence") in ("med", "high") \
-                and r.get("value") not in NOT_BUILDINGS:
-            bs = bby[sd]
-            if len(bs):
-                gap = np.where(bs[:, 0] > b, b - bs[:, 0], np.where(bs[:, 1] < a, a - bs[:, 1], 0.0))
-                k = int(np.argmin(np.abs(gap)))
-                off = float(gap[k]) if abs(gap[k]) <= reach else None
-            else:
-                off = None
-            out.append((r["film"], "building", (a + b) / 2, sd, off, f"{r.get('value')}: {(r.get('notes') or '')[:50]}"))
+        if r.get("kind") == "opening" and r.get("value") == "junction_road":
+            out.append((r["film"], "junction", a, a, r["side"], (r.get("notes") or "")[:60]))
+        elif r.get("kind") == "building" and r.get("value") not in NOT_BUILDINGS:
+            out.append((r["film"], "building", a, b, r["side"], f"{r.get('value')}: {(r.get('notes') or '')[:50]}"))
     return out
 
 
-def table(offs, fail_m=FAIL_M):
-    """Per film and kilometre: counts, median and worst absolute offset, status (ok, warn, FAIL)."""
+def offsets(rows, junctions, buildings, lo=-1e9, hi=1e9, reach=REACH_M):
+    """[(film, kind, station, side, offset or None, what)] for the junction and building rows between lo and hi.
+    junctions: (station, side, class, name); buildings: (station from, station to, side)."""
+    ms = MapSide(junctions, buildings)
+    return [(film, kind, (a + b) / 2, sd, ms.offset(kind, a, b, sd, reach), what)
+            for film, kind, a, b, sd, what in survey_rows(rows, lo, hi)]
+
+
+def drift(rows, junctions, buildings, lo=-1e9, hi=1e9, window=1000.0, span=200.0, cap=60.0, gain=5.0, min_rows=6):
+    """Per film and kilometre: the shift along the road at which the film's rows would fit the map best, if that
+    fit is clearly better than where they stand. In a town the nearest mouth or footprint is never far, so rows
+    90 m out can each read as 10 m; but slid back together they all land at once. For each shift of -span..span
+    (10 m steps) the cost is the mean offset (capped at `cap`; a row with nothing in reach costs `cap`). A shift
+    is reported when it lowers the cost by `gain` metres or more over `min_rows` rows or more; the single worst row
+    is left out of the cost.
+    Returns {(film, km): (shift_m, cost as placed, cost at the shift, rows)}; shift_m is what should be ADDED to
+    the rows' stations (so the rows stand -shift_m from the map)."""
+    ms = MapSide(junctions, buildings)
+    by = {}
+    for film, kind, a, b, sd, _ in survey_rows(rows, lo, hi):
+        by.setdefault((film, int(((a + b) / 2) // window)), []).append((kind, a, b, sd))
+    out = {}
+    for key, v in by.items():
+        if len(v) < min_rows:
+            continue
+
+        def cost(d):
+            o, w = [], []
+            for k, a, b, sd in v:
+                if k == "junction":           # public roads only here, and counted three times: in a town a mouth
+                    js = ms.jroad[sd]         # of some class is never far, and a terrace overlaps at any shift
+                    o.append(min(cap, float(np.abs(a + d - js).min())) if len(js) else cap)
+                    w.append(3.0)
+                else:
+                    x = ms.offset(k, a + d, b + d, sd, cap)
+                    o.append(cap if x is None else abs(x))
+                    w.append(1.0)
+            o, w = np.array(o), np.array(w)
+            i = int(np.argmax(o * w))         # the one worst row is left out: a single film-only house or junction
+            o, w = np.delete(o, i), np.delete(w, i)      # must not read as drift
+            return float((o * w).sum() / w.sum())
+        c0 = cost(0.0)
+        best = min(((cost(d), abs(d), d) for d in np.arange(-span, span + 1, 10.0)))
+        if c0 - best[0] >= gain and best[2] != 0:
+            out[key] = (float(best[2]), c0, best[0], len(v))
+    return out
+
+
+def table(offs, fail_m=FAIL_M, drifts=None):
+    """Per film and kilometre: counts, median and worst absolute offset, the drift (see drift()), status (ok, warn,
+    FAIL)."""
+    drifts = drifts or {}
     by = {}
     for film, kind, s, sd, off, what in offs:
         by.setdefault((film, int(s // 1000)), []).append((kind, s, sd, off, what))
@@ -85,8 +150,11 @@ def table(offs, fail_m=FAIL_M):
         row["worst_at_m"] = f"{max(m)[1]:.0f}" if m else ""
         med = float(np.median([x[0] for x in m])) if m else 0.0
         jm = [abs(o) for k, _, _, o, _ in v if o is not None and k == "junction"]
-        bad = (len(m) >= MIN_ROWS and med > fail_m) or (len(jm) >= MIN_ROWS and float(np.median(jm)) > fail_m)
-        row["status"] = "FAIL" if bad else "warn" if m and max(m)[0] > fail_m else "ok"
+        dr = drifts.get((film, km))
+        row["drift_m"] = f"{-dr[0]:+.0f}" if dr else ""
+        bad = (len(m) >= MIN_ROWS and med > fail_m) or (len(jm) >= MIN_ROWS and float(np.median(jm)) > fail_m) \
+            or (dr is not None and abs(dr[0]) > fail_m and dr[1] - dr[2] >= DRIFT_GAIN_FAIL and dr[3] >= DRIFT_FAIL_ROWS)
+        row["status"] = "FAIL" if bad else "warn" if dr is not None or (m and max(m)[0] > fail_m) else "ok"
         out.append(row)
     return out
 
@@ -94,7 +162,12 @@ def table(offs, fail_m=FAIL_M):
 def check(rows, junctions, buildings, lo=-1e9, hi=1e9, out_csv=None, fail_m=FAIL_M, reach=REACH_M, log=print):
     """Runs the check, writes out_csv, logs a summary. Returns (table rows, failed kilometres)."""
     offs = offsets(rows, junctions, buildings, lo, hi, reach)
-    tab = table(offs, fail_m)
+    drifts = drift(rows, junctions, buildings, lo, hi)
+    tab = table(offs, fail_m, drifts)
+    for (film, km), (d, c0, c1, n) in sorted(drifts.items()):
+        log(f"survey alignment {film} km {km}: the {n} rows fit the map better {abs(d):.0f} m "
+            f"{'further on' if d > 0 else 'back'} (mean offset {c0:.0f} m as placed, {c1:.0f} m there)"
+            + (" - FAIL" if abs(d) > fail_m and c0 - c1 >= DRIFT_GAIN_FAIL and n >= DRIFT_FAIL_ROWS else " - look at it"))
     if out_csv is not None:
         Path(out_csv).parent.mkdir(parents=True, exist_ok=True)
         with open(out_csv, "w", newline="", encoding="utf-8") as fh:
@@ -124,7 +197,7 @@ def check(rows, junctions, buildings, lo=-1e9, hi=1e9, out_csv=None, fail_m=FAIL
     failed = [t for t in tab if t["status"] == "FAIL"]
     if failed:
         log("SURVEY ALIGNMENT FAILED: " + "; ".join(
-            f"{t['film']} km {t['km']}: median {t['median_m']} m over {t['rows']} rows, junctions {t['junction_median_m'] or '-'} m over {t['junction_rows']}" for t in failed) +
+            f"{t['film']} km {t['km']}: median {t['median_m']} m over {t['rows']} rows, junctions {t['junction_median_m'] or '-'} m over {t['junction_rows']}, drift {t['drift_m'] or '-'} m" for t in failed) +
             f". The film rows there stand more than {fail_m:.0f} m from the map: add a checked anchor to "
             "data/film_anchors.csv (docs/film-survey.md, Alignment) and run tools/film_survey.py merge.")
     return tab, failed
