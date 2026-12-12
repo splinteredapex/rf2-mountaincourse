@@ -13,34 +13,34 @@
 surfaces:
   road:                       # main tarmac
     stock: road
-    materials: [road_asphalt, road_side, carpark, hardstanding]
+    materials: [road_asphalt, road_asphalt_patched, road_side, carpark, hardstanding]   # *_patched: the wear layer's village twins, same grip (Chris, 12 Dec: approved wear-layer proposal)
   road_pit:                   # pit strip
     stock: road
     materials: [road_pitlane]
     set: {Dry: 0.98, Wet: 0.78}
   road_bumpy:                 # stretches the driver calls bumpy (Ginger Hall to Ramsey, Creg to Cronk-ny-Mona)
     stock: road
-    materials: [tarmac_bumpy]
+    materials: [tarmac_bumpy, tarmac_bumpy_patched]
     set: {BumpAmp: 0.012, BumpWavelen: 4.0}
   road_highgrip:              # anti-skid surfacing (Keppel Gate, Creg-ny-Baa braking)
     stock: road
-    materials: [tarmac_highgrip]
+    materials: [tarmac_highgrip, tarmac_highgrip_patched]
     set: {Dry: 1.06, Wet: 0.92}
   road_shaded:                # road under trees (real_road.shaded in config/track.yaml): same in the dry, greasier in the wet
     stock: road
-    materials: [tarmac_shaded, tarmac_fresh]   # tarmac_fresh: the A/B test stretch (Hairpin to Waterworks) is also a damp_patch row, so it keeps this grip
+    materials: [tarmac_shaded, tarmac_shaded_patched, tarmac_fresh]   # tarmac_fresh: the A/B test stretch (Hairpin to Waterworks) is also a damp_patch row, so it keeps this grip
     set: {Wet: 0.72}
   road_bumpy_shaded:          # bumpy and under trees (Ginger Hall to Ramsey): both of the above
     stock: road
-    materials: [tarmac_bshade]
+    materials: [tarmac_bshade, tarmac_bshade_patched]
     set: {Wet: 0.72, BumpAmp: 0.012, BumpWavelen: 4.0}
   road_worn:                  # polished, slippery tarmac: slippery_surface rows (Quarterbridge, Braddan, Parliament Square, Gooseneck)
     stock: road
-    materials: [tarmac_worn]
+    materials: [tarmac_worn, tarmac_worn_patched]
     set: {Dry: 0.97, Wet: 0.74, BumpAmp: 0.006, BumpWavelen: 6.0}
   road_rubbered:              # braking zones (pipeline/road_age.py): rubber laid by braking, a touch more grip dry, greasy wet
     stock: road
-    materials: [tarmac_rubbered]
+    materials: [tarmac_rubbered, tarmac_rubbered_patched]
     set: {Dry: 1.02, Wet: 0.80}
   paint_white:                # road paint (RoadPaint_* objects, pipeline/markings.py): slippery when wet
     stock: road

@@ -172,18 +172,21 @@ def grain_maps(put, dname, rgb_d, rough_d, height, target, P):
     return alb
 
 
-def write_road(name, put, tex_dir, spec, grain, macro, rough_m, target, P, period, shared):
-    """Maps and JSON for one road material. grain = (rgb_d, rough_d, normal, tile, src, height)."""
+def write_road(name, put, tex_dir, spec, grain, macro, rough_m, target, P, period, shared, albedo_of=None):
+    """Maps and JSON for one road material. grain = (rgb_d, rough_d, normal, tile, src, height).
+    albedo_of: the material whose albedo this one shares (same colour and grain; config `maps_of`): its
+    smc_<albedo_of>_Albr is written (the same bytes whichever of the two is built) and named in the JSON."""
     rgb_d, rough_d, nm, dtile, src, height = grain
     dname = spec["detail"]
-    put(f"smc_{name}_Albr.dds", grain_maps(put, dname, rgb_d, rough_d, height, target, P))
+    aname = albedo_of or name
+    put(f"smc_{aname}_Albr.dds", grain_maps(put, dname, rgb_d, rough_d, height, target, P))
     # overlay: the 512 m macro (wear, repairs, joints) as colour around mid-grey, roughness change in alpha
     ov = _resize(macro, (2048, 64)) if macro.shape[0] >= 2048 else macro
     ov = 0.5 * ov / ov.reshape(-1, 3).mean(0)
     rm = _resize(rough_m, ov.shape[:2]) if rough_m.shape != ov.shape[:2] else rough_m
     ova = np.clip(0.5 + float(P.get("overlay_rough", 0.5)) * (rm - rm.mean()), 0, 1)
     put(f"smc_{name}_Ova.dds", np.clip(np.dstack([ov, ova]), 0, 1))
-    tex = dict(shared, albedo=f"smc_{name}_Albr", overlay=f"smc_{name}_Ova", aospec=f"smc_{dname}_Aos",
+    tex = dict(shared, albedo=f"smc_{aname}_Albr", overlay=f"smc_{name}_Ova", aospec=f"smc_{dname}_Aos",
                normal=f"n_{dname}")
     return road_json(name, tex, P)
 

@@ -182,9 +182,20 @@ grain repeats very quickly". Capture review: `docs/reviews/run-v16q-captures.md`
   unchanged (std 0.2899 -> 0.2897). Grip, paint and line are untouched. **Not yet seen in the game.**
 - **Fresh tarmac** (`tarmac_fresh`, macro `kind: fresh`; 12 Dec, review-v16t 4.1): the fresh test stretch (Ramsey
   Hairpin to Waterworks, 39,340-39,860) carries no resurfacing runs, overbands, joints, cracks or oil in its 512 m wear
-  macro, only faint wheel tracks and edge grime; every other road material draws exactly as before. Each end of a
+  macro, only faint wheel tracks and edge grime (the other tarmacs: see Wear layer below). Each end of a
   `tarmac_fresh` stretch gets a sealed transverse joint across the road (`road_age.fresh_joint_m` 0.25 m, `age_seal`;
   item `joint_seal_across` in `road_age_items.csv`). SEEN: such joints in the films; ESTIMATED: width, square across.
+- **Wear layer** (12 Dec, Chris approved; review-v16t 4.2): the 512 m overlay no longer paints resurfacing runs,
+  transverse joints and cracks every ~110 m on every road. Every tarmac draws `kind: plain` (wheel tracks, edge
+  grime, ragged margin). In the patched zones (`config/track.yaml wear_layer`: built-up stretches from
+  `pav_area` inside the `data/scenery_style.csv` stretches whose built form is village, town or suburban, Glencrutchery Road from `road_age.seal_zones_m`, the `patched` rows of `data/road_resurfaced.csv`)
+  each surface is swapped for its `*_patched` twin (`kind: patched`: repairs about 50 per km, crack sealing, a
+  sealed centre joint on some runs; still no transverse joints). A twin shares its surface's maps (`maps_of`) and
+  grip group; it adds only its `_Ova` (0.17 MB). Resurfacing joints are drawn only by RoadAge at the ends of
+  film-seen fresh tarmac. `build_info.yaml wear_layer` gives the patched metres per surface.
+  Note (offline renders, 12 Dec): the two pale rectangles at Cronk y Voddy 16,780 in review-v16t stay with the
+  overlay changed and go when the render's sun casts no shadow: they are sunlit gaps between the shadows of the
+  flat-topped hedges in `render_offline` (sun 28 deg, SW), not the overlay. The overlay itself is subtle offline.
 - **Colour**: brick, buff brick, clay tile and pebble-dash less saturated (estimated; no film value measured).
 
 ## Sources and credit
