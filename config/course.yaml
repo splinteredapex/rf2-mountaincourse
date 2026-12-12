@@ -93,11 +93,8 @@ road:
   # radius inside a 71 m bend, where the 2016 car is flat at 109+ mph, docs/film-2016-higgins.md).
   smooth_kinks:
     - [9313, 12, 60]
-    - [20910, 12, 60]
     - [27494, 10, 50]       # Ballaugh Bridge approach: may be partly real, so a lighter touch
-    - [33029, 15, 70]       # Kerrowmoar
     - [38569, 12, 60]
-    - [51769, 12, 60]       # the kink before Windy Corner
     # v16r bend eases (Chris, 11 Dec: "within the road edges, without moving the road paint"; docs/flow-check.md 3).
     # Each bend's map nodes zig-zag (radius 63-270 m node to node inside one sweep); the 2023 film shows gentle
     # sweeps and the 2016 record car takes them 15-40 mph faster than our AI. Line moves 0.9-2.2 m sideways,
@@ -107,6 +104,28 @@ road:
     - [4160, 15, 65]        # Union Mills bridge (109 -> 133 m; parapets, light touch)
     - [41962, 20, 75]       # after the Gooseneck, lap 41,955 (69 -> 129 m; open moor, grass verges)
     - [57830, 15, 60]       # Hillberry: the 3 m node kink at map 57,811 (107 -> 137 m)
+    # 12 Dec bend eases (road-shape-v16s 4.1, Chris approved "1-5 and 7"): where the 2016 record car (SEEN speed) is
+    # faster than our centre line allows and the map nodes crowd a sharp turn into a gentle bend. Each moves the line
+    # at most 2.5 m sideways, inside the road edges; hedges, banks and walls follow by station.
+    # The fourth value 1 (keep_stations) keeps the lap's stations as they were (60,790.1 m), so the paint and film
+    # surveys, keyed by station, stay on their places; without it the lap would be 7.4 m shorter. Value 2: a v16s ease
+    # replaced below, kept only for the stations. Centre radius over 30 m / 60 m chords, before -> after (needed at
+    # 1.5 g for the record speed).
+    - [20910, 12, 60, 2]
+    - [33029, 15, 70, 2]
+    - [51769, 12, 60, 2]
+    - [19605, 25, 90, 1]       # after Handley's: nodes turn 21 deg in 30 m; 2023 film s_19540 a gentle open right. 76/111 -> 182/220 m (306)
+    - [20905, 24, 90, 1]       # Barregarrow bottom (replaces [20910, 12, 60]): right 27 deg then left 41 deg in 50 m. 84/107 -> 148/175 m (237)
+    - [21670, 22, 80, 1]       # 13th Milestone: 52 deg in 67 m, two node kinks. 81/101 -> 144/157 m (176)
+    - [33035, 20, 90, 1]       # Kerrowmoar (replaces [33029, 15, 70]): a left of 23 deg in 45 m at the junction nodes of two
+                            # farm tracks, then a long right. 68/77 -> 80/91 m (166). Not further: the 2023 film shows a
+                            # chapel gable close on the left (inside) at 33,007-33,030, 1.9 m from the edge; the line moves
+                            # at most 1.3 m (house stays whole, 1.0 m off). Easing to 105/124 m cut the house into the road
+    - [40215, 18, 70, 1]       # Tower Bends: right 20 deg in 17 m. 53/77 -> 106/113 m (130); wider makes it tighter (the next bend)
+    - [43045, 15, 60, 1]       # Guthrie's: right 58 deg after a left; 41/54 -> 58/68 m (93); the Mountain is 6.6 m, so no more than 2.2 m
+    - [43320, 22, 80, 1]       # Mountain Mile approach 43,322: 74/87 -> 111/131 m (158)
+    - [51778, 22, 75, 1]       # the kink before Windy (replaces [51769, 12, 60]): 24 deg in 40 m. 100/121 -> 139/174 m (228); kept clear of the left at 51,660 (a wider ease cost the pair 0.15 s)
+    - [54640, 25, 90, 1]       # below Kate's 54,632: 17 deg in 40 m. 90/112 -> 185/204 m (200)
   max_width_sd_m: 0.5          # ignore measured widths (data/road_width.csv) less certain than this
   width_average_m: 120         # measured widths are averaged with neighbours within about this distance
   width_fade_m: 300            # a measured width eases back to the class width over this distance

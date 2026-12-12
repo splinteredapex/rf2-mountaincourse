@@ -166,6 +166,10 @@ def road_events(s_map, path: Path, ecfg: dict, to_new=None, speed=None, zc=None,
         ramp            share of the length that is the way up (blank = 0.5, symmetric)
         peak_g          vertical acceleration it may give at road speed there, in g (blank = by kind,
                         EVENT_PEAK_G: under 1 the car goes light, over 1 the wheels leave the road)
+        size_at_kph     optional (pace_events.csv): size it for this speed, not the build's own estimate, where a
+                        film shows how fast the place is really taken (Ballacrye: the record car flat at 160 mph)
+        full_height     optional: 1 = add the whole height even where the logged drives already show part of it
+                        (the drives smooth a short dip or crest; Barregarrow bottom, the Crosby jump)
     Run 11: the humps were sized by eye and far too sharp at speed. Now each is made no sharper than
     its peak_g allows at the car's speed there (v * v * curvature): first by lengthening it, up to
     elevation.event_max_stretch times, then by lowering it. elevation.event_g_scale scales every
@@ -205,9 +209,10 @@ def road_events(s_map, path: Path, ecfg: dict, to_new=None, speed=None, zc=None,
             ramp = min(0.85, max(0.15, float(r.get("ramp") or 0.5)))
             i_mid = int(np.argmin(np.abs(s_map - mid)))
             seen = 0.0
+            full = str(r.get("full_height") or "").strip().lower() in ("1", "yes", "true")
             if length >= long_m:
                 amp *= ecfg.get("event_scale_long", 1.0)
-                if check and zc is not None:            # what the logged heights already show of it
+                if check and zc is not None and not full:            # what the logged heights already show of it
                     k_ = max(1, int(round(length / step)))
                     lo_, hi_ = max(0, i_mid - k_), min(len(zc) - 1, i_mid + k_)
                     seen = max(0.0, sign * float(zc[i_mid] - (zc[lo_] + zc[hi_]) / 2))
@@ -215,6 +220,8 @@ def road_events(s_map, path: Path, ecfg: dict, to_new=None, speed=None, zc=None,
             else:
                 amp *= ecfg.get("event_scale_short", 1.0)
             v = float(speed[i_mid]) if speed is not None else 45.0
+            if (r.get("size_at_kph") or "").strip():
+                v = float(r["size_at_kph"]) / 3.6
             peak = float(r.get("peak_g") or EVENT_PEAK_G[r["event"]]) * g_scale
             short = min(ramp, 1 - ramp) * length            # the steeper side sets the sharpest curvature
             need = math.sqrt(amp * math.pi ** 2 * v * v / (2 * peak * G)) if amp > 0 else 0.0
@@ -272,12 +279,16 @@ def resample(s, e, n, s0, s1, step, tolerance, min_radius=None, kinks=None):
     tck, _ = splprep([ee, nn], u=ss, s=len(ss) * tolerance**2, k=min(3, len(ss) - 1))
     # Re-measure true arc length along the spline so stations stay honest.
     fine = np.arange(ss[0], ss[-1], 0.25)
-    fe, fn = (np.asarray(v) for v in splev(fine, tck))
-    fe, fn = smooth_kinks(fine, fe, fn, kinks)
-    arc = np.r_[0.0, np.cumsum(np.hypot(np.diff(fe), np.diff(fn)))] + ss[0]
-    if min_radius:
-        fe, fn = ease_corners(np.asarray(fe), np.asarray(fn), min_radius)
-        arc = np.r_[0.0, np.cumsum(np.hypot(np.diff(fe), np.diff(fn)))] + ss[0]
+    fe0, fn0 = (np.asarray(v) for v in splev(fine, tck))
+
+    def shape(kk):
+        fe_, fn_ = smooth_kinks(fine, fe0, fn0, kk)
+        if min_radius:
+            fe_, fn_ = ease_corners(np.asarray(fe_), np.asarray(fn_), min_radius)
+        return fe_, fn_
+    fe, fn = shape(shape_kinks(kinks))
+    fe_s, fn_s = (fe, fn) if station_kinks(kinks) == shape_kinks(kinks) else shape(station_kinks(kinks))
+    arc = np.r_[0.0, np.cumsum(np.hypot(np.diff(fe_s), np.diff(fn_s)))] + ss[0]
     target = np.arange(s0, s1 + step * 0.5, step)
     pe, pn = np.interp(target, arc, fe), np.interp(target, arc, fn)
     de, dn = np.gradient(pe), np.gradient(pn)
@@ -285,15 +296,32 @@ def resample(s, e, n, s0, s1, step, tolerance, min_radius=None, kinks=None):
     return target, pe, pn, de / norm, dn / norm
 
 
+def station_kinks(kinks):
+    """The road.smooth_kinks entries that set the lap's stations: all but those marked keep_stations (a fourth
+    value of 1). An ease shortens the road by a metre or two; the paint survey and the film roadside survey are
+    keyed by lap station, so from the 12 Dec eases on, stations are measured along the line without those eases
+    and everything surveyed stays on its place (rows are then up to 1 % closer than 1 m inside an ease).
+    A fourth value of 2 is the other way round: an ease that no longer shapes the road (replaced by a wider one)
+    but still sets the stations, as it did when the surveys were made."""
+    return [k_ for k_ in (kinks or []) if not (len(k_) > 3 and k_[3] == 1)]
+
+
+def shape_kinks(kinks):
+    """The road.smooth_kinks entries that shape the road: all but the station-only ones (fourth value 2)."""
+    return [k_ for k_ in (kinks or []) if not (len(k_) > 3 and k_[3] == 2)]
+
+
 def smooth_kinks(fine, fe, fn, kinks, L=None):
     """Local smoothing of the line at listed map stations (road.smooth_kinks: [station_m, sigma_m, half_m]):
     a sharp heading change over a few metres inside a gentle bend (map vertices) is spread over the bend.
-    Weighted in with a smoothstep over half_m either side, so the rest of the road is untouched."""
+    Weighted in with a smoothstep over half_m either side, so the rest of the road is untouched.
+    A fourth value of 1 (keep_stations) marks an ease that must not move the lap's stations: see station_kinks."""
     if not kinks:
         return fe, fn
     spacing = float(fine[1] - fine[0])
     fe, fn = fe.copy(), fn.copy()
-    for st_k, sig, half in kinks:
+    for kk in kinks:
+        st_k, sig, half = kk[:3]
         for rep in ((-L, 0.0, L) if L else (0.0,)):          # the padded lap repeats either side
             c = float(st_k) + rep
             d = np.abs(fine - c)
@@ -323,18 +351,23 @@ def resample_closed(s, e, n, step, tolerance, min_radius=None, pad_m=600.0, kink
     nn = np.r_[n[:-1][a], n[:-1], n[1:][b]]
     tck, _ = splprep([ee, nn], u=ss, s=len(ss) * tolerance**2, k=3)
     fine = np.arange(ss[0], ss[-1], 0.25)
-    fe, fn = (np.asarray(v) for v in splev(fine, tck))
-    fe, fn = smooth_kinks(fine, fe, fn, kinks, L)
-    if min_radius:
-        fe, fn = ease_corners(fe, fn, min_radius)
+    fe0, fn0 = (np.asarray(v) for v in splev(fine, tck))
     # The smoothed line does not quite meet itself after one lap (it is not a periodic fit). Over the
     # last 200 m, slide onto the line of the next lap, then repeat that one lap everywhere.
     blend = 200.0
     u = np.mod(fine, L)
     w = smoothstep((u - (L - blend)) / blend)
-    fe = (1 - w) * np.interp(u, fine, fe) + w * np.interp(u - L, fine, fe)
-    fn = (1 - w) * np.interp(u, fine, fn) + w * np.interp(u - L, fine, fn)
-    arc = np.r_[0.0, np.cumsum(np.hypot(np.diff(fe), np.diff(fn)))]
+
+    def shape(kk):
+        fe_, fn_ = smooth_kinks(fine, fe0, fn0, kk, L)
+        if min_radius:
+            fe_, fn_ = ease_corners(fe_, fn_, min_radius)
+        return ((1 - w) * np.interp(u, fine, fe_) + w * np.interp(u - L, fine, fe_),
+                (1 - w) * np.interp(u, fine, fn_) + w * np.interp(u - L, fine, fn_))
+    fe, fn = shape(shape_kinks(kinks))
+    # stations are measured along the line the surveys were made on (station_kinks)
+    fe_s, fn_s = (fe, fn) if station_kinks(kinks) == shape_kinks(kinks) else shape(station_kinks(kinks))
+    arc = np.r_[0.0, np.cumsum(np.hypot(np.diff(fe_s), np.diff(fn_s)))]
     arc0, arc1 = np.interp([0.0, L], fine, arc)
     lap = float(arc1 - arc0)
     rows = int(round(lap / step))
@@ -875,7 +908,8 @@ def build(section_name: str, config=None, profile_only=False):
 
     if profile_only:
         return dict(st=st, s_map=s_map, zc=zc, delta=delta, off2=off2, Z=Z, beyond=beyond, half=half, pe=pe, pn=pn,
-                    le=le, ln=ln, E=E, N=N, dem=dem, cfg=cfg, road_surface=road_surface, v_road=(v_road[core] if closed else v_road))
+                    le=le, ln=ln, E=E, N=N, dem=dem, cfg=cfg, road_surface=road_surface, v_road=(v_road[core] if closed else v_road),
+                    worst_g=worst_g, events_built=events_built)
 
     # ---- optional scenery from open map data: pavements change the corridor heights, so it comes first
     import normals
