@@ -636,12 +636,14 @@ def macro_road(shape, size_m, rng, kind="main"):
     return rgb, np.clip(rough, 0.05, 1)
 
 
-def macro_wall(shape, size_m, rng, streak=0.06, var=0.08):
+def macro_wall(shape, size_m, rng, streak=0.06, var=0.08, hue=0.03):
+    """hue: warm-to-cold drift across the wall (0.03 suits stone and brick; painted render wants about 0.005,
+    or a white house reads as blue-and-tan stone: accuracy pass 12 Dec, Ballacraine)."""
     a = noise(shape, size_m, rng, f_lo=0.1, f_hi=2, beta=2.2)
     s = noise(shape, size_m, rng, f_lo=0.2, f_hi=3, beta=2, aniso=(1, 0.15))
     lum = 1 + a * var - np.clip(s, 0, None) * streak
     b = noise(shape, size_m, rng, f_lo=0.1, f_hi=2, beta=2)
-    return np.stack([lum * (1 + 0.03 * b), lum, lum * (1 - 0.03 * b)], -1)
+    return np.stack([lum * (1 + hue * b), lum, lum * (1 - hue * b)], -1)
 
 
 MACRO = {"ground": macro_ground, "road": macro_road, "wall": macro_wall}

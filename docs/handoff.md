@@ -1,6 +1,22 @@
 # Handoff between the cloud build and the Windows test
 
-## 11 Dec: read this first (Chris on the gaming PC from 19:30; no game run since 10 Dec 21:35)
+## 12 Dec: read this first
+
+**Build**: **v16r** installed in ModDev 12 Dec, 08:30: Chris's v16q lap fixed (Ramsey footbridge wall, verge drop,
+bumpy surface, give-ways in the mouths, Quarterbridge/Braddan, crowd behind edges, race barriers from the films, lamp
+heads, footbridge banners, look pass with leaf-scan foliage and photo stone, iconic places from the 2023 film).
+What changed and what to check: `build/lap/CHANGES.md` (= `out/logs/CHANGES_v16r.md`). Backup `out/backup/build_lap_v16r`.
+Before/after renders: `out/renders/demo/*_compare.jpg`. Review: `docs/reviews/review-v16r.md` (Fable, in progress).
+Known regressions (renders): Glen Helen turf banks flat and dark; Ballacraine grey (film: white); Grandstand right-side
+boards gone; tan block at Quarterbridge. **Drive v16r** for the in-game checks in CHANGES (colour, vertex colour on
+rendered houses, road wear overlay, frame rate at Glen Helen and Lezayre), and Ramsey to the finish (not captured yet).
+
+**Accuracy pass (for v16s)**: `tools/accuracy_check.py` measures the film survey against the built meshes per 10 m
+station and side. Four Fable agents, one per sector, render every 200 m beside the film frame, score 0-3 and remodel
+from the films (worktrees; report by 13:00). Found so far: survey stations 45-85 m off at Sulby, Ginger Hall-Kerrowmoar
+and Lezayre Road (corrected, `data/survey_station_fixes.csv`); film buildings now restyle the mapped ones.
+
+## 11 Dec (superseded) (Chris on the gaming PC from 19:30; no game run since 10 Dec 21:35)
 
 **Build**: **v16q** installed in ModDev 11 Dec, about 21:00: v16p plus the road paint from the continuous paint
 survey and the fix for the v16p crash (flag_anim_p2 frame names; v16p cannot be driven). Worst view 1.21 M triangles,
@@ -274,7 +290,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 
 ---
 
-Last updated: 11 Dec 2026, 21:00 (Windows: v16q installed; v16p crashed on flags)
+Last updated: 12 Dec 2026, 08:35 (Windows: v16r installed; accuracy pass running for v16s)
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## History: for the cloud build (v12)

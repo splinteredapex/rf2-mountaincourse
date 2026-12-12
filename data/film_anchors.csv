@@ -1,0 +1,23 @@
+film,video_s,station_m,evidence
+video_2023,12.3,6,"standing start at the line (11.3 s): distance = 75 (t - 6 (1 - exp(-t/6))) m, which meets Mountain View (128 m, seen at 16.1 s) and the St Ninian's signals (404 m, 21.7 s); the flying-lap speed model had put the first 400 m up to 100 m late. ESTIMATED curve, SEEN end points"
+video_2023,13.3,22,standing start curve
+video_2023,14.3,46,standing start curve
+video_2023,15.3,75,"standing start curve; the crossing signals (map 104 and 114 m) are close ahead in the frame at 15.6 s"
+video_2023,16.3,121,"standing start curve; Mountain View mouth on the right (map 128 m) seen at 16.1 s with the bus shelter"
+video_2023,17.3,166,standing start curve
+video_2023,18.3,215,standing start curve
+video_2023,19.3,269,standing start curve
+video_2023,20.3,325,standing start curve
+video_2023,21.7,404,"St Ninian's crossroads: signal head on the left (map signals 404-405 m), footbridge 30 m ahead"
+video_2023,37.2,1282,"Selborne Drive: the only public road on the left between Brunswick Road (1,088) and Alexander Drive; seen with a STOP marking and a stone villa beyond. Was 1,240 (film at 0.65 of the AI's speed down Bray Hill; 0.83 now, 0.9 before and after)"
+video_2023,44.4,1673,"Alexander Drive (first arm): wide mouth on the left with a planter, frame 44.6 s. Was 1,571"
+video_2023,47.3,1773,"Devonshire Road: side road rising to the left, then the green roundabout direction sign and the TT corner board on the right (frames 47.1, 47.5 s). Was 1,700"
+video_2023,140.65,5972,"Ballagarey: signals with orange bases, left at 140.5 s and right at 140.8 s (map signals 5,953 and 5,991); Ballagarey Road mouth on the right at 140.6 s (map 5,970). Replaces the hand anchor 141 s = 5,940"
+video_2023,163.8,7503,"Crosby crossroads: Eyreton Road on the right, yellow barriers and give-way marking"
+video_2023,164.25,7542,"Crosby: pedestrian crossing signals both sides (map 7,538 and 7,546)"
+video_2023,165.15,7597,"Kissacks Lane on the right (165.1 s, map 7,586) and Cherry Tree Drive on the left (165.2 s, map 7,608)"
+video_2023,166.1,7664,"Eyreton Park on the right, the pub 40 m beyond it (map 7,702). Was matched to Kissacks Lane (7,587): 36 m/s from the crossroads, where the film runs at 65-70 m/s"
+video_2023,168.5,7836,"Ballaglonney Close on the right, yellow barriers and hatched markings. Was 7,747 (no road there)"
+video_2023,171.0,8002,"Ballavitchel Road on the right, street name sign. Was 7,911. Check: the pink two-storey house on the left at 174.6-175.0 s then lands on the Halfway House (map 8,268; was 8,134-8,159)"
+video_2023,218.1,10578,"Mill Road on the right at Greeba Bridge (map bridge 10,563): wide bell-mouth, phone box. Replaces the hand anchor 218 s = 10,640; the cream two-storey pub at 224.4 s then lands 45 m short of the Hawthorn (map 10,871) instead of 90 m past it"
+video_harrison,138.0,7515,"Crosby crossroads: wide mouth on the right with signals and kerbs (map: Eyreton Road 7,503, crossing signals 7,538-7,546). Replaces the hand anchor 137 s = 7,600 (medium, no sharp feature, +-2 s)"
