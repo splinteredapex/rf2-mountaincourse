@@ -35,6 +35,7 @@ LEAF_SET = {
     "monterey_cypress": ("LeafSet019", 0.25),
     "gorse": ("LeafSet019", 0.14), "gorse_flower": ("LeafSet019", 0.14), "heather": ("LeafSet019", 0.08),
     "bracken": ("LeafSet019", 0.55),
+    "fuchsia": ("LeafSet001", 0.05), "bramble": ("LeafSet022", 0.08), "grass": ("LeafSet013", 0.30),
     "hedge": ("LeafSet016", 0.045), "hedge2": ("LeafSet024", 0.05), "hedge3": ("LeafSet001", 0.05),
 }
 ASSETS = sorted({v[0] for v in LEAF_SET.values()})
@@ -367,9 +368,37 @@ def shrub(look, sp, rng, n):
             cv.stamp(s[r], x, y, _leaf_colour(pal, rng, shade), 0.6)
         cv.cov[int(n * 0.985):] = 0
         return cv.rgb, cv.cov
+    if sp.get("blades"):                                             # long June grass: a tussock of blades, seed heads above
+        seed = np.array(sp.get("seed", (176, 160, 104)), float) / 255.0
+        k = int(rng.integers(260, 330))
+        for j in range(k):
+            x0 = n * float(np.clip(0.5 + rng.normal(0, 0.20), 0.04, 0.96))
+            lean = rng.normal(0, 0.22) + (x0 / n - 0.5) * 0.9
+            L = n * rng.uniform(0.25, 0.80) * (1 - 0.45 * min(abs(x0 / n - 0.5) * 2, 1) ** 2)
+            shade = rng.uniform(0.55, 1.05)
+            c = _leaf_colour(pal, rng, shade)
+            x1, y1 = x0 + lean * L, n * 0.99 - L * math.cos(min(abs(lean), 1.2))
+            limb(cv, rng, x0, n * 0.99, x1, y1, rng.uniform(2.2, 4.0), 0.6, c, sag=-abs(lean) * L * 0.10)
+            if rng.random() < 0.22 and L > n * 0.5:                  # a seed head: buff, a little above the blade
+                for q in range(int(rng.integers(5, 9))):
+                    yy, xx = int(y1 - q * 2.2), int(x1 + lean * q * 1.5 + rng.normal(0, 1.0))
+                    if 1 <= yy < n - 2 and 1 <= xx < n - 2:
+                        cv.rgb[yy:yy + 2, xx - 1:xx + 2] = seed * rng.uniform(0.85, 1.1)
+                        cv.cov[yy:yy + 2, xx - 1:xx + 2] = 1
+        cv.cov[int(n * 0.985):] = 0
+        return cv.rgb, cv.cov
     d = sp.get("dome", 0.6)
     stem = np.array([0.22, 0.19, 0.14])
     tops = []
+    if sp.get("arch"):                                               # bramble: long shoots arching out and down
+        for k in range(int(rng.integers(5, 8))):
+            x1 = n * rng.uniform(0.06, 0.94)
+            y1 = n * rng.uniform(0.35, 0.8)
+            limb(cv, rng, n * rng.uniform(0.4, 0.6), n * 0.99, x1, y1, 1.6, 0.7, stem * 1.5, sag=-n * rng.uniform(0.10, 0.22))
+            for q in range(4):
+                t = (q + 1) / 4
+                bough(cv, spr, pal * rng.uniform(0.8, 1.0), rng, n * 0.5 + (x1 - n * 0.5) * t, n * 0.99 + (y1 - n * 0.99) * t - n * 0.16 * math.sin(np.pi * t),
+                      n * 0.07, n * 0.05, rng.uniform(-1, 1), dens=0.7, top=0.8, ragged=0.5)
     for k in range(int(rng.integers(7, 11))):
         x = n * rng.uniform(0.16, 0.84)
         hgt = d * rng.uniform(0.45, 1.0) * (1 - 0.5 * abs(x / n - 0.5) * 2)

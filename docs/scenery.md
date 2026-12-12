@@ -169,6 +169,44 @@ house-types sheets is really 23,369 m).
   ten yellow pubs). House rows still lend their look to unsurveyed neighbours.
 - **Shopfronts from the film.** A building whose film row calls it a house or terrace gets no shopfront (the rule gave
   one town terrace in twelve one); the old full-width pane is drawn in 3.5 m bays.
+### Banks, hedges and trees from the notes (item 5, 12 Dec 2026)
+
+`pipeline/verdure.py` turns each edge row's note into traits, and `scenery._wall`, `_survey_edges`, `_survey_trees`
+and `_tree` shape the stretch from them. SEEN: the words of the note. ESTIMATED: every number they become, and
+everything where the note is silent (then the stretch's rule in `config/scenery_style.yaml`). One switch,
+`scenery.film_verdure` (true); false draws banks, hedges and trees as before.
+
+| The note says | The build draws |
+| --- | --- |
+| stone-faced, stone footing, earth-and-stone | the bank's steep lower face in stone (all of it); "stone" alone: about half; nothing said: a patch now and then (`bank_stone_patch_level`, 0.72; 2 = none) |
+| mown, short or neat grass | a smoother bank, a clump only every 8 to 20 m |
+| gorse, fuchsia, bracken or fern, bramble or ivy, hawthorn, heather, long grass, scrub | those plants on the bank's face and top (75 % between them, the stretch's mix the rest); yellow or flowering gorse in flower |
+| dense, overgrown, thick, covered | clumps on the face twice as close |
+| clipped, trimmed, neat, privet (hedges) | a nearly level top, upright faces, a short fringe, no sprays, half the hedgerow trees |
+| overgrown, ragged, tall, thorn, gappy, with trees (hedges) | a top that swells and dips, gaps, shoots left to grow, a thorn or bramble bush out of the top every 8 to 25 m |
+| ash, sycamore, beech, oak, conifers, pines, willow ... (edge and `trees` rows) | those species (70 %), the stretch's mix the rest |
+| large, mature, tall, tunnel / small, young, scrubby | trees 1.25 x / 0.75 x the usual height |
+| scattered, the odd tree / dense, a line, an avenue | spacing 1.7 x / 0.8 x |
+
+- **Sod hedge section**: foot, a steep lower face to 45 % of the height, a battered upper face, a rounded shoulder
+  and a ridge; each line wanders along the bank without repeating and the crest slumps now and then. The far side
+  is two plain faces. Long June grass (new), bracken and bramble stand on every face; the top carries gorse,
+  fuchsia, bramble, hawthorn and grass by stretch (`gorse_banks`, `exposed`). Shrub atlas `veg_shrubs`: 8 looks,
+  two drawings each (grass, fuchsia, bramble and hawthorn added; our own art from the CC0 leaf scans).
+- **Hedges**: a random wander in place of two sine waves, on the top, the faces and the leaf colour; the face
+  away from the road is one plain face without sprays; clumps of grass, bracken and bramble at the road-side foot.
+- **Trees at the road**: a tree the film puts at the edge has the species' full crown on every card, leaves from
+  2.5 to 3 m and a stouter trunk. Where the film says the canopy closes over the road (`canopy_over_road`, "trees
+  overhead") the trees are 12 to 17 m and their crowns reach past the centre line. A crown over the carriageway
+  starts 4.65 m above it; before, `clear_carriageway` deleted any crown card that dipped under 4.2 m over the
+  road, so the trees nearest the road lost their crowns. A lifted tree gets low growth round its stem on the
+  sides away from the road.
+- **Paid for with trunks**: beyond `trunk_full_m` (35 m) from the centre line a trunk is 6 triangles (was 20)
+  and the tree has 4 leaf clusters (was 6); only trees within 25 m cast a trunk shadow.
+- **Mountain cut slopes** (`_cut_slope`): rough grass tussocks every 2 to 5 m between the heather and gorse.
+
+To check in the game: crowns over the road at 4.65 m from the rider's eye (Glen Helen, Ballacrye, Glen Duff,
+Lezayre); the shrub cards on bank faces at speed (pop-in at the Shrubs draw distance); frame rate in the tunnels.
 
 ## Bumps, jumps and surfaces from the film commentary
 
