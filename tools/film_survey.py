@@ -56,6 +56,22 @@ def anchors(film):
     return np.array(out)
 
 
+def checked_anchors(film):
+    """data/film_anchors.csv: (station, film time) pairs checked by hand against the map (junction order, signals,
+    named buildings, steady speed), per film. They are authoritative in `merge`: a hand anchor of anchors.csv or an
+    automatic junction or landmark match within 2.5 s of one is dropped. A row with no station only drops."""
+    path = ROOT / "data/film_anchors.csv"
+    keep, drop = [], []
+    if path.exists():
+        for r in csv.DictReader(open(path, encoding="utf-8")):
+            if r["film"] != film:
+                continue
+            if (r.get("station_m") or "").strip():
+                keep.append((float(r["station_m"]), float(r["video_s"])))
+            drop.append(float(r["video_s"]))
+    return sorted(keep), drop
+
+
 def time_at(stations, anc, model):
     """Film time at each station: model time between anchors, stretched to meet them."""
     ms, mt, _ = model
@@ -294,7 +310,20 @@ def cmd_merge(a):
                         held.add((typ, float(ms[k])))      # test: every other landmark left out of the anchors
                         continue
                     lm_extra.append((float(ms[k]), t_))
-        anc2 = np.array(sorted(set(anc) | set(extra) | set(lm_extra)))
+        # anchors checked by hand against the map (data/film_anchors.csv) come first: nothing else within 2.5 s of
+        # one, and no automatic match that would run the film backwards against them (accuracy pass, 12 Dec: the
+        # nearest-junction match had put the Crosby crossroads' second mouth on Kissacks Lane, 77-91 m early)
+        chk, chk_t = checked_anchors(film)
+        if chk_t:
+            near = lambda t_: any(abs(t_ - c_) <= 2.5 for c_ in chk_t)                     # noqa: E731
+            order = lambda s_, t_: all((s_ - cs_) * (t_ - ct_) > 0 for cs_, ct_ in chk)    # noqa: E731
+            n0 = len(anc) + len(extra) + len(lm_extra)
+            anc = [p for p in anc if not near(p[1])]
+            extra = [p for p in extra if not near(p[1]) and order(*p)]
+            lm_extra = [p for p in lm_extra if not near(p[1]) and order(*p)]
+            print(f"merge {film}: {len(chk)} checked anchors (data/film_anchors.csv) replace "
+                  f"{n0 - len(anc) - len(extra) - len(lm_extra)} others")
+        anc2 = np.array(sorted(set(anc) | set(extra) | set(lm_extra) | set(chk)))
         keep = [anc2[0]]
         for p in anc2[1:]:
             if p[0] > keep[-1][0] + 1 and p[1] > keep[-1][1]:
@@ -348,6 +377,41 @@ def cmd_merge(a):
               f"(median spacing {np.median(np.diff(anc2[:, 0])):.0f} m)")
     cols = ["station_from_m", "station_to_m", "side", "kind", "value", "height", "setback", "notes", "confidence",
             "film", "t_from_s", "t_to_s"]
+    win = getattr(a, "window", None)
+    cur = ROOT / "data/roadside_survey.csv"
+    if win and cur.exists():
+        # re-place one stretch only (a sector's accuracy pass): the primary film's rows that stood inside the window
+        # take their new stations; the other films' rows there move by the primary's shift at their station, so the
+        # films stay aligned to each other as they were; every other row keeps the station it has in the file
+        lo, hi = map(float, win)
+        key = lambda r: (r["film"], r["t_from_s"], r.get("t_to_s", ""), r["side"], r["kind"], r["value"], (r.get("notes") or "")[:60])  # noqa: E731
+        old = {}
+        for r in csv.DictReader(open(cur, encoding="utf-8")):
+            old.setdefault(key(r), r)
+        pts = sorted((float(old[key(r)]["station_from_m"]), float(r["station_from_m"]) - float(old[key(r)]["station_from_m"]))
+                     for r in placed if r["film"] == primary and key(r) in old
+                     and lo <= float(old[key(r)]["station_from_m"]) <= hi)
+        ps, pd = np.array([p[0] for p in pts]), np.array([p[1] for p in pts])
+        grid = np.arange(lo, hi + 1, 50.0)
+        med = np.array([np.median(pd[np.abs(ps - g) <= 60]) if (np.abs(ps - g) <= 60).any() else np.nan for g in grid])
+        okg = np.isfinite(med)
+        shift = lambda s_: float(np.interp(s_, grid[okg], med[okg]))     # noqa: E731
+        n_p = n_o = 0
+        for r in placed:
+            q = old.get(key(r))
+            if q is None:
+                continue
+            f0, f1 = float(q["station_from_m"]), float(q["station_to_m"])
+            if r["film"] == primary and lo <= f0 <= hi:
+                n_p += 1
+                continue
+            if r["film"] != primary and lo <= f0 <= hi:
+                r["station_from_m"], r["station_to_m"] = f"{f0 + shift(f0):.0f}", f"{f1 + shift(f1):.0f}"
+                n_o += 1
+            else:
+                r["station_from_m"], r["station_to_m"] = q["station_from_m"], q["station_to_m"]
+        print(f"merge --window {lo:.0f} {hi:.0f}: {n_p} {primary} rows re-placed, {n_o} rows of other films moved with them, "
+              f"the rest kept; shift median {np.nanmedian(np.abs(med)):.0f} m, max {np.nanmax(np.abs(med)):.0f} m")
     placed.sort(key=lambda r: (float(r["station_from_m"]), r["side"], r["kind"]))
     with open(ROOT / "data/roadside_survey.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
@@ -448,6 +512,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["place", "frames", "sheets", "merge", "coverage", "paint"])
     ap.add_argument("film", nargs="?", choices=list(FILMS))
+    ap.add_argument("--window", nargs=2, type=float, metavar=("FROM_M", "TO_M"),
+                    help="merge: re-place only the rows that now stand between these stations; keep the rest of the file")
     ap.add_argument("--no-landmarks", dest="landmarks", action="store_false",
                     help="merge: anchor on junctions only (as before 11 Dec), to compare the residuals")
     a = ap.parse_args()
