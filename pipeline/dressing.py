@@ -311,7 +311,7 @@ class Dressing:
                 self.log("telegraph_pole", i, col, "rule")
                 seen_pad = self.film_barrier(i, col, ("padding", "bales"), reach=2)
                 if beyond <= c.get("race_wrap_within_m", 4.0) and sc.c["race_day"] and seen_pad is not False:
-                    sf.bale_wrap(self.lay, x, y, z, t, f, self.P)
+                    sf.bale_wrap(self.lay, x, y, z, t, f, self.P, look=self.film_pad_look(i, col))
                     self.log("bale_wrap", i, col, "rule" if seen_pad is None else "seen (film: padding within 25 m)")
                 top = (np.array([x, y]), z + c["height_m"] - 0.45)
                 if prev is not None and prev[2] == col and np.linalg.norm(top[0] - prev[0]) < sp * 1.8:
@@ -381,7 +381,7 @@ class Dressing:
                 self.log("street_lamp", i, col, "rule", style)
                 seen_pad = self.film_barrier(i, col, ("padding", "bales"), reach=2)
                 if sc.c["race_day"] and (seen_pad or (seen_pad is None and beyond <= c.get("race_wrap_within_m", 3.0) and not sc.pav[i, col])):
-                    sf.bale_wrap(self.lay, x, y, z, t, f, self.P)
+                    sf.bale_wrap(self.lay, x, y, z, t, f, self.P, look=self.film_pad_look(i, col))
                     self.log("bale_wrap", i, col, "rule" if seen_pad is None else "seen (film: padding within 25 m)")
             at += c["town_spacing_m"] if town else c["village_spacing_m"]
 
@@ -840,6 +840,8 @@ class Dressing:
                     self._board_run(sc, sb, spec, name, i, col, named)
         if self.film_on:
             self.film_furniture()
+            self.film_padding()
+            self.film_screens()
             print("race day from the films: " + ", ".join(f"{k_} {v}" for k_, v in sorted(self.film_stats.items())))
 
     # ------------------------------------------------------------------ marshal posts, huts, towers, tents (films)
@@ -916,6 +918,149 @@ class Dressing:
                     sf.tv_tower(self.lay, x, y, z, t, f, self.P, h=6.0 if v == "tv_tower" else 3.2)
                 self.log("film_" + v, j, col, r["src"], r["notes"][:80])
                 count(v)
+
+    # ------------------------------------------------------------------ padding and screens (films)
+    @staticmethod
+    def pad_look(notes):
+        """The colour of a pole pad from the surveyor's notes: banded red-and-white, or one plain colour. Logos the
+        films show on pads (Motul, a green logo) are not drawn: plain colour only."""
+        n = notes.lower()
+        if re.search(r"red[ /-]*(and|&)?[ /-]*white|white[ /-]*(and|&)?[ /-]*red|stripe", n):
+            return "banded"
+        if "black" in n:
+            return "trim_black"
+        if "blue" in n:
+            return "sign_blue"
+        if re.search(r"red|orange", n):
+            return "sign_red"
+        if "white" in n:
+            return "steel_white"
+        return None
+
+    def film_pad_look(self, i, col):
+        """Colour of the nearest padding the films saw within 25 m of station i on that side (None: no film row)."""
+        if not self.film_on:
+            return None
+        s_ = float(self.sc.st[i])
+        rows = self.film.near("barrier", ("padding",), "LR"[col], s_, s_, 25.0)
+        if not rows:
+            return None
+        r = min(rows, key=lambda r_: abs((r_["a"] + r_["b"]) / 2 - s_))
+        return self.pad_look(r["notes"])
+
+    def film_padding(self):
+        """Padding on poles, posts and wall ends where the films show it (data/raceday_survey.csv, barrier rows of
+        value `padding`, med or high confidence; a sighting in the other film within 12 m is the same pad). Before
+        12 Dec a pad was drawn only where a rule-placed pole or lamp happened to stand within 25 m of a padding row
+        (43 pads for 108 rows). Now each surveyed pad stands at its station and side, in the colour the notes give,
+        round what the notes say it wraps: a lamp column, a telegraph pole, a sign or signal post, or nothing (a
+        pad on a wall end or post). A pad already drawn within 10 m on that side is not drawn twice. Station,
+        side, colour and what it wraps SEEN; the exact offset (the setback class) and the pole models ESTIMATED.
+        Rows "on successive posts about every 20-30 m" place one every mean spacing along their run."""
+        import raceday
+        sc, fs = self.sc, self.film_stats
+        done = [(float(s2), sd2) for k2, s2, sd2, *_ in self.items if k2 == "bale_wrap"]
+        ds = self.data_station()
+
+        def count(k):
+            fs[k] = fs.get(k, 0) + 1
+
+        for r in self.film.unique("barrier", ("padding",), dedupe=12.0):
+            n_ = r["notes"].lower()
+            m = re.search(r"every (?:about )?(\d+)(?:\s*-\s*(\d+))? ?m", n_)
+            if m and r["b"] - r["a"] > 20:
+                step = (float(m.group(1)) + float(m.group(2) or m.group(1))) / 2
+                at = list(np.arange(r["a"], r["b"] + 0.1, max(step, 10.0)))
+            else:
+                k = int(np.clip(raceday.head_count(re.sub(r"\d{3,}", "", r["notes"]), 1), 1, 3))
+                at = [(r["a"] + r["b"]) / 2 + 3.0 * (j - (k - 1) / 2) for j in range(k)]
+            look = self.pad_look(r["notes"])
+            for s_ in at:
+                if not sc.st[0] - 5 <= s_ <= sc.st[-1] + 5:
+                    continue
+                for sd in raceday.RaceDay.sides(r):
+                    col = "LR".index(sd)
+                    i0 = int(np.clip(np.searchsorted(sc.st, s_), 0, self.n - 1))
+                    if any(sd2 == sd and abs(s2 - float(ds[i0])) < 10.0 for s2, sd2 in done):
+                        count("pads_already_drawn")
+                        continue
+                    got = self.pad_spot(i0, col, r["setback"])
+                    if got is None:
+                        count("pads_no_room")
+                        continue
+                    j, x, y, z, t, f = got
+                    what = "pad"
+                    if re.search(r"wall end|against wall|padded block|bale", n_):
+                        what = "pad"
+                    elif "traffic" in n_ or "signal" in n_:
+                        sf._octo(self.lay, "steel_grey", x, y, z - 0.2, z + 3.2, 0.07, P=self.P, kind="Poles", sides=6)
+                        what = "signal_post"
+                    elif "green pole" in n_:
+                        sf._octo(self.lay, "metal_green", x, y, z - 0.2, z + 3.0, 0.06, P=self.P, kind="Poles", sides=6)
+                        what = "green_post"
+                    elif "lamp" in n_ or ("pole" in n_ and sc.pav[j, col] and "telegraph" not in n_):
+                        sf.lamp_style(self.lay, x, y, z, t, f, self.P, "column")
+                        what = "lamp"
+                    elif "telegraph" in n_ or ("pole" in n_ and "green" not in n_ and "sign" not in n_):
+                        self._pole(x, y, z, t, f, 8.5)
+                        what = "telegraph_pole"
+                    elif "sign" in n_ or "post" in n_:
+                        sf._octo(self.lay, "steel_grey", x, y, z - 0.2, z + 2.6, 0.05, P=self.P, kind="Poles", sides=6)
+                        what = "sign_post"
+                    sf.bale_wrap(self.lay, x, y, z, t, f, self.P, h=1.2 if what == "pad" else 1.6, look=look)
+                    done.append((float(ds[j]), sd))
+                    self.log("film_padding", j, col, r["src"], f"{what}: {r['notes'][:70]}")
+                    count("pads_" + what)
+
+    def pad_spot(self, i, col, setback, need=0.0):
+        """Where a padded pole stands: at the surveyed setback (0 = at the road edge), in front of any wall or hedge
+        drawn nearer than that (the pad is on the road side of it), slid up to 8 m off a road mouth or a building.
+        film_spot is for things behind the edge (huts, tents) and refused 21 of 25 pads in the pilot build."""
+        import raceday
+        sc = self.sc
+        back = max(min(raceday.BACK_M.get(setback or "", 1.0), 4.0), 0.3)
+        why = "mouth"
+        for di in (0, 3, -3, 6, -6, 8, -8):
+            j = int(np.clip(i + round(di / self.step), 0, self.n - 1))
+            # only the mouths of roads that really leave the course (self.junc), not sc.mouth: that marks any mapped
+            # road within 9 m of the edge and refused most village pads (pilot build: 20 of 25)
+            if self.junc[j, col] or sc.pit_rows[j]:
+                continue
+            b_ = back
+            for g in self.edges_at(j, col, hard=True):
+                if g[0] - 0.3 - need / 2 < b_ < g[1] + 0.3 + need / 2:      # in or against an edge: on its road side
+                    b_ = max(g[0] - 0.3 - need / 2, 0.3 + need / 2)
+            x, y, z, t, f = self.at(j, col, b_)
+            if self.btree is None or not len(self.btree.query(Point(x, y).buffer(0.3), predicate="intersects")):
+                return j, x, y, z, t, f
+            why = "building"
+        self.film_stats["pads_refused_" + why] = self.film_stats.get("pads_refused_" + why, 0) + 1
+        return None
+
+    def film_screens(self):
+        """Big screens the films show beside the road (raceday_survey furniture rows `big_screen`, med or high). The
+        screens at the start (within 300 m of the line) are the Grandstand screen config/track.yaml draws; the
+        others stand at their station on the trailer the film shows (film 2023 1186.0 s, 57,770 R: a white trailer on the grass verge). Station and
+        side SEEN; size and offset ESTIMATED."""
+        sc, fs = self.sc, self.film_stats
+        for r in self.film.unique("furniture", ("big_screen",), dedupe=60.0):
+            s_ = (r["a"] + r["b"]) / 2
+            if not sc.st[0] - 5 <= s_ <= sc.st[-1] + 5:
+                continue
+            if s_ < 300 or s_ > 60000:
+                fs["screens_at_start_left_to_track_yaml"] = fs.get("screens_at_start_left_to_track_yaml", 0) + 1
+                continue
+            for sd in ("L", "R") if r["side"] == "B" else (r["side"],):
+                col = "LR".index(sd)
+                # on the verge in front of the hedge or wall, as the film (not behind it, as huts and tents)
+                got = self.pad_spot(int(np.clip(np.searchsorted(sc.st, s_), 0, self.n - 1)), col, r["setback"], need=2.0)
+                if got is None:
+                    fs["no_room"] = fs.get("no_room", 0) + 1
+                    continue
+                j, x, y, z, t, f = got
+                sf.trailer_screen(self.lay, x, y, z, t, f, self.P)
+                self.log("film_big_screen", j, col, r["src"], r["notes"][:80])
+                fs["big_screen"] = fs.get("big_screen", 0) + 1
 
     # ------------------------------------------------------------------ race barriers from the film survey
     @staticmethod
