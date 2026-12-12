@@ -279,6 +279,9 @@ materials:
 
   # ---- the far distance (pipeline/horizon.py): woodland canopy and hedge lines seen from afar, distant towns
   far_canopy:      {shader: bump, detail: leaves, colour: [58, 78, 42], spec: [0.04, 6]}
+  # v16s, the far view (docs/far-view.md): far_land_<i>_<j> (one colour map per Horizon tile), far_land_sea (the sea
+  # sheet) and far_treeline (the crown strip on the far woods and hedge lines) are made by pipeline/farland.py from
+  # config/course.yaml horizon.far_land and need no entry here.
   far_town:        {shader: two_stage, detail: gravel, macro: {gen: ground, tile_m: 256, var: 0.2, hue: 0.03}, colour: [128, 124, 116], spec: [0.05, 8], vcol: 0.2}
 
   # ---- race day

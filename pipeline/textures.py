@@ -740,6 +740,32 @@ def build(section="lap", use_photo=False, only=None, preview=False):
         if name == "mist":
             entries[name] = mist(tex, put)
             continue
+        if name.startswith("far_land_"):
+            # the far land's own colour map, one per Horizon tile (pipeline/farland.py wrote the PNG): the macro layer
+            # of a two-stage ground material, under the pasture grain like the near terrain's grass
+            import farland
+            meta = json.loads((out_dir / "farland/tiles.json").read_text())
+            img = np.asarray(Image.open(out_dir / "farland" / f"{name}.png").convert("RGB"), float) / 255.0
+            rgb_d, _r, nm, dtile, _s, _h = detail("pasture")
+            put("n_pasture.dds", nm, normal=True)
+            put("d_pasture.dds", np.clip(rgb_d * dmean, 0, 1), reflect=cfg["details"]["pasture"].get("reflect"))
+            put(f"b_{name}.dds", np.clip(img * gain / (dmean * x2), 0, 1), reflect=0.0)
+            A, B = [1 / float(meta["sea_m"] if name == "far_land_sea" else meta["tile_m"])] * 2, [1 / dtile] * 2
+            entries[name] = {"shader": SHADERS["two_stage"], "kind": "two_stage", "reflect": 0.0,
+                             "slots": {"sBase": f"b_{name}.dds", "sBase1": "d_pasture.dds", "sSpec": "flat_spec.dds", "sBump": "n_pasture.dds"},
+                             "uv": {"UV_A": A, "UV_B": B, "UV_C": A, "UV_D": B}, "specular": [0.03] * 3, "specular_power": 6,
+                             "detail": "pasture", "source": "pipeline/farland.py (Sentinel-2 colours, mapped parcels)"}
+            continue
+        if name == "far_treeline":
+            import farland
+            rgba, length_m = farland.treeline()
+            put("s_leaf.dds", np.full((64, 64, 3), 0.12))
+            put("far_treeline.dds", rgba)
+            entries[name] = {"shader": SHADERS["bump"], "kind": "cutout", "detail": "far tree line", "source": "procedural (pipeline/farland.py)",
+                             "slots": {"sBase": "far_treeline.dds", "sSpec": "s_leaf.dds", "sBump": "flat_nm.dds"},
+                             "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+                             "alpha_ref": ALPHA_REF, "specular": [0.04] * 3, "specular_power": 6}
+            continue
         if name == "hedge_edge":
             put("s_leaf.dds", np.full((64, 64, 3), 0.12))
             entries[name] = hedge_edge(tex, put)
