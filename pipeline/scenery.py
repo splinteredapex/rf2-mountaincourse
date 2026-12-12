@@ -31,6 +31,7 @@ from shapely import wkb
 from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
 from shapely.ops import unary_union
 import vcol
+import normals
 import adverts
 import verdure
 from trees import crown_cards, shrub_cards, bank_clump, CLUSTER_CELL  # noqa: F401
@@ -45,7 +46,7 @@ TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
 
 COLOURS = {  # preview colours; real materials and TDF surface types are set in ModDev
     "field": [0.36, 0.52, 0.24], "lawn": [0.30, 0.55, 0.25], "woodland": [0.20, 0.30, 0.15],
-    "scrub": [0.38, 0.42, 0.22], "hardstanding": [0.55, 0.55, 0.53], "carpark": [0.33, 0.33, 0.35],
+    "scrub": [0.38, 0.42, 0.22], "moor_grass": [0.38, 0.42, 0.22], "moor_bank": [0.38, 0.42, 0.22], "moor_verge": [0.36, 0.44, 0.22], "hardstanding": [0.55, 0.55, 0.53], "carpark": [0.33, 0.33, 0.35],
     "sand": [0.80, 0.74, 0.55], "rock": [0.50, 0.48, 0.45], "water": [0.20, 0.35, 0.50],
     "pavement": [0.62, 0.62, 0.60], "kerb": [0.75, 0.75, 0.72], "road_side": [0.30, 0.30, 0.32],
     "wall_house": [0.86, 0.82, 0.74], "wall_white": [0.90, 0.89, 0.86], "wall_industrial": [0.62, 0.64, 0.66], "wall_brick": [0.62, 0.38, 0.30],
@@ -372,8 +373,11 @@ class Mesh:
         self.vc: list = []          # per-vertex tint (1, 1, 1 = none), multiplied into the vertex colour
         self.tinted = False
         self.tris = 0
+        self.vn = None              # per-vertex shading normals (pipeline/normals.py), None = faceted
+        self.vn_given: dict = {}    # vertex index -> normal set by the generator itself (leaf and shrub cards)
 
-    def face(self, pts, normal=None, uv=None, tint=None):
+    def face(self, pts, normal=None, uv=None, tint=None, vn=None):
+        """vn: a shading normal per corner (same order as pts), for faces lit as part of a volume (cards)."""
         pts = [np.asarray(p, float) for p in pts]
         if np.linalg.norm(np.cross(pts[1] - pts[0], pts[2] - pts[0])) < 1e-6 and \
                 (len(pts) == 3 or np.linalg.norm(np.cross(pts[2] - pts[0], pts[3] - pts[0])) < 1e-6):
@@ -391,7 +395,11 @@ class Mesh:
                 nrm = nrm + np.cross(pts[2] - pts[0], pts[3] - pts[0])
             if np.dot(nrm, normal) < 0:
                 pts, uv = pts[::-1], uv[::-1]
+                vn = vn[::-1] if vn is not None else None
         k = len(self.v)
+        if vn is not None:
+            for q, nq in enumerate(vn):
+                self.vn_given[k + q] = nq
         self.v.extend(pts)
         self.vt.extend(uv)
         self.vc.extend([tint or (1.0, 1.0, 1.0)] * len(pts))
@@ -497,6 +505,13 @@ class Scenery:
             # "ocean" / "physical sea" polygons are named sea areas that can overlap land: skip them
             if not r.get("is_intermittent") and r["subtype"] not in ("human_made", "ocean", "physical"):
                 add("water", g)
+        # Enclosed farmland as the map draws it (meadow, farmland...), apart from the satellite land cover's "grass",
+        # which on the Mountain is open moor grass: above the moor line only this stays green field (in_pasture).
+        farm = [g for r, g in self.landuse if (LANDUSE.get(r["class"]) or LANDUSE.get(r["subtype"])) == "field"
+                and r["class"] != "grassland" and g.geom_type in ("Polygon", "MultiPolygon")]
+        self.pasture = unary_union(farm).intersection(self.area) if farm else None
+        if self.pasture is not None:
+            shapely.prepare(self.pasture)
         # union per material, in priority order (later wins)
         order, merged = [], {}
         for m, g in layers:
@@ -684,6 +699,13 @@ class Scenery:
         past = np.abs(o) - self.half[i]
         mouth = self.junc[i, col] & (past <= self.c["mouth_depth_m"] + margin)
         return mouth | self.in_pit_strip(surface, np.c_[e, n])
+
+    def in_pasture(self, e, n):
+        """True where the map has enclosed farmland (a meadow or farmland polygon)."""
+        e, n = np.atleast_1d(e), np.atleast_1d(n)
+        if getattr(self, "pasture", None) is None or not len(e):
+            return np.zeros(len(e), bool)
+        return shapely.contains_xy(self.pasture, e, n)
 
     def classify(self, e, n, default):
         out = np.full(len(e), default, dtype=object)
@@ -915,6 +937,7 @@ class Scenery:
     def build(self, surface: Surface, chunk_of, origin, out: Path):
         self.out_dir = out
         e0, n0, z0 = origin
+        self._origin_en = (e0, n0)
         lay = Layer(chunk_of)
         lay.merge = dict(self.c.get("chunk_merge") or {})
         BARE_STRAW[0] = bool(self.c.get("bare_straw", False))
@@ -1129,6 +1152,7 @@ class Scenery:
             self._junction_ends(lay, surface, P)
         self._grandstand(lay, surface, P)
         self._shrubs(lay, surface, P)
+        self._moor_cover(lay, surface, P)
         self._water_lines(lay, surface, P)
         from dressing import Dressing
         self.stats["dressing"] = Dressing(self, lay, surface, P, self.root / "config/dressing.yaml").build(out)
@@ -1341,6 +1365,73 @@ class Scenery:
                 m_ += 1
         self.stats["shrub_clumps_roadside"] = n
         self.stats["shrub_clumps_mapped_scrub"] = m_
+
+    def _moor_cover(self, lay, surface, P):
+        """Heather and moor-grass on the open Mountain beside the road (12 Dec, look pass). The films show the ground
+        from the verge outward standing in rough tussocks and low heather (2023 onboard s_43000, s_46000, s_50000,
+        s_53400); ours was a flat textured sheet with a clump every 20-40 m. Low cut-out clumps (the veg_shrubs
+        atlas: heather, grass, bracken) are scattered in bands by distance from the road edge (scenery.moor_cover
+        bands: [from m, to m, square metres of ground per clump]), thick near the road and thinning out. What stands
+        where follows the moor's colour drifts (pipeline/vcol.py moor_mix): heather in the dark drifts, rushes and
+        young bracken in the green flushes, straw-coloured tussocks between. Only on the Mountain's own stretch
+        (cut_slope_banks in config/scenery_style.yaml), above scenery.moor_bank_above_m, on unmapped ground or
+        mapped heath: not on fields, tarmac, side roads, car parks or the banks' own faces.
+        Its own kind, MoorCover: never solid, drawn to performance.draw_m.MoorCover (200 m), one object per chunk.
+        SEEN: that the moor is tussock and heather to the road's edge, and their colours. ESTIMATED: every clump."""
+        cc = {"bands": [[2.2, 8.0, 5.0], [8.0, 20.0, 14.0], [20.0, 38.0, 40.0]], "draw": True, **(self.c.get("moor_cover") or {})}
+        st_ = vcol.moor_settings().get("scrub")
+        if not cc["draw"] or not self.c.get("moor_look", True) or not st_:
+            return
+        rng = rng_for(("moor_cover",))
+        step = float(np.median(np.diff(self.st)))
+        nst = len(self.st)
+        on = np.array([bool(self.flavour(i).get("cut_slope_banks")) for i in range(0, nst, 25)])
+        on = np.repeat(on, 25)[:nst] & ~self.pit_rows
+        if not on.any():
+            return
+        above = float(self.c.get("moor_bank_above_m", 230.0))
+        crests = [np.asarray(e_[0]) for e_ in self.__dict__.get("edge_log", []) if e_[3] in ("bank", "stone_wall", "wall")]
+        ctree = cKDTree(np.concatenate(crests)) if crests else None
+        bpoly = unary_union([g.buffer(2.0) for _, g in self.buildings]) if self.buildings else None
+        count = {"heather": 0, "grass": 0, "bracken": 0}
+        for col, sg in ((0, 1.0), (1, -1.0)):
+            for a_, b_, m2 in cc["bands"]:
+                n = int(rng.poisson(on.sum() * step * (b_ - a_) / m2))
+                i = rng.choice(np.flatnonzero(on[:-1]), n)
+                fr = rng.uniform(0, 1, n)
+                o = self.half[i] + rng.uniform(a_, b_, n)
+                x = self.pe[i] + (self.pe[i + 1] - self.pe[i]) * fr + sg * self.le[i] * o
+                y = self.pn[i] + (self.pn[i + 1] - self.pn[i]) * fr + sg * self.ln[i] * o
+                ok = ~(self.mouth[i, col] | self.pav[i, col])
+                j, oo, _ = surface.station_offset(x, y)                  # inside a bend the point may be nearer another row
+                ok &= (np.abs(oo) - self.half[j] > a_ - 0.5) & on[j]
+                z = surface(x, y)
+                ok &= z > above
+                ok &= ~self.on_tarmac(surface, x, y, 1.5) & ~self.on_side_road(x, y, 1.5)
+                cls = self.classify(x, y, "open").astype(str)
+                ok &= np.isin(cls, ("open", "grass_terrain", "grass_verge", "scrub")) | ((cls == "field") & ~self.in_pasture(x, y))
+                if ctree is not None:
+                    ok &= ctree.query(np.c_[x, y])[0] > 3.0
+                if bpoly is not None:
+                    ok &= ~shapely.contains_xy(bpoly, x, y)
+                x, y, z = x[ok], y[ok], z[ok]
+                wh, wf = vcol.moor_mix(np.c_[x, y] - np.array(self._origin_en), st_)
+                near = a_ < 8.0
+                for q in range(len(x)):
+                    u = rng.random()
+                    if u < wh[q] * 0.9:
+                        look, h_, r_, tint = "heather", rng.uniform(0.22, 0.5), rng.uniform(0.5, 1.1), (0.80, 0.74, 0.72)
+                    elif u < wh[q] * 0.9 + wf[q] * 0.9:
+                        look = "bracken" if rng.random() < 0.35 else "grass"
+                        h_, r_, tint = rng.uniform(0.35, 0.7), rng.uniform(0.4, 0.8), None
+                    else:
+                        if rng.random() > (0.75 if near else 0.5):       # open moor grass: fewer, paler tussocks
+                            continue
+                        look, h_, r_, tint = "grass", rng.uniform(0.25, 0.55), rng.uniform(0.3, 0.6), (1.0, 0.90, 0.66)
+                    shrub_cards(lay.mesh("MoorCover", "veg_shrubs", x[q], y[q]), P, rng, look, x[q], y[q], float(z[q]), h_, r_,
+                                cards=3 if near and look == "heather" else 2, tint=tint)
+                    count[look] += 1
+        self.stats["moor_cover"] = count
 
     def _water_lines(self, lay, surface, P):
         """Rivers and streams mapped as lines, drawn as a water ribbon on the ground within reach of the
@@ -2403,8 +2494,10 @@ class Scenery:
                 uv = [(s_all[k], 0.0), (s_all[k + 1], 0.0), (s_all[k + 1], 1.0), (s_all[k], 1.0)]
                 pts = [P(*d[k], z0), P(*d[k + 1], z1), P(*d[k + 1], z1 + 1.0), P(*d[k], z0 + 1.0)]
                 nn = np.array([*nrm[k], 0.0])
-                fr.face(pts, nn, uv)
-                fr.face(pts, -nn, uv)
+                un_ = nn / max(np.linalg.norm(nn), 1e-9)         # each face's own normal, turned part of the way up
+                for sg_n in (1.0, -1.0):
+                    q_ = np.array([0.0, 0.0, normals.CARD_ROUND[0]]) + un_ * sg_n
+                    fr.face(pts, nn * sg_n, uv, vn=[q_ / np.linalg.norm(q_)] * 4)
                 if shaggy and not clipped and (ends is None or min(ends[k], ends[k + 1]) > 0.98):
                     # leafy sprays standing out of both faces, leaning outward, one per 2 m a side; not on the tapered
                     # ends, where a spray spanned the taper as one flat pale triangle 2-3 m tall (12 Dec, every hedge end at
@@ -2546,7 +2639,47 @@ class Scenery:
                 at += rr.uniform(*gap_t)
                 self.stats["bank_top_clumps"] = self.stats.get("bank_top_clumps", 0) + 1
 
-    def _cut_slope(self, lay, k, sg, o_foot, h, surface, P, fence=False, rock=False):
+    def _cut_slopes_merged(self, lay, surface, P):
+        """Draw the Mountain's cut slopes queued by _survey_edges as continuous strips (12 Dec, look pass: "faceted
+        two-tone wedges"). Each film run used to be its own piece with its own height, foot line and closed ends, so
+        every change of the survey's height class or setback (every 10-40 m) made a step and a triangular end wall.
+        Here the runs of one side that follow each other are one strip: height and foot line vary smoothly along it
+        (5 m and 4 m Gaussian), and it runs out into the ground over 8 m at each true end instead of ending in a wall.
+        SEEN: where a bank is, its height class, rock, fence. ESTIMATED: the smoothing lengths and the run-out."""
+        jobs = self.__dict__.pop("_cut_jobs", [])
+        n = len(self.st)
+        step = float(np.median(np.diff(self.st)))
+        every = max(1, int(round(2.0 / step)))
+        for sg in (1.0, -1.0):
+            H, O = np.full(n, np.nan), np.full(n, np.nan)
+            FEN, ROCK = np.zeros(n, bool), np.zeros(n, bool)
+            for sg_, k, o, h, fence, rock in jobs:
+                if sg_ != sg:
+                    continue
+                if (np.diff(k) <= 0).any():               # a run across the lap's end: as before
+                    self._cut_slope(lay, k, sg, o, h, surface, P, fence=fence, rock=rock)
+                    continue
+                idx = np.arange(k[0], k[-1] + 1)
+                H[idx], O[idx] = h, np.interp(idx, k, o)
+                FEN[idx], ROCK[idx] = fence, rock
+            have = ~np.isnan(H)
+            for gap in _runs(~have):                      # runs are sampled every 2 m: close the joints between them
+                if 0 < gap[0] and gap[-1] < n - 1 and len(gap) <= 2 * every + 1:
+                    for A in (H, O):
+                        A[gap] = np.interp(gap, [gap[0] - 1, gap[-1] + 1], [A[gap[0] - 1], A[gap[-1] + 1]])
+                    FEN[gap], ROCK[gap] = FEN[gap[0] - 1], ROCK[gap[0] - 1]
+            for run in _runs(~np.isnan(H)):
+                if len(run) < 3:
+                    continue
+                h = gaussian_filter1d(H[run], 5.0 / step, mode="nearest")
+                o = np.maximum(gaussian_filter1d(O[run], 4.0 / step, mode="nearest"), self.half[run] + 0.45)
+                a_ = np.arange(len(run))
+                h = h * (0.06 + 0.94 * smoothstep(np.minimum(a_, len(run) - 1 - a_) * step / 8.0))
+                pick = np.unique(np.r_[a_[::every], len(run) - 1])
+                self._cut_slope(lay, run[pick], sg, o[pick], h[pick], surface, P, fence=FEN[run[pick]], rock=ROCK[run[pick]],
+                                merged=True)
+
+    def _cut_slope(self, lay, k, sg, o_foot, h, surface, P, fence=False, rock=False, merged=False):
         """A roadside bank on open moor, drawn as the films show it (2023 onboard 43.0-45.4 km, 46.2-47.0 km, left):
         not a free-standing sod hedge but the foot of the hillside cut back for the road, a grass face at about 37
         degrees rising 1 to 2 m and then running back, nearly level, into the hill. Before 12 Dec these were the
@@ -2554,11 +2687,19 @@ class Scenery:
         Per station: foot at o_foot from the centre line, crest h up the face, then a line rising 1 in 10 until
         it meets the ground (searched 12 m back); where the ground never rises to meet it (level or falling moor)
         the bank stands free, 1.2 m across the top with a 1 in 1.5 back. The face is a Walls object (solid, as any
-        bank); the top and back are Spectators (drawn, not solid). SEEN: that the bank is a slope tied into the
-        hill. ESTIMATED: the angles, and the height within the film's class (low, mid, high)."""
+        bank); the top and back are Spectators (drawn, not solid).
+        Look pass (12 Dec): six rows across instead of four (a hollow toe, a rounded brow), all with smooth normals
+        (pipeline/normals.py), and above scenery.moor_bank_above_m the whole bank is in the moor's own ground
+        material (`moor_bank`: the terrain's `scrub` under a name that stays solid, so the moor's colour drifts run on over the bank) instead of a darker `bank` face
+        under a `grass_verge` top. h, fence and rock may be given per station (merged strips, _cut_slopes_merged).
+        SEEN: that the bank is a slope tied into the hill. ESTIMATED: the angles, the profile, and the height within
+        the film's class (low, mid, high)."""
         k = np.asarray(k)
         if len(k) < 2:
             return
+        h = np.broadcast_to(np.asarray(h, float), k.shape)
+        fence_a = np.broadcast_to(np.asarray(fence, bool), k.shape)
+        rock_a = np.broadcast_to(np.asarray(rock, bool), k.shape)
         run = 1.0 / 0.75                                      # metres back per metre up the face
         s_ = self.st[k]
         ph = rng_for(("cut_slope", int(s_[0]), int(sg))).uniform(0, 2 * np.pi, 2)
@@ -2584,36 +2725,64 @@ class Scenery:
             tail[tied] = gaussian_filter1d(tail[tied], 2.0, mode="nearest")
         ut = np.where(tied, np.maximum(tail, 0.6), 1.2 + 1.5 * hk)       # crest to tail, metres
         um = np.where(tied, ut * 0.5, 1.2)                               # crest to shoulder
+        if merged and (~tied).any() and tied.any():           # no step in the back edge where the tie-in comes and goes
+            ut, um = gaussian_filter1d(ut, 2.0, mode="nearest"), gaussian_filter1d(um, 2.0, mode="nearest")
+        tex_, tey_ = self.te[k], self.tn[k]
+
+        def over(x, y, lift):
+            """The ground under a row and 1 m round it (along and across), plus lift. The drawn verge is triangles
+            between rows 5 m apart, so on a twisting slope it stands up to a few decimetres above the height at
+            a point; a bank row set 3-5 cm above that point let the verge cut through the face in a saw-tooth
+            (12 Dec renders at 44.6 km: dark wedges every 5 m, read as the bank's own facets)."""
+            g = surface(x, y)
+            for ax_, ay_ in ((tex_, tey_), (-tex_, -tey_), (ex, ey), (-ex, -ey)):
+                g = np.maximum(g, surface(x + ax_, y + ay_))
+            return g + lift
+
+        lift_ = 0.12 if merged else 0.05
         cx, cy = fx + ex * rc, fy + ey * rc
         mx, my = cx + ex * um, cy + ey * um
         tx, ty = cx + ex * ut, cy + ey * ut
-        zc = np.maximum(zf + hk, surface(cx, cy) + 0.05)
-        zm = np.maximum(np.where(tied, zf + hk + 0.10 * um, zf + hk), surface(mx, my) + 0.05)
+        zc = np.maximum(zf + hk, over(cx, cy, lift_) if merged else surface(cx, cy) + 0.05)
+        zm = np.maximum(np.where(tied, zf + hk + 0.10 * um, zf + hk), over(mx, my, lift_) if merged else surface(mx, my) + 0.05)
         zt = surface(tx, ty) - np.where(tied, 0.05, 0.25)
-        face = lay.mesh("Walls", "bank", fx[len(k) // 2], fy[len(k) // 2])
-        top = lay.mesh("Spectators", "grass_verge", fx[len(k) // 2], fy[len(k) // 2])
-        if rock:
-            # rock at the foot: the lowest 35-60 % of the face, steeper, wandering along the cutting (SEEN: grey rock
-            # under heather at 53.64 km, mesh-covered rock at 45.0 km; ESTIMATED: the share and its shape)
-            rk = lay.mesh("Walls", "rock", fx[len(k) // 2], fy[len(k) // 2])
-            fr_ = 0.48 + 0.12 * np.sin(2 * np.pi * s_ / 9.0 + ph[1])
-            rx, ry = fx + ex * rc * fr_ * 0.55, fy + ey * rc * fr_ * 0.55
-            rz = zf + (zc - zf) * fr_
+        # rows across the face: foot, toe (hollow), brow (rounded), crest. Rock at the foot: the toe row stands
+        # higher and nearer, so the lowest band is a steeper rock face (SEEN: grey rock under heather at 53.64 km,
+        # mesh-covered rock at 45.0 km; ESTIMATED: the share and its shape)
+        fr_ = np.where(rock_a, 0.48 + 0.12 * np.sin(2 * np.pi * s_ / 9.0 + ph[1]), 0.12)
+        ur_ = np.where(rock_a, fr_ * 0.55, 0.24)
+        ax, ay = fx + ex * rc * ur_, fy + ey * rc * ur_
+        za = np.maximum(zf + (zc - zf) * fr_, over(ax, ay, lift_))
+        bx, by = fx + ex * rc * 0.80, fy + ey * rc * 0.80
+        zb = np.maximum(zf + (zc - zf) * 0.88, over(bx, by, lift_))
+        zc = np.maximum(zc, zb + 0.02)
+        mid_k = len(k) // 2
+        moor = float(np.median(zf)) > float(self.c.get("moor_bank_above_m", 230.0)) and self.c.get("moor_look", True)
+        self.stats["cut_slope_moor_m"] = self.stats.get("cut_slope_moor_m", 0) + (int(s_[-1] - s_[0]) if moor else 0)
+        face = lay.mesh("Walls", "moor_bank" if moor else "bank", fx[mid_k], fy[mid_k])
+        top = lay.mesh("Spectators", "moor_bank" if moor else "grass_verge", fx[mid_k], fy[mid_k])
+        rk = lay.mesh("Walls", "rock", fx[mid_k], fy[mid_k]) if rock_a.any() else None
+        rows_ = [(fx, fy, zf - 0.2), (ax, ay, za), (bx, by, zb), (cx, cy, zc), (mx, my, zm), (tx, ty, zt)]
+        # UVs in metres, continuous over the whole strip: u along the road, v up and over the bank (per-face
+        # projection turned the grain at every quad, which showed each one as its own facet)
+        su = s_ - np.floor(s_[0] / UV_PERIOD_M) * UV_PERIOD_M      # small numbers; every tile divides the period
+        vv = [np.zeros(len(k))]
+        for (x0, y0, z0_), (x1, y1, z1_) in zip(rows_[:-1], rows_[1:]):
+            vv.append(vv[-1] + np.sqrt((x1 - x0) ** 2 + (y1 - y0) ** 2 + (z1_ - z0_) ** 2))
         for i in range(len(k) - 1):
             j = i + 1
             nn = np.array([-ex[i], -ey[i], 0.8])
-            if rock:
-                rk.face([P(fx[i], fy[i], zf[i] - 0.2), P(fx[j], fy[j], zf[j] - 0.2), P(rx[j], ry[j], rz[j]), P(rx[i], ry[i], rz[i])], nn)
-                face.face([P(rx[i], ry[i], rz[i]), P(rx[j], ry[j], rz[j]), P(cx[j], cy[j], zc[j]), P(cx[i], cy[i], zc[i])], nn)
-                continue
-            face.face([P(fx[i], fy[i], zf[i] - 0.2), P(fx[j], fy[j], zf[j] - 0.2), P(cx[j], cy[j], zc[j]), P(cx[i], cy[i], zc[i])], nn)
-            top.face([P(cx[i], cy[i], zc[i]), P(cx[j], cy[j], zc[j]), P(mx[j], my[j], zm[j]), P(mx[i], my[i], zm[i])], up_vec())
-            top.face([P(mx[i], my[i], zm[i]), P(mx[j], my[j], zm[j]), P(tx[j], ty[j], zt[j]), P(tx[i], ty[i], zt[i])], up_vec())
-        for i, sgn in ((0, -1.0), (len(k) - 1, 1.0)):         # closed ends
+            for b_ in range(5):
+                (x0, y0, z0_), (x1, y1, z1_) = rows_[b_], rows_[b_ + 1]
+                m_ = rk if b_ == 0 and rock_a[i] and rock_a[j] else face if b_ < 3 else top
+                m_.face([P(x0[i], y0[i], z0_[i]), P(x0[j], y0[j], z0_[j]), P(x1[j], y1[j], z1_[j]), P(x1[i], y1[i], z1_[i])],
+                        nn if b_ < 3 else up_vec(),
+                        uv=[(su[i], vv[b_][i]), (su[j], vv[b_][j]), (su[j], vv[b_ + 1][j]), (su[i], vv[b_ + 1][i])] if moor else None)
+        for i, sgn in ((0, -1.0), (len(k) - 1, 1.0)) if not merged else ():         # closed ends
             tt = np.array([self.te[k[i]], self.tn[k[i]], 0.0]) * sgn
             top.face([P(fx[i], fy[i], zf[i] - 0.2), P(cx[i], cy[i], zc[i]), P(mx[i], my[i], zm[i]), P(tx[i], ty[i], zt[i])], tt)
         crest = np.c_[cx, cy]
-        self.__dict__.setdefault("edge_log", []).append((crest, float(h), 1.0, "bank", "Walls", 0.0))
+        self.__dict__.setdefault("edge_log", []).append((crest, float(np.mean(h)), 1.0, "bank", "Walls", 0.0))
         length = float(np.linalg.norm(np.diff(crest, axis=0), axis=1).sum())
         self.stats["cut_slope_m"] = self.stats.get("cut_slope_m", 0) + int(length)
         self.stats["cut_slope_tied_m"] = self.stats.get("cut_slope_tied_m", 0) + int(length * tied.mean())
@@ -2659,17 +2828,22 @@ class Scenery:
                 f_ = rr.uniform(0.05, 1.1)
                 x_, y_ = fx[i] + ex[i] * rc[i] * f_, fy[i] + ey[i] * rc[i] * f_
                 z_ = float(zf[i] + (zc[i] - zf[i]) * min(f_, 1.0))
-                shrub_cards(sh, P, rr, "grass", x_, y_, z_, rr.uniform(0.35, 0.7), rr.uniform(0.5, 0.9), cards=2)
+                shrub_cards(sh, P, rr, "grass", x_, y_, z_, rr.uniform(0.35, 0.7), rr.uniform(0.5, 0.9), cards=2,
+                            tint=(1.0, 0.92, 0.70) if moor else None)       # moor grass is straw-pale in June, not lawn green
                 self.stats["cut_slope_tussocks"] = self.stats.get("cut_slope_tussocks", 0) + 1
                 at += rr.uniform(2, 5)
-        if fence:                                             # posts and wire: where the bank meets the hill (films:
-            if tied.sum() >= 2:                               # several metres back up the slope), else on a free bank's top
-                df, b_ = np.c_[tx, ty][tied], 0.0
+        for fr_run in _runs(fence_a):                         # posts and wire: where the bank meets the hill (films:
+            if len(fr_run) < 2:                               # several metres back up the slope), else on a free bank's top
+                continue
+            td = tied[fr_run]
+            if td.sum() >= 2:
+                df, b_ = np.c_[tx, ty][fr_run][td], 0.0
             else:
-                df, b_ = np.c_[mx, my], float(h)
+                df, b_ = np.c_[mx, my][fr_run], float(np.mean(h[fr_run]))
             if len(df) >= 2:
                 self._wall(lay, df, 1.1, 0.06, "fence_wire", surface, P, base=b_)
-                self.stats["survey_fence_on_top_m"] = self.stats.get("survey_fence_on_top_m", 0) + int(length)
+                self.stats["survey_fence_on_top_m"] = self.stats.get("survey_fence_on_top_m", 0) + \
+                    int(np.linalg.norm(np.diff(df, axis=0), axis=1).sum())
 
     def _junction_ends(self, lay, surface, P):
         """How the roadside boundary ends at each opening (Run 11: "missing junctions"; Run 12 stills: walls
@@ -3368,7 +3542,9 @@ class Scenery:
                             int((~clear_).sum() * every * step)
                     else:
                         clear_ = np.ones(len(k), bool)
-                    if mat == "bank" and self.c.get("bank_hillside_rule", True):
+                    cut_ = mat in ("bank", "rock") and bool(self.flavour(int(k[len(k) // 2])).get("cut_slope_banks"))
+                    merge_ = cut_ and self.c.get("cut_slope_merge", True)
+                    if mat == "bank" and self.c.get("bank_hillside_rule", True) and not merge_:
                         # a bank at the foot of rising ground is the hillside itself, not a free-standing bank in
                         # front of it (review-v16k 4d): where the ground 2 m behind the bank's back is already as
                         # high as its top, draw no bank (the terrain and the collision skirt are the edge there)
@@ -3382,12 +3558,15 @@ class Scenery:
                     for run_ in _runs(clear_):
                         if len(run_) < 2:
                             continue
-                        if mat in ("bank", "rock") and self.flavour(int(k[run_][len(run_) // 2])).get("cut_slope_banks"):
+                        if cut_:
                             # open moor: the bank is the hillside cut back for the road (config/scenery_style.yaml); a
                             # rock cutting is the same slope with the rock showing at its foot (2023 film, 53.64 km)
-                            self._cut_slope(lay, k[run_], sg, (self.half[k] + back)[run_] + 0.3, min(h, 3.2), surface, P,
-                                            fence=tfc[sub[0]][:1] == "1" and self.c.get("fence_on_banks", True),
-                                            rock=mat == "rock")
+                            job = (sg, k[run_], (self.half[k] + back)[run_] + 0.3, min(h, 3.2),
+                                   tfc[sub[0]][:1] == "1" and self.c.get("fence_on_banks", True), mat == "rock")
+                            if merge_:                  # drawn after the loop, as continuous strips (_cut_slopes_merged)
+                                self.__dict__.setdefault("_cut_jobs", []).append(job)
+                            else:
+                                self._cut_slope(lay, job[1], sg, job[2], job[3], surface, P, fence=job[4], rock=job[5])
                             continue
                         dd = d[run_]
                         if ("T" in tfc[sub[0]] or "O" in tfc[sub[0]]) and self.c.get("survey_edge_trees", True):
@@ -3525,6 +3704,7 @@ class Scenery:
                                         int(len(df) * every * step)
                     self.lined[sub, col] = True
                     drawn[side] += len(sub) * step
+        self._cut_slopes_merged(lay, surface, P)
         self._edge_traits = None
         self.stats["survey_edges_km"] = {s_: round(v / 1000, 1) for s_, v in drawn.items()}
         self.stats["survey_open_km"] = {s_: round(v / 1000, 1) for s_, v in opened.items()}
@@ -4305,6 +4485,10 @@ def write_obj(path: Path, lay: Layer, colours: dict):
             f.write(f"newmtl {m}\nKd {r} {g} {b}\n\n")
     names = []
     base = 1
+    nbase = 1
+    # Shading normals (pipeline/normals.py; build_track calls normals.smooth_meshes on the whole layer first):
+    # curved surfaces smooth, welded across objects; cards lit as a volume; everything else is written without
+    # normals and stays faceted (s off).
     with path.open("w") as f:
         f.write("# generated by pipeline/scenery.py - do not edit by hand\n")
         f.write("# (c) OpenStreetMap contributors (ODbL), Overture Maps Foundation, ESA WorldCover (CC BY 4.0)\n")
@@ -4328,7 +4512,8 @@ def write_obj(path: Path, lay: Layer, colours: dict):
             base_mat = mat.split("#")[0]
             vt = mesh.vt if base_mat in ATLAS or base_mat in ("veg_crowns", "veg_clusters", "veg_shrubs", "fence_wire", "bld_window", "bld_door", "hedge_edge", "crowd", road_signs.MATERIAL) or \
                 base_mat.startswith(("ad_", "af_ad_", "age_")) else metre_uvs(mesh)
-            if base_mat in ("hedge", "bank", "rock") or (base_mat == "grass_verge" and name.startswith("Walls")):   # hedge and bank faces carry their own metre UVs (continuous along the hedge);
+            if base_mat in ("hedge", "bank", "rock") or (base_mat == "grass_verge" and name.startswith("Walls")) or \
+                    base_mat == "moor_bank":   # hedge and bank faces carry their own metre UVs (continuous along the hedge);
                 given = [tuple(t) != (0.5, 0.5) for t in mesh.vt]          # tops and ends keep the projection
                 vt = [mesh.vt[i] if given[i] else tuple(vt[i]) for i in range(len(mesh.v))]
             if len(vt) != len(mesh.v):             # v and vt share indices: keep them in step whatever happened
@@ -4336,9 +4521,19 @@ def write_obj(path: Path, lay: Layer, colours: dict):
                 vt = (list(vt) + [(0.5, 0.5)] * len(mesh.v))[:len(mesh.v)]
             for u, v in vt:
                 f.write(f"vt {u:.4f} {v:.4f}\n")
-            f.write(f"usemtl {mat.split('#')[0]}\ns off\n")
-            for face in mesh.f:
-                f.write("f " + " ".join(f"{i + base}/{i + base}" for i in face) + "\n")
+            vn = normals.mesh_normals(mesh)
+            if vn is None:
+                f.write(f"usemtl {mat.split('#')[0]}\ns off\n")
+                for face in mesh.f:
+                    f.write("f " + " ".join(f"{i + base}/{i + base}" for i in face) + "\n")
+            else:
+                for x, y, z in vn:
+                    f.write(f"vn {x:.3f} {z:.3f} {-y:.3f}\n")
+                d = nbase - base
+                f.write(f"usemtl {mat.split('#')[0]}\ns 1\n")
+                for face in mesh.f:
+                    f.write("f " + " ".join(f"{i + base}/{i + base}/{i + base + d}" for i in face) + "\n")
+                nbase += len(mesh.v)
             base += len(mesh.v)
             nf += len(mesh.f)
     return names, nf

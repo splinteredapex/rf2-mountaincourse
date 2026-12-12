@@ -220,7 +220,23 @@ materials:
   grass_terrain:   {shader: two_stage, detail: pasture, macro: {gen: ground, tile_m: 256, var: 0.16, hue: 0.08, patches: [1.1, 1.08, 0.85]}, tint: grass, tint_mul: [1.0, 1.0, 0.8], lum: 88, spec: [0.04, 8], vcol: 0.22}
   field:           {shader: two_stage, detail: pasture, macro: {gen: ground, tile_m: 256, var: 0.14, hue: 0.06}, tint: field, tint_mul: [1.0, 1.0, 0.8], lum: 88, spec: [0.04, 8], vcol: 0.22}
   lawn:            {shader: two_stage, detail: lawn,    macro: {gen: ground, tile_m: 32, var: 0.08, hue: 0.04}, tint: grass, tint_mul: [1.0, 1.0, 0.8], lum: 92, spec: [0.05, 8], vcol: 0.22}
-  scrub:           {shader: two_stage, detail: moor,    macro: {gen: ground, tile_m: 256, var: 0.18, hue: 0.1, patches: [0.75, 0.7, 0.75]}, tint: moorland_grass, tint_mul: [1.02, 1.0, 0.72], lum: 86, spec: [0.03, 6], vcol: 0.22}
+  scrub:           &moor {shader: two_stage, detail: moor,    macro: {gen: ground, tile_m: 256, var: 0.18, hue: 0.1, patches: [0.75, 0.7, 0.75]}, tint: moorland_grass, tint_mul: [1.09, 1.0, 0.70], lum: 92, spec: [0.03, 6], vcol: 0.16,
+                    # 12 Dec, look pass: the open moor's colours as vertex colour over this one material (pipeline/vcol.py):
+                    # shares of the ground in heather and in green flush, how soft a patch's edge is, and what each
+                    # multiplies the texture by. The texture itself is the pale moor grass (tint_mul a little redder,
+                    # lum 86 -> 92). SEEN: the three colours and that they lie in drifts (2023 onboard 43.0-54.6 km,
+                    # frames s_43000, s_46000, s_50000, s_53400). ESTIMATED: the shares and where each drift lies.
+                    moor_patches: {heather: 0.30, flush: 0.13, soft: 0.35,
+                                   grass_rgb: [1.0, 0.97, 0.86], heather_rgb: [0.72, 0.66, 0.58], flush_rgb: [0.80, 0.98, 0.74]}}
+  # The same moor ground under other names, so each keeps the way it drives (config/surfaces.yaml):
+  #   moor_grass  open moor the land cover calls "grass" (was drawn as `field`): drives as grass, as before
+  #   moor_verge  the 5 m beside the Mountain road: the same turf, greener and with no heather (films: a grass verge
+  #               to the tarmac, s_44600, s_48200, s_50700); drives as grass, as before
+  #   moor_bank   the Mountain's cut slopes (scenery._cut_slope): solid, as `bank`
+  moor_grass:      *moor
+  moor_bank:       *moor
+  moor_verge:      {<<: *moor, moor_patches: {heather: 0.0, flush: 0.45, soft: 0.5,
+                                              grass_rgb: [0.94, 0.99, 0.80], heather_rgb: [0.62, 0.56, 0.52], flush_rgb: [0.82, 0.97, 0.70]}}
   woodland:        {shader: two_stage, detail: forest,  macro: {gen: ground, tile_m: 256, var: 0.15, hue: 0.08}, colour: [70, 76, 50], spec: [0.05, 8], vcol: 0.22}
   sand:            {shader: two_stage, detail: sand,    macro: {gen: ground, tile_m: 32, var: 0.08, hue: 0.02}, colour: [176, 162, 128], spec: [0.05, 8]}
   rock:            {shader: two_stage, detail: rockface, macro: {gen: wall, tile_m: 32}, colour: [108, 104, 97], spec: [0.08, 10], vcol: 0.15}

@@ -208,6 +208,91 @@ everything where the note is silent (then the stretch's rule in `config/scenery_
 To check in the game: crowns over the road at 4.65 m from the rider's eye (Glen Helen, Ballacrye, Glen Duff,
 Lezayre); the shrub cards on bank faces at speed (pop-in at the Shrubs draw distance); frame rate in the tunnels.
 
+## Smooth shading (look pass, 12 Dec 2026)
+
+Chris, 11 Dec: "the polygonal nature of the rendering still makes it feel under-developed".
+
+**What was wrong** (measured, `tools/gmt_normals.py`):
+
+- No OBJ carried a normal. The scenery wrote every face with its own vertices and `s off`: banks, hedges, cut
+  slopes, trunks and crowns were lit one flat facet at a time. The track wrote `s 1`, which Blender averages inside
+  one object only, so the ground changed shade at every chunk and material boundary.
+- **1,388 of the 12,947 GMTs installed as v16r have a zero normal on every vertex** (all Rail, Wires, Bridges,
+  TreeShadow; half of Furniture and Poles; a third of RaceDay; a fifth of Buildings and Roofs). The add-on writes
+  `MeshLoop.normal`, which Blender 3.6 leaves at (0, 0, 0) until `calc_normals_split()` runs. Meshes with a bump
+  shader got it by accident (the add-on computes tangents for them); meshes with the plain shader (the atlases)
+  never did. How the game lights a zero normal has not been seen; it cannot be right.
+
+**What is done now**
+
+- `pipeline/normals.py`: a curved surface gets one normal per corner, averaged over the faces that meet there
+  **across objects and materials** (points welded to 2 mm), weighted by area. Two faces only share a normal when
+  they are within the surface's crease angle, so hard edges stay hard:
+
+  | Surface | Crease | Stays hard |
+  | --- | ---: | --- |
+  | Verges and terrain (`corridor.smooth_crease_deg`) | 50 | kerb faces, wall-like cuttings |
+  | Sod banks, cut slopes, viewing banks | 72 | bank ends |
+  | Rock at a cutting's foot | 50 | broken rock |
+  | Hedges | 100 | nothing: rounded over the top |
+  | Trunks, dome crowns | 100 | |
+
+  Walls, buildings, roofs, kerbs, boards, barriers and paint get no normals and stay faceted. **The road surface
+  gets none either**: its GMTs are the same as before to 2 parts in 10 million (float noise), and its collision
+  mesh is not touched.
+- Leaf, shrub and grass cards: each face keeps its own normal, turned part of the way (`scenery.card_round`, 0.45)
+  out from the middle of the crown or clump and up. Tried first with the full "out and up" normal: offline at
+  Hillberry every crown card seen at a glancing angle came out as a pale flat board, so the face normal dominates.
+- `windows/export_gmt.py`: keeps the OBJ's normals through triangulation and the per-material split
+  (`keep_normals`, `apply_normals`) and computes loop normals for every mesh (`calc_normals_split`), so no GMT has
+  zero normals any more. Checked on the Mountain section (1,304 scenery meshes, Blender 3.6): GMT normal against
+  OBJ `vn` within 0.3 degrees; a building's stay its face normals.
+- `tools/render_offline.py` carries `vn` and the `s` flag into the cut OBJ (it dropped both, so every offline
+  render to date drew the ground faceted as well; `--faceted` gives the old picture).
+
+**Cost** (Mountain section, 42.4-58.3 km): `scenery.obj` 178 to 206 MB (+16 %), `track.obj` 52 to 63 MB (+22 %);
+GMTs unchanged in size (317 MB: the format always had room for a normal); build +7 s; scenery export 594 to 598 s.
+No triangles or objects added. `scenery.smooth_normals: false` writes no normals (as before).
+
+**Estimated, to check in the game**: all of it. The offline renderer shows the direction (banks and slopes read
+as one surface); how rFactor 2 lights these normals has not been seen. Look at: the ground at chunk boundaries
+(no change of shade), hedges (rounded, not striped), tree crowns and shrubs against v16r, and whether the atlas
+meshes that had zero normals (rails, wires, poles, furniture) now look different (they should be lit properly
+for the first time).
+
+## The Mountain as open moor (look pass, 12 Dec 2026)
+
+Films: 2023 onboard, frames `s_43000` to `s_54600` (pale straw moor grass, darker heather in drifts, green flushes,
+a grass verge to the tarmac, banks that are the hillside cut back). Before/after sheets for ten places:
+`work/smooth/places/sheets_1.jpg`, `sheets_2.jpg` (film | before | after; not committed).
+
+| What | Before | Now |
+| --- | --- | --- |
+| Ground material | The satellite land cover calls the open Mountain "grass", drawn as green `field`: every verge and a third of the terrain from Guthrie's to Kate's | Above `horizon.moor_above_m` it is moor unless the map has an enclosed meadow there (`scenery.in_pasture`): `moor_grass` beyond 5 m, `moor_verge` (greener, no heather) beside the road |
+| Colour | One green | `moor_patches` in `config/materials.yaml` (`pipeline/vcol.py`): 30 % heather drifts, 13 % green flush, straw between, as vertex colour over one texture |
+| Cut slopes (9.3 km) | One piece per film run: a step and a triangular end wall every 10-40 m; dark `bank` face under a `grass_verge` top; the verge mesh cutting through the face in a saw-tooth | Continuous strips (`_cut_slopes_merged`): height and foot line smoothed along, run out over 8 m at the ends; six rows across with a hollow toe and a rounded brow; all in `moor_bank`; lifted clear of the verge |
+| Low vegetation | A clump every 20-40 m | `_moor_cover`: 37,500 heather, tussock and bracken clumps in three bands out to 38 m, placed by the same drifts as the colour; kind `MoorCover`, drawn to 200 m, Medium detail and up, never solid |
+
+**Budget** (`tools/view_budget.py`, Mountain section 42.4-58.3 km, worst 180-degree view, before to after):
+triangles 467,976 to 474,062 (+1.3 %; median 345,553 to 352,611); objects 261 to 276 (median 112 to 137: one
+`MoorCover` object per 250 m in range, and each verge chunk is two materials where it was one). Against 1.5 M and
+1,200. Texture memory +4.2 MB (three more base maps). The build takes 35 s longer for this section.
+
+The new ground names keep the way the ground drives (`config/surfaces.yaml`): `moor_grass` and `moor_verge` are
+grass (as `field` was), `moor_bank` is a wall (as `bank`), `scrub` stays rough grass where it already was.
+
+**Seen**: the three colours and that they lie in drifts; grass verge to the tarmac; banks tied into the hill;
+tussocks and heather to the road's edge. **Estimated**: the shares, where each drift and clump lies, the bank
+profile and smoothing lengths.
+
+**Not done** (found comparing the ten places with the film):
+- Walls and fences across the moor are drawn where the map has them (`barrier` rows within 400 m) and where the
+  survey has them at the roadside. The films' sheep-fence lines further up the hill and the stone wall from Windy
+  Corner to Kate's (s_53400, left) were not added: they need survey rows, not a rule.
+- The moor texture itself is still soft close up (no tussock relief).
+- Guthrie's (43,060 m, right): the film's wall is white-painted on top; ours is plain stone, as before.
+- Shallow ditches beside the road: not modelled (the corridor mesh would have to carry them).
+
 ## Bumps, jumps and surfaces from the film commentary
 
 `data/road_events.csv` lists what the driver says about the road: bumps, crests, compressions, jumps,

@@ -130,6 +130,9 @@ corridor:                      # ground strip either side of the road, blended i
   # 14.4-15.7 km: wall and hedge feet level with the tarmac on both sides); the 30 m elevation grid cannot place
   # a bank to the metre, so it is not allowed to start one at the tarmac's edge.
   shoulder_m: 2.0
+  # Ground shading: verges and terrain share normals across chunks and materials (pipeline/normals.py); two faces
+  # that differ by more than this stay a hard edge (a kerb face, a wall-like cutting).
+  smooth_crease_deg: 50
 
 drives:                        # fusing logged runs into a road profile (pipeline/fuse_drives.py)
   station_step_m: 2.0
@@ -209,6 +212,17 @@ output:
   sector_km: 5                 # full lap is written as one OBJ pair per sector of this length
 
 scenery:                       # automatic layer from OpenStreetMap / Overture (see pipeline/scenery.py)
+  # Shading (12 Dec, Chris: "the polygonal nature of the rendering"): curved surfaces carry smooth normals in the OBJs
+  # (pipeline/normals.py: banks, cut slopes, hedges, trunks, dome crowns; leaf and shrub cards lit as a volume; the
+  # ground via corridor.smooth_crease_deg). false = no normals written, every scenery face faceted as before.
+  smooth_normals: true
+  card_round: 0.45             # leaf and shrub cards: how far each face's normal turns toward "out of the clump and up" (0 = flat boards)
+  # The open Mountain (look pass, 12 Dec; docs/scenery.md "The Mountain as open moor"). moor_look: false = as before.
+  moor_look: true
+  moor_bank_above_m: 230       # cut slopes above this height are drawn in the moor's ground material (as horizon.moor_above_m)
+  cut_slope_merge: true        # the Mountain's cut slopes as continuous strips (false: one piece per film run, with end walls)
+  # heather and moor-grass clumps beside the Mountain road: bands [from m, to m beyond the road edge, m2 of ground per clump]
+  moor_cover: {draw: true, bands: [[2.2, 8.0, 5.0], [8.0, 20.0, 14.0], [20.0, 38.0, 40.0]]}
   keep_road_clear: {margin_m: 0.3, height_m: 4.2}   # nothing may stand on the road: faces further inside the road edge than margin_m and lower than height_m are left out (build/lap/carriageway_cleared.csv)
   reach_m: 400
   # Buildings from the film rows: accuracy sectors 1 and 3 each wrote one (12 Dec merge). pipeline/film_buildings.py
