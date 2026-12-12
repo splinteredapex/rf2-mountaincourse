@@ -349,12 +349,25 @@ def cmd_merge(a):
     cols = ["station_from_m", "station_to_m", "side", "kind", "value", "height", "setback", "notes", "confidence",
             "film", "t_from_s", "t_to_s"]
     print(f"merge: {apply_station_fixes(placed)} rows moved by data/survey_station_fixes.csv (hand-checked against mapped buildings)")
+    extra_rows = additions()
+    placed += extra_rows
+    print(f"merge: {len(extra_rows)} rows added from data/survey_additions.csv (seen in a film frame by a reviewer)")
     placed.sort(key=lambda r: (float(r["station_from_m"]), r["side"], r["kind"]))
     with open(ROOT / "data/roadside_survey.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
         w.writeheader()
         w.writerows(placed)
     print(f"data/roadside_survey.csv: {len(placed)} rows")
+
+
+def additions(path=None):
+    """Rows a reviewer saw in a film frame and the survey lacks (data/survey_additions.csv; accuracy pass, 12 Dec
+    2026): the survey's columns with final lap stations, plus `basis` (film time and what the frame shows). `merge`
+    appends them after the station fixes, so they survive a re-merge; they are not shifted."""
+    path = path or ROOT / "data/survey_additions.csv"
+    if not path.exists():
+        return []
+    return [{k: v for k, v in r.items() if k != "basis"} for r in csv.DictReader(open(path, encoding="utf-8"))]
 
 
 def station_fixes(path=None):

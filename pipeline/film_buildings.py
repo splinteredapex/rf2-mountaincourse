@@ -49,7 +49,11 @@ WALL_WORDS = [
 ROOF_WORDS = [(r"(?:red|orange)[\w\s-]{0,10}til", "tile_red"), (r"\btil(?:e|es|ed)\b", "tile_grey"),
               (r"dark slate|\bslate\b", "slate_grey"), (r"corrugated|\btin\b", "metal_grey")]
 STOREYS = [(r"\b(?:three|3)[- ]store?y", 3), (r"\b(?:two|2)[- ]store?y", 2), (r"\b(?:single|one|1)[- ]store?y", 1)]
-VALUE_STOREYS = {"bungalow": 1}
+# a house the film names without a storey count is two storeys, as the style rule has it for a detached or
+# semi-detached house: the rule had already sized the footprint by its area (a 300 m2 "terrace" at three storeys:
+# Sulby village 31,704-31,737 m R) before the film row said what it is. Terraces keep the rule's height unless
+# the notes count the storeys.
+VALUE_STOREYS = {"bungalow": 1, "house_detached": 2, "house_semi": 2}
 KIND = {"house_detached": "detached", "house_semi": "semi", "terrace": "terrace", "bungalow": "detached",
         "cottage": "cottage", "farm": "detached", "shop": "shop", "pub": "pub", "hotel": "pub", "cafe": "shop",
         "church": "church", "chapel": "church", "school": "detached", "hall": "detached",
@@ -178,8 +182,9 @@ def apply(sc, surface, out=None):
                 style["roof"] = roof
             if shape:
                 style["roof_shape"] = shape
-            if storeys:
-                style["storeys"] = storeys
+            if storeys and (sc.buildings[i][1].area >= 45.0 or
+                            any(re.search(pat, r.get("notes", ""), re.I) for pat, _ in STOREYS)):
+                style["storeys"] = storeys      # not a shed beside the house, unless the notes count its storeys
             added = bool(sc.buildings[i][0].get("film_added"))
             if added or (r["value"] in HOMES and sc.buildings[i][1].area >= 45.0):
                 # a mapped building the rule would draw as a windowless barn or shed is a house if the film says so
