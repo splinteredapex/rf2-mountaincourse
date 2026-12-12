@@ -39,7 +39,7 @@ to `reach_m` windows and doors are flat panels and there is no trim. Beyond `rea
 that are not near-rectangular, Scenery._building draws the building as before. Trim uses atlas colours only, so it is
 one object per chunk pair.
 
-Knobs: scenery.house_types in config/course.yaml (on, reach_m, near_m, min_fill). Called from Scenery._building
+Knobs: scenery.house_types in config/course.yaml (enabled, reach_m, near_m, min_fill). Called from Scenery._building
 (house_types.draw) and Scenery.build (house_types.report, writes <out>/house_types.csv).
 """
 from __future__ import annotations
@@ -58,7 +58,7 @@ HOUSE_KINDS = ("detached", "semi", "terrace", "cottage", "pub", "shop")
 VALUE_TYPE = {"house_semi": "semi", "terrace": "terrace", "bungalow": "bungalow", "cottage": "cottage",
               "farm": "farmhouse", "pub": "pub", "hotel": "pub", "shop": "shop", "cafe": "shop",
               "house_detached": "detached"}
-DEFAULTS = dict(on=True, reach_m=60.0, near_m=28.0, min_fill=0.6)
+DEFAULTS = dict(enabled=True, reach_m=60.0, near_m=28.0, min_fill=0.6)
 PASTELS = ["render_white", "render_cream", "render_magnolia", "pastel_blue", "pastel_pink", "pastel_yellow",
            "pastel_green", "pebbledash_grey"]
 
@@ -606,8 +606,8 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
     """Draws the building as a house type and returns True, or returns False for Scenery._building to draw it.
     ctx: hr (the building's random stream), wall_tint, roof_tint, base, top_ground, to_road, dist_road, override."""
     c = sc.c.get("house_types")
-    c = dict(DEFAULTS) if c is None or c is True else ({"on": False} if c is False else {**DEFAULTS, **c})
-    if not c.get("on", True):
+    c = dict(DEFAULTS) if c is None or c is True else ({"enabled": False} if c is False else {**DEFAULTS, **c})
+    if not c.get("enabled", True):          # not "on": YAML reads a bare on as true, the key
         return False
     override = ctx.get("override")
     if override and not str(override.get("_source", "")).startswith("film"):
