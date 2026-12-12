@@ -191,13 +191,14 @@ performance:
   # Only things the car cannot hit, so the setting never changes the driving.
   detail: {TreesNear: full, Shrubs: high, Rail: high, Furniture: medium, Water: medium, FarHedges: high, FarBuildings: medium,
            Wires: high, TreesFar: high, Spectators: medium, Mist: medium,
-           Crowds: high, Parked: medium, Livestock: high, RoadAge: medium}
+           Crowds: high, Parked: medium, Livestock: high, RoadAge: medium, HouseTrim: medium}
   default_m: 1500
   draw_m:
     RoadPaint: 350
     RoadAge: 250                   # manhole covers, gullies, patches, seal, braking rubber (pipeline/road_age.py)
     Wires: 250                     # overhead wires between telegraph poles (pipeline/dressing.py)
     Furniture: 400
+    HouseTrim: 250                 # sills, surrounds, chimney pots, fascia boards, gutters of the house types (pipeline/house_types.py): the shell carries on to 2,000 m
     Signs: 300                     # road signs and course boards (pipeline/signs.py): text unreadable beyond
     Poles: 700                     # telegraph poles and street lamps (solid: the car can hit them)
     Spectators: 700                # race-week TV towers, spectator banks, gazebos

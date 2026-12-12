@@ -35,6 +35,7 @@ from trees import crown_cards, shrub_cards, CLUSTER_CELL  # noqa: F401
 from styles import ATLAS, SPECIES, FAMILY_RGB, family_of, window_uv, WINDOW_STYLES, door_uv, DOOR_STYLES, choose_species, rng_for, CELLS, Frame, atlas_colours, building_style, cell_uv, outline_with_breaks, roof_pieces
 from markings import GIVE_WAY_CLASSES, Paint
 import landmark_models as lm_
+import house_types
 import street_furniture as sf
 import signs as road_signs
 
@@ -985,6 +986,7 @@ class Scenery:
                 lay.kind_map = {}
                 nb += 1
         self.stats["buildings"] = nb
+        house_types.report(self, out)
         for _m, _sd, cx_, cy_, hd_, look_, cl_, cd_ in getattr(self, "film_canopies", []):
             # a filling station's canopy (film rows of value petrol_station): four posts, a white slab, a coloured fascia
             ch_, cf_ = film_buildings.CANOPY[2:]
@@ -1615,6 +1617,10 @@ class Scenery:
                 self.stats["buildings_floor_lowered_max_m"] = round(float(max(self.stats.get("buildings_floor_lowered_max_m", 0.0),
                                                                               top_ground - z_front - float(lift))), 1)
                 top_ground = z_front + float(lift)
+        if house_types.draw(self, lay, r, poly, surface, P, st_, facts, idx, dict(
+                hr=hr, wall_tint=wall_tint, roof_tint=roof_tint, base=base, top_ground=top_ground, to_road=to_road,
+                dist_road=dist_road, override=override)):
+            return st_                              # drawn as a Manx house type (pipeline/house_types.py)
         shape = st_["roof_shape"]
         frame = Frame(poly, road_dir if st_["ridge"] == "road" else None)
         if shape == "mono" and override and override.get("mono_high") in ("front", "back"):

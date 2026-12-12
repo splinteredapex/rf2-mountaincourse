@@ -171,6 +171,19 @@ front door facing the road, shop fronts and fascias, pub signs, chimneys. The pa
 terraces...) is in `config/scenery_style.yaml`, taken from the 2023 onboard lap notes. Choices are seeded
 by the map id, so a rebuild does not repaint a building.
 
+**House types** (`pipeline/house_types.py`, `scenery.house_types`, 12 Dec 2026). A house whose front wall is within
+`reach_m` (60 m) of the road edge and whose footprint fills at least `min_fill` (60 %) of its bounding rectangle is
+drawn as a type, not as its extruded footprint: semi pair (two-storey bays, paired doors under a canopy, shared
+stack, hipped), terrace (split into houses 4.5 to 6 m wide, each with its own door, colour, eaves and floor, a stack
+at each party wall), cottage, bungalow, detached, villa, farmhouse with an outbuilding, shop, pub. The type comes
+from the film row beside it (value and notes: SEEN), else from the rule's kind (ESTIMATED); colour, storeys and roof
+look as before. Dimensions are estimated from the 2023 film frames named in the module. Within `near_m` (28 m) the
+front wall has real openings (glass set back in reveals) and the small parts (sills, surrounds, pots, barge boards,
+gutters, downpipes, lettering strokes) are added in the kind `HouseTrim`, drawn to 250 m (`config/track.yaml`), in
+atlas colours only: one more object per pair of chunks. Landmarks, flat-roofed blocks, churches, sheds and odd
+footprints are drawn as before. `build/<section>/house_types.csv` lists every typed building, its type and the film
+row it came from. `enabled: false` switches the types off (the key is not `on`: YAML reads a bare `on` as true).
+
 **Trees** stand where the canopy-height data has a crown, at its height, as one of 14 species with their
 own shape (round, oval, wind-bent hawthorn, cone, umbrella pine, Cordyline "Manx palm"). Species: from the
 map's leaf type where mapped (about 3,000 trees), otherwise by rule: stretch mix, garden or town, woodland
