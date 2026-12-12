@@ -120,6 +120,34 @@ class Landmarks:
             MODELS[it["model"]](self, it, poly, style, lay, surface, P)
             self.rows[-1]["source"] = f"model {it['model']}; " + self.rows[-1]["source"]
             self.models = getattr(self, "models", 0) + 1
+        bc = (it.get("style") or {}).get("bellcote")
+        if bc and style.get("_geom"):
+            # a stone bellcote on one gable (Marown new church, 2023 onboard 152.9 s: a gabled upstand with one arched
+            # opening on the gable passed last). at: last | first (along the lap) | west
+            g = style["_geom"]
+            fr = g["frame"]
+            ends = [fr.to_world(np.array([s_ * (fr.L - 0.35)]), np.array([0.0]))[0] for s_ in (-1, 1)]
+            ks = [int(surface.station_offset(np.array([p[0]]), np.array([p[1]]))[0][0]) for p in ends]
+            at = bc.get("at", "last")
+            c = min(ends, key=lambda p: p[0]) if at == "west" else ends[int(np.argmax(ks)) if at == "last" else int(np.argmin(ks))]
+            zb = g["eave"] + g["rise"] - 0.4
+            w, d, h = float(bc.get("w", 1.3)), float(bc.get("d", 0.6)), float(bc.get("h", 2.2))
+            hd = math.atan2(fr.v[1], fr.v[0])                    # the upstand lies across the ridge
+            look = bc.get("look", style["wall"])
+            abox(lay, "Buildings", look, c[0], c[1], zb, P, w, d, h, hd, top=False)
+            for s_ in (-1, 1):                                    # the opening, dark, on both faces
+                q0, q1 = c + fr.u * s_ * (d / 2 + 0.02) - fr.v * s_ * 0.22, c + fr.u * s_ * (d / 2 + 0.02) + fr.v * s_ * 0.22
+                lay.look("Buildings", "trim_black", c[0], c[1], [P(*q0, zb + h * 0.4), P(*q1, zb + h * 0.4), P(*q1, zb + h * 0.85), P(*q0, zb + h * 0.85)],
+                         np.array([*(fr.u * s_), 0.0]))
+            a0, a1 = c - fr.v * (w / 2 + 0.08), c + fr.v * (w / 2 + 0.08)   # gabled cap
+            for s_ in (-1, 1):
+                e0, e1 = a0 + fr.u * s_ * (d / 2 + 0.08), a1 + fr.u * s_ * (d / 2 + 0.08)
+                lay.look("Buildings", look, c[0], c[1], [P(*e0, zb + h), P(*e1, zb + h), P(*c, zb + h + w * 0.55)][::s_],
+                         np.array([*(fr.u * s_), 0.3]), corners=False)
+            for q_, s_ in ((a0, -1), (a1, 1)):
+                e0, e1 = q_ - fr.u * (d / 2 + 0.08), q_ + fr.u * (d / 2 + 0.08)
+                lay.look("Buildings", look, c[0], c[1], [P(*e0, zb + h), P(*e1, zb + h), P(*c, zb + h + w * 0.55)][::-s_],
+                         np.array([*(fr.v * s_), 0.6]), corners=False)
         tw = (it.get("style") or {}).get("tower")
         if not tw:
             return

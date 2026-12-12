@@ -472,6 +472,26 @@ def inn(lm, it, poly, st, lay, surface, P):
             nn = (p_ + q_) / 2 - cen
             lay.look("Roofs", tur.get("roof", st.get("roof", "slate_grey")), c[0], c[1], [P(*p_, zg + h_), P(*q_, zg + h_), ap],
                      np.array([*nn, 1.0]), corners=False)
+    # gabled bays on the front (The Crosby: two black-and-white timbered gables to the road; photographs 2020-2023)
+    fg = o.get("front_gables")
+    if fg:
+        a_, b_, ln_, out_, facing_, t_ = front
+        wg, dep = float(fg.get("w", 5.0)), float(fg.get("depth", 1.0))
+        look_, glook = fg.get("look", st.get("wall", "render_white")), fg.get("gable_look", st.get("wall", "render_white"))
+        rise_ = wg / 2 * math.tan(math.radians(float(fg.get("pitch_deg", 45.0))))
+        hd_ = math.atan2(t_[1], t_[0])
+        ze = g["eave"]
+        for f_ in fg.get("at", [0.25, 0.75]):
+            m_ = a_ + t_ * ln_ * float(f_)
+            q_ = m_ + out_ * dep / 2
+            _abox(lay, KIND, look_, q_[0], q_[1], g["base"], P, wg, dep, ze - g["base"], hd_, top=False)
+            gable_roof(lay, st["roof"], c, m_ + out_ * (dep + 0.25), m_ - out_ * float(fg.get("back_m", 4.0)), wg / 2 + 0.25, ze - 0.1,
+                       rise_ * (wg / 2 + 0.25) / (wg / 2), P)
+            f0, f1 = m_ - t_ * wg / 2 + out_ * (dep + 0.01), m_ + t_ * wg / 2 + out_ * (dep + 0.01)
+            lay.look(KIND, glook, c[0], c[1], [P(*f0, ze), P(*f1, ze), P(*((f0 + f1) / 2), ze + rise_)], np.array([*out_, 0.0]), corners=False)
+            for s_ in range(storeys):
+                window(lay, c, m_ + out_ * dep, t_, out_, zg + float(o.get("sill_m", 0.85)) + s_ * sh, min(wg * 0.45, 2.2), win_h, P, frame_look,
+                       style=o.get("window_style", "sash_white"), sill_look=o.get("sill_look", "sill_stone"))
     a, b, ln, out, facing, t = front
     if o.get("bar_front"):
         bar_front(lay, c, a, t, ln, out, zg, P, o["bar_front"], st.get("wall", "render_cream"))

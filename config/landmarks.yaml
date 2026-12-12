@@ -254,20 +254,24 @@ landmarks:
     measured: footprint 103 m2, mapped as a church (map); seen in the 2023 onboard (112.2-112.9 s) a slim slated spire on a short tower above the roofs on the right beyond the hall, a monkey-puzzle beside it; seen in photographs of 31 Mar 2018 (Geograph 5736113) and 15 Aug 2023 (7602877) dark rubble with pale dressings, lancets, slate roof with rooflights, a short square tower with a clock face and a slim slated broach spire
     estimated: tower 10 m and spire 9 m (18-20 m to the tip by eye), which end the tower stands at; whether it is the former Congregational chapel of 1863 (Manx Notebook) is not confirmed; clock and monkey-puzzle not modelled
 
+  # ---- Crosby (12 Dec, from photographs and the 2023 onboard; docs/model-makeovers.md). No church stands on the A1 in
+  # Crosby village itself; the church riders pass is the new Marown parish church, 900 m before the crossroads.
   - name: Marown Parish Church (Crosby)
     building: Saint Runius (Marown Parish Church)
-    style: {kind: church, wall: stone_manx, roof: slate_dark, chimneys: 0, tower: {height: 16, size: 4.0, at: road, spire: 12}}
-    measured: footprint (map)
-    estimated: tower and spire
+    style: {kind: church, wall: stone_warm, roof: slate_dark, pitch_deg: 50, chimneys: 0, bellcote: {at: last, h: 2.4, w: 1.4}}
+    measured: footprint 33 x 17 m, 6 m from the left road edge (map); seen in the 2023 onboard (152.6-153.1 s) on the LEFT at the roadside, brown rubble stone, steep slate roofs, a lower chancel with three lancets in its gable reached first, the taller nave after it, a stone bellcote with one opening on the far gable, a gabled porch near the far end, headstones before it and spectators along the churchyard wall; seen in a photograph of 10 Aug 2015 (Geograph 4619270) grey-brown rubble with pale dressings, lancets, bellcote on the west gable, no tower or spire; built 1859 (Wikipedia)
+    estimated: heights; the lower chancel and the porch are not split from the footprint. Up to v16r it had a 16 m tower with a 12 m spire, which the church does not have
 
   - name: The Crosby
     building: The Crosby
     model: inn
-    model_opts: {storeys: 2, benches: 8, bench_out_m: 5.0, dormers: 3, trim: trim_black, frame: frame_white, plinth: render_white,
-                 chimneys: 2, chimney_look: chimney_render, window_style: sash_white}
-    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_dark, sign_look: trim_black, storeys: 2}
-    measured: footprint (map); photos (Chris's landmark photo set, 2026-12-08), white render, dark slate, black-and-white timbered gables, beer garden with picnic benches on the corner; 2023 onboard (166.1 s) the pub stands back about 18 m on the right behind a beer garden full of people, a pale picket fence and banner barriers along the road, a tall post sign at the kerb
-    estimated: dormers stand in for the front gables
+    model_opts: {storeys: 2, benches: 8, bench_out_m: 5.0, dormers: 1, trim: trim_black, frame: frame_white, plinth: render_white, porch: true,
+                 chimneys: 2, chimney_look: chimney_render, pots: 3, chimney_h: 1.6, window_style: casement_white, window_pitch_m: 3.2,
+                 front_gables: {at: [0.2, 0.66], w: 5.6, depth: 1.2, gable_look: render_black_white, pitch_deg: 45},
+                 wall_text: {text: "THE CROSBY", at: front, along: 0.43, z: 3.1, h: 0.34, ink: trim_black}}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_white, roof: slate_dark, roof_shape: hipped, pitch_deg: 24, storeys: 2}
+    measured: footprint 21.5 x 21.7 m, 14 m from the right road edge (map); seen in the 2023 onboard (166.0-166.4 s) white pub on the right behind a beer garden full of people, two gables with black timbering to the road, dark slate roofs, white stacks, a pale fence and banners along the road, a tall post sign; seen in photographs of 23 Jun 2020 (CAMRA) and 15 Aug 2023 (Geograph 7602970) white render unchanged 2020-2023, two storeys and attic, a two-storey gabled bay with a bay window, a second smaller gable, black bargeboards, a gabled entrance porch with THE CROSBY in black letters, steep dark slate roofs, three stacks (one tall red-brick stack on the west gable), lawn with picnic tables, grey timber palisade fence about 1.2 m; Chris's landmark photo set (8 Dec 2026)
+    estimated: the gables' places along the front (20 % and 66 %) and width, roof (one low hipped roof stands in for the rambling roofs), stacks all rendered
 
   - name: The Crosby, post sign
     type: board

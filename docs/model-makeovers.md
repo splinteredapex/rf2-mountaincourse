@@ -222,3 +222,19 @@ the skyline marker is the spired former chapel beside the Memorial Hall.
 | Filling station, left: white canopy with a red stripe (2018 and the 2023 film) | photo Geograph 5736047; film 112.6 s | not touched here (street furniture; ours has a red canopy) |
 
 Cost, t_um 3.70-4.50 km: 267,295 / 225 -> 267,314 / 225. `station_ref` entries can now be told apart by `area_m2: [min, max]`.
+
+### 4 Crosby (6,780 m and 7,600-7,720 m)
+
+No church stands on the A1 in Crosby village: Crosby Methodist (1833) is on Old Church Road south of the crossroads
+(text: Manx Notebook, planning 2011), and old St Runius further south. The church riders pass is the new Marown parish
+church on the A1 between Glen Vine and Crosby.
+
+| Fact | Source | Modelled |
+| --- | --- | --- |
+| Marown parish church (1859), LEFT, at the road edge: brown rubble, steep slate roofs, a lower chancel with three lancets reached first, the nave, a stone bellcote with one opening on the far gable, porch near the far end, headstones; no tower or spire | film 152.6-153.1 s; photo Geograph 4619270 (10 Aug 2015); text Wikipedia | stone, steep roof, `bellcote` on the far gable; the 16 m tower and 12 m spire it had are gone |
+| The Crosby, right, 14 m back behind a lawn: white render (unchanged 2020-2023), two storeys and attic, two gabled bays to the road with black timbering and bargeboards, gabled porch with THE CROSBY in black, steep dark slate, three stacks | film 166.0-166.4 s; photo CAMRA (23 Jun 2020), Geograph 7602970 (15 Aug 2023), 7455407 (6 Apr 2023) | `front_gables` (two timbered gables), porch, name, white stacks; one low hipped roof (est) |
+| Beer garden with picnic tables, grey timber palisade fence about 1.2 m with banners, tall post sign with a cream board | film; photo | existing entries (fence, sign, garden kept open) |
+| Pair of cream semi-detached villas with gabled bays before the pub, right | film 165.6 s; photo Geograph 7455407 | village houses (the other stream) |
+| Halfway House (former Waggon & Horses), closed about 1995, now a house | text CAMRA (10 Jan 2019) | unchanged (salmon render from Chris's photo set) |
+
+Cost, t_cr 6.50-8.50 km: 360,091 / 362 -> 360,161 / 362. New: `style.bellcote`, inn `front_gables`.
