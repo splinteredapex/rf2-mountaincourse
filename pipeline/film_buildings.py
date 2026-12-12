@@ -107,7 +107,7 @@ def apply(sc, surface, out=None):
     c = {} if c is None or c is True else ({"on": False} if c is False else dict(c))
     sc.film_style, sc.film_note, sc.film_canopies = {}, {}, []
     path = getattr(sc, "work", sc.root) / "data/roadside_survey.csv"
-    if not c.get("on", True) or not path.exists():
+    if not c.get("enabled", c.get("on", c.get(True, True))) or not path.exists():
         return []
     slack, reach = float(c.get("match_slack_m", 12.0)), float(c.get("match_reach_m", 45.0))
     add_slack = float(c.get("add_slack_m", 25.0))
