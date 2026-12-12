@@ -1,0 +1,225 @@
+"""Course accuracy: what the films saw beside the road against what the build actually placed.
+
+    python tools/accuracy_check.py build/lap [--out build/lap/accuracy]
+
+Reads data/roadside_survey.csv (the per-side film survey, 10 m stations) and the built OBJ meshes (not the
+generators' intent: the vertices of every wall, hedge, bank, fence, barrier and building object). For every 10 m
+station and side the film says one of: hedge, wall, bank, fence, barrier, open, building front, trees, rock. The build
+is read the same way: the nearest edge object of each class within 12 m of the road edge. Verdicts:
+
+    agree    the class the film saw is there, at about the film's setback
+    wrong    something else stands where the film saw it (e.g. hedge where the film shows a stone wall)
+    missing  nothing within reach where the film saw an edge
+    extra    an edge stands where the film saw open ground
+    far      the right class, but further back than the film's setback allows
+
+Buildings: a film building row agrees if a building object stands on that side within its span and 45 m.
+Writes <out>.csv (one row per station and side), <out>_runs.csv (runs of 30 m or more not agreeing, longest first)
+and prints the score per sector and per kilometre. Seen = the film rows; the build side is measured from its meshes.
+"""
+import argparse
+import csv
+import re
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+from scipy.spatial import cKDTree
+
+ROOT = Path(__file__).resolve().parents[1]
+BIN = 10.0
+REACH = 12.0
+
+EDGE_CLASS = {
+    "hedge": "hedge", "hedge_bank": "hedge", "hedges_both": "hedge",
+    "stone_wall": "wall", "garden_wall_low": "wall", "rendered_wall": "wall", "brick_wall": "wall",
+    "bridge_parapet": "wall",
+    "sod_bank": "bank",
+    "fence_timber": "fence", "fence_post_wire": "fence", "railings": "fence",
+    "barrier_temp": "barrier",
+    "open_grass": "open", "open": "open", "open_moor": "open", "pavement_only": "open", "none": "open",
+    "car_park": "open", "layby": "open",
+    "rock_cutting": "rock", "trees_close": "trees", "building_front": "building",
+}
+# what may stand for what: a hedge on a bank is built as bank + hedge; trees close is met by trees or hedge
+COMPATIBLE = {
+    "hedge": {"hedge", "bank"}, "wall": {"wall"}, "bank": {"bank", "hedge"}, "fence": {"fence"},
+    "barrier": {"barrier"}, "rock": {"rock", "bank", "wall"}, "trees": {"trees", "hedge"},
+    "building": {"building", "wall"},
+}
+SETBACK_MAX = {"0-1": 1.5, "0": 1.0, "1-3": 3.5, "3-5": 5.5, "5+": 12.0, "": 6.0}
+SECTORS = [(0, 12300, "Grandstand - Ballacraine"), (12300, 27500, "Ballacraine - Ballaugh"),
+           (27500, 38500, "Ballaugh - Ramsey"), (38500, 61000, "Ramsey - Grandstand (Mountain)")]
+
+
+def built_class(prefix, mat):
+    if prefix in ("Hedges",) or mat in ("hedge", "hedge_edge"):
+        return "hedge"
+    if prefix in ("Buildings", "BldBack", "Landmarks", "Landmark"):
+        return "building"
+    if prefix == "RaceDay" and (mat.startswith(("barrier", "air_fence", "ad_", "af_ad", "board_")) or mat == "banner"):
+        return "barrier"
+    if prefix == "Walls":
+        if mat in ("bank", "grass_verge", "turf_bank"):
+            return "bank"
+        if mat.startswith("fence") or mat == "railings":
+            return "fence"
+        if mat.startswith("rock"):
+            return "rock"
+        return "wall"
+    if prefix in ("TreesNear", "Trees") and mat.startswith(("veg_", "tree_")):
+        return "trees"
+    return None
+
+
+def read_meshes(build):
+    """Vertices of every edge-like object, as (x_east, y_north, class)."""
+    pts, cls = [], []
+    for f in sorted(Path(build).glob("scenery_s*.obj")) + sorted(Path(build).glob("landmark*.obj")):
+        cur = None
+        with open(f, "r", errors="ignore") as fh:
+            for line in fh:
+                if line.startswith("o "):
+                    name = line[2:].strip()
+                    m = re.match(r"([A-Za-z]+)_\d+_?(.*)$", name)
+                    cur = built_class(m.group(1), m.group(2)) if m else None
+                elif cur and line.startswith("v "):
+                    p = line.split()
+                    pts.append((float(p[1]), -float(p[3])))
+                    cls.append(cur)
+    return np.array(pts), np.array(cls)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("build")
+    ap.add_argument("--out", default=None)
+    ap.add_argument("--survey", default=str(ROOT / "data/roadside_survey.csv"))
+    a = ap.parse_args()
+    build = Path(a.build)
+    out = Path(a.out) if a.out else build / "accuracy"
+
+    cl = np.genfromtxt(build / "centreline.csv", delimiter=",", names=True)
+    st, xy, wid = cl["station_m"], np.c_[cl["x_east"], cl["y_north"]], cl["width_m"]
+    t = np.gradient(xy, axis=0)
+    t /= np.maximum(np.hypot(t[:, 0], t[:, 1]), 1e-9)[:, None]
+    left = np.c_[-t[:, 1], t[:, 0]]
+    tree = cKDTree(xy)
+    lap = float(st[-1])
+
+    pts, cls = read_meshes(build)
+    print(f"{len(pts):,} edge vertices read", file=sys.stderr)
+    _, j = tree.query(pts)
+    lat = np.einsum("ij,ij->i", pts - xy[j], left[j])
+    off = np.abs(lat) - wid[j] / 2
+    near = (off > -0.5) & (off < REACH) & (np.abs(np.einsum("ij,ij->i", pts - xy[j], t[j])) < 3.0)
+    builtmap = defaultdict(dict)                      # (bin, side) -> {class: min offset}
+    for b, s, c, o in zip((st[j][near] // BIN).astype(int), np.where(lat[near] > 0, "L", "R"), cls[near], off[near]):
+        d = builtmap[(b, s)]
+        if o < d.get(c, 1e9):
+            d[c] = o
+    # buildings: any building vertex within 45 m on that side
+    bmask = (cls == "building") & (np.abs(lat) - wid[j] / 2 < 45)
+    bldbins = defaultdict(set)
+    for b, s in zip((st[j][bmask] // BIN).astype(int), np.where(lat[bmask] > 0, "L", "R")):
+        bldbins[s].add(b)
+
+    film = {}                                         # (bin, side) -> (class, setback max, film, notes)
+    bld_rows = []
+    with open(a.survey, newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            try:
+                s0, s1 = float(r["station_from_m"]), float(r["station_to_m"])
+            except (TypeError, ValueError):
+                continue
+            sides = ["L", "R"] if r["side"] in ("B", "both") else [r["side"]]
+            if r["kind"] == "edge":
+                c = EDGE_CLASS.get(r["value"])
+                if not c:
+                    continue
+                sb = SETBACK_MAX.get((r.get("setback") or "").strip(), 6.0)
+                for s in sides:
+                    for b in range(int(max(s0, 0) // BIN), int(min(s1, lap) // BIN) + 1):
+                        film[(b, s)] = (c, sb, r.get("film", ""), (r.get("notes") or "")[:60], r.get("confidence", ""))
+            elif r["kind"] == "building":
+                for s in sides:
+                    bld_rows.append((s0, s1, s, r["value"], r.get("film", ""), (r.get("notes") or "")[:60]))
+
+    rows, score = [], defaultdict(lambda: defaultdict(int))
+    for (b, s), (c, sb, fl, notes, conf) in sorted(film.items()):
+        got = builtmap.get((b, s), {})
+        edges = {k: v for k, v in got.items() if k != "trees" or c == "trees"}
+        if c == "open":
+            hard = {k: v for k, v in edges.items() if k in ("wall", "hedge", "fence", "barrier") and v < 2.5}
+            v = "extra" if hard else "agree"
+            seen_b = ",".join(sorted(hard))
+        else:
+            ok = {k: v for k, v in edges.items() if k in COMPATIBLE[c]}
+            if ok and min(ok.values()) <= sb + 2.5:
+                v = "agree"
+            elif ok:
+                v = "far"
+            elif any(o <= sb + 2.5 for k, o in edges.items() if k != "trees"):
+                v = "wrong"
+            else:
+                v = "missing"
+            seen_b = ",".join(f"{k}@{o:.1f}" for k, o in sorted(edges.items(), key=lambda kv: kv[1]))
+        rows.append((b * BIN, s, c, sb, v, seen_b, fl, conf, notes))
+        sec = next(n for lo, hi, n in SECTORS if lo <= b * BIN < hi)
+        score[sec][v] += 1
+        score["lap"][v] += 1
+
+    bscore = defaultdict(lambda: defaultdict(int))
+    brows = []
+    for s0, s1, s, val, fl, notes in bld_rows:
+        bins = range(int(s0 // BIN), int(s1 // BIN) + 1)
+        hit = any(b in bldbins[s] for b in bins)
+        sec = next((n for lo, hi, n in SECTORS if lo <= s0 < hi), SECTORS[0][2])
+        bscore[sec]["agree" if hit else "missing"] += 1
+        bscore["lap"]["agree" if hit else "missing"] += 1
+        if not hit:
+            brows.append((s0, s1, s, val, fl, notes))
+
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with open(f"{out}.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["station_m", "side", "film_class", "film_setback_max_m", "verdict", "built", "film", "confidence", "film_notes"])
+        w.writerows(rows)
+    # runs of >= 30 m that do not agree
+    runs, cur = [], None
+    for r in sorted(rows, key=lambda r: (r[1], r[0])) + [(1e12, "", "", 0, "end", "", "", "", "")]:
+        key = (r[1], r[4], r[2])
+        if cur and key == cur["key"] and r[0] - cur["to"] <= BIN:
+            cur["to"] = r[0]
+            continue
+        if cur and cur["key"][1] != "agree" and cur["to"] - cur["from"] + BIN >= 30:
+            runs.append(cur)
+        cur = {"key": key, "from": r[0], "to": r[0], "built": r[5], "notes": r[8]}
+    runs.sort(key=lambda c: -(c["to"] - c["from"]))
+    with open(f"{out}_runs.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["from_m", "to_m", "length_m", "side", "verdict", "film_class", "built_near_start", "film_notes"])
+        for c in runs:
+            w.writerow([c["from"], c["to"] + BIN, c["to"] - c["from"] + BIN, c["key"][0], c["key"][1], c["key"][2], c["built"], c["notes"]])
+    with open(f"{out}_buildings_missing.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["from_m", "to_m", "side", "film_value", "film", "notes"])
+        w.writerows(sorted(brows))
+
+    print(f"\nEdges: film station-sides, verdicts (agree %):")
+    for sec in [n for _, _, n in SECTORS] + ["lap"]:
+        d = score[sec]
+        n = sum(d.values()) or 1
+        print(f"  {sec:34s} n={n:5d}  agree {100 * d['agree'] / n:5.1f} %  wrong {d['wrong']:4d}  missing {d['missing']:4d}"
+              f"  far {d['far']:4d}  extra {d['extra']:4d}")
+    print("Buildings the film saw, present in the build within 45 m:")
+    for sec in [n for _, _, n in SECTORS] + ["lap"]:
+        d = bscore[sec]
+        n = sum(d.values()) or 1
+        print(f"  {sec:34s} n={n:5d}  present {100 * d['agree'] / n:5.1f} %")
+    print(f"\nruns of 30 m or more not agreeing: {len(runs)}  ({out}_runs.csv)")
+
+
+if __name__ == "__main__":
+    main()
