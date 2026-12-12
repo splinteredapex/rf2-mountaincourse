@@ -99,8 +99,12 @@ towers, 11 enclosures. Crowd behind the edge: 8,241 spectators, 1 in front of an
 Worst 180-degree view (`tools/view_budget.py`, same tool both builds): 744 objects and 742,011 triangles before,
 743 and 732,651 after; the build has 116,000 fewer triangles. Still off: tape is drawn at published spots the film
 shows people at with no edge in front (41 of 75 cells are that rule, ESTIMATED); blocks "not in the film" are mostly
-the older survey's red-and-white rows that the new rows call air fence; boards on bridge parapets and footbridges
+red-and-white runs the new rows call air fence (drawn as blocks where their notes say alternating red and white); boards on bridge parapets and footbridges
 (landmarks) stand where the 2023 film shows bare stone (Union Mills bridge, 4,110 to 4,170 m).
+
+**Renders beside the 2023 film** at 12 places (Bray Hill, Quarterbridge, Braddan, Union Mills, Ballacraine, Glen
+Helen, Barregarrow, Kirk Michael, Ballaugh, Parliament Square, the Bungalow, Creg-ny-Baa): `out/renders/raceday_<place>/
+film_vs_render.jpg` (offline renders, not the game).
 
 **Seen and estimated.** SEEN: that people, marshals, a barrier of that type, a hut, a tent stand at that station and
 side (to about 20 m), and the density class. ESTIMATED: head counts within a class, the race-day share at published
