@@ -422,7 +422,7 @@ def wires(lay, a, b, za, zb, P, sag=0.5, n_wires=2, kind="Wires"):
 POLE_PAD = dict(radius=0.22, band_m=0.5, sides=6)   # ESTIMATED from film frames (Bray Hill, Ballaugh lamp posts)
 
 
-def bale_wrap(lay, x, y, z, t, f, P, h=1.8, rng=None):
+def bale_wrap(lay, x, y, z, t, f, P, h=1.8, rng=None, look=None):
     """Race-day padding round a pole or lamp beside the road: a padded sleeve in red and white bands.
     Seen in the films (docs/knowledge.md, "Known facts"): poles are padded red-white, not straw-baled; the
     earlier 1.3 x 1.1 x 1.8 m block in a flat atlas colour read as a plain cube (Run 12 stills). The
@@ -436,7 +436,11 @@ def bale_wrap(lay, x, y, z, t, f, P, h=1.8, rng=None):
     h = min(h, 1.6)
     # seen, film 2023 f_0141 (Ballagarey): a plain blue pad on a telegraph pole and a plain red one on a post; the
     # banded red-and-white ones are in docs/knowledge.md. The mix by place is ESTIMATED (a third each).
-    pick = int(abs(x * 3.1 + y * 1.7)) % 3
+    # look: the colour the film saw (pipeline/dressing.py pad_look): "banded" red-and-white, or one plain colour
+    if look and look != "banded":
+        _octo(lay, look, x, y, z - 0.05, z + h, r, P=P, kind="RaceDay", sides=n)
+        return
+    pick = 0 if look == "banded" else int(abs(x * 3.1 + y * 1.7)) % 3
     if pick:
         _octo(lay, "sign_blue" if pick == 1 else "sign_red", x, y, z - 0.05, z + h, r, P=P, kind="RaceDay", sides=n)
         return
@@ -444,6 +448,28 @@ def bale_wrap(lay, x, y, z, t, f, P, h=1.8, rng=None):
     for b_ in range(nb):
         z0, z1 = z - 0.05 + h * b_ / nb, z - 0.05 + h * (b_ + 1) / nb
         _octo(lay, "sign_red" if b_ % 2 == 0 else "steel_white", x, y, z0, z1, r, P=P, kind="RaceDay", sides=n, top=(b_ == nb - 1))
+
+
+def trailer_screen(lay, x, y, z, t, f, P, w=2.6, h=1.8, bottom=1.1, turn_deg=65.0, kind="RaceDay"):
+    """A mobile LED screen on a trailer, on the grass verge (film 2023 1186.0 s, 57,770 R: a white single-axle box
+    trailer with a screen about 2.6 x 1.8 m standing on it, facing the riders coming down the road). The screen is
+    drawn off (dark glass, the `window` look): no picture or mark. Sizes and the turn ESTIMATED from that frame.
+    About 40 triangles."""
+    import landmark_models as lm_
+    f = np.asarray(f, float)
+    t = np.asarray(t, float)
+    a = math.radians(turn_deg)
+    fr = f * math.cos(a) - t * math.sin(a)                 # face: from the road side, turned to face up the road
+    tr = np.array([fr[1], -fr[0]])
+    hd = math.atan2(tr[1], tr[0])
+    c = np.array([x, y])
+    lm_._abox(lay, kind, "trim_black", x, y, z, P, 0.5, 1.7, 0.45, hd)                 # axle and wheels
+    lm_._abox(lay, kind, "steel_white", x, y, z + 0.3, P, w + 0.5, 1.5, 0.7, hd)       # white box trailer
+    lm_._abox(lay, kind, "steel_white", x, y, z + 1.0, P, 0.5, 0.4, bottom - 0.9, hd)  # lift column
+    q = c + fr * 0.05
+    lm_._abox(lay, kind, "steel_white", q[0], q[1], z + bottom - 0.08, P, w + 0.16, 0.25, h + 0.16, hd)
+    p0 = c + fr * 0.19
+    lm_.rect(lay, "window", p0, p0 - tr * w / 2, p0 + tr * w / 2, z + bottom, z + bottom + h, fr, P, 0.02, kind)
 
 
 def tape_fence(lay, d, z, P, h=1.0, stake_every=3.0, kind="RaceDay"):
