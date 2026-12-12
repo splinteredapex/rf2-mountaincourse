@@ -433,3 +433,22 @@ Limits: 1,200 objects and 1.5 M triangles per view. The lap's rise in faces (0.9
 - Race-day crowd and car parks at Brandywell, Windy Corner and Keppel Gate are busier than the 2023 film, which is a
   practice lap. Kept: they are published viewing spots. Estimated.
 - Ramsey town, 38.5-39.2 km: scored from kinds and heights only; see colours above.
+
+## Addendum: station fixes applied (later on 12 Dec)
+
+After the report above, `grip-and-events` 9a1bc3b (sectors 2 and 3) was merged in and the station fixes were applied:
+
+- 30 of the 33 anchors (three low-confidence ones left out) are in `data/survey_station_fixes.csv` as `video_2023`
+  rows, closed with a zero at 38,460 m and 60,720 m. `tools/film_survey.py merge --fix-window 38460 60800` moved 789
+  rows of `data/roadside_survey.csv`, all 2023 rows in this sector (median 6 m, most 128 m); sectors 1, 2 and 3: 0.
+  The 2025 film's rows were not moved: no anchor was checked for that film here.
+- `data/road_paint_survey.csv`: the 304 2023 paint rows of the sector not snapped to a junction moved by the same
+  shift (24 snapped rows kept), as sector 1 did for its sector. Reason: they were placed by the same film timing.
+- `config/landmarks.yaml`: the two cabins placed from film stations moved with them (43,690 to 43,566 m; 47,915 to
+  47,941 m). The blue cabin at 42,108 m lands on the mapped building at 42,045 m, so its entry is removed.
+
+`accuracy_check` for this sector with the merged checker (strict building tolerance; 30 m in brackets), against the
+corrected survey: v16r 92.0 % edges, 45 runs of 30 m or more, buildings 84.5 % (89.7 %). s4 section of this branch:
+96.3 %, wrong / missing / far / extra 48 / 41 / 12 / 63, 18 runs, buildings 89.7 % (94.8 %). Section scenery: 2,188
+objects, 1,417,111 faces; the 8 % rise in faces came with the merged edge-tree and bank-growth rules, not this sector.
+The place scores and images above were made before this step and were not redone.

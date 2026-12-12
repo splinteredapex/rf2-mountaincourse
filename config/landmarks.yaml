@@ -672,21 +672,12 @@ landmarks:
 
   # ---- Mountain marshals' shelters and huts the 2023 onboard shows (12 Dec accuracy pass). Each is a small mapped
   # building the generic rule had drawn as a flat-roofed rendered box 4 to 6 m high.
-  - name: Mountain Box approach, blue marshals' cabin (right)
-    type: cabin
-    station_ref: 42108
-    side: R
-    beyond_edge_m: 4.0
-    w: 3.0
-    d: 2.4
-    floors: 1
-    look: sign_blue
-    measured: blue portable marshals' cabin on the right behind a low concrete wall, 42.10-42.12 km, 3-5 m back (2023 onboard, 885.2 s; survey row "other", medium confidence)
-    estimated: size, exact station (+-20 m)
+  # The blue marshals' cabin the 2023 film shows on the right at 885.2 s (survey 42,108 m) is the mapped building at
+  # 42,045 m once the survey's stations are corrected (data/survey_station_fixes.csv): no second cabin is placed.
 
   - name: Guthrie's, marshals' cabin on a scaffold tower (left)
     type: cabin
-    station_ref: 43690
+    station_ref: 43566      # film station 43,690 moved by data/survey_station_fixes.csv
     side: L
     beyond_edge_m: 1.5
     w: 2.6
@@ -699,7 +690,7 @@ landmarks:
 
   - name: Verandah, green site hut (left)
     type: cabin
-    station_ref: 47915
+    station_ref: 47941      # film station 47,915 moved by data/survey_station_fixes.csv
     side: L
     beyond_edge_m: 6.0
     w: 3.0
