@@ -164,6 +164,15 @@ house-types sheets is really 23,369 m).
   stands nearer the road on its span, and the moved footprint touches no building or side road. Listed in the build log
   and noted in `buildings.csv`. Most of the 25 houses with a kerb-side row and a front more than 4 m back have a wall
   or hedge row in front (seen in the film), so they stay.
+- **Houses matched to the film by hand** (`data/building_fronts.csv`, `Scenery._fronts_by_hand`, knob
+  `scenery.building_fronts`; Chris, 12 Dec: "match the film notes to each house by hand in the data"). Film rows sit
+  5-15 m along the road from the house they mean, so the rule above misses houses, and loosening it pulled a Crosby house
+  to the kerb. One row per house, read frame by frame: `move` a mapped footprint (by its Overture id, 8 characters) to
+  `setback_m` from the edge (never onto a drawn pavement; a neighbour overlapping its back is cut away), `keep` it,
+  `add` a house the map lacks (8 m deep; film_buildings then styles it and adds no second one), or `clear` the houses
+  added from film rows on a stretch. `storeys` and `wall` override the rows' look. Each row says what was seen (film,
+  time) and what is estimated (the exact distance, an added footprint). Only Kirk Michael so far (22.9-23.7 km; Crosby
+  builds byte-identical with and without the file).
 - **One-building rows style one building** (`film_buildings.SINGLE`): a chapel, pub, hotel, hall, shop row goes to the
   footprint nearest the road on its span (Kirk Michael: one chapel row made four stone buildings; Ramsey: one row made
   ten yellow pubs). House rows still lend their look to unsurveyed neighbours.

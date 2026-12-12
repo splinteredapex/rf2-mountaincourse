@@ -978,8 +978,10 @@ class Scenery:
         # buildings as the films show them: looks for the mapped ones, and the ones the map lacks (film_buildings.py)
         import film_buildings
         n_map = len(self.buildings)
+        self._fronts_by_hand("add")                   # houses the films show and the map lacks, placed by hand (data/building_fronts.csv)
         film_buildings.apply(self, surface, out)
-        if self._fronts_to_pavement() or len(self.buildings) != n_map:
+        by_hand = self._fronts_by_hand("place")       # moves, clears and looks by hand, before the general rule
+        if self._fronts_to_pavement() or len(self.buildings) != n_map or by_hand:
             self._prepare_building_context()
         nb = dropped = trimmed = 0
         blist = []                                    # build/<section>/buildings.csv: what stands where, and from what
@@ -1598,6 +1600,171 @@ class Scenery:
                 break
             self.stats["film_buildings_added" if done else "film_buildings_no_room"] = \
                 self.stats.get("film_buildings_added" if done else "film_buildings_no_room", 0) + 1
+
+    def _fronts_by_hand(self, stage):
+        """Houses matched to the film by hand, one row per house (data/building_fronts.csv; Chris, 12 Dec: "match the film
+        notes to each house by hand in the data"). The film rows sit 5-15 m along the road from the house they mean, so
+        a rule that reads them (_fronts_to_pavement) misses some houses and would pull the wrong ones (Crosby); a row here
+        names the mapped footprint (its Overture id, first 8 characters) and what the film shows, frame by frame:
+          move   the footprint (and anything joined to it) straight towards or away from the road until its nearest wall
+                 stands setback_m from the road edge (not on a drawn pavement), or as far as there is room;
+          keep   leave it where the map has it (recorded so the next pass does not move it), optionally with a look;
+          add    a house the map lacks, station_from_m to station_to_m, setback_m from the edge, 8 m deep (stage "add",
+                 before film_buildings.apply, which then styles it from the film rows and adds no second one);
+          clear  no house added from a film row on that side and stretch (film_buildings, Scenery._film_buildings).
+        storeys and wall, when given, override the film rows' look. Stations are lap stations (a section build's
+        stations are the map's, about 3 m on at Kirk Michael: matching is by id, adds and clears are +- a few metres).
+        SEEN: what stands at the pavement (film, time per row); ESTIMATED: the exact distance and an added footprint.
+        Returns how many buildings changed. Each is listed in self.hand_fronts and noted in buildings.csv."""
+        path = getattr(self, "work", self.root) / "data/building_fronts.csv"
+        if not self.c.get("building_fronts", True) or not path.exists():
+            return 0
+        rows = list(csv.DictReader(path.open(encoding="utf-8")))
+        lo, hi = float(self.st[0]), float(self.st[-1])
+        rows = [r for r in rows if lo - 20 <= float(r["station_from_m"]) and float(r["station_to_m"]) <= hi + 20]
+        if not hasattr(self, "hand_fronts"):
+            self.hand_fronts = []
+        tree = cKDTree(np.c_[self.pe, self.pn])
+        pw = float(self.c.get("pavement_width_m", 2.0))
+        pav = getattr(self, "pav", None)
+
+        def place(g):
+            xy = shapely.get_coordinates(g)[:, :2]
+            _, j = tree.query(xy)
+            lat = (xy[:, 0] - self.pe[j]) * self.le[j] + (xy[:, 1] - self.pn[j]) * self.ln[j]
+            k = int(np.argmin(np.abs(lat) - self.half[j]))
+            return float(abs(lat[k]) - self.half[j[k]]), int(j[k]), (1.0 if lat[k] > 0 else -1.0)
+
+        def note(i, text):
+            self.film_note[i] = (self.film_note.get(i, "") + "; " if self.film_note.get(i) else "") + text
+
+        def look(i, r):
+            ov = {}
+            if (r.get("storeys") or "").strip():
+                ov["storeys"] = float(r["storeys"])
+            if (r.get("wall") or "").strip():
+                ov.update(wall=r["wall"].strip(), film_walls=[r["wall"].strip()])
+            if ov:
+                self.film_style[i] = {**(self.film_style.get(i) or {}), **ov}
+
+        def by_id(pref):
+            return [i for i, (r_, g) in enumerate(self.buildings) if str(r_.get("id", "")).startswith(pref) and g.geom_type == "Polygon"]
+        changed = 0
+        if stage == "add":
+            for r in rows:
+                if r["action"] != "add":
+                    continue
+                a, b, side = float(r["station_from_m"]), float(r["station_to_m"]), r["side"]
+                i = int(np.argmin(np.abs(self.st - (a + b) / 2)))
+                sg = 1.0 if side == "L" else -1.0
+                t_ = np.array([self.te[i], self.tn[i]])
+                nrm = sg * np.array([self.le[i], self.ln[i]])
+                back = max(float(r["setback_m"] or 2.0), pw + 0.3 if pav is not None and pav[i, 0 if side == "L" else 1] else 0.5)
+                c0 = np.array([self.pe[i], self.pn[i]]) + nrm * (self.half[i] + back)
+                L, D = b - a, 8.0
+                poly = Polygon([c0 - t_ * L / 2, c0 + t_ * L / 2, c0 + t_ * L / 2 + nrm * D, c0 - t_ * L / 2 + nrm * D])
+                d_now, _, _ = place(poly)
+                if d_now < back - 0.3:                  # the road bends towards it: step back by what it lacks
+                    poly = shapely.affinity.translate(poly, *(nrm * (back - d_now)))
+                # a house added from a film row on the same spot gives way to this one (dropped in stage "place")
+                self._hand_replaces = getattr(self, "_hand_replaces", set()) | {
+                    str(r_.get("id")) for r_, g in self.buildings if r_.get("film_added") and g.intersects(poly.buffer(1.0))}
+                if any(g.intersects(poly.buffer(-0.2)) for r_, g in self.buildings
+                       if g.geom_type in ("Polygon", "MultiPolygon") and not r_.get("film_added")):
+                    self.stats["building_fronts_no_room"] = self.stats.get("building_fronts_no_room", 0) + 1
+                    print(f"  building_fronts: no room to add {a:.0f}-{b:.0f} {side}", flush=True)
+                    continue
+                self.buildings.append(({"id": f"hand_{int(a)}_{side}", "class": "house", "film_added": True, "hand": r}, poly))
+                self.hand_fronts.append(dict(station_m=round((a + b) / 2), side=side, action="add", was_m="", now_m=round(place(poly)[0], 1)))
+                changed += 1
+            return changed
+        # stage "place": after film_buildings.apply (which resets film_style)
+        for i, (r_, g) in enumerate(self.buildings):
+            if not r_.get("hand") and str(r_.get("id")) in getattr(self, "_hand_replaces", set()):
+                self.film_style[i] = {"_skip": True}
+                changed += 1
+            if r_.get("hand"):
+                look(i, r_["hand"])
+                note(i, f"added by hand (data/building_fronts.csv; film {r_['hand']['film'].replace('video_', '')} {r_['hand']['t_s']} s)")
+        for r in rows:
+            act, side = r["action"], r["side"]
+            a, b = float(r["station_from_m"]), float(r["station_to_m"])
+            src = f"film {r['film'].replace('video_', '')} {r['t_s']} s"
+            if act == "clear":
+                for i, (r_, g) in enumerate(self.buildings):
+                    if not r_.get("film_added") or r_.get("hand") or g.geom_type != "Polygon":
+                        continue
+                    c = g.centroid
+                    j = int(tree.query([c.x, c.y])[1])
+                    sd = "L" if (c.x - self.pe[j]) * self.le[j] + (c.y - self.pn[j]) * self.ln[j] > 0 else "R"
+                    if sd == side and a - 3 <= self.st[j] <= b + 3:
+                        self.film_style[i] = {"_skip": True}
+                        self.hand_fronts.append(dict(station_m=round(float(self.st[j])), side=side, action="clear", was_m="", now_m=""))
+                        changed += 1
+                continue
+            if act not in ("move", "keep"):
+                continue
+            hits = by_id(r["map_id"].strip())
+            if not hits:
+                print(f"  building_fronts: {r['map_id']} ({a:.0f} {side}) not in this section's map", flush=True)
+                continue
+            i = hits[0]
+            look(i, r)
+            if act == "keep":
+                note(i, f"left where the map has it by hand ({src})")
+                continue
+            d, j, sg = place(self.buildings[i][1])
+            col = 0 if sg > 0 else 1
+            target = max(float(r["setback_m"]), pw + 0.3 if pav is not None and pav[j, col] else 0.5)
+            if abs(d - target) < 0.3:                  # already there (moved with the house it is joined to)
+                note(i, f"at {d:.1f} m from the edge by hand ({src})")
+                continue
+            vec = sg * np.array([self.le[j], self.ln[j]])
+            # the houses joined to it (a pair, a back extension) move with it
+            grp, todo = {i}, [i]
+            while todo:
+                k0 = todo.pop()
+                for k, (_, gk) in enumerate(self.buildings):
+                    if k not in grp and gk.geom_type == "Polygon" and gk.intersects(self.buildings[k0][1].buffer(0.3)):
+                        grp.add(k)
+                        todo.append(k)
+            others = [g for k, (_, g) in enumerate(self.buildings) if k not in grp and g.geom_type == "Polygon"
+                      and not (self.film_style.get(k) or {}).get("_skip")]
+            ot = shapely.STRtree(others) if others else None
+            shift = d - target                         # > 0 towards the road, < 0 away from it
+            new = None
+            for f_ in np.arange(1.0, 0.0, -0.1):
+                sh_ = shift * f_
+                cand = {k: shapely.affinity.translate(self.buildings[k][1], *(-vec * sh_)) for k in grp}
+                if ot is not None and sh_ > 0:
+                    hit = {k: [others[h] for h in ot.query(g_.buffer(0.2), predicate="intersects")] for k, g_ in cand.items()}
+                    if any(hit.values()) and f_ == 1.0:
+                        # a neighbour already at the pavement overlaps the back of the moved footprint (a terrace traced
+                        # as one block wrapping round it): the overlap is cut away if most of the footprint is left
+                        cut = {k: (cand[k].difference(unary_union(h).buffer(0.3)) if h else cand[k]) for k, h in hit.items()}
+                        cut = {k: (max(getattr(c_, "geoms", [c_]), key=lambda x: x.area) if not c_.is_empty else c_) for k, c_ in cut.items()}
+                        if all(not c_.is_empty and c_.geom_type == "Polygon" and c_.area >= 0.7 * cand[k].area for k, c_ in cut.items()):
+                            new, shift = cut, sh_
+                            break
+                    if any(hit.values()):
+                        continue
+                new, shift = cand, sh_
+                break
+            if new is None or abs(shift) < 0.2:
+                note(i, f"not moved by hand: no room ({src})")
+                self.stats["building_fronts_no_room"] = self.stats.get("building_fronts_no_room", 0) + 1
+                continue
+            for k, g_ in new.items():
+                self.buildings[k] = (self.buildings[k][0], g_)
+            now = place(self.buildings[i][1])[0]
+            note(i, f"moved {shift:+.1f} m by hand to {now:.1f} m from the edge (data/building_fronts.csv; {src})")
+            self.hand_fronts.append(dict(station_m=round((a + b) / 2), side=side, action="move", was_m=round(d, 1), now_m=round(now, 1)))
+            changed += 1
+        self.stats["building_fronts"] = len(self.hand_fronts)
+        if self.hand_fronts:
+            print("building fronts by hand: " + ", ".join(f"{m['station_m']} {m['side']} {m['action']} {m['was_m']}->{m['now_m']}"
+                                                          for m in self.hand_fronts), flush=True)
+        return changed
 
     def _fronts_to_pavement(self):
         """A house the films show at the pavement stands there (Chris, 12 Dec; villages pass). The map has some of them
