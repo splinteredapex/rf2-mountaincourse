@@ -314,19 +314,30 @@ class Landmarks:
                 found.append((k, -float(it.get("default_length_m", 18.0)), name))   # negative: from a named point
         step = float(np.median(np.diff(sc.st)))
         h, w = float(it.get("height_m", 1.0)), float(it.get("width_m", 0.45))
+        h0, w0 = h, w
         for k, length, nm in found:
             point = length < 0
             length = abs(length)
-            half_len = int((length / 2 + float(it.get("extra_m", 3.0))) / step)
+            # a bridge a film shows differently from the default stone parapet (`styles:` entries, matched by
+            # station_ref within within_m): e.g. Ballaugh Bridge, white railings on a low white wall
+            sty = next((s_ for s_ in it.get("styles") or []
+                        if abs(float(sc.st[k]) - float(sc.st[self._station_index(s_["station_ref"])])) <= float(s_.get("within_m", 40))), {})
+            bi = {**it, **sty}
+            h, w = float(bi.get("height_m", h0)), float(bi.get("width_m", w0))
+            half_len = int((length / 2 + float(bi.get("extra_m", 3.0))) / step)
             rows = np.arange(k - half_len, k + half_len + 1) % (len(sc.st) - 1)
             for side in (1.0, -1.0):
-                o = sc.half[rows] + float(it.get("gap_m", 0.4)) + w / 2
+                o = sc.half[rows] + float(bi.get("gap_m", 0.4)) + w / 2
                 d = np.c_[sc.pe[rows] + side * sc.le[rows] * o, sc.pn[rows] + side * sc.ln[rows] * o]
-                awall(lay, d, h, w, it.get("look", "bridge_stone"), surface, P, "Walls")
-                if it.get("piers", True):
+                awall(lay, d, h, w, bi.get("look", "bridge_stone"), surface, P, "Walls")
+                if bi.get("piers", True):
                     from landmark_models import bridge_piers
-                    bridge_piers(lay, d, h, w, it.get("look", "bridge_stone"), surface, P, "Walls")
-                self._parapet_ads(lay, rows, side, o, w, h, surface, P, it)
+                    bridge_piers(lay, d, h, w, bi.get("look", "bridge_stone"), surface, P, "Walls")
+                if bi.get("railings"):
+                    import street_furniture as sf
+                    sf.railings(lay, d[::2], surface(d[::2, 0], d[::2, 1]) + h, P, look=bi["railings"],
+                                h=float(bi.get("railings_h_m", 0.7)))
+                self._parapet_ads(lay, rows, side, o, w, h, surface, P, bi)
             self.rows.append(dict(name=f"Bridge: {nm}", type="road bridge", status="placed", station_m=f"{sc.st[k]:.0f}",
                                   offset_m="0.0", measured="named map point" if point else f"map bridge, {length:.0f} m",
                                   estimated=("bridge length, " if point else "") + "parapet height and stone",

@@ -20,6 +20,13 @@ landmarks:
     named_places: ["Ballig", "Greeba Bridge (Isle of Man TT)", "Braddan Bridge", "Sulby Bridge (TT Course)", "Ballaugh Bridge (TT Course)",
                    "Governor's Bridge (Isle of Man TT)"]
     default_length_m: 18
+    # bridges a film shows without the default stone parapet (accuracy pass, 12 Dec)
+    styles:
+      # Ballaugh Bridge, 2023 onboard 564.0-564.8 s: white-painted iron railings on a low white wall on both sides of
+      # the hump, black-and-white kerb at its foot; no stone parapet, no boards on the railings. SEEN: railings,
+      # colour, both sides. ESTIMATED: wall 0.5 m, rails 0.7 m, run 22 m.
+      - {station_ref: 27496, within_m: 40, look: render_white, height_m: 0.5, width_m: 0.35, piers: false,
+         railings: steel_white, railings_h_m: 0.7, extra_m: 4.0, adverts: false}
     measured: road bridges (OpenStreetMap bridge segments on the course) and footbridges over it; Greeba Bridge from its named point
     estimated: parapet height 1.0 m and stone; footbridge structure
 
