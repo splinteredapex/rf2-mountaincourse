@@ -95,6 +95,11 @@ race_day:
   survey_barriers:
     enabled: true
     # what the survey rows miss. kind: blocks | air | sheet | boards | panels; mat for air and sheet
+    # set-back of a typed race-day barrier row (data/raceday_survey.csv) where a frame shows it off the road; the row
+    # stays as surveyed, this wins where it covers over half the row
+    setback_fixes:
+      - {from_m: 14660, to_m: 14725, side: R, setback: "3-5",
+         why: "Glen Helen: the blue barrier stands on the grass verge 3-5 m off the edge line (2023 film 307.2 and 308.2 s; roadside_survey 14,630-14,692 R barrier_temp at 3-5); the race-day row said 0. SEEN"}
     extra:
       - {from_m: 12520, to_m: 12560, side: L, kind: air, mat: air_fence_white, setback: "0",
          why: "Ballaspur: white padding on the wall on the left, film 2023 f_0258 (12,549 m); length ESTIMATED"}
@@ -106,9 +111,12 @@ race_day:
          why: "Kirk Michael: red and white padded modules on the left, film 2023 f_0477 to f_0480 (the survey row there reads them as a painted wall)"}
   marshal_posts_at_corners: true   # a marshal post at every named corner (data/pace_notes.csv), outside of the bend
   marshal_skip_near_logged_m: 250
-  # digital red-flag panels (41 round the course from 2020s; positions not published, so spread over named corners)
+  # digital red-flag panels (41 round the course from 2020s; positions not published). Only the panels a film shows
+  # are drawn (review-v16s 3.2: 39 spread over named corners stood where the films show none, e.g. a blank board at
+  # Rhencullen 24,490 R). estimated: true spreads the rest of `count` over named corners again (ESTIMATED).
   flag_panels:
     count: 41
+    estimated: false
     before_m: 10
     setback_m: 1.0
     search_m: 60                   # slide up to this far along the road, outside then inside of the bend (towns: review-v16d; 60 for Bray Hill and Crosby, review-v16g)
@@ -117,6 +125,8 @@ race_day:
     seen:                          # panels seen in the films, placed first and counted in `count`
       - {station_m: 55160, side: R, why: "290 m before the Creg, post on the verge (film 2025, review-v16d)"}
       - {station_m: 46170, side: L, why: "Mountain Box, on top of the bank (film, low confidence; review-v16f)"}
+      - {station_m: 25727, side: L, why: "Rhencullen exit junction: dark square panel on a post, blue pad round its foot, marshals beside (2023 film 530.9-531.4 s; raceday_survey 25,724-25,730 L)"}
+      - {station_m: 29595, side: L, why: "beside a small building used as a marshal post, just beyond it (2023 film 603.4 s; raceday_survey 29,587 L, med)"}
   # black-wrapped round bales (seen, docs/film-2026-explained.md 2.7: the commonest bale on the Mountain); stations and sides ESTIMATED
   round_bales:
     - {at_m: 40950, side: L, count: 4, gap_m: 1.3, beyond_m: 1.2, why: "Gooseneck outside, four (f_0355)"}
