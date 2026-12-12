@@ -73,6 +73,10 @@ def build(mat, e):
     if e.get("kind") == "two_stage":
         det, _ = sampled("sBase1", "UV_B")
         if det is not None:
+            # rF2's legacy two-stage multiplies the detail in gamma space (mid-grey x 2 = 1). Decoded as sRGB, a
+            # mid-grey detail (v16r: 127) fell to 0.21 and every two-stage surface rendered at ~42 % (review-v16r 1:
+            # Ballacraine grey, Glen Helen banks near-black). Read it as data, so 0.5 x 2 = 1 on the linear base.
+            det.node.image.colorspace_settings.name = "Non-Color"
             m2 = nt.nodes.new("ShaderNodeMixRGB")
             m2.blend_type = "MULTIPLY"
             m2.inputs[0].default_value = 1.0
