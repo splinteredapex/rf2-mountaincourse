@@ -155,6 +155,12 @@ boxes beyond. The stands therefore reach 0.65 m into the 4 m lane and are not so
 Cost, test sections before and after (scenery faces / objects): Grandstand 60.19-60.80 km 198,725 / 152 -> 202,867 /
 153; Ballacraine 11.95-12.55 km 342,325 / 184 -> 342,338 / 186 (the two objects are the boards). No new material.
 
+Full-lap build on the merged branch (70c0c36 plus this work): 56 refuelling stands, 1 exit hut, 9 lengths of apron
+wall, apron 8,117 m2; the boards on the pit wall's road face are sector 4's (`pit_wall.boards`). `tools/view_budget.py
+lap`: busiest view 744 objects and 765,227 triangles at 2,000 m, so the start area is not the worst view. The `.aiw`
+made from it has 45 pit lane waypoints and 11 pit boxes, and its pit, garage and AUX lines are the same as the main
+tree's.
+
 Not done: the stand's rear (stairs, lift towers); the canted corner of Ballacraine; pit lane lane lines, STOP box and
 60 km/h sign; cemetery railings; a 2024-2026 photograph of Ballacraine (none found); the boards and blue
 sheeting along Ballacraine's side wall after 12,300 m (the wall is too close to the road edge for the board model).
