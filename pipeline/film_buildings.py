@@ -131,6 +131,7 @@ def apply(sc, surface, out=None):
                 rows.append((q, a, b, side, r))
     rows.sort(key=lambda t: (-t[0], t[1]))
     best = {}                                   # building index -> (rank, overlap)
+    restyled = {}
     report = []
     segs = shapely.STRtree([g for _, g in sc.segments]) if getattr(sc, "segments", None) else None
     seg_geoms = [g for _, g in sc.segments] if segs is not None else []
@@ -191,6 +192,10 @@ def apply(sc, surface, out=None):
                 style.setdefault("roof_shape", "gabled")
             if len(style) > 1:
                 sc.film_style[i] = style
+                if not added:
+                    restyled[i] = dict(station_m=int((p[0] + p[1]) / 2), side=side, what="restyled", value=r["value"],
+                                       wall=style.get("wall", ""), film=r["film"], notes=r.get("notes", "")[:80])
+    report += [restyled[i] for i in sorted(restyled, key=lambda i: restyled[i]["station_m"])]
     n_style = len(sc.film_style)
     sc.stats["film_buildings"] = {"rows": len(rows), "restyled": n_style - n_add, "added": n_add}
     print(f"film buildings: {len(rows)} rows, {n_style - n_add} mapped buildings restyled, {n_add} added", flush=True)
