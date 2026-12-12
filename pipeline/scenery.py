@@ -761,6 +761,12 @@ class Scenery:
             pass
         from landmarks import Landmarks
         self.landmarks = Landmarks(self, surface)
+        # buildings as the films show them: looks for the mapped ones, and the ones the map lacks (film_buildings.py)
+        import film_buildings
+        n_map = len(self.buildings)
+        film_buildings.apply(self, surface, out)
+        if len(self.buildings) != n_map:
+            self._prepare_building_context()
         nb = dropped = trimmed = 0
         kinds: dict[str, int] = {}
         styled_from_map = 0
@@ -793,7 +799,7 @@ class Scenery:
                 if lm and lm.get("model_only"):     # the landmark model draws the whole building
                     st_ = {"kind": (lm.get("style") or {}).get("kind", "landmark"), "source": "landmark model"}
                 else:
-                    st_ = self._building(lay, r, poly, surface, P, idx, lm.get("style") if lm else None)
+                    st_ = self._building(lay, r, poly, surface, P, idx, lm.get("style") if lm else self.film_style.get(idx))
                 if lm:
                     self.landmarks.built(lm, poly, st_, lay, surface, P)
                 kinds[st_["kind"]] = kinds.get(st_["kind"], 0) + 1
@@ -1226,7 +1232,7 @@ class Scenery:
         win_uv = window_uv(win_style)
         if override:
             st_.update({k: v for k, v in override.items() if k in st_ or k in ("height_m", "tower", "front_look", "sign_look", "bays", "brand")})
-            st_["source"] = "landmark"
+            st_["source"] = override.get("_source", "landmark")
             if "storeys" in override or "storey_h" in override:
                 # a landmark's storey count sets its wall height (it only changed the label before, so the
                 # Ballacraine Hotel, the Central and Ginger Hall stood one storey high: review-v16q captures)
@@ -1577,7 +1583,8 @@ class Scenery:
         # (pipeline/crowds.py edge_map; Chris v16q: spectators stood in front of the hedges)
         self.__dict__.setdefault("edge_log", []).append((np.asarray(d, float), float(h), float(w), mat, kind, float(base)))
         if (mat == "hedge" and base == 0.0 and kind in (None, "Hedges") and self.c.get("hedge_on_bank", True)
-                and len(d) > 1 and h > 1.2 and self.c.get("leaf_cards", True) and self._on_bank(d, surface)):
+                and len(d) > 1 and h > 1.2 and self.c.get("leaf_cards", True)
+                and (self._on_bank(d, surface) if getattr(self, "_film_hedge_bank", None) is None else self._film_hedge_bank)):
             # A Manx hedge is a sod or stone bank with the hedge growing on top, not a wall of leaves from the
             # ground (Run 12 stills: 3-4 m flat leaf boxes on nearly every rural stretch). The bank takes
             # `hedge_bank_share` of the height (held to 0.7-1.3 m, varied per hedge), grassed, with the hedge
@@ -2279,7 +2286,13 @@ class Scenery:
                     k = sub[::every] if len(sub) > 2 * every else sub[[0, -1]]
                     # the foot clear of the road edge (a hedge on a bank is drawn on a wider bank: review-v16j,
                     # 5.5 km of bank foot was 0.1 m inside the edge), and behind a pavement where there is one
-                    foot = max(w + 0.6, 1.4) if mat == "hedge" else w
+                    # the film decides what a hedge stands on (accuracy pass, 12 Dec: the build put a planed turf bank
+                    # under a random share of every hedge; the 2023 film at 28.5-29.3 km shows hedges leafy to the
+                    # verge where the survey says `hedge`, and a bank only where it says `hedge_bank`). SEEN per row.
+                    film_bank = None
+                    if mat == "hedge" and self.c.get("hedge_bank_from_film", True):
+                        film_bank = val[sub[0]] == "hedge_bank"
+                    foot = (max(w + 0.6, 1.4) if film_bank is not False else w) if mat == "hedge" else w
                     back = np.maximum(max(back, 0.15), np.where(self.pav[k, col], self.c["pavement_width_m"] + 0.15, 0.0))
                     o = self.half[k] + back + foot / 2
                     d = np.c_[self.pe[k] + sg * self.le[k] * o, self.pn[k] + sg * self.ln[k] * o]
@@ -2308,7 +2321,12 @@ class Scenery:
                             continue
                         dd = d[run_]
                         for p0 in range(0, len(dd) - 1, 100):
+                            self._film_hedge_bank = film_bank
                             self._wall(lay, dd[p0:p0 + 101], h, w, mat, surface, P)
+                            self._film_hedge_bank = None
+                            if film_bank is not None:
+                                kb = "survey_hedge_on_bank_m" if film_bank else "survey_hedge_to_ground_m"
+                                self.stats[kb] = self.stats.get(kb, 0) + int(len(dd[p0:p0 + 101]) * every * step)
                             if tfc[sub[0]] and self.c.get("fence_on_banks", True):
                                 # posts and wire on the bank's back shoulder (ESTIMATED place; seen in the film notes)
                                 kk = k[run_][p0:p0 + 101]
