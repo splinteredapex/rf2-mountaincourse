@@ -200,13 +200,17 @@ landmarks:
     measured: seen in the 2023 onboard (80.4-82.7 s), the church stands clear behind its wall with spectators on chairs in the churchyard; one copper beech beside it, no wood in front of it
     estimated: extent; the copper beech is not planted
 
+  # ---- Union Mills (12 Dec, from photographs and the 2023 onboard at 107.0-113.3 s; docs/model-makeovers.md)
   - name: Railway Inn, Union Mills
     building: Railway Inn
     model: inn
-    model_opts: {benches: 3}
-    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, sign_look: sign_green}
-    measured: footprint (map)
-    estimated: colours, sign
+    model_opts: {storeys: 2, bays: 3, benches: 2, porch: false, plinth: trim_black, trim: render_cream, frame: frame_white, window_style: sash_white,
+                 chimneys: 2, chimney_look: chimney_stone, door_look: door,
+                 bands: [{z: 2.6, h: 0.5, look: trim_black, front_only: true}],
+                 wall_text: {text: "RAILWAY INN", at: front, along: 0.5, z: 2.7, h: 0.3, ink: sign_cream}}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_cream, roof: slate_grey, roof_shape: gabled, pitch_deg: 35, storeys: 2}
+    measured: footprint 142 m2, front 10.4 m facing the road, on the left (map); seen in the 2023 onboard (107.5-108.0 s) a pale cream two-storey building on the left on the inside of the bend, slate roof, dark stack, red-and-white barriers before it; seen in photographs of 21 Apr 2009 (Wikimedia Commons) and 2020-21 (CAMRA) two storeys, three bays, cream render on a dark plinth, slate gabled roof, a dark rendered stack with two pots on each gable, sashes above, a black fascia the full width between the floors with RAILWAY INN in cream capitals, open tarmac forecourt; open (CAMRA survey 24 Jan 2026)
+    estimated: heights; the ground-floor three-light windows are drawn as sashes; the side deck and beer garden are not modelled
 
   - name: The Sim Centre, Union Mills
     place: The Sim Centre - Isle of Man
@@ -219,9 +223,36 @@ landmarks:
 
   - name: Union Mills Methodist Church
     building: Union Mills Methodist Church
-    style: {kind: church, wall: stone_manx, roof: slate_dark, chimneys: 0}
-    measured: footprint (map)
-    estimated: colours
+    style: {kind: church, wall: pebbledash_buff, roof: slate_grey, chimneys: 0}
+    measured: footprint 272 m2, 34 m right of the centre line behind the shop (map); seen in the 2023 onboard (111.0 s) a brown-buff roughcast building with red-brick corners and two gables on the right beyond the hoarding; seen in a photograph of 15 Aug 2023 (Geograph 7602876) grey-buff pebble-dash with red-brick quoins and window surrounds, slate roof, red bargeboards, two gabled ranges, round-arched windows, built 1930
+    estimated: heights; the brick dressings and round-arched windows are not modelled (it was dark Manx stone up to v16r)
+
+  - name: Union Mills shop and post office (right)
+    building: Spar
+    style: {kind: shop, wall: render_white, roof: slate_grey, roof_shape: gabled, storeys: 2, chimneys: 2, sign_look: sign_red, shopfront: true}
+    measured: footprint 176 m2, 9 m from the centre line (map); seen in the 2023 onboard (111.4-111.8 s) a white two-storey shop on the right with a red fascia, white stacks, a red telephone kiosk at its far end; seen in photographs of 31 Mar 2018 (Geograph 5736039, 5736042) cream-white roughcast, two storeys, five first-floor windows, slate roof, two rendered stacks, a red fascia over the door, a flat-roofed block to one side, red kiosk and pillar box
+    estimated: heights; plain red fascia with strokes for lettering (no brand); the flat-roofed block is not split from the footprint
+
+  - name: Union Mills Memorial Hall (right)
+    station_ref: [4262, 4280]
+    side: R
+    within_m: 26
+    area_m2: [180, 200]
+    model: cottage
+    model_opts: {storeys: 1, chimneys: 2, pots: 2, porch: true, porch_look: render_black_white, porch_rise: 1.3, benches: 0, frame: trim_black, trim: render_white,
+                 plinth: render_white, window_style: sash_black, window_pitch_m: 2.8}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_white, roof: tile_red, roof_shape: hipped, pitch_deg: 38, storeys: 1, storey_h: 3.0}
+    measured: footprint 189 m2 (map; the map's "Memorial Hall, Union Mills" point lies beside it); seen in the 2023 onboard (112.6-112.9 s) a low white hall with a red tiled roof and a black-and-white timbered gable on the right opposite the filling station, people on the wall in front; seen in a photograph of 15 Aug 2023 (Geograph 7602877) single storey, white roughcast, red clay tile hipped roof, half-timbered gabled porch, white stacks with red pots, dark window frames, lawn with a flagpole, a rubble wall topped by a hedge; built 1903 (photograph caption)
+    estimated: that the hall is this footprint and not the 220 m2 one 27 m before it; heights; flagpole not modelled
+
+  - name: Union Mills, former church with a spire (right, after the hall)
+    station_ref: [4284, 4298]
+    side: R
+    within_m: 26
+    area_m2: [80, 130]
+    style: {kind: church, wall: stone_manx, roof: slate_grey, chimneys: 0, tower: {height: 10, size: 3.0, at: road, spire: 9}}
+    measured: footprint 103 m2, mapped as a church (map); seen in the 2023 onboard (112.2-112.9 s) a slim slated spire on a short tower above the roofs on the right beyond the hall, a monkey-puzzle beside it; seen in photographs of 31 Mar 2018 (Geograph 5736113) and 15 Aug 2023 (7602877) dark rubble with pale dressings, lancets, slate roof with rooflights, a short square tower with a clock face and a slim slated broach spire
+    estimated: tower 10 m and spire 9 m (18-20 m to the tip by eye), which end the tower stands at; whether it is the former Congregational chapel of 1863 (Manx Notebook) is not confirmed; clock and monkey-puzzle not modelled
 
   - name: Marown Parish Church (Crosby)
     building: Saint Runius (Marown Parish Church)

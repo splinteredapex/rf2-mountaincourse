@@ -101,7 +101,9 @@ class Landmarks:
                 k, o, _ = self.surface.station_offset(np.array([c.x]), np.array([c.y]))
                 k, o = int(k[0]), float(o[0])
                 side_ok = it.get("side", "B") == "B" or (it["side"] == "L") == (o > 0)
-                if i0 - 30 <= k <= i1 + 30 and side_ok and abs(o) - sc.half[k] < it.get("within_m", 40.0):
+                # area_m2: [min, max] tells two neighbours on one stretch apart (Union Mills: the hall and the chapel)
+                amin, amax = it.get("area_m2", [0.0, 1e9])
+                if i0 - 30 <= k <= i1 + 30 and side_ok and abs(o) - sc.half[k] < it.get("within_m", 40.0) and amin <= g.area <= amax:
                     out.append(i)
             return out
         return []

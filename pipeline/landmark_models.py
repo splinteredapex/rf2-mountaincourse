@@ -391,7 +391,7 @@ def inn(lm, it, poly, st, lay, surface, P):
     # string courses / painted bands (Ginger Hall's black bands, Quarterbridge's blue and red)
     for bd in o.get("bands", []) or []:
         for a_, b_, ln_, out_, facing_, t_ in edges:
-            if facing_ < -0.3:
+            if facing_ < -0.3 or (bd.get("front_only") and a_ is not front[0]):
                 continue
             z0 = zg + float(bd["z"])
             rect(lay, bd.get("look", trim), c, a_, b_, z0, z0 + float(bd.get("h", 0.25)), out_, P, 0.04)
@@ -496,7 +496,8 @@ def inn(lm, it, poly, st, lay, surface, P):
             for s in (-1, 1):                                                                 # porch cheeks
                 p2 = q + t * s * 1.05
                 _abox(lay, KIND, st["wall"], p2[0], p2[1], zg - 0.2, P, 0.2, 1.5, 2.75, hd)
-            gable_roof(lay, st["roof"], c, mid, mid + out * 1.6, 1.3, zg + 2.75, 0.8, P, ends_look=st["wall"])
+            gable_roof(lay, st["roof"], c, mid, mid + out * 1.6, 1.3, zg + 2.75, float(o.get("porch_rise", 0.8)), P,
+                       ends_look=o.get("porch_look", st["wall"]))
         if o.get("benches", 0):
             nb = int(o["benches"])
             hd = math.atan2(t[1], t[0])

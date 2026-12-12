@@ -206,3 +206,19 @@ round heads on the bay's upper windows.
 | Jubilee Oak on the mini-roundabout island at the left-hander (roundabout built round it from 2007) | photo Geograph 5742825 (14 Apr 2018); text Wikipedia, Manx Radio (6 Feb 2024) | not modelled: it stands inside the carriageway the riders use |
 
 Cost, t_qb: 318,130 / 283 -> 318,389 / 283. Not done: the lych gate, parish rooms, the copper beech, the Jubilee Oak.
+
+### 3 Union Mills (4,040-4,300 m)
+
+There is no Anglican church in the village (text: Wikipedia, Manx Notebook); "its church" is the Methodist church, and
+the skyline marker is the spired former chapel beside the Memorial Hall.
+
+| Fact | Source | Modelled |
+| --- | --- | --- |
+| Railway Inn, left, inside of the bend: two storeys, three bays, cream render on a dark plinth, slate gabled roof, dark stack on each gable, black fascia the full width between the floors with the name in cream capitals, open forecourt; open in 2026 | film 107.5-108.0 s; photo Commons (21 Apr 2009), CAMRA (2020-21; survey 24 Jan 2026) | cream, fascia band and name, dark stacks (it was white with a green sign) |
+| Methodist church (1930), right, behind the shop: grey-buff pebble-dash, red-brick quoins and surrounds, slate, two gabled ranges | film 111.0 s; photo Geograph 7602876 (15 Aug 2023) | pebble-dash and slate (it was dark stone); brick dressings not modelled |
+| Shop and post office, right: white roughcast, two storeys, slate, two stacks, red fascia, red kiosk and pillar box | film 111.4-111.8 s; photo Geograph 5736039, 5736042 (31 Mar 2018) | white shop with a plain red fascia |
+| Memorial Hall (1903), right, opposite the filling station: single storey, white roughcast, red clay tile hipped roof, black-and-white timbered porch gable, white stacks with red pots | film 112.6-112.9 s; photo Geograph 7602877 (15 Aug 2023) | so (which of two footprints is the hall: est) |
+| Former chapel next to it: dark rubble, lancets, short tower with a clock and a slim slated broach spire, monkey-puzzle beside | film 112.2-112.9 s; photo Geograph 5736113 (2018), 7602877 (2023) | stone church with a 10 m tower and 9 m spire (sizes est); identity (Congregational, 1863) unconfirmed |
+| Filling station, left: white canopy with a red stripe (2018 and the 2023 film) | photo Geograph 5736047; film 112.6 s | not touched here (street furniture; ours has a red canopy) |
+
+Cost, t_um 3.70-4.50 km: 267,295 / 225 -> 267,314 / 225. `station_ref` entries can now be told apart by `area_m2: [min, max]`.
