@@ -189,6 +189,7 @@ python pipeline/hoardings.py                  # partner boards into private/hoar
 python pipeline/textures.py lap               # 2 min. Add --photo on the PC after `textures.py fetch`
 python pipeline/cameras.py lap
 python pipeline/package_files.py lap          # loading screen, thumbnail, map, credits
+python tools/film_check.py build/lap --tag vNN   # film check (12 Dec): accuracy against the films into out/film_check/history.csv, and 30 named places beside the 2023 film for the review and for Chris to rate (rate.csv); ~25 min
 git checkout -- assets/hoardings              # the build rewrites these tracked files
 ```
 
