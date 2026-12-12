@@ -87,11 +87,11 @@ a row: no windows, no per-sector passes, no editing of stations in the two surve
   backwards, `merge` stops and names the anchors near it.
 - Two side files keep hand-placed rows where they are: `data/survey_additions.csv` and
   `data/paint_survey_additions.csv`.
-- `data/paint_survey_holds.csv` (film, video_s, hold_m): sectors 2 and 3 moved the roadside rows on 12 Dec but not
-  the paint rows read from the same film, so the paint there (14-16 km, 19-27 km, 31.5-33.2 km, 37-38.2 km, and the
-  last 60 m of the lap) stands up to 185 m from where the film has it. The holds keep it there, because road paint is
-  not changed without a reason in the findings. To move the paint with the film, delete the rows of that file for
-  the stretch and run `merge` (then check the give-way lines and centre lines of the stretch in a build).
+- `data/paint_survey_holds.csv` (film, video_s, station_m, hold_m, reason): metres by which paint rows are kept away
+  from where the film's timing puts them. Empty since 12 Dec: the holds for sectors 2 and 3 (paint rows up to 185 m
+  from the film's place, because those sectors moved only the roadside rows) were released, so the paint follows
+  the anchors (docs/windows-findings.md, "For the Python pipeline"). Add a row only for paint that is known to
+  stand apart from the film, with the reason.
 
 **To add an anchor**: find the film time at which the bike is alongside something the map places (a junction mouth
 of `build/lap/junctions.csv`, a mapped building, a bridge of `build/lap/landmarks.csv`), preferably with the other

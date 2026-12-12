@@ -1049,6 +1049,12 @@ All of these go into v16r (one build, morning of 12 Dec).
 
 ## For the Python pipeline
 
+12 Dec: road paint re-stationed with the film survey (reason: s2/s3 paint rows sat 72-185 m from the film's place;
+give-ways re-snapped). 414 paint rows moved more than 3 m (s1 69, s2 275, s3 66, s4 4; most 186 m, at Barregarrow):
+the s1 rows follow seven new map-checked anchors for the 2023 film between the Highlander and Greeba Bridge
+(8.7-10.3 km, up to 110 m). Check in the car: centre lines and give-ways at Glen Helen, Barregarrow, Kirk Michael
+(Station Road, Slieau Curn Park, Orrisdale), Sulby, and Greeba Castle.
+
 No generated file was edited by hand. Needed from the cloud build:
 
 1. **`.wet` Real Road presets** (`pipeline/rf2_files.py`): the game looks for `preset:Light.rrbin`

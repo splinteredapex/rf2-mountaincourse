@@ -52,8 +52,8 @@ cannot show it (a vehicle, glare, dust on the lens), never leave a gap. **Point*
 
 1. `merge`: rows are placed by the same alignment model as the roadside survey (`tools/film_survey.py merge`,
    docs/film-survey.md "Alignment": frame label, film time, station), and give-way rows snap to the junction mouths
-   of `build/lap/junctions.csv`. `data/paint_survey_holds.csv` lists the stretches whose paint was not moved when
-   the roadside rows were.
+   of `build/lap/junctions.csv`. `data/paint_survey_holds.csv` can keep a stretch of paint away from the film's
+   place (empty since 12 Dec: the paint follows the anchors).
 2. Compare with the current paint (`data/road_markings.csv`, `build/lap/road_paint_items.csv`):
    right, wrong kind, wrong place, missing, extra. Written to `docs/reviews/road-paint-review.md`.
 3. The survey becomes the paint source: `pipeline/markings.py` draws from it first, then the map, then rules,
