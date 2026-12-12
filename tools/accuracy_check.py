@@ -60,8 +60,8 @@ def built_class(prefix, mat):
         return "hedge"
     if prefix in ("Buildings", "BldBack", "Landmarks", "Landmark"):
         return "building"
-    if prefix == "RaceDay" and (mat.startswith(("barrier", "air_fence", "ad_", "af_ad", "board_")) or mat == "banner"):
-        return "barrier"
+    if prefix == "RaceDay" and (mat.startswith(("barrier", "air_fence", "ad_", "af_ad", "board_")) or mat in ("banner", "bld_wall")):
+        return "barrier"                # RaceDay_*_bld_wall: the red-and-white blocks and sheeted runs (vertex colour)
     if prefix == "Walls":
         if mat in ("bank", "grass_verge", "turf_bank"):
             return "bank"
@@ -78,7 +78,8 @@ def built_class(prefix, mat):
 def read_meshes(build):
     """Vertices of every edge-like object, as (x_east, y_north, class)."""
     pts, cls = [], []
-    for f in sorted(Path(build).glob("scenery_s*.obj")) + sorted(Path(build).glob("landmark*.obj")):
+    files = sorted(Path(build).glob("scenery_s*.obj")) or [Path(build) / "scenery.obj"]      # a section build has one file
+    for f in files + sorted(Path(build).glob("landmark*.obj")):
         cur = None
         with open(f, "r", errors="ignore") as fh:
             for line in fh:
@@ -155,6 +156,9 @@ def main():
                 for s in sides:
                     bld_rows.append((s0, s1, s, r["value"], r.get("film", ""), (r.get("notes") or "")[:60]))
 
+    lo_b, hi_b = float(st[0]) // BIN, float(st[-1]) // BIN        # a section build: only the stations it covers
+    film = {k: v for k, v in film.items() if lo_b <= k[0] <= hi_b}
+    bld_rows = [r for r in bld_rows if r[1] >= float(st[0]) and r[0] <= float(st[-1])]
     rows, score = [], defaultdict(lambda: defaultdict(int))
     for (b, s), (c, sb, fl, notes, conf, _q) in sorted(film.items()):
         got = builtmap.get((b, s), {})

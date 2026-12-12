@@ -45,8 +45,12 @@ def main():
     ap.add_argument("--per", type=int, default=3)
     ap.add_argument("--film", default="video_2023")
     a = ap.parse_args()
-    S, T = film_time(a.film)
-    place = np.genfromtxt(ROOT / f"work/{a.film}/survey/place.csv", delimiter=",", names=True)
+    if a.film == "none":
+        S = T = np.array([-1.0])
+        place = None
+    else:
+        S, T = film_time(a.film)
+        place = np.genfromtxt(ROOT / f"work/{a.film}/survey/place.csv", delimiter=",", names=True)
     sts = [int(float(x)) for x in open(a.stations).read().split()]
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -54,7 +58,7 @@ def main():
     cells = []
     for st in sts:
         row = []
-        if 0 <= st <= S[-1]:
+        if place is not None and 0 <= st <= S[-1]:
             t = float(np.interp(st, S, T))
             lab = int(place["station_m"][np.argmin(np.abs(place["t_s"] - t))])
             f = ROOT / f"work/{a.film}/survey/frames/s_{lab:05d}.jpg"

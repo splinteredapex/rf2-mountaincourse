@@ -810,7 +810,9 @@ class Dressing:
                 taken.update((sd, c10) for c10 in cells)            # a row with no model still claims its cells
                 if kind is None or not cells:
                     continue
-                on = (st0 >= a) & (st0 <= b) & np.isin(cell, cells) & ~sc.pit_rows
+                on = (st0 >= a) & (st0 <= b) & np.isin(cell, cells)
+                if col == getattr(sc, "pit_side", 0):
+                    on &= ~sc.pit_rows                  # the pit strip's own side only (the far side has its boards)
                 if not re.search(r"across|mouth|junction", notes, re.I):
                     on &= ~self.block[:, col]
                 h, depth = dims[kind]
