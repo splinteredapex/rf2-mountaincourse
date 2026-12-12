@@ -1,6 +1,19 @@
 # Handoff between the cloud build and the Windows test
 
-## 12 Dec night: read this first
+## 12 Dec late night: read this first
+
+**Build**: **v16u** installed in ModDev 12 Dec, about 23:15 (v16s and v16t not driven). Since v16t: road wear layer by
+road type (plain in the country and on the Mountain; patched only in villages, Glencrutchery Road and data-patched runs,
+12.8 km; Chris approved); Kirk Michael house fronts matched to the films by hand (`data/building_fronts.csv`); edges
+follow the bend eases (Kate's bank, Kerrowmoar hedge); fresh-tarmac joints; Ramsey barrier set-backs. Kerrowmoar chapel
+house checked: at the kerb in both films, so the ease stays partial. AI pace left as it is (Chris). What to check:
+`build/lap/CHANGES.md` (= `out/logs/CHANGES_v16u.md`), plus the v16t and v16s lists. Backup `out/backup/build_lap_v16u`.
+Film check: edges 96.6 % (Mountain 98.2 %), buildings 89.5 %, runs 22. Budget: 1.16 M triangles, 1,158 objects.
+Review: `docs/reviews/review-v16u.md` (Opus, running).
+Waiting on Chris's drive: junction corner radii, fresh tarmac lap-wide, rubber shapes (start straight, Ballaugh),
+bumps, whether the wear overlay shows in game, load time and frame rate (last measured v12).
+
+## 12 Dec night (superseded)
 
 **Build**: **v16t** installed in ModDev 12 Dec, about 18:30 (v16s not driven; Chris: "assume v16s changes are good and push
 on"). Since v16s: barriers in the colours the films show; road age cut to the films (seals and patches in villages and
@@ -320,7 +333,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 
 ---
 
-Last updated: 12 Dec 2026, 18:30 (Windows: v16t installed, review running)
+Last updated: 12 Dec 2026, 23:15 (Windows: v16u installed, review running)
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## History: for the cloud build (v12)
