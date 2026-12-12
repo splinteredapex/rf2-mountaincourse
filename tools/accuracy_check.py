@@ -76,7 +76,8 @@ def built_class(prefix, mat):
 def read_meshes(build):
     """Vertices of every edge-like object, as (x_east, y_north, class)."""
     pts, cls = [], []
-    for f in sorted(Path(build).glob("scenery_s*.obj")) + sorted(Path(build).glob("landmark*.obj")):
+    files = sorted(Path(build).glob("scenery_s*.obj")) or [Path(build) / "scenery.obj"]     # a section build has one file
+    for f in files + sorted(Path(build).glob("landmark*.obj")):
         cur = None
         with open(f, "r", errors="ignore") as fh:
             for line in fh:
@@ -96,6 +97,8 @@ def main():
     ap.add_argument("build")
     ap.add_argument("--out", default=None)
     ap.add_argument("--survey", default=str(ROOT / "data/roadside_survey.csv"))
+    ap.add_argument("--building-tol", type=float, default=0.0,
+                    help="metres a film building may be off along the road (film rows are placed to 20-60 m); 0 = strict")
     a = ap.parse_args()
     build = Path(a.build)
     out = Path(a.out) if a.out else build / "accuracy"
@@ -107,6 +110,7 @@ def main():
     left = np.c_[-t[:, 1], t[:, 0]]
     tree = cKDTree(xy)
     lap = float(st[-1])
+    lo_st = float(st[0])              # a section build starts part-way round the lap: only its own stations are judged
 
     pts, cls = read_meshes(build)
     print(f"{len(pts):,} edge vertices read", file=sys.stderr)
@@ -126,6 +130,12 @@ def main():
         bldbins[s].add(b)
 
     film = {}                                         # (bin, side) -> (class, setback max, film, notes)
+    # which film row speaks for a cell: the generator's own order (scenery._survey_edges), so the build is judged
+    # against the reading it was asked to draw, not whichever row comes last in the file (12 Dec: a low-confidence
+    # 2025 row could overrule a high-confidence 2023 one here but not in the build)
+    RANK = {("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3,
+            ("video_harrison", "med"): 2, ("video_2023", "low"): 1}
+    rank_of = {}
     bld_rows = []
     with open(a.survey, newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
@@ -139,10 +149,14 @@ def main():
                 if not c:
                     continue
                 sb = SETBACK_MAX.get((r.get("setback") or "").strip(), 6.0)
+                q = RANK.get((r.get("film", ""), r.get("confidence", "")), 0)
                 for s in sides:
-                    for b in range(int(max(s0, 0) // BIN), int(min(s1, lap) // BIN) + 1):
+                    for b in range(int(max(s0, lo_st) // BIN), int(min(s1, lap) // BIN) + 1):
+                        if (b, s) in film and q < rank_of[(b, s)]:
+                            continue
+                        rank_of[(b, s)] = q
                         film[(b, s)] = (c, sb, r.get("film", ""), (r.get("notes") or "")[:60], r.get("confidence", ""))
-            elif r["kind"] == "building":
+            elif r["kind"] == "building" and s1 >= lo_st and s0 <= lap:
                 for s in sides:
                     bld_rows.append((s0, s1, s, r["value"], r.get("film", ""), (r.get("notes") or "")[:60]))
 
@@ -173,7 +187,7 @@ def main():
     bscore = defaultdict(lambda: defaultdict(int))
     brows = []
     for s0, s1, s, val, fl, notes in bld_rows:
-        bins = range(int(s0 // BIN), int(s1 // BIN) + 1)
+        bins = range(int((s0 - a.building_tol) // BIN), int((s1 + a.building_tol) // BIN) + 1)
         hit = any(b in bldbins[s] for b in bins)
         sec = next((n for lo, hi, n in SECTORS if lo <= s0 < hi), SECTORS[0][2])
         bscore[sec]["agree" if hit else "missing"] += 1

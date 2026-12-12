@@ -120,6 +120,8 @@ def main():
     ap.add_argument("--side", type=float, default=0.0)
     ap.add_argument("--height", type=float, default=1.15)
     ap.add_argument("--parts", default="", help="only these OBJ parts, e.g. 1,13 (default: all; slow)")
+    ap.add_argument("--grain-linear", action="store_true",
+                    help="read grain maps as numbers, not sRGB colour (see render_offline_blender.py); default off = as v16r's renders")
     a = ap.parse_args()
     build = Path(a.build)
     p, q = camera(build, a.station, a.ahead, a.side)
@@ -129,7 +131,8 @@ def main():
     man = json.load(open(build / "textures/materials.json", encoding="utf-8"))["materials"]
     spec = {"textures": str((build / "textures").resolve()), "materials": {m: man.get(m) for m in mats},
             "cam": [0.0, 0.0, a.height], "look": [q[0] - p[0], q[1] - p[1], q[2] - p[2] + a.height * 0.6],
-            "obj": str((tmp / "cut.obj").resolve()), "out": str(Path(a.out).resolve())}
+            "obj": str((tmp / "cut.obj").resolve()), "out": str(Path(a.out).resolve()),
+            "grain_linear": bool(a.grain_linear)}
     (tmp / "spec.json").write_text(json.dumps(spec))
     r = subprocess.run([str(BLENDER), "--background", "--factory-startup", "--python",
                         str(ROOT / "tools/render_offline_blender.py"), "--", str(tmp / "spec.json")])

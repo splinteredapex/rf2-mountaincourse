@@ -73,6 +73,12 @@ def build(mat, e):
     if e.get("kind") == "two_stage":
         det, _ = sampled("sBase1", "UV_B")
         if det is not None:
+            if spec.get("grain_linear"):
+                # --grain-linear: the grain map as a plain number (127 -> 0.5, x 2 = 1), which is how pipeline/textures.py
+                # sizes the base map since v16r (base = colour / (detail_mean x two_stage_gain)). Without it Blender
+                # decodes the grain as sRGB (127 -> 0.21), so every two-stage surface but the road renders at 0.42 of
+                # its colour in linear light: v16r's banks, grass, walls and houses came out dark here (12 Dec)
+                det.node.image.colorspace_settings.name = "Non-Color"
             m2 = nt.nodes.new("ShaderNodeMixRGB")
             m2.blend_type = "MULTIPLY"
             m2.inputs[0].default_value = 1.0
