@@ -451,6 +451,13 @@ def main(section="lap", config=None):
     lay_dir = out / "rf2" / venue / layout
     lay_dir.mkdir(parents=True, exist_ok=True)
     lighting = FIXED_LIGHTING if track.get("scene_lighting", "game") == "fixed" else ""
+    # A fog line of our own with the game's lighting (config/track.yaml scene_fog; docs/far-view.md): a test of whether
+    # the game still honours the scene's fog keys. Off by default: stock scenes write none.
+    fog = track.get("scene_fog") or {}
+    if fog.get("enabled") and not lighting:
+        lighting = ("FogMode=%s FogIn=(%.2f) FogOut=(%.2f) FogDensity=(%.6f) FogColor=(%d, %d, %d)\n\n" % (
+            fog.get("mode", "EXP"), float(fog.get("in_m", 50.0)), float(fog.get("out_m", 13000.0)),
+            float(fog.get("density", 0.00014)), *[int(v) for v in fog.get("colour", [196, 213, 237])]))
     lines = [SCN_HEADER.format(title=cfg["course"]["name"], venue=venue, layout=layout, lighting=lighting,
                                cx=float(first["x_east"]), cy=float(first["z_up"]) + probe_up, cz=float(first["y_north"]))]
     perf = track.get("performance") or {}

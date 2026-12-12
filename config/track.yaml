@@ -395,6 +395,13 @@ gdb_extra: {SafetyCarAvailable: 0}   # no safety car or full-course yellow (60 k
 # our own in the .scn). fixed: our own white sun, ambient 100 and fog on top (up to v14; Run 14: overexposed,
 # yellow-green scene, "green tarmac"). pipeline/rf2_files.py
 scene_lighting: game
+# Distance haze from the scene file (docs/far-view.md). The 2023 onboard on a clear day: land loses half its colour by
+# 3 km and is blue-grey by 8 km; the fit is mix = 1 - exp(-distance / 7 km), horizon colour 196, 213, 237. That haze is
+# baked into the far land's colours (config/course.yaml horizon.far_land) by distance from the course, so this stays
+# off. To test whether the game honours scene fog with its own lighting (unknown: Run 14 had fog only together with
+# the fixed sun), set enabled: true, run rf2_files.py, and look from Windy Corner; then lower horizon.far_land
+# haze_strength so the two do not add up. The game's own sky haze is `sky` above (HazeBaseScale 1.2; Loch Drummond 0.8).
+scene_fog: {enabled: false, mode: EXP, in_m: 50, out_m: 13000, density: 0.00014, colour: [196, 213, 237]}
 # Global irradiance probe and static reflection mapper (pipeline/rf2_files.py): an open stretch of the course, not
 # the built-up start (review-v16a 8). Bishopscourt: open fields and hedges, between town, wood and moor (estimated choice)
 probe: {station_m: 25800, above_m: 2.0}

@@ -12,6 +12,11 @@ tex = spec["textures"]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.wm.obj_import(filepath=spec["obj"], forward_axis="Y", up_axis="Z", import_vertex_groups=False)
 
+if spec.get("smooth"):          # tools/far_view.py: the island's 150 m cells are smooth-shaded in the game, not faceted
+    for ob in bpy.data.objects:
+        if ob.type == "MESH":
+            ob.data.polygons.foreach_set("use_smooth", [True] * len(ob.data.polygons))
+
 images = {}
 
 
@@ -124,8 +129,9 @@ sun.rotation_euler = (math.radians(62), 0, math.radians(215 - 180))
 bpy.context.scene.collection.objects.link(sun)
 
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
-cam.data.lens = 20
-cam.data.clip_end = 3000
+cam.data.lens = spec.get("lens", 20)
+cam.data.clip_end = spec.get("clip_end", 3000)
+cam.data.clip_start = 1.0 if spec.get("clip_end", 3000) > 3000 else 0.1        # tools/far_view.py: the far view needs 60 km
 cam.location = Vector(spec["cam"])
 d = Vector(spec["look"]) - Vector(spec["cam"])
 cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
@@ -135,7 +141,7 @@ sc.camera = cam
 sc.render.engine = "BLENDER_EEVEE_NEXT"
 sc.eevee.taa_render_samples = 32
 sc.eevee.use_shadows = True
-sc.render.resolution_x, sc.render.resolution_y = 2400, 1000
+sc.render.resolution_x, sc.render.resolution_y = spec.get("size", [2400, 1000])
 sc.view_settings.view_transform = "AgX"
 sc.render.filepath = spec["out"]
 bpy.ops.render.render(write_still=True)

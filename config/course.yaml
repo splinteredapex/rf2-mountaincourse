@@ -179,6 +179,17 @@ horizon:                       # the middle and far distance (pipeline/horizon.p
   far_copses: true             # clumps of trees too wide for a hedge, too thin for a wood (5 m and taller), in the FarHedges objects
   copse_max_m: 20
   far_treeline_max_m: 12       # a tree line is drawn at its own height up to this (was 7)
+  # v16s, the far view (docs/far-view.md; pipeline/farland.py lists every knob and its default).
+  soft_treeline: true          # far woods and hedge lines: crown strips on every edge and across the canopy, sloped flanks (false: the v16r blocks)
+  canopy_rgb: [60, 80, 46]     # far foliage near the road; it pales towards far_land.haze_rgb with distance
+  far_land:
+    enabled: true              # one colour map per 4.2 km tile: field parcels (mapped) in their Sentinel-2 colours, bank and hedge lines, woods, roofs, roads
+    px_near: 2048              # map size for tiles within near_m of the course (2 m a texel); 1024 beyond, 512 past far_m. 31 + 16 + 8 tiles, about 190 MB
+    haze_rgb: [138, 156, 174]  # the horizon colour at our ground level (2023 film: 180, 202, 226 against grass at 117; ours 88). ESTIMATED
+    haze_length_m: 7000        # mix = 1 - exp(-(distance from the course - haze_from_m) / this): the film's land is half-way to the horizon colour by 5 km
+    haze_from_m: 1200
+    haze_strength: 1.0         # lower it if the game's own haze (track.yaml sky, scene_fog) turns out to add to this
+    sea_rgb: [64, 100, 132]    # 2023 film: 113, 168, 217 at the Verandah, darker and bluer than the sky above it; scaled to our ground level. ESTIMATED
   far_buildings_m: 2500        # mapped buildings beyond the roadside ones, as plain pitched-roof houses, out to here
   building_tile_m: 1000
 
