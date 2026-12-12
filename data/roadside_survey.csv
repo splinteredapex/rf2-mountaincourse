@@ -3887,6 +3887,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 29905,30106,R,edge,hedge_bank,high,0,tall hedge on stone-faced bank; ivy; drain at base near 29900,high,video_2023,609.4,613.2
 30006,30160,R,edge,hedge,high,1,dark hedge and trees,med,video_harrison,499.8,502.1
 30019,30098,L,edge,sod_bank,mid,1,grass bank,med,video_harrison,500.0,501.2
+30040,30340,L,trees,none,,,open fields behind a low hedge and grass verge; no trees near the road,high,video_2023,612.0,617.3
 30098,30139,L,edge,sod_bank,mid,1,grass bank,med,video_harrison,501.2,501.8
 30106,30150,R,edge,hedge,mid,3-5,grass verge then hedge; shed beyond,med,video_2023,613.2,614.0
 30128,30202,L,edge,hedge,high,3-5,grass verge then tall hedge and trees,med,video_2023,613.6,614.9
@@ -4529,6 +4530,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 35022,35041,L,edge,hedge_bank,low,1,low hedge bank,med,video_2023,708.0,708.6
 35022,35022,L,furniture,telegraph_pole,,,pole,med,video_2023,708.0,708.0
 35026,35038,R,edge,unclear,,,wide tarmac opening,low,video_2023,708.1,708.5
+35030,35190,R,trees,none,,,low hedge and gorse verge with open pasture up the hill; trees only along the far field hedge,high,video_2023,708.3,713.1
 35037,35094,L,edge,hedge_bank,mid,1,bank with bare/green trees,low,video_harrison,579.1,580.6
 35037,35094,R,edge,sod_bank,high,0,"bank with gorse and shrubs, climbing road",med,video_harrison,579.1,580.6
 35037,35037,R,opening,field_gate,,,"wooden gate in bank, field behind",med,video_harrison,579.1,579.1

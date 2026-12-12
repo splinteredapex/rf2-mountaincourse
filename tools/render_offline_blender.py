@@ -73,6 +73,7 @@ def build(mat, e):
     if e.get("kind") == "two_stage":
         det, _ = sampled("sBase1", "UV_B")
         if det is not None:
+            det.node.image.colorspace_settings.name = "Non-Color"
             m2 = nt.nodes.new("ShaderNodeMixRGB")
             m2.blend_type = "MULTIPLY"
             m2.inputs[0].default_value = 1.0
