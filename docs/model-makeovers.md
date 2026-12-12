@@ -165,3 +165,172 @@ tree's.
 Not done: the stand's rear (stairs, lift towers); the canted corner of Ballacraine; pit lane lane lines, STOP box and
 60 km/h sign; cemetery railings; a 2024-2026 photograph of Ballacraine (none found); the boards and blue
 sheeting along Ballacraine's side wall after 12,300 m (the wall is too close to the road edge for the board model).
+
+## Named landmarks from photographs, place by place (12 Dec 2026, improvement item 3)
+
+Chris approved "photo research for every named landmark, then model". Method as for Ballacraine and the Grandstand:
+dated photographs and published pages online for shape, size and colour (nothing copied or traced, no logo or brand
+lettering drawn), checked against the 2023 onboard (`work/video_2023`, 2560 x 1440, times in seconds) and the map
+footprints, then `config/landmarks.yaml` and `pipeline/landmark_models.py`. Marks: **photo** = seen in a dated photograph
+online, **film** = seen in an onboard frame, **map**, **text** = read on a page, **est** = estimated. Geograph numbers are
+photo ids (`geograph.org.uk/photo/<id>`, most also on Wikimedia Commons, CC BY-SA); CAMRA = the pub's page on
+camra.org.uk. All viewed 12 Dec 2026. Test sections were built before and after (scenery faces / objects).
+
+### 1 Quarterbridge (1,900-2,030 m)
+
+| Fact | Source | Modelled |
+| --- | --- | --- |
+| Riders coming down Quarterbridge Road face the pub's east end: a blank buff wall two storeys high under the hipped end of a slate roof, "OKELL'S / FINE ALES" in dark letters, a rendered stack behind, a fenced terrace with spectators at its foot | film 55.4-56.3 s | east wall without windows (`blank_bearing_deg`), hipped roof, second row of lettering only (no brewery name) |
+| Long north front on the junction: flat-roofed bar front with a dark canopy and a wide window, three first-floor sashes, "THE QUARTERBRIDGE" in black capitals | photo Geograph 5734331 (31 Mar 2018), CAMRA (29 Jun 2020) | `bar_front`, `front_bearing_deg: 340`, name |
+| Two-storey canted bay at the west end of that front, taller than the eaves, own hipped slate roof, a sash on every face (round-headed above) | photo 2011, 2018, 2020; map (the footprint's north-west corner is canted) | `turret` moved from the east end to the footprint's bay; square-headed sashes |
+| Cream-yellow render with navy plinth, band, sills and gutters since about 2016 (pink-cream with red in 2010-11) | photo Geograph 1883807 (2010), 2389987 (2011), 5734331 (2018); text CAMRA | cream, blue trim |
+| Closed 30 Jun 2020, "future uncertain"; nothing dated after June 2020 found, the June 2023 film shows it still cream | text CAMRA (3 Jul 2023); film | |
+| No bridge over the road at the junction | film 56.1-57.9 s | the map's "footway on a bridge" (the footway of the Quarter Bridge itself) built a lattice footbridge across the course at 1,965 m: removed (`no_footbridge_at`) |
+| White flat-roofed 1930s cafe building hard on the left before the junction, two stepped tiers, outside stair | film 53.2 s; photo Geograph 7602770 (15 Aug 2023), 8183816 (5 Oct 2023); text Wikipedia | white, flat roof, two storeys (tiers and stair not modelled) |
+| White single-storey lodge, hipped slate roof, one central stack, on the left after the turn | film 59.1-60.1 s; photo Geograph 3408164 (4 Apr 2013) | so |
+| Rubble wall under trees on the right of Quarterbridge Road; stone walls about 1.2 m both sides of Peel Road | photo Geograph 7602770, 5742804 | film survey rows (unchanged) |
+
+Cost, t_qb 1.75-3.00 km: 318,344 / 283 -> 318,130 / 283. Not done: the cafe's tiers and stair; the pub's terrace fence;
+round heads on the bay's upper windows.
+
+### 2 Braddan (2,620-2,800 m)
+
+| Fact | Source | Modelled |
+| --- | --- | --- |
+| New Kirk Braddan (J. L. Pearson, consecrated 1876): the polygonal apse is the end towards the road and the tower stands against the chancel beside it, on the side riders approach from; nave and lean-to aisles run away from the road | film 81.3-82.5 s; photo Geograph 2539787 (1 Aug 2011), 7638761 (24 Oct 2023); text Archiseek; map (long axis 48 deg) | `apse_bearing_deg`, tower `beside_apse` (it stood at the far end, with a plain gable to the road) |
+| Tower square, four stages, paired louvred belfry lancets, flat top with a plain parapet: the timber spire blew down in 1884 and 1886 | photo; film; text Manx Notebook, Archiseek | `cap_m: 0` (it had a pyramid cap); 24 m (est) |
+| Dark grey-brown rubble, pale dressings, steep slate roofs, lancets, buttressed apse | photo; film | as before |
+| Banked churchyard with benches and spectators, copper beech between church and road, stone wall 1.2-1.5 m | film 81.0-82.8 s; photo Geograph 6197377 (30 Jun 2019) | churchyard kept open (as before); beech not planted |
+| Old Kirk Braddan (1773), 66 m to the left behind trees: grey rubble, never whitewashed, slim west tower with an open bell stage and pinnacles | photo Geograph 7638812, 7638813 (24 Oct 2023); text Manx Notebook; map | stone (was white), west tower 13 m (est); pinnacles not modelled |
+| Braddan Bridge House (Joey Dunlop Foundation) straight ahead on the outside of the left-hander: red brick, two storeys, slate, two front gables, balcony | film 76.2-76.9 s; photo Geograph 7602773 (15 Aug 2023) | red-brick front with windows facing the approach, two dormers for the gables (it was a blank brick box) |
+| Bridge: low two-arch stone bridge; from the road rubble parapets about 1 m, white railings on the left of the approach | photo Geograph 7638802 (2023), 4428592 (2015); film 77.5-79.0 s | map bridge and film survey rows (unchanged) |
+| Jubilee Oak on the mini-roundabout island at the left-hander (roundabout built round it from 2007) | photo Geograph 5742825 (14 Apr 2018); text Wikipedia, Manx Radio (6 Feb 2024) | not modelled: it stands inside the carriageway the riders use |
+
+Cost, t_qb: 318,130 / 283 -> 318,389 / 283. Not done: the lych gate, parish rooms, the copper beech, the Jubilee Oak.
+
+### 3 Union Mills (4,040-4,300 m)
+
+There is no Anglican church in the village (text: Wikipedia, Manx Notebook); "its church" is the Methodist church, and
+the skyline marker is the spired former chapel beside the Memorial Hall.
+
+| Fact | Source | Modelled |
+| --- | --- | --- |
+| Railway Inn, left, inside of the bend: two storeys, three bays, cream render on a dark plinth, slate gabled roof, dark stack on each gable, black fascia the full width between the floors with the name in cream capitals, open forecourt; open in 2026 | film 107.5-108.0 s; photo Commons (21 Apr 2009), CAMRA (2020-21; survey 24 Jan 2026) | cream, fascia band and name, dark stacks (it was white with a green sign) |
+| Methodist church (1930), right, behind the shop: grey-buff pebble-dash, red-brick quoins and surrounds, slate, two gabled ranges | film 111.0 s; photo Geograph 7602876 (15 Aug 2023) | pebble-dash and slate (it was dark stone); brick dressings not modelled |
+| Shop and post office, right: white roughcast, two storeys, slate, two stacks, red fascia, red kiosk and pillar box | film 111.4-111.8 s; photo Geograph 5736039, 5736042 (31 Mar 2018) | white shop with a plain red fascia |
+| Memorial Hall (1903), right, opposite the filling station: single storey, white roughcast, red clay tile hipped roof, black-and-white timbered porch gable, white stacks with red pots | film 112.6-112.9 s; photo Geograph 7602877 (15 Aug 2023) | so (which of two footprints is the hall: est) |
+| Former chapel next to it: dark rubble, lancets, short tower with a clock and a slim slated broach spire, monkey-puzzle beside | film 112.2-112.9 s; photo Geograph 5736113 (2018), 7602877 (2023) | stone church with a 10 m tower and 9 m spire (sizes est); identity (Congregational, 1863) unconfirmed |
+| Filling station, left: white canopy with a red stripe (2018 and the 2023 film) | photo Geograph 5736047; film 112.6 s | not touched here (street furniture; ours has a red canopy) |
+
+Cost, t_um 3.70-4.50 km: 267,295 / 225 -> 267,314 / 225. `station_ref` entries can now be told apart by `area_m2: [min, max]`.
+
+### 4 Crosby (6,780 m and 7,600-7,720 m)
+
+No church stands on the A1 in Crosby village: Crosby Methodist (1833) is on Old Church Road south of the crossroads
+(text: Manx Notebook, planning 2011), and old St Runius further south. The church riders pass is the new Marown parish
+church on the A1 between Glen Vine and Crosby.
+
+| Fact | Source | Modelled |
+| --- | --- | --- |
+| Marown parish church (1859), LEFT, at the road edge: brown rubble, steep slate roofs, a lower chancel with three lancets reached first, the nave, a stone bellcote with one opening on the far gable, porch near the far end, headstones; no tower or spire | film 152.6-153.1 s; photo Geograph 4619270 (10 Aug 2015); text Wikipedia | stone, steep roof, `bellcote` on the far gable; the 16 m tower and 12 m spire it had are gone |
+| The Crosby, right, 14 m back behind a lawn: white render (unchanged 2020-2023), two storeys and attic, two gabled bays to the road with black timbering and bargeboards, gabled porch with THE CROSBY in black, steep dark slate, three stacks | film 166.0-166.4 s; photo CAMRA (23 Jun 2020), Geograph 7602970 (15 Aug 2023), 7455407 (6 Apr 2023) | `front_gables` (two timbered gables), porch, name, white stacks; one low hipped roof (est) |
+| Beer garden with picnic tables, grey timber palisade fence about 1.2 m with banners, tall post sign with a cream board | film; photo | existing entries (fence, sign, garden kept open) |
+| Pair of cream semi-detached villas with gabled bays before the pub, right | film 165.6 s; photo Geograph 7455407 | village houses (the other stream) |
+| Halfway House (former Waggon & Horses), closed about 1995, now a house | text CAMRA (10 Jan 2019) | unchanged (salmon render from Chris's photo set) |
+
+Cost, t_cr 6.50-8.50 km: 360,091 / 362 -> 360,161 / 362. New: `style.bellcote`, inn `front_gables`.
+
+### 5 Kirk Michael (22,980-23,330 m)
+
+| Fact | Source | Modelled |
+| --- | --- | --- |
+| Old Courthouse (1835, registered), right, hard on the pavement before the Mitre: grey rubble, battlemented parapets hiding the roofs; from the south a small single-storey cell block, the hall of two-storey height with three tall pointed windows (closed in grey in 2023), a lower castellated wing with two smaller pointed windows and a plank door facing the Mitre forecourt | film 480.4-481.0 s; photo iomtoday (9 Oct 2019, agent's photograph of about 2016-19); text iomtoday (19 Feb 2017) | new `castellated` model: three parts 3.6 / 6.8 / 4.4 m (est), merlons, pointed windows (it was a windowless box) |
+| The Mitre, right, behind an open forecourt: long two-storey range of about seven bays, smooth render (pale grey-green 2015, pale warm grey with a darker plinth 2020, near white in the 2023 film), slate, white two-over-two sashes, flat-roofed porches with a navy door, three white stacks, THE MITRE in black letters between the floors, post sign; "Mitre Hotel 1789" | film 481.3-481.7 s; photo Geograph 4614608 (5 Aug 2015), Waymarking (12 Jun 2020), CAMRA (29 Jun 2020) | seven bays, grey plinth, porch, navy door, name; white (est, as the film) |
+| Beer garden at the north end above a rubble wall about 1.3 m, people on benches | film 482.1 s; photo CAMRA | not modelled |
+| Village hall, right: pebbledash, steep red tile roof, green bargeboards, big round-arched gable window, lower red-tiled porch range, gate piers with green railings | film 483.8 s; photo Geograph 5076613 (8 Aug 2016) | new `chapel` model (which footprint and which wall is the front: est) |
+| Ebenezer chapel (1868), right: dark rubble gable front to the road, three tall round-headed windows and one each side, yellow-brick arches, slate roof, rendered sides, green railings | film 484.0-484.2 s; photo Geograph 4614644 (6 Aug 2015); text Manx Notebook | `chapel` model, gable front to 295 deg (it was a cream box) |
+| Former bank, left, opposite: dark stone, two storeys, five bays, round-arched ground-floor windows, parapet, steps | film 484.0 s; photo Geograph 3781274 (11 Dec 2013) | stone block with parapet and five bays |
+| St Michael and All Angels (1835), left at the north end, 30-50 m back: brown-buff render, slate, cruciform, east turrets, west tower of three stages with battlements and four pinnacles, lych gate on the road edge | film 485.6-486.2 s (tower above the roofs); photo Geograph 4614699 (2015), 7551356 (16 May 2023), Commons (20 Feb 2024) | buff render, west tower 17 m with pinnacles (it was dark stone, tower at the far end); lych gate not modelled |
+
+Cost, t_km 22.70-23.50 km: 185,852 / 184 -> 185,997 / 185. New models: `chapel`, `castellated`.
+
+### 6 Ballaugh Bridge
+
+| Fact | Source | Modelled |
+| --- | --- | --- |
+| Hump bridge of about 1739, reprofiled 1953-54; white tubular railings on low white walls both sides | film 564.0-564.6 s; photo Geograph 4615413 (6 Aug 2015), 6286465 (27 Sep 2019); text Wikipedia "Ballaugh Bridge" | already so (railings on low walls); unchanged |
+| The Raven, RIGHT just after the bridge: buff-cream roughcast with a black plinth (unchanged 2015-2021), two storeys, five bays, low slate roof behind a panelled parapet with ball finials, white two-over-two sashes, flat porch with a black door, a rendered stack on each gable; THE RAVEN in black letters right of the porch and THE / RAVEN on the blank west gable that faces riders as they land | film 564.6-566.4 s; photo Geograph 4615419 (6 Aug 2015), 6279988 (27 Sep 2019), CAMRA (19 Jan 2021) | cream, black plinth, parapet, five bays, both names, west gable blank (it was grey pebbledash with a generic pub sign and no name). Porch, finials and the brewery name not modelled; heights est |
+| Tiny building at the Raven's east end on the road edge | map (8 m2) | 2.6 m high (it stood two storeys, a tower 2 m wide); height est |
+| Three-storey Victorian villa opposite, left: pale green and cream, bay windows; a long white two-storey terrace with porches after it | film 564.6-565.2 s; photo Geograph 6286504 (27 Sep 2019) | three storeys, pale green (which footprints: est); bays not modelled. The terrace is not on the map: for the house survey |
+
+Cost, t_ba 27.25-27.85 km: 220,859 / 197 -> 220,661 / 197.
+
+### 7 Quarry Bends, Sulby Bridge, Sulby Glen Hotel and 8 Ginger Hall
+
+| Fact | Source | Modelled |
+| --- | --- | --- |
+| Sulby Glen Hotel (1806), LEFT before the crossroads, hard on the road: three storeys, cream to pale yellow stucco with dark brown bands and surrounds, two canted bay towers with gabled tops on the east block, portico with four white columns, timber veranda, SULBY GLEN HOTEL on the fascia, tarmac apron 4-5 m, four rendered stacks | film about 626 s; photo Geograph 4876983 (23 Mar 2016), Rightmove 171782375, iomtoday (5 Feb 2026), CAMRA | three storeys, cream, brown plinth and band, two projecting bays at the far end, porch, name, four stacks (it was a two-storey white box with a green band). Bays square not canted, veranda not modelled, heights est |
+| Sulby Bridge: steel two-rail fence about 60 m on the outside of the bend, stone terrace on the approach right, stone wall and hedge left | photo Geograph 5770733, 5776094, 5776103 (2018), 8399409 (2025) | checked only: edges belong to the film survey, houses to the house survey |
+| Quarry Bends | photo Geograph 8397076, 8397079 (7 Oct 2025) | checked only; entries of v16r stand |
+| Ginger Hall Hotel, right on the outside of the left-hander: TWO tall storeys (the config had three), white stucco with gloss-black plinth, bands and hoods (pink before 2015), canted corner, hipped slate roof, one very tall white stack, the name in blackletter; a white lean-to first, a two-storey stone wing set back | film 656.6-657.4 s; photo CAMRA, gef.im (29 Nov 2023), Commons (15 Feb 2015), Geograph 475568, 1888683 | two storeys of 3.3 m, taller stack, generic pub fascia and hanging sign removed. Canted corner, blackletter and the white lean-to not modelled |
+
+Cost, t_su 29.40-32.70 km: 529,120 / 610 -> 529,359 / 611.
+
+### 9 Parliament Square, Ramsey
+
+| Fact | Source | Modelled |
+| --- | --- | --- |
+| The Central, left on the way in: TWO storeys of five bays (the config had three), grey-beige with cream dressings, parapet, four stacks, black fascia boards with gold letters; the grey gable towards Lezayre Road carries the name | film 774.8 s; photo Commons (6 Jun 2016), iomtoday (7 Sep 2023), CAMRA | two storeys, five bays, grey with cream trim, parapet, four stacks, names kept; generic pub sign removed. Grey is our roughcast look (est) |
+| The Swan, right on the inside: cream render, two storeys, dark concrete tile roof, canted bay on the east gable, name on a cream board, low wall round the corner | film 775.6 s; photo CAMRA, Geograph 7643183 (25 Oct 2023), 4618670 | dark tile roof, generic pub sign removed; bay not modelled |
+| Town Hall and Library (2002), across the square: two storeys and an attic in a grey slate mansard with about twelve dormers, curved front of ten bays, banded buff ground floor, cream first floor, dark blue frames, taller centrepiece | film 775.6 s; photo Commons (2 May 2023); text Wikipedia | two storeys under a steep roof with ten dormers (it stood three storeys); cream floor, curve, centrepiece not modelled |
+| "Showroom" south of the Swan: the garage closed in October 2017; since April 2020 a filling station forecourt with a flat white canopy and red band, brick shop behind. No photograph of a glazed showroom after 2017 was found | film 778.8 s; text iomtoday (16 Apr 2020) | old 653 m2 footprint drawn as a low flat white block with a red band; shop behind in brick; two small ranges behind the Swan no longer drawn as pubs. An open canopy with pumps is not modelled here |
+| Filling station beside the Central, left before the square: flat canopy, red fascia with a white panel, white kiosk | film 774 s | already there from the film survey; unchanged |
+| Freemasons Hall: brown-grey pebbledash, blue lettering; three-armed lamp standard, dark blue, about 5.2 m | film 774.0 s; text Waymarking | unchanged |
+
+Cost, t_ra 37.85-39.60 km: 391,535 / 390 -> 390,910 / 390.
+
+### 10 May Hill, Ramsey Hairpin, Waterworks, Gooseneck
+
+| Fact | Source | Modelled |
+| --- | --- | --- |
+| May Hill: hedges, a stone retaining wall with a timber fence above; houses each side | photo Commons (5 Jun 2015), Geograph 5770798 | checked only: houses and edges come from the film survey |
+| Ramsey Hairpin: no house at the hairpin itself, wooded both sides; bungalows on the right on the approach | photo Geograph 469730, 5770812; film 806.5 s | checked only: the build has the film's bungalows before it and nothing at the apex |
+| Gooseneck: a marshals' shelter, not a cottage: stone, pyramidal slate roof, glazed front, on the bank on the left just after the bend | film (place frames 40,990-41,010 m); photo Commons (2015), Geograph 4618296 | new shelter at 41,030 m left (it was missing): 3.6 m square, pyramid roof (`cabin` gains `roof_shape: pyramid`); station and size est |
+| Waterworks | no photograph of a named building found | nothing changed |
+
+Cost: one shelter, about 60 triangles (t_gn 40.70-41.30 km after: 112,061 / 137).
+
+### St Ninian's High School, Bray Hill (Chris's correction, 12 Dec)
+
+| Fact | Source | Modelled |
+| --- | --- | --- |
+| The building on the left of the St Ninian's crossroads is St Ninian's High School, not a grandstand | Chris (local, 12 Dec); film 21.2-23.6 s; map point "St Ninians High School" | the estimated "Noble's Park grandstand" at 400 m left is removed (no film shows a stand there) |
+| School front 61 m along the road, 457-518 m, 4 m behind the edge: a three-storey grey-tan brick block with big blue-framed windows behind blue railings on stone piers, a gabled range facing the junction, a cream flat-roofed two-storey block at the far end | film 2023 21.2-23.6 s, 2025 25.4-26.3 s; map footprint 6,142 m2 | three-storey brick block with parapet, 15 bays, flat roof on the mapped footprint (it was styled by rule). Cream end block and gabled range not split off; frames white, windows smaller than the real ones (est) |
+| Race-week footbridge straight after the lights, its stair at the school's corner | film 21.8-22.1 s (survey row 427 m) | moved from 500 m to 430 m |
+
+Render beside the film frame: `work/landmarks/st_ninians_film_vs_render.jpg` (not committed). Cost, t_bh 0.25-0.80 km after: 172,235 / 153. No photograph was checked online for this entry, and whether a race-week stand stands in Noble's Park nearer the start was not checked either.
+
+### 11 Bungalow, Verandah, Windy Corner, Keppel Gate, Kate's Cottage
+
+| Fact | Source | Modelled |
+| --- | --- | --- |
+| Bungalow tram station (2001-02): rubble stone lower walls, pale boarded band, very large steep slate gabled roof with deep overhangs, no separate veranda, BOOKING OFFICE on a cream board | photo Geograph 1925920, 5071942, 5770908, 8385399 (2025) | roof 50 deg, the 2.2 m veranda cut to a 1 m eaves canopy, cream board; boarded band and lettering not modelled |
+| Cafe site, right, 60-85 m back: charcoal flat-roofed blocks, white script lettering | film (place frames 49,280-49,360 m); photo Geograph 8016392, 8008954 (3 Oct 2023), 8402333 (8 Oct 2025); text iomtoday (5 Sep 2023, 6 Jan 2026) | low grey flat-roofed block (it was a white shop with a slate roof); our grey is lighter than charcoal; no lettering |
+| Graham Memorial: an A-frame chalet, roof nearly to the ground | photo Geograph 5778387 | walls 0.9 m under a 3.6 m roof (walls were 2.4 m) |
+| Windy Corner and Keppel Gate shelters: stone, pyramidal slate roofs, brown-framed glazing | photo Commons (8 Feb and 25 Apr 2015), Geograph 4876280, 4876273 | Windy Corner roof now a pyramid (it was gabled); glazing not modelled |
+| Kate's Cottage: two storeys, white render, slate, blank road-end gable about 1 m from the road, dark grey sashes since 2017, dry-stone wall | film (place frame 54,600 m); text iomtoday (27 May 2026), planning 17/00406/GB, 18/00440/GB, Manx Radio (24 May 2018) | checked in a render: white, gable to the approach, hard on the road; unchanged (one small gable window and white sashes remain) |
+| Guthrie's cairn about 2 m with a slate pillar; Joey Dunlop statue on a rubble plinth; Verandah memorials | photo Geograph 7548353; nothing found for the Verandah | unchanged; the statue is not modelled |
+
+Cost, t_bu 49.25-49.95 km: 116,567 / 123 -> 116,552 / 122.
+
+### 12 Creg-ny-Baa to Governor's Bridge
+
+| Fact | Source | Modelled |
+| --- | --- | --- |
+| Creg-ny-Baa: cream to magnolia with a black plinth, two road-facing gables joined by a lower range, balconies with white balusters, raised gold-brown lettering, THE RESTAURANT on the uphill gable, THE DINING ROOM on the downhill one | photo Geograph 4876288 (23 Mar 2016), 5770934; CAMRA (23 Jun 2020) | black plinth, generic pub fascia and hanging sign removed; lettering stays black; lower middle range not split off |
+| Box uphill of the pub: brown pebble-dash, green fascia, green railings | photo Geograph 5770943, 5770968 | buff pebble-dash base under the green roof (it was cream) |
+| Hillberry covered stand, 171 seats | text iomtoday (28 Mar 2017) | checked only |
+| Permanent green footbridge between Signpost and Bedstead | film 1219.0-1219.6 s; photo Geograph 3936898; text iomtoday (23 May 2024) | present from the map at 59,160 m; its shape is our generic footbridge, not the green arch (est) |
+| Signpost bungalows behind a hedge; Governor's Bridge stone walls with slate coping and a white rounded pier; no lodge found | photo Geograph 3936855, 3936929; Commons (12 Jun 2015) | checked only; not changed |
+
+Cost, t_cg 54.60-55.70 km: 112,566 / 190 -> 112,417 / 188.
