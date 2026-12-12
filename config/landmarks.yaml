@@ -39,26 +39,29 @@ landmarks:
     estimated: parapet height 1.0 m and stone; footbridge structure
 
   # ---- Douglas: start to Quarterbridge
-  - name: Noble's Park grandstand
-    type: stand
-    station_ref: 400
+  # 12 Dec (Chris, local): "the building on the left of the junction at Bray Hill is St Ninian's High School, not a grandstand."
+  # The estimated "Noble's Park grandstand" (a blue covered stand at 400 m left, placed from a web page) is removed: neither film
+  # shows a stand there (2023 onboard 21.7-22.0 s: a spectator area and barrels at the crossroads; the scaffold stands the films
+  # do show stand behind the wall at 36-116 m left, by the Grandstand, and come from the survey).
+  - name: St Ninian's High School (left, St Ninian's crossroads)
+    station_ref: [465, 485]
     side: L
-    beyond_edge_m: 8.0
-    length_m: 40
-    depth_m: 8.0
-    rows: 8
-    seat: seat_blue
-    roof: metal_grey
-    back: cladding_grey
-    fascia: sign_green
-    measured: a race-week grandstand in Noble's Park about 400 m past the start line (seen on a page describing the 2025-26 stands, via review-v15 4.1 item 3)
-    estimated: everything else, side (Noble's Park lies left of Glencrutchery Road), size, rows, colours; the real stand faces back up the road towards the start, ours faces the road; read off a 2025 onboard
+    within_m: 60
+    area_m2: [6000, 6300]
+    model: inn
+    model_opts: {storeys: 3, bays: 15, benches: 0, chimneys: 0, porch: false, door_at: 0.12, door_look: sign_blue, window_style: casement_white, window_pitch_m: 3.4,
+                 frame: frame_white, trim: sill_stone, plinth: brick_buff, front_bearing_deg: 315,
+                 bands: [{z: 3.4, h: 0.2, look: sill_stone, front_only: true}, {z: 6.8, h: 0.2, look: sill_stone, front_only: true}],
+                 cornice: {h: 0.3, proj: 0.1, parapet: 0.5, look: sill_stone}}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: brick_buff, roof: slate_dark, roof_shape: flat, storeys: 3, storey_h: 3.4}
+    measured: footprint 6,142 m2, front 61 m along the left of the road from 457 to 518 m, 4 m behind the road edge (map, "St Ninians High School" point on it); seen in the 2023 onboard (21.2-23.6 s) a long brick school on the left straight after the crossroads lights, a gabled centrepiece with the name on the range facing the junction, then a three-storey grey-tan brick block with big blue-framed windows in regular bays behind blue railings on stone piers, then a cream flat-roofed two-storey block; seen in the 2025 onboard (25.4-26.3 s) the same three-storey brick front with long window bands
+    estimated: one block of three storeys over the whole mapped footprint (the cream two-storey end block and the gabled range are not split off); storey height 3.4 m; white frames (the film's are blue); bay count
 
   - name: Bray Hill footbridge
     type: footbridge
-    station_ref: 500
-    measured: a temporary steel footbridge over Bray Hill between St Ninian's High School and the fuel station in race weeks (seen on iomtoday 944426 via review-v15 4.1 item 2; 2025 reference year)
-    estimated: position 450-550 m (to be read off a 2025 onboard film), structure, height 5.5 m
+    station_ref: 430
+    measured: a temporary steel footbridge over Bray Hill between St Ninian's High School and the fuel station in race weeks (iomtoday 944426 via review-v15 4.1 item 2); seen in the 2023 onboard (21.8-22.1 s) straight after the crossroads lights, its stair tower on the left at the school's corner, a blue and white banner on the span (survey row 427 m)
+    estimated: structure, height 5.5 m (12 Dec, moved from 500 m to the film's 430 m)
 
   - name: Grandstand
     building: Grandstand
@@ -844,24 +847,24 @@ landmarks:
     building: Graham Memorial
     model: shelter
     model_only: true
-    model_opts: {wall: stone_manx, roof: slate_dark, wall_h: 2.4, roof_shape: gabled, roof_rise: 2.6, gable: timber_dark}
+    model_opts: {wall: stone_manx, roof: slate_dark, wall_h: 0.9, roof_shape: gabled, roof_rise: 3.6, gable: timber_dark}
     style: {kind: outbuilding, wall: stone_manx, roof: slate_dark, roof_shape: pyramid, pitch_deg: 35, height_m: 4.5}
     measured: footprint (map, 13 m2); 1955 stone shelter in an alpine-lodge style (published); steep gable in fog (road-car film)
-    estimated: roof pitch, open front
+    estimated: roof pitch, open front. 12 Dec, a photograph (Geograph 5778387) shows an A-frame chalet whose roof comes nearly to the ground; walls lowered to 0.9 m under a 3.6 m roof
 
   - name: Bungalow tram station
     building: Bungalow Station
     model: station
-    model_opts: {veranda_m: 2.2, sign_look: sign_blue}
-    style: {kind: shop, wall: stone_manx, roof: slate_dark, pitch_deg: 45, storeys: 1, shopfront: false, sign_look: sign_blue, windows: false, door: false}
-    measured: footprint (map); photos (Chris's landmark photo set, 2026-12-08), grey stone walls under a steep slate roof
-    estimated: veranda
+    model_opts: {veranda_m: 1.0, sign_look: sign_cream}
+    style: {kind: outbuilding, wall: stone_manx, roof: slate_dark, pitch_deg: 50, storeys: 1, windows: false, door: false, chimneys: 0}
+    measured: footprint (map); photos (Chris's landmark photo set, 2026-12-08), grey stone walls under a steep slate roof; seen in photographs (Geograph 1925920, 5071942, 5770908, 8385399 of 2025) the building of 2001-02 has rubble stone lower walls, a pale boarded band, a very large steep slate gabled roof with deep overhangs and no separate veranda, BOOKING OFFICE on a cream board
+    estimated: the overhang is drawn as a 1 m eaves canopy on posts; the boarded band is not modelled; the board carries no lettering
 
   - name: Victory Cafe
     building: Victory Cafe
-    style: {kind: shop, wall: render_white, roof: slate_grey, storeys: 1}
-    measured: footprint (map)
-    estimated: colours
+    style: {kind: outbuilding, wall: cladding_grey, roof: slate_dark, roof_shape: flat, storeys: 1, windows: false, door: false, chimneys: 0}
+    measured: footprint 701 m2, 60-85 m from the road on the right (map); seen in the 2023 onboard (place frames 49,280-49,360 m) a row of low dark flat-roofed blocks on the skyline to the right; seen in photographs (Geograph 8016392, 8008954 of 3 Oct 2023, 8402333 of 8 Oct 2025; iomtoday 5 Sep 2023) charcoal flat-roofed blocks with white script lettering
+    estimated: height; our grey cladding is lighter than the charcoal; the lettering is not drawn (it was a white shop with a slate roof)
 
   - name: Snaefell Mountain Railway
     type: tramway

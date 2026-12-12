@@ -298,3 +298,13 @@ Cost, t_ra 37.85-39.60 km: 391,535 / 390 -> 390,910 / 390.
 | Waterworks | no photograph of a named building found | nothing changed |
 
 Cost: one shelter, about 60 triangles (t_gn 40.70-41.30 km after: 112,061 / 137).
+
+### St Ninian's High School, Bray Hill (Chris's correction, 12 Dec)
+
+| Fact | Source | Modelled |
+| --- | --- | --- |
+| The building on the left of the St Ninian's crossroads is St Ninian's High School, not a grandstand | Chris (local, 12 Dec); film 21.2-23.6 s; map point "St Ninians High School" | the estimated "Noble's Park grandstand" at 400 m left is removed (no film shows a stand there) |
+| School front 61 m along the road, 457-518 m, 4 m behind the edge: a three-storey grey-tan brick block with big blue-framed windows behind blue railings on stone piers, a gabled range facing the junction, a cream flat-roofed two-storey block at the far end | film 2023 21.2-23.6 s, 2025 25.4-26.3 s; map footprint 6,142 m2 | three-storey brick block with parapet, 15 bays, flat roof on the mapped footprint (it was styled by rule). Cream end block and gabled range not split off; frames white, windows smaller than the real ones (est) |
+| Race-week footbridge straight after the lights, its stair at the school's corner | film 21.8-22.1 s (survey row 427 m) | moved from 500 m to 430 m |
+
+Render beside the film frame: `work/landmarks/st_ninians_film_vs_render.jpg` (not committed). Cost, t_bh 0.25-0.80 km after: 172,235 / 153. No photograph was checked online for this entry, and whether a race-week stand stands in Noble's Park nearer the start was not checked either.
