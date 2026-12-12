@@ -1,6 +1,20 @@
 # Handoff between the cloud build and the Windows test
 
-## 12 Dec: read this first
+## 12 Dec evening: read this first
+
+**Build**: **v16s** installed in ModDev 12 Dec, about 14:50, for Chris to drive. It brings the accuracy pass (four sectors),
+survey alignment, paint following the film, pit boxes at the wall, villages, race-day crowds and furniture, landmarks
+(St Ninian's, not a stand, at Bray Hill), banks, hedges and trees, the Mountain closed to spectators (marshals only;
+the outside of Windy Corner and the Bungalow keep their crowds), far view and haze, smooth normals (and the export fix
+for 1,388 meshes with zero normals), open moor, signs out of the road, landmark details and marshals.
+What to check: `build/lap/CHANGES.md` (= `out/logs/CHANGES_v16s.md`). Backup `out/backup/build_lap_v16s`.
+Film check: edges agree 86.0 -> 93.4 %, buildings 86.2 -> 88.7 %, bare runs over 30 m 226 -> 54 (Mountain edges
+92.0 -> 90.0 %). Budget: worst view 1.21 M triangles, 1,152 objects; textures 474 MB.
+Review: `docs/reviews/review-v16s.md` (Opus; sub-agents default to Opus from 12 Dec, Fable only for the biggest challenges).
+Not done, for later: screens/gantries/padding, hedge stubs, 3 furniture items and 193 barrier feet just inside the
+road edge, Mountain hill fences (need survey rows), near-field pattern within 1.5 km, `scene_fog` untested.
+
+## 12 Dec morning (superseded)
 
 **Build**: **v16r** installed in ModDev 12 Dec, 08:30: Chris's v16q lap fixed (Ramsey footbridge wall, verge drop,
 bumpy surface, give-ways in the mouths, Quarterbridge/Braddan, crowd behind edges, race barriers from the films, lamp
@@ -291,7 +305,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 
 ---
 
-Last updated: 12 Dec 2026, 08:35 (Windows: v16r installed; accuracy pass running for v16s)
+Last updated: 12 Dec 2026, 15:00 (Windows: v16s installed, review running)
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## History: for the cloud build (v12)
