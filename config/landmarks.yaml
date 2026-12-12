@@ -691,6 +691,39 @@ landmarks:
     measured: footprint (map); seen in the 2023 onboard (654.4 s) white bungalow hard against the kerb on the right, grey slate roof
     estimated: height
 
+  # ---- Kerrowmoar (12 Dec, review-v16u 5: drawn as a windowless flat-roofed "barn" 0.7 m off the edge, a blank white
+  # block in render 32,990)
+  - name: Kerrowmoar chapel (left, at the kerb)
+    station_ref: [33002, 33024]
+    side: L
+    within_m: 12
+    area_m2: [110, 170]
+    model: chapel
+    model_only: true
+    model_opts: {wall: pebbledash_grey, side_wall: pebbledash_grey, roof: slate_grey, pitch_deg: 40, wall_m: 4.2, keep_axis: true,
+                 front_windows: 0, side_windows: 2, side_sill_m: 1.1, side_window_w: 0.9, head: 0.9, surround: sill_stone,
+                 road_openings: [window, door, window], door_w: 1.1, door_h: 2.2, door_look: door}
+    style: {kind: church, wall: pebbledash_grey, roof: slate_grey, chimneys: 0}
+    measured: footprint 33,002-33,024 m L (map, Overture bc810708, 141 m2), 1.9 m from the road edge before the Kerrowmoar ease; seen in the 2023 onboard (669.5-670.1 s) a grey rendered chapel on the left at the kerb, its long side along the road, the gable reached first plain and pale in the sun, a pointed-arch window with diamond leading near that end and a pointed-arch doorway in the road wall, a slate roof, a narrow kerbed paved strip in front; seen in the 2025 onboard (Harrison 547.6-547.9 s) the same pale gable and road wall at the left kerb after a white cottage
+    estimated: heights and pitch; the number of openings past the door (the far half is foreshortened in the frames); the leading not modelled; the white cottage before it (not on the map) not added
+  - name: Kerrowmoar chapel, paved strip at the kerb
+    type: ground
+    station_ref: [33000, 33026]
+    side: L
+    from_edge_m: 0.0
+    to_edge_m: 1.3
+    material: pavement
+    measured: seen in the 2023 onboard (669.8-670.1 s) a kerbed paved strip about 1-1.5 m wide (by eye against the 3 m lane) between the road edge and the chapel wall
+    estimated: width, extent along the road; no raised kerb is drawn
+  - name: Kerrowmoar chapel, kept clear of trees
+    type: clear
+    station_ref: [32996, 33028]
+    side: L
+    from_edge_m: 0.0
+    to_edge_m: 11
+    measured: seen in the 2023 onboard (669.5-670.1 s) no tree before the chapel's first gable or over its roof; the big tree stands beyond its far end (v16u drew a trunk at the first gable and a crown through the roof once it had a pitched roof)
+    estimated: depth (the chapel's back wall about 10 m from the edge, map)
+
   - name: The Central, Parliament Square
     building: The Central
     model: inn

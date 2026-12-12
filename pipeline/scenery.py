@@ -4070,6 +4070,10 @@ class Scenery:
                             continue
                         if self.on_side_road(np.array([x_]), np.array([y_]), margin=2.0).any():
                             continue
+                        fc_ = getattr(self, "film_clear", None)        # open in the films (config/landmarks.yaml `type: clear`),
+                        if fc_ is not None and shapely.contains_xy(fc_, x_, y_):   # as the canopy trees (Kerrowmoar chapel)
+                            self.stats["survey_trees_film_clear"] = self.stats.get("survey_trees_film_clear", 0) + 1
+                            continue
                         if tight_:
                             self._tree(lay, x_, y_, float(surface(np.array([x_]), np.array([y_]))[0]), P, h=rr.uniform(4.5, 6.0),
                                        species=str(rr.choice(["rowan", "hawthorn"])), full=True)

@@ -727,13 +727,26 @@ def chapel(lm, it, poly, st, lay, surface, P):
 
     def pt(a, b):
         return fr.o + u * a + v * b
+    # road_openings (keep_axis chapels whose long wall faces the road): the openings of the road-side wall in the
+    # order the lap reaches them, "window" or "door", spaced evenly; the far side keeps side_windows. A door has a
+    # pointed (or round, by head) head like the windows (Kerrowmoar chapel, 2023 onboard 669.8-670.1 s).
+    s_road = 1 if float(np.dot(v, g["to_road"])) > 0 else -1
+    ka, kb = (int(surface.station_offset(np.array([q_[0]]), np.array([q_[1]]))[0][0]) for q_ in (pt(-L, 0), pt(L, 0)))
+    first = -1.0 if lm.sc.st[ka] <= lm.sc.st[kb] else 1.0           # the end of u the lap reaches first
+    sw_ = float(o.get("side_window_w", 0.8))
     for s_ in (-1, 1):                                              # side walls and their windows
         n = v * s_
         p0, p1 = (pt(-L, s_ * W), pt(L, s_ * W)) if s_ < 0 else (pt(L, s_ * W), pt(-L, s_ * W))
         rect(lay, side, c, p0, p1, g["base"], z + hw, n, P, 0.0)
-        ns = int(o.get("side_windows", 3))
+        ops = list(o.get("road_openings") or []) if s_ == s_road else []
+        ns = len(ops) if ops else int(o.get("side_windows", 3))
         for k in range(ns):
-            lancet(lay, c, pt(-L + 2 * L * (k + 0.5) / ns, s_ * W), u, n, z + float(o.get("side_sill_m", 1.6)), 0.8,
+            at = pt(first * (-L + 2 * L * (k + 0.5) / ns), s_ * W)
+            if ops and ops[k] == "door":
+                lancet(lay, c, at, u, n, z, float(o.get("door_w", 1.1)), float(o.get("door_h", 2.1)), P, sur,
+                       glass=o.get("door_look", "door"), head=head)
+                continue
+            lancet(lay, c, at, u, n, z + float(o.get("side_sill_m", 1.6)), sw_,
                    max(hw - float(o.get("side_sill_m", 1.6)) - 1.3, 0.8), P, sur, head=head)
     for s_ in (-1, 1):                                              # gable walls
         n = u * s_
