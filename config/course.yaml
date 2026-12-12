@@ -215,6 +215,11 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # (sector 3) styles first and is the only one that adds the buildings the map lacks; Scenery._film_style (sector 1)
   # styles what it did not reach. Both adding drew each film-only house twice.
   film_buildings_missing: false
+  # Manx house types (pipeline/house_types.py, 12 Dec): near-rectangular houses within reach_m of the road edge are drawn
+  # as a semi, terrace, cottage, bungalow, detached, villa, farmhouse, shop or pub (type from the film row, else the rule);
+  # within near_m windows and doors are set back in the wall and the small parts (kind HouseTrim, drawn to 250 m) are added.
+  # false = every building as its extruded footprint, as before.
+  house_types: {on: true, reach_m: 60, near_m: 28, min_fill: 0.76}
   # How far each side road is modelled beyond its mouth, carried on through the map's next pieces (the map splits a
   # road at every junction, so the first piece alone stopped 20-40 m in: 111 of 382 under 30 m in v16i; Chris 11 Dec).
   # Estimated: far enough that the road is seen to go somewhere from the course and in replays.
@@ -223,7 +228,7 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   max_trees: 40000
   # Neighbouring 250 m chunks merged into one object per kind and material (v16b): the worst 180-degree view
   # had 1,306 objects against the 1,200 budget, 362 of them buildings and roofs (review-v15 item 7).
-  chunk_merge: {BldBack: 4, Roofs: 2, Buildings: 2, Walls: 2}   # Walls: 2 from v16k (review-v16j: 1,167 of 1,200 objects at 2 km, 54 of them Walls)
+  chunk_merge: {BldBack: 4, Roofs: 2, Buildings: 2, Walls: 2, HouseTrim: 2}   # Walls: 2 from v16k (review-v16j: 1,167 of 1,200 objects at 2 km, 54 of them Walls)
   fences_removed:              # mapped fences gone by 2025, [from_m, to_m, why]
     - [43066, 46165, "Mountain Mile (Guthrie's to the Mountain Box): fencing removed 2023, verge marker posts instead (review-v15 4.1 item 5)"]
   fences_removed_within_m: 1.5 # ... only near the road (set-back 0-1 m): the set-back post-and-wire stands (both films log it 3-5 m back on the right; Chris 11 Dec: put it back). 1.5 (was 2.5, review-v16p): a 2023 row with set-back "2" at 43.2-43.5 km R removed a fence the frame shows 3-4 m out
