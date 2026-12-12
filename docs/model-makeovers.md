@@ -308,3 +308,28 @@ Cost: one shelter, about 60 triangles (t_gn 40.70-41.30 km after: 112,061 / 137)
 | Race-week footbridge straight after the lights, its stair at the school's corner | film 21.8-22.1 s (survey row 427 m) | moved from 500 m to 430 m |
 
 Render beside the film frame: `work/landmarks/st_ninians_film_vs_render.jpg` (not committed). Cost, t_bh 0.25-0.80 km after: 172,235 / 153. No photograph was checked online for this entry, and whether a race-week stand stands in Noble's Park nearer the start was not checked either.
+
+### 11 Bungalow, Verandah, Windy Corner, Keppel Gate, Kate's Cottage
+
+| Fact | Source | Modelled |
+| --- | --- | --- |
+| Bungalow tram station (2001-02): rubble stone lower walls, pale boarded band, very large steep slate gabled roof with deep overhangs, no separate veranda, BOOKING OFFICE on a cream board | photo Geograph 1925920, 5071942, 5770908, 8385399 (2025) | roof 50 deg, the 2.2 m veranda cut to a 1 m eaves canopy, cream board; boarded band and lettering not modelled |
+| Cafe site, right, 60-85 m back: charcoal flat-roofed blocks, white script lettering | film (place frames 49,280-49,360 m); photo Geograph 8016392, 8008954 (3 Oct 2023), 8402333 (8 Oct 2025); text iomtoday (5 Sep 2023, 6 Jan 2026) | low grey flat-roofed block (it was a white shop with a slate roof); our grey is lighter than charcoal; no lettering |
+| Graham Memorial: an A-frame chalet, roof nearly to the ground | photo Geograph 5778387 | walls 0.9 m under a 3.6 m roof (walls were 2.4 m) |
+| Windy Corner and Keppel Gate shelters: stone, pyramidal slate roofs, brown-framed glazing | photo Commons (8 Feb and 25 Apr 2015), Geograph 4876280, 4876273 | Windy Corner roof now a pyramid (it was gabled); glazing not modelled |
+| Kate's Cottage: two storeys, white render, slate, blank road-end gable about 1 m from the road, dark grey sashes since 2017, dry-stone wall | film (place frame 54,600 m); text iomtoday (27 May 2026), planning 17/00406/GB, 18/00440/GB, Manx Radio (24 May 2018) | checked in a render: white, gable to the approach, hard on the road; unchanged (one small gable window and white sashes remain) |
+| Guthrie's cairn about 2 m with a slate pillar; Joey Dunlop statue on a rubble plinth; Verandah memorials | photo Geograph 7548353; nothing found for the Verandah | unchanged; the statue is not modelled |
+
+Cost, t_bu 49.25-49.95 km: 116,567 / 123 -> 116,552 / 122.
+
+### 12 Creg-ny-Baa to Governor's Bridge
+
+| Fact | Source | Modelled |
+| --- | --- | --- |
+| Creg-ny-Baa: cream to magnolia with a black plinth, two road-facing gables joined by a lower range, balconies with white balusters, raised gold-brown lettering, THE RESTAURANT on the uphill gable, THE DINING ROOM on the downhill one | photo Geograph 4876288 (23 Mar 2016), 5770934; CAMRA (23 Jun 2020) | black plinth, generic pub fascia and hanging sign removed; lettering stays black; lower middle range not split off |
+| Box uphill of the pub: brown pebble-dash, green fascia, green railings | photo Geograph 5770943, 5770968 | buff pebble-dash base under the green roof (it was cream) |
+| Hillberry covered stand, 171 seats | text iomtoday (28 Mar 2017) | checked only |
+| Permanent green footbridge between Signpost and Bedstead | film 1219.0-1219.6 s; photo Geograph 3936898; text iomtoday (23 May 2024) | present from the map at 59,160 m; its shape is our generic footbridge, not the green arch (est) |
+| Signpost bungalows behind a hedge; Governor's Bridge stone walls with slate coping and a white rounded pier; no lodge found | photo Geograph 3936855, 3936929; Commons (12 Jun 2015) | checked only; not changed |
+
+Cost, t_cg 54.60-55.70 km: 112,566 / 190 -> 112,417 / 188.

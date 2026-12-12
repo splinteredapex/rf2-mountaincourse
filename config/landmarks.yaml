@@ -954,12 +954,12 @@ landmarks:
   - name: Creg-ny-Baa
     building: Creg-ny-baa
     model: inn
-    model_opts: {storeys: 2, dormers: 0, benches: 6, porch: false, trim: trim_black, frame: frame_white, chimneys: 2, chimney_size: [0.9, 1.2],
+    model_opts: {storeys: 2, dormers: 0, benches: 6, porch: false, trim: trim_black, plinth: trim_black, frame: frame_white, chimneys: 2, chimney_size: [0.9, 1.2],
                  balcony: {along: [0.08, 0.92], depth: 3.2, z: 3.1, deck: render_cream, rail: frame_white},
                  gable_sign: {at: both, look: null, rows: ["CREG-NY-BAA", "THE DINING ROOM"], rows_second: ["CREG-NY-BAA", "THE RESTAURANT"]}}
-    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_cream, roof: slate_grey, sign_look: trim_black, storeys: 2}
-    measured: footprint (map); photos (Chris's landmark photo set, 2026-12-08), cream render, two storeys, a full-width first-floor balcony with white railings over the glazed bar front, CREG-NY-BAA with THE DINING ROOM / THE RESTAURANT on the gables, chimneys on the gables; built c.1885 as the Keppel Gate Inn (published)
-    estimated: which gable carries which second line, balcony depth
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_cream, roof: slate_grey, storeys: 2}
+    measured: footprint (map); photographs (Geograph 4876288 of 23 Mar 2016, 5770934; CAMRA 23 Jun 2020) cream to magnolia with a black plinth, two road-facing gables joined by a lower range, balconies with white balusters, raised gold-brown lettering; photos (Chris's landmark photo set, 2026-12-08), cream render, two storeys, a full-width first-floor balcony with white railings over the glazed bar front, CREG-NY-BAA with THE DINING ROOM / THE RESTAURANT on the gables, chimneys on the gables; built c.1885 as the Keppel Gate Inn (published)
+    estimated: balcony depth; the lettering is black, not gold-brown; the lower middle range is not split from the footprint. 12 Dec, THE RESTAURANT is on the uphill gable and THE DINING ROOM on the downhill one (photographs); the generic pub fascia and hanging sign are removed
 
   - name: Race box, Creg-ny-Baa
     type: cabin
@@ -970,11 +970,11 @@ landmarks:
     d: 5.0
     floors: 2
     glazed_floors: 1
-    look: render_cream
+    look: pebbledash_buff
     roof_look: metal_green
     roof_overhang_m: 0.6
     roof_h: 0.45
-    measured: photos (Chris's landmark photo set, 2026-12-08), two-storey box on the outside of the bend just before the pub, cream base, glazed all round upstairs, green roof with a deep overhang
+    measured: photos (Chris's landmark photo set, 2026-12-08), two-storey box on the outside of the bend just before the pub, cream base (brown pebble-dash with a green fascia and green railings in photographs, Geograph 5770943, 5770968; now buff pebble-dash), glazed all round upstairs, green roof with a deep overhang
     estimated: size and exact station (+-20 m)
 
   - name: Creg-ny-Baa scaffold stand
