@@ -51,7 +51,7 @@ SPECIES = {
     "rowan":        dict(pal=[(116, 144, 62), (88, 116, 48), (62, 88, 36)], leaf=4, asp=3.0, dens=0.7, outline="oval"),
     "holly":        dict(pal=[(46, 72, 38), (32, 54, 28), (20, 38, 20)], leaf=5, asp=1.6, dens=1.0, outline="narrow"),
     "elder":        dict(pal=[(96, 122, 56), (72, 98, 44), (50, 72, 32)], leaf=7, asp=2.0, dens=0.85, outline="windswept",
-                         flowers=(240, 236, 214), fl=0.12),             # elderflower is out in June
+                         flowers=(226, 222, 190), fl=0.045),             # elderflower is out in June
     "monterey_cypress": dict(pal=[(56, 80, 46), (40, 62, 36), (26, 44, 26)], outline="umbrella", dense=True),
 }
 # Crown atlas: 8 x 4 cells of 512 px (4096 x 2048). Every species has one drawing; the common ones a second

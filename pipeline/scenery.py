@@ -1981,7 +1981,9 @@ class Scenery:
                 # down over its bank. It starts at the top of the bank's steep lower face (45 % of the bank's height) and
                 # is as wide as the bank there, so only that low face shows under the leaves, in earth or stone.
                 # A clipped hedge keeps its bank in view, as at 28,100 m left. ESTIMATED proportions.
+                self._hedge_over_bank = True      # holds the bulge inside the bank's foot (the hedge is collidable)
                 self._wall(lay, d, max(h - 0.45 * bh, 0.9), wb_ * 0.84, "hedge", surface, P, kind="Hedges", base=base + 0.45 * bh)
+                self._hedge_over_bank = False
             else:
                 self._wall(lay, d, max(h - bh, 0.6) + 0.3, w * self.c.get("hedge_on_bank_width", 1.0), "hedge", surface, P, kind="Hedges",
                            base=base + bh - 0.3)
@@ -2067,11 +2069,15 @@ class Scenery:
                     # SEEN: clipped or ragged, per row. ESTIMATED: the amplitudes.
                     clipped = tr["style"] == "c"
                     amp = {"c": 0.045, "r": 0.22, "-": 0.13}[tr["style"]] * hv
+                    # a short stub of hedge (between two drives, under 25 m) keeps a calmer top: full dips and shoots on
+                    # 8 m of hedge read as spikes (render, 28,300 m right)
+                    short_ = float(min(1.0, s_all[-1] / 25.0))
+                    amp *= 0.4 + 0.6 * short_
                     hk = h * (1 + verdure.wander(s_all, rr_, rr_.uniform(9, 18), amp) + verdure.wander(s_all, rr_, rr_.uniform(3, 5.5), amp * 0.5))
                     if not clipped and hv > 0:
                         ragged_ = tr["style"] == "r"
-                        hk += h * verdure.events(s_all, rr_, (12, 40) if ragged_ else (30, 90), (3, 8), -0.36)
-                        hk += h * verdure.events(s_all, rr_, (14, 45) if ragged_ else (35, 110), (2.5, 6), 0.30)
+                        hk += h * verdure.events(s_all, rr_, (12, 40) if ragged_ else (30, 90), (4, 8), -0.36 * short_)
+                        hk += h * verdure.events(s_all, rr_, (14, 45) if ragged_ else (35, 110), (4, 7), 0.30 * short_)
                     hk = np.maximum(hk, 0.5)
                     # the leaf colour drifts along the hedge (hawthorn, blackthorn, bramble, fresh growth): a tint per
                     # point, 0.84 to 1.0 with a little yellow-blue drift. ESTIMATED.
@@ -2099,6 +2105,8 @@ class Scenery:
                     bl = ba + verdure.wander(s_all, rr_s, 7.0, ba * 0.5) + verdure.wander(s_all, rr_s, 2.6, ba * 0.25)
                     br = ba + verdure.wander(s_all, rr_s, 7.5, ba * 0.5) + verdure.wander(s_all, rr_s, 2.9, ba * 0.25)
                     tw = verdure.wander(s_all, rr_s, 3.5, 0.03 if clipped else 0.10)
+                    if getattr(self, "_hedge_over_bank", False):
+                        bl, br = np.minimum(bl, 0.18), np.minimum(br, 0.18)
                 else:
                     bl = 0.25 + 0.10 * np.sin(2 * np.pi * s_all / 6.5 + ps[0]) + 0.05 * np.sin(2 * np.pi * s_all / 2.3 + ps[1])
                     br = 0.25 + 0.10 * np.sin(2 * np.pi * s_all / 7.1 + ps[2]) + 0.05 * np.sin(2 * np.pi * s_all / 2.7 + ps[3])
@@ -2170,7 +2178,8 @@ class Scenery:
             earthy = (1.0, 0.90, 0.74)
             # under a hedge the bank's face is in shade, earth and roots more than turf (2023 film 28,100 m left: brown
             # earth and stone under the clipped hedge; no hedge in either film stands on a bright turf step). ESTIMATED tint.
-            shaded = (0.74, 0.66, 0.52) if under_hedge else None
+            shaded = (0.86, 0.76, 0.62) if under_hedge else None
+            shaded_top = (0.72, 0.74, 0.62) if under_hedge else None     # the turf shoulder under the leaves: dull, not lawn
         for k in range(len(d) - 1):
             zb0, zb1 = z[k] - 0.2, z[k + 1] - 0.2
             zt0, zt1 = z[k] + hk[k], z[k + 1] + hk[k + 1]
@@ -2211,9 +2220,9 @@ class Scenery:
                     elif j == 1:
                         m.face([a0, a1, b1, b0], nr_ + up_vec() * 0.4, uv_, tint=shaded)
                     elif j in (2, 3):
-                        top_m.face([a0, a1, b1, b0], nr_ * (0.5 if j == 2 else 0.1) + up_vec(), uv_)
+                        top_m.face([a0, a1, b1, b0], nr_ * (0.5 if j == 2 else 0.1) + up_vec(), uv_, tint=shaded_top)
                     elif j == 4:
-                        top_m.face([a0, a1, b1, b0], -nr_ * 0.3 + up_vec(), uv_)
+                        top_m.face([a0, a1, b1, b0], -nr_ * 0.3 + up_vec(), uv_, tint=shaded_top)
                     else:
                         m.face([a0, a1, b1, b0], -nr_ + up_vec() * 0.3, uv_)
             else:
@@ -2233,7 +2242,7 @@ class Scenery:
                 if bank_round:                    # the section closed as a fan about its middle
                     cc_ = P(*d[k], z[k] + 0.35 * hk[k])
                     for j in range(6):
-                        m.face([pr[j][k], pr[j + 1][k], cc_], tt)
+                        m.face([pr[j][k], pr[j + 1][k], cc_], tt, tint=shaded)
                     continue
                 m.face([P(*L[k], z[k] - 0.2), P(*R[k], z[k] - 0.2), P(*Rt[k], z[k] + hk[k]), P(*Lt[k], z[k] + hk[k])], tt)
                 if ridge is not None:
@@ -2283,7 +2292,7 @@ class Scenery:
                     bank_clump(sh, P, rr_g, str(rr_g.choice(looks_f, p=p_f)), x_, y_, float(surface(np.array([x_]), np.array([y_]))[0]) + base,
                                rr_g.uniform(0.45, 0.85), rr_g.uniform(0.5, 0.9), sg_f * un2)
                     self.stats["hedge_foot_clumps"] = self.stats.get("hedge_foot_clumps", 0) + 1
-                    at += rr_g.uniform(2.5, 6.0) * (0.6 if tr["lush"] else 1.0)
+                    at += rr_g.uniform(2.5, 6.0) * (0.6 if tr["lush"] else 1.0) * float(rr_g.choice([0.35, 1.0, 1.9]))   # in groups, not a row
                 if tr["style"] == "r":
                     looks_t = [g for g in tr["growth"] if g in ("hawthorn", "bramble", "fuchsia", "gorse", "gorse_flower")] or ["hawthorn", "bramble"]
                     at = rr_g.uniform(0, 20)
@@ -2364,7 +2373,7 @@ class Scenery:
                     y_ = float(np.interp(at, s_all, d[:, 1])) + sg_f * un2[1] * out_
                     zf = float(np.interp(at, s_all, z)) + f_ * hh_k * 0.9
                     shrub_cards(sh, P, rr, look, x_, y_, zf, rr.uniform(0.5, 1.0), rr.uniform(0.45, 0.85))
-                at += rr.uniform(lo_f, hi_f) * k_f
+                at += rr.uniform(lo_f, hi_f) * k_f * (float(rr.choice([0.5, 1.0, 1.6])) if veg else 1.0)
                 self.stats["bank_face_clumps"] = self.stats.get("bank_face_clumps", 0) + 1
         if rural and mat == "bank" and clumps and s_all[-1] > 3:
             # growth on the bank top. 12 Dec, item 5 ("bank tops without growth"): one clump every 3-9 m of gorse, bracken
