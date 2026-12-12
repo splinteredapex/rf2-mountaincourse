@@ -103,6 +103,9 @@ class Dressing:
         """Free spot: no mapped building within r and not on a side road."""
         if hasattr(self.sc, "on_side_road") and bool(np.atleast_1d(self.sc.on_side_road(np.array([x]), np.array([y])))[0]):
             return False
+        fc = getattr(self.sc, "film_clear", None)              # open in the films (config/landmarks.yaml `type: clear`):
+        if fc is not None and r >= 2.0 and bool(shapely.contains_xy(fc, x, y)):   # no vehicles, tents or huts (r >= 2 m); people may stand there
+            return False
         if self.btree is None:
             return True
         return not len(self.btree.query(Point(x, y).buffer(r), predicate="intersects"))

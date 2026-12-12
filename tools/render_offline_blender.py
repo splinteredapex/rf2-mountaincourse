@@ -42,6 +42,10 @@ def build(mat, e):
         nt.links.new(colour, bsdf.inputs["Base Color"])
         return
     slots, uv = e.get("slots") or {}, e.get("uv") or {}
+    if e.get("kind") == "atlas" and not slots.get("sBase"):
+        # flat-colour atlases (bld_wall, bld_roof: trims, glass, steel, seats) have no DDS in materials.json; the
+        # build writes them as <material>.png. Without this every atlas face rendered white (v16q stills)
+        slots = {**slots, "sBase": mat.name.split(".")[0] + ".png"}
 
     def sampled(slot, key):
         img = image(slots.get(slot))
