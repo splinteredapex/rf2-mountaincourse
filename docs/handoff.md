@@ -8,8 +8,8 @@ road type (plain in the country and on the Mountain; patched only in villages, G
 follow the bend eases (Kate's bank, Kerrowmoar hedge); fresh-tarmac joints; Ramsey barrier set-backs. Kerrowmoar chapel
 house checked: at the kerb in both films, so the ease stays partial. AI pace left as it is (Chris). What to check:
 `build/lap/CHANGES.md` (= `out/logs/CHANGES_v16u.md`), plus the v16t and v16s lists. Backup `out/backup/build_lap_v16u`.
-Film check: edges 96.6 % (Mountain 98.2 %), buildings 89.5 %, runs 22. Budget: 1.16 M triangles, 1,158 objects.
-Review: `docs/reviews/review-v16u.md` (Opus, running).
+Film check: edges 96.6 % (Mountain 98.2 %), buildings 89.5 %, runs 22. Budget (Full detail, worst view): 1,207,784 triangles, 1,163 objects (37 to spare), 485 MB textures.
+Review: `docs/reviews/review-v16u.md` (Opus).
 Waiting on Chris's drive: junction corner radii, fresh tarmac lap-wide, rubber shapes (start straight, Ballaugh),
 bumps, whether the wear overlay shows in game, load time and frame rate (last measured v12).
 
