@@ -200,7 +200,7 @@ class Alignment:
         self.ad = np.array([a[1] for a in self.anchors]) - np.interp(self.at, self.t, self.base) if self.anchors else np.array([])
         grid = np.unique(np.r_[self.t, self.at])
         s = self.station(grid)
-        back = np.where(np.diff(s) < -0.5)[0]
+        back = np.where(np.diff(s) < -5.0)[0]          # a flat spot of the baseline may dip a metre or two
         if len(back):
             i = int(back[0])
             near = [f"{a[0]:.1f} s = {a[1]:.0f} m ({a[2]})" for a in self.anchors if abs(a[0] - grid[i]) < 15.0]
