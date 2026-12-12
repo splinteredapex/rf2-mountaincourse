@@ -41,3 +41,31 @@ wall tops (ridge; v16o), 9 near trees (limbs and 11 clusters within 20 m; v16p),
 
 Order: Chris's three first (people, flags, traffic lights), then hedges, race-day barriers, parked vehicles,
 building fronts, signs, near trees, bikes/tents/yellow barriers.
+
+## 17 Landmarks against the films (stream D, 11-12 Dec)
+
+Source: the 2023 onboard (`work/video_2023`), film times in each entry's `measured` note in `config/landmarks.yaml`;
+`estimated` marks what no film shows. Offline renders beside the film frames: `out/renders/landmark_*` (not committed).
+
+| Place | Seen in the film and modelled | Estimated or not modelled |
+| --- | --- | --- |
+| Grandstand | open terraces on a red-brick base, white board band, rails, flags; brick tower, three glazed floors, lattice mast (1266.0-1267.6 s) | tower position along the stand (`along: 0.3`), heights |
+| Ballacraine | white block, cornice and parapet, three-bay front to the approach; white cottage right, stone house left (249.6-250.6 s) | two tall storeys in the film, Chris recalls three: check in the game |
+| Parliament Square | the Central three storeys with gable name; the Swan cream with low white wall; buff brick Town Hall with dormers; tarmac square left, paved corner right | extents +-10 m; the road width there is stream A's |
+| Kirk Braddan | `church` model: nave, aisles, lancets, buttresses, apse, tower with louvres and cap; churchyard kept clear of trees and vehicles | tower corner, heights; the oak is not modelled |
+| The Crosby | post sign, garden fence, beer garden kept open | dormers do not read in the render; fence height |
+| The Mitre | white pub behind a tarmac forecourt, post sign; the Old Courthouse in stone before it (480.4-481.6 s) | battlements and pointed windows of the Courthouse |
+| Ginger Hall | three storeys, forecourt, dark stone wing, white bungalow (654.4-656.3 s) | marquee not modelled |
+| Curraghs Wildlife Park | entrance apron, open verge, name board (plain text), cream houses right, marshals' hut | board size, colour, wording; car park beyond the entrance not modelled |
+
+New landmark kinds (`pipeline/landmarks.py`): `wall` (film-seen wall run), `board` (panel on posts, block letters),
+`ground` (car park or hardstanding by station, side and distance from the road edge) and `clear` (no trees, vehicles,
+tents). `inn` options: `front`, `storey_h`, `bays`, `side_bays`, `sill_m`, `door`, `cornice`. A `station_ref`
+building entry matches on the footprint centre: `within_m` is centre to road edge, and the first matching entry wins.
+
+Cost, test sections before and after (scenery faces): Grandstand 189,515 -> 187,793; Braddan 188,312 -> 187,909;
+Crosby 283,107 -> 283,393; Ballacraine 327,056 -> 327,919; Ramsey 148,438 -> 149,996; Mitre 175,866 -> 174,991;
+Ginger Hall 126,904 -> 127,300; Curraghs 279,185 -> 279,102. Objects unchanged or lower. No new materials.
+
+Not done: Quarterbridge and Braddan Bridge buildings, Ballaugh pub (27,621), the white cottage at 8,761, the
+village terraces (capture review item 12), the Wildlife Park car park beyond the entrance.
