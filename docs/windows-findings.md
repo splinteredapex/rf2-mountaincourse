@@ -1042,6 +1042,47 @@ Loads after the flag-frame fix (48 `<name>00NN.dds` copies, now written by the e
 
 All of these go into v16r (one build, morning of 12 Dec).
 
+## 12 Dec: pit boxes against the pit wall (Chris; not yet run in the game)
+
+Chris, 12 Dec: "move the pit boxes against the pit wall now, as on the real course". Seen in photographs of 2013 to
+2023 and the 2023 onboard at 1266.0-1268.0 s (`docs/model-makeovers.md`): from the road, the pit wall, the stopping
+places beside the refuelling stands, then the fast lane on the paddock side. Up to v16r our driving lane ran beside
+the wall and the stands reached 0.65 m into it.
+
+| Metres from the road edge | Up to v16r (`lane_at_wall`) | Now (`pits.layout: boxes_at_wall`) |
+| --- | --- | --- |
+| Pit wall | 1.65 to 1.95 | same |
+| Refuelling stands | 1.95 to 2.45 | same; moved 1.6 m along so every fifth post stands at a pit box |
+| Pit boxes (PitPos), centre | 8.8 | 3.9: a 2 m car is 0.45 m clear of the stands |
+| Fast lane (pit lane waypoints), centre | 4.1 (2.1 to 6.1) | 7.4 (5.4 to 9.4), still 4 m wide |
+| Garage spots, centre | 11.2 | 11.4, now beyond the fast lane |
+| AUX spots (2), centre | 8.8 | 3.9, against the wall after the last box |
+
+Unchanged: the pit strip (310 m, 14 m wide, 40 m tapers; `config/course.yaml`), the pit wall, the `xpitin` and
+`xpitout` gates (they span the whole strip), the pit lights, 11 boxes every 17 m from -160 to +10 m, 45 lane
+waypoints from -175 to +45 m, the speed limit. All distances are estimated.
+
+Checked on the generated `.aiw` against the one from the same build with the old layout:
+- `[Features]`, `[GRID]`, `[ALTGRID]`, `[TELEPORT]` and the waypoint header (`autogengridf=(-1.0,11.00)`,
+  `teleportwp`, `pitlanepaths=(2,3)`, `trackstate=395`, `number_waypoints=12289`) are identical.
+- All 12,158 lap waypoints are identical: same racing line and speeds. The lane leaves the lap at waypoint
+  12145 (60,575 m, 5 m into the strip) and rejoins at waypoint 47 (85 m), as before.
+- Only `[PITS]`, `[AUX]`, the 45 pit lane waypoints and the 22 pit box waypoints differ.
+- Rules of "For the Python pipeline" 5: `wp_pitlane=(1)` on every waypoint; the last pit waypoint points on to
+  waypoint 47 on the racing line; each of the 11 boxes has a box and an approach waypoint (branches 34 to 44), the box
+  0.100 m above its `PitPos`, linked from a lane waypoint's third pointer; `[AUX]` has two spots.
+- "No pit box waypoints found" (11 Dec trace) cannot be checked offline. The boxes were already defined in that
+  build, so this change alone may not clear it: read the next trace.
+
+To check in the game (Chris):
+1. AI pit stops in a race: cars leave the fast lane, stop beside the wall at a stand, rejoin the lane and the road.
+2. The trace: "No pit box waypoints found" and "reseting Waypoints for grid and pit" present or gone.
+3. Pit limiter zone: 60 km/h from the entry gate to the exit gate; no speeding penalty on the fast lane.
+4. The player's pit box: the marker is against the wall beside a stand, and the car fits between stand and lane.
+5. Leaving the garage: the spots are now on the paddock side of the fast lane; the car joins the lane without
+   crossing a box.
+6. AI starting from the grid: all cars pull away as in v16r (grid and start are unchanged).
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.
