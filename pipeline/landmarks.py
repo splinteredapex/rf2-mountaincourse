@@ -314,19 +314,30 @@ class Landmarks:
                 found.append((k, -float(it.get("default_length_m", 18.0)), name))   # negative: from a named point
         step = float(np.median(np.diff(sc.st)))
         h, w = float(it.get("height_m", 1.0)), float(it.get("width_m", 0.45))
+        h0, w0 = h, w
         for k, length, nm in found:
             point = length < 0
             length = abs(length)
-            half_len = int((length / 2 + float(it.get("extra_m", 3.0))) / step)
+            # a bridge a film shows differently from the default stone parapet (`styles:` entries, matched by
+            # station_ref within within_m): e.g. Ballaugh Bridge, white railings on a low white wall
+            sty = next((s_ for s_ in it.get("styles") or []
+                        if abs(float(sc.st[k]) - float(sc.st[self._station_index(s_["station_ref"])])) <= float(s_.get("within_m", 40))), {})
+            bi = {**it, **sty}
+            h, w = float(bi.get("height_m", h0)), float(bi.get("width_m", w0))
+            half_len = int((length / 2 + float(bi.get("extra_m", 3.0))) / step)
             rows = np.arange(k - half_len, k + half_len + 1) % (len(sc.st) - 1)
             for side in (1.0, -1.0):
-                o = sc.half[rows] + float(it.get("gap_m", 0.4)) + w / 2
+                o = sc.half[rows] + float(bi.get("gap_m", 0.4)) + w / 2
                 d = np.c_[sc.pe[rows] + side * sc.le[rows] * o, sc.pn[rows] + side * sc.ln[rows] * o]
-                awall(lay, d, h, w, it.get("look", "bridge_stone"), surface, P, "Walls")
-                if it.get("piers", True):
+                awall(lay, d, h, w, bi.get("look", "bridge_stone"), surface, P, "Walls")
+                if bi.get("piers", True):
                     from landmark_models import bridge_piers
-                    bridge_piers(lay, d, h, w, it.get("look", "bridge_stone"), surface, P, "Walls")
-                self._parapet_ads(lay, rows, side, o, w, h, surface, P, it)
+                    bridge_piers(lay, d, h, w, bi.get("look", "bridge_stone"), surface, P, "Walls")
+                if bi.get("railings"):
+                    import street_furniture as sf
+                    sf.railings(lay, d[::2], surface(d[::2, 0], d[::2, 1]) + h, P, look=bi["railings"],
+                                h=float(bi.get("railings_h_m", 0.7)))
+                self._parapet_ads(lay, rows, side, o, w, h, surface, P, bi)
             self.rows.append(dict(name=f"Bridge: {nm}", type="road bridge", status="placed", station_m=f"{sc.st[k]:.0f}",
                                   offset_m="0.0", measured="named map point" if point else f"map bridge, {length:.0f} m",
                                   estimated=("bridge length, " if point else "") + "parapet height and stone",
@@ -345,17 +356,25 @@ class Landmarks:
         # banners: the footbridges the film survey saw with one (data/roadside_survey.csv furniture rows, SEEN:
         # Bray Hill 427 m "blue/white banner", Ramsey 38,407 / 38,410 m "TT Shop banner"); the Bungalow, Lezayre
         # Road and Hillberry bridges are seen without (film 2023 f_1030, f_0759, f_1219)
-        ban_st = []
+        ban_st, paint = [], []
         spath = getattr(sc, "work", sc.root) / "data/roadside_survey.csv"
         if spath.exists():
             for r in csv.DictReader(spath.open(encoding="utf-8")):
                 if r["kind"] == "furniture" and r["value"] == "footbridge" and "banner" in (r.get("notes") or "").lower():
                     ban_st.append(float(r["station_from_m"]))
+                # the paint the film shows (accuracy pass 12 Dec: Lezayre Road, 37,586 m, "green steel footbridge")
+                if r["kind"] == "furniture" and r["value"] == "footbridge" and r.get("confidence") in ("high", "med"):
+                    lk = next((v for w_, v in (("green", "sign_green"), ("white", "steel_white"), ("grey", "steel_grey"),
+                                               ("blue", "sign_blue")) if w_ in (r.get("notes") or "").lower()), None)
+                    if lk:
+                        paint.append((float(r["station_from_m"]), lk))
         for k, length, nm in kept:
             race = any(abs(sc.st[k] - sc.st[j]) < 250 for j in temp_rows)
             if race and not sc.c["race_day"]:
                 continue
-            self._footbridge({"name": nm or "footbridge"}, lay, surface, P, k=k, kind="RaceDay" if race else "Bridges",
+            seen = [lk for s_, lk in paint if abs(float(sc.st[k]) - s_) < 60.0]
+            self._footbridge({"name": nm or "footbridge", **({"look": seen[0]} if seen else {})}, lay, surface, P, k=k,
+                             kind="RaceDay" if race else "Bridges",
                              banner=race or any(abs(float(sc.st[k]) - s_) < 60.0 for s_ in ban_st))
             self.rows[-1].update(name=f"Footbridge{': ' + nm if nm else ''}", type="footbridge",
                                  measured="map (footway on a bridge over the course)" + ("; film: temporary" if race else ""),
@@ -415,7 +434,7 @@ class Landmarks:
             # steel Warren truss, permanent or race-week (film 2023 f_0784: the Ramsey TT bridge is a white lattice
             # too, not a slab; v16q drew the race-week ones as a grey slab with a thin strip); grey on the Mountain
             from landmark_models import lattice_footbridge
-            look = "steel_grey" if 41000 < sc.st[k] < 55400 else "steel_white"
+            look = it.get("look") or ("steel_grey" if 41000 < sc.st[k] < 55400 else "steel_white")
             lattice_footbridge(lay, lay_kind, c0, t, lft, reach, zr, lambda q: float(surface(q[0], q[1])[0]), P, look, clear, deck_w)
             if banner and sc.c.get("race_day", True):
                 # Chris, v16q: "footbridges don't have sponsor hoardings (e.g. Bray Hill)". A banner the full width of

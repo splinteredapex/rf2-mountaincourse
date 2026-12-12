@@ -839,6 +839,12 @@ class Scenery:
             pass
         from landmarks import Landmarks
         self.landmarks = Landmarks(self, surface)
+        # buildings as the films show them: looks for the mapped ones, and the ones the map lacks (film_buildings.py)
+        import film_buildings
+        n_map = len(self.buildings)
+        film_buildings.apply(self, surface, out)
+        if len(self.buildings) != n_map:
+            self._prepare_building_context()
         nb = dropped = trimmed = 0
         kinds: dict[str, int] = {}
         styled_from_map = 0
@@ -871,7 +877,7 @@ class Scenery:
                 if lm and lm.get("model_only"):     # the landmark model draws the whole building
                     st_ = {"kind": (lm.get("style") or {}).get("kind", "landmark"), "source": "landmark model"}
                 else:
-                    st_ = self._building(lay, r, poly, surface, P, idx, lm.get("style") if lm else None)
+                    st_ = self._building(lay, r, poly, surface, P, idx, lm.get("style") if lm else self.film_style.get(idx))
                 if lm:
                     self.landmarks.built(lm, poly, st_, lay, surface, P)
                 kinds[st_["kind"]] = kinds.get(st_["kind"], 0) + 1
@@ -1447,7 +1453,7 @@ class Scenery:
             self.stats["buildings_styled_from_film"] = self.stats.get("buildings_styled_from_film", 0) + 1
         if override:
             st_.update({k: v for k, v in override.items() if k in st_ or k in ("height_m", "tower", "front_look", "sign_look", "bays", "brand")})
-            st_["source"] = "landmark"
+            st_["source"] = override.get("_source", "landmark")
             if "storeys" in override or "storey_h" in override:
                 # a landmark's storey count sets its wall height (it only changed the label before, so the
                 # Ballacraine Hotel, the Central and Ginger Hall stood one storey high: review-v16q captures)
@@ -1813,7 +1819,8 @@ class Scenery:
         # (pipeline/crowds.py edge_map; Chris v16q: spectators stood in front of the hedges)
         self.__dict__.setdefault("edge_log", []).append((np.asarray(d, float), float(h), float(w), mat, kind, float(base)))
         if (mat == "hedge" and base == 0.0 and kind in (None, "Hedges") and self.c.get("hedge_on_bank", True)
-                and len(d) > 1 and h > 1.2 and self.c.get("leaf_cards", True) and self._on_bank(d, surface)):
+                and len(d) > 1 and h > 1.2 and self.c.get("leaf_cards", True)
+                and (self._on_bank(d, surface) if getattr(self, "_film_hedge_bank", None) is None else self._film_hedge_bank)):
             # A Manx hedge is a sod or stone bank with the hedge growing on top, not a wall of leaves from the
             # ground (Run 12 stills: 3-4 m flat leaf boxes on nearly every rural stretch). The bank takes
             # `hedge_bank_share` of the height (held to 0.7-1.3 m, varied per hedge), grassed, with the hedge
@@ -2330,6 +2337,13 @@ class Scenery:
         self._canopy_dense = dict(H=H, T=T, res=res, D=dense)
         k_, _, _ = surface.station_offset(e, n)
         fl_ok = np.array([self.flavour(int(i)).get("no_trees_within_m", 0.0) for i in k_])
+        ftc = self._film_tree_clear()
+        if ftc is not None and len(e):
+            # where the films show the roadside clear of trees (survey `trees` rows: none, or trees_back = beyond
+            # 5 m), the canopy map may not plant one closer (accuracy pass 12 Dec: Milntown parkland, 35.9-36.1 km)
+            side_ = (surface.station_offset(e, n)[1] < 0).astype(int)
+            fl_ok = np.maximum(fl_ok, ftc[k_, side_])
+            self.stats["trees_dropped_film_clear"] = int(((edge_dist(e, n) <= ftc[k_, side_]) & (ftc[k_, side_] > 0)).sum())
         d_e = edge_dist(e, n)
         keep = d_e > fl_ok
         e, n, h, k_ = e[keep], n[keep], h[keep], k_[keep]
@@ -2376,6 +2390,34 @@ class Scenery:
                 self.lined[run, col] = True
                 runs += 1
         self.stats["hedges_from_canopy"] = runs
+
+    def _film_tree_clear(self):
+        """Per station and side (0 left, 1 right): how far from the road edge the films show no trees, from the
+        `trees` rows of data/roadside_survey.csv: `none` = scenery.film_trees_none_clear_m (20 m), `trees_back`
+        (trees beyond 5 m) = scenery.film_trees_back_clear_m (6 m), else 0. Same film precedence as the edges.
+        SEEN: that the verge is clear; ESTIMATED: the two distances."""
+        path = getattr(self, "work", self.root) / "data/roadside_survey.csv"
+        if not path.exists() or not self.c.get("film_tree_clear", True):
+            return None
+        rank = {("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3,
+                ("video_harrison", "med"): 2, ("video_2023", "low"): 1}
+        n10 = int(self.st[-1] // 10) + 1
+        best = {}
+        for r in csv.DictReader(path.open(encoding="utf-8")):
+            q = rank.get((r["film"], r["confidence"]), 0)
+            if r["kind"] != "trees" or q < 2:
+                continue
+            a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
+            for side in ("L", "R") if r["side"] == "B" else (r["side"],):
+                for c10 in range(max(0, int(a // 10)), min(n10, int(np.ceil(b / 10)))):
+                    if q > best.get((side, c10), (0,))[0]:
+                        best[(side, c10)] = (q, r["value"])
+        dist = {"none": float(self.c.get("film_trees_none_clear_m", 20.0)),
+                "trees_back": float(self.c.get("film_trees_back_clear_m", 6.0))}
+        out = np.zeros((n10, 2))
+        for (side, c10), (_, v) in best.items():
+            out[c10, 0 if side == "L" else 1] = dist.get(v, 0.0)
+        return out[np.clip((self.st // 10).astype(int), 0, n10 - 1)]
 
     def _edge_coverage(self, src, out):
         """CLAUDE.md rule: every build reports where each side's edge came from, and the bare runs over 100 m
@@ -2464,13 +2506,37 @@ class Scenery:
             if not topf and r["value"] in ("rendered_wall", "stone_wall", "garden_wall_low") and HEDGE_ON_WALL.search(nt_) \
                     and not re.search(r"\bno hedge", nt_, re.I) and self.c.get("hedge_on_walls", True):
                 topf = "h"
+            # railings are drawn as railings in the paint the film shows, on a low wall where the notes say so
+            # (accuracy pass 12 Dec: they were a solid grey sheet; Ballaugh Bridge, Milntown, the school, Lezayre Road)
+            rail = ""
+            if r["value"] == "railings":
+                # the colour word that stands before "railings" ("black iron railings on low brick wall, white flats
+                # behind" is black), else any colour word in the notes
+                paint_ = (("white", "steel_white"), ("green", "sign_green"), ("blue", "sign_blue"), ("black", "trim_black"),
+                          ("iron", "trim_black"), ("dark", "trim_black"))
+                own_ = re.search(r"\b(white|green|blue|black|iron)\b(?:[ -]\w+){0,3}?[ -]+railings", nt_, re.I)
+                look = dict(paint_)[own_.group(1).lower()] if own_ else next(
+                    (lk for w_, lk in paint_ if re.search(w_, nt_, re.I)), "steel_grey")
+                foot_ = re.search(r"on (?:a |the )?(?:low |white |painted )*(stone|slate|rendered|brick|white)?\s*wall|"
+                                  r"(stone|rendered|brick)? ?wall at (?:the |its )?foot", nt_, re.I)
+                wm = ""
+                if foot_:
+                    w_ = (foot_.group(1) or foot_.group(2) or "stone").lower()
+                    wm = {"rendered": "wall_house", "white": "wall_house", "brick": "wall_brick"}.get(w_, "stone_wall")
+                rail = f"{look}|{wm}"
+            elif r["value"] in ("garden_wall_low", "rendered_wall", "brick_wall", "stone_wall") and \
+                    re.search(r"railings", nt_, re.I) and not re.search(r"(pedestrian|junction|guard) railings", nt_, re.I):
+                # a wall the film shows with railings on it (Ramsey's front gardens): the wall, then rails on top
+                look = next((lk for pat, lk in ((r"white rail", "steel_white"), (r"green rail", "sign_green"),
+                                                (r"blue rail", "sign_blue")) if re.search(pat, nt_, re.I)), "trim_black")
+                rail = f"{look}|TOP"
             a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
             if r["film"] == NEWER_FILM and r["confidence"] in ("med", "high") and r["value"] in CHANGES:
                 newer.append((r, a, b))
             for side in ("L", "R") if r["side"] == "B" else (r["side"],):
                 for c10 in range(max(0, int(a // 10)), min(n10, int(np.ceil(b / 10)))):
                     if q > best.get((side, c10), (0,))[0]:
-                        best[(side, c10)] = (q, r["value"], r["height"], r["setback"], topf)
+                        best[(side, c10)] = (q, r["value"], r["height"], r["setback"], topf, rail)
         # the newer film wins for what changes year to year (fences, rails, barriers, an open verge), but only over
         # a cell whose edge is itself one of those: walls, banks and hedges do not come and go (review-v16j plan 2)
         n_new = 0
@@ -2499,6 +2565,7 @@ class Scenery:
             hcl = np.array([g[2] if g else "" for g in got], dtype=object)[cell]
             sbk = np.array([g[3] if g else "" for g in got], dtype=object)[cell]
             tfc = np.array([g[4] if g else "" for g in got], dtype=object)[cell]
+            rlc = np.array([g[5] if g and len(g) > 5 else "" for g in got], dtype=object)[cell]
             known = val != ""
             self.surveyed[:, col] = known & np.array([SURVEY_EDGE.get(v) is None for v in val])
             opened[side] = float(self.surveyed[:, col].sum() * step)
@@ -2517,7 +2584,7 @@ class Scenery:
                 "lined": round(float((want & self.lined[:, col]).sum()) * step / 1000, 1),
                 "opening": round(float((want & gap).sum()) * step / 1000, 1)}
             # one run per stretch of the same edge, height class and setback
-            key = np.array([f"{v}|{h}|{b}|{t_}" for v, h, b, t_ in zip(val, hcl, sbk, tfc)], dtype=object)
+            key = np.array([f"{v}|{h}|{b}|{t_}|{rl}" for v, h, b, t_, rl in zip(val, hcl, sbk, tfc, rlc)], dtype=object)
             brk = np.r_[True, key[1:] != key[:-1]]
             grp = np.cumsum(brk)
             for run in _runs(ok):
@@ -2534,7 +2601,13 @@ class Scenery:
                     k = sub[::every] if len(sub) > 2 * every else sub[[0, -1]]
                     # the foot clear of the road edge (a hedge on a bank is drawn on a wider bank: review-v16j,
                     # 5.5 km of bank foot was 0.1 m inside the edge), and behind a pavement where there is one
-                    foot = max(w + 0.6, 1.4) if mat == "hedge" else w
+                    # the film decides what a hedge stands on (accuracy pass, 12 Dec: the build put a planed turf bank
+                    # under a random share of every hedge; the 2023 film at 28.5-29.3 km shows hedges leafy to the
+                    # verge where the survey says `hedge`, and a bank only where it says `hedge_bank`). SEEN per row.
+                    film_bank = None
+                    if mat == "hedge" and self.c.get("hedge_bank_from_film", True):
+                        film_bank = val[sub[0]] == "hedge_bank"
+                    foot = (max(w + 0.6, 1.4) if film_bank is not False else w) if mat == "hedge" else w
                     back = np.maximum(max(back, 0.15), np.where(self.pav[k, col], self.c["pavement_width_m"] + 0.15, 0.0))
                     o = self.half[k] + back + foot / 2
                     d = np.c_[self.pe[k] + sg * self.le[k] * o, self.pn[k] + sg * self.ln[k] * o]
@@ -2562,8 +2635,29 @@ class Scenery:
                         if len(run_) < 2:
                             continue
                         dd = d[run_]
+                        if val[sub[0]] == "railings" and rlc[sub[0]] and self.c.get("survey_railings", True):
+                            look_, wm_ = rlc[sub[0]].split("|")
+                            base_ = 0.0
+                            if wm_:                 # a low wall under the rails (height ESTIMATED 0.45 m)
+                                base_ = 0.45
+                                self._wall(lay, dd, base_, 0.3, wm_, surface, P)
+                            else:
+                                self.__dict__.setdefault("edge_log", []).append((np.asarray(dd, float), float(h), 0.06, "metal", None, 0.0))
+                            sf.railings(lay, dd, surface(dd[:, 0], dd[:, 1]) + base_, P, look=look_, h=max(h - base_, 0.6))
+                            self.stats["survey_railings_m"] = self.stats.get("survey_railings_m", 0) + int(len(dd) * every * step)
+                            continue
                         for p0 in range(0, len(dd) - 1, 100):
+                            self._film_hedge_bank = film_bank
                             self._wall(lay, dd[p0:p0 + 101], h, w, mat, surface, P)
+                            self._film_hedge_bank = None
+                            if rlc[sub[0]].endswith("|TOP") and self.c.get("survey_railings", True):
+                                dt_ = dd[p0:p0 + 101]       # rail height above the wall ESTIMATED 0.6 m
+                                sf.railings(lay, dt_, surface(dt_[:, 0], dt_[:, 1]) + h, P, look=rlc[sub[0]].split("|")[0], h=0.6)
+                                self.stats["survey_wall_railings_m"] = self.stats.get("survey_wall_railings_m", 0) + \
+                                    int(len(dt_) * every * step)
+                            if film_bank is not None:
+                                kb = "survey_hedge_on_bank_m" if film_bank else "survey_hedge_to_ground_m"
+                                self.stats[kb] = self.stats.get(kb, 0) + int(len(dd[p0:p0 + 101]) * every * step)
                             if tfc[sub[0]] == "h":
                                 # the hedge behind the wall, showing above it (total about 1.6 / 2.0 / 2.5 m by height class)
                                 kk = k[run_][p0:p0 + 101]

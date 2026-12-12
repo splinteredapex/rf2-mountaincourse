@@ -211,6 +211,10 @@ output:
 scenery:                       # automatic layer from OpenStreetMap / Overture (see pipeline/scenery.py)
   keep_road_clear: {margin_m: 0.3, height_m: 4.2}   # nothing may stand on the road: faces further inside the road edge than margin_m and lower than height_m are left out (build/lap/carriageway_cleared.csv)
   reach_m: 400
+  # Buildings from the film rows: accuracy sectors 1 and 3 each wrote one (12 Dec merge). pipeline/film_buildings.py
+  # (sector 3) styles first and is the only one that adds the buildings the map lacks; Scenery._film_style (sector 1)
+  # styles what it did not reach. Both adding drew each film-only house twice.
+  film_buildings_missing: false
   # How far each side road is modelled beyond its mouth, carried on through the map's next pieces (the map splits a
   # road at every junction, so the first piece alone stopped 20-40 m in: 111 of 382 under 30 m in v16i; Chris 11 Dec).
   # Estimated: far enough that the road is seen to go somewhere from the course and in replays.

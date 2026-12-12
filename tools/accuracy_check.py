@@ -65,8 +65,8 @@ def built_class(prefix, mat):
     if prefix == "Walls":
         if mat in ("bank", "grass_verge", "turf_bank"):
             return "bank"
-        if mat.startswith("fence") or mat in ("railings", "metal"):      # metal = surveyed railings and armco
-            return "fence"
+        if mat.startswith("fence") or mat in ("railings", "metal", "bld_wall"):
+            return "fence"          # metal = a railing drawn as a sheet; bld_wall = posts and rails in atlas paint
         if mat.startswith("rock"):
             return "rock"
         return "wall"
@@ -78,8 +78,9 @@ def built_class(prefix, mat):
 def read_meshes(build):
     """Vertices of every edge-like object, as (x_east, y_north, class)."""
     pts, cls = [], []
-    files = sorted(Path(build).glob("scenery_s*.obj")) or [Path(build) / "scenery.obj"]      # a section build has one file
-    for f in files + sorted(Path(build).glob("landmark*.obj")):
+    files = sorted(Path(build).glob("scenery_s*.obj")) + sorted(Path(build).glob("landmark*.obj"))
+    files = files or [f for f in (Path(build) / "scenery.obj",) if f.exists()]      # a section build: one file
+    for f in files:
         cur = None
         with open(f, "r", errors="ignore") as fh:
             for line in fh:
@@ -99,6 +100,8 @@ def main():
     ap.add_argument("build")
     ap.add_argument("--out", default=None)
     ap.add_argument("--survey", default=str(ROOT / "data/roadside_survey.csv"))
+    ap.add_argument("--from", dest="lo", type=float, default=None, help="only stations from here (m)")
+    ap.add_argument("--to", dest="hi", type=float, default=None, help="only stations up to here (m)")
     a = ap.parse_args()
     build = Path(a.build)
     out = Path(a.out) if a.out else build / "accuracy"
@@ -110,6 +113,8 @@ def main():
     left = np.c_[-t[:, 1], t[:, 0]]
     tree = cKDTree(xy)
     lap = float(st[-1])
+    lo = max(float(st[0]), a.lo if a.lo is not None else -1e9)        # a section build covers part of the lap
+    hi = min(lap, a.hi if a.hi is not None else 1e9)
 
     pts, cls = read_meshes(build)
     print(f"{len(pts):,} edge vertices read", file=sys.stderr)
@@ -129,6 +134,7 @@ def main():
         bldbins[s].add(b)
 
     film = {}                                         # (bin, side) -> (class, setback max, film, notes)
+    rank = {}
     bld_rows = []
     with open(a.survey, newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
@@ -142,17 +148,18 @@ def main():
                 if not c:
                     continue
                 sb = SETBACK_MAX.get((r.get("setback") or "").strip(), 6.0)
-                # the row the generator uses: 2023 high, 2023 med, 2025 high, 2025 med, 2023 low (scenery._survey_edges;
-                # 2025 low is not used). Before 12 Dec the last row in the file won, so a low-confidence 2025 row
-                # ("left hidden by fairing") was scored against an edge built from a 2023 high row.
+                # where the two films or two rows disagree, the same precedence as the generator
+                # (scenery._survey_edges): 2023 high, 2023 med, 2025 high, 2025 med, 2023 low. Before 12 Dec the
+                # last row in the file won, so the build was marked wrong against a reading it rightly did not use.
                 q = RANK.get((r.get("film", ""), r.get("confidence", "")), 0)
-                if not q:
+                if not q:                   # 2025 low is not used by the generator
                     continue
                 for s in sides:
-                    for b in range(int(max(s0, 0) // BIN), int(np.ceil(min(s1, lap) / BIN))):
-                        if q > film.get((b, s), (0,) * 6)[5]:
+                    for b in range(int(max(s0, lo) // BIN), int(min(s1, hi) // BIN) + 1):
+                        if q > rank.get((b, s), -1):
+                            rank[(b, s)] = q
                             film[(b, s)] = (c, sb, r.get("film", ""), (r.get("notes") or "")[:60], r.get("confidence", ""), q)
-            elif r["kind"] == "building":
+            elif r["kind"] == "building" and s1 >= lo and s0 <= hi:
                 for s in sides:
                     bld_rows.append((s0, s1, s, r["value"], r.get("film", ""), (r.get("notes") or "")[:60]))
 
