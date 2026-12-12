@@ -21,7 +21,8 @@ the ground itself rises at the roadside (0.6 m or more within 8 m of the edge, r
 meshes): on the Mountain the "bank" is the hillside, and the generator rightly draws no free-standing bank in
 front of it (built column: hillside@rise).
 
-Buildings: a film building row agrees if a building object stands on that side within its span and 45 m.
+Buildings: a film building row agrees if a building object stands on that side within its span (30 m either
+way along the road: the film sees a building ahead of the camera) and 45 m.
 Writes <out>.csv (one row per station and side), <out>_runs.csv (runs of 30 m or more not agreeing, longest first)
 and prints the score per sector and per kilometre. Seen = the film rows; the build side is measured from its meshes.
 """
@@ -44,7 +45,7 @@ EDGE_CLASS = {
     "stone_wall": "wall", "garden_wall_low": "wall", "rendered_wall": "wall", "brick_wall": "wall",
     "bridge_parapet": "wall",
     "sod_bank": "bank",
-    "fence_timber": "fence", "fence_post_wire": "fence", "railings": "fence",
+    "fence_timber": "fence", "fence_post_wire": "fence", "railings": "fence", "armco": "fence",
     "barrier_temp": "barrier",
     "open_grass": "open", "open": "open", "open_moor": "open", "pavement_only": "open", "none": "open",
     "car_park": "open", "layby": "open",
@@ -71,7 +72,7 @@ def built_class(prefix, mat):
     if prefix == "Walls":
         if mat in ("bank", "grass_verge", "turf_bank"):
             return "bank"
-        if mat.startswith("fence") or mat == "railings":
+        if mat.startswith("fence") or mat in ("railings", "metal"):     # railings and armco are drawn in "metal"
             return "fence"
         if mat.startswith("rock"):
             return "rock"
@@ -85,6 +86,9 @@ RANK = {("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", 
         ("video_harrison", "med"): 2, ("video_2023", "low"): 1}
 RISE_M = 0.6                   # ground this much above the road within RISE_REACH of the edge is a bank
 RISE_REACH = 8.0
+
+
+BLD_ALONG = 30.0      # m along the road a film building row may sit from the built footprint
 
 
 def read_ground(build):
@@ -223,7 +227,8 @@ def main():
     bscore = defaultdict(lambda: defaultdict(int))
     brows = []
     for s0, s1, s, val, fl, notes in bld_rows:
-        bins = range(int(s0 // BIN), int(s1 // BIN) + 1)
+        # the film sees a building ahead of the camera: its row can sit 20-30 m early against the map footprint
+        bins = range(int((s0 - BLD_ALONG) // BIN), int((s1 + BLD_ALONG) // BIN) + 1)
         hit = any(b in bldbins[s] for b in bins)
         sec = next((n for lo, hi, n in SECTORS if lo <= s0 < hi), SECTORS[0][2])
         bscore[sec]["agree" if hit else "missing"] += 1
