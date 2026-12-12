@@ -192,6 +192,7 @@ def film_building_style(value, notes):
     if walls:
         out["wall"] = walls[0]
         out["film_walls"] = list(dict.fromkeys(walls))
+        out["film_order"] = bool(re.search(r"\bthen\b", n))
         w = walls[0]
         out["chimney"] = "chimney_stone" if w.startswith("stone") else ("chimney_brick" if w.startswith("brick") else "chimney_render")
     for pat, k in _FILM_STOREYS:
@@ -1478,7 +1479,7 @@ class Scenery:
         4 to 14 m back (a footprint traced off a roof, a road line a few metres out), and the gap was then filled by a
         garden wall the film does not have. A mapped house is moved, footprint and all, straight towards the road when
           - its film `building` row gives a set-back of 0, 1 or 2 (SEEN),
-          - the best film `edge` row on at least half of its 10 m cells is `building_front` (SEEN: its wall is the edge),
+          - the best film `edge` row on at least two thirds of its 10 m cells is `building_front`, and its row covers half its length (SEEN: its wall is the edge),
           - no other building on that side stands nearer the road along its span (that one is then the film's), and
           - the moved footprint touches no other building and no side road.
         It stops at the back of the pavement (or the row's set-back, if larger). ESTIMATED: the exact distance.
@@ -1540,7 +1541,11 @@ class Scenery:
             if any(info[k][3] < d - 0.05 or info[k][2] != side or self.landmarks.for_building(k) for k in grp):
                 continue                            # it is not the front of its group, or the group holds a landmark
             cells = range(int(s0 // 10), int(s1 // 10) + 1)
-            if 2 * sum(best.get((side, c), (0, ""))[1] == "building_front" for c in cells) < len(cells):
+            if 3 * sum(best.get((side, c), (0, ""))[1] == "building_front" for c in cells) < 2 * len(cells):
+                continue
+            # the row is this house's: it covers at least half of the house's length (Crosby 6,306 m L: a 47 m2 footprint
+            # 3 m inside the next cottage's row was pulled to the kerb of a yard the 2023 film shows open at 145.9 s)
+            if min(s1, row["b"]) - max(s0, row["a"]) < 0.5 * (s1 - s0):
                 continue
             if any(k not in grp and v[2] == side and v[1] >= s0 - 2.0 and v[0] <= s1 + 2.0 and v[3] < d - 2.0 for k, v in info.items()):
                 continue
@@ -1704,7 +1709,7 @@ class Scenery:
         film = None if override else self._film_style(poly, st_["kind"])
         if film:
             # the film row's colour, storeys, roof and kind (SEEN) replace the rule's random pick
-            st_.update({k: v for k, v in film.items() if k in st_ or k == "film_walls"})
+            st_.update({k: v for k, v in film.items() if k in st_ or k in ("film_walls", "film_order")})
             if film.get("kind") and film["kind"] != "shop":
                 st_["shopfront"] = False            # the film calls it a house or a terrace: no shopfront by the rule's dice
             st_["source"] = (st_["source"] + ";" if st_["source"] != "rule" else "") + film["film_source"]
@@ -1714,7 +1719,7 @@ class Scenery:
                 st_["ridge"] = "road"
             self.stats["buildings_styled_from_film"] = self.stats.get("buildings_styled_from_film", 0) + 1
         if override:
-            st_.update({k: v for k, v in override.items() if k in st_ or k in ("height_m", "tower", "front_look", "sign_look", "bays", "brand")})
+            st_.update({k: v for k, v in override.items() if k in st_ or k in ("height_m", "tower", "front_look", "sign_look", "bays", "brand", "film_walls", "film_order")})
             st_["source"] = override.get("_source", "landmark")
             if "storeys" in override or "storey_h" in override:
                 # a landmark's storey count sets its wall height (it only changed the label before, so the
@@ -1750,6 +1755,10 @@ class Scenery:
                 hr=hr, wall_tint=wall_tint, roof_tint=roof_tint, base=base, top_ground=top_ground, to_road=to_road,
                 dist_road=dist_road, override=override)):
             return st_                              # drawn as a Manx house type (pipeline/house_types.py)
+        if st_.get("film_order") and len(st_.get("film_walls") or []) > 1 and st_["film_walls"][-1] in CELLS:
+            # "blue-grey house then white cottages" on a footprint drawn as one block: the block takes the colour of the
+            # most houses (the last named); a front long enough still gets the first colour on its first house
+            st_["wall"] = st_["film_walls"][-1]
         shape = st_["roof_shape"]
         frame = Frame(poly, road_dir if st_["ridge"] == "road" else None)
         if shape == "mono" and override and override.get("mono_high") in ("front", "back"):
@@ -1925,13 +1934,20 @@ class Scenery:
             if st_.get("film_walls"):
                 looks_ = [l_ for l_ in st_["film_walls"] if l_.startswith(("render", "pastel", "pebble"))]   # the film's colours only
             at_ = 0.0 if len(looks_) > 1 else 1e9      # one film colour: the terrace stays that colour
+            # "blue-grey house then white cottages": the colours in the order the rider meets them (villages pass)
+            order_ = bool(st_.get("film_order")) and len(looks_) > 1
+            fwd_ = float(np.dot(t_dir, road_dir)) >= 0
+            np_ = max(1, int(round(ln / 5.5)))
+            ip_ = 0
             while at_ < ln - 3.0:
-                w_ = float(hr.uniform(4.5, 6.5))
+                w_ = ln / np_ if order_ else float(hr.uniform(4.5, 6.5))
                 w_ = min(w_, ln - at_)
-                if hr.random() < 0.6:
+                if order_ or hr.random() < 0.6:
                     p0_, p1_ = a + t_dir * at_ + outward * 0.03, a + t_dir * (at_ + w_) + outward * 0.03
                     zt_ = min(eave + float(fr(((p0_ + p1_) / 2)[None])[0]), eave + 50) - 0.05
-                    lay.textured("Buildings", str(hr.choice(looks_)), cx, cy,
+                    lk_ = looks_[min(ip_ if fwd_ else np_ - 1 - ip_, len(looks_) - 1)] if order_ else str(hr.choice(looks_))
+                    ip_ += 1
+                    lay.textured("Buildings", lk_, cx, cy,
                                  [P(*p0_, top_ground), P(*p1_, top_ground), P(*p1_, zt_), P(*p0_, zt_)],
                                  normal=np.array([*outward, 0.0]))
                 at_ += w_

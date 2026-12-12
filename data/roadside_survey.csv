@@ -3086,6 +3086,8 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 23372,23397,R,edge,garden_wall_low,low,1,cream cottage with porch behind low wall,low,video_harrison,399.3,399.7
 23374,23374,R,opening,junction_lane,,,sandy yard gap between a stone cottage and a plot,low,video_2023,488.6,488.6
 23374,23374,R,side_road,houses_both,,,about 20 m seen,low,video_2023,488.6,488.6
+23376,23400,R,edge,fence_timber,mid,2,pale timber panel fence with a scalloped top at the back of the pavement; blue-grey and white houses behind,high,video_2023,488.5,488.8
+23380,23400,R,building,terrace,,3-5,"blue-grey house then white terraced cottages with glazed porches, two-storey, slate roofs and chimneys, behind a timber fence",high,video_2023,488.5,488.8
 23380,23392,R,edge,fence_timber,mid,2,timber fence,low,video_2023,488.7,488.9
 23392,23410,L,edge,garden_wall_low,mid,2,stone/brick garden walls under trees; signboard,med,video_2023,488.9,489.2
 23392,23410,R,building,chapel,,2,small dark stone chapel with arched window,med,video_2023,488.9,489.2

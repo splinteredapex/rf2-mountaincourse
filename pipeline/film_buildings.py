@@ -77,6 +77,7 @@ SIZE = {"house_detached": (11, 8, 2), "house_semi": (14, 8, 2), "terrace": (30, 
 # rows that describe one building, unless their notes speak of several
 # (not the house rows: "white house at the corner" is also the best reading there is of its unsurveyed neighbours)
 SINGLE = {"chapel", "church", "pub", "hotel", "shop", "cafe", "hall", "school", "public_building", "garage_workshop"}
+ONE_ALWAYS = {"chapel", "church", "pub", "hotel", "hall", "school"}
 PLURAL = re.compile(r"houses|cottages|bungalows|shops|buildings|semis|terrace|row of|pair of|\bboth\b", re.I)
 SETBACK = {"0": 1.0, "1": 2.0, "2": 3.0, "3-5": 5.0, "5+": 10.0, "": 8.0}
 HOMES = {"house_detached", "house_semi", "terrace", "bungalow", "cottage", "pub", "hotel", "shop", "cafe"}
@@ -217,9 +218,13 @@ def apply(sc, surface, out=None):
         # the road of those on its span, not every footprint within the slack (villages pass 12 Dec, Kirk Michael
         # 23,392-23,410 m R: one "small dark stone chapel" row turned four buildings to stone, three of them the white
         # and cream houses the 2023 film shows at 488.6-489.1 s). The others keep the rows that do describe them.
-        if r["value"] in SINGLE and b - a <= 30.0 and not PLURAL.search(r.get("notes", "")) and len(hits) > 1:
+        # (a pub, hotel, chapel, church or hall is one building however long the row: Parliament Square, Ramsey, one
+        # "large pale yellow 3-storey building with clock gable" row made ten yellow pubs, 38,116-38,199 m L)
+        if r["value"] in SINGLE and (b - a <= 30.0 or r["value"] in ONE_ALWAYS) and not PLURAL.search(r.get("notes", "")) \
+                and len(hits) > 1:
+            mid_ = (a + b) / 2
             hits = [min(hits, key=lambda t: (sc.buildings[t[0]][1].area < 45.0, not (t[1][1] >= a - 4.0 and t[1][0] <= b + 4.0),
-                                             t[1][3]))]
+                                             round(t[1][3] / 3.0), abs((t[1][0] + t[1][1]) / 2 - mid_)))]
             g0 = sc.buildings[hits[0][0]][1].centroid
             sc.film_single[(r["film"], a, b, side, r["value"])] = (round(g0.x, 1), round(g0.y, 1))
         hits.sort(key=lambda t: t[1][0])
@@ -242,6 +247,10 @@ def apply(sc, surface, out=None):
             style = {"_source": f"film:{r['film']}"}
             if walls:
                 style["wall"] = walls[k % len(walls)]
+                # every colour the row names, for a terrace drawn from one footprint: each house one of them, and a row
+                # that names one colour keeps the terrace that colour (the paint panels were random pastels otherwise)
+                style["film_walls"] = list(walls)
+                style["film_order"] = bool(re.search(r"\bthen\b", r.get("notes", ""), re.I))   # "blue-grey house then white cottages"
                 style["chimney"] = "chimney_stone" if style["wall"].startswith("stone") else (
                     "chimney_brick" if style["wall"].startswith("brick") else "chimney_render")
                 k += 1
