@@ -92,6 +92,38 @@ Both files are keyed to the first trace of the course (`data/centreline_v1.csv`,
 `data.station_reference`). `pipeline/restation.py` moves their stations onto the current line, so new
 versions of either file can be dropped in unchanged.
 
+### What the film survey's notes and other rows now drive (accuracy pass, 12 Dec 2026)
+
+`data/roadside_survey.csv` (docs/film-survey.md) gives the edge kind per 10 m and side. Its notes, and its building
+and tree rows, are read as well; every rule below is general (whole lap) and keyed to the survey's own words.
+Seen: that the thing is there. Estimated: sizes, spacing and exact places.
+
+| What | Read from | Drawn as | Knob (`scenery.` in config/course.yaml) |
+| --- | --- | --- | --- |
+| Buildings: colour, storeys, roof, kind | `building` rows (value and notes) | the mapped building beside the row takes the look; a row with no mapped building gets a plain one of its type (`pipeline/film_buildings.py`, listed in `build/<section>/buildings.csv`) | `film_buildings`, `film_buildings_add`, `film_building_tol_m` |
+| Filling stations | `building` rows, value `petrol_station` | a canopy on posts (on the map's `roof` footprint where there is one) and a white flat-roofed shop | as above |
+| Trees at the edge | `trees` rows: `canopy_over_road`, `trees_close` | a row of trees 2-5 m from the edge (`_survey_trees`); where no tree row covers a stretch, trees an edge note mentions ("hedge and trees", "trees overhead") | `survey_trees`, `survey_edge_trees`, `survey_tree_every_m`, `survey_tree_over_every_m` |
+| White walls | edge notes: white-painted, whitewashed, white rendered | material `wall_white` | - |
+| Red-and-white painted walls | edge notes: "painted red and white" | red and white blocks | - |
+| Railings | edge value `railings`; colour and "on low wall" from the note | posts and rails (was a solid sheet) | - |
+| Timber fences | edge value `fence_timber`; "post-and-rail", "rail fence", "picket", "paling" in the note | open posts and rails, or pickets; other timber fences stay boarded | - |
+| Hedge behind a fence | "hedge behind" in a fence note | a hedge 1.1 m behind the fence | - |
+| Growth on sod banks | sod-bank notes: hedge; gorse, hawthorn, scrub | a hedge on the top, or gorse and scrub over it | `survey_bank_growth` |
+| Heights | "~0.9 m", "about 2 m high" in an edge note | that height instead of the low/mid/high class | - |
+
+Sod banks and rock cuttings are rounded (a shoulder at 62 % of the height, turf over the top, ends tapered), a bank
+at least 1.25 times as wide as it is tall, with bracken, gorse and heather on the face that looks at the road
+(`bank_rounded`, `bank_face_growth`, `bank_face_growth_every_m`). A hedge on a bank is as wide as the bank's shoulder
+(`hedge_on_bank_width`). Bridges the films show differently from bare stone are listed under `overrides` of the
+"Bridges from the map" entry in `config/landmarks.yaml` (white parapets at Ballig and Barregarrow Bottom, white
+railings at Ballaugh).
+
+A race barrier the film saw (`pipeline/dressing.py` `survey_barriers`) is left out only across a real junction mouth,
+not beside every mapped path that runs along the course. A scaffold stand (`landmark_models.stand`) keeps its lowest
+row just under road level where the ground falls away. Where the survey's stations are off against mapped junctions
+and footprints, the correction is data: `data/survey_station_fixes.csv` (film, station as placed, shift, basis;
+sector 2: up to +186 m at Barregarrow and +72 to +135 m from Kirk Michael to Bishopscourt), the rows naming a film, beside sector 3's `*` rows). They are written against the file's own stations and were
+laid on it once with `tools/film_survey.py merge --fix-window 12300 27500` (1,127 rows moved, no other row).
 ### What the film survey drives beyond the edge type (accuracy pass, 12 Dec 2026)
 
 `data/roadside_survey.csv` (the continuous per-side survey) also sets, each with a knob under `scenery`:

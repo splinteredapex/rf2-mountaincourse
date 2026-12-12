@@ -246,6 +246,23 @@ def residuals(fr, targets, reach=200.0):
 
 def cmd_merge(a):
     """Agents' rows -> data/roadside_survey.csv, stations re-placed from matched junctions."""
+    fw = getattr(a, "fix_window", None)
+    if fw:
+        # a sector's hand-checked fixes laid on the file as it stands, nothing re-placed: for fix rows written
+        # against the file's own stations (sector 2, 12 Dec 2026). Once per window: a second run shifts again.
+        lo, hi = map(float, fw)
+        cur = ROOT / "data/roadside_survey.csv"
+        rd = csv.DictReader(open(cur, encoding="utf-8"))
+        cols, allr = rd.fieldnames, list(rd)
+        n = apply_station_fixes([r for r in allr if lo <= float(r["station_from_m"]) < hi])
+        allr.sort(key=lambda r: (float(r["station_from_m"]), r["side"], r["kind"]))
+        with open(cur, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=cols)
+            w.writeheader()
+            w.writerows(allr)
+        print(f"merge --fix-window {lo:.0f} {hi:.0f}: {n} rows moved by data/survey_station_fixes.csv; "
+              f"every other row kept ({len(allr)} rows)")
+        return
     rows = []
     for f in sorted(glob.glob(str(OUT / "*.csv"))):
         film = os.path.basename(f).split("__")[0]
@@ -574,6 +591,9 @@ def main():
     ap.add_argument("film", nargs="?", choices=list(FILMS))
     ap.add_argument("--window", nargs=2, type=float, metavar=("FROM_M", "TO_M"),
                     help="merge: re-place only the rows that now stand between these stations; keep the rest of the file")
+    ap.add_argument("--fix-window", nargs=2, type=float, metavar=("FROM_M", "TO_M"),
+                    help="merge: no re-placing; apply data/survey_station_fixes.csv to the file's rows that stand "
+                         "between these stations (once per window)")
     ap.add_argument("--no-landmarks", dest="landmarks", action="store_false",
                     help="merge: anchor on junctions only (as before 11 Dec), to compare the residuals")
     a = ap.parse_args()

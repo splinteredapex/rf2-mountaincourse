@@ -70,7 +70,7 @@ ATLAS = {
         ("leylandii", (0.12, 0.24, 0.12)), ("cordyline", (0.36, 0.42, 0.22)), ("gorse", (0.22, 0.30, 0.12)),
         ("gorse_flower", (0.66, 0.60, 0.16)), ("heather", (0.36, 0.28, 0.30)), ("fuchsia", (0.30, 0.36, 0.18)), ("copper_beech", (0.32, 0.17, 0.17)), ("douglas_fir", (0.11, 0.22, 0.13)), ("ash_dying", (0.36, 0.40, 0.24)), ("bracken", (0.40, 0.45, 0.20)),
         ("bark_brown", (0.30, 0.23, 0.16)), ("bark_grey", (0.31, 0.30, 0.27)), ("bark_silver", (0.70, 0.68, 0.64)),
-        ("bark_red", (0.45, 0.28, 0.20)), ("bark_palm", (0.40, 0.34, 0.26)),
+        ("bark_red", (0.38, 0.29, 0.23)), ("bark_palm", (0.40, 0.34, 0.26)),
         ("bark_smooth", (0.45, 0.44, 0.41)), ("bark_cherry", (0.45, 0.28, 0.22)), ("bark_dark", (0.24, 0.20, 0.17)),
         ("bark_pink_grey", (0.44, 0.40, 0.38)),
     ],
@@ -473,7 +473,7 @@ SPECIES = {   # crown: shape, height of crown base as a share of the height, cro
     "larch":     dict(shape="cone", base=0.20, rad=0.20, leaf="larch", bark="bark_brown"),
     "douglas_fir": dict(shape="cone", base=0.15, rad=0.16, leaf="douglas_fir", bark="bark_red"),
     "ash_dying": dict(shape="oval", base=0.40, rad=0.24, leaf="ash_dying", bark="bark_grey"),   # thin, pale crown (ash dieback)
-    "pine":      dict(shape="umbrella", base=0.55, rad=0.25, leaf="pine", bark="bark_red"),
+    "pine":      dict(shape="umbrella", base=0.45, rad=0.25, leaf="pine", bark="bark_red"),
     "leylandii": dict(shape="cone", base=0.03, rad=0.20, leaf="leylandii", bark="bark_brown"),
     "cordyline": dict(shape="palm", base=0.70, rad=0.30, leaf="cordyline", bark="bark_palm"),
     # v12 additions (Manx lowland and coastal trees; species shares in config/scenery_style.yaml, ESTIMATED)
@@ -524,7 +524,7 @@ def _choose(rng, ctx):
         if elev > 150 and h > 10 and lt != "broadleaved":   # upland woods on the island are mostly DEFA conifer plantation
             return pick(rng, CONIFER_PLANTATION)
         if rng.random() < (0.4 if lt == "mixed" else 0.08):
-            return pick(rng, {"douglas_fir": 2, "spruce": 1, "pine": 1, "larch": 0.3})
+            return pick(rng, {"douglas_fir": 2, "spruce": 1, "pine": 0.3, "larch": 0.3})   # pine 1 -> 0.3 (12 Dec): bare-poled pines crowded the glens; Glen Helen is beech, sycamore, oak, spruce, Douglas fir (gov.im)
         return pick(rng, mix)
     if fl.get("exposed") or h < 7.5:
         return "hawthorn" if rng.random() < 0.6 else pick(rng, mix)

@@ -77,7 +77,7 @@ surfaces:
     materials: [sand]
   wall:
     stock: "cem,wall,cmwl"
-    materials: [stone_wall, wall_brick, wall_house, wall_industrial, bank, hedge, rock, marshal_hut, coll_tree,
+    materials: [stone_wall, wall_brick, wall_house, wall_white, wall_industrial, bank, hedge, rock, marshal_hut, coll_tree,
                 roof_flat, roof_slate, gate, scoreboard, awning, bld_wall, bld_roof,
                 bld_render, bld_pebbledash, bld_stone, bld_brick, bld_brick_buff, bld_cladding, bld_timber,
                 bld_concrete, bld_slate, bld_tile, bld_metalroof, bld_flatroof, bld_window, bld_door]   # textured building families

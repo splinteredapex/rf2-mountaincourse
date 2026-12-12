@@ -14,6 +14,13 @@ lacks was not there at all. This module reads the `building` rows of data/roadsi
    row's kind at the row's setback, along the road. SEEN: that a building of that kind and colour stands there.
    ESTIMATED: its footprint, its exact place (+- 20 m), its height.
 
+3. draws a filling station's canopy (rows of value `petrol_station` in the 2023 film at med or high confidence):
+   the map draws a canopy as a building of class "roof"; where one stands on the row's side within 160 m, that
+   footprint becomes a canopy on posts (Scenery.build draws sc.film_canopies) instead of a shed, and the nearest
+   building beside it the white flat-roofed shop. MEASURED: the canopy's place and size (map). SEEN: that it is a
+   filling station and the fascia colour. ESTIMATED: clear height 4.3 m. Plain colours, no brand art. (Sector 2,
+   Kirk Michael: the canopy at 24,025 m left, 2023 film 499.7 s.)
+
 Landmarks (config/landmarks.yaml) keep their hand-set look. Knobs: scenery.film_buildings (on/off, slacks).
 Called from Scenery.build before the buildings are drawn; writes <out>/film_buildings.csv.
 """
@@ -66,6 +73,7 @@ SIZE = {"house_detached": (11, 8, 2), "house_semi": (14, 8, 2), "terrace": (30, 
         "public_building": (20, 10, 2), "garage_workshop": (12, 8, 1), "industrial": (24, 14, 1)}
 SETBACK = {"0": 1.0, "1": 2.0, "2": 3.0, "3-5": 5.0, "5+": 10.0, "": 8.0}
 HOMES = {"house_detached", "house_semi", "terrace", "bungalow", "cottage", "pub", "hotel", "shop", "cafe"}
+CANOPY = (11.0, 7.0, 4.3, 0.6)      # canopy length along the road, depth, clear height, fascia depth (m; height ESTIMATED)
 SKIP_NOTES = re.compile(r"scaffold stand|marquee|tipi|grandstand|carport|chalet|canopy seen|caravan|tent\b", re.I)
 
 
@@ -97,7 +105,7 @@ def apply(sc, surface, out=None):
     sc.buildings. Returns the report rows."""
     c = sc.c.get("film_buildings")
     c = {} if c is None or c is True else ({"on": False} if c is False else dict(c))
-    sc.film_style = {}
+    sc.film_style, sc.film_note, sc.film_canopies = {}, {}, []
     path = getattr(sc, "work", sc.root) / "data/roadside_survey.csv"
     if not c.get("on", True) or not path.exists():
         return []
@@ -142,6 +150,36 @@ def apply(sc, surface, out=None):
     n_style = n_add = 0
     for q, a, b, side, r in rows:
         walls, roof, shape, storeys = read_notes(r["value"], r.get("notes", ""))
+        if r["value"] == "petrol_station":
+            mid = (a + b) / 2
+            roofs = [(i, p) for i, p in enumerate(placed) if p[2] == side and p[3] < reach and i not in landmark
+                     and abs((p[0] + p[1]) / 2 - mid) < 160.0 and (sc.buildings[i][0].get("class") or "") == "roof"]
+            if q >= 4 and roofs and not any(abs(c_[0] - mid) < 200.0 and c_[1] == side for c_ in sc.film_canopies):
+                n_ = r.get("notes", "").lower()
+                fascia = "sign_red" if re.search("red|orange", n_) else "banner_yellow" if "yellow" in n_ else \
+                    "sign_blue" if "blue" in n_ else "sign_green" if "green" in n_ else "steel_white"
+                i0, p0 = min(roofs, key=lambda t: abs((t[1][0] + t[1][1]) / 2 - mid))
+                g = sc.buildings[i0][1]
+                kc = int(tree.query([g.centroid.x, g.centroid.y])[1])
+                rc = np.asarray(g.minimum_rotated_rectangle.exterior.coords)[:, :2]
+                e1, e2 = np.linalg.norm(rc[1] - rc[0]), np.linalg.norm(rc[2] - rc[1])
+                sc.film_canopies.append((float(st[kc]), side, float(g.centroid.x), float(g.centroid.y),
+                                         float(np.arctan2(sc.tn[kc], sc.te[kc])), fascia,
+                                         float(np.clip(max(e1, e2), 6.0, 18.0)), float(np.clip(min(e1, e2), 4.0, 10.0))))
+                sc.film_style[i0] = {"_skip": True}         # not drawn as a shed: Scenery.build draws the canopy
+                best[i0] = (9, 9, 9)
+                c0 = (p0[0] + p0[1]) / 2
+                shops = [(i, p) for i, p in enumerate(placed) if p[2] == side and i != i0 and i not in landmark and
+                         i not in best and sc.buildings[i][1].area >= 30.0 and abs((p[0] + p[1]) / 2 - c0) < 45.0]
+                if shops:
+                    i1, _ = min(shops, key=lambda t: abs((t[1][0] + t[1][1]) / 2 - c0) + t[1][3])
+                    sc.film_style[i1] = dict(kind="shop", wall="render_white", storeys=1, roof_shape="flat", roof="flat_grey",
+                                             chimneys=0, _source=f"film:{r['film']}")
+                    sc.film_note[i1] = f"film ({r['film']} {r.get('t_from_s', '')} s): the shop of the filling station"
+                    best[i1] = (9, 9, 9)
+                report.append(dict(station_m=int(c0), side=side, what="canopy", value=r["value"], wall=fascia,
+                                   film=r["film"], notes=r.get("notes", "")[:80]))
+                continue
         hits = [(i, p) for i, p in enumerate(placed) if p[2] == side and p[3] < reach and p[1] >= a - slack and p[0] <= b + slack]
         if not hits and q >= 2 and r["value"] in SIZE and not SKIP_NOTES.search(r.get("notes", "")) and \
                 not any(p[2] == side and p[3] < reach and p[1] >= a - add_slack and p[0] <= b + add_slack for p in placed):
@@ -202,12 +240,14 @@ def apply(sc, surface, out=None):
                 style.setdefault("roof_shape", "gabled")
             if len(style) > 1:
                 sc.film_style[i] = style
+                sc.film_note[i] = f"film {'added' if added else 'look'} ({r['film']} {r.get('t_from_s', '')} s): {r.get('notes', '')[:80]}"
                 if not added:
                     restyled[i] = dict(station_m=int((p[0] + p[1]) / 2), side=side, what="restyled", value=r["value"],
                                        wall=style.get("wall", ""), film=r["film"], notes=r.get("notes", "")[:80])
     report += [restyled[i] for i in sorted(restyled, key=lambda i: restyled[i]["station_m"])]
-    n_style = len(sc.film_style)
-    sc.stats["film_buildings"] = {"rows": len(rows), "restyled": n_style - n_add, "added": n_add}
+    n_style = sum(1 for v in sc.film_style.values() if not v.get("_skip"))
+    sc.stats["film_buildings"] = {"rows": len(rows), "restyled": n_style - n_add, "added": n_add,
+                                "canopies": len(sc.film_canopies)}
     print(f"film buildings: {len(rows)} rows, {n_style - n_add} mapped buildings restyled, {n_add} added", flush=True)
     if out is not None:
         with open(out / "film_buildings.csv", "w", newline="", encoding="utf-8") as fh:

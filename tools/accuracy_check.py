@@ -44,8 +44,8 @@ EDGE_CLASS = {
 }
 # what may stand for what: a hedge on a bank is built as bank + hedge; trees close is met by trees or hedge
 COMPATIBLE = {
-    "hedge": {"hedge", "bank"}, "wall": {"wall"}, "bank": {"bank", "hedge"}, "fence": {"fence"},
-    "barrier": {"barrier"}, "rock": {"rock", "bank", "wall"}, "trees": {"trees", "hedge"},
+    "hedge": {"hedge", "bank"}, "wall": {"wall", "blocks"}, "bank": {"bank", "hedge"}, "fence": {"fence"},
+    "barrier": {"barrier", "blocks"}, "rock": {"rock", "bank", "wall"}, "trees": {"trees", "hedge"},
     "building": {"building", "wall"},
 }
 RANK = {("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3,
@@ -60,13 +60,15 @@ def built_class(prefix, mat):
         return "hedge"
     if prefix in ("Buildings", "BldBack", "Landmarks", "Landmark"):
         return "building"
-    if prefix == "RaceDay" and (mat.startswith(("barrier", "air_fence", "ad_", "af_ad", "board_")) or mat in ("banner", "bld_wall")):
-        return "barrier"                # RaceDay_*_bld_wall: the red-and-white blocks and sheeted runs (vertex colour)
+    if mat == "barrier_red_white" or (prefix == "RaceDay" and mat == "bld_wall"):
+        return "blocks"                     # red-and-white blocks (drawn in atlas looks): a race barrier, or a wall painted so
+    if prefix == "RaceDay" and (mat.startswith(("barrier", "air_fence", "ad_", "af_ad", "board_")) or mat == "banner"):
+        return "barrier"
     if prefix == "Walls":
         if mat in ("bank", "grass_verge", "turf_bank"):
             return "bank"
-        if mat.startswith("fence") or mat in ("railings", "metal", "bld_wall"):
-            return "fence"          # metal = a railing drawn as a sheet; bld_wall = posts and rails in atlas paint
+        if mat.startswith("fence") or mat in ("railings", "metal", "bld_wall"):   # metal = a railing drawn as a sheet; bld_wall in Walls: posts and rails in atlas looks
+            return "fence"
         if mat.startswith("rock"):
             return "rock"
         return "wall"
@@ -100,6 +102,8 @@ def main():
     ap.add_argument("build")
     ap.add_argument("--out", default=None)
     ap.add_argument("--survey", default=str(ROOT / "data/roadside_survey.csv"))
+    ap.add_argument("--building-tol", type=float, default=0.0,
+                    help="metres a film building may be off along the road (film rows are placed to 20-60 m); 0 = strict")
     ap.add_argument("--from", dest="lo", type=float, default=None, help="only stations from here (m)")
     ap.add_argument("--to", dest="hi", type=float, default=None, help="only stations up to here (m)")
     a = ap.parse_args()
@@ -193,7 +197,7 @@ def main():
     bscore = defaultdict(lambda: defaultdict(int))
     brows = []
     for s0, s1, s, val, fl, notes in bld_rows:
-        bins = range(int(s0 // BIN), int(s1 // BIN) + 1)
+        bins = range(int((s0 - a.building_tol) // BIN), int((s1 + a.building_tol) // BIN) + 1)
         hit = any(b in bldbins[s] for b in bins)
         sec = next((n for lo, hi, n in SECTORS if lo <= s0 < hi), SECTORS[0][2])
         bscore[sec]["agree" if hit else "missing"] += 1
