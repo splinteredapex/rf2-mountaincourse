@@ -99,6 +99,83 @@ class Dressing:
             return sc.c["pavement_width_m"] + 0.3
         return float(sc.flavour(i).get("edge_to_boundary_m", 1.0))
 
+    # ------------------------------------------------------------------ the real roadside edge
+    def build_edges(self, reach=14.0, min_h=0.45, merge_m=0.9):
+        """Where the physical edge really stands, per station and side, from every wall, hedge, bank, fence and
+        barrier the build has drawn so far (Scenery.edge_log, filled by _wall and _panels). Chris, v16q lap: the
+        crowd stood on the verge in front of the hedges, because people were placed at a nominal boundary
+        (edge_to_boundary_m) and not behind what was drawn. Each station and side gets its edge groups, nearest
+        first: (near face, far face, height, bank-top centre or None), in metres beyond the road edge; pieces
+        closer than merge_m are one group (a hedge on its bank, an air fence against a wall). Air fences,
+        sheeted blocks, bales and red-and-white blocks alone are impact padding, not somewhere to stand behind
+        (pilot render, 3,060 m: a group stood on the verge behind 20 m of sheeted blocks with the hedge behind
+        them): such a group is marked soft and behind_edge passes over it."""
+        sc = self.sc
+        soft_mats = ("air_fence", "af_ad_", "straw", "bale_", "barrier_red_white")
+        I, C, LO, HI, H, BK, SF = [], [], [], [], [], [], []
+        for pts, h, w, mat, kind, base in getattr(sc, "edge_log", []):
+            if len(pts) < 2 or base > 0.5 or h < min_h:
+                continue
+            seg = np.linalg.norm(np.diff(pts, axis=0), axis=1)
+            arc = np.r_[0.0, np.cumsum(seg)]
+            if arc[-1] < 0.5:
+                continue
+            s_ = np.linspace(0.0, arc[-1], max(2, int(arc[-1] / min(0.8, self.step * 0.6)) + 1))
+            x, y = np.interp(s_, arc, pts[:, 0]), np.interp(s_, arc, pts[:, 1])
+            i, o, along = self.surface.station_offset(x, y)
+            ed = np.abs(o) - sc.half[i]
+            ok = (ed > -0.5) & (ed < reach) & (np.abs(along) < 2.0)
+            if not ok.any():
+                continue
+            I.append(i[ok])
+            C.append(np.where(o[ok] > 0, 0, 1))
+            LO.append(ed[ok] - w / 2)
+            HI.append(ed[ok] + w / 2)
+            H.append(np.full(int(ok.sum()), h + base))
+            BK.append(np.where(mat == "bank" and w >= 2.5, ed[ok], np.nan))     # a spectator bank: people stand on it
+            SF.append(np.full(int(ok.sum()), mat.startswith(soft_mats)))
+        self.edge_groups = {}
+        if not I:
+            return
+        I, C, LO, HI, H, BK, SF = (np.concatenate(v) for v in (I, C, LO, HI, H, BK, SF))
+        # a sample also covers the next station each way (the stations are closer than the samples in bends)
+        I = np.concatenate([I, np.clip(I + 1, 0, self.n - 1), np.clip(I - 1, 0, self.n - 1)])
+        C, LO, HI, H, BK, SF = (np.tile(v, 3) for v in (C, LO, HI, H, BK, SF))
+        key = I * 2 + C
+        order = np.lexsort((LO, key))
+        key, LO, HI, H, BK, SF = key[order], LO[order], HI[order], H[order], BK[order], SF[order]
+        cuts = np.flatnonzero(np.diff(key)) + 1
+        for a_, b_ in zip(np.r_[0, cuts], np.r_[cuts, len(key)]):
+            groups = []
+            for lo, hi, h, bk, sf_ in zip(LO[a_:b_], HI[a_:b_], H[a_:b_], BK[a_:b_], SF[a_:b_]):
+                bk = None if np.isnan(bk) else float(bk)
+                if groups and lo <= groups[-1][1] + merge_m:
+                    g = groups[-1]
+                    groups[-1] = (g[0], max(g[1], float(hi)), max(g[2], float(h)), g[3] if g[3] is not None else bk,
+                                  g[4] and bool(sf_))
+                else:
+                    groups.append((float(lo), float(hi), float(h), bk, bool(sf_)))
+            self.edge_groups[int(key[a_])] = groups
+
+    def edges_at(self, i, col, hard=False):
+        gs = getattr(self, "edge_groups", {}).get(int(i) * 2 + int(col), [])
+        return [g for g in gs if not g[4]] if hard else gs
+
+    def behind_edge(self, i, col, need=1.0):
+        """The nearest place behind a real edge with `need` metres of room at station i: (offset of the far face
+        beyond the road edge, room behind it, height of the tallest thing in front, bank-top centre or None).
+        None where nothing is drawn within reach. Soft groups (padding only) are passed over."""
+        gs = self.edges_at(i, col)
+        tall = 0.0
+        for k, g in enumerate(gs):
+            tall = max(tall, g[2])
+            room = gs[k + 1][0] - g[1] if k + 1 < len(gs) else 1e9
+            if g[4]:
+                continue
+            if room >= need or g[3] is not None:
+                return g[1], room, tall, g[3]
+        return None
+
     def clear_of_buildings(self, x, y, r):
         """Free spot: no mapped building within r and not on a side road."""
         if hasattr(self.sc, "on_side_road") and bool(np.atleast_1d(self.sc.on_side_road(np.array([x]), np.array([y])))[0]):
@@ -141,7 +218,7 @@ class Dressing:
         counts = {f"life_{k}": v for k, v in (life or {}).items()}
         for k, *_ in self.items:
             counts[k] = counts.get(k, 0) + 1
-        return dict(sorted(counts.items()))
+        return dict(sorted(counts.items(), key=lambda kv: kv[0]))
 
     # ------------------------------------------------------------------ poles and wires
     def poles(self):
@@ -504,6 +581,8 @@ class Dressing:
 
     def race_day(self):
         sc, c = self.sc, self.c.get("race_day", {})
+        self.build_edges()
+        self.survey_barriers()               # first: marshal posts, enclosures and the crowd then stand behind them
         path = getattr(sc, "work", sc.root) / "data/pace_notes.csv"
         corners = {}
         if path.exists():
@@ -540,7 +619,10 @@ class Dressing:
                     j = int(np.clip(i + round(di / self.step), 0, self.n - 1))
                     if self.block[j, col]:
                         continue
-                    x, y, z, t, f = self.at(j, col, self.boundary(j, col) + 2.5)
+                    # behind the wall, hedge or bank drawn there (v16q: posts and marshals stood on the verge in
+                    # front of the edge, or in it); 2.5 m off the nominal boundary where nothing is drawn
+                    got = self.behind_edge(j, col, 2.4)
+                    x, y, z, t, f = self.at(j, col, got[0] + 1.2 if got is not None and got[3] is None else self.boundary(j, col) + 2.5)
                     if self.clear_of_buildings(x, y, 1.5):
                         sf.marshal_post_board(self.lay, x, y, z, t, f, self.P)
                         self.marshal_spots.append((x, y, z, t, f))
@@ -657,6 +739,112 @@ class Dressing:
                 sd = spec.get("side")                        # L, R or B (both) as the film; default the outside
                 for col in ((0, 1) if sd == "B" else (0,) if sd == "L" else (1,) if sd == "R" else (col0,)):
                     self._board_run(sc, sb, spec, name, i, col, named)
+
+    # ------------------------------------------------------------------ race barriers from the film survey
+    @staticmethod
+    def barrier_kind(notes):
+        """What a surveyed `barrier_temp` row is, from its notes: (kind, material or None).
+        blocks = red-and-white padded modules; air = padded air fence; sheet = sheeting or wrapped bales under a
+        sheet; boards = sponsor hoarding (our own board art); panels = yellow crowd barriers; None = not drawn
+        (tyre stacks, concrete blocks, scaffold: no model yet)."""
+        import re
+        n = notes.lower()
+        col = "air_fence_blue" if "blue" in n else "air_fence_white" if "white" in n else "air_fence"
+        if re.search(r"red[ /-]*(and|&)?[ /-]*white", n) and re.search(r"block|barrier|panel|bale", n) and \
+                not re.search(r"tape|delineator|marker post|post box|sign board", n):
+            if re.search(r"advertis|hoarding|sponsor|banner", n):
+                return "boards", None
+            return "blocks", "barrier_red_white"
+        if re.search(r"yellow|crowd[- ]control|crowd barrier|pedestrian barrier|steel barrier|metal barrier", n) and "air" not in n:
+            return "panels", "barrier_yellow"
+        if re.search(r"air[- ]?fence|inflat|padded|foam|cushion", n):
+            return "air", col
+        if re.search(r"sheet|tarp|bale", n) and not re.search(r"tyre stack|stack of", n):
+            return "sheet", "bale_orange" if "orange" in n and "blue" not in n else "board_black" if "black" in n and "blue" not in n else col
+        if re.search(r"board|hoarding|banner|advert|sponsor|wrapped barrier|motul|metzeler|monster|rst\b", n):
+            return "boards", None
+        if re.search(r"blue (race |panel )?barrier|blue and white barrier", n):
+            return "sheet", "air_fence_blue"
+        return None, None
+
+    def survey_barriers(self):
+        """Race-day barriers where the onboard films show them (data/roadside_survey.csv, edge rows of value
+        `barrier_temp`: 187 rows, 7.8 km; seen, with film and time on each row). Chris, v16q lap: "I didn't see
+        many red and white barriers"; the capture review found the old log's air fences where the 2023 film has
+        none. Per 10 m of each side the best row wins (2023 high, 2023 med, 2025 high, 2025 med; low-confidence
+        rows are not drawn). Each run stands at the surveyed setback, pulled towards the road where a wall or
+        hedge is drawn there, so the barrier is in front of the permanent edge and never inside it. Extra runs
+        (race_day.survey_barriers.extra in config/dressing.yaml) add what the survey rows miss. Kind, side,
+        station and length are SEEN; the exact offset, heights and module sizes are ESTIMATED."""
+        import adverts
+        sc = self.sc
+        c = (self.c.get("race_day") or {}).get("survey_barriers") or {}
+        path = getattr(sc, "work", sc.root) / "data/roadside_survey.csv"
+        if not c.get("enabled", True) or not path.exists():
+            return
+        import re
+        rank = {("video_2023", "high"): 4, ("video_2023", "med"): 3, ("video_harrison", "high"): 2, ("video_harrison", "med"): 1}
+        back_m = {"0": 0.25, "1": 0.9, "2": 1.8, "3-5": 3.5, "5+": 5.5}
+        rows = []
+        for r in csv.DictReader(path.open(encoding="utf-8")):
+            q = rank.get((r["film"], r["confidence"]), 0)
+            if r["kind"] == "edge" and r["value"] == "barrier_temp" and q:
+                kind, mat = self.barrier_kind(r.get("notes", ""))
+                rows.append((q, float(r["station_from_m"]), float(r["station_to_m"]), r["side"], kind, mat, r["height"], r["setback"],
+                             r.get("notes", ""), f"seen ({r['film'].replace('video_', 'film ')} {float(r['t_from_s']):.0f} s)"))
+        for e in c.get("extra") or []:
+            rows.append((9, float(e["from_m"]), float(e["to_m"]), e["side"], e["kind"], e.get("mat"), e.get("height", "mid"),
+                         str(e.get("setback", "1")), e.get("why", ""), "seen (config extra): " + e.get("why", "")))
+        rows.sort(key=lambda t_: -t_[0])
+        st0 = sc.st
+        cell = (st0 // 10).astype(int)
+        taken = set()
+        every = max(1, int(round(2.0 / self.step)))
+        dims = {"blocks": (1.05, 0.55), "air": (1.2, 0.7), "sheet": (1.2, 0.45), "boards": (1.0, 0.12), "panels": (1.1, 0.05)}
+        stats = {}
+        for q, a, b, side_, kind, mat, hcl, sbk, notes, src in rows:
+            a, b = min(a, b), max(a, b)
+            for sd in ("L", "R") if side_ == "B" else (side_,):
+                col, sg = (0, 1.0) if sd == "L" else (1, -1.0)
+                cells = [c10 for c10 in range(int(a // 10), int(np.ceil(max(b, a + 1) / 10))) if (sd, c10) not in taken]
+                taken.update((sd, c10) for c10 in cells)            # a row with no model still claims its cells
+                if kind is None or not cells:
+                    continue
+                on = (st0 >= a) & (st0 <= b) & np.isin(cell, cells) & ~sc.pit_rows
+                if not re.search(r"across|mouth|junction", notes, re.I):
+                    on &= ~self.block[:, col]
+                h, depth = dims[kind]
+                if kind == "boards":
+                    h = {"low": 0.8, "mid": 1.0, "high": 1.4}.get(hcl, 1.0)
+                for run in _runs(on):
+                    if len(run) * self.step < 3.0:
+                        continue
+                    k = run[::every]
+                    back = back_m.get(sbk, 0.9)
+                    if sc.pav[k, col].mean() > 0.5 and back > 0.6:
+                        back = max(back, sc.c["pavement_width_m"] + 0.1)        # behind the pavement, or at its kerb
+                    near = min([g[0] for j in k for g in self.edges_at(int(j), col, hard=True)[:1]] or [1e9])
+                    o_ = max(min(back + depth / 2, near - 0.08 - depth / 2), 0.15 + depth / 2)
+                    o = sc.half[k] + o_
+                    dd = np.c_[sc.pe[k] + sg * sc.le[k] * o, sc.pn[k] + sg * sc.ln[k] * o]
+                    ok = np.flatnonzero(np.array([self.clear_of_buildings(x, y, 0.3) or bool(self.block[j, col]) for (x, y), j in zip(dd, k)]))
+                    for sub in (np.split(ok, np.where(np.diff(ok) > 1)[0] + 1) if len(ok) else []):
+                        if len(sub) < 2:
+                            continue
+                        d2 = dd[sub]
+                        if kind == "panels":
+                            sc._panels(self.lay, d2, "barrier_yellow", self.surface, self.P)
+                        elif kind == "boards":
+                            n_ = max(2, int(round(12.0 / (self.step * every))) + 1)
+                            for p0 in range(0, len(d2) - 1, n_ - 1):
+                                m_ = adverts.ad_slot(float(st0[k[sub[min(p0, len(sub) - 1)]]]), "banner") or "banner"
+                                sc._wall(self.lay, d2[p0:p0 + n_], h, depth, m_, self.surface, self.P, kind="RaceDay")
+                        else:
+                            sc._wall(self.lay, d2, h, depth, mat, self.surface, self.P, kind="RaceDay")
+                        stats[kind] = stats.get(kind, 0) + int(len(sub) * every * self.step)
+                        self.log("race_barrier_" + kind, int(k[sub[len(sub) // 2]]), col, src, notes[:80])
+        print("race barriers from the film survey (m): " + ", ".join(f"{k_} {v}" for k_, v in sorted(stats.items())))
+        self.build_edges()
 
     def _board_run(self, sc, sb, spec, name, i, col, named):
         half = int(spec.get("length_m", sb.get("length_m", 40)) / 2 / self.step)

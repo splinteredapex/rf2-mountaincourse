@@ -342,12 +342,21 @@ class Landmarks:
             if kept and abs(sc.st[k] - sc.st[kept[-1][0]]) < 30:
                 continue
             kept.append((k, length, nm))
+        # banners: the footbridges the film survey saw with one (data/roadside_survey.csv furniture rows, SEEN:
+        # Bray Hill 427 m "blue/white banner", Ramsey 38,407 / 38,410 m "TT Shop banner"); the Bungalow, Lezayre
+        # Road and Hillberry bridges are seen without (film 2023 f_1030, f_0759, f_1219)
+        ban_st = []
+        spath = getattr(sc, "work", sc.root) / "data/roadside_survey.csv"
+        if spath.exists():
+            for r in csv.DictReader(spath.open(encoding="utf-8")):
+                if r["kind"] == "furniture" and r["value"] == "footbridge" and "banner" in (r.get("notes") or "").lower():
+                    ban_st.append(float(r["station_from_m"]))
         for k, length, nm in kept:
             race = any(abs(sc.st[k] - sc.st[j]) < 250 for j in temp_rows)
             if race and not sc.c["race_day"]:
                 continue
             self._footbridge({"name": nm or "footbridge"}, lay, surface, P, k=k, kind="RaceDay" if race else "Bridges",
-                             banner=race)
+                             banner=race or any(abs(float(sc.st[k]) - s_) < 60.0 for s_ in ban_st))
             self.rows[-1].update(name=f"Footbridge{': ' + nm if nm else ''}", type="footbridge",
                                  measured="map (footway on a bridge over the course)" + ("; film: temporary" if race else ""),
                                  estimated="structure, clearance 5.5 m")
@@ -402,12 +411,33 @@ class Landmarks:
         reach = sc.half[k] + float(it.get("beyond_edge_m", 2.5))
         hd_across = math.atan2(lft[1], lft[0])
         deck_w = float(it.get("deck_width_m", 2.0))
-        if lay_kind == "Bridges" and it.get("lattice", True):
-            # permanent footbridge: white steel Warren truss (May Hill, Ramsey; film), grey on the Mountain
+        if it.get("lattice", True):
+            # steel Warren truss, permanent or race-week (film 2023 f_0784: the Ramsey TT bridge is a white lattice
+            # too, not a slab; v16q drew the race-week ones as a grey slab with a thin strip); grey on the Mountain
             from landmark_models import lattice_footbridge
             look = "steel_grey" if 41000 < sc.st[k] < 55400 else "steel_white"
             lattice_footbridge(lay, lay_kind, c0, t, lft, reach, zr, lambda q: float(surface(q[0], q[1])[0]), P, look, clear, deck_w)
-            self.rows.append(self._row(it, Point(*c0), "footbridge", "map; lattice steel (film: May Hill)"))
+            if banner and sc.c.get("race_day", True):
+                # Chris, v16q: "footbridges don't have sponsor hoardings (e.g. Bray Hill)". A banner the full width of
+                # the span over the truss on both faces (seen: film 2023 f_0784 Ramsey, f_0021 and the Hickman
+                # onboard at 14 s on Bray Hill; 1.2 m high ESTIMATED from the truss height). The boards are the
+                # public house boards (assets/hoardings, pipeline/adverts.py slots); the private build fills the
+                # same slots from private/, as on every other hoarding.
+                import adverts
+                span = 2 * reach + 3.0
+                n = max(2, int(span / 1.5) + 1)
+                z0, z1 = zr + clear + 0.28, zr + clear + 1.5
+                for s_ in (-1, 1):
+                    q2 = c0 + t * s_ * (deck_w / 2 + 0.09)
+                    d = q2 + lft * np.linspace(-span / 2, span / 2, n)[:, None]
+                    out = np.repeat((t * s_)[None], n, 0)
+                    nb = adverts.board_runs(lay, "RaceDay", "footbridge", np.full(n, float(sc.st[k])), d,
+                                            np.full(n, z0), np.full(n, z1), out, P, piece_m=span + 1.0, salt=int(s_ + 2) * 31)
+                    if nb:              # a dark back, so the print is not seen mirrored through the truss
+                        d_b = d - t * s_ * 0.03
+                        lay.look("RaceDay", "trim_black", c0[0], c0[1], [P(*d_b[0], z0), P(*d_b[-1], z0), P(*d_b[-1], z1), P(*d_b[0], z1)],
+                                 np.array([*(-t * s_), 0.0]), corners=False)
+            self.rows.append(self._row(it, Point(*c0), "footbridge", "lattice steel (film: May Hill, Ramsey)" + ("; race-week banner" if banner else "")))
             return
         # deck and side panels (sponsor banners) across the road
         abox(lay, lay_kind, "steel_grey", *c0, zr + clear, P, 2 * reach + 3.0, deck_w, 0.35, hd_across)

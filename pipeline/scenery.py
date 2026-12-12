@@ -1573,6 +1573,9 @@ class Scenery:
             cap = float(self.c.get("hedge_max_m", 2.6))
             self._hedge_tall = h > cap + 0.6
             h = min(h, cap)
+        # every wall, hedge, bank, fence and barrier drawn is logged, so the crowd can stand behind a real edge
+        # (pipeline/crowds.py edge_map; Chris v16q: spectators stood in front of the hedges)
+        self.__dict__.setdefault("edge_log", []).append((np.asarray(d, float), float(h), float(w), mat, kind, float(base)))
         if (mat == "hedge" and base == 0.0 and kind in (None, "Hedges") and self.c.get("hedge_on_bank", True)
                 and len(d) > 1 and h > 1.2 and self.c.get("leaf_cards", True) and self._on_bank(d, surface)):
             # A Manx hedge is a sod or stone bank with the hedge growing on top, not a wall of leaves from the
@@ -1586,6 +1589,21 @@ class Scenery:
                        base=base + bh - 0.15)
             self.stats["hedges_on_banks"] = self.stats.get("hedges_on_banks", 0) + 1
             return
+        if len(d) > 1 and self.c.get("race_barrier_models", True):
+            # race barriers are modelled in street_furniture (v16r, Chris: "thin pieces without an end or any depth")
+            zg = surface(d[:, 0], d[:, 1]) + base
+            if mat.startswith(("board_", "ad_")) or mat == "banner" or (mat.startswith("air_fence") and w <= 0.6):
+                # one-colour boards at the slow corners, printed hoardings, and the sheeted blocks that stand in for bales
+                sf.sheeted_barrier(lay, d, zg, P, h, max(w, 0.12), mat, kind or "RaceDay", board=mat.startswith("ad_"))
+                self.stats["sheeted_barrier_m"] = self.stats.get("sheeted_barrier_m", 0) + int(np.linalg.norm(np.diff(d, axis=0), axis=1).sum())
+                return
+            if mat == "barrier_red_white" and w >= 0.3:
+                self.stats["red_white_blocks"] = self.stats.get("red_white_blocks", 0) + sf.block_barrier(lay, d, zg, P, min(h, 1.1), min(w, 0.6), kind or "RaceDay")
+                return
+            if mat.startswith(("air_fence", "af_ad_")) and w > 0.3:
+                self.stats["air_fence_m"] = self.stats.get("air_fence_m", 0) + int(
+                    sf.air_fence(lay, d, zg, P, h, min(w, 0.8), mat, kind or "Walls", board=mat.startswith("af_ad_")))
+                return
         if mat.startswith(("air_fence", "af_ad_")) and self.c.get("air_fence_pillow", True) and len(d) > 1 and w > 0.3:
             return self._air_fence(lay, d, h, w, mat, surface, P, kind, base)
         ends = None
@@ -1967,6 +1985,7 @@ class Scenery:
         """Crowd-control barriers along the line d, one panel after another with the ends meeting:
         top and bottom rail, end posts and upright bars (4-sided tubes) and two feet."""
         g = PANEL
+        self.__dict__.setdefault("edge_log", []).append((np.asarray(d, float), float(g["height_m"]), 0.05, mat, "RaceDay", 0.0))
         seg = np.linalg.norm(np.diff(d, axis=0), axis=1)
         arc = np.r_[0, np.cumsum(seg)]
         n = int(arc[-1] // g["length_m"])
@@ -2396,7 +2415,8 @@ class Scenery:
         panel_rows = []
         for r in csv.DictReader(path.open()):
             spec = ROADSIDE.get(r["feature"])
-            race = RACE_DAY.get(r["feature"]) if self.c["race_day"] else None
+            # v16r: the race barriers come from the film survey (pipeline/dressing.py survey_barriers), not this older log
+            race = RACE_DAY.get(r["feature"]) if self.c["race_day"] and not self.c.get("race_barriers_from_survey", True) else None
             if not race and (not spec or r["race_only"] == "1" or r["continuity"] != "continuous"):
                 continue
             a, b = float(r["station_from_m"]), float(r["station_to_m"])
