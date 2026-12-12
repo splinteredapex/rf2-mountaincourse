@@ -348,12 +348,58 @@ def cmd_merge(a):
               f"(median spacing {np.median(np.diff(anc2[:, 0])):.0f} m)")
     cols = ["station_from_m", "station_to_m", "side", "kind", "value", "height", "setback", "notes", "confidence",
             "film", "t_from_s", "t_to_s"]
+    print(f"merge: {apply_station_fixes(placed)} rows moved by data/survey_station_fixes.csv (hand-checked against mapped buildings)")
     placed.sort(key=lambda r: (float(r["station_from_m"]), r["side"], r["kind"]))
     with open(ROOT / "data/roadside_survey.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
         w.writeheader()
         w.writerows(placed)
     print(f"data/roadside_survey.csv: {len(placed)} rows")
+
+
+def station_fixes(path=None):
+    """Hand-checked station corrections (data/survey_station_fixes.csv; accuracy pass, 12 Dec 2026).
+
+    The placement above is good to about 20 m where a junction, bridge or footbridge anchors it; between anchors
+    it follows a speed model and can sit 50-85 m out (Sulby village +50 m, Ginger Hall to Kerrowmoar -65 to -85 m,
+    Lezayre Road -40 m), which put film buildings and edges beside the wrong mapped buildings. Each fix row gives
+    a station as `merge` places it and the shift that lays a film feature on the mapped feature it shows (basis:
+    film time, row stations, mapped stations). Between fix rows of one group the shift is linear; a shift of 0
+    closes a group, so nothing outside the checked stretches moves. Returns shift(film, station)."""
+    path = path or ROOT / "data/survey_station_fixes.csv"
+    if not path.exists():
+        return lambda film, s: 0.0
+    by = {}
+    for r in csv.DictReader(open(path, encoding="utf-8")):
+        by.setdefault(r["film"], []).append((float(r["station_m"]), float(r["shift_m"])))
+    tabs = {f: np.array(sorted(v)).T for f, v in by.items()}
+
+    def shift(film, s):
+        d = 0.0
+        for f in ("*", film):
+            if f in tabs:
+                xs, ys = tabs[f]
+                d += float(np.interp(s, xs, ys, left=0.0, right=0.0))
+        return d
+    return shift
+
+
+def apply_station_fixes(rows):
+    """Moves each row's stations by station_fixes(); returns the number of rows moved."""
+    shift, n = station_fixes(), 0
+    for r in rows:
+        moved = False
+        for key in ("station_from_m", "station_to_m"):
+            try:
+                v = float(r[key])
+            except (TypeError, ValueError):
+                continue
+            d = shift(r.get("film", ""), v)
+            if abs(d) >= 0.5:
+                r[key] = f"{v + d:.0f}"
+                moved = True
+        n += moved
+    return n
 
 
 def cmd_coverage(a):
