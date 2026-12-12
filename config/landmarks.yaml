@@ -798,6 +798,26 @@ landmarks:
     estimated: exact spot (church is 76 m off the course on the right; memorial set 4 m beyond the edge), proportions
 
   # ---- Mountain
+  # 12 Dec, Ramsey Hairpin to the Gooseneck (docs/model-makeovers.md "10"): no house stands at the hairpin itself (wooded; Geograph
+  # 469730, 5770812) and the Gooseneck has a marshals' shelter, not a cottage.
+  - name: Gooseneck marshals' shelter
+    type: cabin
+    station_ref: 41030
+    side: L
+    beyond_edge_m: 7.0
+    w: 3.6
+    d: 3.6
+    floors: 1
+    glazed_floors: 1
+    look: stone_manx
+    roof_look: slate_grey
+    roof_overhang_m: 0.4
+    roof_h: 0.12
+    roof_shape: pyramid
+    roof_rise: 1.5
+    measured: seen in the 2023 onboard (place frames 40,990-41,010 m) a small square shelter with a grey pyramid roof and a glazed front on the bank on the left just after the bend, marshals in orange beside it; seen in photographs (Commons 2015; Geograph 4618296) stone walls, pyramidal slate roof, glazed front
+    estimated: station (+-30 m), 7 m behind the road edge, size 3.6 m square; glazed all round here (the real one has stone side walls)
+
   - name: Guthrie's Memorial
     type: memorial
     model: cairn
@@ -907,9 +927,9 @@ landmarks:
     station_ref: [52190, 52290]
     side: L
     within_m: 25
-    style: {kind: outbuilding, wall: stone_manx, roof: slate_dark, roof_shape: gabled, pitch_deg: 35, height_m: 3.4, windows: false, door: false, chimneys: 0}
+    style: {kind: outbuilding, wall: stone_manx, roof: slate_grey, roof_shape: pyramid, pitch_deg: 30, height_m: 3.3, windows: false, door: false, chimneys: 0}
     measured: footprint (map, 17 m2); dark pitched-roof stone hut with marshals, left, 52.24-52.28 km (2023 onboard; survey row "other")
-    estimated: roof pitch, height
+    estimated: roof pitch, height; the glazing is not modelled. 12 Dec, photographs (Commons 8 Feb 2015; Geograph 4876280) show a stone shelter with a pyramidal slate roof and brown-framed glazing, as at Keppel Gate, not a gabled hut
 
   - name: Keppel Gate marshals' shelter
     station_ref: [53560, 53680]

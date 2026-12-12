@@ -1518,6 +1518,14 @@ def cabin(lm, it, lay, surface, P):
     ov = float(it.get("roof_overhang_m", 0.2))
     _abox(lay, KIND, it.get("roof_look", "steel_grey"), xy[0], xy[1], z + fl * 2.7, P, w + 2 * ov, d + 2 * ov,
           float(it.get("roof_h", 0.15)), hd)
+    if it.get("roof_shape") == "pyramid":               # marshals' shelters on the Mountain: a slate pyramid over the eaves slab
+        top = z + fl * 2.7 + float(it.get("roof_h", 0.15))
+        corners = [xy + t * a * (w / 2 + ov) + out * b * (d / 2 + ov) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        apex = P(xy[0], xy[1], top + float(it.get("roof_rise", 1.4)))
+        for i in range(4):
+            a, b = corners[i], corners[(i + 1) % 4]
+            n3 = np.array([*((a + b) / 2 - xy), 0.5])
+            lay.look("Roofs", it.get("roof_look", "steel_grey"), xy[0], xy[1], [P(*a, top), P(*b, top), apex], n3, corners=False)
     lm.rows.append(lm._row(it, Point(*xy), "cabin", "landmark model"))
 
 

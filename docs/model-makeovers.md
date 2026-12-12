@@ -287,3 +287,14 @@ Cost, t_su 29.40-32.70 km: 529,120 / 610 -> 529,359 / 611.
 | Freemasons Hall: brown-grey pebbledash, blue lettering; three-armed lamp standard, dark blue, about 5.2 m | film 774.0 s; text Waymarking | unchanged |
 
 Cost, t_ra 37.85-39.60 km: 391,535 / 390 -> 390,910 / 390.
+
+### 10 May Hill, Ramsey Hairpin, Waterworks, Gooseneck
+
+| Fact | Source | Modelled |
+| --- | --- | --- |
+| May Hill: hedges, a stone retaining wall with a timber fence above; houses each side | photo Commons (5 Jun 2015), Geograph 5770798 | checked only: houses and edges come from the film survey |
+| Ramsey Hairpin: no house at the hairpin itself, wooded both sides; bungalows on the right on the approach | photo Geograph 469730, 5770812; film 806.5 s | checked only: the build has the film's bungalows before it and nothing at the apex |
+| Gooseneck: a marshals' shelter, not a cottage: stone, pyramidal slate roof, glazed front, on the bank on the left just after the bend | film (place frames 40,990-41,010 m); photo Commons (2015), Geograph 4618296 | new shelter at 41,030 m left (it was missing): 3.6 m square, pyramid roof (`cabin` gains `roof_shape: pyramid`); station and size est |
+| Waterworks | no photograph of a named building found | nothing changed |
+
+Cost: one shelter, about 60 triangles (t_gn 40.70-41.30 km after: 112,061 / 137).
