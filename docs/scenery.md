@@ -145,6 +145,31 @@ One bridge can be styled apart from the rest under `bridges: styles:` in `config
 white railings on a low white wall). `tools/accuracy_check.py <build> --from --to` scores a section build against
 the survey with the same film precedence as the generator.
 
+### Village fronts: paint, frontage and shopfronts (villages pass, 12 Dec 2026)
+
+Found by rendering each village beside the 2023 film at the film's own station (`tools/accuracy_sheet.py` method:
+film time from the merged survey, not the first-pass frame label, which is 20 to 135 m out; the "s_23260" frame of the
+house-types sheets is really 23,369 m).
+
+- **Painted render is white.** `bld_render` is one texture tinted per house by vertex colour (`styles.FAMILY`). Its
+  colour was 200, so a `render_white` house came out at albedo 0.5, as dark as the tarmac. Now 236 (`config/materials.yaml`),
+  so white is about 228, cream (made paler) about 222, 216, 194. New looks seen in Kirk Michael: `render_blue_grey`,
+  `render_mauve`, `render_teal` ("blue-grey", "grey-mauve", "teal" in a row's notes). ESTIMATED values; check in the game.
+- **A `building_front` edge row claims its cells.** The value was not in `SURVEY_EDGE`, so the row was skipped and a
+  lower-ranked row, the map or the front-garden rule (`dressing.front_boundaries`, which did not look at `sc.surveyed`)
+  put a wall before a house the film has at the kerb. It is now a surveyed-open edge: nothing is drawn, no rule fills it.
+- **Houses the film has at the pavement stand there** (`Scenery._fronts_to_pavement`, knob `scenery.fronts_to_pavement`):
+  a mapped house 4 to 14 m back moves, with the houses joined to it, to the back of the pavement when its film building
+  row has set-back 0 to 2, the best film edge row on at least two thirds of its cells is `building_front`, the row covers half the house's length, no other building
+  stands nearer the road on its span, and the moved footprint touches no building or side road. Listed in the build log
+  and noted in `buildings.csv`. Most of the 25 houses with a kerb-side row and a front more than 4 m back have a wall
+  or hedge row in front (seen in the film), so they stay.
+- **One-building rows style one building** (`film_buildings.SINGLE`): a chapel, pub, hotel, hall, shop row goes to the
+  footprint nearest the road on its span (Kirk Michael: one chapel row made four stone buildings; Ramsey: one row made
+  ten yellow pubs). House rows still lend their look to unsurveyed neighbours.
+- **Shopfronts from the film.** A building whose film row calls it a house or terrace gets no shopfront (the rule gave
+  one town terrace in twelve one); the old full-width pane is drawn in 3.5 m bays.
+
 ## Bumps, jumps and surfaces from the film commentary
 
 `data/road_events.csv` lists what the driver says about the road: bumps, crests, compressions, jumps,

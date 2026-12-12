@@ -44,6 +44,9 @@ NOT_WALL = re.compile(
     r"marquee|tents?|bank|posts?|plaque|noticeboard|cupola|parapet|balcon\w+)\b", re.I)
 BEHIND = re.compile(r"\b(?:behind|beyond|above|over|with|under|against|across)\b[^;,]*", re.I)
 WALL_WORDS = [
+    # paint colours the lists below lacked (villages pass 12 Dec; Kirk Michael, 2023 film 488.5-490.4 s)
+    (r"blue[\s/-]+gr[ea]y|gr[ea]y[\s/-]+blue|slate[\s-]+blue", "render_blue_grey"), (r"(?:gr[ea]y[\s/-]+)?(?:mauve|lilac)", "render_mauve"),
+    (r"\bteal\b|turquoise", "render_teal"),
     (r"(?:gr[ea]y|dark)[\s/-]+(?:rubble[\s-]+)?(?:slate[\s-]+)?stone", "stone_manx"), (r"pale[\s-]+cream", "render_cream"),
     (r"(?:pale|light)[\s-]+blue", "pastel_blue"), (r"pale[\s-]+brick", "brick_buff"),
     (r"red[- ]pebble-?dash", "render_salmon"), (r"red[- ]brick|orange[- ]brick", "brick_red"), (r"\bbrick", "brick_buff"),
@@ -71,6 +74,11 @@ SIZE = {"house_detached": (11, 8, 2), "house_semi": (14, 8, 2), "terrace": (30, 
         "cottage": (10, 6, 1.5), "farm": (16, 7, 2), "shop": (10, 8, 2), "pub": (16, 9, 2), "hotel": (22, 10, 3),
         "cafe": (10, 8, 1), "church": (20, 10, 1), "chapel": (12, 8, 1), "school": (24, 10, 1), "hall": (18, 9, 1),
         "public_building": (20, 10, 2), "garage_workshop": (12, 8, 1), "industrial": (24, 14, 1)}
+# rows that describe one building, unless their notes speak of several
+# (not the house rows: "white house at the corner" is also the best reading there is of its unsurveyed neighbours)
+SINGLE = {"chapel", "church", "pub", "hotel", "shop", "cafe", "hall", "school", "public_building", "garage_workshop"}
+ONE_ALWAYS = {"chapel", "church", "pub", "hotel", "hall", "school"}
+PLURAL = re.compile(r"houses|cottages|bungalows|shops|buildings|semis|terrace|row of|pair of|\bboth\b", re.I)
 SETBACK = {"0": 1.0, "1": 2.0, "2": 3.0, "3-5": 5.0, "5+": 10.0, "": 8.0}
 HOMES = {"house_detached", "house_semi", "terrace", "bungalow", "cottage", "pub", "hotel", "shop", "cafe"}
 CANOPY = (11.0, 7.0, 4.3, 0.6)      # canopy length along the road, depth, clear height, fascia depth (m; height ESTIMATED)
@@ -106,6 +114,7 @@ def apply(sc, surface, out=None):
     c = sc.c.get("film_buildings")
     c = {} if c is None or c is True else ({"on": False} if c is False else dict(c))
     sc.film_style, sc.film_note, sc.film_canopies = {}, {}, []
+    sc.film_single = {}                         # (film, from, to, side, value) of a one-building row -> that building's centroid
     path = getattr(sc, "work", sc.root) / "data/roadside_survey.csv"
     if not c.get("enabled", c.get("on", c.get(True, True))) or not path.exists():
         return []
@@ -205,6 +214,19 @@ def apply(sc, surface, out=None):
                 n_add += 1
                 report.append(dict(station_m=int((a + b) / 2), side=side, what="added", value=r["value"],
                                    wall=",".join(walls), film=r["film"], notes=r.get("notes", "")[:80]))
+        # a row that names one building (a chapel, a pub, "white house at the corner") styles one building: the nearest
+        # the road of those on its span, not every footprint within the slack (villages pass 12 Dec, Kirk Michael
+        # 23,392-23,410 m R: one "small dark stone chapel" row turned four buildings to stone, three of them the white
+        # and cream houses the 2023 film shows at 488.6-489.1 s). The others keep the rows that do describe them.
+        # (a pub, hotel, chapel, church or hall is one building however long the row: Parliament Square, Ramsey, one
+        # "large pale yellow 3-storey building with clock gable" row made ten yellow pubs, 38,116-38,199 m L)
+        if r["value"] in SINGLE and (b - a <= 30.0 or r["value"] in ONE_ALWAYS) and not PLURAL.search(r.get("notes", "")) \
+                and len(hits) > 1:
+            mid_ = (a + b) / 2
+            hits = [min(hits, key=lambda t: (sc.buildings[t[0]][1].area < 45.0, not (t[1][1] >= a - 4.0 and t[1][0] <= b + 4.0),
+                                             round(t[1][3] / 3.0), abs((t[1][0] + t[1][1]) / 2 - mid_)))]
+            g0 = sc.buildings[hits[0][0]][1].centroid
+            sc.film_single[(r["film"], a, b, side, r["value"])] = (round(g0.x, 1), round(g0.y, 1))
         hits.sort(key=lambda t: t[1][0])
         k = 0
         for i, p in hits:
@@ -225,6 +247,10 @@ def apply(sc, surface, out=None):
             style = {"_source": f"film:{r['film']}"}
             if walls:
                 style["wall"] = walls[k % len(walls)]
+                # every colour the row names, for a terrace drawn from one footprint: each house one of them, and a row
+                # that names one colour keeps the terrace that colour (the paint panels were random pastels otherwise)
+                style["film_walls"] = list(walls)
+                style["film_order"] = bool(re.search(r"\bthen\b", r.get("notes", ""), re.I))   # "blue-grey house then white cottages"
                 style["chimney"] = "chimney_stone" if style["wall"].startswith("stone") else (
                     "chimney_brick" if style["wall"].startswith("brick") else "chimney_render")
                 k += 1
@@ -244,6 +270,9 @@ def apply(sc, surface, out=None):
                 homes = kind in ("detached", "semi", "terrace", "cottage", "pub", "shop")
                 style.update(kind=kind, windows=homes or kind == "church", door=homes,
                              chimneys=(2 if kind in ("terrace", "cottage", "pub") else 1) if homes else 0)
+                # the film says whether it is a shop: the rule gave one town terrace in twelve a shopfront the full length
+                # of its front wall (Kirk Michael 23,255 m R: 30 m of dark glass on the white terrace of 2023 486.6 s)
+                style["shopfront"] = kind == "shop" or bool(re.search(r"shop ?front|display window", r.get("notes", ""), re.I))
             if added:
                 style.update(ridge="road", shopfront=False, porch=False, bays=0)
                 style.setdefault("storeys", SIZE[r["value"]][2])

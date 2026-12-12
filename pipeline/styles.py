@@ -24,7 +24,7 @@ CELL_PX = 64
 
 ATLAS = {
     "bld_wall": [
-        ("render_white", (0.92, 0.91, 0.88)), ("render_cream", (0.90, 0.85, 0.72)),
+        ("render_white", (0.92, 0.91, 0.88)), ("render_cream", (0.91, 0.88, 0.79)),   # cream paler (villages pass: 2023 film 488.5 s, Kirk Michael: about 226, 221, 207 in sun; was 0.90, 0.85, 0.72, a tan)
         ("render_magnolia", (0.93, 0.88, 0.80)), ("pebbledash_grey", (0.68, 0.67, 0.63)),
         ("pebbledash_buff", (0.78, 0.72, 0.60)), ("pastel_blue", (0.70, 0.80, 0.86)),
         ("pastel_pink", (0.90, 0.76, 0.74)), ("pastel_yellow", (0.93, 0.87, 0.60)),
@@ -58,6 +58,9 @@ ATLAS = {
         # walls"; photographs of 15 Aug 2023, 5 Oct 2023 and 22 Sep 2019 (Wikimedia Commons / Geograph, docs/model-makeovers.md)
         # show a very pale pink-lilac, near white in full sun (2023 onboard 250.0 s: wall 222, 217, 222). Value ESTIMATED by eye.
         ("render_lilac", (0.90, 0.85, 0.91)),
+        # painted render the 2023 film shows in Kirk Michael (villages pass, 12 Dec): a blue-grey house (488.5 s, 23,370 m R),
+        # a grey-mauve one (489.7 s, 23,440 m L), teal (490.4 s, 23,480 m L). Values ESTIMATED by eye from sunlit walls.
+        ("render_blue_grey", (0.52, 0.61, 0.68)), ("render_mauve", (0.68, 0.62, 0.66)), ("render_teal", (0.40, 0.64, 0.68)),
     ],
     "bld_roof": [
         ("slate_grey", (0.30, 0.32, 0.36)), ("slate_dark", (0.22, 0.23, 0.26)), ("slate_blue", (0.28, 0.32, 0.38)),
@@ -86,7 +89,8 @@ CELLS = {name: (atlas, i) for atlas, cells in ATLAS.items() for i, (name, _) in 
 # rows keep their real size on every building. Looks not listed stay flat atlas colours.
 FAMILY = {
     "bld_render": ["render_white", "render_cream", "render_magnolia", "pastel_blue", "pastel_pink",
-                   "pastel_yellow", "pastel_green", "render_black_white", "chimney_render", "render_salmon", "render_lilac"],
+                   "pastel_yellow", "pastel_green", "render_black_white", "chimney_render", "render_salmon", "render_lilac",
+                   "render_blue_grey", "render_mauve", "render_teal"],
     "bld_pebbledash": ["pebbledash_grey", "pebbledash_buff"],
     "bld_stone": ["stone_manx", "stone_warm", "sandstone_red", "chimney_stone", "bridge_stone", "memorial_granite"],
     "bld_brick": ["brick_red", "chimney_brick"],
