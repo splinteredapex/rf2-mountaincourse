@@ -395,6 +395,9 @@ class Landmarks:
                                                ("blue", "sign_blue")) if w_ in (r.get("notes") or "").lower()), None)
                     if lk:
                         paint.append((float(r["station_from_m"]), lk))
+        skip = [self._station_index(s_) for s_ in it.get("no_footbridge_at", [])]
+        # a mapped footway bridge a film shows is not over the course (Quarterbridge: the footway beside the road bridge)
+        kept = [q for q in kept if not any(abs(sc.st[q[0]] - sc.st[j]) < 40.0 for j in skip)]
         for k, length, nm in kept:
             race = any(abs(sc.st[k] - sc.st[j]) < 250 for j in temp_rows)
             if race and not sc.c["race_day"]:

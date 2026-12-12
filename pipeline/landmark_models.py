@@ -257,6 +257,41 @@ def bay_window(lay, c, mid, t, out, z0, z1, P, w=2.2, depth=0.7, wall="render_wh
     _ = hd
 
 
+def _bearing_hit(out, bearings, tol=40.0):
+    """True when the outward normal `out` (east, north) points within tol degrees of one of the compass bearings."""
+    if bearings is None:
+        return False
+    b = math.degrees(math.atan2(out[0], out[1])) % 360.0
+    return any(abs((b - float(q) + 180.0) % 360.0 - 180.0) <= tol for q in (bearings if isinstance(bearings, list) else [bearings]))
+
+
+def bar_front(lay, c, a, t, ln, out, zg, P, spec, wall):
+    """Single-storey flat-roofed bar or shop projection on a front wall (Quarterbridge, photographs 2018-2020): a
+    rendered box with one wide glazed band, a dark canopy fascia and a flat roof.
+    spec: {along: [f0, f1], depth, h, look, fascia, window: style, sill_m}."""
+    f0, f1 = spec.get("along", [0.2, 0.7])
+    p0, p1 = a + t * ln * float(f0), a + t * ln * float(f1)
+    w = float(np.linalg.norm(p1 - p0))
+    dep, h = float(spec.get("depth", 2.0)), float(spec.get("h", 3.0))
+    look = spec.get("look", wall)
+    m = (p0 + p1) / 2 + out * dep / 2
+    hd = math.atan2(t[1], t[0])
+    _abox(lay, KIND, look, m[0], m[1], zg - 0.3, P, w, dep, h + 0.3, hd, top=False)
+    q0, q1 = p0 + out * dep, p1 + out * dep
+    lay.look("Roofs", spec.get("roof", "flat_grey"), c[0], c[1], [P(*p0, zg + h), P(*q0, zg + h), P(*q1, zg + h), P(*p1, zg + h)],
+             _up(), corners=False)
+    sill = float(spec.get("sill_m", 0.9))
+    n = max(1, int(round((w - 1.0) / 1.6)))
+    for k in range(n):                                              # one wide band of lights
+        x0, x1 = q0 + t * (0.5 + (w - 1.0) * k / n), q0 + t * (0.5 + (w - 1.0) * (k + 1) / n)
+        rect(lay, "win:" + spec.get("window", "casement_white"), c, x0, x1, zg + sill, zg + h - 0.75, out, P, 0.03)
+    fz = float(spec.get("fascia_h", 0.55))
+    fm = (q0 + q1) / 2 + out * 0.15
+    _abox(lay, KIND, spec.get("fascia", "trim_black"), fm[0], fm[1], zg + h - fz, P, w + 0.3, 0.3 + 2 * 0.15, fz, hd)
+    if spec.get("plinth"):
+        rect(lay, spec["plinth"], c, q0, q1, zg - 0.3, zg + 0.45, out, P, 0.03)
+
+
 # ---------------------------------------------------------------------- building models
 def inn(lm, it, poly, st, lay, surface, P):
     """Manx inn, hotel or cottage on its measured footprint: framed sash windows on every wall a driver
@@ -278,6 +313,12 @@ def inn(lm, it, poly, st, lay, surface, P):
         # coming from Douglas; the wall along the road is a plain gable)
         want = -g["road_dir"] if o["front"] == "approach" else g["road_dir"]
         front = max(edges, key=lambda e: float(np.dot(e[3], want)) * min(e[2], 10.0))
+    if o.get("front_bearing_deg") is not None:
+        # the front faces a compass bearing read off the map and photographs (Quarterbridge: the bar front faces
+        # north-north-west across the junction, while the longest road-facing wall is the blank east end)
+        fb = math.radians(float(o["front_bearing_deg"]))
+        want = np.array([math.sin(fb), math.cos(fb)])
+        front = max(edges, key=lambda e: float(np.dot(e[3], want)) * min(e[2], 10.0))
     storeys = max(1, int(o.get("storeys", st.get("storeys", 2))))
     sh = float(o.get("storey_h", st.get("storey_h", 2.9)))
     zg = g["top_ground"]
@@ -292,6 +333,8 @@ def inn(lm, it, poly, st, lay, surface, P):
         if not gable:                                                                       # eaves band
             rect(lay, trim, c, a, b, g["eave"] - 0.28, g["eave"], out, P, 0.05)
         count = int(min((ln - 0.8) // float(o.get("window_pitch_m", 2.4)), 9))
+        if _bearing_hit(out, o.get("blank_bearing_deg")):           # a wall photographs or films show without windows
+            continue
         if is_front and o.get("bays"):
             count = int(o["bays"])                                  # window columns counted on a film frame
         elif not is_front and o.get("side_bays") is not None:
@@ -361,12 +404,13 @@ def inn(lm, it, poly, st, lay, surface, P):
                 top_ = min(wall_top(g, p_ + t_ * s_ * 0.2 - out_ * 0.1), g["eave"])
                 rect(lay, o["quoins"], c, p_, p_ + t_ * s_ * 0.4, zg, top_, out_, P, 0.035)
     # names painted on the walls a driver sees (e.g. GINGER HALL HOTEL above the ground-floor windows)
-    wt = o.get("wall_text")
-    if wt:
+    for wt in ([o["wall_text"]] if o.get("wall_text") else []) + list(o.get("wall_texts") or []):
         rows = wt["rows"] if isinstance(wt.get("rows"), list) else [wt.get("text", "")]
         faces = [e for e in edges if e[4] > float(wt.get("min_facing", 0.3))]
         if wt.get("at") == "front":
             faces = [front]
+        if wt.get("bearing_deg") is not None:                       # the wall facing a compass bearing (longest such)
+            faces = sorted([e for e in facade_edges(g) if _bearing_hit(e[3], wt["bearing_deg"], 30.0)], key=lambda e: -e[2])[:1]
         for a_, b_, ln_, out_, facing_, t_ in faces:
             mid_ = a_ + t_ * ln_ * float(wt.get("along", 0.5))
             for i_, r_ in enumerate(rows):
@@ -429,6 +473,8 @@ def inn(lm, it, poly, st, lay, surface, P):
             lay.look("Roofs", tur.get("roof", st.get("roof", "slate_grey")), c[0], c[1], [P(*p_, zg + h_), P(*q_, zg + h_), ap],
                      np.array([*nn, 1.0]), corners=False)
     a, b, ln, out, facing, t = front
+    if o.get("bar_front"):
+        bar_front(lay, c, a, t, ln, out, zg, P, o["bar_front"], st.get("wall", "render_cream"))
     if o.get("gable_sign"):
         gable_sign(lay, c, g, edges, o["gable_sign"], P)
     if facing > 0 or o.get("front"):

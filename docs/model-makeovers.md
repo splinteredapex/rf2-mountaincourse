@@ -164,3 +164,30 @@ tree's.
 Not done: the stand's rear (stairs, lift towers); the canted corner of Ballacraine; pit lane lane lines, STOP box and
 60 km/h sign; cemetery railings; a 2024-2026 photograph of Ballacraine (none found); the boards and blue
 sheeting along Ballacraine's side wall after 12,300 m (the wall is too close to the road edge for the board model).
+
+## Named landmarks from photographs, place by place (12 Dec 2026, improvement item 3)
+
+Chris approved "photo research for every named landmark, then model". Method as for Ballacraine and the Grandstand:
+dated photographs and published pages online for shape, size and colour (nothing copied or traced, no logo or brand
+lettering drawn), checked against the 2023 onboard (`work/video_2023`, 2560 x 1440, times in seconds) and the map
+footprints, then `config/landmarks.yaml` and `pipeline/landmark_models.py`. Marks: **photo** = seen in a dated photograph
+online, **film** = seen in an onboard frame, **map**, **text** = read on a page, **est** = estimated. Geograph numbers are
+photo ids (`geograph.org.uk/photo/<id>`, most also on Wikimedia Commons, CC BY-SA); CAMRA = the pub's page on
+camra.org.uk. All viewed 12 Dec 2026. Test sections were built before and after (scenery faces / objects).
+
+### 1 Quarterbridge (1,900-2,030 m)
+
+| Fact | Source | Modelled |
+| --- | --- | --- |
+| Riders coming down Quarterbridge Road face the pub's east end: a blank buff wall two storeys high under the hipped end of a slate roof, "OKELL'S / FINE ALES" in dark letters, a rendered stack behind, a fenced terrace with spectators at its foot | film 55.4-56.3 s | east wall without windows (`blank_bearing_deg`), hipped roof, second row of lettering only (no brewery name) |
+| Long north front on the junction: flat-roofed bar front with a dark canopy and a wide window, three first-floor sashes, "THE QUARTERBRIDGE" in black capitals | photo Geograph 5734331 (31 Mar 2018), CAMRA (29 Jun 2020) | `bar_front`, `front_bearing_deg: 340`, name |
+| Two-storey canted bay at the west end of that front, taller than the eaves, own hipped slate roof, a sash on every face (round-headed above) | photo 2011, 2018, 2020; map (the footprint's north-west corner is canted) | `turret` moved from the east end to the footprint's bay; square-headed sashes |
+| Cream-yellow render with navy plinth, band, sills and gutters since about 2016 (pink-cream with red in 2010-11) | photo Geograph 1883807 (2010), 2389987 (2011), 5734331 (2018); text CAMRA | cream, blue trim |
+| Closed 30 Jun 2020, "future uncertain"; nothing dated after June 2020 found, the June 2023 film shows it still cream | text CAMRA (3 Jul 2023); film | |
+| No bridge over the road at the junction | film 56.1-57.9 s | the map's "footway on a bridge" (the footway of the Quarter Bridge itself) built a lattice footbridge across the course at 1,965 m: removed (`no_footbridge_at`) |
+| White flat-roofed 1930s cafe building hard on the left before the junction, two stepped tiers, outside stair | film 53.2 s; photo Geograph 7602770 (15 Aug 2023), 8183816 (5 Oct 2023); text Wikipedia | white, flat roof, two storeys (tiers and stair not modelled) |
+| White single-storey lodge, hipped slate roof, one central stack, on the left after the turn | film 59.1-60.1 s; photo Geograph 3408164 (4 Apr 2013) | so |
+| Rubble wall under trees on the right of Quarterbridge Road; stone walls about 1.2 m both sides of Peel Road | photo Geograph 7602770, 5742804 | film survey rows (unchanged) |
+
+Cost, t_qb 1.75-3.00 km: 318,344 / 283 -> 318,130 / 283. Not done: the cafe's tiers and stair; the pub's terrace fence;
+round heads on the bay's upper windows.

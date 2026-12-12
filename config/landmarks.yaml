@@ -20,6 +20,10 @@ landmarks:
     named_places: ["Ballig", "Greeba Bridge (Isle of Man TT)", "Braddan Bridge", "Sulby Bridge (TT Course)", "Ballaugh Bridge (TT Course)",
                    "Governor's Bridge (Isle of Man TT)"]
     default_length_m: 18
+    # Quarterbridge, 1,965 m: the map has a footway on a bridge crossing the course here (the footway of the Quarter
+    # Bridge over the Glass, beside the carriageway). The 2023 onboard (56.1-57.9 s) and the 2025 onboard show no bridge
+    # over the road anywhere at the junction, so none is built.
+    no_footbridge_at: [1965]
     # bridges a film shows without the default stone parapet (accuracy pass, 12 Dec)
     styles:
       # Ballaugh Bridge, 2023 onboard 564.0-564.8 s: white-painted iron railings on a low white wall on both sides of
@@ -114,17 +118,44 @@ landmarks:
     measured: footprint (map)
     estimated: tower and spire
 
+  # 12 Dec, from dated photographs and the 2023 onboard (docs/model-makeovers.md "Quarterbridge"). The rider coming down
+  # Quarterbridge Road faces the pub's EAST END across the junction (film 55.4-56.3 s): a blank buff wall two storeys
+  # high under the hipped end of the slate roof, two rows of dark lettering on it, a rendered stack behind, a low
+  # flat-roofed block and a fenced terrace at its foot. The long north front, passed on the left after the turn, has
+  # the flat-roofed bar front with a dark canopy, three sashes above, the name in black capitals, and at its west end
+  # the two-storey canted bay under its own slate roof, with a window on every face (photographs 2018, 2020). Up to
+  # v16r the bay stood at the east end, in the rider's face, and every wall had windows.
   - name: Quarterbridge pub
     building: The Quarterbridge
     model: inn
-    model_opts: {storeys: 2, benches: 4, porch: false, plinth: sign_blue, trim: trim_black, frame: frame_white, chimneys: 2,
-                 chimney_look: chimney_render, window_pitch_m: 2.8,
-                 bands: [{z: 2.75, h: 0.22, look: sign_blue}],
-                 turret: {at: 1.0, out: 0.6, r: 3.0, h: 6.4, roof_h: 3.2, roof: slate_grey},
-                 wall_text: {text: "THE QUARTERBRIDGE", at: front, along: 0.25, z: 2.2, h: 0.38, ink: trim_black}}
-    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_cream, roof: slate_grey, storeys: 2}
-    measured: footprint (map); photos (Chris's landmark photo set, 2026-12-08), buff-cream render, two storeys, slate roof, two-storey canted corner bay with its own pyramid roof, blue plinth and blue first-floor band (earlier paint was red), THE QUARTERBRIDGE in black on the front, glazed single-storey bar front
-    estimated: which end the bay tower is on (photos from the roundabout put it at the far end), heights
+    model_opts: {storeys: 2, storey_h: 3.1, benches: 0, porch: false, door: false, plinth: sign_blue, trim: sign_blue, frame: frame_white, chimneys: 1,
+                 chimney_look: chimney_render, window_pitch_m: 2.6, sill_look: sign_blue,
+                 front_bearing_deg: 340, blank_bearing_deg: [62],
+                 bands: [{z: 2.95, h: 0.22, look: sign_blue}],
+                 bar_front: {along: [-0.55, 0.95], depth: 2.3, h: 2.9, fascia: trim_black, window: casement_white, plinth: sign_blue},
+                 turret: {at: 1.48, out: -0.3, r: 3.2, h: 7.3, roof_h: 2.2, roof: slate_grey},
+                 wall_texts: [{text: "THE QUARTERBRIDGE", at: front, along: 0.3, z: 3.32, h: 0.3, ink: trim_black},
+                              {rows: ["FINE ALES"], bearing_deg: 62, along: 0.5, z: 3.3, h: 0.5, ink: trim_black}]}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_cream, roof: slate_grey, roof_shape: hipped, pitch_deg: 30, storeys: 2, storey_h: 3.1}
+    measured: footprint (map); seen in the 2023 onboard (55.4-56.3 s) the east end facing the approach is a blank buff wall under a hipped slate roof with two rows of dark lettering, a rendered stack behind it, spectators on a fenced terrace at its foot; seen in photographs of 31 Mar 2018 (Geograph 5734331) and 29 Jun 2020 (CAMRA) cream-yellow render with navy plinth, band, sills and gutters, hipped slate roof, three first-floor sashes over a flat-roofed bar front with a dark canopy, a two-storey canted bay at the west end with a window on each face and its own hipped slate roof, THE QUARTERBRIDGE in black capitals on the front; pink-cream with red bands in 2010-11 (Geograph 1883807, 2389987); closed 30 Jun 2020, future uncertain (CAMRA, 3 Jul 2023); Chris's landmark photo set (8 Dec 2026)
+    estimated: heights; the bar front's reach along the front (30-86 %) and depth 2.2 m; the bay's size and that it stands at the far end of the front as built (check in the game); the lettering on the east wall is the film's second row only, in our block letters (the brewery's name above it is not drawn); present state of the closed pub (nothing dated after June 2020 found; the 2023 film shows it still painted cream)
+
+  # 12 Dec: the two other buildings a regular looks for at the junction.
+  - name: Quarterbridge, white flat-roofed cafe building (left, before the junction)
+    station_ref: [1895, 1925]
+    side: L
+    within_m: 22
+    style: {kind: detached, wall: render_white, roof: flat_grey, roof_shape: flat, storeys: 2, storey_h: 2.7, chimneys: 0, window_style: modern_dark}
+    measured: footprint 174 m2, 14 m from the centre line (map); seen in the 2023 onboard (53.2 s) a white flat-roofed building hard on the left of Quarterbridge Road with a roller shutter and a name board, spectators on its upper terrace; seen in photographs of 15 Aug and 5 Oct 2023 (Geograph 7602770, 8183816) white, flat roofs in two stepped tiers, an outside stair with black tube railings, the ground floor recessed on square piers; a 1930s prefabricated concrete roadside cafe (Wikipedia)
+    estimated: height (two storeys of 2.7 m); the stepped tiers, stair and terrace are not modelled
+
+  - name: Quarterbridge, white lodge on the exit (left)
+    station_ref: [2015, 2035]
+    side: L
+    within_m: 22
+    style: {kind: cottage, wall: render_white, roof: slate_grey, roof_shape: hipped, pitch_deg: 32, storeys: 1, chimneys: 1}
+    measured: footprint 105 m2 (map); seen in the 2023 onboard (59.1-60.1 s) a low white single-storey lodge with a hipped slate roof on the left after the turn, behind boards and a hedge; seen in a photograph of 4 Apr 2013 (Geograph 3408164) white, hipped slate roof, one central white stack, low stone wall and hedge
+    estimated: height; that it is the 1873 railway gatehouse Wikipedia mentions
 
   - name: Old Kirk Braddan
     building: Old Kirk Braddan
