@@ -68,6 +68,7 @@ class Dressing:
         # junction mouths (Scenery.junctions) count as mouths too: nothing stands across them
         junc = sc.junctions() if hasattr(sc, "junctions") else None
         self.block = sc.mouth | junc if junc is not None else sc.mouth.copy()
+        self.junc = junc if junc is not None else sc.mouth      # only the mouths of roads that really leave the course
         self.drives = []            # (index, side col, boundary depth) of every driveway: cars park there (pipeline/crowds.py)
         self.marshal_spots = []     # (x, y, z, t, f) of every race-day marshal post: marshals stand there
 

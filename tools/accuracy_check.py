@@ -53,8 +53,8 @@ EDGE_CLASS = {
 }
 # what may stand for what: a hedge on a bank is built as bank + hedge; trees close is met by trees or hedge
 COMPATIBLE = {
-    "hedge": {"hedge", "bank"}, "wall": {"wall"}, "bank": {"bank", "hedge"}, "fence": {"fence"},
-    "barrier": {"barrier"}, "rock": {"rock", "bank", "wall"}, "trees": {"trees", "hedge"},
+    "hedge": {"hedge", "bank"}, "wall": {"wall", "blocks"}, "bank": {"bank", "hedge"}, "fence": {"fence"},
+    "barrier": {"barrier", "blocks"}, "rock": {"rock", "bank", "wall"}, "trees": {"trees", "hedge"},
     "building": {"building", "wall"},
 }
 RANK = {("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3,
@@ -69,12 +69,14 @@ def built_class(prefix, mat):
         return "hedge"
     if prefix in ("Buildings", "BldBack", "Landmarks", "Landmark"):
         return "building"
-    if prefix == "RaceDay" and (mat.startswith(("barrier", "air_fence", "ad_", "af_ad", "board_")) or mat in ("banner", "bld_wall")):
-        return "barrier"                # RaceDay_*_bld_wall: the red-and-white blocks and sheeted runs (vertex colour)
+    if mat == "barrier_red_white" or (prefix == "RaceDay" and mat == "bld_wall"):
+        return "blocks"                     # red-and-white blocks (drawn in atlas looks): a race barrier, or a wall painted so
+    if prefix == "RaceDay" and (mat.startswith(("barrier", "air_fence", "ad_", "af_ad", "board_")) or mat == "banner"):
+        return "barrier"
     if prefix == "Walls":
         if mat in ("bank", "grass_verge", "turf_bank"):
             return "bank"
-        if mat.startswith("fence") or mat in ("railings", "metal"):      # metal = surveyed railings and armco
+        if mat.startswith("fence") or mat in ("railings", "metal", "bld_wall"):   # metal = a railing drawn as a sheet; bld_wall in Walls: posts and rails in atlas looks
             return "fence"
         if mat.startswith("rock"):
             return "rock"
@@ -90,7 +92,6 @@ RISE_M = 0.6                   # ground this much above the road within RISE_REA
 RISE_REACH = 8.0
 
 
-BLD_ALONG = 30.0      # m along the road a film building row may sit from the built footprint
 
 
 def read_ground(build):
@@ -111,8 +112,9 @@ def read_ground(build):
 def read_meshes(build):
     """Vertices of every edge-like object, as (x_east, y_north, class)."""
     pts, cls = [], []
-    files = sorted(Path(build).glob("scenery_s*.obj")) or [Path(build) / "scenery.obj"]      # a section build has one file
-    for f in files + sorted(Path(build).glob("landmark*.obj")):
+    files = sorted(Path(build).glob("scenery_s*.obj")) + sorted(Path(build).glob("landmark*.obj"))
+    files = files or [f for f in (Path(build) / "scenery.obj",) if f.exists()]      # a section build: one file
+    for f in files:
         cur = None
         with open(f, "r", errors="ignore") as fh:
             for line in fh:
@@ -132,6 +134,10 @@ def main():
     ap.add_argument("build")
     ap.add_argument("--out", default=None)
     ap.add_argument("--survey", default=str(ROOT / "data/roadside_survey.csv"))
+    ap.add_argument("--building-tol", type=float, default=0.0,
+                    help="metres a film building may be off along the road (film rows are placed to 20-60 m); 0 = strict")
+    ap.add_argument("--from", dest="lo", type=float, default=None, help="only stations from here (m)")
+    ap.add_argument("--to", dest="hi", type=float, default=None, help="only stations up to here (m)")
     a = ap.parse_args()
     build = Path(a.build)
     out = Path(a.out) if a.out else build / "accuracy"
@@ -143,6 +149,8 @@ def main():
     left = np.c_[-t[:, 1], t[:, 0]]
     tree = cKDTree(xy)
     lap = float(st[-1])
+    lo = max(float(st[0]), a.lo if a.lo is not None else -1e9)        # a section build covers part of the lap
+    hi = min(lap, a.hi if a.hi is not None else 1e9)
 
     pts, cls = read_meshes(build)
     print(f"{len(pts):,} edge vertices read", file=sys.stderr)
@@ -174,7 +182,7 @@ def main():
         bldbins[s].add(b)
 
     film = {}                                         # (bin, side) -> (class, setback max, film, notes)
-    rankof = {}
+    rank = {}
     bld_rows = []
     with open(a.survey, newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
@@ -188,17 +196,18 @@ def main():
                 if not c:
                     continue
                 sb = SETBACK_MAX.get((r.get("setback") or "").strip(), 6.0)
-                # the row the generator uses: 2023 high, 2023 med, 2025 high, 2025 med, 2023 low (scenery._survey_edges;
-                # 2025 low is not used). Before 12 Dec the last row in the file won, so a low-confidence 2025 row
-                # ("left hidden by fairing") was scored against an edge built from a 2023 high row.
+                # where the two films or two rows disagree, the same precedence as the generator
+                # (scenery._survey_edges): 2023 high, 2023 med, 2025 high, 2025 med, 2023 low. Before 12 Dec the
+                # last row in the file won, so the build was marked wrong against a reading it rightly did not use.
                 q = RANK.get((r.get("film", ""), r.get("confidence", "")), 0)
-                if not q:
+                if not q:                   # 2025 low is not used by the generator
                     continue
                 for s in sides:
-                    for b in range(int(max(s0, 0) // BIN), int(np.ceil(min(s1, lap) / BIN))):
-                        if q > film.get((b, s), (0,) * 6)[5]:
+                    for b in range(int(max(s0, lo) // BIN), int(min(s1, hi) // BIN) + 1):
+                        if q > rank.get((b, s), -1):
+                            rank[(b, s)] = q
                             film[(b, s)] = (c, sb, r.get("film", ""), (r.get("notes") or "")[:60], r.get("confidence", ""), q)
-            elif r["kind"] == "building":
+            elif r["kind"] == "building" and s1 >= lo and s0 <= hi:
                 for s in sides:
                     bld_rows.append((s0, s1, s, r["value"], r.get("film", ""), (r.get("notes") or "")[:60]))
 
@@ -235,8 +244,7 @@ def main():
     bscore = defaultdict(lambda: defaultdict(int))
     brows = []
     for s0, s1, s, val, fl, notes in bld_rows:
-        # the film sees a building ahead of the camera: its row can sit 20-30 m early against the map footprint
-        bins = range(int((s0 - BLD_ALONG) // BIN), int((s1 + BLD_ALONG) // BIN) + 1)
+        bins = range(int((s0 - a.building_tol) // BIN), int((s1 + a.building_tol) // BIN) + 1)
         hit = any(b in bldbins[s] for b in bins)
         sec = next((n for lo, hi, n in SECTORS if lo <= s0 < hi), SECTORS[0][2])
         bscore[sec]["agree" if hit else "missing"] += 1

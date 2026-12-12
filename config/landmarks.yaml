@@ -20,6 +20,17 @@ landmarks:
     named_places: ["Ballig", "Greeba Bridge (Isle of Man TT)", "Braddan Bridge", "Sulby Bridge (TT Course)", "Ballaugh Bridge (TT Course)",
                    "Governor's Bridge (Isle of Man TT)"]
     default_length_m: 18
+    # bridges a film shows without the default stone parapet (accuracy pass, 12 Dec)
+    styles:
+      # Ballaugh Bridge, 2023 onboard 564.0-564.8 s: white-painted iron railings on a low white wall on both sides of
+      # the hump, black-and-white kerb at its foot; no stone parapet, no boards on the railings. SEEN: railings,
+      # colour, both sides. ESTIMATED: wall 0.5 m, rails 0.7 m, run 22 m.
+      - {station_ref: 27496, within_m: 40, look: render_white, height_m: 0.5, width_m: 0.35, piers: false,
+         railings: steel_white, railings_h_m: 0.7, extra_m: 4.0, adverts: false}
+      # sector 2 (accuracy pass, 12 Dec), 2023 onboard, SEEN: white-painted parapets, no boards on them
+      - {station_ref: 12989, within_m: 40, look: render_white, adverts: false}    # Ballig Bridge (268.4-269.5 s)
+      - {station_ref: 13083, within_m: 40, look: render_white, adverts: false}    # Ballig, the long white parapet wall on the right (269.1 s)
+      - {station_ref: 20887, within_m: 40, look: render_white, adverts: false}    # Barregarrow Bottom, about 0.9 m (434.9-435.5 s)
     measured: road bridges (OpenStreetMap bridge segments on the course) and footbridges over it; Greeba Bridge from its named point
     estimated: parapet height 1.0 m and stone; footbridge structure
 
@@ -267,15 +278,48 @@ landmarks:
     measured: footprints (map); seen in the 2023 onboard (249.3 s) grey stone two-storey house with stone chimneys on the left before the corner, spectators behind yellow barriers in front; (250.6 s) a low slate-roofed stone outbuilding and a dark stone wall with trellis after the hotel
     estimated: heights; the outbuilding takes the same two storeys (it is lower in the film)
 
-  - name: Glen Helen Hotel buildings
-    station_ref: [14450, 14550]
-    model: inn
-    model_opts: {storeys: 2, benches: 0, plinth: trim_black, trim: trim_black, frame: frame_white, window_style: sash_white, chimneys: 2}
+  # 12 Dec (accuracy pass, sector 2): this entry stood at 14,450-14,550 m on the RIGHT, a kilometre early and on the wrong
+  # side. The 2023 onboard has the hotel at 326.6-327.4 s: a long cream two-storey front hard on the LEFT edge of the road
+  # at Glen Helen (map footprint 148 m2 at 15,474 m, left, touching the road), black plinth, white door and frames, the
+  # car park, phone box and yellow barriers opposite. Chris's photo set describes the same building.
+  - name: Glen Helen Hotel
+    station_ref: [15450, 15500]
+    side: L
+    within_m: 12
+    style: {kind: pub, wall: render_cream, roof: slate_grey, roof_shape: gabled, storeys: 2, chimneys: 2, sign_look: trim_black}
+    measured: footprint (map); seen in the 2023 onboard (326.6-327.4 s) long cream rendered two-storey front at the left road edge, black plinth, white door and window frames, slate roof; photos (Chris's landmark photo set, 2026-12-08)
+    estimated: window and door places, chimneys
+
+  - name: Black Dub, house and long low building (right)
+    station_ref: [14520, 14585]
     side: R
-    within_m: 45
-    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, sign_look: trim_black, storeys: 2}
-    measured: footprints (map); white buildings on the right (film); photos (Chris's landmark photo set, 2026-12-08), long white two-storey terrace at the road with a black plinth and railings; the Swiss-chalet hotel sits back in the glen
-    estimated: which buildings
+    within_m: 20
+    style: {kind: detached, wall: pebbledash_grey, roof: slate_grey, roof_shape: gabled, storeys: 1, windows: false, door: false, chimneys: 0}
+    measured: footprints (map); seen in the 2023 onboard (304.6-305.4 s) a long low grey rendered building with a blank wall to the road and a slate roof with rooflights, hard on the right edge after the spectator stand
+    estimated: the white two-storey house behind the stand (304.2 s) takes the same grey look here; heights
+
+  - name: Glen Helen approach spectator stand (right)
+    type: stand
+    station_ref: 14505
+    side: R
+    beyond_edge_m: 5.0
+    length_m: 30
+    depth_m: 5.0
+    rows: 5
+    frame: steel_grey
+    seat: steel_grey
+    back: trim_black
+    roof: none
+    measured: a race-week scaffold stand full of spectators on the right before the Black Dub buildings, sponsor boards along its front (seen in the 2023 onboard, 302.9-304.2 s; survey row 14,500-14,540 R "barrier fence in front of spectator grandstand")
+    estimated: station (+-30 m, the builder moves it clear of buildings), length, depth, rows
+
+  - name: Ballaugh approach, cream house at the road (right)
+    station_ref: [27305, 27335]
+    side: R
+    within_m: 8
+    style: {kind: detached, wall: render_cream, roof: slate_grey, roof_shape: gabled, storeys: 2}
+    measured: footprint (map, 205 m2, 1.8 m from the edge); seen in the 2023 onboard (558.5-558.9 s) a cream rendered two-storey house with a slate roof and a white garden wall on the right, 65 m further on than the survey first placed it (data/survey_station_fixes.csv)
+    estimated: that the film's house is this footprint rather than the smaller one 12.8 m back at 27,304; windows
 
   - name: Sarah's Cottage
     building: Sarah's Cottage

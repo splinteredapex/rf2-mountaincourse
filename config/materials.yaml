@@ -151,10 +151,14 @@ details:                      # shared fine textures: generator (pipeline/texgen
               # Manx walls are small flat slate courses (F23 f_0021, f_0164; run-v16q-captures #2): a coursed flat-stone wall,
               # not the rounded rubble of polyhaven:stone_wall (v16r pilot) or the hexagon cells of the procedural one (v16q)
               photo: [polyhaven:rock_wall_05, polyhaven:medieval_wall_02, polyhaven:rock_wall_08], keywords: [stone wall]}
-  sod:       {gen: sod_bank, tile_m: 4, size: 1024, normal: 1.2,   # earth-and-grass turf (v16q: hexagon stones in yellow-green, "green paving")
-              photo: [polyhaven:grass_ground, polyhaven:sparse_grass]}
-  rockface:  {gen: rock_face, tile_m: 4, size: 1024, normal: 1.5,   # run 12: 8 m made the joints in cuttings about 1 m apart
-              photo: [polyhaven:rock_wall_08, polyhaven:rock_wall_05], keywords: [rock wall, cliff]}
+  sod:       {gen: sod_bank, tile_m: 2, size: 1024, normal: 1.2,   # earth-and-grass turf (v16q: hexagon stones in yellow-green, "green paving")
+              # v16r: the grass_ground photo came out flat (grain contrast 12-16 of 255 against the verge's 25-34), so banks
+              # read as smooth dark slabs (Glen Helen 14,700 m, 12 Dec). The pasture set (as the verge) has the blades.
+              photo_from: pasture}
+  rockface:  {gen: rock_face, tile_m: 4, size: 1024, normal: 1.5}   # run 12: 8 m made the joints in cuttings about 1 m apart
+              # no photo (12 Dec): rock_wall_08 and rock_wall_05 are built walls, so the cutting at Glen Helen (14.5 km, left)
+              # read as 6 m of coursed masonry; the 2023 onboard (302.9 s) shows broken natural rock with gorse. Procedural
+              # ridged rock until a CC0 natural rock face is fetched (was photo: [polyhaven:rock_wall_08, polyhaven:rock_wall_05])
   render:    {gen: render, tile_m: 4, size: 512, normal: 0.6,
               photo: [polyhaven:white_plaster_02, ambientcg:Plaster001], keywords: [plaster]}
   pebbledash: {gen: render, tile_m: 2, size: 512, normal: 1.0, args: {pebble: true}}
@@ -224,7 +228,7 @@ materials:
 
   # ---- roadside boundaries
   stone_wall:      {shader: two_stage, detail: stone, macro: {gen: wall, tile_m: 32}, colour: [114, 107, 97], spec: [0.08, 10], vcol: 0.15}
-  bank:            {shader: two_stage, detail: sod,   macro: {gen: ground, tile_m: 16, var: 0.15, hue: 0.06}, colour: [84, 97, 58], spec: [0.05, 8], vcol: 0.22}
+  bank:            {shader: two_stage, detail: sod,   macro: {gen: ground, tile_m: 16, var: 0.22, hue: 0.08}, colour: [84, 97, 58], spec: [0.05, 8], vcol: 0.22}   # v16r [84, 97, 58] read as dark as the tree crowns; the 2023 onboard (305-310 s, Glen Helen) has banks of long grass about 1.4x the trees' luminance (ESTIMATED until seen in the game)
   hedge:           {shader: bump, detail: hedge, colour: [62, 76, 44], spec: [0.08, 8]}
   fence:           {shader: bump, detail: timber, colour: [112, 94, 72], spec: [0.05, 8]}
   fence_mesh:      {shader: bump, detail: mesh, colour: [128, 130, 128], reflect: 0.05, spec: [0.3, 20]}
@@ -232,6 +236,7 @@ materials:
 
   # ---- buildings (the scenery layer's atlases win where it uses them)
   wall_house:      {shader: two_stage, detail: render, macro: {gen: wall, tile_m: 32, streak: 0.02, var: 0.04}, colour: [178, 174, 164], spec: [0.05, 8], vcol: 0.15}
+  wall_white:      {shader: two_stage, detail: render, macro: {gen: wall, tile_m: 32, streak: 0.04, var: 0.04, hue: 0.008}, colour: [214, 212, 204], spec: [0.05, 8], vcol: 0.10}   # white-painted and whitewashed roadside walls and parapets the films show (scenery.WHITE_WALL)
   wall_industrial: {shader: two_stage, detail: concrete, macro: {gen: wall, tile_m: 32}, colour: [140, 142, 142], spec: [0.08, 10]}
   wall_brick:      {shader: two_stage, detail: brick, macro: {gen: wall, tile_m: 32}, colour: [120, 82, 68], spec: [0.05, 8]}   # v16r: brick less saturated (run-v16q-captures: brick and roofs over-saturated; c007_024 orange wall). ESTIMATED weathered red brick
   roof_slate:      {shader: two_stage, detail: slate, macro: {gen: wall, tile_m: 32, streak: 0.03}, colour: [64, 68, 74], reflect: 0.03, spec: [0.25, 20], vcol: 0.15}
@@ -264,7 +269,7 @@ materials:
   tree_bark_smooth: {shader: bump, detail: bark_smooth, colour: [115, 112, 104], spec: [0.05, 8]}
   tree_bark_cherry: {shader: bump, detail: bark_cherry, colour: [115, 72, 56], spec: [0.08, 10]}
   tree_bark_birch:  {shader: bump, detail: bark_birch,  colour: [190, 186, 176], spec: [0.05, 8]}
-  tree_bark_plates: {shader: bump, detail: bark_plates, colour: [128, 80, 58], spec: [0.03, 6]}
+  tree_bark_plates: {shader: bump, detail: bark_plates, colour: [98, 80, 66], spec: [0.03, 6]}   # [128, 80, 58] read as orange poles in the glens (12 Dec); mature Douglas fir and pine bark is grey-brown below the crown
   tree_crown:      {shader: bump, detail: leaves, colour: [64, 78, 46], spec: [0.08, 8]}
 
   # ---- the far distance (pipeline/horizon.py): woodland canopy and hedge lines seen from afar, distant towns
