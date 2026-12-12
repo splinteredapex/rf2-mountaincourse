@@ -754,9 +754,13 @@ class Dressing:
                     used.add(k_)
             for r in fp.get("seen") or []:           # panels seen in the films, placed as seen
                 i = self.idx(float(r["station_m"]))
+                m_ = float(self.to_new(np.array([float(r["station_m"])]))[0]) if self.to_new is not None else float(r["station_m"])
+                if i is not None and abs(float(self.s_map[i]) - m_) > 20.0:
+                    i = None                        # beyond the ends of a section build (idx gives the nearest end)
                 if i is not None and put(i, 0 if r.get("side", "L") == "L" else 1, r.get("why", "seen"), "seen (film)"):
                     placed += 1
-            want = np.linspace(st[0], st[-1], max(0, int(fp["count"]) - placed))
+            # the rest spread over named corners (ESTIMATED), only if asked: none of the 39 stood where a film shows one
+            want = np.linspace(st[0], st[-1], max(0, int(fp["count"]) - placed)) if fp.get("estimated", True) else []
             for w in want:                          # nearest free corner to each target that takes a panel
                 for k in np.argsort(np.abs(st - w))[:6]:
                     if int(k) in used:
