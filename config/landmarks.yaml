@@ -678,20 +678,21 @@ landmarks:
   - name: The Central, Parliament Square
     building: The Central
     model: inn
-    model_opts: {storeys: 3, benches: 0, chimneys: 2, window_style: sash_white, window_pitch_m: 2.2, plinth: trim_black,
-                 wall_text: {text: "THE CENTRAL", at: front, along: 0.3, z: 2.65, h: 0.32, ink: sign_cream, panel: trim_black},
+    model_opts: {storeys: 2, bays: 5, benches: 0, chimneys: 4, chimney_look: chimney_render, window_style: sash_white, plinth: trim_black, trim: render_cream,
+                 cornice: {h: 0.3, proj: 0.12, parapet: 0.5, look: render_cream},
+                 wall_text: {text: "THE CENTRAL", at: front, along: 0.3, z: 2.95, h: 0.32, ink: sign_cream, panel: trim_black},
                  gable_sign: {at: approach, look: null, rows: ["THE", "CENTRAL"]}}
-    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_white, roof: slate_grey, roof_shape: gabled, sign_look: trim_black, storeys: 3, storey_h: 2.7}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: pebbledash_grey, roof: slate_grey, roof_shape: gabled, pitch_deg: 25, storeys: 2, storey_h: 3.0}
     measured: footprint (map); Georgian, built c.1797 as the High Bailiff's house, listed (published); photos (Chris's landmark photo set, 2026-12-08), white render, three storeys, white stacks, black fascia with the name over the ground floor; 2023 onboard (774.6 s) the pale gable towards Lezayre Road carries THE CENTRAL in large letters, two stacks on the gable
-    estimated: window count, storey height 2.7 m; the gable letters are our block font (the film's are a curved script)
+    estimated: storey height 3.0 m; the gable letters are our block font (the film's are a curved script). 12 Dec, TWO storeys of five bays, not three (photographs Commons 6 Jun 2016, iomtoday 7 Sep 2023, CAMRA), grey-beige with cream dressings and a parapet, four stacks, black fascia boards with gold letters; the 2023 onboard (774.8 s) shows the gable already grey with the name on it; our grey is the roughcast look (the real wall is smooth render)
 
   - name: The Swan, Parliament Square
     building: The Swan
     model: inn
     model_opts: {storeys: 2, benches: 0, chimneys: 0, window_style: sash_white, plinth: render_cream, trim: render_cream,
                  wall_text: {text: "THE SWAN", at: front, along: 0.5, z: 3.0, h: 0.5, ink: trim_black}}
-    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: render_cream, roof: slate_grey, sign_look: trim_black, storeys: 2}
-    measured: footprint (map); seen in the 2023 onboard (775.3 s) cream render, two storeys, THE SWAN in black letters on the wall facing the square, a low white-painted stone wall round the corner with spectators behind it; rebuilt in the early 1970s (published)
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_cream, roof: tile_grey, storeys: 2}
+    measured: footprint (map); seen in photographs (CAMRA; Geograph 7643183 of 25 Oct 2023, 4618670) cream render, two storeys, a dark concrete tile roof, a canted bay on the east gable (not modelled), the name on a cream board; seen in the 2023 onboard (775.3 s) cream render, two storeys, THE SWAN in black letters on the wall facing the square, a low white-painted stone wall round the corner with spectators behind it; rebuilt in the early 1970s (published)
     estimated: window count, letter size
 
   - name: The Swan, low white wall round the corner
@@ -727,6 +728,35 @@ landmarks:
     measured: seen in the 2023 onboard (776.4-777.6 s), paving slabs and a raised white planter on the inside after the Swan; no lawn
     estimated: extent
 
+  # 12 Dec: the old Raymotors showroom site south of the Swan has been a filling station forecourt since April 2020 (iomtoday 16 Apr
+  # 2020); the 2023 onboard (778.8 s) shows a low white canopy with a red band on the right. The map still holds the old footprints.
+  - name: Parliament Square, forecourt south of the Swan (right)
+    building: Ramsey Automotive Centre
+    model: inn
+    model_opts: {storeys: 1, bays: 4, benches: 0, chimneys: 0, porch: false, window_style: casement_white, plinth: render_white, trim: render_white,
+                 bands: [{z: 3.5, h: 0.6, look: sign_red}]}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_white, roof: slate_grey, roof_shape: flat, storeys: 1, storey_h: 4.3}
+    measured: footprint 653 m2, 15 m from the right road edge (map, the old garage); seen in the 2023 onboard (778.8 s) a low flat white canopy with a red band on the right after the square, spectators along its front; published (iomtoday 16 Apr 2020) the garage closed in October 2017 and the site reopened as a forecourt and shop in April 2020
+    estimated: drawn as one low flat-roofed white block with a red band on the old footprint, not an open canopy on columns with pumps; height 4.3 m. No brand name is drawn
+
+  - name: Parliament Square, forecourt shop (right)
+    station_ref: [38200, 38216]
+    side: R
+    within_m: 40
+    area_m2: [255, 270]
+    style: {kind: detached, wall: brick_red, roof: slate_grey, roof_shape: flat, storeys: 1, windows: false, door: false, chimneys: 0}
+    measured: footprint 262 m2, 30 m back (map); published as a brick shop block behind the forecourt (iomtoday 16 Apr 2020)
+    estimated: height, flat roof (the film survey drew it as a second Swan with a pub sign)
+
+  - name: Parliament Square, ranges behind the Swan (right)
+    station_ref: [38186, 38204]
+    side: R
+    within_m: 30
+    area_m2: [55, 100]
+    style: {kind: outbuilding, wall: render_cream, roof: slate_grey, roof_shape: gabled, storeys: 1, windows: false, door: false, chimneys: 0}
+    measured: footprints 63 and 96 m2 behind the corner (map)
+    estimated: one storey, cream (the film survey drew both as the Swan again, two storeys with pub signs)
+
   - name: Freemasons Hall, Lezayre Road
     building: Freemasons Hall
     model: inn
@@ -739,11 +769,11 @@ landmarks:
   - name: Ramsey Town Hall
     building: Ramsey Town Hall
     model: inn
-    model_opts: {storeys: 3, benches: 0, chimneys: 0, dormers: 5, window_style: sash_white, window_pitch_m: 2.6, plinth: sandstone_red, trim: sill_stone,
-                 bands: [{z: 3.1, h: 0.3, look: sill_stone}, {z: 6.0, h: 0.2, look: sill_stone}]}
-    style: {windows: false, door: false, chimneys: 0, kind: shop, wall: brick_buff, roof: slate_grey, roof_shape: hipped, pitch_deg: 32, storeys: 3, storey_h: 2.9, shopfront: false}
+    model_opts: {storeys: 2, benches: 0, chimneys: 0, dormers: 10, window_style: sash_white, window_pitch_m: 2.6, plinth: brick_buff, trim: render_cream,
+                 bands: [{z: 3.3, h: 0.3, look: render_cream}, {z: 6.4, h: 0.25, look: render_cream}]}
+    style: {windows: false, door: false, chimneys: 0, kind: shop, wall: brick_buff, roof: slate_grey, roof_shape: hipped, pitch_deg: 52, storeys: 2, storey_h: 3.3, shopfront: false}
     measured: footprint (map); seen in the 2023 onboard (775.3 s) the big building across the square on the outside of the right-hander, buff walls with pale stone bands, three storeys, a grey roof with a row of dormers, a taller gabled centrepiece
-    estimated: heights, window and dormer counts; the centrepiece is not modelled
+    estimated: heights, window and dormer counts; the centrepiece is not modelled. 12 Dec, Town Hall and Library opened 2002 (Wikipedia; photograph Commons 2 May 2023), two full storeys and an attic in a grey slate mansard with about twelve dormers, a curved front of ten bays, banded buff ground floor, cream first floor, dark blue frames; modelled as two storeys under a steep roof with ten dormers (it stood three storeys); the cream first floor, the curve and the blue frames are not modelled
 
   - name: Parliament Square footbridge
     type: footbridge

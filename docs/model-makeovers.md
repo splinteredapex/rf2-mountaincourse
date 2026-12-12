@@ -274,3 +274,16 @@ Cost, t_ba 27.25-27.85 km: 220,859 / 197 -> 220,661 / 197.
 | Ginger Hall Hotel, right on the outside of the left-hander: TWO tall storeys (the config had three), white stucco with gloss-black plinth, bands and hoods (pink before 2015), canted corner, hipped slate roof, one very tall white stack, the name in blackletter; a white lean-to first, a two-storey stone wing set back | film 656.6-657.4 s; photo CAMRA, gef.im (29 Nov 2023), Commons (15 Feb 2015), Geograph 475568, 1888683 | two storeys of 3.3 m, taller stack, generic pub fascia and hanging sign removed. Canted corner, blackletter and the white lean-to not modelled |
 
 Cost, t_su 29.40-32.70 km: 529,120 / 610 -> 529,359 / 611.
+
+### 9 Parliament Square, Ramsey
+
+| Fact | Source | Modelled |
+| --- | --- | --- |
+| The Central, left on the way in: TWO storeys of five bays (the config had three), grey-beige with cream dressings, parapet, four stacks, black fascia boards with gold letters; the grey gable towards Lezayre Road carries the name | film 774.8 s; photo Commons (6 Jun 2016), iomtoday (7 Sep 2023), CAMRA | two storeys, five bays, grey with cream trim, parapet, four stacks, names kept; generic pub sign removed. Grey is our roughcast look (est) |
+| The Swan, right on the inside: cream render, two storeys, dark concrete tile roof, canted bay on the east gable, name on a cream board, low wall round the corner | film 775.6 s; photo CAMRA, Geograph 7643183 (25 Oct 2023), 4618670 | dark tile roof, generic pub sign removed; bay not modelled |
+| Town Hall and Library (2002), across the square: two storeys and an attic in a grey slate mansard with about twelve dormers, curved front of ten bays, banded buff ground floor, cream first floor, dark blue frames, taller centrepiece | film 775.6 s; photo Commons (2 May 2023); text Wikipedia | two storeys under a steep roof with ten dormers (it stood three storeys); cream floor, curve, centrepiece not modelled |
+| "Showroom" south of the Swan: the garage closed in October 2017; since April 2020 a filling station forecourt with a flat white canopy and red band, brick shop behind. No photograph of a glazed showroom after 2017 was found | film 778.8 s; text iomtoday (16 Apr 2020) | old 653 m2 footprint drawn as a low flat white block with a red band; shop behind in brick; two small ranges behind the Swan no longer drawn as pubs. An open canopy with pumps is not modelled here |
+| Filling station beside the Central, left before the square: flat canopy, red fascia with a white panel, white kiosk | film 774 s | already there from the film survey; unchanged |
+| Freemasons Hall: brown-grey pebbledash, blue lettering; three-armed lamp standard, dark blue, about 5.2 m | film 774.0 s; text Waymarking | unchanged |
+
+Cost, t_ra 37.85-39.60 km: 391,535 / 390 -> 390,910 / 390.
