@@ -147,10 +147,11 @@ lane); our own building data. Films: 2023 onboard `work/video_2023` (249.3-250.6
 | Capacity about 1,050 | text (secondary; unconfirmed) | |
 | Noble's Park behind: grass, paths, marquees in season | photo G7 | paddock as before |
 
-**Pit geometry and AI: unchanged.** `config/course.yaml` `pit` and `config/track.yaml` `pits` are as they were, so the
-pit path, boxes and gates in the `.aiw` are the same. The real pit lane has the stopping places against the pit wall
-and the through lane on the grandstand side; ours has the driving lane beside the wall (centre 2.0 m from it) and the
-boxes beyond. The stands therefore reach 0.65 m into the 4 m lane and are not solid.
+**Pit layout: boxes against the wall (later on 12 Dec, Chris).** The first pass left the `.aiw` pit path alone: the
+driving lane ran beside the wall and the stands reached 0.65 m into it. Now `config/track.yaml` `pits.layout:
+boxes_at_wall` puts the pit boxes against the wall beside the stands (centre 3.9 m from the road edge), the fast lane
+on the paddock side (5.4 to 9.4 m) and the garage spots beyond it; the stands start at -163.4 m so every fifth post is
+at a box. The strip, wall and gates are unchanged. Table and checks: `docs/windows-findings.md`, 12 Dec note.
 
 Cost, test sections before and after (scenery faces / objects): Grandstand 60.19-60.80 km 198,725 / 152 -> 202,867 /
 153; Ballacraine 11.95-12.55 km 342,325 / 184 -> 342,338 / 186 (the two objects are the boards). No new material.
