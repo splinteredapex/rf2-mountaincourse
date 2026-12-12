@@ -197,6 +197,9 @@ grain repeats very quickly". Capture review: `docs/reviews/run-v16q-captures.md`
   grass_ground (sod banks), sparse_grass (moor), mud_forest (woodland floor), roof_slates_03 (slate roofs). CC0.
 - IBL material structure (slots, switches, map packing) learnt by reading Loch Drummond's JSON files;
   nothing copied (`docs/pbr-materials.md`).
+- Far land (v16s, `pipeline/farland.py`, `docs/far-view.md`): per-parcel and 20 m colour statistics from the same two
+  Sentinel-2 scenes (`data/far_land_colour.png`), parcels and roofs from OpenStreetMap via Overture; the crown strip
+  `far_treeline` is drawn by our code.
 - Ground colour: Contains modified Copernicus Sentinel data 2025. ESA WorldCover 2021 (CC BY 4.0).
 - Shader names and slots learnt from the ac2rf2 project's notes (format reference only, no code used).
 

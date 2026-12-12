@@ -122,6 +122,17 @@ def shell(out: Out, name, material, x0, y0, cell, mask, top, ground, tile_m, ori
     if soft:
         L_ = float(soft.get("length_m", 48.0))
         fr = 0.35 * node_h + 1.0                                     # how far the crowns stand above the lid
+        # which way is out at each node of the outline: the sum of its open sides' directions, so the feet of two
+        # flanks that meet at a corner are one point (separate feet left slivers standing at every corner)
+        NV = np.zeros((ni + 1, nj + 1, 2))
+        mp = np.zeros((ni + 2, nj + 2), bool)
+        mp[1:-1, 1:-1] = mask
+        for (di, dj), nodes in (((-1, 0), ((0, 1), (0, 0))), ((1, 0), ((1, 0), (1, 1))), ((0, -1), ((0, 0), (1, 0))), ((0, 1), ((1, 1), (0, 1)))):
+            open_ = mask & ~mp[1 + di:ni + 1 + di, 1 + dj:nj + 1 + dj]
+            oi, oj = np.where(open_)
+            for a_, b_ in nodes:
+                np.add.at(NV, (oi + a_, oj + b_), (di, dj))
+        NV /= np.maximum(np.abs(NV).max(axis=2, keepdims=True), 1.0)
         node_h = node_h * float(soft.get("surface", 0.8))
     ci, cj = np.where(mask)
     if not len(ci):
@@ -167,7 +178,7 @@ def shell(out: Out, name, material, x0, y0, cell, mask, top, ground, tile_m, ori
                     # the foot stands out from the lid's edge, so the side slopes like the flank of a crown, not a box
                     ka, kb = min(0.3 * node_h[p], 0.45 * cell), min(0.3 * node_h[q], 0.45 * cell)
                     us = hash01(i * 4 + k_, j, seed + 24)
-                    quad([(pa[0] + di * ka, pa[1] + dj * ka, G[p] - 0.5 - z0), (pb[0] + di * kb, pb[1] + dj * kb, G[q] - 0.5 - z0),
+                    quad([(pa[0] + NV[p][0] * ka, pa[1] + NV[p][1] * ka, G[p] - 0.5 - z0), (pb[0] + NV[q][0] * kb, pb[1] + NV[q][1] * kb, G[q] - 0.5 - z0),
                           (*pb, G[q] + node_h[q] - z0), (*pa, G[p] + node_h[p] - z0)],
                          [(us, 0.03), (us + d_ / L_, 0.03), (us + d_ / L_, 0.03 + min((node_h[q] + 0.5) / (L_ / 2), 0.44)),
                           (us, 0.03 + min((node_h[p] + 0.5) / (L_ / 2), 0.44))])

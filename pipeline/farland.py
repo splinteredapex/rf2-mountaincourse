@@ -312,7 +312,7 @@ def tiles(cfg, keys, tile_m, dist, out_dir, sea=None):
         Image.fromarray((land.sea(*sea, int(c["sea_px"]), dist) * 255).round().astype(np.uint8)).save(out_dir / "far_land_sea.png")
         meta_sea = sea[2]
     (out_dir / "tiles.json").write_text(json.dumps({"tile_m": tile_m, "sea_m": meta_sea, "sizes": sizes}))
-    mb = sum(p * p * 4 / 8 * 4 / 3 for p in sizes.values()) / 2 ** 20          # DXT1 with mips
+    mb = sum(p * p * 4 / 3 for p in sizes.values()) / 2 ** 20                  # DXT5 with mips (the alpha is the reflection level)
     land.stats.update(far_land_tiles=len(sizes), far_land_texture_mb=round(mb, 1),
                       far_land_sizes={str(k): int(sum(1 for v in sizes.values() if v == k)) for k in sorted(set(sizes.values()))})
     return sizes, land.stats
@@ -347,9 +347,10 @@ def treeline(rng=None, w=2048, h=512, length_m=48.0):
     dark, light = np.array([70, 88, 62]) / 255.0, np.array([118, 138, 96]) / 255.0
     tone = np.clip(0.25 + 0.55 * shade + 0.2 * yy + 0.12 * rag, 0, 1)[..., None]
     strip = dark * (1 - tone) + light * tone
-    blot = gaussian_filter(rng.normal(size=(hh, w)), 5.0, mode="wrap")
-    fine = gaussian_filter(rng.normal(size=(hh, w)), 1.0, mode="wrap")
-    tone2 = np.clip(0.55 + 0.25 * blot / blot.std() + 0.12 * fine / fine.std(), 0, 1)[..., None]
+    px_m = np.array([hh / (length_m / 2), w / length_m])     # texels a metre, down and along: the lower half is not square
+    blot = gaussian_filter(rng.normal(size=(hh, w)), tuple(1.5 * px_m / 2.5), mode="wrap")       # boughs about 1.5 m across
+    fine = gaussian_filter(rng.normal(size=(hh, w)), tuple(0.35 * px_m / 2.5), mode="wrap")
+    tone2 = np.clip(0.55 + 0.28 * blot / blot.std() + 0.14 * fine / fine.std(), 0, 1)[..., None]
     topv = dark * (1 - tone2) + light * tone2
     rgba = np.zeros((h, w, 4))
     rgba[:hh, :, :3] = strip[::-1]                        # row 0 = v 1 = the top of the strip
