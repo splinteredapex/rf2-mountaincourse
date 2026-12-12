@@ -342,9 +342,9 @@ def dormer(h, xc, eave, s, wall_look, roof_look, style, tint, w=1.5):
            (0.6, 0, 1))
 
 
-def steps(h, xc, z_floor, z_ground, w=1.3):
+def steps(h, xc, z_floor, z_ground, room, w=1.3):
     """Stone steps from the ground to the door, where the floor stands above it."""
-    n = int(min(max(math.ceil((z_floor - z_ground) / 0.19), 0), 6))
+    n = int(min(max(math.ceil((z_floor - z_ground) / 0.19), 0), 6, max(int((room - 0.4) / 0.3), 0)))
     for k in range(n):
         zt = z_floor - k * (z_floor - z_ground) / n
         h.box("sill_stone", xc - w / 2, xc + w / 2, -0.3 * (k + 1), -0.3 * k, z_ground - 0.2, zt, kind="Buildings", faces="flrt")
@@ -532,7 +532,7 @@ def house(h, typ, x0, x1, D, zf, zb, S, sh, looks, rng, opts):
         elif opts.get("porch") == "flat":
             porch_flat(h, door_x, zf)
         if h.near and zf - zg > 0.22 and opts.get("porch") != "gabled":
-            steps(h, door_x, zf, zg)
+            steps(h, door_x, zf, zg, opts.get("room", 3.0))
     if opts.get("band") and h.near:                 # a painted band at the first floor
         zb_ = zf + sh - 0.05
         h.flat(opts["band"], [(x0, -0.03, zb_), (x1, -0.03, zb_), (x1, -0.03, zb_ + 0.2), (x0, -0.03, zb_ + 0.2)], (0, -1, 0))
@@ -645,13 +645,32 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
             best = (sc_, a, b, ln, out)
     _, a, b, fl, out = best
     depth = rect.area / fl
+    # how far the front wall stands from the road edge (ctx dist_road is the middle of the footprint), and that the
+    # rectangle does not reach nearer the road than the footprint itself does (a footprint trimmed off the road, an L)
+    tree = getattr(sc, "_ht_tree", None)
+    if tree is None:
+        from scipy.spatial import cKDTree
+        tree = sc._ht_tree = cKDTree(np.c_[sc.pe, sc.pn])
+
+    def edge_m(xy):
+        _, j = tree.query(xy)
+        return float((np.abs((xy[:, 0] - sc.pe[j]) * sc.le[j] + (xy[:, 1] - sc.pn[j]) * sc.ln[j]) - sc.half[j]).min())
+    front = edge_m(a + np.outer(np.linspace(0.0, 1.0, max(2, int(fl // 2) + 1)), b - a))
+    own = edge_m(np.asarray(poly.exterior.coords)[:, :2])
+    back = max(own, 0.3) - min(front, edge_m(rc))
+    if back > 0.05:                                 # set the front wall back to where the footprint's nearest point is
+        if back > 2.5 or depth - back < 3.5:
+            stats["front_off_footprint"] = stats.get("front_off_footprint", 0) + 1
+            return False
+        a, b, depth, front = a - out * back, b - out * back, depth - back, front + back
+    dist = front
     depth = max(poly.area / fl, min(depth, 4.5))    # an L or T plan: the front wall where it is, the depth of its area
     if not (3.4 <= fl <= 90.0 and 3.5 <= depth <= 18.0):
         stats["odd_size"] = stats.get("odd_size", 0) + 1
         return False
     typ, src = pick_type(st_, row, fl, depth)
-    if typ is None:
-        return False
+    if typ is None or (fl > 22.0 and typ in ("bungalow", "cottage", "detached", "villa", "farmhouse")):
+        return False                                # no single house is that long: a hall or a shed, as the footprint
     notes = (row or {}).get("notes", "").lower()
     if typ == "farmhouse":                          # a farmhouse the rule took for a shed: stone and slate (ESTIMATED)
         if st_["wall"].startswith(("cladding", "timber", "concrete")):
@@ -693,11 +712,11 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
     wants_bay = bool(st_.get("bays")) or bool(re.search(r"\bbays?\b|bay window", notes))
     wants_porch = bool(re.search(r"porch", notes)) or (row is None and bool(st_.get("porch")))
     wants_dormer = bool(re.search(r"dormer", notes))
-    bay_room = dist > 1.3                           # a bay needs the pavement clear of it
+    bay_room = dist > 1.5                           # a bay needs the pavement clear of it
     zg_mid = ground(fl / 2)
     zf1 = max(min(top_ground, zg_mid + 0.6), zg_mid + 0.1)      # one house: floor just above the ground at its front
     units = 1
-    opts = dict(ground=zg_mid)
+    opts = dict(ground=zg_mid, room=dist)
     if typ == "terrace":
         n = max(1, int(round(fl / 5.25)))
         if fl / n > 6.4:
@@ -777,7 +796,7 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
                 house(h, "semi_half", xa + wp / 2, xa + wp, depth, zf, zb, S, sh, dict(lk, door=door_style()), hr,
                       dict(kw, hips=(False, hipped), ends=(False, True), gables=(False, True), verge=(0.0, 0.2),
                            mirror=False, stacks=[]))
-                if depth > 5 and dist > 1.6:
+                if depth > 5 and dist > 1.8:
                     canopy(h, xa + wp / 2 - 1.75, xa + wp / 2 + 1.75, zf, st_["roof"])
     elif typ == "bungalow":
         looks["win"] = "casement_white"
