@@ -10,6 +10,7 @@ empty. Every item goes to build/lap/dressing_items.csv with its station, side an
 from __future__ import annotations
 import csv
 import math
+import re
 from pathlib import Path
 
 import numpy as np
@@ -547,6 +548,22 @@ class Dressing:
         sc = self.sc
         within = self.c.get("signs_on_buildings", {}).get("petrol_within_m", 45)
         done = []
+        # the stripe round the canopy: the colour the films give for a forecourt within 120 m on that side (SEEN: Union
+        # Mills 4,230 m L "red-trimmed canopy", 2023 film 112.8 s); green by rule where no film names one (ESTIMATED)
+        seen = []
+        sp = getattr(sc, "work", sc.root) / "data/roadside_survey.csv"
+        if sp.exists():
+            for r in csv.DictReader(sp.open(encoding="utf-8")):
+                if r["kind"] == "building" and r["value"] == "petrol_station" and r["side"] in ("L", "R"):
+                    n_ = (r.get("notes") or "").lower()
+                    look = "sign_red" if re.search("red|orange", n_) else "banner_yellow" if "yellow" in n_ else \
+                        "sign_blue" if "blue" in n_ else "sign_green" if "green" in n_ else None
+                    if look:
+                        seen.append((float(r["station_from_m"]), r["side"], look, r["confidence"] == "high"))
+
+        def stripe(j, col):
+            near = [(not hi, abs(a - sc.st[j]), look) for a, sd, look, hi in seen if sd == "LR"[col] and abs(a - sc.st[j]) < 120.0]
+            return min(near)[2] if near else "sign_green"
         for r, g in sc.places:
             if r.get("basic_category") != "gas_station" or g.geom_type != "Point":
                 continue
@@ -563,7 +580,7 @@ class Dressing:
                     x, y, z, t, f = self.at(j, col, be + 4.0)
                     foot = shapely.Polygon([np.array([x, y]) + t * a * 6.5 + f * b * 4.5 for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
                     if self.btree is None or not len(self.btree.query(foot, predicate="intersects")):
-                        sf.petrol_station(self.lay, x, y, z, t, f, self.P)
+                        sf.petrol_station(self.lay, x, y, z, t, f, self.P, stripe=stripe(j, col))
                         self.log("petrol_forecourt", j, col, "map place, canopy by rule", (r.get("names") or {}).get("primary") or "")
                         done.append(i)
                         placed = True
@@ -592,7 +609,7 @@ class Dressing:
                     x, y, z, t, f = self.at(j, col, be + 4.0)
                     foot = shapely.Polygon([np.array([x, y]) + t * a * 6.5 + f * b * 4.5 for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
                     if self.btree is None or not len(self.btree.query(foot, predicate="intersects")):
-                        sf.petrol_station(self.lay, x, y, z, t, f, self.P)
+                        sf.petrol_station(self.lay, x, y, z, t, f, self.P, stripe=stripe(j, col))
                         self.log("petrol_forecourt", j, col, "film sighting, canopy by rule", r.get("notes", "")[:60])
                         done.append(i)
                         break

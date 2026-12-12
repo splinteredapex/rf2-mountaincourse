@@ -325,6 +325,25 @@ def railings(lay, d, z, P, look="steel_white", h=1.05, post_every=2.0, kind="Wal
                 lay.look(kind, look, c[0], c[1], pts, np.array([*o, 0.0]), corners=False)
 
 
+def rail_piers(lay, d, z, P, h=1.6, every=3.2, size=0.55, look="stone_manx", kind="Walls"):
+    """Square stone piers with a cap along a run of railings, one every `every` metres and at both ends (St Ninian's
+    High School, Bray Hill: dark slate piers about 1.6 m between blue railing panels; 2023 onboard 22.3-23.2 s).
+    SEEN: that there are piers, their stone. ESTIMATED: spacing, size. Returns the number drawn."""
+    seg = np.linalg.norm(np.diff(d, axis=0), axis=1)
+    s = np.r_[0, np.cumsum(seg)]
+    if s[-1] < 2.0:
+        return 0
+    n = max(1, int(round(s[-1] / every)))
+    for at in np.linspace(0, s[-1], n + 1):
+        x, y = np.interp(at, s, d[:, 0]), np.interp(at, s, d[:, 1])
+        k = min(int(np.searchsorted(s, at, side="right")) - 1, len(seg) - 1)
+        hd = math.atan2(*(d[k + 1] - d[k])[::-1])
+        z0 = float(np.interp(at, s, z))
+        _abox(lay, kind, look, x, y, z0 - 0.3, P, size, size, h + 0.3, hd, top=False)
+        _abox(lay, kind, look, x, y, z0 + h, P, size + 0.1, size + 0.1, 0.1, hd)
+    return n + 1
+
+
 def painted_kerb(lay, d, z, P, block=1.0, kind="Walls"):
     """Black-and-white painted kerb blocks along d: 0.15 m wide, 0.15 m high, alternating every metre."""
     seg = np.linalg.norm(np.diff(d, axis=0), axis=1)
@@ -630,28 +649,35 @@ def gazebo(lay, x, y, z, t, f, P, look="steel_white", kind="Spectators"):
                  np.array([*((a_ + b_) / 2 - c), 0.0]), corners=False)
 
 
-def petrol_station(lay, x, y, z, t, f, P, w=12.0, d=8.0, kind="Buildings"):
-    """Forecourt canopy on four columns over two pump islands, plain fascia band (no brand)."""
+def petrol_station(lay, x, y, z, t, f, P, w=12.0, d=8.0, kind="Buildings", stripe="sign_green", h=4.8, pumps=True):
+    """Forecourt canopy on four columns over two pump islands: a white slab with a thin coloured stripe round its
+    fascia (no brand). Open underneath: the rider sees through it to the shop and the cars (Union Mills, 2023
+    onboard 112.6 s and photograph Geograph 5736047 of 2018: white canopy, red stripe; Parliament Square 778.8 s)."""
     c = np.array([x, y])
     hd = _hd(t)
-    h = 4.8
     for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
         q = c + t * a * (w / 2 - 1.2) + f * b * (d / 2 - 1.0)
-        _abox(lay, kind, "steel_white", q[0], q[1], z - 0.2, P, 0.35, 0.35, h + 0.2, hd)
+        _abox(lay, kind, "steel_white", q[0], q[1], z - 0.2, P, 0.35, 0.35, h + 0.2, hd, top=False)
     _abox(lay, kind, "steel_white", x, y, z + h, P, w, d, 0.9, hd)
-    for s in (f, -f, t, -t):
-        v = np.array([-s[1], s[0]])
-        L = w if abs(np.dot(s, t)) < 0.5 else d
-        D = d if abs(np.dot(s, t)) < 0.5 else w
-        q = c + s * (D / 2)
-        rect(lay, "sign_green", c, q - v * L / 2, q + v * L / 2, z + h + 0.15, z + h + 0.35, s, P, 0.02, kind)
+    # the soffit: the box has no underside, and that is the face the rider sees
+    lay.look(kind, "steel_white", x, y, [P(*(c + t * a * w / 2 + f * b * d / 2), z + h) for a, b in ((-1, -1), (-1, 1), (1, 1), (1, -1))],
+             np.array([0, 0, -1.0]), corners=False)
+    if stripe:
+        for s in (f, -f, t, -t):
+            v = np.array([-s[1], s[0]])
+            L = w if abs(np.dot(s, t)) < 0.5 else d
+            D = d if abs(np.dot(s, t)) < 0.5 else w
+            q = c + s * (D / 2)
+            rect(lay, stripe, c, q - v * L / 2, q + v * L / 2, z + h + 0.12, z + h + 0.42, s, P, 0.02, kind)
+    if not pumps:
+        return
     for b in (-1, 1):
-        q = c + f * b * (d / 2 - 2.5)
-        _abox(lay, kind, "concrete", q[0], q[1], z - 0.1, P, 5.0, 1.0, 0.25, hd)
+        q = c + f * b * (d / 2 - min(2.5, d * 0.3))
+        _abox(lay, kind, "concrete", q[0], q[1], z - 0.1, P, min(5.0, w * 0.45), 1.0, 0.25, hd)
         for a in (-1, 1):
-            p = q + t * a * 1.3
+            p = q + t * a * min(1.3, w * 0.12)
             _abox(lay, kind, "steel_white", p[0], p[1], z + 0.15, P, 0.7, 0.45, 1.7, hd)
-            rect(lay, "sign_green", c, p + f * 0.23 - t * 0.33, p + f * 0.23 + t * 0.33, z + 1.35, z + 1.6, f, P, 0.01, kind)
+            rect(lay, stripe or "sign_green", c, p + f * 0.23 - t * 0.33, p + f * 0.23 + t * 0.33, z + 1.35, z + 1.6, f, P, 0.01, kind)
             rect(lay, "trim_black", c, p - f * 0.23 + t * 0.33, p - f * 0.23 - t * 0.33, z + 0.9, z + 1.3, -f, P, 0.01, kind)
 
 
