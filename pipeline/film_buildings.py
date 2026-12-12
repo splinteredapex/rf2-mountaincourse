@@ -156,13 +156,18 @@ def apply(sc, surface, out=None):
         for i, p in hits:
             if i in landmark:
                 continue
-            ov = min(p[1], b) - max(p[0], a)
-            if i in best and (best[i][0], best[i][1]) >= (q, ov):
+            # how much of the shorter of the two (the row, the building) the overlap covers: a short row that lies
+            # on one building names it, against a long row that only brushes it (Sulby, 30,885-30,897 m L: the
+            # slate-faced building before the hotel went white from the 54 m "white houses" row beside it)
+            ov = (min(p[1], b) - max(p[0], a)) / max(min(b - a, p[1] - p[0]), 1.0)
+            # one film's rows compete on that cover, then on confidence; the 2023 film still outranks Harrison
+            tier = 2 if q >= 4 else 1 if q >= 2 else 0
+            if i in best and best[i] >= (tier, round(ov, 2), q):
                 continue
             # a far outbuilding behind the house the film means keeps its own look
             if p[3] > 25 and any(pp[3] < p[3] - 8 for _, pp in hits):
                 continue
-            best[i] = (q, ov)
+            best[i] = (tier, round(ov, 2), q)
             style = {"_source": f"film:{r['film']}"}
             if walls:
                 style["wall"] = walls[k % len(walls)]
