@@ -191,7 +191,7 @@ performance:
   # Only things the car cannot hit, so the setting never changes the driving.
   detail: {TreesNear: full, Shrubs: high, Rail: high, Furniture: medium, Water: medium, FarHedges: high, FarBuildings: medium,
            Wires: high, TreesFar: high, Spectators: medium, Mist: medium,
-           Crowds: high, Parked: medium, Livestock: high, RoadAge: medium}
+           Crowds: high, Parked: medium, Livestock: high, RoadAge: medium, HouseTrim: medium}
   default_m: 1500
   draw_m:
     RoadPaint: 350
