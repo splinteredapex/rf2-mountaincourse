@@ -127,6 +127,17 @@ def apply(sc, surface, out=None):
 
     placed = [place(g) for _, g in sc.buildings]
     landmark = set(getattr(getattr(sc, "landmarks", None), "by_building", {}) or {})
+    # places config/landmarks.yaml already models by station and side (cabins, huts, stands, styled shelters): the
+    # film row there is that landmark, so no second building is added beside it (s4: four Mountain cabins stood twice)
+    modelled = []
+    lmp = sc.root / "config/landmarks.yaml"
+    if lmp.exists():
+        import yaml
+        for it in (yaml.safe_load(lmp.read_text(encoding="utf-8")) or {}).get("landmarks", []):
+            ref = it.get("station_ref")
+            if ref is not None and it.get("side") in ("L", "R") and it.get("type") not in ("ground", "clear", "wall"):
+                a_, b_ = (ref if isinstance(ref, list) else [ref, ref])
+                modelled.append((float(a_), float(b_), it["side"]))
     rows = []
     with path.open(encoding="utf-8", newline="") as fh:
         for r in csv.DictReader(fh):
@@ -182,7 +193,8 @@ def apply(sc, surface, out=None):
                 continue
         hits = [(i, p) for i, p in enumerate(placed) if p[2] == side and p[3] < reach and p[1] >= a - slack and p[0] <= b + slack]
         if not hits and q >= 2 and r["value"] in SIZE and not SKIP_NOTES.search(r.get("notes", "")) and \
-                not any(p[2] == side and p[3] < reach and p[1] >= a - add_slack and p[0] <= b + add_slack for p in placed):
+                not any(p[2] == side and p[3] < reach and p[1] >= a - add_slack and p[0] <= b + add_slack for p in placed) and \
+                not any(m[2] == side and m[1] >= a - add_slack and m[0] <= b + add_slack for m in modelled):
             new = _footprint(sc, tree, st, (a + b) / 2, b - a, side, r, sc.buildings, segs, seg_geoms)
             if new is not None:
                 rec = {"id": f"film:{r['film']}:{int(a)}:{side}", "class": "", "subtype": "", "names": None,

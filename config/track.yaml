@@ -342,7 +342,7 @@ grandstand:
   # The start area. Distances along the road are from the start line (minus = before it); the pit side
   # (left) is set with the pit strip in config/course.yaml. "map" = position from OpenStreetMap data,
   # "estimated" = no measurement, set by eye from the film and general knowledge of the place.
-  pit_wall:    {from_m: -175, to_m: 45, gap_m: 1.8, height_m: 1.0}       # map: a fence from -160 to -10; run from -175 to +45 (estimated) so it closes the gaps behind xpitin (-170) and beside xpitout (+40) (review-v16e, v16f); height estimated
+  pit_wall:    {from_m: -175, to_m: 45, gap_m: 1.8, height_m: 1.0, boards: true}       # map: a fence from -160 to -10; run from -175 to +45 (estimated) so it closes the gaps behind xpitin (-170) and beside xpitout (+40) (review-v16e, v16f); height estimated
   # 2025: the scoreboard was dismantled in 2020 and not replaced (seen: review-v15 4.1 item 1, sources there)
   scoreboard:  {enabled: false, from_m: -140, to_m: -60, beyond_edge_m: 5.0, height_m: 7.0}   # estimated: opposite the Grandstand; not on the map
   # Race-week LED screen opposite the Grandstand, about 8 x 5 m, top about 9 m, facing the stands and up the road

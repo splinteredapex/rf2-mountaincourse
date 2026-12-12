@@ -314,6 +314,14 @@ class Landmarks:
                 found.append((k, -float(it.get("default_length_m", 18.0)), name))   # negative: from a named point
         step = float(np.median(np.diff(sc.st)))
         h, w = float(it.get("height_m", 1.0)), float(it.get("width_m", 0.45))
+        # The film decides whether a mapped bridge shows at the roadside (12 Dec, 2023 onboard: the Mountain's
+        # mapped "bridges" at 42.4, 45.6 and 48.8 km are culverts under open verge, yet each had 1 m stone parapets
+        # with piers and banners). A side gets its parapet unless the film survey says otherwise: where two or more
+        # of the bridge's 10 m cells on that side are surveyed, and no cell on it or within 20 m of it is a wall,
+        # parapet or railing, no parapet is drawn there and the survey's edge (open, bank, fence, hedge) stands.
+        from scenery import film_edge_cells
+        cells = film_edge_cells(getattr(sc, "work", sc.root) / "data/roadside_survey.csv") if it.get("film_decides", True) else {}
+        wallish = ("stone_wall", "bridge_parapet", "rendered_wall", "brick_wall", "garden_wall_low", "railings")
         h0, w0 = h, w
         for k, length, nm in found:
             point = length < 0
@@ -326,7 +334,26 @@ class Landmarks:
             h, w = float(bi.get("height_m", h0)), float(bi.get("width_m", w0))
             half_len = int((length / 2 + float(bi.get("extra_m", 3.0))) / step)
             rows = np.arange(k - half_len, k + half_len + 1) % (len(sc.st) - 1)
+            sides = []
             for side in (1.0, -1.0):
+                sd_ = "L" if side > 0 else "R"
+                c10 = np.unique(sc.st[rows] // 10).astype(int)
+                seen = [v[0] for v in (cells.get((sd_, int(c_))) for c_ in c10) if v and v[0] != "barrier_temp"]   # barriers hide the edge
+                # the survey places rows to 10-20 m: a wall seen at the roadside (not one 3 m or more back, which the
+                # survey draws where it stands) within two cells of the bridge keeps the parapet
+                near = any((cells.get((sd_, int(c_))) or ("", ""))[0] in wallish and (cells.get((sd_, int(c_))) or ("", ""))[1] not in ("3-5", "5+")
+                           for c_ in range(int(c10.min()) - 2, int(c10.max()) + 3))
+                # a bridge with its own film style (`styles:`) was seen with its parapet: the survey does not overrule it
+                if len(seen) >= 2 and not near and bi.get("film_decides", not sty):
+                    sc.stats["bridge_sides_off_by_film"] = sc.stats.get("bridge_sides_off_by_film", 0) + 1
+                    continue
+                sides.append(side)
+            if not sides:
+                self.rows.append(dict(name=f"Bridge: {nm}", type="road bridge", status="not drawn (film: no parapet either side)",
+                                      station_m=f"{sc.st[k]:.0f}", offset_m="0.0", measured=f"map bridge, {length:.0f} m; film survey: no wall on either side",
+                                      estimated="", source="map, film", e=sc.pe[k], n=sc.pn[k]))
+                continue
+            for side in sides:
                 o = sc.half[rows] + float(bi.get("gap_m", 0.4)) + w / 2
                 d = np.c_[sc.pe[rows] + side * sc.le[rows] * o, sc.pn[rows] + side * sc.ln[rows] * o]
                 awall(lay, d, h, w, bi.get("look", "bridge_stone"), surface, P, "Walls")

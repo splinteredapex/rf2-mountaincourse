@@ -16,6 +16,7 @@
 # hedges column of data/scenery_style.csv: garden privet/laurel in Douglas and the villages, sod banks in the country),
 # shop_share (terraces with a shop on the ground floor; default 0.08 in built-up areas; film: village main streets),
 # porch_share (houses with a gabled porch; default 0.3). Both ESTIMATED, v14.
+# cut_slope_banks (film banks drawn as a slope cut into the hillside instead of a free-standing sod bank; the Mountain).
 sections:
   - {from: 0, to: 1500, name: "Glencrutchery Rd / Bray Hill", edge_to_boundary_m: 1.5, sod_hedges: 0.0,
      walls: {pebbledash_grey: 3, render_white: 3, render_cream: 2, brick_red: 2, render_magnolia: 1},
@@ -54,7 +55,10 @@ sections:
      walls: {render_white: 4, stone_manx: 2}, roofs: {slate_grey: 4}, trees: {sycamore: 3, beech: 3, ash: 2, douglas_fir: 1, holly: 1, rowan: 1}}
   - {from: 41000, to: 55400, name: "Mountain", edge_to_boundary_m: 2.2, sod_hedges: 1.0,
      walls: {render_white: 3, stone_manx: 2}, roofs: {slate_grey: 3}, trees: {hawthorn: 1, rowan: 0.3},
-     no_trees_within_m: 80, heather: 0.25, exposed: true}
+     no_trees_within_m: 80, heather: 0.25, exposed: true,
+     # 12 Dec, 2023 onboard 43.0-47.0 km: the banks are the hillside cut back for the road (a grass slope tied into
+     # the hill), not free-standing sod hedges. scenery._cut_slope; false = the lowland bank, as v16r.
+     cut_slope_banks: true}
   - {from: 55400, to: 58500, name: "Creg-ny-Baa to Hillberry", edge_to_boundary_m: 0.7, sod_hedges: 1.0,
      walls: {render_white: 4, pebbledash_grey: 1, render_cream: 1}, roofs: {slate_grey: 3, tile_grey: 1},
      trees: {hawthorn: 3, sycamore: 2, ash: 2, elder: 1, rowan: 1}, gorse_banks: 0.6, exposed: true}

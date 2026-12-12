@@ -813,8 +813,16 @@ class Dressing:
                 if kind is None or not cells:
                     continue
                 on = (st0 >= a) & (st0 <= b) & np.isin(cell, cells)
+                pitwall = np.zeros(len(st0), bool)
                 if col == getattr(sc, "pit_side", 0):
-                    on &= ~sc.pit_rows                  # the pit strip's own side only (the far side has its boards)
+                    # the pit strip's own side only (the far side has its boards); beside the pit wall the boards stand
+                    # against the wall's road face (2023 film 1264.6-1267.3 s: Monster boards along the pit wall)
+                    w_ = (getattr(sc, "gs", None) or {}).get("pit_wall") or {}
+                    if w_.get("boards", True) and "from_m" in w_ and kind == "boards":
+                        lap_ = float(st0[-1] - st0[0]) + self.step
+                        rel = np.where(st0 - st0[0] > lap_ / 2, st0 - st0[0] - lap_, st0 - st0[0])
+                        pitwall = (rel >= w_["from_m"] + 2.0) & (rel <= w_["to_m"] - 2.0)
+                    on &= ~sc.pit_rows | pitwall
                 if not re.search(r"across|mouth|junction", notes, re.I):
                     # the mouths of roads that really leave the course, not self.block: that takes sc.mouth too, which
                     # marks any mapped road within 9 m of the edge, parallel ones included (the service road beside
@@ -832,6 +840,8 @@ class Dressing:
                         back = max(back, sc.c["pavement_width_m"] + 0.1)        # behind the pavement, or at its kerb
                     near = min([g[0] for j in k for g in self.edges_at(int(j), col, hard=True)[:1]] or [1e9])
                     o_ = max(min(back + depth / 2, near - 0.08 - depth / 2), 0.15 + depth / 2)
+                    if pitwall[k].all() and near < 3.0:
+                        o_ = near - 0.08 - depth / 2                                # on the pit wall, not out on the verge
                     o = sc.half[k] + o_
                     dd = np.c_[sc.pe[k] + sg * sc.le[k] * o, sc.pn[k] + sg * sc.ln[k] * o]
                     ok = np.flatnonzero(np.array([self.clear_of_buildings(x, y, 0.3) or bool(self.block[j, col]) for (x, y), j in zip(dd, k)]))
