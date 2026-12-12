@@ -1,0 +1,175 @@
+"""Race day as the onboard films show it: data/raceday_survey.csv (tools/film_survey.py ingest; docs/crowds.md).
+
+One row per run of the same thing on one side, placed from its film time by the one alignment model. Kinds:
+    people     value density@place, continuous on both sides: none / few / group / crowd / unclear
+    marshal    marshals (orange tabards), post, hut, medic, police
+    barrier    typed race barriers, continuous: none, red_white_blocks, air_fence, straw_bales, padding, tyre_stack,
+               sheeted_fence, boards, crowd_barrier_yellow, crowd_barrier_grey, tape, banner, unclear
+    flag       flagpole, bunting, feather_flag, marshal_flag
+    furniture  tv_tower, camera_platform, scaffold, stand, van, cars, tent, campsite, portaloo, big_screen ...
+
+The generators (pipeline/crowds.py, pipeline/dressing.py) place people, marshals and race furniture from these rows
+first and fall back on their rules only where no film covers a 10 m cell, as the edges do (CLAUDE.md, Chris 11 Dec).
+Everything read here is SEEN (film and time on every row); what the generators add to it (head counts within a
+density class, exact offsets, race-day density at published spots) is ESTIMATED and logged as such.
+
+Which row speaks for a cell: the 2023 film at high then med confidence, then the 2025 film at high then med. For
+people the two films are joined (the denser of the two, since the 2023 lap is a quieter session than race day); a
+low-confidence sighting never places anybody on its own, and a low-confidence `none` still counts as covered (weak
+evidence of absence beats a rule).
+"""
+from __future__ import annotations
+import csv
+import re
+from pathlib import Path
+
+import numpy as np
+
+CELL = 10.0
+RANK = {("video_2023", "high"): 4, ("video_2023", "med"): 3, ("video_harrison", "high"): 2, ("video_harrison", "med"): 1}
+DENSITY = {"none": 0, "few": 1, "group": 2, "crowd": 3}
+# people per 10 m of one side for each class (the survey's classes are per 20 m frame step: few 1-3, group 4-10,
+# crowd over 10); the middle of each class, ESTIMATED within it
+PER10 = {0: 0.0, 1: 1.0, 2: 3.5, 3: 9.0}
+# barrier value -> (layer, class). Two layers can stand at one cell: `safety` at the road (padding in front of what
+# a rider would hit) and `crowd` (what holds spectators back). Classes are what tools/raceday_check.py scores.
+BARRIER = {
+    "red_white_blocks": ("safety", "blocks"), "air_fence": ("safety", "air"), "straw_bales": ("safety", "bales"),
+    "padding": ("safety", "padding"), "tyre_stack": ("safety", "tyres"),
+    "sheeted_fence": ("crowd", "fence"), "boards": ("crowd", "boards"), "banner": ("crowd", "boards"),
+    "crowd_barrier_yellow": ("crowd", "panels"), "crowd_barrier_grey": ("crowd", "panels"), "tape": ("crowd", "tape"),
+}
+# survey place -> the crowd layout kind of config/crowds.yaml `kinds`
+PLACE_KIND = {"verge": "bank", "pavement": "pavement", "bank_top": "hedge_top", "wall": "perch", "garden": "field",
+              "behind_barrier": "pavement", "grandstand": "bank", "field": "field", "building": "pub",
+              "junction": "pavement", "hillside": "hillside", "": "bank"}
+BACK_M = {"0": 0.3, "1": 1.0, "2": 2.0, "3": 3.5, "3-5": 4.0, "5+": 7.0, "": 2.0}
+
+
+def head_count(notes, default=None):
+    m = re.search(r"(?:about|approx\.?|around|~|some)?\s*(\d+)(?:\s*-\s*(\d+))?", notes or "")
+    if not m:
+        return default
+    a = int(m.group(1))
+    return (a + int(m.group(2))) // 2 if m.group(2) else a
+
+
+class RaceDay:
+    def __init__(self, root: Path):
+        self.path = Path(root) / "data/raceday_survey.csv"
+        self.rows = []
+        if self.path.exists():
+            for r in csv.DictReader(self.path.open(encoding="utf-8")):
+                try:
+                    a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
+                except (TypeError, ValueError):
+                    continue
+                r["a"], r["b"] = a, b
+                r["q"] = RANK.get((r["film"], r["confidence"]), 0)
+                r["src"] = f"seen ({r['film'].replace('video_', 'film ').replace('harrison', '2025')} {float(r['t_from_s']):.0f} s)"
+                self.rows.append(r)
+        self.ok = bool(self.rows)
+        self._people = None
+
+    @staticmethod
+    def cells(r):
+        return range(int(r["a"] // CELL), int(r["b"] // CELL) + 1)
+
+    @staticmethod
+    def sides(r):
+        return ("L", "R") if r["side"] == "B" else (r["side"],)
+
+    # ................................................................ people
+    def people(self):
+        """(side, cell) -> dict(den 0..3, place, back, src, low): the films joined. Cells with no row, or only
+        `unclear`, are absent: no film covers them and the generator's rule stands there. `low`: the densest
+        low-confidence sighting (not placed on its own; a published spot there may use it)."""
+        if self._people is not None:
+            return self._people
+        out = {}
+        for r in self.rows:
+            if r["kind"] != "people":
+                continue
+            den, _, place = r["value"].partition("@")
+            if den not in DENSITY:
+                continue
+            d = DENSITY[den]
+            for sd in self.sides(r):
+                for c in self.cells(r):
+                    e = out.setdefault((sd, c), dict(den=0, place="", back="", src="", low=0, q=0, films=set()))
+                    e["films"].add(r["film"])
+                    if d and not r["q"]:
+                        e["low"] = max(e["low"], d)
+                    elif d and (d, r["q"]) > (e["den"], e["q"]):
+                        e.update(den=d, place=place, back=r["setback"], src=r["src"], q=r["q"])
+        self._people = out
+        return out
+
+    def people_arrays(self, st):
+        """Per station index and side (0 = L, 1 = R): covered, density class, low-confidence class."""
+        pp = self.people()
+        cell = (np.asarray(st) // CELL).astype(int)
+        n = len(cell)
+        cov, den, low = np.zeros((n, 2), bool), np.zeros((n, 2), int), np.zeros((n, 2), int)
+        for col, sd in enumerate("LR"):
+            for c in np.unique(cell):
+                e = pp.get((sd, int(c)))
+                if e is None:
+                    continue
+                k = cell == c
+                cov[k, col], den[k, col], low[k, col] = True, e["den"], e["low"]
+        return cov, den, low
+
+    # ................................................................ barriers
+    def barrier_rows(self):
+        """Typed barrier rows for the generator: (q, a, b, side, value, layer, class, height, setback, notes, src).
+        `none` rows come too (layer None): they claim their cells against lower-ranked sightings and rules."""
+        out = []
+        for r in self.rows:
+            if r["kind"] != "barrier" or not r["q"]:
+                continue
+            if r["value"] == "none":
+                out.append((r["q"], r["a"], r["b"], r["side"], "none", None, None, "", "", r["notes"], r["src"]))
+            elif r["value"] in BARRIER:
+                lay, cls = BARRIER[r["value"]]
+                out.append((r["q"], r["a"], r["b"], r["side"], r["value"], lay, cls, r["height"], r["setback"], r["notes"], r["src"]))
+        return out
+
+    def barrier_cells(self):
+        """(side, cell) -> set of classes seen (med or high confidence), {} where the film saw none; absent = not
+        covered. For the rules the films overrule and for tools/raceday_check.py."""
+        out = {}
+        for r in self.rows:
+            if r["kind"] != "barrier" or r["value"] == "unclear":
+                continue
+            for sd in self.sides(r):
+                for c in self.cells(r):
+                    e = out.setdefault((sd, c), set())
+                    if r["value"] in BARRIER and r["q"]:
+                        e.add(BARRIER[r["value"]][1])
+        return out
+
+    # ................................................................ points
+    def points(self, kind, values=None, low=False):
+        """Rows of one kind (med or high confidence unless low=True), the primary film first; a sighting of the same
+        value within `dedupe` metres on the same side in the other film is the same thing (see near())."""
+        rows = [r for r in self.rows if r["kind"] == kind and (values is None or r["value"] in values) and (low or r["q"])]
+        rows.sort(key=lambda r: -r["q"])
+        return rows
+
+    def unique(self, kind, values=None, dedupe=40.0, low=False):
+        out = []
+        for r in self.points(kind, values, low):
+            m = (r["a"] + r["b"]) / 2
+            if any(o["side"] == r["side"] and o["value"] == r["value"] and o["film"] != r["film"] and
+                   o["a"] - dedupe <= m <= o["b"] + dedupe for o in out):
+                continue
+            out.append(r)
+        return out
+
+    def near(self, kind, values, side, a, b, pad=0.0):
+        return [r for r in self.rows if r["kind"] == kind and r["q"] and (values is None or r["value"] in values)
+                and side in self.sides(r) and r["b"] >= a - pad and r["a"] <= b + pad]
+
+    def covered(self, side, station):
+        return (side, int(station // CELL)) in self.people()
