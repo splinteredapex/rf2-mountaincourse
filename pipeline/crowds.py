@@ -801,6 +801,11 @@ class Life:
         e = self.c.get("edges") or {}
         self.behind = bool(e.get("behind_edges", True)) and os.environ.get("CROWD_BEHIND_EDGES", "1") != "0"
         self.tag = "crowd"
+        # race day as the films show it (data/raceday_survey.csv, pipeline/raceday.py): people, marshals, flags and
+        # parked vehicles from the survey first; the published spots and the background rule only where no film covers
+        self.film = getattr(dr, "film", None)
+        self.film_on = bool(getattr(dr, "film_on", False)) and bool((self.c.get("film") or {}).get("enabled", True))
+        self.fstat = {}
 
     def mesh(self, kind, x, y):
         return self.d.lay.mesh(kind, MAT, x, y)
@@ -961,8 +966,9 @@ class Life:
                       "share_pct": round(100.0 * float(((front | bare) & m).sum()) / max(int(m.sum()), 1), 1)}
         return out
 
-    def crowd_line(self, idx, col, per10, rows, kind, mix):
-        """Spectators along stations idx on one side: rows behind the boundary, density per 10 m."""
+    def crowd_line(self, idx, col, per10, rows, kind, mix, bare_m=None):
+        """Spectators along stations idx on one side: rows behind the boundary, density per 10 m. bare_m: where no
+        edge is drawn at all, people the film saw stand this far off the road (never under min_from_road_m)."""
         d, sc, c = self.d, self.sc, self.c
         pk = (c.get("kinds") or {}).get(kind, {})
         setback = pk.get("setback_m", 1.0)
@@ -985,6 +991,9 @@ class Life:
                     # behind the edge drawn at this station, the deeper rows first; nobody where there is none
                     tries = [self.where(j, col, setback, k * row_m + self.rng.uniform(0.0, 0.35)) for k in range(r, -1, -1)]
                     tries = [v for v in tries if v is not None]
+                    if not tries and bare_m is not None:
+                        lo_ = max(float(bare_m), float((c.get("film") or {}).get("bare_min_m", 4.0)))
+                        tries = [(lo_ + k * row_m + self.rng.uniform(0.0, 0.35), 0.0) for k in range(r, -1, -1)]
                 else:
                     tries = [(d.boundary(j, col) + setback + k * row_m + self.rng.uniform(-0.25, 0.35), 0.0) for k in range(r, -1, -1)]
                     if pav:
@@ -1040,22 +1049,53 @@ class Life:
             rows = int(r.get("rows") or 2)
             kind = r["kind"]
             total = 0
+            film_note = []
             for col in cols:
                 p = per10                                   # people_per_10m is per side
-                if kind not in ("seats",):
-                    self.spot_fence(run, col, kind)
+                # The films first (Chris, 12 Dec): where a film covers the spot, people stand only where it shows
+                # them. The published density is the race-day figure (the 2023 lap is a quieter session), so where
+                # the film shows people the spot keeps a share of it by what the film saw (ESTIMATED); where the
+                # film shows nobody, nobody (film.spot_when_film_empty brings a share back). No film: the old rule.
+                parts = [(run, p)]
+                cov = np.zeros(len(run), bool)
+                if self.film_on:
+                    import raceday
+                    fc = self.c.get("film") or {}
+                    share = fc.get("spot_share") or {}
+                    cov = d.f_cov[run, col]
+                    eff = np.maximum(d.f_den[run, col], d.f_low[run, col])     # at a published spot a faint sighting counts
+                    parts = [(run[~cov], p)]
+                    for cls, nm in ((1, "few"), (2, "group"), (3, "crowd")):
+                        parts.append((run[cov & (eff == cls)], max(raceday.PER10[cls], p * float(share.get(nm, (0.3, 0.6, 1.0)[cls - 1])))))
+                    if float(fc.get("spot_when_film_empty", 0.0)) > 0:
+                        parts.append((run[cov & (eff == 0)], p * float(fc["spot_when_film_empty"])))
+                    film_note.append(f"{'LR'[col]}: film covers {100 * cov.mean():.0f} %, people seen on {100 * (cov & (eff > 0)).mean():.0f} %")
+                    self.fstat["spot_m_film_empty"] = self.fstat.get("spot_m_film_empty", 0) + int((cov & (eff == 0)).sum() * d.step)
+                    self.fstat["spot_m_film_people"] = self.fstat.get("spot_m_film_people", 0) + int((cov & (eff > 0)).sum() * d.step)
+                parts = [(np.sort(ix), pv) for ix, pv in parts if len(ix)]
+                live = np.sort(np.concatenate([ix for ix, _ in parts])) if parts else np.array([], int)
+                if kind not in ("seats",) and len(live):
+                    self.spot_fence(live, col, kind)
                 if kind == "seats":
-                    total += self.stand(run, col, p, rows)
+                    # the scaffold stand itself: where no film covers, or the film shows a stand or people here
+                    seen = self.film_on and self.film.near("furniture", ("stand",), "LR"[col], float(sc.st[run[0]]), float(sc.st[run[-1]]), 60.0)
+                    if not self.film_on or len(live) or seen:
+                        p_st = sum(len(ix) * pv for ix, pv in parts) / max(len(run), 1) if self.film_on else p
+                        total += self.stand(run, col, p_st, rows)
                 elif kind in ("car_park", "campsite"):
-                    total += self.crowd_line(run, col, p * 0.6, rows, "field", self.mix("field"))
-                    self.vehicles_area(run, col, kind)
+                    for ix, pv in parts:
+                        total += self.crowd_line(ix, col, pv * 0.6, rows, "field", self.mix("field"))
+                    self.vehicles_area(run, col, kind)      # the field behind the boundary: no film sees it (ESTIMATED)
                 else:
-                    total += self.crowd_line(run, col, p, rows, kind, self.mix(kind))
-                if kind in ("pub", "campsite", "car_park", "seats", "bank"):
-                    self.flags(run, col, kind)
-                if kind == "pub":
-                    self.bunting(run, col)
+                    for ix, pv in parts:
+                        total += self.crowd_line(ix, col, pv, rows, kind, self.mix(kind), bare_m=2.0 if self.film_on else None)
+                if not self.film_on or cov.mean() < 0.5:    # flags and bunting by rule only where no film covers
+                    if kind in ("pub", "campsite", "car_park", "seats", "bank"):
+                        self.flags(run, col, kind)
+                    if kind == "pub":
+                        self.bunting(run, col)
                 self.taken[run, col] = True
+            note = "; ".join([v for v in [note] + film_note if v])
             self.spot_rows.append(dict(name=r["name"], station_m=round(float(sc.st[i]), 1), data_station_m=r["station_m"],
                                        side=r["side"], length_m=r["length_m"], density=r["density"], kind=kind,
                                        people=total, notes=note))
@@ -1311,6 +1351,8 @@ class Life:
             for a in range(0, d.n, clump):
                 seg = np.arange(a, min(d.n, a + clump))
                 seg = seg[~self.taken[seg, col]]
+                if self.film_on:
+                    seg = seg[~d.f_cov[seg, col]]           # the films cover it: film_people() places who they saw
                 if not len(seg):
                     continue
                 j = int(seg[len(seg) // 2])
@@ -1367,11 +1409,43 @@ class Life:
                 px, py = x + t[0] * (k * 1.2 - 0.6) - f[0] * 0.3, y + t[1] * (k * 1.2 - 0.6) - f[1] * 0.3
                 pz = float(d.surface(np.array([px]), np.array([py]))[0])
                 self.person(px, py, pz, f, t, MARSHALS, front_row=True)
+        if self.film_on:
+            # marshals where the films show them (orange tabards; count from the row's notes, else 2): SEEN station and
+            # side, ESTIMATED offset. Not again within 15 m of a post that already has its two.
+            import raceday
+            sc = self.sc
+            posts = np.array([(x, y) for x, y, *_ in getattr(d, "marshal_spots", [])]) if getattr(d, "marshal_spots", []) else np.zeros((0, 2))
+            nf = 0
+            for r in self.film.unique("marshal", ("marshals", "medic", "police")):
+                s_ = (r["a"] + r["b"]) / 2
+                if not sc.st[0] - 5 <= s_ <= sc.st[-1] + 5:
+                    continue
+                j = int(np.clip(np.searchsorted(sc.st, s_), 0, d.n - 1))
+                n_ = int(np.clip(raceday.head_count(r["notes"], 2), 1, 4))
+                for col in ((0, 1) if r["side"] == "B" else (0,) if r["side"] == "L" else (1,)):
+                    if sc.pit_rows[j]:
+                        continue
+                    w_ = self.where(j, col, 0.7)
+                    if w_ is None:
+                        w_ = (max(raceday.BACK_M.get(r["setback"], 2.0), float((self.c.get("film") or {}).get("bare_min_m", 4.0))), 0.0)
+                    x0, y0, *_ = self.pos(j, col, w_[0])
+                    if len(posts) and np.hypot(posts[:, 0] - x0, posts[:, 1] - y0).min() < 15.0:
+                        continue
+                    k0 = self.people
+                    for k in range(n_):
+                        x, y, z, t, f = self.pos(j, col, w_[0], (k - (n_ - 1) / 2) * 0.9)
+                        if self.free(x, y, 0.5):
+                            self.person(x, y, z + min(w_[1], 0.4), f, t, MARSHALS, front_row=True)
+                    nf += self.people - k0
+                    self.groups.append(("film_marshals", round(float(sc.st[j]), 1), "LR"[col], self.people - k0, r["src"], r["notes"][:80]))
+            self.fstat["marshals_from_film"] = nf
         every = int(round(float(m.get("every_m", 320)) / d.step))
         for col in (0, 1):
             off = int(rr.integers(0, every))
             for j in range(off + col * every // 2, d.n, every):
                 if d.block[j, col] or self.sc.pit_rows[j]:
+                    continue
+                if self.film_on and d.f_cov[j, col]:        # the rule only where no film covers
                     continue
                 w_ = self.where(j, col, 0.7, open_ok=True)     # behind the edge; on open ground, well off the road
                 x, y, z, t, f = self.pos(j, col, w_[0])
@@ -1379,6 +1453,117 @@ class Life:
                     self.person(x, y, z + min(w_[1], 0.4), f, t, MARSHALS, front_row=True)
         self.tag = "crowd"
         self.groups.append(("marshals", 0.0, "B", self.people - n0, "rule", "at posts and every ~320 m"))
+
+    # .............................................................. people and race-day life from the films
+    def film_people(self):
+        """Spectators where the films show them and no published spot has placed them: per 10 m cell and side, the
+        survey's density class (few 1, group 3.5, crowd 9 people per 10 m; the middle of each class, ESTIMATED) at
+        the survey's place (wall, bank top, garden, verge, behind barrier ...), behind the edge drawn there, or at
+        the surveyed setback where nothing is drawn. Station, side, density class and place are SEEN."""
+        import raceday
+        d, sc = self.d, self.sc
+        pp = self.film.people()
+        cell = (sc.st // raceday.CELL).astype(int)
+        scale = float((self.c.get("film") or {}).get("density_scale", 1.0))
+        n0 = self.people
+        for col, sd in enumerate("LR"):
+            todo = d.f_cov[:, col] & (d.f_den[:, col] > 0) & ~self.taken[:, col]
+            for c_ in np.unique(cell[todo]):
+                e = pp[(sd, int(c_))]
+                idx = np.flatnonzero(todo & (cell == c_))
+                kind = raceday.PLACE_KIND.get(e["place"], "bank")
+                got = self.crowd_line(idx, col, raceday.PER10[e["den"]] * scale, e["den"], kind, self.mix(kind),
+                                      bare_m=raceday.BACK_M.get(e["back"], 2.0))
+                self.groups.append(("film_people", round(float(sc.st[idx[len(idx) // 2]]), 1), sd, got, e["src"],
+                                    f"{('', 'few', 'group', 'crowd')[e['den']]}@{e['place']}; head count ESTIMATED within the class"))
+        self.fstat["people_from_film"] = self.people - n0
+        self.fstat["cells_people_seen"] = int(sum(1 for e in pp.values() if e["den"]))
+        self.fstat["cells_seen_empty"] = int(sum(1 for e in pp.values() if not e["den"]))
+
+    def film_extras(self):
+        """Flags, bunting, parked vans, cars and bikes, stands and campsites where the films show them (med or high
+        confidence; a sighting in both films within 40 m is one thing). Kind, side and station SEEN; which flag
+        (unless the notes say), vehicle types, counts beyond the notes and offsets ESTIMATED."""
+        import re
+        import raceday
+        d, sc, rr = self.d, self.sc, self.rng
+        cnt = {}
+
+        def spot(r):
+            s_ = (r["a"] + r["b"]) / 2
+            if not sc.st[0] - 5 <= s_ <= sc.st[-1] + 5:
+                return None
+            j = int(np.clip(np.searchsorted(sc.st, s_), 0, d.n - 1))
+            return None if sc.pit_rows[j] else j
+
+        def cols(r):
+            return (0, 1) if r["side"] == "B" else (0,) if r["side"] == "L" else (1,)
+
+        def run_of(r, min_m):
+            a, b = r["a"], r["b"]
+            if b - a < min_m:
+                a, b = (a + b - min_m) / 2, (a + b + min_m) / 2
+            return np.flatnonzero((sc.st >= a) & (sc.st <= b))
+
+        for r in self.film.unique("flag", ("flagpole", "feather_flag", "bunting")):
+            j = spot(r)
+            if j is None:
+                continue
+            n_ = r["notes"].lower()
+            for col in cols(r):
+                if r["value"] == "bunting":
+                    run = run_of(r, 12.0)
+                    if len(run) > 2:
+                        self.bunting(run, col)
+                        cnt["bunting"] = cnt.get("bunting", 0) + 1
+                    continue
+                which = "flag_manx" if re.search(r"manx|three legs|triskel", n_) else "flag_union" if "union" in n_ else \
+                    "flag_ireland" if re.search(r"irish|ireland|tricolou?r", n_) else "flag_chequered" if "chequer" in n_ else None
+                for k in range(int(np.clip(raceday.head_count(r["notes"], 1), 1, 4))):
+                    x, y, z, t, f = self.pos(j, col, max(self.base(j, col) + 1.0, raceday.BACK_M.get(r["setback"], 2.0)), k * 2.5)
+                    if self.free(x, y, 0.6):
+                        self.flagpole(x, y, z, rr, which)
+                        cnt["flagpoles"] = cnt.get("flagpoles", 0) + 1
+        for r in self.film.unique("furniture", ("van", "cars", "burger_van")):
+            j = spot(r)
+            if j is None:
+                continue
+            n_ = r["notes"].lower()
+            for col in cols(r):
+                back = max(self.base(j, col) + 2.6, raceday.BACK_M.get(r["setback"], 2.0) + 1.3)
+                if r["value"] != "cars":
+                    x, y, z, t, f = self.pos(j, col, back)
+                    if self.free(x, y, 2.4):
+                        self.parked(x, y, z, t, f, "van", fwd=t)
+                        cnt["vans"] = cnt.get("vans", 0) + 1
+                    continue
+                k_ = int(np.clip(raceday.head_count(r["notes"], 3), 1, 10))
+                if re.search(r"bike|motorcycle", n_) and not re.search(r"\bcars?\b", n_):
+                    x, y, z, t, f = self.pos(j, col, back - 1.0)
+                    if self.free(x, y, 1.5):
+                        self.bikes(x, y, z, t, f, k_)
+                        cnt["bikes"] = cnt.get("bikes", 0) + k_
+                    continue
+                for k in range(k_):
+                    x, y, z, t, f = self.pos(j, col, back + 0.6, (k - (k_ - 1) / 2) * 2.8)
+                    if self.free(x, y, 2.2):
+                        self.parked(x, y, z, t, f, rr.choice(["saloon", "hatch", "hatch", "estate", "suv", "van"]), fwd=-f)
+                        cnt["cars"] = cnt.get("cars", 0) + 1
+        for r in self.film.unique("furniture", ("stand", "campsite"), dedupe=80.0):
+            for col in cols(r):
+                run = run_of(r, 15.0 if r["value"] == "stand" else 40.0)
+                run = run[~sc.pit_rows[run]] if len(run) else run
+                if len(run) < 4 or self.taken[run, col].any():
+                    continue                                    # a published spot has built it
+                if r["value"] == "stand":
+                    den = int(d.f_den[run, col].max())
+                    n_ = self.stand(run, col, max(raceday.PER10[den], 3.0), 4)
+                    self.groups.append(("film_stand", round(float(sc.st[run[len(run) // 2]]), 1), "LR"[col], n_, r["src"], r["notes"][:80]))
+                else:
+                    self.vehicles_area(run, col, "campsite")
+                cnt[r["value"] + "s"] = cnt.get(r["value"] + "s", 0) + 1
+                self.taken[run, col] = True
+        self.fstat.update(cnt)
 
     # .............................................................. everyday life
     def house_cars(self):
@@ -1433,8 +1618,13 @@ class Life:
         self.d.build_edges()                 # every edge drawn so far (scenery, front gardens, race-day boards)
         if race_day:
             self.spots(out)
+            if self.film_on:
+                self.film_people()
             self.background()
             self.marshals()
+            if self.film_on:
+                self.film_extras()
+                print("people and race-day life from the films: " + ", ".join(f"{k_} {v}" for k_, v in sorted(self.fstat.items())))
         self.house_cars()
         self.sheep()
         with (out / "life_items.csv").open("w", newline="") as f:

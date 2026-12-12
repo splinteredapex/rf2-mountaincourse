@@ -148,6 +148,8 @@ EDGES = ["stone_wall", "rendered_wall", "brick_wall", "sod_bank", "hedge_bank", 
 PRIMARY = "video_2023"          # clearest view of both sides (pilot 11 Dec); the paint survey was read from it
 SURVEY = ROOT / "data/roadside_survey.csv"
 PAINT = ROOT / "data/road_paint_survey.csv"
+RACEDAY = ROOT / "data/raceday_survey.csv"      # people, marshals, race barriers by type, flags, race furniture
+RACEDAY_OUT = WORK / "raceday_out"              # one CSV per agent stretch (docs/film-survey.md, "Race day")
 ALIGN = ROOT / "data/film_alignment.csv"
 ANCHORS = ROOT / "data/film_anchors.csv"
 HOLDS = ROOT / "data/paint_survey_holds.csv"
@@ -355,6 +357,14 @@ def cmd_merge(a):
         moved_report(PAINT.name, pbefore, prow)
         padd = additions(ROOT / "data/paint_survey_additions.csv")
         pout = sorted(prow + padd, key=lambda r: (float(r["station_from_m"]), r["kind"], r["side"]))
+    rd = read_csv(RACEDAY) if RACEDAY.exists() else []
+    if rd:                                               # the race-day rows ride on the same model
+        for f in sorted({r["film"] for r in rd} - set(models)):
+            models[f] = Alignment(f)
+        rbefore = [dict(r) for r in rd]
+        place_survey(rd, models)
+        moved_report(RACEDAY.name, rbefore, rd)
+        rd.sort(key=lambda r: (float(r["station_from_m"]), r["side"], r["kind"]))
     failed = []
     if junc is not None:
         _, failed = sa.check(out, junc, bld, out_csv=ROOT / "build/lap/survey_alignment.csv")
@@ -364,6 +374,9 @@ def cmd_merge(a):
     else:
         write_csv(SURVEY, SURVEY_COLS, out)
         print(f"{SURVEY.name}: {len(out)} rows ({len(add)} from data/survey_additions.csv, kept where they are)")
+        if rd:
+            write_csv(RACEDAY, SURVEY_COLS, rd)
+            print(f"{RACEDAY.name}: {len(rd)} rows")
         if prow:
             write_csv(PAINT, PAINT_COLS, pout)
             print(f"{PAINT.name}: {len(pout)} rows ({len(padd)} from data/paint_survey_additions.csv); give-ways on a "
@@ -403,6 +416,27 @@ def cmd_ingest(a):
                 have.append(r)
                 n += 1
     write_csv(SURVEY, SURVEY_COLS, have)
+    rhave = read_csv(RACEDAY) if RACEDAY.exists() else []
+    rkey = ("film", "t_from_s", "t_to_s", "side", "kind", "value")
+    seen, rn = {row_key(r, rkey) for r in rhave}, 0
+    extra = os.environ.get("RACEDAY_OUT_EXTRA")          # a second folder of stretch files, if an agent could not write to work/
+    for f in sorted(glob.glob(str(RACEDAY_OUT / "*.csv")) + (glob.glob(os.path.join(extra, "*.csv")) if extra else [])):
+        film = os.path.basename(f).split("__")[0]
+        for r in csv.DictReader(open(f, encoding="utf-8-sig", newline="")):
+            if not r.get("kind") or not r.get("t_from_s"):
+                continue
+            r = {k: (v or "").strip() for k, v in r.items() if k}
+            r["film"] = film
+            r["t_to_s"] = r.get("t_to_s") or r["t_from_s"]
+            if r.get("confidence") not in ("high", "med", "low"):
+                r["confidence"] = "low"
+            if row_key(r, rkey) not in seen:
+                seen.add(row_key(r, rkey))
+                rhave.append(r)
+                rn += 1
+    if rhave:
+        write_csv(RACEDAY, SURVEY_COLS, rhave)
+        print(f"ingest: {rn} race-day rows added from work/raceday_out")
     pkey = ("film", "t_from_s", "t_to_s", "side", "kind", "prelim_from_m")
     phave = read_csv(PAINT) if PAINT.exists() else []
     seen, pn = {row_key(r, pkey) for r in phave}, 0

@@ -88,6 +88,10 @@ race_day:
   # from the notes: red-and-white padded modules, air fence, sheeting, sponsor hoardings (our own boards), yellow crowd
   # barriers. The older log's race rows (data/roadside_reference.csv) are no longer drawn (scenery
   # race_barriers_from_survey: false in config/course.yaml brings them back).
+  # The films first (Chris, 12 Dec): data/raceday_survey.csv gives typed barriers, marshal posts and huts, TV towers,
+  # scaffold, tents and toilets per side (SEEN). They are placed from it; the rules below (corner marshal posts, TV
+  # towers, enclosures, pole wraps) stand only where no film covers. enabled: false = the rules as before.
+  film: {enabled: true}
   survey_barriers:
     enabled: true
     # what the survey rows miss. kind: blocks | air | sheet | boards | panels; mat for air and sheet

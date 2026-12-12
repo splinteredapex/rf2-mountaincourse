@@ -29,6 +29,20 @@ edges:
   kerb_barrier_m: 0.35        #   crowd barriers at the kerb where there is a pavement (film 2025, Bray Hill)
   open_fence_m: 3.0           #   stakes and red-and-white tape this far off the road elsewhere (ESTIMATED)
 
+# The films first (Chris, 12 Dec; data/raceday_survey.csv, pipeline/raceday.py): every 10 m of each side the 2023 and
+# 2025 onboard films say nobody / few / group / crowd and where they stand (SEEN). People are placed from that; the
+# published spots (data/viewing_spots.csv) and the background rule fill only cells no film covers.
+# RACEDAY_FROM_FILM=0 in the environment builds with the old rules, to measure against.
+film:
+  enabled: true
+  density_scale: 1.0          # people per 10 m for few / group / crowd is 1 / 3.5 / 9 (the middle of each class) times this
+  # At a published spot where the film shows people, the spot's published race-day density counts for this share
+  # by what the film saw (the 2023 lap is a quieter session than race day). ESTIMATED.
+  spot_share: {few: 0.3, group: 0.6, crowd: 1.0}
+  bare_min_m: 4.0             # people the film saw where the build draws no edge stand at least this far off the road
+                              # (Chris, v16q: never at the road's edge), whatever the surveyed setback
+  spot_when_film_empty: 0.0   # share of a published spot's crowd kept where the film shows nobody (0 = as the film)
+
 people:
   side_card: false            # the second, side-on card of front-row figures: off (capture review v16q: seen from the
                               # front it shows as a white line down every figure, c006_010, c012_006, c016_018)
