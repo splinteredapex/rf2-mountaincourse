@@ -120,6 +120,12 @@ Radius: centre line through points 15 m / 30 m either side. Record speeds SEEN (
   shows a chapel gable close on the left (the inside) at 33,007-33,030, 1.9 m from the edge. A 105/124 m ease (3.6 m)
   cut the house into the road in a section build, so the line moves at most 1.3 m and the house stays whole, 1.0 m off.
   Going further needs Chris's call: move the house too (is it as close as the map has it?), or accept the twitch.
+  **Checked 12 Dec (Chris: "Check"): the house is right; the ease stays partial.** Map footprint 33,002-33,024 m L
+  (Overture bc810708), 1.9 m from the edge before the ease. Both films show it there: 2023 669.5-670.1 s, a grey
+  rendered chapel with a pointed arched window, its gable on the inside of the gentle left, behind only a narrow kerbed
+  strip of about 1-1.5 m (estimated by eye against the 3 m lane); 2025 (Harrison) 547.6-547.9 s, the same gable at the
+  left kerb as the road bends left. So neither the footprint nor the road line is out; the extra 3-5 m a full ease needs
+  would put the road through the chapel. Radius stays 80/91 m, AI 99 mph (record car 115).
 - Line moves sideways at most 2.5 m elsewhere (Guthrie's 2.2 m on the 6.6 m Mountain); edges, hedges, banks, walls and
   paint follow by station. **Stations do not move**: the new eases carry a fourth value 1 (keep_stations), so the lap
   stays 60,790.1 m and no paint or film roadside survey row moves along the road by more than 0.6 m (without it 1,649 paint
