@@ -1,6 +1,21 @@
 # Handoff between the cloud build and the Windows test
 
-## 12 Dec evening: read this first
+## 12 Dec night: read this first
+
+**Build**: **v16t** installed in ModDev 12 Dec, about 18:30 (v16s not driven; Chris: "assume v16s changes are good and push
+on"). Since v16s: barriers in the colours the films show; road age cut to the films (seals and patches in villages and
+Glencrutchery Road, no drains on the open Mountain, rubber only at 4 filmed corners); **fresh-tarmac A/B test, Ramsey
+Hairpin to Waterworks** (judge before it goes lap-wide); village fronts at the pavement; Glen Helen barrier on its verge;
+flag panels 41 -> 4 (seen only); 104 film pads and a big screen; road shape (seven kinks eased, Kerrowmoar partly,
+Crosby jump to 8,102, Barregarrow compression and climb-out, Ballacrye, AI line solver; AI lap 19:11.9 -> 18:55.9).
+What to check: `build/lap/CHANGES.md` (= `out/logs/CHANGES_v16t.md`); v16s checks in `out/logs/CHANGES_v16s.md` still
+apply. Backup `out/backup/build_lap_v16t`. Film check: edges 96.4 %, buildings 89.5 %, runs 28. Budget: 1.20 M
+triangles, 1,147 objects, 484 MB textures. Reviews: `docs/reviews/review-v16t.md` (Opus, running),
+`road-surface-v16s.md`, `road-shape-v16s.md`.
+Waiting on Chris's drive: junction corner radii, fresh tarmac lap-wide, rubber shapes (start straight, Ballaugh),
+bumps, Kerrowmoar (chapel house 1.9 m off the edge limits the ease), AI pace (`ai.speed_scale`).
+
+## 12 Dec evening (superseded)
 
 **Build**: **v16s** installed in ModDev 12 Dec, about 14:50, for Chris to drive. It brings the accuracy pass (four sectors),
 survey alignment, paint following the film, pit boxes at the wall, villages, race-day crowds and furniture, landmarks
@@ -305,7 +320,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 
 ---
 
-Last updated: 12 Dec 2026, 15:00 (Windows: v16s installed, review running)
+Last updated: 12 Dec 2026, 18:30 (Windows: v16t installed, review running)
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## History: for the cloud build (v12)
