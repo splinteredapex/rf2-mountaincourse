@@ -54,7 +54,7 @@ far face of the nearest one (`Life.where`, knobs under `edges:` in `config/crowd
 
 **The measure, printed by every build** and written to `crowd_edge_check.csv` (the offenders, by station): people
 nearer the carriageway than the nearest edge drawn at their station, and people with no edge who stand under 4 m
-from the road. Pilot (Union Mills to Crosby): v16q rule 906 of 2,302 spectators (39.4 %) and 10 of 106 marshals -> 0 of 1,950 and 0 of 106. `CROWD_BEHIND_EDGES=0` in the
+from the road. Pilot (Union Mills to Crosby): v16q rule 906 of 2,302 spectators (39.4 %) and 10 of 106 marshals -> 0 of 1,950 and 0 of 106. Full lap: v16q rule 17,720 of 35,866 spectators (49.4 %) and 203 of 358 marshals -> 8 of 32,303 (0.02 %) and 1 of 365; the nine left are listed in `crowd_edge_check.csv` (2,011 R, 23,693 R, 24,564 L, 31,148 R, 37,469 R, 38,148 R, 38,216 L, 47,826 R, marshal 54,624 R). `CROWD_BEHIND_EDGES=0` in the
 environment builds with the v16q rule, to measure against.
 
 ## What is placed
