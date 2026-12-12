@@ -748,19 +748,22 @@ landmarks:
     estimated: station (+-60 m, the builder moves it clear of the pub), size, rows, open top, black sheeted back (trim_black, as the stand back takes atlas looks only)
 
   # 12 Dec: the map has a 92 m2 building 5 m from the left edge at 57.77 km; the rule drew it as a two-storey stone
-  # house 2 m from the road. The 2023 onboard (frames s_57740 to s_57820) shows a 1 m parapet wall, a verge with
-  # spectators and dense trees there, and no building at the roadside: whatever it is stands low among the trees.
+  # house 2 m from the road. The 2023 onboard shows no house at the roadside anywhere on the approach (frames s_57700
+  # to s_57860: a 1 m parapet wall, a verge with spectators, trees, then the covered stand). The footprint lies
+  # behind the grandstand (map point 57,782 m), so it is kept low and dark: the stand's back, or a shed behind it.
   - name: Hillberry building in the trees
     station_ref: [57740, 57800]
     side: L
     within_m: 12
     style: {kind: outbuilding, wall: timber_dark, roof: felt_dark, roof_shape: gabled, pitch_deg: 20, height_m: 2.8, windows: false, door: false, chimneys: 0}
-    measured: footprint (map, 92 m2); not visible from the road in the 2023 onboard (trees, parapet wall)
-    estimated: what it is, height, materials (kept low and dark so the trees hide it)
+    measured: footprint (map, 92 m2); no house at the roadside in the 2023 onboard (parapet wall, trees, the stand)
+    estimated: what it is, height, materials (kept low and dark behind the stand)
 
   - name: Hillberry grandstand
     type: stand
-    station_ref: 57820      # was 57782: the 2023 onboard has the covered stand at 57.80-57.88 km (frame s_57860, survey row "other", high)
+    station_ref: 57782      # map point. The 2023 film frames put the stand at 57.84-57.87 km (s_57840, s_57860), but the film
+                            # is registered about 70-90 m late here: the stand comes 30-40 m before the Ballacottier Road
+                            # mouth (frames s_57880, s_57900), which the map has at 57,820 m (data/survey_station_fixes_s4.csv)
     side: L
     beyond_edge_m: 6.0
     length_m: 24
