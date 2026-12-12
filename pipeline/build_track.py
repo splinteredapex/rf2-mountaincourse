@@ -382,6 +382,30 @@ def resample_closed(s, e, n, step, tolerance, min_radius=None, pad_m=600.0, kink
     return k * stp, s_map, pe, pn, de / norm, dn / norm, pad, lap
 
 
+def ease_shift(pe, pn, le, ln, s_all, e_all, n_all, road, closed, s0, s1, reverse=False):
+    """How far each station's centre was moved sideways by the bend eases (road.smooth_kinks), + to the left of
+    travel. The map draws walls, fences and side roads against its own road line; the scenery judges which of them
+    meet or line the road against that line (scenery.map_offset), so an ease that moves the road a metre or two
+    does not turn a wall 9 m back into the edge or the end of a lane into a mouth on the far side (review-v16t:
+    the left bank below Kate's 54,610-54,640 and the right hedge at Kerrowmoar 33,020 were lost that way)."""
+    kinks = road.get("smooth_kinks")
+    if not kinks or reverse:
+        return np.zeros(len(pe))
+    if closed:
+        _, _, qe, qn, *_ = resample_closed(s_all, e_all, n_all, road["station_step_m"], road["centreline_tolerance_m"],
+                                           road.get("min_radius_m"), kinks=None)
+    else:
+        _, qe, qn, _, _ = resample(s_all, e_all, n_all, s0, s1, road["station_step_m"], road["centreline_tolerance_m"],
+                                   road.get("min_radius_m"), kinks=None)      # the same window: the same spline fit
+    _, j = cKDTree(np.c_[qe, qn]).query(np.c_[pe, pn])
+    sh = (pe - qe[j]) * le + (pn - qn[j]) * ln
+    import os
+    if os.environ.get("EASE_SHIFT_DEBUG"):
+        big = np.abs(sh) >= 0.05
+        print(f"ease shift: max {np.abs(sh).max():.2f} m, {int(big.sum())} of {len(sh)} stations over 0.05 m")
+    return np.where(np.abs(sh) < 0.05, 0.0, sh)
+
+
 def _curv(p):
     """Signed curvature at interior points of a polyline (circle through three neighbours)."""
     a, b, c = p[:-2], p[1:-1], p[2:]
@@ -920,6 +944,8 @@ def build(section_name: str, config=None, profile_only=False):
         from scenery import Scenery
         pit_rows = pit_shift > 0 if pit else None
         scn = Scenery(cfg, root, pe, pn, te, tn, half, st, pit_rows)
+        scn.road_surface = road_surface                    # per station: the stretches with their own surface (road_age: fresh joints)
+        scn.ease_shift = ease_shift(pe, pn, le, ln, s_all, e_all, n_all, road, closed, s0, s1, reverse)
         scn.pit_side = 0 if pit_left else 1
         scn.s_map, scn.to_new, scn.work = s_map, to_new, work
         scn.finish_m = float(sec.get("finish_m", 0.0))        # timing line from station 0 (negative: before the lap end)

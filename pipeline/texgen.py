@@ -551,8 +551,12 @@ def macro_ground(shape, size_m, rng, var=0.12, hue=0.06, patches=None):
 def macro_road(shape, size_m, rng, kind="main"):
     """Road surface across the full width (u 0..1) and along `size_m[1]` metres.
     Wheel tracks (two per lane) are darker and smoother; edges carry grit and dirt; a faint
-    longitudinal joint near the centre; occasional cracks; patches on bumpy roads."""
+    longitudinal joint near the centre; occasional cracks; patches on bumpy roads.
+    kind "fresh" (recent resurfacing, tarmac_fresh: the films' Hairpin to Waterworks run is one even near-black
+    surface, review-v16t 4.1): faint wheel tracks and edge grime only; no joints, cracks, oil, resurfacing runs
+    or overbands. The other kinds draw exactly as before."""
     h, w = shape
+    fresh = "fresh" in set((kind or "").split("+"))
     W, H = size_m
     u = (np.arange(w) + 0.5) / w
     v = (np.arange(h) + 0.5) / h
@@ -563,8 +567,8 @@ def macro_road(shape, size_m, rng, kind="main"):
     for c0 in (0.13, 0.37, 0.63, 0.87):
         d = np.abs(U - c0 - wander[:, None]) / 0.06
         tr = np.exp(-d ** 2)
-        lum -= 0.07 * tr
-        rough -= 0.25 * tr
+        lum -= (0.03 if fresh else 0.07) * tr
+        rough -= (0.12 if fresh else 0.25) * tr
     edge = np.minimum(U, 1 - U)
     grime = np.exp(-(edge / 0.05) ** 2)
     lum = lum * (1 - 0.12 * grime) + 0.0
@@ -572,6 +576,8 @@ def macro_road(shape, size_m, rng, kind="main"):
     # edge break-up: ragged darker margin
     rag = noise(shape, (W, H), rng, f_lo=1, f_hi=10, beta=1.5)
     lum = np.where(edge < 0.015 + 0.01 * rag, lum * 0.82, lum)
+    if fresh:
+        return np.repeat(lum[..., None], 3, axis=-1), np.clip(rough, 0.05, 1)
     # longitudinal joint just off centre and thin cracks
     # (Run 12 stills: one dark crack down the centre on almost every stretch, the same each time, because
     # this tile repeats every 512 m. Now the joint shows only on some resurfacing runs, at a slightly

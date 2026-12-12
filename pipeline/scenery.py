@@ -765,6 +765,13 @@ class Scenery:
         cum = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
         return d[cum <= reach + 1e-6]
 
+    def map_offset(self, i, o):
+        """Offset from the road centre (+ left) as the map has it: the eased road (road.smooth_kinks) is moved
+        back by its own shift at station i, so what the map puts beside its road (walls, lanes) meets or lines the
+        road as it did before the ease (12 Dec: two edges lost at the eases below Kate's and at Kerrowmoar)."""
+        sh = getattr(self, "ease_shift", None)
+        return o if sh is None or not self.c.get("map_offset_before_ease", True) else o + sh[i]
+
     def junctions(self):
         if getattr(self, "_junc_done", False):
             return self.junc
@@ -806,7 +813,7 @@ class Scenery:
                         continue
                     d = np.asarray(shapely.segmentize(piece, 2.0).coords)[:, :2]
                     _, i = tree.query(d)
-                    o = (d[:, 0] - self.pe[i]) * self.le[i] + (d[:, 1] - self.pn[i]) * self.ln[i]
+                    o = self.map_offset(i, (d[:, 0] - self.pe[i]) * self.le[i] + (d[:, 1] - self.pn[i]) * self.ln[i])
                     ed = np.abs(o) - self.half[i]
                     if ed.min() > 3.0 or (ed < 0).mean() > 0.6:
                         continue                           # does not meet the course, or runs along under it
@@ -830,7 +837,7 @@ class Scenery:
                     if len(d) > n0:
                         self.stats["side_roads_carried_on"] += 1
                     _, i = tree.query(d)
-                    o = (d[:, 0] - self.pe[i]) * self.le[i] + (d[:, 1] - self.pn[i]) * self.ln[i]
+                    o = self.map_offset(i, (d[:, 0] - self.pe[i]) * self.le[i] + (d[:, 1] - self.pn[i]) * self.ln[i])
                     ed = np.abs(o) - self.half[i]
                     met = False
                     for col in (0, 1):                     # 0 = left of travel, 1 = right
@@ -1060,11 +1067,14 @@ class Scenery:
         self.lined = np.zeros((len(self.st), 2), bool)
         self.lined_soft = np.zeros((len(self.st), 2), bool)   # lined only by a mapped wire fence set back from the road
         lined_hard = np.zeros((len(self.st), 2), bool)
+        self.lined_back = np.zeros((len(self.st), 2), bool)    # a mapped wall or hedge 3-8 m back (and none nearer)
+        lined_close = np.zeros((len(self.st), 2), bool)
         self.mouth = np.zeros((len(self.st), 2), bool)
         self.mouth_gw = np.zeros((len(self.st), 2), bool)      # mouths of public roads (give-way lines)
 
         def mark(mask, pts, lo, hi, spread):
             i, o, _ = surface.station_offset(pts[:, 0], pts[:, 1])
+            o = self.map_offset(i, o)           # judged against the map's road, not the eased one (build_track.ease_shift)
             ed = np.abs(o) - self.half[i]
             sel = (ed > lo) & (ed < hi)
             for k in range(-spread, spread + 1):
@@ -1106,6 +1116,8 @@ class Scenery:
                     mark(lined_hard, d, 0.0, 3.0, 2)
                 else:
                     mark(lined_hard, d, 0.0, 8.0, 2)
+                    mark(self.lined_back, d, 3.0, 8.0, 2)
+                mark(lined_close, d, 0.0, 3.0, 2)
                 keep = (edge_dist(d[:, 0], d[:, 1]) >= clear) & ~self.in_pit_strip(surface, d)
                 if hasattr(self, "pav") and self.c.get("walls_behind_pavement", True):
                     # a mapped wall in a pavement cell stands behind the pavement, not on it (review-v16k 5a: 464
@@ -1132,6 +1144,7 @@ class Scenery:
                         nbar += 1
         self.stats["barrier_pieces"] = nbar
         self.lined_soft &= ~lined_hard
+        self.lined_back &= ~lined_close
 
         # ---- edges from the film survey (first, after the mapped barriers, which keep their exact line)
         self.surveyed = np.zeros((len(self.st), 2), bool)
@@ -1667,6 +1680,8 @@ class Scenery:
                 continue
             if g.area < 30.0 or self.landmarks.for_building(i) or (self.film_style.get(i) or {}).get("_skip"):
                 skip("small, landmark or skipped", i)
+                if dbg:
+                    print(f"    area {g.area:.0f} landmark {bool(self.landmarks.for_building(i))} style-skip {bool((self.film_style.get(i) or {}).get('_skip'))}")
                 continue
             # a building row with no set-back counts where the edge rows say building front (review-v16s 3.1)
             row = kerb_row(side, s0, s1)
@@ -3532,6 +3547,30 @@ class Scenery:
                         best[(side, c10)] = (cur[0], r["value"], r["height"], r["setback"], "")
                         n_new += 1
         self.stats["survey_newer_film_cells"] = n_new
+        # the permanent edge stands behind a race barrier a reviewer measured off the road in the film
+        # (config/dressing.yaml race_day.survey_barriers.setback_fixes): no film row puts it nearer than that barrier
+        # (12 Dec, review-v16t 6: the 2023 film at 744.1 s has the blue barrier 3-5 m off at 36,692-36,756 R in front
+        # of the bungalow gardens, and at 763.5 s 5+ m off on a grass strip at 37,709-37,744 R; the 2025 film's hedge
+        # at 1 m and a brick wall inferred at 2 m from the next row held both barriers at 1.4 m). Only at the fixes: a
+        # lap-wide rule would move edges the barrier rows measured from the lane line (Braddan, 2,700-2,820 m L).
+        # SEEN: the barrier's set-back; ESTIMATED: the edge behind it stands at that set-back.
+        n_back = 0
+        dpath = self.root / "config/dressing.yaml"
+        fixes_ = ((((yaml.safe_load(dpath.read_text(encoding="utf-8")) or {}).get("race_day") or {}).get("survey_barriers")
+                   or {}).get("setback_fixes") or []) if dpath.exists() and self.c.get("edge_behind_barrier_fix", True) else []
+        for f_ in fixes_:
+            sb_ = str(f_["setback"])
+            for side in ("L", "R") if f_["side"] == "B" else (f_["side"],):
+                for c10 in range(max(0, int(float(f_["from_m"]) // 10)), min(n10, int(np.ceil(float(f_["to_m"]) / 10)))):
+                    if min(float(f_["to_m"]), c10 * 10 + 10) - max(float(f_["from_m"]), c10 * 10) < 5.0:
+                        continue                    # the fix covers under half the cell
+                    cur = best.get((side, c10))
+                    if cur is None or SURVEY_EDGE.get(cur[1]) is None or cur[0] >= 5 or \
+                            SURVEY_SETBACK.get(cur[3], 1.0) >= SURVEY_SETBACK.get(sb_, 1.0):
+                        continue                    # nothing drawn, or the 2023 film's best reading saw the edge itself
+                    best[(side, c10)] = (cur[0], cur[1], cur[2], sb_, *cur[4:])
+                    n_back += 1
+        self.stats["survey_edge_behind_film_barrier_cells"] = n_back
         step = float(np.median(np.diff(self.st)))
         every = max(1, int(round(2.0 / step)))
         cell = (st0 // 10).astype(int)
@@ -3557,6 +3596,14 @@ class Scenery:
             solid_near = np.array([SURVEY_EDGE.get(v) is not None and SURVEY_EDGE[v][0] in ("stone_wall", "wall_house", "wall_brick", "bank", "hedge", "rock")
                                    for v in val]) & np.array([b_ in ("0", "1", "2") for b_ in sbk])
             through = self.lined_soft[:, col] & solid_near if self.c.get("film_edge_before_mapped_fence", True) else np.zeros(len(st0), bool)
+            if self.c.get("film_bank_before_mapped_wall", True):
+                # a bank the film sees at the road (setback 0-2) is drawn in front of a mapped wall or hedge standing
+                # 3-8 m back: the wall runs along the top or behind it (12 Dec, below Kate's 54,610-54,650 left: the
+                # 2023 film, high confidence, "gorse and heather bank"; the mapped wall 3.6-7.9 m back blocked 40 m
+                # of it once the ease brought the road 2 m nearer; also the Gooseneck 42.4-42.7 km and 54.1 km left)
+                bank_near = solid_near & np.array([SURVEY_EDGE.get(v) is not None and SURVEY_EDGE[v][0] in ("bank", "rock")
+                                                   for v in val])
+                through |= self.lined_back[:, col] & bank_near
             self.stats.setdefault("survey_through_mapped_fence_m", {})[side] = int((through & known & ~gap).sum() * step)
             # the pit strip keeps its own side clear; the far side of the road there is ordinary roadside (accuracy
             # pass, 12 Dec: the cemetery wall and boards on the right of the start straight were never drawn)

@@ -340,6 +340,7 @@ road_age:
   seal_round_patch: 0.7            # share of patches with bitumen over-banding round the cut
   joint_per_km: 1.2                # sealed longitudinal joints just off the centre line
   cracks_per_km: 6                 # short meandering crack seals
+  fresh_joint_m: 0.25              # sealed transverse joint across the road at each end of fresh surfacing (tarmac_fresh; review-v16t 4.1); width ESTIMATED, 0 = none
   rubber_min_drop_kph: 30          # a braking zone gets rubber when the AI speed model slows this much into a corner
   rubber_cars: 2                   # lines laid per zone (up to 1.5x for the biggest stops, at least 2)
   rubber_stride: 3                 # one piece of rubber geometry per this many road rows (fewer triangles)
