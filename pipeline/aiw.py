@@ -230,14 +230,29 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
     p0, p1 = pit["from_m"], pit["from_m"] + pit["length_m"]              # pit strip, from station 0 (not the timing line, which is finish_m)
     taper = cfg["sections"][section]["pit"]["taper_m"]
     gap, lane_w = pitcfg.get("wall_gap_m", 0.0), pitcfg.get("lane_width_m", 5.0)
-    lane_off = lambda half: right * (half + gap + lane_w / 2)              # noqa: E731  lane centre
-    # Box row a fixed distance beyond the lane (review-v16h 4.1: halfway across the strip moved it with the width).
-    box_m = gap + lane_w + float(pitcfg.get("box_from_lane_m", (pit["width_m"] - gap - lane_w) / 2))
-    box_off = lambda half: right * (half + box_m)          # noqa: E731  boxes beyond the lane
-    reach = box_m + 2.4 + 1.0                              # garage row 2.4 m behind the boxes; a car about 2 m wide
+    at_wall = pitcfg.get("layout", "lane_at_wall") == "boxes_at_wall"
+    if at_wall:
+        # The real Grandstand pit lane (Chris, 12 Dec; photographs 2013-2023 and the 2023 onboard, docs/model-makeovers.md):
+        # from the road, the pit wall, the stopping places against it beside the refuelling stands, then the fast
+        # lane on the paddock side. Garage spots (the game needs them; the TT has no garages) stand beyond the lane.
+        box_m = gap + float(pitcfg.get("box_from_wall_m", 1.8))            # box row centre from the road edge
+        lane_m = gap + float(pitcfg.get("box_zone_m", 3.3)) + lane_w / 2   # fast lane centre
+        gar_m = lane_m + lane_w / 2 + float(pitcfg.get("garage_from_lane_m", 2.0))
+        if box_m + 1.0 > lane_m - lane_w / 2 + 1e-6:
+            raise SystemExit(f"aiw: a car on a pit box reaches {box_m + 1.0:.1f} m from the road edge, the fast lane starts at "
+                             f"{lane_m - lane_w / 2:.1f} m: raise pits.box_zone_m or lower pits.box_from_wall_m")
+    else:
+        lane_m = gap + lane_w / 2
+        # Box row a fixed distance beyond the lane (review-v16h 4.1: halfway across the strip moved it with the width).
+        box_m = gap + lane_w + float(pitcfg.get("box_from_lane_m", (pit["width_m"] - gap - lane_w) / 2))
+        gar_m = box_m + 2.4                                # garage row 2.4 m behind the boxes
+    lane_off = lambda half: right * (half + lane_m)        # noqa: E731  lane centre
+    box_off = lambda half: right * (half + box_m)          # noqa: E731  box row centre
+    gar_off = lambda half: right * (half + gar_m)          # noqa: E731  garage row centre
+    reach = gar_m + 1.0                                    # a car about 2 m wide
     if reach > pit["width_m"] - 0.5:
         raise SystemExit(f"aiw: garage cars reach {reach:.1f} m from the road edge, the pit strip is {pit['width_m']:.1f} m: "
-                         "widen sections.<s>.pit.width_m (config/course.yaml) or lower pits.box_from_lane_m")
+                         "widen sections.<s>.pit.width_m (config/course.yaml) or lower the pits.* offsets (config/track.yaml)")
     entry = idx(p0 + 5.0)              # main-path waypoints where the lane
     exit_ = idx(p1 - 5.0)              # leaves and rejoins
     lane_s = np.arange(p0 + taper + 5.0, p1 - taper - 4.9, min(spacing, SPACING))
@@ -363,7 +378,7 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         a(f"PitOri=(0.000,{yaw:.3f},0.000)")
         for g in range(GARAGES):
             gs = bs + (g - 1) * 5.0                # a row behind the box, 2.4 m further from the road, on the strip (review-v16g:
-            gp, gf, _, gh = beside(gs, box_off(at(gs)[3]) + right * 2.4)   # beside it they overlapped the box by 1.85 m)
+            gp, gf, _, gh = beside(gs, gar_off(at(gs)[3]))                 # beside it they overlapped the box by 1.85 m)
             a("GarPos=(%d,%.3f,%.3f,%.3f)" % (g, gp[0], at(gs)[0][1] - crossfall * gh, gp[2]))
             a("GarOri=(%d,0.000,%.3f,0.000)" % (g, yaw_of(gf[0], gf[2])))
     a("")
@@ -543,6 +558,10 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
     if quiet:
         return target
     print(f"{n} lap waypoints, {m} pit lane waypoints, {teams} pit boxes, {cars} grid spots")
+    print(f"pit layout {'boxes_at_wall' if at_wall else 'lane_at_wall'}, metres from the road edge: boxes {box_m:.2f}, "
+          f"lane centre {lane_m:.2f} ({lane_w:.1f} wide), garages {gar_m:.2f}; boxes at stations "
+          f"{box_s[0]:.0f} to {box_s[-1]:.0f} every {TEAM_SPACING_M:.1f} m; lane waypoints {lane_s[0]:.0f} to {lane_s[-1]:.0f}; "
+          f"leaves the lap at waypoint {entry} ({stations[entry] % lap:.0f} m), rejoins at {exit_} ({stations[exit_] % lap:.0f} m)")
     mm, ss = divmod(lap_time, 60)
     print(f"racing line: up to {np.abs(off).max():.1f} m off the centre, at an edge limit for {100 * np.mean(np.abs(off) > wH - ai.get('edge_margin_m', 1.3) - 0.05):.0f} % of the lap")
     print(f"corners with caution from the pace notes: {flagged}")

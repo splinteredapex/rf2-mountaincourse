@@ -104,8 +104,17 @@ pits:
   garage_depth_m: 3.5
   team_spacing_m: 17.0             # one pit box per team along the pit strip; 17 so 11 boxes, their garages and the AUX spots end 9 m before xpitout (review-v16f)
   wall_gap_m: 2.1                  # road edge to the pit lane's near edge (the pit wall stands in this gap)
-  lane_width_m: 4.0                # driving lane; the boxes take the rest of the strip
-  box_from_lane_m: 2.7             # box row centre beyond the lane's far edge (8.8 m from the road edge, as v16h); garages 2.4 m behind
+  lane_width_m: 4.0                # the fast lane
+  # 12 Dec (Chris: "move the pit boxes against the pit wall now, as on the real course"). boxes_at_wall, from the road:
+  # pit wall, the stopping places against it beside the refuelling stands, the fast lane on the paddock side, then the
+  # garage spots (the game needs them; the TT has none). SEEN: photographs 2013-2023, 2023 onboard 1266.0-1268.0 s
+  # (docs/model-makeovers.md). ESTIMATED: every distance below. lane_at_wall (the layout up to v16r): the lane beside
+  # the wall, boxes box_from_lane_m beyond it, garages 2.4 m behind them.
+  layout: boxes_at_wall
+  box_from_wall_m: 1.8             # box row centre beyond wall_gap_m: 3.9 m from the road edge, a 2 m car 0.45 m clear of the stands
+  box_zone_m: 3.3                  # wall_gap_m to the fast lane's near edge: the lane runs 5.4 to 9.4 m from the road edge (centre 7.4)
+  garage_from_lane_m: 2.0          # garage row centre beyond the lane's far edge: 11.4 m from the road edge (strip 14 m)
+  box_from_lane_m: 2.7             # lane_at_wall only: box row centre beyond the lane's far edge (8.8 m from the road edge, as v16h)
   garages_per_team: 3
 
 session:
@@ -349,8 +358,9 @@ grandstand:
   # Refuelling stands on the ROAD side of the pit lane, against the pit wall (SEEN: film 2023; photographs 2013, 2020,
   # 2023): tall galvanised post with a hose arm, numbered head board, stepped frame with a handrail. ESTIMATED: the
   # count and pitch (3.4 m gives 56; no source gives the number), sizes, the run from -165 to +22 m. Drawn in
-  # "Furniture" (not solid): they stand 0.15 to 0.65 m inside the 4 m driving lane, whose centre is 2 m from the wall.
-  fuel_stands: {enabled: true, from_m: -165, to_m: 22, pitch_m: 3.4, numbers: true, depth_m: 0.5}
+  # "Furniture" (not solid): they stand against the wall beside the pit boxes (pits.layout boxes_at_wall), 0.45 m
+  # clear of a car on its box and 2.8 m clear of the fast lane.
+  fuel_stands: {enabled: true, from_m: -163.4, to_m: 22, pitch_m: 3.4, numbers: true, depth_m: 0.5}   # from -163.4 at 3.4 m: every fifth stand's post stands at a pit box (boxes at -160 + 17 k)
   # The brown flat-roofed hut and the chequered board on a pole where the pit wall ends (SEEN, film 2023 1268.4 s;
   # size estimated)
   exit_hut:    {enabled: true, length_m: 3.0, width_m: 1.7, height_m: 2.9}

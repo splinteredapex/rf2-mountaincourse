@@ -75,6 +75,21 @@ road edge counts as track and as escape room.
 Pit lane: `pits.speed_limit_kph` → `RacePitKPH`, `NormalPitKPH` (*unconfirmed key names*, from
 rFactor 1 files). Pit entry and exit are the `xpitin` / `xpitout` gates at the ends of the strip.
 
+Pit layout (`config/track.yaml` `pits`, read by `pipeline/aiw.py`), across the strip from the road edge:
+
+| Key | Value | Meaning |
+| --- | --- | --- |
+| `layout` | `boxes_at_wall` | From 12 Dec, as the real pit lane: wall, pit boxes beside the refuelling stands, fast lane, garage spots. `lane_at_wall` (or no key): the layout up to v16r, lane beside the wall and boxes beyond it |
+| `wall_gap_m` | 2.1 | Road edge to the pit side of the wall |
+| `box_from_wall_m` | 1.8 | Box row centre beyond `wall_gap_m` (3.9 m from the road edge) |
+| `box_zone_m` | 3.3 | `wall_gap_m` to the fast lane's near edge (lane 5.4 to 9.4 m, centre 7.4) |
+| `lane_width_m` | 4.0 | The fast lane |
+| `garage_from_lane_m` | 2.0 | Garage row centre beyond the lane's far edge (11.4 m; the strip is 14 m) |
+| `team_spacing_m` | 17.0 | One box per team along the wall; five stand pitches (`grandstand.fuel_stands.pitch_m` 3.4) |
+
+All estimated. `aiw.py` stops if a car on a box would reach into the lane or a garage car past the strip, and prints
+the layout it wrote. The strip itself (`config/course.yaml` `pit`) and the gates are not part of the layout.
+
 ## 5. Session and timing
 
 - `session.max_vehicles`, `race_laps`, `attrition`, `starting_lights`, `headlights_required`.
@@ -90,7 +105,7 @@ rFactor 1 files). Pit entry and exit are the `xpitin` / `xpitout` gates at the e
 | Item | Source |
 | --- | --- |
 | Pit lane on the driver's left, in front of the Grandstand | Map (Grandstand building, fence between road and pit lane) and film (wall in front of the grandstand, left) |
-| Pit strip extent, 310 m long and 9 m wide | Fitted between the road and the mapped walls behind the pit lane |
+| Pit strip extent, 310 m long and 14 m wide | Fitted between the road and the mapped walls behind the pit lane |
 | Pit wall, 150 m | Map: a fence in this position. Height estimated |
 | Grandstand and neighbouring buildings | Map footprints. Grandstand height (12 m) estimated |
 | Scoreboard opposite the Grandstand | Estimated: not on the map |
