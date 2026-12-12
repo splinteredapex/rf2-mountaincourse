@@ -86,7 +86,15 @@ G = 9.81
 def racing_line(E, N, lo, hi, ai):
     """Offset from the centre line (metres, + = driver's right) of the smoothest line that stays
     ai.edge_margin_m inside the road edges. Least squares on the second difference of the line's points,
-    which is its curvature; a small pull to the centre stops it wandering on straights."""
+    which is its curvature; a small pull to the centre stops it wandering on straights.
+
+    The second difference is curvature times the point spacing squared. Where the line runs on the inside of a
+    tight corner its points bunch (5 m on the centre, 3 m at Quarterbridge's apex), so a plain solve finds the
+    inside cheap and cuts in: up to v16s the line was tighter than the road's own centre at the slow corners
+    (Quarterbridge 10.7 m against 11.7 m; review road-shape-v16s 4.3). The cause was this, not the solver
+    stopping early (max_iter 60 and 5,000 give the same cost). So the solve is repeated ai.line_passes times,
+    each row weighted by (5 m / its spacing on the last line) ** ai.line_even_power: 2 makes each row the
+    curvature itself; 3 also favours a wide arc at the slowest corners, where lap time is lost."""
     from scipy.sparse import diags, vstack, identity
     from scipy.optimize import lsq_linear
     n = len(E)
@@ -95,13 +103,22 @@ def racing_line(E, N, lo, hi, ai):
     re_, rn = fn / h, -fe / h                                   # unit vector to the driver's right
     D2 = diags([np.ones(n - 1), -2 * np.ones(n), np.ones(n - 1), [1.0], [1.0]], [-1, 0, 1, n - 1, -(n - 1)],
                shape=(n, n), format="csr")
-    A = vstack([D2 @ diags(re_), D2 @ diags(rn), identity(n) * (0.02 * ai.get("line_smooth", 0.15))]).tocsr()
-    b = np.r_[-(D2 @ E), -(D2 @ N), np.zeros(n)]
-    sol = lsq_linear(A, b, bounds=(np.minimum(lo, -0.05), np.maximum(hi, 0.05)), lsmr_tol="auto", max_iter=60)
+    spacing = float(np.median(np.hypot(np.diff(E), np.diff(N))))
+    power, passes = float(ai.get("line_even_power", 3.0)), max(1, int(ai.get("line_passes", 3)))
+    wt = np.ones(n)
+    for _ in range(passes):
+        Wd = diags(wt)
+        A = vstack([Wd @ D2 @ diags(re_), Wd @ D2 @ diags(rn), identity(n) * (0.02 * ai.get("line_smooth", 0.15))]).tocsr()
+        b = np.r_[-(Wd @ D2 @ E), -(Wd @ D2 @ N), np.zeros(n)]
+        sol = lsq_linear(A, b, bounds=(np.minimum(lo, -0.05), np.maximum(hi, 0.05)), lsmr_tol="auto",
+                         max_iter=int(ai.get("line_max_iter", 200)))
+        lx, ly = E + re_ * sol.x, N + rn * sol.x
+        ds = np.hypot(np.roll(lx, -1) - lx, np.roll(ly, -1) - ly)
+        wt = (spacing / np.clip((ds + np.roll(ds, 1)) / 2, spacing * 0.2, spacing * 2.0)) ** power
     return sol.x, re_, rn
 
 
-def speed_profile(X, Y, Z, ai, brake_scale=None, corner_scale=None, careful=None):
+def speed_profile(X, Y, Z, ai, brake_scale=None, corner_scale=None, careful=None, flat=None):
     """Speed (m/s) at each point of a closed line: the corner limit from grip and radius, less grip over
     crests and more in dips, then what braking and acceleration allow either side of each corner."""
     n = len(X)
@@ -113,6 +130,8 @@ def speed_profile(X, Y, Z, ai, brake_scale=None, corner_scale=None, careful=None
     from scipy.ndimage import gaussian_filter1d
     zs = gaussian_filter1d(Z, 1.5, mode="wrap")
     kv = (np.roll(zs, -1) - 2 * zs + np.roll(zs, 1)) / ds_c ** 2   # + = dip, - = crest
+    if flat is not None:          # jumps the record car takes flat (ai.crest_flat_at): the crest neither caps the
+        kv = np.where(flat, np.maximum(kv, 0.0), kv)   # speed nor takes grip; the car flies straight for a moment
     mu, cc = ai.get("grip_g", 1.25), ai.get("crest_caution", 1.0)
     top = ai.get("top_speed_kph", 275) / 3.6
     den = kh - mu * cc * kv                                     # v^2 * kh <= mu * (g + v^2 * kv)
@@ -305,7 +324,10 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         careful = np.zeros(n, bool)
         for s_c, half_c in ai.get("crest_careful_at") or []:   # built stations, metres either side
             careful |= np.abs((stations - s_c + lap / 2) % lap - lap / 2) <= half_c
-        _MEMO["speed"] = speed_profile(lx, ly, lz, ai, brake_scale, corner_scale, careful)
+        flat = np.zeros(n, bool)
+        for s_c, half_c in ai.get("crest_flat_at") or []:
+            flat |= np.abs((stations - s_c + lap / 2) % lap - lap / 2) <= half_c
+        _MEMO["speed"] = speed_profile(lx, ly, lz, ai, brake_scale, corner_scale, careful, flat)
     speed, corner, seg = _MEMO["speed"]
     lap_time = float((seg / ((speed + np.roll(speed, -1)) / 2)).sum())
     with (out / "ai_line.csv").open("w", newline="") as f:

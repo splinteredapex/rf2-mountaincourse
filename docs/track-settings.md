@@ -51,7 +51,9 @@ from these; nothing else is needed.
 `pipeline/aiw.py` works the fastest path out from the road's shape:
 
 1. **Line**: the smoothest closed line that keeps the car's centre `ai.edge_margin_m` inside the road
-   edges (measured widths where the film gave them), and off the pit side beside the pit strip.
+   edges (measured widths where the film gave them), and off the pit side beside the pit strip. Solved `ai.line_passes`
+   times, each point weighted by (5 m / its spacing) ** `ai.line_even_power`, so the line no longer cuts inside the
+   road's own centre at slow corners (12 Dec; `docs/flow-check.md`).
 2. **Speed**: corner limit from `ai.grip_g` and radius; less over crests and more in dips (this is
    where the road events act, since they are in the heights); then braking (`ai.brake_g`) and
    acceleration (`ai.accel_g`, `ai.top_speed_kph`) either side of each corner; all times `ai.speed_scale`.
@@ -136,9 +138,11 @@ looks for on the pit lights; ours is a plain green lamp (`pitlight_lamp`).
 
 | What | Where it is set | Notes |
 | --- | --- | --- |
-| Jumps, crests and bumps | `data/pace_events.csv`, same columns as `data/road_events.csv` | A row here replaces the film row with the same `corner` name. Crosby crest is now a jump, the Union Mills bump is larger, Glen Duff has a crest, Waterworks is bumpy. Sizes are guesses |
+| Jumps, crests and bumps | `data/pace_events.csv`, same columns as `data/road_events.csv` | A row here replaces the film row with the same `corner` name. Crosby crest is now a jump, the Union Mills bump is larger, Glen Duff has a crest, Waterworks is bumpy. Sizes are guesses 
+| | two optional columns (12 Dec) | `full_height` 1: add the whole height even where the logged drives already show part of it (the drives smooth a short dip; Barregarrow bottom, Crosby). `size_at_kph`: size the event for the speed a film shows the place is taken at, not the build's estimate (Ballacrye, 258 kph) |
 | Off-camber corners | `camber.overrides` in `config/track.yaml` | Appledene, Black Dub, Sarah's Cottage. The road tilts down to the outside of the bend on top of the crown. The guides give no angle: 3 % (2 % at Sarah's) is a guess |
 | AI caution | `ai.caution` in `config/track.yaml` | Ten corners where the guides say to brake early or that catch drivers out: softer braking over the approach and a slower apex |
+| Jumps taken flat | `ai.crest_flat_at` in `config/track.yaml` | Built stations and half-lengths where the 2016 record car is flat over a jump (Ballacrye, Crosby): the crest neither caps the AI's speed nor takes its grip |
 
 Speeds in the notes are superbike figures, so none is used as a target. The whole AI profile is set
 against one car reference, the 19:15.9 production-car lap (117.5 mph): `ai.grip_g`, `ai.accel_g` and
