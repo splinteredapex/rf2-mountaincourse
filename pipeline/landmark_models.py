@@ -49,7 +49,8 @@ def rect(lay, look, c, a, b, z0, z1, out, P, off=0.03, kind=KIND):
         lay.textured(kind, look, c[0], c[1], pts, np.array([*out, 0.0]))
 
 
-def window(lay, c, mid, t, out, z0, w, h, P, frame="frame_white", bars=False, sill=True, kind=KIND, style="sash_white"):
+def window(lay, c, mid, t, out, z0, w, h, P, frame="frame_white", bars=False, sill=True, kind=KIND, style="sash_white",
+           sill_look="sill_stone"):
     """Window: a drawn window (bld_window atlas: frame, bars and glass in the texture) in a painted
     surround, with a stone sill. bars=True adds modelled glazing bars over plain glass instead."""
     fw = 0.09
@@ -62,7 +63,7 @@ def window(lay, c, mid, t, out, z0, w, h, P, frame="frame_white", bars=False, si
         rect(lay, frame, c, mid - t * w / 2, mid + t * w / 2, z0 + h * 0.5 - 0.03, z0 + h * 0.5 + 0.03, out, P, 0.045, kind)
     if sill:
         q = mid + out * 0.07
-        _abox(lay, kind, "sill_stone", q[0], q[1], z0 - 0.1, P, w + 0.3, 0.16, 0.1, math.atan2(t[1], t[0]))
+        _abox(lay, kind, sill_look, q[0], q[1], z0 - 0.1, P, w + 0.3, 0.16, 0.1, math.atan2(t[1], t[0]))
 
 
 def door(lay, c, mid, t, out, z0, P, look="door", frame="frame_white", w=1.0, h=2.1, fanlight=True, kind=KIND):
@@ -283,8 +284,28 @@ def inn(lm, it, poly, st, lay, surface, P):
                 if z0 + win_h + 0.3 > wall_top(g, q - out * 0.1):
                     continue
                 window(lay, c, q, t, out, z0, win_w, win_h if s_ == 0 else win_h * 0.9, P, frame_look,
-                       style=o.get("window_style", "sash_white"))
+                       style=o.get("window_style", "sash_white"), sill_look=o.get("sill_look", "sill_stone"))
                 n += 1
+                if s_ == 0 and is_front and o.get("window_guards"):
+                    # low iron railings standing in front of the ground-floor windows (Ballacraine: photographs 2019, 2023)
+                    gl, gh, go = o["window_guards"] if isinstance(o["window_guards"], str) else "trim_black", 1.0, 0.45
+                    g0, g1 = q - t * (win_w / 2 + 0.25) + out * go, q + t * (win_w / 2 + 0.25) + out * go
+                    for zz in (zg + gh - 0.05, zg + 0.12):
+                        for sd in (1, -1):
+                            rect(lay, gl, c, *((g0, g1) if sd > 0 else (g1, g0)), zz, zz + 0.05, out * sd, P, 0.0)
+                    for kk in range(int((win_w + 0.5) // 0.14) + 1):
+                        gq = g0 + t * min(kk * 0.14, win_w + 0.5)
+                        rect(lay, gl, c, gq - t * 0.012, gq + t * 0.012, zg, zg + gh + 0.08, out, P, 0.0)
+                        rect(lay, gl, c, gq + t * 0.012, gq - t * 0.012, zg, zg + gh + 0.08, -out, P, 0.0)
+                    for ge in (g0, g1):                              # returns to the wall
+                        rect(lay, gl, c, ge - out * go, ge, zg + gh - 0.05, zg + gh, t, P, 0.0)
+                        rect(lay, gl, c, ge, ge - out * go, zg + gh - 0.05, zg + gh, -t, P, 0.0)
+        pq = o.get("plaque")
+        if pq and not is_front and facing > 0.2:                     # a small dark plaque between the floors (Ballacraine)
+            q = a + t * float(ts[0]) if len(ts) else (a + b) / 2
+            zp = zg + float(pq.get("z", sh + 0.2))
+            rect(lay, pq.get("look", "plaque_bronze"), c, q - t * float(pq.get("w", 0.7)) / 2, q + t * float(pq.get("w", 0.7)) / 2,
+                 zp, zp + float(pq.get("h", 0.45)), out, P, 0.04)
     # cornice and parapet (Ballacraine, Georgian town houses): a moulded band standing proud at the eaves and a
     # low parapet above it that hides a shallow roof
     cor = o.get("cornice")
@@ -295,8 +316,9 @@ def inn(lm, it, poly, st, lay, surface, P):
             m_ = (a_ + b_) / 2 + out_ * cp_ / 2
             _abox(lay, KIND, look_, m_[0], m_[1], g["eave"] - ch, P, ln_ + 2 * cp_, cp_, ch, math.atan2(t_[1], t_[0]))
             if par > 0:
-                rect(lay, look_, c, a_, b_, g["eave"], g["eave"] + par, out_, P, 0.0)
-                rect(lay, look_, c, b_, a_, g["eave"], g["eave"] + par, -out_, P, 0.0)
+                pl_ = cor.get("parapet_look", look_)                # Ballacraine: a dark grey fascia band above the cornice
+                rect(lay, pl_, c, a_, b_, g["eave"], g["eave"] + par, out_, P, 0.0)
+                rect(lay, pl_, c, b_, a_, g["eave"], g["eave"] + par, -out_, P, 0.0)
     # string courses / painted bands (Ginger Hall's black bands, Quarterbridge's blue and red)
     for bd in o.get("bands", []) or []:
         for a_, b_, ln_, out_, facing_, t_ in edges:
@@ -439,6 +461,16 @@ def inn(lm, it, poly, st, lay, surface, P):
             gable_roof(lay, st["roof"], c, q0 + out * 0.15, q0 - out * dep, wd / 2 + 0.15, zt, 0.65, P, ends_look=None)
             lay.look(KIND, st["wall"], c[0], c[1], [P(*(l0 + out * 0.01), zt), P(*(r0 + out * 0.01), zt), P(*(q0 + out * 0.01), zt + 0.65)],
                      np.array([*out, 0.0]), corners=False)
+    # tall stacks rising through the parapet at each end wall (Georgian block with a hidden roof: Ballacraine)
+    es = o.get("end_stacks")
+    if es:
+        a_, b_, ln_, out_, facing_, t_ = front
+        back = float(es.get("back_m", frame.W if abs(float(np.dot(t_, frame.u))) > 0.5 else frame.L))
+        cs = es.get("size", [0.7, 1.7])
+        for p_, s_ in ((a_, 1.0), (b_, -1.0)):
+            xy = p_ + t_ * s_ * (cs[0] / 2 + float(es.get("inset_m", 0.25))) - out_ * back
+            chimney(lay, c, xy, g["eave"] - 0.2, g["eave"] + float(es.get("h", 2.4)), P, math.atan2(t_[1], t_[0]),
+                    es.get("look", st.get("wall", "chimney_render")), int(es.get("pots", 4)), size=tuple(cs))
     # chimney stacks with pots at the ridge ends
     if int(o.get("chimneys", 2)) and g["shape"] in ("gabled", "hipped") and g["rise"] > 1.0:
         k_ = max(frame.L - frame.W, 0.0) if g["shape"] == "hipped" else frame.L
