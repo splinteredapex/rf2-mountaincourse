@@ -228,7 +228,10 @@ landmarks:
     estimated: heights; the brick dressings and round-arched windows are not modelled (it was dark Manx stone up to v16r)
 
   - name: Union Mills shop and post office (right)
-    building: Spar
+    station_ref: [4200, 4212]
+    side: R
+    within_m: 20
+    area_m2: [170, 182]
     style: {kind: shop, wall: render_white, roof: slate_grey, roof_shape: gabled, storeys: 2, chimneys: 2, sign_look: sign_red, shopfront: true}
     measured: footprint 176 m2, 9 m from the centre line (map); seen in the 2023 onboard (111.4-111.8 s) a white two-storey shop on the right with a red fascia, white stacks, a red telephone kiosk at its far end; seen in photographs of 31 Mar 2018 (Geograph 5736039, 5736042) cream-white roughcast, two storeys, five first-floor windows, slate roof, two rendered stacks, a red fascia over the door, a flat-roofed block to one side, red kiosk and pillar box
     estimated: heights; plain red fascia with strokes for lettering (no brand); the flat-roofed block is not split from the footprint
@@ -525,16 +528,37 @@ landmarks:
     estimated: castellated tower, stone
 
   # ---- Ballaugh, Sulby, Ginger Hall
+  # 12 Dec, from photographs and the 2023 onboard (564.6-566.4 s; docs/model-makeovers.md "Ballaugh Bridge"): the Raven
+  # stands on the RIGHT just after the bridge, its west gable with THE / RAVEN facing the riders as they land.
   - name: The Raven, Ballaugh
     building: The Raven
     model: inn
-    model_opts: {storeys: 2, benches: 6, bench_out_m: 2.5, chimneys: 2, chimney_size: [1.1, 2.0], chimney_h: 1.6, pots: 3,
-                 frame: frame_white, trim: trim_black, window_style: sash_white, chimney_look: chimney_render,
-                 wall_text: {text: "THE RAVEN", at: front, along: 0.5, z: 2.7, h: 0.55, ink: trim_black},
-                 gable_sign: {at: approach, look: sign_cream, full: true, rows: [" "]}}
-    style: {windows: false, door: false, chimneys: 0, kind: pub, wall: pebbledash_grey, roof: slate_grey, sign_look: trim_black, storeys: 2}
-    measured: footprint (map); photos (Chris's landmark photo set, 2026-12-08), light grey render, two storeys, THE RAVEN in black on the front, cream-painted gable with two big chimneys, hanging sign, outdoor seating (CAMRA, road-car film)
-    estimated: window count; formerly the Ballaugh Railway Hotel
+    model_opts: {storeys: 2, bays: 5, benches: 0, chimneys: 2, chimney_size: [1.0, 1.6], chimney_h: 1.5, pots: 3, porch: false, door_at: 0.7, door_look: trim_black,
+                 frame: frame_white, trim: render_cream, plinth: trim_black, window_style: sash_white, chimney_look: chimney_render, front_bearing_deg: 6, blank_bearing_deg: [276],
+                 cornice: {h: 0.3, proj: 0.12, parapet: 0.6, look: render_cream},
+                 wall_texts: [{text: "THE RAVEN", at: front, along: 0.82, z: 2.75, h: 0.4, ink: trim_black},
+                              {rows: ["THE", "RAVEN"], bearing_deg: 276, len_m: [9, 10], along: 0.5, z: 4.6, h: 0.6, ink: trim_black}]}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_cream, roof: slate_grey, roof_shape: gabled, pitch_deg: 22, storeys: 2}
+    measured: footprint 235 m2, north front 14.7 m at the right road edge, west gable 9.4 m towards the bridge (map); seen in the 2023 onboard (564.6-566.4 s) on the RIGHT after the bridge, a cream-buff gable with THE RAVEN in black letters facing the riders, two rendered stacks, spectators behind barriers at its foot, the name again on the wing beyond; seen in photographs of 6 Aug 2015 (Geograph 4615419), 27 Sep 2019 (6279988) and 19 Jan 2021 (CAMRA) buff roughcast with a black plinth unchanged 2015-2021, two storeys, five window bays on the front, a low slate roof behind a panelled parapet with ball finials, white two-over-two sashes, a flat-roofed porch with a black door, a rendered stack on each gable, THE RAVEN in black individual letters right of the porch and THE / RAVEN on the west gable, a hanging board at the north-west corner; formerly the Ballaugh Railway Hotel
+    estimated: heights; the porch and finials are not modelled; the brewery's name left of the porch is not drawn; the single-storey east wing is not split from the footprint (it was grey pebbledash with a painted cream gable)
+
+  - name: Ballaugh, small building at the Raven's east end (right)
+    station_ref: [27552, 27560]
+    side: R
+    within_m: 6
+    area_m2: [4, 14]
+    style: {kind: outbuilding, wall: render_cream, roof: slate_grey, roof_shape: gabled, pitch_deg: 25, height_m: 2.6, windows: false, door: false, chimneys: 0}
+    measured: footprint 8 m2 at the road edge (map)
+    estimated: height 2.6 m (the film rule drew it two storeys high, a tower 2 m wide)
+
+  - name: Ballaugh, three-storey villa opposite the Raven (left)
+    station_ref: [27520, 27532]
+    side: L
+    within_m: 26
+    area_m2: [40, 90]
+    style: {kind: detached, wall: pastel_green, roof: slate_grey, roof_shape: gabled, pitch_deg: 38, storeys: 3, chimneys: 2}
+    measured: footprints 46-82 m2, 12-21 m from the left road edge (map); seen in the 2023 onboard (564.6-565.2 s) a three-storey Victorian villa in pale green and cream with bay windows on the left opposite the pub, a long white two-storey terrace with porches after it; seen in a photograph of 27 Sep 2019 (Geograph 6286504) the same villa, green and cream, bay windows
+    estimated: that these three footprints are the villa; bays not modelled. The white terrace after it is not on the map and is not built here
 
   - name: Sulby Glen Hotel
     building: The Sulby Glen Hotel

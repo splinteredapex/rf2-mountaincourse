@@ -252,3 +252,14 @@ Cost, t_cr 6.50-8.50 km: 360,091 / 362 -> 360,161 / 362. New: `style.bellcote`, 
 | St Michael and All Angels (1835), left at the north end, 30-50 m back: brown-buff render, slate, cruciform, east turrets, west tower of three stages with battlements and four pinnacles, lych gate on the road edge | film 485.6-486.2 s (tower above the roofs); photo Geograph 4614699 (2015), 7551356 (16 May 2023), Commons (20 Feb 2024) | buff render, west tower 17 m with pinnacles (it was dark stone, tower at the far end); lych gate not modelled |
 
 Cost, t_km 22.70-23.50 km: 185,852 / 184 -> 185,997 / 185. New models: `chapel`, `castellated`.
+
+### 6 Ballaugh Bridge
+
+| Fact | Source | Modelled |
+| --- | --- | --- |
+| Hump bridge of about 1739, reprofiled 1953-54; white tubular railings on low white walls both sides | film 564.0-564.6 s; photo Geograph 4615413 (6 Aug 2015), 6286465 (27 Sep 2019); text Wikipedia "Ballaugh Bridge" | already so (railings on low walls); unchanged |
+| The Raven, RIGHT just after the bridge: buff-cream roughcast with a black plinth (unchanged 2015-2021), two storeys, five bays, low slate roof behind a panelled parapet with ball finials, white two-over-two sashes, flat porch with a black door, a rendered stack on each gable; THE RAVEN in black letters right of the porch and THE / RAVEN on the blank west gable that faces riders as they land | film 564.6-566.4 s; photo Geograph 4615419 (6 Aug 2015), 6279988 (27 Sep 2019), CAMRA (19 Jan 2021) | cream, black plinth, parapet, five bays, both names, west gable blank (it was grey pebbledash with a generic pub sign and no name). Porch, finials and the brewery name not modelled; heights est |
+| Tiny building at the Raven's east end on the road edge | map (8 m2) | 2.6 m high (it stood two storeys, a tower 2 m wide); height est |
+| Three-storey Victorian villa opposite, left: pale green and cream, bay windows; a long white two-storey terrace with porches after it | film 564.6-565.2 s; photo Geograph 6286504 (27 Sep 2019) | three storeys, pale green (which footprints: est); bays not modelled. The terrace is not on the map: for the house survey |
+
+Cost, t_ba 27.25-27.85 km: 220,859 / 197 -> 220,661 / 197.

@@ -410,7 +410,8 @@ def inn(lm, it, poly, st, lay, surface, P):
         if wt.get("at") == "front":
             faces = [front]
         if wt.get("bearing_deg") is not None:                       # the wall facing a compass bearing (longest such)
-            faces = sorted([e for e in facade_edges(g) if _bearing_hit(e[3], wt["bearing_deg"], 30.0)], key=lambda e: -e[2])[:1]
+            faces = sorted([e for e in facade_edges(g) if _bearing_hit(e[3], wt["bearing_deg"], 30.0)
+                            and (not wt.get("len_m") or wt["len_m"][0] <= e[2] <= wt["len_m"][1])], key=lambda e: -e[2])[:1]
         for a_, b_, ln_, out_, facing_, t_ in faces:
             mid_ = a_ + t_ * ln_ * float(wt.get("along", 0.5))
             for i_, r_ in enumerate(rows):
