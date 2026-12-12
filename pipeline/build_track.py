@@ -1141,7 +1141,9 @@ def build(section_name: str, config=None, profile_only=False):
         road_faces = grid_faces(rows, range(c_road0, c_road1), ncols)
         kind_ = road_mat[road_faces[:, 0] // ncols]             # stretches with their own grip settings or wear
         for m_ in sorted(set(kind_)):
-            obj.add(f"RaceSurface_{k + 1:03d}" + (f"_{m_}" if m_ else ""), m_ or "road_asphalt", V, UV_road, road_faces[kind_ == m_])
+            # rF2 instance names stop at 31 characters: the wear twins are named "<surface without tarmac_/road_>_wp"
+            nm_ = m_[:-len("_patched")].replace("tarmac_", "").replace("road_", "") + "_wp" if m_.endswith("_patched") else m_
+            obj.add(f"RaceSurface_{k + 1:03d}" + (f"_{nm_}" if m_ else ""), m_ or "road_asphalt", V, UV_road, road_faces[kind_ == m_])
         right = verge_faces(rows, range(max(ns - 1 - jc, 0), c_road0), range(0, max(ns - 1 - jc, 0)))
         left = verge_faces(rows, range(c_road1, min(c_road1 + 1 + jc, ncols - 1)), range(min(c_road1 + 1 + jc, ncols - 1), ncols - 1))
         if pit:
