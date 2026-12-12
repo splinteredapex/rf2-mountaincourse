@@ -737,6 +737,27 @@ def build(section_name: str, config=None, profile_only=False):
     room_r = 0.8 / np.maximum(maximum_filter1d(np.clip(-ks, 0, None), win), 1e-9) - half
     fit_l = np.clip(room_l / side[-1], 0.15, 1.0)
     fit_r = np.clip(room_r / side[-1], 0.15, 1.0)
+    # Two legs of the road close together (Ramsey Hairpin: the legs run 25-60 m apart for 150 m either side of
+    # the apex, where neither is tightly curved): the 32 m strip of one leg ran across the other, 2-3.5 m above
+    # the upper leg's tarmac at 39.38-39.45 km, drawn and solid (accuracy-s4, v16r). Each leg keeps half of the
+    # ground between the two road edges.
+    two = cKDTree(np.c_[pe, pn]).query_pairs(float(2 * half.max() + 2 * side[-1]), output_type="ndarray")
+    if len(two):
+        i_, j_ = two[:, 0], two[:, 1]
+        along = np.abs(st[i_] - st[j_])
+        if closed:
+            along = np.minimum(along % lap, lap - along % lap)
+        far_along = along > 2 * (half.max() + side[-1])
+        i_, j_ = i_[far_along], j_[far_along]
+        de_, dn_ = pe[j_] - pe[i_], pn[j_] - pn[i_]
+        room = np.clip((np.hypot(de_, dn_) - half[i_] - half[j_]) / 2 - 0.5, 0.0, None) / side[-1]
+        for a_, b_, sg_ in ((i_, j_, 1.0), (j_, i_, -1.0)):          # b_ lies on which side of a_
+            lat_ = (de_ * le[a_] + dn_ * ln[a_]) * sg_
+            leg_l, leg_r = np.ones(nst), np.ones(nst)
+            np.minimum.at(leg_l, a_[lat_ > 0], room[lat_ > 0])
+            np.minimum.at(leg_r, a_[lat_ < 0], room[lat_ < 0])
+            fit_l = np.minimum(fit_l, np.clip(leg_l, 0.03, 1.0))
+            fit_r = np.minimum(fit_r, np.clip(leg_r, 0.03, 1.0))
     fit_l = np.minimum(fit_l, gaussian_filter1d(fit_l, win / 4, mode="nearest"))
     fit_r = np.minimum(fit_r, gaussian_filter1d(fit_r, win / 4, mode="nearest"))
     h2 = half[:, None]
