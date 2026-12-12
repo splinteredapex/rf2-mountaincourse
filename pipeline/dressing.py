@@ -975,7 +975,13 @@ class Dressing:
         rows = [(q + 0.25 if q < 9 else q, *rest) for q, *rest in rows]
         points = []
         if self.film_on:
+            # set-backs a reviewer measured in the film where the race-day row says "at the road" (review-v16s 1.4:
+            # the Glen Helen blue barrier stood at the white line, the 2023 film has it 3-5 m back on a verge)
+            fixes = [(float(f_["from_m"]), float(f_["to_m"]), f_["side"], str(f_["setback"])) for f_ in c.get("setback_fixes") or []]
             for q, a, b, side_, value, layer, cls, hcl, sbk, notes, src in self.film.barrier_rows():
+                for f0, f1, fs, fsb in fixes:
+                    if fs in (side_, "B") and min(b, f1) - max(a, f0) > 0.5 * max(b - a, 1.0):
+                        sbk = fsb
                 n_ = notes.lower()
                 col_ = "air_fence_blue" if "blue" in n_ else "air_fence_white" if "white" in n_ and "red" not in n_ else "air_fence"
                 if value == "none":
@@ -1054,9 +1060,11 @@ class Dressing:
                     back = back_m.get(sbk, 0.9)
                     if sc.pav[k, col].mean() > 0.5 and back > 0.6:
                         back = max(back, sc.c["pavement_width_m"] + 0.1)        # behind the pavement, or at its kerb
-                    near = min([g[0] for j in k for g in self.edges_at(int(j), col, hard=True)[:1]] or [1e9])
-                    o_ = max(min(back + depth / 2, near - 0.08 - depth / 2), 0.15 + depth / 2)
-                    if pitwall[k].all() and near < 3.0:
+                    # in front of the permanent edge at each point, not of the nearest edge along the whole run (review-v16s
+                    # 1.4: the stone wall at the end of the Glen Helen run pulled 50 m of barrier off its verge to the line)
+                    near = np.array([(self.edges_at(int(j), col, hard=True)[:1] or [(1e9,)])[0][0] for j in k], float)
+                    o_ = np.maximum(np.minimum(back + depth / 2, near - 0.08 - depth / 2), 0.15 + depth / 2)
+                    if pitwall[k].all() and near.min() < 3.0:
                         o_ = near - 0.08 - depth / 2                                # on the pit wall, not out on the verge
                     o = sc.half[k] + o_
                     dd = np.c_[sc.pe[k] + sg * sc.le[k] * o, sc.pn[k] + sg * sc.ln[k] * o]

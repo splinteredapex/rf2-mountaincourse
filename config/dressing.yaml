@@ -95,6 +95,11 @@ race_day:
   survey_barriers:
     enabled: true
     # what the survey rows miss. kind: blocks | air | sheet | boards | panels; mat for air and sheet
+    # set-back of a typed race-day barrier row (data/raceday_survey.csv) where a frame shows it off the road; the row
+    # stays as surveyed, this wins where it covers over half the row
+    setback_fixes:
+      - {from_m: 14660, to_m: 14725, side: R, setback: "3-5",
+         why: "Glen Helen: the blue barrier stands on the grass verge 3-5 m off the edge line (2023 film 307.2 and 308.2 s; roadside_survey 14,630-14,692 R barrier_temp at 3-5); the race-day row said 0. SEEN"}
     extra:
       - {from_m: 12520, to_m: 12560, side: L, kind: air, mat: air_fence_white, setback: "0",
          why: "Ballaspur: white padding on the wall on the left, film 2023 f_0258 (12,549 m); length ESTIMATED"}

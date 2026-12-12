@@ -6324,3 +6324,4 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 60644,60775,L,edge,barrier_temp,mid,2,advertising hoardings and pit-lane wall near the start line,med,video_harrison,1047.7,1049.2
 60644,60775,R,edge,barrier_temp,low,2,red and white fencing and spectators on the right near the line,low,video_harrison,1047.7,1049.2
 60669,60669,R,furniture,road_sign,,1,red no-entry roundel,high,video_2023,1265.8,1265.8
+14630,14692,R,edge,hedge_bank,high,3-5,"hedge bank behind the blue race barrier, a grass verge between road and barrier",high,video_2023,306.9,308.4
