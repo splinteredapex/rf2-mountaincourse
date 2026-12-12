@@ -45,6 +45,18 @@ film:
                               # (Chris, v16q: never at the road's edge), whatever the surveyed setback
   spot_when_film_empty: 1.0   # share of a published spot's crowd kept where the film shows nobody (0 = as the film; 1 = race day)
 
+# Closed to spectators (Chris, 12 Dec, after the Mountain renders: "There's no crowd on the mountain, maybe only on the
+# outside of Windy Corner. The only other people would be marshals at the marshal's posts"). Inside a zone: no
+# spectators, parked cars, campsites, tents, flags, bunting, stands or tape, whatever the films, published spots or
+# rules say; marshals (posts, film sightings, the every_m rule) and sheep stay. `keep` reopens a side for a stretch.
+# Stations are course (data) stations. Ends ESTIMATED: from past the Gooseneck crowd to Keppel Gate; Windy Corner
+# (right-hander, 52,210 m) keeps its outside, the left.
+closed:
+  enabled: true
+  zones:
+    - {from: 41250, to: 54300, note: "the Mountain, Gooseneck to Keppel Gate",
+       keep: [{from: 52050, to: 52400, side: L, note: "outside of Windy Corner"}]}
+
 people:
   side_card: false            # the second, side-on card of front-row figures: off (capture review v16q: seen from the
                               # front it shows as a white line down every figure, c006_010, c012_006, c016_018)

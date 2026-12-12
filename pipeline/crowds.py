@@ -806,6 +806,29 @@ class Life:
         self.film = getattr(dr, "film", None)
         self.film_on = bool(getattr(dr, "film_on", False)) and bool((self.c.get("film") or {}).get("enabled", True))
         self.fstat = {}
+        # closed to spectators (config `closed`; Chris 12 Dec: no crowd on the Mountain, only marshals): per index, side
+        self.closed = np.zeros((dr.n, 2), bool)
+        cz = self.c.get("closed") or {}
+        if cz.get("enabled", True):
+            ds = dr.data_station()
+            for z_ in cz.get("zones") or []:
+                inz = (ds >= float(z_["from"])) & (ds < float(z_["to"]))
+                self.closed[inz, :] = True
+                for k_ in z_.get("keep") or []:
+                    ink = (ds >= float(k_["from"])) & (ds < float(k_["to"]))
+                    for col in ((0, 1) if k_.get("side", "B") == "B" else (0,) if k_["side"] == "L" else (1,)):
+                        self.closed[ink, col] = False
+        self.shut_n = {}
+
+    def shut(self, x, y, what):
+        """True where the road is closed to spectators (config `closed`): the caller places nothing. Marshals pass."""
+        if not self.closed.any() or self.tag == "marshal":
+            return False
+        i, o, _ = self.d.surface.station_offset(np.array([x]), np.array([y]))
+        if self.closed[int(i[0]), 0 if o[0] > 0 else 1]:
+            self.shut_n[what] = self.shut_n.get(what, 0) + 1
+            return True
+        return False
 
     def mesh(self, kind, x, y):
         return self.d.lay.mesh(kind, MAT, x, y)
@@ -828,6 +851,8 @@ class Life:
         """One person card facing the road, turned towards oncoming cars so it never shows edge-on. Front-row
         and pavement people (Chris 11 Dec: front rows first) get a second card at right angles with their side
         view, so they keep a body as the car passes them."""
+        if self.shut(x, y, "people"):
+            return
         rr = self.rng
         turn = math.radians(self.c.get("people", {}).get("turn_to_traffic_deg", 35) + rr.uniform(-20, 20))
         # facing f; rotate towards -t (where the cars come from)
@@ -905,6 +930,9 @@ class Life:
         if not self.behind or not e.get("spot_fence", True):
             return
         run = np.asarray(run)
+        run = run[~self.closed[run, col]]                      # no tape where the road is closed to spectators
+        if not len(run):
+            return
         bare = np.array([d.behind_edge(int(j), col, 0.0) is None for j in run]) & ~d.block[run, col] & ~sc.pit_rows[run]
         side = 1.0 if col == 0 else -1.0
         every = max(1, int(round(2.0 / d.step)))
@@ -1117,7 +1145,7 @@ class Life:
         self.tag = "stand"
         for a in range(0, len(run) - seg, seg):
             j = int(run[a + seg // 2])
-            if sc.pit_rows[j] or d.block[j, col]:
+            if sc.pit_rows[j] or d.block[j, col] or self.closed[j, col]:
                 continue
             b0 = self.base(j, col)
             x0, y0, z0, t, f = self.pos(j, col, b0 + pk.get("setback_m", 2.0))
@@ -1180,6 +1208,8 @@ class Life:
         self.groups.append((kind, round(float(d.data_station()[run[0]]), 1), "L" if col == 0 else "R", placed, "rule", ""))
 
     def parked(self, x, y, z, t, f, name, kind="Parked", fwd=None):
+        if self.shut(x, y, "vehicles"):
+            return
         rr = self.rng
         if fwd is None:
             ang = rr.choice([0.0, math.pi / 2, -math.pi / 2, math.pi]) + rr.uniform(-0.15, 0.15)
@@ -1194,6 +1224,8 @@ class Life:
 
     def bikes(self, x, y, z, t, f, n):
         """Bikes side by side, nose to the fence: the drawn side card, leaning on the stand, with two 6-sided tyres."""
+        if self.shut(x, y, "bike_groups"):
+            return
         rr = self.rng
         ang = rr.uniform(0.9, 1.4)
         fwd = t * math.cos(ang) + f * math.sin(ang)
@@ -1219,6 +1251,8 @@ class Life:
 
     def tent(self, x, y, z, rr):
         """A dome tent (hooped dome, door panel) or a bell tent (canvas wall, cone roof, door)."""
+        if self.shut(x, y, "tents"):
+            return
         m = self.mesh("Crowds", x, y)
         P = self.d.P
         wu0, wv0, wu1, wv1 = rect_uv("white", pad=3)
@@ -1254,6 +1288,8 @@ class Life:
                     m.face([P(*v) for v in q], out, uv4, col)
 
     def flagpole(self, x, y, z, rr, which=None):
+        if self.shut(x, y, "flagpoles"):
+            return
         nm = which or rr.choice(["flag_manx"] * 5 + ["flag_union", "flag_ireland", "flag_chequered"])
         h = rr.uniform(3.5, 5.5)
         m = self.mesh("Crowds", x, y)
@@ -1315,6 +1351,9 @@ class Life:
         for a in range(0, len(run) - seg, seg):
             j0, j1 = int(run[a]), int(run[a + seg])
             if d.block[j0, col] or d.block[j1, col]:
+                continue
+            if self.closed[j0, col] or self.closed[j1, col]:
+                self.shut_n["bunting"] = self.shut_n.get("bunting", 0) + 1
                 continue
             x0, y0, z0, _, _ = self.pos(j0, col, self.base(j0, col) + 0.6)
             x1, y1, z1, _, _ = self.pos(j1, col, self.base(j1, col) + 0.6)
@@ -1632,6 +1671,8 @@ class Life:
             w.writerow(["what", "station_m", "side", "count", "source", "notes"])
             w.writerows(self.groups)
         chk = self.edge_check()
+        if self.closed.any():
+            print("closed to spectators (config closed): skipped " + ", ".join(f"{k_} {v}" for k_, v in sorted(self.shut_n.items())))
         with (out / "crowd_edge_check.csv").open("w", newline="") as f:
             w = csv.writer(f)
             w.writerow(["station_m", "side", "who", "beyond_road_edge_m", "what"])
@@ -1640,5 +1681,5 @@ class Life:
               "; ".join(f"{t_} {v['people']} / {v['in_front_of_edge']} / {v['no_edge_within_4m_of_road']} ({v['share_pct']} %)"
                         for t_, v in chk.items()))
         return {"people": self.people, "spots": len(self.spot_rows), "no_room": self.dbg.get("no_room", 0),
-                "edge_check": chk, **{k_: v for k_, v in self.dbg.items() if k_ != "no_room"},
+                "edge_check": chk, "closed_skipped": dict(self.shut_n), **{k_: v for k_, v in self.dbg.items() if k_ != "no_room"},
                 **{g: sum(r[3] for r in self.groups if r[0] == g) for g in ("house_car", "sheep", "car_park", "campsite")}}
