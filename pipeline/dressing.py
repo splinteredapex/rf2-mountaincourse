@@ -71,6 +71,17 @@ class Dressing:
         self.junc = junc if junc is not None else sc.mouth      # only the mouths of roads that really leave the course
         self.drives = []            # (index, side col, boundary depth) of every driveway: cars park there (pipeline/crowds.py)
         self.marshal_spots = []     # (x, y, z, t, f) of every race-day marshal post: marshals stand there
+        # race day as the films show it (data/raceday_survey.csv; pipeline/raceday.py): people, marshals, typed
+        # barriers and race furniture are placed from it first, the rules below only where no film covers
+        import os
+        import raceday
+        fc = (self.c.get("race_day") or {}).get("film") or {}
+        self.film = raceday.RaceDay(getattr(sc, "work", sc.root))
+        self.film_on = bool(fc.get("enabled", True)) and self.film.ok and os.environ.get("RACEDAY_FROM_FILM", "1") != "0"
+        self.f_cov, self.f_den, self.f_low = self.film.people_arrays(sc.st) if self.film_on else \
+            (np.zeros((n, 2), bool), np.zeros((n, 2), int), np.zeros((n, 2), int))
+        self.f_bar = self.film.barrier_cells() if self.film_on else {}
+        self.film_stats = {}
 
     # ------------------------------------------------------------------ helpers
     def data_station(self):
@@ -177,6 +188,44 @@ class Dressing:
                 return g[1], room, tall, g[3]
         return None
 
+    def film_barrier(self, i, col, classes=None, reach=0):
+        """What the films saw of race barriers at station i: None where no film covers the cells within `reach`
+        cells, else True if one of `classes` (any class when None) was seen there."""
+        if not self.film_on:
+            return None
+        c0, sd = int(self.sc.st[i] // 10), "LR"[col]
+        got = [self.f_bar.get((sd, c0 + k)) for k in range(-reach, reach + 1)]
+        if all(v is None for v in got):
+            return None
+        return any(v and (classes is None or v & set(classes)) for v in got if v is not None)
+
+    def film_spot(self, r, col, need=1.5, min_back=1.5, gap=0.6, bare_min=None):
+        """Where a thing the film saw stands: at the row's station (slid up to 8 m clear of buildings and road
+        mouths), at the surveyed setback, but behind any wall, hedge or barrier drawn nearer the road than that
+        (never in it or in front of it). Returns (index, x, y, z, t, f) or None. Station and side SEEN; the
+        offset is the survey's setback class, ESTIMATED within it."""
+        import raceday
+        sc = self.sc
+        s_ = (r["a"] + r["b"]) / 2
+        if not sc.st[0] - 5 <= s_ <= sc.st[-1] + 5:
+            return None
+        i = int(np.clip(np.searchsorted(sc.st, s_), 0, self.n - 1))
+        back = max(raceday.BACK_M.get(r.get("setback", ""), 2.0), min_back)
+        for di in (0, 4, -4, 8, -8):
+            j = int(np.clip(i + round(di / self.step), 0, self.n - 1))
+            if self.block[j, col] or sc.pit_rows[j]:
+                continue
+            beyond = back
+            if bare_min is not None and not self.edges_at(j, col, hard=True):
+                beyond = max(back, bare_min)                 # nothing drawn here: well off the road (Chris, v16q)
+            for g in self.edges_at(j, col, hard=True):
+                if g[0] - gap - need / 2 < beyond < g[1] + gap:          # inside or hard up against an edge: behind it
+                    beyond = g[1] + gap + need / 2
+            x, y, z, t, f = self.at(j, col, beyond)
+            if self.clear_of_buildings(x, y, need / 2):
+                return j, x, y, z, t, f
+        return None
+
     def clear_of_buildings(self, x, y, r):
         """Free spot: no mapped building within r and not on a side road."""
         if hasattr(self.sc, "on_side_road") and bool(np.atleast_1d(self.sc.on_side_road(np.array([x]), np.array([y])))[0]):
@@ -250,9 +299,10 @@ class Dressing:
             if ok:
                 self._pole(x, y, z, t, f, c["height_m"])
                 self.log("telegraph_pole", i, col, "rule")
-                if beyond <= c.get("race_wrap_within_m", 4.0) and sc.c["race_day"]:
+                seen_pad = self.film_barrier(i, col, ("padding", "bales"), reach=2)
+                if beyond <= c.get("race_wrap_within_m", 4.0) and sc.c["race_day"] and seen_pad is not False:
                     sf.bale_wrap(self.lay, x, y, z, t, f, self.P)
-                    self.log("bale_wrap", i, col, "rule")
+                    self.log("bale_wrap", i, col, "rule" if seen_pad is None else "seen (film: padding within 25 m)")
                 top = (np.array([x, y]), z + c["height_m"] - 0.45)
                 if prev is not None and prev[2] == col and np.linalg.norm(top[0] - prev[0]) < sp * 1.8:
                     sf.wires(self.lay, prev[0], top[0], prev[1], top[1], self.P, sag=c["sag_m"], n_wires=c["wires"])
@@ -319,8 +369,10 @@ class Dressing:
                 style = _range_value(c.get("styles"), ds[i], "style", "column")
                 sf.lamp_style(self.lay, x, y, z, t, f, self.P, style)
                 self.log("street_lamp", i, col, "rule", style)
-                if beyond <= c.get("race_wrap_within_m", 3.0) and sc.c["race_day"] and not sc.pav[i, col]:
+                seen_pad = self.film_barrier(i, col, ("padding", "bales"), reach=2)
+                if sc.c["race_day"] and (seen_pad or (seen_pad is None and beyond <= c.get("race_wrap_within_m", 3.0) and not sc.pav[i, col])):
                     sf.bale_wrap(self.lay, x, y, z, t, f, self.P)
+                    self.log("bale_wrap", i, col, "rule" if seen_pad is None else "seen (film: padding within 25 m)")
             at += c["town_spacing_m"] if town else c["village_spacing_m"]
 
     # ------------------------------------------------------------------ front garden boundaries
@@ -616,6 +668,9 @@ class Dressing:
                 i, col = outside(name)
                 if i is None or sc.pit_rows[i]:
                     continue
+                if self.film_on and self.f_cov[i, col]:       # the film covers this corner: its marshal rows stand
+                    self.film_stats["rule_marshal_posts_dropped"] = self.film_stats.get("rule_marshal_posts_dropped", 0) + 1
+                    continue
                 for di in (0, 8, -8, 16, -16):
                     j = int(np.clip(i + round(di / self.step), 0, self.n - 1))
                     if self.block[j, col]:
@@ -689,6 +744,9 @@ class Dressing:
             i, col = outside(name)
             if i is None:
                 continue
+            if self.film_on and self.f_cov[i, col]:           # towers stand where the films show them (film_furniture)
+                self.film_stats["rule_tv_towers_dropped"] = self.film_stats.get("rule_tv_towers_dropped", 0) + 1
+                continue
             for di in (0, 15, -15, 30, -30, 45):
                 j = int(np.clip(i + round(di / self.step), 0, self.n - 1))
                 x, y, z, t, f = self.at(j, col, self.boundary(j, col) + c.get("tv_tower_setback_m", 9))
@@ -706,6 +764,9 @@ class Dressing:
             run = np.arange(max(0, i - half), min(self.n, i + half))
             run = run[~self.block[run, col] & ~sc.pit_rows[run]]
             if len(run) < 5:
+                continue
+            if self.film_on and self.f_cov[run, col].mean() > 0.5:    # a rule's bank, barriers and gazebos: the film decides
+                self.film_stats["rule_enclosures_dropped"] = self.film_stats.get("rule_enclosures_dropped", 0) + 1
                 continue
             side = 1.0 if col == 0 else -1.0
             every = max(1, int(round(2.0 / self.step)))
@@ -739,7 +800,89 @@ class Dressing:
                 spec = spec or {}
                 sd = spec.get("side")                        # L, R or B (both) as the film; default the outside
                 for col in ((0, 1) if sd == "B" else (0,) if sd == "L" else (1,) if sd == "R" else (col0,)):
+                    # the typed survey rows draw this corner's boards where they saw them (no second run on top)
+                    if self.film_barrier(i, col, ("boards", "air", "blocks", "panels", "fence"), reach=2):
+                        self.film_stats["corner_runs_left_to_film"] = self.film_stats.get("corner_runs_left_to_film", 0) + 1
+                        continue
                     self._board_run(sc, sb, spec, name, i, col, named)
+        if self.film_on:
+            self.film_furniture()
+            print("race day from the films: " + ", ".join(f"{k_} {v}" for k_, v in sorted(self.film_stats.items())))
+
+    # ------------------------------------------------------------------ marshal posts, huts, towers, tents (films)
+    def film_furniture(self):
+        """Marshal posts and huts, TV towers and scaffold platforms, tents and portable toilets where the films
+        show them (data/raceday_survey.csv, med or high confidence; a sighting in both films within 40 m is one
+        thing). Kind, side and station SEEN; models and exact offsets ESTIMATED. Each stands at the surveyed
+        setback, behind any edge drawn nearer the road. A post or hut already placed from the older film log
+        (data/roadside_reference.csv) within 60 m on that side is not placed twice."""
+        import re
+        import raceday
+        sc, fs = self.sc, self.film_stats
+        old = [(m_, c2) for k2, m_, c2 in getattr(sc, "_log_points", []) if k2 in ("marshal_hut", "marshal_post")]
+        done = []
+
+        def count(k):
+            fs[k] = fs.get(k, 0) + 1
+
+        for r in self.film.unique("marshal", ("post", "hut")):
+            if not sc.st[0] - 5 <= (r["a"] + r["b"]) / 2 <= sc.st[-1] + 5:
+                continue
+            for col in ((0, 1) if r["side"] == "B" else (0,) if r["side"] == "L" else (1,)):
+                m_ = (r["a"] + r["b"]) / 2
+                if any(c2 == col and abs(m_ - s2) < 60.0 for s2, c2 in old + done):
+                    count("marshal_points_already_there")
+                    continue
+                got = self.film_spot(r, col, need=2.4 if r["value"] == "hut" else 1.6, min_back=2.0, bare_min=4.0)
+                if got is None:
+                    count("no_room")
+                    continue
+                j, x, y, z, t, f = got
+                n_ = r["notes"].lower()
+                if r["value"] == "hut":
+                    if re.search(r"gazebo|canopy|tent", n_):
+                        sf.gazebo(self.lay, x, y, z, t, f, self.P, look="sign_blue" if "blue" in n_ else "steel_white", kind="RaceDay")
+                    else:
+                        hk = sf.hut_kind(n_, True)
+                        sf.marshal_hut(self.lay, x, y, z, t, f, self.P, kind_of=hk, race=hk in ("hut", "caravan"))
+                else:
+                    sf.marshal_post_board(self.lay, x, y, z, t, f, self.P)
+                self.marshal_spots.append((x, y, z, t, f))
+                done.append((m_, col))
+                self.log("marshal_" + r["value"], j, col, r["src"], r["notes"][:80])
+                count("marshal_" + r["value"])
+        builder = re.compile(r"build|house|roof|renovat|construction|site hoarding|chimney", re.I)
+        for r in self.film.unique("furniture", ("tv_tower", "camera_platform", "scaffold", "tent", "portaloo")):
+            if not sc.st[0] - 5 <= (r["a"] + r["b"]) / 2 <= sc.st[-1] + 5:
+                continue
+            if r["value"] == "scaffold" and builder.search(r["notes"]):
+                count("builders_scaffold_skipped")
+                continue
+            for col in ((0, 1) if r["side"] == "B" else (0,) if r["side"] == "L" else (1,)):
+                v = r["value"]
+                got = self.film_spot(r, col, need={"tent": 3.2, "portaloo": 1.4}.get(v, 2.6), min_back=2.5 if v != "portaloo" else 2.0, bare_min=4.0)
+                if got is None:
+                    count("no_room")
+                    continue
+                j, x, y, z, t, f = got
+                n_ = r["notes"].lower()
+                if v == "tent":
+                    look = "sign_blue" if "blue" in n_ else "sign_red" if "red" in n_ else "metal_green" if "green" in n_ else "steel_white"
+                    sf.gazebo(self.lay, x, y, z, t, f, self.P, look=look)
+                    if re.search(r"marquee|large|long|row of|several|two|2 ", n_):       # a marquee or a row: a second bay
+                        x2, y2 = x + t[0] * 3.1, y + t[1] * 3.1
+                        if self.clear_of_buildings(x2, y2, 1.6):
+                            sf.gazebo(self.lay, x2, y2, float(self.surface(x2, y2)[0]), t, f, self.P, look=look)
+                elif v == "portaloo":
+                    n_p = int(np.clip(raceday.head_count(r["notes"], 1), 1, 6))
+                    for k in range(n_p):
+                        x2, y2 = x + t[0] * 1.25 * k, y + t[1] * 1.25 * k
+                        sf.portaloo(self.lay, x2, y2, float(self.surface(x2, y2)[0]), t, f, self.P,
+                                    look="metal_green" if "green" in n_ else "sign_blue")
+                else:
+                    sf.tv_tower(self.lay, x, y, z, t, f, self.P, h=6.0 if v == "tv_tower" else 3.2)
+                self.log("film_" + v, j, col, r["src"], r["notes"][:80])
+                count(v)
 
     # ------------------------------------------------------------------ race barriers from the film survey
     @staticmethod
@@ -796,20 +939,56 @@ class Dressing:
         for e in c.get("extra") or []:
             rows.append((9, float(e["from_m"]), float(e["to_m"]), e["side"], e["kind"], e.get("mat"), e.get("height", "mid"),
                          str(e.get("setback", "1")), e.get("why", ""), "seen (config extra): " + e.get("why", "")))
+        # the typed race-day survey (data/raceday_survey.csv): the kind is the surveyor's, not read from notes. Its
+        # rows rank just above the older rows of the same film and confidence (+0.5 against +0.25), and its `none`
+        # rows claim their cells against lower-ranked sightings (kind "none": nothing drawn). Two layers may share
+        # a cell: safety padding at the road, and what holds the crowd back.
+        rows = [(q + 0.25 if q < 9 else q, *rest) for q, *rest in rows]
+        points = []
+        if self.film_on:
+            for q, a, b, side_, value, layer, cls, hcl, sbk, notes, src in self.film.barrier_rows():
+                n_ = notes.lower()
+                col_ = "air_fence_blue" if "blue" in n_ else "air_fence_white" if "white" in n_ and "red" not in n_ else "air_fence"
+                if value == "none":
+                    rows.append((q, a, b, side_, "none", None, hcl, sbk, notes, src))
+                    continue
+                if value in ("padding", "tyre_stack") or (value == "straw_bales" and b - a < 6.0):
+                    points.append((value, a, b, side_, sbk, notes, src))        # single things, placed below
+                    continue
+                kind, mat = {"red_white_blocks": ("blocks", "barrier_red_white"), "air_fence": ("air", col_),
+                             "straw_bales": ("bales", "bale_black_wrap" if re.search(r"black|dark|wrap", n_) else "straw"),
+                             "sheeted_fence": ("fence", "fence_mesh" if re.search(r"bare|no sheet", n_) else "board_black" if "black" in n_ else
+                                               "air_fence_white" if "white" in n_ and "blue" not in n_ else "air_fence_blue"),
+                             "boards": ("boards", None), "banner": ("boards", None),
+                             "crowd_barrier_yellow": ("panels", "barrier_yellow"), "crowd_barrier_grey": ("panels", "barrier_yellow"),
+                             "tape": ("tape", None)}[value]
+                rows.append((q + 0.5, a, b, side_, kind, mat, hcl, sbk, notes, src))
         rows.sort(key=lambda t_: -t_[0])
+        layer_of = {"blocks": "safety", "air": "safety", "sheet": "safety", "bales": "safety"}
         st0 = sc.st
         cell = (st0 // 10).astype(int)
         taken = set()
         every = max(1, int(round(2.0 / self.step)))
-        dims = {"blocks": (1.05, 0.55), "air": (1.2, 0.7), "sheet": (1.2, 0.45), "boards": (1.0, 0.12), "panels": (1.1, 0.05)}
+        dims = {"blocks": (1.05, 0.55), "air": (1.2, 0.7), "sheet": (1.2, 0.45), "boards": (1.0, 0.12), "panels": (1.1, 0.05),
+                "bales": (0.9, 0.5), "fence": (1.8, 0.06), "tape": (1.0, 0.05)}
         stats = {}
         jm_ = sc.junctions() if hasattr(sc, "junctions") else self.block
         for q, a, b, side_, kind, mat, hcl, sbk, notes, src in rows:
             a, b = min(a, b), max(a, b)
             for sd in ("L", "R") if side_ == "B" else (side_,):
                 col, sg = (0, 1.0) if sd == "L" else (1, -1.0)
-                cells = [c10 for c10 in range(int(a // 10), int(np.ceil(max(b, a + 1) / 10))) if (sd, c10) not in taken]
-                taken.update((sd, c10) for c10 in cells)            # a row with no model still claims its cells
+                typed = self.film_on and q % 1 == 0.5                # a typed row: its own layer; older rows: any layer
+                lay_ = layer_of.get(kind, "crowd")
+                span = range(int(a // 10), int(np.ceil(max(b, a + 1) / 10)))
+                if kind == "none":
+                    taken.update((sd, c10, l_) for c10 in span for l_ in ("safety", "crowd"))
+                    continue
+                if typed:
+                    cells = [c10 for c10 in span if (sd, c10, lay_) not in taken]
+                    taken.update((sd, c10, lay_) for c10 in cells)
+                else:
+                    cells = [c10 for c10 in span if (sd, c10, "safety") not in taken and (sd, c10, "crowd") not in taken]
+                    taken.update((sd, c10, l_) for c10 in cells for l_ in ("safety", "crowd"))   # a row with no model still claims its cells
                 if kind is None or not cells:
                     continue
                 on = (st0 >= a) & (st0 <= b) & np.isin(cell, cells)
@@ -831,6 +1010,8 @@ class Dressing:
                 h, depth = dims[kind]
                 if kind == "boards":
                     h = {"low": 0.8, "mid": 1.0, "high": 1.4}.get(hcl, 1.0)
+                if kind == "fence":
+                    h = {"low": 1.45, "mid": 1.6, "high": 1.9}.get(hcl, 1.8)        # a sheeted mesh fence is never under 1.4 m
                 for run in _runs(on):
                     if len(run) * self.step < 3.0:
                         continue
@@ -851,6 +1032,9 @@ class Dressing:
                         d2 = dd[sub]
                         if kind == "panels":
                             sc._panels(self.lay, d2, "barrier_yellow", self.surface, self.P)
+                        elif kind == "tape":
+                            sf.tape_fence(self.lay, d2, self.surface(d2[:, 0], d2[:, 1]), self.P)
+                            sc.__dict__.setdefault("edge_log", []).append((d2, 1.0, 0.05, "tape", "RaceDay", 0.0))
                         elif kind == "boards":
                             n_ = max(2, int(round(12.0 / (self.step * every))) + 1)
                             for p0 in range(0, len(d2) - 1, n_ - 1):
@@ -860,7 +1044,28 @@ class Dressing:
                             sc._wall(self.lay, d2, h, depth, mat, self.surface, self.P, kind="RaceDay")
                         stats[kind] = stats.get(kind, 0) + int(len(sub) * every * self.step)
                         self.log("race_barrier_" + kind, int(k[sub[len(sub) // 2]]), col, src, notes[:80])
-        print("race barriers from the film survey (m): " + ", ".join(f"{k_} {v}" for k_, v in sorted(stats.items())))
+        # single things: wrapped bales at wall ends and poles, tyre stacks (padding on poles: see poles() and lamps())
+        for value, a, b, side_, sbk, notes, src in points:
+            if value == "padding":
+                continue
+            for sd in ("L", "R") if side_ == "B" else (side_,):
+                col = 0 if sd == "L" else 1
+                got = self.film_spot({"a": a, "b": b, "setback": sbk}, col, need=1.3, min_back=0.9, gap=0.1)
+                if got is None:
+                    continue
+                j, x, y, z, t, f = got
+                import raceday
+                n_ = int(np.clip(raceday.head_count(notes, 1), 1, 4))
+                for k in range(n_):
+                    x2, y2 = x + t[0] * 1.3 * (k - (n_ - 1) / 2), y + t[1] * 1.3 * (k - (n_ - 1) / 2)
+                    z2 = float(self.surface(x2, y2)[0])
+                    if value == "tyre_stack":
+                        sf.tyre_stack(self.lay, x2, y2, z2, self.P)
+                    else:
+                        sf.round_bale(self.lay, x2, y2, z2, t, self.P, look="bale_black_wrap")
+                stats[value] = stats.get(value, 0) + n_
+                self.log("race_" + value, j, col, src, notes[:80])
+        print("race barriers from the film survey (m; bales and tyre stacks: count): " + ", ".join(f"{k_} {v}" for k_, v in sorted(stats.items())))
         self.build_edges()
 
     def _board_run(self, sc, sb, spec, name, i, col, named):

@@ -9,8 +9,9 @@ from the generators' intent:
 
     people   every person card of the Crowds objects (a quad 0.85-1.02 m wide and 1.7-2.05 m high: spectators and
              marshals) within 25 m of the road edge
-    blocks   RaceDay vertices in barrier_red_white standing 0.45 m or more high in the cell (the tape is the same
-             material, a strip at 1 m: tape)
+    blocks   RaceDay vertices in the atlas material running 6 m or more along the cell and under 1.5 m high (the
+             red-and-white modules; pole wraps, huts and posts are points or taller), or barrier_red_white standing
+             0.45 m or more high (the tape is the same material, a strip at 1 m: tape)
     air      air_fence*, af_ad_* under 1.45 m high (padded modules and sheeted blocks);  fence: the same over 1.45 m,
              and fence_mesh
     bales    straw, bale_*          boards   ad_*, banner, board_*          panels   barrier_yellow
@@ -47,6 +48,8 @@ CLASSES = ("blocks", "air", "bales", "boards", "panels", "fence", "tape")
 def mat_class(mat):
     if mat == "barrier_red_white":
         return "rw"
+    if mat == "bld_wall":
+        return "atlas"
     if mat.startswith(("air_fence", "af_ad")):
         return "pad"
     if mat == "fence_mesh":
@@ -126,18 +129,28 @@ def main():
         ok = (np.abs(lat) - wid[j] / 2 < 14.0) & (np.abs(lat) - wid[j] / 2 > -0.5)
         key = [(s, int(c)) for c, s in zip((st[j] // 10).astype(int), np.where(lat > 0, "L", "R"))]
         up = b[:, 2] - zc[j]
-        zmin, zmax, low = {}, {}, {}
+        zmin, zmax, low, smin, smax = {}, {}, {}, {}, {}
+        along = st[j] + np.einsum("ij,ij->i", b[:, :2] - xy[j], t[j])
         for k in np.flatnonzero(ok):
             kk = (key[k], bc[k])
             zmin[kk] = min(zmin.get(kk, 1e9), up[k])              # heights over the road at that station: the grade cancels
             zmax[kk] = max(zmax.get(kk, -1e9), up[k])
             low[kk] = min(low.get(kk, 1e9), up[k])
+            smin[kk], smax[kk] = min(smin.get(kk, 1e9), along[k]), max(smax.get(kk, -1e9), along[k])
         for (cellkey, c), z0 in zmin.items():
             if c == "rw":
                 c = "tape" if zmax[(cellkey, c)] - z0 < 0.45 else "blocks"
+            elif c == "atlas":
+                # red-and-white modules are drawn in atlas looks, as are pole wraps, huts and posts: a run, not a point
+                if smax[(cellkey, c)] - smin[(cellkey, c)] < 6.0 or zmax[(cellkey, c)] - z0 > 1.5:
+                    continue
+                c = "blocks"
             elif c == "pad":
                 c = "fence" if zmax[(cellkey, c)] - z0 > 1.45 else "air"
             built_b[cellkey].add(c)
+        for v in built_b.values():                    # the posts and frames of a board run are atlas faces too
+            if "boards" in v:
+                v.discard("blocks")
 
     film = raceday.RaceDay(ROOT)
     pp = film.people()

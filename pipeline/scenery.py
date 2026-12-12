@@ -2508,6 +2508,11 @@ class Scenery:
         c = self.c
         n = len(self.st)
         placed = 0
+        film_bar = {}
+        import os
+        if c.get("gap_barriers_film_decides", True) and os.environ.get("RACEDAY_FROM_FILM", "1") != "0":
+            import raceday
+            film_bar = raceday.RaceDay(getattr(self, "work", self.root)).barrier_cells()
         for col, side in ((0, 1.0), (1, -1.0)):
             logged = np.zeros(n, bool)
             setback = np.full(n, float(c["barrier_setback_m"]))
@@ -2534,6 +2539,15 @@ class Scenery:
                 k = run[::every] if len(run) > 2 * every else run[[0, -1]]
                 if len(k) < 2:
                     continue
+                # the films first (12 Dec; data/raceday_survey.csv): where a film covers the opening and shows no
+                # crowd barrier within 10 m of it, none is drawn (the rule closed every drive and side road)
+                if film_bar:
+                    cs = {int(v) for v in self.st[run] // 10}
+                    sd_ = "LR"[col]
+                    if all((sd_, c_) in film_bar for c_ in cs) and \
+                            not any("panels" in film_bar.get((sd_, c_ + d_), ()) for c_ in cs for d_ in (-1, 0, 1)):
+                        self.stats["barrier_openings_film_shows_none"] = self.stats.get("barrier_openings_film_shows_none", 0) + 1
+                        continue
                 o = self.half[k] + float(np.median(setback[run]))
                 d = np.c_[self.pe[k] + side * self.le[k] * o, self.pn[k] + side * self.ln[k] * o]
                 got = self._panels(lay, d, "barrier_yellow", surface, P)
