@@ -132,6 +132,24 @@ road:
   islands:
     - {name: Jubilee Oak island, map_tree: Jubilee Oak Tree, side: R, radius_m: 3.5, apron_m: 1.5, kerb_h_m: 0.10,
        dome_m: 0.25, clear_m: 0.3, ramp_m: 12, min_width_m: 4.0}
+    # Governor's Bridge (0.20.0; Chris, 0.19.2: "the whole junction needs reviewing"). SEEN 2023 onboard 1241.0-1242.8 s
+    # (frames by film time, out/govbridge/film/hp): the course turns right round the nose of a kerbed island (black and
+    # white kerb, a grating at its foot) carrying a round whitewashed rubble pillar, about 1.6 m across and 1.3 m high;
+    # the Arai boards end at a stone block short of it. Not on the map (its bollard at 238,989 / 477,931 is the dip's
+    # traffic bollard, on the centre line). ESTIMATED: the point (5.4 m right of the 0.19.2 centre line at map 59,860,
+    # the island's kerb 0.3 m off the built edge), the island drawn round, not wedge-shaped, every size.
+    # enabled: false (here and on the landmark) = as 0.19.2.
+    - {name: Governor's Bridge pillar island, point: [238998.35, 477933.6], side: R, radius_m: 2.0, apron_m: 2.0,
+       kerb_h_m: 0.12, dome_m: 0.12, clear_m: 0.3, ramp_m: 10, min_width_m: 4.0, enabled: true,
+       clear_kinds: [RaceDay, Crowds], clear_margin_m: 1.0}   # no boards or people on it (the boards stop at a stone block)
+  # Road widened on one side, the other edge kept (pipeline/build_track.py road_widen). MAP stations. enabled: false = as
+  # 0.19.2.
+  widen:
+    # Governor's Bridge hairpin, outside (left). SEEN 2023 onboard 1239.5-1242.4 s and 2025 1026.0-1029.3 s: the course
+    # turns through the open mouth of the mini-roundabout junction (Bemahague Road, Governor's Road, Glencrutchery Road;
+    # the map's ring centred about 239,010 / 477,925), with 10-12 m of tarmac between the pillar island and the tyre-
+    # stacked roundabout island; 0.19.2 had a 6.2 m lane. ESTIMATED: 4.5 m extra, the ends.
+    - {name: "Governor's Bridge hairpin", from_m: 59840, to_m: 59868, side: L, add_m: 4.5, ramp_m: 12, enabled: true}
   # Kinks in the traced line (heading turns sharply over about 10 m inside a gentle bend), smoothed (Chris, 11 Dec):
   # [map station, sigma_m, half_m]. Found by the 5 m against 25 m radius check; Kerrowmoar is the clearest (31 m
   # radius inside a 71 m bend, where the 2016 car is flat at 109+ mph, docs/film-2016-higgins.md).
@@ -389,6 +407,13 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   edge_behind_barrier_fix: true   # the edge behind a barrier in dressing.yaml setback_fixes stands at the fix's set-back (36,721 R, 37,716 R)
   # Edges a reviewer read in a frame, over what the survey rows gave (pipeline/scenery.py _survey_edges; 0.20.0). Survey
   # stations. Delete an entry = the rows' edge again.
+  # Tree tunnels the films show closed over the road, planted closer and taller than the lap-wide canopy rule
+  # (pipeline/scenery.py _survey_trees; only where the survey has canopy_over_road rows). Survey stations.
+  survey_tree_tunnels:
+    - {from_m: 59895, to_m: 60070, every_m: [3.5, 6.0], height_m: [15.0, 21.0], species: [beech, sycamore, ash], enabled: true,
+       why: "Governor's Dip (0.20.0): SEEN 2023 onboard 1243.0-1251.6 s and 2025 1030.8-1037.8 s, a tunnel of mature trees,
+             sky only in patches, light at the far end (canopy_over_road rows, high). 0.19.2 drew the trees 5-9 m apart and
+             12-17 m tall: the renders show sky over the road. ESTIMATED: spacing, heights, species"}
   survey_edge_fixes:
     - {from_m: 59840, to_m: 59880, side: R, value: trees_no_boundary, enabled: true,
        why: "Governor's Bridge hairpin, inside: SEEN 2023 onboard 1240.3-1242.5 s (frames by true station 59,850-59,890) and

@@ -813,8 +813,13 @@ class Life:
         if cz.get("enabled", True):
             ds = dr.data_station()
             for z_ in cz.get("zones") or []:
+                if not z_.get("enabled", True):
+                    continue
                 inz = (ds >= float(z_["from"])) & (ds < float(z_["to"]))
-                self.closed[inz, :] = True
+                zs_ = z_.get("side", "B")                          # a zone may close one side only (0.20.0)
+                self.closed[inz, :] = True if zs_ == "B" else self.closed[inz, :]
+                if zs_ in ("L", "R"):
+                    self.closed[inz, 0 if zs_ == "L" else 1] = True
                 for k_ in z_.get("keep") or []:
                     ink = (ds >= float(k_["from"])) & (ds < float(k_["to"]))
                     for col in ((0, 1) if k_.get("side", "B") == "B" else (0,) if k_["side"] == "L" else (1,)):

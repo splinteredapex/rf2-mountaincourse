@@ -453,6 +453,9 @@ def ease_shift(pe, pn, le, ln, s_all, e_all, n_all, road, closed, s0, s1, revers
 def island_centre(isl, root: Path, pe, pn):
     """Map point (EPSG:27700) of a road island (road.islands): `map_tree` names a tree point of the map's land
     layer (the Jubilee Oak at Braddan Bridge), plus shift_e_m / shift_n_m. None if it is not near this section."""
+    if isl.get("point"):                    # a map point given directly (EPSG:27700), e.g. Governor's Bridge's pillar island
+        x, y = float(isl["point"][0]) + float(isl.get("shift_e_m", 0.0)), float(isl["point"][1]) + float(isl.get("shift_n_m", 0.0))
+        return (x, y) if float(np.min((pe - x) ** 2 + (pn - y) ** 2)) <= 30.0 ** 2 else None
     want = str(isl.get("map_tree", "")).lower()
     if not want:
         return None
@@ -471,6 +474,23 @@ def island_centre(isl, root: Path, pe, pn):
     return x, y
 
 
+def road_widen(road, s_map, width):
+    """Extra width on one side of the road (road.widen: [{from_m, to_m, side, add_m, ramp_m, enabled}], MAP stations):
+    full add_m between from_m and to_m, eased in and out over ramp_m. Returns the extra width per row and the centre's
+    sideways move (+ = to the left of travel) that keeps the other edge where it was."""
+    add, shift = np.zeros(len(s_map)), np.zeros(len(s_map))
+    for w_ in road.get("widen") or []:
+        if not w_.get("enabled", True):
+            continue
+        a, b, r = float(w_["from_m"]), float(w_["to_m"]), max(float(w_.get("ramp_m", 10.0)), 1e-3)
+        d = np.maximum(a - s_map, s_map - b)              # metres outside the stretch (<= 0 inside)
+        f = smoothstep(np.clip(1.0 - d / r, 0.0, 1.0)) * float(w_["add_m"])
+        f = np.where((s_map >= a - r) & (s_map <= b + r), f, 0.0)
+        add = np.maximum(add, f)
+        shift += (0.5 if str(w_.get("side", "L")).upper() == "L" else -0.5) * f
+    return add, shift
+
+
 def road_islands(road, root: Path, pe, pn, te, tn, width, st, report=None):
     """Kerbed road islands the course passes on one side (road.islands; Braddan Bridge, Chris 13 Dec: "Yes, reshape
     the road at Braddan"). The edge on the island's side is pulled in until it clears the island's kerb by clear_m,
@@ -485,6 +505,8 @@ def road_islands(road, root: Path, pe, pn, te, tn, width, st, report=None):
         return pull, shift
     le, ln = -tn, te
     for isl in isl_list:
+        if not isl.get("enabled", True):
+            continue
         c = island_centre(isl, root, pe, pn)
         if c is None:
             continue
@@ -1061,7 +1083,14 @@ def build(section_name: str, config=None, profile_only=False):
     islands_built = []
     pe0, pn0, width0 = pe, pn, width        # the road before: heights, speeds, shade and the map offsets keep to it
     isl_pull, isl_shift = road_islands(road, root, pe, pn, te, tn, width, st, islands_built)
-    if isl_pull.any():
+    # Road widened on one side (road.widen; Governor's Bridge hairpin, 0.20.0): the other edge stays, the centre moves
+    # half the extra width towards the widened side. MAP stations. Heights, speeds and shade keep to the line before.
+    wid_add, wid_shift = road_widen(road, s_map, width)
+    if wid_add.any():
+        width = width + wid_add
+        isl_shift = isl_shift + wid_shift
+        print(f"road widened: up to {wid_add.max():.1f} m over {int((wid_add > 0.01).sum())} rows")
+    if isl_pull.any() or wid_add.any():
         width = width - isl_pull
         pe, pn = pe + le * isl_shift, pn + ln * isl_shift
         for r_ in islands_built:
@@ -1782,6 +1811,17 @@ def build(section_name: str, config=None, profile_only=False):
         kc = {"margin_m": 0.3, "height_m": 4.2, **(cfg["scenery"].get("keep_road_clear") or {})}
         cleared = clear_carriageway(lay, surface, half, st, (e0, n0, z0), out, kc["margin_m"], kc["height_m"])
         print(f"carriageway kept clear: faces removed {cleared or 'none'} (build/{section_name}/carriageway_cleared.csv)")
+        # road islands kept clear of race-day kit (road.islands `clear_kinds`, e.g. [RaceDay, Crowds]; 0.20.0, Governor's
+        # Bridge: the corner boards ran over the pillar's island, where the 2023 film has them stop at a stone block)
+        from scenery import clear_islands
+        isl_clear = []
+        for isl_ in road.get("islands") or []:
+            if isl_.get("enabled", True) and isl_.get("clear_kinds"):
+                c_ = island_centre(isl_, root, pe, pn)
+                if c_ is not None:
+                    isl_clear.append((c_[0], c_[1], float(isl_["radius_m"]) + float(isl_.get("clear_margin_m", 0.5)), list(isl_["clear_kinds"])))
+        if isl_clear:
+            print(f"road islands kept clear: faces removed {clear_islands(lay, isl_clear, (e0, n0, z0))}")
         lod1 = lay.lod1_layer()
         if lod1.parts:      # the far level is kept off the road too (its own list, so LOD0's is not overwritten)
             (out / "lod1").mkdir(exist_ok=True)

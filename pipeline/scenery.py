@@ -5257,6 +5257,12 @@ class Scenery:
         btree = shapely.STRtree([g for _, g in self.buildings]) if self.buildings else None
         cell = (self.st // 10).astype(int)
         n_ = {"canopy_over_road": 0, "trees_close": 0}
+        # scenery.survey_tree_tunnels (0.20.0): stretches where the films show the crowns closed over the road, planted
+        # closer and taller than the lap-wide canopy rule (every_m, height_m, species), within the same canopy rows
+        tunnels = [t_ for t_ in (self.c.get("survey_tree_tunnels") or []) if t_.get("enabled", True)]
+
+        def tunnel_at(s_):
+            return next((t_ for t_ in tunnels if float(t_["from_m"]) <= s_ <= float(t_["to_m"])), None)
         for col, (side, sg) in enumerate((("L", 1.0), ("R", -1.0))):
             val = np.array([best.get((side, int(c)), (0, ""))[1] for c in cell], dtype=object)
             note = np.array([best.get((side, int(c)), (0, "", ""))[2] for c in cell], dtype=object)
@@ -5279,7 +5285,8 @@ class Scenery:
                         # kinds, size and spacing from the row's own words ("long tree tunnel", "scattered ash trees",
                         # "conifers"), else the stretch's mix (verdure.tree_mix; item 5, 12 Dec)
                         mix_t, size_t, gap_t = verdure.tree_mix(note[i], self.flavour(i)) if fv_ else ({}, 1.0, 1.0)
-                        at += rr.uniform(4.0, 6.0) if tight_ else \
+                        tun_ = tunnel_at(float(self.st[i])) if kind_ == "canopy_over_road" and not tight_ else None
+                        at += rr.uniform(4.0, 6.0) if tight_ else rr.uniform(*tun_["every_m"]) if tun_ else \
                             rr.uniform(*every_) * gap_t * (1.35 if fv_ and kind_ == "canopy_over_road" else 1.0)   # wider crowns, fewer stems
                         if btree is not None and len(btree.query(Point(x_, y_).buffer(0.5 if tight_ else 2.5), predicate="intersects")):
                             continue
@@ -5292,6 +5299,11 @@ class Scenery:
                         if tight_:
                             self._tree(lay, x_, y_, float(surface(np.array([x_]), np.array([y_]))[0]), P, h=rr.uniform(4.5, 6.0),
                                        species=str(rr.choice(["rowan", "hawthorn"])), full=True)
+                        elif tun_:
+                            self._tree(lay, x_, y_, float(surface(np.array([x_]), np.array([y_]))[0]), P,
+                                       h=rr.uniform(*tun_["height_m"]), species=str(rr.choice(tun_.get("species") or ["beech", "sycamore"])),
+                                       full=True, over=True)
+                            self.stats["survey_tree_tunnel_trees"] = self.stats.get("survey_tree_tunnel_trees", 0) + 1
                         elif fv_:
                             over_ = kind_ == "canopy_over_road"
                             sp_t = verdure.pick(rr, mix_t)
@@ -6022,6 +6034,29 @@ def clear_carriageway(lay: Layer, surface: Surface, half, st, origin, out: Path,
     by = {}
     for r in rows:
         by[r[0].split("_")[0]] = by.get(r[0].split("_")[0], 0) + r[2]
+    return by
+
+
+def clear_islands(lay: Layer, islands, origin):
+    """Leave out every face of the listed kinds with a corner inside a road island's circle (islands: [(e, n, radius_m,
+    kinds)]). Returns faces removed per kind."""
+    e0, n0, _ = origin
+    by = {}
+    for (name, mat), m in lay.parts.items():
+        kind = name.split("_")[0]
+        hits = [(x, y, r) for x, y, r, kinds in islands if kind in kinds]
+        if not hits or not m.f:
+            continue
+        v = np.asarray(m.v, float)
+        bad = np.zeros(len(v), bool)
+        for x, y, r in hits:
+            bad |= np.hypot(v[:, 0] + e0 - x, v[:, 1] + n0 - y) < r
+        if not bad.any():
+            continue
+        keep = [f for f in m.f if not bad[f].any()]
+        by[kind] = by.get(kind, 0) + len(m.f) - len(keep)
+        m.f = keep
+        m.tris = sum(len(f) - 2 for f in keep)
     return by
 
 
