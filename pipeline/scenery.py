@@ -1065,6 +1065,8 @@ class Scenery:
         lay.merge = dict(self.c.get("chunk_merge") or {})
         lay.grid = dict(self.c.get("chunk_grid") or {})
         BARE_STRAW[0] = bool(self.c.get("bare_straw", False))
+        import trees as _trees
+        _trees.GRASS_MAX_M[0] = self.c.get("grass_card_max_m")
         BALES_AS[0] = str(self.c.get("bales_as", "sheeted"))
         P = lambda e, n, z: np.array([e - e0, n - n0, z - z0])  # noqa: E731
         up = np.array([0, 0, 1.0])
@@ -4002,6 +4004,10 @@ class Scenery:
                 y_ = float(np.interp(at, s_all, d[:, 1]))
                 ztop = float(np.interp(at, s_all, hk))
                 sp_ = str(rr.choice(["hawthorn", "hawthorn", "ash", "elder"]))
+                if self._open_run_at(x_, y_):                 # scenery.open_runs: the films show no hedgerow trees here
+                    self.stats["hedge_emergents_open_runs"] = self.stats.get("hedge_emergents_open_runs", 0) + 1
+                    at += rr.uniform(lo_, hi_)
+                    continue
                 self._tree(lay, x_, y_, float(np.interp(at, s_all, z)), P, h=ztop + (rr.uniform(1.0, 3.5) if not getattr(self, "_hedge_tall", False) else rr.uniform(2.5, 5.5)),
                            rad=rr.uniform(1.4, 2.4), species=sp_, full=veg)
                 self.stats["hedge_emergents"] = self.stats.get("hedge_emergents", 0) + 1
@@ -4625,6 +4631,11 @@ class Scenery:
             inside[hit[0]] = True
             keep &= ~inside
         e, n, h, d_edge = e[keep], n[keep], h[keep], d_edge[keep]
+        if len(e):                                             # open runs the films show treeless (scenery.open_runs)
+            k_o, o_o, _ = surface.station_offset(e, n)
+            drop = self._open_run_mask(k_o, o_o)
+            self.stats["trees_dropped_open_runs"] = int(drop.sum())
+            e, n, h, d_edge = e[~drop], n[~drop], h[~drop], d_edge[~drop]
         if len(e) > c["max_trees"]:                    # keep the ones nearest the road
             order = np.argsort(d_edge)[:c["max_trees"]]
             # how far out the trees then reach: horizon.py starts its canopy shells there (v16r)
@@ -4691,6 +4702,43 @@ class Scenery:
                 self.lined[run, col] = True
                 runs += 1
         self.stats["hedges_from_canopy"] = runs
+
+    def _open_run_mask(self, k, o, what="trees"):
+        """True where a point (station row k, signed offset o, + left) stands inside one of scenery.open_runs: stretches
+        the films show as open fields with low banks, where the canopy-height data plants woodland (capture review
+        0.19.2, WP2: Creg-ny-Baa to Brandish). Each run: from_m, to_m (lap stations), side L, R or B, to_edge_m (how far
+        from the road edge nothing is planted), keep: [[from_m, to_m, side], ...] windows where the films do show trees
+        (left to the canopy data). Applies to the canopy-raster trees, the hedgerow emergents and the trees an edge row's
+        note asks for; the survey's own `trees` rows still plant theirs. enabled: false
+        on a run = as before."""
+        k = np.asarray(k, int)
+        o = np.asarray(o, float)
+        out = np.zeros(len(k), bool)
+        runs = [r for r in (self.c.get("open_runs") or []) if r.get("enabled", True) and what in r.get("drop", ["trees"])]
+        if not runs or not len(k):
+            return out
+        s = self.st[k]
+        side = np.where(o >= 0, "L", "R")
+        past = np.abs(o) - self.half[k]
+        for r in runs:
+            m = (s >= float(r["from_m"])) & (s <= float(r["to_m"])) & (past <= float(r.get("to_edge_m", 150.0)))
+            if r.get("side", "B") != "B":
+                m &= side == r["side"]
+            for a, b, sd in (r.get("keep") or []):
+                m &= ~((s >= float(a)) & (s <= float(b)) & ((side == sd) | (sd == "B")))
+            out |= m
+        return out
+
+    def _open_run_at(self, x, y):
+        """_open_run_mask for one point (east, north): the nearest centre-line row and the signed offset (+ left)."""
+        if not self.c.get("open_runs"):
+            return False
+        if getattr(self, "_or_tree", None) is None:
+            from scipy.spatial import cKDTree as _KD
+            self._or_tree = _KD(np.c_[self.pe, self.pn])
+        _, i = self._or_tree.query([x, y])
+        o = (x - self.pe[i]) * self.le[i] + (y - self.pn[i]) * self.ln[i]
+        return bool(self._open_run_mask(np.array([i]), np.array([o]))[0])
 
     def _film_tree_clear(self):
         """Per station and side (0 left, 1 right): how far from the road edge the films show no trees, from the
@@ -5123,7 +5171,9 @@ class Scenery:
                             at_t = rr_t.uniform(0, hi_t)
                             while at_t < sa[-1]:
                                 x_, y_ = float(np.interp(at_t, sa, dt[:, 0])), float(np.interp(at_t, sa, dt[:, 1]))
-                                if btree is None or not len(btree.query(Point(x_, y_).buffer(2.0), predicate="intersects")):
+                                if self._open_run_at(x_, y_):         # scenery.open_runs (the edge note's trees: not here)
+                                    self.stats["survey_edge_trees_open_runs"] = self.stats.get("survey_edge_trees_open_runs", 0) + 1
+                                elif btree is None or not len(btree.query(Point(x_, y_).buffer(2.0), predicate="intersects")):
                                     if fv_:
                                         sp_t = verdure.pick(rr_t, mix_t)
                                         small_ = sp_t in ("hawthorn", "elder", "holly", "rowan")

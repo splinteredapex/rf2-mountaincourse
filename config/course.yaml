@@ -441,6 +441,35 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
              boards, no wall over them; from 59,967 the 2023 row's ivy hedge about 1.2 m. 0.19.2 inferred a high stone wall
              (edge behind barrier from a neighbour: the 2025 row 59,931-59,977, low confidence, 'dark stone wall top-left')
              and drew it as a 2-3 m wall. ESTIMATED: hedge at mid height"}
+    - {from_m: 59250, to_m: 59480, side: R, value: hedge, height: mid, setback: "2", enabled: true,
+       why: "Bedstead to the Nook, right (capture review 0.19.2 worst 4-5): SEEN 2023 onboard 1225.8-1227.4 s and 2025
+             1013.3-1014.6 s, a clipped hedge about 1 m high behind a grass verge about 2 m wide, the long brick building
+             (data/building_fronts.csv b190d153) open to view over it. 0.19.2 drew the 2023 rows' 'hedge on low bank'
+             (mid) and 'tall ivy bank' (high, 59,426-59,569, which the 2025 film places past the building) as a 2-3 m
+             shell. ESTIMATED: height in the class (mid, about 1.15 m), the verge width"}
+    - {from_m: 1895, to_m: 1935, side: L, value: pavement_only, enabled: true,
+       why: "Quarterbridge cafe (capture review 0.19.2 worst 1): SEEN 2023 onboard 52.7-53.5 s, the cafe's white front across
+             an open paved forecourt, the red air fence at the kerb (race-day rows 1,921-1,988 L). 0.19.2 ran the 2023 row's
+             'grassy bank about 2 m with shrubs' (1,897-1,917) on in front of the cafe, which the frame places before it.
+             ESTIMATED: where the bank ends (+-10 m)"}
+  # Open runs (capture review 0.19.2 WP2, 13 Dec): stretches the films show as open fields with low banks, where the
+  # canopy-height raster plants woodland. No canopy tree within to_edge_m of the road edge over [from_m, to_m] on
+  # `side`, except in the keep windows [from_m, to_m, side], where the films do show trees (the survey's trees rows still
+  # plant the hedgerow hawthorns everywhere they are logged). Lap stations. enabled: false on a run = as 0.19.2.
+  open_runs:
+    - {from_m: 55440, to_m: 57340, side: B, to_edge_m: 150, enabled: true,
+       keep: [[55770, 55990, B], [56330, 56460, L]],
+       why: "Creg-ny-Baa to Brandish: SEEN 2023 onboard 1147.8-1172.8 s (frames by true station every 150-200 m) and 2025
+             946-972 s, open grass fields both sides behind low sod banks and gorse, the sea and the hills in view; trees
+             only as windswept hawthorns on the banks at 55,780-55,980 (both sides) and a few trees in the field on the
+             left at 56,380-56,450. 0.19.2 drew woodland and a canopy over the road (worst captures 3, 6-9, 12).
+             ESTIMATED: the 150 m reach and the window ends (+-20 m)"}
+  # Long-grass cards ("grass" look of veg_shrubs: hedge-foot, bank-face, bank-top and cut-slope clumps) at most this tall,
+  # width scaled with the height (pipeline/trees.py GRASS_MAX_M). The cell is a few broad blades filling the card, so the
+  # 0.5-1.0 m clumps drew blades a hand wide and a metre long (capture review 0.19.2 WP2, family F: 42 captures, worst
+  # at Creg to Brandish and 13-17 km). SEEN: the films' verge grass reads as fine, knee-high at most. ESTIMATED: 0.4 m.
+  # null = as 0.19.2.
+  grass_card_max_m: 0.4
   # heather and moor-grass clumps beside the Mountain road: bands [from m, to m beyond the road edge, m2 of ground per clump]
   # Mountain walls in their own tone (13 Dec, evaluation-20261213 item 8; scenery._moor_walls): stone_wall objects whose
   # median height is above above_m are drawn in wall_moor (config/materials.yaml). enabled: false = as v16w.
