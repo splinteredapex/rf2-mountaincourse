@@ -13,7 +13,7 @@
 surfaces:
   road:                       # main tarmac
     stock: road
-    materials: [road_asphalt, road_asphalt_patched, road_side, carpark, hardstanding]   # *_patched: the wear layer's village twins, same grip (Chris, 12 Dec: approved wear-layer proposal)
+    materials: [road_asphalt, road_asphalt_patched, road_side, road_mouth, carpark, hardstanding]   # *_patched: the wear layer's village twins, same grip (Chris, 12 Dec: approved wear-layer proposal)
   road_pit:                   # pit strip
     stock: road
     materials: [road_pitlane]
