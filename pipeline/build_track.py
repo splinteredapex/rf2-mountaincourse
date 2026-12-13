@@ -1178,6 +1178,7 @@ def build(section_name: str, config=None, profile_only=False):
     closure_mm = 0.0
     if closed:
         st, s_map, pe, pn, te, tn, le, ln = (a_[core] for a_ in (st, s_map, pe, pn, te, tn, le, ln))
+        pe0, pn0 = pe0[core], pn0[core]      # the line before the islands, trimmed the same (ease_shift needs its length)
         width, half, h2, zc, delta, delta_ground, heading, pit_shift, road_surface = (a_[core] for a_ in (width, half, h2, zc, delta, delta_ground, heading, pit_shift, road_surface))
         off2, E, N, Z, beyond, fit_l, fit_r, room_l, room_r = (a_[core] for a_ in (off2, E, N, Z, beyond, fit_l, fit_r, room_l, room_r))
         nst = len(st)
