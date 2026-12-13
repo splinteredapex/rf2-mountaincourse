@@ -185,6 +185,29 @@ p10/50/90 28/64/122 -> 31/65/118, mean colour equal); the Mountain verge at 52,0
 and the Union Mills hoarding change little in these renders at 2-5 m (the renderer shows the texels without mips, so
 the gain at the rig's density is under-shown). Grains keep their mean exactly (verge, stone 127.4 / 127.2 both).
 
+## 5b. Implemented: tier 2 (Chris approved 13 Dec, in this order; +656 MB measured, +32 MB more with signs)
+
+| Item (`texture_budget`) | What | MB |
+| --- | --- | --- |
+| `wall_variety` | `d_stone`/`n_stone` a 4 m tile of two dry-stone scans, [rock_wall_05 stacked_stone_wall / reverse], joined along stone edges by height (`textures._cc0_pair`; both scans brought to one mean and contrast first). 8192 keeps 2,048 texels/m. stacked_stone_wall: Poly Haven 4K, CC0, credited | +96 |
+| `signs` | the scenery build also draws `sign_atlas_x2.png` (4096 x 8192, 440 px/m faces), same packing and UVs (asserted face by face; `sign_faces.Faces(scale=2)`). Needs a **full build** (scenery): a textures-only rebuild on an older scenery prints "missing" and keeps x1 | +32 |
+| `crowd_atlas` | crowd atlas 8192, every cell drawn at 2x at 2x its place, UVs unchanged. Vehicles, tents, bikes, flags, sheep gain; the rendered people (256 x 512 a person, re-rendered 13 Dec by another stream) are only enlarged until they are rendered and packed at 512 x 1024, which the atlas then uses as is | +64 |
+| `far_land` | the 31 far-land tiles within 3 km 2048 -> 4096 (2 m -> 1 m a texel). `farland.tiles` reads the switch, so it is made in the **horizon step** of a full build (horizon UVs move under half a 2 m texel) | +496 |
+
+Lap textures, worktree, 0.19.2 geometry: **908.8 -> 1,564.8 MB** (signs not included: their x2 atlas needs the
+scenery step; +32 MB in a full build, so about **1.6 GB of 3 GB**). Generation 11.3 -> 18.0 min (that run shared the
+CPU with other builds); the 31 far-land tiles at 4096 take 7.5 min in the horizon step.
+
+Renders (`out/tex_budget/t1_<station>.png` / `after_<station>.png` = tier 1, `t2_<station>.png` = tier 2, crops
+`t2close_*.jpg`): Verandah 47,500 for the far land; Quarterbridge 1,880, Union Mills 4,150, Kirk Michael 23,450,
+Windy Corner 52,050 for walls and crowd. Seen in the stone grain itself: the two scans alternate every 2 m with
+irregular joins along stone edges; their characters differ (flat slate courses beside rounder stones), so a wall
+reads as built in stretches, not as one 2 m panel repeated. ESTIMATED: that this reads as one wall in the game. In the renders: the Verandah's Mountain wall
+(47,500 R, `wall_moor` on `d_stone`) shows mixed courses with more stone-to-joint contrast; the Union Mills strip
+(4,150 L) is not `stone_wall` and does not change. The far land does not show in these five views (the hills in
+them are the near terrain to 1.5 km), so the far-land item is unproven in renders: judge it from high ground
+(Mountain Mile, Bungalow, Creg) in the game. Signs are not in the renders (no scenery rebuild here).
+
 ## 6. Frame-rate risk
 
 - **Bandwidth**: with mips, the GPU samples the mip level matching the screen, so far surfaces cost the same as
