@@ -703,3 +703,22 @@ through one, and it does not shorten visibility along the road.
   `mist.draw` off. Also to judge: draw order against trees and the sky, and whether the cloud
   reflection term (colour-map alpha) tints it.
 
+
+## Governor's Bridge reworked (0.20.0)
+
+Chris, 0.19.2 lap (13 Dec): "Governors Bridge looks completely broken". Compared: the 2023 and 2025 onboards (frames by
+true station, `tools/film_survey.py frame`, 59,780-60,030), Chris's stills (`c031_005`-`c031_012`) and offline renders of a
+section build 59.3-60.5 km (`out/govbridge/`, not committed).
+
+- **Road heights** (`elevation.profile_shapes`, `pipeline/build_track.py profile_shapes`): the dip was about 2 m deep with
+  its bottom right after the hairpin, because most logged passes there were rides along Glencrutchery Road, the
+  embankment 5-35 m away. Now 4.5 m deep, the low point at the mapped bridge over the stream (map 59,913-59,925), about
+  11 % down and 6-9 % back up. MEASURED: the one ride that takes the dip (depth 4.2-4.8 m, ends level); SEEN: map bridge
+  and stream, films; ESTIMATED: the shape. Worst vertical load in the dip at the 0.19.2 AI's speeds 0.19 g.
+- **Edges** (`scenery.survey_edge_fixes`): the hedge bank no longer wraps round the inside of the hairpin (the films show
+  boards, a stone block, the white pillar, lawn and trees set back); behind the boards on the left of the dip an ivy
+  hedge instead of the 2-3 m stone wall inferred from a low-confidence 2025 row.
+- Not changed, still to do: the junction's open, wide tarmac at the hairpin (built 6.2 m, the films show the whole
+  junction mouth in use), the white pillar island, the closed tree canopy over the dip (the renders show sky and the
+  Summerhill View block where the films show a tunnel of trees), and the crowd on the hairpin's inside, where the 2025
+  row has nobody.

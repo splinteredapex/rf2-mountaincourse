@@ -53,6 +53,19 @@ elevation:
   # lists what each event became.
   event_g_scale: 1.0           # THE knob to tune by feel: 0.7 = every bump, crest and jump 30 % gentler, 1.3 = sharper
   event_max_stretch: 3.0       # an event too sharp for its speed is first lengthened, up to this many times; then lowered
+  # 0.20.0 (Chris, 0.19.2 lap: "Road bumpy in parts after Ginger Hall"). Each event above is sized for a speed from the
+  # plan shape of the centre line alone, which in a bend is far below what the car does on its racing line. Measured on
+  # the 0.19.2 build (heights x AI speed, build/lap/ai_line.csv): Ginger Hall to Ramsey's height profile is no rougher
+  # than the rest of the lap (vertical g RMS 0.12-0.26 a km, lap 0.08-0.42), nor are the logged heights there (0.11-0.18
+  # against 0.06-0.46); every peak over 0.5 g there is a named event, and three are sharper than they were sized:
+  # Schoolhouse dip sized at 109 km/h, driven at 162-177 (1.76 g where 0.7 was meant), Kerrowmoar jump sized at 191,
+  # driven at 196-206 (1.28 g for 1.15), Kerrowmoar brow 191 against 192-199. These are sized at the AI's speed
+  # instead (at_least: never below the build's own estimate). The events themselves (where, how high) are unchanged.
+  # ESTIMATED: the AI's speed stands for the driver's. Delete an entry, or enabled: false, = as 0.19.2.
+  event_speed_overrides:
+    - {corner: Schoolhouse dip, event: dip, kph: 167, at_least: true}
+    - {corner: Kerrowmoar, event: jump, kph: 203, at_least: true}
+    - {corner: Kerrowmoar brow, event: crest, kph: 199, at_least: true}
   event_smooth_m: 0.0          # extra smoothing of all events together (metres); 0 = none
   event_scale_short: 1.0       # scale of logged heights for features shorter than event_long_m
   event_scale_long: 1.0        # and for longer ones
@@ -62,6 +75,24 @@ elevation:
                                # Inside an event the ceiling is that event's own peak_g plus 10 %
   limit_smooth_m: 6.0          # how wide that smoothing is
   drive_ground_fade_m: 250     # sideways distance over which the ground takes the same correction as the road
+  # Stretches where the logged heights belong to another road (pipeline/build_track.py profile_shapes). MAP stations
+  # (data/course_centreline.csv). depth: metres relative to the straight line between the profile's own heights at
+  # from_m and to_m. enabled: false (or delete the entry) = the profile as in 0.19.2.
+  profile_shapes:
+    # Governor's Dip (0.20.0; Chris, 13 Dec: "Governors Bridge looks completely broken ... reprofiling"). 0.19.2 had the
+    # bottom right after the hairpin and only about 2 m deep, then a long gentle rise: the logged passes there (1-3,
+    # spread up to 2.5 m) are mostly rides along Glencrutchery Road (A2), which runs 5-35 m from the dip at the
+    # embankment's level and falls inside the fuse's 15 m match. MEASURED: the one ride that takes the dip
+    # (shared ride gpx_Isle_of_Man_Gravel_Unpaved_Cycling, lag 5.5 s as drives.ride_lag_s) reads 94.6-95.2 m at the hairpin,
+    # 90.4 m at the bottom (59,907-59,926 lag-corrected, 59,930-59,954 raw), 95.0-95.4 m back at 59,985-60,000:
+    # 4.2-4.8 m deep, ends about level, as the profile has them. SEEN on the map: the stream crosses under the road
+    # at the mapped "Governor's Bridge" (map 59,913-59,925), the low point. SEEN in the films (2023 onboard 1242.5-
+    # 1250 s, 2025 1029.8-1036.1 s, frames by true station): the road drops away beyond the white pillar at the
+    # hairpin, then climbs through the tunnel of trees to the light at Glencrutchery Road. ESTIMATED: the shape between
+    # (about 11 % down, 6-9 % up).
+    - {name: "Governor's Dip", enabled: true, from_m: 59850, to_m: 60000, smooth_m: 4,
+       depth: [[59850, 0.0], [59870, -0.4], [59885, -1.5], [59900, -3.3], [59912, -4.5], [59920, -4.8],
+               [59930, -4.5], [59945, -3.5], [59960, -2.1], [59975, -0.9], [59990, -0.2], [60000, 0.0]]}
 
 road:
   width_m: 7.0                 # fallback; placeholder until traced or measured
@@ -356,6 +387,19 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   map_offset_before_ease: true
   film_bank_before_mapped_wall: true   # a film bank at 0-2 m is drawn in front of a mapped wall 3-8 m back (Kate's, the Gooseneck)
   edge_behind_barrier_fix: true   # the edge behind a barrier in dressing.yaml setback_fixes stands at the fix's set-back (36,721 R, 37,716 R)
+  # Edges a reviewer read in a frame, over what the survey rows gave (pipeline/scenery.py _survey_edges; 0.20.0). Survey
+  # stations. Delete an entry = the rows' edge again.
+  survey_edge_fixes:
+    - {from_m: 59840, to_m: 59880, side: R, value: trees_no_boundary, enabled: true,
+       why: "Governor's Bridge hairpin, inside: SEEN 2023 onboard 1240.3-1242.5 s (frames by true station 59,850-59,890) and
+             2025 1027.3-1029.8 s: blue Arai boards along the kerb, a stone block, the round white pillar on the kerb
+             island, lawn and tall trees set back, open sky. 0.19.2 ran the 2023 row's 'dense green bank with ivy' (to
+             59,871) round the apex as a 3 m hedge bank. The boards come from the race-day rows"}
+    - {from_m: 59900, to_m: 59970, side: L, value: hedge, height: mid, setback: "1", enabled: true,
+       why: "Governor's Dip, left, behind the Arai boards: SEEN 2023 onboard 1243.3-1247.2 s, dense trees and ivy behind the
+             boards, no wall over them; from 59,967 the 2023 row's ivy hedge about 1.2 m. 0.19.2 inferred a high stone wall
+             (edge behind barrier from a neighbour: the 2025 row 59,931-59,977, low confidence, 'dark stone wall top-left')
+             and drew it as a 2-3 m wall. ESTIMATED: hedge at mid height"}
   # heather and moor-grass clumps beside the Mountain road: bands [from m, to m beyond the road edge, m2 of ground per clump]
   # Mountain walls in their own tone (13 Dec, evaluation-20261213 item 8; scenery._moor_walls): stone_wall objects whose
   # median height is above above_m are drawn in wall_moor (config/materials.yaml). enabled: false = as v16w.

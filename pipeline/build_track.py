@@ -155,6 +155,45 @@ def road_speed(pe, pn, step, ai):
     return np.interp(np.arange(len(pe)), np.arange(len(v)) * k, v, period=len(v) * k)
 
 
+def profile_shapes(zc, s_map, shapes, step=1.0):
+    """Replace the road profile over short stretches where the logged heights are known to be another road's
+    (config elevation.profile_shapes). Each shape: from_m, to_m (MAP stations, data/course_centreline.csv: the
+    reference trace has no station inside Governor's Dip), `depth`: [[map station, metres]] relative to the straight
+    line between the profile's own heights at from_m and to_m (0 at both ends, so the road meets the logged heights
+    there), smooth_m (default 4) to round the joins, enabled (default true). Returns the profile and the shapes used."""
+    if not shapes:
+        return zc, 0
+    zc = np.asarray(zc, float).copy()
+    used = 0
+    for sh in shapes:
+        if not sh.get("enabled", True):
+            continue
+        a, b = float(sh["from_m"]), float(sh["to_m"])
+        pts = np.array(sh["depth"], float)
+        idx = np.where((s_map >= a) & (s_map <= b))[0]
+        if len(idx) < 2:
+            continue
+        runs = np.split(idx, np.where(np.diff(idx) > 1)[0] + 1)   # a closed lap may hold the stretch twice (wrap)
+        sig = float(sh.get("smooth_m", 4.0)) / step
+        for run in runs:
+            if len(run) < 2:
+                continue
+            i0, i1 = int(run[0]), int(run[-1])
+            sa, sb = float(s_map[i0]), float(s_map[i1])
+            t = (s_map[run] - sa) / max(sb - sa, 1e-9)
+            zc[run] = zc[i0] + (zc[i1] - zc[i0]) * t + np.interp(s_map[run], pts[:, 0], pts[:, 1], left=0.0, right=0.0)
+            if sig > 0:                                  # round the joins (and the shape) without moving the ends' level
+                k = int(3 * sig) + 1
+                lo, hi = max(0, i0 - k), min(len(zc), i1 + k + 1)
+                ii = np.arange(lo, hi)
+                # full smoothing over the shape, eased to none k rows beyond its ends (no step where it stops)
+                w = np.clip(np.minimum(ii - (i0 - k), (i1 + k) - ii) / k, 0.0, 1.0)
+                w = 0.5 - 0.5 * np.cos(np.pi * w)
+                zc[lo:hi] += w * (gaussian_filter1d(zc[lo:hi], sig, mode="nearest") - zc[lo:hi])
+        used += 1
+    return zc, used
+
+
 def road_events(s_map, path: Path, ecfg: dict, to_new=None, speed=None, zc=None, step=1.0, report=None, allow=None):
     """Bumps, crests, compressions and jumps named by the films and guides (data/road_events.csv,
     data/pace_events.csv).
@@ -189,6 +228,8 @@ def road_events(s_map, path: Path, ecfg: dict, to_new=None, speed=None, zc=None,
         rows += [(k, r) for r in fresh]
     rows = dict(enumerate(r for _, r in rows))
     g_scale, max_stretch = float(ecfg.get("event_g_scale", 1.0)), float(ecfg.get("event_max_stretch", 3.0))
+    # elevation.event_speed_overrides: size these events for the speed the car really takes them (0.20.0)
+    speed_over = [o for o in (ecfg.get("event_speed_overrides") or []) if o.get("enabled", True)]
     long_m, check = float(ecfg.get("event_long_m", 20.0)), bool(ecfg.get("event_check_profile", True))
     for r in rows.values():
         a, b = float(r["station_from_m"]), float(r["station_to_m"])
@@ -222,6 +263,9 @@ def road_events(s_map, path: Path, ecfg: dict, to_new=None, speed=None, zc=None,
             v = float(speed[i_mid]) if speed is not None else 45.0
             if (r.get("size_at_kph") or "").strip():
                 v = float(r["size_at_kph"]) / 3.6
+            for o in speed_over:
+                if o.get("corner") == r.get("corner") and o.get("event", r["event"]) == r["event"]:
+                    v = max(v, float(o["kph"]) / 3.6) if o.get("at_least", True) else float(o["kph"]) / 3.6
             peak = float(r.get("peak_g") or EVENT_PEAK_G[r["event"]]) * g_scale
             short = min(ramp, 1 - ramp) * length            # the steeper side sets the sharpest curvature
             need = math.sqrt(amp * math.pi ** 2 * v * v / (2 * peak * G)) if amp > 0 else 0.0
@@ -1052,6 +1096,9 @@ def build(section_name: str, config=None, profile_only=False):
             delta, drive_cover = drive_delta(prof_path, st, zc, cfg["elevation"], s_all[-1] if reverse else None)
         zc = zc + delta
 
+    # Stretches whose logged heights belong to another road (elevation.profile_shapes; Governor's Dip, 0.20.0)
+    zc, n_profile_shapes = profile_shapes(zc, s_map, cfg["elevation"].get("profile_shapes"), step)
+
     # Bumps, crests, compressions and jumps from the films and guides, on top of whatever the profile is,
     # each no sharper than the car's speed there allows; then the whole profile is held under a ceiling.
     n_events = 0
@@ -1809,7 +1856,7 @@ def build(section_name: str, config=None, profile_only=False):
         "corridor_squeezed_m": int(((fit_l < 0.98) | (fit_r < 0.98)).sum() * road["station_step_m"]),
         "height_source": "logged drives" if drive_cover > 0 else "open 30 m data",
         "drive_coverage_pct": round(100 * drive_cover, 1),
-        "measured_widths_used": n_widths, "road_events_used": n_events,
+        "measured_widths_used": n_widths, "road_events_used": n_events, "profile_shapes_used": n_profile_shapes,
         "vertical_g": {"limit": float(ecfg.get("max_vertical_g", 1.0)), "worst_before_limit": round(float(np.abs(g_before[core]).max()), 2),
                        "sharpest_places": worst_g},
         "shaded_road_km": round(shaded_m / 1000.0, 2), "adverse_camber_m": round(camber_m), "wear_layer": stats_wear,

@@ -4893,6 +4893,20 @@ class Scenery:
                     best[(side, c10)] = (cur[0], cur[1], cur[2], sb_, *cur[4:])
                     n_back += 1
         self.stats["survey_edge_behind_film_barrier_cells"] = n_back
+        # scenery.survey_edge_fixes: a reviewer's reading of a frame replaces the edge the rows gave these cells (0.20.0,
+        # Governor's Bridge: the 2023 film's hedge bank ran on round the inside of the hairpin, and a low-confidence 2025
+        # wall was inferred behind the dip's race boards). value from SURVEY_EDGE (an open value draws nothing and keeps
+        # the fill rules off); stations as the survey's. Delete an entry = the rows' edge again.
+        n_fix = 0
+        for f_ in self.c.get("survey_edge_fixes") or []:
+            if not f_.get("enabled", True) or f_.get("value") not in SURVEY_EDGE:
+                continue
+            for side in ("L", "R") if f_["side"] == "B" else (f_["side"],):
+                for c10 in range(max(0, int(float(f_["from_m"]) // 10)), min(n10, int(np.ceil(float(f_["to_m"]) / 10)))):
+                    best[(side, c10)] = (6, f_["value"], f_.get("height", ""), str(f_.get("setback", "")), f_.get("top", ""), "", "")
+                    cell_note[(side, c10)] = f_.get("why", "")
+                    n_fix += 1
+        self.stats["survey_edge_fix_cells"] = n_fix
         step = float(np.median(np.diff(self.st)))
         every = max(1, int(round(2.0 / step)))
         cell = (st0 // 10).astype(int)
