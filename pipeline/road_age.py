@@ -5,10 +5,12 @@
                square valve / stop-tap covers; every 35-70 m through villages, rarely in the country
     gullies    kerb-side drain grates on both sides through villages (built-up: Scenery.pav_area),
                every 90-180 m on one side in the country
-    patches    saw-cut repairs in darker tarmac: wheel-track patches, long utility trenches near the
-               edge, trenches across a lane; older ones barely darker than the road
+    patches    saw-cut repairs in a little darker tarmac: wheel-track patches, long utility trenches near
+               the edge, trenches across a lane
     seal       bitumen over-banding round most patches, sealed longitudinal joints near the centre line,
                and short meandering crack seals
+               Patches and seals: none in villages, towns or on Glencrutchery Road (village_repairs: false;
+               Chris, 12 Dec, review-v16u: the 2023 film shows clean, even road in Kirk Michael and Ramsey)
     rubber     braking marks into every heavy braking zone: where the AI speed model (aiw.speed_profile,
                the same one that sizes the bumps) slows by at least `rubber_min_drop_kph`. The zone runs
                from where braking starts to the turn-in, so its length is the real braking distance for the
@@ -47,6 +49,10 @@ DEFAULTS = dict(
     # to the films (Chris, 12 Dec, approving docs/reviews/road-surface-v16s.md items 3-5); None = the old rules
     seal_zones_m=None, patches_per_km_rural_dated=None, cracks_per_km_dated=None, gullies_rural=True,
     no_covers_m=None, rubber_film_m=None, rubber_film_reach_m=[150, 60], fresh_joint_m=0.0,
+    # Chris, 12 Dec ("Approved, remove the village repair marks"; review-v16u finding 3): False = no rule-placed
+    # patches, trenches, crack or joint seals in built-up stretches (pav_area) or seal_zones_m; covers, gullies and
+    # the fresh-surfacing joints stay
+    village_repairs=True, no_repairs_m=None,
 )
 
 
@@ -117,6 +123,21 @@ class RoadAge(Paint):
         self.covers_off = np.zeros(self.n, bool)               # no covers or gullies off the kerbed road here
         for a_, b_, *_ in self.a.get("no_covers_m") or []:
             self.covers_off |= (st >= a_) & (st <= b_)
+        self.no_repairs = np.zeros(self.n, bool)               # no rule repairs here (village_repairs: false)
+        if not self.a.get("village_repairs", True):
+            self.no_repairs = self.village().any(axis=1).copy()
+            for a_, b_, *_ in (self.a.get("seal_zones_m") or []) + (self.a.get("no_repairs_m") or []):
+                self.no_repairs |= (st >= a_) & (st <= b_)
+        self.skipped = 0
+
+    def blocked(self, f0, f1):
+        """An item from row f0 to f1 touches a stretch with no rule repairs (counted in self.skipped). Asked after
+        every random draw for the item, so the items elsewhere keep their places."""
+        i0, i1 = int(np.clip(min(f0, f1), 0, self.n - 1)), int(np.clip(max(f0, f1), 0, self.n - 1))
+        if self.no_repairs[i0:i1 + 1].any():
+            self.skipped += 1
+            return True
+        return False
 
     def dated(self):
         """Per road row: the 2025 state from data/road_resurfaced.csv (road_age.resurfaced), and weights on
@@ -309,6 +330,8 @@ class RoadAge(Paint):
         sealed = rng.random() < a["seal_round_patch"]
         if ruled and not self.keep(fa, fb, self.w_patch):
             return 0
+        if self.blocked(fa, fb):
+            return 0
         self.strip(mat, fa, fb, o - w / 2, o + w / 2, L)
         if sealed:                                     # over-banding round the saw cut
             s = a["seal_m"]
@@ -345,6 +368,8 @@ class RoadAge(Paint):
         ph = rng.uniform(0, 6.3)
         if ruled and not self.keep(f, f + ln, self.w_seal):
             return 0
+        if self.blocked(f, f + ln):
+            return 0
         wig = lambda f_, o0=o0, ph=ph: o0 + 0.05 * math.sin(f_ * self.step / 3.1 + ph)   # noqa: E731
         self.strip("age_seal", f, f + ln, lambda f_, w=wig: w(f_) - s / 2, lambda f_, w=wig: w(f_) + s / 2, Ls, 1.0)
         self.items.append(("joint_seal", f))
@@ -366,7 +391,7 @@ class RoadAge(Paint):
             for f in {int(run[0]), int(run[-1]) + 1} - {0, self.n}:   # where the run meets old road (not a section's end)
                 f = float(min(f, self.n - 1))
                 h = self.half(f)
-                self.strip("age_seal", f - w / 2 / self.step, f + w / 2 / self.step, -h + 0.05, h - 0.05,
+                self.strip("age_seal_joint", f - w / 2 / self.step, f + w / 2 / self.step, -h + 0.05, h - 0.05,
                            self.a["lift_m"]["seal"], 1.0)
                 self.items.append(("joint_seal_across", f))
                 n += 1
@@ -382,6 +407,8 @@ class RoadAge(Paint):
         k1, k2, p1, p2 = rng.uniform(0.3, 0.9), rng.uniform(1.2, 2.5), rng.uniform(0, 6.3), rng.uniform(0, 6.3)
         drift = rng.uniform(-0.15, 0.15)
         if ruled and not self.keep(f, f + ln, self.w_seal):
+            return 0
+        if self.blocked(f, f + ln):
             return 0
         wig = lambda f_, o0=o0, f0=f: o0 + drift * (f_ - f0) * self.step + 0.3 * math.sin((f_ - f0) * self.step * k1 + p1) + 0.08 * math.sin((f_ - f0) * self.step * k2 + p2)   # noqa: E731
         sw = s * 0.8
@@ -426,7 +453,7 @@ class RoadAge(Paint):
         if not self.a["enabled"]:
             return {}
         st = {"covers": self.covers(), "gullies": self.gullies(), "patches": self.patches(), "seals": self.seals(),
-              "fresh_joints": self.fresh_joints()}
+              "fresh_joints": self.fresh_joints(), "repairs_skipped_built_up": self.skipped}
         zones = self.rubber(v) if v is not None else []
         st["braking_zones"] = len(zones)
         return st

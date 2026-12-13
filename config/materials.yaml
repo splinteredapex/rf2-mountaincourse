@@ -42,6 +42,13 @@ settings:
   two_stage_gain: 2.0          # the two-stage shader shows base x grain x 2 (v16q: banks lime, houses white at twice
                                # their colour; d_verge averaged 189, plan-review-look-pass). Estimated: check in the game
   two_stage_keep: [line_, paint_, road_, tarmac_, pavement]   # left as v16q drew them: the driver rates the paint and road edge
+  # RoadAge repairs (pipeline/road_age.py): mean colour as a share of the road colour (road_asphalt; the fresh-surfacing
+  # joints: of tarmac_fresh). Chris, 12 Dec: "Approved, remove the village repair marks"; review-v16u finding 3: the
+  # seals were near black (0.14 of the road) and the new patches 0.55, read as tar or paint, not as old repairs.
+  # Aim: 0.85-0.95 of the road as seen (the patched overlay's repairs are 0.84-0.97). The shares are of the colour; the
+  # PBR road renders darker than its colour: at 0.88/0.93 the rural patch at 17,010 rendered 0.98 of the road beside it
+  # (tools/render_offline.py), at these values 0.94 (seals ~0.85 by the same ratio). ESTIMATED: check on the drive.
+  road_age_tone: {road: road_asphalt, fresh: tarmac_fresh, patch_new: 0.80, patch_old: 0.86, seal: 0.78, joint: 0.82}
   # greens toward the stock foliage and grass (Loch Drummond maps: saturation ~0.38, hue ~80 degrees; v16q
   # crowns 0.52 at 92 degrees). Applies to every material colour with a hue in `band`; `grade: false` opts out.
   green_grade: {band: [55, 170], sat_max: 0.40, hue: 80, hue_pull: 0.6}
