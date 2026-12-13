@@ -718,7 +718,8 @@ def macro_wall(shape, size_m, rng, streak=0.06, var=0.08, hue=0.03):
 
 
 def macro_moor_mosaic(shape, size_m, rng, tussock_per_m2=1.3, tussock_r=(0.16, 0.42), heather=0.12, rush=0.08,
-                      bilberry=0.05, tracks=6, peat=0.012, stones=0.004, drift=1.0, contrast=1.0):
+                      bilberry=0.05, tracks=6, peat=0.012, stones=0.004, drift=1.0, contrast=1.0,
+                      drift_tone=None):
     """Manx moor seen from 1-300 m (Mountain look v2, 13 Dec; evaluation-20261213 item 2): the mosaic the films show
     between the 2 m grain and the 10-160 m colour drifts (vertex colour, pipeline/vcol.py). One 256 m tile, 4096 px
     (6 cm a texel). Layers, all smaller than ~20 m so the 256 m repeat has nothing large to give it away:
@@ -844,7 +845,9 @@ def macro_moor_mosaic(shape, size_m, rng, tussock_per_m2=1.3, tussock_r=(0.16, 0
     # once the mips have averaged the small layers away; still nothing near the 256 m repeat
     dl = noise(shape, size_m, rng, f_lo=0.025, f_hi=0.15, beta=2.0).astype(f32)
     dh = noise(shape, size_m, rng, f_lo=0.025, f_hi=0.15, beta=2.0).astype(f32)
-    rgb = rgb * (1 + drift * 0.10 * dl)[..., None] * (1 + drift * 0.06 * dh[..., None] * np.array([1.0, 0.2, -1.2], f32))
+    # drift_tone: the brightness part alone (default = drift); the hue part keeps drift, so the colour is unchanged
+    dt = drift if drift_tone is None else float(drift_tone)
+    rgb = rgb * (1 + dt * 0.10 * dl)[..., None] * (1 + drift * 0.06 * dh[..., None] * np.array([1.0, 0.2, -1.2], f32))
     if contrast != 1.0:
         m = rgb.reshape(-1, 3).mean(0)
         rgb = m + (rgb - m) * contrast

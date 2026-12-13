@@ -83,8 +83,31 @@ def colours(material, xy):
         wh, wf = moor_mix(xy, st)
         grass, heather, flush = (np.asarray(st[k], float) for k in ("grass_rgb", "heather_rgb", "flush_rgb"))
         mul = grass + (heather - grass) * wh[:, None] + (flush - grass) * wf[:, None]
-        return np.clip(c / 0.9 * mul, 0.30, 1.0)
+        out = c / 0.9 * mul
+        k = float(st.get("tone", 1.0))
+        if k != 1.0:
+            # tone: the patches' and drifts' brightness range x k about the material's mean brightness, each patch's
+            # hue and saturation kept (v16x, review-v16w 2: the moor's luma spread was twice the film's)
+            lm = _tone_mean(material, a, st)
+            lum = np.maximum(out @ _LUM, 1e-6)
+            out = out * ((lm + k * (lum - lm)) / lum)[:, None]
+        return np.clip(out, 0.30, 1.0)
     return _field(a, xy)
+
+
+_LUM = np.array([0.2126, 0.7152, 0.0722])
+_TONE_MEAN: dict = {}
+
+
+def _tone_mean(material, a, st):
+    """Mean brightness of a moor material's vertex colour before `tone`, over a fixed 2 km square (cached)."""
+    if material not in _TONE_MEAN:
+        g = np.mgrid[0:2000:4.0, 0:2000:4.0].reshape(2, -1).T
+        wh, wf = moor_mix(g, st)
+        grass, heather, flush = (np.asarray(st[k], float) for k in ("grass_rgb", "heather_rgb", "flush_rgb"))
+        mul = grass + (heather - grass) * wh[:, None] + (flush - grass) * wf[:, None]
+        _TONE_MEAN[material] = float(((_field(a, g) / 0.9 * mul) @ _LUM).mean())
+    return _TONE_MEAN[material]
 
 
 def _field(a, xy):

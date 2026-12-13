@@ -426,12 +426,14 @@ materials:
   # takes blue out (was [1.0, 0.97, 0.86]): the colour carries the hue. Back: the commented v16w lines below.
   # scrub: &moor {shader: two_stage, detail: moor, macro: {gen: ground, tile_m: 256, var: 0.18, hue: 0.1, patches: [0.75, 0.7, 0.75]}, tint: moorland_grass, tint_mul: [1.09, 1.0, 0.70], lum: 92, spec: [0.03, 6], vcol: 0.16,
   #                moor_patches: {heather: 0.30, flush: 0.13, soft: 0.35, grass_rgb: [1.0, 0.97, 0.86], heather_rgb: [0.72, 0.66, 0.58], flush_rgb: [0.80, 0.98, 0.74]}}
-  scrub:           &moor {shader: two_stage, detail: moor,    macro: {gen: moor_mosaic, tile_m: 256, size: 4096}, colour: [133, 125, 94], grade: false, spec: [0.03, 6], vcol: 0.16,
+  scrub:           &moor {shader: two_stage, detail: moor,    macro: {gen: moor_mosaic, tile_m: 256, size: 4096, contrast: 0.75, drift_tone: 0.4}, colour: [133, 125, 94], grade: false, spec: [0.03, 6], vcol: 0.16,
                     # 12 Dec, look pass: the open moor's colours as vertex colour over this one material (pipeline/vcol.py):
                     # shares of the ground in heather and in green flush, how soft a patch's edge is, and what each
                     # multiplies the texture by. SEEN: the three colours and that they lie in drifts (2023 onboard 43.0-54.6 km,
                     # frames s_43000, s_46000, s_50000, s_53400). ESTIMATED: the shares and where each drift lies.
-                    moor_patches: {heather: 0.30, flush: 0.13, soft: 0.35,
+                    # tone (v16x): the patches' and drifts' brightness range x 0.45 about their mean, hue kept (review-v16w 2:
+                    # luma spread 0.23-0.25 in the render against 0.09-0.10 in the film at 47,500 and 52,120). 1 = v16w.
+                    moor_patches: {heather: 0.30, flush: 0.13, soft: 0.35, tone: 0.45,
                                    grass_rgb: [1.0, 0.99, 0.94], heather_rgb: [0.70, 0.68, 0.60], flush_rgb: [0.80, 0.98, 0.74]}}
   # The same moor ground under other names, so each keeps the way it drives (config/surfaces.yaml), sharing scrub's maps
   # (maps_of: one 4096 mosaic, not four copies):

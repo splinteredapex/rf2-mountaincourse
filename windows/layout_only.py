@@ -30,6 +30,9 @@ def main():
     ap.add_argument("--variant", action="append", default=[],
                     help="fog/haze A/B file from build/lap/rf2/variants (config/track.yaml scene_fog.variants, "
                          "sky_variants), e.g. fog_exp, fog_exp_half, haze_stock; may be given twice (one .scn, one .gdb)")
+    ap.add_argument("--force", action="store_true",
+                    help="copy even when a two-level instance's LOD ranges differ from the installed .scn (the GMTs "
+                         "carry the old ranges: re-export them with windows/build_mod.py instead)")
     a = ap.parse_args()
     if subprocess.run(["tasklist", "/FI", "IMAGENAME eq rFactor2*"], capture_output=True, text=True).stdout.count("rFactor2"):
         sys.exit("close rFactor 2 first")
@@ -51,10 +54,47 @@ def main():
             sys.exit(f"no variant {v} in {var}: see scene_fog.variants and sky_variants in config/track.yaml")
         for f in hits:
             use[f.suffix] = f
+    # Two-level instances (ObjectLodding) carry their LOD ranges in the GMTs too (windows/export_gmt.py lod_ranges), and
+    # the game refuses the track when LOD0 Out != LOD1 In there: a layout-only change may not move them (review-v16w:
+    # "changing MoorCover draw distance alone in the .scn is not safe").
+    moved = lod_moved(MODDEV / (LAYOUT + ".scn"), use.get(".scn", src / (LAYOUT + ".scn")))
+    if moved and not a.force:
+        sys.exit(f"{len(moved)} two-level instances change their LOD ranges (e.g. {', '.join(moved[:3])}): the GMTs "
+                 "still carry the old ones. Re-export with windows/build_mod.py, or --force if you know better.")
     for ext in exts:
         shutil.copy2(use.get(ext, src / (LAYOUT + ext)), MODDEV / (LAYOUT + ext))
     print(f"step {a.step}: {', '.join(LAYOUT + e for e in exts)} copied to {MODDEV}"
           + (f" (variants: {', '.join(f.name for f in use.values())})" if use else ""))
+
+
+def lod_ranges(scn):
+    """{instance: [(mesh, LODIn, LODOut), ...]} for the two-level (ObjectLodding) instances of a .scn."""
+    out, name, lodding, mfs = {}, None, False, []
+    if not Path(scn).exists():
+        return out
+
+    def close():
+        if name and lodding:
+            out[name] = mfs
+
+    for line in open(scn, encoding="utf-8", errors="replace"):
+        t = line.strip()
+        if t.startswith("Instance="):
+            close()
+            name, lodding, mfs = t[9:], False, []
+        elif t.startswith("ObjectLodding=True"):
+            lodding = True
+        elif t.startswith("MeshFile=") and "LODOut=(" in t:
+            lo = t.split("LODIn=(")[1].split(")")[0] if "LODIn=(" in t else "0"
+            mfs.append((t.split("MeshFile=")[1].split()[0], lo, t.split("LODOut=(")[1].split(")")[0]))
+    close()
+    return out
+
+
+def lod_moved(old_scn, new_scn):
+    """Two-level instances in both files whose LOD ranges differ."""
+    o, n = lod_ranges(old_scn), lod_ranges(new_scn)
+    return sorted(k for k in o.keys() & n.keys() if o[k] != n[k])
 
 
 if __name__ == "__main__":
