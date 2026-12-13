@@ -1153,11 +1153,17 @@ def grandstand(lm, it, poly, st, lay, surface, P):
                 _flag(lay, c, pt(a, depth - 0.3), z + H, 4.5, u, fl[k_ % len(fl)], P)
         for zz in (z + H + 0.55, z + H + 1.05):                    # rail along the top row
             rect(lay, "steel_white", c, pt(-L, depth - 0.1), pt(L, depth - 0.1), zz, zz + 0.06, vf, P, 0.0)
-    # race-control tower (film 2023, 1266.0-1266.6 s; photographs 2020, 2023, 2025, docs/model-makeovers.md): a brick
-    # tower through the middle of the stand, its control floors standing forward over the apron on concrete columns
-    # with a canted (half-octagon) front, each floor a banner band under a strip of white-framed glazing, a flat roof
-    # with a rail, a lattice mast behind
-    tw = o.get("tower", {"w": 7.7, "h": 17.5})
+    # race-control tower, rebuilt 13 Dec (Chris: "it's actually a four-sided building"; docs/model-makeovers.md
+    # "Grandstand tower"). Photographs (Commons 19 Dec 2020; Geograph 8155090 of 6 Oct 2023, 8170923 of 6 Oct 2025,
+    # 7993065 of 3 Oct 2023, 4613938 of 10 Aug 2015, 3620121 of 25 Aug 2013) and the 2023 onboard (1266.0-1266.6 s):
+    # - a free-standing four-sided red-brick block (the core) the full depth of the map footprint's step at the back,
+    #   rising above the stand, flat roof with a rail, a tall glazed stair strip on its side, the lattice mast on top;
+    # - at its front, the control box: wider than the core and standing forward of it over the apron on two concrete
+    #   columns, a front face with canted corners and side faces running back to the core, two floors of white-framed
+    #   glazing between three deep sponsor bands (top RST, middle MONSTER ENERGY, bottom SURE since 2023; plain brick
+    #   bands in 2020), the bands and glazing wrapping round all its faces;
+    # - under the box, a glazed floor set back at the level of the stand's deck.
+    tw = o.get("tower", {"w": 7.7, "h": 16.0})
     if tw:
         k0 = int(surface.station_offset(np.array([pt(-L, 0)[0]]), np.array([pt(-L, 0)[1]]))[0][0])
         k1 = int(surface.station_offset(np.array([pt(L, 0)[0]]), np.array([pt(L, 0)[1]]))[0][0])
@@ -1172,60 +1178,119 @@ def grandstand(lm, it, poly, st, lay, surface, P):
             lm.sc.stats["grandstand_tower_from_footprint_m"] = round(float(L + s_end * -a_t if s_end < 0 else L - a_t), 1)
         else:
             a_t = (-s_end if tw.get("at") == "far_end" else s_end) * (L - w_t / 2)
-        fwd = float(tw.get("forward_m", 2.5))                     # the control floors stand this far in front of the brick front
-        dt = float(tw.get("d", 6.0))                              # the tower's depth behind the brick front (ESTIMATED: about square)
-        th = float(tw["h"])
-        fh = float(tw.get("floor_h", 2.9))
-        nfl = int(tw.get("glazed_floors", 3))
-        z_gl = z + th - nfl * fh                                  # underside of the control floors
+        # the core is as deep as the stand (photographs 2020, 2025: seen from the approach its brick side is about as
+        # deep as it is wide); the footprint's step behind the stand (MAP) is a lower block at the stand's height
+        b_back = float(np.max(W - lb * fs))
+        dt = float(tw.get("d", 2 * W))
+        th = float(tw.get("h", 16.0))                             # top of the brick core above the apron
         tlook = tw.get("look", wall)
         hw = w_t / 2
-        shaft = [pt(a_t - hw, 0), pt(a_t + hw, 0), pt(a_t + hw, dt), pt(a_t - hw, dt)]
-        _prism(lay, KIND, tlook, shaft, z - 0.3, z_gl, P, top=False)
-        if 2 * W - dt > 1.0:                                      # the lower brick block behind it, to the back of the footprint
-            _prism(lay, KIND, tlook, [pt(a_t - hw, dt), pt(a_t + hw, dt), pt(a_t + hw, 2 * W), pt(a_t - hw, 2 * W)],
-                   z - 0.3, z + H + 2.6, P)
-        for zz in np.arange(z_front + 1.6, z_gl - 1.6, 3.0):      # small windows up the brick sides (ESTIMATED)
-            for sx in (-1, 1):
-                window(lay, c, pt(a_t + sx * hw, dt * 0.45), vf, u * sx, zz, 1.2, 1.0, P, "frame_white", style="modern_dark")
-        for sx in (-1, 1):                                        # concrete columns under the overhang
-            q = pt(a_t + sx * (hw - 0.35), -fwd + 0.45)
-            _abox(lay, KIND, "concrete", q[0], q[1], z - 0.3, P, 0.5, 0.5, z_gl - z + 0.3, hd, top=False)
-        rect(lay, "trim_black", c, pt(a_t - 1.1, 0), pt(a_t + 1.1, 0), z, z + 2.4, vf, P, 0.04)     # doorway under the tower
-        ch = min(float(tw.get("chamfer_m", 2.3)), hw - 0.5)
-        ov = float(tw.get("overhang_m", 0.35))                    # the control floors oversail the brick at the sides
-        plan = [pt(a_t - hw - ov, dt), pt(a_t - hw - ov, -fwd + ch), pt(a_t - hw - ov + ch, -fwd),
-                pt(a_t + hw + ov - ch, -fwd), pt(a_t + hw + ov, -fwd + ch), pt(a_t + hw + ov, dt)]
+        bx = tw.get("box") or {}
+        hb = float(bx.get("w", w_t + 2.6)) / 2                    # the box oversails the core at the sides
+        fwd = float(bx.get("forward_m", tw.get("forward_m", 2.5)))  # its front stands this far before the core's front
+        bback = float(bx.get("back_m", 3.2))                      # its sides run back to here along the core
+        ch = float(bx.get("chamfer_m", tw.get("chamfer_m", 1.8)))
+        bandh = float(bx.get("band_h", tw.get("band_h", 1.1)))
+        glh = float(bx.get("glass_h", 1.55))
+        nfl = int(bx.get("floors", 2))
+        z_s = z + float(bx.get("soffit_m", 7.6))                  # underside of the box
+        z_bt = z_s + nfl * (bandh + glh) + bandh                  # top of the box (top band)
+        th = max(th, z_bt - z + 1.2)
+        # -- the core: four brick walls the full height, flat roof, coping, rail
+        core = [pt(a_t - hw, 0), pt(a_t + hw, 0), pt(a_t + hw, dt), pt(a_t - hw, dt)]
+        _prism(lay, KIND, tlook, core, z - 0.3, z + th, P)
+        if b_back - dt > 1.0:
+            _prism(lay, KIND, tlook, [pt(a_t - hw, dt), pt(a_t + hw, dt), pt(a_t + hw, min(b_back, dt + 10.0)),
+                                      pt(a_t - hw, min(b_back, dt + 10.0))], z - 0.3, z + H + 1.0, P)
+        _prism(lay, KIND, tw.get("coping", "sill_stone"), core, z + th, z + th + 0.25, P)
+        cc = np.mean(core, axis=0)
+        for k_ in range(4):                                       # rail round the roof
+            a_, b_ = core[k_], core[(k_ + 1) % 4]
+            nn = (a_ + b_) / 2 - cc
+            nn = nn / max(np.linalg.norm(nn), 1e-9)
+            a2, b2 = a_ - nn * 0.3, b_ - nn * 0.3
+            for zz in (z + th + 0.85, z + th + 1.25):
+                rect(lay, "steel_grey", c, a2, b2, zz, zz + 0.05, nn, P, 0.0)
+                rect(lay, "steel_grey", c, b2, a2, zz, zz + 0.05, -nn, P, 0.0)
+        # side walls of the core: the tall glazed stair strip near the front, small windows further back
+        for sx in (-1, 1):
+            n_ = u * sx
+            rect(lay, "win:" + tw.get("glazing", "casement_white"), c, pt(a_t + sx * hw, min(bback + 0.8, dt - 1.8)),
+                 pt(a_t + sx * hw, min(bback + 2.4, dt - 0.2)), z_front, z + th - 1.0, n_, P, 0.04)
+            for zz in np.arange(z_front + 0.9, z + th - 2.0, 3.0):
+                for bb in np.arange(bback + 4.0, dt - 1.0, 3.5):
+                    window(lay, c, pt(a_t + sx * hw, bb), vf, n_, zz, 1.2, 1.1, P, "frame_white", style="modern_dark")
+        # back wall of the core: glazed stair strip and windows (photograph 3620121)
+        rect(lay, "win:" + tw.get("glazing", "casement_white"), c, pt(a_t - 1.0, dt), pt(a_t + 1.0, dt), z + 1.0, z + th - 1.0, -vf, P, 0.04)
+        # -- the recessed glazed floor under the box, on the core's front at the stand's deck level
+        rect(lay, "win:" + tw.get("glazing", "casement_white"), c, pt(a_t - hw + 0.4, 0), pt(a_t + hw - 0.4, 0), z_front + 0.2,
+             z_s - 0.35, vf, P, 0.04)
+        rect(lay, "frame_white", c, pt(a_t - 0.6, 0), pt(a_t + 0.6, 0), z, z + 2.3, vf, P, 0.05)       # white door at the foot
+        for sx in (-1, 1):                                        # concrete columns under the box's front corners
+            q = pt(a_t + sx * (hb - ch * 0.6), -fwd + 0.5)
+            _abox(lay, KIND, "concrete", q[0], q[1], z - 0.3, P, 0.55, 0.55, z_s - z + 0.3, hd, top=False)
+        # -- the control box
+        plan = [pt(a_t - hb, bback), pt(a_t - hb, -fwd + ch), pt(a_t - hb + ch, -fwd),
+                pt(a_t + hb - ch, -fwd), pt(a_t + hb, -fwd + ch), pt(a_t + hb, bback)]
         cen_t = np.mean(plan, axis=0)
-        lay.look(KIND, "concrete", cen_t[0], cen_t[1], [P(*q, z_gl) for q in (plan[1], plan[2], plan[3], plan[4])][::-1],
-                 np.array([0, 0, -1.0]), corners=False)           # soffit of the overhang
-        bh = float(tw.get("band_h", 1.05))
-        for k_ in range(nfl):                                     # each floor: banner band, then the glazing
-            zz = z_gl + k_ * fh
-            _prism(lay, KIND, tw.get("band", "trim_black"), plan, zz, zz + fh, P, top=False,
-                   glaze=(tw.get("glazing", "casement_white"), float(tw.get("bay_m", 1.25)), zz + bh))
-        zr = z + th
-        roof = [cen_t + (np.asarray(q) - cen_t) * 1.03 for q in plan]
-        _prism(lay, KIND, tw.get("roof", "flashing_lead"), roof, zr, zr + 0.35, P)
-        for k_ in range(len(plan)):                               # roof rail
-            a_, b_ = plan[k_], plan[(k_ + 1) % len(plan)]
+        lay.look(KIND, "concrete", cen_t[0], cen_t[1], [P(*q, z_s) for q in plan][::-1], np.array([0, 0, -1.0]), corners=False)
+        bands = tw.get("bands") or [{"look": tw.get("band", "trim_black")}] * (nfl + 1)
+        zz = z_s
+        for k_ in range(nfl + 1):
+            bd = bands[min(k_, len(bands) - 1)]
+            _prism(lay, KIND, bd.get("look", "trim_black"), plan, zz, zz + bandh, P, top=False)
+            # the band's lettering: front face the full text, canted and side faces the short form
+            faces = [(plan[2], plan[3], "front"), (plan[1], plan[2], "cant"), (plan[3], plan[4], "cant"),
+                     (plan[0], plan[1], "side"), (plan[4], plan[5], "side")]
+            for fa, fb, kind_ in faces:
+                rows = bd.get(kind_) or ([] if kind_ == "front" else bd.get("short") and [bd["short"]]) or []
+                if kind_ == "front":
+                    rows = bd.get("rows") or []
+                if not rows:
+                    continue
+                ln_ = float(np.linalg.norm(np.asarray(fb) - np.asarray(fa)))
+                t_ = (np.asarray(fb) - np.asarray(fa)) / max(ln_, 1e-9)
+                nn = np.array([t_[1], -t_[0]])
+                if float(np.dot(nn, (np.asarray(fa) + np.asarray(fb)) / 2 - cen_t)) < 0:
+                    nn, t_, fa, fb = -nn, -t_, fb, fa
+                mid_ = (np.asarray(fa) + np.asarray(fb)) / 2
+                hs = [float(h_) for h_ in (bd.get("row_h") or [0.5, 0.25])]
+                tot = sum(hs[min(i_, len(hs) - 1)] for i_ in range(len(rows))) + 0.12 * (len(rows) - 1)
+                ztop = zz + bandh / 2 + tot / 2
+                for i_, r_ in enumerate(rows):
+                    hh = min(hs[min(i_, len(hs) - 1)], (ln_ - 0.3) / max(len(r_) * 0.8, 1))
+                    ink = (bd.get("inks") or [bd.get("ink", "steel_white")])
+                    letters(lay, c, mid_, t_, nn, ztop - hh, hh, r_, ink[min(i_, len(ink) - 1)], P, off=0.05)
+                    ztop -= hh + 0.12
+            zz += bandh
+            if k_ < nfl:
+                _prism(lay, KIND, bd.get("look", "trim_black"), plan, zz, zz + glh, P, top=False,
+                       glaze=(tw.get("glazing", "casement_white"), float(tw.get("bay_m", 1.4)), zz))
+                zz += glh
+        roof = [cen_t + (np.asarray(q) - cen_t) * 1.02 for q in plan]
+        _prism(lay, KIND, tw.get("roof", "flashing_lead"), roof, z_bt, z_bt + 0.2, P)
+        for k_ in range(len(plan) - 1):                           # rail on the box roof (not along the core)
+            a_, b_ = plan[k_], plan[k_ + 1]
             nn = (a_ + b_) / 2 - cen_t
             nn = nn / max(np.linalg.norm(nn), 1e-9)
-            for zz in (zr + 0.85, zr + 1.3):
-                rect(lay, "steel_white", c, a_, b_, zz, zz + 0.05, nn, P, 0.0)
-                rect(lay, "steel_white", c, b_, a_, zz, zz + 0.05, -nn, P, 0.0)
-            _abox(lay, KIND, "steel_white", a_[0], a_[1], zr + 0.35, P, 0.06, 0.06, 1.0, hd, top=False)
-        mh = float(tw.get("mast_m", 7.0))                         # lattice mast with aerials, behind the control floors
+            for zr_ in (z_bt + 0.75, z_bt + 1.1):
+                rect(lay, "steel_grey", c, a_, b_, zr_, zr_ + 0.05, nn, P, 0.0)
+                rect(lay, "steel_grey", c, b_, a_, zr_, zr_ + 0.05, -nn, P, 0.0)
+        mh = float(tw.get("mast_m", 8.0))                         # lattice mast with aerials on the core's roof
         if mh > 0:
-            mq = pt(a_t, dt - 2.0)
+            zr = z + th + 0.25
+            mq = pt(a_t, min(dt - 2.5, bback + 4.0))
             for sx in (-1, 1):
                 for sy in (-1, 1):
-                    q = mq + u * sx * 0.35 + vf * sy * 0.35
-                    _abox(lay, KIND, "steel_grey", q[0], q[1], zr + 0.35, P, 0.07, 0.07, mh, hd, top=False)
-            for zz in np.arange(zr + 1.5, zr + mh, 1.4):
-                _abox(lay, KIND, "steel_grey", mq[0], mq[1], zz, P, 0.76, 0.76, 0.06, hd)
-            _abox(lay, KIND, "steel_white", mq[0], mq[1], zr + mh * 0.55, P, 1.6, 0.12, 0.5, hd)
-            _abox(lay, KIND, "steel_white", mq[0], mq[1], zr + mh * 0.8, P, 0.12, 1.2, 0.4, hd)
+                    q = mq + u * sx * 0.45 + vf * sy * 0.45
+                    _abox(lay, KIND, "steel_grey", q[0], q[1], zr, P, 0.08, 0.08, mh, hd, top=False)
+            for zz in np.arange(zr + 1.2, zr + mh, 1.3):
+                _abox(lay, KIND, "steel_grey", mq[0], mq[1], zz, P, 0.98, 0.98, 0.07, hd)
+            for k_, fz in enumerate((0.6, 0.78, 0.92)):          # panel aerials on the upper part
+                for sx in (-1, 1):
+                    q = mq + (u if k_ % 2 else vf) * sx * 0.62
+                    _abox(lay, KIND, "steel_white", q[0], q[1], zr + mh * fz, P, 0.3, 0.3, 1.1, hd)
+            _abox(lay, KIND, "steel_white", mq[0], mq[1], zr + mh, P, 0.06, 0.06, 2.5, hd, top=False)
     return 1
 
 
@@ -1367,6 +1432,8 @@ def station(lm, it, poly, st, lay, surface, P):
         window(lay, c, mid + t * s * ln * 0.3, t, out, zg + 0.9, 1.2, 1.3, P, o.get("frame", "frame_white"), style="casement_white")
     door(lay, c, mid, t, out, zg, P, o.get("door_look", "door_green"), o.get("frame", "frame_white"), fanlight=False)
     rect(lay, o.get("sign_look", "sign_blue"), c, mid - t * 1.6, mid + t * 1.6, zg + 2.62, zg + 2.95, out, P, 0.06)
+    if o.get("sign_text"):                                         # the board's lettering (BOOKING OFFICE, photographs)
+        letters(lay, c, mid, t, out, zg + 2.67, 0.23, o["sign_text"], o.get("sign_ink", "trim_black"), P, off=0.09)
     return 1
 
 
@@ -1992,5 +2059,176 @@ def geom_of(lm, poly, surface):
                 to_road=-np.sign(o_ or 1.0) * np.array([sc.le[i_], sc.ln[i_]]), dist_road=abs(o_) - sc.half[i_])
 
 
+def _balustrade(lay, c, p0, p1, out, z0, P, h=0.95, look="frame_white", pitch=0.3):
+    """White balustrade along p0 -> p1 facing `out`: plinth rail, top rail and square balusters (both faces)."""
+    ln = float(np.linalg.norm(p1 - p0))
+    if ln < 0.3:
+        return
+    t = (p1 - p0) / ln
+    for z_, h_ in ((z0, 0.12), (z0 + h - 0.12, 0.12)):
+        rect(lay, look, c, p0, p1, z_, z_ + h_, out, P, 0.0)
+        rect(lay, look, c, p1, p0, z_, z_ + h_, -out, P, 0.0)
+    for k in range(int(ln // pitch) + 1):
+        q = p0 + t * min(k * pitch + 0.1, ln - 0.05)
+        rect(lay, look, c, q - t * 0.05, q + t * 0.05, z0 + 0.12, z0 + h - 0.12, out, P, 0.0)
+        rect(lay, look, c, q + t * 0.05, q - t * 0.05, z0 + 0.12, z0 + h - 0.12, -out, P, 0.0)
+
+
+def wings(lm, it, poly, st, lay, surface, P):
+    """A pub of gabled wings along one front (Creg-ny-Baa, 13 Dec; docs/model-makeovers.md "Creg-ny-Baa rebuilt"):
+    the front is the footprint edge facing `front_bearing_deg`; `wings` cut it into ranges by fractions measured from the
+    end the rider reaches first, each a rectangle `depth_m` back with its own eaves and roof (`ridge: across` turns a
+    gable to the front, `along` runs the ridge along it), windows in columns, a plinth, lettering on a gable (`sign`).
+    `bay` adds a projecting ground-floor bay with a balustrade on its flat roof, `colonnade` a single-storey loggia on
+    square piers with a balustraded flat roof, `chimneys` stacks at given spots, `benches` picnic benches in front.
+    What the wings do not cover of the footprint is a single-storey flat-roofed back range."""
+    o = it.get("model_opts") or {}
+    g = geom_of(lm, poly, surface)
+    c = (g["cx"], g["cy"])
+    zb, zg = g["base"], g["top_ground"]
+    wall = o.get("wall", st.get("wall", "render_cream"))
+    roof = o.get("roof", st.get("roof", "slate_grey"))
+    frame = o.get("frame", "frame_white")
+    wstyle = o.get("window_style", "sash_white")
+    plinth = o.get("plinth", "trim_black")
+    fb = math.radians(float(o.get("front_bearing_deg", 0.0)))
+    want = np.array([math.sin(fb), math.cos(fb)])
+    edges = facade_edges(g, 2.0)
+    a, b, ln, out, facing, t = max(edges, key=lambda e: float(np.dot(e[3], want)) * min(e[2], 30.0))
+    ka = int(surface.station_offset(np.array([a[0]]), np.array([a[1]]))[0][0])
+    kb = int(surface.station_offset(np.array([b[0]]), np.array([b[1]]))[0][0])
+    if lm.sc.st[ka] > lm.sc.st[kb]:                              # fractions run from the end reached first
+        a, b, t = b, a, -t
+    hd = math.atan2(t[1], t[0])
+    D = float(o.get("depth_m", 12.0))
+
+    def at(f, back=0.0):
+        return a + t * ln * float(f) - out * back
+
+    taken = []
+    for wg in o.get("wings", []):
+        f0, f1 = wg["along"]
+        d = float(wg.get("depth_m", D))
+        p0, p1 = at(f0), at(f1)
+        w = float(np.linalg.norm(p1 - p0))
+        ze = zg + float(wg.get("eave_m", 5.6))
+        rect_ = [p0, p1, p1 - out * d, p0 - out * d]
+        taken.append(shapely.Polygon(rect_))
+        _prism(lay, KIND, wg.get("look", wall), rect_, zb, ze, P, top=False)
+        pitch = math.radians(float(wg.get("pitch_deg", 40.0)))
+        if wg.get("ridge", "across") == "across":
+            mid = (p0 + p1) / 2
+            rise = w / 2 * math.tan(pitch)
+            gable_roof(lay, wg.get("roof", roof), c, mid, mid - out * d, w / 2 + 0.25, ze, rise * (w / 2 + 0.25) / (w / 2), P,
+                       ends_look=None)
+            for p_, s_ in ((mid, 1.0), (mid - out * d, -1.0)):   # gable ends in the wall look, flush with the walls
+                lay.look(KIND, wg.get("look", wall), c[0], c[1], [P(*(p_ - t * w / 2), ze), P(*(p_ + t * w / 2), ze), P(*p_, ze + rise)][::int(s_)],
+                         np.array([*(out * s_), 0.0]), corners=False)
+            if wg.get("coped"):                                  # a raised coped gable (the downhill wing)
+                for s_ in (-1, 1):
+                    e_ = mid + t * s_ * (w / 2 + 0.05) + out * 0.05
+                    lay.look(KIND, wg.get("coping", "sill_stone"), c[0], c[1],
+                             [P(*e_, ze - 0.05), P(*(e_ + out * 0.0), ze + 0.25), P(*(mid + out * 0.05), ze + rise + 0.3), P(*(mid + out * 0.05), ze + rise)][::(1 if s_ > 0 else -1)],
+                             np.array([*out, 0.0]), corners=False)
+            top_ridge = ze + rise
+        else:
+            rise = d / 2 * math.tan(pitch)
+            gable_roof(lay, wg.get("roof", roof), c, p0 - out * d / 2, p1 - out * d / 2, d / 2 + 0.3, ze, rise * (d / 2 + 0.3) / (d / 2), P,
+                       ends_look=wg.get("look", wall))
+            top_ridge = ze + rise
+        rect(lay, plinth, c, p0, p1, zb, zg + 0.45, out, P, 0.02)
+        # windows: columns on the front, storeys high; on the outer side faces (first wing: its start; last: its end)
+        storeys = int(wg.get("storeys", 2))
+        sh = float(wg.get("storey_h", 2.8))
+        cols = wg.get("cols")
+        if cols is None:
+            n_ = max(1, int((w - 0.8) // 2.4))
+            cols = [(k_ + 0.5) / n_ for k_ in range(n_)]
+        for s_ in range(storeys):
+            z0 = zg + 0.85 + s_ * sh
+            for f_ in cols:
+                if s_ == 0 and wg.get("door_at") is not None and abs(f_ - float(wg["door_at"])) < 0.05:
+                    door(lay, c, p0 + (p1 - p0) * f_, t, out, zg, P, wg.get("door_look", "trim_black"), frame, fanlight=False)
+                    continue
+                window(lay, c, p0 + (p1 - p0) * f_, t, out, z0, float(wg.get("window_w", 1.0)), 1.35 if s_ == 0 else 1.25, P, frame,
+                       style=wstyle)
+        for side_, end_ in (("side_start", p0), ("side_end", p1)):
+            sc_ = wg.get(side_)
+            if not sc_:
+                continue
+            n_ = -t if side_ == "side_start" else t
+            tt_ = out if side_ == "side_start" else -out
+            rect(lay, plinth, c, end_, end_ - out * d, zb, zg + 0.45, n_, P, 0.02)
+            for s_ in range(storeys):
+                for bk in sc_:
+                    q = end_ - out * float(bk)
+                    window(lay, c, q, tt_, n_, zg + 0.85 + s_ * sh, 1.0, 1.3, P, frame, style=wstyle)
+        sg = wg.get("sign")
+        if sg:
+            mid = (p0 + p1) / 2
+            rows = sg.get("rows", [])
+            zt = zg + float(sg.get("z", ze - zg + 0.4))
+            for i_, r_ in enumerate(rows):
+                hh = min(float((sg.get("h") or [0.5, 0.4])[min(i_, len(sg.get("h") or [0.5, 0.4]) - 1)]), (w - 0.6) / max(len(r_) * 0.8, 1))
+                ink = (sg.get("inks") or [sg.get("ink", "trim_black")])
+                letters(lay, c, mid, t, out, zt, hh, r_, ink[min(i_, len(ink) - 1)], P, off=0.07)
+                zt -= hh + 0.25
+        for ch_ in wg.get("chimneys", []) or []:
+            xy = at(f0 + (f1 - f0) * float(ch_.get("at", 0.5)), float(ch_.get("back_m", 0.5)))
+            chimney(lay, c, xy, ze, top_ridge + float(ch_.get("above_m", 0.9)), P, hd, ch_.get("look", "chimney_render"),
+                    int(ch_.get("pots", 2)), size=tuple(ch_.get("size", [0.8, 1.0])))
+    # projecting ground-floor bay with a balustraded flat roof
+    for by in ([o["bay"]] if isinstance(o.get("bay"), dict) else o.get("bay") or []):
+        m_ = at(float(by["at"]))
+        w_, dep, h_ = float(by.get("w", 3.6)), float(by.get("depth", 1.4)), float(by.get("h", 3.2))
+        q = m_ + out * dep / 2
+        _abox(lay, KIND, by.get("look", wall), q[0], q[1], zb, P, w_, dep, zg + h_ - zb, hd)
+        _abox(lay, KIND, "trim_black", q[0], q[1], zg + h_ - 0.3, P, w_ + 0.1, dep + 0.1, 0.3, hd)       # dark fascia
+        rect(lay, plinth, c, m_ - t * w_ / 2 + out * dep, m_ + t * w_ / 2 + out * dep, zb, zg + 0.45, out, P, 0.02)
+        for f_ in by.get("windows", [-0.27, 0.0, 0.27]):
+            window(lay, c, m_ + t * w_ * float(f_) + out * dep, t, out, zg + 0.9, 0.85, 1.4, P, frame, style=wstyle, sill=False)
+        e0, e1 = m_ - t * w_ / 2 + out * (dep - 0.1), m_ + t * w_ / 2 + out * (dep - 0.1)
+        _balustrade(lay, c, e0, e1, out, zg + h_, P)
+        for e_, s_ in ((m_ - t * (w_ / 2 - 0.1), -1), (m_ + t * (w_ / 2 - 0.1), 1)):
+            _balustrade(lay, c, e_, e_ + out * (dep - 0.1), t * s_, zg + h_, P)
+    # single-storey colonnade (loggia) with a balustraded flat roof
+    col = o.get("colonnade")
+    if col:
+        f0, f1 = col["along"]
+        p0, p1 = at(f0), at(f1)
+        dep, h_ = float(col.get("depth", 2.6)), float(col.get("h", 3.1))
+        w_ = float(np.linalg.norm(p1 - p0))
+        q = (p0 + p1) / 2 + out * dep / 2
+        _abox(lay, KIND, col.get("look", wall), q[0], q[1], zg + h_ - 0.4, P, w_, dep, 0.4, hd)
+        lay.look(KIND, col.get("look", wall), q[0], q[1], [P(*(p0 + out * dep), zg + h_ - 0.4), P(*(p1 + out * dep), zg + h_ - 0.4), P(*p1, zg + h_ - 0.4), P(*p0, zg + h_ - 0.4)],
+                 np.array([0, 0, -1.0]), corners=False)            # soffit
+        n_p = max(2, int(round(w_ / float(col.get("pier_m", 3.2)))) + 1)
+        for k_ in range(n_p):
+            pq = p0 + (p1 - p0) * (k_ / (n_p - 1)) + out * (dep - 0.3)
+            _abox(lay, KIND, col.get("pier", "frame_white"), pq[0], pq[1], zb, P, 0.45, 0.45, zg + h_ - 0.4 - zb, hd, top=False)
+        _balustrade(lay, c, p0 + out * (dep - 0.1), p1 + out * (dep - 0.1), out, zg + h_, P)
+        for e_, s_ in ((p0, -1), (p1, 1)):
+            _balustrade(lay, c, e_ + t * -s_ * 0.1, e_ + t * -s_ * 0.1 + out * (dep - 0.1), t * s_, zg + h_, P)
+        for f_ in col.get("doors", []):
+            door(lay, c, p0 + (p1 - p0) * float(f_), t, out, zg, P, col.get("door_look", "trim_black"), frame, fanlight=False)
+    # the rest of the footprint: a single-storey flat-roofed back range
+    if taken:
+        rest = poly.difference(shapely.unary_union(taken).buffer(0.05))
+        for part in getattr(rest, "geoms", [rest]):
+            if part.is_empty or part.area < 6.0:
+                continue
+            r_ = part.minimum_rotated_rectangle
+            pts = np.asarray(r_.exterior.coords)[:-1, :2]
+            _prism(lay, KIND, o.get("back_look", wall), list(pts), zb, zg + float(o.get("back_h", 3.3)), P)
+    nb = int(o.get("benches", 0))
+    for k_ in range(nb):
+        q = at((k_ + 0.5) / nb) + out * float(o.get("bench_out_m", 4.5))
+        kk, oo, _ = surface.station_offset(np.array([q[0]]), np.array([q[1]]))
+        if abs(float(oo[0])) - lm.sc.half[int(kk[0])] < 1.5:
+            continue
+        bench(lay, c, q, hd, float(surface(q[0], q[1])[0]), P)
+    return 1
+
+
 MODELS = {"chapel": chapel, "castellated": castellated, "church": church, "inn": inn, "cottage": inn, "shelter": shelter, "grandstand": grandstand, "station": station,
-          "forecourt": forecourt}
+          "forecourt": forecourt, "wings": wings}
