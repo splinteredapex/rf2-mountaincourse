@@ -324,6 +324,12 @@ horizon:                       # the middle and far distance (pipeline/horizon.p
   tile_m: 10000
   extent_m: 45000              # half-size of the sea sheet and of the area searched for land
   sink_m: 6                    # the island mesh sits this far under the near terrain where they overlap
+  # 0.19.3 (Chris, 13 Dec, Bray Hill: "the distant horizon still shows sea and coastline"): the near terrain stops at
+  # the lap's bounding box + far_terrain.margin_m as well as at max_distance_m, and the island mesh only started
+  # 1,200 m from the road, so 600-1,200 m off the road at the lap's extremes (south of Quarterbridge, Ramsey, the
+  # west, the north) there was no ground and the sea sheet showed. true: the island mesh fills it (150 m cells, from
+  # the elevation model); false = as 0.19.2.
+  fill_terrain_gap: true
   moor_above_m: 230            # unmapped ground above this height is drawn as moorland, below as fields (estimate)
   far_woods_m: 2500            # woodland canopy (canopy-height data) from where single trees stop out to here
   woods_cell_m: 18

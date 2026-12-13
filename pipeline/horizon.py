@@ -214,6 +214,20 @@ def shell(out: Out, name, material, x0, y0, cell, mask, top, ground, tile_m, ori
     return n_obj
 
 
+def near_cover(cfg, c, cl_all, e, n, D):
+    """Metres each point (e, n) lies inside the near terrain build_track draws (negative: outside it). That terrain
+    reaches far_terrain.max_distance_m from the road (D), and only inside the lap's bounding box + far_terrain.margin_m
+    (build_track: xs, ys). horizon.fill_terrain_gap false: the box is ignored (as 0.19.2, which left a hole)."""
+    far = cfg["far_terrain"]
+    cover = float(far.get("max_distance_m", 1500.0)) - D
+    if c.get("fill_terrain_gap", True) and cfg.get("route", {}).get("closed", True):
+        m = float(far.get("margin_m", 600.0))
+        inset = np.minimum.reduce([e - (cl_all[:, 0].min() - m), cl_all[:, 0].max() + m - e,
+                                   n - (cl_all[:, 1].min() - m), cl_all[:, 1].max() + m - n])
+        cover = np.minimum(cover, inset)
+    return cover
+
+
 def main(section="lap", config=None):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from project import read
@@ -234,7 +248,8 @@ def main(section="lap", config=None):
     e0, n0 = sc.TO_GRID.transform(info["origin_lon"], info["origin_lat"])
     z0 = float(info["origin_height_asl_m"])
     origin = (e0, n0, z0)
-    cl = np.array([(float(r["x_east"]) + e0, float(r["y_north"]) + n0) for r in csv.DictReader((out_dir / "centreline.csv").open())][::8])
+    cl_all = np.array([(float(r["x_east"]) + e0, float(r["y_north"]) + n0) for r in csv.DictReader((out_dir / "centreline.csv").open())])
+    cl = cl_all[::8]
     tree = cKDTree(cl)
     dist = lambda e, n: tree.query(np.c_[np.ravel(e), np.ravel(n)])[0].reshape(np.shape(e))      # noqa: E731
     dem = bt.Dem(root / cfg["data"]["dem"], cfg["elevation"]["dem_smooth_px"], cfg["elevation"].get("ground_opening_px", 0))
@@ -269,10 +284,19 @@ def main(section="lap", config=None):
     D = dist(GX, GY)
     land = GZ > 0.3
     GZ = np.where(land, GZ, -3.0)                                   # the shore dips under the sea sheet
-    GZ = GZ - c["sink_m"] * (1 - smoothstep((D - (near_m - 2 * h)) / (4 * h)))      # under the near terrain where they overlap
+    # Cover: how far each node lies inside the near terrain (build_track draws it to far_terrain.max_distance_m from
+    # the road, but only inside the lap's bounding box + far_terrain.margin_m). 0.19.3 (Chris, 13 Dec: "the distant
+    # horizon still shows sea and coastline" down Bray Hill): the island mesh started 1,200 m from the road
+    # everywhere, so beyond the box edge, 600 to 1,200 m off the road at the lap's four extremes (south of
+    # Quarterbridge, 1,947; Ramsey; the west at 13,700; the north), there was no ground at all and the sea sheet
+    # showed through: from Bray Hill a bay with a shore straight ahead over Pulrose and Kewaigue. With
+    # fill_terrain_gap the island mesh starts where the near terrain really stops. false = as 0.19.2.
+    cover = near_cover(cfg, c, cl_all, GX, GY, D)
+    GZ = GZ - c["sink_m"] * (1 - smoothstep((2 * h - cover) / (4 * h)))      # under the near terrain where they overlap
     I, J = np.meshgrid(np.arange(len(xs) - 1), np.arange(len(ys) - 1), indexing="ij")
     corners = [(I, J), (I + 1, J), (I + 1, J + 1), (I, J + 1)]
-    keep = np.any([land[p] for p in corners], axis=0) & (np.min([D[p] for p in corners], axis=0) > near_m - 2 * h)
+    keep = np.any([land[p] for p in corners], axis=0) & (np.max([cover[p] for p in corners], axis=0) < 2 * h)
+    stats["terrain_gap_cells_filled"] = int((keep & (np.min([D[p] for p in corners], axis=0) <= near_m - 2 * h)).sum())
     ce, cn = GX[:-1, :-1] + h / 2, GY[:-1, :-1] + h / 2
     cz = np.mean([GZ[p] for p in corners], axis=0)
     mat = np.full(I.shape, "grass_terrain", dtype=object)

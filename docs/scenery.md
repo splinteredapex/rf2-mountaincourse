@@ -658,7 +658,7 @@ Run 11: "you see straight through the tree line into the void". `pipeline/horizo
 
 | Objects | What | From | To |
 | --- | --- | --- | --- |
-| `Horizon_*` | the rest of the island, 150 m cells, coloured by land cover; moorland above 230 m | 1.2 km | the coast |
+| `Horizon_*` | the rest of the island, 150 m cells, coloured by land cover; moorland above 230 m | where the near terrain stops (1.2 km, or the lap's box + 600 m) | the coast |
 | `Sea` | one sheet at sea level | | 45 km |
 | `FarWoods_*` | woodland canopy as one draped surface with sides | where single trees stop (105 m) | 2.5 km |
 | `FarHedges_*` | field hedges and tree lines as low green ridges | 30 m (12 m before 0.18.0) | 700 m |
@@ -689,6 +689,25 @@ plus `far_tall_shells_margin_m` (5); low hedges stay. Cost, lap: horizon 763,688
 objects unchanged (871), 2,499 cells left to the single trees. Seen in the render at 1,905: both the tall slab and the
 light angled plane left of centre are gone; the trees and houses behind show (`out/fixes_0190/qb_1905_*.png`, not
 committed). false = as 0.18.0.
+
+**The sea down Bray Hill (0.19.3; Chris, 13 Dec: "the distant horizon still shows sea and coastline").** Not the
+shells: a hole in the ground. `build_track.py` draws the near terrain to `far_terrain.max_distance_m` (1,500 m) from
+the road, but only inside the lap's bounding box + `far_terrain.margin_m` (600 m), and the island mesh started 1,200 m
+from the road everywhere. At the lap's four extremes (the south edge is Quarterbridge, 1,947; also Ramsey, the west at
+13,700 and the north at 32,200) a band 600-1,200 m off the road had no ground, and the sea sheet showed through it:
+from St Ninian's (about 420-700 m) a bay with a shore just right of straight ahead, over Pulrose and Kewaigue, 2.4-2.5 km
+off. Geography: Bray Hill runs south-west (true bearing 226-235); Douglas Bay lies south-east to east (130-160), behind
+the rider's left shoulder, and ahead are the Dhoo valley and the hills of Kewaigue and Santon, so the 2023 and 2025
+onboards show only houses and trees at the end of the road. `horizon.fill_terrain_gap` (true): the island mesh starts
+where the near terrain really stops (`horizon.near_cover`), 471 cells (10.6 km2) filled. Cost: +942 triangles, objects
+unchanged (871), far-land tiles unchanged (55). false = as 0.19.2.
+
+Sight lines (`tools/sea_sightlines.py`, the v16r test as a tool; eye 0.9 m, every 2 degrees, 13 km): stations 0-800,
+110 degrees either side, 1,785 lines: island bare 352 (v16r: 349), ground as drawn 350, with the build's scenery 1
+(0.19.2: 600 m, bearing 233, the hole at 2.5 km) and 0 with the fill. Stations 0-1,100, all round, 4,163 lines: 0.19.2
+4 (550, 600, 700 m ahead through the hole; 150 m, 98 degrees left over the town to the open sea 11 km off, which is
+plausible), with the fill 1 (the 150 m line). The 0.18.0-0.19.0 shell switches do not reopen the sea: with all three set
+back (`far_hedges_from_m` 0, `far_hedges_clear_trees` and `far_tall_shells_beyond_trees` false) the count is the same, 1.
 
 Seen: terrain (Copernicus), where woods and hedges stand and how tall (Meta/WRI canopy height),
 building footprints (OpenStreetMap). Estimated: building heights without a mapped height, roof
