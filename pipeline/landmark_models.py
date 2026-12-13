@@ -1409,73 +1409,120 @@ def grandstand(lm, it, poly, st, lay, surface, P):
         z_s = z + float(bx.get("soffit_m", 7.6))                  # underside of the box
         z_bt = z_s + nfl * (bandh + glh) + bandh                  # top of the box (top band)
         th = max(th, z_bt - z + 1.2)
-        # -- the core: four brick walls the full height, flat roof, coping, rail
-        core = [pt(a_t - hw, 0), pt(a_t + hw, 0), pt(a_t + hw, dt), pt(a_t - hw, dt)]
-        _prism(lay, KIND, tlook, core, z - 0.3, z + th, P)
+        # -- the core: brick walls, its top stepping down towards the back (`steps`: [share of the depth, height above
+        # the apron], front first; Street View Oct 2010 and Geograph 8170923: the front part rises above the box with a
+        # rail, the back part lower, about the box's top, then lower again), coping on each step
+        steps = [(float(f_), float(h_)) for f_, h_ in (tw.get("steps") or [[1.0, th]])]
+        th = max(th, steps[0][1])
+        b0 = 0.0
+        for k_, (f_, h_) in enumerate(steps):
+            b1 = dt * f_
+            seg = [pt(a_t - hw, b0), pt(a_t + hw, b0), pt(a_t + hw, b1), pt(a_t - hw, b1)]
+            h_ = max(h_, z_bt - z - 0.5) if k_ == 0 else h_
+            _prism(lay, KIND, tlook, seg, z - 0.3, z + h_, P)
+            _prism(lay, KIND, tw.get("coping", "sill_stone"), seg, z + h_, z + h_ + 0.25, P)
+            if k_ == 0:                                           # rail round the tall front part
+                cc = np.mean(seg, axis=0)
+                for j_ in range(4):
+                    a_, b_ = seg[j_], seg[(j_ + 1) % 4]
+                    nn = (a_ + b_) / 2 - cc
+                    nn = nn / max(np.linalg.norm(nn), 1e-9)
+                    a2, b2 = a_ - nn * 0.3, b_ - nn * 0.3
+                    for zz in (z + h_ + 0.85, z + h_ + 1.25):
+                        rect(lay, "steel_grey", c, a2, b2, zz, zz + 0.05, nn, P, 0.0)
+                        rect(lay, "steel_grey", c, b2, a2, zz, zz + 0.05, -nn, P, 0.0)
+            b0 = b1
         if b_back - dt > 1.0:
             _prism(lay, KIND, tlook, [pt(a_t - hw, dt), pt(a_t + hw, dt), pt(a_t + hw, min(b_back, dt + 10.0)),
                                       pt(a_t - hw, min(b_back, dt + 10.0))], z - 0.3, z + H + 1.0, P)
-        _prism(lay, KIND, tw.get("coping", "sill_stone"), core, z + th, z + th + 0.25, P)
-        cc = np.mean(core, axis=0)
-        for k_ in range(4):                                       # rail round the roof
-            a_, b_ = core[k_], core[(k_ + 1) % 4]
-            nn = (a_ + b_) / 2 - cc
-            nn = nn / max(np.linalg.norm(nn), 1e-9)
-            a2, b2 = a_ - nn * 0.3, b_ - nn * 0.3
-            for zz in (z + th + 0.85, z + th + 1.25):
-                rect(lay, "steel_grey", c, a2, b2, zz, zz + 0.05, nn, P, 0.0)
-                rect(lay, "steel_grey", c, b2, a2, zz, zz + 0.05, -nn, P, 0.0)
-        # side walls of the core: the tall glazed stair strip near the front, small windows further back
+        # side walls of the core. The side facing the approach carries tall vertical banners (Street View Oct 2010:
+        # three Monster Energy claws one above the other on a dark banner, no windows); the far side the tall glazed
+        # stair strip near the front (Geograph 8170923, 2025). `side_banner`: {image, w, from_m (back from the core's
+        # front), z0, z1}; without it (or with branding off) both sides get the strip as before.
+        sbn = tw.get("side_banner") or {}
         for sx in (-1, 1):
             n_ = u * sx
+            if sx == s_end and brand_image(sbn.get("image")):
+                bw_, b_c = float(sbn.get("w", 1.8)), float(sbn.get("from_m", bback + 1.6))
+                tr_ = np.array([-n_[1], n_[0]])                   # the viewer's right on this face
+                m_ = pt(a_t + sx * hw, b_c)
+                brand(lay, c, m_ - tr_ * bw_ / 2, m_ + tr_ * bw_ / 2, z + float(sbn.get("z0", 8.0)), z + float(sbn.get("z1", 15.5)), n_, P, sbn["image"], 0.04)
+                continue
+            if sx == s_end and sbn:
+                continue
             rect(lay, "win:" + tw.get("glazing", "casement_white"), c, pt(a_t + sx * hw, min(bback + 0.8, dt - 1.8)),
-                 pt(a_t + sx * hw, min(bback + 2.4, dt - 0.2)), z_front, z + th - 1.0, n_, P, 0.04)
+                 pt(a_t + sx * hw, min(bback + 2.4, dt - 0.2)), z_front, z + steps[0][1] - 1.0, n_, P, 0.04)
+            if not tw.get("side_windows", True):
+                continue
             for zz in np.arange(z_front + 0.9, z + th - 2.0, 3.0):
                 for bb in np.arange(bback + 4.0, dt - 1.0, 3.5):
                     window(lay, c, pt(a_t + sx * hw, bb), vf, n_, zz, 1.2, 1.1, P, "frame_white", style="modern_dark")
-        # back wall of the core: glazed stair strip and windows (photograph 3620121)
-        rect(lay, "win:" + tw.get("glazing", "casement_white"), c, pt(a_t - 1.0, dt), pt(a_t + 1.0, dt), z + 1.0, z + th - 1.0, -vf, P, 0.04)
+        # back wall of the core: glazed stair strip (photograph 3620121)
+        rect(lay, "win:" + tw.get("glazing", "casement_white"), c, pt(a_t - 1.0, dt), pt(a_t + 1.0, dt), z + 1.0,
+             z + steps[-1][1] - 1.0, -vf, P, 0.04)
         # -- the recessed glazed floor under the box, on the core's front at the stand's deck level
         rect(lay, "win:" + tw.get("glazing", "casement_white"), c, pt(a_t - hw + 0.4, 0), pt(a_t + hw - 0.4, 0), z_front + 0.2,
              z_s - 0.35, vf, P, 0.04)
         rect(lay, "frame_white", c, pt(a_t - 0.6, 0), pt(a_t + 0.6, 0), z, z + 2.3, vf, P, 0.05)       # white door at the foot
         for sx in (-1, 1):                                        # concrete columns under the box's front corners
-            q = pt(a_t + sx * (hb - ch * 0.6), -fwd + 0.5)
+            q = pt(a_t + sx * (hb - max(ch, 0.5) * 0.6), -fwd + 0.5)
             _abox(lay, KIND, "concrete", q[0], q[1], z - 0.3, P, 0.55, 0.55, z_s - z + 0.3, hd, top=False)
-        # -- the control box
-        plan = [pt(a_t - hb, bback), pt(a_t - hb, -fwd + ch), pt(a_t - hb + ch, -fwd),
-                pt(a_t + hb - ch, -fwd), pt(a_t + hb, -fwd + ch), pt(a_t + hb, bback)]
-        cen_t = np.mean(plan, axis=0)
+        # -- the control box. Plan, front first from the approach side round to the far side. `bay` (photographs Geograph
+        # 7993065 of 3 Oct 2023, frontal, and 8170923 of 2025): a flat front each side of a central bay that projects
+        # `out` m, its centre facet `w` m wide between two canted facets each `cant_along` m along the front, so five
+        # facets across the front; the sides run back to the core. Without `bay`: the flat front with chamfered corners.
+        bay = bx.get("bay")
+        if bay:
+            bw2, bo, bca = float(bay.get("w", 2.6)) / 2, float(bay.get("out", 0.9)), float(bay.get("cant_along", 0.7))
+            plan = [pt(a_t - hb, bback), pt(a_t - hb, -fwd + ch), pt(a_t - hb + ch, -fwd), pt(a_t - bw2 - bca, -fwd),
+                    pt(a_t - bw2, -fwd - bo), pt(a_t + bw2, -fwd - bo), pt(a_t + bw2 + bca, -fwd), pt(a_t + hb - ch, -fwd),
+                    pt(a_t + hb, -fwd + ch), pt(a_t + hb, bback)]
+            kinds = ["side", "corner", "flat", "cant", "centre", "cant", "flat", "corner", "side"]
+        else:
+            plan = [pt(a_t - hb, bback), pt(a_t - hb, -fwd + ch), pt(a_t - hb + ch, -fwd),
+                    pt(a_t + hb - ch, -fwd), pt(a_t + hb, -fwd + ch), pt(a_t + hb, bback)]
+            kinds = ["side", "cant", "front", "cant", "side"]
+        dedup = [plan[0]]                                         # a zero chamfer leaves repeated corners: drop them
+        kinds2 = []
+        for q_, k2 in zip(plan[1:], kinds):
+            if float(np.linalg.norm(np.asarray(q_) - np.asarray(dedup[-1]))) > 1e-3:
+                dedup.append(q_)
+                kinds2.append(k2)
+        plan, kinds = dedup, kinds2
+        cen_t = np.mean([pt(a_t - hb, bback), pt(a_t + hb, bback), pt(a_t + hb, -fwd), pt(a_t - hb, -fwd)], axis=0)
         lay.look(KIND, "concrete", cen_t[0], cen_t[1], [P(*q, z_s) for q in plan][::-1], np.array([0, 0, -1.0]), corners=False)
+
+        def _face(fa, fb):
+            fa_, fb_ = np.asarray(fa, float), np.asarray(fb, float)
+            ln_ = float(np.linalg.norm(fb_ - fa_))
+            t_ = (fb_ - fa_) / max(ln_, 1e-9)
+            nn = np.array([t_[1], -t_[0]])
+            if float(np.dot(nn, (fa_ + fb_) / 2 - cen_t)) < 0:
+                nn, t_, fa_, fb_ = -nn, -t_, fb_, fa_
+            return fa_, fb_, ln_, t_, nn
+
+        faces = [(plan[i], plan[i + 1], kinds[i]) for i in range(len(plan) - 1)]
         bands = tw.get("bands") or [{"look": tw.get("band", "trim_black")}] * (nfl + 1)
+        plate = tw.get("plate_glass")                             # {pane_m, frame, glass}: big panes, thin frames
         zz = z_s
         for k_ in range(nfl + 1):
             bd = bands[min(k_, len(bands) - 1)]
             _prism(lay, KIND, bd.get("look", "trim_black"), plan, zz, zz + bandh, P, top=False)
-            # the band's lettering: front face the full text, canted and side faces the short form
-            faces = [(plan[2], plan[3], "front"), (plan[1], plan[2], "cant"), (plan[3], plan[4], "cant"),
-                     (plan[0], plan[1], "side"), (plan[4], plan[5], "side")]
+            # the band's print: each face its image (`images` by face kind), else block letters
             for fa, fb, kind_ in faces:
-                img_ = brand_image((bd.get("images") or {}).get(kind_))
-                if img_:                                          # the band's print as an image, the face's full size
-                    fa_, fb_ = np.asarray(fa, float), np.asarray(fb, float)
-                    t_ = (fb_ - fa_) / max(float(np.linalg.norm(fb_ - fa_)), 1e-9)
-                    nn = np.array([t_[1], -t_[0]])
-                    if float(np.dot(nn, (fa_ + fb_) / 2 - cen_t)) < 0:
-                        nn, fa_, fb_ = -nn, fb_, fa_
+                imgs_ = bd.get("images") or {}
+                img_ = brand_image(imgs_.get(kind_) or (imgs_.get("front") if kind_ == "flat" and not bay else None))
+                if img_:
+                    fa_, fb_, ln_, t_, nn = _face(fa, fb)
                     brand(lay, c, fa_, fb_, zz, zz + bandh, nn, P, img_, 0.02)
                     continue
-                rows = bd.get(kind_) or ([] if kind_ == "front" else bd.get("short") and [bd["short"]]) or []
-                if kind_ == "front":
-                    rows = bd.get("rows") or []
-                if not rows:
+                if imgs_ and brand_image(next(iter(imgs_.values()))):
+                    continue                                      # images on: a face without one is plain band
+                rows = (bd.get("rows") if kind_ in ("front", "centre") else bd.get(kind_)) or []
+                if not rows or kind_ == "corner":
                     continue
-                ln_ = float(np.linalg.norm(np.asarray(fb) - np.asarray(fa)))
-                t_ = (np.asarray(fb) - np.asarray(fa)) / max(ln_, 1e-9)
-                nn = np.array([t_[1], -t_[0]])
-                if float(np.dot(nn, (np.asarray(fa) + np.asarray(fb)) / 2 - cen_t)) < 0:
-                    nn, t_, fa, fb = -nn, -t_, fb, fa
-                mid_ = (np.asarray(fa) + np.asarray(fb)) / 2
+                fa_, fb_, ln_, t_, nn = _face(fa, fb)
+                mid_ = (fa_ + fb_) / 2
                 hs = [float(h_) for h_ in (bd.get("row_h") or [0.5, 0.25])]
                 tot = sum(hs[min(i_, len(hs) - 1)] for i_ in range(len(rows))) + 0.12 * (len(rows) - 1)
                 ztop = zz + bandh / 2 + tot / 2
@@ -1486,22 +1533,39 @@ def grandstand(lm, it, poly, st, lay, surface, P):
                     ztop -= hh + 0.12
             zz += bandh
             if k_ < nfl:
-                _prism(lay, KIND, bd.get("look", "trim_black"), plan, zz, zz + glh, P, top=False,
-                       glaze=(tw.get("glazing", "casement_white"), float(tw.get("bay_m", 1.4)), zz))
+                if plate:
+                    # plate glass (2023/2025 photographs: one large pane per facet on the bay, about 1 m panes on
+                    # the flats and sides, thin white frames): a glass face and white bars at the pane joints
+                    pm, fr_, gl_ = float(plate.get("pane_m", 1.05)), plate.get("frame", "frame_white"), plate.get("glass", "glass")
+                    for fa, fb, kind_ in faces:
+                        fa_, fb_, ln_, t_, nn = _face(fa, fb)
+                        rect(lay, gl_, c, fa_, fb_, zz, zz + glh, nn, P, 0.0)
+                        n_p = 1 if ln_ < 2.0 * pm + 0.6 else int(round(ln_ / pm))
+                        for j_ in range(n_p + 1):
+                            q_ = fa_ + t_ * ln_ * j_ / n_p
+                            rect(lay, fr_, c, q_ - t_ * 0.05, q_ + t_ * 0.05, zz, zz + glh, nn, P, 0.03)
+                        for z0_ in (zz, zz + glh - 0.08):
+                            rect(lay, fr_, c, fa_, fb_, z0_, z0_ + 0.08, nn, P, 0.03)
+                else:
+                    _prism(lay, KIND, bd.get("look", "trim_black"), plan, zz, zz + glh, P, top=False,
+                           glaze=(tw.get("glazing", "casement_white"), float(tw.get("bay_m", 1.4)), zz))
                 zz += glh
         roof = [cen_t + (np.asarray(q) - cen_t) * 1.02 for q in plan]
         _prism(lay, KIND, tw.get("roof", "flashing_lead"), roof, z_bt, z_bt + 0.2, P)
         for k_ in range(len(plan) - 1):                           # rail on the box roof (not along the core)
-            a_, b_ = plan[k_], plan[k_ + 1]
-            nn = (a_ + b_) / 2 - cen_t
-            nn = nn / max(np.linalg.norm(nn), 1e-9)
+            fa_, fb_, ln_, t_, nn = _face(plan[k_], plan[k_ + 1])
             for zr_ in (z_bt + 0.75, z_bt + 1.1):
-                rect(lay, "steel_grey", c, a_, b_, zr_, zr_ + 0.05, nn, P, 0.0)
-                rect(lay, "steel_grey", c, b_, a_, zr_, zr_ + 0.05, -nn, P, 0.0)
+                rect(lay, "steel_grey", c, fa_, fb_, zr_, zr_ + 0.05, nn, P, 0.0)
+                rect(lay, "steel_grey", c, fb_, fa_, zr_, zr_ + 0.05, -nn, P, 0.0)
+        for j_, (fa_, fb_, hh_) in enumerate(tw.get("roof_aerials") or []):   # thin poles on the box roof (Street View 2010)
+            q = pt(a_t + float(fa_) * hb, -fwd + float(fb_) * (fwd + bback))
+            _abox(lay, KIND, "steel_grey", q[0], q[1], z_bt + 0.2, P, 0.06, 0.06, float(hh_), hd, top=False)
         mh = float(tw.get("mast_m", 8.0))                         # lattice mast with aerials on the core's roof
         if mh > 0:
-            zr = z + th + 0.25
-            mq = pt(a_t, min(dt - 2.5, bback + 4.0))
+            mf = float(tw.get("mast_at", 0.0))                    # share of the core's depth; 0 = as before
+            mb = dt * mf if mf > 0 else min(dt - 2.5, bback + 4.0)
+            zr = z + next((h_ for f_, h_ in steps if mb <= dt * f_ + 1e-6), steps[-1][1]) + 0.25
+            mq = pt(a_t, mb)
             for sx in (-1, 1):
                 for sy in (-1, 1):
                     q = mq + u * sx * 0.45 + vf * sy * 0.45

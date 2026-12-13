@@ -112,6 +112,10 @@ def render_panel(pid, spec, C=None):
             src = Image.new("RGBA", (max(1, int(round(bw))), max(1, int(round(bh)))), ImageColor.getrgb(it["rect"]) + (255,))
         elif it.get("image"):
             src = _logo(it["image"])
+            if it.get("crop"):                      # part of a logo (the Monster claw alone), shares of the trimmed logo
+                cx0, cy0, cx1, cy1 = (float(v) for v in it["crop"])
+                src = src.crop((int(cx0 * src.width), int(cy0 * src.height), int(cx1 * src.width), int(cy1 * src.height)))
+                src = src.crop(src.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox())
             if it.get("tint"):                      # the logo in one colour (RST's white outline on a white sign)
                 t_ = Image.new("RGBA", src.size, ImageColor.getrgb(it["tint"]) + (0,))
                 t_.putalpha(src.getchannel("A"))
@@ -159,16 +163,26 @@ def atlas():
     pad = int(C.get("pad_px", 8))
     AW = int(C.get("atlas_w", 2048))
     ims = {pid: panel_image(pid) for pid in (C.get("panels") or {})}
+    # tall panels (a vertical banner) stand in a column at the right; the shelves fill the width beside them
+    tall = sorted((k for k in ims if ims[k].height > 2.5 * ims[k].width and ims[k].height > 400), key=lambda k: k)
+    col_pos, cx, col_h = {}, AW, 0
+    for pid in tall:
+        cx -= ims[pid].width + 2 * pad
+        col_pos[pid] = (cx, 0)
+        col_h = max(col_h, ims[pid].height + 2 * pad)
+
     def shelves(order):
-        pos, x, y, row_h = {}, 0, 0, 0
+        pos, x, y, row_h = dict(col_pos), 0, 0, 0
         for pid in order:
+            if pid in col_pos:
+                continue
             w, h = ims[pid].width + 2 * pad, ims[pid].height + 2 * pad
-            if x + w > AW:
+            if x + w > (cx if y < col_h else AW):
                 x, y, row_h = 0, y + row_h, 0
             pos[pid] = (x, y)
             x += w
             row_h = max(row_h, h)
-        return pos, y + row_h
+        return pos, max(y + row_h, col_h)
     # shelf packing, tallest first; of a few orders within a shelf height, the one that packs lowest (so adding or
     # renaming a panel does not tip the atlas into the next power of two by the luck of the order)
     tries = [sorted(ims, key=f) for f in (lambda k: (-ims[k].height, k), lambda k: (-ims[k].height, -ims[k].width, k),
