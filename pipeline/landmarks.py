@@ -295,9 +295,20 @@ class Landmarks:
         p = hits[0][1]
         p = p if p.geom_type == "Point" else p.centroid
         x, y = p.x + float(it.get("shift_e_m", 0.0)), p.y + float(it.get("shift_n_m", 0.0))
+        # Never a trunk on the drivable road: where the built road covers the mapped point (Braddan, 13 Dec: the oak
+        # fell 1.7 m inside the right edge because our road runs over the map's roundabout ring), hold it at
+        # min_edge_m beyond the edge on its own side until the road there is reshaped.
+        note = "map point; size estimated"
+        k = int(np.argmin((sc.pe - x) ** 2 + (sc.pn - y) ** 2))
+        o = float((x - sc.pe[k]) * sc.le[k] + (y - sc.pn[k]) * sc.ln[k])
+        need = sc.half[k] + float(it.get("min_edge_m", 1.5))
+        if abs(o) < need:
+            side = 1.0 if o >= 0 else -1.0
+            x, y = sc.pe[k] + sc.le[k] * side * need, sc.pn[k] + sc.ln[k] * side * need
+            note += f"; held {need - abs(o):.1f} m off the map point, clear of the built road"
         z = float(surface(np.array([x]), np.array([y]))[0])
         sc._tree(lay, x, y, z, P, h=float(it.get("height_m", 14.0)), species=it.get("species", "oak"), full=True)
-        self.rows.append(self._row(it, Point(x, y), "tree", "map point; size estimated"))
+        self.rows.append(self._row(it, Point(x, y), "tree", note))
 
     def _wall_run(self, it, lay, surface, P):
         sc = self.sc
