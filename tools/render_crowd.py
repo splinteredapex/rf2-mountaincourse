@@ -68,7 +68,10 @@ def make_person(rng, spec):
         HumanService.set_character_skin(asset("skins", spec["skin"], ".mhmat"), body, skin_type="MAKESKIN")
     except Exception as ex:
         print("SKIN", ex)
-    for kind, name in (("hair", spec["hair"]), ("eyebrows", "eyebrow001"), ("eyes", "brown")):
+    # eyes: the "low-poly" eye mesh (its default material is brown.mhmat). Up to 13 Dec this asked for eyes/brown,
+    # which is a material, not an eye mesh: the lookup failed ("ASSET eyes brown"), no eyes were added and the empty
+    # sockets rendered red (Chris, 0.19.2 lap: "the crowd ... have red eyes")
+    for kind, name in (("hair", spec["hair"]), ("eyebrows", "eyebrow001"), ("eyes", "low-poly")):
         try:
             HumanService.add_mhclo_asset(asset(kind, name, ".mhclo"), body, asset_type=kind.capitalize() if kind != "eyebrows" else "Eyebrows")
         except Exception as ex:

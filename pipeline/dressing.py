@@ -125,7 +125,7 @@ class Dressing:
         them): such a group is marked soft and behind_edge passes over it."""
         sc = self.sc
         soft_mats = ("air_fence", "af_ad_", "straw", "bale_", "barrier_red_white")
-        I, C, LO, HI, H, BK, SF = [], [], [], [], [], [], []
+        I, C, LO, HI, H, BK, SF, BH = [], [], [], [], [], [], [], []
         for pts, h, w, mat, kind, base in getattr(sc, "edge_log", []):
             if len(pts) < 2 or base > 0.5 or h < min_h:
                 continue
@@ -146,28 +146,30 @@ class Dressing:
             HI.append(ed[ok] + w / 2)
             H.append(np.full(int(ok.sum()), h + base))
             BK.append(np.where(mat == "bank" and w >= 2.5, ed[ok], np.nan))     # a spectator bank: people stand on it
+            BH.append(np.full(int(ok.sum()), h + base if (mat == "bank" and w >= 2.5) else np.nan))   # ... at its own height, not a hedge's beside it
             SF.append(np.full(int(ok.sum()), mat.startswith(soft_mats)))
         self.edge_groups = {}
         if not I:
             return
-        I, C, LO, HI, H, BK, SF = (np.concatenate(v) for v in (I, C, LO, HI, H, BK, SF))
+        I, C, LO, HI, H, BK, SF, BH = (np.concatenate(v) for v in (I, C, LO, HI, H, BK, SF, BH))
         # a sample also covers the next station each way (the stations are closer than the samples in bends)
         I = np.concatenate([I, np.clip(I + 1, 0, self.n - 1), np.clip(I - 1, 0, self.n - 1)])
-        C, LO, HI, H, BK, SF = (np.tile(v, 3) for v in (C, LO, HI, H, BK, SF))
+        C, LO, HI, H, BK, SF, BH = (np.tile(v, 3) for v in (C, LO, HI, H, BK, SF, BH))
         key = I * 2 + C
         order = np.lexsort((LO, key))
-        key, LO, HI, H, BK, SF = key[order], LO[order], HI[order], H[order], BK[order], SF[order]
+        key, LO, HI, H, BK, SF, BH = key[order], LO[order], HI[order], H[order], BK[order], SF[order], BH[order]
         cuts = np.flatnonzero(np.diff(key)) + 1
         for a_, b_ in zip(np.r_[0, cuts], np.r_[cuts, len(key)]):
             groups = []
-            for lo, hi, h, bk, sf_ in zip(LO[a_:b_], HI[a_:b_], H[a_:b_], BK[a_:b_], SF[a_:b_]):
+            for lo, hi, h, bk, sf_, bh in zip(LO[a_:b_], HI[a_:b_], H[a_:b_], BK[a_:b_], SF[a_:b_], BH[a_:b_]):
                 bk = None if np.isnan(bk) else float(bk)
+                bh = None if np.isnan(bh) else float(bh)
                 if groups and lo <= groups[-1][1] + merge_m:
                     g = groups[-1]
                     groups[-1] = (g[0], max(g[1], float(hi)), max(g[2], float(h)), g[3] if g[3] is not None else bk,
-                                  g[4] and bool(sf_))
+                                  g[4] and bool(sf_), max(v for v in (g[5], bh, -1.0) if v is not None) if (g[5] or bh) else None)
                 else:
-                    groups.append((float(lo), float(hi), float(h), bk, bool(sf_)))
+                    groups.append((float(lo), float(hi), float(h), bk, bool(sf_), bh))
             self.edge_groups[int(key[a_])] = groups
 
     def edges_at(self, i, col, hard=False):
@@ -176,7 +178,8 @@ class Dressing:
 
     def behind_edge(self, i, col, need=1.0):
         """The nearest place behind a real edge with `need` metres of room at station i: (offset of the far face
-        beyond the road edge, room behind it, height of the tallest thing in front, bank-top centre or None).
+        beyond the road edge, room behind it, height of the tallest thing in front, bank-top centre or None, height of
+        that spectator bank itself or None).
         None where nothing is drawn within reach. Soft groups (padding only) are passed over."""
         gs = self.edges_at(i, col)
         tall = 0.0
@@ -186,7 +189,7 @@ class Dressing:
             if g[4]:
                 continue
             if room >= need or g[3] is not None:
-                return g[1], room, tall, g[3]
+                return g[1], room, tall, g[3], (g[5] if len(g) > 5 else None)
         return None
 
     def film_barrier(self, i, col, classes=None, reach=0):

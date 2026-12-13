@@ -1316,11 +1316,36 @@ def _grandstand_ads(lay, ends, z0, z1, out, P, salt, station_m=300.0):
     adverts.board_runs(lay, "RaceDay", "grandstand", st_, d, np.full(n, z0), np.full(n, z1), o, P, piece_m=8.0, salt=salt * 97)
 
 
-def _flag(lay, c, q, z0, h, t, look, P, kind=KIND):
-    """A thin flagpole with a small flag (atlas colour) flying along t."""
+def _flag(lay, c, q, z0, h, t, look, P, kind=KIND, k=0):
+    """A thin flagpole with a flag flying along t. With the flying flags on (config/crowds.yaml flags.animated) it is
+    the crowd's animated flag (pipeline/flags.py: frames played by the game, one of four phase materials, the cloth
+    bent in a shallow S; design k-th of flags.NAMES, ESTIMATED: the film shows a row of national flags, not which).
+    Chris, 13 Dec 0.19.2 lap: "flags are still rigid" - the Grandstand's flags were plain coloured boards."""
     _abox(lay, kind, "steel_white", q[0], q[1], z0, P, 0.07, 0.07, h, 0.0, top=False)
-    for s_ in (1, -1):
-        rect(lay, look, c, q, q + t * 1.1, z0 + h - 0.75, z0 + h - 0.05, np.array([-t[1], t[0]]) * s_, P, 0.0, kind)
+    import yaml
+    from pathlib import Path
+    fc = (yaml.safe_load((Path(__file__).resolve().parents[1] / "config/crowds.yaml").read_text()) or {}).get("flags") or {}
+    if not fc.get("animated", True):
+        for s_ in (1, -1):
+            rect(lay, look, c, q, q + t * 1.1, z0 + h - 0.75, z0 + h - 0.05, np.array([-t[1], t[0]]) * s_, P, 0.0, kind)
+        return
+    import flags as flags_mod
+    w, hh = flags_mod.CARD_M
+    m = lay.mesh(kind, flags_mod.phase_mat(k), q[0], q[1])
+    u0, v0, u1, v1 = flags_mod.cell_uv(flags_mod.NAMES[k % len(flags_mod.NAMES)])
+    r3 = np.array([t[0], t[1], 0.0])
+    up = np.array([0.0, 0.0, 1.0])
+    nrm = np.cross(r3, up)
+    b0 = np.array([q[0], q[1], z0 + h - 0.05 - hh])
+    bend = [0.0, 0.07 * w, -0.05 * w, 0.06 * w]
+    for j in range(3):
+        a_, b_ = j / 3, (j + 1) / 3
+        pa, pb = b0 + r3 * w * a_ + nrm * bend[j], b0 + r3 * w * b_ + nrm * bend[j + 1]
+        pts = [P(*pa), P(*pb), P(*(pb + up * hh)), P(*(pa + up * hh))]
+        ua, ub = u0 + (u1 - u0) * a_, u0 + (u1 - u0) * b_
+        uv = [(ua, v0), (ub, v0), (ub, v1), (ua, v1)]
+        m.face(pts, nrm, uv)
+        m.face(pts, -nrm, uv)
 
 
 def grandstand(lm, it, poly, st, lay, surface, P):
@@ -1440,7 +1465,7 @@ def grandstand(lm, it, poly, st, lay, surface, P):
         fl = o.get("flags", ["sign_red", "sign_blue", "steel_white", "banner_yellow", "sign_green"])
         if fl and lm.sc.c.get("race_day", True):
             for k_, a in enumerate(np.arange(-L + 2.0, L - 1.0, float(o.get("flag_pitch_m", 7.0)))):
-                _flag(lay, c, pt(a, depth - 0.3), z + H, 4.5, u, fl[k_ % len(fl)], P)
+                _flag(lay, c, pt(a, depth - 0.3), z + H, 4.5, u, fl[k_ % len(fl)], P, k=k_)
         for zz in (z + H + 0.55, z + H + 1.05):                    # rail along the top row
             rect(lay, "steel_white", c, pt(-L, depth - 0.1), pt(L, depth - 0.1), zz, zz + 0.06, vf, P, 0.0)
     # race-control tower, rebuilt 13 Dec (Chris: "it's actually a four-sided building"; docs/model-makeovers.md
