@@ -158,9 +158,10 @@ landmarks:
                  wall_texts: [{text: "THE QUARTERBRIDGE", at: front, along: 0.3, z: 3.32, h: 0.3, ink: trim_black},
                               {rows: ["OKELL'S"], bearing_deg: 62, along: 0.5, z: 3.55, h: 0.85, ink: trim_black},
                               {rows: ["FINE ALES"], bearing_deg: 62, along: 0.5, z: 3.0, h: 0.32, ink: trim_black}]}
-    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_cream, roof: slate_grey, roof_shape: hipped, pitch_deg: 30, storeys: 2, storey_h: 3.1}
+    # 13 Dec: wall render_buff (was render_cream, which rendered pale blue-grey in shade; pipeline/styles.py FAMILY_ONLY)
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_buff, roof: slate_grey, roof_shape: hipped, pitch_deg: 30, storeys: 2, storey_h: 3.1}
     measured: footprint (map); seen in the 2023 onboard (55.4-56.3 s) the east end facing the approach is a blank buff wall under a hipped slate roof with two rows of dark lettering, a rendered stack behind it, spectators on a fenced terrace at its foot; seen in photographs of 31 Mar 2018 (Geograph 5734331) and 29 Jun 2020 (CAMRA) cream-yellow render with navy plinth, band, sills and gutters, hipped slate roof, three first-floor sashes over a flat-roofed bar front with a dark canopy, a two-storey canted bay at the west end with a window on each face and its own hipped slate roof, THE QUARTERBRIDGE in black capitals on the front; pink-cream with red bands in 2010-11 (Geograph 1883807, 2389987); closed 30 Jun 2020, future uncertain (CAMRA, 3 Jul 2023); Chris's landmark photo set (8 Dec 2026)
-    estimated: heights; the bar front's reach along the front (30-86 %) and depth 2.2 m; the bay's size and that it stands at the far end of the front as built (check in the game); the lettering on the east wall is in our block letters, not the brewery's serif face; its size and height on the wall are read off the film frame (13 Dec, OKELL'S added above FINE ALES now that real pub and brewery names may be reproduced, Chris 13 Dec; the blue band is kept to the north front, as the film shows the east end plain); present state of the closed pub (nothing dated after June 2020 found; the 2023 film shows it still painted cream)
+    estimated: heights; the bar front's reach along the front (30-86 %) and depth 2.2 m; the bay's size and that it stands at the far end of the front as built (check in the game); the lettering on the east wall is in our block letters, not the brewery's serif face; its size and height on the wall are read off the film frame (13 Dec, OKELL'S added above FINE ALES now that real pub and brewery names may be reproduced, Chris 13 Dec; the blue band is kept to the north front, as the film shows the east end plain); present state of the closed pub (nothing dated after June 2020 found; the 2023 film shows it still painted cream); the wall colour (render_buff 0.92, 0.83, 0.66, warmer than the film's shaded walls, 126, 119, 112 at 56.8 s and 130, 124, 119 at 55.8 s, as sunlit render under a blue sky is)
 
   # 12 Dec: the two other buildings a regular looks for at the junction.
   - name: Quarterbridge, white flat-roofed cafe building (left, before the junction)
@@ -557,6 +558,22 @@ landmarks:
     style: {kind: church, wall: pebbledash_buff, roof: slate_grey, chimneys: 0, tower: {height: 17, size: 4.6, at: west}}
     measured: footprint 22 x 22 m (cruciform), 30-50 m left of the course at the north end of the village (map); seen in the 2023 onboard (485.6-486.2 s) its square tower with corner pinnacles above the roofs ahead on the left; seen in photographs of 6 Aug 2015 (Geograph 4614699), 16 May 2023 (7551356) and 20 Feb 2024 (Wikimedia Commons) brown and buff render with stone dressings, grey slate, cruciform with gabled transepts and slim octagonal turrets at the east corners, a west tower of three stages with louvred belfry openings, battlements and four corner pinnacles, a stone and timber lych gate on the road edge; 1835, by John Welch (Michael Commissioners)
     estimated: tower 17 m to the parapet (about 20 m to the pinnacle tips by eye) and 4.6 m square; the transepts, east turrets and the lych gate are not modelled (it was dark stone with a 15 m tower)
+
+  # 13 Dec (stream E): the stone chapel the riders pass at the left pavement in the middle of the village. The survey
+  # had logged it on the right and the build drew the mapped footprint as a white villa 7.6 m back.
+  - name: Kirk Michael, stone chapel at the pavement (left)
+    station_ref: [23394, 23410]
+    side: L
+    within_m: 16
+    area_m2: [129, 137]
+    model: chapel
+    model_only: true
+    model_opts: {wall: stone_manx, side_wall: stone_manx, roof: slate_grey, pitch_deg: 38, wall_m: 5.2, keep_axis: true,
+                 front_windows: 0, side_windows: 3, side_sill_m: 1.3, side_window_w: 1.3, head: 0.5, arch: round, surround: brick_buff,
+                 road_openings: [window, window, door, window, window], door_w: 1.2, door_h: 2.4, door_look: door_green}
+    style: {kind: church, wall: stone_manx, roof: slate_grey, chimneys: 0}
+    measured: footprint 13.9 x 11.8 m, 132 m2, its long side along the road (map, Overture 196cb81e, Microsoft ML footprint); seen in the 2023 onboard (488.6-488.7 s) a dark grey rubble-stone chapel on the LEFT with its long wall at the back of a narrow pavement, flush with the white two-storey house before it, tall round-arched windows with small panes in buff brick surrounds and a sill band, a green round-arched door between them, a slate roof; seen in the 2025 onboard (Harrison 399.5-399.7 s) the same wall, two big round-arched windows before the green door
+    estimated: the order of the openings (window, window, door, window, window; the 2023 frame shows window, door, window, window and the 2025 frame window, window, door), heights and pitch, the window size; the gables (not seen; the approach gable is hidden by the white house, the far one is passed); the chapel's name (not found)
 
   - name: Bishopscourt
     building: Bishopscourt

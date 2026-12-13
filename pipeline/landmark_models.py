@@ -163,7 +163,7 @@ FONT = {
     "S": ["011", "100", "010", "001", "110"], "T": ["111", "010", "010", "010", "010"], "U": ["101", "101", "101", "101", "111"],
     "V": ["101", "101", "101", "101", "010"], "W": ["101", "101", "111", "111", "101"], "X": ["101", "101", "010", "101", "101"],
     "Y": ["101", "101", "010", "010", "010"], "Z": ["111", "001", "010", "100", "111"], "-": ["000", "000", "111", "000", "000"],
-    "'": ["010", "010", "000", "000", "000"], "&": ["010", "101", "010", "101", "011"], ".": ["000", "000", "000", "000", "010"],
+    "'": ["1", "1", "0", "0", "0"], "&": ["010", "101", "010", "101", "011"], ".": ["000", "000", "000", "000", "010"],
     "0": ["111", "101", "101", "101", "111"], "1": ["010", "110", "010", "010", "111"], "2": ["110", "001", "010", "100", "111"],
     "3": ["110", "001", "010", "001", "110"], "4": ["101", "101", "111", "001", "001"], "5": ["111", "100", "110", "001", "110"],
     "6": ["011", "100", "110", "101", "010"], "7": ["111", "001", "010", "010", "010"], "8": ["010", "101", "010", "101", "010"],
@@ -175,21 +175,25 @@ def letters(lay, c, mid, t, out, z0, h, text, ink, P, kind=KIND, off=0.06):
     """Paint `text` centred on a wall at mid (letters h high, bottom at z0) as block-font strokes."""
     text = str(text).upper()
     px = h / 5.0
-    adv = px * 4.0
-    w = adv * len(text) - px
+    # each glyph advances its own width plus one cell (the apostrophe is one cell wide, 13 Dec: OKELL'S at Quarterbridge
+    # read with a letter-wide gap)
+    advs = [px * (len(FONT.get(ch, ["111"])[0]) + 1) for ch in text]
+    w = sum(advs) - px
     left = mid - t * w / 2
+    xs = np.concatenate([[0.0], np.cumsum(advs)[:-1]])
     for j, ch in enumerate(text):
         if ch == " ":
             continue
         rows = FONT.get(ch, ["111"] * 5)
-        x0 = left + t * (j * adv)
+        x0 = left + t * float(xs[j])
         for r, bits in enumerate(rows):
             zt = z0 + h - r * px
             k = 0
-            while k < 3:
+            nb = len(bits)
+            while k < nb:
                 if bits[k] == "1":
                     e = k
-                    while e + 1 < 3 and bits[e + 1] == "1":
+                    while e + 1 < nb and bits[e + 1] == "1":
                         e += 1
                     rect(lay, ink, c, x0 + t * (k * px), x0 + t * ((e + 1) * px), zt - px, zt, out, P, off, kind)
                     k = e + 1
@@ -680,11 +684,17 @@ def inn(lm, it, poly, st, lay, surface, P):
     return n
 
 
-def lancet(lay, c, mid, t, out, z0, w, h, P, surround="sill_stone", kind=KIND, glass="window", head=0.9):
+def lancet(lay, c, mid, t, out, z0, w, h, P, surround="sill_stone", kind=KIND, glass="window", head=0.9, round_head=False):
     """Pointed church window: dark glass in a stone surround with a pointed head (head = its height / width; about
-    0.5 reads as a round head)."""
+    0.5 reads as a round head). round_head: a true semicircular head of 8 segments instead (Kirk Michael chapel)."""
     rect(lay, surround, c, mid - t * (w / 2 + 0.12), mid + t * (w / 2 + 0.12), z0 - 0.12, z0 + h, out, P, 0.03, kind)
     rect(lay, glass, c, mid - t * w / 2, mid + t * w / 2, z0, z0 + h, out, P, 0.05, kind)
+    if round_head:
+        for look_, r_, o_ in ((surround, w / 2 + 0.12, 0.03), (glass, w / 2, 0.05)):
+            m_ = mid + out * o_
+            arc = [P(*(m_ + t * r_ * math.cos(math.pi * k / 8)), z0 + h + r_ * math.sin(math.pi * k / 8)) for k in range(9)]
+            lay.look(kind, look_, c[0], c[1], [P(*(m_ - t * r_), z0 + h)] + arc[:-1], np.array([*out, 0.0]), corners=False)
+        return
     a, b = mid - t * (w / 2 + 0.12) + out * 0.03, mid + t * (w / 2 + 0.12) + out * 0.03
     lay.look(kind, surround, c[0], c[1], [P(*a, z0 + h), P(*b, z0 + h), P(*(mid + out * 0.03), z0 + h + w * head + 0.12)],
              np.array([*out, 0.0]), corners=False)
@@ -734,6 +744,7 @@ def chapel(lm, it, poly, st, lay, surface, P):
     ka, kb = (int(surface.station_offset(np.array([q_[0]]), np.array([q_[1]]))[0][0]) for q_ in (pt(-L, 0), pt(L, 0)))
     first = -1.0 if lm.sc.st[ka] <= lm.sc.st[kb] else 1.0           # the end of u the lap reaches first
     sw_ = float(o.get("side_window_w", 0.8))
+    rnd = o.get("arch") == "round"                                  # true round heads (Kirk Michael chapel, 2023 488.7 s)
     for s_ in (-1, 1):                                              # side walls and their windows
         n = v * s_
         p0, p1 = (pt(-L, s_ * W), pt(L, s_ * W)) if s_ < 0 else (pt(L, s_ * W), pt(-L, s_ * W))
@@ -744,10 +755,10 @@ def chapel(lm, it, poly, st, lay, surface, P):
             at = pt(first * (-L + 2 * L * (k + 0.5) / ns), s_ * W)
             if ops and ops[k] == "door":
                 lancet(lay, c, at, u, n, z, float(o.get("door_w", 1.1)), float(o.get("door_h", 2.1)), P, sur,
-                       glass=o.get("door_look", "door"), head=head)
+                       glass=o.get("door_look", "door"), head=head, round_head=rnd)
                 continue
             lancet(lay, c, at, u, n, z + float(o.get("side_sill_m", 1.6)), sw_,
-                   max(hw - float(o.get("side_sill_m", 1.6)) - 1.3, 0.8), P, sur, head=head)
+                   max(hw - float(o.get("side_sill_m", 1.6)) - 1.3, 0.8), P, sur, head=head, round_head=rnd)
     for s_ in (-1, 1):                                              # gable walls
         n = u * s_
         lk = wall if s_ == sf else side

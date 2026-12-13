@@ -83,6 +83,15 @@ ATLAS = {
     ],
 }
 CELLS = {name: (atlas, i) for atlas, cells in ATLAS.items() for i, (name, _) in enumerate(cells)}
+# Looks drawn only with a textured family (vertex-colour tint, styles.FAMILY), never as a flat atlas cell: the bld_wall
+# atlas is full (64 cells) and adding a cell would move every UV. Each must sit at or under its family's brightest look
+# per channel, so FAMILY_RGB (and every other look's tint) stays as it was.
+FAMILY_ONLY = {
+    # Quarterbridge pub (13 Dec): "cream-yellow" render in photographs 2018-2020 (docs/model-makeovers.md); render_cream
+    # (0.91, 0.88, 0.79) read pale blue-grey in shade. The 2023 film's shaded walls read 126, 119, 112 (56.8 s) and
+    # 130, 124, 119 (55.8 s), so the sunlit albedo is warmer still. ESTIMATED: blue/red about 0.72 (0.78 still rendered grey in shade offline).
+    "render_buff": (0.92, 0.83, 0.66),
+}
 
 # Walls and roofs of buildings are drawn with real textured materials (config/materials.yaml), one per
 # family, tinted per look and per house by vertex colour; UVs in metres, so brick courses and slate
@@ -90,7 +99,7 @@ CELLS = {name: (atlas, i) for atlas, cells in ATLAS.items() for i, (name, _) in 
 FAMILY = {
     "bld_render": ["render_white", "render_cream", "render_magnolia", "pastel_blue", "pastel_pink",
                    "pastel_yellow", "pastel_green", "render_black_white", "chimney_render", "render_salmon", "render_lilac",
-                   "render_blue_grey", "render_mauve", "render_teal"],
+                   "render_blue_grey", "render_mauve", "render_teal", "render_buff"],
     "bld_pebbledash": ["pebbledash_grey", "pebbledash_buff"],
     "bld_stone": ["stone_manx", "stone_warm", "sandstone_red", "chimney_stone", "bridge_stone", "memorial_granite"],
     "bld_brick": ["brick_red", "chimney_brick"],
@@ -109,7 +118,7 @@ FAMILY = {
     "tree_bark_birch": ["bark_silver"],
     "tree_bark_plates": ["bark_red"],
 }
-_LOOK_RGB = {name: rgb for cells in ATLAS.values() for name, rgb in cells}
+_LOOK_RGB = {**{name: rgb for cells in ATLAS.values() for name, rgb in cells}, **FAMILY_ONLY}
 FAMILY_RGB = {fam: tuple(max(_LOOK_RGB[l][k] for l in looks) for k in range(3)) for fam, looks in FAMILY.items()}
 LOOK_FAMILY = {l: fam for fam, looks in FAMILY.items() for l in looks}
 

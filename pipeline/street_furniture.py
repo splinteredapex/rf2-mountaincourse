@@ -860,7 +860,7 @@ def block_barrier(lay, d, z, P, h=1.05, depth=0.55, kind="RaceDay", module_m=2.7
     prof = [(1.0, -0.05 / h), (1.0, 0.82), (0.72, 1.0), (-0.72, 1.0), (-1.0, 0.82), (-1.0, -0.05 / h)]
     n = 0
     for k in range(len(p) - 1):
-        look = colours[k % 2]
+        look = "sign_red" if k % 2 == 0 else "steel_white"
         tk = (p[k + 1] - p[k]) / max(np.linalg.norm(p[k + 1] - p[k]), 1e-9)
         sd = np.array([-tk[1], tk[0]])
         a, b = p[k] + tk * 0.015, p[k + 1] - tk * 0.015

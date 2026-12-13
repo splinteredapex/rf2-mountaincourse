@@ -1669,6 +1669,9 @@ class Scenery:
           move   the footprint (and anything joined to it) straight towards or away from the road until its nearest wall
                  stands setback_m from the road edge (not on a drawn pavement), or as far as there is room;
           keep   leave it where the map has it (recorded so the next pass does not move it), optionally with a look;
+          square as move, after redrawing the footprint as a rectangle square to the road of its own length and depth,
+                 starting at station_from_m when that is earlier (a machine-traced outline with a notch, or metres along
+                 from where the film shows one straight wall at the pavement);
           add    a house the map lacks, station_from_m to station_to_m, setback_m from the edge, 8 m deep (stage "add",
                  before film_buildings.apply, which then styles it from the film rows and adds no second one);
           clear  no house added from a film row on that side and stretch (film_buildings, Scenery._film_buildings).
@@ -1767,7 +1770,7 @@ class Scenery:
                         self.hand_fronts.append(dict(station_m=round(float(self.st[j])), side=side, action="clear", was_m="", now_m=""))
                         changed += 1
                 continue
-            if act not in ("move", "keep"):
+            if act not in ("move", "keep", "square"):
                 continue
             hits = by_id(r["map_id"].strip())
             if not hits:
@@ -1775,6 +1778,43 @@ class Scenery:
                 continue
             i = hits[0]
             look(i, r)
+            if act == "square":
+                # an irregular machine-traced footprint (a notch on the road side) whose film shows one straight wall at
+                # the pavement: redrawn as a rectangle square to the road over the footprint's own length and depth,
+                # then moved like `move` (Kirk Michael chapel, 13 Dec)
+                g0 = self.buildings[i][1]
+                xy = shapely.get_coordinates(g0)[:, :2]
+                _, j0 = tree.query(xy.mean(0))
+                t0 = np.array([self.te[j0], self.tn[j0]])
+                n0 = np.array([self.le[j0], self.ln[j0]])
+                al, ac = (xy - xy.mean(0)) @ t0, (xy - xy.mean(0)) @ n0
+                # ... of its own length, starting at the row's first station when that is earlier (a machine-traced outline
+                # can sit metres along from the wall the film shows), drawn straight at its set-back and cut 0.5 m clear of
+                # the neighbours already there
+                ends = [float((np.array([self.pe[k], self.pn[k]]) - xy.mean(0)) @ t0)
+                        for k in (int(np.argmin(np.abs(self.st - a))), int(np.argmin(np.abs(self.st - b))))]
+                lo = min(al.min(), ends[0])
+                hi = lo + float(al.max() - al.min())
+                d0, j1, sg0 = place(g0)
+                target = max(float(r["setback_m"]), pw + 0.3 if pav is not None and pav[j1, 0 if sg0 > 0 else 1] else 0.5)
+                nn = n0 * (1.0 if float((xy.mean(0) - np.array([self.pe[j0], self.pn[j0]])) @ n0) > 0 else -1.0)
+                near = float(((xy - np.array([self.pe[j0], self.pn[j0]])) @ nn).min())    # nearest point's offset now
+                depth = float(ac.max() - ac.min())
+                c0 = xy.mean(0) + t0 * (lo + hi) / 2 - nn * float((xy.mean(0) - np.array([self.pe[j0], self.pn[j0]])) @ nn)
+                c0 = c0 + nn * (near - d0 + target + depth / 2)
+                hl, hd = (hi - lo) / 2, depth / 2
+                sq = Polygon([c0 - t0 * hl - nn * hd, c0 + t0 * hl - nn * hd, c0 + t0 * hl + nn * hd, c0 - t0 * hl + nn * hd])
+                nb = [g for k, (_, g) in enumerate(self.buildings) if k != i and g.geom_type == "Polygon"
+                      and not (self.film_style.get(k) or {}).get("_skip") and g.intersects(sq.buffer(0.5))]
+                if nb:
+                    cut = sq.difference(unary_union(nb).buffer(0.5))
+                    sq = max(getattr(cut, "geoms", [cut]), key=lambda x: x.area) if not cut.is_empty else g0
+                self.buildings[i] = (self.buildings[i][0], sq)
+                now = place(sq)[0]
+                note(i, f"footprint squared to the road by hand, {2 * hl:.1f} x {depth:.1f} m, {d0:.1f} -> {now:.1f} m from the edge ({src})")
+                self.hand_fronts.append(dict(station_m=round((a + b) / 2), side=side, action="square", was_m=round(d0, 1), now_m=round(now, 1)))
+                changed += 1
+                continue
             if act == "keep":
                 note(i, f"left where the map has it by hand ({src})")
                 continue
