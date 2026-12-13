@@ -2616,7 +2616,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 47472,47472,R,marshal,hut,,5+,"timber shelter with pitched roof and windows, car park beyond",high,video_2023,984.7,984.7
 47481,47514,R,furniture,cars,,5+,3 cars and about 5 motorbikes in a gravel car park,high,video_2023,984.9,985.6
 47481,48190,R,people,none@,,,,high,video_2023,984.9,998.9
-47519,47519,R,furniture,portaloo,,5+,blue,high,video_2023,985.7,985.7
+47490,47490,R,furniture,portaloo,,5+,"1 blue cabin, white top, at the back of the Black Hut gravel car park at road level, before the retaining wall starts (0.18.0: moved from 47519 m and 985.7 s, which stood it on the bank behind the wall; SEEN 984.4 s)",high,video_2023,984.4,984.4
 47556,47556,L,marshal,post,,5+,frame with grey boards and fence on bank top; no people seen; may be permanent,low,video_harrison,811.6,811.6
 47752,47752,L,marshal,hut,,3-5,"3 black wrapped round bales with a small box on top, off the road; may be a marshal shelter",low,video_2023,990.4,990.4
 47767,48198,L,people,none@,,,right-hand lean: L verge seen only as a sliver at frame bottom,low,video_harrison,815.6,822.9

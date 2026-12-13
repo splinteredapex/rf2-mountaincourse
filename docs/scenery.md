@@ -382,6 +382,17 @@ unchanged. Luma spread (std, renderer default mode) on bare hill: 47,500 left 0.
 worst views 521k/176, 470k/191, 468k/158 -> 503k/178, 439k/193, 433k/159; MoorCover objects 196 -> 768 (single level,
 so GMTs 296 -> 768).
 
+**0.18.0 (review-v16w plan 6, 0.17.0 renders).** Mountain walls `wall_moor` [110, 108, 104] -> [78, 75, 70], measured in
+the 2023 onboard: the Verandah's slate retaining wall in shade (47,900 R) linear 0.13 of the sunlit road beside it, the
+rubble wall at 53,440 L in sun 0.59; with a shaded face lit about 0.15-0.25 as much as the road, both give an albedo
+about 0.6-0.7 of the road's (Chris approved darker). Verge strip (`moor_verge`, the 5 m beside the Mountain road):
+grass and flush toward the moor's straw-green, flush share 0.45 -> 0.25 (render G/R 1.11 -> 1.04; film 1.02-1.07 at
+47,450-47,500). Turf tops of walls above 230 m in `moor_bank`, not the lowland `grass_verge`. The blue box at
+47,500 R was the 2023 film's portaloo (SEEN 984.4 s, at the back of the Black Hut car park at road level), drawn on
+the bank behind the wall because the car-park mouth rule moved it: row moved to 47,490, and film things noted in a
+car park may now stand in its mouth (`dressing.film_spot(in_car_park)`); the cabin has a skid base, a deeper white top
+and a vent pipe.
+
 Not done: the ground on `L2IBLTERRAIN` (evaluation item 5, waits on the Material Editor test); shadows for the moor
 plants (darkened feet instead); the lowland verge, pasture, sod and lawn grains still carry the photo's chroma (|R-G|
 12.6-13.4, |B-G| 24-25.6 of 255; another stream's materials).
