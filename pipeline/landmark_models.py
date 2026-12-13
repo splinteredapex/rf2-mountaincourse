@@ -163,7 +163,7 @@ FONT = {
     "S": ["011", "100", "010", "001", "110"], "T": ["111", "010", "010", "010", "010"], "U": ["101", "101", "101", "101", "111"],
     "V": ["101", "101", "101", "101", "010"], "W": ["101", "101", "111", "111", "101"], "X": ["101", "101", "010", "101", "101"],
     "Y": ["101", "101", "010", "010", "010"], "Z": ["111", "001", "010", "100", "111"], "-": ["000", "000", "111", "000", "000"],
-    "'": ["010", "010", "000", "000", "000"], "&": ["010", "101", "010", "101", "011"], ".": ["000", "000", "000", "000", "010"],
+    "'": ["1", "1", "0", "0", "0"], "&": ["010", "101", "010", "101", "011"], ".": ["000", "000", "000", "000", "010"],
     "0": ["111", "101", "101", "101", "111"], "1": ["010", "110", "010", "010", "111"], "2": ["110", "001", "010", "100", "111"],
     "3": ["110", "001", "010", "001", "110"], "4": ["101", "101", "111", "001", "001"], "5": ["111", "100", "110", "001", "110"],
     "6": ["011", "100", "110", "101", "010"], "7": ["111", "001", "010", "010", "010"], "8": ["010", "101", "010", "101", "010"],
@@ -175,21 +175,25 @@ def letters(lay, c, mid, t, out, z0, h, text, ink, P, kind=KIND, off=0.06):
     """Paint `text` centred on a wall at mid (letters h high, bottom at z0) as block-font strokes."""
     text = str(text).upper()
     px = h / 5.0
-    adv = px * 4.0
-    w = adv * len(text) - px
+    # each glyph advances its own width plus one cell (the apostrophe is one cell wide, 13 Dec: OKELL'S at Quarterbridge
+    # read with a letter-wide gap)
+    advs = [px * (len(FONT.get(ch, ["111"])[0]) + 1) for ch in text]
+    w = sum(advs) - px
     left = mid - t * w / 2
+    xs = np.concatenate([[0.0], np.cumsum(advs)[:-1]])
     for j, ch in enumerate(text):
         if ch == " ":
             continue
         rows = FONT.get(ch, ["111"] * 5)
-        x0 = left + t * (j * adv)
+        x0 = left + t * float(xs[j])
         for r, bits in enumerate(rows):
             zt = z0 + h - r * px
             k = 0
-            while k < 3:
+            nb = len(bits)
+            while k < nb:
                 if bits[k] == "1":
                     e = k
-                    while e + 1 < 3 and bits[e + 1] == "1":
+                    while e + 1 < nb and bits[e + 1] == "1":
                         e += 1
                     rect(lay, ink, c, x0 + t * (k * px), x0 + t * ((e + 1) * px), zt - px, zt, out, P, off, kind)
                     k = e + 1
