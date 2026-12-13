@@ -12,8 +12,19 @@ Turn Windows HDR off first (Win+Alt+B): with HDR on, the desktop is captured as 
 the stills come out washed out. rFactor 2 draws SDR, so nothing is lost in the game.
 
 Screen order on this PC: ddagrab output 1 = left, 0 = centre, 2 = right (checked 8 Dec).
+
+The three screens of one still are taken together (13 Dec 2026, capture review 0.19.2: about half the
+side screens repeated the previous still, rotating one stale screen in three). Up to 0.19.2 each screen
+was its own ddagrab at 1/Every fps, each on its own clock, and hstack put out a still whenever any one
+screen had a new frame, with the other two as they were up to Every s before; the image muxer then kept
+one in Every s. Now each screen is grabbed -Grab times a second, stamped with the wall clock in its own
+input, and the fps filter keeps the last frame at or before each Every-s tick of a clock shared by all
+three; hstack joins frames of the same tick only. So the screens of a still are at most 1/Grab s apart
+(0.1 s), only one frame per tick is copied off the GPU, and still k of chunk c is the tick
+chunk start + (k-1) * Every s (file numbers are ticks, so a tick missed at a chunk start is skipped,
+not filled with a copy).
 #>
-param([double]$Every = 2, [string]$Name = "lap", [string]$Order = "1,0,2")
+param([double]$Every = 2, [string]$Name = "lap", [string]$Order = "1,0,2", [double]$Grab = 10)
 
 $ff = (Get-Command ffmpeg -ErrorAction SilentlyContinue).Source
 if (-not $ff) {
@@ -26,14 +37,10 @@ $root = Split-Path -Parent $PSScriptRoot
 $dir = Join-Path $root ("out\capture\{0}_{1:yyyyMMdd_HHmm}" -f $Name, (Get-Date))
 New-Item -ItemType Directory -Force $dir | Out-Null
 $idx = $Order.Split(",")
-$rate = "1/$Every"
-$in = @()
 $chains = @()
-for ($k = 0; $k -lt 3; $k++) {
-    $in += @("-f", "lavfi", "-i", "ddagrab=output_idx=$($idx[$k]):framerate=$($rate)")
-    $chains += "[$k]hwdownload,format=bgra,scale=1280:720[s$k]"
-}
+for ($k = 0; $k -lt 3; $k++) { $chains += "[$k]hwdownload,format=bgra,scale=1280:720[s$k]" }
 $graph = ($chains -join ";") + ";[s0][s1][s2]hstack=inputs=3[v]"
+$inv = [System.Globalization.CultureInfo]::InvariantCulture
 
 Write-Host "waiting for rFactor 2 ..."
 while (-not (Get-Process -Name "rFactor2*" -ErrorAction SilentlyContinue)) { Start-Sleep 2 }
@@ -42,10 +49,22 @@ $chunk = 0
 while (Get-Process -Name "rFactor2*" -ErrorAction SilentlyContinue) {
     $chunk++
     $pattern = Join-Path $dir ("c{0:000}_%03d.jpg" -f $chunk)
-    # chunk start time: still k of chunk c was taken about (k-1) * Every s after it (windows/lap_sheets.py
+    # chunk start time: still k of chunk c was taken (k-1) * Every s after it (windows/lap_sheets.py
     # joins this with the lap distance logged by windows/rf2_state.py)
-    Add-Content (Join-Path $dir "chunks.csv") ("{0},{1:yyyy-MM-ddTHH:mm:ss.fff},{2}" -f $chunk, (Get-Date), $Every)
-    & $ff -hide_banner -loglevel error -y @in -filter_complex $graph -map "[v]" -t 60 -q:v 3 $pattern
+    $start = [DateTimeOffset]::Now
+    Add-Content (Join-Path $dir "chunks.csv") ("{0},{1:yyyy-MM-ddTHH:mm:ss.fff},{2}" -f $chunk, $start.LocalDateTime, $Every)
+    # shared clock: seconds since one tick before the chunk start, so tick k (= file number k) is start + (k-1) * Every
+    $base = [int64]($start.ToUnixTimeMilliseconds() * 1000 - $Every * 1000000)
+    $in = @()
+    for ($k = 0; $k -lt 3; $k++) {
+        $src = "ddagrab=output_idx=$($idx[$k]):framerate=$($Grab.ToString($inv))," +
+               "setpts=(RTCTIME-$base)/(TB*1000000),fps=fps=1/$($Every.ToString($inv)):round=up"
+        $in += @("-f", "lavfi", "-i", $src)
+    }
+    # -copyts keeps the shared clock through ffmpeg (else each input restarts at 0); -t 60 is then 60 s of that clock;
+    # -frame_pts names each still by its tick; passthrough: no copies to fill a missed tick
+    & $ff -hide_banner -loglevel error -y -copyts @in -filter_complex $graph -map "[v]" -t 60 -fps_mode passthrough `
+        -frame_pts 1 -q:v 3 $pattern
 }
 $n = (Get-ChildItem $dir -Filter *.jpg).Count
 Write-Host "done: $n stills in $dir"

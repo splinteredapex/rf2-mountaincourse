@@ -53,7 +53,7 @@ garage and monitor are left out. Output in the run's capture folder:
 | File | Holds |
 | --- | --- |
 | `presentmon.csv` | PresentMon's raw rows (one per frame) |
-| `fps_by_km.csv` | per 500 m: `from_m`, `to_m`, `frames`, `seconds`, `avg_fps` (frames / seconds), `low1_fps` (1000 / 99th-percentile frame time), `low01_fps` (99.9th), `worst_ms` |
+| `fps_by_km.csv` | per 500 m of built station (the logger's lap distance starts at the timing line 150 m before station 0; `windows/stations.py` converts it; from 13 Dec 2026, `basis` = `built station`): `from_m`, `to_m`, `frames`, `seconds`, `avg_fps` (frames / seconds), `low1_fps` (1000 / 99th-percentile frame time), `low01_fps` (99.9th), `worst_ms` |
 | `fps_summary.txt` | what the test bed prints at the end: whole lap (average, 1 % and 0.1 % low), Quarterbridge, Glen Helen, Kirk Michael, Ramsey, the Verandah, Windy Corner, Creg-ny-Baa (ranges from `data/pace_notes.csv`, `PLACES` in `fps.py`), the three worst 10 km stretches, and the verdict |
 
 The film-against-game sheets (`windows/lap_sheets.py`) add "fps here" for each sheet's 500 m. Rerun after the
