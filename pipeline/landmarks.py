@@ -508,8 +508,9 @@ class Landmarks:
                              kind="RaceDay" if race else "Bridges",
                              banner=race or any(abs(float(sc.st[k]) - s_) < 60.0 for s_ in ban_st))
             self.rows[-1].update(name=f"Footbridge{': ' + nm if nm else ''}", type="footbridge",
-                                 measured="map (footway on a bridge over the course)" + ("; film: temporary" if race else ""),
-                                 estimated="structure, clearance 5.5 m")
+                                 measured="map (footway on a bridge over the course)" + ("; film: temporary" if race else "")
+                                 + (f"; {own['measured']}" if own.get("measured") else ""),
+                                 estimated=own.get("estimated", "structure, clearance 5.5 m"))
         self.found_footbridges = [sc.st[k] for k, _, _ in kept]
 
     def _memorial(self, it, lay, surface, P):
@@ -575,12 +576,24 @@ class Landmarks:
                               float(it.get("rise_m", 0.7)))
             self.rows.append(self._row(it, Point(*c0), "footbridge", "arched steel, plated parapets, lattice trestles (film)"))
             return
+        if it.get("form") == "stairs":
+            # a span with a banner fascia on trestles, stairs in line with the span (config `footbridges:`; the
+            # Bungalow: 2023 onboard 1029.8-1031.2 s, Geograph 8403065)
+            from landmark_models import stair_footbridge
+            ends = []
+            got = stair_footbridge(lay, lay_kind, c0, t, lft, float(sc.half[k]), lambda q: float(surface(q[0], q[1])[0]), P,
+                                   it, rows=ends)
+            sc.stats["footbridge_stairs"] = sc.stats.get("footbridge_stairs", []) + [
+                dict(station=float(sc.st[k]), clearance_m=round(got, 2), stair_ends=[[sd, round(r_, 1), round(h_, 2)] for sd, r_, h_ in ends])]
+            self.rows.append(self._row(it, Point(*c0), "footbridge", "span on trestles, stairs in line, banner fascia (film, photograph)"))
+            return
         if it.get("lattice", True):
             # steel Warren truss, permanent or race-week (film 2023 f_0784: the Ramsey TT bridge is a white lattice
             # too, not a slab; v16q drew the race-week ones as a grey slab with a thin strip); grey on the Mountain
             from landmark_models import lattice_footbridge
             look = it.get("look") or ("steel_grey" if 41000 < sc.st[k] < 55400 else "steel_white")
-            lattice_footbridge(lay, lay_kind, c0, t, lft, reach, zr, lambda q: float(surface(q[0], q[1])[0]), P, look, clear, deck_w)
+            lattice_footbridge(lay, lay_kind, c0, t, lft, reach, zr, lambda q: float(surface(q[0], q[1])[0]), P, look, clear, deck_w,
+                               along=it.get("stairs_along"))
             if banner and sc.c.get("race_day", True):
                 # Chris, v16q: "footbridges don't have sponsor hoardings (e.g. Bray Hill)". A banner the full width of
                 # the span over the truss on both faces (seen: film 2023 f_0784 Ramsey, f_0021 and the Hickman
@@ -690,7 +703,10 @@ class Landmarks:
                 if inside.any():
                     d_in, d_out = float(cs_[inside].min()), float(cs_[inside].max())
                     dists = [x_ for x_ in dists if not (d_in - 12.0 < x_ < d_out + 12.0)]
-                    dists += [x_ for x_ in (d_in - 4.5, d_out + 4.5) if 0.0 <= x_ <= part.length]
+                    cross_d = [x_ for x_ in (d_in - 4.5, d_out + 4.5) if 0.0 <= x_ <= part.length]
+                    pin_ = np.array([[part.interpolate(x_).x, part.interpolate(x_).y] for x_ in cs_[inside]])
+                    z_cross = float(np.max(surface(pin_[:, 0], pin_[:, 1])))
+                    dists += cross_d
                     fm = float(it.get("fence_m", 25.0))
                     if fm > 0:                                   # white post-and-rail fence along the track by the crossing
                         for lo_, hi_ in ((max(d_in - 2.0 - fm, 0.0), d_in - 2.0), (d_out + 2.0, min(d_out + 2.0 + fm, part.length))):
@@ -721,18 +737,38 @@ class Landmarks:
                     zp = float(surface(xy[0], xy[1])[0])
                     zt = float(surface(p.x, p.y)[0])
                     hd_ = math.atan2(tv[1], tv[0])
-                    abox(lay, "Rail", it.get("pole_look", "pole_wood"), *xy, zp - 0.2, P, 0.24, 0.24, 7.4 + (zt - zp), hd_)
+                    # near the road the poles and arms are green steel (2023 onboard 1028.3 s: every pole by the
+                    # crossing, both sides of the road, is a green tube with a green bracket arm); wooden further out
+                    near_road = Point(*xy).distance(sc.line) < float(it.get("green_within_m", 0.0))
+                    pl_ = it.get("pole_near_look", it.get("pole_look", "pole_wood")) if near_road else it.get("pole_look", "pole_wood")
+                    al_ = it.get("arm_near_look", it.get("arm_look", "pot_terracotta")) if near_road else it.get("arm_look", "pot_terracotta")
+                    # the contact wire: 5.6 m over the rails; at the two poles either side of the road it is set so the
+                    # sagging span clears the highest point of the carriageway on the crossing by wire_road_m
+                    # (ESTIMATED; 2023 onboard 1028.3 s shows it well above; the road there stands up to 1.3 m above
+                    # the ground 4.5 m off it, so the v16v wire hung 4.7 m over the road)
+                    zw = zt + 5.6
+                    if inside.any() and any(abs(dist - c_) < 0.01 for c_ in cross_d):
+                        zw = max(zw, z_cross + float(it.get("wire_road_m", 5.6)) + 0.15)
+                    za_ = max(zt + 6.5, zw + 0.9)                      # arm height (the pole grows with it)
+                    abox(lay, "Rail", pl_, *xy, zp - 0.2, P, 0.24, 0.24, za_ + 0.9 - zp, hd_)
                     am = np.array([p.x, p.y]) + nv * 0.9               # the arm, from the pole out past the track
-                    abox(lay, "Rail", it.get("arm_look", "pot_terracotta"), *am, zt + 6.5, P, 0.1, 3.8, 0.1, hd_)
-                    abox(lay, "Rail", it.get("arm_look", "pot_terracotta"), *(np.array([p.x, p.y]) + nv * 1.7), zt + 6.0, P, 0.06, 1.6, 0.06,
+                    abox(lay, "Rail", al_, *am, za_, P, 0.1, 3.8, 0.1, hd_)
+                    abox(lay, "Rail", al_, *(np.array([p.x, p.y]) + nv * 1.7), za_ - 0.5, P, 0.06, 1.6, 0.06,
                          hd_)                                            # the stay under it
-                    abox(lay, "Rail", "steel_grey", p.x, p.y, zt + 5.6, P, 0.06, 0.06, 0.9, hd_, top=False)   # hanger
-                    anchors.append((np.array([p.x, p.y]), zt + 5.6))
+                    abox(lay, "Rail", "steel_grey", p.x, p.y, zw, P, 0.06, 0.06, max(za_ - zw, 0.3), hd_, top=False)   # hanger
+                    anchors.append((np.array([p.x, p.y]), zw))
                     poles += 1
                 for e0_, e1_ in zip(anchors, anchors[1:]):
                     if e0_ is None or e1_ is None:
                         continue
                     sf.wires(lay, e0_[0], e1_[0], e0_[1], e1_[1], P, sag=0.15, n_wires=1, kind="Rail")
+                    ff = np.linspace(0, 1, 21)
+                    wp = e0_[0][None] + (e1_[0] - e0_[0])[None] * ff[:, None]
+                    on_ = shapely.contains(road, shapely.points(wp))
+                    if on_.any():                                # lowest wire over the carriageway (sag as sf.wires)
+                        zwire = e0_[1] + (e1_[1] - e0_[1]) * ff - 0.15 * 4 * ff * (1 - ff)
+                        clr = float(np.min((zwire - surface(wp[:, 0], wp[:, 1]))[on_]))
+                        sc.stats["tram_wire_clearance_m"] = round(min(clr, sc.stats.get("tram_wire_clearance_m", 99.0)), 2)
         car = it.get("tram_car")
         if car and segs:
             from landmark_models import tram_car

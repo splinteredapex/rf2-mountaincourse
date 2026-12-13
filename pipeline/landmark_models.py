@@ -1857,8 +1857,12 @@ def stand(lm, it, lay, surface, P):
     lm.rows.append(lm._row(it, Point(*c), "stand", "landmark model"))
 
 
-def lattice_footbridge(lay, kind, c0, t, lft, reach, zr, zq_of, P, look="steel_white", clear=5.5, deck_w=2.0):
-    """Permanent steel footbridge: deck with Warren-truss sides, open stair towers each end."""
+def lattice_footbridge(lay, kind, c0, t, lft, reach, zr, zq_of, P, look="steel_white", clear=5.5, deck_w=2.0, along=None,
+                       pitch_deg=37.0, stair_w=1.2):
+    """Steel footbridge: deck with Warren-truss sides, open stair towers each end. `along` ({"L": -1 or 1, "R": ...}):
+    on that side a trestle under the deck end and a straight stair running down ALONG the road instead of a tower
+    (-1 towards the approaching riders, +1 away from them), e.g. the Ramsey TT Shop bridge (2023 onboard 784.7 s)."""
+    along = along or {}
     span = 2 * reach + 3.0
     hd = math.atan2(lft[1], lft[0])
     zd = zr + clear
@@ -1883,6 +1887,21 @@ def lattice_footbridge(lay, kind, c0, t, lft, reach, zr, zq_of, P, look="steel_w
     for s in (-1, 1):                                                            # stair towers: posts + landings
         q = c0 + lft * s * (reach + 1.5)
         zq = zq_of(q)
+        d_al = along.get("L" if s > 0 else "R")
+        if d_al:
+            # trestle under the deck end (four legs, X-braced across the road) and a stair down along the road
+            for a in (-1, 1):
+                for b in (-1, 1):
+                    p2 = q + lft * a * 0.7 + t * b * (deck_w / 2 - 0.1)
+                    _strut(lay, kind, look, p2, zq_of(p2) - 0.2, p2, zd, P, 0.16)
+                for zz0, zz1 in ((zq + 0.3, (zq + zd) / 2), ((zq + zd) / 2, zd - 0.1)):
+                    pa, pb = q + lft * a * 0.7 - t * (deck_w / 2 - 0.1), q + lft * a * 0.7 + t * (deck_w / 2 - 0.1)
+                    _strut(lay, kind, look, pa, zz0, pb, zz1, P, 0.07)
+                    _strut(lay, kind, look, pb, zz0, pa, zz1, P, 0.07)
+            u = t * float(d_al)
+            _abox(lay, kind, look, *(q + u * (deck_w / 2 + 0.6)), zd, P, 1.2, stair_w + 0.2, 0.25, math.atan2(u[1], u[0]))   # top landing
+            _flight(lay, kind, look, q + u * (deck_w / 2 + 1.2), u, zd + 0.25, P, zq_of, pitch_deg, stair_w)
+            continue
         for a in (-1, 1):
             for b in (-1, 1):
                 p2 = q + lft * a * 1.4 + t * b * 1.4
@@ -2034,6 +2053,177 @@ def arched_footbridge(lay, kind, c0, t, lft, reach, zr, zq_of, P, look="copper_g
                 if j in (m // 3, 2 * m // 3):                        # ramp trestle legs
                     _strut(lay, kind, look, pa, zq_of(pa) - 0.2, pa, za, P, 0.14)
         _abox(lay, kind, look, *(q + lft * s * 1.0), ztop, P, 2.4, deck_w, 0.25, hd)             # landing joining deck and ramp
+
+
+def _flight(lay, kind, look, p0, u, z_top, P, zq_of, pitch_deg=36.0, w=1.2, z_end=None, rail=True, legs_every=3.2):
+    """One straight open steel stair flight from p0 (2D, its top) running along unit u down at pitch_deg, to the
+    ground (z_end None) or to the height z_end. Stringers, open treads, a bar balustrade each side, braced legs
+    under it. Returns (end point, end height)."""
+    p0, u = np.asarray(p0, float), np.asarray(u, float)
+    v = np.array([-u[1], u[0]])
+    tg = math.tan(math.radians(pitch_deg))
+    run = 0.0
+    while run < 30.0:                                                  # down until the line meets the end height
+        z_here = z_top - run * tg
+        tgt = (zq_of(p0 + u * run) + 0.05) if z_end is None else z_end
+        if z_here <= tgt:
+            break
+        run += 0.1
+    run = max(run, 0.6)
+    p1, z1 = p0 + u * run, z_top - run * tg
+    for b in (-1, 1):                                                  # stringers (deep channel)
+        _strut(lay, kind, look, p0 + v * b * w / 2, z_top - 0.12, p1 + v * b * w / 2, z1 - 0.12, P, 0.22)
+    n_tr = max(2, int(run / 0.27))
+    for j in range(n_tr):                                              # open treads (top and underside)
+        a, c = p0 + u * (run * j / n_tr), p0 + u * (run * j / n_tr + 0.24)
+        z_ = z_top - (run * j / n_tr) * tg - 0.01
+        q = [P(*(a - v * w / 2), z_), P(*(a + v * w / 2), z_), P(*(c + v * w / 2), z_), P(*(c - v * w / 2), z_)]
+        lay.look(kind, look, a[0], a[1], q, _up(), corners=False)
+        lay.look(kind, look, a[0], a[1], q[::-1], -_up(), corners=False)
+    if rail:
+        for b in (-1, 1):                                              # balustrade: posts, top and mid rails, bars
+            e0, e1 = p0 + v * b * w / 2, p1 + v * b * w / 2
+            _strut(lay, kind, look, e0, z_top + 1.0, e1, z1 + 1.0, P, 0.06)
+            _strut(lay, kind, look, e0, z_top + 0.1, e1, z1 + 0.1, P, 0.05)
+            nb = max(2, int(run / 0.3))
+            for j in range(nb + 1):
+                f = j / nb
+                q = e0 + (e1 - e0) * f
+                zz = z_top + (z1 - z_top) * f
+                _strut(lay, kind, look, q, zz + 0.1, q, zz + 1.0, P, 0.07 if j % 5 == 0 else 0.03)
+    nl = int(run / legs_every)
+    for j in range(1, nl + 1):                                         # braced legs under the flight
+        f = j / (nl + 1)
+        q = p0 + u * run * f
+        zz = z_top - run * f * tg - 0.2
+        zg = zq_of(q)
+        if zz - zg < 0.6:
+            continue
+        a, c = q - v * w / 2, q + v * w / 2
+        _strut(lay, kind, look, a, zg - 0.2, a, zz, P, 0.12)
+        _strut(lay, kind, look, c, zg - 0.2, c, zz, P, 0.12)
+        _strut(lay, kind, look, a, zg + 0.2, c, zz - 0.1, P, 0.06)
+        _strut(lay, kind, look, c, zg + 0.2, a, zz - 0.1, P, 0.06)
+    return p1, z1
+
+
+def stair_footbridge(lay, kind, c0, t, lft, half, zq_of, P, o, rows=None):
+    """The Bungalow footbridge: a flat steel span with a solid fascia that carries the sponsor banner on both faces,
+    on a four-legged X-braced trestle each side, with open steel stairs in line with the span (across the road, not
+    along it): one straight flight down the bank on the left, and on the right a flight down to a landing and a
+    second flight turning back beside it, on the side towards the approaching riders. Blue ahead-only signs on the
+    road-side legs, facing the riders.
+    SEEN (2023 onboard 1029.8-1031.2 s; photograph Geograph 8403065, D. Dixon, 8 Oct 2025, CC BY-SA 2.0): all the
+    above, the dark grey steel, the black banner with MONSTER ENERGY twice in white and green, the bar balustrades.
+    ESTIMATED: every dimension (photo scale from the deck: span between trestles about 12 m, landing about 3 m up)."""
+    c0, t, lft = np.asarray(c0, float), np.asarray(t, float), np.asarray(lft, float)
+    look, fas = o.get("look", "flashing_lead"), o.get("fascia", "trim_black")
+    dw = float(o.get("deck_width_m", 1.5))
+    tw = float(o.get("trestle_m", 1.2))
+    sw = float(o.get("stair_width_m", 1.1))
+    hd = math.atan2(lft[1], lft[0])
+    be = {1: float(o.get("beyond_edge_l_m", o.get("beyond_edge_m", 2.0))),
+          -1: float(o.get("beyond_edge_r_m", o.get("beyond_edge_m", 2.0)))}
+    xe = {s: half + be[s] + tw for s in (1, -1)}                       # deck end (outer face of the trestle)
+    # clearance over the highest point of the carriageway under the span (review: at least 5.5 m)
+    zroad = max(zq_of(c0 + lft * x) for x in np.linspace(-half, half, 9))
+    zd = zroad + float(o.get("clearance_m", 5.6))                      # deck underside
+    ztop = zd + 0.3                                                    # walking surface
+    mid = c0 + lft * (xe[1] - xe[-1]) / 2
+    span = xe[1] + xe[-1]
+    _abox(lay, kind, look, *mid, zd, P, span, dw, 0.3, hd)
+    lay.look(kind, look, *mid, [P(*(mid + lft * span / 2 + t * dw / 2), zd), P(*(mid - lft * span / 2 + t * dw / 2), zd),
+                                 P(*(mid - lft * span / 2 - t * dw / 2), zd), P(*(mid + lft * span / 2 - t * dw / 2), zd)],
+             -_up(), corners=False)                                    # soffit, seen from the road
+    zf0, zf1 = zd - 0.2, ztop + float(o.get("fascia_h_m", 1.15))
+    banner = o.get("banner") or {}
+    for s in (-1, 1):                                                  # fascia (the banner) on both faces
+        out = t * s
+        a, b = mid - lft * span / 2 + out * (dw / 2 + 0.02), mid + lft * span / 2 + out * (dw / 2 + 0.02)
+        rect(lay, fas, mid, a, b, zf0, zf1, out, P, 0.0, kind)
+        rect(lay, fas, mid, b - out * 0.04, a - out * 0.04, zf0, zf1, -out, P, 0.0, kind)
+        _strut(lay, kind, look, a + out * 0.03, zf1 + 0.03, b + out * 0.03, zf1 + 0.03, P, 0.07)      # top rail
+        if banner:
+            # our block letters for the banner's words (the logo art is a partner's and stays private)
+            along = lft * s                                            # reading direction (viewer's right) on this face
+            words, ink, sub, sub_ink = banner.get("text", "MONSTER"), banner.get("ink", "steel_white"), \
+                banner.get("sub", "ENERGY"), banner.get("sub_ink", "lamp_green")
+            h1, h2 = float(banner.get("h_m", 0.42)), float(banner.get("sub_h_m", 0.16))
+            zc = (zf0 + zf1) / 2
+            for f in banner.get("at", [-0.24, 0.24]):
+                m_ = mid + lft * span * f + out * (dw / 2 + 0.02)
+                wd = letters(lay, m_, m_, along, out, zc + 0.02, h1, words, ink, P, kind, 0.02)
+                letters(lay, m_, m_, along, out, zc - h2 - 0.1, h2, sub, sub_ink, P, kind, 0.02)
+                if banner.get("claw_ink"):                             # three green strokes before the word
+                    for j in range(3):
+                        q = m_ - along * (wd / 2 + 0.25 + j * 0.13)
+                        rect(lay, banner["claw_ink"], m_, q - along * 0.04, q + along * 0.04, zc - 0.3, zc + h1 + 0.02, out, P, 0.02, kind)
+    for s in (-1, 1):                                                  # trestles: four legs, X-braced across
+        xc = s * (xe[s] - tw / 2)
+        for a in (-1, 1):
+            for b in (-1, 1):
+                q = c0 + lft * (xc + a * tw / 2 * 0.85) + t * b * (dw / 2 - 0.08)
+                _strut(lay, kind, look, q, zq_of(q) - 0.2, q, zd, P, 0.16)
+        for b in (-1, 1):
+            qa = c0 + lft * (xc - tw / 2 * 0.85) + t * b * (dw / 2 - 0.08)
+            qb = c0 + lft * (xc + tw / 2 * 0.85) + t * b * (dw / 2 - 0.08)
+            za, zb = zq_of(qa), zq_of(qb)
+            zm = (max(za, zb) + zd) / 2
+            for z0_, z1_ in ((max(za, zb) + 0.3, zm), (zm, zd - 0.1)):
+                _strut(lay, kind, look, qa, z0_, qb, z1_, P, 0.07)
+                _strut(lay, kind, look, qb, z0_, qa, z1_, P, 0.07)
+            _strut(lay, kind, look, qa, zm, qb, zm, P, 0.07)
+        sg = o.get("signs")
+        if sg:                                                         # ahead-only sign on the road-side leg
+            q = c0 + lft * (xc - s * tw / 2 * 0.85) - t * (dw / 2 + 0.1)
+            zg = zq_of(q) + float(sg.get("z_m", 2.3))
+            sz = float(sg.get("size_m", 0.6))
+            rect(lay, "sign_blue", q, q + lft * sz / 2, q - lft * sz / 2, zg, zg + sz, -t, P, 0.0, kind)
+            rect(lay, "steel_grey", q, q - lft * sz / 2 + t * 0.02, q + lft * sz / 2 + t * 0.02, zg, zg + sz, t, P, 0.0, kind)
+            rect(lay, "steel_white", q, q + lft * 0.05, q - lft * 0.05, zg + 0.1, zg + 0.36, -t, P, 0.01, kind)
+            hq = q - t * 0.01
+            lay.look(kind, "steel_white", *q, [P(*(hq + lft * 0.17), zg + 0.36), P(*(hq - lft * 0.17), zg + 0.36), P(*hq, zg + 0.52)],
+                     np.array([*(-t), 0.0]), corners=False)
+    # stairs in line with the span, from each deck end outward
+    for s, side in ((1, "L"), (-1, "R")):
+        u = lft * s
+        p, z = c0 + lft * s * xe[s], ztop
+        flights = (o.get("stairs") or {}).get(side) or [{}]
+        off = 0.0
+        for fl in flights:
+            if fl.get("back"):                                         # turn back beside the last flight
+                u = -u
+                off -= sw + 0.15
+                p = p + (-t) * (sw + 0.15)
+            zl = None
+            if fl.get("landing_m") is not None:
+                zl = zq_of(p + u * 6.0) + float(fl["landing_m"])
+            p_end, z_end = _flight(lay, kind, look, p, u, z, P, zq_of, float(fl.get("pitch_deg", 36.0)), sw, zl)
+            if zl is not None:                                         # the landing: platform, legs, rail round it
+                L = sw + 0.2
+                cen = p_end + u * L / 2 - t * (sw + 0.15) / 2
+                Wt = 2 * sw + 0.15
+                hd_l = math.atan2(u[1], u[0])
+                _abox(lay, kind, look, *cen, z_end - 0.15, P, L, Wt, 0.15, hd_l)
+                for a in (-1, 1):
+                    for b in (-1, 1):
+                        q = cen + u * a * (L / 2 - 0.08) + t * b * (Wt / 2 - 0.08)
+                        _strut(lay, kind, look, q, zq_of(q) - 0.2, q, z_end - 0.15, P, 0.12)
+                far = cen + u * L / 2
+                for e0, e1 in ((far + t * Wt / 2, far - t * Wt / 2),
+                               (cen - u * L / 2 + t * Wt / 2, far + t * Wt / 2),
+                               (cen - u * L / 2 - t * Wt / 2, far - t * Wt / 2)):
+                    _strut(lay, kind, look, e0, z_end + 1.0, e1, z_end + 1.0, P, 0.06)
+                    nb = max(2, int(np.linalg.norm(e1 - e0) / 0.3))
+                    for j in range(nb + 1):
+                        q = e0 + (e1 - e0) * j / nb
+                        _strut(lay, kind, look, q, z_end, q, z_end + 1.0, P, 0.03)
+                p, z = p_end + u * 0.0, z_end
+            else:
+                p, z = p_end, z_end
+        if rows is not None:
+            rows.append((side, float(np.linalg.norm(p - c0)), z - zq_of(p)))
+    return zd - zroad
 
 
 def _strut(lay, kind, look, a, za, b, zb, P, w=0.12):

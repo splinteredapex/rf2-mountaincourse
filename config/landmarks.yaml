@@ -43,6 +43,31 @@ landmarks:
     # (The other green bridge, Lezayre Road at 37,576 m, is a flat lattice span: 2023 onboard 759.3 s; unchanged.)
     footbridges:
       - {station_ref: 59155, within_m: 80, form: arch, look: copper_green, rise_m: 0.7, clearance_m: 5.3}
+      # The Bungalow, 49,741 m (13 Dec; review-v16v 4: v16v drew vertical stair towers). 2023 onboard 1029.8-1031.2 s and
+      # photograph Geograph 8403065 (D. Dixon, 8 Oct 2025, CC BY-SA 2.0, looking along the road the riders' way): a flat
+      # dark grey steel span whose faces are a solid black banner (MONSTER ENERGY twice, white with green ENERGY and claw),
+      # on a four-legged X-braced trestle each side; the stairs run IN LINE with the span, out across the verge, not along
+      # the road (from under the bridge at 1031.0 s they continue the deck's arc down both sides, side-on): on the left
+      # one straight flight down the bank; on the right a long flight down to a landing about 3 m up on four legs, then a
+      # second flight turning back beside it on the side towards the approaching riders; open treads, bar balustrades,
+      # braced legs under the flights; a blue ahead-only sign (white arrow) on the road-side leg of each trestle facing
+      # the riders (2023 film; not on the Oct 2025 photo, so race weeks only is possible). First put up for the 1965 TT
+      # by the Manx Electric Railway Board (Wikipedia, "Bungalow, Isle of Man").
+      # SEEN: form, stair directions and the dog-leg, colours, banner words, signs. ESTIMATED: every dimension (photo
+      # scale from the deck: span between trestles about 12 m, landing about 3 m up, left flight about 7 m long),
+      # clearance 5.6 m over the highest point of the road, the banner in our block letters (the logo stays private).
+      # Ramsey, May Hill, the race-week TT Shop bridge (38,406 m): 2023 onboard 784.7-785.2 s, white lattice trestles and
+      # white mesh-sided stairs running ALONG the road on the pavements, the left one down towards the approaching riders,
+      # the right one down away from them (survey 38,410 R "footbridge stair on right pavement"). SEEN: stair directions,
+      # white. ESTIMATED: pitch 37 degrees, width 1.2 m; the mesh is drawn as bar balustrades.
+      - {station_ref: 38410, within_m: 60, stairs_along: {L: -1, R: 1}}
+      - {station_ref: 49745, within_m: 60, form: stairs, look: flashing_lead, fascia: trim_black, deck_width_m: 1.5,
+         clearance_m: 5.6, beyond_edge_m: 1.8, trestle_m: 1.2, stair_width_m: 1.1,
+         stairs: {L: [{pitch_deg: 37}], R: [{pitch_deg: 28, landing_m: 3.0}, {pitch_deg: 37, back: true}]},
+         banner: {text: MONSTER, sub: ENERGY, ink: steel_white, sub_ink: lamp_green, claw_ink: lamp_green, h_m: 0.58, sub_h_m: 0.2, at: [-0.23, 0.23]},
+         signs: {z_m: 2.3, size_m: 0.6},
+         measured: "2023 onboard 1029.8-1031.2 s and photograph Geograph 8403065 (8 Oct 2025): span on X-braced trestles, black banner fascia, stairs in line with the span (left straight, right dog-leg with a landing), blue ahead-only signs",
+         estimated: "all dimensions; clearance 5.6 m; banner lettering in block letters"}
     measured: road bridges (OpenStreetMap bridge segments on the course) and footbridges over it; Greeba Bridge from its named point
     estimated: parapet height 1.0 m and stone; footbridge structure
 
@@ -981,14 +1006,22 @@ landmarks:
     pole_spacing_m: 30
     fence_m: 25
     tram_car: {near_building: Bungalow Station, clear_of_road_m: 9}
+    # 13 Dec, checked against the 2023 onboard 1028.3 s (from the junction, the crossing ahead): every pole near the
+    # crossing, on both sides of the road, is a tapered green steel tube with a thin green bracket arm, and the wire
+    # crosses the road well above it; so poles within 60 m of the course are green, and the wire over the road is lifted
+    # to clear the carriageway by 6.0 m (ESTIMATED; the v16v wire sagged to about 5.45 m over the road)
+    green_within_m: 60
+    pole_near_look: sign_green
+    arm_near_look: sign_green
+    wire_road_m: 6.0
     measured: track position (map), crossing at the Bungalow, the passing loop by the station; seen in a photograph from a car approaching the station (Geograph 8385399, 2025) two tracks each with a raised centre Fell rail, wooden poles carrying red-oxide steel cross-arms with stays over the tracks and one contact wire over each track, green steel poles by the station, white timber post-and-rail fences and gates at the road crossing; seen in the 2023 onboard (1027.5-1029.0 s) a pole with a cross-arm beside the crossing on the left of the road, the station's dark gable on the right, blue barriers
-    estimated: gauge 1.067 m (3 ft 6 in), pole spacing 30 m and height 7.4 m, the arm 3.8 m at 6.5 m, the wire at 5.6 m over the track centre (over the road too), all poles wooden (the green steel ones are not drawn), fences 25 m each side of the crossing 2.1 m from the track, rails set into the road
+    estimated: gauge 1.067 m (3 ft 6 in), pole spacing 30 m and height 7.4 m, the arm 3.8 m at 6.5 m, the wire at 5.6 m over the track centre and 6.0 m over the road, poles within 60 m of the course green steel (seen) and wooden beyond (photograph), fences 25 m each side of the crossing 2.1 m from the track, rails set into the road
 
   - name: Bungalow footbridge
     type: footbridge
     station_ref: 49300
     measured: position from the onboard film log (temporary footbridge, 49.25-49.35 km)
-    estimated: structure, height 5.5 m
+    estimated: structure, height 5.5 m. Not built from here; the map footway bridge at 49,741 m is, in the form the film shows (the footbridges list under Bridges from the map)
 
   # ---- Mountain marshals' shelters and huts the 2023 onboard shows (12 Dec accuracy pass). Each is a small mapped
   # building the generic rule had drawn as a flat-roofed rendered box 4 to 6 m high.
