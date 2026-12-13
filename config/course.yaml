@@ -538,6 +538,50 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # bulge as an unclipped hedge; Kerrowmoar 669.5 s). ESTIMATED proportions (2023 film 358 s right, 461-467 s).
   # enabled: false = the flat lid and the clipped look at any height, as in v16v.
   hedge_form: {enabled: true, crown: 0.4, shoulder: 0.7, clipped_max_m: 1.8}
+  # Manx banks (capture review 0.19.2 WP1, 13 Dec): hedge shells were in 43 % of the 500 captures, 2-3 m lime walls where
+  # the films mostly show a sod bank about 1-1.5 m topped with gorse, bramble and low thorn. With this on:
+  # - classes: the survey heights for film rows (replacing survey_heights.classes for these values): "high" (over
+  #   1.5 m, open-ended) was drawn 2.3-2.4 m on 29 km of hedge and hedge bank; now 1.8-1.9 m. A height the note states
+  #   still wins (Bishopscourt, Bray Hill: "~2.5 m", "~3 m").
+  # - an unclipped film `hedge_bank` (scenery._manx_bank) is a turfed bank bank_m high (x bank_width the old hedge
+  #   bank's width) with a broken top: lengths of hedge hedge_piece_m long (as wide as hedge_width_share of the bank,
+  #   rising from hedge_base_share of the bank's height), and gaps (gap_share of the length; x dense_gap_factor where
+  #   the note says dense, tall or continuous) holding a gorse, bramble or hawthorn clump every gap_every_m (gap_mix half,
+  #   the note's plants half; flower_share of the gorse in flower: the race fortnight, common gorse mostly over).
+  #   Clipped hedge banks ("clipped hedge on bank", garden privet) keep the old drawing at the new height.
+  # - leaf_tint: the hedge's vertex colour (body, crown and fringe) x these, toward the films' olive (WP1 fix 4).
+  # - a height a bank or hedge note states right after "fence", "board", "post", "gate" is not taken as the edge's.
+  # - film_before_mapped_hedge: a mapped (OSM) hedge no longer blocks the film's reading of the edge; it is drawn after
+  #   the film edges, and not where the film drew its own wall, bank or hedge within 4.5 m of the road edge (the map's
+  #   hedges, 1.7 m shells, took 59,220-59,480 m left, the 2023 film's gorse-topped hedge bank, and others).
+  # - sod banks the film names gorse or scrub on (sod_bank_one_growth): one growth on the top, not the survey's scrub
+  #   pass (a clump every 1.5-3.5 m) over the bank's own top clumps; the top clumps bank_top_gap_x further apart and
+  #   bank_top_h_x as tall (Barregarrow right, 2023 412.9 s: a grass bank with gorse patches, drawn as a row of 2 m cones).
+  # - skip_m: stretches left as before (40.9-49.9 km: the Mountain walls work).
+  # SEEN: 2023 onboard 412.9 s (Barregarrow), 1171.0 s (Brandish), 1226.9 s (Bedstead): banks with gorse, ragged tops.
+  # ESTIMATED: every number. enabled: false = as 0.19.2.
+  manx_banks:
+    enabled: true
+    classes:
+      hedge:      [0.65, 1.1, 1.8]
+      hedge_bank: [0.7, 1.2, 1.9]
+    bank_m: [0.9, 1.3]
+    bank_width: 1.0
+    hedge_piece_m: [6.0, 22.0]
+    hedge_base_share: 0.8
+    hedge_width_share: 0.6
+    growth_min_m: 0.35
+    gap_share: 0.35
+    dense_gap_factor: 0.4
+    gap_every_m: [1.0, 2.2]
+    gap_mix: {gorse: 0.45, bramble: 0.25, hawthorn: 0.1, bracken: 0.12, grass: 0.08}
+    flower_share: 0.15
+    leaf_tint: [0.9, 0.84, 0.78]
+    film_before_mapped_hedge: true
+    sod_bank_one_growth: true
+    bank_top_gap_x: 1.6
+    bank_top_h_x: 0.65
+    skip_m: [[40900, 49900]]
   survey_heights:
     enabled: true
     vary: 0.10
