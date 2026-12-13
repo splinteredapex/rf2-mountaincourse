@@ -430,6 +430,14 @@ painted kerbs. OSM points for signals, lamps, power poles and post boxes use the
 Braddan church wall, Laurel Bank rock face) are drawn only where the map left the roadside empty; padded
 walls and big bales join the race-day layer. Sizes are UK/Manx standard items, ESTIMATED.
 
+The Bungalow tram crossing (Snaefell Mountain Railway, the only railway on the course; rails at map 49,649-49,652)
+has its own signals, not ordinary traffic lights (`lx_signal`, `lx_signal_back`; 13 Dec): two chequer-bordered
+three-lens heads on a cranked grey post with a St Andrew's cross and a small blue plate (riders' left, 49,641; 2023
+onboard 1028.3 s), and for the downhill traffic the same heads with the cross on top and a KEEP CROSSING CLEAR plate
+(riders' left, 49,668; 2026 TT film shot 364 s). Lamps dark (race day). Three film-log signal rows that the 2023
+onboard shows as empty road (Bray Hill 1,150, Glen Vine 6,600, Crosby 7,850: the road-car film's placement error
+put the OSM-mapped signals at 940-984, 6,415-6,467 and 7,541-7,550 a second time) were removed.
+
 **Added landmarks.** Lezayre War Memorial (Churchtown): red sandstone cross on a pillar about 6 m high,
 white marble tablets, bowed WWI soldier on the front ledge (published description, Protected Building 319;
 exact spot estimated). Hillberry grandstand: small covered stand on the outside of the corner (the

@@ -1,4 +1,5 @@
-"""Small roadside items, modelled: Manx milestones, Mountain marker posts, traffic signals, bus shelters,
+"""Small roadside items, modelled: Manx milestones, Mountain marker posts, traffic signals, the Bungalow tram-crossing
+signals (lx_signal), bus shelters,
 the Mountain windsock, marshal huts and posts, phone and post boxes, lamp posts, telegraph poles,
 railings, painted kerbs, yellow posts and the Bob McIntyre memorial.
 
@@ -121,6 +122,113 @@ def traffic_signals(lay, x, y, z, t, f, P, lit=None):
             zc = zh + 0.18 + k * 0.30
             _disc(lay, on if lit == col else f"lens_{col}_off", face + o * 0.004, o, n, zc, 0.10, P)
             _visor(lay, face, o, n, zc, 0.115, 0.20, P)
+
+
+def _panel(lay, look, c, n, o, quad, P, off=0.0, kind=KIND):
+    """A flat polygon in the vertical plane through 2D point c, spanned by the horizontal unit n and up; quad is
+    a list of (along n, height) corners. Faces `o` (the face fixes its own winding from the normal)."""
+    pts = [P(*(c + n * u + o * off), h) for u, h in quad]
+    lay.look(kind, look, c[0], c[1], pts, np.array([*o, 0.0]), corners=False)
+
+
+def _chequer_border(lay, c, n, o, u0, u1, z0, z1, P, w=0.06, block=0.13, looks=("sign_red", "steel_white"), off=0.0):
+    """A border of alternating red and white blocks round the rectangle u0..u1 (along n), z0..z1, `w` wide, facing o."""
+    def run(a, b, fixed, horizontal, k0):
+        L = b - a
+        nb = max(1, int(round(L / block)))
+        for k in range(nb):
+            p, q = a + L * k / nb, a + L * (k + 1) / nb
+            if horizontal:
+                quad = [(p, fixed), (q, fixed), (q, fixed + w), (p, fixed + w)]
+            else:
+                quad = [(fixed, p), (fixed + w, p), (fixed + w, q), (fixed, q)]
+            _panel(lay, looks[(k + k0) % 2], c, n, o, quad, P, off)
+        return nb
+    k = run(u0, u1, z0, True, 0)
+    k += run(z0 + w, z1 - w, u1 - w, False, k)
+    k += run(u0, u1, z1 - w, True, k)
+    run(z0 + w, z1 - w, u0, False, k)
+
+
+def _lx_assembly(lay, x, y, z, t, f, P, o, opposite=False):
+    """Road signals at the Bungalow tram crossing (Snaefell Mountain Railway), facing traffic coming along -o.
+
+    SEEN (2023 onboard 1028.3-1028.4 s, the post on the riders' left before the rails, 3x crops): a grey steel post
+    cranked over at the top; on a bracket at its head two signal heads side by side, each a black three-lens housing
+    on a black backboard with a red-and-white chequered border; under the crank a St Andrew's cross (white, red
+    border) and under that a small blue plate. Since April 2022 the crossing is controlled by these lights (red when a
+    tram crosses; Manx Radio 19 Apr 2022, 'Drivers now required to stop for red light while tram crosses'; flashing,
+    Manx Radio 29 Mar 2024). Race day: no trams cross the road, so every lens is drawn dark.
+    ESTIMATED: all sizes (UK 300 mm-lens housings, Traffic Signs Manual mounting heights), the colour of each dark
+    lens (red, amber, red: not readable in the film), the plate's wording (not drawn). About 420 triangles.
+
+    opposite: the assembly for traffic coming down from the Mountain (riders see its back). SEEN in the 2026 TT film
+    (docs/film-2026-explained.md, shot 364 s, long lens from the junction): straight post, chequer-bordered head, the
+    St Andrew's cross ON TOP of the post and a white KEEP CROSSING CLEAR plate under the heads (lettering as strokes)."""
+    c = np.array([x, y])
+    n = np.array([-o[1], o[0]])                          # across the face, horizontal
+    lean = f * (0.0 if opposite else 0.3)                # the crank leans the heads out towards the road (seen)
+    _octo(lay, "steel_grey", x, y, z - 0.2, z + 2.75, 0.057, P=P, sides=8)
+    top = c + lean
+    # cranked section: a short slanted tube from the post top to the bracket under the heads
+    for k_ in range(4):
+        a0, a1 = 2 * math.pi * k_ / 4 + math.pi / 4, 2 * math.pi * (k_ + 1) / 4 + math.pi / 4
+        e0 = np.array([math.cos(a0), math.sin(a0)]) * 0.05
+        e1 = np.array([math.cos(a1), math.sin(a1)]) * 0.05
+        lay.look(KIND, "steel_grey", x, y, [P(*(c + e0), z + 2.75), P(*(c + e1), z + 2.75), P(*(top + e1), z + 3.15),
+                                            P(*(top + e0), z + 3.15)], np.array([*(e0 + e1), 0.0]), corners=False)
+    zh = z + 3.38                                          # foot of the backboards
+    # the post carries on up between the two heads (seen: a light vertical between them), with short arms to each
+    _octo(lay, "steel_grey", top[0], top[1], z + 3.15, zh + (1.75 if opposite else 1.10), 0.05, P=P, sides=6)
+    for zb in (zh + 0.15, zh + 0.95):
+        _abox(lay, KIND, "steel_grey", top[0], top[1], zb, P, 0.06, 0.70, 0.06, _hd(o))
+    for s in (-1, 1):
+        q = top + n * s * 0.33                             # head centre
+        _abox(lay, KIND, "trim_black", q[0], q[1], zh + 0.08, P, 0.22, 0.34, 1.0, _hd(o))
+        face = q + o * 0.11
+        bb = q - o * 0.10                                  # backboard behind the housing
+        _panel(lay, "trim_black", bb, n, o, [(-0.30, zh), (0.30, zh), (0.30, zh + 1.16), (-0.30, zh + 1.16)], P)
+        _panel(lay, "trim_black", bb, n, -o, [(-0.30, zh), (0.30, zh), (0.30, zh + 1.16), (-0.30, zh + 1.16)], P)
+        _chequer_border(lay, bb, n, o, -0.30, 0.30, zh, zh + 1.16, P, off=0.004)
+        for k, col in enumerate(("red", "amber", "red")):  # top to bottom; all dark on race day
+            zc = zh + 0.90 - k * 0.32
+            _disc(lay, f"lens_{col}_off", face + o * 0.004, o, n, zc, 0.10, P)
+            _visor(lay, face, o, n, zc, 0.115, 0.18, P)
+    # St Andrew's cross (UK level-crossing cross: white arms with a red border), centred on the post
+    cc, zc, L, Wd = top + o * 0.07, (zh + 1.45) if opposite else (z + 2.48), 0.36, 0.12   # arm half-length, width
+    for ang in (math.radians(32), math.radians(-32)):
+        ca, sa = math.cos(ang), math.sin(ang)
+        for look, wd, ln, off in (("sign_red", Wd, L, 0.0), ("steel_white", Wd - 0.05, L - 0.04, 0.003)):
+            hw = wd / 2
+            quad = [(-ln * ca + hw * sa, zc - ln * sa - hw * ca), (ln * ca + hw * sa, zc + ln * sa - hw * ca),
+                    (ln * ca - hw * sa, zc + ln * sa + hw * ca), (-ln * ca - hw * sa, zc - ln * sa + hw * ca)]
+            _panel(lay, look, cc, n, o, quad, P, off + (0.006 if ang < 0 else 0.0))
+            if look == "sign_red":
+                _panel(lay, "steel_grey", cc, n, -o, quad, P, 0.004)    # the back, just behind (off runs along -o)
+    if opposite:                                           # KEEP CROSSING CLEAR: white plate, black lettering
+        pc = c + o * 0.07
+        quad = [(-0.30, z + 2.45), (0.30, z + 2.45), (0.30, z + 2.95), (-0.30, z + 2.95)]
+        _panel(lay, "steel_white", pc, n, o, quad, P)
+        _panel(lay, "steel_grey", pc, n, -o, quad, P, 0.004)
+        for zs in (z + 2.53, z + 2.67, z + 2.81):
+            _strokes(lay, "trim_black", c, pc + o * 0.004, n, o, zs, 0.46, 0.07, P, n=3)
+        return
+    # small blue plate under the cross (wording not legible in the film; not drawn)
+    pc = c + o * 0.07
+    _panel(lay, "sign_blue", pc, n, o, [(-0.21, z + 1.86), (0.21, z + 1.86), (0.21, z + 2.22), (-0.21, z + 2.22)], P)
+    _panel(lay, "steel_grey", pc, n, -o, [(-0.21, z + 1.86), (0.21, z + 1.86), (0.21, z + 2.22), (-0.21, z + 2.22)], P, 0.004)
+    _strokes(lay, "steel_white", c, pc + o * 0.004, n, o, z + 1.95, 0.32, 0.045, P, n=3)
+    _strokes(lay, "steel_white", c, pc + o * 0.004, n, o, z + 2.07, 0.32, 0.045, P, n=3)
+
+
+def lx_signal(lay, x, y, z, t, f, P):
+    """Tram-crossing road signals facing the riders (traffic going the course's way)."""
+    _lx_assembly(lay, x, y, z, t, f, P, -np.asarray(t, float))
+
+
+def lx_signal_back(lay, x, y, z, t, f, P):
+    """The same assembly for traffic coming the other way: the riders see its back."""
+    _lx_assembly(lay, x, y, z, t, f, P, np.asarray(t, float), opposite=True)
 
 
 def bus_shelter(lay, x, y, z, t, f, P, h=2.5, w=3.0, d=1.3, look="metal_green"):
@@ -358,13 +466,14 @@ def painted_kerb(lay, d, z, P, block=1.0, kind="Walls"):
               P, block - 0.02, 0.15, 0.25, hd)
 
 
-POINT = {"milestone": milestone, "traffic_signals": traffic_signals, "bus_shelter": bus_shelter,
+POINT = {"milestone": milestone, "traffic_signals": traffic_signals, "lx_signal": lx_signal,
+         "lx_signal_back": lx_signal_back, "bus_shelter": bus_shelter,
          "windsock": windsock, "phone_box": phone_box, "post_box": post_box, "lamp_post": lamp_post,
          "telegraph_pole": telegraph_pole, "memorial": memorial, "marshal_hut": marshal_hut,
          "marshal_post": marshal_post_board, "posts": marker_post, "posts_yellow": yellow_post}
 # spacing of the items along an intermittent row, metres
 EVERY_M = {"milestone": 25.0, "telegraph_pole": 55.0, "lamp_post": 35.0, "posts": 10.0, "posts_yellow": 6.0}
-OFFSET_M = {"milestone": 1.0, "traffic_signals": 0.8, "bus_shelter": 2.2, "windsock": 4.0, "phone_box": 2.0,
+OFFSET_M = {"milestone": 1.0, "traffic_signals": 0.8, "lx_signal": 1.6, "lx_signal_back": 1.6, "bus_shelter": 2.2, "windsock": 4.0, "phone_box": 2.0,
             "post_box": 1.0, "lamp_post": 0.8, "telegraph_pole": 2.5, "memorial": 3.0, "marshal_hut": 3.0,
             "marshal_post": 2.5, "posts": 0.8, "posts_yellow": 0.8}
 LINEAR = ("railings", "kerb_painted")
