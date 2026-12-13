@@ -32,7 +32,7 @@ in `build/lap/CHANGES.md`). Worst 180-degree view (Full) 1,218,225 tris / 870 ob
 
 **Chris's drive at 20:00 (v16w, or 0.17.0 if installed by then):**
 - [ ] fps holds 60+ on the triple screens, above all on the Mountain (new moor plants, +0.9 M lap tris) and Windy Corner
-- [ ] warm and cold load times (pass mark about 20 s warm)
+- [ ] warm and cold load times (no hard pass mark; Chris, 13 Dec)
 - [ ] stills at 42.5 / 45 / 47.5 / 51 / 53.5 km: moor colour (renders read too yellow), plants side-on, wall tone
 - [ ] Braddan island and layout; Quarterbridge paint; junction mouths read as the course tarmac
 - [ ] Grandstand tower (shape, logos, TT sign), Quarterbridge and Creg lettering: sharp, right way round

@@ -1093,7 +1093,7 @@ materials (v16r on, never loaded before tonight) crash the game; the road IBL (s
 compare our L2IBLSTANDARD JSON with stock (Loch Drummond) before switching it back on.
 
 **Load time: scene 113.0 s** (init 5.4 s, session 10.7 s, total 129.2 s; AIW related-WP 1.0 s). First load after install,
-so cold (collision cache built). Pass mark about 20 s warm; the warm figure is not measured yet. v16q was 96 s cold.
+so cold (collision cache built). The warm figure is not measured yet (no hard pass mark: Chris, 13 Dec, withdrew the 20 s rule). v16q was 96 s cold.
 
 **Chris's notes (13 Dec, after one full lap):**
 1. Road bumpy in parts after Ginger Hall.
