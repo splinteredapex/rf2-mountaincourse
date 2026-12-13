@@ -39,7 +39,8 @@ signs with route numbers, bus stop flags, Belisha beacons, corner-name boards, m
 | Signals ahead, school | OSM signals on fast roads; Overture schools within 150 m | mapped + rule |
 | Belisha beacons | OSM zebra crossings on the course | mapped |
 | Bus stop flags | OSM bus stops (replaces the old blue-square placeholder) | mapped; flag design estimated |
-| Corner-name boards, mile boards | named corners (pace notes, high confidence); whole miles from the start line | ESTIMATED: look not seen |
+| Corner-name boards | TT orange boards, 89 named corners (`tt_corner_boards`, see [corner-boards.md](corner-boards.md)); old white plates when off | 19 SEEN in films, 70 ESTIMATED |
+| Mile boards | whole miles from the start line | ESTIMATED: look not seen |
 | Manx milestones | OSM milestones where the film log has none within 80 m | mapped |
 | Tram crossing, Ballaugh hump bridge, Sulby 200 board, red chevron | `data/signs_manual.csv` | seen / estimated per row |
 
@@ -80,5 +81,5 @@ and one or two objects per view. Atlas: 2048 wide, DXT5.
   names (for example Kirk Michael, Ballaugh, Ramsey: `signs.csv` lists stations).
 - Signs face the traffic they are for and do not stand in the road (look at give-way signs on side
   roads and the street name plates in Douglas, 0-2 km).
-- Corner boards and mile boards are guesses: compare with what is really there; switch off in
+- Mile boards are guesses, and 70 of the 89 corner boards stand by rule (`docs/corner-boards.md`): compare with what is really there; switch off in
   `config/signs.yaml` if wrong.

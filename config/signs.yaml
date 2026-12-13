@@ -85,3 +85,30 @@ corner_boards: true            # name board 15 m before each named corner (data/
 corner_board_before_m: 15
 mile_boards: true              # mile number board at each whole mile from the timing line (sections.lap.finish_m)
 osm_milestones: true           # Manx milestones mapped in OSM, where the film log has none within 80 m
+
+# The TT corner name boards as they stand (13 Dec 2026; docs/corner-boards.md). Placed from data/corner_boards.csv
+# (stations from the 2023 and 2025 onboard films where SEEN, else a rule: 150 m before the corner, outside of its first
+# bend; ESTIMATED), drawn by pipeline/corner_boards.py into their own atlas (material corner_boards). The road sketch
+# is the official board's (IoMTT official shop, traced into data/corner_board_sketches.csv by
+# tools/corner_board_trace.py) where the shop has it, else our centre line (ESTIMATED). Design from Chris's photo of
+# the MD'S board and the shop's boards; TT logo assets/branding/tt.png (branding exception, CLAUDE.md).
+# enabled: false = the old white name plates of `corner_boards` above (pace notes). estimated: false = SEEN rows only.
+tt_corner_boards:
+  enabled: true
+  estimated: true
+  width_m: 0.68                # shop boards 1 : 2.94; Chris's photo about 2.0 m tall (a man beside it)
+  height_m: 2.0
+  foot_m: 0.8                  # 2025 onboard at Brandish: one post, the foot about 0.8-1 m up (rows may set their own)
+  offset_m: 1.5                # from the road edge to the board (films: 1-2 m on the verge)
+  toe_in_deg: 8                # turned this much towards the road from square to it (estimated)
+  px_per_m: 160                # atlas resolution; lowered by itself if the boards would not fit in atlas_px square
+  atlas_px: 2048
+  post_m: 0.076                # one galvanised post behind the board, collidable (Poles)
+  bands: [0.193, 0.109, 0.591, 0.104]          # navy top (TT logo), white (name), orange (road), navy foot: shop boards
+  navy: [36, 48, 118]          # shop boards print about (52, 63, 136); Chris's photo (27, 74, 100) in shade
+  orange: [240, 106, 22]       # shop boards print about (254, 107, 11); Chris's photo (199, 81, 67) in shade
+  line: [250, 162, 30]         # the thin yellow-orange line either side of the road
+  white: [236, 238, 236]
+  divider: [226, 84, 12]       # the thin line between the two white lanes
+  ribbon: {lane: 0.087, divider: 0.014, gap: 0.012, line: 0.0165}   # of the panel's width, measured on the shop HAIRPIN
+  age: {fade: [0.03, 0.09], dirt: [0.06, 0.18], dirt_h: 0.16}       # fading towards grey; road dirt up from the foot

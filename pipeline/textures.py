@@ -896,6 +896,18 @@ def sign_atlas(out_dir, put):
             "alpha_ref": ALPHA_REF, "specular": [0.3] * 3, "specular_power": 24}
 
 
+def corner_board_atlas(out_dir, put):
+    """The TT corner boards (pipeline/corner_boards.py drew them into build/<section>/corner_board_atlas.png): one
+    cut-out atlas (the boards' rounded corners), printed sheeting: as the road signs."""
+    img = np.asarray(Image.open(out_dir / "corner_board_atlas.png").convert("RGBA"), float) / 255
+    put("corner_boards.dds", img)
+    put("s_road_signs.dds", np.full((64, 64, 3), 0.3))
+    return {"shader": SHADERS["bump"], "kind": "cutout", "detail": "TT corner board atlas", "source": "pipeline/corner_boards.py",
+            "slots": {"sBase": "corner_boards.dds", "sSpec": "s_road_signs.dds", "sBump": "flat_nm.dds"},
+            "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+            "alpha_ref": ALPHA_REF, "specular": [0.25] * 3, "specular_power": 20}
+
+
 def crowd_atlas(put):
     """Race-day life (pipeline/crowds.py): people, vehicles, tents, flags and sheep in one cut-out
     atlas, our own drawings. Vehicles and tents are drawn near-white and tinted by vertex colour."""
@@ -1394,6 +1406,9 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
             continue
         if name == "road_signs":
             entries[name] = sign_atlas(out_dir, put)
+            continue
+        if name == "corner_boards":
+            entries[name] = corner_board_atlas(out_dir, put)
             continue
         if name == "crowd":
             entries[name] = crowd_atlas(put)
