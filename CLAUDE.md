@@ -38,7 +38,10 @@ Cloud feature branches (`claude/...`) are merged into `grip-and-events` by the c
   OBJ, textures) by hand; if a generated file is wrong, fix the generator.
 - Budgets per 180-degree view (`docs/performance.md`): 1.5 M triangles, 1,200 objects, 1 GB of
   textures (Chris, 11 Dec: the rigs run RTX 3080s). Load time: the track must load promptly on the test PC, which is faster than the rigs.
-- Our own textures and models, or CC0 sources credited. No copied game, map, sign or brand art.
+- Our own textures and models, or CC0 sources credited. No copied game or map art.
+  **Exception (Chris, 13 Dec 2026, who has permission): real branding along the course may be reproduced**: pub
+  names and signs (e.g. Creg-ny-Baa, The Quarterbridge), brewery names on pubs, shop and venue signs, and the
+  grandstand and tower branding. Reproduce it from photos as faithfully as the model allows and note the source.
   Partner logos and the boards made from them stay in `private/`, never committed.
 - Mark what is seen (films, map, imagery) and what is estimated, in the data's notes, so the
   Windows run knows what to check.
