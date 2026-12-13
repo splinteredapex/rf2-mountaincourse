@@ -139,6 +139,17 @@ pbr:
   # until seen in the game (live in the Material Editor, http://localhost:5397/materialeditor/).
   scenery:
     enabled: false   # 0.19.2 (13 Dec): off; 0.18.0 and 0.19.1 crashed on load right after the game set up ps30_IBLStandard (first use of the scenery IBL materials in game, v16r on)
+    # Most likely cause (13 Dec night, rFMini.dmp of 0.19.1 + traces; docs/performance.md "Load time, 13 Dec", part A):
+    # the fatal error came while the game loaded smc_water_Alb, the albedo of the first scenery IBL mesh in the .scn
+    # (Terrain_002_water), and the crash is the game's own deliberate stop (mov [0], 5) after "Err: Failed". Every scenery
+    # _Alb was BC1_UNORM_SRGB (DXGI 72), a format the road never used and stock never uses; the road's BC3_UNORM_SRGB
+    # (DXGI 78) loads. albedo_format: bc3_srgb (the road's format, alpha 1; +12 MB) | dxt1 (plain FourCC, as stock
+    # Barriers_Concwall_Alba) | bc1_srgb (as 0.19.1: crashed). Needs `python pipeline/textures.py lap --only smc_`.
+    albedo_format: bc3_srgb
+    # BISECT SWITCH (13 Dec): a non-empty list keeps ONLY these scenery materials on IBL (of those otherwise on), the
+    # rest on legacy. Test order in docs/performance.md "Load time, 13 Dec" A.4: [water] first, then one of each kind.
+    # [] = no restriction. Needs enabled: true, then `textures.py lap --only smc_` and `build_mod.py --skip-gmt`.
+    only: []
     vertex_colour: true          # VERTEXCOLOR on for materials that use vertex colour (vcol drift; house and
                                  # bark tints). Stock never switches it on: if the game ignores it, ground loses
                                  # its km drift and tinted families their tints (check first, review-v16r)

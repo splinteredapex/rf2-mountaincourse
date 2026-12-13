@@ -18,6 +18,10 @@ pass: config/materials.yaml `pbr.scenery`, docs/pbr-materials.md):
 Every slot always names a real file, so a switch turned off in config (or live in the game's
 Material Editor) never leaves a missing texture.
 
+Load crash of 0.18.0 / 0.19.1 (13 Dec): the game's fatal error came while it loaded the first scenery albedo,
+smc_water_Alb, a BC1_UNORM_SRGB (DXGI 72) DDS; the road's albedos are BC3_UNORM_SRGB (DXGI 78) and load. The opaque
+_Alb maps are now written as BC3 sRGB (config/materials.yaml pbr.scenery.albedo_format; pipeline/textures.py put).
+
 UV sets as export_gmt.py writes them for road materials (OBJ u = 0..1 across, v = metres along):
     UV_A = UV_C  (1, 1/512): across x one 512 m macro tile    -> overlay, road details, groove, wet mask
     UV_B = UV_D  (7/tile, 1/tile): the grain                    -> albedo + roughness, normal, AO/specular
@@ -256,7 +260,9 @@ def blend_json(name, tex, P, m, vcol=False):
           "NORMALMAP": "@Null", "NORMALUV": "UV_B", "RETROREFLECTOR": "@Undef", "ROUGHNESSALBEDOALTALPHA": "@Null",
           "ROUGHNESSFUNCTION": "Overlay", "VERTEXALPHA": "@Undef", "VERTEXCOLOR": on(vcol)}
     textures = [slot(sname, tex[key], stage, ch) for key, sname, stage, ch in BLEND_SLOTS]
-    textures.append(slot("normalAltMap", "flat_nm", "CUBETST_BUMPMAP", 0, ["CUBETF_OWNEDBYMATERIAL"], mips=1))
+    # no normalAltMap slot: NORMALALTMAP is off, and stock names that slot only when it is on (GRVL_A, GRVL_VERGE); its
+    # one stock BLEND with NORMALALTMAP @Undef (VEH_TRAILER_MOSPORT) has none. Up to 0.19.1 we wrote it on TexChannel 0,
+    # the albedo's channel (seen 13 Dec, Loch Drummond Assets/Materials)
     cb = {"Material_Adjust": _adjust(P.get("adjust", {}), m),
           "UV_Scale": {"Albedo": [1, 1], "AlbedoAlt": [1, 1], "MetalRough": [1, 1], "Normal": [1, 1],
                        "NormalAlt": [1, 1], "aoSpec": [1, 1]}}

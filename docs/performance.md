@@ -188,6 +188,97 @@ more coarsely, to 3 m at most, to stay under 16,000 triangles).
   2,394 tufts, 19 k triangles over 5 km. Alpha cards at the camera's feet are the pixel cost at 7680 x 1440: keep them
   short and sparse; `tufts.enabled: false` or `detail` to drop them.
 
+## Load time, 13 Dec (and the scenery IBL load crash)
+
+Windows session, 13 Dec night, from the traces in `ModDev/UserData/Log`, `ModDev/UserData/rFMini.dmp` (0.19.1, 20:01),
+the files in ModDev, and Loch Drummond's loose `Assets/Materials` and `Assets/MAPs` (read, not copied). Seen = read
+in those files; estimated = inferred. No game run.
+
+### A. Why the scenery IBL materials crash the game
+
+1. **What the dump shows (seen).** The faulting instruction at `rFactor2 Mod Mode.exe+0x7003cb` is
+   `mov dword ptr [0], 5` (bytes `c7 04 25 00 00 00 00 05 00 00 00`, in the dump's memory): the game stops itself on
+   purpose after logging `ELSLog Err: Failed` (twice in both traces). The render thread's stack holds, newest first,
+   `smc_water_alb`, `smc_water_Alb`, then `Terrain_002_water.gmt`, `MESHFILE=Terrain_002_water.gmt`, the Materials
+   path and `lawn.jso`. Terrain_002_water is the first mesh in the `.scn` that carries a scenery IBL material (mesh
+   226 of 12,552; checked by reading every GMT's material names in `.scn` order). So the game failed while loading
+   **the albedo texture of the first scenery IBL material**, before the AO/spec, metal/rough or normal maps (none of
+   those names is on the stack). The `ps30_IBLStandard` / `ps30_IBLStandardBlend` lines were only the shader set-up
+   just before; the shader is not the fault.
+2. **The one thing every scenery albedo has and nothing that loads has (seen).** All 30 opaque scenery `_Alb` maps
+   were BC1_UNORM_SRGB under a DX10 header (DXGI 72). The road's albedos, which load since v16a, are BC3_UNORM_SRGB
+   (DXGI 78). Loch Drummond's 363 maps use BC7 sRGB/linear (99/98), BC5, and plain DXT1/DXT3/DXT5 FourCC; **none
+   uses DXGI 72**, and no file of ours in DXGI 72 has ever loaded. 0.18.0's first scenery material (road_mouth /
+   road_side, BLEND) also had a DXGI 72 albedo; its mesh (VergeR_001_road_mouth) is triangulated and has the road's
+   vertex layout, so packed quads and vertex format are ruled out there. Everything else checked matches stock or a
+   working file: JSON keys and `cbParameters` (as stock TREESB/ARMCOA), slot names, StageType, TexChannel, MipLevels
+   (-1, as stock), flags, every named texture present in MAPs with a full, well-formed mip chain, names short.
+   **Most likely cause: the game's DDS loader does not take DXGI 72 (BC1 sRGB) and fails fatally** (estimated, but the
+   dump points at exactly that file).
+3. **Fixed in the generator** (`pipeline/textures.py` `put`, `config/materials.yaml` `pbr.scenery.albedo_format`):
+   - `albedo_format: bc3_srgb` (default): opaque `_Alb` maps are written as the road's format, BC3 sRGB with alpha 1.
+     Cost +12 MB of textures (30 maps, 12.2 MB -> about 24 MB). `dxt1` = plain DXT1 FourCC (as stock
+     Barriers_Concwall_Alba, an IBL albedo); `bc1_srgb` = as 0.19.1.
+   - BLEND files no longer carry a `normalAltMap` slot on TexChannel 0 while `NORMALALTMAP` is `@Undef` (stock's one
+     BLEND with it off, VEH_TRAILER_MOSPORT, has no such slot; GRVL_A names it only with `@Null`). Lower suspicion.
+   - **Bisect switch** `pbr.scenery.only: [...]`: when non-empty, only the named materials (of those otherwise on) go on
+     IBL. `textures.py lap --only smc_` now also removes the JSONs of materials taken off IBL (it left them before).
+   - `pbr.scenery.enabled` stays **false**: the cause is likely, not proven in the game.
+   - Not changed, but untested anywhere: `VERTEXCOLOR @Null` on bld_render (stock never sets it). Test it on its own.
+4. **What Chris tests, in order** (each: `enabled: true`, set `only`, `python pipeline/textures.py lap --only smc_`,
+   `python windows/build_mod.py --skip-gmt --moddev`, load, note load or crash; no GMT re-export needed):
+   1. `only: [water]`: the exact material that crashed 0.19.1. Loads = the albedo format was the cause.
+   2. `only: [water, air_fence, barrier_yellow, metal]`: plain bump materials (barrier_yellow is the first in the
+      `.scn` with collision).
+   3. `only: [veg_crowns, veg_clusters, tree_crown]`: cut-outs, translucency (their albedos were already DXGI 78).
+   4. `only: [bld_window, bld_door, bld_brand]`: atlases.
+   5. `only: [bld_render]`: the VERTEXCOLOR one.
+   6. `legacy: []` and `only: [road_side, road_mouth]`: the BLEND shader.
+   7. `only: []` (all). If step 1 still crashes: `albedo_format: dxt1` and step 1 again; then send the new `rFMini.dmp`
+      and trace.
+
+### B. Where the load time goes (seen in the traces)
+
+| Load | "Loading Scene File" to AIDatabase::Init (GMTs, textures) | collision cache step | stall before DynMan::Init | scene to DynMan |
+| --- | --- | --- | --- | --- |
+| 0.19.2 cold (13 Dec 20:08) | 45.0 s | 8.9 s (`.cbash` 78 MB written at +61.7 s) | 55.7 s | 110.1 s |
+| v16q cold (11 Dec 21:03) | 31.0 s | 8.1 s | 53.0 s | 92.8 s |
+| v16q warm (11 Dec 21:30) | 7.7 s | 0.6 s | 54.1 s | 63.0 s |
+| v15 era, before the v15 `.aiw` (10 Dec 20:17) | 7.3 s | 0.5 s | 0.0 s | 8.3 s |
+| Loch Drummond warm | 2.3 s | 0.1 s | 2.0 s | 4.4 s |
+
+- **The stall (about 55 s, cold and warm alike) is the largest single cost.** It began with the v15 `.aiw` (10 Dec
+  21:03; the findings already noted "a 60.7 s stall then AIW DEV- reseting Waypoints for grid and pit"), and it ends
+  each time with the game writing `SnaefellMountain_Lap.rrshd` (13 Dec: file time +117.45 s, the reset line +117.62 s)
+  and logging `AIW DEV- reseting Waypoints for grid and pit because they are found to be different than set
+  locations`. Estimated: the game re-derives its waypoint data (and the Real Road file built from it) every load
+  because our grid and pit waypoints do not sit where the `[GRID]`/`[PITS]` spots say; `No pit box waypoints found!`
+  is logged too. The fix is in the standing list (windows-findings "For the Python pipeline" items 3 and 5:
+  `autogengridf=(-1.0, ...)`, grid and pit-box waypoints matching the spots).
+- **Scene load, cold, 45 s** for 12,578 GMTs = **3.95 GB** (not 600 MB: that is MAPs, 665 MB, 586 files) and 487 DDS.
+  Warm it was a quarter of cold in v16q (7.7 / 31 s), so about 11 s warm is expected now (estimated). The cold extra
+  (about 34 s) is first reads of 3.95 GB in 13,000 files: per-file opening and antivirus scanning on first read
+  (estimated), not GPU work. v16q to 0.19.2 the scene rose 31 -> 45 s cold as the GMT bytes grew (MoorCover, Tufts,
+  Walls LOD1, TreesNear).
+- **Collision cache** 8.9 s, cold only (78 MB `.cbash`, built once per install).
+- GMT bytes by family (seen): Walls 502 MB, Trees 420, Terrain 372, Shrubs 342, TreesNear 292, MoorCover 234,
+  TreeShadow 190 (invisible shadow hulls), RaceSurface 167, Hedges 159; the four collision-only families (CollSolid,
+  CollVergeL/R, CollGround) 2,210 files, 259 MB. The add-on writes about 114 B per triangle corner whatever the mesh
+  holds (11 Dec finding), so bytes follow corners.
+
+### C. Cuts, ranked by seconds saved (estimates)
+
+| # | Cut | Saves | Where | Safe? |
+| --- | --- | --- | --- | --- |
+| 1 | Stop the AIW reset: grid and pit-box waypoints where `[GRID]`/`[PITS]` put them, `autogengridf=(-1.0, ...)` | about 53 s, every load | `pipeline/aiw.py` | changes the `.aiw`: test with a variant first. Quick proof: load once with `build/lap/aiw_variants/no_grid_branches_v14.aiw` (or the v14 `.aiw`) and see whether the stall goes |
+| 2 | Antivirus exclusion for the rF2 folder on the test PC and rigs | most of the 34 s cold extra (estimated) | Windows settings, Chris / Sim Centre | yes, no track change |
+| 3 | Pack the GMTs and MAPs into MAS files (one big file per kind, as stock ships) | part of the cold extra; few file opens | ModMgr / MAS2 (GUI only) | yes; needs Chris at MAS2 |
+| 4 | Fewer GMT bytes: drop TreeShadow hulls beyond 30 m (`scenery.tree_shadow_m`), merge per chunk the many small families (RaceDay 612 files, Roofs 611, BldBack 462, Buildings 484, Furniture 386: 2,555 files, 233 MB) | 2-6 s cold, about 1 s warm | `pipeline/scenery.py` grouping | needs a look check and a re-export; not done here |
+| 5 | Fewer collision triangles | up to 9 s, cold only | `collision` in `config/track.yaml` | changes what the car touches: not done |
+
+Nothing in C was switched in the generator tonight: 1 changes the AI file the race start depends on, 4 and 5 change
+what is seen or touched; 2 and 3 are not generator changes. The measure for each: `windows/load_time.py`, warm and cold.
+
 ## Not done
 
 - Lower-detail copies of buildings and walls for the distance (they are already a few faces each).

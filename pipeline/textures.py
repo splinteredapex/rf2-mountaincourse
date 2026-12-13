@@ -1067,16 +1067,20 @@ def scenery_pbr_selection(PB):
     """config/materials.yaml pbr.scenery -> {material: its settings} for the materials drawn with the IBL shaders.
     A material is on when it is listed under `materials`, not `enabled: false`, not in `legacy`, and, if its entry
     says `group: vcol` (its look needs vertex colour: ground drift, moor patches, house and wall tints, contact
-    darkening), only when `vcol_group` is true. Everything else stays on the legacy shader."""
+    darkening), only when `vcol_group` is true; and, when `only` is a non-empty list (the load-crash bisect, 13 Dec),
+    only if it is named there. Everything else stays on the legacy shader."""
     PS = (PB or {}).get("scenery") or {}
     if not (PB or {}).get("enabled") or not PS.get("enabled", True):
         return {}
     legacy = set(PS.get("legacy") or [])
     vg = bool(PS.get("vcol_group", False))
+    only = set(PS.get("only") or [])   # bisect switch: when set, only these (of those otherwise on) go on IBL
     out = {}
     for k, v in (PS.get("materials") or {}).items():
         v = v or {}
         if k in legacy or not v.get("enabled", True) or (v.get("group") == "vcol" and not vg):
+            continue
+        if only and k not in only:
             continue
         out[k] = v
     return out
@@ -1142,9 +1146,21 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
     reflect_on = bool(S.get("reflect_alpha", True))
 
     srgb_albedo = bool(((cfg.get("pbr") or {}).get("road") or {}).get("albedo_srgb", False))
+    # Load-crash fix (13 Dec night, docs/performance.md "Load time, 13 Dec" / docs/pbr-materials.md): the game died loading
+    # the first scenery IBL albedo, smc_water_Alb (0.19.1 dump), the one format the road never used: BC1_UNORM_SRGB
+    # (DXGI 72). bc3_srgb (default) writes the opaque _Alb maps as the road's own BC3_UNORM_SRGB (DXGI 78, loads since
+    # v16a) with alpha 1; dxt1 = plain DXT1 FourCC (stock Loch Drummond's Barriers_Concwall_Alba is one); bc1_srgb = as 0.19.1
+    alb_fmt = str(((cfg.get("pbr") or {}).get("scenery") or {}).get("albedo_format", "bc3_srgb"))
 
     def put(fname, rgb, normal=False, reflect=None, coverage=True):
         if only and not any(o in fname for o in only):
+            return
+        if fname.endswith("_Alb.dds") and np.asarray(rgb).shape[2] == 3 and alb_fmt != "bc1_srgb":
+            if alb_fmt == "dxt1":
+                sizes[fname] = write_dds(tex / fname, rgb, normal, coverage=False)
+            else:
+                sizes[fname] = write_dds(tex / fname, np.dstack([rgb, np.ones(rgb.shape[:2])]), normal, coverage=False,
+                                         srgb=srgb_albedo)
             return
         if srgb_albedo and fname.endswith(("_Albr.dds", "_Alb.dds")):   # PBR colour maps: marked sRGB, alpha (roughness) stays as is
             sizes[fname] = write_dds(tex / fname, rgb, normal, coverage=False, srgb=True)
@@ -1450,7 +1466,9 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
                 "note": "written by pipeline/textures.py from config/materials.yaml; OBJ UVs are metres "
                         "(road surface: u 0..1 across), each layer = OBJ uv x scale"}
     (tex / "materials.json").write_text(json.dumps(manifest, indent=1))
-    materials_json.write_all(out_dir, pbr_docs, prune=not only)
+    # every JSON is rebuilt whatever --only says (only the DDS writes are filtered), so with `--only smc_` the files of
+    # materials taken off IBL (pbr.scenery.only / legacy, the bisect) are removed too
+    materials_json.write_all(out_dir, pbr_docs, prune=not only or any(o.startswith("smc") for o in only))
     total = sum(p.stat().st_size for p in tex.glob("*.dds"))
     print(f"textures: {len(list(tex.glob('*.dds')))} DDS files, {total / 2**20:.1f} MB on disk and in video "
           f"memory (DXT1/DXT5 + mips), {len(entries)} materials, {time.time() - t0:.0f} s -> {tex}")
