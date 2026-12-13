@@ -10,7 +10,7 @@ predict the game, not to flatter or understate it.
 
 | Aspect | Default now | Read from / measured | Old behaviour |
 | --- | --- | --- | --- |
-| What is drawn | `--draw game`: each instance's level from the build's `.scn`: LODIn <= d < LODOut, d from the camera to the object's centre (`objects.csv`), as rf2_files writes LODOut = draw_m + radius; ground without LODOut to the view's far clip (13 km); VisGroups at `--detail full`; far land, far woods, far hedges, mist shells and the sea from `scenery_horizon.obj`; LOD1 where the game switches | the `.scn` (performance.draw_m, draw_m_material, lod.kinds, detail in config/track.yaml) | `--draw reach` (600 m disc, LOD0, no far land, no mist) |
+| What is drawn | `--draw game`: each instance's level from the build's `.scn`: LODIn <= d < LODOut, d from the camera to the object's centre (`objects.csv`), as rf2_files writes LODOut = draw_m + radius; ground without LODOut to the view's far clip (13 km); VisGroups at `--detail full`; far land, far woods, far hedges and the sea from `scenery_horizon.obj` (mist shells only with `--mist`: EEVEE draws them as dark smudges); LOD1 where the game switches | the `.scn` (performance.draw_m, draw_m_material, lod.kinds, detail in config/track.yaml) | `--draw reach` (600 m disc, LOD0, no far land, no mist) |
 | Shadows | only levels with `ShadowCaster` whose `ShadowGroups` include `--shadows medium` (player.JSON Shadows 2 on the test PC; docs/performance.md rig advice), within `MaxShadowRange` (500 m); tree hulls (`ShadowObject`) cast and are not seen | the `.scn` | every object cast (`--draw reach`) |
 | Alpha | `--alpha clip`: cut-outs opaque where alpha >= `alpha_ref`/255 (191, as stock); blend materials (mist) stay blended | materials.json `alpha_ref` | `--alpha dither` (soft edges) |
 | Normal maps | on: legacy `sBump` maps (DirectX green flipped) | materials.json | `--no-normals` |
@@ -19,7 +19,7 @@ predict the game, not to flatter or understate it.
 | Camera | `--triple`: the rig's three screens from rF2 `ViewParams` (default the test PC's 0.597 x 0.341 m screens, eye 0.69 m, sides turned 48 degrees, 7 mm bezel: 27.8 degrees high, 46.8 wide each, side lenses shifted 1.6 %), side by side in one image as the captures are; `--height 0.9` for the car's eye | windows-findings run 11 | one 20 mm view, 1.15 m |
 | Sea | scaled 2 % away from the camera (same picture, a depth bias), near clip 0.3 m | | not drawn |
 
-Still not modelled: the game's IBL probe and reflections, fog and haze (`.gdb`), mipmaps and anisotropic filtering,
+Still not modelled: the mist shells' haze, the game's IBL probe and reflections, fog and haze (`.gdb`), mipmaps and anisotropic filtering,
 MSAA, the game's sky and clouds, the IBL materials' own normal maps, Solid-versus-Texture shadow casters (all cut-out
 materials cast their leaf shape). Python side: about 60 s a station (it reads every OBJ the view needs, the
 128 MB horizon file included); Blender 15-30 s.

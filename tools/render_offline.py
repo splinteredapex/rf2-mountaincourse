@@ -102,12 +102,13 @@ def read_scn(build):
     return inst, float(msr.group(1)) if msr else 500.0, float(clip.group(2)) if clip else 13000.0
 
 
-def game_choice(build, centre, detail="full", shadows="medium"):
+def game_choice(build, centre, detail="full", shadows="medium", mist=False):
     """What the game draws from centre (east, north): returns (draw, cast, shadow_only, files, stats).
     An instance's level is drawn when LODIn <= d < LODOut, d from the camera to the object's centre (objects.csv;
     rf2_files writes LODOut as draw_m + radius); ground without LODOut to the view's far clip plane. Casters: the
     level's ShadowCaster, its ShadowGroups bit for the Shadows setting, and within MaxShadowRange of the camera.
-    ShadowObject (tree hulls) cast and are never drawn."""
+    ShadowObject (tree hulls) cast and are never drawn. Mist shells only with mist=True: EEVEE draws their blended
+    alpha as dark smudges against the sky (seen at 47,500 on v16v), not the game's pale haze."""
     inst, msr, clip = read_scn(build)
     if inst is None:
         return None
@@ -116,7 +117,7 @@ def game_choice(build, centre, detail="full", shadows="medium"):
     draw, cast, shadow_only, files, stats = set(), set(), set(), set(), {}
     for name, ins in inst.items():
         r = rows.get(name)
-        if r is None or not ins["render"] or VIS_MIN.get(ins["vis"], 0) > lvl:
+        if r is None or not ins["render"] or VIS_MIN.get(ins["vis"], 0) > lvl or (name.startswith("Mist") and not mist):
             continue
         d = ((float(r["east"]) - centre[0]) ** 2 + (float(r["north"]) - centre[1]) ** 2) ** 0.5
         for mesh, li, lo, word, groups in ins["levels"]:
@@ -388,12 +389,14 @@ def main():
     ap.add_argument("--view-params", default="0.597,0.341,0.690,48,0.007",
                     help="--triple: rF2 ViewParams: screen width, height (m), eye to screen (m), side angle (degrees), bezel (m); "
                          "default the test PC's (windows-findings run 11: 27.6 x 46.8 degrees a screen, sides turned 48)")
+    ap.add_argument("--mist", action="store_true", help="--draw game: draw the mist shells too (EEVEE draws them as dark "
+                    "smudges, not the game's haze; off by default)")
     a = ap.parse_args()
     build = Path(a.build)
     p, q = camera(build, a.station, a.ahead, a.side)
     tmp = Path(os.environ.get("TEMP", "/tmp")) / f"render_offline_{build.name}_{int(a.station)}"
     tmp.mkdir(parents=True, exist_ok=True)
-    game = game_choice(build, p, a.detail, a.shadows) if a.draw == "game" else None
+    game = game_choice(build, p, a.detail, a.shadows, a.mist) if a.draw == "game" else None
     if a.draw == "game" and game is None:
         print("no .scn in the build: --draw reach", flush=True)
     if game:
