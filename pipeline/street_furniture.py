@@ -559,7 +559,7 @@ def wires(lay, a, b, za, zb, P, sag=0.5, n_wires=2, kind="Wires"):
 POLE_PAD = dict(radius=0.22, band_m=0.5, sides=6)   # ESTIMATED from film frames (Bray Hill, Ballaugh lamp posts)
 
 
-def bale_wrap(lay, x, y, z, t, f, P, h=1.8, rng=None, look=None):
+def bale_wrap(lay, x, y, z, t, f, P, h=1.8, rng=None, look=None, cap=1.6):
     """Race-day padding round a pole or lamp beside the road: a padded sleeve in red and white bands.
     Seen in the films (docs/knowledge.md, "Known facts"): poles are padded red-white, not straw-baled; the
     earlier 1.3 x 1.1 x 1.8 m block in a flat atlas colour read as a plain cube (Run 12 stills). The
@@ -568,9 +568,11 @@ def bale_wrap(lay, x, y, z, t, f, P, h=1.8, rng=None, look=None):
     v16r (capture review, c009_008, c014_022: "striped pillars 2 m wide and 4 m high"): the stripe texture is
     laid in metres along each face by the OBJ writer, so the bands came out upright and a metre wide. The sleeve
     is now three bands in the atlas (red, white, red, each `band_m` high), 0.22 m in radius and 1.5 m high: the
-    size of the pads in film 2023 (under 1 m wide)."""
+    size of the pads in film 2023 (under 1 m wide).
+    cap (furniture audit 13 Dec): the tallest sleeve drawn; 1.6 m as before, the street lamps pass the film's height
+    (the Motul pads on Quarterbridge Road stand about 2 m, 2023 film 36.5-66 s)."""
     r, n = POLE_PAD["radius"], POLE_PAD["sides"]
-    h = min(h, 1.6)
+    h = min(h, cap)
     if wear.on("pads"):          # 0.20.0: worn, dirty pads from the race_pad atlas (config/materials.yaml ageing.pads)
         if look and look != "banded":
             colour = {"sign_red": "red", "post_red": "red", "sign_blue": "blue", "seat_blue": "blue",
@@ -1130,7 +1132,7 @@ def _lantern(lay, kind, c, f, z, P, L=0.72, wd=0.28, th=0.09, look="steel_grey",
         lay.look(kind, look, c[0], c[1], [bot[i0], bot[i1], top[i1], top[i0]], np.array([*nrm, 0.0]), corners=False)
 
 
-def lamp_head(lay, x, y, z, t, f, P, style="column", kind="Poles", h=None):
+def lamp_head(lay, x, y, z, t, f, P, style="column", kind="Poles", h=None, look=None):
     """Street lamps as the films show them (Chris, v16q: "the top of lamp-posts look terrible": a flat bar on a
     pole, no lantern). Seen: tall galvanised columns with a short raked arm and a flat LED lantern in Douglas and
     the villages (film 2023 f_0077 Braddan, slow lap), black columns with a hanging lantern in Ramsey; the
@@ -1138,24 +1140,34 @@ def lamp_head(lay, x, y, z, t, f, P, style="column", kind="Poles", h=None):
         column    8 m tapered column, 1.1 m arm rising 12 degrees, flat LED lantern        ~56 triangles
         column6   6 m column, lantern on a 0.3 m spigot at the top                         ~40
         swan      6.5 m concrete column, swan neck over the road, lantern hanging level    ~64
-        heritage  5 m black column on a fluted base, crook arm, hexagonal lantern and cap  ~80"""
+        heritage  5 m black column on a fluted base, crook arm, hexagonal lantern and cap  ~80
+        pole      lantern on a short bracket high on an 8 m timber pole (Glen Vine, Ballaugh) ~36
+    look: the column's paint where the films show one (furniture audit 13 Dec: blue on lower Bray Hill, green at Union
+    Mills, teal in Ramsey; galvanised grey or black otherwise)."""
     f = np.asarray(f, float)
     c = np.array([x, y])
+    if style == "pole":                                   # SEEN 2023 film 137.7-149 s, 558-571 s; sizes ESTIMATED
+        h = h or 8.0
+        _octo(lay, "pole_wood", x, y, z - 0.3, z + h, 0.14, 0.11, P=P, kind=kind, sides=6)
+        _tube(lay, kind, look or "steel_grey", [x, y, z + h - 1.6], [*(c + f * 1.0), z + h - 1.35], 0.03, P)
+        _lantern(lay, kind, c + f * 0.95, f, z + h - 1.45, P, L=0.55, wd=0.24)
+        return
     if style == "heritage":
-        _octo(lay, "trim_black", x, y, z - 0.2, z + 0.9, 0.16, 0.11, P=P, kind=kind, top=False)
-        _octo(lay, "trim_black", x, y, z + 0.9, z + 5.0, 0.075, 0.055, P=P, kind=kind, sides=6)
+        k_ = look or "trim_black"
+        _octo(lay, k_, x, y, z - 0.2, z + 0.9, 0.16, 0.11, P=P, kind=kind, top=False)
+        _octo(lay, k_, x, y, z + 0.9, z + 5.0, 0.075, 0.055, P=P, kind=kind, sides=6)
         pts = [(0.0, 4.75), (0.25, 5.15), (0.5, 5.15), (0.6, 4.95)]                 # crook: up, over and down
         for (a0, h0), (a1, h1) in zip(pts, pts[1:]):
-            _tube(lay, kind, "trim_black", [*(c + f * a0), z + h0], [*(c + f * a1), z + h1], 0.025, P)
+            _tube(lay, kind, k_, [*(c + f * a0), z + h0], [*(c + f * a1), z + h1], 0.025, P)
         q = c + f * 0.6
         _octo(lay, "sign_cream", q[0], q[1], z + 4.42, z + 4.82, 0.11, 0.17, P=P, kind=kind, sides=6, top=False)   # glass
-        _octo(lay, "trim_black", q[0], q[1], z + 4.82, z + 4.97, 0.2, 0.04, P=P, kind=kind, sides=6)                # cap
-        _octo(lay, "trim_black", q[0], q[1], z + 4.36, z + 4.42, 0.07, 0.11, P=P, kind=kind, sides=6, top=False)
+        _octo(lay, k_, q[0], q[1], z + 4.82, z + 4.97, 0.2, 0.04, P=P, kind=kind, sides=6)                # cap
+        _octo(lay, k_, q[0], q[1], z + 4.36, z + 4.42, 0.07, 0.11, P=P, kind=kind, sides=6, top=False)
         return
     if style == "column6":
         h = h or 6.0
-        _octo(lay, "steel_grey", x, y, z - 0.2, z + h, 0.085, 0.05, P=P, kind=kind, sides=6, top=False)
-        _tube(lay, kind, "steel_grey", [x, y, z + h - 0.02], [*(c + f * 0.3), z + h + 0.1], 0.03, P)
+        _octo(lay, look or "steel_grey", x, y, z - 0.2, z + h, 0.085, 0.05, P=P, kind=kind, sides=6, top=False)
+        _tube(lay, kind, look or "steel_grey", [x, y, z + h - 0.02], [*(c + f * 0.3), z + h + 0.1], 0.03, P)
         _lantern(lay, kind, c + f * 0.25, f, z + h + 0.06, P, L=0.62, wd=0.26)
         return
     if style == "swan":
@@ -1167,11 +1179,12 @@ def lamp_head(lay, x, y, z, t, f, P, style="column", kind="Poles", h=None):
         _lantern(lay, kind, c + f * 1.05, f, z + h + 0.32, P, L=0.6, wd=0.26, th=0.12, tilt=0.0)
         return
     h = h or 8.0                                          # "column"
-    _octo(lay, "steel_grey", x, y, z - 0.2, z + h, 0.1, 0.055, P=P, kind=kind, sides=6, top=False)
-    _octo(lay, "steel_grey", x, y, z - 0.2, z + 1.1, 0.12, 0.12, P=P, kind=kind, sides=6, top=False)       # door section
+    k_ = look or "steel_grey"
+    _octo(lay, k_, x, y, z - 0.2, z + h, 0.1, 0.055, P=P, kind=kind, sides=6, top=False)
+    _octo(lay, k_, x, y, z - 0.2, z + 1.1, 0.12, 0.12, P=P, kind=kind, sides=6, top=False)       # door section
     arm = [(0.0, h - 0.05), (0.45, h + 0.16), (1.1, h + 0.3)]
     for (a0, h0), (a1, h1) in zip(arm, arm[1:]):
-        _tube(lay, kind, "steel_grey", [*(c + f * a0), z + h0], [*(c + f * a1), z + h1], 0.035, P)
+        _tube(lay, kind, k_, [*(c + f * a0), z + h0], [*(c + f * a1), z + h1], 0.035, P)
     _lantern(lay, kind, c + f * 1.02, f, z + h + 0.26, P)
 
 
