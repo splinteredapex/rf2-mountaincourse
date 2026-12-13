@@ -323,6 +323,7 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     vary: 0.10
     hedge_fringe_rise_m: {clipped: 0.05, other: 0.3}
     hedge_fringe_share: 0.3
+    bank_hillside_min_m: 0.9    # a bank is the hillside (not drawn) only where the ground behind rises 0.9 x this or its height
     classes:
       hedge:           [0.65, 1.15, 2.3]
       hedge_bank:      [0.7, 1.2, 2.4]

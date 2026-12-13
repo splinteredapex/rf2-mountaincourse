@@ -4556,7 +4556,11 @@ class Scenery:
                         e0 = np.c_[self.pe[k] + sg * self.le[k] * self.half[k], self.pn[k] + sg * self.ln[k] * self.half[k]]
                         ob_ = o + foot / 2 + 2.0
                         bk = np.c_[self.pe[k] + sg * self.le[k] * ob_, self.pn[k] + sg * self.ln[k] * ob_]
-                        hill = surface(bk[:, 0], bk[:, 1]) - surface(e0[:, 0], e0[:, 1]) >= 0.9 * h
+                        # with survey heights a low bank is 0.6 m: the test keeps the old low bank's 0.9 m as its floor
+                        # (13 Dec lap build: 210 m of film "grass bank" at 16.4-17.9 km and 8.0 km became hillside and
+                        # went missing in the film check)
+                        hmin_ = float(sh_cfg.get("bank_hillside_min_m", 0.9)) if sh_on else 0.0
+                        hill = surface(bk[:, 0], bk[:, 1]) - surface(e0[:, 0], e0[:, 1]) >= 0.9 * max(h, hmin_)
                         self.stats["survey_bank_is_hillside_m"] = self.stats.get("survey_bank_is_hillside_m", 0) + \
                             int((hill & clear_).sum() * every * step)
                         clear_ &= ~hill
