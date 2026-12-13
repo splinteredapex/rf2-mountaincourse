@@ -118,7 +118,7 @@ EDGE_TREES = re.compile(r"\btrees?\b|wooded|woodland|conifers?|\bpines?\b|planta
 FAR_TREES = re.compile(r"(trees?|woodland|conifers?)[^;,.]{0,12}(beyond|in the distance|far\b)|(beyond|distant|far\b)[^;,.]{0,25}(trees?|woodland)", re.I)
 OVER_TREES = re.compile(r"overh(ead|ang\w*)|tunnel|canopy|arch(ing|es)? over", re.I)
 # a height the note states for the edge itself ("wall ~0.9 m", "about 2 m high"), not a width or a distance
-NOTE_HEIGHT = re.compile(r"(?:~|about |approx\.? |around |roughly )(\d(?:\.\d+)?)(?:-\d(?:\.\d+)?)? ?m\b"
+NOTE_HEIGHT = re.compile(r"(?:~|about |approx\.? |around |roughly )(\d(?:\.\d+)?)(?:(?:-| to )\d(?:\.\d+)?)? ?m\b"
                          r"(?! (?:wide|behind|back|from|long|away|beyond|apart|in front|off))|\b(\d(?:\.\d+)?) ?m (?:high|tall)\b", re.I)
 RAIL_PIERS = re.compile(r"\b(?:stone|slate|brick|gate)?[- ]?(?:piers|pillars)\b", re.I)     # railings between piers
 RAIL_FENCE = re.compile(r"post[- ]and[- ]rail|rail(ed)? fence|timber rails?\b|ranch|two-rail|three-rail|\brails\b", re.I)
@@ -1384,7 +1384,8 @@ class Scenery:
         if note:
             if re.search(r"(grass|turf|sod|fern|ivy|moss|vegetation)[a-z ,]*(top|on top)|grass-topped|grassy top|topped with (grass|turf)", note):
                 return "sod"
-            if re.search(r"railing|picket|fence on top|topped with (a )?(clipped )?hedge|hedge on top|brick coping|slab", note):
+            if re.search(r"railing|picket|fence on top|topped with (a )?(clipped )?hedge|hedge on top|brick coping|slab|"
+                         r"concrete[- ]?(capp|cap|cop)|flat[- ](top|cap|coping)", note):   # review-v16v 7: "concrete-capped" was rounded
                 return "flat"
             if re.search(r"coping|capp|rounded|mortar", note):
                 return "cap"
@@ -1745,12 +1746,27 @@ class Scenery:
         kinds = oc.get("kinds") or {"Walls": [0.65, 1.0, [0.4, 1.0]], "Hedges": [0.6, 1.0, [0.4, 1.0]],
                                     "RaceDay": [0.75, 0.8, []], "Buildings": [0.75, 1.2, [0.5]], "BldBack": [0.75, 1.2, []]}
         skip = ("ad_", "af_ad_", "board_", "fence_wire", "bld_window", "hedge_edge", "veg_", "glass", "tape", "crowd", "metal")
+        # materials the game draws on an IBL shader with VERTEXCOLOR off ignore what is written here (review-v16v 5: the
+        # race kit, fences and doors moved to IBL in v16v and lost their darkening, and the rings still cost triangles).
+        # Read from config/materials.yaml pbr.scenery through the same code that writes the JSONs, so the two cannot
+        # drift: a material switched to VERTEXCOLOR on (or back to legacy) is darkened again by itself.
+        no_vc = set()
+        if oc.get("skip_without_vertex_colour", True):
+            import textures
+            no_vc = textures.vertex_colour_ignored()
+        lw_ = oc.get("low_wall") or {}
+        lw_ = lw_ if lw_.get("enabled", False) else None
+        lw_kinds = tuple(lw_.get("kinds", ["Walls"])) if lw_ else ()
+        lw_mats = tuple(lw_.get("materials", ["stone_wall", "wall_"])) if lw_ else ()
         e0, n0, z0 = origin
-        st = {"objects": 0, "vertices_darkened": 0, "tris_added": 0}
+        st = {"objects": 0, "vertices_darkened": 0, "tris_added": 0, "skipped_no_vertex_colour": 0}
         for parts, lod1 in ((lay.parts, False), (getattr(lay, "parts_lod1", {}), True)):
             for (name, mat), m in parts.items():
                 kd = name.split("_")[0]
                 if kd not in kinds or not m.v or str(mat).startswith(skip):
+                    continue
+                if str(mat) in no_vc:
+                    st["skipped_no_vertex_colour"] += 1
                     continue
                 foot, fade, rings = kinds[kd][0], kinds[kd][1], list(kinds[kd][2]) if len(kinds[kd]) > 2 else []
                 V = np.asarray(m.v, float)
@@ -1768,6 +1784,26 @@ class Scenery:
                     hz = vcol.split_faces(m, hz, [r for r in rings if r < fade + 1e-6])
                     st["tris_added"] += m.tris - t0
                 f = vcol.contact_factor(hz, float(foot), float(fade))
+                if lw_ and kd in lw_kinds and str(mat).startswith(lw_mats):
+                    # a low wall keeps its tone (review-v16v 7, Braddan 2,560 m, 2023 film 74 s: a 1 m wall darkened to
+                    # near black): the darkening reaches only the lower `share` of the wall's own height where it is
+                    # under `below_m`. The wall's height at each vertex = the highest vertex of the object within its
+                    # 0.75 m grid cell (the top stands over the foot). ESTIMATED share.
+                    V2 = np.asarray(m.v, float)[:, :2] if len(m.v) == len(hz) else None
+                    if V2 is not None:
+                        cell_ = np.floor(V2 / 0.75).astype(np.int64)
+                        _, inv_ = np.unique(cell_, axis=0, return_inverse=True)
+                        inv_ = inv_.ravel()
+                        top_ = np.full(inv_.max() + 1, -1e9)
+                        np.maximum.at(top_, inv_, hz)
+                        wh_ = top_[inv_]
+                        low_ = wh_ < float(lw_.get("below_m", 1.2))
+                        if low_.any():
+                            fade_v = np.maximum(float(lw_.get("share", 0.4)) * wh_, 0.15)
+                            t_ = np.clip((hz - 0.1) / np.maximum(fade_v - 0.1, 1e-6), 0.0, 1.0)
+                            f_low = float(foot) + (1.0 - float(foot)) * t_ * t_ * (3 - 2 * t_)
+                            f = np.where(low_, np.maximum(f, f_low), f)
+                            st["low_wall_vertices"] = st.get("low_wall_vertices", 0) + int(low_.sum())
                 m.vc = [tuple(c * f_ for c in c3) for c3, f_ in zip(m.vc, f)]
                 m.tinted = True
                 st["objects"] += 1
@@ -2986,15 +3022,19 @@ class Scenery:
         # every wall, hedge, bank, fence and barrier drawn is logged, so the crowd can stand behind a real edge
         # (pipeline/crowds.py edge_map; Chris v16q: spectators stood in front of the hedges)
         self.__dict__.setdefault("edge_log", []).append((np.asarray(d, float), float(h), float(w), mat, kind, float(base)))
+        fb_ = getattr(self, "_film_hedge_bank", None)
+        # with heights by survey class (scenery.survey_heights) a film hedge bank of the "mid" class (about 0.9 m of body)
+        # still stands on its bank; the 1.2 m gate was for the old table, where every hedge bank was 1.2 m or more
+        gate_ = 0.8 if (fb_ and (self.c.get("survey_heights") or {}).get("enabled", False)) else 1.2
         if (mat == "hedge" and base == 0.0 and kind in (None, "Hedges") and self.c.get("hedge_on_bank", True)
-                and len(d) > 1 and h > 1.2 and self.c.get("leaf_cards", True)
+                and len(d) > 1 and h > gate_ and self.c.get("leaf_cards", True)
                 and (self._on_bank(d, surface) if getattr(self, "_film_hedge_bank", None) is None else self._film_hedge_bank)):
             # A Manx hedge is a sod or stone bank with the hedge growing on top, not a wall of leaves from the
             # ground (Run 12 stills: 3-4 m flat leaf boxes on nearly every rural stretch). The bank takes
             # `hedge_bank_share` of the height (held to 0.7-1.3 m, varied per hedge), grassed, with the hedge
             # above it, narrower and set back a little. ESTIMATED proportions (Manx sod hedges, film frames).
             rr = rng_for(("hedge_bank_h", round(float(d[0, 0]), 1), round(float(d[0, 1]), 1)))
-            bh = float(np.clip(h * self.c.get("hedge_bank_share", 0.45), 0.7, 1.3) * rr.uniform(0.85, 1.15))
+            bh = float(np.clip(h * self.c.get("hedge_bank_share", 0.45), min(0.7, 0.5 * h), 1.3) * rr.uniform(0.85, 1.15))
             wb_ = max(w + 0.6, 1.4)
             self._bank_under_hedge = True
             self._wall(lay, d, bh, wb_, "bank", surface, P, kind="Walls", base=base, clumps=False)
@@ -3008,7 +3048,7 @@ class Scenery:
                 # is as wide as the bank there, so only that low face shows under the leaves, in earth or stone.
                 # A clipped hedge keeps its bank in view, as at 28,100 m left. ESTIMATED proportions.
                 self._hedge_over_bank = True      # holds the bulge inside the bank's foot (the hedge is collidable)
-                self._wall(lay, d, max(h - 0.45 * bh, 0.9), wb_ * 0.84, "hedge", surface, P, kind="Hedges", base=base + 0.45 * bh)
+                self._wall(lay, d, max(h - 0.45 * bh, min(0.9, 0.6 * h)), wb_ * 0.84, "hedge", surface, P, kind="Hedges", base=base + 0.45 * bh)
                 self._hedge_over_bank = False
             else:
                 self._wall(lay, d, max(h - bh, 0.6) + 0.3, w * self.c.get("hedge_on_bank_width", 1.0), "hedge", surface, P, kind="Hedges",
@@ -3058,6 +3098,7 @@ class Scenery:
         top_m = m
         shaggy = False
         bank_round = False
+        crown_h = crown_xy = Ls = Rs = None          # hedge_form (set for a hedge when scenery.hedge_form is on)
         self._surf = surface
         # what the film note says of this stretch (verdure.traits, set by _survey_edges), and the stretch's own rule
         tr = verdure.decode(getattr(self, "_edge_traits", None))
@@ -3094,6 +3135,14 @@ class Scenery:
                     # 28,500 m left) swells, has gappy dips and shoots left to grow out; the rest lie between.
                     # SEEN: clipped or ragged, per row. ESTIMATED: the amplitudes.
                     clipped = tr["style"] == "c"
+                    cmax_ = (self.c.get("hedge_form") or {}).get("clipped_max_m") if (self.c.get("hedge_form") or {}).get("enabled") else None
+                    if clipped and cmax_ is not None and h + base > float(cmax_):
+                        # a tall "trimmed" hedge is cut on its face as far up as the flail reaches; above that it grows
+                        # loose (2023 film 669.5 s, Kerrowmoar right: "very tall trimmed hedge about 2.5 to 3 m", a leafy,
+                        # lumpy mass, drawn as a planed slab in v16v). ESTIMATED threshold (hedge_form.clipped_max_m).
+                        clipped = False
+                        tr = {**tr, "style": "-"}
+                        self.stats["hedge_tall_clipped_loosened"] = self.stats.get("hedge_tall_clipped_loosened", 0) + 1
                     amp = {"c": 0.045, "r": 0.22, "-": 0.13}[tr["style"]] * hv
                     # a short stub of hedge (between two drives, under 25 m) keeps a calmer top: full dips and shoots on
                     # 8 m of hedge read as spikes (render, 28,300 m right)
@@ -3104,7 +3153,7 @@ class Scenery:
                         ragged_ = tr["style"] == "r"
                         hk += h * verdure.events(s_all, rr_, (12, 40) if ragged_ else (30, 90), (4, 8), -0.36 * short_)
                         hk += h * verdure.events(s_all, rr_, (14, 45) if ragged_ else (35, 110), (4, 7), 0.30 * short_)
-                    hk = np.maximum(hk, 0.5)
+                    hk = np.maximum(hk, min(0.5, 0.6 * h))      # a low hedge (survey class "low") may stand under 0.5 m
                     # the leaf colour drifts along the hedge (hawthorn, blackthorn, bramble, fresh growth): a tint per
                     # point, 0.84 to 1.0 with a little yellow-blue drift. ESTIMATED.
                     tv = 0.92 + verdure.wander(s_all, rr_, rr_.uniform(12, 30), 0.08)
@@ -3140,6 +3189,26 @@ class Scenery:
                 Lm, Rm = d + nrm * (1.0 + bl)[:, None], d - nrm * (1.0 + br)[:, None]
                 Lt, Rt = d + nrm * (lean + tw)[:, None], d - nrm * (lean - tw)[:, None]
                 shaggy = True
+                hf_ = self.c.get("hedge_form") or {}
+                if hf_.get("enabled", False) and len(d) > 1:
+                    # the hedge's own form in its one level (review-v16v 3, 13 Dec: the near detail cost 1.6 M lap
+                    # triangles and did not show; it is off for hedges and this is drawn instead, at every distance).
+                    # A rounded shoulder on the road face (0.78 of the height, standing out toward the bulge) and a
+                    # crown: the top rises to a ridge that wanders off the centre line, higher and lumpier where the
+                    # hedge is not clipped. From the rider's eye the top of a low or mid hedge is in view (survey
+                    # heights), so a flat lid read as a slab. SEEN: rounded, uneven tops (2023 film 358 s right, 461-467
+                    # s). ESTIMATED: the proportions. +2 quads a segment against the plain hedge.
+                    rr_f = rng_for(("hedge_form", *seed_))
+                    hw_ = np.linalg.norm(nrm, axis=1)
+                    un_f = nrm / np.maximum(hw_, 1e-9)[:, None]
+                    rise_ = float(hf_.get("crown", 0.4)) * (0.35 if clipped else 1.0)
+                    crown_h = np.maximum(rise_ * hw_ * (1.0 + verdure.wander(s_all, rr_f, 2.4, 0.45)), 0.0)
+                    if ends is not None:
+                        crown_h = crown_h * ends
+                    crown_xy = d + un_f * verdure.wander(s_all, rr_f, 5.0, 0.25 * float(np.median(hw_)))[:, None]
+                    sh_ = float(hf_.get("shoulder", 0.7))
+                    Ls = d + nrm * (sh_ * (1.0 + bl) + (1 - sh_) * (lean + tw))[:, None]
+                    Rs = d - nrm * (sh_ * (1.0 + br) + (1 - sh_) * (lean - tw))[:, None]
             if mat in ("bank", "rock"):
                 top_m = lay.mesh(kind or "Walls", "grass_verge", *d[len(d) // 2])
                 if self.c.get("bank_rounded", True) and w >= 1.0:
@@ -3273,6 +3342,15 @@ class Scenery:
                         continue
                     m.face([P(*E[k], zb0), P(*E[k + 1], zb1), P(*M_[k + 1], zm1), P(*M_[k], zm0)], nn * sg_,
                            [(ua, 0.0), (ub, 0.0), (ub, vb), (ua, va)], tint=tn_)
+                    if Ls is not None and (sg_ == sg_f or not veg):
+                        S_ = Ls if sg_ > 0 else Rs
+                        zs0, zs1 = z[k] + 0.78 * hk[k], z[k + 1] + 0.78 * hk[k + 1]
+                        vs0, vs1 = 0.2 + 0.78 * hk[k], 0.2 + 0.78 * hk[k + 1]
+                        m.face([P(*M_[k], zm0), P(*M_[k + 1], zm1), P(*S_[k + 1], zs1), P(*S_[k], zs0)], nn * sg_,
+                               [(ua, va), (ub, vb), (ub, vs1), (ua, vs0)], tint=tn_)
+                        m.face([P(*S_[k], zs0), P(*S_[k + 1], zs1), P(*Et[k + 1], zt1), P(*Et[k], zt0)], nn * sg_ + up_vec() * 0.5,
+                               [(ua, vs0), (ub, vs1), (ub, 0.2 + hk[k + 1]), (ua, 0.2 + hk[k])], tint=tn_)
+                        continue
                     m.face([P(*M_[k], zm0), P(*M_[k + 1], zm1), P(*Et[k + 1], zt1), P(*Et[k], zt0)], nn * sg_,
                            [(ua, va), (ub, vb), (ub, 0.2 + hk[k + 1]), (ua, 0.2 + hk[k])], tint=tn_)
             elif bank_round:        # a sod hedge: steep lower face, battered upper face, rounded shoulder, ridge
@@ -3302,6 +3380,13 @@ class Scenery:
                 top_m.face([P(*Rt[k], zt0), P(*Rt[k + 1], zt1), P(*d[k + 1], zr1), P(*d[k], zr0)], -nn + up_vec() * 0.6)
             elif w > 0.1 and bank_round:
                 pass                              # the section above closes its own top
+            elif w > 0.1 and crown_h is not None:  # hedge_form: two faces up to a wandering crown ridge
+                zc0, zc1 = zt0 + crown_h[k], zt1 + crown_h[k + 1]
+                tn_ = None if tint_k is None else tuple(float(v_) for v_ in (tint_k[k] + tint_k[k + 1]) / 2)
+                ua, ub = s_all[k], s_all[k + 1]
+                for Et, sg_, u_ in ((Lt, 1.0, 0.0), (Rt, -1.0, 37.3)):
+                    top_m.face([P(*Et[k], zt0), P(*Et[k + 1], zt1), P(*crown_xy[k + 1], zc1), P(*crown_xy[k], zc0)], nn * sg_ * 0.6 + up_vec(),
+                               [(ua + u_, 0.2 + hk[k]), (ub + u_, 0.2 + hk[k + 1]), (ub + u_, 0.6 + hk[k + 1]), (ua + u_, 0.6 + hk[k])], tint=tn_)
             elif w > 0.1:
                 top_m.face([P(*Lt[k], zt0), P(*Lt[k + 1], zt1), P(*Rt[k + 1], zt1), P(*Rt[k], zt0)], up_vec())
         for k, s in ((0, -1), (len(d) - 1, 1)):
@@ -3313,6 +3398,8 @@ class Scenery:
                         m.face([pr[j][k], pr[j + 1][k], cc_], tt, tint=shaded)
                     continue
                 m.face([P(*L[k], z[k] - 0.2), P(*R[k], z[k] - 0.2), P(*Rt[k], z[k] + hk[k]), P(*Lt[k], z[k] + hk[k])], tt)
+                if crown_h is not None and crown_h[k] > 0.01:
+                    top_m.face([P(*Lt[k], z[k] + hk[k]), P(*Rt[k], z[k] + hk[k]), P(*crown_xy[k], z[k] + hk[k] + crown_h[k])], tt)
                 if ridge is not None:
                     top_m.face([P(*Lt[k], z[k] + hk[k]), P(*Rt[k], z[k] + hk[k]), P(*d[k], z[k] + hk[k] + ridge[k])], tt)
         if mf is not None:
@@ -3336,6 +3423,10 @@ class Scenery:
             # leafy, uneven top edge: a cut-out fringe (hedge_edge) standing on the hedge's centre line
             fr = lay.mesh("Shrubs", "hedge_edge", *d[len(d) // 2])
             sink = 0.4 if not clipped else 0.68       # a clipped hedge shows only the fringe's short sprays
+            if getattr(self, "_fringe_rise", None) is not None:
+                # heights by survey class: the fringe shows the rise the survey loop took off the body (half cover 0.72 m
+                # up the 1.0 m strip, textures.hedge_edge), so the hedge as seen stands at the class height
+                sink = float(np.clip(0.72 - self._fringe_rise, 0.4, 0.72))
             for k in range(len(d) - 1):
                 # the strip is 1.0 m tall (textures.HEDGE_EDGE_M), its solid lowest 0.38 m sunk into the hedge
                 z0, z1 = z[k] + hk[k] - sink, z[k + 1] + hk[k + 1] - sink
@@ -4387,7 +4478,20 @@ class Scenery:
                     if len(sub) * step < 4.0:
                         continue
                     mat, hs, w = SURVEY_EDGE[val[sub[0]]]
-                    h = hs[{"low": 0, "mid": 1, "high": 2}.get(hcl[sub[0]], 1)]
+                    ci_ = {"low": 0, "mid": 1, "high": 2}.get(hcl[sub[0]], 1)
+                    h = hs[ci_]
+                    # heights by survey class from config (scenery.survey_heights; review-v16v 4, 13 Dec): the middle of
+                    # each class, varied per run, as the eye sees it (a hedge's leafy fringe counted in). SEEN: the class
+                    # per row; ESTIMATED: where in the class each run stands.
+                    sh_cfg = self.c.get("survey_heights") or {}
+                    sh_on = bool(sh_cfg.get("enabled", False))
+                    if sh_on:
+                        tab_ = (sh_cfg.get("classes") or {}).get(val[sub[0]])
+                        if tab_:
+                            h = float(tab_[ci_])
+                        vary_ = float(sh_cfg.get("vary", 0.0))
+                        if vary_ > 0:
+                            h *= 1.0 + rng_for(("survey_h", side, int(cell[sub[0]]))).uniform(-vary_, vary_)
                     self._edge_traits = trc[sub[0]] or None      # read by _wall for this run's bank, hedge and growth
                     note_ = cell_note.get((side, int(cell[sub[0]])), "")
                     self._edge_note = note_                       # read by _near_wall for the coping (item 3)
@@ -4395,6 +4499,19 @@ class Scenery:
                     if mh_:
                         h = float(mh_.group(1))
                         self.stats["survey_height_from_note_m"] = self.stats.get("survey_height_from_note_m", 0) + int(len(sub) * step)
+                    hlog_ = self.stats.setdefault("survey_heights", {}).setdefault(f"{val[sub[0]]}:{hcl[sub[0]] or '-'}", [0, 0.0])
+                    hlog_[0] += int(len(sub) * step)
+                    hlog_[1] += float(h) * len(sub) * step       # length-weighted; turned into a mean after the loop
+                    fringe_ = None
+                    if sh_on and mat == "hedge" and self.c.get("leaf_cards", True):
+                        # the fringe card on top of a hedge shows above its body (half cover about 0.3 m above an unclipped
+                        # hedge's top, 0.04 m above a clipped one: textures.hedge_edge at the sinks in _wall): the body is
+                        # drawn that much lower, so the hedge as seen stands at the class height
+                        fr_ = sh_cfg.get("hedge_fringe_rise_m") or {"clipped": 0.05, "other": 0.3}
+                        style_ = verdure.decode(trc[sub[0]] or None)["style"] if self.c.get("film_verdure", True) else "-"
+                        fringe_ = min(float(fr_.get("clipped" if style_ == "c" else "other", 0.3)),
+                                      float(sh_cfg.get("hedge_fringe_share", 0.3)) * h)
+                        h = h - fringe_
                     if "W" in tfc[sub[0]]:
                         mat = "wall_white"
                         self.stats["survey_white_wall_m"] = self.stats.get("survey_white_wall_m", 0) + int(len(sub) * step)
@@ -4439,7 +4556,11 @@ class Scenery:
                         e0 = np.c_[self.pe[k] + sg * self.le[k] * self.half[k], self.pn[k] + sg * self.ln[k] * self.half[k]]
                         ob_ = o + foot / 2 + 2.0
                         bk = np.c_[self.pe[k] + sg * self.le[k] * ob_, self.pn[k] + sg * self.ln[k] * ob_]
-                        hill = surface(bk[:, 0], bk[:, 1]) - surface(e0[:, 0], e0[:, 1]) >= 0.9 * h
+                        # with survey heights a low bank is 0.6 m: the test keeps the old low bank's 0.9 m as its floor
+                        # (13 Dec lap build: 210 m of film "grass bank" at 16.4-17.9 km and 8.0 km became hillside and
+                        # went missing in the film check)
+                        hmin_ = float(sh_cfg.get("bank_hillside_min_m", 0.9)) if sh_on else 0.0
+                        hill = surface(bk[:, 0], bk[:, 1]) - surface(e0[:, 0], e0[:, 1]) >= 0.9 * max(h, hmin_)
                         self.stats["survey_bank_is_hillside_m"] = self.stats.get("survey_bank_is_hillside_m", 0) + \
                             int((hill & clear_).sum() * every * step)
                         clear_ &= ~hill
@@ -4562,8 +4683,10 @@ class Scenery:
                             continue
                         for p0 in range(0, len(dd) - 1, 100):
                             self._film_hedge_bank = film_bank
+                            self._fringe_rise = fringe_
                             self._wall(lay, dd[p0:p0 + 101], h, w, mat, surface, P)
                             self._film_hedge_bank = None
+                            self._fringe_rise = None
                             if rlc[sub[0]].endswith("|TOP") and self.c.get("survey_railings", True):
                                 dt_ = dd[p0:p0 + 101]       # rail height above the wall ESTIMATED 0.6 m
                                 sf.railings(lay, dt_, surface(dt_[:, 0], dt_[:, 1]) + h, P, look=rlc[sub[0]].split("|")[0].replace("+P", ""), h=0.6)
@@ -4603,6 +4726,9 @@ class Scenery:
         self._cut_slopes_merged(lay, surface, P)
         self._edge_traits = None
         self._edge_note = None
+        self.stats["survey_heights"] = {k_: {"m": v_[0], "mean_h": round(v_[1] / max(v_[0], 1), 2)}
+                                        for k_, v_ in sorted((self.stats.get("survey_heights") or {}).items())
+                                        if isinstance(v_, list)}
         self.stats["survey_edges_km"] = {s_: round(v / 1000, 1) for s_, v in drawn.items()}
         self.stats["survey_open_km"] = {s_: round(v / 1000, 1) for s_, v in opened.items()}
         if self.c.get("gateposts", True):

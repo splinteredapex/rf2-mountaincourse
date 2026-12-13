@@ -95,6 +95,11 @@ lane or collision verges): `1 - s * exp(-d / falloff)`, the darkest group wins, 
 `scenery.contact_ao.ground` or the audit's values. The log prints feet, vertices darkened and the mean factor within
 1 m of a foot (audit: 0.6-0.75 wanted). Pilot test with every wall and hedge vertex as a foot: 0.81.
 
+Object side (`Scenery._contact_objects`): materials the game draws without vertex colour (on an IBL shader with
+`VERTEXCOLOR` off: `textures.vertex_colour_ignored()`, from `config/materials.yaml` `pbr.scenery`, the same code that
+writes the JSONs) are left alone, so no darkening is written that the game would drop (review-v16v 5: race barriers, air
+fences, the timber fence, doors). Switch: `contact_ao.objects.skip_without_vertex_colour`.
+
 What the scenery build writes (Agent B, 13 Dec, `Scenery._contact_feet`): both foot lines (w/2 out from the logged centre
 line) of every wall, bank, hedge on the ground and race barrier in `edge_log` (wire fences, tape and open panels left out;
 a hedge on its bank counts through the bank), the toe of each Mountain cut slope (not its crest), and every building
@@ -160,6 +165,10 @@ more coarsely, to 3 m at most, to stay under 16,000 triangles).
   stone: stones on edge), else by `coping_share` (cap 0.4, rough 0.35, sod 0.25, ESTIMATED). Cap and slab stand 4 cm
   proud of the face. About 17 triangles a metre against 5.
 
+- **Hedges off from 13 Dec** (`near_detail.hedges.enabled: false`; review-v16v 3): the LOD0 hedge cost about 1.6 M lap
+  triangles and the renders at Cronk y Voddy did not change (v16u against v16v; again 13 Dec, section build with and
+  without). Hedges are one level again; their form comes from `scenery.hedge_form` (shoulder and crown, +2 quads a 2 m
+  segment). Walls keep their LOD0.
 - Lap (worktree build, 13 Dec): 31.7 km of wall and 62.8 km of hedge with LOD0 (1,132 runs beyond reach), 378
   two-level instances, lint clean, no object over 20,000. Full-detail worst view (2,000 m) **1,213,920 triangles, 853
   objects** (after item 2: 1,151,792 / 853); LOD0 57 k, LOD1 22 k there. Lap-wide drawn triangles +2.9 M (Walls +0.86 M,

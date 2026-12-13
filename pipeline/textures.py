@@ -720,6 +720,33 @@ def scenery_pbr_selection(PB):
     return out
 
 
+ATLAS_NO_VCOL = ("bld_door", "bld_window")     # opaque detail atlases on IBL (write_atlas): no vertex colour
+
+
+def scenery_vertex_colour_on(name, spec, m, PS):
+    """VERTEXCOLOR for an IBL scenery material whose look uses it: vcol drift, or tints per house / species. `spec` is
+    its config/materials.yaml `materials` entry, `m` its pbr.scenery.materials entry, PS the pbr.scenery block."""
+    m = m or {}
+    if name in ATLAS_NO_VCOL:
+        return False                     # materials_json.write_atlas writes these without VERTEXCOLOR
+    if "vertex_colour" in m:
+        return bool(m["vertex_colour"])
+    uses = float((spec or {}).get("vcol", 0)) > 0 or name.startswith(("bld_", "tree_bark_")) or m.get("group") == "vcol"
+    return bool(PS.get("vertex_colour", True)) and uses
+
+
+def vertex_colour_ignored(cfg=None):
+    """Materials the game draws without their vertex colour: on an IBL shader (pbr.scenery selection) with VERTEXCOLOR
+    off. Anything written into their vertex colour (contact darkening, tints) is lost in the game, so the scenery build
+    leaves them alone (review-v16v 5, 13 Dec). Read from the same config as the JSONs, so the two cannot drift."""
+    if cfg is None:
+        cfg = yaml.safe_load((ROOT / "config/materials.yaml").read_text())
+    PB = cfg.get("pbr") or {}
+    PS = PB.get("scenery") or {}
+    mats = cfg.get("materials") or {}
+    return {k for k, v in scenery_pbr_selection(PB).items() if not scenery_vertex_colour_on(k, mats.get(k), v, PS)}
+
+
 def build(section="lap", use_photo=False, only=None, preview=False):
     cfg = yaml.safe_load((ROOT / "config/materials.yaml").read_text())
     S = cfg["settings"]
@@ -821,11 +848,7 @@ def build(section="lap", use_photo=False, only=None, preview=False):
     pbr_scen = scenery_pbr_selection(PB)
 
     def vcol_on(name, spec, m):
-        """VERTEXCOLOR for materials whose look uses it: vcol drift, or tints per house / species."""
-        if "vertex_colour" in m:
-            return bool(m["vertex_colour"])
-        uses = float((spec or {}).get("vcol", 0)) > 0 or name.startswith(("bld_", "tree_bark_")) or m.get("group") == "vcol"
-        return bool(PS.get("vertex_colour", True)) and uses
+        return scenery_vertex_colour_on(name, spec, m, PS)
     entries = {}
     t0 = time.time()
     for name in names:

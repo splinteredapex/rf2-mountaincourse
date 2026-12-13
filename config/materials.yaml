@@ -159,7 +159,10 @@ pbr:
       # ---- the vertex-colour test (v16r): stays on whatever vcol_group says
       bld_render:    {standard: true}   # L2IBLSTANDARD, VERTEXCOLOR on (vertex_colour above), AlbedoTint 1
       # ---- no vertex colour in their look (lap OBJs scanned 13 Dec: none of these carries a non-white vertex
-      # colour), so they move now. VERTEXCOLOR stays off on them.
+      # colour), so they move now. VERTEXCOLOR stays off on them. v16v's contact darkening wrote vertex colour into
+      # several of them after that scan (review-v16v 5); from 13 Dec the scenery build skips any material this block
+      # draws without VERTEXCOLOR (textures.vertex_colour_ignored; course.yaml contact_ao.objects.skip_without_vertex_colour),
+      # so a line here switched to vertex_colour: true is darkened again by itself.
       air_fence:       {roughness: [0.40, 0.60]}            # PVC-coated fabric
       air_fence_blue:  {roughness: [0.40, 0.60]}
       air_fence_white: {roughness: [0.40, 0.60]}

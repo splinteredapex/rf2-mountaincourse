@@ -104,6 +104,8 @@ Seen: that the thing is there. Estimated: sizes, spacing and exact places.
 | Filling stations | `building` rows, value `petrol_station` | a canopy on posts (on the map's `roof` footprint where there is one) and a white flat-roofed shop | as above |
 | Trees at the edge | `trees` rows: `canopy_over_road`, `trees_close` | a row of trees 2-5 m from the edge (`_survey_trees`); where no tree row covers a stretch, trees an edge note mentions ("hedge and trees", "trees overhead") | `survey_trees`, `survey_edge_trees`, `survey_tree_every_m`, `survey_tree_over_every_m` |
 | White walls | edge notes: white-painted, whitewashed, white rendered | material `wall_white` | - |
+| Edge heights | `edge` rows: `height` class (low under 0.8 m, mid 0.8-1.5, high over 1.5) or a height the note states | hedges, banks and walls at the middle of the class as seen (a hedge's leafy fringe counted in: the body is drawn 0.3 m lower, 0.05 m if clipped), each run varied +-10 %; checked per build by `tools/film_check.py` (heights.csv, `height:` columns in history.csv; review-v16v 4) | `survey_heights` |
+| Hedge form | every hedge | a rounded shoulder on the road face and a crown to a wandering ridge, in the hedge's one level (the near-detail LOD0 hedge is off: review-v16v 3) | `hedge_form` |
 | Red-and-white painted walls | edge notes: "painted red and white" | red and white blocks | - |
 | Railings | edge value `railings`; colour and "on low wall" from the note | posts and rails (was a solid sheet) | - |
 | Timber fences | edge value `fence_timber`; "post-and-rail", "rail fence", "picket", "paling" in the note | open posts and rails, or pickets; other timber fences stay boarded | - |

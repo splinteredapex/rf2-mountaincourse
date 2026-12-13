@@ -303,6 +303,36 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   fences_removed:              # mapped fences gone by 2025, [from_m, to_m, why]
     - [43066, 46165, "Mountain Mile (Guthrie's to the Mountain Box): fencing removed 2023, verge marker posts instead (review-v15 4.1 item 5)"]
   fences_removed_within_m: 1.5 # ... only near the road (set-back 0-1 m): the set-back post-and-wire stands (both films log it 3-5 m back on the right; Chris 11 Dec: put it back). 1.5 (was 2.5, review-v16p): a 2023 row with set-back "2" at 43.2-43.5 km R removed a fence the frame shows 3-4 m out
+  # Film edge heights by survey class (review-v16v 4, 13 Dec). The survey logs a class per row (docs/film-survey.md: low
+  # under 0.8 m, mid 0.8-1.5 m, high over 1.5 m); the old table in pipeline/scenery.py SURVEY_EDGE drew hedges at or above
+  # the top of their class (low hedge 1.0, hedge bank 1.2, sod bank 0.9; mid 1.6) and the leafy fringe added about 0.3 m,
+  # so fields the films see over a low hedge were hidden (Cronk y Voddy 2023 358 s). Heights here are as seen, to the top
+  # of the leaves: [low, mid, high], each run varied by +-vary (share). A height the row's note states wins. Values not
+  # listed keep the SURVEY_EDGE table. hedge_fringe_rise_m: how far the fringe card shows above a hedge's body (taken off
+  # the body; at most hedge_fringe_share of the height). SEEN: the class per row. ESTIMATED: the place in the class, the
+  # high values (open-ended class; "very tall" notes carry their own height). enabled: false = the old table.
+  # Hedge form in the one level every hedge has (review-v16v 3, 13 Dec): a rounded shoulder on the road face (at 0.78 of
+  # the height, `shoulder` = share of the way out to the bulge) and a crown rising `crown` x the half-width to a ridge
+  # that wanders off the centre line (a third of that where the film calls the hedge clipped). +2 quads a 2 m segment.
+  # clipped_max_m: a hedge the film calls clipped or trimmed but taller than this grows loose above the flail (top and
+  # bulge as an unclipped hedge; Kerrowmoar 669.5 s). ESTIMATED proportions (2023 film 358 s right, 461-467 s).
+  # enabled: false = the flat lid and the clipped look at any height, as in v16v.
+  hedge_form: {enabled: true, crown: 0.4, shoulder: 0.7, clipped_max_m: 1.8}
+  survey_heights:
+    enabled: true
+    vary: 0.10
+    hedge_fringe_rise_m: {clipped: 0.05, other: 0.3}
+    hedge_fringe_share: 0.3
+    bank_hillside_min_m: 0.9    # a bank is the hillside (not drawn) only where the ground behind rises 0.9 x this or its height
+    classes:
+      hedge:           [0.65, 1.15, 2.3]
+      hedge_bank:      [0.7, 1.2, 2.4]
+      sod_bank:        [0.6, 1.15, 1.8]
+      stone_wall:      [0.65, 1.15, 1.8]
+      rendered_wall:   [0.65, 1.15, 1.9]
+      brick_wall:      [0.65, 1.15, 1.9]
+      garden_wall_low: [0.6, 0.9, 1.2]
+      bridge_parapet:  [0.7, 1.1, 1.4]
   tree_shadow_m: 60            # invisible shadow hulls for trees this close to the centreline (TreeShadow, v16a); 0 = none
   # Contact darkening (item 4, capability audit 13 Dec): nothing stood IN the ground; walls, hedges and houses were lit to
   # the foot. The scenery build writes build/<section>/contact_feet.npz (both foot lines of every wall, hedge, bank and
@@ -320,7 +350,9 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   near_detail:
     enabled: true
     reach_m: 8                   # only walls and hedges within this of the road edge (load time: lap +4.7 M triangles with all, 1.0/1.5 m steps)
-    hedges: {enabled: true, step_m: 1.5, ragged: 1.0, lean_m: 0.08}
+    # hedges: off from 13 Dec (review-v16v 3): 1.6 M lap triangles, renders at Cronk y Voddy unchanged (v16u against v16v).
+    # The form now comes from scenery.hedge_form, in the hedge's one level. true = the LOD0 hedge as in v16v.
+    hedges: {enabled: false, step_m: 1.5, ragged: 1.0, lean_m: 0.08}
     walls: {enabled: true, step_m: 2.0, batter: 0.08, relief_m: 0.02, coping_share: {cap: 0.4, rough: 0.35, sod: 0.25}}
     tufts: {enabled: true, per_m: 0.8, height_m: [0.15, 0.35], band_m: [0.3, 1.5], wall_feet_every_m: 1.5}
   contact_ao:
@@ -330,6 +362,13 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       enabled: true
       kinds: {Walls: [0.65, 1.0, [0.4]], Hedges: [0.6, 1.0, []], RaceDay: [0.75, 0.8, []],
               Buildings: [0.75, 1.2, [0.5]], BldBack: [0.75, 1.2, []]}
+      # leave alone the materials the game draws without vertex colour (IBL with VERTEXCOLOR off, read from
+      # config/materials.yaml pbr.scenery: race kit, fences, doors, windows; review-v16v 5). false = darken them anyway.
+      skip_without_vertex_colour: true
+      # low walls keep their tone (review-v16v 7: Braddan's 1 m wall near black, 2023 film 74 s warm brown): on walls under
+      # below_m (their own height where each vertex stands) the darkening reaches only the lower `share` of the height.
+      # Materials by prefix. ESTIMATED share. enabled: false = darkened to 1.0 m whatever the wall's height, as in v16v.
+      low_wall: {enabled: true, below_m: 1.2, share: 0.4, kinds: [Walls], materials: [stone_wall, wall_]}
 
 sections:
   lap:                         # the whole course as one closed loop, start line at the Grandstand
