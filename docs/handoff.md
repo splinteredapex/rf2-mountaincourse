@@ -8,6 +8,12 @@ backed up (`out/backup/build_lap_v0.17.0`), but was never driven. Worst view (Fu
 1,158,455; Medium 1,094,827; textures 600.3 MB; collision 1.34 M tris; film check edges 96.8 %, buildings 92.1 %,
 runs_30m 20; export exit 0. Review: `docs/reviews/review-v0.18.0.md` (Opus, running).
 
+**0.19.0 is built and exported but NOT installed** (Chris, card: install after the 20:00 drive). Backup
+`out/backup/build_lap_v0.19.0`; export ready in `out/SnaefellMountain`. Install with `python windows/build_mod.py --skip-gmt --moddev`
+(check rF2 is not running first). Changes: `out/logs/CHANGES_v0.19.0.md` (review-v0.18.0 fixes). Worst view (Full)
+1,211,845 tris / 869 objects; textures 600.5 MB; film check edges 96.8 %, buildings 92.1 %, runs_30m 20; export exit 0.
+The review of 0.19.0 waits until it is installed.
+
 **Chris's drive at 20:00 (0.18.0):** the checklist below still applies, and so does the 0.18.0 "Check tonight" list in CHANGES.md:
 - [ ] no green box above the trees at 36.2 km; Gooseneck approach on the left; Quarterbridge approach; Grandstand on the right;
   fields near the road not bare (if they are, set `horizon.far_hedges_from_m: 20`)
@@ -404,7 +410,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 
 ---
 
-Last updated: 13 Dec 2026, 15:50 (Windows: 0.18.0 installed for the 20:00 drive; review running)
+Last updated: 13 Dec 2026, 19:15 (Windows: 0.18.0 in ModDev for the drive; 0.19.0 exported, waiting to install)
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## History: for the cloud build (v12)
