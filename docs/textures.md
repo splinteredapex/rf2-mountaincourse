@@ -171,6 +171,15 @@ grain repeats very quickly". Capture review: `docs/reviews/run-v16q-captures.md`
   trees every 7 to 16 m, `hedge_tall_tree_every_m`), ends rounded down over 1.4 m (`hedge_round_ends`), fringe
   strip 8 m x 1.0 m (was 4 m x 0.65 m). Estimated shapes: check against the films. Not done: hedges that pass
   through a building wall.
+- **Hedge face** (13 Dec, `details.hedge` gen `hedge_mass`, `leafart.hedge_mass`): boughs 0.2-0.6 m across in three
+  depth layers over a dark interior that shows through the gaps, lighter yellower tips on the front boughs, and a
+  normal map from the bough domes (up to 0.33 m), on a 4 m tile at 512 px/m. The old face (`leaf_mass`) varied only
+  at leaf scale, so past ~20 m the mips made it one flat green and the hedge read as a planed slab (hedge stream,
+  Kerrowmoar 32,960 R, 2023 669.5 s). Measured: luminance p10/50/90 at 0.12 m 64/81/101 against the film's 47/79/106
+  (the film's includes its lighting); mean linear Y of the map 0.085 (Loch foliage 0.083; the fringe calibrated to
+  the same). Cost: +10.5 MB (colour, spec 2048 instead of 1024; normal 2048). Back to the old face: the commented
+  `leaf_mass` line above it in `config/materials.yaml`. Knobs: `args` of `details.hedge` (`bough_m`, `layers`,
+  `gap`, `tips`, `dome_m`). `tools/render_offline.py --normals` lights the legacy bump maps in the offline renders.
 - **Stone and banks**: `stone` is a coursed flat-stone wall (Poly Haven rock_wall_05), `stonework` mortared slate
   courses (castle_wall_slates), `sod` earth-and-grass turf (grass_ground), `moor` rough grass (sparse_grass),
   `forest` a dark woodland floor (mud_forest), `slate` even grey slates (roof_slates_03). `photo_detail` takes the

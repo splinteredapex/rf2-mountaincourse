@@ -445,6 +445,60 @@ def leaf_mass(shape, size_m, rng, sets=("hedge", "hedge2", "hedge3"), pal=((104,
     return dict(rgb=texgen.norm_rgb(cv.rgb), height=height, rough=np.full(shape, 0.82), depth=cv.depth)
 
 
+def hedge_mass(shape, size_m, rng, sets=("hedge", "hedge2", "hedge3"), pal=((104, 128, 62), (80, 104, 48), (58, 80, 38)),
+               bough_m=(0.22, 0.55), layers=((-1.0, 1.7), (0.0, 0.9), (1.0, 0.55)), gap=0.05, tips=0.25,
+               dome_m=0.22, scale=1.0):
+    """Seamless tile of a hedge face read as a loose leafy mass (photo-realism phase, 13 Dec): boughs of scanned
+    leaves 0.2-0.6 m across, each a dome lit from above and from the road, in three depth layers over a near-black
+    interior that shows through the gaps between them; the outer leaves on the lit side of each dome are lighter and
+    yellower (sun through and on the leaf tips). Returns the texgen detail dict, with `height` carrying the domes
+    (`dome_m` tall) so the normal map reads as leaf masses rather than one leaf-deep plane.
+
+    Why (hedge stream, 13 Dec): leaf_mass varies only at leaf scale (2-5 cm; light +-15 % over 0.3-2 m), so past
+    ~20 m the mips average it to one flat green and the hedge reads as a planed slab; the film at Kerrowmoar 32,960 R
+    (2023 669.5 s) shows clumps 0.3-1 m across with dark hollows, sRGB luminance p10/p50/p90 47/79/106."""
+    H, W = shape
+    cv = Canvas(H, W, wrap=True)
+    pal = np.array(pal, float) / 255.0
+    px_m = W / size_m[0]
+    cv.rgb[:] = pal[2] * 0.34                                     # the hedge interior: twigs and deep shade
+    dome = np.zeros(shape)
+    sp = [sprites(LEAF_SET[n][0], max(LEAF_SET[n][1] * px_m * scale, 4.0)) for n in sets]
+    tip = np.array([1.30, 1.24, 0.92])                            # sunlit leaf tips: lighter, a little yellower
+    area = size_m[0] * size_m[1]
+    for z, cover in layers:
+        r_mean = float(np.mean(bough_m)) / 2
+        n = int(area * cover / (np.pi * r_mean ** 2))
+        for _ in range(n):
+            cx, cy = rng.uniform(0, W), rng.uniform(0, H)
+            rx = rng.uniform(*bough_m) / 2 * px_m
+            ry = rx * rng.uniform(0.7, 1.0)
+            pal_b = pal * rng.uniform(0.85, 1.12)
+            if z > 0.5 and tips:
+                # the front boughs: a lit outer skin (stamped last by bough's dark-first order) with pale tips
+                pal_b = pal_b * (1 + tips * 0.25)
+                pal_b[0] = np.clip(pal_b[0] * (1 + (tip - 1) * tips / 0.35), 0, 1)
+            bough(cv, sp[int(rng.integers(len(sp)))], pal_b, rng, cx, cy, rx, ry, z, dens=0.85, top=1.0, ragged=0.35)
+            # dome height (metres) for the normal map: an ellipsoid cap, raised by the layer
+            x0, x1 = int(cx - rx * 1.2), int(cx + rx * 1.2) + 1
+            y0, y1 = int(cy - ry * 1.2), int(cy + ry * 1.2) + 1
+            ys = np.arange(y0, y1) % H
+            xs = np.arange(x0, x1) % W
+            dy = (np.arange(y0, y1) - cy)[:, None] / (ry * 1.1)
+            dx = (np.arange(x0, x1) - cx)[None, :] / (rx * 1.1)
+            cap = np.sqrt(np.clip(1 - dx * dx - dy * dy, 0, 1)) * dome_m + (z + 1) * 0.04
+            cap[dx * dx + dy * dy >= 1] = 0
+            sub = dome[np.ix_(ys, xs)]
+            dome[np.ix_(ys, xs)] = np.maximum(sub, cap)
+    # gaps: where no leaf was stamped the interior shows; deepen a share of the shallow spots into dark holes
+    holes = (cv.cov == 0) | ((cv.depth < 0.4) & (texgen.noise(shape, size_m, rng, f_lo=1.5, f_hi=10, beta=1.5) > (1.4 - 5 * gap)))
+    cv.rgb[holes] = pal[2] * 0.26
+    dome[holes] = 0
+    height = texgen.blur(dome, 1.5) + texgen.blur(cv.depth, 1.0) * 0.03
+    rough = np.where(holes, 0.95, 0.80)
+    return dict(rgb=texgen.norm_rgb(cv.rgb), height=height, rough=rough, depth=cv.depth)
+
+
 def fringe(W, H, length_m, height_m, rng, solid=0.38):
     """Ragged top of a hedge as a cut-out strip, seamless along its length: solid leaves in the lowest `solid`
     of the height (it sits inside the hedge), above it uneven sprays and the odd long shoot. RGBA 0..1."""
