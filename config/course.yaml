@@ -436,6 +436,19 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
        why: "Governor's Dip (0.20.0): SEEN 2023 onboard 1243.0-1251.6 s and 2025 1030.8-1037.8 s, a tunnel of mature trees,
              sky only in patches, light at the far end (canopy_over_road rows, high). 0.19.2 drew the trees 5-9 m apart and
              12-17 m tall: the renders show sky over the road. ESTIMATED: spacing, heights, species"}
+  # Trees a reviewer placed one by one from the frames (pipeline/scenery.py _survey_trees, 13 Dec): over from_m-to_m on the
+  # side, the survey rows plant no trees (nor the edge notes' "small tree") and only the listed ones stand. beyond_m =
+  # metres past the road edge. Delete an entry = the rows' trees again.
+  survey_tree_fixes:
+    - {from_m: 41200, to_m: 41460, side: R, enabled: true,
+       trees: [{station_m: 41292, beyond_m: 6.0, species: monterey_cypress, height_m: 9.5},
+               {station_m: 41299, beyond_m: 8.0, species: sycamore, height_m: 8.5},
+               {station_m: 41415, beyond_m: 2.5, species: sycamore, height_m: 7.0}],
+       why: "After the Gooseneck, right (Chris's stills 13 Dec 20:07 c024: a row of tall bare-trunked pines). SEEN 2023 onboard
+             869.5-873.2 s (and 2025, Subaru): scrub and bushes at 41,215-41,240, one wind-bent Scots pine, one windswept
+             broadleaf and a dead tree 5-10 m off at about 41,290-41,300, one bushy tree at the verge at about 41,415, then
+             no trees to 42,500 (gorse, grass, fence; plantation far down the valley). The rows' rule planted about six
+             12-14 m 'pine' umbrellas at 41,234-41,309. ESTIMATED: heights, species, exact set-backs"}
   survey_edge_fixes:
     - {from_m: 59840, to_m: 59880, side: R, value: trees_no_boundary, enabled: true,
        why: "Governor's Bridge hairpin, inside: SEEN 2023 onboard 1240.3-1242.5 s (frames by true station 59,850-59,890) and
@@ -451,6 +464,16 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # Mountain walls in their own tone (13 Dec, evaluation-20261213 item 8; scenery._moor_walls): stone_wall objects whose
   # median height is above above_m are drawn in wall_moor (config/materials.yaml). enabled: false = as v16w.
   moor_walls: {enabled: true, above_m: 230}
+  # The Mountain's white culvert walls (13 Dec, Chris: "white painted stone wall with black and yellow lines ... multiple
+  # examples on the way up the mountain"; pipeline/mountain_walls.py, data/mountain_white_walls.csv). Twelve walls at six
+  # stream culverts from Guthrie's to the Mountain Box, the Gooseneck-Bungalow survey: whitewashed rubble, castellated
+  # coping of upright rounded stones (LOD0, the Walls switch; a cap strip beyond), black-yellow-black band near the foot,
+  # rounded end blocks. Bare on race days in the 2023, 2025 and 2017 films. The survey's armco and bale rows there were
+  # misreads of these walls (data/roadside_survey.csv notes, config/dressing.yaml clip). SEEN: places, sides, paint,
+  # coping, band. ESTIMATED: sizes (csv). enabled: false = as before (survey armco, the map's stone parapets at 45.6 and
+  # 45.9 km).
+  mountain_white_walls: {enabled: true, file: data/mountain_white_walls.csv, pitch_m: 0.27, segment_m: 2.0, width_m: 0.5,
+                         batter_m: 0.05, end_block_m: 0.5}
   moor_cover:
     draw: true
     bands: [[2.2, 8.0, 5.0], [8.0, 20.0, 14.0], [20.0, 38.0, 40.0]]   # v1 (v16w) clumps of veg_shrubs, when v2 is off
