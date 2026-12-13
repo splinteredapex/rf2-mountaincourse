@@ -5521,7 +5521,7 @@ def clear_carriageway(lay: Layer, surface: Surface, half, st, origin, out: Path,
 def write_obj(path: Path, lay: Layer, colours: dict, suffix: str = ""):
     """suffix: added to every object name ("_LOD1" for the far level of two-level instances, lod1_sNN.obj)."""
     mtl = path.with_suffix(".mtl")
-    colours = {**atlas_colours(), **FAMILY_RGB, "bld_window": (0.25, 0.30, 0.36), "bld_door": (0.30, 0.26, 0.24), "hedge_edge": (0.20, 0.30, 0.13), "crowd": (0.45, 0.40, 0.38), "veg_crowns": (0.22, 0.34, 0.15),
+    colours = {**atlas_colours(), **FAMILY_RGB, "bld_window": (0.25, 0.30, 0.36), "bld_door": (0.30, 0.26, 0.24), "bld_brand": (0.15, 0.15, 0.16), "hedge_edge": (0.20, 0.30, 0.13), "crowd": (0.45, 0.40, 0.38), "veg_crowns": (0.22, 0.34, 0.15),
                "veg_clusters": (0.22, 0.34, 0.15), "veg_shrubs": (0.22, 0.30, 0.14), road_signs.MATERIAL: (0.70, 0.55, 0.55), **colours}
     used = sorted({m.split("#")[0] for (_, m) in lay.parts})
     with mtl.open("w") as f:
@@ -5555,7 +5555,7 @@ def write_obj(path: Path, lay: Layer, colours: dict, suffix: str = ""):
                 for (x, y, z), (r, g, b) in zip(mesh.v, col):
                     f.write(f"v {x:.3f} {z:.3f} {-y:.3f} {r:.3f} {g:.3f} {b:.3f}\n")
             base_mat = mat.split("#")[0]
-            vt = mesh.vt if base_mat in ATLAS or base_mat in ("veg_crowns", "veg_clusters", "veg_shrubs", "fence_wire", "bld_window", "bld_door", "hedge_edge", "crowd", road_signs.MATERIAL) or \
+            vt = mesh.vt if base_mat in ATLAS or base_mat in ("veg_crowns", "veg_clusters", "veg_shrubs", "fence_wire", "bld_window", "bld_door", "bld_brand", "hedge_edge", "crowd", road_signs.MATERIAL) or \
                 base_mat.startswith(("ad_", "af_ad_", "age_")) else metre_uvs(mesh)
             if base_mat in ("hedge", "bank", "rock") or (base_mat == "grass_verge" and name.startswith("Walls")) or \
                     base_mat == "moor_bank":   # hedge and bank faces carry their own metre UVs (continuous along the hedge);

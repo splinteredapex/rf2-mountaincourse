@@ -600,6 +600,30 @@ def hedge_edge(tex, put, length_m=HEDGE_EDGE_M[0], height_m=HEDGE_EDGE_M[1], kee
             "alpha_ref": ALPHA_REF, "specular": [0.08] * 3, "specular_power": 8}
 
 
+def brand_atlas(put, PS=None, m=None):
+    """Branding panels (pipeline/branding.py, config/branding.yaml): logos on their band colour and painted lettering
+    as one alpha-tested atlas, material bld_brand. Legacy cut-out entry; with PS/m (pbr.scenery) also the
+    L2IBLSTANDARD document: the albedo with the alpha test, matt vinyl and paint (roughness m.roughness, ESTIMATED)."""
+    import branding
+    rgba, _uv = branding.atlas()
+    put("bld_brand.dds", rgba)
+    put("s_bld_brand.dds", np.full((64, 64, 3), 0.25))
+    e = {"shader": SHADERS["bump"], "kind": "cutout", "detail": "branding atlas", "source": "assets/branding (SOURCES.md)",
+         "slots": {"sBase": "bld_brand.dds", "sSpec": "s_bld_brand.dds", "sBump": "flat_nm.dds"},
+         "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+         "alpha_ref": ALPHA_REF, "specular": [0.2] * 3, "specular_power": 16}
+    doc = None
+    if m is not None:
+        put("smc_bld_brand_Alba.dds", rgba)
+        r = float(m.get("roughness", 0.7))
+        put("smc_bld_brand_Mr.dds", np.dstack([np.zeros((64, 64)), np.full((64, 64), r), np.zeros((64, 64))]))
+        put("smc_bld_brand_Aos.dds", np.dstack([np.full((64, 64), float(PS.get("specular_map", 0.5))), np.ones((64, 64)),
+                                                np.zeros((64, 64))]))
+        tex = {"albedo": "smc_bld_brand_Alba", "aospec": "smc_bld_brand_Aos", "mr": "smc_bld_brand_Mr", "normal": "flat_nm"}
+        doc = materials_json.standard_json("bld_brand", tex, PS, m, cutout=True)
+    return e, doc
+
+
 def sign_atlas(out_dir, put):
     """Road sign faces (pipeline/signs.py drew them into build/<section>/sign_atlas.png): one cut-out
     atlas, DXT5 so the shapes (triangles, discs, octagons, flag points) come from the alpha. Faces are
@@ -821,7 +845,7 @@ def scenery_pbr_selection(PB):
     return out
 
 
-ATLAS_NO_VCOL = ("bld_door", "bld_window")     # opaque detail atlases on IBL (write_atlas): no vertex colour
+ATLAS_NO_VCOL = ("bld_door", "bld_window", "bld_brand")   # detail atlases on IBL (write_atlas, brand_atlas): no vertex colour
 
 
 def scenery_vertex_colour_on(name, spec, m, PS):
@@ -1016,6 +1040,12 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
             entries[name] = (doors if name == "bld_door" else windows)(tex, put, keep=keep)
             if name in pbr_scen and "rgb" in keep:
                 pbr_docs[name] = materials_json.write_atlas(name, put, keep["rgb"], keep["spec"], PS, pbr_scen[name])
+                entries[name]["pbr"] = "L2IBLSTANDARD"
+            continue
+        if name == "bld_brand":
+            entries[name], doc_ = brand_atlas(put, PS, pbr_scen.get(name))
+            if doc_ is not None:
+                pbr_docs[name] = doc_
                 entries[name]["pbr"] = "L2IBLSTANDARD"
             continue
         if name == "road_signs":

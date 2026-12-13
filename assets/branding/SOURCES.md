@@ -1,0 +1,30 @@
+# Branding images: sources
+
+Real branding along the course may be reproduced (Chris, 13 Dec 2026, who has the brand owners' permission;
+CLAUDE.md, branding exception). These files are drawn on the landmarks by `pipeline/branding.py` from the panels in
+`config/branding.yaml`. Downloaded 13 Dec 2026. Each download was saved to its own empty folder, inspected
+(the SVG holds only paths: no scripts, no links), then converted; nothing in a download was run.
+
+| File | What | Source | Licence / note |
+| --- | --- | --- | --- |
+| `source/monster_energy_commons.webp` | Monster Energy claw and wordmark, 881 x 400, transparent | Wikimedia Commons, [File:Logo Monster Energy.webp](https://commons.wikimedia.org/wiki/File:Logo_Monster_Energy.webp) | Commons lists it public domain (simple shapes); a trademark |
+| `monster_energy.png` | the same as PNG (Pillow); stray specks are cleared when a panel is drawn | converted from the above | |
+| `source/rst_logo.svg` | RST wordmark, white outline, vector | RST's own site, <https://rst-assets.imgix.net/Important/RST-Logo.svg> (the logo in the header of rst-moto.com) | trademark of RST |
+| `rst.png` | the same, 3200 px wide | rendered from the SVG with resvg (`resvg_py` 0.5.0) | |
+| `source/sure_logo_commons.png` | Sure yellow disc with white "sure" and a dot, 384 x 352 | Wikimedia Commons, [File:Sure logo.png](https://commons.wikimedia.org/wiki/File:Sure_logo.png) | Commons lists it public domain; a trademark. The disc is what the Grandstand tower shows in 2023 and 2025 (Geograph 8155090, 8170923); Sure's 2025 "Sure by Beyon" mark is not on the tower in those photographs |
+| `sure.png` | the same as PNG | copied | |
+
+Lettering painted on buildings has no logo file: it is set in a serif face to look like the sign-writing in the films
+and photographs (`config/branding.yaml` qb_*, creg_*):
+
+- The Quarterbridge, east end: OKELL'S over FINE ALES in dark Roman capitals with serifs (2023 onboard, 55.6-56.3 s);
+  north front: THE QUARTERBRIDGE in black Roman capitals (Geograph 5734331, 31 Mar 2018). The Okell's script logo on
+  okells.co.uk is not what is painted on the pub, so it is not used.
+- Creg-ny-Baa, both gables: CREG·NY·BAA bowed over THE DINING ROOM / THE RESTAURANT, dark brown Roman capitals
+  (2023 onboard, 1144.0-1146.5 s).
+- Face: Palatino Linotype Bold (Windows) stands in for the sign-writer's Roman; on Linux DejaVu Serif Bold. The panels
+  are rendered once into `panels/` and committed, so a build needs no fonts.
+
+Photographs used to place and check the artwork (not copied into the model): Geograph 8170923 (6 Oct 2025) and
+8155090 (6 Oct 2023), Grandstand tower; Geograph 8403065 (8 Oct 2025), Bungalow footbridge; Geograph 5734331
+(31 Mar 2018), The Quarterbridge. Geograph images are CC BY-SA 2.0 by their photographers.

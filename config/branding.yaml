@@ -1,0 +1,134 @@
+# Branding drawn as images on landmarks (pipeline/branding.py): the Grandstand tower's sponsor bands, the Quarterbridge
+# pub's painted lettering, Creg-ny-Baa's gable names, the Bungalow footbridge banner. Chris, 13 Dec 2026: "improve the
+# branding on the grandstand and the Quarterbridge such that we use images, rather than text" (he has the brand owners'
+# permission; CLAUDE.md, branding exception of 13 Dec). Logo files and their sources: assets/branding/SOURCES.md.
+#
+#   enabled: false  -> every landmark draws its block letters again (config/landmarks.yaml keeps the text as before)
+#
+# Each panel is drawn into one small atlas (material bld_brand, alpha-tested) and put on the building as one quad per
+# face, sized in config/landmarks.yaml where it is used (`image:` on a wall text, gable sign, tower band or banner).
+#   size_m: [w, h] the panel's real size, which sets its shape and pixels (px_per_m); a landmark may stretch it a little
+#   bg:     panel colour ("#rrggbb"); leave it out for lettering painted on a wall (cut out: the wall shows through)
+#   items:  drawn in order. box: [x0, y0, x1, y1] as shares of the panel from its top left; an item fills its box
+#           keeping its shape, centred unless align: left | right.
+#           image: a file in assets/branding (trimmed to the logo)
+#           text:  set in `font` (fonts below) in `ink`; group: texts of one group share a letter size;
+#                  arch: the middle stands this share of the panel higher
+#                  than the ends (CREG-NY-BAA); spacing: extra letter spacing as a share of the letter height
+# The panels are rendered once into assets/branding/panels/ (committed, so a build needs no fonts):
+#   python pipeline/branding.py        re-render every panel after changing this file (Windows fonts; Linux falls
+#                                      back to DejaVu / Liberation)
+enabled: true
+px_per_m: 128
+atlas_w: 2048
+pad_px: 8
+
+fonts:
+  serif_bold: [palab.ttf, DejaVuSerif-Bold.ttf, LiberationSerif-Bold.ttf]     # painted Roman capitals (Palatino)
+  serif: [pala.ttf, DejaVuSerif.ttf, LiberationSerif-Regular.ttf]
+  sans_bold: [arialbd.ttf, LiberationSans-Bold.ttf, DejaVuSans-Bold.ttf]
+  sans: [arial.ttf, LiberationSans-Regular.ttf, DejaVuSans.ttf]
+
+panels:
+  # ---- Grandstand control tower, three bands round the box (photographs Geograph 8170923 of 6 Oct 2025 and 8155090 of
+  # 6 Oct 2023; 2023 onboard 1266.0-1266.6 s). SEEN: dark grey vinyl bands; top RST with OFFICIAL SAFETY PARTNER under
+  # it, middle the Monster Energy claw and wordmark, bottom Official Telecommunications Partner beside the yellow Sure
+  # disc; canted corners and sides carry the short forms (MONSTER ENERGY, the Sure disc with sure.com). ESTIMATED: the
+  # layout on the hidden faces; the cant of the top band shows the TT logo in 2025, drawn here as RST (no TT artwork).
+  # Face sizes from the tower model (front 6.7 m, cant 2.55 m, side 3.9 m; bands 1.25 m high).
+  gs_rst_front:
+    size_m: [6.7, 1.25]
+    bg: "#1f2022"
+    items:
+      - {image: rst.png, box: [0.30, 0.12, 0.70, 0.56]}
+      - {text: "OFFICIAL SAFETY PARTNER", font: sans_bold, ink: "#f2f2f2", box: [0.25, 0.66, 0.75, 0.84], spacing: 0.12}
+  gs_rst_cant:
+    size_m: [2.55, 1.25]
+    bg: "#1f2022"
+    items:
+      - {image: rst.png, box: [0.10, 0.28, 0.90, 0.72]}
+  gs_rst_side:
+    size_m: [3.9, 1.25]
+    bg: "#1f2022"
+    items:
+      - {image: rst.png, box: [0.12, 0.25, 0.88, 0.75]}
+  gs_monster_front:
+    size_m: [6.7, 1.25]
+    bg: "#1f2022"
+    items:
+      - {image: monster_energy.png, box: [0.25, 0.08, 0.75, 0.92]}
+  gs_monster_cant:
+    size_m: [2.55, 1.25]
+    bg: "#1f2022"
+    items:
+      - {image: monster_energy.png, box: [0.06, 0.14, 0.94, 0.86]}
+  gs_monster_side:
+    size_m: [3.9, 1.25]
+    bg: "#1f2022"
+    items:
+      - {image: monster_energy.png, box: [0.10, 0.10, 0.90, 0.90]}
+  gs_sure_front:
+    size_m: [6.7, 1.25]
+    bg: "#1f2022"
+    items:
+      - {text: "Official", font: sans, ink: "#f2f2f2", box: [0.22, 0.18, 0.66, 0.38], align: left, group: 1}
+      - {text: "Telecommunications", font: sans, ink: "#f2f2f2", box: [0.22, 0.40, 0.66, 0.60], align: left, group: 1}
+      - {text: "Partner", font: sans, ink: "#f2f2f2", box: [0.22, 0.62, 0.66, 0.82], align: left, group: 1}
+      - {image: sure.png, box: [0.68, 0.08, 0.86, 0.92]}
+  gs_sure_cant:
+    size_m: [2.55, 1.25]
+    bg: "#1f2022"
+    items:
+      - {image: sure.png, box: [0.06, 0.12, 0.40, 0.88]}
+      - {text: "Official", font: sans, ink: "#f2f2f2", box: [0.44, 0.24, 0.95, 0.40], align: left, group: 1}
+      - {text: "Telecommunications", font: sans, ink: "#f2f2f2", box: [0.44, 0.42, 0.95, 0.58], align: left, group: 1}
+      - {text: "Partner", font: sans, ink: "#f2f2f2", box: [0.44, 0.60, 0.95, 0.76], align: left, group: 1}
+  gs_sure_side:
+    size_m: [3.9, 1.25]
+    bg: "#1f2022"
+    items:
+      - {text: "sure.com", font: sans, ink: "#f2f2f2", box: [0.08, 0.34, 0.58, 0.66], align: left}
+      - {image: sure.png, box: [0.62, 0.10, 0.92, 0.90]}
+
+  # ---- The Quarterbridge, east end facing the approach (2023 onboard 55.6-56.3 s: OKELL'S in dark Roman capitals
+  # with serifs, FINE ALES smaller under it, painted on the buff render; photograph Geograph 5734331 of 31 Mar 2018:
+  # THE QUARTERBRIDGE in black Roman capitals on the north front). SEEN: words, serif capitals, dark ink, two lines.
+  # ESTIMATED: the face (Palatino Bold stands in for the sign-writer's Roman), the ink (near-black brown).
+  qb_okells:
+    size_m: [4.4, 0.7]
+    items:
+      - {text: "OKELL’S", font: serif_bold, ink: "#2a2420", box: [0.0, 0.0, 1.0, 1.0], spacing: 0.06}
+  qb_fine_ales:
+    size_m: [2.5, 0.35]
+    items:
+      - {text: "FINE ALES", font: serif_bold, ink: "#2a2420", box: [0.0, 0.0, 1.0, 1.0], spacing: 0.05}
+  qb_name:
+    size_m: [4.2, 0.3]
+    items:
+      - {text: "THE QUARTERBRIDGE", font: serif_bold, ink: "#141414", box: [0.0, 0.0, 1.0, 1.0], spacing: 0.06}
+
+  # ---- Creg-ny-Baa, both front gables (2023 onboard 1144.0-1146.5 s: CREG·NY·BAA bowed over a straight second line,
+  # dark brown Roman capitals with serifs on the cream render, dots between the words). SEEN: words, arch, serif
+  # capitals, dots. ESTIMATED: the face (Palatino Bold), the ink (dark taupe from the film, 1145.3 s), the size.
+  creg_dining:
+    size_m: [5.6, 1.75]
+    items:
+      - {text: "CREG·NY·BAA", font: serif_bold, ink: "#4f4134", box: [0.12, 0.0, 0.88, 0.42], arch: 0.22, spacing: 0.08}
+      - {text: "THE DINING ROOM", font: serif_bold, ink: "#4f4134", box: [0.0, 0.66, 1.0, 1.0], spacing: 0.08}
+  creg_restaurant:
+    size_m: [5.6, 1.75]
+    items:
+      - {text: "CREG·NY·BAA", font: serif_bold, ink: "#4f4134", box: [0.12, 0.0, 0.88, 0.42], arch: 0.22, spacing: 0.08}
+      - {text: "THE RESTAURANT", font: serif_bold, ink: "#4f4134", box: [0.0, 0.66, 1.0, 1.0], spacing: 0.08}
+
+  # ---- The Bungalow footbridge, both faces of the span (2023 onboard 1029.8-1031.2 s; photograph Geograph 8403065 of
+  # 8 Oct 2025): a black banner the length of the span with the Monster Energy logo twice, each about the fascia's height
+  # and 0.3 of the span (film 1030.0 s). SEEN: black, two logos, their place.
+  # ESTIMATED: the logos' size and spacing.
+  bungalow_banner:
+    size_m: [13.0, 1.65]
+    px_per_m: 100
+    bg: "#141416"
+    items:
+      - {image: monster_energy.png, box: [0.13, 0.04, 0.45, 0.96]}
+      - {image: monster_energy.png, box: [0.55, 0.04, 0.87, 0.96]}

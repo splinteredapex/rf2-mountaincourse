@@ -75,6 +75,37 @@ def rect(lay, look, c, a, b, z0, z1, out, P, off=0.03, kind=KIND):
         lay.textured(kind, look, c[0], c[1], pts, np.array([*out, 0.0]))
 
 
+def brand_image(pid):
+    """The branding panel `pid` when images are on (config/branding.yaml), else None (draw the block letters)."""
+    import branding
+    return pid if pid and branding.enabled(pid) else None
+
+
+def brand(lay, c, a, b, z0, z1, out, P, pid, off=0.03, kind=KIND):
+    """A branding panel (pipeline/branding.py atlas, material bld_brand: a logo on its band colour, or cut-out painted
+    lettering) on a wall from 2D a (the viewer's left) to b, z0 to z1, pushed `off` metres out along `out`."""
+    import branding
+    a2, b2 = np.asarray(a, float) + out * off, np.asarray(b, float) + out * off
+    pts = [P(*a2, z0), P(*b2, z0), P(*b2, z1), P(*a2, z1)]
+    lay.mesh(kind, branding.MATERIAL, c[0], c[1]).face(pts, np.array([*out, 0.0]), branding.panel_uv(pid))
+
+
+def _brand_aspect(pid):
+    import branding
+    return branding.aspect(pid)
+
+
+def brand_at(lay, c, mid, t, out, z0, h, pid, P, max_w=None, off=0.06, kind=KIND):
+    """A branding panel centred at mid (t: the viewer's right along the wall), bottom at z0, h high and as wide as
+    its shape gives (config/branding.yaml size_m), narrowed with its height to max_w. Returns its width."""
+    import branding
+    w = h * branding.aspect(pid)
+    if max_w and w > max_w:
+        h, w = h * max_w / w, max_w
+    brand(lay, c, mid - t * w / 2, mid + t * w / 2, z0, z0 + h, out, P, pid, off, kind)
+    return w
+
+
 def window(lay, c, mid, t, out, z0, w, h, P, frame="frame_white", bars=False, sill=True, kind=KIND, style="sash_white",
            sill_look="sill_stone"):
     """Window: a drawn window (bld_window atlas: frame, bars and glass in the texture) in a painted
@@ -602,6 +633,15 @@ def inn(lm, it, poly, st, lay, surface, P):
                             and (not wt.get("len_m") or wt["len_m"][0] <= e[2] <= wt["len_m"][1])], key=lambda e: -e[2])[:1]
         for a_, b_, ln_, out_, facing_, t_ in faces:
             mid_ = a_ + t_ * ln_ * float(wt.get("along", 0.5))
+            if brand_image(wt.get("image")):                         # the lettering as an image (config/branding.yaml)
+                # w_share: the panel's width as a share of the wall (as read off a film frame), its height from its shape
+                h_ = ln_ * float(wt["w_share"]) / _brand_aspect(wt["image"]) if wt.get("w_share") else float(wt.get("h", 0.55))
+                w_ = min(h_ * _brand_aspect(wt["image"]), ln_ * 0.9)
+                # kept on its own wall: a panel that would run past the edge's end slides back along it (The
+                # Quarterbridge's front steps forward east of the name; v16 lost THE behind that step)
+                f_ = min(max(float(wt.get("along", 0.5)) * ln_, w_ / 2 + 0.3), ln_ - w_ / 2 - 0.3)
+                brand_at(lay, c, a_ + t_ * f_, t_, out_, zg + float(wt.get("z", 2.45)), h_, wt["image"], P, max_w=ln_ * 0.9, off=0.07)
+                continue
             for i_, r_ in enumerate(rows):
                 hh = min(float(wt.get("h", 0.55)), ln_ * 0.85 / max(len(r_) * 0.8, 1))
                 z0 = zg + float(wt.get("z", 2.45)) - i_ * (hh * 1.35)
@@ -1416,6 +1456,15 @@ def grandstand(lm, it, poly, st, lay, surface, P):
             faces = [(plan[2], plan[3], "front"), (plan[1], plan[2], "cant"), (plan[3], plan[4], "cant"),
                      (plan[0], plan[1], "side"), (plan[4], plan[5], "side")]
             for fa, fb, kind_ in faces:
+                img_ = brand_image((bd.get("images") or {}).get(kind_))
+                if img_:                                          # the band's print as an image, the face's full size
+                    fa_, fb_ = np.asarray(fa, float), np.asarray(fb, float)
+                    t_ = (fb_ - fa_) / max(float(np.linalg.norm(fb_ - fa_)), 1e-9)
+                    nn = np.array([t_[1], -t_[0]])
+                    if float(np.dot(nn, (fa_ + fb_) / 2 - cen_t)) < 0:
+                        nn, fa_, fb_ = -nn, fb_, fa_
+                    brand(lay, c, fa_, fb_, zz, zz + bandh, nn, P, img_, 0.02)
+                    continue
                 rows = bd.get(kind_) or ([] if kind_ == "front" else bd.get("short") and [bd["short"]]) or []
                 if kind_ == "front":
                     rows = bd.get("rows") or []
@@ -2305,8 +2354,12 @@ def stair_footbridge(lay, kind, c0, t, lft, half, zq_of, P, o, rows=None):
         rect(lay, fas, mid, a, b, zf0, zf1, out, P, 0.0, kind)
         rect(lay, fas, mid, b - out * 0.04, a - out * 0.04, zf0, zf1, -out, P, 0.0, kind)
         _strut(lay, kind, look, a + out * 0.03, zf1 + 0.03, b + out * 0.03, zf1 + 0.03, P, 0.07)      # top rail
-        if banner:
-            # our block letters for the banner's words (the logo art is a partner's and stays private)
+        if banner and brand_image(banner.get("image")):              # the banner's print as an image, the span's length
+            along = lft * s
+            brand(lay, mid, mid - along * span / 2 + out * (dw / 2 + 0.02), mid + along * span / 2 + out * (dw / 2 + 0.02),
+                  zf0, zf1, out, P, banner["image"], 0.02, kind)
+        elif banner:
+            # our block letters for the banner's words (config/branding.yaml enabled: false)
             along = lft * s                                            # reading direction (viewer's right) on this face
             words, ink, sub, sub_ink = banner.get("text", "MONSTER"), banner.get("ink", "steel_white"), \
                 banner.get("sub", "ENERGY"), banner.get("sub_ink", "lamp_green")
@@ -2527,7 +2580,10 @@ def wings(lm, it, poly, st, lay, surface, P):
                     q = end_ - out * float(bk)
                     window(lay, c, q, tt_, n_, zg + 0.85 + s_ * sh, 1.0, 1.3, P, frame, style=wstyle)
         sg = wg.get("sign")
-        if sg:
+        if sg and brand_image(sg.get("image")):                     # the gable's name as an image (config/branding.yaml)
+            h_ = w * float(sg["image_w_share"]) / _brand_aspect(sg["image"]) if sg.get("image_w_share") else float(sg.get("image_h", 1.75))
+            brand_at(lay, c, (p0 + p1) / 2, t, out, zg + float(sg.get("image_z", 5.3)), h_, sg["image"], P, max_w=w - 0.4, off=0.07)
+        elif sg:
             mid = (p0 + p1) / 2
             rows = sg.get("rows", [])
             zt = zg + float(sg.get("z", ze - zg + 0.4))

@@ -195,6 +195,7 @@ pbr:
       # glass albedo is the painted one x glass_albedo (a dim room behind) and smooth (ESTIMATED)
       bld_window:      {glass_albedo: 0.45, glass_roughness: 0.05, roughness: [0.30, 0.80]}
       bld_door:        {glass_albedo: 0.45, glass_roughness: 0.05, roughness: [0.30, 0.80], brass_metallic: 0.9}
+      bld_brand:       {roughness: 0.7}                     # branding atlas (pipeline/branding.py): matt vinyl and paint, cut-out (ESTIMATED)
       # ---- vertex-colour group (OFF until the bld_render test passes; see vcol_group above)
       grass_verge:     {group: vcol}
       grass_terrain:   {group: vcol}
