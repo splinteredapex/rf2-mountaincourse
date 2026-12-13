@@ -995,10 +995,14 @@ landmarks:
     # Street View Apr 2010 (gorse, dead bracken, heather), 2026 aerial f_0355 (brown-green rough ground inside the kerb).
     # ESTIMATED: the strip's ends and width.
     type: ground
-    station_ref: [40928, 41012]
+    # v16y follow-up (13 Dec): it began square across the road at 40,928 and met the lime field in a straight-edged
+    # square in the photo-matched view. It now starts where the film's "grass bank with gorse" starts (2023 film
+    # 857.3 s, 40,904 m R) and its ends and far edge wander over ragged_m (ESTIMATED shape).
+    station_ref: [40904, 41012]
+    ragged_m: 14
     side: R
     from_edge_m: 0.1                 # v16y: to the kerb (Chris, 13 Dec)
-    to_edge_m: 28
+    to_edge_m: 45                    # the whole inside of the bend (2026 aerial f_0355: rough ground to the next leg); was 28
     material: scrub
 
   - name: Guthrie's Memorial

@@ -2153,15 +2153,19 @@ class Scenery:
                     bpoly = unary_union([g.buffer(1.5) for _, g in self.buildings])
                     ok &= ~shapely.contains_xy(bpoly, x, y)
                 x, y, i = x[ok], y[ok], i[ok]
+                beyond_ = (np.abs(oo) - self.half[j])[ok]
                 z = surface(x, y)
                 face = -np.c_[self.te[i], self.tn[i]]
                 for q in range(len(x)):
                     look = str(rng.choice([k_ for k_, _ in looks], p=pr))
                     (h0, h1), (r0, r1) = moorart.SIZES[look]
+                    r_ = ws * rng.uniform(r0, r1)
+                    if beyond_[q] < r_ + 0.2:        # no card reaches over the kerb paint (Gooseneck, 13 Dec)
+                        continue
                     m0 = lay.mesh("MoorCover", "veg_moor", x[q], y[q])
                     m0.mark_near = True
                     m1 = lay.mesh("MoorCover", "veg_moor", x[q], y[q], lod=1)
-                    moorart.clump(m0, m1, P, rng, look, x[q], y[q], float(z[q]), hs * rng.uniform(h0, h1), ws * rng.uniform(r0, r1),
+                    moorart.clump(m0, m1, P, rng, look, x[q], y[q], float(z[q]), hs * rng.uniform(h0, h1), r_,
                                   tints.get(look, tint), foot=float(foot_) if foot_ is not None else moorart.foot_of(look, 0.62),
                                   facing=face[q])
                     count[look] = count.get(look, 0) + 1
