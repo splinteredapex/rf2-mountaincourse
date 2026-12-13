@@ -51,6 +51,11 @@ real_road:
   # Real Road time scale (how fast rubber builds) and whether rain is on at all.
 
 ai:
+  # 0.20.0 (13 Dec): pit-box waypoint branch IDs. stock = from 106, as Loch Drummond and our files up to v14; after_grid =
+  # 2 + cars (34-44), v15 to 0.19.2, which made every load stall about 55 s ("No pit box waypoints found!", "AIW DEV-
+  # reseting Waypoints for grid and pit"). docs/performance.md "Load time, 13 Dec", D. Variant with the old IDs:
+  # build/lap/aiw_variants/box_ids_after_grid_v15.aiw
+  pit_box_branch_ids: stock
   spacing_m: 5.0                 # metres between racing-line waypoints (stock 4.5-5; 12,159 on our lap). 10 halves the count (pipeline/aiw.py)
   racing_line: true                # false = the middle of the road
   edge_margin_m: 1.3               # the line keeps the car's centre this far inside the road edge (walls are close)

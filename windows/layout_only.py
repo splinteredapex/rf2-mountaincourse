@@ -5,6 +5,8 @@
     python windows/layout_only.py --step 1 --aiw   # also rewrite the .aiw (only if the AI or pit settings changed)
     python windows/layout_only.py --variant fog_exp    # the .scn of build/lap/rf2/variants/fog_exp.scn instead
     python windows/layout_only.py --variant haze_stock # a .gdb variant (sky haze); --step 0 alone goes back to default
+    python windows/layout_only.py --aiw-variant box_ids_after_grid_v15   # build/lap/aiw_variants/<name>.aiw as the .aiw
+                                                       # (python pipeline/aiw.py lap --variants writes them); --aiw = default
 
 What it runs: pipeline/rf2_files.py (the .scn with draw ranges, detail levels and shadow casters, plus .gdb and
 .wet), and with --aiw pipeline/aiw.py; then it copies <layout>.scn/.gdb/.wet(/.aiw) from build/lap/rf2 into
@@ -30,6 +32,8 @@ def main():
     ap.add_argument("--variant", action="append", default=[],
                     help="fog/haze A/B file from build/lap/rf2/variants (config/track.yaml scene_fog.variants, "
                          "sky_variants), e.g. fog_exp, fog_exp_half, haze_stock; may be given twice (one .scn, one .gdb)")
+    ap.add_argument("--aiw-variant", default=None,
+                    help="install build/lap/aiw_variants/<name>.aiw as the layout's .aiw (pipeline/aiw.py lap --variants)")
     ap.add_argument("--force", action="store_true",
                     help="copy even when a two-level instance's LOD ranges differ from the installed .scn (the GMTs "
                          "carry the old ranges: re-export them with windows/build_mod.py instead)")
@@ -45,9 +49,14 @@ def main():
         if r.returncode:
             sys.exit(f"failed: {' '.join(cmd)}")
     src = ROOT / "build" / "lap" / "rf2" / VENUE / LAYOUT
-    exts = (".scn", ".gdb", ".wet") + ((".aiw",) if a.aiw else ())
+    exts = (".scn", ".gdb", ".wet") + ((".aiw",) if a.aiw or a.aiw_variant else ())
     var = ROOT / "build" / "lap" / "rf2" / "variants"
     use = {}
+    if a.aiw_variant:
+        av = ROOT / "build" / "lap" / "aiw_variants" / (a.aiw_variant + ".aiw")
+        if not av.exists():
+            sys.exit(f"no {av}: run python pipeline/aiw.py lap --variants")
+        use[".aiw"] = av
     for v in a.variant:
         hits = [f for f in var.glob(v + ".*")] if var.exists() else []
         if not hits:
