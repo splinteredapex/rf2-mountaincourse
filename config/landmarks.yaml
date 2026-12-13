@@ -176,13 +176,16 @@ landmarks:
     model: inn
     model_opts: {storeys: 2, storey_h: 3.1, benches: 0, porch: false, door: false, plinth: sign_blue, trim: sign_blue, frame: frame_white, chimneys: 1,
                  chimney_look: chimney_render, window_pitch_m: 2.6, sill_look: sign_blue,
-                 front_bearing_deg: 340, blank_bearing_deg: [62],
+                 front_bearing_deg: 340, blank_bearing_deg: [62], blank_trim: trim_black, blank_trim_h: 0.14,
                  bands: [{z: 2.95, h: 0.22, look: sign_blue, front_only: true}],
                  bar_front: {along: [-0.55, 0.95], depth: 2.3, h: 2.9, fascia: trim_black, window: casement_white, plinth: sign_blue},
                  turret: {at: 1.48, out: -0.3, r: 3.2, h: 7.3, roof_h: 2.2, roof: slate_grey},
                  wall_texts: [{text: "THE QUARTERBRIDGE", at: front, along: 0.3, z: 3.32, h: 0.3, ink: trim_black},
-                              {rows: ["OKELL'S"], bearing_deg: 62, along: 0.5, z: 3.55, h: 0.85, ink: trim_black},
-                              {rows: ["FINE ALES"], bearing_deg: 62, along: 0.5, z: 3.0, h: 0.32, ink: trim_black}]}
+                              {rows: ["OKELL'S"], bearing_deg: 62, along: 0.5, z: 4.95, h: 1.0, ink: trim_black},
+                              {rows: ["FINE ALES"], bearing_deg: 62, along: 0.5, z: 4.15, h: 0.42, ink: trim_black}]}
+    # 13 Dec (review-v16v plan 8): east-end lettering in the 5 x 7 font, larger and higher (2023 onboard 55.8 s: OKELL'S
+    # spans about a third of the wall, its top half a letter below the gutter, FINE ALES about half its height below),
+    # and a thin dark gutter line on that end instead of the navy eaves band
     # 13 Dec: wall render_buff (was render_cream, which rendered pale blue-grey in shade; pipeline/styles.py FAMILY_ONLY)
     style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_buff, roof: slate_grey, roof_shape: hipped, pitch_deg: 30, storeys: 2, storey_h: 3.1}
     measured: footprint (map); seen in the 2023 onboard (55.4-56.3 s) the east end facing the approach is a blank buff wall under a hipped slate roof with two rows of dark lettering, a rendered stack behind it, spectators on a fenced terrace at its foot; seen in photographs of 31 Mar 2018 (Geograph 5734331) and 29 Jun 2020 (CAMRA) cream-yellow render with navy plinth, band, sills and gutters, hipped slate roof, three first-floor sashes over a flat-roofed bar front with a dark canopy, a two-storey canted bay at the west end with a window on each face and its own hipped slate roof, THE QUARTERBRIDGE in black capitals on the front; pink-cream with red bands in 2010-11 (Geograph 1883807, 2389987); closed 30 Jun 2020, future uncertain (CAMRA, 3 Jul 2023); Chris's landmark photo set (8 Dec 2026)
@@ -595,7 +598,10 @@ landmarks:
     model_only: true
     model_opts: {wall: stone_manx, side_wall: stone_manx, roof: slate_grey, pitch_deg: 38, wall_m: 5.2, keep_axis: true,
                  front_windows: 0, side_windows: 3, side_sill_m: 1.3, side_window_w: 1.3, head: 0.5, arch: round, surround: brick_buff,
-                 road_openings: [window, window, door, window, window], door_w: 1.2, door_h: 2.4, door_look: door_green}
+                 road_openings: [window, window, door, window, window], door_w: 1.2, door_h: 2.4, door_look: door_green,
+                 bars: {look: frame_white, mullions: 1, transoms: 2, y: true, w: 0.06}}
+    # 13 Dec (review-v16v plan 8): white glazing bars, SEEN 2023 onboard 488.7 s (a centre mullion forking into a Y in the
+    # round head, transoms below; the panes counted roughly); bar widths ESTIMATED
     style: {kind: church, wall: stone_manx, roof: slate_grey, chimneys: 0}
     measured: footprint 13.9 x 11.8 m, 132 m2, its long side along the road (map, Overture 196cb81e, Microsoft ML footprint); seen in the 2023 onboard (488.6-488.7 s) a dark grey rubble-stone chapel on the LEFT with its long wall at the back of a narrow pavement, flush with the white two-storey house before it, tall round-arched windows with small panes in buff brick surrounds and a sill band, a green round-arched door between them, a slate roof; seen in the 2025 onboard (Harrison 399.5-399.7 s) the same wall, two big round-arched windows before the green door
     estimated: the order of the openings (window, window, door, window, window; the 2023 frame shows window, door, window, window and the 2025 frame window, window, door), heights and pitch, the window size; the gables (not seen; the approach gable is hidden by the white house, the far one is passed); the chapel's name (not found)
@@ -766,10 +772,13 @@ landmarks:
     model_only: true
     model_opts: {wall: pebbledash_grey, side_wall: pebbledash_grey, roof: slate_grey, pitch_deg: 40, wall_m: 4.2, keep_axis: true,
                  front_windows: 0, side_windows: 2, side_sill_m: 1.1, side_window_w: 0.9, head: 0.9, surround: sill_stone,
-                 road_openings: [window, door, window], door_w: 1.1, door_h: 2.2, door_look: door}
+                 road_openings: [window, door, window], door_w: 1.1, door_h: 2.2, door_look: door,
+                 bars: {look: steel_grey, lattice: 0.24, w: 0.025}}
+    # 13 Dec (review-v16v plan 8): diamond leading in the pointed window, SEEN 2023 onboard 669.9 s (pale lattice on the
+    # dark glass); spacing and colour ESTIMATED
     style: {kind: church, wall: pebbledash_grey, roof: slate_grey, chimneys: 0}
     measured: footprint 33,002-33,024 m L (map, Overture bc810708, 141 m2), 1.9 m from the road edge before the Kerrowmoar ease; seen in the 2023 onboard (669.5-670.1 s) a grey rendered chapel on the left at the kerb, its long side along the road, the gable reached first plain and pale in the sun, a pointed-arch window with diamond leading near that end and a pointed-arch doorway in the road wall, a slate roof, a narrow kerbed paved strip in front; seen in the 2025 onboard (Harrison 547.6-547.9 s) the same pale gable and road wall at the left kerb after a white cottage
-    estimated: heights and pitch; the number of openings past the door (the far half is foreshortened in the frames); the leading not modelled; the white cottage before it (not on the map) not added
+    estimated: heights and pitch; the number of openings past the door (the far half is foreshortened in the frames); the leading as a 0.24 m lattice (13 Dec); the white cottage before it (not on the map) not added
   - name: Kerrowmoar chapel, paved strip at the kerb
     type: ground
     station_ref: [33000, 33026]
@@ -1014,6 +1023,10 @@ landmarks:
     pole_near_look: sign_green
     arm_near_look: sign_green
     wire_road_m: 6.0
+    # 13 Dec: white tubular gates with red discs closed across the summit line (riders' left) at the road end of the
+    # fences. SEEN 2023 onboard 1028.0-1028.6 s (left) and 2026 TT film 362-364 s (two leaves, a disc on each by the
+    # meeting stiles). Not seen on the riders' right (the station side) in either film, so not drawn there.
+    gates: {sides: [L]}
     measured: track position (map), crossing at the Bungalow, the passing loop by the station; seen in a photograph from a car approaching the station (Geograph 8385399, 2025) two tracks each with a raised centre Fell rail, wooden poles carrying red-oxide steel cross-arms with stays over the tracks and one contact wire over each track, green steel poles by the station, white timber post-and-rail fences and gates at the road crossing; seen in the 2023 onboard (1027.5-1029.0 s) a pole with a cross-arm beside the crossing on the left of the road, the station's dark gable on the right, blue barriers
     estimated: gauge 1.067 m (3 ft 6 in), pole spacing 30 m and height 7.4 m, the arm 3.8 m at 6.5 m, the wire at 5.6 m over the track centre and 6.0 m over the road, poles within 60 m of the course green steel (seen) and wooden beyond (photograph), fences 25 m each side of the crossing 2.1 m from the track, rails set into the road
 
@@ -1111,16 +1124,16 @@ landmarks:
                  window_style: sash_white, benches: 6, bench_out_m: 6.0, back_h: 3.4,
                  wings: [{along: [0.0, 0.30], eave_m: 5.9, pitch_deg: 42, ridge: across, cols: [0.5], window_w: 1.7, side_start: [1.3, 2.7, 9.5],
                           chimneys: [{at: 0.08, back_m: 2.0, above_m: -0.6, pots: 1, size: [0.7, 0.9]}],
-                          sign: {rows: ["CREG-NY-BAA", "THE RESTAURANT"], z: 5.95, h: [0.55, 0.4], inks: [plaque_bronze, plaque_bronze]}},
+                          sign: {rows: ["CREG-NY-BAA", "THE RESTAURANT"], z: 5.95, h: [0.55, 0.4], inks: [plaque_bronze, plaque_bronze], arch: [0.5, 0.0]}},
                          {along: [0.30, 0.68], eave_m: 5.4, pitch_deg: 28, ridge: along, depth_m: 10, cols: [0.18, 0.5, 0.82]},
                          {along: [0.68, 1.0], eave_m: 5.9, pitch_deg: 42, ridge: across, coped: true, cols: [0.25, 0.75], side_end: [1.5, 3.0],
                           chimneys: [{at: 0.5, back_m: 0.5, above_m: 1.0, pots: 3, size: [0.9, 1.3]}, {at: 0.3, back_m: 8.0, above_m: 0.8, pots: 2}],
-                          sign: {rows: ["CREG-NY-BAA", "THE DINING ROOM"], z: 5.95, h: [0.55, 0.4], inks: [plaque_bronze, plaque_bronze]}}],
+                          sign: {rows: ["CREG-NY-BAA", "THE DINING ROOM"], z: 5.95, h: [0.55, 0.4], inks: [plaque_bronze, plaque_bronze], arch: [0.5, 0.0]}}],
                  bay: {at: 0.15, w: 3.8, depth: 1.5, h: 3.0},
                  colonnade: {along: [0.30, 1.03], depth: 2.8, h: 3.2, pier_m: 3.0, doors: [0.42]}}
     style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_cream, roof: slate_grey, storeys: 2}
     measured: footprint (map, 13 x 22 m main block, west front 19 m from the centre line, a small back wing); front facing the road in three parts, uphill gabled wing with CREG-NY-BAA / THE RESTAURANT, its stack on the uphill slope and a square ground-floor bay with a balustraded flat roof; lower middle range with the ridge along the road and three first-floor sashes; downhill wing with a raised coped gable, a three-pot stack on the apex and CREG-NY-BAA / THE DINING ROOM; a single-storey loggia on white square piers with a white balustrade on its flat roof in front of the middle range and the downhill wing; cream to magnolia render, black plinth, slate roofs, white sashes in pairs on the uphill side wall, black picnic benches in front (photographs Geograph 4876288 of 23 Mar 2016, 5770934 of 14 Apr 2018; Commons "IOM Creg-ny-Baa pub" 17 Jun 2007, "Creg Ny Baa IMG 0071" 18 Apr 2015; CAMRA 23 Jun 2020); seen in the 2023 onboard (1144.0-1146.5 s) the same, the downhill gable with its arched CREG-NY-BAA over THE DINING ROOM straight ahead of the rider, sponsor banners on the loggia balustrade; built c.1885 as the Keppel Gate Inn (published)
-    estimated: every height (wings' eaves 5.9 m, middle 5.4 m, roof pitches), the split of the front (uphill wing 30 %, middle 38 %, downhill wing 32 %), the bay's and loggia's sizes, window counts on the hidden walls; the lettering is our block letters in a gold-bronze, straight (the real CREG-NY-BAA is arched over the second line) and the dots between the words are hyphens; the back range is a single flat-roofed storey
+    estimated: every height (wings' eaves 5.9 m, middle 5.4 m, roof pitches), the split of the front (uphill wing 30 %, middle 38 %, downhill wing 32 %), the bay's and loggia's sizes, window counts on the hidden walls; the lettering is our 5 x 7 block letters in a gold-bronze (the real face is a serif); CREG-NY-BAA bowed 0.5 m over the second line (13 Dec, 2023 onboard 1145.0-1145.5 s, arched on both gables) and the dots between the words are hyphens; the back range is a single flat-roofed storey
 
   - name: Race box, Creg-ny-Baa
     type: cabin
