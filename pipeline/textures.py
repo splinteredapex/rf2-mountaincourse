@@ -439,8 +439,10 @@ def pattern(name, rgb, size_m):
     return None
 
 
-def advert(name, tex, put, board_m=(4.0, 1.0)):
-    """A printed board from assets/hoardings/<name>.png: u along (one print every 4 m), v 0..1 up."""
+def advert(name, tex, put, board_m=(4.0, 1.0), px=(1024, 256)):
+    """A printed board from assets/hoardings/<name>.png: u along (one print every 4 m), v 0..1 up. px: one print's size
+    (settings.hoarding_px; the art is drawn at 2048 x 512, pipeline/hoardings.py)."""
+    px = tuple(int(v) for v in px)
     art = name.removeprefix("af_")          # air-fence boards print the same artwork
     src = ROOT / "private/hoardings" / f"{art}.png"          # partner brands (kept out of the public repo)
     if not src.exists() and not (ROOT / "assets/hoardings" / f"{art}.png").exists():
@@ -448,8 +450,8 @@ def advert(name, tex, put, board_m=(4.0, 1.0)):
         hoardings.main()
     if not src.exists():
         src = ROOT / "assets/hoardings" / f"{art}.png"       # house brands
-    img = Image.open(src).convert("RGB").resize((1024, 256), Image.LANCZOS) if src.exists() else \
-        Image.new("RGB", (1024, 256), (200, 200, 200))
+    img = Image.open(src).convert("RGB").resize(px, Image.LANCZOS) if src.exists() else \
+        Image.new("RGB", px, (200, 200, 200))
     a = np.asarray(img, float) / 255
     a = a * 0.92 + 0.02                         # printed vinyl, never pure white or black
     sc = [1 / board_m[0], 1.0]
@@ -840,8 +842,10 @@ def hedge_edge(tex, put, length_m=HEDGE_EDGE_M[0], height_m=HEDGE_EDGE_M[1], kee
     (pipeline/leafart.py): solid in the lowest part (inside the hedge), ragged sprays and long shoots above.
     v16q: a 4 m strip of flat oval leaves, 0.65 m tall."""
     import leafart
-    cfg = yaml.safe_load((ROOT / "config/materials.yaml").read_text())
-    rgba = leafart.fringe(2048, 256, length_m, height_m, np.random.default_rng(17))
+    import texbudget
+    cfg = texbudget.load()
+    fw, fh = (int(v) for v in cfg["settings"].get("hedge_edge_px", [2048, 256]))   # texture_budget: [4096, 512]
+    rgba = leafart.fringe(fw, fh, length_m, height_m, np.random.default_rng(17))
     g = (cfg["settings"].get("leaf_grade") or {}).get("hedge_edge")
     if g:
         rgba = materials_json.calibrate(rgba, g, rgba[..., 3] >= ALPHA_REF / 255)
@@ -1170,7 +1174,9 @@ def vertex_colour_ignored(cfg=None):
 
 
 def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
-    cfg = yaml.safe_load((ROOT / "config/materials.yaml").read_text())
+    import texbudget
+    cfg = texbudget.load()      # config/materials.yaml with the texture_budget items applied (docs/texture-budget-plan.md)
+    print(f"texture budget items on: {', '.join(texbudget.active()) or 'none'}")
     S = cfg["settings"]
     out_dir = ROOT / "build" / section
     tex = out_dir / "textures"
@@ -1187,6 +1193,7 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
     use_photo = use_photo or bool(S.get("use_photo", False))
     import trees
     trees.LEAF_ART = bool(S.get("leaf_art", True))
+    trees.ATLAS_SCALE = int(S.get("leaf_atlas_scale", 1))   # leaf-card atlases drawn at this many times 512 px a cell (UVs unchanged)
     photo_skip = set(S.get("photo_skip", []))
     C0 = dict(cfg.get("cc0") or {}) if cc0 else {}   # committed CC0 scanned sets (assets/cc0); cc0.enabled: false or --no-cc0 = off
     for k_ in [k_ for k_ in (C0.get("details") or {}) if k_ in PROTECTED_DETAILS]:
@@ -1406,7 +1413,7 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
                                                  road_age_tones(cfg)))
             continue
         if spec is None and name.startswith(("ad_", "af_ad_")):
-            entries[name] = advert(name, tex, put)
+            entries[name] = advert(name, tex, put, px=S.get("hoarding_px", [1024, 256]))
             continue
         if name == wear.PAD_MAT:
             entries[name] = race_pad(put)

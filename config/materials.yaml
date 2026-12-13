@@ -62,6 +62,9 @@ settings:
     veg_clusters: {lum: 0.095, sat: 0.42}
     veg_shrubs:   {lum: 0.080, sat: 0.40}
     hedge_edge:   {lum: 0.085, sat: 0.40}   # the hedge fringe, level with the hedge face under it (13 Dec: 0.080 -> 0.085 with the face)
+  leaf_atlas_scale: 1          # leaf-card atlases at 512 px a cell x this (texture_budget.leaf_atlases sets 2); UVs unchanged
+  hedge_edge_px: [2048, 256]   # hedge fringe strip, 8 m x 1 m (texture_budget.hedge_edge sets [4096, 512])
+  hoarding_px: [1024, 256]     # one 4 m hoarding print (texture_budget.hoardings sets [2048, 512], the art's own size)
   leaf_art: true               # crowns, clusters, shrubs from scanned leaves (pipeline/leafart.py); false = v16q's drawn ovals
   # CC0 single-leaf scans (ambientCG), fetched to private/photo_textures/leaves by `python pipeline/textures.py fetch --only leaves`
   leaf_sets: [LeafSet001, LeafSet004, LeafSet005, LeafSet010, LeafSet013, LeafSet014, LeafSet016, LeafSet019, LeafSet022, LeafSet024]
@@ -112,6 +115,45 @@ ageing:
              height_m: {air_fence: 1.3, air_fence_blue: 1.3, air_fence_white: 1.3, board_red: 1.1, board_blue: 1.1, board_black: 1.1}}
   pads: {enabled: true, strength: 1.0}
   hoardings: {enabled: true, strength: 1.0}
+
+# Texture budget, tier 1 (Chris, 13 Dec 2026: textures 3 GB, was 1 GB; docs/texture-budget-plan.md). The surfaces seen most
+# and closest (verges, banks, walls, hedges, hoardings, barriers, trees) at about the pixel density of the rig's screens
+# at 2-5 m, for the LEGACY shaders (pbr.scenery is off). Each item sets config values by path (pipeline/texbudget.py);
+# the values elsewhere in this file are the old ones, so `enabled: false` here, or `on: false` on one item, builds
+# exactly the 0.20.0 maps. Rebuild: `python pipeline/textures.py lap` (no geometry or UV change, no re-export of GMTs:
+# windows/build_mod.py --skip-gmt). MB: legacy video memory added, with mips (measured on the lap, docs/texture-budget-plan.md).
+# Screen density: the test PC's view is 46.8 degrees a screen over 2560 px (windows-findings run 11; render_offline
+# --view-params), 54.7 px a degree, so a surface square to the view at r metres needs about 3,130 / r texels a metre
+# (630 at 5 m, 1,570 at 2 m); 60 degrees a screen would be 2,450 / r. ESTIMATED: what each reads like in the game.
+texture_budget:
+  enabled: true
+  items:
+    # d_verge / n_verge 2048 -> 4096: 512 -> 1024 px/m on the same 4 m tile (Grass004 now committed at 2048, was 1024)
+    verge:        {on: true, set: {cc0.details.verge.size: 4096}}
+    # d_sod / n_sod (sod and hedge banks, side-on at 1-3 m on the lanes): 2048 -> 4096, 512 -> 1024 px/m
+    sod:          {on: true, set: {cc0.details.sod.size: 4096}}
+    # d_stone / n_stone (dry stone walls, lowland and Mountain): 2048 -> 4096, 1024 -> 2048 px/m on the 2 m tile
+    # (rock_wall_05 now committed at 4096 from Poly Haven's 4K set, was 2048)
+    stone:        {on: true, set: {cc0.details.stone.size: 4096}}
+    # c_hedge / s_hedge / n_hedge (hedge face, procedural hedge_mass): 2048 -> 4096, 512 -> 1024 px/m on the 4 m tile
+    hedge:        {on: true, set: {details.hedge.size: 4096}}
+    # hedge_edge fringe strip (8 m x 1 m): [2048, 256] -> [4096, 512] px
+    hedge_edge:   {on: true, set: {settings.hedge_edge_px: [4096, 512]}}
+    # hoarding prints (c_ad_NN, also the air-fence boards): [1024, 256] -> [2048, 512] a 4 m print, the art's own size
+    hoardings:    {on: true, set: {settings.hoarding_px: [2048, 512]}}
+    # aged air fences and boards (one map a 16 m period): [4096, 512] -> [8192, 1024], 256 -> 512 px/m along
+    barriers:     {on: true, set: {ageing.barriers.size: [8192, 1024]}}
+    # leaf-card atlases: 512 -> 1024 px a cell (veg_crowns 4096 x 2048 -> 8192 x 4096; veg_clusters, veg_shrubs 2048 -> 4096)
+    leaf_atlases: {on: true, set: {settings.leaf_atlas_scale: 2}}
+    # d_moor / n_moor (Mountain verges and moor at 1-10 m): 1024 -> 2048, 256 -> 512 px/m on the 4 m tile
+    moor_grain:   {on: true, set: {details.moor.size: 2048}}
+    # fields and lawns (Grass001 now committed at 2048): pasture 1024 -> 2048 (256 -> 512 px/m, 4 m tile), lawn 1024 -> 2048
+    pasture:      {on: true, set: {cc0.details.pasture.size: 2048, cc0.details.lawn.size: 2048}}
+    # house fronts and whitewashed walls (render, pebble-dash, stonework, whitewash): 1024 -> 2048, 512 -> 1024 px/m
+    building_fronts: {on: true, set: {cc0.details.render.size: 2048, cc0.details.pebbledash.size: 2048,
+                                      cc0.details.stonework.size: 2048, cc0.details.whitewash.size: 2048}}
+    # tree bark (oak/ash furrowed, beech/sycamore smooth): 1024 -> 2048
+    bark:         {on: true, set: {cc0.details.bark.size: 2048, cc0.details.bark_smooth.size: 2048}}
 
 pbr:
   enabled: true

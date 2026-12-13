@@ -34,7 +34,8 @@ def cfg():
     """config/materials.yaml `ageing`, with defaults; {} parts read as on."""
     global _CFG
     if _CFG is None:
-        c = yaml.safe_load((ROOT / "config/materials.yaml").read_text()).get("ageing") or {}
+        import texbudget          # config/materials.yaml with the texture_budget items applied (ageing.barriers.size)
+        c = texbudget.load().get("ageing") or {}
         _CFG = c
     return _CFG
 
