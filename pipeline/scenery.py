@@ -1384,7 +1384,8 @@ class Scenery:
         if note:
             if re.search(r"(grass|turf|sod|fern|ivy|moss|vegetation)[a-z ,]*(top|on top)|grass-topped|grassy top|topped with (grass|turf)", note):
                 return "sod"
-            if re.search(r"railing|picket|fence on top|topped with (a )?(clipped )?hedge|hedge on top|brick coping|slab", note):
+            if re.search(r"railing|picket|fence on top|topped with (a )?(clipped )?hedge|hedge on top|brick coping|slab|"
+                         r"concrete[- ]?(capp|cap|cop)|flat[- ](top|cap|coping)", note):   # review-v16v 7: "concrete-capped" was rounded
                 return "flat"
             if re.search(r"coping|capp|rounded|mortar", note):
                 return "cap"
@@ -1753,6 +1754,10 @@ class Scenery:
         if oc.get("skip_without_vertex_colour", True):
             import textures
             no_vc = textures.vertex_colour_ignored()
+        lw_ = oc.get("low_wall") or {}
+        lw_ = lw_ if lw_.get("enabled", False) else None
+        lw_kinds = tuple(lw_.get("kinds", ["Walls"])) if lw_ else ()
+        lw_mats = tuple(lw_.get("materials", ["stone_wall", "wall_"])) if lw_ else ()
         e0, n0, z0 = origin
         st = {"objects": 0, "vertices_darkened": 0, "tris_added": 0, "skipped_no_vertex_colour": 0}
         for parts, lod1 in ((lay.parts, False), (getattr(lay, "parts_lod1", {}), True)):
@@ -1779,6 +1784,26 @@ class Scenery:
                     hz = vcol.split_faces(m, hz, [r for r in rings if r < fade + 1e-6])
                     st["tris_added"] += m.tris - t0
                 f = vcol.contact_factor(hz, float(foot), float(fade))
+                if lw_ and kd in lw_kinds and str(mat).startswith(lw_mats):
+                    # a low wall keeps its tone (review-v16v 7, Braddan 2,560 m, 2023 film 74 s: a 1 m wall darkened to
+                    # near black): the darkening reaches only the lower `share` of the wall's own height where it is
+                    # under `below_m`. The wall's height at each vertex = the highest vertex of the object within its
+                    # 0.75 m grid cell (the top stands over the foot). ESTIMATED share.
+                    V2 = np.asarray(m.v, float)[:, :2] if len(m.v) == len(hz) else None
+                    if V2 is not None:
+                        cell_ = np.floor(V2 / 0.75).astype(np.int64)
+                        _, inv_ = np.unique(cell_, axis=0, return_inverse=True)
+                        inv_ = inv_.ravel()
+                        top_ = np.full(inv_.max() + 1, -1e9)
+                        np.maximum.at(top_, inv_, hz)
+                        wh_ = top_[inv_]
+                        low_ = wh_ < float(lw_.get("below_m", 1.2))
+                        if low_.any():
+                            fade_v = np.maximum(float(lw_.get("share", 0.4)) * wh_, 0.15)
+                            t_ = np.clip((hz - 0.1) / np.maximum(fade_v - 0.1, 1e-6), 0.0, 1.0)
+                            f_low = float(foot) + (1.0 - float(foot)) * t_ * t_ * (3 - 2 * t_)
+                            f = np.where(low_, np.maximum(f, f_low), f)
+                            st["low_wall_vertices"] = st.get("low_wall_vertices", 0) + int(low_.sum())
                 m.vc = [tuple(c * f_ for c in c3) for c3, f_ in zip(m.vc, f)]
                 m.tinted = True
                 st["objects"] += 1

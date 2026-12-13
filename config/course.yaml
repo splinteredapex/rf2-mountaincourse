@@ -364,6 +364,10 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       # leave alone the materials the game draws without vertex colour (IBL with VERTEXCOLOR off, read from
       # config/materials.yaml pbr.scenery: race kit, fences, doors, windows; review-v16v 5). false = darken them anyway.
       skip_without_vertex_colour: true
+      # low walls keep their tone (review-v16v 7: Braddan's 1 m wall near black, 2023 film 74 s warm brown): on walls under
+      # below_m (their own height where each vertex stands) the darkening reaches only the lower `share` of the height.
+      # Materials by prefix. ESTIMATED share. enabled: false = darkened to 1.0 m whatever the wall's height, as in v16v.
+      low_wall: {enabled: true, below_m: 1.2, share: 0.4, kinds: [Walls], materials: [stone_wall, wall_]}
 
 sections:
   lap:                         # the whole course as one closed loop, start line at the Grandstand
