@@ -1,0 +1,17 @@
+{
+ "title": "File:Bracken ferns by north Myrstigen track.jpg",
+ "author": "W.carter",
+ "licence": "CC0",
+ "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+ "url": "https://commons.wikimedia.org/wiki/File:Bracken_ferns_by_north_Myrstigen_track.jpg",
+ "source": "Wikimedia Commons",
+ "fetched": "2026-12-13",
+ "crop": [
+  384,
+  0,
+  1464,
+  1080
+ ],
+ "size": 512,
+ "processed": "cropped and resized; tools/cc0_import.py --photo"
+}

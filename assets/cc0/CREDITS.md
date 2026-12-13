@@ -1,20 +1,41 @@
-# CC0 scanned texture sets: credits
+# CC0 texture sources: credits
 
-Every set below is released under **CC0 1.0** (public domain dedication: no conditions, no attribution required). We
-credit the authors anyway, as a courtesy, here and in the release notes. Each folder holds our processed copy
-(`tools/cc0_import.py`: resized, non-square scans cropped, normals renormalised, roughness / AO / height packed in
-`rah.jpg`), not the original download; `source.json` in each folder records the same facts. The build recolours each
-scan to the material's own film-calibrated colour (`config/materials.yaml` `cc0`), so the scans supply structure,
-relief, roughness and AO.
+Every source below is released under **CC0 1.0** (public domain dedication: no conditions, no attribution required),
+checked on its page when fetched. We credit the authors anyway, as a courtesy, here and in the release notes. Each
+folder holds our processed copy (`tools/cc0_import.py`), not the original download; `source.json` in each folder
+records the same facts. Regenerate this file with `python -I tools/cc0_import.py credits`.
+
+## Scanned PBR sets (grain, relief, roughness, AO)
+
+Resized, non-square scans cropped, normals renormalised, roughness / AO / height packed in `rah.jpg`. The build
+recolours each scan to the material's own film-calibrated colour (`config/materials.yaml` `cc0`): brightness only.
 
 | Folder | Set | Library | Authors | URL | Licence | Fetched | Real size -> tile, stored |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `bark_brown_02` | Bark Brown 02 | Poly Haven | Rob Tuytel | https://polyhaven.com/a/bark_brown_02 | CC0 1.0 | 2026-12-13 | 1.0 m -> 1 m, 1024 px |
 | `castle_wall_slates` | Castle Wall Slates | Poly Haven | Rob Tuytel | https://polyhaven.com/a/castle_wall_slates | CC0 1.0 | 2026-12-13 | 2.5 m -> 2 m, 1024 px |
+| `chinese_hackberry_bark` | Chinese Hackberry Bark | Poly Haven | Charlotte Baglioni | https://polyhaven.com/a/chinese_hackberry_bark | CC0 1.0 | 2026-12-13 | 1.8 m -> 2 m, 1024 px |
+| `CorrugatedSteel006A` | Corrugated Steel 006 A | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=CorrugatedSteel006A | CC0 1.0 | 2026-12-13 | 3.6 m -> 4.0 m, 1024 px |
+| `granular_concrete` | Granular Concrete | Poly Haven | Dario Barresi, Michael Jenkins | https://polyhaven.com/a/granular_concrete | CC0 1.0 | 2026-12-13 | 2.4 m -> 2 m, 1024 px |
 | `Grass001` | Grass 001 | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=Grass001 | CC0 1.0 | 2026-12-13 | 1.4 m -> 2.0 m, 1024 px |
 | `Grass004` | Grass 004 | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=Grass004 | CC0 1.0 | 2026-12-13 | 1.4 m -> 2.0 m, 1024 px |
+| `gravel_floor_02` | Gravel Floor 02 | Poly Haven | Jenelle van Heerden, Dimitrios Savva | https://polyhaven.com/a/gravel_floor_02 | CC0 1.0 | 2026-12-13 | 2.0 m -> 2 m, 1024 px |
+| `pebble_cemented_floor` | Pebble Cemented Floor | Poly Haven | Dario Barresi, Dimitrios Savva | https://polyhaven.com/a/pebble_cemented_floor | CC0 1.0 | 2026-12-13 | 1.56 m -> 2 m, 1024 px |
 | `Rock030` | Rock 030 | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=Rock030 | CC0 1.0 | 2026-12-13 | 2.0 m -> 2 m, 1024 px |
 | `rock_wall_05` | Rock Wall 05 | Poly Haven | Dario Barresi, Charlotte Baglioni | https://polyhaven.com/a/rock_wall_05 | CC0 1.0 | 2026-12-13 | 2.26 m -> 2 m, 2048 px |
 | `roof_slates_03` | Roof Slates 03 | Poly Haven | Rob Tuytel | https://polyhaven.com/a/roof_slates_03 | CC0 1.0 | 2026-12-13 | 3.0 m -> 4 m, 1024 px |
+| `roof_tiles` | Roof Tiles | Poly Haven | Stephan Seeliger | https://polyhaven.com/a/roof_tiles | CC0 1.0 | 2026-12-13 | 2.0 m -> 2 m, 1024 px |
 | `sparse_grass` | Sparse Grass | Poly Haven | Amal Kumar | https://polyhaven.com/a/sparse_grass | CC0 1.0 | 2026-12-13 | 2.0 m -> 2 m, 1024 px |
 | `white_stucco_02` | White Stucco 02 | Poly Haven | Dimitrios Savva | https://polyhaven.com/a/white_stucco_02 | CC0 1.0 | 2026-12-13 | 1.8 m -> 2 m, 1024 px |
+| `WoodSiding008` | Wood Siding 008 | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=WoodSiding008 | CC0 1.0 | 2026-12-13 | 3.6 m -> 4.0 m, 1024 px |
+
+## Single-plant photos (moor plant cards, `cc0.moor_photo`)
+
+A square crop of a frame-filling photo of the plant; `pipeline/plantphoto.py` fills the drawn plant cards from it.
+
+| Folder | File | Library | Author | URL | Licence | Fetched | Used |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `plants/bracken` | File:Bracken ferns by north Myrstigen track.jpg | Wikimedia Commons | W.carter | https://commons.wikimedia.org/wiki/File:Bracken_ferns_by_north_Myrstigen_track.jpg | CC0 | 2026-12-13 | crop [384, 0, 1464, 1080] -> 512 px |
+| `plants/bracken_dead` | File:FERN, BRACKEN (pteridium aquilinum) (7-4-07) coon ck, mdo (722300464).jpg | Wikimedia Commons | ALAN SCHMIERER | https://commons.wikimedia.org/wiki/File:FERN,_BRACKEN_(pteridium_aquilinum)_(7-4-07)_coon_ck,_mdo_(722300464).jpg | CC0 | 2026-12-13 | crop [288, 0, 1568, 1280] -> 512 px |
+| `plants/gorse` | File:Ulex europaeus - L M Maule - 494673226.jpeg | Wikimedia Commons | L M Maule | https://commons.wikimedia.org/wiki/File:Ulex_europaeus_-_L_M_Maule_-_494673226.jpeg | CC0 | 2026-12-13 | crop [0, 614, 1155, 1769] -> 512 px |
+| `plants/heather` | File:Calluna vulgaris 107991844.jpg | Wikimedia Commons | Tomas P. | https://commons.wikimedia.org/wiki/File:Calluna_vulgaris_107991844.jpg | CC0 | 2026-12-13 | crop [576, 576, 1440, 1440] -> 512 px |

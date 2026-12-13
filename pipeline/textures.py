@@ -285,6 +285,51 @@ def _retile(maps, k, rng, blobs=0.35, sharp=4.0, copies=4):
     return out
 
 
+def _mask(N, tile, scale_m, share, soft, rng):
+    """Periodic blotch mask 0..1 over one tile: `share` of it set, blotches about `scale_m` across, edges `soft`."""
+    f = texgen.noise((N, N), (tile, tile), rng, f_hi=1.0 / max(scale_m, 1e-3))
+    t = np.quantile(f, 1 - share)
+    return np.clip((f - t) / (max(soft, 1e-3) * f.std()) + 0.5, 0, 1)
+
+
+def _cc0_mix(maps, tile, m, rng):
+    """Blend a second scan into the first in blotches (`mix: {set, share, scale_m, soft}`): e.g. stone showing through
+    the turf of a sod bank. The second scan is repeated to the first's tile (its tile must divide it)."""
+    folder = CC0 / m["set"]
+    meta = json.loads((folder / "source.json").read_text(encoding="utf-8"))
+    N = maps["rgb"].shape[0]
+    reps = max(1, int(round(tile / float(m.get("tile_m", meta["tile_m"])))))
+    n2 = N // reps
+    other = {"rgb": _cc0_img(folder / "albedo.jpg", n2), "normal": _cc0_img(folder / "normal.jpg", n2)}
+    rah = _cc0_img(folder / "rah.jpg", n2)
+    other.update(rough=rah[..., 0], ao=rah[..., 1], height=rah[..., 2])
+    w = _mask(N, tile, float(m.get("scale_m", 1.0)), float(m.get("share", 0.2)), float(m.get("soft", 0.3)), rng)
+    out = {}
+    for key, a in maps.items():
+        b = np.tile(other[key], (reps, reps, 1) if a.ndim == 3 else (reps, reps))
+        if key == "rgb":   # the second scan at its own brightness relative to the first (stone paler than turf)
+            b = b * float(m.get("brightness", 1.0))
+        ww = w[..., None] if a.ndim == 3 else w
+        r = a * (1 - ww) + b * ww
+        if key == "normal":
+            v = r * 2 - 1
+            r = v / (np.linalg.norm(v, axis=2, keepdims=True) + 1e-9) * 0.5 + 0.5
+        out[key] = r
+    return out
+
+
+def _cc0_paint(rgb, tile, p, rng):
+    """Whitewash over a scanned wall (`paint: {cover, flake, scale_m, stone}`): the paint hides `cover` of the stone's
+    own tone (its relief and joints stay: normal map and baked AO), and in `flake` of the wall the paint is gone and the
+    stone shows at `stone` x the paint's brightness. Brightness only, like every grain."""
+    cover = float(p.get("cover", 0.85))
+    out = 1 + (1 - cover) * (rgb - 1)
+    if float(p.get("flake", 0)) > 0:
+        w = _mask(rgb.shape[0], tile, float(p.get("scale_m", 0.4)), float(p["flake"]), 0.15, rng)[..., None]
+        out = out * (1 - w) + rgb * float(p.get("stone", 0.45)) * w
+    return texgen.norm_rgb(np.clip(out, 0.02, None))
+
+
 def cc0_detail(dname, C, n):
     """Grain for detail `dname` from a committed CC0 scan (assets/cc0/<set>, made by tools/cc0_import.py), as
     texgen would return it, plus its tile in metres and its ambient occlusion; or (None, None, None) when the detail
@@ -301,6 +346,8 @@ def cc0_detail(dname, C, n):
       ao_bake   share of the scan's AO multiplied into the grain (the legacy shader has no AO slot); the rest goes
                 to the IBL AO/specular map. Default cc0.ao_bake.
       retile    k: a k x k larger tile, blended from shifted copies (_retile); stochastic scans only, never walls
+      mix       {set, share, scale_m, soft, brightness}: a second scan in blotches (_cc0_mix: stone through turf)
+      paint     {cover, flake, scale_m, stone}: whitewash over the scan (_cc0_paint: whitewashed rubble)
     The colour map is normalised to mean 1 per channel, so every material still shows its own `colour`/`tint` (the
     film-calibrated colours stay in charge); the scan brings structure, grain, relief, roughness and AO."""
     e = ((C or {}).get("details") or {}).get(dname)
@@ -321,6 +368,8 @@ def cc0_detail(dname, C, n):
     if k > 1:
         maps = _retile(maps, k, np.random.default_rng(sum(map(ord, dname)) * 31337))
         tile *= k
+    if e.get("mix"):
+        maps = _cc0_mix(maps, tile, e["mix"], np.random.default_rng(sum(map(ord, dname)) * 7907))
     W = np.array([0.2126, 0.7152, 0.0722])
     rgb = texgen.norm_rgb(maps["rgb"])
     if e.get("even_m"):
@@ -330,6 +379,8 @@ def cc0_detail(dname, C, n):
     L = (rgb @ W)[..., None]
     rgb = L + float(e.get("chroma", C.get("chroma", 0.0))) * (rgb - L)
     rgb = 1 + float(e.get("contrast", 1.0)) * (rgb - 1)
+    if e.get("paint"):
+        rgb = _cc0_paint(rgb, tile, e["paint"], np.random.default_rng(sum(map(ord, dname)) * 6151))
     ao = np.clip(maps["ao"], 0.05, 1)
     bake = float(e.get("ao_bake", C.get("ao_bake", 0.5)))
     rgb = texgen.norm_rgb(np.clip(rgb, 0.02, None) * (ao ** bake)[..., None])
@@ -1009,12 +1060,17 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
             # on the legacy shader, so the clumps keep their vertex colour (ground patch tint, darkened feet)
             import moorart
             a = moorart.atlas()
+            mp = (C0.get("moor_photo") or {})
+            if mp.get("enabled", False):   # re-texture phase 2: cards filled from CC0 plant photos (pipeline/plantphoto.py)
+                import plantphoto
+                a = plantphoto.apply(a, mp.get("cells"), moorart.CELLS, moorart.CELL, moorart.GRID, moorart.PAD)
             gr = (S.get("leaf_grade") or {}).get(name)
             if gr:
                 a = materials_json.calibrate(a, gr, a[..., 3] >= ALPHA_REF / 255)
             put(f"{name}.dds", a)
             put("s_leaf.dds", np.full((64, 64, 3), 0.12))
-            entries[name] = {"shader": SHADERS["bump"], "kind": "cutout", "detail": "moor plants", "source": "pipeline/moorart.py",
+            entries[name] = {"shader": SHADERS["bump"], "kind": "cutout", "detail": "moor plants",
+                             "source": "pipeline/moorart.py" + (" + CC0 plant photos (pipeline/plantphoto.py)" if mp.get("enabled") else ""),
                              "slots": {"sBase": f"{name}.dds", "sSpec": "s_leaf.dds", "sBump": "flat_nm.dds"},
                              "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
                              "alpha_ref": ALPHA_REF, "specular": [0.05] * 3, "specular_power": 6}

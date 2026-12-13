@@ -261,6 +261,58 @@ whitewashed rubble walls (paint over stone); Manx slate hedges ("hedges" of turf
 Next: smooth bark (beech), pebble-dash, clay tile, cladding, timber and gravel sets; BC5 normals (`bc5_normals`) to
 keep the scans' relief; a game check of the relief at 2-10 m.
 
+## CC0 re-texture phase 2 (13 Dec 2026, for 0.18.0)
+
+Approved by Chris on 13 Dec. Same method as phase 1: brightness-only grain, film-calibrated colours unchanged, one line
+per detail under `config/materials.yaml` `cc0` (`enabled: false` on a line = the generator again), credits in
+`assets/cc0/CREDITS.md` (`python -I tools/cc0_import.py credits` rewrites it from every `source.json`).
+
+**A. More scanned sets** (chosen against the 2023 onboard: pebble-dash and tile roofs in Union Mills and Kirk Michael,
+sheds and farm units, timber sheds, gravel yards):
+
+| Detail (materials) | Set (library) | Tile, size |
+| --- | --- | --- |
+| `bark_smooth` (tree_bark_smooth: beech, sycamore, rowan, holly) | chinese_hackberry_bark (Poly Haven): smooth grey bark with lichen | 2 m, 1024 |
+| `pebbledash` (bld_pebbledash) | pebble_cemented_floor (Poly Haven): small stones set in cement | 2 m, 1024 |
+| `rooftile` (bld_tile) | roof_tiles (Poly Haven): rows of small tiles | 2 m, 1024 |
+| `cladding` (bld_cladding, bld_metalroof) | CorrugatedSteel006A (ambientCG): box profile, vertical ribs | 4 m (ESTIMATED: 16 ribs), 1024 |
+| `boards` (bld_timber) | WoodSiding008 (ambientCG): horizontal weatherboard | 4 m (ESTIMATED), 1024 |
+| `gravel` (roof_flat, bld_flatroof, far_town) | gravel_floor_02 (Poly Haven) | 2 m, 1024 |
+| `yard` (hardstanding; new detail, was `concrete`, which the protected kerb shares) | granular_concrete (Poly Haven) | 2 m, 1024 |
+
+**C. Surfaces with no CC0 photo found** (Wikimedia Commons searched for Cornish/sod hedges and whitewashed rubble: no
+usable CC0 file), made from two CC0 scans instead:
+- `sod` (bank): Grass004 with **rock_wall_05 showing through in patches** (`mix`, 15 % of the bank, patches ~0.8 m).
+  SEEN: Manx sod banks show their slate face through the turf. ESTIMATED: share and patch size.
+- `whitewash` (wall_white; new detail, was the house `render` grain): castle_wall_slates under **whitewash** (`paint`:
+  the paint hides 88 % of the stone's own tone, joints and relief stay, 4 % flaked to bare stone). ESTIMATED levels.
+- Fuchsia hedge: a CC0 photo exists (Commons "Fuchsia Magellanica Purranque.JPG"), but the hedge face is one shared
+  leaf-mass texture (`hedge`, another stream's work) with no per-stretch species: a fuchsia hedge needs a hedge-species
+  key in the survey and its own material first. Not done.
+
+**C. Moor plant cards from CC0 photos** (`cc0.moor_photo`, `pipeline/plantphoto.py`; **default off**: the drawn atlas
+stays). No CC0 photo of these plants has a clean cut-out, so each card keeps the drawn silhouette and takes its texture
+from a frame-filling Wikimedia Commons CC0 photo: heather (ling with bilberry), gorse (spiny, a few flowers), bracken
+green, bracken dead (russet, its own hue toned to 0.55 saturation). Colour is scaled to the drawn cell's mean, which was
+set against the film, so the moor's colour does not move; mounds get a ragged top edge cut from the photo's own gaps.
+Alpha test as before (alpha_ref 191). Same atlas, size and UVs: 0 MB, no geometry change. Compare: set
+`moor_photo.enabled: true`, `python pipeline/textures.py <section> --only veg_moor`.
+
+**B. BC5 normal maps** (`pbr.scenery.bc5_normals`, already in the pipeline; **left off**). Evidence: stock Loch Drummond
+stores its IBL `_NM` maps as BC5 (seen, docs/pbr-materials.md), so the IBL shaders read BC5; and our encoder keeps a
+scan's normal to 2.8 of 255 levels in X and Y, against 22.7 for the DXT1 `n_` maps (tests/test_cc0.py, stone scan,
+decoded). Not yet seen in the game: our channel order and Z rebuild. It only affects materials on the IBL shaders; of the
+scanned grains only `render` (bld_render) is on IBL until `vcol_group` is turned on. Chris's test: set
+`bc5_normals: true`, rebuild `--only smc_`, look at a rendered house wall at 2-5 m in low sun: roughcast relief crisper
+and lit from the sun's side = keep; flat, inverted or blotchy = off.
+
+Measured (section texture builds, no-CC0 -> phase 1+2): pilot 340.7 -> 374.2 MB, of which phase 2 ~+8.5 MB (bark,
+pebble-dash, cladding, boards, whitewash at 1024 instead of 512; rooftile, gravel, yard the same size as the generators
+they replace); lap estimate +10 MB with the new `yard` grain. No objects or triangles. Renders: out/cc0_p2 (not
+committed). Rendered and pebble-dash houses lose the 2-4 m blotches (fine roughcast and pebbles); stone walls coursed.
+Kirk Michael 343.9 -> 377.4 MB; Mountain 45-53 km 377.5 MB with either moor atlas (photo atlas +0 MB). Worst view
+unchanged by texture work: Kirk Michael 446 objects / 534 k triangles, Mountain 173 objects / 260 k triangles.
+
 ## Mountain look v2 (13 Dec 2026)
 
 - **Moor mosaic** (`details`-free macro `gen: moor_mosaic`, `texgen.macro_moor_mosaic`): one 4096 px map over the

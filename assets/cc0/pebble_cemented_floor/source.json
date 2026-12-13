@@ -1,0 +1,21 @@
+{
+ "asset": "pebble_cemented_floor",
+ "name": "Pebble Cemented Floor",
+ "source": "Poly Haven",
+ "authors": [
+  "Dario Barresi",
+  "Dimitrios Savva"
+ ],
+ "url": "https://polyhaven.com/a/pebble_cemented_floor",
+ "licence": "CC0 1.0 (public domain dedication)",
+ "fetched": "2026-12-13",
+ "real_m": 1.56,
+ "tile_m": 2,
+ "size": 1024,
+ "maps": {
+  "albedo": "albedo.jpg",
+  "normal_dx": "normal.jpg",
+  "rough_ao_height": "rah.jpg"
+ },
+ "processed": "resized (Lanczos), non-square scans cropped to the top square, normals renormalised; tools/cc0_import.py"
+}
