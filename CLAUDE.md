@@ -34,6 +34,11 @@ Cloud feature branches (`claude/...`) are merged into `grip-and-events` by the c
 
 ## Rules
 
+- **Decisions go on question cards** (Chris, 13 Dec 2026): in this project, ask Chris for every outstanding decision or
+  approval with the question/decision card tool (AskUserQuestion), recommended option first, not in a "For you" list at
+  the end of the reply. This replaces the global "For you" rule here. Actions only he can do (drive a build, send a
+  screenshot) are still stated plainly in the reply.
+
 - Tune only in `config/` and `data/`. Never edit generated files (`.scn`, `.gdb`, `.aiw`, `.cam`,
   OBJ, textures) by hand; if a generated file is wrong, fix the generator.
 - Budgets per 180-degree view (`docs/performance.md`): 1.5 M triangles, 1,200 objects, 1 GB of
