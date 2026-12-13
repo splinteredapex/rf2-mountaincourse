@@ -189,6 +189,25 @@ def build(mat, e):
             nt.links.new(m2.outputs[0], k.inputs[1])
             col = k.outputs[0]
     nt.links.new(col, bsdf.inputs["Base Color"])
+    if spec.get("normals") and e.get("kind") in ("bump", "two_stage", "cutout") and slots.get("sBump") not in (None, "flat_nm.dds"):
+        # --normals: the legacy bump map (DirectX: green points down the image) through Blender's OpenGL normal map node
+        nm, _ = sampled("sBump", "UV_D")
+        if nm is not None:
+            nm.node.image.colorspace_settings.name = "Non-Color"
+            sep = nt.nodes.new("ShaderNodeSeparateColor")
+            nt.links.new(nm, sep.inputs[0])
+            inv = nt.nodes.new("ShaderNodeMath")
+            inv.operation = "SUBTRACT"
+            inv.inputs[0].default_value = 1.0
+            nt.links.new(sep.outputs[1], inv.inputs[1])
+            com = nt.nodes.new("ShaderNodeCombineColor")
+            nt.links.new(sep.outputs[0], com.inputs[0])
+            nt.links.new(inv.outputs[0], com.inputs[1])
+            nt.links.new(sep.outputs[2], com.inputs[2])
+            nmap = nt.nodes.new("ShaderNodeNormalMap")
+            nmap.uv_map = ""
+            nt.links.new(com.outputs[0], nmap.inputs["Color"])
+            nt.links.new(nmap.outputs[0], bsdf.inputs["Normal"])
     cut_ = e.get("kind") in ("cutout", "blend")
     for n in nt.nodes:                            # rF2 base maps carry alpha 0 where they are not cut out
         if n.type == "TEX_IMAGE" and (not cut_ or n.image.name.startswith("d_")):

@@ -230,6 +230,9 @@ def main():
                     help="draw the scenery from its legacy maps even where the build has an IBL JSON (the look before 13 Dec)")
     ap.add_argument("--grain-linear", action="store_true",
                     help="read grain maps as numbers, not sRGB colour (see render_offline_blender.py); default off = as v16r's renders")
+    ap.add_argument("--normals", action="store_true",
+                    help="apply the legacy materials' normal maps (sBump, DirectX convention) to the lighting: hedge, wall and "
+                         "bark relief as the game's bump shaders light it (13 Dec); default off = as earlier renders")
     a = ap.parse_args()
     build = Path(a.build)
     p, q = camera(build, a.station, a.ahead, a.side)
@@ -241,7 +244,7 @@ def main():
     spec = {"textures": str((build / "textures").resolve()), "materials": mats_spec,
             "cam": [0.0, 0.0, a.height], "look": [q[0] - p[0], q[1] - p[1], q[2] - p[2] + a.height * 0.6],
             "obj": str((tmp / "cut.obj").resolve()), "out": str(Path(a.out).resolve()),
-            "grain_linear": bool(a.grain_linear), "res": [int(x) for x in a.res.split("x")]}
+            "grain_linear": bool(a.grain_linear), "normals": bool(a.normals), "res": [int(x) for x in a.res.split("x")]}
     (tmp / "spec.json").write_text(json.dumps(spec))
     r = subprocess.run([str(BLENDER), "--background", "--factory-startup", "--python",
                         str(ROOT / "tools/render_offline_blender.py"), "--", str(tmp / "spec.json")])
