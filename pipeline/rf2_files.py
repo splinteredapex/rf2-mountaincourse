@@ -218,7 +218,7 @@ def wet_text(track):
 def scan(folder: Path):
     """Every object in the section's OBJ files: name, file, material, triangles after triangulation."""
     rows = []
-    for f in sorted(folder.glob("track*.obj")) + sorted(folder.glob("scenery*.obj")):
+    for f in sorted(folder.glob("track*.obj")) + sorted(folder.glob("scenery*.obj")) + sorted(folder.glob("lod1*.obj")):
         cur = None
         with f.open() as fh:
             for line in fh:
@@ -227,6 +227,11 @@ def scan(folder: Path):
                     q = line.split()
                     x, y, z = float(q[1]), float(q[2]), float(q[3])
                     b = cur["_box"]
+                    if "_merge" in cur:            # a terrain piece with drawn verges merged in: the verge part's box
+                        mg = cur["_merge"]
+                        mg["n"] += 1
+                        if mg["n"] > mg["tv"]:
+                            b = mg["box"]
                     b[0], b[1], b[2] = min(b[0], x), min(b[1], y), min(b[2], z)
                     b[3], b[4], b[5] = max(b[3], x), max(b[4], y), max(b[5], z)
                     if cur["_pts"] is not None:
@@ -238,14 +243,28 @@ def scan(folder: Path):
                     rows.append(cur)
                 elif c == "u" and cur is not None:
                     cur["material"] = line.split()[1]
+                elif c == "#" and cur is not None and line.startswith("# ground_merge"):   # build_track Obj._merge_ground
+                    kv = dict(t.split("=") for t in line.split()[2:])
+                    cur["_merge"] = {"tv": int(kv["terrain_verts"]), "tt": int(kv.get("terrain_tris", 0)), "n": 0,
+                                     "box": [1e12, 1e12, 1e12, -1e12, -1e12, -1e12]}
                 elif c == "f" and cur is not None:
                     cur["triangles"] += line.count(" ") - 2
-    for r in rows:                      # centre (east, north) and radius of each object, for draw distances
-        b = r.pop("_box")
+    def centre(b):
         if b[0] > b[3]:
             b = [0.0] * 6
-        r["east"], r["north"] = round((b[0] + b[3]) / 2, 1), round(-(b[2] + b[5]) / 2, 1)
-        r["radius_m"] = round(0.5 * ((b[3] - b[0]) ** 2 + (b[4] - b[1]) ** 2 + (b[5] - b[2]) ** 2) ** 0.5, 1)
+        return (round((b[0] + b[3]) / 2, 1), round(-(b[2] + b[5]) / 2, 1),
+                round(0.5 * ((b[3] - b[0]) ** 2 + (b[4] - b[1]) ** 2 + (b[5] - b[2]) ** 2) ** 0.5, 1))
+    for r in rows:                      # centre (east, north) and radius of each object, for draw distances
+        b = r.pop("_box")
+        mg = r.pop("_merge", None)
+        if mg is not None and mg["n"] > mg["tv"]:
+            # the budget keeps counting the merged verge part as verge (4 km), as before the merge
+            r["_verge"] = dict(zip(("east", "north", "radius_m"), centre(mg["box"])), triangles=r["triangles"] - mg["tt"])
+            if mg["tv"] == 0:           # verges only (a material the piece's terrain lacks)
+                b = mg["box"]
+            else:
+                b = [min(b[i], mg["box"][i]) for i in range(3)] + [max(b[i], mg["box"][i]) for i in range(3, 6)]
+        r["east"], r["north"], r["radius_m"] = centre(b)
     return rows
 
 
@@ -286,7 +305,17 @@ def shadow_flags(entry, kind=None):
     return f" {word}=(Static, {cast})" + (f" ShadowGroups=({int(g)})" if g else "")
 
 
-def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, budget: dict, every_m=250.0):
+def draw_limit(r, draw_m: dict, default_m: float, draw_m_material: dict | None = None) -> float:
+    """Draw distance of one object: performance.draw_m_material[kind][material] where set (item 2a-2: detail parts such
+    as bark, doors and windows go before the rest of their kind), else performance.draw_m[kind]."""
+    kd = r["name"].split("_")[0]
+    base = float(draw_m.get(kd, default_m))
+    by_mat = (draw_m_material or {}).get(kd) or {}
+    return float(by_mat.get(re.sub(r"#\d+$", "", r.get("material", "")), base))
+
+
+def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, budget: dict, every_m=250.0,
+                draw_m_material: dict | None = None):
     """What the game has to draw from each point of the lap with these draw distances, for a view
     180 degrees wide (three screens): triangles and objects (one draw call each, more with shadows)
     whose nearest part is in range and not behind the car. Worst point of each 5 km, by kind, at
@@ -307,12 +336,23 @@ def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, b
         if r["kind"] in ("gate", "light", "coll", "shadow"):   # never drawn (shadow hulls only cast)
             continue
         kd = r["name"].split("_")[0]
-        de, dn = r["east"] - pts[:, 1], r["north"] - pts[:, 2]
         ground = r["kind"] == "ground" or kd in ("VergeL", "VergeR", "Terrain")   # always drawn, collidable or not
-        lim = 13000.0 if ground else float(draw_m.get(kd, default_m))
+        lim = 13000.0 if ground else draw_limit(r, draw_m, default_m, draw_m_material)
         if ground and kd != "Terrain":
             lim = 4000.0                                  # beyond this the road and verges are hidden by the land
-        seen = (np.hypot(de, dn) - r["radius_m"] <= lim) & (de * te + dn * tn > -r["radius_m"])
+
+        def in_view(p_, lim_):
+            de, dn = p_["east"] - pts[:, 1], p_["north"] - pts[:, 2]
+            return (np.hypot(de, dn) - p_["radius_m"] <= lim_) & (de * te + dn * tn > -p_["radius_m"])
+        vg = r.get("_verge")
+        if vg:                  # merged ground piece: the verge part counted as verge (4 km), one object for both parts
+            t_seen = in_view(r, lim) if r["triangles"] > vg["triangles"] else np.zeros(len(pts), bool)
+            v_seen = in_view(vg, 4000.0)
+            tri[t_seen, kinds.index(kd)] += r["triangles"] - vg["triangles"]
+            tri[v_seen, kinds.index(kd)] += vg["triangles"]
+            obj[t_seen | v_seen, kinds.index(kd)] += 1
+            continue
+        seen = in_view(r, lim)
         tri[seen, kinds.index(kd)] += r["triangles"]
         obj[seen, kinds.index(kd)] += 1
     lines = ["from_km,to_km,worst_station_m,triangles,objects,average_triangles," + ",".join(kinds)]
@@ -436,7 +476,7 @@ def main(section="lap", config=None):
 
     with (out / "objects.csv").open("w", newline="") as f:
         wr = csv.DictWriter(f, fieldnames=["name", "file", "kind", "material", "triangles", "collide", "drivable", "near_edge_m",
-                                           "east", "north", "radius_m"])
+                                           "east", "north", "radius_m"], extrasaction="ignore")
         wr.writeheader()
         wr.writerows(rows)
 
@@ -473,6 +513,7 @@ def main(section="lap", config=None):
                 perf.setdefault(key, {}).update(val)
             print(f"performance step: {st_.get('name')}")
     draw_m = {**DRAW_M, **(perf.get("draw_m") or {})}
+    draw_m_material = perf.get("draw_m_material") or {}     # item 2a-2: per kind and material; delete the key to switch off
     detail = {**DETAIL, **(perf.get("detail") or {})}
     shadows = perf.get("shadows") or {}
     budget ={"triangles": 1500000, "objects": 1200, **(perf.get("budget") or {})}
@@ -500,14 +541,14 @@ def main(section="lap", config=None):
         elif r["kind"] in ("ground", "scenery_ground"):
             lines.append(f"Instance={n}\n{{\n  MeshFile={gmt} CollTarget={coll} HATTarget={hat}\n}}\n")
         else:
-            lod_ = float(draw_m.get(n.split("_")[0], lod)) + float(r["radius_m"])
+            lod_ = draw_limit(r, draw_m, lod, draw_m_material) + float(r["radius_m"])
             vis = VIS[detail.get(n.split("_")[0], "low")] if r["kind"] == "visual" else 0
             vis = f"  VisGroups=({vis})\n" if vis else ""       # collidable objects carry none, as the stock walls
             sh = shadow_flags(shadows.get(n.split("_")[0]), r["kind"])   # performance.shadows in config/track.yaml
             lines.append(f"Instance={n}\n{{\n{vis}  MeshFile={gmt} CollTarget={coll} HATTarget={hat}{sh} "
                          f"LODIn=(0.0) LODOut=({lod_:.1f})\n}}\n")
     (lay_dir / f"{layout}.scn").write_text("\n".join(lines), newline="\r\n")
-    for lv, (s_w, t_w, o_w, ok) in draw_budget(rows, out, draw_m, lod, detail, budget).items():
+    for lv, (s_w, t_w, o_w, ok) in draw_budget(rows, out, draw_m, lod, detail, budget, draw_m_material=draw_m_material).items():
         print(f"draw budget, {lv:6s} detail: worst point {s_w:6d} m, {t_w:9,} triangles, {o_w:5,} objects in a 180 degree view"
               + ("" if ok else "   OVER BUDGET"))
     xyz = np.array([[float(r_["x_east"]), float(r_["y_north"]), float(r_["z_up"])] for r_ in rows_c])

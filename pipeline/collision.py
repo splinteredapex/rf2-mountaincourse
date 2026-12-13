@@ -63,6 +63,8 @@ def read_objects(path: Path, kinds=SOLID):
                 cur = {"name": name, "material": "", "v": [], "f": [], "fm": [], "base": base} if name.split("_")[0] in kinds else None
             elif c == "us" and cur is not None:
                 cur["material"] = line.split()[1]
+            elif c == "# " and cur is not None and line.startswith("# ground_merge"):
+                cur["terrain_verts"] = int(line.split("terrain_verts=")[1].split()[0])   # build_track Obj._merge_ground
             elif c == "f " and cur is not None:
                 cur["f"].append([int(t.split("/")[0]) - 1 - cur["base"] for t in line.split()[1:]])
                 cur["fm"].append(cur["material"])
@@ -354,6 +356,10 @@ def ground_band(out, f, base, road, cl, c, mats):
     for path in sorted(out.glob("track_s[0-9]*.obj")):
         for o in read_objects(path, ("Terrain",)):
             v = np.asarray(o["v"], float)
+            if "terrain_verts" in o:          # a piece with the drawn verges merged in (corridor.ground_merge): terrain part only
+                nt = o["terrain_verts"]
+                v = v[:nt]
+                o["f"] = [f_ for f_ in o["f"] if max(f_) < nt]
             if not len(v) or not o["f"]:
                 continue
             d, i = road.query(v[:, :2])

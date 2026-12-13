@@ -152,6 +152,10 @@ corridor:                      # ground strip either side of the road, blended i
   # Ground shading: verges and terrain share normals across chunks and materials (pipeline/normals.py); two faces
   # that differ by more than this stay a hard edge (a kerb face, a wall-like cutting).
   smooth_crease_deg: 50
+  # Item 2a-1 (capability audit, 13 Dec): the drawn verge of each chunk that has a collision verge is written into its
+  # 1 km terrain piece (one object per piece and material, materials kept apart), full lap only. About 250 fewer objects
+  # in the worst view, same triangles (pipeline/build_track.py Obj._merge_ground). enabled: false = as v16u.
+  ground_merge: {enabled: true, verges_into_terrain: true, max_tris: 16000}
 
 drives:                        # fusing logged runs into a road profile (pipeline/fuse_drives.py)
   station_step_m: 2.0
