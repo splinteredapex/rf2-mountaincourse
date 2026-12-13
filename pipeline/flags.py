@@ -37,7 +37,49 @@ FLAG_M = (1.5, 0.75)                 # cloth length (hoist to fly) and depth, me
 CARD_M = (1.6, 0.8)                  # card the flag is drawn on (room for the wave to rise and fall)
 CELL = (512, 256)                    # pixels per flag per frame; four flags in a 2 x 2 atlas
 DEFAULTS = {"anim_frames": 12, "anim_fps": 12.0, "wave_count": 1.6, "wave_amp_m": 0.24, "ripple_amp_m": 0.05,
-            "droop_m": 0.09}
+            "droop_m": 0.09, "cloth": True, "cloth_segments": 6, "cloth_rows": 2, "cloth_amp_m": 0.10,
+            "cloth_waves": 1.3, "cloth_droop_m": 0.06}
+
+
+def cloth_quads(b0, along, up, nrm, uvr, c=None):
+    """The flying flag's mesh: a still cloth caught mid-wave, so it reads as cloth even where the game does not play
+    the frames (Chris, 13 Dec 0.19.2 lap: "flags are still rigid"; the drawn wave moves over it where it does).
+    A grid `cloth_segments` along (hoist at b0, fly along `along`) by `cloth_rows` down; each point pushed along
+    `nrm` by a sine of `cloth_waves` waves whose depth grows from nothing at the pole to `cloth_amp_m` at the fly,
+    the fly end dropping `cloth_droop_m` and pulled in a little where the cloth folds. Returns (corners, uv) quads,
+    one face each: draw both sides. cloth: false = the 3-panel S of v16p (12 triangles); on: segments x rows x 4.
+    ESTIMATED shape."""
+    c = {**DEFAULTS, **(c or config())}
+    w, hh = CARD_M
+    u0, v0, u1, v1 = uvr
+    b0, along, up, nrm = (np.asarray(v, float) for v in (b0, along, up, nrm))
+    if not c.get("cloth", True):
+        bend = [0.0, 0.07 * w, -0.05 * w, 0.06 * w]
+        out = []
+        for j in range(3):
+            a_, b_ = j / 3, (j + 1) / 3
+            pa, pb = b0 + along * w * a_ + nrm * bend[j], b0 + along * w * b_ + nrm * bend[j + 1]
+            out.append(([pa, pb, pb + up * hh, pa + up * hh],
+                        [(u0 + (u1 - u0) * a_, v0), (u0 + (u1 - u0) * b_, v0), (u0 + (u1 - u0) * b_, v1), (u0 + (u1 - u0) * a_, v1)]))
+        return out
+    ns, nr = int(c["cloth_segments"]), int(c["cloth_rows"])
+    amp, waves, droop = float(c["cloth_amp_m"]), float(c["cloth_waves"]), float(c["cloth_droop_m"])
+    P = np.zeros((nr + 1, ns + 1, 3))
+    UV = np.zeros((nr + 1, ns + 1, 2))
+    for i in range(nr + 1):
+        v = i / nr                                            # 0 at the foot of the card, 1 at its top
+        for j in range(ns + 1):
+            s = j / ns
+            z = amp * s ** 1.2 * math.sin(2 * math.pi * waves * s + 0.5 * v)
+            pull = 0.12 * abs(z)                              # a fold takes up length along the flag
+            P[i, j] = b0 + along * (w * s - pull) + up * (hh * v - droop * s ** 2) + nrm * z
+            UV[i, j] = (u0 + (u1 - u0) * s, v0 + (v1 - v0) * v)
+    out = []
+    for i in range(nr):
+        for j in range(ns):
+            idx = [(i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j)]
+            out.append(([P[k] for k in idx], [tuple(UV[k]) for k in idx]))
+    return out
 
 
 def cell_uv(name, pad=1.0):

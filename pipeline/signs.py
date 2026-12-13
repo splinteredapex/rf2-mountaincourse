@@ -288,7 +288,7 @@ class Signs:
                     ap = self.rows_ahead(approach, -40 * d_)
                     f = -d_ * np.array([self.sc.te[ap], self.sc.tn[ap]])
                     self.add(self.rows_ahead(at, -6 * d_), out_side, d_, [face], basis=basis, what="chevron",
-                             text=colour, prio=3, f=f, off=1.2, h0=0.9, ignore_gap=True)
+                             text=colour, prio=3, f=f, off=1.2, h0=None if self.by_kind else 0.9, ignore_gap=True)
                 self.stats["chevron_boards"] = self.stats.get("chevron_boards", 0) + 2
 
     def junctions(self):
@@ -546,7 +546,7 @@ class Signs:
                     continue                                 # a section build: that mile is outside it
                 face = self.text_face("mile_board", (str(mile),), xm, min_w=0.35, pad=xm * 1.2, **self.board_style())
                 self.add(i, 1, 1, [face], basis="estimated (whole miles from the timing line; look not seen)",
-                         what="mile_board", text=str(mile), prio=7, h0=0.9)
+                         what="mile_board", text=str(mile), prio=7, h0=None if self.by_kind else 0.9)
                 self.stats["mile_boards"] = self.stats.get("mile_boards", 0) + 1
         if c.get("osm_milestones", True):
             import street_furniture as sf
@@ -643,7 +643,8 @@ class Signs:
             if r["posts"] == "belisha":
                 self._belisha(lay, xy, z)
                 continue
-            h0 = r["h0"] if r["h0"] is not None else (c["footway_height_m"] if pav else c["mount_height_m"])
+            h0 = r["h0"] if r["h0"] is not None else (c["footway_height_m"] if pav else self.mount_height(r))
+            r["h0_used"] = h0
             mesh = lay.mesh(KIND, MATERIAL, xy[0], xy[1])
             c_ = xy + f * (c["post_size_m"] / 2 + 0.01)
             right = np.array([-f[1], f[0]])
@@ -676,6 +677,21 @@ class Signs:
         self.stats["signs_drawn"] = tris0
         self.stats["sign_faces"] = len(F.items)
         self.stats["sign_atlas_px"] = f"{F.img.shape[1]}x{F.img.shape[0]}"
+
+    @property
+    def by_kind(self):
+        return bool((self.c.get("mount_by_kind") or {}).get("enabled", False))
+
+    def mount_height(self, r):
+        """Lower edge of the lowest plate above the verge, by the kind of its lowest face (config signs.yaml
+        `mount_by_kind`, TSRGD / Traffic Signs Manual ch. 4 practice; Chris 13 Dec: posts looked low). Off: the one
+        `mount_height_m` for every sign, as 0.19.2."""
+        mk = self.c.get("mount_by_kind") or {}
+        if not mk.get("enabled", False):
+            return float(self.c["mount_height_m"])
+        kind = self.faces.items[r["front"][0]]["kind"] if r["front"] else ""
+        by = mk.get("verge_m") or {}
+        return float(by.get(kind, by.get("default", self.c["mount_height_m"])))
 
     def off_road(self, xy, right, wide, out, r):
         """Keep a sign clear of the carriageway (review-v16r 6: seven signs and a beacon drawn in the road).
@@ -804,7 +820,7 @@ class Signs:
         F = self.faces
         with (self.out / "signs.csv").open("w", newline="") as f:
             wr = csv.writer(f)
-            wr.writerow(["station_m", "map_station_m", "side", "facing", "sign", "tsrgd_diagram", "faces", "size_m", "text", "basis", "moved_off_road_m"])
+            wr.writerow(["station_m", "map_station_m", "side", "facing", "sign", "tsrgd_diagram", "faces", "size_m", "text", "basis", "moved_off_road_m", "lower_edge_m"])
             for r in self.recs:
                 kinds = [F.items[k]["kind"] for k in r["front"]]
                 sizes = ["x".join(f"{v:.2f}" for v in F.size_m(k)) for k in r["front"]]
@@ -812,7 +828,8 @@ class Signs:
                 wr.writerow([f"{self.sc.st[r['i']]:.0f}", f"{self.s_map[r['i']]:.0f}", "L" if r["side"] > 0 else "R",
                              {1: "with course", -1: "against course", 0: "side road"}[r["d"]], r["what"], diag,
                              "+".join(kinds) + (" | rear " + "+".join(F.items[k]["kind"] for k in r["rear"]) if r["rear"] else ""),
-                             " ".join(sizes), r["text"], r["basis"], f"{r.get('moved', 0.0):.2f}" if r.get("moved", 0) > 0.02 else ""])
+                             " ".join(sizes), r["text"], r["basis"], f"{r.get('moved', 0.0):.2f}" if r.get("moved", 0) > 0.02 else "",
+                             f"{r['h0_used']:.2f}" if r.get("h0_used") is not None else ""])
             for what, i, side, d_, basis, text, _ in self.log_extra:
                 wr.writerow([f"{self.sc.st[i]:.0f}", f"{self.s_map[i]:.0f}", "L" if side > 0 else "R", "", what, "", "", "", text, basis])
         juncs = getattr(self, "junction_list", [])

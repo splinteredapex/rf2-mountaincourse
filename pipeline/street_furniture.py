@@ -973,14 +973,20 @@ def air_fence(lay, d, z, P, h, w, mat, kind="RaceDay", module_m=2.7, board=False
     return total
 
 
-def sheeted_barrier(lay, d, z, P, h, depth, mat, kind="RaceDay", panel_m=3.0, posts=True, board=False):
+def sheeted_barrier(lay, d, z, P, h, depth, mat, kind="RaceDay", panel_m=3.0, posts=True, board=False, offset_of=None,
+                    supports="behind"):
     """Plastic sheeting or a plain banner on a fence (film 2023: bright blue tarpaulin on the fence at Glen Helen,
     f_0308; dark blue banner on the rail fence at Braddan, f_0077; film 2025: one-colour boards at the slow
     corners). Drawn as a body `depth` thick (never a single sheet: Chris, v16q, "thin pieces without an end or
     any depth"): both faces, a top, closed ends, the sheet sagging between the posts (the top dips 5 cm at
     mid-panel and the faces belly out 3 cm), and a steel post standing 12 cm proud of the top at every panel
     joint and at both ends. About 9 triangles a metre. Sizes ESTIMATED from the frames. `board`: a printed
-    hoarding (ad_NN): u = metres along, each face reading from its own side, v = 0 at the foot to 1 at the top."""
+    hoarding (ad_NN): u = metres along, each face reading from its own side, v = 0 at the foot to 1 at the top.
+    Supports (thin boards): a post at each joint and a raking foot, on the side AWAY from the road (Chris, 13 Dec 0.19.2
+    lap: "metal angular frames ... holding up advertising boards, but the metal is track side"; up to 0.19.2 they stood
+    on the -side face, which is the road side for every run drawn along the course on the left). offset_of: the
+    course's station_offset(e, n) -> (row, signed offset, along), used to find the road; supports: "behind" (default),
+    "none" (no posts or feet), "road_side" (as 0.19.2)."""
     total = float(np.linalg.norm(np.diff(np.asarray(d, float), axis=0), axis=1).sum())
     if total < 0.8:
         return 0.0
@@ -1006,12 +1012,18 @@ def sheeted_barrier(lay, d, z, P, h, depth, mat, kind="RaceDay", panel_m=3.0, po
     for j, sg in ((0, -1.0), (len(p) - 1, 1.0)):
         m.face([P(*Lf[j], zz[j] - 0.1), P(*Rf[j], zz[j] - 0.1), P(*Rf[j], top[j]), P(*Lf[j], top[j])], np.array([*t[j], 0.0]) * sg,
                [(0.0, 0.0)] * 4 if board else None)
-    if posts:
+    if posts and supports != "none":
+        # back[j] = +1 where +side points away from the road, -1 where it points at it (road_side: always -1, as 0.19.2)
+        back = -np.ones(len(p))
+        if supports != "road_side" and offset_of is not None:
+            _, o0, _ = offset_of(p[:, 0], p[:, 1])
+            _, o1, _ = offset_of(p[:, 0] + side[:, 0] * 0.3, p[:, 1] + side[:, 1] * 0.3)
+            back = np.where(np.abs(o1) > np.abs(o0), 1.0, -1.0)
         for j in range(0, len(p), 2):
-            q = p[j] - side[j] * (depth / 2 + 0.03) if depth < 0.3 else p[j]
+            q = p[j] + back[j] * side[j] * (depth / 2 + 0.03) if depth < 0.3 else p[j]
             _octo(lay, "steel_grey", q[0], q[1], zz[j] - 0.1, zz[j] + h + 0.12, 0.03, P=P, kind=kind, sides=4)
             if depth < 0.3:                               # a foot towards the back, as a banner frame stands
-                b = q - side[j] * 0.45
+                b = q + back[j] * side[j] * 0.45
                 _tube(lay, kind, "steel_grey", [q[0], q[1], zz[j] + h * 0.7], [b[0], b[1], zz[j] + 0.02], 0.02, P, sides=3)
     return float(s[-1])
 

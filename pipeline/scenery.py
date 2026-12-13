@@ -3523,7 +3523,9 @@ class Scenery:
             zg = surface(d[:, 0], d[:, 1]) + base
             if mat.startswith(("board_", "ad_")) or mat == "banner" or (mat.startswith("air_fence") and w <= 0.6):
                 # one-colour boards at the slow corners, printed hoardings, and the sheeted blocks that stand in for bales
-                sf.sheeted_barrier(lay, d, zg, P, h, max(w, 0.12), mat, kind or "RaceDay", board=mat.startswith("ad_"))
+                sf.sheeted_barrier(lay, d, zg, P, h, max(w, 0.12), mat, kind or "RaceDay", board=mat.startswith("ad_"),
+                                   offset_of=getattr(surface, "station_offset", None),
+                                   supports=str(self.c.get("board_supports", "behind")))
                 self.stats["sheeted_barrier_m"] = self.stats.get("sheeted_barrier_m", 0) + int(np.linalg.norm(np.diff(d, axis=0), axis=1).sum())
                 return
             if mat == "barrier_red_white" and w >= 0.3:

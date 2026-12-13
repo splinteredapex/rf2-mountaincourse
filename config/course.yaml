@@ -398,6 +398,10 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # (pipeline/normals.py: banks, cut slopes, hedges, trunks, dome crowns; leaf and shrub cards lit as a volume; the
   # ground via corridor.smooth_crease_deg). false = no normals written, every scenery face faceted as before.
   smooth_normals: true
+  # Board and banner supports (street_furniture.sheeted_barrier; Chris, 13 Dec 0.19.2 lap: "metal angular frames ... the
+  # metal is track side; these should be removed"): behind = post and raking foot on the far side of the board from the
+  # road; none = no posts or feet; road_side = as 0.19.2 (on the road side wherever a run was drawn along the course on the left).
+  board_supports: behind
   card_round: 0.45             # leaf and shrub cards: how far each face's normal turns toward "out of the clump and up" (0 = flat boards)
   # The open Mountain (look pass, 12 Dec; docs/scenery.md "The Mountain as open moor"). moor_look: false = as before.
   moor_look: true

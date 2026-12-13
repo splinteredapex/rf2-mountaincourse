@@ -77,6 +77,9 @@ END_CELL = {"saloon": "car_end", "hatch": "car_end", "estate": "car_end", "suv":
             "camper": "camper_end", "motorhome": "camper_end"}
 
 
+HIDDEN = ("hidden",)        # Crowd.where: behind an edge too tall to see over, on ground that does not rise (nobody drawn)
+
+
 def rect_uv(name, pad=1.0):
     """(u0, v0, u1, v1) of a cell, OBJ v up, inset by pad pixels."""
     x, y, w, h = CELLS[name]
@@ -676,6 +679,39 @@ def card(mesh, P, base, right, w, h, cell, tint=None, up=None, lift=0.0):
     return 4
 
 
+def body_card(mesh, P, base, right, face, w, h, cell, vol):
+    """A person card with some body to it (Chris, 13 Dec 0.19.2 lap: "the crowd looks 2D"): folded down its middle
+    so the centre line stands `bend_m` (of a 1 m card) nearer the road than the edges, a shallow V that turns with
+    the view instead of a flat board; shading normals rounded across it like a torso (edges turned `round_deg`
+    sideways, all tilted up a little), and a vertex colour from `foot_shade` at the feet (the ground's occlusion)
+    to full at the head. Double-sided. 8 triangles (the flat card: 4). ESTIMATED values."""
+    r = np.array([right[0], right[1], 0.0])
+    fc = np.array([face[0], face[1], 0.0])
+    up = np.array([0.0, 0.0, 1.0])
+    b = np.asarray(base, float)
+    bend = float(vol.get("bend_m", 0.10)) * w
+    rd = math.radians(float(vol.get("round_deg", 50.0)))
+    tilt = float(vol.get("tilt_up", 0.25))
+    fs = float(vol.get("foot_shade", 0.72))
+    u0, v0, u1, v1 = rect_uv(cell)
+    um = (u0 + u1) / 2
+    cols = [(-1.0, u0), (0.0, um), (1.0, u1)]
+    pts_b = [b + r * w / 2 * k + fc * (bend if k == 0 else 0.0) for k, _ in cols]
+    nrm = [fc * math.cos(rd * k) + r * math.sin(rd * k) + up * tilt for k, _ in cols]
+    nrm = [n / np.linalg.norm(n) for n in nrm]
+    lo, hi = (fs, fs, fs), (1.0, 1.0, 1.0)
+    for a_, c_ in ((0, 1), (1, 2)):
+        pts = [P(*pts_b[a_]), P(*pts_b[c_]), P(*(pts_b[c_] + up * h)), P(*(pts_b[a_] + up * h))]
+        uv = [(cols[a_][1], v0), (cols[c_][1], v0), (cols[c_][1], v1), (cols[a_][1], v1)]
+        vn = [nrm[a_], nrm[c_], nrm[c_], nrm[a_]]
+        n0 = np.cross(pts_b[c_] - pts_b[a_], up)
+        n0 = n0 if np.dot(n0, fc) > 0 else -n0
+        tint = [lo, lo, hi, hi]
+        mesh.face(pts, n0, uv, tint, vn=vn)
+        mesh.face(pts, -n0, uv, tint, vn=[-v for v in vn])
+    return 8
+
+
 def flat(mesh, P, corners, cell, tint=None):
     """Horizontal quad (roof), double-sided."""
     pts = [P(*c) for c in corners]
@@ -799,6 +835,7 @@ class Life:
         self.dbg = {}
         self.taken = np.zeros((dr.n, 2), bool)        # stations already given a spot crowd
         self.placed = []                    # (x, y, tag) of every person, for the behind-the-edge check
+        self.feet = []                      # (x, y, feet z, ground z, support, tag): the float check
         e = self.c.get("edges") or {}
         self.behind = bool(e.get("behind_edges", True)) and os.environ.get("CROWD_BEHIND_EDGES", "1") != "0"
         self.tag = "crowd"
@@ -853,7 +890,14 @@ class Life:
     def free(self, x, y, r):
         return self.d.clear_of_buildings(x, y, r)
 
-    def person(self, x, y, z, f, t, cells, scale=(0.88, 1.0), front_row=False):
+    def lift_support(self, lift):
+        """What holds up someone lifted by `lift` (Crowd.where): nothing ('ground') when not lifted; a drawn spectator
+        bank in lift_mode ground (the only lift left there); the assumed higher field in the old lift mode."""
+        if lift <= 0.0:
+            return "ground"
+        return "bank" if str((self.c.get("edges") or {}).get("lift_mode", "lift")) == "ground" else "assumed_field"
+
+    def person(self, x, y, z, f, t, cells, scale=(0.88, 1.0), front_row=False, support="ground"):
         """One person card facing the road, turned towards oncoming cars so it never shows edge-on. Front-row
         and pavement people (Chris 11 Dec: front rows first) get a second card at right angles with their side
         view, so they keep a body as the car passes them."""
@@ -869,7 +913,12 @@ class Life:
         k = int(rr.choice(cells))
         s = rr.uniform(*scale)
         m = self.mesh("Crowds", x, y)
-        card(m, self.d.P, (x, y, z - 0.03), right, 1.0 * s, 2.0 * s, f"p{k}")
+        vol = (self.c.get("people") or {}).get("volume") or {}
+        if vol.get("enabled", False):
+            body_card(m, self.d.P, (x, y, z - 0.03), right, face, 1.0 * s, 2.0 * s, f"p{k}", vol)
+            self.dbg["volume_cards"] = self.dbg.get("volume_cards", 0) + 1
+        else:
+            card(m, self.d.P, (x, y, z - 0.03), right, 1.0 * s, 2.0 * s, f"p{k}")
         if front_row and k not in BACKS and (self.c.get("people") or {}).get("side_card", False):
             # side view, the figure's front towards `face` (the render shows it facing image-left); cropped to the
             # middle 60 % of the cell so the cross with the front card is small (review-v16m: crossed boards)
@@ -886,9 +935,12 @@ class Life:
             self.dbg["side_cards"] = self.dbg.get("side_cards", 0) + 1
         self.people += 1
         self.placed.append((x, y, self.tag))
+        # the float check (every build): feet against the ground drawn under them
+        gz = float(self.d.surface(np.array([x]), np.array([y]))[0])
+        self.feet.append((x, y, float(z) - 0.03, gz, support, self.tag))
 
     # .............................................................. behind the real edge
-    def where(self, j, col, setback, depth=0.0, need=None, open_ok=False):
+    def where(self, j, col, setback, depth=0.0, need=None, open_ok=False, allow_hidden=False):
         """Where someone at station j stands (Chris, v16q: "always behind barriers, walls, verges"): behind the
         nearest wall, hedge, bank, fence or barrier the build has drawn there (Dressing.behind_edge), `setback`
         behind its far face plus `depth` for the rows, held inside the room before the next edge. Returns
@@ -896,7 +948,14 @@ class Life:
         `see_over_m` people stand on the higher ground of the field or garden behind it (ESTIMATED: Manx
         fields mostly lie above the road; without it the published spots behind hedges would show nobody);
         on a spectator bank they stand on its top. With no edge at all: None, or with open_ok the open ground
-        `open_back_m` away (the moor, a field with no boundary)."""
+        `open_back_m` away (the moor, a field with no boundary).
+
+        lift_mode "ground" (Chris, 13 Dec 0.19.2 lap: "floating crowd at Kirk Michael"; config edges.lift_mode): nobody is
+        lifted above the ground the build draws. Behind an edge they could not see over (the edge's height above the
+        ground they stand on, which counts the real rise of the field behind) they would be hidden: HIDDEN is returned
+        (crowd_line and the groups skip them), or with allow_hidden (marshals at their post) they stand there anyway.
+        On a spectator bank they stand on its top at the bank's own height (not a hedge's or wall's merged with it).
+        lift_mode "lift" = as 0.19.2 (the higher field was assumed, not drawn: up to max_lift_m of air under them)."""
         d = self.d
         e = self.c.get("edges") or {}
         if not self.behind:                                   # the v16q rule, kept to measure against
@@ -907,12 +966,23 @@ class Life:
                 return None
             lo, hi = e.get("open_back_m", [5.0, 9.0])
             return float(self.rng.uniform(lo, hi)) + depth, 0.0
-        far, room, tall, bank = got
+        far, room, tall, bank, bank_h = (tuple(got) + (None,))[:5]
+        ground = str(e.get("lift_mode", "lift")) == "ground"
         if bank is not None:                                  # enclosure bank: on the top, a metre either way
-            return bank + float(self.rng.uniform(-0.9, 0.9)), max(tall - 0.1, 0.0)
+            top = (bank_h if (ground and bank_h is not None) else tall) - 0.1
+            return bank + float(self.rng.uniform(-0.9, 0.9)), max(top, 0.0)
         beyond = far + setback + min(depth, max(room - setback - 0.4, 0.0))
         beyond = max(beyond, min(float(e.get("min_from_road_m", 1.5)), far + max(room - 0.4, setback)))
         see = float(e.get("see_over_m", 1.25))
+        if ground:
+            if tall > see:
+                # the edge's top above the ground they would stand on (the field's own rise, as drawn, counts)
+                z_edge = self.pos(j, col, far)[2]
+                z_here = self.pos(j, col, beyond)[2]
+                if tall - (z_here - z_edge) > see:
+                    self.dbg["hidden_behind_edge"] = self.dbg.get("hidden_behind_edge", 0) + 1
+                    return (beyond, 0.0) if allow_hidden else HIDDEN
+            return beyond, 0.0
         lift = float(np.clip(tall - float(e.get("show_above_m", 1.15)), 0.0, e.get("max_lift_m", 1.3))) if tall > see else 0.0
         return beyond, lift
 
@@ -1041,7 +1111,10 @@ class Life:
                 if self.behind:
                     # behind the edge drawn at this station, the deeper rows first; nobody where there is none
                     tries = [self.where(j, col, setback, k * row_m + self.rng.uniform(0.0, 0.35)) for k in range(r, -1, -1)]
-                    tries = [v for v in tries if v is not None]
+                    hidden = any(v is HIDDEN for v in tries)
+                    tries = [v for v in tries if v is not None and v is not HIDDEN]
+                    if not tries and hidden:              # an edge is drawn, too tall to see over: nobody (not the bare rule)
+                        continue
                     if not tries and bare_m is not None:
                         lo_ = max(float(bare_m), float((c.get("film") or {}).get("bare_min_m", 4.0)))
                         tries = [(lo_ + k * row_m + self.rng.uniform(0.0, 0.35), 0.0) for k in range(r, -1, -1)]
@@ -1055,7 +1128,8 @@ class Life:
                 for q_, (beyond, lift) in enumerate(tries):
                     x, y, z, t, f = self.pos(j, col, beyond, along)
                     if self.free(x, y, 0.4):
-                        self.person(x, y, z + lift, f, t, mix, front_row=(q_ >= r))   # row 0, or the pavement
+                        self.person(x, y, z + lift, f, t, mix, front_row=(q_ >= r),
+                                    support=self.lift_support(lift))   # row 0, or the pavement
                         break
                 else:
                     self.dbg["no_room"] = self.dbg.get("no_room", 0) + 1
@@ -1186,7 +1260,7 @@ class Life:
                     px, py = x + t[0] * al - side * sc.le[j] * 0.1, y + t[1] * al - side * sc.ln[j] * 0.1
                     # standing on the tier (review-v16m: chair figures sunk 0.35 m showed their chairs through the
                     # boards); seats on a scaffold stand are benches, and people stand for the bikes
-                    self.person(px, py, z0 + (k + 1) * tier_h, f, t, STANDING, scale=(0.95, 1.03))
+                    self.person(px, py, z0 + (k + 1) * tier_h, f, t, STANDING, scale=(0.95, 1.03), support="stand")
         self.tag = "crowd"
         return self.people - n0
 
@@ -1343,15 +1417,9 @@ class Life:
             up = np.array([0.0, 0.0, 1.0])
             u0, v0, u1, v1 = flags_mod.cell_uv(nm)
             nrm = np.cross(r3, up)
-            # three panels bent in a shallow S across the fly (review-v16m plan 8: a flat card reads as a board from
-            # the side); the drawn wave moves over it. 12 triangles. ESTIMATED shape.
-            bend = [0.0, 0.07 * w, -0.05 * w, 0.06 * w] if (flags_mod.CARD_M and w > 0.5) else [0.0, 0.0, 0.0, 0.0]
-            for k_ in range(3):
-                a_, b_ = k_ / 3, (k_ + 1) / 3
-                pa, pb = b0 + r3 * w * a_ + nrm * bend[k_], b0 + r3 * w * b_ + nrm * bend[k_ + 1]
-                pts = [self.d.P(*pa), self.d.P(*pb), self.d.P(*(pb + up * hh)), self.d.P(*(pa + up * hh))]
-                ua, ub = u0 + (u1 - u0) * a_, u0 + (u1 - u0) * b_
-                uv = [(ua, v0), (ub, v0), (ub, v1), (ua, v1)]
+            # the cloth caught mid-wave (flags.cloth_quads; v16p: 3 panels in a shallow S); the drawn wave moves over it
+            for pts_, uv in flags_mod.cloth_quads(b0, r3, up, nrm, (u0, v0, u1, v1), self.c.get("flags")):
+                pts = [self.d.P(*q) for q in pts_]
                 fm.face(pts, nrm, uv, None)
                 fm.face(pts, -nrm, uv, None)
             return
@@ -1448,12 +1516,12 @@ class Life:
                         # behind the edge; where it is too tall to see over, nobody (a group behind a 2 m hedge is
                         # not seen, and is not lifted as the published spots are); on open ground well back
                         w_ = self.where(kk, col, rr.uniform(0.6, 1.2), rr.uniform(0.0, 1.6), open_ok=open_ok)
-                        if w_ is None or w_[1] > float(e_.get("background_max_lift_m", 0.35)):
+                        if w_ is None or w_ is HIDDEN or w_[1] > float(e_.get("background_max_lift_m", 0.35)):
                             self.dbg["background_skipped"] = self.dbg.get("background_skipped", 0) + 1
                             continue
                     x, y, z, t, f = self.pos(kk, col, w_[0], rr.uniform(-1, 1))
                     if self.free(x, y, 0.4):
-                        self.person(x, y, z + w_[1], f, t, mix)
+                        self.person(x, y, z + w_[1], f, t, mix, support=self.lift_support(w_[1]))
                 if n >= b.get("chairs_from", 4) and rr.random() < 0.3:
                     x, y, z, t, f = self.pos(k, col, self.base(k, col) + 5.0)
                     if self.free(x, y, 3.0):
@@ -1487,7 +1555,7 @@ class Life:
                 for col in ((0, 1) if r["side"] == "B" else (0,) if r["side"] == "L" else (1,)):
                     if sc.pit_rows[j]:
                         continue
-                    w_ = self.where(j, col, 0.7)
+                    w_ = self.where(j, col, 0.7, allow_hidden=True)
                     if w_ is None:
                         # nothing drawn at their station. The films put these marshals in a gateway, a junction mouth,
                         # at a bus shelter (review-v16r: 11 stood on bare ground 4 m out): they stand in the opening,
@@ -1514,7 +1582,8 @@ class Life:
                             x, y, z, t, f = self.pos(j, col, w_[0] + back_, (k - (n_ - 1) / 2) * 0.9)
                             # the mouth of a side road is closed with the course: marshals stand on it (Quarterbridge)
                             if d.btree is None or not len(d.btree.query(shapely.Point(x, y).buffer(0.5), predicate="intersects")):
-                                self.person(x, y, z + min(w_[1], 0.4), f, t, MARSHALS, front_row=True)
+                                self.person(x, y, z + min(w_[1], 0.4), f, t, MARSHALS, front_row=True,
+                                            support=self.lift_support(w_[1]))
                                 break
                     nf += self.people - k0
                     self.groups.append(("film_marshals", round(float(sc.st[j]), 1), "LR"[col], self.people - k0, r["src"], r["notes"][:80]))
@@ -1527,10 +1596,11 @@ class Life:
                     continue
                 if self.film_on and d.f_cov[j, col]:        # the rule only where no film covers
                     continue
-                w_ = self.where(j, col, 0.7, open_ok=True)     # behind the edge; on open ground, well off the road
+                w_ = self.where(j, col, 0.7, open_ok=True, allow_hidden=True)     # behind the edge; on open ground, well off the road
                 x, y, z, t, f = self.pos(j, col, w_[0])
                 if self.free(x, y, 0.6):
-                    self.person(x, y, z + min(w_[1], 0.4), f, t, MARSHALS, front_row=True)
+                    self.person(x, y, z + min(w_[1], 0.4), f, t, MARSHALS, front_row=True,
+                                support=self.lift_support(w_[1]))
         self.tag = "crowd"
         self.groups.append(("marshals", 0.0, "B", self.people - n0, "rule", "at posts and every ~320 m"))
 
@@ -1708,6 +1778,29 @@ class Life:
                     n += 1
         self.groups.append(("sheep", 0.0, "B", n, "rule", "open Mountain, both sides"))
 
+    def float_check(self, out: Path, tol=0.3):
+        """The float measure (every build; Chris, 13 Dec 0.19.2 lap: "floating crowd at Kirk Michael"): everyone whose
+        feet stand more than `tol` above the ground the build draws under them (Dressing.surface: terrain, verges and
+        the course). Those on something drawn (a scaffold stand's tiers, the top of a spectator bank) are counted by
+        support; any other is `unsupported` and listed in crowd_float_check.csv with its station, side and height."""
+        sc = self.sc
+        rows, by = [], {}
+        if self.feet:
+            xy = np.array([(x, y) for x, y, *_ in self.feet])
+            i, o, _ = self.d.surface.station_offset(xy[:, 0], xy[:, 1])
+            for k, (x, y, fz, gz, sup, tag) in enumerate(self.feet):
+                up = fz - gz
+                if up > tol:
+                    by[sup] = by.get(sup, 0) + 1
+                    rows.append((round(float(sc.st[i[k]]), 1), "L" if o[k] > 0 else "R", tag, sup, round(up, 2),
+                                 round(float(abs(o[k]) - sc.half[i[k]]), 2)))
+        with (out / "crowd_float_check.csv").open("w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["station_m", "side", "who", "held_up_by", "feet_above_ground_m", "beyond_road_edge_m"])
+            w.writerows(sorted(rows))
+        uns = sum(v for k_, v in by.items() if k_ not in ("stand", "bank"))
+        return {"people": len(self.feet), "over_m": tol, "by_support": by, "unsupported": uns}
+
     # .............................................................. run
     def build(self, out: Path, race_day: bool):
         if not self.c.get("enabled", True):
@@ -1735,9 +1828,13 @@ class Life:
             w = csv.writer(f)
             w.writerow(["station_m", "side", "who", "beyond_road_edge_m", "what"])
             w.writerows(getattr(self, "check_rows", []))
+        flt = self.float_check(out)
+        print("crowd float check (people with feet over 0.3 m above the ground drawn under them, by what holds them up): " +
+              (", ".join(f"{k_} {v}" for k_, v in sorted(flt["by_support"].items())) or "none") +
+              f"; unsupported {flt['unsupported']}")
         print("crowd behind the edge (people / in front of the edge / no edge and under 4 m from the road): " +
               "; ".join(f"{t_} {v['people']} / {v['in_front_of_edge']} / {v['no_edge_within_4m_of_road']} ({v['share_pct']} %)"
                         for t_, v in chk.items()))
         return {"people": self.people, "spots": len(self.spot_rows), "no_room": self.dbg.get("no_room", 0),
-                "edge_check": chk, "closed_skipped": dict(self.shut_n), **{k_: v for k_, v in self.dbg.items() if k_ != "no_room"},
+                "edge_check": chk, "float_check": flt, "closed_skipped": dict(self.shut_n), **{k_: v for k_, v in self.dbg.items() if k_ != "no_room"},
                 **{g: sum(r[3] for r in self.groups if r[0] == g) for g in ("house_car", "sheep", "car_park", "campsite")}}
