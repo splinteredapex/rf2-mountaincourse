@@ -7,7 +7,7 @@ draw range that is not behind the car.
 | --- | --- | --- |
 | Triangles | 1,500,000 | Objects whose nearest part is in draw range and not behind the car |
 | Objects (one draw call each, more with shadows) | 1,200 | The same |
-| Texture memory | 1 GB (was 256 MB) | All textures of the lap; they are shared, so this does not change round the lap |
+| Texture memory | 3 GB (Chris, 13 Dec 2026; was 1 GB, before that 256 MB) | All textures of the lap; they are shared, so this does not change round the lap |
 
 **The TT rig (Sim Centre owner via Chris, 11 Dec 2026):** RTX 3080 10 GB (Chris, 11 Dec: assume 10 GB), Ryzen 7 5800X3D, three
 1080p projectors at 120 Hz, 5760 x 1080 in all. **Target: 120 fps on the rig** (8.3 ms a frame). Against the test PC
@@ -20,7 +20,7 @@ draw range that is not behind the car.
 - Projectors: lower contrast and different gamma from monitors, so the final look of the road and light is checked on
   the rig itself.
 
-**Texture budget 1 GB (Chris, 11 Dec 2026: "we know we're targeting a 3080")**, stays: Chris (11 Dec) says plan for the 10 GB 3080.
+**Texture budget 3 GB (Chris, 13 Dec 2026; was 1 GB from 11 Dec, set by load time, which is no longer critical)**: Chris (11 Dec) says plan for the 10 GB 3080.
 Estimated split of 10 GB at 7680 x 1440: render targets, HDR and shadow maps about 1.5 GB,
 32 cars with liveries 2-3 GB, driver and UI about 1 GB, so the track could take more; 1 GB is set by load time, not
 memory: every texture is read and uploaded at load, so keep the load prompt. Spend it where the

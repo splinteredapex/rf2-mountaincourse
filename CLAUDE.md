@@ -9,29 +9,24 @@ The Sim Centre runs triple-screen rFactor 2 rigs, so frame rate is pass/fail, as
 not critical (Chris, 13 Dec 2026: the owner loads the track on the rig before customers arrive; even 5 minutes is
 acceptable): measure it, but never trade looks or frame rate for it. Chris (SplinteredApex) owns the project and drives every build.
 
-## Two sessions, one branch
+## One session, one branch (Chris, 13 Dec 2026)
 
-| Side | Where | Does |
-| --- | --- | --- |
-| **Cloud build** | Claude Code in the cloud, Linux | Data, generators (`pipeline/`), the build: `build/lap` zipped as `full-lap-vX.Y.Z.zip` |
-| **Windows test** | Chris's gaming PC, Claude Code in VS Code | Blender GMT export, ModDev install and tests, `.rfcmp`; records each run in `docs/windows-findings.md` |
+Claude Code in VS Code on Chris's gaming PC does everything: data, generators (`pipeline/`), the build (`build/lap`),
+the Blender GMT export, the ModDev install and the tests. (The cloud build session was retired on 8 Dec 2026.)
+Work on **`grip-and-events`**: push when done; never merge a pull request. Sub-agents work in their own worktree
+branches, which this session merges into `grip-and-events`.
 
-Both work on **`grip-and-events`**: pull before starting, push when done. Never merge a pull request.
-Cloud feature branches (`claude/...`) are merged into `grip-and-events` by the cloud side.
+## Keeping track
 
-## Handing work over
-
-- `docs/handoff.md` is the to-do list between the two sides. At the start of a session, read it
-  and do the items for your side. At the end, tick what is done, add what the other side needs,
-  set "Last updated", and push. Keep it short: details go in the findings or the docs it links to.
-- `docs/windows-findings.md` holds one section per Windows run ("Run NN"); its last section,
-  "For the Python pipeline", is the standing list for the cloud.
-- **Builds:** the cloud publishes each zip as a GitHub release asset, so the Windows side can fetch
-  it without Chris:
+- `docs/handoff.md` is the to-do list: at the start of a session read it; at the end tick what is done, add what
+  is next, set "Last updated", and push. Keep it short: details go in the findings or the docs it links to.
+- `docs/windows-findings.md` holds one section per run in the game; its last section, "For the Python pipeline",
+  is the standing list of generator work.
+- **Releases only for milestones** (Chris, 13 Dec 2026): publish a build as a GitHub release only when Chris names it
+  (e.g. one going to the Sim Centre):
   `gh release create build-vX.Y.Z full-lap-vX.Y.Z.zip --target grip-and-events --title "full-lap vX.Y.Z" --notes-file <changes>`.
-  Releases are public on a public repo; the zip must hold nothing private (no partner logos or
-  boards, no rider recordings). If `gh` is not available, say so in the handoff, and Chris
-  downloads the zip to `C:\Users\cp-s\Downloads`.
+  Releases are public on a public repo; check first that the zip holds nothing private (no partner logos or boards
+  beyond those approved, no rider recordings or car runs). Every build is backed up in `out/backup/build_lap_vX.Y.Z`.
 
 ## Versions (Chris, 13 Dec 2026)
 
@@ -53,8 +48,9 @@ stay as they are.
 
 - Tune only in `config/` and `data/`. Never edit generated files (`.scn`, `.gdb`, `.aiw`, `.cam`,
   OBJ, textures) by hand; if a generated file is wrong, fix the generator.
-- Budgets per 180-degree view (`docs/performance.md`): 1.5 M triangles, 1,200 objects, 1 GB of
-  textures (Chris, 11 Dec: the rigs run RTX 3080s). Load time: not critical (see Goal); keep it measured, and fix only cheap wins.
+- Budgets per 180-degree view (`docs/performance.md`): 1.5 M triangles, 1,200 objects, 3 GB of
+  textures (Chris, 13 Dec 2026, raised from 1 GB now load time is not critical; the rigs run RTX 3080s with 10 GB;
+  check fps after each big texture increase). Load time: not critical (see Goal); keep it measured, and fix only cheap wins.
 - Our own textures and models, or CC0 sources credited. No copied game or map art.
   **Exception (Chris, 13 Dec 2026, who has permission): real branding along the course may be reproduced**: pub
   names and signs (e.g. Creg-ny-Baa, The Quarterbridge), brewery names on pubs, shop and venue signs, and the
@@ -76,7 +72,7 @@ stay as they are.
 
 ## Review after every build (Chris, 10 Dec 2026)
 
-Each time a build is completed (a new `build/lap`, numbered vX.Y.Z and installed in ModDev), start a
+Each time a normal (minor or major) build is completed (a new `build/lap`, numbered vX.Y.Z and installed in ModDev), start a
 **Opus sub-agent** (Agent tool, `model: "opus"`; Chris, 12 Dec: default to Opus, Fable 5.2 only for the
 biggest challenges, such as a milestone review before a Sim Centre release) to review it for **quality, reliability,
 performance, immersion and closeness to reality**. Brief it with the build number, what changed
@@ -86,7 +82,8 @@ end with **the delta between this build and the north star** (the most realistic
 TT Mountain Course possible, at pass/fail frame rate): what is still missing or wrong, by
 area, ranked by how far it holds the course back, and a prioritised plan to close it. Read-only apart
 from that file. Relay its top findings to Chris and commit the review. The first review (v14, before this
-rule) is `docs/reviews/review-v14.md`.
+rule) is `docs/reviews/review-v14.md`. Patch builds (fix-only, e.g. 0.19.1) get no full review (Chris, 13 Dec 2026):
+a short note in `docs/windows-findings.md` instead.
 
 ## Where things are
 
