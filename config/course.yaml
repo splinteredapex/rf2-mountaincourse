@@ -162,6 +162,21 @@ corridor:                      # ground strip either side of the road, blended i
   # 14.4-15.7 km: wall and hedge feet level with the tarmac on both sides); the 30 m elevation grid cannot place
   # a bank to the metre, so it is not allowed to start one at the tarmac's edge.
   shoulder_m: 2.0
+  # Local caps on the ground beside the road where the 30 m elevation grid stands it well above what the films show
+  # (pipeline/build_track.py ground_shapes): on `side`, the ground is held at most rise_m above the road plane out to
+  # hold_m beyond the edge, then may climb at `slope`; faded over fade_m along the road. Stations are data stations.
+  ground_shapes:
+    # The Gooseneck (Chris, 13 Dec, approved). Outside: SEEN 2023 onboard 860.3-862.5 s and the 2026 film 352 s, a dry
+    # stone wall about 1 m with spectators standing behind it near road level and the marshals' hut on a low bank;
+    # v16w had the ground about 2 m up (a tall retaining face, the crowd raised). Inside: SEEN Street View Apr 2010
+    # (Chris; reference only) and the 2026 aerial f_0355, a low bank behind the kerb and the field beyond it about at
+    # road level, the hut seen over it from the road. ESTIMATED: every number.
+    # Outside (L) held back 13 Dec: capped at rise 0.3 m / hold 14 m the ground fell to road level as the films show, but
+    # the outside crowd (6-8 m back) then stood below the crest of the bank drawn behind the wall and vanished from the
+    # rider's view (render out/gooseneck/v16x/after_apex_40950.png at that setting). Turn on again once that bank
+    # follows the lowered ground:
+    # - {from_m: 40900, to_m: 41040, side: L, rise_m: 0.3, hold_m: 14, slope: 0.15, fade_m: 25, why: "Gooseneck outside"}
+    - {from_m: 40930, to_m: 41020, side: R, rise_m: 0.5, hold_m: 22, slope: 0.12, fade_m: 25, why: "Gooseneck inside"}
   # Ground shading: verges and terrain share normals across chunks and materials (pipeline/normals.py); two faces
   # that differ by more than this stay a hard edge (a kerb face, a wall-like cutting).
   smooth_crease_deg: 50
@@ -331,6 +346,14 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       shrubs_above: true         # the flavour heather/bracken and mapped-scrub gorse above moor_bank_above_m as moor plants
       fringe: {enabled: true, rows_m: [[0.25, 0.8], [1.2, 2.2]], height_m: [0.22, 0.45], step_m: 2.0, gaps: 0.08,
                tuft_every_m: 2.5, foot: 0.6, max_drop_m: 0.30, max_rise_m: 0.6}   # max_drop/rise: per metre out from the edge
+    # Moor plants on rough ground the films show below the Mountain proper (scenery._moor_patches): veg_moor clumps in the
+    # plain atlas colour between from_edge_m and to_edge_m on `side`, one per m2 square metres, in `mix`; bank_moor: a
+    # film bank there is drawn in the moor ground (moor_bank), not lowland turf. Stations are data stations.
+    # Gooseneck inside (Chris, 13 Dec, approved): SEEN Street View Apr 2010 gorse in bloom, dead bracken and heather on
+    # the bank and the field behind the kerb; 2023 onboard 860.3-862.5 s rough grass and gorse; ESTIMATED: the mix and density.
+    patches:
+      - {from_m: 40945, to_m: 41012, side: R, from_edge_m: 0.9, to_edge_m: 24, m2: 1.6, bank_moor: true,
+         mix: {gorse: 0.35, bracken: 0.25, heather: 0.30, tussock: 0.10}, why: "Gooseneck inside"}
   keep_road_clear: {margin_m: 0.3, height_m: 4.2}   # nothing may stand on the road: faces further inside the road edge than margin_m and lower than height_m are left out (build/lap/carriageway_cleared.csv)
   reach_m: 400
   # Buildings from the film rows: accuracy sectors 1 and 3 each wrote one (12 Dec merge). pipeline/film_buildings.py
