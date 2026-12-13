@@ -41,7 +41,7 @@ settings:
   detail_mean: 0.5             # stored brightness of grain textures (mid-grey, as the game's x2 detail expects); base = colour / (detail_mean x two_stage_gain)
   two_stage_gain: 2.0          # the two-stage shader shows base x grain x 2 (v16q: banks lime, houses white at twice
                                # their colour; d_verge averaged 189, plan-review-look-pass). Estimated: check in the game
-  two_stage_keep: [line_, paint_, road_, tarmac_, pavement]   # left as v16q drew them: the driver rates the paint and road edge
+  two_stage_keep: [line_, paint_, road_asphalt, road_pitlane, tarmac_, pavement]   # 13 Dec: was road_, which drew road_side at twice its colour (near white) on the legacy shader   # left as v16q drew them: the driver rates the paint and road edge
   # RoadAge repairs (pipeline/road_age.py): mean colour as a share of the road colour (road_asphalt; the fresh-surfacing
   # joints: of tarmac_fresh). Chris, 12 Dec: "Approved, remove the village repair marks"; review-v16u finding 3: the
   # seals were near black (0.14 of the road) and the new patches 0.55, read as tar or paint, not as old repairs.
@@ -195,6 +195,10 @@ pbr:
       # glass albedo is the painted one x glass_albedo (a dim room behind) and smooth (ESTIMATED)
       bld_window:      {glass_albedo: 0.45, glass_roughness: 0.05, roughness: [0.30, 0.80]}
       bld_door:        {glass_albedo: 0.45, glass_roughness: 0.05, roughness: [0.30, 0.80], brass_metallic: 0.9}
+      # junction mouths and side roads (13 Dec): on IBL as the course is, with the road's roughness range (pbr.road)
+      # so they read as the same asphalt. Back to legacy: list them in `legacy` above.
+      road_mouth:      {roughness: [0.55, 0.92]}
+      road_side:       {roughness: [0.55, 0.92]}
       # ---- vertex-colour group (OFF until the bld_render test passes; see vcol_group above)
       grass_verge:     {group: vcol}
       grass_terrain:   {group: vcol}
@@ -238,7 +242,7 @@ pbr:
       tree_bark_cherry: {group: vcol}
       tree_bark_birch: {group: vcol}
       tree_bark_plates: {group: vcol}
-      # left on the legacy shader on purpose: the road and its paint, kerb, pavement, road_side, road_pitlane (driven
+      # left on the legacy shader on purpose: the road and its paint, kerb, pavement, road_pitlane (driven
       # surfaces the driver rates); crowd, far_treeline, far_land_* (tinted atlases / far view); road_signs (the
       # RETROREFLECTOR switch is untested); flags, mist, fence_wire, bld_wall, bld_roof, veg_leaf (special atlases).
 
@@ -372,7 +376,18 @@ materials:
   tarmac_rubbered_patched: {maps_of: tarmac_rubbered, shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: patched, tile_m: 512}, colour: [86, 87, 90], reflect: 0.0, spec: [0.26, 20], vcol: 0.08}
   tarmac_worn_patched:     {maps_of: tarmac_worn,     shader: two_stage, uv: road, detail: tarmac, macro: {gen: road, kind: patched, tile_m: 512}, colour: [77, 78, 81], reflect: 0.0, spec: [0.34, 30], vcol: 0.08}
   road_pitlane:    {shader: two_stage, detail: concrete, macro: {gen: ground, tile_m: 32, var: 0.05, hue: 0.0}, colour: [142, 142, 137], reflect: 0.03, spec: [0.12, 12]}   # pale concrete slabs, lighter than the road (SEEN: film 2023 1266.0-1268.0 s; photographs 2013, 2015); was tarmac grey 97, 98, 100. Grip unchanged (config/surfaces.yaml road_pit)
-  road_side:       {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 32, var: 0.08, hue: 0.0}, colour: [85, 86, 89], reflect: 0.03, spec: [0.18, 16], vcol: 0.08}
+  # Junctions (Chris, 13 Dec: "why do they use a different tarmac colour?"). Up to v16v every junction mouth and side road
+  # was road_side: colour 85, 86, 89 (the course is 91, 93, 96), a blotchy 32 m ground macro (var 0.08), vertex-colour
+  # drift (mean about 0.9) and contact darkening on the legacy shader, beside a course drawn by the IBL road shader: a
+  # darker, differently lit patch at every junction. SEEN (2023 onboard 57-60 s Quarterbridge, 76-77 s Braddan, 249 s
+  # Ballacraine, 776 s Parliament Square): the bellmouth is the course's own grey, one surface with the carriageway; the
+  # side road beyond is the same grey or a touch lighter and warmer (older), with a clean joint where the surfacing
+  # changes. road_mouth: the bellmouth and the first stretch of each side road (scenery.junction_surface.first_m),
+  # the course's colour and grain. road_side: the side road beyond, ESTIMATED 3 % lighter and a little warmer (Chris's
+  # aerial of Quarterbridge 13 Dec reads New Castletown Road warmer than Peel Road; the film shows them closer).
+  # Both on the IBL scenery shader (pbr.scenery.materials), lit as the road is; vcol 0: no darkening drift.
+  road_mouth:      {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 64, var: 0.03, hue: 0.0}, colour: [91, 93, 96], reflect: 0.0, spec: [0.22, 18], vcol: 0.0}
+  road_side:       {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 64, var: 0.05, hue: 0.01}, colour: [95, 95, 93], reflect: 0.0, spec: [0.20, 16], vcol: 0.0}   # v16v: [85, 86, 89], tile 32, var 0.08, vcol 0.08, legacy shader
   carpark:         {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 32, var: 0.1, hue: 0.0}, colour: [88, 88, 86], spec: [0.15, 14]}
   hardstanding:    {shader: two_stage, detail: concrete, macro: {gen: ground, tile_m: 256, var: 0.1, hue: 0.02}, colour: [118, 115, 108], spec: [0.1, 10]}
   pavement:        {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 16, var: 0.06, hue: 0.0}, colour: [104, 103, 100], spec: [0.12, 12], vcol: 0.08}   # Manx footways are mostly tarmac

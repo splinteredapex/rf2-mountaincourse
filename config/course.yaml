@@ -304,6 +304,12 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # kilometre (pipeline/survey_alignment.py, docs/film-survey.md; build/<section>/survey_alignment.csv). A kilometre
   # whose median offset over three rows or more is above fail_m stops the build (strict: false only logs it).
   survey_alignment: {fail_m: 40, reach_m: 150, strict: true}
+  # Junction surfaces (Chris, 13 Dec: "why do they use a different tarmac colour?"; materials in config/materials.yaml,
+  # road_mouth / road_side). The bellmouth and the first first_m metres of every side road (measured beyond the course's
+  # edge) are the course's asphalt; the side road beyond is `side`, with a clean joint. SEEN: the 2023 onboard shows the
+  # bellmouths in the course's grey (Quarterbridge 57-60 s, Braddan 76 s). ESTIMATED: first_m (just past the side road's
+  # give-way line, as a main-road resurfacing usually stops). enabled: false = road_side everywhere, as in v16v.
+  junction_surface: {enabled: true, mouth: road_mouth, side: road_side, first_m: 8.0}
   # How far each side road is modelled beyond its mouth, carried on through the map's next pieces (the map splits a
   # road at every junction, so the first piece alone stopped 20-40 m in: 111 of 382 under 30 m in v16i; Chris 11 Dec).
   # Estimated: far enough that the road is seen to go somewhere from the course and in replays.

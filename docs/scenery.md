@@ -47,7 +47,7 @@ corridor: `elevation.ground_opening_px` strips features narrower than about 90 m
 
 | Material | Suggested TDF surface | Collision |
 | --- | --- | --- |
-| road_asphalt, road_side, carpark, road_pitlane | road | yes |
+| road_asphalt, road_mouth, road_side, carpark, road_pitlane | road | yes |
 | kerb, pavement, hardstanding | road (or rumble for kerb) | yes |
 | grass_verge, field, lawn, grass_terrain | grass | yes |
 | woodland, scrub | dry grass / dirt | yes |
@@ -547,6 +547,24 @@ underneath them. Now (`Scenery.junctions`, `_side_roads` in `pipeline/scenery.py
 Seen: where each road meets the course, its class and name (OpenStreetMap). Estimated: widths and
 bellmouth sizes (by class), which kind of boundary each side road has, and that every lane's first
 100 m is tarmac (farm tracks included).
+
+**Junction surfaces (13 Dec, Chris: "why do they use a different tarmac colour?").** Up to v16v every
+mouth and side road was `road_side` on the legacy two-stage shader. Its name matched the `road_` entry of
+`textures.two_stage_keep`, so it was drawn at twice its colour (near white in the renders), with a blotchy
+32 m macro, vertex-colour drift and contact darkening, beside a course drawn by the IBL road shader. Now
+(`scenery.junction_surface` in `config/course.yaml`, `Scenery.junction_material`): the mouth and the first
+`first_m` (8 m) of each side road, measured along it from the course's edge, are `road_mouth` (the course's
+colour and grain); the side road beyond is `road_side` (a touch lighter and warmer, older), with a clean
+joint. Both are on the IBL scenery shader with the road's roughness range and no vertex colour
+(`pbr.scenery.materials`); `legacy: [road_mouth, road_side]` puts them back on the legacy shader, and
+`junction_surface.enabled: false` draws road_side everywhere as before. Seen: the 2023 onboard shows the
+mouths in the course's grey (Quarterbridge 57-60 s, Braddan 76 s, Ballacraine 249 s, Parliament Square
+775 s, Governor's 1241 s). Estimated: first_m and the side road's tone.
+
+Side roads are carried on through the map's next pieces (`_chain`): within 60 degrees, or 80 off a piece
+under 25 m (a mini-roundabout arc), and cut only where the road comes back towards the course (within
+15 m of its edge and nearer than where the piece starts). Until 13 Dec a piece that started within 15 m
+was cut at its first point, so Braddan Road (A23) off the Jubilee Oak ring stopped 13 m in.
 
 ## The middle and far distance (v12)
 

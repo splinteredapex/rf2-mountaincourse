@@ -48,7 +48,7 @@ COLOURS = {  # preview colours; real materials and TDF surface types are set in 
     "field": [0.36, 0.52, 0.24], "lawn": [0.30, 0.55, 0.25], "woodland": [0.20, 0.30, 0.15],
     "scrub": [0.38, 0.42, 0.22], "moor_grass": [0.38, 0.42, 0.22], "moor_bank": [0.38, 0.42, 0.22], "moor_verge": [0.36, 0.44, 0.22], "hardstanding": [0.55, 0.55, 0.53], "carpark": [0.33, 0.33, 0.35],
     "sand": [0.80, 0.74, 0.55], "rock": [0.50, 0.48, 0.45], "water": [0.20, 0.35, 0.50],
-    "pavement": [0.62, 0.62, 0.60], "kerb": [0.75, 0.75, 0.72], "road_side": [0.30, 0.30, 0.32],
+    "pavement": [0.62, 0.62, 0.60], "kerb": [0.75, 0.75, 0.72], "road_side": [0.30, 0.30, 0.32], "road_mouth": [0.26, 0.26, 0.28],
     "wall_house": [0.86, 0.82, 0.74], "wall_white": [0.90, 0.89, 0.86], "wall_industrial": [0.62, 0.64, 0.66], "wall_brick": [0.62, 0.38, 0.30],
     "roof_slate": [0.28, 0.30, 0.34], "roof_flat": [0.42, 0.42, 0.42], "stone_wall": [0.58, 0.55, 0.50],
     "bank": [0.30, 0.42, 0.20], "straw": [0.85, 0.74, 0.40], "air_fence": [0.80, 0.12, 0.10], "air_fence_blue": [0.13, 0.29, 0.63], "air_fence_white": [0.87, 0.87, 0.85], "board_red": [0.66, 0.13, 0.12], "board_blue": [0.10, 0.21, 0.50], "board_black": [0.10, 0.10, 0.11], "bale_white": [0.89, 0.89, 0.87], "bale_orange": [0.86, 0.43, 0.12],
@@ -815,7 +815,9 @@ class Scenery:
             end, prev = d[-1], d[-2] if len(d) > 1 else d[-1]
             head = end - prev
             head = head / max(np.linalg.norm(head), 1e-9)
-            best, best_cos, best_c = None, math.cos(math.radians(60)), None
+            # within 60 degrees; 80 off a short piece (a mini-roundabout's arc, 13-14 m at the Jubilee Oak, meets the road
+            # it feeds at 63 degrees)
+            best, best_cos, best_c = None, math.cos(math.radians(80 if length(d) < 25.0 else 60)), None
             for k in ends.query_ball_point(end, 1.5):
                 j, at_start = divmod(k, 2)
                 if j in used:
@@ -823,6 +825,11 @@ class Scenery:
                 c = parts[j][1]
                 c = c if at_start == 0 else c[::-1]
                 if len(c) < 2:
+                    continue
+                # a piece whose far end meets the course is a side road of its own (the next arc of a mini-roundabout):
+                # left for its own pass, so a ring arc does not swallow its neighbour and stop there (Braddan, 13 Dec)
+                _, ie = tree.query(c[-1])
+                if abs((c[-1, 0] - self.pe[ie]) * self.le[ie] + (c[-1, 1] - self.pn[ie]) * self.ln[ie]) - self.half[ie] < 3.0:
                     continue
                 dirv = c[min(3, len(c) - 1)] - c[0]
                 dirv = dirv / max(np.linalg.norm(dirv), 1e-9)
@@ -835,7 +842,11 @@ class Scenery:
             c = np.asarray(shapely.segmentize(shapely.LineString(best_c), 2.0).coords)[:, :2]
             dist, i = tree.query(c)
             o = (c[:, 0] - self.pe[i]) * self.le[i] + (c[:, 1] - self.pn[i]) * self.ln[i]
-            back = np.flatnonzero(np.abs(o) - self.half[i] < 15.0)
+            # comes back towards the course: within 15 m of its edge and nearer than where this piece starts. A piece
+            # that starts within 15 m and leads away (Braddan Road off the Jubilee Oak ring, 13 Dec: cut at its first
+            # point, so the A23 stopped 13 m in) is carried on.
+            ec = np.abs(o) - self.half[i]
+            back = np.flatnonzero((ec < 15.0) & (ec < ec[0] - 1.0))
             if len(back):
                 c = c[:back[0]]
                 d = np.vstack([d, c[1:]]) if len(c) > 1 else d
@@ -1019,8 +1030,18 @@ class Scenery:
         mats = np.where(has & (hi <= kerb + 1e-6), "kerb", mats)
         mats = np.where(has & (lo >= kerb - 1e-6) & (hi <= self.c["pavement_width_m"] + 1e-6), "pavement", mats)
         if hasattr(self, "junc"):          # junction mouths: tarmac from the road edge to the end of the bellmouth
-            mats = np.where(self.junc[rows, 0 if side_left else 1] & (hi <= self.c["mouth_depth_m"] + 1e-6), "road_side", mats)
+            mats = np.where(self.junc[rows, 0 if side_left else 1] & (hi <= self.c["mouth_depth_m"] + 1e-6),
+                            self.junction_material(0.0), mats)
         return mats
+
+    def junction_material(self, past_m):
+        """Surface of a junction mouth or side road `past_m` metres beyond the course's edge (scenery.junction_surface,
+        Chris 13 Dec): the course's own asphalt (road_mouth) across the bellmouth and the first first_m of the side road,
+        the side road's (road_side) beyond, with a clean joint between. enabled: false = road_side everywhere (v16v)."""
+        js = self.c.get("junction_surface") or {}
+        if not js.get("enabled", False):
+            return "road_side"
+        return str(js.get("mouth", "road_mouth")) if past_m <= float(js.get("first_m", 8.0)) else str(js.get("side", "road_side"))
 
     # ------------------------------------------------------------------ objects
     def build(self, surface: Surface, chunk_of, origin, out: Path):
@@ -5295,8 +5316,13 @@ class Scenery:
         zc = surface(d[:, 0], d[:, 1]) + lift
         zl, zr = np.maximum(zl, zc - 0.25), np.maximum(zr, zc - 0.25)
         zl, zr = np.minimum(zl, zc + 0.25), np.minimum(zr, zc + 0.25)      # a road is nearly level across
-        m = lay.mesh("SideRoads", "road_side", *d[len(d) // 2])
-        for k in range(len(d) - 1):
+        # how far each point is beyond the course's edge, along the side road (a road that runs beside the course stays
+        # within a few metres of its edge for a long way: measured along the ribbon from where it leaves the edge)
+        cum = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
+        k0 = int(np.argmin(np.abs(ed)))
+        past = np.where(ed < 0, ed, np.maximum(ed, cum - cum[k0]))
+        for k in range(len(d) - 1):         # mouth asphalt to junction_surface.first_m, the side road's own beyond
+            m = lay.mesh("SideRoads", self.junction_material(0.5 * float(past[k] + past[k + 1])), *d[len(d) // 2])
             m.face([P(*L[k], zl[k]), P(*R[k], zr[k]), P(*R[k + 1], zr[k + 1]), P(*L[k + 1], zl[k + 1])], up_vec())
 
     def _zebra(self, lay, i, surface, P):

@@ -235,6 +235,19 @@ landmarks:
     measured: footprint 171 m2, 31 m from the centre line (map); seen in the 2023 onboard (76.2-76.9 s) a red-brick two-storey house with two big front gables straight ahead on the outside of the left-hander onto the bridge; seen in a photograph of 15 Aug 2023 (Geograph 7602773) red brick, slate roof, two front gables with paired pointed windows, two small dormers between, a first-floor balcony
     estimated: heights, window spacing; the two front gables are drawn as dormers on one gabled roof, the balcony as a dark band (its lettering is not drawn)
 
+  # 13 Dec (Chris's aerial of Braddan Bridge): a large pale paved forecourt fills the ground between the house and the
+  # barrier along the Braddan Road link north of the oak; we drew lawn and trees there.
+  - name: Braddan Bridge House forecourt
+    type: ground
+    clear: true
+    station_ref: [2636, 2672]
+    side: R
+    from_edge_m: 9
+    to_edge_m: 24
+    material: hardstanding
+    measured: seen on Chris's aerial (Google, 13 Dec 2026) pale paving from the barrier to the house front, no trees; seen in the 2023 onboard (76.2-77.2 s) spectators standing in front of the house behind the barriers
+    estimated: extent (stations and depth from the aerial by eye against the road widths, the link road's outer edge to the house front)
+
   - name: Old Kirk Braddan
     building: Old Kirk Braddan
     style: {kind: church, wall: stone_manx, roof: slate_grey, chimneys: 0, tower: {height: 13, size: 3.0, at: west}}
