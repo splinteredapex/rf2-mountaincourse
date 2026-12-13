@@ -216,6 +216,21 @@ landmarks:
     measured: footprint 174 m2, 14 m from the centre line (map); seen in the 2023 onboard (53.2 s) a white flat-roofed building hard on the left of Quarterbridge Road with a roller shutter and a name board, spectators on its upper terrace; seen in photographs of 15 Aug and 5 Oct 2023 (Geograph 7602770, 8183816) white, flat roofs in two stepped tiers, an outside stair with black tube railings, the ground floor recessed on square piers; a 1930s prefabricated concrete roadside cafe (Wikipedia)
     estimated: height (two storeys of 2.7 m); the stepped tiers, stair and terrace are not modelled
 
+  # 13 Dec (capture review 0.19.2 worst 1, 18, 19): the cafe stood behind a 2 m grass bank, a dark bush and trees; the 2023
+  # onboard (52.7-53.5 s, frames by true station 1,913-1,925) sees its white front across an open paved forecourt with a
+  # white van parked on it, the red air fence along the kerb, no bank or tree between. Edge: config/course.yaml
+  # survey_edge_fixes (1,895-1,935 L).
+  - name: Quarterbridge, cafe forecourt kept open
+    type: ground
+    clear: true
+    station_ref: [1893, 1937]
+    side: L
+    from_edge_m: 0.5
+    to_edge_m: 11
+    material: hardstanding
+    measured: seen in the 2023 onboard (52.7-53.5 s) a paved forecourt between the kerb and the white cafe, a van parked on it, no trees or bank in front of the building; 2025 onboard (47.0 s) the white art-deco building behind the Motul barrier
+    estimated: extent (the cafe's map footprint 10 m from the edge, +-10 m along); the van is not modelled
+
   - name: Quarterbridge, white lodge on the exit (left)
     station_ref: [2015, 2035]
     side: L
@@ -801,9 +816,13 @@ landmarks:
     station_ref: [32488, 32496]
     side: R
     within_m: 16
-    style: {kind: outbuilding, wall: stone_manx, roof: slate_dark, roof_shape: gabled, pitch_deg: 35, storeys: 2, chimneys: 0}
-    measured: footprint 22 x 6 m (map); seen in the 2023 onboard (656.3 s), a dark stone wing beside the white hotel (the build drew it green clad with a red roof)
-    estimated: height, roof
+    # 13 Dec (capture review 0.19.2 worst 2): one storey with a flat roof, was two storeys gabled. At 2.3 m from the edge,
+    # before the hotel, the two-storey block hid the hotel's front from the whole approach (renders 32,440-32,480), where the
+    # 2023 onboard (654.9-656.1 s, frames by true station) sees the white hotel from 100 m out, with spectators standing
+    # behind yellow railings at about roof height of a low range along the kerb in front of it. storeys: 2 = as 0.19.2.
+    style: {kind: outbuilding, wall: stone_manx, roof: felt_dark, roof_shape: flat, storeys: 1, chimneys: 0}
+    measured: footprint 22 x 6 m (map); seen in the 2023 onboard (656.3 s), a dark stone wing beside the white hotel (the build drew it green clad with a red roof); seen in the 2023 onboard (654.9-656.1 s) the hotel in view over it from 100 m, spectators raised behind yellow railings along the kerb in front of the hotel
+    estimated: height (one storey), flat roof; that the raised spectators stand on it
 
   - name: Ginger Hall, forecourt before the hotel
     type: ground
@@ -1196,7 +1215,9 @@ landmarks:
     model: cottage
     model_opts: {storeys: 2, chimneys: 2, pots: 2, porch: true, window_pitch_m: 2.8, window_style: sash_white}
     within_m: 60
-    style: {windows: false, door: false, chimneys: 0, kind: cottage, wall: render_white, roof: slate_grey, storeys: 2}
+    # 13 Dec (capture review 0.19.2 worst 11): wall render_brilliant (its own material bld_render_bright), was render_white,
+    # which read grey in the game; trim and plinth too. render_white = as 0.19.2.
+    style: {windows: false, door: false, chimneys: 0, kind: cottage, wall: render_brilliant, roof: slate_grey, storeys: 2}
     measured: position (map point); two-storey three-bay cottage, white painted render, slate roofs, porch, single-storey former cattle store on the west gable (Protected Buildings Register); white, gable towards the descent (road-car film)
     estimated: the cattle store is not split from the house footprint
 

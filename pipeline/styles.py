@@ -91,6 +91,10 @@ FAMILY_ONLY = {
     # (0.91, 0.88, 0.79) read pale blue-grey in shade. The 2023 film's shaded walls read 126, 119, 112 (56.8 s) and
     # 130, 124, 119 (55.8 s), so the sunlit albedo is warmer still. ESTIMATED: blue/red about 0.72 (0.78 still rendered grey in shade offline).
     "render_buff": (0.92, 0.83, 0.66),
+    # Kate's Cottage (capture review 0.19.2 worst 11, 13 Dec): brilliant white limewash, its own family and material
+    # (bld_render_bright, config/materials.yaml), so the lap-wide white-render work on bld_render does not move it. SEEN:
+    # 2023 onboard 1126.8-1127.0 s and the car film 2964.7 s, the gable and front read as the whitest thing in view.
+    "render_brilliant": (1.0, 1.0, 0.98),
 }
 
 # Walls and roofs of buildings are drawn with real textured materials (config/materials.yaml), one per
@@ -100,6 +104,7 @@ FAMILY = {
     "bld_render": ["render_white", "render_cream", "render_magnolia", "pastel_blue", "pastel_pink",
                    "pastel_yellow", "pastel_green", "render_black_white", "chimney_render", "render_salmon", "render_lilac",
                    "render_blue_grey", "render_mauve", "render_teal", "render_buff"],
+    "bld_render_bright": ["render_brilliant"],
     "bld_pebbledash": ["pebbledash_grey", "pebbledash_buff"],
     "bld_stone": ["stone_manx", "stone_warm", "sandstone_red", "chimney_stone", "bridge_stone", "memorial_granite"],
     "bld_brick": ["brick_red", "chimney_brick"],

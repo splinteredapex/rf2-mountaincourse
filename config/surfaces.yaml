@@ -79,7 +79,7 @@ surfaces:
     stock: "cem,wall,cmwl"
     materials: [stone_wall, wall_moor, wall_brick, wall_house, wall_white, wall_mtn_white, wall_industrial, bank, moor_bank, hedge, rock, marshal_hut, coll_tree,
                 roof_flat, roof_slate, gate, scoreboard, awning, bld_wall, bld_roof,
-                bld_render, bld_pebbledash, bld_stone, bld_brick, bld_brick_buff, bld_cladding, bld_timber,
+                bld_render, bld_render_bright, bld_pebbledash, bld_stone, bld_brick, bld_brick_buff, bld_cladding, bld_timber,
                 bld_concrete, bld_slate, bld_tile, bld_metalroof, bld_flatroof, bld_window, bld_door, bld_brand,   # textured building families
                 race_pad, camp_kit]   # 0.20.0: worn pads and blocks (race_pad, moved to air_fence by soft_pads below), camp kit
   bales:
