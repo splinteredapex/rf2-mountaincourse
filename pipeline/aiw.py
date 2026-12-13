@@ -126,7 +126,7 @@ def racing_line(E, N, lo, hi, ai):
     return sol.x, re_, rn
 
 
-def speed_profile(X, Y, Z, ai, brake_scale=None, corner_scale=None, careful=None, flat=None):
+def speed_profile(X, Y, Z, ai, brake_scale=None, corner_scale=None, careful=None, flat=None, cap=None, ref=None):
     """Speed (m/s) at each point of a closed line: the corner limit from grip and radius, less grip over
     crests and more in dips, then what braking and acceleration allow either side of each corner."""
     n = len(X)
@@ -149,10 +149,16 @@ def speed_profile(X, Y, Z, ai, brake_scale=None, corner_scale=None, careful=None
     if careful is not None:                                    # named crests with side load (ai.crest_careful_at)
         bend = bend | careful
     unload = np.where(bend, min(unload, ai.get("crest_unload_bend_max", unload)), unload)
-    v2 = np.minimum(v2, np.where(kv * cc < -1e-5, unload * G / np.maximum(-kv * cc, 1e-9), top ** 2))
+    crest2 = np.where(kv * cc < -1e-5, unload * G / np.maximum(-kv * cc, 1e-9), top ** 2)
+    v2 = np.minimum(v2, crest2)
+    if ref is not None:           # a filmed car's speed (ai.pace_reference, m/s before speed_scale, NaN = none): the
+        lat2 = ai.get("pace_reference", {}).get("max_lat_g", 1.5) * G / np.maximum(kh, 1e-9)   # corner limit rises
+        v2 = np.where(np.isfinite(ref), np.maximum(v2, np.minimum(np.nan_to_num(ref) ** 2, np.minimum(lat2, crest2))), v2)
     v = np.sqrt(np.clip(v2, 4.0 ** 2, top ** 2))
     if corner_scale is not None:
         v = v * corner_scale
+    if cap is not None:           # a speed the car must not pass (ai.crest_flat_at third value: the jump it flies)
+        v = np.minimum(v, cap)
     bs = np.ones(n) if brake_scale is None else brake_scale
     corner = v.copy()
 
@@ -335,9 +341,27 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         for s_c, half_c in ai.get("crest_careful_at") or []:   # built stations, metres either side
             careful |= np.abs((stations - s_c + lap / 2) % lap - lap / 2) <= half_c
         flat = np.zeros(n, bool)
-        for s_c, half_c in ai.get("crest_flat_at") or []:
-            flat |= np.abs((stations - s_c + lap / 2) % lap - lap / 2) <= half_c
-        _MEMO["speed"] = speed_profile(lx, ly, lz, ai, brake_scale, corner_scale, careful, flat)
+        sc = ai.get("speed_scale", 0.92)
+        cap = np.full(n, np.inf)
+        for s_c, half_c, *kph in ai.get("crest_flat_at") or []:      # [station, half, optional top speed kph]
+            zone = np.abs((stations - s_c + lap / 2) % lap - lap / 2) <= half_c
+            flat |= zone
+            if kph:
+                cap[zone] = np.minimum(cap[zone], kph[0] / 3.6 / sc)
+        ref = None
+        pr = ai.get("pace_reference") or {}
+        if pr.get("enabled") and (root / pr["file"]).exists():
+            # A third pace reference (0.20.0): where a filmed car is faster than our profile, the AI corner speed rises
+            # towards it inside the named zones (built stations), no faster than max_lat_g. AI speed only, not the line.
+            prow = list(csv.DictReader((root / pr["file"]).open()))
+            ps = np.array([float(r["station_m"]) for r in prow])
+            pv = np.array([float(r["kph"]) for r in prow]) / 3.6
+            ref = np.full(n, np.nan)
+            at_s = np.mod(stations, lap)
+            for z0, z1, *_ in pr.get("zones") or []:
+                zone = (at_s >= z0) & (at_s <= z1)
+                ref[zone] = np.interp(at_s[zone], ps, pv) * pr.get("blend", 1.0) / sc
+        _MEMO["speed"] = speed_profile(lx, ly, lz, ai, brake_scale, corner_scale, careful, flat, cap, ref)
     speed, corner, seg = _MEMO["speed"]
     lap_time = float((seg / ((speed + np.roll(speed, -1)) / 2)).sum())
     with (out / "ai_line.csv").open("w", newline="") as f:

@@ -58,6 +58,10 @@ elevation:
   event_scale_long: 1.0        # and for longer ones
   event_long_m: 20
   event_check_profile: true    # long events: add only the height the logged rides do not already show
+  # 0.20.0 (Chris, 13 Dec: approved): data/film_jumps.csv replaces the Ballaugh Bridge and Ballacrye jumps, sized to the
+  # Subaru 2011 film (SEEN: the car flies at Ballaugh at 55-60 mph and "takes off a little" at Ballacrye at about 140;
+  # docs/subaru-film-analysis.md). false = as 0.19.2. The AI's speed over both is in config/track.yaml ai.crest_flat_at.
+  film_jumps: true
   max_vertical_g: 1.0          # ceiling on the road profile away from events (v * v * curvature, in g); smoothed where over.
                                # Inside an event the ceiling is that event's own peak_g plus 10 %
   limit_smooth_m: 6.0          # how wide that smoothing is

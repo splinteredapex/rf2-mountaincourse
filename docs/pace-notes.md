@@ -19,7 +19,7 @@
 
 - **Good for:** naming and placing corners (61 names vs 34 in the film rows), confirming jumps/crests/compressions, finding the slow corners for AI braking, and new camber and bump flags the film missed.
 - **Weak for:** car speeds and gears. Almost all numbers are superbike figures. The only car figures are a simulator driving guide (an old open-wheel car) and the Subaru record laps.
-- **AI pace check:** Subaru's production-car laps were 19:37 (2011, 115.4 mph) and 19:15.9 (2014, 117.5 mph). Our AI line is ~20:30, about 5 % slower than a road-legal WRX. A modern GT3 or prototype should be well under 19 minutes.
+- **AI pace check:** Subaru's production-car laps were 19:57 (2011, 113.6 mph; the film's on-screen 19:37.47 runs on the edited film, about 19 s shorter: docs/subaru-film-analysis.md) and 19:15.9 (2014, 117.5 mph). Our AI line is ~20:30, about 3 % slower than the 2011 road-tyre WRX. From 0.20.0 the 2011 film speed (data/subaru_2011_speed.csv) is a third AI pace reference through five bends where that car is faster (config/track.yaml ai.pace_reference). A modern GT3 or prototype should be well under 19 minutes.
 - **Heights cross-check:** published highest point 422 m (1,385 ft); our ride-fused profile peaks at 426 m at the same place. Parliament Square "almost sea level": ours is 5.5 m. Both agree.
 
 ## Agreement with the film (`road_events.csv`)

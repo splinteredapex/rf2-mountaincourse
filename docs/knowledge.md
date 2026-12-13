@@ -67,7 +67,7 @@ keep it current (add a line when a doc, data file or finding is added).
 
 - Films (method and record: `docs/video-reference.md` on branch sl47no; tools `video_reference.py`,
   `hickman_place.py`, `video_measure.py` there; per-frame work files in the cloud's `work/`, not in git):
-  1. Subaru WRX lap 2011 (Higgins): roof-camera widths, race-day kit every ~150 m, commentary events.
+  1. Subaru WRX lap 2011 (Higgins): roof-camera widths, race-day kit every ~150 m, commentary events. Lap 19:57 (113.6 mph) uncut, from the speedo; the on-screen 19:37.47 runs on the edited film, about 19 s shorter (docs/subaru-film-analysis.md).
   2. Hickman 2023 onboard (31RZ5wU-Fg0): road markings, scenery style by section. Gap 3.3-5.7 km.
   3. Todd helmet cam (ciPgQ1096Tw): Braddan-Union Mills gap; Union Mills rows shifted +200 m.
   4. Raised trailing camera (4kstEvBVCUo): edge-to-boundary distances, 250 m paint survey.

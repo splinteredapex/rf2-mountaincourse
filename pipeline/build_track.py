@@ -237,7 +237,10 @@ def road_events(s_map, path: Path, ecfg: dict, to_new=None, speed=None, zc=None,
             dz += sign * amp * hump
             if allow is not None:                           # the profile ceiling gives way to this event's own peak
                 near_ = np.abs(x) < length
-                allow[near_] = np.maximum(allow[near_], peak * 1.1)
+                # The ceiling (limit_vertical_g) judges every place at the build's own speed estimate; an event sized
+                # for a slower, filmed speed (size_at_kph below it, Ballaugh Bridge) is that much sharper there.
+                v_est = float(speed[i_mid]) if speed is not None else v
+                allow[near_] = np.maximum(allow[near_], peak * 1.1 * max(1.0, (v_est / v) ** 2))
             n += 1
             if report is not None:
                 g_now = amp * math.pi ** 2 * v * v / (2 * short * short * G) if short > 0 else 0.0
@@ -1063,8 +1066,13 @@ def build(section_name: str, config=None, profile_only=False):
     events_built = []
     allow_g = np.zeros(nst)
     if ecfg.get("use_road_events", True):
+        # elevation.film_jumps: data/film_jumps.csv last, so its rows replace the earlier files' height events at the same
+        # corner (Ballaugh Bridge and Ballacrye sized to the Subaru 2011 film, docs/subaru-film-analysis.md)
+        event_files = [work / "data/road_events.csv", work / "data/pace_events.csv"]
+        if ecfg.get("film_jumps", False):
+            event_files.append(work / "data/film_jumps.csv")
         dz_events, road_surface, n_events = road_events(
-            s_map, [work / "data/road_events.csv", work / "data/pace_events.csv"], ecfg, to_new,
+            s_map, event_files, ecfg, to_new,
             speed=v_road, zc=zc, step=step, report=events_built, allow=allow_g)
         if ecfg.get("event_smooth_m", 0.0):
             dz_events = gaussian_filter1d(dz_events, ecfg["event_smooth_m"] / step)

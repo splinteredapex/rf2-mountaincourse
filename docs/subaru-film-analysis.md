@@ -204,6 +204,14 @@ villages. Older than the 2023/2025 survey, so it is not used for 2025 placing.
 Road shape, surface, paint and line changes are **for Chris to approve**; none was made. Costs: none of these adds
 triangles, objects or textures unless stated.
 
+**Applied in 0.20.0 (Chris, 13 Dec: approved 1, 4, 6 and 7; not 2, 3, 8, 9, 10):**
+- 1 and 4: `data/film_jumps.csv`, switch `elevation.film_jumps` in `config/course.yaml`.
+  - Ballaugh is 1.1 m asked (0.85 m built over the 0.25 m the rides show), 25 m sides, peak 2.0 g sized at 95 kph. Ballistic point-mass check: 0.46 s and 22 cm in the air at 58 mph, 0.43 s and 24 cm at 60.
+  - Ballacrye is 0.6 m, peak 1.3 g at 225 kph: 0.24 s and 2 cm at 140 mph, 0.28 s and 4 cm at 150.
+  - The AI takes Ballaugh flat but at no more than 96 kph (`ai.crest_flat_at` third value).
+- 6: `ai.pace_reference` in `config/track.yaml` (AI speed only, five zones, at most 1.5 g on our line).
+- 7: `docs/pace-notes.md` and `docs/knowledge.md` corrected.
+
 | # | Recommendation | Evidence | Wrong or missing now | Change | Effect | Cost and risk | Priority |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | **Make Ballaugh Bridge launch a car at real speed** | 716-720 s trackside: all four wheels off for 0.25-0.5 s at 55-60 mph; "a proper jump"; both Subaru films 55-59 mph at the crest | Built lift 0.99 g at 60 mph (unloads, no flight); the event asks 0.8 m / peak_g 1.5 but builds 0.546 m; the AI crosses at 68 mph | `data/road_events.csv` Ballaugh row: let it build its full height over a shorter crest (about 1.4 g at 58 mph = vertical radius about 50 m, now about 74 m); check what caps it (`event_check_profile`, `crest_unload_max` in `config/track.yaml`) | The lap's most famous jump behaves as filmed; the AI slows to a real speed | fps/load none; **driving line: landing harder**, AI may need its crest cap re-checked; road change, Chris | 1 |

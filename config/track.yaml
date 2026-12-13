@@ -81,7 +81,27 @@ ai:
   # grip (it flies straight for a moment, as the car does). Ballacrye (road-shape-v16s 4.1): record 163-169 mph, ours 108.
   # Crosby (8,110, moved to the Halfway House crest 12 Dec; 8,088 from 13 Dec, with the crest in the lag-corrected
   # profile, docs/car-run-20261213.md): record car flat at 174 mph, lifts at 8,145
-  crest_flat_at: [[28530, 60], [8088, 50]]
+  # A third value is a top speed (kph) over the zone. Ballaugh Bridge (0.20.0, Chris 13 Dec: approved): the hump is now
+  # sized to fly at 55-60 mph as the Subaru 2011 film shows (data/film_jumps.csv); the AI takes it flat at no more than
+  # 96 kph (60 mph) over the crest (25 m either side), where it flies about 0.45 s and 24 cm; checked offline, it is at
+  # 60 mph from 27,475 to 27,500 and within 10 mph of the film on the approach and exit. Ballacrye stays uncapped: at the
+  # AI's 150 mph it takes off a little (0.28 s, 4 cm), as the film car does at 140.
+  crest_flat_at: [[28530, 60], [8088, 50], [27491, 60], [27491, 25, 96]]
+  # A third pace reference (0.20.0, Chris 13 Dec: approved): the Subaru 2011 road-tyre car (data/subaru_2011_speed.csv,
+  # SEEN speedo, docs/subaru-film-analysis.md) is 4-23 mph faster than our AI through these bends. Inside each zone (built
+  # stations) the AI's corner speed rises towards blend x the film speed, no faster than max_lat_g on our line and never
+  # over the crest unload limit. AI speed only: the line is unchanged. enabled: false = as 0.19.2.
+  pace_reference:
+    enabled: true
+    file: data/subaru_2011_speed.csv
+    blend: 1.0
+    max_lat_g: 1.5
+    zones:
+      - [29720, 30100, Quarry Bends]
+      - [41880, 42100, 26th Milestone]
+      - [47880, 48200, The Verandah]
+      - [56880, 57300, Brandish]
+      - [58680, 58880, Cronk-ny-Mona]
   speed_scale: 0.95                 # margin on the whole profile. With these values the predicted lap is close to the 19:15.9 production-car record; raise it for faster cars
   starting_stretch_m: 20.0         # as the stock tracks
   lane_spacing_m: 4.5              # as the stock tracks; the steward lines cars up in lanes this far apart
