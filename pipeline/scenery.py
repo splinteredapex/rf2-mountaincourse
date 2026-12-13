@@ -65,10 +65,11 @@ LANDCOVER = {"forest": "woodland", "crop": "field", "grass": "field", "shrub": "
              "barren": "field", "wetland": "field", "moss": "field"}
 LANDUSE = {
     **{c: "field" for c in ("meadow", "farmland", "grassland", "animal_keeping", "recreation_ground",
-                            "allotments", "orchard", "vineyard", "plant_nursery")},
+                            "allotments", "orchard", "vineyard", "plant_nursery",
+                            "construction")},   # Chris, 13 Dec: building sites as rough grass (was hardstanding: grey concrete, Braddan Road Phase 1)
     **{c: "lawn" for c in ("grass", "garden", "park", "golf_course", "fairway", "tee", "green", "cemetery",
                            "playground", "flowerbed", "residential", "school", "pitch", "village_green")},
-    **{c: "hardstanding" for c in ("industrial", "commercial", "retail", "brownfield", "construction", "farmyard",
+    **{c: "hardstanding" for c in ("industrial", "commercial", "retail", "brownfield", "farmyard",
                                    "railway", "pedestrian", "clinic", "marina", "quarry", "garages", "depot",
                                    "track", "landfill")},
     "bunker": "sand", "beach": "sand",
