@@ -76,13 +76,44 @@ clipped white). v16r: `settings.detail_mean` 0.5 and `two_stage_gain` 2 (the bas
 
 ## What we write (pipeline/materials_json.py, config/materials.yaml `pbr.scenery`)
 
-- `standard_json`, `blend_json`, `write_scenery`, `write_cutout`: slot order and channels as above; maps
-  `smc_<name>_Alb` (sRGB), `smc_<name>_Alba` (sRGB, alpha-test coverage kept down the mips),
-  `smc_<detail>_Aos`, `smc_<detail>_Mr`, `smc_<name>_Ova`, normal `n_<detail>`. DXT1/DXT5, not BC5/BC7:
-  the road's `L2IBLROAD` reads DXT maps correctly (seen, v16a to v16q), so the format is not a blocker;
-  BC5 normals would band less (a writer needs texconv on the PC: later).
-- v16r converts **one** material, `bld_render`, as the vertex-colour test. The rest follows the photo
-  sets (plan-review-look-pass step 4): leaves, walls, ground.
+- `standard_json`, `blend_json`, `write_scenery`, `write_cutout`, `write_atlas`: slot order and channels as above;
+  maps `smc_<name>_Alb` (sRGB), `smc_<name>_Alba` (sRGB, alpha-test coverage kept down the mips),
+  `smc_<grain>_Aos` (DXT1: R specular, G AO; at most `aos_max`), `smc_<grain or name>_Mr` (DXT1: R metal, G
+  roughness; per material when it has its own `roughness` or `metallic`), `smc_<name>_Ova`, normal `n_<grain>`
+  (DXT1, shared with the legacy material) or, with `bc5_normals`, `smc_<grain>_Nm` (BC5, DXGI 83: X and Y, as
+  stock stores its `_NM`). Scenery on a road grain (tarmac, paint) writes `smc_<grain>_s_*`, never the road's maps.
+- BC5: our own encoder (`pipeline/textures.py` `write_bc5`; per 4x4 block min/max end points, eight-value mode).
+  texconv is not on the PC (checked 13 Dec), so no BC7 albedo: BC7 stays a later item (it needs texconv or an
+  equivalent; DXT1 sRGB albedo is what the road has drawn correctly since v16a).
+
+## Scenery on IBL (13 Dec, photo-realism phase)
+
+What is on which shader is decided by `pbr.scenery` (`pipeline/textures.py` `scenery_pbr_selection`):
+
+| Group | Default | Materials | Why |
+| --- | --- | --- | --- |
+| the test | on | `bld_render` (VERTEXCOLOR on) | the vertex-colour test since v16r |
+| no vertex colour | **on** | race-day kit (air fences, boards, bales, barriers, banners, awning, straw), `metal`, `fence`, `fence_mesh`, `sign`, `signal`, `post_red`, `marshal_hut`, `scoreboard`, `water`, `tree_crown`, `far_canopy`, leaf atlases `veg_crowns`, `veg_clusters`, window and door atlases | lap OBJs scanned 13 Dec: none carries a non-white vertex colour, so moving them loses nothing if the game ignores VERTEXCOLOR |
+| `group: vcol` | **off** (`vcol_group`) | ground and moor, banks, hedges and their fringe, shrub cards, every wall, roof and building family, bark, carpark, hardstanding | their look needs vertex colour (drift, moor patches, house tints, mossy courses, contact darkening): 74-100 % of their vertices are coloured |
+| never | legacy | the road and paint, kerb, pavement, road_side, pit lane; crowd, far land and tree line; road signs; flags, mist, wire, flat atlases | driven surfaces the driver rates; tinted far-view atlases; RETROREFLECTOR untested |
+
+- Any material goes back to legacy on its own: add it to `pbr.scenery.legacy`, then `python pipeline/textures.py lap
+  --only smc_` and `windows/build_mod.py --skip-gmt`. The GMTs do not change (the game swaps a material by name).
+- Levels (ESTIMATED until seen): albedo is the legacy colour unchanged (the legacy two-stage x2 is already divided
+  out, so `smc_<name>_Alb` = grain x colour = what the legacy shader shows); roughness from the grain, in a range per
+  material (vinyl 0.35-0.6, painted metal 0.35-0.55, galvanised steel metallic 0.65 after stock Armco 0.67, still
+  water 0.02-0.10, default 0.70-0.97 as stock concrete 0.83 and foliage 0.78); window glass albedo x 0.45 and
+  roughness 0.05, because the legacy atlas paints a sky into the glass and the IBL shader reflects the real one.
+- Moving a material does not add draw calls or triangles (same objects, same material count). The IBL shaders cost
+  more per pixel than the legacy ones (estimated small; Loch Drummond runs ~45 such materials). Texture memory, lap:
+  512 MB with the defaults (+32 MB of scenery maps; 16 MB of it the two leaf atlases); about 600 MB with
+  `vcol_group` and `bc5_normals` on (measured on the lap texture build, 13 Dec).
+- `tools/render_offline.py` draws IBL scenery from its JSON (albedo, overlay, metal/rough; vertex colour only where
+  VERTEXCOLOR is on); `--legacy-scenery` draws the old look from the same build. No IBL probe and no normal maps in
+  that renderer: compare builds and switches with it, not final looks.
+- Not done: `L2IBLTERRAIN` (four world-planar grounds, splat, anti-tiling). Its slots are known (review-v15 4.3),
+  its constant buffer is not, and the ground it would draw depends on vertex colour (drift, moor patches, contact
+  darkening), so it waits on the same test as `vcol_group`.
 
 ## Test in the game (v16r pilot or lap)
 
@@ -91,3 +122,11 @@ clipped white). v16r: `settings.detail_mean` 0.5 and `two_stage_gain` 2 (the bas
 2. In the Material Editor on `bld_render`: set `AlbedoTint` to 0.7: does the colour drop? Turn
    `VERTEXCOLOR` off and on: does anything change?
 3. Is the white-ish render now ~200 (not clipped)? Are banks and verges no longer lime?
+4. (13 Dec) Race-day kit, barriers, signs, fences, crowns, windows on IBL (default on): plausible, not glowing or
+   black? Galvanised barriers grey steel (not chrome, not dark)? Windows reflect the sky (not flat grey)? Leaves
+   lit through from behind against the sun? Water reflects? If one looks wrong, put it in `pbr.scenery.legacy`.
+5. Then flip, one at a time, rebuilding `--only smc_` + `build_mod.py --skip-gmt` each time:
+   a. `vcol_group: true` only if test 1 passed (houses in several colours). Check: moor heather drifts still
+      there; walls keep their mossy courses; the wall and hedge feet still darker; verges not one flat green.
+   b. `bc5_normals: true`: stone, bark and verge relief up close as before or crisper; flat or inside-out = off.
+

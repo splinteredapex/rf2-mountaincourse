@@ -106,6 +106,60 @@ def build(mat, e):
         mat.use_backface_culling = False
         return
 
+    ps = e.get("pbr_std")
+    if ps:
+        # scenery as L2IBLSTANDARD(BLEND) draws it: albedo (sRGB) x AlbedoTint, the BLEND overlay through Overlay,
+        # x vertex colour only if VERTEXCOLOR is on; metal and roughness from the metal/rough map (R, G). No x2.
+        slots = {"pAlb": ps["albedo"][0], "pOv": (ps.get("overlay") or [None])[0], "pMr": (ps.get("mr") or [None])[0]}
+        alb, a_ = sampled("pAlb", ps["albedo"][1])
+        if alb is not None:
+            alb.node.image.alpha_mode = "CHANNEL_PACKED" if ps.get("cutout") else "NONE"
+            col = alb
+            tint = ps.get("tint") or [1, 1, 1]
+            if any(abs(t - 1) > 1e-6 for t in tint):
+                mt = nt.nodes.new("ShaderNodeMixRGB")
+                mt.blend_type = "MULTIPLY"
+                mt.inputs[0].default_value = 1.0
+                mt.inputs[2].default_value = (*tint, 1.0)
+                nt.links.new(col, mt.inputs[1])
+                col = mt.outputs[0]
+            if ps.get("overlay"):
+                ov, _ = sampled("pOv", ps["overlay"][1])
+                if ov is not None:
+                    ov.node.image.colorspace_settings.name = "Non-Color"
+                    ov.node.image.alpha_mode = "CHANNEL_PACKED"
+                    mo = nt.nodes.new("ShaderNodeMixRGB")
+                    mo.blend_type = "OVERLAY"
+                    mo.inputs[0].default_value = 1.0
+                    nt.links.new(col, mo.inputs[1])
+                    nt.links.new(ov, mo.inputs[2])
+                    col = mo.outputs[0]
+            if ps.get("vcol"):
+                mv = nt.nodes.new("ShaderNodeMixRGB")
+                mv.blend_type = "MULTIPLY"
+                mv.inputs[0].default_value = 1.0
+                nt.links.new(col, mv.inputs[1])
+                nt.links.new(colour, mv.inputs[2])
+                col = mv.outputs[0]
+            nt.links.new(col, bsdf.inputs["Base Color"])
+            if ps.get("mr"):
+                mr, _ = sampled("pMr", ps["mr"][1])
+                if mr is not None:
+                    mr.node.image.colorspace_settings.name = "Non-Color"
+                    mr.node.image.alpha_mode = "NONE"
+                    sp = nt.nodes.new("ShaderNodeSeparateColor")
+                    nt.links.new(mr, sp.inputs[0])
+                    nt.links.new(sp.outputs[0], bsdf.inputs["Metallic"])
+                    nt.links.new(sp.outputs[1], bsdf.inputs["Roughness"])
+            bsdf.inputs["Specular IOR Level"].default_value = 0.5
+            if ps.get("cutout") and a_ is not None:
+                nt.links.new(a_, bsdf.inputs["Alpha"])
+                mat.surface_render_method = "DITHERED"
+                if hasattr(mat, "use_transparent_shadow"):
+                    mat.use_transparent_shadow = True
+            mat.use_backface_culling = False
+            return
+
     base, alpha = sampled("sBase", "UV_A")
 
     col = colour

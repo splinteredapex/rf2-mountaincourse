@@ -6,7 +6,8 @@ Step 1 (this Python): the objects within --reach of the station are cut out of t
 OBJ, re-centred on the camera (world east, north, up), with a JSON of each material's textures.
 Step 2 (Blender 4.2 portable, work/tools/blender-4.2.23-windows-x64): imports it, builds each material as rF2
 combines it (base x detail x 2 x vertex colour; cut-outs for people, leaves, flags; the road materials from their
-PBR albedo and overlay, as L2IBLROAD draws them), one sun and a sky, and renders
+PBR albedo and overlay, as L2IBLROAD draws them; scenery on L2IBLSTANDARD(BLEND) from its PBR albedo, overlay
+and metal/rough, with vertex colour only where VERTEXCOLOR is on), one sun and a sky, and renders
 the view along the road from 1.15 m above it.
 
 NOT the game's renderer: lighting and shadows differ. Road tone checked against the game on 12 Dec: Kirk Michael
@@ -180,6 +181,34 @@ def pbr_road(build, name, e):
     return {**e, "pbr_road": {**maps, "tint": adj.get("AlbedoTint", [1, 1, 1, 1])[:3]}}
 
 
+def pbr_scenery(build, name, e):
+    """Scenery on L2IBLSTANDARD / L2IBLSTANDARDBLEND (13 Dec, config/materials.yaml pbr.scenery): the game draws it
+    from its JSON's maps, not the legacy ones. Hand the renderer the albedo (sRGB; cut-out alpha where the slot is
+    CHROMAKEY), the BLEND overlay (mid-grey = no change), metal (R) and roughness (G) from the metal/rough map, the
+    AlbedoTint and the UV set of each map, and whether VERTEXCOLOR is on (off: the vertex colour is not drawn).
+    Not the game's IBL: no environment probe, no normal maps; for comparing builds and switches, not final looks."""
+    if not e or e.get("pbr") not in ("L2IBLSTANDARD", "L2IBLSTANDARDBLEND") or "--legacy-scenery" in sys.argv:
+        return e
+    f = build / "materials" / f"{name}.json"
+    if not f.exists():
+        return e
+    j = json.load(open(f, encoding="utf-8"))
+    pf = j.get("preprocessorFlags") or {}
+    on = {k for k, v in pf.items() if v == "@Null"}
+    slots = {t["Name"]: t for t in j.get("textures", []) if t.get("Texture")}
+    def m(slot, switch, uvk):
+        t = slots.get(slot)
+        return (t["Texture"] + ".dds", pf.get(uvk, "UV_A")) if t and switch in on else None
+    adj = ((j.get("parameters") or {}).get("cbParameters") or {}).get("Material_Adjust") or {}
+    alb = m("albedoMap", "ALBEDOMAP", "ALBEDOUV")
+    if not alb:
+        return e
+    return {**e, "pbr_std": {"albedo": alb, "overlay": m("albedoAltMap", "ALBEDOALTMAP", "ALBEDOALTUV"),
+                             "mr": m("metalRoughMap", "METALLICROUGHNESSMAP", "METALROUGHUV"),
+                             "cutout": "CUBETF_CHROMAKEY" in (slots["albedoMap"].get("Flags") or []),
+                             "vcol": "VERTEXCOLOR" in on, "tint": adj.get("AlbedoTint", [1, 1, 1, 1])[:3]}}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("build")
@@ -197,6 +226,8 @@ def main():
                          "near (default): LOD0 everywhere")
     ap.add_argument("--legacy-road", action="store_true",
                     help="draw the road from its legacy two-stage maps (the renders before 12 Dec), not the game's PBR albedo")
+    ap.add_argument("--legacy-scenery", action="store_true",
+                    help="draw the scenery from its legacy maps even where the build has an IBL JSON (the look before 13 Dec)")
     ap.add_argument("--grain-linear", action="store_true",
                     help="read grain maps as numbers, not sRGB colour (see render_offline_blender.py); default off = as v16r's renders")
     a = ap.parse_args()
@@ -206,7 +237,7 @@ def main():
     tmp.mkdir(parents=True, exist_ok=True)
     mats = cut(build, p, a.reach, tmp / "cut.obj", [x for x in a.parts.split(",") if x], a.faceted, a.lod)
     man = json.load(open(build / "textures/materials.json", encoding="utf-8"))["materials"]
-    mats_spec = {m: pbr_road(build, m, man.get(m)) for m in mats}
+    mats_spec = {m: pbr_scenery(build, m, pbr_road(build, m, man.get(m))) for m in mats}
     spec = {"textures": str((build / "textures").resolve()), "materials": mats_spec,
             "cam": [0.0, 0.0, a.height], "look": [q[0] - p[0], q[1] - p[1], q[2] - p[2] + a.height * 0.6],
             "obj": str((tmp / "cut.obj").resolve()), "out": str(Path(a.out).resolve()),
