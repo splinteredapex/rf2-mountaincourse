@@ -1,12 +1,12 @@
 # Handoff between the cloud build and the Windows test
 
-## 13 Dec midday: read this first (v16w installed; v16x to follow before 20:00)
+## 13 Dec midday: read this first (v16w installed; 0.17.0 (was v16x) to follow before 20:00)
 
 **v16w is in ModDev** (installed about 10:40 13 Dec, rF2 was not running; backup `out/backup/build_lap_v16w`; changes
 in `build/lap/CHANGES.md`). Worst 180-degree view (Full) 1,218,225 tris / 870 objects; lap 14.81 M tris; textures
 588 MB; film check edges 96.8 %, buildings 92.3 %, bare runs 21; export 0 errors. Review: `docs/reviews/review-v16w.md` (nothing blocks loading; load estimate 16-21 s warm; fps risk is the moor cards' overdraw).
 
-**Chris's drive at 20:00 (v16w, or v16x if installed by then):**
+**Chris's drive at 20:00 (v16w, or 0.17.0 if installed by then):**
 - [ ] fps holds 60+ on the triple screens, above all on the Mountain (new moor plants, +0.9 M lap tris) and Windy Corner
 - [ ] warm and cold load times (pass mark about 20 s warm)
 - [ ] stills at 42.5 / 45 / 47.5 / 51 / 53.5 km: moor colour (renders read too yellow), plants side-on, wall tone
@@ -20,7 +20,7 @@ in `build/lap/CHANGES.md`). Worst 180-degree view (Full) 1,218,225 tris / 870 ob
 - [ ] fallbacks: game refuses the track -> `performance.lod.object_lodding: false`; slow load -> `scenery.moor_cover.v2.enabled`
   off first, then `scenery.near_detail.tufts` (both need a re-export: the draw distances are also in the meshes)
 
-**Next build v16x (in progress):** height profile lag fix and Chris's car heights (docs/car-run-20261213.md; crests
+**Next build 0.17.0 (was v16x; versions are now major.minor.patch, CLAUDE.md "Versions"):** height profile lag fix and Chris's car heights (docs/car-run-20261213.md; crests
 were about 30 m late), the Gooseneck rebuilt to Chris's photo and the films, fixes from review-v16w.
 
 ## 13 Dec morning (superseded)
@@ -372,7 +372,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 
 ---
 
-Last updated: 13 Dec 2026, 10:45 (Windows: v16w installed, review running; v16x in progress)
+Last updated: 13 Dec 2026, 10:45 (Windows: v16w installed, review running; 0.17.0 in progress)
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## History: for the cloud build (v12)

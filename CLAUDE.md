@@ -12,7 +12,7 @@ important as looks. Chris (SplinteredApex) owns the project and drives every bui
 
 | Side | Where | Does |
 | --- | --- | --- |
-| **Cloud build** | Claude Code in the cloud, Linux | Data, generators (`pipeline/`), the build: `build/lap` zipped as `full-lap-vNN.zip` |
+| **Cloud build** | Claude Code in the cloud, Linux | Data, generators (`pipeline/`), the build: `build/lap` zipped as `full-lap-vX.Y.Z.zip` |
 | **Windows test** | Chris's gaming PC, Claude Code in VS Code | Blender GMT export, ModDev install and tests, `.rfcmp`; records each run in `docs/windows-findings.md` |
 
 Both work on **`grip-and-events`**: pull before starting, push when done. Never merge a pull request.
@@ -27,10 +27,21 @@ Cloud feature branches (`claude/...`) are merged into `grip-and-events` by the c
   "For the Python pipeline", is the standing list for the cloud.
 - **Builds:** the cloud publishes each zip as a GitHub release asset, so the Windows side can fetch
   it without Chris:
-  `gh release create build-vNN full-lap-vNN.zip --target grip-and-events --title "full-lap vNN" --notes-file <changes>`.
+  `gh release create build-vX.Y.Z full-lap-vX.Y.Z.zip --target grip-and-events --title "full-lap vX.Y.Z" --notes-file <changes>`.
   Releases are public on a public repo; the zip must hold nothing private (no partner logos or
   boards, no rider recordings). If `gh` is not available, say so in the handoff, and Chris
   downloads the zip to `C:\Users\cp-s\Downloads`.
+
+## Versions (Chris, 13 Dec 2026)
+
+Builds are numbered **major.minor.patch** (semantic versioning), written `vX.Y.Z` in file names, tags and docs, and set
+in `config/package.yaml` `version` before each build (it shows on the loading screen and in the credits).
+- **Major:** a Sim Centre release, or a change that breaks setups or saved data. 0.x until the first release (1.0.0).
+- **Minor:** a normal build with new or changed content.
+- **Patch:** a fix-only rebuild of the same content (a build that failed to load, a hotfix).
+
+The old numbering ran v12 to v16x; **v16x became 0.17.0**, so v16 = 0.16. Older names (review-v16w.md, build-v16w)
+stay as they are.
 
 ## Rules
 
@@ -64,12 +75,12 @@ Cloud feature branches (`claude/...`) are merged into `grip-and-events` by the c
 
 ## Review after every build (Chris, 10 Dec 2026)
 
-Each time a build is completed (a new `build/lap`, numbered vNN and installed in ModDev), start a
+Each time a build is completed (a new `build/lap`, numbered vX.Y.Z and installed in ModDev), start a
 **Opus sub-agent** (Agent tool, `model: "opus"`; Chris, 12 Dec: default to Opus, Fable 5.2 only for the
 biggest challenges, such as a milestone review before a Sim Centre release) to review it for **quality, reliability,
 performance, immersion and closeness to reality**. Brief it with the build number, what changed
 (`build/lap/CHANGES.md`, the findings), and the previous review. It writes its findings to
-`docs/reviews/review-vNN.md`: evidence-based, seen vs estimated marked, sources credited. The file must
+`docs/reviews/review-vX.Y.Z.md`: evidence-based, seen vs estimated marked, sources credited. The file must
 end with **the delta between this build and the north star** (the most realistic rFactor 2 model of the
 TT Mountain Course possible, at pass/fail frame rate and load time): what is still missing or wrong, by
 area, ranked by how far it holds the course back, and a prioritised plan to close it. Read-only apart
