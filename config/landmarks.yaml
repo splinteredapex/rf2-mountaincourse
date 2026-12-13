@@ -241,6 +241,18 @@ landmarks:
     measured: position (map point "Jubilee Oak Tree", OpenStreetMap via Overture land layer, on the roundabout island at 2,633 m); seen in the 2023 onboard (74.5-75.5 s, film station about 2,575-2,590 m) one big broad tree standing alone in the middle of the junction, straight ahead of the rider, in front of Braddan Bridge House; the "Jubilee Oak roundabout" named in Department of Infrastructure resurfacing notices and Manx Radio news (2025-2026), also called the Centenary Oak
     estimated: height 18 m and crown width (by eye from the film frame against the two-storey house behind it), species drawing (our generic oak)
 
+  # Governor's Bridge, 0.20.0: the whitewashed pillar on the kerbed island at the hairpin's nose (road.islands entry of
+  # the same island name draws the island and keeps the road clear of it).
+  - name: Governor's Bridge pillar
+    type: pillar
+    point: [238998.35, 477933.6]
+    island: Governor's Bridge pillar island
+    radius_m: 0.8
+    height_m: 1.3
+    look: render_white
+    measured: seen in the 2023 onboard (1241.6-1242.8 s) a round whitewashed rubble pillar on a kerbed island at the hairpin's nose, passed on the right; seen in the 2025 onboard (1026.4-1033.3 s) the white stone at the bend
+    estimated: point (no map feature), diameter 1.6 m and height 1.3 m by eye against the bike, the island round
+
   - name: Braddan Bridge House (Joey Dunlop Foundation), outside of the left-hander
     building: Joey Dunlop Foundation
     model: cottage

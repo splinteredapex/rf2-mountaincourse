@@ -703,3 +703,32 @@ through one, and it does not shorten visibility along the road.
   `mist.draw` off. Also to judge: draw order against trees and the sky, and whether the cloud
   reflection term (colour-map alpha) tints it.
 
+
+## Governor's Bridge reworked (0.20.0)
+
+Chris, 0.19.2 lap (13 Dec): "Governors Bridge looks completely broken". Compared: the 2023 and 2025 onboards (frames by
+true station, `tools/film_survey.py frame`, 59,780-60,030), Chris's stills (`c031_005`-`c031_012`) and offline renders of a
+section build 59.3-60.5 km (`out/govbridge/`, not committed).
+
+- **Road heights** (`elevation.profile_shapes`, `pipeline/build_track.py profile_shapes`): the dip was about 2 m deep with
+  its bottom right after the hairpin, because most logged passes there were rides along Glencrutchery Road, the
+  embankment 5-35 m away. Now 4.5 m deep, the low point at the mapped bridge over the stream (map 59,913-59,925), about
+  11 % down and 6-9 % back up. MEASURED: the one ride that takes the dip (depth 4.2-4.8 m, ends level); SEEN: map bridge
+  and stream, films; ESTIMATED: the shape. Worst vertical load in the dip at the 0.19.2 AI's speeds 0.19 g.
+- **Edges** (`scenery.survey_edge_fixes`): the hedge bank no longer wraps round the inside of the hairpin (the films show
+  boards, a stone block, the white pillar, lawn and trees set back); behind the boards on the left of the dip an ivy
+  hedge instead of the 2-3 m stone wall inferred from a low-confidence 2025 row.
+- **The junction** (second pass, same day; frames by film time in `out/govbridge/film/hp`, sheet
+  `out/govbridge/junction_before_after_film.jpg`): the course turns through the open mouth of the mini-roundabout
+  junction, round the nose of a kerbed island carrying a round whitewashed pillar. `road.widen` adds 4.5 m on the
+  outside (left) over map 59,840-59,868, the inside edge kept (half width there 3.1 -> 5.2-5.5 m); `road.islands` +
+  landmark `type: pillar` draw the island (kerb radius 2 m) and the pillar (1.6 m across, 1.3 m high) at an ESTIMATED
+  point (no map feature), and keep race-day boards and people off it (`clear_kinds`). AI (whole-lap aiw on the 0.19.2
+  line with both passes' changes): lap 18:57.2 -> 18:56.8, hairpin 35.6 -> 34.8 km/h, speeds change only at 37.5-37.7 km
+  (Schoolhouse) and 59.8-60.0 km.
+- **Crowd**: `closed.zones` in config/crowds.yaml takes a `side`; the right from map 59,820 to 59,990 (inside of the hairpin,
+  right of the dip) is marshals only, as the 2025 row and the 2023 frames show. The lawn outside (left) keeps its people.
+- **Tree tunnel** (`scenery.survey_tree_tunnels`): trees 3.5-6 m apart, 15-21 m, beech, sycamore and ash over 59,895-60,070.
+  Renders: more crown overhead, but still sky down the middle and over the exit, where the films show a near-closed
+  tunnel; the junction mouths at the exit keep trees off the left. Still to do, with the boards that wrap the island
+  (the film has them stop at a stone block) and the island's wedge shape.

@@ -246,6 +246,8 @@ class Landmarks:
                     self._wall_run(it, lay, surface, P)
                 elif kind == "tree":
                     self._tree(it, lay, surface, P)
+                elif kind == "pillar":
+                    self._pillar(it, lay, surface, P)
                 elif kind == "board":
                     from landmark_models import name_board
                     name_board(self, it, lay, surface, P)
@@ -325,6 +327,26 @@ class Landmarks:
             if band > 0:
                 _octo(lay, pad.get("band_look", "sign_red"), x, y, zb + h_ - band, zb + h_, r_, P=P, kind="RaceDay", sides=10)
         self.rows.append(self._row(it, Point(x, y), "tree", note))
+
+    def _pillar(self, it, lay, surface, P):
+        """A round stone pillar on a kerbed road island at a map point (`point: [e, n]`, EPSG:27700; Governor's Bridge,
+        0.20.0). The island is the road.islands entry of the same name (`island:`), drawn as at Braddan; the pillar is a
+        16-sided drum, radius_m and height_m, in `look`. Solid: a car that hits it stops."""
+        sc = self.sc
+        x, y = float(it["point"][0]), float(it["point"][1])
+        if float(np.min((sc.pe - x) ** 2 + (sc.pn - y) ** 2)) > 30.0 ** 2:
+            raise _NotFound                      # not in this section
+        isl = next((i_ for i_ in getattr(sc, "road_islands", None) or []
+                    if i_.get("name") == it.get("island") and i_.get("enabled", True)), None)
+        dz = 0.0
+        if isl is not None:
+            self._island(lay, surface, P, x, y, isl)
+            dz = float(isl.get("kerb_h_m", 0.10))
+        from street_furniture import _octo
+        z = float(surface(np.array([x]), np.array([y]))[0]) + dz - 0.05
+        _octo(lay, it.get("look", "render_white"), x, y, z, z + float(it.get("height_m", 1.3)),
+              float(it.get("radius_m", 0.8)), P=P, kind="Walls", sides=16)
+        self.rows.append(self._row(it, Point(x, y), "pillar", "point from the films and map (ESTIMATED)"))
 
     def _island(self, lay, surface, P, x, y, isl):
         """A round road island at (x, y): a pale mountable kerb and paved apron (face sloped at 45 degrees, kerb_h_m
