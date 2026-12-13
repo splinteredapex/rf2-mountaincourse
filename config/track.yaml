@@ -328,6 +328,10 @@ markings:
     # junction, and no lane lines run round the bend (the 1,880-1,942 and 1,942-2,010 lines were not there). SEEN: a
     # second lane on the Quarterbridge Road entry (film 53.5-54.0 s), two Peel Road lanes into the first
     # mini-roundabout (film 57.0 s, turn arrows), two leaving (film 59.0 s). ESTIMATED: positions across, ends.
+    # St Ninian's crossroads, 13 Dec 2026 (line-paint check): SEEN (2023 film 20.2-21.2 s, survey row 323-385 "lane line
+    # dividing left-turn lane"): a left-turn lane on the Bray Hill approach, a left-turn arrow in it and an ahead arrow in
+    # the lane beside the centre line. ESTIMATED: ends (+-10 m), the line at half the half width.
+    - {from_m: 323, to_m: 384, at: [0.5], basis: "seen (2023 film 20.2-21.2 s): left-turn lane at St Ninian's; position and ends estimated"}
     - {from_m: 1925, to_m: 1940, at: [0.5], basis: "seen (2023 film 53.5-54.0 s, aerial 13 Dec): second entry lane; position estimated"}
     - {from_m: 1962, to_m: 1981, at: [-0.5], basis: "seen (2023 film 57.0 s, aerial 13 Dec): two Peel Road lanes into the junction; position estimated"}
     - {from_m: 2004, to_m: 2110, at: [-0.5], basis: "seen (2023 film 59.0 s, f_0060, f_0061): lane count; positions estimated"}
