@@ -39,64 +39,84 @@ panels:
 # tower corner"; photograph 8170923: a white-framed portrait sign on the dark band, navy top with the TT logo, white
 # lower part with RST in dark, a red strip at the foot). SEEN: the sign and its parts. ESTIMATED: its size (0.6 x
 # 1.05 m), the colours (navy #1c2a5a, red #c8102e), the small ISLE OF MAN line under the logo not drawn.
-  # Face sizes from the tower model (front 6.7 m, cant 2.55 m, side 3.9 m; bands 1.25 m high).
-  gs_rst_front:
-    size_m: [6.7, 1.25]
+  # Face sizes from the tower model (13 Dec, second pass): the box front is a flat 3.15 m each side of a central bay,
+  # its centre facet 2.6 m between two cants 1.14 m wide (photograph 7993065, frontal); the sides 5.7 m; bands 1.25 m.
+  # Photograph 7993065: top band RST / TT / RST / TT / RST across the five front facets; middle MONSTER ENERGY / claw /
+  # MONSTER ENERGY; bottom Official Telecommunications Partner and disc / the big disc / the same. The middle and bottom
+  # bands' cants are plain band (SEEN in 7993065 at its size; ESTIMATED where it is unclear).
+  # crop: [x0, y0, x1, y1] shares of the trimmed logo (the Monster claw alone is its left 0.317).
+  gs_rst_flat:
+    size_m: [3.15, 1.25]
     bg: "#1f2022"
     items:
-      - {image: rst.png, box: [0.30, 0.12, 0.70, 0.56]}
-      - {text: "OFFICIAL SAFETY PARTNER", font: sans_bold, ink: "#f2f2f2", box: [0.25, 0.66, 0.75, 0.84], spacing: 0.12}
+      - {image: rst.png, box: [0.20, 0.10, 0.80, 0.56]}
+      - {text: "OFFICIAL SAFETY PARTNER", font: sans_bold, ink: "#f2f2f2", box: [0.10, 0.66, 0.90, 0.84], spacing: 0.12}
+  gs_rst_centre:
+    size_m: [2.6, 1.25]
+    bg: "#1f2022"
+    items:
+      - {image: rst.png, box: [0.16, 0.10, 0.84, 0.56]}
+      - {text: "OFFICIAL SAFETY PARTNER", font: sans_bold, ink: "#f2f2f2", box: [0.06, 0.66, 0.94, 0.84], spacing: 0.12}
   gs_tt_cant:
-    size_m: [2.55, 1.25]
+    size_m: [1.14, 1.25]
     bg: "#1f2022"
     items:
-      - {rect: "#f4f4f2", box: [0.382, 0.08, 0.618, 0.92]}             # the sign, white frame
-      - {rect: "#1c2a5a", box: [0.392, 0.10, 0.608, 0.52]}             # navy top
-      - {image: tt.png, box: [0.398, 0.16, 0.602, 0.46]}
-      - {image: rst.png, tint: "#1c2a5a", box: [0.400, 0.60, 0.600, 0.74]}
-      - {rect: "#c8102e", box: [0.392, 0.82, 0.608, 0.89]}             # red strip at the foot
+      - {rect: "#f4f4f2", box: [0.235, 0.08, 0.765, 0.92]}             # the sign, white frame
+      - {rect: "#1c2a5a", box: [0.257, 0.10, 0.743, 0.52]}             # navy top
+      - {image: tt.png, box: [0.270, 0.16, 0.730, 0.46]}
+      - {image: rst.png, tint: "#1c2a5a", box: [0.280, 0.60, 0.720, 0.74]}
+      - {rect: "#c8102e", box: [0.257, 0.82, 0.743, 0.89]}             # red strip at the foot
   gs_rst_side:
-    size_m: [3.9, 1.25]
+    size_m: [5.7, 1.25]
     bg: "#1f2022"
     items:
-      - {image: rst.png, box: [0.12, 0.25, 0.88, 0.75]}
-  gs_monster_front:
-    size_m: [6.7, 1.25]
+      - {image: rst.png, box: [0.25, 0.10, 0.75, 0.56]}
+      - {text: "OFFICIAL SAFETY PARTNER", font: sans_bold, ink: "#f2f2f2", box: [0.22, 0.66, 0.78, 0.84], spacing: 0.12}
+  gs_monster_flat:
+    size_m: [3.15, 1.25]
     bg: "#1f2022"
     items:
-      - {image: monster_energy.png, box: [0.25, 0.08, 0.75, 0.92]}
-  gs_monster_cant:
-    size_m: [2.55, 1.25]
+      - {image: monster_energy.png, box: [0.06, 0.10, 0.94, 0.90]}
+  gs_monster_centre:
+    size_m: [2.6, 1.25]
     bg: "#1f2022"
     items:
-      - {image: monster_energy.png, box: [0.06, 0.14, 0.94, 0.86]}
+      - {image: monster_energy.png, crop: [0.0, 0.0, 0.317, 1.0], box: [0.2, 0.06, 0.8, 0.94]}
   gs_monster_side:
-    size_m: [3.9, 1.25]
+    size_m: [5.7, 1.25]
     bg: "#1f2022"
     items:
-      - {image: monster_energy.png, box: [0.10, 0.10, 0.90, 0.90]}
-  gs_sure_front:
-    size_m: [6.7, 1.25]
+      - {image: monster_energy.png, box: [0.15, 0.10, 0.85, 0.90]}
+  gs_sure_flat:
+    size_m: [3.15, 1.25]
     bg: "#1f2022"
     items:
-      - {text: "Official", font: sans, ink: "#f2f2f2", box: [0.22, 0.18, 0.66, 0.38], align: left, group: 1}
-      - {text: "Telecommunications", font: sans, ink: "#f2f2f2", box: [0.22, 0.40, 0.66, 0.60], align: left, group: 1}
-      - {text: "Partner", font: sans, ink: "#f2f2f2", box: [0.22, 0.62, 0.66, 0.82], align: left, group: 1}
-      - {image: sure.png, box: [0.68, 0.08, 0.86, 0.92]}
-  gs_sure_cant:
-    size_m: [2.55, 1.25]
+      - {text: "Official", font: sans, ink: "#f2f2f2", box: [0.06, 0.18, 0.62, 0.38], align: left, group: 1}
+      - {text: "Telecommunications", font: sans, ink: "#f2f2f2", box: [0.06, 0.40, 0.62, 0.60], align: left, group: 1}
+      - {text: "Partner", font: sans, ink: "#f2f2f2", box: [0.06, 0.62, 0.62, 0.82], align: left, group: 1}
+      - {image: sure.png, box: [0.66, 0.08, 0.94, 0.92]}
+  gs_sure_centre:
+    size_m: [2.6, 1.25]
     bg: "#1f2022"
     items:
-      - {image: sure.png, box: [0.06, 0.12, 0.40, 0.88]}
-      - {text: "Official", font: sans, ink: "#f2f2f2", box: [0.44, 0.24, 0.95, 0.40], align: left, group: 1}
-      - {text: "Telecommunications", font: sans, ink: "#f2f2f2", box: [0.44, 0.42, 0.95, 0.58], align: left, group: 1}
-      - {text: "Partner", font: sans, ink: "#f2f2f2", box: [0.44, 0.60, 0.95, 0.76], align: left, group: 1}
+      - {image: sure.png, box: [0.2, 0.03, 0.8, 0.97]}
   gs_sure_side:
-    size_m: [3.9, 1.25]
+    size_m: [5.7, 1.25]
     bg: "#1f2022"
     items:
-      - {text: "sure.com", font: sans, ink: "#f2f2f2", box: [0.08, 0.34, 0.58, 0.66], align: left}
-      - {image: sure.png, box: [0.62, 0.10, 0.92, 0.90]}
+      - {text: "sure.com", font: sans, ink: "#f2f2f2", box: [0.20, 0.34, 0.60, 0.66], align: left}
+      - {image: sure.png, box: [0.64, 0.10, 0.82, 0.90]}
+  # The core's side facing the approach: a tall dark banner with three Monster Energy claws one above the other
+  # (Street View, October 2010, from the road opposite; Chris's screenshot, reference only). SEEN: three claws, stacked,
+  # dark ground, no windows on that face. ESTIMATED: its size (1.8 x 7.5 m), and whether it still hangs in 2025.
+  gs_monster_banner_v:
+    size_m: [1.8, 7.5]
+    px_per_m: 96
+    bg: "#141416"
+    items:
+      - {image: monster_energy.png, crop: [0.0, 0.0, 0.317, 1.0], box: [0.10, 0.03, 0.90, 0.31]}
+      - {image: monster_energy.png, crop: [0.0, 0.0, 0.317, 1.0], box: [0.10, 0.36, 0.90, 0.64]}
+      - {image: monster_energy.png, crop: [0.0, 0.0, 0.317, 1.0], box: [0.10, 0.69, 0.90, 0.97]}
 
   # ---- The Quarterbridge, east end facing the approach (2023 onboard 55.6-56.3 s: OKELL'S in dark Roman capitals
   # with serifs, FINE ALES smaller under it, painted on the buff render; photograph Geograph 5734331 of 31 Mar 2018:
