@@ -162,7 +162,12 @@ def grain_maps(put, dname, rgb_d, rough_d, height, target, P):
     lo, hi = P.get("roughness_range", [0.55, 0.92])
     r = lo + (hi - lo) * np.clip(rough_d, 0, 1)
     alb = np.dstack([np.clip(rgb_d * target, 0, 1), r])
-    if height is not None:
+    if GRAIN_AO.get(dname) is not None:   # a CC0 scan's own AO (the share not baked into its grain)
+        ao = np.clip(GRAIN_AO[dname], float(P.get("ao_min", 0.55)), 1)
+        cap = int(P.get("aos_max", 1024))
+        while ao.shape[0] > cap:
+            ao = _resize(ao, (ao.shape[0] // 2, ao.shape[1] // 2))
+    elif height is not None:
         h = height - texgen.blur(height, 6)
         ao = np.clip(1 + h / (4 * h.std() + 1e-9), 0.55, 1)
     else:
@@ -298,6 +303,11 @@ def calibrate(rgb, m, mask=None):
         lin = lin * float(m["lum"]) / max(y, 1e-6)
     out[..., :3] = _lin_to_srgb(lin)
     return out
+
+
+# ambient occlusion of the grains that come from a CC0 scan (pipeline/textures.py cc0_detail), by detail name: the
+# AO/specular map uses the scan's own AO in place of the one derived from the grain's relief
+GRAIN_AO = {}
 
 
 def aos_map(put, dname, height, P, size=None, key=None):
