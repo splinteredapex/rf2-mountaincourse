@@ -497,7 +497,9 @@ def main(section="lap", config=None):
     coll_chunks = {r["name"].split("_")[1] for r in rows if r["name"].startswith("CollVerge")}
     lst = out / "collision_replaced.csv"
     replaced = set(lst.read_text().split()[1:]) if lst.exists() and any(r["name"].startswith("CollSolid") for r in rows) else set()
+    mist_rows = []
     if not (track.get("mist") or {}).get("draw", True):       # hill fog left out of the game files
+        mist_rows = [r for r in rows if r["name"].startswith("Mist")]   # (kept as the variants/mist.scn A/B file)
         rows = [r for r in rows if not r["name"].startswith("Mist")]
     problems = []
     seen = set()
@@ -670,6 +672,20 @@ def main(section="lap", config=None):
         xyz_ = np.array([[float(r_["x_east"]), float(r_["y_north"]), float(r_["z_up"])] for r_ in rows_c])
         l3 = float(np.linalg.norm(np.diff(xyz_, axis=0), axis=1).sum())
         (var_dir / f"{vname}.gdb").write_text(gdb_text(layout, venue, cfg, tv, dict(info, length_m=l3)), newline="\r\n")
+    if mist_rows:
+        # Mist off by default (13 Dec, evaluation-20261213 item 6: the 2023 film has clear tops in every Mountain frame),
+        # still switchable: variants/mist.scn is the default scene plus the hill-fog shells (their GMTs are exported as
+        # before), `python windows/layout_only.py --variant mist`; or mist.draw: true in config/track.yaml.
+        var_dir.mkdir(parents=True, exist_ok=True)
+        ml = []
+        for r in mist_rows:
+            n = r["name"]
+            lod_ = draw_limit(r, draw_m, lod, draw_m_material) + float(r["radius_m"])
+            vis = VIS[detail.get("Mist", "low")]
+            vis = f"  VisGroups=({vis})\n" if vis else ""
+            ml.append(f"Instance={n}\n{{\n{vis}  MeshFile={n}.gmt CollTarget=False HATTarget=False "
+                      f"LODIn=(0.0) LODOut=({lod_:.1f})\n}}\n")
+        (var_dir / "mist.scn").write_text("\n".join(lines + ml), newline="\r\n")
     if var_dir.exists():
         print(f"variants (windows/layout_only.py --variant <name>): {sorted(f.name for f in var_dir.iterdir())}")
     problems += lint_lod(scn_text, rows)

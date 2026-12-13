@@ -299,7 +299,11 @@ collision:
   solid_lid_below_m: 1.6           # things lower than this get a top (a car can land on them); taller ones do not
 
 mist:
-  draw: true                       # false: leave the hill fog (Mist_*) out of the .scn; then run rf2_files.py. Shape: config/course.yaml mist
+  # Off by default from 13 Dec (evaluation-20261213 item 6): the 2023 onboard has clear tops in every Mountain frame
+  # (s_42500-s_54000, seen), and the shells are layered alpha over the hills (fill cost on the side screens). Kept
+  # switchable: build/lap/rf2/variants/mist.scn is the scene with them (`python windows/layout_only.py --variant mist`,
+  # back with --step 0); or draw: true here and run rf2_files.py. The Mist_* GMTs are still exported. Shape: config/course.yaml mist
+  draw: false
 
 markings:
   # Road paint (pipeline/markings.py). Where each marking is comes from data/road_markings.csv (seen in
