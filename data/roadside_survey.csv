@@ -5049,7 +5049,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 38445,38445,L,side_road,houses_both,,,seen about 40 m; falls slightly; stone wall at corner,low,video_2023,786.2,786.2
 38445,38471,R,edge,brick_wall,low,2,low red-brick wall with pillars and railings,high,video_2023,786.2,786.9
 38445,38558,R,trees,trees_back,,,park trees behind railings,med,video_2023,786.2,789.5
-38460,38528,L,building,other,,,white 3-storey modern flats with balconies,high,video_2023,786.6,788.5
+38460,38528,L,building,terrace,,,white 3-storey modern flats with balconies (value was other until 13 Dec: flats are homes so they get windows),high,video_2023,786.6,788.5
 38460,38526,L,building,terrace,,1,"modern white 3-storey terrace, stone plinths",med,video_harrison,642.1,643.5
 38460,38528,L,edge,railings,mid,2,"black iron railings on low brick wall, white 3-storey flats behind",high,video_2023,786.6,788.5
 38460,38526,L,edge,garden_wall_low,low,1,"low stone-plinth walls, modern white terraces behind",med,video_harrison,642.1,643.5
