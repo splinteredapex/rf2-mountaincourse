@@ -93,6 +93,26 @@ village_depth: {enabled: true, recess_m: 0.12, head_shadow: 0.38, jamb_shadow: 0
 # details, groove, wet: rubber and wet shine? then the other tarmacs, terrain, walls, leaves.
 # All values are estimates until the Windows run checks them (the game's Material Editor at
 # http://localhost:5397/materialeditor/index.html#/ changes them live; copy what works back here).
+# Ageing (Chris, 13 Dec, 0.19.2 lap: "All tyre barriers need 'ageing' ... scuffed, worn, rubber marks etc, especially at
+# the bottom. This should apply to lamppost wraps too. And sponsor hoardings."). Baked into the legacy colour maps
+# (pipeline/wear.py; the scenery IBL materials are off): sun fade, grime, rain runs, road film over the bottom 30-50 cm,
+# spray speckle, black tyre and footrest smears low down, scratches, creases. Where SEEN: films (sheets 03, 04: the foot
+# of the Quarterbridge and Braddan blocks and boards); every amount ESTIMATED. enabled: false = the 0.19.2 maps and UVs.
+#   barriers   plain air fences and one-colour boards: one 16 m x full-height map each (u metres along from a
+#              place-dependent start, v foot to top), 4096 x 512; the UVs come from street_furniture.air_fence /
+#              sheeted_barrier. strength scales every wear layer (0 = clean, as new; 1 = the film's look)
+#   pads       pole pads (lamp-post and telegraph-pole wraps) and the red-and-white foam blocks: one new atlas material,
+#              race_pad (2048 x 1024; 4 worn red and 4 white blocks, 8 pads), a cell per item picked by place
+#   hoardings  printed boards (ad_NN, af_ad_NN): the print faded, slack between ties, stains, a dirty foot; made from
+#              the art in private/hoardings at texture time (textures.advert), two differently worn prints per 8 m map
+ageing:
+  enabled: true
+  barriers: {enabled: true, strength: 1.0, period_m: 16.0, size: [4096, 512],
+             materials: [air_fence, air_fence_blue, air_fence_white, board_red, board_blue, board_black],
+             height_m: {air_fence: 1.3, air_fence_blue: 1.3, air_fence_white: 1.3, board_red: 1.1, board_blue: 1.1, board_black: 1.1}}
+  pads: {enabled: true, strength: 1.0}
+  hoardings: {enabled: true, strength: 1.0}
+
 pbr:
   enabled: true
   road:

@@ -173,8 +173,9 @@ def main(section="lap", config=None):
     road = cKDTree(cl[:, :2])
     road_poly = road_area(cl)
     spath = root / "config/surfaces.yaml"
-    resp = {m: name for name, s_ in ((yaml.safe_load(spath.read_text()) if spath.exists() else {}).get("surfaces") or {}).items()
-            for m in (s_.get("materials") or [])}               # material -> surface (response) name
+    from tdf import load_surfaces                       # with the soft_pads switch: pads and blocks give like air fences
+    resp = {m: name for name, s_ in (load_surfaces(spath) if spath.exists() else {}).items()
+            for m in s_["materials"]}                     # material -> surface (response) name
     groups: dict[str, list] = defaultdict(list)       # chunk[_response] -> (material, triangles)
     replaced, kept, before = [], Counter(), 0
     passing = set(c["pass_through"] or [])
