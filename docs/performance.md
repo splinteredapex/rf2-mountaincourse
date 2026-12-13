@@ -34,6 +34,35 @@ gaming PC run replaces them with real ones: `performance.budget` in `config/trac
 `python pipeline/rf2_files.py lap` prints the worst point of the lap at each detail setting and writes
 `build/lap/draw_budget.csv`: the worst point of each 5 km, by kind of object.
 
+## Measuring fps (test bed, from 13 Dec 2026)
+
+The game does not report fps, so `TestBed.exe` (`windows/testbed.py`) runs **Intel PresentMon 2.6.1** (official
+signed release, approved by Chris 13 Dec; git-ignored at `work/tools/presentmon/PresentMon-2.6.1-x64.exe`, the path
+is `PRESENTMON` in `windows/fps.py`) beside the screen capture and lap logger, with
+`--process_name "rFactor2 Mod Mode.exe" --date_time --no_console_stats --session_name TestBedFps`. It runs without
+elevation (it warns that it cannot name other accounts' processes; the game runs under Chris's). It keeps recording
+through Steam's restart of the game and is stopped with Ctrl+Break once the game has been gone 60 s. If PresentMon
+is missing or fails, the drive goes on without fps.
+
+After the drive each frame is placed on the lap: PresentMon's `TimeInDateTime` (local wall clock, ns) against
+`out/rf2_state_<time>.csv` (`windows/rf2_state.py`, twice a second: `time` in ms from 13 Dec, `et`, `phase`,
+`realtime`, `lapdist`; older whole-second logs are refined from `et` to about 0.1 s). Frame time is
+`MsBetweenPresents`. Only frames with the player in the car count (`realtime` true and a lap distance): menus,
+garage and monitor are left out. Output in the run's capture folder:
+
+| File | Holds |
+| --- | --- |
+| `presentmon.csv` | PresentMon's raw rows (one per frame) |
+| `fps_by_km.csv` | per 500 m: `from_m`, `to_m`, `frames`, `seconds`, `avg_fps` (frames / seconds), `low1_fps` (1000 / 99th-percentile frame time), `low01_fps` (99.9th), `worst_ms` |
+| `fps_summary.txt` | what the test bed prints at the end: whole lap (average, 1 % and 0.1 % low), Quarterbridge, Glen Helen, Kirk Michael, Ramsey, the Verandah, Windy Corner, Creg-ny-Baa (ranges from `data/pace_notes.csv`, `PLACES` in `fps.py`), the three worst 10 km stretches, and the verdict |
+
+The film-against-game sheets (`windows/lap_sheets.py`) add "fps here" for each sheet's 500 m. Rerun after the
+fact: `python windows/fps.py --capture out/capture/<run>` (`--state out/rf2_state_<time>.csv` to choose the log).
+
+**Pass mark:** 60+ fps on the Sim Centre rigs (RTX 3080) reads as **100-110 fps on the test PC** (review-v16w), on
+the 1 % lows at the worst places: PASS at 110 or more, MARGINAL 100-110, SHORT under 100. The summary judges the
+worst 500 m and the whole lap. (The older 160 fps mark above was for 120 fps on the projector rig.)
+
 ## What keeps the numbers down
 
 - **Draw distance per kind** (`performance.draw_m`): paint 350 m, leaf clusters 350 m, furniture 400 m,

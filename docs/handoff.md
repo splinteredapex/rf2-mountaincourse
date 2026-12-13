@@ -212,8 +212,10 @@ sheeted barriers and boards; 16 new painted kerbs.
   `rf2_state.py`, Chris drives (HDR off), then `lap_sheets.py --capture out/capture/run14_*`.
   First target: the green road (textures are grey, so shading or material).
 - **Test bed in one click: `TestBed.exe`** (repo root; source `windows/testbed.py`, rebuild line in
-  `windows/testbed_launcher.py`): HDR off, Steam closed, capture + lap logger, ModDev; after the drive HDR
-  back on and film-against-game sheets in `out/sheets`.
+  `windows/testbed_launcher.py`): HDR off, Steam closed, capture + lap logger + PresentMon (fps), ModDev; after
+  the drive HDR back on, `fps_by_km.csv` and an fps summary (whole lap, named places, worst 10 km, against the
+  100-110 fps floor; `docs/performance.md` "Measuring fps"), and film-against-game sheets in `out/sheets` with the fps
+  at each. Rebuilt 13 Dec 21:02.
 - TT rig (11 Dec, owner): RTX 3080, Ryzen 7 5800X3D, three 1080p projectors at 120 Hz (5760 x 1080) (`docs/performance.md`). 3080 taken as 10 GB (Chris, 11 Dec).
 - Read `docs/knowledge.md` before modelling.
 

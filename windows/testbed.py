@@ -1,6 +1,6 @@
 """The test bed in one step: what TestBed.exe (repo root) runs.
 
-    python windows/testbed.py [--name run15] [--every 2] [--no-capture] [--no-sheets] [--keep-hdr]
+    python windows/testbed.py [--name run15] [--every 2] [--no-capture] [--no-sheets] [--no-fps] [--keep-hdr]
 
 1. Turns Windows HDR off on every screen that has it on (stills come out washed out with HDR on),
    and remembers which, to turn them back on at the end.
@@ -8,16 +8,21 @@
    running (Run 14); with Steam closed the game starts Steam itself.
 3. Starts the screen capture (windows/capture_lap.ps1: a still of all three screens every --every s)
    and the lap-distance logger (windows/rf2_state.py). Both wait for the game and stop when it closes.
+   With them, PresentMon records every frame the game presents (windows/fps.py; it keeps recording
+   through Steam's restart of the game and is stopped once the game has closed).
 4. Starts ModDev: rFactor2 Mod Mode.exe +path=".\\ModDev" +trace=3.
 5. Waits for you to drive and close the game (quit from the menu, so the trace is written).
-6. Turns HDR back on where it was on, then makes the film-against-game sheets
-   (windows/lap_sheets.py --capture <this run's stills>) and opens the folder.
+6. Turns HDR back on where it was on, joins the frame times to lap distance (<capture>/fps_by_km.csv:
+   average fps, 1 % low and worst frame per 500 m), makes the film-against-game sheets
+   (windows/lap_sheets.py --capture <this run's stills>, with the fps at each) and opens the folder.
+7. Prints the fps summary: whole lap, named places, worst 10 km, against the 100-110 fps floor.
 """
 from __future__ import annotations
 import argparse
 import ctypes
 import glob
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -28,6 +33,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RF2 = Path(r"C:\Program Files (x86)\Steam\steamapps\common\rFactor 2")
 PY = sys.executable
+sys.path.insert(0, str(ROOT / "windows"))
+try:
+    import fps  # noqa: E402  (windows/fps.py: PresentMon and the fps by lap distance)
+except Exception as _e:                         # noqa: BLE001: the drive goes on without fps
+    fps = None
+    print("fps recording off:", _e)
 
 
 def say(*a):
@@ -120,6 +131,7 @@ def main():
     ap.add_argument("--every", type=float, default=2.0, help="seconds between stills")
     ap.add_argument("--no-capture", action="store_true", help="no screen capture or lap logger")
     ap.add_argument("--no-sheets", action="store_true", help="do not make the comparison sheets at the end")
+    ap.add_argument("--no-fps", action="store_true", help="do not record frame times (PresentMon)")
     ap.add_argument("--keep-hdr", action="store_true", help="leave HDR as it is")
     a = ap.parse_args()
 
@@ -145,8 +157,10 @@ def main():
 
     helpers = []
     capture_dir = None
+    pm, pm_csv, fps_text = None, ROOT / "out" / f"presentmon_{a.name}.csv", None
     if not a.no_capture:
         before = set(glob.glob(str(ROOT / "out" / "capture" / "*")))
+        logs_before = set(glob.glob(str(ROOT / "out" / "rf2_state_*.csv")))
         helpers.append(subprocess.Popen(
             ["powershell", "-ExecutionPolicy", "Bypass", "-File", str(ROOT / "windows" / "capture_lap.ps1"),
              "-Every", str(a.every), "-Name", a.name],
@@ -154,6 +168,10 @@ def main():
         helpers.append(subprocess.Popen([PY, str(ROOT / "windows" / "rf2_state.py")], cwd=str(ROOT),
                                         creationflags=subprocess.CREATE_NEW_CONSOLE))
         say("screen capture and lap logger started (two small windows; leave them open)")
+        if not a.no_fps and fps:
+            pm = fps.presentmon_start(pm_csv, say)        # never stops the drive: None if it cannot run
+            if pm:
+                say("PresentMon recording the game's frame times (fps)")
 
     say("starting ModDev; click OK on any sound warning, then drive")
     subprocess.Popen([str(RF2 / "Bin64" / "rFactor2 Mod Mode.exe"), "+path=.\\ModDev", "+trace=3"], cwd=str(RF2))
@@ -176,6 +194,8 @@ def main():
             break
         time.sleep(3)
     say("game closed")
+    if pm:
+        fps.presentmon_stop(pm, say)
     say("load time from this run's trace (scene = no user input in it; init may include time in the menus):")
     subprocess.run([PY, str(ROOT / "windows" / "load_time.py"), "--last", "1"], cwd=str(ROOT))
 
@@ -193,11 +213,28 @@ def main():
         if capture_dir:
             n = len(glob.glob(os.path.join(capture_dir, "*.jpg")))
             say(f"{n} stills in {capture_dir}")
+        if fps and pm_csv.exists():
+            try:
+                dest = Path(capture_dir) if capture_dir else ROOT / "out" / "capture" / f"{a.name}_fps"
+                dest.mkdir(parents=True, exist_ok=True)
+                for src in (pm_csv, pm_csv.with_suffix(".log")):
+                    if src.exists():
+                        shutil.move(str(src), str(dest / ("presentmon" + src.suffix)))
+                logs = sorted(set(glob.glob(str(ROOT / "out" / "rf2_state_*.csv"))) - logs_before)
+                if logs:
+                    say("joining frame times to lap distance")
+                    fps_text = fps.analyse(dest / "presentmon.csv", Path(logs[-1]), dest)
+                else:
+                    fps_text = "fps: no lap logger file from this run, so frames could not be placed on the lap"
+            except (Exception, SystemExit) as e:        # noqa: BLE001: the fps must never fail the run
+                fps_text = f"fps: could not be worked out ({e}); rerun: python windows/fps.py --capture <run folder>"
         if capture_dir and not a.no_sheets:
             say("making the film-against-game sheets (a few minutes)")
             r = subprocess.run([PY, str(ROOT / "windows" / "lap_sheets.py"), "--capture", capture_dir], cwd=str(ROOT))
             if r.returncode == 0:
                 os.startfile(str(ROOT / "out" / "sheets"))
+    if fps_text:
+        print("\n" + fps_text + "\n", flush=True)
     say("done. Tell Claude the run name:", a.name)
 
 

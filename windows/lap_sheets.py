@@ -17,6 +17,9 @@ windows/rf2_state.py (or race_test.py) logs the player's lap distance twice a se
 out/rf2_state_*.csv. Each still gets the lap distance logged nearest its time. The film frame is taken
 `--ahead` metres before the corner, as a driver sees it on the approach.
 
+With --capture, the title line also gives the fps of the 500 m around the station, when the test bed
+wrote <capture>/fps_by_km.csv (windows/fps.py).
+
 Writes out/sheets/<nn>_<corner>.jpg (private: film frames). Needs ffmpeg (winget Gyan.FFmpeg).
 """
 from __future__ import annotations
@@ -31,6 +34,8 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+
+from fps import fps_at
 
 ROOT = Path(__file__).resolve().parents[1]
 FILMS = [("open-roads slow lap", ROOT / "out/video/slow/slow_gFDvRHlwDPA.mp4", ROOT / "work/car/frames_placed.csv"),
@@ -83,7 +88,7 @@ def game_stills(capture: Path, built_to_map):
         for r in csv.DictReader(open(p)):
             if r.get("lapdist") in (None, "", "None") or "time" not in r:
                 continue
-            ts.append(datetime.combine(day, datetime.strptime(r["time"], "%H:%M:%S").time()).timestamp())
+            ts.append(datetime.combine(day, datetime.strptime(r["time"], "%H:%M:%S.%f" if "." in r["time"] else "%H:%M:%S").time()).timestamp())
             ld.append(float(r["lapdist"]))
     if not ts:
         raise SystemExit("no lap distance logged: run windows/rf2_state.py while capturing")
@@ -128,6 +133,7 @@ def main():
     lap_map = mapst.max()
     unwrapped = np.unwrap(mapst, period=lap_map)
     built_to_map = lambda b: float(np.interp(b, built, unwrapped)) % lap_map   # noqa: E731
+    map_to_built = lambda m: float(built[np.argmin(np.abs((mapst - m + lap_map / 2) % lap_map - lap_map / 2))])  # noqa: E731
     ours = game_stills(Path(a.capture), built_to_map) if a.capture else []
     our_s = np.array([s for s, _ in ours]) if ours else np.array([])
     corners = list(csv.DictReader((ROOT / "data/pace_notes.csv").open()))
@@ -155,7 +161,9 @@ def main():
         sheet = Image.new("RGB", (W * len(tiles), H + 40), (0, 0, 0))
         for k, tl in enumerate(tiles):
             sheet.paste(tl, (k * W, 40))
-        ImageDraw.Draw(sheet).text((8, 8), f"{name}   map station {st:.0f} m ({a.ahead:.0f} m before the corner)",
+        here = fps_at(Path(a.capture), map_to_built(st)) if a.capture else None   # windows/fps.py, 500 m bins
+        fps_txt = f"   fps here {here[0]:.0f} (1 % low {here[1]:.0f})" if here else ""
+        ImageDraw.Draw(sheet).text((8, 8), f"{name}   map station {st:.0f} m ({a.ahead:.0f} m before the corner){fps_txt}",
                                    fill=(255, 220, 0))
         safe = "".join(ch if ch.isalnum() else "_" for ch in name)[:40]
         sheet.save(ROOT / f"out/sheets/{n:02d}_{safe}.jpg", quality=85)

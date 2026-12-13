@@ -5,7 +5,8 @@
 Needs the shared-memory plugin on in ModDev: in ModDev\\UserData\\player\\CustomPluginVariables.JSON,
 "rFactor2SharedMemoryMapPlugin64.dll": {" Enabled": 1}. Prints a line whenever the session, phase,
 yellow state or start lights change, and writes twice a second to out/rf2_state_<time>.csv,
-with the player's lap distance (for placing lap stills, windows/capture_lap.ps1).
+with the player's lap distance (for placing lap stills, windows/capture_lap.ps1, and frames, windows/fps.py;
+the time column has milliseconds from 13 Dec).
 Stops when rFactor 2 closes.
 
 Offsets are from the plugin's rF2Scoring buffer (#pragma pack 4; header of three 4-byte fields,
@@ -123,7 +124,7 @@ def main():
             tick += 1
             if tick % 2 == 0 and stride:
                 for c in cars(b, s["vehicles"], stride):
-                    row = {"time": f"{datetime.now():%H:%M:%S}", "et": s["et"], "phase": s["phase"], **c}
+                    row = {"time": f"{datetime.now():%H:%M:%S.%f}"[:-3], "et": s["et"], "phase": s["phase"], **c}
                     if wc is None:
                         wc = csv.DictWriter(fc, fieldnames=list(row))
                         wc.writeheader()
@@ -135,7 +136,7 @@ def main():
             if w is None:
                 w = csv.DictWriter(f, fieldnames=["time"] + list(s))
                 w.writeheader()
-            w.writerow({"time": f"{datetime.now():%H:%M:%S}", **s})
+            w.writerow({"time": f"{datetime.now():%H:%M:%S.%f}"[:-3], **s})   # ms: windows/fps.py joins frames to it
             f.flush()
             key = (s["session"], s["phase"], s["yellow"], s["start_light"], s["red_lights"], s["realtime"])
             if key != last:
