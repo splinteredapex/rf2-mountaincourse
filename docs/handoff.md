@@ -29,6 +29,14 @@ hedge shell within 30 m (`horizon.far_hedges_clear_trees`, `far_hedges_from_m`);
 no flat green box at 36.2 km, the Gooseneck approach on the left, the Quarterbridge approach, and the right side at the
 Grandstand (docs/scenery.md, "The middle and far distance").
 
+**For 0.18.0 (village depth and landmark placing, committed 13 Dec afternoon; details docs/scenery.md "Village depth"):**
+windows and doors carry painted reveals, frames, set-back glass, nets and their own normal and AO maps
+(`config/materials.yaml` `village_depth`, `enabled: false` = as v16w); door hoods (`scenery.house_types.door_hoods`,
+0 = none); worst view +280 triangles, 0 objects, textures +1.3 MB. Windy Corner: windsock to 52,122 R, sentry box and
+its bend sign to 52,140 L (the rule's sign at 52,006 dropped), the marshals' hut drawn once and glazed. Creg-ny-Baa:
+scaffold stand to 55,392, race box to 55,420. Check in the game: windows read recessed (not a pale picture frame)
+in Kirk Michael, Ramsey and Union Mills; reflections differ pane to pane; hoods; the Windy and Creg order against the film.
+
 ## 13 Dec morning (superseded)
 
 **Build**: **v16v** installed in ModDev 13 Dec, about 04:10 (v16s-v16u not driven). The photo-realism phase, stacked into one

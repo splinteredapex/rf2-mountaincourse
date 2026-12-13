@@ -5,3 +5,5 @@ station_m,side,facing,face,symbol,text,size_mm,basis,notes
 27294,L,F,warn,hump_bridge,,,estimated,Ballaugh Bridge hump: sign likely but not seen; 180 m before the bridge
 27654,R,B,warn,hump_bridge,,,estimated,Ballaugh Bridge hump: other direction
 32030,R,F,plate,,200,600,seen,CG08 (2008 circuit guide): 200 m board on a telegraph pole before Sulby Bridge; side not stated (right assumed)
+52006,L,F,drop,,,30,seen,"13 Dec placing check, Windy Corner: the rule put a bend warning at 52,006 L; the 2023 onboard (s_52000, 1074.4 s) has only a small sign on a post there, and the warning triangle stands by the marshals' sentry box (next row)"
+52140,L,F,warn,bend_right,,,seen,"13 Dec placing check, Windy Corner: warning triangle on a post beside the marshals' sentry box, left (2023 onboard s_52120, 1076.6 s); the sign is SEEN, its symbol ESTIMATED (bend right, as the corner)"

@@ -401,12 +401,15 @@ def write_cutout(name, put, rgba, P, m, vcol=False):
     return standard_json(name, tex, P, m, cutout=True, translucent=bool(m.get("translucent", True)), vcol=vcol)
 
 
-def write_atlas(name, put, rgb, spec, P, m, glass_at=0.8):
+def write_atlas(name, put, rgb, spec, P, m, glass_at=0.8, nm=None, ao=None):
     """An opaque detail atlas (windows, doors: pipeline/textures.py windows(), doors()) as L2IBLSTANDARD. The legacy
     atlas bakes a sky reflection into its glass; here the shader reflects the real sky, so the glass albedo is the
     baked colour times `glass_albedo` (a dim interior), and the glass is smooth (`glass_roughness`); everything else
     (frames, sills, paint) keeps its colour with roughness from the legacy spec map: 1 - spec, within `roughness`.
-    glass = legacy spec >= glass_at (0.85 in both atlases); brass (spec 0.7) gets `brass_metallic`. ESTIMATED levels."""
+    glass = legacy spec >= glass_at (0.85 in both atlases); brass (spec 0.7) gets `brass_metallic`. ESTIMATED levels.
+    nm, ao (textures.windows / doors, village depth pass 13 Dec): the atlas's own normal map (already written as
+    n_<name>.dds, shared with the legacy sBump) and AO (reveal, frame and bar cavities, the head's shadow), at half
+    size in the AO/spec map's green; None = flat as before."""
     sp = spec[..., 0]
     glass = sp >= glass_at
     alb = np.array(rgb, float)
@@ -416,9 +419,11 @@ def write_atlas(name, put, rgb, spec, P, m, glass_at=0.8):
     r = np.where(glass, float(m.get("glass_roughness", 0.05)), lo + (hi - lo) * np.clip(1 - sp, 0, 1))
     met = np.where(np.abs(sp - 0.7) < 0.01, float(m.get("brass_metallic", 0.0)), 0.0)
     put(f"smc_{name}_Mr.dds", np.dstack([met, r, np.zeros_like(r)]))
-    ao = np.ones((64, 64))
+    ao = np.ones((64, 64)) if ao is None else _resize(np.asarray(ao, float)[..., None].repeat(3, 2),
+                                                        (ao.shape[0] // 2, ao.shape[1] // 2))[..., 0]
     put(f"smc_{name}_Aos.dds", np.dstack([np.full_like(ao, float(P.get("specular_map", 0.5))), ao, np.zeros_like(ao)]))
-    tex = {"albedo": f"smc_{name}_Alb", "aospec": f"smc_{name}_Aos", "mr": f"smc_{name}_Mr", "normal": "flat_nm"}
+    tex = {"albedo": f"smc_{name}_Alb", "aospec": f"smc_{name}_Aos", "mr": f"smc_{name}_Mr",
+           "normal": "flat_nm" if nm is None else f"n_{name}"}
     return standard_json(name, tex, P, m)
 
 

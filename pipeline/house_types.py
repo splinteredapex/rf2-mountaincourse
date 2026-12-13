@@ -58,7 +58,8 @@ HOUSE_KINDS = ("detached", "semi", "terrace", "cottage", "pub", "shop")
 VALUE_TYPE = {"house_semi": "semi", "terrace": "terrace", "bungalow": "bungalow", "cottage": "cottage",
               "farm": "farmhouse", "pub": "pub", "hotel": "pub", "shop": "shop", "cafe": "shop",
               "house_detached": "detached"}
-DEFAULTS = dict(enabled=True, reach_m=60.0, near_m=28.0, min_fill=0.6)
+DEFAULTS = dict(enabled=True, reach_m=60.0, near_m=28.0, min_fill=0.6, door_hoods=0.5)   # door_hoods: share of near doors
+# with no porch that get a flat hood (village depth pass 13 Dec; 0 = none, as v16w; ESTIMATED share)
 PASTELS = ["render_white", "render_cream", "render_magnolia", "pastel_blue", "pastel_pink", "pastel_yellow",
            "pastel_green", "pebbledash_grey"]
 
@@ -104,13 +105,14 @@ class H:
         self.lay.mesh(kind, atlas, self.c[0], self.c[1]).face([self.pt(*p) for p in pts], self.n3(*normal),
                                                               cell_uv(look, True, len(pts)))
 
-    def glass(self, style, pts, normal):
+    def glass(self, style, pts, normal, inset=False):
+        """inset: the opening has real reveals, so the cell's painted reveal ring is left out (styles.WINDOW_RING)."""
         self.lay.mesh("Buildings", "bld_window", self.c[0], self.c[1]).face([self.pt(*p) for p in pts], self.n3(*normal),
-                                                                            window_uv(style))
+                                                                            window_uv(style, inset))
 
-    def door(self, style, pts, normal):
+    def door(self, style, pts, normal, inset=False):
         self.lay.mesh("Buildings", "bld_door", self.c[0], self.c[1]).face([self.pt(*p) for p in pts], self.n3(*normal),
-                                                                          door_uv(style))
+                                                                          door_uv(style, inset))
 
     def box(self, look, x0, x1, d0, d1, z0, z1, kind=TRIM, faces="flrt", textured=False, tint=None):
         """A box; faces: f front (d0), b back (d1), l (x0), r (x1), t top, u underside. Atlas colour unless textured."""
@@ -161,7 +163,7 @@ def front_wall(h, look, x0, x1, zb, zt, openings, reveal, tint):
     for o in ops:
         a, b, z0, z1, r = o["x0"], o["x1"], o["z0"], o["z1"], reveal
         q = [(a, r, z0), (b, r, z0), (b, r, z1), (a, r, z1)]
-        (h.door if o["what"] == "door" else h.glass)(o["style"], q, (0, -1, 0))
+        (h.door if o["what"] == "door" else h.glass)(o["style"], q, (0, -1, 0), inset=True)
         h.wall(look, [(a, 0, z0), (a, r, z0), (a, r, z1), (a, 0, z1)], (1, 0, 0), tint)
         h.wall(look, [(b, 0, z0), (b, r, z0), (b, r, z1), (b, 0, z1)], (-1, 0, 0), tint)
         h.wall(look, [(a, 0, z1), (b, 0, z1), (b, r, z1), (a, r, z1)], (0, 0, -1), tint)
@@ -358,6 +360,13 @@ def porch_flat(h, xc, z0, look="frame_white", w=2.2, depth=1.3):
         h.box(look, x - 0.1, x + 0.1, -depth + 0.06, -depth + 0.26, z0 - 0.3, z0 + 2.45, kind=k, faces="fblr")
 
 
+def door_hood(h, o, look, depth=0.42):
+    """A flat hood over a front door on two hidden brackets (Manx terraces: painted or lead-topped timber hoods and
+    concrete canopies, 2023 onboard Kirk Michael 23.3-23.7 km, Ramsey 37.9-38.3 km; sizes ESTIMATED). HouseTrim:
+    near houses only, 10 triangles."""
+    h.box(look, o["x0"] - 0.22, o["x1"] + 0.22, -depth, 0.0, o["z1"] + 0.10, o["z1"] + 0.21, faces="flrtu")
+
+
 def canopy(h, xa, xb, z0, roof_look, depth=0.9):
     """A tiled lean-to canopy over a pair of doors (semis)."""
     h.roof(roof_look, [(xa, -depth, z0 + 2.3), (xb, -depth, z0 + 2.3), (xb, 0, z0 + 2.75), (xa, 0, z0 + 2.75)], (0, -0.45, 1))
@@ -523,8 +532,12 @@ def house(h, typ, x0, x1, D, zf, zb, S, sh, looks, rng, opts):
                 sill(h, o, looks["trim"])
                 if opts.get("surrounds"):
                     surround(h, o, looks["trim"])
-            elif opts.get("surrounds"):
-                surround(h, o, looks["trim"], 0.15)
+            else:
+                if opts.get("surrounds"):
+                    surround(h, o, looks["trim"], 0.15)
+                pick_ = np.random.default_rng(int(abs(h.o[0] * 37.0 + h.o[1] * 11.0 + o["x0"] * 101.0) * 10) % 2 ** 32)
+                if not opts.get("porch") and typ != "shop" and pick_.random() < float(opts.get("door_hoods", 0.0)):
+                    door_hood(h, o, looks["trim"])
     # end walls and the back
     ends = opts.get("ends", (True, True))
     if ends[0]:
@@ -773,7 +786,7 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
     zg_mid = ground(fl / 2)
     zf1 = max(min(top_ground, zg_mid + 0.6), zg_mid + 0.1)      # one house: floor just above the ground at its front
     units = 1
-    opts = dict(ground=zg_mid, room=dist)
+    opts = dict(ground=zg_mid, room=dist, door_hoods=float(c.get("door_hoods", 0.0)))
     if typ == "terrace":
         n = max(1, int(round(fl / 5.25)))
         if fl / n > 6.4:

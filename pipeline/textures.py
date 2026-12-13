@@ -444,58 +444,166 @@ WINDOW_LOOKS = {   # frame colour, frame width (share of cell), glazing columns 
 }
 
 
+# Depth painted into the window and door atlases (village depth pass, 13 Dec 2026; review-v16w north star 8: "windows
+# flat"). Each non-shop cell has a REVEAL RING round its edge: the opening's return as the driver sees it at an angle,
+# the head soffit in shadow, the jambs half lit, the sill top lit. Inside it the frame (raised, bevelled), the glazing
+# bars, the glass set back behind them, and a soft shadow cast by the head and one jamb onto frame and glass. A height
+# field of all that gives the normal map (n_bld_window / n_bld_door: legacy sBump and the IBL NORMALMAP) and an AO map
+# (smc_*_Aos), so the IBL shader shades the reveal and the frame and each pane reflects the sky at its own slight tilt,
+# as old glass does. Proportions ESTIMATED from the 2023 onboard (Kirk Michael 23.3-23.7 km, Ramsey 37.9-38.3 km,
+# Union Mills 4.0-4.3 km: white uPVC or painted sashes set 10-15 cm into rendered walls, slate or concrete sills).
+# Knobs: config/materials.yaml `village_depth` (ring share, recess, shadow strength, nets); `enabled: false` = the
+# v16w flat atlases. Openings that already have real reveals (pipeline/house_types.py, near the road) take the cell
+# without its ring (styles.window_uv(inset=True)).
+DEPTH_DEFAULTS = dict(enabled=True, recess_m=0.12, head_shadow=0.38, jamb_shadow=0.22,
+                      shade=0.30, ao=0.45, nets=0.5, normal_strength=1.0)
+
+
+def depth_cfg():
+    """config/materials.yaml village_depth, over DEPTH_DEFAULTS."""
+    try:
+        c = (yaml.safe_load((ROOT / "config/materials.yaml").read_text(encoding="utf-8")).get("village_depth") or {})
+    except Exception:
+        c = {}
+    from styles import WINDOW_RING, DOOR_RING      # the ring is fixed there, so the UVs and the atlas agree
+    return {**DEPTH_DEFAULTS, **c, "ring": WINDOW_RING, "ring_door": DOOR_RING}
+
+
+def _soft(x, w):
+    """0 -> 1 ramp over [0, w] (smoothstep)."""
+    s = np.clip(x / max(w, 1e-6), 0, 1)
+    return s * s * (3 - 2 * s)
+
+
+def _relief(height, size_m, D, light=(0.0, 0.55, 0.835)):
+    """Normal map (0..1, DirectX), a Lambert shade factor about 1 (light from above and in front) and a cavity AO
+    from a height field in metres over an atlas `size_m` wide and high."""
+    nm = normal_from_height(height, size_m, float(D["normal_strength"]))
+    n = nm * 2 - 1
+    n[..., 1] *= -1                                   # back to +y up for the light
+    L = np.array(light) / np.linalg.norm(light)
+    lam = np.clip((n * L).sum(-1), 0, 1) / L[2]
+    shade = 1 + float(D["shade"]) * (lam - 1)
+    from scipy.ndimage import gaussian_filter
+    px = height.shape[1] / size_m[0]
+    cav = np.clip(gaussian_filter(height, 0.06 * px) - height, 0, None) / max(float(D["recess_m"]), 1e-3)
+    ao = np.clip(1 - float(D["ao"]) * cav * 2.5, 0.35, 1)
+    return nm, shade, ao
+
+
 def windows(tex, put, cell=256, keep=None):
-    """Window atlas (4 x 2 cells, order = styles.WINDOW_CELL): frames, glazing bars, sill, and glass with
-    a baked reflection of sky and trees (darker low down) over a dim interior, so windows read as glass
-    without a reflection shader. Spec map: glass 0.85, frame 0.12."""
+    """Window atlas (4 x 2 cells, order = styles.WINDOW_CELL): reveal ring (non-shop cells), frames, glazing bars, sill,
+    and glass with a baked reflection of sky, the houses opposite and trees (darker low down) over a dim interior, net
+    curtains in some, so windows read as glass without a reflection shader. Spec map: glass 0.85, frame 0.12.
+    keep receives rgb, spec, nm (normal map), ao. See DEPTH_DEFAULTS for the depth."""
     from styles import WINDOW_CELL
+    D = depth_cfg()
+    on = bool(D["enabled"])
     W, H = 4 * cell, 2 * cell
     rgb = np.zeros((H, W, 3))
     spec = np.zeros((H, W, 3))
+    hgt = np.zeros((H, W))
+    sh_cast = np.ones((H, W))
     rng = np.random.default_rng(5)
     yy, xx = np.mgrid[0:cell, 0:cell] / cell
+    rec = float(D["recess_m"])
     for name, i in WINDOW_CELL.items():
         frame, fw, (nc, nr), rail = WINDOW_LOOKS[name]
         shop = name.startswith("shop")
-        # glass: sky reflection fading to a dark interior, soft tree/roof shapes, one bright streak
-        sky = np.array([0.62, 0.70, 0.78]) * (1 - yy[..., None]) + np.array([0.14, 0.16, 0.19]) * yy[..., None]
+        r = float(D["ring"]) if on and not shop else 0.0
+        # u, v: the window inside its reveal ring (0..1 over the frame), x and y over the whole cell
+        u = np.clip((xx - r) / (1 - 2 * r), 0, 1)
+        v = np.clip((yy - r) / (1 - 2 * r), 0, 1)
+        ring = (xx < r) | (xx > 1 - r) | (yy < r) | (yy > 1 - r)
+        # glass: sky reflection fading to a dark interior, the roofline of the houses opposite, soft tree shapes,
+        # one bright streak; each pane its own slight tilt of the same picture (old glass)
+        npc, npr = nc, nr * (2 if rail else 1)
+        pi = np.minimum((u * npc).astype(int), npc - 1) + npc * np.minimum((v * npr).astype(int), npr - 1)
+        tilt = rng.uniform(-1, 1, (npc * npr + 1, 2)) * (0.04 if on else 0.0)
+        vv = np.clip(v + tilt[pi, 1] + tilt[pi, 0] * (u - 0.5), 0, 1)
+        sky = np.array([0.62, 0.70, 0.78]) * (1 - vv[..., None]) + np.array([0.14, 0.16, 0.19]) * vv[..., None]
         blobs = texgen.noise((cell, cell), (1.0, 1.0), rng, f_lo=2, f_hi=10, beta=2.0)
         horizon = 0.35 + 0.15 * rng.uniform()
-        g = sky * (1 - 0.25 * np.clip(blobs + (yy - horizon) * 3, 0, 1)[..., None])
-        g += 0.10 * np.exp(-((xx - yy * 0.6 - 0.3) / 0.06) ** 2)[..., None]
+        g = sky * (1 - 0.25 * np.clip(blobs + (vv - horizon) * 3, 0, 1)[..., None])
+        if on and not shop:                            # the terrace opposite: a darker band with a ragged roofline
+            roof_ = 0.30 + 0.06 * np.sin(u * 6.3 + rng.uniform(0, 6)) + 0.03 * np.round(np.sin(u * 17 + rng.uniform(0, 6)))
+            g = np.where((vv > roof_)[..., None], g * 0.62, g)
+        g += 0.10 * np.exp(-((u - vv * 0.6 - 0.3) / 0.06) ** 2)[..., None]
         if not shop and rng.random() < 0.7:          # curtains at the sides, colour per cell
             cur = np.array(rng.choice([(0.80, 0.76, 0.66), (0.55, 0.20, 0.18), (0.30, 0.34, 0.45), (0.70, 0.70, 0.68)]))
-            side = (xx < 0.2) | (xx > 0.8)
+            side = (u < 0.2) | (u > 0.8)
             g = np.where(side[..., None], g * 0.5 + cur * 0.35, g)
+        if on and not shop and name != "modern_dark" and rng.random() < float(D["nets"]):
+            # net curtains over the lower sash (common on Manx terraces in the films): pale, a faint weave
+            nets = (v > (0.52 if rail else 0.45)) & (v < 0.97)
+            weave = 0.015 * np.sin(u * 160) * np.sin(v * 140)
+            g = np.where(nets[..., None], g * 0.30 + (0.88 + weave)[..., None] * np.array([0.98, 0.97, 0.93]) * 0.62, g)
         if shop:                                       # lit goods behind the glass, low down
             goods = np.clip(texgen.noise((cell, cell), (1.0, 1.0), rng, f_lo=3, f_hi=12, beta=2.0), 0, 1)
-            g += (0.10 * goods)[..., None] * np.array([1.0, 0.9, 0.7]) * (yy > 0.55)[..., None]
+            g += (0.10 * goods)[..., None] * np.array([1.0, 0.9, 0.7]) * (v > 0.55)[..., None]
         sp = np.full((cell, cell), 0.85)
-        # frame, bars, meeting rail, sill
-        fr = (xx < fw) | (xx > 1 - fw) | (yy < fw) | (yy > 1 - fw * (1.6 if not shop else 3.0))
+        # frame, bars, meeting rail, sill (in u, v: inside the ring)
+        fr = (u < fw) | (u > 1 - fw) | (v < fw) | (v > 1 - fw * (1.6 if not shop else 3.0))
+        bars = np.zeros_like(fr)
         bar = fw * 0.35
         for k in range(1, nc):
-            fr |= np.abs(xx - k / nc) < bar / 2
-        for k in range(1, nr * (2 if rail else 1)):
-            fr |= np.abs(yy - k / (nr * (2 if rail else 1))) < bar / 2
+            bars |= np.abs(u - k / nc) < bar / 2
+        for k in range(1, npr):
+            bars |= np.abs(v - k / npr) < bar / 2
         if rail:
-            fr |= np.abs(yy - 0.5) < fw * 0.6
+            bars |= np.abs(v - 0.5) < fw * 0.6
         if name == "casement_white":
-            fr |= np.abs(yy - 0.3) < bar / 2          # top light
-        col = np.where(fr[..., None], np.array(frame) * (0.92 + 0.08 * (1 - yy))[..., None], g)
-        sp = np.where(fr, 0.12, sp)
-        sill = yy > 0.95
+            bars |= np.abs(v - 0.3) < bar / 2          # top light
+        fr_all = fr | bars
+        col = np.where(fr_all[..., None], np.array(frame) * (0.92 + 0.08 * (1 - v))[..., None], g)
+        sp = np.where(fr_all, 0.12, sp)
+        sill = v > 0.95
         col[sill] = (0.78, 0.76, 0.70) if not shop else (0.12, 0.12, 0.12)
         sp[sill] = 0.08
-        c, r = i % 4, i // 4
-        rgb[r * cell:(r + 1) * cell, c * cell:(c + 1) * cell] = col
-        spec[r * cell:(r + 1) * cell, c * cell:(c + 1) * cell] = sp[..., None]
+        # height (metres, 0 = the wall face): frame face recess back, bars a little behind it, glass behind both
+        h_ = np.where(fr, -rec + 0.0, np.where(bars, -rec - 0.012, -rec - 0.025))
+        cast = np.ones((cell, cell))
+        if r > 0:
+            # the reveal ring: head soffit (dark, top), jambs (half lit), sill top (lit, bottom), rendered white
+            # (most Manx terraces; on stone houses it reads as a painted surround, which many have)
+            ret = np.array([0.80, 0.79, 0.75])
+            top, bot = yy < r, yy > 1 - r
+            lr = ((xx < r) | (xx > 1 - r)) & ~top & ~bot
+            rc = np.where(top[..., None], ret * 0.42, np.where(bot[..., None], np.array([0.74, 0.73, 0.70]) * 1.05,
+                                                              ret * np.where(xx < 0.5, 0.62, 0.80)[..., None]))
+            col = np.where(ring[..., None], rc, col)
+            sp = np.where(ring, 0.06, sp)
+            # the ring slopes from the wall face down to the frame: a bevel the normal map turns into a reveal
+            d_in = np.minimum.reduce([xx, 1 - xx, yy, 1 - yy])
+            h_ = np.where(ring, -rec * _soft(d_in, r), h_)
+            # shadow cast by the head (sun high: a band under it) and the left jamb, onto frame and glass
+            hs = 1 - float(D["head_shadow"]) * (1 - _soft(yy - r, 0.10 + 0.04 * rng.uniform()))
+            js = 1 - float(D["jamb_shadow"]) * (1 - _soft(xx - r, 0.05))
+            cast = np.where(ring, 1.0, hs * js)
+        elif on and not shop:
+            cast = 1 - float(D["head_shadow"]) * 0.6 * (1 - _soft(yy, 0.08))
+        c, rr = i % 4, i // 4
+        sl = (slice(rr * cell, (rr + 1) * cell), slice(c * cell, (c + 1) * cell))
+        rgb[sl] = col
+        spec[sl] = sp[..., None]
+        hgt[sl] = h_
+        sh_cast[sl] = cast
+    if on:
+        nm, shade, ao = _relief(hgt, (4.0, 2.0), D)
+        rgb = rgb * (shade * sh_cast)[..., None]
+        ao = ao * (0.55 + 0.45 * sh_cast)
+    else:
+        nm, ao = np.broadcast_to([0.5, 0.5, 1.0], (H, W, 3)).copy(), np.ones((H, W))
     put("bld_window.dds", np.clip(rgb, 0, 1))
-    put("s_bld_window.dds", spec)
+    put("s_bld_window.dds", spec * (0.5 + 0.5 * sh_cast)[..., None])
+    bump = "flat_nm.dds"
+    if on:
+        put("n_bld_window.dds", nm, normal=True)
+        bump = "n_bld_window.dds"
     if keep is not None:
-        keep.update(rgb=np.clip(rgb, 0, 1), spec=spec)
+        keep.update(rgb=np.clip(rgb, 0, 1), spec=spec, nm=nm if on else None, ao=ao if on else None)
     return {"shader": SHADERS["bump"], "kind": "bump", "detail": "window atlas", "source": "procedural",
-            "slots": {"sBase": "bld_window.dds", "sSpec": "s_bld_window.dds", "sBump": "flat_nm.dds"},
+            "slots": {"sBase": "bld_window.dds", "sSpec": "s_bld_window.dds", "sBump": bump},
             "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
             "specular": [0.9] * 3, "specular_power": 60}
 
@@ -507,12 +615,22 @@ DOOR_COLOURS = {"door_black": (0.07, 0.07, 0.08), "door_green": (0.10, 0.26, 0.1
 
 def doors(tex, put, w=256, h=512, keep=None):
     """Front-door atlas (4 x 2, order = styles.DOOR_CELL): painted four-panel door under a glazed fanlight,
-    in a white frame, with letterbox and knob. Gloss paint: spec 0.35, glass 0.85."""
+    in a white frame, with letterbox and knob, set back in a reveal ring as the windows (DEPTH_DEFAULTS).
+    Gloss paint: spec 0.35, glass 0.85."""
     from styles import DOOR_CELL
+    D = depth_cfg()
+    on = bool(D["enabled"])
     rgb = np.zeros((2 * h, 4 * w, 3))
     spec = np.zeros((2 * h, 4 * w, 3))
+    hgt = np.zeros((2 * h, 4 * w))
+    sh_cast = np.ones((2 * h, 4 * w))
     rng = np.random.default_rng(9)
-    yy, xx = np.mgrid[0:h, 0:w] / np.array([h, w])[:, None, None]
+    YY, XX = np.mgrid[0:h, 0:w] / np.array([h, w])[:, None, None]
+    rx, ry = (float(D["ring_door"][0]), float(D["ring_door"][1])) if on else (0.0, 0.0)
+    xx = np.clip((XX - rx) / (1 - 2 * rx), 0, 1)
+    yy = np.clip((YY - ry) / (1 - ry), 0, 1)          # no ring at the foot: the door stands on its step
+    ring = (XX < rx) | (XX > 1 - rx) | (YY < ry)
+    rec = float(D["recess_m"])
     for name, i in DOOR_CELL.items():
         paint = np.array(DOOR_COLOURS[name])
         col = np.broadcast_to(paint, (h, w, 3)).copy()
@@ -523,7 +641,7 @@ def doors(tex, put, w=256, h=512, keep=None):
             sp[:] = 0.15
         frame = (xx < 0.06) | (xx > 0.94) | (yy < 0.03)
         fan = (yy > 0.04) & (yy < 0.17) & (xx > 0.08) & (xx < 0.92)
-        door = (yy > 0.19)
+        h_ = np.full((h, w), -rec - 0.03)              # the leaf, 3 cm behind its frame
         # four sunk panels: shadowed upper/left edges, lit lower/right
         for (x0, x1, y0, y1) in ((0.16, 0.46, 0.24, 0.52), (0.54, 0.84, 0.24, 0.52), (0.16, 0.46, 0.60, 0.94), (0.54, 0.84, 0.60, 0.94)):
             inside = (xx > x0) & (xx < x1) & (yy > y0) & (yy < y1)
@@ -531,11 +649,15 @@ def doors(tex, put, w=256, h=512, keep=None):
             edge_l = (inside & ((x1 - xx < 0.025) | (y1 - yy < 0.012)))
             col[edge_d] *= 0.65
             col[edge_l] = col[edge_l] * 1.15 + 0.03
-        col[frame | ((yy > 0.17) & (yy < 0.19))] = (0.92, 0.92, 0.90)
+            h_[inside] -= 0.012
+        trans = frame | ((yy > 0.17) & (yy < 0.19))
+        col[trans] = (0.92, 0.92, 0.90)
+        h_[trans] = -rec
         sp[frame] = 0.2
         sky = np.array([0.55, 0.62, 0.70]) * (1 - (yy - 0.04) / 0.13)[..., None] + np.array([0.15, 0.17, 0.2]) * ((yy - 0.04) / 0.13)[..., None]
         col[fan] = sky[fan]
         sp[fan] = 0.85
+        h_[fan] = -rec - 0.04
         bars = fan & (np.abs(xx - 0.5) < 0.01)
         col[bars] = (0.92, 0.92, 0.90)
         brass = np.array([0.70, 0.58, 0.30])
@@ -543,15 +665,41 @@ def doors(tex, put, w=256, h=512, keep=None):
         knob = ((xx - 0.82) ** 2 * 4 + (yy - 0.57) ** 2 * 16) < 0.0016
         col[lb | knob] = brass
         sp[lb | knob] = 0.7
+        h_[lb | knob] += 0.01
+        cast = np.ones((h, w))
+        if on:
+            ret = np.array([0.80, 0.79, 0.75])
+            top = YY < ry
+            rc = np.where(top[..., None], ret * 0.42, ret * np.where(XX < 0.5, 0.62, 0.80)[..., None])
+            col = np.where(ring[..., None], rc, col)
+            sp = np.where(ring, 0.06, sp)
+            d_in = np.minimum.reduce([XX / rx * ry if rx else XX, (1 - XX) / rx * ry if rx else 1 - XX, YY])
+            h_ = np.where(ring, -rec * _soft(d_in, ry), h_)
+            hs = 1 - float(D["head_shadow"]) * (1 - _soft(YY - ry, 0.06))
+            js = 1 - float(D["jamb_shadow"]) * (1 - _soft(XX - rx, 0.05))
+            cast = np.where(ring, 1.0, hs * js)
         c, r = i % 4, i // 4
-        rgb[r * h:(r + 1) * h, c * w:(c + 1) * w] = col
-        spec[r * h:(r + 1) * h, c * w:(c + 1) * w] = sp[..., None]
+        sl = (slice(r * h, (r + 1) * h), slice(c * w, (c + 1) * w))
+        rgb[sl] = col
+        spec[sl] = sp[..., None]
+        hgt[sl] = h_
+        sh_cast[sl] = cast
+    if on:
+        nm, shade, ao = _relief(hgt, (4.0, 4.2), D)
+        rgb = rgb * (shade * sh_cast)[..., None]
+        ao = ao * (0.55 + 0.45 * sh_cast)
+    else:
+        nm, ao = None, None
     put("bld_door.dds", np.clip(rgb, 0, 1))
     put("s_bld_door.dds", spec)
+    bump = "flat_nm.dds"
+    if on:
+        put("n_bld_door.dds", nm, normal=True)
+        bump = "n_bld_door.dds"
     if keep is not None:
-        keep.update(rgb=np.clip(rgb, 0, 1), spec=spec)
+        keep.update(rgb=np.clip(rgb, 0, 1), spec=spec, nm=nm, ao=ao)
     return {"shader": SHADERS["bump"], "kind": "bump", "detail": "door atlas", "source": "procedural",
-            "slots": {"sBase": "bld_door.dds", "sSpec": "s_bld_door.dds", "sBump": "flat_nm.dds"},
+            "slots": {"sBase": "bld_door.dds", "sSpec": "s_bld_door.dds", "sBump": bump},
             "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
             "specular": [0.6] * 3, "specular_power": 40}
 
@@ -1061,7 +1209,8 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
             keep = {}
             entries[name] = (doors if name == "bld_door" else windows)(tex, put, keep=keep)
             if name in pbr_scen and "rgb" in keep:
-                pbr_docs[name] = materials_json.write_atlas(name, put, keep["rgb"], keep["spec"], PS, pbr_scen[name])
+                pbr_docs[name] = materials_json.write_atlas(name, put, keep["rgb"], keep["spec"], PS, pbr_scen[name],
+                                                            nm=keep.get("nm"), ao=keep.get("ao"))
                 entries[name]["pbr"] = "L2IBLSTANDARD"
             continue
         if name == "bld_brand":

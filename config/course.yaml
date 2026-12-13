@@ -384,7 +384,9 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # as a semi, terrace, cottage, bungalow, detached, villa, farmhouse, shop or pub (type from the film row, else the rule);
   # within near_m windows and doors are set back in the wall and the small parts (kind HouseTrim, drawn to 250 m) are added.
   # false = every building as its extruded footprint, as before.
-  house_types: {enabled: true, reach_m: 60, near_m: 28, min_fill: 0.6}
+  # door_hoods (village depth pass, 13 Dec): share of near front doors without a porch that get a flat hood over them
+  # (2023 onboard: Kirk Michael, Ramsey terraces; ESTIMATED share and size; 10 triangles each, HouseTrim). 0 = as v16w.
+  house_types: {enabled: true, reach_m: 60, near_m: 28, min_fill: 0.6, door_hoods: 0.5}
   # Every build checks the film survey against this build's junction mouths and mapped footprints, per film and
   # kilometre (pipeline/survey_alignment.py, docs/film-survey.md; build/<section>/survey_alignment.csv). A kilometre
   # whose median offset over three rows or more is above fail_m stops the build (strict: false only logs it).

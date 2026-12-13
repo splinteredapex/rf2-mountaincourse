@@ -144,19 +144,28 @@ DOOR_STYLES = {"door_black": 3, "door_green": 2, "door_red": 2, "door_navy": 2, 
 DOOR_CELL = {s: i for i, s in enumerate(DOOR_STYLES)}
 
 
-def door_uv(style):
+# The reveal ring painted round each window and door cell (pipeline/textures.py DEPTH_DEFAULTS, village depth pass
+# 13 Dec): share of the cell. An opening that has real reveals in geometry (house_types near the road) takes the cell
+# inside the ring (inset=True), so the reveal is not drawn twice. Shop cells have no ring.
+WINDOW_RING = 0.06
+DOOR_RING = (0.05, 0.025)          # sides, head (no ring at the foot)
+
+
+def door_uv(style, inset=False):
     i = DOOR_CELL[style]
     c, r = i % 4, i // 4
-    u0, u1 = (c + 0.02) / 4, (c + 0.98) / 4
-    v1, v0 = 1 - (r + 0.01) / 2, 1 - (r + 0.99) / 2
+    rx, ry = DOOR_RING if inset else (0.0, 0.0)
+    u0, u1 = (c + max(0.02, rx)) / 4, (c + 1 - max(0.02, rx)) / 4
+    v1, v0 = 1 - (r + max(0.01, ry)) / 2, 1 - (r + 0.99) / 2
     return [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
 
 
-def window_uv(style):
+def window_uv(style, inset=False):
     i = WINDOW_CELL[style]
     c, r = i % 4, i // 4
-    u0, u1 = (c + 0.01) / 4, (c + 0.99) / 4
-    v1, v0 = 1 - (r + 0.01) / 2, 1 - (r + 0.99) / 2
+    m = WINDOW_RING if inset and not style.startswith("shop") else 0.01
+    u0, u1 = (c + m) / 4, (c + 1 - m) / 4
+    v1, v0 = 1 - (r + m) / 2, 1 - (r + 1 - m) / 2
     return [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
 
 

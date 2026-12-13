@@ -73,6 +73,20 @@ settings:
   road_base_size: [256, 8192]  # across x along (7 m x 512 m): wear, repairs and joints repeat only every 512 m
   spec_size: 256
 
+# Village depth (13 Dec 2026, review-v16w north star 8 "windows flat"): depth painted into the window and door atlases
+# (pipeline/textures.py windows(), doors()): a reveal ring round each cell (head soffit dark, jambs half lit, sill top
+# lit; width fixed in pipeline/styles.py WINDOW_RING / DOOR_RING), the frame raised and bevelled, the glass set back,
+# a soft shadow from the head and the left jamb, net curtains, and the terrace opposite reflected in the glass. The same
+# height field gives n_bld_window / n_bld_door (legacy sBump and the IBL normal map) and the IBL AO. No geometry.
+# Seen in the 2023 onboard: white uPVC or painted sashes set into rendered walls, slate or concrete sills (Kirk Michael
+# 23.3-23.7 km, Ramsey 37.9-38.3 km, Union Mills 4.0-4.3 km). ESTIMATED: every size and level below.
+#   enabled: false = the v16w flat atlases (flat normal, no ring, no AO); recess_m: depth of the frame in the wall;
+#   head_shadow / jamb_shadow: darkening under the head and beside the left jamb (0..1); shade: how much the relief
+#   lights the albedo (0 = none); ao: strength of the cavity AO; nets: share of windows with net curtains;
+#   normal_strength: scale of the normal map's slopes.
+village_depth: {enabled: true, recess_m: 0.12, head_shadow: 0.38, jamb_shadow: 0.22, shade: 0.30, ao: 0.45, nets: 0.5,
+                normal_strength: 1.0}
+
 # PBR material files (v16a, pipeline/materials_json.py; docs/reviews/review-v15.md 4.3). The game uses
 # Assets/Materials/<name>.json in place of the GMT's material of the same name, so no re-export is needed
 # to try one. Proof order: (i) road_asphalt, albedo + normal: grey and lit like a stock road? (ii) overlay,
