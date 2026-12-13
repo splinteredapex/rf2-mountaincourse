@@ -1083,6 +1083,7 @@ class Scenery:
                     st_ = self._building(lay, r, poly, surface, P, idx, lm.get("style") if lm else self.film_style.get(idx))
                 if lm:
                     self.landmarks.built(lm, poly, st_, lay, surface, P)
+                self.__dict__.setdefault("_bld_feet", []).append(np.asarray(poly.exterior.coords)[:, :2])   # item 4
                 k_, o_, _ = surface.station_offset(np.array([poly.centroid.x]), np.array([poly.centroid.y]))
                 if float(edge_dist(ext[:, 0], ext[:, 1]).min()) < 60.0:
                     blist.append(dict(station_m=f"{float(self.st[int(k_[0])]):.0f}", side="L" if float(o_[0]) > 0 else "R",
@@ -1345,7 +1346,110 @@ class Scenery:
             self.stats["road_age"] = age.build(getattr(self, "v_road", None))
             age.write_log(out / "road_age_items.csv")
 
+        # ---- contact darkening (item 4, capability audit): the feet for the ground, and the objects' own feet
+        self._contact_feet(out)
+        self._contact_objects(lay, surface, origin)
         return lay
+
+    # ------------------------------------------------------------------ contact darkening (item 4)
+    @staticmethod
+    def _foot_group(mat, kind, w, base):
+        """What a logged edge counts as for contact darkening, or None for none (wire, tape, open panels, a hedge
+        standing on its bank: the bank is logged itself)."""
+        mat = str(mat)
+        if mat in ("fence_wire", "tape", "railings") or (w < 0.07 and mat != "metal"):
+            return None
+        if mat == "hedge":
+            return "hedge" if base < 0.3 else None
+        if mat in ("bank", "moor_bank", "rock"):
+            return "bank"
+        if kind == "RaceDay" or mat == "metal" or mat.startswith(("air_fence", "af_ad_", "board_", "ad_", "banner", "barrier",
+                                                                 "straw", "padded", "bale")):
+            return "barrier"
+        return "wall"
+
+    def _contact_feet(self, out):
+        """build/<section>/contact_feet.npz (docs/performance.md "Contact darkening"): a point every 0.5 m along the
+        foot of each face of every wall, hedge, bank and barrier drawn (both faces, w/2 out from the logged centre line),
+        the toe of every cut slope, and the footprint of every building. World easting/northing. build_track darkens the
+        ground's vertex colour near them (load_contact)."""
+        ao = self.c.get("contact_ao") or {}
+        if ao.get("enabled") is False:
+            return
+        P_, K_, H_ = [], [], []
+
+        def add(pts, grp, h, offs=(0.0,)):
+            pts = np.asarray(pts, float).reshape(-1, 2)
+            if len(pts) < 2:
+                return
+            s0 = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
+            if s0[-1] < 0.3:
+                return
+            si = np.linspace(0, s0[-1], max(2, int(np.ceil(s0[-1] / 0.5)) + 1))
+            q = np.c_[np.interp(si, s0, pts[:, 0]), np.interp(si, s0, pts[:, 1])]
+            t = np.gradient(q, axis=0)
+            t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
+            nrm = np.c_[-t[:, 1], t[:, 0]]
+            for o in offs:
+                P_.append(q + nrm * o)
+                K_.append(np.full(len(q), grp, dtype=object))
+                H_.append(np.full(len(q), float(h)))
+        n_slope = int(self.__dict__.get("_slope_crests", 0))
+        crest_ids = self.__dict__.get("_slope_crest_ids", set())
+        logs = list(self.__dict__.get("edge_log", []))
+        for d, h, w, mat, kind, base in logs:
+            grp = self._foot_group(mat, kind, float(w), float(base))
+            if grp is None:
+                continue
+            if id(d) in crest_ids:
+                continue                  # a cut slope's crest: its toe is added below
+            add(d, grp, h, (w / 2, -w / 2) if w >= 0.2 else (0.0,))
+        for toe in self.__dict__.get("_slope_feet", []):
+            add(toe, "bank", 1.5)
+        for ring in self.__dict__.get("_bld_feet", []):
+            add(ring, "building", 5.0)
+        if not P_:
+            return
+        p = np.concatenate(P_)
+        k = np.concatenate(K_).astype(str)
+        hh = np.concatenate(H_)
+        np.savez_compressed(Path(out) / "contact_feet.npz", p=p, kind=k, h=hh)
+        self.stats["contact_feet"] = {str(g): int((k == g).sum()) for g in sorted(set(k.tolist()))}
+        self.stats["contact_feet"]["cut_slopes"] = n_slope
+
+    def _contact_objects(self, lay, surface, origin):
+        """The objects' own feet (item 4, object side): vertex colour of walls, banks, hedges, barriers and houses darkened
+        toward the ground (vcol.contact_factor), with rings of vertices cut in at scenery.contact_ao.objects rings (LOD0
+        only; LOD1 is darkened on its own vertices). Printed boards, windows and cards are left alone."""
+        ao = self.c.get("contact_ao") or {}
+        oc = {"enabled": True, **(ao.get("objects") or {})}
+        if ao.get("enabled") is False or not oc["enabled"]:
+            return
+        kinds = oc.get("kinds") or {"Walls": [0.65, 1.0, [0.4, 1.0]], "Hedges": [0.6, 1.0, [0.4, 1.0]],
+                                    "RaceDay": [0.75, 0.8, []], "Buildings": [0.75, 1.2, [0.5]], "BldBack": [0.75, 1.2, []]}
+        skip = ("ad_", "af_ad_", "board_", "fence_wire", "bld_window", "hedge_edge", "veg_", "glass", "tape", "crowd")
+        e0, n0, z0 = origin
+        st = {"objects": 0, "vertices_darkened": 0, "tris_added": 0}
+        for parts, lod1 in ((lay.parts, False), (getattr(lay, "parts_lod1", {}), True)):
+            for (name, mat), m in parts.items():
+                kd = name.split("_")[0]
+                if kd not in kinds or not m.v or str(mat).startswith(skip):
+                    continue
+                foot, fade, rings = kinds[kd][0], kinds[kd][1], list(kinds[kd][2]) if len(kinds[kd]) > 2 else []
+                V = np.asarray(m.v, float)
+                hz = V[:, 2] + z0 - surface(V[:, 0] + e0, V[:, 1] + n0)
+                if not (hz < fade).any():
+                    continue
+                if rings and not lod1:
+                    t0 = m.tris
+                    hz = vcol.split_faces(m, hz, [r for r in rings if r < fade + 1e-6])
+                    st["tris_added"] += m.tris - t0
+                f = vcol.contact_factor(hz, float(foot), float(fade))
+                m.vc = [tuple(c * f_ for c in c3) for c3, f_ in zip(m.vc, f)]
+                m.tinted = True
+                st["objects"] += 1
+                st["vertices_darkened"] += int((f < 0.99).sum())
+        self.stats["contact_objects"] = st
 
     # ------------------------------------------------------------------ builders
     def _load_flavours(self):
@@ -3105,6 +3209,9 @@ class Scenery:
             top.face([P(fx[i], fy[i], zf[i] - 0.2), P(cx[i], cy[i], zc[i]), P(mx[i], my[i], zm[i]), P(tx[i], ty[i], zt[i])], tt)
         crest = np.c_[cx, cy]
         self.__dict__.setdefault("edge_log", []).append((crest, float(np.mean(h)), 1.0, "bank", "Walls", 0.0))
+        self.__dict__.setdefault("_slope_feet", []).append(np.c_[fx, fy])        # item 4: the toe, not the crest
+        self._slope_crests = self.__dict__.get("_slope_crests", 0) + 1
+        self.__dict__.setdefault("_slope_crest_ids", set()).add(id(self.edge_log[-1][0]))
         length = float(np.linalg.norm(np.diff(crest, axis=0), axis=1).sum())
         self.stats["cut_slope_m"] = self.stats.get("cut_slope_m", 0) + int(length)
         self.stats["cut_slope_tied_m"] = self.stats.get("cut_slope_tied_m", 0) + int(length * tied.mean())

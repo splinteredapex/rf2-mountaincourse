@@ -94,6 +94,21 @@ lane or collision verges): `1 - s * exp(-d / falloff)`, the darkest group wins, 
 `scenery.contact_ao.ground` or the audit's values. The log prints feet, vertices darkened and the mean factor within
 1 m of a foot (audit: 0.6-0.75 wanted). Pilot test with every wall and hedge vertex as a foot: 0.81.
 
+What the scenery build writes (Agent B, 13 Dec, `Scenery._contact_feet`): both foot lines (w/2 out from the logged centre
+line) of every wall, bank, hedge on the ground and race barrier in `edge_log` (wire fences, tape and open panels left out;
+a hedge on its bank counts through the bank), the toe of each Mountain cut slope (not its crest), and every building
+footprint. Ground strengths in `scenery.contact_ao.ground`: walls 0.50/1.0 m, hedges and banks 0.55/1.2 m, buildings
+0.45/0.9 m, barriers 0.25/0.5 m: pilot mean within 1 m **0.697** (was 0.735 at 0.45/0.9 m).
+
+Object side (`Scenery._contact_objects`, `vcol.contact_factor` / `vcol.split_faces`): the vertex colour of Walls,
+Hedges, RaceDay, Buildings and BldBack darkens toward the ground (height above the terrain under each vertex): foot
+factor below 0.1 m, smoothstep back to 1 at the fade height; `scenery.contact_ao.objects.kinds` {Kind: [foot, fade m,
+[rings]]}: Walls 0.65/1.0 m, Hedges 0.6/1.0 m, RaceDay 0.75/0.8 m, Buildings and BldBack 0.75/1.2 m. Rings are rows of
+vertices cut into LOD0 faces at those heights so the fade sits low (Walls 0.4 and 1.0 m, Buildings 0.5 m; LOD1 is
+darkened on its own vertices). Printed boards, windows, wire and cards are left alone. `bld_render` is on L2IBLSTANDARD
+and may not read vertex colour (unconfirmed): check the house feet in the game. `contact_ao.enabled: false` (or
+`objects.enabled: false`) gives the previous output.
+
 ### Two-level instances (item 2b): how a generator uses them
 
 `Layer.mesh(kind, material, e, n, lod=0)` in `pipeline/scenery.py`:

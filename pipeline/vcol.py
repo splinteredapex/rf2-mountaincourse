@@ -94,3 +94,93 @@ def _field(a, xy):
     hue = f[:, 1] * 0.35
     c = 0.9 + a * np.c_[lum + hue, lum, lum - hue] * 0.5
     return np.clip(c, 0.55, 1.0)
+
+
+# ----------------------------------------------------------------------------- contact darkening, object side (item 4)
+# Capability audit item 4 (13 Dec): walls, hedges, banks and houses stood ON the ground, lit to the foot. Their own
+# vertex colour now darkens toward the foot: `foot` at and below `low_m` above the ground, back to white by `fade_m`,
+# on a smoothstep. Rings of vertices are cut into each face at the heights in `rings` so the fade sits low on a tall
+# face instead of running its whole height. ESTIMATED strengths (the audit's 0.65 foot, 0.75 on houses).
+
+def contact_factor(hz, foot, fade_m, low_m=0.1):
+    """Height above the ground (n,) -> factor (n,): foot below low_m, 1 at fade_m and above."""
+    t = np.clip((np.asarray(hz, float) - low_m) / max(fade_m - low_m, 1e-6), 0.0, 1.0)
+    return foot + (1.0 - foot) * t * t * (3 - 2 * t)
+
+
+def split_faces(mesh, hz, levels, eps=0.03):
+    """Cut every face of `mesh` (pipeline/scenery.Mesh: unshared corners) that crosses one of `levels` of the per-vertex
+    scalar `hz` (height above ground) into the parts below and above, interpolating position, UV, tint and given normals.
+    Faces that cross nothing keep their vertices. Returns the new hz (n,); the mesh is changed in place."""
+    hz = np.asarray(hz, float)
+    if not mesh.f or not levels:
+        return hz
+    V = np.asarray(mesh.v, float)
+    T = np.asarray(mesh.vt, float)
+    C = np.asarray(mesh.vc, float)
+    G = mesh.vn_given
+    out_v, out_t, out_c, out_h, out_f, out_g = [V], [T], [C], [hz], [], {}
+    nxt = len(V)
+    keep_f = []
+    tris = 0
+    for face in mesh.f:
+        hf = hz[face]
+        lo, hi = hf.min(), hf.max()
+        if not any(lo < L - eps and hi > L + eps for L in levels):
+            keep_f.append(face)
+            tris += len(face) - 2
+            continue
+        recs = [(V[i], T[i], C[i], G.get(i), hz[i]) for i in face]
+        polys = [recs]
+        for L in levels:
+            nxt_polys = []
+            for poly in polys:
+                hs = [r[4] for r in poly]
+                if not (min(hs) < L - eps and max(hs) > L + eps):
+                    nxt_polys.append(poly)
+                    continue
+                below, above = [], []
+                for a in range(len(poly)):
+                    p, q = poly[a], poly[(a + 1) % len(poly)]
+                    (below if p[4] <= L else above).append(p)
+                    if (p[4] - L) * (q[4] - L) < 0:
+                        t = (L - p[4]) / (q[4] - p[4])
+                        gn = None
+                        if p[3] is not None and q[3] is not None:
+                            gn = np.asarray(p[3]) * (1 - t) + np.asarray(q[3]) * t
+                            gn = gn / max(np.linalg.norm(gn), 1e-9)
+                        r = (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t, gn, L)
+                        below.append(r)
+                        above.append(r)
+                for part in (below, above):
+                    if len(part) >= 3:
+                        nxt_polys.append(part)
+            polys = nxt_polys
+        for poly in polys:
+            idx = list(range(nxt, nxt + len(poly)))
+            for k_, r in zip(idx, poly):
+                if r[3] is not None:
+                    out_g[k_] = r[3]
+            out_v.append(np.array([r[0] for r in poly]))
+            out_t.append(np.array([r[1] for r in poly]))
+            out_c.append(np.array([r[2] for r in poly]))
+            out_h.append(np.array([r[4] for r in poly]))
+            out_f.append(idx)
+            nxt += len(poly)
+            tris += len(poly) - 2
+    if not out_f:
+        return hz
+    V2, T2, C2, H2 = (np.concatenate(a) for a in (out_v, out_t, out_c, out_h))
+    faces = keep_f + out_f
+    used = np.zeros(len(V2), bool)
+    for f_ in faces:
+        used[f_] = True
+    remap = np.cumsum(used) - 1
+    mesh.v = [tuple(p) for p in V2[used]]
+    mesh.vt = [tuple(p) for p in T2[used]]
+    mesh.vc = [tuple(p) for p in C2[used]]
+    mesh.f = [[int(remap[i]) for i in f_] for f_ in faces]
+    g2 = {**{i: n for i, n in G.items() if i < len(V)}, **out_g}
+    mesh.vn_given = {int(remap[i]): n for i, n in g2.items() if used[i]}
+    mesh.tris = tris
+    return H2[used]

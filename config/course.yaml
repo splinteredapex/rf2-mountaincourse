@@ -304,6 +304,19 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     - [43066, 46165, "Mountain Mile (Guthrie's to the Mountain Box): fencing removed 2023, verge marker posts instead (review-v15 4.1 item 5)"]
   fences_removed_within_m: 1.5 # ... only near the road (set-back 0-1 m): the set-back post-and-wire stands (both films log it 3-5 m back on the right; Chris 11 Dec: put it back). 1.5 (was 2.5, review-v16p): a 2023 row with set-back "2" at 43.2-43.5 km R removed a fence the frame shows 3-4 m out
   tree_shadow_m: 60            # invisible shadow hulls for trees this close to the centreline (TreeShadow, v16a); 0 = none
+  # Contact darkening (item 4, capability audit 13 Dec): nothing stood IN the ground; walls, hedges and houses were lit to
+  # the foot. The scenery build writes build/<section>/contact_feet.npz (both foot lines of every wall, hedge, bank and
+  # barrier drawn, cut-slope toes, building footprints) and build_track darkens the ground's vertex colour near them:
+  # ground {group: [strength, fall-off m]}, factor 1 - s * exp(-d / fall-off). objects: the objects' own vertex colour,
+  # kinds {Kind: [foot factor, back to 1 at m, [rings of vertices cut in at m (LOD0 only)]]}. ESTIMATED values; the
+  # audit asks 0.6-0.75 for the ground within 1 m (the build log's mean_factor_within_1m). enabled: false = as before.
+  contact_ao:
+    enabled: true
+    ground: {walls: [0.50, 1.0], hedges: [0.55, 1.2], buildings: [0.45, 0.9], barriers: [0.25, 0.5]}
+    objects:
+      enabled: true
+      kinds: {Walls: [0.65, 1.0, [0.4, 1.0]], Hedges: [0.6, 1.0, [0.4, 1.0]], RaceDay: [0.75, 0.8, []],
+              Buildings: [0.75, 1.2, [0.5]], BldBack: [0.75, 1.2, []]}
 
 sections:
   lap:                         # the whole course as one closed loop, start line at the Grandstand
