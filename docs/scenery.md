@@ -173,8 +173,13 @@ house-types sheets is really 23,369 m).
   `setback_m` from the edge (never onto a drawn pavement; a neighbour overlapping its back is cut away), `keep` it,
   `add` a house the map lacks (8 m deep; film_buildings then styles it and adds no second one), or `clear` the houses
   added from film rows on a stretch. `storeys` and `wall` override the rows' look. Each row says what was seen (film,
-  time) and what is estimated (the exact distance, an added footprint). Only Kirk Michael so far (22.9-23.7 km; Crosby
-  builds byte-identical with and without the file).
+  time) and what is estimated (the exact distance, an added footprint). Kirk Michael (22.9-23.7 km) and, 13 Dec, the
+  Ballacraine-Ballaugh misses (16.6-27.0 km: barns, bungalows, a kerb-side range at Barregarrow, the Ballaugh approach
+  cottages, Kirk Michael north terrace set back behind its gardens); Crosby builds byte-identical with and without the
+  file. Where the 2023 survey row runs 15-35 m late against the mapped house it means (Cronk y Voddy to Bishopscourt),
+  the row's stations were moved to the house in `data/roadside_survey.csv`, with the old stations in its notes.
+  A survey building row of value `other` must not lie on a hand-added house (film_buildings has no size for it): such
+  rows were given the value `garage_workshop` where they are sheds.
 - **One-building rows style one building** (`film_buildings.SINGLE`): a chapel, pub, hotel, hall, shop row goes to the
   footprint nearest the road on its span (Kirk Michael: one chapel row made four stone buildings; Ramsey: one row made
   ten yellow pubs). House rows still lend their look to unsurveyed neighbours.
