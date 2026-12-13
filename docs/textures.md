@@ -347,7 +347,7 @@ the wear lives in the colour maps.
     v foot to top); the OBJ writer uses them only for these materials while ageing is on.
   - `pads`: pole pads and the red-and-white foam blocks move from flat atlas colours to one atlas material `race_pad`
     (2048 x 1024: four worn red and four white 2.7 m blocks, eight 1.6 m pads in red, blue, banded, white, black), the
-    cell picked by place so neighbours differ. Collision response unchanged (wall, as `bld_wall` was).
+    cell picked by place so neighbours differ. Soft on impact like the air fences (Chris, 13 Dec card): `config/surfaces.yaml` `soft_pads` moves `race_pad` to the `air_fence` surface (stock `twal`), so each chunk's pads and blocks join its `CollSolid_<chunk>_air_fence` object; the pole, lamp column or wall inside stays its own hard object. Off: `race_pad` stays in `wall`. Pads with ageing off use shared sign colours and stay hard.
   - `hoardings`: `textures.advert` wears each print (fade, lifted blacks, slack between ties, stains, run marks, a
     dirty foot) from the art in `private/hoardings` at texture time; two differently worn prints per 8 m map.
 - **Camp kit** (`pipeline/camp_kit.py`; `config/crowds.yaml` `camp_kit`): one opaque 2048 x 2048 atlas `camp_kit`, our

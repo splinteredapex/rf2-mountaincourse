@@ -28,6 +28,22 @@ BLOCK = re.compile(r"(?m)^(?=[ \t]*\[FEEDBACK\])")
 MATERIALS = re.compile(r"(?m)^([ \t]*Materials[ \t]*=[ \t]*)(.+?)[ \t]*$")
 
 
+def load_surfaces(path=None) -> dict:
+    """config/surfaces.yaml's `surfaces`, with its `soft_pads` switch applied: when enabled, the materials it
+    lists leave whatever surface names them and join `soft_pads.surface` (Chris, 13 Dec card: pole pads and
+    red-and-white blocks give like the air fences). collision.py, rf2_files.py and this script all read it here,
+    so the collision response, the surface check and the .tdf agree."""
+    data = yaml.safe_load(Path(path or ROOT / "config/surfaces.yaml").read_text()) or {}
+    surfaces = {k: dict(v, materials=list(v.get("materials") or [])) for k, v in (data.get("surfaces") or {}).items()}
+    soft = data.get("soft_pads") or {}
+    if soft.get("enabled") and soft.get("surface") in surfaces:
+        move = list(soft.get("materials") or [])
+        for s in surfaces.values():
+            s["materials"] = [m for m in s["materials"] if m not in move]
+        surfaces[soft["surface"]]["materials"] += move
+    return surfaces
+
+
 def build(stock_text: str, surfaces: dict, used: set[str] | None = None):
     """Returns (tdf text, notes). `used` limits the materials written to those the build has."""
     chunks = BLOCK.split(stock_text)
@@ -80,7 +96,7 @@ def set_trackvars(text: str, values: dict):
 
 
 def main(stock: str, out: str, objects: str | None = None, config: str | None = None):
-    surfaces = yaml.safe_load(Path(config or ROOT / "config/surfaces.yaml").read_text())["surfaces"]
+    surfaces = load_surfaces(config)
     used = None
     if objects and Path(objects).exists():
         with open(objects, newline="") as f:
