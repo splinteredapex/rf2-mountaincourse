@@ -2176,6 +2176,10 @@ class Scenery:
                 if (r.get(col_) or "").strip():            # review-v16u 3: a roof or a name board the films show
                     ov[k_] = r[col_].strip()
             if ov:
+                if not self.film_style.get(i):
+                    # no film_buildings style on it: the film rows still style it in _building (kind, look), and the
+                    # hand row's look goes on top (a keep row's colour had made a Ramsey terrace a windowless barn)
+                    ov["_hand"] = True
                 self.film_style[i] = {**(self.film_style.get(i) or {}), **ov}
 
         def by_id(pref):
@@ -2215,6 +2219,11 @@ class Scenery:
                 self.film_style[i] = {"_skip": True}
                 changed += 1
             if r_.get("hand"):
+                if not (self.film_style.get(i) or {}).get("kind"):
+                    # no film row styled it (only a low-confidence row, or none): a house with windows, not the rule's
+                    # windowless barn (Glencrutchery Road 60,272 L, 13 Dec)
+                    self.film_style[i] = {**(self.film_style.get(i) or {}), "kind": "detached", "windows": True,
+                                          "door": True, "chimneys": 1}
                 look(i, r_["hand"])
                 note(i, f"added by hand (data/building_fronts.csv; film {r_['hand']['film'].replace('video_', '')} {r_['hand']['t_s']} s)")
         for r in rows:
@@ -2623,7 +2632,7 @@ class Scenery:
         roof_tint = (hr.uniform(0.82, 1.0),) * 3
         win_style = WINDOW_STYLES[int(hr.choice(len(WINDOW_STYLES), p=[0.28, 0.32, 0.1, 0.1, 0.15, 0.05]))]
         win_uv = window_uv(win_style)
-        film = None if override else self._film_style(poly, st_["kind"])
+        film = None if override and not override.get("_hand") else self._film_style(poly, st_["kind"])
         if film:
             # the film row's colour, storeys, roof and kind (SEEN) replace the rule's random pick
             st_.update({k: v for k, v in film.items() if k in st_ or k in ("film_walls", "film_order")})
@@ -2637,7 +2646,7 @@ class Scenery:
             self.stats["buildings_styled_from_film"] = self.stats.get("buildings_styled_from_film", 0) + 1
         if override:
             st_.update({k: v for k, v in override.items() if k in st_ or k in ("height_m", "tower", "front_look", "sign_look", "bays", "brand", "film_walls", "film_order")})
-            st_["source"] = override.get("_source", "landmark")
+            st_["source"] = override.get("_source", st_["source"] + ";hand" if override.get("_hand") else "landmark")
             if "storeys" in override or "storey_h" in override:
                 # a landmark's storey count sets its wall height (it only changed the label before, so the
                 # Ballacraine Hotel, the Central and Ginger Hall stood one storey high: review-v16q captures)
