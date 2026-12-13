@@ -56,6 +56,18 @@ def obj_groups(path: Path, prefixes: set[str]):
         name = data[a + 2:data.index(b"\n", a)].decode()
         parts = name.split("_", 2)
         p = parts[0]
+        mk = data.find(b"# ground_merge terrain_verts=", a, b)
+        if p == "Terrain" and mk >= 0 and "VergeL" in prefixes:
+            # drawn verges merged into their terrain piece (build_track Obj._merge_ground): the vertices after the
+            # terrain's own count as verge, under the verge's old material key (grass_verge had none)
+            nt = int(data[mk + 29:data.index(b"\n", mk)].split()[0])
+            v = np.array(V_RE.findall(data, a, b), dtype=float)[nt:]
+            mat = parts[2] if len(parts) > 2 else "grass_terrain"
+            mat = re.sub(r"_m\d+$", "", mat)
+            mat = "grass_terrain" if re.fullmatch(r"m\d+", mat) else mat
+            if len(v):
+                out.setdefault(f"VergeL|{'' if mat == 'grass_verge' else mat}", []).append(np.c_[v[:, 0], -v[:, 2], v[:, 1]])
+            continue
         if p not in prefixes:
             continue
         v = np.array(V_RE.findall(data, a, b), dtype=float)

@@ -245,6 +245,28 @@ performance:
     Horizon: 14000                 # the rest of the island; the far clip plane is 13 km
     Sea: 100000
     Mist: 14000                    # hill fog on the tops (pipeline/horizon.py)
+  # Item 2a-2 (capability audit, 13 Dec): detail parts drawn less far than the rest of their kind (rf2_files.draw_limit).
+  # Rule: about 1.5 px at 1,886 px per radian (2560 px over the 77.75 degree FOV) and the part's contrast: a 0.4 m trunk
+  # under a crown is 1.3 px at 600 m; a dark 1.2 m window at 1 km is 2.3 px (estimated, to check in the game: crowns
+  # beyond 600 m without trunks). Delete the key, or a line of it, to draw them as far as their kind again.
+  draw_m_material:
+    Trees: {tree_bark_rough: 600, tree_bark_smooth: 600, tree_bark_plates: 600, tree_bark_cherry: 600, tree_bark_birch: 600}
+    Buildings: {bld_door: 500, bld_window: 1000}
+    BldBack: {bld_door: 500, bld_window: 1000}
+  # Item 2b (capability audit, 13 Dec): two-level instances (ObjectLodding) for Walls and Hedges. LOD0 (near detail from
+  # scenery.py, lay.mesh(..., lod=0)) is drawn to switch_m (+ the object's radius, from its centre), LOD1 (plain,
+  # lod=1) from there to the kind's draw_m. docs/performance.md "Two-level instances".
+  #   enabled: false          -> LOD1 parts are not built; every instance single-level as up to v16u (rebuild)
+  #   object_lodding: false   -> the same, plus rf2_files writes LOD0 alone with its full range even if lod1_*.obj exist
+  #                              (then re-export the GMTs: each GMT carries its range)
+  # The track will not load if LOD0's LODOut differs from LOD1's LODIn (Studio 397): rf2_files lints every pair and
+  # windows/export_gmt.py writes each GMT's range from its own MeshFile line.
+  lod:
+    enabled: true
+    object_lodding: true
+    kinds:
+      Walls: {switch_m: 250}       # LOD0 0-250 m (+radius): coping, batter, relief, foot ring; LOD1 to 1,000 m: plain
+      Hedges: {switch_m: 200}      # LOD0 ragged volume; LOD1 today's slab
 
 collision:
   # Only what the car can reach is given collision, to keep the game's collision cache (.cbash) and the
@@ -460,7 +482,14 @@ scene_lighting: game
 # off. To test whether the game honours scene fog with its own lighting (unknown: Run 14 had fog only together with
 # the fixed sun), set enabled: true, run rf2_files.py, and look from Windy Corner; then lower horizon.far_land
 # haze_strength so the two do not add up. The game's own sky haze is `sky` above (HazeBaseScale 1.2; Loch Drummond 0.8).
-scene_fog: {enabled: false, mode: EXP, in_m: 50, out_m: 13000, density: 0.00014, colour: [196, 213, 237]}
+scene_fog: {enabled: false, mode: EXP, in_m: 50, out_m: 13000, density: 0.00014, colour: [196, 213, 237],
+            # Item 6 (capability audit, 13 Dec): A/B variants, written to build/lap/rf2/variants/<name>.scn with the game's
+            # lighting; the default .scn stays without fog. Try one: python windows/layout_only.py --variant fog_exp
+            # (back: --step 0). If fog is honoured, lower horizon.far_land haze_strength, or the far land is hazed twice.
+            variants: {fog_exp: 0.00014, fog_exp_half: 0.00007}}
+# Item 6: .gdb variants (build/lap/rf2/variants/<name>.gdb), the sky block above with these keys changed; the default
+# .gdb stays as is. haze_stock: Loch Drummond's HazeBaseScale (0.8) against our 1.2. Delete the key for none.
+sky_variants: {haze_stock: {HazeBaseScale: 0.8}}
 # Global irradiance probe and static reflection mapper (pipeline/rf2_files.py): an open stretch of the course, not
 # the built-up start (review-v16a 8). Bishopscourt: open fields and hedges, between town, wood and moor (estimated choice)
 probe: {station_m: 25800, above_m: 2.0}

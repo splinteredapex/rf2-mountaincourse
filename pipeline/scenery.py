@@ -411,6 +411,20 @@ class Mesh:
         self.tris += len(pts) - 2
 
 
+class _Both:
+    """lay.mesh(..., lod="both"): faces go to LOD0 and LOD1 alike. Anything but .face() reads LOD0."""
+
+    def __init__(self, m0, m1):
+        self._m0, self._m1 = m0, m1
+
+    def face(self, *a, **k):
+        self._m0.face(*a, **k)
+        self._m1.face(*a, **k)
+
+    def __getattr__(self, name):
+        return getattr(self._m0, name)
+
+
 class Layer:
     """name -> {material -> Mesh}, chunked by station so the game can cull. A mesh that reaches
     MAX_TRIS triangles is continued in a new one (material key "name#2", "#3"...), so no object passes
@@ -419,14 +433,42 @@ class Layer:
 
     kind_map: dict = {}         # e.g. {"Buildings": "BldBack"} while far buildings are drawn
     merge: dict = {}            # kind -> n: n neighbouring chunks share one object (scenery.chunk_merge)
+    # Two-level instances (item 2b, config/track.yaml performance.lod; set by build_track before the scenery build):
+    # the kinds that may have a LOD1, e.g. {"Walls", "Hedges"}. Empty (lod off, or object_lodding false): every
+    # lod=1 part is thrown away and lod="both" parts go to LOD0 only, so the output is a single mesh as up to v16u.
+    lod_kinds: set = set()
 
     def __init__(self, chunk_of):
         self.chunk_of = chunk_of
         self.parts: dict[tuple[str, str], Mesh] = {}
         self._last: dict[tuple[str, str], tuple[str, str]] = {}
+        # LOD1 (far) meshes, keyed exactly as their LOD0 partner in self.parts (same object name and material#split),
+        # so the two share a chunk and the game measures both levels from one point. Written to lod1_sNN.obj as
+        # <LOD0 object name>_LOD1; no tool that reads scenery_*.obj (collision, crowds, film check) sees them.
+        self.parts_lod1: dict[tuple[str, str], Mesh] = {}
+        self.lod1_dropped = 0       # lod=1 faces asked for while LOD is off for the kind (counted, not drawn)
 
-    def mesh(self, kind, material, e, n):
+    def mesh(self, kind, material, e, n, lod=0):
+        """The mesh of `kind` and `material` for the chunk at (e, n).
+
+        lod (item 2b, docs/performance.md "Two-level instances"):
+          0       near detail: drawn from the car to the kind's switch distance (performance.lod.kinds), or to its
+                  full draw distance when the kind has no LOD1 or LOD is off. Collision hulls are built from it.
+          1       far stand-in: drawn from the switch to the kind's draw distance. Thrown away when LOD is off for
+                  the kind, so a generator can always emit both and the switch decides.
+          "both"  the same faces in both levels (a part that needs no simpler version). Supports .face() only;
+                  with LOD off it is plain LOD0.
+        Emit a segment's LOD0 faces before its LOD1 faces: LOD1 follows LOD0 into the same object split."""
         kind = self.kind_map.get(kind, kind)
+        if lod not in (0, None):
+            on = kind in self.lod_kinds
+            if lod == 1 and not on:
+                self.lod1_dropped += 1
+                return Mesh()           # a throwaway: LOD off for this kind
+            if lod == "both":
+                m0 = self.mesh(kind, material, e, n)
+                return _Both(m0, self._lod1_of(kind, material, e, n)) if on else m0
+            return self._lod1_of(kind, material, e, n)
         c = self.chunk_of(e, n)
         k = int(self.merge.get(kind, 1))
         if k > 1:                   # fewer, larger objects for far or small kinds: fewer draw calls
@@ -440,6 +482,24 @@ class Layer:
             self._last[base] = key
             m = self.parts.setdefault(key, Mesh())
         return m
+
+    def _lod1_of(self, kind, material, e, n):
+        """LOD1 mesh paired with the LOD0 object the same call would fill now (same chunk, same split)."""
+        c = self.chunk_of(e, n)
+        k = int(self.merge.get(kind, 1))
+        if k > 1:
+            c = (c - 1) // k * k + 1
+        base = (f"{kind}_{c:03d}", material)
+        key = self._last.get(base, base)
+        self.parts.setdefault(key, Mesh())       # LOD0 partner exists (may stay empty: then the LOD1 is dropped)
+        return self.parts_lod1.setdefault(key, Mesh())
+
+    def lod1_layer(self):
+        """The LOD1 meshes that have a non-empty LOD0 partner, as a Layer-like object for write_obj/normals."""
+        orphans = [k for k, m in self.parts_lod1.items() if m.f and not (k in self.parts and self.parts[k].f)]
+        self.lod1_orphans = len(orphans)
+        return type("Lod1", (), {"parts": {k: m for k, m in self.parts_lod1.items()
+                                           if m.f and k in self.parts and self.parts[k].f}})()
 
     def look(self, kind, look, e, n, pts, normal=None, corners=True):
         """A face in the atlas cell of `look` (see styles.ATLAS), or in its textured family when it has one
@@ -4792,7 +4852,8 @@ def clear_carriageway(lay: Layer, surface: Surface, half, st, origin, out: Path,
     return by
 
 
-def write_obj(path: Path, lay: Layer, colours: dict):
+def write_obj(path: Path, lay: Layer, colours: dict, suffix: str = ""):
+    """suffix: added to every object name ("_LOD1" for the far level of two-level instances, lod1_sNN.obj)."""
     mtl = path.with_suffix(".mtl")
     colours = {**atlas_colours(), **FAMILY_RGB, "bld_window": (0.25, 0.30, 0.36), "bld_door": (0.30, 0.26, 0.24), "hedge_edge": (0.20, 0.30, 0.13), "crowd": (0.45, 0.40, 0.38), "veg_crowns": (0.22, 0.34, 0.15),
                "veg_clusters": (0.22, 0.34, 0.15), "veg_shrubs": (0.22, 0.30, 0.14), road_signs.MATERIAL: (0.70, 0.55, 0.55), **colours}
@@ -4815,7 +4876,7 @@ def write_obj(path: Path, lay: Layer, colours: dict):
         for (name, mat), mesh in sorted(lay.parts.items()):
             if not mesh.f:
                 continue
-            oname = f"{name}_{mat.replace('#', '_')}"
+            oname = f"{name}_{mat.replace('#', '_')}{suffix}"
             names.append(oname)
             f.write(f"o {oname}\n")
             col = vcol.colours(mat.split("#")[0], np.asarray(mesh.v, float)[:, :2]) if mesh.v else None

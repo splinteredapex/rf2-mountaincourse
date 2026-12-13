@@ -218,7 +218,7 @@ def wet_text(track):
 def scan(folder: Path):
     """Every object in the section's OBJ files: name, file, material, triangles after triangulation."""
     rows = []
-    for f in sorted(folder.glob("track*.obj")) + sorted(folder.glob("scenery*.obj")):
+    for f in sorted(folder.glob("track*.obj")) + sorted(folder.glob("scenery*.obj")) + sorted(folder.glob("lod1*.obj")):
         cur = None
         with f.open() as fh:
             for line in fh:
@@ -227,6 +227,11 @@ def scan(folder: Path):
                     q = line.split()
                     x, y, z = float(q[1]), float(q[2]), float(q[3])
                     b = cur["_box"]
+                    if "_merge" in cur:            # a terrain piece with drawn verges merged in: the verge part's box
+                        mg = cur["_merge"]
+                        mg["n"] += 1
+                        if mg["n"] > mg["tv"]:
+                            b = mg["box"]
                     b[0], b[1], b[2] = min(b[0], x), min(b[1], y), min(b[2], z)
                     b[3], b[4], b[5] = max(b[3], x), max(b[4], y), max(b[5], z)
                     if cur["_pts"] is not None:
@@ -238,14 +243,28 @@ def scan(folder: Path):
                     rows.append(cur)
                 elif c == "u" and cur is not None:
                     cur["material"] = line.split()[1]
+                elif c == "#" and cur is not None and line.startswith("# ground_merge"):   # build_track Obj._merge_ground
+                    kv = dict(t.split("=") for t in line.split()[2:])
+                    cur["_merge"] = {"tv": int(kv["terrain_verts"]), "tt": int(kv.get("terrain_tris", 0)), "n": 0,
+                                     "box": [1e12, 1e12, 1e12, -1e12, -1e12, -1e12]}
                 elif c == "f" and cur is not None:
                     cur["triangles"] += line.count(" ") - 2
-    for r in rows:                      # centre (east, north) and radius of each object, for draw distances
-        b = r.pop("_box")
+    def centre(b):
         if b[0] > b[3]:
             b = [0.0] * 6
-        r["east"], r["north"] = round((b[0] + b[3]) / 2, 1), round(-(b[2] + b[5]) / 2, 1)
-        r["radius_m"] = round(0.5 * ((b[3] - b[0]) ** 2 + (b[4] - b[1]) ** 2 + (b[5] - b[2]) ** 2) ** 0.5, 1)
+        return (round((b[0] + b[3]) / 2, 1), round(-(b[2] + b[5]) / 2, 1),
+                round(0.5 * ((b[3] - b[0]) ** 2 + (b[4] - b[1]) ** 2 + (b[5] - b[2]) ** 2) ** 0.5, 1))
+    for r in rows:                      # centre (east, north) and radius of each object, for draw distances
+        b = r.pop("_box")
+        mg = r.pop("_merge", None)
+        if mg is not None and mg["n"] > mg["tv"]:
+            # the budget keeps counting the merged verge part as verge (4 km), as before the merge
+            r["_verge"] = dict(zip(("east", "north", "radius_m"), centre(mg["box"])), triangles=r["triangles"] - mg["tt"])
+            if mg["tv"] == 0:           # verges only (a material the piece's terrain lacks)
+                b = mg["box"]
+            else:
+                b = [min(b[i], mg["box"][i]) for i in range(3)] + [max(b[i], mg["box"][i]) for i in range(3, 6)]
+        r["east"], r["north"], r["radius_m"] = centre(b)
     return rows
 
 
@@ -286,7 +305,17 @@ def shadow_flags(entry, kind=None):
     return f" {word}=(Static, {cast})" + (f" ShadowGroups=({int(g)})" if g else "")
 
 
-def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, budget: dict, every_m=250.0):
+def draw_limit(r, draw_m: dict, default_m: float, draw_m_material: dict | None = None) -> float:
+    """Draw distance of one object: performance.draw_m_material[kind][material] where set (item 2a-2: detail parts such
+    as bark, doors and windows go before the rest of their kind), else performance.draw_m[kind]."""
+    kd = r["name"].split("_")[0]
+    base = float(draw_m.get(kd, default_m))
+    by_mat = (draw_m_material or {}).get(kd) or {}
+    return float(by_mat.get(re.sub(r"#\d+$", "", r.get("material", "")), base))
+
+
+def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, budget: dict, every_m=250.0,
+                draw_m_material: dict | None = None, lod_stats: dict | None = None):
     """What the game has to draw from each point of the lap with these draw distances, for a view
     180 degrees wide (three screens): triangles and objects (one draw call each, more with shadows)
     whose nearest part is in range and not behind the car. Worst point of each 5 km, by kind, at
@@ -300,19 +329,47 @@ def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, b
     te, tn = np.gradient(cl[:, 1])[::step], np.gradient(cl[:, 2])[::step]
     nr = np.hypot(te, tn)
     te, tn = te / nr, tn / nr
-    kinds = sorted({r["name"].split("_")[0] for r in rows if r["kind"] not in ("gate", "light", "coll", "shadow")})
+    skip = ("gate", "light", "coll", "shadow", "lod1")       # never drawn (shadow hulls only cast); LOD1 counted with LOD0
+    kinds = sorted({r["name"].split("_")[0] for r in rows if r["kind"] not in skip})
     tri = np.zeros((len(pts), len(kinds)))
     obj = np.zeros((len(pts), len(kinds)))
+    l0_tri, l1_tri = np.zeros(len(pts)), np.zeros(len(pts))
+    n_pairs = 0
     for r in rows:
-        if r["kind"] in ("gate", "light", "coll", "shadow"):   # never drawn (shadow hulls only cast)
+        if r["kind"] in skip:
+            continue
+        pair = r.get("_lodpair")
+        if pair:                # two-level instance (item 2b): one object; LOD0 to the switch, LOD1 from it to LODOut
+            sw, out_, t1 = pair
+            de, dn = r["east"] - pts[:, 1], r["north"] - pts[:, 2]
+            d = np.hypot(de, dn)
+            front = de * te + dn * tn > -r["radius_m"]
+            l0, l1 = front & (d <= sw), front & (d > sw) & (d <= out_)
+            kd = r["name"].split("_")[0]
+            tri[:, kinds.index(kd)] += r["triangles"] * l0 + t1 * l1
+            obj[l0 | l1, kinds.index(kd)] += 1
+            l0_tri += r["triangles"] * l0
+            l1_tri += t1 * l1
+            n_pairs += 1
             continue
         kd = r["name"].split("_")[0]
-        de, dn = r["east"] - pts[:, 1], r["north"] - pts[:, 2]
         ground = r["kind"] == "ground" or kd in ("VergeL", "VergeR", "Terrain")   # always drawn, collidable or not
-        lim = 13000.0 if ground else float(draw_m.get(kd, default_m))
+        lim = 13000.0 if ground else draw_limit(r, draw_m, default_m, draw_m_material)
         if ground and kd != "Terrain":
             lim = 4000.0                                  # beyond this the road and verges are hidden by the land
-        seen = (np.hypot(de, dn) - r["radius_m"] <= lim) & (de * te + dn * tn > -r["radius_m"])
+
+        def in_view(p_, lim_):
+            de, dn = p_["east"] - pts[:, 1], p_["north"] - pts[:, 2]
+            return (np.hypot(de, dn) - p_["radius_m"] <= lim_) & (de * te + dn * tn > -p_["radius_m"])
+        vg = r.get("_verge")
+        if vg:                  # merged ground piece: the verge part counted as verge (4 km), one object for both parts
+            t_seen = in_view(r, lim) if r["triangles"] > vg["triangles"] else np.zeros(len(pts), bool)
+            v_seen = in_view(vg, 4000.0)
+            tri[t_seen, kinds.index(kd)] += r["triangles"] - vg["triangles"]
+            tri[v_seen, kinds.index(kd)] += vg["triangles"]
+            obj[t_seen | v_seen, kinds.index(kd)] += 1
+            continue
+        seen = in_view(r, lim)
         tri[seen, kinds.index(kd)] += r["triangles"]
         obj[seen, kinds.index(kd)] += 1
     lines = ["from_km,to_km,worst_station_m,triangles,objects,average_triangles," + ",".join(kinds)]
@@ -335,7 +392,46 @@ def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, b
         summary[lv] = (int(pts[w, 0]), int(t_.max()), int(o_.max()), bool(ok))
         lines.append(f"{lv},{pts[w, 0]:.0f},{int(t_.max())},{int(o_.max())},{budget['triangles']},{budget['objects']},{'yes' if ok else 'NO'}")
     (out / "draw_budget.csv").write_text("\n".join(lines) + "\n")
+    if lod_stats is not None:
+        w = summary["full"][0]
+        i = int(np.argmin(np.abs(pts[:, 0] - w)))
+        lod_stats.update(instances=n_pairs, station=w, lod0=int(l0_tri[i]), lod1=int(l1_tri[i]))
     return summary
+
+
+def lint_lod(scn_text: str, rows) -> list[str]:
+    """Item 2b-5: checks on every two-level instance in the written .scn; any problem fails the build.
+    LOD0's LODOut must be the same string as LOD1's LODIn (the game refuses the track otherwise: Studio 397, "Export an
+    Object LOD"); no level may collide; every MeshFile has an OBJ object; LOD1 has fewer triangles than LOD0; at most
+    two levels; every LOD1 object has a LOD0 partner."""
+    tris = {r["name"]: r["triangles"] for r in rows}
+    bad = []
+    for blk in re.findall(r"Instance=(\S+)\s*\{(.*?)\n\}", scn_text, re.S):
+        name, body = blk
+        if "ObjectLodding=True" not in body:
+            continue
+        mf = re.findall(r"MeshFile=(\S+)\.gmt([^\n]*)", body)
+        if len(mf) != 2:
+            bad.append(f"LOD {name}: {len(mf)} MeshFile lines (two levels only)")
+            continue
+        rng = [(re.search(r"LODIn=\(([^)]*)\)", a), re.search(r"LODOut=\(([^)]*)\)", a)) for _, a in mf]
+        if not all(x and y for x, y in rng):
+            bad.append(f"LOD {name}: a level without LODIn/LODOut")
+            continue
+        if rng[0][1].group(1) != rng[1][0].group(1):
+            bad.append(f"LOD {name}: LOD0 LODOut ({rng[0][1].group(1)}) != LOD1 LODIn ({rng[1][0].group(1)})")
+        if float(rng[0][0].group(1)) != 0.0 or float(rng[1][1].group(1)) <= float(rng[1][0].group(1)):
+            bad.append(f"LOD {name}: ranges out of order")
+        if any("CollTarget=True" in a for _, a in mf):
+            bad.append(f"LOD {name}: a level with CollTarget=True")
+        for g, _ in mf:
+            if g not in tris:
+                bad.append(f"LOD {name}: MeshFile {g} has no OBJ object")
+        if mf[0][0] in tris and mf[1][0] in tris and tris[mf[1][0]] >= tris[mf[0][0]]:
+            bad.append(f"LOD {name}: LOD1 {tris[mf[1][0]]} triangles, not fewer than LOD0's {tris[mf[0][0]]}")
+    names = set(tris)
+    bad += [f"LOD {n}: LOD1 object with no LOD0 partner" for n in names if n.endswith("_LOD1") and n[:-5] not in names]
+    return bad
 
 
 def reach(rows, out: Path):
@@ -423,6 +519,17 @@ def main(section="lap", config=None):
         if r["name"].lower() in seen:
             problems.append(f"{r['name']}: duplicate object name")
         seen.add(r["name"].lower())
+    # two-level instances (item 2b): <name>_LOD1 in lod1_sNN.obj is the far level of <name>; never collides
+    by_name = {r["name"]: r for r in rows}
+    for r in rows:
+        r.setdefault("lod", "")
+        r.setdefault("lod_of", "")
+        if r["name"].endswith("_LOD1"):
+            r["kind"], r["collide"], r["drivable"] = "lod1", False, False
+            r["lod"], r["lod_of"] = 1, r["name"][:-5]
+            p0 = by_name.get(r["name"][:-5])
+            if p0 is not None:
+                p0["lod"], p0["_lod1"] = 0, r
     # every material the car can touch needs a surface in config/surfaces.yaml, or it has no grip in the game
     surf_path = root / "config/surfaces.yaml"
     if surf_path.exists():
@@ -436,7 +543,7 @@ def main(section="lap", config=None):
 
     with (out / "objects.csv").open("w", newline="") as f:
         wr = csv.DictWriter(f, fieldnames=["name", "file", "kind", "material", "triangles", "collide", "drivable", "near_edge_m",
-                                           "east", "north", "radius_m"])
+                                           "east", "north", "radius_m", "lod", "lod_of"], extrasaction="ignore")
         wr.writeheader()
         wr.writerows(rows)
 
@@ -454,12 +561,18 @@ def main(section="lap", config=None):
     # A fog line of our own with the game's lighting (config/track.yaml scene_fog; docs/far-view.md): a test of whether
     # the game still honours the scene's fog keys. Off by default: stock scenes write none.
     fog = track.get("scene_fog") or {}
-    if fog.get("enabled") and not lighting:
-        lighting = ("FogMode=%s FogIn=(%.2f) FogOut=(%.2f) FogDensity=(%.6f) FogColor=(%d, %d, %d)\n\n" % (
+
+    def fog_line(density):
+        return ("FogMode=%s FogIn=(%.2f) FogOut=(%.2f) FogDensity=(%.6f) FogColor=(%d, %d, %d)\n\n" % (
             fog.get("mode", "EXP"), float(fog.get("in_m", 50.0)), float(fog.get("out_m", 13000.0)),
-            float(fog.get("density", 0.00014)), *[int(v) for v in fog.get("colour", [196, 213, 237])]))
-    lines = [SCN_HEADER.format(title=cfg["course"]["name"], venue=venue, layout=layout, lighting=lighting,
-                               cx=float(first["x_east"]), cy=float(first["z_up"]) + probe_up, cz=float(first["y_north"]))]
+            float(density), *[int(v) for v in fog.get("colour", [196, 213, 237])]))
+    if fog.get("enabled") and not lighting:
+        lighting = fog_line(fog.get("density", 0.00014))
+
+    def header(lighting_):
+        return SCN_HEADER.format(title=cfg["course"]["name"], venue=venue, layout=layout, lighting=lighting_,
+                                 cx=float(first["x_east"]), cy=float(first["z_up"]) + probe_up, cz=float(first["y_north"]))
+    lines = [header(lighting)]
     perf = track.get("performance") or {}
     # Frame-rate steps for the TT rig (config/perf_profiles.yaml), applied on top when PERF_STEP=N is set, so a cut can
     # be tried in minutes with windows/layout_only.py (layout files only, no mesh export)
@@ -473,15 +586,23 @@ def main(section="lap", config=None):
                 perf.setdefault(key, {}).update(val)
             print(f"performance step: {st_.get('name')}")
     draw_m = {**DRAW_M, **(perf.get("draw_m") or {})}
+    draw_m_material = perf.get("draw_m_material") or {}     # item 2a-2: per kind and material; delete the key to switch off
     detail = {**DETAIL, **(perf.get("detail") or {})}
     shadows = perf.get("shadows") or {}
     budget ={"triangles": 1500000, "objects": 1200, **(perf.get("budget") or {})}
     lod = float(perf.get("default_m", rf2.get("scenery_lod_out_m", DRAW_DEFAULT_M)))
     if "tree_near_lod_out_m" in rf2 and "TreesNear" not in (perf.get("draw_m") or {}):
         draw_m["TreesNear"] = rf2["tree_near_lod_out_m"]
+    # two-level instances (item 2b): performance.lod {enabled, object_lodding, kinds: {Kind: {switch_m}}}
+    lodc = perf.get("lod") or {}
+    lod_on = bool(lodc.get("enabled")) and bool(lodc.get("object_lodding", True))
+    lod_kinds = (lodc.get("kinds") or {}) if lod_on else {}
+    lod_note = {"pairs": 0, "single_collides": 0, "single_switch_beyond_out": 0, "lod1_unused": 0}
     for r in rows:
         n, gmt = r["name"], r["name"] + ".gmt"
         coll, hat = str(r["collide"]), str(r["drivable"])
+        if r["kind"] == "lod1":
+            continue                                    # written in its LOD0 partner's instance
         if r["kind"] == "gate":
             # as stock (LochDrummond_Long.scn): pit gates respond PITSTOP, the finish and sectors TIMING;
             # no Change/VisGroups on gates. Up to v14 all five were TIMING (review-v14 5.1 C: likely
@@ -500,16 +621,66 @@ def main(section="lap", config=None):
         elif r["kind"] in ("ground", "scenery_ground"):
             lines.append(f"Instance={n}\n{{\n  MeshFile={gmt} CollTarget={coll} HATTarget={hat}\n}}\n")
         else:
-            lod_ = float(draw_m.get(n.split("_")[0], lod)) + float(r["radius_m"])
+            lod_ = draw_limit(r, draw_m, lod, draw_m_material) + float(r["radius_m"])
             vis = VIS[detail.get(n.split("_")[0], "low")] if r["kind"] == "visual" else 0
             vis = f"  VisGroups=({vis})\n" if vis else ""       # collidable objects carry none, as the stock walls
             sh = shadow_flags(shadows.get(n.split("_")[0]), r["kind"])   # performance.shadows in config/track.yaml
-            lines.append(f"Instance={n}\n{{\n{vis}  MeshFile={gmt} CollTarget={coll} HATTarget={hat}{sh} "
-                         f"LODIn=(0.0) LODOut=({lod_:.1f})\n}}\n")
-    (lay_dir / f"{layout}.scn").write_text("\n".join(lines), newline="\r\n")
-    for lv, (s_w, t_w, o_w, ok) in draw_budget(rows, out, draw_m, lod, detail, budget).items():
+            l1 = r.get("_lod1")
+            kd_ = n.split("_")[0]
+            if l1 is not None and kd_ in lod_kinds:
+                sw = float((lod_kinds[kd_] or {}).get("switch_m", 250.0)) + float(r["radius_m"])
+                if r["collide"]:
+                    lod_note["single_collides"] += 1     # never levels on what the car can hit (audit 2b; lint)
+                    l1 = None
+                elif round(sw, 1) >= round(lod_, 1):      # drawn no further than the switch: one level does
+                    lod_note["single_switch_beyond_out"] += 1
+                    l1 = None
+            else:
+                l1 = None
+            if l1 is None and r.get("_lod1") is not None:
+                lod_note["lod1_unused"] += 1
+            if l1 is not None:
+                # ObjectLodding: LOD0 to the switch, LOD1 from it to the kind's draw distance, measured from one point.
+                # The switch is one string, used for LOD0's LODOut and LOD1's LODIn (and export_gmt reads both back).
+                s_sw, s_out = f"{sw:.1f}", f"{lod_:.1f}"
+                lines.append(f"Instance={n}\n{{\n{vis}  ObjectLodding=True\n"
+                             f"  MeshFile={gmt} CollTarget=False HATTarget=False{sh} LODIn=(0.0) LODOut=({s_sw})\n"
+                             f"  MeshFile={l1['name']}.gmt CollTarget=False HATTarget=False{sh} LODIn=({s_sw}) LODOut=({s_out})\n}}\n")
+                r["_lodpair"] = (float(s_sw), float(s_out), l1["triangles"])
+                lod_note["pairs"] += 1
+            else:
+                lines.append(f"Instance={n}\n{{\n{vis}  MeshFile={gmt} CollTarget={coll} HATTarget={hat}{sh} "
+                             f"LODIn=(0.0) LODOut=({lod_:.1f})\n}}\n")
+    scn_text = "\n".join(lines)
+    (lay_dir / f"{layout}.scn").write_text(scn_text, newline="\r\n")
+    # Item 6: A/B variants of the scene fog and the sky haze, the same scene otherwise (scene_fog.variants and
+    # sky_variants in config/track.yaml). windows/layout_only.py --variant <name> installs one in a minute.
+    var_dir = out / "rf2" / "variants"
+    if var_dir.exists():
+        for old_ in var_dir.iterdir():
+            old_.unlink()
+    for vname, dens in (fog.get("variants") or {}).items():
+        if lighting and not fog.get("enabled"):
+            break                                   # fixed lighting: its own fog line already
+        var_dir.mkdir(parents=True, exist_ok=True)
+        (var_dir / f"{vname}.scn").write_text("\n".join([header(fog_line(dens))] + lines[1:]), newline="\r\n")
+    for vname, keys in (track.get("sky_variants") or {}).items():
+        var_dir.mkdir(parents=True, exist_ok=True)
+        tv = dict(track, sky={**(track.get("sky") or {}), **(keys or {})})
+        xyz_ = np.array([[float(r_["x_east"]), float(r_["y_north"]), float(r_["z_up"])] for r_ in rows_c])
+        l3 = float(np.linalg.norm(np.diff(xyz_, axis=0), axis=1).sum())
+        (var_dir / f"{vname}.gdb").write_text(gdb_text(layout, venue, cfg, tv, dict(info, length_m=l3)), newline="\r\n")
+    if var_dir.exists():
+        print(f"variants (windows/layout_only.py --variant <name>): {sorted(f.name for f in var_dir.iterdir())}")
+    problems += lint_lod(scn_text, rows)
+    lst_ = {}
+    for lv, (s_w, t_w, o_w, ok) in draw_budget(rows, out, draw_m, lod, detail, budget, draw_m_material=draw_m_material,
+                                               lod_stats=lst_).items():
         print(f"draw budget, {lv:6s} detail: worst point {s_w:6d} m, {t_w:9,} triangles, {o_w:5,} objects in a 180 degree view"
               + ("" if ok else "   OVER BUDGET"))
+    print(f"LOD: {lst_.get('instances', 0)} instances with 2 levels; worst view ({lst_.get('station', 0)} m) LOD0 "
+          f"{lst_.get('lod0', 0):,} tris, LOD1 {lst_.get('lod1', 0):,} tris (performance.lod: "
+          f"{'on' if lod_on else 'off'}; {lod_note})")
     xyz = np.array([[float(r_["x_east"]), float(r_["y_north"]), float(r_["z_up"])] for r_ in rows_c])
     len3d = float(np.linalg.norm(np.diff(xyz, axis=0), axis=1).sum())   # 3D, as the game and the .aiw (review-v16f 4)
     (lay_dir / f"{layout}.gdb").write_text(gdb_text(layout, venue, cfg, track, dict(info, length_m=len3d)), newline="\r\n")

@@ -455,6 +455,64 @@ def ease_corners(e, n, min_radius, spacing=0.25):
     return e, n
 
 
+# ----------------------------------------------------------------------------- contact darkening (item 4)
+CONTACT_DEFAULT = {"walls": [0.35, 0.6], "hedges": [0.40, 0.9], "buildings": [0.30, 0.5], "barriers": [0.20, 0.4]}
+GROUND_PREFIXES = ("Verge", "Terrain", "SideRoads")      # never RaceSurface, PitLane, CollVerge: the road is untouched
+
+
+def contact_group(kind: str) -> str:
+    k = str(kind).lower()
+    if k.startswith(("hedge", "bank", "sod")):
+        return "hedges"
+    if k.startswith(("build", "house", "bld")):
+        return "buildings"
+    if k.startswith(("barrier", "bale", "air")):
+        return "barriers"
+    return "walls"
+
+
+def load_contact(path: Path, origin_en, cfg: dict):
+    """Item 4 (capability audit): ground vertex colour darkened where walls, hedges, banks, buildings and barriers meet
+    the ground. Reads `path` (build/<section>/contact_feet.npz, written by the scenery build, pipeline/scenery.py):
+        p     (n, 2) foot points every 0.5 m, world easting/northing (as the scenery generators use)
+        kind  (n,) str: wall, hedge, bank, building, barrier (anything else counts as wall)
+        h     (n,) height of what stands there (not used yet)
+    factor = 1 - s * exp(-d / falloff) at distance d from the nearest foot point of each group, the darkest group wins.
+    s and falloff per group from scenery.contact_ao.ground {group: [s, falloff_m]} (course.yaml), else the audit's
+    values. Returns (callable(material, name, v_local) -> factor (n,) or None, stats dict), or (None, reason) when off
+    (corridor.contact_darkening.enabled false, scenery.contact_ao.enabled false) or the file is absent."""
+    cc = {"enabled": True, **(cfg.get("corridor", {}).get("contact_darkening") or {})}
+    ao = (cfg.get("scenery") or {}).get("contact_ao") or {}
+    if not cc["enabled"] or ao.get("enabled") is False:
+        return None, "off in config"
+    if not path.exists():
+        return None, f"no {path.name}"
+    from scipy.spatial import cKDTree
+    d = np.load(path, allow_pickle=True)
+    p = np.asarray(d["p"], float).reshape(-1, 2) - np.asarray(origin_en, float)[None, :]
+    kinds = np.array([contact_group(k) for k in np.asarray(d["kind"]).astype(str)]) if "kind" in d else np.full(len(p), "walls")
+    params = {**CONTACT_DEFAULT, **{k: list(v) for k, v in (ao.get("ground") or {}).items()}}
+    trees = {g: (cKDTree(p[kinds == g]), float(params[g][0]), float(params[g][1])) for g in params if (kinds == g).any()}
+    stats = {"feet": int(len(p)), "by_group": {g: int((kinds == g).sum()) for g in trees}, "vertices_darkened": 0,
+             "near_sum": 0.0, "near_n": 0}
+
+    def factor(material, name, v):
+        if not str(name).startswith(GROUND_PREFIXES) or not len(v):
+            return None
+        f = np.ones(len(v))
+        near1 = np.zeros(len(v), bool)
+        for tree, s_, fall in trees.values():
+            dist, _ = tree.query(v[:, :2], distance_upper_bound=6.0 * fall)
+            ok = np.isfinite(dist)
+            f[ok] = np.minimum(f[ok], 1.0 - s_ * np.exp(-dist[ok] / fall))
+            near1[ok] |= dist[ok] <= 1.0
+        stats["vertices_darkened"] += int((f < 0.99).sum())
+        stats["near_sum"] += float(f[near1].sum())
+        stats["near_n"] += int(near1.sum())
+        return f
+    return factor, stats
+
+
 # ----------------------------------------------------------------------------- mesh helpers
 class Obj:
     def __init__(self):
@@ -462,6 +520,13 @@ class Obj:
         self.group = ""            # objects added while this is set go to their own file (see write)
         self.groups: list[str] = []
         self.smooth: dict[int, float | None] = {}
+        # corridor.ground_merge (item 2a-1, capability audit 13 Dec): {"per": chunks per terrain piece, "max_tris": n}.
+        # Set by main once the terrain pieces exist; None writes every object on its own, as up to v16u.
+        self.ground_merge: dict | None = None
+        self.merge_stats: dict = {}
+        # contact darkening of the ground (item 4 plumbing): a callable (material, name, v (n,3) local) -> factor (n,)
+        # or None. Set by main from build/<section>/contact_feet.npz after the scenery build; None = no darkening.
+        self.contact = None
 
     def add(self, name, material, verts, uvs, faces, smooth=None):
         """verts (N,3) local x/y/z; uvs (N,2); faces (M,4) or (M,3) zero-based.
@@ -509,47 +574,119 @@ class Obj:
         files = []
         cn = self.smooth_normals()
         self.smoothed = sum(int(n.shape[0] * n.shape[1]) for n in cn.values())
+        # one entry per written object: (name, material, group, [(v, uv, faces, cn), ...], terrain_verts or None)
+        entries = [(o[0], o[1], g_, [(o[2], o[3], o[4], cn.get(i))], None)
+                   for i, (o, g_) in enumerate(zip(self.objects, self.groups))]
+        if self.ground_merge:
+            entries = self._merge_ground(entries)
         for grp in sorted(set(self.groups)):
             target = path if not grp else path.with_name(f"{path.stem}_{grp}.obj")
-            self._write_one(target, mtl.name, [o + (cn.get(i),) for i, (o, g_) in enumerate(zip(self.objects, self.groups)) if g_ == grp])
+            self._write_one(target, mtl.name, [e for e in entries if e[2] == grp])
             files.append(target.name)
         return sum(len(o[4]) for o in self.objects), files
+
+    def _merge_ground(self, entries):
+        """Item 2a-1 (docs/reviews/rf2-capability-audit.md): each drawn verge object of a chunk that has a collision
+        verge (CollVerge*; it is then scenery_ground, drawn only) is appended to the terrain piece Terrain_<p>[_<mat>]
+        of the same material, p = (chunk - 1) // per + 1. One object per piece and material instead of one per chunk,
+        side and material: about 250 fewer objects in the worst view, same triangles. Materials stay apart (one
+        material per object, as before), so the .tdf and the surfaces are unchanged. Normals and vertex colours are
+        computed per part exactly as before (no re-smoothing). The terrain's own vertices come first; a comment line
+        "# ground_merge terrain_verts=N" after the "o" line tells collision.py and sound.py which part is terrain.
+        Verges of chunks without a collision verge (pit lane chunks) stay as they are."""
+        per = int(self.ground_merge["per"])
+        max_tris = int(self.ground_merge.get("max_tris", 16000))
+        coll = {n.split("_")[1] for n, *_ in self.objects if n.startswith("CollVerge")}
+
+        def tris(parts):
+            return sum(int(sum(len(f_) - 2 for f_ in p[2])) for p in parts)
+
+        moved: dict[str, list] = {}
+        keep = []
+        for e in entries:
+            name, mat = e[0], e[1]
+            tok = name.split("_")
+            if tok[0] in ("VergeL", "VergeR") and len(tok) > 1 and tok[1] in coll:
+                p = (int(tok[1]) - 1) // per + 1
+                tgt = f"Terrain_{p:03d}" + ("" if mat == "grass_terrain" else f"_{mat}")
+                moved.setdefault(tgt, []).append(e)
+            else:
+                keep.append(e)
+        out, n_obj_before, done = [], len(entries), set()
+
+        def emit(name, mat, grp, base_parts, extra):
+            tv = int(sum(len(p[0]) for p in base_parts))
+            cur, cur_t, k = list(base_parts), tris(base_parts), 1
+            first = True
+            for e in extra:
+                t_ = tris(e[3])
+                if cur and cur_t + t_ > max_tris:
+                    out.append((name if k == 1 else f"{name}_m{k}", mat, grp, cur, tv if first else 0))
+                    first, cur, cur_t, k = False, [], 0, k + 1
+                cur += e[3]
+                cur_t += t_
+            if cur:
+                out.append((name if k == 1 else f"{name}_m{k}", mat, grp, cur, tv if first else 0))
+
+        for e in keep:
+            if e[0] in moved:
+                emit(e[0], e[1], e[2], e[3], moved[e[0]])
+                done.add(e[0])
+            else:
+                out.append(e)
+        for tgt, es in moved.items():
+            if tgt not in done:               # a material the piece's terrain does not have: a new object
+                emit(tgt, es[0][1], es[0][2], [], es)
+        self.merge_stats = {"verge_objects_merged": int(sum(len(v) for v in moved.values())),
+                            "objects_before": n_obj_before, "objects_after": len(out)}
+        print(f"ground merge (corridor.ground_merge): {self.merge_stats['verge_objects_merged']} drawn verge objects into "
+              f"their terrain pieces; written objects {n_obj_before} -> {len(out)}")
+        return out
 
     UV_PERIOD_M = 512.0  # config/materials.yaml settings.period_m: every texture tile divides it
 
     def _write_one(self, path: Path, mtl_name: str, objects):
-        """UVs are metres; each object's are shifted by whole UV_PERIOD_M so the numbers stay small
-        (float precision on the GPU) without moving any texture."""
+        """UVs are metres; each part's are shifted by whole UV_PERIOD_M so the numbers stay small
+        (float precision on the GPU) without moving any texture. An object may have several parts (a merged ground
+        piece): each keeps its own vertex colours, UVs and normals; they share one "o" and one material."""
         base = 1
         nbase = 1
         with path.open("w") as f:
             f.write(f"# generated by pipeline/build_track.py - do not edit by hand\nmtllib {mtl_name}\n")
-            for name, material, v, uv, faces, cn in objects:
+            for name, material, _grp, parts, terrain_verts in objects:
                 f.write(f"o {name}\n")
-                col = vcol.colours(material, v[:, :2])   # large-scale variation (pipeline/vcol.py)
-                if col is None:
-                    for x, y, z in v:  # local (east, north, up) -> OBJ (x, up, -north)
-                        f.write(f"v {x:.4f} {z:.4f} {-y:.4f}\n")
-                else:
-                    for (x, y, z), (r, g, b) in zip(v, col):
-                        f.write(f"v {x:.4f} {z:.4f} {-y:.4f} {r:.3f} {g:.3f} {b:.3f}\n")
-                uv = uv - np.floor(uv.min(axis=0) / self.UV_PERIOD_M) * self.UV_PERIOD_M if len(uv) else uv
-                for a, b in uv:
-                    f.write(f"vt {a:.4f} {b:.4f}\n")
-                if cn is None:
-                    f.write(f"usemtl {material}\ns 1\n")
-                    for face in faces:
-                        f.write("f " + " ".join(f"{i + base}/{i + base}" for i in face) + "\n")
-                else:                           # one normal per corner (vn), shared where equal
-                    uq, inv = np.unique(np.round(cn.reshape(-1, 3), 3), axis=0, return_inverse=True)
-                    inv = inv.reshape(cn.shape[:2])
-                    for x, y, z in uq:
-                        f.write(f"vn {x:.3f} {z:.3f} {-y:.3f}\n")
-                    f.write(f"usemtl {material}\ns 1\n")
-                    for face, ni in zip(faces, inv):
-                        f.write("f " + " ".join(f"{i + base}/{i + base}/{k + nbase}" for i, k in zip(face, ni)) + "\n")
-                    nbase += len(uq)
-                base += len(v)
+                if terrain_verts is not None:   # read by collision.py, sound.py and rf2_files.scan (the budget)
+                    tt = int(sum(len(f_) - 2 for f_ in parts[0][2])) if terrain_verts else 0
+                    f.write(f"# ground_merge terrain_verts={terrain_verts} terrain_tris={tt}\n")
+                faces_out = []
+                for v, uv, faces, cn in parts:
+                    col = vcol.colours(material, v[:, :2])   # large-scale variation (pipeline/vcol.py)
+                    if self.contact is not None:              # contact darkening at wall, hedge and building feet
+                        fac = self.contact(material, name, v)
+                        if fac is not None:
+                            col = (col if col is not None else np.ones((len(v), 3))) * fac[:, None]
+                    if col is None:
+                        for x, y, z in v:  # local (east, north, up) -> OBJ (x, up, -north)
+                            f.write(f"v {x:.4f} {z:.4f} {-y:.4f}\n")
+                    else:
+                        for (x, y, z), (r, g, b) in zip(v, col):
+                            f.write(f"v {x:.4f} {z:.4f} {-y:.4f} {r:.3f} {g:.3f} {b:.3f}\n")
+                    uv = uv - np.floor(uv.min(axis=0) / self.UV_PERIOD_M) * self.UV_PERIOD_M if len(uv) else uv
+                    for a, b in uv:
+                        f.write(f"vt {a:.4f} {b:.4f}\n")
+                    if cn is None:
+                        faces_out += ["f " + " ".join(f"{i + base}/{i + base}" for i in face) for face in faces]
+                    else:                           # one normal per corner (vn), shared where equal
+                        uq, inv = np.unique(np.round(cn.reshape(-1, 3), 3), axis=0, return_inverse=True)
+                        inv = inv.reshape(cn.shape[:2])
+                        for x, y, z in uq:
+                            f.write(f"vn {x:.3f} {z:.3f} {-y:.3f}\n")
+                        faces_out += ["f " + " ".join(f"{i + base}/{i + base}/{k + nbase}" for i, k in zip(face, ni))
+                                      for face, ni in zip(faces, inv)]
+                        nbase += len(uq)
+                    base += len(v)
+                f.write(f"usemtl {material}\ns 1\n")
+                f.write("\n".join(faces_out) + ("\n" if faces_out else ""))
 
 
 def write_lights(path: Path, lights: list):
@@ -1337,6 +1474,11 @@ def build(section_name: str, config=None, profile_only=False):
         for g_ in np.unique(piece):
             obj.group = group_of(int(g_) * per)
             add_ground(f"Terrain_{int(g_) + 1:03d}", "grass_terrain", gv, guv, tris[piece == g_])
+        # item 2a-1: drawn verges into their terrain piece at write time (corridor.ground_merge; off = as v16u).
+        # Never when the terrain collides (collision.terrain), as the drawn verge then would too.
+        gmc = {"enabled": False, "verges_into_terrain": True, "max_tris": 16000, **(cfg["corridor"].get("ground_merge") or {})}
+        if gmc["enabled"] and gmc["verges_into_terrain"] and not (track.get("collision") or {}).get("terrain"):
+            obj.ground_merge = {"per": per, "max_tris": int(gmc["max_tris"])}
     else:
         obj.group = ""
         add_ground("Terrain_Far", "grass_terrain", gv, guv, tris)
@@ -1436,13 +1578,11 @@ def build(section_name: str, config=None, profile_only=False):
         materials = {**COLOURS, **cfg["materials"]}
     else:
         materials = cfg["materials"]
-    for old in list(out.glob("track*.obj")) + list(out.glob("scenery*.obj")):
+    for old in list(out.glob("track*.obj")) + list(out.glob("scenery*.obj")) + list(out.glob("lod1*.obj")):
         old.unlink()                                      # a rebuild may produce fewer files than the last one
-    nfaces, track_files = obj.write(out / "track.obj", materials)
-    if lights:
-        write_lights(out / "track_lights.obj", lights)
-        track_files.append("track_lights.obj")
-    write_scn_instances(out / "scn_instances.txt", [o[0] for o in obj.objects])
+    # item 4: the track (ground) is written after the scenery build, so the ground can be darkened at the feet the
+    # scenery writes to contact_feet.npz. Nothing in the scenery build reads track*.obj from disk (checked 13 Dec).
+    (out / "contact_feet.npz").unlink(missing_ok=True)     # only this build's feet count
 
     scenery_info = {}
     if scn is not None:
@@ -1450,35 +1590,68 @@ def build(section_name: str, config=None, profile_only=False):
         surface = Surface(pe, pn, te, tn, off2, Z, terrain_grid)
         chunk_tree = cKDTree(np.c_[pe, pn])
         chunk_of = lambda e_, n_: min(int(chunk_tree.query([e_, n_])[1] // chunk), nchunks - 1) + 1  # noqa: E731
+        # two-level instances (item 2b, performance.lod in config/track.yaml): which kinds get a LOD1
+        from scenery import Layer as _Layer
+        lodc = (track.get("performance") or {}).get("lod") or {}
+        _Layer.lod_kinds = set((lodc.get("kinds") or {})) if lodc.get("enabled") and lodc.get("object_lodding", True) else set()
         lay = scn.build(surface, chunk_of, (e0, n0, z0), out)
         from scenery import clear_carriageway
         kc = {"margin_m": 0.3, "height_m": 4.2, **(cfg["scenery"].get("keep_road_clear") or {})}
         cleared = clear_carriageway(lay, surface, half, st, (e0, n0, z0), out, kc["margin_m"], kc["height_m"])
         print(f"carriageway kept clear: faces removed {cleared or 'none'} (build/{section_name}/carriageway_cleared.csv)")
+        lod1 = lay.lod1_layer()
+        if lod1.parts:      # the far level is kept off the road too (its own list, so LOD0's is not overwritten)
+            (out / "lod1").mkdir(exist_ok=True)
+            clear_carriageway(lod1, surface, half, st, (e0, n0, z0), out / "lod1", kc["margin_m"], kc["height_m"])
+        scn.stats["lod1"] = {"objects": len(lod1.parts), "triangles": int(sum(m.tris for m in lod1.parts.values())),
+                             "orphans_dropped": int(getattr(lay, "lod1_orphans", 0)), "kinds": sorted(_Layer.lod_kinds),
+                             "lod1_requests_with_lod_off": int(lay.lod1_dropped)}
+        print(f"two-level instances (performance.lod): {scn.stats['lod1']}")
         if normals.ON[0]:
             sm = normals.smooth_meshes(lay.parts)
+            if lod1.parts:
+                normals.smooth_meshes(lod1.parts)
             scn.stats["smooth_normal_corners"] = {k: int(v) for k, v in sm.items()}
             scn.stats["card_normal_corners"] = int(sum(len(m.vn_given) for m in lay.parts.values()))
         names, sfaces, scenery_files = [], 0, []
         if sector_chunks:   # same sectors as the track files
-            by_sector: dict[str, dict] = {}
-            for key, mesh in lay.parts.items():
-                k_ = int(key[0].rsplit("_", 1)[1]) - 1
-                by_sector.setdefault(group_of(k_), {})[key] = mesh
-            for grp, parts in sorted(by_sector.items()):
-                part_layer = type("Part", (), {"parts": parts})()
-                n_, f_ = write_obj(out / f"scenery_{grp}.obj", part_layer, materials)
-                names += n_
-                sfaces += f_
-                scenery_files.append(f"scenery_{grp}.obj")
+            for prefix, src, sfx in (("scenery", lay, ""), ("lod1", lod1, "_LOD1")):
+                by_sector: dict[str, dict] = {}
+                for key, mesh in src.parts.items():
+                    k_ = int(key[0].rsplit("_", 1)[1]) - 1
+                    by_sector.setdefault(group_of(k_), {})[key] = mesh
+                for grp, parts in sorted(by_sector.items()):
+                    part_layer = type("Part", (), {"parts": parts})()
+                    n_, f_ = write_obj(out / f"{prefix}_{grp}.obj", part_layer, materials, suffix=sfx)
+                    names += n_
+                    sfaces += f_
+                    scenery_files.append(f"{prefix}_{grp}.obj")
         else:
             names, sfaces = write_obj(out / "scenery.obj", lay, materials)
             scenery_files = ["scenery.obj"]
-        write_scn(out / "scn_scenery.txt", names)
+            if lod1.parts:
+                n_, f_ = write_obj(out / "lod1.obj", lod1, materials, suffix="_LOD1")
+                names += n_
+                sfaces += f_
+                scenery_files.append("lod1.obj")
+        write_scn(out / "scn_scenery.txt", [n_ for n_ in names if not n_.endswith("_LOD1")])
         from styles import write_atlases
         write_atlases(out / "textures")          # bld_wall / bld_roof / veg_leaf atlases (TGA for the game, PNG to look at)
         scenery_info = {**scn.stats, "scenery_objects": len(names), "scenery_faces": sfaces,
                         "scenery_files": scenery_files}
+
+    obj.contact, cstat = load_contact(out / "contact_feet.npz", (e0, n0), cfg)
+    nfaces, track_files = obj.write(out / "track.obj", materials)
+    if obj.contact is not None:
+        cstat["mean_factor_within_1m"] = round(cstat.pop("near_sum") / max(cstat.pop("near_n"), 1), 3)
+        print(f"contact darkening of the ground (item 4): {cstat}")
+        scenery_info["contact_darkening"] = cstat
+    else:
+        print(f"contact darkening of the ground (item 4): none ({cstat})")
+    if lights:
+        write_lights(out / "track_lights.obj", lights)
+        track_files.append("track_lights.obj")
+    write_scn_instances(out / "scn_instances.txt", [o[0] for o in obj.objects])
 
     with (out / "centreline.csv").open("w", newline="") as f:
         wr = csv.writer(f)
@@ -1505,7 +1678,7 @@ def build(section_name: str, config=None, profile_only=False):
         "sector_splits_m": [round(float(x - s0), 1) for x in splits], "sector_split_names": split_names,
         "finish_m": round(float((fin if fin >= 0 else length + fin)), 1),   # the timing line, from station 0
         "closed_lap": closed, "loop_closure_mm_before_snap": round(closure_mm, 2),
-        "objects": len(obj.objects), "track_files": track_files,
+        "objects": len(obj.objects), "track_files": track_files, "ground_merge": obj.merge_stats or None,
         "pit": ({"side": "left" if pit_left else "right", "from_m": round(float(pit["start_m"]), 1),
                  "length_m": pit["length_m"], "width_m": pit["width_m"]} if pit else None),
         **scenery_info,

@@ -82,7 +82,7 @@ pbr:
     materials: [road_asphalt, tarmac_bumpy, tarmac_shaded, tarmac_bshade, tarmac_rubbered, tarmac_worn, tarmac_highgrip, tarmac_fresh,
                 road_asphalt_patched, tarmac_bumpy_patched, tarmac_shaded_patched, tarmac_bshade_patched, tarmac_rubbered_patched,
                 tarmac_worn_patched, tarmac_highgrip_patched]   # the whole road on one shader (review-v16e 6; 1 GB budget, Chris 11 Dec)
-    # switched on; every slot still names a file. Still off: details, groove, marble, wet.
+    # switched on; every slot still names a file. From item 5 (13 Dec) all eight are on.
     # overlay (v16r, Chris 11 Dec: "the tarmac grain repeats very quickly"; run-v16q-captures: "one even tarmac, no
     # patches, joins or wheel tracks"): the 512 m wear macro (wheel tracks, resurfacing runs and joints, repairs,
     # edge grime) that the two-stage road showed until v16d and the PBR road lost (review-v16g 5). Stock precedent,
@@ -90,7 +90,14 @@ pbr:
     # mid-grey (mean 133, alpha 130), as ours is (127; alpha = roughness change). NOT yet seen in the game on our
     # road: if the road looks wrong, take `overlay` out of this list and run `python pipeline/textures.py lap --only smc_`
     # (or set OVERLAYMAP to @Undef in the Material Editor); nothing else depends on it.
-    maps: [albedo, normal, aospec, overlay]
+    # Item 5 (capability audit, 13 Dec; Chris approved road shader maps in the photo-realism phase plan, 13 Dec): the
+    # four generated maps switched on, as Loch Drummond's ROADA_WET has every map on (seen). details = smc_road_Rdt
+    # (R edge dust, G wheel tracks, B wear, A low spots), groove = smc_road_Gr (Real Road groove allowance), wet =
+    # smc_road_Bwm (R overlay mask 1, so the overlay is unchanged; G wetter edges and low spots; turns USEOVERLAYMASK
+    # on), marble = smc_road_Mdm. Grip is not in these maps (config/surfaces.yaml unchanged). What each details channel
+    # does in the shader is estimated: if the dry road changes tone, drop `details` first, then the others, and run
+    # `python pipeline/textures.py lap --only smc_` + `build_mod.py --skip-gmt`. v16u: [albedo, normal, aospec, overlay]
+    maps: [albedo, normal, aospec, overlay, groove, wet, details, marble]
     effects: [RRGROOVE, RRMARBLES, DUSTEFFECTS, WETEFFECTS]   # shader effects: Real Road rubber and marbles, dust, rain
     albedo_srgb: true                       # _Albr maps under a DX10 header marked sRGB (BC1/BC3 UNORM_SRGB), as stock marks its colour maps (review-v16a 2.1 a)
     roughness_range: [0.55, 0.92]           # grain roughness 0..1 -> albedo alpha (weathered asphalt is rough)
@@ -100,10 +107,10 @@ pbr:
     overlay_rough: 0.5                      # how much the 512 m wear macro changes roughness
     marble_tile_m: 4.0
     # road details map (estimated from a 7 m two-lane road: check against the onboard films)
-    dust_edge: 0.09                         # share of the width each side that collects dust and grit
+    dust_edge: 0.07                         # share of the width each side that collects dust and grit (item 5: 0.07, was 0.09)
     wheel_tracks_u: [0.114, 0.371, 0.629, 0.886]   # everyday wheel tracks, 0.8 m and 2.6 m in from each edge
     wheel_track_sd_u: 0.03
-    wheel_track_strength: 0.6
+    wheel_track_strength: 0.3              # item 5: 0.3 while the details map is new in the game (was 0.6, map unused)
     # what the shader paints on top (colours linear 0..1): Manx grit is grey-brown slate
     dust: {AO: 1, Albedo: [0.42, 0.39, 0.33], MarbleScale: 0.3, OverallScale: 0.3, Roughness: 0.95, Specular: 1}
     groove: {AO: 1, Albedo: [0.10, 0.10, 0.11], Roughness: 0.45, Specular: 1}

@@ -40,11 +40,37 @@ def camera(build, station, ahead, side):
     return p, q
 
 
-def cut(build, centre, reach, out_obj, parts=None, no_normals=False):
-    """Objects with a vertex within reach of centre (east, north) -> one OBJ, re-centred, Z up."""
+def lod_choice(build, centre):
+    """--lod far (item 2b): which objects the game draws at this camera for two-level instances. Returns (skip, files):
+    the names to leave out (LOD0 beyond its switch, LOD1 within it) and the lod1 OBJ files to read. The switch is
+    performance.lod.kinds[kind].switch_m + the LOD0 object's radius, from its centre, as rf2_files writes it."""
+    import yaml
+    perf = (yaml.safe_load(open(ROOT / "config/track.yaml", encoding="utf-8")) or {}).get("performance") or {}
+    kinds = ((perf.get("lod") or {}).get("kinds")) or {}
+    rows = {r["name"]: r for r in csv.DictReader(open(build / "objects.csv", encoding="utf-8"))}
+    skip = set()
+    for n, r in rows.items():
+        if not n.endswith("_LOD1") or r.get("lod_of", n[:-5]) not in rows:
+            continue
+        r0 = rows[n[:-5]]
+        sw = float((kinds.get(n.split("_")[0]) or {}).get("switch_m", 250.0)) + float(r0["radius_m"])
+        far = ((float(r0["east"]) - centre[0]) ** 2 + (float(r0["north"]) - centre[1]) ** 2) ** 0.5 > sw
+        skip.add(n[:-5] if far else n)
+    files = sorted(build.glob("lod1_s*.obj")) or [f for f in (build / "lod1.obj",) if f.exists()]
+    return skip, files
+
+
+def cut(build, centre, reach, out_obj, parts=None, no_normals=False, lod=None):
+    """Objects with a vertex within reach of centre (east, north) -> one OBJ, re-centred, Z up.
+    lod "far": two-level instances drawn as the game would from here (LOD1 beyond the switch); default LOD0 only."""
     cx, cy, cz = centre
     files = sorted(build.glob("track_s*.obj")) + sorted(build.glob("scenery_s*.obj"))
     files = files or [f for f in (build / "track.obj", build / "scenery.obj") if f.exists()]   # pilot: one file each
+    skip = set()
+    if lod == "far":
+        skip, lod_files = lod_choice(build, centre)
+        files += lod_files
+        print(f"--lod far: {sum(1 for n in skip if not n.endswith('_LOD1'))} instances drawn at LOD1 from here", flush=True)
     if parts:
         files = [f for f in files if any(f.stem.endswith(f"_s{int(k):02d}") for k in parts)]
     mats = set()
@@ -78,7 +104,7 @@ def cut(build, centre, reach, out_obj, parts=None, no_normals=False):
                     # 12 Dec the cut dropped it, so every offline render drew the ground faceted as well.
                     cur[2][len(cur[1]) - 1] = line.split()[1] not in ("off", "0")
         for name, parts, smooth in objs:
-            if name.startswith(("Coll", "TreeShadow", "Mist", "x", "PITLIGHT", "StartLight")):
+            if name.startswith(("Coll", "TreeShadow", "Mist", "x", "PITLIGHT", "StartLight")) or name in skip:
                 continue
             idx = {c_[0] for _, fs in parts for face in fs for c_ in face}
             if not idx:
@@ -166,6 +192,9 @@ def main():
     ap.add_argument("--parts", default="", help="only these OBJ parts, e.g. 1,13 (default: all; slow)")
     ap.add_argument("--faceted", action="store_true", help="ignore the OBJ's normals and smoothing: every face flat (as the offline renders were before 12 Dec)")
     ap.add_argument("--res", default="2400x1000")
+    ap.add_argument("--lod", choices=("near", "far"), default="near",
+                    help="far: two-level instances (Walls, Hedges) beyond their switch drawn at LOD1, as in the game; "
+                         "near (default): LOD0 everywhere")
     ap.add_argument("--legacy-road", action="store_true",
                     help="draw the road from its legacy two-stage maps (the renders before 12 Dec), not the game's PBR albedo")
     ap.add_argument("--grain-linear", action="store_true",
@@ -175,7 +204,7 @@ def main():
     p, q = camera(build, a.station, a.ahead, a.side)
     tmp = Path(os.environ.get("TEMP", "/tmp")) / f"render_offline_{build.name}_{int(a.station)}"
     tmp.mkdir(parents=True, exist_ok=True)
-    mats = cut(build, p, a.reach, tmp / "cut.obj", [x for x in a.parts.split(",") if x], a.faceted)
+    mats = cut(build, p, a.reach, tmp / "cut.obj", [x for x in a.parts.split(",") if x], a.faceted, a.lod)
     man = json.load(open(build / "textures/materials.json", encoding="utf-8"))["materials"]
     mats_spec = {m: pbr_road(build, m, man.get(m)) for m in mats}
     spec = {"textures": str((build / "textures").resolve()), "materials": mats_spec,
