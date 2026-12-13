@@ -306,15 +306,15 @@ class Paint:
     def crossing_zigzags(self, f_a, f_b, ctype):
         """Zig-zags on both edges and the centre line on the approaches to a crossing occupying rows f_a..f_b
         (zebra or signals). Each side runs as far as the centre has no line (the survey's centre 'none' or
-        'zigzag' rows), 4 to 18 m (TSRGD: 2 to 18 marks; 8 is usual)."""
+        'zigzag' rows), 4 to 36 m (TSRGD: 2 to 18 marks of 2 m; 8 is usual)."""
         n = self.n
 
         def reach(f, sgn):
             k, m = int(round(f)), 0.0
-            while m < 18.0 and 0 <= k < n and ctype[k] in ("none", "zigzag"):
+            while m < 36.0 and 0 <= k < n and ctype[k] in ("none", "zigzag"):
                 k += sgn
                 m += self.step
-            return min(max(m, 4.0), 18.0)
+            return min(max(m, 4.0), 36.0)
         for f, sgn in ((f_a, -1), (f_b, +1)):
             L = reach(f, sgn)
             f1 = f + sgn * L / self.step
@@ -767,7 +767,7 @@ class Paint:
                 self.log.append((mk, mid, "seen"))
             elif mk == "zebra_zigzag":                     # zebra (diagram 1001) with zig-zags (1001.3)
                 # 13 Dec 2026: zig-zags on the centre too (Kirk Michael, film 479.7 s, 491.0 s), as far as the
-                # survey's centre zig-zag rows run (4 to 18 m a side); before, on the edges only
+                # survey's centre zig-zag rows run (4 to 36 m a side); before, on the edges only
                 self.zebra(int(mid))
                 self.crossing_zigzags(mid - 3.0 / step, mid + 3.0 / step, ctype)
                 self.log.append(("zebra_crossing", mid, "seen"))
