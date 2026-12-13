@@ -135,12 +135,109 @@ pbr:
     leaf_ao: 0.87
     translucency: {power: 2, scale: 1}
     adjust: {albedo_tint: [1, 1, 1], metallic: 0.5, roughness_adjust: 0.5, specular: 1.0, normal: 1.0, normal_shadow: 0.5}
-    # ONE test material first (plan-review-look-pass step 3): bld_render is white and coloured per house by
-    # vertex colour alone, so in the game: houses in several colours = VERTEXCOLOR works; all one pale
-    # colour = it is ignored (then AlbedoTint, one material per colour). Try AlbedoTint live in the
-    # Material Editor on the same material. The rest (photo sets, then leaves, walls, ground) after that.
+    # Scenery IBL pass (13 Dec, photo-realism phase approved by Chris; docs/pbr-materials.md "Scenery on IBL"). Loch
+    # Drummond draws ~45 materials with these shaders (seen); we drew one. Every material below can go back to the
+    # legacy shader on its own: add its name to `legacy` (or `enabled: false` on its line), then
+    # `python pipeline/textures.py lap --only smc_` and `windows/build_mod.py --skip-gmt` (no GMT re-export: the game
+    # swaps the material by name). Levels: roughness ranges and metal are ESTIMATED (stock Armco metal 0.67, foliage
+    # roughness 0.78, concrete 0.83: seen); albedo is the legacy colour unchanged (lum/sat only where noted).
+    legacy: []                   # names listed here stay on the legacy shader whatever their line says
+    # VERTEX-COLOUR GROUP (`group: vcol`), OFF: these materials get their look partly from vertex colour (km drift,
+    # moor heather/flush patches, house and wall tints, mossy and shaded wall faces, contact darkening at the feet).
+    # Stock never turns VERTEXCOLOR on, so whether the IBL shaders honour it is unconfirmed. Turn this on once the
+    # bld_render test passes in the game (houses in several colours, not all one pale colour; docs/pbr-materials.md
+    # "Test in the game" 1). Until then they stay on the legacy shader, which draws their vertex colour (seen).
+    vcol_group: false
+    # BC5 normal maps (smc_<grain>_Nm, two channels, as stock stores its IBL _NM maps: seen) for the IBL scenery
+    # instead of the shared DXT1 n_<grain>: less banding in near relief, +1 byte a texel per grain. Our own encoder
+    # (pipeline/textures.py write_bc5; texconv is not on the PC). OFF until the IBL scenery has been seen once in the
+    # game: turn on, rebuild `--only smc_`, and check stone and bark relief up close (flat or inverted = turn off).
+    bc5_normals: false
+    aos_max: 1024                # AO/specular maps at most this size (DXT1)
+    mr_max: 512                  # metal/rough maps at most this size
     materials:
+      # ---- the vertex-colour test (v16r): stays on whatever vcol_group says
       bld_render:    {standard: true}   # L2IBLSTANDARD, VERTEXCOLOR on (vertex_colour above), AlbedoTint 1
+      # ---- no vertex colour in their look (lap OBJs scanned 13 Dec: none of these carries a non-white vertex
+      # colour), so they move now. VERTEXCOLOR stays off on them.
+      air_fence:       {roughness: [0.40, 0.60]}            # PVC-coated fabric
+      air_fence_blue:  {roughness: [0.40, 0.60]}
+      air_fence_white: {roughness: [0.40, 0.60]}
+      board_red:       {roughness: [0.35, 0.55]}            # rigid plastic boards
+      board_blue:      {roughness: [0.35, 0.55]}
+      board_black:     {roughness: [0.35, 0.55]}
+      bale_black_wrap: {roughness: [0.20, 0.40]}            # silage wrap: glossy (film 2026 2.7)
+      bale_white:      {roughness: [0.30, 0.50]}
+      bale_orange:     {roughness: [0.30, 0.50]}
+      banner:          {roughness: [0.45, 0.65]}
+      awning:          {roughness: [0.45, 0.65]}
+      barrier_red_white: {roughness: [0.40, 0.60]}
+      barrier_yellow:  {roughness: [0.40, 0.60]}            # painted steel: not metallic
+      barrier_grey:    {metallic: 0.65, roughness: [0.40, 0.65]}   # galvanised steel (stock Armco metallic 0.67, seen)
+      metal:           {metallic: 0.65, roughness: [0.35, 0.60]}
+      fence_mesh:      {metallic: 0.60, roughness: [0.45, 0.70]}   # galvanised chain link
+      fence:           {}                                   # weathered timber: the default 0.70-0.97
+      marshal_hut:     {roughness: [0.55, 0.85]}            # painted timber
+      scoreboard:      {roughness: [0.55, 0.85]}
+      sign:            {roughness: [0.35, 0.55]}            # painted metal
+      signal:          {roughness: [0.35, 0.55]}
+      post_red:        {roughness: [0.35, 0.55]}
+      straw:           {}
+      water:           {roughness: [0.02, 0.10]}            # still water: the shader reflects the real sky
+      tree_crown:      {translucent: true}
+      far_canopy:      {translucent: true}
+      veg_crowns:      {}                                   # leaf-card atlases: cut-out, translucent (leaf_grade levels)
+      veg_clusters:    {}
+      # window and door atlases: the legacy glass has a sky painted in; here the shader reflects the sky, so the
+      # glass albedo is the painted one x glass_albedo (a dim room behind) and smooth (ESTIMATED)
+      bld_window:      {glass_albedo: 0.45, glass_roughness: 0.05, roughness: [0.30, 0.80]}
+      bld_door:        {glass_albedo: 0.45, glass_roughness: 0.05, roughness: [0.30, 0.80], brass_metallic: 0.9}
+      # ---- vertex-colour group (OFF until the bld_render test passes; see vcol_group above)
+      grass_verge:     {group: vcol}
+      grass_terrain:   {group: vcol}
+      field:           {group: vcol}
+      lawn:            {group: vcol}
+      scrub:           {group: vcol}                        # moor heather and flush drifts are vertex colour
+      moor_grass:      {group: vcol}
+      moor_bank:       {group: vcol}
+      moor_verge:      {group: vcol}
+      woodland:        {group: vcol}
+      sand:            {group: vcol}
+      rock:            {group: vcol}
+      carpark:         {group: vcol}                        # ground: contact darkening may reach it
+      hardstanding:    {group: vcol}
+      far_town:        {group: vcol}
+      bank:            {group: vcol}
+      hedge:           {group: vcol}                        # shaded faces are vertex colour
+      hedge_edge:      {group: vcol}                        # the fringe flips with the hedge under it (one tone)
+      veg_shrubs:      {group: vcol}                        # heather and straw-pale moor grass tints
+      stone_wall:      {group: vcol}                        # mossy and earthy courses, contact darkening
+      wall_house:      {group: vcol}
+      wall_white:      {group: vcol}
+      wall_industrial: {group: vcol}
+      wall_brick:      {group: vcol}
+      roof_slate:      {group: vcol, roughness: [0.55, 0.85]}
+      roof_flat:       {group: vcol}
+      bld_pebbledash:  {group: vcol}
+      bld_stone:       {group: vcol}
+      bld_brick:       {group: vcol}
+      bld_brick_buff:  {group: vcol}
+      bld_cladding:    {group: vcol, roughness: [0.40, 0.65]}   # painted steel sheet
+      bld_timber:      {group: vcol}
+      bld_concrete:    {group: vcol}
+      bld_slate:       {group: vcol, roughness: [0.55, 0.85]}
+      bld_tile:        {group: vcol}
+      bld_metalroof:   {group: vcol, roughness: [0.40, 0.65]}
+      bld_flatroof:    {group: vcol}
+      tree_trunk:      {group: vcol}
+      tree_bark_rough: {group: vcol}                        # species tints
+      tree_bark_smooth: {group: vcol}
+      tree_bark_cherry: {group: vcol}
+      tree_bark_birch: {group: vcol}
+      tree_bark_plates: {group: vcol}
+      # left on the legacy shader on purpose: the road and its paint, kerb, pavement, road_side, road_pitlane (driven
+      # surfaces the driver rates); crowd, far_treeline, far_land_* (tinted atlases / far view); road_signs (the
+      # RETROREFLECTOR switch is untested); flags, mist, fence_wire, bld_wall, bld_roof, veg_leaf (special atlases).
 
 details:                      # shared fine textures: generator (pipeline/texgen.py), tile, resolution
   tarmac:    {gen: tarmac_grain, tile_m: 2, size: 2048, normal: 1.0, reflect: 0.04, even_m: 0.15,   # even_m: nothing coarser than 15 cm in the tile (repeat, Chris 11 Dec)

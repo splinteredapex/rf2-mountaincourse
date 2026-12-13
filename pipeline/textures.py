@@ -103,6 +103,58 @@ def write_dds(path: Path, rgb: np.ndarray, normal=False, coverage=True, srgb=Fal
     return path.stat().st_size
 
 
+def _bc4_blocks(ch):
+    """One channel (H, W) uint8 -> BC4 UNORM blocks: per 4x4 block its max and min as the two end points (max
+    first: the eight-value mode) and a 3-bit index per texel to the nearest of the eight values."""
+    h, w = ch.shape
+    H, W = max(4, (h + 3) // 4 * 4), max(4, (w + 3) // 4 * 4)
+    if (H, W) != (h, w):
+        ch = np.pad(ch, ((0, H - h), (0, W - w)), mode="edge")
+    b = ch.reshape(H // 4, 4, W // 4, 4).transpose(0, 2, 1, 3).reshape(-1, 16).astype(np.int32)
+    r0, r1 = b.max(1), b.min(1)
+    span = np.maximum(r0 - r1, 1)
+    pos = np.clip(np.rint((r0[:, None] - b) * 7.0 / span[:, None]), 0, 7).astype(np.int64)   # 0 at r0 .. 7 at r1
+    idx = np.where(pos == 0, 0, np.where(pos == 7, 1, pos + 1))
+    idx = np.where((r0 == r1)[:, None], 0, idx)
+    bits = (idx << (3 * np.arange(16, dtype=np.int64))[None, :]).sum(1)
+    out = np.zeros((len(b), 8), np.uint8)
+    out[:, 0], out[:, 1] = r0, r1
+    for k in range(6):
+        out[:, 2 + k] = (bits >> (8 * k)) & 0xFF
+    return out
+
+
+def write_bc5(path: Path, nm: np.ndarray):
+    """Tangent-space normal map (H, W, 3) 0..1 -> BC5 UNORM (DXGI 83, DX10 header): X and Y only, at one byte a
+    texel each (stock stores its IBL _NM maps so; the shader rebuilds Z). Unit length kept down the mips."""
+    a = np.clip(np.asarray(nm, float)[..., :3], 0, 1)
+    levels = []
+    while True:
+        levels.append(a)
+        h, w = a.shape[:2]
+        if h == 1 and w == 1:
+            break
+        h2, w2 = max(1, h // 2), max(1, w // 2)
+        a = a[:h2 * (h // h2), :w2 * (w // w2)].reshape(h2, h // h2, w2, w // w2, 3).mean(axis=(1, 3))
+        v = a * 2 - 1
+        v /= np.linalg.norm(v, axis=2, keepdims=True) + 1e-9
+        a = v * 0.5 + 0.5
+    blobs = []
+    for lv in levels:
+        q = (lv * 255 + 0.5).astype(np.uint8)
+        x, y = _bc4_blocks(q[..., 0]), _bc4_blocks(q[..., 1])
+        blobs.append(np.concatenate([x, y], 1).tobytes())
+    h, w = nm.shape[:2]
+    hdr = struct.pack("<4sIIIIIII44x", b"DDS ", 124, 0x1 | 0x2 | 0x4 | 0x1000 | 0x20000 | 0x80000,
+                      h, w, len(blobs[0]), 0, len(blobs))
+    pf = struct.pack("<II4sIIIII", 32, 0x4, b"DX10", 0, 0, 0, 0, 0)
+    caps = struct.pack("<IIIII", 0x1000 | 0x8 | 0x400000, 0, 0, 0, 0)
+    dx10 = struct.pack("<IIIII", 83, 3, 0, 1, 0)   # BC5_UNORM, TEXTURE2D, flags, array 1
+    with path.open("wb") as f:
+        f.write(hdr + pf + caps + dx10 + b"".join(blobs))
+    return path.stat().st_size
+
+
 def normal_from_height(height, size_m, strength):
     """Tangent-space normal map from a periodic height field (metres), DirectX convention."""
     h, w = height.shape
@@ -291,7 +343,7 @@ WINDOW_LOOKS = {   # frame colour, frame width (share of cell), glazing columns 
 }
 
 
-def windows(tex, put, cell=256):
+def windows(tex, put, cell=256, keep=None):
     """Window atlas (4 x 2 cells, order = styles.WINDOW_CELL): frames, glazing bars, sill, and glass with
     a baked reflection of sky and trees (darker low down) over a dim interior, so windows read as glass
     without a reflection shader. Spec map: glass 0.85, frame 0.12."""
@@ -339,6 +391,8 @@ def windows(tex, put, cell=256):
         spec[r * cell:(r + 1) * cell, c * cell:(c + 1) * cell] = sp[..., None]
     put("bld_window.dds", np.clip(rgb, 0, 1))
     put("s_bld_window.dds", spec)
+    if keep is not None:
+        keep.update(rgb=np.clip(rgb, 0, 1), spec=spec)
     return {"shader": SHADERS["bump"], "kind": "bump", "detail": "window atlas", "source": "procedural",
             "slots": {"sBase": "bld_window.dds", "sSpec": "s_bld_window.dds", "sBump": "flat_nm.dds"},
             "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
@@ -350,7 +404,7 @@ DOOR_COLOURS = {"door_black": (0.07, 0.07, 0.08), "door_green": (0.10, 0.26, 0.1
                 "door_cream": (0.86, 0.82, 0.68), "door_grey": (0.38, 0.44, 0.48)}
 
 
-def doors(tex, put, w=256, h=512):
+def doors(tex, put, w=256, h=512, keep=None):
     """Front-door atlas (4 x 2, order = styles.DOOR_CELL): painted four-panel door under a glazed fanlight,
     in a white frame, with letterbox and knob. Gloss paint: spec 0.35, glass 0.85."""
     from styles import DOOR_CELL
@@ -393,6 +447,8 @@ def doors(tex, put, w=256, h=512):
         spec[r * h:(r + 1) * h, c * w:(c + 1) * w] = sp[..., None]
     put("bld_door.dds", np.clip(rgb, 0, 1))
     put("s_bld_door.dds", spec)
+    if keep is not None:
+        keep.update(rgb=np.clip(rgb, 0, 1), spec=spec)
     return {"shader": SHADERS["bump"], "kind": "bump", "detail": "door atlas", "source": "procedural",
             "slots": {"sBase": "bld_door.dds", "sSpec": "s_bld_door.dds", "sBump": "flat_nm.dds"},
             "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
@@ -423,7 +479,7 @@ def mist(tex, put, length_m=800.0):
 HEDGE_EDGE_M = (8.0, 1.0)   # length and height of the hedge fringe strip (scenery.py draws it this tall)
 
 
-def hedge_edge(tex, put, length_m=HEDGE_EDGE_M[0], height_m=HEDGE_EDGE_M[1]):
+def hedge_edge(tex, put, length_m=HEDGE_EDGE_M[0], height_m=HEDGE_EDGE_M[1], keep=None):
     """Leafy top fringe of a hedge as a cut-out strip, seamless along its length, from scanned leaves
     (pipeline/leafart.py): solid in the lowest part (inside the hedge), ragged sprays and long shoots above.
     v16q: a 4 m strip of flat oval leaves, 0.65 m tall."""
@@ -434,6 +490,8 @@ def hedge_edge(tex, put, length_m=HEDGE_EDGE_M[0], height_m=HEDGE_EDGE_M[1]):
     if g:
         rgba = materials_json.calibrate(rgba, g, rgba[..., 3] >= ALPHA_REF / 255)
     put("hedge_edge.dds", rgba)
+    if keep is not None:
+        keep["rgba"] = rgba
     return {"shader": SHADERS["bump"], "kind": "cutout", "detail": "hedge fringe",
             "source": "leaf scans" if leafart.have_photos() else "procedural",
             "slots": {"sBase": "hedge_edge.dds", "sSpec": "s_leaf.dds", "sBump": "flat_nm.dds"},
@@ -643,6 +701,25 @@ def road_age_textures(tex, put, reflect=0.03, tones=None):
     return out
 
 
+def scenery_pbr_selection(PB):
+    """config/materials.yaml pbr.scenery -> {material: its settings} for the materials drawn with the IBL shaders.
+    A material is on when it is listed under `materials`, not `enabled: false`, not in `legacy`, and, if its entry
+    says `group: vcol` (its look needs vertex colour: ground drift, moor patches, house and wall tints, contact
+    darkening), only when `vcol_group` is true. Everything else stays on the legacy shader."""
+    PS = (PB or {}).get("scenery") or {}
+    if not (PB or {}).get("enabled") or not PS.get("enabled", True):
+        return {}
+    legacy = set(PS.get("legacy") or [])
+    vg = bool(PS.get("vcol_group", False))
+    out = {}
+    for k, v in (PS.get("materials") or {}).items():
+        v = v or {}
+        if k in legacy or not v.get("enabled", True) or (v.get("group") == "vcol" and not vg):
+            continue
+        out[k] = v
+    return out
+
+
 def build(section="lap", use_photo=False, only=None, preview=False):
     cfg = yaml.safe_load((ROOT / "config/materials.yaml").read_text())
     S = cfg["settings"]
@@ -692,6 +769,12 @@ def build(section="lap", use_photo=False, only=None, preview=False):
             return
         sizes[fname] = write_dds(tex / fname, rgb, normal, coverage=coverage)
 
+    def put_bc5(fname, nm):
+        """BC5 normal map for the IBL scenery (pbr.scenery.bc5_normals); returns its name for the JSON."""
+        if not (only and not any(o in fname for o in only)):
+            sizes[fname] = write_bc5(tex / fname, nm)
+        return fname[:-4]
+
     put("flat_spec.dds", np.zeros((4, 4, 3)))
     put("flat_nm.dds", np.broadcast_to([0.5, 0.5, 1.0], (4, 4, 3)).copy(), normal=True)
     put("white.dds", np.ones((4, 4, 3)))
@@ -735,14 +818,13 @@ def build(section="lap", use_photo=False, only=None, preview=False):
     pbr_road = set(PB.get("road", {}).get("materials", [])) if PB.get("enabled") else set()
     pbr_docs, pbr_shared = {}, {}
     PS = PB.get("scenery") or {}
-    pbr_scen = {k: (v or {}) for k, v in (PS.get("materials") or {}).items()
-                if PB.get("enabled") and PS.get("enabled", True) and (v or {}).get("enabled", True)}
+    pbr_scen = scenery_pbr_selection(PB)
 
     def vcol_on(name, spec, m):
         """VERTEXCOLOR for materials whose look uses it: vcol drift, or tints per house / species."""
         if "vertex_colour" in m:
             return bool(m["vertex_colour"])
-        uses = float((spec or {}).get("vcol", 0)) > 0 or name.startswith(("bld_", "tree_bark_"))
+        uses = float((spec or {}).get("vcol", 0)) > 0 or name.startswith(("bld_", "tree_bark_")) or m.get("group") == "vcol"
         return bool(PS.get("vertex_colour", True)) and uses
     entries = {}
     t0 = time.time()
@@ -754,7 +836,8 @@ def build(section="lap", use_photo=False, only=None, preview=False):
                 entries.update(tree_atlases(tex, put, atl, S.get("leaf_grade")))
                 for an, rgba in atl.items():
                     if an in pbr_scen and an in names:
-                        pbr_docs[an] = materials_json.write_cutout(an, put, rgba, PS, pbr_scen[an])
+                        pbr_docs[an] = materials_json.write_cutout(an, put, rgba, PS, pbr_scen[an],
+                                                                   vcol_on(an, None, pbr_scen[an]))
                         entries[an]["pbr"] = "L2IBLSTANDARD"
             continue
         if name == "mist":
@@ -788,13 +871,19 @@ def build(section="lap", use_photo=False, only=None, preview=False):
             continue
         if name == "hedge_edge":
             put("s_leaf.dds", np.full((64, 64, 3), 0.12))
-            entries[name] = hedge_edge(tex, put)
+            keep = {}
+            entries[name] = hedge_edge(tex, put, keep=keep)
+            if name in pbr_scen and "rgba" in keep:
+                pbr_docs[name] = materials_json.write_cutout(name, put, keep["rgba"], PS, pbr_scen[name],
+                                                             vcol_on(name, None, pbr_scen[name]))
+                entries[name]["pbr"] = "L2IBLSTANDARD"
             continue
-        if name == "bld_door":
-            entries[name] = doors(tex, put)
-            continue
-        if name == "bld_window":
-            entries[name] = windows(tex, put)
+        if name in ("bld_door", "bld_window"):
+            keep = {}
+            entries[name] = (doors if name == "bld_door" else windows)(tex, put, keep=keep)
+            if name in pbr_scen and "rgb" in keep:
+                pbr_docs[name] = materials_json.write_atlas(name, put, keep["rgb"], keep["spec"], PS, pbr_scen[name])
+                entries[name]["pbr"] = "L2IBLSTANDARD"
             continue
         if name == "road_signs":
             entries[name] = sign_atlas(out_dir, put)
@@ -888,8 +977,8 @@ def build(section="lap", use_photo=False, only=None, preview=False):
             if name in pbr_scen and not road:
                 pbr_docs[name] = materials_json.write_scenery(
                     name, put, kind, dname, np.clip(rgb_d * target, 0, 1), detail(dname), macro, PS,
-                    pbr_scen[name], vcol_on(name, spec, pbr_scen[name]))
-                e["pbr"] = "L2IBLSTANDARDBLEND"
+                    pbr_scen[name], vcol_on(name, spec, pbr_scen[name]), put_bc5)
+                e["pbr"] = pbr_docs[name]["shader"]
         else:   # bump: one colour texture with the grain baked in
             col = rgb_d * target
             if spec.get("pattern"):
@@ -902,7 +991,7 @@ def build(section="lap", use_photo=False, only=None, preview=False):
             if name in pbr_scen:
                 pbr_docs[name] = materials_json.write_scenery(
                     name, put, kind, dname, np.clip(col, 0, 1), detail(dname), None, PS,
-                    pbr_scen[name], vcol_on(name, spec, pbr_scen[name]))
+                    pbr_scen[name], vcol_on(name, spec, pbr_scen[name]), put_bc5)
                 e["pbr"] = "L2IBLSTANDARD"
             B = [1 / dtile, 1 / dtile]
             e["uv"] = {"UV_A": B, "UV_B": B, "UV_C": B, "UV_D": B}

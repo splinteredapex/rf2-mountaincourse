@@ -300,37 +300,69 @@ def calibrate(rgb, m, mask=None):
     return out
 
 
-def aos_map(put, dname, height, P, size=None):
-    """smc_<detail>_Aos: R specular, G ambient occlusion from the grain's relief (1 where it has none)."""
+def aos_map(put, dname, height, P, size=None, key=None):
+    """smc_<key>_Aos: R specular, G ambient occlusion from the grain's relief (1 where it has none).
+    Three channels (DXT1, half the memory of the road's DXT5 _Aos), at most aos_max texels a side. key: the
+    file's name part (default the grain's), so scenery never overwrites a road material's _Aos."""
     if height is not None:
         h = height - texgen.blur(height, 6)
         ao = np.clip(1 + h / (4 * h.std() + 1e-9), float(P.get("ao_min", 0.55)), 1)
+        cap = int(P.get("aos_max", 1024))
+        while ao.shape[0] > cap:
+            ao = _resize(ao, (ao.shape[0] // 2, ao.shape[1] // 2))
     else:
         ao = np.ones(size or (64, 64))
+        if ao.shape[0] > 64:
+            ao = np.ones((64, 64))
     spec = np.full_like(ao, float(P.get("specular_map", 0.5)))
-    put(f"smc_{dname}_Aos.dds", np.dstack([spec, ao, np.zeros_like(ao), np.ones_like(ao)]))
-    return f"smc_{dname}_Aos"
+    key = key or dname
+    put(f"smc_{key}_Aos.dds", np.dstack([spec, ao, np.zeros_like(ao)]))
+    return f"smc_{key}_Aos"
 
 
-def mr_map(put, key, rough, P, metallic=0.0):
-    """smc_<key>_Mr: R metallic, G roughness (stock packs metal/rough so, measured on its maps)."""
-    lo, hi = P.get("roughness_range", [0.7, 0.97])
+def mr_map(put, key, rough, P, metallic=0.0, rrange=None):
+    """smc_<key>_Mr: R metallic, G roughness (stock packs metal/rough so, measured on its maps).
+    rrange: the material's own roughness range (painted metal, vinyl, water are smoother than grass)."""
+    lo, hi = rrange or P.get("roughness_range", [0.7, 0.97])
     r = np.atleast_2d(rough)
-    while r.shape[0] > 512:
+    while r.shape[0] > int(P.get("mr_max", 512)):
         r = _resize(r, (r.shape[0] // 2, r.shape[1] // 2))
     r = lo + (hi - lo) * np.clip(r, 0, 1)
-    put(f"smc_{key}_Mr.dds", np.dstack([np.full_like(r, metallic), r, np.zeros_like(r)]))
+    put(f"smc_{key}_Mr.dds", np.dstack([np.full_like(r, float(metallic)), r, np.zeros_like(r)]))
     return f"smc_{key}_Mr"
 
 
-def write_scenery(name, put, kind, dname, col, grain, macro, P, m, vcol):
+# grains the road's L2IBLROAD materials own (pipeline/materials_json.write_road writes smc_<grain>_Aos): scenery
+# materials on the same grain get their own file, so the road maps are never rewritten
+ROAD_GRAINS = ("tarmac", "paint")
+
+
+def _maps_key(name, dname, m):
+    """File name part of a scenery material's AO/spec and metal/rough maps: shared per grain unless the material
+    has its own roughness or metal (config pbr.scenery.materials.<name>: roughness, metallic)."""
+    own = "roughness" in m or float(m.get("metallic", 0)) > 0
+    return name if own else (f"{dname}_s" if dname in ROAD_GRAINS else dname)
+
+
+def normal_slot(put_bc5, dname, nm, P):
+    """The normal map a scenery JSON names: n_<grain> (DXT1, shared with the legacy GMT material), or with
+    pbr.scenery.bc5_normals a BC5 copy smc_<grain>_Nm (two channels, as stock stores its _NM maps; seen)."""
+    if P.get("bc5_normals") and put_bc5 is not None and nm is not None:
+        return put_bc5(f"smc_{dname}_Nm.dds", nm)
+    return f"n_{dname}"
+
+
+def write_scenery(name, put, kind, dname, col, grain, macro, P, m, vcol, put_bc5=None):
     """Maps and JSON for one scenery material (`two_stage` -> BLEND, `bump` -> STANDARD).
     col = the finished colour (sRGB 0..1, the grain times the material's colour);
-    grain = (rgb_d normalised to mean 1, rough_d, normal, tile, src, height)."""
+    grain = (rgb_d normalised to mean 1, rough_d, normal, tile, src, height).
+    m (config pbr.scenery.materials.<name>): metallic 0..1, roughness [lo, hi], translucent, standard, lum/sat."""
     rgb_d, rough_d, nm, dtile, src, height = grain
     put(f"smc_{name}_Alb.dds", np.clip(calibrate(col, m), 0, 1))
-    tex = {"albedo": f"smc_{name}_Alb", "aospec": aos_map(put, dname, height, P, rgb_d.shape[:2]),
-           "mr": mr_map(put, dname, rough_d, P), "normal": f"n_{dname}"}
+    key = _maps_key(name, dname, m)
+    tex = {"albedo": f"smc_{name}_Alb", "aospec": aos_map(put, dname, height, P, rgb_d.shape[:2], key=key),
+           "mr": mr_map(put, key, rough_d, P, float(m.get("metallic", 0.0)), m.get("roughness")),
+           "normal": normal_slot(put_bc5, dname, nm, P)}
     if kind == "two_stage" and m.get("standard"):   # grain only, on the grain's UV set (UV_B)
         return standard_json(name, tex, P, m, uv="UV_B", vcol=vcol)
     if kind == "two_stage":
@@ -341,10 +373,10 @@ def write_scenery(name, put, kind, dname, col, grain, macro, P, m, vcol):
         put(f"smc_{name}_Ova.dds", np.dstack([ov, ra]), coverage=False)
         tex["overlay"] = f"smc_{name}_Ova"
         return blend_json(name, tex, P, m, vcol)
-    return standard_json(name, tex, P, m, vcol=vcol)
+    return standard_json(name, tex, P, m, vcol=vcol, translucent=bool(m.get("translucent", False)))
 
 
-def write_cutout(name, put, rgba, P, m):
+def write_cutout(name, put, rgba, P, m, vcol=False):
     """Leaf-card atlas as L2IBLSTANDARD: calibrated albedo with the alpha test (_Alba), leaf AO/spec,
     metal/rough and a flat normal (the cards carry no relief), translucency for back-lit leaves."""
     mask = rgba[..., 3] >= 0.75
@@ -352,11 +384,32 @@ def write_cutout(name, put, rgba, P, m):
     put(f"smc_{name}_Alba.dds", np.clip(alb, 0, 1))
     put("smc_leaf_Aos.dds", np.dstack([np.full((64, 64), float(P.get("leaf_specular_map", 0.55))),
                                        np.full((64, 64), float(P.get("leaf_ao", 0.87))),
-                                       np.zeros((64, 64)), np.ones((64, 64))]))
+                                       np.zeros((64, 64))]))
     r = float(P.get("leaf_roughness", 0.78))   # shared by every leaf atlas
     put("smc_leaf_Mr.dds", np.dstack([np.zeros((64, 64)), np.full((64, 64), r), np.zeros((64, 64))]))
     tex = {"albedo": f"smc_{name}_Alba", "aospec": "smc_leaf_Aos", "mr": "smc_leaf_Mr", "normal": "flat_nm"}
-    return standard_json(name, tex, P, m, cutout=True, translucent=bool(m.get("translucent", True)))
+    return standard_json(name, tex, P, m, cutout=True, translucent=bool(m.get("translucent", True)), vcol=vcol)
+
+
+def write_atlas(name, put, rgb, spec, P, m, glass_at=0.8):
+    """An opaque detail atlas (windows, doors: pipeline/textures.py windows(), doors()) as L2IBLSTANDARD. The legacy
+    atlas bakes a sky reflection into its glass; here the shader reflects the real sky, so the glass albedo is the
+    baked colour times `glass_albedo` (a dim interior), and the glass is smooth (`glass_roughness`); everything else
+    (frames, sills, paint) keeps its colour with roughness from the legacy spec map: 1 - spec, within `roughness`.
+    glass = legacy spec >= glass_at (0.85 in both atlases); brass (spec 0.7) gets `brass_metallic`. ESTIMATED levels."""
+    sp = spec[..., 0]
+    glass = sp >= glass_at
+    alb = np.array(rgb, float)
+    alb[glass] *= float(m.get("glass_albedo", 0.45))
+    put(f"smc_{name}_Alb.dds", np.clip(alb, 0, 1))
+    lo, hi = m.get("roughness", [0.3, 0.8])
+    r = np.where(glass, float(m.get("glass_roughness", 0.05)), lo + (hi - lo) * np.clip(1 - sp, 0, 1))
+    met = np.where(np.abs(sp - 0.7) < 0.01, float(m.get("brass_metallic", 0.0)), 0.0)
+    put(f"smc_{name}_Mr.dds", np.dstack([met, r, np.zeros_like(r)]))
+    ao = np.ones((64, 64))
+    put(f"smc_{name}_Aos.dds", np.dstack([np.full_like(ao, float(P.get("specular_map", 0.5))), ao, np.zeros_like(ao)]))
+    tex = {"albedo": f"smc_{name}_Alb", "aospec": f"smc_{name}_Aos", "mr": f"smc_{name}_Mr", "normal": "flat_nm"}
+    return standard_json(name, tex, P, m)
 
 
 def write_all(out_dir: Path, docs: dict, prune=True):
