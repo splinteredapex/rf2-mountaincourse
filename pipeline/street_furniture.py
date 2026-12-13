@@ -1084,10 +1084,16 @@ def lamp_head(lay, x, y, z, t, f, P, style="column", kind="Poles", h=None):
 
 def portaloo(lay, x, y, z, t, f, P, look="sign_blue", kind="Spectators"):
     """Portable toilet cabin (seen at viewing spots in the 2023 and 2025 films; data/raceday_survey.csv): a
-    1.1 m square cabin 2.2 m high with a white roof cap, door to the road. 22 triangles. Size ESTIMATED."""
+    1.1 m square cabin 2.2 m high with a white roof cap, door to the road. Size ESTIMATED.
+    0.18.0: a dark skid base, a deeper roof cap with a lip and a vent pipe at the back (2023 film 984.4 s, Black Hut car
+    park: blue cabin, white top), so it no longer reads as a plain box. About 50 triangles."""
     hd = _hd(t)
-    _abox(lay, kind, look, x, y, z - 0.1, P, 1.1, 1.1, 2.25, hd)
-    _abox(lay, kind, "steel_white", x, y, z + 2.15, P, 1.16, 1.16, 0.1, hd)
+    fx, fy = (float(f[0]), float(f[1])) if f is not None else (0.0, 0.0)
+    _abox(lay, kind, "trim_black", x, y, z - 0.1, P, 1.18, 1.18, 0.2, hd)
+    _abox(lay, kind, look, x, y, z + 0.08, P, 1.1, 1.1, 2.07, hd)
+    _abox(lay, kind, "steel_white", x, y, z + 2.12, P, 1.22, 1.22, 0.16, hd)
+    _octo(lay, "trim_black", x - fx * 0.35 + 0.3 * math.cos(hd), y - fy * 0.35 + 0.3 * math.sin(hd), z + 2.25, z + 2.6,
+          0.05, P=P, kind=kind, sides=6)
 
 
 def tyre_stack(lay, x, y, z, P, n=4, kind="RaceDay"):

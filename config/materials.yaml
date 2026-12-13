@@ -443,8 +443,11 @@ materials:
   #   moor_bank   the Mountain's cut slopes (scenery._cut_slope): solid, as `bank`
   moor_grass:      {<<: *moor, maps_of: scrub}
   moor_bank:       {<<: *moor, maps_of: scrub}
-  moor_verge:      {<<: *moor, maps_of: scrub, moor_patches: {heather: 0.0, flush: 0.45, soft: 0.5,
-                                              grass_rgb: [0.94, 0.99, 0.84], heather_rgb: [0.62, 0.56, 0.52], flush_rgb: [0.82, 0.97, 0.72]}}
+  # 0.18.0: the verge strip read lime in the renders (0.17.0 mountain_47500: G/R 1.11, saturation 0.45 graded); the 2023
+  # onboard's verge at 47,450-47,500 (984.0-985.0 s) is straw-green, G/R 1.02-1.07, saturation 0.27-0.36: grass and flush
+  # toward the moor's own grass, fewer flushes. Was flush 0.45, grass [0.94, 0.99, 0.84], flush [0.82, 0.97, 0.72].
+  moor_verge:      {<<: *moor, maps_of: scrub, moor_patches: {heather: 0.0, flush: 0.25, soft: 0.5, tone: 0.45,
+                                              grass_rgb: [0.98, 0.99, 0.89], heather_rgb: [0.62, 0.56, 0.52], flush_rgb: [0.88, 0.97, 0.78]}}
   woodland:        {shader: two_stage, detail: forest,  macro: {gen: ground, tile_m: 256, var: 0.15, hue: 0.08}, colour: [70, 76, 50], spec: [0.05, 8], vcol: 0.22}
   sand:            {shader: two_stage, detail: sand,    macro: {gen: ground, tile_m: 32, var: 0.08, hue: 0.02}, colour: [176, 162, 128], spec: [0.05, 8]}
   rock:            {shader: two_stage, detail: rockface, macro: {gen: wall, tile_m: 32}, colour: [108, 104, 97], spec: [0.08, 10], vcol: 0.15}
@@ -464,7 +467,11 @@ materials:
   # the road beside it (2023 film), against 1.15-1.25x the road for the lowland walls ea425e6 was set from. ESTIMATED: the
   # level (about the road's after the walls' vertex colour, near neutral slate grey; v16v's [114, 107, 97] was level with
   # the road and browner). Back: delete this line and set scenery.moor_walls.enabled: false.
-  wall_moor: {shader: two_stage, detail: stone, macro: {gen: wall, tile_m: 32}, colour: [110, 108, 104], spec: [0.08, 10], vcol: 0.15}
+  # 0.18.0, measured (Chris approved darker): 2023 onboard, the Verandah's slate retaining wall 47,900 R in shade sRGB 57, 57, 61
+  # (linear 0.13 of the sunlit road beside it), the rubble wall 53,440 L in sun 110, 104, 90 (linear 0.59 of the road);
+  # a shaded vertical face gets about 0.15-0.25 of the sun on the road, so both put the wall's albedo at about 0.6-0.7
+  # of the road's ([91, 93, 96]), warm grey from the sunlit one. Was [110, 108, 104] (ESTIMATED).
+  wall_moor: {shader: two_stage, detail: stone, macro: {gen: wall, tile_m: 32}, colour: [78, 75, 70], spec: [0.08, 10], vcol: 0.15}
   bank:            {shader: two_stage, detail: sod,   macro: {gen: ground, tile_m: 16, var: 0.22, hue: 0.08}, colour: [84, 97, 58], spec: [0.05, 8], vcol: 0.22}   # v16r [84, 97, 58] read as dark as the tree crowns; the 2023 onboard (305-310 s, Glen Helen) has banks of long grass about 1.4x the trees' luminance (ESTIMATED until seen in the game)
   # 13 Dec: colour kept at [62, 76, 44] with the hedge_mass face: its hollows and lit tips raise the mean linear Y of the map
   # to 0.084 (was 0.070), Loch Drummond's foliage level 0.083 (docs/pbr-materials.md, measured the same way); [72, 88, 50]

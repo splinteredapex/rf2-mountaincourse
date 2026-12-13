@@ -200,7 +200,7 @@ class Dressing:
             return None
         return any(v and (classes is None or v & set(classes)) for v in got if v is not None)
 
-    def film_spot(self, r, col, need=1.5, min_back=1.5, gap=0.6, bare_min=None):
+    def film_spot(self, r, col, need=1.5, min_back=1.5, gap=0.6, bare_min=None, in_car_park=False):
         """Where a thing the film saw stands: at the row's station (slid up to 8 m clear of buildings and road
         mouths), at the surveyed setback, but behind any wall, hedge or barrier drawn nearer the road than that
         (never in it or in front of it). Returns (index, x, y, z, t, f) or None. Station and side SEEN; the
@@ -214,7 +214,9 @@ class Dressing:
         back = max(raceday.BACK_M.get(r.get("setback", ""), 2.0), min_back)
         for di in (0, 4, -4, 8, -8):
             j = int(np.clip(i + round(di / self.step), 0, self.n - 1))
-            if self.block[j, col] or sc.pit_rows[j]:
+            # in_car_park: a thing the film saw standing in a car park stands in its mouth area (0.18.0, the Black Hut
+            # portaloo, 47,490 R: the mouth rule pushed it up the bank behind the wall)
+            if (self.block[j, col] and not in_car_park) or sc.pit_rows[j]:
                 continue
             beyond = back
             if bare_min is not None:
@@ -232,13 +234,13 @@ class Dressing:
                     if g[0] - gap - need / 2 < beyond < g[1] + gap:          # inside or hard up against an edge: behind it
                         beyond = g[1] + gap + need / 2
             x, y, z, t, f = self.at(j, col, beyond)
-            if self.clear_of_buildings(x, y, need / 2):
+            if self.clear_of_buildings(x, y, need / 2, side_road_ok=in_car_park):
                 return j, x, y, z, t, f
         return None
 
-    def clear_of_buildings(self, x, y, r):
-        """Free spot: no mapped building within r and not on a side road."""
-        if hasattr(self.sc, "on_side_road") and bool(np.atleast_1d(self.sc.on_side_road(np.array([x]), np.array([y])))[0]):
+    def clear_of_buildings(self, x, y, r, side_road_ok=False):
+        """Free spot: no mapped building within r and not on a side road (unless side_road_ok: a car park)."""
+        if not side_road_ok and hasattr(self.sc, "on_side_road") and bool(np.atleast_1d(self.sc.on_side_road(np.array([x]), np.array([y])))[0]):
             return False
         fc = getattr(self.sc, "film_clear", None)              # open in the films (config/landmarks.yaml `type: clear`):
         if fc is not None and r >= 2.0 and bool(shapely.contains_xy(fc, x, y)):   # no vehicles, tents or huts (r >= 2 m); people may stand there
@@ -898,7 +900,8 @@ class Dressing:
                 continue
             for col in ((0, 1) if r["side"] == "B" else (0,) if r["side"] == "L" else (1,)):
                 v = r["value"]
-                got = self.film_spot(r, col, need={"tent": 3.2, "portaloo": 1.4}.get(v, 2.6), min_back=2.5 if v != "portaloo" else 2.0, bare_min=4.0)
+                got = self.film_spot(r, col, need={"tent": 3.2, "portaloo": 1.4}.get(v, 2.6), min_back=2.5 if v != "portaloo" else 2.0, bare_min=4.0,
+                                     in_car_park=v == "portaloo" and "car park" in r["notes"].lower())
                 if got is None:
                     count("no_room")
                     continue

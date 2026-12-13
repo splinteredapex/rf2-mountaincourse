@@ -1423,6 +1423,24 @@ class Scenery:
             return
         z0 = float(origin[2])
         moved = 0
+        # 0.18.0: turf tops and verge strips drawn with Walls in the lowland grass_verge read as a lime strip on the
+        # Mountain (0.17.0 mountain_47500): above the same height they take the moor's own bank turf (moor_bank)
+        up = set()
+        for key, m in lay.parts.items():             # decided on LOD0, applied to both levels (pairs share a key)
+            if key[1].split("#")[0] == "grass_verge" and key[0].startswith("Walls") and m.v and \
+                    float(np.median(np.asarray(m.v)[:, 2])) + z0 > mw["above_m"]:
+                up.add(key)
+        p1_ = getattr(lay, "parts_lod1", {})
+        up = {k_ for k_ in up if (k_[0], k_[1].replace("grass_verge", "moor_bank", 1)) not in lay.parts
+              and (k_[0], k_[1].replace("grass_verge", "moor_bank", 1)) not in p1_}
+        sod = 0
+        for parts in (lay.parts, getattr(lay, "parts_lod1", {})):
+            for key in [k_ for k_ in parts if k_ in up]:
+                nk = (key[0], key[1].replace("grass_verge", "moor_bank", 1))
+                if nk not in parts:
+                    parts[nk] = parts.pop(key)
+                    sod += 1
+        self.stats["moor_wall_sod_tops"] = sod
         for parts in (lay.parts, getattr(lay, "parts_lod1", {})):
             for key in [k_ for k_ in parts if k_[1].split("#")[0] == "stone_wall"]:
                 m = parts[key]
