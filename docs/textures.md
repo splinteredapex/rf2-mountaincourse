@@ -330,6 +330,56 @@ unchanged by texture work: Kirk Michael 446 objects / 534 k triangles, Mountain 
   (the verge fringe). Every blade and twig drawn by our code. Legacy shader (vertex colour: ground tint, dark feet);
   DXT5, alpha_ref 191. +5.6 MB.
 
+## White paint (13 Dec 2026, for 0.20.0; capture review 0.19.2 WP3)
+
+White render and whitewash read grey in the game on 44 captures. Switch: `settings.white_paint` in
+`config/materials.yaml` (`enabled: false` = as 0.19.2). Shared materials changed lap-wide: `bld_render` (every
+rendered house and landmark, the `render_*` and pastel looks) and `wall_white` (whitewashed walls and parapets).
+
+**Measured** (Chris's 0.19.2 captures, HDR off, the scenery on the legacy shaders; 2023 onboard at the same
+stations; linear luminance against the sunlit road in the same frame):
+
+| Place | Game | Film |
+| --- | --- | --- |
+| Kate's Cottage c029_009 / 1127 s, both walls in shade | sRGB 80, 97, 98; 0.64 of the road | 119-151, 138-162, 163-179; 0.8-1.1 of the road |
+| Kirk Michael c013_029 / 489 s, fronts in shade | 60-100 (blue-grey) | near white |
+| Ballacraine c009_021, front in sun | 172-183; 2.2x the road | white |
+
+So sunlit white is about right; the faces turned from the sun are what goes grey. Causes, by size:
+
+1. **Legacy ambient on shaded faces.** The game's sky term alone lights them: there is no bounce from the sunlit road
+   and ground. `Ambient_Color` is already 1 in every GMT material and cannot go higher.
+2. **The albedo chain.** `bld_render` 236 x `render_white` 0.97 x the per-house paint-age shade 0.86-1.0
+   (`scenery._building`) comes to about 205 sRGB. `wall_white` 214 x its vcol drift (mean 0.90) comes to about 193.
+   The road is 186.
+
+**Ruled out:**
+
+- texture mips: the grain keeps mean 127 at every level;
+- dirt overlays: none on these materials;
+- contact darkening: it covers only the bottom 1.2 m.
+
+Some houses the films show white are styled `pebbledash_grey` or `stone_manx`, for example 29 of 98 in Ramsey. That is a
+survey and style choice, not a material fault: see `film_buildings`.
+
+**Fix (all ESTIMATED until seen in the game):**
+
+- `colour`: `bld_render` 250 and `wall_white` 242 while the switch is on. The other looks of the family keep their
+  albedo: their tint is scaled by old / new colour (`styles.family_of`).
+- `looks`: `render_white` albedo 0.97 (was 0.89 after the tint).
+- `house_shade` 0.3: white looks keep 30 % of the per-house darkening (`styles.paint_house`).
+- `vcol: {wall_white: 0}`: no darkening drift.
+- `fill` 0.18: the legacy material's emissive colour (`materials.json` `emissive`, written as GMT `Emit_Color` by
+  `windows/export_gmt.py`) stands in for the missing bounce light. Its size: a shaded white wall should read about
+  the sunlit road (film 0.8-1.1), and a wall facing the sun should stay under clipping (film 240-250).
+  - It lifts every look of `bld_render`, including cream, pastels and lilac (Ballacraine).
+  - Unproven: whether `L2BUMPSPECMAPT0XT1` honours `Emit_Color`.
+  - If the white walls glow or the coloured houses look washed out, lower `fill` (0 = off) and re-export the GMTs.
+- `tools/render_offline.py` draws `emissive` as Blender emission at 1.3 x fill (approximate).
+
+The fill needs a GMT export (`build_mod.py`, not `--skip-gmt`). The colours need the scenery rebuilt and
+`textures.py`.
+
 ## Race-day ageing and camp kit (13 Dec 2026, for 0.20.0)
 
 Chris, 0.19.2 lap: the barriers, pole pads and hoardings "look too perfect", and the camper vans, tents, motorbikes and

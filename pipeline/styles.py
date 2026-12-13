@@ -128,7 +128,37 @@ def family_of(look):
     fam = LOOK_FAMILY.get(look)
     if fam is None:
         return None
-    return fam, tuple(_LOOK_RGB[look][k] / FAMILY_RGB[fam][k] for k in range(3))
+    tint = tuple(_LOOK_RGB[look][k] / FAMILY_RGB[fam][k] for k in range(3))
+    W = _white_paint()
+    if W and fam in W["colour"]:
+        new, was = W["colour"][fam], W["was"].get(fam, W["colour"][fam])
+        if look in W["looks"]:      # a white look: its own albedo on the new family colour
+            return fam, tuple(min(W["looks"][look][k] * 255.0 / new[k], 1.0) for k in range(3))
+        return fam, tuple(tint[k] * was[k] / new[k] for k in range(3))   # any other look: its albedo as before
+    return fam, tint
+
+
+def paint_house(look, house):
+    """The per-house tint (paint age, scenery._building) for a face in `look`: white looks keep only
+    settings.white_paint.house_shade of its darkening while the switch is on."""
+    W = _white_paint()
+    if not W or look not in W["looks"] or house is None:
+        return house
+    k = float(W.get("house_shade", 1.0))
+    return tuple(1.0 - (1.0 - float(h)) * k for h in house)
+
+
+def _white_paint():
+    """config/materials.yaml settings.white_paint (texbudget.white_paint), or None when off or unreadable."""
+    try:
+        import texbudget
+        W = texbudget.white_paint()
+    except Exception:
+        return None
+    if not W:
+        return None
+    return {"colour": W.get("colour") or {}, "was": W.get("was") or {}, "looks": W.get("looks") or {},
+            "house_shade": W.get("house_shade", 1.0)}
 
 
 # Windows: one 4 x 2 atlas of drawn window styles (pipeline/textures.py windows()), glass with a baked
