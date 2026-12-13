@@ -6191,84 +6191,84 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 59608,59734,R,edge,hedge_bank,high,1,dense hedge and trees in a canopy tunnel,low,video_harrison,1018.4,1021.1
 59608,59849,R,trees,canopy_over_road,,,trees meeting over the road,low,video_harrison,1018.4,1027.2
 59623,59660,R,edge,fence_timber,mid,2,"post-and-rail timber fence, bank and trees behind",med,video_2023,1232.5,1233.5
-59660,59871,R,edge,hedge_bank,high,1,"dense green bank with ivy, trees overhead; blue Arai barrier visible ahead from 59840",high,video_2023,1233.5,1241.2
+59660,59864,R,edge,hedge_bank,high,1,"dense green bank with ivy, trees overhead; blue Arai barrier visible ahead from 59840",high,video_2023,1233.5,1241.2
 59734,59931,L,edge,hedge_bank,high,1,"dense hedge and tall trees overhead, spectators on bank near 59860",low,video_harrison,1021.1,1032.2
 59734,59839,R,edge,hedge_bank,high,1,"hedge and trees, red-leaved tree at 59820",low,video_harrison,1021.1,1026.4
 59769,59818,L,edge,sod_bank,mid,1,"grass bank with rhododendron and ferns, opening to sky",high,video_2023,1236.5,1238.5
-59789,59884,L,trees,trees_close,,2,"rhododendron, birch and sycamore behind bank",med,video_2023,1237.2,1242.1
-59818,59884,L,edge,unclear,,0,"painted kerb island and tarmac apron of the side road, shrubs behind",low,video_2023,1238.5,1242.1
+59789,59861,L,trees,trees_close,,2,"rhododendron, birch and sycamore behind bank",med,video_2023,1237.2,1242.1
+59818,59861,L,edge,unclear,,0,"painted kerb island and tarmac apron of the side road, shrubs behind",low,video_2023,1238.5,1242.1
 59836,59836,L,furniture,street_lamp,,5+,lamp column in trees,med,video_2023,1239.7,1239.7
 59839,59958,R,edge,barrier_temp,low,1,blue advertising boards along the road edge at the bend (white stone or boulder wall seen top-right at 59880),low,video_harrison,1026.4,1033.3
 59847,59847,L,opening,junction_road,,0,"wide road to the left at the Governor's Bridge hairpin: kerb island, sandbags, lawn with spectators",med,video_2023,1240.8,1240.8
 59847,59847,L,side_road,open,,0,seen about 40 m; wide tarmac; houses beyond,low,video_2023,1240.8,1240.8
-59871,59903,R,edge,barrier_temp,mid,1,blue padded barrier around white stone-pillar kerb island at hairpin,high,video_2023,1241.2,1243.3
-59884,59903,L,edge,unclear,,2,wide tarmac with sandbag island and marshals,low,video_2023,1242.1,1243.3
-59889,59889,R,furniture,milestone,,1,round white stone pillar on the corner island,low,video_2023,1242.4,1242.4
-59898,60068,L,trees,canopy_over_road,,1,"mature trees overhanging, mottled shade",high,video_2023,1243.0,1251.6
-59898,60111,R,trees,canopy_over_road,,1,mature trees above ivy wall overhang road,high,video_2023,1243.0,1253.0
-59903,59967,L,edge,barrier_temp,mid,1,"blue Arai Helmets race hoarding against dense trees, marshals behind",high,video_2023,1243.3,1247.2
-59903,59939,R,edge,stone_wall,mid,3-5,"dry-stone wall behind grass verge, blue barrier at top of wall 59920",high,video_2023,1243.3,1245.8
+59864,59871,R,edge,barrier_temp,mid,1,blue padded barrier around white stone-pillar kerb island at hairpin,high,video_2023,1241.2,1243.3
+59861,59871,L,edge,unclear,,2,wide tarmac with sandbag island and marshals,low,video_2023,1242.1,1243.3
+59860,59860,R,furniture,milestone,,1,round white stone pillar on the corner island,low,video_2023,1242.4,1242.4
+59867,59984,L,trees,canopy_over_road,,1,"mature trees overhanging, mottled shade",high,video_2023,1243.0,1251.6
+59867,60023,R,trees,canopy_over_road,,1,mature trees above ivy wall overhang road,high,video_2023,1243.0,1253.0
+59871,59919,L,edge,barrier_temp,mid,1,"blue Arai Helmets race hoarding against dense trees, marshals behind",high,video_2023,1243.3,1247.2
+59871,59897,R,edge,stone_wall,mid,3-5,"dry-stone wall behind grass verge, blue barrier at top of wall 59920",high,video_2023,1243.3,1245.8
 59906,60078,L,trees,canopy_over_road,,,tunnel of mature trees,med,video_harrison,1030.8,1037.8
 59906,60078,R,trees,canopy_over_road,,,tunnel of mature trees,med,video_harrison,1030.8,1037.8
-59909,59909,L,furniture,marshal_post,,3-5,marshals standing by the barrier,low,video_2023,1243.7,1243.7
+59875,59875,L,furniture,marshal_post,,3-5,marshals standing by the barrier,low,video_2023,1243.7,1243.7
 59931,59977,L,edge,stone_wall,high,0,dark stone wall top-left of frame on the bend,low,video_harrison,1032.2,1034.1
-59939,60007,R,edge,stone_wall,mid,1,"ivy-covered stone wall at road edge, overgrown",med,video_2023,1245.8,1249.0
+59897,59945,R,edge,stone_wall,mid,1,"ivy-covered stone wall at road edge, overgrown",med,video_2023,1245.8,1249.0
 59958,60055,R,edge,hedge_bank,high,1,dark hedge under tree canopy,low,video_harrison,1033.3,1037.1
-59967,60089,L,edge,hedge,mid,0,"dense ivy-covered hedge or wall about 1.2 m, trees above",high,video_2023,1247.2,1252.3
+59919,60000,L,edge,hedge,mid,0,"dense ivy-covered hedge or wall about 1.2 m, trees above",high,video_2023,1247.2,1252.3
 59977,60078,L,edge,hedge_bank,high,1,dense hedge under tree canopy,low,video_harrison,1034.1,1037.8
-60007,60047,R,edge,barrier_temp,mid,2,blue Arai hoarding on the outside of the right curve until about 60020,high,video_2023,1249.0,1250.8
-60047,60131,R,edge,hedge_bank,high,1,"ivy-covered wall or bank, about 2 m, trees above",high,video_2023,1250.8,1253.6
+59945,59970,R,edge,barrier_temp,mid,2,blue Arai hoarding on the outside of the right curve until about 60020,high,video_2023,1249.0,1250.8
+59970,60052,R,edge,hedge_bank,high,1,"ivy-covered wall or bank, about 2 m, trees above",high,video_2023,1250.8,1253.6
 60055,60111,R,edge,hedge_bank,high,1,hedge and trees,low,video_harrison,1037.1,1038.7
 60078,60115,L,edge,unclear,,,hidden by fairing,low,video_harrison,1037.8,1038.8
-60089,60131,L,edge,unclear,,0,"wide opening with marshal, pavement and lamp",low,video_2023,1252.3,1253.6
-60102,60102,L,opening,junction_road,,0,"wide road mouth on the left with marshal, lamp column and white building beyond",low,video_2023,1252.7,1252.7
-60102,60102,L,side_road,open,,0,seen about 40 m; level,low,video_2023,1252.7,1252.7
+60000,60052,L,edge,unclear,,0,"wide opening with marshal, pavement and lamp",low,video_2023,1252.3,1253.6
+60009,60009,L,opening,junction_road,,0,"wide road mouth on the left with marshal, lamp column and white building beyond",low,video_2023,1252.7,1252.7
+60009,60009,L,side_road,open,,0,seen about 40 m; level,low,video_2023,1252.7,1252.7
 60111,60173,R,edge,garden_wall_low,low,2,"low stone wall with hedge, houses behind",low,video_harrison,1038.7,1040.2
 60115,60182,L,edge,trees_no_boundary,,2,"trees close beside the road, nothing else seen",low,video_harrison,1038.8,1040.4
 60115,60135,R,building,bungalow,,3-5,"white rendered, pitched roof, yellow railings in front",low,video_harrison,1038.8,1039.3
-60121,60142,L,building,other,,5+,white building with grey roof beyond the opening,low,video_2023,1253.3,1253.9
-60131,60153,L,edge,barrier_temp,mid,1,"blue padded race barrier, spectators behind",high,video_2023,1253.6,1254.2
-60131,60168,R,edge,hedge_bank,high,1,"clipped ivy hedge on bank, rhododendron on top at 60120",high,video_2023,1253.6,1254.6
+60037,60067,L,building,other,,5+,white building with grey roof beyond the opening,low,video_2023,1253.3,1253.9
+60052,60083,L,edge,barrier_temp,mid,1,"blue padded race barrier, spectators behind",high,video_2023,1253.6,1254.2
+60052,60104,R,edge,hedge_bank,high,1,"clipped ivy hedge on bank, rhododendron on top at 60120",high,video_2023,1253.6,1254.6
 60151,60195,R,building,house_detached,,3-5,"red/pink brick, 2 storeys, hipped tile roof, flowers",med,video_harrison,1039.7,1040.7
-60153,60192,L,edge,hedge_bank,mid,1,shrubs and ivy on low bank beside footway,med,video_2023,1254.2,1255.2
-60153,60277,L,trees,trees_back,,3-5,trees behind wall and hoarding,med,video_2023,1254.2,1257.2
+60083,60137,L,edge,hedge_bank,mid,1,shrubs and ivy on low bank beside footway,med,video_2023,1254.2,1255.2
+60083,60252,L,trees,trees_back,,3-5,trees behind wall and hoarding,med,video_2023,1254.2,1257.2
 60160,60160,R,furniture,street_lamp,,2,tall lamp column,med,video_harrison,1039.9,1039.9
-60165,60204,R,building,other,,5+,white single storey building behind gateway,low,video_2023,1254.5,1255.5
-60168,60176,R,edge,unclear,,0,stone gateway,low,video_2023,1254.6,1254.8
-60172,60172,R,opening,drive,,1,stone gateway with metal gate leading to white building,med,video_2023,1254.7,1254.7
+60099,60153,R,building,other,,5+,white single storey building behind gateway,low,video_2023,1254.5,1255.5
+60104,60115,R,edge,unclear,,0,stone gateway,low,video_2023,1254.6,1254.8
+60109,60109,R,opening,drive,,1,stone gateway with metal gate leading to white building,med,video_2023,1254.7,1254.7
 60173,60302,R,edge,garden_wall_low,low,2,"stone garden walls about 0.8 m with hedges and flower beds, houses behind",med,video_harrison,1040.2,1042.9
-60176,60353,R,edge,stone_wall,mid,1,"mortared stone wall about 0.8 to 1 m with crenellated coping, gardens and houses behind",high,video_2023,1254.8,1258.8
+60115,60352,R,edge,stone_wall,mid,1,"mortared stone wall about 0.8 to 1 m with crenellated coping, gardens and houses behind",high,video_2023,1254.8,1258.8
 60182,60242,L,edge,stone_wall,high,0,"tall dark stone wall with a house gable above, close to the road",med,video_harrison,1040.4,1041.7
-60184,60184,R,furniture,street_lamp,,1,blue curved lamp column,high,video_2023,1255.0,1255.0
-60192,60229,L,edge,barrier_temp,high,1,"tall plain white panel hoarding or rendered wall about 2 m, blue strip; trees behind",low,video_2023,1255.2,1256.1
-60192,60216,R,building,house_detached,,3-5,white 2 storey cottage with white windows,high,video_2023,1255.2,1255.8
+60126,60126,R,furniture,street_lamp,,1,blue curved lamp column,high,video_2023,1255.0,1255.0
+60137,60187,L,edge,barrier_temp,high,1,"tall plain white panel hoarding or rendered wall about 2 m, blue strip; trees behind",low,video_2023,1255.2,1256.1
+60137,60170,R,building,house_detached,,3-5,white 2 storey cottage with white windows,high,video_2023,1255.2,1255.8
 60200,60218,L,building,house_detached,,1,"dark grey stone gable with a sash window, very close to the road",med,video_harrison,1040.8,1041.2
-60212,60250,R,building,house_semi,,5+,"brown pebble-dash semi, white windows",med,video_2023,1255.7,1256.6
-60216,60277,R,trees,trees_close,,2,garden trees by wall,med,video_2023,1255.8,1257.2
+60164,60216,R,building,house_semi,,5+,"brown pebble-dash semi, white windows",med,video_2023,1255.7,1256.6
+60170,60252,R,trees,trees_close,,2,garden trees by wall,med,video_2023,1255.8,1257.2
 60223,60252,R,building,bungalow,,3-5,"cream with brown tiled roof, palm tree, stone wall",med,video_harrison,1041.3,1041.9
-60229,60250,L,edge,stone_wall,mid,1,mortared stone wall with stone gate piers,high,video_2023,1256.1,1256.6
-60229,60229,R,furniture,street_lamp,,1,blue curved lamp column,high,video_2023,1256.1,1256.1
+60187,60216,L,edge,stone_wall,mid,1,mortared stone wall with stone gate piers,high,video_2023,1256.1,1256.6
+60187,60187,R,furniture,street_lamp,,1,blue curved lamp column,high,video_2023,1256.1,1256.1
 60242,60313,L,edge,stone_wall,mid,0,grey stone garden wall with dark clipped hedge above,med,video_harrison,1041.7,1043.1
-60246,60246,L,opening,drive,,1,timber gate between stone piers,med,video_2023,1256.5,1256.5
-60250,60301,L,edge,stone_wall,high,1,"tall dark mortared stone wall about 1.5 to 2 m, footway at foot",high,video_2023,1256.6,1257.7
-60250,60296,R,building,bungalow,,3-5,brick bungalow with tile roof and lawn,high,video_2023,1256.6,1257.6
+60210,60210,L,opening,drive,,1,timber gate between stone piers,med,video_2023,1256.5,1256.5
+60216,60283,L,edge,stone_wall,high,1,"tall dark mortared stone wall about 1.5 to 2 m, footway at foot",high,video_2023,1256.6,1257.7
+60216,60277,R,building,bungalow,,3-5,brick bungalow with tile roof and lawn,high,video_2023,1256.6,1257.6
 60262,60262,L,furniture,street_lamp,,2,lamp column,med,video_harrison,1042.1,1042.1
 60267,60287,L,building,house_detached,,3-5,dark roof house seen at the left,low,video_harrison,1042.2,1042.6
 60297,60324,R,building,house_detached,,3-5,"white, 2 storeys, bay window and dormer",med,video_harrison,1042.8,1043.3
-60301,60320,L,building,house_detached,,3-5,house with dormer behind hedge,med,video_2023,1257.7,1258.1
-60301,60320,L,edge,hedge,high,1,"clipped hedge about 1.8 m, houses behind",high,video_2023,1257.7,1258.1
-60301,60353,R,building,house_detached,,3-5,detached house with garage,med,video_2023,1257.7,1258.8
+60283,60308,L,building,house_detached,,3-5,house with dormer behind hedge,med,video_2023,1257.7,1258.1
+60283,60308,L,edge,hedge,high,1,"clipped hedge about 1.8 m, houses behind",high,video_2023,1257.7,1258.1
+60283,60352,R,building,house_detached,,3-5,detached house with garage,med,video_2023,1257.7,1258.8
 60302,60424,R,edge,garden_wall_low,low,2,stone garden walls with hedges and flowers; large houses behind,med,video_harrison,1042.9,1045.1
 60313,60373,L,edge,garden_wall_low,low,2,"low wall, trees and a half-timbered house behind",low,video_harrison,1043.1,1044.2
-60315,60348,L,building,house_detached,,3-5,stone house with glass balcony,high,video_2023,1258.0,1258.7
+60301,60345,L,building,house_detached,,3-5,stone house with glass balcony,high,video_2023,1258.0,1258.7
 60318,60340,L,building,house_detached,,3-5,half-timbered (mock Tudor) house with trees,low,video_harrison,1043.2,1043.6
-60320,60334,L,edge,unclear,,0,side-road mouth,low,video_2023,1258.1,1258.4
-60324,60324,L,opening,junction_road,,0,side road to the left with houses and give-way markings,med,video_2023,1258.2,1258.2
-60324,60324,L,side_road,houses_both,,0,seen about 30 m; level,med,video_2023,1258.2,1258.2
-60329,60369,L,trees,trees_close,,2,large beech and sycamore shading footway,high,video_2023,1258.3,1259.3
-60334,60361,L,edge,pavement_only,low,0,"wide footway and shaded verge, large trees",med,video_2023,1258.4,1259.0
+60308,60327,L,edge,unclear,,0,side-road mouth,low,video_2023,1258.1,1258.4
+60314,60314,L,opening,junction_road,,0,side road to the left with houses and give-way markings,med,video_2023,1258.2,1258.2
+60314,60314,L,side_road,houses_both,,0,seen about 30 m; level,med,video_2023,1258.2,1258.2
+60320,60369,L,trees,trees_close,,2,large beech and sycamore shading footway,high,video_2023,1258.3,1259.3
+60327,60361,L,edge,pavement_only,low,0,"wide footway and shaded verge, large trees",med,video_2023,1258.4,1259.0
 60334,60362,R,building,house_detached,,3-5,"white, red tile roof, 3 storeys, stone garden wall",med,video_harrison,1043.5,1044.0
-60353,60361,R,edge,unclear,,0,side-road mouth,low,video_2023,1258.8,1259.0
+60352,60361,R,edge,unclear,,0,side-road mouth,low,video_2023,1258.8,1259.0
 60358,60358,R,opening,junction_road,,0,"side road to the right with yellow barriers, grass island, parked cars",med,video_2023,1258.9,1258.9
 60358,60358,R,side_road,houses_both,,0,seen about 40 m; level,med,video_2023,1258.9,1258.9
 60361,60376,L,building,house_detached,,3-5,red-brick and mock-tudor house,high,video_2023,1259.0,1259.6
