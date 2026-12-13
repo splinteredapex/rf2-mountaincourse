@@ -171,12 +171,22 @@ corridor:                      # ground strip either side of the road, blended i
     # v16w had the ground about 2 m up (a tall retaining face, the crowd raised). Inside: SEEN Street View Apr 2010
     # (Chris; reference only) and the 2026 aerial f_0355, a low bank behind the kerb and the field beyond it about at
     # road level, the hut seen over it from the road. ESTIMATED: every number.
-    # Outside (L) held back 13 Dec: capped at rise 0.3 m / hold 14 m the ground fell to road level as the films show, but
-    # the outside crowd (6-8 m back) then stood below the crest of the bank drawn behind the wall and vanished from the
-    # rider's view (render out/gooseneck/v16x/after_apex_40950.png at that setting). Turn on again once that bank
-    # follows the lowered ground:
-    # - {from_m: 40900, to_m: 41040, side: L, rise_m: 0.3, hold_m: 14, slope: 0.15, fade_m: 25, why: "Gooseneck outside"}
-    - {from_m: 40930, to_m: 41020, side: R, rise_m: 0.5, hold_m: 22, slope: 0.12, fade_m: 25, why: "Gooseneck inside"}
+    # Outside (L), on again in v16y (Chris, 13 Dec, approved): held 0.6 m above the road to 14 m out (v16w: about 1.5 m at
+    # 6 m, the crowd raised on a bank behind a tall face). The wall is drawn about 0.9 m (survey note, 2023 film: its top at
+    # the spectators' hips), so the crowd standing behind it near road level shows from the chest up. In v16x a 0.3 m
+    # cap left the wall at its class height (about 1.3 m) and the crowd hidden behind it.
+    - {from_m: 40900, to_m: 41040, side: L, rise_m: 0.6, hold_m: 14, slope: 0.15, fade_m: 25, why: "Gooseneck outside"}
+    # Inside, v16y (Chris, 13 Dec, approved, against the 2010 photo): the bank rises straight from a ditch at the kerb, not
+    # after metres of flat grass. `profile`: [metres beyond the edge, metres above the road plane] SETS the finished
+    # ground there (after the road blend, which would flatten it), then the cap carries on from its last point. SEEN
+    # Street View Apr 2010 and the 2023 film 858-862.5 s: ditch, a turf bank about 1-1.5 m with gorse and dead bracken to
+    # the kerb, the field behind falling back towards road level. ESTIMATED: every number.
+    # The bank is highest where the photo starts and falls towards the apex: the photo sees the road beyond the bend and
+    # the hut over the bank's far end (a 1.1 m bank all the way round hid both from the photo-matched camera).
+    - {from_m: 40925, to_m: 40955, side: R, profile: [[0.05, 0.0], [0.5, -0.3], [2, 1.0], [5, 1.1], [9, 0.5], [14, 0.35], [22, 0.3]],
+       slope: 0.12, fade_m: 12, why: "Gooseneck inside, bank"}
+    - {from_m: 40967, to_m: 41012, side: R, profile: [[0.05, 0.0], [0.5, -0.25], [2, 0.5], [5, 0.45], [9, 0.25], [14, 0.2], [22, 0.2]],
+       slope: 0.12, fade_m: 12, why: "Gooseneck inside, apex"}
   # Ground shading: verges and terrain share normals across chunks and materials (pipeline/normals.py); two faces
   # that differ by more than this stay a hard edge (a kerb face, a wall-like cutting).
   smooth_crease_deg: 50
@@ -352,8 +362,13 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # Gooseneck inside (Chris, 13 Dec, approved): SEEN Street View Apr 2010 gorse in bloom, dead bracken and heather on
     # the bank and the field behind the kerb; 2023 onboard 860.3-862.5 s rough grass and gorse; ESTIMATED: the mix and density.
     patches:
-      - {from_m: 40945, to_m: 41012, side: R, from_edge_m: 0.9, to_edge_m: 24, m2: 1.6, bank_moor: true,
-         mix: {gorse: 0.35, bracken: 0.25, heather: 0.30, tussock: 0.10}, why: "Gooseneck inside"}
+      # v16y (Chris, 13 Dec): cover from the kerb, and low gorse and dead bracken, not tall dark cones: plants 0.6 x the
+      # moor's height and 1.3 x its spread, bracken and tussock in the dead-bracken brown, a lighter card foot. No card
+      # reaches within 0.2 m of the road edge (the kerb paint stays clear). ESTIMATED.
+      - {from_m: 40910, to_m: 41012, side: R, from_edge_m: 0.25, to_edge_m: 16, m2: 1.4, bank_moor: true,
+         height_scale: 0.6, width_scale: 1.3, foot: 0.8, tint: [1.0, 1.0, 1.0], tarmac_clear_m: 0.3,
+         tints: {bracken: [1.0, 0.72, 0.42], tussock: [1.0, 0.85, 0.62]},
+         mix: {gorse: 0.35, bracken: 0.25, tussock: 0.20, heather: 0.15, bilberry: 0.05}, why: "Gooseneck inside"}
   keep_road_clear: {margin_m: 0.3, height_m: 4.2}   # nothing may stand on the road: faces further inside the road edge than margin_m and lower than height_m are left out (build/lap/carriageway_cleared.csv)
   reach_m: 400
   # Buildings from the film rows: accuracy sectors 1 and 3 each wrote one (12 Dec merge). pipeline/film_buildings.py

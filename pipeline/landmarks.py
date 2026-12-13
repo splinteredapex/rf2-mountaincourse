@@ -925,6 +925,34 @@ def _rows(sc, it):
     return np.nonzero((s_map >= float(a)) & (s_map <= float(b)))[0]
 
 
+def _ragged_strip(sc, rows, side, e0, e1, rag, name):
+    """A ground strip whose ends and far edge wander (ragged_m: how far, metres) instead of running square across: the
+    Gooseneck's moor ground met the field in a straight-edged square (13 Dec). The ends step back and forth along the
+    road by up to ragged_m as they run out from the edge, the far edge by up to half of it. ESTIMATED shape; fixed seed."""
+    from shapely.geometry import Polygon
+    import zlib
+    rng = np.random.default_rng(zlib.crc32(name.encode()) & 0xFFFFFFFF)
+    step = float(np.median(np.diff(sc.st))) or 1.0
+    nr = len(rows)
+    lim = max(int(rag / step), 1)
+    lim = min(lim, max(nr // 3, 1))
+    ks = np.linspace(0.0, 1.0, 9)                        # nine offsets from the near edge to the far edge
+
+    def walk(n):                                        # a smooth random walk, 0 at the road edge, within 0..lim rows
+        w = np.cumsum(rng.uniform(-0.5, 1.0, n)) / n * lim
+        return np.clip(np.round(w), 0, lim).astype(int)
+    s_in, s_out = walk(len(ks)), walk(len(ks))
+    pt = lambda r, o: np.array([sc.pe[r] + side * sc.le[r] * (sc.half[r] + o), sc.pn[r] + side * sc.ln[r] * (sc.half[r] + o)])
+    far_o = e1 - (rag / 2) * (0.5 + 0.5 * np.sin(np.linspace(0, 1, nr) * np.pi * nr * step / 23.0 + rng.uniform(0, 6.3)))
+    a, b = s_in[0], nr - 1 - s_out[0]
+    pts = [pt(rows[i], e0) for i in range(a, b + 1)]                                  # near edge, forward
+    pts += [pt(rows[nr - 1 - s_out[k]], e0 + (e1 - e0) * ks[k]) for k in range(1, len(ks))]   # end cap, outward
+    a2, b2 = s_in[-1], nr - 1 - s_out[-1]
+    pts += [pt(rows[i], min(far_o[i], e1)) for i in range(b2, a2 - 1, -1)]             # far edge, back
+    pts += [pt(rows[s_in[k]], e0 + (e1 - e0) * ks[k]) for k in range(len(ks) - 2, 0, -1)]      # start cap, inward
+    return Polygon(np.array(pts)).buffer(0)
+
+
 def ground_areas(sc, kind="ground"):
     """(material, polygon) for every `type: ground` (or `type: clear`) landmark inside the built stretch (see the
     module docstring). Called by Scenery._ground_layers, before any Landmarks object exists."""
@@ -941,9 +969,14 @@ def ground_areas(sc, kind="ground"):
         for side in ((1.0, -1.0) if it.get("side", "L") == "B" else ((1.0,) if it.get("side", "L") == "L" else (-1.0,))):
             n0 = sc.half[rows] + float(it.get("from_edge_m", 0.0))
             f0 = sc.half[rows] + float(it.get("to_edge_m", 15.0))
-            near = np.c_[sc.pe[rows] + side * sc.le[rows] * n0, sc.pn[rows] + side * sc.ln[rows] * n0]
-            far = np.c_[sc.pe[rows] + side * sc.le[rows] * f0, sc.pn[rows] + side * sc.ln[rows] * f0]
-            g = Polygon(np.r_[near, far[::-1]]).buffer(0)
+            rag = float(it.get("ragged_m", 0.0))
+            if rag > 0 and len(rows) > 6:
+                g = _ragged_strip(sc, rows, side, float(it.get("from_edge_m", 0.0)), float(it.get("to_edge_m", 15.0)), rag,
+                                  str(it.get("name", "")))
+            else:
+                near = np.c_[sc.pe[rows] + side * sc.le[rows] * n0, sc.pn[rows] + side * sc.ln[rows] * n0]
+                far = np.c_[sc.pe[rows] + side * sc.le[rows] * f0, sc.pn[rows] + side * sc.ln[rows] * f0]
+                g = Polygon(np.r_[near, far[::-1]]).buffer(0)
             if not g.is_empty:
                 out.append((it.get("material", "carpark"), g))
     return out

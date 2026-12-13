@@ -5286,12 +5286,12 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 40883,40904,L,edge,hedge,mid,1,hedge with sycamore,med,video_2023,856.6,857.3
 40904,40919,L,edge,open_grass,low,2,"grass bank, timber fence far",med,video_2023,857.3,857.9
 40904,40924,R,edge,sod_bank,low,1,grass bank with gorse,med,video_2023,857.3,858.1
-40906,40990,L,edge,stone_wall,mid,1,low stone wall with spectators behind,low,video_harrison,703.9,707.7
-40919,40972,L,edge,stone_wall,mid,1,"dry stone wall with timber rail on top, spectators",high,video_2023,857.9,861.4
-40924,40953,R,edge,open_grass,low,1,"low bank and grass, field beyond",med,video_2023,858.1,860.0
-40929,40959,R,edge,open_grass,low,1,"black/white painted kerb at a bend, grass bank behind (13 Dec, Gooseneck check: first read as a silver crash barrier; no barrier inside the bend in the 2023 film 858-862.5 s, the 2026 film f_0353 and f_0355 aerial, or Street View Apr 2010: the pale tops are the raised kerb blocks)",high,video_harrison,704.8,706.4
+40906,40990,L,edge,stone_wall,mid,1,low stone wall about 1 m with spectators behind,low,video_harrison,703.9,707.7
+40919,40972,L,edge,stone_wall,mid,1,"dry stone wall about 0.9 m with timber rail on top, spectators standing behind it near road level (13 Dec v16y: height SEEN 2023 film 860.3-861.5 s, the wall top at about their hips)",high,video_2023,857.9,861.4
+40924,40953,R,edge,open_grass,low,1,"low bank and grass, field beyond (13 Dec, Gooseneck v16y: a turf bank about 1.2 m rising straight from a ditch behind the kerb, gorse and dead bracken on it to the kerb; SEEN Street View Apr 2010 (Chris; reference only) and the 2023 film 858-860 s; drawn in the ground itself (corridor.ground_shapes profile; kept open_grass so no second bank is drawn on it), ESTIMATED height and ditch)",med,video_2023,858.1,860.0
+40929,40959,R,edge,open_grass,low,1,"black/white painted kerb at a bend, turf bank about 1.2 m behind a ditch at the kerb (13 Dec, drawn in the ground itself, so kept open_grass here) (13 Dec, Gooseneck check: first read as a silver crash barrier; no barrier inside the bend in the 2023 film 858-862.5 s, the 2026 film f_0353 and f_0355 aerial, or Street View Apr 2010: the pale tops are the raised kerb blocks)",high,video_harrison,704.8,706.4
 40939,40965,L,trees,trees_close,,,elder/hawthorn bush by spectators,low,video_2023,859.0,860.9
-40953,41010,R,edge,sod_bank,low,1,"black and white painted kerb on bend, grass bank behind (13 Dec, Gooseneck check: drawn as a low turf bank, was open_grass; SEEN 2023 film 860.3-862.5 s, Street View Apr 2010 and the 2026 aerial f_0355: a short grass bank behind the kerb (drawn about 0.6 m high, 13 Dec, so the hut shows over it from the road as in the 2010 photo), bare earth at its foot over a ditch; the yellow-flowered clumps stand further up the field, not on its crest; height ESTIMATED; no hedge or wall on it)",high,video_2023,860.0,863.7
+40953,41010,R,edge,sod_bank,low,1,"black and white painted kerb on bend, grass bank behind (13 Dec, Gooseneck check: drawn as a low turf bank, was open_grass; SEEN 2023 film 860.3-862.5 s, Street View Apr 2010 and the 2026 aerial f_0355: a short grass bank behind the kerb (about 1.2 m from a ditch at the kerb, 13 Dec v16y, drawn in the ground itself: corridor.ground_shapes profile), bare earth at its foot over a ditch; the yellow-flowered clumps stand further up the field, not on its crest; height ESTIMATED; no hedge or wall on it)",high,video_2023,860.0,863.7
 40959,41402,R,edge,open_grass,low,2,grass verge then open moor with sea view; right side only glimpsed under fairing,low,video_harrison,706.4,715.8
 40972,41010,L,edge,hedge_bank,mid,2,grass bank with gorse; marshal shelter on top,med,video_2023,861.4,863.7
 40979,41001,L,building,house_detached,,5+,building far left beyond spectators,low,video_harrison,707.3,708.1
@@ -6083,7 +6083,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 58679,58777,R,edge,hedge_bank,high,1,"trees and hedge, red-leaved tree at 58700",low,video_harrison,995.6,997.4
 58704,58766,L,building,house_detached,,5+,"white 2 storey house, grey roof, behind grey fence",high,video_2023,1203.8,1205.2
 58723,58834,L,edge,sod_bank,mid,1,steep grass bank; grey close-board timber fence about 1.8 m on top and tall clipped conifer hedge behind 58740-58800; houses behind,high,video_2023,1204.2,1207.2
-58723,58885,R,edge,stone_wall,mid,1,"mortared slate-stone garden wall about 1 m, shrubs and gardens behind",high,video_2023,1204.2,1209.4
+58723,58872,R,edge,stone_wall,mid,1,"mortared slate-stone garden wall about 1 m with a clipped hedge on top, shrubs and gardens behind (13 Dec, Signpost check: ends at about 58,872 m, 2023 film 1208.7 s; then a timber fence behind a grass verge)",high,video_2023,1204.2,1208.7
 58725,58799,L,edge,sod_bank,mid,1,"grass bank; timber fence along the top 58715-58750, hedge behind",med,video_harrison,996.4,997.9
 58745,58804,L,trees,trees_back,,3-5,tall clipped conifer hedge behind fence,high,video_2023,1204.7,1206.2
 58777,58794,R,building,house_detached,,5+,tiled roof behind dark stone wall,low,video_harrison,997.4,997.8
@@ -6095,7 +6095,8 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 58840,58880,L,edge,hedge,high,2,clipped ivy-covered hedge about 2 m,med,video_harrison,999.0,1000.5
 58880,58945,L,edge,unclear,,,hidden by fairing in the left lean,low,video_harrison,1000.5,1003.3
 58885,58906,L,edge,sod_bank,low,2,"dry grass bank, houses on rise behind",med,video_2023,1209.4,1211.3
-58885,58944,R,edge,pavement_only,low,0,"painted black-white kerb, narrow tarmac footway, then grass verge and timber fence; stone wall with golden plaques from 58930",high,video_2023,1209.4,1213.3
+58872,58930,R,edge,fence_timber,mid,3-5,"painted black-white kerb, narrow tarmac footway, grass verge, then a close-boarded brown timber fence about 1.5 m with trees behind; race-day yellow boards on it at 58,892-58,931 (13 Dec, Signpost check: SEEN 2023 film 1208.7-1210.8 s and 2025 film 999.8-1001.2 s; was drawn as the end of the garden wall with a crowd behind; nobody stands here, raceday_survey 58,813-59,219 R none)",high,video_2023,1208.7,1211.6
+58930,58944,R,edge,pavement_only,low,0,"painted black-white kerb, narrow tarmac footway, then grass verge and timber fence; stone wall with golden plaques from 58930",high,video_2023,1209.4,1213.3
 58886,58886,R,furniture,road_sign,,3-5,yellow boards with hand symbols on the bank (safety or marshal notices),low,video_harrison,1000.8,1000.8
 58894,58923,R,edge,barrier_temp,low,1,yellow safety boards on the grass bank beside the kerb,med,video_harrison,1001.2,1002.5
 58903,58903,L,opening,junction_road,,0,roundabout exit to the left with give-way markings and zebra crossing,med,video_2023,1211.1,1211.1

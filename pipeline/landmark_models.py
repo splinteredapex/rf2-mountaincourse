@@ -1232,7 +1232,8 @@ def glazed_hut(lm, it, poly, st, lay, surface, P):
     """Small single-storey marshals' hut on its measured footprint (model_only), as the Gooseneck's in the 2023 onboard
     (862.5 s): dark timber walls to about 0.9 m, a band of big windows above on the road side and both ends (dark
     frames), a solid back, a low hipped roof with a deep overhang, a slatted bench along the front. model_opts:
-    wall, frame, roof, eave_h, sill_h, roof_rise, overhang, bench. Everything but the footprint ESTIMATED.
+    wall, frame, roof, eave_h, sill_h, roof_rise, overhang, bench, roof_footprint (the map outline is the roof's, the
+    walls stand the overhang inside it). Everything but the footprint ESTIMATED.
     Registers itself as a marshal hut, so the race-day survey's sighting of the same hut is not drawn a second time."""
     o = it.get("model_opts") or {}
     g = geom_of(lm, poly, surface)
@@ -1241,6 +1242,11 @@ def glazed_hut(lm, it, poly, st, lay, surface, P):
     z = g["base"]
     zg = z + 0.3                                         # ground at the lowest corner (geom_of sinks the base 0.3 m)
     L, W = fr.L, fr.W
+    if o.get("roof_footprint"):
+        # the mapped outline is the roof seen from above (traced from aerial imagery): the walls stand the overhang
+        # inside it, and the roof's eaves land on the outline (Gooseneck, 13 Dec: the hut read long and low)
+        ov_ = float(o.get("overhang", 0.45))
+        L, W = max(L - ov_, 0.8), max(W - ov_, 0.8)
     eave, sill = float(o.get("eave_h", 2.4)), float(o.get("sill_h", 0.9))
     wall, frame = o.get("wall", "timber_dark"), o.get("frame", "trim_black")
     front_s = 1.0 if np.dot(fr.v, g["to_road"]) > 0 else -1.0

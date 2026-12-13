@@ -2112,7 +2112,9 @@ class Scenery:
         """Moor plants on a stretch the films show as rough ground below the Mountain proper (scenery.moor_cover.patches;
         the Gooseneck's inside bank, 13 Dec): veg_moor clumps (pipeline/moorart.py) in the plain atlas colour, between
         from_edge_m and to_edge_m beyond the road edge on `side`, one per m2 square metres, in the hand-set `mix`
-        (look: share). Stations are data stations. SEEN where the entry says so; ESTIMATED: every clump."""
+        (look: share); optional height_scale / width_scale (low, spread plants), tints per look, foot (card foot shade)
+        and tarmac_clear_m (cover to the kerb). Stations are data stations. SEEN where the entry says so; ESTIMATED:
+        every clump."""
         import moorart
         if not patches:
             return
@@ -2132,6 +2134,10 @@ class Scenery:
             pr /= pr.sum()
             e0, e1 = float(p_.get("from_edge_m", 1.0)), float(p_.get("to_edge_m", 12.0))
             tint = np.asarray(p_.get("tint", [0.92, 0.92, 0.92]), float)
+            tints = {k_: np.asarray(v_, float) for k_, v_ in (p_.get("tints") or {}).items()}   # per look (dead bracken)
+            hs, ws = float(p_.get("height_scale", 1.0)), float(p_.get("width_scale", 1.0))   # low, spread plants
+            foot_ = p_.get("foot")
+            clear_m = float(p_.get("tarmac_clear_m", 0.8))      # how near the tarmac a plant may stand
             for col, sg in ((0, 1.0), (1, -1.0)):
                 if p_.get("side", "B") not in ("B", "LR"[col]):
                     continue
@@ -2142,21 +2148,26 @@ class Scenery:
                 x = self.pe[i] + (self.pe[i + 1] - self.pe[i]) * fr + sg * self.le[i] * o
                 y = self.pn[i] + (self.pn[i + 1] - self.pn[i]) * fr + sg * self.ln[i] * o
                 j, oo, _ = surface.station_offset(x, y)
-                ok = (np.abs(oo) - self.half[j] > e0 - 0.3) & ~self.on_tarmac(surface, x, y, 0.8) & ~self.on_side_road(x, y, 1.0)
+                ok = (np.abs(oo) - self.half[j] > e0 - 0.3) & ~self.on_tarmac(surface, x, y, clear_m) & ~self.on_side_road(x, y, 1.0)
                 if self.buildings:
                     bpoly = unary_union([g.buffer(1.5) for _, g in self.buildings])
                     ok &= ~shapely.contains_xy(bpoly, x, y)
                 x, y, i = x[ok], y[ok], i[ok]
+                beyond_ = (np.abs(oo) - self.half[j])[ok]
                 z = surface(x, y)
                 face = -np.c_[self.te[i], self.tn[i]]
                 for q in range(len(x)):
                     look = str(rng.choice([k_ for k_, _ in looks], p=pr))
                     (h0, h1), (r0, r1) = moorart.SIZES[look]
+                    r_ = ws * rng.uniform(r0, r1)
+                    if beyond_[q] < r_ + 0.2:        # no card reaches over the kerb paint (Gooseneck, 13 Dec)
+                        continue
                     m0 = lay.mesh("MoorCover", "veg_moor", x[q], y[q])
                     m0.mark_near = True
                     m1 = lay.mesh("MoorCover", "veg_moor", x[q], y[q], lod=1)
-                    moorart.clump(m0, m1, P, rng, look, x[q], y[q], float(z[q]), rng.uniform(h0, h1), rng.uniform(r0, r1), tint,
-                                  foot=moorart.foot_of(look, 0.62), facing=face[q])
+                    moorart.clump(m0, m1, P, rng, look, x[q], y[q], float(z[q]), hs * rng.uniform(h0, h1), r_,
+                                  tints.get(look, tint), foot=float(foot_) if foot_ is not None else moorart.foot_of(look, 0.62),
+                                  facing=face[q])
                     count[look] = count.get(look, 0) + 1
         self.stats["moor_patches"] = count
 
