@@ -299,14 +299,43 @@ in those files; estimated = inferred. No game run.
 
 | # | Cut | Saves | Where | Safe? |
 | --- | --- | --- | --- | --- |
-| 1 | Stop the AIW reset: grid and pit-box waypoints where `[GRID]`/`[PITS]` put them, `autogengridf=(-1.0, ...)` | about 53 s, every load | `pipeline/aiw.py` | changes the `.aiw`: test with a variant first. Quick proof: load once with `build/lap/aiw_variants/no_grid_branches_v14.aiw` (or the v14 `.aiw`) and see whether the stall goes |
+| 1 | Stop the AIW reset: pit-box branch IDs from 106 again (done for 0.20.0, D below) | about 53 s, every load | `pipeline/aiw.py`, `ai.pit_box_branch_ids` | default on; Chris checks the race start (D) |
 | 2 | Antivirus exclusion for the rF2 folder on the test PC and rigs | most of the 34 s cold extra (estimated) | Windows settings, Chris / Sim Centre | yes, no track change |
 | 3 | Pack the GMTs and MAPs into MAS files (one big file per kind, as stock ships) | part of the cold extra; few file opens | ModMgr / MAS2 (GUI only) | yes; needs Chris at MAS2 |
 | 4 | Fewer GMT bytes: drop TreeShadow hulls beyond 30 m (`scenery.tree_shadow_m`), merge per chunk the many small families (RaceDay 612 files, Roofs 611, BldBack 462, Buildings 484, Furniture 386: 2,555 files, 233 MB) | 2-6 s cold, about 1 s warm | `pipeline/scenery.py` grouping | needs a look check and a re-export; not done here |
 | 5 | Fewer collision triangles | up to 9 s, cold only | `collision` in `config/track.yaml` | changes what the car touches: not done |
 
-Nothing in C was switched in the generator tonight: 1 changes the AI file the race start depends on, 4 and 5 change
+Apart from 1 (D below), nothing in C was switched in the generator: 4 and 5 change
 what is seen or touched; 2 and 3 are not generator changes. The measure for each: `windows/load_time.py`, warm and cold.
+
+### D. The 55 s stall: cause and fix (0.20.0)
+
+- **Cause (seen in the traces and the files).** The stall arrived with commit 00afb0d (10 Dec 20:37, "AIW as stock:
+  grid branches ..."). Every Snaefell load before it (8 Dec, 10 Dec 20:06-20:17) stalls 0.0 s and logs neither
+  warning. Every load after it (10 Dec 21:03 onward, 0.19.2 included) logs `No pit box waypoints found!`, stalls
+  53-61 s, then logs the `AIW DEV- reseting Waypoints for grid and pit` line. That commit added the 32 grid branches
+  (IDs 2-33) and moved the pit-box branches from **106-116 to 2 + cars = 34-44**. Stock LochDrummond_Long has grid
+  branches 2-103 and boxes from **106** (`startinggrid=104`), and in it each grid and box waypoint sits 0.075 / 0.100 m
+  above its `[GRID]` / `PitPos` spot, as ours does; heights, pointers and bitfields match stock. So the game reads our
+  boxes 34-44 as grid spots 32-42, which `[GRID]` lacks ("different than set locations"), and finds no pit box. It
+  then rebuilds the grid and pit waypoints. The 55 s is that rebuild plus the work that follows it, ending with the
+  `.rrshd` write (estimated: the game does not log what it spends the time on).
+- **Fix** (`pipeline/aiw.py`, switch `ai.pit_box_branch_ids` in `config/track.yaml`): `stock` (default) numbers the
+  boxes from 106 again, keeping the grid branches; `after_grid` = 34-44 as 0.19.2. Nothing else in the file changes.
+  Default on because both earlier states are seen: v14 (boxes 106 with no grid branches) loaded with no stall and no
+  warning; 0.19.2 (boxes 34) stalled every time.
+- **Test, in order** (game closed; `python pipeline/aiw.py lap --variants` first):
+  1. `python windows/layout_only.py --aiw`: the new default `.aiw`. Load, time it with `windows/load_time.py`. The
+     trace should have no `No pit box waypoints found!` and no `reseting Waypoints` line; DynMan::Init should come
+     about 1 s after LoadingStatus 0.787. Then a race start with AI (`windows/race_test.py`: LOCALISED, STARTED), the
+     grid in order behind the line, and one AI pit stop if possible.
+  2. Only if 1 still stalls: `python windows/layout_only.py --aiw-variant no_grid_branches_v14` (the v14 layout with
+     boxes at 106) to see whether the grid branches are a second cause.
+  3. Back to 0.19.2's file if anything at the start breaks: `--aiw-variant box_ids_after_grid_v15`.
+- **Risk.** The grid and racing line are unchanged, and the grid branches stay (they fixed the lap distance in Run
+  14). The pit boxes only change their ID. AI pit stops have never worked on 0.19.2 (no box was found), so the new
+  IDs can only bring them in. The remaining unknown: whether a branch ID gap (34-105 unused) matters. Stock has one
+  too (104-105).
 
 ## Not done
 

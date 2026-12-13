@@ -53,6 +53,13 @@ OPTS = dict(
                             # and box -> the lane waypoints ahead. "none": up to v14 (no cross-links)
     header_order="stock",   # teleportwp, pitlanepaths, number_waypoints, lap_length as stock; "ours": up to v14
     spacing=None,           # metres between lap waypoints; None: config/track.yaml ai.spacing_m (default 5)
+    # 0.20.0 (13 Dec), the 55 s load stall: pit-box branch IDs. "stock": from 106, as stock LochDrummond_Long (boxes
+    # 106-125 with grid branches 2-103) and as our files up to v14 (boxes 106-116; no stall, no pit-box warning, seen in
+    # every trace to 10 Dec 20:17). "after_grid": 2 + cars (34-44), v15 to 0.19.2: from the first load with it (10 Dec
+    # 21:03) every load logs "No pit box waypoints found!", stalls 53-61 s, then "AIW DEV- reseting Waypoints for grid
+    # and pit because they are found to be different than set locations": the game takes branches 34-44 for grid spots
+    # 32-42, which [GRID] does not have, and finds no pit box (docs/performance.md "Load time, 13 Dec")
+    box_ids="stock",
 )
 VARIANTS = {
     "v11_exact_should_hang": dict(aux="empty", box_stubs="onward", pit_branch_ptr="near"),
@@ -75,6 +82,7 @@ VARIANTS = {
     "spacing_10m": dict(spacing=10.0),
     "v14_structure": dict(grid_branches=False, box_links="none", header_order="ours"),
     "flush_heights_v15": dict(stock_heights=False),
+    "box_ids_after_grid_v15": dict(box_ids="after_grid"),   # 0.19.2 as installed: expect the 55 s stall back
 }
 
 _MEMO = {}
@@ -202,6 +210,8 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
     track = yaml.safe_load(tpath.read_text()) if tpath.exists() else {}
     ai, lim, pitcfg, ses = (track.get(k, {}) for k in ("ai", "limits", "pits", "session"))
     gridcfg = ses.get("grid", {})
+    if "box_ids" not in (opts or {}):                     # config/track.yaml ai.pit_box_branch_ids (a variant overrides it)
+        o["box_ids"] = ai.get("pit_box_branch_ids", o["box_ids"])
     cars = int(ses.get("max_vehicles", rf2.get("max_vehicles", 32)))
     GRID_ROW_M, GRID_SIDE_M = gridcfg.get("row_m", 9.0), gridcfg.get("side_m", 1.8)
     TEAM_SPACING_M, GARAGES = pitcfg.get("team_spacing_m", 20.0), int(pitcfg.get("garages_per_team", 3))
@@ -524,7 +534,7 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
                  timing=[(float(pt[i]), float(speed[i])) for pt in path_t])
 
     base = n + m + n_grid
-    box_id0 = 2 + cars if o["grid_branches"] else 106
+    box_id0 = 2 + cars if (o["grid_branches"] and o["box_ids"] == "after_grid") else max(106, 2 + cars)
     lane_to_box = {}
     if stubs and o["box_links"] == "stock":
         for bi, (bs, _, _) in enumerate(boxes):
