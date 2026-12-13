@@ -333,6 +333,36 @@ profile and smoothing lengths.
 - Guthrie's (43,060 m, right): the film's wall is white-painted on top; ours is plain stone, as before.
 - Shallow ditches beside the road: not modelled (the corridor mesh would have to carry them).
 
+## Mountain look v2 (13 Dec 2026)
+
+Chris, 13 Dec: "Over the mountain, the landscape and nearby gorse/shrubbery etc looks underwhelming... we'll need to
+improve the quality and textures dramatically." Plan: `docs/reviews/evaluation-20261213.md` items 2, 4, 6 and 8.
+
+| What | v16w | Now | Switch |
+| --- | --- | --- | --- |
+| Moor ground texture | 1024 px noise macro over 256 m (25 cm a texel), four copies; sRGB 102, 94, 49 (sat 0.52); photo grain with lilac-and-green chroma | One shared 4096 px moor mosaic (`texgen.macro_moor_mosaic`: tussocks, rush, heather, bilberry, sheep paths, peat, 7-40 m drift; 6 cm a texel), luminance-only grain, finished colour ~118, 112, 76 (sat 0.35) | the commented v16w `scrub` line in `config/materials.yaml` |
+| Moor plants | `veg_shrubs` leafy blobs and lime grass, 2.2-38 m, drawn to 200 m, none in the first 2.2 m | The moor atlas `veg_moor` (`pipeline/moorart.py`, our own drawing): tussock, rush, heather, bilberry, bracken, gorse; bands 2.5-10 m (3 m2 a plant), 10-25 m (10), 25-50 m (40); each takes the ground patch's colour with a darkened foot; LOD0 two crossed cards to 60 m (+ object radius), LOD1 one card facing the oncoming rider to 250 m | `scenery.moor_cover.v2.enabled` |
+| Verge fringe | none on the Mountain | Long straw grass 0-2.5 m from the edge: two ribbon rows of a strip that tiles along the road, and a small tussock every 2.5 m, where the film survey has open moor, grass, a bank or a fence at the side; kind `MoorFringe` (Full, 100 m, no shadow) | `moor_cover.v2.fringe.enabled` |
+| Cut-slope faces | a grass card every 2-5 m, a shrub every 6-16 m | Moor plants at 0.5 a m2 of face, what grows read from the film notes (gorse, bracken, heather) | `moor_cover.v2.slope_per_m2: 0` |
+| Shrubs above the moor line | flavour heather/bracken and mapped-scrub gorse as `veg_shrubs` blobs (the dark dots on the hill) | The same places as moor plants | `moor_cover.v2.shrubs_above` |
+| Mountain walls | lap-wide `stone_wall` (lightened to the lowland films in ea425e6) | `wall_moor` [110, 108, 104] for stone-wall objects above 230 m (films: dark slate, grey rubble no lighter than the road) | `scenery.moor_walls.enabled` |
+| Hill mist | shells on at Medium and up | off; `variants/mist.scn` | `mist.draw` (track.yaml) |
+
+SEEN (2023 onboard 42.5-54 km): straw tussocks to the verge, long straw grass with seed heads at the tarmac (49,000 R,
+53,500 L), heather in patches, rush in wet ground, bracken and gorse on the lower banks, bank faces grown over, dark
+slate walls (47,495-48,205 R), clear tops; the film's vegetation colour (measured here, every 500 m: sRGB 122, 117, 84,
+saturation 0.31). ESTIMATED: every plant's place, size and density; the ground's level (Loch Drummond's grass Y ~0.16);
+the Mountain wall tone. Hill fences: the films' post-and-wire fences (3-5 m back, on bank tops, down the slope) are
+already drawn from the survey rows and their notes (`_survey_edges`: "fence behind", "fence on top"); none added.
+
+Cost (section build 41-55 km, which holds nearly all the lap's moor; Full detail, 180-degree views): worst view
+521,226 triangles / 191 objects (v16w 507,330 / 191); per 5 km the worst view +14-26k triangles and +2-3 objects
+(MoorCover 22.7-44.7k, MoorFringe 2.6-4.6k); meshes +855k triangles in all (both LOD levels); textures +22 MB.
+
+Not done: the ground on `L2IBLTERRAIN` (evaluation item 5, waits on the Material Editor test); shadows for the moor
+plants (darkened feet instead); the lowland verge, pasture, sod and lawn grains still carry the photo's chroma (|R-G|
+12.6-13.4, |B-G| 24-25.6 of 255; another stream's materials).
+
 ## Bumps, jumps and surfaces from the film commentary
 
 `data/road_events.csv` lists what the driver says about the road: bumps, crests, compressions, jumps,
@@ -566,6 +596,10 @@ through one, and it does not shorten visibility along the road.
 
 - Shape: `mist` in `config/course.yaml`. On/off without a rebuild: `mist.draw` in `config/track.yaml`,
   then `python pipeline/rf2_files.py lap`.
+- **Off by default from 13 Dec** (`mist.draw: false`; evaluation-20261213 item 6): the 2023 onboard has clear tops in
+  every Mountain frame, and the shells are layered alpha over the hills. Still exported; `rf2_files.py` writes
+  `build/lap/rf2/variants/mist.scn` (the scene with the shells): `python windows/layout_only.py --variant mist`,
+  back with `--step 0`.
 - Estimated: all of it (where the cloud sits, its density). Shown from Medium detail up.
 - **Not proven:** the material needs alpha blending, which the exporter has not done before
   (`windows/export_gmt.py`, `blend()`: it tries the likely add-on property names and prints which took,

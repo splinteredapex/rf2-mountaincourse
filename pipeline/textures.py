@@ -870,6 +870,21 @@ def build(section="lap", use_photo=False, only=None, preview=False):
                                                                    vcol_on(an, None, pbr_scen[an]))
                         entries[an]["pbr"] = "L2IBLSTANDARD"
             continue
+        if name == "veg_moor":
+            # the Mountain's low plants (Mountain look v2, 13 Dec; pipeline/moorart.py, our own drawing): cut-out cards
+            # on the legacy shader, so the clumps keep their vertex colour (ground patch tint, darkened feet)
+            import moorart
+            a = moorart.atlas()
+            gr = (S.get("leaf_grade") or {}).get(name)
+            if gr:
+                a = materials_json.calibrate(a, gr, a[..., 3] >= ALPHA_REF / 255)
+            put(f"{name}.dds", a)
+            put("s_leaf.dds", np.full((64, 64, 3), 0.12))
+            entries[name] = {"shader": SHADERS["bump"], "kind": "cutout", "detail": "moor plants", "source": "pipeline/moorart.py",
+                             "slots": {"sBase": f"{name}.dds", "sSpec": "s_leaf.dds", "sBump": "flat_nm.dds"},
+                             "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+                             "alpha_ref": ALPHA_REF, "specular": [0.05] * 3, "specular_power": 6}
+            continue
         if name == "mist":
             entries[name] = mist(tex, put)
             continue

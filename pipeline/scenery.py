@@ -50,7 +50,7 @@ COLOURS = {  # preview colours; real materials and TDF surface types are set in 
     "sand": [0.80, 0.74, 0.55], "rock": [0.50, 0.48, 0.45], "water": [0.20, 0.35, 0.50],
     "pavement": [0.62, 0.62, 0.60], "kerb": [0.75, 0.75, 0.72], "road_side": [0.30, 0.30, 0.32],
     "wall_house": [0.86, 0.82, 0.74], "wall_white": [0.90, 0.89, 0.86], "wall_industrial": [0.62, 0.64, 0.66], "wall_brick": [0.62, 0.38, 0.30],
-    "roof_slate": [0.28, 0.30, 0.34], "roof_flat": [0.42, 0.42, 0.42], "stone_wall": [0.58, 0.55, 0.50],
+    "roof_slate": [0.28, 0.30, 0.34], "roof_flat": [0.42, 0.42, 0.42], "stone_wall": [0.58, 0.55, 0.50], "wall_moor": [0.43, 0.42, 0.41],
     "bank": [0.30, 0.42, 0.20], "straw": [0.85, 0.74, 0.40], "air_fence": [0.80, 0.12, 0.10], "air_fence_blue": [0.13, 0.29, 0.63], "air_fence_white": [0.87, 0.87, 0.85], "board_red": [0.66, 0.13, 0.12], "board_blue": [0.10, 0.21, 0.50], "board_black": [0.10, 0.10, 0.11], "bale_white": [0.89, 0.89, 0.87], "bale_orange": [0.86, 0.43, 0.12],
     "barrier_red_white": [0.90, 0.35, 0.30], "banner": [0.95, 0.80, 0.10], "fence_mesh": [0.60, 0.62, 0.64], "marshal_hut": [0.25, 0.40, 0.30], "hedge": [0.18, 0.33, 0.14], "fence": [0.45, 0.36, 0.26], "fence_wire": [0.40, 0.33, 0.25], "tree_trunk": [0.32, 0.24, 0.16],
     "tree_crown": [0.17, 0.32, 0.13], "metal": [0.55, 0.57, 0.60], "sign": [0.15, 0.30, 0.60],
@@ -382,7 +382,9 @@ class Mesh:
         self.mark_near = False      # while True, every face added is near detail
 
     def face(self, pts, normal=None, uv=None, tint=None, vn=None):
-        """vn: a shading normal per corner (same order as pts), for faces lit as part of a volume (cards)."""
+        """vn: a shading normal per corner (same order as pts), for faces lit as part of a volume (cards).
+        tint: one (r, g, b) for the face, or one per corner (a list of len(pts) triples: moor cards darkened at the foot)."""
+        per_corner = tint is not None and len(tint) == len(pts) and np.ndim(tint) == 2
         pts = [np.asarray(p, float) for p in pts]
         if np.linalg.norm(np.cross(pts[1] - pts[0], pts[2] - pts[0])) < 1e-6 and \
                 (len(pts) == 3 or np.linalg.norm(np.cross(pts[2] - pts[0], pts[3] - pts[0])) < 1e-6):
@@ -401,13 +403,17 @@ class Mesh:
             if np.dot(nrm, normal) < 0:
                 pts, uv = pts[::-1], uv[::-1]
                 vn = vn[::-1] if vn is not None else None
+                tint = list(tint)[::-1] if per_corner else tint
         k = len(self.v)
         if vn is not None:
             for q, nq in enumerate(vn):
                 self.vn_given[k + q] = nq
         self.v.extend(pts)
         self.vt.extend(uv)
-        self.vc.extend([tint or (1.0, 1.0, 1.0)] * len(pts))
+        if per_corner:
+            self.vc.extend([tuple(float(c_) for c_ in t_) for t_ in tint])
+        else:
+            self.vc.extend([tint or (1.0, 1.0, 1.0)] * len(pts))
         self.tinted |= tint is not None
         self.f.append(list(range(k, k + len(pts))))
         if self.mark_near:
@@ -1371,8 +1377,43 @@ class Scenery:
         self._contact_feet(out)
         if (self.c.get("near_detail") or {}).get("enabled", False):
             self._lod_fill(lay)
+        self._moor_walls(lay, origin)
         self._contact_objects(lay, surface, origin)
         return lay
+
+    def _moor_walls(self, lay, origin):
+        """Mountain walls in their own tone (13 Dec, evaluation-20261213 item 8): the lap-wide stone_wall was lightened
+        to the lowland films (ea425e6: 32,300 L and Braddan, sunlit walls 1.15-1.25x the road). On the Mountain the
+        films show dark weathered slate (2023 47,495-48,205 R "mortared slate-stone retaining wall"; Harrison 47,779 R
+        "dark slate and red-brown", 52,678 L "dark dry stone", 54,088 L "dark low stone wall") and grey rubble no lighter
+        than the sunlit road (2023 53,440 L). Every stone_wall object (and its LOD1) whose vertices stand above
+        scenery.moor_walls.above_m (median) is drawn in wall_moor instead: same grain and shape, own colour.
+        enabled: false = as v16w."""
+        mw = {"enabled": True, "above_m": float(self.c.get("moor_bank_above_m", 230.0)), **(self.c.get("moor_walls") or {})}
+        if not mw["enabled"]:
+            return
+        z0 = float(origin[2])
+        moved = 0
+        for parts in (lay.parts, getattr(lay, "parts_lod1", {})):
+            for key in [k_ for k_ in parts if k_[1].split("#")[0] == "stone_wall"]:
+                m = parts[key]
+                if not m.v:
+                    continue
+                if float(np.median(np.asarray(m.v)[:, 2])) + z0 <= mw["above_m"]:
+                    continue
+                nk = (key[0], key[1].replace("stone_wall", "wall_moor", 1))
+                if nk in parts:
+                    continue
+                parts[nk] = parts.pop(key)
+                moved += 1
+        # keep LOD pairs together: a LOD1 whose LOD0 moved follows it (and the other way round)
+        p1 = getattr(lay, "parts_lod1", {})
+        for key in list(p1):
+            alt = (key[0], key[1].replace("wall_moor", "stone_wall", 1)) if "wall_moor" in key[1] else \
+                (key[0], key[1].replace("stone_wall", "wall_moor", 1)) if key[1].startswith("stone_wall") else None
+            if alt and key not in lay.parts and alt in lay.parts and alt not in p1:
+                p1[alt] = p1.pop(key)
+        self.stats["moor_wall_objects"] = moved
 
     # ------------------------------------------------------------------ near detail (item 3)
     def _coping(self, seed):
@@ -1923,6 +1964,8 @@ class Scenery:
         st_ = vcol.moor_settings().get("scrub")
         if not cc["draw"] or not self.c.get("moor_look", True) or not st_:
             return
+        if (cc.get("v2") or {}).get("enabled"):
+            return self._moor_cover_v2(lay, surface, P, cc, st_)
         rng = rng_for(("moor_cover",))
         step = float(np.median(np.diff(self.st)))
         nst = len(self.st)
@@ -1973,6 +2016,234 @@ class Scenery:
                                 cards=3 if near and look == "heather" else 2, tint=tint)
                     count[look] += 1
         self.stats["moor_cover"] = count
+
+    def _slope_growth(self, lay, P, rr, k, sg, s_, fx, fy, zf, ex, ey, rc, zc, sa, cells, sd_, per_m2):
+        """Growth on a Mountain cut slope's face (Mountain look v2; evaluation-20261213 item 4: "smooth sheets with a few
+        cards"; films 42,500 L and 53,500 L: heather, bracken and long grass standing on the bank face). Plants of the moor
+        atlas at per_m2 a square metre of face, from the foot to just over the crest, what grows read from the film row's
+        notes (gorse, bracken or fern, heather) else the moor mix; kind MoorCover with two levels like the open moor.
+        SEEN: the plants named in the notes, that the faces are grown over. ESTIMATED: places, sizes, density."""
+        import moorart
+        if len(k) < 2:
+            return
+        face_m = np.sqrt(rc ** 2 + (zc - zf) ** 2) * 1.1                  # metres up the face at each station
+        area = float(np.sum(np.diff(sa) * (face_m[:-1] + face_m[1:]) / 2))
+        n = int(rr.poisson(area * per_m2))
+        if n <= 0:
+            return
+        at = rr.uniform(0, sa[-1], n)
+        i = np.searchsorted(sa, at).clip(1, len(k) - 1) - 1
+        f_ = rr.uniform(0.04, 1.08, n)
+        x = fx[i] + ex[i] * rc[i] * f_
+        y = fy[i] + ey[i] * rc[i] * f_
+        z = zf[i] + (zc[i] - zf[i]) * np.minimum(f_, 1.0)
+        tint = self._moor_tint(np.c_[x, y], verge=False)
+        face_dir = -np.c_[self.te[k[i]], self.tn[k[i]]]
+        cnt = 0
+        for q in range(n):
+            note = (cells.get((sd_, int(s_[i[q]] // 10))) or ("", "", ""))[2].lower()
+            # mostly grass on the faces: a low dark heather card standing on a steep face is half buried and read as a
+            # black shape in the v2 renders (51,000 L), so heather only where the film note names it, and lit (foot)
+            if "gorse" in note:
+                pr = {"gorse": 0.35, "tussock": 0.5, "bracken": 0.15}
+            elif "bracken" in note or "fern" in note:
+                pr = {"bracken": 0.5, "tussock": 0.45, "rush": 0.05}
+            elif "heather" in note:
+                pr = {"heather": 0.35, "tussock": 0.55, "bracken": 0.1}
+            else:
+                pr = {"tussock": 0.8, "rush": 0.1, "bracken": 0.1}
+            look = str(rr.choice(list(pr), p=list(pr.values())))
+            (h0, h1), (r0, r1) = moorart.SIZES[look]
+            m0 = lay.mesh("MoorCover", "veg_moor", x[q], y[q])
+            m0.mark_near = True
+            m1 = lay.mesh("MoorCover", "veg_moor", x[q], y[q], lod=1)
+            moorart.clump(m0, m1, P, rr, look, x[q], y[q], float(z[q]), rr.uniform(h0, h1), rr.uniform(r0, r1) * 0.85,
+                          tint[q], foot=min(0.9, moorart.foot_of(look, 0.62) + 0.15), facing=face_dir[q])
+            cnt += 1
+        self.stats["cut_slope_growth"] = self.stats.get("cut_slope_growth", 0) + cnt
+
+    def _moor_on(self):
+        """Stations on the Mountain's own stretch (cut_slope_banks in config/scenery_style.yaml), pit rows left out."""
+        nst = len(self.st)
+        on = np.array([bool(self.flavour(i).get("cut_slope_banks")) for i in range(0, nst, 25)])
+        return np.repeat(on, 25)[:nst] & ~self.pit_rows
+
+    def _moor_tint(self, xy, verge=False, share=0.6):
+        """The colour a plant standing at xy (world e, n) takes from the moor ground under it: `share` of the ground's own
+        vertex colour (patch and drift, pipeline/vcol.py), so a clump in a heather drift is darker and one in a flush
+        greener, and clumps do not stand out from the ground as dots (evaluation-20261213 3.2)."""
+        c = vcol.colours("moor_verge" if verge else "scrub", np.asarray(xy, float).reshape(-1, 2) - np.array(self._origin_en))
+        if c is None:
+            return np.ones((len(xy), 3))
+        return 1.0 - share * (1.0 - c)
+
+    def _moor_cover_v2(self, lay, surface, P, cc, st_):
+        """Mountain low vegetation v2 (13 Dec; Chris: "the landscape and nearby gorse/shrubbery etc looks underwhelming";
+        evaluation-20261213 item 4). Three parts, all in the moor plant atlas veg_moor (pipeline/moorart.py, our own):
+          clumps   tussock, rush, heather, bilberry, bracken, gorse in bands from the road edge (scenery.moor_cover.v2
+                   bands [from m, to m, m2 of ground per clump]), what grows where following the moor's drifts
+                   (vcol.moor_mix: heather in the dark drifts, rush and bracken in the flushes, tussocks between), each
+                   taking the ground patch's colour with a darkened foot (no shadow: MoorCover casts none). Kind MoorCover
+                   with two levels (performance.lod.kinds MoorCover): LOD0 crossed double-sided cards, LOD1 one card
+                   facing the oncoming rider.
+          fringe   long grass 0-2.5 m from the edge (kind MoorFringe: Full detail, drawn to 100 m, no shadow): two
+                   ribbon rows of the tiling strip and small tussocks between, wherever the film survey has open moor,
+                   grass or a bank at the side (not walls at the edge, barriers, mouths, pavement or side roads).
+          slopes   growth on the cut-slope faces is drawn by _cut_slope (moor_cover.v2.slope_per_m2).
+        SEEN (2023 onboard 42.5-54 km): long straw grass with seed heads to the tarmac (49,000 R, 53,500 L), tussocks and
+        heather from the verge out, rushes in wet ground, bracken in gullies, gorse on the lower slopes. ESTIMATED: every
+        plant's place, size and density."""
+        v2 = cc["v2"]
+        import moorart
+        rng = rng_for(("moor_cover_v2",))
+        step = float(np.median(np.diff(self.st)))
+        on = self._moor_on()
+        if not on.any():
+            return
+        above = float(self.c.get("moor_bank_above_m", 230.0))
+        crests = [np.asarray(e_[0]) for e_ in self.__dict__.get("edge_log", []) if e_[3] in ("bank", "stone_wall", "wall")]
+        ctree = cKDTree(np.concatenate(crests)) if crests else None
+        bpoly = unary_union([g.buffer(2.0) for _, g in self.buildings]) if self.buildings else None
+        gorse_below = float(v2.get("gorse_below_m", 300.0))
+        count = {k: 0 for k in moorart.LOOKS}
+        count_lod1 = 0
+        for col, sg in ((0, 1.0), (1, -1.0)):
+            for a_, b_, m2 in v2.get("bands", [[2.5, 10.0, 3.0], [10.0, 25.0, 10.0], [25.0, 50.0, 40.0]]):
+                n = int(rng.poisson(on.sum() * step * (b_ - a_) / m2))
+                i = rng.choice(np.flatnonzero(on[:-1]), n)
+                fr = rng.uniform(0, 1, n)
+                o = self.half[i] + rng.uniform(a_, b_, n)
+                x = self.pe[i] + (self.pe[i + 1] - self.pe[i]) * fr + sg * self.le[i] * o
+                y = self.pn[i] + (self.pn[i + 1] - self.pn[i]) * fr + sg * self.ln[i] * o
+                ok = ~(self.mouth[i, col] | self.pav[i, col])
+                j, oo, _ = surface.station_offset(x, y)
+                ok &= (np.abs(oo) - self.half[j] > a_ - 0.5) & on[j]
+                z = surface(x, y)
+                ok &= z > above
+                ok &= ~self.on_tarmac(surface, x, y, 1.5) & ~self.on_side_road(x, y, 1.5)
+                cls = self.classify(x, y, "open").astype(str)
+                ok &= np.isin(cls, ("open", "grass_terrain", "grass_verge", "scrub")) | ((cls == "field") & ~self.in_pasture(x, y))
+                if ctree is not None:
+                    ok &= ctree.query(np.c_[x, y])[0] > 1.5
+                if bpoly is not None:
+                    ok &= ~shapely.contains_xy(bpoly, x, y)
+                x, y, z, i = x[ok], y[ok], z[ok], i[ok]
+                if not len(x):
+                    continue
+                wh, wf = vcol.moor_mix(np.c_[x, y] - np.array(self._origin_en), st_)
+                tint = self._moor_tint(np.c_[x, y], verge=a_ < 5.0)
+                face = -np.c_[self.te[i], self.tn[i]]                  # LOD1 cards face the riders coming up the road
+                for q in range(len(x)):
+                    u = rng.random()
+                    if u < wh[q] * 0.9:
+                        look = str(rng.choice(["heather", "bilberry", "tussock"], p=[0.7, 0.15, 0.15]))
+                    elif u < wh[q] * 0.9 + wf[q] * 0.9:
+                        look = str(rng.choice(["rush", "bracken", "tussock"], p=[0.55, 0.2, 0.25]))
+                    else:
+                        pg = 0.06 if z[q] < gorse_below else 0.01
+                        look = str(rng.choice(["tussock", "heather", "bilberry", "gorse"], p=[0.86 - pg, 0.09, 0.05, pg]))
+                    (h0, h1), (r0, r1) = moorart.SIZES[look]
+                    h_, r_ = rng.uniform(h0, h1), rng.uniform(r0, r1)
+                    m0 = lay.mesh("MoorCover", "veg_moor", x[q], y[q])
+                    m0.mark_near = True                                # LOD0 only: never copied into LOD1 (_lod_fill)
+                    m1 = lay.mesh("MoorCover", "veg_moor", x[q], y[q], lod=1)
+                    moorart.clump(m0, m1, P, rng, look, x[q], y[q], float(z[q]), h_, r_, tint[q],
+                                  foot=moorart.foot_of(look, float(v2.get("foot", 0.62))), facing=face[q])
+                    count[look] += 1
+                    count_lod1 += 1
+        self.stats["moor_cover"] = {**count, "lod1_cards": count_lod1}
+        self._moor_fringe(lay, surface, P, v2.get("fringe") or {}, on)
+
+    def _moor_fringe(self, lay, surface, P, fc, on):
+        """The long-grass fringe of the Mountain verges (see _moor_cover_v2). Ribbon rows at rows_m from the edge, each
+        sampled every step_m along the road and broken where the side is not open (film survey value at that 10 m cell)
+        or the ground is not the moor's; small tussocks every tuft_every_m in the 0.2-2.5 m band."""
+        if not fc.get("enabled", True):
+            return
+        import moorart
+        rng = rng_for(("moor_fringe",))
+        above = float(self.c.get("moor_bank_above_m", 230.0))
+        cells = film_edge_cells(getattr(self, "work", self.root) / "data/roadside_survey.csv")
+        open_vals = set(fc.get("open_values", ["open_moor", "open_grass", "open_verge", "sod_bank", "fence_post_wire",
+                                                "rock_cutting", "unclear", "hedge_bank"]))
+        hard = [np.asarray(e_[0]) for e_ in self.__dict__.get("edge_log", [])
+                if e_[3] in ("stone_wall", "wall", "hedge") or str(e_[3]).startswith(("wall_", "air_fence", "barrier", "board_"))]
+        htree = cKDTree(np.concatenate(hard)) if hard else None
+        feet = self.__dict__.get("_slope_feet", [])
+        ftree = cKDTree(np.concatenate(feet)) if feet else None
+        foot_off = None
+        if ftree is not None:
+            fp = ftree.data
+            j_, o_, _ = surface.station_offset(fp[:, 0], fp[:, 1])
+            foot_off = np.abs(o_) - self.half[j_]
+        self.junctions()
+        st = self.st
+        step = float(np.median(np.diff(st)))
+        rows_m = fc.get("rows_m", [[0.25, 0.8], [1.2, 2.2]])
+        h0, h1 = fc.get("height_m", [0.22, 0.45])
+        every = max(1, int(round(float(fc.get("step_m", 2.0)) / step)))
+        n_rib = n_tuft = 0
+        for col, sg in ((0, 1.0), (1, -1.0)):
+            sd_ = "L" if sg > 0 else "R"
+            val = np.array([(cells.get((sd_, int(st[k] // 10))) or ("",))[0] for k in range(len(st))])
+            okv = np.isin(val, list(open_vals)) | (val == "")
+            ok_st = on & okv & ~self.pav[:, col] & ~self.mouth[:, col] & ~self.junc[:, col]
+            for ri, (u0, u1) in enumerate(rows_m):
+                k = np.arange(0, len(st), every)
+                uo = u0 + (u1 - u0) * (0.5 + 0.5 * np.sin(st[k] / rng.uniform(9, 17) + rng.uniform(0, 6.3)) * rng.uniform(0.6, 1.0))
+                o = self.half[k] + uo
+                x = self.pe[k] + sg * self.le[k] * o
+                y = self.pn[k] + sg * self.ln[k] * o
+                z = surface(x, y)
+                ze = surface(self.pe[k] + sg * self.le[k] * self.half[k], self.pn[k] + sg * self.ln[k] * self.half[k])
+                good = ok_st[k] & (z > above)
+                good &= ~self.on_tarmac(surface, x, y, 0.15) & ~self.on_side_road(x, y, 1.0)
+                # not where the ground falls away or climbs steeply from the edge (v2a render 51,000 R: a ribbon row over a
+                # dip read as a board; a ribbon up a bank face stands in the face)
+                good &= (z - ze > -float(fc.get("max_drop_m", 0.30)) * uo) & (z - ze < float(fc.get("max_rise_m", 0.6)) * uo + 0.1)
+                if htree is not None:
+                    good &= htree.query(np.c_[x, y])[0] > 0.8
+                if ftree is not None:
+                    d_, jf = ftree.query(np.c_[x, y])
+                    good &= ~((d_ < 4.0) & (uo > foot_off[jf] + 0.1))      # not under a cut slope's face
+                good &= rng.random(len(k)) > float(fc.get("gaps", 0.08))
+                toward = -sg * np.c_[self.le[k], self.ln[k]]
+                hh = rng.uniform(h0, h1, len(k)) * (0.85 if ri == 0 else 1.0)
+                tint = self._moor_tint(np.c_[x, y], verge=True, share=0.5)
+                foot = float(fc.get("foot", 0.6))
+                for run in _runs(good):
+                    if len(run) < 2:
+                        continue
+                    m = lay.mesh("MoorFringe", "veg_moor", x[run[len(run) // 2]], y[run[len(run) // 2]])
+                    strip = moorart.STRIPS[int(rng.integers(0, 2))] if ri else "fringe_straw"
+                    moorart.ribbon(m, P, np.c_[x[run], y[run]], z[run], hh[run], toward[run], strip,
+                                   [tuple(t_ * foot) for t_ in tint[run]], [tuple(t_) for t_ in tint[run]])
+                    n_rib += len(run) - 1
+            # small tussocks between and in front of the rows
+            te = float(fc.get("tuft_every_m", 2.5))
+            ks = np.flatnonzero(ok_st)
+            if not len(ks):
+                continue
+            n = int(len(ks) * step / te)
+            kq = rng.choice(ks, n)
+            uo = rng.uniform(0.15, 2.4, n)
+            o = self.half[kq] + uo
+            x = self.pe[kq] + sg * self.le[kq] * o + self.te[kq] * rng.uniform(0, step, n)
+            y = self.pn[kq] + sg * self.ln[kq] * o + self.tn[kq] * rng.uniform(0, step, n)
+            z = surface(x, y)
+            good = (z > above) & ~self.on_tarmac(surface, x, y, 0.1) & ~self.on_side_road(x, y, 1.0)
+            if htree is not None:
+                good &= htree.query(np.c_[x, y])[0] > 0.6
+            if ftree is not None:
+                d_, jf = ftree.query(np.c_[x, y])
+                good &= ~((d_ < 4.0) & (uo > foot_off[jf] + 0.1))
+            tint = self._moor_tint(np.c_[x, y], verge=True, share=0.5)
+            for q in np.flatnonzero(good):
+                m = lay.mesh("MoorFringe", "veg_moor", x[q], y[q])
+                moorart.clump(m, None, P, rng, "tussock", x[q], y[q], float(z[q]), rng.uniform(0.25, 0.45), rng.uniform(0.22, 0.4),
+                              tint[q], foot=0.6)
+                n_tuft += 1
+        self.stats["moor_fringe"] = {"ribbon_quads": n_rib, "tussocks": n_tuft}
 
     def _water_lines(self, lay, surface, P):
         """Rivers and streams mapped as lines, drawn as a water ribbon on the ground within reach of the
@@ -3748,6 +4019,10 @@ class Scenery:
         looks = ["heather", "bracken", "gorse", "gorse_flower"]
         at = rr.uniform(0, 8)
         sa = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(crest, axis=0), axis=1))]
+        v2_ = ((self.c.get("moor_cover") or {}).get("v2") or {})
+        if moor and v2_.get("enabled") and float(v2_.get("slope_per_m2", 0)) > 0:
+            self._slope_growth(lay, P, rr, k, sg, s_, fx, fy, zf, ex, ey, rc, zc, sa, cells, sd_, float(v2_["slope_per_m2"]))
+            at = sa[-1] + 1.0                                    # the moor bank's own growth replaces the lowland clumps
         while at < sa[-1]:
             i = int(np.searchsorted(sa, at).clip(0, len(k) - 1))
             note = (cells.get((sd_, int(s_[i] // 10))) or ("", "", ""))[2].lower()
@@ -3770,7 +4045,7 @@ class Scenery:
             else:
                 shrub_cards(sh, P, rr, look, x_, y_, z_, rr.uniform(0.3, 0.7), rr.uniform(0.4, 0.9))
             at += rr.uniform(4, 11) if tall else rr.uniform(6, 16)
-        if self.c.get("film_verdure", True):
+        if self.c.get("film_verdure", True) and not (moor and v2_.get("enabled") and float(v2_.get("slope_per_m2", 0)) > 0):
             # rough moor grass and rushes in tussocks over the slope, one every 2-5 m (2023 film 54,800 m: no Mountain bank
             # is mown turf; the clumps above stood 6-16 m apart on a plain face). Two cards each. ESTIMATED places, sizes.
             at = rr.uniform(0, 4)
@@ -5216,6 +5491,24 @@ class Scenery:
         """A low shrub clump (gorse, heather, bracken): crossed cut-out cards (pipeline/trees.py,
         atlas veg_shrubs), or a five-sided dome with scenery.leaf_cards: false."""
         rng = self.rng
+        v2_ = ((self.c.get("moor_cover") or {}).get("v2") or {})
+        if v2_.get("enabled") and v2_.get("shrubs_above", True) and self.c.get("moor_look", True) and \
+                z > float(self.c.get("moor_bank_above_m", 230.0)):
+            # Mountain look v2: the flavour heather/bracken and the mapped-scrub gorse above the moor line are drawn as
+            # moor plants (v2a renders 47,500 and 51,000: the leafy blobs of veg_shrubs were the dark dots on the hill)
+            import moorart
+            lk = {"gorse_flower": "gorse", "gorse": "gorse", "heather": "heather", "bracken": "bracken"}.get(look, "tussock")
+            if not hasattr(self, "_st_tree"):
+                self._st_tree = cKDTree(np.c_[self.pe, self.pn])
+            i_ = int(self._st_tree.query([x, y])[1])
+            (h0, h1), (r0, r1) = moorart.SIZES[lk]
+            m0 = lay.mesh("MoorCover", "veg_moor", x, y)
+            m0.mark_near = True
+            m1 = lay.mesh("MoorCover", "veg_moor", x, y, lod=1)
+            moorart.clump(m0, m1, P, rng, lk, x, y, z, min(h, h1), min(r, r1), self._moor_tint(np.c_[[x], [y]])[0],
+                          foot=moorart.foot_of(lk, float(v2_.get("foot", 0.62))), facing=(-self.te[i_], -self.tn[i_]))
+            self.stats["moor_shrubs_as_moor"] = self.stats.get("moor_shrubs_as_moor", 0) + 1
+            return
         if self.c.get("leaf_cards", True):
             shrub_cards(lay.mesh("Shrubs", "veg_shrubs", x, y), P, rng, look, x, y, z, h, r)
             return
@@ -5522,7 +5815,7 @@ def write_obj(path: Path, lay: Layer, colours: dict, suffix: str = ""):
     """suffix: added to every object name ("_LOD1" for the far level of two-level instances, lod1_sNN.obj)."""
     mtl = path.with_suffix(".mtl")
     colours = {**atlas_colours(), **FAMILY_RGB, "bld_window": (0.25, 0.30, 0.36), "bld_door": (0.30, 0.26, 0.24), "hedge_edge": (0.20, 0.30, 0.13), "crowd": (0.45, 0.40, 0.38), "veg_crowns": (0.22, 0.34, 0.15),
-               "veg_clusters": (0.22, 0.34, 0.15), "veg_shrubs": (0.22, 0.30, 0.14), road_signs.MATERIAL: (0.70, 0.55, 0.55), **colours}
+               "veg_clusters": (0.22, 0.34, 0.15), "veg_shrubs": (0.22, 0.30, 0.14), "veg_moor": (0.36, 0.36, 0.22), road_signs.MATERIAL: (0.70, 0.55, 0.55), **colours}
     used = sorted({m.split("#")[0] for (_, m) in lay.parts})
     with mtl.open("w") as f:
         for m in used:
@@ -5555,7 +5848,7 @@ def write_obj(path: Path, lay: Layer, colours: dict, suffix: str = ""):
                 for (x, y, z), (r, g, b) in zip(mesh.v, col):
                     f.write(f"v {x:.3f} {z:.3f} {-y:.3f} {r:.3f} {g:.3f} {b:.3f}\n")
             base_mat = mat.split("#")[0]
-            vt = mesh.vt if base_mat in ATLAS or base_mat in ("veg_crowns", "veg_clusters", "veg_shrubs", "fence_wire", "bld_window", "bld_door", "hedge_edge", "crowd", road_signs.MATERIAL) or \
+            vt = mesh.vt if base_mat in ATLAS or base_mat in ("veg_crowns", "veg_clusters", "veg_shrubs", "veg_moor", "fence_wire", "bld_window", "bld_door", "hedge_edge", "crowd", road_signs.MATERIAL) or \
                 base_mat.startswith(("ad_", "af_ad_", "age_")) else metre_uvs(mesh)
             if base_mat in ("hedge", "bank", "rock") or (base_mat == "grass_verge" and name.startswith("Walls")) or \
                     base_mat == "moor_bank":   # hedge and bank faces carry their own metre UVs (continuous along the hedge);

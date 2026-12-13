@@ -214,7 +214,9 @@ pbr:
       hedge:           {group: vcol}                        # shaded faces are vertex colour
       hedge_edge:      {group: vcol}                        # the fringe flips with the hedge under it (one tone)
       veg_shrubs:      {group: vcol}                        # heather and straw-pale moor grass tints
+      veg_moor:        {group: vcol}                        # Mountain plants (pipeline/moorart.py): ground-patch tint, darkened feet
       stone_wall:      {group: vcol}                        # mossy and earthy courses, contact darkening
+      wall_moor: {group: vcol}
       wall_house:      {group: vcol}
       wall_white:      {group: vcol}
       wall_industrial: {group: vcol}
@@ -402,6 +404,13 @@ materials:
   # and browner. Loch Drummond's concrete wall is 139 (Y 0.29, measured). Walls that match their films are unchanged
   # (wall_white, wall_house, wall_industrial, wall_brick, bld_*). Back: colour [114, 107, 97].
   stone_wall:      {shader: two_stage, detail: stone, macro: {gen: wall, tile_m: 32}, colour: [132, 126, 117], spec: [0.08, 10], vcol: 0.15}
+  # Mountain walls (13 Dec, evaluation-20261213 item 8): stone_wall objects above scenery.moor_walls.above_m (230 m) are
+  # drawn in this instead (scenery._moor_walls). SEEN: the films call the Mountain's walls dark slate / dark dry stone
+  # (2023 47,495-48,205 R; Harrison 47,779 R, 52,678 L, 54,088 L) and the sunlit rubble at 53,440 L reads no lighter than
+  # the road beside it (2023 film), against 1.15-1.25x the road for the lowland walls ea425e6 was set from. ESTIMATED: the
+  # level (about the road's after the walls' vertex colour, near neutral slate grey; v16v's [114, 107, 97] was level with
+  # the road and browner). Back: delete this line and set scenery.moor_walls.enabled: false.
+  wall_moor: {shader: two_stage, detail: stone, macro: {gen: wall, tile_m: 32}, colour: [110, 108, 104], spec: [0.08, 10], vcol: 0.15}
   bank:            {shader: two_stage, detail: sod,   macro: {gen: ground, tile_m: 16, var: 0.22, hue: 0.08}, colour: [84, 97, 58], spec: [0.05, 8], vcol: 0.22}   # v16r [84, 97, 58] read as dark as the tree crowns; the 2023 onboard (305-310 s, Glen Helen) has banks of long grass about 1.4x the trees' luminance (ESTIMATED until seen in the game)
   # 13 Dec: colour kept at [62, 76, 44] with the hedge_mass face: its hollows and lit tips raise the mean linear Y of the map
   # to 0.084 (was 0.070), Loch Drummond's foliage level 0.083 (docs/pbr-materials.md, measured the same way); [72, 88, 50]
