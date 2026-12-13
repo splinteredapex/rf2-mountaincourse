@@ -4,8 +4,8 @@
 
 **Build**: **v16v** installed in ModDev 13 Dec, about 04:10 (v16s-v16u not driven). The photo-realism phase, stacked into one
 build (Chris, 13 Dec: approved; target a consistent 60+ fps): ground merge and per-part draw distances; two-level
-walls and hedges (ObjectLodding, first use: **if the track fails to load, set `performance.lod.object_lodding: false`
-and re-export**); contact darkening; near-detail hedges and walls; verge tufts; road groove/wet/details/marble maps;
+walls and hedges (ObjectLodding, first use: **if the game refuses the track, set `performance.lod.object_lodding: false` and
+re-export; if it only loads slowly, turn off `scenery.near_detail.tufts`, then `scenery.near_detail` (review-v16v)**); contact darkening; near-detail hedges and walls; verge tufts; road groove/wet/details/marble maps;
 30 scenery materials on IBL; landmarks (Creg-ny-Baa, four-sided Grandstand tower, Bungalow tram overhead and
 footbridge, Quarterbridge pub, Braddan oak, windsocks, Kirk Michael chapel); village repair marks removed.
 What to check, in order: `build/lap/CHANGES.md` (= `out/logs/CHANGES_v16v.md`). Load time and fps first (tufts off
