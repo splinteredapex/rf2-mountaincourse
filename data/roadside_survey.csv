@@ -3080,7 +3080,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 23339,23339,L,opening,drive,,,church gate / lychgate,low,video_2023,488.0,488.0
 23345,23368,R,building,cottage,,1,stone cottage gable with red door,high,video_2023,488.1,488.5
 23345,23368,R,edge,building_front,high,1,stone cottage gable with red door,high,video_2023,488.1,488.5
-23359,23416,L,edge,garden_wall_low,low,1,picket fence on low stone wall; pole,low,video_harrison,399.1,400.0
+23359,23393,L,edge,garden_wall_low,low,1,picket fence on low stone wall; pole (ends at the stone chapel; side fix 13 Dec),low,video_harrison,399.1,400.0
 23362,23392,L,building,house_detached,,2,white 2-storey house gable at the pavement,high,video_2023,488.4,488.9
 23362,23392,L,edge,building_front,high,2,white house gable at the pavement,high,video_2023,488.4,488.9
 23368,23380,R,edge,unclear,,,sandy yard gap between buildings,low,video_2023,488.5,488.7
@@ -3091,11 +3091,12 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 23376,23400,R,edge,fence_timber,mid,2,pale timber panel fence with a scalloped top at the back of the pavement; blue-grey and white houses behind,high,video_2023,488.5,488.8
 23380,23400,R,building,terrace,,3-5,"blue-grey house then white terraced cottages with glazed porches, two-storey, slate roofs and chimneys, behind a timber fence",high,video_2023,488.5,488.8
 23380,23392,R,edge,fence_timber,mid,2,timber fence,low,video_2023,488.7,488.9
-23392,23410,L,edge,garden_wall_low,mid,2,stone/brick garden walls under trees; signboard,med,video_2023,488.9,489.2
-23392,23410,R,building,chapel,,2,small dark stone chapel with arched window,med,video_2023,488.9,489.2
-23392,23428,R,edge,building_front,high,2,small stone chapel gable then dark timber gates and a white gable wall at the pavement,med,video_2023,488.9,489.5
-23397,23416,R,building,chapel,,,stone with green arched door,high,video_harrison,399.7,400.0
-23397,23434,R,edge,building_front,high,0,stone chapel with green arched door; white house,high,video_harrison,399.7,400.3
+23410,23420,L,edge,garden_wall_low,mid,2,stone/brick garden walls under trees; signboard; a bench (after the stone chapel: 2023 489.0 s; stations moved 13 Dec),med,video_2023,488.9,489.2
+23394,23410,L,building,chapel,,2,"small dark stone chapel with round-arched windows and a green arched door, long wall at the back of the pavement (was logged R; both films show it LEFT: 2023 488.6-488.7 s, Harrison 399.7 s; side fix 13 Dec)",high,video_2023,488.6,488.9
+23394,23410,L,edge,building_front,high,1,"stone chapel wall at the back of the pavement (was logged R with the white gable; side fix 13 Dec, 2023 488.6-488.7 s)",high,video_2023,488.6,488.9
+23400,23428,R,edge,building_front,high,0,"white two- and three-storey houses at the back of the pavement, dark timber gates (the R half of the old chapel row; 2023 489.0-489.3 s)",med,video_2023,489.0,489.5
+23397,23412,L,building,chapel,,,"stone with green arched door (was logged R; the frame shows it LEFT; side fix 13 Dec)",high,video_harrison,399.7,400.0
+23397,23412,L,edge,building_front,high,1,"stone chapel with green arched door at the back of the pavement (was logged R with the white house; side fix 13 Dec)",high,video_harrison,399.7,400.0
 23410,23428,L,edge,unclear,,,paved opening L (lane or drive) beside a stone wall,low,video_2023,489.2,489.5
 23416,23434,L,edge,hedge,mid,1,hedge before pub,low,video_harrison,400.0,400.3
 23416,23631,L,trees,none,,,village,med,video_2023,489.3,492.9

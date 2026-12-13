@@ -680,11 +680,17 @@ def inn(lm, it, poly, st, lay, surface, P):
     return n
 
 
-def lancet(lay, c, mid, t, out, z0, w, h, P, surround="sill_stone", kind=KIND, glass="window", head=0.9):
+def lancet(lay, c, mid, t, out, z0, w, h, P, surround="sill_stone", kind=KIND, glass="window", head=0.9, round_head=False):
     """Pointed church window: dark glass in a stone surround with a pointed head (head = its height / width; about
-    0.5 reads as a round head)."""
+    0.5 reads as a round head). round_head: a true semicircular head of 8 segments instead (Kirk Michael chapel)."""
     rect(lay, surround, c, mid - t * (w / 2 + 0.12), mid + t * (w / 2 + 0.12), z0 - 0.12, z0 + h, out, P, 0.03, kind)
     rect(lay, glass, c, mid - t * w / 2, mid + t * w / 2, z0, z0 + h, out, P, 0.05, kind)
+    if round_head:
+        for look_, r_, o_ in ((surround, w / 2 + 0.12, 0.03), (glass, w / 2, 0.05)):
+            m_ = mid + out * o_
+            arc = [P(*(m_ + t * r_ * math.cos(math.pi * k / 8)), z0 + h + r_ * math.sin(math.pi * k / 8)) for k in range(9)]
+            lay.look(kind, look_, c[0], c[1], [P(*(m_ - t * r_), z0 + h)] + arc[:-1], np.array([*out, 0.0]), corners=False)
+        return
     a, b = mid - t * (w / 2 + 0.12) + out * 0.03, mid + t * (w / 2 + 0.12) + out * 0.03
     lay.look(kind, surround, c[0], c[1], [P(*a, z0 + h), P(*b, z0 + h), P(*(mid + out * 0.03), z0 + h + w * head + 0.12)],
              np.array([*out, 0.0]), corners=False)
@@ -734,6 +740,7 @@ def chapel(lm, it, poly, st, lay, surface, P):
     ka, kb = (int(surface.station_offset(np.array([q_[0]]), np.array([q_[1]]))[0][0]) for q_ in (pt(-L, 0), pt(L, 0)))
     first = -1.0 if lm.sc.st[ka] <= lm.sc.st[kb] else 1.0           # the end of u the lap reaches first
     sw_ = float(o.get("side_window_w", 0.8))
+    rnd = o.get("arch") == "round"                                  # true round heads (Kirk Michael chapel, 2023 488.7 s)
     for s_ in (-1, 1):                                              # side walls and their windows
         n = v * s_
         p0, p1 = (pt(-L, s_ * W), pt(L, s_ * W)) if s_ < 0 else (pt(L, s_ * W), pt(-L, s_ * W))
@@ -744,10 +751,10 @@ def chapel(lm, it, poly, st, lay, surface, P):
             at = pt(first * (-L + 2 * L * (k + 0.5) / ns), s_ * W)
             if ops and ops[k] == "door":
                 lancet(lay, c, at, u, n, z, float(o.get("door_w", 1.1)), float(o.get("door_h", 2.1)), P, sur,
-                       glass=o.get("door_look", "door"), head=head)
+                       glass=o.get("door_look", "door"), head=head, round_head=rnd)
                 continue
             lancet(lay, c, at, u, n, z + float(o.get("side_sill_m", 1.6)), sw_,
-                   max(hw - float(o.get("side_sill_m", 1.6)) - 1.3, 0.8), P, sur, head=head)
+                   max(hw - float(o.get("side_sill_m", 1.6)) - 1.3, 0.8), P, sur, head=head, round_head=rnd)
     for s_ in (-1, 1):                                              # gable walls
         n = u * s_
         lk = wall if s_ == sf else side

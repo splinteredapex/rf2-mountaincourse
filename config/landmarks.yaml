@@ -558,6 +558,22 @@ landmarks:
     measured: footprint 22 x 22 m (cruciform), 30-50 m left of the course at the north end of the village (map); seen in the 2023 onboard (485.6-486.2 s) its square tower with corner pinnacles above the roofs ahead on the left; seen in photographs of 6 Aug 2015 (Geograph 4614699), 16 May 2023 (7551356) and 20 Feb 2024 (Wikimedia Commons) brown and buff render with stone dressings, grey slate, cruciform with gabled transepts and slim octagonal turrets at the east corners, a west tower of three stages with louvred belfry openings, battlements and four corner pinnacles, a stone and timber lych gate on the road edge; 1835, by John Welch (Michael Commissioners)
     estimated: tower 17 m to the parapet (about 20 m to the pinnacle tips by eye) and 4.6 m square; the transepts, east turrets and the lych gate are not modelled (it was dark stone with a 15 m tower)
 
+  # 13 Dec (stream E): the stone chapel the riders pass at the left pavement in the middle of the village. The survey
+  # had logged it on the right and the build drew the mapped footprint as a white villa 7.6 m back.
+  - name: Kirk Michael, stone chapel at the pavement (left)
+    station_ref: [23394, 23410]
+    side: L
+    within_m: 16
+    area_m2: [129, 137]
+    model: chapel
+    model_only: true
+    model_opts: {wall: stone_manx, side_wall: stone_manx, roof: slate_grey, pitch_deg: 38, wall_m: 5.2, keep_axis: true,
+                 front_windows: 0, side_windows: 3, side_sill_m: 1.3, side_window_w: 1.3, head: 0.5, arch: round, surround: brick_buff,
+                 road_openings: [window, window, door, window, window], door_w: 1.2, door_h: 2.4, door_look: door_green}
+    style: {kind: church, wall: stone_manx, roof: slate_grey, chimneys: 0}
+    measured: footprint 13.9 x 11.8 m, 132 m2, its long side along the road (map, Overture 196cb81e, Microsoft ML footprint); seen in the 2023 onboard (488.6-488.7 s) a dark grey rubble-stone chapel on the LEFT with its long wall at the back of a narrow pavement, flush with the white two-storey house before it, tall round-arched windows with small panes in buff brick surrounds and a sill band, a green round-arched door between them, a slate roof; seen in the 2025 onboard (Harrison 399.5-399.7 s) the same wall, two big round-arched windows before the green door
+    estimated: the order of the openings (window, window, door, window, window; the 2023 frame shows window, door, window, window and the 2025 frame window, window, door), heights and pitch, the window size; the gables (not seen; the approach gable is hidden by the white house, the far one is passed); the chapel's name (not found)
+
   - name: Bishopscourt
     building: Bishopscourt
     style: {kind: church, wall: stone_warm, roof: slate_dark, chimneys: 2, tower: {height: 14, size: 5.0, at: road}}
