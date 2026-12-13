@@ -133,9 +133,17 @@ def main():
     ap.add_argument("--no-sheets", action="store_true", help="do not make the comparison sheets at the end")
     ap.add_argument("--no-fps", action="store_true", help="do not record frame times (PresentMon)")
     ap.add_argument("--keep-hdr", action="store_true", help="leave HDR as it is")
+    ap.add_argument("--main", action="store_true",
+                    help="record the normal game (rFactor2.exe, started by you from Steam) instead of starting ModDev: "
+                         "for driving another track, e.g. the Steam Workshop Mountain Course, to compare with ours")
     a = ap.parse_args()
+    game = "rFactor2.exe" if a.main else "rFactor2 Mod Mode.exe"
+    if a.main and fps:
+        fps.GAME_EXE = game
+    if a.main and not a.name.startswith("main_"):
+        a.name = "main_" + a.name
 
-    if running("rFactor2 Mod Mode.exe"):
+    if running(game):
         raise SystemExit("rFactor 2 is already running: close it first, then start the test bed again.")
 
     turned_off = []
@@ -150,7 +158,7 @@ def main():
             say("HDR already off")
         time.sleep(2)
 
-    if running("steam.exe"):
+    if running("steam.exe") and not a.main:
         say("closing Steam (the game will start it again)")
         subprocess.run(["taskkill", "/F", "/IM", "steam.exe", "/T"], capture_output=True)
         time.sleep(5)
@@ -173,10 +181,13 @@ def main():
             if pm:
                 say("PresentMon recording the game's frame times (fps)")
 
-    say("starting ModDev; click OK on any sound warning, then drive")
-    subprocess.Popen([str(RF2 / "Bin64" / "rFactor2 Mod Mode.exe"), "+path=.\\ModDev", "+trace=3"], cwd=str(RF2))
+    if a.main:
+        say("now start rFactor 2 from Steam as usual, load the track you want to record, then drive")
+    else:
+        say("starting ModDev; click OK on any sound warning, then drive")
+        subprocess.Popen([str(RF2 / "Bin64" / "rFactor2 Mod Mode.exe"), "+path=.\\ModDev", "+trace=3"], cwd=str(RF2))
     t0 = time.time()
-    while not running("rFactor2 Mod Mode.exe"):
+    while not running(game):
         if time.time() - t0 > 180:
             say("the game has not started after 3 minutes: is Steam asking for permission?")
             t0 = time.time()
@@ -186,7 +197,7 @@ def main():
     # 3 s in). So "closed" means no game process for 60 s in a row.
     gone_since = None
     while True:
-        if running("rFactor2 Mod Mode.exe"):
+        if running(game):
             gone_since = None
         elif gone_since is None:
             gone_since = time.time()
@@ -196,8 +207,9 @@ def main():
     say("game closed")
     if pm:
         fps.presentmon_stop(pm, say)
-    say("load time from this run's trace (scene = no user input in it; init may include time in the menus):")
-    subprocess.run([PY, str(ROOT / "windows" / "load_time.py"), "--last", "1"], cwd=str(ROOT))
+    if not a.main:                              # the trace is ModDev's
+        say("load time from this run's trace (scene = no user input in it; init may include time in the menus):")
+        subprocess.run([PY, str(ROOT / "windows" / "load_time.py"), "--last", "1"], cwd=str(ROOT))
 
     for adapter, tid in turned_off:
         say(f"HDR back on, screen {tid}" + ("" if hdr_set(adapter, tid, True) else " FAILED (Win+Alt+B)"))
