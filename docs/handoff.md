@@ -4,7 +4,7 @@
 
 **v16w is in ModDev** (installed about 10:40 13 Dec, rF2 was not running; backup `out/backup/build_lap_v16w`; changes
 in `build/lap/CHANGES.md`). Worst 180-degree view (Full) 1,218,225 tris / 870 objects; lap 14.81 M tris; textures
-588 MB; film check edges 96.8 %, buildings 92.3 %, bare runs 21; export 0 errors. Review: `docs/reviews/review-v16w.md`.
+588 MB; film check edges 96.8 %, buildings 92.3 %, bare runs 21; export 0 errors. Review: `docs/reviews/review-v16w.md` (nothing blocks loading; load estimate 16-21 s warm; fps risk is the moor cards' overdraw).
 
 **Chris's drive at 20:00 (v16w, or v16x if installed by then):**
 - [ ] fps holds 60+ on the triple screens, above all on the Mountain (new moor plants, +0.9 M lap tris) and Windy Corner
@@ -13,7 +13,12 @@ in `build/lap/CHANGES.md`). Worst 180-degree view (Full) 1,218,225 tris / 870 ob
 - [ ] Braddan island and layout; Quarterbridge paint; junction mouths read as the course tarmac
 - [ ] Grandstand tower (shape, logos, TT sign), Quarterbridge and Creg lettering: sharp, right way round
 - [ ] pit lane and footpaths no longer near white; mist variant (variants/mist.scn) if time
-- [ ] fallbacks: game refuses the track -> `performance.lod.object_lodding: false`; slow load -> `scenery.near_detail.tufts` off
+- [ ] fps at Track Detail Full / High / Medium at Windy Corner and the Verandah (Full->High drops the straw grass and tufts,
+  High->Medium the moor plants; about 100-110 fps on the test PC is the floor for 60 on the 3080 rigs, review-v16w)
+- [ ] still at 47,500: do the moor dots and the yellow show in the game? (review-v16w finding 2)
+- [ ] junction mouths: no brightness step where they meet the course; logos and tree crowns have clean edges
+- [ ] fallbacks: game refuses the track -> `performance.lod.object_lodding: false`; slow load -> `scenery.moor_cover.v2.enabled`
+  off first, then `scenery.near_detail.tufts` (both need a re-export: the draw distances are also in the meshes)
 
 **Next build v16x (in progress):** height profile lag fix and Chris's car heights (docs/car-run-20261213.md; crests
 were about 30 m late), the Gooseneck rebuilt to Chris's photo and the films, fixes from review-v16w.
