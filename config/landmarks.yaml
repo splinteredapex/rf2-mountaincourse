@@ -1014,6 +1014,10 @@ landmarks:
     pole_near_look: sign_green
     arm_near_look: sign_green
     wire_road_m: 6.0
+    # 13 Dec: white tubular gates with red discs closed across the summit line (riders' left) at the road end of the
+    # fences. SEEN 2023 onboard 1028.0-1028.6 s (left) and 2026 TT film 362-364 s (two leaves, a disc on each by the
+    # meeting stiles). Not seen on the riders' right (the station side) in either film, so not drawn there.
+    gates: {sides: [L]}
     measured: track position (map), crossing at the Bungalow, the passing loop by the station; seen in a photograph from a car approaching the station (Geograph 8385399, 2025) two tracks each with a raised centre Fell rail, wooden poles carrying red-oxide steel cross-arms with stays over the tracks and one contact wire over each track, green steel poles by the station, white timber post-and-rail fences and gates at the road crossing; seen in the 2023 onboard (1027.5-1029.0 s) a pole with a cross-arm beside the crossing on the left of the road, the station's dark gable on the right, blue barriers
     estimated: gauge 1.067 m (3 ft 6 in), pole spacing 30 m and height 7.4 m, the arm 3.8 m at 6.5 m, the wire at 5.6 m over the track centre and 6.0 m over the road, poles within 60 m of the course green steel (seen) and wooden beyond (photograph), fences 25 m each side of the crossing 2.1 m from the track, rails set into the road
 

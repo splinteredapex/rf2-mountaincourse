@@ -720,6 +720,23 @@ class Landmarks:
                             for s_ in (-1, 1):
                                 fd = cl_ + nm_ * s_ * float(it.get("fence_off_m", 2.1))
                                 sf.railings(lay, fd, surface(fd[:, 0], fd[:, 1]), P, look="steel_white", h=1.1, post_every=2.5, kind="Rail")
+                    # white tram gates with red discs closed across the track at the road end of the fences, on the
+                    # sides of the road the films show them (gates.sides: L and/or R; see street_furniture.tram_gate)
+                    gt = it.get("gates") or {}
+                    for gd in (d_in - 2.0, d_out + 2.0):
+                        if not gt or not (0.0 <= gd <= part.length):
+                            continue
+                        gp = part.interpolate(gd)
+                        _, go, _ = self.surface.station_offset(np.array([gp.x]), np.array([gp.y]))
+                        if ("L" if go[0] > 0 else "R") not in gt.get("sides", ["L"]):
+                            continue
+                        g0_, g1_ = part.interpolate(max(gd - 1, 0.0)), part.interpolate(min(gd + 1, part.length))
+                        gtv = np.array([g1_.x - g0_.x, g1_.y - g0_.y])
+                        gtv /= max(np.linalg.norm(gtv), 1e-9)
+                        gc = np.array([gp.x, gp.y])
+                        sf.tram_gate(lay, gc, np.array([-gtv[1], gtv[0]]), float(surface(gp.x, gp.y)[0]), P,
+                                     span=2 * float(it.get("fence_off_m", 2.1)))
+                        sc.stats["tram_gates"] = sc.stats.get("tram_gates", 0) + 1
                 anchors = []
                 side_p = float(it.get("pole_side", 1.0))
                 for dist in sorted(dists):

@@ -657,6 +657,37 @@ def five_bar_gate(lay, c, u, z, P, span=3.6, look="steel_grey", open_=False, kin
     _beam(lay, kind, look, c, A(a + u * 0.08, z + 0.28), A(a + u * (span - 0.08), z + 1.25), n, 0.04, 0.07, P)   # brace
 
 
+def tram_gate(lay, c, u, z, P, span, look="steel_white", disc="sign_red", kind="Rail"):
+    """Bungalow tram-crossing gates: a pair of white tubular leaves closed across the tramway, hung from posts at the
+    two ends of `span` (along u) and meeting in the middle, each leaf with a red disc near the meeting stiles, both faces.
+
+    SEEN: 2023 onboard 1028.0-1028.6 s (riders' left, the summit line, 3x crops: white tubular gate of about six
+    horizontal rails with a red disc, a cream timber hut behind) and the 2026 TT film shots 362-364 s (long lens: two
+    leaves meeting, a red disc on each beside the meeting point, the summit tram waiting behind). ESTIMATED: height
+    1.25 m, 50 mm tubes, disc 0.45 m, the brace. About 100 triangles a leaf."""
+    u = np.asarray(u, float) / max(np.linalg.norm(u), 1e-9)
+    n = np.array([-u[1], u[0]])
+    A = lambda q, h: np.array([q[0], q[1], h])         # noqa: E731
+    a = c - u * span / 2
+    for s in (0.0, span):                              # hanging posts at the fence lines
+        q = a + u * s
+        _abox(lay, kind, look, q[0], q[1], z - 0.3, P, 0.1, 0.1, 1.7, _hd(u))
+    half = span / 2 - 0.08
+    for s0, sgn in ((0.06, 1.0), (span - 0.06, -1.0)):  # the two leaves, from each post towards the middle
+        p0 = a + u * s0
+        p1 = p0 + u * sgn * half
+        for k in range(6):                             # six rails, the top one a little heavier
+            zr = z + 0.12 + k * 0.215
+            _beam(lay, kind, look, c, A(p0, zr), A(p1, zr), n, 0.05, 0.06 if k == 5 else 0.045, P)
+        for q in (p0, p1):                             # hanging and meeting stiles
+            _beam(lay, kind, look, c, A(q, z + 0.08), A(q, z + 1.25), n, 0.05, 0.06, P)
+        _beam(lay, kind, look, c, A(p0, z + 0.15), A(p1, z + 1.2), n, 0.04, 0.045, P)   # brace
+        dc = p1 - u * sgn * 0.42                       # red disc by the meeting stile, white rim, both faces
+        for o_ in (n, -n):
+            _disc(lay, "steel_white", dc + o_ * 0.035, o_, u, z + 0.72, 0.25, P, sides=10)
+            _disc(lay, disc, dc + o_ * 0.04, o_, u, z + 0.72, 0.22, P, sides=10)
+
+
 def _beam(lay, kind, look, c, p0, p1, n, thick, deep, P):
     """A rectangular bar from 3D p0 to p1: `thick` across the horizontal n, `deep` in the plane of the gate."""
     ax = (p1 - p0) / max(np.linalg.norm(p1 - p0), 1e-9)
