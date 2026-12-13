@@ -472,7 +472,14 @@ scene_lighting: game
 # off. To test whether the game honours scene fog with its own lighting (unknown: Run 14 had fog only together with
 # the fixed sun), set enabled: true, run rf2_files.py, and look from Windy Corner; then lower horizon.far_land
 # haze_strength so the two do not add up. The game's own sky haze is `sky` above (HazeBaseScale 1.2; Loch Drummond 0.8).
-scene_fog: {enabled: false, mode: EXP, in_m: 50, out_m: 13000, density: 0.00014, colour: [196, 213, 237]}
+scene_fog: {enabled: false, mode: EXP, in_m: 50, out_m: 13000, density: 0.00014, colour: [196, 213, 237],
+            # Item 6 (capability audit, 13 Dec): A/B variants, written to build/lap/rf2/variants/<name>.scn with the game's
+            # lighting; the default .scn stays without fog. Try one: python windows/layout_only.py --variant fog_exp
+            # (back: --step 0). If fog is honoured, lower horizon.far_land haze_strength, or the far land is hazed twice.
+            variants: {fog_exp: 0.00014, fog_exp_half: 0.00007}}
+# Item 6: .gdb variants (build/lap/rf2/variants/<name>.gdb), the sky block above with these keys changed; the default
+# .gdb stays as is. haze_stock: Loch Drummond's HazeBaseScale (0.8) against our 1.2. Delete the key for none.
+sky_variants: {haze_stock: {HazeBaseScale: 0.8}}
 # Global irradiance probe and static reflection mapper (pipeline/rf2_files.py): an open stretch of the course, not
 # the built-up start (review-v16a 8). Bishopscourt: open fields and hedges, between town, wood and moor (estimated choice)
 probe: {station_m: 25800, above_m: 2.0}

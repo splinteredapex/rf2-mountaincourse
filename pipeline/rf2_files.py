@@ -561,12 +561,18 @@ def main(section="lap", config=None):
     # A fog line of our own with the game's lighting (config/track.yaml scene_fog; docs/far-view.md): a test of whether
     # the game still honours the scene's fog keys. Off by default: stock scenes write none.
     fog = track.get("scene_fog") or {}
-    if fog.get("enabled") and not lighting:
-        lighting = ("FogMode=%s FogIn=(%.2f) FogOut=(%.2f) FogDensity=(%.6f) FogColor=(%d, %d, %d)\n\n" % (
+
+    def fog_line(density):
+        return ("FogMode=%s FogIn=(%.2f) FogOut=(%.2f) FogDensity=(%.6f) FogColor=(%d, %d, %d)\n\n" % (
             fog.get("mode", "EXP"), float(fog.get("in_m", 50.0)), float(fog.get("out_m", 13000.0)),
-            float(fog.get("density", 0.00014)), *[int(v) for v in fog.get("colour", [196, 213, 237])]))
-    lines = [SCN_HEADER.format(title=cfg["course"]["name"], venue=venue, layout=layout, lighting=lighting,
-                               cx=float(first["x_east"]), cy=float(first["z_up"]) + probe_up, cz=float(first["y_north"]))]
+            float(density), *[int(v) for v in fog.get("colour", [196, 213, 237])]))
+    if fog.get("enabled") and not lighting:
+        lighting = fog_line(fog.get("density", 0.00014))
+
+    def header(lighting_):
+        return SCN_HEADER.format(title=cfg["course"]["name"], venue=venue, layout=layout, lighting=lighting_,
+                                 cx=float(first["x_east"]), cy=float(first["z_up"]) + probe_up, cz=float(first["y_north"]))
+    lines = [header(lighting)]
     perf = track.get("performance") or {}
     # Frame-rate steps for the TT rig (config/perf_profiles.yaml), applied on top when PERF_STEP=N is set, so a cut can
     # be tried in minutes with windows/layout_only.py (layout files only, no mesh export)
@@ -647,6 +653,25 @@ def main(section="lap", config=None):
                              f"LODIn=(0.0) LODOut=({lod_:.1f})\n}}\n")
     scn_text = "\n".join(lines)
     (lay_dir / f"{layout}.scn").write_text(scn_text, newline="\r\n")
+    # Item 6: A/B variants of the scene fog and the sky haze, the same scene otherwise (scene_fog.variants and
+    # sky_variants in config/track.yaml). windows/layout_only.py --variant <name> installs one in a minute.
+    var_dir = out / "rf2" / "variants"
+    if var_dir.exists():
+        for old_ in var_dir.iterdir():
+            old_.unlink()
+    for vname, dens in (fog.get("variants") or {}).items():
+        if lighting and not fog.get("enabled"):
+            break                                   # fixed lighting: its own fog line already
+        var_dir.mkdir(parents=True, exist_ok=True)
+        (var_dir / f"{vname}.scn").write_text("\n".join([header(fog_line(dens))] + lines[1:]), newline="\r\n")
+    for vname, keys in (track.get("sky_variants") or {}).items():
+        var_dir.mkdir(parents=True, exist_ok=True)
+        tv = dict(track, sky={**(track.get("sky") or {}), **(keys or {})})
+        xyz_ = np.array([[float(r_["x_east"]), float(r_["y_north"]), float(r_["z_up"])] for r_ in rows_c])
+        l3 = float(np.linalg.norm(np.diff(xyz_, axis=0), axis=1).sum())
+        (var_dir / f"{vname}.gdb").write_text(gdb_text(layout, venue, cfg, tv, dict(info, length_m=l3)), newline="\r\n")
+    if var_dir.exists():
+        print(f"variants (windows/layout_only.py --variant <name>): {sorted(f.name for f in var_dir.iterdir())}")
     problems += lint_lod(scn_text, rows)
     lst_ = {}
     for lv, (s_w, t_w, o_w, ok) in draw_budget(rows, out, draw_m, lod, detail, budget, draw_m_material=draw_m_material,

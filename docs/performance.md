@@ -68,6 +68,21 @@ The draw budget keeps counting merged verges as verges (4 km, as before), from t
 In the game ground instances carry no `LODOut` in the `.scn`; the GMT's own range (0-3,000 m, the exporter's default)
 applies, merged or not.
 
+### Fog and haze A/B (item 6)
+
+`rf2_files.py` writes `build/lap/rf2/variants/`: `fog_exp.scn` (EXP 0.00014, colour 196, 213, 237, the game's
+lighting), `fog_exp_half.scn` (0.00007) and `haze_stock.gdb` (HazeBaseScale 0.8, Loch Drummond's, against our 1.2).
+Each differs from the default file in that line only. The default `.scn` and `.gdb` stay as v16u's. In the game:
+`python windows/layout_only.py --variant fog_exp` (add `--variant haze_stock` for both), back with `--step 0`. If the
+fog shows, lower `horizon.far_land.haze_strength`, or the far land is hazed twice.
+
+### Rig settings for the Sim Centre (the track cannot set these; estimated, to confirm on the rig)
+
+Target from 13 Dec: a steady 60+ fps on an RTX 3080 at triple 2560 x 1440 (16.7 ms a frame). Player-side: HDR profile
+as the game's default (`player.JSON` "Enable Legacy HDR Profiles": false), Track Detail Full (High if short),
+`Auto Detail Framerate` 60 as a safety net, Shadows Medium (casters are grouped so Medium sheds the small ones),
+MSAA 2x before 4x at 7680 x 1440 (alpha-tested foliage is the pixel cost).
+
 ### Contact darkening (item 4): the file the scenery build writes
 
 `build/<section>/contact_feet.npz`, written at the end of `Scenery.build` (deleted by `build_track` before the scenery
