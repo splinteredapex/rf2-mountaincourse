@@ -16,7 +16,7 @@ runs_30m 20; export exit 0. Review: `docs/reviews/review-v0.18.0.md` (Opus, runn
 - [ ] Creg-ny-Baa: stand, race box and pub follow in that order (timing against the film still open, about 30-40 m)
 - [ ] never re-run `tools/film_survey.py merge` without re-applying the hand-edited Windy and Creg stations in
   `data/raceday_survey.csv`
-- [ ] known generator bug: `scenery._moor_cover_v2` crashes on short sections (empty `rng.choice`) at 40.6-41.0 km
+- [x] (fixed for 0.19.0) known generator bug: `scenery._moor_cover_v2` crashes on short sections (empty `rng.choice`) at 40.6-41.0 km
 
 ## 13 Dec midday (superseded) (v16w installed; 0.17.0 (was v16x) to follow before 20:00)
 
