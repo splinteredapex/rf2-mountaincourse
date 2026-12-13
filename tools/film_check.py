@@ -10,6 +10,12 @@
    when the survey is re-anchored). Sheets: out/film_check/<tag>/sheet_NN.jpg, plus
    out/film_check/<tag>/rate.csv, one row per place with empty score/notes columns: the sheet for Chris to rate
    (improvement item 7; 0 = wrong place, 3 = a regular would recognise it at once).
+3. Height check (review-v16v 4, 13 Dec): the built height of every hedge, bank and wall beside the road against the
+   height class the film survey gave it (low under 0.8 m, mid 0.8-1.5 m, high over 1.5 m; a height the row's note
+   states, within 0.3 m). Measured on the LOD0 meshes per 10 m station and side: from the road-side foot to the top as
+   seen (a hedge's leafy fringe card counts at its half-cover line, 0.28 m under its top). Writes
+   out/film_check/<tag>/heights.csv and the share within class per class into history.csv (`height:<class>`).
+   `--heights-only` runs this step alone (section builds; a few seconds).
 Renders take ~45 s each (Blender, offline): `key` ~25 min, `all` ~70 min. Frames and renders stay in out/ and work/
 (never committed). Seen = the film frame; the render is the build.
 """
@@ -62,7 +68,7 @@ def film_frame(t, H):
     return im.resize((int(im.width * H / im.height), H))
 
 
-def accuracy(build, tag, out):
+def accuracy(build, tag, out, hrow=None):
     r = subprocess.run([sys.executable, str(ROOT / "tools/accuracy_check.py"), str(build), "--out", str(out / "accuracy")],
                        capture_output=True, text=True)
     txt = r.stdout + r.stderr
@@ -78,6 +84,8 @@ def accuracy(build, tag, out):
         m = re.match(r"runs of 30 m or more not agreeing: (\d+)", line)
         if m:
             row["runs_30m"] = m.group(1)
+    for k_, (n_, pct) in (hrow or {}).items():
+        row[f"height:{k_}"] = pct
     hist = ROOT / "out/film_check/history.csv"
     old = list(csv.DictReader(open(hist, encoding="utf-8"))) if hist.exists() else []
     keys = list(dict.fromkeys([k for o in old for k in o] + list(row)))
@@ -89,6 +97,136 @@ def accuracy(build, tag, out):
     return row
 
 
+HEIGHT_EDGE = {"hedge": "hedge", "hedge_bank": "hedge", "sod_bank": "bank", "stone_wall": "wall", "rendered_wall": "wall",
+               "brick_wall": "wall", "garden_wall_low": "wall", "bridge_parapet": "wall"}
+HEIGHT_CLASS = {"low": (0.0, 0.8), "mid": (0.8, 1.5), "high": (1.5, 99.0)}
+HEIGHT_TOL = 0.1               # metres either side of a class boundary still counted within it
+FRINGE_HALF_COVER = 0.28       # textures.hedge_edge: half cover 0.72 m up the 1.0 m strip
+NOTE_H = re.compile(r"(?:~|about |approx\.? |around |roughly )(\d(?:\.\d+)?)(?:-\d(?:\.\d+)?)? ?m\b"
+                    r"(?! (?:wide|behind|back|from|long|away|beyond|apart|in front|off))|\b(\d(?:\.\d+)?) ?m (?:high|tall)\b", re.I)
+
+
+def heights(build, out):
+    """Built height of hedges, banks and walls against the film survey's height class (see the module docstring).
+    Returns {class: (n, share within %)} and writes out/heights.csv. SEEN: the class (film rows); the build side is
+    measured on its meshes."""
+    from scipy.spatial import cKDTree
+    build = Path(build)
+    cl = np.genfromtxt(build / "centreline.csv", delimiter=",", names=True)
+    st, xy, wid, zr = cl["station_m"], np.c_[cl["x_east"], cl["y_north"]], cl["width_m"], cl["z_up"]
+    t = np.gradient(xy, axis=0)
+    t /= np.maximum(np.hypot(t[:, 0], t[:, 1]), 1e-9)[:, None]
+    left = np.c_[-t[:, 1], t[:, 0]]
+    tree = cKDTree(xy)
+    files = sorted(build.glob("scenery_s*.obj")) or [f for f in (build / "scenery.obj",) if f.exists()]
+    P, G = [], []                          # (x, y, z), group: hedge body, fringe card, bank, wall
+    for f in files:
+        cur = None
+        with open(f, "r", errors="ignore") as fh:
+            for line in fh:
+                if line.startswith("o "):
+                    m = re.match(r"([A-Za-z]+)_\d+_?(.*)$", line[2:].strip())
+                    cur = None
+                    if m:
+                        k, mat = m.group(1), m.group(2)
+                        if k == "Hedges" or (k == "Walls" and mat == "hedge"):
+                            cur = "hedge"
+                        elif mat == "hedge_edge":
+                            cur = "fringe"
+                        elif k == "Walls" and (mat in ("bank", "moor_bank", "grass_verge") or "bank" in mat):
+                            cur = "bank"
+                        elif k == "Walls" and (mat.startswith(("stone_wall", "wall_")) or mat in ("bld_wall",)):
+                            cur = "wall"
+                elif cur and line.startswith("v "):
+                    p = line.split()
+                    P.append((float(p[1]), -float(p[3]), float(p[2])))
+                    G.append(cur)
+    if not P:
+        return {}
+    P, G = np.array(P), np.array(G)
+    _, j = tree.query(P[:, :2])
+    lat = np.einsum("ij,ij->i", P[:, :2] - xy[j], left[j])
+    off = np.abs(lat) - wid[j] / 2
+    ok = (off > -0.5) & (off < 8.0) & (np.abs(np.einsum("ij,ij->i", P[:, :2] - xy[j], t[j])) < 3.0)
+    P, G, j, lat, off = P[ok], G[ok], j[ok], lat[ok], off[ok]
+    zrel = P[:, 2] - zr[j]
+    key = (st[j] // 10).astype(int) * 2 + (lat < 0)          # bin * 2 + (0 = L, 1 = R)
+    order = np.argsort(key, kind="stable")
+    key, G, off, zrel = key[order], G[order], off[order], zrel[order]
+    cuts = np.r_[0, np.flatnonzero(np.diff(key)) + 1, len(key)]
+    built = {}
+    for a, b in zip(cuts[:-1], cuts[1:]):
+        g, o, z = G[a:b], off[a:b], zrel[a:b]
+        for want, groups in (("hedge", ("hedge", "bank", "fringe")), ("bank", ("bank", "hedge", "fringe")), ("wall", ("wall",))):
+            sel = np.isin(g, groups)
+            solid = sel & (g != "fringe")
+            if solid.sum() < 6:
+                continue
+            o0 = o[solid].min()
+            # the road-side foot: the lowest points of the half nearer the road (a bulge stands nearer than the foot;
+            # the far foot may sit lower or higher on a cross slope). Faces are sunk 0.2 m into the ground.
+            foot = float(np.percentile(z[solid & (o <= np.median(o[solid]))], 5)) + 0.2
+            top = float(np.percentile(z[solid], 90))
+            fr = sel & (g == "fringe")
+            if fr.sum() >= 4:
+                top = max(top, float(np.percentile(z[fr], 95)) - FRINGE_HALF_COVER)
+            built[(int(key[a] // 2), "LR"[int(key[a] % 2)], want)] = (round(top - foot, 2), round(float(o0), 1))
+    lo_b, hi_b = float(st[0]) // 10, float(st[-1]) // 10
+    film, rank = {}, {}
+    RANK = {("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3,
+            ("video_harrison", "med"): 2, ("video_2023", "low"): 1}
+    for r in csv.DictReader(open(ROOT / "data/roadside_survey.csv", encoding="utf-8")):
+        if r["kind"] != "edge":
+            continue
+        try:
+            s0, s1 = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
+        except ValueError:
+            continue
+        q = RANK.get((r.get("film", ""), r.get("confidence", "")), 0)
+        if not q:
+            continue
+        for sd in ("L", "R") if r["side"] in ("B", "both") else (r["side"],):
+            for b_ in range(int(s0 // 10), int(np.ceil(s1 / 10))):
+                if lo_b <= b_ <= hi_b and q > rank.get((b_, sd), 0):
+                    rank[(b_, sd)] = q
+                    film[(b_, sd)] = r
+    rows, score = [], {}
+    for (b_, sd), r in sorted(film.items()):
+        grp = HEIGHT_EDGE.get(r["value"])
+        if not grp or (b_, sd, grp) not in built:
+            continue
+        h, o0 = built[(b_, sd, grp)]
+        mh = NOTE_H.search(r.get("notes") or "")
+        if mh:
+            want_h = float(mh.group(1) or mh.group(2))
+            cls, lo, hi = "note", want_h - 0.3, want_h + 0.3
+        elif r["height"] in HEIGHT_CLASS:
+            cls = r["height"]
+            lo, hi = HEIGHT_CLASS[cls][0] - HEIGHT_TOL, HEIGHT_CLASS[cls][1] + HEIGHT_TOL
+        else:
+            continue
+        v = "within" if lo <= h <= hi else "above" if h > hi else "below"
+        rows.append((b_ * 10, sd, r["value"], cls, h, o0, v, r["film"], (r.get("notes") or "")[:60]))
+        for k_ in (f"{grp}:{cls}", "all"):
+            d = score.setdefault(k_, {"within": 0, "above": 0, "below": 0, "h": []})
+            d[v] += 1
+            d["h"].append(h)
+    out.mkdir(parents=True, exist_ok=True)
+    with open(out / "heights.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["station_m", "side", "film_value", "film_class", "built_h_m", "built_offset_m", "verdict", "film", "notes"])
+        w.writerows(rows)
+    res = {}
+    print("Heights (built, road-side foot to the top as seen) against the film survey class:")
+    for k_ in sorted(score, key=lambda k: (k == "all", k)):
+        d = score[k_]
+        n = d["within"] + d["above"] + d["below"]
+        res[k_] = (n, round(100 * d["within"] / max(n, 1), 1))
+        print(f"  {k_:12s} n={n:5d}  within {res[k_][1]:5.1f} %  above {d['above']:4d}  below {d['below']:4d}"
+              f"  median {np.median(d['h']):.2f} m")
+    return res
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("build")
@@ -96,10 +234,14 @@ def main():
     ap.add_argument("--places", default="key", choices=["key", "all"])
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--back", type=float, default=30.0, help="camera this far before the place (m)")
+    ap.add_argument("--heights-only", action="store_true", help="only the height check (no accuracy run, no renders)")
     a = ap.parse_args()
     out = ROOT / "out/film_check" / a.tag
     out.mkdir(parents=True, exist_ok=True)
-    row = accuracy(a.build, a.tag, out)
+    if a.heights_only:
+        heights(a.build, out)
+        return
+    row = accuracy(a.build, a.tag, out, hrow=heights(a.build, out))
     print({k: v for k, v in row.items() if k.endswith("lap") or k == "runs_30m"})
     if a.no_render:
         return
