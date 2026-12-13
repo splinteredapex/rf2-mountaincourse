@@ -288,7 +288,28 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   film_bank_before_mapped_wall: true   # a film bank at 0-2 m is drawn in front of a mapped wall 3-8 m back (Kate's, the Gooseneck)
   edge_behind_barrier_fix: true   # the edge behind a barrier in dressing.yaml setback_fixes stands at the fix's set-back (36,721 R, 37,716 R)
   # heather and moor-grass clumps beside the Mountain road: bands [from m, to m beyond the road edge, m2 of ground per clump]
-  moor_cover: {draw: true, bands: [[2.2, 8.0, 5.0], [8.0, 20.0, 14.0], [20.0, 38.0, 40.0]]}
+  # Mountain walls in their own tone (13 Dec, evaluation-20261213 item 8; scenery._moor_walls): stone_wall objects whose
+  # median height is above above_m are drawn in wall_moor (config/materials.yaml). enabled: false = as v16w.
+  moor_walls: {enabled: true, above_m: 230}
+  moor_cover:
+    draw: true
+    bands: [[2.2, 8.0, 5.0], [8.0, 20.0, 14.0], [20.0, 38.0, 40.0]]   # v1 (v16w) clumps of veg_shrubs, when v2 is off
+    # Mountain low vegetation v2 (13 Dec; Chris: "the landscape and nearby gorse/shrubbery etc looks underwhelming";
+    # evaluation-20261213 item 4; docs/scenery.md "Mountain look v2"). The moor's own plant atlas veg_moor
+    # (pipeline/moorart.py): clumps in bands [from m, to m past the edge, m2 of ground per clump] with two levels
+    # (track.yaml performance.lod.kinds MoorCover), each taking the ground patch's colour with a darkened foot (foot);
+    # the long-grass fringe 0-2.5 m from the edge (kind MoorFringe); growth on the cut-slope faces (slope_per_m2).
+    # SEEN: the plants and where they stand (2023 onboard 42.5-54 km). ESTIMATED: densities, sizes, rows.
+    # enabled: false = v1 as in v16w (rebuild).
+    v2:
+      enabled: true
+      bands: [[2.5, 10.0, 3.0], [10.0, 25.0, 10.0], [25.0, 50.0, 40.0]]
+      foot: 0.62                 # card foot = this x the ground tint (no shadow under MoorCover)
+      gorse_below_m: 300         # gorse a little commoner below this height (the lower slopes)
+      slope_per_m2: 0.5          # plants a square metre of cut-slope face
+      shrubs_above: true         # the flavour heather/bracken and mapped-scrub gorse above moor_bank_above_m as moor plants
+      fringe: {enabled: true, rows_m: [[0.25, 0.8], [1.2, 2.2]], height_m: [0.22, 0.45], step_m: 2.0, gaps: 0.08,
+               tuft_every_m: 2.5, foot: 0.6, max_drop_m: 0.30, max_rise_m: 0.6}   # max_drop/rise: per metre out from the edge
   keep_road_clear: {margin_m: 0.3, height_m: 4.2}   # nothing may stand on the road: faces further inside the road edge than margin_m and lower than height_m are left out (build/lap/carriageway_cleared.csv)
   reach_m: 400
   # Buildings from the film rows: accuracy sectors 1 and 3 each wrote one (12 Dec merge). pipeline/film_buildings.py

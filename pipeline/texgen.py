@@ -717,4 +717,138 @@ def macro_wall(shape, size_m, rng, streak=0.06, var=0.08, hue=0.03):
     return np.stack([lum * (1 + hue * b), lum, lum * (1 - hue * b)], -1)
 
 
-MACRO = {"ground": macro_ground, "road": macro_road, "wall": macro_wall}
+def macro_moor_mosaic(shape, size_m, rng, tussock_per_m2=1.3, tussock_r=(0.16, 0.42), heather=0.12, rush=0.08,
+                      bilberry=0.05, tracks=6, peat=0.012, stones=0.004, drift=1.0, contrast=1.0):
+    """Manx moor seen from 1-300 m (Mountain look v2, 13 Dec; evaluation-20261213 item 2): the mosaic the films show
+    between the 2 m grain and the 10-160 m colour drifts (vertex colour, pipeline/vcol.py). One 256 m tile, 4096 px
+    (6 cm a texel). Layers, all smaller than ~20 m so the 256 m repeat has nothing large to give it away:
+      sward       short green-straw grass between everything, with a 2-20 m wet/dry field (greener where wet)
+      tussocks    irregular clumps 0.3-0.85 m across with streaks radiating from the heart, straw tops (last year's
+                  purple moor-grass) over a dark shaded rim, about tussock_per_m2 seeds a square metre, fewer where wet
+      rush        dark green clumps 0.4-1.5 m in the wet hollows
+      heather     dark olive patches 1-6 m with a fine twiggy texture, on the dry ground
+      bilberry    bright green patches 0.4-2 m in and beside the heather
+      sheep paths 0.25-0.4 m wide, paler and barer, wandering across the tile
+      peat, stone the odd bare peat scar 0.5-2.5 m, small grey stones
+    The palette is held near the moor's own mean hue (low saturation), so normalising to the material colour does not
+    push any layer purple or orange. SEEN (2023 onboard 42.5-53.5 km, s_43000-s_53500): straw tussocks to the verge,
+    darker heather in patches, bright green bilberry, rushes in wet ground, paths and bare peat at the bank tops.
+    ESTIMATED: every size, share and colour (relative only: the material's colour sets the mean). Returns a colour
+    multiplier (H, W, 3)."""
+    from scipy.spatial import cKDTree as _T
+    h, w = shape
+    W, H = size_m
+    f32 = np.float32
+    col = lambda *v: np.array(v, f32)
+    straw, straw2 = col(0.62, 0.585, 0.44), col(0.68, 0.645, 0.49)
+    sward, sward_wet = col(0.46, 0.48, 0.36), col(0.41, 0.47, 0.33)
+    base_dk = col(0.31, 0.32, 0.24)
+    rush_c = col(0.27, 0.32, 0.21)
+    heath, heath2 = col(0.30, 0.305, 0.235), col(0.39, 0.38, 0.29)
+    bilb = col(0.40, 0.48, 0.28)
+    path_c = col(0.56, 0.53, 0.45)
+    peat_c = col(0.25, 0.21, 0.18)
+    stone_c = col(0.60, 0.59, 0.56)
+    yy, xx = np.mgrid[0:h, 0:w].astype(f32)
+    X = (xx + 0.5) * f32(W / w)
+    Y = (yy + 0.5) * f32(H / h)
+    del xx, yy
+    # wet/dry field 2-20 m, and a slower one for how tussocky the ground is
+    wet = noise(shape, size_m, rng, f_lo=0.05, f_hi=0.5, beta=2.2).astype(f32)
+    tus_amt = noise(shape, size_m, rng, f_lo=0.06, f_hi=0.4, beta=2.0).astype(f32)
+    fine = noise(shape, size_m, rng, f_lo=2.0, f_hi=8.0, beta=1.0).astype(f32)
+    rgb = sward[None, None, :] + (sward_wet - sward)[None, None, :] * np.clip(wet * 0.5 + 0.5, 0, 1)[..., None]
+    rgb = rgb * (1 + 0.08 * fine[..., None])
+    # straw through the sward everywhere (last year's dead grass), more on the dry ground
+    st_mix = np.clip(0.38 - 0.18 * wet + 0.14 * noise(shape, size_m, rng, f_lo=0.5, f_hi=4, beta=1.5).astype(f32), 0, 0.75)
+    rgb = rgb + (straw - rgb) * st_mix[..., None]
+    del st_mix
+    # tussocks: nearest seed per texel (wrapped), its offset gives angle and distance for an irregular, streaky clump
+    n = int(W * H * tussock_per_m2)
+    pts = rng.random((n, 2)) * [W, H]
+    tiled = np.concatenate([pts + [dx * W, dy * H] for dx in (-1, 0, 1) for dy in (-1, 0, 1)])
+    d, i = _T(tiled).query(np.c_[X.ravel(), Y.ravel()], workers=-1)
+    idx = (i % n).reshape(shape)
+    dx = (X.ravel() - tiled[i, 0]).reshape(shape).astype(f32)
+    dy = (Y.ravel() - tiled[i, 1]).reshape(shape).astype(f32)
+    del d, i, tiled
+    th = np.arctan2(dy, dx)
+    dist = np.sqrt(dx * dx + dy * dy)
+    del dx, dy
+    r_cell = rng.uniform(*tussock_r, n).astype(f32)
+    ph = rng.uniform(0, 2 * np.pi, (n, 3)).astype(f32)
+    kk = rng.integers(7, 13, n).astype(f32)
+    tone = rng.uniform(0.0, 1.0, n).astype(f32)
+    p_ = ph[idx]
+    r = r_cell[idx] * (1 + 0.22 * np.sin(3 * th + p_[..., 0]) + 0.12 * np.sin(5 * th + p_[..., 1]))
+    t = dist / r
+    keep = (tus_amt * 0.6 + 0.55 - 0.25 * wet) > rng.uniform(0, 1, n).astype(f32)[idx]
+    inside = np.clip((1.0 - t) / 0.15, 0, 1) * keep                       # soft edge
+    blades = np.sin(kk[idx] * th + p_[..., 2] + 3.0 * t) * 0.5 + 0.5    # streaks radiating, a little swirled
+    top = straw[None, None, :] + (straw2 - straw)[None, None, :] * tone[idx][..., None]
+    top = top + (sward - top) * (0.25 * (1 - tone[idx]))[..., None]   # some tussocks greener
+    tcol = top * (0.86 + 0.20 * blades[..., None])
+    tcol = tcol + (base_dk - tcol) * np.clip((t - 0.55) / 0.45, 0, 1)[..., None] ** 1.5   # shaded rim
+    tcol = tcol * (0.92 + 0.08 * np.clip(t * 2, 0, 1))[..., None]                      # the heart a little shaded too
+    ring = np.clip(1 - np.abs(t - 1.08) / 0.18, 0, 1) * keep                       # shadow on the sward at the foot
+    rgb = rgb * (1 - 0.18 * ring)[..., None]
+    rgb = rgb + (tcol - rgb) * inside[..., None]
+    del th, dist, t, r, p_, blades, top, tcol, ring, inside, keep, idx
+    # rush clumps in the wet hollows
+    rn = noise(shape, size_m, rng, f_lo=0.6, f_hi=3.0, beta=1.6).astype(f32)
+    rmask = np.clip((rn + 1.2 * wet - (2.4 - rush * 6)) * 2.5, 0, 1)
+    streak = noise(shape, size_m, rng, f_lo=5, f_hi=8, beta=0.5).astype(f32)
+    rgb = rgb + (rush_c * (1 + 0.15 * streak[..., None]) - rgb) * rmask[..., None]
+    del rn, rmask
+    # heather patches on the dry ground
+    hn = noise(shape, size_m, rng, f_lo=0.15, f_hi=1.0, beta=2.0).astype(f32)
+    thr = 1.6 - heather * 4.5
+    edge_n = noise(shape, size_m, rng, f_lo=1.5, f_hi=6, beta=1.2).astype(f32)
+    hmask = np.clip((hn - 0.6 * wet + 0.25 * edge_n - thr) * 3.0, 0, 1)
+    tw = noise(shape, size_m, rng, f_lo=3, f_hi=8, beta=0.8).astype(f32)
+    hcol = heath[None, None, :] + (heath2 - heath)[None, None, :] * np.clip(tw * 0.6 + 0.4, 0, 1)[..., None]
+    hcol = hcol + (straw - hcol) * np.clip(fine * 0.25 + 0.05, 0, 0.3)[..., None]    # straw through the heather
+    rgb = rgb + (hcol - rgb) * hmask[..., None]
+    del hcol, edge_n
+    # bilberry, beside and in the heather
+    bn = noise(shape, size_m, rng, f_lo=0.5, f_hi=2.5, beta=1.6).astype(f32)
+    bmask = np.clip((bn + 0.8 * hn - (2.6 - bilberry * 8)) * 3.0, 0, 1)
+    rgb = rgb + (bilb * (1 + 0.12 * tw[..., None]) - rgb) * bmask[..., None]
+    del bn, hn, tw, bmask, hmask
+    # sheep paths: wandering lines across the tile (wrapped), paler and barer
+    pp = []
+    for _ in range(tracks):
+        p = rng.uniform(0, 1, 2) * [W, H]
+        a = rng.uniform(0, 2 * np.pi)
+        for _ in range(int(rng.uniform(60, 200) / 0.2)):
+            a += rng.normal(0, 0.06)
+            p = p + 0.2 * np.array([np.cos(a), np.sin(a)])
+            pp.append(p % [W, H])
+    if pp:
+        P_ = np.asarray(pp)
+        P_ = np.concatenate([P_ + [dx_ * W, dy_ * H] for dx_ in (-1, 0, 1) for dy_ in (-1, 0, 1)])
+        d = _T(P_).query(np.c_[X.ravel(), Y.ravel()], distance_upper_bound=0.5, workers=-1)[0].reshape(shape).astype(f32)
+        pw = 0.15 + 0.05 * noise(shape, size_m, rng, f_lo=0.1, f_hi=1, beta=2).astype(f32)
+        pm = np.clip((pw - d) / 0.06, 0, 1) * np.clip(0.45 + 0.3 * fine, 0, 0.7)
+        rgb = rgb + (path_c - rgb) * pm[..., None]
+        del d, pm, pw
+    del X, Y
+    # bare peat scars and stones
+    pn = noise(shape, size_m, rng, f_lo=0.3, f_hi=2.0, beta=1.8).astype(f32)
+    pmask = np.clip((pn - (3.6 - peat * 60)) * 4.0, 0, 1)
+    rgb = rgb + (peat_c - rgb) * pmask[..., None]
+    sn = noise(shape, size_m, rng, f_lo=3, f_hi=8, beta=0.5).astype(f32)
+    smask = np.clip((sn - (3.6 - stones * 100)) * 4.0, 0, 1) * np.clip(pmask * 2 + 0.2, 0, 1)
+    rgb = rgb + (stone_c - rgb) * smask[..., None]
+    # drift at 7-40 m (tone and straw-against-green), so the hillside beyond the mosaic's reach is not one flat sheet
+    # once the mips have averaged the small layers away; still nothing near the 256 m repeat
+    dl = noise(shape, size_m, rng, f_lo=0.025, f_hi=0.15, beta=2.0).astype(f32)
+    dh = noise(shape, size_m, rng, f_lo=0.025, f_hi=0.15, beta=2.0).astype(f32)
+    rgb = rgb * (1 + drift * 0.10 * dl)[..., None] * (1 + drift * 0.06 * dh[..., None] * np.array([1.0, 0.2, -1.2], f32))
+    if contrast != 1.0:
+        m = rgb.reshape(-1, 3).mean(0)
+        rgb = m + (rgb - m) * contrast
+    return np.clip(rgb, 0.02, None).astype(np.float64)
+
+
+MACRO = {"ground": macro_ground, "road": macro_road, "wall": macro_wall, "moor_mosaic": macro_moor_mosaic}

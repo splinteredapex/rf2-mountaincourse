@@ -125,7 +125,10 @@ and may not read vertex colour (unconfirmed): check the house feet in the game. 
 | `1` | LOD1, `lod1_sNN.obj`, object `<Kind>_<chunk>_<mat>_LOD1` | `switch_m` to `draw_m` | thrown away |
 | `"both"` | the same faces in both levels (only `.face()`; other reads see LOD0) | car to `draw_m` | LOD0 only |
 
-- Only kinds in `performance.lod.kinds` (Walls 250 m, Hedges 200 m) get levels; Trees, Buildings, BldBack use 2a-2.
+- Only kinds in `performance.lod.kinds` (Walls 250 m, Hedges 200 m, MoorCover 60 m from 13 Dec) get levels; Trees,
+  Buildings, BldBack use 2a-2. MoorCover (Mountain look v2, `scenery._moor_cover_v2`) marks every LOD0 face near detail
+  (`mesh.mark_near`), so `_lod_fill` copies none of it into LOD1: LOD1 is one single-sided card a plant, facing the
+  oncoming rider.
 - LOD1 is keyed like its LOD0 partner (same chunk, same `#k` split), so both are measured from one point. Emit a
   segment's LOD0 faces before its LOD1 faces, so they land in the same split.
 - Collision hulls (`collision.py`), crowds, film checks and every tool that reads `scenery_*.obj` see LOD0 only.
