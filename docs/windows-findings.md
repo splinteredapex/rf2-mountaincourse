@@ -1083,6 +1083,34 @@ To check in the game (Chris):
    crossing a box.
 6. AI starting from the grid: all cars pull away as in v16r (grid and start are unchanged).
 
+## 0.19.2 full lap (13 Dec evening, Chris driving; captures `out/capture/drive_20261213_2007_*`, 990 stills, 88 sheets in `out/sheets`)
+
+**Load crashes first (0.18.0, 19:45; 0.19.1, 20:01).** Both `onFatalError 11`: a null write at `rFactor2 Mod Mode.exe+0x7003cb`
+on the render thread (`ModDev/UserData/rFMini.dmp`, read with a stdlib parser). First crash right after the game first
+compiled `ps30_IBLStandardBlend` (road_mouth, road_side); 0.19.1 put those two on legacy and crashed at the same address right
+after setting up `ps30_IBLStandard`. **0.19.2 (`pbr.scenery.enabled: false`) loads and drives.** So the scenery IBL
+materials (v16r on, never loaded before tonight) crash the game; the road IBL (since v16a) is fine. Root cause not found yet:
+compare our L2IBLSTANDARD JSON with stock (Loch Drummond) before switching it back on.
+
+**Load time: scene 113.0 s** (init 5.4 s, session 10.7 s, total 129.2 s; AIW related-WP 1.0 s). First load after install,
+so cold (collision cache built). Pass mark about 20 s warm; the warm figure is not measured yet. v16q was 96 s cold.
+
+**Chris's notes (13 Dec, after one full lap):**
+1. Road bumpy in parts after Ginger Hall.
+2. Road sign posts need a standard height; they look low.
+3. Metal angular frames that seem to hold up advertising boards stand at the trackside: remove them.
+4. Floating crowd at Kirk Michael.
+5. The crowd looks 2D and has red eyes.
+6. Camper vans, tents, motorbikes and portaloos need better models and textures.
+7. Tyre barriers need ageing: scuffs, wear and rubber marks, above all at the bottom; the same for lamppost wraps and
+   sponsor hoardings. They look too perfect (HDR off makes the colours vivid).
+8. Flags are still rigid.
+9. Shrubbery pops into view on the Mountain.
+10. Governors Bridge looks completely broken: review and reprofile the whole junction (the sheet `87_Governor_s_Bridge.jpg`
+    agrees: our layout, barriers and surroundings differ from both films). Reason enough to change the road there.
+
+Frame rate: not logged; asked of Chris.
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.
