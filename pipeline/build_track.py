@@ -675,7 +675,13 @@ def wear_zone(s_map, step, scn, track, root: Path):
     m_ = max(1, int(round(float(c.get("min_run_m", 0)) / step)))
     z = binary_closing(z, np.ones(2 * n_ + 1)) | z
     z = binary_opening(z, np.ones(m_))
-    return binary_dilation(z, np.ones(2 * n_ + 1))
+    z = binary_dilation(z, np.ones(2 * n_ + 1))
+    # plain gaps under close_gap_m between two patched runs are patched too (review-v16u 2.1: 14-96 m gaps at 1.5,
+    # 1.8, 4.2 and 6.7 km): each change of overlay splits the road into one more piece per material (objects)
+    g_ = int(round(float(c.get("close_gap_m", 0)) / step))
+    if g_ > 1:
+        z = binary_closing(z, np.ones(g_ + 1)) | z
+    return z
 
 
 def shaded_road(pe, pn, le, ln, half, step, canopy: Path, c: dict):
