@@ -5,8 +5,9 @@ Read this first, then `docs/handoff.md`.
 ## Goal
 
 The most realistic model of the TT Mountain Course ever made, for The Sim Centre (Union Mills).
-The Sim Centre runs triple-screen rFactor 2 rigs, so frame rate and load time are pass/fail, as
-important as looks. Chris (SplinteredApex) owns the project and drives every build.
+The Sim Centre runs triple-screen rFactor 2 rigs, so frame rate is pass/fail, as important as looks. Load time is
+not critical (Chris, 13 Dec 2026: the owner loads the track on the rig before customers arrive; even 5 minutes is
+acceptable): measure it, but never trade looks or frame rate for it. Chris (SplinteredApex) owns the project and drives every build.
 
 ## Two sessions, one branch
 
@@ -53,7 +54,7 @@ stay as they are.
 - Tune only in `config/` and `data/`. Never edit generated files (`.scn`, `.gdb`, `.aiw`, `.cam`,
   OBJ, textures) by hand; if a generated file is wrong, fix the generator.
 - Budgets per 180-degree view (`docs/performance.md`): 1.5 M triangles, 1,200 objects, 1 GB of
-  textures (Chris, 11 Dec: the rigs run RTX 3080s). Load time: the track must load promptly on the test PC, which is faster than the rigs.
+  textures (Chris, 11 Dec: the rigs run RTX 3080s). Load time: not critical (see Goal); keep it measured, and fix only cheap wins.
 - Our own textures and models, or CC0 sources credited. No copied game or map art.
   **Exception (Chris, 13 Dec 2026, who has permission): real branding along the course may be reproduced**: pub
   names and signs (e.g. Creg-ny-Baa, The Quarterbridge), brewery names on pubs, shop and venue signs, and the
@@ -82,7 +83,7 @@ performance, immersion and closeness to reality**. Brief it with the build numbe
 (`build/lap/CHANGES.md`, the findings), and the previous review. It writes its findings to
 `docs/reviews/review-vX.Y.Z.md`: evidence-based, seen vs estimated marked, sources credited. The file must
 end with **the delta between this build and the north star** (the most realistic rFactor 2 model of the
-TT Mountain Course possible, at pass/fail frame rate and load time): what is still missing or wrong, by
+TT Mountain Course possible, at pass/fail frame rate): what is still missing or wrong, by
 area, ranked by how far it holds the course back, and a prioritised plan to close it. Read-only apart
 from that file. Relay its top findings to Chris and commit the review. The first review (v14, before this
 rule) is `docs/reviews/review-v14.md`.

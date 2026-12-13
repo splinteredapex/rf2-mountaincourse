@@ -25,7 +25,7 @@ Estimated split of 10 GB at 7680 x 1440: render targets, HDR and shadow maps abo
 32 cars with liveries 2-3 GB, driver and UI about 1 GB, so the track could take more; 1 GB is set by load time, not
 memory: every texture is read and uploaded at load, so keep the load prompt. Spend it where the
 eye is: the road (albedo, all tarmacs on PBR), verges, walls and buildings by the road. Check the load time after each
-big texture increase. **Load time (Chris, 13 Dec 2026): no hard number.** The track must load promptly; measure warm and cold every run (`windows/load_time.py`, the "scene" column; 11-12 s in v12, 113 s cold in 0.19.2) and treat a rise as a regression to explain. (The earlier 20 s pass mark, 11 Dec, is withdrawn.) v16g: textures 404 MB of the 1 GB budget (macro maps 2048; review-v16g: 164 MB of that shows no visible gain, so
+big texture increase. **Load time (Chris, 13 Dec 2026): not critical.** The owner loads the track on the rig before customers arrive, so even 5 minutes is acceptable. Never trade looks or frame rate for load time; take only cheap wins (e.g. the AIW stall). Measure warm and cold every run (`windows/load_time.py`, the "scene" column; 11-12 s in v12, 113 s cold in 0.19.2) and treat a rise as a regression to explain. (The earlier 20 s pass mark, 11 Dec, is withdrawn.) v16g: textures 404 MB of the 1 GB budget (macro maps 2048; review-v16g: 164 MB of that shows no visible gain, so
 1024 again if the load time is tight).
 
 The triangle and object figures are guide values, not measurements; the pass mark is the TT rig's 120 fps above. The
