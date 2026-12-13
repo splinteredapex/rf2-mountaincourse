@@ -1612,7 +1612,9 @@ class Scenery:
           add    a house the map lacks, station_from_m to station_to_m, setback_m from the edge, 8 m deep (stage "add",
                  before film_buildings.apply, which then styles it from the film rows and adds no second one);
           clear  no house added from a film row on that side and stretch (film_buildings, Scenery._film_buildings).
-        storeys and wall, when given, override the film rows' look. Stations are lap stations (a section build's
+        storeys, wall, roof, roof_shape and sign (the name board's look), when given, override the film rows' look; a
+        `keep` row may name a house the films added (its id, e.g. film:video_2023:23570:R) to give it its look.
+        Stations are lap stations (a section build's
         stations are the map's, about 3 m on at Kirk Michael: matching is by id, adds and clears are +- a few metres).
         SEEN: what stands at the pavement (film, time per row); ESTIMATED: the exact distance and an added footprint.
         Returns how many buildings changed. Each is listed in self.hand_fronts and noted in buildings.csv."""
@@ -1644,6 +1646,9 @@ class Scenery:
                 ov["storeys"] = float(r["storeys"])
             if (r.get("wall") or "").strip():
                 ov.update(wall=r["wall"].strip(), film_walls=[r["wall"].strip()])
+            for k_, col_ in (("roof", "roof"), ("roof_shape", "roof_shape"), ("sign_look", "sign")):
+                if (r.get(col_) or "").strip():            # review-v16u 3: a roof or a name board the films show
+                    ov[k_] = r[col_].strip()
             if ov:
                 self.film_style[i] = {**(self.film_style.get(i) or {}), **ov}
 
