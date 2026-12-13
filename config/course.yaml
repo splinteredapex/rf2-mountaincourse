@@ -180,7 +180,7 @@ drives:                        # fusing logged runs into a road profile (pipelin
   max_lateral_m: 15            # ignore samples further than this from the course centreline
   max_h_acc_m: 20              # ignore fixes with worse reported horizontal accuracy
   min_speed_mps: 2.0           # ignore samples taken while stopped
-  max_gap_s: 5                 # a longer gap in the log starts a new pass
+  max_gap_s: 30                # a longer gap in the log starts a new pass (30: the shared rides log every 2-3 s, docs/data-sources.md; the 8 Dec profile was made with 30)
   max_station_jump_m: 150
   min_pass_m: 200
   max_fill_m: 40               # bridge gaps between samples up to this long
@@ -191,6 +191,27 @@ drives:                        # fusing logged runs into a road profile (pipelin
   outlier_floor_m: 1.0
   final_smooth_m: 6            # smoothing of the fused profile
   rtk_weight: 25               # an RTK pass counts this many times a phone pass
+  # Pinned datum (open-data level the profile is shifted onto). 61.6 m is what the 8 Dec profile used (v16w and
+  # before); refits since then come out 0.63 m higher (cause not traced). Pinned so a refit does not lift
+  # or drop the whole lap. null = take it from the data (fuse_drives.py prints it).
+  datum_shift_m: 61.6
+  # 13 Dec (Chris approved, docs/car-run-20261213.md): the shared bike rides' barometers lag, which put every
+  # crest and dip about 30 m late (all four rides go clockwise). Each ride's heights are moved back to where the
+  # rider was lag seconds earlier. Lags MEASURED: each ride fitted in 0.5 s steps against the car accelerometer grade, 0-12.2 km.
+  lag_correct: true
+  ride_lag_s:
+    default: 0.0
+    gpx_09_13_26: 1.5
+    gpx_Isle_of_Man_Gravel_Unpaved_Cycling: 5.5
+    gpx_Isle_of_Man_Road_Cycling: 8.0
+    gpx_Isle_of_Man_TT_Course_le_30_09_2026: 4.5
+  # 13 Dec (Chris approved): Chris's car runs (data/car_profile_*.csv, tools/car_run_profile.py: stations and
+  # pressure heights only) join the fuse. Reverse passes cancel what is left of the lag. Car-only knobs:
+  include_car_runs: true
+  car_runs:
+    files: data/car_profile_*.csv
+    baro_speed_k: 0.012        # cabin reads high when fast: k x v^2 m (fitted on the 13 Dec runs; phone runs keep 0.018)
+    lag_s: 0.5                 # the car's barometer lag (race and reverse passes agree best at 0.5 s)
 
 far_terrain:
   grid_m: 30

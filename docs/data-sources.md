@@ -90,7 +90,7 @@ median 0.6 m after alignment; leaving any one ride out moves the shape by 0.15 t
 The biggest open-data errors fixed: Glen Helen (open data up to 25 m too high, treetops in the glen)
 and a fake 12 m hump on Sulby Straight. Limit: all four rides go clockwise, so barometer lag is not
 cancelled; one anticlockwise ride would fix that. Fusing GPX rides needs `drives.max_gap_s: 30`
-(cyclists' devices pause and record every 2 to 3 s).
+(cyclists' devices pause and record every 2 to 3 s). **13 Dec:** the lag is now removed per ride (1.5-8 s, measured against Chris's car runs; `drives.ride_lag_s`), and the car runs join the fuse (`docs/car-run-20261213.md`).
 
 ## The gaps, and how each is filled
 

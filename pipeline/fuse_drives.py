@@ -18,7 +18,12 @@ Runs may be partial, may overlap, and may be driven in either direction. Each ru
 4. The result is shifted onto the open elevation model's datum, so it drops into the track build.
 
 Driving a stretch in both directions matters: the barometer lags slightly, which shifts a crest
-along the direction of travel. Opposite directions cancel that.
+along the direction of travel. Opposite directions cancel that. Where a source's lag is known it is
+removed first (drives.lag_correct, drives.ride_lag_s per run folder; the shared bike rides lag 1.5-8 s,
+docs/car-run-20261213.md).
+
+Car runs (drives.include_car_runs): data/car_profile_*.csv from tools/car_run_profile.py, stations and raw
+pressure heights only; the car's own speed coefficient and lag are in drives.car_runs.
 """
 from __future__ import annotations
 import csv, sys, warnings
@@ -38,7 +43,19 @@ TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
 DRIVE_DEFAULTS = dict(station_step_m=2.0, max_lateral_m=15, max_h_acc_m=20, min_speed_mps=2.0, max_gap_s=5,
                       max_station_jump_m=150, min_pass_m=200, max_fill_m=40, baro_rate_hz=10,
                       gps_level_window_s=180, drift_wavelength_m=600, iterations=6, outlier_floor_m=1.0,
-                      final_smooth_m=6, rtk_weight=25, baro_speed_k=0.018)
+                      final_smooth_m=6, rtk_weight=25, baro_speed_k=0.018,
+                      lag_correct=False, ride_lag_s={}, include_car_runs=False, car_runs={}, datum_shift_m=None)
+
+# Car-run profiles (tools/car_run_profile.py): station, raw pressure height and speed per pass, no positions.
+CAR_DEFAULTS = dict(files="data/car_profile_*.csv", baro_speed_k=0.012, lag_s=0.5)
+
+
+def ride_lag(cfg: dict, name: str) -> float:
+    """Seconds a run's heights lag its positions (a bike computer's barometer smooths over several seconds)."""
+    if not cfg.get("lag_correct"):
+        return 0.0
+    lags = cfg.get("ride_lag_s") or {}
+    return float(lags.get(name, lags.get("default", 0.0)))
 
 
 # ----------------------------------------------------------------------------- helpers
@@ -132,12 +149,14 @@ def passes_from_run(run_dir: Path, cl: Centreline, grid: np.ndarray, cfg: dict):
         if b - a < 5 or abs(s[b - 1] - s[a]) < cfg["min_pass_m"]:
             continue
         ts, ss = t[a:b], s[a:b]
+        # A height read at time t was measured lag seconds earlier: put it where the rider was then.
+        lag_ns = 0.0 if rtk else ride_lag(cfg, run_dir.name) * 1e9
         if baro is not None:
             m = (baro[0] >= ts[0]) & (baro[0] <= ts[-1])
-            samp_s, samp_h = np.interp(baro[0][m], ts, ss), baro[1][m]
+            samp_s, samp_h = np.interp(baro[0][m] - lag_ns, ts, ss), baro[1][m]
         else:
             col = "h_ellipsoid_m" if rtk or "h_baro_fused_m" not in fx else "h_baro_fused_m"
-            samp_s, samp_h = ss, fx[col].to_numpy()[a:b]
+            samp_s, samp_h = np.interp(ts - lag_ns, ts, ss), fx[col].to_numpy()[a:b]
         good = ~np.isnan(samp_h)
         idx = np.round((samp_s[good] - grid[0]) / step).astype(int)
         inside = (idx >= 0) & (idx < len(grid))
@@ -157,6 +176,45 @@ def passes_from_run(run_dir: Path, cl: Centreline, grid: np.ndarray, cfg: dict):
         direction = "fwd" if ss[-1] > ss[0] else "rev"
         kind = "rtk" if rtk else ("baro" if baro is not None else "gps")
         yield f"{run_dir.name}#{k + 1} {direction} {kind}", (cfg["rtk_weight"] if rtk else 1.0), h
+
+
+def to_grid(samp_s, samp_h, grid, cfg):
+    """Average samples onto the station grid and bridge gaps up to max_fill_m. NaN where there is no data."""
+    step = grid[1] - grid[0]
+    good = ~np.isnan(samp_h)
+    idx = np.round((samp_s[good] - grid[0]) / step).astype(int)
+    inside = (idx >= 0) & (idx < len(grid))
+    total = np.bincount(idx[inside], weights=samp_h[good][inside], minlength=len(grid))
+    count = np.bincount(idx[inside], minlength=len(grid))
+    have = np.where(count > 0)[0]
+    if len(have) < 5:
+        return None
+    h = np.where(count > 0, total / np.maximum(count, 1), np.nan)
+    every = np.arange(len(grid))
+    filled = np.interp(every, have, h[have])
+    j = np.searchsorted(have, every).clip(1, len(have) - 1)
+    gap = (have[j] - have[j - 1]) * step
+    span = (every >= have[0]) & (every <= have[-1])
+    return np.where(span & ((count > 0) | (gap <= cfg["max_fill_m"])), filled, np.nan)
+
+
+def car_passes(work: Path, grid: np.ndarray, cfg: dict):
+    """Passes from de-identified car-run profiles (data/car_profile_*.csv). The car's barometer reads high when
+    fast (cabin airflow, baro_speed_k x v^2) and lags (lag_s): both are removed here, per source."""
+    cc = {**CAR_DEFAULTS, **(cfg.get("car_runs") or {})}
+    for f in sorted(work.glob(cc["files"])):
+        df = pd.read_csv(f)
+        for name, p in df.groupby("pass", sort=False):
+            p = p.sort_values("station_m")
+            sgn = 1.0 if p["direction"].iloc[0] == "race" else -1.0
+            v = p["speed_mps"].to_numpy()
+            s = p["station_m"].to_numpy() - sgn * cc["lag_s"] * v        # where the car was when the reading was taken
+            h = p["h_baro_m"].to_numpy() - cc["baro_speed_k"] * v ** 2
+            if s.max() - s.min() < cfg["min_pass_m"]:
+                continue
+            g = to_grid(s, h, grid, cfg)
+            if g is not None:
+                yield f"{f.stem}:{name} {'fwd' if sgn > 0 else 'rev'} car-baro", 1.0, g
 
 
 def fuse(P: np.ndarray, w: np.ndarray, step: float, cfg: dict):
@@ -205,6 +263,14 @@ def main(argv=None):
             labels.append(label); weights.append(weight); rows.append(h)
     if not rows:
         sys.exit("No usable passes: nothing matched the course within the sideways limit.")
+    n_rides = len(rows)
+    if cfg.get("include_car_runs"):
+        ride_mean = np.nanmean(np.vstack(rows), axis=0)
+        for label, weight, h in car_passes(work, grid, cfg):
+            # A pressure height has no level of its own: start it on the rides' level (the fuse then aligns it
+            # at long wavelengths like any pass), so it does not lift or drop the stretch it covers.
+            h = h - np.nanmedian(h - ride_mean)
+            labels.append(label); weights.append(weight); rows.append(h)
     P = np.vstack(rows)
     H, n, spread, A = fuse(P, np.array(weights), step, cfg)
 
@@ -216,6 +282,9 @@ def main(argv=None):
     dem_prof = gaussian_filter1d(dem.at(cl.e[cl_at], cl.n[cl_at]), cfg_all["elevation"]["profile_smooth_m"] / step, mode="nearest")
     cov = ~np.isnan(H)
     datum = float(np.nanmedian(H[cov] - dem_prof[cov]))
+    print(f"datum from the data: {datum:+.3f} m")
+    if cfg.get("datum_shift_m") is not None:          # pinned, so a refit does not lift or drop the whole lap
+        datum = float(cfg["datum_shift_m"])
     H = H - datum
     A = A - datum
     Hs = np.where(cov, nan_lowpass(H, cfg["final_smooth_m"] / step), np.nan)
