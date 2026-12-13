@@ -416,6 +416,24 @@ def main(section="lap", config=None):
             copse &= ~wood_fine[wi, wj]
         stats["far_copse_cells"] = int(copse.sum())
         stats["far_copse_ha"] = round(float(copse.sum() * cell_h * cell_h / 1e4), 1)
+        # 0.19.0 (review-v0.18.0 finding 5, the tall flat green slab at Quarterbridge, 1,905: FarHedges_134, 57-77 m
+        # from the centre line, up to 16 m tall): copse and tree-tall hedge cells still stood from canopy_shells_from_m
+        # (where the single trees stop, less 15 m) out, so for 15-20 m a solid shell stood among the single trees that
+        # draw the same canopy, its flat side to the road. Now no tree-tall FarHedges cell (copse or hedge) nearer the
+        # centre line than where the single trees really stop (build_info trees_kept_within_m, else
+        # scenery.woods_reach_m) plus far_tall_shells_margin_m. Low hedges stay. false = as 0.18.0.
+        if c.get("far_tall_shells_beyond_trees", True):
+            kept = float(info.get("trees_kept_within_m") or sco.get("woods_reach_m", 120.0))
+            near_tall = (p80 >= float(sco.get("canopy_tree_min_m", 5.0))) \
+                & (dh < kept + float(c.get("far_tall_shells_margin_m", 5.0)))
+            stats["far_tall_shells_from_m"] = round(kept + float(c.get("far_tall_shells_margin_m", 5.0)), 1)
+            stats["far_tall_cells_left_to_trees"] = int(((hedge | copse) & near_tall).sum())
+            hedge &= ~near_tall
+            copse &= ~near_tall
+            stats["far_hedge_cells"] = int(hedge.sum())
+            stats["far_hedge_km"] = round(float(hedge.sum() * cell_h / 1000), 1)
+            stats["far_copse_cells"] = int(copse.sum())
+            stats["far_copse_ha"] = round(float(copse.sum() * cell_h * cell_h / 1e4), 1)
         top_h = np.where(copse, np.clip(p80, 5.0, float(c.get("copse_max_m", 20.0))) * 0.92,
                          np.clip(p80, c["hedge_min_m"], float(c.get("far_treeline_max_m", c["hedge_max_m"] + 2.0))))
         stats["far_hedge_objects"] = shell(out, "FarHedges", "far_treeline" if soft else "far_canopy", x0h, y0h, cell_h, hedge | copse,

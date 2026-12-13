@@ -389,16 +389,29 @@ def main():
     ap.add_argument("--view-params", default="0.597,0.341,0.690,48,0.007",
                     help="--triple: rF2 ViewParams: screen width, height (m), eye to screen (m), side angle (degrees), bezel (m); "
                          "default the test PC's (windows-findings run 11: 27.6 x 46.8 degrees a screen, sides turned 48)")
+    ap.add_argument("--hide", default="", help="--draw game: leave out objects whose name starts with any of these "
+                    "comma-separated prefixes (e.g. FarHedges,TreesNear): to find which kind draws something")
+    ap.add_argument("--horizon", default=None, help="--draw game: read the far objects from this scenery_horizon.obj "
+                    "instead of the build's (a horizon.py change tried without copying the build)")
+    ap.add_argument("--only", default="", help="--draw game: draw only objects whose name starts with one of these prefixes")
     ap.add_argument("--mist", action="store_true", help="--draw game: draw the mist shells too (EEVEE draws them as dark "
                     "smudges, not the game's haze; off by default)")
     a = ap.parse_args()
     build = Path(a.build)
     p, q = camera(build, a.station, a.ahead, a.side)
-    tmp = Path(os.environ.get("TEMP", "/tmp")) / f"render_offline_{build.name}_{int(a.station)}"
+    tmp = Path(os.environ.get("TEMP", "/tmp")) / f"render_offline_{build.name}_{int(a.station)}_{Path(a.out).stem}"
     tmp.mkdir(parents=True, exist_ok=True)
     game = game_choice(build, p, a.detail, a.shadows, a.mist) if a.draw == "game" else None
     if a.draw == "game" and game is None:
         print("no .scn in the build: --draw reach", flush=True)
+    if game and a.horizon:
+        game = (game[0], game[1], game[2], [Path(a.horizon) if f.name == "scenery_horizon.obj" else f for f in game[3]], game[4])
+    if game and (a.hide or a.only):
+        hide = tuple(x for x in a.hide.split(",") if x)
+        only = tuple(x for x in a.only.split(",") if x)
+        keep = {n for n in game[0] if not (hide and n.startswith(hide)) and (not only or n.startswith(only))}
+        print(f"--hide/--only: {len(game[0]) - len(keep)} objects left out", flush=True)
+        game = (keep, game[1] & keep, game[2], game[3], game[4])
     if game:
         print(f"--draw game: {len(game[0])} objects drawn, {len(game[1])} cast, {len(game[2])} shadow hulls; furthest by kind: "
               + ", ".join(f"{k} {n} to {f:.0f} m" for k, (n, f) in sorted(game[4].items())), flush=True)

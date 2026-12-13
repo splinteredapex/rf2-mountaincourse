@@ -903,6 +903,44 @@ def wire_fence(tex, put, post_m=2.5, height_m=1.1):
             "alpha_ref": ALPHA_REF, "specular": [0.1] * 3, "specular_power": 10}
 
 
+def heras_fence(put, panel_m=3.5):
+    """Temporary mesh fence panels (Heras type) as one see-through cut-out strip (0.19.0; review-v0.18.0 finding 8: the
+    opaque fence_mesh read as a solid grey sheet at Creg-ny-Baa, where the 2023 film sees through the panels). u: one
+    panel per panel_m (the board UVs of Scenery._wall: metres along the run), v: 0 at the ground, 1 at the top. A
+    galvanised tube frame (top, bottom about 0.1 m up on its feet, and both ends) round welded mesh, vertical wires about
+    75 mm apart, horizontal about 225 mm. ESTIMATED: every size (no panel measured); the alpha coverage is kept down
+    the mip chain (put coverage=True), so the mesh still reads as a faint grey screen at distance."""
+    W, H = 512, 256
+    rng = np.random.default_rng(37)
+    a = np.zeros((H, W))
+    rgb = np.full((H, W, 3), 0.60) * np.array([0.98, 1.0, 1.02])
+    px_m = W / panel_m
+    row = lambda v: int(round((1 - v) * (H - 1)))         # noqa: E731  v (0 ground .. 1 top) -> row
+    # mesh between the frame tubes
+    top_r, bot_r = row(0.985), row(0.07)
+    for x in np.arange(0, W, 0.075 * px_m):
+        a[top_r:bot_r, int(x):int(x) + 2] = 1
+    for v in np.arange(0.07, 0.985, 0.225 / 1.8):
+        r = row(v)
+        a[r:r + 2, :] = 1
+    # frame: 40 mm tube, drawn a little heavier (6 px) so it holds from a distance
+    t = max(3, int(round(0.04 * px_m)))
+    a[max(0, top_r - t // 2):top_r + t // 2 + 1, :] = 1
+    a[bot_r - t // 2:bot_r + t // 2 + 1, :] = 1
+    a[top_r:bot_r, :t] = 1
+    a[top_r:bot_r, W - t:] = 1
+    shade = 0.92 + 0.08 * rng.standard_normal((H, W)).clip(-2, 2) / 2
+    rgb = rgb * shade[..., None]
+    rgb[:, :t] *= 0.85                                      # the tube ends darker (couplers, weathering)
+    rgb[:, W - t:] *= 0.85
+    put("fence_heras.dds", np.dstack([np.clip(rgb, 0, 1), a]))
+    put("s_fence_heras.dds", np.full((32, 32, 3), 0.25))
+    return {"shader": SHADERS["bump"], "kind": "cutout", "detail": "temporary mesh fence panels", "source": "procedural",
+            "slots": {"sBase": "fence_heras.dds", "sSpec": "s_fence_heras.dds", "sBump": "flat_nm.dds"},
+            "uv": {k: [1 / panel_m, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+            "alpha_ref": ALPHA_REF, "specular": [0.25] * 3, "specular_power": 20}
+
+
 def road_age_tones(cfg):
     """Mean colour (0-1) of each repair material: a share of the road colour it lies on (settings.road_age_tone,
     config/materials.yaml). None when the setting is absent: the old fixed tones (near-black seal)."""
@@ -1286,6 +1324,9 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
             continue
         if name == "fence_wire":
             entries[name] = wire_fence(tex, put)
+            continue
+        if name == "fence_heras":
+            entries[name] = heras_fence(put)
             continue
         if name.startswith("age_"):
             if name not in entries:

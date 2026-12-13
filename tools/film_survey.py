@@ -8,6 +8,15 @@
     python tools/film_survey.py check                    # the map check alone
     python tools/film_survey.py coverage                 # how much of each side the survey covers
     python tools/film_survey.py baseline video_2023      # freeze the placement as the film's baseline (rare)
+    python tools/film_survey.py frame video_2023 55360 [55420 ...] [--grab out_dir] [--index]
+                                                         # the frame where the bike really is at a station
+
+**Frame file names are labels, not stations** (review-v0.18.0, section 5): `frames/s_NNNNN.jpg` is named by `place`
+(hand anchors and the AI's speed), and the checked alignment puts the bike a median 32 m (worst 216 m) elsewhere.
+Never open `s_<station>.jpg` by hand to compare a place: use `frame` (or `frame_at()` from Python), which goes
+station -> film time through the Alignment (as film_check.py does) and returns the nearest frame on disk, its true
+station, or with `--grab` the exact frame cut from the film at that time. `--index` writes
+work/<film>/survey/frames_true.csv (label, film time, true station, error) for every frame on disk.
 
 Frames and sheets stay in work/ (film frames are never committed). `place` gives the frame labels only: between two
 hand anchors of work/<film>/anchors.csv the film time follows the AI's speed profile (build/lap/ai_line.csv), so a
@@ -524,10 +533,76 @@ def cmd_coverage(a):
             print(f"{film:15s} {side}: edge surveyed for {100 * cov.mean():4.0f} % of 10 m cells")
 
 
+def frame_at(film, station, align=None):
+    """The film frame where the bike really is at a lap station (review-v0.18.0 section 5; 0.19.0).
+    station -> film time through the checked Alignment (data/film_alignment.csv + data/film_anchors.csv), then the
+    nearest survey frame on disk by film time. Returns a dict: t_s (film time at the station), file (nearest frame,
+    or None), label (its file-name station), frame_t_s, frame_station_m (where the bike really is in that frame) and
+    off_m (frame_station_m - station). The file name's station is NOT where the frame was taken."""
+    al = align or Alignment(film)
+    t = float(al.time_at(station))
+    place = WORK / film / "survey/place.csv"
+    out = {"film": film, "station_m": float(station), "t_s": round(t, 2), "file": None, "label": None,
+           "frame_t_s": None, "frame_station_m": None, "off_m": None}
+    if not place.exists():
+        return out
+    rows = [(float(r["station_m"]), float(r["t_s"])) for r in csv.DictReader(open(place))]
+    rows = [r for r in rows if (WORK / film / "survey/frames" / f"s_{int(r[0]):05d}.jpg").exists()] or rows
+    lab, ft = min(rows, key=lambda r: abs(r[1] - t))
+    fs_ = float(al.station(ft))
+    f = WORK / film / "survey/frames" / f"s_{int(lab):05d}.jpg"
+    out.update(file=str(f) if f.exists() else None, label=int(lab), frame_t_s=round(ft, 2),
+               frame_station_m=round(fs_, 1), off_m=round(fs_ - float(station), 1))
+    return out
+
+
+def grab(film, t, path):
+    """Cut the film's frame at time t (s) to path (960 x 540 JPEG, as the survey frames)."""
+    import cv2
+    cap = cv2.VideoCapture(str(WORK / film / FILMS[film]))
+    cap.set(cv2.CAP_PROP_POS_MSEC, float(t) * 1000.0)
+    ok, img = cap.read()
+    if not ok:
+        return None
+    img = cv2.resize(img, (960, 540), interpolation=cv2.INTER_AREA)
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    cv2.imwrite(str(path), img, [cv2.IMWRITE_JPEG_QUALITY, 90])
+    return str(path)
+
+
+def cmd_frame(a):
+    film = a.film or "video_2023"
+    al = Alignment(film)
+    if a.index:
+        rows = [(float(r["station_m"]), float(r["t_s"])) for r in csv.DictReader(open(WORK / film / "survey/place.csv"))]
+        out = WORK / film / "survey/frames_true.csv"
+        with open(out, "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["label_m", "file", "t_s", "true_station_m", "label_error_m"])
+            for lab, t in rows:
+                fn = f"s_{int(lab):05d}.jpg"
+                if (WORK / film / "survey/frames" / fn).exists():
+                    st = float(al.station(t))
+                    w.writerow([int(lab), fn, f"{t:.2f}", f"{st:.1f}", f"{lab - st:.1f}"])
+        print(f"{film}: true stations of the frames on disk -> {out}")
+    for s_ in a.stations:
+        r = frame_at(film, s_, al)
+        line = (f"{film} {s_:.0f} m: film {r['t_s']:.2f} s; nearest frame {r['file'] and Path(r['file']).name} "
+                f"(taken at {r['frame_station_m']} m, {r['off_m']:+.0f} m)")
+        if a.grab:
+            g = grab(film, r["t_s"], Path(a.grab) / f"{film}_at_{int(round(s_)):05d}.jpg")
+            line += f"; exact frame -> {g}"
+        print(line)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["place", "frames", "sheets", "ingest", "merge", "check", "coverage", "baseline"])
+    ap.add_argument("cmd", choices=["place", "frames", "sheets", "ingest", "merge", "check", "coverage", "baseline",
+                                    "frame"])
     ap.add_argument("film", nargs="?", choices=list(FILMS))
+    ap.add_argument("stations", nargs="*", type=float, help="frame: lap stations (m)")
+    ap.add_argument("--grab", default=None, help="frame: also cut the exact frame at each station into this folder")
+    ap.add_argument("--index", action="store_true", help="frame: write work/<film>/survey/frames_true.csv")
     ap.add_argument("--dry-run", action="store_true", help="merge: report and check, write nothing")
     a = ap.parse_args()
     globals()["cmd_" + a.cmd](a)
