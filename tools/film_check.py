@@ -102,7 +102,7 @@ HEIGHT_EDGE = {"hedge": "hedge", "hedge_bank": "hedge", "sod_bank": "bank", "sto
 HEIGHT_CLASS = {"low": (0.0, 0.8), "mid": (0.8, 1.5), "high": (1.5, 99.0)}
 HEIGHT_TOL = 0.1               # metres either side of a class boundary still counted within it
 FRINGE_HALF_COVER = 0.28       # textures.hedge_edge: half cover 0.72 m up the 1.0 m strip
-NOTE_H = re.compile(r"(?:~|about |approx\.? |around |roughly )(\d(?:\.\d+)?)(?:-\d(?:\.\d+)?)? ?m\b"
+NOTE_H = re.compile(r"(?:~|about |approx\.? |around |roughly )(\d(?:\.\d+)?)(?:(?:-| to )\d(?:\.\d+)?)? ?m\b"
                     r"(?! (?:wide|behind|back|from|long|away|beyond|apart|in front|off))|\b(\d(?:\.\d+)?) ?m (?:high|tall)\b", re.I)
 
 

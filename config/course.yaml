@@ -314,16 +314,18 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # Hedge form in the one level every hedge has (review-v16v 3, 13 Dec): a rounded shoulder on the road face (at 0.78 of
   # the height, `shoulder` = share of the way out to the bulge) and a crown rising `crown` x the half-width to a ridge
   # that wanders off the centre line (a third of that where the film calls the hedge clipped). +2 quads a 2 m segment.
-  # ESTIMATED proportions (2023 film 358 s right, 461-467 s). enabled: false = the flat lid as in v16v.
-  hedge_form: {enabled: true, crown: 0.4, shoulder: 0.7}
+  # clipped_max_m: a hedge the film calls clipped or trimmed but taller than this grows loose above the flail (top and
+  # bulge as an unclipped hedge; Kerrowmoar 669.5 s). ESTIMATED proportions (2023 film 358 s right, 461-467 s).
+  # enabled: false = the flat lid and the clipped look at any height, as in v16v.
+  hedge_form: {enabled: true, crown: 0.4, shoulder: 0.7, clipped_max_m: 1.8}
   survey_heights:
     enabled: true
     vary: 0.10
     hedge_fringe_rise_m: {clipped: 0.05, other: 0.3}
     hedge_fringe_share: 0.3
     classes:
-      hedge:           [0.65, 1.15, 2.1]
-      hedge_bank:      [0.7, 1.2, 2.3]
+      hedge:           [0.65, 1.15, 2.3]
+      hedge_bank:      [0.7, 1.2, 2.4]
       sod_bank:        [0.6, 1.15, 1.8]
       stone_wall:      [0.65, 1.15, 1.8]
       rendered_wall:   [0.65, 1.15, 1.9]

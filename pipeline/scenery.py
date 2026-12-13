@@ -118,7 +118,7 @@ EDGE_TREES = re.compile(r"\btrees?\b|wooded|woodland|conifers?|\bpines?\b|planta
 FAR_TREES = re.compile(r"(trees?|woodland|conifers?)[^;,.]{0,12}(beyond|in the distance|far\b)|(beyond|distant|far\b)[^;,.]{0,25}(trees?|woodland)", re.I)
 OVER_TREES = re.compile(r"overh(ead|ang\w*)|tunnel|canopy|arch(ing|es)? over", re.I)
 # a height the note states for the edge itself ("wall ~0.9 m", "about 2 m high"), not a width or a distance
-NOTE_HEIGHT = re.compile(r"(?:~|about |approx\.? |around |roughly )(\d(?:\.\d+)?)(?:-\d(?:\.\d+)?)? ?m\b"
+NOTE_HEIGHT = re.compile(r"(?:~|about |approx\.? |around |roughly )(\d(?:\.\d+)?)(?:(?:-| to )\d(?:\.\d+)?)? ?m\b"
                          r"(?! (?:wide|behind|back|from|long|away|beyond|apart|in front|off))|\b(\d(?:\.\d+)?) ?m (?:high|tall)\b", re.I)
 RAIL_PIERS = re.compile(r"\b(?:stone|slate|brick|gate)?[- ]?(?:piers|pillars)\b", re.I)     # railings between piers
 RAIL_FENCE = re.compile(r"post[- ]and[- ]rail|rail(ed)? fence|timber rails?\b|ranch|two-rail|three-rail|\brails\b", re.I)
@@ -3110,6 +3110,14 @@ class Scenery:
                     # 28,500 m left) swells, has gappy dips and shoots left to grow out; the rest lie between.
                     # SEEN: clipped or ragged, per row. ESTIMATED: the amplitudes.
                     clipped = tr["style"] == "c"
+                    cmax_ = (self.c.get("hedge_form") or {}).get("clipped_max_m") if (self.c.get("hedge_form") or {}).get("enabled") else None
+                    if clipped and cmax_ is not None and h + base > float(cmax_):
+                        # a tall "trimmed" hedge is cut on its face as far up as the flail reaches; above that it grows
+                        # loose (2023 film 669.5 s, Kerrowmoar right: "very tall trimmed hedge about 2.5 to 3 m", a leafy,
+                        # lumpy mass, drawn as a planed slab in v16v). ESTIMATED threshold (hedge_form.clipped_max_m).
+                        clipped = False
+                        tr = {**tr, "style": "-"}
+                        self.stats["hedge_tall_clipped_loosened"] = self.stats.get("hedge_tall_clipped_loosened", 0) + 1
                     amp = {"c": 0.045, "r": 0.22, "-": 0.13}[tr["style"]] * hv
                     # a short stub of hedge (between two drives, under 25 m) keeps a calmer top: full dips and shoots on
                     # 8 m of hedge read as spikes (render, 28,300 m right)
