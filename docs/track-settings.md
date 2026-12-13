@@ -43,6 +43,21 @@ with *Deform* ticked and given a Real Road shader. That is a Windows-stage job (
 `NightLightPollution`, `Haze*Scale`, written without brackets as the stock tracks do). Session start times are local time. The sun's position follows
 from these; nothing else is needed.
 
+**Orientation (checked 13 Dec 2026, 0.19.3).** The model is laid out on the British National Grid (EPSG:27700, Ordnance
+Survey; `TO_GRID` in `pipeline/scenery.py`), with its origin at the middle of the lap's box (54.23905 N, 4.50325 W, 6 m
+above sea level; `build_info.yaml`). Game axes: x = grid east, y = up, z = grid north (`rf2_files.py`; the OBJs carry
+(x, up, -north) and the Blender export swaps them). The start line comes out at 54.1674 N, 4.4793 W, Bray Hill heads
+226-238 degrees and Quarterbridge is at 54.1560 N, as on the map. Grid north is not true north: on the island it lies
+2.0 degrees west of it (meridian convergence -2.03 at the origin). Every bearing in the model is therefore 2.0 degrees
+more than the true one (Grandstand to Snaefell summit 6.2 true, 8.2 in the model; to Douglas Head 159.1 and 161.1; to
+Ramsey harbour 20.8 and 22.8). The horizon, sea, land and roads all come from the same grid, so they sit correctly
+relative to each other and to the road; only the sun is affected, if the game takes +z as true north: its azimuth is
+then 2 degrees off against the scenery, about 8 minutes of sun time, which no one can see. The .gdb has no north or
+heading key; nothing to fix. Sun check: on 6 June at 10:45 BST (race start) the sun stands at azimuth 123, elevation 48;
+riding down Bray Hill (heading about 228) it is 105 degrees to the left and a little behind, so the houses on the left
+(south-east) side throw their shadows across the road to the right. Chris's capture of 13 Dec (`c004_003`, about 430 m)
+shows exactly that; a mirrored or turned axis would put the sun ahead or on the right.
+
 `.wet`: five 30-minute slots per session with `Sky`, `RainChange`, `RainDensity`, `Temperature`,
 `Humidity`, `WindSpeed`, `WindDirection` (`weather` in `config/track.yaml`).
 
