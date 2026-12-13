@@ -31,6 +31,19 @@ def image(name):
     return images[p]
 
 
+def cut_alpha(nt, a, e):
+    """The alpha the BSDF gets for a cut-out: spec alpha "clip" (the --alpha default, 13 Dec) = the game's alpha test,
+    opaque where the map's alpha >= alpha_ref / 255 (191, as Studio 397's cut-outs), else nothing; "dither" or unset =
+    the map's alpha as it is (soft, blended edges: the renders before 13 Dec)."""
+    if spec.get("alpha") != "clip":
+        return a
+    g = nt.nodes.new("ShaderNodeMath")
+    g.operation = "GREATER_THAN"
+    g.inputs[1].default_value = (float((e or {}).get("alpha_ref", 191)) - 0.5) / 255.0
+    nt.links.new(a, g.inputs[0])
+    return g.outputs[0]
+
+
 def build(mat, e):
     mat.use_nodes = True
     nt = mat.node_tree
@@ -153,7 +166,7 @@ def build(mat, e):
                     nt.links.new(sp.outputs[1], bsdf.inputs["Roughness"])
             bsdf.inputs["Specular IOR Level"].default_value = 0.5
             if ps.get("cutout") and a_ is not None:
-                nt.links.new(a_, bsdf.inputs["Alpha"])
+                nt.links.new(cut_alpha(nt, a_, e), bsdf.inputs["Alpha"])
                 mat.surface_render_method = "DITHERED"
                 if hasattr(mat, "use_transparent_shadow"):
                     mat.use_transparent_shadow = True
@@ -213,7 +226,8 @@ def build(mat, e):
         if n.type == "TEX_IMAGE" and (not cut_ or n.image.name.startswith("d_")):
             n.image.alpha_mode = "NONE"
     if e.get("kind") in ("cutout", "blend") and alpha is not None:
-        nt.links.new(alpha, bsdf.inputs["Alpha"])
+        # cut-outs alpha-tested as the game does (blend, e.g. the mist shells, stays blended as in the game)
+        nt.links.new(cut_alpha(nt, alpha, e) if e.get("kind") == "cutout" else alpha, bsdf.inputs["Alpha"])
         mat.surface_render_method = "DITHERED"
         # cut-out cards cast the shadow of their leaves, not of the whole quad (12 Dec: every shrub and leaf card
         # threw a solid rectangle on the bank beside it)
@@ -225,38 +239,145 @@ def build(mat, e):
 for mat in bpy.data.materials:
     build(mat, spec["materials"].get(mat.name))
 
-# light and sky: a late-afternoon sun from the south-west
+# what casts (--draw game): only the objects whose .scn level casts at the Shadows setting within MaxShadowRange;
+# shadow hulls (ShadowObject) cast and are not seen. Without these keys every object casts (the renders before 13 Dec).
+if "cast" in spec:
+    cast, hull = set(spec["cast"]), set(spec.get("shadow_only") or [])
+    for ob in bpy.data.objects:
+        if ob.type != "MESH":
+            continue
+        n = ob.name.split(".")[0]
+        ob.visible_shadow = n in cast or n in hull
+        if n in hull:
+            ob.visible_camera = False
+            ob.visible_diffuse = ob.visible_glossy = ob.visible_transmission = ob.visible_volume_scatter = False
+
+
+def srgb_to_linear(c):
+    c = c / 255.0
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
 world = bpy.data.worlds.new("sky")
 bpy.context.scene.world = world
 world.use_nodes = True
-sky = world.node_tree.nodes.new("ShaderNodeTexSky")
+wn, wl = world.node_tree.nodes, world.node_tree.links
+bg = wn["Background"]
+sky = wn.new("ShaderNodeTexSky")
 sky.sky_type = "NISHITA"
-sky.sun_elevation = math.radians(28)
-sky.sun_rotation = math.radians(215)
-sky.sun_intensity = 0.4
-world.node_tree.links.new(sky.outputs[0], world.node_tree.nodes["Background"].inputs[0])
-world.node_tree.nodes["Background"].inputs[1].default_value = 0.35
+sun_az = spec.get("sun_az", 215.0)
 sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
-sun.data.energy = 3.5
-sun.data.angle = math.radians(1.0)
-sun.rotation_euler = (math.radians(62), 0, math.radians(215 - 180))
+if spec.get("sky") == "june":
+    # Clear June day (13 Dec, evaluation-20261213 plan item 3). Sun 55 degrees up: the TT runs 10:30-16:00 in early June,
+    # when the sun stands 45-59 degrees over Douglas (54.2 N); the 2023 film's shadows fall short behind the bike (f_0480).
+    # The light comes from a Nishita sky and a sun lamp. The sky the camera sees is not rendered here: the film is
+    # transparent and finish() puts behind it a gradient between the colours measured in the 2023 film.
+    elev = spec.get("sun_elev", 55.0)
+    sky.sun_elevation = math.radians(elev)
+    sky.sun_rotation = math.radians(sun_az)
+    sky.sun_disc = False
+    sky.air_density, sky.dust_density = 1.0, 0.5
+    wl.new(sky.outputs[0], bg.inputs[0])
+    bg.inputs[1].default_value = spec.get("sky_light", 0.12)
+    sun.data.energy = spec.get("sun_energy", 4.0)
+    sun.data.angle = math.radians(0.53)
+    sun.rotation_euler = (math.radians(90 - elev), 0, math.radians(sun_az - 180))
+else:
+    # legacy: a late-afternoon sun from the south-west, pale sky (the renders before 13 Dec)
+    sky.sun_elevation = math.radians(28)
+    sky.sun_rotation = math.radians(sun_az)
+    sky.sun_intensity = 0.4
+    wl.new(sky.outputs[0], bg.inputs[0])
+    bg.inputs[1].default_value = 0.35
+    sun.data.energy = 3.5
+    sun.data.angle = math.radians(1.0)
+    sun.rotation_euler = (math.radians(62), 0, math.radians(sun_az - 180))
 bpy.context.scene.collection.objects.link(sun)
 
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
 cam.data.lens = spec.get("lens", 20)
 cam.data.clip_end = spec.get("clip_end", 3000)
-cam.data.clip_start = 1.0 if spec.get("clip_end", 3000) > 3000 else 0.1        # tools/far_view.py: the far view needs 60 km
+cam.data.clip_start = spec.get("clip_start", 1.0 if spec.get("clip_end", 3000) > 3000 else 0.1)   # far_view: 60 km
 cam.location = Vector(spec["cam"])
 d = Vector(spec["look"]) - Vector(spec["cam"])
-cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
 bpy.context.scene.collection.objects.link(cam)
 sc = bpy.context.scene
 sc.camera = cam
 sc.render.engine = "BLENDER_EEVEE_NEXT"
 sc.eevee.taa_render_samples = 32
 sc.eevee.use_shadows = True
+if spec.get("sky") == "june":
+    sc.eevee.shadow_ray_count, sc.eevee.shadow_step_count = 2, 8
 sc.render.resolution_x, sc.render.resolution_y = spec.get("size") or spec.get("res") or (2400, 1000)
-sc.view_settings.view_transform = "AgX"
-sc.render.filepath = spec["out"]
-bpy.ops.render.render(write_still=True)
-print("RENDERED", spec["out"])
+sc.view_settings.view_transform = spec.get("view") or "AgX"
+if spec.get("sky") == "june":
+    sc.render.film_transparent = True
+    sc.render.image_settings.color_mode = "RGBA"
+elif spec.get("exposure") is not None:
+    sc.view_settings.exposure = spec["exposure"]
+
+
+def finish(path):
+    """--sky june: grade the rendered scene as the game's picture and put the film's sky behind it.
+    Grade (spec "grade", fitted to the v16q captures, see docs/offline-render.md): in linear light, x 2^exposure, then
+    saturation about the luminance (Rec. 709), as the game's tone and colour make its greens far more saturated
+    than the textures. Sky: 159, 201, 239 at the horizon to 134, 178, 223 at 27 degrees up and above, sRGB, measured
+    in the 2023 film (work/video_2023/frames, every 8th of 1,289 frames, blue-sky pixels, median; IQR about +-25)."""
+    if spec.get("sky") != "june":
+        return
+    import numpy as np
+    img = bpy.data.images.load(path, check_existing=False)
+    w, h = img.size
+    px = np.empty(w * h * 4, np.float32)
+    img.pixels.foreach_get(px)
+    px = px.reshape(h, w, 4)
+    rgb, a = px[..., :3], px[..., 3:4]
+    lin = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
+    g = spec.get("grade") or {}
+    lin = lin * (2.0 ** g.get("exposure", 0.0)) * np.array(g.get("wb", [1.0, 1.0, 1.0]), np.float32)
+    y = (lin @ np.array([0.2126, 0.7152, 0.0722], np.float32))[..., None]
+    lin = np.clip(y + g.get("saturation", 1.0) * (lin - y), 0.0, 1.0)
+    # each pixel's ray, from the camera's frame corners (camera space: top-right, bottom-right, bottom-left, top-left)
+    fr = [cam.matrix_world.to_3x3() @ v for v in cam.data.view_frame(scene=sc)]
+    bl, br, tl = (np.array(fr[i][:]) for i in (2, 1, 3))
+    u = ((np.arange(w) + 0.5) / w)[None, :, None]
+    v = ((np.arange(h) + 0.5) / h)[:, None, None]          # Blender's rows run bottom to top
+    ray = bl + u * (br - bl) + v * (tl - bl)
+    z = ray[..., 2:3] / np.linalg.norm(ray, axis=-1, keepdims=True)
+    hz = np.array([srgb_to_linear(c) for c in spec.get("sky_horizon", (159, 201, 239))], np.float32)
+    zn = np.array([srgb_to_linear(c) for c in spec.get("sky_zenith", (134, 178, 223))], np.float32)
+    skyc = hz + np.clip(z / 0.45, 0.0, 1.0) * (zn - hz)
+    out = lin * a + skyc * (1.0 - a)
+    out = np.where(out <= 0.0031308, out * 12.92, 1.055 * np.power(np.maximum(out, 0.0031308), 1 / 2.4) - 0.055)
+    px = np.concatenate([out, np.ones_like(a)], -1).astype(np.float32)
+    img.pixels.foreach_set(px.ravel())
+    img.filepath_raw = path
+    img.file_format = "PNG"
+    img.save()
+    bpy.data.images.remove(img)
+screens = spec.get("screens")
+# extra views from the same cut (spec "views": [{cam, look, out}], used to place a camera along a few metres of road
+# against a game capture); default: the one view of spec cam/look/out
+for view in spec.get("views") or [{"cam": spec["cam"], "look": spec["look"], "out": spec["out"]}]:
+    cam.location = Vector(view["cam"])
+    d = Vector(view["look"]) - Vector(view["cam"])
+    if not screens:
+        cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+        sc.render.filepath = view["out"]
+        bpy.ops.render.render(write_still=True)
+        finish(view["out"])
+        print("RENDERED", view["out"])
+        continue
+    # --triple: one camera per screen, turned about the vertical by its yaw, each the screen's vertical FOV
+    from mathutils import Matrix
+    root, ext = os.path.splitext(view["out"])
+    cam.data.sensor_fit = "VERTICAL"
+    for k, scr in zip("LCR", screens):
+        cam.data.angle_y = math.radians(scr["vfov"])
+        cam.data.shift_x = scr.get("shift_x", 0.0)
+        dd = Matrix.Rotation(math.radians(scr["yaw"]), 3, "Z") @ d
+        cam.rotation_euler = dd.to_track_quat("-Z", "Y").to_euler()
+        sc.render.filepath = f"{root}_{k}{ext}"
+        bpy.ops.render.render(write_still=True)
+        finish(sc.render.filepath)
+        print("RENDERED", sc.render.filepath)
