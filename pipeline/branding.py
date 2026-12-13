@@ -108,8 +108,16 @@ def render_panel(pid, spec, C=None):
     for it in spec.get("items", []):
         x0, y0, x1, y1 = (float(v) for v in it.get("box", [0, 0, 1, 1]))
         bw, bh = (x1 - x0) * W, (y1 - y0) * H
-        src = _logo(it["image"]) if it.get("image") else \
-            _text_mask(str(it["text"]), fonts.get(it.get("font", "sans"), [it.get("font", "arial.ttf")]),
+        if it.get("rect"):                          # a plain filled box (a sign's ground, border or strip)
+            src = Image.new("RGBA", (max(1, int(round(bw))), max(1, int(round(bh)))), ImageColor.getrgb(it["rect"]) + (255,))
+        elif it.get("image"):
+            src = _logo(it["image"])
+            if it.get("tint"):                      # the logo in one colour (RST's white outline on a white sign)
+                t_ = Image.new("RGBA", src.size, ImageColor.getrgb(it["tint"]) + (0,))
+                t_.putalpha(src.getchannel("A"))
+                src = t_
+        else:
+            src = _text_mask(str(it["text"]), fonts.get(it.get("font", "sans"), [it.get("font", "arial.ttf")]),
                        float(it.get("spacing", 0.0)), float(it.get("arch", 0.0)) / max(y1 - y0, 1e-6))
         items.append([it, (x0, y0, x1, y1, bw, bh), src, min(bw / src.width, bh / src.height)])
     for e in items:
@@ -151,17 +159,23 @@ def atlas():
     pad = int(C.get("pad_px", 8))
     AW = int(C.get("atlas_w", 2048))
     ims = {pid: panel_image(pid) for pid in (C.get("panels") or {})}
-    order = sorted(ims, key=lambda k: (-ims[k].height, k))
-    pos, x, y, row_h = {}, 0, 0, 0
-    for pid in order:
-        w, h = ims[pid].width + 2 * pad, ims[pid].height + 2 * pad
-        if x + w > AW:
-            x, y, row_h = 0, y + row_h, 0
-        pos[pid] = (x, y)
-        x += w
-        row_h = max(row_h, h)
+    def shelves(order):
+        pos, x, y, row_h = {}, 0, 0, 0
+        for pid in order:
+            w, h = ims[pid].width + 2 * pad, ims[pid].height + 2 * pad
+            if x + w > AW:
+                x, y, row_h = 0, y + row_h, 0
+            pos[pid] = (x, y)
+            x += w
+            row_h = max(row_h, h)
+        return pos, y + row_h
+    # shelf packing, tallest first; of a few orders within a shelf height, the one that packs lowest (so adding or
+    # renaming a panel does not tip the atlas into the next power of two by the luck of the order)
+    tries = [sorted(ims, key=f) for f in (lambda k: (-ims[k].height, k), lambda k: (-ims[k].height, -ims[k].width, k),
+                                          lambda k: (-ims[k].height, ims[k].width, k), lambda k: (-ims[k].width * ims[k].height, k))]
+    pos, used = min((shelves(o) for o in tries), key=lambda r: r[1])
     AH = 1
-    while AH < y + row_h:
+    while AH < used:
         AH *= 2
     out = np.zeros((AH, AW, 4))
     uv = {}

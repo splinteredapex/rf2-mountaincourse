@@ -13,6 +13,8 @@ CLAUDE.md, branding exception). These files are drawn on the landmarks by `pipel
 | `rst.png` | the same, 3200 px wide | rendered from the SVG with resvg (`resvg_py` 0.5.0) | |
 | `source/sure_logo_commons.png` | Sure yellow disc with white "sure" and a dot, 384 x 352 | Wikimedia Commons, [File:Sure logo.png](https://commons.wikimedia.org/wiki/File:Sure_logo.png) | Commons lists it public domain; a trademark. The disc is what the Grandstand tower shows in 2023 and 2025 (Geograph 8155090, 8170923); Sure's 2025 "Sure by Beyon" mark is not on the tower in those photographs |
 | `sure.png` | the same as PNG | copied | |
+| `source/tt_logo_iomttraces.svg` | Isle of Man TT Races logo: white TT, orange swoosh and triskelion, vector (133 x 40 viewBox, five paths, nothing else) | the official site's header logo, <https://www.iomttraces.com/assets/images/logo.svg>, downloaded 13 Dec 2026 (Commons has no copy; the English Wikipedia JPEG is 426 x 234, fair use) | trademark of the Isle of Man Government (Department for Enterprise) |
+| `tt.png` | the same, 2400 x 722 | rendered from the SVG with resvg (`resvg_py` 0.5.0) | |
 
 Lettering painted on buildings has no logo file: it is set in a serif face to look like the sign-writing in the films
 and photographs (`config/branding.yaml` qb_*, creg_*):
@@ -24,6 +26,10 @@ and photographs (`config/branding.yaml` qb_*, creg_*):
   (2023 onboard, 1144.0-1146.5 s).
 - Face: Palatino Linotype Bold (Windows) stands in for the sign-writer's Roman; on Linux DejaVu Serif Bold. The panels
   are rendered once into `panels/` and committed, so a build needs no fonts.
+
+The TT sign on the tower's top canted corners (Chris, 13 Dec: "Use the TT logo on the tower corner") is composed
+from these files as photographed in Geograph 8170923: a white-framed sign, navy top with the TT logo, RST in navy on
+white, a red strip at the foot (`config/branding.yaml` gs_tt_cant).
 
 Photographs used to place and check the artwork (not copied into the model): Geograph 8170923 (6 Oct 2025) and
 8155090 (6 Oct 2023), Grandstand tower; Geograph 8403065 (8 Oct 2025), Bungalow footbridge; Geograph 5734331
