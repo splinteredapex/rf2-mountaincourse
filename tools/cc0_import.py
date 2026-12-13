@@ -51,12 +51,20 @@ def _resize(a, n):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("src")
-    ap.add_argument("size", type=int)
+    ap.add_argument("src", help="download dir, or `credits` to rewrite assets/cc0/CREDITS.md from every source.json")
+    ap.add_argument("size", type=int, nargs="?", default=1024)
     ap.add_argument("--tile-m", type=float, default=None)
     ap.add_argument("--real-m", type=float, default=None, help="real width of the scan when the source gives none")
     ap.add_argument("--name", default=None)
+    ap.add_argument("--photo", default=None, metavar="X0,Y0,X1,Y1",
+                    help="a single CC0 photo (Wikimedia Commons, written by the survey's wm_get: photo.jpg + source.json): "
+                         "crop this square (fractions of width and height), resize to <size>, store as "
+                         "assets/cc0/plants/<name>/photo.jpg (pipeline/plantphoto.py fills plant cards from it)")
     a = ap.parse_args()
+    if a.src == "credits":
+        return credits()
+    if a.photo:
+        return photo(a)
     src = Path(a.src)
     meta = json.loads((src / "source.json").read_text(encoding="utf-8"))
     name = a.name or meta["asset"]
@@ -105,6 +113,64 @@ def main():
     (out / "source.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
     mb = sum(p.stat().st_size for p in out.iterdir()) / 2 ** 20
     print(f"{name}: {n} px, real {real:.2f} m -> tile {tile} m, {mb:.1f} MB -> {out}")
+
+
+def credits():
+    base = ROOT / "assets/cc0"
+    rows, prow = [], []
+    for d in sorted(p for p in base.iterdir() if p.is_dir() and p.name != "plants"):
+        m = json.loads((d / "source.json").read_text(encoding="utf-8"))
+        rows.append(f"| `{d.name}` | {m['name']} | {m['source']} | {', '.join(m['authors'])} | {m['url']} | CC0 1.0 | "
+                    f"{m['fetched']} | {m['real_m']} m -> {m['tile_m']} m, {m['size']} px |")
+    for d in sorted((base / "plants").iterdir()) if (base / "plants").exists() else []:
+        m = json.loads((d / "source.json").read_text(encoding="utf-8"))
+        prow.append(f"| `plants/{d.name}` | {m['title'].replace('|', '/')} | {m['source']} | {m['author']} | {m['url']} | "
+                    f"{m['licence']} | {m['fetched']} | crop {m['crop']} -> {m['size']} px |")
+    txt = """# CC0 texture sources: credits
+
+Every source below is released under **CC0 1.0** (public domain dedication: no conditions, no attribution required),
+checked on its page when fetched. We credit the authors anyway, as a courtesy, here and in the release notes. Each
+folder holds our processed copy (`tools/cc0_import.py`), not the original download; `source.json` in each folder
+records the same facts. Regenerate this file with `python -I tools/cc0_import.py credits`.
+
+## Scanned PBR sets (grain, relief, roughness, AO)
+
+Resized, non-square scans cropped, normals renormalised, roughness / AO / height packed in `rah.jpg`. The build
+recolours each scan to the material's own film-calibrated colour (`config/materials.yaml` `cc0`): brightness only.
+
+| Folder | Set | Library | Authors | URL | Licence | Fetched | Real size -> tile, stored |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+""" + "\n".join(rows) + """
+
+## Single-plant photos (moor plant cards, `cc0.moor_photo`)
+
+A square crop of a frame-filling photo of the plant; `pipeline/plantphoto.py` fills the drawn plant cards from it.
+
+| Folder | File | Library | Author | URL | Licence | Fetched | Used |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+""" + "\n".join(prow) + "\n"
+    (base / "CREDITS.md").write_text(txt, encoding="utf-8")
+    print(f"CREDITS.md: {len(rows)} sets, {len(prow)} photos")
+
+
+def photo(a):
+    src = Path(a.src)
+    meta = json.loads((src / "source.json").read_text(encoding="utf-8"))
+    lic = meta["licence"]
+    if not ("CC0" in lic or lic.lower().startswith("public domain")):
+        sys.exit(f"{a.src}: licence {lic} is not CC0 / public domain")
+    im = Image.open(src / "photo.jpg").convert("RGB")
+    w, h = im.size
+    x0, y0, x1, y1 = (float(t) for t in a.photo.split(","))
+    box = (int(x0 * w), int(y0 * h), int(x1 * w), int(y1 * h))
+    out = ROOT / "assets/cc0/plants" / a.name
+    out.mkdir(parents=True, exist_ok=True)
+    im.crop(box).resize((a.size, a.size), Image.LANCZOS).save(out / "photo.jpg", quality=90, subsampling=0)
+    rec = {"title": meta["title"], "author": meta.get("author", ""), "licence": lic, "licence_url": meta.get("licence_url", ""),
+           "url": meta["page"], "source": "Wikimedia Commons", "fetched": str(datetime.date.today()), "crop": box,
+           "size": a.size, "processed": "cropped and resized; tools/cc0_import.py --photo"}
+    (out / "source.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
+    print(f"plants/{a.name}: crop {box} of {w}x{h} -> {a.size} px, {(out / 'photo.jpg').stat().st_size / 2**20:.2f} MB")
 
 
 if __name__ == "__main__":

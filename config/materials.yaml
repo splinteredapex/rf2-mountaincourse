@@ -304,6 +304,8 @@ details:                      # shared fine textures: generator (pipeline/texgen
   render:    {gen: render, tile_m: 4, size: 512, normal: 0.6,
               photo: [polyhaven:white_plaster_02, ambientcg:Plaster001], keywords: [plaster]}
   pebbledash: {gen: render, tile_m: 2, size: 512, normal: 1.0, args: {pebble: true}}
+  whitewash: {gen: render, tile_m: 4, size: 512, normal: 0.6}   # whitewashed rubble walls (wall_white; cc0 phase 2): the render grain until a scan is used
+  yard:      {gen: concrete, tile_m: 4, size: 1024, normal: 0.6}  # yards, lay-bys, forecourts (hardstanding; cc0 phase 2): was `concrete`, which the kerb shares
   brick:     {gen: brick, tile_m: 4, size: 1024, normal: 1.0,
               photo: [polyhaven:red_brick_03, ambientcg:Bricks076], keywords: [brick]}
   slate:     {gen: slate_roof, tile_m: 4, size: 1024, normal: 1.2, args: {exposed: 0.2, width: 0.25},   # 0.25 divides the 4 m tile (0.3 left a seam)
@@ -359,6 +361,20 @@ cc0:
   # lilac and green). Only one-stage (bump) materials such as bark, which have no macro, keep a little.
   chroma: 0.0
   # Mountain moor (moor, scrub, moor_*): left to the moor-ground stream (evaluation-20261213 items 2 and 4).
+  # Moor plant cards from CC0 plant photos (phase 2, Chris 13 Dec): the drawn veg_moor cells listed here are refilled
+  # from frame-filling Wikimedia Commons CC0 photos (assets/cc0/plants), keeping the drawn silhouette and the drawn
+  # cell's mean colour (set against the 2023 onboard, s_42500-s_54000). enabled: false = the drawn atlas (pipeline/moorart.py)
+  # as today; true = the photo atlas. Same atlas size and layout: no memory, geometry or UV change. Rebuild with
+  # `python pipeline/textures.py lap --only veg_moor` and compare. ESTIMATED: how each reads in the game.
+  moor_photo:
+    enabled: false
+    cells:
+      heather_a: {photo: heather, contrast: 0.8}   # ling with bilberry (iNaturalist photo, a few early flowers; colour scaled to the drawn cell)
+      heather_b: {photo: heather, contrast: 0.8}
+      heather_c: {photo: heather, contrast: 0.8}
+      gorse_a:   {photo: gorse}             # spiny mass with a few flowers, as in race week
+      bracken_a: {photo: bracken, ragged: false}        # fresh green fronds
+      bracken_b: {photo: bracken_dead, ragged: false, match: lum, sat: 0.55}   # last year's dead russet fronds: the photo's hue, toned down, at the drawn cell's brightness
   details:
     stone:     {set: rock_wall_05, size: 2048, contrast: 1.15, even_m: 0.6}   # dry slate walls (f_0374, f_0036): flat courses, dark joints; even_m: its pale blotches repeated every 2 m
     stonework: {set: castle_wall_slates, size: 1024}                    # mortared slate rubble on houses, chapels, bridges
@@ -367,9 +383,23 @@ cc0:
     pasture:   {set: Grass001, size: 1024, retile: 2}                   # fields, terrain grass (far: 4 m tile at 4 mm)
     lawn:      {set: Grass001, size: 1024}
     verge:     {set: Grass004, size: 2048, retile: 2}                   # roadside verges (4 m tile at 2 mm)
-    sod:       {set: Grass004, size: 2048, retile: 2, normal: 1.2}      # sod and hedge banks: long grass (f_0900, 2023 305-310 s)
+    # sod and hedge banks: long grass (f_0900, 2023 305-310 s), with the bank's stone face showing through in patches
+    # (phase 2, Chris 13 Dec: "Manx sod bank turf with stone showing"; no CC0 photo of one found, so two CC0 scans
+    # blended: SEEN that Manx sod banks show slate in the turf, ESTIMATED share and patch size)
+    sod:       {set: Grass004, size: 2048, retile: 2, normal: 1.2, mix: {set: rock_wall_05, share: 0.15, scale_m: 0.8, soft: 0.4, brightness: 1.25}}
     bark:      {set: bark_brown_02, size: 1024, chroma: 0.4}                         # oak, ash, sycamore-type furrowed bark with moss
     rockface:  {set: Rock030, size: 2048, retile: 2}                    # cuttings (Glen Helen 14.5 km: broken grey-brown rock)
+    # ---- phase 2 (Chris approved 13 Dec, build 0.18.0)
+    bark_smooth: {set: chinese_hackberry_bark, size: 1024, chroma: 0.4}  # beech, sycamore, rowan, holly: smooth grey bark with lichen
+    pebbledash:  {set: pebble_cemented_floor, size: 1024}               # pebble-dash houses (c013_029): small stones set in render
+    rooftile:    {set: roof_tiles, size: 1024}                          # clay and concrete tile roofs (bld_tile): rows of small tiles
+    cladding:    {set: CorrugatedSteel006A, size: 1024}                 # box-profile steel (sheds, units: bld_cladding, bld_metalroof); vertical ribs
+    boards:      {set: WoodSiding008, size: 1024}                       # horizontal timber weatherboard (bld_timber)
+    gravel:      {set: gravel_floor_02, size: 1024}                     # flat roofs and gravel yards (roof_flat, bld_flatroof, far_town)
+    yard:        {set: granular_concrete, size: 1024}                   # hardstanding: worn concrete with grit and stones
+    # whitewashed rubble (wall_white; films: white-painted roadside walls and parapets, scenery.WHITE_WALL): the slate
+    # rubble scan under whitewash, stone showing where it has flaked. No CC0 photo of one found; ESTIMATED cover/flake
+    whitewash:   {set: castle_wall_slates, size: 1024, paint: {cover: 0.88, flake: 0.04, scale_m: 0.2, stone: 0.65}}
 
 materials:
   # ---- the race surface (u across the road): wheel tracks, grit at the edges, joint, cracks
@@ -411,7 +441,7 @@ materials:
   road_mouth:      {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 64, var: 0.03, hue: 0.0}, colour: [91, 93, 96], reflect: 0.0, spec: [0.22, 18], vcol: 0.0}
   road_side:       {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 64, var: 0.05, hue: 0.01}, colour: [95, 95, 93], reflect: 0.0, spec: [0.20, 16], vcol: 0.0}   # v16v: [85, 86, 89], tile 32, var 0.08, vcol 0.08, legacy shader
   carpark:         {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 32, var: 0.1, hue: 0.0}, colour: [88, 88, 86], spec: [0.15, 14]}
-  hardstanding:    {shader: two_stage, detail: concrete, macro: {gen: ground, tile_m: 256, var: 0.1, hue: 0.02}, colour: [118, 115, 108], spec: [0.1, 10]}
+  hardstanding:    {shader: two_stage, detail: yard, macro: {gen: ground, tile_m: 256, var: 0.1, hue: 0.02}, colour: [118, 115, 108], spec: [0.1, 10]}
   pavement:        {shader: two_stage, detail: tarmac, macro: {gen: ground, tile_m: 16, var: 0.06, hue: 0.0}, colour: [104, 103, 100], spec: [0.12, 12], vcol: 0.08}   # Manx footways are mostly tarmac
   kerb:            {shader: bump, detail: concrete, colour: [150, 148, 140], spec: [0.1, 10]}
   line_white:      {shader: two_stage, detail: paint, macro: {gen: ground, tile_m: 16, var: 0.08, hue: 0.0}, colour: [196, 196, 190], reflect: 0.04, spec: [0.3, 24]}   # RoadPaint_* (pipeline/markings.py)
@@ -497,7 +527,7 @@ materials:
 
   # ---- buildings (the scenery layer's atlases win where it uses them)
   wall_house:      {shader: two_stage, detail: render, macro: {gen: wall, tile_m: 32, streak: 0.02, var: 0.04}, colour: [178, 174, 164], spec: [0.05, 8], vcol: 0.15}
-  wall_white:      {shader: two_stage, detail: render, macro: {gen: wall, tile_m: 32, streak: 0.04, var: 0.04, hue: 0.008}, colour: [214, 212, 204], spec: [0.05, 8], vcol: 0.10}   # white-painted and whitewashed roadside walls and parapets the films show (scenery.WHITE_WALL)
+  wall_white:      {shader: two_stage, detail: whitewash, macro: {gen: wall, tile_m: 32, streak: 0.04, var: 0.04, hue: 0.008}, colour: [214, 212, 204], spec: [0.05, 8], vcol: 0.10}   # white-painted and whitewashed roadside walls and parapets the films show (scenery.WHITE_WALL)
   wall_industrial: {shader: two_stage, detail: concrete, macro: {gen: wall, tile_m: 32}, colour: [140, 142, 142], spec: [0.08, 10]}
   wall_brick:      {shader: two_stage, detail: brick, macro: {gen: wall, tile_m: 32}, colour: [120, 82, 68], spec: [0.05, 8]}   # v16r: brick less saturated (run-v16q-captures: brick and roofs over-saturated; c007_024 orange wall). ESTIMATED weathered red brick
   roof_slate:      {shader: two_stage, detail: slate, macro: {gen: wall, tile_m: 32, streak: 0.03}, colour: [64, 68, 74], reflect: 0.03, spec: [0.25, 20], vcol: 0.15}

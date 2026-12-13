@@ -1,0 +1,17 @@
+{
+ "title": "File:Calluna vulgaris 107991844.jpg",
+ "author": "Tomas P.",
+ "licence": "CC0",
+ "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+ "url": "https://commons.wikimedia.org/wiki/File:Calluna_vulgaris_107991844.jpg",
+ "source": "Wikimedia Commons",
+ "fetched": "2026-12-13",
+ "crop": [
+  576,
+  576,
+  1440,
+  1440
+ ],
+ "size": 512,
+ "processed": "cropped and resized; tools/cc0_import.py --photo"
+}

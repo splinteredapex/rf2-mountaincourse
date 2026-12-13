@@ -1,0 +1,17 @@
+{
+ "title": "File:Ulex europaeus - L M Maule - 494673226.jpeg",
+ "author": "L M Maule",
+ "licence": "CC0",
+ "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+ "url": "https://commons.wikimedia.org/wiki/File:Ulex_europaeus_-_L_M_Maule_-_494673226.jpeg",
+ "source": "Wikimedia Commons",
+ "fetched": "2026-12-13",
+ "crop": [
+  0,
+  614,
+  1155,
+  1769
+ ],
+ "size": 512,
+ "processed": "cropped and resized; tools/cc0_import.py --photo"
+}

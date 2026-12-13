@@ -1,0 +1,17 @@
+{
+ "title": "File:FERN, BRACKEN (pteridium aquilinum) (7-4-07) coon ck, mdo (722300464).jpg",
+ "author": "ALAN SCHMIERER",
+ "licence": "CC0",
+ "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+ "url": "https://commons.wikimedia.org/wiki/File:FERN,_BRACKEN_(pteridium_aquilinum)_(7-4-07)_coon_ck,_mdo_(722300464).jpg",
+ "source": "Wikimedia Commons",
+ "fetched": "2026-12-13",
+ "crop": [
+  288,
+  0,
+  1568,
+  1280
+ ],
+ "size": 512,
+ "processed": "cropped and resized; tools/cc0_import.py --photo"
+}
