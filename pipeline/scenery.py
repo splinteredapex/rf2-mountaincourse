@@ -1983,6 +1983,7 @@ class Scenery:
         Its own kind, MoorCover: never solid, drawn to performance.draw_m.MoorCover (200 m), one object per chunk.
         SEEN: that the moor is tussock and heather to the road's edge, and their colours. ESTIMATED: every clump."""
         cc = {"bands": [[2.2, 8.0, 5.0], [8.0, 20.0, 14.0], [20.0, 38.0, 40.0]], "draw": True, **(self.c.get("moor_cover") or {})}
+        self._moor_patches(lay, surface, P, cc.get("patches") or [])
         st_ = vcol.moor_settings().get("scrub")
         if not cc["draw"] or not self.c.get("moor_look", True) or not st_:
             return
@@ -2083,6 +2084,74 @@ class Scenery:
                           tint[q], foot=min(0.9, moorart.foot_of(look, 0.62) + 0.15), facing=face_dir[q])
             cnt += 1
         self.stats["cut_slope_growth"] = self.stats.get("cut_slope_growth", 0) + cnt
+
+    def _in_moor_patch(self, surface, xy):
+        """True where xy (world e, n) is beside a stretch of scenery.moor_cover.patches marked bank_moor, on its side."""
+        pats = [p_ for p_ in ((self.c.get("moor_cover") or {}).get("patches") or []) if p_.get("bank_moor")]
+        if not pats:
+            return False
+        j, o, _ = surface.station_offset(np.array([xy[0]]), np.array([xy[1]]))
+        j, o = int(j[0]), float(o[0])
+        s_map = self.s_map if getattr(self, "s_map", None) is not None else self.st
+        for p_ in pats:
+            a_, b_ = float(p_["from_m"]), float(p_["to_m"])
+            if getattr(self, "to_new", None) is not None:
+                a_, b_ = (float(self.to_new(np.array([v_]))[0]) for v_ in (a_, b_))
+            if a_ <= s_map[j] <= b_ and p_.get("side", "B") in ("B", "L" if o > 0 else "R"):
+                return True
+        return False
+
+    def _moor_patches(self, lay, surface, P, patches):
+        """Moor plants on a stretch the films show as rough ground below the Mountain proper (scenery.moor_cover.patches;
+        the Gooseneck's inside bank, 13 Dec): veg_moor clumps (pipeline/moorart.py) in the plain atlas colour, between
+        from_edge_m and to_edge_m beyond the road edge on `side`, one per m2 square metres, in the hand-set `mix`
+        (look: share). Stations are data stations. SEEN where the entry says so; ESTIMATED: every clump."""
+        import moorart
+        if not patches:
+            return
+        rng = rng_for(("moor_patches",))
+        step = float(np.median(np.diff(self.st)))
+        s_map = self.s_map if getattr(self, "s_map", None) is not None else self.st
+        count = {}
+        for p_ in patches:
+            a_, b_ = float(p_["from_m"]), float(p_["to_m"])
+            if getattr(self, "to_new", None) is not None:
+                a_, b_ = (float(self.to_new(np.array([v_]))[0]) for v_ in (a_, b_))
+            rows = np.flatnonzero((s_map[:-1] >= a_) & (s_map[:-1] <= b_))
+            if not len(rows):
+                continue
+            looks = list((p_.get("mix") or {"heather": 0.4, "gorse": 0.3, "bracken": 0.3}).items())
+            pr = np.array([v_ for _, v_ in looks], float)
+            pr /= pr.sum()
+            e0, e1 = float(p_.get("from_edge_m", 1.0)), float(p_.get("to_edge_m", 12.0))
+            tint = np.asarray(p_.get("tint", [0.92, 0.92, 0.92]), float)
+            for col, sg in ((0, 1.0), (1, -1.0)):
+                if p_.get("side", "B") not in ("B", "LR"[col]):
+                    continue
+                n = int(rng.poisson(len(rows) * step * (e1 - e0) / float(p_.get("m2", 2.0))))
+                i = rng.choice(rows, n)
+                fr = rng.uniform(0, 1, n)
+                o = self.half[i] + rng.uniform(e0, e1, n)
+                x = self.pe[i] + (self.pe[i + 1] - self.pe[i]) * fr + sg * self.le[i] * o
+                y = self.pn[i] + (self.pn[i + 1] - self.pn[i]) * fr + sg * self.ln[i] * o
+                j, oo, _ = surface.station_offset(x, y)
+                ok = (np.abs(oo) - self.half[j] > e0 - 0.3) & ~self.on_tarmac(surface, x, y, 0.8) & ~self.on_side_road(x, y, 1.0)
+                if self.buildings:
+                    bpoly = unary_union([g.buffer(1.5) for _, g in self.buildings])
+                    ok &= ~shapely.contains_xy(bpoly, x, y)
+                x, y, i = x[ok], y[ok], i[ok]
+                z = surface(x, y)
+                face = -np.c_[self.te[i], self.tn[i]]
+                for q in range(len(x)):
+                    look = str(rng.choice([k_ for k_, _ in looks], p=pr))
+                    (h0, h1), (r0, r1) = moorart.SIZES[look]
+                    m0 = lay.mesh("MoorCover", "veg_moor", x[q], y[q])
+                    m0.mark_near = True
+                    m1 = lay.mesh("MoorCover", "veg_moor", x[q], y[q], lod=1)
+                    moorart.clump(m0, m1, P, rng, look, x[q], y[q], float(z[q]), rng.uniform(h0, h1), rng.uniform(r0, r1), tint,
+                                  foot=moorart.foot_of(look, 0.62), facing=face[q])
+                    count[look] = count.get(look, 0) + 1
+        self.stats["moor_patches"] = count
 
     def _moor_on(self):
         """Stations on the Mountain's own stretch (cut_slope_banks in config/scenery_style.yaml), pit rows left out."""
@@ -3391,7 +3460,10 @@ class Scenery:
         t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
         nrm = np.c_[-t[:, 1], t[:, 0]] * (w / 2)
         L, R = d + nrm, d - nrm
-        m = lay.mesh(kind or ("Walls" if mat != "hedge" else "Hedges"), mat, *d[len(d) // 2])
+        # a bank inside a moor patch (scenery.moor_cover.patches with bank_moor: the Gooseneck's inside) is in the moor's
+        # own ground material, face and top, as the Mountain's cut slopes above moor_bank_above_m
+        moor_here = mat == "bank" and self._in_moor_patch(surface, d[len(d) // 2])
+        m = lay.mesh(kind or ("Walls" if mat != "hedge" else "Hedges"), "moor_bank" if moor_here else mat, *d[len(d) // 2])
         board = mat.startswith(("ad_", "af_ad_")) or mat == "fence_wire"
         # rock (a cutting) is shaped and clothed like a bank (12 Dec: it stood as a sheer flat-topped slab, 5 m at Glen Helen)
         rural = mat in ("bank", "stone_wall", "hedge", "rock") and self.c.get("leaf_cards", True)
@@ -3512,7 +3584,7 @@ class Scenery:
                     Ls = d + nrm * (sh_ * (1.0 + bl) + (1 - sh_) * (lean + tw))[:, None]
                     Rs = d - nrm * (sh_ * (1.0 + br) + (1 - sh_) * (lean - tw))[:, None]
             if mat in ("bank", "rock"):
-                top_m = lay.mesh(kind or "Walls", "grass_verge", *d[len(d) // 2])
+                top_m = lay.mesh(kind or "Walls", "moor_bank" if moor_here else "grass_verge", *d[len(d) // 2])
                 if self.c.get("bank_rounded", True) and w >= 1.0:
                     # v16r Glen Helen (14,700 m) drew sod banks as flat-faced dark slabs, "walls 2-3 m high". The 2023
                     # onboard (305-310 s) shows rounded mounds of long grass and fern.

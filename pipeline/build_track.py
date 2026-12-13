@@ -828,6 +828,37 @@ def grid_faces(rows: range, cols: range, ncols: int) -> np.ndarray:
     return np.stack([a, a + ncols, a + ncols + 1, a + 1], axis=1)
 
 
+def ground_shapes(rib, s_map, to_new):
+    """Local caps on the ground beside the road (corridor.ground_shapes): where the open elevation model stands the
+    ground well above what the films show (a 30 m grid on a hillside; the Gooseneck), the ground on one side is held
+    at most rise_m above the road plane out to hold_m beyond the edge, then may climb at slope (1 in 1/slope).
+    Faded in and out over fade_m along the road. Returns a function (ground, ci, beyond, left, zc_ci) -> ground,
+    or None when no shape touches the section. Stations are data (map) stations, as road events."""
+    rows = []
+    for g_ in rib.get("ground_shapes") or []:
+        a_, b_ = float(g_["from_m"]), float(g_["to_m"])
+        if to_new is not None:
+            a_, b_ = float(to_new(a_)[0]), float(to_new(b_)[0])
+        if not (np.isfinite(a_) and np.isfinite(b_)):
+            continue
+        fade = float(g_.get("fade_m", 20.0))
+        w_ = smoothstep(np.clip(np.minimum(s_map - (a_ - fade), (b_ + fade) - s_map) / fade, 0.0, 1.0))
+        if w_.max() <= 0:
+            continue
+        rows.append((w_, str(g_.get("side", "B")), float(g_.get("rise_m", 0.3)), float(g_.get("hold_m", 10.0)),
+                     float(g_.get("slope", 0.2))))
+    if not rows:
+        return None
+
+    def apply(ground, ci, beyond, left, zc_ci):
+        for w_, sd, rise, hold, slope in rows:
+            on = np.ones_like(ground, bool) if sd == "B" else (left if sd == "L" else ~left)
+            cap = zc_ci + rise + slope * np.clip(beyond - hold, 0.0, None)
+            ground = ground - np.where(on, w_[ci], 0.0) * np.clip(ground - cap, 0.0, None)
+        return ground
+    return apply
+
+
 def smoothstep(t):
     t = np.clip(t, 0.0, 1.0)
     return t * t * (3 - 2 * t)
@@ -1170,6 +1201,10 @@ def build(section_name: str, config=None, profile_only=False):
     if bank:
         lim = bank * np.clip(beyond - shoulder, 0, None) + 0.3
         ground = zc[:, None] + np.clip(ground - zc[:, None], -lim, lim)
+    shapes = ground_shapes(rib, s_map, to_new)
+    if shapes is not None:
+        ci_ = np.repeat(np.arange(nst)[:, None], ncols, axis=1)
+        ground = shapes(ground, ci_, beyond, off2 > 0, zc[:, None] + 0 * ground)
     Z = plane * (1 - w) + (ground - rib["verge_drop_m"] * np.minimum(w * 4, 1.0)) * w
     Z = np.where(beyond <= 0, plane, Z)
 
@@ -1482,6 +1517,9 @@ def build(section_name: str, config=None, profile_only=False):
     if bank:  # same bank limit as the corridor, so the two meet at the corridor edge
         lim = bank * np.clip(d - half[ci] - shoulder, 0, None) + 0.3
         GZ = zc[ci] + np.clip(GZ - zc[ci], -lim, lim)
+    shapes = ground_shapes(rib, s_map, to_new)      # again: on a closed lap the rows have been trimmed since
+    if shapes is not None:  # the same caps as the corridor, so the two meet at the corridor edge
+        GZ = shapes(GZ, ci, d - half[ci], left_side, zc[ci])
     GZ = GZ - far["sink_m"] * (1 - smoothstep((d - local_edge) / (2 * g)))  # tuck under the corridor edge
     G = GZ.reshape(nxf, nyf)
 
