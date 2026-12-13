@@ -2422,15 +2422,15 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 17726,17737,R,furniture,marshal_post,,,marshals in orange at car park gap,med,video_2023,373.4,373.6
 17729,17785,R,edge,stone_wall,mid,1,"dark stone wall with bushes, white house behind at 17780",med,video_harrison,311.1,311.8
 17732,17761,L,edge,stone_wall,mid,1,dry stone wall about 1.2 m; stone barn gable and long grey-roofed shed behind,high,video_2023,373.5,374.0
-17732,17749,R,building,house_detached,,,"2-storey grey-blue rendered house, set back behind shrubs",high,video_2023,373.5,373.8
+17713,17728,R,building,house_detached,,,"2-storey grey-blue rendered house, set back behind shrubs; [13 Dec: stations 17732-17749 -> 17713-17728, the mapped house the row means (map 5777f587; 2023 survey frame s_17720 has this house beside the rider); the film rows here run 15-35 m late against the map]",high,video_2023,373.5,373.8
 17732,17749,R,edge,building_front,high,3-5,grey-blue rendered house gable behind garden shrubs,med,video_2023,373.5,373.8
 17732,17732,R,opening,car_park,,,gap beside house with parked cars and marshals,low,video_2023,373.5,373.5
 17737,17755,L,building,farm,,,"stone barn with slate roof, gable to road, behind wall",high,video_2023,373.6,373.9
 17737,17785,L,edge,stone_wall,mid,1,"stone building with slate roof close to the road, dark shed 17820",low,video_harrison,311.2,311.8
-17737,17737,R,building,house_detached,high,5+,"white render, 2 storeys, behind hedge and trees",med,video_harrison,311.2,311.2
+17713,17728,R,building,house_detached,high,5+,"white render, 2 storeys, behind hedge and trees; [13 Dec: stations 17737-17737 -> 17713-17728, the mapped house the row means (map 5777f587, the house of the 2023 row); the film rows here run 15-35 m late against the map]",med,video_harrison,311.2,311.2
 17749,17773,R,edge,hedge,mid,2,"clipped hedge 1.2 m, big trees behind",high,video_2023,373.8,374.2
 17749,17779,R,trees,trees_close,,,large tree trunks behind hedge,med,video_2023,373.8,374.3
-17761,17761,L,building,farm,mid,2,stone building with slate gable close to road,low,video_harrison,311.5,311.5
+17748,17761,L,building,farm,mid,2,"stone building with slate gable close to road; [13 Dec: stations 17761-17761 -> 17748-17761, the mapped house the row means (the end of the long barn at the road, map 8f6c83b6 and 301338fb; 2023 frame s_17740); the film rows here run 15-35 m late against the map]",low,video_harrison,311.5,311.5
 17761,17767,L,edge,stone_wall,low,1,"wall lowers, stone pier",med,video_2023,374.0,374.1
 17767,17779,L,edge,pavement_only,,1,gravel gateway with white board,med,video_2023,374.1,374.3
 17767,17767,L,opening,drive,,,gravel gateway between stone piers with white board,med,video_2023,374.1,374.1
@@ -2737,8 +2737,8 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 21027,21084,L,trees,trees_close,,,,med,video_harrison,360.6,361.5
 21027,21084,R,trees,trees_close,,,,med,video_harrison,360.6,361.5
 21031,21121,R,edge,sod_bank,low,1,"grass verge, open pasture beyond; warning triangle ~21060",high,video_2023,438.4,440.4
-21049,21067,L,building,bungalow,,3-5,white bungalow behind hedge and trees,med,video_2023,438.8,439.2
-21059,21078,L,building,house_detached,,,grey wall of a house behind hedge,low,video_harrison,361.1,361.4
+21018,21032,L,building,bungalow,,3-5,"white bungalow behind hedge and trees; [13 Dec: stations 21049-21067 -> 21018-21032, the mapped house the row means (map b5984048; 2023 survey frame s_21020 has the bungalow beside the rider and only hedge at s_21040); the film rows here run 15-35 m late against the map]",med,video_2023,438.8,439.2
+21018,21032,L,building,house_detached,,,"grey wall of a house behind hedge; [13 Dec: stations 21059-21078 -> 21018-21032, the mapped house the row means (map b5984048, the bungalow of the 2023 row); the film rows here run 15-35 m late against the map]",low,video_harrison,361.1,361.4
 21067,21067,L,furniture,telegraph_pole,,,,med,video_2023,439.2,439.2
 21078,21224,L,edge,hedge_bank,high,1,"tall hedge bank, ivy, trees",med,video_harrison,361.4,363.6
 21078,21224,R,edge,sod_bank,low,1,"low grass bank, fields beyond; dead/ivy trees",med,video_harrison,361.4,363.6
@@ -2750,7 +2750,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 21121,21121,L,furniture,telegraph_pole,,,,med,video_2023,440.4,440.4
 21121,21231,R,edge,sod_bank,mid,1,grass bank with thin hedge; pasture beyond,high,video_2023,440.4,442.8
 21125,21125,L,furniture,telegraph_pole,,,leaning,med,video_harrison,362.1,362.1
-21222,21248,L,building,bungalow,,3-5,"white bungalow, dark slate roof, hedge in front",med,video_2023,442.6,443.2
+21200,21215,L,building,bungalow,,3-5,"white bungalow, dark slate roof, hedge in front; [13 Dec: stations 21222-21248 -> 21200-21215, the mapped house the row means (map 8d8a4451; 2023 survey frame s_21220 has the bungalow just passing, the hedge after it); the film rows here run 15-35 m late against the map]",med,video_2023,442.6,443.2
 21222,21248,L,edge,hedge,mid,1,clipped hedge in front of a white bungalow,med,video_2023,442.6,443.2
 21224,21280,L,edge,unclear,,,left hidden; parked car and drive ~21255,low,video_harrison,363.6,364.5
 21224,21457,L,trees,trees_close,,,,low,video_harrison,363.6,367.2
@@ -2766,7 +2766,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 21249,21249,R,opening,drive,,,marshals at a gate,low,video_harrison,364.0,364.0
 21256,21318,R,edge,unclear,,,right hidden,low,video_harrison,364.1,365.1
 21256,21256,R,furniture,telegraph_pole,,,,low,video_2023,443.4,443.4
-21260,21277,L,building,other,,5+,corrugated-roofed shed or building behind the hedge,low,video_2023,443.5,443.9
+21260,21277,L,building,garage_workshop,,5+,"corrugated-roofed shed or building behind the hedge; [13 Dec: value other -> garage_workshop: a shed, 2023 survey frame s_21260; drawn by data/building_fronts.csv]",low,video_2023,443.5,443.9
 21280,21416,L,edge,hedge_bank,mid,1,hedge bank with grass verge,low,video_harrison,364.5,366.6
 21286,21286,L,furniture,telegraph_pole,,,,med,video_2023,444.1,444.1
 21318,21416,R,edge,sod_bank,low,1,grass bank with hedge top; field beyond,low,video_harrison,365.1,366.6
@@ -2834,7 +2834,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 21984,22007,R,edge,sod_bank,low,1,"low grass bank, open field",med,video_2023,459.5,460.0
 21998,22158,R,trees,trees_back,,,,low,video_2023,459.8,463.2
 22007,22040,R,edge,hedge_bank,mid,1,garden hedge,med,video_2023,460.0,460.7
-22040,22063,R,building,house_detached,,5+,"white house with garden, spectators",med,video_2023,460.7,461.2
+22012,22037,R,building,house_detached,,5+,"white house with garden, spectators; [13 Dec: stations 22040-22063 -> 22012-22037, the mapped house the row means (map 858ecb3e; 2023 460.5 s has the house ahead on the right, about 20-40 m on, and hedges only after); the film rows here run 15-35 m late against the map]",med,video_2023,460.7,461.2
 22040,22058,R,edge,unclear,,,gap at a drive/garden with spectators; white house behind,low,video_2023,460.7,461.1
 22045,22045,R,opening,drive,,,drive with spectators on the footpath,low,video_2023,460.8,460.8
 22048,22103,L,edge,hedge_bank,mid,1,dark hedge; white building above ~22140,low,video_harrison,378.8,379.7
@@ -3545,7 +3545,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 26952,27204,L,trees,trees_back,,,"few trees, open country",low,video_harrison,451.8,455.4
 26952,27204,R,trees,trees_back,,,"few trees, open country",low,video_harrison,451.8,455.4
 26957,27017,L,edge,hedge,low,3-5,dry grass verge then low hedge; open fields and moor beyond,high,video_2023,553.2,554.2
-26957,26969,R,building,other,,,dark timber and slate bus-shelter style shed,med,video_2023,553.2,553.4
+26957,26969,R,building,garage_workshop,,,"dark timber and slate bus-shelter style shed; [13 Dec: value other -> garage_workshop: a small shed, 2023 553.0 s; drawn by data/building_fronts.csv]",med,video_2023,553.2,553.4
 26957,26969,R,edge,building_front,high,3-5,dark timber-and-slate shed or shelter behind verge,med,video_2023,553.2,553.4
 26969,27053,R,edge,hedge_bank,mid,2,hedge on bank above dry grass verge,high,video_2023,553.4,554.8
 26979,27133,L,edge,hedge,low,2,"low hedge/verge, open hillside beyond; black-white painted kerb near 27000",med,video_harrison,452.2,454.4
@@ -3589,7 +3589,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 27348,27397,L,furniture,telegraph_pole,,,wires,med,video_2023,559.6,560.7
 27348,27397,R,furniture,telegraph_pole,,,pole with overhead wire,high,video_2023,559.6,560.7
 27365,27397,L,building,terrace,,,stone and cream rendered two storey slate roofs with chimneys; white low walls,high,video_2023,559.9,560.7
-27365,27376,R,building,cottage,,,cream single-storey cottage with white wall,med,video_harrison,457.8,458.0
+27395,27408,R,building,cottage,,,"cream single-storey cottage with white wall; [13 Dec: stations 27365-27376 -> 27395-27408, the mapped house the row means (map 9e1f5778, the cottage at the pavement of the 2023 edge row 27,410 R; Harrison 457.6 s has it beyond the forecourt); the film rows here run 15-35 m late against the map]",med,video_harrison,457.8,458.0
 27371,27397,L,edge,garden_wall_low,low,3-5,low white wall and gardens; terrace houses behind,high,video_2023,560.0,560.7
 27371,27376,R,edge,hedge,mid,3-5,metal gate gap by hedge,med,video_2023,560.0,560.1
 27376,27392,L,building,shop,,,"white building, yellow shop fascia",med,video_harrison,458.0,458.3
