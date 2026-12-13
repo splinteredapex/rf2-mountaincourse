@@ -154,6 +154,14 @@ texture_budget:
                                       cc0.details.stonework.size: 2048, cc0.details.whitewash.size: 2048}}
     # tree bark (oak/ash furrowed, beech/sycamore smooth): 1024 -> 2048
     bark:         {on: true, set: {cc0.details.bark.size: 2048, cc0.details.bark_smooth.size: 2048}}
+    # ---- tier 2 (Chris approved 13 Dec, in this order)
+    # wall variety: d_stone / n_stone become a 4 m tile of two dry-stone scans, [rock_wall_05 stacked_stone_wall / the
+    # reverse], joined along stone edges (pipeline/textures.py _cc0_pair), so a long wall repeats every 4 m, not 2 m.
+    # 8192 keeps tier 1's 2,048 texels/m (4096 here = 1,024 texels/m and +0 MB). stacked_stone_wall: Poly Haven 4K, CC0
+    # (real 2.0 m). Overrides `stone` above (items apply in order). SEEN: Manx walls are flat dry slate courses (f_0374,
+    # f_0036); ESTIMATED: that the two scans read as one wall
+    wall_variety: {on: true, set: {cc0.details.stone.size: 8192,
+                                   cc0.details.stone.pair: {set: stacked_stone_wall, seam_m: 0.2, height_k: 1.0}}}
 
 pbr:
   enabled: true
