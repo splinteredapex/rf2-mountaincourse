@@ -321,6 +321,7 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     enabled: true
     hedges: {enabled: true, step_m: 1.0, ragged: 1.0, lean_m: 0.08}
     walls: {enabled: true, step_m: 1.5, batter: 0.08, relief_m: 0.02, coping_share: {cap: 0.4, rough: 0.35, sod: 0.25}}
+    tufts: {enabled: true, per_m: 0.8, height_m: [0.15, 0.35], band_m: [0.3, 1.5], wall_feet_every_m: 1.5}
   contact_ao:
     enabled: true
     ground: {walls: [0.50, 1.0], hedges: [0.55, 1.2], buildings: [0.45, 0.9], barriers: [0.25, 0.5]}

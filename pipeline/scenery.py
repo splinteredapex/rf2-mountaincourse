@@ -1366,6 +1366,8 @@ class Scenery:
             age.write_log(out / "road_age_items.csv")
 
         # ---- contact darkening (item 4, capability audit): the feet for the ground, and the objects' own feet
+        if (self.c.get("near_detail") or {}).get("enabled", False):
+            self._tufts(lay, surface, P)
         self._contact_feet(out)
         if (self.c.get("near_detail") or {}).get("enabled", False):
             self._lod_fill(lay)
@@ -1559,6 +1561,79 @@ class Scenery:
         self.stats["near_wall_m"] = self.stats.get("near_wall_m", 0) + int(si[-1])
         self.stats.setdefault("near_wall_coping_m", {})
         self.stats["near_wall_coping_m"][cope] = self.stats["near_wall_coping_m"].get(cope, 0) + int(si[-1])
+
+    def _tufts(self, lay, surface, P):
+        """Verge grass tufts (item 3c): small two-card clumps of the shrub atlas's long grass (veg_shrubs, no new
+        texture), kind Tufts (Full detail only, drawn to performance.draw_m Tufts: 100 m, no shadow). In the band
+        band_m past the road edge, per_m a metre a side on average, in groups; and at the road-facing foot of stone
+        walls every wall_feet_every_m, half of them. Not on pavement, junction mouths, side roads, the pit strip or the
+        open Mountain above scenery.moor_bank_above_m (MoorCover dresses it). SEEN: long grass along the verges and wall
+        feet (2023 film 358 s Cronk y Voddy, 114 s Union Mills). ESTIMATED: density, sizes. Pixel cost: alpha cards at
+        the camera's feet; keep them short and sparse (capability audit, risks)."""
+        tc = {"enabled": True, "per_m": 0.8, "height_m": [0.15, 0.35], "band_m": [0.3, 1.5], "wall_feet_every_m": 1.5,
+              **((self.c.get("near_detail") or {}).get("tufts") or {})}
+        if not tc["enabled"]:
+            return
+        rr = rng_for(("tufts", round(float(self.pe[0]), 1), round(float(self.pn[0]), 1)))
+        h0, h1 = (float(x) for x in tc["height_m"])
+        b0, b1 = (float(x) for x in tc["band_m"])
+        moor_z = float(self.c.get("moor_bank_above_m", 230))
+        self.junctions()
+        n_st = len(self.st)
+        step = np.r_[np.diff(self.st), 0.0]
+        pts, outs = [], []
+        for col, sg in ((0, 1.0), (1, -1.0)):
+            lam = float(tc["per_m"]) * np.maximum(step, 0.0) * rr.choice([0.0, 0.6, 1.0, 1.8], n_st, p=[0.25, 0.25, 0.3, 0.2])
+            cnt = rr.poisson(lam)
+            ok = ~self.pav[:, col] & ~self.junc[:, col] & ~self.mouth[:, col]
+            for i in np.nonzero((cnt > 0) & ok)[0]:
+                for _ in range(int(cnt[i])):
+                    u = rr.uniform(b0, b1)
+                    a = rr.uniform(0, max(step[i], 0.1))
+                    o = sg * (self.half[i] + u)
+                    x = self.pe[i] + self.le[i] * o + self.te[i] * a
+                    y = self.pn[i] + self.ln[i] * o + self.tn[i] * a
+                    pts.append((x, y))
+                    outs.append((-sg * self.le[i], -sg * self.ln[i]))
+        every = float(tc["wall_feet_every_m"])
+        for d, h, w, mat, kind, base in list(self.__dict__.get("edge_log", [])):
+            if not str(mat).startswith(("stone_wall", "wall")) or float(base) > 0.3 or len(d) < 2 or every <= 0:
+                continue
+            d = np.asarray(d, float)
+            s0 = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
+            if s0[-1] < 2.0:
+                continue
+            si = np.arange(rr.uniform(0, every), s0[-1], every)
+            si = si[rr.random(len(si)) < 0.5]
+            if not len(si):
+                continue
+            q = np.c_[np.interp(si, s0, d[:, 0]), np.interp(si, s0, d[:, 1])]
+            t = np.gradient(d, axis=0)
+            t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
+            nr = np.c_[-np.interp(si, s0, t[:, 1]), np.interp(si, s0, t[:, 0])]
+            i_, o_, _ = surface.station_offset(q[:, 0], q[:, 1])
+            toward = -np.sign(o_)[:, None] * np.c_[self.le[i_], self.ln[i_]]          # unit, toward the road
+            side = np.sign((nr * toward).sum(1))[:, None]
+            f = q + nr * side * (float(w) / 2 + rr.uniform(0.04, 0.2, len(q)))[:, None]
+            for k in range(len(f)):
+                pts.append((float(f[k, 0]), float(f[k, 1])))
+                outs.append((float(toward[k, 0]), float(toward[k, 1])))
+        if not pts:
+            return
+        pts = np.asarray(pts)
+        outs = np.asarray(outs)
+        i_, o_, _ = surface.station_offset(pts[:, 0], pts[:, 1])
+        past = np.abs(o_) - self.half[i_]
+        z = surface(pts[:, 0], pts[:, 1])
+        keep = (past >= b0 - 0.05) & (z < moor_z) & ~self.on_tarmac(surface, pts[:, 0], pts[:, 1]) & \
+            ~self.on_side_road(pts[:, 0], pts[:, 1]) & ~self.in_pit_strip(surface, pts)
+        keep &= ~self.pav[i_, np.where(o_ > 0, 0, 1)]
+        n = 0
+        for (x, y), zz, (ox, oy) in zip(pts[keep], z[keep], outs[keep]):
+            m = lay.mesh("Tufts", "veg_shrubs", x, y)
+            bank_clump(m, P, rr, "grass", x, y, float(zz), rr.uniform(h0, h1), rr.uniform(0.18, 0.32), np.array([ox, oy]))
+            n += 1
+        self.stats["tufts"] = n
 
     def _lod_fill(self, lay):
         """Two-level instances (item 3): each LOD1 is the plain shape its generator drew plus every LOD0 face that is

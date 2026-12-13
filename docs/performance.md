@@ -158,6 +158,13 @@ more coarsely, to 3 m at most, to stay under 16,000 triangles).
   stone: stones on edge), else by `coping_share` (cap 0.4, rough 0.35, sod 0.25, ESTIMATED). Cap and slab stand 4 cm
   proud of the face. About 17 triangles a metre against 5.
 
+- Tufts (`scenery.near_detail.tufts`, `Scenery._tufts`): two-card clumps of the shrub atlas's long grass, 0.15-0.35 m,
+  kind `Tufts` (Full detail only, `draw_m` 100 m, no shadow), 0.8 a metre a side on average in the 0.3-1.5 m band past
+  the road edge (in groups, a quarter of the stations bare), and at the road-facing foot of stone walls every 1.5 m
+  (half of them). None on pavement, mouths, side roads, the pit strip, or above `moor_bank_above_m` (MoorCover). Pilot:
+  2,394 tufts, 19 k triangles over 5 km. Alpha cards at the camera's feet are the pixel cost at 7680 x 1440: keep them
+  short and sparse; `tufts.enabled: false` or `detail` to drop them.
+
 ## Not done
 
 - Lower-detail copies of buildings and walls for the distance (they are already a few faces each).
