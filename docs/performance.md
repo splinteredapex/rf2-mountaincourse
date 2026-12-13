@@ -68,6 +68,17 @@ The draw budget keeps counting merged verges as verges (4 km, as before), from t
 In the game ground instances carry no `LODOut` in the `.scn`; the GMT's own range (0-3,000 m, the exporter's default)
 applies, merged or not.
 
+### Contact darkening (item 4): the file the scenery build writes
+
+`build/<section>/contact_feet.npz`, written at the end of `Scenery.build` (deleted by `build_track` before the scenery
+build, so only this build's feet count): `p` (n, 2) foot points every 0.5 m in **world easting/northing** (as the
+generators use, before the origin is taken off), `kind` (n,) str (`wall`, `hedge`, `bank`, `building`, `barrier`;
+anything else counts as wall), `h` (n,) height. The track's ground is now written **after** the scenery build;
+`build_track.load_contact` darkens vertex colour of `Verge*`, `Terrain*` and `SideRoads*` only (never the road, pit
+lane or collision verges): `1 - s * exp(-d / falloff)`, the darkest group wins, `s, falloff` from
+`scenery.contact_ao.ground` or the audit's values. The log prints feet, vertices darkened and the mean factor within
+1 m of a foot (audit: 0.6-0.75 wanted). Pilot test with every wall and hedge vertex as a foot: 0.81.
+
 ### Two-level instances (item 2b): how a generator uses them
 
 `Layer.mesh(kind, material, e, n, lod=0)` in `pipeline/scenery.py`:

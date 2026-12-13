@@ -455,6 +455,64 @@ def ease_corners(e, n, min_radius, spacing=0.25):
     return e, n
 
 
+# ----------------------------------------------------------------------------- contact darkening (item 4)
+CONTACT_DEFAULT = {"walls": [0.35, 0.6], "hedges": [0.40, 0.9], "buildings": [0.30, 0.5], "barriers": [0.20, 0.4]}
+GROUND_PREFIXES = ("Verge", "Terrain", "SideRoads")      # never RaceSurface, PitLane, CollVerge: the road is untouched
+
+
+def contact_group(kind: str) -> str:
+    k = str(kind).lower()
+    if k.startswith(("hedge", "bank", "sod")):
+        return "hedges"
+    if k.startswith(("build", "house", "bld")):
+        return "buildings"
+    if k.startswith(("barrier", "bale", "air")):
+        return "barriers"
+    return "walls"
+
+
+def load_contact(path: Path, origin_en, cfg: dict):
+    """Item 4 (capability audit): ground vertex colour darkened where walls, hedges, banks, buildings and barriers meet
+    the ground. Reads `path` (build/<section>/contact_feet.npz, written by the scenery build, pipeline/scenery.py):
+        p     (n, 2) foot points every 0.5 m, world easting/northing (as the scenery generators use)
+        kind  (n,) str: wall, hedge, bank, building, barrier (anything else counts as wall)
+        h     (n,) height of what stands there (not used yet)
+    factor = 1 - s * exp(-d / falloff) at distance d from the nearest foot point of each group, the darkest group wins.
+    s and falloff per group from scenery.contact_ao.ground {group: [s, falloff_m]} (course.yaml), else the audit's
+    values. Returns (callable(material, name, v_local) -> factor (n,) or None, stats dict), or (None, reason) when off
+    (corridor.contact_darkening.enabled false, scenery.contact_ao.enabled false) or the file is absent."""
+    cc = {"enabled": True, **(cfg.get("corridor", {}).get("contact_darkening") or {})}
+    ao = (cfg.get("scenery") or {}).get("contact_ao") or {}
+    if not cc["enabled"] or ao.get("enabled") is False:
+        return None, "off in config"
+    if not path.exists():
+        return None, f"no {path.name}"
+    from scipy.spatial import cKDTree
+    d = np.load(path, allow_pickle=True)
+    p = np.asarray(d["p"], float).reshape(-1, 2) - np.asarray(origin_en, float)[None, :]
+    kinds = np.array([contact_group(k) for k in np.asarray(d["kind"]).astype(str)]) if "kind" in d else np.full(len(p), "walls")
+    params = {**CONTACT_DEFAULT, **{k: list(v) for k, v in (ao.get("ground") or {}).items()}}
+    trees = {g: (cKDTree(p[kinds == g]), float(params[g][0]), float(params[g][1])) for g in params if (kinds == g).any()}
+    stats = {"feet": int(len(p)), "by_group": {g: int((kinds == g).sum()) for g in trees}, "vertices_darkened": 0,
+             "near_sum": 0.0, "near_n": 0}
+
+    def factor(material, name, v):
+        if not str(name).startswith(GROUND_PREFIXES) or not len(v):
+            return None
+        f = np.ones(len(v))
+        near1 = np.zeros(len(v), bool)
+        for tree, s_, fall in trees.values():
+            dist, _ = tree.query(v[:, :2], distance_upper_bound=6.0 * fall)
+            ok = np.isfinite(dist)
+            f[ok] = np.minimum(f[ok], 1.0 - s_ * np.exp(-dist[ok] / fall))
+            near1[ok] |= dist[ok] <= 1.0
+        stats["vertices_darkened"] += int((f < 0.99).sum())
+        stats["near_sum"] += float(f[near1].sum())
+        stats["near_n"] += int(near1.sum())
+        return f
+    return factor, stats
+
+
 # ----------------------------------------------------------------------------- mesh helpers
 class Obj:
     def __init__(self):
@@ -1522,11 +1580,9 @@ def build(section_name: str, config=None, profile_only=False):
         materials = cfg["materials"]
     for old in list(out.glob("track*.obj")) + list(out.glob("scenery*.obj")) + list(out.glob("lod1*.obj")):
         old.unlink()                                      # a rebuild may produce fewer files than the last one
-    nfaces, track_files = obj.write(out / "track.obj", materials)
-    if lights:
-        write_lights(out / "track_lights.obj", lights)
-        track_files.append("track_lights.obj")
-    write_scn_instances(out / "scn_instances.txt", [o[0] for o in obj.objects])
+    # item 4: the track (ground) is written after the scenery build, so the ground can be darkened at the feet the
+    # scenery writes to contact_feet.npz. Nothing in the scenery build reads track*.obj from disk (checked 13 Dec).
+    (out / "contact_feet.npz").unlink(missing_ok=True)     # only this build's feet count
 
     scenery_info = {}
     if scn is not None:
@@ -1583,6 +1639,19 @@ def build(section_name: str, config=None, profile_only=False):
         write_atlases(out / "textures")          # bld_wall / bld_roof / veg_leaf atlases (TGA for the game, PNG to look at)
         scenery_info = {**scn.stats, "scenery_objects": len(names), "scenery_faces": sfaces,
                         "scenery_files": scenery_files}
+
+    obj.contact, cstat = load_contact(out / "contact_feet.npz", (e0, n0), cfg)
+    nfaces, track_files = obj.write(out / "track.obj", materials)
+    if obj.contact is not None:
+        cstat["mean_factor_within_1m"] = round(cstat.pop("near_sum") / max(cstat.pop("near_n"), 1), 3)
+        print(f"contact darkening of the ground (item 4): {cstat}")
+        scenery_info["contact_darkening"] = cstat
+    else:
+        print(f"contact darkening of the ground (item 4): none ({cstat})")
+    if lights:
+        write_lights(out / "track_lights.obj", lights)
+        track_files.append("track_lights.obj")
+    write_scn_instances(out / "scn_instances.txt", [o[0] for o in obj.objects])
 
     with (out / "centreline.csv").open("w", newline="") as f:
         wr = csv.writer(f)

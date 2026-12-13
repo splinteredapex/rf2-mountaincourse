@@ -156,6 +156,11 @@ corridor:                      # ground strip either side of the road, blended i
   # 1 km terrain piece (one object per piece and material, materials kept apart), full lap only. About 250 fewer objects
   # in the worst view, same triangles (pipeline/build_track.py Obj._merge_ground). enabled: false = as v16u.
   ground_merge: {enabled: true, verges_into_terrain: true, max_tris: 16000}
+  # Item 4 plumbing (capability audit, 13 Dec): ground vertex colour darkened at the feet of walls, hedges, banks,
+  # buildings and barriers that the scenery build writes to build/<section>/contact_feet.npz (no file: no darkening).
+  # Strength and fall-off per group from scenery.contact_ao.ground, else walls 0.35/0.6 m, hedges 0.40/0.9 m, buildings
+  # 0.30/0.5 m, barriers 0.20/0.4 m. Verges, terrain and side roads only; never the road. false = as v16u.
+  contact_darkening: {enabled: true}
 
 drives:                        # fusing logged runs into a road profile (pipeline/fuse_drives.py)
   station_step_m: 2.0
