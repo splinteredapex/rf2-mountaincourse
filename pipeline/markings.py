@@ -58,6 +58,8 @@ def survey_marking(r):
         return "word"
     if v in ("unclear", "worn", ""):
         return None
+    if k == "arrow" and v == "none":                   # a row checked and found empty (Quarterbridge, 13 Dec)
+        return None
     if k == "centre":
         return {"lane_dashes": "centre_lane_dashes" if low else "survey_lane",
                 "lane_line": "survey_lane",
