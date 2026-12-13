@@ -1214,6 +1214,10 @@ class Scenery:
         # the road (2023: the Mountain Mile lost its post-and-wire fences, review-v15 4.1 item 5)
         gone = [(float(a_), float(b_)) for a_, b_, *_ in (self.c.get("fences_removed") or [])]
         st_kd = cKDTree(np.c_[self.pe, self.pn]) if gone else None
+        mb_ = self.c.get("manx_banks") or {}
+        mb_on = bool(mb_.get("enabled")) and bool(mb_.get("film_before_mapped_hedge", True))
+        mb_skip = [(float(a_), float(b_)) for a_, b_ in mb_.get("skip_m", [])]
+        self.lined_hedge = np.zeros((len(self.st), 2), bool)   # lined by a mapped hedge whose drawing waits for the film edges
         for r, g in self.infra:
             spec = WALL_LIKE.get(r["class"])
             if not spec or r["subtype"] != "barrier" or g.geom_type not in ("LineString", "MultiLineString"):
@@ -1227,6 +1231,18 @@ class Scenery:
                     continue
                 d = np.asarray(shapely.segmentize(part, 2.0).coords)[:, :2]
                 mark(self.lined, d, 0.0, 8.0, 2)
+                if mat == "hedge" and mb_on:
+                    # Manx banks (capture review 0.19.2 WP1): a mapped hedge no longer blocks the film's own reading of
+                    # the edge (59,220-59,480 m left: the 2023 film's "tall dense hedge on bank with gorse, bramble"
+                    # was drawn as the map's 1.7 m hedge shell). It is drawn after the film edges, and only where the
+                    # film drew no wall, bank or hedge of its own near the road (_map_hedges_after_survey).
+                    s_h = float(np.asarray(self.st)[self._kd_st().query(d[len(d) // 2])[1]])
+                    if not any(a_ <= s_h <= b_ for a_, b_ in mb_skip):
+                        mark(self.lined_soft, d, 0.0, 8.0, 2)
+                        mark(self.lined_hedge, d, 0.0, 8.0, 2)
+                        keep_h = edge_dist(d[:, 0], d[:, 1]) >= clear
+                        self.__dict__.setdefault("_map_hedge_jobs", []).append((d, keep_h, h, w))
+                        continue
                 # a mapped wire fence 3 m or more back is "soft": it does not stop a wall, bank or hedge the film saw
                 # nearer the road (12 Dec, the Verandah, 47.5-48.2 km right: 2023 film, high confidence, a 1 m
                 # slate retaining wall at the road edge with the fence above it; the mapped fence blocked 250 m of it)
@@ -1277,6 +1293,7 @@ class Scenery:
         if self.c.get("use_film_survey", True):
             self._survey_edges(lay, surface, P)
             self._survey_trees(lay, surface, P)
+        self._map_hedges_after_survey(lay, surface, P)
         src["film"] = self.lined & ~src["map"]
 
         # ---- trees and roadside hedges from canopy-height data, where it has been fetched
@@ -3518,6 +3535,120 @@ class Scenery:
                 m.face(ring[j], tt)
         self.stats["air_fence_m"] = self.stats.get("air_fence_m", 0) + int(s_all[-1])
 
+    def _kd_st(self):
+        if getattr(self, "_st_kd", None) is None:
+            self._st_kd = cKDTree(np.c_[self.pe, self.pn])
+        return self._st_kd
+
+    def _map_hedges_after_survey(self, lay, surface, P):
+        """Mapped hedges held back by scenery.manx_banks (film_before_mapped_hedge): drawn now, except where the film
+        survey drew its own wall, bank or hedge on that side within 4.5 m of the road edge (the film's reading wins
+        there; the map's hedge was the 1.7 m shell). Mapped hedges further back (field boundaries) are kept."""
+        jobs = self.__dict__.pop("_map_hedge_jobs", [])
+        solid = getattr(self, "survey_solid", None)
+        drop_m = 0
+        for d, keep, h, w in jobs:
+            keep = keep.copy()
+            if solid is not None:
+                i_, o_, _ = surface.station_offset(d[:, 0], d[:, 1])
+                col_ = np.where(o_ > 0, 0, 1)
+                near = (np.abs(o_) - self.half[i_]) < 4.5
+                gone = solid[i_, col_] & near
+                drop_m += int(gone.sum() * 2)
+                keep &= ~gone
+            for run in _runs(keep):
+                if len(run) >= 2:
+                    self._wall(lay, d[run], h, w, "hedge", surface, P)
+        self.stats["manx_map_hedge_left_to_film_m"] = drop_m
+
+    def _manx_bank(self, lay, d, h, w, surface, P, base=0.0):
+        """A film hedge bank as a Manx sod bank (capture review 0.19.2 WP1, 13 Dec 2026): an earth-and-stone bank about
+        0.9-1.3 m high, turfed, its road face clothed as every bank, and on its top a broken growth: lengths of low
+        thorn hedge (6-22 m) with gaps of gorse, bramble and the odd hawthorn between them, never one level box.
+        The 0.19.2 build drew every hedge bank as a 2.3-2.4 m shell on a low turf step (20 km of `hedge_bank:high`).
+        SEEN (2023 onboard 412.9 s Barregarrow, 1226.9 s Bedstead, 1171.0 s Brandish; the rows' notes): banks with
+        gorse and thorn on top, the top ragged and gappy. ESTIMATED: every number (config scenery.manx_banks).
+        h: the edge's height as seen, the leafy fringe taken off (as for any hedge)."""
+        mb = self.c.get("manx_banks") or {}
+        d = np.asarray(d, float)
+        seed_ = (round(float(d[0, 0]), 1), round(float(d[0, 1]), 1))
+        rr = rng_for(("manx_bank", *seed_))
+        note = getattr(self, "_edge_note", "") or ""
+        tr = verdure.decode(getattr(self, "_edge_traits", None))
+        b0, b1 = mb.get("bank_m", [0.9, 1.3])
+        bh = float(min(rr.uniform(b0, b1), max(0.6, h - 0.35)))
+        wb_ = max(w + 0.6, 1.4) * float(mb.get("bank_width", 1.0))
+        self._bank_under_hedge = True
+        self._wall(lay, d, bh, wb_, "bank", surface, P, kind="Walls", base=base, clumps=False)
+        self._bank_under_hedge = False
+        s = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
+        if s[-1] < 2.0:
+            return
+        # the stretch's own rule (gorse on the exposed stretches) and the road side of the bank
+        if getattr(self, "_hull_kd", None) is None:
+            self._hull_kd = cKDTree(np.c_[self.pe, self.pn])
+        mid_ = len(d) // 2
+        fl_ = self.flavour(int(self._hull_kd.query(d[mid_])[1]))
+        # how much of the top is gap (gorse and bramble only): less where the note says dense, tall or continuous
+        gs_ = float(mb.get("gap_share", 0.35))
+        if re.search(r"dense|thick|continuous|tall|tunnel|overhang", note, re.I):
+            gs_ *= float(mb.get("dense_gap_factor", 0.4))
+        lo_h, hi_h = mb.get("hedge_piece_m", [6.0, 22.0])
+        lh_ = (lo_h + hi_h) / 2
+        lg_ = lh_ * gs_ / max(1.0 - gs_, 0.05)
+        grow = max(h - bh, float(mb.get("growth_min_m", 0.35)))      # growth above the bank's top, as seen without the fringe
+        pieces, at, on = [], 0.0, rr.random() > gs_
+        while at < s[-1] - 0.5:
+            ln_ = rr.uniform(lo_h, hi_h) if on else max(2.0, rr.uniform(0.5, 1.5) * lg_)
+            b_ = min(at + ln_, s[-1])
+            if s[-1] - b_ < 2.0:
+                b_ = s[-1]
+            pieces.append((at, b_, on and b_ - at >= 3.0))
+            at, on = b_, not on
+        sh = lay.mesh("Shrubs", "veg_shrubs", *d[mid_])
+        looks_n, p_n = verdure.growth_mix(tr, fl_, "top")
+        mix_c = dict(mb.get("gap_mix") or {"gorse": 0.45, "bramble": 0.25, "hawthorn": 0.1, "bracken": 0.12, "grass": 0.08})
+        fls_ = float(mb.get("flower_share", 0.15))
+        if "gorse" in mix_c:
+            mix_c["gorse_flower"] = mix_c["gorse"] * fls_
+            mix_c["gorse"] *= 1 - fls_
+        mix = {k: 0.5 * v / sum(mix_c.values()) for k, v in mix_c.items()}
+        for k, v in zip(looks_n, p_n):
+            mix[k] = mix.get(k, 0.0) + 0.5 * float(v)
+        looks, pk = list(mix), np.array(list(mix.values()), float)
+        pk = pk / pk.sum()
+        zb = surface(d[:, 0], d[:, 1]) + base
+        base_h = float(mb.get("hedge_base_share", 0.8)) * bh
+        hw_ = float(mb.get("hedge_width_share", 0.6)) * wb_
+        for a_, b_, hedge_ in pieces:
+            if hedge_:
+                inner = (s > a_) & (s < b_)
+                sp_ = np.r_[a_, s[inner], b_]
+                dp = np.c_[np.interp(sp_, s, d[:, 0]), np.interp(sp_, s, d[:, 1])]
+                hp = grow * rr.uniform(0.75, 1.15) + (bh - base_h)
+                self._wall(lay, dp, hp, hw_, "hedge", surface, P, kind="Hedges", base=base + base_h)
+                self.stats["manx_hedge_top_m"] = self.stats.get("manx_hedge_top_m", 0) + int(b_ - a_)
+                continue
+            # a gap: gorse, bramble and the odd hawthorn on the bank's top, a clump every gap_every_m
+            at_ = a_ + rr.uniform(0.2, 1.0)
+            ge0, ge1 = mb.get("gap_every_m", [1.0, 2.2])
+            while at_ < b_ - 0.3:
+                look = str(rr.choice(looks, p=pk))
+                x_ = float(np.interp(at_, s, d[:, 0])) + rr.normal(0, wb_ * 0.07)
+                y_ = float(np.interp(at_, s, d[:, 1])) + rr.normal(0, wb_ * 0.07)
+                zt = float(np.interp(at_, s, zb)) + bh * 0.92
+                if look == "hawthorn":
+                    hh_, r_ = rr.uniform(1.0, 1.9) * max(grow, 0.6), rr.uniform(0.8, 1.3)
+                elif look in ("gorse", "gorse_flower", "bramble"):
+                    hh_, r_ = rr.uniform(0.7, 1.1) * max(grow, 0.6), rr.uniform(0.6, 1.1)
+                else:
+                    hh_, r_ = rr.uniform(0.45, 0.8), rr.uniform(0.45, 0.8)
+                shrub_cards(sh, P, rr, look, x_, y_, zt, hh_, r_)
+                self.stats["manx_gap_clumps"] = self.stats.get("manx_gap_clumps", 0) + 1
+                at_ += rr.uniform(ge0, ge1)
+            self.stats["manx_gap_m"] = self.stats.get("manx_gap_m", 0) + int(b_ - a_)
+        self.stats["manx_banks"] = self.stats.get("manx_banks", 0) + 1
+
     def _wall(self, lay, d, h, w, mat, surface, P, kind=None, base=0.0, clumps=True):
         if mat == "hedge" and base == 0.0 and kind in (None, "Hedges") and self.c.get("leaf_cards", True):
             # v16q captures (c006_018, c011_020, c015_024, c018_006; run-v16q-captures): hedges stood as sheer boxes
@@ -3541,6 +3672,9 @@ class Scenery:
             # ground (Run 12 stills: 3-4 m flat leaf boxes on nearly every rural stretch). The bank takes
             # `hedge_bank_share` of the height (held to 0.7-1.3 m, varied per hedge), grassed, with the hedge
             # above it, narrower and set back a little. ESTIMATED proportions (Manx sod hedges, film frames).
+            if getattr(self, "_manx_wall", False) and self.c.get("film_verdure", True) and \
+                    verdure.decode(getattr(self, "_edge_traits", None))["style"] != "c":
+                return self._manx_bank(lay, d, h, w, surface, P, base)
             rr = rng_for(("hedge_bank_h", round(float(d[0, 0]), 1), round(float(d[0, 1]), 1)))
             bh = float(np.clip(h * self.c.get("hedge_bank_share", 0.45), min(0.7, 0.5 * h), 1.3) * rr.uniform(0.85, 1.15))
             wb_ = max(w + 0.6, 1.4)
@@ -3672,6 +3806,10 @@ class Scenery:
                     tv = 0.92 + verdure.wander(s_all, rr_, rr_.uniform(12, 30), 0.08)
                     tq = verdure.wander(s_all, rr_, rr_.uniform(15, 40), 0.05)
                     tint_k = np.clip(np.c_[tv * (1 + tq), tv, tv * (1 - tq)], 0.0, 1.0)
+                    if getattr(self, "_manx_wall", False):
+                        # Manx banks (capture review 0.19.2 WP1 fix 4): the hedges read lime against the films' olive;
+                        # darker and less yellow-green (green and blue down more than red). ESTIMATED factors.
+                        tint_k = np.clip(tint_k * np.array((self.c.get("manx_banks") or {}).get("leaf_tint", [0.9, 0.84, 0.78]), float), 0.0, 1.0)
                 else:
                     ph2 = rr_.uniform(0, 2 * np.pi, 2)
                     swell = 0.14 * np.sin(2 * np.pi * s_all / rr_.uniform(20, 40) + ph2[0]) + 0.08 * np.sin(2 * np.pi * s_all / rr_.uniform(7, 11) + ph2[1])
@@ -3935,6 +4073,8 @@ class Scenery:
         if rural and mat == "hedge" and s_all[-1] > 1:
             # leafy, uneven top edge: a cut-out fringe (hedge_edge) standing on the hedge's centre line
             fr = lay.mesh("Shrubs", "hedge_edge", *d[len(d) // 2])
+            fr_t = tuple(float(v_) for v_ in (self.c.get("manx_banks") or {}).get("leaf_tint", [0.9, 0.84, 0.78])) \
+                if getattr(self, "_manx_wall", False) else None
             sink = 0.4 if not clipped else 0.68       # a clipped hedge shows only the fringe's short sprays
             if getattr(self, "_fringe_rise", None) is not None:
                 # heights by survey class: the fringe shows the rise the survey loop took off the body (half cover 0.72 m
@@ -3949,7 +4089,7 @@ class Scenery:
                 un_ = nn / max(np.linalg.norm(nn), 1e-9)         # each face's own normal, turned part of the way up
                 for sg_n in (1.0, -1.0):
                     q_ = np.array([0.0, 0.0, normals.CARD_ROUND[0]]) + un_ * sg_n
-                    fr.face(pts, nn * sg_n, uv, vn=[q_ / np.linalg.norm(q_)] * 4)
+                    fr.face(pts, nn * sg_n, uv, vn=[q_ / np.linalg.norm(q_)] * 4, tint=fr_t)
                 if shaggy and not clipped and (ends is None or min(ends[k], ends[k + 1]) > 0.98):
                     # leafy sprays standing out of both faces, leaning outward, one per 2 m a side; not on the tapered
                     # ends, where a spray spanned the taper as one flat pale triangle 2-3 m tall (12 Dec, every hedge end at
@@ -3963,8 +4103,8 @@ class Scenery:
                         t0_, t1_ = Et[k] + sg_ * un * 0.35, Et[k + 1] + sg_ * un * 0.35
                         sp = [P(*a0_, zlo0), P(*a1_, zlo1), P(*t1_, z[k + 1] + hk[k + 1] - 0.05), P(*t0_, z[k] + hk[k] - 0.05)]
                         so = np.array([*(un * sg_), 0.6])
-                        fr.face(sp, so, uv)
-                        fr.face(sp, -so, uv)
+                        fr.face(sp, so, uv, tint=fr_t)
+                        fr.face(sp, -so, uv, tint=fr_t)
             if veg and not clipped and s_all[-1] > 6 and base < 0.5:
                 # what grows out of and under a field hedge (2023 film 28,500 m left: bramble and long grass at the foot,
                 # shoots above the cut; 20,700 m right: thorn grown out). A clump at the road-side foot every 2.5-6 m (long
@@ -4080,6 +4220,11 @@ class Scenery:
             if veg:
                 looks_t, p_t = verdure.growth_mix(tr, fl_, "top")
                 gap_t = (8.0, 20.0) if tr["face"] == "b" else (1.5, 4.5)
+                if getattr(self, "_manx_edge", False):
+                    # Manx banks: one growth on a sod bank's top (the survey's scrub pass is not drawn over it), lower and
+                    # in clumps with grass between: 2023 film 412.9 s, Barregarrow right, a grass bank with gorse patches,
+                    # drawn as a row of 2 m cones (bank 1.15 m + clumps up to 2.2 m on top). ESTIMATED.
+                    gap_t = tuple(float(g_) * float((self.c.get("manx_banks") or {}).get("bank_top_gap_x", 1.6)) for g_ in gap_t)
             else:
                 looks_t, p_t, gap_t = ["gorse", "bracken", "heather", "gorse_flower"], [0.45, 0.35, 0.15, 0.05], (3.0, 9.0)
             at = rr.uniform(0, 4)
@@ -4091,7 +4236,8 @@ class Scenery:
                 hh_, rr2 = {"hawthorn": ((1.1, 2.2), (0.8, 1.3)), "fuchsia": ((0.9, 1.6), (0.7, 1.2)), "bramble": ((0.5, 0.9), (0.8, 1.4)),
                             "gorse": ((0.6, 1.3), (0.6, 1.1)), "gorse_flower": ((0.6, 1.3), (0.6, 1.1)), "grass": ((0.45, 0.8), (0.5, 0.9)),
                             "bracken": ((0.6, 1.1), (0.5, 0.9))}.get(look, ((0.4, 0.9), (0.4, 0.8)))
-                shrub_cards(sh, P, rr, look, x_, y_, zt, rr.uniform(*hh_), rr.uniform(*rr2))
+                hs_ = float((self.c.get("manx_banks") or {}).get("bank_top_h_x", 0.65)) if getattr(self, "_manx_edge", False) else 1.0
+                shrub_cards(sh, P, rr, look, x_, y_, zt, rr.uniform(*hh_) * hs_, rr.uniform(*rr2))
                 at += rr.uniform(*gap_t)
                 self.stats["bank_top_clumps"] = self.stats.get("bank_top_clumps", 0) + 1
 
@@ -4940,6 +5086,13 @@ class Scenery:
                 elif re.search(r"gorse|hawthorn|scrub|bramble|bushes|shrubs?\b|rhododendron|heather", nt_, re.I):
                     topf += "S"
             mh_ = NOTE_HEIGHT.search(nt_) if SURVEY_EDGE.get(r["value"]) else None
+            if mh_ and r["value"] in ("sod_bank", "hedge_bank", "hedge") and (self.c.get("manx_banks") or {}).get("enabled") and \
+                    re.search(r"fence|board|sign|post|gate|lamp|pole|barrier", nt_[max(mh_.start() - 24, 0):mh_.start()], re.I):
+                # Manx banks (capture review 0.19.2 WP1): the height a bank or hedge note states belongs to the thing
+                # named just before it ("steep grass bank; grey close-board timber fence about 1.8 m on top", 58,723 L,
+                # drew a 1.8 m bank); such a height is the fence's, so the row's class height stands
+                mh_ = None
+                self.stats["manx_note_height_not_edge"] = self.stats.get("manx_note_height_not_edge", 0) + 1
             if mh_ and not re.search(r"verge|pavement|apron|wide|strip|set back|lay-?by", nt_[max(mh_.start() - 16, 0):mh_.start()], re.I):
                 topf += "@%.1f@" % float(np.clip(float(mh_.group(1) or mh_.group(2)), 0.4, 4.0))   # the height the note states
             if SURVEY_EDGE.get(r["value"]) and EDGE_TREES.search(nt_) and not FAR_TREES.search(nt_) and not any(
@@ -5047,6 +5200,9 @@ class Scenery:
             # pass, 12 Dec: the cemetery wall and boards on the right of the start straight were never drawn)
             pit_ = self.pit_rows if col == getattr(self, "pit_side", 0) else np.zeros(len(st0), bool)
             ok = known & ~pit_ & ~jm[:, col] & ~(self.lined[:, col] & ~through) & ~self.surveyed[:, col] & ~gap
+            if not hasattr(self, "survey_solid"):
+                self.survey_solid = np.zeros((len(st0), 2), bool)
+            self.survey_solid[:, col] = ok & solid_near        # the film's own wall, bank or hedge near the road is drawn here
             want = known & ~self.surveyed[:, col]
             self.stats.setdefault("survey_blocked_km", {})[side] = {
                 "wanted": round(float(want.sum()) * step / 1000, 1),
@@ -5071,8 +5227,15 @@ class Scenery:
                     # per row; ESTIMATED: where in the class each run stands.
                     sh_cfg = self.c.get("survey_heights") or {}
                     sh_on = bool(sh_cfg.get("enabled", False))
+                    # Manx banks (capture review 0.19.2 WP1): hedge heights from the films, the bank and its ragged top
+                    # drawn by _wall (self._manx); not in the skipped stretches (the Mountain walls work)
+                    mb_ = self.c.get("manx_banks") or {}
+                    st_mid_ = float(self.st[sub[len(sub) // 2]])
+                    self._manx = bool(mb_.get("enabled")) and not any(a_ <= st_mid_ <= b_ for a_, b_ in mb_.get("skip_m", []))
                     if sh_on:
                         tab_ = (sh_cfg.get("classes") or {}).get(val[sub[0]])
+                        if self._manx and (mb_.get("classes") or {}).get(val[sub[0]]):
+                            tab_ = mb_["classes"][val[sub[0]]]
                         if tab_:
                             h = float(tab_[ci_])
                         vary_ = float(sh_cfg.get("vary", 0.0))
@@ -5204,7 +5367,9 @@ class Scenery:
                                                                            p=[0.22, 0.22, 0.2, 0.12, 0.1, 0.08, 0.06])))
                                     self.stats["survey_edge_trees"] = self.stats.get("survey_edge_trees", 0) + 1
                                 at_t += rr_t.uniform(lo_t, hi_t)
-                        if mat == "bank" and ("G" in tfc[sub[0]] or "S" in tfc[sub[0]]) and self.c.get("survey_bank_growth", True):
+                        manx_s_ = getattr(self, "_manx", False) and (self.c.get("manx_banks") or {}).get("sod_bank_one_growth", True) \
+                            and "S" in tfc[sub[0]] and self.c.get("film_verdure", True)
+                        if mat == "bank" and ("G" in tfc[sub[0]] or "S" in tfc[sub[0]]) and self.c.get("survey_bank_growth", True) and not manx_s_:
                             if "G" in tfc[sub[0]]:      # the hedge on the bank's top (ESTIMATED 1.3 m, half the bank's width)
                                 for p0 in range(0, len(dd) - 1, 100):
                                     self._wall(lay, dd[p0:p0 + 101], 1.3, float(np.clip(w * 0.5, 0.7, 1.2)), "hedge", surface, P,
@@ -5272,7 +5437,11 @@ class Scenery:
                         for p0 in range(0, len(dd) - 1, 100):
                             self._film_hedge_bank = film_bank
                             self._fringe_rise = fringe_
+                            self._manx_wall = getattr(self, "_manx", False) and mat == "hedge"
+                            self._manx_edge = getattr(self, "_manx", False)
                             self._wall(lay, dd[p0:p0 + 101], h, w, mat, surface, P)
+                            self._manx_wall = False
+                            self._manx_edge = False
                             self._film_hedge_bank = None
                             self._fringe_rise = None
                             if rlc[sub[0]].endswith("|TOP") and self.c.get("survey_railings", True):

@@ -257,6 +257,37 @@ everything where the note is silent (then the stretch's rule in `config/scenery_
   and the tree has 4 leaf clusters (was 6); only trees within 25 m cast a trunk shadow.
 - **Mountain cut slopes** (`_cut_slope`): rough grass tussocks every 2 to 5 m between the heather and gorse.
 
+### Manx banks in place of hedge shells (capture review 0.19.2 WP1, 13 Dec 2026)
+
+The capture review found hedge shells in 43 % of the 500 captures: 2-3 m lime walls where the films mostly show a sod
+bank of about 1-1.5 m topped with gorse, bramble and low thorn. One switch, `scenery.manx_banks` (config/course.yaml).
+`enabled: false` gives the 0.19.2 drawing. `skip_m` leaves 40.9-49.9 km as before (the Mountain walls work).
+
+| Part | Before | Now |
+| --- | --- | --- |
+| Height of a "high" film row (over 1.5 m, open-ended) | hedge 2.3 m, hedge bank 2.4 m (29 km of the lap) | 1.8 / 1.9 m (`classes`); a height the note states still wins |
+| Unclipped film `hedge_bank` (`scenery._manx_bank`) | a 2.4 m hedge shell grown down over a low turf step | a turfed bank `bank_m` 0.9-1.3 m, its face clothed as every bank, and on top lengths of low hedge (`hedge_piece_m` 6-22 m) with gaps (`gap_share` 0.35, x0.4 where the note says dense or tall) of gorse (15 % in flower), bramble and the odd hawthorn |
+| Sod bank the note gives gorse or scrub | the survey's scrub pass (a clump every 1.5-3.5 m, up to 1.5 m) over the bank's own top clumps: a row of 2 m cones (Barregarrow right) | one growth: the top clumps, `bank_top_gap_x` 1.6 further apart, `bank_top_h_x` 0.65 as tall |
+| Mapped (OSM) hedge | drawn first; it blocked the film's own edge (59,220-59,480 m L: the 2023 film's gorse-topped bank was the map's 1.7 m shell) | drawn after the film edges, and not where the film drew its own wall, bank or hedge within 4.5 m of the road (`film_before_mapped_hedge`) |
+| Leaf colour of film hedges | lime under the legacy shader | vertex colour x `leaf_tint` [0.9, 0.84, 0.78] (body, crown, fringe) |
+| A note height after "fence", "board", "post", "gate" | taken as the bank's (58,723 m L: a 1.8 m bank from the fence on top) | ignored; the class height stands |
+
+Clipped hedge banks ("clipped hedge on bank", garden privet) keep the old drawing at the new height. The survey rows
+were not re-classed: the `hedge:high` notes mostly describe tall hedges with trees (Bishopscourt, Bray Hill), so the
+heights come down in the config, and the notes that state a height keep it.
+
+SEEN: 2023 onboard 412.9 s (Barregarrow), 1171.0 s (Brandish), 1224.2-1226.9 s (Bedstead): banks with gorse, ragged
+tops. ESTIMATED: every number above.
+
+Cost (section builds, Full detail, worst 180-degree view, off -> on): Brandish 111,378 -> 111,240 triangles;
+Signpost to the Nook 288,706 -> 288,524; Barregarrow 229,277 -> 227,369; Glen Helen 422,102 -> 420,320; Westwood
+227,545 -> 227,279; Bishopscourt 234,207 -> 234,733; Ballacrye 289,508 -> 290,718; objects -2 to +1 per view (first
+pass, before the sod-bank growth and mapped-hedge parts; final numbers in out/hedges_manx/budget.txt, not committed).
+Before/after renders and film sheets: out/hedges_manx/ (not committed).
+
+To check in the game: hedge banks at Bedstead, Barregarrow and Bishopscourt against the films; the gaps' gorse clumps
+at speed (Shrubs draw distance); frame rate unchanged.
+
 To check in the game: crowns over the road at 4.65 m from the rider's eye (Glen Helen, Ballacrye, Glen Duff,
 Lezayre); the shrub cards on bank faces at speed (pop-in at the Shrubs draw distance); frame rate in the tunnels.
 
