@@ -35,7 +35,7 @@ import normals
 import adverts
 import verdure
 from trees import crown_cards, shrub_cards, bank_clump, CLUSTER_CELL  # noqa: F401
-from styles import ATLAS, SPECIES, FAMILY_RGB, family_of, window_uv, WINDOW_STYLES, door_uv, DOOR_STYLES, choose_species, rng_for, CELLS, Frame, atlas_colours, building_style, cell_uv, outline_with_breaks, roof_pieces
+from styles import ATLAS, SPECIES, FAMILY_RGB, family_of, paint_house, window_uv, WINDOW_STYLES, door_uv, DOOR_STYLES, choose_species, rng_for, CELLS, Frame, atlas_colours, building_style, cell_uv, outline_with_breaks, roof_pieces
 from markings import GIVE_WAY_CLASSES, Paint
 import landmark_models as lm_
 import house_types
@@ -549,6 +549,7 @@ class Layer:
             atlas, _ = CELLS[look]
             return self.mesh(kind, atlas, e, n).face(pts, normal, cell_uv(look, corners, len(pts)))
         mat, tint = fam
+        house = paint_house(look, house) or (1.0, 1.0, 1.0)
         self.mesh(kind, mat, e, n).face(pts, normal, None, tuple(min(t * h, 1.0) for t, h in zip(tint, house)))
 
 

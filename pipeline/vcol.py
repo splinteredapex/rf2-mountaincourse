@@ -26,6 +26,8 @@ def amounts():
     if not p.exists():
         return {}
     cfg = yaml.safe_load(p.read_text())
+    import texbudget                       # settings.white_paint: wall_white without its drift (mean 0.9) while on
+    texbudget.apply_white(cfg)
     return {k: float(v.get("vcol", 0.0)) for k, v in cfg.get("materials", {}).items() if isinstance(v, dict)}
 
 

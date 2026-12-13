@@ -75,6 +75,31 @@ settings:
   base_size: 1024              # macro textures (ground 256 m tile = 25 cm per texel, under the grain); 2048 in v16g added 164 MB with no visible gain (review-v16g 4)
   road_base_size: [256, 8192]  # across x along (7 m x 512 m): wear, repairs and joints repeat only every 512 m
   spec_size: 256
+  # White paint (capture review 0.19.2 WP3, 13 Dec; docs/textures.md "White paint"). White render and whitewash read
+  # grey in the game (44 captures). Measured (Chris's 0.19.2 captures, HDR off, legacy shaders; 2023 onboard frames at
+  # the same stations): the faces turned from the sun are where it goes wrong. Kate's Cottage c029_009, both walls in
+  # shade: game sRGB 80, 97, 98, 0.64 of the sunlit road's linear luminance; film (1127 s) shaded white 119-151,
+  # 138-162, 163-179, 0.8-1.1 of the sunlit road. Kirk Michael c013_029: every shaded front 60-100, the one side-lit
+  # front 200. Ballacraine c009_021 sunlit front 172-183 (2.2x the road): sunlit white is near right. Causes, in order:
+  # (1) the legacy ambient on shaded faces (the game's sky term, no bounce from the road; Ambient_Color is already 1 in
+  # every GMT material and cannot go above it); (2) the albedo chain: bld_render 236 x render_white 0.97 x the per-house
+  # paint-age shade 0.86-1.0 (scenery._building) = about 205; wall_white 214 x its vcol drift (mean 0.90) = about 193.
+  # Not causes: mips (the grain keeps mean 127 at every level), dirt overlays (none on these), the contact darkening
+  # (only the bottom 1.2 m). Fix: `colour` replaces the material's colour (the family texture) while on, and every
+  # look of the family not in `looks` keeps its albedo as before (its tint scaled by old / new colour); `looks`: the
+  # white looks' albedo, sRGB 0-1; `house_shade`: share of the per-house shade kept on those looks; `vcol`: the
+  # materials' vertex-colour drift while on; `fill`: the legacy material's emissive colour (GMT Emit_Color, 0-1),
+  # a lift that stands in for the missing bounce light on shaded faces, on the materials listed (it lifts every look
+  # of bld_render). Sized so a shaded white wall reads about the sunlit road's level (film 0.8-1.1) and a wall facing
+  # the sun stays under clipping (film 240-250). ESTIMATED until seen in the game: whether L2BUMPSPECMAPT0XT1 honours
+  # Emit_Color (fill 0 = off, then re-export the GMTs). enabled: false = as 0.19.2.
+  white_paint:
+    enabled: true
+    colour: {bld_render: [250, 249, 246], wall_white: [242, 240, 234]}
+    looks: {render_white: [0.97, 0.965, 0.95], render_black_white: [0.97, 0.97, 0.97]}
+    house_shade: 0.3
+    vcol: {wall_white: 0.0}
+    fill: {bld_render: 0.18, wall_white: 0.18}
 
 # Village depth (13 Dec 2026, review-v16w north star 8 "windows flat"): depth painted into the window and door atlases
 # (pipeline/textures.py windows(), doors()): a reveal ring round each cell (head soffit dark, jambs half lit, sill top

@@ -1625,6 +1625,8 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
             e["uv"] = {"UV_A": B, "UV_B": B, "UV_C": B, "UV_D": B}
         e["specular"] = [float(level)] * 3
         e["specular_power"] = int(power)
+        if float(spec.get("emissive", 0) or 0) > 0:   # legacy Emit_Color (settings.white_paint.fill; windows/export_gmt.py)
+            e["emissive"] = [float(spec["emissive"])] * 3
         e["detail"] = dname
         e["source"] = src
         entries[name] = e

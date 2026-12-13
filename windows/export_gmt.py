@@ -291,6 +291,11 @@ def material_for(name, tmpl, kd, maps, cache, man=None, shaders=None):
             mat["Specular_Power"] = int(e.get("specular_power", 10))
         except Exception:
             pass
+        if e.get("emissive"):   # settings.white_paint.fill (config/materials.yaml): a lift for shaded white walls
+            try:
+                mat["Emit_Color"] = list(e["emissive"])[:3] + [1.0]
+            except Exception:
+                pass
         cache[name] = mat
         return mat
     # plain: the scenery atlas TGA or a flat colour; or a textured material whose shader failed
