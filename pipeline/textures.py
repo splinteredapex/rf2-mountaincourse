@@ -521,12 +521,28 @@ def wire_fence(tex, put, post_m=2.5, height_m=1.1):
             "alpha_ref": ALPHA_REF, "specular": [0.1] * 3, "specular_power": 10}
 
 
-def road_age_textures(tex, put, reflect=0.03):
+def road_age_tones(cfg):
+    """Mean colour (0-1) of each repair material: a share of the road colour it lies on (settings.road_age_tone,
+    config/materials.yaml). None when the setting is absent: the old fixed tones (near-black seal)."""
+    t = (cfg.get("settings") or {}).get("road_age_tone")
+    if not t:
+        return None
+    mats = cfg.get("materials") or {}
+    col = lambda m: np.asarray(mats[m]["colour"], float) / 255.0   # noqa: E731
+    road, fresh = col(t.get("road", "road_asphalt")), col(t.get("fresh", "tarmac_fresh"))
+    return {"age_patch_new": road * float(t["patch_new"]), "age_patch_old": road * float(t["patch_old"]),
+            "age_seal": road * float(t["seal"]), "age_seal_joint": fresh * float(t["joint"])}
+
+
+def road_age_textures(tex, put, reflect=0.03, tones=None):
     """Textures for pipeline/road_age.py, drawn here (ours):
     age_covers        1024 x 256 atlas of four cells: square manhole, round manhole in a square surround,
                       gully grate, small valve cover (cast iron, worn bright on the raised pattern)
     age_patch_new/old saw-cut repair tarmac, 2 m tile (new: darker and blacker; old: barely darker than the road)
     age_seal          bitumen over-banding / crack seal, 1 m tile, glossy black
+    age_seal_joint    the same seal for the joints at the ends of fresh surfacing (toned to the fresh tarmac)
+    tones: road_age_tones(cfg); given, the repairs and seals take those mean colours (old repairs, not black tar;
+    Chris, 12 Dec, review-v16u finding 3) and keep their grain and sand.
     age_rubber_light/dark  tyre rubber: streaks along u (the direction of travel), alpha-tested"""
     out = {}
     N = 256
@@ -587,6 +603,8 @@ def road_age_textures(tex, put, reflect=0.03):
     put("n_age_patch.dds", nm, normal=True)
     for name, lum, warm in (("age_patch_new", 0.20, 0.0), ("age_patch_old", 0.29, 0.01)):
         rgb = g["rgb"] / g["rgb"].reshape(-1, 3).mean(0) * lum * np.array([1.0 + warm, 1.0, 1.0 - warm])
+        if tones:
+            rgb = g["rgb"] / g["rgb"].reshape(-1, 3).mean(0) * tones[name] * np.array([1.0 + warm, 1.0, 1.0 - warm])
         put(f"{name}.dds", np.clip(rgb, 0, 1), reflect=reflect)
         put(f"s_{name}.dds", np.full((64, 64, 3), 0.18))
         out[name] = {"shader": SHADERS["bump"], "kind": "bump", "detail": "road age: repair tarmac", "source": "procedural",
@@ -598,12 +616,14 @@ def road_age_textures(tex, put, reflect=0.03):
     sand = texgen.noise((m, m), (1.0, 1.0), np.random.default_rng(5), f_lo=60, beta=0.4) > 1.6
     rgb = np.full((m, m, 3), 0.055) * (1 + 0.15 * texgen.noise((m, m), (1.0, 1.0), np.random.default_rng(6), f_lo=4, f_hi=30)[..., None])
     rgb[sand] = 0.22
-    put("age_seal.dds", np.clip(rgb, 0, 1), reflect=reflect)
     put("s_age_seal.dds", np.full((32, 32, 3), 0.55))
-    out["age_seal"] = {"shader": SHADERS["bump"], "kind": "bump", "detail": "road age: bitumen seal", "source": "procedural",
-                       "slots": {"sBase": "age_seal.dds", "sSpec": "s_age_seal.dds", "sBump": "flat_nm.dds"},
-                       "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")}, "reflect": reflect,
-                       "specular": [0.6] * 3, "specular_power": 40}
+    for name in ("age_seal", "age_seal_joint"):
+        c = rgb if not tones else rgb / rgb.reshape(-1, 3).mean(0) * tones[name]
+        put(f"{name}.dds", np.clip(c, 0, 1), reflect=reflect)
+        out[name] = {"shader": SHADERS["bump"], "kind": "bump", "detail": "road age: bitumen seal", "source": "procedural",
+                     "slots": {"sBase": f"{name}.dds", "sSpec": "s_age_seal.dds", "sBump": "flat_nm.dds"},
+                     "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")}, "reflect": reflect,
+                     "specular": [0.6] * 3, "specular_power": 40}
     # rubber: streaks along u, broken; light = sparse, dark = dense
     r_ = np.random.default_rng(9)
     streak = texgen.noise((n, n), (2.0, 2.0), r_, f_lo=1, f_hi=60, beta=1.2, aniso=(1, 0.06))   # long along u (image x)
@@ -790,7 +810,8 @@ def build(section="lap", use_photo=False, only=None, preview=False):
             continue
         if name.startswith("age_"):
             if name not in entries:
-                entries.update(road_age_textures(tex, put, float(cfg.get("settings", {}).get("road_age_reflect", 0.03))))
+                entries.update(road_age_textures(tex, put, float(cfg.get("settings", {}).get("road_age_reflect", 0.03)),
+                                                 road_age_tones(cfg)))
             continue
         if spec is None and name.startswith(("ad_", "af_ad_")):
             entries[name] = advert(name, tex, put)

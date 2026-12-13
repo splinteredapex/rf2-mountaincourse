@@ -332,7 +332,7 @@ road_age:
   valve_share: 0.3                 # small square valve / stop-tap covers
   gullies_village_m: [25, 45]      # kerb-side drain grates, both sides, through built-up stretches
   gullies_rural_m: [90, 180]       # in the country (half of them, so mostly one side)
-  patches_per_km_village: 7        # saw-cut repairs in darker tarmac
+  patches_per_km_village: 7        # saw-cut repairs in darker tarmac (none drawn while village_repairs is false)
   patches_per_km_rural: 0.5        # was 3: films show plain tarmac in the country (road-surface-v16s item 3)
   trench_share: 0.2                # of patches: long utility trenches near one edge
   cross_share: 0.12                # ... trenches across a lane
@@ -358,6 +358,16 @@ road_age:
   patches_per_km_rural_dated: 3    # the worn / patched stretches keep their repairs
   gullies_rural: false             # kerb-side gullies only where there is a kerb (villages)
   no_covers_m: [[41000, 55400, "open Mountain: verge and ditch drainage"]]
+  # Chris, 12 Dec: "Approved, remove the village repair marks" (review-v16u finding 3). Every patch, trench, crack and
+  # joint seal in the villages, towns and on Glencrutchery Road was placed by rule; the 2023 film through Kirk Michael
+  # (484-493 s) and Ramsey (762.9 s) shows a clean, even road. false: none by rule in built-up stretches (pav_area)
+  # or seal_zones_m. Covers, gullies and the fresh-surfacing joints stay; repairs elsewhere are toned to the road
+  # (config/materials.yaml settings.road_age_tone). No film-seen repairs are recorded yet; add them as data if found.
+  village_repairs: false
+  no_repairs_m:                    # ... and where the built-up mask stops short of the village (the patched rows of
+    - [22437, 23437, "Kirk Michael village (data/road_resurfaced.csv)"]      # data/road_resurfaced.csv, extents estimated)
+    - [26974, 27974, "Ballaugh (data/road_resurfaced.csv)"]
+    - [37662, 38662, "Ramsey, Parliament Square (data/road_resurfaced.csv)"]
   rubber_film_m:                   # braking rubber (marks and the rubbered grip) only where a film shows it
     - [1700, 1970, "Quarterbridge (F26 f_0021, f_0160)"]
     - [3900, 4060, "Union Mills (F26 f_0068)"]
