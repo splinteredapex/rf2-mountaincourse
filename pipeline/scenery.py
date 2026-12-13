@@ -2107,10 +2107,12 @@ class Scenery:
                 pr = {"tussock": 0.8, "rush": 0.1, "bracken": 0.1}
             look = str(rr.choice(list(pr), p=list(pr.values())))
             (h0, h1), (r0, r1) = moorart.SIZES[look]
-            m0 = lay.mesh("MoorCover", "veg_moor", x[q], y[q])
+            h_, r_ = rr.uniform(h0, h1), rr.uniform(r0, r1) * 0.85
+            kd = self._moor_kind(h_, r_, x[q], y[q])
+            m0 = lay.mesh(kd, "veg_moor", x[q], y[q])
             m0.mark_near = True
-            m1 = lay.mesh("MoorCover", "veg_moor", x[q], y[q], lod=1)
-            moorart.clump(m0, m1, P, rr, look, x[q], y[q], float(z[q]), rr.uniform(h0, h1), rr.uniform(r0, r1) * 0.85,
+            m1 = lay.mesh(kd, "veg_moor", x[q], y[q], lod=1)
+            moorart.clump(m0, m1, P, rr, look, x[q], y[q], float(z[q]), h_, r_,
                           tint[q], foot=min(0.9, moorart.foot_of(look, 0.62) + 0.15), facing=face_dir[q])
             cnt += 1
         self.stats["cut_slope_growth"] = self.stats.get("cut_slope_growth", 0) + cnt
@@ -2185,10 +2187,12 @@ class Scenery:
                     r_ = ws * rng.uniform(r0, r1)
                     if beyond_[q] < r_ + 0.2:        # no card reaches over the kerb paint (Gooseneck, 13 Dec)
                         continue
-                    m0 = lay.mesh("MoorCover", "veg_moor", x[q], y[q])
+                    hq = hs * rng.uniform(h0, h1)
+                    kd = self._moor_kind(hq, r_, x[q], y[q])
+                    m0 = lay.mesh(kd, "veg_moor", x[q], y[q])
                     m0.mark_near = True
-                    m1 = lay.mesh("MoorCover", "veg_moor", x[q], y[q], lod=1)
-                    moorart.clump(m0, m1, P, rng, look, x[q], y[q], float(z[q]), hs * rng.uniform(h0, h1), r_,
+                    m1 = lay.mesh(kd, "veg_moor", x[q], y[q], lod=1)
+                    moorart.clump(m0, m1, P, rng, look, x[q], y[q], float(z[q]), hq, r_,
                                   tints.get(look, tint), foot=float(foot_) if foot_ is not None else moorart.foot_of(look, 0.62),
                                   facing=face[q])
                     count[look] = count.get(look, 0) + 1
@@ -2199,6 +2203,28 @@ class Scenery:
         nst = len(self.st)
         on = np.array([bool(self.flavour(i).get("cut_slope_banks")) for i in range(0, nst, 25)])
         return np.repeat(on, 25)[:nst] & ~self.pit_rows
+
+    def _moor_kind(self, h, r, x, y):
+        """Pop-in fix (Chris, 0.19.2 lap: "shrubbery pops into view over the mountain"). The object kind a moor plant of
+        height h and half-width r goes to, so each is drawn to a distance that suits its size on screen
+        (scenery.moor_cover.v2.size_kinds: [[from size m, Kind], ...], size = sqrt(h x 2r), the card's mean extent;
+        each kind has its own performance.draw_m, chunk_grid cell and draw_jitter). A share `keep_far` of the smaller
+        plants (picked by place, not by the random stream, so nothing else moves) joins the next kind up: from a
+        distance the moor fills in sparse first and densest last, in place of every plant of a cell at once.
+        Off (enabled: false, or no list): every plant in MoorCover, as 0.19.2."""
+        sk = (((self.c.get("moor_cover") or {}).get("v2") or {}).get("size_kinds") or {})
+        tiers = sk.get("kinds") or []
+        if not sk.get("enabled", True) or not tiers:
+            return "MoorCover"
+        size = math.sqrt(max(float(h), 0.0) * 2.0 * max(float(r), 0.0))
+        k = 0
+        for j, (from_m, _) in enumerate(tiers):
+            if size >= float(from_m):
+                k = j
+        u = (math.sin(float(x) * 12.9898 + float(y) * 78.233) * 43758.5453) % 1.0
+        if k + 1 < len(tiers) and u < float(sk.get("keep_far", 0.0)):
+            k += 1
+        return str(tiers[k][1])
 
     def _moor_tint(self, xy, verge=False, share=0.6):
         """The colour a plant standing at xy (world e, n) takes from the moor ground under it: `share` of the ground's own
@@ -2281,9 +2307,10 @@ class Scenery:
                         look = str(rng.choice(["tussock", "heather", "bilberry", "gorse"], p=[0.86 - pg, 0.09, 0.05, pg]))
                     (h0, h1), (r0, r1) = moorart.SIZES[look]
                     h_, r_ = rng.uniform(h0, h1), rng.uniform(r0, r1)
-                    m0 = lay.mesh("MoorCover", "veg_moor", x[q], y[q])
+                    kd = self._moor_kind(h_, r_, x[q], y[q])
+                    m0 = lay.mesh(kd, "veg_moor", x[q], y[q])
                     m0.mark_near = True                                # LOD0 only: never copied into LOD1 (_lod_fill)
-                    m1 = lay.mesh("MoorCover", "veg_moor", x[q], y[q], lod=1)
+                    m1 = lay.mesh(kd, "veg_moor", x[q], y[q], lod=1)
                     moorart.clump(m0, m1, P, rng, look, x[q], y[q], float(z[q]), h_, r_, tint[q],
                                   foot=moorart.foot_of(look, float(v2.get("foot", 0.62))), facing=face[q])
                     count[look] += 1
@@ -2348,13 +2375,23 @@ class Scenery:
                 hh = rng.uniform(h0, h1, len(k)) * (0.85 if ri == 0 else 1.0)
                 tint = self._moor_tint(np.c_[x, y], verge=True, share=0.5)
                 foot = float(fc.get("foot", 0.6))
+                # pop-in fix: a run is cut into pieces of at most piece_m (sharing their end point, the strip's u carried
+                # on), each in the object of its own middle, so with scenery.chunk_grid MoorFringe the fringe ahead
+                # switches in a piece at a time and not a whole 250 m chunk at once. 0 = whole runs, as 0.19.2.
+                pc = max(2, int(round(float(fc.get("piece_m", 0) or 0) / (step * every)))) if fc.get("piece_m") else 0
                 for run in _runs(good):
                     if len(run) < 2:
                         continue
-                    m = lay.mesh("MoorFringe", "veg_moor", x[run[len(run) // 2]], y[run[len(run) // 2]])
                     strip = moorart.STRIPS[int(rng.integers(0, 2))] if ri else "fringe_straw"
-                    moorart.ribbon(m, P, np.c_[x[run], y[run]], z[run], hh[run], toward[run], strip,
-                                   [tuple(t_ * foot) for t_ in tint[run]], [tuple(t_) for t_ in tint[run]])
+                    pieces = [run[a_:a_ + pc + 1] for a_ in range(0, len(run) - 1, pc)] if pc else [run]
+                    uu_ = 0.0
+                    for pr_ in pieces:
+                        if len(pr_) < 2:
+                            continue
+                        m = lay.mesh("MoorFringe", "veg_moor", x[pr_[len(pr_) // 2]], y[pr_[len(pr_) // 2]])
+                        uu_ = moorart.ribbon(m, P, np.c_[x[pr_], y[pr_]], z[pr_], hh[pr_], toward[pr_], strip,
+                                             [tuple(t_ * foot) for t_ in tint[pr_]], [tuple(t_) for t_ in tint[pr_]],
+                                             u_start=uu_)
                     n_rib += len(run) - 1
             # small tussocks between and in front of the rows
             te = float(fc.get("tuft_every_m", 2.5))
@@ -5697,9 +5734,10 @@ class Scenery:
                 self._st_tree = cKDTree(np.c_[self.pe, self.pn])
             i_ = int(self._st_tree.query([x, y])[1])
             (h0, h1), (r0, r1) = moorart.SIZES[lk]
-            m0 = lay.mesh("MoorCover", "veg_moor", x, y)
+            kd = self._moor_kind(min(h, h1), min(r, r1), x, y)
+            m0 = lay.mesh(kd, "veg_moor", x, y)
             m0.mark_near = True
-            m1 = lay.mesh("MoorCover", "veg_moor", x, y, lod=1)
+            m1 = lay.mesh(kd, "veg_moor", x, y, lod=1)
             moorart.clump(m0, m1, P, rng, lk, x, y, z, min(h, h1), min(r, r1), self._moor_tint(np.c_[[x], [y]])[0],
                           foot=moorart.foot_of(lk, float(v2_.get("foot", 0.62))), facing=(-self.te[i_], -self.tn[i_]))
             self.stats["moor_shrubs_as_moor"] = self.stats.get("moor_shrubs_as_moor", 0) + 1

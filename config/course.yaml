@@ -377,8 +377,14 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       gorse_below_m: 300         # gorse a little commoner below this height (the lower slopes)
       slope_per_m2: 0.5          # plants a square metre of cut-slope face
       shrubs_above: true         # the flavour heather/bracken and mapped-scrub gorse above moor_bank_above_m as moor plants
+      # Pop-in fix (0.19.2 lap): each plant goes to an object kind by its size on screen, sqrt(height x width), [from m, Kind];
+      # each kind has its own draw_m, draw_jitter (track.yaml) and chunk_grid cell (below). keep_far: share of the smaller
+      # plants (picked by place) moved one kind up, so from afar the moor fills in sparse first. ESTIMATED thresholds.
+      # enabled: false = every plant in MoorCover, as 0.19.2 (rebuild; then MoorCover draw_m 40 and the 60 m grid).
+      size_kinds: {enabled: true, kinds: [[0.0, MoorCover], [0.6, MoorMid], [0.85, MoorTall]], keep_far: 0.12}
       fringe: {enabled: true, rows_m: [[0.25, 0.8], [1.2, 2.2]], height_m: [0.22, 0.45], step_m: 2.0, gaps: 0.08,
-               tuft_every_m: 2.5, foot: 0.6, max_drop_m: 0.30, max_rise_m: 0.6}   # max_drop/rise: per metre out from the edge
+               tuft_every_m: 2.5, foot: 0.6, max_drop_m: 0.30, max_rise_m: 0.6, piece_m: 30}   # max_drop/rise: per metre out from the edge
+               # piece_m (pop-in fix): ribbon runs cut into pieces this long, each in its own chunk_grid cell; 0 = whole runs (0.19.2)
     # Moor plants on rough ground the films show below the Mountain proper (scenery._moor_patches): veg_moor clumps in the
     # plain atlas colour between from_edge_m and to_edge_m on `side`, one per m2 square metres, in `mix`; bank_moor: a
     # film bank there is drawn in the moor ground (moor_bank), not lowland turf. Stations are data stations.
@@ -426,7 +432,9 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   chunk_merge: {BldBack: 4, Roofs: 2, Buildings: 2, Walls: 2, HouseTrim: 2}   # Walls: 2 from v16k (review-v16j: 1,167 of 1,200 objects at 2 km, 54 of them Walls)
   # Kinds cut into world cells this many metres square inside each chunk, so per-object draw and LOD distances act at
   # that scale (v16x, review-v16w 2: a whole-chunk MoorCover object is ~160 m in radius). {} = whole chunks as v16w.
-  chunk_grid: {MoorCover: 60}
+  # Pop-in fix (0.19.2 lap): small cells for the small plants, larger for the far-drawn ones and the fringe (fewer GMTs:
+  # 30/60/90/60 gave 4.0x the moor objects of 0.19.2 for the same switch-in distances; these 2.7x). 0.19.2: {MoorCover: 60}.
+  chunk_grid: {MoorCover: 40, MoorMid: 80, MoorTall: 120, MoorFringe: 90}
   fences_removed:              # mapped fences gone by 2025, [from_m, to_m, why]
     - [43066, 46165, "Mountain Mile (Guthrie's to the Mountain Box): fencing removed 2023, verge marker posts instead (review-v15 4.1 item 5)"]
   fences_removed_within_m: 1.5 # ... only near the road (set-back 0-1 m): the set-back post-and-wire stands (both films log it 3-5 m back on the right; Chris 11 Dec: put it back). 1.5 (was 2.5, review-v16p): a 2023 row with set-back "2" at 43.2-43.5 km R removed a fence the frame shows 3-4 m out

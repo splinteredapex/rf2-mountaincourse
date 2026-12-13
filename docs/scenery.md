@@ -393,6 +393,21 @@ the bank behind the wall because the car-park mouth rule moved it: row moved to 
 car park may now stand in its mouth (`dressing.film_spot(in_car_park)`); the cabin has a skid base, a deeper white top
 and a vent pipe.
 
+**Pop-in fix (after the 0.19.2 lap; Chris: "shrubbery pops into view over the mountain").** rF2 draws an instance while
+the camera is within its `LODOut` of the object's centre and has no fade, so 0.19.2's 60 m MoorCover cells (drawn to 40 m
++ radius) switched in whole: up to ~800 plants in one 10 m step, the nearest 32-40 m ahead (game stills c026/c027, 45-51
+km). Now, every part switchable:
+- size kinds (`moor_cover.v2.size_kinds`, `Scenery._moor_kind`): by sqrt(height x width), MoorCover (under 0.6 m) to 80 m,
+  MoorMid (0.6-0.85) to 140 m, MoorTall (0.85 up, and `keep_far` 12 % of the rest, picked by place) to 240 m
+  (`performance.draw_m`); the moor fills in sparse first, as a fade would;
+- cells 40 / 80 / 120 m (`chunk_grid`) and each object's distance scattered +-30 % by its name (`performance.draw_jitter`,
+  `rf2_files.jitter_factor`), so no line where everything appears;
+- the fringe in 30 m pieces (`fringe.piece_m`) in 90 m cells, drawn to 200 m (was whole 250 m chunks to 100 m).
+Section build 44-52 km (out/popin, `popmetric.py`): nearest edge of a switched-in object 32-40 m -> 62-214 m (median 36 ->
+110 m); triangles switching in per 10 m p95 3,696 -> 2,449; moor in a view 10.4k -> 15.3k triangles (mean), 6 -> 29 objects;
+worst view (Full) 308,312 / 189 -> 314,468 / 215; moor objects 549 -> 1,460 (+0.9 k GMTs in 9 km, about +1.4 k lap-wide:
+watch the load time). Not changed: Walls (LOD1 at 250 m) and Hedges (200 m) pairs, Livestock 500 m, Shrubs 450 m.
+
 Not done: the ground on `L2IBLTERRAIN` (evaluation item 5, waits on the Material Editor test); shadows for the moor
 plants (darkened feet instead); the lowland verge, pasture, sod and lawn grains still carry the photo's chroma (|R-G|
 12.6-13.4, |B-G| 24-25.6 of 255; another stream's materials).
