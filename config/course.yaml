@@ -310,12 +310,23 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # ground {group: [strength, fall-off m]}, factor 1 - s * exp(-d / fall-off). objects: the objects' own vertex colour,
   # kinds {Kind: [foot factor, back to 1 at m, [rings of vertices cut in at m (LOD0 only)]]}. ESTIMATED values; the
   # audit asks 0.6-0.75 for the ground within 1 m (the build log's mean_factor_within_1m). enabled: false = as before.
+  # Near detail (item 3, capability audit 13 Dec): field hedges and rural stone walls get a richer LOD0 (drawn to
+  # performance.lod.kinds switch_m: Hedges 200 m, Walls 250 m, from the object's centre plus its radius) and today's plain
+  # shape as LOD1 beyond it. Needs performance.lod on (track.yaml); without it nothing changes. All in existing materials.
+  # hedges: section of five rows on the road face, rounded crown, top ragged at 1.5-4 m (ragged: x the amplitude; clipped
+  # hedges stay nearly level), lean wandering by lean_m. walls: batter (inward, per m of height), relief (stones in and
+  # out, inward only), coping from the film note (sod, cap, flat, rough) else coping_share. ESTIMATED proportions.
+  # tufts: verge grass cards (kind Tufts, Full detail only, drawn to 100 m). enabled: false = as before.
+  near_detail:
+    enabled: true
+    hedges: {enabled: true, step_m: 1.0, ragged: 1.0, lean_m: 0.08}
+    walls: {enabled: true, step_m: 1.5, batter: 0.08, relief_m: 0.02, coping_share: {cap: 0.4, rough: 0.35, sod: 0.25}}
   contact_ao:
     enabled: true
     ground: {walls: [0.50, 1.0], hedges: [0.55, 1.2], buildings: [0.45, 0.9], barriers: [0.25, 0.5]}
     objects:
       enabled: true
-      kinds: {Walls: [0.65, 1.0, [0.4, 1.0]], Hedges: [0.6, 1.0, [0.4, 1.0]], RaceDay: [0.75, 0.8, []],
+      kinds: {Walls: [0.65, 1.0, [0.4]], Hedges: [0.6, 1.0, []], RaceDay: [0.75, 0.8, []],
               Buildings: [0.75, 1.2, [0.5]], BldBack: [0.75, 1.2, []]}
 
 sections:

@@ -61,6 +61,7 @@ Every piece has its own switch; set it off and rebuild (or re-run the step named
 | 2a-2 detail draw distance | `performance.draw_m_material` (track.yaml) | Bark 600 m, doors 500 m, windows 1 km, the rest of the kind as `draw_m` | Delete the key (rf2_files only) |
 | 2b two-level instances | `performance.lod.enabled` / `object_lodding` (track.yaml) | Walls and Hedges: LOD0 to `switch_m`, LOD1 to `draw_m` (`ObjectLodding=True`) | LOD1 not built / not written (see below) |
 | 4 contact darkening, ground | `scenery.contact_ao.enabled` (course.yaml) | Ground vertex colour darkened near the feet in `build/<section>/contact_feet.npz` | No darkening (rebuild) |
+| 3 near detail | `scenery.near_detail.enabled` (+ `hedges`, `walls`, `tufts`) (course.yaml) | Field hedges and rural stone walls: rich LOD0 (section rows, ragged rounded hedge tops; battered walls with copings from the film notes), today's plain shape as LOD1. Needs `performance.lod` on | Plain shape in LOD0 only, as before (rebuild) |
 | 5 road maps | `pbr.road.maps` (materials.yaml) | groove, wet, details, marble switched on; wheel tracks 0.3 | Drop a map from the list (`build_mod.py --skip-gmt`) |
 | 6 fog and haze variants | `scene_fog.variants`, `sky_variants` (track.yaml) | `build/lap/rf2/variants/`: A/B layout files for `windows/layout_only.py` | Default `.scn`/`.gdb` are v16u's |
 
@@ -137,6 +138,25 @@ and may not read vertex colour (unconfirmed): check the house feet in the game. 
 - Offline render: `tools/render_offline.py <build> <st> <out> --lod far` draws LOD1 where the game would.
 - `object_lodding: false` with LOD1 files built: rf2_files writes LOD0 alone with its full range; re-export the GMTs
   (`build_mod.py` without `--skip-gmt`) because each GMT carries its range. `enabled: false` stops LOD1 being built.
+
+### Near detail (item 3): what LOD0 adds
+
+`Scenery._wall` draws a field hedge (the `hedge_shaggy` shape) or a rural stone wall (the `wall_ridge` shape) twice when
+`scenery.near_detail.enabled` and its kind is in `performance.lod.kinds`: the plain shape as before into LOD1
+(`lay.mesh(..., lod=1)`), and a richer one into LOD0 (`_near_hedge`, `_near_wall`), its faces marked `Mesh.near_f`.
+`Scenery._lod_fill` then copies every other LOD0 face of the object into its LOD1, so nothing a generator without a
+near shape drew goes missing at the switch; a LOD1 no lighter than its LOD0 is dropped. `Layer.reserve` starts a new
+object split before a run's LOD0 is added, so both levels of a run share one split (a run over about 600 m is resampled
+more coarsely, to 3 m at most, to stay under 16,000 triangles).
+- Hedges: resampled every 1 m; on the face that looks at the road five rows (foot, low bulge to 0.4 m, full bulge at
+  half height, shoulder, top edge), a rounded crown, a top ragged at 1.5-4 m (0.04 m clipped, 0.16 m ragged, 0.11 m
+  otherwise), a lean wandering by 0.08 m. Never further toward the road than the plain hedge's bulge (the hedges'
+  collision hulls are built from LOD0). About 20 triangles a metre against 4-5.
+- Walls: resampled every 1.5 m; faces battered 8 % inward, rows at 0.4 m (the contact ring) and mid-height with stones
+  2 cm in and out (inward only); the coping from the film note of the stretch (grass/fern/ivy on top: sod in
+  `grass_verge`; railings, hedge or slab on top: flat slab; coping, rounded, mortar: rounded cap; rubble, rough, dry
+  stone: stones on edge), else by `coping_share` (cap 0.4, rough 0.35, sod 0.25, ESTIMATED). Cap and slab stand 4 cm
+  proud of the face. About 17 triangles a metre against 5.
 
 ## Not done
 

@@ -378,6 +378,8 @@ class Mesh:
         self.tris = 0
         self.vn = None              # per-vertex shading normals (pipeline/normals.py), None = faceted
         self.vn_given: dict = {}    # vertex index -> normal set by the generator itself (leaf and shrub cards)
+        self.near_f: list = []      # faces drawn in LOD0 only (near detail, item 3); the rest is copied into LOD1 (_lod_fill)
+        self.mark_near = False      # while True, every face added is near detail
 
     def face(self, pts, normal=None, uv=None, tint=None, vn=None):
         """vn: a shading normal per corner (same order as pts), for faces lit as part of a volume (cards)."""
@@ -408,6 +410,8 @@ class Mesh:
         self.vc.extend([tint or (1.0, 1.0, 1.0)] * len(pts))
         self.tinted |= tint is not None
         self.f.append(list(range(k, k + len(pts))))
+        if self.mark_near:
+            self.near_f.append(len(self.f) - 1)
         self.tris += len(pts) - 2
 
 
@@ -482,6 +486,21 @@ class Layer:
             self._last[base] = key
             m = self.parts.setdefault(key, Mesh())
         return m
+
+    def reserve(self, kind, material, e, n, tris):
+        """Start a new split now if `tris` more triangles would take the current one past MAX_TRIS (near detail, item 3:
+        a whole wall's LOD0 is added after one fetch, and its LOD1 must share the split)."""
+        kind = self.kind_map.get(kind, kind)
+        c = self.chunk_of(e, n)
+        k = int(self.merge.get(kind, 1))
+        if k > 1:
+            c = (c - 1) // k * k + 1
+        base = (f"{kind}_{c:03d}", material)
+        key = self._last.get(base, base)
+        m = self.parts.get(key)
+        if m is not None and m.tris and m.tris + tris > self.MAX_TRIS:
+            nk = 2 if key == base else int(key[1].split("#")[1]) + 1
+            self._last[base] = (base[0], f"{material}#{nk}")
 
     def _lod1_of(self, kind, material, e, n):
         """LOD1 mesh paired with the LOD0 object the same call would fill now (same chunk, same split)."""
@@ -1348,8 +1367,231 @@ class Scenery:
 
         # ---- contact darkening (item 4, capability audit): the feet for the ground, and the objects' own feet
         self._contact_feet(out)
+        if (self.c.get("near_detail") or {}).get("enabled", False):
+            self._lod_fill(lay)
         self._contact_objects(lay, surface, origin)
         return lay
+
+    # ------------------------------------------------------------------ near detail (item 3)
+    def _coping(self, seed):
+        """How a stone wall is topped, from the film note of its stretch where there is one (data/roadside_survey.csv,
+        489 stone-wall rows: 'grass/fern/ivy on top' 13, 'coping' 10, 'rubble/rough/uneven' 75, railings or hedge on top
+        25), else by rule (ESTIMATED shares: scenery.near_detail.walls.coping_share): sod (a turf top), cap (a rounded
+        mortar cap), flat (a slab coping) or rough (stones on edge, uneven)."""
+        note = (getattr(self, "_edge_note", None) or "").lower()
+        if note:
+            if re.search(r"(grass|turf|sod|fern|ivy|moss|vegetation)[a-z ,]*(top|on top)|grass-topped|grassy top|topped with (grass|turf)", note):
+                return "sod"
+            if re.search(r"railing|picket|fence on top|topped with (a )?(clipped )?hedge|hedge on top|brick coping|slab", note):
+                return "flat"
+            if re.search(r"coping|capp|rounded|mortar", note):
+                return "cap"
+            if re.search(r"rubble|rough|uneven|dry stone|drystone", note):
+                return "rough"
+        share = (self.c.get("near_detail") or {}).get("walls", {}).get("coping_share") or {"cap": 0.4, "rough": 0.35, "sod": 0.25}
+        keys = list(share)
+        pr = np.asarray([float(share[k]) for k in keys])
+        return str(rng_for(("wall_coping", *seed)).choice(keys, p=pr / pr.sum()))
+
+    def _near_hedge(self, m, d, z, hk, nrm, bl, br, tw, lean, sg_f, veg, clipped, tint_k, ends, seed, tr, P, surface, base):
+        """LOD0 of a field hedge (item 3a): the plain hedge's line, height and bulge resampled every
+        near_detail.hedges.step_m, with a section of five rows on the face that looks at the road (foot, low bulge, full
+        bulge, shoulder, top edge), a rounded crown, a top that is ragged at 1.5-4 m (clipped hedges stay nearly level)
+        and a slow lean and bulge that wander. Nothing stands further toward the road than the plain hedge's own bulge
+        (the hedges collide through hulls built from LOD0). The face away from the road: foot, bulge, top edge.
+        SEEN: low, lumpy, uneven hedgerows (2023 film 358 s, Cronk y Voddy; 114 s Union Mills, clipped). ESTIMATED: the
+        section's proportions and the noise amplitudes."""
+        hc = (self.c.get("near_detail") or {}).get("hedges") or {}
+        step = float(getattr(self, "_near_step", None) or hc.get("step_m", 1.0))
+        s0 = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
+        if s0[-1] < 1.0:
+            return
+        si = np.unique(np.r_[np.linspace(0, s0[-1], max(2, int(np.ceil(s0[-1] / step)) + 1)), s0])
+        ip = lambda a: np.interp(si, s0, a)        # noqa: E731
+        dd = np.c_[ip(d[:, 0]), ip(d[:, 1])]
+        zz = surface(dd[:, 0], dd[:, 1]) + base
+        nr = np.c_[ip(nrm[:, 0]), ip(nrm[:, 1])]
+        hw = np.linalg.norm(nr, axis=1)
+        un = nr / np.maximum(hw, 1e-9)[:, None]
+        rr = rng_for(("hedge_near", *seed))
+        rag = 0.04 if clipped else 0.16 if tr["style"] == "r" else 0.11
+        rag *= float(hc.get("ragged", 1.0))
+        h = ip(hk) + verdure.wander(si, rr, rr.uniform(1.5, 2.5), rag) + verdure.wander(si, rr, rr.uniform(3.0, 4.5), rag * 0.8)
+        h = np.maximum(h, 0.4)
+        b_l, b_r = ip(np.asarray(bl, float) * np.ones(len(d))), ip(np.asarray(br, float) * np.ones(len(d)))
+        t_w = ip(np.asarray(tw, float) * np.ones(len(d)))
+        lean_ = verdure.wander(si, rr, rr.uniform(8, 16), 0.0 if clipped else float(hc.get("lean_m", 0.08)))
+        jig = verdure.wander(si, rr, 1.3, 0.05 if clipped else 0.09)
+        crown = (0.10 if clipped else 0.16) * np.clip(hw, 0.2, 0.8) + verdure.wander(si, rr, 2.2, 0.04 if clipped else 0.08)
+        tint = None
+        if tint_k is not None:
+            tint = np.c_[ip(tint_k[:, 0]), ip(tint_k[:, 1]), ip(tint_k[:, 2])]
+        up = up_vec()
+        sides = (sg_f,) if veg else (1.0, -1.0)
+        # per side the rows: (lateral offset in metres along +side, height above the foot)
+        rows = {}
+        for sg in (1.0, -1.0):
+            bb = b_l if sg > 0 else b_r
+            lim = hw * (1.0 + bb)                                  # the plain hedge's bulge: never further out
+            top_o = hw * (lean + sg * t_w) + sg * lean_            # top edge, leaning with the wander
+            if sg in sides:
+                r = [(hw, -0.2 + 0 * hw),
+                     (np.minimum(hw * (1.0 + 0.55 * bb) + jig * 0.5, lim), np.minimum(0.4, 0.3 * h)),
+                     (np.minimum(lim - np.abs(jig), lim), 0.5 * h),
+                     (np.minimum(top_o + 0.55 * (lim - top_o) + jig * 0.6, lim), 0.8 * h),
+                     (np.minimum(top_o, lim), 0.97 * h)]
+            else:
+                r = [(hw, -0.2 + 0 * hw), (lim, 0.45 * h), (np.minimum(top_o, lim), 0.97 * h)]
+            rows[sg] = [(np.broadcast_to(o, len(si)), np.broadcast_to(hh, len(si))) for o, hh in r]
+        cr_o = lean_ * 0.5
+
+        def pt(o, hh, j, sg):
+            q = dd[j] + un[j] * sg * o[j]
+            return P(q[0], q[1], zz[j] + hh[j])
+
+        def cpt(j):
+            q = dd[j] + un[j] * cr_o[j]
+            return P(q[0], q[1], zz[j] + h[j] + crown[j])
+        ua = si
+        for j in range(len(si) - 1):
+            tn_ = None if tint is None else tuple(float(v_) for v_ in (tint[j] + tint[j + 1]) / 2)
+            for sg in (1.0, -1.0):
+                rw = rows[sg]
+                nn = np.array([*(un[j] * sg), 0.0])
+                u_ = 0.0 if sg > 0 else 37.3
+                for q in range(len(rw) - 1):
+                    (o0, h0), (o1, h1) = rw[q], rw[q + 1]
+                    m.face([pt(o0, h0, j, sg), pt(o0, h0, j + 1, sg), pt(o1, h1, j + 1, sg), pt(o1, h1, j, sg)], nn + up * (0.2 * q),
+                           [(ua[j] + u_, 0.2 + h0[j]), (ua[j + 1] + u_, 0.2 + h0[j + 1]), (ua[j + 1] + u_, 0.2 + h1[j + 1]), (ua[j] + u_, 0.2 + h1[j])],
+                           tint=tn_)
+                # top edge to the crown
+                (o0, h0) = rw[-1]
+                m.face([pt(o0, h0, j, sg), pt(o0, h0, j + 1, sg), cpt(j + 1), cpt(j)], up + nn * 0.4,
+                       [(ua[j] + u_, 0.2 + h0[j]), (ua[j + 1] + u_, 0.2 + h0[j + 1]), (ua[j + 1] + u_, 0.5 + h0[j + 1]), (ua[j] + u_, 0.5 + h0[j])],
+                       tint=tn_)
+        for j, sgn in ((0, -1.0), (len(si) - 1, 1.0)):       # the ends: a fan about the section's middle
+            t_ = (dd[min(j + 1, len(si) - 1)] - dd[max(j - 1, 0)])
+            tt = np.array([*(t_ / max(np.linalg.norm(t_), 1e-9) * sgn), 0.0])
+            ring = [pt(o, hh, j, 1.0) for o, hh in rows[1.0]] + [cpt(j)] + [pt(o, hh, j, -1.0) for o, hh in rows[-1.0]][::-1]
+            c_ = P(dd[j][0], dd[j][1], zz[j] + 0.4 * h[j])
+            for a in range(len(ring)):
+                m.face([ring[a], ring[(a + 1) % len(ring)], c_], tt)
+        self.stats["near_hedge_m"] = self.stats.get("near_hedge_m", 0) + int(si[-1])
+
+    def _near_wall(self, m, sod, cope, d, z, hk, w, ridge, s_all, seed, P, surface, base):
+        """LOD0 of a field or roadside stone wall (item 3b): resampled every near_detail.walls.step_m; faces battered
+        (near_detail.walls.batter, inward only), with rows at 0.4 m (the contact ring) and mid-height whose stones stand
+        in and out by up to relief_m (inward only); and a coping by `cope` (_coping): cap (rounded mortar cap, 4 cm proud
+        each side), flat (slab, 4 cm proud), rough (stones on edge: an uneven ridge) or sod (a turf top in grass_verge).
+        SEEN: rounded cap and grassed tops (2023 film 29-30 s, 106 s, 113 s notes; 114 s frame: rounded top at Union
+        Mills). ESTIMATED: proportions, batter and relief."""
+        wc = (self.c.get("near_detail") or {}).get("walls") or {}
+        step = float(getattr(self, "_near_step", None) or wc.get("step_m", 1.5))
+        batter = float(wc.get("batter", 0.08))
+        relief = float(wc.get("relief_m", 0.02))
+        s0 = s_all
+        if s0[-1] < 1.0:
+            return
+        si = np.unique(np.r_[np.linspace(0, s0[-1], max(2, int(np.ceil(s0[-1] / step)) + 1)), s0])
+        ip = lambda a: np.interp(si, s0, a)        # noqa: E731
+        dd = np.c_[ip(d[:, 0]), ip(d[:, 1])]
+        zz = surface(dd[:, 0], dd[:, 1]) + base
+        t_ = np.gradient(dd, axis=0)
+        t_ /= np.maximum(np.linalg.norm(t_, axis=1, keepdims=True), 1e-9)
+        un = np.c_[-t_[:, 1], t_[:, 0]]
+        rr = rng_for(("wall_near", *seed))
+        h = ip(hk)
+        rg = ip(ridge)
+        hw = w / 2
+        ch = {"cap": 0.10, "flat": 0.12, "rough": 0.0, "sod": 0.0}[cope]          # height of the coping course
+        hc = np.maximum(h - ch, 0.3)                                                 # face up to here
+        inset = np.minimum(batter * np.maximum(hc, 0.0), 0.35 * hw)                  # batter at the top of the face
+        mid = 0.4 + (hc - 0.4) * (0.5 + verdure.wander(si, rr, 2.0, 0.12))
+        rel = -np.abs(verdure.wander(si, rr, 0.9, relief))                           # stones in and out (inward only)
+        if cope == "rough":
+            rg = rg * 0.8 + verdure.wander(si, rr, 0.8, 0.06) + 0.03
+        up = up_vec()
+
+        def at(j, sg, off, hh):
+            q = dd[j] + un[j] * sg * off
+            return P(q[0], q[1], zz[j] + hh)
+        for j in range(len(si) - 1):
+            for sg in (1.0, -1.0):
+                nn = np.array([*(un[j] * sg), 0.0])
+                o = lambda jj, f_: hw - inset[jj] * f_     # noqa: E731
+                rows = [(lambda jj: (o(jj, 0.0), -0.2)),
+                        (lambda jj: (o(jj, 0.4 / max(hc[jj], 0.4)) + rel[jj] * 0.5, min(0.4, hc[jj] * 0.6))),
+                        (lambda jj: (o(jj, mid[jj] / max(hc[jj], 1e-6)) + rel[jj], mid[jj])),
+                        (lambda jj: (o(jj, 1.0), hc[jj]))]
+                for q in range(len(rows) - 1):
+                    a0, b0 = rows[q](j), rows[q + 1](j)
+                    a1, b1 = rows[q](j + 1), rows[q + 1](j + 1)
+                    m.face([at(j, sg, *a0), at(j + 1, sg, *a1), at(j + 1, sg, *b1), at(j, sg, *b0)], nn)
+                top0, top1 = hw - inset[j], hw - inset[j + 1]
+                if cope in ("cap", "flat"):
+                    lip0, lip1 = top0 + 0.04, top1 + 0.04
+                    m.face([at(j, sg, top0, hc[j]), at(j + 1, sg, top1, hc[j + 1]), at(j + 1, sg, lip1, hc[j + 1]), at(j, sg, lip0, hc[j])], -up + nn * 0.3)
+                    hl0, hl1 = hc[j] + (0.06 if cope == "cap" else ch), hc[j + 1] + (0.06 if cope == "cap" else ch)
+                    m.face([at(j, sg, lip0, hc[j]), at(j + 1, sg, lip1, hc[j + 1]), at(j + 1, sg, lip1, hl1), at(j, sg, lip0, hl0)], nn)
+                    if cope == "cap":       # rounded: shoulder, then up to the ridge
+                        sh0, sh1 = lip0 * 0.55, lip1 * 0.55
+                        zs0, zs1 = h[j] + rg[j] * 0.55, h[j + 1] + rg[j + 1] * 0.55
+                        m.face([at(j, sg, lip0, hl0), at(j + 1, sg, lip1, hl1), at(j + 1, sg, sh1, zs1), at(j, sg, sh0, zs0)], up + nn * 0.7)
+                        m.face([at(j, sg, sh0, zs0), at(j + 1, sg, sh1, zs1), at(j + 1, sg, 0.0, h[j + 1] + rg[j + 1]), at(j, sg, 0.0, h[j] + rg[j])], up + nn * 0.2)
+                    else:                   # flat slab
+                        m.face([at(j, sg, lip0, hl0), at(j + 1, sg, lip1, hl1), at(j + 1, sg, 0.0, hl1), at(j, sg, 0.0, hl0)], up)
+                elif cope == "rough":       # stones on edge: straight up to an uneven ridge
+                    m.face([at(j, sg, top0, hc[j]), at(j + 1, sg, top1, hc[j + 1]), at(j + 1, sg, 0.0, h[j + 1] + rg[j + 1]), at(j, sg, 0.0, h[j] + rg[j])], up + nn * 0.6)
+                else:                       # sod: a turf mound, a little proud of the stone, uneven
+                    tgt = sod if sod is not None else m
+                    so0, so1 = top0 + 0.03, top1 + 0.03
+                    mh0, mh1 = h[j] + 0.12 + 0.6 * rg[j], h[j + 1] + 0.12 + 0.6 * rg[j + 1]
+                    tgt.face([at(j, sg, so0, hc[j] - 0.03), at(j + 1, sg, so1, hc[j + 1] - 0.03), at(j + 1, sg, so1 * 0.6, mh1 - 0.06), at(j, sg, so0 * 0.6, mh0 - 0.06)], nn + up * 0.5,
+                             [(si[j], 0.0), (si[j + 1], 0.0), (si[j + 1], 0.25), (si[j], 0.25)])
+                    tgt.face([at(j, sg, so0 * 0.6, mh0 - 0.06), at(j + 1, sg, so1 * 0.6, mh1 - 0.06), at(j + 1, sg, 0.0, mh1), at(j, sg, 0.0, mh0)], up + nn * 0.2,
+                             [(si[j], 0.25), (si[j + 1], 0.25), (si[j + 1], 0.5), (si[j], 0.5)])
+        for j, sgn in ((0, -1.0), (len(si) - 1, 1.0)):       # the ends
+            tt = np.array([*(t_[j] * sgn), 0.0])
+            a_, b_ = hw - inset[j], -(hw - inset[j])
+            m.face([at(j, 1.0, hw, -0.2), at(j, 1.0, a_, hc[j]), at(j, -1.0, hw - inset[j], hc[j]), at(j, -1.0, hw, -0.2)], tt)
+            topz = h[j] + rg[j] if cope in ("cap", "rough") else (hc[j] + ch if cope == "flat" else h[j] + 0.12 + 0.6 * rg[j])
+            (sod if cope == "sod" and sod is not None else m).face([at(j, 1.0, a_, hc[j]), at(j, 1.0, 0.0, topz), at(j, -1.0, -b_, hc[j])], tt)
+        self.stats["near_wall_m"] = self.stats.get("near_wall_m", 0) + int(si[-1])
+        self.stats.setdefault("near_wall_coping_m", {})
+        self.stats["near_wall_coping_m"][cope] = self.stats["near_wall_coping_m"].get(cope, 0) + int(si[-1])
+
+    def _lod_fill(self, lay):
+        """Two-level instances (item 3): each LOD1 is the plain shape its generator drew plus every LOD0 face that is
+        not near detail (other walls and hedges in the same object, drawn once by generators without a near shape), so
+        nothing goes missing at the switch. A LOD1 that comes out no lighter than its LOD0 is dropped (LOD0 then draws
+        to the full distance, as before)."""
+        p1 = getattr(lay, "parts_lod1", {})
+        st = {"objects": 0, "copied_faces": 0, "dropped": 0}
+        for key, m0 in lay.parts.items():
+            if not m0.near_f and key not in p1:
+                continue
+            m1 = p1.setdefault(key, Mesh())
+            near = set(m0.near_f)
+            for fi, face in enumerate(m0.f):
+                if fi in near:
+                    continue
+                k = len(m1.v)
+                for q, i in enumerate(face):
+                    m1.v.append(m0.v[i])
+                    m1.vt.append(m0.vt[i])
+                    m1.vc.append(m0.vc[i])
+                    if i in m0.vn_given:
+                        m1.vn_given[k + q] = m0.vn_given[i]
+                m1.f.append(list(range(k, k + len(face))))
+                m1.tris += len(face) - 2
+                st["copied_faces"] += 1
+            m1.tinted |= m0.tinted
+            if m1.tris >= m0.tris:
+                p1[key] = Mesh()
+                st["dropped"] += 1
+            else:
+                st["objects"] += 1
+        self.stats["lod_fill"] = st
 
     # ------------------------------------------------------------------ contact darkening (item 4)
     @staticmethod
@@ -2823,6 +3065,41 @@ class Scenery:
             rr_w = rng_for(("wall_ridge", *seed_))
             pw = rr_w.uniform(0, 2 * np.pi, 2)
             ridge = 0.11 + 0.03 * np.sin(2 * np.pi * s_all / 3.7 + pw[0]) * np.sin(2 * np.pi * s_all / 1.1 + pw[1])
+        # near detail (item 3, capability audit): a hedge or stone wall the LOD plumbing can carry is drawn twice, the
+        # plain shape below as LOD1 (switch_m to the draw distance) and a richer one as LOD0 (_near_hedge, _near_wall)
+        kind_ = Layer.kind_map.get(kind or ("Walls" if mat != "hedge" else "Hedges"), kind or ("Walls" if mat != "hedge" else "Hedges"))
+        nd_ = self.c.get("near_detail") or {}
+        near_ok = bool(nd_.get("enabled", False)) and kind_ in Layer.lod_kinds and len(d) > 1
+        near_h = near_ok and shaggy and (nd_.get("hedges") or {}).get("enabled", True)
+        near_w = near_ok and ridge is not None and not shaggy and not bank_round and (nd_.get("walls") or {}).get("enabled", True)
+        mf = tf = None
+        cope_ = None
+        if near_w:
+            cope_ = self._coping(seed_)
+        if near_h or near_w:
+            # room in one object split for the whole run's LOD0 (about 24 triangles a metre at the configured step); a
+            # long run is resampled more coarsely to fit (up to 3 m), a longer one is drawn plain
+            sec_ = "hedges" if near_h else "walls"
+            step0 = float((nd_.get(sec_) or {}).get("step_m", 1.0 if near_h else 1.5))
+            self._near_step = max(step0, s_all[-1] * 24 * step0 / 15000.0)
+            est = int(s_all[-1] * 24 * step0 / self._near_step) + 60
+            if self._near_step > 3.0:
+                near_h = near_w = False
+                self.stats["near_detail_too_long"] = self.stats.get("near_detail_too_long", 0) + 1
+            elif self._near_step > step0:
+                self.stats["near_detail_coarser"] = self.stats.get("near_detail_coarser", 0) + 1
+        if near_h or near_w:
+            lay.reserve(kind_, mat, *d[len(d) // 2], est)
+            m = top_m = lay.mesh(kind_, mat, *d[len(d) // 2])         # no face drawn yet: re-fetched after the reserve
+            mf = lay.mesh(kind_, mat, *d[len(d) // 2], lod=1)      # same chunk and split as m (fetched from the same point)
+            tf = mf
+            if cope_ == "sod":                        # a turf-topped wall: its top is grass in both levels
+                lay.reserve(kind_, "grass_verge", *d[len(d) // 2], int(s_all[-1] * 6) + 20)
+                sod0 = lay.mesh(kind_, "grass_verge", *d[len(d) // 2])
+                tf = lay.mesh(kind_, "grass_verge", *d[len(d) // 2], lod=1)
+        m_, top_ = m, top_m                           # LOD0 meshes, for the near detail after the plain shape
+        if mf is not None:
+            m, top_m = mf, tf                         # the plain shape below goes to LOD1
         if board:   # printed boards: u = metres along the board from its start, v = 0 at ground, 1 at the top
             s_ = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
             vb = -0.2 / h
@@ -2910,6 +3187,23 @@ class Scenery:
                 m.face([P(*L[k], z[k] - 0.2), P(*R[k], z[k] - 0.2), P(*Rt[k], z[k] + hk[k]), P(*Lt[k], z[k] + hk[k])], tt)
                 if ridge is not None:
                     top_m.face([P(*Lt[k], z[k] + hk[k]), P(*Rt[k], z[k] + hk[k]), P(*d[k], z[k] + hk[k] + ridge[k])], tt)
+        if mf is not None:
+            m, top_m = m_, top_
+            m.mark_near = True
+            try:
+                if near_h:
+                    self._near_hedge(m, d, z, hk, nrm, bl, br, tw, lean, sg_f, veg, clipped, tint_k, ends, seed_, tr, P, surface, base)
+                else:
+                    sod_ = sod0 if cope_ == "sod" else None
+                    if sod_ is not None:
+                        sod_.mark_near = True
+                    try:
+                        self._near_wall(m, sod_, cope_, d, z, hk, w, ridge, s_all, seed_, P, surface, base)
+                    finally:
+                        if sod_ is not None:
+                            sod_.mark_near = False
+            finally:
+                m.mark_near = False
         if rural and mat == "hedge" and s_all[-1] > 1:
             # leafy, uneven top edge: a cut-out fringe (hedge_edge) standing on the hedge's centre line
             fr = lay.mesh("Shrubs", "hedge_edge", *d[len(d) // 2])
@@ -3968,6 +4262,7 @@ class Scenery:
                     h = hs[{"low": 0, "mid": 1, "high": 2}.get(hcl[sub[0]], 1)]
                     self._edge_traits = trc[sub[0]] or None      # read by _wall for this run's bank, hedge and growth
                     note_ = cell_note.get((side, int(cell[sub[0]])), "")
+                    self._edge_note = note_                       # read by _near_wall for the coping (item 3)
                     mh_ = re.search(r"@([\d.]+)@", tfc[sub[0]])
                     if mh_:
                         h = float(mh_.group(1))
@@ -4179,6 +4474,7 @@ class Scenery:
                     drawn[side] += len(sub) * step
         self._cut_slopes_merged(lay, surface, P)
         self._edge_traits = None
+        self._edge_note = None
         self.stats["survey_edges_km"] = {s_: round(v / 1000, 1) for s_, v in drawn.items()}
         self.stats["survey_open_km"] = {s_: round(v / 1000, 1) for s_, v in opened.items()}
         if self.c.get("gateposts", True):
