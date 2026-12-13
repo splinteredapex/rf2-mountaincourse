@@ -11,7 +11,8 @@
 #   bg:     panel colour ("#rrggbb"); leave it out for lettering painted on a wall (cut out: the wall shows through)
 #   items:  drawn in order. box: [x0, y0, x1, y1] as shares of the panel from its top left; an item fills its box
 #           keeping its shape, centred unless align: left | right.
-#           image: a file in assets/branding (trimmed to the logo)
+#           image: a file in assets/branding (trimmed to the logo); tint: "#rrggbb" draws it in one colour
+#           rect:  "#rrggbb" fills the box (a sign's ground, border or strip)
 #           text:  set in `font` (fonts below) in `ink`; group: texts of one group share a letter size;
 #                  arch: the middle stands this share of the panel higher
 #                  than the ends (CREG-NY-BAA); spacing: extra letter spacing as a share of the letter height
@@ -34,7 +35,10 @@ panels:
   # 6 Oct 2023; 2023 onboard 1266.0-1266.6 s). SEEN: dark grey vinyl bands; top RST with OFFICIAL SAFETY PARTNER under
   # it, middle the Monster Energy claw and wordmark, bottom Official Telecommunications Partner beside the yellow Sure
   # disc; canted corners and sides carry the short forms (MONSTER ENERGY, the Sure disc with sure.com). ESTIMATED: the
-  # layout on the hidden faces; the cant of the top band shows the TT logo in 2025, drawn here as RST (no TT artwork).
+  # layout on the hidden faces. The top band's canted corners carry the TT sign (Chris, 13 Dec: "Use the TT logo on the
+# tower corner"; photograph 8170923: a white-framed portrait sign on the dark band, navy top with the TT logo, white
+# lower part with RST in dark, a red strip at the foot). SEEN: the sign and its parts. ESTIMATED: its size (0.6 x
+# 1.05 m), the colours (navy #1c2a5a, red #c8102e), the small ISLE OF MAN line under the logo not drawn.
   # Face sizes from the tower model (front 6.7 m, cant 2.55 m, side 3.9 m; bands 1.25 m high).
   gs_rst_front:
     size_m: [6.7, 1.25]
@@ -42,11 +46,15 @@ panels:
     items:
       - {image: rst.png, box: [0.30, 0.12, 0.70, 0.56]}
       - {text: "OFFICIAL SAFETY PARTNER", font: sans_bold, ink: "#f2f2f2", box: [0.25, 0.66, 0.75, 0.84], spacing: 0.12}
-  gs_rst_cant:
+  gs_tt_cant:
     size_m: [2.55, 1.25]
     bg: "#1f2022"
     items:
-      - {image: rst.png, box: [0.10, 0.28, 0.90, 0.72]}
+      - {rect: "#f4f4f2", box: [0.382, 0.08, 0.618, 0.92]}             # the sign, white frame
+      - {rect: "#1c2a5a", box: [0.392, 0.10, 0.608, 0.52]}             # navy top
+      - {image: tt.png, box: [0.398, 0.16, 0.602, 0.46]}
+      - {image: rst.png, tint: "#1c2a5a", box: [0.400, 0.60, 0.600, 0.74]}
+      - {rect: "#c8102e", box: [0.392, 0.82, 0.608, 0.89]}             # red strip at the foot
   gs_rst_side:
     size_m: [3.9, 1.25]
     bg: "#1f2022"
