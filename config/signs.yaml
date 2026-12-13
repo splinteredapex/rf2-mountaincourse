@@ -106,7 +106,8 @@ tt_corner_boards:
   post_m: 0.076                # one galvanised post behind the board, collidable (Poles)
   bands: [0.193, 0.109, 0.591, 0.104]          # navy top (TT logo), white (name), orange (road), navy foot: shop boards
   navy: [36, 48, 118]          # shop boards print about (52, 63, 136); Chris's photo (27, 74, 100) in shade
-  orange: [240, 106, 22]       # shop boards print about (254, 107, 11); Chris's photo (199, 81, 67) in shade
+  orange: [226, 86, 40]        # Chris 13 Dec: the redder orange of his photo (199, 81, 67 in shade), lifted for shade;
+                               # the shop print is about (254, 107, 11)
   line: [250, 162, 30]         # the thin yellow-orange line either side of the road
   white: [236, 238, 236]
   divider: [226, 84, 12]       # the thin line between the two white lanes
