@@ -211,11 +211,17 @@ landmarks:
   # 13 Dec (Chris: "is the tree in the middle of the roundabout at Braddan?"). It was not: the oak stands on the island of
   # the small roundabout where Braddan Road (the A6 on the map; Chris calls it the A23) leaves Peel Road just before
   # Braddan Bridge, and the canopy rule plants nothing on a road island.
+  # 13 Dec (Chris: "Yes, reshape the road at Braddan"): the road's right edge now wraps the island (config/course.yaml
+  # road.islands, same map point), the kerbed grass island is drawn round the tree, and the oak stands on its map point
+  # (until then it was held 1.5 m beyond the built edge).
   - name: Jubilee Oak, Braddan Bridge roundabout
     type: tree
     map_tree: Jubilee Oak Tree
     species: oak
     height_m: 18
+    # SEEN 2023 onboard 75.0-75.8 s: the trunk wrapped in white padding to about head height (a red strip down one side
+    # is not drawn). ESTIMATED: the sizes.
+    trunk_pad: {radius_m: 0.7, height_m: 1.5, look: steel_white}
     measured: position (map point "Jubilee Oak Tree", OpenStreetMap via Overture land layer, on the roundabout island at 2,633 m); seen in the 2023 onboard (74.5-75.5 s, film station about 2,575-2,590 m) one big broad tree standing alone in the middle of the junction, straight ahead of the rider, in front of Braddan Bridge House; the "Jubilee Oak roundabout" named in Department of Infrastructure resurfacing notices and Manx Radio news (2025-2026), also called the Centenary Oak
     estimated: height 18 m and crown width (by eye from the film frame against the two-storey house behind it), species drawing (our generic oak)
 

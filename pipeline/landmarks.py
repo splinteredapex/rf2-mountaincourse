@@ -25,7 +25,9 @@ Kinds of entry:
   wall       a boundary wall seen in a film: along station_ref [from, to] on `side`, beyond_edge_m from the
              road edge (one number, or [at the start, at the end]), height_m, look
   board      a plain name board on two posts (an entrance sign seen in a film): our own block lettering, no logo
-  tree       a named specimen tree on its mapped point (`map_tree:`, the map's land layer), species and height set
+  tree       a named specimen tree on its mapped point (`map_tree:`, the map's land layer), species and height set;
+             `trunk_pad:` race-day padding round its trunk. A road island (config/course.yaml road.islands) with the
+             same map_tree is drawn round it (kerb, paved apron, grass) and the road's edge is pulled clear of it.
 """
 from __future__ import annotations
 import csv
@@ -295,10 +297,16 @@ class Landmarks:
         p = hits[0][1]
         p = p if p.geom_type == "Point" else p.centroid
         x, y = p.x + float(it.get("shift_e_m", 0.0)), p.y + float(it.get("shift_n_m", 0.0))
-        # Never a trunk on the drivable road: where the built road covers the mapped point (Braddan, 13 Dec: the oak
-        # fell 1.7 m inside the right edge because our road runs over the map's roundabout ring), hold it at
-        # min_edge_m beyond the edge on its own side until the road there is reshaped.
-        note = "map point; size estimated"
+        # A road island on the same map point (road.islands, build_track.road_islands pulls the road edge clear of
+        # it): the kerbed grass island is drawn round the tree, which then stands on its map point.
+        isl = next((i_ for i_ in getattr(sc, "road_islands", None) or []
+                    if str(i_.get("map_tree", "")).lower() == want), None)
+        if isl is not None:
+            self._island(lay, surface, P, x, y, isl)
+        # Never a trunk on the drivable road: where the built road covers the mapped point (Braddan before 13 Dec:
+        # the oak fell 1.7 m inside the right edge because our road ran over the map's roundabout ring), hold it at
+        # min_edge_m beyond the edge on its own side. With the island's road.islands entry the road clears it.
+        note = "map point; size estimated" + ("; on its kerbed island" if isl is not None else "")
         k = int(np.argmin((sc.pe - x) ** 2 + (sc.pn - y) ** 2))
         o = float((x - sc.pe[k]) * sc.le[k] + (y - sc.pn[k]) * sc.ln[k])
         need = sc.half[k] + float(it.get("min_edge_m", 1.5))
@@ -308,7 +316,58 @@ class Landmarks:
             note += f"; held {need - abs(o):.1f} m off the map point, clear of the built road"
         z = float(surface(np.array([x]), np.array([y]))[0])
         sc._tree(lay, x, y, z, P, h=float(it.get("height_m", 14.0)), species=it.get("species", "oak"), full=True)
+        pad = it.get("trunk_pad")
+        if pad:                              # race-day padding wrapped round the trunk (RaceDay: solid)
+            from street_furniture import _octo
+            r_, h_, band = float(pad.get("radius_m", 0.7)), float(pad.get("height_m", 1.6)), float(pad.get("band_m", 0.0))
+            zb = z + (float(isl.get("dome_m", 0.22)) if isl is not None else 0.0) - 0.1
+            _octo(lay, pad.get("look", "steel_white"), x, y, zb, zb + h_ - band, r_, P=P, kind="RaceDay", sides=10, top=band <= 0)
+            if band > 0:
+                _octo(lay, pad.get("band_look", "sign_red"), x, y, zb + h_ - band, zb + h_, r_, P=P, kind="RaceDay", sides=10)
         self.rows.append(self._row(it, Point(x, y), "tree", note))
+
+    def _island(self, lay, surface, P, x, y, isl):
+        """A round road island at (x, y): a pale mountable kerb and paved apron (face sloped at 45 degrees, kerb_h_m
+        high, apron_m wide) round a grass top that rises to dome_m in the middle. Drawn as SideRoads (drivable ground with
+        collision, never cleared off the road): a car that runs onto it rides up the kerb, it is not a wall.
+        SEEN (2023 onboard 75.4-76.2 s, Braddan): a pale paved ring round a small grass circle, the oak in the middle.
+        ESTIMATED: every size."""
+        R = float(isl["radius_m"])
+        kh, kw = float(isl.get("kerb_h_m", 0.10)), float(isl.get("apron_m", 0.30))
+        dome = float(isl.get("dome_m", 0.22))
+        n = int(isl.get("segments", 36))
+        ang = np.linspace(0.0, 2 * np.pi, n + 1)[:-1]
+        ca, sa = np.cos(ang), np.sin(ang)
+
+        def ring(r, h):
+            e, nn = x + ca * r, y + sa * r
+            return [P(e[k], nn[k], z_) for k, z_ in enumerate(surface(e, nn) + h)], e, nn
+
+        up = np.array([0.0, 0.0, 1.0])
+        # kerb: foot sunk 3 cm, 45-degree face, then the flat paved apron; grass from its inside edge to the dome
+        g = max(R - kw, 0.5)                 # grass radius
+        prof = [(R, -0.03, "kerb"), (R - kh - 0.03, kh, "kerb"), (g, kh, "lawn"), (g - 0.05, kh - 0.02, "lawn"),
+                (0.6 * g, 0.55 * dome + 0.45 * (kh - 0.02), "lawn"), (0.3 * g, 0.9 * dome, "lawn")]
+        rings = [ring(r, h) for r, h, _ in prof]
+        for j in range(len(prof) - 1):
+            mat = prof[j][2]
+            m = lay.mesh("SideRoads", mat, x, y)
+            (a, ae, an), (b, be, bn) = rings[j], rings[j + 1]
+            for k in range(n):
+                k1 = (k + 1) % n
+                pts = [a[k], a[k1], b[k1], b[k]]
+                uv = [((ae[k] - x) / 2, (an[k] - y) / 2), ((ae[k1] - x) / 2, (an[k1] - y) / 2),
+                      ((be[k1] - x) / 2, (bn[k1] - y) / 2), ((be[k] - x) / 2, (bn[k] - y) / 2)]      # 2 m a tile
+                m.face(pts, up, uv=uv)
+        top, te_, tn_ = rings[-1]
+        zc = float(surface(np.array([x]), np.array([y]))[0]) + dome
+        m = lay.mesh("SideRoads", "lawn", x, y)
+        for k in range(n):
+            k1 = (k + 1) % n
+            m.face([top[k], top[k1], P(x, y, zc)], up, uv=[((te_[k] - x) / 2, (tn_[k] - y) / 2), ((te_[k1] - x) / 2, (tn_[k1] - y) / 2), (0.0, 0.0)])
+        self.rows.append(self._row({"name": isl.get("name", "road island"),
+                                    "measured": f"centre on the map point, kerb radius {R} m (config/course.yaml road.islands)",
+                                    "estimated": "kerb radius, kerb and grass sizes"}, Point(x, y), "island", "map point"))
 
     def _wall_run(self, it, lay, surface, P):
         sc = self.sc

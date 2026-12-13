@@ -406,6 +406,69 @@ def ease_shift(pe, pn, le, ln, s_all, e_all, n_all, road, closed, s0, s1, revers
     return np.where(np.abs(sh) < 0.05, 0.0, sh)
 
 
+def island_centre(isl, root: Path, pe, pn):
+    """Map point (EPSG:27700) of a road island (road.islands): `map_tree` names a tree point of the map's land
+    layer (the Jubilee Oak at Braddan Bridge), plus shift_e_m / shift_n_m. None if it is not near this section."""
+    want = str(isl.get("map_tree", "")).lower()
+    if not want:
+        return None
+    from shapely.geometry import box
+    from scenery import load
+    hits = load(root / "data/raw/iom_land.parquet", box(pe.min(), pn.min(), pe.max(), pn.max()).buffer(50.0),
+                lambda r: r.get("subtype") == "tree" and isinstance(r.get("names"), dict)
+                and ((r["names"] or {}).get("primary") or "").lower() == want)
+    if not hits:
+        return None
+    p = hits[0][1]
+    p = p if p.geom_type == "Point" else p.centroid
+    x, y = p.x + float(isl.get("shift_e_m", 0.0)), p.y + float(isl.get("shift_n_m", 0.0))
+    if float(np.min((pe - x) ** 2 + (pn - y) ** 2)) > 30.0 ** 2:
+        return None
+    return x, y
+
+
+def road_islands(road, root: Path, pe, pn, te, tn, width, st, report=None):
+    """Kerbed road islands the course passes on one side (road.islands; Braddan Bridge, Chris 13 Dec: "Yes, reshape
+    the road at Braddan"). The edge on the island's side is pulled in until it clears the island's kerb by clear_m,
+    the other edge stays where it was: the road narrows by `pull` and its centre moves `shift` away from the island.
+    The pull is eased in and out over ramp_m either side (a smoothstep from each row that needs it), so the edge
+    wraps round the kerb. Stations, tangents and everything on the far side stay put; the island itself is drawn
+    by the landmark entry with the same map point (pipeline/landmarks.py). Returns pull and shift per row
+    (shift + = to the left of travel)."""
+    pull, shift = np.zeros(len(pe)), np.zeros(len(pe))
+    isl_list = road.get("islands") or []
+    if not isl_list:
+        return pull, shift
+    le, ln = -tn, te
+    for isl in isl_list:
+        c = island_centre(isl, root, pe, pn)
+        if c is None:
+            continue
+        R = float(isl["radius_m"]) + float(isl.get("clear_m", 0.3))
+        right = str(isl.get("side", "R")).upper() == "R"
+        a = (c[0] - pe) * te + (c[1] - pn) * tn                  # island centre ahead of each row
+        o = (c[0] - pe) * le + (c[1] - pn) * ln                  # and to its left (+)
+        near = (np.abs(a) < R) & (np.abs(o) < width / 2 + R)
+        chord = np.sqrt(np.clip(R * R - a * a, 0.0, None))
+        need = np.where(near, (o + chord + width / 2) if right else (width / 2 - (o - chord)), 0.0)
+        need = np.clip(need, 0.0, np.maximum(width - float(isl.get("min_width_m", 3.5)), 0.0))
+        ramp = float(isl.get("ramp_m", 12.0))
+        p_ = np.zeros(len(pe))
+        for j in np.flatnonzero(need > 0):
+            d = np.abs(st - st[j])
+            on = d < ramp
+            p_[on] = np.maximum(p_[on], need[j] * smoothstep(1.0 - d[on] / ramp))
+        pull = np.maximum(pull, p_)
+        shift += (0.5 if right else -0.5) * p_
+        if report is not None and p_.any():
+            k = int(np.argmax(p_))
+            report.append({"name": isl.get("name", ""), "centre_e": round(c[0], 2), "centre_n": round(c[1], 2),
+                           "row": k, "pull_max_m": round(float(p_[k]), 2), "width_before_m": round(float(width[k]), 2),
+                           "width_after_m": round(float(width[k] - p_[k]), 2),
+                           "rows_changed": int((p_ > 0.01).sum())})
+    return pull, shift
+
+
 def _curv(p):
     """Signed curvature at interior points of a polyline (circle through three neighbours)."""
     a, b, c = p[:-2], p[1:-1], p[2:]
@@ -898,13 +961,24 @@ def build(section_name: str, config=None, profile_only=False):
         width = w_core[(np.arange(nst) - pad) % len(w_core)]
     else:
         width, n_widths = measured_width(s_map, width, road, work / "data/road_width.csv", to_new)
+    # Road islands (road.islands): the edge on the island's side pulled in clear of its kerb, the far edge kept.
+    # The centre moves sideways by isl_shift; tangents (te, tn) and stations stay those of the line before.
+    islands_built = []
+    pe0, pn0, width0 = pe, pn, width        # the road before: heights, speeds, shade and the map offsets keep to it
+    isl_pull, isl_shift = road_islands(road, root, pe, pn, te, tn, width, st, islands_built)
+    if isl_pull.any():
+        width = width - isl_pull
+        pe, pn = pe + le * isl_shift, pn + ln * isl_shift
+        for r_ in islands_built:
+            print(f"road island {r_['name']}: edge pulled in up to {r_['pull_max_m']} m over {r_['rows_changed']} rows "
+                  f"(width {r_['width_before_m']} -> {r_['width_after_m']} m)")
 
     dem = Dem(root / cfg["data"]["dem"], cfg["elevation"]["dem_smooth_px"], cfg["elevation"].get("ground_opening_px", 0),
               cfg["elevation"].get("dem_order", 1))
 
     # Road height profile: the only place the road's undulation comes from.
     def road_profile():
-        z = dem.at(pe, pn)
+        z = dem.at(pe0, pn0)
         return gaussian_filter1d(z, cfg["elevation"]["profile_smooth_m"] / road["station_step_m"], mode="nearest")
 
     def ground_height(e, n):
@@ -933,8 +1007,8 @@ def build(section_name: str, config=None, profile_only=False):
     road_surface = np.full(nst, "", dtype=object)
     track = track_settings(root)
     ecfg = cfg["elevation"]
-    v_road = road_speed(pe[core], pn[core], step, track.get("ai", {}))[(np.arange(nst) - pad) % (nst - 2 * pad)] \
-        if closed else road_speed(pe, pn, step, track.get("ai", {}))
+    v_road = road_speed(pe0[core], pn0[core], step, track.get("ai", {}))[(np.arange(nst) - pad) % (nst - 2 * pad)] \
+        if closed else road_speed(pe0, pn0, step, track.get("ai", {}))
     events_built = []
     allow_g = np.zeros(nst)
     if ecfg.get("use_road_events", True):
@@ -963,7 +1037,7 @@ def build(section_name: str, config=None, profile_only=False):
     canopy_path = root / "data/raw/canopy_height.tif"
     shaded_m = 0.0
     if shade_cfg.get("enabled") and canopy_path.exists():
-        shaded = shaded_road(pe, pn, -tn, te, width / 2.0, road["station_step_m"], canopy_path, shade_cfg)
+        shaded = shaded_road(pe0, pn0, -tn, te, width0 / 2.0, road["station_step_m"], canopy_path, shade_cfg)
         both = shaded & (road_surface == "tarmac_bumpy")   # bumpy and under trees: a surface with both
         road_surface[both] = "tarmac_bshade"
         shaded &= road_surface == ""                       # any other stretch named by a road event keeps that surface
@@ -1126,11 +1200,12 @@ def build(section_name: str, config=None, profile_only=False):
         pit_rows = pit_shift > 0 if pit else None
         scn = Scenery(cfg, root, pe, pn, te, tn, half, st, pit_rows)
         scn.road_surface = road_surface                    # per station: the stretches with their own surface (road_age: fresh joints)
-        scn.ease_shift = ease_shift(pe, pn, le, ln, s_all, e_all, n_all, road, closed, s0, s1, reverse)
+        scn.ease_shift = ease_shift(pe0, pn0, le, ln, s_all, e_all, n_all, road, closed, s0, s1, reverse)
         scn.pit_side = 0 if pit_left else 1
         scn.s_map, scn.to_new, scn.work = s_map, to_new, work
         scn.finish_m = float(sec.get("finish_m", 0.0))        # timing line from station 0 (negative: before the lap end)
         scn.markings_cfg = track.get("markings")
+        scn.road_islands = road.get("islands") or []           # drawn round their tree (landmarks._tree)
         scn.road_age_cfg = track.get("road_age")
         scn.v_road = v_road[core] if closed else v_road
         if pit and (closed or sec.get("grandstand")):   # grandstand: true on a test section that ends at the lap end
