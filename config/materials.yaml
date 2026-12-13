@@ -158,7 +158,7 @@ pbr:
     # `python pipeline/textures.py lap --only smc_` and `windows/build_mod.py --skip-gmt` (no GMT re-export: the game
     # swaps the material by name). Levels: roughness ranges and metal are ESTIMATED (stock Armco metal 0.67, foliage
     # roughness 0.78, concrete 0.83: seen); albedo is the legacy colour unchanged (lum/sat only where noted).
-    legacy: []                   # names listed here stay on the legacy shader whatever their line says
+    legacy: [road_mouth, road_side]   # 0.19.1 (13 Dec): L2IBLSTANDARDBLEND crashed the game on load (null write after compiling ps30_IBLStandardBlend, first use; Run 0.18.0). Names listed here stay on the legacy shader whatever their line says
     # VERTEX-COLOUR GROUP (`group: vcol`), OFF: these materials get their look partly from vertex colour (km drift,
     # moor heather/flush patches, house and wall tints, mossy and shaded wall faces, contact darkening at the feet).
     # Stock never turns VERTEXCOLOR on, so whether the IBL shaders honour it is unconfirmed. Turn this on once the
