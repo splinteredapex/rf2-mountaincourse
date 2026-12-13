@@ -10,7 +10,7 @@
  "fetched": "2026-12-13",
  "real_m": 1.4,
  "tile_m": 2.0,
- "size": 1024,
+ "size": 2048,
  "maps": {
   "albedo": "albedo.jpg",
   "normal_dx": "normal.jpg",

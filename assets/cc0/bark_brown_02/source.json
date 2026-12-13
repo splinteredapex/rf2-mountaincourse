@@ -9,8 +9,8 @@
  "licence": "CC0 1.0 (public domain dedication)",
  "fetched": "2026-12-13",
  "real_m": 1.0,
- "tile_m": 1,
- "size": 1024,
+ "tile_m": 1.0,
+ "size": 2048,
  "maps": {
   "albedo": "albedo.jpg",
   "normal_dx": "normal.jpg",

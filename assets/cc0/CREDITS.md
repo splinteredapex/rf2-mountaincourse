@@ -12,21 +12,21 @@ recolours each scan to the material's own film-calibrated colour (`config/materi
 
 | Folder | Set | Library | Authors | URL | Licence | Fetched | Real size -> tile, stored |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `bark_brown_02` | Bark Brown 02 | Poly Haven | Rob Tuytel | https://polyhaven.com/a/bark_brown_02 | CC0 1.0 | 2026-12-13 | 1.0 m -> 1 m, 1024 px |
-| `castle_wall_slates` | Castle Wall Slates | Poly Haven | Rob Tuytel | https://polyhaven.com/a/castle_wall_slates | CC0 1.0 | 2026-12-13 | 2.5 m -> 2 m, 1024 px |
-| `chinese_hackberry_bark` | Chinese Hackberry Bark | Poly Haven | Charlotte Baglioni | https://polyhaven.com/a/chinese_hackberry_bark | CC0 1.0 | 2026-12-13 | 1.8 m -> 2 m, 1024 px |
+| `bark_brown_02` | Bark Brown 02 | Poly Haven | Rob Tuytel | https://polyhaven.com/a/bark_brown_02 | CC0 1.0 | 2026-12-13 | 1.0 m -> 1.0 m, 2048 px |
+| `castle_wall_slates` | Castle Wall Slates | Poly Haven | Rob Tuytel | https://polyhaven.com/a/castle_wall_slates | CC0 1.0 | 2026-12-13 | 2.5 m -> 2.0 m, 2048 px |
+| `chinese_hackberry_bark` | Chinese Hackberry Bark | Poly Haven | Charlotte Baglioni | https://polyhaven.com/a/chinese_hackberry_bark | CC0 1.0 | 2026-12-13 | 1.8 m -> 2.0 m, 2048 px |
 | `CorrugatedSteel006A` | Corrugated Steel 006 A | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=CorrugatedSteel006A | CC0 1.0 | 2026-12-13 | 3.6 m -> 4.0 m, 1024 px |
 | `granular_concrete` | Granular Concrete | Poly Haven | Dario Barresi, Michael Jenkins | https://polyhaven.com/a/granular_concrete | CC0 1.0 | 2026-12-13 | 2.4 m -> 2 m, 1024 px |
-| `Grass001` | Grass 001 | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=Grass001 | CC0 1.0 | 2026-12-13 | 1.4 m -> 2.0 m, 1024 px |
-| `Grass004` | Grass 004 | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=Grass004 | CC0 1.0 | 2026-12-13 | 1.4 m -> 2.0 m, 1024 px |
+| `Grass001` | Grass 001 | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=Grass001 | CC0 1.0 | 2026-12-13 | 1.4 m -> 2.0 m, 2048 px |
+| `Grass004` | Grass 004 | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=Grass004 | CC0 1.0 | 2026-12-13 | 1.4 m -> 2.0 m, 2048 px |
 | `gravel_floor_02` | Gravel Floor 02 | Poly Haven | Jenelle van Heerden, Dimitrios Savva | https://polyhaven.com/a/gravel_floor_02 | CC0 1.0 | 2026-12-13 | 2.0 m -> 2 m, 1024 px |
-| `pebble_cemented_floor` | Pebble Cemented Floor | Poly Haven | Dario Barresi, Dimitrios Savva | https://polyhaven.com/a/pebble_cemented_floor | CC0 1.0 | 2026-12-13 | 1.56 m -> 2 m, 1024 px |
+| `pebble_cemented_floor` | Pebble Cemented Floor | Poly Haven | Dario Barresi, Dimitrios Savva | https://polyhaven.com/a/pebble_cemented_floor | CC0 1.0 | 2026-12-13 | 1.56 m -> 2.0 m, 2048 px |
 | `Rock030` | Rock 030 | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=Rock030 | CC0 1.0 | 2026-12-13 | 2.0 m -> 2 m, 1024 px |
-| `rock_wall_05` | Rock Wall 05 | Poly Haven | Dario Barresi, Charlotte Baglioni | https://polyhaven.com/a/rock_wall_05 | CC0 1.0 | 2026-12-13 | 2.26 m -> 2 m, 2048 px |
+| `rock_wall_05` | Rock Wall 05 | Poly Haven | Dario Barresi, Charlotte Baglioni | https://polyhaven.com/a/rock_wall_05 | CC0 1.0 | 2026-12-13 | 2.26 m -> 2.0 m, 4096 px |
 | `roof_slates_03` | Roof Slates 03 | Poly Haven | Rob Tuytel | https://polyhaven.com/a/roof_slates_03 | CC0 1.0 | 2026-12-13 | 3.0 m -> 4 m, 1024 px |
 | `roof_tiles` | Roof Tiles | Poly Haven | Stephan Seeliger | https://polyhaven.com/a/roof_tiles | CC0 1.0 | 2026-12-13 | 2.0 m -> 2 m, 1024 px |
 | `sparse_grass` | Sparse Grass | Poly Haven | Amal Kumar | https://polyhaven.com/a/sparse_grass | CC0 1.0 | 2026-12-13 | 2.0 m -> 2 m, 1024 px |
-| `white_stucco_02` | White Stucco 02 | Poly Haven | Dimitrios Savva | https://polyhaven.com/a/white_stucco_02 | CC0 1.0 | 2026-12-13 | 1.8 m -> 2 m, 1024 px |
+| `white_stucco_02` | White Stucco 02 | Poly Haven | Dimitrios Savva | https://polyhaven.com/a/white_stucco_02 | CC0 1.0 | 2026-12-13 | 1.8 m -> 2.0 m, 2048 px |
 | `WoodSiding008` | Wood Siding 008 | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=WoodSiding008 | CC0 1.0 | 2026-12-13 | 3.6 m -> 4.0 m, 1024 px |
 
 ## Single-plant photos (moor plant cards, `cc0.moor_photo`)

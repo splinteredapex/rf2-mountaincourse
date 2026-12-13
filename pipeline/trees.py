@@ -24,6 +24,10 @@ from normals import card_normal
 
 CELL = 512
 GRID = 4          # 4 x 4 cells in a 2048 atlas
+# Texture budget (config/materials.yaml settings.leaf_atlas_scale, set by pipeline/textures.py): the atlases are drawn at
+# CELL x ATLAS_SCALE px a cell. Cells keep their place and padding as a share of the cell, so the UVs (CELL, PAD) and
+# the geometry do not change; 1 = 512 px cells as before.
+ATLAS_SCALE = 1
 PAD = 6 / CELL
 
 # June colours (sRGB 0-255): leaf palette (light, mid, dark), leaf size px, leaf aspect, density,
@@ -320,18 +324,19 @@ def atlas(kind, seed=7):
     crowns = kind == "crowns"
     cells = CROWN_CELL if crowns else CLUSTER_CELL
     gx, gy = (CROWN_GX, CROWN_GY) if crowns else (GRID, GRID)
-    big = np.zeros((gy * CELL, gx * CELL, 4))
+    n = CELL * int(ATLAS_SCALE)
+    big = np.zeros((gy * n, gx * n, 4))
     for key, i in cells.items():
         name, variant = key if crowns else (key, 0)
         # seed by species (not cell number) so adding species does not redraw the existing ones
         rng = np.random.default_rng(seed * 1000 + (list(SPECIES).index(name)) + (500 if not crowns else 0))
-        rgb, cov = crown_texture(name, rng, variant=variant) if crowns else cluster_texture(name, rng)
-        p = int(PAD * CELL)
+        rgb, cov = crown_texture(name, rng, n=n, variant=variant) if crowns else cluster_texture(name, rng, n=n)
+        p = int(round(PAD * n))
         cov[:p], cov[-p:], cov[:, :p], cov[:, -p:] = 0, 0, 0, 0
         rgb = _dilate_colour(rgb, cov)
         c, r = i % gx, i // gx
-        big[r * CELL:(r + 1) * CELL, c * CELL:(c + 1) * CELL, :3] = rgb
-        big[r * CELL:(r + 1) * CELL, c * CELL:(c + 1) * CELL, 3] = cov
+        big[r * n:(r + 1) * n, c * n:(c + 1) * n, :3] = rgb
+        big[r * n:(r + 1) * n, c * n:(c + 1) * n, 3] = cov
     return big
 
 
@@ -484,15 +489,16 @@ def shrub_texture(look, rng, n=CELL):
 
 
 def shrub_atlas(seed=11):
-    big = np.zeros((GRID * CELL, GRID * CELL, 4))
+    n = CELL * int(ATLAS_SCALE)
+    big = np.zeros((GRID * n, GRID * n, 4))
     for (look, k), i in SHRUB_CELL.items():
-        rgb, cov = shrub_texture(look, np.random.default_rng(seed * 100 + i))
-        p = int(PAD * CELL)
+        rgb, cov = shrub_texture(look, np.random.default_rng(seed * 100 + i), n=n)
+        p = int(round(PAD * n))
         cov[:p], cov[-p:], cov[:, :p], cov[:, -p:] = 0, 0, 0, 0
         rgb = _dilate_colour(rgb, cov)
         c, r = i % GRID, i // GRID
-        big[r * CELL:(r + 1) * CELL, c * CELL:(c + 1) * CELL, :3] = rgb
-        big[r * CELL:(r + 1) * CELL, c * CELL:(c + 1) * CELL, 3] = cov
+        big[r * n:(r + 1) * n, c * n:(c + 1) * n, :3] = rgb
+        big[r * n:(r + 1) * n, c * n:(c + 1) * n, 3] = cov
     return big
 
 
