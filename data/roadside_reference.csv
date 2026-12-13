@@ -49,7 +49,6 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 5200,5300,B,road_sign,,,single,0,low,,double white centre lines
 5460,5480,L,marshal_post,3.0,2.2,single,1,low,,marshals; in-car lap dense sheet; offset/height by type rule
 5700,5950,R,telegraph_pole,,,intermittent,0,med,,poles on the right
-5880,5930,B,traffic_signals,,,single,0,med,379,Glen Vine: pedestrian signals; road-car film (open roads)
 5900,6000,R,kerb_footpath,,,continuous,0,med,,footpath on the right
 5910,5930,L,marshal_post,3.0,2.2,single,1,low,,marshals; in-car lap dense sheet; offset/height by type rule
 6000,6950,B,house,,,intermittent,0,med,,"Crosby approach: cottages (white cottage left at 6.3 km), hedges between"
@@ -90,7 +89,6 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 12170,12290,L,spectator_fence,2.0,1.2,continuous,1,med,,crowd (Ballacraine); in-car lap dense sheet; offset/height by type rule
 12170,12290,R,temp_barrier,0.5,1.0,continuous,1,med,,red sponsor barriers (Ballacraine); in-car lap dense sheet; offset/height by type rule
 12200,12260,R,straw_bales,0.5,0.9,continuous,1,med,,white bales (Ballacraine); in-car lap dense sheet; offset/height by type rule
-12210,12270,B,traffic_signals,,,single,0,high,751,Ballacraine crossroads: signals (open roads); road-car film (open roads)
 12260,12300,R,junction,,,single,0,high,,"Ballacraine: white hotel on the corner, crowds and sponsor barriers"
 12300,13050,L,stone_wall,,0.8,continuous,0,med,,"low wall with hedge, wooded valley"
 12300,13050,R,earth_bank,,3.0,continuous,0,med,,steep grass bank with trees
@@ -239,10 +237,10 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 38100,38350,B,building_frontage,,,continuous,0,high,,"Parliament Square: shops and houses, kerbs and footpaths"
 38120,38220,L,spectator_fence,2.0,1.2,continuous,1,med,,crowd (Ramsey); in-car lap dense sheet; offset/height by type rule
 38150,38300,L,temp_barrier,0.5,1.0,continuous,1,low,,yellow crowd barriers (Parliament Square); raised trailing-camera film; offset judged against the lane width
-38150,38190,B,traffic_signals,,,single,0,high,2170,Parliament Square: signals; road-car film (open roads)
+38160,38180,L,traffic_signals,,,single,0,high,776.0,"Parliament Square: signals on the left kerb before the square. SEEN 2023 onboard 776.0 s (two heads on a grey pole at the left kerb). The right-hand signals are the mapped ones (OSM 38,124 and 38,162 R; 2023 onboard 776.5 and 777.5 s); this row drew a second right pair 8 m from the mapped one until 13 Dec. ESTIMATED: station +-15 m"
 38250,38350,B,banner,0.3,1.0,single,1,high,,sponsor footbridge over the road
 38270,38390,B,temp_barrier,0.5,1.0,continuous,1,med,,"red-white barriers, crowd both sides (Parliament Square); in-car lap dense sheet; offset/height by type rule"
-38420,38450,B,traffic_signals,,,single,0,med,2191,May Hill: signals at the junction; road-car film (open roads)
+38345,38365,L,traffic_signals,,,single,0,med,784.0,"May Hill, the bus-station junction: signals on the left kerb. SEEN 2023 onboard 784.0 s (pole with two heads at the left kerb; a second head on the island of the junction on the right, drawn from the map at 38,357-38,367 R). Until 13 Dec this row drew a pair at 38,435, beyond the TT Shop footbridge, where the film shows empty road (784.8-785.2 s). ESTIMATED: station +-15 m"
 38420,38440,B,footbridge,,5.5,single,0,med,2191,May Hill: white footbridge over the road; road-car film (open roads)
 38450,38750,B,house,,,continuous,0,med,,May Hill: houses and walls
 38450,38750,L,temp_barrier,0.5,1.0,continuous,1,high,,red and white barriers
