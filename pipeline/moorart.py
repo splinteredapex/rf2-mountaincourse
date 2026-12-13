@@ -329,12 +329,13 @@ def clump(m0, m1, P, rng, look, x, y, z, h, r, tint, foot=0.62, facing=None, car
         _quad(m1, P, base - right * w / 2, base + right * w / 2, upv * H, rect, t_foot, t_top, f, mass, double=False)
 
 
-def ribbon(mesh, P, pts, z, heights, toward, strip, tint_foot, tint_top, lean_m=0.10, u_per_m=0.5):
+def ribbon(mesh, P, pts, z, heights, toward, strip, tint_foot, tint_top, lean_m=0.10, u_per_m=0.5, u_start=0.0):
     """A run of long-grass strip quads standing on pts (n, 2) at ground heights z (n,), each `heights` tall (n,), facing
     the road (`toward` (n, 2) unit vectors from the grass to the road) and leaning a little away from it. Single-sided:
-    the riders see it from the road. UVs run along the strip (u_per_m strips a metre) and wrap: the strip tiles."""
+    the riders see it from the road. UVs run along the strip (u_per_m strips a metre) and wrap: the strip tiles.
+    u_start: the u to begin at (a run cut into pieces carries on where the last piece stopped). Returns the u reached."""
     u0, v0, u1, v1 = strip_rect(strip)
-    uu = 0.0
+    uu = float(u_start)
     upv = np.array([0.0, 0.0, 1.0])
     for i in range(len(pts) - 1):
         a = np.array([pts[i, 0], pts[i, 1], z[i] - 0.05])
@@ -356,6 +357,7 @@ def ribbon(mesh, P, pts, z, heights, toward, strip, tint_foot, tint_top, lean_m=
         vn = [(n_ * 0.55 + upv * 0.8) / np.linalg.norm(n_ * 0.55 + upv * 0.8)] * 4
         mesh.face([P(*q) for q in world], n_, [(ua, v0), (ub, v0), (ub, v1), (ua, v1)],
                   tint=[tint_foot[i], tint_foot[i + 1], tint_top[i + 1], tint_top[i]], vn=vn)
+    return uu
 
 
 def foot_of(look, foot):

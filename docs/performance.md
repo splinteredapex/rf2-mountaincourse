@@ -159,7 +159,8 @@ and may not read vertex colour (unconfirmed): check the house feet in the game. 
   (`mesh.mark_near`), so `_lod_fill` copies none of it into LOD1: LOD1 is one single-sided card a plant, facing the
   oncoming rider. From v16x MoorCover has one level again: it is cut into 60 m cells (`scenery.chunk_grid`) and drawn
   to `draw_m` 40 + the cell radius, about 80 m (review-v16w 2: whole-chunk objects ~160 m in radius carried cards to
-  375 m). The game reads draw and LOD ranges from the `.scn`, and `export_gmt.py` writes the same ranges into the GMTs
+  375 m). After the 0.19.2 lap (pop-in) the plants go by size into MoorCover / MoorMid / MoorTall (80 / 140 / 240 m, cells
+  40 / 80 / 120 m, `performance.draw_jitter` +-30 % an object): docs/scenery.md "Pop-in fix". The game reads draw and LOD ranges from the `.scn`, and `export_gmt.py` writes the same ranges into the GMTs
   (`lod_ranges`): change them with a full export. `windows/layout_only.py` now refuses a layout whose two-level
   instances' ranges differ from the installed `.scn` (`--force` to override).
 - LOD1 is keyed like its LOD0 partner (same chunk, same `#k` split), so both are measured from one point. Emit a

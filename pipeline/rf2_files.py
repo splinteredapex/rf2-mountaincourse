@@ -305,13 +305,28 @@ def shadow_flags(entry, kind=None):
     return f" {word}=(Static, {cast})" + (f" ShadowGroups=({int(g)})" if g else "")
 
 
+# performance.draw_jitter {Kind: share} (pop-in fix, 0.19.2 lap): each object of the kind is drawn to its distance x a
+# factor between 1 - share and 1 + share, fixed by its name (the same every build), so the cells of a kind switch in at
+# scattered distances and never along one line. Set by main() before the .scn and the budget are written.
+DRAW_JITTER: dict = {}
+
+
+def jitter_factor(name: str, share: float) -> float:
+    """1 +- share, spread evenly and fixed by the object's name."""
+    import zlib
+    return 1.0 + float(share) * (2.0 * (zlib.crc32(name.encode()) / 0xFFFFFFFF) - 1.0)
+
+
 def draw_limit(r, draw_m: dict, default_m: float, draw_m_material: dict | None = None) -> float:
     """Draw distance of one object: performance.draw_m_material[kind][material] where set (item 2a-2: detail parts such
-    as bark, doors and windows go before the rest of their kind), else performance.draw_m[kind]."""
+    as bark, doors and windows go before the rest of their kind), else performance.draw_m[kind]; times the object's
+    draw_jitter factor where its kind has one."""
     kd = r["name"].split("_")[0]
     base = float(draw_m.get(kd, default_m))
     by_mat = (draw_m_material or {}).get(kd) or {}
-    return float(by_mat.get(re.sub(r"#\d+$", "", r.get("material", "")), base))
+    d = float(by_mat.get(re.sub(r"#\d+$", "", r.get("material", "")), base))
+    j = DRAW_JITTER.get(kd)
+    return d * jitter_factor(r["name"], j) if j else d
 
 
 def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, budget: dict, every_m=250.0,
@@ -589,6 +604,8 @@ def main(section="lap", config=None):
             print(f"performance step: {st_.get('name')}")
     draw_m = {**DRAW_M, **(perf.get("draw_m") or {})}
     draw_m_material = perf.get("draw_m_material") or {}     # item 2a-2: per kind and material; delete the key to switch off
+    DRAW_JITTER.clear()
+    DRAW_JITTER.update({k: float(v) for k, v in (perf.get("draw_jitter") or {}).items() if v})
     detail = {**DETAIL, **(perf.get("detail") or {})}
     shadows = perf.get("shadows") or {}
     budget ={"triangles": 1500000, "objects": 1200, **(perf.get("budget") or {})}
