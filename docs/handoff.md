@@ -1,6 +1,22 @@
 # Handoff between the cloud build and the Windows test
 
-## 12 Dec late night: read this first
+## 13 Dec morning: read this first
+
+**Build**: **v16v** installed in ModDev 13 Dec, about 04:10 (v16s-v16u not driven). The photo-realism phase, stacked into one
+build (Chris, 13 Dec: approved; target a consistent 60+ fps): ground merge and per-part draw distances; two-level
+walls and hedges (ObjectLodding, first use: **if the track fails to load, set `performance.lod.object_lodding: false`
+and re-export**); contact darkening; near-detail hedges and walls; verge tufts; road groove/wet/details/marble maps;
+30 scenery materials on IBL; landmarks (Creg-ny-Baa, four-sided Grandstand tower, Bungalow tram overhead and
+footbridge, Quarterbridge pub, Braddan oak, windsocks, Kirk Michael chapel); village repair marks removed.
+What to check, in order: `build/lap/CHANGES.md` (= `out/logs/CHANGES_v16v.md`). Load time and fps first (tufts off
+first if short). Backup `out/backup/build_lap_v16v`. Film check: edges 96.7 %, buildings 89.5 %, runs 22. Budget
+(Full, worst view): 1,216,950 triangles, 853 objects (v16u 1,163), 516 MB textures; 378 two-level instances.
+Capability audit: `docs/reviews/rf2-capability-audit.md`. Review: `docs/reviews/review-v16v.md` (Opus).
+Switches to flip after the drive (order in CHANGES): `pbr.scenery.vcol_group`, `bc5_normals`; fog/haze variants via
+`windows/layout_only.py --variant`. Waiting on Chris: Braddan island (road reshape at 2,615-2,650), junction radii,
+fresh tarmac lap-wide.
+
+## 12 Dec late night (superseded)
 
 **Build**: **v16u** installed in ModDev 12 Dec, about 23:15 (v16s and v16t not driven). Since v16t: road wear layer by
 road type (plain in the country and on the Mountain; patched only in villages, Glencrutchery Road and data-patched runs,
@@ -333,7 +349,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 
 ---
 
-Last updated: 12 Dec 2026, 23:15 (Windows: v16u installed, review running)
+Last updated: 13 Dec 2026, 04:15 (Windows: v16v installed, review running)
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## History: for the cloud build (v12)
