@@ -1,6 +1,6 @@
 """Texture set for rFactor 2: DDS maps per material and materials.json for the GMT export.
 
-    python pipeline/textures.py lap [--photo] [--only tarmac,verge] [--preview]
+    python pipeline/textures.py lap [--photo] [--only tarmac,verge] [--preview] [--no-cc0]
         -> build/lap/textures/*.dds, build/lap/textures/materials.json, build/lap/textures/textures_preview.png
     python pipeline/textures.py fetch [--only tarmac,...]
         -> private/photo_textures/<detail>/ (CC0 photos from Poly Haven / ambientCG; run on the PC)
@@ -241,6 +241,107 @@ def photo_detail(name, d, shape):
     if tile:   # snap to a divisor of 64 m so object UV shifts stay seamless
         tile = min((1, 2, 4, 8, 16), key=lambda t: abs(np.log(t / tile)))
     return out, tile
+
+
+# ----------------------------------------------------------------------------- CC0 scanned sets (committed)
+CC0 = ROOT / "assets/cc0"
+PROTECTED_DETAILS = ("tarmac", "paint")   # the road and its paint stay as the driver rates them (CLAUDE.md)
+
+
+def _cc0_img(path: Path, n, mode="RGB"):
+    im = Image.open(path).convert(mode)
+    if im.size != (n, n):
+        im = im.resize((n, n), Image.LANCZOS)
+    return np.asarray(im, float) / 255
+
+
+def _retile(maps, k, rng, blobs=0.35, sharp=4.0, copies=4):
+    """Anti-tiling for stochastic scans (grass, moor, render): a k x k mosaic of the (seamless) scan, blended from
+    `copies` randomly shifted mosaics under smooth periodic weights so no patch repeats within the new k x tile.
+    Variance-preserving blend (out = mean + sum w_i (x_i - mean) / sqrt(sum w_i^2)), so the grain keeps its
+    contrast instead of greying out where copies overlap. maps: {key: (n, n[, c]) array}; normals blend their xy
+    and are renormalised. blobs: weight feature size as a share of the original tile."""
+    n = next(iter(maps.values())).shape[0]
+    N = n * k
+    shifts = [(int(rng.integers(N)), int(rng.integers(N))) for _ in range(copies)]
+    w = np.stack([np.exp(sharp * texgen.noise((N, N), (k, k), rng, f_hi=1.0 / blobs)) for _ in range(copies)])
+    w /= w.sum(0, keepdims=True)
+    norm = np.sqrt((w ** 2).sum(0)) + 1e-6
+    out = {}
+    for key, a in maps.items():
+        big = np.tile(a, (k, k, 1) if a.ndim == 3 else (k, k))
+        if key == "normal":
+            big = big * 2 - 1
+        mu = big.reshape(-1, *big.shape[2:]).mean(0)
+        acc = np.zeros_like(big)
+        for (dy, dx), wi in zip(shifts, w):
+            acc += (wi[..., None] if big.ndim == 3 else wi) * (np.roll(big, (dy, dx), (0, 1)) - mu)
+        r = mu + acc / (norm[..., None] if big.ndim == 3 else norm)
+        if key == "normal":
+            r[..., 2] = np.maximum(r[..., 2], 0.2)
+            r /= np.linalg.norm(r, axis=2, keepdims=True) + 1e-9
+            r = r * 0.5 + 0.5
+        out[key] = r
+    return out
+
+
+def cc0_detail(dname, C, n):
+    """Grain for detail `dname` from a committed CC0 scan (assets/cc0/<set>, made by tools/cc0_import.py), as
+    texgen would return it, plus its tile in metres and its ambient occlusion; or (None, None, None) when the detail
+    has no `cc0.details` entry, the entry or the block is switched off, or the files are missing (then the photo
+    grain or the generator is used, as before). Entry keys (config/materials.yaml `cc0`):
+      set       folder under assets/cc0
+      size      texels a side in the build (default the detail's `size`; x `retile`)
+      tile_m    metres a tile covers (default the set's own, from source.json)
+      chroma    share of the scan's own colour variation kept around the material's colour (1 = all, 0 = brightness
+                only, the default cc0.chroma: two-stage colour belongs to the macro and vertex colour)
+      contrast  scale of the grain's deviation from its mean (1 = as scanned)
+      even_m    take out tone variation coarser than this (metres): the scan's own shading blotches, which repeat
+      normal    normal-map strength (1 = as scanned)
+      ao_bake   share of the scan's AO multiplied into the grain (the legacy shader has no AO slot); the rest goes
+                to the IBL AO/specular map. Default cc0.ao_bake.
+      retile    k: a k x k larger tile, blended from shifted copies (_retile); stochastic scans only, never walls
+    The colour map is normalised to mean 1 per channel, so every material still shows its own `colour`/`tint` (the
+    film-calibrated colours stay in charge); the scan brings structure, grain, relief, roughness and AO."""
+    e = ((C or {}).get("details") or {}).get(dname)
+    if not (C or {}).get("enabled", False) or not e or not e.get("enabled", True):
+        return None, None, None
+    folder = CC0 / e["set"]
+    if not (folder / "albedo.jpg").exists():
+        print(f"  cc0 {dname}: assets/cc0/{e['set']} missing; generator or photo grain instead")
+        return None, None, None
+    meta = json.loads((folder / "source.json").read_text(encoding="utf-8"))
+    k = int(e.get("retile", 1))
+    n = int(e.get("size", n)) // k
+    tile = float(e.get("tile_m", meta["tile_m"]))
+    alb = _cc0_img(folder / "albedo.jpg", n)
+    nm = _cc0_img(folder / "normal.jpg", n)
+    rah = _cc0_img(folder / "rah.jpg", n)
+    maps = {"rgb": alb, "normal": nm, "rough": rah[..., 0], "ao": rah[..., 1], "height": rah[..., 2]}
+    if k > 1:
+        maps = _retile(maps, k, np.random.default_rng(sum(map(ord, dname)) * 31337))
+        tile *= k
+    W = np.array([0.2126, 0.7152, 0.0722])
+    rgb = texgen.norm_rgb(maps["rgb"])
+    if e.get("even_m"):
+        L = rgb @ W
+        low = texgen.blur(L, float(e["even_m"]) / tile * rgb.shape[0])
+        rgb = texgen.norm_rgb(rgb / np.clip(low / low.mean(), 0.5, 2.0)[..., None])
+    L = (rgb @ W)[..., None]
+    rgb = L + float(e.get("chroma", C.get("chroma", 0.0))) * (rgb - L)
+    rgb = 1 + float(e.get("contrast", 1.0)) * (rgb - 1)
+    ao = np.clip(maps["ao"], 0.05, 1)
+    bake = float(e.get("ao_bake", C.get("ao_bake", 0.5)))
+    rgb = texgen.norm_rgb(np.clip(rgb, 0.02, None) * (ao ** bake)[..., None])
+    v = maps["normal"] * 2 - 1
+    s = float(e.get("normal", 1.0))
+    if s != 1.0:
+        v[..., :2] *= s
+        v /= np.linalg.norm(v, axis=2, keepdims=True) + 1e-9
+    g = {"rgb": rgb, "normal": v * 0.5 + 0.5, "rough": np.clip(maps["rough"], 0, 1),
+         "height": maps["height"] - maps["height"].mean()}
+    assert 64 % tile == 0 or tile in (0.5, 1, 2, 4, 8, 16, 32, 64), f"cc0 {dname}: tile {tile} m must divide 64 m"
+    return g, tile, ao ** (1 - bake)
 
 
 # ----------------------------------------------------------------------------- build
@@ -747,7 +848,7 @@ def vertex_colour_ignored(cfg=None):
     return {k for k, v in scenery_pbr_selection(PB).items() if not scenery_vertex_colour_on(k, mats.get(k), v, PS)}
 
 
-def build(section="lap", use_photo=False, only=None, preview=False):
+def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
     cfg = yaml.safe_load((ROOT / "config/materials.yaml").read_text())
     S = cfg["settings"]
     out_dir = ROOT / "build" / section
@@ -766,6 +867,10 @@ def build(section="lap", use_photo=False, only=None, preview=False):
     import trees
     trees.LEAF_ART = bool(S.get("leaf_art", True))
     photo_skip = set(S.get("photo_skip", []))
+    C0 = dict(cfg.get("cc0") or {}) if cc0 else {}   # committed CC0 scanned sets (assets/cc0); cc0.enabled: false or --no-cc0 = off
+    for k_ in [k_ for k_ in (C0.get("details") or {}) if k_ in PROTECTED_DETAILS]:
+        sys.exit(f"cc0: detail {k_} is a road surface (tarmac, paint): not switchable here")
+    materials_json.GRAIN_AO.clear()
     period = float(S["period_m"])
     sizes = {}
 
@@ -816,10 +921,15 @@ def build(section="lap", use_photo=False, only=None, preview=False):
         n = int(d["size"])
         tile = float(d["tile_m"])
         g = None
-        if use_photo and dname not in photo_skip:
+        # CC0 scanned set from assets/cc0 (config `cc0`), before the private photo grain and the generator
+        g, ctile, cao = cc0_detail(dname, C0, n)
+        if g is not None:
+            tile = ctile
+            materials_json.GRAIN_AO[dname] = cao
+        if g is None and use_photo and dname not in photo_skip:
             g, ptile = photo_detail(dname, d, (n, n))
             tile = ptile or tile
-        src = "photo" if g else "procedural"
+        src = ("cc0:" + C0["details"][dname]["set"]) if dname in materials_json.GRAIN_AO else ("photo" if g else "procedural")
         if g is None and d["gen"] == "leaf_mass":
             import leafart
             src = "leaf scans" if leafart.have_photos() else "procedural"
@@ -1174,10 +1284,11 @@ if __name__ == "__main__":
     ap.add_argument("--photo", action="store_true", help="use fetched photos where present")
     ap.add_argument("--only", default=None, help="comma list of details / file name parts")
     ap.add_argument("--preview", action="store_true")
+    ap.add_argument("--no-cc0", action="store_true", help="ignore config `cc0` (scanned sets): generator / photo grain as before")
     ap.add_argument("--dest", default=None, help="fetch: folder to fetch into (default private/photo_textures)")
     a = ap.parse_args()
     only = a.only.split(",") if a.only else None
     if a.what == "fetch":
         fetch(only, dest=a.dest)
     else:
-        build(a.what, a.photo, only, a.preview)
+        build(a.what, a.photo, only, a.preview, cc0=not a.no_cc0)

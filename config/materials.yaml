@@ -312,6 +312,39 @@ details:                      # shared fine textures: generator (pipeline/texgen
   water:     {gen: water, tile_m: 8, size: 512, normal: 0.6}
   flat:      {gen: flat, tile_m: 4, size: 64, normal: 0.0}
 
+# CC0 scanned PBR sets (photo-realism phase, Chris 13 Dec: "source enhanced, high quality textures ... instead of our
+# generated ones"). Committed under assets/cc0/<set> (processed by tools/cc0_import.py; credits assets/cc0/CREDITS.md;
+# docs/textures.md "CC0 scanned sets"), so the cloud and the PC build the same thing. A detail listed here takes its
+# grain, normal map, roughness and AO from the scan instead of pipeline/texgen.py or the private photo grain; every
+# material on that detail keeps its own colour/tint (the film-calibrated colours stay in charge: the scan is normalised
+# to mean 1 and only its structure and a share of its colour variation, `chroma`, are kept). Feeds the legacy maps
+# (d_/n_/c_) and, for IBL materials, the PBR maps (Alb, Aos with the scan's AO, Mr from its roughness, normal).
+# Fall back: `enabled: false` here (everything) or on one line (that detail) -> generator / photo grain as before.
+# Keys: cc0_detail in pipeline/textures.py. The road surface and paint (tarmac, paint) are refused.
+# Choice of sets against the onboard films (2023: f_0036 Quarterbridge Rd walls, f_0374 Ballacraine cottages and dry
+# slate wall, f_0900 Mountain bank): SEEN that walls are thin flat grey-brown slate courses, dry or with pale lime
+# mortar; roofs even grey slate; render white roughcast; banks long grass; moor pale tussock grass. ESTIMATED: scale
+# (tile_m from the scans' real size), chroma, contrast; check in the game.
+cc0:
+  enabled: true
+  ao_bake: 0.5                 # share of each scan's AO baked into the grain (the legacy shader has no AO slot)
+  # chroma: share of the scan's own colour variation kept in the grain. 0 (default) = brightness only: on two-stage
+  # materials the colour comes from the macro and vertex colour (evaluation-20261213: a chroma grain tinted the moor
+  # lilac and green). Only one-stage (bump) materials such as bark, which have no macro, keep a little.
+  chroma: 0.0
+  # Mountain moor (moor, scrub, moor_*): left to the moor-ground stream (evaluation-20261213 items 2 and 4).
+  details:
+    stone:     {set: rock_wall_05, size: 2048, contrast: 1.15, even_m: 0.6}   # dry slate walls (f_0374, f_0036): flat courses, dark joints; even_m: its pale blotches repeated every 2 m
+    stonework: {set: castle_wall_slates, size: 1024}                    # mortared slate rubble on houses, chapels, bridges
+    render:    {set: white_stucco_02, size: 1024, normal: 0.8}          # white roughcast render (f_0374, f_0118)
+    slate:     {set: roof_slates_03, size: 1024}                        # even grey slate roofs (f_0374)
+    pasture:   {set: Grass001, size: 1024, retile: 2}                   # fields, terrain grass (far: 4 m tile at 4 mm)
+    lawn:      {set: Grass001, size: 1024}
+    verge:     {set: Grass004, size: 2048, retile: 2}                   # roadside verges (4 m tile at 2 mm)
+    sod:       {set: Grass004, size: 2048, retile: 2, normal: 1.2}      # sod and hedge banks: long grass (f_0900, 2023 305-310 s)
+    bark:      {set: bark_brown_02, size: 1024, chroma: 0.4}                         # oak, ash, sycamore-type furrowed bark with moss
+    rockface:  {set: Rock030, size: 2048, retile: 2}                    # cuttings (Glen Helen 14.5 km: broken grey-brown rock)
+
 materials:
   # ---- the race surface (u across the road): wheel tracks, grit at the edges, joint, cracks
   # 11 Dec (docs/film-2026-explained.md 3): real dry tarmac on the course is neutral to slightly cool grey; ours had blue
