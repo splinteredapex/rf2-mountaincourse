@@ -1859,7 +1859,7 @@ class Scenery:
             return
         kinds = oc.get("kinds") or {"Walls": [0.65, 1.0, [0.4, 1.0]], "Hedges": [0.6, 1.0, [0.4, 1.0]],
                                     "RaceDay": [0.75, 0.8, []], "Buildings": [0.75, 1.2, [0.5]], "BldBack": [0.75, 1.2, []]}
-        skip = ("ad_", "af_ad_", "board_", "fence_wire", "fence_heras", "bld_window", "hedge_edge", "veg_", "glass", "tape", "crowd", "metal")
+        skip = ("ad_", "af_ad_", "board_", "fence_wire", "fence_heras", "bld_window", "hedge_edge", "veg_", "glass", "tape", "crowd", "marshal_wave", "metal")
         # materials the game draws on an IBL shader with VERTEXCOLOR off ignore what is written here (review-v16v 5: the
         # race kit, fences and doors moved to IBL in v16v and lost their darkening, and the rings still cost triangles).
         # Read from config/materials.yaml pbr.scenery through the same code that writes the JSONs, so the two cannot
@@ -6428,9 +6428,11 @@ def write_obj(path: Path, lay: Layer, colours: dict, suffix: str = ""):
                 for (x, y, z), (r, g, b) in zip(mesh.v, col):
                     f.write(f"v {x:.3f} {z:.3f} {-y:.3f} {r:.3f} {g:.3f} {b:.3f}\n")
             base_mat = mat.split("#")[0]
-            vt = mesh.vt if base_mat in ATLAS or base_mat in ("veg_crowns", "veg_clusters", "veg_shrubs", "veg_moor", "fence_wire", "bld_window", "bld_door", "bld_brand", "hedge_edge", "crowd", road_signs.MATERIAL, "race_pad", "camp_kit", "corner_boards",
+            vt = mesh.vt if base_mat in ATLAS or base_mat in ("veg_crowns", "veg_clusters", "veg_shrubs", "veg_moor", "fence_wire", "bld_window", "bld_door", "bld_brand", "hedge_edge", "crowd", "marshal_wave", road_signs.MATERIAL, "race_pad", "camp_kit", "corner_boards",
                                                      "wall_mtn_white") or \
-                base_mat.startswith(("ad_", "af_ad_", "age_")) else metre_uvs(mesh)
+                base_mat.startswith(("ad_", "af_ad_", "age_", "flag_anim")) else metre_uvs(mesh)
+            # flag_anim (13 Dec, marshal pass): the flying flags' cards carry their frame atlas UVs; up to 0.20.0 they
+            # were given metre UVs, so each flag showed the 2 x 2 flag atlas tiled over it (OBJ vt in the thousands)
             if base_mat in _aged_mats():   # aged barriers (wear.py): u metres along, v 0 at the foot to 1 at the top, as
                 given = [tuple(t) != (0.5, 0.5) for t in mesh.vt]       # the generator gave them; else as a printed board
                 board_vt = metre_uvs(mesh, board=True)

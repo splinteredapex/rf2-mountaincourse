@@ -1063,6 +1063,31 @@ def flag_frames(put, phase=0):
             "anim": {"frames": n, "fps": float(c["anim_fps"]), "start": (int(phase) * n) // flags.PHASES}}
 
 
+_WAVE_FRAMES = []
+
+
+def marshal_wave(put):
+    """Flag-waving marshals (pipeline/crowds.py WAVE_MAT; tools/render_marshals.py): a flip-book like the flying flags,
+    marshal_wave00.dds .. marshal_waveNN.dds, each frame the 4 wavers side by side, played in a loop (GMT texture
+    animation, Cycle; windows/export_gmt.py writes the game's frame names, windows/gmt_anim_fix.py the frame count).
+    The wavers' loops are offset inside the frames, so one material serves every phase. config/crowds.yaml
+    marshals.wave (fps)."""
+    import crowds
+    if not _WAVE_FRAMES:
+        fr = crowds.wave_frames()
+        for k, f in enumerate(fr):
+            put(f"{crowds.WAVE_MAT}{k:02d}.dds", f)
+        put("s_marshal_wave.dds", np.full((64, 64, 3), 0.10))
+        _WAVE_FRAMES.append(len(fr))
+    n = _WAVE_FRAMES[0]
+    fps = float((crowds.marshal_cfg().get("wave") or {}).get("fps", 12.0))
+    return {"shader": SHADERS["bump"], "kind": "cutout", "detail": "flag-waving marshals, animated", "source": "tools/render_marshals.py",
+            "slots": {"sBase": f"{crowds.WAVE_MAT}00.dds", "sSpec": "s_marshal_wave.dds", "sBump": "flat_nm.dds"},
+            "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+            "alpha_ref": ALPHA_REF, "specular": [0.12] * 3, "specular_power": 12,
+            **({"anim": {"frames": n, "fps": fps, "start": 0}} if n > 1 else {})}
+
+
 def wire_fence(tex, put, post_m=2.5, height_m=1.1):
     """Post-and-wire stock fence as one cut-out strip: u in metres along (one post per post_m),
     v 0 at the foot (-0.2 m buried) to 1 at the top. Five strands, top one barbed."""
@@ -1537,6 +1562,9 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
             continue
         if name == "flag_anim" or name.startswith("flag_anim_p"):
             entries[name] = flag_frames(put, int(name.rsplit("_p", 1)[1]) if "_p" in name else 0)
+            continue
+        if name == "marshal_wave":
+            entries[name] = marshal_wave(put)
             continue
         if name == "fence_wire":
             entries[name] = wire_fence(tex, put)

@@ -70,6 +70,58 @@ KIDS = list(range(76, 84))
 MARSHALS = list(range(84, 92))
 FLAG_WAVERS = list(range(92, 96))
 
+# Course marshals (Chris, 13 Dec 2026: "orange boiler suit outfits, work in clusters ... and also wave flags";
+# tools/render_marshals.py, tools/pack_marshals.py). The static set (assets/crowd/marshals.png) goes in the 8 marshal
+# cells above; the flag wavers are a flip-book: material `marshal_wave`, frames marshal_wave00..NN.dds, each frame the
+# 4 wavers side by side at the people's scale (256 px a metre), each waver's loop started a quarter later than the last,
+# so a card's phase is its cell. config/crowds.yaml marshals.look / marshals.wave.
+WAVE_MAT = "marshal_wave"
+WAVERS = 4
+WAVE_CELL = (512, 768)               # 2 x 3 m: room above the head for the flag
+WAVE_FRAME = (2048, 1024)            # the 4 cells side by side at the foot of a power-of-two frame
+WAVE_CARD_M = (2.0, 3.0)
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _cfg():
+    p = ROOT / "config/crowds.yaml"
+    return (yaml.safe_load(p.read_text()) or {}) if p.exists() else {}
+
+
+def marshal_cfg():
+    """config/crowds.yaml `marshals`; MARSHALS=0200 in the environment gives the 0.20.0 marshals (old look, the every_m
+    rule, groups up to 4, no wavers) without touching the config, to build a before for comparison."""
+    m = _cfg().get("marshals") or {}
+    if os.environ.get("MARSHALS") == "0200":
+        m = {"per_post": m.get("per_post", 2), "every_m": m.get("every_m", 320), "max_group": 4, "look": {"enabled": False}}
+    return m
+
+
+def wave_frames():
+    """The waving marshals' animation: a list of RGBA frames (WAVE_FRAME), cut from assets/crowd/marshal_wave.png
+    (one row of WAVERS cells a frame). [] when the sheet is missing."""
+    p = ROOT / "assets/crowd/marshal_wave.png"
+    if not p.exists():
+        return []
+    sh = np.asarray(Image.open(p).convert("RGBA"), float) / 255
+    cw, ch = WAVE_CELL
+    n = sh.shape[0] // ch
+    out = []
+    for f in range(n):
+        fr = np.zeros((WAVE_FRAME[1], WAVE_FRAME[0], 4))
+        fr[WAVE_FRAME[1] - ch:, :cw * WAVERS] = sh[f * ch:(f + 1) * ch, :cw * WAVERS]
+        out.append(fr)
+    return out
+
+
+def wave_uv(c, mirror=False, pad=1.0):
+    """(u0, v0, u1, v1) of waver c in a frame, OBJ v up; mirror swaps u (the flag in the other hand)."""
+    cw, ch = WAVE_CELL
+    W, H = WAVE_FRAME
+    u0, u1 = (c * cw + pad) / W, ((c + 1) * cw - pad) / W
+    v0, v1 = pad / H, (ch - pad) / H
+    return (u1, v0, u0, v1) if mirror else (u0, v0, u1, v1)
+
 # vehicle sizes: length, width, height (m); the side cell spans length x length/aspect
 VEHICLES = {"saloon": (4.6, 1.8, 1.45), "hatch": (4.1, 1.75, 1.48), "estate": (4.8, 1.82, 1.5), "suv": (4.6, 1.88, 1.7),
             "van": (5.2, 2.0, 2.05), "camper": (5.4, 2.0, 2.6), "motorhome": (6.8, 2.3, 3.0)}
@@ -651,7 +703,7 @@ def _atlas(seed=7, k=1) -> np.ndarray:
         x, y, w, h = CELLS[name]
         out[y:y + h, x:x + w] = img
 
-    sheet_path = Path(__file__).resolve().parents[1] / "assets/crowd/people.png"
+    sheet_path = ROOT / "assets/crowd/people.png"
     if sheet_path.exists():                   # rendered people (tools/render_crowd.py, tools/pack_crowd.py)
         im = Image.open(sheet_path).convert("RGBA")
         ks = max(1, im.size[0] // 4096)                 # the sheet's own scale (pack_crowd at ks x 256 x 512 a person)
@@ -671,6 +723,15 @@ def _atlas(seed=7, k=1) -> np.ndarray:
             put(f"s{i}", img)
             big = np.asarray(Image.fromarray((img * 255).astype(np.uint8), "RGBA").resize((256, 512), Image.LANCZOS), float) / 255
             put(f"p{i}", big)
+    mpath = ROOT / "assets/crowd/marshals.png"
+    if (marshal_cfg().get("look") or {}).get("enabled", True) and mpath.exists():
+        # the course marshals (tools/render_marshals.py): orange overalls or jackets, caps, radios; standing, arms
+        # folded, leaning on a wall, a furled yellow flag, a radio to the ear. look.enabled: false = the 0.20.0 renders
+        ms = np.asarray(Image.open(mpath).convert("RGBA"), float) / 255
+        for k, i in enumerate(MARSHALS):
+            img = ms[:, k * 256:(k + 1) * 256]
+            put(f"p{i}", img)
+            put(f"s{i}", np.asarray(Image.fromarray((img * 255).astype(np.uint8), "RGBA").resize((128, 256), Image.LANCZOS), float) / 255)
     for n in VEHICLES:
         put(n, draw_vehicle(n, rng))
     for n in ("car_end", "van_end", "camper_end"):
@@ -695,14 +756,14 @@ def _atlas(seed=7, k=1) -> np.ndarray:
 
 
 # ----------------------------------------------------------------------------- geometry
-def card(mesh, P, base, right, w, h, cell, tint=None, up=None, lift=0.0):
+def card(mesh, P, base, right, w, h, cell, tint=None, up=None, lift=0.0, uvr=None):
     """Double-sided quad: bottom-middle at base, width along `right` (unit 2-vector or 3-vector)."""
     r = np.array([right[0], right[1], 0.0]) if len(right) == 2 else np.asarray(right, float)
     u = np.array([0.0, 0.0, 1.0]) if up is None else np.asarray(up, float)
     b = np.asarray(base, float) + np.array([0, 0, lift])
     a0, a1 = b - r * w / 2, b + r * w / 2
     pts = [P(*a0), P(*a1), P(*(a1 + u * h)), P(*(a0 + u * h))]
-    u0, v0, u1, v1 = rect_uv(cell)
+    u0, v0, u1, v1 = rect_uv(cell) if uvr is None else uvr
     uv = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
     n = np.cross(r, u)
     mesh.face(pts, n, uv, tint)
@@ -710,7 +771,7 @@ def card(mesh, P, base, right, w, h, cell, tint=None, up=None, lift=0.0):
     return 4
 
 
-def body_card(mesh, P, base, right, face, w, h, cell, vol):
+def body_card(mesh, P, base, right, face, w, h, cell, vol, uvr=None):
     """A person card with some body to it (Chris, 13 Dec 0.19.2 lap: "the crowd looks 2D"): folded down its middle
     so the centre line stands `bend_m` (of a 1 m card) nearer the road than the edges, a shallow V that turns with
     the view instead of a flat board; shading normals rounded across it like a torso (edges turned `round_deg`
@@ -724,7 +785,7 @@ def body_card(mesh, P, base, right, face, w, h, cell, vol):
     rd = math.radians(float(vol.get("round_deg", 50.0)))
     tilt = float(vol.get("tilt_up", 0.25))
     fs = float(vol.get("foot_shade", 0.72))
-    u0, v0, u1, v1 = rect_uv(cell)
+    u0, v0, u1, v1 = rect_uv(cell) if uvr is None else uvr
     um = (u0 + u1) / 2
     cols = [(-1.0, u0), (0.0, um), (1.0, u1)]
     pts_b = [b + r * w / 2 * k + fc * (bend if k == 0 else 0.0) for k, _ in cols]
@@ -928,7 +989,7 @@ class Life:
             return "ground"
         return "bank" if str((self.c.get("edges") or {}).get("lift_mode", "lift")) == "ground" else "assumed_field"
 
-    def person(self, x, y, z, f, t, cells, scale=(0.88, 1.0), front_row=False, support="ground"):
+    def person(self, x, y, z, f, t, cells, scale=(0.88, 1.0), front_row=False, support="ground", wave=None):
         """One person card facing the road, turned towards oncoming cars so it never shows edge-on. Front-row
         and pavement people (Chris 11 Dec: front rows first) get a second card at right angles with their side
         view, so they keep a body as the car passes them."""
@@ -945,7 +1006,19 @@ class Life:
         s = rr.uniform(*scale)
         m = self.mesh("Crowds", x, y)
         vol = (self.c.get("people") or {}).get("volume") or {}
-        if vol.get("enabled", False):
+        if wave is not None:
+            # a flag-waving marshal (marshals.wave): the flip-book material, a 2 x 3 m card; cell = phase, mirrored at
+            # random (flag in the left hand). Folded like the others when the body is on.
+            wm = self.d.lay.mesh("Crowds", WAVE_MAT, x, y)
+            c_, mir = int(wave) % WAVERS, bool((int(wave) // WAVERS) % 2)
+            w_, h_ = WAVE_CARD_M
+            if vol.get("enabled", False):
+                body_card(wm, self.d.P, (x, y, z - 0.03), right, face, w_ * s, h_ * s, None, {**vol, "bend_m": float(vol.get("bend_m", 0.1)) / 2}, uvr=wave_uv(c_, mir))
+            else:
+                card(wm, self.d.P, (x, y, z - 0.03), right, w_ * s, h_ * s, None, uvr=wave_uv(c_, mir))
+            self.dbg["marshal_wavers"] = self.dbg.get("marshal_wavers", 0) + 1
+            front_row = False
+        elif vol.get("enabled", False):
             body_card(m, self.d.P, (x, y, z - 0.03), right, face, 1.0 * s, 2.0 * s, f"p{k}", vol)
             self.dbg["volume_cards"] = self.dbg.get("volume_cards", 0) + 1
         else:
@@ -1584,20 +1657,62 @@ class Life:
 
     # .............................................................. marshals
     def marshals(self):
+        """Course marshals (orange overalls; config `marshals`): at every race-day marshal post, where the films show
+        them (SEEN station, side and head count, up to max_group), and by the ESTIMATED post rule where no film shows
+        any (posts_rule: the TT's ~600 marshals at 100+ posts, each in sight of the next). With marshals.wave on, a
+        post at a SEEN flag point (a marshal_flag row, or a marshal row naming a flag in hand) gets flag wavers
+        (the flip-book `marshal_wave`, one of 4 loop phases each), and a share of the other groups one. Wave choices
+        and the rule posts draw from their own random streams (the wave per place), so switching them changes nothing else."""
         d, rr = self.d, self.rng
-        m = self.c.get("marshals") or {}
+        m = marshal_cfg() if os.environ.get("MARSHALS") == "0200" else (self.c.get("marshals") or {})
         n0 = self.people
         self.tag = "marshal"
+        seed = int(self.c.get("seed", 2026))
+        wrng = np.random.default_rng(seed + 77)
+        wv = m.get("wave") or {}
+        wave_on = bool(wv.get("enabled", False)) and (ROOT / "assets/crowd/marshal_wave.png").exists() \
+            and os.environ.get("MARSHAL_WAVE", "1") != "0"
+        sc = self.sc
+        flag_pts = []
+        if self.film_on:
+            for r in self.film.points("flag", ("marshal_flag",)):
+                flag_pts.append(((r["a"] + r["b"]) / 2, r["side"]))
+            for r in self.film.points("marshal", None):
+                n_ = r["notes"].lower()
+                if "flag" in n_ and "no flag" not in n_ and "flag panel" not in n_ and "flagpole" not in n_:
+                    flag_pts.append(((r["a"] + r["b"]) / 2, r["side"]))
+        reach = float(wv.get("flag_point_m", 40.0))
+
+        def wavers(s_, col, n_, post=False):
+            """How many of a group of n_ wave a flag, and their cells (loop phases half a loop apart)."""
+            if not wave_on or n_ < 1:
+                return []
+            side = "LR"[col]
+            # drawn per place (seed, station, side), so a section build waves where the lap does
+            wrng = np.random.default_rng([seed + 77, int(round(s_)), int(col)])
+            if any(abs(a_ - s_) <= reach and sd_ in (side, "B") for a_, sd_ in flag_pts):
+                k = int(wv.get("at_flag_points", 1)) + (1 if n_ >= 4 else 0)
+                self.dbg["marshal_flag_points"] = self.dbg.get("marshal_flag_points", 0) + 1
+            elif (post or n_ >= int(wv.get("min_group", 3))) and wrng.random() < float(wv.get("at_posts_share", 0.35)):
+                k = 1
+            else:
+                return []
+            k = max(0, min(k, n_, int(wv.get("max_per_post", 2))))
+            c0 = int(wrng.integers(0, WAVERS))
+            return [(c0 + 2 * i + (i // 2)) % WAVERS + WAVERS * int(wrng.random() < 0.5) for i in range(k)]
+
         for (x, y, z, t, f) in getattr(d, "marshal_spots", []):
-            for k in range(int(m.get("per_post", 2))):
+            n_ = int(m.get("per_post", 2))
+            i_, o_, _ = d.surface.station_offset(np.array([x]), np.array([y]))
+            wl = wavers(float(sc.st[int(i_[0])]), 0 if o_[0] > 0 else 1, n_, post=True)
+            for k in range(n_):
                 px, py = x + t[0] * (k * 1.2 - 0.6) - f[0] * 0.3, y + t[1] * (k * 1.2 - 0.6) - f[1] * 0.3
                 pz = float(d.surface(np.array([px]), np.array([py]))[0])
-                self.person(px, py, pz, f, t, MARSHALS, front_row=True)
+                self.person(px, py, pz, f, t, MARSHALS, front_row=True, wave=wl[k] if k < len(wl) else None)
         if self.film_on:
-            # marshals where the films show them (orange tabards; count from the row's notes, else 2): SEEN station and
+            # marshals where the films show them (orange overalls; count from the row's notes, else 2): SEEN station and
             # side, ESTIMATED offset. Not again within 15 m of a post that already has its two.
             import raceday
-            sc = self.sc
             posts = np.array([(x, y) for x, y, *_ in getattr(d, "marshal_spots", [])]) if getattr(d, "marshal_spots", []) else np.zeros((0, 2))
             nf = 0
             for r in self.film.unique("marshal", ("marshals", "medic", "police")):
@@ -1605,7 +1720,7 @@ class Life:
                 if not sc.st[0] - 5 <= s_ <= sc.st[-1] + 5:
                     continue
                 j = int(np.clip(np.searchsorted(sc.st, s_), 0, d.n - 1))
-                n_ = int(np.clip(raceday.head_count(r["notes"], 2), 1, 4))
+                n_ = int(np.clip(raceday.head_count(r["notes"], 2), 1, int(m.get("max_group", 4))))
                 for col in ((0, 1) if r["side"] == "B" else (0,) if r["side"] == "L" else (1,)):
                     if sc.pit_rows[j]:
                         continue
@@ -1627,6 +1742,7 @@ class Life:
                     if len(posts) and np.hypot(posts[:, 0] - x0, posts[:, 1] - y0).min() < 15.0:
                         continue
                     k0 = self.people
+                    wl = wavers(s_, col, n_)
                     for k in range(n_):
                         # a step back where something stands in the way; in front of a building that fills the
                         # ground behind (the pavement at the air fence, 1,988 m L), a step towards the road
@@ -1637,26 +1753,79 @@ class Life:
                             # the mouth of a side road is closed with the course: marshals stand on it (Quarterbridge)
                             if d.btree is None or not len(d.btree.query(shapely.Point(x, y).buffer(0.5), predicate="intersects")):
                                 self.person(x, y, z + min(w_[1], 0.4), f, t, MARSHALS, front_row=True,
-                                            support=self.lift_support(w_[1]))
+                                            support=self.lift_support(w_[1]), wave=wl[k] if k < len(wl) else None)
                                 break
                     nf += self.people - k0
                     self.groups.append(("film_marshals", round(float(sc.st[j]), 1), "LR"[col], self.people - k0, r["src"], r["notes"][:80]))
             self.fstat["marshals_from_film"] = nf
-        every = int(round(float(m.get("every_m", 320)) / d.step))
-        for col in (0, 1):
-            off = int(rr.integers(0, every))
-            for j in range(off + col * every // 2, d.n, every):
-                if d.block[j, col] or self.sc.pit_rows[j]:
-                    continue
-                if self.film_on and d.f_cov[j, col]:        # the rule only where no film covers
-                    continue
-                w_ = self.where(j, col, 0.7, open_ok=True, allow_hidden=True)     # behind the edge; on open ground, well off the road
-                x, y, z, t, f = self.pos(j, col, w_[0])
-                if self.free(x, y, 0.6):
-                    self.person(x, y, z + min(w_[1], 0.4), f, t, MARSHALS, front_row=True,
-                                support=self.lift_support(w_[1]))
+        pr = m.get("posts_rule") or {}
+        if pr.get("enabled", False):
+            self.rule_posts(pr, wrng, wavers)
+        else:
+            every = int(round(float(m.get("every_m", 320)) / d.step))
+            for col in (0, 1):
+                off = int(rr.integers(0, every))
+                for j in range(off + col * every // 2, d.n, every):
+                    if d.block[j, col] or self.sc.pit_rows[j]:
+                        continue
+                    if self.film_on and d.f_cov[j, col]:        # the rule only where no film covers
+                        continue
+                    w_ = self.where(j, col, 0.7, open_ok=True, allow_hidden=True)     # behind the edge; on open ground, well off the road
+                    x, y, z, t, f = self.pos(j, col, w_[0])
+                    if self.free(x, y, 0.6):
+                        self.person(x, y, z + min(w_[1], 0.4), f, t, MARSHALS, front_row=True,
+                                    support=self.lift_support(w_[1]))
         self.tag = "crowd"
-        self.groups.append(("marshals", 0.0, "B", self.people - n0, "rule", "at posts and every ~320 m"))
+        self.groups.append(("marshals", 0.0, "B", self.people - n0, "rule", "posts, films, rule posts"))
+
+    def rule_posts(self, pr, wrng, wavers):
+        """ESTIMATED marshal posts where no film shows any (config marshals.posts_rule): the TT has about 600 marshals at
+        100+ posts round the 60.7 km, each post in sight of the next. Every gap longer than `max_gap_m` between marshals
+        the films (either film, either side, any confidence) or the race-day posts show gets posts spread evenly at
+        about `spacing_m`, a cluster of `cluster` marshals each, on the side with an edge to stand behind (else the
+        outside, at random), behind that edge. Gaps are measured lap-wide, so a section build places what the lap would."""
+        d, sc = self.d, self.sc
+        seen = []
+        if self.film_on:
+            seen += [(r["a"] + r["b"]) / 2 for r in self.film.points("marshal", None, low=True)]
+        for (x, y, *_r) in getattr(d, "marshal_spots", []):
+            i_, _o, _ = d.surface.station_offset(np.array([x]), np.array([y]))
+            seen.append(float(sc.st[int(i_[0])]))
+        seen = sorted(set(round(s_, 1) for s_ in seen))
+        if len(seen) < 2:
+            return
+        gap_max, spacing = float(pr.get("max_gap_m", 600.0)), float(pr.get("spacing_m", 450.0))
+        lo, hi = (pr.get("cluster") or [2, 3])[:2]
+        n_posts = n_people = 0
+        for a_, b_ in zip(seen[:-1], seen[1:]):
+            if b_ - a_ <= gap_max:
+                continue
+            k = int(math.ceil((b_ - a_) / spacing)) - 1
+            for i in range(1, k + 1):
+                s_ = a_ + (b_ - a_) * i / (k + 1)
+                if not sc.st[0] <= s_ <= sc.st[-1]:
+                    continue
+                j = int(np.clip(np.searchsorted(sc.st, s_), 0, d.n - 1))
+                cols = [c_ for c_ in (0, 1) if not d.block[j, c_] and d.behind_edge(j, c_, 1.2) is not None] or [0, 1]
+                col = int(wrng.choice(cols))
+                if d.block[j, col] or sc.pit_rows[j]:
+                    continue
+                w_ = self.where(j, col, 0.7, open_ok=True, allow_hidden=True)
+                n_ = int(wrng.integers(int(lo), int(hi) + 1))
+                wl = wavers(s_, col, n_, post=True)
+                k0 = self.people
+                for q in range(n_):
+                    x, y, z, t, f = self.pos(j, col, w_[0], (q - (n_ - 1) / 2) * 0.9)
+                    if self.free(x, y, 0.5):
+                        self.person(x, y, z + min(w_[1], 0.4), f, t, MARSHALS, front_row=True,
+                                    support=self.lift_support(w_[1]), wave=wl[q] if q < len(wl) else None)
+                if self.people > k0:
+                    n_posts += 1
+                    n_people += self.people - k0
+                    self.groups.append(("rule_marshal_post", round(float(sc.st[j]), 1), "LR"[col], self.people - k0,
+                                        "rule (ESTIMATED: posts in sight of each other)", f"gap {a_:.0f}-{b_:.0f} m"))
+        self.fstat["rule_marshal_posts"] = n_posts
+        self.fstat["rule_marshals"] = n_people
 
     # .............................................................. people and race-day life from the films
     def film_people(self):

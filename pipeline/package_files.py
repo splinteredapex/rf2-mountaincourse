@@ -51,7 +51,7 @@ Road heights:
   consent. The recordings themselves are not distributed.
 Textures:
   Generated for this project. Where photo textures are used: Poly Haven and ambientCG (CC0).
-Spectators:
+Spectators and marshals:
   Rendered for this project from MakeHuman figures and clothes (CC0 system assets, makehumancommunity.org)
   with the MPFB add-on for Blender; posed and recoloured here.
 Ambient sound:

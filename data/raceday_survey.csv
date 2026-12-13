@@ -3171,3 +3171,10 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 60749,60749,L,flag,feather_flag,,2,red and white feather flag behind the boards,med,video_harrison,1048.9,1048.9
 60755,60781,L,barrier,boards,mid,0,"red boards, white lettering, on pit wall",high,video_2023,1266.8,1267.1
 60755,60781,R,barrier,boards,mid,1,"red boards white lettering, then yellow and black boards",high,video_2023,1266.8,1267.1
+16427,16427,R,flag,marshal_flag,,2,yellow flag in a marshal's hand at lay-by (marshal row 352.1 s); flag point,high,video_2023,352.1,352.1
+19067,19067,R,flag,marshal_flag,,1,marshal in orange with yellow flag (marshal row 398.4 s); flag point,high,video_2023,398.4,398.4
+19993,19993,L,flag,marshal_flag,,1,marshal in orange with yellow flag at wall (marshal row 415.6 s); flag point,high,video_2023,415.6,415.6
+26250,26250,L,flag,marshal_flag,,2,yellow flag in a marshal's hand at cottage drive (marshal row 540.1 s); flag point,high,video_2023,540.1,540.1
+26426,26426,L,flag,marshal_flag,,2,flags on poles held by 3-4 marshals at a post with a white hut (marshal row 443.7 s); flag point,med,video_harrison,443.7,443.7
+49585,49585,R,marshal,marshals,,3-5,"about 5 in orange at the Bungalow: 1 by the black bales, 4 in front of the second station building behind the blue air fence (2023 1027.8 s, full-res crop; marshal pass 13 Dec)",high,video_2023,1027.8,1027.8
+49609,49609,L,marshal,marshals,,2,"1 in orange at the tram crossing gate, left (2023 1028.6 s, full-res crop)",med,video_2023,1028.6,1028.6

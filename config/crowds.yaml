@@ -149,9 +149,30 @@ background:
   chairs_from: 4              # groups this big sometimes have a car parked behind them
   stretch_scale: []           # e.g. [{from: 41000, to: 46000, scale: 0.5}]
 
+# Course marshals (Chris, 13 Dec: "orange boiler suit outfits, work in clusters ... and also wave flags"; docs/crowds.md
+# "Marshals"). SEEN: where (data/raceday_survey.csv marshal rows, both films: 214 groups, a median 258 m apart, mostly 1-2
+# in view, up to 6), the look (2023 onboard crops: orange overalls top to toe on about half, an orange jacket over dark
+# trousers on the rest) and the flag points (yellow flags in hand at 16,427 R, 19,067 R, 19,993 L, 26,250 L; flags on
+# poles at 26,426 L). ESTIMATED: caps, radios, the rule posts, how many wave and the wave itself.
 marshals:
-  per_post: 2                 # orange tabards at every race-day marshal post (pipeline/dressing.py)
-  every_m: 320                # plus one marshal along each side this often
+  per_post: 2                 # marshals at every race-day marshal post (pipeline/dressing.py)
+  max_group: 6                # a film group's head count is kept up to this many (was 4; the films log up to 6-7)
+  every_m: 320                # posts_rule off: one marshal along each side this often where no film covers (as 0.20.0)
+  # The look (tools/render_marshals.py -> assets/crowd/marshals.png, 8 figures in the crowd atlas's marshal cells):
+  # orange overalls with a reflective band or an orange jacket over dark trousers, caps, a radio; standing, arms folded,
+  # leaning on a wall, a furled yellow flag held down, a radio to the ear. enabled: false = the 0.20.0 marshal renders.
+  look: {enabled: true}
+  # ESTIMATED posts where no film shows a marshal: the TT has about 600 marshals at 100+ posts, each in sight of the
+  # next. Every gap over max_gap_m between marshals the films show gets posts every ~spacing_m, `cluster` marshals each,
+  # behind the edge. enabled: false = the every_m rule of 0.20.0.
+  posts_rule: {enabled: true, max_gap_m: 600, spacing_m: 450, cluster: [2, 3]}
+  # Flag wavers (flip-book: material marshal_wave, frames marshal_wave00..11.dds, 4 wavers a frame, loops a quarter
+  # apart; windows/gmt_anim_fix.py writes the frame count). At a SEEN flag point (within flag_point_m on that side):
+  # at_flag_points wavers, one more in a group of 4+; elsewhere at_posts_share of the posts and of groups of min_group+ (ESTIMATED)
+  # get one. Each waver replaces one static marshal (the count is the same). fps is the GMT animation frequency, as for
+  # the flags (unit undocumented: if they race or crawl, this is the knob). enabled: false = static marshals only;
+  # MARSHAL_WAVE=0 in the environment does the same for one build.
+  wave: {enabled: true, fps: 12.0, flag_point_m: 40, at_flag_points: 1, at_posts_share: 0.5, min_group: 2, max_per_post: 2}
 
 house_cars:
   share: 0.65                 # cars on this share of the house drives (pipeline/dressing.py front boundaries)

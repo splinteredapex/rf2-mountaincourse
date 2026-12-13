@@ -147,6 +147,74 @@ Seven section builds over the flagged stations (1,987 L, 4,686 R, 4,735 R, 7,538
 58,024 R): marshals in front of an edge 0, on bare ground 0; every film group now has its full count. All of them go
 through `self.tag == "marshal"`, so the Mountain's closed zone keeps them.
 
+## Marshals (13 Dec 2026)
+
+Chris, 13 Dec: "model some marshal characters. They wear orange boiler suit outfits, work in clusters (use the onboard
+footage to see where they typically operate) and also wave flags (I know this is possible because I saw them in the
+demo tracks)". Knobs: `config/crowds.yaml` `marshals`.
+
+**Where (SEEN).** `data/raceday_survey.csv` already held 355 marshal rows (234 from the 2023 film, 121 from 2025):
+merged within 80 m they are 214 groups round the lap, a median 258 m apart (90 % within 467 m). Head counts in the
+notes: 1 (89 rows), 2 (88), 3 (18), 4 (15), 5 (6), 6 (4), 7 (1); one or two in view is the rule, clusters of 3-6 at
+junctions, scaffold platforms and air-fence ends. Where they stand, by the words of the notes: verge 41, wall 30,
+junction 29, behind barriers 28, bank 22, gateway 20, scaffold 16, platform 13, hut 14, side road 12, lay-by 12,
+pavement 11, air fence 8, hedge 8, drive 6. Gaps over 700 m with no marshal in either film: 24.7-25.5 km, 49.3-50.3 km
+(the Bungalow) and 54.6-55.3 km. The 13 Dec pass looked at the first two in the 2023 film: 513-528 s shows none; at
+the Bungalow (1027.8 s, full-resolution crop) about 5 in orange stand by the station buildings behind the blue air
+fence and bales (49,585 R) and one at the tram crossing gate (49,609 L): two new rows. Flag points: the marshal rows
+that name a flag in hand became `marshal_flag` rows (16,427 R, 19,067 R, 19,993 L, 26,250 L, yellow; 26,426 L, flags
+on poles at a post, 2025 film). Rows added 13 Dec carry "marshal pass 13 Dec", "full-res crop" or "(marshal row" in
+their notes.
+
+**The look (SEEN, 2023 crops at 153.3 s / 6,811 m L, 194.3 s / 9,422 m L, 294.0 s / 14,152 m L, 1,027.8 s):** orange
+overalls top to toe on about half, an orange jacket or tabard over dark trousers on the rest; some sit on chairs, one
+leans on the wall. Not readable at the film's size: lettering, caps, radios (ESTIMATED: caps in navy, black, white or
+orange on most, a radio on every one, a light reflective band round the chest of the overalls).
+
+**The figures.** `tools/render_marshals.py` (Blender 4.2 + MPFB, the CC0 MakeHuman figures and outfits of
+`tools/render_crowd.py`, new styles `marshal_boiler` and `marshal_jacket` in its `tint_clothes`) renders 8 static
+marshals at the people's 256 px a metre: standing (2), arms folded (2), forearms forward as on a wall top, a furled
+yellow flag held down (2), a radio to the ear. `tools/pack_marshals.py` packs them into `assets/crowd/marshals.png`;
+`crowds.atlas()` pastes them over the 8 marshal cells (p84-p91). `marshals.look.enabled: false` = the 0.20.0 marshals.
+
+**Waving flags.** How the demo tracks do it (read from ModDev's plain stock files, nothing copied): Loch Drummond's
+`CornerWorker_000..` and `StarterWorker_000` are skinned meshes with `AnimFile=CW_FLAGWAVE.ANM` (and FLAGDOWN, FLAGHELD,
+SAFETYCAR, VICTORY) in the .scn; the .ANM names its own object (`CORNERWORKER`), so it drives that stock mesh only and
+the game plays it on race events (a yellow, the safety car). Their flag cloth is an animated texture, `MARSHALFLAG.DDS`,
+11 frames, sub-type Event. We cannot write .anm (windows/gmt_anim_fix.py notes) and may not reuse the stock ones, so
+ours is the flip-book the flying flags use: material `marshal_wave`, 12 frames `marshal_wave00..11.dds` (2048 x 1024:
+the 4 wavers side by side, 512 x 768 = 2 x 3 m each), played as a Cycle by the GMT texture animation;
+`windows/export_gmt.py` writes the game's frame names (`marshal_wave0000..0011`), `windows/gmt_anim_fix.py` the frame
+count. Each waver's loop starts a quarter later than the last, so the phase is the card's cell and one material serves
+every phase (the flags needed four materials and four frame sets). Cards are mirrored at random (flag in the other
+hand), folded into the shallow V of the crowd (half the bend). The wave: the right arm sweeps a 0.6 m yellow flag on a
+0.9 m stick over the head, about 38 degrees each way, once a loop (12 frames at fps 12 = once a second if the unit is
+frames a second; ESTIMATED).
+
+Where they wave (`marshals.wave`): at a SEEN flag point (within 40 m on that side) one waver, two in a group of 4+;
+elsewhere half the posts and of the film groups of 2+ get one. A waver replaces one static marshal, so the count is
+unchanged. NB: at the real TT a waved yellow means danger at that post; a constant wave is for life, not the rules.
+
+Each choice is drawn per place (seed, station, side), so a section build waves where the lap does.
+
+**Found on the way: the flying flags were tiled.** The OBJ writer (`scenery.py`, the `vt = mesh.vt if ... else
+metre_uvs(mesh)` line) kept the generator's UVs only for a list of atlas materials; `flag_anim_p*` was not on it, so
+every flying flag since v16k carried metre UVs (vt in the thousands) and showed the 2 x 2 flag atlas tiled over it
+(the first marshal_wave card showed a dozen tiny wavers the same way in the offline render). `flag_anim*` and
+`marshal_wave` now keep their UVs. Unconfirmed in the game: whether this was part of "the flags are still rigid".
+
+**Cost (lap build in the worktree, 13 Dec).** 428 marshals (323 from the films, 9 at 4 rule posts, the rest at the
+race-day posts), 85 of them wavers at 6 SEEN flag points and the share. Each marshal is a folded card, 8 triangles:
+3,424 triangles lap-wide. The wavers add 80 `Crowds_NNN_marshal_wave` objects lap-wide (680 triangles); within 450 m
+ahead of any point (the Crowds draw distance) at most 3 of them and 40 triangles. Textures: 12 frames of
+2048 x 1024 DXT5 with mips, 33.6 MB (the export's copies under the game's frame names are the same images); the static
+marshals live in the existing crowd atlas (no change).
+
+**ESTIMATED posts (`marshals.posts_rule`).** The TT has about 600 marshals at 100+ posts, each in sight of the next.
+Every gap over 600 m between marshals either film shows (any confidence) or the race-day posts gets posts every
+~450 m, 2-3 marshals each, behind the drawn edge on a side that has one. Replaces the every-320-m single marshal
+(`posts_rule.enabled: false` brings it back).
+
 ## What is placed
 
 | Item | Rule |
@@ -156,7 +224,7 @@ through `self.tag == "marshal"`, so the Mountain's closed zone keeps them.
 | Car parks (`car_park`) | rows of cars, vans, camper vans and motorbikes in the field 7 to 42 m behind the boundary |
 | Campsites | dome and bell tents, camper vans, motorhomes, bikes, flagpoles, 8 to 58 m back |
 | Background | small groups everywhere else: villages 1.2, towns 0.8, rural 0.3, Mountain 0.12 people per 10 m |
-| Marshals | 2 orange tabards at every race-day marshal post, one more each ~320 m per side |
+| Marshals | 2 at every race-day marshal post; the films' groups (up to 6); ESTIMATED rule posts in gaps over 600 m; flag wavers at flag points ("Marshals (13 Dec)") |
 | Flags, bunting | flagpoles (mostly Manx, some Union, Irish, chequered) at pubs, campsites, car parks, stands; bunting along pub frontages |
 | Cars on drives | 65 % of the house driveways from the front-boundary dressing |
 | Sheep | groups of 2 to 9 every ~140 m on the open Mountain, 18 to 160 m out, both sides (white hill sheep, some brown Loaghtan) |
