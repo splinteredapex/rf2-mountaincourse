@@ -8,7 +8,6 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 500,1300,B,temp_barrier,0.5,1.0,intermittent,1,high,,red and white barriers at junctions and gardens
 590,710,B,banner,0.3,1.0,continuous,1,med,,start gantry and sponsor boards; in-car lap dense sheet; offset/height by type rule
 780,860,L,temp_barrier,0.5,1.0,continuous,1,med,,red-white water barriers; in-car lap dense sheet; offset/height by type rule
-1150,1200,R,traffic_signals,,,single,0,med,91,Bray Hill: pedestrian signals; road-car film (open roads)
 1300,1950,L,stone_wall,,1.2,continuous,0,med,,Quarter Bridge Road: stone wall on the left
 1300,1950,R,house,,,intermittent,0,med,,houses and garden walls on the right
 1610,1611,L,milestone,1,0.6,single,0,med,,1st Milestone: published mileage; road-car film caption agrees within ~200 m
@@ -56,7 +55,6 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 6000,6950,B,house,,,intermittent,0,med,,"Crosby approach: cottages (white cottage left at 6.3 km), hedges between"
 6400,6420,L,bus_shelter,,2.5,single,0,med,409,Glen Vine: green bus shelter; road-car film (open roads)
 6440,6441,L,milestone,1,0.6,single,0,med,,4th Milestone: published mileage; road-car film caption agrees within ~200 m
-6600,6650,B,traffic_signals,,,single,0,med,421,Glen Vine: signals with stop line; road-car film (open roads)
 6800,6950,R,stone_wall,,1.2,continuous,0,med,,slate stone wall on the right
 6820,6850,L,pub_or_shop,,,single,0,med,433,Crosby: blue-painted pub/shop at the kerb; road-car film (open roads)
 6950,7100,L,rendered_wall,0.2,1.0,continuous,0,low,,long white-painted wall flush with the road; raised trailing-camera film; offset judged against the lane width
@@ -66,7 +64,6 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 7640,7740,R,temp_barrier,0.5,1.0,continuous,1,med,,red-white barriers (Crosby); in-car lap dense sheet; offset/height by type rule
 7650,7750,L,banner,0.3,1.0,single,1,high,,sponsor banner and spectators by a white house
 7660,7720,R,straw_bales,0.5,0.9,continuous,1,med,,white wrapped bales (Crosby); in-car lap dense sheet; offset/height by type rule
-7850,7900,B,traffic_signals,,,single,0,high,493,Crosby Crossroads: signals; road-car film (open roads)
 7900,8300,L,earth_bank,,1.5,continuous,0,med,,"grassy bank, spectators on it in race trim"
 7900,8300,R,hedge,,2.0,continuous,0,med,,hedge with trees
 8050,8051,L,milestone,1,0.6,single,0,med,,5th Milestone: published mileage; road-car film caption agrees within ~200 m
@@ -312,7 +309,8 @@ station_from_m,station_to_m,side,feature,offset_m,height_m,continuity,race_only,
 49450,50000,B,milestone,,,intermittent,0,med,,white marker posts with red tops along both edges
 49450,50000,R,fence_wire,,,continuous,0,med,,"fence, open moor"
 49560,49600,L,spectator_fence,2.0,1.2,continuous,1,med,,spectator on bank; in-car lap dense sheet; offset/height by type rule
-49580,49680,B,traffic_signals,,,single,0,high,2740,Bungalow: tram crossing signals and warning signs both sides; road-car film (open roads)
+49640,49642,L,lx_signal,1.6,,single,0,high,1028.3,"Bungalow tram crossing (Snaefell Mountain Railway; rails at map 49,649-49,652): road signals facing the riders, left, before the rails. SEEN 2023 onboard 1028.3-1028.4 s: grey cranked post, two black three-lens heads side by side on black backboards with red-and-white chequered borders, St Andrew's cross and a small blue plate below; light-controlled since Apr 2022 (Manx Radio 19 Apr 2022), so not ordinary traffic lights. ESTIMATED: station +-5 m, offset, sizes; lamps dark on race day"
+49667,49669,L,lx_signal_back,1.6,,single,0,med,1028.6,"Bungalow tram crossing: the same signals for traffic coming down from the Mountain, on the riders' left beyond the rails, backs to the riders. SEEN from behind only (2023 onboard 1028.4-1028.6 s: a black head on a grey post by the crossing gates). ESTIMATED: station +-10 m, that it is the same assembly. None seen on the riders' right either way (1028.3-1029.0 s)"
 49600,50000,L,fence_wire,,1.2,continuous,0,med,,"fence posts, marshals"
 49913,49914,L,milestone,1,0.6,single,0,med,,31st Milestone: published mileage; road-car film caption agrees within ~200 m
 49980,50040,L,spectator_fence,2.0,1.2,continuous,1,med,,spectators; in-car lap dense sheet; offset/height by type rule
