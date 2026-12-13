@@ -51,6 +51,52 @@ gaming PC run replaces them with real ones: `performance.budget` in `config/trac
 - **Textures**: DXT1 or DXT5 with mipmaps, one grain per surface kind shared round the whole lap.
 - **Shadows** to 500 m (`MaxShadowRange`), mirrors to 500 m, fog out at 5 km.
 
+## Photo-realism phase, engine side (13 Dec 2026; `docs/reviews/rf2-capability-audit.md`, items 2a, 2b, 4, 5, 6)
+
+Every piece has its own switch; set it off and rebuild (or re-run the step named) to get v16u's output back.
+
+| Item | Switch | What it does | Off = |
+| --- | --- | --- | --- |
+| 2a-1 ground merge | `corridor.ground_merge.enabled` (course.yaml) | The drawn verge of each chunk with a collision verge goes into its 1 km `Terrain_<piece>[_<mat>]` object, one material per object as before; split at `max_tris`. About 250 fewer objects in the worst view | One object per chunk, side and material (rebuild) |
+| 2a-2 detail draw distance | `performance.draw_m_material` (track.yaml) | Bark 600 m, doors 500 m, windows 1 km, the rest of the kind as `draw_m` | Delete the key (rf2_files only) |
+| 2b two-level instances | `performance.lod.enabled` / `object_lodding` (track.yaml) | Walls and Hedges: LOD0 to `switch_m`, LOD1 to `draw_m` (`ObjectLodding=True`) | LOD1 not built / not written (see below) |
+| 4 contact darkening, ground | `scenery.contact_ao.enabled` (course.yaml) | Ground vertex colour darkened near the feet in `build/<section>/contact_feet.npz` | No darkening (rebuild) |
+| 5 road maps | `pbr.road.maps` (materials.yaml) | groove, wet, details, marble switched on; wheel tracks 0.3 | Drop a map from the list (`build_mod.py --skip-gmt`) |
+| 6 fog and haze variants | `scene_fog.variants`, `sky_variants` (track.yaml) | `build/lap/rf2/variants/`: A/B layout files for `windows/layout_only.py` | Default `.scn`/`.gdb` are v16u's |
+
+The draw budget keeps counting merged verges as verges (4 km, as before), from the `# ground_merge` line in the OBJ.
+In the game ground instances carry no `LODOut` in the `.scn`; the GMT's own range (0-3,000 m, the exporter's default)
+applies, merged or not.
+
+### Two-level instances (item 2b): how a generator uses them
+
+`Layer.mesh(kind, material, e, n, lod=0)` in `pipeline/scenery.py`:
+
+| `lod` | Goes to | Drawn | With LOD off for the kind |
+| --- | --- | --- | --- |
+| `0` (default) | LOD0, `scenery_sNN.obj`, object `<Kind>_<chunk>_<mat>` | car to `switch_m` (+ radius, from the object's centre) | car to `draw_m`, as today |
+| `1` | LOD1, `lod1_sNN.obj`, object `<Kind>_<chunk>_<mat>_LOD1` | `switch_m` to `draw_m` | thrown away |
+| `"both"` | the same faces in both levels (only `.face()`; other reads see LOD0) | car to `draw_m` | LOD0 only |
+
+- Only kinds in `performance.lod.kinds` (Walls 250 m, Hedges 200 m) get levels; Trees, Buildings, BldBack use 2a-2.
+- LOD1 is keyed like its LOD0 partner (same chunk, same `#k` split), so both are measured from one point. Emit a
+  segment's LOD0 faces before its LOD1 faces, so they land in the same split.
+- Collision hulls (`collision.py`), crowds, film checks and every tool that reads `scenery_*.obj` see LOD0 only.
+  Keep LOD1 inside LOD0's footprint: the car hits LOD0's hull.
+- LOD1 must have fewer triangles than LOD0, and a LOD1 without LOD0 faces is dropped at write time.
+- A collidable instance never gets levels: rf2_files writes it single-level and counts it in the `LOD:` line.
+- `.scn` (rf2_files): `ObjectLodding=True`, then two `MeshFile` lines with `LODIn=(0.0) LODOut=(sw)` and
+  `LODIn=(sw) LODOut=(out)`, the same `sw` string on both; `VisGroups` and shadows as the kind has them today.
+- GMTs (`windows/export_gmt.py`): each GMT's `LOD_In`/`LOD_Out` from its own `MeshFile` line (`lod_ranges`); the export
+  stops if any pair has LOD0 Out != LOD1 In (the game refuses the track then: Studio 397, "Export an Object LOD").
+- Lint (`rf2_files.lint_lod`, fails the build): ranges match as strings, no level collides, every MeshFile has an OBJ
+  object, LOD1 lighter than LOD0, two levels at most, no LOD1 without LOD0.
+- Budget: an instance with levels counts one object, LOD0's triangles within the switch and LOD1's beyond. The log
+  prints `LOD: n instances with 2 levels; worst view LOD0 x tris, LOD1 y tris`.
+- Offline render: `tools/render_offline.py <build> <st> <out> --lod far` draws LOD1 where the game would.
+- `object_lodding: false` with LOD1 files built: rf2_files writes LOD0 alone with its full range; re-export the GMTs
+  (`build_mod.py` without `--skip-gmt`) because each GMT carries its range. `enabled: false` stops LOD1 being built.
+
 ## Not done
 
 - Lower-detail copies of buildings and walls for the distance (they are already a few faces each).

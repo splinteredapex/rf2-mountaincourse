@@ -315,7 +315,7 @@ def draw_limit(r, draw_m: dict, default_m: float, draw_m_material: dict | None =
 
 
 def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, budget: dict, every_m=250.0,
-                draw_m_material: dict | None = None):
+                draw_m_material: dict | None = None, lod_stats: dict | None = None):
     """What the game has to draw from each point of the lap with these draw distances, for a view
     180 degrees wide (three screens): triangles and objects (one draw call each, more with shadows)
     whose nearest part is in range and not behind the car. Worst point of each 5 km, by kind, at
@@ -329,11 +329,28 @@ def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, b
     te, tn = np.gradient(cl[:, 1])[::step], np.gradient(cl[:, 2])[::step]
     nr = np.hypot(te, tn)
     te, tn = te / nr, tn / nr
-    kinds = sorted({r["name"].split("_")[0] for r in rows if r["kind"] not in ("gate", "light", "coll", "shadow")})
+    skip = ("gate", "light", "coll", "shadow", "lod1")       # never drawn (shadow hulls only cast); LOD1 counted with LOD0
+    kinds = sorted({r["name"].split("_")[0] for r in rows if r["kind"] not in skip})
     tri = np.zeros((len(pts), len(kinds)))
     obj = np.zeros((len(pts), len(kinds)))
+    l0_tri, l1_tri = np.zeros(len(pts)), np.zeros(len(pts))
+    n_pairs = 0
     for r in rows:
-        if r["kind"] in ("gate", "light", "coll", "shadow"):   # never drawn (shadow hulls only cast)
+        if r["kind"] in skip:
+            continue
+        pair = r.get("_lodpair")
+        if pair:                # two-level instance (item 2b): one object; LOD0 to the switch, LOD1 from it to LODOut
+            sw, out_, t1 = pair
+            de, dn = r["east"] - pts[:, 1], r["north"] - pts[:, 2]
+            d = np.hypot(de, dn)
+            front = de * te + dn * tn > -r["radius_m"]
+            l0, l1 = front & (d <= sw), front & (d > sw) & (d <= out_)
+            kd = r["name"].split("_")[0]
+            tri[:, kinds.index(kd)] += r["triangles"] * l0 + t1 * l1
+            obj[l0 | l1, kinds.index(kd)] += 1
+            l0_tri += r["triangles"] * l0
+            l1_tri += t1 * l1
+            n_pairs += 1
             continue
         kd = r["name"].split("_")[0]
         ground = r["kind"] == "ground" or kd in ("VergeL", "VergeR", "Terrain")   # always drawn, collidable or not
@@ -375,7 +392,46 @@ def draw_budget(rows, out: Path, draw_m: dict, default_m: float, detail: dict, b
         summary[lv] = (int(pts[w, 0]), int(t_.max()), int(o_.max()), bool(ok))
         lines.append(f"{lv},{pts[w, 0]:.0f},{int(t_.max())},{int(o_.max())},{budget['triangles']},{budget['objects']},{'yes' if ok else 'NO'}")
     (out / "draw_budget.csv").write_text("\n".join(lines) + "\n")
+    if lod_stats is not None:
+        w = summary["full"][0]
+        i = int(np.argmin(np.abs(pts[:, 0] - w)))
+        lod_stats.update(instances=n_pairs, station=w, lod0=int(l0_tri[i]), lod1=int(l1_tri[i]))
     return summary
+
+
+def lint_lod(scn_text: str, rows) -> list[str]:
+    """Item 2b-5: checks on every two-level instance in the written .scn; any problem fails the build.
+    LOD0's LODOut must be the same string as LOD1's LODIn (the game refuses the track otherwise: Studio 397, "Export an
+    Object LOD"); no level may collide; every MeshFile has an OBJ object; LOD1 has fewer triangles than LOD0; at most
+    two levels; every LOD1 object has a LOD0 partner."""
+    tris = {r["name"]: r["triangles"] for r in rows}
+    bad = []
+    for blk in re.findall(r"Instance=(\S+)\s*\{(.*?)\n\}", scn_text, re.S):
+        name, body = blk
+        if "ObjectLodding=True" not in body:
+            continue
+        mf = re.findall(r"MeshFile=(\S+)\.gmt([^\n]*)", body)
+        if len(mf) != 2:
+            bad.append(f"LOD {name}: {len(mf)} MeshFile lines (two levels only)")
+            continue
+        rng = [(re.search(r"LODIn=\(([^)]*)\)", a), re.search(r"LODOut=\(([^)]*)\)", a)) for _, a in mf]
+        if not all(x and y for x, y in rng):
+            bad.append(f"LOD {name}: a level without LODIn/LODOut")
+            continue
+        if rng[0][1].group(1) != rng[1][0].group(1):
+            bad.append(f"LOD {name}: LOD0 LODOut ({rng[0][1].group(1)}) != LOD1 LODIn ({rng[1][0].group(1)})")
+        if float(rng[0][0].group(1)) != 0.0 or float(rng[1][1].group(1)) <= float(rng[1][0].group(1)):
+            bad.append(f"LOD {name}: ranges out of order")
+        if any("CollTarget=True" in a for _, a in mf):
+            bad.append(f"LOD {name}: a level with CollTarget=True")
+        for g, _ in mf:
+            if g not in tris:
+                bad.append(f"LOD {name}: MeshFile {g} has no OBJ object")
+        if mf[0][0] in tris and mf[1][0] in tris and tris[mf[1][0]] >= tris[mf[0][0]]:
+            bad.append(f"LOD {name}: LOD1 {tris[mf[1][0]]} triangles, not fewer than LOD0's {tris[mf[0][0]]}")
+    names = set(tris)
+    bad += [f"LOD {n}: LOD1 object with no LOD0 partner" for n in names if n.endswith("_LOD1") and n[:-5] not in names]
+    return bad
 
 
 def reach(rows, out: Path):
@@ -463,6 +519,17 @@ def main(section="lap", config=None):
         if r["name"].lower() in seen:
             problems.append(f"{r['name']}: duplicate object name")
         seen.add(r["name"].lower())
+    # two-level instances (item 2b): <name>_LOD1 in lod1_sNN.obj is the far level of <name>; never collides
+    by_name = {r["name"]: r for r in rows}
+    for r in rows:
+        r.setdefault("lod", "")
+        r.setdefault("lod_of", "")
+        if r["name"].endswith("_LOD1"):
+            r["kind"], r["collide"], r["drivable"] = "lod1", False, False
+            r["lod"], r["lod_of"] = 1, r["name"][:-5]
+            p0 = by_name.get(r["name"][:-5])
+            if p0 is not None:
+                p0["lod"], p0["_lod1"] = 0, r
     # every material the car can touch needs a surface in config/surfaces.yaml, or it has no grip in the game
     surf_path = root / "config/surfaces.yaml"
     if surf_path.exists():
@@ -476,7 +543,7 @@ def main(section="lap", config=None):
 
     with (out / "objects.csv").open("w", newline="") as f:
         wr = csv.DictWriter(f, fieldnames=["name", "file", "kind", "material", "triangles", "collide", "drivable", "near_edge_m",
-                                           "east", "north", "radius_m"], extrasaction="ignore")
+                                           "east", "north", "radius_m", "lod", "lod_of"], extrasaction="ignore")
         wr.writeheader()
         wr.writerows(rows)
 
@@ -520,9 +587,16 @@ def main(section="lap", config=None):
     lod = float(perf.get("default_m", rf2.get("scenery_lod_out_m", DRAW_DEFAULT_M)))
     if "tree_near_lod_out_m" in rf2 and "TreesNear" not in (perf.get("draw_m") or {}):
         draw_m["TreesNear"] = rf2["tree_near_lod_out_m"]
+    # two-level instances (item 2b): performance.lod {enabled, object_lodding, kinds: {Kind: {switch_m}}}
+    lodc = perf.get("lod") or {}
+    lod_on = bool(lodc.get("enabled")) and bool(lodc.get("object_lodding", True))
+    lod_kinds = (lodc.get("kinds") or {}) if lod_on else {}
+    lod_note = {"pairs": 0, "single_collides": 0, "single_switch_beyond_out": 0, "lod1_unused": 0}
     for r in rows:
         n, gmt = r["name"], r["name"] + ".gmt"
         coll, hat = str(r["collide"]), str(r["drivable"])
+        if r["kind"] == "lod1":
+            continue                                    # written in its LOD0 partner's instance
         if r["kind"] == "gate":
             # as stock (LochDrummond_Long.scn): pit gates respond PITSTOP, the finish and sectors TIMING;
             # no Change/VisGroups on gates. Up to v14 all five were TIMING (review-v14 5.1 C: likely
@@ -545,12 +619,43 @@ def main(section="lap", config=None):
             vis = VIS[detail.get(n.split("_")[0], "low")] if r["kind"] == "visual" else 0
             vis = f"  VisGroups=({vis})\n" if vis else ""       # collidable objects carry none, as the stock walls
             sh = shadow_flags(shadows.get(n.split("_")[0]), r["kind"])   # performance.shadows in config/track.yaml
-            lines.append(f"Instance={n}\n{{\n{vis}  MeshFile={gmt} CollTarget={coll} HATTarget={hat}{sh} "
-                         f"LODIn=(0.0) LODOut=({lod_:.1f})\n}}\n")
-    (lay_dir / f"{layout}.scn").write_text("\n".join(lines), newline="\r\n")
-    for lv, (s_w, t_w, o_w, ok) in draw_budget(rows, out, draw_m, lod, detail, budget, draw_m_material=draw_m_material).items():
+            l1 = r.get("_lod1")
+            kd_ = n.split("_")[0]
+            if l1 is not None and kd_ in lod_kinds:
+                sw = float((lod_kinds[kd_] or {}).get("switch_m", 250.0)) + float(r["radius_m"])
+                if r["collide"]:
+                    lod_note["single_collides"] += 1     # never levels on what the car can hit (audit 2b; lint)
+                    l1 = None
+                elif round(sw, 1) >= round(lod_, 1):      # drawn no further than the switch: one level does
+                    lod_note["single_switch_beyond_out"] += 1
+                    l1 = None
+            else:
+                l1 = None
+            if l1 is None and r.get("_lod1") is not None:
+                lod_note["lod1_unused"] += 1
+            if l1 is not None:
+                # ObjectLodding: LOD0 to the switch, LOD1 from it to the kind's draw distance, measured from one point.
+                # The switch is one string, used for LOD0's LODOut and LOD1's LODIn (and export_gmt reads both back).
+                s_sw, s_out = f"{sw:.1f}", f"{lod_:.1f}"
+                lines.append(f"Instance={n}\n{{\n{vis}  ObjectLodding=True\n"
+                             f"  MeshFile={gmt} CollTarget=False HATTarget=False{sh} LODIn=(0.0) LODOut=({s_sw})\n"
+                             f"  MeshFile={l1['name']}.gmt CollTarget=False HATTarget=False{sh} LODIn=({s_sw}) LODOut=({s_out})\n}}\n")
+                r["_lodpair"] = (float(s_sw), float(s_out), l1["triangles"])
+                lod_note["pairs"] += 1
+            else:
+                lines.append(f"Instance={n}\n{{\n{vis}  MeshFile={gmt} CollTarget={coll} HATTarget={hat}{sh} "
+                             f"LODIn=(0.0) LODOut=({lod_:.1f})\n}}\n")
+    scn_text = "\n".join(lines)
+    (lay_dir / f"{layout}.scn").write_text(scn_text, newline="\r\n")
+    problems += lint_lod(scn_text, rows)
+    lst_ = {}
+    for lv, (s_w, t_w, o_w, ok) in draw_budget(rows, out, draw_m, lod, detail, budget, draw_m_material=draw_m_material,
+                                               lod_stats=lst_).items():
         print(f"draw budget, {lv:6s} detail: worst point {s_w:6d} m, {t_w:9,} triangles, {o_w:5,} objects in a 180 degree view"
               + ("" if ok else "   OVER BUDGET"))
+    print(f"LOD: {lst_.get('instances', 0)} instances with 2 levels; worst view ({lst_.get('station', 0)} m) LOD0 "
+          f"{lst_.get('lod0', 0):,} tris, LOD1 {lst_.get('lod1', 0):,} tris (performance.lod: "
+          f"{'on' if lod_on else 'off'}; {lod_note})")
     xyz = np.array([[float(r_["x_east"]), float(r_["y_north"]), float(r_["z_up"])] for r_ in rows_c])
     len3d = float(np.linalg.norm(np.diff(xyz, axis=0), axis=1).sum())   # 3D, as the game and the .aiw (review-v16f 4)
     (lay_dir / f"{layout}.gdb").write_text(gdb_text(layout, venue, cfg, track, dict(info, length_m=len3d)), newline="\r\n")

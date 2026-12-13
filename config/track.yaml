@@ -253,6 +253,20 @@ performance:
     Trees: {tree_bark_rough: 600, tree_bark_smooth: 600, tree_bark_plates: 600, tree_bark_cherry: 600, tree_bark_birch: 600}
     Buildings: {bld_door: 500, bld_window: 1000}
     BldBack: {bld_door: 500, bld_window: 1000}
+  # Item 2b (capability audit, 13 Dec): two-level instances (ObjectLodding) for Walls and Hedges. LOD0 (near detail from
+  # scenery.py, lay.mesh(..., lod=0)) is drawn to switch_m (+ the object's radius, from its centre), LOD1 (plain,
+  # lod=1) from there to the kind's draw_m. docs/performance.md "Two-level instances".
+  #   enabled: false          -> LOD1 parts are not built; every instance single-level as up to v16u (rebuild)
+  #   object_lodding: false   -> the same, plus rf2_files writes LOD0 alone with its full range even if lod1_*.obj exist
+  #                              (then re-export the GMTs: each GMT carries its range)
+  # The track will not load if LOD0's LODOut differs from LOD1's LODIn (Studio 397): rf2_files lints every pair and
+  # windows/export_gmt.py writes each GMT's range from its own MeshFile line.
+  lod:
+    enabled: true
+    object_lodding: true
+    kinds:
+      Walls: {switch_m: 250}       # LOD0 0-250 m (+radius): coping, batter, relief, foot ring; LOD1 to 1,000 m: plain
+      Hedges: {switch_m: 200}      # LOD0 ragged volume; LOD1 today's slab
 
 collision:
   # Only what the car can reach is given collision, to keep the game's collision cache (.cbash) and the

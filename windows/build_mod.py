@@ -46,7 +46,7 @@ def preflight(build):
     Returns a list of problems (empty when all is well)."""
     bad = []
     for f in sorted(os.listdir(build)):
-        if not (f.endswith(".obj") and (f.startswith("track_") or f.startswith("scenery_"))):
+        if not (f.endswith(".obj") and (f.startswith("track_") or f.startswith("scenery_") or f.startswith("lod1"))):
             continue
         name, nv, nt, v0, t0 = None, 0, 0, 0, 0
         lo = hi = None

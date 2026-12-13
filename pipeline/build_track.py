@@ -1520,7 +1520,7 @@ def build(section_name: str, config=None, profile_only=False):
         materials = {**COLOURS, **cfg["materials"]}
     else:
         materials = cfg["materials"]
-    for old in list(out.glob("track*.obj")) + list(out.glob("scenery*.obj")):
+    for old in list(out.glob("track*.obj")) + list(out.glob("scenery*.obj")) + list(out.glob("lod1*.obj")):
         old.unlink()                                      # a rebuild may produce fewer files than the last one
     nfaces, track_files = obj.write(out / "track.obj", materials)
     if lights:
@@ -1534,31 +1534,51 @@ def build(section_name: str, config=None, profile_only=False):
         surface = Surface(pe, pn, te, tn, off2, Z, terrain_grid)
         chunk_tree = cKDTree(np.c_[pe, pn])
         chunk_of = lambda e_, n_: min(int(chunk_tree.query([e_, n_])[1] // chunk), nchunks - 1) + 1  # noqa: E731
+        # two-level instances (item 2b, performance.lod in config/track.yaml): which kinds get a LOD1
+        from scenery import Layer as _Layer
+        lodc = (track.get("performance") or {}).get("lod") or {}
+        _Layer.lod_kinds = set((lodc.get("kinds") or {})) if lodc.get("enabled") and lodc.get("object_lodding", True) else set()
         lay = scn.build(surface, chunk_of, (e0, n0, z0), out)
         from scenery import clear_carriageway
         kc = {"margin_m": 0.3, "height_m": 4.2, **(cfg["scenery"].get("keep_road_clear") or {})}
         cleared = clear_carriageway(lay, surface, half, st, (e0, n0, z0), out, kc["margin_m"], kc["height_m"])
         print(f"carriageway kept clear: faces removed {cleared or 'none'} (build/{section_name}/carriageway_cleared.csv)")
+        lod1 = lay.lod1_layer()
+        if lod1.parts:      # the far level is kept off the road too (its own list, so LOD0's is not overwritten)
+            (out / "lod1").mkdir(exist_ok=True)
+            clear_carriageway(lod1, surface, half, st, (e0, n0, z0), out / "lod1", kc["margin_m"], kc["height_m"])
+        scn.stats["lod1"] = {"objects": len(lod1.parts), "triangles": int(sum(m.tris for m in lod1.parts.values())),
+                             "orphans_dropped": int(getattr(lay, "lod1_orphans", 0)), "kinds": sorted(_Layer.lod_kinds),
+                             "lod1_requests_with_lod_off": int(lay.lod1_dropped)}
+        print(f"two-level instances (performance.lod): {scn.stats['lod1']}")
         if normals.ON[0]:
             sm = normals.smooth_meshes(lay.parts)
+            if lod1.parts:
+                normals.smooth_meshes(lod1.parts)
             scn.stats["smooth_normal_corners"] = {k: int(v) for k, v in sm.items()}
             scn.stats["card_normal_corners"] = int(sum(len(m.vn_given) for m in lay.parts.values()))
         names, sfaces, scenery_files = [], 0, []
         if sector_chunks:   # same sectors as the track files
-            by_sector: dict[str, dict] = {}
-            for key, mesh in lay.parts.items():
-                k_ = int(key[0].rsplit("_", 1)[1]) - 1
-                by_sector.setdefault(group_of(k_), {})[key] = mesh
-            for grp, parts in sorted(by_sector.items()):
-                part_layer = type("Part", (), {"parts": parts})()
-                n_, f_ = write_obj(out / f"scenery_{grp}.obj", part_layer, materials)
-                names += n_
-                sfaces += f_
-                scenery_files.append(f"scenery_{grp}.obj")
+            for prefix, src, sfx in (("scenery", lay, ""), ("lod1", lod1, "_LOD1")):
+                by_sector: dict[str, dict] = {}
+                for key, mesh in src.parts.items():
+                    k_ = int(key[0].rsplit("_", 1)[1]) - 1
+                    by_sector.setdefault(group_of(k_), {})[key] = mesh
+                for grp, parts in sorted(by_sector.items()):
+                    part_layer = type("Part", (), {"parts": parts})()
+                    n_, f_ = write_obj(out / f"{prefix}_{grp}.obj", part_layer, materials, suffix=sfx)
+                    names += n_
+                    sfaces += f_
+                    scenery_files.append(f"{prefix}_{grp}.obj")
         else:
             names, sfaces = write_obj(out / "scenery.obj", lay, materials)
             scenery_files = ["scenery.obj"]
-        write_scn(out / "scn_scenery.txt", names)
+            if lod1.parts:
+                n_, f_ = write_obj(out / "lod1.obj", lod1, materials, suffix="_LOD1")
+                names += n_
+                sfaces += f_
+                scenery_files.append("lod1.obj")
+        write_scn(out / "scn_scenery.txt", [n_ for n_ in names if not n_.endswith("_LOD1")])
         from styles import write_atlases
         write_atlases(out / "textures")          # bld_wall / bld_roof / veg_leaf atlases (TGA for the game, PNG to look at)
         scenery_info = {**scn.stats, "scenery_objects": len(names), "scenery_faces": sfaces,

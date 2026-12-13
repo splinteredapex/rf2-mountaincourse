@@ -425,18 +425,48 @@ def collide_meshes(scn):
     return out
 
 
-def lod_out(scn):
-    """Instance name -> LODOut from the draft .scn, where it sets one."""
-    out, name = {}, None
+def lod_ranges(scn):
+    """GMT name (no extension) -> (LODIn, LODOut), read from every MeshFile line of the .scn that sets them.
+    Item 2b: a two-level instance (ObjectLodding=True) has two MeshFile lines, LOD0 then LOD1, and the game refuses the
+    track unless LOD0's LOD Out equals LOD1's LOD In, in the GMT as in the .scn. Up to v16u this mapped each instance's
+    name to its first LODOut, so a LOD1 GMT (named <instance>_LOD1) matched nothing and got 0-3000 (the load error)."""
+    out = {}
     if not scn or not os.path.exists(scn):
         return out
     for line in open(scn, encoding="utf-8"):
         s = line.strip()
-        if s.startswith("Instance="):
-            name = s[9:]
-        elif name and "LODOut=(" in s:
-            out[name] = float(s.split("LODOut=(")[1].split(")")[0])
+        if s.startswith("MeshFile=") and "LODOut=(" in s:
+            g = s.split("MeshFile=")[1].split()[0].rsplit(".", 1)[0]
+            a = float(s.split("LODIn=(")[1].split(")")[0]) if "LODIn=(" in s else 0.0
+            out[g] = (a, float(s.split("LODOut=(")[1].split(")")[0]))
     return out
+
+
+def check_lod_pairs(scn, ranges):
+    """Every ObjectLodding instance: two MeshFile lines whose GMTs got LOD0 Out == LOD1 In. Returns problems."""
+    bad, name, mfs, lodding = [], None, [], False
+    if not scn or not os.path.exists(scn):
+        return bad
+
+    def close():
+        if name and lodding:
+            if len(mfs) != 2:
+                bad.append(f"{name}: {len(mfs)} levels")
+            elif mfs[0] not in ranges or mfs[1] not in ranges:
+                bad.append(f"{name}: a level has no LOD range")
+            elif ranges[mfs[0]][1] != ranges[mfs[1]][0]:
+                bad.append(f"{name}: LOD0 out {ranges[mfs[0]][1]} != LOD1 in {ranges[mfs[1]][0]}")
+    for line in open(scn, encoding="utf-8"):
+        s = line.strip()
+        if s.startswith("Instance="):
+            close()
+            name, mfs, lodding = s[9:], [], False
+        elif s.startswith("ObjectLodding=True"):
+            lodding = True
+        elif s.startswith("MeshFile="):
+            mfs.append(s.split("MeshFile=")[1].split()[0].rsplit(".", 1)[0])
+    close()
+    return bad
 
 
 def export_file(obj_path, gmts, tmpl, kd, maps, cache, lods, man=None, quads=None):
@@ -517,8 +547,7 @@ def export_file(obj_path, gmts, tmpl, kd, maps, cache, lods, man=None, quads=Non
         for k, v in eprops.items():
             e[k] = v
         e["File_Name"] = name
-        e["LOD_In"] = 0.0
-        e["LOD_Out"] = lods.get(name, 3000.0)
+        e["LOD_In"], e["LOD_Out"] = lods.get(name, (0.0, 3000.0))   # this GMT's own MeshFile line (lod_ranges)
         ob.parent = e
         # The exporter writes only a mesh's first material, so a mesh with several (the start
         # light: gantry plus one RDLTx lamp each) becomes one child mesh per material under the
@@ -607,15 +636,24 @@ def main():
     kd = read_kd(build)
     scn = None
     for root, _, files in os.walk(build):
+        if "variants" in os.path.relpath(root, build).split(os.sep):
+            continue                                  # rf2/variants/*.scn (fog A/B tests) are not the layout's scene
         scn = scn or next((os.path.join(root, f) for f in files if f.endswith(".scn")), None)
-    lods = lod_out(scn)
+    lods = lod_ranges(scn)
+    bad_lod = check_lod_pairs(scn, lods)
+    if bad_lod:
+        print(f"GMT LOD RANGES WRONG ({len(bad_lod)}): the track would not load. First: {bad_lod[:5]}")
+        sys.exit(1)
+    lod1_files = [f for f in os.listdir(build) if f.startswith("lod1") and f.endswith(".obj")]
+    print(f"GMT LOD ranges from {scn}: {len(lods)} meshes; {sum(1 for g in lods if g.endswith('_LOD1'))} LOD1 levels "
+          f"({len(lod1_files)} lod1 OBJ files)", flush=True)
     coll = collide_meshes(scn)
     if packed:
         print(f"GMT packed quads on: {len(coll)} collision meshes stay triangles")
     man = read_manifest(build, maps)
     cache = {}
     files = sorted(f for f in os.listdir(build) if f.endswith(".obj")
-                   and (f.startswith("track_") or f.startswith("scenery_")))
+                   and (f.startswith("track_") or f.startswith("scenery_") or f.startswith("lod1")))
     if only:
         files = [f for f in files if f[:-4] in only]
     total, all_over = 0, []
