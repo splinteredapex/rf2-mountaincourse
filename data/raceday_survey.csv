@@ -2758,9 +2758,9 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 51991,52011,L,people,few@bank_top,,3-5,"1 person standing on bank top, dark clothes",med,video_harrison,886.1,886.4
 52011,54974,L,people,none@,,,open mountain; marshals listed separately,high,video_harrison,886.4,936.8
 52113,52113,R,flag,flagpole,,3-5,red-white windsock or flag on tall pole,low,video_harrison,888.0,888.0
-52148,52148,R,flag,flagpole,,3-5,orange and white windsock on pole,med,video_2023,1077.0,1077.0
-52152,52152,L,marshal,hut,,2,wooden sentry-box shelter on verge beside road sign,high,video_2023,1077.1,1077.1
-52152,52152,L,marshal,marshals,,2,1 in orange sitting inside the shelter,high,video_2023,1077.1,1077.1
+52122,52122,R,flag,flagpole,,3-5,"orange and white windsock on pole (13 Dec placing check: moved from 52,148; frames s_52100 and s_52120, 1076.2-1076.6 s, show it ahead right and then passed, and the roadside row of the same film has it at 52,114)",med,video_2023,1077.0,1077.0
+52140,52140,L,marshal,hut,,2,"wooden sentry-box shelter on verge beside road sign (13 Dec placing check: moved from 52,152; frame s_52120, 1076.6 s, has it close ahead left; the bend sign beside it is data/signs_manual.csv)",high,video_2023,1077.1,1077.1
+52140,52140,L,marshal,marshals,,2,"1 in orange sitting inside the shelter (13 Dec: moved from 52,152 with the shelter)",high,video_2023,1077.1,1077.1
 52255,52276,L,furniture,cars,,5+,2 or 3 vehicles parked by Brandywell shelter; seen at distance,low,video_2023,1079.8,1080.4
 52265,52279,L,marshal,marshals,,5+,3 or 4 in orange standing by the shelter; yellow items beside them,high,video_2023,1080.1,1080.5
 52269,52269,L,marshal,hut,,5+,Brandywell: stone shelter with hipped roof on far side of junction mouth,high,video_2023,1080.2,1080.2

@@ -425,6 +425,24 @@ atlas colours only: one more object per pair of chunks. Landmarks, flat-roofed b
 footprints are drawn as before. `build/<section>/house_types.csv` lists every typed building, its type and the film
 row it came from. `enabled: false` switches the types off (the key is not `on`: YAML reads a bare `on` as true).
 
+**Village depth** (13 Dec 2026; review-v16w north star 8, "windows flat"). The worst view is already 1.22 M
+triangles, so the depth is painted, not modelled. The window and door atlases (`pipeline/textures.py` `windows()`,
+`doors()`) carry a reveal ring round each cell (the head soffit in shadow, the jambs half lit, the sill top lit), a
+raised bevelled frame, glazing bars, the glass about 12 cm back with a soft shadow from the head and the left jamb,
+net curtains in about half the cells, and the terrace opposite reflected in the glass, each pane at its own slight
+tilt. One height field gives the normal maps `n_bld_window` / `n_bld_door` (legacy `sBump` and the IBL normal) and
+the IBL AO. Openings with real reveals (house types within `near_m`) take each cell inside its ring
+(`styles.window_uv(style, inset=True)`), so the reveal is not drawn twice; shopfront cells have no ring. Geometry:
+only a flat hood over about half the near front doors without a porch (`scenery.house_types.door_hoods`, and
+`door_hoods` in the scenery defaults for the other buildings; 10 triangles each). Knobs: `config/materials.yaml`
+`village_depth` (`enabled: false` = the v16w atlases), ring widths in `styles.WINDOW_RING` / `DOOR_RING`.
+SEEN in the 2023 onboard (Kirk Michael 23.3-23.7 km, Ramsey 37.9-38.3 km, Union Mills 4.0-4.3 km): white uPVC or
+painted sashes set into rendered walls, slate or concrete sills, some door hoods. ESTIMATED: every size, shade and
+share. Cost, measured on section builds (Full detail, 180-degree view, rf2_files): no new objects; the 2,000 m
+Douglas view (the lap's worst) +280 triangles (597,960 to 598,240 in a 1-3 km section), Kirk Michael +300, Ramsey
++380, Union Mills +140; 21 + 29 + 12 + 21 hoods in those four sections, so about +5k triangles lap-wide (estimated,
+not a lap build). Textures +1.3 MB (n_bld_window 0.35, n_bld_door 0.70, the IBL AO maps 64 px to half size).
+
 **Trees** stand where the canopy-height data has a crown, at its height, as one of 14 species with their
 own shape (round, oval, wind-bent hawthorn, cone, umbrella pine, Cordyline "Manx palm"). Species: from the
 map's leaf type where mapped (about 3,000 trees), otherwise by rule: stretch mix, garden or town, woodland

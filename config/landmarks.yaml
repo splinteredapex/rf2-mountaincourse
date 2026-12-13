@@ -1127,13 +1127,25 @@ landmarks:
     measured: footprint (map, 14 m2); small stone-walled shelter with a slate pyramid roof and glazed front, left, 51.61 km (2023 onboard, frame s_51640)
     estimated: roof pitch, height; the glazing is not modelled
 
+  # 13 Dec (landmark placing check, Windy Corner): the mapped footprint is the hut the 2023 onboard shows beyond the
+  # hatched mouth on the left (frames s_52200-s_52260, 1078.6-1080.4 s; mouth anchored at 52,228 in film_anchors.csv),
+  # so its place is RIGHT. But v16w drew it twice: this footprint, and the race-day survey's sighting of the same
+  # shelter (raceday_survey 52,269 L "stone shelter with hipped roof on far side of junction mouth") as a second hut
+  # 55 m on. Now drawn by the glazed_hut model, which registers it as the marshals' hut, so the sighting is not redrawn;
+  # and the glazing the photographs show is drawn.
   - name: Windy Corner marshals' hut
+    type: building
     station_ref: [52190, 52290]
     side: L
     within_m: 25
-    style: {kind: outbuilding, wall: stone_manx, roof: slate_grey, roof_shape: pyramid, pitch_deg: 30, height_m: 3.3, windows: false, door: false, chimneys: 0}
-    measured: footprint (map, 17 m2); dark pitched-roof stone hut with marshals, left, 52.24-52.28 km (2023 onboard; survey row "other")
-    estimated: roof pitch, height; the glazing is not modelled. 12 Dec, photographs (Commons 8 Feb 2015; Geograph 4876280) show a stone shelter with a pyramidal slate roof and brown-framed glazing, as at Keppel Gate, not a gabled hut
+    area_m2: [10, 30]
+    model: glazed_hut
+    model_only: true
+    style: {kind: marshal_hut}
+    model_opts: {wall: stone_manx, frame: tram_teak, roof: slate_grey, eave_h: 2.5, sill_h: 1.0, roof_rise: 1.3, overhang: 0.3, bench: false}
+    measured: footprint (map, 17 m2); dark stone hut with marshals, left, beyond the hatched mouth (2023 onboard 1079-1080.5 s; survey rows "other" and raceday 52,269 L)
+    seen: photographs (Commons 8 Feb 2015; Geograph 4876280) a stone shelter with a pyramidal slate roof and brown-framed glazing, as at Keppel Gate; 2023 onboard (s_52240) grey stone walls under a dark pyramid roof, 3-4 marshals in orange beside it
+    estimated: eaves 2.5 m, roof rise 1.3 m, sill 1.0 m, frame colour (tram_teak for brown), which walls are glazed (the model glazes the front and both ends)
 
   - name: Keppel Gate marshals' shelter
     station_ref: [53560, 53680]
@@ -1184,7 +1196,10 @@ landmarks:
 
   - name: Race box, Creg-ny-Baa
     type: cabin
-    station_ref: 55405
+    # 13 Dec placing check: 55,405 -> 55,420. 2023 onboard (film time to station from the merged survey, Back Road mouth
+    # anchored at 55,433): at 1143.0 s (55,373) the green roof stands just beyond the scaffold stand, at 1144.7 s
+    # (55,421) it is beside the rider on the left, the pub 20-30 m ahead. SEEN order stand, race box, pub; station +-10 m
+    station_ref: 55420
     side: L
     beyond_edge_m: 7.0
     w: 6.0
@@ -1200,7 +1215,9 @@ landmarks:
 
   - name: Creg-ny-Baa scaffold stand
     type: stand
-    station_ref: 55370
+    # 13 Dec placing check: 55,370 -> 55,392 (built at 55,365, 30-40 m before where the 2023 onboard has it: at 1143.8 s,
+    # 55,398, its seats full of spectators run from beside the rider to about 15 m ahead, the race box just beyond)
+    station_ref: 55392
     side: L
     beyond_edge_m: 6.0
     length_m: 24

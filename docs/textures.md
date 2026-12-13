@@ -77,7 +77,11 @@ Trees are leaf cards, as stock rF2 tracks draw them (`pipeline/trees.py`):
   stable per map id. Thatch, copper, glass, doors, signs and chimneys stay as flat atlas colours.
 - `bld_window`: a 4 x 2 atlas with white sash, uPVC casement, timber sash, dark modern, cottage
   small-pane and black sash windows, plus two shopfronts. The glass carries a baked reflection of sky
-  and trees and some curtains, with spec 0.9. Each house uses one style.
+  and trees and some curtains, with spec 0.9. Each house uses one style. Since 13 Dec (village depth pass,
+  `config/materials.yaml` `village_depth`, docs/scenery.md "Village depth") each cell but the shopfronts has a
+  painted reveal ring, a raised frame, the glass set back with a head and jamb shadow, net curtains in about half,
+  and the terrace opposite reflected; its own normal map `n_bld_window.dds` (legacy sBump and the IBL normal) and
+  AO. The door atlas `bld_door` the same (`n_bld_door.dds`).
 - Stone walls and sod banks: the height wanders by +-10-20 % over 2-13 m. The sides lean in (a sod
   bank is half as wide on top, stone walls slightly battered), and sod banks are grassed on top
   (`grass_verge`) with a gorse, bracken or heather clump every 3-9 m.

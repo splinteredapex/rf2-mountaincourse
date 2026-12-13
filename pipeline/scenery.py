@@ -3210,7 +3210,24 @@ class Scenery:
             lay.mesh("Buildings", "bld_door", cx, cy).face(
                 [P(*p0, zd), P(*p1, zd), P(*p1, zd + 2.1), P(*p0, zd + 2.1)], np.array([*outward, 0.0]),
                 door_uv(ds[int(hr.choice(len(ds), p=dw / dw.sum()))]))
-        if st_.get("porch") and st_["door"] and facing > 0.3 and not st_["shopfront"] and self.c.get("porches", True):
+        porch_ = bool(st_.get("porch") and st_["door"] and facing > 0.3 and not st_["shopfront"] and self.c.get("porches", True))
+        if st_["door"] and facing > 0 and not porch_ and not st_["shopfront"] and \
+                np.random.default_rng(int(abs(mid[0] * 37.0 + mid[1] * 11.0) * 10) % 2 ** 32).random() < float(self.c.get("door_hoods", 0.5)):
+            # a flat hood over the front door (village depth pass 13 Dec; Manx terraces in the 2023 onboard, Kirk Michael,
+            # Ramsey: painted timber or concrete hoods). ESTIMATED 1.44 m wide, 0.42 m out, 0.11 m thick; 10 triangles
+            zd = min(float(surface(mid[0], mid[1])[0]), top_ground)
+            o3, t3 = np.array([*outward, 0.0]), np.array([*t_dir, 0.0])
+            q0, q1 = mid - t_dir * 0.72, mid + t_dir * 0.72
+            A0, A1, B0, B1 = q0, q1, q0 + outward * 0.42, q1 + outward * 0.42
+            z0_, z1_ = zd + 2.2, zd + 2.31
+            hood_ = "sill_stone" if "stone" in st_["wall"] else "frame_white"
+            lay.look("Buildings", hood_, cx, cy, [P(*B0, z0_), P(*B1, z0_), P(*B1, z1_), P(*B0, z1_)], o3)
+            lay.look("Buildings", hood_, cx, cy, [P(*B0, z1_), P(*B1, z1_), P(*A1, z1_), P(*A0, z1_)], np.array([0, 0, 1.0]))
+            lay.look("Buildings", hood_, cx, cy, [P(*A0, z0_), P(*A1, z0_), P(*B1, z0_), P(*B0, z0_)], np.array([0, 0, -1.0]))
+            lay.look("Buildings", hood_, cx, cy, [P(*A0, z0_), P(*B0, z0_), P(*B0, z1_), P(*A0, z1_)], -t3)
+            lay.look("Buildings", hood_, cx, cy, [P(*B1, z0_), P(*A1, z0_), P(*A1, z1_), P(*B1, z1_)], t3)
+            self.stats["door_hoods"] = self.stats.get("door_hoods", 0) + 1
+        if porch_:
             # a small gabled porch over the front door (ESTIMATED 2.1 m wide, 1.4 m deep; same wall and roof)
             zd = min(float(surface(mid[0], mid[1])[0]), top_ground)
             hd_ = math.atan2(t_dir[1], t_dir[0])
@@ -5828,7 +5845,7 @@ DEFAULTS = dict(
     barrier_setback_m=2.0, barrier_mouth_max_m=30.0, barrier_gap_min_m=4.0, barrier_gap_max_m=40.0,
     use_canopy=True, use_roadside_log=True, race_day=True, roadside_min_run_m=10.0, canopy_tree_min_m=5.0, canopy_tree_spacing_m=7.5, canopy_hedge_min_m=1.0, canopy_hedge_max_m=4.0,
     canopy_hedge_reach_m=6.0, canopy_hedge_min_run_m=20.0, detail_reach_m=70.0, water_reach_m=150.0,
-    hedge_on_bank=True, hedge_bank_share=0.45, hedge_top_vary=1.0, hedge_emergents=True, hedge_emergent_every_m=[20.0, 70.0], hedge_bank_default=0.6, tree_jitter=0.35, window_sills=True, gutters=True, porches=True, race_colours=True, junction_ends=True, terrace_paint=True,
+    hedge_on_bank=True, hedge_bank_share=0.45, hedge_top_vary=1.0, hedge_emergents=True, hedge_emergent_every_m=[20.0, 70.0], hedge_bank_default=0.6, tree_jitter=0.35, window_sills=True, gutters=True, porches=True, door_hoods=0.5, race_colours=True, junction_ends=True, terrace_paint=True,
 )
 
 

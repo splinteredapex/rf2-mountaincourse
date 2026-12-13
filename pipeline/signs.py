@@ -13,7 +13,8 @@ Sources, in order of trust (each sign's basis is written to build/<section>/sign
              names), route numbers, schools, village and town names (divisions), milestones
   estimated  rules from the Traffic Signs Manual: bend and junction warnings by radius and speed,
              sign distances and sizes by speed, direction-sign destinations, the course's boards
-Knobs: config/signs.yaml. Hand additions: data/signs_manual.csv.
+Knobs: config/signs.yaml. Hand additions: data/signs_manual.csv (face `drop`: remove the rule-made signs for that
+side and traffic within size_mm metres, where the films show none).
 Not collidable: the posts are thin and in reality yield; the car passes through rather than
 stopping dead (the Signs kind is in neither scenery.COLLIDE nor rf2_files.SOLID).
 """
@@ -573,6 +574,15 @@ class Signs:
             d_ = 1 if r["facing"] == "F" else -1
             mph = self.mph_at(i)
             kind = r["face"]
+            if kind == "drop":
+                # a sign the rules put where the films show none (13 Dec, Windy Corner): drop the rule-made signs
+                # for that side and traffic within `size_mm` metres (default 30) of the station
+                reach = int(float(r["size_mm"] or 30) / self.step)
+                before = len(self.recs)
+                self.recs = [q for q in self.recs if not (q["side"] == side and q["d"] == d_ and q["prio"] > 0 and
+                                                          min(abs(q["i"] - i), self.n - abs(q["i"] - i)) <= reach)]
+                self.stats["manual_dropped"] = self.stats.get("manual_dropped", 0) + before - len(self.recs)
+                continue
             if kind == "warn":
                 face = self.warn_face(r["symbol"], mph)
             elif kind == "chevron":
