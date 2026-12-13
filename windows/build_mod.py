@@ -147,8 +147,19 @@ def main():
             if os.path.isdir(old_m):
                 import filecmp
                 import time
-                changed = [f for f in os.listdir(old_m) if not os.path.isfile(os.path.join(mats, f))
-                           or not filecmp.cmp(os.path.join(old_m, f), os.path.join(mats, f), shallow=False)]
+                # Edited in ModDev = differs from what the LAST install put there (out/installed_materials.json),
+                # not merely from this install: otherwise every material that changed in the build reads as edited
+                # in the game (review-v16v: 15 of v16u's own road files were flagged).
+                import hashlib
+                import json as _json
+                def _h(f):
+                    return hashlib.sha1(open(f, "rb").read()).hexdigest()
+                man_p = os.path.join(ROOT, "out", "installed_materials.json")
+                last = _json.load(open(man_p)) if os.path.isfile(man_p) else None
+                changed = [f for f in os.listdir(old_m) if os.path.isfile(os.path.join(old_m, f))
+                           and (last.get(f) != _h(os.path.join(old_m, f)) if last is not None else
+                                (not os.path.isfile(os.path.join(mats, f))
+                                 or not filecmp.cmp(os.path.join(old_m, f), os.path.join(mats, f), shallow=False)))]
                 if changed:
                     keep = os.path.join(ROOT, "out", "backup", "materials_" + time.strftime("%Y%m%d_%H%M%S"))
                     shutil.copytree(old_m, keep)
@@ -157,6 +168,13 @@ def main():
             shutil.rmtree(dst)
         shutil.copytree(venue, dst)
         print(f"copied to {dst}")
+        import hashlib
+        import json as _json
+        inst_m = os.path.join(dst, "Assets", "Materials")
+        if os.path.isdir(inst_m):
+            _json.dump({f: hashlib.sha1(open(os.path.join(inst_m, f), "rb").read()).hexdigest() for f in os.listdir(inst_m)
+                        if os.path.isfile(os.path.join(inst_m, f))},
+                       open(os.path.join(ROOT, "out", "installed_materials.json"), "w"), indent=0)
         # The game reads AMBIENTSOUND FILE= from ModDev\Sounds\Ambient, not the layout folder (Run 14 trace:
         # "Could not find audio file: ...\ModDev\Sounds\Ambient\SMC_AMB_WIND.WAV"), so the loops go there too.
         amb = os.path.join(RF2, "ModDev", "Sounds", "Ambient")
