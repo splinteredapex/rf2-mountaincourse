@@ -619,8 +619,31 @@ def draw_bunting(rng):
     return _finish(np.asarray(im, float) / 255, w, h)
 
 
+ATLAS_SCALE = 1   # texture budget tier 2 (config/materials.yaml settings.crowd_atlas_scale, set by pipeline/textures.py)
+
+
 def atlas(seed=7) -> np.ndarray:
-    """The whole `crowd` atlas, RGBA floats 0..1 (2048 x 2048)."""
+    """The whole `crowd` atlas, RGBA floats 0..1 (AW x AH; x ATLAS_SCALE). With ATLAS_SCALE k > 1 every cell is drawn k
+    times larger at k times its place, so the UVs (rect_uv, from the unscaled CELLS) do not change. The rendered people
+    come from assets/crowd/people.png: used as they are when the sheet is k x 4096 wide (tools/pack_crowd.py at
+    k x 256 x 512 a person), else enlarged (no new detail until the people are rendered larger)."""
+    global AW, AH
+    k = int(ATLAS_SCALE)
+    if k <= 1:
+        return _atlas(seed)
+    saved, aw, ah = dict(CELLS), AW, AH
+    try:
+        for n_, (x, y, w, h) in saved.items():
+            CELLS[n_] = (x * k, y * k, w * k, h * k)
+        AW, AH = aw * k, ah * k
+        return _atlas(seed, k)
+    finally:
+        CELLS.clear()
+        CELLS.update(saved)
+        AW, AH = aw, ah
+
+
+def _atlas(seed=7, k=1) -> np.ndarray:
     rng = np.random.default_rng(seed)
     out = np.zeros((AH, AW, 4))
 
@@ -630,12 +653,16 @@ def atlas(seed=7) -> np.ndarray:
 
     sheet_path = Path(__file__).resolve().parents[1] / "assets/crowd/people.png"
     if sheet_path.exists():                   # rendered people (tools/render_crowd.py, tools/pack_crowd.py)
-        sheet = np.asarray(Image.open(sheet_path).convert("RGBA"), float) / 255
+        im = Image.open(sheet_path).convert("RGBA")
+        ks = max(1, im.size[0] // 4096)                 # the sheet's own scale (pack_crowd at ks x 256 x 512 a person)
+        if ks != k:
+            im = im.resize((im.size[0] * k // ks, im.size[1] * k // ks), Image.LANCZOS)
+        sheet = np.asarray(im, float) / 255
         for i in range(96):
-            fx, fy = (i % 16) * 256, (i // 16) * 512
-            put(f"p{i}", sheet[fy:fy + 512, fx:fx + 256])
-            sx, sy = (i % 32) * 128, 6 * 512 + (i // 32) * 256
-            put(f"s{i}", sheet[sy:sy + 256, sx:sx + 128])
+            fx, fy = (i % 16) * 256 * k, (i // 16) * 512 * k
+            put(f"p{i}", sheet[fy:fy + 512 * k, fx:fx + 256 * k])
+            sx, sy = (i % 32) * 128 * k, (6 * 512 + (i // 32) * 256) * k
+            put(f"s{i}", sheet[sy:sy + 256 * k, sx:sx + 128 * k])
     else:                                     # the drawn people (up to v16l)
         for i in range(96):
             kind = ("seated" if i in SEATED else "kid" if i in KIDS else "marshal" if i in MARSHALS else

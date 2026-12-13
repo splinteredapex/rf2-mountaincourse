@@ -65,6 +65,8 @@ settings:
   leaf_atlas_scale: 1          # leaf-card atlases at 512 px a cell x this (texture_budget.leaf_atlases sets 2); UVs unchanged
   hedge_edge_px: [2048, 256]   # hedge fringe strip, 8 m x 1 m (texture_budget.hedge_edge sets [4096, 512])
   hoarding_px: [1024, 256]     # one 4 m hoarding print (texture_budget.hoardings sets [2048, 512], the art's own size)
+  sign_atlas_scale: 1          # road sign atlas drawn this many times larger by the scenery build (texture_budget.signs sets 2)
+  crowd_atlas_scale: 1         # crowd atlas 4096 x this (texture_budget.crowd_atlas sets 2); UVs unchanged
   leaf_art: true               # crowns, clusters, shrubs from scanned leaves (pipeline/leafart.py); false = v16q's drawn ovals
   # CC0 single-leaf scans (ambientCG), fetched to private/photo_textures/leaves by `python pipeline/textures.py fetch --only leaves`
   leaf_sets: [LeafSet001, LeafSet004, LeafSet005, LeafSet010, LeafSet013, LeafSet014, LeafSet016, LeafSet019, LeafSet022, LeafSet024]
@@ -162,6 +164,13 @@ texture_budget:
     # f_0036); ESTIMATED: that the two scans read as one wall
     wall_variety: {on: true, set: {cc0.details.stone.size: 8192,
                                    cc0.details.stone.pair: {set: stacked_stone_wall, seam_m: 0.2, height_k: 1.0}}}
+    # road sign atlas x2 (sign_atlas_x2.png, 4096 x 8192 on the lap, was 2048 x 4096: 440 instead of 220 px/m; +32 MB). The
+    # scenery build draws it (pipeline/signs.py, same packing and UVs, asserted), so it needs a full build, not only textures
+    signs:        {on: true, set: {settings.sign_atlas_scale: 2}}
+    # crowd atlas x2 (8192, +64 MB): vehicles, tents, bikes, flags, sheep drawn at twice the pixels. The rendered people
+    # (assets/crowd/people.png, 256 x 512 a person, re-rendered 13 Dec) are only enlarged until they are rendered and
+    # packed at 512 x 1024 (tools/render_crowd.py res, tools/pack_crowd.py FRONT/SIDE x2): then they use it as they are
+    crowd_atlas:  {on: true, set: {settings.crowd_atlas_scale: 2}}
 
 pbr:
   enabled: true

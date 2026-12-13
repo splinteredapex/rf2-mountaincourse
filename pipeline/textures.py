@@ -930,11 +930,17 @@ def brand_atlas(put, PS=None, m=None):
     return e, doc
 
 
-def sign_atlas(out_dir, put):
+def sign_atlas(out_dir, put, scale=1):
     """Road sign faces (pipeline/signs.py drew them into build/<section>/sign_atlas.png): one cut-out
     atlas, DXT5 so the shapes (triangles, discs, octagons, flag points) come from the alpha. Faces are
-    retroreflective sheeting: a little more specular than paint."""
-    img = np.asarray(Image.open(out_dir / "sign_atlas.png").convert("RGBA"), float) / 255
+    retroreflective sheeting: a little more specular than paint. scale (settings.sign_atlas_scale, texture budget
+    tier 2): the same atlas drawn larger by the scenery build (sign_atlas_x<k>.png, same UVs)."""
+    src = out_dir / f"sign_atlas_x{int(scale)}.png"
+    if int(scale) <= 1 or not src.exists():
+        if int(scale) > 1:
+            print(f"  road_signs: {src.name} missing (scenery built before the switch): the x1 atlas")
+        src = out_dir / "sign_atlas.png"
+    img = np.asarray(Image.open(src).convert("RGBA"), float) / 255
     put("road_signs.dds", img)
     put("s_road_signs.dds", np.full((64, 64, 3), 0.3))
     return {"shader": SHADERS["bump"], "kind": "cutout", "detail": "road sign atlas", "source": "pipeline/sign_faces.py",
@@ -1240,7 +1246,9 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
     use_photo = use_photo or bool(S.get("use_photo", False))
     import trees
     trees.LEAF_ART = bool(S.get("leaf_art", True))
-    trees.ATLAS_SCALE = int(S.get("leaf_atlas_scale", 1))   # leaf-card atlases drawn at this many times 512 px a cell (UVs unchanged)
+    trees.ATLAS_SCALE = int(S.get("leaf_atlas_scale", 1))
+    import crowds
+    crowds.ATLAS_SCALE = int(S.get("crowd_atlas_scale", 1))   # crowd atlas drawn at this many times 4096 px (UVs unchanged)   # leaf-card atlases drawn at this many times 512 px a cell (UVs unchanged)
     photo_skip = set(S.get("photo_skip", []))
     C0 = dict(cfg.get("cc0") or {}) if cc0 else {}   # committed CC0 scanned sets (assets/cc0); cc0.enabled: false or --no-cc0 = off
     for k_ in [k_ for k_ in (C0.get("details") or {}) if k_ in PROTECTED_DETAILS]:
@@ -1440,7 +1448,7 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
                 entries[name]["pbr"] = "L2IBLSTANDARD"
             continue
         if name == "road_signs":
-            entries[name] = sign_atlas(out_dir, put)
+            entries[name] = sign_atlas(out_dir, put, S.get("sign_atlas_scale", 1))
             continue
         if name == "crowd":
             entries[name] = crowd_atlas(put)
