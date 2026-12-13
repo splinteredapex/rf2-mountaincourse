@@ -359,3 +359,24 @@ t_sg 176,001 / 110; t_ra 179,026 / 175; t_bu 95,934 / 103; t_fb 101,261 / 97. No
 
 Two general faults found on the way: a landmark given by `station_ref` stood at the end of every section build that
 did not hold it (now left out); and YAML reads the key `off` as false, so a band's set-out is `out_m`.
+
+### Gooseneck checked against Chris's photo and the films (13 Dec)
+
+Chris (13 Dec): "The Marshall's post is a lot smaller than the house we currently have there." His photo (Street View,
+Apr 2010) is reference only and stays out of the repo. Films: 2023 onboard 855-864 s (primary), 2025 onboard
+703-708 s, 2026 film 352-355 s (f_0353 trackside, f_0355 aerial). Apex about 40,950 m; kerb 40,949-40,986 m R.
+
+| Item | Found in v16w | Source | Now |
+| --- | --- | --- | --- |
+| Marshals' hut | drawn three times: the mapped 18 m2 footprint as a 1.5-storey timber cottage with a chimney and sash windows (film style rule), a glazed cabin from `landmarks.yaml` 12 m back at 41,030, and the race-day survey's hut sighting | 2023 862.2-862.8 s; photo 2010; 2025 707.3 s | one single-storey hut on the mapped footprint (`glazed_hut` model): dark timber walls, a band of big dark-framed windows on the front and ends, low hipped dark slate roof, bench in front; the film sighting is the same hut (not redrawn) |
+| Inside barrier | a steel crash barrier at 40,929-40,959 R (2025 row "silver crash barrier") | none in 2023 858-862.5 s, 2026 f_0353 / f_0355, photo 2010 | removed: the pale tops were the raised kerb blocks (row corrected) |
+| Inside board row | 30 m of 0.6 m black boards (`slow_corner_bales.corners.Gooseneck`, from the 2025 "low black blocks with white tops") | same | removed: those blocks are the kerb itself |
+| Inside crowd | the published spot drew people on both sides | 2023 raceday rows R none (high); 2026 352-354 s; 2025 | spot made outside (L) only |
+| Inside bank | flat lawn behind the kerb | 2023 860.3-862.5 s; photo 2010; f_0355 | low turf bank about 1 m (ESTIMATED), bare earth at its foot |
+| Black-and-white kerb, edge lines, centre dashes | right | paint survey (2023) | unchanged |
+| Outside wall, crowd, bales, tyre stack, scaffold tower, trees behind the wall | right (bales from 2026, tyres from 2023: both drawn) | films | unchanged |
+| Rhowin Road mouth, METZELER boards, signs | right | 2023 863-866 s | unchanged |
+
+Cost, temporary section 40.3-41.6 km: worst view 246,029 -> 245,813 triangles, 107 -> 106 objects; whole section
+340,403 -> 339,871 triangles, 221 -> 209 objects (inside crowd gone, one hut instead of three, barrier and boards gone,
+the bank added).

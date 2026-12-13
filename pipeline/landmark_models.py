@@ -1228,6 +1228,77 @@ def shelter(lm, it, poly, st, lay, surface, P):
     return 1
 
 
+def glazed_hut(lm, it, poly, st, lay, surface, P):
+    """Small single-storey marshals' hut on its measured footprint (model_only), as the Gooseneck's in the 2023 onboard
+    (862.5 s): dark timber walls to about 0.9 m, a band of big windows above on the road side and both ends (dark
+    frames), a solid back, a low hipped roof with a deep overhang, a slatted bench along the front. model_opts:
+    wall, frame, roof, eave_h, sill_h, roof_rise, overhang, bench. Everything but the footprint ESTIMATED.
+    Registers itself as a marshal hut, so the race-day survey's sighting of the same hut is not drawn a second time."""
+    o = it.get("model_opts") or {}
+    g = geom_of(lm, poly, surface)
+    fr = Frame(poly, g["road_dir"])
+    c = (g["cx"], g["cy"])
+    z = g["base"]
+    zg = z + 0.3                                         # ground at the lowest corner (geom_of sinks the base 0.3 m)
+    L, W = fr.L, fr.W
+    eave, sill = float(o.get("eave_h", 2.4)), float(o.get("sill_h", 0.9))
+    wall, frame = o.get("wall", "timber_dark"), o.get("frame", "trim_black")
+    front_s = 1.0 if np.dot(fr.v, g["to_road"]) > 0 else -1.0
+    hd = math.atan2(fr.u[1], fr.u[0])
+    q = lambda a, b: fr.to_world(np.array([a]), np.array([b]))[0]
+    # four walls: (start, end, outward normal, glazed)
+    sides = [(q(-L, front_s * W), q(L, front_s * W), fr.v * front_s, True),
+             (q(L, -front_s * W), q(-L, -front_s * W), -fr.v * front_s, False),
+             (q(-L, -front_s * W), q(-L, front_s * W), -fr.u, True),
+             (q(L, front_s * W), q(L, -front_s * W), fr.u, True)]
+    for a, b, out, glazed in sides:
+        if glazed:
+            rect(lay, wall, c, a, b, z, zg + sill, out, P, 0.0)
+            rect(lay, wall, c, a, b, zg + eave - 0.25, zg + eave, out, P, 0.0)
+            rect(lay, "window", c, a, b, zg + sill, zg + eave - 0.25, out, P, 0.0)
+            ln = float(np.linalg.norm(b - a))
+            n = max(2, int(round(ln / 1.4)))
+            for k in range(1, n):                                 # mullions between the panes
+                m = a + (b - a) * k / n
+                tt = (b - a) / ln
+                rect(lay, frame, c, m - tt * 0.05, m + tt * 0.05, zg + sill, zg + eave - 0.25, out, P, 0.03)
+            rect(lay, frame, c, a, b, zg + sill - 0.08, zg + sill, out, P, 0.03)   # sill rail
+        else:
+            rect(lay, wall, c, a, b, z, zg + eave, out, P, 0.0)
+    for a_, b_ in ((-1, -1), (1, -1), (1, 1), (-1, 1)):            # corner posts
+        p_ = q(a_ * (L - 0.06), b_ * (W - 0.06))
+        _abox(lay, KIND, frame, p_[0], p_[1], z, P, 0.14, 0.14, zg + eave - z, hd, top=False)
+    # hipped roof: a short ridge along the longer side (a pyramid on a square plan)
+    ov, rise = float(o.get("overhang", 0.45)), float(o.get("roof_rise", 1.1))
+    ze = zg + eave
+    roof = o.get("roof", "slate_dark")
+    Lr, Wr = L + ov, W + ov
+    r_ = max(Lr - Wr, 0.0)
+    e = [q(-Lr, -Wr), q(Lr, -Wr), q(Lr, Wr), q(-Lr, Wr)]
+    r0, r1 = q(-r_, 0.0), q(r_, 0.0)
+    cxy = np.array(c)
+    faces = [(e[0], e[1], r1, r0), (e[2], e[3], r0, r1), (e[1], e[2], r1, None), (e[3], e[0], r0, None)]
+    for a, b, t1, t2 in faces:
+        nrm = np.array([*((a + b) / 2 - cxy), 0.6])
+        if t2 is None or r_ < 0.05:
+            pts = [P(*a, ze), P(*b, ze), P(*(t1 if t2 is None else (t1 + t2) / 2), ze + rise)]
+        else:
+            pts = [P(*a, ze), P(*b, ze), P(*t1, ze + rise), P(*t2, ze + rise)]
+        lay.look("Roofs", roof, c[0], c[1], pts, nrm, corners=False)
+    lay.look("Roofs", roof, c[0], c[1], [P(*p_, ze) for p_ in e[::-1]], np.array([0.0, 0.0, -1.0]), corners=False)   # soffit
+    if o.get("bench", True):                                        # slatted bench along the front, under the windows
+        bq = q(0.0, front_s * (W + 0.45))
+        _abox(lay, KIND, "pole_wood", bq[0], bq[1], zg + 0.42, P, 2 * L * 0.7, 0.42, 0.05, hd)
+        bb = q(0.0, front_s * (W + 0.25))
+        _abox(lay, KIND, "pole_wood", bb[0], bb[1], zg + 0.5, P, 2 * L * 0.7, 0.05, 0.45, hd, top=False)
+        for s_ in (-1, 1):
+            lq = q(s_ * L * 0.65, front_s * (W + 0.45))
+            _abox(lay, KIND, "pole_wood", lq[0], lq[1], zg - 0.1, P, 0.06, 0.4, 0.52, hd, top=False)
+    k_ = int(surface.station_offset(np.array([g["cx"]]), np.array([g["cy"]]))[0][0])
+    lm.marshal_points = getattr(lm, "marshal_points", []) + [(float(lm.sc.st[k_]), 0 if np.dot(g["to_road"], [lm.sc.le[k_], lm.sc.ln[k_]]) < 0 else 1)]
+    return 1
+
+
 def _grandstand_ads(lay, ends, z0, z1, out, P, salt, station_m=300.0):
     """Sponsor boards along a Grandstand band (fascia, front rail): ~8 m boards, every one printed."""
     import adverts
@@ -2715,5 +2786,5 @@ def wings(lm, it, poly, st, lay, surface, P):
     return 1
 
 
-MODELS = {"chapel": chapel, "castellated": castellated, "church": church, "inn": inn, "cottage": inn, "shelter": shelter, "grandstand": grandstand, "station": station,
+MODELS = {"chapel": chapel, "castellated": castellated, "church": church, "inn": inn, "cottage": inn, "shelter": shelter, "glazed_hut": glazed_hut, "grandstand": grandstand, "station": station,
           "forecourt": forecourt, "wings": wings}
