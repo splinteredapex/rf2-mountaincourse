@@ -4369,6 +4369,8 @@ class Scenery:
             ft = r["feature"]
             if ft not in sf.POINT and ft not in sf.LINEAR:
                 continue
+            if ft in self.c.get("log_skip_features", ()):
+                continue                           # furniture audit: placed from the films instead (config/course.yaml)
             race = r["race_only"] == "1"
             if race and not self.c["race_day"]:
                 continue
@@ -4847,7 +4849,8 @@ class Scenery:
                 a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
                 half = max(OPENING_M[r["value"]], b - a) / 2
                 for side in ("L", "R") if r["side"] == "B" else (r["side"],):
-                    gaps.setdefault(side, []).append(((a + b) / 2 - half, (a + b) / 2 + half, r["value"]))
+                    gaps.setdefault(side, []).append(((a + b) / 2 - half, (a + b) / 2 + half, r["value"], r.get("notes", ""),
+                                                      r["film"], rank.get((r["film"], r["confidence"]), 0)))
         if self.c.get("edge_behind_barriers", True):
             rows_ = self._behind_barriers(rows_)
         newer = []
@@ -5496,9 +5499,24 @@ class Scenery:
         across a field gate (review-v16k 5c: the gaps were bare). Placed only where the edge is drawn on both
         sides of the gap. Posts: stone pillars at drives, timber at field gates (ESTIMATED: the films show both)."""
         from landmark_models import _abox
-        n_post, n_gate = 0, 0
+        n_post, n_gate, n_dup = 0, 0, 0
+        dedupe = float(self.c.get("gate_dedupe_m", 25.0))
         for col, side, sg in ((0, "L", 1.0), (1, "R", -1.0)):
-            for a_, b_, kind in gaps.get(side, []):
+            # furniture audit (13 Dec 2026): the two films log the same gate or drive 5-25 m apart, and both were drawn,
+            # one of them in a hedge where neither film shows a gate. The better-ranked sighting is drawn (gate_dedupe_m;
+            # 0 = as before). The gap the other cut in the edge stays (the edge passes are not changed here).
+            kept_ = []
+            for g_ in sorted(gaps.get(side, []), key=lambda g: -(g[5] if len(g) > 5 else 0)):
+                a_, b_, kind = g_[:3]
+                film_ = g_[4] if len(g_) > 4 else ""
+                if kind in ("drive", "field_gate") and dedupe > 0 and any(
+                        k_[2] == kind and k_[3] != film_ and abs((a_ + b_) / 2 - k_[0]) < dedupe for k_ in kept_):
+                    n_dup += 1
+                    continue
+                kept_.append(((a_ + b_) / 2, 0, kind, film_, g_))
+            for *_, g_ in kept_:
+                a_, b_, kind = g_[:3]
+                notes_ = (g_[3] if len(g_) > 3 else "").lower()
                 if kind not in ("drive", "field_gate"):
                     continue
                 ia, ib = int(np.searchsorted(st0, a_)), int(np.searchsorted(st0, b_))
@@ -5513,18 +5531,24 @@ class Scenery:
                 span = float(np.clip(b_ - a_, 2.8, 5.0))
                 z = float(surface(c[0], c[1])[0])
                 if kind == "field_gate":
-                    sf.five_bar_gate(lay, c, u, z, P, span=span - 0.3, look="steel_grey" if (ia % 3) else "pole_wood")
+                    # the look the film's notes give (furniture audit): white, timber or metal; else as before
+                    lk_ = "steel_white" if "white" in notes_ else "pole_wood" if re.search(r"timber|wood", notes_) else \
+                        "steel_grey" if re.search(r"metal|galvan|steel", notes_) else ("steel_grey" if (ia % 3) else "pole_wood")
+                    sf.five_bar_gate(lay, c, u, z, P, span=span - 0.3, look=lk_)
                     n_gate += 1
                     n_post += 2
                     continue
                 hd = float(np.arctan2(u[1], u[0]))
                 for s_ in (-1, 1):
                     q = c + u * s_ * (span / 2 + 0.25)
-                    _abox(lay, "Furniture", "stone_manx" if ia % 4 else "render_white", q[0], q[1], z - 0.2, P, 0.5, 0.5, 1.45, hd)
+                    pl_ = "render_white" if re.search(r"white|render", notes_) else "stone_manx" if re.search(r"stone|slate", notes_) \
+                        else ("stone_manx" if ia % 4 else "render_white")
+                    _abox(lay, "Furniture", pl_, q[0], q[1], z - 0.2, P, 0.5, 0.5, 1.45, hd)
                     _abox(lay, "Furniture", "concrete", q[0], q[1], z + 1.25, P, 0.58, 0.58, 0.08, hd)
                     n_post += 2
         self.stats["gateposts"] = n_post
         self.stats["field_gates"] = n_gate
+        self.stats["gates_same_opening_other_film"] = n_dup
 
     def _roadside(self, lay, surface, P):
         """Walls, hedges and banks from the roadside log, where the map and the canopy data left the

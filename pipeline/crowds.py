@@ -1047,6 +1047,9 @@ class Life:
                         continue
                     if pav:
                         sc._panels(d.lay, dd[s3], "barrier_yellow", d.surface, d.P)
+                        # logged for tools/furniture_audit.py (yellow items by rule)
+                        d.log("kerb_barrier_yellow", int(s2[int(s3[0]) * every] if int(s3[0]) * every < len(s2) else s2[0]), col,
+                              "rule (published viewing spot on a pavement)", f"{len(s3) * every * d.step:.0f} m")
                     else:
                         sf.tape_fence(d.lay, dd[s3], d.surface(dd[s3, 0], dd[s3, 1]), d.P)
                         sc.__dict__.setdefault("edge_log", []).append((dd[s3], 1.0, 0.05, "tape", "RaceDay", 0.0))

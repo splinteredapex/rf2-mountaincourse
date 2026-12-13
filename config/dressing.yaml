@@ -23,11 +23,55 @@ poles:
   skip: [[41300, 55300], [60300, 60800], [0, 300]]
   side: [{from: 0, to: 60800, side: L}, {from: 16300, to: 22800, side: R}, {from: 28000, to: 37000, side: R}]
   race_wrap_within_m: 4.0        # race day: poles this close to the road edge get bales round the foot
+  pad_reach_cells: 1             # a film pad within this many 10 m cells wraps a rule pole (furniture audit; 2 = 0.20.0)
   map_lines: true                # map: OSM power poles within 60 m are drawn too, joined by wires where in a line
 
 lamps:
   # Street lamps in towns and villages, on the pavement side (staggered both sides in towns).
   enabled: true
+  # Furniture audit (13 Dec 2026, docs/furniture-audit.md; tools/furniture_audit.py): mode film places the lamps the
+  # films show (pipeline/dressing.py lamps_from_films): every street_lamp row of data/roadside_survey.csv (med/high, both
+  # films, one per `dedupe_m`), every race-day pad round a lamp, and the film_runs below. mode rule = 0.20.0 (one every
+  # 32-40 m where the map has houses, on the left: 241 of 281 stood where both films show no column, 28 on the wrong side).
+  mode: film
+  dedupe_m: 15
+  confidence: [med, high]
+  pad_match_m: 10                # a film pad within this on the same side wraps the lamp (colour and height from the row)
+  pad_height_m: {high: 2.0, mid: 1.2, low: 0.6, "": 1.6}    # by the race-day row's height class; the Motul pads on
+                                 # Quarterbridge Road stand about 2 m (2023 film 61-67 s, against the 1 m wall). ESTIMATED
+  # Runs: stretches where the 2023 film (strips every 60 m, out/furniture_audit/strips) shows a steady line of columns on
+  # one side that the survey logged only in part. Filled every every_m, at least 0.6 x every_m from a seen column.
+  # style / look: the column the film shows; pad: the colour every kerb column of the run wears on race day (SEEN in
+  # the frames named), pad_h_m its height. SEEN: the run, side, style, colour, padding; ESTIMATED: each filled station.
+  film_runs:
+    - {from_m: 0, to_m: 360, side: R, every_m: 60, style: column,
+       why: "Glencrutchery Road: tall galvanised columns behind the right-hand wall and pavement, bare (2023 film 11.3-21.3 s)", film: "2023 film 15.4 s"}
+    - {from_m: 400, to_m: 760, side: R, every_m: 50, style: column,
+       why: "top of Bray Hill: galvanised columns at the back of the right-hand pavement, bare (2023 film 22.3-27.4 s)", film: "2023 film 24.4 s"}
+    - {from_m: 780, to_m: 960, side: R, every_m: 50, style: column, look: sign_blue,
+       why: "Bray Hill: blue-painted columns on the right at the wall, bare (2023 film 28.4-30.5 s; survey 1,521 and 1,609 R)", film: "2023 film 29.5 s"}
+    - {from_m: 980, to_m: 1400, side: R, every_m: 40, style: column, pad: sign_red, pad_h_m: 2.0,
+       why: "Bray Hill bottom to Ballaquayle: galvanised columns at the right-hand kerb, each in an orange-red MOTUL pad about 2 m tall (2023 film 32.0-38.6 s)", film: "2023 film 35.8 s"}
+    - {from_m: 1660, to_m: 1930, side: R, every_m: 45, style: column, pad: sign_red, pad_h_m: 2.0,
+       why: "Quarterbridge Road: columns at the right-hand kerb in red MOTUL pads (2023 film 44.2-51.6 s; raceday 1,681-1,955 R)", film: "2023 film 44.6 s"}
+    - {from_m: 2040, to_m: 2380, side: R, every_m: 40, style: column, pad: sign_red, pad_h_m: 2.0,
+       why: "Quarterbridge to Braddan: columns at the right-hand kerb by the wall, red MOTUL pads with a blue foot (2023 film 62.0-68.2 s; 2025 film 53.5 s 'about every 30-50 m')", film: "2023 film 63.8 s"}
+    - {from_m: 2440, to_m: 2850, side: R, every_m: 60, style: column,
+       why: "Braddan: columns at the back of the right-hand verge and the bridge parapet end, bare (2023 film 70.7-82.6 s)", film: "2023 film 79.4 s"}
+    - {from_m: 3380, to_m: 3740, side: R, every_m: 50, style: column, look: metal_green, pad: trim_black, pad_h_m: 2.0,
+       why: "Union Mills approach: green columns at the right-hand kerb in black pads with a green logo (2023 film 95.0-100.3 s; raceday 3,409-3,728 R)", film: "2023 film 95.8 s"}
+    - {from_m: 3760, to_m: 4460, side: R, every_m: 55, style: column, look: metal_green,
+       why: "Union Mills: green columns on the right behind the pavement or verge (2023 film 100.8-116.6 s); pads only where the films show one", film: "2023 film 113.0 s"}
+    - {from_m: 5760, to_m: 6600, side: R, every_m: 70, style: pole,
+       why: "Ballagarey and Glen Vine: lanterns on short brackets high on the timber poles on the right (2023 film 137.7-150.0 s)", film: "2023 film 139.5 s"}
+    - {from_m: 7200, to_m: 7560, side: R, every_m: 45, style: column,
+       why: "Crosby: galvanised columns at the back of the right-hand pavement (2023 film 159.7-164.0 s); a red pad at 7,220 R where the film shows it", film: "2023 film 161.4 s"}
+    - {from_m: 38220, to_m: 38960, side: B, every_m: 50, style: heritage, look: render_teal,
+       why: "Ramsey, Parliament Street to May Hill: teal heritage columns on both pavements (2023 film 779-801 s; 16 survey rows)", film: "2023 film 787.1 s"}
+  # default style of a seen lamp outside the runs (its notes win: teal, green, blue, "pole with lamp"): Glen Vine to
+  # Ballacraine lanterns on timber poles, columns elsewhere (2023 film strips)
+  film_styles: [{from: 0, to: 4500, style: column}, {from: 4500, to: 12300, style: pole},
+                {from: 12300, to: 60800, style: column}]
   town_spacing_m: 32
   village_spacing_m: 40
   kerb_back_m: 0.45              # from the road edge where there is a pavement
@@ -45,6 +89,7 @@ front_boundaries:
   enabled: true
   house_within_m: 28             # a house this far beyond the edge makes the frontage
   min_run_m: 6
+  film_check: true               # furniture audit: no gate or drive gap where the films show an unbroken front (false = 0.20.0)
   driveway_share: 0.55
   gate_share: 0.3
   driveway_m: 3.2
@@ -62,11 +107,19 @@ field_gates:
   setback_m: 5.0
   share_without_map_gate: 0.7
   galvanised_share: 0.6
+  # furniture audit (13 Dec 2026): where a film reads the side, a gate only where it shows a field gate, lane or drive
+  # within film_match_m (107 of 144 stood in an unbroken wall or hedge), and not where the film's own field gate is
+  # drawn already (skip_if_film_gate). The look follows the film's notes. false = as 0.20.0.
+  film_check: true
+  film_match_m: 35
+  skip_if_film_gate: true
 
 small:
   # map points within reach_m of the road edge are drawn: benches, waste baskets, bollards.
   reach_m: 25
-  grit_bins: {at_public_junctions_share: 0.45, min_grade_pct: 4.0, mountain_share: 0.8}
+  # film_check (furniture audit): where a film reads the side, a grit bin only where the survey logs one (the 21 yellow
+  # bins by rule all stood where both films show none). false = as 0.20.0
+  grit_bins: {at_public_junctions_share: 0.45, min_grade_pct: 4.0, mountain_share: 0.8, film_check: true}
   bollards_at_town_junctions_share: 0.35
   bus_stop_bench_share: 0.3
   bus_stop_bin_share: 0.4
@@ -80,6 +133,10 @@ signs_on_buildings:
 # 4.1 item 5 says both sides). Spacing and the stretch's ends estimated.
 marker_posts:
   - {from_m: 43066, to_m: 46165, side: B, every_m: 80, beyond_m: 1.5, height_m: 1.0}
+  # furniture audit (13 Dec 2026): before Keppel Gate the right-hand verge has white marker posts with a black band and a
+  # reflector about every 40-50 m (2023 film 1112.9-1115.5 s, 2025 film 919.6-921.9 s), not the 2008 guide's yellow
+  # posts every 6 m (37 drawn until 0.20.0; config/course.yaml scenery.log_skip_features). Spacing ESTIMATED.
+  - {from_m: 53990, to_m: 54230, side: R, every_m: 45, beyond_m: 1.2, height_m: 1.0}
 
 race_day:
   # Race-week items, in the RaceDay / Spectators layers.
