@@ -185,7 +185,7 @@ grain repeats very quickly". Capture review: `docs/reviews/run-v16q-captures.md`
   (the film's includes its lighting); mean linear Y of the map 0.085 (Loch foliage 0.083; the fringe calibrated to
   the same). Cost: +10.5 MB (colour, spec 2048 instead of 1024; normal 2048). Back to the old face: the commented
   `leaf_mass` line above it in `config/materials.yaml`. Knobs: `args` of `details.hedge` (`bough_m`, `layers`,
-  `gap`, `tips`, `dome_m`). `tools/render_offline.py --normals` lights the legacy bump maps in the offline renders.
+  `gap`, `tips`, `dome_m`). `tools/render_offline.py` lights the legacy bump maps in the offline renders (default since 13 Dec; `--no-normals` for the old look).
 - **Stone and banks**: `stone` is a coursed flat-stone wall (Poly Haven rock_wall_05), `stonework` mortared slate
   courses (castle_wall_slates), `sod` earth-and-grass turf (grass_ground), `moor` rough grass (sparse_grass),
   `forest` a dark woodland floor (mud_forest), `slate` even grey slates (roof_slates_03). `photo_detail` takes the

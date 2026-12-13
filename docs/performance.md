@@ -140,7 +140,8 @@ and may not read vertex colour (unconfirmed): check the house feet in the game. 
   object, LOD1 lighter than LOD0, two levels at most, no LOD1 without LOD0.
 - Budget: an instance with levels counts one object, LOD0's triangles within the switch and LOD1's beyond. The log
   prints `LOD: n instances with 2 levels; worst view LOD0 x tris, LOD1 y tris`.
-- Offline render: `tools/render_offline.py <build> <st> <out> --lod far` draws LOD1 where the game would.
+- Offline render: `tools/render_offline.py` now draws each instance's level from the `.scn` by default (`--draw game`,
+  docs/offline-render.md); with the old `--draw reach`, `--lod far` draws LOD1 where the game would.
 - `object_lodding: false` with LOD1 files built: rf2_files writes LOD0 alone with its full range; re-export the GMTs
   (`build_mod.py` without `--skip-gmt`) because each GMT carries its range. `enabled: false` stops LOD1 being built.
 

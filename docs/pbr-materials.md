@@ -109,8 +109,8 @@ What is on which shader is decided by `pbr.scenery` (`pipeline/textures.py` `sce
   512 MB with the defaults (+32 MB of scenery maps; 16 MB of it the two leaf atlases); about 600 MB with
   `vcol_group` and `bc5_normals` on (measured on the lap texture build, 13 Dec).
 - `tools/render_offline.py` draws IBL scenery from its JSON (albedo, overlay, metal/rough; vertex colour only where
-  VERTEXCOLOR is on); `--legacy-scenery` draws the old look from the same build. No IBL probe and no normal maps in
-  that renderer: compare builds and switches with it, not final looks.
+  VERTEXCOLOR is on); `--legacy-scenery` draws the old look from the same build. No IBL probe in that renderer, and the
+  IBL materials' own normal maps are not read (the legacy ones are): see docs/offline-render.md for how near it comes to the game.
 - Not done: `L2IBLTERRAIN` (four world-planar grounds, splat, anti-tiling). Its slots are known (review-v15 4.3),
   its constant buffer is not, and the ground it would draw depends on vertex colour (drift, moor patches, contact
   darkening), so it waits on the same test as `vcol_group`.
