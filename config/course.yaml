@@ -259,6 +259,11 @@ horizon:                       # the middle and far distance (pipeline/horizon.p
   far_copses: true             # clumps of trees too wide for a hedge, too thin for a wood (5 m and taller), in the FarHedges objects
   copse_max_m: 20
   far_treeline_max_m: 12       # a tree line is drawn at its own height up to this (was 7)
+  # 0.18.0 (review-v16w plan item 8): no tree-tall hedge shell nearer than canopy_shells_from_m, where the single trees
+  # already stand (their solid sides were the "green mass" beside the road; the v16q game shows one at 36.2 km).
+  # Low hedges beyond far_hedges_from_m stay. false = as 0.17.0.
+  far_hedges_clear_trees: true
+  far_hedges_from_m: 30         # 0.18.0: no hedge shell nearer the centre line than this (a solid slab beside the road nearer in); 0 = as 0.17.0 (12 m)
   # v16s, the far view (docs/far-view.md; pipeline/farland.py lists every knob and its default).
   soft_treeline: true          # far woods and hedge lines: crown strips on every edge and across the canopy, sloped flanks (false: the v16r blocks)
   canopy_rgb: [60, 80, 46]     # far foliage near the road; it pales towards far_land.haze_rgb with distance

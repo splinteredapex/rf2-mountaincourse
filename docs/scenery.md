@@ -617,8 +617,22 @@ Run 11: "you see straight through the tree line into the void". `pipeline/horizo
 | `Horizon_*` | the rest of the island, 150 m cells, coloured by land cover; moorland above 230 m | 1.2 km | the coast |
 | `Sea` | one sheet at sea level | | 45 km |
 | `FarWoods_*` | woodland canopy as one draped surface with sides | where single trees stop (105 m) | 2.5 km |
-| `FarHedges_*` | field hedges and tree lines as low green ridges | 12 m | 700 m |
+| `FarHedges_*` | field hedges and tree lines as low green ridges | 30 m (12 m before 0.18.0) | 700 m |
 | `FarBuildings_*` | every mapped building as a plain pitched-roof house, tinted per house | 250 m | 2.5 km |
+
+**The "green mass" (0.18.0, review-v16w plan item 8).** The large flat green faces beside the road in the renders
+(Gooseneck 40,880 L, Quarterbridge 1,750-1,905 L and ahead, Braddan 2,600 ahead, Grandstand 60,650 R) were
+`FarHedges_*` shells (material `far_treeline`): tree lines up to `far_treeline_max_m` (12 m) and low hedges drawn as a
+solid draped shell from 12 m off the centre line, right where the single trees already stand. Seen from the road,
+the shell's side and lid are one flat green slab taller than the rider; it also hid houses at the Quarterbridge
+approach. Found by rendering without each kind (`FarHedges` removed: the slabs go; trees, crowns and `FarWoods` were
+not the cause). Real in the game, not the renderer: the shells are plain geometry (VisGroups High and Full, drawn from
+0 m), and the v16q capture `work/render_predict/fin2.jpg` (36.2 km) shows one as a box above the trees, where
+`FarHedges_210` and `_214` stand 13 to 27 m from the road. Two switches in `horizon` (`config/course.yaml`):
+`far_hedges_clear_trees` (no tree-tall cell, `scenery.canopy_tree_min_m` and over, nearer than
+`canopy_shells_from_m`: the single trees draw those) and `far_hedges_from_m` (30: no hedge shell nearer the centre
+line). Cost, lap: horizon 807,242 -> 763,730 triangles (-43,512), objects unchanged (871); hedge cells 25,835 ->
+20,895. Setting both to false and 0 gives 0.17.0 back.
 
 Seen: terrain (Copernicus), where woods and hedges stand and how tall (Meta/WRI canopy height),
 building footprints (OpenStreetMap). Estimated: building heights without a mapped height, roof

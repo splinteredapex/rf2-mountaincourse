@@ -23,6 +23,12 @@ in `build/lap/CHANGES.md`). Worst 180-degree view (Full) 1,218,225 tris / 870 ob
 **Next build 0.17.0 (was v16x; versions are now major.minor.patch, CLAUDE.md "Versions"):** height profile lag fix and Chris's car heights (docs/car-run-20261213.md; crests
 were about 30 m late), the Gooseneck rebuilt to Chris's photo and the films, fixes from review-v16w.
 
+**For 0.18.0, the "green mass" (review-v16w item 8): done, needs `horizon.py` re-run.** It was the `FarHedges_*` shells
+from 12 m off the road, and it shows in the game too (fin2, 36.2 km). Now no tree-tall shell where single trees stand, and no
+hedge shell within 30 m (`horizon.far_hedges_clear_trees`, `far_hedges_from_m`); lap -43.5k triangles. Chris checks:
+no flat green box at 36.2 km, the Gooseneck approach on the left, the Quarterbridge approach, and the right side at the
+Grandstand (docs/scenery.md, "The middle and far distance").
+
 ## 13 Dec morning (superseded)
 
 **Build**: **v16v** installed in ModDev 13 Dec, about 04:10 (v16s-v16u not driven). The photo-realism phase, stacked into one
