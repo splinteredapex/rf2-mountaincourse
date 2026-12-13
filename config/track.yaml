@@ -323,17 +323,26 @@ markings:
   # Braddan f_0078 to f_0081 four). ESTIMATED: where each line lies across the road (evenly spaced) and where
   # each stretch starts and ends (the frames are 15 to 50 m apart).
   lanes:
-    - {from_m: 1880, to_m: 1942, at: [-0.33, 0.33], centre: none, basis: "seen (2023 film f_0054): lane count; positions estimated"}
-    - {from_m: 1942, to_m: 2010, at: [-0.5, 0.5], basis: "seen (2023 film f_0057, f_0058): lane count; positions estimated"}
-    - {from_m: 2021, to_m: 2110, at: [-0.5], basis: "seen (2023 film f_0060, f_0061): lane count; positions estimated"}
+    # Quarterbridge, 13 Dec 2026 (Chris: "some of the dashed white lines are being drawn where they shouldn't be"),
+    # checked against his Google aerial of the junction and the 2023 film: the road has one centre line down to the
+    # junction, and no lane lines run round the bend (the 1,880-1,942 and 1,942-2,010 lines were not there). SEEN: a
+    # second lane on the Quarterbridge Road entry (film 53.5-54.0 s), two Peel Road lanes into the first
+    # mini-roundabout (film 57.0 s, turn arrows), two leaving (film 59.0 s). ESTIMATED: positions across, ends.
+    - {from_m: 1925, to_m: 1940, at: [0.5], basis: "seen (2023 film 53.5-54.0 s, aerial 13 Dec): second entry lane; position estimated"}
+    - {from_m: 1962, to_m: 1981, at: [-0.5], basis: "seen (2023 film 57.0 s, aerial 13 Dec): two Peel Road lanes into the junction; position estimated"}
+    - {from_m: 2004, to_m: 2110, at: [-0.5], basis: "seen (2023 film 59.0 s, f_0060, f_0061): lane count; positions estimated"}
     - {from_m: 2650, to_m: 2780, at: [-0.5, 0.5], basis: "seen (2023 film f_0078 to f_0081): lane count; positions estimated"}
   # Painted mini-roundabout discs: [lap station, metres left of the centre line, diameter, basis]. The map has each
   # mini-roundabout as a point on the course's own line where the other road joins (build/lap/junctions.csv), so the
   # disc sits on the centre line and the racing line passes to its right, as in the film. With the paint survey on,
   # these replace the old roadside-log discs (Braddan was logged at 2,700 m; the survey and f_0083 put it at 2,813 m).
   mini_roundabouts:
-    - [1947, 0.0, 4.0, "seen (2023 film f_0056: white disc left of the racing line); station from the map (Peel Road joins); size estimated"]
-    - [1993, 0.0, 4.0, "seen (paint survey 1,992 m, 2023 film f_0059); station from the map (New Castletown Road joins); size estimated"]
+    # Quarterbridge (aerial 13 Dec 2026, aligned on the mapped pub, +-3 m; 2023 film 55.0 s and 58.0 s): one disc in the
+    # middle of the junction where the road from the south joins, a second where the road from the west joins Peel
+    # Road 40 m on, left of the centre line (was 1,993 m on the line). SEEN: both discs (the arrows round them are not
+    # drawn). ESTIMATED: sizes, the second disc's offset.
+    - [1950, 0.0, 3.5, "seen (aerial 13 Dec; 2023 film 55.0 s: disc left of the racing line); size estimated"]
+    - [1989, 3.5, 3.0, "seen (aerial 13 Dec: left of the centre line; 2023 film 58.0 s); offset and size estimated"]
     - [2813, 0.0, 3.0, "seen (paint survey 2,813 m: painted mini-roundabout circle); size estimated"]
     - [58905, 0.0, 3.0, "seen (paint survey 58,898 m: Signpost mini-roundabout); size estimated"]
 
