@@ -229,7 +229,9 @@ performance:
     TreesNear: 350                 # leaf clusters; the crossed crown cards (Trees) carry on beyond
     Shrubs: 450
     Tufts: 100                     # verge grass tufts (scenery._tufts, item 3c): Full detail only, no shadow; alpha cards at the camera's feet
-    MoorCover: 250                 # moor plants beside the Mountain road (scenery._moor_cover_v2): LOD0 to 60 m, one card to 250 m (v1: 200)
+    MoorCover: 40                  # moor plants beside the Mountain road (scenery._moor_cover_v2), per 60 m cell (scenery.chunk_grid):
+                                   # drawn to about 80 m from the camera (40 + the cell's ~42 m radius), then none: the films show the slopes smooth
+                                   # beyond (47,500, 52,120; review-v16w 2). v16w: 250 on 160 m objects (cards to 375 m)
     MoorFringe: 100                # long grass 0-2.5 m from the Mountain road's edge (scenery._moor_fringe): Full only, no shadow
     Rail: 600
     RaceDay: 700
@@ -271,7 +273,8 @@ performance:
     kinds:
       Walls: {switch_m: 250}       # LOD0 0-250 m (+radius): coping, batter, relief, foot ring; LOD1 to 1,000 m: plain
       Hedges: {switch_m: 200}      # LOD0 ragged volume; LOD1 today's slab
-      MoorCover: {switch_m: 60}    # Mountain look v2: LOD0 crossed cards, LOD1 one card facing the oncoming rider
+      # MoorCover: {switch_m: 60}  # v16w: LOD0 crossed cards, LOD1 one card facing the rider. Off from v16x: drawn to ~80 m
+      #                            # only, a far card level is not worth a second GMT for each of ~700 cells (uncomment to restore)
 
 collision:
   # Only what the car can reach is given collision, to keep the game's collision cache (.cbash) and the

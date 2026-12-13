@@ -444,6 +444,10 @@ class Layer:
 
     kind_map: dict = {}         # e.g. {"Buildings": "BldBack"} while far buildings are drawn
     merge: dict = {}            # kind -> n: n neighbouring chunks share one object (scenery.chunk_merge)
+    # kind -> m: the kind's objects are cut further into world cells m metres square within each chunk (scenery.chunk_grid),
+    # named <Kind>_<chunk><a, b, ... aa>, so the game's per-object draw and LOD distances act at that scale (a 250 m chunk
+    # of moor plants is about 160 m in radius: its LOD0 reached 220 m and its far cards 375 m; review-v16w finding 2)
+    grid: dict = {}
     # Two-level instances (item 2b, config/track.yaml performance.lod; set by build_track before the scenery build):
     # the kinds that may have a LOD1, e.g. {"Walls", "Hedges"}. Empty (lod off, or object_lodding false): every
     # lod=1 part is thrown away and lod="both" parts go to LOD0 only, so the output is a single mesh as up to v16u.
@@ -458,6 +462,20 @@ class Layer:
         # <LOD0 object name>_LOD1; no tool that reads scenery_*.obj (collision, crowds, film check) sees them.
         self.parts_lod1: dict[tuple[str, str], Mesh] = {}
         self.lod1_dropped = 0       # lod=1 faces asked for while LOD is off for the kind (counted, not drawn)
+
+    def _base_name(self, kind, e, n):
+        """Object name of `kind` for the point (e, n): its chunk, merged (merge) or cut into cells (grid)."""
+        c = self.chunk_of(e, n)
+        k = int(self.merge.get(kind, 1))
+        if k > 1:                   # fewer, larger objects for far or small kinds: fewer draw calls
+            c = (c - 1) // k * k + 1
+        g = float(self.grid.get(kind, 0) or 0)
+        if g <= 0:
+            return f"{kind}_{c:03d}"
+        cells = self.__dict__.setdefault("_cells", {}).setdefault((kind, c), {})
+        i = cells.setdefault((int(e // g), int(n // g)), len(cells))
+        sfx = chr(97 + i) if i < 26 else chr(96 + i // 26) + chr(97 + i % 26)
+        return f"{kind}_{c:03d}{sfx}"
 
     def mesh(self, kind, material, e, n, lod=0):
         """The mesh of `kind` and `material` for the chunk at (e, n).
@@ -480,11 +498,7 @@ class Layer:
                 m0 = self.mesh(kind, material, e, n)
                 return _Both(m0, self._lod1_of(kind, material, e, n)) if on else m0
             return self._lod1_of(kind, material, e, n)
-        c = self.chunk_of(e, n)
-        k = int(self.merge.get(kind, 1))
-        if k > 1:                   # fewer, larger objects for far or small kinds: fewer draw calls
-            c = (c - 1) // k * k + 1
-        base = (f"{kind}_{c:03d}", material)
+        base = (self._base_name(kind, e, n), material)
         key = self._last.get(base, base)
         m = self.parts.setdefault(key, Mesh())
         if m.tris >= self.MAX_TRIS:
@@ -498,11 +512,7 @@ class Layer:
         """Start a new split now if `tris` more triangles would take the current one past MAX_TRIS (near detail, item 3:
         a whole wall's LOD0 is added after one fetch, and its LOD1 must share the split)."""
         kind = self.kind_map.get(kind, kind)
-        c = self.chunk_of(e, n)
-        k = int(self.merge.get(kind, 1))
-        if k > 1:
-            c = (c - 1) // k * k + 1
-        base = (f"{kind}_{c:03d}", material)
+        base = (self._base_name(kind, e, n), material)
         key = self._last.get(base, base)
         m = self.parts.get(key)
         if m is not None and m.tris and m.tris + tris > self.MAX_TRIS:
@@ -511,11 +521,7 @@ class Layer:
 
     def _lod1_of(self, kind, material, e, n):
         """LOD1 mesh paired with the LOD0 object the same call would fill now (same chunk, same split)."""
-        c = self.chunk_of(e, n)
-        k = int(self.merge.get(kind, 1))
-        if k > 1:
-            c = (c - 1) // k * k + 1
-        base = (f"{kind}_{c:03d}", material)
+        base = (self._base_name(kind, e, n), material)
         key = self._last.get(base, base)
         self.parts.setdefault(key, Mesh())       # LOD0 partner exists (may stay empty: then the LOD1 is dropped)
         return self.parts_lod1.setdefault(key, Mesh())
@@ -1057,6 +1063,7 @@ class Scenery:
         self._origin_en = (e0, n0)
         lay = Layer(chunk_of)
         lay.merge = dict(self.c.get("chunk_merge") or {})
+        lay.grid = dict(self.c.get("chunk_grid") or {})
         BARE_STRAW[0] = bool(self.c.get("bare_straw", False))
         BALES_AS[0] = str(self.c.get("bales_as", "sheeted"))
         P = lambda e, n, z: np.array([e - e0, n - n0, z - z0])  # noqa: E731

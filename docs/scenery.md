@@ -371,6 +371,17 @@ Cost (section build 41-55 km, which holds nearly all the lap's moor; Full detail
 521,226 triangles / 191 objects (v16w 507,330 / 191); per 5 km the worst view +14-26k triangles and +2-3 objects
 (MoorCover 22.7-44.7k, MoorFringe 2.6-4.6k); meshes +855k triangles in all (both LOD levels); textures +22 MB.
 
+**v16x (review-v16w finding 2: the moor patchy, dark cards on far slopes the films show smooth, 47,500 and 52,120).**
+Moor plants cut into 60 m cells (`scenery.chunk_grid: {MoorCover: 60}`) and drawn to about 80 m, one level (the LOD1
+card is off: `performance.lod.kinds` MoorCover commented); the 25-50 m band 40 -> 100 m2 a plant; the moor's vertex
+colour patches and drifts at 0.45 of their brightness range, hue kept (`moor_patches.tone`, `pipeline/vcol.py`); the
+mosaic at contrast 0.75 and its 7-40 m drift at 0.4 in brightness (`macro.contrast`, `macro.drift_tone`). Mean colour
+unchanged. Luma spread (std, renderer default mode) on bare hill: 47,500 left 0.066 -> 0.040 (film 0.040), right
+0.032 -> 0.019; 52,120 hill ahead 0.097 -> 0.073 (film about 0.10). Near moor with plants, 52,120 right: 0.250 ->
+0.174 (film 0.089): the 10-30 m dark clumps are what is left. Section 41-55 km: mesh triangles 2,728,101 -> 2,411,941;
+worst views 521k/176, 470k/191, 468k/158 -> 503k/178, 439k/193, 433k/159; MoorCover objects 196 -> 768 (single level,
+so GMTs 296 -> 768).
+
 Not done: the ground on `L2IBLTERRAIN` (evaluation item 5, waits on the Material Editor test); shadows for the moor
 plants (darkened feet instead); the lowland verge, pasture, sod and lawn grains still carry the photo's chroma (|R-G|
 12.6-13.4, |B-G| 24-25.6 of 255; another stream's materials).
