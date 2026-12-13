@@ -370,6 +370,11 @@ def main(section="lap", config=None):
         ex, ny = x0h + (ih + 0.5) * cell_h, y0h + (jh + 0.5) * cell_h
         dh = dist(ex, ny)
         hedge_from = float(sco.get("canopy_hedge_reach_m", 6.0)) + 6.0
+        # 0.18.0 (review-v16w plan item 8): a shell's solid side and lid, seen from the road at 12 to 25 m, read as a
+        # flat green slab taller than the rider (Gooseneck 40,880 L); nearer than far_hedges_from_m (from the centre
+        # line) no shell is drawn. The roadside edge itself comes from the films and the near scenery. 0 = as 0.17.0.
+        hedge_from = max(hedge_from, float(c.get("far_hedges_from_m", 0.0)))
+        stats["far_hedges_from_m"] = round(hedge_from, 1)
         tall = (cover >= 0.25) & (p80 >= c["hedge_min_m"])
         # a boundary is narrow: drop whatever survives an opening 3 cells wide (woods, copses, gardens)
         blob = binary_opening(tall, np.ones((3, 3)))
@@ -383,6 +388,18 @@ def main(section="lap", config=None):
         # single cells are noise (a bush, a shed): keep cells with a neighbour
         nb = sum(np.roll(np.roll(hedge, a_, 0), b_, 1) for a_ in (-1, 0, 1) for b_ in (-1, 0, 1)) - hedge
         hedge &= nb >= 1
+        # 0.18.0 (review-v16w plan item 8, "green mass in near crowns"): within the single-tree zone (nearer than
+        # canopy_shells_from_m) every canopy square as tall as a tree (scenery.canopy_tree_min_m) is already drawn
+        # by the near scenery as a single tree, or left open on purpose (films clear, a building, a side road).
+        # A tree line drawn here as well stood as a solid far_treeline shell up to far_treeline_max_m tall from
+        # 12 m off the road: the flat green slabs at the Gooseneck (40,880 L), Quarterbridge (1,905 L), Braddan and
+        # the Grandstand (60,650 R) in the renders, and the hedge box above the trees at 36.2 km in the v16q game
+        # capture (fin2). Low hedges (shorter than a tree) stay: the near scenery draws no field hedge beyond
+        # canopy_hedge_reach_m. false = as 0.17.0.
+        if c.get("far_hedges_clear_trees", True):
+            tree_tall = (p80 >= float(sco.get("canopy_tree_min_m", 5.0))) & (dh < woods_from)
+            stats["far_hedge_cells_left_to_trees"] = int((hedge & tree_tall).sum())
+            hedge &= ~tree_tall
         stats["far_hedge_cells"] = int(hedge.sum())
         stats["far_hedge_km"] = round(float(hedge.sum() * cell_h / 1000), 1)
         # v16r: copses, garden and park trees. The canopy-height data's clumps too wide for a hedge and too thin
