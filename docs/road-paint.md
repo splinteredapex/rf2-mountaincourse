@@ -115,4 +115,8 @@ Not settled by the films (an aerial would settle them):
 
 Braddan (2,615-2,830 m) was left to the road reshaping there. Seen in the film (76-83 s): a give-way across the
 course at the junction entry (2,623 m), a hatched area with arrows on the left (2,681-2,750 m), four lanes, a
-give-way with triangles at 2,786 m and the painted disc at 2,813 m; the built paint has all of these.
+give-way with triangles at 2,786 m and the painted disc at 2,813 m. The build has all but the hatched area on the
+left (the generator draws hatching on the centre only).
+
+The open road between junctions had a lighter look only (the frames named above and their approaches): dash types,
+edge lines and yellow lines matched the survey there; no lap-wide frame-by-frame pass of the open road was done.
