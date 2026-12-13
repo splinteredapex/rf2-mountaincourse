@@ -437,6 +437,18 @@ onboard 1028.3 s), and for the downhill traffic the same heads with the cross on
 (riders' left, 49,668; 2026 TT film shot 364 s). Lamps dark (race day). Three film-log signal rows that the 2023
 onboard shows as empty road (Bray Hill 1,150, Glen Vine 6,600, Crosby 7,850: the road-car film's placement error
 put the OSM-mapped signals at 940-984, 6,415-6,467 and 7,541-7,550 a second time) were removed.
+White tubular gates with a red disc on each leaf stand closed across the summit line on the riders' left at the road
+end of the crossing fences (`street_furniture.tram_gate`, tramway `gates.sides`; 2023 onboard 1028.0-1028.6 s, 2026
+film 362-364 s). Four more film-log signal rows that doubled mapped signals were cut (13 Dec): Glen Vine 5,880 and
+Ballacraine 12,210 removed, Parliament Square and May Hill kept as one left-kerb signal each where the 2023 onboard
+shows it (776.0 s, 784.0 s).
+
+**Lettering and glazing (13 Dec, review-v16v plan 8).** `landmark_models.letters` paints lettering 0.28 m tall or more
+in a 5 x 7 block font (`FONT7`, strokes merged into few rectangles, about the same triangle count as the old 3 x 5),
+smaller lettering in the 3 x 5. A sign row can bow (`arch`, metres; CREG-NY-BAA over THE RESTAURANT / THE DINING ROOM).
+Chapel windows take `bars` (white mullion, transoms and a Y in the round head at Kirk Michael, 488.7 s; diamond leading
+at Kerrowmoar, 669.9 s). Quarterbridge's east end: OKELL'S larger and higher, a thin dark gutter line (`blank_trim`)
+instead of the front's navy band (55.8 s).
 
 **Added landmarks.** Lezayre War Memorial (Churchtown): red sandstone cross on a pillar about 6 m high,
 white marble tablets, bowed WWI soldier on the front ledge (published description, Protected Building 319;

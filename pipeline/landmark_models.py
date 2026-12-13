@@ -171,9 +171,108 @@ FONT = {
 }
 
 
-def letters(lay, c, mid, t, out, z0, h, text, ink, P, kind=KIND, off=0.06):
-    """Paint `text` centred on a wall at mid (letters h high, bottom at z0) as block-font strokes."""
+# 5 x 7 font for lettering big enough to read from the road (h >= FINE_FROM_M): pub and brewery names on walls and
+# gables (review-v16v 4: OKELL'S at Quarterbridge pixelated at 20 m in the 3 x 5 font). Rounded bowls, diagonals.
+FONT7 = {
+    "A": ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
+    "B": ["11110", "10001", "10001", "11110", "10001", "10001", "11110"],
+    "C": ["01110", "10001", "10000", "10000", "10000", "10001", "01110"],
+    "D": ["11110", "10001", "10001", "10001", "10001", "10001", "11110"],
+    "E": ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
+    "F": ["11111", "10000", "10000", "11110", "10000", "10000", "10000"],
+    "G": ["01110", "10001", "10000", "10111", "10001", "10001", "01111"],
+    "H": ["10001", "10001", "10001", "11111", "10001", "10001", "10001"],
+    "I": ["111", "010", "010", "010", "010", "010", "111"],
+    "J": ["00111", "00010", "00010", "00010", "00010", "10010", "01100"],
+    "K": ["10001", "10010", "10100", "11000", "10100", "10010", "10001"],
+    "L": ["10000", "10000", "10000", "10000", "10000", "10000", "11111"],
+    "M": ["10001", "11011", "10101", "10101", "10001", "10001", "10001"],
+    "N": ["10001", "11001", "10101", "10011", "10001", "10001", "10001"],
+    "O": ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
+    "P": ["11110", "10001", "10001", "11110", "10000", "10000", "10000"],
+    "Q": ["01110", "10001", "10001", "10001", "10101", "10010", "01101"],
+    "R": ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
+    "S": ["01111", "10000", "10000", "01110", "00001", "00001", "11110"],
+    "T": ["11111", "00100", "00100", "00100", "00100", "00100", "00100"],
+    "U": ["10001", "10001", "10001", "10001", "10001", "10001", "01110"],
+    "V": ["10001", "10001", "10001", "10001", "10001", "01010", "00100"],
+    "W": ["10001", "10001", "10001", "10101", "10101", "10101", "01010"],
+    "X": ["10001", "10001", "01010", "00100", "01010", "10001", "10001"],
+    "Y": ["10001", "10001", "01010", "00100", "00100", "00100", "00100"],
+    "Z": ["11111", "00001", "00010", "00100", "01000", "10000", "11111"],
+    "-": ["0000", "0000", "0000", "1111", "0000", "0000", "0000"],
+    "'": ["1", "1", "1", "0", "0", "0", "0"], ".": ["0", "0", "0", "0", "0", "0", "1"],
+    "&": ["01100", "10010", "10100", "01000", "10101", "10010", "01101"],
+    "0": ["01110", "10001", "10011", "10101", "11001", "10001", "01110"],
+    "1": ["00100", "01100", "00100", "00100", "00100", "00100", "01110"],
+    "2": ["01110", "10001", "00001", "00010", "00100", "01000", "11111"],
+    "3": ["11110", "00001", "00001", "01110", "00001", "00001", "11110"],
+    "4": ["00010", "00110", "01010", "10010", "11111", "00010", "00010"],
+    "5": ["11111", "10000", "11110", "00001", "00001", "10001", "01110"],
+    "6": ["00110", "01000", "10000", "11110", "10001", "10001", "01110"],
+    "7": ["11111", "00001", "00010", "00100", "01000", "01000", "01000"],
+    "8": ["01110", "10001", "10001", "01110", "10001", "10001", "01110"],
+    "9": ["01110", "10001", "10001", "01111", "00001", "00010", "01100"],
+}
+FINE_FROM_M = 0.28      # letters this tall or taller use FONT7
+
+
+def _glyph_rects(rows):
+    """Cover a glyph's painted cells with few rectangles: horizontal runs of two or more cells per row, then the
+    remaining single cells merged down their column. Returns (col0, col1, row0, row1), rows counted from the top."""
+    nr, nc = len(rows), len(rows[0])
+    used = [[False] * nc for _ in range(nr)]
+    out = []
+    for r, bits in enumerate(rows):
+        k = 0
+        while k < nc:
+            if bits[k] == "1":
+                e = k
+                while e + 1 < nc and bits[e + 1] == "1":
+                    e += 1
+                if e > k:
+                    out.append((k, e + 1, r, r + 1))
+                    for q in range(k, e + 1):
+                        used[r][q] = True
+                k = e + 1
+            else:
+                k += 1
+    for k in range(nc):
+        r = 0
+        while r < nr:
+            if rows[r][k] == "1" and not used[r][k]:
+                e = r
+                while e + 1 < nr and rows[e + 1][k] == "1" and not used[e + 1][k]:
+                    e += 1
+                out.append((k, k + 1, r, e + 1))
+                r = e + 1
+            else:
+                r += 1
+    return out
+
+
+def letters(lay, c, mid, t, out, z0, h, text, ink, P, kind=KIND, off=0.06, arch=0.0):
+    """Paint `text` centred on a wall at mid (letters h high, bottom at z0) as block-font strokes: the 5 x 7 font
+    from FINE_FROM_M up, the 3 x 5 font below it. arch (5 x 7 font only): the middle glyph stands this much higher
+    than the ends, the line bowed on a parabola (CREG-NY-BAA over the second line, 2023 onboard 1145.5 s)."""
     text = str(text).upper()
+    if h >= FINE_FROM_M:
+        pz = h / 7.0
+        px = pz * 0.92                                  # cells a touch narrow: about as wide overall as the 3 x 5 font
+        advs = [px * (len(FONT7.get(ch, ["11111"])[0]) + 1) for ch in text]
+        w = sum(advs) - px
+        left = mid - t * w / 2
+        xs = np.concatenate([[0.0], np.cumsum(advs)[:-1]])
+        for j, ch in enumerate(text):
+            if ch == " ":
+                continue
+            x0 = left + t * float(xs[j])
+            gw = px * len(FONT7.get(ch, ["11111"])[0])
+            xc = (float(xs[j]) + gw / 2 - w / 2) / max(w / 2, 1e-6)
+            zz = z0 + arch * (1.0 - xc * xc)
+            for c0, c1, r0, r1 in _glyph_rects(FONT7.get(ch, ["11111"] * 7)):
+                rect(lay, ink, c, x0 + t * (c0 * px), x0 + t * (c1 * px), zz + h - r1 * pz, zz + h - r0 * pz, out, P, off, kind)
+        return w
     px = h / 5.0
     # each glyph advances its own width plus one cell (the apostrophe is one cell wide, 13 Dec: OKELL'S at Quarterbridge
     # read with a letter-wide gap)
@@ -411,7 +510,11 @@ def inn(lm, it, poly, st, lay, surface, P):
         rect(lay, o.get("plinth", trim), c, a, b, g["base"], zg + 0.45, out, P, 0.02)       # painted plinth
         gable = abs(float(np.dot(t, g["frame"].u))) < 0.5 and g["shape"] == "gabled"
         if not gable:                                                                       # eaves band
-            rect(lay, trim, c, a, b, g["eave"] - 0.28, g["eave"], out, P, 0.05)
+            # blank_trim: the eaves band on a blank wall (Quarterbridge's east end: a thin dark gutter line in the 2023
+            # onboard 55.8 s, not the front's navy band)
+            blank_ = _bearing_hit(out, o.get("blank_bearing_deg"))
+            rect(lay, o.get("blank_trim", trim) if blank_ else trim, c, a, b,
+                 g["eave"] - (float(o.get("blank_trim_h", 0.28)) if blank_ else 0.28), g["eave"], out, P, 0.05)
         count = int(min((ln - 0.8) // float(o.get("window_pitch_m", 2.4)), 9))
         if _bearing_hit(out, o.get("blank_bearing_deg")):           # a wall photographs or films show without windows
             continue
@@ -684,11 +787,69 @@ def inn(lm, it, poly, st, lay, surface, P):
     return n
 
 
-def lancet(lay, c, mid, t, out, z0, w, h, P, surround="sill_stone", kind=KIND, glass="window", head=0.9, round_head=False):
+def _glazing_bars(lay, c, mid, t, out, z0, w, h, P, b, kind, head_h):
+    """Glazing bars on a lancet's glass (see lancet): flat strips 0.01 m proud of the glass, one face each."""
+    look, bw = b.get("look", "frame_white"), float(b.get("w", 0.05))
+    m_ = mid + out * 0.06
+    nrm = np.array([*out, 0.0])
+
+    def strip(a0, z0_, a1, z1_):                       # a bar from (along a0, height z0_) to (a1, z1_)
+        d = np.array([a1 - a0, z1_ - z0_])
+        d /= max(float(np.linalg.norm(d)), 1e-9)
+        e = np.array([-d[1], d[0]]) * bw / 2
+        pts = [(a0 - e[0], z0_ - e[1]), (a1 - e[0], z1_ - e[1]), (a1 + e[0], z1_ + e[1]), (a0 + e[0], z0_ + e[1])]
+        q = [P(*(m_ + t * a), zz) for a, zz in pts]
+        if float(np.cross(np.array([*t, 0.0]), np.array([0.0, 0.0, 1.0])) @ nrm) > 0:
+            q = q[::-1]
+        lay.look(kind, look, c[0], c[1], q, nrm, corners=False)
+    nm, nt = int(b.get("mullions", 0)), int(b.get("transoms", 0))
+    for k in range(nm):
+        a = -w / 2 + w * (k + 1) / (nm + 1)
+        top = z0 + h + (head_h * 0.55 if b.get("y") and abs(a) < 1e-6 else head_h * 0.9 if abs(a) < 1e-6 else 0.0)
+        strip(a, z0, a, top)
+    for k in range(nt):
+        zz = z0 + h * (k + 1) / (nt + 1)
+        strip(-w / 2, zz, w / 2, zz)
+    if b.get("y"):                                     # the fork in the head (Kirk Michael chapel, 2023 488.7 s)
+        zf = z0 + h + head_h * 0.55
+        for s in (-1, 1):
+            strip(0.0, zf, s * w * 0.32, z0 + h + head_h * 0.92)
+        strip(-w / 2, z0 + h, w / 2, z0 + h)          # the springing line
+    sp = float(b.get("lattice", 0.0))
+    if sp > 0:                                         # diamond leading over the rectangular part (Kerrowmoar, 669.9 s)
+        for s in (-1, 1):
+            k0 = -int(math.ceil(h / sp)) - 1
+            for k in range(k0, int(math.ceil(w / sp)) + 2):
+                # the line a = -w/2 + k*sp + s*(z - z0) (45 degrees), clipped to the glass rectangle
+                pts = []
+                for zz in (z0, z0 + h):
+                    pts.append((-w / 2 + k * sp + s * (zz - z0), zz))
+                (a0, za), (a1, zb) = pts
+                lo, hi = 0.0, 1.0
+                for a_e, sgn in ((-w / 2, 1), (w / 2, -1)):
+                    da = a1 - a0
+                    if abs(da) < 1e-9:
+                        continue
+                    f = (a_e - a0) / da
+                    if sgn * da > 0:
+                        lo = max(lo, f)
+                    else:
+                        hi = min(hi, f)
+                if hi - lo < 0.05:
+                    continue
+                strip(a0 + (a1 - a0) * lo, za + (zb - za) * lo, a0 + (a1 - a0) * hi, za + (zb - za) * hi)
+
+
+def lancet(lay, c, mid, t, out, z0, w, h, P, surround="sill_stone", kind=KIND, glass="window", head=0.9, round_head=False,
+           bars=None):
     """Pointed church window: dark glass in a stone surround with a pointed head (head = its height / width; about
-    0.5 reads as a round head). round_head: a true semicircular head of 8 segments instead (Kirk Michael chapel)."""
+    0.5 reads as a round head). round_head: a true semicircular head of 8 segments instead (Kirk Michael chapel).
+    bars: glazing bars over the glass, a dict of look, mullions (vertical bars), transoms (horizontal), y (a Y fork of
+    the centre mullion in the head), lattice (diamond leading: diagonal bars this far apart, metres) and w (bar width)."""
     rect(lay, surround, c, mid - t * (w / 2 + 0.12), mid + t * (w / 2 + 0.12), z0 - 0.12, z0 + h, out, P, 0.03, kind)
     rect(lay, glass, c, mid - t * w / 2, mid + t * w / 2, z0, z0 + h, out, P, 0.05, kind)
+    if bars:
+        _glazing_bars(lay, c, mid, t, out, z0, w, h, P, bars, kind, (w / 2) if round_head else w * head)
     if round_head:
         for look_, r_, o_ in ((surround, w / 2 + 0.12, 0.03), (glass, w / 2, 0.05)):
             m_ = mid + out * o_
@@ -758,7 +919,8 @@ def chapel(lm, it, poly, st, lay, surface, P):
                        glass=o.get("door_look", "door"), head=head, round_head=rnd)
                 continue
             lancet(lay, c, at, u, n, z + float(o.get("side_sill_m", 1.6)), sw_,
-                   max(hw - float(o.get("side_sill_m", 1.6)) - 1.3, 0.8), P, sur, head=head, round_head=rnd)
+                   max(hw - float(o.get("side_sill_m", 1.6)) - 1.3, 0.8), P, sur, head=head, round_head=rnd,
+                   bars=o.get("bars"))
     for s_ in (-1, 1):                                              # gable walls
         n = u * s_
         lk = wall if s_ == sf else side
@@ -779,7 +941,7 @@ def chapel(lm, it, poly, st, lay, surface, P):
     for k in range(nw):
         off = (k - (nw - 1) / 2) * (ww + 0.55)
         tall = hw + rise * 0.45 - (zs - z) - abs(off) * 0.55
-        lancet(lay, c, fm + tt * off, tt, n, zs, ww, max(tall, 1.0), P, sur, head=head)
+        lancet(lay, c, fm + tt * off, tt, n, zs, ww, max(tall, 1.0), P, sur, head=head, bars=o.get("bars"))
     if o.get("flank_windows", False):
         for s_ in (-1, 1):
             lancet(lay, c, fm + tt * s_ * (W - 1.3), tt, n, zs, 0.7, max(hw - (zs - z) - 1.2, 0.8), P, sur, head=head)
@@ -2372,7 +2534,9 @@ def wings(lm, it, poly, st, lay, surface, P):
             for i_, r_ in enumerate(rows):
                 hh = min(float((sg.get("h") or [0.5, 0.4])[min(i_, len(sg.get("h") or [0.5, 0.4]) - 1)]), (w - 0.6) / max(len(r_) * 0.8, 1))
                 ink = (sg.get("inks") or [sg.get("ink", "trim_black")])
-                letters(lay, c, mid, t, out, zt, hh, r_, ink[min(i_, len(ink) - 1)], P, off=0.07)
+                arc_ = (sg.get("arch") or [0.0])
+                letters(lay, c, mid, t, out, zt, hh, r_, ink[min(i_, len(ink) - 1)], P, off=0.07,
+                        arch=float(arc_[min(i_, len(arc_) - 1)]))
                 zt -= hh + 0.25
         for ch_ in wg.get("chimneys", []) or []:
             xy = at(f0 + (f1 - f0) * float(ch_.get("at", 0.5)), float(ch_.get("back_m", 0.5)))
