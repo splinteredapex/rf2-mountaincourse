@@ -382,6 +382,9 @@ wear_layer:
   states: [patched]                # data/road_resurfaced.csv states that wear the patched overlay
   pad_m: 20                        # widen each zone so it does not flicker at its ends; runs shorter than min_run_m dropped
   min_run_m: 60
+  close_gap_m: 100                 # plain gaps shorter than this between two patched runs are patched too (review-v16u
+                                   # 2.1: 28 m and 64 m on Glencrutchery Road, 14 m at Union Mills, 96 m at Glen Vine);
+                                   # fewer overlay changes, fewer road pieces. 0 = as v16u
 
 start_lights:
   # A gantry over the road just past the start line, with one lamp per starting light
