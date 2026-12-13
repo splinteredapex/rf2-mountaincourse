@@ -380,7 +380,13 @@ materials:
   water:           {shader: bump, detail: water, colour: [42, 56, 62], reflect: 0.5, spec: [0.8, 60]}
 
   # ---- roadside boundaries
-  stone_wall:      {shader: two_stage, detail: stone, macro: {gen: wall, tile_m: 32}, colour: [114, 107, 97], spec: [0.08, 10], vcol: 0.15}
+  # 13 Dec (Braddan 2,560 read near black; review-v16v 9): [114, 107, 97] -> [132, 126, 117]. SEEN: the 2023 film at 651.8 s
+  # (32,300 L, sunlit dry stone wall) has the wall face at sRGB 196-204, 1.15-1.25x the sunlit road beside it (156-182),
+  # and near-neutral (R-B 18); at 74-75 s (Braddan) the sunlit stone wall on the right matches the road (222 / 216). Ours
+  # was about level with the road albedo after the walls' vertex colour (mean 0.82-0.88 on stone_wall, section builds)
+  # and browner. Loch Drummond's concrete wall is 139 (Y 0.29, measured). Walls that match their films are unchanged
+  # (wall_white, wall_house, wall_industrial, wall_brick, bld_*). Back: colour [114, 107, 97].
+  stone_wall:      {shader: two_stage, detail: stone, macro: {gen: wall, tile_m: 32}, colour: [132, 126, 117], spec: [0.08, 10], vcol: 0.15}
   bank:            {shader: two_stage, detail: sod,   macro: {gen: ground, tile_m: 16, var: 0.22, hue: 0.08}, colour: [84, 97, 58], spec: [0.05, 8], vcol: 0.22}   # v16r [84, 97, 58] read as dark as the tree crowns; the 2023 onboard (305-310 s, Glen Helen) has banks of long grass about 1.4x the trees' luminance (ESTIMATED until seen in the game)
   # 13 Dec: colour kept at [62, 76, 44] with the hedge_mass face: its hollows and lit tips raise the mean linear Y of the map
   # to 0.084 (was 0.070), Loch Drummond's foliage level 0.083 (docs/pbr-materials.md, measured the same way); [72, 88, 50]
