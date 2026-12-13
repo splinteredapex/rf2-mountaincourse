@@ -407,6 +407,7 @@ details:                      # shared fine textures: generator (pipeline/texgen
   hedge:     {gen: hedge_mass, tile_m: 4, size: 2048, normal: 0.8, vcol: 0.15}
   straw:     {gen: straw, tile_m: 1, size: 512, normal: 1.0}
   vinyl:     {gen: vinyl, tile_m: 4, size: 512, normal: 0.8}
+  vinyl_soft: {gen: vinyl, tile_m: 4, size: 512, normal: 0.25}   # air_fence_blue (13 Dec): the same grain, a quarter of the relief
   metal:     {gen: metal, tile_m: 2, size: 512, normal: 0.3}
   timber:    {gen: timber, tile_m: 1, size: 512, normal: 0.6}
   mesh:      {gen: chain_link, tile_m: 1, size: 512, normal: 0.5}
@@ -616,6 +617,11 @@ materials:
   # white masonry paint reflects about 0.75-0.85. v16q's 255 was clipped; 236 x 0.97 = 228 (albedo 0.77). ESTIMATED
   # until seen in the game's light.
   bld_render:      {shader: two_stage, detail: render,     macro: {gen: wall, tile_m: 32, streak: 0.02, var: 0.025, hue: 0.004}, colour: [236, 235, 231], spec: [0.05, 8]}
+  # Kate's Cottage only (look render_brilliant; capture review 0.19.2 worst 11): 0.19.2 drew it in bld_render and it read
+  # grey (about 150) where the 2023 film (1126.8 s) and the car film (2964.7 s) show it brilliant white. Brighter than
+  # bld_render (252 against 236) with a calmer macro (fresh limewash, no streaks). Its own material so the lap-wide white
+  # render work changes bld_render without touching it. ESTIMATED: the values, until seen in the game's light.
+  bld_render_bright: {shader: two_stage, detail: render,  macro: {gen: wall, tile_m: 32, streak: 0.0, var: 0.012, hue: 0.002}, colour: [252, 252, 249], spec: [0.05, 8]}
   bld_pebbledash:  {shader: two_stage, detail: pebbledash, macro: {gen: wall, tile_m: 32, streak: 0.03, var: 0.035, hue: 0.008}, colour: [184, 176, 160], spec: [0.04, 6]}   # v16r: greyer (c013_029 read as straw yellow)
   bld_stone:       {shader: two_stage, detail: stonework,  macro: {gen: wall, tile_m: 32, streak: 0.04}, colour: [158, 153, 148], spec: [0.06, 8]}
   bld_brick:       {shader: two_stage, detail: brick,      macro: {gen: wall, tile_m: 32, streak: 0.03}, colour: [136, 90, 76], spec: [0.05, 8]}   # v16r: saturation 0.55 -> 0.44 (ESTIMATED weathered red brick)
@@ -651,7 +657,12 @@ materials:
   # ---- race day
   straw:           {shader: bump, detail: straw, colour: [196, 166, 100], spec: [0.03, 6]}
   air_fence:       {shader: bump, detail: vinyl, colour: [178, 40, 36], reflect: 0.04, spec: [0.35, 24]}
-  air_fence_blue:  {shader: bump, detail: vinyl, colour: [34, 74, 160], reflect: 0.04, spec: [0.35, 24]}    # Braddan, Sulby Bridge (films)
+  # 13 Dec (capture review 0.19.2 worst 2, WP6): the 0.19.2 lap drew it as bright pixel-noise blue (Ginger Hall, c017_001:
+  # white specular sparkle over the vinyl grain's normal map). Detail vinyl_soft (the grain's normal 0.8 -> 0.25), spec
+  # 0.35 -> 0.12, colour a little deeper toward the film's sheeting (2023 onboard 656.1 s: shaded 11, 50, 109; sunlit
+  # 2, 140, 251 at 658.0 s). The printed partner lettering is not drawn (partner art stays private). As 0.19.2:
+  # detail: vinyl, colour [34, 74, 160], spec [0.35, 24].
+  air_fence_blue:  {shader: bump, detail: vinyl_soft, colour: [26, 64, 156], reflect: 0.02, spec: [0.12, 16]}    # Braddan, Sulby Bridge, Ginger Hall (films)
   air_fence_white: {shader: bump, detail: vinyl, colour: [222, 222, 218], reflect: 0.04, spec: [0.35, 24]}  # Windy Corner, Mountain (films)
   board_red:       {shader: bump, detail: vinyl, colour: [168, 32, 30], reflect: 0.04, spec: [0.3, 20]}     # rigid barrier boards at slow corners, plain (no sponsor art): Quarterbridge, Hairpin (film 2025)
   board_blue:      {shader: bump, detail: vinyl, colour: [26, 54, 128], reflect: 0.04, spec: [0.3, 20]}     # Braddan, Governor's (film 2025)

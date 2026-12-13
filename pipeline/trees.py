@@ -502,11 +502,25 @@ def shrub_atlas(seed=11):
     return big
 
 
+# Long-grass cards (look "grass") at most this tall, their width scaled down with them (scenery.grass_card_max_m; set by
+# Scenery). The atlas cell is a few broad blades filling the card, so a 0.5-1.0 m card drew blades a hand wide and a
+# metre long ("giant grass-blade cards", capture review 0.19.2 WP2: Creg-ny-Baa to Brandish, 13-17 km). None = as 0.19.2.
+GRASS_MAX_M = [None]
+
+
+def _grass_cap(look, h, r):
+    cap = GRASS_MAX_M[0]
+    if cap is None or look != "grass" or h <= cap:
+        return h, r
+    return float(cap), r * float(cap) / h
+
+
 def shrub_cards(mesh, P, rng, look, x, y, z, h, r, cards=None, tint=None):
     """One clump: 3 fanned cards (4 for wide clumps), each with its own drawing of the look, pushed a little off
     the centre and leaning out, so the clump has body from every side instead of a crossed X (makeover #14).
     cards: how many (2 for the small clumps that stand thick on a bank face: item 5, 12 Dec)."""
     look = look if look in SHRUBS else "gorse"
+    h, r = _grass_cap(look, h, r)
     a0 = rng.uniform(0, np.pi)
     k = cards or (4 if r > 1.1 else 3)
     for j in range(k):
@@ -528,6 +542,7 @@ def bank_clump(mesh, P, rng, look, x, y, z, h, r, out, slope=0.0):
     below level; 0 at the foot, on the verge), so no card hangs in the air over a steep face with a straight-cut
     foot, as the fanned cards of shrub_cards did. out: unit vector (east, north) from the bank toward the road."""
     look = look if look in SHRUBS else "grass"
+    h, r = _grass_cap(look, h, r)
     out3 = np.array([out[0], out[1], 0.0])
     along = np.array([-out[1], out[0], 0.0])
     up = np.array([0.0, 0.0, 1.0])
