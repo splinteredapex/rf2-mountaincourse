@@ -16,6 +16,7 @@ import math
 import numpy as np
 
 from landmark_models import _abox, rect
+import wear
 
 KIND = "Furniture"
 
@@ -570,6 +571,17 @@ def bale_wrap(lay, x, y, z, t, f, P, h=1.8, rng=None, look=None):
     size of the pads in film 2023 (under 1 m wide)."""
     r, n = POLE_PAD["radius"], POLE_PAD["sides"]
     h = min(h, 1.6)
+    if wear.on("pads"):          # 0.20.0: worn, dirty pads from the race_pad atlas (config/materials.yaml ageing.pads)
+        if look and look != "banded":
+            colour = {"sign_red": "red", "post_red": "red", "sign_blue": "blue", "seat_blue": "blue",
+                      "steel_white": "white", "frame_white": "white", "trim_black": "black"}.get(look, "red")
+        elif look == "banded":
+            colour = "banded"
+        else:
+            colour = ("banded", "blue", "red")[int(abs(x * 3.1 + y * 1.7)) % 3]
+        _pad_sleeve(lay, wear.pad_cell("pad_" + colour, x, y), x, y, z - 0.05, z + h, r, n, P, "RaceDay",
+                    vspan=h + 0.05 if colour == "banded" else wear.PAD_SIZE_M[1])
+        return
     # seen, film 2023 f_0141 (Ballagarey): a plain blue pad on a telegraph pole and a plain red one on a post; the
     # banded red-and-white ones are in docs/knowledge.md. The mix by place is ESTIMATED (a third each).
     # look: the colour the film saw (pipeline/dressing.py pad_look): "banded" red-and-white, or one plain colour
@@ -584,6 +596,23 @@ def bale_wrap(lay, x, y, z, t, f, P, h=1.8, rng=None, look=None):
     for b_ in range(nb):
         z0, z1 = z - 0.05 + h * b_ / nb, z - 0.05 + h * (b_ + 1) / nb
         _octo(lay, "sign_red" if b_ % 2 == 0 else "steel_white", x, y, z0, z1, r, P=P, kind="RaceDay", sides=n, top=(b_ == nb - 1))
+
+
+def _pad_sleeve(lay, cell, x, y, z0, z1, r, n, P, kind, vspan=1.6):
+    """A pole pad from the race_pad atlas: n sides round (u round the sleeve), v = height over vspan from its foot, and a
+    top. Started at a random side so neighbouring pads do not show one face to the road."""
+    m = lay.mesh(kind, wear.PAD_MAT, x, y)
+    a0 = (abs(x * 7.7 + y * 3.3) % 1.0) * 2 * np.pi
+    ang = a0 + np.linspace(0, 2 * np.pi, n + 1)
+    vt = min(1.0, (z1 - z0) / vspan)
+    for j in range(n):
+        c0, c1 = np.array([math.cos(ang[j]), math.sin(ang[j])]), np.array([math.cos(ang[j + 1]), math.sin(ang[j + 1])])
+        pts = [P(x + c0[0] * r, y + c0[1] * r, z0), P(x + c1[0] * r, y + c1[1] * r, z0),
+               P(x + c1[0] * r, y + c1[1] * r, z1), P(x + c0[0] * r, y + c0[1] * r, z1)]
+        m.face(pts, np.array([*(c0 + c1), 0.0]), [wear.pad_uv(cell, j / n, 0.0), wear.pad_uv(cell, (j + 1) / n, 0.0),
+                                                   wear.pad_uv(cell, (j + 1) / n, vt), wear.pad_uv(cell, j / n, vt)])
+    m.face([P(x + math.cos(a) * r, y + math.sin(a) * r, z1) for a in ang[:-1][::-1]], np.array([0, 0, 1.0]),
+           [wear.pad_uv(cell, 0.5, 0.97)] * n)
 
 
 def trailer_screen(lay, x, y, z, t, f, P, w=2.6, h=1.8, bottom=1.1, turn_deg=65.0, kind="RaceDay"):
@@ -939,6 +968,9 @@ def air_fence(lay, d, z, P, h, w, mat, kind="RaceDay", module_m=2.7, board=False
     prof = [(1.0, -0.12 / h), (1.0, 0.68), (0.74, 0.94), (0.26, 1.0)]
     prof = prof + [(-a, b) for a, b in prof[::-1]]
     m = lay.mesh(kind, mat, *p[len(p) // 2])
+    # u: metres along, started at a place-dependent offset so runs side by side do not repeat one wear pattern
+    # (config/materials.yaml ageing.barriers; the OBJ writer uses these only for aged materials and printed boards)
+    u_off = 0.0 if board else float(abs(p[0, 0] * 0.731 + p[0, 1] * 0.317) % 16.0)
 
     def ring(j, squeeze=1.0, low=1.0):
         return [P(*(p[j] + side[j] * (w / 2) * a * squeeze), zz[j] + h * b * (low if b > 0.5 else 1.0)) for a, b in prof]
@@ -953,11 +985,10 @@ def air_fence(lay, d, z, P, h, w, mat, kind="RaceDay", module_m=2.7, board=False
                 nn = np.array([0.0, 0.0, 1.0])
             else:
                 nn = np.array([*(side[k] * (1.0 if left else -1.0)), 0.35 if min(b0, b1) > 0.6 else 0.0])
-            uv = None
-            if board:
-                A_, B_ = (total - s[k], total - s[k + 1]) if left else (s[k], s[k + 1])
-                v0, v1 = float(np.clip(b0, 0.0, 1.0)), float(np.clip(b1, 0.0, 1.0))
-                uv = [(A_, v0), (B_, v0), (B_, v1), (A_, v1)]
+            A_, B_ = (total - s[k], total - s[k + 1]) if left else (s[k], s[k + 1])
+            A_, B_ = A_ + u_off, B_ + u_off
+            v0, v1 = float(np.clip(b0, 0.0, 1.0)), float(np.clip(b1, 0.0, 1.0))
+            uv = [(A_, v0), (B_, v0), (B_, v1), (A_, v1)]
             m.face([rings[k][q], rings[k + 1][q], rings[k + 1][q + 1], rings[k][q + 1]], nn, uv)
     for j, sg in ((0, -1.0), (len(p) - 1, 1.0)):            # closed, rounded ends: a smaller ring 0.18 m out, then a cap
         tt = np.array([*t[j], 0.0]) * sg
@@ -966,10 +997,14 @@ def air_fence(lay, d, z, P, h, w, mat, kind="RaceDay", module_m=2.7, board=False
         r0 = rings[j]
         for q in range(len(prof) - 1):
             mid = np.array([*(side[j] * np.sign(prof[q][0] + prof[q + 1][0])), 0.4]) + tt
-            m.face([r0[q], r0[q + 1], cap[q + 1], cap[q]], mid, [(0.0, 0.0)] * 4 if board else None)
+            m.face([r0[q], r0[q + 1], cap[q + 1], cap[q]], mid, [(0.0, 0.0)] * 4 if board else
+                   [(u_off + 0.3, float(np.clip(prof[q][1], 0, 1))), (u_off + 0.5, float(np.clip(prof[q + 1][1], 0, 1))),
+                    (u_off + 0.5, float(np.clip(prof[q + 1][1], 0, 1))), (u_off + 0.3, float(np.clip(prof[q][1], 0, 1)))])
         cen = np.mean(cap, axis=0)
         for q in range(len(prof) - 1):
-            m.face([cap[q], cap[q + 1], cen], tt, [(0.0, 0.0)] * 3 if board else None)
+            m.face([cap[q], cap[q + 1], cen], tt, [(0.0, 0.0)] * 3 if board else
+                   [(u_off + 0.3, float(np.clip(prof[q][1], 0, 1))), (u_off + 0.5, float(np.clip(prof[q + 1][1], 0, 1))),
+                    (u_off + 0.4, 0.9)])
     return total
 
 
@@ -992,20 +1027,20 @@ def sheeted_barrier(lay, d, z, P, h, depth, mat, kind="RaceDay", panel_m=3.0, po
     top = zz + h - np.where(mid, 0.05, 0.0)
     Lf, Rf = p + side * hw[:, None], p - side * hw[:, None]
     vb = -0.1 / h
+    u_off = 0.0 if board else float(abs(p[0, 0] * 0.731 + p[0, 1] * 0.317) % 16.0)   # see air_fence
     for k in range(len(p) - 1):
         nn = np.array([*side[k], 0.0])
-        uvl = uvr = uvt = None
-        if board:
-            A_, B_ = s[-1] - s[k], s[-1] - s[k + 1]
-            uvl = [(A_, vb), (B_, vb), (B_, 1.0), (A_, 1.0)]
-            uvr = [(s[k], vb), (s[k + 1], vb), (s[k + 1], 1.0), (s[k], 1.0)]
-            uvt = [(0.0, 0.0)] * 4
+        # UVs always (aged plain boards read them as printed boards do): u metres along, v 0 at the foot to 1 at the top
+        A_, B_ = s[-1] - s[k] + u_off, s[-1] - s[k + 1] + u_off
+        uvl = [(A_, vb), (B_, vb), (B_, 1.0), (A_, 1.0)]
+        uvr = [(s[k] + u_off, vb), (s[k + 1] + u_off, vb), (s[k + 1] + u_off, 1.0), (s[k] + u_off, 1.0)]
+        uvt = [(0.0, 0.0)] * 4 if board else [(A_, 0.98), (B_, 0.98), (B_, 0.99), (A_, 0.99)]
         m.face([P(*Lf[k], zz[k] - 0.1), P(*Lf[k + 1], zz[k + 1] - 0.1), P(*Lf[k + 1], top[k + 1]), P(*Lf[k], top[k])], nn, uvl)
         m.face([P(*Rf[k], zz[k] - 0.1), P(*Rf[k + 1], zz[k + 1] - 0.1), P(*Rf[k + 1], top[k + 1]), P(*Rf[k], top[k])], -nn, uvr)
         m.face([P(*Lf[k], top[k]), P(*Lf[k + 1], top[k + 1]), P(*Rf[k + 1], top[k + 1]), P(*Rf[k], top[k])], np.array([0, 0, 1.0]), uvt)
     for j, sg in ((0, -1.0), (len(p) - 1, 1.0)):
         m.face([P(*Lf[j], zz[j] - 0.1), P(*Rf[j], zz[j] - 0.1), P(*Rf[j], top[j]), P(*Lf[j], top[j])], np.array([*t[j], 0.0]) * sg,
-               [(0.0, 0.0)] * 4 if board else None)
+               [(0.0, 0.0)] * 4 if board else [(u_off, vb), (u_off + depth, vb), (u_off + depth, 1.0), (u_off, 1.0)])
     if posts:
         for j in range(0, len(p), 2):
             q = p[j] - side[j] * (depth / 2 + 0.03) if depth < 0.3 else p[j]
@@ -1025,6 +1060,7 @@ def block_barrier(lay, d, z, P, h=1.05, depth=0.55, kind="RaceDay", module_m=2.7
     p, zz, s, t, side = _resample(d, z, module_m)
     prof = [(1.0, -0.05 / h), (1.0, 0.82), (0.72, 1.0), (-0.72, 1.0), (-1.0, 0.82), (-1.0, -0.05 / h)]
     n = 0
+    aged = wear.on("pads")       # 0.20.0: worn blocks from the race_pad atlas, each module its own cell
     for k in range(len(p) - 1):
         look = "sign_red" if k % 2 == 0 else "steel_white"
         tk = (p[k + 1] - p[k]) / max(np.linalg.norm(p[k + 1] - p[k]), 1e-9)
@@ -1033,6 +1069,25 @@ def block_barrier(lay, d, z, P, h=1.05, depth=0.55, kind="RaceDay", module_m=2.7
         c = (a + b) / 2
         ra = [P(*(a + sd * (depth / 2) * u), zz[k] + h * v) for u, v in prof]
         rb = [P(*(b + sd * (depth / 2) * u), zz[k + 1] + h * v) for u, v in prof]
+        if aged:
+            cell = wear.pad_cell("block_red" if k % 2 == 0 else "block_white", *c)
+            m = lay.mesh(kind, wear.PAD_MAT, c[0], c[1])
+            hv = lambda v_: float(np.clip(v_ * h / wear.BLOCK_SIZE_M[1], 0.0, 1.0))      # noqa: E731
+            for q in range(len(prof) - 1):
+                u0, v0 = prof[q]
+                u1, v1 = prof[q + 1]
+                nn = np.array([0.0, 0.0, 1.0]) if abs(v1 - v0) < 1e-9 else np.array([*(sd * np.sign(u0 + u1)), 0.5 if min(v0, v1) > 0.5 else 0.0])
+                left = u0 + u1 > 0                       # each long face reads left to right from its own side
+                ua, ub = (1.0, 0.0) if left else (0.0, 1.0)
+                m.face([ra[q], rb[q], rb[q + 1], ra[q + 1]], nn, [wear.pad_uv(cell, ua, hv(v0)), wear.pad_uv(cell, ub, hv(v0)),
+                                                                  wear.pad_uv(cell, ub, hv(v1)), wear.pad_uv(cell, ua, hv(v1))])
+            for ring, sg in ((ra, -1.0), (rb, 1.0)):     # the ends: the cell's first 20 cm (strap line and all)
+                tt = np.array([*(tk * sg), 0.0])
+                eu = lambda i_: wear.pad_uv(cell, 0.1 * (prof[i_][0] + 1) / 2 * 0.75, hv(prof[i_][1]))   # noqa: E731
+                m.face([ring[0], ring[1], ring[4], ring[5]], tt, [eu(0), eu(1), eu(4), eu(5)])
+                m.face([ring[1], ring[2], ring[3], ring[4]], tt, [eu(1), eu(2), eu(3), eu(4)])
+            n += 1
+            continue
         for q in range(len(prof) - 1):
             u0, v0 = prof[q]
             u1, v1 = prof[q + 1]
@@ -1113,6 +1168,11 @@ def portaloo(lay, x, y, z, t, f, P, look="sign_blue", kind="Spectators"):
     1.1 m square cabin 2.2 m high with a white roof cap, door to the road. Size ESTIMATED.
     0.18.0: a dark skid base, a deeper roof cap with a lip and a vent pipe at the back (2023 film 984.4 s, Black Hut car
     park: blue cabin, white top), so it no longer reads as a plain box. About 50 triangles."""
+    import camp_kit
+    if camp_kit.on("portaloos"):     # 0.20.0: moulded cabin, door, vent and roof cap in the camp_kit material
+        col = {"sign_blue": (0.20, 0.36, 0.72), "metal_green": (0.22, 0.50, 0.30)}.get(look, (0.20, 0.36, 0.72))
+        camp_kit.portaloo(lay, x, y, z, t, f, P, colour=col, kind=kind)
+        return
     hd = _hd(t)
     fx, fy = (float(f[0]), float(f[1])) if f is not None else (0.0, 0.0)
     _abox(lay, kind, "trim_black", x, y, z - 0.1, P, 1.18, 1.18, 0.2, hd)

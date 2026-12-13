@@ -85,6 +85,19 @@ kinds:
   car_park:  {start_m: 7.0, depth_m: 35.0, row_gap_m: 6.5, spacing_m: 3.0, fill: 0.55, bike_share: 0.45}
   campsite:  {start_m: 8.0, depth_m: 50.0, row_gap_m: 7.0, spacing_m: 5.0, fill: 0.55, tent_share: 0.55, camper_share: 0.25}
 
+# Camp kit (Chris, 13 Dec, 0.19.2 lap: "Camper vans, tents, motorbikes, portaloos need improved modelling and textures";
+# pipeline/camp_kit.py): campers and motorhomes with rounded bodies, windows, wheels, roof line and four plain liveries
+# (white, cream, silver; stripes, no brands); dome, tunnel and bell tents with poles, seams, doors and guy lines drawn;
+# portable toilets with a moulded cabin, door, vent and roof cap, no logos; motorbikes drawn afresh with a solid tank,
+# seat and bars. One opaque material `camp_kit` (2048 x 2048) for all but the bikes (crowd atlas). Each part switches
+# alone; enabled: false = the 0.19.2 models.
+camp_kit:
+  enabled: true
+  campers: true
+  tents: true
+  portaloos: true
+  bikes: true
+
 flags:
   every_m: {pub: 25, campsite: 30, car_park: 60, seats: 30, bank: 70}   # flagpoles (Manx flag mostly) behind the crowd
   # Flying flags (pipeline/flags.py; Chris 11 Dec: "all flags need to look dynamic"): a looping animated texture.

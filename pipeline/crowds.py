@@ -23,6 +23,8 @@ import shapely
 import yaml
 from PIL import Image, ImageDraw
 
+import camp_kit
+
 MAT = "crowd"
 AW = AH = 4096                       # atlas size (px); v16m: 4096 for the rendered people (was 2048)
 PERSON_CELL = (128, 256)             # one person: 1.0 m x 2.0 m card
@@ -643,8 +645,10 @@ def atlas(seed=7) -> np.ndarray:
         put(n, draw_vehicle(n, rng))
     for n in ("car_end", "van_end", "camper_end"):
         put(n, draw_end(n, rng))
+    import camp_kit
+    new_bikes = camp_kit.on("bikes")         # 0.20.0: drawn afresh (camp_kit.draw_bike); config/crowds.yaml camp_kit.bikes
     for n in BIKES:
-        put(n, draw_bike(n, rng))
+        put(n, camp_kit.draw_bike(n, CELLS[n][2], CELLS[n][3], BIKES[n][0]) if new_bikes else draw_bike(n, rng))
     for n in ("flag_manx", "flag_union", "flag_ireland", "flag_chequered"):
         put(n, draw_flag(n, rng))
     for k in range(6):
@@ -1234,6 +1238,14 @@ class Life:
             fwd = t * math.cos(ang) + f * math.sin(ang)
         fwd = fwd / np.linalg.norm(fwd)
         tint = BODY_TINTS[int(rr.integers(len(BODY_TINTS)))]
+        if name in ("camper", "motorhome") and camp_kit.on("campers"):
+            # 0.20.0: modelled campers in the camp_kit material, four plain liveries (config/crowds.yaml camp_kit)
+            liv = int(rr.integers(4))
+            tint = tuple(float(v) for v in rr.uniform(0.93, 1.0, 3))
+            L, Wd, _ = camp_kit.VANS[name]
+            zs = [float(self.d.surface(np.array([x + fwd[0] * k * L / 2]), np.array([y + fwd[1] * k * L / 2]))[0]) for k in (-1, 1)]
+            camp_kit.camper(self.d.lay.mesh(kind, camp_kit.MAT, x, y), self.d.P, x, y, min(zs + [z]) - 0.04, fwd, name, liv, tint)
+            return
         if name in ("camper", "motorhome"):
             tint = tuple(min(1.0, 0.25 + 0.75 * c_) for c_ in tint) if rr.random() < 0.3 else (0.95, 0.95, 0.94)
         L, Wd, _ = VEHICLES[name]
@@ -1245,6 +1257,7 @@ class Life:
         if self.shut(x, y, "bike_groups"):
             return
         rr = self.rng
+        new_bikes = camp_kit.on("bikes")
         ang = rr.uniform(0.9, 1.4)
         fwd = t * math.cos(ang) + f * math.sin(ang)
         side = np.array([-fwd[1], fwd[0]])
@@ -1258,7 +1271,8 @@ class Life:
             _, _, cw, ch = CELLS[nm]
             m = self.mesh("Parked", px, py)
             base = np.array([px, py, pz - 0.03])
-            card(m, self.d.P, base, fwd, L, L * ch / cw, nm, BIKE_TINTS[int(rr.integers(len(BIKE_TINTS)))], up=lean)
+            tint_b = BIKE_TINTS[int(rr.integers(len(BIKE_TINTS)))]
+            card(m, self.d.P, base, fwd, L, L * ch / cw, nm, tint_b, up=lean)
             f3 = np.array([fwd[0], fwd[1], 0.0])
             s3 = np.cross(lean, f3)
             s3 /= np.linalg.norm(s3)
@@ -1266,10 +1280,20 @@ class Life:
             for wa in (r + 0.02, L - r - 0.02):       # the drawing's nose is at -fwd (card: u0 at base - fwd L/2)
                 cen = base + f3 * (wa - L / 2) + lean * r
                 tyre(m, self.d.P, cen, f3, lean, s3, r, 0.15 if nm == "bike_sport" else 0.13)
+            if new_bikes:                             # 0.20.0: a solid tank, seat and bars (camp_kit.bike_body)
+                u0, v0, u1, v1 = rect_uv(nm)
+                hc = L * ch / cw
+                wu0, wv0, wu1, wv1 = rect_uv("white", pad=3)
+                camp_kit.bike_body(m, self.d.P, base, f3, lean, s3, nm, L,
+                                   lambda a_, h_: (u0 + (u1 - u0) * a_ / L, v0 + (v1 - v0) * h_ / hc), hc, tint_b,
+                                   [(wu0, wv0), (wu1, wv0), (wu1, wv1), (wu0, wv1)])
 
     def tent(self, x, y, z, rr):
         """A dome tent (hooped dome, door panel) or a bell tent (canvas wall, cone roof, door)."""
         if self.shut(x, y, "tents"):
+            return
+        if camp_kit.on("tents"):                      # 0.20.0: dome, tunnel and bell tents, textured (camp_kit.tent)
+            camp_kit.tent(self.d.lay.mesh("Crowds", camp_kit.MAT, x, y), self.d.P, x, y, z, rr, TENT_TINTS)
             return
         m = self.mesh("Crowds", x, y)
         P = self.d.P

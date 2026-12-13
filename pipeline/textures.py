@@ -34,6 +34,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import texgen  # noqa: E402
+import wear  # noqa: E402
 import materials_json  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -451,13 +452,68 @@ def advert(name, tex, put, board_m=(4.0, 1.0)):
         Image.new("RGB", (1024, 256), (200, 200, 200))
     a = np.asarray(img, float) / 255
     a = a * 0.92 + 0.02                         # printed vinyl, never pure white or black
+    sc = [1 / board_m[0], 1.0]
+    if wear.on("hoardings"):
+        # 0.20.0 (Chris, 13 Dec: hoardings too perfect): two prints, each worn its own way (wear.board), 8 m a map, so
+        # neighbouring prints along a run differ. Made here from the art, so the partner art never leaves the build.
+        st = float(wear.part("hoardings").get("strength", 1.0))
+        seed = sum(map(ord, art)) * 31
+        a = np.hstack([wear.board(a, board_m, seed + k, strength=st) for k in (1, 2)])
+        sc = [1 / (2 * board_m[0]), 1.0]
     put(f"c_{art}.dds", a)
     put("s_advert.dds", np.full((64, 64, 3), 0.35))
-    sc = [1 / board_m[0], 1.0]
     return {"shader": SHADERS["bump"], "kind": "bump", "detail": "advert", "source": "assets/hoardings",
             "slots": {"sBase": f"c_{art}.dds", "sSpec": "s_advert.dds", "sBump": "flat_nm.dds"},
             "uv": {k: sc for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
             "specular": [0.25] * 3, "specular_power": 20}
+
+
+def aged_barrier(name, spec, colour, grain, grain_tile, put, reflect):
+    """A plain barrier cover worn as the films show it (pipeline/wear.py; config/materials.yaml ageing.barriers): one map
+    period_m along and the cover's full height, with its own specular and crease normal map. The faces carry u in
+    metres along and v 0..1 foot to top (street_furniture.air_fence, sheeted_barrier)."""
+    B = wear.part("barriers")
+    P_ = float(B.get("period_m", 16.0))
+    w, h = (int(v) for v in B.get("size", [4096, 512]))
+    H = float((B.get("height_m") or {}).get(name, 1.3))
+    rgb, rough, hgt = wear.barrier_map(colour, grain, grain_tile, (w, h), (P_, H), sum(map(ord, name)) * 7,
+                                       strength=float(B.get("strength", 1.0)))
+    put(f"c_{name}.dds", rgb, reflect=reflect)
+    sm = np.asarray(Image.fromarray((np.clip(1.15 - rough, 0, 1) * 255).astype(np.uint8)).resize((w // 4, h // 4)), float) / 255
+    put(f"s_{name}.dds", np.repeat(sm[..., None], 3, -1), reflect=reflect)
+    hs = np.asarray(Image.fromarray(hgt.astype(np.float32)).resize((w // 4, h // 4), Image.BILINEAR), float)
+    put(f"n_{name}.dds", normal_from_height(hs, (P_, H), 0.35), normal=True)   # gentle: the creases, not crinkles
+    sc = [1 / P_, 1.0]
+    lvl, pw = spec.get("spec", [0.3, 20])
+    return {"shader": SHADERS["bump"], "kind": "bump", "detail": "aged (wear.py)", "source": "procedural (pipeline/wear.py)",
+            "slots": {"sBase": f"c_{name}.dds", "sSpec": f"s_{name}.dds", "sBump": f"n_{name}.dds"},
+            "uv": {k: sc for k in ("UV_A", "UV_B", "UV_C", "UV_D")}, "reflect": reflect,
+            "specular": [float(lvl)] * 3, "specular_power": int(pw)}
+
+
+def race_pad(put):
+    """Worn pole pads and foam blocks (pipeline/wear.py pad_atlas; config/materials.yaml ageing.pads), one atlas."""
+    rgb, rough, hgt = wear.pad_atlas(strength=float(wear.part("pads").get("strength", 1.0)))
+    put(f"c_{wear.PAD_MAT}.dds", rgb, reflect=0.04)
+    sm = np.asarray(Image.fromarray((np.clip(1.15 - rough, 0, 1) * 255).astype(np.uint8)).resize((512, 256)), float) / 255
+    put(f"s_{wear.PAD_MAT}.dds", np.repeat(sm[..., None], 3, -1), reflect=0.04)
+    hs = np.asarray(Image.fromarray(hgt.astype(np.float32)).resize((1024, 512), Image.BILINEAR), float)
+    put(f"n_{wear.PAD_MAT}.dds", normal_from_height(hs, (4 * 2.7, 2 * 1.05), 0.35), normal=True)
+    return {"shader": SHADERS["bump"], "kind": "bump", "detail": "race pad atlas", "source": "procedural (pipeline/wear.py)",
+            "slots": {"sBase": f"c_{wear.PAD_MAT}.dds", "sSpec": f"s_{wear.PAD_MAT}.dds", "sBump": f"n_{wear.PAD_MAT}.dds"},
+            "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")}, "reflect": 0.04,
+            "specular": [0.3] * 3, "specular_power": 20}
+
+
+def camp_kit_atlas(put):
+    """Campers, tents and portable toilets (pipeline/camp_kit.py), one opaque atlas, our own drawings."""
+    import camp_kit
+    put("c_camp_kit.dds", camp_kit.atlas(), reflect=0.03)
+    put("s_camp_kit.dds", np.full((64, 64, 3), 0.25), reflect=0.03)
+    return {"shader": SHADERS["bump"], "kind": "bump", "detail": "camp kit atlas", "source": "pipeline/camp_kit.py",
+            "slots": {"sBase": "c_camp_kit.dds", "sSpec": "s_camp_kit.dds", "sBump": "flat_nm.dds"},
+            "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")}, "reflect": 0.03,
+            "specular": [0.25] * 3, "specular_power": 16}
 
 
 def tree_atlases(tex, put, keep=None, grade=None):
@@ -1335,6 +1391,18 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
             continue
         if spec is None and name.startswith(("ad_", "af_ad_")):
             entries[name] = advert(name, tex, put)
+            continue
+        if name == wear.PAD_MAT:
+            entries[name] = race_pad(put)
+            continue
+        if name == "camp_kit":
+            entries[name] = camp_kit_atlas(put)
+            continue
+        if spec is not None and name in wear.aged_barrier_materials():
+            rgb_d, _r, _nm, dtile, _src, _h = detail(spec["detail"])
+            entries[name] = aged_barrier(name, spec, np.clip(target_colour(spec, tints, G) * gain, 0, 1), rgb_d, dtile, put,
+                                         float(spec.get("reflect", reflect_default)))
+            print(f"  {name:18s} aged      {spec['detail']:10s} wear.py", flush=True)
             continue
         if spec is None:
             spec = {"shader": "plain"} if is_lamp(name) else cfg["default"]

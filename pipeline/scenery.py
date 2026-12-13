@@ -5936,6 +5936,11 @@ def ad_slot(station_m, carrier):
     return adverts.ad_slot(station_m, carrier) or carrier
 
 
+def _aged_mats():
+    import wear
+    return wear.aged_barrier_materials()
+
+
 def metre_uvs(mesh, board=False):
     """UVs in metres for a textured (non-atlas) material, projected per face: flat faces take ground
     (east, north); walls, roofs and sides take (along the face horizontally, up the face), so stone
@@ -6015,7 +6020,8 @@ def write_obj(path: Path, lay: Layer, colours: dict, suffix: str = ""):
     """suffix: added to every object name ("_LOD1" for the far level of two-level instances, lod1_sNN.obj)."""
     mtl = path.with_suffix(".mtl")
     colours = {**atlas_colours(), **FAMILY_RGB, "bld_window": (0.25, 0.30, 0.36), "bld_door": (0.30, 0.26, 0.24), "bld_brand": (0.15, 0.15, 0.16), "hedge_edge": (0.20, 0.30, 0.13), "crowd": (0.45, 0.40, 0.38), "veg_crowns": (0.22, 0.34, 0.15),
-               "veg_clusters": (0.22, 0.34, 0.15), "veg_shrubs": (0.22, 0.30, 0.14), "veg_moor": (0.36, 0.36, 0.22), road_signs.MATERIAL: (0.70, 0.55, 0.55), **colours}
+               "veg_clusters": (0.22, 0.34, 0.15), "veg_shrubs": (0.22, 0.30, 0.14), "veg_moor": (0.36, 0.36, 0.22), road_signs.MATERIAL: (0.70, 0.55, 0.55),
+               "race_pad": (0.62, 0.30, 0.28), "camp_kit": (0.80, 0.80, 0.78), **colours}
     used = sorted({m.split("#")[0] for (_, m) in lay.parts})
     with mtl.open("w") as f:
         for m in used:
@@ -6048,8 +6054,12 @@ def write_obj(path: Path, lay: Layer, colours: dict, suffix: str = ""):
                 for (x, y, z), (r, g, b) in zip(mesh.v, col):
                     f.write(f"v {x:.3f} {z:.3f} {-y:.3f} {r:.3f} {g:.3f} {b:.3f}\n")
             base_mat = mat.split("#")[0]
-            vt = mesh.vt if base_mat in ATLAS or base_mat in ("veg_crowns", "veg_clusters", "veg_shrubs", "veg_moor", "fence_wire", "bld_window", "bld_door", "bld_brand", "hedge_edge", "crowd", road_signs.MATERIAL) or \
+            vt = mesh.vt if base_mat in ATLAS or base_mat in ("veg_crowns", "veg_clusters", "veg_shrubs", "veg_moor", "fence_wire", "bld_window", "bld_door", "bld_brand", "hedge_edge", "crowd", road_signs.MATERIAL, "race_pad", "camp_kit") or \
                 base_mat.startswith(("ad_", "af_ad_", "age_")) else metre_uvs(mesh)
+            if base_mat in _aged_mats():   # aged barriers (wear.py): u metres along, v 0 at the foot to 1 at the top, as
+                given = [tuple(t) != (0.5, 0.5) for t in mesh.vt]       # the generator gave them; else as a printed board
+                board_vt = metre_uvs(mesh, board=True)
+                vt = [mesh.vt[i] if given[i] else tuple(board_vt[i]) for i in range(len(mesh.v))]
             if base_mat in ("hedge", "bank", "rock") or (base_mat == "grass_verge" and name.startswith("Walls")) or \
                     base_mat == "moor_bank":   # hedge and bank faces carry their own metre UVs (continuous along the hedge);
                 given = [tuple(t) != (0.5, 0.5) for t in mesh.vt]          # tops and ends keep the projection
