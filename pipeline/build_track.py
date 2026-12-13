@@ -15,7 +15,7 @@ Local axes in this script: x = east, y = north, z = up, metres.
 The OBJ is written Y-up / -Z-forward, which is Blender's default OBJ import setting.
 """
 from __future__ import annotations
-import csv, math, sys
+import csv, math, re, sys
 from pathlib import Path
 import numpy as np
 import rasterio
@@ -1732,7 +1732,9 @@ def build(section_name: str, config=None, profile_only=False):
             for prefix, src, sfx in (("scenery", lay, ""), ("lod1", lod1, "_LOD1")):
                 by_sector: dict[str, dict] = {}
                 for key, mesh in src.parts.items():
-                    k_ = int(key[0].rsplit("_", 1)[1]) - 1
+                    # chunk names end in their 1-based chunk number, plus a cell letter where scenery.chunk_grid cuts
+                    # a kind into cells ("..._168a"): read the leading digits only
+                    k_ = int(re.match(r"\d+", key[0].rsplit("_", 1)[1]).group()) - 1
                     by_sector.setdefault(group_of(k_), {})[key] = mesh
                 for grp, parts in sorted(by_sector.items()):
                     part_layer = type("Part", (), {"parts": parts})()
