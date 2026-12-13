@@ -66,6 +66,8 @@ class Signs:
         self.faces = Faces(px_per_m=int(self.c.get("px_per_m", 220)))
         self.recs: list[dict] = []
         self.stats: dict[str, int] = {}
+        self.in_road: list = []
+        self.log_extra: list = []
         s_map = getattr(sc, "s_map", None)
         self.s_map = sc.st if s_map is None else s_map
         self.to_new = getattr(sc, "to_new", None)
@@ -521,7 +523,13 @@ class Signs:
         c = self.c
         x = c["x_height_m"]["corner_board"]
         path = getattr(self.sc, "work", self.sc.root) / "data/pace_notes.csv"
-        if c.get("corner_boards", True) and path.exists():
+        tt = c.get("tt_corner_boards") or {}
+        if tt.get("enabled", False):
+            # the TT corner boards as they are (13 Dec 2026): data/corner_boards.csv, own atlas (pipeline/corner_boards.py);
+            # they replace the white name plates of the pace-notes rule below
+            import corner_boards
+            self.stats.update(corner_boards.run(self, lay))
+        elif c.get("corner_boards", True) and path.exists():
             for r in csv.DictReader(path.open()):
                 if r.get("confidence") != "high" or not r.get("station_m"):
                     continue
@@ -619,7 +627,7 @@ class Signs:
         F, P, sc, c = self.faces, self.P, self.sc, self.c
         F.pack()
         F.save(self.out)
-        self.in_road = []
+        self.in_road = [x for x in self.in_road if x[0].get("what") == "tt_corner_board"]   # keep the boards placed before
         post = F.uv("#post")
         tris0 = 0
         for r in self.recs:
