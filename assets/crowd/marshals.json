@@ -1,0 +1,110 @@
+[
+ {
+  "file": "marshal_0.png",
+  "pose": "down",
+  "style": "boiler",
+  "cap": true,
+  "gender": 0.0,
+  "age": 0.6,
+  "eth": "caucasian"
+ },
+ {
+  "file": "marshal_1.png",
+  "pose": "down",
+  "style": "jacket",
+  "cap": false,
+  "gender": 1.0,
+  "age": 0.5,
+  "eth": "asian"
+ },
+ {
+  "file": "marshal_2.png",
+  "pose": "folded",
+  "style": "boiler",
+  "cap": false,
+  "gender": 1.0,
+  "age": 0.7,
+  "eth": "caucasian"
+ },
+ {
+  "file": "marshal_3.png",
+  "pose": "folded",
+  "style": "jacket",
+  "cap": true,
+  "gender": 1.0,
+  "age": 0.8,
+  "eth": "caucasian"
+ },
+ {
+  "file": "marshal_4.png",
+  "pose": "lean",
+  "style": "boiler",
+  "cap": true,
+  "gender": 0.0,
+  "age": 0.8,
+  "eth": "caucasian"
+ },
+ {
+  "file": "marshal_5.png",
+  "pose": "flag",
+  "style": "boiler",
+  "cap": true,
+  "gender": 1.0,
+  "age": 0.6,
+  "eth": "caucasian"
+ },
+ {
+  "file": "marshal_6.png",
+  "pose": "flag",
+  "style": "jacket",
+  "cap": true,
+  "gender": 0.0,
+  "age": 0.6,
+  "eth": "caucasian"
+ },
+ {
+  "file": "marshal_7.png",
+  "pose": "radio",
+  "style": "boiler",
+  "cap": true,
+  "gender": 1.0,
+  "age": 0.45,
+  "eth": "caucasian"
+ },
+ {
+  "file": "wave_0_NN.png",
+  "style": "boiler",
+  "start_frame": 0,
+  "turn": -0.18,
+  "gender": 1.0,
+  "age": 0.5,
+  "eth": "caucasian"
+ },
+ {
+  "file": "wave_1_NN.png",
+  "style": "jacket",
+  "start_frame": 3,
+  "turn": 0.12,
+  "gender": 1.0,
+  "age": 0.8,
+  "eth": "asian"
+ },
+ {
+  "file": "wave_2_NN.png",
+  "style": "boiler",
+  "start_frame": 6,
+  "turn": 0.22,
+  "gender": 1.0,
+  "age": 0.6,
+  "eth": "caucasian"
+ },
+ {
+  "file": "wave_3_NN.png",
+  "style": "jacket",
+  "start_frame": 9,
+  "turn": -0.08,
+  "gender": 1.0,
+  "age": 0.5,
+  "eth": "caucasian"
+ }
+]
