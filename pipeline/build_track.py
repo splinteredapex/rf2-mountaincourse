@@ -833,7 +833,8 @@ def ground_shapes(rib, s_map, to_new):
     ground well above what the films show (a 30 m grid on a hillside; the Gooseneck), the ground on one side is held
     at most rise_m above the road plane out to hold_m beyond the edge, then may climb at slope (1 in 1/slope).
     Faded in and out over fade_m along the road. Returns a function (ground, ci, beyond, left, zc_ci) -> ground,
-    or None when no shape touches the section. Stations are data (map) stations, as road events."""
+    or None when no shape touches the section, with .profile(Z, ...) for entries that give a `profile` (a drawn
+    cross-section set after the road blend: a ditch and a bank at the Gooseneck). Stations are data (map) stations."""
     rows = []
     for g_ in rib.get("ground_shapes") or []:
         a_, b_ = float(g_["from_m"]), float(g_["to_m"])
@@ -845,17 +846,36 @@ def ground_shapes(rib, s_map, to_new):
         w_ = smoothstep(np.clip(np.minimum(s_map - (a_ - fade), (b_ + fade) - s_map) / fade, 0.0, 1.0))
         if w_.max() <= 0:
             continue
-        rows.append((w_, str(g_.get("side", "B")), float(g_.get("rise_m", 0.3)), float(g_.get("hold_m", 10.0)),
-                     float(g_.get("slope", 0.2))))
+        prof = g_.get("profile")
+        prof = np.asarray(prof, float) if prof else None
+        rise, hold = float(g_.get("rise_m", 0.3)), float(g_.get("hold_m", 10.0))
+        if prof is not None:                    # past the profile's last point the cap carries on from it
+            rise, hold = float(prof[-1, 1]), max(hold, float(prof[-1, 0]))
+        rows.append((w_, str(g_.get("side", "B")), rise, hold, float(g_.get("slope", 0.2)), prof))
     if not rows:
         return None
 
     def apply(ground, ci, beyond, left, zc_ci):
-        for w_, sd, rise, hold, slope in rows:
+        for w_, sd, rise, hold, slope, prof in rows:
             on = np.ones_like(ground, bool) if sd == "B" else (left if sd == "L" else ~left)
+            wt = np.where(on, w_[ci], 0.0)
             cap = zc_ci + rise + slope * np.clip(beyond - hold, 0.0, None)
-            ground = ground - np.where(on, w_[ci], 0.0) * np.clip(ground - cap, 0.0, None)
+            ground = ground - wt * np.clip(ground - cap, 0.0, None)
         return ground
+
+    def profile(Z, ci, beyond, left, zc_ci):
+        """A drawn cross-section (a ditch at the kerb, a bank rising from it): the finished surface is SET to the
+        profile, raised or lowered, after its first point and up to its last (metres beyond the edge, metres above the
+        road plane carried sideways). Applied after the road-to-terrain blend, which would flatten it near the road."""
+        for w_, sd, rise, hold, slope, prof in rows:
+            if prof is None:
+                continue
+            on = np.ones_like(Z, bool) if sd == "B" else (left if sd == "L" else ~left)
+            inn = on & (beyond > prof[0, 0]) & (beyond <= prof[-1, 0])
+            tgt = zc_ci + np.interp(beyond, prof[:, 0], prof[:, 1])
+            Z = Z + np.where(inn, w_[ci], 0.0) * (tgt - Z)
+        return Z
+    apply.profile = profile
     return apply
 
 
@@ -1207,6 +1227,8 @@ def build(section_name: str, config=None, profile_only=False):
         ground = shapes(ground, ci_, beyond, off2 > 0, zc[:, None] + 0 * ground)
     Z = plane * (1 - w) + (ground - rib["verge_drop_m"] * np.minimum(w * 4, 1.0)) * w
     Z = np.where(beyond <= 0, plane, Z)
+    if shapes is not None:
+        Z = shapes.profile(Z, ci_, beyond, off2 > 0, plane)   # from the road plane carried sideways
 
     # ---- closed lap: every filter has now seen the lap as continuous, so drop the wrapped rows. The last
     # row is the first row again; it is set to exactly the first so the loop closes without a crack.

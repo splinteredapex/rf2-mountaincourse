@@ -981,19 +981,23 @@ landmarks:
     model: glazed_hut
     model_only: true
     style: {kind: marshal_hut}
-    model_opts: {wall: timber_dark, frame: trim_black, roof: slate_dark, eave_h: 2.4, sill_h: 0.9, roof_rise: 1.1, overhang: 0.45, bench: true}
+    # v16y (Chris, 13 Dec: "reads long and low"; the 2010 photo and 2023 film 862.5 s show a small, squarer hut with a
+    # taller hipped roof): the mapped 4.3 x 4.2 m outline is the roof (traced from aerial imagery), so the walls stand the
+    # overhang inside it (about 3.4 x 3.3 m); eaves 2.6 m (about one and a half people), roof rise 1.5 m. ESTIMATED.
+    model_opts: {wall: timber_dark, frame: trim_black, roof: slate_dark, eave_h: 2.6, sill_h: 0.9, roof_rise: 1.5, overhang: 0.45,
+                 roof_footprint: true, bench: true}
     measured: footprint and position (map, 18 m2, about 4.3 x 4.2 m, 2.5 m off the left edge just after the apex, 40,983 m built)
     seen: 2023 onboard 862.2-862.8 s (frames_placed 40,995-41,005 m) a small single-storey hut on the bank on the left after the bend; dark grey-brown timber walls to about knee height, a band of big windows with dark frames across the front and the ends, a low hipped roof of dark slate with a deep overhang, a slatted bench along the front, two marshals in orange beside it (raceday_survey 40,998 L); Street View Apr 2010 (Chris, reference only, not in the repo) the same hut with stone corners and dark shutters closed over the windows, hipped dark roof, single storey, about the height of a person and a half to the eaves; 2025 onboard 707.3 s a building far left beyond the spectators
-    estimated: eaves 2.4 m, roof rise 1.1 m, overhang 0.45 m, sill 0.9 m, pane spacing, bench; colours from the 2023 frame (the 2010 stone corners are not drawn); the earlier stone-walled description (Commons 2015, Geograph 4618296) is older than the 2023 film
+    estimated: eaves 2.6 m, roof rise 1.5 m, overhang 0.45 m, walls inside the mapped (roof) outline, sill 0.9 m, pane spacing, bench; colours from the 2023 frame (the 2010 stone corners are not drawn); the earlier stone-walled description (Commons 2015, Geograph 4618296) is older than the 2023 film
 
   - name: Gooseneck inside, rough moor ground
     # 13 Dec (Chris approved): the ground inside the bend in the moor's own material (scrub), not lowland grass. SEEN
     # Street View Apr 2010 (gorse, dead bracken, heather), 2026 aerial f_0355 (brown-green rough ground inside the kerb).
     # ESTIMATED: the strip's ends and width.
     type: ground
-    station_ref: [40945, 41012]
+    station_ref: [40928, 41012]
     side: R
-    from_edge_m: 0.6
+    from_edge_m: 0.1                 # v16y: to the kerb (Chris, 13 Dec)
     to_edge_m: 28
     material: scrub
 
