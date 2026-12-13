@@ -1,6 +1,24 @@
 # Handoff between the cloud build and the Windows test
 
-## 13 Dec midday: read this first (v16w installed; 0.17.0 (was v16x) to follow before 20:00)
+## 13 Dec afternoon: read this first (0.18.0 installed for Chris's 20:00 drive)
+
+**0.18.0 is in ModDev** (installed 15:45 13 Dec, rF2 not running; backup `out/backup/build_lap_v0.18.0`; changes and
+tonight's checklist in `build/lap/CHANGES.md` = `out/logs/CHANGES_v0.18.0.md`). 0.17.0 was installed at 14:00 and
+backed up (`out/backup/build_lap_v0.17.0`), but was never driven. Worst view (Full) 1,214,095 tris / 869 objects; High
+1,158,455; Medium 1,094,827; textures 600.3 MB; collision 1.34 M tris; film check edges 96.8 %, buildings 92.1 %,
+runs_30m 20; export exit 0. Review: `docs/reviews/review-v0.18.0.md` (Opus, running).
+
+**Chris's drive at 20:00 (0.18.0):** the checklist below still applies, and so does the 0.18.0 "Check tonight" list in CHANGES.md:
+- [ ] no green box above the trees at 36.2 km; Gooseneck approach on the left; Quarterbridge approach; Grandstand on the right;
+  fields near the road not bare (if they are, set `horizon.far_hedges_from_m: 20`)
+- [ ] windows read as recessed (Kirk Michael, Ramsey, Union Mills); new CC0 textures up close have no tiling
+- [ ] Gooseneck crowd shows from the chest up; Windy Corner: one hut, windsock and sentry box before the bend, no crowd outside
+- [ ] Creg-ny-Baa: stand, race box and pub follow in that order (timing against the film still open, about 30-40 m)
+- [ ] never re-run `tools/film_survey.py merge` without re-applying the hand-edited Windy and Creg stations in
+  `data/raceday_survey.csv`
+- [ ] known generator bug: `scenery._moor_cover_v2` crashes on short sections (empty `rng.choice`) at 40.6-41.0 km
+
+## 13 Dec midday (superseded) (v16w installed; 0.17.0 (was v16x) to follow before 20:00)
 
 **v16w is in ModDev** (installed about 10:40 13 Dec, rF2 was not running; backup `out/backup/build_lap_v16w`; changes
 in `build/lap/CHANGES.md`). Worst 180-degree view (Full) 1,218,225 tris / 870 objects; lap 14.81 M tris; textures
@@ -386,7 +404,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 
 ---
 
-Last updated: 13 Dec 2026, 10:45 (Windows: v16w installed, review running; 0.17.0 in progress)
+Last updated: 13 Dec 2026, 15:50 (Windows: 0.18.0 installed for the 20:00 drive; review running)
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## History: for the cloud build (v12)
