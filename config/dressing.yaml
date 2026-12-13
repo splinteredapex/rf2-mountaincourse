@@ -101,6 +101,18 @@ race_day:
     # welded mesh, textures.heras_fence; SEEN 2023 film: the field shows through them), not the opaque fence_mesh sheet.
     # Same triangles; one 512 x 256 map. false = as 0.18.0.
     heras_cutout: true
+    # 0.20.0 (Governor's Bridge part 3): where one film types a padded air fence and the other printed boards on the same
+    # side and cells, draw one printed padded barrier (the boards' print and height, merge_depth_m deep) at the air
+    # fence's set-back, not a plain blue pillow in front of boards it hides (2023 film 1243.3-1246.7 s: blue boards with
+    # white Arai lettering, about 1 m, against the hedge; 2025 film: "blue with white oval Arai logos"). false = as 0.19.
+    merge_air_boards: true
+    merge_depth_m: 0.45
+    # stretches of one side where the film shows a run stopping short of what its 10 m cells cover. Survey stations.
+    clip:
+      - {from_m: 59846, to_m: 59872, side: R, kinds: [boards], enabled: true,
+         why: "Governor's Bridge: the Arai boards on the right of the approach end at the blue pad beside the white pillar (2023 film 1241.8-1242.1 s); they do not wrap round the island's nose (they did in 0.20.0's first pass and hid the pillar). SEEN"}
+      - {from_m: 59914, to_m: 59995, side: L, kinds: [air, boards], enabled: true,
+         why: "Governor's Dip: past the left-hand bend at the bridge the left edge is ivy hedge with no barrier (2023 film 1247.4-1252.0 s; the 2023 race-day row 'none' from 59,912). The 2025 row 'blue with white oval Arai logos' runs on to 59,977, but its frames (1031.6-1034.2 s) show the Arai boards on the bend's outside (right) and the left dark wall and ivy. SEEN"}
     # what the survey rows miss. kind: blocks | air | sheet | boards | panels; mat for air and sheet
     # set-back of a typed race-day barrier row (data/raceday_survey.csv) where a frame shows it off the road; the row
     # stays as surveyed, this wins where it covers over half the row

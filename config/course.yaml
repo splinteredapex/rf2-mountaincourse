@@ -138,8 +138,11 @@ road:
     # the Arai boards end at a stone block short of it. Not on the map (its bollard at 238,989 / 477,931 is the dip's
     # traffic bollard, on the centre line). ESTIMATED: the point (5.4 m right of the 0.19.2 centre line at map 59,860,
     # the island's kerb 0.3 m off the built edge), the island drawn round, not wedge-shaped, every size.
+    # Part 3 (13 Dec): full-resolution frames 1241.8-1242.3 s show the pillar's face about 0.6-0.8 m behind the kerb
+    # on a paved nose (no grass): point moved 0.5 m towards the road (4.65 m right of the 0.19.2 centre line), island
+    # 1.5 m radius, all paved. Was point [238998.35, 477933.6], radius 2.0.
     # enabled: false (here and on the landmark) = as 0.19.2.
-    - {name: Governor's Bridge pillar island, point: [238998.35, 477933.6], side: R, radius_m: 2.0, apron_m: 2.0,
+    - {name: Governor's Bridge pillar island, point: [238998.44, 477933.11], side: R, radius_m: 1.5, apron_m: 1.5,
        kerb_h_m: 0.12, dome_m: 0.12, clear_m: 0.3, ramp_m: 10, min_width_m: 4.0, enabled: true,
        clear_kinds: [RaceDay, Crowds], clear_margin_m: 1.0}   # no boards or people on it (the boards stop at a stone block)
   # Road widened on one side, the other edge kept (pipeline/build_track.py road_widen). MAP stations. enabled: false = as
@@ -410,7 +413,12 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # Tree tunnels the films show closed over the road, planted closer and taller than the lap-wide canopy rule
   # (pipeline/scenery.py _survey_trees; only where the survey has canopy_over_road rows). Survey stations.
   survey_tree_tunnels:
-    - {from_m: 59895, to_m: 60070, every_m: [3.5, 6.0], height_m: [15.0, 21.0], species: [beech, sycamore, ash], enabled: true,
+    # part 3 (13 Dec): with the 2023 film re-anchored (data/film_anchors.csv 1242.4, 1247.1, 1252.7 s) the tunnel runs from
+    # the hairpin's exit to the Glencrutchery Road junction (map 60,005), not on along Glencrutchery Road (open in the
+    # film from 1252.6 s); mouths: true plants its trees on the corners of the junction mouths at its end too, where the
+    # renders showed a window of sky and the white building beyond (2023 film 1249.4-1251.6 s: crowns to the junction).
+    # Was 59,895-60,070 without mouths.
+    - {from_m: 59880, to_m: 60008, mouths: true, every_m: [3.5, 6.0], height_m: [15.0, 21.0], species: [beech, sycamore, ash], enabled: true,
        why: "Governor's Dip (0.20.0): SEEN 2023 onboard 1243.0-1251.6 s and 2025 1030.8-1037.8 s, a tunnel of mature trees,
              sky only in patches, light at the far end (canopy_over_road rows, high). 0.19.2 drew the trees 5-9 m apart and
              12-17 m tall: the renders show sky over the road. ESTIMATED: spacing, heights, species"}

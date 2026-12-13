@@ -221,6 +221,8 @@ class Landmarks:
     def standalone(self, lay, surface, P):
         for it in self.items:
             kind = it.get("type", "building")
+            if it.get("enabled", True) is False:       # a switched-off piece (0.20.0)
+                continue
             try:
                 if kind == "parapets":
                     self._parapets(it, lay, surface, P)
@@ -290,6 +292,20 @@ class Landmarks:
         crown. height_m and species from the entry (ESTIMATED unless its notes say otherwise)."""
         from scenery import load
         sc = self.sc
+        if it.get("points"):
+            # a group of trees at given map points (`points: [[e, n], ...]`, EPSG:27700; 0.20.0, the Governor's Dip exit)
+            pts = [(float(e), float(n)) for e, n in it["points"]]
+            reach = float(it.get("reach_m", 150.0))
+            if min(float(np.min((sc.pe - x) ** 2 + (sc.pn - y) ** 2)) for x, y in pts) > reach ** 2:
+                raise _NotFound
+            hs = it.get("height_m", 14.0)
+            sp = it.get("species", "oak")
+            for k_, (x, y) in enumerate(pts):
+                z = float(surface(np.array([x]), np.array([y]))[0])
+                h_ = float(hs[k_ % len(hs)] if isinstance(hs, list) else hs)
+                sc._tree(lay, x, y, z, P, h=h_, species=sp[k_ % len(sp)] if isinstance(sp, list) else sp, full=True)
+            self.rows.append(self._row(it, Point(*pts[0]), "tree", f"{len(pts)} trees at map points; sizes estimated"))
+            return
         want = str(it.get("map_tree", "")).lower()
         hits = load(sc.root / "data/raw/iom_land.parquet", sc.line.buffer(float(it.get("reach_m", 120.0))),
                     lambda r: r.get("subtype") == "tree" and isinstance(r.get("names"), dict)

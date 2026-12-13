@@ -1185,6 +1185,26 @@ class Dressing:
                 "bales": (0.9, 0.5), "fence": (1.8, 0.06), "tape": (1.0, 0.05)}
         stats = {}
         jm_ = sc.junctions() if hasattr(sc, "junctions") else self.block
+        # merge_air_boards (0.20.0, Governor's Bridge dip): where one film types a padded air fence and the other
+        # printed boards on the same side and 10 m cells, it is one thing: the blue padded barrier with the sponsor's
+        # print (2023 film 1243.3-1246.7 s "blue boards, white lettering (Arai)"; 2025 film "blue with white oval
+        # Arai logos"). It was drawn as both: a plain blue pillow 1.2 m high in front of boards it hid. Now one
+        # printed padded barrier (the boards' print and height, depth merge_depth_m) at the air fence's set-back.
+        # SEEN: kind, side, stations; ESTIMATED: depth. false = as 0.19.
+        merge_ = c.get("merge_air_boards", True) and self.film_on
+        air_cells, board_cells = set(), set()
+        if merge_:
+            for q, a, b, side_, kind, mat, hcl, sbk, notes, src in rows:
+                if q % 1 == 0.5 and kind in ("air", "boards"):
+                    for sd in ("L", "R") if side_ == "B" else (side_,):
+                        (air_cells if kind == "air" else board_cells).update(
+                            (sd, c10) for c10 in range(int(min(a, b) // 10), int(np.ceil(max(max(a, b), min(a, b) + 1) / 10))))
+        merged = air_cells & board_cells
+        air_back = {}
+        # clip (0.20.0): stretches of one side where the film shows a surveyed run stopping short of what its 10 m
+        # cells cover (Governor's Bridge: the boards end at the pad beside the pillar, they do not wrap the island)
+        clips = [(float(k_["from_m"]), float(k_["to_m"]), k_["side"], set(k_.get("kinds") or []))
+                 for k_ in c.get("clip") or [] if k_.get("enabled", True)]
         for q, a, b, side_, kind, mat, hcl, sbk, notes, src in rows:
             a, b = min(a, b), max(a, b)
             for sd in ("L", "R") if side_ == "B" else (side_,):
@@ -1203,7 +1223,17 @@ class Dressing:
                     taken.update((sd, c10, l_) for c10 in cells for l_ in ("safety", "crowd"))   # a row with no model still claims its cells
                 if kind is None or not cells:
                     continue
+                if merged and typed and kind == "air":
+                    for c10 in cells:
+                        if (sd, c10) in merged:
+                            air_back[(sd, c10)] = sbk
+                    cells = [c10 for c10 in cells if (sd, c10) not in merged]
+                    if not cells:
+                        continue
                 on = (st0 >= a) & (st0 <= b) & np.isin(cell, cells)
+                for f0, f1, fs, fk in clips:
+                    if fs in (sd, "B") and (not fk or kind in fk):
+                        on &= ~((st0 >= f0) & (st0 <= f1))
                 pitwall = np.zeros(len(st0), bool)
                 if col == getattr(sc, "pit_side", 0):
                     # the pit strip's own side only (the far side has its boards); beside the pit wall the boards stand
@@ -1222,21 +1252,30 @@ class Dressing:
                 h, depth = dims[kind]
                 if kind == "boards":
                     h = {"low": 0.8, "mid": 1.0, "high": 1.4}.get(hcl, 1.0)
+                pad_ = None
+                if merged and typed and kind == "boards":
+                    pad_ = np.array([(sd, int(c10)) in merged for c10 in cell])
                 if kind == "fence":
                     h = {"low": 1.45, "mid": 1.6, "high": 1.9}.get(hcl, 1.8)        # a sheeted mesh fence is never under 1.4 m
-                for run in _runs(on):
+                runs_ = [(r_, False) for r_ in _runs(on)] if pad_ is None else \
+                    [(r_, False) for r_ in _runs(on & ~pad_)] + [(r_, True) for r_ in _runs(on & pad_)]
+                for run, padded in runs_:
                     if len(run) * self.step < 3.0:
                         continue
                     k = run[::every]
                     back = back_m.get(sbk, 0.9)
+                    depth_r = depth
+                    if padded:                                  # one printed padded barrier at the air fence's set-back
+                        back = back_m.get(air_back.get((sd, int(cell[run[len(run) // 2]])), "0"), 0.25)
+                        depth_r = float(c.get("merge_depth_m", 0.45))
                     if sc.pav[k, col].mean() > 0.5 and back > 0.6:
                         back = max(back, sc.c["pavement_width_m"] + 0.1)        # behind the pavement, or at its kerb
                     # in front of the permanent edge at each point, not of the nearest edge along the whole run (review-v16s
                     # 1.4: the stone wall at the end of the Glen Helen run pulled 50 m of barrier off its verge to the line)
                     near = np.array([(self.edges_at(int(j), col, hard=True)[:1] or [(1e9,)])[0][0] for j in k], float)
-                    o_ = np.maximum(np.minimum(back + depth / 2, near - 0.08 - depth / 2), 0.15 + depth / 2)
+                    o_ = np.maximum(np.minimum(back + depth_r / 2, near - 0.08 - depth_r / 2), 0.15 + depth_r / 2)
                     if pitwall[k].all() and near.min() < 3.0:
-                        o_ = near - 0.08 - depth / 2                                # on the pit wall, not out on the verge
+                        o_ = near - 0.08 - depth_r / 2                              # on the pit wall, not out on the verge
                     o = sc.half[k] + o_
                     dd = np.c_[sc.pe[k] + sg * sc.le[k] * o, sc.pn[k] + sg * sc.ln[k] * o]
                     ok = np.flatnonzero(np.array([self.clear_of_buildings(x, y, 0.3) or bool(self.block[j, col]) for (x, y), j in zip(dd, k)]))
@@ -1253,10 +1292,11 @@ class Dressing:
                             n_ = max(2, int(round(12.0 / (self.step * every))) + 1)
                             for p0 in range(0, len(d2) - 1, n_ - 1):
                                 m_ = adverts.ad_slot(float(st0[k[sub[min(p0, len(sub) - 1)]]]), "banner") or "banner"
-                                sc._wall(self.lay, d2[p0:p0 + n_], h, depth, m_, self.surface, self.P, kind="RaceDay")
+                                sc._wall(self.lay, d2[p0:p0 + n_], h, depth_r, m_, self.surface, self.P, kind="RaceDay")
                         else:
                             sc._wall(self.lay, d2, h, depth, mat, self.surface, self.P, kind="RaceDay")
-                        stats[kind] = stats.get(kind, 0) + int(len(sub) * every * self.step)
+                        kk_ = kind + ("_padded" if padded else "")
+                        stats[kk_] = stats.get(kk_, 0) + int(len(sub) * every * self.step)
                         self.log("race_barrier_" + kind, int(k[sub[len(sub) // 2]]), col, src, notes[:80])
         # single things: wrapped bales at wall ends and poles, tyre stacks (padding on poles: see poles() and lamps())
         for value, a, b, side_, sbk, notes, src in points:

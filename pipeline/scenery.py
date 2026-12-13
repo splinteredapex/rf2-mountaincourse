@@ -5270,6 +5270,13 @@ class Scenery:
                     ("canopy_over_road", (2.2, 3.5), (9.0, 14.0), (3.4, 4.8), self.c.get("survey_tree_over_every_m", [5.0, 9.0])),
                     ("trees_close", (3.0, 5.0), (6.0, 10.0), (2.2, 3.4), self.c.get("survey_tree_every_m", [7.0, 14.0]))):
                 ok = (val == kind_) & ~self.pit_rows & ~jm[:, col]
+                if kind_ == "canopy_over_road":
+                    # a tunnel entry with `mouths: true` plants its trees on the corners of side-road mouths too (they
+                    # still keep 2 m off the side road's own surface: on_side_road below). Governor's Dip exit: the
+                    # crowns close over the dip up to the Glencrutchery Road junction (2023 film 1249.4-1251.6 s)
+                    for t_ in tunnels:
+                        if t_.get("mouths"):
+                            ok |= (val == kind_) & ~self.pit_rows & (self.st >= float(t_["from_m"])) & (self.st <= float(t_["to_m"]))
                 for run in _runs(ok):
                     s0, s1 = float(self.st[run[0]]), float(self.st[run[-1]])
                     rr = rng_for(("survey_trees", side, round(s0)))

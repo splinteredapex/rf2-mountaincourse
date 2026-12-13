@@ -732,3 +732,23 @@ section build 59.3-60.5 km (`out/govbridge/`, not committed).
   Renders: more crown overhead, but still sky down the middle and over the exit, where the films show a near-closed
   tunnel; the junction mouths at the exit keep trees off the left. Still to do, with the boards that wrap the island
   (the film has them stop at a stone block) and the island's wedge shape.
+- **Part 3** (sheet `out/govbridge/junction_part3_film.jpg`, film frames by the corrected alignment):
+  - **Film alignment.** The 2023 film's baseline jumped 24 m in 0.4 s after the hairpin anchor (1240.8 s), so every survey
+    row from the hairpin to Glencrutchery Road stood 25-85 m too far round: the pillar row at 59,889 (it is at 59,860), the
+    left Arai boards in the dip's straight (they are before the bridge bend), the Victoria Road mouth at 60,102 (map
+    60,009). Two checked anchors (1242.4 s = 59,860 pillar abeam; 1247.1 s = 59,918 the bridge bend) and the 1252.7 s
+    candidate promoted (60,009, the dip exit) re-place the 2023 rows between 1240.8 and 1258.9 s only (47 roadside, 36
+    race-day rows; `tools/film_survey.py merge` would also move unrelated rows elsewhere, which are not touched). The
+    paint rows (data/road_paint_survey.csv) of that stretch are NOT re-placed: the dip-exit centre line still starts
+    about 85 m late. Switch: an anchor's `source: candidate` drops it.
+  - **Blue "wall" in the dip** was the 2025 film's air fence (`sf.air_fence`, 1.2 m pillow) drawn in front of the 2023
+    film's printed boards on the same cells. `race_day.survey_barriers.merge_air_boards` draws one printed padded
+    barrier (the boards' print and 1.0 m, 0.45 m deep) at the air fence's set-back; `survey_barriers.clip` drops the
+    left run past the bridge bend (both films show ivy hedge there; the Arai boards are on the bend's outside, right).
+  - **Island:** `clip` ends the right-hand boards at the pad beside the pillar (map 59,846), so they no longer wrap the
+    nose. Pillar measured in full-resolution frames: about 1.5 m across, 1.3 m high (against the 0.9 m kerb blocks and the
+    1.2 m Arai pad), its face 0.8 m behind the kerb; point moved 0.5 m towards the road, island radius 1.5 m.
+  - **Grey box** ahead at 59,970-59,990 was the mapped block "Summerhill View" (2,413 m2, 94-114 m straight down the dip):
+    three trees on the plot in front of it (landmark `Governor's Dip exit, trees across Glencrutchery Road`).
+  - **Tunnel** now 59,880-60,008 (it ran on along Glencrutchery Road, open in the film) with `mouths: true`: its trees
+    stand on the corners of the exit junction's mouths too (they keep 2 m off the side road).

@@ -3029,7 +3029,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 59203,59203,L,marshal,marshals,,3-5,orange and blue on top of bank at Bedstead,low,video_harrison,1009.6,1009.6
 59219,59238,R,people,few@garden,,1,2 sitting at gateway,high,video_2023,1221.8,1222.4
 59222,59241,L,people,few@bank_top,,3-5,1 dark figure on top of bank,low,video_harrison,1010.1,1010.6
-59238,60142,R,people,none@,,,woodland 59640-59820 dark and blurred,med,video_2023,1222.4,1253.9
+59238,60067,R,people,none@,,,woodland 59640-59820 dark and blurred,med,video_2023,1222.4,1253.9
 59241,59359,L,people,none@,,,,high,video_harrison,1010.6,1013.3
 59295,59317,R,people,few@verge,,2,1 standing on verge taking a photo,high,video_harrison,1011.9,1012.4
 59317,59590,R,people,none@,,,,med,video_harrison,1012.4,1018.0
@@ -3040,7 +3040,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 59476,59518,L,people,group@behind_barrier,,2,2 seated at 59560; about 5 at 59580 behind yellow barriers,high,video_2023,1228.7,1229.7
 59505,59505,L,barrier,straw_bales,mid,3-5,black and white wrapped block in road mouth,med,video_2023,1229.4,1229.4
 59505,59505,L,marshal,marshals,,3-5,2 orange in junction mouth,high,video_2023,1229.4,1229.4
-59518,59877,L,barrier,none,,,woodland 59640-59820 dark and blurred,med,video_2023,1229.7,1241.6
+59518,59862,L,barrier,none,,,woodland 59640-59820 dark and blurred,med,video_2023,1229.7,1241.6
 59518,59538,L,people,none@,,,,high,video_2023,1229.7,1230.2
 59538,59561,L,people,few@junction,,3-5,1 in blue,med,video_2023,1230.2,1230.8
 59553,59585,L,barrier,crowd_barrier_yellow,mid,1,"yellow steel barriers on outside of the Nook, people behind, seen under screen",med,video_harrison,1017.2,1017.9
@@ -3056,57 +3056,57 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 59794,59829,L,people,few@bank_top,,3-5,1 standing on top of bank,med,video_harrison,1024.1,1025.9
 59800,59914,R,barrier,none,,,,med,video_harrison,1024.4,1031.3
 59800,59914,R,people,none@,,,white stone wall and grass bank inside Governor's hairpin,med,video_harrison,1024.4,1031.3
-59827,59884,L,people,group@verge,,5+,about 7 sitting on grass slope at Governors Bridge,high,video_2023,1239.1,1242.1
-59827,59898,R,barrier,boards,mid,0,"blue boards, white lettering (Arai), outside of Governors Bridge",high,video_2023,1239.1,1243.0
+59827,59861,L,people,group@verge,,5+,about 7 sitting on grass slope at Governors Bridge,high,video_2023,1239.1,1242.1
+59827,59867,R,barrier,boards,mid,0,"blue boards, white lettering (Arai), outside of Governors Bridge",high,video_2023,1239.1,1243.0
 59829,59864,L,people,few@verge,,2,2-3 seated on grass at hedge foot; more people in distance beyond hairpin,med,video_harrison,1025.9,1028.2
 59842,59842,R,marshal,marshals,,2,2-3 orange behind boards,med,video_2023,1240.3,1240.3
 59848,59868,L,barrier,air_fence,mid,0,red inflatable shape at left before the hairpin,low,video_harrison,1027.1,1028.4
 59864,60062,L,people,unclear@,,,Governor's Bridge and dip: left edge mostly hidden by fairing or dark under trees,low,video_harrison,1028.2,1037.3
 59868,59977,L,barrier,air_fence,mid,0,"blue with white oval Arai logos, continuous along outside kerb of Governor's hairpin and into the dip, on road side of wall and hedge",high,video_harrison,1028.4,1034.1
-59877,59893,L,barrier,straw_bales,low,5+,row of black wrapped bales round traffic island,high,video_2023,1241.6,1242.7
+59862,59864,L,barrier,straw_bales,low,5+,row of black wrapped bales round traffic island,high,video_2023,1241.6,1242.7
 59882,59882,L,marshal,marshals,,1,orange/yellow shape at end of blue air fence,low,video_harrison,1029.3,1029.3
-59884,60077,L,people,none@,,,,high,video_2023,1242.1,1251.9
-59884,59884,R,barrier,padding,high,0,blue sheeted pad at wall end beside white pillar,high,video_2023,1242.1,1242.1
-59893,59903,L,barrier,none,,,,high,video_2023,1242.7,1243.3
-59898,59898,L,marshal,post,,2,about 5 orange with white chairs at Governors Bridge,high,video_2023,1243.0,1243.0
-59898,59909,R,barrier,none,,,,high,video_2023,1243.0,1243.7
-59903,59957,L,barrier,boards,mid,1,"blue boards, white lettering (Arai), against hedge",high,video_2023,1243.3,1246.7
-59909,59920,R,barrier,boards,mid,2,blue boards on top of stone wall,med,video_2023,1243.7,1244.5
+59861,59991,L,people,none@,,,,high,video_2023,1242.1,1251.9
+59861,59861,R,barrier,padding,high,0,blue sheeted pad at wall end beside white pillar,high,video_2023,1242.1,1242.1
+59864,59871,L,barrier,none,,,,high,video_2023,1242.7,1243.3
+59867,59867,L,marshal,post,,2,about 5 orange with white chairs at Governors Bridge,high,video_2023,1243.0,1243.0
+59867,59875,R,barrier,none,,,,high,video_2023,1243.0,1243.7
+59871,59912,L,barrier,boards,mid,1,"blue boards, white lettering (Arai), against hedge",high,video_2023,1243.3,1246.7
+59875,59883,R,barrier,boards,mid,2,blue boards on top of stone wall,med,video_2023,1243.7,1244.5
 59914,60062,R,barrier,unclear,,,dark under trees,low,video_harrison,1031.3,1037.3
 59914,60062,R,people,unclear@,,,dark under trees in the dip,low,video_harrison,1031.3,1037.3
-59920,59961,R,barrier,none,,,,high,video_2023,1244.5,1246.9
-59957,60095,L,barrier,none,,,,high,video_2023,1246.7,1252.5
-59957,59957,R,barrier,padding,mid,0,blue pad at wall end,med,video_2023,1246.7,1246.7
-59961,60011,R,barrier,boards,mid,0,"blue boards, white lettering (Arai), round outside of the dip",high,video_2023,1246.9,1249.2
+59883,59915,R,barrier,none,,,,high,video_2023,1244.5,1246.9
+59912,60004,L,barrier,none,,,,high,video_2023,1246.7,1252.5
+59912,59912,R,barrier,padding,mid,0,blue pad at wall end,med,video_2023,1246.7,1246.7
+59915,59947,R,barrier,boards,mid,0,"blue boards, white lettering (Arai), round outside of the dip",high,video_2023,1246.9,1249.2
 59977,60062,L,barrier,unclear,,,dark under trees,low,video_harrison,1034.1,1037.3
-60011,60255,R,barrier,none,,,,high,video_2023,1249.2,1256.7
+59947,60222,R,barrier,none,,,,high,video_2023,1249.2,1256.7
 60062,60096,L,barrier,crowd_barrier_yellow,mid,1,seen under screen at exit onto Glencrutchery Road,med,video_harrison,1037.3,1038.3
 60062,60351,L,people,none@,,,left partly hidden by fairing,med,video_harrison,1037.3,1043.8
 60062,60131,R,barrier,none,,,,med,video_harrison,1037.3,1039.2
 60062,60653,R,people,none@,,,houses and garden walls; nobody at gates,med,video_harrison,1037.3,1047.8
-60077,60102,L,people,few@pavement,,2,1 standing behind marshal,med,video_2023,1251.9,1252.7
-60089,60089,L,marshal,marshals,,2,1 orange,high,video_2023,1252.3,1252.3
-60095,60111,L,barrier,crowd_barrier_yellow,mid,3-5,faint yellow barriers at junction,low,video_2023,1252.5,1253.0
+59991,60009,L,people,few@pavement,,2,1 standing behind marshal,med,video_2023,1251.9,1252.7
+60000,60000,L,marshal,marshals,,2,1 orange,high,video_2023,1252.3,1252.3
+60004,60023,L,barrier,crowd_barrier_yellow,mid,3-5,faint yellow barriers at junction,low,video_2023,1252.5,1253.0
 60096,60131,L,barrier,air_fence,mid,0,blue shape under screen,low,video_harrison,1038.3,1039.2
-60102,60121,L,people,none@,,,,high,video_2023,1252.7,1253.3
-60111,60157,L,barrier,air_fence,mid,0,blue sheeted barrier at road edge in front of wall,high,video_2023,1253.0,1254.3
-60118,60118,R,barrier,padding,mid,0,blue pad at kerb,med,video_2023,1253.2,1253.2
-60121,60142,L,people,few@behind_barrier,,2,1 standing behind blue barrier,high,video_2023,1253.3,1253.9
+60009,60037,L,people,none@,,,,high,video_2023,1252.7,1253.3
+60023,60088,L,barrier,air_fence,mid,0,blue sheeted barrier at road edge in front of wall,high,video_2023,1253.0,1254.3
+60033,60033,R,barrier,padding,mid,0,blue pad at kerb,med,video_2023,1253.2,1253.2
+60037,60067,L,people,few@behind_barrier,,2,1 standing behind blue barrier,high,video_2023,1253.3,1253.9
 60131,60508,L,barrier,none,,,,med,video_harrison,1039.2,1046.3
 60131,60139,R,barrier,crowd_barrier_yellow,mid,2,"yellow railings beside white building, may be permanent",low,video_harrison,1039.2,1039.4
 60139,60447,R,barrier,none,,,,med,video_harrison,1039.4,1045.5
-60142,60315,L,people,none@,,,,high,video_2023,1253.9,1258.0
-60142,60184,R,people,few@garden,,3-5,1 at gate 60140; 1 at house front 60160,high,video_2023,1253.9,1255.0
-60153,60153,R,barrier,padding,high,0,blue wrap on lamp pole; may be paint,low,video_2023,1254.2,1254.2
-60157,60212,L,barrier,none,,,,high,video_2023,1254.3,1255.7
-60184,60565,R,people,none@,,,,high,video_2023,1255.0,1264.7
-60212,60229,L,barrier,sheeted_fence,high,1,white hoarding; may be permanent site hoarding,low,video_2023,1255.7,1256.1
-60229,60503,L,barrier,none,,,,high,video_2023,1256.1,1264.0
-60255,60273,R,barrier,crowd_barrier_yellow,mid,5+,"yellow barriers at side road, far",low,video_2023,1256.7,1257.1
-60273,60348,R,barrier,none,,,,high,video_2023,1257.1,1258.7
-60315,60324,L,people,few@pavement,,1,1 partly in frame,low,video_2023,1258.0,1258.2
-60324,60374,L,people,none@,,,,high,video_2023,1258.2,1259.5
-60348,60361,R,barrier,crowd_barrier_yellow,mid,3-5,"yellow barriers across side road, cone",high,video_2023,1258.7,1259.0
+60067,60301,L,people,none@,,,,high,video_2023,1253.9,1258.0
+60067,60126,R,people,few@garden,,3-5,1 at gate 60140; 1 at house front 60160,high,video_2023,1253.9,1255.0
+60083,60083,R,barrier,padding,high,0,blue wrap on lamp pole; may be paint,low,video_2023,1254.2,1254.2
+60088,60164,L,barrier,none,,,,high,video_2023,1254.3,1255.7
+60126,60565,R,people,none@,,,,high,video_2023,1255.0,1264.7
+60164,60187,L,barrier,sheeted_fence,high,1,white hoarding; may be permanent site hoarding,low,video_2023,1255.7,1256.1
+60187,60503,L,barrier,none,,,,high,video_2023,1256.1,1264.0
+60222,60246,R,barrier,crowd_barrier_yellow,mid,5+,"yellow barriers at side road, far",low,video_2023,1256.7,1257.1
+60246,60345,R,barrier,none,,,,high,video_2023,1257.1,1258.7
+60301,60314,L,people,few@pavement,,1,1 partly in frame,low,video_2023,1258.0,1258.2
+60314,60374,L,people,none@,,,,high,video_2023,1258.2,1259.5
+60345,60361,R,barrier,crowd_barrier_yellow,mid,3-5,"yellow barriers across side road, cone",high,video_2023,1258.7,1259.0
 60351,60378,L,people,few@pavement,,1,1-3 standing,med,video_harrison,1043.8,1044.3
 60361,60427,R,barrier,none,,,,high,video_2023,1259.0,1261.5
 60374,60384,L,people,few@behind_barrier,,2,3 at wooden fence,high,video_2023,1259.5,1259.9
