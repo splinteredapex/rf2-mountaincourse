@@ -826,6 +826,12 @@ def build(section="lap", use_photo=False, only=None, preview=False):
         if g is None:
             rng = np.random.default_rng(sum(map(ord, dname)) * 7919)
             g = texgen.DETAIL[d["gen"]]((n, n), (tile, tile), rng, **d.get("args", {}))
+        if d.get("luma_only"):
+            # Mountain look v2 (13 Dec; evaluation-20261213 item 2): the grain carries brightness only. A photo grain
+            # normalised per channel kept its per-texel chroma (moor: mean |R-G| 16, |B-G| 27 of 255, lilac blades over
+            # green), which tinted the near ground; the colour belongs to the macro and the vertex colour.
+            L = g["rgb"] @ np.array([0.2126, 0.7152, 0.0722])
+            g["rgb"] = np.repeat((L / max(L.mean(), 1e-9))[..., None], 3, -1)
         if d.get("even_m"):
             # Against a visible repeat (Chris 11 Dec: "the tarmac grain repeats very quickly"): take out everything
             # in the tile coarser than even_m (blotches a tile wide are what the eye picks up every 2 m), keeping
@@ -850,6 +856,7 @@ def build(section="lap", use_photo=False, only=None, preview=False):
     def vcol_on(name, spec, m):
         return scenery_vertex_colour_on(name, spec, m, PS)
     entries = {}
+    macro_done = {}   # maps_of on ground (Mountain look v2): one macro shared by several materials, made once
     t0 = time.time()
     for name in names:
         spec = cfg["materials"].get(name)
@@ -957,31 +964,44 @@ def build(section="lap", use_photo=False, only=None, preview=False):
             tname = spec.get("maps_of") or name
             mspec = cfg["materials"][tname] if tname != name else spec
             if tname != name:
-                for k_ in ("detail", "colour", "spec", "reflect", "uv"):
+                for k_ in ("detail", "colour", "tint", "tint_mul", "lum", "spec", "reflect", "uv"):
                     assert mspec.get(k_) == spec.get(k_), f"{name}: {k_} differs from maps_of {tname}"
                 assert mspec["macro"]["tile_m"] == m["tile_m"], f"{name}: macro tile differs from maps_of {tname}"
             rng = np.random.default_rng(sum(map(ord, tname)) * 104729)
             overlay = None
-            if m["gen"] == "road":
+            if m["gen"] != "road" and tname in macro_done:
+                macro, rough_m = macro_done[tname]
+            elif m["gen"] == "road":
                 shape = tuple(S["road_base_size"])[::-1]
                 macro, rough_m = texgen.macro_road(shape, (7.0, mt), rng, kind=mspec["macro"].get("kind", "main"))
                 if tname != name:
                     overlay = texgen.macro_road(shape, (7.0, mt), np.random.default_rng(sum(map(ord, name)) * 104729),
                                                 kind=m.get("kind", "main"))
             else:
-                bs = int(S["base_size"])
-                kw = {k: v for k, v in m.items() if k not in ("gen", "tile_m")}
+                bs = int(m.get("size", S["base_size"]))   # size: this macro's own resolution (the moor mosaic: 4096)
+                kw = {k: v for k, v in m.items() if k not in ("gen", "tile_m", "size")}
+                t_ = time.time()
                 macro = texgen.MACRO[m["gen"]]((bs, bs), (mt, mt), rng, **kw)
+                if time.time() - t_ > 5:
+                    print(f"  macro {m['gen']} {bs} px for {tname}: {time.time() - t_:.0f} s", flush=True)
                 rough_m = np.full((bs, bs), float(np.mean(rough_d)))
+                macro_done[tname] = (macro, rough_m)
             # the game shows base x grain x two_stage_gain: divide it out, so the surface shows `colour`
             # (v16q showed twice it: lime banks, white houses; plan-review-look-pass). Paint keeps its look.
             comp = 1.0 if name.startswith(keep_x2) else x2
-            base = macro / macro.reshape(-1, 3).mean(0) * (target / (dmean * comp))
-            put(f"b_{tname}.dds", np.clip(base, 0, 1), reflect=refl)
-            ss = int(S["spec_size"])
-            sm = np.asarray(Image.fromarray((np.clip(1.15 - rough_m, 0, 1) * 255).astype(np.uint8)).resize(
-                (ss, ss if not road else ss * 4)), float) / 255
-            put(f"s_{tname}.dds", np.repeat(sm[..., None], 3, -1), reflect=refl)
+            if not road and tname != name and not only:   # a material that now shares maps: its own old ones go, so the
+                for f_ in (tex / f"b_{name}.dds", tex / f"s_{name}.dds"):   # export does not copy them (dead MB)
+                    f_.unlink(missing_ok=True)
+            shared_done = not road and macro_done.get(("written", tname))
+            if not shared_done:
+                base = macro / macro.reshape(-1, 3).mean(0) * (target / (dmean * comp))
+                put(f"b_{tname}.dds", np.clip(base, 0, 1), reflect=refl)
+                ss = int(S["spec_size"])
+                sm = np.asarray(Image.fromarray((np.clip(1.15 - rough_m, 0, 1) * 255).astype(np.uint8)).resize(
+                    (ss, ss if not road else ss * 4)), float) / 255
+                put(f"s_{tname}.dds", np.repeat(sm[..., None], 3, -1), reflect=refl)
+                if not road:
+                    macro_done[("written", tname)] = True
             e["slots"] = {"sBase": f"b_{tname}.dds", "sBase1": f"d_{dname}.dds",
                           "sSpec": f"s_{tname}.dds", "sBump": f"n_{dname}.dds"}
             if road and name in pbr_road:

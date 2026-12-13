@@ -256,7 +256,9 @@ details:                      # shared fine textures: generator (pipeline/texgen
               photo: [ambientcg:Grass001, ambientcg:Grass005], keywords: [grass, meadow]}
   verge:     {gen: grass, tile_m: 2, size: 2048, photo_from: pasture,   # its own photo (rocky_trail) is beige gravel normal: 1.0, args: {density: 1.0, length: [0.04, 0.12], dead: 0.25, weeds: 0.15, soil_show: 0.35},
               photo: [polyhaven:rocky_trail, ambientcg:Ground037], keywords: [grass, ground, dirt]}
-  moor:      {gen: moorland, tile_m: 4, size: 1024, normal: 1.0,   # rough tussocky grass (v16r); the mud-and-leaves photo read as beige gravel (Run 12)
+  # luma_only (Mountain look v2, 13 Dec): the grain carries brightness only; the photo's lilac-and-green chroma (mean
+  # |R-G| 16, |B-G| 27 of 255, evaluation-20261213 3.2) tinted the near moor. Colour: the macro mosaic and vertex colour.
+  moor:      {gen: moorland, tile_m: 4, size: 1024, normal: 1.0, luma_only: true,   # rough tussocky grass (v16r); the mud-and-leaves photo read as beige gravel (Run 12)
               photo: [polyhaven:sparse_grass, polyhaven:grass_ground]}
   forest:    {gen: leaf_litter, tile_m: 2, size: 1024, normal: 1.0,
               photo: [polyhaven:mud_forest, polyhaven:forest_ground_04], keywords: [forest, leaves]}   # dark woodland floor (leaves_forest_ground was orange autumn litter)
@@ -357,23 +359,36 @@ materials:
   grass_terrain:   {shader: two_stage, detail: pasture, macro: {gen: ground, tile_m: 256, var: 0.16, hue: 0.08, patches: [1.1, 1.08, 0.85]}, tint: grass, tint_mul: [1.0, 1.0, 0.8], lum: 88, spec: [0.04, 8], vcol: 0.22}
   field:           {shader: two_stage, detail: pasture, macro: {gen: ground, tile_m: 256, var: 0.14, hue: 0.06}, tint: field, tint_mul: [1.0, 1.0, 0.8], lum: 88, spec: [0.04, 8], vcol: 0.22}
   lawn:            {shader: two_stage, detail: lawn,    macro: {gen: ground, tile_m: 32, var: 0.08, hue: 0.04}, tint: grass, tint_mul: [1.0, 1.0, 0.8], lum: 92, spec: [0.05, 8], vcol: 0.22}
-  scrub:           &moor {shader: two_stage, detail: moor,    macro: {gen: ground, tile_m: 256, var: 0.18, hue: 0.1, patches: [0.75, 0.7, 0.75]}, tint: moorland_grass, tint_mul: [1.09, 1.0, 0.70], lum: 92, spec: [0.03, 6], vcol: 0.16,
+  # Mountain look v2 (13 Dec, Chris: "over the mountain, the landscape ... looks underwhelming"; evaluation-20261213 item 2).
+  # Was: macro `gen: ground` 1024 px over 256 m (25 cm a texel, noise blotches), tint moorland_grass x [1.09, 1.0, 0.70] at
+  # lum 92 = sRGB 102, 94, 49 (saturation 0.52, mustard), four copies of the same map, and a photo grain that carried
+  # lilac-and-green chroma. Now: one shared 4096 px moor mosaic (texgen.macro_moor_mosaic: tussocks, rush, heather,
+  # bilberry, sheep paths, peat, 0.3-10 m; 6 cm a texel), a luminance-only grain (details.moor luma_only), and the colour
+  # set so that colour x the mean moor_patches multiplier (0.887, 0.894, 0.812) is sRGB ~118, 112, 76 (saturation 0.35;
+  # the evaluation's 120, 114, 82 a shade more saturated: the offline renders take a fifth off, AgX).
+  # MEASURED (this session): the 2023 onboard's vegetation pixels at 42.5-53.5 km, every 500 m, average sRGB 122, 117, 84,
+  # saturation 0.31 (camera exposure in sun: hue and saturation are the target, the level is ESTIMATED from Loch
+  # Drummond's grass Y ~0.16). heather_rgb toward a dark olive (was [0.72, 0.66, 0.58], brown-red); grass_rgb no longer
+  # takes blue out (was [1.0, 0.97, 0.86]): the colour carries the hue. Back: the commented v16w lines below.
+  # scrub: &moor {shader: two_stage, detail: moor, macro: {gen: ground, tile_m: 256, var: 0.18, hue: 0.1, patches: [0.75, 0.7, 0.75]}, tint: moorland_grass, tint_mul: [1.09, 1.0, 0.70], lum: 92, spec: [0.03, 6], vcol: 0.16,
+  #                moor_patches: {heather: 0.30, flush: 0.13, soft: 0.35, grass_rgb: [1.0, 0.97, 0.86], heather_rgb: [0.72, 0.66, 0.58], flush_rgb: [0.80, 0.98, 0.74]}}
+  scrub:           &moor {shader: two_stage, detail: moor,    macro: {gen: moor_mosaic, tile_m: 256, size: 4096}, colour: [133, 125, 94], grade: false, spec: [0.03, 6], vcol: 0.16,
                     # 12 Dec, look pass: the open moor's colours as vertex colour over this one material (pipeline/vcol.py):
                     # shares of the ground in heather and in green flush, how soft a patch's edge is, and what each
-                    # multiplies the texture by. The texture itself is the pale moor grass (tint_mul a little redder,
-                    # lum 86 -> 92). SEEN: the three colours and that they lie in drifts (2023 onboard 43.0-54.6 km,
+                    # multiplies the texture by. SEEN: the three colours and that they lie in drifts (2023 onboard 43.0-54.6 km,
                     # frames s_43000, s_46000, s_50000, s_53400). ESTIMATED: the shares and where each drift lies.
                     moor_patches: {heather: 0.30, flush: 0.13, soft: 0.35,
-                                   grass_rgb: [1.0, 0.97, 0.86], heather_rgb: [0.72, 0.66, 0.58], flush_rgb: [0.80, 0.98, 0.74]}}
-  # The same moor ground under other names, so each keeps the way it drives (config/surfaces.yaml):
+                                   grass_rgb: [1.0, 0.99, 0.94], heather_rgb: [0.70, 0.68, 0.60], flush_rgb: [0.80, 0.98, 0.74]}}
+  # The same moor ground under other names, so each keeps the way it drives (config/surfaces.yaml), sharing scrub's maps
+  # (maps_of: one 4096 mosaic, not four copies):
   #   moor_grass  open moor the land cover calls "grass" (was drawn as `field`): drives as grass, as before
   #   moor_verge  the 5 m beside the Mountain road: the same turf, greener and with no heather (films: a grass verge
   #               to the tarmac, s_44600, s_48200, s_50700); drives as grass, as before
   #   moor_bank   the Mountain's cut slopes (scenery._cut_slope): solid, as `bank`
-  moor_grass:      *moor
-  moor_bank:       *moor
-  moor_verge:      {<<: *moor, moor_patches: {heather: 0.0, flush: 0.45, soft: 0.5,
-                                              grass_rgb: [0.94, 0.99, 0.80], heather_rgb: [0.62, 0.56, 0.52], flush_rgb: [0.82, 0.97, 0.70]}}
+  moor_grass:      {<<: *moor, maps_of: scrub}
+  moor_bank:       {<<: *moor, maps_of: scrub}
+  moor_verge:      {<<: *moor, maps_of: scrub, moor_patches: {heather: 0.0, flush: 0.45, soft: 0.5,
+                                              grass_rgb: [0.94, 0.99, 0.84], heather_rgb: [0.62, 0.56, 0.52], flush_rgb: [0.82, 0.97, 0.72]}}
   woodland:        {shader: two_stage, detail: forest,  macro: {gen: ground, tile_m: 256, var: 0.15, hue: 0.08}, colour: [70, 76, 50], spec: [0.05, 8], vcol: 0.22}
   sand:            {shader: two_stage, detail: sand,    macro: {gen: ground, tile_m: 32, var: 0.08, hue: 0.02}, colour: [176, 162, 128], spec: [0.05, 8]}
   rock:            {shader: two_stage, detail: rockface, macro: {gen: wall, tile_m: 32}, colour: [108, 104, 97], spec: [0.08, 10], vcol: 0.15}
