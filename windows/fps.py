@@ -9,13 +9,17 @@ one row per frame the game presents, written to <capture>/presentmon.csv. After 
 gets the lap distance from out/rf2_state_<time>.csv (windows/rf2_state.py: wall-clock time, session
 time `et`, phase, in-car flag `realtime`, lapdist), and this writes
 
-    <capture>/fps_by_km.csv     per 500 m of lap distance: frames, seconds, average fps, 1 % low, worst frame
+    <capture>/fps_by_km.csv     per 500 m of built station: frames, seconds, average fps, 1 % low, worst frame
     <capture>/fps_summary.txt   the same text the test bed prints
 
 Only frames with the player in the car count (`realtime` true and a lap distance): menus, the garage
 and the monitor screen are left out. Frame time is PresentMon's MsBetweenPresents (the time between two
 frames the game hands to Windows). Average fps = frames / seconds; the 1 % low is 1000 / the 99th
 percentile frame time (the 0.1 % low likewise with the 99.9th).
+
+Places are built stations (build/lap/centreline.csv), not the game's lap distance: that starts at the
+timing line 150 m before station 0 and runs along the AI waypoints (windows/stations.py). Files written
+before 13 Dec 2026 binned raw lap distance (no `basis` column); fps_at reads both.
 
 Pass mark (docs/performance.md, review-v16w): 60+ fps on the Sim Centre rigs (RTX 3080) reads as about
 100-110 fps on the test PC at the worst places, judged on the 1 % lows.
@@ -32,6 +36,11 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import numpy as np
+
+try:
+    from stations import Stations       # windows/stations.py: lap distance -> built station
+except ImportError:                     # run from elsewhere (testbed imports this with windows/ on the path)
+    Stations = None
 
 ROOT = Path(__file__).resolve().parents[1]
 PRESENTMON = ROOT / "work" / "tools" / "presentmon" / "PresentMon-2.6.1-x64.exe"
@@ -261,17 +270,23 @@ def analyse(pm_csv: Path, state_csv: Path, out_dir: Path) -> str:
                  f"{(fms[~ok].sum() / 1000):.0f} s in menus, garage or unlogged left out")
     if ok.sum() == 0:
         return "\n".join(lines)
-    d, ms = np.maximum(d[ok], 0.0), fms[ok]          # a few metres before the line count in the first bin
+    d, ms = d[ok], fms[ok]
+    try:
+        d = Stations(ROOT).station(d)                    # lap distance from the timing line -> built station
+        basis = "built station"
+    except Exception as e:                           # noqa: BLE001: no build/lap here; bin raw lap distance
+        d, basis = np.maximum(d, 0.0), "lapdist"
+        lines.append(f"no built stations ({e}): places are lap distance from the timing line, ~150 m off")
     nb = int(np.ceil(max(d.max(), 1) / BIN_M))
     rows = []
     for k in range(nb):
         sel = (d >= k * BIN_M) & (d < (k + 1) * BIN_M)
         if sel.any():
-            rows.append(dict(from_m=int(k * BIN_M), to_m=int((k + 1) * BIN_M), **stats(ms[sel])))
+            rows.append(dict(from_m=int(k * BIN_M), to_m=int((k + 1) * BIN_M), basis=basis, **stats(ms[sel])))
     out_dir.mkdir(parents=True, exist_ok=True)
     with open(out_dir / "fps_by_km.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["from_m", "to_m", "frames", "seconds", "avg_fps", "low1_fps",
-                                          "low01_fps", "worst_ms"])
+                                          "low01_fps", "worst_ms", "basis"])
         w.writeheader()
         w.writerows(rows)
     whole = stats(ms)
@@ -320,7 +335,13 @@ def fps_at(capture: Path, built_m: float):
     p = capture / "fps_by_km.csv"
     if not p.exists():
         return None
-    for r in csv.DictReader(p.open()):
+    rows = list(csv.DictReader(p.open()))
+    if rows and rows[0].get("basis") != "built station":          # an older file, binned by raw lap distance
+        try:
+            built_m = float(Stations(ROOT).lapdist(built_m))
+        except Exception:                                          # noqa: BLE001
+            pass
+    for r in rows:
         if float(r["from_m"]) <= built_m < float(r["to_m"]):
             return float(r["avg_fps"]), float(r["low1_fps"])
     return None
