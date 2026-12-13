@@ -786,3 +786,29 @@ section build 59.3-60.5 km (`out/govbridge/`, not committed).
     three trees on the plot in front of it (landmark `Governor's Dip exit, trees across Glencrutchery Road`).
   - **Tunnel** now 59,880-60,008 (it ran on along Glencrutchery Road, open in the film) with `mouths: true`: its trees
     stand on the corners of the exit junction's mouths too (they keep 2 m off the side road).
+
+## The worst places of the 0.19.2 capture review (13 Dec)
+
+`docs/capture-review-0.19.2.md` worst captures 1-12, 18-19 (work packages 2-4, 6), checked in section builds and offline
+renders before and after (`out/worst_places/`, not committed; renders at `--height 0.9`, frames by true station). Each fix
+has its own switch; SEEN and ESTIMATED are in each entry's `why`, `measured` or `notes`.
+
+| Place | Fault (SEEN in the films) | Fix | Switch |
+| --- | --- | --- | --- |
+| Creg-ny-Baa to Brandish, 55.44-57.34 km | woodland and a canopy over the road where both films show open fields behind low banks | no canopy-raster tree within 150 m, except the hawthorn windows the films show (55,770-55,990; 56,330-56,460 L); the survey's tree rows still plant the hedgerow trees | `scenery.open_runs` (`enabled` per run) |
+| lap-wide, worst at Creg to Brandish and 13-17 km | giant grass-blade cards | long-grass clumps (`grass` look: hedge foot, bank face and top, cut slopes) at most 0.4 m, width scaled with them | `scenery.grass_card_max_m` (null = as 0.19.2) |
+| Bedstead to the Nook, 59.25-59.48 km R | hedge shell; the long red-brick building missing | the right edge a clipped hedge at mid height behind a 2 m verge; the 684 m2 map building styled brick, two storeys, dark mono roof | `scenery.survey_edge_fixes`; `data/building_fronts.csv` b190d153 |
+| Quarterbridge cafe, 1.89-1.94 km L | the cafe behind a 2 m bank, a bush and trees; the film shows it across an open forecourt | the bank row replaced by `pavement_only`; a paved forecourt kept clear of trees and dressing | `survey_edge_fixes`; landmark `Quarterbridge, cafe forecourt kept open` |
+| Ginger Hall, 32.49 km R | the hotel hidden from the approach; air fence bright pixel-noise blue | the stone wing one storey with a flat roof; `air_fence_blue` deeper, a quarter of the grain relief, less specular | landmark style `storeys`; `config/materials.yaml` (old values in the comment) |
+| Kate's Cottage, 54.61 km | grey render where the films show brilliant white | its own look `render_brilliant` in its own material `bld_render_bright` (252 against 236), so the lap-wide white-render work does not move it | landmark style `wall` (render_white = as 0.19.2) |
+
+Measured in the renders: Creg to Brandish canopy trees 2,889 -> 701 in the 54.2-57.3 km section build, hedgerow emergents
+41 -> 10 and the edge notes' trees 79 -> 21 (the open runs also stop those two); the fields and the sea now show as in the
+films. Kate's Cottage reads only about 3 % brighter offline (shaded wall 107, 126, 125 -> 110, 131, 132): the faces the
+rider sees are in shade under the renderer's sun (200 degrees), while the films catch them sunlit, so the rest of the grey
+is lighting; check it in the game. The cafe stands about 30 m earlier than the 2023 film puts it (map footprint against
+the film's alignment), so the race-day air fence (rows from 1,921 m) starts past it, where the film runs it along its front.
+
+Not done here: the cafe's stepped tiers, stair and signage (its name was not readable in the frames; the Motul flags and
+fence print are partner art and stay private); the Ginger Hall fence print (partner art); the Hillberry picket
+silhouettes (57.9 km, far hedges) and the Signpost and Nook hedge shells (58.9-59.8 km), which are WP1's re-class.
