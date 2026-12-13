@@ -1337,13 +1337,8 @@ def _flag(lay, c, q, z0, h, t, look, P, kind=KIND, k=0):
     up = np.array([0.0, 0.0, 1.0])
     nrm = np.cross(r3, up)
     b0 = np.array([q[0], q[1], z0 + h - 0.05 - hh])
-    bend = [0.0, 0.07 * w, -0.05 * w, 0.06 * w]
-    for j in range(3):
-        a_, b_ = j / 3, (j + 1) / 3
-        pa, pb = b0 + r3 * w * a_ + nrm * bend[j], b0 + r3 * w * b_ + nrm * bend[j + 1]
-        pts = [P(*pa), P(*pb), P(*(pb + up * hh)), P(*(pa + up * hh))]
-        ua, ub = u0 + (u1 - u0) * a_, u0 + (u1 - u0) * b_
-        uv = [(ua, v0), (ub, v0), (ub, v1), (ua, v1)]
+    for pts_, uv in flags_mod.cloth_quads(b0, r3, up, nrm, (u0, v0, u1, v1), fc):
+        pts = [P(*p_) for p_ in pts_]
         m.face(pts, nrm, uv)
         m.face(pts, -nrm, uv)
 

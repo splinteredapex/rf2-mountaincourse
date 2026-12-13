@@ -197,7 +197,9 @@ def blend(mat, node):
 def animate(node, anim, name):
     """Texture animation on an image node (Studio-397 add-on): type Texture, sub-type Cycle, the frame count
     and frequency from materials.json `anim` (pipeline/flags.py). The frames are <base>00.dds .. <base>NN.dds
-    beside the first; the game is expected to load them by number (rFactor convention; NOT yet seen in rF2)."""
+    beside the first. The add-on writes its "Animation" enum (Texture = 2) into the field the game reads as the number
+    of frame images: windows/gmt_anim_fix.py (run by build_mod.py after this export) puts the real count there, as every
+    stock animated texture has it (Joesville's flags: 61 frames, Cycle, 60.0). Up to 0.19.2 the flags told the game 2."""
     try:
         node.Animation = "2"
         node.Animation_Sub_Type = "1"

@@ -104,6 +104,14 @@ def main():
         run([BLENDER, "--background", "--factory-startup", "--python-exit-code", "1",
              "--python", os.path.join(ROOT, "windows", "export_gmt.py"), "--", a.build, assets] + extra)
 
+    # animated textures (the flags): the GMT field the game reads as the number of frame images, which the add-on
+    # fills with its "Animation" enum (2); windows/gmt_anim_fix.py. Also on --skip-gmt, so an earlier export is fixed.
+    if os.path.isdir(os.path.join(assets, "GMTs")):
+        sys.path.insert(0, os.path.join(ROOT, "windows"))
+        import gmt_anim_fix
+        r_ = gmt_anim_fix.patch(assets)
+        print(f"GMT texture animation: {r_['stages']} animated stages, {r_['patched']} given their frame count "
+              f"({r_['no_frames']} without frame files)", flush=True)
     layout_src = os.path.join(a.build, "rf2", VENUE, LAYOUT)
     layout = os.path.join(venue, LAYOUT)
     os.makedirs(layout, exist_ok=True)
