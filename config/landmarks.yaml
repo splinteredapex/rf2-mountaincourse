@@ -55,7 +55,8 @@ landmarks:
       # by the Manx Electric Railway Board (Wikipedia, "Bungalow, Isle of Man").
       # SEEN: form, stair directions and the dog-leg, colours, banner words, signs. ESTIMATED: every dimension (photo
       # scale from the deck: span between trestles about 12 m, landing about 3 m up, left flight about 7 m long),
-      # clearance 5.6 m over the highest point of the road, the banner in our block letters (the logo stays private).
+      # clearance 5.6 m over the highest point of the road; the banner's logos' size and spacing (13 Dec: drawn as the real
+      # logo, config/branding.yaml bungalow_banner; block letters again with enabled: false).
       # Ramsey, May Hill, the race-week TT Shop bridge (38,406 m): 2023 onboard 784.7-785.2 s, white lattice trestles and
       # white mesh-sided stairs running ALONG the road on the pavements, the left one down towards the approaching riders,
       # the right one down away from them (survey 38,410 R "footbridge stair on right pavement"). SEEN: stair directions,
@@ -64,10 +65,10 @@ landmarks:
       - {station_ref: 49745, within_m: 60, form: stairs, look: flashing_lead, fascia: trim_black, deck_width_m: 1.5,
          clearance_m: 5.6, beyond_edge_m: 1.8, trestle_m: 1.2, stair_width_m: 1.1,
          stairs: {L: [{pitch_deg: 37}], R: [{pitch_deg: 28, landing_m: 3.0}, {pitch_deg: 37, back: true}]},
-         banner: {text: MONSTER, sub: ENERGY, ink: steel_white, sub_ink: lamp_green, claw_ink: lamp_green, h_m: 0.58, sub_h_m: 0.2, at: [-0.23, 0.23]},
+         banner: {image: bungalow_banner, text: MONSTER, sub: ENERGY, ink: steel_white, sub_ink: lamp_green, claw_ink: lamp_green, h_m: 0.58, sub_h_m: 0.2, at: [-0.23, 0.23]},
          signs: {z_m: 2.3, size_m: 0.6},
          measured: "2023 onboard 1029.8-1031.2 s and photograph Geograph 8403065 (8 Oct 2025): span on X-braced trestles, black banner fascia, stairs in line with the span (left straight, right dog-leg with a landing), blue ahead-only signs",
-         estimated: "all dimensions; clearance 5.6 m; banner lettering in block letters"}
+         estimated: "all dimensions; clearance 5.6 m; the banner is an image of the Monster Energy logo twice (13 Dec, config/branding.yaml bungalow_banner), its logos' size and spacing estimated"}
     measured: road bridges (OpenStreetMap bridge segments on the course) and footbridges over it; Greeba Bridge from its named point
     estimated: parapet height 1.0 m and stone; footbridge structure
 
@@ -112,18 +113,23 @@ landmarks:
                  riser: concrete, tread: concrete, seat: sill_stone, crowd_fill: 0.45,
                  # 13 Dec, rebuilt as the four-sided building it is (Chris; photographs below): brick core the full depth of
                  # the footprint's step, the control box wrapped round its front, sponsor bands with their real names
-                 # (tower branding may be reproduced, Chris 13 Dec; our block letters, no logo artwork)
+                 # (tower branding may be reproduced, Chris 13 Dec). 13 Dec: each band face carries its print as an image
+                 # (`images`: panels in config/branding.yaml, the logos from assets/branding, photographs Geograph 8170923
+                 # and 8155090); `rows` are the block letters drawn when config/branding.yaml has enabled: false
                  tower: {w: 7.7, h: 17.3, look: brick_red, glazing: casement_white, mast_m: 8.0,
                          box: {w: 10.3, forward_m: 2.5, back_m: 3.2, chamfer_m: 1.8, soffit_m: 8.4, band_h: 1.25, glass_h: 1.8, floors: 2},
                          bands: [{look: trim_black, rows: ["SURE", "OFFICIAL TELECOMMUNICATIONS PARTNER"], row_h: [0.5, 0.2],
-                                  inks: [banner_yellow, steel_white], cant: ["SURE.COM"], side: ["SURE"]},
+                                  inks: [banner_yellow, steel_white], cant: ["SURE.COM"], side: ["SURE"],
+                                  images: {front: gs_sure_front, cant: gs_sure_cant, side: gs_sure_side}},
                                  {look: trim_black, rows: ["MONSTER", "ENERGY"], row_h: [0.55, 0.24], inks: [steel_white, lamp_green],
-                                  cant: ["MONSTER", "ENERGY"], side: ["MONSTER"]},
+                                  cant: ["MONSTER", "ENERGY"], side: ["MONSTER"],
+                                  images: {front: gs_monster_front, cant: gs_monster_cant, side: gs_monster_side}},
                                  {look: trim_black, rows: ["RST", "OFFICIAL SAFETY PARTNER"], row_h: [0.55, 0.22], inks: [steel_white, steel_white],
-                                  cant: ["RST"], side: ["RST"]}]}}
+                                  cant: ["RST"], side: ["RST"],
+                                  images: {front: gs_rst_front, cant: gs_rst_cant, side: gs_rst_side}}]}}
     style: {kind: church, roof_shape: flat, wall: brick_red, roof: flat_grey, windows: false, door: false, chimneys: 0}
     measured: footprint 112.7 x 8.3 m with a 7.7 x 6.6 m step at the back 45-53 m from the south-west end, where the tower stands (map); seen in photographs of 19 Dec 2020, 6 Oct 2023 and 6 Oct 2025 (Wikimedia Commons / Geograph) an unroofed single raked tier of bench rows on a single-storey red-brick base, a row of white flagpoles along the back, the brick tower with a canted front on concrete columns over the pit-lane side, flat roof with rails, lattice mast behind; seen in the 2023 onboard (1266.0-1267.6 s) open terraced seating with no roof, red-brick base with a white band of boards, white rails, flags on poles along the back, brick tower with three glazed floors and a mast; 1986 brick grandstand with a race control tower (published history)
-    estimated: heights (stand 8.3 m to the top rail's foot, the tower's brick core 17.3 m, the control box from 8.4 m (about the stand's top rail, photograph 2020) to 15.8 m, an 8 m mast), the core's width 7.7 m (the footprint's rear step), the box 10.3 m wide standing 2.5 m forward with 1.8 m canted corners and its sides running 3.2 m back along the core, door and window rhythm of the brick front, seat colour (pale grey), crowd fill; the sponsor bands are lettered in our block letters (the RST, Monster Energy and Sure logos are not drawn), and race weeks change them
+    estimated: heights (stand 8.3 m to the top rail's foot, the tower's brick core 17.3 m, the control box from 8.4 m (about the stand's top rail, photograph 2020) to 15.8 m, an 8 m mast), the core's width 7.7 m (the footprint's rear step), the box 10.3 m wide standing 2.5 m forward with 1.8 m canted corners and its sides running 3.2 m back along the core, door and window rhythm of the brick front, seat colour (pale grey), crowd fill; the sponsor bands' layout on the hidden faces and the top cant (the TT logo there in 2025 is drawn as RST), and race weeks change them; the bands are images of the real logos since 13 Dec (assets/branding/SOURCES.md)
     measured_tower_13dec: four-sided red-brick block rising above the stand, flat roof with a rail, a tall glazed stair strip on its side and back, lattice mast with panel aerials on its roof; the glazed control box wider than the block, standing forward over the apron on two concrete columns, canted front corners, two floors of white-framed glazing between three deep bands that wrap round every face (RST OFFICIAL SAFETY PARTNER on top, MONSTER ENERGY in the middle, SURE Official Telecommunications Partner at the bottom; plain brick bands in December 2020), a glazed floor set back under it at the stand's deck level with a white door below (photographs Commons 19 Dec 2020; Geograph 8155090 of 6 Oct 2023, 7993065 of 3 Oct 2023, 8170923 of 6 Oct 2025, 4613938 of 10 Aug 2015, 3620121 of 25 Aug 2013)
 
   - name: Timekeepers' box
@@ -180,16 +186,20 @@ landmarks:
                  bands: [{z: 2.95, h: 0.22, look: sign_blue, front_only: true}],
                  bar_front: {along: [-0.55, 0.95], depth: 2.3, h: 2.9, fascia: trim_black, window: casement_white, plinth: sign_blue},
                  turret: {at: 1.48, out: -0.3, r: 3.2, h: 7.3, roof_h: 2.2, roof: slate_grey},
-                 wall_texts: [{text: "THE QUARTERBRIDGE", at: front, along: 0.3, z: 3.32, h: 0.3, ink: trim_black},
-                              {rows: ["OKELL'S"], bearing_deg: 62, along: 0.5, z: 4.95, h: 1.0, ink: trim_black},
-                              {rows: ["FINE ALES"], bearing_deg: 62, along: 0.5, z: 4.15, h: 0.42, ink: trim_black}]}
+                 wall_texts: [{text: "THE QUARTERBRIDGE", at: front, along: 0.3, z: 3.32, h: 0.3, ink: trim_black, image: qb_name},
+                              {rows: ["OKELL'S"], bearing_deg: 62, along: 0.5, z: 4.95, h: 1.0, ink: trim_black, image: qb_okells, w_share: 0.34},
+                              {rows: ["FINE ALES"], bearing_deg: 62, along: 0.5, z: 4.15, h: 0.42, ink: trim_black, image: qb_fine_ales, w_share: 0.20}]}
+    # 13 Dec (Chris: images, not text): the lettering is drawn as images of serif capitals (config/branding.yaml qb_*,
+    # Palatino Bold for the sign-writer's Roman, as the 2023 onboard 55.6-56.3 s and Geograph 5734331 show it); w_share:
+    # OKELL'S spans 0.33-0.35 of the east wall and FINE ALES 0.19-0.20 in the film (55.6 s: 63 of 192 px; 56.0 s: 175 and
+    # 100 px of the same wall); h and the 5 x 7 rows stay for config/branding.yaml enabled: false
     # 13 Dec (review-v16v plan 8): east-end lettering in the 5 x 7 font, larger and higher (2023 onboard 55.8 s: OKELL'S
     # spans about a third of the wall, its top half a letter below the gutter, FINE ALES about half its height below),
     # and a thin dark gutter line on that end instead of the navy eaves band
     # 13 Dec: wall render_buff (was render_cream, which rendered pale blue-grey in shade; pipeline/styles.py FAMILY_ONLY)
     style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_buff, roof: slate_grey, roof_shape: hipped, pitch_deg: 30, storeys: 2, storey_h: 3.1}
     measured: footprint (map); seen in the 2023 onboard (55.4-56.3 s) the east end facing the approach is a blank buff wall under a hipped slate roof with two rows of dark lettering, a rendered stack behind it, spectators on a fenced terrace at its foot; seen in photographs of 31 Mar 2018 (Geograph 5734331) and 29 Jun 2020 (CAMRA) cream-yellow render with navy plinth, band, sills and gutters, hipped slate roof, three first-floor sashes over a flat-roofed bar front with a dark canopy, a two-storey canted bay at the west end with a window on each face and its own hipped slate roof, THE QUARTERBRIDGE in black capitals on the front; pink-cream with red bands in 2010-11 (Geograph 1883807, 2389987); closed 30 Jun 2020, future uncertain (CAMRA, 3 Jul 2023); Chris's landmark photo set (8 Dec 2026)
-    estimated: heights; the bar front's reach along the front (30-86 %) and depth 2.2 m; the bay's size and that it stands at the far end of the front as built (check in the game); the lettering on the east wall is in our block letters, not the brewery's serif face; its size and height on the wall are read off the film frame (13 Dec, OKELL'S added above FINE ALES now that real pub and brewery names may be reproduced, Chris 13 Dec; the blue band is kept to the north front, as the film shows the east end plain); present state of the closed pub (nothing dated after June 2020 found; the 2023 film shows it still painted cream); the wall colour (render_buff 0.92, 0.83, 0.66, warmer than the film's shaded walls, 126, 119, 112 at 56.8 s and 130, 124, 119 at 55.8 s, as sunlit render under a blue sky is)
+    estimated: heights; the bar front's reach along the front (30-86 %) and depth 2.2 m; the bay's size and that it stands at the far end of the front as built (check in the game); the lettering's face (Palatino Bold stands in for the painted Roman capitals) and ink; its size and height on the wall are read off the film frame (13 Dec, OKELL'S added above FINE ALES now that real pub and brewery names may be reproduced, Chris 13 Dec; the blue band is kept to the north front, as the film shows the east end plain); present state of the closed pub (nothing dated after June 2020 found; the 2023 film shows it still painted cream); the wall colour (render_buff 0.92, 0.83, 0.66, warmer than the film's shaded walls, 126, 119, 112 at 56.8 s and 130, 124, 119 at 55.8 s, as sunlit render under a blue sky is)
 
   # 12 Dec: the two other buildings a regular looks for at the junction.
   - name: Quarterbridge, white flat-roofed cafe building (left, before the junction)
@@ -1124,16 +1134,18 @@ landmarks:
                  window_style: sash_white, benches: 6, bench_out_m: 6.0, back_h: 3.4,
                  wings: [{along: [0.0, 0.30], eave_m: 5.9, pitch_deg: 42, ridge: across, cols: [0.5], window_w: 1.7, side_start: [1.3, 2.7, 9.5],
                           chimneys: [{at: 0.08, back_m: 2.0, above_m: -0.6, pots: 1, size: [0.7, 0.9]}],
-                          sign: {rows: ["CREG-NY-BAA", "THE RESTAURANT"], z: 5.95, h: [0.55, 0.4], inks: [plaque_bronze, plaque_bronze], arch: [0.5, 0.0]}},
+                          sign: {rows: ["CREG-NY-BAA", "THE RESTAURANT"], z: 5.95, h: [0.55, 0.4], inks: [plaque_bronze, plaque_bronze], arch: [0.5, 0.0],
+                                 image: creg_restaurant, image_z: 5.3, image_w_share: 0.9}},
                          {along: [0.30, 0.68], eave_m: 5.4, pitch_deg: 28, ridge: along, depth_m: 10, cols: [0.18, 0.5, 0.82]},
                          {along: [0.68, 1.0], eave_m: 5.9, pitch_deg: 42, ridge: across, coped: true, cols: [0.25, 0.75], side_end: [1.5, 3.0],
-                          chimneys: [{at: 0.5, back_m: 0.5, above_m: 1.0, pots: 3, size: [0.9, 1.3]}, {at: 0.3, back_m: 8.0, above_m: 0.8, pots: 2}],
-                          sign: {rows: ["CREG-NY-BAA", "THE DINING ROOM"], z: 5.95, h: [0.55, 0.4], inks: [plaque_bronze, plaque_bronze], arch: [0.5, 0.0]}}],
+                          chimneys: [{at: 0.5, back_m: 0.8, above_m: 1.0, pots: 3, size: [0.9, 1.3]}, {at: 0.3, back_m: 8.0, above_m: 0.8, pots: 2}],
+                          sign: {rows: ["CREG-NY-BAA", "THE DINING ROOM"], z: 5.95, h: [0.55, 0.4], inks: [plaque_bronze, plaque_bronze], arch: [0.5, 0.0],
+                                 image: creg_dining, image_z: 5.3, image_w_share: 0.9}}],
                  bay: {at: 0.15, w: 3.8, depth: 1.5, h: 3.0},
                  colonnade: {along: [0.30, 1.03], depth: 2.8, h: 3.2, pier_m: 3.0, doors: [0.42]}}
     style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_cream, roof: slate_grey, storeys: 2}
     measured: footprint (map, 13 x 22 m main block, west front 19 m from the centre line, a small back wing); front facing the road in three parts, uphill gabled wing with CREG-NY-BAA / THE RESTAURANT, its stack on the uphill slope and a square ground-floor bay with a balustraded flat roof; lower middle range with the ridge along the road and three first-floor sashes; downhill wing with a raised coped gable, a three-pot stack on the apex and CREG-NY-BAA / THE DINING ROOM; a single-storey loggia on white square piers with a white balustrade on its flat roof in front of the middle range and the downhill wing; cream to magnolia render, black plinth, slate roofs, white sashes in pairs on the uphill side wall, black picnic benches in front (photographs Geograph 4876288 of 23 Mar 2016, 5770934 of 14 Apr 2018; Commons "IOM Creg-ny-Baa pub" 17 Jun 2007, "Creg Ny Baa IMG 0071" 18 Apr 2015; CAMRA 23 Jun 2020); seen in the 2023 onboard (1144.0-1146.5 s) the same, the downhill gable with its arched CREG-NY-BAA over THE DINING ROOM straight ahead of the rider, sponsor banners on the loggia balustrade; built c.1885 as the Keppel Gate Inn (published)
-    estimated: every height (wings' eaves 5.9 m, middle 5.4 m, roof pitches), the split of the front (uphill wing 30 %, middle 38 %, downhill wing 32 %), the bay's and loggia's sizes, window counts on the hidden walls; the lettering is our 5 x 7 block letters in a gold-bronze (the real face is a serif); CREG-NY-BAA bowed 0.5 m over the second line (13 Dec, 2023 onboard 1145.0-1145.5 s, arched on both gables) and the dots between the words are hyphens; the back range is a single flat-roofed storey
+    estimated: every height (wings' eaves 5.9 m, middle 5.4 m, roof pitches), the split of the front (uphill wing 30 %, middle 38 %, downhill wing 32 %), the bay's and loggia's sizes, window counts on the hidden walls; the lettering is an image of serif capitals since 13 Dec (config/branding.yaml creg_*, Palatino Bold for the painted Roman, dark taupe from the 2023 onboard at 1145.3 s, dots between the words; THE DINING ROOM 0.9 of the gable's width as in the film; the face and colour ESTIMATED; image_w_share and image_z give its width share and bottom); the downhill apex stack stands 0.8 m back (13 Dec, at 0.5 m its 1.3 m deep box stood 0.15 m proud of the gable and hid NY; the film shows the stack on the ridge, the gable face plain under it); CREG-NY-BAA bowed 0.5 m over the second line (13 Dec, 2023 onboard 1145.0-1145.5 s, arched on both gables) and the dots between the words are hyphens; the back range is a single flat-roofed storey
 
   - name: Race box, Creg-ny-Baa
     type: cabin

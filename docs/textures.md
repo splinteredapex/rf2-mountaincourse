@@ -82,6 +82,12 @@ Trees are leaf cards, as stock rF2 tracks draw them (`pipeline/trees.py`):
   bank is half as wide on top, stone walls slightly battered), and sod banks are grassed on top
   (`grass_verge`) with a gorse, bracken or heather clump every 3-9 m.
 
+- Branding (`bld_brand`, 13 Dec): one 2048 x 1024 alpha-tested atlas of panels from `config/branding.yaml`
+  (`pipeline/branding.py`): the Grandstand tower's RST, Monster Energy and Sure bands, the Quarterbridge's
+  OKELL'S / FINE ALES / THE QUARTERBRIDGE, Creg-ny-Baa's gable names, the Bungalow footbridge banner. Logos and
+  sources in `assets/branding` (SOURCES.md); a landmark puts a panel on with `image:` (wall texts, gable signs,
+  banners) or `images:` (tower bands). About 2.8 MB legacy + 2.8 MB PBR albedo. `enabled: false` there brings the
+  block letters back. After changing a panel: `python pipeline/branding.py` (re-renders `assets/branding/panels`).
 - Doors (`bld_door`): four-panel doors with a glazed fanlight, letterbox and knob, in 8 colours, one
   per house. Chimneys use the house's wall family, with a cap and 1-3 terracotta or buff pots.
 - Hedges: the height wanders like the walls, and a cut-out leafy fringe (`hedge_edge`, 4 m seamless
