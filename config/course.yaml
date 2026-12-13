@@ -88,6 +88,19 @@ road:
     - [2010, 2110, 10.0, "Quarterbridge exit: three lanes (f_0060, f_0061)"]
     - [2610, 2800, 11.5, "Braddan Bridge: three to four lanes (f_0078 to f_0081)"]
   width_blend_m: 60
+  # Kerbed road islands the course passes on one side (pipeline/build_track.py road_islands). Chris, 13 Dec: "Yes,
+  # reshape the road at Braddan" (the road edge is otherwise protected). The edge on the island's side is pulled in to
+  # clear the kerb by clear_m, eased over ramp_m either side; the far edge, stations, heights, speeds, shade and grip
+  # stay as they were. The island (kerb, grass) and its tree are drawn by the landmark with the same map point.
+  # Jubilee Oak, Braddan Bridge: SEEN map point "Jubilee Oak Tree" on the map's mini-roundabout (ring radius 6.5 m, the
+  # course on its south arc); SEEN 2023 onboard 75.0-76.2 s: two approach lanes and a give-way line, then a round island,
+  # a pale paved ring round a small grass circle with the padded oak, passed on the right with one lane between it and
+  # the left-hand barrier; Braddan Road and the ring's north arc beyond it. ESTIMATED from the 75.6 s frame (the island
+  # about as wide as the two entry lanes at the give-way line, scaled by distance): kerb radius 3.5 m, paved ring
+  # 1.5 m, grass radius 2 m; the clearance and the ramp.
+  islands:
+    - {name: Jubilee Oak island, map_tree: Jubilee Oak Tree, side: R, radius_m: 3.5, apron_m: 1.5, kerb_h_m: 0.10,
+       dome_m: 0.25, clear_m: 0.3, ramp_m: 12, min_width_m: 4.0}
   # Kinks in the traced line (heading turns sharply over about 10 m inside a gentle bend), smoothed (Chris, 11 Dec):
   # [map station, sigma_m, half_m]. Found by the 5 m against 25 m radius check; Kerrowmoar is the clearest (31 m
   # radius inside a 71 m bend, where the 2016 car is flat at 109+ mph, docs/film-2016-higgins.md).

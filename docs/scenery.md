@@ -190,6 +190,18 @@ house-types sheets is really 23,369 m).
 - **Shopfronts from the film.** A building whose film row calls it a house or terrace gets no shopfront (the rule gave
   one town terrace in twelve one); the old full-width pane is drawn in 3.5 m bays.
 
+### Road islands (13 Dec 2026, Chris: "Yes, reshape the road at Braddan")
+
+- `road.islands` (config/course.yaml; `build_track.road_islands`): a kerbed island the course passes on one side. The
+  edge on its side is pulled in until it clears the kerb by `clear_m`, eased over `ramp_m`; the road narrows and its
+  centre moves away from the island, so the far edge stays where it was. Stations, tangents, heights, the speed
+  estimate, the shade test and so the grip groups are taken from the road before the pull; `ease_shift` (the map
+  offsets) also excludes it. The island is drawn by the landmark tree with the same `map_tree` (`Landmarks._island`:
+  a 45-degree mountable kerb, a paved apron, a grass dome, as SideRoads so it is drivable and collides as ground).
+- Jubilee Oak, Braddan Bridge (2,632 m): kerb radius 3.5 m, the road 10.6 -> 5.0 m wide at the island over 29 rows,
+  the oak on its map point with its white trunk pad. On its right the junction mouths (the ring's arcs, Braddan Road)
+  stay tarmac; a paint-survey row stops the rule's side-road give-way line along the island's kerb.
+
 ### Edges after the bend eases and behind measured barriers (12 Dec 2026, review-v16t 4 and 6)
 
 - **The map is read against its own road** (`scenery.map_offset_before_ease`): `build_track.ease_shift` gives, per
