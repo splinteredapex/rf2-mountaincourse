@@ -1744,7 +1744,7 @@ class Scenery:
             return
         kinds = oc.get("kinds") or {"Walls": [0.65, 1.0, [0.4, 1.0]], "Hedges": [0.6, 1.0, [0.4, 1.0]],
                                     "RaceDay": [0.75, 0.8, []], "Buildings": [0.75, 1.2, [0.5]], "BldBack": [0.75, 1.2, []]}
-        skip = ("ad_", "af_ad_", "board_", "fence_wire", "bld_window", "hedge_edge", "veg_", "glass", "tape", "crowd")
+        skip = ("ad_", "af_ad_", "board_", "fence_wire", "bld_window", "hedge_edge", "veg_", "glass", "tape", "crowd", "metal")
         e0, n0, z0 = origin
         st = {"objects": 0, "vertices_darkened": 0, "tris_added": 0}
         for parts, lod1 in ((lay.parts, False), (getattr(lay, "parts_lod1", {}), True)):
@@ -1759,6 +1759,12 @@ class Scenery:
                     continue
                 if rings and not lod1:
                     t0 = m.tris
+                    # a ring adds about 2 triangles per face it cuts: never past the GMT limit (20,000; keep 19,000)
+                    cross = sum(1 for f_ in m.f if any(hz[f_].min() < r_ - 0.03 and hz[f_].max() > r_ + 0.03 for r_ in rings))
+                    if t0 + 2 * len(rings) * cross > 19000:
+                        rings = []
+                        st["ring_skipped"] = st.get("ring_skipped", 0) + 1
+                if rings and not lod1:
                     hz = vcol.split_faces(m, hz, [r for r in rings if r < fade + 1e-6])
                     st["tris_added"] += m.tris - t0
                 f = vcol.contact_factor(hz, float(foot), float(fade))
@@ -3145,6 +3151,12 @@ class Scenery:
         kind_ = Layer.kind_map.get(kind or ("Walls" if mat != "hedge" else "Hedges"), kind or ("Walls" if mat != "hedge" else "Hedges"))
         nd_ = self.c.get("near_detail") or {}
         near_ok = bool(nd_.get("enabled", False)) and kind_ in Layer.lod_kinds and len(d) > 1
+        if near_ok and float(nd_.get("reach_m", 0) or 0) > 0:
+            # only what the rider passes close to: a field wall or hedge further back is never seen near (load time)
+            i_r, o_r, _ = surface.station_offset(d[:, 0], d[:, 1])
+            if float((np.abs(o_r) - self.half[i_r]).min()) > float(nd_["reach_m"]):
+                near_ok = False
+                self.stats["near_detail_beyond_reach"] = self.stats.get("near_detail_beyond_reach", 0) + 1
         near_h = near_ok and shaggy and (nd_.get("hedges") or {}).get("enabled", True)
         near_w = near_ok and ridge is not None and not shaggy and not bank_round and (nd_.get("walls") or {}).get("enabled", True)
         mf = tf = None
@@ -3156,8 +3168,9 @@ class Scenery:
             # long run is resampled more coarsely to fit (up to 3 m), a longer one is drawn plain
             sec_ = "hedges" if near_h else "walls"
             step0 = float((nd_.get(sec_) or {}).get("step_m", 1.0 if near_h else 1.5))
-            self._near_step = max(step0, s_all[-1] * 24 * step0 / 15000.0)
-            est = int(s_all[-1] * 24 * step0 / self._near_step) + 60
+            rate_ = 30.0 if near_h else 36.0                # LOD0 triangles a metre at step0, with ends and rings (lap, 13 Dec)
+            self._near_step = max(step0, s_all[-1] * rate_ * step0 / 14000.0)
+            est = int(s_all[-1] * rate_ * step0 / self._near_step) + 80
             if self._near_step > 3.0:
                 near_h = near_w = False
                 self.stats["near_detail_too_long"] = self.stats.get("near_detail_too_long", 0) + 1

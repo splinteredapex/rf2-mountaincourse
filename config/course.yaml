@@ -319,8 +319,9 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # tufts: verge grass cards (kind Tufts, Full detail only, drawn to 100 m). enabled: false = as before.
   near_detail:
     enabled: true
-    hedges: {enabled: true, step_m: 1.0, ragged: 1.0, lean_m: 0.08}
-    walls: {enabled: true, step_m: 1.5, batter: 0.08, relief_m: 0.02, coping_share: {cap: 0.4, rough: 0.35, sod: 0.25}}
+    reach_m: 8                   # only walls and hedges within this of the road edge (load time: lap +4.7 M triangles with all, 1.0/1.5 m steps)
+    hedges: {enabled: true, step_m: 1.5, ragged: 1.0, lean_m: 0.08}
+    walls: {enabled: true, step_m: 2.0, batter: 0.08, relief_m: 0.02, coping_share: {cap: 0.4, rough: 0.35, sod: 0.25}}
     tufts: {enabled: true, per_m: 0.8, height_m: [0.15, 0.35], band_m: [0.3, 1.5], wall_feet_every_m: 1.5}
   contact_ao:
     enabled: true

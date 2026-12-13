@@ -105,7 +105,7 @@ Object side (`Scenery._contact_objects`, `vcol.contact_factor` / `vcol.split_fac
 Hedges, RaceDay, Buildings and BldBack darkens toward the ground (height above the terrain under each vertex): foot
 factor below 0.1 m, smoothstep back to 1 at the fade height; `scenery.contact_ao.objects.kinds` {Kind: [foot, fade m,
 [rings]]}: Walls 0.65/1.0 m, Hedges 0.6/1.0 m, RaceDay 0.75/0.8 m, Buildings and BldBack 0.75/1.2 m. Rings are rows of
-vertices cut into LOD0 faces at those heights so the fade sits low (Walls 0.4 and 1.0 m, Buildings 0.5 m; LOD1 is
+vertices cut into LOD0 faces at those heights so the fade sits low (Walls 0.4 m, Buildings 0.5 m, never past 19,000 triangles in an object; guard-rail `metal` left out; LOD1 is
 darkened on its own vertices). Printed boards, windows, wire and cards are left alone. `bld_render` is on L2IBLSTANDARD
 and may not read vertex colour (unconfirmed): check the house feet in the game. `contact_ao.enabled: false` (or
 `objects.enabled: false`) gives the previous output.
@@ -148,16 +148,22 @@ and may not read vertex colour (unconfirmed): check the house feet in the game. 
 near shape drew goes missing at the switch; a LOD1 no lighter than its LOD0 is dropped. `Layer.reserve` starts a new
 object split before a run's LOD0 is added, so both levels of a run share one split (a run over about 600 m is resampled
 more coarsely, to 3 m at most, to stay under 16,000 triangles).
-- Hedges: resampled every 1 m; on the face that looks at the road five rows (foot, low bulge to 0.4 m, full bulge at
+- Only runs within `near_detail.reach_m` (8 m) of the road edge: a field wall or hedge further back is never seen near
+  (first lap test with every run and 1.0/1.5 m steps: +4.7 M triangles lap-wide; now +2.9 M).
+- Hedges: resampled every 1.5 m; on the face that looks at the road five rows (foot, low bulge to 0.4 m, full bulge at
   half height, shoulder, top edge), a rounded crown, a top ragged at 1.5-4 m (0.04 m clipped, 0.16 m ragged, 0.11 m
   otherwise), a lean wandering by 0.08 m. Never further toward the road than the plain hedge's bulge (the hedges'
   collision hulls are built from LOD0). About 20 triangles a metre against 4-5.
-- Walls: resampled every 1.5 m; faces battered 8 % inward, rows at 0.4 m (the contact ring) and mid-height with stones
+- Walls: resampled every 2 m; faces battered 8 % inward, rows at 0.4 m (the contact ring) and mid-height with stones
   2 cm in and out (inward only); the coping from the film note of the stretch (grass/fern/ivy on top: sod in
   `grass_verge`; railings, hedge or slab on top: flat slab; coping, rounded, mortar: rounded cap; rubble, rough, dry
   stone: stones on edge), else by `coping_share` (cap 0.4, rough 0.35, sod 0.25, ESTIMATED). Cap and slab stand 4 cm
   proud of the face. About 17 triangles a metre against 5.
 
+- Lap (worktree build, 13 Dec): 31.7 km of wall and 62.8 km of hedge with LOD0 (1,132 runs beyond reach), 378
+  two-level instances, lint clean, no object over 20,000. Full-detail worst view (2,000 m) **1,213,920 triangles, 853
+  objects** (after item 2: 1,151,792 / 853); LOD0 57 k, LOD1 22 k there. Lap-wide drawn triangles +2.9 M (Walls +0.86 M,
+  Hedges +0.97 M, LOD1 copies +0.73 M, Tufts +0.35 M): GMT size and load time to measure (`windows/load_time.py`).
 - Tufts (`scenery.near_detail.tufts`, `Scenery._tufts`): two-card clumps of the shrub atlas's long grass, 0.15-0.35 m,
   kind `Tufts` (Full detail only, `draw_m` 100 m, no shadow), 0.8 a metre a side on average in the 0.3-1.5 m band past
   the road edge (in groups, a quarter of the stations bare), and at the road-facing foot of stone walls every 1.5 m
