@@ -46,7 +46,8 @@ CENTRE = {"centre_lane_dashes": "lane", "centre_warning_dashes": "warning", "cen
           "hatched_centre": "hatch", "roundabout_approach": "warning",
           "hatching_turn_lane": "hatch",
           # from the paint survey (data/road_paint_survey.csv): as seen, no bend rule
-          "survey_lane": "lane!", "survey_warning": "warning!", "centre_broken_solid": "broken_solid"}
+          "survey_lane": "lane!", "survey_warning": "warning!", "centre_broken_solid": "broken_solid",
+          "centre_zigzag": "zigzag"}
 
 
 def survey_marking(r):
@@ -67,9 +68,10 @@ def survey_marking(r):
                 "double_solid": "centre_double_solid", "solid_L_broken_R": "centre_solid_broken",
                 "broken_L_solid_R": "centre_broken_solid", "hatch": "hatched_centre",
                 "none": None if low else "no_centre_line",
-                "zigzag": "no_centre_line"}.get(v)          # zebra / crossing zig-zags: no hatch or dashes through them
+                "zigzag": "centre_zigzag"}.get(v)           # zebra / crossing zig-zags: drawn with the crossing, no dashes
     if k == "edge":
         return {"solid": "edge_line_solid", "broken": "edge_line_broken",
+                "zigzag": "edge_line_none",               # the crossing's zig-zags replace the edge line (drawn with it)
                 "none": None if low else "edge_line_none"}.get(v)
     if k == "yellow":
         return {"single": "yellow_line", "double": "double_yellow", "none": None if low else "yellow_none"}.get(v)
@@ -270,6 +272,56 @@ class Paint:
         w, hw, hl = 0.15, 0.45, 0.35 * length
         self.poly("line_white", [tf(-w, 0), tf(w, 0), tf(w, length - hl), tf(-w, length - hl)])
         self.poly("line_white", [tf(-hw, length - hl), tf(hw, length - hl), tf(0, length)])
+
+    def turn_arrow(self, f, o, length, direction, turn):
+        """A turn arrow (diagram 1038, simplified): a straight stem, then a leg bent 45 degrees towards the turn
+        with the head on it; turn = +1 to the driver's left, -1 to the right."""
+        d = direction / self.step
+
+        def tf(right, ahead):
+            return f + d * ahead, o - direction * right
+        w, hw, hl = 0.15, 0.45, 1.2
+        stem = 0.55 * length
+        self.poly("line_white", [tf(-w, 0), tf(w, 0), tf(w, stem), tf(-w, stem)])
+        ux, uy = -turn * 0.7071, 0.7071                                  # leg direction (right, ahead)
+        leg = 0.3 * length
+        nx, ny = uy * w, -ux * w
+        bx, by = ux * leg, stem + uy * leg
+        self.poly("line_white", [tf(-nx, stem - ny), tf(nx, stem + ny), tf(bx + nx, by + ny), tf(bx - nx, by - ny)])
+        px, py = uy * hw, -ux * hw
+        self.poly("line_white", [tf(bx + px, by + py), tf(bx + ux * hl, by + uy * hl), tf(bx - px, by - py)])
+
+    def zigzag(self, f0, f1, o, marks_m=2.0, amp=0.15):
+        """Zig-zag marks (diagram 1001.3, 100 mm, 2 m each) from row f0 to f1 about offset o (a number or a
+        function of the row)."""
+        o_f = o if callable(o) else (lambda f, v=o: v)
+        n = int(round(abs(f1 - f0) * self.step / marks_m))
+        sgn = 1 if f1 >= f0 else -1
+        for j in range(n):
+            a_, b_ = f0 + sgn * j * marks_m / self.step, f0 + sgn * (j + 1) * marks_m / self.step
+            s0, s1 = (amp, -amp) if j % 2 == 0 else (-amp, amp)
+            oa, ob = o_f(a_), o_f(b_)
+            self.poly("line_white", [(a_, oa + s0 - 0.05), (a_, oa + s0 + 0.05), (b_, ob + s1 + 0.05), (b_, ob + s1 - 0.05)])
+
+    def crossing_zigzags(self, f_a, f_b, ctype):
+        """Zig-zags on both edges and the centre line on the approaches to a crossing occupying rows f_a..f_b
+        (zebra or signals). Each side runs as far as the centre has no line (the survey's centre 'none' or
+        'zigzag' rows), 4 to 36 m (TSRGD: 2 to 18 marks of 2 m; 8 is usual)."""
+        n = self.n
+
+        def reach(f, sgn):
+            k, m = int(round(f)), 0.0
+            while m < 36.0 and 0 <= k < n and ctype[k] in ("none", "zigzag"):
+                k += sgn
+                m += self.step
+            return min(max(m, 4.0), 36.0)
+        for f, sgn in ((f_a, -1), (f_b, +1)):
+            L = reach(f, sgn)
+            f1 = f + sgn * L / self.step
+            h = lambda r: self.half(r)                            # noqa: E731
+            self.zigzag(f, f1, lambda r: h(r) - 0.6)
+            self.zigzag(f, f1, lambda r: -h(r) + 0.6)
+            self.zigzag(f, f1, 0.0)
 
     def give_way_across(self, f, lo, hi, direction):
         """Give-way line across a lane (diagram 1003) with the triangle before it (1023)."""
@@ -618,9 +670,25 @@ class Paint:
             src = "seen (paint survey)" if r["_src"] else "seen"
             if mk == "road_arrow" and r["_src"]:            # lane arrow, for race-direction traffic unless noted
                 d_ = -1 if re.search(r"opposing|oncoming", r.get("notes") or "") else +1
-                o_ = -self.half(mid) / 2 if d_ < 0 else (self.half(mid) / 2 if r["side"] != "R" else 1.0)
-                self.arrow(mid - d_ * 2.25 / step, o_, 4.5, d_)
-                self.log.append((mk, mid, src))
+                h_ = self.half(mid)
+                # which lane: a lane line (markings.lanes) at half the half width splits the race half in two; an
+                # L arrow is then in the outer lane, a C arrow in the inner one; R = a right-turn pocket by the centre
+                split = any(float(l_["from_m"]) <= sc.st[int(mid)] <= float(l_["to_m"]) and 0.5 in l_["at"]
+                            for l_ in c.get("lanes") or [])
+                if d_ < 0:
+                    o_ = -h_ / 2
+                elif r["side"] == "R":                      # right-turn pocket beside the centre line or island
+                    o_ = 1.5
+                elif split:
+                    o_ = 0.75 * h_ if r["side"] == "L" else 0.25 * h_
+                else:
+                    o_ = h_ / 2
+                v_ = r.get("value") or ""
+                if v_ in ("turn_left", "turn_right"):
+                    self.turn_arrow(mid - d_ * 3.0 / step, o_, 6.0, d_, +1 if v_ == "turn_left" else -1)
+                else:
+                    self.arrow(mid - d_ * 2.25 / step, o_, 4.5, d_)
+                self.log.append((mk if v_ not in ("turn_left", "turn_right") else "road_arrow_" + v_, mid, src))
             elif mk in ("deflection_arrow_large", "road_arrow"):
                 self.arrow(mid, -0.9, 6.0 if mk == "deflection_arrow_large" else 4.5, +1, bend=0.9)
                 self.log.append((mk, mid, src))
@@ -639,14 +707,23 @@ class Paint:
                     if mk == "stop_course" and re.search(r"\bSTOP\b", notes):
                         self.text("line_white", "STOP", f - d_ * 4.0 / step, (lo + hi) / 2, 0.42, 1.6, d_)
                 self.log.append((mk, f, src))
-            elif mk == "pelican_zigzag":                    # zig-zags (diagram 1001.3) along both edges
-                h = self.half(mid)
-                for sgn in (1.0, -1.0):
-                    for j in range(-4, 4):
-                        o0, o1 = (h - 0.45, h - 0.75) if j % 2 == 0 else (h - 0.75, h - 0.45)
-                        a_, b_ = mid + j * 2.0 / step, mid + (j + 1) * 2.0 / step
-                        self.poly("line_white", [(a_, sgn * o0), (a_, sgn * (o0 - 0.1)), (b_, sgn * (o1 - 0.1)), (b_, sgn * o1)])
-                self.log.append((mk, mid, src))
+            elif mk == "pelican_zigzag":                    # zig-zags (diagram 1001.3) on both edges and the centre
+                # 13 Dec 2026 (line-paint check): placed either side of the crossing, which starts at the race-direction
+                # signal stop line the survey logged in or beside the zig-zag span (film), and is 7 m long (stop line,
+                # studs, opposing stop line; TSRGD sizes, ESTIMATED); before, eight marks on the edges only, centred
+                # on the span, ran through the crossing
+                f0, f1 = float(np.where(on)[0][0]), float(np.where(on)[0][-1])
+                stops = [(float(np.where(o2)[0][0]), r2.get("confidence") == "low") for _, r2, o2 in rows
+                         if r2.get("kind") == "crossing" and r2.get("value") == "signal_stop_line"
+                         and f0 - 12 / step <= np.where(o2)[0][0] <= f1 + 2 / step]
+                fs, low_ = min(stops, key=lambda g: abs(g[0] - (f0 + f1) / 2)) if stops else ((f0 + f1) / 2 - 3.5 / step, True)
+                fe = fs + 7.0 / step
+                self.crossing_zigzags(fs, fe, ctype)
+                if low_:                                    # race-direction stop line: the survey's row is not drawn
+                    self.band("line_white", fs, fs + 0.2 / step, 0.15, self.half(fs) - 0.2)
+                if not any(abs(g - fe) < 4 / step for g, _ in stops):    # opposing stop line (diagram 1001)
+                    self.band("line_white", fe - 0.2 / step, fe, -self.half(fe) + 0.2, -0.15)
+                self.log.append((mk, (fs + fe) / 2, src))
             elif mk == "word":                              # carriageway words the survey read (diagram 1024 letters)
                 # only words the survey places in a lane of the course (many are on side roads, off the course)
                 notes = r.get("notes") or ""
@@ -689,16 +766,10 @@ class Paint:
                             self.poly("line_yellow", [(a + x / step, (lo + y) if flip > 0 else (hi - y)) for x, y in q])
                 self.log.append((mk, mid, "seen"))
             elif mk == "zebra_zigzag":                     # zebra (diagram 1001) with zig-zags (1001.3)
+                # 13 Dec 2026: zig-zags on the centre too (Kirk Michael, film 479.7 s, 491.0 s), as far as the
+                # survey's centre zig-zag rows run (4 to 36 m a side); before, on the edges only
                 self.zebra(int(mid))
-                h = self.half(mid)
-                for sgn in (1.0, -1.0):
-                    for d_ in (-1, 1):
-                        f = mid + d_ * 3.0 / step
-                        for j in range(8):                 # eight 2 m marks, alternately slanted
-                            o0, o1 = (h - 0.45, h - 0.75) if j % 2 == 0 else (h - 0.75, h - 0.45)
-                            a_, b_ = f + d_ * j * 2.0 / step, f + d_ * (j + 1) * 2.0 / step
-                            q = [(a_, sgn * o0), (a_, sgn * (o0 - 0.1)), (b_, sgn * (o1 - 0.1)), (b_, sgn * o1)]
-                            self.poly("line_white", q)
+                self.crossing_zigzags(mid - 3.0 / step, mid + 3.0 / step, ctype)
                 self.log.append(("zebra_crossing", mid, "seen"))
             elif mk == "roundabout_approach" and not self.survey:   # by rule; the survey logs the real ones
                 f = float(np.where(on)[0][0]) + 35 / step
@@ -755,6 +826,19 @@ class Paint:
         tris = sum(m.tris for (name, _), m in self.lay.parts.items() if name.startswith(self.kind + "_"))
         self.stats["triangles"] = int(tris)
         return {k: (int(v) if float(v).is_integer() else round(float(v), 2)) for k, v in self.stats.items()}
+
+    def map_zebra(self, i):
+        """A zebra the map has (scenery.py): drawn only where the paint survey logged no crossing within 30 m (Kirk
+        Michael 22,956 m doubled the surveyed zebra at 22,967 m; 13 Dec 2026)."""
+        if getattr(self, "survey", False):
+            st = self.sc.st[min(max(int(i), 0), self.n - 1)]
+            root = getattr(self.sc, "work", self.sc.root)
+            for r in csv.DictReader((root / "data/road_paint_survey.csv").open(encoding="utf-8")):
+                if r["kind"] == "crossing" and abs(float(r["station_from_m"]) - st) <= 30:
+                    self.stats["map_zebras_skipped_surveyed"] = self.stats.get("map_zebras_skipped_surveyed", 0) + 1
+                    return
+        self.zebra(i)
+        self.log.append(("zebra_crossing", float(i), "map"))
 
     def zebra(self, i):
         h = self.half(i)

@@ -1,1 +1,5 @@
 film,video_s,station_m,hold_m,reason
+video_2023,94.3,3358,0,"13 Dec 2026 line-paint check: Snugborough junction (3.5-3.9 km) - the paint sat 40-50 m early against the map: the 30 mph terminal signs (map 3,587 m) and the Snugborough Trading Estate mouth (map 3,619 m; film give-way and triangle at 97.7 s, placed 3,562 m) and Ashlar Drive (map 3,752 m; film give-way 99.9 s, placed 3,701 m); survey_alignment km 3 warned (junction median 58 m)"
+video_2023,96.8,3547,40,"see 94.3 s row"
+video_2023,99.9,3751,50,"see 94.3 s row"
+video_2023,102.6,3866,0,"see 94.3 s row (Cronk Genall mouth 3,866 m: on the map, no hold)"

@@ -1352,7 +1352,7 @@ class Scenery:
                 paint._quarterbridge = float(np.argmin(np.abs(s_map - s_q)))
             self.stats["road_paint"] = paint.build()
             for i in zebras:
-                paint.zebra(i)
+                paint.map_zebra(i)
             paint.write_log(out / "road_paint_items.csv")
         else:
             self._centre_line(lay, surface, P)

@@ -328,9 +328,16 @@ markings:
     # junction, and no lane lines run round the bend (the 1,880-1,942 and 1,942-2,010 lines were not there). SEEN: a
     # second lane on the Quarterbridge Road entry (film 53.5-54.0 s), two Peel Road lanes into the first
     # mini-roundabout (film 57.0 s, turn arrows), two leaving (film 59.0 s). ESTIMATED: positions across, ends.
+    # St Ninian's crossroads, 13 Dec 2026 (line-paint check): SEEN (2023 film 20.2-21.2 s, survey row 323-385 "lane line
+    # dividing left-turn lane"): a left-turn lane on the Bray Hill approach, a left-turn arrow in it and an ahead arrow in
+    # the lane beside the centre line. ESTIMATED: ends (+-10 m), the line at half the half width.
+    - {from_m: 323, to_m: 384, at: [0.5], basis: "seen (2023 film 20.2-21.2 s): left-turn lane at St Ninian's; position and ends estimated"}
     - {from_m: 1925, to_m: 1940, at: [0.5], basis: "seen (2023 film 53.5-54.0 s, aerial 13 Dec): second entry lane; position estimated"}
     - {from_m: 1962, to_m: 1981, at: [-0.5], basis: "seen (2023 film 57.0 s, aerial 13 Dec): two Peel Road lanes into the junction; position estimated"}
     - {from_m: 2004, to_m: 2110, at: [-0.5], basis: "seen (2023 film 59.0 s, f_0060, f_0061): lane count; positions estimated"}
+    # Peel Road before Braddan Bridge, 13 Dec 2026 (line-paint check): SEEN (2023 film 70.3-73.6 s; survey row 2,420-2,566
+    # "lane line between two lanes same direction"): two race-direction lanes with arrows in both. ESTIMATED: ends, position.
+    - {from_m: 2420, to_m: 2566, at: [0.5], basis: "seen (2023 film 70.3-73.6 s): two race-direction lanes; position and ends estimated"}
     - {from_m: 2650, to_m: 2780, at: [-0.5, 0.5], basis: "seen (2023 film f_0078 to f_0081): lane count; positions estimated"}
   # Painted mini-roundabout discs: [lap station, metres left of the centre line, diameter, basis]. The map has each
   # mini-roundabout as a point on the course's own line where the other road joins (build/lap/junctions.csv), so the
