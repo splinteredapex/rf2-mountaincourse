@@ -331,6 +331,49 @@ def _cc0_paint(rgb, tile, p, rng):
     return texgen.norm_rgb(np.clip(out, 0.02, None))
 
 
+def _cc0_pair(maps, tile, p, rng):
+    """Wall variety (texture budget tier 2, `pair: {set, seam_m, height_k}`): a 2 x 2 tile of two scans of the same
+    tile size, [A B / B A], so a long wall repeats every 2 tiles instead of every tile. Both scans run seamless under
+    the whole tile; a periodic checkerboard, softened over `seam_m` and pushed by the scans' heights (the higher stone
+    wins, so the join follows stone edges instead of a straight line), picks which shows. Each scan is first brought
+    to the same mean brightness and contrast, so the blocks do not read as patches of different tone."""
+    folder = CC0 / p["set"]
+    meta = json.loads((folder / "source.json").read_text(encoding="utf-8"))
+    assert abs(float(meta["tile_m"]) - tile) < 1e-6, f"pair {p['set']}: tile {meta['tile_m']} m, wanted {tile} m"
+    n = maps["rgb"].shape[0]
+    rah = _cc0_img(folder / "rah.jpg", n)
+    other = {"rgb": _cc0_img(folder / "albedo.jpg", n), "normal": _cc0_img(folder / "normal.jpg", n),
+             "rough": rah[..., 0], "ao": rah[..., 1], "height": rah[..., 2]}
+    W = np.array([0.2126, 0.7152, 0.0722])
+    for m_ in (maps, other):                    # same mean and contrast of brightness in both scans
+        L = m_["rgb"] @ W
+        m_["rgb"] = 1 + (m_["rgb"] / L.mean() - 1) * (0.18 / max(float((L / L.mean()).std()), 1e-6))
+        m_["height"] = (m_["height"] - m_["height"].mean()) / max(float(m_["height"].std()), 1e-6)
+    N = 2 * n
+    x = (np.arange(N) + 0.5) / N
+    # periodic checkerboard of the two scans, soft over seam_m (sin crosses 0 at each block edge)
+    s = np.sin(2 * np.pi * x)
+    c = s[None, :] * s[:, None]                 # > 0 on the A blocks (top-left, bottom-right), < 0 on the B blocks
+    soft = float(p.get("seam_m", 0.3)) / (2 * tile) * np.pi * 2
+    hk = float(p.get("height_k", 0.6))
+    out = {}
+    hA = np.tile(maps["height"], (2, 2)).astype(np.float32)
+    hB = np.tile(other["height"], (2, 2)).astype(np.float32)
+    w = np.clip(0.5 + c / max(soft, 1e-3) * 0.5 + (hA - hB) * hk * 0.25, 0, 1).astype(np.float32)   # weight of A
+    for key in maps:
+        a, b = maps[key], other[key]
+        reps = (2, 2, 1) if a.ndim == 3 else (2, 2)
+        A, B = np.tile(a, reps).astype(np.float32), np.tile(b, reps).astype(np.float32)
+        ww = w[..., None] if a.ndim == 3 else w
+        r = A * ww + B * (1 - ww)
+        if key == "normal":
+            v = r * 2 - 1
+            v[..., 2] = np.maximum(v[..., 2], 0.2)
+            r = v / (np.linalg.norm(v, axis=2, keepdims=True) + 1e-9) * 0.5 + 0.5
+        out[key] = r
+    return out
+
+
 def cc0_detail(dname, C, n):
     """Grain for detail `dname` from a committed CC0 scan (assets/cc0/<set>, made by tools/cc0_import.py), as
     texgen would return it, plus its tile in metres and its ambient occlusion; or (None, None, None) when the detail
@@ -349,6 +392,7 @@ def cc0_detail(dname, C, n):
       retile    k: a k x k larger tile, blended from shifted copies (_retile); stochastic scans only, never walls
       mix       {set, share, scale_m, soft, brightness}: a second scan in blotches (_cc0_mix: stone through turf)
       paint     {cover, flake, scale_m, stone}: whitewash over the scan (_cc0_paint: whitewashed rubble)
+      pair      {set, seam_m, height_k}: a 2 x 2 tile of this scan and a second one (_cc0_pair: wall variety)
     The colour map is normalised to mean 1 per channel, so every material still shows its own `colour`/`tint` (the
     film-calibrated colours stay in charge); the scan brings structure, grain, relief, roughness and AO."""
     e = ((C or {}).get("details") or {}).get(dname)
@@ -360,7 +404,7 @@ def cc0_detail(dname, C, n):
         return None, None, None
     meta = json.loads((folder / "source.json").read_text(encoding="utf-8"))
     k = int(e.get("retile", 1))
-    n = int(e.get("size", n)) // k
+    n = int(e.get("size", n)) // k // (2 if e.get("pair") else 1)
     tile = float(e.get("tile_m", meta["tile_m"]))
     alb = _cc0_img(folder / "albedo.jpg", n)
     nm = _cc0_img(folder / "normal.jpg", n)
@@ -369,6 +413,9 @@ def cc0_detail(dname, C, n):
     if k > 1:
         maps = _retile(maps, k, np.random.default_rng(sum(map(ord, dname)) * 31337))
         tile *= k
+    if e.get("pair"):
+        maps = _cc0_pair(maps, tile, e["pair"], np.random.default_rng(sum(map(ord, dname)) * 4421))
+        tile *= 2
     if e.get("mix"):
         maps = _cc0_mix(maps, tile, e["mix"], np.random.default_rng(sum(map(ord, dname)) * 7907))
     W = np.array([0.2126, 0.7152, 0.0722])
@@ -950,11 +997,17 @@ def brand_atlas(put, PS=None, m=None):
     return e, doc
 
 
-def sign_atlas(out_dir, put):
+def sign_atlas(out_dir, put, scale=1):
     """Road sign faces (pipeline/signs.py drew them into build/<section>/sign_atlas.png): one cut-out
     atlas, DXT5 so the shapes (triangles, discs, octagons, flag points) come from the alpha. Faces are
-    retroreflective sheeting: a little more specular than paint."""
-    img = np.asarray(Image.open(out_dir / "sign_atlas.png").convert("RGBA"), float) / 255
+    retroreflective sheeting: a little more specular than paint. scale (settings.sign_atlas_scale, texture budget
+    tier 2): the same atlas drawn larger by the scenery build (sign_atlas_x<k>.png, same UVs)."""
+    src = out_dir / f"sign_atlas_x{int(scale)}.png"
+    if int(scale) <= 1 or not src.exists():
+        if int(scale) > 1:
+            print(f"  road_signs: {src.name} missing (scenery built before the switch): the x1 atlas")
+        src = out_dir / "sign_atlas.png"
+    img = np.asarray(Image.open(src).convert("RGBA"), float) / 255
     put("road_signs.dds", img)
     put("s_road_signs.dds", np.full((64, 64, 3), 0.3))
     return {"shader": SHADERS["bump"], "kind": "cutout", "detail": "road sign atlas", "source": "pipeline/sign_faces.py",
@@ -1272,7 +1325,9 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
     use_photo = use_photo or bool(S.get("use_photo", False))
     import trees
     trees.LEAF_ART = bool(S.get("leaf_art", True))
-    trees.ATLAS_SCALE = int(S.get("leaf_atlas_scale", 1))   # leaf-card atlases drawn at this many times 512 px a cell (UVs unchanged)
+    trees.ATLAS_SCALE = int(S.get("leaf_atlas_scale", 1))
+    import crowds
+    crowds.ATLAS_SCALE = int(S.get("crowd_atlas_scale", 1))   # crowd atlas drawn at this many times 4096 px (UVs unchanged)   # leaf-card atlases drawn at this many times 512 px a cell (UVs unchanged)
     photo_skip = set(S.get("photo_skip", []))
     C0 = dict(cfg.get("cc0") or {}) if cc0 else {}   # committed CC0 scanned sets (assets/cc0); cc0.enabled: false or --no-cc0 = off
     for k_ in [k_ for k_ in (C0.get("details") or {}) if k_ in PROTECTED_DETAILS]:
@@ -1472,7 +1527,7 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
                 entries[name]["pbr"] = "L2IBLSTANDARD"
             continue
         if name == "road_signs":
-            entries[name] = sign_atlas(out_dir, put)
+            entries[name] = sign_atlas(out_dir, put, S.get("sign_atlas_scale", 1))
             continue
         if name == "corner_boards":
             entries[name] = corner_board_atlas(out_dir, put)

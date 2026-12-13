@@ -65,6 +65,9 @@ settings:
   leaf_atlas_scale: 1          # leaf-card atlases at 512 px a cell x this (texture_budget.leaf_atlases sets 2); UVs unchanged
   hedge_edge_px: [2048, 256]   # hedge fringe strip, 8 m x 1 m (texture_budget.hedge_edge sets [4096, 512])
   hoarding_px: [1024, 256]     # one 4 m hoarding print (texture_budget.hoardings sets [2048, 512], the art's own size)
+  sign_atlas_scale: 1          # road sign atlas drawn this many times larger by the scenery build (texture_budget.signs sets 2)
+  crowd_atlas_scale: 1         # crowd atlas 4096 x this (texture_budget.crowd_atlas sets 2); UVs unchanged
+  far_land_px_near: null       # far land tiles within 3 km of the course; null = config/course.yaml horizon.far_land.px_near (2048)
   leaf_art: true               # crowns, clusters, shrubs from scanned leaves (pipeline/leafart.py); false = v16q's drawn ovals
   # CC0 single-leaf scans (ambientCG), fetched to private/photo_textures/leaves by `python pipeline/textures.py fetch --only leaves`
   leaf_sets: [LeafSet001, LeafSet004, LeafSet005, LeafSet010, LeafSet013, LeafSet014, LeafSet016, LeafSet019, LeafSet022, LeafSet024]
@@ -179,6 +182,26 @@ texture_budget:
                                       cc0.details.stonework.size: 2048, cc0.details.whitewash.size: 2048}}
     # tree bark (oak/ash furrowed, beech/sycamore smooth): 1024 -> 2048
     bark:         {on: true, set: {cc0.details.bark.size: 2048, cc0.details.bark_smooth.size: 2048}}
+    # ---- tier 2 (Chris approved 13 Dec, in this order)
+    # wall variety: d_stone / n_stone become a 4 m tile of two dry-stone scans, [rock_wall_05 stacked_stone_wall / the
+    # reverse], joined along stone edges (pipeline/textures.py _cc0_pair), so a long wall repeats every 4 m, not 2 m.
+    # 8192 keeps tier 1's 2,048 texels/m (4096 here = 1,024 texels/m and +0 MB). stacked_stone_wall: Poly Haven 4K, CC0
+    # (real 2.0 m). Overrides `stone` above (items apply in order). SEEN: Manx walls are flat dry slate courses (f_0374,
+    # f_0036); ESTIMATED: that the two scans read as one wall
+    wall_variety: {on: true, set: {cc0.details.stone.size: 8192,
+                                   cc0.details.stone.pair: {set: stacked_stone_wall, seam_m: 0.2, height_k: 1.0}}}
+    # road sign atlas x2 (sign_atlas_x2.png, 4096 x 8192 on the lap, was 2048 x 4096: 440 instead of 220 px/m; +32 MB). The
+    # scenery build draws it (pipeline/signs.py, same packing and UVs, asserted), so it needs a full build, not only textures
+    signs:        {on: true, set: {settings.sign_atlas_scale: 2}}
+    # crowd atlas x2 (8192, +64 MB): vehicles, tents, bikes, flags, sheep drawn at twice the pixels. The rendered people
+    # (assets/crowd/people.png, 256 x 512 a person, re-rendered 13 Dec) are only enlarged until they are rendered and
+    # packed at 512 x 1024 (tools/render_crowd.py res, tools/pack_crowd.py FRONT/SIDE x2): then they use it as they are
+    crowd_atlas:  {on: true, set: {settings.crowd_atlas_scale: 2}}
+    # far land within 3 km of the course (31 tiles of 4.2 km): 2048 -> 4096 px, 2 m -> 1 m a texel (+496 MB). Drawn from
+    # mapped vectors (field parcels, hedge and wall lines, roofs, roads) over Sentinel-2 colour, so the extra texels carry
+    # real detail: hedge lines and field edges on the hills at 1.5-3 km. Made by pipeline/horizon.py (farland.tiles), so it
+    # needs the horizon step of a full build; the horizon UVs move by under half a 2 m texel (half-texel inset)
+    far_land:     {on: true, set: {settings.far_land_px_near: 4096}}
 
 pbr:
   enabled: true
