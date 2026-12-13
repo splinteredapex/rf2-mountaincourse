@@ -16,6 +16,8 @@
    seen (a hedge's leafy fringe card counts at its half-cover line, 0.28 m under its top). Writes
    out/film_check/<tag>/heights.csv and the share within class per class into history.csv (`height:<class>`).
    `--heights-only` runs this step alone (section builds; a few seconds).
+4. Regressions (review-v16v plan 9): the station-sides that agreed in the previous build in history.csv and do not now,
+   one line and out/film_check/<tag>/regressions.csv (`left_agree` in history.csv).
 Renders take ~45 s each (Blender, offline): `key` ~25 min, `all` ~70 min. Frames and renders stay in out/ and work/
 (never committed). Seen = the film frame; the render is the build.
 """
@@ -68,6 +70,27 @@ def film_frame(t, H):
     return im.resize((int(im.width * H / im.height), H))
 
 
+def regressions(out, prev_out, prev_tag):
+    """Station-sides that agreed with the film in the previous build and do not now (review-v16v plan 9): printed as one
+    line, listed in out/regressions.csv. Returns the count (None when the previous build's accuracy.csv is missing)."""
+    a_now, a_prev = out / "accuracy.csv", prev_out / "accuracy.csv"
+    if not (a_now.exists() and a_prev.exists()):
+        print(f"regressions: no accuracy.csv for {prev_tag}; not compared")
+        return None
+    before = {(r["station_m"], r["side"]): r for r in csv.DictReader(open(a_prev, encoding="utf-8"))}
+    lost = [r for r in csv.DictReader(open(a_now, encoding="utf-8"))
+            if r["verdict"] != "agree" and before.get((r["station_m"], r["side"]), {}).get("verdict") == "agree"]
+    with open(out / "regressions.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["station_m", "side", "film_class", "verdict_now", "built_now", "built_before", "film_notes"])
+        for r in lost:
+            w.writerow([r["station_m"], r["side"], r["film_class"], r["verdict"], r["built"],
+                        before[(r["station_m"], r["side"])]["built"], r["film_notes"]])
+    print(f"left 'agree' since {prev_tag}: {len(lost)} station-sides"
+          + (f" (first: {', '.join(r['station_m'] + r['side'] for r in lost[:8])}) -> {out / 'regressions.csv'}" if lost else ""))
+    return len(lost)
+
+
 def accuracy(build, tag, out, hrow=None):
     r = subprocess.run([sys.executable, str(ROOT / "tools/accuracy_check.py"), str(build), "--out", str(out / "accuracy")],
                        capture_output=True, text=True)
@@ -88,6 +111,9 @@ def accuracy(build, tag, out, hrow=None):
         row[f"height:{k_}"] = pct
     hist = ROOT / "out/film_check/history.csv"
     old = list(csv.DictReader(open(hist, encoding="utf-8"))) if hist.exists() else []
+    prev = next((o["tag"] for o in reversed(old) if o.get("tag") and o["tag"] != tag), None)
+    if prev:
+        row["left_agree"] = regressions(out, ROOT / "out/film_check" / prev, prev)
     keys = list(dict.fromkeys([k for o in old for k in o] + list(row)))
     with open(hist, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=keys)
