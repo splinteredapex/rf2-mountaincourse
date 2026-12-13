@@ -855,6 +855,9 @@ class Dressing:
         import raceday
         sc, fs = self.sc, self.film_stats
         old = [(m_, c2) for k2, m_, c2 in getattr(sc, "_log_points", []) if k2 in ("marshal_hut", "marshal_post")]
+        # a permanent hut drawn as a landmark on its map footprint (the Gooseneck's, landmark_models.glazed_hut) is the
+        # same hut the film saw: not drawn twice
+        old += list(getattr(getattr(sc, "landmarks", None), "marshal_points", []))
         done = []
 
         def count(k):

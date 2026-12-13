@@ -5289,9 +5289,9 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 40906,40990,L,edge,stone_wall,mid,1,low stone wall with spectators behind,low,video_harrison,703.9,707.7
 40919,40972,L,edge,stone_wall,mid,1,"dry stone wall with timber rail on top, spectators",high,video_2023,857.9,861.4
 40924,40953,R,edge,open_grass,low,1,"low bank and grass, field beyond",med,video_2023,858.1,860.0
-40929,40959,R,edge,armco,low,1,silver crash barrier with black/white painted kerb at a bend,high,video_harrison,704.8,706.4
+40929,40959,R,edge,open_grass,low,1,"black/white painted kerb at a bend, grass bank behind (13 Dec, Gooseneck check: first read as a silver crash barrier; no barrier inside the bend in the 2023 film 858-862.5 s, the 2026 film f_0353 and f_0355 aerial, or Street View Apr 2010: the pale tops are the raised kerb blocks)",high,video_harrison,704.8,706.4
 40939,40965,L,trees,trees_close,,,elder/hawthorn bush by spectators,low,video_2023,859.0,860.9
-40953,41010,R,edge,open_grass,low,0,"black and white painted kerb on bend, grass bank behind",high,video_2023,860.0,863.7
+40953,41010,R,edge,sod_bank,low,1,"black and white painted kerb on bend, grass bank behind (13 Dec, Gooseneck check: drawn as a low turf bank, was open_grass; SEEN 2023 film 860.3-862.5 s, Street View Apr 2010 and the 2026 aerial f_0355: a short grass bank about 1 m high behind the kerb, bare earth at its foot over a ditch; the yellow-flowered clumps stand further up the field, not on its crest; height ESTIMATED; no hedge or wall on it)",high,video_2023,860.0,863.7
 40959,41402,R,edge,open_grass,low,2,grass verge then open moor with sea view; right side only glimpsed under fairing,low,video_harrison,706.4,715.8
 40972,41010,L,edge,hedge_bank,mid,2,grass bank with gorse; marshal shelter on top,med,video_2023,861.4,863.7
 40979,41001,L,building,house_detached,,5+,building far left beyond spectators,low,video_harrison,707.3,708.1
