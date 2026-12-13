@@ -554,6 +554,11 @@ materials:
   hedge:           {shader: bump, detail: hedge, colour: [62, 76, 44], spec: [0.08, 8]}
   fence:           {shader: bump, detail: timber, colour: [112, 94, 72], spec: [0.05, 8]}
   fence_mesh:      {shader: bump, detail: mesh, colour: [128, 130, 128], reflect: 0.05, spec: [0.3, 20]}
+  # The Mountain's white culvert walls (13 Dec; pipeline/mountain_walls.py, data/mountain_white_walls.csv): whitewashed
+  # rubble on the stone grain and relief, the black-yellow-black band near the foot, road spray, algae streaks and chipped
+  # paint drawn into one colour map (textures.mtn_white_wall; UV v = height above the verge + 0.5 m). Legacy bump shader
+  # (scenery IBL is off). SEEN: white, band colours and order (2023 onboard 904.9 and 919.4 s). ESTIMATED: tones, heights.
+  wall_mtn_white:  {shader: bump, detail: stone, pattern: mtn_white_wall, pattern_tile_m: 4, colour: [210, 210, 204], spec: [0.05, 8]}   # pattern_tile_m: its v regions need 4 m (the stone detail tiles every 2 m)
   metal:           {shader: bump, detail: metal, colour: [150, 152, 155], reflect: 0.12, spec: [0.5, 30]}
 
   # ---- buildings (the scenery layer's atlases win where it uses them)

@@ -358,6 +358,7 @@ improve the quality and textures dramatically." Plan: `docs/reviews/evaluation-2
 | Cut-slope faces | a grass card every 2-5 m, a shrub every 6-16 m | Moor plants at 0.5 a m2 of face, what grows read from the film notes (gorse, bracken, heather) | `moor_cover.v2.slope_per_m2: 0` |
 | Shrubs above the moor line | flavour heather/bracken and mapped-scrub gorse as `veg_shrubs` blobs (the dark dots on the hill) | The same places as moor plants | `moor_cover.v2.shrubs_above` |
 | Mountain walls | lap-wide `stone_wall` (lightened to the lowland films in ea425e6) | `wall_moor` [110, 108, 104] for stone-wall objects above 230 m (films: dark slate, grey rubble no lighter than the road) | `scenery.moor_walls.enabled` |
+| White culvert walls, Gooseneck to Bungalow (13 Dec) | grey armco, or a stone bridge parapet with adverts and bale runs, where the survey misread them | 12 whitewashed walls from `data/mountain_white_walls.csv` (`pipeline/mountain_walls.py`): 0.9 m, upright rounded coping stones (LOD0), rounded end blocks, black-yellow-black band near the foot (texture `mtn_white_wall`, material `wall_mtn_white`); all bare on race day (SEEN 2023, 2025, 2017) | `scenery.mountain_white_walls.enabled` (+ the `race_day.survey_barriers.clip` entries of 13 Dec) |
 | Hill mist | shells on at Medium and up | off; `variants/mist.scn` | `mist.draw` (track.yaml) |
 
 SEEN (2023 onboard 42.5-54 km): straw tussocks to the verge, long straw grass with seed heads at the tarmac (49,000 R,

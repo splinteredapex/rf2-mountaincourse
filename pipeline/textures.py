@@ -421,6 +421,8 @@ def pattern(name, rgb, size_m):
         red = (np.floor(x) % 2 == 0)[None, :].repeat(h, 0)
         col = np.where(red[..., None], [0.70, 0.10, 0.09], [0.86, 0.86, 0.84])
         return rgb / rgb.reshape(-1, 3).mean(0) * col
+    if name == "mtn_white_wall":
+        return mtn_white_wall(rgb, size_m)
     if name == "banner":              # 4 m tile: two plain panels and one SPLINTERED APEX panel
         from PIL import ImageDraw, ImageFont
         img = Image.new("RGB", (w, h), (20, 40, 90))
@@ -437,6 +439,71 @@ def pattern(name, rgb, size_m):
         col = np.asarray(img, float) / 255
         return rgb / rgb.reshape(-1, 3).mean(0) * col
     return None
+
+
+def _periodic_noise(shape, scale_px, rng):
+    """Smooth noise that tiles both ways (an FFT-filtered random field), zero mean, unit spread."""
+    h, w = shape
+    f = np.fft.fft2(rng.normal(size=(h, w)))
+    fy = np.fft.fftfreq(h)[:, None]
+    fx = np.fft.fftfreq(w)[None, :]
+    g = np.exp(-((fx * scale_px[0]) ** 2 + (fy * scale_px[1]) ** 2) * 2.0)
+    n = np.real(np.fft.ifft2(f * g))
+    return (n - n.mean()) / max(n.std(), 1e-9)
+
+
+def mtn_white_wall(rgb, size_m, v0=1.0):
+    """The Mountain's white culvert walls (pipeline/mountain_walls.py): u along the wall, v = height above the verge + v0
+    (metres; tile size_m, 4 x 4 m: materials.yaml pattern_tile_m). Road face (v 0..2.2): earth below the verge, a road-spray foot, the black-yellow-black
+    band from the verge up (black 0-0.10 m, yellow 0.10-0.22, black 0.22-0.31: ESTIMATED from the 2023 onboard at
+    919.4 s, 2025 742 s and Street View 2010; the first renders' white foot and thin yellow read grey at speed), whitewash above with green-grey algae streaks hanging from the coping and chipped paint showing the
+    grey stone. v 2.2 and up: weathered whitewash (back face, coping, end blocks). The stone grain (`rgb`) shows through
+    as the rubble under the paint. SEEN: white, band colours and order. ESTIMATED: every height, the weathering."""
+    h, w = rgb.shape[:2]
+    rng = np.random.default_rng(1913)                 # fixed: the same wall every build
+    y = (np.arange(h) + 0.5) / h * size_m[1]
+    hv = (size_m[1] - y)[:, None].repeat(w, 1)        # v (metres) of each row: image row 0 is the top of the tile
+    hg = hv - v0                                      # height above the verge on the road face
+    lum = rgb.mean(-1) / rgb.mean()
+    stone = np.clip(lum, 0.55, 1.4)
+    px_m = w / size_m[0]
+    n_big = _periodic_noise((h, w), (px_m * 0.6, px_m * 0.6), rng)
+    n_mid = _periodic_noise((h, w), (px_m * 0.15, px_m * 0.15), rng)
+    n_fine = _periodic_noise((h, w), (px_m * 0.03, px_m * 0.03), rng)
+    n_vert = _periodic_noise((h, w), (px_m * 0.05, px_m * 1.2), rng)      # streaks: long down the face, thin across
+    white = np.array([0.87, 0.87, 0.84])
+    col = white[None, None, :] * (0.86 + 0.14 * stone[..., None]) * (1.0 + 0.025 * n_big[..., None])
+    # mortar joints and hollows of the rubble hold dirt under the paint
+    col *= (1.0 - 0.10 * np.clip(0.9 - stone, 0, 1)[..., None] * 3.0)
+    face = hv < v0 + 1.2
+    # chipped paint: grey stone showing in small patches
+    chip = (n_mid + 0.6 * n_fine > 2.7)              # fewer than the first render (the film's faces read clean)
+    grey = np.array([0.52, 0.51, 0.49])[None, None, :] * stone[..., None]
+    col = np.where(chip[..., None], grey, col)
+    # algae and dirt streaks from the coping down the road face (green-grey), and on the weathered region
+    streak = np.clip(n_vert - 0.6, 0, None) * np.clip((hg - 0.25) / 0.6, 0, 1) * face
+    streak += np.clip(n_vert - 1.0, 0, None) * 0.6 * ~face
+    algae = np.array([0.46, 0.50, 0.40])
+    a_ = np.clip(streak * 0.5, 0, 0.55)[..., None]
+    col = col * (1 - a_) + algae[None, None, :] * stone[..., None] * a_
+    # the band, its edges a little ragged (hand-painted), the yellow weathered
+    wob = 0.006 * n_fine
+    black = np.array([0.06, 0.06, 0.06])
+    yellow = np.array([0.80, 0.64, 0.10]) * (1.0 + 0.04 * n_mid[..., None]) * (0.92 + 0.08 * stone[..., None])
+    hb = hg + wob
+    is_b = face & (((hb >= -0.02) & (hb < 0.10)) | ((hb >= 0.22) & (hb < 0.31)))
+    is_y = face & (hb >= 0.10) & (hb < 0.22)
+    bl = black[None, None, :] * (0.9 + 0.2 * stone[..., None])
+    col = np.where(is_b[..., None] & ~chip[..., None], bl, col)
+    col = np.where(is_y[..., None] & ~chip[..., None], yellow, col)
+    # road spray at the foot: grey-brown, fading up to about 0.12 m, patchy (over the black, faint)
+    spray = np.clip(1.0 - hg / (0.12 + 0.04 * n_mid), 0, 1) ** 1.5 * (0.35 + 0.2 * n_big).clip(0, 1) * face
+    dirt = np.array([0.30, 0.28, 0.24])
+    col = col * (1 - spray[..., None]) + dirt[None, None, :] * stone[..., None] * spray[..., None]
+    # below the verge: earth
+    soil = np.array([0.20, 0.18, 0.15])[None, None, :] * stone[..., None]
+    col = np.where((face & (hg < -0.02))[..., None], soil, col)
+    return np.clip(col, 0, 1)
 
 
 def advert(name, tex, put, board_m=(4.0, 1.0)):
@@ -1509,7 +1576,18 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
                 e["pbr"] = pbr_docs[name]["shader"]
         else:   # bump: one colour texture with the grain baked in
             col = rgb_d * target
-            if spec.get("pattern"):
+            # pattern_tile_m: a pattern laid out in metres over a bigger tile than the detail's (mtn_white_wall: 4 m, its
+            # v regions for the road face, back, coping and end blocks; the stone detail tiles every 2 m): the grain is
+            # repeated to fill it at the same pixel count, and the UVs scale to the pattern's tile
+            ptile = float(spec.get("pattern_tile_m", dtile)) if spec.get("pattern") else dtile
+            if ptile != dtile:
+                reps = max(1, int(round(ptile / dtile)))
+                big = np.tile(rgb_d, (reps, reps, 1))
+                hh_, ww_ = rgb_d.shape[:2]
+                rgb_p = big.reshape(hh_, reps, ww_, reps, 3).mean((1, 3))
+                p = pattern(spec["pattern"], rgb_p, (ptile, ptile))
+                col = p if p is not None else rgb_p * target
+            elif spec.get("pattern"):
                 p = pattern(spec["pattern"], rgb_d, (dtile, dtile))
                 col = p if p is not None else col
             put(f"c_{name}.dds", np.clip(col, 0, 1), reflect=refl)
@@ -1521,7 +1599,7 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
                     name, put, kind, dname, np.clip(col, 0, 1), detail(dname), None, PS,
                     pbr_scen[name], vcol_on(name, spec, pbr_scen[name]), put_bc5)
                 e["pbr"] = "L2IBLSTANDARD"
-            B = [1 / dtile, 1 / dtile]
+            B = [1 / ptile, 1 / ptile]
             e["uv"] = {"UV_A": B, "UV_B": B, "UV_C": B, "UV_D": B}
         e["specular"] = [float(level)] * 3
         e["specular_power"] = int(power)

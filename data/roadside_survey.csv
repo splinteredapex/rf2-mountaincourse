@@ -5375,10 +5375,10 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 42698,43202,R,edge,open_moor,low,3-5,"grass verge falling away, open moor and sea view; side often hidden by fairing",low,video_harrison,734.2,743.7
 42713,42958,R,edge,open_grass,low,2,"grass slope, no fence close",med,video_2023,897.0,902.7
 42947,43040,L,edge,sod_bank,mid,1,"grass bank, white painted kerb mark",med,video_2023,902.3,904.9
-42958,42986,R,edge,armco,mid,1,white-painted armco with yellow band,med,video_2023,902.7,903.7
+42958,42986,R,edge,bridge_parapet,mid,1,"white-painted armco with yellow band (13 Dec, mountain walls: misread; the frames show a whitewashed stone culvert wall with castellated coping and a black-yellow-black band near the foot, bare; drawn from data/mountain_white_walls.csv)",med,video_2023,902.7,903.7
 42986,43024,R,edge,open_grass,low,2,"tarmac apron, marshals and small monument",low,video_2023,903.7,904.6
 42993,43015,R,building,other,,3-5,small stone monument/cairn on apron,low,video_2023,903.9,904.4
-43024,43067,R,edge,armco,mid,1,white-painted armco with yellow band,med,video_2023,904.6,905.6
+43024,43067,R,edge,bridge_parapet,mid,1,"white-painted armco with yellow band (13 Dec, mountain walls: misread; the frames show a whitewashed stone culvert wall with castellated coping and a black-yellow-black band near the foot, bare; drawn from data/mountain_white_walls.csv)",med,video_2023,904.6,905.6
 43040,43088,L,edge,unclear,,,"wide tarmac apron, nothing close",low,video_2023,904.9,906.2
 43051,43051,R,furniture,road_sign,,3-5,blue one-way arrow sign,high,video_2023,905.1,905.1
 43067,43220,R,edge,fence_post_wire,low,2,grass verge then fence posts; black/white marker posts,med,video_2023,905.6,909.8
@@ -5407,8 +5407,8 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 43550,43572,L,edge,barrier_temp,mid,0,padded barriers under marshal scaffold,high,video_2023,917.8,918.3
 43555,43577,L,building,other,,1,"teal marshal cabin on scaffold tower, padded base",high,video_2023,917.9,918.4
 43564,43564,L,furniture,marshal_post,,1,scaffold tower with marshals,high,video_2023,918.1,918.1
-43572,43646,L,edge,armco,mid,1,white-painted armco with yellow band,med,video_2023,918.3,919.8
-43591,43667,R,edge,armco,mid,1,white-painted armco with yellow band,med,video_2023,918.7,920.2
+43572,43646,L,edge,bridge_parapet,mid,1,"white-painted armco with yellow band (13 Dec, mountain walls: misread; the frames show a whitewashed stone culvert wall with castellated coping and a black-yellow-black band near the foot, bare; drawn from data/mountain_white_walls.csv)",med,video_2023,918.3,919.8
+43591,43667,R,edge,bridge_parapet,mid,1,"white-painted armco with yellow band (13 Dec, mountain walls: misread; the frames show a whitewashed stone culvert wall with castellated coping and a black-yellow-black band near the foot, bare; drawn from data/mountain_white_walls.csv)",med,video_2023,918.7,920.2
 43646,43706,L,edge,barrier_temp,mid,1,"red/white barriers, rock spoil behind",high,video_2023,919.8,920.9
 43667,44342,R,edge,fence_post_wire,low,3-5,"posts and wire, steep slope down to valley",med,video_2023,920.2,931.1
 43706,43917,L,edge,sod_bank,high,0,grass and bracken bank 1.5-2 m,med,video_2023,920.9,924.5
@@ -5457,8 +5457,8 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 45548,45591,L,edge,sod_bank,mid,1,grass bank with bracken,med,video_2023,948.2,948.8
 45566,45605,L,edge,rock_cutting,high,2,"large loose-rock armoured slope (dark grey blocks), grass beyond",high,video_harrison,780.0,780.5
 45574,45574,R,furniture,road_sign,,1,black/white road-edge marker post (approximate position),low,video_harrison,780.1,780.1
-45591,45611,L,edge,barrier_temp,mid,1,"white padded barrier on yellow/black kerb, short section",low,video_2023,948.8,949.1
-45591,45611,R,edge,barrier_temp,mid,1,"white padded barrier on yellow/black armco, short section",med,video_2023,948.8,949.1
+45591,45611,L,edge,bridge_parapet,mid,1,"white padded barrier on yellow/black kerb, short section (13 Dec, mountain walls: misread; the frames show a whitewashed stone culvert wall with castellated coping and a black-yellow-black band near the foot, bare; drawn from data/mountain_white_walls.csv)",low,video_2023,948.8,949.1
+45591,45611,R,edge,bridge_parapet,mid,1,"white padded barrier on yellow/black armco, short section (13 Dec, mountain walls: misread; the frames show a whitewashed stone culvert wall with castellated coping and a black-yellow-black band near the foot, bare; drawn from data/mountain_white_walls.csv)",med,video_2023,948.8,949.1
 45605,45722,L,edge,sod_bank,high,1,"steep grass bank, fence on top",med,video_harrison,780.5,782.0
 45611,45731,L,edge,sod_bank,mid,1,"grass and gorse bank, drain at the foot",med,video_2023,949.1,951.0
 45611,45832,R,edge,open_moor,low,0,grass verge falling to open moor; delineator posts; blue padded barrier ahead L,med,video_2023,949.1,952.6
@@ -5472,8 +5472,8 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 45832,45920,R,edge,fence_post_wire,mid,3-5,wire fence on timber posts 3-5 m out,med,video_2023,952.6,954.0
 45832,45832,R,furniture,road_sign,,1,black/white road-edge marker post (approximate position),low,video_harrison,783.4,783.4
 45910,45910,R,furniture,road_sign,,1,black/white road-edge marker post (approximate position),low,video_harrison,784.4,784.4
-45914,45939,L,edge,barrier_temp,mid,1,"white padded barrier on yellow/black kerb, about 30 m long",high,video_2023,953.9,954.3
-45920,45939,R,edge,barrier_temp,mid,1,"white padded barrier on yellow/black kerb, about 30 m long",high,video_2023,954.0,954.3
+45914,45939,L,edge,bridge_parapet,mid,1,"white padded barrier on yellow/black kerb, about 30 m long (13 Dec, mountain walls: misread; the frames show a whitewashed stone culvert wall with castellated coping and a black-yellow-black band near the foot, bare; drawn from data/mountain_white_walls.csv)",high,video_2023,953.9,954.3
+45920,45939,R,edge,bridge_parapet,mid,1,"white padded barrier on yellow/black kerb, about 30 m long (13 Dec, mountain walls: misread; the frames show a whitewashed stone culvert wall with castellated coping and a black-yellow-black band near the foot, bare; drawn from data/mountain_white_walls.csv)",high,video_2023,954.0,954.3
 45926,45926,L,furniture,road_sign,high,3-5,yellow warning triangle with bend arrow on a white post; small TT board beside it,high,video_2023,954.1,954.1
 45939,47060,L,edge,sod_bank,low,1,"low grass bank and ditch, wire fence behind at 3-5 m; moorland beyond. Fence on the skyline",med,video_2023,954.3,976.6
 45939,46195,R,edge,fence_post_wire,mid,3-5,wire fence on timber posts; orange windsock on a pole about 46020,med,video_2023,954.3,959.4

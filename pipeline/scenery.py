@@ -49,7 +49,7 @@ COLOURS = {  # preview colours; real materials and TDF surface types are set in 
     "scrub": [0.38, 0.42, 0.22], "moor_grass": [0.38, 0.42, 0.22], "moor_bank": [0.38, 0.42, 0.22], "moor_verge": [0.36, 0.44, 0.22], "hardstanding": [0.55, 0.55, 0.53], "carpark": [0.33, 0.33, 0.35],
     "sand": [0.80, 0.74, 0.55], "rock": [0.50, 0.48, 0.45], "water": [0.20, 0.35, 0.50],
     "pavement": [0.62, 0.62, 0.60], "kerb": [0.75, 0.75, 0.72], "road_side": [0.30, 0.30, 0.32], "road_mouth": [0.26, 0.26, 0.28],
-    "wall_house": [0.86, 0.82, 0.74], "wall_white": [0.90, 0.89, 0.86], "wall_industrial": [0.62, 0.64, 0.66], "wall_brick": [0.62, 0.38, 0.30],
+    "wall_house": [0.86, 0.82, 0.74], "wall_white": [0.90, 0.89, 0.86], "wall_mtn_white": [0.90, 0.90, 0.87], "wall_industrial": [0.62, 0.64, 0.66], "wall_brick": [0.62, 0.38, 0.30],
     "roof_slate": [0.28, 0.30, 0.34], "roof_flat": [0.42, 0.42, 0.42], "stone_wall": [0.58, 0.55, 0.50], "wall_moor": [0.43, 0.42, 0.41],
     "bank": [0.30, 0.42, 0.20], "straw": [0.85, 0.74, 0.40], "air_fence": [0.80, 0.12, 0.10], "air_fence_blue": [0.13, 0.29, 0.63], "air_fence_white": [0.87, 0.87, 0.85], "board_red": [0.66, 0.13, 0.12], "board_blue": [0.10, 0.21, 0.50], "board_black": [0.10, 0.10, 0.11], "bale_white": [0.89, 0.89, 0.87], "bale_orange": [0.86, 0.43, 0.12],
     "barrier_red_white": [0.90, 0.35, 0.30], "banner": [0.95, 0.80, 0.10], "fence_mesh": [0.60, 0.62, 0.64], "fence_heras": [0.60, 0.62, 0.64], "marshal_hut": [0.25, 0.40, 0.30], "hedge": [0.18, 0.33, 0.14], "fence": [0.45, 0.36, 0.26], "fence_wire": [0.40, 0.33, 0.25], "tree_trunk": [0.32, 0.24, 0.16],
@@ -1266,6 +1266,12 @@ class Scenery:
         # ---- edges from the film survey (first, after the mapped barriers, which keep their exact line)
         self.surveyed = np.zeros((len(self.st), 2), bool)
         src = {"map": self.lined.copy()}
+        # the Mountain's white culvert walls the films show (data/mountain_white_walls.csv; pipeline/mountain_walls.py),
+        # before the survey's own edges, which read them as armco and bales: they stand where their rows say
+        mww_ = self.c.get("mountain_white_walls") or {}
+        if mww_.get("enabled", False):
+            import mountain_walls
+            self.stats["mountain_white_walls"] = mountain_walls.draw(self, lay, surface, P, mww_)
         if self.c.get("use_film_survey", True):
             self._survey_edges(lay, surface, P)
             self._survey_trees(lay, surface, P)
@@ -4780,6 +4786,9 @@ class Scenery:
         # 10 m cells where the survey has its own reading of the trees (kind = trees, drawn by _survey_trees): there the
         # trees an edge row's note mentions are not planted a second time
         tree_cells = set()
+        for f_ in self._tree_fixes():      # trees placed one by one from the film (scenery.survey_tree_fixes)
+            for c in range(int(float(f_["from_m"]) // 10), int(float(f_["to_m"]) // 10) + 1):
+                tree_cells.update((sd_, c) for sd_ in (("L", "R") if f_["side"] == "B" else (f_["side"],)))
         for r in rows_:
             if r["kind"] == "trees" and rank.get((r["film"], r["confidence"]), 0) >= 2:
                 a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
@@ -4794,9 +4803,12 @@ class Scenery:
         if self.c.get("edge_behind_barriers", True):
             rows_ = self._behind_barriers(rows_)
         newer = []
+        mww_on = bool((self.c.get("mountain_white_walls") or {}).get("enabled", False))
         for r in rows_:
             if r["kind"] != "edge" or r["value"] not in SURVEY_EDGE:
                 continue
+            if mww_on and "mountain_white_walls.csv" in r.get("notes", ""):
+                continue        # a white culvert wall the walls file draws to its own stations (pipeline/mountain_walls.py)
             if SURVEY_EDGE[r["value"]] is None and r["value"] in ("open_grass", "open_moor", "open_verge") and \
                     re.search(r"(wire|post)[- ]?(and[- ]wire )?fenc|fence (behind|beyond)|fenced", r.get("notes", ""), re.I) and \
                     not re.search(r"\bno fenc", r.get("notes", ""), re.I):
@@ -5266,6 +5278,12 @@ class Scenery:
         if self.c.get("gateposts", True):
             self._gateposts(gaps, st0, surface, P, lay)
 
+    def _tree_fixes(self):
+        """Enabled scenery.survey_tree_fixes entries (from_m, to_m, side, trees: [{station_m, beyond_m, species, height_m}])."""
+        if not self.c.get("survey_trees", True):
+            return []
+        return [f_ for f_ in self.c.get("survey_tree_fixes") or [] if f_.get("enabled", True)]
+
     def _survey_trees(self, lay, surface, P):
         """Trees from the film survey's own tree rows (data/roadside_survey.csv, kind = trees), which no generator read
         before 12 Dec: `canopy_over_road` (crowns meet over the road: a tree every 5-9 m, 9-14 m tall, 2.2-3.5 m from
@@ -5288,9 +5306,25 @@ class Scenery:
                 for c10 in range(int(a // 10), int(b // 10) + 1):
                     if q > best.get((side, c10), (0, ""))[0]:
                         best[(side, c10)] = (q, r["value"], r.get("notes") or "")
+        # scenery.survey_tree_fixes: where a reviewer placed the trees one by one from the frames, the rows' rule plants
+        # nothing and the listed trees stand instead (13 Dec, after the Gooseneck on the right)
+        self._surf = surface
+        for f_ in self._tree_fixes():
+            for side in ("L", "R") if f_["side"] == "B" else (f_["side"],):
+                for c10 in range(int(float(f_["from_m"]) // 10), int(float(f_["to_m"]) // 10) + 1):
+                    best[(side, c10)] = (99, "fixed", "")
+                sg_ = 1.0 if side == "L" else -1.0
+                for t_ in f_.get("trees") or []:
+                    i = int(np.argmin(np.abs(self.st - float(t_["station_m"]))))
+                    if abs(float(self.st[i]) - float(t_["station_m"])) > 5.0:
+                        continue                    # outside this section
+                    o = self.half[i] + float(t_.get("beyond_m", 4.0))
+                    x_, y_ = float(self.pe[i] + sg_ * self.le[i] * o), float(self.pn[i] + sg_ * self.ln[i] * o)
+                    self._tree(lay, x_, y_, float(surface(np.array([x_]), np.array([y_]))[0]), P,
+                               h=float(t_.get("height_m", 8.0)), species=t_.get("species", "sycamore"), full=True)
+                    self.stats["survey_tree_fix_trees"] = self.stats.get("survey_tree_fix_trees", 0) + 1
         if not best:
             return
-        self._surf = surface
         fv_ = self.c.get("film_verdure", True)
         jm = self.junctions()
         btree = shapely.STRtree([g for _, g in self.buildings]) if self.buildings else None
@@ -6150,7 +6184,8 @@ def write_obj(path: Path, lay: Layer, colours: dict, suffix: str = ""):
                 for (x, y, z), (r, g, b) in zip(mesh.v, col):
                     f.write(f"v {x:.3f} {z:.3f} {-y:.3f} {r:.3f} {g:.3f} {b:.3f}\n")
             base_mat = mat.split("#")[0]
-            vt = mesh.vt if base_mat in ATLAS or base_mat in ("veg_crowns", "veg_clusters", "veg_shrubs", "veg_moor", "fence_wire", "bld_window", "bld_door", "bld_brand", "hedge_edge", "crowd", road_signs.MATERIAL, "race_pad", "camp_kit") or \
+            vt = mesh.vt if base_mat in ATLAS or base_mat in ("veg_crowns", "veg_clusters", "veg_shrubs", "veg_moor", "fence_wire", "bld_window", "bld_door", "bld_brand", "hedge_edge", "crowd", road_signs.MATERIAL, "race_pad", "camp_kit",
+                                                     "wall_mtn_white") or \
                 base_mat.startswith(("ad_", "af_ad_", "age_")) else metre_uvs(mesh)
             if base_mat in _aged_mats():   # aged barriers (wear.py): u metres along, v 0 at the foot to 1 at the top, as
                 given = [tuple(t) != (0.5, 0.5) for t in mesh.vt]       # the generator gave them; else as a printed board
