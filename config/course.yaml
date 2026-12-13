@@ -192,7 +192,7 @@ drives:                        # fusing logged runs into a road profile (pipelin
   final_smooth_m: 6            # smoothing of the fused profile
   rtk_weight: 25               # an RTK pass counts this many times a phone pass
   # Pinned datum (open-data level the profile is shifted onto). 61.6 m is what the 8 Dec profile used (v16w and
-  # before); refits since then come out 0.63 m higher (DEM read cubic since v14). Pinned so a refit does not lift
+  # before); refits since then come out 0.63 m higher (cause not traced). Pinned so a refit does not lift
   # or drop the whole lap. null = take it from the data (fuse_drives.py prints it).
   datum_shift_m: 61.6
   # 13 Dec (Chris approved, docs/car-run-20261213.md): the shared bike rides' barometers lag, which put every
