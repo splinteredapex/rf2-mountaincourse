@@ -25,6 +25,7 @@ Kinds of entry:
   wall       a boundary wall seen in a film: along station_ref [from, to] on `side`, beyond_edge_m from the
              road edge (one number, or [at the start, at the end]), height_m, look
   board      a plain name board on two posts (an entrance sign seen in a film): our own block lettering, no logo
+  tree       a named specimen tree on its mapped point (`map_tree:`, the map's land layer), species and height set
 """
 from __future__ import annotations
 import csv
@@ -241,6 +242,8 @@ class Landmarks:
                     lamp_standard(self, it, lay, surface, P)
                 elif kind == "wall":
                     self._wall_run(it, lay, surface, P)
+                elif kind == "tree":
+                    self._tree(it, lay, surface, P)
                 elif kind == "board":
                     from landmark_models import name_board
                     name_board(self, it, lay, surface, P)
@@ -276,6 +279,25 @@ class Landmarks:
                 raise _NotFound                 # outside this section (it stood at the section's end in a section build)
             return self._station_index(it["station_ref"]), None
         raise _NotFound
+
+    def _tree(self, it, lay, surface, P):
+        """A named specimen tree on its mapped point (`map_tree:` the name of a tree point in the map's land layer,
+        e.g. the Jubilee Oak on the island at Braddan Bridge), drawn with the scenery's own tree model at full
+        crown. height_m and species from the entry (ESTIMATED unless its notes say otherwise)."""
+        from scenery import load
+        sc = self.sc
+        want = str(it.get("map_tree", "")).lower()
+        hits = load(sc.root / "data/raw/iom_land.parquet", sc.line.buffer(float(it.get("reach_m", 120.0))),
+                    lambda r: r.get("subtype") == "tree" and isinstance(r.get("names"), dict)
+                    and ((r["names"] or {}).get("primary") or "").lower() == want) if want else []
+        if not hits:
+            raise _NotFound
+        p = hits[0][1]
+        p = p if p.geom_type == "Point" else p.centroid
+        x, y = p.x + float(it.get("shift_e_m", 0.0)), p.y + float(it.get("shift_n_m", 0.0))
+        z = float(surface(np.array([x]), np.array([y]))[0])
+        sc._tree(lay, x, y, z, P, h=float(it.get("height_m", 14.0)), species=it.get("species", "oak"), full=True)
+        self.rows.append(self._row(it, Point(x, y), "tree", "map point; size estimated"))
 
     def _wall_run(self, it, lay, surface, P):
         sc = self.sc
@@ -616,6 +638,8 @@ class Landmarks:
                 tt /= np.maximum(np.linalg.norm(tt, axis=1, keepdims=True), 1e-9)
                 nrm = np.c_[-tt[:, 1], tt[:, 0]]
                 z = surface(d[:, 0], d[:, 1])
+                # the Fell rail, poles and wire only where a rider sees them: within detail_m of the course
+                near_ = shapely.distance(shapely.points(d), sc.line) < float(it.get("detail_m", 90.0))
                 for j in range(len(d) - 1):
                     lift = 0.012 if (on_road[j] or on_road[j + 1]) else 0.06
                     if not (on_road[j] or on_road[j + 1]):          # ballast bed off the road
@@ -630,20 +654,74 @@ class Landmarks:
                         lay.look("Rail", "tram_rail", *d[j], [P(*a0, z[j] + lift + 0.04), P(*b0, z[j] + lift + 0.04),
                                                               P(*b1, z[j + 1] + lift + 0.04), P(*a1, z[j + 1] + lift + 0.04)],
                                  np.array([0, 0, 1.0]), corners=False)
+                    if it.get("fell_rail", True) and not (on_road[j] or on_road[j + 1]) and near_[j]:
+                        # the raised centre (Fell) rail between the running rails, off the road (photograph Geograph
+                        # 8385399: both tracks of the Bungalow loop carry it up to the crossing)
+                        a0, a1 = d[j] - nrm[j] * 0.04, d[j + 1] - nrm[j + 1] * 0.04
+                        b0, b1 = d[j] + nrm[j] * 0.04, d[j + 1] + nrm[j + 1] * 0.04
+                        lay.look("Rail", "tram_rail", *d[j], [P(*a0, z[j] + 0.26), P(*b0, z[j] + 0.26), P(*b1, z[j + 1] + 0.26),
+                                                              P(*a1, z[j + 1] + 0.26)], np.array([0, 0, 1.0]), corners=False)
+                        for s_ in (-1, 1):
+                            e0, e1 = d[j] + nrm[j] * s_ * 0.04, d[j + 1] + nrm[j + 1] * s_ * 0.04
+                            pts_ = [P(*e0, z[j] + 0.06), P(*e1, z[j + 1] + 0.06), P(*e1, z[j + 1] + 0.26), P(*e0, z[j] + 0.26)]
+                            lay.look("Rail", "tram_rail", *d[j], pts_ if s_ < 0 else pts_[::-1], np.array([*(nrm[j] * s_), 0.0]), corners=False)
                 n_cross += int(on_road.any())
-                # overhead line poles every pole_spacing_m on one side, not on the road
-                sp = float(it.get("pole_spacing_m", 35.0))
-                for dist in np.arange(sp / 2, part.length, sp):
+                # overhead line: poles every pole_spacing_m on one side and one each side of a road crossing, each with a
+                # cross-arm over the track; a contact wire over the track from arm to arm, across the road too
+                # (photograph Geograph 8385399; 2023 onboard 1027.5-1029.0 s: a pole with a cross-arm by the crossing).
+                # Wooden poles with red-oxide steel arms; SIZES ESTIMATED.
+                import street_furniture as sf
+                sp = float(it.get("pole_spacing_m", 30.0))
+                cs_ = np.arange(0.0, part.length, 1.0)
+                pts_ = shapely.points(np.c_[[part.interpolate(x_).x for x_ in cs_], [part.interpolate(x_).y for x_ in cs_]])
+                inside = shapely.contains(road.buffer(1.0), pts_)
+                dists = [x_ for x_ in np.arange(sp / 2, part.length, sp)]
+                if inside.any():
+                    d_in, d_out = float(cs_[inside].min()), float(cs_[inside].max())
+                    dists = [x_ for x_ in dists if not (d_in - 12.0 < x_ < d_out + 12.0)]
+                    dists += [x_ for x_ in (d_in - 4.5, d_out + 4.5) if 0.0 <= x_ <= part.length]
+                    fm = float(it.get("fence_m", 25.0))
+                    if fm > 0:                                   # white post-and-rail fence along the track by the crossing
+                        for lo_, hi_ in ((max(d_in - 2.0 - fm, 0.0), d_in - 2.0), (d_out + 2.0, min(d_out + 2.0 + fm, part.length))):
+                            if hi_ - lo_ < 3.0:
+                                continue
+                            dd_ = np.arange(lo_, hi_, 2.0)
+                            cl_ = np.array([[part.interpolate(x_).x, part.interpolate(x_).y] for x_ in dd_])
+                            tg_ = np.gradient(cl_, axis=0)
+                            tg_ /= np.maximum(np.linalg.norm(tg_, axis=1, keepdims=True), 1e-9)
+                            nm_ = np.c_[-tg_[:, 1], tg_[:, 0]]
+                            for s_ in (-1, 1):
+                                fd = cl_ + nm_ * s_ * float(it.get("fence_off_m", 2.1))
+                                sf.railings(lay, fd, surface(fd[:, 0], fd[:, 1]), P, look="steel_white", h=1.1, post_every=2.5, kind="Rail")
+                anchors = []
+                side_p = float(it.get("pole_side", 1.0))
+                for dist in sorted(dists):
                     p = part.interpolate(dist)
                     q = part.interpolate(min(dist + 1, part.length))
-                    tv = np.array([q.x - p.x, q.y - p.y])
+                    q0 = part.interpolate(max(dist - 1, 0.0))
+                    tv = np.array([q.x - q0.x, q.y - q0.y])
                     tv /= max(np.linalg.norm(tv), 1e-9)
-                    xy = np.array([p.x, p.y]) + np.array([-tv[1], tv[0]]) * 2.2
-                    if road.buffer(2.0).contains(Point(*xy)):
+                    nv = np.array([-tv[1], tv[0]]) * side_p
+                    xy = np.array([p.x, p.y]) + nv * 2.4
+                    if road.buffer(2.0).contains(Point(*xy)) or Point(*xy).distance(sc.line) > float(it.get("detail_m", 90.0)):
+                        if anchors:
+                            anchors.append(None)                        # the wire stops where the poles stop
                         continue
                     zp = float(surface(xy[0], xy[1])[0])
-                    abox(lay, "Rail", it.get("pole_look", "steel_grey"), *xy, zp - 0.2, P, 0.25, 0.25, 6.5, math.atan2(tv[1], tv[0]))
+                    zt = float(surface(p.x, p.y)[0])
+                    hd_ = math.atan2(tv[1], tv[0])
+                    abox(lay, "Rail", it.get("pole_look", "pole_wood"), *xy, zp - 0.2, P, 0.24, 0.24, 7.4 + (zt - zp), hd_)
+                    am = np.array([p.x, p.y]) + nv * 0.9               # the arm, from the pole out past the track
+                    abox(lay, "Rail", it.get("arm_look", "pot_terracotta"), *am, zt + 6.5, P, 0.1, 3.8, 0.1, hd_)
+                    abox(lay, "Rail", it.get("arm_look", "pot_terracotta"), *(np.array([p.x, p.y]) + nv * 1.7), zt + 6.0, P, 0.06, 1.6, 0.06,
+                         hd_)                                            # the stay under it
+                    abox(lay, "Rail", "steel_grey", p.x, p.y, zt + 5.6, P, 0.06, 0.06, 0.9, hd_, top=False)   # hanger
+                    anchors.append((np.array([p.x, p.y]), zt + 5.6))
                     poles += 1
+                for e0_, e1_ in zip(anchors, anchors[1:]):
+                    if e0_ is None or e1_ is None:
+                        continue
+                    sf.wires(lay, e0_[0], e1_[0], e0_[1], e1_[1], P, sag=0.15, n_wires=1, kind="Rail")
         car = it.get("tram_car")
         if car and segs:
             from landmark_models import tram_car

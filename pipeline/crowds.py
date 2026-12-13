@@ -1592,6 +1592,23 @@ class Life:
                         self.bunting(run, col)
                         cnt["bunting"] = cnt.get("bunting", 0) + 1
                     continue
+                if "windsock" in n_:
+                    # a marshals' windsock the film logged as a "flagpole" (Windy Corner 52,148 m, 2023 1077.0 s; the
+                    # Mountain at 46,062 m, 2023 956.5 s): built as the windsock model and never dropped by the
+                    # spectator-closed zone (it is the marshals', not the crowd's). One within 80 m on a side, and none
+                    # where the old roadside log already put one (data/roadside_reference.csv).
+                    s_ = float(sc.st[j])
+                    near_ = [m_ for ft_, m_, c_ in getattr(sc, "_log_points", []) if ft_ == "windsock" and c_ == col]
+                    near_ += [m_ for m_, c_ in getattr(self, "_socks", []) if c_ == col]
+                    if any(abs(m_ - s_) < 80.0 for m_ in near_):
+                        continue
+                    import street_furniture as sf
+                    x, y, z, t, f = self.pos(j, col, max(self.base(j, col) + 1.0, raceday.BACK_M.get(r["setback"], 2.0)))
+                    orange = bool(re.search(r"orange", n_))
+                    sf.windsock(d.lay, x, y, z, t, f, d.P, h=6.5, colours=("lamp_amber" if orange else "sign_red", "steel_white"))
+                    self._socks = getattr(self, "_socks", []) + [(s_, col)]
+                    cnt["windsocks"] = cnt.get("windsocks", 0) + 1
+                    continue
                 which = "flag_manx" if re.search(r"manx|three legs|triskel", n_) else "flag_union" if "union" in n_ else \
                     "flag_ireland" if re.search(r"irish|ireland|tricolou?r", n_) else "flag_chequered" if "chequer" in n_ else None
                 for k in range(int(np.clip(raceday.head_count(r["notes"], 1), 1, 4))):

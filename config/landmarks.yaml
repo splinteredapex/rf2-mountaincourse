@@ -85,11 +85,21 @@ landmarks:
     # with its control floors forward over the apron on columns and a canted front.
     model_opts: {height_m: 8.3, tiers: 10, seating_depth_m: 8.3, front_wall_m: 3.4, wall: brick_red, band: steel_white,
                  riser: concrete, tread: concrete, seat: sill_stone, crowd_fill: 0.45,
-                 tower: {w: 7.7, h: 17.5, look: brick_red, band: trim_black, floor_h: 2.9, glazed_floors: 3, band_h: 1.05,
-                         glazing: casement_white, forward_m: 2.5, chamfer_m: 2.3, overhang_m: 0.35, mast_m: 7.0}}
+                 # 13 Dec, rebuilt as the four-sided building it is (Chris; photographs below): brick core the full depth of
+                 # the footprint's step, the control box wrapped round its front, sponsor bands with their real names
+                 # (tower branding may be reproduced, Chris 13 Dec; our block letters, no logo artwork)
+                 tower: {w: 7.7, h: 17.3, look: brick_red, glazing: casement_white, mast_m: 8.0,
+                         box: {w: 10.3, forward_m: 2.5, back_m: 3.2, chamfer_m: 1.8, soffit_m: 8.4, band_h: 1.25, glass_h: 1.8, floors: 2},
+                         bands: [{look: trim_black, rows: ["SURE", "OFFICIAL TELECOMMUNICATIONS PARTNER"], row_h: [0.5, 0.2],
+                                  inks: [banner_yellow, steel_white], cant: ["SURE.COM"], side: ["SURE"]},
+                                 {look: trim_black, rows: ["MONSTER", "ENERGY"], row_h: [0.55, 0.24], inks: [steel_white, lamp_green],
+                                  cant: ["MONSTER", "ENERGY"], side: ["MONSTER"]},
+                                 {look: trim_black, rows: ["RST", "OFFICIAL SAFETY PARTNER"], row_h: [0.55, 0.22], inks: [steel_white, steel_white],
+                                  cant: ["RST"], side: ["RST"]}]}}
     style: {kind: church, roof_shape: flat, wall: brick_red, roof: flat_grey, windows: false, door: false, chimneys: 0}
     measured: footprint 112.7 x 8.3 m with a 7.7 x 6.6 m step at the back 45-53 m from the south-west end, where the tower stands (map); seen in photographs of 19 Dec 2020, 6 Oct 2023 and 6 Oct 2025 (Wikimedia Commons / Geograph) an unroofed single raked tier of bench rows on a single-storey red-brick base, a row of white flagpoles along the back, the brick tower with a canted front on concrete columns over the pit-lane side, flat roof with rails, lattice mast behind; seen in the 2023 onboard (1266.0-1267.6 s) open terraced seating with no roof, red-brick base with a white band of boards, white rails, flags on poles along the back, brick tower with three glazed floors and a mast; 1986 brick grandstand with a race control tower (published history)
-    estimated: heights (stand 8.3 m to the top rail's foot, tower 17.5 m plus a 7 m mast), the tower's width 7.7 m (the footprint's rear step) and its 2.5 m overhang, door and window rhythm of the brick front, seat colour (pale grey), crowd fill
+    estimated: heights (stand 8.3 m to the top rail's foot, the tower's brick core 17.3 m, the control box from 8.4 m (about the stand's top rail, photograph 2020) to 15.8 m, an 8 m mast), the core's width 7.7 m (the footprint's rear step), the box 10.3 m wide standing 2.5 m forward with 1.8 m canted corners and its sides running 3.2 m back along the core, door and window rhythm of the brick front, seat colour (pale grey), crowd fill; the sponsor bands are lettered in our block letters (the RST, Monster Energy and Sure logos are not drawn), and race weeks change them
+    measured_tower_13dec: four-sided red-brick block rising above the stand, flat roof with a rail, a tall glazed stair strip on its side and back, lattice mast with panel aerials on its roof; the glazed control box wider than the block, standing forward over the apron on two concrete columns, canted front corners, two floors of white-framed glazing between three deep bands that wrap round every face (RST OFFICIAL SAFETY PARTNER on top, MONSTER ENERGY in the middle, SURE Official Telecommunications Partner at the bottom; plain brick bands in December 2020), a glazed floor set back under it at the stand's deck level with a white door below (photographs Commons 19 Dec 2020; Geograph 8155090 of 6 Oct 2023, 7993065 of 3 Oct 2023, 8170923 of 6 Oct 2025, 4613938 of 10 Aug 2015, 3620121 of 25 Aug 2013)
 
   - name: Timekeepers' box
     type: cabin
@@ -142,14 +152,15 @@ landmarks:
     model_opts: {storeys: 2, storey_h: 3.1, benches: 0, porch: false, door: false, plinth: sign_blue, trim: sign_blue, frame: frame_white, chimneys: 1,
                  chimney_look: chimney_render, window_pitch_m: 2.6, sill_look: sign_blue,
                  front_bearing_deg: 340, blank_bearing_deg: [62],
-                 bands: [{z: 2.95, h: 0.22, look: sign_blue}],
+                 bands: [{z: 2.95, h: 0.22, look: sign_blue, front_only: true}],
                  bar_front: {along: [-0.55, 0.95], depth: 2.3, h: 2.9, fascia: trim_black, window: casement_white, plinth: sign_blue},
                  turret: {at: 1.48, out: -0.3, r: 3.2, h: 7.3, roof_h: 2.2, roof: slate_grey},
                  wall_texts: [{text: "THE QUARTERBRIDGE", at: front, along: 0.3, z: 3.32, h: 0.3, ink: trim_black},
-                              {rows: ["FINE ALES"], bearing_deg: 62, along: 0.5, z: 3.3, h: 0.5, ink: trim_black}]}
+                              {rows: ["OKELL'S"], bearing_deg: 62, along: 0.5, z: 3.55, h: 0.85, ink: trim_black},
+                              {rows: ["FINE ALES"], bearing_deg: 62, along: 0.5, z: 3.0, h: 0.32, ink: trim_black}]}
     style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_cream, roof: slate_grey, roof_shape: hipped, pitch_deg: 30, storeys: 2, storey_h: 3.1}
     measured: footprint (map); seen in the 2023 onboard (55.4-56.3 s) the east end facing the approach is a blank buff wall under a hipped slate roof with two rows of dark lettering, a rendered stack behind it, spectators on a fenced terrace at its foot; seen in photographs of 31 Mar 2018 (Geograph 5734331) and 29 Jun 2020 (CAMRA) cream-yellow render with navy plinth, band, sills and gutters, hipped slate roof, three first-floor sashes over a flat-roofed bar front with a dark canopy, a two-storey canted bay at the west end with a window on each face and its own hipped slate roof, THE QUARTERBRIDGE in black capitals on the front; pink-cream with red bands in 2010-11 (Geograph 1883807, 2389987); closed 30 Jun 2020, future uncertain (CAMRA, 3 Jul 2023); Chris's landmark photo set (8 Dec 2026)
-    estimated: heights; the bar front's reach along the front (30-86 %) and depth 2.2 m; the bay's size and that it stands at the far end of the front as built (check in the game); the lettering on the east wall is the film's second row only, in our block letters (the brewery's name above it is not drawn); present state of the closed pub (nothing dated after June 2020 found; the 2023 film shows it still painted cream)
+    estimated: heights; the bar front's reach along the front (30-86 %) and depth 2.2 m; the bay's size and that it stands at the far end of the front as built (check in the game); the lettering on the east wall is in our block letters, not the brewery's serif face; its size and height on the wall are read off the film frame (13 Dec, OKELL'S added above FINE ALES now that real pub and brewery names may be reproduced, Chris 13 Dec; the blue band is kept to the north front, as the film shows the east end plain); present state of the closed pub (nothing dated after June 2020 found; the 2023 film shows it still painted cream)
 
   # 12 Dec: the two other buildings a regular looks for at the junction.
   - name: Quarterbridge, white flat-roofed cafe building (left, before the junction)
@@ -167,6 +178,17 @@ landmarks:
     style: {kind: cottage, wall: render_white, roof: slate_grey, roof_shape: hipped, pitch_deg: 32, storeys: 1, chimneys: 1}
     measured: footprint 105 m2 (map); seen in the 2023 onboard (59.1-60.1 s) a low white single-storey lodge with a hipped slate roof on the left after the turn, behind boards and a hedge; seen in a photograph of 4 Apr 2013 (Geograph 3408164) white, hipped slate roof, one central white stack, low stone wall and hedge
     estimated: height; that it is the 1873 railway gatehouse Wikipedia mentions
+
+  # 13 Dec (Chris: "is the tree in the middle of the roundabout at Braddan?"). It was not: the oak stands on the island of
+  # the small roundabout where Braddan Road (the A6 on the map; Chris calls it the A23) leaves Peel Road just before
+  # Braddan Bridge, and the canopy rule plants nothing on a road island.
+  - name: Jubilee Oak, Braddan Bridge roundabout
+    type: tree
+    map_tree: Jubilee Oak Tree
+    species: oak
+    height_m: 18
+    measured: position (map point "Jubilee Oak Tree", OpenStreetMap via Overture land layer, on the roundabout island at 2,633 m); seen in the 2023 onboard (74.5-75.5 s, film station about 2,575-2,590 m) one big broad tree standing alone in the middle of the junction, straight ahead of the rider, in front of Braddan Bridge House; the "Jubilee Oak roundabout" named in Department of Infrastructure resurfacing notices and Manx Radio news (2025-2026), also called the Centenary Oak
+    estimated: height 18 m and crown width (by eye from the film frame against the two-storey house behind it), species drawing (our generic oak)
 
   - name: Braddan Bridge House (Joey Dunlop Foundation), outside of the left-hander
     building: Joey Dunlop Foundation
@@ -869,7 +891,7 @@ landmarks:
     d: 3.6
     floors: 1
     glazed_floors: 1
-    look: stone_manx
+    look: render_white
     roof_look: slate_grey
     roof_overhang_m: 0.4
     roof_h: 0.12
@@ -877,6 +899,7 @@ landmarks:
     roof_rise: 1.5
     measured: seen in the 2023 onboard (place frames 40,990-41,010 m) a small square shelter with a grey pyramid roof and a glazed front on the bank on the left just after the bend, marshals in orange beside it; seen in photographs (Commons 2015; Geograph 4618296) stone walls, pyramidal slate roof, glazed front
     estimated: station (+-30 m), 7 m behind the road edge, size 3.6 m square; glazed all round here (the real one has stone side walls)
+    measured_13dec: 2023 onboard 862.5 s shows pale painted walls (white-grey in sun), big glazed front, dark hipped roof and a bench in front, so the look is render_white, not the stone of the 2015 photos (repainted or rebuilt since; seen)
 
   - name: Guthrie's Memorial
     type: memorial
@@ -912,10 +935,10 @@ landmarks:
   - name: Bungalow tram station
     building: Bungalow Station
     model: station
-    model_opts: {veranda_m: 1.0, sign_look: sign_cream}
+    model_opts: {veranda_m: 1.0, sign_look: sign_cream, sign_text: BOOKING OFFICE}
     style: {kind: outbuilding, wall: stone_manx, roof: slate_dark, pitch_deg: 50, storeys: 1, windows: false, door: false, chimneys: 0}
     measured: footprint (map); photos (Chris's landmark photo set, 2026-12-08), grey stone walls under a steep slate roof; seen in photographs (Geograph 1925920, 5071942, 5770908, 8385399 of 2025) the building of 2001-02 has rubble stone lower walls, a pale boarded band, a very large steep slate gabled roof with deep overhangs and no separate veranda, BOOKING OFFICE on a cream board
-    estimated: the overhang is drawn as a 1 m eaves canopy on posts; the boarded band is not modelled; the board carries no lettering
+    estimated: the overhang is drawn as a 1 m eaves canopy on posts; the boarded band is not modelled; the board's BOOKING OFFICE is in our block letters (13 Dec)
 
   - name: Joey Dunlop statue, Bungalow
     type: memorial
@@ -932,13 +955,17 @@ landmarks:
     measured: footprint 701 m2, 60-85 m from the road on the right (map); seen in the 2023 onboard (place frames 49,280-49,360 m) a row of low dark flat-roofed blocks on the skyline to the right; seen in photographs (Geograph 8016392, 8008954 of 3 Oct 2023, 8402333 of 8 Oct 2025; iomtoday 5 Sep 2023) charcoal flat-roofed blocks with white script lettering
     estimated: height; our grey cladding is lighter than the charcoal; the lettering is not drawn (it was a white shop with a slate roof)
 
+  # 13 Dec (Chris: "the Bungalow looks underdeveloped; you have the tram infrastructure there"): the overhead line, the
+  # Fell rail and the fences at the crossing are added to the mapped tracks.
   - name: Snaefell Mountain Railway
     type: tramway
     classes: [light_rail]
     reach_m: 150
+    pole_spacing_m: 30
+    fence_m: 25
     tram_car: {near_building: Bungalow Station, clear_of_road_m: 9}
-    measured: track position (map), crossing at the Bungalow
-    estimated: gauge 1.067 m (3 ft 6 in), pole spacing, rails set into the road
+    measured: track position (map), crossing at the Bungalow, the passing loop by the station; seen in a photograph from a car approaching the station (Geograph 8385399, 2025) two tracks each with a raised centre Fell rail, wooden poles carrying red-oxide steel cross-arms with stays over the tracks and one contact wire over each track, green steel poles by the station, white timber post-and-rail fences and gates at the road crossing; seen in the 2023 onboard (1027.5-1029.0 s) a pole with a cross-arm beside the crossing on the left of the road, the station's dark gable on the right, blue barriers
+    estimated: gauge 1.067 m (3 ft 6 in), pole spacing 30 m and height 7.4 m, the arm 3.8 m at 6.5 m, the wire at 5.6 m over the track centre (over the road too), all poles wooden (the green steel ones are not drawn), fences 25 m each side of the crossing 2.1 m from the track, rails set into the road
 
   - name: Bungalow footbridge
     type: footbridge
@@ -1017,15 +1044,33 @@ landmarks:
     measured: position (map point); two-storey three-bay cottage, white painted render, slate roofs, porch, single-storey former cattle store on the west gable (Protected Buildings Register); white, gable towards the descent (road-car film)
     estimated: the cattle store is not split from the house footprint
 
+  # 13 Dec, rebuilt (Chris: "needs a lot of remodelling to match the real building"). Read off a photograph taken on the
+  # approach (Geograph 4876288, 23 Mar 2016) and the 2023 onboard (1144.0-1146.5 s): the front faces the road (west)
+  # and is three parts, all cream with a black plinth under slate roofs: the UPHILL wing (reached first) turns a
+  # gable to the road with CREG-NY-BAA over THE RESTAURANT, a stack on its uphill slope and a square ground-floor bay
+  # whose flat roof carries a white balustrade; a LOWER middle range with its ridge along the road and three
+  # first-floor sashes; the DOWNHILL wing's gable, raised and coped, a stack with three pots on its apex, CREG-NY-BAA
+  # over THE DINING ROOM. A single-storey loggia on white square piers with a balustraded flat roof runs in front of
+  # the middle range and the downhill wing and a little past it. Up to v16u it was one cream two-storey block with
+  # a balcony on posts.
   - name: Creg-ny-Baa
     building: Creg-ny-baa
-    model: inn
-    model_opts: {storeys: 2, dormers: 0, benches: 6, porch: false, trim: trim_black, plinth: trim_black, frame: frame_white, chimneys: 2, chimney_size: [0.9, 1.2],
-                 balcony: {along: [0.08, 0.92], depth: 3.2, z: 3.1, deck: render_cream, rail: frame_white},
-                 gable_sign: {at: both, look: null, rows: ["CREG-NY-BAA", "THE DINING ROOM"], rows_second: ["CREG-NY-BAA", "THE RESTAURANT"]}}
+    model: wings
+    model_only: true
+    model_opts: {front_bearing_deg: 270, depth_m: 13, wall: render_cream, roof: slate_grey, plinth: trim_black, frame: frame_white,
+                 window_style: sash_white, benches: 6, bench_out_m: 6.0, back_h: 3.4,
+                 wings: [{along: [0.0, 0.30], eave_m: 5.9, pitch_deg: 42, ridge: across, cols: [0.5], window_w: 1.7, side_start: [1.3, 2.7, 9.5],
+                          chimneys: [{at: 0.08, back_m: 2.0, above_m: -0.6, pots: 1, size: [0.7, 0.9]}],
+                          sign: {rows: ["CREG-NY-BAA", "THE RESTAURANT"], z: 5.95, h: [0.55, 0.4], inks: [plaque_bronze, plaque_bronze]}},
+                         {along: [0.30, 0.68], eave_m: 5.4, pitch_deg: 28, ridge: along, depth_m: 10, cols: [0.18, 0.5, 0.82]},
+                         {along: [0.68, 1.0], eave_m: 5.9, pitch_deg: 42, ridge: across, coped: true, cols: [0.25, 0.75], side_end: [1.5, 3.0],
+                          chimneys: [{at: 0.5, back_m: 0.5, above_m: 1.0, pots: 3, size: [0.9, 1.3]}, {at: 0.3, back_m: 8.0, above_m: 0.8, pots: 2}],
+                          sign: {rows: ["CREG-NY-BAA", "THE DINING ROOM"], z: 5.95, h: [0.55, 0.4], inks: [plaque_bronze, plaque_bronze]}}],
+                 bay: {at: 0.15, w: 3.8, depth: 1.5, h: 3.0},
+                 colonnade: {along: [0.30, 1.03], depth: 2.8, h: 3.2, pier_m: 3.0, doors: [0.42]}}
     style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_cream, roof: slate_grey, storeys: 2}
-    measured: footprint (map); photographs (Geograph 4876288 of 23 Mar 2016, 5770934; CAMRA 23 Jun 2020) cream to magnolia with a black plinth, two road-facing gables joined by a lower range, balconies with white balusters, raised gold-brown lettering; photos (Chris's landmark photo set, 2026-12-08), cream render, two storeys, a full-width first-floor balcony with white railings over the glazed bar front, CREG-NY-BAA with THE DINING ROOM / THE RESTAURANT on the gables, chimneys on the gables; built c.1885 as the Keppel Gate Inn (published)
-    estimated: balcony depth; the lettering is black, not gold-brown; the lower middle range is not split from the footprint. 12 Dec, THE RESTAURANT is on the uphill gable and THE DINING ROOM on the downhill one (photographs); the generic pub fascia and hanging sign are removed
+    measured: footprint (map, 13 x 22 m main block, west front 19 m from the centre line, a small back wing); front facing the road in three parts, uphill gabled wing with CREG-NY-BAA / THE RESTAURANT, its stack on the uphill slope and a square ground-floor bay with a balustraded flat roof; lower middle range with the ridge along the road and three first-floor sashes; downhill wing with a raised coped gable, a three-pot stack on the apex and CREG-NY-BAA / THE DINING ROOM; a single-storey loggia on white square piers with a white balustrade on its flat roof in front of the middle range and the downhill wing; cream to magnolia render, black plinth, slate roofs, white sashes in pairs on the uphill side wall, black picnic benches in front (photographs Geograph 4876288 of 23 Mar 2016, 5770934 of 14 Apr 2018; Commons "IOM Creg-ny-Baa pub" 17 Jun 2007, "Creg Ny Baa IMG 0071" 18 Apr 2015; CAMRA 23 Jun 2020); seen in the 2023 onboard (1144.0-1146.5 s) the same, the downhill gable with its arched CREG-NY-BAA over THE DINING ROOM straight ahead of the rider, sponsor banners on the loggia balustrade; built c.1885 as the Keppel Gate Inn (published)
+    estimated: every height (wings' eaves 5.9 m, middle 5.4 m, roof pitches), the split of the front (uphill wing 30 %, middle 38 %, downhill wing 32 %), the bay's and loggia's sizes, window counts on the hidden walls; the lettering is our block letters in a gold-bronze, straight (the real CREG-NY-BAA is arched over the second line) and the dots between the words are hyphens; the back range is a single flat-roofed storey
 
   - name: Race box, Creg-ny-Baa
     type: cabin

@@ -145,8 +145,9 @@ def bus_shelter(lay, x, y, z, t, f, P, h=2.5, w=3.0, d=1.3, look="metal_green"):
     _abox(lay, KIND, look, q[0], q[1], z + 0.6, P, w * 0.7, 0.3, 0.05, hd)
 
 
-def windsock(lay, x, y, z, t, f, P, h=6.0, wind=(0.7, 0.7)):
-    """Mast with a red and white windsock blowing downwind (prevailing south-westerly)."""
+def windsock(lay, x, y, z, t, f, P, h=6.0, wind=(0.7, 0.7), colours=("sign_red", "steel_white")):
+    """Mast with a red and white windsock blowing downwind (prevailing south-westerly). colours: the two band looks
+    (the Mountain socks in the 2023 film are orange and white: lamp_amber)."""
     _octo(lay, "steel_grey", x, y, z - 0.2, z + h, 0.06, P=P, sides=6)
     wv = np.array(wind) / np.linalg.norm(wind)
     nv = np.array([-wv[1], wv[0]])
@@ -158,7 +159,7 @@ def windsock(lay, x, y, z, t, f, P, h=6.0, wind=(0.7, 0.7)):
         ca = np.array([x, y]) + wv * (0.1 + L * a)
         cb = np.array([x, y]) + wv * (0.1 + L * b)
         za, zb = z + h - 0.35 - 0.25 * a * a, z + h - 0.35 - 0.25 * b * b      # droops a little
-        look = "sign_red" if k % 2 == 0 else "steel_white"
+        look = colours[k % 2]
         ang = np.linspace(0, 2 * np.pi, 7)[:-1]
         for a0, a1 in zip(ang, np.roll(ang, -1)):
             def ring(cc, zz, rr, aa):
@@ -859,7 +860,7 @@ def block_barrier(lay, d, z, P, h=1.05, depth=0.55, kind="RaceDay", module_m=2.7
     prof = [(1.0, -0.05 / h), (1.0, 0.82), (0.72, 1.0), (-0.72, 1.0), (-1.0, 0.82), (-1.0, -0.05 / h)]
     n = 0
     for k in range(len(p) - 1):
-        look = "sign_red" if k % 2 == 0 else "steel_white"
+        look = colours[k % 2]
         tk = (p[k + 1] - p[k]) / max(np.linalg.norm(p[k + 1] - p[k]), 1e-9)
         sd = np.array([-tk[1], tk[0]])
         a, b = p[k] + tk * 0.015, p[k + 1] - tk * 0.015
