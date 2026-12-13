@@ -81,3 +81,11 @@ grade is unproven.
   and side of the still.
 - For the old look, add `--draw reach --sky legacy --alpha dither --no-normals`.
 - `views` in the spec renders several camera places from one cut (used to place the stills above).
+- Finding what draws something (0.19.0): `--hide FarHedges,FarWoods` leaves out objects whose names start with those
+  prefixes, `--only Terrain,Walls` draws only those; render once per guess and compare (the Quarterbridge slab was
+  found this way: gone with `--hide FarHedges`, there with `--hide FarWoods`). `--horizon <file>` reads the far
+  objects from another `scenery_horizon.obj` (a `horizon.py` change tried on a copy of `build_info.yaml` and
+  `centreline.csv` in a scratch build folder, without copying the lap). The temporary cut now goes to its own folder
+  per output name, so two renders of one station can run at once.
+- Comparing with the film: open the frame for the true station (`tools/film_survey.py frame`, docs/film-survey.md),
+  never `s_<station>.jpg` by name; the film's view is about twice as wide as the render's.

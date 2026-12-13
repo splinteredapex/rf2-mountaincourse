@@ -52,7 +52,7 @@ COLOURS = {  # preview colours; real materials and TDF surface types are set in 
     "wall_house": [0.86, 0.82, 0.74], "wall_white": [0.90, 0.89, 0.86], "wall_industrial": [0.62, 0.64, 0.66], "wall_brick": [0.62, 0.38, 0.30],
     "roof_slate": [0.28, 0.30, 0.34], "roof_flat": [0.42, 0.42, 0.42], "stone_wall": [0.58, 0.55, 0.50], "wall_moor": [0.43, 0.42, 0.41],
     "bank": [0.30, 0.42, 0.20], "straw": [0.85, 0.74, 0.40], "air_fence": [0.80, 0.12, 0.10], "air_fence_blue": [0.13, 0.29, 0.63], "air_fence_white": [0.87, 0.87, 0.85], "board_red": [0.66, 0.13, 0.12], "board_blue": [0.10, 0.21, 0.50], "board_black": [0.10, 0.10, 0.11], "bale_white": [0.89, 0.89, 0.87], "bale_orange": [0.86, 0.43, 0.12],
-    "barrier_red_white": [0.90, 0.35, 0.30], "banner": [0.95, 0.80, 0.10], "fence_mesh": [0.60, 0.62, 0.64], "marshal_hut": [0.25, 0.40, 0.30], "hedge": [0.18, 0.33, 0.14], "fence": [0.45, 0.36, 0.26], "fence_wire": [0.40, 0.33, 0.25], "tree_trunk": [0.32, 0.24, 0.16],
+    "barrier_red_white": [0.90, 0.35, 0.30], "banner": [0.95, 0.80, 0.10], "fence_mesh": [0.60, 0.62, 0.64], "fence_heras": [0.60, 0.62, 0.64], "marshal_hut": [0.25, 0.40, 0.30], "hedge": [0.18, 0.33, 0.14], "fence": [0.45, 0.36, 0.26], "fence_wire": [0.40, 0.33, 0.25], "tree_trunk": [0.32, 0.24, 0.16],
     "tree_crown": [0.17, 0.32, 0.13], "metal": [0.55, 0.57, 0.60], "sign": [0.15, 0.30, 0.60],
     "signal": [0.12, 0.12, 0.12], "post_red": [0.75, 0.10, 0.08], "paint_white": [0.92, 0.92, 0.88],
     "scoreboard": [0.10, 0.25, 0.14], "awning": [0.93, 0.93, 0.95],
@@ -1763,7 +1763,7 @@ class Scenery:
         """What a logged edge counts as for contact darkening, or None for none (wire, tape, open panels, a hedge
         standing on its bank: the bank is logged itself)."""
         mat = str(mat)
-        if mat in ("fence_wire", "tape", "railings") or (w < 0.07 and mat != "metal"):
+        if mat in ("fence_wire", "fence_heras", "tape", "railings") or (w < 0.07 and mat != "metal"):
             return None
         if mat == "hedge":
             return "hedge" if base < 0.3 else None
@@ -1833,7 +1833,7 @@ class Scenery:
             return
         kinds = oc.get("kinds") or {"Walls": [0.65, 1.0, [0.4, 1.0]], "Hedges": [0.6, 1.0, [0.4, 1.0]],
                                     "RaceDay": [0.75, 0.8, []], "Buildings": [0.75, 1.2, [0.5]], "BldBack": [0.75, 1.2, []]}
-        skip = ("ad_", "af_ad_", "board_", "fence_wire", "bld_window", "hedge_edge", "veg_", "glass", "tape", "crowd", "metal")
+        skip = ("ad_", "af_ad_", "board_", "fence_wire", "fence_heras", "bld_window", "hedge_edge", "veg_", "glass", "tape", "crowd", "metal")
         # materials the game draws on an IBL shader with VERTEXCOLOR off ignore what is written here (review-v16v 5: the
         # race kit, fences and doors moved to IBL in v16v and lost their darkening, and the rings still cost triangles).
         # Read from config/materials.yaml pbr.scenery through the same code that writes the JSONs, so the two cannot
@@ -2029,7 +2029,12 @@ class Scenery:
         for col, sg in ((0, 1.0), (1, -1.0)):
             for a_, b_, m2 in cc["bands"]:
                 n = int(rng.poisson(on.sum() * step * (b_ - a_) / m2))
-                i = rng.choice(np.flatnonzero(on[:-1]), n)
+                rows_on = np.flatnonzero(on[:-1])
+                # 0.19.0: a short section whose moor starts at its last row (Gooseneck 40.6-41.0 km) has none to
+                # draw from; rng.choice on an empty array raised there
+                if not len(rows_on):
+                    continue
+                i = rng.choice(rows_on, n)
                 fr = rng.uniform(0, 1, n)
                 o = self.half[i] + rng.uniform(a_, b_, n)
                 x = self.pe[i] + (self.pe[i + 1] - self.pe[i]) * fr + sg * self.le[i] * o
@@ -2237,7 +2242,12 @@ class Scenery:
         for col, sg in ((0, 1.0), (1, -1.0)):
             for a_, b_, m2 in v2.get("bands", [[2.5, 10.0, 3.0], [10.0, 25.0, 10.0], [25.0, 50.0, 40.0]]):
                 n = int(rng.poisson(on.sum() * step * (b_ - a_) / m2))
-                i = rng.choice(np.flatnonzero(on[:-1]), n)
+                rows_on = np.flatnonzero(on[:-1])
+                # 0.19.0: a short section whose moor starts at its last row (Gooseneck 40.6-41.0 km) has none to
+                # draw from; rng.choice on an empty array raised there
+                if not len(rows_on):
+                    continue
+                i = rng.choice(rows_on, n)
                 fr = rng.uniform(0, 1, n)
                 o = self.half[i] + rng.uniform(a_, b_, n)
                 x = self.pe[i] + (self.pe[i + 1] - self.pe[i]) * fr + sg * self.le[i] * o
@@ -2536,6 +2546,8 @@ class Scenery:
           add    a house the map lacks, station_from_m to station_to_m, setback_m from the edge, 8 m deep (stage "add",
                  before film_buildings.apply, which then styles it from the film rows and adds no second one);
           clear  no house added from a film row on that side and stretch (film_buildings, Scenery._film_buildings).
+          remove a mapped footprint the films show is not there: by map_id, or with none every mapped footprint on
+                 that side and stretch nearer the edge than setback_m (0.19.0; scenery.building_fronts_remove).
         storeys, wall, roof, roof_shape and sign (the name board's look), when given, override the film rows' look; a
         `keep` row may name a house the films added (its id, e.g. film:video_2023:23570:R) to give it its look.
         Stations are lap stations (a section build's
@@ -2639,6 +2651,33 @@ class Scenery:
                         self.film_style[i] = {"_skip": True}
                         self.hand_fronts.append(dict(station_m=round(float(self.st[j])), side=side, action="clear", was_m="", now_m=""))
                         changed += 1
+                continue
+            if act == "remove":
+                # 0.19.0 (review-v0.18.0 finding 8): a mapped footprint the films show is not there (Creg-ny-Baa
+                # 55,373 L). By map_id, or with no id every mapped (not film- or hand-added, not landmark) footprint
+                # whose nearest point is on that side within station_from_m..station_to_m and nearer the edge than
+                # setback_m. scenery.building_fronts_remove: false = as 0.18.0.
+                if not self.c.get("building_fronts_remove", True):
+                    continue
+                pref = (r.get("map_id") or "").strip()
+                for i, (r_, g) in enumerate(self.buildings):
+                    if r_.get("film_added") or g.geom_type != "Polygon" or (self.film_style.get(i) or {}).get("_skip"):
+                        continue
+                    if pref:
+                        if not str(r_.get("id", "")).startswith(pref):
+                            continue
+                    else:
+                        d0, _, sg0 = place(g)
+                        jc = int(tree.query([g.centroid.x, g.centroid.y])[1])     # the footprint's station, as clear
+                        if ("L" if sg0 > 0 else "R") != side or not (a - 3 <= self.st[jc] <= b + 3) \
+                                or d0 > float(r.get("setback_m") or 8.0):
+                            continue
+                    if self.landmarks.for_building(i):
+                        continue
+                    self.film_style[i] = {"_skip": True}
+                    print(f"  building_fronts: removed {r_.get('id')} ({a:.0f} {side}, {g.area:.0f} m2; {src})", flush=True)
+                    self.hand_fronts.append(dict(station_m=round((a + b) / 2), side=side, action="remove", was_m="", now_m=""))
+                    changed += 1
                 continue
             if act not in ("move", "keep", "square"):
                 continue
@@ -3517,7 +3556,7 @@ class Scenery:
         # own ground material, face and top, as the Mountain's cut slopes above moor_bank_above_m
         moor_here = mat == "bank" and self._in_moor_patch(surface, d[len(d) // 2])
         m = lay.mesh(kind or ("Walls" if mat != "hedge" else "Hedges"), "moor_bank" if moor_here else mat, *d[len(d) // 2])
-        board = mat.startswith(("ad_", "af_ad_")) or mat == "fence_wire"
+        board = mat.startswith(("ad_", "af_ad_")) or mat in ("fence_wire", "fence_heras")
         # rock (a cutting) is shaped and clothed like a bank (12 Dec: it stood as a sheer flat-topped slab, 5 m at Glen Helen)
         rural = mat in ("bank", "stone_wall", "hedge", "rock") and self.c.get("leaf_cards", True)
         s_all = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
@@ -5144,7 +5183,16 @@ class Scenery:
                                 kk = k[run_][p0:p0 + 101]
                                 ob = o[run_][p0:p0 + 101] + w * (0.25 if mat == "bank" else 0.0)
                                 df = np.c_[self.pe[kk] + sg * self.le[kk] * ob, self.pn[kk] + sg * self.ln[kk] * ob]
-                                if len(df) >= 2 and "t" in tfc[sub[0]]:     # a timber rail on the wall
+                                if len(df) >= 2 and "t" in tfc[sub[0]] and self.c.get("rail_on_wall_open", True):
+                                    # 0.19.0 (review-v0.18.0, Gooseneck exit 41,027-41,062 m L): the rail was a solid
+                                    # 0.45 m timber board on the wall top, a brown band that hid the crowd to their heads.
+                                    # The 2023 onboard (864-866 s) shows a rail with posts and the people seen through it:
+                                    # open posts and two rails, the crowd may stand behind. SEEN: rail; ESTIMATED: 0.45 m, posts 2.4 m.
+                                    sf.railings(lay, df, surface(df[:, 0], df[:, 1]) + h * 0.95, P, look="pole_wood", h=0.45, post_every=2.4)
+                                    self.__dict__.setdefault("edge_log", []).append((np.asarray(df, float), float(h), 0.06, "fence_wire", None, 0.0))
+                                    self.stats["survey_rail_on_wall_m"] = self.stats.get("survey_rail_on_wall_m", 0) + int(len(df) * every * step)
+                                    continue
+                                if len(df) >= 2 and "t" in tfc[sub[0]]:     # a timber rail on the wall (solid board, pre-0.19.0)
                                     self._wall(lay, df, 0.45, 0.08, "fence", surface, P, base=h * 0.95)
                                     self.stats["survey_rail_on_wall_m"] = self.stats.get("survey_rail_on_wall_m", 0) + int(len(df) * every * step)
                                     continue

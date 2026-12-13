@@ -663,6 +663,18 @@ not the cause). Real in the game, not the renderer: the shells are plain geometr
 line). Cost, lap: horizon 807,242 -> 763,730 triangles (-43,512), objects unchanged (871); hedge cells 25,835 ->
 20,895. Setting both to false and 0 gives 0.17.0 back.
 
+**The last slab at Quarterbridge (0.19.0, review-v0.18.0 finding 5).** The tall flat green plane 50-80 m ahead right of
+centre at 1,905 was `FarHedges_134` (found with `tools/render_offline.py --hide`: gone with `--hide FarHedges`, there
+with `--hide FarWoods` or with every single tree, crown and shrub hidden): copse and tree-line cells 57-77 m from the
+centre line, up to 16 m tall. The 0.18.0 switch clears tree-tall cells only nearer than `canopy_shells_from_m`
+(where the single trees stop, less 15 m: 63.7 m on the lap) and copses were drawn from there out, so for 15-20 m a
+solid shell stood among the single trees that already draw that canopy. `horizon.far_tall_shells_beyond_trees` (true):
+no tree-tall `FarHedges` cell, copse or hedge, nearer the centre line than `trees_kept_within_m` (78.7 m on the lap)
+plus `far_tall_shells_margin_m` (5); low hedges stay. Cost, lap: horizon 763,688 -> 737,802 triangles (-25,886),
+objects unchanged (871), 2,499 cells left to the single trees. Seen in the render at 1,905: both the tall slab and the
+light angled plane left of centre are gone; the trees and houses behind show (`out/fixes_0190/qb_1905_*.png`, not
+committed). false = as 0.18.0.
+
 Seen: terrain (Copernicus), where woods and hedges stand and how tall (Meta/WRI canopy height),
 building footprints (OpenStreetMap). Estimated: building heights without a mapped height, roof
 shapes, all colours, and the moorland line. The far clip plane in the `.scn` is 13 km, so the far

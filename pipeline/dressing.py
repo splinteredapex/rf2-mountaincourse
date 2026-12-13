@@ -884,6 +884,10 @@ class Dressing:
                         sf.gazebo(self.lay, x, y, z, t, f, self.P, look="sign_blue" if "blue" in n_ else "steel_white", kind="RaceDay")
                     else:
                         hk = sf.hut_kind(n_, True)
+                        # 0.19.0: a "sentry-box" row is the narrow open shelter (sf.sentry_box), not a 2.4 m hut;
+                        # race_day.film.sentry_box: false = as 0.18.0
+                        if hk == "sentry" and not ((self.c.get("race_day") or {}).get("film") or {}).get("sentry_box", True):
+                            hk = "hut"
                         sf.marshal_hut(self.lay, x, y, z, t, f, self.P, kind_of=hk, race=hk in ("hut", "caravan"))
                 else:
                     sf.marshal_post_board(self.lay, x, y, z, t, f, self.P)
@@ -1111,6 +1115,9 @@ class Dressing:
         import adverts
         sc = self.sc
         c = (self.c.get("race_day") or {}).get("survey_barriers") or {}
+        # 0.19.0 (review-v0.18.0 finding 8): bare mesh fence panels as the see-through cut-out (textures.heras_fence),
+        # not the opaque fence_mesh sheet; survey_barriers.heras_cutout: false = as 0.18.0
+        bare_mesh = "fence_heras" if c.get("heras_cutout", True) else "fence_mesh"
         path = getattr(sc, "work", sc.root) / "data/roadside_survey.csv"
         if not c.get("enabled", True) or not path.exists():
             return
@@ -1159,7 +1166,7 @@ class Dressing:
                              # padded modules in alternating red and white read as the red-and-white run they are
                              "air_fence": ("blocks", "barrier_red_white") if rw else ("air", col_),
                              "straw_bales": ("bales", "bale_black_wrap" if re.search(r"black|dark|wrap", n_) else "straw"),
-                             "sheeted_fence": ("fence", "fence_mesh" if re.search(r"bare|no sheet", n_) else "board_black" if "black" in n_ else
+                             "sheeted_fence": ("fence", bare_mesh if re.search(r"bare|no sheet", n_) else "board_black" if "black" in n_ else
                                                "air_fence_white" if "white" in n_ and "blue" not in n_ else "air_fence_blue"),
                              "boards": ("boards", None), "banner": ("boards", None),
                              "crowd_barrier_yellow": ("panels", "barrier_yellow"), "crowd_barrier_grey": ("panels", "barrier_grey"),

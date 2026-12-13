@@ -15,6 +15,29 @@ and 2017 laps only where these two cannot see.
 with its approximate station (metres from the start line along the lap) and film time. Each frame looks ahead: the
 roadside 10 to 50 m in front of the bike. Left and right are as the rider sees them (race direction).
 
+## Looking up a place in the film: use the true station, not the file name (0.19.0)
+
+**The frame files are named by label, not by where the bike is.** `work/<film>/survey/frames/s_NNNNN.jpg` was cut and
+named by `place` (hand anchors and the AI's speed); the checked alignment (below) puts the bike a median 32 m from the
+label, 90 % within 99 m, worst 216 m (2023 film, 3,040 frames; review-v0.18.0 section 5). `s_55360.jpg` is really
+55,327 m and `s_23400.jpg` 23,528 m. Comparing a render at 55,360 with `s_55360.jpg` compares two different places:
+that was the Creg-ny-Baa "30-40 m too late" of 0.17.0-0.18.0, and the placing was right.
+
+    python tools/film_survey.py frame video_2023 55360 52140              # film time and the nearest frame on disk
+    python tools/film_survey.py frame video_2023 55360 --grab out/look    # also cut the exact frame at that time
+    python tools/film_survey.py frame video_2023 --index                  # work/video_2023/survey/frames_true.csv
+
+`frame` goes station -> film time through `Alignment.time_at` (the same alignment `merge`, the survey rows and
+`tools/film_check.py` use), then returns the nearest frame by film time and where the bike really is in it (often
+5-10 m off, frames are 20 m of label apart); `--grab` cuts the frame at exactly that time from the film (960 x 540, as
+the survey frames). From Python: `film_survey.frame_at(film, station)` and `film_survey.grab(film, t, path)`. The index
+lists every frame's label, film time, true station and label error, for picking frames by hand. `tools/far_view.py`
+already looks frames up this way; `tools/accuracy_sheet.py` and `film_check.py` go through the survey rows' times, which
+are aligned. Write the film time and the true station in a data row's notes, never the frame label.
+
+The film's lens is about twice as wide as the offline renderer's 84 degrees (curved horizon, roughly 140-150 degrees;
+review-v0.18.0): things ahead look about half the size in the film, so "further off" than in a render from the same place.
+
 ## Rows (one CSV per stretch, `work/survey_out/<film>__<from>_<to>.csv`)
 
 One row per run of the same thing on one side; a new row whenever it changes. Cover every metre of both sides of the

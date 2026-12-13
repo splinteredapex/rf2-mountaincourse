@@ -91,9 +91,16 @@ race_day:
   # The films first (Chris, 12 Dec): data/raceday_survey.csv gives typed barriers, marshal posts and huts, TV towers,
   # scaffold, tents and toilets per side (SEEN). They are placed from it; the rules below (corner marshal posts, TV
   # towers, enclosures, pole wraps) stand only where no film covers. enabled: false = the rules as before.
-  film: {enabled: true}
+  # sentry_box (0.19.0, review-v0.18.0 finding 7): survey rows that say "sentry-box" are drawn as the narrow open
+  # shelter on a slab (street_furniture.sentry_box, about 1.0 x 0.85 x 2.25 m; SEEN 2023 s_52120, sizes ESTIMATED),
+  # not the 2.4 m timber hut. false = as 0.18.0.
+  film: {enabled: true, sentry_box: true}
   survey_barriers:
     enabled: true
+    # 0.19.0 (review-v0.18.0 finding 8, Creg-ny-Baa 55,342 L): bare mesh fence panels drawn see-through (cut-out frame and
+    # welded mesh, textures.heras_fence; SEEN 2023 film: the field shows through them), not the opaque fence_mesh sheet.
+    # Same triangles; one 512 x 256 map. false = as 0.18.0.
+    heras_cutout: true
     # what the survey rows miss. kind: blocks | air | sheet | boards | panels; mat for air and sheet
     # set-back of a typed race-day barrier row (data/raceday_survey.csv) where a frame shows it off the road; the row
     # stays as surveyed, this wins where it covers over half the row

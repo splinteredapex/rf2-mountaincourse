@@ -380,3 +380,24 @@ Apr 2010) is reference only and stays out of the repo. Films: 2023 onboard 855-8
 Cost, temporary section 40.3-41.6 km: worst view 246,029 -> 245,813 triangles, 107 -> 106 objects; whole section
 340,403 -> 339,871 triangles, 221 -> 209 objects (inside crowd gone, one hut instead of three, barrier and boards gone,
 the bank added).
+
+## Fixes from review-v0.18.0 (13 Dec 2026, for 0.19.0)
+
+Frames looked up at their true stations (`tools/film_survey.py frame`, docs/film-survey.md), not by file name. Each
+change has a switch; with every switch off the build is 0.18.0 again.
+
+| Place | 0.18.0 | Film (SEEN) | 0.19.0 (ESTIMATED sizes) | Switch |
+| --- | --- | --- | --- | --- |
+| Gooseneck exit, 41,040-41,170 L | the corridor kept the ground at road level for about 4 m behind the 1.4 m wall, then the elevation model climbed 1.5-1.8 m by 8 m out: an earth-coloured ramp above the wall's top, the crowd in the trench in front of it or sunk into it ("heads only") | 2023 863.2 s (41,000): a grass bank, people on its top; 864.2 s (41,020): people behind the hedge-bank from the chest up; 864.9 s (41,040): dry stone wall, timber fence behind, the field about level with the wall's top | the field set about 0.75 m up straight behind the wall, rising about 1 in 8 (`corridor.ground_shapes` profile entry), so the crowd stands on it and shows over the wall | delete the 41,040-41,170 entry |
+| Gooseneck exit wall rail, 41,027-41,062 L (and every wall row whose notes say "timber rail on top") | the rail drawn as a solid 0.45 m timber board on the wall top: the brown band the review saw, hiding the crowd to their heads | 2023 864.4-865.6 s: "dry stone wall ~1.2 m with timber rail on top", the people seen through and over it | open posts (every 2.4 m) and two rails in `pole_wood` on the wall top (`street_furniture.railings`); the crowd may stand behind it | `scenery.rail_on_wall_open` |
+| Windy Corner sentry box, 52,140 L (and 53,491 R) | a 2.4 x 2.0 m timber hut with a window and a mono-pitch roof (about 2.5 times too wide) | 2023 1076.6 s (frame s_52120, true 52,130) and 1102.1 s (53,470): a narrow upright timber box, open to the road, a seated marshal, on a concrete slab; about as wide as the bend sign's yellow board (about 1 m) | `street_furniture.sentry_box`: 1.0 x 0.85 x 2.25 m, back and sides, bench, a flat roof a little over the front, on a 1.3 x 1.2 m slab; for survey rows that say "sentry-box" | `race_day.film.sentry_box` (config/dressing.yaml) |
+| Creg-ny-Baa approach, 55,373 L | a mapped 35 m2 outbuilding 5.1 m off the edge, styled by rule as grey pebble-dash: a long grey wall beside the road | 2023 1142.95 s (true 55,373): a gateway with cones, two grey panels and a wire fence, the stand beyond; 1142.57 s (55,360): metal hurdles and wire fence; no building | removed by hand (`data/building_fronts.csv` action `remove`, new: by map id, or every mapped footprint on that side and stretch nearer the edge than `setback_m`) | `scenery.building_fronts_remove`, or delete the row |
+| Creg-ny-Baa mesh fence panels, 55,342 L | `fence_mesh`, opaque: a solid grey sheet about 2.5 m high | 2023 1142.6 s: the field shows through the panels | `fence_heras`: one 512 x 256 cut-out map (`textures.heras_fence`), a galvanised tube frame round welded mesh, alpha coverage kept down the mips; the same triangles | `race_day.survey_barriers.heras_cutout` |
+
+Also: `scenery._moor_cover_v2` (and the cut-slope cover beside it) no longer crashes on a short section whose moor starts at
+its last row (`rng.choice` on an empty array; the Gooseneck alone, 40.6-41.0 km, now builds); the lap is unchanged
+(the guard only skips what used to raise). Cost, section builds before -> after (worst 180-degree view triangles /
+objects; whole section): Gooseneck 40.3-41.6 km 248,955 / 108 -> 249,961 / 108 (the open rail is about 500 triangles more than the board); Windy Corner
+51.8-52.5 km 84,761 / 75 -> 84,801 / 75; Creg-ny-Baa 54.9-55.7 km 180,116 / 157 -> 180,014 / 156. Textures: one
+512 x 256 map (`fence_heras`, 0.17 MB with mips). With the Quarterbridge horizon change (docs/scenery.md) the lap
+loses about 26 k triangles.
