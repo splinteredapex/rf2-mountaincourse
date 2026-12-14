@@ -147,6 +147,150 @@ Seven section builds over the flagged stations (1,987 L, 4,686 R, 4,735 R, 7,538
 58,024 R): marshals in front of an edge 0, on bare ground 0; every film group now has its full count. All of them go
 through `self.tag == "marshal"`, so the Mountain's closed zone keeps them.
 
+## Marshals (13 Dec 2026)
+
+Chris, 13 Dec: "model some marshal characters. They wear orange boiler suit outfits, work in clusters (use the onboard
+footage to see where they typically operate) and also wave flags (I know this is possible because I saw them in the
+demo tracks)". Knobs: `config/crowds.yaml` `marshals`.
+
+**Where (SEEN).** `data/raceday_survey.csv` already held 355 marshal rows (234 from the 2023 film, 121 from 2025):
+merged within 80 m they are 214 groups round the lap, a median 258 m apart (90 % within 467 m). Head counts in the
+notes: 1 (89 rows), 2 (88), 3 (18), 4 (15), 5 (6), 6 (4), 7 (1); one or two in view is the rule, clusters of 3-6 at
+junctions, scaffold platforms and air-fence ends. Where they stand, by the words of the notes: verge 41, wall 30,
+junction 29, behind barriers 28, bank 22, gateway 20, scaffold 16, platform 13, hut 14, side road 12, lay-by 12,
+pavement 11, air fence 8, hedge 8, drive 6. Gaps over 700 m with no marshal in either film: 24.7-25.5 km, 49.3-50.3 km
+(the Bungalow) and 54.6-55.3 km. The 13 Dec pass looked at the first two in the 2023 film: 513-528 s shows none; at
+the Bungalow (1027.8 s, full-resolution crop) about 5 in orange stand by the station buildings behind the blue air
+fence and bales (49,585 R) and one at the tram crossing gate (49,609 L): two new rows. Flag points: the marshal rows
+that name a flag in hand became `marshal_flag` rows (16,427 R, 19,067 R, 19,993 L, 26,250 L, yellow; 26,426 L, flags
+on poles at a post, 2025 film). Rows added 13 Dec carry "marshal pass 13 Dec", "full-res crop" or "(marshal row" in
+their notes.
+
+**The look (SEEN, 2023 crops at 153.3 s / 6,811 m L, 194.3 s / 9,422 m L, 294.0 s / 14,152 m L, 1,027.8 s):** orange
+overalls top to toe on about half, an orange jacket or tabard over dark trousers on the rest; some sit on chairs, one
+leans on the wall. Not readable at the film's size: lettering, caps, radios (ESTIMATED: caps in navy, black, white or
+orange on most, a radio on every one, a light reflective band round the chest of the overalls).
+
+**The figures.** `tools/render_marshals.py` (Blender 4.2 + MPFB, the CC0 MakeHuman figures and outfits of
+`tools/render_crowd.py`, new styles `marshal_boiler` and `marshal_jacket` in its `tint_clothes`) renders 8 static
+marshals at the people's 256 px a metre: standing (2), arms folded (2), forearms forward as on a wall top, a furled
+yellow flag held down (2), a radio to the ear. `tools/pack_marshals.py` packs them into `assets/crowd/marshals.png`;
+`crowds.atlas()` pastes them over the 8 marshal cells (p84-p91). `marshals.look.enabled: false` = the 0.20.0 marshals.
+
+**Waving flags.** How the demo tracks do it (read from ModDev's plain stock files, nothing copied): Loch Drummond's
+`CornerWorker_000..` and `StarterWorker_000` are skinned meshes with `AnimFile=CW_FLAGWAVE.ANM` (and FLAGDOWN, FLAGHELD,
+SAFETYCAR, VICTORY) in the .scn; the .ANM names its own object (`CORNERWORKER`), so it drives that stock mesh only and
+the game plays it on race events (a yellow, the safety car). Their flag cloth is an animated texture, `MARSHALFLAG.DDS`,
+11 frames, sub-type Event. We cannot write .anm (windows/gmt_anim_fix.py notes) and may not reuse the stock ones, so
+ours is the flip-book the flying flags use: material `marshal_wave`, 12 frames `marshal_wave00..11.dds` (2048 x 1024:
+the 4 wavers side by side, 512 x 768 = 2 x 3 m each), played as a Cycle by the GMT texture animation;
+`windows/export_gmt.py` writes the game's frame names (`marshal_wave0000..0011`), `windows/gmt_anim_fix.py` the frame
+count. Each waver's loop starts a quarter later than the last, so the phase is the card's cell and one material serves
+every phase (the flags needed four materials and four frame sets). Cards are mirrored at random (flag in the other
+hand), folded into the shallow V of the crowd (half the bend). The wave: the right arm sweeps a 0.6 m yellow flag on a
+0.9 m stick over the head, about 38 degrees each way, once a loop (12 frames at fps 12 = once a second if the unit is
+frames a second; ESTIMATED).
+
+Where they wave (`marshals.wave`): at a SEEN flag point (within 40 m on that side) one waver, two in a group of 4+;
+elsewhere half the posts and of the film groups of 2+ get one. A waver replaces one static marshal, so the count is
+unchanged. NB: at the real TT a waved yellow means danger at that post; a constant wave is for life, not the rules.
+
+Each choice is drawn per place (seed, station, side), so a section build waves where the lap does.
+
+**Found on the way: the flying flags were tiled.** The OBJ writer (`scenery.py`, the `vt = mesh.vt if ... else
+metre_uvs(mesh)` line) kept the generator's UVs only for a list of atlas materials; `flag_anim_p*` was not on it, so
+every flying flag since v16k carried metre UVs (vt in the thousands) and showed the 2 x 2 flag atlas tiled over it
+(the first marshal_wave card showed a dozen tiny wavers the same way in the offline render). `flag_anim*` and
+`marshal_wave` now keep their UVs. Unconfirmed in the game: whether this was part of "the flags are still rigid".
+
+**Cost (lap build in the worktree, 13 Dec).** 428 marshals (323 from the films, 9 at 4 rule posts, the rest at the
+race-day posts), 85 of them wavers at 6 SEEN flag points and the share. Each marshal is a folded card, 8 triangles:
+3,424 triangles lap-wide. The wavers add 80 `Crowds_NNN_marshal_wave` objects lap-wide (680 triangles); within 450 m
+ahead of any point (the Crowds draw distance) at most 3 of them and 40 triangles. Textures: 12 frames of
+2048 x 1024 DXT5 with mips, 33.6 MB (the export's copies under the game's frame names are the same images); the static
+marshals live in the existing crowd atlas (no change).
+
+**ESTIMATED posts (`marshals.posts_rule`).** The TT has about 600 marshals at 100+ posts, each in sight of the next.
+Every gap over 600 m between marshals either film shows (any confidence) or the race-day posts gets posts every
+~450 m, 2-3 marshals each, behind the drawn edge on a side that has one. Replaces the every-320-m single marshal
+(`posts_rule.enabled: false` brings it back).
+
+## Race-day dressing at the spots, checked against the films (0.21.0)
+
+The furniture audit (docs/furniture-audit.md) left 30 yellow kerb-panel runs that `Life.spot_fence` drew by rule at
+published viewing spots on a pavement (and red-and-white tape 3 m off the road at the others): 23 stood where the
+race-day films show no yellow barrier. Each was checked in the 2023 and 2025 onboards at true stations (frames cut by
+`film_survey.grab` at the panel's station less 40 m and less 15 m, both films; the 2025 sidecar often banks the panel's
+side out of frame, so the 2023 film decides where they differ). What the films show, by the 0.20.0 lap's stations:
+
+| panel | films (2023 / 2025 s) | what stands there | now |
+| --- | --- | --- | --- |
+| 2,020 L Quarterbridge exit | 58.2-59.6 / 51.4-52.0 | grass, Motul pole pads, red Motul air fence from 2,016 | air fence (film row) |
+| 2,832 L Braddan | 82.4-83.1 / 71.0-71.7 | navy Metzeler air fence to 2,841, crowd seated behind | air fence (film row) |
+| 3,763 L | 100.2-100.6 / 84.1-84.5 | hedge and verge | nothing |
+| 4,231, 4,293, 4,301 L Crosby | 111.9-114.0 / 93.8-95.7 | bus shelter, houses, low stone wall (the blue sheeting, banners and yellow barriers are on the right) | nothing |
+| 9,210 L | 188.9-189.5 / 159.6-159.9 | wall and hedge | nothing |
+| 10,686 L | 219.7-220.3 / 184.9-185.3 | hedge and stone wall | nothing |
+| 14,216 L | 295.5-296.2 / 250.5-251.0 | black-and-yellow sponsor boards (14,162-14,231), then hedge | boards (film row) |
+| 17,193 L | 364.0-364.4 / 303.7-304.0 | grass verge, about 6 seated, marshals | nothing |
+| 23,232, 23,364, 23,382 L Kirk Michael | 485.3-488.5 / 396.9-399.2 | stone wall, pavement, house fronts | nothing |
+| 23,319 R Kirk Michael | 487.0-487.4 / 398.0-398.3 | yellow barriers across a yard front | yellow (film row) |
+| 24,353 R, 24,584 R | 505.4-510.9 / 412.8-417.7 | verge, post-and-rail fence; blue sheeting from 24,600 | nothing |
+| 24,469 L | 507.8-508.3 / 414.9-415.4 | hedge; a blue pad on a house corner | nothing (pad from the film) |
+| 27,552, 27,577 R Ballaugh | 565.1-566.7 / 461.3-462.6 | yellow barriers across the side road and The Raven's yard | yellow (film rows) |
+| 27,617 R Ballaugh | 567.2-567.9 / 462.9-463.5 | Metzeler banner on the pub-garden wall, crowd leaning on it | banner (film row) |
+| 27,678 R | 568.9-569.5 / 464.3-464.8 | houses, garden wall, people leaning on it | nothing |
+| 27,849 R | 572.8-573.3 / 467.5-467.9 | garden front; 2025: tape along it | tape (film row) |
+| 27,876 R | 573.4-573.9 / 467.9-468.3 | grass bank, garden wall | nothing |
+| 30,853 L | 624.6-625.0 / 510.9-511.2 | tree-lined verge | nothing |
+| 31,957, 31,997 R Sulby | 640.4-641.5 / 523.9-524.8 | hedge, house fronts (the stands are on the left) | nothing |
+| 32,054 R Sulby | 642.2-642.8 / 525.4-525.8 | yellow across the junction mouth (32,032-32,045) | yellow (film row) |
+| 38,214 R, 38,216 L, 38,246 R Parliament Square | 776.8-779.4 / 634.7-636.3 | yellow barriers along the pavement and across the side road | yellow (film rows) |
+
+So 7 runs are yellow in the films, 5 are something else (air fence, boards, banner, tape) and 18 are bare. All 30 have
+typed race-day rows (`data/raceday_survey.csv`), which `pipeline/dressing.py` already draws; the survey rows agree with
+the frames at every one. The fix is in the generator, not per panel: `crowds.edges.spot_fence_film` (default true)
+keeps the rule's kerb panels and tape off every cell a race-day film covers (any barrier value, `none` included), so
+the films' typed rows decide; the rule stands only where no film reads the side. `false` = 0.20.0. SEEN: every
+verdict above. The spot's people still stand behind the edge drawn, or `film.bare_min_m` off the road where none is.
+
+**Quarterbridge cafe forecourt (1,899-1,921 m L).** After the cafe anchor (0.21.0) the rule's yellow run stood on the
+forecourt (1,902-1,920 L in a section build). The 2023 onboard at full resolution (52.5-53.7 s) shows: the Motul air
+fence along the kerb (film row, drawn), a parked white van, a run of white plastic crowd-barrier blocks across the
+forecourt in front of the cafe's ground floor (from past the van to short of the shutter), red Motul feather flags on
+the building, one man leaning on the air fence at about 1,915 m and three or four at the cafe's east end by the stair,
+then the terraced bank with about 20 seated. Now: the blocks as a `survey_barriers.extra` row (1,909-1,921 L, `blocks`,
+white, set back 2 m, `layer: crowd` so it stands beside the air fence's safety layer; `extra` rows take `enabled` and
+`layer` since 0.21.0); the people from the film row (2023 1,909-1,934 L, `few@behind_barrier`) and the spot. ESTIMATED:
+the blocks' ends (+-5 m) and set-back (the map footprint, upper floor included, stands 3.5 m off the built edge).
+At rider height the blocks sit mostly hidden behind the air fence, as in the film from the bike.
+
+**Ballacraine (capture review 0.19.2 worst 17, "the large crowd is missing").** The 2023 onboard (248.8-249.35 s,
+12,251-12,261 m) shows yellow crowd barriers across the mouth of the straight-on road (Curragh Road / St Johns Main
+Road, mapped mouth about 12,243-12,279 L) with 20-30 standing behind them; the white Honda boards start at the hotel
+corner. The build drew the `extra` boards row across the mouth and none of the film's yellow (the row's part in the
+mouth was masked as a mouth, the rest stood inside the hotel, 0.5 m off the edge), and nobody could stand behind it
+(people are kept off side roads). Now: a yellow `extra` row across the mouth (12,246-12,279 L, `layer: crowd`), the
+boards from 12,279, and `crowds.side_road_crowds` (new): a strip of a closed side road where people may stand
+(12,243-12,280 L, 14 m deep). SEEN: barriers and crowd; ESTIMATED: the ends (the mapped mouth), the depth.
+
+**Other worst-list spots checked.** Quarterbridge 1,946-1,977 m (worst 18, 19): not changed. The render from 1,950 m
+shows the Motul air fence and boards as the films do, but only a few people where the 2023 film (55.4 s) shows a long
+crowd behind the air fence round the far side of the junction: left for the next pass (it is the spot's density and
+where it lets people stand, not a wrong barrier). Ginger Hall (worst 2) is an air-fence look and building fault, not
+race-day dressing.
+
+**Measured (section builds, before -> after, `out/raceday`, not committed).** Rule kerb panels / tape: Quarterbridge
+18 / 32 m -> 0 / 0, Kirk Michael 36 -> 0, Sulby 102 / 18 -> 0 / 0, Ballacraine tape 22 -> 0 (film-covered metres
+skipped by the rule: 1,185, 1,290, 1,118, 442). Scenery faces and objects fall in every section (Quarterbridge
+250,110 / 193 -> 249,890 / 191; Sulby 227,227 / 176 -> 224,874 / 174; Ballacraine +492 faces, -4 objects): frame
+rate flat. People: Sulby 803 -> 677 (the right-hand spot crowd stood behind rule panels where both films show
+nobody and no barrier; the stands on the left keep theirs), Quarterbridge 1,060 -> 1,084, Ballacraine 275 -> 272.
+
+**Also fixed:** `crowds.atlas` put the marshal figures into the atlas at scale 1 when the texture budget draws it at
+scale 2 (`crowd_atlas_scale`), so `textures.py` failed on every section of staging-0.21 (the marshal loop reused the
+scale's variable name).
+
 ## What is placed
 
 | Item | Rule |
@@ -156,7 +300,7 @@ through `self.tag == "marshal"`, so the Mountain's closed zone keeps them.
 | Car parks (`car_park`) | rows of cars, vans, camper vans and motorbikes in the field 7 to 42 m behind the boundary |
 | Campsites | dome and bell tents, camper vans, motorhomes, bikes, flagpoles, 8 to 58 m back |
 | Background | small groups everywhere else: villages 1.2, towns 0.8, rural 0.3, Mountain 0.12 people per 10 m |
-| Marshals | 2 orange tabards at every race-day marshal post, one more each ~320 m per side |
+| Marshals | 2 at every race-day marshal post; the films' groups (up to 6); ESTIMATED rule posts in gaps over 600 m; flag wavers at flag points ("Marshals (13 Dec)") |
 | Flags, bunting | flagpoles (mostly Manx, some Union, Irish, chequered) at pubs, campsites, car parks, stands; bunting along pub frontages |
 | Cars on drives | 65 % of the house driveways from the front-boundary dressing |
 | Sheep | groups of 2 to 9 every ~140 m on the open Mountain, 18 to 160 m out, both sides (white hill sheep, some brown Loaghtan) |

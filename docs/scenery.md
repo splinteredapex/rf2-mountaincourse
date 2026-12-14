@@ -257,6 +257,37 @@ everything where the note is silent (then the stretch's rule in `config/scenery_
   and the tree has 4 leaf clusters (was 6); only trees within 25 m cast a trunk shadow.
 - **Mountain cut slopes** (`_cut_slope`): rough grass tussocks every 2 to 5 m between the heather and gorse.
 
+### Manx banks in place of hedge shells (capture review 0.19.2 WP1, 13 Dec 2026)
+
+The capture review found hedge shells in 43 % of the 500 captures: 2-3 m lime walls where the films mostly show a sod
+bank of about 1-1.5 m topped with gorse, bramble and low thorn. One switch, `scenery.manx_banks` (config/course.yaml).
+`enabled: false` gives the 0.19.2 drawing. `skip_m` leaves 40.9-49.9 km as before (the Mountain walls work).
+
+| Part | Before | Now |
+| --- | --- | --- |
+| Height of a "high" film row (over 1.5 m, open-ended) | hedge 2.3 m, hedge bank 2.4 m (29 km of the lap) | 1.8 / 1.9 m (`classes`); a height the note states still wins |
+| Unclipped film `hedge_bank` (`scenery._manx_bank`) | a 2.4 m hedge shell grown down over a low turf step | a turfed bank `bank_m` 0.9-1.3 m, its face clothed as every bank, and on top lengths of low hedge (`hedge_piece_m` 6-22 m) with gaps (`gap_share` 0.35, x0.4 where the note says dense or tall) of gorse (15 % in flower), bramble and the odd hawthorn |
+| Sod bank the note gives gorse or scrub | the survey's scrub pass (a clump every 1.5-3.5 m, up to 1.5 m) over the bank's own top clumps: a row of 2 m cones (Barregarrow right) | one growth: the top clumps, `bank_top_gap_x` 1.6 further apart, `bank_top_h_x` 0.65 as tall |
+| Mapped (OSM) hedge | drawn first; it blocked the film's own edge (59,220-59,480 m L: the 2023 film's gorse-topped bank was the map's 1.7 m shell) | drawn after the film edges, and not where the film drew its own wall, bank or hedge within 4.5 m of the road (`film_before_mapped_hedge`) |
+| Leaf colour of film hedges | lime under the legacy shader | vertex colour x `leaf_tint` [0.9, 0.84, 0.78] (body, crown, fringe) |
+| A note height after "fence", "board", "post", "gate" | taken as the bank's (58,723 m L: a 1.8 m bank from the fence on top) | ignored; the class height stands |
+
+Clipped hedge banks ("clipped hedge on bank", garden privet) keep the old drawing at the new height. The survey rows
+were not re-classed: the `hedge:high` notes mostly describe tall hedges with trees (Bishopscourt, Bray Hill), so the
+heights come down in the config, and the notes that state a height keep it.
+
+SEEN: 2023 onboard 412.9 s (Barregarrow), 1171.0 s (Brandish), 1224.2-1226.9 s (Bedstead): banks with gorse, ragged
+tops. ESTIMATED: every number above.
+
+Cost (section builds, Full detail, worst 180-degree view, off -> on): Brandish 111,378 -> 111,240 triangles;
+Signpost to the Nook 288,706 -> 288,524; Barregarrow 229,277 -> 227,369; Glen Helen 422,102 -> 420,320; Westwood
+227,545 -> 227,279; Bishopscourt 234,207 -> 234,733; Ballacrye 289,508 -> 290,718; objects -2 to +1 per view (first
+pass, before the sod-bank growth and mapped-hedge parts; final numbers in out/hedges_manx/budget.txt, not committed).
+Before/after renders and film sheets: out/hedges_manx/ (not committed).
+
+To check in the game: hedge banks at Bedstead, Barregarrow and Bishopscourt against the films; the gaps' gorse clumps
+at speed (Shrubs draw distance); frame rate unchanged.
+
 To check in the game: crowns over the road at 4.65 m from the rider's eye (Glen Helen, Ballacrye, Glen Duff,
 Lezayre); the shrub cards on bank faces at speed (pop-in at the Shrubs draw distance); frame rate in the tunnels.
 
@@ -358,6 +389,7 @@ improve the quality and textures dramatically." Plan: `docs/reviews/evaluation-2
 | Cut-slope faces | a grass card every 2-5 m, a shrub every 6-16 m | Moor plants at 0.5 a m2 of face, what grows read from the film notes (gorse, bracken, heather) | `moor_cover.v2.slope_per_m2: 0` |
 | Shrubs above the moor line | flavour heather/bracken and mapped-scrub gorse as `veg_shrubs` blobs (the dark dots on the hill) | The same places as moor plants | `moor_cover.v2.shrubs_above` |
 | Mountain walls | lap-wide `stone_wall` (lightened to the lowland films in ea425e6) | `wall_moor` [110, 108, 104] for stone-wall objects above 230 m (films: dark slate, grey rubble no lighter than the road) | `scenery.moor_walls.enabled` |
+| White culvert walls, Gooseneck to Bungalow (13 Dec) | grey armco, or a stone bridge parapet with adverts and bale runs, where the survey misread them | 12 whitewashed walls from `data/mountain_white_walls.csv` (`pipeline/mountain_walls.py`): 0.9 m, upright rounded coping stones (LOD0), rounded end blocks, black-yellow-black band near the foot (texture `mtn_white_wall`, material `wall_mtn_white`); all bare on race day (SEEN 2023, 2025, 2017) | `scenery.mountain_white_walls.enabled` (+ the `race_day.survey_barriers.clip` entries of 13 Dec) |
 | Hill mist | shells on at Medium and up | off; `variants/mist.scn` | `mist.draw` (track.yaml) |
 
 SEEN (2023 onboard 42.5-54 km): straw tussocks to the verge, long straw grass with seed heads at the tarmac (49,000 R,
@@ -786,3 +818,104 @@ section build 59.3-60.5 km (`out/govbridge/`, not committed).
     three trees on the plot in front of it (landmark `Governor's Dip exit, trees across Glencrutchery Road`).
   - **Tunnel** now 59,880-60,008 (it ran on along Glencrutchery Road, open in the film) with `mouths: true`: its trees
     stand on the corners of the exit junction's mouths too (they keep 2 m off the side road).
+
+## The worst places of the 0.19.2 capture review (13 Dec)
+
+`docs/capture-review-0.19.2.md` worst captures 1-12, 18-19 (work packages 2-4, 6), checked in section builds and offline
+renders before and after (`out/worst_places/`, not committed; renders at `--height 0.9`, frames by true station). Each fix
+has its own switch; SEEN and ESTIMATED are in each entry's `why`, `measured` or `notes`.
+
+| Place | Fault (SEEN in the films) | Fix | Switch |
+| --- | --- | --- | --- |
+| Creg-ny-Baa to Brandish, 55.44-57.34 km | woodland and a canopy over the road where both films show open fields behind low banks | no canopy-raster tree within 150 m, except the hawthorn windows the films show (55,770-55,990; 56,330-56,460 L); the survey's tree rows still plant the hedgerow trees | `scenery.open_runs` (`enabled` per run) |
+| lap-wide, worst at Creg to Brandish and 13-17 km | giant grass-blade cards | long-grass clumps (`grass` look: hedge foot, bank face and top, cut slopes) at most 0.4 m, width scaled with them | `scenery.grass_card_max_m` (null = as 0.19.2) |
+| Bedstead to the Nook, 59.25-59.48 km R | hedge shell; the long red-brick building missing | the right edge a clipped hedge at mid height behind a 2 m verge; the 684 m2 map building styled brick, two storeys, dark mono roof | `scenery.survey_edge_fixes`; `data/building_fronts.csv` b190d153 |
+| Quarterbridge cafe, 1.89-1.94 km L | the cafe behind a 2 m bank, a bush and trees; the film shows it across an open forecourt | the bank row replaced by `pavement_only`; a paved forecourt kept clear of trees and dressing | `survey_edge_fixes`; landmark `Quarterbridge, cafe forecourt kept open` |
+| Ginger Hall, 32.49 km R | the hotel hidden from the approach; air fence bright pixel-noise blue | the stone wing one storey with a flat roof; `air_fence_blue` deeper, a quarter of the grain relief, less specular | landmark style `storeys`; `config/materials.yaml` (old values in the comment) |
+| Kate's Cottage, 54.61 km | grey render where the films show brilliant white | its own look `render_brilliant` in its own material `bld_render_bright` (252 against 236), so the lap-wide white-render work does not move it | landmark style `wall` (render_white = as 0.19.2) |
+
+Measured in the renders: Creg to Brandish canopy trees 2,889 -> 701 in the 54.2-57.3 km section build, hedgerow emergents
+41 -> 10 and the edge notes' trees 79 -> 21 (the open runs also stop those two); the fields and the sea now show as in the
+films. Kate's Cottage reads only about 3 % brighter offline (shaded wall 107, 126, 125 -> 110, 131, 132): the faces the
+rider sees are in shade under the renderer's sun (200 degrees), while the films catch them sunlit, so the rest of the grey
+is lighting; check it in the game. The cafe stands about 30 m earlier than the 2023 film puts it (map footprint against
+the film's alignment), so the race-day air fence (rows from 1,921 m) starts past it, where the film runs it along its front.
+
+Not done here: the cafe's stepped tiers, stair and signage (its name was not readable in the frames; the Motul flags and
+fence print are partner art and stay private); the Ginger Hall fence print (partner art); the Hillberry picket
+silhouettes (57.9 km, far hedges) and the Signpost and Nook hedge shells (58.9-59.8 km), which are WP1's re-class.
+
+## Air-fence base look and the Quarterbridge cafe (13-14 Dec, capture review 0.19.2 WP6 + WP8)
+
+Section builds and offline renders before and after at Quarterbridge, Braddan Bridge, Ginger Hall, Ramsey Hairpin,
+Signpost and Governor's (`out/airfence_qb/`, not committed: sheets `sheet_*.jpg` with the 2023 frame at the true
+station, the 30 measured film frames in `film/`, logs).
+
+**Air fences and plain boards, lap-wide** (switch `config/materials.yaml` `barrier_look`; `enabled: false` = 0.20.0).
+Measured in the 2023 onboard (fence pixels by colour class, value over the sunlit road's 75th percentile in the same
+frame) and in Chris's 0.19.2 captures (same measure); the numbers are in the config comment. SEEN: plain blue sheets
+read a mid royal blue, saturation about 0.6, about 0.9 of the road; reds a little orange (hue 3-10), saturation
+0.45-0.64; white panels light grey, never paper white; the films' fences are smooth, with a dull sheen. SEEN in the
+game (0.19.2): the blue 1.2-1.8 of the road, saturation 0.85-0.92, in 1-3 cm blocks of white specular flecks (the vinyl
+normal map under specular 0.35 at power 24, magnified at 1-2 m). Fix: base colours set so the aged map's body lands on
+the film after the game's lift (blue 36, 52, 120; red 176, 62, 46; white 192, 195, 196; boards red, blue, black to
+match), specular 0.10-0.12 at power 10-12, reflection 0.02, and the ageing crease normal and specular maps at twice the
+0.20.0 size (4096 x 512 over 16 m) with about half the relief (0.18). Offline renders: Governor's dip blue saturation
+0.82 -> 0.68 and value 0.86 -> 0.70 of the road; Quarterbridge red hue 1-2 -> 7-11, grain (high-pass luminance)
+0.11-0.12 -> 0.08-0.11. ESTIMATED: the game's lift, from four blue and two red captures (the offline renderer draws
+vertical faces about 1.5 times darker than the game, so judge the value in the game). Cost: about +25 MB of video
+memory (six n_ and s_ maps at four times the texels); no geometry. Printed boards (`ad_*`, `af_ad_*`: Braddan,
+the Hairpin, Governor's apex, Signpost) are untouched. Check in the game: Ginger Hall, Bungalow, Ballagarey,
+Quarterbridge.
+
+**Quarterbridge cafe.** The map footprint (604c37ae, 1,899-1,919 m, 8 m from the centre line; its forecourt wall
+1,898-1,917 m, the grass terraces 1,929-1,948 m) is right: the 2023 onboard sees the same order, the bank ending, the
+cafe's rounded west end with the van and railing at 52.4-52.6 s, its east end and stair at 53.6-53.7 s, then the
+terraces; the offline render at 1,899 m matches the 52.5 s frame. The film's curve had no checked anchor between
+Devonshire Road (47.3 s) and the Peel Road mouth (55.2 s) and put the bike 18 m too far on at the cafe. New checked
+anchor `video_2023, 52.55 s = 1,899 m` (`data/film_anchors.csv`); the 41 roadside and 32 race-day station values
+between 47.3 and 55.2 s re-placed as `merge` would (up to 18 m earlier; only those rows: elsewhere the files are not at
+merge's fixed point, `merge --dry-run` moves the same rows it did before). The MOTUL air fence now starts at 1,904 m
+along the cafe's front, as in the film. Road paint is held where it was by three rows in `data/paint_survey_holds.csv`
+(the paint in 1,773-1,948 m would move up to 18 m earlier if they are released, after a paint check).
+Still unlike the film: the yellow crowd barrier and people on the forecourt at 1,880-1,905 m (the `Quarterbridge`
+viewing spot's `spot_when_film_empty` share, where the 2023 film shows nobody), and the cafe's walls read grey in the
+renders' shade.
+
+## Moor plants, moor water, far slabs and fields (capture review 0.19.2 WP5 + WP7, 13-14 Dec)
+
+`docs/capture-review-0.19.2.md` work packages 5 (the Mountain moor: plant height, colour, the blue water bands) and 7
+(far slabs, flat fields), checked against the 2023 and 2025 onboards at true stations (`tools/film_survey.py frame`) in
+four section builds, before and after, with offline renders (legacy look, `--triple --height 0.9`) and film sheets in
+`out/moor_fields/` (not committed). Every change has its own switch; SEEN and ESTIMATED are in each config comment.
+
+| Fault (captures) | SEEN in the films | Fix | Switch |
+| --- | --- | --- | --- |
+| Dark domes and lime cones on the moor, 1.5-2.5 m (MOORDOME, GORSE: c026_015, c028_024/025, c024_009-017) | 46.9-54.6 km: low moor grass and heather to the verge, no bush on the high moor; gorse in low patches only on the lower slopes (41.3-42.1 km) | They were moor-atlas **gorse**: the mapped-scrub shrubs drawn as moor plants (3,994 in 46-55 km) and the open moor's 1-6 % gorse. Above `gorse_below_m` (300 m) no gorse: mapped scrub becomes heather (40 %, `scrub_heather`) or tussock, bank gorse heather; below, 2 % gorse at 0.55 x the height; heather 0.7 x the spread; nothing over 0.45 m within 4 m of the road edge | `scenery.moor_cover.v2.film_fit` |
+| Moor too yellow, lime tussocks and fringe (MOORCOL) | tawny straw over olive, green only at the heart and on the verge | `veg_moor` palette `film`: olive-straw tips (was lime 118, 132, 70), more of last year's dead blades in each tussock, the fringe's green strip straw-green | `config/materials.yaml` `moor_art.palette` (`v2` = as 0.19.2) |
+| Blue water band down the slope at 42.0-42.2 km (WATER: c024_012-014) | no open water on the moor; the burns run in rushy gullies | mapped streams, drains and ditches on ground above 230 m drawn as a line of rush and tussock clumps every 2.5 m, not a 1.8 m sky-reflecting ribbon (1.9 km in 46-55 km, 2.0 km in 41.7-43.2 km) | `scenery.moor_streams` |
+| Flat pale-green slabs (FARFLAT, worst 16 c005_025 Ballahutchin, c025_001 42,733) | a field's far edge of single crowns over dark shade; the plantation at 42.7 km dark | FarWoods/FarHedges flanks within 300 m of the course (eased from 80 m): foot 2.6 x further out (a crown's slope, not a wall), shade 0.45 of the canopy colour (was 0.82), crown strip 1.8 x taller | `horizon.near_flanks` |
+| Lowland fields drawn as moor (FIELDS: 16.2-17.7 km; found in the section build: 6,786 of 7,000 ground faces within 150 m of 16,801 m were `scrub`, the moor mosaic) | green enclosed fields over the hedges | the satellite land cover's "shrub" beat the map's meadows (the union per material kept field ahead of scrub in the order): the map's enclosed farmland (meadow, farmland... not "grassland") is taken out of the cover's scrub, so the field and its parcel tint show (104 ha in 16.35-17.3 km). The meadows drive as `grass`, no longer `rough_grass` | `scenery.farmland_over_cover` |
+| Fields one smooth saturated green (FIELDS, SAT: 16.2-17.7 km, Sulby) | June fields side by side in different greens: grazed, silage cut pale, hay standing tawny | each mapped field parcel's vertex colour from its own Sentinel-2 colour (0.8 of the way from the median parcel) x a June state per parcel (grazed 50 %, silage 30 %, hay 20 %) x green down 12 % (`pipeline/fieldtint.py`) | `config/materials.yaml` `field_parcels` |
+
+Cost (section builds, Full detail, worst 180-degree view, before -> after): 46-55 km 346,931 / 256 -> 345,793 / 253;
+41.7-43.2 km 216,223 / 184 -> 213,781 / 181; 16.35-17.3 km 260,372 / 188 -> 260,348 / 197 (the meadows are their own
+ground objects); 4.0-5.0 km unchanged (392,350 / 277; 86 ha of meadow out of the cover's scrub).
+Textures unchanged in size (same atlas). The moor-stream rushes add objects away from the road (46-55 km: 1,986 -> 2,055
+scenery objects in all, about +0.5 k lap-wide GMTs: watch the load time); none in the worst views.
+
+Not done or not proven:
+- **The pale-blue bands in the valley at 50.9-53.0 km** (c027_030, c028_001-007, c028_019/021): not in the offline
+  renders of 0.19.2, 0.20.0 or this build. They lie where the elevation model is flat at 144.5 m over West Baldwin
+  Reservoir (3.5 km south-west of 51,182, 56 degrees right of the road), which the far land draws dark grey (56, 62, 60).
+  Neither film shows the water from the road there. Check in the game whether it still shows; if it does, the far land's
+  water polygons want the colour of the land round them.
+- Field boundaries in the near terrain: the parcel tint changes colour field by field, but the edges are only as sharp as
+  the terrain's vertices (tens of metres); the hedge lines stay the far hedges' job (WP1).
+- The Ballahutchin slab (4.57 km) is only partly fixed: the shell now ends in a ragged crown line and is darker, but
+  its face is still a flat wall of shade at eye height (sheet 04567); the field before it renders green where the 2023 film
+  has standing hay (the parcel's state is chosen by hash).
+- Seen edge-on, a few tussock cards still read as small dark flat shapes at 53.3 km (sheet 53309); the plant cards
+  are WP5's next step if the game shows the same.
+- The far shells still have no normals of their own (docs/far-view.md item 4).
+- The Bray Hill sea sight line (WP7 fix 3) was fixed in 0.19.3 (`horizon.fill_terrain_gap`).

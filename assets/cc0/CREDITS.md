@@ -26,6 +26,7 @@ recolours each scan to the material's own film-calibrated colour (`config/materi
 | `roof_slates_03` | Roof Slates 03 | Poly Haven | Rob Tuytel | https://polyhaven.com/a/roof_slates_03 | CC0 1.0 | 2026-12-13 | 3.0 m -> 4 m, 1024 px |
 | `roof_tiles` | Roof Tiles | Poly Haven | Stephan Seeliger | https://polyhaven.com/a/roof_tiles | CC0 1.0 | 2026-12-13 | 2.0 m -> 2 m, 1024 px |
 | `sparse_grass` | Sparse Grass | Poly Haven | Amal Kumar | https://polyhaven.com/a/sparse_grass | CC0 1.0 | 2026-12-13 | 2.0 m -> 2 m, 1024 px |
+| `stacked_stone_wall` | Stacked Stone Wall | Poly Haven | Dimitrios Savva | https://polyhaven.com/a/stacked_stone_wall | CC0 1.0 | 2026-12-13 | 2.0 m -> 2.0 m, 4096 px |
 | `white_stucco_02` | White Stucco 02 | Poly Haven | Dimitrios Savva | https://polyhaven.com/a/white_stucco_02 | CC0 1.0 | 2026-12-13 | 1.8 m -> 2.0 m, 2048 px |
 | `WoodSiding008` | Wood Siding 008 | ambientCG | ambientCG (Lennart Demes) | https://ambientcg.com/view?id=WoodSiding008 | CC0 1.0 | 2026-12-13 | 3.6 m -> 4.0 m, 1024 px |
 

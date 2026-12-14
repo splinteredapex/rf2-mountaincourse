@@ -331,6 +331,49 @@ def _cc0_paint(rgb, tile, p, rng):
     return texgen.norm_rgb(np.clip(out, 0.02, None))
 
 
+def _cc0_pair(maps, tile, p, rng):
+    """Wall variety (texture budget tier 2, `pair: {set, seam_m, height_k}`): a 2 x 2 tile of two scans of the same
+    tile size, [A B / B A], so a long wall repeats every 2 tiles instead of every tile. Both scans run seamless under
+    the whole tile; a periodic checkerboard, softened over `seam_m` and pushed by the scans' heights (the higher stone
+    wins, so the join follows stone edges instead of a straight line), picks which shows. Each scan is first brought
+    to the same mean brightness and contrast, so the blocks do not read as patches of different tone."""
+    folder = CC0 / p["set"]
+    meta = json.loads((folder / "source.json").read_text(encoding="utf-8"))
+    assert abs(float(meta["tile_m"]) - tile) < 1e-6, f"pair {p['set']}: tile {meta['tile_m']} m, wanted {tile} m"
+    n = maps["rgb"].shape[0]
+    rah = _cc0_img(folder / "rah.jpg", n)
+    other = {"rgb": _cc0_img(folder / "albedo.jpg", n), "normal": _cc0_img(folder / "normal.jpg", n),
+             "rough": rah[..., 0], "ao": rah[..., 1], "height": rah[..., 2]}
+    W = np.array([0.2126, 0.7152, 0.0722])
+    for m_ in (maps, other):                    # same mean and contrast of brightness in both scans
+        L = m_["rgb"] @ W
+        m_["rgb"] = 1 + (m_["rgb"] / L.mean() - 1) * (0.18 / max(float((L / L.mean()).std()), 1e-6))
+        m_["height"] = (m_["height"] - m_["height"].mean()) / max(float(m_["height"].std()), 1e-6)
+    N = 2 * n
+    x = (np.arange(N) + 0.5) / N
+    # periodic checkerboard of the two scans, soft over seam_m (sin crosses 0 at each block edge)
+    s = np.sin(2 * np.pi * x)
+    c = s[None, :] * s[:, None]                 # > 0 on the A blocks (top-left, bottom-right), < 0 on the B blocks
+    soft = float(p.get("seam_m", 0.3)) / (2 * tile) * np.pi * 2
+    hk = float(p.get("height_k", 0.6))
+    out = {}
+    hA = np.tile(maps["height"], (2, 2)).astype(np.float32)
+    hB = np.tile(other["height"], (2, 2)).astype(np.float32)
+    w = np.clip(0.5 + c / max(soft, 1e-3) * 0.5 + (hA - hB) * hk * 0.25, 0, 1).astype(np.float32)   # weight of A
+    for key in maps:
+        a, b = maps[key], other[key]
+        reps = (2, 2, 1) if a.ndim == 3 else (2, 2)
+        A, B = np.tile(a, reps).astype(np.float32), np.tile(b, reps).astype(np.float32)
+        ww = w[..., None] if a.ndim == 3 else w
+        r = A * ww + B * (1 - ww)
+        if key == "normal":
+            v = r * 2 - 1
+            v[..., 2] = np.maximum(v[..., 2], 0.2)
+            r = v / (np.linalg.norm(v, axis=2, keepdims=True) + 1e-9) * 0.5 + 0.5
+        out[key] = r
+    return out
+
+
 def cc0_detail(dname, C, n):
     """Grain for detail `dname` from a committed CC0 scan (assets/cc0/<set>, made by tools/cc0_import.py), as
     texgen would return it, plus its tile in metres and its ambient occlusion; or (None, None, None) when the detail
@@ -349,6 +392,7 @@ def cc0_detail(dname, C, n):
       retile    k: a k x k larger tile, blended from shifted copies (_retile); stochastic scans only, never walls
       mix       {set, share, scale_m, soft, brightness}: a second scan in blotches (_cc0_mix: stone through turf)
       paint     {cover, flake, scale_m, stone}: whitewash over the scan (_cc0_paint: whitewashed rubble)
+      pair      {set, seam_m, height_k}: a 2 x 2 tile of this scan and a second one (_cc0_pair: wall variety)
     The colour map is normalised to mean 1 per channel, so every material still shows its own `colour`/`tint` (the
     film-calibrated colours stay in charge); the scan brings structure, grain, relief, roughness and AO."""
     e = ((C or {}).get("details") or {}).get(dname)
@@ -360,7 +404,7 @@ def cc0_detail(dname, C, n):
         return None, None, None
     meta = json.loads((folder / "source.json").read_text(encoding="utf-8"))
     k = int(e.get("retile", 1))
-    n = int(e.get("size", n)) // k
+    n = int(e.get("size", n)) // k // (2 if e.get("pair") else 1)
     tile = float(e.get("tile_m", meta["tile_m"]))
     alb = _cc0_img(folder / "albedo.jpg", n)
     nm = _cc0_img(folder / "normal.jpg", n)
@@ -369,6 +413,9 @@ def cc0_detail(dname, C, n):
     if k > 1:
         maps = _retile(maps, k, np.random.default_rng(sum(map(ord, dname)) * 31337))
         tile *= k
+    if e.get("pair"):
+        maps = _cc0_pair(maps, tile, e["pair"], np.random.default_rng(sum(map(ord, dname)) * 4421))
+        tile *= 2
     if e.get("mix"):
         maps = _cc0_mix(maps, tile, e["mix"], np.random.default_rng(sum(map(ord, dname)) * 7907))
     W = np.array([0.2126, 0.7152, 0.0722])
@@ -421,6 +468,8 @@ def pattern(name, rgb, size_m):
         red = (np.floor(x) % 2 == 0)[None, :].repeat(h, 0)
         col = np.where(red[..., None], [0.70, 0.10, 0.09], [0.86, 0.86, 0.84])
         return rgb / rgb.reshape(-1, 3).mean(0) * col
+    if name == "mtn_white_wall":
+        return mtn_white_wall(rgb, size_m)
     if name == "banner":              # 4 m tile: two plain panels and one SPLINTERED APEX panel
         from PIL import ImageDraw, ImageFont
         img = Image.new("RGB", (w, h), (20, 40, 90))
@@ -437,6 +486,71 @@ def pattern(name, rgb, size_m):
         col = np.asarray(img, float) / 255
         return rgb / rgb.reshape(-1, 3).mean(0) * col
     return None
+
+
+def _periodic_noise(shape, scale_px, rng):
+    """Smooth noise that tiles both ways (an FFT-filtered random field), zero mean, unit spread."""
+    h, w = shape
+    f = np.fft.fft2(rng.normal(size=(h, w)))
+    fy = np.fft.fftfreq(h)[:, None]
+    fx = np.fft.fftfreq(w)[None, :]
+    g = np.exp(-((fx * scale_px[0]) ** 2 + (fy * scale_px[1]) ** 2) * 2.0)
+    n = np.real(np.fft.ifft2(f * g))
+    return (n - n.mean()) / max(n.std(), 1e-9)
+
+
+def mtn_white_wall(rgb, size_m, v0=1.0):
+    """The Mountain's white culvert walls (pipeline/mountain_walls.py): u along the wall, v = height above the verge + v0
+    (metres; tile size_m, 4 x 4 m: materials.yaml pattern_tile_m). Road face (v 0..2.2): earth below the verge, a road-spray foot, the black-yellow-black
+    band from the verge up (black 0-0.10 m, yellow 0.10-0.22, black 0.22-0.31: ESTIMATED from the 2023 onboard at
+    919.4 s, 2025 742 s and Street View 2010; the first renders' white foot and thin yellow read grey at speed), whitewash above with green-grey algae streaks hanging from the coping and chipped paint showing the
+    grey stone. v 2.2 and up: weathered whitewash (back face, coping, end blocks). The stone grain (`rgb`) shows through
+    as the rubble under the paint. SEEN: white, band colours and order. ESTIMATED: every height, the weathering."""
+    h, w = rgb.shape[:2]
+    rng = np.random.default_rng(1913)                 # fixed: the same wall every build
+    y = (np.arange(h) + 0.5) / h * size_m[1]
+    hv = (size_m[1] - y)[:, None].repeat(w, 1)        # v (metres) of each row: image row 0 is the top of the tile
+    hg = hv - v0                                      # height above the verge on the road face
+    lum = rgb.mean(-1) / rgb.mean()
+    stone = np.clip(lum, 0.55, 1.4)
+    px_m = w / size_m[0]
+    n_big = _periodic_noise((h, w), (px_m * 0.6, px_m * 0.6), rng)
+    n_mid = _periodic_noise((h, w), (px_m * 0.15, px_m * 0.15), rng)
+    n_fine = _periodic_noise((h, w), (px_m * 0.03, px_m * 0.03), rng)
+    n_vert = _periodic_noise((h, w), (px_m * 0.05, px_m * 1.2), rng)      # streaks: long down the face, thin across
+    white = np.array([0.87, 0.87, 0.84])
+    col = white[None, None, :] * (0.86 + 0.14 * stone[..., None]) * (1.0 + 0.025 * n_big[..., None])
+    # mortar joints and hollows of the rubble hold dirt under the paint
+    col *= (1.0 - 0.10 * np.clip(0.9 - stone, 0, 1)[..., None] * 3.0)
+    face = hv < v0 + 1.2
+    # chipped paint: grey stone showing in small patches
+    chip = (n_mid + 0.6 * n_fine > 2.7)              # fewer than the first render (the film's faces read clean)
+    grey = np.array([0.52, 0.51, 0.49])[None, None, :] * stone[..., None]
+    col = np.where(chip[..., None], grey, col)
+    # algae and dirt streaks from the coping down the road face (green-grey), and on the weathered region
+    streak = np.clip(n_vert - 0.6, 0, None) * np.clip((hg - 0.25) / 0.6, 0, 1) * face
+    streak += np.clip(n_vert - 1.0, 0, None) * 0.6 * ~face
+    algae = np.array([0.46, 0.50, 0.40])
+    a_ = np.clip(streak * 0.5, 0, 0.55)[..., None]
+    col = col * (1 - a_) + algae[None, None, :] * stone[..., None] * a_
+    # the band, its edges a little ragged (hand-painted), the yellow weathered
+    wob = 0.006 * n_fine
+    black = np.array([0.06, 0.06, 0.06])
+    yellow = np.array([0.80, 0.64, 0.10]) * (1.0 + 0.04 * n_mid[..., None]) * (0.92 + 0.08 * stone[..., None])
+    hb = hg + wob
+    is_b = face & (((hb >= -0.02) & (hb < 0.10)) | ((hb >= 0.22) & (hb < 0.31)))
+    is_y = face & (hb >= 0.10) & (hb < 0.22)
+    bl = black[None, None, :] * (0.9 + 0.2 * stone[..., None])
+    col = np.where(is_b[..., None] & ~chip[..., None], bl, col)
+    col = np.where(is_y[..., None] & ~chip[..., None], yellow, col)
+    # road spray at the foot: grey-brown, fading up to about 0.12 m, patchy (over the black, faint)
+    spray = np.clip(1.0 - hg / (0.12 + 0.04 * n_mid), 0, 1) ** 1.5 * (0.35 + 0.2 * n_big).clip(0, 1) * face
+    dirt = np.array([0.30, 0.28, 0.24])
+    col = col * (1 - spray[..., None]) + dirt[None, None, :] * stone[..., None] * spray[..., None]
+    # below the verge: earth
+    soil = np.array([0.20, 0.18, 0.15])[None, None, :] * stone[..., None]
+    col = np.where((face & (hg < -0.02))[..., None], soil, col)
+    return np.clip(col, 0, 1)
 
 
 def advert(name, tex, put, board_m=(4.0, 1.0), px=(1024, 256)):
@@ -481,10 +595,15 @@ def aged_barrier(name, spec, colour, grain, grain_tile, put, reflect):
     rgb, rough, hgt = wear.barrier_map(colour, grain, grain_tile, (w, h), (P_, H), sum(map(ord, name)) * 7,
                                        strength=float(B.get("strength", 1.0)))
     put(f"c_{name}.dds", rgb, reflect=reflect)
-    sm = np.asarray(Image.fromarray((np.clip(1.15 - rough, 0, 1) * 255).astype(np.uint8)).resize((w // 4, h // 4)), float) / 255
+    # config/materials.yaml barrier_look (13 Dec): the n_ and s_ maps at twice the old size and a softer crease relief, so the
+    # legacy shader's specular is not magnified into 1-3 cm blocks at the rider's distance; off = a quarter size, 0.35
+    L = wear.look()
+    div = max(1, int(L.get("map_div", 4)))
+    ns = float(L.get("normal_strength", 0.35))
+    sm = np.asarray(Image.fromarray((np.clip(1.15 - rough, 0, 1) * 255).astype(np.uint8)).resize((w // div, h // div)), float) / 255
     put(f"s_{name}.dds", np.repeat(sm[..., None], 3, -1), reflect=reflect)
-    hs = np.asarray(Image.fromarray(hgt.astype(np.float32)).resize((w // 4, h // 4), Image.BILINEAR), float)
-    put(f"n_{name}.dds", normal_from_height(hs, (P_, H), 0.35), normal=True)   # gentle: the creases, not crinkles
+    hs = np.asarray(Image.fromarray(hgt.astype(np.float32)).resize((w // div, h // div), Image.BILINEAR), float)
+    put(f"n_{name}.dds", normal_from_height(hs, (P_, H), ns), normal=True)   # gentle: the creases, not crinkles
     sc = [1 / P_, 1.0]
     lvl, pw = spec.get("spec", [0.3, 20])
     return {"shader": SHADERS["bump"], "kind": "bump", "detail": "aged (wear.py)", "source": "procedural (pipeline/wear.py)",
@@ -883,11 +1002,17 @@ def brand_atlas(put, PS=None, m=None):
     return e, doc
 
 
-def sign_atlas(out_dir, put):
+def sign_atlas(out_dir, put, scale=1):
     """Road sign faces (pipeline/signs.py drew them into build/<section>/sign_atlas.png): one cut-out
     atlas, DXT5 so the shapes (triangles, discs, octagons, flag points) come from the alpha. Faces are
-    retroreflective sheeting: a little more specular than paint."""
-    img = np.asarray(Image.open(out_dir / "sign_atlas.png").convert("RGBA"), float) / 255
+    retroreflective sheeting: a little more specular than paint. scale (settings.sign_atlas_scale, texture budget
+    tier 2): the same atlas drawn larger by the scenery build (sign_atlas_x<k>.png, same UVs)."""
+    src = out_dir / f"sign_atlas_x{int(scale)}.png"
+    if int(scale) <= 1 or not src.exists():
+        if int(scale) > 1:
+            print(f"  road_signs: {src.name} missing (scenery built before the switch): the x1 atlas")
+        src = out_dir / "sign_atlas.png"
+    img = np.asarray(Image.open(src).convert("RGBA"), float) / 255
     put("road_signs.dds", img)
     put("s_road_signs.dds", np.full((64, 64, 3), 0.3))
     return {"shader": SHADERS["bump"], "kind": "cutout", "detail": "road sign atlas", "source": "pipeline/sign_faces.py",
@@ -941,6 +1066,31 @@ def flag_frames(put, phase=0):
             "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
             "alpha_ref": ALPHA_REF, "specular": [0.15] * 3, "specular_power": 16,
             "anim": {"frames": n, "fps": float(c["anim_fps"]), "start": (int(phase) * n) // flags.PHASES}}
+
+
+_WAVE_FRAMES = []
+
+
+def marshal_wave(put):
+    """Flag-waving marshals (pipeline/crowds.py WAVE_MAT; tools/render_marshals.py): a flip-book like the flying flags,
+    marshal_wave00.dds .. marshal_waveNN.dds, each frame the 4 wavers side by side, played in a loop (GMT texture
+    animation, Cycle; windows/export_gmt.py writes the game's frame names, windows/gmt_anim_fix.py the frame count).
+    The wavers' loops are offset inside the frames, so one material serves every phase. config/crowds.yaml
+    marshals.wave (fps)."""
+    import crowds
+    if not _WAVE_FRAMES:
+        fr = crowds.wave_frames()
+        for k, f in enumerate(fr):
+            put(f"{crowds.WAVE_MAT}{k:02d}.dds", f)
+        put("s_marshal_wave.dds", np.full((64, 64, 3), 0.10))
+        _WAVE_FRAMES.append(len(fr))
+    n = _WAVE_FRAMES[0]
+    fps = float((crowds.marshal_cfg().get("wave") or {}).get("fps", 12.0))
+    return {"shader": SHADERS["bump"], "kind": "cutout", "detail": "flag-waving marshals, animated", "source": "tools/render_marshals.py",
+            "slots": {"sBase": f"{crowds.WAVE_MAT}00.dds", "sSpec": "s_marshal_wave.dds", "sBump": "flat_nm.dds"},
+            "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+            "alpha_ref": ALPHA_REF, "specular": [0.12] * 3, "specular_power": 12,
+            **({"anim": {"frames": n, "fps": fps, "start": 0}} if n > 1 else {})}
 
 
 def wire_fence(tex, put, post_m=2.5, height_m=1.1):
@@ -1205,7 +1355,9 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
     use_photo = use_photo or bool(S.get("use_photo", False))
     import trees
     trees.LEAF_ART = bool(S.get("leaf_art", True))
-    trees.ATLAS_SCALE = int(S.get("leaf_atlas_scale", 1))   # leaf-card atlases drawn at this many times 512 px a cell (UVs unchanged)
+    trees.ATLAS_SCALE = int(S.get("leaf_atlas_scale", 1))
+    import crowds
+    crowds.ATLAS_SCALE = int(S.get("crowd_atlas_scale", 1))   # crowd atlas drawn at this many times 4096 px (UVs unchanged)   # leaf-card atlases drawn at this many times 512 px a cell (UVs unchanged)
     photo_skip = set(S.get("photo_skip", []))
     C0 = dict(cfg.get("cc0") or {}) if cc0 else {}   # committed CC0 scanned sets (assets/cc0); cc0.enabled: false or --no-cc0 = off
     for k_ in [k_ for k_ in (C0.get("details") or {}) if k_ in PROTECTED_DETAILS]:
@@ -1321,7 +1473,7 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
     macro_done = {}   # maps_of on ground (Mountain look v2): one macro shared by several materials, made once
     t0 = time.time()
     for name in names:
-        spec = cfg["materials"].get(name)
+        spec = wear.look_spec(name, cfg["materials"].get(name))   # config/materials.yaml barrier_look (air fences, boards)
         if name in ("veg_crowns", "veg_clusters", "veg_shrubs"):
             if "veg_crowns" not in entries:
                 atl = {}
@@ -1336,7 +1488,7 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
             # the Mountain's low plants (Mountain look v2, 13 Dec; pipeline/moorart.py, our own drawing): cut-out cards
             # on the legacy shader, so the clumps keep their vertex colour (ground patch tint, darkened feet)
             import moorart
-            a = moorart.atlas()
+            a = moorart.atlas(palette=str((C0.get("moor_art") or {}).get("palette", "v2")))
             mp = (C0.get("moor_photo") or {})
             if mp.get("enabled", False):   # re-texture phase 2: cards filled from CC0 plant photos (pipeline/plantphoto.py)
                 import plantphoto
@@ -1405,7 +1557,7 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
                 entries[name]["pbr"] = "L2IBLSTANDARD"
             continue
         if name == "road_signs":
-            entries[name] = sign_atlas(out_dir, put)
+            entries[name] = sign_atlas(out_dir, put, S.get("sign_atlas_scale", 1))
             continue
         if name == "corner_boards":
             entries[name] = corner_board_atlas(out_dir, put)
@@ -1415,6 +1567,9 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
             continue
         if name == "flag_anim" or name.startswith("flag_anim_p"):
             entries[name] = flag_frames(put, int(name.rsplit("_p", 1)[1]) if "_p" in name else 0)
+            continue
+        if name == "marshal_wave":
+            entries[name] = marshal_wave(put)
             continue
         if name == "fence_wire":
             entries[name] = wire_fence(tex, put)
@@ -1531,7 +1686,18 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
                 e["pbr"] = pbr_docs[name]["shader"]
         else:   # bump: one colour texture with the grain baked in
             col = rgb_d * target
-            if spec.get("pattern"):
+            # pattern_tile_m: a pattern laid out in metres over a bigger tile than the detail's (mtn_white_wall: 4 m, its
+            # v regions for the road face, back, coping and end blocks; the stone detail tiles every 2 m): the grain is
+            # repeated to fill it at the same pixel count, and the UVs scale to the pattern's tile
+            ptile = float(spec.get("pattern_tile_m", dtile)) if spec.get("pattern") else dtile
+            if ptile != dtile:
+                reps = max(1, int(round(ptile / dtile)))
+                big = np.tile(rgb_d, (reps, reps, 1))
+                hh_, ww_ = rgb_d.shape[:2]
+                rgb_p = big.reshape(hh_, reps, ww_, reps, 3).mean((1, 3))
+                p = pattern(spec["pattern"], rgb_p, (ptile, ptile))
+                col = p if p is not None else rgb_p * target
+            elif spec.get("pattern"):
                 p = pattern(spec["pattern"], rgb_d, (dtile, dtile))
                 col = p if p is not None else col
             put(f"c_{name}.dds", np.clip(col, 0, 1), reflect=refl)
@@ -1543,10 +1709,12 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
                     name, put, kind, dname, np.clip(col, 0, 1), detail(dname), None, PS,
                     pbr_scen[name], vcol_on(name, spec, pbr_scen[name]), put_bc5)
                 e["pbr"] = "L2IBLSTANDARD"
-            B = [1 / dtile, 1 / dtile]
+            B = [1 / ptile, 1 / ptile]
             e["uv"] = {"UV_A": B, "UV_B": B, "UV_C": B, "UV_D": B}
         e["specular"] = [float(level)] * 3
         e["specular_power"] = int(power)
+        if float(spec.get("emissive", 0) or 0) > 0:   # legacy Emit_Color (settings.white_paint.fill; windows/export_gmt.py)
+            e["emissive"] = [float(spec["emissive"])] * 3
         e["detail"] = dname
         e["source"] = src
         entries[name] = e

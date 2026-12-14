@@ -202,6 +202,12 @@ def build(mat, e):
             nt.links.new(m2.outputs[0], k.inputs[1])
             col = k.outputs[0]
     nt.links.new(col, bsdf.inputs["Base Color"])
+    if e.get("emissive"):
+        # legacy Emit_Color (config/materials.yaml settings.white_paint.fill), taken as a share of the light a level
+        # surface gets in full sun (sun lamp 4 at 55 degrees: about 1.3 radiance per unit albedo), times the surface
+        # colour. APPROXIMATE: how the game's legacy shader adds it is not measured.
+        nt.links.new(col, bsdf.inputs["Emission Color"])
+        bsdf.inputs["Emission Strength"].default_value = float(e["emissive"][0]) * float(spec.get("emissive_scale", 1.3))
     if spec.get("normals") and e.get("kind") in ("bump", "two_stage", "cutout") and slots.get("sBump") not in (None, "flat_nm.dds"):
         # --normals: the legacy bump map (DirectX: green points down the image) through Blender's OpenGL normal map node
         nm, _ = sampled("sBump", "UV_D")

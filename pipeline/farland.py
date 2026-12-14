@@ -295,6 +295,10 @@ def tiles(cfg, keys, tile_m, dist, out_dir, sea=None):
     """Write out_dir/far_land_<i>_<j>.png for each tile; returns ({material: pixels}, stats)."""
     from PIL import Image
     c = {**DEFAULTS, **(cfg or {})}
+    import texbudget                     # texture budget tier 2 (config/materials.yaml texture_budget.far_land): px_near
+    over = texbudget.load()["settings"].get("far_land_px_near")
+    if over:
+        c["px_near"] = int(over)
     land = Land(c)
     out_dir.mkdir(parents=True, exist_ok=True)
     for f in out_dir.glob("far_land_*.png"):

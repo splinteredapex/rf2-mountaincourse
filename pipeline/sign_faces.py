@@ -535,8 +535,11 @@ class Faces:
     """All the sign faces of a build, packed into one RGBA atlas. Each distinct face is drawn once;
     `add` returns a key that the same parameters always map to."""
 
-    def __init__(self, px_per_m=256, width=2048, pad=6):
-        self.ppm, self.width, self.pad = px_per_m, width, pad
+    def __init__(self, px_per_m=256, width=2048, pad=6, scale=1):
+        # scale (texture budget tier 2, settings.sign_atlas_scale): every tile, pad and the width drawn `scale` times
+        # larger from the same sizes rounded at px_per_m, so the packing and every UV are exactly those of scale 1
+        self.k = int(scale)
+        self.ppm, self.width, self.pad = px_per_m, width * self.k, pad * self.k
         self.items: dict[str, dict] = {}
         self.rects: dict[str, tuple] = {}
         self.img = None
@@ -552,10 +555,10 @@ class Faces:
         return it["w_m"], it["h_m"]
 
     def _render(self, it):
-        w = max(8, int(round(it["w_m"] * self.ppm)))
-        h = max(8, int(round(it["h_m"] * self.ppm)))
+        w = max(8, int(round(it["w_m"] * self.ppm))) * self.k
+        h = max(8, int(round(it["h_m"] * self.ppm))) * self.k
         big = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0))
-        DRAW[it["kind"]](big, **it["params"], **({"x_px": it["params"]["x_m"] * self.ppm * SS}
+        DRAW[it["kind"]](big, **it["params"], **({"x_px": it["params"]["x_m"] * self.ppm * self.k * SS}
                                                    if "x_m" in it["params"] else {}))
         return big.resize((w, h), Image.LANCZOS)
 
@@ -563,24 +566,25 @@ class Faces:
         """Shelf packing, tallest first. Each face is followed by its grey back in the next slot, and a
         small solid grey cell serves the posts and plain backs."""
         tiles = {k: self._render(it) for k, it in self.items.items()}
+        k = self.k
         for right in (True, False):                     # flag-type direction signs: one back per pointing way
-            im = Image.new("RGBA", (256 * SS, 64 * SS), (0, 0, 0, 0))
+            im = Image.new("RGBA", (256 * k * SS, 64 * k * SS), (0, 0, 0, 0))
             draw_direction(im, right=right, x_px=1)
-            a = np.asarray(im.resize((256, 64), Image.LANCZOS))[..., 3]
+            a = np.asarray(im.resize((256 * k, 64 * k), Image.LANCZOS))[..., 3]
             back = np.zeros(a.shape + (4,), np.uint8)
             back[..., :3] = GREY
             back[..., 3] = a
             tiles["#back_flag_" + ("r" if right else "l")] = Image.fromarray(back)
-        n = 128
+        n = 128 * k
         for shape, fn in (("tri", lambda d: d.polygon(rounded(_tri_points(n * SS, n * SS * 0.866), n * SS * 0.045), fill=GREY + (255,))),
                           ("inv_tri", lambda d: d.polygon(rounded(_tri_points(n * SS, n * SS * 0.866, False), n * SS * 0.045), fill=GREY + (255,))),
                           ("oct", lambda d: d.polygon(_octagon(n * SS, n * SS), fill=GREY + (255,))),
                           ("disc", lambda d: d.ellipse([0, 0, n * SS - 1, n * SS - 1], fill=GREY + (255,)))):
-            h = int(n * 0.866) if "tri" in shape else n
+            h = int(128 * 0.866) * k if "tri" in shape else n
             im = Image.new("RGBA", (n * SS, h * SS), (0, 0, 0, 0))
             fn(ImageDraw.Draw(im))
             tiles["#back_" + shape] = im.resize((n, h), Image.LANCZOS)
-        grey = np.zeros((32, 32, 4), np.uint8)
+        grey = np.zeros((32 * k, 32 * k, 4), np.uint8)
         grey[..., :3] = GREY
         grey[..., 3] = 255
         tiles["#post"] = Image.fromarray(grey)
@@ -595,7 +599,7 @@ class Faces:
             pos[k] = (x + p, y + p)
             x += w + 2 * p
             shelf = max(shelf, h + 2 * p)
-        H = 1 << max(5, int(math.ceil(math.log2(max(y + shelf, 1)))))
+        H = (1 << max(5, int(math.ceil(math.log2(max((y + shelf) // self.k, 1)))))) * self.k
         atlas = np.zeros((H, self.width, 4), np.uint8)
         for k, (px, py) in pos.items():
             t = np.asarray(tiles[k])
@@ -610,7 +614,7 @@ class Faces:
         # fill transparent texels' colour from their neighbours (dilation), so cut-out edges stay clean
         rgb = atlas[..., :3].astype(float)
         a = atlas[..., 3] > 0
-        for _ in range(4):
+        for _ in range(4 * self.k):
             sh = [np.roll(np.roll(rgb, dy, 0), dx, 1) for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1))]
             sa = [np.roll(np.roll(a, dy, 0), dx, 1) for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1))]
             num = sum(s * m[..., None] for s, m in zip(sh, sa))

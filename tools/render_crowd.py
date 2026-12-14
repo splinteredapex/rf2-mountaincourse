@@ -279,6 +279,11 @@ def tint_clothes(rng, kind, rig, turn=0.0, style=None):
     rough = 0.85
     if style == "marshal":
         up, lo = (1.0, 0.33, 0.02), rng.choice(LOWER[2:4])
+    elif style in ("marshal_boiler", "marshal_jacket"):   # tools/render_marshals.py (13 Dec): orange overalls or jacket
+        up = (1.0, 0.33, 0.02)
+        lo = up if style == "marshal_boiler" else rng.choice(LOWER[2:4] + [(0.10, 0.16, 0.30)])
+        col.update(band=(0.70, 0.70, 0.68), badge=(0.03, 0.03, 0.035))
+        f.update(band=style == "marshal_boiler", badge=1)
     elif style == "tee":
         up = base
         f.update(sleeve=rng.random() < 0.6, band=rng.random() < 0.5, badge=1, back=rng.random() < 0.8)

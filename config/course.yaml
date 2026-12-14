@@ -353,6 +353,15 @@ horizon:                       # the middle and far distance (pipeline/horizon.p
   # the single trees draw that canopy. false = as 0.18.0.
   far_tall_shells_beyond_trees: true
   far_tall_shells_margin_m: 5
+  # Near flanks (capture review 0.19.2 WP7, "far slabs": the flat pale-green box at Ballahutchin, worst 16 c005_025;
+  # 42,733 c025_001; FARFLAT on 32 captures). FarWoods and FarHedges shells start where the single trees stop (63.6 m
+  # from the centre line in the 0.19.2 lap: max_trees cuts the single trees at 78.6 m), so their road-facing flank, a
+  # flat quad up to 30 m tall, stood in the open field beside the road, lit like a wall. Within to_m of the course the
+  # flank's foot now stands foot_k x further out (a crown's slope, not a wall), it sits at shade x the canopy colour
+  # (the dark under the crowns; was 0.82) and its crown strip stands crown_k x taller (a ragged skyline of crowns),
+  # all eased to nothing between from_m and to_m. SEEN: the 2023 film at 119.3 s (4,567 m) shows the field's far edge
+  # as single crowns over dark shade. ESTIMATED: every number. enabled: false = as 0.19.2.
+  near_flanks: {enabled: true, from_m: 80, to_m: 300, foot_k: 2.6, shade: 0.45, crown_k: 1.8}
   far_hedges_from_m: 30         # 0.18.0: no hedge shell nearer the centre line than this (a solid slab beside the road nearer in); 0 = as 0.17.0 (12 m)
   # v16s, the far view (docs/far-view.md; pipeline/farland.py lists every knob and its default).
   soft_treeline: true          # far woods and hedge lines: crown strips on every edge and across the canopy, sloped flanks (false: the v16r blocks)
@@ -403,6 +412,14 @@ output:
   sector_km: 5                 # full lap is written as one OBJ pair per sector of this length
 
 scenery:                       # automatic layer from OpenStreetMap / Overture (see pipeline/scenery.py)
+  # Furniture audit (13 Dec 2026, docs/furniture-audit.md). log_skip_features: roadside-log features no longer drawn
+  # from data/roadside_reference.csv because the films place them: lamp_post (Glencrutchery Road 60,050-60,754, both
+  # sides every 35 m; the 2023 film 1255-1266 s shows about 11 columns, mostly on the right) and posts_yellow (the
+  # 2008 guide's yellow posts before Keppel Gate; the 2023 film 1112-1116 s and 2025 919-922 s show white marker posts,
+  # now dressing.marker_posts). [] = as 0.20.0. gate_dedupe_m: one gate or drive where both films log the same opening
+  # within this distance (0 = both drawn, as 0.20.0).
+  log_skip_features: [lamp_post, posts_yellow]
+  gate_dedupe_m: 25
   # Shading (12 Dec, Chris: "the polygonal nature of the rendering"): curved surfaces carry smooth normals in the OBJs
   # (pipeline/normals.py: banks, cut slopes, hedges, trunks, dome crowns; leaf and shrub cards lit as a volume; the
   # ground via corridor.smooth_crease_deg). false = no normals written, every scenery face faceted as before.
@@ -436,6 +453,19 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
        why: "Governor's Dip (0.20.0): SEEN 2023 onboard 1243.0-1251.6 s and 2025 1030.8-1037.8 s, a tunnel of mature trees,
              sky only in patches, light at the far end (canopy_over_road rows, high). 0.19.2 drew the trees 5-9 m apart and
              12-17 m tall: the renders show sky over the road. ESTIMATED: spacing, heights, species"}
+  # Trees a reviewer placed one by one from the frames (pipeline/scenery.py _survey_trees, 13 Dec): over from_m-to_m on the
+  # side, the survey rows plant no trees (nor the edge notes' "small tree") and only the listed ones stand. beyond_m =
+  # metres past the road edge. Delete an entry = the rows' trees again.
+  survey_tree_fixes:
+    - {from_m: 41200, to_m: 41460, side: R, enabled: true,
+       trees: [{station_m: 41292, beyond_m: 6.0, species: monterey_cypress, height_m: 9.5},
+               {station_m: 41299, beyond_m: 8.0, species: sycamore, height_m: 8.5},
+               {station_m: 41415, beyond_m: 2.5, species: sycamore, height_m: 7.0}],
+       why: "After the Gooseneck, right (Chris's stills 13 Dec 20:07 c024: a row of tall bare-trunked pines). SEEN 2023 onboard
+             869.5-873.2 s (and 2025, Subaru): scrub and bushes at 41,215-41,240, one wind-bent Scots pine, one windswept
+             broadleaf and a dead tree 5-10 m off at about 41,290-41,300, one bushy tree at the verge at about 41,415, then
+             no trees to 42,500 (gorse, grass, fence; plantation far down the valley). The rows' rule planted about six
+             12-14 m 'pine' umbrellas at 41,234-41,309. ESTIMATED: heights, species, exact set-backs"}
   survey_edge_fixes:
     - {from_m: 59840, to_m: 59880, side: R, value: trees_no_boundary, enabled: true,
        why: "Governor's Bridge hairpin, inside: SEEN 2023 onboard 1240.3-1242.5 s (frames by true station 59,850-59,890) and
@@ -447,10 +477,49 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
              boards, no wall over them; from 59,967 the 2023 row's ivy hedge about 1.2 m. 0.19.2 inferred a high stone wall
              (edge behind barrier from a neighbour: the 2025 row 59,931-59,977, low confidence, 'dark stone wall top-left')
              and drew it as a 2-3 m wall. ESTIMATED: hedge at mid height"}
+    - {from_m: 59250, to_m: 59480, side: R, value: hedge, height: mid, setback: "2", enabled: true,
+       why: "Bedstead to the Nook, right (capture review 0.19.2 worst 4-5): SEEN 2023 onboard 1225.8-1227.4 s and 2025
+             1013.3-1014.6 s, a clipped hedge about 1 m high behind a grass verge about 2 m wide, the long brick building
+             (data/building_fronts.csv b190d153) open to view over it. 0.19.2 drew the 2023 rows' 'hedge on low bank'
+             (mid) and 'tall ivy bank' (high, 59,426-59,569, which the 2025 film places past the building) as a 2-3 m
+             shell. ESTIMATED: height in the class (mid, about 1.15 m), the verge width"}
+    - {from_m: 1895, to_m: 1935, side: L, value: pavement_only, enabled: true,
+       why: "Quarterbridge cafe (capture review 0.19.2 worst 1): SEEN 2023 onboard 52.7-53.5 s, the cafe's white front across
+             an open paved forecourt, the red air fence at the kerb (race-day rows 1,921-1,988 L). 0.19.2 ran the 2023 row's
+             'grassy bank about 2 m with shrubs' (1,897-1,917) on in front of the cafe, which the frame places before it.
+             ESTIMATED: where the bank ends (+-10 m)"}
+  # Open runs (capture review 0.19.2 WP2, 13 Dec): stretches the films show as open fields with low banks, where the
+  # canopy-height raster plants woodland. No canopy tree within to_edge_m of the road edge over [from_m, to_m] on
+  # `side`, except in the keep windows [from_m, to_m, side], where the films do show trees (the survey's trees rows still
+  # plant the hedgerow hawthorns everywhere they are logged). Lap stations. enabled: false on a run = as 0.19.2.
+  open_runs:
+    - {from_m: 55440, to_m: 57340, side: B, to_edge_m: 150, enabled: true,
+       keep: [[55770, 55990, B], [56330, 56460, L]],
+       why: "Creg-ny-Baa to Brandish: SEEN 2023 onboard 1147.8-1172.8 s (frames by true station every 150-200 m) and 2025
+             946-972 s, open grass fields both sides behind low sod banks and gorse, the sea and the hills in view; trees
+             only as windswept hawthorns on the banks at 55,780-55,980 (both sides) and a few trees in the field on the
+             left at 56,380-56,450. 0.19.2 drew woodland and a canopy over the road (worst captures 3, 6-9, 12).
+             ESTIMATED: the 150 m reach and the window ends (+-20 m)"}
+  # Long-grass cards ("grass" look of veg_shrubs: hedge-foot, bank-face, bank-top and cut-slope clumps) at most this tall,
+  # width scaled with the height (pipeline/trees.py GRASS_MAX_M). The cell is a few broad blades filling the card, so the
+  # 0.5-1.0 m clumps drew blades a hand wide and a metre long (capture review 0.19.2 WP2, family F: 42 captures, worst
+  # at Creg to Brandish and 13-17 km). SEEN: the films' verge grass reads as fine, knee-high at most. ESTIMATED: 0.4 m.
+  # null = as 0.19.2.
+  grass_card_max_m: 0.4
   # heather and moor-grass clumps beside the Mountain road: bands [from m, to m beyond the road edge, m2 of ground per clump]
   # Mountain walls in their own tone (13 Dec, evaluation-20261213 item 8; scenery._moor_walls): stone_wall objects whose
   # median height is above above_m are drawn in wall_moor (config/materials.yaml). enabled: false = as v16w.
   moor_walls: {enabled: true, above_m: 230}
+  # The Mountain's white culvert walls (13 Dec, Chris: "white painted stone wall with black and yellow lines ... multiple
+  # examples on the way up the mountain"; pipeline/mountain_walls.py, data/mountain_white_walls.csv). Twelve walls at six
+  # stream culverts from Guthrie's to the Mountain Box, the Gooseneck-Bungalow survey: whitewashed rubble, castellated
+  # coping of upright rounded stones (LOD0, the Walls switch; a cap strip beyond), black-yellow-black band near the foot,
+  # rounded end blocks. Bare on race days in the 2023, 2025 and 2017 films. The survey's armco and bale rows there were
+  # misreads of these walls (data/roadside_survey.csv notes, config/dressing.yaml clip). SEEN: places, sides, paint,
+  # coping, band. ESTIMATED: sizes (csv). enabled: false = as before (survey armco, the map's stone parapets at 45.6 and
+  # 45.9 km).
+  mountain_white_walls: {enabled: true, file: data/mountain_white_walls.csv, pitch_m: 0.27, segment_m: 2.0, width_m: 0.5,
+                         batter_m: 0.05, end_block_m: 0.5}
   moor_cover:
     draw: true
     bands: [[2.2, 8.0, 5.0], [8.0, 20.0, 14.0], [20.0, 38.0, 40.0]]   # v1 (v16w) clumps of veg_shrubs, when v2 is off
@@ -476,6 +545,21 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       fringe: {enabled: true, rows_m: [[0.25, 0.8], [1.2, 2.2]], height_m: [0.22, 0.45], step_m: 2.0, gaps: 0.08,
                tuft_every_m: 2.5, foot: 0.6, max_drop_m: 0.30, max_rise_m: 0.6, piece_m: 30}   # max_drop/rise: per metre out from the edge
                # piece_m (pop-in fix): ribbon runs cut into pieces this long, each in its own chunk_grid cell; 0 = whole runs (0.19.2)
+      # Film fit (capture review 0.19.2 WP5/WP6, 13 Dec: MOORDOME/GORSE/MOORCOL on 68 Mountain captures; c026_015 dark
+      # domes, c028_024/025 lime cones at the 33rd). SEEN: the 2023 and 2025 onboards at 46.9, 49.5, 51.2, 52.2, 52.9, 53.3
+      # and 54.6 km show low moor grass and heather to the verge, no bush on the high moor; gorse only on the lower
+      # slopes (41.3-42.1 km, "gorse banks", in low patches). The dark domes were gorse: the mapped-scrub shrubs drawn as
+      # moor gorse (3,994 in 46-55 km) and the open moor's 1-6 % gorse, 0.6-1.2 m tall cards up to 1.8 m wide.
+      #   scale        [height x, half-width x] per look (gorse low and spread, tussocks a little lower)
+      #   gorse_share  [below gorse_below_m, above]: share of the open moor's plants; above, mapped scrub and bank gorse
+      #                is drawn as heather
+      #   scrub_heather: share of that high-moor scrub drawn as heather, the rest as tussock (46.9 km: the heather mounds
+      #                still read as dark lumps on a slope the films show smooth)
+      #   near_m, near_max_h_m: no plant taller than this within near_m of the road edge (WP5 fix 1, the 4 m clearance)
+      # ESTIMATED: every number. enabled: false = as 0.19.2.
+      film_fit: {enabled: true, scale: {gorse: [0.55, 1.0], tussock: [0.85, 1.0], rush: [0.85, 1.0], bracken: [0.8, 1.0],
+                        heather: [0.9, 0.7]},
+                 gorse_share: [0.02, 0.0], scrub_heather: 0.4, near_m: 4.0, near_max_h_m: 0.45}
     # Moor plants on rough ground the films show below the Mountain proper (scenery._moor_patches): veg_moor clumps in the
     # plain atlas colour between from_edge_m and to_edge_m on `side`, one per m2 square metres, in `mix`; bank_moor: a
     # film bank there is drawn in the moor ground (moor_bank), not lowland turf. Stations are data stations.
@@ -489,6 +573,14 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
          height_scale: 0.6, width_scale: 1.3, foot: 0.8, tint: [1.0, 1.0, 1.0], tarmac_clear_m: 0.3,
          tints: {bracken: [1.0, 0.72, 0.42], tussock: [1.0, 0.85, 0.62]},
          mix: {gorse: 0.35, bracken: 0.25, tussock: 0.20, heather: 0.15, bilberry: 0.05}, why: "Gooseneck inside"}
+  # Moor burns (capture review 0.19.2 WP5 fix 4, "blue water bands"; scenery._water_lines): mapped streams, drains and
+  # ditches whose ground is above above_m are drawn as a line of rush and tussock clumps (veg_moor) every rush_every_m,
+  # not as a sky-blue water ribbon. SEEN: no open water on the moor in either film at 42.0-42.2 or 51.2-53.0 km.
+  # ESTIMATED: spacing. Rivers keep their ribbon. enabled: false = as 0.19.2.
+  moor_streams: {enabled: true, above_m: 230, classes: [stream, drain, ditch], rush_every_m: 2.5}
+  # Mapped farmland (meadow, farmland...) over the satellite land cover's "shrub" (scrub = moor mosaic): capture review 0.19.2
+  # WP7, lowland fields drawn as moor. false = 0.19.2 (scenery._ground_layers).
+  farmland_over_cover: true
   keep_road_clear: {margin_m: 0.3, height_m: 4.2}   # nothing may stand on the road: faces further inside the road edge than margin_m and lower than height_m are left out (build/lap/carriageway_cleared.csv)
   reach_m: 400
   # Buildings from the film rows: accuracy sectors 1 and 3 each wrote one (12 Dec merge). pipeline/film_buildings.py
@@ -544,6 +636,50 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # bulge as an unclipped hedge; Kerrowmoar 669.5 s). ESTIMATED proportions (2023 film 358 s right, 461-467 s).
   # enabled: false = the flat lid and the clipped look at any height, as in v16v.
   hedge_form: {enabled: true, crown: 0.4, shoulder: 0.7, clipped_max_m: 1.8}
+  # Manx banks (capture review 0.19.2 WP1, 13 Dec): hedge shells were in 43 % of the 500 captures, 2-3 m lime walls where
+  # the films mostly show a sod bank about 1-1.5 m topped with gorse, bramble and low thorn. With this on:
+  # - classes: the survey heights for film rows (replacing survey_heights.classes for these values): "high" (over
+  #   1.5 m, open-ended) was drawn 2.3-2.4 m on 29 km of hedge and hedge bank; now 1.8-1.9 m. A height the note states
+  #   still wins (Bishopscourt, Bray Hill: "~2.5 m", "~3 m").
+  # - an unclipped film `hedge_bank` (scenery._manx_bank) is a turfed bank bank_m high (x bank_width the old hedge
+  #   bank's width) with a broken top: lengths of hedge hedge_piece_m long (as wide as hedge_width_share of the bank,
+  #   rising from hedge_base_share of the bank's height), and gaps (gap_share of the length; x dense_gap_factor where
+  #   the note says dense, tall or continuous) holding a gorse, bramble or hawthorn clump every gap_every_m (gap_mix half,
+  #   the note's plants half; flower_share of the gorse in flower: the race fortnight, common gorse mostly over).
+  #   Clipped hedge banks ("clipped hedge on bank", garden privet) keep the old drawing at the new height.
+  # - leaf_tint: the hedge's vertex colour (body, crown and fringe) x these, toward the films' olive (WP1 fix 4).
+  # - a height a bank or hedge note states right after "fence", "board", "post", "gate" is not taken as the edge's.
+  # - film_before_mapped_hedge: a mapped (OSM) hedge no longer blocks the film's reading of the edge; it is drawn after
+  #   the film edges, and not where the film drew its own wall, bank or hedge within 4.5 m of the road edge (the map's
+  #   hedges, 1.7 m shells, took 59,220-59,480 m left, the 2023 film's gorse-topped hedge bank, and others).
+  # - sod banks the film names gorse or scrub on (sod_bank_one_growth): one growth on the top, not the survey's scrub
+  #   pass (a clump every 1.5-3.5 m) over the bank's own top clumps; the top clumps bank_top_gap_x further apart and
+  #   bank_top_h_x as tall (Barregarrow right, 2023 412.9 s: a grass bank with gorse patches, drawn as a row of 2 m cones).
+  # - skip_m: stretches left as before (40.9-49.9 km: the Mountain walls work).
+  # SEEN: 2023 onboard 412.9 s (Barregarrow), 1171.0 s (Brandish), 1226.9 s (Bedstead): banks with gorse, ragged tops.
+  # ESTIMATED: every number. enabled: false = as 0.19.2.
+  manx_banks:
+    enabled: true
+    classes:
+      hedge:      [0.65, 1.1, 1.8]
+      hedge_bank: [0.7, 1.2, 1.9]
+    bank_m: [0.9, 1.3]
+    bank_width: 1.0
+    hedge_piece_m: [6.0, 22.0]
+    hedge_base_share: 0.8
+    hedge_width_share: 0.6
+    growth_min_m: 0.35
+    gap_share: 0.35
+    dense_gap_factor: 0.4
+    gap_every_m: [1.0, 2.2]
+    gap_mix: {gorse: 0.45, bramble: 0.25, hawthorn: 0.1, bracken: 0.12, grass: 0.08}
+    flower_share: 0.15
+    leaf_tint: [0.9, 0.84, 0.78]
+    film_before_mapped_hedge: true
+    sod_bank_one_growth: true
+    bank_top_gap_x: 1.6
+    bank_top_h_x: 0.65
+    skip_m: [[40900, 49900]]
   survey_heights:
     enabled: true
     vary: 0.10

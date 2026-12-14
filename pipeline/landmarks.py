@@ -517,6 +517,10 @@ class Landmarks:
         cells = film_edge_cells(getattr(sc, "work", sc.root) / "data/roadside_survey.csv") if it.get("film_decides", True) else {}
         wallish = ("stone_wall", "bridge_parapet", "rendered_wall", "brick_wall", "garden_wall_low", "railings")
         h0, w0 = h, w
+        # the Mountain's white culvert walls (pipeline/mountain_walls.py) stand where the map has these culverts: no
+        # stone parapet (and no banners) on a side one of them covers
+        import mountain_walls
+        white_ = mountain_walls.covered(sc, sc.c.get("mountain_white_walls"))
         for k, length, nm in found:
             point = length < 0
             length = abs(length)
@@ -531,6 +535,9 @@ class Landmarks:
             sides = []
             for side in (1.0, -1.0):
                 sd_ = "L" if side > 0 else "R"
+                if any(ws == sd_ and wa - 15.0 <= float(sc.st[k]) <= wb + 15.0 for ws, wa, wb in white_):
+                    sc.stats["bridge_sides_white_wall"] = sc.stats.get("bridge_sides_white_wall", 0) + 1
+                    continue
                 c10 = np.unique(sc.st[rows] // 10).astype(int)
                 seen = [v[0] for v in (cells.get((sd_, int(c_))) for c_ in c10) if v and v[0] != "barrier_temp"]   # barriers hide the edge
                 # the survey places rows to 10-20 m: a wall seen at the roadside (not one 3 m or more back, which the
@@ -542,6 +549,11 @@ class Landmarks:
                     sc.stats["bridge_sides_off_by_film"] = sc.stats.get("bridge_sides_off_by_film", 0) + 1
                     continue
                 sides.append(side)
+            if not sides and any(wa - 15.0 <= float(sc.st[k]) <= wb + 15.0 for _, wa, wb in white_):
+                self.rows.append(dict(name=f"Bridge: {nm}", type="road bridge", status="white culvert walls (data/mountain_white_walls.csv)",
+                                      station_m=f"{sc.st[k]:.0f}", offset_m="0.0", measured=f"map bridge, {length:.0f} m; films: white castellated walls",
+                                      estimated="", source="map, film", e=sc.pe[k], n=sc.pn[k]))
+                continue
             if not sides:
                 self.rows.append(dict(name=f"Bridge: {nm}", type="road bridge", status="not drawn (film: no parapet either side)",
                                       station_m=f"{sc.st[k]:.0f}", offset_m="0.0", measured=f"map bridge, {length:.0f} m; film survey: no wall on either side",

@@ -314,7 +314,9 @@ class Dressing:
             if ok:
                 self._pole(x, y, z, t, f, c["height_m"])
                 self.log("telegraph_pole", i, col, "rule")
-                seen_pad = self.film_barrier(i, col, ("padding", "bales"), reach=2)
+                # reach in 10 m cells: 2 drew a film pad on a rule pole up to 25 m from where the film saw it (furniture
+                # audit: 11 of 45); 1 keeps it within about 15 m, else film_padding draws the pad and its pole in place
+                seen_pad = self.film_barrier(i, col, ("padding", "bales"), reach=int(c.get("pad_reach_cells", 2)))
                 if beyond <= c.get("race_wrap_within_m", 4.0) and sc.c["race_day"] and seen_pad is not False:
                     sf.bale_wrap(self.lay, x, y, z, t, f, self.P, look=self.film_pad_look(i, col))
                     self.log("bale_wrap", i, col, "rule" if seen_pad is None else "seen (film: padding within 25 m)")
@@ -354,6 +356,8 @@ class Dressing:
 
     # ------------------------------------------------------------------ street lamps
     def lamps(self):
+        if self.c["lamps"].get("mode", "rule") == "film" and self.survey_rows():
+            return self.lamps_from_films()
         sc, c = self.sc, self.c["lamps"]
         ds = self.data_station()
         at, L = 0.0, sc.st[-1]
@@ -389,6 +393,182 @@ class Dressing:
                     sf.bale_wrap(self.lay, x, y, z, t, f, self.P, look=self.film_pad_look(i, col))
                     self.log("bale_wrap", i, col, "rule" if seen_pad is None else "seen (film: padding within 25 m)")
             at += c["town_spacing_m"] if town else c["village_spacing_m"]
+
+    # ------------------------------------------------------------------ the film survey (roadside rows)
+    def survey_rows(self):
+        """data/roadside_survey.csv and survey_additions.csv (lap stations, as sc.st), with a and b; cached."""
+        if getattr(self, "_survey", None) is None:
+            rows = []
+            base = getattr(self.sc, "work", self.sc.root) / "data"
+            for name in ("roadside_survey.csv", "survey_additions.csv"):
+                p = base / name
+                if not p.exists():
+                    continue
+                for r in csv.DictReader(p.open(encoding="utf-8")):
+                    try:
+                        a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
+                    except (TypeError, ValueError):
+                        continue
+                    r["a"], r["b"] = a, b
+                    rows.append(r)
+            self._survey = rows
+            cov = {"L": [], "R": []}
+            for r in rows:
+                if r["kind"] == "edge" and r["confidence"] in ("med", "high") and r["value"] != "unclear":
+                    for sd in ("L", "R") if r["side"] == "B" else (r["side"],):
+                        cov[sd].append((r["a"], r["b"]))
+            self._survey_cov = {sd: np.array(v) if v else np.zeros((0, 2)) for sd, v in cov.items()}
+        return self._survey
+
+    def film_covers(self, side, s, pad=10.0):
+        """True where a film's edge row (med or high) reads this side within `pad` m of lap station s."""
+        self.survey_rows()
+        v = self._survey_cov[side]
+        return bool(len(v) and ((v[:, 0] - pad <= s) & (s <= v[:, 1] + pad)).any())
+
+    def survey_near(self, kind, values, side, s, reach, conf=("low", "med", "high")):
+        """Survey rows of a kind near lap station s on a side, nearest first: [(distance, row)]."""
+        out = []
+        for r in self.survey_rows():
+            if r["kind"] != kind or (values and r["value"] not in values) or r["confidence"] not in conf:
+                continue
+            if side not in (("L", "R") if r["side"] == "B" else (r["side"],)):
+                continue
+            d = 0.0 if r["a"] <= s <= r["b"] else min(abs(s - r["a"]), abs(s - r["b"]))
+            if d <= reach:
+                out.append((d, r))
+        out.sort(key=lambda t: (t[0], t[1]["film"] != "video_2023"))
+        return out
+
+    # ------------------------------------------------------------------ street lamps from the films (furniture audit)
+    @staticmethod
+    def _src(r):
+        return f"seen ({r['film'].replace('video_', 'film ').replace('harrison', '2025')} {float(r['t_from_s']):.0f} s)"
+
+    def lamps_from_films(self):
+        """Street lamps where the films show them (furniture audit, 13 Dec 2026; docs/furniture-audit.md). Before, a rule
+        put one every 32-40 m wherever the map had houses, on the left unless only the right had a pavement: 281 lamps,
+        241 where both films show no column and 28 on the wrong side (Douglas to Crosby the columns stand on the right).
+          1. every street_lamp row of the film survey (med or high, both films; one within `dedupe_m` on the same side
+             in the other film is the same column), and every race-day pad the films say is round a lamp: SEEN;
+          2. lamps.film_runs: stretches where the 2023 film shows a steady line of columns on one side that the survey
+             logged only in part (tools/furniture_audit.py strip): filled at the run's spacing, at least 0.6 x spacing
+             from a seen one. The run is SEEN, each filled column's station ESTIMATED;
+          3. no lamp anywhere else (every village and town on the lap is read by both films; lamps.mode: rule = before).
+        Style and colour: the run's, else the notes' (teal, green, blue; "pole" = lantern on a timber pole), else
+        lamps.styles by stretch. Padding: a film pad within `pad_match_m` on that side wraps the lamp in its colour and
+        height (SEEN); else the run's `pad` colour where the run says the films show every kerb column padded
+        (ESTIMATED per column, SEEN per place); else bare (the films show columns behind a pavement or verge bare)."""
+        import raceday
+        sc, c = self.sc, self.c["lamps"]
+        st = sc.st
+        lo, hi = float(st[0]) - 5.0, float(st[-1]) + 5.0
+        dedupe = float(c.get("dedupe_m", 15.0))
+        runs = [r for r in (c.get("film_runs") or []) if r.get("enabled", True)]
+        seen = {"L": [], "R": []}                       # (station, style, look, source, notes)
+        rows = [r for r in self.survey_rows() if r["kind"] == "furniture" and r["value"] == "street_lamp" and
+                r["confidence"] in tuple(c.get("confidence", ("med", "high")))]
+        rows.sort(key=lambda r: (r["film"] != "video_2023", r["confidence"] != "high"))
+        for r in rows:
+            s = (r["a"] + r["b"]) / 2
+            for sd in ("L", "R") if r["side"] == "B" else (r["side"],):
+                if any(abs(s - q[0]) < dedupe for q in seen[sd]):
+                    continue
+                seen[sd].append((s, self._src(r), r.get("notes", "")))
+        if self.film_on:
+            for r in self.film.unique("barrier", ("padding",), dedupe=12.0):
+                s = (r["a"] + r["b"]) / 2
+                n_ = r["notes"].lower()
+                for sd in raceday.RaceDay.sides(r):
+                    # a pad round a lamp, or round a "pole" inside a run of lamp columns (Quarterbridge Road)
+                    if not ("lamp" in n_ or "pole" in n_ and "telegraph" not in n_ and "sign" not in n_ and
+                            "traffic" not in n_ and "green pole" not in n_ and self._lamp_run(runs, sd, s)):
+                        continue
+                    if not any(abs(s - q[0]) < dedupe for q in seen[sd]):
+                        seen[sd].append((s, r["src"], r["notes"]))
+        want = []                                       # (station, side, source, notes, run)
+        for sd in ("L", "R"):
+            for s, src, note in seen[sd]:
+                want.append((s, sd, src, note, self._lamp_run(runs, sd, s)))
+        for run in runs:
+            every = float(run.get("every_m", 40.0))
+            for sd in ("L", "R") if run["side"] == "B" else (run["side"],):
+                for s in np.arange(float(run["from_m"]), float(run["to_m"]) + 0.1, every):
+                    if any(abs(s - q[0]) < 0.6 * every for q in seen[sd]) or \
+                            any(w[1] == sd and abs(s - w[0]) < 0.6 * every for w in want if w[2].startswith("film run")):
+                        continue
+                    want.append((float(s), sd, "film run, station estimated", run.get("why", "")[:60], run))
+        self.lamp_pts = {"L": [], "R": []}
+        self.lamp_padded = set()
+        pads = list(self.film.unique("barrier", ("padding",), dedupe=12.0)) if self.film_on else []
+        used_pads = set()
+        pad_m = float(c.get("pad_match_m", 10.0))
+        for s, sd, src, note, run in sorted(want, key=lambda w: w[0]):
+            if not lo <= s <= hi:
+                continue
+            col = "LR".index(sd)
+            i0 = int(np.clip(np.searchsorted(st, s), 0, self.n - 1))
+            got = None
+            for dm in (0, 3, -3, 6, -6, 9, -9):
+                j = int(np.clip(i0 + round(dm / self.step), 0, self.n - 1))
+                if sc.pit_rows[j] or self.junc[j, col]:
+                    continue
+                beyond = c["kerb_back_m"] if sc.pav[j, col] else c["verge_m"]
+                x, y, z, t, f = self.at(j, col, beyond)
+                if self.clear_of_buildings(x, y, 0.3):
+                    got = (j, x, y, z, t, f, beyond)
+                    break
+            if got is None:
+                self.film_stats["lamps_no_room"] = self.film_stats.get("lamps_no_room", 0) + 1
+                continue
+            j, x, y, z, t, f, beyond = got
+            style, look = self._lamp_style(run, note, float(st[j]))
+            sf.lamp_head(self.lay, x, y, z, t, f, self.P, style, "Poles", look=look)
+            self.lamp_pts[sd].append(float(st[j]))
+            self.log("street_lamp", j, col, src, f"{style} {look or ''} {note[:50]}".strip())
+            if not sc.c["race_day"]:
+                continue
+            pad = None
+            for k, r in enumerate(pads):
+                if k in used_pads or sd not in raceday.RaceDay.sides(r):
+                    continue
+                d = abs((r["a"] + r["b"]) / 2 - float(st[j]))
+                if d <= pad_m and (pad is None or d < pad[0]):
+                    pad = (d, k, r)
+            if pad is not None:
+                used_pads.add(pad[1])
+                r = pad[2]
+                h = float((c.get("pad_height_m") or {}).get(r.get("height") or "", 1.6))
+                sf.bale_wrap(self.lay, x, y, z, t, f, self.P, h=h, look=self.pad_look(r["notes"]), cap=h)
+                self.log("lamp_pad", j, col, r["src"], f"{h:.1f} m {r['notes'][:60]}")
+                self.lamp_padded.add(float(st[j]))
+            elif run and run.get("pad") and beyond <= float(c.get("race_wrap_within_m", 3.0)):
+                h = float(run.get("pad_h_m", 1.6))
+                sf.bale_wrap(self.lay, x, y, z, t, f, self.P, h=h, look=run["pad"], cap=h)
+                self.log("lamp_pad", j, col, "rule (run: the films show its kerb columns padded)", f"{h:.1f} m {run['pad']}")
+                self.lamp_padded.add(float(st[j]))
+        self.film_stats["lamps_seen"] = sum(len(v) for v in seen.values())
+        self.film_stats["lamps_placed"] = sum(len(v) for v in self.lamp_pts.values())
+
+    @staticmethod
+    def _lamp_run(runs, sd, s):
+        return next((r for r in runs if r["side"] in (sd, "B") and float(r["from_m"]) - 10 <= s <= float(r["to_m"]) + 10), None)
+
+    def _lamp_style(self, run, note, s):
+        """(style, colour) of a lamp: its run's, else what the surveyor's notes say, else lamps.styles by stretch."""
+        c = self.c["lamps"]
+        if run and run.get("style"):
+            return run["style"], run.get("look")
+        n = (note or "").lower()
+        if re.search(r"pole with lamp|lamp on pole|leaning pole", n):
+            return "pole", None
+        if "teal" in n:
+            return "heritage", "render_teal"
+        if "green" in n and "monster" not in n:
+            return "column", "metal_green"
+        if "blue" in n and "pad" not in n and "wrap" not in n:
+            return "column", "sign_blue"
+        return _range_value(c.get("film_styles") or c.get("styles"), s, "style", "column"), None
 
     # ------------------------------------------------------------------ front garden boundaries
     def front_boundaries(self):
@@ -426,6 +606,11 @@ class Dressing:
                 gaps = []
                 for hi in hpos[(hpos >= run[0]) & (hpos <= run[-1])]:
                     u = rr.random()
+                    # the films decide (furniture audit): no gate or drive gap where a film reads the side and shows
+                    # no opening within 20 m (5 of 6 driveways and 1 of 3 gates stood in an unbroken wall)
+                    if c.get("film_check", True) and self.survey_rows() and self.film_covers("LR"[col], float(sc.st[hi])) and \
+                            not self.survey_near("opening", ("drive", "field_gate", "junction_lane"), "LR"[col], float(sc.st[hi]), 20.0):
+                        continue
                     if u < c["driveway_share"]:
                         gaps.append((hi, c["driveway_m"], "drive"))
                     elif u < c["driveway_share"] + c["gate_share"]:
@@ -491,6 +676,23 @@ class Dressing:
                     rr = rng_for(("fgate", round(p.x, 1), round(p.y, 1)))
                     if mapped is None and rr.random() > c["share_without_map_gate"]:
                         continue
+                    # the films decide (furniture audit, 13 Dec 2026): where a film reads this side, a gate stands only
+                    # if the film shows a field gate, lane or drive within film_match_m; a public road or car park mouth
+                    # gets none. 107 of 144 gates stood in an unbroken wall or hedge (e.g. 1,716 L on Bray Hill, 10,550 L)
+                    s_lap = float(sc.st[i])
+                    if c.get("film_check", True) and self.survey_rows() and self.film_covers("LR"[col], s_lap):
+                        op = self.survey_near("opening", None, "LR"[col], s_lap, float(c.get("film_match_m", 35.0)))
+                        o_ = op[0][1] if op else None
+                        # a drive gets a five-bar gate only where the film's note names a gate (1,724 R on Bray Hill is
+                        # "tarmac drive with parked car": the gate drawn there was a farm gate across a suburban drive)
+                        if o_ is None or o_["value"] not in ("field_gate", "junction_lane", "drive") or \
+                                o_["value"] == "drive" and "gate" not in o_.get("notes", "").lower():
+                            self.film_stats["field_gates_film_shows_none"] = self.film_stats.get("field_gates_film_shows_none", 0) + 1
+                            continue
+                        if op[0][1]["value"] == "field_gate" and c.get("skip_if_film_gate", True):
+                            # the film's own field gate is drawn in its opening by scenery._gateposts: not twice
+                            self.film_stats["field_gates_drawn_by_survey"] = self.film_stats.get("field_gates_drawn_by_survey", 0) + 1
+                            continue
                     if mapped is not None:
                         s_at = part.project(mapped)
                         q = mapped
@@ -506,6 +708,10 @@ class Dressing:
                     across = np.array([-along_v[1], along_v[0]])
                     z = float(self.surface(q.x, q.y)[0])
                     look = "steel_grey" if rr.random() < c["galvanised_share"] else "pole_wood"
+                    if c.get("film_check", True) and self.survey_rows() and self.film_covers("LR"[col], s_lap):
+                        n_ = op[0][1].get("notes", "").lower()      # the look the film gives, where it gives one
+                        look = "pole_wood" if re.search(r"timber|wood", n_) else "steel_white" if "white" in n_ else \
+                            "steel_grey" if re.search(r"metal|galvan|steel", n_) else look
                     sf.five_bar_gate(self.lay, np.array([q.x, q.y]), across, z, self.P, look=look)
                     done.append((i, col))
                     self.log("field_gate", i, col, "map" if mapped is not None else "map track, gate by rule", r["class"])
@@ -537,7 +743,12 @@ class Dressing:
                 rr = rng_for(("junction", col, i))
                 town = self.town[i, col]
                 share = gb.get("mountain_share", 0.8) if self.mountain[i] else gb.get("at_public_junctions_share", 0.45)
-                if (self.grade[run].max() >= gb.get("min_grade_pct", 4.0) or self.mountain[i]) and rr.random() < share:
+                ok_ = (self.grade[run].max() >= gb.get("min_grade_pct", 4.0) or self.mountain[i]) and rr.random() < share
+                if gb.get("film_check", True) and self.survey_rows() and self.film_covers("LR"[col], float(sc.st[i])):
+                    # the films decide (furniture audit): the 21 yellow bins by rule stood where both films show none;
+                    # a bin stands only where the survey logs one (13,820 R: orange lidded bin on the wall, 2023 284.3 s)
+                    ok_ = bool(self.survey_near("furniture", ("grit_bin",), "LR"[col], float(sc.st[i]), 30.0, ("med", "high")))
+                if ok_:
                     j = max(0, i - int(4 / self.step))
                     x, y, z, t, f = self.at(j, col, self.boundary(j, col) * 0.6 + 0.6)
                     sf.grit_bin(self.lay, x, y, z, t, f, self.P)
@@ -972,7 +1183,11 @@ class Dressing:
         Rows "on successive posts about every 20-30 m" place one every mean spacing along their run."""
         import raceday
         sc, fs = self.sc, self.film_stats
-        done = [(float(s2), sd2) for k2, s2, sd2, *_ in self.items if k2 == "bale_wrap"]
+        done = [(float(s2), sd2) for k2, s2, sd2, *_ in self.items if k2 in ("bale_wrap", "lamp_pad")]
+        lamp_pts = getattr(self, "lamp_pts", {"L": [], "R": []})       # lamps from the films (lamps_from_films)
+        padded = set(getattr(self, "lamp_padded", set()))               # stations of those lamps already wrapped
+        runs = [r for r in (self.c["lamps"].get("film_runs") or []) if r.get("enabled", True)] \
+            if self.c["lamps"].get("mode") == "film" else []
         ds = self.data_station()
 
         def count(k):
@@ -1003,15 +1218,23 @@ class Dressing:
                         continue
                     j, x, y, z, t, f = got
                     what = "pad"
+                    # furniture audit (13 Dec): a pad on a "pole" where the films show a line of lamp columns is round
+                    # a lamp column, not an 8.5 m timber pole with a cross-arm (Quarterbridge Road 2,050-2,280 R: the
+                    # 2023 film 61-67 s shows galvanised columns in red Motul pads)
+                    in_lamps = bool(self._lamp_run(runs, sd, float(sc.st[j]))) or \
+                        any(abs(q - float(sc.st[j])) < 30.0 for q in lamp_pts[sd])
                     if re.search(r"wall end|against wall|padded block|bale", n_):
                         what = "pad"
+                    elif in_lamps and re.search(r"lamp|pole", n_) and not re.search(r"telegraph|sign|traffic|green pole", n_) \
+                            and any(abs(q - float(sc.st[j])) < 20.0 for q in lamp_pts[sd]):
+                        what = "on_lamp"                    # our lamp within 20 m is the padded one: wrap it, no second column
                     elif "traffic" in n_ or "signal" in n_:
                         sf._octo(self.lay, "steel_grey", x, y, z - 0.2, z + 3.2, 0.07, P=self.P, kind="Poles", sides=6)
                         what = "signal_post"
                     elif "green pole" in n_:
                         sf._octo(self.lay, "metal_green", x, y, z - 0.2, z + 3.0, 0.06, P=self.P, kind="Poles", sides=6)
                         what = "green_post"
-                    elif "lamp" in n_ or ("pole" in n_ and sc.pav[j, col] and "telegraph" not in n_):
+                    elif "lamp" in n_ or ("pole" in n_ and (sc.pav[j, col] or in_lamps) and "telegraph" not in n_):
                         sf.lamp_style(self.lay, x, y, z, t, f, self.P, "column")
                         what = "lamp"
                     elif "telegraph" in n_ or ("pole" in n_ and "green" not in n_ and "sign" not in n_):
@@ -1020,7 +1243,23 @@ class Dressing:
                     elif "sign" in n_ or "post" in n_:
                         sf._octo(self.lay, "steel_grey", x, y, z - 0.2, z + 2.6, 0.05, P=self.P, kind="Poles", sides=6)
                         what = "sign_post"
-                    sf.bale_wrap(self.lay, x, y, z, t, f, self.P, h=1.2 if what == "pad" else 1.6, look=look)
+                    if what == "on_lamp":
+                        q = min(lamp_pts[sd], key=lambda q_: abs(q_ - float(sc.st[j])))
+                        if q in padded:
+                            count("pads_lamp_already_padded")
+                            continue
+                    if what in ("lamp", "on_lamp") and self.c["lamps"].get("mode") == "film":
+                        if what == "on_lamp":
+                            j = int(np.clip(np.searchsorted(sc.st, q), 0, self.n - 1))
+                            x, y, z, t, f = self.at(j, col, self.c["lamps"]["kerb_back_m"] if sc.pav[j, col] else self.c["lamps"]["verge_m"])
+                        else:
+                            lamp_pts[sd].append(float(sc.st[j]))
+                            q = float(sc.st[j])
+                        padded.add(q)
+                        h = float((self.c["lamps"].get("pad_height_m") or {}).get(r.get("height") or "", 1.6))
+                        sf.bale_wrap(self.lay, x, y, z, t, f, self.P, h=h, look=look, cap=h)
+                    else:
+                        sf.bale_wrap(self.lay, x, y, z, t, f, self.P, h=1.2 if what == "pad" else 1.6, look=look)
                     done.append((float(ds[j]), sd))
                     self.log("film_padding", j, col, r["src"], f"{what}: {r['notes'][:70]}")
                     count("pads_" + what)
@@ -1134,9 +1373,17 @@ class Dressing:
                 kind, mat = self.barrier_kind(r.get("notes", ""))
                 rows.append((q, float(r["station_from_m"]), float(r["station_to_m"]), r["side"], kind, mat, r["height"], r["setback"],
                              r.get("notes", ""), f"seen ({r['film'].replace('video_', 'film ')} {float(r['t_from_s']):.0f} s)"))
+        # an extra row with `layer` (safety | crowd) stands in that layer only, beside a film row of the other layer at
+        # the same cells (Quarterbridge cafe: white crowd blocks on the forecourt behind the Motul air fence at the kerb)
+        lay_over = {}
         for e in c.get("extra") or []:
-            rows.append((9, float(e["from_m"]), float(e["to_m"]), e["side"], e["kind"], e.get("mat"), e.get("height", "mid"),
-                         str(e.get("setback", "1")), e.get("why", ""), "seen (config extra): " + e.get("why", "")))
+            if not e.get("enabled", True):
+                continue
+            a_, b_ = sorted((float(e["from_m"]), float(e["to_m"])))
+            if e.get("layer"):
+                lay_over[(a_, b_, e["side"])] = e["layer"]
+            rows.append((9.5 if e.get("layer") and self.film_on else 9, a_, b_, e["side"], e["kind"], e.get("mat"),
+                         e.get("height", "mid"), str(e.get("setback", "1")), e.get("why", ""), "seen (config extra): " + e.get("why", "")))
         # the typed race-day survey (data/raceday_survey.csv): the kind is the surveyor's, not read from notes. Its
         # rows rank just above the older rows of the same film and confidence (+0.5 against +0.25), and its `none`
         # rows claim their cells against lower-ranked sightings (kind "none": nothing drawn). Two layers may share
@@ -1213,7 +1460,7 @@ class Dressing:
             for sd in ("L", "R") if side_ == "B" else (side_,):
                 col, sg = (0, 1.0) if sd == "L" else (1, -1.0)
                 typed = self.film_on and q % 1 == 0.5                # a typed row: its own layer; older rows: any layer
-                lay_ = layer_of.get(kind, "crowd")
+                lay_ = lay_over.get((a, b, side_)) or layer_of.get(kind, "crowd")
                 span = range(int(a // 10), int(np.ceil(max(b, a + 1) / 10)))
                 if kind == "none":
                     taken.update((sd, c10, l_) for c10 in span for l_ in ("safety", "crowd"))

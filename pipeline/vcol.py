@@ -26,6 +26,8 @@ def amounts():
     if not p.exists():
         return {}
     cfg = yaml.safe_load(p.read_text())
+    import texbudget                       # settings.white_paint: wall_white without its drift (mean 0.9) while on
+    texbudget.apply_white(cfg)
     return {k: float(v.get("vcol", 0.0)) for k, v in cfg.get("materials", {}).items() if isinstance(v, dict)}
 
 
@@ -92,7 +94,13 @@ def colours(material, xy):
             lum = np.maximum(out @ _LUM, 1e-6)
             out = out * ((lm + k * (lum - lm)) / lum)[:, None]
         return np.clip(out, 0.30, 1.0)
-    return _field(a, xy)
+    out = _field(a, xy)
+    import fieldtint                                   # field by field colour (capture review 0.19.2 WP7)
+    if material in (fieldtint.settings().get("materials") or ()):
+        m = fieldtint.tint(xy)
+        if m is not None:
+            out = np.clip(out * m, 0.30, 1.0)
+    return out
 
 
 _LUM = np.array([0.2126, 0.7152, 0.0722])

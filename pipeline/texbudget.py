@@ -5,6 +5,7 @@ the rest of config/materials.yaml stay as they were (the old look), so `enabled:
 one item, brings back exactly what was built before. Every reader of config/materials.yaml that a texture item touches
 loads it through load() (pipeline/textures.py build and hedge_edge, pipeline/wear.py cfg).
 """
+from functools import lru_cache
 from pathlib import Path
 
 import yaml
@@ -36,8 +37,33 @@ def apply(cfg):
 
 
 def load():
-    """config/materials.yaml, parsed, with the texture budget applied."""
-    return apply(yaml.safe_load((ROOT / "config/materials.yaml").read_text(encoding="utf-8")))
+    """config/materials.yaml, parsed, with the texture budget and the white paint switch applied."""
+    return apply_white(apply(yaml.safe_load((ROOT / "config/materials.yaml").read_text(encoding="utf-8"))))
+
+
+@lru_cache(maxsize=1)
+def white_paint():
+    """settings.white_paint of config/materials.yaml when switched on, with `was`: each listed material's own colour
+    (the colour the family tints were set against), else None. Read by textures.py (through load), vcol.py, styles.py."""
+    cfg = yaml.safe_load((ROOT / "config/materials.yaml").read_text(encoding="utf-8"))
+    W = ((cfg.get("settings") or {}).get("white_paint")) or {}
+    if not W.get("enabled", False):
+        return None
+    mats = cfg.get("materials") or {}
+    return {**W, "was": {m: list(mats[m]["colour"]) for m in (W.get("colour") or {}) if "colour" in (mats.get(m) or {})}}
+
+
+def apply_white(cfg):
+    """cfg with settings.white_paint applied to its materials (colour, vcol, emissive), in place."""
+    W = ((cfg.get("settings") or {}).get("white_paint")) or {}
+    if not W.get("enabled", False):
+        return cfg
+    mats = cfg.get("materials") or {}
+    for key, field in (("colour", "colour"), ("vcol", "vcol"), ("fill", "emissive")):
+        for m, v in (W.get(key) or {}).items():
+            if isinstance(mats.get(m), dict):
+                mats[m][field] = list(v) if isinstance(v, (list, tuple)) else float(v)
+    return cfg
 
 
 def active():

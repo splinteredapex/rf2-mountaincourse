@@ -623,10 +623,28 @@ class Signs:
             keep.append(r)
         self.recs = sorted(keep, key=lambda r: r["i"])
 
+    def _save_scaled(self, F):
+        """Texture budget tier 2 (config/materials.yaml settings.sign_atlas_scale, set by texture_budget.signs): the same
+        atlas drawn k times larger as sign_atlas_x<k>.png, identical layout and UVs; pipeline/textures.py sign_atlas
+        reads it when the setting asks for it."""
+        import texbudget
+        from PIL import Image
+        k = int(texbudget.load()["settings"].get("sign_atlas_scale", 1))
+        if k <= 1:
+            return
+        F2 = Faces(px_per_m=F.ppm, width=F.width, pad=F.pad, scale=k)
+        F2.items = dict(F.items)
+        F2.pack()
+        assert F2.img.shape[0] == k * F.img.shape[0] and F2.img.shape[1] == k * F.img.shape[1], "sign atlas x2 layout"
+        for key, (px, py, w, h) in F.rects.items():
+            assert F2.rects[key] == (k * px, k * py, k * w, k * h), f"sign atlas x{k}: {key} moved"
+        Image.fromarray(F2.img, "RGBA").save(self.out / f"sign_atlas_x{k}.png")
+
     def draw(self, lay):
         F, P, sc, c = self.faces, self.P, self.sc, self.c
         F.pack()
         F.save(self.out)
+        self._save_scaled(F)
         self.in_road = [x for x in self.in_road if x[0].get("what") == "tt_corner_board"]   # keep the boards placed before
         post = F.uv("#post")
         tris0 = 0

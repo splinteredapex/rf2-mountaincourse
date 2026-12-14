@@ -65,6 +65,9 @@ settings:
   leaf_atlas_scale: 1          # leaf-card atlases at 512 px a cell x this (texture_budget.leaf_atlases sets 2); UVs unchanged
   hedge_edge_px: [2048, 256]   # hedge fringe strip, 8 m x 1 m (texture_budget.hedge_edge sets [4096, 512])
   hoarding_px: [1024, 256]     # one 4 m hoarding print (texture_budget.hoardings sets [2048, 512], the art's own size)
+  sign_atlas_scale: 1          # road sign atlas drawn this many times larger by the scenery build (texture_budget.signs sets 2)
+  crowd_atlas_scale: 1         # crowd atlas 4096 x this (texture_budget.crowd_atlas sets 2); UVs unchanged
+  far_land_px_near: null       # far land tiles within 3 km of the course; null = config/course.yaml horizon.far_land.px_near (2048)
   leaf_art: true               # crowns, clusters, shrubs from scanned leaves (pipeline/leafart.py); false = v16q's drawn ovals
   # CC0 single-leaf scans (ambientCG), fetched to private/photo_textures/leaves by `python pipeline/textures.py fetch --only leaves`
   leaf_sets: [LeafSet001, LeafSet004, LeafSet005, LeafSet010, LeafSet013, LeafSet014, LeafSet016, LeafSet019, LeafSet022, LeafSet024]
@@ -75,6 +78,31 @@ settings:
   base_size: 1024              # macro textures (ground 256 m tile = 25 cm per texel, under the grain); 2048 in v16g added 164 MB with no visible gain (review-v16g 4)
   road_base_size: [256, 8192]  # across x along (7 m x 512 m): wear, repairs and joints repeat only every 512 m
   spec_size: 256
+  # White paint (capture review 0.19.2 WP3, 13 Dec; docs/textures.md "White paint"). White render and whitewash read
+  # grey in the game (44 captures). Measured (Chris's 0.19.2 captures, HDR off, legacy shaders; 2023 onboard frames at
+  # the same stations): the faces turned from the sun are where it goes wrong. Kate's Cottage c029_009, both walls in
+  # shade: game sRGB 80, 97, 98, 0.64 of the sunlit road's linear luminance; film (1127 s) shaded white 119-151,
+  # 138-162, 163-179, 0.8-1.1 of the sunlit road. Kirk Michael c013_029: every shaded front 60-100, the one side-lit
+  # front 200. Ballacraine c009_021 sunlit front 172-183 (2.2x the road): sunlit white is near right. Causes, in order:
+  # (1) the legacy ambient on shaded faces (the game's sky term, no bounce from the road; Ambient_Color is already 1 in
+  # every GMT material and cannot go above it); (2) the albedo chain: bld_render 236 x render_white 0.97 x the per-house
+  # paint-age shade 0.86-1.0 (scenery._building) = about 205; wall_white 214 x its vcol drift (mean 0.90) = about 193.
+  # Not causes: mips (the grain keeps mean 127 at every level), dirt overlays (none on these), the contact darkening
+  # (only the bottom 1.2 m). Fix: `colour` replaces the material's colour (the family texture) while on, and every
+  # look of the family not in `looks` keeps its albedo as before (its tint scaled by old / new colour); `looks`: the
+  # white looks' albedo, sRGB 0-1; `house_shade`: share of the per-house shade kept on those looks; `vcol`: the
+  # materials' vertex-colour drift while on; `fill`: the legacy material's emissive colour (GMT Emit_Color, 0-1),
+  # a lift that stands in for the missing bounce light on shaded faces, on the materials listed (it lifts every look
+  # of bld_render). Sized so a shaded white wall reads about the sunlit road's level (film 0.8-1.1) and a wall facing
+  # the sun stays under clipping (film 240-250). ESTIMATED until seen in the game: whether L2BUMPSPECMAPT0XT1 honours
+  # Emit_Color (fill 0 = off, then re-export the GMTs). enabled: false = as 0.19.2.
+  white_paint:
+    enabled: true
+    colour: {bld_render: [250, 249, 246], wall_white: [242, 240, 234]}
+    looks: {render_white: [0.97, 0.965, 0.95], render_black_white: [0.97, 0.97, 0.97]}
+    house_shade: 0.3
+    vcol: {wall_white: 0.0}
+    fill: {bld_render: 0.18, wall_white: 0.18}
 
 # Village depth (13 Dec 2026, review-v16w north star 8 "windows flat"): depth painted into the window and door atlases
 # (pipeline/textures.py windows(), doors()): a reveal ring round each cell (head soffit dark, jambs half lit, sill top
@@ -116,6 +144,42 @@ ageing:
   pads: {enabled: true, strength: 1.0}
   hoardings: {enabled: true, strength: 1.0}
 
+# Air-fence and board base look, lap-wide (13 Dec 2026, capture review 0.19.2 WP6 + WP8; legacy shaders, the scenery IBL
+# is off). enabled: false = the colours, specular and maps as 0.20.0 (the `materials` entries below and ageing.barriers).
+# SEEN, the 2023 onboard at 30 places (out/airfence_qb/film, not committed; fence pixels by colour class, value over the
+# sunlit road's 75th percentile in the same frame, so exposure cancels):
+#   plain blue sheets (Ballagarey 142.2 s, 9.3 km 192.0 s, 36.7 km 744.5 s, Hairpin 828.5 s, Governor's 1253.5 s):
+#     median 47, 72, 131; saturation 0.41-0.79 (median 0.6), value 0.6-1.1 of the road (median 0.9), hue 216-229
+#   red (Quarterbridge 53.5/55.5 s, 11.5 km 234.9 s, 32.25 km 650.0 s): saturation 0.45-0.64, value 0.76-1.37 of the
+#     road (sun-facing high), hue 3-10 (a little orange, never crimson); red-and-white blocks 35.2 / 57.9 km the same
+#   white panels (35.2 km 713.0 s sunlit, 57.9 km 1188.4 s shaded): 120, 128, 136 and 120, 126, 120: a light grey,
+#     0.85-0.97 of the road, never paper white
+#   black boards (Creg-ny-Baa 1143.6 s): 34, 43, 40, 0.27 of the road
+#   the grain: film fences read smooth at the rider's distance (high-pass luminance 0.02-0.12 of the median); creases
+#     show as broad soft shading, the shine as a dull sheen, never sparkle
+# SEEN, Chris's 0.19.2 captures (out/capture/drive_20261213_2007, same measure): the blue air fence 1.2-1.8 of the road
+#   (c017_001 Ginger Hall, c027_014 Bungalow, c005_001 Braddan, c006_008 Ballagarey), saturation 0.85-0.92, grain
+#   0.11-0.28, in blocks of 1-3 cm: white specular flecks from the vinyl normal map (n_vinyl, slope std 0.28) under
+#   specular 0.35 at power 24, magnified at 1-2 m; red about 1.0-1.1 of the road, saturation 0.70-0.89.
+# Fix: colours so the aged map's body (above the 0.5 m foot band; pipeline/wear.py) lands where the film is, after the
+# game's lift (0.19.2: the blue map's value 0.63 read 1.4 of the road, so about 0.43 for 0.9; the red 0.70 read 1.04,
+# so about 0.6 for 0.85); a dull sheen (specular level and power down); the crease normal and specular maps at twice the size
+# and half the relief, so nothing is magnified into blocks. ESTIMATED: the game's lift, from four
+# blue and two red captures; check in the game at Ginger Hall, Braddan, Bungalow, Quarterbridge. Printed boards
+# (ad_*, af_ad_*) are not touched.
+barrier_look:
+  enabled: true
+  normal_strength: 0.18       # ageing crease normal map (0.20.0: 0.35)
+  map_div: 2                  # n_ and s_ maps at the colour map's size / map_div: 4096 x 512 over 16 x 1.3 m, 4 mm texels
+                              # (0.20.0: 4, 2048 x 256, 8 mm; full size would add about 100 MB for six materials)
+  materials:                  # 0.20.0 values in the `materials` entries
+    air_fence:       {colour: [176, 62, 46], reflect: 0.02, spec: [0.10, 10]}    # aged body 153, 73, 61 (sat 0.60, val 0.60)
+    air_fence_blue:  {colour: [36, 52, 120], reflect: 0.02, spec: [0.10, 10]}    # aged body about 47, 58, 107 (sat 0.56, val 0.42)
+    air_fence_white: {colour: [192, 195, 196], reflect: 0.02, spec: [0.12, 10]}  # aged body about 158, 158, 152 (val 0.62)
+    board_red:       {colour: [170, 58, 44], reflect: 0.02, spec: [0.10, 10]}    # aged body 148, 69, 59
+    board_blue:      {colour: [30, 46, 110], reflect: 0.02, spec: [0.10, 10]}    # aged body 42, 53, 98 (Arai boards, Governor's)
+    board_black:     {colour: [32, 32, 34], reflect: 0.02, spec: [0.12, 12]}     # aged body 40, 40, 41
+
 # Texture budget, tier 1 (Chris, 13 Dec 2026: textures 3 GB, was 1 GB; docs/texture-budget-plan.md). The surfaces seen most
 # and closest (verges, banks, walls, hedges, hoardings, barriers, trees) at about the pixel density of the rig's screens
 # at 2-5 m, for the LEGACY shaders (pbr.scenery is off). Each item sets config values by path (pipeline/texbudget.py);
@@ -154,6 +218,26 @@ texture_budget:
                                       cc0.details.stonework.size: 2048, cc0.details.whitewash.size: 2048}}
     # tree bark (oak/ash furrowed, beech/sycamore smooth): 1024 -> 2048
     bark:         {on: true, set: {cc0.details.bark.size: 2048, cc0.details.bark_smooth.size: 2048}}
+    # ---- tier 2 (Chris approved 13 Dec, in this order)
+    # wall variety: d_stone / n_stone become a 4 m tile of two dry-stone scans, [rock_wall_05 stacked_stone_wall / the
+    # reverse], joined along stone edges (pipeline/textures.py _cc0_pair), so a long wall repeats every 4 m, not 2 m.
+    # 8192 keeps tier 1's 2,048 texels/m (4096 here = 1,024 texels/m and +0 MB). stacked_stone_wall: Poly Haven 4K, CC0
+    # (real 2.0 m). Overrides `stone` above (items apply in order). SEEN: Manx walls are flat dry slate courses (f_0374,
+    # f_0036); ESTIMATED: that the two scans read as one wall
+    wall_variety: {on: true, set: {cc0.details.stone.size: 8192,
+                                   cc0.details.stone.pair: {set: stacked_stone_wall, seam_m: 0.2, height_k: 1.0}}}
+    # road sign atlas x2 (sign_atlas_x2.png, 4096 x 8192 on the lap, was 2048 x 4096: 440 instead of 220 px/m; +32 MB). The
+    # scenery build draws it (pipeline/signs.py, same packing and UVs, asserted), so it needs a full build, not only textures
+    signs:        {on: true, set: {settings.sign_atlas_scale: 2}}
+    # crowd atlas x2 (8192, +64 MB): vehicles, tents, bikes, flags, sheep drawn at twice the pixels. The rendered people
+    # (assets/crowd/people.png, 256 x 512 a person, re-rendered 13 Dec) are only enlarged until they are rendered and
+    # packed at 512 x 1024 (tools/render_crowd.py res, tools/pack_crowd.py FRONT/SIDE x2): then they use it as they are
+    crowd_atlas:  {on: true, set: {settings.crowd_atlas_scale: 2}}
+    # far land within 3 km of the course (31 tiles of 4.2 km): 2048 -> 4096 px, 2 m -> 1 m a texel (+496 MB). Drawn from
+    # mapped vectors (field parcels, hedge and wall lines, roofs, roads) over Sentinel-2 colour, so the extra texels carry
+    # real detail: hedge lines and field edges on the hills at 1.5-3 km. Made by pipeline/horizon.py (farland.tiles), so it
+    # needs the horizon step of a full build; the horizon UVs move by under half a 2 m texel (half-texel inset)
+    far_land:     {on: true, set: {settings.far_land_px_near: 4096}}
 
 pbr:
   enabled: true
@@ -407,6 +491,7 @@ details:                      # shared fine textures: generator (pipeline/texgen
   hedge:     {gen: hedge_mass, tile_m: 4, size: 2048, normal: 0.8, vcol: 0.15}
   straw:     {gen: straw, tile_m: 1, size: 512, normal: 1.0}
   vinyl:     {gen: vinyl, tile_m: 4, size: 512, normal: 0.8}
+  vinyl_soft: {gen: vinyl, tile_m: 4, size: 512, normal: 0.25}   # air_fence_blue (13 Dec): the same grain, a quarter of the relief
   metal:     {gen: metal, tile_m: 2, size: 512, normal: 0.3}
   timber:    {gen: timber, tile_m: 1, size: 512, normal: 0.6}
   mesh:      {gen: chain_link, tile_m: 1, size: 512, normal: 0.5}
@@ -439,6 +524,10 @@ cc0:
   # cell's mean colour (set against the 2023 onboard, s_42500-s_54000). enabled: false = the drawn atlas (pipeline/moorart.py)
   # as today; true = the photo atlas. Same atlas size and layout: no memory, geometry or UV change. Rebuild with
   # `python pipeline/textures.py lap --only veg_moor` and compare. ESTIMATED: how each reads in the game.
+  # Moor plant colours (capture review 0.19.2 WP5/WP6: "moor too yellow", lime tussocks and fringe): pipeline/moorart.py
+  # PALETTES. film = olive-straw tips and more dead blades, as the 2023/2025 onboards' moor grass (SEEN hue; ESTIMATED
+  # levels). v2 = as 0.19.2. Rebuild with `python pipeline/textures.py <section> --only veg_moor`.
+  moor_art: {palette: film}
   moor_photo:
     enabled: false
     cells:
@@ -596,6 +685,11 @@ materials:
   hedge:           {shader: bump, detail: hedge, colour: [62, 76, 44], spec: [0.08, 8]}
   fence:           {shader: bump, detail: timber, colour: [112, 94, 72], spec: [0.05, 8]}
   fence_mesh:      {shader: bump, detail: mesh, colour: [128, 130, 128], reflect: 0.05, spec: [0.3, 20]}
+  # The Mountain's white culvert walls (13 Dec; pipeline/mountain_walls.py, data/mountain_white_walls.csv): whitewashed
+  # rubble on the stone grain and relief, the black-yellow-black band near the foot, road spray, algae streaks and chipped
+  # paint drawn into one colour map (textures.mtn_white_wall; UV v = height above the verge + 0.5 m). Legacy bump shader
+  # (scenery IBL is off). SEEN: white, band colours and order (2023 onboard 904.9 and 919.4 s). ESTIMATED: tones, heights.
+  wall_mtn_white:  {shader: bump, detail: stone, pattern: mtn_white_wall, pattern_tile_m: 4, colour: [210, 210, 204], spec: [0.05, 8]}   # pattern_tile_m: its v regions need 4 m (the stone detail tiles every 2 m)
   metal:           {shader: bump, detail: metal, colour: [150, 152, 155], reflect: 0.12, spec: [0.5, 30]}
 
   # ---- buildings (the scenery layer's atlases win where it uses them)
@@ -616,6 +710,11 @@ materials:
   # white masonry paint reflects about 0.75-0.85. v16q's 255 was clipped; 236 x 0.97 = 228 (albedo 0.77). ESTIMATED
   # until seen in the game's light.
   bld_render:      {shader: two_stage, detail: render,     macro: {gen: wall, tile_m: 32, streak: 0.02, var: 0.025, hue: 0.004}, colour: [236, 235, 231], spec: [0.05, 8]}
+  # Kate's Cottage only (look render_brilliant; capture review 0.19.2 worst 11): 0.19.2 drew it in bld_render and it read
+  # grey (about 150) where the 2023 film (1126.8 s) and the car film (2964.7 s) show it brilliant white. Brighter than
+  # bld_render (252 against 236) with a calmer macro (fresh limewash, no streaks). Its own material so the lap-wide white
+  # render work changes bld_render without touching it. ESTIMATED: the values, until seen in the game's light.
+  bld_render_bright: {shader: two_stage, detail: render,  macro: {gen: wall, tile_m: 32, streak: 0.0, var: 0.012, hue: 0.002}, colour: [252, 252, 249], spec: [0.05, 8]}
   bld_pebbledash:  {shader: two_stage, detail: pebbledash, macro: {gen: wall, tile_m: 32, streak: 0.03, var: 0.035, hue: 0.008}, colour: [184, 176, 160], spec: [0.04, 6]}   # v16r: greyer (c013_029 read as straw yellow)
   bld_stone:       {shader: two_stage, detail: stonework,  macro: {gen: wall, tile_m: 32, streak: 0.04}, colour: [158, 153, 148], spec: [0.06, 8]}
   bld_brick:       {shader: two_stage, detail: brick,      macro: {gen: wall, tile_m: 32, streak: 0.03}, colour: [136, 90, 76], spec: [0.05, 8]}   # v16r: saturation 0.55 -> 0.44 (ESTIMATED weathered red brick)
@@ -651,7 +750,12 @@ materials:
   # ---- race day
   straw:           {shader: bump, detail: straw, colour: [196, 166, 100], spec: [0.03, 6]}
   air_fence:       {shader: bump, detail: vinyl, colour: [178, 40, 36], reflect: 0.04, spec: [0.35, 24]}
-  air_fence_blue:  {shader: bump, detail: vinyl, colour: [34, 74, 160], reflect: 0.04, spec: [0.35, 24]}    # Braddan, Sulby Bridge (films)
+  # 13 Dec (capture review 0.19.2 worst 2, WP6): the 0.19.2 lap drew it as bright pixel-noise blue (Ginger Hall, c017_001:
+  # white specular sparkle over the vinyl grain's normal map). Detail vinyl_soft (the grain's normal 0.8 -> 0.25), spec
+  # 0.35 -> 0.12, colour a little deeper toward the film's sheeting (2023 onboard 656.1 s: shaded 11, 50, 109; sunlit
+  # 2, 140, 251 at 658.0 s). The printed partner lettering is not drawn (partner art stays private). As 0.19.2:
+  # detail: vinyl, colour [34, 74, 160], spec [0.35, 24].
+  air_fence_blue:  {shader: bump, detail: vinyl_soft, colour: [26, 64, 156], reflect: 0.02, spec: [0.12, 16]}    # Braddan, Sulby Bridge, Ginger Hall (films)
   air_fence_white: {shader: bump, detail: vinyl, colour: [222, 222, 218], reflect: 0.04, spec: [0.35, 24]}  # Windy Corner, Mountain (films)
   board_red:       {shader: bump, detail: vinyl, colour: [168, 32, 30], reflect: 0.04, spec: [0.3, 20]}     # rigid barrier boards at slow corners, plain (no sponsor art): Quarterbridge, Hairpin (film 2025)
   board_blue:      {shader: bump, detail: vinyl, colour: [26, 54, 128], reflect: 0.04, spec: [0.3, 20]}     # Braddan, Governor's (film 2025)
@@ -678,3 +782,21 @@ materials:
 
 # Anything not listed (a new material from the scenery layer) gets this, so nothing renders untextured.
 default:           {shader: two_stage, detail: concrete, macro: {gen: wall, tile_m: 32}, colour: [120, 118, 112], spec: [0.05, 8]}
+
+# Field by field colour on the near terrain (capture review 0.19.2 WP7, "flat fields": FIELDS on 32 captures, 13-17 km,
+# Sulby, Ballaugh; pipeline/fieldtint.py). Each mapped field parcel's vertex colour: `measured` of the way to its own
+# Sentinel-2 colour against the median parcel (SEEN, 16 May 2025), times a June state picked per parcel (grazed,
+# silage cut, standing hay: ESTIMATED shares and colours, set against the 2023 onboard at 4.6, 16.8 and 30.5 km),
+# times [1, 1 - desat, 1 - desat/2] (green down: the films' fields are muted, the game's were saturated). Clipped to
+# [0.6, max]. Applies to `materials`. enabled: false = as 0.19.2 (one smooth green).
+field_parcels:
+  enabled: true
+  materials: [field, grass_terrain]
+  cell_m: 8
+  measured: 0.8
+  desat: 0.12
+  max: 1.1
+  states:
+    grazed: {share: 0.5, rgb: [0.92, 0.98, 0.90]}
+    silage: {share: 0.3, rgb: [1.10, 1.06, 0.84]}
+    hay:    {share: 0.2, rgb: [1.18, 1.04, 0.72]}

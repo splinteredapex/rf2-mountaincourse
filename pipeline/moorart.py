@@ -37,6 +37,24 @@ FILL = {"tussock": 0.92, "rush": 0.95, "heather": 0.62, "bracken": 0.85, "gorse"
 STRIPS = ["fringe_straw", "fringe_green"]
 STRIP_H = 256
 
+# Colours of the drawn plants, by palette (config/materials.yaml moor_art.palette). "v2" = as 0.19.2. "film" (capture
+# review 0.19.2 WP5/WP6: the moor read lime, the tussocks and the fringe bright yellow-green, c028_001, c026_015): the
+# 2023 and 2025 onboards' moor grass at 46.9, 51.2, 52.2 and 53.3 km is tawny straw over olive, green only at the
+# heart and on the verge; measured vegetation sRGB about 122, 117, 84 (saturation 0.31; Mountain look v2). The tips
+# move from lime (118, 132, 70: G-R +14, saturation 0.47) to olive-straw, more of last year's dead blades stand in each
+# tussock, the fringe's green strip is the verge's straw-green. SEEN: the hues (films). ESTIMATED: every level.
+PALETTES = {
+    "v2": {"tussock": dict(base=(52, 70, 34), tip=(118, 132, 70), dead=(0.45, 0.65), straw=(168, 152, 104)),
+           "rush": dict(base=(40, 58, 30), tip=(74, 96, 46)),
+           "fringe_straw": dict(base=(54, 74, 34), tip=(112, 132, 64), dead=0.55, straw=(170, 156, 108)),
+           "fringe_green": dict(base=(54, 74, 34), tip=(96, 128, 52), dead=0.3, straw=(150, 146, 96))},
+    "film": {"tussock": dict(base=(58, 66, 38), tip=(126, 122, 78), dead=(0.62, 0.80), straw=(166, 150, 106)),
+             "rush": dict(base=(46, 58, 34), tip=(80, 92, 52)),
+             "fringe_straw": dict(base=(58, 70, 38), tip=(122, 124, 74), dead=0.65, straw=(168, 154, 110)),
+             "fringe_green": dict(base=(56, 72, 38), tip=(108, 120, 66), dead=0.4, straw=(152, 144, 100))},
+}
+PAL = dict(PALETTES["v2"])
+
 
 def cell_rect(name):
     i = CELLS.index(name)
@@ -134,10 +152,11 @@ def _shade_y(rgb, cov, lo=0.72):
 
 
 def tussock(rng, n=CELL):
-    straw = _c(168, 152, 104) * rng.uniform(0.92, 1.05)
+    pt = PAL["tussock"]
+    straw = _c(*pt["straw"]) * rng.uniform(0.92, 1.05)
     rgb, cov = _blades(n, n, rng, int(rng.integers(700, 900)),
                        lambda k: n * 0.5 + rng.normal(0, n * 0.08, k), lambda k: n * 0.985 - rng.uniform(0, n * 0.03, k),
-                       0.62, (0.30, 0.80), 1.2, 3.4, _c(52, 70, 34), _c(118, 132, 70), rng.uniform(0.45, 0.65), straw,
+                       0.62, (0.30, 0.80), 1.2, 3.4, _c(*pt["base"]), _c(*pt["tip"]), rng.uniform(*pt["dead"]), straw,
                        seed=0.025, seed_col=_c(132, 112, 92))
     return _shade_y(rgb, cov, 0.62), cov
 
@@ -145,7 +164,7 @@ def tussock(rng, n=CELL):
 def rush(rng, n=CELL):
     rgb, cov = _blades(n, n, rng, int(rng.integers(160, 220)),
                        lambda k: n * 0.5 + rng.normal(0, n * 0.06, k), lambda k: n * 0.985 - rng.uniform(0, n * 0.02, k),
-                       0.22, (0.55, 0.95), 0.25, 3.0, _c(40, 58, 30), _c(74, 96, 46), 0.12, _c(120, 104, 70),
+                       0.22, (0.55, 0.95), 0.25, 3.0, _c(*PAL["rush"]["base"]), _c(*PAL["rush"]["tip"]), 0.12, _c(120, 104, 70),
                        seed=0.10, seed_col=_c(104, 82, 52), stiff=True)
     return _shade_y(rgb, cov, 0.7), cov
 
@@ -243,11 +262,12 @@ def _ragged(x, w, rng):
 def fringe(rng, green=False, w=SIZE, h=STRIP_H):
     """Long verge grass as a strip that tiles along x: straw-over-green blades with seed heads (2023 onboard 49,000 R,
     53,500 L: long straw grass with seed heads to the tarmac)."""
-    straw = _c(170, 156, 108) if not green else _c(150, 146, 96)
+    pf = PAL["fringe_green" if green else "fringe_straw"]
+    straw = _c(*pf["straw"])
     rgb, cov = _blades(w, h, rng, int(w * (2.2 if not green else 2.0)),
                        lambda k: rng.uniform(0, w, k), lambda k: h * 0.99 - rng.uniform(0, h * 0.04, k),
-                       0.35, (0.25, 1.0), 0.6, 3.0, _c(54, 74, 34), _c(112, 132, 64) if not green else _c(96, 128, 52),
-                       0.55 if not green else 0.3, straw, seed=0.06, seed_col=_c(136, 118, 92), wrap_x=True,
+                       0.35, (0.25, 1.0), 0.6, 3.0, _c(*pf["base"]), _c(*pf["tip"]),
+                       pf["dead"], straw, seed=0.06, seed_col=_c(136, 118, 92), wrap_x=True,
                        len_pow=1.8, len_mod=lambda x: _ragged(x, w, rng))
     return _shade_y(rgb, cov, 0.6), cov
 
@@ -255,9 +275,11 @@ def fringe(rng, green=False, w=SIZE, h=STRIP_H):
 DRAW = {"tussock": tussock, "rush": rush, "heather": heather, "bracken": bracken, "gorse": gorse, "bilberry": bilberry}
 
 
-def atlas(seed=29):
-    """RGBA float 0..1, 2048 x 2048."""
+def atlas(seed=29, palette="v2"):
+    """RGBA float 0..1, 2048 x 2048. palette: a key of PALETTES ("v2" = as 0.19.2)."""
     import trees
+    PAL.clear()
+    PAL.update(PALETTES.get(palette, PALETTES["v2"]))
     big = np.zeros((SIZE, SIZE, 4))
     for i, name in enumerate(CELLS):
         look = name.rsplit("_", 1)[0]

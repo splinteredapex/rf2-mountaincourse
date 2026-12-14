@@ -1,5 +1,65 @@
 film,video_s,station_m,hold_m,reason
+video_2023,47.30,1773,0.0,"13 Dec 2026 air-fence/cafe pass: the anchor at 52.55 s moved the roadside and race-day rows by up to -18.5 m; the paint is held where it was (road paint untouched, CLAUDE.md); release by deleting these three rows after a paint check"
+video_2023,52.55,1918,18.5,"13 Dec 2026 air-fence/cafe pass: the anchor at 52.55 s moved the roadside and race-day rows by up to -18.5 m; the paint is held where it was (road paint untouched, CLAUDE.md); release by deleting these three rows after a paint check"
+video_2023,55.20,1948,0.0,"13 Dec 2026 air-fence/cafe pass: the anchor at 52.55 s moved the roadside and race-day rows by up to -18.5 m; the paint is held where it was (road paint untouched, CLAUDE.md); release by deleting these three rows after a paint check"
 video_2023,94.3,3358,0,"13 Dec 2026 line-paint check: Snugborough junction (3.5-3.9 km) - the paint sat 40-50 m early against the map: the 30 mph terminal signs (map 3,587 m) and the Snugborough Trading Estate mouth (map 3,619 m; film give-way and triangle at 97.7 s, placed 3,562 m) and Ashlar Drive (map 3,752 m; film give-way 99.9 s, placed 3,701 m); survey_alignment km 3 warned (junction median 58 m)"
 video_2023,96.8,3547,40,"see 94.3 s row"
 video_2023,99.9,3751,50,"see 94.3 s row"
 video_2023,102.6,3866,0,"see 94.3 s row (Cronk Genall mouth 3,866 m: on the map, no hold)"
+video_2023,84.215,,-0.4,held 14 Dec: the next merge would move this edge row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,84.185,,0.0,held 14 Dec: the next merge would move this edge row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,84.245,,0.0,held 14 Dec: the next merge would move this edge row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,96.960,,40.5,held 14 Dec: the next merge would move this edge row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,97.020,,40.7,held 14 Dec: the next merge would move this edge row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1227.450,,0.0,held 14 Dec: the next merge would move this edge row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1227.420,,0.0,held 14 Dec: the next merge would move this edge row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1227.480,,0.0,held 14 Dec: the next merge would move this edge row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1252.970,,88.5,held 14 Dec: the next merge would move this edge row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1252.940,,0.0,held 14 Dec: the next merge would move this edge row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1253.000,,0.0,held 14 Dec: the next merge would move this edge row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1240.350,,-0.5,held 14 Dec: the next merge would move this centre row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1240.320,,0.0,held 14 Dec: the next merge would move this centre row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1240.380,,0.0,held 14 Dec: the next merge would move this centre row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1242.700,,29.5,held 14 Dec: the next merge would move this centre row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1242.670,,0.0,held 14 Dec: the next merge would move this centre row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1242.730,,0.0,held 14 Dec: the next merge would move this centre row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1242.380,,28.0,held 14 Dec: the next merge would move this race row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1242.350,,0.0,held 14 Dec: the next merge would move this race row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1242.410,,0.0,held 14 Dec: the next merge would move this race row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1252.320,,89.8,held 14 Dec: the next merge would move this centre row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1252.290,,0.0,held 14 Dec: the next merge would move this centre row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1252.350,,0.0,held 14 Dec: the next merge would move this centre row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1253.580,,79.1,held 14 Dec: the next merge would move this centre row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1253.550,,0.0,held 14 Dec: the next merge would move this centre row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1253.610,,0.0,held 14 Dec: the next merge would move this centre row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1261.845,,-0.5,held 14 Dec: the next merge would move this edge row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1261.815,,0.0,held 14 Dec: the next merge would move this edge row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1261.875,,0.0,held 14 Dec: the next merge would move this edge row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1254.160,,71.2,held 14 Dec: the next merge would move this centre row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1254.130,,0.0,held 14 Dec: the next merge would move this centre row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1254.190,,0.0,held 14 Dec: the next merge would move this centre row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1255.750,,46.9,held 14 Dec: the next merge would move this edge row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1255.720,,0.0,held 14 Dec: the next merge would move this edge row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1255.780,,0.0,held 14 Dec: the next merge would move this edge row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1257.840,,15.5,held 14 Dec: the next merge would move this centre row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1257.810,,0.0,held 14 Dec: the next merge would move this centre row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1257.870,,0.0,held 14 Dec: the next merge would move this centre row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1255.444,,51.7,held 14 Dec: the next merge would move this word row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1255.414,,0.0,held 14 Dec: the next merge would move this word row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1255.474,,0.0,held 14 Dec: the next merge would move this word row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1256.475,,36.1,held 14 Dec: the next merge would move this edge row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1256.445,,0.0,held 14 Dec: the next merge would move this edge row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1256.505,,0.0,held 14 Dec: the next merge would move this edge row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1263.918,,0.5,held 14 Dec: the next merge would move this edge row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1263.888,,0.0,held 14 Dec: the next merge would move this edge row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1263.947,,0.0,held 14 Dec: the next merge would move this edge row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1256.940,,29.8,held 14 Dec: the next merge would move this give_way row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1256.910,,0.0,held 14 Dec: the next merge would move this give_way row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1256.970,,0.0,held 14 Dec: the next merge would move this give_way row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1263.207,,-0.3,held 14 Dec: the next merge would move this centre row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1263.178,,0.0,held 14 Dec: the next merge would move this centre row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,1263.237,,0.0,held 14 Dec: the next merge would move this centre row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,96.990,,40.6,held 14 Dec: the next merge would move this edge row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,98.900,,47.0,held 14 Dec: the next merge would move this edge row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,98.870,,46.7,held 14 Dec: the next merge would move this edge row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
+video_2023,98.930,,46.9,held 14 Dec: the next merge would move this edge row (one of 19 paint rows at 2.8-3.5 km and 59.4-60.3 km it would shift by up to 90 m); paint changes need Chris's approval
