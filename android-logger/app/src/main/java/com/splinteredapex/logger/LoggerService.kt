@@ -8,6 +8,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.location.LocationManager
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -15,6 +16,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import org.json.JSONObject
+import java.util.Locale
 
 /** Foreground service that owns a recording run, so it keeps going with the screen off. */
 class LoggerService : Service() {
@@ -28,6 +30,11 @@ class LoggerService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
     private val handler = Handler(Looper.getMainLooper())
     private var startUtcMs = 0L
+    private var capabilities: JSONObject? = null
+    private var gnssSummary: JSONObject? = null
+    private var sensorSummary: JSONObject? = null
+
+    private val endSettle = Runnable { finishSettle(cutShort = false) }
 
     private val flusher = object : Runnable {
         override fun run() {
@@ -42,14 +49,19 @@ class LoggerService : Service() {
         AppLog.init(this)
         when (intent?.action) {
             ACTION_START -> startRun()
-            ACTION_STOP -> stopRun()
-            ACTION_EVENT -> logEvent(intent.getStringExtra(EXTRA_KIND) ?: "MARK", intent.getStringExtra(EXTRA_LABEL) ?: "")
+            ACTION_STOP -> requestStop(settle = intent.getBooleanExtra(EXTRA_SETTLE, false))
+            ACTION_EVENT -> {
+                val kind = intent.getStringExtra(EXTRA_KIND) ?: "MARK"
+                val label = intent.getStringExtra(EXTRA_LABEL) ?: ""
+                if (kind == "MARK") mark(label) else logEvent(kind, label)
+            }
         }
         return START_NOT_STICKY
     }
 
     private fun startRun() {
         if (session != null) return
+        instance = this
         startInForeground()
         val prefs = Prefs(this)
         Live.resetForSession()
@@ -62,7 +74,10 @@ class LoggerService : Service() {
         wakeLock = getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "apexlogger:run").apply { acquire(6 * 60 * 60 * 1000L) }
 
-        events = s.text("events.csv", "t_ns,utc_ms,gnss_utc_ms,kind,number,label")
+        events = s.text("events.csv", "t_ns,utc_ms,gnss_utc_ms,kind,number,label,lat,lon,speed_mps,h_acc_m,fix_age_ms")
+        capabilities = runCatching { GnssInfo.capabilities(getSystemService(LocationManager::class.java)) }
+            .getOrElse { JSONObject().put("error", it.toString()) }
+        AppLog.i("GNSS capabilities: $capabilities")
         writeMeta(s, prefs, end = false)
 
         try {
@@ -80,11 +95,60 @@ class LoggerService : Service() {
         Live.recording = true
         AppLog.i("Recording started: ${s.name}, source=${prefs.source}")
         logEvent("START", "")
+        if (prefs.settleEnabled) beginSettle("start")
         handler.postDelayed(flusher, 2000)
+    }
+
+    // ---------------- Settle windows ----------------
+
+    private fun beginSettle(phase: String) {
+        Live.settlePhase = phase
+        Live.settleUntilNs = SystemClock.elapsedRealtimeNanos() + SETTLE_S * 1_000_000_000L
+        logEvent("SETTLE_START", phase)
+        handler.postDelayed(endSettle, SETTLE_S * 1000L)
+    }
+
+    /** Ends the settle window. At stop, a finished window then stops the run. */
+    private fun finishSettle(cutShort: Boolean) {
+        val phase = Live.settlePhase
+        if (phase.isEmpty()) return
+        handler.removeCallbacks(endSettle)
+        logEvent("SETTLE_END", if (cutShort) "$phase cut short" else phase)
+        Live.settlePhase = ""
+        Live.settleUntilNs = 0L
+        if (phase == "stop") stopRun()
+    }
+
+    /** Stop asked for: with settle, wait 60 s parked first; asked again during that wait, stop now. */
+    private fun requestStop(settle: Boolean) {
+        if (session == null) { stopSelf(); return }
+        when {
+            Live.settlePhase == "stop" -> finishSettle(cutShort = true)
+            settle -> {
+                if (Live.settlePhase == "start") finishSettle(cutShort = true)
+                beginSettle("stop")
+            }
+            else -> {
+                if (Live.settlePhase.isNotEmpty()) finishSettle(cutShort = true)
+                stopRun()
+            }
+        }
+    }
+
+    // ---------------- Marks ----------------
+
+    /** Writes a mark row with the latest fix. Returns the mark number, or 0 if no run is recording. */
+    fun mark(label: String): Int {
+        if (events == null) return 0
+        val n = logEvent("MARK", label)
+        AppLog.i("Mark $n ${label.ifEmpty { "(no label)" }}")
+        return n
     }
 
     private fun stopRun() {
         val s = session ?: run { stopSelf(); return }
+        handler.removeCallbacks(endSettle)
+        Live.settlePhase = ""; Live.settleUntilNs = 0L
         logEvent("STOP", "")
         AppLog.i("Recording stopped: ${s.name}, fixes=${Live.fixCount}, rawEpochs=${Live.rawEpochs}, MB=${Live.bytesWritten / 1_000_000}")
         Live.recording = false
@@ -93,7 +157,12 @@ class LoggerService : Service() {
         runCatching { external?.stop() }
         runCatching { sensors?.stop() }
         runCatching { gnss?.stop() }
+        gnssSummary = runCatching { gnss?.summary() }.getOrNull()
+        sensorSummary = runCatching { sensors?.summary() }.getOrNull()
+        AppLog.i("GNSS summary: $gnssSummary")
+        AppLog.i("Sensor gaps: $sensorSummary")
         writeMeta(s, Prefs(this), end = true)
+        instance = null
         s.closeAll()
         ntrip = null; external = null; sensors = null; gnss = null; events = null; session = null
         runCatching { wakeLock?.release() }
@@ -102,16 +171,24 @@ class LoggerService : Service() {
         stopSelf()
     }
 
-    private fun logEvent(kind: String, label: String) {
-        val e = events ?: return
+    @Synchronized private fun logEvent(kind: String, label: String): Int {
+        val e = events ?: return 0
         val number = when (kind) {
             "MARK" -> ++Live.markCount
             else -> 0
         }
         val t = SystemClock.elapsedRealtimeNanos()
         val g = Live.gnssUtcNowMs()?.toString() ?: ""
-        e.line("$t,${System.currentTimeMillis()},$g,$kind,$number,${label.replace(',', ' ')}")
+        val hasFix = Live.lastFixElapsedNs != 0L && !Live.lastLat.isNaN()
+        val fix = if (hasFix) listOf(
+            "%.9f".format(Locale.US, Live.lastLat), "%.9f".format(Locale.US, Live.lastLon),
+            if (Live.speedMps.isNaN()) "" else "%.3f".format(Locale.US, Live.speedMps),
+            if (Live.hAcc.isNaN()) "" else "%.3f".format(Locale.US, Live.hAcc),
+            ((t - Live.lastFixElapsedNs) / 1_000_000L).toString()
+        ).joinToString(",") else ",,,,"
+        e.line("$t,${System.currentTimeMillis()},$g,$kind,$number,${label.replace(',', ' ').replace('\n', ' ')},$fix")
         e.flush()
+        return number
     }
 
     private fun writeMeta(s: Session, prefs: Prefs, end: Boolean) {
@@ -134,6 +211,15 @@ class LoggerService : Service() {
         if (prefs.source == ExternalSource.BLUETOOTH) j.put("bluetooth_device", prefs.btName)
         j.put("ntrip", if (prefs.ntripEnabled) "${prefs.ntripHost}:${prefs.ntripPort}/${prefs.ntripMount}" else "off")
         j.put("notes", prefs.notes)
+        val notes = JSONObject()
+        RunNote.entries.forEach { notes.put(it.json, prefs.note(it)) }
+        j.put("run_notes", notes)
+        j.put("settle_seconds", if (prefs.settleEnabled) SETTLE_S else 0)
+        capabilities?.let { j.put("gnss_capabilities", it) }
+        if (end) {
+            gnssSummary?.let { j.put("gnss_quality", it) }
+            sensorSummary?.let { j.put("sensor_gaps", it) }
+        }
         java.io.File(s.dir, "run.json").writeText(j.toString(2))
     }
 
@@ -159,6 +245,7 @@ class LoggerService : Service() {
 
     override fun onDestroy() {
         if (session != null) stopRun()
+        instance = null
         super.onDestroy()
     }
 
@@ -168,10 +255,17 @@ class LoggerService : Service() {
         const val ACTION_EVENT = "event"
         const val EXTRA_KIND = "kind"
         const val EXTRA_LABEL = "label"
+        const val EXTRA_SETTLE = "settle"
+        const val SETTLE_S = 60
         private const val CHANNEL = "rec"
 
-        fun send(context: Context, action: String, kind: String? = null, label: String? = null) {
+        /** The running service, so a Mark tap writes straight to events.csv (no intent round trip). */
+        @Volatile var instance: LoggerService? = null
+            private set
+
+        fun send(context: Context, action: String, kind: String? = null, label: String? = null, settle: Boolean = false) {
             val i = Intent(context, LoggerService::class.java).setAction(action)
+            if (settle) i.putExtra(EXTRA_SETTLE, true)
             kind?.let { i.putExtra(EXTRA_KIND, it) }
             label?.let { i.putExtra(EXTRA_LABEL, it) }
             if (action == ACTION_START) context.startForegroundService(i) else context.startService(i)

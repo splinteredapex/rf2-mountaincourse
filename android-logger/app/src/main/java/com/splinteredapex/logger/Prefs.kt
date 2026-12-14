@@ -47,4 +47,35 @@ class Prefs(context: Context) {
     var notes: String
         get() = p.getString("notes", "") ?: ""
         set(v) = p.edit().putString("notes", v).apply()
+
+    var settleEnabled: Boolean
+        get() = p.getBoolean("settleEnabled", true)
+        set(v) = p.edit().putBoolean("settleEnabled", v).apply()
+
+    /** Run notes: quick picks, each remembered from the last run. */
+    fun note(key: RunNote): String = p.getString("note_" + key.name, null)?.takeIf { it in options(key) } ?: key.default
+    fun setNote(key: RunNote, v: String) = p.edit().putString("note_" + key.name, v).apply()
+
+    /** Cars are the one pick list the driver adds to; added once, then picked. */
+    var cars: List<String>
+        get() = (p.getString("cars", null) ?: "").split('\n').filter { it.isNotBlank() }
+        set(v) = p.edit().putString("cars", v.joinToString("\n")).apply()
+
+    fun options(key: RunNote): List<String> = if (key == RunNote.CAR) cars.ifEmpty { listOf(RunNote.CAR.default) } else key.options
+}
+
+/** The run notes the barometer and orientation analysis depend on. Values go into run.json as written. */
+enum class RunNote(val label: String, val json: String, val options: List<String>) {
+    MOUNT("Phone mount", "mount_position", listOf(
+        "Windscreen centre", "Windscreen right", "Windscreen left", "Dashboard centre",
+        "Air vent", "Centre console", "Passenger seat", "Roof")),
+    TILT("Mount tilt (screen from upright)", "mount_tilt", listOf(
+        "Upright (0°)", "Leaning back 15°", "Leaning back 30°", "Leaning back 45°", "Flat (90°)")),
+    DIRECTION("Direction", "direction", listOf("Race direction", "Reverse direction", "Mixed / partial")),
+    WINDOWS("Windows", "windows", listOf("All shut", "One cracked open", "Open")),
+    FAN("Fan", "fan", listOf("Off", "1", "2", "3", "4", "Max")),
+    AIR("Air intake", "air_intake", listOf("Fresh air", "Recirculate")),
+    CAR("Car", "car", listOf("Not set"));
+
+    val default: String get() = options.first()
 }
