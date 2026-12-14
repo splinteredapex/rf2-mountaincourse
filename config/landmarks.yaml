@@ -273,6 +273,38 @@ landmarks:
     measured: seen in the 2023 onboard (1241.6-1242.8 s) a round whitewashed rubble pillar on a kerbed island at the hairpin's nose, passed on the right; seen in the 2025 onboard (1026.4-1033.3 s) the white stone at the bend
     estimated: point (no map feature; part 3, 13 Dec, 0.5 m nearer the road, the face 0.8 m behind the kerb as the 1241.8-1242.3 s frames show), diameter 1.5 m and height 1.3 m measured in the full-resolution 2023 frames against the black-and-white kerb blocks (about 0.9 m each) and the 1.2 m Arai pad beside it (width about 1.1 times the height), the island round
 
+  # Governor's Bridge roundabout, outside the hairpin (14 Dec; Chris: "There's no trackside furniture etc so it looks
+  # like you could just drive straight and off the edge of the earth ... There's also a roundabout there in real life").
+  # The course turns right off the ring before it, so the road is not reshaped (pipeline/landmarks.py _roundabout).
+  # SEEN 2023 onboard 1240.0-1242.6 s: a round raised island beyond the hairpin's mouth, ringed with black-wrapped bales,
+  # a white/yellow bollard on it; beyond it the far edge of the junction with a run of blue Arai boards, orange marshals
+  # in front of them (about 5, with white chairs) and trees; yellow crowd barriers and people at the Governor's Road side.
+  # SEEN 2025 onboard 1026.5-1028.3 s: the dark bales on the island, the boards and marshals beyond. SEEN 2022 slow lap
+  # (out/video/slow, 3244-3253 s, open roads): the island is a wide ring of grey setts round a raised centre faced with
+  # black-and-white kerb blocks and topped with red brick, a yellow keep-left bollard and two white posts facing the
+  # approach; the circulating lane round it; a long low rubble wall along the far side. MEASURED: the map's ring
+  # (OpenStreetMap via Overture, trunk segments; centre 239,011.5 / 477,927.1, lane radius 9.9 m). ESTIMATED: every size,
+  # the 4-5 m the island is moved off the map point (the built hairpin is 4.5 m wider on this side, road.widen), the
+  # board run's ends, the bollards' places. enabled: false = as 0.25 (verge and terrain beyond the hairpin).
+  - name: Governor's Bridge roundabout
+    type: roundabout
+    enabled: true
+    point: [239011.52, 477927.07]
+    radius_m: 5.0              # the setts' outer kerb
+    centre_radius_m: 3.0       # the raised brick centre
+    clear_m: 0.4               # beyond the built edge
+    kerb_h_m: 0.06
+    centre_kerb_m: 0.18
+    pad_m: 13.5                # junction tarmac round it, level with the built road's edge (the ring's outer edge, lane radius 9.9 + 3.5)
+    bollards: [[180, banner_yellow, 1.0], [140, render_white, 0.9], [-140, render_white, 0.9]]   # looks from the atlas (scenery.CELLS)
+    bales: {enabled: true, every_m: 1.35, d_m: 1.0, beyond_centre_m: 0.7}
+    boards: {enabled: true, from_deg: -115, to_deg: 45, radius_m: 12.9, height_m: 1.1, look: board_blue}
+    rim_wall: {enabled: true, height_m: 1.0, thick_m: 0.45, look: stone_wall, course_gap_m: 2.0}   # the far side's low wall, on a skirt down to the ground
+    clear_kinds: [RaceDay, Crowds, Spectators, Furniture, Poles, Signs, Shrubs, Tufts, Hedges]
+    clear_radius_m: 8.0
+    measured: map ring of the Governor's Bridge roundabout (OpenStreetMap via Overture); seen in the 2023 onboard (1240.0-1242.6 s), the 2025 onboard (1026.5-1028.3 s) and the 2022 slow lap (3244-3253 s)
+    estimated: island and centre radii, kerb heights, the shift off the map point to clear the built road, the pad's reach, the bale count, the boards' run and height, the bollards' places
+
   # Governor's Dip exit, 0.20.0 part 3: from inside the dip (map 59,950-59,990) the renders showed the mapped block
   # "Summerhill View" (2,413 m2, 94-114 m ahead, straight down the dip) as a big plain wall in the window of sky at the
   # end of the tunnel; the 2023 film shows the crowns closing to a bright opening there and no building until the rider

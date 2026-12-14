@@ -3045,7 +3045,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 59460,59460,R,furniture,tent,,2,black gazebo behind hedge,med,video_2023,1228.3,1228.3
 59464,59518,L,barrier,crowd_barrier_yellow,mid,2,yellow barriers across junction mouth,high,video_2023,1228.4,1229.7
 59476,59518,L,people,group@behind_barrier,,2,2 seated at 59560; about 5 at 59580 behind yellow barriers,high,video_2023,1228.7,1229.7
-59505,59505,L,barrier,straw_bales,mid,3-5,black and white wrapped block in road mouth,med,video_2023,1229.4,1229.4
+59497,59513,L,barrier,straw_bales,mid,3-5,"The Nook: white-wrapped blocks with black chevrons in a row across the closed road mouth, marshals and a blue box behind (14 Dec frames 1229.0-1229.4 s; was one block at 59,505)",high,video_2023,1229.0,1229.4
 59505,59505,L,marshal,marshals,,3-5,2 orange in junction mouth,high,video_2023,1229.4,1229.4
 59518,59862,L,barrier,none,,,woodland 59640-59820 dark and blurred,med,video_2023,1229.7,1241.6
 59518,59538,L,people,none@,,,,high,video_2023,1229.7,1230.2

@@ -1628,7 +1628,8 @@ class Dressing:
                 kind, mat = {"red_white_blocks": ("blocks", "barrier_red_white"),
                              # padded modules in alternating red and white read as the red-and-white run they are
                              "air_fence": ("blocks", "barrier_red_white") if rw else ("air", col_),
-                             "straw_bales": ("bales", "bale_black_wrap" if re.search(r"black|dark|wrap", n_) else "straw"),
+                             "straw_bales": ("bales", "bale_white" if re.search(r"white[- ]wrapped", n_) else
+                                             "bale_black_wrap" if re.search(r"black|dark|wrap", n_) else "straw"),
                              "sheeted_fence": ("fence", bare_mesh if re.search(r"bare|no sheet", n_) else "board_black" if "black" in n_ else
                                                "air_fence_white" if "white" in n_ and "blue" not in n_ else "air_fence_blue"),
                              "boards": ("boards", None), "banner": ("boards", None),
