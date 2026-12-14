@@ -5,7 +5,7 @@ speed-limit terminals and repeaters, the bus stops, the warning signs (bends, ju
 give-way and stop signs on the course) and the other rule-made signs of `pipeline/signs.py`. Keep a sign only if an
 onboard film shows one there (within about 30 m, on that side). Known false: a "60" roundel at Ballacraine and a "40"
 repeater at Braddan. Not in this audit: the TT corner boards and mile boards (race data), the give-way road paint, the
-direction signs and street plates (their own audit), the hand rows of `data/signs_manual.csv`.
+direction signs and street plates (their own audit), the hand rows of `data/signs_manual.csv`. The TT corner boards got their own pass the same day: section "TT corner boards" below.
 
 Data: `data/sign_audit.csv`, one row per sign 0.24.0 drew (`out/backup/build_lap_v0.24.0/signs.csv`, 427 rows of these
 types), plus the signs the films show that the rules lacked (verdict `add`). Columns: type, sign, station and map
@@ -113,6 +113,52 @@ stopped. The comparison below is from the section builds' sign logs.
 - Ballaleigh (`sa_ballaleigh`, 20.0-20.7 km): one side-road stop line with its STOP word (20,338 L).
 - Ballacraine: 13 before (NSL|60 at the section start, 30|NSL at 12,080, the "60|30" pair at 12,256, two give-way signs,
   two bus flags, signals-ahead, two "60" repeaters); after: the 30|NSL pair at 12,203 L and 12,213 R, as the film.
+
+## TT corner boards (14 Dec 2026)
+
+Outside the audit above at first; a spot check found the 12,090 L Ballacraine board (ESTIMATED, rule) missing from the
+2023 film at 240.6-243.1 s. Every row of `data/corner_boards.csv` (89) was then checked the same way: the 2023 onboard at
+full resolution, an orange-panel scan at 5 frames a second over the approach (from 420 m before the corner, or 220 m
+before a SEEN row's station, to 40-60 m past), crops of the row's side at 90, 50 and 22 m before the station, and
+full-resolution zooms of every board-like candidate (Motul pole pads, marshals' vests, yellow chevron and warning boards
+rejected by eye). Board station = the bike's station (`film_survey.Alignment`) + the distance read from the panel's
+height (`docs/corner-boards.md` 3), +-30 m. Frames stay in the scratchpad. Harrison 2025 was used only for the rows the
+2023 view never shows (Cronk-y-Voddy, Brandish: kept on the 2025 log of `docs/film-2025-harrison.md` 2d, not re-zoomed).
+
+Data: `data/corner_board_audit.csv`, one row per csv row, with the rule's station and side (`rule_station_m`,
+`rule_side`), `seen` (SEEN / NOT_SEEN / UNCLEAR), film and film time (a range for NOT_SEEN: the window scanned), the
+board's style, verdict (keep / remove; `add` for a board missing from the csv: none needed, every board seen matched a
+row) and what the frame shows; for kept rows `station_m` and `side` are the film's. Switch: `config/signs.yaml`
+`tt_corner_boards.mode`: `film` (now) places only the keep/add rows at the film's station and side; `rule` places the
+csv as before (0.27 and earlier). Code: `pipeline/corner_boards.load_rows`. Test: `tests/test_corner_boards.py`.
+
+| | rows | seen | not seen | unclear | kept (film mode) |
+| --- | --- | --- | --- | --- | --- |
+| csv SEEN (earlier film survey) | 19 | 18 | 0 | 1 (Bungalow, 2025 "probable") | 18 |
+| csv ESTIMATED (rule) | 70 | 18 | 50 | 2 (Sulby Bridge, Grandstand) | 18 |
+| **all** | **89** | **36** | **50** | **3** | **36** |
+
+- **Ballacraine:** the board stands at **12,169 L**, 245.7 s (right-hand curve sketch, 70 m before the turn), 80 m past
+  the rule's 12,090 and after the spot check's window. No old orange boards (Chris's 2010 Street View) in the 2023 film.
+- **Newly confirmed from rule rows (18):** Quarterbridge 1,786 R, The Highlander 8,960 L, Appledene 9,654 R, Greeba
+  Bridge 10,340 R, Ballacraine 12,169 L, Ballaspur 12,444 R, Black Dub 14,455 L, Molyneux's 17,434 R, McGuinness's
+  19,544 L, 13th Milestone 21,503 R, Rhencullen 24,170 R, Alpine 26,040 L, Ginger Hall 32,406 L, Schoolhouse 37,521 L,
+  Parliament Square 37,843 L, May Hill 38,430 L, Black Hut 47,208 L, Kate's Cottage 53,971 L. Nine of them stand on the
+  other side from the rule (Quarterbridge, Highlander, Appledene, Black Dub, Molyneux's, McGuinness's, 13th Milestone,
+  Ginger Hall, Schoolhouse): the "outside of the first bend" rule does not hold. Names are not readable at this
+  distance: each board takes the next caption corner after it (marked in the row); Highlander, Appledene, Greeba
+  Bridge, Rhencullen, Schoolhouse and Kate's Cottage (or Keppel Gate) are the least certain.
+- **Style:** every 2023 board is the 2023 design (black top band with the TT logo, white name band, orange panel with
+  the white road sketch); the build draws the 2024 navy-band design (`tt_corner_boards`). One exception: Molyneux's
+  (17,434 R) has a red top band with a white emblem. No old orange boards anywhere.
+- **Not seen (50):** the town and village approaches (St Ninian's to Crosby, Kirk Michael, Sulby, Ramsey), the Mountain
+  from Joey's to Hillberry except Black Hut and Kate's Cottage (the 360 camera looks at the road; MD's is a 2025
+  board), Creg-ny-Baa (warning sign only) and the run in (Bedstead, the Nook). Bungalow, Sulby Bridge and Grandstand
+  show a plate too small to read: UNCLEAR, not kept.
+
+Still to do: a second film (Harrison 2025 at full rate, or another 2023-26 onboard) over the 50 NOT_SEEN rows,
+especially the Mountain and Ramsey, where the 2023 camera often faces away; read the names on the 36 from photos;
+decide whether the boards should be drawn in the 2023 design (what the films show) or the 2024 one.
 
 ## Still to do
 
