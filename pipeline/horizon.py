@@ -177,7 +177,7 @@ def shell(out: Out, name, material, x0, y0, cell, mask, top, ground, tile_m, ori
                     d_ = float(np.hypot(pb[0] - pa[0], pb[1] - pa[1]))
                     # the foot stands out from the lid's edge, so the side slopes like the flank of a crown, not a box
                     ka, kb = min(0.3 * node_h[p], 0.45 * cell), min(0.3 * node_h[q], 0.45 * cell)
-                    side_k, crown_k = 0.82, 1.0
+                    side_k, crown_k, cut = 0.82, 1.0, False
                     nf = soft.get("near")
                     if nf:
                         # near_flanks (capture review 0.19.2 WP7): within to_m of the course a flank is the "flat
@@ -188,7 +188,19 @@ def shell(out: Out, name, material, x0, y0, cell, mask, top, ground, tile_m, ori
                         ka, kb = (min(v_ * (1 + t_ * (nf["foot_k"] - 1)), 0.9 * cell) for v_ in (ka, kb))
                         side_k = 0.82 + t_ * (nf["shade"] - 0.82)
                         crown_k = 1.0 + t_ * (nf["crown_k"] - 1.0)
+                        # far-slab fix (14 Dec, near_flanks.cutout_within_m): nearer than this the flank is no solid
+                        # face in shade but one leaning card of the crown strip (cut-out), from the foot up past the
+                        # lid: a wood edge of single crowns over a dark base, with a broken skyline, not an angular
+                        # dark slab (Governor's Bridge 59,830, Braddan, Glen Helen in the 0.23.0 renders)
+                        cut = dm < float(nf.get("cutout_within_m", 0.0))
                     us = hash01(i * 4 + k_, j, seed + 24)
+                    if cut:
+                        ta, tb = G[p] + node_h[p] + fr[p] * crown_k - z0, G[q] + node_h[q] + fr[q] * crown_k - z0
+                        quad([(pa[0] + NV[p][0] * ka, pa[1] + NV[p][1] * ka, G[p] - 0.5 - z0), (pb[0] + NV[q][0] * kb, pb[1] + NV[q][1] * kb, G[q] - 0.5 - z0),
+                              (*pb, tb), (*pa, ta)],
+                             [(us, 0.505), (us + d_ / L_, 0.505), (us + d_ / L_, 0.995), (us, 0.995)])
+                        cols.extend([tuple(shade * float(nf.get("cutout_shade", 0.8)))] * 4)
+                        continue
                     quad([(pa[0] + NV[p][0] * ka, pa[1] + NV[p][1] * ka, G[p] - 0.5 - z0), (pb[0] + NV[q][0] * kb, pb[1] + NV[q][1] * kb, G[q] - 0.5 - z0),
                           (*pb, G[q] + node_h[q] - z0), (*pa, G[p] + node_h[p] - z0)],
                          [(us, 0.03), (us + d_ / L_, 0.03), (us + d_ / L_, 0.03 + min((node_h[q] + 0.5) / (L_ / 2), 0.44)),
@@ -262,6 +274,7 @@ def main(section="lap", config=None):
     cl_all = np.array([(float(r["x_east"]) + e0, float(r["y_north"]) + n0) for r in csv.DictReader((out_dir / "centreline.csv").open())])
     cl = cl_all[::8]
     tree = cKDTree(cl)
+    cl_st = np.array([float(r["station_m"]) for r in csv.DictReader((out_dir / "centreline.csv").open())])
     dist = lambda e, n: tree.query(np.c_[np.ravel(e), np.ravel(n)])[0].reshape(np.shape(e))      # noqa: E731
     dem = bt.Dem(root / cfg["data"]["dem"], cfg["elevation"]["dem_smooth_px"], cfg["elevation"].get("ground_opening_px", 0))
     ground = lambda e, n: dem.at(np.asarray(e), np.asarray(n))      # noqa: E731
@@ -289,7 +302,9 @@ def main(section="lap", config=None):
     nf_c = c.get("near_flanks") or {}
     near_fl = ({"dist": dist, "from_m": float(nf_c.get("from_m", 80.0)), "to_m": float(nf_c.get("to_m", 300.0)),
                 "foot_k": float(nf_c.get("foot_k", 2.2)), "shade": float(nf_c.get("shade", 0.55)),
-                "crown_k": float(nf_c.get("crown_k", 1.6))} if nf_c.get("enabled", False) else None)
+                "crown_k": float(nf_c.get("crown_k", 1.6)),
+                "cutout_within_m": float(nf_c.get("cutout_within_m", 0.0)),
+                "cutout_shade": float(nf_c.get("cutout_shade", 0.8))} if nf_c.get("enabled", False) else None)
 
     # ------------------------------------------------------------------ the island and the sea
     h = float(c["cell_m"])
@@ -398,6 +413,34 @@ def main(section="lap", config=None):
         dd = dist(x0 + (ii + 0.5) * cell, y0 + (jj + 0.5) * cell)
         wood = (share >= c["woods_share"]) & (dd > woods_from) & (dd < c["far_woods_m"])
         wood = binary_closing(wood, np.ones((2, 2))) & (dd > woods_from)
+        # far-slab fix (14 Dec): where scenery.far_tree_cards.zones has cheap tree cards (TreesFar) out to reach_m, no
+        # shell nearer than that: its flat dark flank stood as a slab behind the cards (Governor's Bridge, Braddan, Glen
+        # Helen in the 0.23.0 renders). Cells by their nearest centre-line row's lap station and side.
+        ftc = sco.get("far_tree_cards") or {}
+        zones = [z_ for z_ in (ftc.get("zones") or []) if ftc.get("enabled", False) and z_.get("enabled", True)
+                 and ftc.get("clear_shells", True)]
+        ztree = cKDTree(cl_all) if zones else None
+
+        def in_zone(e_, n_, margin=0.0):
+            if not zones:
+                return np.zeros(np.shape(e_), bool)
+            pts = np.c_[np.ravel(e_), np.ravel(n_)]
+            d_, i_ = ztree.query(pts)
+            j_ = np.clip(i_ + 1, 0, len(cl_all) - 1)
+            k_ = np.clip(j_ - 1, 0, len(cl_all) - 2)
+            tx, ty = cl_all[k_ + 1, 0] - cl_all[k_, 0], cl_all[k_ + 1, 1] - cl_all[k_, 1]
+            left = tx * (pts[:, 1] - cl_all[i_, 1]) - ty * (pts[:, 0] - cl_all[i_, 0]) >= 0
+            st_ = cl_st[i_]
+            m = np.zeros(len(pts), bool)
+            for z_ in zones:
+                a = (st_ >= float(z_["from_m"])) & (st_ <= float(z_["to_m"])) & (d_ < float(z_.get("reach_m", 200.0)) + margin)
+                sd = z_.get("side", "B")
+                m |= a & (left if sd == "L" else ~left if sd == "R" else True)
+            return m.reshape(np.shape(e_))
+        if zones:
+            zc = in_zone(x0 + (ii + 0.5) * cell, y0 + (jj + 0.5) * cell, float(ftc.get("shell_margin_m", 0.0)))
+            stats["far_wood_cells_left_to_cards"] = int((wood & zc).sum())
+            wood &= ~zc
         stats["far_wood_cells"] = int(wood.sum())
         stats["far_wood_km2"] = round(float(wood.sum() * cell * cell / 1e6), 2)
         stats["far_wood_objects"] = shell(out, "FarWoods", "far_treeline" if soft else "far_canopy", x0, y0, cell, wood,
@@ -476,6 +519,14 @@ def main(section="lap", config=None):
             stats["far_hedge_km"] = round(float(hedge.sum() * cell_h / 1000), 1)
             stats["far_copse_cells"] = int(copse.sum())
             stats["far_copse_ha"] = round(float(copse.sum() * cell_h * cell_h / 1e4), 1)
+        if zones:
+            # only the tree-tall cells: the cards draw those; low field hedges (under scenery.canopy_tree_min_m) stay
+            zh = in_zone(ex, ny, float(ftc.get("shell_margin_m", 0.0))) & (p80 >= float(sco.get("canopy_tree_min_m", 5.0)))
+            stats["far_hedge_cells_left_to_cards"] = int(((hedge | copse) & zh).sum())
+            hedge &= ~zh
+            copse &= ~zh
+            stats["far_hedge_cells"] = int(hedge.sum())
+            stats["far_copse_cells"] = int(copse.sum())
         top_h = np.where(copse, np.clip(p80, 5.0, float(c.get("copse_max_m", 20.0))) * 0.92,
                          np.clip(p80, c["hedge_min_m"], float(c.get("far_treeline_max_m", c["hedge_max_m"] + 2.0))))
         stats["far_hedge_objects"] = shell(out, "FarHedges", "far_treeline" if soft else "far_canopy", x0h, y0h, cell_h, hedge | copse,

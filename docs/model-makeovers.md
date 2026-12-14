@@ -460,3 +460,18 @@ view 355,201. `tools/render_offline.py --hide` now works in `--draw reach` too (
 massing check can leave the trees out: the Jubilee Oak's trunk hides the middle of the house from every point on the
 approach in our model, whereas in the 2023 film at 75.6 s the oak stands to the right of the house (the oak's or the
 house's map position may be a few metres out: not changed here).
+
+**Jubilee Oak against the house, checked (14 Dec).** Map: the oak point (236,541.0, 476,853.1; OSM "Jubilee Oak Tree")
+is the centre of the mapped mini-roundabout ring; the house footprint (OSM "Joey Dunlop Foundation") is 25-36 m north
+of it, its east end 3 m west of the oak. Chris's aerial of 13 Dec (north-up within about 2 degrees, judged by the
+house's long side, 81 against the map's 83 degrees) puts the oak's crown centre about 2 m west and 3 m north of the
+map point, within what a crown centre and a satellite's roof lean allow: both map positions stand. From the approach
+(2,540-2,610 m) the map puts the oak 2-5 degrees left of the house's middle, so the trunk is in front of its middle,
+and the films agree from there: the 2016 Higgins onboard (a true in-car camera, 194.6-195.6 s) has the trunk at 48-54 %
+of the house's width from its west end, the 2023 film at 74.5 s 36 % and at 75.0 s 49 % (our render at 2,590 m,
+1.1 m: 38 %). Only the 2023 frame at 75.6 s has the trunk at the east gable (about 85 %): that film is a chase camera
+above and behind the rider, and from about 2,615 m our model puts the trunk at 26-36 % (render at 2,608 m, 2.2 m high,
+1.5 m left: 26 %), reaching the east end only at about 2,628 m. No shift of a few metres fits all four frames (a
+least-squares fit wants the oak 7-8 m south-east, into the carriageway, and breaks the 2016 frames), and moving the
+point moves the road island and its edge (`road.islands`), which needs a reason in the findings. Not changed; if the
+game shows the trunk wrongly placed at the bend itself, a screenshot from about 2,615-2,625 m would settle it.

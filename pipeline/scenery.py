@@ -4985,6 +4985,17 @@ class Scenery:
             self.stats["trees_kept_within_m"] = round(float(d_edge[order[-1]]), 1)
             self.stats["trees_cut_by_max_trees"] = int(len(e) - c["max_trees"])
             e, n, h = e[order], n[order], h[order]
+        cap = c.get("section_trees_reach_m")
+        if cap and len(e):
+            # section builds only (a preview of the lap): the lap's max_trees cut stops the single trees at about
+            # 79 m from the edge (build/lap build_info trees_kept_within_m); a short section never reaches max_trees,
+            # so without this its trees run to woods_reach_m and its far shells start further out than the lap's.
+            d_k = edge_dist(e, n)
+            m_ = d_k <= float(cap)
+            if (~m_).any():
+                self.stats["trees_kept_within_m"] = round(float(d_k[m_].max()), 1) if m_.any() else 0.0
+                self.stats["trees_cut_by_max_trees"] = int((~m_).sum())
+            e, n, h = e[m_], n[m_], h[m_]
         # species: from the map's leaf type where mapped, else by rule from the stretch of course
         # (config/scenery_style.yaml), height above sea level, woodland or open, town or garden
         from scipy.ndimage import uniform_filter

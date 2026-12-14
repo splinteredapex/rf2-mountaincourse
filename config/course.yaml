@@ -375,7 +375,11 @@ horizon:                       # the middle and far distance (pipeline/horizon.p
   # (the dark under the crowns; was 0.82) and its crown strip stands crown_k x taller (a ragged skyline of crowns),
   # all eased to nothing between from_m and to_m. SEEN: the 2023 film at 119.3 s (4,567 m) shows the field's far edge
   # as single crowns over dark shade. ESTIMATED: every number. enabled: false = as 0.19.2.
-  near_flanks: {enabled: true, from_m: 80, to_m: 300, foot_k: 2.6, shade: 0.45, crown_k: 1.8}
+  # cutout_within_m (far-slab fix, 14 Dec): nearer the course than this a flank is one leaning card of the crown strip
+  # (cut-out: single crowns over a dark base, a broken skyline) at cutout_shade x the canopy colour, not a solid face in
+  # shade 0.45 with a separate crown strip on top (the dark angular slabs at Governor's Bridge, Braddan and Glen Helen in
+  # the 0.23.0 renders). Same or fewer triangles. ESTIMATED: both numbers. 0 = as 0.23.0.
+  near_flanks: {enabled: true, from_m: 80, to_m: 300, foot_k: 2.6, shade: 0.45, crown_k: 1.8, cutout_within_m: 300, cutout_shade: 0.8}
   far_hedges_from_m: 30         # 0.18.0: no hedge shell nearer the centre line than this (a solid slab beside the road nearer in); 0 = as 0.17.0 (12 m)
   # v16s, the far view (docs/far-view.md; pipeline/farland.py lists every knob and its default).
   soft_treeline: true          # far woods and hedge lines: crown strips on every edge and across the canopy, sloped flanks (false: the v16r blocks)
@@ -679,6 +683,35 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   side_road_m_by_class: {trunk: 300, primary: 300, secondary: 250, tertiary: 200, unclassified: 150, residential: 150,
                          living_street: 100, service: 60, track: 80, unknown: 60}
   max_trees: 40000
+  # Far-slab fix (14 Dec; the 0.23.0 corner renders at Governor's Bridge 59,830, Braddan Bridge 2,630 and Glen Helen
+  # 13,800): the lap's max_trees cut stops the single trees about 79 m from the edge (build_info trees_kept_within_m),
+  # the cheap crown cards (TreesFar, config/dressing.yaml woodland) only started at woods_reach_m (120 m from the centre
+  # line), and beyond stood the far shells (FarHedges about 130 m, FarWoods 180-200 m), whose flat flanks read as dark
+  # angular slabs over a bare band of ground.
+  #   from_trees: the cards start where the single trees really stop (lap-wide; edge_to_centre_m turns the edge
+  #     distance into the centre-line distance the cards use).
+  #   zones: stretches where the films show woodland near the road (data/roadside_survey.csv `trees` rows: canopy over
+  #     the road, trees close, wooded banks): cards spacing zone_spacing_m out to reach_m from the centre line, and
+  #     horizon.py draws no FarWoods or FarHedges cell nearer than reach_m + shell_margin_m there (clear_shells).
+  # SEEN: woodland there (survey rows, quoted per zone). ESTIMATED: how deep it runs (reach_m; canopy-height data puts the
+  # cards only where it has crowns 6 m and taller), the spacing. enabled: false = as 0.23.0.
+  far_tree_cards:
+    enabled: true
+    from_trees: true
+    edge_to_centre_m: 3.5
+    zone_spacing_m: 10.0
+    zone_min_m: 5.0
+    clear_shells: true
+    shell_margin_m: 0.0
+    zones:
+      # 2023 2,315-2,635 L canopy over the road, R steep wooded bank (sycamore, ash); 2,772-2,966 both sides dense trees
+      - {name: Braddan Bridge, from_m: 2300, to_m: 2970, side: B, reach_m: 230}
+      # 2023 13,465-14,114 L wooded bank, trees overhead; R deciduous trees on the slope, conifer plantation beyond;
+      # Harrison 13,522-13,640 tree tunnel
+      - {name: Glen Helen, from_m: 13330, to_m: 14120, side: B, reach_m: 230}
+      # 2023 59,522-60,023 both sides canopy closed over the road (beech, sycamore, ivy wall); 60,083-60,252 trees behind
+      # the wall (L), garden trees (R); 2023 1244-1253 s: deciduous woodland and an ivy bank
+      - {name: "Governor's Bridge", from_m: 59500, to_m: 60250, side: B, reach_m: 230}
   # Neighbouring 250 m chunks merged into one object per kind and material (v16b): the worst 180-degree view
   # had 1,306 objects against the 1,200 budget, 362 of them buildings and roofs (review-v15 item 7).
   chunk_merge: {BldBack: 4, Roofs: 2, Buildings: 2, Walls: 2, HouseTrim: 2}   # Walls: 2 from v16k (review-v16j: 1,167 of 1,200 objects at 2 km, 54 of them Walls)
