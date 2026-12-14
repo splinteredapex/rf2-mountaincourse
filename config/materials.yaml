@@ -296,6 +296,25 @@ texture_budget:
     moor_film:    {on: true, set: {materials.scrub.colour: [94, 91, 78], materials.moor_grass.colour: [94, 91, 78],
                                    materials.moor_bank.colour: [94, 91, 78], materials.moor_verge.colour: [94, 91, 78],
                                    materials.scrub.macro.bilberry: 0.08, cc0.moor_art.palette: film2}}
+    # moor_value (14 Dec, review-v0.28.0 finding 2 / plan item 3: "sunlit verges and banks about 0.2 too light"). The
+    # moor's vertex colour x moor_value per material (pipeline/vcol.py; hue kept; the texture b_scrub is not touched, so
+    # the far slopes keep their level). MEASURED (docs/scenery.md "Moor value"): luma of matched patches over the road's
+    # luma (the road is the neutral reference: the offline render draws the road itself 15-25 % brighter than the 2023
+    # film, 0.63-0.69 against 0.46-0.58, so raw values overstate the gap), 2023 film / 0.28.0 render: SUNLIT cut banks
+    # 0.68 / 0.84 (47,950 R, the Verandah) and 0.84 / 0.99 (49,000 R), 1.2 x too light; but banks the render has in
+    # shade or side light 0.86 / 0.62 (44,000 L), 0.98 / 0.75 (55,000 L), 0.59 / 0.63 (55,000 R): the five banks' mean
+    # 0.79 / 0.77. Near verges, 9 patches 44,000-55,000: film mean 0.98, render 0.89 (darker, not lighter). So the
+    # moor's albedo is about right against the road; what reads "0.2 too light" is the offline render's exposure (the
+    # road too) and its harder sun-to-shade contrast (no IBL probe). The banks (moor_bank, the cut slopes, which face
+    # the road and so the low sun more than the flat road does) come down a little, to 0.85 (sRGB about 0.93 x: the
+    # two sunlit banks halfway to the film, the shaded ones a shade further off); the verge is left at 1.0. ESTIMATED:
+    # the step in the game (Chris's in-game captures, 0.19.2, read the moor darker than the film). Vertex colour: needs
+    # the scenery build, no texture. More: materials.moor_verge.moor_value, materials.scrub.moor_value (and moor_grass).
+    # OFF (14 Dec): the measurements above do not support darkening the moor against the road, and in the section build
+    # 43.4-55.6 km the cut-slope faces (Walls_*_moor_bank) came out with the same vertex colours on as off for 38,558 of
+    # 70,028 vertices (the Verandah bank among them), so the value does not yet reach every bank face: find why before
+    # turning it on. on: false = as 0.28.0.
+    moor_value:   {on: false, set: {materials.moor_bank.moor_value: 0.85}}
 
 pbr:
   enabled: true
@@ -447,6 +466,8 @@ pbr:
       woodland:        {group: vcol}
       sand:            {group: vcol}
       verge_stone:     {group: vcol}
+      verge_earth:     {group: vcol}
+      verge_ditch:     {group: vcol}
       rock:            {group: vcol}
       carpark:         {group: vcol}                        # ground: contact darkening may reach it
       hardstanding:    {group: vcol}
@@ -722,6 +743,15 @@ materials:
   # the Bungalow approach: pale grey stone chips along the edge line). The gravel floor photo grain under a pale grey;
   # ESTIMATED colour (the film's sunlit chips read about sRGB 150-170 grey, a touch warm).
   verge_stone:     {shader: two_stage, detail: gravel,  macro: {gen: ground, tile_m: 32, var: 0.10, hue: 0.02}, colour: [94, 95, 101], spec: [0.05, 8], vcol: 0.12}
+  # 14 Dec (review-v0.28.0 finding 2, plan item 3): Windy Corner's left edge (course.yaml scenery.verge_strips, `material`).
+  # SEEN, 2023 onboard: 1075.1 s (52,050 m) a shallow wet drain of brown mud and standing water along the tarmac,
+  # measured sRGB 112, 91, 78 (hue 23, sat 0.31; road 134, 134, 131); 1077.0 s (52,150 m) a pale strip of bare earth and
+  # grit about 1.2-1.5 m wide between the edge line and the grass, sRGB 164, 154, 145 (hue 29, sat 0.11); survey rows
+  # "shallow dark drain 52020-52070" and "grassy verge with drain strip 52060-52210" (med). The gravel grain under each,
+  # its own small macro (256 px over 32 m: about 0.1 MB each). ESTIMATED: the colours' level (scaled from verge_stone's
+  # [94, 95, 101] against the film's stone chips at 49,000 R, 132, 126, 127), the wet drain's gloss.
+  verge_earth:     {shader: two_stage, detail: gravel,  macro: {gen: ground, tile_m: 32, size: 256, var: 0.12, hue: 0.03}, colour: [112, 104, 95], spec: [0.05, 8], vcol: 0.12}
+  verge_ditch:     {shader: two_stage, detail: gravel,  macro: {gen: ground, tile_m: 32, size: 256, var: 0.14, hue: 0.03}, colour: [76, 63, 54], spec: [0.18, 24], vcol: 0.12}
   sand:            {shader: two_stage, detail: sand,    macro: {gen: ground, tile_m: 32, var: 0.08, hue: 0.02}, colour: [176, 162, 128], spec: [0.05, 8]}
   rock:            {shader: two_stage, detail: rockface, macro: {gen: wall, tile_m: 32}, colour: [108, 104, 97], spec: [0.08, 10], vcol: 0.15}
   water:           {shader: bump, detail: water, colour: [42, 56, 62], reflect: 0.5, spec: [0.8, 60]}

@@ -743,6 +743,15 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       - {from: 47060, to: 47166, side: L, why: "2023 'gravel verge with white-painted kerb blocks (new edging)' (med), George's Folly"}
       - {from: 51540, to: 51700, side: L, why: "2023 'gravel and puddled drain strip along tarmac edge 51,540-51,700' (med), below the 32nd"}
       - {from: 54244, to: 54357, side: L, why: "2023 'gravelly sloping verge with grass' (high), Keppel Gate"}
+      # Windy Corner's left edge (14 Dec, review-v0.28.0 finding 2: "between 51,900 and 52,150 L the films show a strip of
+      # bare earth and a wet ditch; the build has grass to the tarmac"). SEEN: 2023 onboard 1075.1 s (52,050 m: a shallow
+      # drain of brown mud and standing water along the tarmac, about 1 m) and 1077.0 s (52,150 m: a pale strip of bare
+      # earth and grit 1.2-1.5 m wide before the grass); survey 'shallow dark drain 52020-52070', 'grassy verge with drain
+      # strip' 52,060-52,210 (med). Not legible in the 2025 film (the screen and fairing hide the left edge). Materials
+      # verge_ditch and verge_earth (config/materials.yaml). ESTIMATED: the ends, widths and colours; the drain is drawn
+      # flat (no cut). enabled: false = grass to the tarmac, as 0.28.0.
+      - {from: 52000, to: 52075, side: L, material: verge_ditch, width_m: 1.0, enabled: true, why: "Windy, wet drain (2023 1075.1 s; survey 52,020-52,070)"}
+      - {from: 52075, to: 52230, side: L, material: verge_earth, width_m: 1.3, enabled: true, why: "Windy, bare earth strip (2023 1077.0 s; survey 52,060-52,210)"}
       # Lowland rough verges (review-v0.27.0 finding 10): the 2 m verge in the moor verge's straw turf (moor_verge: the
       # scrub maps, no heather; no new texture), not the mown grass_verge. Same stretches as the moor_cover patches above.
       # SEEN: rough or dry grass in the 2023 rows quoted there. enabled: false = as 0.27.0.
@@ -764,6 +773,13 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     v2:
       enabled: true
       bands: [[2.5, 10.0, 3.0], [10.0, 25.0, 10.0], [25.0, 50.0, 100.0]]   # 25-50 m: 40 -> 100 m2 a plant (v16x; review-v16w 2: none visible past ~30 m at 47,500)
+      # patches (14 Dec, review-v0.28.0 finding 2: "the tussock and heather cards stand as evenly spaced dark clumps on a
+      # smooth ground, a polka-dot look"; the 2023 film at 1036.8, 1044.5, 1075.0 s: a continuous straw sward, the darker
+      # plants in patches): the same number of plants per band, kept only inside patches covering about `share` of the
+      # ground (pipeline/moorart.py patch_keep: a world-space field of features waves_m across, soft edges), so they
+      # stand in groups with open sward between. Heather still follows the moor's drifts (vcol.moor_mix). ESTIMATED:
+      # share, softness, sizes. enabled: false = the even scatter of 0.28.0.
+      patches: {enabled: true, share: 0.35, soft: 0.6, waves_m: [3.0, 25.0]}
       foot: 0.62                 # card foot = this x the ground tint (no shadow under MoorCover)
       gorse_below_m: 300         # gorse a little commoner below this height (the lower slopes)
       slope_per_m2: 0.5          # plants a square metre of cut-slope face
@@ -774,7 +790,15 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       # enabled: false = every plant in MoorCover, as 0.19.2 (rebuild; then MoorCover draw_m 40 and the 60 m grid).
       size_kinds: {enabled: true, kinds: [[0.0, MoorCover], [0.6, MoorMid], [0.85, MoorTall]], keep_far: 0.12}
       fringe: {enabled: true, rows_m: [[0.25, 0.8], [1.2, 2.2]], height_m: [0.22, 0.45], step_m: 2.0, gaps: 0.08,
-               tuft_every_m: 2.5, foot: 0.6, max_drop_m: 0.30, max_rise_m: 0.6, piece_m: 30}   # max_drop/rise: per metre out from the edge
+               tuft_every_m: 2.5, foot: 0.6, max_drop_m: 0.30, max_rise_m: 0.6, piece_m: 30,   # max_drop/rise: per metre out from the edge
+               # broken (14 Dec, review-v0.28.0 finding 2: "the fringe's straw tufts read as long parallel ribbons, combed
+               # rows"; the 2023 film at 1036.8, 1044.5, 1075.0 s: long grass in clumps and runs of a few metres, broken by
+               # shorter sward): each ribbon row is cut into runs by an along-road field (gap_share of its length open,
+               # features run_waves_m long), wanders in and out by wander_m, and its top rises and falls; the quads saved
+               # go to more fringe tussocks (tuft_every_m 2.5 -> broken.tuft_every_m), gathered in patches (tuft_patches).
+               # ESTIMATED: every number (set for the same triangles). enabled: false = the rows of 0.28.0.
+               broken: {enabled: true, gap_share: 0.45, run_waves_m: [5.0, 16.0], wander_m: 0.35, tuft_every_m: 2.0,
+                        tuft_patches: {share: 0.45, soft: 0.6, waves_m: [2.0, 12.0]}}}
                # piece_m (pop-in fix): ribbon runs cut into pieces this long, each in its own chunk_grid cell; 0 = whole runs (0.19.2)
       # Film fit (capture review 0.19.2 WP5/WP6, 13 Dec: MOORDOME/GORSE/MOORCOL on 68 Mountain captures; c026_015 dark
       # domes, c028_024/025 lime cones at the 33rd). SEEN: the 2023 and 2025 onboards at 46.9, 49.5, 51.2, 52.2, 52.9, 53.3

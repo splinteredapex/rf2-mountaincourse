@@ -47,7 +47,7 @@ TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
 
 COLOURS = {  # preview colours; real materials and TDF surface types are set in ModDev
     "field": [0.36, 0.52, 0.24], "lawn": [0.30, 0.55, 0.25], "woodland": [0.20, 0.30, 0.15],
-    "scrub": [0.38, 0.42, 0.22], "moor_grass": [0.38, 0.42, 0.22], "moor_bank": [0.38, 0.42, 0.22], "moor_verge": [0.36, 0.44, 0.22], "verge_stone": [0.58, 0.57, 0.53], "hardstanding": [0.55, 0.55, 0.53], "carpark": [0.33, 0.33, 0.35],
+    "scrub": [0.38, 0.42, 0.22], "moor_grass": [0.38, 0.42, 0.22], "moor_bank": [0.38, 0.42, 0.22], "moor_verge": [0.36, 0.44, 0.22], "verge_stone": [0.58, 0.57, 0.53], "verge_earth": [0.55, 0.51, 0.46], "verge_ditch": [0.36, 0.30, 0.26], "hardstanding": [0.55, 0.55, 0.53], "carpark": [0.33, 0.33, 0.35],
     "sand": [0.80, 0.74, 0.55], "rock": [0.50, 0.48, 0.45], "water": [0.20, 0.35, 0.50],
     "pavement": [0.62, 0.62, 0.60], "kerb": [0.75, 0.75, 0.72], "road_side": [0.30, 0.30, 0.32], "road_mouth": [0.26, 0.26, 0.28],
     "wall_house": [0.86, 0.82, 0.74], "wall_white": [0.90, 0.89, 0.86], "wall_mtn_white": [0.90, 0.90, 0.87], "wall_industrial": [0.62, 0.64, 0.66], "wall_brick": [0.62, 0.38, 0.30],
@@ -2514,9 +2514,19 @@ class Scenery:
         gorse_below = float(v2.get("gorse_below_m", 300.0))
         count = {k: 0 for k in moorart.LOOKS}
         count_lod1 = 0
+        # patches (review-v0.28.0 finding 2: "evenly spaced dark spots"): the same number of plants, gathered in patches
+        # of a few metres with open sward between (moorart.patch_keep). enabled: false = the even scatter of 0.28.0.
+        cl = v2.get("patches") or {}
+        cl_on = bool(cl.get("enabled", False))
+        if cl_on:
+            cl_args = (float(cl.get("share", 0.35)), float(cl.get("soft", 0.6)), tuple(cl.get("waves_m", [3.0, 25.0])))
+            g_ = np.mgrid[0:600:1.0, 0:600:1.0].reshape(2, -1).T
+            cl_mean = max(float(moorart.patch_keep(g_, *cl_args).mean()), 0.05)
         for col, sg in ((0, 1.0), (1, -1.0)):
             for a_, b_, m2 in v2.get("bands", [[2.5, 10.0, 3.0], [10.0, 25.0, 10.0], [25.0, 50.0, 40.0]]):
                 n = int(rng.poisson(on.sum() * step * (b_ - a_) / m2))
+                if cl_on:
+                    n = int(round(n / cl_mean))                    # candidates; about cl_mean of them are kept
                 rows_on = np.flatnonzero(on[:-1])
                 # 0.19.0: a short section whose moor starts at its last row (Gooseneck 40.6-41.0 km) has none to
                 # draw from; rng.choice on an empty array raised there
@@ -2539,6 +2549,8 @@ class Scenery:
                     ok &= ctree.query(np.c_[x, y])[0] > 1.5
                 if bpoly is not None:
                     ok &= ~shapely.contains_xy(bpoly, x, y)
+                if cl_on:
+                    ok &= rng.random(len(x)) < moorart.patch_keep(np.c_[x, y] - np.array(self._origin_en), *cl_args)
                 x, y, z, i = x[ok], y[ok], z[ok], i[ok]
                 if not len(x):
                     continue
@@ -2597,6 +2609,16 @@ class Scenery:
         h0, h1 = fc.get("height_m", [0.22, 0.45])
         every = max(1, int(round(float(fc.get("step_m", 2.0)) / step)))
         n_rib = n_tuft = 0
+        # broken (review-v0.28.0 finding 2: "the straw tufts along the road edge read as combed rows"): each row cut into
+        # short runs by an along-road field (gap_share of its length open), wandering in and out by wander_m, the quads
+        # it saves spent on more tufts, gathered in patches (tuft_every_m, tuft_patches). enabled: false = 0.28.0.
+        br = fc.get("broken") or {}
+        br_on = bool(br.get("enabled", False))
+
+        def _wave(s_, w0, w1, seed_):
+            r_ = np.random.default_rng(seed_)
+            w_ = np.exp(r_.uniform(np.log(w0), np.log(w1), 4))
+            return sum(np.sin(2 * np.pi * s_ / w_[q] + r_.uniform(0, 2 * np.pi)) for q in range(4)) / np.sqrt(2.0)
         for col, sg in ((0, 1.0), (1, -1.0)):
             sd_ = "L" if sg > 0 else "R"
             val = np.array([(cells.get((sd_, int(st[k] // 10))) or ("",))[0] for k in range(len(st))])
@@ -2605,6 +2627,10 @@ class Scenery:
             for ri, (u0, u1) in enumerate(rows_m):
                 k = np.arange(0, len(st), every)
                 uo = u0 + (u1 - u0) * (0.5 + 0.5 * np.sin(st[k] / rng.uniform(9, 17) + rng.uniform(0, 6.3)) * rng.uniform(0.6, 1.0))
+                if br_on:
+                    sd0 = 7919 * (col + 1) + 104729 * (ri + 1)
+                    wm_ = float(br.get("wander_m", 0.35))
+                    uo = np.clip(uo + wm_ * _wave(st[k], 2.5, 9.0, sd0 + 1), 0.15, 2.4)
                 o = self.half[k] + uo
                 x = self.pe[k] + sg * self.le[k] * o
                 y = self.pn[k] + sg * self.ln[k] * o
@@ -2622,8 +2648,14 @@ class Scenery:
                     d_, jf = ftree.query(np.c_[x, y])
                     good &= ~((d_ < 4.0) & (uo > foot_off[jf] + 0.1))      # not under a cut slope's face
                 good &= rng.random(len(k)) > float(fc.get("gaps", 0.08))
+                if br_on:
+                    from scipy.stats import norm as _norm
+                    w0_, w1_ = br.get("run_waves_m", [5.0, 16.0])
+                    good &= _wave(st[k], float(w0_), float(w1_), sd0 + 2) > _norm.ppf(float(br.get("gap_share", 0.4)))
                 toward = -sg * np.c_[self.le[k], self.ln[k]]
                 hh = rng.uniform(h0, h1, len(k)) * (0.85 if ri == 0 else 1.0)
+                if br_on:                                                # runs rise and fall: no even top line
+                    hh = hh * np.clip(0.8 + 0.25 * _wave(st[k], 3.0, 10.0, sd0 + 3), 0.5, 1.2)
                 tint = self._moor_tint(np.c_[x, y], verge=True, share=0.5)
                 foot = float(fc.get("foot", 0.6))
                 # pop-in fix: a run is cut into pieces of at most piece_m (sharing their end point, the strip's u carried
@@ -2646,10 +2678,18 @@ class Scenery:
                     n_rib += len(run) - 1
             # small tussocks between and in front of the rows
             te = float(fc.get("tuft_every_m", 2.5))
+            if br_on:
+                te = float(br.get("tuft_every_m", te))
+                tp = br.get("tuft_patches") or {}
+                tp_args = (float(tp.get("share", 0.45)), float(tp.get("soft", 0.6)), tuple(tp.get("waves_m", [2.0, 12.0])))
+                g_ = np.mgrid[0:400:0.5, 0:400:0.5].reshape(2, -1).T
+                tp_mean = max(float(moorart.patch_keep(g_, *tp_args, seed=3).mean()), 0.05)
             ks = np.flatnonzero(ok_st)
             if not len(ks):
                 continue
             n = int(len(ks) * step / te)
+            if br_on:
+                n = int(round(n / tp_mean))                              # candidates; about tp_mean of them kept
             kq = rng.choice(ks, n)
             uo = rng.uniform(0.15, 2.4, n)
             o = self.half[kq] + uo
@@ -2657,6 +2697,8 @@ class Scenery:
             y = self.pn[kq] + sg * self.ln[kq] * o + self.tn[kq] * rng.uniform(0, step, n)
             z = surface(x, y)
             good = (z > above) & ~self.on_tarmac(surface, x, y, 0.1) & ~self.on_side_road(x, y, 1.0)
+            if br_on:
+                good &= rng.random(n) < moorart.patch_keep(np.c_[x, y] - np.array(self._origin_en), *tp_args, seed=3)
             good &= self.verge_strip_w()[kq, col] < uo + 0.1             # not on a gravel verge strip (verge_strips)
             if htree is not None:
                 good &= htree.query(np.c_[x, y])[0] > 0.6

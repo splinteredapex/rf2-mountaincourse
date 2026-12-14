@@ -407,6 +407,36 @@ def ribbon(mesh, P, pts, z, heights, toward, strip, tint_foot, tint_top, lean_m=
     return uu
 
 
+# ----------------------------------------------------------------------------- patches (review-v0.28.0 finding 2)
+# The plants stood as evenly spaced dots (a uniform scatter: "polka dots", r_46960, r_50420, r_52060); the 2023 film
+# (1036.8, 1044.5, 1075.0 s) shows a continuous straw sward with the darker plants in patches of a few metres. A smooth
+# world-space field (sum of plane waves of 3-25 m, unit standard deviation) thresholded softly gives a keep probability:
+# candidates are drawn 1/share times as dense and kept by it, so the count stays as before and the plants gather in
+# patches with open sward between. ESTIMATED: the wavelengths, share and edge softness.
+_prng = np.random.default_rng(20261214)
+_PD = _prng.normal(size=(16, 2))
+_PD /= np.linalg.norm(_PD, axis=1, keepdims=True)
+_PP = _prng.uniform(0, 2 * np.pi, 16)
+_PU = _prng.uniform(0, 1, 16)
+
+
+def patch_field(xy, waves_m=(3.0, 25.0), seed=0):
+    """(N, 2) world metres -> (N,) smooth field of about unit standard deviation, features waves_m[0]-waves_m[1] across.
+    seed shifts the phases (independent patterns for different plant sets)."""
+    xy = np.asarray(xy, float).reshape(-1, 2)
+    lo, hi = float(waves_m[0]), float(waves_m[1])
+    w = np.exp(np.log(lo) + (np.log(hi) - np.log(lo)) * _PU)
+    ph = xy @ _PD.T / w * 2 * np.pi + _PP + seed * 1.618
+    return np.sin(ph).sum(1) / np.sqrt(8.0)
+
+
+def patch_keep(xy, share, soft=0.6, waves_m=(3.0, 25.0), seed=0):
+    """Keep probability 0..1 at each point: 1 inside the patches (about `share` of the ground), 0 between, a soft edge."""
+    from scipy.stats import norm
+    t = norm.ppf(1.0 - float(share))
+    return np.clip((patch_field(xy, waves_m, seed) - t) / float(soft) + 0.5, 0.0, 1.0)
+
+
 def foot_of(look, foot):
     """The darkened foot of a card, lighter for the low dark plants (heather, bilberry: their texture is dark already;
     v2a renders drew them as black shapes)."""
