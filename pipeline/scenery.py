@@ -2346,6 +2346,8 @@ class Scenery:
         s_map = self.s_map if getattr(self, "s_map", None) is not None else self.st
         count = {}
         for p_ in patches:
+            if not p_.get("enabled", True):          # an entry switched off is as the build before it
+                continue
             a_, b_ = float(p_["from_m"]), float(p_["to_m"])
             if getattr(self, "to_new", None) is not None:
                 a_, b_ = (float(self.to_new(np.array([v_]))[0]) for v_ in (a_, b_))
@@ -2908,6 +2910,11 @@ class Scenery:
             for k_, col_ in (("roof", "roof"), ("roof_shape", "roof_shape"), ("sign_look", "sign")):
                 if (r.get(col_) or "").strip():            # review-v16u 3: a roof or a name board the films show
                     ov[k_] = r[col_].strip()
+            # a ground floor in another colour (review-v0.27.0 finding 2: the Glencrutchery Road house, navy above a white
+            # ground floor); house_types draws the storey below the first floor in it. scenery.two_tone_walls: false =
+            # one colour, as 0.27.0
+            if (r.get("wall_ground") or "").strip() and self.c.get("two_tone_walls", True):
+                ov["wall_ground"] = r["wall_ground"].strip()
             if ov:
                 if not self.film_style.get(i):
                     # no film_buildings style on it: the film rows still style it in _building (kind, look), and the
@@ -2946,7 +2953,8 @@ class Scenery:
                 nrm = sg * np.array([self.le[i], self.ln[i]])
                 back = max(float(r["setback_m"] or 2.0), pw + 0.3 if pav is not None and pav[i, 0 if side == "L" else 1] else 0.5)
                 c0 = np.array([self.pe[i], self.pn[i]]) + nrm * (self.half[i] + back)
-                L, D = b - a, 8.0
+                # depth_m (review-v0.27.0 finding 2: the long low building behind the Grandstand car park); blank = 8 m
+                L, D = b - a, float((r.get("depth_m") or "").strip() or 8.0)
                 poly = Polygon([c0 - t_ * L / 2, c0 + t_ * L / 2, c0 + t_ * L / 2 + nrm * D, c0 - t_ * L / 2 + nrm * D])
                 d_now, _, _ = place(poly)
                 if d_now < back - 0.3:                  # the road bends towards it: step back by what it lacks
@@ -3479,7 +3487,7 @@ class Scenery:
         film = None if override and not override.get("_hand") else self._film_style(poly, st_["kind"])
         if film:
             # the film row's colour, storeys, roof and kind (SEEN) replace the rule's random pick
-            st_.update({k: v for k, v in film.items() if k in st_ or k in ("film_walls", "film_order")})
+            st_.update({k: v for k, v in film.items() if k in st_ or k in ("film_walls", "film_order", "wall_ground")})
             if film.get("kind") and film["kind"] != "shop":
                 st_["shopfront"] = False            # the film calls it a house or a terrace: no shopfront by the rule's dice
             st_["source"] = (st_["source"] + ";" if st_["source"] != "rule" else "") + film["film_source"]
@@ -3489,7 +3497,7 @@ class Scenery:
                 st_["ridge"] = "road"
             self.stats["buildings_styled_from_film"] = self.stats.get("buildings_styled_from_film", 0) + 1
         if override:
-            st_.update({k: v for k, v in override.items() if k in st_ or k in ("height_m", "tower", "front_look", "sign_look", "bays", "brand", "film_walls", "film_order", "fascia_image", "fascia_sign_look")})
+            st_.update({k: v for k, v in override.items() if k in st_ or k in ("height_m", "tower", "front_look", "sign_look", "bays", "brand", "film_walls", "film_order", "fascia_image", "fascia_sign_look", "wall_ground")})
             st_["source"] = override.get("_source", st_["source"] + ";hand" if override.get("_hand") else "landmark")
             if "storeys" in override or "storey_h" in override:
                 # a landmark's storey count sets its wall height (it only changed the label before, so the
@@ -4652,8 +4660,8 @@ class Scenery:
         if vs_.get("enabled", False):
             s_map = self.s_map if getattr(self, "s_map", None) is not None else self.st
             for v_ in vs_.get("strips") or []:
-                if not v_.get("enabled", True):
-                    continue
+                if not v_.get("enabled", True) or v_.get("rough"):
+                    continue                    # a rough-grass verge (review-v0.27.0 finding 10) keeps its plants
                 a_, b_ = float(v_["from"]), float(v_["to"])
                 if getattr(self, "to_new", None) is not None:
                     a_, b_ = (float(self.to_new(np.array([q_]))[0]) for q_ in (a_, b_))
@@ -5637,6 +5645,29 @@ class Scenery:
                         cell_behind.pop((side, c10), None)
                     n_fix += 1
         self.stats["survey_edge_fix_cells"] = n_fix
+        # data/edge_heights_film.csv (review-v0.27.0 finding 5): tall edges that enclose the road, their height read off a
+        # film frame (the rider for scale), where the survey's class drew them too low: "high" is open-ended (over 1.5 m)
+        # and manx_banks.classes draws it 1.8-1.9 m; Handley's 2023 note said "about 2 m" where the wall is about 3 m. Each
+        # row replaces the edge the survey rows gave its cells, as a survey_edge_fixes entry, at height_m (top: the wall-top
+        # flags, e.g. "h" a hedge behind the wall to hedge_total_m, "f" a close-board fence on the wall). tools/film_check.py
+        # checks the built height against the same rows. scenery.film_edge_heights: false = as 0.27.0.
+        n_fh = 0
+        fh_path = getattr(self, "work", self.root) / "data/edge_heights_film.csv"
+        if self.c.get("film_edge_heights", True) and fh_path.exists():
+            for f_ in csv.DictReader(fh_path.open(encoding="utf-8")):
+                if str(f_.get("enabled") or "true").strip().lower() == "false" or f_.get("value") not in SURVEY_EDGE:
+                    continue
+                top_ = (f_.get("top") or "").strip()
+                if (f_.get("hedge_total_m") or "").strip():
+                    top_ += "~%.1f~" % float(f_["hedge_total_m"])
+                top_ += "@%.1f@" % float(f_["height_m"])
+                for side in ("L", "R") if f_["side"] == "B" else (f_["side"],):
+                    for c10 in range(max(0, int(float(f_["from_m"]) // 10)), min(n10, int(np.ceil(float(f_["to_m"]) / 10)))):
+                        best[(side, c10)] = (6, f_["value"], "high", str(f_.get("setback") or "1"), top_, "", "")
+                        cell_note[(side, c10)] = f_.get("notes", "")
+                        cell_behind.pop((side, c10), None)
+                        n_fh += 1
+        self.stats["film_edge_height_cells"] = n_fh
         step = float(np.median(np.diff(self.st)))
         every = max(1, int(round(2.0 / step)))
         cell = (st0 // 10).astype(int)
@@ -6014,10 +6045,23 @@ class Scenery:
                                 ob = o[run_][p0:p0 + 101] + w / 2 + 0.4
                                 df = np.c_[self.pe[kk] + sg * self.le[kk] * ob, self.pn[kk] + sg * self.ln[kk] * ob]
                                 top_ = {"low": 1.6, "mid": 2.0, "high": 2.5}.get(hcl[sub[0]], 2.0)
+                                mt_ = re.search(r"~([\d.]+)~", tfc[sub[0]])
+                                if mt_:                 # the hedge's total height read off a frame (data/edge_heights_film.csv)
+                                    top_ = float(mt_.group(1))
                                 if len(df) >= 2:
                                     self._wall(lay, df, max(0.7, top_ - 0.85 * h), 0.8, "hedge", surface, P, base=0.85 * h)
                                     self.stats["survey_hedge_on_wall_m"] = self.stats.get("survey_hedge_on_wall_m", 0) + \
                                         int(len(df) * every * step)
+                            elif "f" in tfc[sub[0]] and self.c.get("film_edge_heights", True):
+                                # a close-board timber fence on the wall's top (data/edge_heights_film.csv top "f": May Hill
+                                # 38,556-38,584 R, 2023 onboard 789.5 s, a dark timber fence on the rubble wall). SEEN: the
+                                # fence; ESTIMATED: 0.8 m
+                                kk = k[run_][p0:p0 + 101]
+                                ob = o[run_][p0:p0 + 101]
+                                df = np.c_[self.pe[kk] + sg * self.le[kk] * ob, self.pn[kk] + sg * self.ln[kk] * ob]
+                                if len(df) >= 2:
+                                    self._wall(lay, df, 0.8, 0.06, "fence", surface, P, base=h * 0.97)
+                                    self.stats["film_fence_on_wall_m"] = self.stats.get("film_fence_on_wall_m", 0) + int(len(df) * every * step)
                             elif (tfc[sub[0]][:1] == "1" or "t" in tfc[sub[0]]) and self.c.get("fence_on_banks", True):
                                 # posts and wire on the bank's back shoulder (ESTIMATED place; seen in the film notes)
                                 kk = k[run_][p0:p0 + 101]

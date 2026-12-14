@@ -244,6 +244,12 @@ race_day:
   film: {enabled: true, sentry_box: true}
   survey_barriers:
     enabled: true
+    # banner_boards (review-v0.27.0 finding 10): a sheeted fence, air fence or sheet the film row calls a banner or
+    # lettered/printed (Ginger Hall 32,491-32,587 R and 32,507-32,580 L, 2023 onboard 656.6-659.8 s: "blue banner, white
+    # lettering ... along kerb"; Greeba) is drawn as a board h_m high and depth_m deep, continuous along its run, not a
+    # 1.6-1.8 m plain sheeted slab or a 0.7 m deep pillow. SEEN: the boards and their print; ESTIMATED: 1.2 m (the
+    # rider's helmet for scale at 658.7 s). enabled: false = as 0.27.0.
+    banner_boards: {enabled: true, h_m: 1.2, depth_m: 0.2, match: "banner|lettering|print", not_match: "mesh|heras|bare"}
     # 0.19.0 (review-v0.18.0 finding 8, Creg-ny-Baa 55,342 L): bare mesh fence panels drawn see-through (cut-out frame and
     # welded mesh, textures.heras_fence; SEEN 2023 film: the field shows through them), not the opaque fence_mesh sheet.
     # Same triangles; one 512 x 256 map. false = as 0.18.0.

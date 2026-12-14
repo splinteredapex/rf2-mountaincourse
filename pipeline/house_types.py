@@ -92,6 +92,20 @@ class H:
         return g
 
     def wall(self, look, pts, normal, tint=None):
+        sp = getattr(self, "split", None)
+        if sp and look == sp[0] and len(pts) == 4 and abs(normal[2]) < 1e-6:
+            # a ground floor in another colour (st_ wall_ground; review-v0.27.0 finding 2): an upright wall face that
+            # spans the first floor is cut there, the part below in the ground floor's look
+            zs = sorted({round(p[2], 4) for p in pts})
+            if len(zs) == 2 and zs[0] < sp[1] < zs[1]:
+                lo = [(p[0], p[1], min(p[2], sp[1])) for p in pts]
+                hi = [(p[0], p[1], max(p[2], sp[1])) for p in pts]
+                for lk, q in ((sp[2], lo), (look, hi)):
+                    self.lay.textured("Buildings", lk, self.c[0], self.c[1], [self.pt(*p) for p in q], self.n3(*normal),
+                                      house=tint or self.tint)
+                return
+            if len(zs) == 2 and zs[1] <= sp[1]:
+                look = sp[2]
         self.lay.textured("Buildings", look, self.c[0], self.c[1], [self.pt(*p) for p in pts], self.n3(*normal),
                           house=tint or self.tint)
 
@@ -684,7 +698,16 @@ def zone_1930s(c, where):
     if not z or not z.get("enabled", True) or not where or where[0] is None:
         return None
     s = float(where[0])
-    return z if any(float(a) <= s <= float(b) for a, b in z.get("ranges") or []) else None
+    for r in z.get("ranges") or []:
+        if isinstance(r, dict):
+            # a range with its own palette (review-v0.27.0 finding 6: St Ninian's and Ago's Leap, the Douglas suburbs past
+            # Bray Hill): from, to, side (L, R or B), and any of the zone's keys (walls, roofs, max_storeys, ...);
+            # semis_as: detached draws a semi footprint as one detached house (the films' 1960s-70s detached houses)
+            if float(r["from"]) <= s <= float(r["to"]) and r.get("side", "B") in ("B", where[1]) and r.get("enabled", True):
+                return {**z, **{k: v for k, v in r.items() if k not in ("from", "to", "side", "why", "enabled")}}
+        elif float(r[0]) <= s <= float(r[1]):
+            return z
+    return None
 
 
 def _pick(rng, weights):
@@ -717,6 +740,9 @@ def apply_1930s(z, st_, row, typ, where, poly, stats, edge_m=0.0):
             ex["fixed"] = True
             stats["semi_1930s_typed"] = stats.get("semi_1930s_typed", 0) + 1
             break
+    if typ in ("semi", "semi_half", "villa") and z.get("semis_as") == "detached" and not ex.get("fixed"):
+        typ = "detached"
+        stats["semi_1930s_as_detached"] = stats.get("semi_1930s_as_detached", 0) + 1
     if typ not in ("semi", "semi_half", "bungalow", "detached"):
         return typ, None
     src = st_.get("source", "")
@@ -853,6 +879,11 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
         return ds[int(hr.choice(len(ds), p=dw / dw.sum()))]
 
     looks["door"] = door_style()
+    if st_.get("wall_ground") and st_["wall_ground"] in CELLS and st_["wall_ground"] != st_["wall"]:
+        # two colours: the ground floor's walls (to the first floor, at the ground at the front + one storey) in
+        # wall_ground, the upper storey and gables in wall (H.wall)
+        h.split = (st_["wall"], max(min(top_ground, ground(fl / 2) + 0.6), ground(fl / 2) + 0.1) + sh, st_["wall_ground"])
+        stats["two_tone"] = stats.get("two_tone", 0) + 1
     shape = st_.get("roof_shape", "gabled")
     hipped = shape in ("hipped", "pyramid") or "hipped" in notes
     ew = dict(end_windows=True)
