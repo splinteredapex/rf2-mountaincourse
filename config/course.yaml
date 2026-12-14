@@ -419,6 +419,14 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # now dressing.marker_posts). [] = as 0.20.0. gate_dedupe_m: one gate or drive where both films log the same opening
   # within this distance (0 = both drawn, as 0.20.0).
   log_skip_features: [lamp_post, posts_yellow]
+  # log_skip_rows (review-v0.21.0 item 7): single rows of the roadside log the 2023 onboard contradicts (scenery
+  # _log_row_skipped: same feature and side, log stations inside from_m-to_m). Ginger Hall: the road-car film's white
+  # railings at the kerb, 32,470-32,520 L, stood in front of the hedge and the Carole Nash boards on their low wall; the
+  # 2023 film 656.4-658.6 s shows hedge, then the boards on the wall, and the white railings only from 658.7 s (the
+  # survey's 32,557-32,580 L, drawn from the survey). [] = as 0.21.0.
+  log_skip_rows:
+    - {feature: railings, side: L, from_m: 32460, to_m: 32530, enabled: true,
+       why: "Ginger Hall left: no railings at the kerb before the bend (2023 film 656.4-658.6 s: hedge, then Carole Nash boards on a low wall); SEEN"}
   gate_dedupe_m: 25
   # Shading (12 Dec, Chris: "the polygonal nature of the rendering"): curved surfaces carry smooth normals in the OBJs
   # (pipeline/normals.py: banks, cut slopes, hedges, trunks, dome crowns; leaf and shrub cards lit as a volume; the

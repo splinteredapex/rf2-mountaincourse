@@ -1686,7 +1686,8 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 10853,10980,R,edge,hedge_bank,high,1,dense hedge and trees on bank,high,video_2023,223.9,226.2
 10858,10858,R,furniture,telegraph_pole,,,leaning wooden pole,high,video_2023,224.0,224.0
 10869,10880,L,edge,open_grass,,,tarmac car park apron; rope barrier,low,video_2023,224.2,224.4
-10869,10924,L,opening,car_park,,,spectator parking with rope barrier and many motorbikes,high,video_2023,224.2,225.2
+10869,10880,L,opening,car_park,,,"spectator parking with rope barrier and many motorbikes; its mouth before the pub's wall (14 Dec, review-v0.21.0 item 7: was one opening 10,869-10,924 that cut the wall 10,880-10,913 out; SEEN 2023 onboard 224.3-224.4 s, rope on trestles, then the wall from 224.4 s)",high,video_2023,224.2,224.4
+10913,10924,L,opening,car_park,,,"car park open to the road after the pub's wall, parked vans and cars (14 Dec, split from 10,869-10,924; SEEN 2023 onboard 225.0-225.2 s)",high,video_2023,225.0,225.2
 10880,10907,L,building,pub,,3,long cream two-storey building with crowd on terrace,med,video_2023,224.4,224.9
 10880,10913,L,edge,stone_wall,mid,2,stone wall with spectators; white building behind,high,video_2023,224.4,225.0
 10900,10926,L,building,other,,3-5,white-grey building with crowd outside; use unknown,low,video_harrison,188.5,189.1
