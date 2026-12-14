@@ -86,7 +86,13 @@ edges:
   # Edge heights count edge_scale x the logged height + edge_add_m (drawn walls wander up to 19 % higher, turf caps).
   # enabled: false (or CROWD_SIGHT=0 in the environment) = as 0.24.0.
   sight: {enabled: true, eye_m: 1.1, eye_across: 1.0, look_along_m: 20.0, head_m: 1.35, min_clear_m: 0.45, seen_head_m: 1.6, edge_scale: 1.2, edge_add_m: 0.2, ground_step_m: 1.0,
-          behind_edge_m: 0.45, step_forward: true, support: true}
+          behind_edge_m: 0.45, step_forward: true, support: true,
+          # film_fallback (review-v0.26.0 finding 1: the test hid 24 film stretches, 184 heads, none seen; Brandish inside
+          # 57,830 R 33 -> 0 where the 2025 film, 981 s, shows 30+ on the bank top under the trees): a film-seen person
+          # the steps above leave hidden stands on a support raised past its kind's support.max_m up to max_m here, or
+          # nearer the edge, wherever a rider sees their head (head_m seen_head_m, no margin). Rule-placed people are
+          # unchanged. ESTIMATED: the heights. enabled: false (or CROWD_SIGHT_FALLBACK=0) = as 0.26.0.
+          film_fallback: {enabled: true, max_m: {bank: 3.0, staging: 2.2}}}
   background_max_lift_m: 0.35 # background groups are not lifted: none behind an edge they could not see over
   open_back_m: [5.0, 9.0]     # no edge at all (open moor, unfenced field): groups and marshals sit this far back
   spot_fence: true            # a published spot with nothing drawn in front of it gets its race-day line:
@@ -166,7 +172,18 @@ film:
     #     places nobody in the pit strip, so Glencrutchery Road built 0 of 36); people stand behind the strip as drawn
     #     at their station (it narrows from +50 m where the exit lane tapers into the road) plus pit_rows.apron_m.
     #   false (or CROWD_SF=0 in the environment) = as before this change.
-    start_finish: {enabled: true}
+    #   step (14 Dec, after the 0.26.0 lap): the drawn ground behind the strip falls 0.2-0.7 m below the road (elevation
+    #     model), so in 0.26.0 the Glencrutchery Road people stood with their heads under the pit wall's top seen from the
+    #     saddle (crowd_people.csv head_clear_m -0.18 to -0.45, card tops 1.1-1.5 m over the road; the render shows only
+    #     the pit-wall boards) and the Grandstand wall's showed heads only. The films show them on the paved apron at
+    #     about pit-lane level: the white wall at their waist (2023 1265.6 s), heads and shoulders over the pit wall
+    #     (2025 1047.4-1048.0 s), heads 0.6 m over the 1.1 m stone wall (2023 13.9 s). They stand on a level concrete
+    #     step behind the wall at the strip's edge: top at the strip's outer edge plus top_m, raised by up to raise_max_m
+    #     (0.1 m at a time) until a rider sees their heads (edges.sight); front front_beyond_strip_m past the strip,
+    #     depth_m deep (less where the Grandstand stands). SEEN: the people and their level against the walls.
+    #     ESTIMATED: the step, its top and depth. enabled: false (or CROWD_SF_STEP=0) = on the drawn ground, as 0.26.0.
+    start_finish: {enabled: true,
+                   step: {enabled: true, top_m: 0.0, raise_max_m: 0.3, front_beyond_strip_m: 0.6, depth_m: 4.0, look: bld_concrete}}
 
 # Closed to spectators (Chris, 12 Dec, after the Mountain renders: "There's no crowd on the mountain, maybe only on the
 # outside of Windy Corner. The only other people would be marshals at the marshal's posts"). Inside a zone: no

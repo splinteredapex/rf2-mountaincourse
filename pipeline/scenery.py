@@ -807,6 +807,28 @@ class Scenery:
                 self.__dict__.setdefault("edge_log", []).append((seg, float(aw.get("height_m", 0.85)), 0.25, "wall_house", "Walls", 0.0))
                 n_ += 1
             self.stats["apron_wall_lengths"] = n_
+            rl = aw.get("railing") or {}
+            if rl.get("enabled", False):
+                # grey railings along the white wall, its gaps closed (films: 2023 1265.6 s, 2025 1047.4-1048.0 s)
+                off = float(aw.get("beyond_strip_m", 0.4)) + float(aw.get("width_m", 0.25)) / 2 + float(rl.get("behind_m", 0.15))
+                n_ = self._railing(lay, surface, P, aw["from_m"], aw["to_m"], lambda i: self.pit_width + off, side, rl)
+                self.stats["apron_railing_posts"] = n_
+        xw = gs.get("exit_wall") or {}
+        ps_ = getattr(self, "pit_shift", None)
+        if xw.get("enabled", False):
+            # the rough stone wall past the pit exit, at the far side of the strip as drawn (narrower from +50 m)
+            pts = []
+            for s_ in np.arange(xw["from_m"], xw["to_m"] + 0.01, 2.0):
+                if not self._in_sec(s_):
+                    continue
+                _, i = self._at(s_, 0.0)
+                w_ = float(ps_[i]) if ps_ is not None and len(ps_) == len(self.st) else float(self.pit_width)
+                if w_ > 0.5:
+                    pts.append(self._at(s_, side * (self.half[i] + w_ + float(xw.get("beyond_strip_m", 0.4))))[0])
+            if len(pts) > 1:
+                self._wall(lay, np.array(pts), float(xw.get("height_m", 1.1)), float(xw.get("width_m", 0.5)),
+                           xw.get("material", "stone_wall"), surface, P, kind="Walls")
+                self.stats["exit_wall_m"] = int(round(float(np.sum(np.linalg.norm(np.diff(np.array(pts), axis=0), axis=1)))))
         sb = gs.get("scoreboard")
         if sb and sb.get("enabled", True):              # opposite the Grandstand
             _, i = self._at(sb["from_m"], 0.0)
@@ -853,6 +875,38 @@ class Scenery:
                     self._wall(lay, d, th, tw, "awning", surface, P, kind="RaceDay")
                     n_tents += 1
         self.stats["paddock_awnings"] = n_tents
+
+    def _railing(self, lay, surface, P, a, b, off_of, side, rl):
+        """A plain steel railing (posts every post_every_m, a top and a mid rail) from lap station a to b, off_of(i)
+        metres beyond the road edge on `side`. Not an edge: the crowd and the boards see through it. Returns the posts."""
+        h = float(rl.get("height_m", 1.1))
+        every = float(rl.get("post_every_m", 2.3))
+        look = rl.get("look", "metal_grey")
+        kind = rl.get("kind", "Furniture")
+        n_ = 0
+        pts = []
+        for s_ in np.arange(a, b + 0.01, every):
+            if not self._in_sec(s_):
+                continue
+            _, i = self._at(s_, 0.0)
+            q, _ = self._at(s_, side * (self.half[i] + off_of(i)))
+            # on the level of the wall's foot in front where the ground behind falls away (the step the crowd stands on)
+            q0, _ = self._at(s_, side * (self.half[i] + off_of(i) - float(rl.get("behind_m", 0.15)) - 0.15))
+            pts.append((q, max(float(surface(*q)[0]), float(surface(*q0)[0]))))
+        for k, (q, z) in enumerate(pts):
+            lm_._abox(lay, kind, look, q[0], q[1], z - 0.1, P, 0.05, 0.05, h + 0.1, 0.0, top=True)
+            n_ += 1
+            if k + 1 < len(pts):
+                q2, z2 = pts[k + 1]
+                ln = float(np.linalg.norm(q2 - q))
+                if ln < 0.3 or ln > 3 * every:
+                    continue
+                c = (q + q2) / 2
+                hd = math.atan2(q2[1] - q[1], q2[0] - q[0])
+                zm = (z + z2) / 2
+                for zr in (h - 0.05, h * 0.5):
+                    lm_._abox(lay, kind, look, c[0], c[1], zm + zr - 0.025, P, ln, 0.045, 0.05, hd, top=True)
+        return n_
 
     def in_pit_strip(self, surface, d):
         """True for points on the pit strip (plus half a metre), where nothing mapped may stand."""
