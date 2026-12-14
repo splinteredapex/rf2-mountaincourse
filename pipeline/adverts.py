@@ -49,9 +49,10 @@ def is_hot(station_m):
     return min(abs(station_m - h) for h in hotspots()) < HOT_RADIUS_M
 
 
-def ad_slot(station_m, carrier, salt=0):
-    """Material for one board at `station_m`: ad_NN (af_ad_NN on air fences), or None for no advert."""
-    ads = slots()
+def ad_slot(station_m, carrier, salt=0, house_only=False):
+    """Material for one board at `station_m`: ad_NN (af_ad_NN on air fences), or None for no advert. house_only: only
+    the house brands (Chris, 14 Dec 2026, docs/landmarks-top20-decisions.md: the films' sponsors are not reproduced)."""
+    ads = [a for a in slots() if a["house"] == "1"] if house_only else slots()
     if not ads:
         return None
     r = np.random.default_rng(int(station_m * 7.3) + len(carrier) * 1009 + salt)

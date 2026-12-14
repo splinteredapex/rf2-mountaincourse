@@ -1594,12 +1594,15 @@ class Dressing:
         # an extra row with `layer` (safety | crowd) stands in that layer only, beside a film row of the other layer at
         # the same cells (Quarterbridge cafe: white crowd blocks on the forecourt behind the Motul air fence at the kerb)
         lay_over = {}
+        house_ = set()          # extra rows with `brands: house`: boards printed with the house brands only
         for e in c.get("extra") or []:
             if not e.get("enabled", True):
                 continue
             a_, b_ = sorted((float(e["from_m"]), float(e["to_m"])))
             if e.get("layer"):
                 lay_over[(a_, b_, e["side"])] = e["layer"]
+            if str(e.get("brands", "")) == "house":
+                house_.add((a_, b_, e["side"]))
             rows.append((9.5 if e.get("layer") and self.film_on else 9, a_, b_, e["side"], e["kind"], e.get("mat"),
                          e.get("height", "mid"), str(e.get("setback", "1")), e.get("why", ""), "seen (config extra): " + e.get("why", "")))
         # the typed race-day survey (data/raceday_survey.csv): the kind is the surveyor's, not read from notes. Its
@@ -1770,7 +1773,8 @@ class Dressing:
                         elif kind == "boards":
                             n_ = max(2, int(round(12.0 / (self.step * every))) + 1)
                             for p0 in range(0, len(d2) - 1, n_ - 1):
-                                m_ = adverts.ad_slot(float(st0[k[sub[min(p0, len(sub) - 1)]]]), "banner") or "banner"
+                                m_ = adverts.ad_slot(float(st0[k[sub[min(p0, len(sub) - 1)]]]), "banner",
+                                                     house_only=(a, b, side_) in house_) or "banner"
                                 sc._wall(self.lay, d2[p0:p0 + n_], h, depth_r, m_, self.surface, self.P, kind="RaceDay")
                         elif kind == "bales" and wb_set.get("enabled", False) and re.search(wb_set.get("match", "white-wrapped blocks"), notes, re.I):
                             stats["wrapped_block_items"] = stats.get("wrapped_block_items", 0) + self._wrapped_blocks(d2, wb_set)

@@ -1494,6 +1494,8 @@ class Life:
         Gooseneck the ground falls up to 3 m behind a 1 m wall, and the old test (an edge over see_over_m) passed it."""
         s = (self.c.get("edges") or {}).get("sight") or {}
         sc = self.sc
+        if head is None and getattr(self, "_seat", False):
+            head = 0.95 if strict else 1.2                  # film.busy.seated: a seated head and shoulders
         if head is None:
             head = float(s.get("head_m", 1.35)) if strict else float(s.get("seen_head_m", 1.6))
         ue = -float(sc.half[j]) * float(s.get("eye_across", 1.0))
@@ -2003,9 +2005,15 @@ class Life:
         vs_on = bool(seen) and bool(vs_.get("enabled", False)) and self.behind
         vs_places = set(vs_.get("places", ["verge"]))
         vs_backs = {str(b_) for b_ in vs_.get("setbacks", ["0", "1", "2"])}
+        seat_rows_ = self.seated_rows() if seen else []
+        mix0_ = mix
         for j in idx:
             if sc.pit_rows[j] and (not seen or self.pit_min_u(j, col) is None):
                 continue
+            # film.busy.seated: the film shows them seated on chairs behind the barrier (Braddan, 2023 82.9 s)
+            self._seat = bool(seat_rows_) and any(a_ <= float(sc.st[j]) <= b_ and s_ in ("LR"[col], "B")
+                                                  for a_, b_, s_ in seat_rows_)
+            mix = SEATED if self._seat else mix0_
             # junction mouths: people stand either side of the side road (free() refuses the side road)
             lam = per10 * d.step / 10.0
             seg_ = None
@@ -2058,7 +2066,20 @@ class Life:
                     self._cap_take(seg_)
         self._seen = None
         self._place_j = None
+        self._seat = False
         return self.people - n0
+
+    def seated_rows(self):
+        """crowds.yaml film.busy.seated (review-v0.26.0 finding 1, plan item 5): stretches where the films show the
+        film-seen people seated on chairs behind a barrier or low wall: [(from, to, side)], [] when off. There they are
+        drawn from the seated cells, and the sight test (edges.sight) asks whether a rider sees a seated head (1.2 m over
+        the feet; shoulders 0.95 m), so a support raises them only as far as a seated head needs. SEEN: seated, where.
+        ESTIMATED: the head heights."""
+        cf = self.busy_cfg().get("seated") or {}
+        if not cf.get("enabled", False) or os.environ.get("CROWD_SEATED", "1") == "0":
+            return []
+        return [(float(r["from_m"]), float(r["to_m"]), str(r.get("side", "B"))) for r in cf.get("rows") or []
+                if r.get("enabled", True)]
 
     def _cap_take(self, seg_):
         """film.cap: one film-seen person placed on stretch seg_. With film.cap.count_visible (review-v0.24.0 item 3) only
@@ -3102,6 +3123,57 @@ class Life:
         uns = sum(v for k_, v in by.items() if k_ not in ("stand", "bank", "support_bank", "support_staging", "support_step"))
         return {"people": len(self.feet), "over_m": tol, "by_support": by, "unsupported": uns}
 
+    def film_top_up(self):
+        """crowds.yaml film.cap.top_up (review-v0.25.0 delta 5, review-v0.26.0 finding 1: Governor's slope, Hillberry,
+        28,600 L and the start's stretches stayed under 0.7 of the film's heads although there was room). After the spots,
+        film_people and the film's stands: on every surveyed stretch of min_heads or more where a rider sees fewer than
+        min_ratio times the film's heads, more film-seen people are tried along the same stretch (crowd_line, at the
+        stretch's own class, place and set-back, behind the drawn edge as everyone else) until target_ratio times its heads
+        are seen, `passes` times at most; never past the stretch's film.cap budget. Its own random generator, so the rest
+        of the build draws as before. SEEN: the heads, places and stretches. ESTIMATED: the ratios.
+        enabled: false (or CROWD_TOP_UP=0) = as staging-0.28."""
+        cf = (((self.c.get("film") or {}).get("cap") or {}).get("top_up")) or {}
+        fc = getattr(self, "fcap", None)
+        if fc is None or not cf.get("enabled", False) or os.environ.get("CROWD_TOP_UP", "1") == "0":
+            return
+        import raceday
+        sc = self.sc
+        lo, tgt = float(cf.get("min_ratio", 0.8)), float(cf.get("target_ratio", 1.0))
+        passes, min_h = int(cf.get("passes", 4)), float(cf.get("min_heads", 3.0))
+        scale = float((self.c.get("film") or {}).get("density_scale", 1.0))
+        pp = self.film.people()
+        cell = (sc.st // raceday.CELL).astype(int)
+        rng0, self.rng = self.rng, np.random.default_rng(int(self.c.get("seed", 2026)) + 41)
+
+        def seen_(k_):
+            return fc["visible"].get(k_, 0) if fc.get("count_visible") else fc["placed"].get(k_, 0)
+        n_str, n_add = 0, 0
+        for (sid, col), h in sorted(fc["heads"].items()):
+            key = (sid, col)
+            if h < min_h or seen_(key) >= lo * h:
+                continue
+            js = np.flatnonzero(fc["seg"][:, col] == sid)
+            ents = [pp.get(("LR"[col], int(c_))) for c_ in np.unique(cell[js])]
+            ents = [e for e in ents if e and e.get("den")]
+            if not len(js) or not ents:
+                continue
+            e = max(ents, key=lambda e_: e_["den"])
+            left0, v0 = fc["left"].get(key, 0), seen_(key)
+            fc["left"][key] = min(left0, int(math.ceil(tgt * h - 1e-6)) - v0)
+            kind = raceday.PLACE_KIND.get(e["place"], "bank")
+            mr_ = float(((self.c.get("film") or {}).get("cap") or {}).get("max_ratio", 1.5))
+            for _ in range(passes):
+                if fc["left"][key] <= 0 or fc["placed"].get(key, 0) >= mr_ * h:
+                    break                   # enough seen, or as many placed (seen or not) as the stretch's budget
+                self.crowd_line(js, col, raceday.PER10[e["den"]] * scale, e["den"], kind, self.mix(kind),
+                                bare_m=raceday.BACK_M.get(e["back"], 2.0), seen=True, place=e["place"])
+            fc["left"][key] = left0 - (seen_(key) - v0)
+            n_str += 1
+            n_add += seen_(key) - v0
+        self.rng = rng0
+        self.dbg["film_top_up_stretches"], self.dbg["film_top_up_seen"] = n_str, n_add
+        print(f"film top-up (crowds.yaml film.cap.top_up): {n_str} stretches under {lo} x their heads, {n_add} more seen")
+
     def film_cap_write(self, out: Path):
         """crowd_film_cap.csv (every build with film.cap): per surveyed stretch and side where the films saw people, the
         heads the film shows (SEEN, from the notes or the class), the film-seen people placed there (published spots and
@@ -3153,6 +3225,7 @@ class Life:
             self.marshals()
             if self.film_on:
                 self.film_extras()
+                self.film_top_up()
                 print("people and race-day life from the films: " + ", ".join(f"{k_} {v}" for k_, v in sorted(self.fstat.items())))
         if self.sup_of:
             self.dbg["support_m"] = self.draw_supports()

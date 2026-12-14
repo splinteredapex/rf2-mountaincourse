@@ -136,8 +136,12 @@ film:
   # SEEN: the classes and counts; ESTIMATED: rate, ratio and the class caps. enabled: false = as 0.22.0.
   # count_visible (review-v0.24.0 item 3): with edges.sight on, only people a rider sees use up a stretch's budget;
   # crowd_film_cap.csv adds visible_heads and visible_ratio. false = every placed person counts, as 0.24.0.
+  # top_up (review-v0.25.0 delta 5, review-v0.26.0 finding 1): a surveyed stretch of min_heads+ where a rider sees fewer
+  # than min_ratio times the film's heads gets more film-seen people tried along it (its own class, place, set-back)
+  # until target_ratio times its heads are seen, `passes` rounds at most, within the stretch's budget. ESTIMATED: the
+  # ratios. enabled: false (or CROWD_TOP_UP=0) = as staging-0.28.
   cap: {enabled: true, class_cap: {few: 1.5, group: 5.0, crowd: 12.0}, heads_from_notes: true, rate: 1.0, max_ratio: 1.5, count_visible: true,
-        skip_mountain: true}
+        skip_mountain: true, top_up: {enabled: true, min_heads: 3.0, min_ratio: 0.8, target_ratio: 1.0, passes: 4}}
   # Film-busy stretches the build left thin (review-v0.24.0 finding 2 and plan item 4, 14 Dec): Braddan churchyard tiers
   # (2,730-2,789 L, film 118 heads, built 20), Sulby Glen Hotel pavement (30,880-30,939 L, 45, 2), Parliament Square
   # (38,210-38,279 R, 39, 7), Glencrutchery Road (60,640-60,679 L, 36, 0), the Grandstand wall (30-69 L, 40, 0). Each part
@@ -163,6 +167,12 @@ film:
     stands: {enabled: true, tier_fill: 1.4, over_mouths: true}
     pit_rows: {enabled: true, apron_m: 1.5, stands_past_wall: true}
     stand_dedupe_m: 20.0
+    # seated (review-v0.26.0 finding 1 and plan item 5): stretches where the films show the people seated on chairs behind
+    # the barrier: drawn from the seated cells, and seen from the saddle by a seated head (1.2 m). Braddan past the church
+    # 2,787-2,845 L: SEEN 2023 onboard 82.2-83.5 s, about 40 on white plastic chairs in two rows behind the padded barrier
+    # and the low wall (config/dressing.yaml extra, config/course.yaml survey_edge_fixes). enabled: false (or
+    # CROWD_SEATED=0) = as staging-0.28 (standing, on supports behind the wall).
+    seated: {enabled: true, rows: [{from_m: 2787, to_m: 2845, side: L}]}
     # The start/finish crowd follows the films (Chris, 14 Dec 2026). SEEN: Glencrutchery Road 60,640-60,679 L (film 2025
     # 1047.6-1048.0 s: a line of people behind the low white wall and grey railings across the pit lane from the road,
     # the pit wall in front; film 2023 1264.8 s: the same white wall and marquees behind the pit-lane entry) and the
@@ -182,8 +192,12 @@ film:
     #     (0.1 m at a time) until a rider sees their heads (edges.sight); front front_beyond_strip_m past the strip,
     #     depth_m deep (less where the Grandstand stands). SEEN: the people and their level against the walls.
     #     ESTIMATED: the step, its top and depth. enabled: false (or CROWD_SF_STEP=0) = on the drawn ground, as 0.26.0.
+    #     raise_max_m 0.5 (was 0.3; staging-0.28 section build): behind the start-line wall drawn to +90 m as one wall
+    #     (992ca70) 28 of the Grandstand wall's 47 (30-69 L) stood on the step raised its full 0.3 m with their heads
+    #     0.00-0.03 m short of clearing it from the saddle (head_clear_m), where the film (2023 14.6 s) shows heads and
+    #     shoulders over the wall. ESTIMATED.
     start_finish: {enabled: true,
-                   step: {enabled: true, top_m: 0.0, raise_max_m: 0.3, front_beyond_strip_m: 0.6, depth_m: 4.0, look: bld_concrete}}
+                   step: {enabled: true, top_m: 0.0, raise_max_m: 0.5, front_beyond_strip_m: 0.6, depth_m: 4.0, look: bld_concrete}}
 
 # Closed to spectators (Chris, 12 Dec, after the Mountain renders: "There's no crowd on the mountain, maybe only on the
 # outside of Windy Corner. The only other people would be marshals at the marshal's posts"). Inside a zone: no
