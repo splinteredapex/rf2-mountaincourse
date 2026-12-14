@@ -1933,7 +1933,7 @@ def build(section_name: str, config=None, profile_only=False):
         # two-level instances (item 2b, performance.lod in config/track.yaml): which kinds get a LOD1
         from scenery import Layer as _Layer
         lodc = (track.get("performance") or {}).get("lod") or {}
-        _Layer.lod_kinds = set((lodc.get("kinds") or {})) if lodc.get("enabled") and lodc.get("object_lodding", True) else set()
+        _Layer.lod_kinds = set(__import__("life3d").lod_kinds(lodc.get("kinds"))) if lodc.get("enabled") and lodc.get("object_lodding", True) else set()
         lay = scn.build(surface, chunk_of, (e0, n0, z0), out)
         from scenery import clear_carriageway
         kc = {"margin_m": 0.3, "height_m": 4.2, **(cfg["scenery"].get("keep_road_clear") or {})}

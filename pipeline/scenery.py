@@ -1251,7 +1251,8 @@ class Scenery:
         self._origin_en = (e0, n0)
         lay = Layer(chunk_of)
         lay.merge = dict(self.c.get("chunk_merge") or {})
-        lay.grid = dict(self.c.get("chunk_grid") or {})
+        import life3d                   # crowds.yaml life3d: the Crowds objects in grid_m cells while the 3D people are on
+        lay.grid = life3d.grid(self.c.get("chunk_grid") or {})
         BARE_STRAW[0] = bool(self.c.get("bare_straw", False))
         import trees as _trees
         _trees.GRASS_MAX_M[0] = self.c.get("grass_card_max_m")

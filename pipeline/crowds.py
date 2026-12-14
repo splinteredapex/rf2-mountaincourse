@@ -1000,6 +1000,14 @@ def vehicle(mesh, P, x, y, z, fwd, name, tint):
         quad = [W(a0, h0, -1, tin(h0)), W(a1, h1, -1, tin(h1)), W(a1, h1, 1, tin(h1)), W(a0, h0, 1, tin(h0))]
         mesh.face([P(*q) for q in quad], nrm, [(wu0, wv0), (wu1, wv0), (wu1, wv1), (wu0, wv1)], col)
         n += 2
+    import life3d
+    if life3d.on("vans") and name in ("van", "saloon", "hatch", "estate", "suv"):
+        # life3d.vans: a front (bumper, grille, lamps, plate, wing mirrors) on the run round the nose
+        nose_h = max(h for a, h in pts if a <= 0.25)
+        scr = [a for a, h in pts if h >= belt + 0.05]
+        o3 = life3d.Out(mesh, P, [(wu0, wv0), (wu1, wv0), (wu1, wv1), (wu0, wv1)])
+        life3d.vehicle_front(o3, c, f, s, up, L, Wd, belt, nose_h, min(scr) if scr else L * 0.3, tint)
+        n += o3.tris
     endc = END_CELL[name]                             # the back end, drawn: lights, glass, blank plate
     bw, bh = END_SPEC[endc]
     span = max(bw, bh) * Wd / bw                      # the drawing scaled so its body is the vehicle's width
@@ -1268,7 +1276,67 @@ class Life:
             return "ground"
         return "bank" if str((self.c.get("edges") or {}).get("lift_mode", "lift")) in ("ground", "support") else "assumed_field"
 
-    def person(self, x, y, z, f, t, cells, scale=(0.88, 1.0), front_row=False, support="ground", wave=None, on=None):
+    def life3d_person(self, x, y, z, f, face, k, s, j, col, u, hint=None):
+        """A 3D person (config life3d, pipeline/life3d.py) within reach_m of the road edge: drawn into the Crowds LOD0
+        (near detail, never copied into LOD1) and True, so the caller puts the card into LOD1. Pose and colour
+        variation from the place, never from self.rng. False = draw the card as before."""
+        import life3d
+        marshal = self.tag == "marshal" or k in MARSHALS
+        if not life3d.on("marshals" if marshal else "people"):
+            return False
+        c3 = life3d.cfg()
+        if u > float(c3.get("reach_m", 35.0)):
+            return False
+        if not hasattr(self, "_ds3"):
+            self._ds3 = self.d.data_station()
+        if not life3d.in_zone(float(self._ds3[j])):
+            return False
+        rr = life3d.hrng(x, y, k)
+        cl = life3d.clothes(k, rr, marshal=marshal)
+        seat = ("ground" if hint == "ground_seat" else "chair") if k in SEATED else None
+        kid = k in KIDS
+        pose, lean, fc = "stand", None, face
+        if seat is None and not kid:
+            pose = life3d.pick(rr, life3d.MARSHAL_POSES if marshal else life3d.STAND_POSES)
+            # leaning on the wall, fence or rail just in front (forearms on its top), facing the road
+            pc = c3.get("people") or {}
+            if not marshal and rr.random() < float(pc.get("lean", 0.5)):
+                best = None
+                for g in self.d.edges_at(j, col):
+                    if g[4] or g[1] > u + 1e-6:
+                        continue
+                    if best is None or g[1] > best[1]:
+                        best = g
+                if best is not None and 0.2 <= u - best[1] <= 0.85:
+                    zg = self.pos(j, col, (best[0] + best[1]) / 2)[2]
+                    h_ = float(best[2]) + zg - (float(z) - 0.03)
+                    if float(pc.get("lean_min_m", 0.8)) <= h_ <= float(pc.get("lean_max_m", 1.25)):
+                        lean = (u - best[1], h_)
+                        a_ = math.radians(rr.uniform(-10, 10))
+                        fc = f * math.cos(a_) + np.array([-f[1], f[0]]) * math.sin(a_)
+                        self.dbg["life3d_leaning"] = self.dbg.get("life3d_leaning", 0) + 1
+        o = life3d.Out(self.d.lay.mesh("Crowds", MAT, x, y), self.d.P, self._white4())
+        F = life3d.Frame((x, y, z - 0.03), fc)
+        o.m.mark_near = True
+        try:
+            if seat == "chair":
+                white = k in WHITE_CHAIR_CELLS and white_chairs_on()
+                life3d.chair(o, F, (0.88, 0.88, 0.86) if white else life3d.CHAIRS[int(rr.integers(len(life3d.CHAIRS)))], white=white)
+            h_s = 1.04 * s * float(rr.uniform(0.96, 1.04)) * (0.68 if kid else 1.0)
+            life3d.human(o, F, cl, pose, h_s, rr, seat=seat, lean=lean, kid=kid)
+        finally:
+            o.m.mark_near = False
+        key = "life3d_marshals" if marshal else "life3d_people"
+        self.dbg[key] = self.dbg.get(key, 0) + 1
+        self.dbg["life3d_tris"] = self.dbg.get("life3d_tris", 0) + o.tris
+        return True
+
+    def _white4(self):
+        wu0, wv0, wu1, wv1 = rect_uv("white", pad=3)
+        return [(wu0, wv0), (wu1, wv0), (wu1, wv1), (wu0, wv1)]
+
+    def person(self, x, y, z, f, t, cells, scale=(0.88, 1.0), front_row=False, support="ground", wave=None, on=None,
+               hint=None):
         """One person card facing the road, turned towards oncoming cars so it never shows edge-on. Front-row
         and pavement people (Chris 11 Dec: front rows first) get a second card at right angles with their side
         view, so they keep a body as the car passes them."""
@@ -1302,6 +1370,9 @@ class Life:
             self.dbg["film_empty_thinned"] = self.dbg.get("film_empty_thinned", 0) + 1
             return
         m = self.mesh("Crowds", x, y)
+        if wave is None and self.life3d_person(x, y, z, f, face, k, s, j_, c_, u_, hint):
+            # 3D near the road (life3d): the body went into LOD0; the card below is LOD1 (beyond the switch)
+            m = self.d.lay.mesh("Crowds", MAT, x, y, lod=1)
         vol = (self.c.get("people") or {}).get("volume") or {}
         if wave is not None:
             # a flag-waving marshal (marshals.wave): the flip-book material, a 2 x 3 m card; cell = phase, mirrored at
@@ -2214,7 +2285,7 @@ class Life:
                         x, y, z, t, f = self.pos(j, col, b_, self.rng.uniform(-d.step / 2, d.step / 2))
                         if self.free(x, y, 0.4):
                             tag0, self.tag = self.tag, "verge_seated"
-                            self.person(x, y, z, f, t, seated_cells(), scale=(0.9, 1.0))
+                            self.person(x, y, z, f, t, seated_cells(), scale=(0.9, 1.0), hint="ground_seat")
                             self.tag = tag0
                             if self.people > p0_:
                                 self.dbg["verge_seated"] = self.dbg.get("verge_seated", 0) + 1
@@ -2659,8 +2730,16 @@ class Life:
             m = self.mesh("Parked", px, py)
             base = np.array([px, py, pz - 0.03])
             tint_b = BIKE_TINTS[int(rr.integers(len(BIKE_TINTS)))]
-            card(m, self.d.P, base, fwd, L, L * ch / cw, nm, tint_b, up=lean)
             f3 = np.array([fwd[0], fwd[1], 0.0])
+            import life3d
+            if life3d.on("bikes"):
+                # life3d.bikes: a modelled bike on the side stand in place of the side card (same place, type, colour)
+                o3 = life3d.Out(m, self.d.P, self._white4())
+                life3d.bike(o3, base, f3, lean, nm, tint_b)
+                self.dbg["life3d_bikes"] = self.dbg.get("life3d_bikes", 0) + 1
+                self.dbg["life3d_bike_tris"] = self.dbg.get("life3d_bike_tris", 0) + o3.tris
+                continue
+            card(m, self.d.P, base, fwd, L, L * ch / cw, nm, tint_b, up=lean)
             s3 = np.cross(lean, f3)
             s3 /= np.linalg.norm(s3)
             r = 0.31 if nm != "bike_adv" else 0.34

@@ -499,3 +499,34 @@ sheep:
   group_size: [2, 9]
   from_edge_m: [18, 160]
   skip: [[49200, 49800]]      # the Bungalow: car parks and crowds
+
+# 3D race-day life near the road (15 Dec 2026, pipeline/life3d.py, docs/crowds.md "3D people, marshals, gazebos and
+# bikes"). Our own procedural models in the crowd atlas's `white` cell (vertex colour; no new texture) and the bld_wall /
+# bld_roof looks the old gazebo used. Positions and counts unchanged: only the drawing. Chris (15 Dec, via the
+# coordinator): every part on lap-wide, each with its own switch to dial back after the fps run. enabled: false, or
+# LIFE3D=0 in the environment = as 0.32.0. ESTIMATED: every model, pose share and size not in a film row.
+life3d:
+  enabled: true
+  reach_m: 35            # people within this of the road edge are modelled; the cards beyond stay (both levels)
+  switch_m: 40           # Crowds objects get two levels (performance.lod): the 3D bodies to switch_m + the object's
+                         # radius, the cards beyond (life3d.lod_kinds adds Crowds to performance.lod.kinds)
+  grid_m: 60             # the Crowds objects cut into 60 m cells (scenery.chunk_grid), so the switch acts ~70-80 m out,
+                         # not 160 m (250 m chunks); 0 = whole chunks
+  zones: []              # [[from, to], ...] data stations to limit the 3D people to; [] = lap-wide
+                         # (prototype: [[400, 1000], [2550, 2850]], Bray Hill and Braddan Bridge)
+  colour_gain: 1.0       # on the colours read from the rendered figure the card shows (the same person past the switch)
+  people:                # spectators: 330-430 triangles each (a chair or a phone included)
+    enabled: true
+    lean: 0.5            # share of standing people with a wall, fence or rail 0.2-0.85 m in front, 0.8-1.25 m tall, who
+    lean_min_m: 0.8      # lean on it (forearms on its top, facing the road)
+    lean_max_m: 1.25
+    cap: 0.25            # share in a cap
+    shorts: 0.22         # share of casual and T-shirt wear in shorts (summer, 2023 film at Braddan)
+  marshals:              # orange tabard with a silver band (or orange overalls, by the figure's render); poses stand,
+    enabled: true        # arms folded, hands behind, radio to the ear, a furled flag. The flag wavers keep their
+                         # flip-book card (the wave is the point of them)
+  gazebos: {enabled: true}               # pop-up gazebos (scissor truss, pitched canopy, valance, sandbags), and film
+                                         # rows with a size ("3 x 6 m") at that size
+  marquees: {enabled: true, max_length_m: 30}   # film rows naming a marquee: a frame marquee at the notes' length
+  bikes: {enabled: true}                 # parked motorbikes modelled on the side stand (in place of the side card)
+  vans: {enabled: true}                  # parked vans and cars: bumper, grille, lamps, plate and wing mirrors
