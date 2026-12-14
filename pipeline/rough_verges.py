@@ -11,6 +11,14 @@ adds one verge strip and one plant patch per stretch to the config before the bu
 SEEN: where (the rows, their film times in each entry's `why`). ESTIMATED: the strip width, the plant mix, density and
 sizes (the 0.29.0 Brandish entries'). Hand entries win: a stretch is not added where one already lies.
 Switch: scenery.rough_verges_survey.enabled (false = the hand list only, as 0.30.0).
+
+Lush (fix32, 15 Dec; scenery.rough_verges_survey.lush): the 2023 onboard at Brandish (1163-1166 s) shows the rough
+verges and banks as dense, green, seeding long grass in June, not the moor's tan straw. With lush on, every rough
+stretch (hand entries and survey ones alike: a moor_cover patch flagged rough, or lying beside a rough verge strip on
+its side) takes green tints per plant look, a little more and larger plants (m2_scale, height_scale, width_scale),
+and the ground under it (moor_verge strip, moor_bank bank face and top) a vertex-colour tint (zone_tint, read by
+pipeline/vcol.py for the materials listed). SEEN: the colour against the road in the same frame (docs/scenery.md
+"Rough verges: lush"). ESTIMATED: plant sizes and density. lush.enabled: false = as staging-0.31.
 """
 from __future__ import annotations
 
@@ -71,9 +79,11 @@ def expand(cfg, work):
     sc = cfg.setdefault("scenery", {})
     rv = sc.get("rough_verges_survey") or {}
     if not rv.get("enabled", False):
+        lush(cfg)
         return []
     path = Path(work) / "data/roadside_survey.csv"
     if not path.exists():
+        lush(cfg)
         return []
     vs = sc.setdefault("verge_strips", {})
     strips = vs.setdefault("strips", [])
@@ -117,10 +127,106 @@ def expand(cfg, work):
                                 and float(f_["from_m"]) < p1 and float(f_["to_m"]) > p0
                                 for f_ in sc.get("survey_edge_fixes") or [])),
                             "mix": dict(rv.get("mix") or {"tussock": 0.7, "rush": 0.1, "bracken": 0.12, "gorse": 0.08}),
-                            "enabled": True, "why": why})
+                            "rough": True, "enabled": True, "why": why})
             added.append((round(p0), round(p1), sd, why))
     sc["_rough_verges_added"] = added
+    lush(cfg)
     return added
+
+
+def _is_rough(p_, strips):
+    """A moor_cover patch that is a lowland rough verge: flagged so, or beside an enabled rough verge strip on its side."""
+    if p_.get("rough"):
+        return True
+    a, b, sd = float(p_["from_m"]), float(p_["to_m"]), p_.get("side", "B")
+    for s_ in strips:
+        if not (s_.get("rough") and s_.get("enabled", True)):
+            continue
+        ss = s_.get("side", "B")
+        if (sd == ss or "B" in (sd, ss)) and float(s_["from"]) < b and float(s_["to"]) > a:
+            return True
+    return False
+
+
+def lush(cfg):
+    """scenery.rough_verges_survey.lush: green, denser rough verges (see the module notes). In place; returns how many
+    patches it changed. Off (or absent): nothing changes."""
+    sc = cfg.get("scenery") or {}
+    lu = (sc.get("rough_verges_survey") or {}).get("lush") or {}
+    ZONES[0] = None
+    if not lu.get("enabled", False):
+        return 0
+    strips = (sc.get("verge_strips") or {}).get("strips") or []
+    n = 0
+    for p_ in (sc.get("moor_cover") or {}).get("patches") or []:
+        if not p_.get("enabled", True) or not _is_rough(p_, strips):
+            continue
+        p_["tints"] = {**(p_.get("tints") or {}), **{k: list(v) for k, v in (lu.get("tints") or {}).items()}}
+        p_["m2"] = float(p_.get("m2", 2.0)) * float(lu.get("m2_scale", 1.0))
+        if lu.get("height_scale") is not None:
+            p_["height_scale"] = float(lu["height_scale"])
+        if lu.get("width_scale") is not None:
+            p_["width_scale"] = float(lu["width_scale"])
+        p_["lush"] = True
+        n += 1
+    sc["_rough_verges_lush"] = n
+    return n
+
+
+# The ground tint of the lush rough stretches, by place (set by build_track once the centreline is known; read by
+# vcol.colours for lush.materials). None = off.
+ZONES = [None]
+
+
+def set_zones(cfg, pe, pn, te, tn, s_map, origin, to_new=None):
+    """Register the lush stretches' ground tint for vcol: the rough verge strips (data stations, mapped by to_new to
+    the build's) on their side, out to lush.reach_m from the centre line. pe, pn, te, tn: the build's centre line
+    (world metres) and unit tangent; origin: the build's local origin (east, north)."""
+    ZONES[0] = None
+    lu = (((cfg.get("scenery") or {}).get("rough_verges_survey") or {}).get("lush")) or {}
+    if not lu.get("enabled", False) or not lu.get("ground_tint"):
+        return 0
+    import numpy as np
+    s_map = np.asarray(s_map, float)
+    keep = np.zeros((len(s_map), 2), bool)                 # [:, 0] left, [:, 1] right
+    for s_ in ((cfg.get("scenery") or {}).get("verge_strips") or {}).get("strips") or []:
+        if not (s_.get("rough") and s_.get("enabled", True)):
+            continue
+        a_, b_ = float(s_["from"]), float(s_["to"])
+        if to_new is not None:
+            a_, b_ = float(to_new(np.array([a_]))[0]), float(to_new(np.array([b_]))[0])
+        if not (np.isfinite(a_) and np.isfinite(b_)):
+            continue
+        inr = (s_map >= a_) & (s_map <= b_)
+        sd = s_.get("side", "B")
+        if sd in ("L", "B"):
+            keep[:, 0] |= inr
+        if sd in ("R", "B"):
+            keep[:, 1] |= inr
+    if not keep.any():
+        return 0
+    from scipy.spatial import cKDTree
+    xy = np.c_[np.asarray(pe, float) - origin[0], np.asarray(pn, float) - origin[1]]
+    ZONES[0] = dict(tree=cKDTree(xy), xy=xy, t=np.c_[te, tn], keep=keep, reach=float(lu.get("reach_m", 14.0)),
+                    tint=np.asarray(lu["ground_tint"], float), mats=set(lu.get("materials") or ("moor_verge", "moor_bank")))
+    return int(keep.sum())
+
+
+def zone_tint(material, xy_local):
+    """(N,3) vertex-colour multipliers (1 outside the lush stretches) for material at local xy, or None when off or
+    the material is not one lush tints."""
+    z = ZONES[0]
+    if z is None or material not in z["mats"] or not len(xy_local):
+        return None
+    import numpy as np
+    xy = np.asarray(xy_local, float).reshape(-1, 2)
+    d, j = z["tree"].query(xy)
+    rel = xy - z["xy"][j]
+    left = (z["t"][j, 0] * rel[:, 1] - z["t"][j, 1] * rel[:, 0]) > 0
+    on = z["keep"][j, np.where(left, 0, 1)] & (d <= z["reach"])
+    out = np.ones((len(xy), 3))
+    out[on] = z["tint"]
+    return out
 
 
 if __name__ == "__main__":

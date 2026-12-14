@@ -578,6 +578,28 @@ The switch is there (`materials.<m>.moor_value` x the moor vertex colour, pipeli
 build 38,558 of the 70,028 cut-slope (`Walls_*_moor_bank`) vertices, the Verandah bank among them, came out the same on
 as off, so it does not yet reach every bank face. Find why before using it; check the level in the game first.
 
+**Why (fix32, 15 Dec): the switch was never off.** PyYAML reads a bare `on` key as the boolean True, so
+`moor_value: {on: false, ...}` parsed as `{True: False}` and `texbudget.apply` (which asked for `"on"`) applied it:
+0.30.0 and staging-0.31 drew every `moor_bank` vertex at 0.85, and the on/off comparison above compared two "on"
+builds (section 47.6-48.4 km: 7,192 of 7,192 `moor_bank` vertices identical). `texbudget.item_on` reads either key;
+in the same section on against off now differs at 7,192 of 7,192 vertices, by 0.85. The switch stays OFF (Chris), so
+from fix32 the Mountain's cut banks are back at 0.29.0's level (1/0.85 lighter than 0.30.0's); on = 0.30.0's banks.
+
+### Rough verges: lush (fix32, 15 Dec; `scenery.rough_verges_survey.lush`, on)
+
+SEEN 2023 onboard 1163.0-1168.8 s (Brandish approach, 56,430-56,790): dense green long grass with seed heads over the
+verges and banks. 0.31 drew tan straw tussocks (tint `[1.0, 0.9, 0.66]` on the tawny tussock cells, atlas mean sRGB
+104, 97, 65), sparse, on a tan moor-turf bank, and about 90 % of the clumps stood inside or behind the bank (buried or
+out of sight). MEASURED per channel against the road in the same frame (patch / road): film sunlit bank 0.83, 0.90,
+0.63 (56,550 R, 1166.1 s) and verge 0.91, 0.92, 0.66; staging-0.31 render bank 0.79, 0.74, 0.58 (G/R 0.94: tan); lush
+0.74, 0.78, 0.57 with plants in the box (G/R 1.05; film 1.08). On every rough stretch (hand and survey): plant tints
+tussock `[0.90, 1.0, 1.0]`, rush `[0.95, 1.0, 0.95]`, bracken untinted (green in June); m2 x 0.85, height_scale 0.9,
+width_scale 1.45; a plant whose line to the road crosses a bank is moved onto the bank's road face and top
+(`Scenery._lush_onto_banks`; in front of a hedge or wall instead); the ground (`moor_verge` strip, `moor_bank` bank)
+x `ground_tint [0.95, 1.10, 1.02]` within 14 m of the centre line (`rough_verges.zone_tint`, read by `vcol.colours`).
+Cost, section 56.0-56.95 km: rough clumps 2,044 -> 2,179 (+6.6 %), veg_moor faces 8,176 -> 8,716, scenery faces
+58,088 -> 58,628 (+0.9 %). ESTIMATED: sizes, density, the tints' level. enabled: false = staging-0.31.
+
 **Plant patches** (`scenery.moor_cover.v2.patches`, on). The same number of moor plants per band, kept inside patches
 covering about 35 % of the ground (`moorart.patch_keep`: plane waves 3-25 m, soft edge), so they stand in groups with
 open sward between instead of an even scatter. **Broken fringe** (`v2.fringe.broken`, on): the ribbon rows cut into

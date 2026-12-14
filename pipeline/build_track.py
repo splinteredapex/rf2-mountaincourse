@@ -1265,6 +1265,8 @@ def build(section_name: str, config=None, profile_only=False):
         e0, n0, z0 = float(pe.mean()), float(pn.mean()), float(zc.mean())
     import fieldtint                                   # field by field vertex colour (vcol.colours) needs the world place
     fieldtint.ORIGIN[0] = (e0, n0)
+    # scenery.rough_verges_survey.lush: the lush rough stretches' ground tint by place (vcol.colours reads it)
+    rough_verges.set_zones(cfg, pe, pn, te, tn, s_map, (e0, n0), to_new)
     _ft_r = float(cfg.get("far_terrain", {}).get("max_distance_m", 1500.0)) + 200.0
     fieldtint.BOX[0] = (float(pe.min()) - _ft_r, float(pn.min()) - _ft_r, float(pe.max()) + _ft_r, float(pn.max()) + _ft_r)
 

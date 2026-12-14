@@ -2430,6 +2430,12 @@ class Scenery:
                 x, y, i = x[ok], y[ok], i[ok]
                 beyond_ = (np.abs(oo) - self.half[j])[ok]
                 z = surface(x, y)
+                if p_.get("lush"):
+                    # scenery.rough_verges_survey.lush: a plant inside or behind a bank or hedge drawn on this side stood
+                    # buried or out of sight (0.31 Brandish section: about 90 % of them); moved onto the bank's road face
+                    # and top, or in front of a hedge or wall. Same count, so no cost.
+                    x, y, z, keep_ = self._lush_onto_banks(surface, x, y, z, i, sg, rng)
+                    beyond_ = np.where(np.isnan(keep_), beyond_, keep_)
                 face = -np.c_[self.te[i], self.tn[i]]
                 for q in range(len(x)):
                     look = str(rng.choice([k_ for k_, _ in looks], p=pr))
@@ -2454,6 +2460,66 @@ class Scenery:
                                       facing=face[q])
                     count[look] = count.get(look, 0) + 1
         self.stats["moor_patches"] = count
+
+    def _lush_onto_banks(self, surface, x, y, z, i, sg, rng):
+        """Lush rough verges (scenery.rough_verges_survey.lush, fix32): each plant (x, y, z at station rows i on the side
+        sg, +1 left) whose line back to the road edge crosses a bank, sod hedge, hedge or wall drawn there (edge_log) is
+        moved: onto a bank (its road-facing half and top, at the height of the rounded profile, a little low so no card
+        floats), or just in front of a hedge or wall. Returns x, y, z and, per plant, its new distance beyond the road
+        edge (nan = not moved). SEEN: the long grass grows over the bank faces (2023 1163-1166 s). ESTIMATED: where."""
+        n = len(x)
+        nb = np.full(n, np.nan)
+        if not n:
+            return x, y, z, nb
+        logs = getattr(self, "_lush_edges", None)
+        if logs is None:
+            logs = []
+            for d_, h_, w_, mat_, kind_, base_ in self.__dict__.get("edge_log", []):
+                if mat_ in ("bank", "moor_bank", "hedge", "stone_wall", "wall", "rock") and len(d_) > 1 and h_ >= 0.4:
+                    ls_ = LineString(np.asarray(d_, float)[:, :2])
+                    logs.append((ls_, ls_.buffer(max(float(w_), 0.3) / 2, cap_style=2), float(h_), max(float(w_), 0.3),
+                                 mat_ in ("bank", "moor_bank", "rock"), float(base_)))
+            self._lush_edges = logs
+            self._lush_tree = shapely.STRtree([g[1] for g in logs]) if logs else None
+        if not logs:
+            return x, y, z, nb
+        ra_ = np.array([0.0, 0.17, 0.50, 0.80, 1.0])          # radial fraction of the half-width (the bank face growth's
+        rb_ = np.array([1.0, 0.96, 0.80, 0.45, 0.0])          # profile, scenery bank_face_growth) -> height fraction
+        ex = self.pe[i] + sg * self.le[i] * self.half[i]
+        ey = self.pn[i] + sg * self.ln[i] * self.half[i]
+        x, y, z = x.copy(), y.copy(), z.copy()
+        for q in range(n):
+            ray = LineString([(ex[q], ey[q]), (x[q], y[q])])
+            hit = None
+            for k_ in self._lush_tree.query(ray):
+                g = logs[int(k_)]
+                if not g[1].intersects(ray):
+                    continue
+                dd = Point(ex[q], ey[q]).distance(g[1])
+                if hit is None or dd < hit[0]:
+                    hit = (dd, g)
+            if hit is None:
+                continue
+            dd, (ls_, poly_, h_, w_, bank_, base_) = hit
+            dx, dy = x[q] - ex[q], y[q] - ey[q]
+            L_ = max(np.hypot(dx, dy), 1e-6)
+            ux, uy = dx / L_, dy / L_
+            if bank_:
+                a_ = dd + rng.uniform(0.15, 0.65) * w_            # the road-facing half and the top
+                px, py = ex[q] + ux * a_, ey[q] + uy * a_
+                rho = min(ls_.distance(Point(px, py)) / (w_ / 2), 1.0)
+                zz = float(surface(np.array([px]), np.array([py]))[0])
+                c_ = ls_.interpolate(ls_.project(Point(px, py)))
+                zz = min(zz, float(surface(np.array([c_.x]), np.array([c_.y]))[0])) + base_ + 0.9 * h_ * float(np.interp(rho, ra_, rb_))
+            else:
+                a_ = dd - rng.uniform(0.3, 0.9)                   # in front of a hedge or wall
+                if a_ < 0.6:
+                    continue
+                px, py = ex[q] + ux * a_, ey[q] + uy * a_
+                zz = float(surface(np.array([px]), np.array([py]))[0])
+            x[q], y[q], z[q], nb[q] = px, py, zz, a_
+            self.stats["lush_moved"] = self.stats.get("lush_moved", 0) + 1
+        return x, y, z, nb
 
     def _moor_on(self):
         """Stations on the Mountain's own stretch (cut_slope_banks in config/scenery_style.yaml), pit rows left out."""

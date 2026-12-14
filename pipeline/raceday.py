@@ -96,6 +96,28 @@ def heads_per10(notes, length_m, frame_m=20.0):
     return 10.0 * n / (span if span else max(float(length_m), frame_m))
 
 
+def overlap(r, c):
+    """Metres of the 10 m cell c a survey row covers (a point row: the whole cell)."""
+    if r["b"] <= r["a"]:
+        return CELL
+    return max(0.0, min(r["b"], (c + 1) * CELL) - max(r["a"], c * CELL))
+
+
+_CS = []
+
+
+def cell_share():
+    """config/crowds.yaml film.cell_share (fix32, 15 Dec): {min_m, none_min_m} when on, else None. Off = as 0.31: every
+    cell a people row touches (its end cell too) takes the densest sighting, and a "nobody" row never wins one."""
+    if not _CS:
+        import yaml
+        p = Path(__file__).resolve().parents[1] / "config/crowds.yaml"
+        c = ((yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("film") or {}).get("cell_share") or {} if p.exists() else {}
+        _CS.append({"min_m": float(c.get("min_m", 2.0)), "none_min_m": float(c.get("none_min_m", 5.0))}
+                   if c.get("enabled", False) else None)
+    return _CS[0]
+
+
 class RaceDay:
     def __init__(self, root: Path):
         self.path = Path(root) / "data/raceday_survey.csv"
@@ -129,6 +151,7 @@ class RaceDay:
         if self._people is not None:
             return self._people
         out = {}
+        cs = cell_share()
         for r in self.rows:
             if r["kind"] != "people":
                 continue
@@ -138,12 +161,38 @@ class RaceDay:
             d = DENSITY[den]
             for sd in self.sides(r):
                 for c in self.cells(r):
+                    ov = overlap(r, c)
+                    if cs and ov < cs["min_m"] and r["b"] - r["a"] >= cs["min_m"]:
+                        continue                # crowds.yaml film.cell_share: the row only grazes this cell
                     e = out.setdefault((sd, c), dict(den=0, place="", back="", src="", low=0, q=0, films=set()))
                     e["films"].add(r["film"])
+                    if cs and not d and r["q"]:
+                        nb = e.setdefault("_none", {})
+                        nb[r["film"]] = max(nb.get(r["film"], (0.0, 0)), (ov, r["q"]))
                     if d and not r["q"]:
                         e["low"] = max(e["low"], d)
+                    elif d and cs:
+                        e.setdefault("_seen", []).append((d, r["q"], ov, r["film"], place, r["setback"], r["src"]))
                     elif d and (d, r["q"]) > (e["den"], e["q"]):
                         e.update(den=d, place=place, back=r["setback"], src=r["src"], q=r["q"])
+        if cs:
+            # the densest sighting a "nobody" row of the same film (med/high) does not outweigh in the cell: that film
+            # saw nobody over none_min_m or more of the 10 m and over more of it than the sighting (as much, at as good
+            # a confidence: a tie goes to the nobody) (Union Mills 4,190 R:
+            # 2023 "none" 3,858-4,195 high lost cell 419 to a 2023 group row starting at 4,195). Another film's sighting
+            # still counts (race days differ).
+            for e in out.values():
+                nb = e.pop("_none", {})
+                best = None
+                for d, q, ov, film, place, back, src in e.pop("_seen", []):
+                    n_ov, n_q = nb.get(film, (0.0, 0))
+                    if n_ov >= cs["none_min_m"] and (n_ov > ov or (n_ov == ov and n_q >= q)):
+                        e["overruled"] = True
+                        continue
+                    if best is None or (d, q) > best[:2]:
+                        best = (d, q, place, back, src)
+                if best is not None:
+                    e.update(den=best[0], q=best[1], place=best[2], back=best[3], src=best[4])
         self._people = out
         return out
 

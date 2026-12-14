@@ -402,7 +402,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 4167,4212,R,barrier,sheeted_fence,mid,0,plain blue sheeting over barriers in front of shop,med,video_2023,111.0,112.4
 4179,4254,L,barrier,banner,mid,1,"blue and yellow banners on left boundary, seen small at distance",low,video_harrison,93.6,95.1
 4184,4184,L,barrier,straw_bales,low,1,yellow wrapped block (bale?) and grey box on pavement,low,video_harrison,93.7,93.7
-4195,4230,R,people,group@pavement,,2,about 8 seated on kerbside near yellow barriers,med,video_2023,112.0,112.8
+4195,4230,R,people,none@,,,"SEEN fix32 (15 Dec): nobody at the yellow barriers or the garden walls behind them at 112.11 s, 112.3 s and 112.6 s; was group@pavement 'about 8 seated on kerbside' (med), the crowd behind the low stone wall at 4,244-4,286 seen ahead",high,video_2023,112.0,112.8
 4212,4263,R,barrier,banner,mid,0,yellow and black banners on barriers across junction,high,video_2023,112.4,113.5
 4212,4212,R,marshal,marshals,,1,1 hi-vis figure by seated group,low,video_2023,112.4,112.4
 4214,4869,R,barrier,none,,,,med,video_harrison,94.3,104.1
@@ -1889,7 +1889,9 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 32032,32045,R,barrier,crowd_barrier_yellow,mid,2,at junction mouth,med,video_2023,642.6,642.9
 32037,32165,L,people,few@verge,,2,"scattered 2-4 seated on grass bank every 20-40 m, 1-2 standing",high,video_2023,642.7,646.1
 32045,32078,L,people,few@bank_top,,1,"2-3 on bank by yellow sign, one photographing",med,video_harrison,525.9,526.6
-32045,32404,R,barrier,none,,,,high,video_2023,642.9,654.2
+32045,32205,R,barrier,none,,,SEEN fix32: split round the inside boards below,high,video_2023,642.9,647.5
+32205,32245,R,barrier,boards,mid,3-5,"SEEN fix32 (15 Dec): red-orange boards with RL360 lettering round the inside of the Sulby Bridge right-hander, set back 4-5 m behind the grass at 647.6 s, 648.0 s and 648.7 s; gone (grass to the stone wall) by 649.4 s. ESTIMATED: ends +-10 m, height about 1 m",high,video_2023,647.5,649.4
+32245,32404,R,barrier,none,,,SEEN fix32: grass and the stone wall at 649.4 s,high,video_2023,649.4,654.2
 32078,32260,L,people,group@verge,,1,"about 20-25 in all, mostly seated on grass verge and bank, some chairs",med,video_harrison,526.6,531.6
 32094,32126,R,people,few@building,,3-5,1-2 standing by white van at house,med,video_harrison,527.0,527.7
 32117,32117,R,furniture,van,,3-5,white van parked at house,high,video_harrison,527.5,527.5
