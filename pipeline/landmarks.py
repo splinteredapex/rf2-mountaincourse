@@ -1318,21 +1318,38 @@ def ground_areas(sc, kind="ground"):
                 g = Polygon(np.r_[near, far[::-1]]).buffer(0)
             over = it.get("only_over")
             if over and not g.is_empty:
-                g = g.intersection(_ground_now(sc, over))
+                g = g.intersection(_ground_now(sc, over, g))
             if not g.is_empty:
                 out.append((it.get("material", "carpark"), g))
     return out
 
 
-def _ground_now(sc, mats):
+def _ground_now(sc, mats, within=None):
     """Where the map's ground (sc.ground, later layers winning) is one of `mats` now: a `type: ground` entry with
-    `only_over: [lawn]` recolours only that ground and leaves car parks, platforms and tracks inside its strip alone."""
-    from shapely.geometry import Polygon
+    `only_over: [lawn]` recolours only that ground and leaves car parks, platforms and tracks inside its strip alone.
+    `within` clips each layer to the entry's strip first (lap builds: the whole-lap union hit a GEOS overlay error,
+    14 Dec 2026), and every layer is made valid before the overlay."""
+    from shapely.geometry import Polygon, box
     from shapely.ops import unary_union
+    from shapely.validation import make_valid
     mats = {mats} if isinstance(mats, str) else set(mats)
+    clip = box(*within.buffer(1.0).bounds) if within is not None and not within.is_empty else None
     have = Polygon()
     for m, u in getattr(sc, "ground", []) or []:
-        have = unary_union([have, u]) if m in mats else have.difference(u)
+        if u is None or u.is_empty:
+            continue
+        if clip is not None:
+            if not u.intersects(clip):
+                continue
+            u = make_valid(u).intersection(clip)
+        else:
+            u = make_valid(u)
+        try:
+            have = unary_union([have, u]) if m in mats else have.difference(u)
+        except Exception:
+            have = make_valid(have).buffer(0)
+            u = u.buffer(0)
+            have = unary_union([have, u]) if m in mats else have.difference(u)
     return have
 
 
