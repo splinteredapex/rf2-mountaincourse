@@ -22,7 +22,7 @@ NONEDGE_PREFIXES = {
 }
 BUILDING_PREFIXES = {"Buildings", "BldBack", "Landmarks", "Landmark"}
 # Materials that are never an edge, whatever object carries them (crowd cards, flags, camp kit, signs, wear).
-NONEDGE_MATS = {"crowd", "marshal_wave", "flag_anim", "camp_kit", "corner_boards", "road_signs", "bld_brand",
+NONEDGE_MATS = {"block_white_wrap", "block_chevron", "crowd", "marshal_wave", "flag_anim", "camp_kit", "corner_boards", "road_signs", "bld_brand",
                 "shadow_hull", "shadow_dapple", "water", "kerb", "lawn", "road_side", "road_mouth"}
 NONEDGE_STARTS = ("age_", "line_", "flag_anim")
 

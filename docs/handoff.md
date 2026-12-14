@@ -1,6 +1,20 @@
 # Handoff between the cloud build and the Windows test
 
-## 14 Dec, afternoon: read this first (0.26.0 installed for Chris's 20:00 drive; 0.27.0 building)
+## 14 Dec, evening: read this first (0.27.0 installed; 0.28.0 building; Chris not driving tonight)
+
+**0.27.0 is in ModDev** (installed about 17:00 14 Dec, rF2 not running; backup `out/backup/build_lap_v0.27.0`; changes
+`out/logs/CHANGES_v0.27.0.md`). Worst view (Full) 1,244,909 tris / 881 objects; textures 1,687 MB; film check edges 96.8 %,
+buildings 91.9 %, runs_30m 20; export exit 0. Review `docs/reviews/review-v0.27.0.md` (Opus).
+
+**0.28.0 is building** (`out/logs/CHANGES_v0.28.0.md`): reverse sign check (+54 filmed signs, yellow backing boards), start/finish
+crowd step and railings, sight fallback and top-up (every film stretch 0.9-1.5x), Braddan seated crowd behind boards,
+start-line wall to +90 m, Windy near fence off, Kirk Michael garden walls, Bray Hill 1930s houses, Braddan Bridge railings,
+Bray Hill painted kerbs, moor colour olive (`moor_film`), offline renderer `--textures` (section renders show real tarmac).
+Chris can't drive on 14 Dec: install 0.28.0 when it passes.
+
+**Waiting on Chris:** fps run through TestBed on the installed build; Street View of 8 unread direction signs.
+
+## 14 Dec, afternoon (superseded):  (0.26.0 installed for Chris's 20:00 drive; 0.27.0 building)
 
 **0.26.0 is in ModDev** (installed 14:15 14 Dec, rF2 not running; backup `out/backup/build_lap_v0.26.0`; changes
 `out/logs/CHANGES_v0.26.0.md`). Worst view (Full) 1,242,935 tris / 883 objects; textures 1,688 MB; film check edges 96.8 %,
