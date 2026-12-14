@@ -1321,26 +1321,28 @@ def _flag(lay, c, q, z0, h, t, look, P, kind=KIND, k=0):
     the crowd's animated flag (pipeline/flags.py: frames played by the game, one of four phase materials, the cloth
     bent in a shallow S; design k-th of flags.NAMES, ESTIMATED: the film shows a row of national flags, not which).
     Chris, 13 Dec 0.19.2 lap: "flags are still rigid" - the Grandstand's flags were plain coloured boards."""
+    import flags as flags_mod
+    fc = flags_mod.config()
+    rr = np.random.default_rng(1319 + int(k))
+    scale = 1.0
+    sp = (fc.get("poles") or {}).get("stand") if (fc.get("poles") or {}).get("enabled") else None
+    if sp:
+        # the Grandstand's white poles (2023 onboard 1266.6 s: tall, slim, the flags small on them and hanging in
+        # the light wind; heights and sizes ESTIMATED from the frame against the 1.1 m rail)
+        h = rr.uniform(*[float(v) for v in sp.get("h_m", [6.0, 7.0])])
+        scale = float(sp.get("flag_m", flags_mod.FLAG_M[0])) / flags_mod.FLAG_M[0]
     _abox(lay, kind, "steel_white", q[0], q[1], z0, P, 0.07, 0.07, h, 0.0, top=False)
-    import yaml
-    from pathlib import Path
-    fc = (yaml.safe_load((Path(__file__).resolve().parents[1] / "config/crowds.yaml").read_text()) or {}).get("flags") or {}
     if not fc.get("animated", True):
         for s_ in (1, -1):
             rect(lay, look, c, q, q + t * 1.1, z0 + h - 0.75, z0 + h - 0.05, np.array([-t[1], t[0]]) * s_, P, 0.0, kind)
         return
-    import flags as flags_mod
-    w, hh = flags_mod.CARD_M
     m = lay.mesh(kind, flags_mod.phase_mat(k), q[0], q[1])
-    u0, v0, u1, v1 = flags_mod.cell_uv(flags_mod.NAMES[k % len(flags_mod.NAMES)])
-    r3 = np.array([t[0], t[1], 0.0])
-    up = np.array([0.0, 0.0, 1.0])
-    nrm = np.cross(r3, up)
-    b0 = np.array([q[0], q[1], z0 + h - 0.05 - hh])
-    for pts_, uv in flags_mod.cloth_quads(b0, r3, up, nrm, (u0, v0, u1, v1), fc):
-        pts = [P(*p_) for p_ in pts_]
-        m.face(pts, nrm, uv)
-        m.face(pts, -nrm, uv)
+    # design k-th of the flying flags (ESTIMATED: the films show a row of national flags, not which); the wind
+    # direction of the crowd's flags when flags.wind is on, else along the stand as before
+    names = flags_mod.FLYING if fc.get("drape") else flags_mod.NAMES[:4]
+    along = flags_mod.heading_dir(rr, fc, fallback=t)
+    droop = rr.uniform(*[float(v) for v in fc.get("stand_droop_deg", [55, 75])]) if fc.get("drape") else 0.0
+    flags_mod.flag_mesh(m, P, (q[0], q[1], z0 + h - 0.05), along, names[k % len(names)], rr, fc, scale=scale, droop=droop)
 
 
 def grandstand(lm, it, poly, st, lay, surface, P):

@@ -590,16 +590,54 @@ def _triskelion(d, cx, cy, r, col, gold):
     d.ellipse([cx - r * 0.18, cy - r * 0.18, cx + r * 0.18, cy + r * 0.18], fill=col)
 
 
+_FLAG_SURVEY = {}
+
+
+def flag_survey(c=None):
+    """data/flags.csv by (film, t_from_s, side): design (flags.NAMES, ';' for several), mount (garden, spectator,
+    bracket, none) and their bases, for each flagpole row of data/raceday_survey.csv. {} with flags.survey off."""
+    fc = (c or {}).get("flags") or {}
+    if not fc.get("survey", False):
+        return {}
+    if not _FLAG_SURVEY:
+        import csv
+        p = ROOT / "data/flags.csv"
+        if p.exists():
+            for r in csv.DictReader(open(p, encoding="utf-8")):
+                _FLAG_SURVEY[(r["film"], r["t_from_s"], r["side"])] = r
+        _FLAG_SURVEY.setdefault(("", "", ""), {})
+    return _FLAG_SURVEY
+
+
 def draw_flag(name, rng, size=None, shade=True):
     """A flag, flat; `size` (w, h) for pipeline/flags.py, which lights its own folds (shade=False)."""
-    x, y0, w, h = CELLS[name]
+    x, y0, w, h = CELLS.get(name, (0, 0, 256, 128))
     if size:
         w, h = size
+    if name == "flag_manx" and not size:
+        # the static atlas cell (flags.animated off): the Commons SVG raster when flags.manx_svg is on
+        import flags as flags_mod
+        if flags_mod.config().get("manx_svg"):
+            img = flags_mod.manx_image(w, h)
+            if img is not None:
+                return np.dstack([img, np.ones(img.shape[:2])])
     im, d, S = _canvas(w, h)
     W, Hc = w * S, h * S
     if name == "flag_manx":
         d.rectangle([0, 0, W, Hc], fill=_c((0.80, 0.07, 0.10)))
         _triskelion(d, W / 2, Hc / 2, Hc * 0.30, _c((0.97, 0.97, 0.95)), _c((0.95, 0.78, 0.20)))
+    elif name == "flag_england":                       # St George's cross (seen: "white with red cross", 27,536 L)
+        t = Hc / 5
+        d.rectangle([0, 0, W, Hc], fill=_c((1, 1, 1)))
+        d.rectangle([W / 2 - t / 2, 0, W / 2 + t / 2, Hc], fill=_c((0.81, 0.08, 0.17)))
+        d.rectangle([0, Hc / 2 - t / 2, W, Hc / 2 + t / 2], fill=_c((0.81, 0.08, 0.17)))
+    elif name == "flag_scotland":                      # saltire
+        d.rectangle([0, 0, W, Hc], fill=_c((0.0, 0.37, 0.72)))
+        d.line([(0, 0), (W, Hc)], fill=_c((1, 1, 1)), width=int(Hc / 5))
+        d.line([(0, Hc), (W, 0)], fill=_c((1, 1, 1)), width=int(Hc / 5))
+    elif name == "flag_germany":
+        for k, c in enumerate(((0.0, 0.0, 0.0), (0.87, 0.0, 0.0), (1.0, 0.81, 0.0))):
+            d.rectangle([0, Hc * k / 3, W, Hc * (k + 1) / 3], fill=_c(c))
     elif name == "flag_union":
         blue, red, white = _c((0.0, 0.14, 0.42)), _c((0.80, 0.07, 0.15)), _c((1, 1, 1))
         d.rectangle([0, 0, W, Hc], fill=blue)
@@ -1906,46 +1944,64 @@ class Life:
                 else:
                     m.face([P(*v) for v in q], out, uv4, col)
 
-    def flagpole(self, x, y, z, rr, which=None):
+    def flagpole(self, x, y, z, rr, which=None, mount="garden"):
         if self.shut(x, y, "flagpoles"):
             return
+        import flags as flags_mod
+        fc = {**flags_mod.DEFAULTS, **(self.c.get("flags") or {})}
         nm = which or rr.choice(["flag_manx"] * 5 + ["flag_union", "flag_ireland", "flag_chequered"])
-        h = rr.uniform(3.5, 5.5)
+        # pole by mount (flags.poles: garden 6 m, spectator's fence pole, lamp bracket); off = the 0.22.0 pole
+        h, rb, rt, scale = flags_mod.pole_spec(mount, rr, fc)
         m = self.mesh("Crowds", x, y)
         P_ = self.d.P
         u0, v0, u1, v1 = rect_uv("pole")
+        r = flags_mod.heading_dir(rr, fc)
+        if mount == "bracket" and (fc.get("poles") or {}).get("enabled"):
+            # a lamp-post bracket flag (Ramsey, seen 38,271-38,410): a short pole leaning out over the pavement from
+            # 3 m up a post, the flag hanging from its end. The post is drawn thin (the lamp itself may stand there)
+            z0 = z + 3.0
+            lean = np.array([r[0] * 0.7, r[1] * 0.7, 0.7]) / np.linalg.norm([r[0] * 0.7, r[1] * 0.7, 0.7])
+            tip = np.array([x, y, z0]) + lean * h
+            for a_, b_, rad in (((x, y, z - 0.1), (x, y, z0), 0.05), ((x, y, z0), tuple(tip), rt)):
+                a3, b3 = np.array(a_), np.array(b_)
+                ax_ = b3 - a3
+                ax_ /= np.linalg.norm(ax_)
+                e1 = np.cross(ax_, [0.0, 0.0, 1.0]) if abs(ax_[2]) < 0.99 else np.array([1.0, 0.0, 0.0])
+                e1 /= np.linalg.norm(e1)
+                e2 = np.cross(ax_, e1)
+                for k_ in range(4):
+                    c0 = math.cos(k_ * math.pi / 2) * e1 + math.sin(k_ * math.pi / 2) * e2
+                    c1 = math.cos((k_ + 1) * math.pi / 2) * e1 + math.sin((k_ + 1) * math.pi / 2) * e2
+                    m.face([P_(*(a3 + c0 * rad)), P_(*(a3 + c1 * rad)), P_(*(b3 + c1 * rad)), P_(*(b3 + c0 * rad))],
+                           c0 + c1, [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+            fm = self.d.lay.mesh("Crowds", flags_mod.phase_mat(int(rr.integers(0, flags_mod.PHASES))), x, y)
+            flags_mod.flag_mesh(fm, P_, tip - np.array([0, 0, 0.05]), r, nm, rr, fc, scale=scale,
+                                droop=float(rr.uniform(*[float(v) for v in fc.get("bracket_droop_deg", [45, 70])])))
+            self.dbg["flag_" + mount] = self.dbg.get("flag_" + mount, 0) + 1
+            return
         ang = np.linspace(0, 2 * np.pi, 7)[:-1]
         for k_, (a0, a1) in enumerate(zip(ang, np.roll(ang, -1))):     # round pole, 6 sides, tapering a little
             c0, c1 = np.array([math.cos(a0), math.sin(a0)]), np.array([math.cos(a1), math.sin(a1)])
-            pts = [P_(x + c0[0] * 0.035, y + c0[1] * 0.035, z - 0.1), P_(x + c1[0] * 0.035, y + c1[1] * 0.035, z - 0.1),
-                   P_(x + c1[0] * 0.022, y + c1[1] * 0.022, z + h), P_(x + c0[0] * 0.022, y + c0[1] * 0.022, z + h)]
+            pts = [P_(x + c0[0] * rb, y + c0[1] * rb, z - 0.1), P_(x + c1[0] * rb, y + c1[1] * rb, z - 0.1),
+                   P_(x + c1[0] * rt, y + c1[1] * rt, z + h), P_(x + c0[0] * rt, y + c0[1] * rt, z + h)]
             m.face(pts, np.array([*(c0 + c1), 0.0]), [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+        fr_ = max(0.05, rt * 2.0)
         for k_ in range(4):                                              # ball finial: a small diamond
             a0 = k_ * math.pi / 2
-            c0, c1 = np.array([math.cos(a0), math.sin(a0)]) * 0.05, np.array([math.cos(a0 + math.pi / 2), math.sin(a0 + math.pi / 2)]) * 0.05
+            c0, c1 = np.array([math.cos(a0), math.sin(a0)]) * fr_, np.array([math.cos(a0 + math.pi / 2), math.sin(a0 + math.pi / 2)]) * fr_
             for zz, sg in ((z + h + 0.12, 1.0), (z + h, -1.0)):
                 pts = [P_(x + c0[0], y + c0[1], z + h + 0.06), P_(x + c1[0], y + c1[1], z + h + 0.06), P_(x, y, zz)]
                 m.face(pts, np.array([*(c0 + c1), sg * 0.05]), [(u0, v0), (u1, v0), (u1, v1)])
-        a = rr.uniform(0, 2 * math.pi)
-        r = np.array([math.cos(a), math.sin(a)])
-        if (self.c.get("flags") or {}).get("animated", True):
-            # flying flag: animated texture (pipeline/flags.py), hoist edge at the pole
-            import flags as flags_mod
-            w, hh = flags_mod.CARD_M
-            # one of four phase materials, so neighbouring flags do not wave in step (review-v16m: all in unison)
+        self.dbg["flag_" + mount] = self.dbg.get("flag_" + mount, 0) + 1
+        if fc.get("animated", True):
+            # flying flag: animated texture (pipeline/flags.py), hoist edge at the pole; one of four phase materials,
+            # so neighbouring flags do not wave in step (review-v16m: all in unison); the cloth caught mid-wave
+            # (flags.cloth_quads), drooping and sized by flags.drape / poles, the Manx back cell on its back face
             fm = self.d.lay.mesh("Crowds", flags_mod.phase_mat(int(rr.integers(0, flags_mod.PHASES))), x, y)
-            b0 = np.array([x, y, z + h - 0.05 - hh])
-            r3 = np.array([r[0], r[1], 0.0])
-            up = np.array([0.0, 0.0, 1.0])
-            u0, v0, u1, v1 = flags_mod.cell_uv(nm)
-            nrm = np.cross(r3, up)
-            # the cloth caught mid-wave (flags.cloth_quads; v16p: 3 panels in a shallow S); the drawn wave moves over it
-            for pts_, uv in flags_mod.cloth_quads(b0, r3, up, nrm, (u0, v0, u1, v1), self.c.get("flags")):
-                pts = [self.d.P(*q) for q in pts_]
-                fm.face(pts, nrm, uv, None)
-                fm.face(pts, -nrm, uv, None)
+            flags_mod.flag_mesh(fm, P_, (x, y, z + h - 0.05), r, nm, rr, fc, scale=scale)
             return
-        card(m, self.d.P, (x + r[0] * 0.75, y + r[1] * 0.75, z + h - 0.85), r, 1.5, 0.75, nm)
+        card(m, self.d.P, (x + r[0] * 0.75, y + r[1] * 0.75, z + h - 0.85), r, 1.5, 0.75,
+             nm if nm in CELLS else "flag_manx")
 
     def flags(self, run, col, kind):
         d, rr = self.d, self.rng
@@ -1956,7 +2012,7 @@ class Life:
                 continue
             x, y, z, t, f = self.pos(j, col, self.base(j, col) + rr.uniform(2.5, 6.0))
             if self.free(x, y, 1.0):
-                self.flagpole(x, y, z, rr)
+                self.flagpole(x, y, z, rr, mount=((self.c.get("flags") or {}).get("mount_by_kind") or {}).get(kind, "garden"))
 
     def bunting(self, run, col):
         d = self.d
@@ -2306,10 +2362,22 @@ class Life:
                     continue
                 which = "flag_manx" if re.search(r"manx|three legs|triskel", n_) else "flag_union" if "union" in n_ else \
                     "flag_ireland" if re.search(r"irish|ireland|tricolou?r", n_) else "flag_chequered" if "chequer" in n_ else None
-                for k in range(int(np.clip(raceday.head_count(r["notes"], 1), 1, 4))):
-                    x, y, z, t, f = self.pos(j, col, max(self.base(j, col) + 1.0, raceday.BACK_M.get(r["setback"], 2.0)), k * 2.5)
+                # data/flags.csv (flags.survey): which flag and how it is mounted, per sighting, SEEN or ESTIMATED
+                fs = flag_survey(self.c).get((r.get("film", ""), str(r.get("t_from_s", "")), r["side"]))
+                designs, mount = [which], "garden"
+                if fs:
+                    designs = [d_ for d_ in fs["design"].split(";") if d_] or [which]
+                    mount = fs["mount"] or mount
+                if mount == "none":                     # hung on a wall, in a window, over a hedge or a barrier
+                    cnt["flags_not_on_poles"] = cnt.get("flags_not_on_poles", 0) + 1
+                    continue
+                for k in range(int(np.clip(max(raceday.head_count(r["notes"], 1), len(designs)), 1, 4))):
+                    back_ = raceday.BACK_M.get(r["setback"], 2.0)
+                    if mount == "bracket":              # on the lamp post or house front: at the pavement's back
+                        back_ = min(back_, 1.0)
+                    x, y, z, t, f = self.pos(j, col, max(self.base(j, col) + (0.6 if mount == "bracket" else 1.0), back_), k * 2.5)
                     if self.free(x, y, 0.6):
-                        self.flagpole(x, y, z, rr, which)
+                        self.flagpole(x, y, z, rr, designs[k % len(designs)], mount=mount)
                         cnt["flagpoles"] = cnt.get("flagpoles", 0) + 1
         for r in self.film.unique("furniture", ("van", "cars", "burger_van")):
             j = spot(r)

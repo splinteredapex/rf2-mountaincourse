@@ -214,11 +214,39 @@ flags:
   # mid-wave, so a flag reads as cloth even if the game does not play the frames. 6 x 2 quads both sides = 48 triangles
   # a flag (the v16p S-card: 12); about 55 flags on the lap. cloth: false = the S-card. ESTIMATED shape.
   cloth: true
-  cloth_segments: 6
-  cloth_rows: 2
-  cloth_amp_m: 0.10                # fold depth at the fly end
+  cloth_segments: 8                # 0.22.0: 6 x 2 (48 triangles a flag); 8 x 3 = 96 with the drape (14 Dec)
+  cloth_rows: 3
+  cloth_amp_m: 0.10                # fold depth at the fly end (scaled with the flag)
   cloth_waves: 1.3
   cloth_droop_m: 0.06
+  # Manx flags, 14 Dec (Chris: "drastically improve our use of the flag"; docs/crowds.md "Manx flags"; pipeline/flags.py).
+  # Each switch false = as 0.22.0.
+  manx_svg: true                   # the Manx flag from the public-domain Commons SVG (assets/flags/flag_manx.png):
+                                   # red #CF142B, 1:2, legs clockwise, gold spurs, garters and knee pieces (SEEN: the
+                                   # flag's own specification; FOTW, Wikipedia)
+  back_clockwise: true             # the back face shows its own cell, so the legs run clockwise from both sides (the
+                                   # official two-sided flag; a cheap printed flag would show them mirrored)
+  heading: true                    # white canvas heading tape at the hoist
+  drape: true                      # cloth droops from the hoist by droop_deg at the fly, sized by `poles` (ESTIMATED)
+  droop_deg: [12, 38]              # per flag, drawn at random: a 15 to 30 km/h breeze (ESTIMATED)
+  stand_droop_deg: [55, 75]        # the Grandstand's flags: hanging in the light wind (SEEN: 2023 onboard 1266.6 s)
+  bracket_droop_deg: [45, 70]      # flags on lamp-post brackets and house fronts hang more than they fly (ESTIMATED)
+  wind: {enabled: true, to_deg: 45, jitter_deg: 18}   # all flags fly downwind: to the north-east (degrees anticlockwise
+                                   # from east), the Island's prevailing south-westerly; scatter per flag (ESTIMATED)
+  survey: true                     # data/flags.csv: which flag and its mount per film sighting (SEEN / ESTIMATED)
+  # Poles by mount (ESTIMATED from common products, checked against the 2023 and 2025 onboard frames for proportion):
+  # garden: a 6 m aluminium garden pole with a 6 x 3 ft (1.8 x 0.9 m) flag; spectator: a 3-4 m fibreglass pole on a
+  # fence or bank with a 3 x 1.5 ft (0.9 m) flag (2025 onboard 942.9 s, Creg-ny-Baa: small flags on thin poles along the
+  # rail on the bank top); bracket: a 1.5 m pole leaning out from 3 m up a lamp post or a house front, 5 x 2.5 ft
+  # flag (2023 onboard: Ramsey lamp posts, 38,271-38,410 m); stand: the Grandstand's 6-7 m white poles, 5 x 2.5 ft.
+  # enabled: false = the 0.22.0 pole (3.5-5.5 m, 70 mm, the 1.5 m flag everywhere).
+  poles:
+    enabled: true
+    garden: {h_m: [5.6, 6.4], r_base_m: 0.038, r_top_m: 0.024, flag_m: 1.8}
+    spectator: {h_m: [3.0, 4.2], r_base_m: 0.018, r_top_m: 0.012, flag_m: 0.9}
+    bracket: {h_m: [1.4, 1.7], r_base_m: 0.02, r_top_m: 0.02, flag_m: 1.5}
+    stand: {h_m: [6.0, 7.0], flag_m: 1.5}
+  mount_by_kind: {pub: garden, campsite: garden, car_park: spectator, seats: spectator, bank: spectator}
 
 # Spectators away from the published spots: small groups by settlement, people per 10 m of each side.
 background:
