@@ -595,7 +595,20 @@ scene_fog: {enabled: false, mode: EXP, in_m: 50, out_m: 13000, density: 0.00014,
             variants: {fog_exp: 0.00014, fog_exp_half: 0.00007}}
 # Item 6: .gdb variants (build/lap/rf2/variants/<name>.gdb), the sky block above with these keys changed; the default
 # .gdb stays as is. haze_stock: Loch Drummond's HazeBaseScale (0.8) against our 1.2. Delete the key for none.
-sky_variants: {haze_stock: {HazeBaseScale: 0.8}}
+sky_variants: {haze_v032: {HazeBaseScale: 1.2}}   # 14 Dec: the default is now 0.8 (lighting_film.haze_base); this variant is the old 1.2 for A/B
 # Global irradiance probe and static reflection mapper (pipeline/rf2_files.py): an open stretch of the course, not
 # the built-up start (review-v16a 8). Bishopscourt: open fields and hedges, between town, wood and moor (estimated choice)
 probe: {station_m: 25800, above_m: 2.0}
+# Film-matched lighting (14 Dec, docs/lighting-test.md "Lighting knobs"). Each item has its own `enabled` switch and is laid
+# over `sky` / `probe` above by pipeline/rf2_files.apply_lighting_film (layout files only: windows/layout_only.py
+# installs a change in a minute, no mesh export). Turn one off = the value above, as 0.32.0 and earlier.
+lighting_film:
+  # The far land, sea and far woods already carry the film's distance haze, fitted to the 2023 onboard (mix = 1 -
+  # exp(-d / 7 km), docs/far-view.md), so the game's sky haze on top hazes them twice. Loch Drummond's 0.8 (seen in its
+  # .gdb) in place of our 1.2. Check: Windy Corner and the Verandah, distant hills against the film (ESTIMATED effect).
+  haze_base: {enabled: true, sky: {HazeBaseScale: 0.8}}
+  # Shade in the films is blue-grey, never green (docs/film-2026-explained.md: kerbed bend in shade 48, 52, 53; lit /
+  # shade 5-6 x under trees). The ambient light comes from the global irradiance probe; 2 m up between Bishopscourt's
+  # hedges it sees mostly green hedge and grass. Loch Drummond's global probe sits 4.8 m up (seen). 6 m sees more sky
+  # (ESTIMATED effect: bluer, slightly brighter shade). Check: wall and hedge faces in shade, the road under trees.
+  probe_sky: {enabled: true, probe: {above_m: 6.0}}

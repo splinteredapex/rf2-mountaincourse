@@ -210,6 +210,28 @@ BLEND_SLOTS = [("albedo", "albedoMap", "CUBETST_DIFFUSEMAP", 0), ("overlay", "al
                ("normal", "normalMap", "CUBETST_BUMPMAP", 5)]
 
 
+def scenery_group_of(PS):
+    """config/materials.yaml pbr.scenery -> {material: its stage group} (group_members; docs/lighting-test.md). A material
+    under `materials` that no group names is in group "other". Used by pipeline/textures.py (which materials go on IBL)
+    and windows/ibl_switch.py (flipping an installed package back to legacy by group)."""
+    out = {}
+    for g, names in ((PS or {}).get("group_members") or {}).items():
+        for n in names or []:
+            out[n] = g
+    for n in ((PS or {}).get("materials") or {}):
+        out.setdefault(n, "other")
+    return out
+
+
+def scenery_group_on(group, PS):
+    """Whether stage group `group` is on (pbr.scenery.groups; missing or [all] = every group)."""
+    gs = (PS or {}).get("groups")
+    if gs is None:
+        return True
+    gs = [gs] if isinstance(gs, str) else list(gs)
+    return "all" in gs or group in gs
+
+
 def _adjust(adj, m):
     """Material_Adjust: 0.5 metallic/roughness and 1 elsewhere leave the maps as they are."""
     g = lambda k, d: float(m.get(k, adj.get(k, d)))
@@ -219,7 +241,38 @@ def _adjust(adj, m):
             "Specular": g("specular", 1.0)}
 
 
-def _doc(name, shader, pf, cb, textures):
+# Stock slot layout (Loch Drummond's 30 L2IBLSTANDARD and 12 L2IBLSTANDARDBLEND files, read 14 Dec): the texture list is
+# positional, one entry per shader sampler, and a sampler with no map is written as an inactive placeholder named
+# ":<position>" (Flags null, no texture). STANDARD files hold 4-6 entries (ARMCOA: the four maps then :5, :6), BLEND
+# files always 9 (the five maps then :6, :7, :8 NONTEXTUREDMAP, :9). The road's L2IBLROAD file has always carried its
+# stock count of 11 (and loads); the scenery files up to 0.19.1 carried 4 (STANDARD) and 5 (BLEND).
+# config/materials.yaml pbr.scenery.stock_slots (default on) pads ours to the stock count.
+STOCK_PAD = {"L2IBLSTANDARD": ("CUBETST_BUMPMAP", "CUBETST_BUMPMAP"),
+             "L2IBLSTANDARDBLEND": ("CUBETST_BUMPMAP", "CUBETST_BUMPMAP", "CUBETST_NONTEXTUREDMAP", "CUBETST_BUMPMAP")}
+STOCK_COUNT = {"L2IBLSTANDARD": 6, "L2IBLSTANDARDBLEND": 9}
+
+
+def placeholder(pos, stage="CUBETST_BUMPMAP"):
+    """An unused sampler as stock writes it: inactive, no texture, named by its 1-based position."""
+    return {"AnisoLevel": 0, "ChromaColor": 0, "Flags": None, "FrameCount": 1, "MipBias": 0, "MipLevels": 1,
+            "Name": f":{pos}", "ShaderPass": 0, "ShadowMipBias": 0, "StageType": stage, "TexChannel": 0,
+            "Texture": "", "hasDefault": False, "inactive": True, "runtime": False}
+
+
+def pad_slots(shader, textures):
+    """Pad a scenery file's texture list to the stock count with placeholders (pbr.scenery.stock_slots)."""
+    want = STOCK_COUNT.get(shader, len(textures))
+    stages = STOCK_PAD.get(shader, ())
+    out = list(textures)
+    while len(out) < want:
+        k = len(out) - (want - len(stages))
+        out.append(placeholder(len(out) + 1, stages[k] if 0 <= k < len(stages) else "CUBETST_BUMPMAP"))
+    return out
+
+
+def _doc(name, shader, pf, cb, textures, P=None):
+    if (P or {}).get("stock_slots", True):
+        textures = pad_slots(shader, textures)
     return {"dstBlend": "CUBEAB_ZERO", "flags": list(MAT_FLAGS), "name": name,
             "parameters": {"StandardInfo": standard_info(), "cbParameters": cb},
             "preprocessorFlags": dict(sorted(pf.items())), "refName": "", "shader": shader,
@@ -246,7 +299,7 @@ def standard_json(name, tex, P, m, uv="UV_A", cutout=False, translucent=False, v
     if translucent:
         t = m.get("translucency", P.get("translucency", {}))
         cb["Translucency"] = {"Power": float(t.get("power", 2)), "Scale": float(t.get("scale", 1))}
-    return _doc(name, "L2IBLSTANDARD", pf, cb, textures)
+    return _doc(name, "L2IBLSTANDARD", pf, cb, textures, P)
 
 
 def blend_json(name, tex, P, m, vcol=False):
@@ -266,7 +319,7 @@ def blend_json(name, tex, P, m, vcol=False):
     cb = {"Material_Adjust": _adjust(P.get("adjust", {}), m),
           "UV_Scale": {"Albedo": [1, 1], "AlbedoAlt": [1, 1], "MetalRough": [1, 1], "Normal": [1, 1],
                        "NormalAlt": [1, 1], "aoSpec": [1, 1]}}
-    return _doc(name, "L2IBLSTANDARDBLEND", pf, cb, textures)
+    return _doc(name, "L2IBLSTANDARDBLEND", pf, cb, textures, P)
 
 
 def _srgb_to_lin(c):

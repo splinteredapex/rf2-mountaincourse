@@ -4,7 +4,7 @@
     python windows/layout_only.py --step 0     # back to config/track.yaml as it is
     python windows/layout_only.py --step 1 --aiw   # also rewrite the .aiw (only if the AI or pit settings changed)
     python windows/layout_only.py --variant fog_exp    # the .scn of build/lap/rf2/variants/fog_exp.scn instead
-    python windows/layout_only.py --variant haze_stock # a .gdb variant (sky haze); --step 0 alone goes back to default
+    python windows/layout_only.py --variant haze_v032  # a .gdb variant (sky haze 1.2, as 0.32.0); --step 0 alone goes back to default
     python windows/layout_only.py --aiw-variant box_ids_after_grid_v15   # build/lap/aiw_variants/<name>.aiw as the .aiw
                                                        # (python pipeline/aiw.py lap --variants writes them); --aiw = default
 
@@ -31,7 +31,7 @@ def main():
     ap.add_argument("--aiw", action="store_true", help="also rewrite the .aiw")
     ap.add_argument("--variant", action="append", default=[],
                     help="fog/haze A/B file from build/lap/rf2/variants (config/track.yaml scene_fog.variants, "
-                         "sky_variants), e.g. fog_exp, fog_exp_half, haze_stock; may be given twice (one .scn, one .gdb)")
+                         "sky_variants), e.g. fog_exp, fog_exp_half, haze_v032; may be given twice (one .scn, one .gdb)")
     ap.add_argument("--aiw-variant", default=None,
                     help="install build/lap/aiw_variants/<name>.aiw as the layout's .aiw (pipeline/aiw.py lap --variants)")
     ap.add_argument("--force", action="store_true",

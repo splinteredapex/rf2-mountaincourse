@@ -106,9 +106,9 @@ applies, merged or not.
 ### Fog and haze A/B (item 6)
 
 `rf2_files.py` writes `build/lap/rf2/variants/`: `fog_exp.scn` (EXP 0.00014, colour 196, 213, 237, the game's
-lighting), `fog_exp_half.scn` (0.00007) and `haze_stock.gdb` (HazeBaseScale 0.8, Loch Drummond's, against our 1.2).
+lighting), `fog_exp_half.scn` (0.00007) and `haze_v032.gdb` (HazeBaseScale 1.2, as 0.32.0; the default is 0.8 from 14 Dec, `lighting_film.haze_base`).
 Each differs from the default file in that line only. The default `.scn` and `.gdb` stay as v16u's. In the game:
-`python windows/layout_only.py --variant fog_exp` (add `--variant haze_stock` for both), back with `--step 0`. If the
+`python windows/layout_only.py --variant fog_exp` (add `--variant haze_v032` for both), back with `--step 0`. If the
 fog shows, lower `horizon.far_land.haze_strength`, or the far land is hazed twice.
 
 ### Rig settings for the Sim Centre (the track cannot set these; estimated, to confirm on the rig)
@@ -259,6 +259,8 @@ in those files; estimated = inferred. No game run.
    - **Bisect switch** `pbr.scenery.only: [...]`: when non-empty, only the named materials (of those otherwise on) go on
      IBL. `textures.py lap --only smc_` now also removes the JSONs of materials taken off IBL (it left them before).
    - `pbr.scenery.enabled` stays **false**: the cause is likely, not proven in the game.
+   - **14 Dec night: back on, every group** (Chris), plus the stock slot layout (BLEND files padded to stock's 9 entries)
+     and a by-group fallback on the installed track (`windows/ibl_switch.py`): `docs/lighting-test.md`.
    - Not changed, but untested anywhere: `VERTEXCOLOR @Null` on bld_render (stock never sets it). Test it on its own.
 4. **What Chris tests, in order** (each: `enabled: true`, set `only`, `python pipeline/textures.py lap --only smc_`,
    `python windows/build_mod.py --skip-gmt --moddev`, load, note load or crash; no GMT re-export needed):

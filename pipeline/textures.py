@@ -1412,18 +1412,22 @@ def scenery_pbr_selection(PB):
     """config/materials.yaml pbr.scenery -> {material: its settings} for the materials drawn with the IBL shaders.
     A material is on when it is listed under `materials`, not `enabled: false`, not in `legacy`, and, if its entry
     says `group: vcol` (its look needs vertex colour: ground drift, moor patches, house and wall tints, contact
-    darkening), only when `vcol_group` is true; and, when `only` is a non-empty list (the load-crash bisect, 13 Dec),
-    only if it is named there. Everything else stays on the legacy shader."""
+    darkening), only when `vcol_group` is true; only when its stage group (`group_members`) is in `groups` (14 Dec,
+    docs/lighting-test.md); and, when `only` is a non-empty list (the load-crash bisect, 13 Dec), only if it is named
+    there. Everything else stays on the legacy shader."""
     PS = (PB or {}).get("scenery") or {}
     if not (PB or {}).get("enabled") or not PS.get("enabled", True):
         return {}
     legacy = set(PS.get("legacy") or [])
     vg = bool(PS.get("vcol_group", False))
     only = set(PS.get("only") or [])   # bisect switch: when set, only these (of those otherwise on) go on IBL
+    group_of = materials_json.scenery_group_of(PS)   # staged switch (14 Dec): pbr.scenery.groups
     out = {}
     for k, v in (PS.get("materials") or {}).items():
         v = v or {}
         if k in legacy or not v.get("enabled", True) or (v.get("group") == "vcol" and not vg):
+            continue
+        if not materials_json.scenery_group_on(group_of[k], PS):
             continue
         if only and k not in only:
             continue

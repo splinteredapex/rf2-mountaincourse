@@ -114,6 +114,27 @@ def _hm(text: str) -> int:
     return int(h) * 60 + int(m)
 
 
+def apply_lighting_film(track):
+    """config/track.yaml `lighting_film` (14 Dec, docs/lighting-test.md): film-matched sky and ambient settings, each
+    behind its own `enabled` switch, laid over `sky` and `probe` before anything is written (so sky_variants still override
+    them). Returns a new dict; track.yaml itself is unchanged. With every switch off the files are as before."""
+    lf = track.get("lighting_film") or {}
+    out = dict(track)
+    sky = dict(track.get("sky") or {})
+    for item in lf.values():
+        if isinstance(item, dict) and item.get("enabled") and item.get("sky"):
+            sky.update(item["sky"])
+    if sky:
+        out["sky"] = sky
+    probe = dict(track.get("probe") or {})
+    for item in lf.values():
+        if isinstance(item, dict) and item.get("enabled") and item.get("probe"):
+            probe.update(item["probe"])
+    if probe:
+        out["probe"] = probe
+    return out
+
+
 def gdb_text(layout, venue, cfg, track, info):
     """The track database: name, place and date (which set the sun), session rules, track limits.
     Settings come from config/track.yaml; see docs/track-settings.md for what each one does."""
@@ -504,6 +525,7 @@ def main(section="lap", config=None):
     # 8 MB for a stock track, because 3.3 M triangles were collidable).
     track_path = root / "config/track.yaml"
     track = yaml.safe_load(track_path.read_text()) if track_path.exists() else {}
+    track = apply_lighting_film(track)
     col = {"terrain": False, "solid_reach_m": 12.0, **(track.get("collision") or {})}
     paint = bool((track.get("markings") or {}).get("collide", False))
     reach(rows, out)

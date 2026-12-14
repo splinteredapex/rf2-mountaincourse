@@ -361,7 +361,12 @@ pbr:
   # mean sRGB colour; leave both out to keep config `colour`/`tint` as it is. Every value is an estimate
   # until seen in the game (live in the Material Editor, http://localhost:5397/materialeditor/).
   scenery:
-    enabled: false   # 0.19.2 (13 Dec): off; 0.18.0 and 0.19.1 crashed on load right after the game set up ps30_IBLStandard (first use of the scenery IBL materials in game, v16r on)
+    # 14 Dec night (Chris, via the lighting pass; docs/lighting-test.md): back ON, every group, with the crash fix below
+    # (bc3_srgb albedos) and the stock slot layout. History: 0.19.2 (13 Dec) off; 0.18.0 and 0.19.1 crashed on load right
+    # after the game set up ps30_IBLStandard (first use of the scenery IBL materials in game, v16r on).
+    # If a build will not load: `python windows/ibl_switch.py --legacy all` flips the INSTALLED package back to the
+    # legacy shaders in seconds (no build, no GMT export); `--legacy <group>` for one group. docs/lighting-test.md.
+    enabled: true
     # Most likely cause (13 Dec night, rFMini.dmp of 0.19.1 + traces; docs/performance.md "Load time, 13 Dec", part A):
     # the fatal error came while the game loaded smc_water_Alb, the albedo of the first scenery IBL mesh in the .scn
     # (Terrain_002_water), and the crash is the game's own deliberate stop (mov [0], 5) after "Err: Failed". Every scenery
@@ -373,6 +378,33 @@ pbr:
     # rest on legacy. Test order in docs/performance.md "Load time, 13 Dec" A.4: [water] first, then one of each kind.
     # [] = no restriction. Needs enabled: true, then `textures.py lap --only smc_` and `build_mod.py --skip-gmt`.
     only: []
+    # STAGED SWITCH (14 Dec, docs/lighting-test.md): the groups drawn with the IBL shaders; a material whose group is not
+    # listed stays on the legacy shader. [all] = every group. Members in `group_members` below (every material under
+    # `materials` belongs to exactly one; tests/test_lighting.py checks). `junctions` = road_mouth/road_side, the only
+    # L2IBLSTANDARDBLEND users that are not vertex-coloured (the shader 0.18.0 died on first); ground, walls, houses and
+    # bark are the vertex-colour materials (they also need vcol_group: true). The same group names work in
+    # windows/ibl_switch.py, which flips an installed package without a rebuild.
+    groups: [all]
+    group_members:
+      kit:       [air_fence, air_fence_blue, air_fence_white, board_red, board_blue, board_black, bale_black_wrap,
+                  bale_wrap_gloss, bale_white, bale_orange, block_white_wrap, block_chevron, banner, awning,
+                  barrier_red_white, barrier_yellow, barrier_grey, metal, fence_mesh, fence, marshal_hut, scoreboard,
+                  sign, signal, post_red, straw]
+      water:     [water]
+      buildings: [bld_window, bld_door, bld_brand, bld_render]
+      foliage:   [tree_crown, far_canopy, veg_crowns, veg_clusters]
+      junctions: [road_mouth, road_side]
+      ground:    [grass_verge, grass_terrain, field, lawn, scrub, moor_grass, moor_bank, moor_verge, woodland, sand,
+                  verge_stone, verge_earth, verge_ditch, rock, carpark, hardstanding, far_town, bank]
+      walls:     [hedge, hedge_edge, veg_shrubs, veg_moor, stone_wall, wall_moor, wall_house, wall_white, wall_industrial,
+                  wall_brick]
+      houses:    [roof_slate, roof_flat, bld_pebbledash, bld_stone, bld_brick, bld_brick_buff, bld_cladding, bld_timber,
+                  bld_concrete, bld_slate, bld_tile, bld_metalroof, bld_flatroof]
+      bark:      [tree_trunk, tree_bark_rough, tree_bark_smooth, tree_bark_cherry, tree_bark_birch, tree_bark_plates]
+    # Stock slot layout (14 Dec, Loch Drummond's files read field by field; docs/lighting-test.md "What differs from
+    # stock"): pad each file's texture list to the stock count (STANDARD 6, BLEND 9) with inactive placeholders, as every
+    # stock BLEND file and most STANDARD files do. false = 4 / 5 entries as up to 0.19.1. Needs `textures.py lap --only smc_`.
+    stock_slots: true
     vertex_colour: true          # VERTEXCOLOR on for materials that use vertex colour (vcol drift; house and
                                  # bark tints). Stock never switches it on: if the game ignores it, ground loses
                                  # its km drift and tinted families their tints (check first, review-v16r)
@@ -392,13 +424,13 @@ pbr:
     # `python pipeline/textures.py lap --only smc_` and `windows/build_mod.py --skip-gmt` (no GMT re-export: the game
     # swaps the material by name). Levels: roughness ranges and metal are ESTIMATED (stock Armco metal 0.67, foliage
     # roughness 0.78, concrete 0.83: seen); albedo is the legacy colour unchanged (lum/sat only where noted).
-    legacy: [road_mouth, road_side]   # 0.19.1 (13 Dec): L2IBLSTANDARDBLEND crashed the game on load (null write after compiling ps30_IBLStandardBlend, first use; Run 0.18.0). Names listed here stay on the legacy shader whatever their line says
+    legacy: []   # 14 Dec night: empty (junctions back on IBL with everything else). Was [road_mouth, road_side] from 0.19.1 (13 Dec): L2IBLSTANDARDBLEND crashed the game on load (null write after compiling ps30_IBLStandardBlend, first use; Run 0.18.0). Names listed here stay on the legacy shader whatever their line says
     # VERTEX-COLOUR GROUP (`group: vcol`), OFF: these materials get their look partly from vertex colour (km drift,
     # moor heather/flush patches, house and wall tints, mossy and shaded wall faces, contact darkening at the feet).
     # Stock never turns VERTEXCOLOR on, so whether the IBL shaders honour it is unconfirmed. Turn this on once the
     # bld_render test passes in the game (houses in several colours, not all one pale colour; docs/pbr-materials.md
     # "Test in the game" 1). Until then they stay on the legacy shader, which draws their vertex colour (seen).
-    vcol_group: false
+    vcol_group: true   # 14 Dec night: on with everything else (Chris); back to legacy in the game: ibl_switch.py --legacy ground,walls,houses,bark
     # BC5 normal maps (smc_<grain>_Nm, two channels, as stock stores its IBL _NM maps: seen) for the IBL scenery
     # instead of the shared DXT1 n_<grain>: less banding in near relief, +1 byte a texel per grain. Our own encoder
     # (pipeline/textures.py write_bc5; texconv is not on the PC). OFF until the IBL scenery has been seen once in the
