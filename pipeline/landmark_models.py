@@ -2685,12 +2685,15 @@ def wings(lm, it, poly, st, lay, surface, P):
     taken = []
     for wg in o.get("wings", []):
         f0, f1 = wg["along"]
-        d = float(wg.get("depth_m", D))
-        p0, p1 = at(f0), at(f1)
+        sb = float(wg.get("set_back_m", 0.0))                    # front wall this far behind the footprint's front
+        d = float(wg.get("depth_m", D)) - sb
+        p0, p1 = at(f0, sb), at(f1, sb)
         w = float(np.linalg.norm(p1 - p0))
         ze = zg + float(wg.get("eave_m", 5.6))
         rect_ = [p0, p1, p1 - out * d, p0 - out * d]
         taken.append(shapely.Polygon(rect_))
+        if sb > 0:                                               # the strip in front stays open (a veranda, a balcony)
+            taken.append(shapely.Polygon([at(f0), at(f1), p1, p0]))
         _prism(lay, KIND, wg.get("look", wall), rect_, zb, ze, P, top=False)
         pitch = math.radians(float(wg.get("pitch_deg", 40.0)))
         if wg.get("ridge", "across") == "across":
@@ -2708,16 +2711,67 @@ def wings(lm, it, poly, st, lay, surface, P):
                              [P(*e_, ze - 0.05), P(*(e_ + out * 0.0), ze + 0.25), P(*(mid + out * 0.05), ze + rise + 0.3), P(*(mid + out * 0.05), ze + rise)][::(1 if s_ > 0 else -1)],
                              np.array([*out, 0.0]), corners=False)
             top_ridge = ze + rise
+            ridge = (mid, mid - out * d)
+            ridge_z = ze + rise * (w / 2 + 0.25) / (w / 2)
+            if wg.get("barge"):                                  # dark bargeboards up both raking edges of the gable
+                for s_ in (-1, 1):
+                    e_ = mid + t * s_ * (w / 2 + 0.25) + out * 0.06
+                    _strut(lay, KIND, wg["barge"], e_, ze - 0.05, mid + out * 0.06, ze + rise * (w / 2 + 0.25) / (w / 2) - 0.05, P,
+                           w=0.22)
         else:
             rise = d / 2 * math.tan(pitch)
             gable_roof(lay, wg.get("roof", roof), c, p0 - out * d / 2, p1 - out * d / 2, d / 2 + 0.3, ze, rise * (d / 2 + 0.3) / (d / 2), P,
                        ends_look=wg.get("look", wall))
             top_ridge = ze + rise
+            ridge = (p0 - out * d / 2, p1 - out * d / 2)
+            ridge_z = ze + rise * (d / 2 + 0.3) / (d / 2)
+        if wg.get("ridge_look"):                                 # a ridge of tiles in another colour (orange clay)
+            r0_, r1_ = ridge
+            rl_ = float(np.linalg.norm(r1_ - r0_))
+            rm_ = (r0_ + r1_) / 2
+            _abox(lay, "Roofs", wg["ridge_look"], rm_[0], rm_[1], ridge_z - 0.04, P, rl_, 0.26, 0.14,
+                  math.atan2(*(r1_ - r0_)[::-1]))
+        for dm in wg.get("dormers", []) or []:                   # wall dormers rising through the eave (ridge: along)
+            q0 = at(f0 + (f1 - f0) * float(dm["at"]), sb)
+            wd, z_lo, z_hi = float(dm.get("w", 1.9)), zg + float(dm.get("from_m", 3.0)), zg + float(dm.get("to_m", 5.6))
+            dep = (z_hi - ze) / max(math.tan(pitch), 0.2) + 0.3
+            l0, r0 = q0 - t * wd / 2, q0 + t * wd / 2
+            l1, r1 = l0 - out * dep, r0 - out * dep
+            rect(lay, dm.get("look", wg.get("look", wall)), c, l0, r0, z_lo, z_hi, out, P, 0.0)
+            for p_, q_ in ((l1, l0), (r0, r1)):
+                tt = (q_ - p_) / np.linalg.norm(q_ - p_)
+                rect(lay, dm.get("look", wg.get("look", wall)), c, p_, q_, ze - 0.1, z_hi, np.array([tt[1], -tt[0]]), P, 0.0)
+            drise = (wd / 2 + 0.2) * math.tan(math.radians(float(dm.get("pitch_deg", 45.0))))
+            gable_roof(lay, wg.get("roof", roof), c, q0 + out * 0.3, q0 - out * dep, wd / 2 + 0.2, z_hi, drise, P, ends_look=None)
+            lay.look(KIND, dm.get("look", wg.get("look", wall)), c[0], c[1],
+                     [P(*(l0 + out * 0.01), z_hi), P(*(r0 + out * 0.01), z_hi), P(*(q0 + out * 0.01), z_hi + drise * wd / 2 / (wd / 2 + 0.2))],
+                     np.array([*out, 0.0]), corners=False)
+            if dm.get("barge"):
+                for s_ in (-1, 1):
+                    _strut(lay, KIND, dm["barge"], q0 + t * s_ * (wd / 2 + 0.2) + out * 0.32, z_hi - 0.05, q0 + out * 0.32,
+                           z_hi + drise - 0.05, P, w=0.16)
+            gw = float(dm.get("glass_w", wd - 0.5))
+            window(lay, c, q0, t, out, z_lo + 0.05, gw, z_hi - z_lo - 0.35, P, dm.get("frame", frame), sill=False,
+                   style=dm.get("window_style", wstyle))
         rect(lay, plinth, c, p0, p1, zb, zg + 0.45, out, P, 0.02)
         # windows: columns on the front, storeys high; on the outer side faces (first wing: its start; last: its end)
         storeys = int(wg.get("storeys", 2))
         sh = float(wg.get("storey_h", 2.8))
+        for op in wg.get("openings", []) or []:                  # openings set one by one (replace the columns)
+            q_ = p0 + (p1 - p0) * float(op["at"])
+            z_ = zg + float(op.get("z", 0.85))
+            ow, oh = float(op.get("w", 1.0)), float(op.get("h", 1.3))
+            if op.get("door"):
+                door(lay, c, q_, t, out, z_, P, op.get("look", "trim_black"), op.get("frame", frame), w=ow, h=oh, fanlight=False)
+            elif op.get("arched"):                               # round-headed: h is the straight part, the arch adds w/2
+                lancet(lay, c, q_, t, out, z_, ow, oh, P, surround=op.get("surround", "chimney_brick"),
+                       glass=op.get("glass", "window"), round_head=True)
+            else:
+                window(lay, c, q_, t, out, z_, ow, oh, P, op.get("frame", frame), style=op.get("style", wstyle),
+                       sill=op.get("sill", True))
         cols = wg.get("cols")
+        if wg.get("openings") is not None:
+            cols = []
         if cols is None:
             n_ = max(1, int((w - 0.8) // 2.4))
             cols = [(k_ + 0.5) / n_ for k_ in range(n_)]
@@ -2765,10 +2819,24 @@ def wings(lm, it, poly, st, lay, surface, P):
         w_, dep, h_ = float(by.get("w", 3.6)), float(by.get("depth", 1.4)), float(by.get("h", 3.2))
         q = m_ + out * dep / 2
         _abox(lay, KIND, by.get("look", wall), q[0], q[1], zb, P, w_, dep, zg + h_ - zb, hd)
-        _abox(lay, KIND, "trim_black", q[0], q[1], zg + h_ - 0.3, P, w_ + 0.1, dep + 0.1, 0.3, hd)       # dark fascia
         rect(lay, plinth, c, m_ - t * w_ / 2 + out * dep, m_ + t * w_ / 2 + out * dep, zb, zg + 0.45, out, P, 0.02)
         for f_ in by.get("windows", [-0.27, 0.0, 0.27]):
-            window(lay, c, m_ + t * w_ * float(f_) + out * dep, t, out, zg + 0.9, 0.85, 1.4, P, frame, style=wstyle, sill=False)
+            window(lay, c, m_ + t * w_ * float(f_) + out * dep, t, out, zg + 0.9, float(by.get("window_w", 0.85)),
+                   float(by.get("window_h", 1.4)), P, by.get("frame", frame), style=by.get("window_style", wstyle), sill=False)
+        cn = by.get("canopy")
+        if cn:                                                   # a slate lean-to canopy over the bay, no balustrade
+            cw, cp = w_ + 2 * float(cn.get("over_m", 0.25)), dep + float(cn.get("over_m", 0.25))
+            z_lo, z_hi = zg + h_, zg + h_ + float(cn.get("rise_m", 0.6))
+            e0, e1 = m_ - t * cw / 2 + out * cp, m_ + t * cw / 2 + out * cp
+            w0, w1 = m_ - t * cw / 2, m_ + t * cw / 2
+            lay.look("Roofs", cn.get("look", roof), c[0], c[1], [P(*e0, z_lo), P(*e1, z_lo), P(*w1, z_hi), P(*w0, z_hi)],
+                     np.array([*out, 1.5]), corners=True)
+            for a_, b_, s_ in ((w0, e0, -1), (e1, w1, 1)):      # the canopy's triangular cheeks
+                lay.look(KIND, by.get("look", wall), c[0], c[1], [P(*a_, z_lo), P(*b_, z_lo), P(*a_, z_hi)][::(1 if s_ < 0 else -1)],
+                         np.array([*(t * s_), 0.0]), corners=False)
+            rect(lay, cn.get("fascia", "trim_black"), c, e0, e1, z_lo - 0.18, z_lo, out, P, 0.01)
+            continue
+        _abox(lay, KIND, "trim_black", q[0], q[1], zg + h_ - 0.3, P, w_ + 0.1, dep + 0.1, 0.3, hd)       # dark fascia
         e0, e1 = m_ - t * w_ / 2 + out * (dep - 0.1), m_ + t * w_ / 2 + out * (dep - 0.1)
         _balustrade(lay, c, e0, e1, out, zg + h_, P)
         for e_, s_ in ((m_ - t * (w_ / 2 - 0.1), -1), (m_ + t * (w_ / 2 - 0.1), 1)):
@@ -2793,6 +2861,46 @@ def wings(lm, it, poly, st, lay, surface, P):
             _balustrade(lay, c, e_ + t * -s_ * 0.1, e_ + t * -s_ * 0.1 + out * (dep - 0.1), t * s_, zg + h_, P)
         for f_ in col.get("doors", []):
             door(lay, c, p0 + (p1 - p0) * float(f_), t, out, zg, P, col.get("door_look", "trim_black"), frame, fanlight=False)
+    # first-floor balcony over a ground-floor veranda (the Joey Dunlop Foundation, 14 Dec): a deck `depth` deep from the
+    # footprint's front, carried on posts at its outer edge, a railing round it, a fascia board along its front edge
+    # with a branding panel on it (config/branding.yaml), and the deck's underside as the veranda ceiling
+    bl = o.get("balcony")
+    if bl:
+        f0, f1 = bl["along"]
+        dep, zd = float(bl.get("depth", 2.0)), zg + float(bl.get("deck_m", 3.0))
+        e0, e1 = at(f0) + out * float(bl.get("out_m", 0.0)), at(f1) + out * float(bl.get("out_m", 0.0))
+        w0, w1 = e0 - out * dep, e1 - out * dep
+        w_ = float(np.linalg.norm(e1 - e0))
+        fh = float(bl.get("fascia_h", 0.5))
+        q = (e0 + e1) / 2 - out * dep / 2
+        _abox(lay, KIND, bl.get("deck_look", "concrete"), q[0], q[1], zd - fh, P, w_, dep, fh, hd)
+        rect(lay, bl.get("fascia_look", "trim_black"), c, e0, e1, zd - fh, zd, out, P, 0.01)
+        for e_, s_ in ((e0, -1), (e1, 1)):                      # the fascia's ends
+            rect(lay, bl.get("fascia_look", "trim_black"), c, e_ - out * dep, e_, zd - fh, zd, t * s_, P, 0.01)
+        sg = bl.get("sign")
+        if sg and brand_image(sg.get("image")):
+            m_ = at(f0 + (f1 - f0) * float(sg.get("at", 0.5))) + out * float(bl.get("out_m", 0.0))
+            tr = np.array([-out[1], out[0]])                     # the viewer's right, facing the front (t may run either way)
+            brand_at(lay, c, m_, tr, out, zd - fh + float(sg.get("inset_m", 0.04)), fh - 2 * float(sg.get("inset_m", 0.04)),
+                     sg["image"], P, max_w=float(sg.get("max_w", w_ - 0.4)), off=0.03)
+        n_p = max(2, int(round(w_ / float(bl.get("post_m", 3.0)))) + 1)
+        for k_ in range(n_p):
+            pq = e0 + (e1 - e0) * (k_ / (n_p - 1)) - out * 0.15 - t * (0.1 if k_ == n_p - 1 else -0.1 if k_ == 0 else 0.0)
+            _abox(lay, KIND, bl.get("post_look", "frame_white"), pq[0], pq[1], zb, P, 0.16, 0.16, zd - fh - zb, hd, top=False)
+        rl = bl.get("rail_look", "frame_white")
+        rh = float(bl.get("rail_h", 1.0))
+        _balustrade(lay, c, e0 - out * 0.05, e1 - out * 0.05, out, zd, P, h=rh, look=rl, pitch=float(bl.get("rail_pitch", 0.3)))
+        for e_, s_ in ((e0, -1), (e1, 1)):
+            if s_ < 0 and bl.get("rail_start", True) or s_ > 0 and bl.get("rail_end", True):
+                _balustrade(lay, c, e_ - out * 0.05, e_ - out * dep, t * s_, zd, P, h=rh, look=rl, pitch=float(bl.get("rail_pitch", 0.3)))
+        for op in bl.get("ground", []) or []:                   # doors and windows on the wall under the veranda
+            q_ = w0 + (w1 - w0) * float(op["at"])
+            if op.get("door"):
+                door(lay, c, q_, t, out, zg, P, op.get("look", "trim_black"), op.get("frame", frame), w=float(op.get("w", 1.0)),
+                     h=float(op.get("h", 2.1)), fanlight=False)
+            else:
+                window(lay, c, q_, t, out, zg + float(op.get("z", 0.8)), float(op.get("w", 1.2)), float(op.get("h", 1.4)), P,
+                       op.get("frame", frame), style=op.get("style", wstyle))
     # the rest of the footprint: a single-storey flat-roofed back range
     if taken:
         rest = poly.difference(shapely.unary_union(taken).buffer(0.05))

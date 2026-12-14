@@ -401,3 +401,32 @@ objects; whole section): Gooseneck 40.3-41.6 km 248,955 / 108 -> 249,961 / 108 (
 51.8-52.5 km 84,761 / 75 -> 84,801 / 75; Creg-ny-Baa 54.9-55.7 km 180,116 / 157 -> 180,014 / 156. Textures: one
 512 x 256 map (`fence_heras`, 0.17 MB with mips). With the Quarterbridge horizon change (docs/scenery.md) the lap
 loses about 26 k triangles.
+
+## The Joey Dunlop Foundation, Braddan Bridge (14 Dec 2026)
+
+Chris: "The house behind the Jubilee Oak is the Joey Dunlop Foundation building. We need to remodel this to more closely
+match the real life building." References: his Google Street View screenshot (Sept 2010; reference only, kept in
+`work/aerials/`, not committed), the 2023 onboard (75.9-76.7 s), the 2016 Higgins onboard (195.3-196.2 s; the 2025
+Harrison film shows only the fisheye sky here), his aerial of 13 Dec. Map footprint 19.2 x 8.9 m, front facing 173 deg,
+about 30 m beyond the left-hander at 2,640-2,655 m.
+
+| Fact | Source | Modelled (`config/landmarks.yaml`, `model: wings`) |
+| --- | --- | --- |
+| Red brick, steep dark slate, orange ridge tiles | SV 2010; 2023 film | `brick_red`, `slate_dark`, `ridge_look: pot_terracotta` (new) |
+| West front gable: two tall round-arched windows upstairs, a ground-floor bay under a slate canopy | SV 2010; 2023 75.9 s; 2016 195.6 s | `openings` with `arched: true` (new; `lancet` round head), `bay.canopy` (new) |
+| Main roof along the front with two gabled dormers, dark bargeboards | SV 2010; 2023; aerial | `dormers` (new: wall dormers rising from the balcony through the eave), `barge` (new) |
+| East end: in 2010 and 2016 a plain side gable; by 2023 a second, wider front gable with two round-arched windows behind the balcony | 2016 195.3-196.2 s; 2023 75.9-76.2 s; aerial; Geograph 7602773 (15 Aug 2023) | the 2023 state: a front gable over the east 38 % |
+| First-floor balcony, white railing, over a veranda on white posts, the full front east of the west gable | SV 2010; 2023 (the railing continues in front of the east gable) | `balcony` (new): deck 2.0 m deep at 3.0 m, posts every 3.2 m, railing, walls behind set back (`set_back_m`, new) |
+| Black fascia, "The Joey Dunlop Foundation" in yellow bold serif | SV 2010; 2023 75.9-76.2 s (yellow on black still there) | `config/branding.yaml` `jdf_fascia` (Georgia Bold, #e9c227), centred on the balcony front |
+| Dry-stone wall and green cabinet at the road (2010) | SV 2010; the aerial and the 2023 film show the paved forecourt and race barriers instead | not drawn (the forecourt entry is unchanged) |
+
+ESTIMATED: every height (eaves 4.2-5.2 m, ridges 8.0-8.7 m), pitches (45-50 deg), the front's split (east gable 38 %,
+dormer range 32 %, west gable 30 %), window sizes, the ground-floor openings under the veranda (hidden by spectators in
+both films), the balcony depth. Not drawn: the stair at the balcony's east end (2010), the rear part the aerial shows
+behind the mapped footprint. Switch: `enabled: false` on the new entry and `true` on "0.22 cottage" below it.
+
+Cost, temporary section 2.35-2.95 km (built without a crash at the Jubilee Oak island): the house 524 -> 652 triangles,
++1 object (its branding quad joins the bld_brand material); whole section 360,021 -> 360,149 triangles, 229 -> 230
+objects; worst 180-degree view 355,293 -> 355,419. Textures: none added; the fascia panel (973 x 54 px) fits the
+existing 2048 x 1024 branding atlas. Offline render from 2,610 m compared with the 2023 frame at 75.9 s: massing,
+gables, arched windows, balcony and lettering read as in the film.
