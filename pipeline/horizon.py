@@ -177,14 +177,25 @@ def shell(out: Out, name, material, x0, y0, cell, mask, top, ground, tile_m, ori
                     d_ = float(np.hypot(pb[0] - pa[0], pb[1] - pa[1]))
                     # the foot stands out from the lid's edge, so the side slopes like the flank of a crown, not a box
                     ka, kb = min(0.3 * node_h[p], 0.45 * cell), min(0.3 * node_h[q], 0.45 * cell)
+                    side_k, crown_k = 0.82, 1.0
+                    nf = soft.get("near")
+                    if nf:
+                        # near_flanks (capture review 0.19.2 WP7): within to_m of the course a flank is the "flat
+                        # green slab" of the captures (Ballahutchin c005_025, 42,733): it slopes out further, sits in
+                        # the shade under the crowns, and its crown strip stands taller and more ragged
+                        dm = float(nf["dist"]((X[p] + X[q]) / 2, (Y[p] + Y[q]) / 2))
+                        t_ = float(np.clip((nf["to_m"] - dm) / max(nf["to_m"] - nf["from_m"], 1.0), 0.0, 1.0))
+                        ka, kb = (min(v_ * (1 + t_ * (nf["foot_k"] - 1)), 0.9 * cell) for v_ in (ka, kb))
+                        side_k = 0.82 + t_ * (nf["shade"] - 0.82)
+                        crown_k = 1.0 + t_ * (nf["crown_k"] - 1.0)
                     us = hash01(i * 4 + k_, j, seed + 24)
                     quad([(pa[0] + NV[p][0] * ka, pa[1] + NV[p][1] * ka, G[p] - 0.5 - z0), (pb[0] + NV[q][0] * kb, pb[1] + NV[q][1] * kb, G[q] - 0.5 - z0),
                           (*pb, G[q] + node_h[q] - z0), (*pa, G[p] + node_h[p] - z0)],
                          [(us, 0.03), (us + d_ / L_, 0.03), (us + d_ / L_, 0.03 + min((node_h[q] + 0.5) / (L_ / 2), 0.44)),
                           (us, 0.03 + min((node_h[p] + 0.5) / (L_ / 2), 0.44))])
-                    cols.extend([tuple(shade * 0.82)] * 4)                   # the solid side sits in shade
+                    cols.extend([tuple(shade * side_k)] * 4)                 # the solid side sits in shade
                     strip(pa, pb, G[p] + node_h[p] - 0.3 - z0, G[q] + node_h[q] - 0.3 - z0,
-                          G[p] + node_h[p] + fr[p] - z0, G[q] + node_h[q] + fr[q] - z0, k_)
+                          G[p] + node_h[p] + fr[p] * crown_k - z0, G[q] + node_h[q] + fr[q] * crown_k - z0, k_)
                 if soft.get("tufts"):
                     az = np.pi * hash01(i, j, seed + 31)
                     mx, my = np.mean([X[p] for p in c]) - e0, np.mean([Y[p] for p in c]) - n0
@@ -272,6 +283,13 @@ def main(section="lap", config=None):
         want = np.asarray(c.get("canopy_rgb", [60, 80, 46]), float) / 255.0 * (1 - f) + haze_rgb * f
         return np.clip(want / farland.TREELINE_MEAN, 0, 1)
     soft = bool(c.get("soft_treeline", True))
+    # near_flanks (capture review 0.19.2 WP7, "far slabs"): FarWoods and FarHedges flanks nearer the course than to_m.
+    # SEEN: the slab in the 0.19.2 game (Ballahutchin c005_025, 42,733 c025_001, 13,772, Sulby) where the 2023 film
+    # shows a field's far edge of single crowns over dark shade. ESTIMATED: every number. enabled: false = as 0.19.2.
+    nf_c = c.get("near_flanks") or {}
+    near_fl = ({"dist": dist, "from_m": float(nf_c.get("from_m", 80.0)), "to_m": float(nf_c.get("to_m", 300.0)),
+                "foot_k": float(nf_c.get("foot_k", 2.2)), "shade": float(nf_c.get("shade", 0.55)),
+                "crown_k": float(nf_c.get("crown_k", 1.6))} if nf_c.get("enabled", False) else None)
 
     # ------------------------------------------------------------------ the island and the sea
     h = float(c["cell_m"])
@@ -384,7 +402,7 @@ def main(section="lap", config=None):
         stats["far_wood_km2"] = round(float(wood.sum() * cell * cell / 1e6), 2)
         stats["far_wood_objects"] = shell(out, "FarWoods", "far_treeline" if soft else "far_canopy", x0, y0, cell, wood,
                                           np.clip(top, 4.0, 30.0) * 0.92, ground, c["woods_tile_m"], origin, jitter=0.3, seed=1,
-                                          soft={"tint": canopy_tint, "tufts": True} if soft else None)
+                                          soft={"tint": canopy_tint, "tufts": True, "near": near_fl} if soft else None)
         wood_fine = wood
 
         cell_h, x0h, y0h, Bh, fliph = blocks(c["hedge_cell_m"])
@@ -463,7 +481,7 @@ def main(section="lap", config=None):
         stats["far_hedge_objects"] = shell(out, "FarHedges", "far_treeline" if soft else "far_canopy", x0h, y0h, cell_h, hedge | copse,
                                            top_h, ground, c["hedge_tile_m"],
                                            origin, jitter=0.15, seed=5, vary=0.35,
-                                           soft={"tint": canopy_tint, "tufts": False, "surface": 0.85} if soft else None)
+                                           soft={"tint": canopy_tint, "tufts": False, "surface": 0.85, "near": near_fl} if soft else None)
 
     # ------------------------------------------------------------------ distant buildings
     line = shapely.LineString(cl)

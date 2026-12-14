@@ -1488,7 +1488,7 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
             # the Mountain's low plants (Mountain look v2, 13 Dec; pipeline/moorart.py, our own drawing): cut-out cards
             # on the legacy shader, so the clumps keep their vertex colour (ground patch tint, darkened feet)
             import moorart
-            a = moorart.atlas()
+            a = moorart.atlas(palette=str((C0.get("moor_art") or {}).get("palette", "v2")))
             mp = (C0.get("moor_photo") or {})
             if mp.get("enabled", False):   # re-texture phase 2: cards filled from CC0 plant photos (pipeline/plantphoto.py)
                 import plantphoto

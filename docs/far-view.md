@@ -86,8 +86,9 @@ Textures: +192 MB (31 maps at 2048, 16 at 1024, 8 at 512, the sea, the crown str
 
 ## Not done
 
-- The near terrain (road to 1.5 km, `build_track.py`) still has one grass and no parcels: over a hedge the first
-  field is plain. The parcel map could tint its vertex colours (30 m grid: coarse but enough for whole fields).
+- The near terrain (road to 1.5 km, `build_track.py`): done 14 Dec, each field parcel tints its vertex colours
+  (`pipeline/fieldtint.py`, `config/materials.yaml` `field_parcels`; docs/scenery.md "Moor plants, moor water, far slabs
+  and fields"). The parcel edges are as sharp as the terrain's vertices.
 - Single far trees (`TreesFar`, `Trees`) carry no distance tint.
 - Snaefell's summit buildings and masts, the Laxey wheel, Douglas's sea front: not modelled as landmarks from afar.
 - Six of the twelve places are not rendered; no second film was measured.
