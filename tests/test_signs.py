@@ -5,7 +5,18 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
-from sign_faces import Faces, SYMBOLS  # noqa: E402
+from sign_faces import Faces, SYMBOLS, map_sign_layout, parse_map_spec  # noqa: E402
+
+QUARTERBRIDGE = "ahead=plane:Castletown;The South|A5 / left=Douglas / right=Peel|A1 / symbol=double_roundabout"
+
+
+def test_map_sign_spec_and_layout():
+    s = parse_map_spec(QUARTERBRIDGE)
+    assert s["symbol"] == "double_roundabout"
+    assert s["ahead"] == dict(lines=["Castletown", "The South"], ref="A5", plane=True)
+    assert s["left"]["lines"] == ["Douglas"] and s["right"]["ref"] == "A1"
+    w, h, _ = map_sign_layout(QUARTERBRIDGE)
+    assert 1.4 < w / h < 2.4                                  # wider than tall, as the sign in the photo
 
 
 def test_atlas_packs_every_face():
@@ -16,7 +27,8 @@ def test_atlas_packs_every_face():
              F.add("chevron", 1.2, 0.4, right=True, colour="black"),
              F.add("place", 1.5, 0.6, lines=("Kirk Michael", "Balley Keeill Vaayl"), x_m=0.1, italic_last=True),
              F.add("direction", 1.4, 0.4, text="Peel", ref="A1", right=False, x_m=0.1),
-             F.add("direction", 1.4, 0.4, text="Peel", ref="A1", right=True, x_m=0.1, style="green")]
+             F.add("direction", 1.4, 0.4, text="Peel", ref="A1", right=True, x_m=0.1, style="green"),
+             F.add("direction_map", 1.82, 1.0, text=QUARTERBRIDGE)]
     assert F.add("speed", 0.6, 0.6, mph=30) in keys          # same parameters, same face
     img = F.pack()
     assert img.shape[1] == 2048 and img.shape[0] & (img.shape[0] - 1) == 0

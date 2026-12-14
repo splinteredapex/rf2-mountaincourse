@@ -327,7 +327,8 @@ DIAGRAM = {"bend_left": "512", "bend_right": "512", "double_bend_left": "513", "
            "narrows": "516", "tram": "773", "steep_down": "523.1", "danger": "562", "two_way": "521",
            "speed": "670", "national": "671", "give_way": "602", "stop": "601.1", "no_overtaking": "632",
            "mini_roundabout": "611.1", "keep_left": "610", "chevron": "515.2", "bus_stop": "970",
-           "place": "2402.1", "street": "street nameplate", "direction": "2101 (flag type)", "plate": "plate",
+           "place": "2402.1", "street": "street nameplate", "direction": "2101 (flag type)",
+           "direction_map": "2105 (map type)", "plate": "plate",
            "corner_board": "TT course board", "mile_board": "TT course mile marker"}
 
 
@@ -508,6 +509,135 @@ def draw_direction(img, text="", ref="", right=True, x_px=40, style="white", **k
     centred_text(d, label, cx, H / 2, HEAVY, x_px * 1.4, WHITE if green else BLACK, max_w=(W - tip) * 0.9)
 
 
+def parse_map_spec(spec):
+    """A map-type advance direction sign (TSRGD diagram 2105-style; data/direction_sign_audit.csv style green_map):
+    `ahead=plane:Castletown;The South|A5 / left=Douglas / right=Peel|A1 / symbol=double_roundabout`. Each arm:
+    lines split by `;`, a route number after `|` (drawn yellow in brackets), `plane:` for the airport symbol.
+    symbol: roundabout, double_roundabout or mini_roundabout (else a plain crossroads)."""
+    out = {"symbol": "roundabout"}
+    for part in spec.split(" / "):
+        k, _, v = part.partition("=")
+        k, v = k.strip(), v.strip()
+        if k == "symbol":
+            out["symbol"] = v
+            continue
+        txt, _, ref = v.partition("|")
+        plane = txt.startswith("plane:")
+        out[k] = dict(lines=[s.strip() for s in txt.removeprefix("plane:").split(";") if s.strip()],
+                      ref=ref.strip(), plane=plane)
+    return out
+
+
+def map_sign_layout(spec, measure=None):
+    """Sizes and positions of a map-type sign in x-height units (x = 1): returns (w, h, parts). measure(text) is the
+    text width in x-heights (text_width_m at x = 1). Capitals 1.4 x, lines 2.2 x apart, the map 7 x square."""
+    measure = measure or (lambda t: text_width_m(t, 1.0))
+    s = parse_map_spec(spec)
+    m, lh = 1.2, 2.2
+    mapw = 10.0 if s["symbol"] == "double_roundabout" else 7.0
+
+    def block_w(a):
+        if not a:
+            return 0.0
+        w = max(measure(t) for t in a["lines"]) if a["lines"] else 0.0
+        if a["ref"]:
+            w = max(w, measure(a["lines"][-1] + f"  ({a['ref']})")) if a["lines"] else measure(f"({a['ref']})")
+        return w + (2.4 if a["plane"] else 0.0)
+
+    def block_h(a):
+        return lh * max(1, len(a["lines"])) if a else 0.0
+    wa, wl, wr = block_w(s.get("ahead")), block_w(s.get("left")), block_w(s.get("right"))
+    w = max(wa + 2 * m, wl + wr + mapw + 2 * m + 1.6)
+    ha = block_h(s.get("ahead"))
+    h = m + ha + 0.4 + mapw + m * 0.6
+    return w, h, dict(spec=s, m=m, lh=lh, mapw=mapw, wa=wa, wl=wl, wr=wr, ha=ha)
+
+
+def _plane(d, cx, cy, s, fill):
+    """Airport symbol (a plane seen from above, nose up), s = its height in pixels."""
+    d.polygon([(cx - s * 0.06, cy - s * 0.5), (cx + s * 0.06, cy - s * 0.5), (cx + s * 0.07, cy - s * 0.1),
+               (cx + s * 0.5, cy + s * 0.12), (cx + s * 0.5, cy + s * 0.22), (cx + s * 0.07, cy + s * 0.08),
+               (cx + s * 0.06, cy + s * 0.34), (cx + s * 0.2, cy + s * 0.45), (cx + s * 0.2, cy + s * 0.5),
+               (cx - s * 0.2, cy + s * 0.5), (cx - s * 0.2, cy + s * 0.45), (cx - s * 0.06, cy + s * 0.34),
+               (cx - s * 0.07, cy + s * 0.08), (cx - s * 0.5, cy + s * 0.22), (cx - s * 0.5, cy + s * 0.12),
+               (cx - s * 0.07, cy - s * 0.1)], fill=fill)
+
+
+def draw_direction_map(img, text="", x_px=40, **kw):
+    """Map-type advance direction sign on a primary route: green, white border, white map and names, route numbers
+    yellow in brackets (TSRGD 2016 schedule 13; seen at Quarterbridge in the 2023 onboard and a Geograph photo).
+    Layout from map_sign_layout: the ahead destinations on top, the junction map beneath with the left and right
+    destinations beside their arms."""
+    W, H = img.size
+    d = ImageDraw.Draw(img)
+    w_x, h_x, L = map_sign_layout(text)
+    u = min(W / w_x, H / h_x)                        # pixels per x-height (the face is sized from the same layout)
+    b = max(2, u * 0.35)
+    d.rectangle([0, 0, W - 1, H - 1], fill=WHITE + (255,))
+    d.rectangle([b, b, W - 1 - b, H - 1 - b], fill=GREEN + (255,))
+    s, m, lh, mapw = L["spec"], L["m"], L["lh"], L["mapw"]
+    cap = 1.4 * u
+
+    def block(a, x0, y0, align):
+        """Lines of one destination from (x0, y0) top; align 'l', 'r' or 'c' about x0."""
+        if not a:
+            return
+        lines = a["lines"] or [""]
+        for k, t in enumerate(lines):
+            label = t + (f"  ({a['ref']})" if a["ref"] and k == len(lines) - 1 else "")
+            tw = text_width_px(d, label, HEAVY, cap)
+            pw = 2.4 * u if a["plane"] and k == 0 else 0.0
+            x_left = {"l": x0, "r": x0 - tw - pw, "c": x0 - (tw + pw) / 2}[align]
+            cy = y0 + (k + 0.5) * lh * u
+            if pw:
+                _plane(d, x_left + 1.0 * u, cy, 1.9 * u, WHITE)
+            main = t
+            mw = text_width_px(d, main + ("  " if a["ref"] and k == len(lines) - 1 else ""), HEAVY, cap)
+            centred_text(d, main, x_left + pw + text_width_px(d, main, HEAVY, cap) / 2, cy, HEAVY, cap, WHITE)
+            if a["ref"] and k == len(lines) - 1:
+                rl = f"({a['ref']})"
+                centred_text(d, rl, x_left + pw + mw + text_width_px(d, rl, HEAVY, cap) / 2, cy, HEAVY, cap, YELLOW)
+    # the map: stem from the bottom edge, the junction symbol, arms left, right and ahead with arrowheads
+    cx = (m + L["wl"] + 0.8 + mapw / 2) * u
+    if not s.get("left"):
+        cx = W / 2
+    top_map = (m + L["ha"] + 0.4) * u
+    cy = top_map + mapw * 0.55 * u
+    arm = 0.9 * u
+    r = mapw * 0.16 * u
+    sym = s.get("symbol", "roundabout")
+    if sym == "double_roundabout":
+        r = 1.1 * u
+        rings = [(cx - r * 1.2, cy), (cx + r * 1.2, cy)]        # the driver enters the left ring, ahead leaves the right
+    else:
+        rings = [(cx, cy)]
+        if sym == "mini_roundabout":
+            r *= 0.6
+    xs_in, xs_ahead = rings[0][0], rings[-1][0]
+    d.rectangle([xs_in - arm / 2, cy, xs_in + arm / 2, H - b], fill=WHITE)              # stem (from the driver)
+    if s.get("ahead"):
+        d.rectangle([xs_ahead - arm / 2, top_map + 1.2 * u, xs_ahead + arm / 2, cy], fill=WHITE)
+        arrowhead(d, (xs_ahead, top_map), (0, -1), 1.3 * u, WHITE)
+    xl, xr = cx - mapw / 2 * u, cx + mapw / 2 * u
+    if s.get("left"):
+        d.rectangle([xl + 1.2 * u, cy - arm / 2, rings[0][0], cy + arm / 2], fill=WHITE)
+        arrowhead(d, (xl, cy), (-1, 0), 1.3 * u, WHITE)
+    if s.get("right"):
+        d.rectangle([rings[-1][0], cy - arm / 2, xr - 1.2 * u, cy + arm / 2], fill=WHITE)
+        arrowhead(d, (xr, cy), (1, 0), 1.3 * u, WHITE)
+    if sym in ("roundabout", "double_roundabout", "mini_roundabout"):
+        for (x, y) in rings:
+            d.ellipse([x - r - arm / 2, y - r - arm / 2, x + r + arm / 2, y + r + arm / 2], fill=WHITE)
+            d.ellipse([x - r + arm / 2, y - r + arm / 2, x + r - arm / 2, y + r - arm / 2],
+                      fill=(WHITE if sym == "mini_roundabout" else GREEN) + (255,))
+    # names beside their arms (below the arm), the ahead names on top, centred over the ahead arm
+    xa = min(max(cx, (L["wa"] / 2 + m) * u), W - (L["wa"] / 2 + m) * u)
+    block(s.get("ahead"), xa, m * u * 0.8, "c")
+    yl = cy + arm / 2 + 0.3 * u
+    block(s.get("left"), xl - 0.4 * u, yl, "r")
+    block(s.get("right"), xr + 0.4 * u, yl, "l")
+
+
 def draw_bus_stop(img, **kw):
     """Bus stop flag: white flag, red ring round a black bus, BUS STOP beneath (Manx operator panel
     left plain; ESTIMATED)."""
@@ -542,7 +672,8 @@ DRAW = {"stripes": draw_stripes, "solid": draw_solid, "warn": draw_warning, "giv
         "national": draw_national, "no_overtaking": draw_no_overtaking, "mini_roundabout": draw_blue_disc,
         "keep_left": lambda img, **kw: draw_blue_disc(img, "keep_left"), "chevron": draw_chevron,
         "plate": draw_plate, "place": draw_plate, "street": draw_plate, "corner_board": draw_plate,
-        "mile_board": draw_plate, "direction": draw_direction, "bus_stop": draw_bus_stop}
+        "mile_board": draw_plate, "direction": draw_direction, "direction_map": draw_direction_map,
+        "bus_stop": draw_bus_stop}
 SHAPE = {"warn": "tri", "give_way": "inv_tri", "stop": "oct", "speed": "disc", "national": "disc",
          "no_overtaking": "disc", "mini_roundabout": "disc", "keep_left": "disc", "direction": "own"}
 

@@ -91,9 +91,39 @@ Jubilee Oak, Braddan, from 2,590 m (offline render, `tools/render_offline.py`): 
 2023 film (73.9-76.7 s). Crosby crossroads from 7,470 m: the Eyreton Road plate on legs stays; the two "Onchan (A23)" and
 "Castletown (B35)" flags are gone.
 
+## Text from Geograph photos (14 Dec 2026)
+
+Chris, 14 Dec 2026 (card): read the signs' text from Geograph photos (geograph.org.uk, CC BY-SA 2.0), as reference
+for text, layout and colour only; no image is committed, each photo is credited in the row's notes. Search: the
+Geograph syndicator (JSON) by grid reference and by words ("sign", "signpost", "fingerpost", "junction", "TT Course",
+"TT Lap", place names) within 300-900 m of each station; every photo that could show the sign was looked at, and the
+sign zoomed where one showed. Downloads stayed in `work/geograph/` (not committed).
+
+| station | side | sign (film) | text | source | verdict |
+| --- | --- | --- | --- | --- | --- |
+| 1,773 | L | green map-type advance sign, Quarterbridge (2023 film 47.2 s) | ahead (airport) Castletown / The South (A5); left Douglas; right Peel (A1); double roundabout | Geograph 2389976, David Dixon, 27 Apr 2011 | **add** (drawn) |
+| 2,456 | L | green map-type sign, mini-roundabout, white panel beneath, Braddan | "Peel" on the left arm only (film) | no photo shows it | open |
+| 6,450 | R | green flag at the Glen Vine mouth | - | 1883772 (2010) and 7602953 (2023) show the mouth, not the sign | open |
+| 7,399 | L | three-panel green advance sign before Crosby | - | none found | open |
+| 12,359 | L | green stack sign in the field corner after Ballacraine | - | none found (7603610, 1854535 face the other way) | open |
+| 20,333 | L / R | green flag on the wall; white two-arm fingerpost (Barregarrow crossroads) | - | none found near the crossroads (8396936-8 miss it) | open |
+| 22,755 | L | green sign at the wide mouth | - | none found (5743100 misses it) | open |
+| 24,251 | R | two green flags on the bank, Rhencullen | - | 1883634 (2010) and 5551002 show the bank without them | open |
+| 27,329 | L | green stack sign with a white panel and a roundel, before Ballaugh | - | 1883679 (2010) and 5743193 (2018) show no green sign there | open |
+| 36,448 | R | white fingerpost at an opening, Lezayre Road | perhaps the Millennium Way footpath (5724839, Ian S, 2018, meets Lezayre Road here) | text not seen | open |
+| 41,029 | R | white fingerpost behind the blue keep-left sign, after the Gooseneck | - | 4618651 shows the track gate, not the post | open |
+
+The Quarterbridge sign is drawn by a new face, `direction_map` (`sign_faces.draw_direction_map`, style `green_map` in
+the CSV; TSRGD map-type advance sign): green, white border, the ahead destinations on top with the airport symbol,
+the junction map beneath (a double roundabout here: the driver enters the left ring, ahead leaves the right one) and
+the left and right names under their arms, route numbers yellow in brackets. The text format is
+`ahead=plane:Castletown;The South|A5 / left=Douglas / right=Peel|A1 / symbol=double_roundabout`. Size from the layout
+at the urban x-height (about 1.8 x 1.0 m, ESTIMATED from the photo); lower edge 1.0 m (ESTIMATED). The film (2023) and
+the photo (2011) show the same layout; the text is the 2011 text (ESTIMATED unchanged).
+
 ## Still to do
 
-1. Read the 12 real direction signs' text from photos (Chris's screenshots; no Mapillary) and fill their rows: the
+1. Read the 11 real direction signs still open (table above) from Chris's screenshots or a later photo: the
    advance signs at Braddan, Crosby, Ballacraine and Ballaugh are big and rider-facing, and a regular would miss them.
 2. Place the real village name signs (Crosby, Glen Vine, Kirk Michael, Ballaugh, Sulby, Ramsey) where a film shows
    them, likely at the speed-limit terminals; none found in this pass.

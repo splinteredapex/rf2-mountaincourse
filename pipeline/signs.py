@@ -26,7 +26,7 @@ from types import SimpleNamespace
 import numpy as np
 import yaml
 
-from sign_faces import Faces, DIAGRAM, text_width_m, HEAVY, AMBER, BLACK, WHITE
+from sign_faces import Faces, DIAGRAM, text_width_m, map_sign_layout, HEAVY, AMBER, BLACK, WHITE
 
 KIND = "Signs"
 MATERIAL = "road_signs"
@@ -439,6 +439,14 @@ class Signs:
                     continue
                 j = min(near, key=lambda j: abs(j["i"] - i))
                 self.street_plate(j, j["name"], j["gv"], basis, h0=h0 or 0.55, off=1.0 if r["mount"] == "wall" else 1.4)
+            elif r["kind"] == "direction" and r["text"] and r["style"] == "green_map":
+                # map-type advance sign (Quarterbridge, 14 Dec 2026): face sized from its layout in x-heights
+                x = self.c["x_height_m"]["direction_urban" if self.urban(i) else "direction_rural"]
+                w_x, h_x, _ = map_sign_layout(r["text"])
+                face = self.faces.add("direction_map", round(w_x * x, 2), round(h_x * x, 2), text=r["text"])
+                self.add(i, side, 1 if r["facing"] == "with course" else -1, [face], basis=basis, what="direction_map",
+                         text=r["text"], prio=3, h0=h0, ignore_gap=True)
+                self.stats["direction_signs"] = self.stats.get("direction_signs", 0) + 1
             elif r["kind"] == "direction" and r["text"]:
                 text, _, ref = r["text"].partition("|")
                 x = self.c["x_height_m"]["direction_urban" if self.urban(i) else "direction_rural"]
