@@ -1,6 +1,21 @@
 # Handoff between the cloud build and the Windows test
 
-## 14 Dec, evening: read this first (0.27.0 installed; 0.28.0 building; Chris not driving tonight)
+## 14 Dec, late evening: read this first (0.28.0 installed; 0.29.0 building)
+
+**0.28.0 is in ModDev** (installed about 18:45 14 Dec, rF2 not running; backup `out/backup/build_lap_v0.28.0`; changes
+`out/logs/CHANGES_v0.28.0.md`). Worst view (Full) 1,250,050 tris / 887 objects; textures 1,687 MB; film check edges 96.8 %,
+buildings 91.9 %, runs_30m 20, unclassified 0; export exit 0. 12,151 spectators. Review `docs/reviews/review-v0.28.0.md` (Opus).
+
+**0.29.0 is building** (`out/logs/CHANGES_v0.29.0.md`): Union Mills single forecourt + Kaneens/Manx Petroleum, EVF at St Ninian's,
+Kirk Michael and Ramsey (doubles removed), Spar at Union Mills (Chris has permission: Spar, EVF, Manx Petroleum); rule crowds 0.2
+where films empty (card); sign pads tied to drawn signs + signs under lone pads (rugby club board etc.); Ballacraine under-panels;
+Nook round bales, kerb, barrier ends at the mouth; corner-board sketches; far crown cards only where films show woods; film edge
+heights (Handley's, May Hill, Milntown, Crosby, Ballacrye) + film-check height test; Grandstand run-in two-tone house + low
+building; Douglas suburb types and St Ninian's walls; Snugborough town houses; Bungalow moor turf; rough verges; banner boards.
+
+**Waiting on Chris:** fps run through TestBed; Street View of 8 unread direction signs.
+
+## 14 Dec, evening (superseded):  (0.27.0 installed; 0.28.0 building; Chris not driving tonight)
 
 **0.27.0 is in ModDev** (installed about 17:00 14 Dec, rF2 not running; backup `out/backup/build_lap_v0.27.0`; changes
 `out/logs/CHANGES_v0.27.0.md`). Worst view (Full) 1,244,909 tris / 881 objects; textures 1,687 MB; film check edges 96.8 %,
