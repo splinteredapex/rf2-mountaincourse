@@ -70,9 +70,17 @@ stay as they are.
   map, or from a rule, and the bare runs over 100 m with no edge. The review checks these against the films, not
   only against the data.
 
+## Export and install only on Chris's word (Chris, 14 Dec 2026)
+
+By default a build stops after the pipeline: run the film check, back it up to `out/backup/build_lap_vX.Y.Z`, render
+from the backup and review it. **Do not run the Blender export (`python windows/build_mod.py`, about 85 min) or install
+in ModDev** (`--skip-gmt --moddev`) unless Chris says he is ready to test on the gaming PC; then export and install the
+newest good build. Never run `--skip-gmt --moddev` on a build that was not exported (it would mix stale game files).
+Note "not exported" in the build's CHANGES and the handoff.
+
 ## Review after every build (Chris, 10 Dec 2026)
 
-Each time a normal (minor or major) build is completed (a new `build/lap`, numbered vX.Y.Z and installed in ModDev), start a
+Each time a normal (minor or major) build is completed (a new `build/lap`, numbered vX.Y.Z, checked and backed up), start a
 **Opus sub-agent** (Agent tool, `model: "opus"`; Chris, 12 Dec: default to Opus, Fable 5.2 only for the
 biggest challenges, such as a milestone review before a Sim Centre release) to review it for **quality, reliability,
 performance, immersion and closeness to reality**. Brief it with the build number, what changed
