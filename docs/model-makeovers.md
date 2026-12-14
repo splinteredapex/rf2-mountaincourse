@@ -440,9 +440,23 @@ Second pass (14 Dec, Chris: fix what was still unlike the photo and films):
 | Arched windows plain dark | 2023 76.15 s: white frame and transom | `frame_white` surround, one white mullion and transom (`lancet` bars, passed through `openings`) |
 | Ground floor under the veranda | Street View 2010 (ESTIMATED: both films hide it behind spectators) | wide glazed screen at the west end, glazed double doors near the middle, a window under the east gable, brick between (`balcony.ground`) |
 | Stair at the balcony's east end (2010) | 2023: that corner is behind the barrier and crowd; the aerial does not resolve it | not drawn |
-| Rear part behind the mapped footprint | Chris's aerial: a second slate roof, ridge along the front, behind the front range | `rear` (new): 7 m deep, eave 3.6 m, 35 deg (ESTIMATED) |
+| Rear part behind the mapped footprint | Chris's aerial: a second slate roof, ridge along the front, behind the front range | `rear` (new): 7 m deep, eave 3.6 m, 35 deg (ESTIMATED); replaced in the third pass by the deep main roof |
 
 Creg-ny-Baa's gable lettering, drawn by the same `wings` sign code, still reads the right way round (section build
 54.9-55.7 km, render from 55,400 m). Cost after the second pass: the house 652 -> 480 triangles (the panel railing is
 far cheaper than the balusters, the rear range adds about 30); section 360,149 -> 359,977 triangles, 230 objects; worst
 view 355,419 -> 355,247. No new texture.
+
+Third pass (14 Dec, the render beside the 2023 frame at 75.9 s): the massing still read wrong, the two gables dominating
+with hardly any main roof. Now one big slate main roof runs the whole length with its ridge along the road (a `wings`
+range along [0, 1], wall 2 m back, 10 m deep: the aerial shows the house deeper than the mapped 8.9 m; 45 deg, eave
+4.05 m, ridge about 9.3 m); the two front gables project 2 m forward of it at the ends (4.5 m deep, 40 deg, apexes about
+7.1 and 7.9 m, clearly below the main ridge); the balcony (grey panels), its fascia with the lettering, and the veranda
+under it run only across the middle between the gables, the two dormers rising from the main roof just above the
+railing; the gables' ground floors carry their own openings (the west bay under a wide slate canopy, 3.6 m; a window and
+glazed door on the east gable, ESTIMATED). The orange ridge tiles are on the main ridge only (SEEN in Street View; on the
+gables they showed as stray strips). Cost: the house 480 -> 434 triangles; section 359,931 triangles, 230 objects; worst
+view 355,201. `tools/render_offline.py --hide` now works in `--draw reach` too (section builds have no .scn), so a
+massing check can leave the trees out: the Jubilee Oak's trunk hides the middle of the house from every point on the
+approach in our model, whereas in the 2023 film at 75.6 s the oak stands to the right of the house (the oak's or the
+house's map position may be a few metres out: not changed here).
