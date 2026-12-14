@@ -1162,6 +1162,24 @@ Cost (section build, `tools/view_budget.py --step 25`, worst 180-degree view): 5
 most of it the part 3 hedge and bank), 317 -> 323 objects. Check in the game: the pad's join to the course's edge and to the verge (no step or gap), the
 bales and boards in the game's lighting, and that the far wall does not block the dip's exit line.
 
+## 14 Dec: rule-made signs against the films; side-road stop lines (docs/sign-audit.md)
+
+Chris (card, 14 Dec): only signs an onboard film shows. All 427 rule-made signs of 0.24.0 (speed terminals and repeaters,
+bend and junction triangles, chevrons, give-way and stop, school, Belisha, bus flags) checked in the 2023 film at full
+resolution: 42 kept, 385 removed, 12 added (`data/sign_audit.csv`; `config/signs.yaml` `sign_audit.modes`, `rule` per type
+gives 0.24.0 back). Added from review-v0.24.0: the Braddan mini-roundabout signs (2,628 L at 75.8 s; give-way over the
+blue disc at 2,785 L and the disc at 2,790 R at 81.45 s).
+
+**Road paint (reason, as the rules ask):** review-v0.24.0 found 16 of the 18 side roads with a stop sign painted with
+give-way dashes. In film mode the stop signs the films do not show are dropped (all but one: the films show give-way
+dashes or nothing there), so dashes and signs agree. Where a film shows a STOP sign or the STOP word the mouth now gets the
+single solid stop line (diagram 1002.1) and the STOP word on its approach half (diagram 1022, new
+`markings.text_across`; `stop_word_at_side_roads`, default on): Ballaleigh Road 20,334 L (2023 film 421.5 s, the word
+plain; the survey row was a give-way line) and Alexander Drive 1,705 L (STOP sign at 45.3 s; line ESTIMATED), plus the
+survey's existing stop-line rows (1,282 L, 27,513 R, 30,934 L, 30,937 R, 38,586 R, 38,833 L), which had the line but no
+word. Section build `sa_ballaleigh` (20.0-20.7 km): one stop line with its word. Check in the game: the word reads the
+right way for traffic leaving the side road (not rendered offline: the section texture build ran too long).
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.
