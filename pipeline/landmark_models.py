@@ -2653,6 +2653,24 @@ def _balustrade(lay, c, p0, p1, out, z0, P, h=0.95, look="frame_white", pitch=0.
         rect(lay, look, c, q + t * 0.05, q - t * 0.05, z0 + 0.12, z0 + h - 0.12, -out, P, 0.0)
 
 
+def _panel_rail(lay, c, p0, p1, out, z0, P, h=1.0, frame="lead_grey", panel="metal_grey", every=1.5):
+    """Balcony railing of infill panels (glass or sheet, both faces) between slim posts under a slim top rail, along
+    p0 -> p1 facing `out` (the Joey Dunlop Foundation's balcony in 2023)."""
+    ln = float(np.linalg.norm(p1 - p0))
+    if ln < 0.3:
+        return
+    t = (p1 - p0) / ln
+    n = max(1, int(round(ln / every)))
+    rect(lay, panel, c, p0, p1, z0 + 0.08, z0 + h - 0.08, out, P, 0.0)
+    rect(lay, panel, c, p1, p0, z0 + 0.08, z0 + h - 0.08, -out, P, 0.0)
+    for a_, b_, o_ in ((p0, p1, out), (p1, p0, -out)):
+        rect(lay, frame, c, a_, b_, z0 + h - 0.06, z0 + h, o_, P, 0.03)
+    for k in range(n + 1):
+        q = p0 + t * min(max(ln * k / n, 0.03), ln - 0.03)
+        rect(lay, frame, c, q - t * 0.03, q + t * 0.03, z0, z0 + h, out, P, 0.035)
+        rect(lay, frame, c, q + t * 0.03, q - t * 0.03, z0, z0 + h, -out, P, 0.035)
+
+
 def wings(lm, it, poly, st, lay, surface, P):
     """A pub of gabled wings along one front (Creg-ny-Baa, 13 Dec; docs/model-makeovers.md "Creg-ny-Baa rebuilt"):
     the front is the footprint edge facing `front_bearing_deg`; `wings` cut it into ranges by fractions measured from the
@@ -2767,7 +2785,7 @@ def wings(lm, it, poly, st, lay, surface, P):
                 door(lay, c, q_, t, out, z_, P, op.get("look", "trim_black"), op.get("frame", frame), w=ow, h=oh, fanlight=False)
             elif op.get("arched"):                               # round-headed: h is the straight part, the arch adds w/2
                 lancet(lay, c, q_, t, out, z_, ow, oh, P, surround=op.get("surround", "chimney_brick"),
-                       glass=op.get("glass", "window"), round_head=True)
+                       glass=op.get("glass", "window"), round_head=True, bars=op.get("bars"))
             else:
                 window(lay, c, q_, t, out, z_, ow, oh, P, op.get("frame", frame), style=op.get("style", wstyle),
                        sill=op.get("sill", True))
@@ -2891,10 +2909,16 @@ def wings(lm, it, poly, st, lay, surface, P):
             _abox(lay, KIND, bl.get("post_look", "frame_white"), pq[0], pq[1], zb, P, 0.16, 0.16, zd - fh - zb, hd, top=False)
         rl = bl.get("rail_look", "frame_white")
         rh = float(bl.get("rail_h", 1.0))
-        _balustrade(lay, c, e0 - out * 0.05, e1 - out * 0.05, out, zd, P, h=rh, look=rl, pitch=float(bl.get("rail_pitch", 0.3)))
+        runs = [(e0 - out * 0.05, e1 - out * 0.05, out)]
         for e_, s_ in ((e0, -1), (e1, 1)):
             if s_ < 0 and bl.get("rail_start", True) or s_ > 0 and bl.get("rail_end", True):
-                _balustrade(lay, c, e_ - out * 0.05, e_ - out * dep, t * s_, zd, P, h=rh, look=rl, pitch=float(bl.get("rail_pitch", 0.3)))
+                runs.append((e_ - out * 0.05, e_ - out * dep, t * s_))
+        for r0_, r1_, n_ in runs:
+            if bl.get("rail_style") == "panels":                 # infill panels between slim posts, a slim top rail
+                _panel_rail(lay, c, r0_, r1_, n_, zd, P, h=rh, frame=rl, panel=bl.get("panel_look", "metal_grey"),
+                            every=float(bl.get("panel_m", 1.5)))
+            else:
+                _balustrade(lay, c, r0_, r1_, n_, zd, P, h=rh, look=rl, pitch=float(bl.get("rail_pitch", 0.3)))
         for op in bl.get("ground", []) or []:                   # doors and windows on the wall under the veranda
             q_ = w0 + (w1 - w0) * float(op["at"])
             if op.get("door"):
@@ -2903,6 +2927,18 @@ def wings(lm, it, poly, st, lay, surface, P):
             else:
                 window(lay, c, q_, t, out, zg + float(op.get("z", 0.8)), float(op.get("w", 1.2)), float(op.get("h", 1.4)), P,
                        op.get("frame", frame), style=op.get("style", wstyle))
+    # a range behind the mapped footprint (seen on an aerial, not mapped): `rear: {depth_m, along, eave_m, pitch_deg}`,
+    # a plain box under a roof whose ridge runs along the front
+    rr = o.get("rear")
+    if rr:
+        f0, f1 = rr.get("along", [0.0, 1.0])
+        q0, q1 = at(f0, D), at(f1, D)
+        dr = float(rr.get("depth_m", 6.0))
+        ze_r = zg + float(rr.get("eave_m", 3.5))
+        _prism(lay, KIND, rr.get("look", wall), [q0, q1, q1 - out * dr, q0 - out * dr], zb, ze_r, P, top=False)
+        rise_r = dr / 2 * math.tan(math.radians(float(rr.get("pitch_deg", 35.0))))
+        gable_roof(lay, rr.get("roof", roof), c, q0 - out * dr / 2, q1 - out * dr / 2, dr / 2 + 0.3, ze_r,
+                   rise_r * (dr / 2 + 0.3) / (dr / 2), P, ends_look=rr.get("look", wall))
     # the rest of the footprint: a single-storey flat-roofed back range
     if taken:
         rest = poly.difference(shapely.unary_union(taken).buffer(0.05))

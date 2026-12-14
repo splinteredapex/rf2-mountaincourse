@@ -297,33 +297,51 @@ landmarks:
   # side gable): the east end is now a second, wider front gable with two round-arched windows upstairs behind the
   # balcony, which runs on in front of it. The dry-stone wall of 2010 along the road is not in front of the house any
   # more (the aerial: pale paving from the race barrier to the house, Braddan Bridge House forecourt below).
-  # ESTIMATED: every height and width (eaves 4.2-5.2 m, ridges about 8-8.7 m, pitches 45-50 deg, the split of the front
-  # 38 / 32 / 30 % east to west from the aerial and the 2023 frame, balcony 2.0 m deep at 3.0 m), window sizes; the
-  # rear of the house is the footprint's depth (8.9 m) though the aerial shows more behind; the stair at the east end
-  # of the balcony (2010) and the green cabinet are not drawn.
+  # ESTIMATED: every height and width (main eave 4.05 m just over the 4.0 m railing top, gable eaves 4.4-4.6 m, main
+  # ridge about 8.1 m over gable apexes of about 7.1-7.9 m, pitches 40-47 deg, the split of the front 38 / 32 / 30 % east
+  # to west from the aerial and the 2023 frame, balcony 2.0 m deep at 3.0 m), window sizes; the green cabinet is not
+  # drawn.
   - name: Braddan Bridge House (Joey Dunlop Foundation), outside of the left-hander
     building: Joey Dunlop Foundation
     model: wings
     model_only: true
+    # second pass (14 Dec, Chris: fix what was still unlike): roofs lower (2023 75.6-76.2 s: the main roof's eave just over
+    # the balcony railing, its ridge above both gables' apexes, the gables' eaves level with the tops of the arches);
+    # 2023-style grey panel railing; white frames and glazing bars in the arched windows (2023 76.15 s: a white
+    # transom and frame); the ground floor under the veranda read from Street View 2010 (ESTIMATED: a wide glazed screen
+    # at the west end, glazed double doors near the middle, brick between); a rear range behind the mapped footprint
+    # (Chris's aerial: a second slate roof, ridge along the front, behind the front range; ESTIMATED: depth 7 m, eave
+    # 3.6 m). The 2010 stair at the balcony's east end is not drawn: the 2023 film hides that corner behind the barrier
+    # and crowd, and the aerial does not resolve it.
     model_opts: {front_bearing_deg: 173, depth_m: 8.9, wall: brick_red, roof: slate_dark, plinth: brick_red, frame: frame_white,
                  window_style: modern_dark, back_h: 3.0,
-                 wings: [{along: [0.0, 0.38], set_back_m: 2.0, eave_m: 5.0, pitch_deg: 45, ridge: across, barge: trim_black,
+                 wings: [{along: [0.0, 0.38], set_back_m: 2.0, eave_m: 4.4, pitch_deg: 40, ridge: across, barge: trim_black,
                           ridge_look: pot_terracotta,
-                          openings: [{at: 0.40, z: 3.35, w: 0.95, h: 1.7, arched: true}, {at: 0.60, z: 3.35, w: 0.95, h: 1.7, arched: true},
-                                     {at: 0.3, z: 0.8, w: 1.4, h: 1.5, sill: false}, {at: 0.72, door: true, z: 0.0, w: 1.6, h: 2.3}]},
-                         {along: [0.38, 0.70], set_back_m: 2.0, eave_m: 4.2, pitch_deg: 45, ridge: along, ridge_look: pot_terracotta,
-                          openings: [{at: 0.25, z: 0.8, w: 1.5, h: 1.5, sill: false}, {at: 0.75, door: true, z: 0.0, w: 1.2, h: 2.2}],
-                          dormers: [{at: 0.3, w: 1.9, from_m: 3.0, to_m: 5.5, barge: trim_black, glass_w: 1.2, window_style: modern_dark},
-                                    {at: 0.72, w: 1.9, from_m: 3.0, to_m: 5.5, barge: trim_black, glass_w: 1.2, window_style: modern_dark}]},
-                         {along: [0.70, 1.0], eave_m: 5.2, pitch_deg: 50, ridge: across, barge: trim_black, ridge_look: pot_terracotta,
-                          openings: [{at: 0.36, z: 3.4, w: 0.95, h: 1.75, arched: true}, {at: 0.64, z: 3.4, w: 0.95, h: 1.75, arched: true}]}],
+                          openings: [{at: 0.40, z: 3.25, w: 0.9, h: 1.05, arched: true, surround: frame_white,
+                                      bars: {look: frame_white, mullions: 1, transoms: 1, w: 0.05}},
+                                     {at: 0.60, z: 3.25, w: 0.9, h: 1.05, arched: true, surround: frame_white,
+                                      bars: {look: frame_white, mullions: 1, transoms: 1, w: 0.05}}]},
+                         {along: [0.38, 0.70], set_back_m: 2.0, eave_m: 4.05, pitch_deg: 47, ridge: along, ridge_look: pot_terracotta,
+                          openings: [],
+                          dormers: [{at: 0.3, w: 1.9, from_m: 3.0, to_m: 5.0, pitch_deg: 50, barge: trim_black, glass_w: 1.2, window_style: modern_dark},
+                                    {at: 0.72, w: 1.9, from_m: 3.0, to_m: 5.0, pitch_deg: 50, barge: trim_black, glass_w: 1.2, window_style: modern_dark}]},
+                         {along: [0.70, 1.0], eave_m: 4.6, pitch_deg: 40, ridge: across, barge: trim_black, ridge_look: pot_terracotta,
+                          openings: [{at: 0.36, z: 3.3, w: 0.9, h: 1.05, arched: true, surround: frame_white,
+                                      bars: {look: frame_white, mullions: 1, transoms: 1, w: 0.05}},
+                                     {at: 0.64, z: 3.3, w: 0.9, h: 1.05, arched: true, surround: frame_white,
+                                      bars: {look: frame_white, mullions: 1, transoms: 1, w: 0.05}}]}],
                  bay: {at: 0.85, w: 2.5, depth: 0.45, h: 2.35, windows: [0.0], window_w: 2.0, window_h: 1.3, window_style: modern_dark,
                        canopy: {over_m: 0.25, rise_m: 0.55}},
-                 balcony: {along: [0.0, 0.70], depth: 2.0, deck_m: 3.0, fascia_h: 0.5, post_m: 3.2, rail_h: 1.0, rail_pitch: 0.25,
-                           rail_end: false, sign: {image: jdf_fascia, at: 0.5}}}
+                 balcony: {along: [0.0, 0.70], depth: 2.0, deck_m: 3.0, fascia_h: 0.5, post_m: 3.2, rail_h: 1.0, rail_end: false,
+                           rail_style: panels, rail_look: steel_white, panel_look: steel_grey, panel_m: 1.6,
+                           sign: {image: jdf_fascia, at: 0.5},
+                           ground: [{at: 0.85, z: 0.25, w: 3.2, h: 2.25, style: modern_dark},
+                                    {at: 0.42, door: true, w: 1.8, h: 2.3, look: "win:modern_dark"},
+                                    {at: 0.12, z: 0.8, w: 1.4, h: 1.5, style: modern_dark}]},
+                 rear: {depth_m: 7.0, along: [0.06, 0.94], eave_m: 3.6, pitch_deg: 35}}
     style: {windows: false, door: false, chimneys: 0, kind: detached, wall: brick_red, roof: slate_dark, storeys: 2}
     measured: footprint 171 m2 (19.2 x 8.9 m, front facing 173 deg), 31 m from the centre line (map); seen in Google Street View (Sept 2010, Chris's screenshot of 14 Dec 2026) red brick, steep dark slate, orange ridge tiles, west front gable with two tall round-arched windows and a bay under a slate canopy, two gabled dormers with dark bargeboards, full-width balcony with a white railing over a veranda on white posts, black fascia with "The Joey Dunlop Foundation" in yellow serif letters; seen in the 2023 onboard (75.9-76.7 s) the same west gable, dormers and balcony, a second front gable at the east end with two round-arched windows, yellow-on-black lettering under the balcony; seen in a photograph of 15 Aug 2023 (Geograph 7602773) two front gables with paired arched windows, two small dormers between, a first-floor balcony; Chris's aerial (13 Dec) two front gables with the dormers between
-    estimated: every height and width, the split of the front, window sizes and the ground-floor openings under the veranda (hidden by spectators in the films), the balcony's depth; the fascia lettering is Georgia Bold standing in for the sign's bold serif (config/branding.yaml jdf_fascia)
+    estimated: every height and width, the split of the front, window sizes; the ground-floor openings under the veranda (read from Street View 2010, a wide glazed screen at the west end, glazed double doors near the middle, brick between, hidden by spectators in both films); the balcony's depth; the rear range (7 m deep, eave 3.6 m, from the aerial); the 2023 railing drawn as grey panels between light posts; the fascia lettering is Georgia Bold standing in for the sign's bold serif (config/branding.yaml jdf_fascia)
 
   - name: Braddan Bridge House (Joey Dunlop Foundation), 0.22 cottage
     enabled: false

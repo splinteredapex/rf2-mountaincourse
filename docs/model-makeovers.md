@@ -430,3 +430,19 @@ Cost, temporary section 2.35-2.95 km (built without a crash at the Jubilee Oak i
 objects; worst 180-degree view 355,293 -> 355,419. Textures: none added; the fascia panel (973 x 54 px) fits the
 existing 2048 x 1024 branding atlas. Offline render from 2,610 m compared with the 2023 frame at 75.9 s: massing,
 gables, arched windows, balcony and lettering read as in the film.
+
+Second pass (14 Dec, Chris: fix what was still unlike the photo and films):
+
+| What | Source | Now |
+| --- | --- | --- |
+| Roofs too steep and high | 2023 75.6-76.2 s: the main roof's eave just over the balcony railing, its ridge above both gables' apexes, the gables' eaves about level with the arch tops | main eave 4.05 m (railing top 4.0 m), main ridge about 8.1 m; gables 40 deg, eaves 4.4 / 4.6 m, apexes about 7.1 / 7.9 m; dormers 3.0-5.0 m |
+| White balusters with heavy rails | 2023 75.9-76.2 s: grey infill panels between light posts | `balcony.rail_style: panels` (new `_panel_rail`: `steel_grey` panels, `steel_white` posts every 1.6 m and top rail) |
+| Arched windows plain dark | 2023 76.15 s: white frame and transom | `frame_white` surround, one white mullion and transom (`lancet` bars, passed through `openings`) |
+| Ground floor under the veranda | Street View 2010 (ESTIMATED: both films hide it behind spectators) | wide glazed screen at the west end, glazed double doors near the middle, a window under the east gable, brick between (`balcony.ground`) |
+| Stair at the balcony's east end (2010) | 2023: that corner is behind the barrier and crowd; the aerial does not resolve it | not drawn |
+| Rear part behind the mapped footprint | Chris's aerial: a second slate roof, ridge along the front, behind the front range | `rear` (new): 7 m deep, eave 3.6 m, 35 deg (ESTIMATED) |
+
+Creg-ny-Baa's gable lettering, drawn by the same `wings` sign code, still reads the right way round (section build
+54.9-55.7 km, render from 55,400 m). Cost after the second pass: the house 652 -> 480 triangles (the panel railing is
+far cheaper than the balusters, the rear range adds about 30); section 360,149 -> 359,977 triangles, 230 objects; worst
+view 355,419 -> 355,247. No new texture.
