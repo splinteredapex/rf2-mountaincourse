@@ -3558,7 +3558,7 @@ class Scenery:
                 st_["ridge"] = "road"
             self.stats["buildings_styled_from_film"] = self.stats.get("buildings_styled_from_film", 0) + 1
         if override:
-            st_.update({k: v for k, v in override.items() if k in st_ or k in ("height_m", "tower", "front_look", "sign_look", "bays", "brand", "film_walls", "film_order", "fascia_image", "fascia_sign_look", "wall_ground")})
+            st_.update({k: v for k, v in override.items() if k in st_ or k in ("height_m", "tower", "front_look", "sign_look", "bays", "brand", "film_walls", "film_order", "fascia_image", "fascia_sign_look", "fascia_at", "wall_ground")})
             st_["source"] = override.get("_source", st_["source"] + ";hand" if override.get("_hand") else "landmark")
             if "storeys" in override or "storey_h" in override:
                 # a landmark's storey count sets its wall height (it only changed the label before, so the
@@ -3863,7 +3863,18 @@ class Scenery:
                                                      P(*p1, top_ground + 3.3), P(*p0, top_ground + 3.3)], np.array([*outward, 0.0]))
             if fimg:                                          # the shop's own board (fascia_image, above)
                 span_ = float(np.linalg.norm(p1 - p0))
-                brand_at(lay, (cx, cy), (p0 + p1) / 2, t_dir, outward, top_ground + 2.72, 0.56, fimg, P, max_w=span_ - 0.2,
+                mid_f = (p0 + p1) / 2
+                fat_ = st_.get("fascia_at")
+                if fat_ is not None and self.c.get("brand_fascia_at", True):
+                    # the board's centre at a share of the front from the end the riders reach first (style
+                    # fascia_at; 0.5 = centred, as 0.29.0). The Spar at Union Mills: over the door, toward the near end
+                    # (2023 onboard 111.3-111.8 s). scenery.brand_fascia_at: false = centred
+                    w_f = min(0.56 * __import__("branding").aspect(fimg), span_ - 0.2)
+                    first_ = p0 if float(np.dot(p1 - p0, road_dir)) >= 0 else p1
+                    dir_ = (p1 - first_) if first_ is p0 else (p0 - first_)
+                    along_ = float(np.clip(float(fat_) * span_, w_f / 2 + 0.1, span_ - w_f / 2 - 0.1))
+                    mid_f = first_ + dir_ / max(span_, 1e-6) * along_
+                brand_at(lay, (cx, cy), mid_f, t_dir, outward, top_ground + 2.72, 0.56, fimg, P, max_w=span_ - 0.2,
                          off=0.04, kind="Buildings")
             # painted lettering on the fascia: one stroke per letter, centred (reads as a name at road
             # speed; no real name or brand is written)
@@ -4125,6 +4136,11 @@ class Scenery:
             # grown out of it. So the hedge is held to scenery.hedge_max_m and the height it loses comes back as
             # hedgerow trees, closer together. ESTIMATED cap; the trees' positions are a rule, not seen.
             cap = float(self.c.get("hedge_max_m", 2.6))
+            if getattr(self, "_frame_h", False) and self.c.get("film_edge_heights_uncapped", True):
+                # a height read off a film frame (data/edge_heights_film.csv) is the hedge as the rider sees it, not
+                # a hedge grown out into trees: not held to the cap (0.30.0, Milntown 36,621-36,680 R: the 3.5 m ivy
+                # hedge bank was cut to 2.6 m and measured 2.7-3.1 m in the 0.29.0 film check). false = capped, as 0.29.0
+                cap = max(cap, h)
             self._hedge_tall = h > cap + 0.6
             h = min(h, cap)
         # every wall, hedge, bank, fence and barrier drawn is logged, so the crowd can stand behind a real edge
@@ -5828,6 +5844,7 @@ class Scenery:
                     self._edge_traits = trc[sub[0]] or None      # read by _wall for this run's bank, hedge and growth
                     self._edge_note = note_                       # read by _near_wall for the coping (item 3)
                     mh_ = re.search(r"@([\d.]+)@", tfc[sub[0]])
+                    self._frame_h = bool(mh_)                    # read by _wall: a frame height is not capped
                     if mh_:
                         h = float(mh_.group(1))
                         self.stats["survey_height_from_note_m"] = self.stats.get("survey_height_from_note_m", 0) + int(len(sub) * step)
@@ -6153,6 +6170,7 @@ class Scenery:
         self._cut_slopes_merged(lay, surface, P)
         self._edge_traits = None
         self._edge_note = None
+        self._frame_h = False
         self._manx_form = ""
         self.stats["survey_heights"] = {k_: {"m": v_[0], "mean_h": round(v_[1] / max(v_[0], 1), 2)}
                                         for k_, v_ in sorted((self.stats.get("survey_heights") or {}).items())

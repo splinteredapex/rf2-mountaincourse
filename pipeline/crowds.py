@@ -1886,10 +1886,24 @@ class Life:
                     # timber staging; the start/finish step (film.busy.start_finish.step) in its own look, concrete
                     deck = d.lay.mesh("Spectators", str(self.sf_step_cfg().get("look", "bld_concrete")) if style == "step"
                                       else "fence", xm, ym)
-                    rows_ = [([(a[0], a[1], z_ - 0.1) for a, z_ in zip(A, zA)], deck),
-                             ([(a[0], a[1], z_) for a, z_ in zip(A, zt)], deck),
-                             ([(b[0], b[1], z_) for b, z_ in zip(B, zt)], deck),
-                             ([(b[0], b[1], z_ - 0.1) for b, z_ in zip(B, zB)], None)]
+                    open_ = style == "staging" and bool((stg.get("open") or {}).get("enabled", False))
+                    if open_:
+                        # edges.support.staging.open (0.30.0, review-v0.28.0 finding 6 / plan 5: "give timber staging
+                        # planks and a rail, not a solid block"): a plank deck `deck_m` thick on legs, with a hand rail
+                        # along its back; the ground shows under it. ESTIMATED: every size (scaffold-board staging).
+                        th_ = float(stg["open"].get("deck_m", 0.12))
+                        rows_ = [([(a[0], a[1], z_ - th_) for a, z_ in zip(A, zt)], deck),
+                                 ([(a[0], a[1], z_) for a, z_ in zip(A, zt)], deck),
+                                 ([(b[0], b[1], z_) for b, z_ in zip(B, zt)], deck),
+                                 ([(b[0], b[1], z_ - th_) for b, z_ in zip(B, zt)], None)]
+                        n_fr = self.staging_frame(deck, A, B, zA, zB, zt, su, th_, stg["open"], P)
+                        tris0 += n_fr
+                        self.dbg["staging_frame_tris"] = self.dbg.get("staging_frame_tris", 0) + n_fr
+                    else:
+                        rows_ = [([(a[0], a[1], z_ - 0.1) for a, z_ in zip(A, zA)], deck),
+                                 ([(a[0], a[1], z_) for a, z_ in zip(A, zt)], deck),
+                                 ([(b[0], b[1], z_) for b, z_ in zip(B, zt)], deck),
+                                 ([(b[0], b[1], z_ - 0.1) for b, z_ in zip(B, zB)], None)]
                 vv = [0.0]
                 for r0, r1 in zip(rows_[:-1], rows_[1:]):
                     vv.append(vv[-1] + float(np.mean([math.dist(p0, p1) for p0, p1 in zip(r0[0], r1[0])])))
@@ -1925,6 +1939,59 @@ class Life:
                 self.feet[k_] = (f_[0], f_[1], f_[2], f_[3], "support_" + g_[3], f_[5])
         self.dbg["support_tris"] = tris0
         return {k_: int(round(v)) for k_, v in made.items()}
+
+    @staticmethod
+    def staging_frame(m, A, B, zA, zB, zt, su, th, cfg, P):
+        """Legs under an open staging deck (front and back edge, every leg_every_m) and a hand rail along its back (posts,
+        a top and a mid rail), all in the deck's mesh (no new object). A, B: the deck's front and back edge points along
+        the run, zA, zB the ground there, zt the deck top, su the run's arc lengths. Returns the triangles drawn.
+        ESTIMATED: sizes (legs 0.09 m square, rail 1.0 m high; scaffold-board staging)."""
+        A, B = np.asarray(A, float)[:, :2], np.asarray(B, float)[:, :2]
+        su = np.asarray(su, float)
+        L = float(su[-1])
+        every = float(cfg.get("leg_every_m", 2.0))
+        lw, rw = float(cfg.get("leg_m", 0.09)) / 2, float(cfg.get("rail_m", 0.06)) / 2
+        rh = float(cfg.get("rail_h_m", 1.0))
+        n = max(1, int(round(L / every)))
+        at = np.linspace(0.0, L, n + 1) if L > 0.3 else np.array([0.0])
+        tris = 0
+
+        def ip(E, s):
+            return np.array([np.interp(s, su, E[:, 0]), np.interp(s, su, E[:, 1])])
+
+        def post(p, z0, z1, h):
+            nonlocal tris
+            cs = [p + np.array(o_) * h for o_ in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+            for k in range(4):
+                a, b = cs[k], cs[(k + 1) % 4]
+                nn = (a + b) / 2 - p
+                m.face([P(*a, z0), P(*b, z0), P(*b, z1), P(*a, z1)], np.array([*nn, 0.0]))
+                tris += 2
+
+        def bar(p, q, z, h):
+            nonlocal tris
+            t_ = q - p
+            ln_ = float(np.linalg.norm(t_))
+            if ln_ < 0.05:
+                return
+            nv = np.array([-t_[1], t_[0]]) / ln_ * h
+            for (o0, z0), (o1, z1) in (((nv, z + h), (-nv, z + h)), ((-nv, z + h), (-nv, z - h)),
+                                       ((-nv, z - h), (nv, z - h)), ((nv, z - h), (nv, z + h))):
+                m.face([P(*(p + o0), z0), P(*(q + o0), z0), P(*(q + o1), z1), P(*(p + o1), z1)],
+                       np.array([*(o0 + o1), (z0 + z1) / 2 - z]))
+                tris += 2
+
+        ztop = np.interp(at, su, zt)
+        for s_, zt_ in zip(at, ztop):
+            for E, zg in ((A, zA), (B, zB)):
+                post(ip(E, s_), float(np.interp(s_, su, zg)) - 0.1, float(zt_) - th, lw)
+            post(ip(B, s_), float(zt_), float(zt_) + rh, rw)
+        if cfg.get("rail", True):
+            for s0, s1, z0_, z1_ in zip(at[:-1], at[1:], ztop[:-1], ztop[1:]):
+                zz = (z0_ + z1_) / 2
+                for hgt in (rh, rh * 0.5):
+                    bar(ip(B, s0), ip(B, s1), float(zz) + hgt, rw)
+        return tris
 
     def edge_line(self, j, col, reach_m=20.0):
         """Far face (metres beyond the road edge) of the nearest real edge drawn within `reach_m` along the road on

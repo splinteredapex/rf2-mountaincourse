@@ -1281,7 +1281,13 @@ class Signs:
             drawn.add(k)
             s_, side, xys, z, foot, r = posts[k]
             h = max(0.5, min(1.6, foot - 0.08))
-            for p in xys[: max(1, int(q.get("posts", 1)))]:
+            n_p = max(1, int(q.get("posts", 1)))
+            if q.get("road_side") and len(xys) > n_p:
+                # race_day.sign_pads.road_side_post (0.30.0): one pad on a two-post sign wraps the post nearer the road
+                # (1,773 L, SEEN 2023 47.0-47.5 s: the road-side post of the Quarterbridge Road map sign), not the first
+                i_ = int(np.argmin(np.abs(sc.st - s_)))
+                xys = sorted(xys, key=lambda p: math.hypot(float(p[0]) - float(sc.pe[i_]), float(p[1]) - float(sc.pn[i_])))
+            for p in xys[:n_p]:
                 sf.bale_wrap(lay, float(p[0]), float(p[1]), z, None, None, self.P, h=h, look=q.get("look"))
             i = int(np.argmin(np.abs(sc.st - s_)))
             what = r["what"] if r is not None else "tt_corner_board"

@@ -486,9 +486,12 @@ landmarks:
     # Spar board (config/branding.yaml spar_fascia, drawn by us), the shopfront white round it as the film shows
     # (fascia_sign_look); switch scenery.brand_fascias (false = the red front with strokes, as 0.27.0)
     style: {kind: shop, wall: render_white, roof: slate_grey, roof_shape: gabled, storeys: 2, chimneys: 2, sign_look: sign_red, shopfront: true,
-            fascia_image: spar_fascia, fascia_sign_look: render_white}
+            fascia_image: spar_fascia, fascia_sign_look: render_white, fascia_at: 0.3}
+    # fascia_at (0.30.0): the board's centre 0.3 of the front from the end the riders reach first, over the door and toward
+    # the near end, as the 2023 onboard shows it (111.5 s: the board starts over the door, past the red-postered windows
+    # and the kiosk at the far end; 0.29.0 centred it). SEEN: its place over the door; ESTIMATED: the share.
     measured: footprint 176 m2, 9 m from the centre line (map); seen in the 2023 onboard (111.4-111.8 s) a white two-storey shop on the right with a red fascia, white stacks, a red telephone kiosk at its far end; seen in photographs of 31 Mar 2018 (Geograph 5736039, 5736042) cream-white roughcast, two storeys, five first-floor windows, slate roof, two rendered stacks, a red fascia over the door, a flat-roofed block to one side, red kiosk and pillar box; seen in the 2023 onboard (111.3-111.8 s) the fascia is the Spar's, a red board with SPAR in white capitals then a white board with the green Spar tree in a ring, a small slated canopy over the shop windows, posters in the windows
-    estimated: heights; the Spar board's size (3.6 x 0.6 m) and its place on the fascia (centred; the film has it over the door, nearer the riders coming); the flat-roofed block is not split from the footprint; the slated canopy over the windows is not drawn
+    estimated: heights; the Spar board's size (3.6 x 0.6 m) and its place on the fascia (0.3 of the front from the near end, fascia_at; seen over the door, nearer the riders coming); the flat-roofed block is not split from the footprint; the slated canopy over the windows is not drawn
 
   - name: Union Mills Memorial Hall (right)
     station_ref: [4262, 4280]

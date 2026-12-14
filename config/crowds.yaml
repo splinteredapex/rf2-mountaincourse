@@ -67,7 +67,12 @@ edges:
     # min_people (15 Dec, review-v0.28.0 finding 6): the sight fallback raised 62 staging runs for two people or fewer,
     # plain brown blocks up to 2.2 m; timber only where three or more stand on it, an earth bank at the same top for
     # fewer (the films show such people on banks, gardens and field edges). 0 = as 0.28.0.
-    staging: {enabled: true, places: [wall, garden, pavement, grandstand], max_run_m: 15.0, min_people: 3}
+    # open (0.30.0, review-v0.28.0 finding 6 / plan 5, "planks and a rail, not a solid block"): a deck deck_m thick on
+    # legs every leg_every_m (front and back), with a hand rail rail_h_m high along its back (posts, top and mid bar), the
+    # ground showing underneath; all in the deck's mesh, so no extra object. ESTIMATED: every size (scaffold-board
+    # staging). enabled: false = the solid block of 0.29.0.
+    staging: {enabled: true, places: [wall, garden, pavement, grandstand], max_run_m: 15.0, min_people: 3,
+              open: {enabled: true, deck_m: 0.12, leg_every_m: 2.0, leg_m: 0.09, rail_h_m: 1.0, rail_m: 0.06, rail: true}}
     # (d) Bank form: the ends ease to the ground over taper_m past the last person (smoothstep, taper_steps samples,
     # stopped short where a building or side road is in the way) instead of a vertical cut, and every face is grass
     # (`grass_verge`; was a bare `bank` back slope and ends), so a bank reads as a Manx earth bank, not a plinth

@@ -1521,7 +1521,8 @@ class Dressing:
                         elif tie:                   # wrap the post of a sign that is drawn: pipeline/signs.py sign_pads
                             self.sc._sign_pad_queue = getattr(self.sc, "_sign_pad_queue", [])
                             self.sc._sign_pad_queue.append(dict(st=float(sc.st[j]), side=sd, look=look, notes=r["notes"],
-                                                                src=r["src"], posts=2 if re.search(r"\b2 posts|two posts", n_) else 1))
+                                                                src=r["src"], posts=2 if re.search(r"\b2 posts|two posts", n_) else 1,
+                                                                road_side=bool(sp.get("road_side_post", True))))
                             done.append((float(ds[j]), sd))
                             self.log("film_padding", j, col, r["src"], f"sign_post (to signs.py): {r['notes'][:60]}")
                             count("pads_sign_post_to_signs")

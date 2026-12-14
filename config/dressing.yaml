@@ -252,6 +252,9 @@ race_day:
   sign_pads:
     tie_to_signs: true
     match_m: 15
+    # road_side_post (0.30.0): one pad on a two-post sign wraps the post nearer the road (1,773 L, SEEN 2023 47.0-47.5 s,
+    # the road-side post of the Quarterbridge Road map sign); false = the first post, as 0.29.0
+    road_side_post: true
     own_pole:
       - {station_m: 13509, side: R, height_m: 5.0, why: "Ballacraine-Ballaspur bridge: a tall slim galvanised pole by the bridge wall, red-and-white pad round its foot (2023 film 276.3-276.5 s, full frame). SEEN; height ESTIMATED from the wall"}
   survey_barriers:

@@ -991,6 +991,30 @@ def _petrol_brand(lay, c, z, t, f, P, w, d, h, kind, b):
                 q = q + t * max(0.0, L / 2 - pw / 2 - 0.6)
             pw_ = min(pw, L - 0.4)
             brand_quad(lay, c, q - v * pw_ / 2, q + v * pw_ / 2, z + h + 0.09, z + h + 0.09 + ph * pw_ / pw, s, P, pid, 0.05, kind)
+    kid = brand_image(b.get("kiosk_panel"))
+    if kid:
+        # the forecourt shop's fascia at the back of the forecourt, under the canopy, facing the road (0.30.0, Union
+        # Mills: "Kaneens" in red on the kiosk's white cladding, 2023 onboard 112.9-113.1 s): a white clad band across
+        # the back of the forecourt with the lettering panel on it at kiosk_at along it. Where the map gives no
+        # kiosk the band reads as its fascia over whatever stands behind. ESTIMATED: heights (band 2.45-3.1 m), length.
+        bs = -rs                                       # the back of the forecourt
+        dep = float(b.get("kiosk_depth_m", 0.6))       # the band stands this far in front of the canopy's back edge,
+        q = c + bs * (d / 2 - dep)                     # clear of a mapped building's front along that edge
+        L = w * float(b.get("kiosk_share", 0.8))
+        v = np.array([rs[1], -rs[0]]) if np.dot(np.array([rs[1], -rs[0]]), t) >= 0 else -np.array([rs[1], -rs[0]])
+        z0, z1 = z + 2.45, z + 3.1
+        qb = q + bs * (dep / 2)
+        _abox(lay, kind, "steel_white", qb[0], qb[1], z0, P, L, dep, z1 - z0, _hd(t))
+        kh = 0.56
+        kw = min(kh * branding.aspect(kid), L - 0.4)
+        kh = kw / branding.aspect(kid)
+        # kiosk_at: the lettering's centre as a share of the band from its approach end (v: the riders' direction);
+        # 0.5 = mid band, where the 2023 film (113.0 s) shows it ahead under the canopy. ESTIMATED: the share.
+        ka = min(1.0, max(0.0, float(b.get("kiosk_at", 0.5))))
+        mid = q + v * np.clip((ka - 0.5) * L, -(L / 2 - kw / 2 - 0.2), L / 2 - kw / 2 - 0.2)
+        lf = rs                                         # faces the road
+        lv = np.array([-lf[1], lf[0]])                  # the viewer's left to right along the face
+        brand_quad(lay, c, mid - lv * kw / 2, mid + lv * kw / 2, z0 + 0.04, z0 + 0.04 + kh, lf, P, kid, 0.02, kind)
     tid = brand_image(b.get("totem"))
     if tid:
         tw, th = (float(v_) for v_ in b.get("totem_size", [1.1, 3.6]))

@@ -478,11 +478,18 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # Shop fascia boards (style fascia_image in config/landmarks.yaml, a config/branding.yaml panel): the Spar at Union Mills
   # (4,200-4,212 R). false = the painted strokes, as 0.27.0.
   brand_fascias: true
+  # A fascia board placed along its front by the landmark's style fascia_at (0.30.0: the Spar at Union Mills, over the door
+  # toward the near end, 2023 onboard 111.5 s). false = centred, as 0.29.0.
+  brand_fascia_at: true
   petrol_brands:
     enabled: true
     brands:
       evf: {fascia: full, look: sign_red, fascia_panel: evf_fascia, totem: evf_totem, totem_size: [1.3, 4.6]}
-      kaneens: {fascia: stripe, look: sign_red, fascia_panel: kaneens_emblem, totem: kaneens_totem, totem_size: [1.1, 3.6]}
+      # kiosk_panel (0.30.0): the forecourt shop's fascia under the canopy at the back of the forecourt, "Kaneens" in red
+      # plain mixed-case lettering on white cladding (2023 onboard 112.9-113.1 s; 0.29.0 had no lettering there). Leave
+      # kiosk_panel out = as 0.29.0.
+      kaneens: {fascia: stripe, look: sign_red, fascia_panel: kaneens_emblem, totem: kaneens_totem, totem_size: [1.1, 3.6],
+                kiosk_panel: kaneens_kiosk}
     sites:
       - {at: [270, 600], side: R, brand: evf}
       - {at: [4090, 4410], side: L, brand: kaneens}
@@ -1178,6 +1185,11 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # Crosby, Ballacrye. Each row replaces the survey's edge in its cells at the height the frame shows; tools/film_check.py
   # reports a built height more than 0.6 m off one of them. false = as 0.27.0.
   film_edge_heights: true
+  # A hedge whose height is read off a frame is not held to hedge_max_m (2.6 m; the rule that turns a taller hedge into
+  # trees). 0.30.0: Milntown 36,621-36,680 R (frame 3.5 m; 2023 onboard 742.0-742.4 s, the ivy hedge bank rising well
+  # over the rider; 2025 604.4 s "tall bank") was cut to 2.6 m and measured 2.7-3.1 m in the 0.29.0 film check, about 0.5 m
+  # short. false = capped, as 0.29.0.
+  film_edge_heights_uncapped: true
   survey_heights:
     enabled: true
     vary: 0.10

@@ -237,7 +237,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 1710,1710,R,barrier,padding,high,0,"orange-red pad round pole, white lettering",high,video_2023,45.4,45.4
 1717,1717,R,marshal,marshals,,1,2 in orange,med,video_2023,45.6,45.6
 1761,1761,R,barrier,padding,high,0,red pad on post,low,video_2023,46.9,46.9
-1773,1773,R,barrier,padding,high,0,red pads on 2 posts,med,video_2023,47.3,47.3
+1773,1773,L,barrier,padding,high,0,"red and white pad round the road-side post of the green map sign (0.30.0 recheck: SEEN 2023 47.0-47.5 s, the pad wraps the right-hand post of the Quarterbridge Road map sign; the row said R with pads on both posts and was tied to the QUARTERBRIDGE corner board 14 m on, whose post shows no pad)",med,video_2023,47.3,47.3
 1777,1797,L,barrier,crowd_barrier_yellow,mid,0,"across side road mouth, set back in the junction",high,video_2023,47.4,48.0
 1777,1797,L,people,few@junction,,5+,3 behind yellow barriers in side road mouth,high,video_2023,47.4,48.0
 1778,1933,L,barrier,none,,,,low,video_harrison,43.6,47.5

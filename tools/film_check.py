@@ -159,6 +159,15 @@ def cell_heights(g, o, z):
         solid = sel & (g != "fringe")
         if solid.sum() < 6:
             continue
+        if want in ("bank", "bank_body") and (g == "bank").sum() >= 6:
+            # a stone-faced bank (scenery._wall bank_round, stone_k): its lower road face is a stone_wall mesh, the
+            # bank's own toe. Counted with the bank, else the foot was taken at the top of the stone and a 0.75-1.0 m
+            # bank read 0.3 m (0.30.0: Handley's 19,290-19,300 R in the 0.29.0 lap, 19,220-19,230 R in a section
+            # build; the 2023 film 403.6-406.0 s shows a continuous bank of about 1 m). Only stone at or in front of
+            # the bank's nearer half, so a wall standing behind the bank does not count.
+            ob_ = o[g == "bank"]
+            toe = (g == "wall") & (o >= ob_.min() - 0.3) & (o <= np.median(ob_))
+            sel, solid = sel | toe, solid | toe
         o0 = o[solid].min()
         # the road-side foot: the lowest points of the half nearer the road (a bulge stands nearer than the foot;
         # the far foot may sit lower or higher on a cross slope). Faces are sunk 0.2 m into the ground.
