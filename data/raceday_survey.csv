@@ -213,7 +213,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 1347,1347,R,barrier,padding,high,0,"orange-red pad round pole, white lettering",high,video_2023,38.4,38.4
 1379,1423,L,people,few@garden,,3-5,3-4 on raised garden and drive,high,video_2023,39.0,39.8
 1379,1390,R,people,few@pavement,,1,1-2 small figures,low,video_2023,39.0,39.2
-1390,1924,R,people,none@,,,,high,video_2023,39.2,53.0
+1390,1909,R,people,none@,,,,high,video_2023,39.2,53.0
 1423,1445,L,people,none@,,,,high,video_2023,39.8,40.2
 1445,1466,L,barrier,crowd_barrier_yellow,mid,0,across drive mouth,high,video_2023,40.2,40.6
 1445,1466,L,people,few@behind_barrier,,1,3 standing behind yellow barrier at drive mouth,high,video_2023,40.2,40.6
@@ -238,31 +238,31 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 1717,1717,R,marshal,marshals,,1,2 in orange,med,video_2023,45.6,45.6
 1761,1761,R,barrier,padding,high,0,red pad on post,low,video_2023,46.9,46.9
 1773,1773,R,barrier,padding,high,0,red pads on 2 posts,med,video_2023,47.3,47.3
-1777,1799,L,barrier,crowd_barrier_yellow,mid,0,"across side road mouth, set back in the junction",high,video_2023,47.4,48.0
-1777,1799,L,people,few@junction,,5+,3 behind yellow barriers in side road mouth,high,video_2023,47.4,48.0
+1777,1797,L,barrier,crowd_barrier_yellow,mid,0,"across side road mouth, set back in the junction",high,video_2023,47.4,48.0
+1777,1797,L,people,few@junction,,5+,3 behind yellow barriers in side road mouth,high,video_2023,47.4,48.0
 1778,1933,L,barrier,none,,,,low,video_harrison,43.6,47.5
 1778,1933,R,barrier,padding,mid,1,red pads with white lettering on successive posts about every 20-30 m,med,video_harrison,43.6,47.5
 1778,2332,R,people,none@,,,Quarterbridge 1920-2000 low confidence,med,video_harrison,43.6,58.3
-1792,1792,L,furniture,cars,,5+,about 5 cars parked in side road behind barriers,med,video_2023,47.8,47.8
-1799,1921,L,barrier,none,,,,high,video_2023,48.0,52.8
-1799,1924,L,people,none@,,,,high,video_2023,48.0,53.0
-1799,1820,R,furniture,scaffold,,1,"scaffold on a building, probably building work not race",low,video_2023,48.0,48.6
-1820,1820,R,barrier,padding,high,0,"red pad round lamp post, white lettering",high,video_2023,48.6,48.6
-1863,1863,R,barrier,padding,high,0,red pad round pole,med,video_2023,50.0,50.0
-1906,1906,R,barrier,padding,high,0,"orange-red pad round lamp post, white lettering",high,video_2023,51.9,51.9
-1921,1988,L,barrier,air_fence,mid,0,"red with white lettering (Motul readable), on road side of kerb in front of building and bank, round outside of corner",high,video_2023,52.8,58.2
-1921,1921,L,furniture,van,,3-5,white van beside white building,med,video_2023,52.8,52.8
-1924,1933,L,flag,feather_flag,,1,"3 red feather flags, white lettering, at white building",high,video_2023,53.0,53.8
-1924,1940,L,people,few@behind_barrier,,1,2 leaning over air fence in front of white building,high,video_2023,53.0,54.4
-1924,1937,R,people,few@wall,,1,2 behind stone wall,med,video_2023,53.0,54.1
+1790,1790,L,furniture,cars,,5+,about 5 cars parked in side road behind barriers,med,video_2023,47.8,47.8
+1797,1904,L,barrier,none,,,,high,video_2023,48.0,52.8
+1797,1909,L,people,none@,,,,high,video_2023,48.0,53.0
+1797,1815,R,furniture,scaffold,,1,"scaffold on a building, probably building work not race",low,video_2023,48.0,48.6
+1815,1815,R,barrier,padding,high,0,"red pad round lamp post, white lettering",high,video_2023,48.6,48.6
+1853,1853,R,barrier,padding,high,0,red pad round pole,med,video_2023,50.0,50.0
+1890,1890,R,barrier,padding,high,0,"orange-red pad round lamp post, white lettering",high,video_2023,51.9,51.9
+1904,1988,L,barrier,air_fence,mid,0,"red with white lettering (Motul readable), on road side of kerb in front of building and bank, round outside of corner",high,video_2023,52.8,58.2
+1904,1904,L,furniture,van,,3-5,white van beside white building,med,video_2023,52.8,52.8
+1909,1923,L,flag,feather_flag,,1,"3 red feather flags, white lettering, at white building",high,video_2023,53.0,53.8
+1909,1934,L,people,few@behind_barrier,,1,2 leaning over air fence in front of white building,high,video_2023,53.0,54.4
+1909,1929,R,people,few@wall,,1,2 behind stone wall,med,video_2023,53.0,54.1
 1929,1959,L,people,few@behind_barrier,,2,"few heads behind red barrier, bottom-left of frame",low,video_harrison,47.2,49.7
 1933,1982,L,barrier,air_fence,mid,0,"red with white MOTUL lettering, long run along left kerb at Quarterbridge, road side of wall",med,video_harrison,47.5,51.4
 1933,1950,R,barrier,none,,,,low,video_harrison,47.5,48.7
-1937,1937,R,barrier,padding,high,0,red pad round lamp post,med,video_2023,54.1,54.1
+1929,1929,R,barrier,padding,high,0,red pad round lamp post,med,video_2023,54.1,54.1
 1937,1950,R,furniture,scaffold,,2,red scaffold frame behind wall before Quarterbridge,low,video_harrison,47.8,48.7
-1937,2005,R,people,none@,,,,high,video_2023,54.1,59.1
-1940,1961,L,people,crowd@bank_top,,3-5,about 20 sitting on grass bank behind air fence,high,video_2023,54.4,56.5
-1944,1944,L,marshal,marshals,,0,1 in orange at air fence,high,video_2023,54.8,54.8
+1929,2005,R,people,none@,,,,high,video_2023,54.1,59.1
+1934,1961,L,people,crowd@bank_top,,3-5,about 20 sitting on grass bank behind air fence,high,video_2023,54.4,56.5
+1941,1941,L,marshal,marshals,,0,1 in orange at air fence,high,video_2023,54.8,54.8
 1950,1955,R,barrier,padding,high,1,large red pad with white MOTUL lettering on pole by stone wall,high,video_harrison,48.7,49.4
 1955,1959,R,barrier,none,,,,low,video_harrison,49.4,49.7
 1959,1982,L,people,group@building,,5+,"people by building on outside of Quarterbridge turn, with marshals; bottom-left of frame",low,video_harrison,49.7,51.4

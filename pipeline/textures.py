@@ -481,10 +481,15 @@ def aged_barrier(name, spec, colour, grain, grain_tile, put, reflect):
     rgb, rough, hgt = wear.barrier_map(colour, grain, grain_tile, (w, h), (P_, H), sum(map(ord, name)) * 7,
                                        strength=float(B.get("strength", 1.0)))
     put(f"c_{name}.dds", rgb, reflect=reflect)
-    sm = np.asarray(Image.fromarray((np.clip(1.15 - rough, 0, 1) * 255).astype(np.uint8)).resize((w // 4, h // 4)), float) / 255
+    # config/materials.yaml barrier_look (13 Dec): the n_ and s_ maps at twice the old size and a softer crease relief, so the
+    # legacy shader's specular is not magnified into 1-3 cm blocks at the rider's distance; off = a quarter size, 0.35
+    L = wear.look()
+    div = max(1, int(L.get("map_div", 4)))
+    ns = float(L.get("normal_strength", 0.35))
+    sm = np.asarray(Image.fromarray((np.clip(1.15 - rough, 0, 1) * 255).astype(np.uint8)).resize((w // div, h // div)), float) / 255
     put(f"s_{name}.dds", np.repeat(sm[..., None], 3, -1), reflect=reflect)
-    hs = np.asarray(Image.fromarray(hgt.astype(np.float32)).resize((w // 4, h // 4), Image.BILINEAR), float)
-    put(f"n_{name}.dds", normal_from_height(hs, (P_, H), 0.35), normal=True)   # gentle: the creases, not crinkles
+    hs = np.asarray(Image.fromarray(hgt.astype(np.float32)).resize((w // div, h // div), Image.BILINEAR), float)
+    put(f"n_{name}.dds", normal_from_height(hs, (P_, H), ns), normal=True)   # gentle: the creases, not crinkles
     sc = [1 / P_, 1.0]
     lvl, pw = spec.get("spec", [0.3, 20])
     return {"shader": SHADERS["bump"], "kind": "bump", "detail": "aged (wear.py)", "source": "procedural (pipeline/wear.py)",
@@ -1321,7 +1326,7 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
     macro_done = {}   # maps_of on ground (Mountain look v2): one macro shared by several materials, made once
     t0 = time.time()
     for name in names:
-        spec = cfg["materials"].get(name)
+        spec = wear.look_spec(name, cfg["materials"].get(name))   # config/materials.yaml barrier_look (air fences, boards)
         if name in ("veg_crowns", "veg_clusters", "veg_shrubs"):
             if "veg_crowns" not in entries:
                 atl = {}

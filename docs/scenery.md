@@ -812,3 +812,40 @@ the film's alignment), so the race-day air fence (rows from 1,921 m) starts past
 Not done here: the cafe's stepped tiers, stair and signage (its name was not readable in the frames; the Motul flags and
 fence print are partner art and stay private); the Ginger Hall fence print (partner art); the Hillberry picket
 silhouettes (57.9 km, far hedges) and the Signpost and Nook hedge shells (58.9-59.8 km), which are WP1's re-class.
+
+## Air-fence base look and the Quarterbridge cafe (13-14 Dec, capture review 0.19.2 WP6 + WP8)
+
+Section builds and offline renders before and after at Quarterbridge, Braddan Bridge, Ginger Hall, Ramsey Hairpin,
+Signpost and Governor's (`out/airfence_qb/`, not committed: sheets `sheet_*.jpg` with the 2023 frame at the true
+station, the 30 measured film frames in `film/`, logs).
+
+**Air fences and plain boards, lap-wide** (switch `config/materials.yaml` `barrier_look`; `enabled: false` = 0.20.0).
+Measured in the 2023 onboard (fence pixels by colour class, value over the sunlit road's 75th percentile in the same
+frame) and in Chris's 0.19.2 captures (same measure); the numbers are in the config comment. SEEN: plain blue sheets
+read a mid royal blue, saturation about 0.6, about 0.9 of the road; reds a little orange (hue 3-10), saturation
+0.45-0.64; white panels light grey, never paper white; the films' fences are smooth, with a dull sheen. SEEN in the
+game (0.19.2): the blue 1.2-1.8 of the road, saturation 0.85-0.92, in 1-3 cm blocks of white specular flecks (the vinyl
+normal map under specular 0.35 at power 24, magnified at 1-2 m). Fix: base colours set so the aged map's body lands on
+the film after the game's lift (blue 36, 52, 120; red 176, 62, 46; white 192, 195, 196; boards red, blue, black to
+match), specular 0.10-0.12 at power 10-12, reflection 0.02, and the ageing crease normal and specular maps at twice the
+0.20.0 size (4096 x 512 over 16 m) with about half the relief (0.18). Offline renders: Governor's dip blue saturation
+0.82 -> 0.68 and value 0.86 -> 0.70 of the road; Quarterbridge red hue 1-2 -> 7-11, grain (high-pass luminance)
+0.11-0.12 -> 0.08-0.11. ESTIMATED: the game's lift, from four blue and two red captures (the offline renderer draws
+vertical faces about 1.5 times darker than the game, so judge the value in the game). Cost: about +25 MB of video
+memory (six n_ and s_ maps at four times the texels); no geometry. Printed boards (`ad_*`, `af_ad_*`: Braddan,
+the Hairpin, Governor's apex, Signpost) are untouched. Check in the game: Ginger Hall, Bungalow, Ballagarey,
+Quarterbridge.
+
+**Quarterbridge cafe.** The map footprint (604c37ae, 1,899-1,919 m, 8 m from the centre line; its forecourt wall
+1,898-1,917 m, the grass terraces 1,929-1,948 m) is right: the 2023 onboard sees the same order, the bank ending, the
+cafe's rounded west end with the van and railing at 52.4-52.6 s, its east end and stair at 53.6-53.7 s, then the
+terraces; the offline render at 1,899 m matches the 52.5 s frame. The film's curve had no checked anchor between
+Devonshire Road (47.3 s) and the Peel Road mouth (55.2 s) and put the bike 18 m too far on at the cafe. New checked
+anchor `video_2023, 52.55 s = 1,899 m` (`data/film_anchors.csv`); the 41 roadside and 32 race-day station values
+between 47.3 and 55.2 s re-placed as `merge` would (up to 18 m earlier; only those rows: elsewhere the files are not at
+merge's fixed point, `merge --dry-run` moves the same rows it did before). The MOTUL air fence now starts at 1,904 m
+along the cafe's front, as in the film. Road paint is held where it was by three rows in `data/paint_survey_holds.csv`
+(the paint in 1,773-1,948 m would move up to 18 m earlier if they are released, after a paint check).
+Still unlike the film: the yellow crowd barrier and people on the forecourt at 1,880-1,905 m (the `Quarterbridge`
+viewing spot's `spot_when_film_empty` share, where the 2023 film shows nobody), and the cafe's walls read grey in the
+renders' shade.
