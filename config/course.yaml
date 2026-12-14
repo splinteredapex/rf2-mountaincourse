@@ -520,6 +520,36 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # 45.9 km).
   mountain_white_walls: {enabled: true, file: data/mountain_white_walls.csv, pitch_m: 0.27, segment_m: 2.0, width_m: 0.5,
                          batter_m: 0.05, end_block_m: 0.5}
+  # Retaining walls on the Mountain (14 Dec; review-v0.20.0 6.3: at 47,750 R "a free-standing 1.2 m wall with a wavy top;
+  # the film's is a low retaining wall with the grass bank rising straight off its top"). A survey stone_wall row whose
+  # note says "retaining" (not a gabion) within within_m, or a cell listed under `cells`, is drawn as a low wall
+  # (wall_h_m) with a moor cut slope (bank_h_m) rising from its top at its back face (scenery._survey_edges, _cut_slope
+  # base). Surveyed per frame at true stations (out/mountain_spect/film/sheet_walls.jpg, both films): the Verandah
+  # 47,495-48,205 R is the clear case (2023 989-1003 s "mortared slate-stone retaining wall about 1 m high, grass bank
+  # rising behind it to a fence"; 2025 815-822 s the bank rising off the wall top); free-standing walls with level
+  # ground behind at 40,640 L and 41,100 L; walls on the crest of a bank (not retaining) at 52,690 L, 53,100 L, 54,130 L:
+  # left as they are. SEEN: where and what kind. ESTIMATED: 0.75 m (the review's 0.6-0.8 m from the rider's height), the
+  # bank's 1.2 m. enabled: false = as 0.21.0 (the free-standing wall at the note's height).
+  retaining_walls: {enabled: true, within_m: [[39000, 55600]], match: "retaining", not_match: "gabion|wire[- ]basket",
+                    wall_h_m: 0.75, bank_h_m: 1.2, cells: []}
+  # Gravel and stone verge strips where the films show them (14 Dec; review-v0.20.0 6.2: "the film has a white gravel
+  # strip along the right edge; ours is lime grass to the line"). The corridor's verge faces within width_m of the
+  # edge take `material` (verge_stone: pale stone chippings, config/materials.yaml; drives as grass, as before,
+  # config/surfaces.yaml) and the moor fringe keeps off them (pipeline/build_track.py ground_mats,
+  # scenery.verge_strip_w). Data stations. SEEN: place and side (data/roadside_survey.csv rows named per strip).
+  # ESTIMATED: the ends (+-20 m, the survey's placing) and the width: 2.0 m is the corridor's verge column
+  # (corridor.offsets_m), the films read about 1-1.5 m. enabled: false = as 0.21.0 (moor verge to the line).
+  # Not done: the concrete gutters (2025 film 47,702-48,106 R at the Verandah wall, 48,540-48,660 R), which would need a
+  # narrower column.
+  verge_strips:
+    enabled: true
+    material: verge_stone
+    width_m: 2.0
+    strips:
+      - {from: 48830, to: 49560, side: R, why: "the Bungalow approach: 2023 1012-1026 s 'stone-chip gravel strip beside the edge line' (48,830-49,342, med) and 'gravel drain strip and low steel kerb rail at tarmac edge' (49,336-49,553, high); 2025 'pale rubble/scree at base' 48,991-49,427; frames 49,380-49,500 (out/mountain_spect/film/sheet_bungalow.jpg)"}
+      - {from: 47060, to: 47166, side: L, why: "2023 'gravel verge with white-painted kerb blocks (new edging)' (med), George's Folly"}
+      - {from: 51540, to: 51700, side: L, why: "2023 'gravel and puddled drain strip along tarmac edge 51,540-51,700' (med), below the 32nd"}
+      - {from: 54244, to: 54357, side: L, why: "2023 'gravelly sloping verge with grass' (high), Keppel Gate"}
   moor_cover:
     draw: true
     bands: [[2.2, 8.0, 5.0], [8.0, 20.0, 14.0], [20.0, 38.0, 40.0]]   # v1 (v16w) clumps of veg_shrubs, when v2 is off

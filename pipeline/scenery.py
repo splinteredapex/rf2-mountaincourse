@@ -46,7 +46,7 @@ TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
 
 COLOURS = {  # preview colours; real materials and TDF surface types are set in ModDev
     "field": [0.36, 0.52, 0.24], "lawn": [0.30, 0.55, 0.25], "woodland": [0.20, 0.30, 0.15],
-    "scrub": [0.38, 0.42, 0.22], "moor_grass": [0.38, 0.42, 0.22], "moor_bank": [0.38, 0.42, 0.22], "moor_verge": [0.36, 0.44, 0.22], "hardstanding": [0.55, 0.55, 0.53], "carpark": [0.33, 0.33, 0.35],
+    "scrub": [0.38, 0.42, 0.22], "moor_grass": [0.38, 0.42, 0.22], "moor_bank": [0.38, 0.42, 0.22], "moor_verge": [0.36, 0.44, 0.22], "verge_stone": [0.58, 0.57, 0.53], "hardstanding": [0.55, 0.55, 0.53], "carpark": [0.33, 0.33, 0.35],
     "sand": [0.80, 0.74, 0.55], "rock": [0.50, 0.48, 0.45], "water": [0.20, 0.35, 0.50],
     "pavement": [0.62, 0.62, 0.60], "kerb": [0.75, 0.75, 0.72], "road_side": [0.30, 0.30, 0.32], "road_mouth": [0.26, 0.26, 0.28],
     "wall_house": [0.86, 0.82, 0.74], "wall_white": [0.90, 0.89, 0.86], "wall_mtn_white": [0.90, 0.90, 0.87], "wall_industrial": [0.62, 0.64, 0.66], "wall_brick": [0.62, 0.38, 0.30],
@@ -2447,6 +2447,7 @@ class Scenery:
                 ze = surface(self.pe[k] + sg * self.le[k] * self.half[k], self.pn[k] + sg * self.ln[k] * self.half[k])
                 good = ok_st[k] & (z > above)
                 good &= ~self.on_tarmac(surface, x, y, 0.15) & ~self.on_side_road(x, y, 1.0)
+                good &= self.verge_strip_w()[k, col] < uo + 0.1         # not on a gravel verge strip (verge_strips)
                 # not where the ground falls away or climbs steeply from the edge (v2a render 51,000 R: a ribbon row over a
                 # dip read as a board; a ribbon up a bank face stands in the face)
                 good &= (z - ze > -float(fc.get("max_drop_m", 0.30)) * uo) & (z - ze < float(fc.get("max_rise_m", 0.6)) * uo + 0.1)
@@ -2491,6 +2492,7 @@ class Scenery:
             y = self.pn[kq] + sg * self.ln[kq] * o + self.tn[kq] * rng.uniform(0, step, n)
             z = surface(x, y)
             good = (z > above) & ~self.on_tarmac(surface, x, y, 0.1) & ~self.on_side_road(x, y, 1.0)
+            good &= self.verge_strip_w()[kq, col] < uo + 0.1             # not on a gravel verge strip (verge_strips)
             if htree is not None:
                 good &= htree.query(np.c_[x, y])[0] > 0.6
             if ftree is not None:
@@ -4335,6 +4337,27 @@ class Scenery:
                 at += rr.uniform(*gap_t)
                 self.stats["bank_top_clumps"] = self.stats.get("bank_top_clumps", 0) + 1
 
+    def verge_strip_w(self):
+        """Width (m past the edge) of a gravel or stone verge strip at each station and side (scenery.verge_strips,
+        14 Dec; drawn as ground material by build_track.ground_mats); 0 where none. Plants of the verge fringe keep off it."""
+        if getattr(self, "_vsw", None) is not None:
+            return self._vsw
+        w = np.zeros((len(self.st), 2))
+        vs_ = self.c.get("verge_strips") or {}
+        if vs_.get("enabled", False):
+            s_map = self.s_map if getattr(self, "s_map", None) is not None else self.st
+            for v_ in vs_.get("strips") or []:
+                if not v_.get("enabled", True):
+                    continue
+                a_, b_ = float(v_["from"]), float(v_["to"])
+                if getattr(self, "to_new", None) is not None:
+                    a_, b_ = (float(self.to_new(np.array([q_]))[0]) for q_ in (a_, b_))
+                inn = (s_map >= a_) & (s_map <= b_)
+                for col in ((0, 1) if v_.get("side", "B") == "B" else (0,) if v_["side"] == "L" else (1,)):
+                    w[inn, col] = np.maximum(w[inn, col], float(v_.get("width_m", vs_.get("width_m", 2.0))))
+        self._vsw = w
+        return w
+
     def _cut_slopes_merged(self, lay, surface, P):
         """Draw the Mountain's cut slopes queued by _survey_edges as continuous strips (12 Dec, look pass: "faceted
         two-tone wedges"). Each film run used to be its own piece with its own height, foot line and closed ends, so
@@ -4375,7 +4398,7 @@ class Scenery:
                 self._cut_slope(lay, run[pick], sg, o[pick], h[pick], surface, P, fence=FEN[run[pick]], rock=ROCK[run[pick]],
                                 merged=True)
 
-    def _cut_slope(self, lay, k, sg, o_foot, h, surface, P, fence=False, rock=False, merged=False):
+    def _cut_slope(self, lay, k, sg, o_foot, h, surface, P, fence=False, rock=False, merged=False, base=0.0):
         """A roadside bank on open moor, drawn as the films show it (2023 onboard 43.0-45.4 km, 46.2-47.0 km, left):
         not a free-standing sod hedge but the foot of the hillside cut back for the road, a grass face at about 37
         degrees rising 1 to 2 m and then running back, nearly level, into the hill. Before 12 Dec these were the
@@ -4402,7 +4425,7 @@ class Scenery:
         hk = h * (1 + 0.14 * np.sin(2 * np.pi * s_ / 37.0 + ph[0]) + 0.07 * np.sin(2 * np.pi * s_ / 11.0 + ph[1]))
         ex, ey = sg * self.le[k], sg * self.ln[k]             # unit vector away from the road
         fx, fy = self.pe[k] + ex * o_foot, self.pn[k] + ey * o_foot
-        zf = surface(fx, fy)
+        zf = surface(fx, fy) + base                           # base: the top of a retaining wall in front (retaining_walls)
         rc = hk * run
         us = np.arange(0.0, 13.0, 1.0)
         tail = np.full(len(k), np.nan)
@@ -4542,7 +4565,7 @@ class Scenery:
             if td.sum() >= 2:
                 df, b_ = np.c_[tx, ty][fr_run][td], 0.0
             else:
-                df, b_ = np.c_[mx, my][fr_run], float(np.mean(h[fr_run]))
+                df, b_ = np.c_[mx, my][fr_run], float(np.mean(h[fr_run])) + float(base)
             if len(df) >= 2:
                 self._wall(lay, df, 1.1, 0.06, "fence_wire", surface, P, base=b_)
                 self.stats["survey_fence_on_top_m"] = self.stats.get("survey_fence_on_top_m", 0) + \
@@ -5342,6 +5365,22 @@ class Scenery:
                     if mh_:
                         h = float(mh_.group(1))
                         self.stats["survey_height_from_note_m"] = self.stats.get("survey_height_from_note_m", 0) + int(len(sub) * step)
+                    # a retaining wall (scenery.retaining_walls, 14 Dec; review-v0.20.0 6.3): a low wall holding up the
+                    # bank behind it, the grass rising straight off its top, not a free-standing wall with level ground
+                    # behind. Where the film note says so (and is not a gabion), or a reviewer's cell list; drawn as the
+                    # wall at wall_h_m and a cut slope (moor bank) from its top. enabled: false = as 0.21.0.
+                    ret_ = False
+                    rw_ = self.c.get("retaining_walls") or {}
+                    if rw_.get("enabled", False) and mat == "stone_wall":
+                        s_mid_ = float(self.st[sub[len(sub) // 2]])
+                        in_ = any(float(a_) <= s_mid_ <= float(b_) for a_, b_ in rw_.get("within_m", [[0, 1e9]]))
+                        hit_ = re.search(rw_.get("match", "retaining"), note_, re.I) and \
+                            not re.search(rw_.get("not_match", "gabion|wire[- ]basket"), note_, re.I)
+                        fx_ = any(f_.get("enabled", True) and f_["side"] == side and float(f_["from_m"]) <= s_mid_ <= float(f_["to_m"])
+                                  for f_ in rw_.get("cells") or [])
+                        ret_ = bool(in_ and hit_) or fx_
+                    if ret_:
+                        h = min(h, float(rw_.get("wall_h_m", 0.75)))
                     hlog_ = self.stats.setdefault("survey_heights", {}).setdefault(f"{val[sub[0]]}:{hcl[sub[0]] or '-'}", [0, 0.0])
                     hlog_[0] += int(len(sub) * step)
                     hlog_[1] += float(h) * len(sub) * step       # length-weighted; turned into a mean after the loop
@@ -5528,6 +5567,13 @@ class Scenery:
                             self.stats[key_] = self.stats.get(key_, 0) + int(len(dd) * every * step)
                             self.__dict__.setdefault("edge_log", []).append((np.asarray(dd, float), float(h), 0.06, "fence_wire", None, 0.0))   # the crowd may stand behind it
                             continue
+                        if ret_ and len(run_) >= 2:
+                            # the bank behind the retaining wall: a cut slope whose foot is the wall's top at its back face
+                            # the fence the note puts on or behind the bank stands on it (a mapped fence there is buried by it)
+                            self._cut_slope(lay, k[run_], sg, o[run_] + w / 2 + 0.02, float(rw_.get("bank_h_m", 1.2)), surface, P,
+                                            base=h - 0.05, fence=bool(re.search(r"fenc", note_, re.I)) and
+                                            not re.search(r"\bno fenc", note_, re.I))
+                            self.stats["retaining_wall_m"] = self.stats.get("retaining_wall_m", 0) + int(len(run_) * every * step)
                         for p0 in range(0, len(dd) - 1, 100):
                             self._film_hedge_bank = film_bank
                             self._fringe_rise = fringe_

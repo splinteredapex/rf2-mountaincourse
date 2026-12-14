@@ -90,6 +90,42 @@ closed:
 # Closed side-road mouths where the films show a crowd standing in the side road behind barriers across its mouth
 # (0.21.0). People may stand on the side road inside the strip from the course edge out to depth_m; elsewhere they are
 # kept off side roads. Course (data) stations. enabled: false = nobody on the side road, as 0.21.0's first pass.
+# The Mountain's spectators as the films show them (14 Dec; review-v0.20.0 6.2: "a continuous line of standing figures
+# along a red-and-white tape, three or four deep up the bank" and "cars stacked up the slope" at the Bungalow, where the
+# 2023 film shows small groups sitting on the grass and one line of cars on the flat). From the Hairpin to the Creg
+# (data stations; the Creg's scaffold stand is left as it is). enabled: false (or MOUNTAIN_SPECTATORS=0) = as 0.21.0.
+# SEEN (data/raceday_survey.csv notes, both films, frames by true station in out/mountain_spect/film): posture and
+# grouping: Bungalow 2023 1023.0-1023.6 s "2 seated on the bank, 1 standing", "seated and lying on grass ... camping
+# chairs, 6-10 per 20 m"; 2025 843.6 s (race day) "about 40-50 on the grass bank behind a rope, several rows, standing
+# and seated" over 49,439-49,518 R (about 6 per 10 m); Kate's to the Creg 2023 1129-1141 s "1 standing, 3 sitting, 1
+# lying", "2 standing, 2 on chairs, 5 sitting", "1 lying, 3 sitting, 1 standing"; Gooseneck "mostly sitting on the
+# wall". About two in three seated, in groups of 2-6 with grass between. Cars: 2023 1023.8 s "about 15 cars, vans and
+# campers parked in the field behind the spectators", one line. The Hairpin's outside (R): nobody in either film (2025 is
+# a race day, 660-666 s). ESTIMATED: the per-spot numbers below within what the films show, group sizes and spread,
+# the cars' distance back, the level test.
+mountain:
+  enabled: true
+  from: 39000
+  to: 55600
+  seated_share: 0.65          # SEEN about two in three (notes above)
+  groups: {enabled: true, size: [2, 6], spread_m: 3.0}   # one group per equal share of the run, members within ~3 m
+  # where a film covers the spot and saw nobody, this share of the spot's density (was crowds.film.spot_when_film_empty
+  # 1.0 lap-wide: the Hairpin's 18 per 10 m stood where the 2025 race-day film shows nobody)
+  film_empty_share: 0.2
+  # where a film saw people, the spot's density is held to this many per 10 m by the film's class (few 1-3 per 20 m,
+  # group 4-10 per 20 m: SEEN classes, with race-day headroom ESTIMATED)
+  film_class_cap: {few: 2.0, group: 5.0, crowd: 12.0}
+  # people per 10 m per side (replaces data/viewing_spots.csv people_per_10m on the Mountain; car_park spots no longer x 0.6)
+  spots:
+    "Ramsey Hairpin":   {per10: 10.0, rows: 2}   # outside: both films nobody; race-day share 0.2 -> 2 per 10 m
+    "Gooseneck":        {per10: 8.0,  rows: 2}   # 2023 860-862 s: 6 / 29 m, 10 / 37 m, 15-20 / 26 m (about 2-7 per 10 m)
+    "Bungalow":         {per10: 6.0,  rows: 2}   # 2025 race day about 6 per 10 m; 2023 3-5 per 10 m
+    "Hailwood's Rise":  {per10: 2.5,  rows: 2}   # 2023 8 / 85 m L, 2025 8-10 / 54 m L, 20 / 130 m L: 1-2 per 10 m
+    "Keppel Gate":      {per10: 3.0,  rows: 1}   # 2023 1117-1118 s: "a few figures among parked cars and campervans"
+  # cars, vans and campers at the Mountain's car-park spots and the film's car rows: one line on level ground behind
+  # the people (rows: 1), and none where the ground under a car rises more than max_rise_m corner to corner
+  vehicles: {enabled: true, rows: 1, start_m: 18.0, spacing_m: 3.5, fill: 0.75, bike_share: 0.3, max_rise_m: 0.5}
+
 side_road_crowds:
   - {from: 12243, to: 12280, side: L, depth_m: 14, enabled: true,
      why: "Ballacraine (capture review 0.19.2 worst 17: 'the large crowd is missing'). SEEN 2023 onboard 248.8-249.35 s

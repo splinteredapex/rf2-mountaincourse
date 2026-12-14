@@ -959,6 +959,14 @@ class Life:
                     for col in ((0, 1) if k_.get("side", "B") == "B" else (0,) if k_["side"] == "L" else (1,)):
                         self.closed[ink, col] = False
         self.shut_n = {}
+        # The Mountain's spectators as the films show them (config `mountain`, 14 Dec): seated groups spaced along the
+        # bank, numbers from the films, parked cars in one line on level ground. Per index: inside the stretch.
+        self.mtn = dict(self.c.get("mountain") or {})
+        self.mtn_on = bool(self.mtn.get("enabled", False)) and os.environ.get("MOUNTAIN_SPECTATORS", "1") != "0"
+        ds_ = dr.data_station()
+        self.in_mtn = (ds_ >= float(self.mtn.get("from", 0))) & (ds_ < float(self.mtn.get("to", 0))) if self.mtn_on \
+            else np.zeros(dr.n, bool)
+        self.mstat = {}
         # closed side-road mouths where the films show a crowd behind barriers across the mouth (config
         # `side_road_crowds`, 0.21.0): people may stand on the side road there, inside the strip from the course edge
         # out to depth_m. Everywhere else free() keeps them off side roads, as before.
@@ -1231,20 +1239,46 @@ class Life:
                       "share_pct": round(100.0 * float(((front | bare) & m).sum()) / max(int(m.sum()), 1), 1)}
         return out
 
-    def crowd_line(self, idx, col, per10, rows, kind, mix, bare_m=None):
+    def group_counts(self, idx, per10, size, spread_m):
+        """People per station of idx gathered in groups (config `mountain.groups`): the same expected number as the
+        even spread (per10 per 10 m), drawn as groups of size[0]..size[1], one group to each equal share of the run
+        (its centre in the middle 70 %), members within about spread_m of the centre along the road. Returns
+        {station index: count}."""
+        d, rr = self.d, self.rng
+        idx = np.asarray(idx)
+        total = int(rr.poisson(per10 * len(idx) * d.step / 10.0))
+        if total <= 0 or not len(idx):
+            return {}
+        lo, hi = int(size[0]), int(size[1])
+        sizes = []
+        while sum(sizes) < total:
+            sizes.append(int(min(rr.integers(lo, hi + 1), total - sum(sizes))))
+        g = len(sizes)
+        out = {}
+        for k, n_ in enumerate(sizes):
+            c_ = (k + 0.15 + 0.7 * rr.random()) / g * len(idx)
+            for _ in range(n_):
+                p_ = int(np.clip(round(c_ + rr.normal(0.0, spread_m / 2.0) / d.step), 0, len(idx) - 1))
+                out[int(idx[p_])] = out.get(int(idx[p_]), 0) + 1
+        self.mstat["groups"] = self.mstat.get("groups", 0) + g
+        return out
+
+    def crowd_line(self, idx, col, per10, rows, kind, mix, bare_m=None, groups=None):
         """Spectators along stations idx on one side: rows behind the boundary, density per 10 m. bare_m: where no
-        edge is drawn at all, people the film saw stand this far off the road (never under min_from_road_m)."""
+        edge is drawn at all, people the film saw stand this far off the road (never under min_from_road_m).
+        groups: (size range, spread m) gathers them in groups (config `mountain`) instead of an even spread."""
         d, sc, c = self.d, self.sc, self.c
         pk = (c.get("kinds") or {}).get(kind, {})
         setback = pk.get("setback_m", 1.0)
         row_m = pk.get("row_m", 0.9)
         n0 = self.people
+        gc = self.group_counts(idx, per10, *groups) if groups else None
         for j in idx:
             if sc.pit_rows[j]:
                 continue
             # junction mouths: people stand either side of the side road (free() refuses the side road)
             lam = per10 * d.step / 10.0
-            n = self.rng.poisson(lam)
+            n = gc.get(int(j), 0) if gc is not None else self.rng.poisson(lam)
             pav = bool(sc.pav[j, col])
             pw = float(sc.c.get("pavement_width_m", 1.8))
             for _ in range(n):
@@ -1288,6 +1322,20 @@ class Life:
         out += FLAG_WAVERS if m.get("flags", True) else []
         return out
 
+    def mix_mountain(self):
+        """The Mountain's mix (config `mountain.seated_share`): that share of people on chairs or sitting, the rest
+        standing or seen from behind, a few children; no flag wavers."""
+        s_ = float(np.clip(float(self.mtn.get("seated_share", 0.6)), 0.0, 0.95))
+        stand = STANDING + BACKS + KIDS
+        m_ = int(round(s_ * len(stand) / max(len(SEATED) * (1.0 - s_), 1e-6)))
+        return stand + SEATED * max(m_, 0)
+
+    def mtn_groups(self):
+        g_ = self.mtn.get("groups") or {}
+        if not g_.get("enabled", True):
+            return None
+        return (g_.get("size", [2, 6]), float(g_.get("spread_m", 3.0)))
+
     # .............................................................. spots
     def spots(self, out: Path):
         d, sc, c = self.d, self.sc, self.c
@@ -1319,6 +1367,15 @@ class Life:
             kind = r["kind"]
             total = 0
             film_note = []
+            # the Mountain (config `mountain`): the films' numbers, seated groups, one line of cars on the level
+            mtn_ = self.mtn_on and bool(self.in_mtn[i]) and kind != "seats"
+            if mtn_:
+                ov_ = (self.mtn.get("spots") or {}).get(r["name"])
+                if ov_ is not None:
+                    per10 = float(ov_.get("per10", per10)) * scale
+                    rows = int(ov_.get("rows", rows))
+                    film_note.append(f"mountain: {ov_.get('per10')} per 10 m")
+                self.mstat["spots"] = self.mstat.get("spots", 0) + 1
             for col in cols:
                 p = per10                                   # people_per_10m is per side
                 # The films first (Chris, 12 Dec): where a film covers the spot, people stand only where it shows
@@ -1334,10 +1391,16 @@ class Life:
                     cov = d.f_cov[run, col]
                     eff = np.maximum(d.f_den[run, col], d.f_low[run, col])     # at a published spot a faint sighting counts
                     parts = [(run[~cov], p)]
+                    cap_ = (self.mtn.get("film_class_cap") or {}) if mtn_ else {}
                     for cls, nm in ((1, "few"), (2, "group"), (3, "crowd")):
-                        parts.append((run[cov & (eff == cls)], max(raceday.PER10[cls], p * float(share.get(nm, (0.3, 0.6, 1.0)[cls - 1])))))
-                    if float(fc.get("spot_when_film_empty", 0.0)) > 0:
-                        parts.append((run[cov & (eff == 0)], p * float(fc["spot_when_film_empty"])))
+                        pv_ = max(raceday.PER10[cls], p * float(share.get(nm, (0.3, 0.6, 1.0)[cls - 1])))
+                        if nm in cap_:          # the Mountain: never far past what the film's class saw (config mountain)
+                            pv_ = max(raceday.PER10[cls], min(pv_, float(cap_[nm])))
+                        parts.append((run[cov & (eff == cls)], pv_))
+                    when_empty_ = float(self.mtn.get("film_empty_share", fc.get("spot_when_film_empty", 0.0))) if mtn_ \
+                        else float(fc.get("spot_when_film_empty", 0.0))
+                    if when_empty_ > 0:
+                        parts.append((run[cov & (eff == 0)], p * when_empty_))
                     film_note.append(f"{'LR'[col]}: film covers {100 * cov.mean():.0f} %, people seen on {100 * (cov & (eff > 0)).mean():.0f} %")
                     self.fstat["spot_m_film_empty"] = self.fstat.get("spot_m_film_empty", 0) + int((cov & (eff == 0)).sum() * d.step)
                     self.fstat["spot_m_film_people"] = self.fstat.get("spot_m_film_people", 0) + int((cov & (eff > 0)).sum() * d.step)
@@ -1353,11 +1416,16 @@ class Life:
                         total += self.stand(run, col, p_st, rows)
                 elif kind in ("car_park", "campsite"):
                     for ix, pv in parts:
-                        total += self.crowd_line(ix, col, pv * 0.6, rows, "field", self.mix("field"))
-                    self.vehicles_area(run, col, kind)      # the field behind the boundary: no film sees it (ESTIMATED)
+                        if mtn_:                            # the override is the head count itself (no 0.6)
+                            total += self.crowd_line(ix, col, pv if (self.mtn.get("spots") or {}).get(r["name"]) else pv * 0.6,
+                                                     rows, "field", self.mix_mountain(), groups=self.mtn_groups())
+                        else:
+                            total += self.crowd_line(ix, col, pv * 0.6, rows, "field", self.mix("field"))
+                    self.vehicles_area(run, col, kind, mtn=mtn_)      # the field behind the boundary: no film sees it (ESTIMATED)
                 else:
                     for ix, pv in parts:
-                        total += self.crowd_line(ix, col, pv, rows, kind, self.mix(kind), bare_m=2.0 if self.film_on else None)
+                        total += self.crowd_line(ix, col, pv, rows, kind, self.mix_mountain() if mtn_ else self.mix(kind),
+                                                 bare_m=2.0 if self.film_on else None, groups=self.mtn_groups() if mtn_ else None)
                 if not self.film_on or cov.mean() < 0.5:    # flags and bunting by rule only where no film covers
                     if kind in ("pub", "campsite", "car_park", "seats", "bank"):
                         self.flags(run, col, kind)
@@ -1408,10 +1476,31 @@ class Life:
         self.tag = "crowd"
         return self.people - n0
 
-    def vehicles_area(self, run, col, kind):
-        """Car park or campsite in the field behind the boundary: rows of cars and bikes, or tents and vans."""
+    def level_ok(self, x, y, fwd, half_l=2.3, half_w=1.0):
+        """True where the ground under a parked car is level enough (config `mountain.vehicles`): the spread of the
+        ground heights at its four corners and centre is at most max_rise_m."""
+        mv = self.mtn.get("vehicles") or {}
+        lim = float(mv.get("max_rise_m", 0.6))
+        fwd = np.asarray(fwd, float)
+        fwd = fwd / (np.linalg.norm(fwd) or 1.0)
+        sd_ = np.array([-fwd[1], fwd[0]])
+        pts = [(x, y)] + [(x + fwd[0] * a * half_l + sd_[0] * b * half_w, y + fwd[1] * a * half_l + sd_[1] * b * half_w)
+                          for a in (-1, 1) for b in (-1, 1)]
+        z = self.d.surface(np.array([p[0] for p in pts]), np.array([p[1] for p in pts]))
+        ok = float(np.max(z) - np.min(z)) <= lim
+        if not ok:
+            self.mstat["cars_not_level"] = self.mstat.get("cars_not_level", 0) + 1
+        return ok
+
+    def vehicles_area(self, run, col, kind, mtn=False):
+        """Car park or campsite in the field behind the boundary: rows of cars and bikes, or tents and vans.
+        mtn (config `mountain.vehicles`): the films' one line of cars on level ground, not rows up the bank."""
         d, sc, c = self.d, self.sc, self.c
-        v = (c.get("kinds") or {}).get(kind, {})
+        v = dict((c.get("kinds") or {}).get(kind, {}))
+        if mtn and (self.mtn.get("vehicles") or {}).get("enabled", True):
+            mv = self.mtn.get("vehicles") or {}
+            v.update({k_: mv[k_] for k_ in ("start_m", "row_gap_m", "spacing_m", "fill", "bike_share") if k_ in mv})
+            v["depth_m"] = float(v.get("row_gap_m", 6.5)) * int(mv.get("rows", 1)) - 0.01
         depth = v.get("depth_m", 40.0)
         start = v.get("start_m", 6.0)
         row_gap = v.get("row_gap_m", 6.5)
@@ -1427,6 +1516,8 @@ class Life:
                 beyond = self.base(j, col) + b + rr.uniform(-0.8, 0.8)
                 x, y, z, t, f = self.pos(j, col, beyond, rr.uniform(-0.5, 0.5))
                 if not self.free(x, y, 3.0):
+                    continue
+                if mtn and not self.level_ok(x, y, t):
                     continue
                 u = rr.random()
                 if kind == "campsite":
@@ -1882,7 +1973,9 @@ class Life:
                 e = pp[(sd, int(c_))]
                 idx = np.flatnonzero(todo & (cell == c_))
                 kind = raceday.PLACE_KIND.get(e["place"], "bank")
-                got = self.crowd_line(idx, col, raceday.PER10[e["den"]] * scale, e["den"], kind, self.mix(kind),
+                mtn_ = self.mtn_on and bool(self.in_mtn[idx[len(idx) // 2]])
+                got = self.crowd_line(idx, col, raceday.PER10[e["den"]] * scale, e["den"], kind,
+                                      self.mix_mountain() if mtn_ else self.mix(kind),
                                       bare_m=raceday.BACK_M.get(e["back"], 2.0))
                 self.groups.append(("film_people", round(float(sc.st[idx[len(idx) // 2]]), 1), sd, got, e["src"],
                                     f"{('', 'few', 'group', 'crowd')[e['den']]}@{e['place']}; head count ESTIMATED within the class"))
@@ -1965,6 +2058,11 @@ class Life:
                         cnt["vans"] = cnt.get("vans", 0) + 1
                     continue
                 k_ = int(np.clip(raceday.head_count(r["notes"], 3), 1, 10))
+                mtn_car = self.mtn_on and bool(self.in_mtn[j]) and (self.mtn.get("vehicles") or {}).get("enabled", True)
+                if mtn_car:
+                    # the Mountain (2023 film 1023.8 s, the Bungalow: "about 15 cars, vans and campers parked in the field
+                    # behind the spectators"): the line stands behind the people, on the level
+                    back = max(back, self.base(j, col) + float((self.mtn.get("vehicles") or {}).get("start_m", 14.0)))
                 if re.search(r"bike|motorcycle", n_) and not re.search(r"\bcars?\b", n_):
                     x, y, z, t, f = self.pos(j, col, back - 1.0)
                     if self.free(x, y, 1.5):
@@ -1973,6 +2071,8 @@ class Life:
                     continue
                 for k in range(k_):
                     x, y, z, t, f = self.pos(j, col, back + 0.6, (k - (k_ - 1) / 2) * 2.8)
+                    if mtn_car and not self.level_ok(x, y, f):
+                        continue
                     if self.free(x, y, 2.2):
                         self.parked(x, y, z, t, f, rr.choice(["saloon", "hatch", "hatch", "estate", "suv", "van"]), fwd=-f)
                         cnt["cars"] = cnt.get("cars", 0) + 1
@@ -2075,6 +2175,8 @@ class Life:
             if self.film_on:
                 self.film_extras()
                 print("people and race-day life from the films: " + ", ".join(f"{k_} {v}" for k_, v in sorted(self.fstat.items())))
+        if self.mtn_on:
+            print("mountain spectators (config mountain): " + (", ".join(f"{k_} {v}" for k_, v in sorted(self.mstat.items())) or "none"))
         self.house_cars()
         self.sheep()
         with (out / "life_items.csv").open("w", newline="") as f:
@@ -2096,5 +2198,5 @@ class Life:
               "; ".join(f"{t_} {v['people']} / {v['in_front_of_edge']} / {v['no_edge_within_4m_of_road']} ({v['share_pct']} %)"
                         for t_, v in chk.items()))
         return {"people": self.people, "spots": len(self.spot_rows), "no_room": self.dbg.get("no_room", 0),
-                "edge_check": chk, "float_check": flt, "closed_skipped": dict(self.shut_n), **{k_: v for k_, v in self.dbg.items() if k_ != "no_room"},
+                "edge_check": chk, "float_check": flt, "closed_skipped": dict(self.shut_n), "mountain": dict(self.mstat), **{k_: v for k_, v in self.dbg.items() if k_ != "no_room"},
                 **{g: sum(r[3] for r in self.groups if r[0] == g) for g in ("house_car", "sheep", "car_park", "campsite")}}
