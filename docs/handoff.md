@@ -1,6 +1,29 @@
 # Handoff between the cloud build and the Windows test
 
-## 14 Dec, night: read this first (0.29.0 installed; 0.30.0 building)
+## 14 Dec, late night: read this first (0.29.0 in ModDev; 0.30.0 built, not exported; 0.31.0 building)
+
+**New rule (Chris, 14 Dec, CLAUDE.md):** no Blender export or ModDev install unless Chris says he is ready to test.
+Builds stop after the film check, backup, renders and review. **0.29.0 stays in ModDev.** Chris is on the gaming PC
+15 Dec night: export the newest good build when he says so.
+
+**0.30.0** (not exported; backup `out/backup/build_lap_v0.30.0`; `out/logs/CHANGES_v0.30.0.md`): all 8 review-v0.28.0
+findings. Worst view 1,244,715 tris / 891 objects; textures 1,710 MB; 6,683 spectators; 0 back-to-back faults; film check
+edges 96.8 %, buildings 92.1 %, unclassified 1 (`bld_metalroof`, fixed in 0.31.0). Review `review-v0.30.0.md` (Opus).
+
+**0.31.0 is building** (staging-0.31 merged): review-v0.29.0 fixes. Douglas house forms (semis back at St Ninian's and
+Bray Hill, a 1960s-70s form, 59,450 R glazed block); sheets at film height (Spar shows), 170 m of boards dropped where
+both films show none, crowds 0.5 on weak race-day evidence (Chris's card), Handley's wall-top people, banner print from
+`private/brand_art/` (Chris's card: reproduce; never in a public zip); height test fixed (83 to 22 misses), real misses
+fixed, 6 m ramps at height changes, Handley's wall from 19,100, rough verges +2.8 side-km, Brandish sign 56,520 L.
+
+**Running for 0.32.0:** known-issue fixes (Brandish grass tint, Spar raised spectators, moor_value bug with switch left
+off, Sulby Bridge row, Handley's edge, St Ninian's gabled bays, 2023 timing near 59,400); release guard + fps kit
+(`docs/fps-run.md`) for Chris's 15 Dec drive.
+
+**Waiting on Chris (15 Dec night):** fps run; moor brightness, kerb black, Nook bales in the game; Street View of 8
+direction signs + the 34,938 speed limit.
+
+## 14 Dec, night (superseded):  (0.29.0 installed; 0.30.0 building)
 
 **0.29.0 is in ModDev** (installed 14 Dec night, rF2 not running; backup `out/backup/build_lap_v0.29.0`; changes
 `out/logs/CHANGES_v0.29.0.md`). Worst view (Full) 1,246,729 tris / 888 objects; textures 1,709 MB; film check edges 96.8 %,
@@ -513,7 +536,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 
 ---
 
-Last updated: 14 Dec 2026, night (0.29.0 installed; 0.30.0 building).
+Last updated: 14 Dec 2026, late night (0.31.0 building; exports only on Chris's word).
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## History: for the cloud build (v12)
