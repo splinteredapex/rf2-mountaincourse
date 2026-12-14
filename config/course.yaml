@@ -445,6 +445,12 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # wall (review-v0.27.0 finding 2: the Glencrutchery Road house, navy cladding over a white ground floor, 2023 onboard
   # 1264.0 and 1264.5 s). Drawn by house types only. false = one colour, as 0.27.0.
   two_tone_walls: true
+  # A data/building_fronts.csv row of type glazed_block (0.31.0, review-v0.29.0 finding 10: the long brick building at
+  # 59,450 R, drawn as a two-storey house with small sash windows): a flat roof behind a grey coping, no house windows,
+  # door or stacks, and pairs of tall glazed panels between brick piers along the road front (Scenery._glazed_front).
+  # SEEN 2023 onboard 1225.8 s, 2025 1014.4 s. ESTIMATED: the panel sizes below. false = as 0.30.0.
+  glazed_blocks: true
+  glazed_block: {panel_w_m: 1.3, panel_h_m: 2.6, sill_m: 0.9, pier_m: 1.1, style: modern_dark}
   # Co-op Food, Crosby (Chris, 14 Dec 2026; 7.53-7.57 km L): the new store with a Costa, its two totem signs and its car
   # park, seen in the 2023 and 2025 onboards (config/landmarks.yaml, entries with `switch: crosby_coop`). false = the
   # build before it (the mapped footprint drawn by the rule as a cream block, grass in front).
@@ -671,6 +677,10 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # survey's. ESTIMATED: piece ends and gates (+-2 m), heights, the planting. enabled: false = 0.26.0.
   front_garden_walls:
     enabled: true
+    # 0.31.0 (review-v0.29.0 finding 2): the planting behind a piece gets a point every planting_every_m (it had three
+    # points per length: the clipped hedge at Bray Hill 690-726 R had no vertex between 708 and 726, and the film check
+    # read 710 R as a wall only). Delete = three points, as 0.30.0.
+    planting_every_m: 2.5
     runs:
       - side: R
         from_m: 23902
@@ -991,7 +1001,7 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       ranges: [{from: 400, to: 720, side: R, semis_as: detached, walls: {render_white: 2.0, render_cream: 2.0, pastel_pink: 1.0, pebbledash_grey: 1.0},
                 roofs: {tile_grey: 2.0, tile_brown: 2.0}},
                [420, 1240],
-               {from: 1240, to: 1460, side: B, semis_as: detached, walls: {render_cream: 2.0, render_white: 2.0, pebbledash_buff: 1.0, pebbledash_grey: 1.0},
+               &agos_leap {from: 1240, to: 1460, side: B, semis_as: detached, walls: {render_cream: 2.0, render_white: 2.0, pebbledash_buff: 1.0, pebbledash_grey: 1.0},
                 roofs: {tile_brown: 3.0, tile_red: 2.0, tile_grey: 1.0},
                 # Ago's Leap, left, read again against the 2023 frames (15 Dec; film stations 1,250, 1,300, 1,400, 1,450 =
                 # 36.7, 37.5, 39.4, 40.3 s). The film rows had misread or spread their colours:
@@ -1012,6 +1022,38 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
                         {station_m: 1375, side: L, tol_m: 4, max_edge_m: 15, type: detached, wall: render_white, roof: tile_brown},
                         {station_m: 1395, side: L, tol_m: 4, max_edge_m: 15, type: detached, wall: render_white, roof: tile_brown},
                         {station_m: 1457, side: L, tol_m: 4, max_edge_m: 20, type: detached, wall: render_white, roof: slate_grey, storeys: 3}]}]
+      # forms_v031 (0.31.0; review-v0.29.0 finding 2, plan 2): the 0.29.0 range 400-720 R drew every house there as a
+      # plain detached box. Read again against the films, St Ninian's right is mostly 1930s semis, as 0.28.0 drew them:
+      #  - 440-565 R: pairs of two-storey semis, gabled two-storey bays with brick or tile aprons, a mock-Tudor pair at
+      #    about 470, grey and brown tile, cream and grey pebble-dash (SEEN 2023 onboard 22.3, 23.0, 24.0 s; 2025 26.4 s:
+      #    red tile, canted bays under gables). 565-612 R: bayed 1930s houses, a two-storey bow with a brick apron (24.7,
+      #    25.0 s).
+      #  - 612-668 R: 1960s-70s houses (form: modern): wide picture windows and wide lights above, low-pitch grey or
+      #    brown concrete tile and slate roofs, a flat canopy with a balcony over the door, white and cream render, a
+      #    long cream house with an attached garage (SEEN 25.43, 25.65, 25.9 s).
+      #  - 668-720 R (Bray Hill): 1930s semis under hipped brown and red tile, grey pebble-dash, wide two-storey bays,
+      #    clipped hedges on low walls (SEEN 26.3, 26.6, 26.93 s; 2025 29.4 s): the base range [420, 1240] again.
+      #  - Ago's Leap as before, plus (types): 1,395 L the long low 1970s-80s house with a stone-faced ground floor and
+      #    arched porch (38.9 s) as form modern; 1,399 R the mock-Tudor house with a half-timbered gable and a tall brick
+      #    stack (38.9 s). The other Ago's Leap houses are detached on film (Edwardian gabled and roughcast houses,
+      #    37.5, 39.4, 40.3 s): kept.
+      # ESTIMATED: range ends (+-10 m), the palettes' weights, the modern form's sizes (pipeline/house_types.py modern).
+      # enabled: false = as 0.30.0.
+      forms_v031:
+        enabled: true
+        ranges: [{from: 400, to: 612, side: R, walls: {render_cream: 2.0, pebbledash_grey: 2.0, pebbledash_buff: 1.5, render_white: 1.0},
+                  roofs: {tile_grey: 2.0, tile_brown: 2.0, tile_red: 1.5}},
+                 {from: 612, to: 668, side: R, form: modern, walls: {render_white: 2.0, render_cream: 2.0, pebbledash_grey: 1.0},
+                  roofs: {tile_grey: 2.0, slate_grey: 1.0, tile_brown: 1.0}},
+                 [420, 1240],
+                 *agos_leap]
+        types:
+          - {station_m: 1395, side: L, tol_m: 4, max_edge_m: 15, type: detached, form: modern, wall: render_cream, roof: tile_brown}
+          - {station_m: 1399, side: R, tol_m: 4, max_edge_m: 30, type: detached, tudor: true, wall: render_white, roof: tile_brown}
+        # the 1960s-70s form (SEEN 25.43-25.9 s; ESTIMATED sizes): roof pitch, gable verge, picture window (width,
+        # height, sill), shares of houses with a shallow hip, a stack and a balcony on the door canopy
+        modern: {pitch_deg: 22.0, verge_m: 0.45, win_ground: [2.6, 1.55, 0.55], hip_share: 0.35, stack_share: 0.5,
+                 balcony_share: 0.4, canopy_depth_m: 1.0}
       walls: {pebbledash_buff: 3.0, render_cream: 2.0, brick_red: 1.5, pebbledash_grey: 1.0, render_white: 1.0}
       roofs: {tile_brown: 6.0, tile_red: 3.0, tile_grey: 1.0}
       max_storeys: 2

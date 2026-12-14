@@ -2976,6 +2976,13 @@ class Scenery:
             # one colour, as 0.27.0
             if (r.get("wall_ground") or "").strip() and self.c.get("two_tone_walls", True):
                 ov["wall_ground"] = r["wall_ground"].strip()
+            # type glazed_block (review-v0.29.0 finding 10: the long modern brick building at 59,450 R, which _building drew
+            # as a two-storey house with sash windows): no house windows, door or stacks; a flat roof behind a grey
+            # coping and a band of tall glazed panels along the road front (_glazed_front). scenery.glazed_blocks:
+            # false = as 0.30.0
+            if (r.get("type") or "").strip() == "glazed_block" and self.c.get("glazed_blocks", True):
+                ov.update(glazed=True, windows=False, door=False, chimneys=0, roof_shape="flat", shopfront=False, porch=False,
+                          bays=0)
             if ov:
                 if not self.film_style.get(i):
                     # no film_buildings style on it: the film rows still style it in _building (kind, look), and the
@@ -3533,6 +3540,41 @@ class Scenery:
                 out.append(shapely.simplify(piece, 0.05))
         return out or [poly]
 
+    def _glazed_front(self, lay, st_, ext, to_road, top_ground, eave, cx, cy, P):
+        """A modern block's road fronts (building_fronts type glazed_block): tall glazed panels in pairs between brick
+        piers on every wall facing the road, and a grey metal coping round the flat roof's edge. SEEN 2023 onboard
+        1225.8 s and 2025 1014.4 s (59,450 R): a long brick building, one row of tall windows about 1 m up, plain brick
+        above, a grey coping. ESTIMATED: panel 1.3 m wide x 2.6 m, piers 1.1 m, sill 0.9 m, coping 0.3 m."""
+        g = self.c.get("glazed_block") or {}
+        pw, ph, sill, pier = (float(g.get(k, d)) for k, d in (("panel_w_m", 1.3), ("panel_h_m", 2.6), ("sill_m", 0.9), ("pier_m", 1.1)))
+        win_uv = window_uv(str(g.get("style", "modern_dark")))
+        n_p = 0
+        for k in range(len(ext)):
+            a, b = ext[k], ext[(k + 1) % len(ext)]
+            ln = float(np.linalg.norm(b - a))
+            if ln < 0.5:
+                continue
+            t_dir = (b - a) / ln
+            outward = np.array([t_dir[1], -t_dir[0]])       # anticlockwise ring: the right-hand normal is outward
+            # the grey coping on every edge, proud of the wall
+            q0, q1 = a + outward * 0.06, b + outward * 0.06
+            lay.textured("Buildings", "steel_grey", cx, cy, [P(*q0, eave - 0.3), P(*q1, eave - 0.3), P(*q1, eave + 0.05),
+                         P(*q0, eave + 0.05)], normal=np.array([*outward, 0.0]))
+            if float(np.dot(outward, to_road)) < 0.3 or ln < 2 * pw + pier:
+                continue
+            bay = 2 * pw + pier                              # two panels, then a pier
+            nb = int((ln - pier) // bay)
+            x0 = (ln - nb * bay + pier) / 2
+            z0, z1 = top_ground + sill, min(top_ground + sill + ph, eave - 0.6)
+            for j in range(nb):
+                for q in range(2):
+                    s0 = x0 + j * bay + q * pw
+                    c0, c1 = a + t_dir * (s0 + 0.04) + outward * 0.04, a + t_dir * (s0 + pw - 0.04) + outward * 0.04
+                    lay.mesh("Buildings", "bld_window", cx, cy).face([P(*c0, z0), P(*c1, z0), P(*c1, z1), P(*c0, z1)],
+                                                                     uv=win_uv, normal=np.array([*outward, 0.0]))
+                    n_p += 1
+        self.stats["glazed_panels"] = self.stats.get("glazed_panels", 0) + n_p
+
     def _building(self, lay, r, poly, surface, P, idx=0, override=None):
         """One building from its map footprint: walls follow the footprint exactly; the roof (gabled, hipped,
         pyramid, mono-pitch or flat) is fitted over the whole footprint, whatever its shape; windows, doors,
@@ -3548,7 +3590,7 @@ class Scenery:
         film = None if override and not override.get("_hand") else self._film_style(poly, st_["kind"])
         if film:
             # the film row's colour, storeys, roof and kind (SEEN) replace the rule's random pick
-            st_.update({k: v for k, v in film.items() if k in st_ or k in ("film_walls", "film_order", "wall_ground")})
+            st_.update({k: v for k, v in film.items() if k in st_ or k in ("film_walls", "film_order", "wall_ground", "glazed")})
             if film.get("kind") and film["kind"] != "shop":
                 st_["shopfront"] = False            # the film calls it a house or a terrace: no shopfront by the rule's dice
             st_["source"] = (st_["source"] + ";" if st_["source"] != "rule" else "") + film["film_source"]
@@ -3558,7 +3600,7 @@ class Scenery:
                 st_["ridge"] = "road"
             self.stats["buildings_styled_from_film"] = self.stats.get("buildings_styled_from_film", 0) + 1
         if override:
-            st_.update({k: v for k, v in override.items() if k in st_ or k in ("height_m", "tower", "front_look", "sign_look", "bays", "brand", "film_walls", "film_order", "fascia_image", "fascia_sign_look", "fascia_at", "wall_ground")})
+            st_.update({k: v for k, v in override.items() if k in st_ or k in ("height_m", "tower", "front_look", "sign_look", "bays", "brand", "film_walls", "film_order", "fascia_image", "fascia_sign_look", "fascia_at", "wall_ground", "glazed")})
             st_["source"] = override.get("_source", st_["source"] + ";hand" if override.get("_hand") else "landmark")
             if "storeys" in override or "storey_h" in override:
                 # a landmark's storey count sets its wall height (it only changed the label before, so the
@@ -3673,6 +3715,9 @@ class Scenery:
             self._brand_signs(lay, st_["brand"], ring, top, to_road, road_dir, cx, cy, P)
         # ---- details, only where a driver can see them
         if dist_road > self.c["detail_reach_m"] or front_look:
+            return st_
+        if st_.get("glazed"):
+            self._glazed_front(lay, st_, ext, to_road, top_ground, eave, cx, cy, P)
             return st_
         edges = []
         for k in range(len(ext)):
@@ -6242,7 +6287,12 @@ class Scenery:
                             n_k += 1
                     pl = pc.get("planting_m")
                     if pl and s1_ - s0_ >= 1.5:             # clipped shrubs behind the wall (garden planting)
-                        po = [at(s_, off_at(s_)[0] + sg * (w / 2 + 0.55))[0] for s_ in np.linspace(s0_ + 0.4, s1_ - 0.4, 3)]
+                        # planting_every_m (0.31.0): a point every so many metres, so the row follows the wall round a
+                        # bend and has vertices in every 10 m station (review-v0.29.0 finding 2: 710 R read "wall only",
+                        # the 690-726 row had points at 690, 708 and 726 only). Blank = three points, as 0.30.0
+                        ev_ = fg.get("planting_every_m")
+                        n_pl = max(3, int(np.ceil((s1_ - s0_ - 0.8) / float(ev_))) + 1) if ev_ else 3
+                        po = [at(s_, off_at(s_)[0] + sg * (w / 2 + 0.55))[0] for s_ in np.linspace(s0_ + 0.4, s1_ - 0.4, n_pl)]
                         self._wall(lay, np.array(po), float(pl), 0.8, "hedge", surface, P, kind="Hedges")
                 # piers at both ends and at each gate
                 if pc.get("piers", True):

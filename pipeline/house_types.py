@@ -468,6 +468,8 @@ def _columns(typ, w):
         return [0.95, (1.75 + w) / 2], 0
     if typ == "bungalow":
         return ([w * 0.22, w * 0.5, w * 0.78], 1) if w >= 7.5 else ([w * 0.28, w * 0.72], 1)
+    if typ == "modern":                             # picture window, door, window (1960s-70s; St Ninian's 25.43 s)
+        return ([w * 0.24, w * 0.53, w * 0.8], 1) if w >= 9.0 else ([w * 0.32, w * 0.76], 1)
     if typ == "pub":
         n = max(3, int(round(w / 3.3)))
         return [w * (i + 0.5) / n for i in range(n)], n // 2
@@ -524,6 +526,12 @@ def house(h, typ, x0, x1, D, zf, zb, S, sh, looks, rng, opts):
             ww, hh, zs = win_w, win_h, sill_z
             if s_ == 0 and typ in ("bungalow", "pub"):
                 ww, hh = (min(1.9, w * 0.26), 1.3) if typ == "bungalow" else (1.5, 1.65)
+            if typ == "modern":                     # wide windows: a picture window below, wide lights above
+                gw, gh, gs = opts.get("win_ground", (2.6, 1.55, 0.55))
+                lim = w * (0.42 if len(cols) == 2 else 0.26)
+                ww, hh, zs = (min(gw, lim), gh, gs) if s_ == 0 else (min(ww, lim), hh, zs)
+                if s_ > 0 and i == door_i:
+                    ww = 0.9
             if s_ >= full:                          # under the eaves of a one-and-a-half storey cottage
                 hh, zs = 0.7, 0.3
             if s_ > 0 and i == door_i and typ in ("semi_half", "semi"):
@@ -619,6 +627,37 @@ def house(h, typ, x0, x1, D, zf, zb, S, sh, looks, rng, opts):
     return dict(eave=eave, ridge=zr, door_x=door_x)
 
 
+# ------------------------------------------------------------------------------------------ 1960s-70s house
+def modern(h, fl, depth, zf, zb, S, sh, looks, rng, opts, ew, hipped, dist, mf):
+    """A 1960s-70s Douglas house (forms_v031; Chris 15 Dec, review-v0.29.0 finding 2): a low-pitch roof with wide
+    verges (gabled, or a shallow hip), a wide picture window and wide lights above, a flat canopy over the door and
+    picture window (a balcony on top of it on balcony_share of the houses, as at St Ninian's 25.43 s), white uPVC
+    frames, at most one plain stack. SEEN: St Ninian's 612-668 R (2023 onboard 25.43-25.9 s), Ago's Leap 1,395 L
+    (38.9 s). ESTIMATED: every size here (read off the frames), which houses get a hip, a stack or a balcony."""
+    looks = dict(looks, win="casement_white", trim="frame_white")
+    stack = rng.random() < float(mf.get("stack_share", 0.5))
+    res = house(h, "modern", 0.0, fl, depth, zf, zb, S, min(sh, 2.7), looks, rng,
+                dict(opts, **ew, hips=(hipped, hipped), stacks=[fl - 0.6] if stack else [], pitch=float(mf.get("pitch_deg", 22.0)),
+                     verge=(float(mf.get("verge_m", 0.45)),) * 2, win=(1.9, 1.2, 0.85), surrounds=False, reveal=0.08,
+                     win_ground=tuple(mf.get("win_ground", (2.6, 1.55, 0.55))), stack_w=0.6, pots=1, stack_h=0.7,
+                     door_hoods=0.0))
+    dx = res.get("door_x")
+    if dx is None or dist < 1.2:
+        return res
+    # the canopy: a flat slab from the door across the picture window, at the first floor (Buildings: seen from afar)
+    pw = fl * (0.24 if fl >= 9.0 else 0.32)
+    xa, xb = max(0.15, min(dx - 0.9, pw - 1.5)), min(fl - 0.15, max(dx + 0.9, pw + 1.5))
+    cd = min(float(mf.get("canopy_depth_m", 1.0)), max(dist - 0.4, 0.5))
+    zc = zf + min(sh, 2.7) - 0.05
+    h.box("frame_white", xa, xb, -cd, 0.0, zc - 0.16, zc, kind="Buildings", faces="flrtu")
+    if rng.random() < float(mf.get("balcony_share", 0.4)) and h.near:
+        # a balcony rail on the canopy: a white top rail and a dark glass or panel infill (25.43 s)
+        h.box("frame_white", xa, xb, -cd, -cd + 0.06, zc + 0.95, zc + 1.0, faces="flrtu")
+        h.flat("trim_black", [(xa, -cd + 0.03, zc), (xb, -cd + 0.03, zc), (xb, -cd + 0.03, zc + 0.95), (xa, -cd + 0.03, zc + 0.95)],
+               (0, -1, 0))
+    return res
+
+
 # ------------------------------------------------------------------------------------------ choosing the type
 def film_row(sc, poly):
     """The film `building` row beside this footprint (same side, stations overlapping within 8 m; the best film
@@ -698,7 +737,9 @@ def zone_1930s(c, where):
     if not z or not z.get("enabled", True) or not where or where[0] is None:
         return None
     s = float(where[0])
-    for r in z.get("ranges") or []:
+    fv = z.get("forms_v031") or {}
+    ranges = fv.get("ranges") if fv.get("enabled", False) and fv.get("ranges") else z.get("ranges")
+    for r in ranges or []:
         if isinstance(r, dict):
             # a range with its own palette (review-v0.27.0 finding 6: St Ninian's and Ago's Leap, the Douglas suburbs past
             # Bray Hill): from, to, side (L, R or B), and any of the zone's keys (walls, roofs, max_storeys, ...);
@@ -727,7 +768,9 @@ def apply_1930s(z, st_, row, typ, where, poly, stats, edge_m=0.0):
               apron=(str(z.get("apron_look", "tile_brown")) if rng.random() < float(z.get("apron_share", 0.4)) else None))
     if typ == "villa" and not re.search(r"villa|victorian|large|\bbig\b", notes):
         typ = "detached"                            # the rule's "hipped and wide" villa: a 1930s detached house
-    for o in z.get("types") or []:
+    fv = z.get("forms_v031") or {}
+    fv_on = bool(fv.get("enabled", False))
+    for o in ((fv.get("types") or []) if fv_on else []) + list(z.get("types") or []):
         if o.get("side") == where[1] and abs(float(o["station_m"]) - float(where[0])) <= float(o.get("tol_m", 6.0)) and \
                 float(edge_m) <= float(o.get("max_edge_m", 1e9)):
             typ = o.get("type", typ)
@@ -738,12 +781,18 @@ def apply_1930s(z, st_, row, typ, where, poly, stats, edge_m=0.0):
                 st_["storeys"] = float(o["storeys"])
             ex["tudor"] = bool(o.get("tudor"))
             ex["fixed"] = True
+            if o.get("form") == "modern" and fv_on:
+                typ = "modern"
             stats["semi_1930s_typed"] = stats.get("semi_1930s_typed", 0) + 1
             break
     if typ in ("semi", "semi_half", "villa") and z.get("semis_as") == "detached" and not ex.get("fixed"):
         typ = "detached"
         stats["semi_1930s_as_detached"] = stats.get("semi_1930s_as_detached", 0) + 1
-    if typ not in ("semi", "semi_half", "bungalow", "detached"):
+    if fv_on and z.get("form") == "modern" and typ in ("semi", "semi_half", "villa", "detached") and not ex.get("fixed"):
+        typ = "modern"                              # a 1960s-70s house (forms_v031: St Ninian's 612-668 R, 25.4-25.9 s)
+    if typ == "modern":
+        stats["modern_1960s"] = stats.get("modern_1960s", 0) + 1
+    if typ not in ("semi", "semi_half", "bungalow", "detached", "modern"):
         return typ, None
     src = st_.get("source", "")
     film_wall = "film" in src.split(";type")[0] and bool(WALL_WORDS_1930.search(notes))
@@ -764,8 +813,13 @@ def apply_1930s(z, st_, row, typ, where, poly, stats, edge_m=0.0):
             st_["storeys"] = min(float(st_.get("storeys") or 2), float(z.get("max_storeys", 2)))
     w = st_["wall"]
     st_["chimney"] = "chimney_stone" if w.startswith("stone") else ("chimney_brick" if w.startswith("brick") else "chimney_render")
-    if st_["roof"].startswith("tile"):
+    if st_["roof"].startswith("tile") and typ != "modern":
         st_["roof_shape"] = "hipped"
+    if typ == "modern":                             # low-pitch: gabled or a shallow hip (hip_share, ESTIMATED)
+        mf = fv.get("modern") or {}
+        st_["roof_shape"] = "hipped" if rng.random() < float(mf.get("hip_share", 0.35)) else "gabled"
+        st_["storeys"] = min(float(st_.get("storeys") or 2), 2.0)
+        ex["modern"] = dict(mf)
     if typ == "bungalow":
         st_["storeys"] = 1.0
     stats["semi_1930s"] = stats.get("semi_1930s", 0) + 1
@@ -845,7 +899,7 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
     hand_t = str(((r or {}).get("hand") or {}).get("type") or "").strip()
     if hand_t and hand_t in VALUE_TYPE.values():
         typ, src = hand_t, src + ";hand"
-    if typ is None or (fl > 22.0 and typ in ("bungalow", "cottage", "detached", "villa", "farmhouse")):
+    if typ is None or (fl > 22.0 and typ in ("bungalow", "cottage", "detached", "villa", "farmhouse", "modern")):
         return False                                # no single house is that long: a hall or a shed, as the footprint
     z30 = zone_1930s(c, where)
     x30 = None
@@ -1039,6 +1093,8 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
                       surrounds=stone or hr.random() < 0.3),
                **(dict(x_bay, bays=min(int(S), 2), bay_roof=True, tudor=tudor, ridge_across=False, apron=apron)
                   if x30 and typ == "detached" and bay_room else {})})
+    elif typ == "modern":
+        modern(h, fl, depth, zf1, zb, S, sh, looks, hr, opts, ew, hipped, dist, (x30 or {}).get("modern") or {})
     elif typ == "villa":
         house(h, "villa", 0.0, fl, depth, zf1, zb, max(S, 2), max(sh, 3.0), looks, hr,
               dict(opts, **ew, hips=(True, True) if fl > depth * 0.9 else (False, False),
