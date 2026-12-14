@@ -13,7 +13,10 @@
 3. Height check (review-v16v 4, 13 Dec): the built height of every hedge, bank and wall beside the road against the
    height class the film survey gave it (low under 0.8 m, mid 0.8-1.5 m, high over 1.5 m; a height the row's note
    states, within 0.3 m). Measured on the LOD0 meshes per 10 m station and side: from the road-side foot to the top as
-   seen (a hedge's leafy fringe card counts at its half-cover line, 0.28 m under its top). Writes
+   seen (a hedge's leafy fringe card counts at its half-cover line, 0.28 m under its top; where a film hedge or hedge
+   bank has no hedge body in the station, a gap in a Manx bank's top, the gorse, bramble and hawthorn clumps there count
+   at their foliage top, 0.15 m under the card's top, within the bank's footprint: the rider sees them as the hedge,
+   review-v0.21.0 finding 1; `--no-growth` = without; a sod bank's class is the bank's own, so not there). Writes
    out/film_check/<tag>/heights.csv and the share within class per class into history.csv (`height:<class>`).
    `--heights-only` runs this step alone (section builds; a few seconds).
 4. Regressions (review-v16v plan 9): the station-sides that agreed in the previous build in history.csv and do not now,
@@ -133,11 +136,13 @@ HEIGHT_EDGE = {"hedge": "hedge", "hedge_bank": "hedge", "sod_bank": "bank", "sto
 HEIGHT_CLASS = {"low": (0.0, 0.8), "mid": (0.8, 1.5), "high": (1.5, 99.0)}
 HEIGHT_TOL = 0.1               # metres either side of a class boundary still counted within it
 FRINGE_HALF_COVER = 0.28       # textures.hedge_edge: half cover 0.72 m up the 1.0 m strip
+GROWTH_TOP_MARGIN = 0.15       # trees.shrub_cards: the card stands 1.15 h + 0.12; its foliage reaches about h (ESTIMATED)
+GROWTH_BAND_M = (0.3, 0.5)     # a clump counts within the edge's footprint: this far before its front, behind its back
 NOTE_H = re.compile(r"(?:~|about |approx\.? |around |roughly )(\d(?:\.\d+)?)(?:(?:-| to )\d(?:\.\d+)?)? ?m\b"
                     r"(?! (?:wide|behind|back|from|long|away|beyond|apart|in front|off))|\b(\d(?:\.\d+)?) ?m (?:high|tall)\b", re.I)
 
 
-def heights(build, out):
+def heights(build, out, growth=True):
     """Built height of hedges, banks and walls against the film survey's height class (see the module docstring).
     Returns {class: (n, share within %)} and writes out/heights.csv. SEEN: the class (film rows); the build side is
     measured on its meshes."""
@@ -168,6 +173,8 @@ def heights(build, out):
                             cur = "bank"
                         elif k == "Walls" and (mat.startswith(("stone_wall", "wall_")) or mat in ("bld_wall",)):
                             cur = "wall"
+                        elif growth and k == "Shrubs" and mat == "veg_shrubs":
+                            cur = "growth"
                 elif cur and line.startswith("v "):
                     p = line.split()
                     P.append((float(p[1]), -float(p[3]), float(p[2])))
@@ -201,6 +208,13 @@ def heights(build, out):
             fr = sel & (g == "fringe")
             if fr.sum() >= 4:
                 top = max(top, float(np.percentile(z[fr], 95)) - FRINGE_HALF_COVER)
+            if want == "hedge" and (g[solid] == "hedge").sum() < 6:
+                # a film hedge or hedge bank where no hedge body stands (a gap in a Manx bank's top): the gorse, bramble
+                # and hawthorn there, within the bank's footprint (not the verge plants in front, nor the field's behind),
+                # are the hedge the rider sees (review-v0.21.0 finding 1). Not for a film sod bank: its class is the bank's.
+                gr = (g == "growth") & (o >= o0 - GROWTH_BAND_M[0]) & (o <= o[solid].max() + GROWTH_BAND_M[1])
+                if gr.sum() >= 8:
+                    top = max(top, float(np.percentile(z[gr], 90)) - GROWTH_TOP_MARGIN)
             built[(int(key[a] // 2), "LR"[int(key[a] % 2)], want)] = (round(top - foot, 2), round(float(o0), 1))
     lo_b, hi_b = float(st[0]) // 10, float(st[-1]) // 10
     film, rank = {}, {}
@@ -266,13 +280,14 @@ def main():
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--back", type=float, default=30.0, help="camera this far before the place (m)")
     ap.add_argument("--heights-only", action="store_true", help="only the height check (no accuracy run, no renders)")
+    ap.add_argument("--no-growth", action="store_true", help="height check without the scrub tops (as before 0.22.0)")
     a = ap.parse_args()
     out = ROOT / "out/film_check" / a.tag
     out.mkdir(parents=True, exist_ok=True)
     if a.heights_only:
-        heights(a.build, out)
+        heights(a.build, out, growth=not a.no_growth)
         return
-    row = accuracy(a.build, a.tag, out, hrow=heights(a.build, out))
+    row = accuracy(a.build, a.tag, out, hrow=heights(a.build, out, growth=not a.no_growth))
     print({k: v for k, v in row.items() if k.endswith("lap") or k in ("runs_30m", "unclassified")})
     if a.no_render:
         return

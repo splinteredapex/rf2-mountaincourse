@@ -3659,6 +3659,46 @@ class Scenery:
                     self._wall(lay, d[run], h, w, "hedge", surface, P)
         self.stats["manx_map_hedge_left_to_film_m"] = drop_m
 
+    def _manx_form_of(self, value, hclass, note, topf):
+        """The form a film edge is drawn in under scenery.manx_banks (by_class; review-v0.21.0 finding 1):
+            gorse       a low or mid bank the note gives gorse or scrub on (and nothing tall or dense): the gappy,
+                        gorse-topped Manx bank at the manx_banks.classes heights; a sod bank the note gives gorse or
+                        scrub (flag S): one growth on its top
+            tall_gorse  a tall or dense hedge bank the note also gives gorse or scrub on (Bedstead 59,219-59,485 L,
+                        "tall dense hedge on bank with gorse"): the Manx bank, few gaps, at the film's (0.20.0) height
+            solid       a tall, dense, clipped hedge or hedge bank, or one with trees (class high, the note's words, or a
+                        stated height of solid_note_m or more): the 0.20.0 solid form at the film's height
+            default     anything else (no word on what grows): the 0.20.0 form; ESTIMATED (manx_forms.csv)
+        SEEN: the class and the note per row. by_class.enabled: false = the gappy form on every hedge bank (0.21.0)."""
+        bc = (self.c.get("manx_banks") or {}).get("by_class") or {}
+        if not bc.get("enabled", False):
+            return "gorse"
+        if value == "sod_bank":
+            return "gorse" if "S" in (topf or "") else "default"
+        if value not in ("hedge", "hedge_bank"):
+            return "default"
+        note = note or ""
+        g_ = re.search(bc.get("gorse", r"gorse|scrub|bramble|bracken|heather|whin"), note, re.I) and \
+            not re.search(r"\bno (gorse|scrub)", note, re.I)
+        s_ = re.search(bc.get("solid", r"dense|thick|continuous|tall|tunnel|overhang|tree|clipped|trimmed|privet|ivy"), note, re.I)
+        mh_ = NOTE_HEIGHT.search(note)
+        nh_ = bool(mh_) and float(mh_.group(1) or mh_.group(2)) >= float(bc.get("solid_note_m", 1.6))
+        tall_ = hclass == "high" or bool(s_) or nh_
+        if g_:
+            return "tall_gorse" if tall_ else "gorse"
+        return "solid" if tall_ else "default"
+
+    def _log_manx_form(self, side, sub, value, hclass, note, step):
+        """One row per survey run and its form (manx_forms.csv): SEEN where the class or the note decided it,
+        ESTIMATED for the default (the films say nothing about what grows)."""
+        f_ = self._manx_form
+        k_ = f"manx_form_{f_}_m"
+        self.stats[k_] = self.stats.get(k_, 0) + int(len(sub) * step)
+        self.__dict__.setdefault("manx_forms", []).append({
+            "side": side, "from_m": round(float(self.st[sub[0]])), "to_m": round(float(self.st[sub[-1]])),
+            "value": value, "class": hclass, "form": f_, "basis": "ESTIMATED" if f_ == "default" else "SEEN",
+            "note": (note or "")[:90]})
+
     def _manx_bank(self, lay, d, h, w, surface, P, base=0.0):
         """A film hedge bank as a Manx sod bank (capture review 0.19.2 WP1, 13 Dec 2026): an earth-and-stone bank about
         0.9-1.3 m high, turfed, its road face clothed as every bank, and on its top a broken growth: lengths of low
@@ -3689,7 +3729,7 @@ class Scenery:
         fl_ = self.flavour(int(self._hull_kd.query(d[mid_])[1]))
         # how much of the top is gap (gorse and bramble only): less where the note says dense, tall or continuous
         gs_ = float(mb.get("gap_share", 0.35))
-        if re.search(r"dense|thick|continuous|tall|tunnel|overhang", note, re.I):
+        if re.search(r"dense|thick|continuous|tall|tunnel|overhang", note, re.I) or getattr(self, "_manx_form", "") == "tall_gorse":
             gs_ *= float(mb.get("dense_gap_factor", 0.4))
         lo_h, hi_h = mb.get("hedge_piece_m", [6.0, 22.0])
         lh_ = (lo_h + hi_h) / 2
@@ -3770,7 +3810,7 @@ class Scenery:
             # ground (Run 12 stills: 3-4 m flat leaf boxes on nearly every rural stretch). The bank takes
             # `hedge_bank_share` of the height (held to 0.7-1.3 m, varied per hedge), grassed, with the hedge
             # above it, narrower and set back a little. ESTIMATED proportions (Manx sod hedges, film frames).
-            if getattr(self, "_manx_wall", False) and self.c.get("film_verdure", True) and \
+            if getattr(self, "_manx_gappy", False) and self.c.get("film_verdure", True) and \
                     verdure.decode(getattr(self, "_edge_traits", None))["style"] != "c":
                 return self._manx_bank(lay, d, h, w, surface, P, base)
             rr = rng_for(("hedge_bank_h", round(float(d[0, 0]), 1), round(float(d[0, 1]), 1)))
@@ -5060,6 +5100,11 @@ class Scenery:
             for r in runs:
                 rows.append((side, round(float(st0[r[0]])), round(float(st0[r[-1]])), round(len(r) * step)))
         self.stats["edge_coverage_pct"] = rep
+        if out is not None and getattr(self, "manx_forms", None):      # the bank form per film run (scenery.manx_banks.by_class)
+            with (Path(out) / "manx_forms.csv").open("w", newline="", encoding="utf-8") as f:
+                wr = csv.DictWriter(f, fieldnames=list(self.manx_forms[0]))
+                wr.writeheader()
+                wr.writerows(sorted(self.manx_forms, key=lambda r_: (r_["side"], r_["from_m"])))
         if out is not None:
             with (Path(out) / "edge_coverage.csv").open("w", newline="") as f:
                 wr = csv.writer(f)
@@ -5351,9 +5396,15 @@ class Scenery:
                     mb_ = self.c.get("manx_banks") or {}
                     st_mid_ = float(self.st[sub[len(sub) // 2]])
                     self._manx = bool(mb_.get("enabled")) and not any(a_ <= st_mid_ <= b_ for a_, b_ in mb_.get("skip_m", []))
+                    note_ = cell_note.get((side, int(cell[sub[0]])), "")
+                    # the bank's form from the film's class and note (review-v0.21.0 1: the gappy gorse-topped form
+                    # went on every hedge bank, cutting through the tall dense hedges the films show)
+                    self._manx_form = self._manx_form_of(val[sub[0]], hcl[sub[0]], note_, tfc[sub[0]]) if self._manx else ""
+                    if self._manx_form and val[sub[0]] in ("hedge", "hedge_bank", "sod_bank"):
+                        self._log_manx_form(side, sub, val[sub[0]], hcl[sub[0]], note_, step)
                     if sh_on:
                         tab_ = (sh_cfg.get("classes") or {}).get(val[sub[0]])
-                        if self._manx and (mb_.get("classes") or {}).get(val[sub[0]]):
+                        if self._manx_form == "gorse" and (mb_.get("classes") or {}).get(val[sub[0]]):
                             tab_ = mb_["classes"][val[sub[0]]]
                         if tab_:
                             h = float(tab_[ci_])
@@ -5361,7 +5412,6 @@ class Scenery:
                         if vary_ > 0:
                             h *= 1.0 + rng_for(("survey_h", side, int(cell[sub[0]]))).uniform(-vary_, vary_)
                     self._edge_traits = trc[sub[0]] or None      # read by _wall for this run's bank, hedge and growth
-                    note_ = cell_note.get((side, int(cell[sub[0]])), "")
                     self._edge_note = note_                       # read by _near_wall for the coping (item 3)
                     mh_ = re.search(r"@([\d.]+)@", tfc[sub[0]])
                     if mh_:
@@ -5502,7 +5552,7 @@ class Scenery:
                                                                            p=[0.22, 0.22, 0.2, 0.12, 0.1, 0.08, 0.06])))
                                     self.stats["survey_edge_trees"] = self.stats.get("survey_edge_trees", 0) + 1
                                 at_t += rr_t.uniform(lo_t, hi_t)
-                        manx_s_ = getattr(self, "_manx", False) and (self.c.get("manx_banks") or {}).get("sod_bank_one_growth", True) \
+                        manx_s_ = getattr(self, "_manx_form", "") == "gorse" and (self.c.get("manx_banks") or {}).get("sod_bank_one_growth", True) \
                             and "S" in tfc[sub[0]] and self.c.get("film_verdure", True)
                         if mat == "bank" and ("G" in tfc[sub[0]] or "S" in tfc[sub[0]]) and self.c.get("survey_bank_growth", True) and not manx_s_:
                             if "G" in tfc[sub[0]]:      # the hedge on the bank's top (ESTIMATED 1.3 m, half the bank's width)
@@ -5579,10 +5629,12 @@ class Scenery:
                         for p0 in range(0, len(dd) - 1, 100):
                             self._film_hedge_bank = film_bank
                             self._fringe_rise = fringe_
-                            self._manx_wall = getattr(self, "_manx", False) and mat == "hedge"
-                            self._manx_edge = getattr(self, "_manx", False)
+                            self._manx_wall = getattr(self, "_manx", False) and mat == "hedge"     # the leaf tint (colour only)
+                            self._manx_gappy = self._manx_wall and getattr(self, "_manx_form", "") in ("gorse", "tall_gorse")
+                            self._manx_edge = getattr(self, "_manx_form", "") == "gorse"          # the sod bank's one growth
                             self._wall(lay, dd[p0:p0 + 101], h, w, mat, surface, P)
                             self._manx_wall = False
+                            self._manx_gappy = False
                             self._manx_edge = False
                             self._film_hedge_bank = None
                             self._fringe_rise = None
@@ -5634,6 +5686,7 @@ class Scenery:
         self._cut_slopes_merged(lay, surface, P)
         self._edge_traits = None
         self._edge_note = None
+        self._manx_form = ""
         self.stats["survey_heights"] = {k_: {"m": v_[0], "mean_h": round(v_[1] / max(v_[0], 1), 2)}
                                         for k_, v_ in sorted((self.stats.get("survey_heights") or {}).items())
                                         if isinstance(v_, list)}

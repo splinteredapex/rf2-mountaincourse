@@ -288,6 +288,24 @@ Before/after renders and film sheets: out/hedges_manx/ (not committed).
 To check in the game: hedge banks at Bedstead, Barregarrow and Bishopscourt against the films; the gaps' gorse clumps
 at speed (Shrubs draw distance); frame rate unchanged.
 
+**By the film's class (0.22.0, review-v0.21.0 finding 1).** 0.21.0 put the gappy, gorse-topped bank on every unclipped
+film hedge bank and the lower `classes` heights on every film hedge: 253 station-sides the films class as tall, dense
+hedge bank fell under 1.5 m (2,990 L, 26,840 R against the 2023 film). Now each film run gets its form from its own
+row (`scenery._manx_form_of`, `manx_banks.by_class`; `enabled: false` = as 0.21.0):
+
+| Form | When (the row's class and note) | Drawn |
+| --- | --- | --- |
+| gorse | the note names gorse, scrub, bracken, heather or whin, nothing tall or dense, class low or mid | the gappy Manx bank at the `classes` heights; a sod bank so noted: one growth on top |
+| tall_gorse | gorse or scrub named, and class high, a `solid` word or a stated height of 1.6 m or more (Bedstead 59,219-59,485 L) | the Manx bank, gaps x `dense_gap_factor`, at the `survey_heights` height |
+| solid | no gorse named; class high, or tall, dense, clipped, ivy, trees in the note | the 0.20.0 solid hedge over its bank, at the `survey_heights` height |
+| default | nothing said either way | the 0.20.0 form; ESTIMATED |
+
+Bramble alone does not make a gorse bank (the films' "hawthorn and bramble hedgerow" is a hedge). The leaf tint and the
+mapped hedges' order stay for every form. Each run's form and basis (SEEN where the class or note decided it, ESTIMATED
+for the default) is written to `build/<section>/manx_forms.csv`. The height check (`tools/film_check.py`) now counts
+the gorse and scrub clumps in a hedge bank's gaps as the hedge where no hedge body stands in the station
+(`--no-growth` = as before); a sod bank's class is the bank's own, so its top growth is not counted.
+
 To check in the game: crowns over the road at 4.65 m from the rider's eye (Glen Helen, Ballacrye, Glen Duff,
 Lezayre); the shrub cards on bank faces at speed (pop-in at the Shrubs draw distance); frame rate in the tunnels.
 

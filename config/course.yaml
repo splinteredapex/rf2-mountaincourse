@@ -710,6 +710,22 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     bank_top_gap_x: 1.6
     bank_top_h_x: 0.65
     skip_m: [[40900, 49900]]
+    # by_class (review-v0.21.0 finding 1, 14 Dec): the form follows the film's class and note per run, not one form
+    # lap-wide (0.21.0 cut 253 station-sides of tall, dense film hedge bank to under 1.5 m; renders 2,990 L, 26,840 R):
+    # - gorse: the note names gorse or scrub (`gorse`) and nothing tall or dense (`solid`), class low or mid: the gappy
+    #   gorse-topped bank above at the `classes` heights; a sod bank the note gives gorse or scrub: one growth on top
+    # - tall_gorse: gorse or scrub named and the row tall (class high, a `solid` word, or a stated height of
+    #   solid_note_m or more; Bedstead 59,219-59,485 L "tall dense hedge on bank with gorse"): the same bank, gaps x
+    #   dense_gap_factor, at the survey_heights (0.20.0) height
+    # - solid: tall, dense, clipped or with trees, no gorse named: the 0.20.0 solid form at the survey_heights height
+    # - default: the note says nothing either way: the 0.20.0 form; ESTIMATED (build/<section>/manx_forms.csv, basis)
+    # The leaf tint and the mapped-hedge order apply to every form. SEEN: class and note per row. enabled: false = the
+    # gappy form on every unclipped hedge bank, as 0.21.0.
+    by_class:
+      enabled: true
+      gorse: "gorse|scrub|bracken|heather|whin"
+      solid: "dense|thick|continuous|tall|tunnel|overhang|tree|clipped|trimmed|privet|ivy"
+      solid_note_m: 1.6
   survey_heights:
     enabled: true
     vary: 0.10
