@@ -21,6 +21,14 @@ lacks was not there at all. This module reads the `building` rows of data/roadsi
    filling station and the fascia colour. ESTIMATED: clear height 4.3 m. Plain colours, no brand art. (Sector 2,
    Kirk Michael: the canopy at 24,025 m left, 2023 film 499.7 s.)
 
+4. one pub, one footprint (14 Dec, landmarks-top20 items 1-2): a `pub` or `hotel` row names one building. It types
+   the one footprint chosen for it (Scenery._film_style and house_types read sc.film_single) and no other, however
+   many footprints its stations brush and whatever the row's film or confidence; a row with no footprint of its own
+   types none. A pub or hotel row within `pub_clear_m` (80 m) of a named pub (config `pub_landmarks`, landmarks
+   modelled by hand) is that pub: it types and adds nothing (Union Mills: one 107.3 s row made three pubs beside the
+   Railway Inn). `one_pub: false` = as 0.25. And no building is added from a film row where a landmark's footprint
+   stands on that side within `add_slack_m` (`landmark_blocks_add`; Kate's Cottage stood twice, once as a pub).
+
 Landmarks (config/landmarks.yaml) keep their hand-set look. Knobs: scenery.film_buildings (on/off, slacks).
 Called from Scenery.build before the buildings are drawn; writes <out>/film_buildings.csv.
 """
@@ -88,6 +96,8 @@ PLURAL = re.compile(r"houses|cottages|bungalows|shops|buildings|semis|terrace|ro
 SETBACK = {"0": 1.0, "1": 2.0, "2": 3.0, "3-5": 5.0, "5+": 10.0, "": 8.0}
 HOMES = {"house_detached", "house_semi", "terrace", "bungalow", "cottage", "pub", "hotel", "shop", "cafe"}
 CANOPY = (11.0, 7.0, 4.3, 0.6)      # canopy length along the road, depth, clear height, fascia depth (m; height ESTIMATED)
+PUB_VALUES = ("pub", "hotel")
+NOBODY = ("none", "none")           # film_single: the row is given to no building
 SKIP_NOTES = re.compile(r"scaffold stand|marquee|tipi|grandstand|carport|chalet|canopy seen|caravan|tent\b", re.I)
 
 
@@ -121,6 +131,7 @@ def apply(sc, surface, out=None):
     c = {} if c is None or c is True else ({"on": False} if c is False else dict(c))
     sc.film_style, sc.film_note, sc.film_canopies = {}, {}, []
     sc.film_single = {}                         # (film, from, to, side, value) of a one-building row -> that building's centroid
+                                                # (NOBODY: the row types no building)
     path = getattr(sc, "work", sc.root) / "data/roadside_survey.csv"
     if not c.get("enabled", c.get("on", c.get(True, True))) or not path.exists():
         return []
@@ -141,7 +152,19 @@ def apply(sc, surface, out=None):
         return float(st[j].min()), float(st[j].max()), side, float((np.abs(lat) - sc.half[j]).min())
 
     placed = [place(g) for _, g in sc.buildings]
-    landmark = set(getattr(getattr(sc, "landmarks", None), "by_building", {}) or {})
+    lm_by = getattr(getattr(sc, "landmarks", None), "by_building", {}) or {}
+    landmark = set(lm_by)
+    one_pub = bool(c.get("one_pub", True))
+    pub_clear = float(c.get("pub_clear_m", 80.0))
+    pub_names = set(c.get("pub_landmarks") or [])
+    # the named pubs' stations (their mapped footprints, either side of the road: a pub on a square or a corner is
+    # seen from both)
+    pubs_at = [(placed[i][0], placed[i][1], it.get("name", "")) for i, it in lm_by.items()
+               if it.get("name") in pub_names and i < len(placed)]
+
+    def near_pub(a_, b_):
+        return next((n_ for s0, s1, n_ in pubs_at if s0 - pub_clear <= b_ and a_ <= s1 + pub_clear), None) if one_pub else None
+    lm_add = bool(c.get("landmark_blocks_add", True))
     # places config/landmarks.yaml already models by station and side (cabins, huts, stands, styled shelters): the
     # film row there is that landmark, so no second building is added beside it (s4: four Mountain cabins stood twice)
     modelled = []
@@ -174,8 +197,14 @@ def apply(sc, surface, out=None):
     segs = shapely.STRtree([g for _, g in sc.segments]) if getattr(sc, "segments", None) else None
     seg_geoms = [g for _, g in sc.segments] if segs is not None else []
     n_style = n_add = 0
+    dropped = []
     for q, a, b, side, r in rows:
         walls, roof, shape, storeys = read_notes(r["value"], r.get("notes", ""))
+        if r["value"] in PUB_VALUES and near_pub(a, b):
+            sc.film_single[(r["film"], a, b, side, r["value"])] = NOBODY
+            dropped.append(dict(station_m=int((a + b) / 2), side=side, what=f"pub row dropped: {near_pub(a, b)}",
+                                value=r["value"], wall="", film=r["film"], notes=r.get("notes", "")[:80]))
+            continue
         if r["value"] == "petrol_station":
             mid = (a + b) / 2
             roofs = [(i, p) for i, p in enumerate(placed) if p[2] == side and p[3] < reach and i not in landmark
@@ -223,7 +252,9 @@ def apply(sc, surface, out=None):
             [(i, p) for i, p in enumerate(placed) if p[2] == side and p[3] < reach and p[1] >= a - slack and p[0] <= b + slack]
         if not hits and q >= 2 and r["value"] in SIZE and not SKIP_NOTES.search(r.get("notes", "")) and \
                 not any(p[2] == side and p[3] < reach_ and p[1] >= a - asl_ and p[0] <= b + asl_ and house(i) for i, p in enumerate(placed)) and \
-                not any(m[2] == side and m[1] >= a - add_slack and m[0] <= b + add_slack for m in modelled):
+                not any(m[2] == side and m[1] >= a - add_slack and m[0] <= b + add_slack for m in modelled) and \
+                not (lm_add and any(i in landmark and p[2] == side and p[3] < reach and p[1] >= a - add_slack and
+                                    p[0] <= b + add_slack for i, p in enumerate(placed))):
             new = _footprint(sc, tree, st, (a + b) / 2, b - a, side, r, sc.buildings, segs, seg_geoms)
             if new is not None:
                 rec = {"id": f"film:{r['film']}:{int(a)}:{side}", "class": "", "subtype": "", "names": None,
@@ -243,8 +274,16 @@ def apply(sc, surface, out=None):
         # and cream houses the 2023 film shows at 488.6-489.1 s). The others keep the rows that do describe them.
         # (a pub, hotel, chapel, church or hall is one building however long the row: Parliament Square, Ramsey, one
         # "large pale yellow 3-storey building with clock gable" row made ten yellow pubs, 38,116-38,199 m L)
-        if r["value"] in SINGLE and (b - a <= 30.0 or r["value"] in ONE_ALWAYS) and not PLURAL.search(r.get("notes", "")) \
-                and len(hits) > 1:
+        if one_pub and r["value"] in PUB_VALUES:
+            # a pub or hotel row is one building even where the notes speak of several, and even with one footprint
+            # in reach: house_types and Scenery._film_style must not type its neighbours (8 m slack, any reach)
+            if not hits:
+                sc.film_single[(r["film"], a, b, side, r["value"])] = NOBODY
+            elif len(hits) == 1:
+                g0 = sc.buildings[hits[0][0]][1].centroid
+                sc.film_single[(r["film"], a, b, side, r["value"])] = (round(g0.x, 1), round(g0.y, 1))
+        if r["value"] in SINGLE and (b - a <= 30.0 or r["value"] in ONE_ALWAYS) and \
+                (not PLURAL.search(r.get("notes", "")) or (one_pub and r["value"] in PUB_VALUES)) and len(hits) > 1:
             mid_ = (a + b) / 2
             hits = [min(hits, key=lambda t: (sc.buildings[t[0]][1].area < 45.0, not (t[1][1] >= a - 4.0 and t[1][0] <= b + 4.0),
                                              round(t[1][3] / 3.0), abs((t[1][0] + t[1][1]) / 2 - mid_)))]
@@ -308,7 +347,42 @@ def apply(sc, surface, out=None):
                 if not added:
                     restyled[i] = dict(station_m=int((p[0] + p[1]) / 2), side=side, what="restyled", value=r["value"],
                                        wall=style.get("wall", ""), film=r["film"], notes=r.get("notes", "")[:80])
-    report += [restyled[i] for i in sorted(restyled, key=lambda i: restyled[i]["station_m"])]
+    if one_pub:
+        # pub and hotel rows the loop above does not read (a film and confidence outside RANK, e.g. Harrison low) are
+        # still read by house_types and Scenery._film_style: give each its one footprint too, or none
+        with path.open(encoding="utf-8", newline="") as fh:
+            for r in csv.DictReader(fh):
+                if r["kind"] != "building" or r["value"] not in PUB_VALUES:
+                    continue
+                try:
+                    a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
+                except ValueError:
+                    continue
+                if b < lo - 50 or a > hi + 50:
+                    continue
+                for side in ("L", "R") if r["side"] in ("B", "both") else (r["side"],):
+                    key = (r["film"], a, b, side, r["value"])
+                    if key in sc.film_single:
+                        continue
+                    if near_pub(a, b):
+                        sc.film_single[key] = NOBODY
+                        dropped.append(dict(station_m=int((a + b) / 2), side=side, what=f"pub row dropped: {near_pub(a, b)}",
+                                            value=r["value"], wall="", film=r["film"], notes=r.get("notes", "")[:80]))
+                        continue
+                    mid_ = (a + b) / 2
+                    hs = [(i, p) for i, p in enumerate(placed) if p[2] == side and p[3] < reach and p[1] >= a - 8.0 and p[0] <= b + 8.0]
+                    if not hs:
+                        sc.film_single[key] = NOBODY
+                        continue
+                    i0, _ = min(hs, key=lambda t: (sc.buildings[t[0]][1].area < 45.0, not (t[1][1] >= a - 4.0 and t[1][0] <= b + 4.0),
+                                                    round(t[1][3] / 3.0), abs((t[1][0] + t[1][1]) / 2 - mid_)))
+                    g0 = sc.buildings[i0][1].centroid
+                    sc.film_single[key] = (round(g0.x, 1), round(g0.y, 1))
+        sc.stats["film_pub_rows_dropped"] = len(dropped)
+        if dropped:
+            print("film buildings: pub rows at a named pub, typing nothing: " +
+                  ", ".join(f"{d['station_m']} {d['side']} ({d['what'][17:]})" for d in dropped), flush=True)
+    report += [restyled[i] for i in sorted(restyled, key=lambda i: restyled[i]["station_m"])] + dropped
     n_style = sum(1 for v in sc.film_style.values() if not v.get("_skip"))
     sc.stats["film_buildings"] = {"rows": len(rows), "restyled": n_style - n_add, "added": n_add,
                                 "canopies": len(sc.film_canopies)}

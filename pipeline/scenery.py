@@ -318,6 +318,17 @@ def smoothstep(t):
     return t * t * (3 - 2 * t)
 
 
+
+def placed_growth_stripped(note: str, growth: str) -> str:
+    """The note without the gorse, scrub or bracken it places off the bank (review-v0.23.0 finding 1, plan item 5):
+    "with gorse behind", "bracken beyond", "gorse in the field", "open field with gorse". Within one clause (commas and
+    semicolons end it), so "gorse; dry-stone wall behind" keeps its gorse."""
+    g = f"(?:{growth})"
+    where = r"(?:behind|beyond|in the fields?|in fields|above|up the (?:slope|hill)|on the hillside)"
+    note = re.sub(rf"\b{g}\w*(?:[ /-]+(?!{where})[\w/-]+){{0,3}}?[ ]+{where}\b", " ", note, flags=re.I)
+    note = re.sub(rf"\b(?:behind|beyond|fields?)\b(?:[ ]+[\w-]+){{0,2}}?[ ]+(?:with |of )?{g}\w*", " ", note, flags=re.I)
+    return note
+
 class Surface:
     """Ground height anywhere in the build: the corridor grid (by station and offset), else the far terrain."""
 
@@ -1241,8 +1252,17 @@ class Scenery:
         mb_on = bool(mb_.get("enabled")) and bool(mb_.get("film_before_mapped_hedge", True))
         mb_skip = [(float(a_), float(b_)) for a_, b_ in mb_.get("skip_m", [])]
         self.lined_hedge = np.zeros((len(self.st), 2), bool)   # lined by a mapped hedge whose drawing waits for the film edges
+        # Mapped barriers the films show as something else (scenery.mapped_barriers_as: {osm way: class or none}): e.g.
+        # Windy Corner, where two mapped moor walls are post-and-wire on film and drew a dark band across the sea view
+        recast = {str(k): v for k, v in (self.c.get("mapped_barriers_as") or {}).items()}
         for r, g in self.infra:
-            spec = WALL_LIKE.get(r["class"])
+            cls_ = r["class"]
+            if recast and r["subtype"] == "barrier":
+                way = str(((r.get("sources") or [{}])[0] or {}).get("record_id") or "").split("@")[0]
+                if way in recast:
+                    cls_ = (recast[way] or {}).get("as") if isinstance(recast[way], dict) else recast[way]
+                    self.stats["mapped_barriers_recast"] = self.stats.get("mapped_barriers_recast", 0) + 1
+            spec = WALL_LIKE.get(cls_)
             if not spec or r["subtype"] != "barrier" or g.geom_type not in ("LineString", "MultiLineString"):
                 continue
             mat, h, w = spec
@@ -3680,6 +3700,8 @@ class Scenery:
             solid       a tall, dense, clipped hedge or hedge bank, or one with trees (class high, the note's words, or a
                         stated height of solid_note_m or more): the 0.20.0 solid form at the film's height
             default     anything else (no word on what grows): the 0.20.0 form; ESTIMATED (manx_forms.csv)
+        by_class.ignore_placed (review-v0.23.0 5): gorse the note places behind, beyond or in the field ("clipped
+        hedge with gorse behind", 16,770-16,869 L; 17,270-17,399 R) grows off the bank, so it does not choose the form.
         SEEN: the class and the note per row. by_class.enabled: false = the gappy form on every hedge bank (0.21.0)."""
         bc = (self.c.get("manx_banks") or {}).get("by_class") or {}
         if not bc.get("enabled", False):
@@ -3689,6 +3711,8 @@ class Scenery:
         if value not in ("hedge", "hedge_bank"):
             return "default"
         note = note or ""
+        if bc.get("ignore_placed", False):
+            note = placed_growth_stripped(note, bc.get("gorse", r"gorse|scrub|bramble|bracken|heather|whin"))
         g_ = re.search(bc.get("gorse", r"gorse|scrub|bramble|bracken|heather|whin"), note, re.I) and \
             not re.search(r"\bno (gorse|scrub)", note, re.I)
         s_ = re.search(bc.get("solid", r"dense|thick|continuous|tall|tunnel|overhang|tree|clipped|trimmed|privet|ivy"), note, re.I)
@@ -4985,6 +5009,17 @@ class Scenery:
             self.stats["trees_kept_within_m"] = round(float(d_edge[order[-1]]), 1)
             self.stats["trees_cut_by_max_trees"] = int(len(e) - c["max_trees"])
             e, n, h = e[order], n[order], h[order]
+        cap = c.get("section_trees_reach_m")
+        if cap and len(e):
+            # section builds only (a preview of the lap): the lap's max_trees cut stops the single trees at about
+            # 79 m from the edge (build/lap build_info trees_kept_within_m); a short section never reaches max_trees,
+            # so without this its trees run to woods_reach_m and its far shells start further out than the lap's.
+            d_k = edge_dist(e, n)
+            m_ = d_k <= float(cap)
+            if (~m_).any():
+                self.stats["trees_kept_within_m"] = round(float(d_k[m_].max()), 1) if m_.any() else 0.0
+                self.stats["trees_cut_by_max_trees"] = int((~m_).sum())
+            e, n, h = e[m_], n[m_], h[m_]
         # species: from the map's leaf type where mapped, else by rule from the stretch of course
         # (config/scenery_style.yaml), height above sea level, woodland or open, town or garden
         from scipy.ndimage import uniform_filter
@@ -6672,12 +6707,13 @@ def clear_carriageway(lay: Layer, surface: Surface, half, st, origin, out: Path,
 
 def clear_islands(lay: Layer, islands, origin):
     """Leave out every face of the listed kinds with a corner inside a road island's circle (islands: [(e, n, radius_m,
-    kinds)]). Returns faces removed per kind."""
+    kinds)] or [(e, n, radius_m, kinds, keep_materials)]: an island's own materials are kept). Returns faces removed per kind."""
     e0, n0, _ = origin
     by = {}
     for (name, mat), m in lay.parts.items():
         kind = name.split("_")[0]
-        hits = [(x, y, r) for x, y, r, kinds in islands if kind in kinds]
+        hits = [(i_[0], i_[1], i_[2]) for i_ in islands
+                if kind in i_[3] and (len(i_) < 5 or mat.split("#")[0] not in i_[4])]
         if not hits or not m.f:
             continue
         v = np.asarray(m.v, float)

@@ -28,6 +28,12 @@ and photographs (`config/branding.yaml` qb_*, creg_*):
   along the balcony front (Google Street View, Sept 2010, Chris's screenshot of 14 Dec 2026, reference only and not
   copied; still yellow on black in the 2023 onboard, 75.9-76.2 s). Set in Georgia Bold (`config/branding.yaml`
   jdf_fascia); the sign's own face is not identified.
+- Ginger Hall, the front over the arched ground floor: "Ginger Hall Hotel" in black blackletter (2023 onboard 657.2 s
+  shows "...Hotel" in black blackletter over the black arched hoods; photographs named in `config/landmarks.yaml`, Chris's
+  landmark set of 8 Dec 2026, CAMRA, gef.im 29 Nov 2023: GINGER HALL HOTEL on both street faces). Set in
+  UnifrakturMaguntia (SIL Open Font License 1.1, Google Fonts, <https://github.com/google/fonts/tree/main/ofl/unifrakturmaguntia>,
+  downloaded 14 Dec 2026; `config/branding.yaml` gh_name); the sign's own face is not identified. The font is not
+  committed: re-render with `BRANDING_FONTS=<folder with the .ttf> python pipeline/branding.py` (else Palatino Bold).
 - Face: Palatino Linotype Bold (Windows) stands in for the sign-writer's Roman; on Linux DejaVu Serif Bold. The panels
   are rendered once into `panels/` and committed, so a build needs no fonts.
 

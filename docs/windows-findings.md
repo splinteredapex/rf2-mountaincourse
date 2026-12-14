@@ -1111,6 +1111,57 @@ so cold (collision cache built). The warm figure is not measured yet (no hard pa
 
 Frame rate: not logged; asked of Chris.
 
+## 14 Dec: Governor's Bridge, outside of the hairpin and the Nook mouth (Chris: "looks like you could just drive straight and off the edge of the earth")
+
+Films (frames every 0.2 s, not committed). SEEN:
+- **2023 onboard 1238.0-1242.6 s** (59,810-59,870): the approach splits round a planted island (black-and-white kerb,
+  rhododendrons) with a yellow keep-left bollard on a hatched nose; the left carriageway is closed with cones and a red
+  sign. Past it the junction opens: grass bank on the left with about 7 spectators sitting above a rubble wall, lamp
+  columns, left-turn arrows on the closed lane. **Beyond the hairpin's mouth stands a round raised roundabout island
+  ringed with black-wrapped bales**, a small bollard on top; behind it, along the junction's far edge, a run of blue Arai
+  boards with about 5 orange marshals and white chairs in front, yellow crowd barriers and people towards Governor's
+  Road, trees and the bay beyond. The course turns right round the white pillar before the island; it never goes round it.
+- **2025 onboard 1026.5-1028.3 s**: the dark bales on the island, the Arai boards and marshals beyond (low camera).
+- **2022 slow lap** (`out/video/slow`, open roads, 3244-3253 s): the island is a wide ring of grey setts round a raised
+  centre faced with black-and-white kerb blocks and topped with red brick; a yellow keep-left bollard and two white posts
+  face the approach; a long low rubble wall along the far side with a fingerpost and the Douglas borough sign.
+- **2023 onboard 1228.6-1229.8 s (the Nook, 59,470-59,530 L)**: yellow crowd barriers with spectators along the left,
+  then the road straight on closed by a row of white-wrapped blocks with black chevrons, two marshals and a blue box behind.
+- No painted mini-roundabout circle in any film: the island is raised, so **no road paint changed**.
+
+Built before (section 59.2-60.45 km): beyond the hairpin's outside edge, the ground model falls 5-6 m within 14 m of
+the road (verge slab, open sky), with a give-way sign and a fingerpost; no island, no far barrier.
+
+Modelled (all switchable):
+- `config/landmarks.yaml` "Governor's Bridge roundabout" (`type: roundabout`, new `pipeline/landmarks.py _roundabout`):
+  the island on the map's ring centre, moved 3.9 m away from the course so its kerb clears the built (widened) edge by
+  0.4 m (the road, line and surface are not touched); a level tarmac pad to 13.5 m round it at the road edge's height,
+  a 1 m rubble wall on a skirt round its far rim, 17 black-wrapped bales on the setts, the bollards, and a run of plain
+  blue boards (`board_blue`; no Arai print) along the far edge. Rule signs, furniture and race-day kit within 8 m of
+  the island are left out (`clear_islands` now keeps the island's own materials). ESTIMATED: every size and the shift.
+- `data/raceday_survey.csv` 59,505 L becomes a 59,497-59,513 L run of white-wrapped blocks (was one block);
+  `pipeline/dressing.py` draws "white-wrapped" bales in `bale_white`.
+
+Part 2 (same day), from the 2023 frames 1238.0-1242.2 s, all in the roundabout's entry (`marshals`, `crowd_barrier`,
+`closure`; ESTIMATED spots): 5 marshals in a row in front of the far boards, right of the island as the rider sees it,
+3 white chairs among them (`pipeline/crowds.py` draws the people a landmark lists in `landmark_people`); yellow crowd
+barrier panels with 6 people behind them on the Governor's Road side, left of the island (the boards now stop there);
+4 cones and a red board at 59,836 L for the closed Bemahague Road carriageway (that carriageway is not built, so they
+stand on the verge at the split's nose). The pad now meets the course at the course's own edge height, easing to level
+over 3 m (`join_m`); measured on the meshes, every pad vertex under the road's edge is 2-10 cm below its surface, so
+no step or gap shows from the line at 59,820-59,850 (renders at 59,820, 59,830, 59,845).
+
+Part 3 (landmark review, `docs/reviews/landmarks-top20.md` 11, "the sides do not match" at 59,880): confirmed in the
+2023 frames 1243.2-1244.8 s (59,875-59,905). Left: the Arai boards against dense foliage down to the road, no wall;
+right: a steep grass bank up to the dry-stone wall along the junction. The build had a 1.7-2.2 m stone wall inferred
+behind the left boards and open woodland floor on the right. Two `scenery.survey_edge_fixes` (59,868-59,900): L hedge
+high at 1 m, R sod bank high at the road (the map's wall stands behind it). The survey rows were already right. The bare
+"pole" trunks the review saw are the tree rules and the far woods, left alone here; the left hedge now hides their feet.
+
+Cost (section build, `tools/view_budget.py --step 25`, worst 180-degree view): 536,606 -> 541,492 triangles (+4,886,
+most of it the part 3 hedge and bank), 317 -> 323 objects. Check in the game: the pad's join to the course's edge and to the verge (no step or gap), the
+bales and boards in the game's lighting, and that the far wall does not block the dip's exit line.
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.

@@ -1628,7 +1628,8 @@ class Dressing:
                 kind, mat = {"red_white_blocks": ("blocks", "barrier_red_white"),
                              # padded modules in alternating red and white read as the red-and-white run they are
                              "air_fence": ("blocks", "barrier_red_white") if rw else ("air", col_),
-                             "straw_bales": ("bales", "bale_black_wrap" if re.search(r"black|dark|wrap", n_) else "straw"),
+                             "straw_bales": ("bales", "bale_white" if re.search(r"white[- ]wrapped", n_) else
+                                             "bale_black_wrap" if re.search(r"black|dark|wrap", n_) else "straw"),
                              "sheeted_fence": ("fence", bare_mesh if re.search(r"bare|no sheet", n_) else "board_black" if "black" in n_ else
                                                "air_fence_white" if "white" in n_ and "blue" not in n_ else "air_fence_blue"),
                              "boards": ("boards", None), "banner": ("boards", None),
@@ -1823,6 +1824,24 @@ class Dressing:
         print(f"corner boards: {name} {'LR'[col]} {len(run) * self.step:.0f} m")
 
     # ------------------------------------------------------------------ woodland depth
+    def _card_zone_mask(self, zones, e, n, d0, i0, near_reach):
+        """True for points (east, north; d0, i0 their distance from and row on the centre line) inside one of
+        scenery.far_tree_cards.zones: from_m-to_m (lap stations), side L, R or B, from near_reach out to reach_m."""
+        sc = self.sc
+        i0 = np.clip(np.asarray(i0, int), 0, len(sc.st) - 1)
+        s = sc.st[i0]
+        left = (np.asarray(e) - sc.pe[i0]) * sc.le[i0] + (np.asarray(n) - sc.pn[i0]) * sc.ln[i0] >= 0
+        out = np.zeros(len(s), bool)
+        for z_ in zones:
+            m = (s >= float(z_["from_m"])) & (s <= float(z_["to_m"])) & (d0 > near_reach) & (d0 < float(z_.get("reach_m", 200.0)))
+            sd = z_.get("side", "B")
+            if sd == "L":
+                m &= left
+            elif sd == "R":
+                m &= ~left
+            out |= m
+        return out
+
     def woodland(self):
         sc, c = self.sc, self.c["woodland"]
         dense = getattr(sc, "_canopy_dense", None)
@@ -1832,17 +1851,42 @@ class Dressing:
         from trees import crown_cards, shrub_cards
         from styles import SPECIES, choose_species
         near_reach = sc.c["woods_reach_m"]
-        b_ = max(2, int(round(c["far_spacing_m"] / res)))
-        hh_, ww_ = (H.shape[0] // b_) * b_, (H.shape[1] // b_) * b_
-        blocks = H[:hh_, :ww_].reshape(hh_ // b_, b_, ww_ // b_, b_).transpose(0, 2, 1, 3).reshape(hh_ // b_, ww_ // b_, b_ * b_)
-        arg = blocks.argmax(axis=2)
-        bi, bj = np.where(blocks.max(axis=2) >= sc.c["canopy_tree_min_m"] + 1.0)
-        rr_, cc_ = bi * b_ + arg[bi, bj] // b_, bj * b_ + arg[bi, bj] % b_
-        e, n = T.c + (cc_ + 0.5) * res, T.f - (rr_ + 0.5) * res
-        h = np.clip(H[rr_, cc_], 5.0, 32.0)
+        ftc = sc.c.get("far_tree_cards") or {}
+        on = bool(ftc.get("enabled", False))
+        if on and ftc.get("from_trees", True) and sc.stats.get("trees_kept_within_m") is not None:
+            # far-slab fix (14 Dec): the lap's max_trees cut stops the single trees at about 79 m from the edge
+            # (build_info trees_kept_within_m), but the cards started at woods_reach_m (120 m from the centre line), so
+            # a band 80-120 m off the road was bare ground in front of the far shells (Governor's Bridge, Braddan, Glen
+            # Helen in the 0.23.0 renders). The cards now start where the single trees really stop.
+            near_reach = min(near_reach, float(sc.stats["trees_kept_within_m"]) + float(ftc.get("edge_to_centre_m", 3.5)))
+        zones = [z_ for z_ in (ftc.get("zones") or []) if on and z_.get("enabled", True)]
+
+        def pick(spacing, min_h=None):
+            b_ = max(2, int(round(spacing / res)))
+            hh_, ww_ = (H.shape[0] // b_) * b_, (H.shape[1] // b_) * b_
+            blocks = H[:hh_, :ww_].reshape(hh_ // b_, b_, ww_ // b_, b_).transpose(0, 2, 1, 3).reshape(hh_ // b_, ww_ // b_, b_ * b_)
+            arg = blocks.argmax(axis=2)
+            bi, bj = np.where(blocks.max(axis=2) >= (sc.c["canopy_tree_min_m"] + 1.0 if min_h is None else float(min_h)))
+            rr_, cc_ = bi * b_ + arg[bi, bj] // b_, bj * b_ + arg[bi, bj] % b_
+            return T.c + (cc_ + 0.5) * res, T.f - (rr_ + 0.5) * res, np.clip(H[rr_, cc_], 5.0, 32.0)
+        e, n, h = pick(c["far_spacing_m"])
         # distance from the road (coarse first, by the centreline tree)
         d0, i0 = self.surface.tree.query(np.c_[e, n])
         keep = (d0 > near_reach) & (d0 < c["far_reach_m"])
+        if zones:
+            # woodland the films show near the road (far_tree_cards.zones, by lap station and side): cards out to the
+            # zone's reach_m, closer set (spacing_m), where horizon.py leaves out the far shells (FarWoods, FarHedges),
+            # whose flat flanks read as dark slabs there
+            zm = self._card_zone_mask(zones, e, n, d0, i0, near_reach)
+            keep &= ~zm                                      # the zone's own (closer) cards replace these
+            # down to the far woods' own threshold (horizon.woods_min_m, 5 m), so no cleared shell cell is left bare
+            z_e, z_n, z_h = pick(float(ftc.get("zone_spacing_m", 10.0)), ftc.get("zone_min_m", 5.0))
+            z_d, z_i = self.surface.tree.query(np.c_[z_e, z_n])
+            zk = self._card_zone_mask(zones, z_e, z_n, z_d, z_i, near_reach)
+            sc.stats["trees_far_zone"] = int(zk.sum())
+            e, n, h, d0, i0 = (np.r_[e[keep], z_e[zk]], np.r_[n[keep], z_n[zk]], np.r_[h[keep], z_h[zk]],
+                               np.r_[d0[keep], z_d[zk]], np.r_[i0[keep], z_i[zk]])
+            keep = np.ones(len(e), bool)
         e, n, h, i0 = e[keep], n[keep], h[keep], i0[keep]
         if self.btree is not None and len(e):
             hit = self.btree.query(shapely.points(e, n), predicate="within")

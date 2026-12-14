@@ -2359,6 +2359,14 @@ class Life:
                 px, py = x + t[0] * (k * 1.2 - 0.6) - f[0] * 0.3, y + t[1] * (k * 1.2 - 0.6) - f[1] * 0.3
                 pz = float(d.surface(np.array([px]), np.array([py]))[0])
                 self.person(px, py, pz, f, t, marshal_cells(float(sc.st[int(i_[0])])), front_row=True, wave=wl[k] if k < len(wl) else None)
+        # people a landmark placed from the films (config/landmarks.yaml type: roundabout `people`; Governor's Bridge,
+        # 14 Dec): marshals in front of the far boards, spectators behind the yellow barriers. SEEN where and how many;
+        # ESTIMATED the exact spots. Standing on the landmark's level pad (z given), facing the given way.
+        for (x, y, z, f, kind_, st_) in getattr(sc, "landmark_people", []) or []:
+            f = np.asarray(f, float) / max(float(np.linalg.norm(f)), 1e-9)
+            t = np.array([f[1], -f[0]])
+            cells = marshal_cells(float(st_)) if kind_ == "marshal" else self.mix("field")
+            self.person(x, y, z, f, t, cells, front_row=True)
         if self.film_on:
             # marshals where the films show them (orange overalls; count from the row's notes, else 2): SEEN station and
             # side, ESTIMATED offset. Not again within 15 m of a post that already has its two.

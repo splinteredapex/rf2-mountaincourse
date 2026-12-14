@@ -133,6 +133,12 @@ and footprints, the correction is an anchor in `data/film_anchors.csv`, applied 
 - **Buildings** (`pipeline/film_buildings.py`, `film_buildings`): each `building` row restyles the mapped building
   beside it (wall colour, roof, storeys, kind, read from the row's value and notes), or adds one where the map has
   none (footprint size ESTIMATED by kind, at the row's setback). `build/<section>/film_buildings.csv` lists both.
+  One pub, one footprint (14 Dec, `film_buildings.one_pub`, review `docs/reviews/landmarks-top20.md` items 1-2): a
+  `pub` or `hotel` row types only the one footprint chosen for it, whatever its film or confidence; within
+  `pub_clear_m` (80 m) of a named pub (`pub_landmarks`) it types and adds nothing, and the build prints and lists the
+  rows it dropped. No building is added from a row where a landmark's footprint stands (`landmark_blocks_add`). The
+  pub audit of the same day re-typed five rows that the frames show are houses or a school, and Kate's Cottage's
+  row (logged as the Creg-ny-Baa pub) became the cottage, with its film anchor re-checked (`data/film_anchors.csv`).
 - **Hedge bases** (`hedge_bank_from_film`): `hedge_bank` gets a turf bank under the hedge, `hedge` goes down to the
   verge. Before, a random share of hedges stood on a bank.
 - **Railings** (`survey_railings`): a `railings` edge is posts and rails in the colour the notes name, on a low wall
@@ -1027,3 +1033,53 @@ only hue and saturation. ESTIMATED: check in the game at those four places again
 Cost (section build 38.9-55.7 km, `tools/view_budget.py`): worst 180-degree view 420 -> 419 objects, 874,981 -> 871,765
 triangles; the build 3,298,544 -> 3,236,001 triangles (fewer people), +23 objects (verge pieces split by material);
 textures +1.4 MB (verge_stone).
+
+## Far slabs at wooded corners (14 Dec, the 0.23.0 corner renders)
+
+The 0.23.0 corner renders (`out/renders_0.23.0_corners/`: Governor's Bridge 59,830, Braddan Bridge 2,630, Glen Helen
+13,800) showed the far woodland and hedge shells (`FarHedges_*` about 130 m out, `FarWoods_*` 180-200 m) as large dark,
+flat, angular slabs, over bare ground. Cause: the lap's `scenery.max_trees` cut stops the single trees at 79 m from the
+edge (build_info `trees_kept_within_m`), the cheap crown cards (`TreesFar`, `config/dressing.yaml` woodland) only began
+at `woods_reach_m` (120 m from the centre line), and the shells' road-facing flanks were solid faces at 0.45 of the
+canopy colour. SEEN (2023 onboard, frames by true station, not committed): Governor's 1244-1253 s deciduous woodland and
+an ivy bank; Glen Helen 283.8 s (13,800 m) woodland, deciduous and conifer, rising behind the car park on the right;
+Braddan 74.5-76.4 s trees on both sides. The survey's `trees` rows at all three (canopy over the road, trees close,
+wooded banks) are quoted in the config. ESTIMATED: how deep the woodland runs, the spacing, the shade.
+
+Three switches, `scenery.far_tree_cards` and `horizon.near_flanks` in `config/course.yaml`:
+
+| Switch | What | false / 0 |
+| --- | --- | --- |
+| `far_tree_cards.from_trees` | lap-wide, the crown cards start where the single trees really stop (`trees_kept_within_m` + `edge_to_centre_m`), filling the bare band 80-120 m out | cards from 120 m, as 0.23.0 |
+| `far_tree_cards.zones` (+ `clear_shells`) | where the films show woodland near the road (Braddan 2,300-2,970, Glen Helen 13,330-14,120, Governor's 59,500-60,250, both sides): cards every `zone_spacing_m` (10 m) wherever the canopy data has crowns of `zone_min_m` (5 m, the far woods' own threshold) out to `reach_m` (230 m), and no tree-tall FarWoods / FarHedges cell nearer than that (low field hedges stay) | no zones |
+| `near_flanks.cutout_within_m` | a shell flank nearer the course than this (300 m) is one leaning card of the crown strip (cut-out: crowns over a dark base, a broken skyline) at `cutout_shade` 0.8, instead of a solid face in shade with a crown strip on top: same or fewer triangles | 0: the solid flank, as 0.23.0 |
+
+Section builds and `scenery.section_trees_reach_m`: a short section never reaches `max_trees`, so its single trees ran to
+120 m and its shells started further out than the lap's; `section_trees_reach_m: 79.1` (the lap's value) in a scratch
+section config cuts them where the lap does, so a section preview shows the lap's far band. Leave it unset in
+`config/course.yaml` (the lap's own cut applies).
+
+Checked in three section builds (Governor's 59.20-60.45 km, Braddan 2.00-3.25, Glen Helen 13.20-14.40; with
+`section_trees_reach_m: 79.1`), before (all three switches off) and after, offline renders at 0.9 m (`out/far_slabs/`,
+not committed) beside the 2023 frames at the true stations:
+
+- **Glen Helen 13,800:** the hillside right of the road was one dark shell face with a conifer strip on its top edge;
+  now a wood of crowns rising up the slope, as the film shows (283.8 s, woodland behind the car park).
+- **Governor's 59,830:** the dark angled slabs left of the hairpin and behind the give-way sign are gone; crowns stand
+  there. Ahead-left (beyond 150 m) fewer crowns stand than the shells suggested: the canopy data has few trees of 5 m
+  and more there. The sea in both section renders is the section build's short terrain, not the lap.
+- **Braddan 2,630:** the conifer-strip shells above the trees left of the bridge are crowns now; little else changes
+  (the single trees already fill most of the view). 2,560: no visible change.
+
+Cost. Section builds, worst 180-degree view (`tools/view_budget.py --step 25`): Governor's 710,515 / 420 ->
+710,215 / 419; Braddan 641,621 -> 644,203 (objects unchanged); Glen Helen 530,704 -> 532,776 (unchanged). Lap (this
+branch, `build_track.py lap` + `horizon.py lap`): crown cards 5,105 -> 13,133 (2,121 of them in the zones), about
++96,000 triangles lap-wide; the far shells 738,230 -> 607,642 triangles (-130,588; the cut-out flank replaces the solid
+flank and its crown strip), objects unchanged (871). Worst view, 2,000 m (`view_budget.py lap`): the horizon change
+-17,140 triangles and -1 object, the extra cards +19,604 triangles (counted by face in the same view), so net about
++2,500 triangles: the 0.23.0 lap's 1,240,109 / 878 becomes about 1.243 M / 878, inside 1.5 M / 1,200. Textures: none
+added (`veg_crowns`, `far_treeline` as before).
+
+Not done / to check in the game: the cut-out flanks are alpha-tested like the crown strips, so they cost overdraw, not
+triangles (watch fps at Glen Helen and Governor's); the zones are by hand, three corners; other wooded corners keep the
+lap-wide fill only.

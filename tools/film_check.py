@@ -137,9 +137,49 @@ HEIGHT_CLASS = {"low": (0.0, 0.8), "mid": (0.8, 1.5), "high": (1.5, 99.0)}
 HEIGHT_TOL = 0.1               # metres either side of a class boundary still counted within it
 FRINGE_HALF_COVER = 0.28       # textures.hedge_edge: half cover 0.72 m up the 1.0 m strip
 GROWTH_TOP_MARGIN = 0.15       # trees.shrub_cards: the card stands 1.15 h + 0.12; its foliage reaches about h (ESTIMATED)
+COPED_WALL_MATS = ("wall_mtn_white",)   # walls drawn with coping stones on top (pipeline/mountain_walls.py)
+WALL_FACE_BAND_M = 0.04       # a wall's road face: vertices within this of its least offset (the foot of a battered face)
 GROWTH_BAND_M = (0.3, 0.5)     # a clump counts within the edge's footprint: this far before its front, behind its back
 NOTE_H = re.compile(r"(?:~|about |approx\.? |around |roughly )(\d(?:\.\d+)?)(?:(?:-| to )\d(?:\.\d+)?)? ?m\b"
                     r"(?! (?:wide|behind|back|from|long|away|beyond|apart|in front|off))|\b(\d(?:\.\d+)?) ?m (?:high|tall)\b", re.I)
+
+
+def cell_heights(g, o, z):
+    """Built height and least offset of each edge group in one 10 m cell of one side: {want: (height m, offset m)}.
+    g: vertex group (hedge, fringe, bank, wall, wallc, growth), o: offset from the road edge, z: height over the
+    road. Height is road-side foot to the top as seen (see heights())."""
+    res = {}
+    for want, groups in (("hedge", ("hedge", "bank", "fringe")), ("bank", ("bank", "hedge", "fringe")), ("wall", ("wall", "wallc"))):
+        sel = np.isin(g, groups)
+        solid = sel & (g != "fringe")
+        if solid.sum() < 6:
+            continue
+        o0 = o[solid].min()
+        # the road-side foot: the lowest points of the half nearer the road (a bulge stands nearer than the foot;
+        # the far foot may sit lower or higher on a cross slope). Faces are sunk 0.2 m into the ground.
+        foot = float(np.percentile(z[solid & (o <= np.median(o[solid]))], 5)) + 0.2
+        top = float(np.percentile(z[solid], 90))
+        if want == "wall" and (g[sel] == "wallc").any():
+            # a wall with coping stones: its foot from its road face alone (review-v0.23.0 finding 1, plan item 3).
+            # On the Mountain's white walls (pipeline/mountain_walls.py) most vertices are the castellated coping
+            # stones, so the nearer half's 5th percentile fell on the stones and the walls read 0.1-0.3 m tall
+            # where they stand 0.8-0.95 m. The road face is the vertices at the wall's least offset (the coping is
+            # inset 0.07 m or more behind it). Other walls keep the measure above.
+            face = solid & (o <= o0 + WALL_FACE_BAND_M)
+            if face.sum() >= 3:
+                foot = float(np.percentile(z[face], 5)) + 0.2
+        fr = sel & (g == "fringe")
+        if fr.sum() >= 4:
+            top = max(top, float(np.percentile(z[fr], 95)) - FRINGE_HALF_COVER)
+        if want == "hedge" and (g[solid] == "hedge").sum() < 6:
+            # a film hedge or hedge bank where no hedge body stands (a gap in a Manx bank's top): the gorse, bramble
+            # and hawthorn there, within the bank's footprint (not the verge plants in front, nor the field's behind),
+            # are the hedge the rider sees (review-v0.21.0 finding 1). Not for a film sod bank: its class is the bank's.
+            gr = (g == "growth") & (o >= o0 - GROWTH_BAND_M[0]) & (o <= o[solid].max() + GROWTH_BAND_M[1])
+            if gr.sum() >= 8:
+                top = max(top, float(np.percentile(z[gr], 90)) - GROWTH_TOP_MARGIN)
+        res[want] = (round(top - foot, 2), round(float(o0), 1))
+    return res
 
 
 def heights(build, out, growth=True):
@@ -171,6 +211,8 @@ def heights(build, out, growth=True):
                             cur = "fringe"
                         elif k == "Walls" and (mat in ("bank", "moor_bank", "grass_verge") or "bank" in mat):
                             cur = "bank"
+                        elif k == "Walls" and mat.startswith(COPED_WALL_MATS):
+                            cur = "wallc"
                         elif k == "Walls" and (mat.startswith(("stone_wall", "wall_")) or mat in ("bld_wall",)):
                             cur = "wall"
                         elif growth and k == "Shrubs" and mat == "veg_shrubs":
@@ -194,28 +236,8 @@ def heights(build, out, growth=True):
     cuts = np.r_[0, np.flatnonzero(np.diff(key)) + 1, len(key)]
     built = {}
     for a, b in zip(cuts[:-1], cuts[1:]):
-        g, o, z = G[a:b], off[a:b], zrel[a:b]
-        for want, groups in (("hedge", ("hedge", "bank", "fringe")), ("bank", ("bank", "hedge", "fringe")), ("wall", ("wall",))):
-            sel = np.isin(g, groups)
-            solid = sel & (g != "fringe")
-            if solid.sum() < 6:
-                continue
-            o0 = o[solid].min()
-            # the road-side foot: the lowest points of the half nearer the road (a bulge stands nearer than the foot;
-            # the far foot may sit lower or higher on a cross slope). Faces are sunk 0.2 m into the ground.
-            foot = float(np.percentile(z[solid & (o <= np.median(o[solid]))], 5)) + 0.2
-            top = float(np.percentile(z[solid], 90))
-            fr = sel & (g == "fringe")
-            if fr.sum() >= 4:
-                top = max(top, float(np.percentile(z[fr], 95)) - FRINGE_HALF_COVER)
-            if want == "hedge" and (g[solid] == "hedge").sum() < 6:
-                # a film hedge or hedge bank where no hedge body stands (a gap in a Manx bank's top): the gorse, bramble
-                # and hawthorn there, within the bank's footprint (not the verge plants in front, nor the field's behind),
-                # are the hedge the rider sees (review-v0.21.0 finding 1). Not for a film sod bank: its class is the bank's.
-                gr = (g == "growth") & (o >= o0 - GROWTH_BAND_M[0]) & (o <= o[solid].max() + GROWTH_BAND_M[1])
-                if gr.sum() >= 8:
-                    top = max(top, float(np.percentile(z[gr], 90)) - GROWTH_TOP_MARGIN)
-            built[(int(key[a] // 2), "LR"[int(key[a] % 2)], want)] = (round(top - foot, 2), round(float(o0), 1))
+        for want, v in cell_heights(G[a:b], off[a:b], zrel[a:b]).items():
+            built[(int(key[a] // 2), "LR"[int(key[a] % 2)], want)] = v
     lo_b, hi_b = float(st[0]) // 10, float(st[-1]) // 10
     film, rank = {}, {}
     RANK = {("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3,
