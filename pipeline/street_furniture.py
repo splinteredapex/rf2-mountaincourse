@@ -683,10 +683,12 @@ def tape_fence(lay, d, z, P, h=1.0, stake_every=3.0, kind="RaceDay"):
     return n
 
 
-def round_bale(lay, x, y, z, t, P, d=1.25, length=1.2, look="bale_black_wrap", kind="RaceDay", sides=8):
+def round_bale(lay, x, y, z, t, P, d=1.25, length=1.2, look="bale_black_wrap", kind="RaceDay", sides=8, smooth=False):
     """Race-week round bale in plastic wrap, lying with its axis along the road (`t`), as stacked by the
     marshals (seen, docs/film-2026-explained.md 2.7: Gooseneck, Sulby Bridge, the Mountain). Size ESTIMATED
-    (farm round bales are about 1.2 m across and 1.2 m long). Eight sides and two ends: 10 faces."""
+    (farm round bales are about 1.2 m across and 1.2 m long). Eight sides and two ends: 10 faces.
+    smooth (0.29, review-v0.27.0 finding 8: the Nook's bales read as octagonal rocks): a shading normal per corner,
+    pointing out from the axis, so the barrel is lit as a cylinder (with sides=16, 18 faces); the ends stay flat."""
     t = np.asarray(t, float) / max(np.linalg.norm(t), 1e-9)
     s = np.array([-t[1], t[0]])
     r = d / 2
@@ -699,8 +701,13 @@ def round_bale(lay, x, y, z, t, P, d=1.25, length=1.2, look="bale_black_wrap", k
         (o0, h0), (o1, h1) = ring[k], ring[(k + 1) % sides]
         mid = (o0 + o1) / 2
         nrm = np.array([*mid, (h0 + h1) / 2 - z - r])
+        vn = None
+        if smooth:
+            n0 = np.array([*(s * math.cos(ang[k])), math.sin(ang[k])])
+            n1 = np.array([*(s * math.cos(ang[(k + 1) % sides])), math.sin(ang[(k + 1) % sides])])
+            vn = [n0, n1, n1, n0]
         m.face([P(*(e0 + o0), h0), P(*(e0 + o1), h1), P(*(e1 + o1), h1), P(*(e1 + o0), h0)], nrm,
-               [(0.0, k / sides), (0.0, (k + 1) / sides), (1.0, (k + 1) / sides), (1.0, k / sides)])
+               [(0.0, k / sides), (0.0, (k + 1) / sides), (1.0, (k + 1) / sides), (1.0, k / sides)], vn=vn)
     for e, sg in ((e0, -1), (e1, 1)):
         pts = [P(*(e + o), h) for (o, h) in ring]
         m.face(pts if sg > 0 else pts[::-1], np.array([*(t * sg), 0.0]),

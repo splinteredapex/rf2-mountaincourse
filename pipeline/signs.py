@@ -73,6 +73,7 @@ class Signs:
         self.stats: dict[str, int] = {}
         self.in_road: list = []
         self.log_extra: list = []
+        self.extra_posts: list = []          # posts drawn outside self.recs (TT corner boards): (i, side, xy, z, plate foot)
         s_map = getattr(sc, "s_map", None)
         self.s_map = sc.st if s_map is None else s_map
         self.to_new = getattr(sc, "to_new", None)
@@ -449,7 +450,17 @@ class Signs:
                 w_x, h_x, _ = stack_layout(r["text"])
                 x = parse_stack(r["text"])[1] or self.c["x_height_m"]["direction_urban" if self.urban(i) else "direction_rural"]
                 face = self.faces.add("direction_stack", round(w_x * x, 2), round(h_x * x, 2), text=r["text"])
-                self.add(i, side, 1 if r["facing"] == "with course" else -1, [face], basis=basis, what="direction_stack",
+                front = [face]
+                su = self.c.get("stack_under") or {}
+                if su.get("enabled", False):        # panels hung beneath (config signs.yaml stack_under)
+                    for sp in su.get("signs") or []:
+                        if abs(float(sp["station_m"]) - float(r["station_m"])) <= 5 and sp.get("side", r["side"]) == r["side"]:
+                            front = [self.faces.add("under_panel", float(p["w_m"]), float(p["h_m"]),
+                                                    **{k: p.get(k, "") for k in ("colour", "header", "arrow", "sym")})
+                                     for p in reversed(sp["panels"])] + front
+                            h0 = float(sp.get("lower_edge_m", h0 or 1.0))
+                            self.stats["stack_under_panels"] = self.stats.get("stack_under_panels", 0) + len(sp["panels"])
+                self.add(i, side, 1 if r["facing"] == "with course" else -1, front, basis=basis, what="direction_stack",
                          text=r["text"], prio=3, h0=h0, ignore_gap=True, off=MOUNT_OFF.get(r["mount"]))
                 self.stats["direction_signs"] = self.stats.get("direction_signs", 0) + 1
             elif r["kind"] == "direction" and r["text"] and r["style"] == "green_map":
@@ -995,9 +1006,12 @@ class Signs:
                 xs = (-width / 2 + 0.2 * width, width / 2 - 0.2 * width)
             else:
                 xs = (0.0,)
+            r["post_xy"] = []
             for dx in xs:
                 p = xy + right * dx
                 _post(mesh, P, p, z - 0.3, top - 0.03, ps, f, post)
+                r["post_xy"].append(p)
+            r["z"] = z
             tris0 += 1
         self.stats["signs_drawn"] = tris0
         self.stats["sign_faces"] = len(F.items)
@@ -1142,8 +1156,55 @@ class Signs:
         self.manual()
         self.thin()
         self.draw(lay)
+        self.sign_pads(lay)
         self.write_log()
         return self.stats
+
+    def sign_pads(self, lay):
+        """Race-day pads round sign posts (0.29, review-v0.27.0 finding 4). pipeline/dressing.py film_padding queues each
+        film pad "round a sign post" (data/raceday_survey.csv, SEEN) on sc._sign_pad_queue instead of drawing it on a
+        post of its own; here it wraps the post of the nearest sign drawn within match_m (config/dressing.yaml
+        race_day.sign_pads) on that side: a road sign, a direction sign, a bus stop flag or a TT corner board. No sign
+        drawn there, no pad (13 of 20 in 0.27.0 stood alone once the sign audit removed their signs). The pad stops
+        under the lowest plate. Station, side and colour SEEN; that it wraps this post ESTIMATED."""
+        import street_furniture as sf
+        sc = self.sc
+        queue = list(getattr(sc, "_sign_pad_queue", []) or [])
+        if not queue:
+            return
+        reach = float(getattr(sc, "_sign_pad_match_m", 15.0))
+        posts = []                                   # (station, side +1/-1, [xy], z, plate foot above ground)
+        for r in self.recs:
+            if r.get("post_xy"):
+                posts.append((float(sc.st[r["i"]]), r["side"], r["post_xy"], r["z"], float(r.get("h0_used") or 1.5), r))
+        for i, side, xy, z, foot in self.extra_posts:
+            posts.append((float(sc.st[i]), side, [xy], z, foot, None))
+        L = float(sc.st[-1] - sc.st[0]) + self.step
+        drawn = set()
+        for q in queue:
+            sd = 1 if q["side"] == "L" else -1
+            near = []
+            for k, (s_, side, xys, z, foot, r) in enumerate(posts):
+                d = abs(s_ - q["st"])
+                d = min(d, abs(L - d))
+                if side == sd and d <= reach:
+                    near.append((d, k))
+            if not near:
+                self.stats["sign_pads_no_sign_drawn"] = self.stats.get("sign_pads_no_sign_drawn", 0) + 1
+                continue
+            k = min(near)[1]
+            if k in drawn:
+                self.stats["sign_pads_already_padded"] = self.stats.get("sign_pads_already_padded", 0) + 1
+                continue
+            drawn.add(k)
+            s_, side, xys, z, foot, r = posts[k]
+            h = max(0.5, min(1.6, foot - 0.08))
+            for p in xys[: max(1, int(q.get("posts", 1)))]:
+                sf.bale_wrap(lay, float(p[0]), float(p[1]), z, None, None, self.P, h=h, look=q.get("look"))
+            i = int(np.argmin(np.abs(sc.st - s_)))
+            what = r["what"] if r is not None else "tt_corner_board"
+            self.log_extra.append(("race_pad_on_sign", i, side, 0, q["src"], f"{q['notes'][:60]} (on {what})", ""))
+            self.stats["sign_pads_drawn"] = self.stats.get("sign_pads_drawn", 0) + 1
 
     def write_log(self):
         F = self.faces

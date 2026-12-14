@@ -1455,6 +1455,10 @@ class Dressing:
         runs = [r for r in (self.c["lamps"].get("film_runs") or []) if r.get("enabled", True)] \
             if self.c["lamps"].get("mode") == "film" else []
         ds = self.data_station()
+        sp = (self.c.get("race_day") or {}).get("sign_pads") or {}
+        tie = bool(sp.get("tie_to_signs", False))
+        self.sc._sign_pad_queue = []
+        self.sc._sign_pad_match_m = float(sp.get("match_m", 15.0))
 
         def count(k):
             fs[k] = fs.get(k, 0) + 1
@@ -1507,8 +1511,23 @@ class Dressing:
                         self._pole(x, y, z, t, f, 8.5)
                         what = "telegraph_pole"
                     elif "sign" in n_ or "post" in n_:
-                        sf._octo(self.lay, "steel_grey", x, y, z - 0.2, z + 2.6, 0.05, P=self.P, kind="Poles", sides=6)
                         what = "sign_post"
+                        own = [p for p in (sp.get("own_pole") or []) if p.get("side") == sd
+                               and abs(float(p["station_m"]) - float(ds[j])) <= 12.0]
+                        if tie and own:             # a pad on a pole of its own (config race_day.sign_pads.own_pole)
+                            sf._octo(self.lay, "steel_grey", x, y, z - 0.2, z + float(own[0].get("height_m", 5.0)), 0.06,
+                                     P=self.P, kind="Poles", sides=6)
+                            what = "own_pole"
+                        elif tie:                   # wrap the post of a sign that is drawn: pipeline/signs.py sign_pads
+                            self.sc._sign_pad_queue = getattr(self.sc, "_sign_pad_queue", [])
+                            self.sc._sign_pad_queue.append(dict(st=float(sc.st[j]), side=sd, look=look, notes=r["notes"],
+                                                                src=r["src"], posts=2 if re.search(r"\b2 posts|two posts", n_) else 1))
+                            done.append((float(ds[j]), sd))
+                            self.log("film_padding", j, col, r["src"], f"sign_post (to signs.py): {r['notes'][:60]}")
+                            count("pads_sign_post_to_signs")
+                            continue
+                        else:
+                            sf._octo(self.lay, "steel_grey", x, y, z - 0.2, z + 2.6, 0.05, P=self.P, kind="Poles", sides=6)
                     if what == "on_lamp":
                         q = min(lamp_pts[sd], key=lambda q_: abs(q_ - float(sc.st[j])))
                         if q in padded:
@@ -1713,6 +1732,7 @@ class Dressing:
         # SEEN: kind, side, stations; ESTIMATED: depth. false = as 0.19.
         merge_ = c.get("merge_air_boards", True) and self.film_on
         wb_set = c.get("wrapped_blocks") or {}
+        pend_wb = []
         air_cells, board_cells = set(), set()
         if merge_:
             for q, a, b, side_, kind, mat, hcl, sbk, notes, src in rows:
@@ -1825,12 +1845,17 @@ class Dressing:
                                                      house_only=(a, b, side_) in house_) or "banner"
                                 sc._wall(self.lay, d2[p0:p0 + n_], h, depth_r, m_, self.surface, self.P, kind="RaceDay")
                         elif kind == "bales" and wb_set.get("enabled", False) and re.search(wb_set.get("match", "white-wrapped blocks"), notes, re.I):
-                            stats["wrapped_block_items"] = stats.get("wrapped_block_items", 0) + self._wrapped_blocks(d2, wb_set)
+                            if wb_set.get("after_panels", False):     # placed once every panel is drawn (clear of them)
+                                pend_wb.append((d2, np.c_[sg * sc.le[k[sub]], sg * sc.ln[k[sub]]]))
+                            else:
+                                stats["wrapped_block_items"] = stats.get("wrapped_block_items", 0) + self._wrapped_blocks(d2, wb_set)
                         else:
                             sc._wall(self.lay, d2, h, depth, mat, self.surface, self.P, kind="RaceDay")
                         kk_ = kind + ("_padded" if padded else "")
                         stats[kk_] = stats.get(kk_, 0) + int(len(sub) * every * self.step)
                         self.log("race_barrier_" + kind, int(k[sub[len(sub) // 2]]), col, src, notes[:80])
+        for d2_, out_ in pend_wb:
+            stats["wrapped_block_items"] = stats.get("wrapped_block_items", 0) + self._wrapped_blocks(d2_, wb_set, out_, stats)
         # single things: wrapped bales at wall ends and poles, tyre stacks (padding on poles: see poles() and lamps())
         for value, a, b, side_, sbk, notes, src in points:
             if value == "padding":
@@ -1855,7 +1880,40 @@ class Dressing:
         print("race barriers from the film survey (m; bales and tyre stacks: count): " + ", ".join(f"{k_} {v}" for k_, v in sorted(stats.items())))
         self.build_edges()
 
-    def _wrapped_blocks(self, d2, cfg):
+    def _clear_of_panels(self, x, y, t, out, half_l, half_d, clear, reach, road_clear=0.3):
+        """A spot for a thing of footprint 2 half_l (along t) x 2 half_d (along out) that is `clear` metres off every
+        race-day crowd barrier panel drawn (edge_log rows of a barrier_* look) and road_clear metres off the carriageway:
+        tried as it stands, then toward the road (-out) in 0.1 m steps up to reach metres, then away from it. Returns
+        (x, y, signed move, + = toward the road) or None. (First try, 14 Dec: toward the road only; at the Nook that put
+        the bales half in the road and clear_carriageway cut them open.)"""
+        segs = [np.asarray(d, float) for d, *_r in self.sc.__dict__.get("edge_log", [])
+                if len(_r) >= 3 and str(_r[2]).startswith("barrier_")]
+        segs = [d for d in segs if len(d) >= 2 and np.min(np.hypot(d[:, 0] - x, d[:, 1] - y)) < 30.0]
+        sc = self.sc
+        n_ = int(round(reach / 0.1))
+        corners = np.array([(u, v) for u in (-half_l, 0.0, half_l) for v in (-half_d, half_d)])
+        for k in [0] + list(range(1, n_ + 1)) + [-q for q in range(1, n_ + 1)]:
+            cx, cy = x - out[0] * 0.1 * k, y - out[1] * 0.1 * k
+            pts = np.array([cx, cy])[None, :] + corners[:, :1] * t[None, :] + corners[:, 1:] * out[None, :]
+            i, o, along = self.surface.station_offset(pts[:, 0], pts[:, 1])
+            if np.any((np.abs(along) < 3.0) & (np.abs(o) - sc.half[i] < road_clear)):
+                continue                                  # in or too near the carriageway
+            ok = True
+            for d in segs:
+                for a, b in zip(d[:-1], d[1:]):
+                    m = max(2, int(np.hypot(*(b - a)) / 0.1) + 1)
+                    q = a[None, :] + (b - a)[None, :] * np.linspace(0, 1, m)[:, None] - np.array([cx, cy])[None, :]
+                    u, v = np.abs(q @ t), np.abs(q @ out)
+                    if np.any((u < half_l + clear) & (v < half_d + clear)):
+                        ok = False
+                        break
+                if not ok:
+                    break
+            if ok:
+                return cx, cy, 0.1 * k
+        return None
+
+    def _wrapped_blocks(self, d2, cfg, outs=None, stats=None):
         """race_day.survey_barriers.wrapped_blocks (review-v0.25.0 plan 4, the Nook 59,497-59,513 L): the row's things one
         by one along its run, as the 2023 onboard shows them at 1229.0 s: a white-wrapped block with grey diagonal wrap,
         black-wrapped round bales, and a block with a black chevron pointing on round the bend. They were one low bale_white
@@ -1880,9 +1938,26 @@ class Dressing:
             j = int(np.clip(np.searchsorted(sa, mid), 1, len(sa) - 1))
             t = d2[j] - d2[j - 1]
             t = t / max(float(np.linalg.norm(t)), 1e-9)
+            dep = 1.2 if it == "black_bale" else float(cfg.get("block_depth_m", 1.0))
+            if outs is not None and cfg.get("clear_of_panels_m") is not None:
+                o = np.asarray(outs[min(j, len(outs) - 1)], float)
+                got = self._clear_of_panels(x, y, t, o / max(float(np.linalg.norm(o)), 1e-9), L / 2, dep / 2,
+                                            float(cfg["clear_of_panels_m"]), float(cfg.get("clear_reach_m", 1.5)))
+                if got is None:
+                    if stats is not None:
+                        stats["wrapped_block_no_room"] = stats.get("wrapped_block_no_room", 0) + 1
+                    at += L + gap
+                    continue
+                x, y, moved = got
+                if moved and stats is not None:
+                    key = "wrapped_block_moved_to_road_side" if moved > 0 else "wrapped_block_moved_behind_panels"
+                    stats[key] = stats.get(key, 0) + 1
             z = float(self.surface(np.array([x]), np.array([y]))[0])
             if it == "black_bale":
-                sf.round_bale(self.lay, x, y, z, t, self.P, d=1.2, length=L, look="bale_black_wrap")
+                rb = cfg.get("round_bale") or {}
+                sf.round_bale(self.lay, x, y, z, t, self.P, d=float(rb.get("diameter_m", 1.2)), length=L,
+                              look=rb.get("look", "bale_black_wrap"), sides=int(rb.get("sides", 8)),
+                              smooth=bool(rb.get("smooth", False)))
             else:
                 sf.wrapped_block(self.lay, x, y, z, t, self.P, length=L, h=float(cfg.get("block_h_m", 1.0)),
                                  depth=float(cfg.get("block_depth_m", 1.0)),

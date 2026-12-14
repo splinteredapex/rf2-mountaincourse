@@ -108,6 +108,120 @@ def centreline_sketch(sc, i_from, i_corner, aspect, before_m=100.0, after_m=100.
     return [(round(float(u), 4), round(float(v), 4)) for u, v in pts[::max(1, len(pts) // 60)]]
 
 
+def parse_turns(spec):
+    """data/corner_board_audit.csv `sketch_turns`: bends in order, each L or R, its turn in degrees and optionally its
+    tightness (radius in metres) after a slash, e.g. "R90/25" or "L35 R60". Returns [(signed turn rad, radius m or None)]
+    (+ = left) or None when empty."""
+    out = []
+    for tok in (spec or "").replace(",", " ").split():
+        tok = tok.strip().upper()
+        if not tok or tok[0] not in "LR":
+            continue
+        deg, _, rad = tok[1:].partition("/")
+        a = math.radians(float(deg)) * (1 if tok[0] == "L" else -1)
+        out.append((a, float(rad) if rad else None))
+    return out or None
+
+
+def corner_turns(sc, i_corner, before_m=90.0, after_m=110.0, curv=None, min_turn_deg=12.0, max_r=250.0):
+    """The bends of our centre line round a corner, as a board draws them: [(signed turn rad, tightest radius m)] in
+    order (+ = left). The heading is smoothed over 30 m first (the boards show a stylised road, not every kink); a bend is
+    a run turning one way tighter than max_r; runs of one sense less than 20 m apart are one bend; bends turning less
+    than min_turn_deg are left out (they show as straight road)."""
+    n = len(sc.st)
+    step = float(np.median(np.diff(sc.st)))
+    if curv is not None:
+        look = (np.arange(i_corner - int(60 / step), i_corner + int(150 / step))) % n
+        i_corner = int(look[int(np.argmax(np.abs(curv[look])))])
+    idx = (np.arange(i_corner - int(round(before_m / step)), i_corner + int(round(after_m / step)) + 1)) % n
+    p = np.c_[sc.pe[idx], sc.pn[idx]].astype(float)
+    d = np.diff(p, axis=0)
+    hd = np.unwrap(np.arctan2(d[:, 1], d[:, 0]))
+    w = max(3, int(30 / step)) | 1
+    hd = np.convolve(np.pad(hd, w // 2, mode="edge"), np.ones(w) / w, "valid")
+    k = np.gradient(hd, step)
+    sgn = np.where(np.abs(k) > 1.0 / max_r, np.sign(k), 0.0)
+    runs = []
+    j = 0
+    while j < len(sgn):
+        if sgn[j] == 0:
+            j += 1
+            continue
+        e = j
+        while e + 1 < len(sgn) and sgn[e + 1] == sgn[j]:
+            e += 1
+        if runs and runs[-1][2] == sgn[j] and (j - runs[-1][1]) * step < 20.0:
+            runs[-1][1] = e
+        else:
+            runs.append([j, e, sgn[j]])
+        j = e + 1
+    out = []
+    for a, b, _ in runs:
+        turn = float(hd[min(b + 1, len(hd) - 1)] - hd[a])
+        if abs(math.degrees(turn)) >= min_turn_deg:
+            out.append((turn, float(1.0 / max(np.abs(k[a:b + 1]).max(), 1e-6))))
+    if not out:                                      # a fast corner: its sharpest stretch, as one bend (never a bare straight)
+        j = int(np.argmax(np.abs(k)))
+        lo, hi = max(0, j - int(40 / step)), min(len(hd) - 1, j + int(40 / step))
+        out.append((float(hd[hi] - hd[lo]), float(1.0 / max(abs(k[j]), 1e-6))))
+    return out
+
+
+def schematic_sketch(turns, aspect, ribbon_w=0.185, lead=1.0, tail=1.0, gap=0.35, r_scale=1.0 / 70.0, r_min=0.12,
+                     r_max=1.1, max_turn_deg=150.0, min_turn_deg=0.0):
+    """A simplified road for the board (0.29, review-v0.27.0 finding 9): a straight lead up from the bottom of the panel,
+    each bend as one circular arc turning its own way and angle (clamped to max_turn_deg, so a corner never draws as a
+    hairpin unless it is one), its radius in panel units from the bend's real tightness (radius_m * r_scale, kept within
+    r_min..r_max: a tight corner a sharp bend, a fast one a sweep), straights of `gap` between bends and a tail. Fitted to
+    the panel as centreline_sketch is (x 0..1, y 0..1, y down), the far end carried on to the panel's edge."""
+    x, y, h = 0.0, 0.0, math.pi / 2                  # up the panel
+    pts = [(x, y)]
+
+    def straight(L):
+        nonlocal x, y
+        for _ in range(8):
+            x += math.cos(h) * L / 8
+            y += math.sin(h) * L / 8
+            pts.append((x, y))
+
+    straight(lead)
+    for q, (a, r_m) in enumerate(turns):
+        a = math.copysign(min(max(abs(a), math.radians(min_turn_deg)), math.radians(max_turn_deg)), a)
+        r = float(np.clip((r_m if r_m else 40.0) * r_scale, r_min, r_max))
+        nseg = max(6, int(abs(math.degrees(a)) / 6))
+        for _ in range(nseg):
+            h += a / nseg
+            x += math.cos(h) * r * abs(a) / nseg
+            y += math.sin(h) * r * abs(a) / nseg
+            pts.append((x, y))
+        if q < len(turns) - 1:
+            straight(gap)
+    straight(tail)
+    P = np.array(pts)
+    xs, ys = P[:, 0], P[:, 1]                         # ys up the panel
+    margin = 0.5 * ribbon_w + 0.06
+    span_x = max(xs.max() - xs.min(), 1e-6)
+    span_y = max(ys.max() - ys.min(), 1e-6)
+    s = min((1 - 2 * margin) / span_x, (aspect - 2 * margin) / span_y)
+    X = 0.5 - s * (xs.max() + xs.min()) / 2 + s * xs
+    off = (aspect - s * span_y) / 2                   # centred up and down; the lead is carried down to the foot
+    Y = (aspect - off - s * (ys - ys.min())) / aspect
+    pts = list(zip(X, Y))
+    d = np.array(pts[-1]) - np.array(pts[-3])
+    d /= np.hypot(*d) + 1e-9
+    q = np.array(pts[-1])
+    for _ in range(200):
+        if not (0 <= q[0] <= 1 and 0 <= q[1] <= 1):
+            break
+        q = q + d * 0.01
+        pts.append(tuple(q))
+    pts.insert(0, (pts[0][0], 1.02))
+    out = pts[::max(1, len(pts) // 80)]
+    if out[-1] != pts[-1]:
+        out.append(pts[-1])
+    return [(round(float(u), 4), round(float(v), 4)) for u, v in out]
+
+
 # ---------------------------------------------------------------------------- the face
 _LOGO = None
 
@@ -456,9 +570,24 @@ def run(signs, lay):
             sk = sketches[key]
             sketch_src = f"IoMTT official shop, {sk['url']}"
         else:
-            pts = centreline_sketch(sc, i, ic if ic is not None else signs.rows_ahead(i, 150), panel_aspect, curv=signs.curv)
-            sk = dict(points=pts, ribbon_w=2 * c["ribbon"]["lane"] + c["ribbon"]["divider"], features="")
-            sketch_src = "ESTIMATED: our centre line through the corner (no official sketch found)"
+            rw = 2 * c["ribbon"]["lane"] + c["ribbon"]["divider"]
+            i_c = ic if ic is not None else signs.rows_ahead(i, 150)
+            sch = c.get("schematic") or {}
+            if sch.get("enabled", False):
+                over = parse_turns(r.get("sketch_turns"))
+                turns = over or corner_turns(sc, i_c, curv=signs.curv, min_turn_deg=float(sch.get("min_turn_deg", 12)),
+                                             max_r=float(sch.get("max_radius_m", 250)))
+                pts = schematic_sketch(turns, panel_aspect, ribbon_w=rw, r_scale=1.0 / float(sch.get("radius_m_per_unit", 70)),
+                                       max_turn_deg=180.0 if over else float(sch.get("max_turn_deg", 150)),
+                                       min_turn_deg=0.0 if over else float(sch.get("min_drawn_turn_deg", 30)))
+                txt = " ".join(f"{'L' if a > 0 else 'R'}{abs(math.degrees(a)):.0f}/{rr:.0f}" if rr else
+                               f"{'L' if a > 0 else 'R'}{abs(math.degrees(a)):.0f}" for a, rr in turns) or "straight"
+                sketch_src = (f"ESTIMATED: simplified bend shape {txt} " +
+                              ("(sketch_turns of the audit row, from the film)" if over else "(from our centre line)"))
+            else:
+                pts = centreline_sketch(sc, i, i_c, panel_aspect, curv=signs.curv)
+                sketch_src = "ESTIMATED: our centre line through the corner (no official sketch found)"
+            sk = dict(points=pts, ribbon_w=rw, features="")
         face = draw_board(name, sk, c, atlas.w, atlas.h, seed=sum(map(ord, name)) + n, features=sk.get("features", ""),
                           top=(r.get("top") or "").strip())
         uv = atlas.add_tile(np.asarray(face))
@@ -494,6 +623,8 @@ def run(signs, lay):
         # one round post behind the board, collidable (Poles), from the ground to just under its top
         pc = xy - f * (0.012 + c["post_m"] / 2 + 0.01)
         sf._octo(lay, "steel_grey", pc[0], pc[1], z - 0.3, z0 + H * 0.92, c["post_m"] / 2, P=P, kind="Poles", sides=6)
+        if hasattr(signs, "extra_posts"):
+            signs.extra_posts.append((i, side, pc, z, z0 - z))
         tris += 4 + 6 * 2 + 4
         signs.log_extra.append(("tt_corner_board", i, side, 1, f"{r['status']} ({r['source']}); sketch: {sketch_src}", r["name"], ""))
         out_rows.append([f"{sc.st[i]:.0f}", f"{signs.s_map[i]:.0f}", r["side"], r["name"], r["status"], r["source"], sketch_src,

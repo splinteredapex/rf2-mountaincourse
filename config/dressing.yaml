@@ -242,6 +242,18 @@ race_day:
   # shelter on a slab (street_furniture.sentry_box, about 1.0 x 0.85 x 2.25 m; SEEN 2023 s_52120, sizes ESTIMATED),
   # not the 2.4 m timber hut. false = as 0.18.0.
   film: {enabled: true, sentry_box: true}
+  # 0.29 (review-v0.27.0 finding 4): a film pad "round a sign post" is drawn round the post of a sign the build draws
+  # (pipeline/signs.py sign_pads, after the signs are placed), within match_m on that side; no sign drawn there = no pad
+  # and no bare post. 0.27.0 drew 20 such pads, each on a 2.6 m grey post of its own; 13 stood alone once the sign audit
+  # removed their signs (the Bungalow 49,561 L read as a black monolith). The 2023 frames (scratchpad, 14 Dec) show a
+  # sign on every one of those 13 posts that a frame shows clearly (rugby club board 1,999 R, chevron 14,102 L, roundel
+  # 34,938 L, ...), which the audit could not draw: so no pad there either. own_pole: the pads the films show on a pole
+  # of their own (not a sign post), drawn as before on a slim steel pole of height_m. tie_to_signs: false = as 0.27.0.
+  sign_pads:
+    tie_to_signs: true
+    match_m: 15
+    own_pole:
+      - {station_m: 13509, side: R, height_m: 5.0, why: "Ballacraine-Ballaspur bridge: a tall slim galvanised pole by the bridge wall, red-and-white pad round its foot (2023 film 276.3-276.5 s, full frame). SEEN; height ESTIMATED from the wall"}
   survey_barriers:
     enabled: true
     # 0.19.0 (review-v0.18.0 finding 8, Creg-ny-Baa 55,342 L): bare mesh fence panels drawn see-through (cut-out frame and
@@ -267,6 +279,17 @@ race_day:
       block_h_m: 1.0
       block_depth_m: 1.0
       max_gap_m: 2.5
+      # 0.29 (review-v0.27.0 finding 8: the black bales read as rocks and the yellow barrier passed through one). The
+      # round bales: 16 sides, lit as a smooth cylinder, in the glossy silage-wrap look (config/materials.yaml
+      # bale_wrap_gloss). SEEN 2023 onboard 1229.0 s: round, smooth black plastic with a sheen. The things are placed
+      # after every crowd barrier panel is drawn, clear_of_panels_m off the panels and 0.3 m off the carriageway: moved
+      # toward the road in 0.1 m steps up to clear_reach_m if there is room (the film has the blocks in front of the
+      # yellow barriers, 1228.6-1229.0 s), else back behind the panel line.
+      # As 0.27.0: sides 8, smooth false, look bale_black_wrap, after_panels false (clear_of_panels_m is then not used).
+      round_bale: {sides: 16, smooth: true, look: bale_wrap_gloss, diameter_m: 1.2}
+      after_panels: true
+      clear_of_panels_m: 0.15
+      clear_reach_m: 1.5
     # stretches of one side where the film shows a run stopping short of what its 10 m cells cover. Survey stations.
     clip:
       - {from_m: 59846, to_m: 59872, side: R, kinds: [boards], enabled: true,
