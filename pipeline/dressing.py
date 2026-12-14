@@ -1313,7 +1313,7 @@ class Dressing:
                         hk = sf.hut_kind(n_, True)
                         # 0.19.0: a "sentry-box" row is the narrow open shelter (sf.sentry_box), not a 2.4 m hut;
                         # race_day.film.sentry_box: false = as 0.18.0
-                        if hk == "sentry" and not ((self.c.get("race_day") or {}).get("film") or {}).get("sentry_box", True):
+                        if hk.startswith("sentry") and not ((self.c.get("race_day") or {}).get("film") or {}).get("sentry_box", True):
                             hk = "hut"
                         sf.marshal_hut(self.lay, x, y, z, t, f, self.P, kind_of=hk, race=hk in ("hut", "caravan"))
                 else:

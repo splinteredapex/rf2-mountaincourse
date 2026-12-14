@@ -1259,10 +1259,12 @@ landmarks:
     model: glazed_hut
     model_only: true
     style: {kind: marshal_hut}
-    model_opts: {wall: stone_manx, frame: tram_teak, roof: slate_grey, eave_h: 2.5, sill_h: 1.0, roof_rise: 1.3, overhang: 0.3, bench: false}
+    model_opts: {wall: stone_manx, frame: tram_teak, roof: slate_grey, eave_h: 2.5, sill_h: 1.0, roof_rise: 1.3, overhang: 0.3, bench: false, glazed: [front]}
+    # 14 Dec (Chris: "the dark octagonal hut"): glazed on the road side only; the ends are stone (2023 onboard 1104.6-1105 s,
+    # SEEN: grey stone walls, one large window towards the road, pyramid roof). glazed: [front, ends] = as 0.23.0.
     measured: footprint (map, 17 m2); dark stone hut with marshals, left, beyond the hatched mouth (2023 onboard 1079-1080.5 s; survey rows "other" and raceday 52,269 L)
     seen: photographs (Commons 8 Feb 2015; Geograph 4876280) a stone shelter with a pyramidal slate roof and brown-framed glazing, as at Keppel Gate; 2023 onboard (s_52240) grey stone walls under a dark pyramid roof, 3-4 marshals in orange beside it
-    estimated: eaves 2.5 m, roof rise 1.3 m, sill 1.0 m, frame colour (tram_teak for brown), which walls are glazed (the model glazes the front and both ends)
+    estimated: eaves 2.5 m, roof rise 1.3 m, sill 1.0 m, frame colour (tram_teak for brown); the window band runs the full road side (the film shows one large window there)
 
   - name: Keppel Gate marshals' shelter
     station_ref: [53560, 53680]

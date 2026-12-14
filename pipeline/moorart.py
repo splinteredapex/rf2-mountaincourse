@@ -351,6 +351,24 @@ def clump(m0, m1, P, rng, look, x, y, z, h, r, tint, foot=0.62, facing=None, car
         _quad(m1, P, base - right * w / 2, base + right * w / 2, upv * H, rect, t_foot, t_top, f, mass, double=False)
 
 
+def mound(m0, m1, P, rng, look, x, y, z, h, r, tint, foot=0.62, facing=None, parts=3, cards=3):
+    """A gorse bush as a few overlapping lobes (Gooseneck, 14 Dec; Chris: the gorse on the right bank read as flat,
+    faceted blobs). One wide low card pair drew a dome with a straight-edged silhouette that turned to a thin pale
+    sliver edge-on; the 2023 onboard (852-858 s) shows gorse as lumpy masses of several rounded heads. LOD0: a central
+    lobe (the full height, 0.7 of the spread) and parts - 1 lower lobes set round it, each `cards` crossed cards at
+    180/cards degrees (2 per lobe: 3 per lobe drew more edge-on pale slivers); LOD1: one card of the whole bush, as
+    clump. Triangles: parts x cards x 4 at LOD0 (Gooseneck 3 x 2 = 24, clump 8). ESTIMATED: lobe sizes and placing."""
+    clump(m0, None, P, rng, look, x, y, z, h, r * 0.7, tint, foot=foot, cards=cards)
+    a0 = rng.uniform(0, 2 * np.pi)
+    for k in range(max(0, int(parts) - 1)):
+        a = a0 + k * 2 * np.pi / max(1, int(parts) - 1) + rng.uniform(-0.5, 0.5)
+        d = r * rng.uniform(0.35, 0.55)
+        clump(m0, None, P, rng, look, x + math.cos(a) * d, y + math.sin(a) * d, z, h * rng.uniform(0.6, 0.85),
+              r * rng.uniform(0.45, 0.6), tint, foot=foot, cards=cards)
+    if m1 is not None:
+        clump(None, m1, P, rng, look, x, y, z, h, r, tint, foot=foot, facing=facing, cards=0)
+
+
 def ribbon(mesh, P, pts, z, heights, toward, strip, tint_foot, tint_top, lean_m=0.10, u_per_m=0.5, u_start=0.0):
     """A run of long-grass strip quads standing on pts (n, 2) at ground heights z (n,), each `heights` tall (n,), facing
     the road (`toward` (n, 2) unit vectors from the grass to the road) and leaning a little away from it. Single-sided:

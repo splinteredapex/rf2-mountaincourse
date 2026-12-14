@@ -2243,9 +2243,16 @@ class Scenery:
                     m0 = lay.mesh(kd, "veg_moor", x[q], y[q])
                     m0.mark_near = True
                     m1 = lay.mesh(kd, "veg_moor", x[q], y[q], lod=1)
-                    moorart.clump(m0, m1, P, rng, look, x[q], y[q], float(z[q]), hq, r_,
-                                  tints.get(look, tint), foot=float(foot_) if foot_ is not None else moorart.foot_of(look, 0.62),
-                                  facing=face[q])
+                    gm_ = p_.get("gorse_mounds")
+                    if look == "gorse" and gm_:
+                        # lobed gorse (Gooseneck, 14 Dec): moorart.mound; gorse_mounds absent = one clump, as 0.23.0
+                        moorart.mound(m0, m1, P, rng, look, x[q], y[q], float(z[q]), hq, r_, tints.get(look, tint),
+                                      foot=float(foot_) if foot_ is not None else moorart.foot_of(look, 0.62),
+                                      facing=face[q], parts=int(gm_.get("parts", 3)), cards=int(gm_.get("cards", 3)))
+                    else:
+                        moorart.clump(m0, m1, P, rng, look, x[q], y[q], float(z[q]), hq, r_,
+                                      tints.get(look, tint), foot=float(foot_) if foot_ is not None else moorart.foot_of(look, 0.62),
+                                      facing=face[q])
                     count[look] = count.get(look, 0) + 1
         self.stats["moor_patches"] = count
 
