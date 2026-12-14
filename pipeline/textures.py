@@ -1712,7 +1712,7 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
                 entries.update(road_age_textures(tex, put, float(cfg.get("settings", {}).get("road_age_reflect", 0.03)),
                                                  road_age_tones(cfg)))
             continue
-        if name in ("ad_banner_print", "ad_banner_print_soft"):
+        if name in ("ad_banner_print", "af_banner_print"):
             entries[name] = banner_print(put)
             continue
         if spec is None and name.startswith(("ad_", "af_ad_")):

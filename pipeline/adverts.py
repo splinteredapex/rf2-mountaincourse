@@ -32,7 +32,7 @@ def slots():
 
 
 PRINT_MAT = "ad_banner_print"       # the films' race-day banner print (config/dressing.yaml banner_boards.print), on boards
-PRINT_MAT_SOFT = "ad_banner_print_soft"     # the same print on banner padding: soft to the crowd, as air_fence_blue was
+PRINT_MAT_SOFT = "af_banner_print"     # the same print on banner padding: soft to the crowd, as air_fence_blue was
 
 
 @lru_cache(maxsize=1)
