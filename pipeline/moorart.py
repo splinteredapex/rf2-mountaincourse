@@ -53,6 +53,13 @@ PALETTES = {
              "fringe_straw": dict(base=(58, 70, 38), tip=(122, 124, 74), dead=0.65, straw=(168, 154, 110)),
              "fringe_green": dict(base=(56, 72, 38), tip=(108, 120, 66), dead=0.4, straw=(152, 144, 100))},
 }
+# "film2" (14 Dec, the moor colour pass; config/materials.yaml texture_budget.items.moor_film): "film" with the verge
+# fringe darker and greener. MEASURED: the 2023 film's near verge at 44,000-55,000 averages sRGB 128, 121, 87 (G/R 0.95);
+# the 0.26.0 render's verge strip 162-184, 159-181, 106-148 (the flat sward in full sun plus the straw ribbon). SEEN:
+# green blades with straw seed heads at the tarmac. ESTIMATED: the levels (about a tenth darker, less dead straw).
+PALETTES["film2"] = dict(PALETTES["film"],
+                         fringe_straw=dict(base=(56, 68, 36), tip=(112, 116, 70), dead=0.55, straw=(150, 140, 98)),
+                         fringe_green=dict(base=(54, 70, 36), tip=(100, 116, 62), dead=0.35, straw=(140, 134, 92)))
 PAL = dict(PALETTES["v2"])
 
 

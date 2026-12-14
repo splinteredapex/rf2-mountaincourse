@@ -514,6 +514,46 @@ Not done: the ground on `L2IBLTERRAIN` (evaluation item 5, waits on the Material
 plants (darkened feet instead); the lowland verge, pasture, sod and lawn grains still carry the photo's chroma (|R-G|
 12.6-13.4, |B-G| 24-25.6 of 255; another stream's materials).
 
+### Moor colour (14 Dec, for 0.28.x; review-v0.26.0 finding 4, review-v0.25.0 finding 6)
+
+Switch: `texture_budget.items.moor_film` in `config/materials.yaml` (`on: false` = the 0.26.0-0.28.0 look). Textures only
+(`b_scrub`, `veg_moor`, same sizes): no geometry, no MB.
+
+**Cause.** `b_scrub` is the moor mosaic divided by its own mean per channel and multiplied by `colour`
+(`textures.py`: `macro / mean * target`). The mosaic's own mean is already olive (G/R 1.03, B/G 0.73). `moor_olive`'s
+`[112, 104, 101]` (G/R 0.93, B/G 0.97, hue 13) raised every layer's blue by 1.33 against green, so **67 % of the texels
+came out red, pink or lilac** (hue under 35 or over 300): peat purple, heather lilac-grey, straw beige-pink. The game's
+warm light (offline grade: wb 1, 1, 0.8, saturation 1.5) then turned the mean tan. The earlier passes moved the colour
+toward blue to undo a tan they saw after the grade, which made the texels pinker. Not the cause: the grain (`d_moor`
+mean 127, 127, 127: brightness only), the spec (0.03), the far land (`b_far_land_5x` are green-grey, beyond 2 km), or
+the plant atlas (`veg_moor` mean 80, 82, 49).
+**Fix.** colour `[94, 91, 78]` (the mosaic's olive kept: 9 % of texels outside hue 35-90, was 67 %; about 15 % darker),
+bilberry share 0.05 -> 0.08, and the verge fringe a tenth darker and greener (`moorart` palette `film2`).
+
+**Measured** (sRGB means of vegetation pixels in boxes, 960 x 540; the rider, sky and grey road left out). The 2023
+film (sun; its road is neutral, 130-157 grey, so its white balance is close to neutral; the GoPro exposes for the sun
+in frame, so levels are ESTIMATED):
+
+| Place | 2023 film | 0.26.0 render | Render with `moor_film` |
+| --- | --- | --- | --- |
+| near verge | 118-136, 111-128, 76-100; hue 40-61, G/R 0.91-1.01 | 124-184, 132-181, 109-148; G/R 0.94-1.06; road-normalised hue 36-52 | 116-160, 127-157, 99-114; G/R 0.98-1.09, B/G 0.67-0.78; road-normalised hue 48-60 (still 15-25 % too bright in sun) |
+| mid moor | 114-151, 113-149, 87-122; hue 45-60, sat 0.20-0.36; G/R 0.93-1.00, B/G 0.69-0.82 | 110-190, 114-179, 100-136; sat 0.12-0.29, B/G 0.76-0.88; road-normalised hue 34-56 | 102-168, 109-167, 91-113; sat 0.16-0.33, G/R 0.99-1.10, B/G 0.68-0.84; road-normalised hue 46-63 |
+| shaded cut bank (53,000 L) | (the film has open grass here) | lilac-grey, sat 0.07, road-normalised B/G 0.98 | grey-olive, sat 0.13, B/G 0.87 |
+| bilberry bank (49,000 R) | 112, 111, 71; hue 58, sat 0.37 | no render match (bank at another angle) | |
+
+Read: the hue now sits inside the film's range on both readings (raw a little greener, road-normalised a little
+browner). The sunlit hillside is still a shade more saturated and yellow than the film's at 49,000 (sat 0.31-0.33
+against 0.20-0.25); part of that is the film's haze, which the offline render does not draw. Next, not done here: the
+verge strip's brightness is the sunlit flat ground (`moor_verge` vertex colour, a geometry rebuild, so not testable on
+texture overlays): `moor_verge.moor_patches.grass_rgb` about 0.88 of today would match the films' 128, 121, 87.
+Renders: `tools/render_offline.py out/backup/build_lap_v0.26.0 <station> --tex-overlay <textures with b_scrub and
+veg_moor>` at 44,000, 49,000, 53,000, 55,000.
+
+The 2025 Harrison film (Manx GP light, late summer; heavy saturation grade, through the screen) is browner: hill at
+49,000 R 109-114, 94-108, 68-75, G/R 0.86-0.95, with russet heather; it is not the target for the TT's June look.
+The render's road comes out G/R 1.05 (a slight green cast of the offline light on a slightly blue road map), so
+render-against-film is read both raw and road-normalised; the new colour sits between the two.
+
 ## Bumps, jumps and surfaces from the film commentary
 
 `data/road_events.csv` lists what the driver says about the road: bumps, crests, compressions, jumps,

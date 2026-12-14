@@ -277,6 +277,25 @@ texture_budget:
     # in-game capture at 47,750 / 49,490 agrees (moor brighter and redder than the film), try about [92, 89, 80] here.
     moor_olive:   {on: true, set: {materials.scrub.colour: [112, 104, 101], materials.moor_grass.colour: [112, 104, 101],
                                    materials.moor_bank.colour: [112, 104, 101], materials.moor_verge.colour: [112, 104, 101]}}
+    # moor_film (14 Dec, review-v0.26.0 finding 4 / review-v0.25.0 finding 6: "the moor is tan-pink; the films are olive").
+    # CAUSE: b_scrub is the moor mosaic (texgen.macro_moor_mosaic, mean G/R 1.03, B/G 0.73: already the films' olive)
+    # divided by its own mean PER CHANNEL and times `colour`. moor_olive's [112, 104, 101] (G/R 0.93, B/G 0.97, hue 13)
+    # lifted every layer's blue by 1.33 against green: 67 % of b_scrub's texels came out red, pink or lilac (hue < 35 or
+    # > 300; peat purple, heather lilac-grey, straw beige-pink), and the game's warm light turned the mean tan. Now the
+    # colour keeps the mosaic's own olive (92 % of texels hue 35-90) and comes down ~15 % in brightness.
+    # MEASURED (docs/scenery.md "Moor colour, 14 Dec"): the 2023 film (sun) at 44,000-55,000, verge, mid moor, far hill
+    # and the bilberry bank: sRGB about 130, 125, 91, hue 45-63, sat 0.20-0.37, G/R 0.93-1.04, B/G 0.63-0.82, road
+    # neutral (132, 131, 129). The 0.26.0 offline render at the same places: 163, 159, 127, B/G 0.76-0.85, value 25 %
+    # higher, road-normalised hue 33-44 against the film's 45-74. The render's light keeps G/R and takes B/G x ~0.9, so
+    # [94, 91, 78] (G/R 0.97, B/G 0.86) x the moor vertex colour (0.88, 0.89, 0.81) renders about G/R 0.97, B/G 0.75.
+    # bilberry 0.05 -> 0.08: more of the bright-green bilberry patches the films show in the heather and on the banks.
+    # cc0.moor_art.palette film -> film2 (pipeline/moorart.py): the verge fringe a tenth darker and greener (the render's
+    # verge strip was 25-40 % brighter than the films' 128, 121, 87).
+    # ESTIMATED: the level (the GoPro exposes for the sun in frame) and how the game's light differs from the offline
+    # render's. Costs nothing: the same maps at the same size. on: false = moor_olive's look (0.26.0-0.28.0).
+    moor_film:    {on: true, set: {materials.scrub.colour: [94, 91, 78], materials.moor_grass.colour: [94, 91, 78],
+                                   materials.moor_bank.colour: [94, 91, 78], materials.moor_verge.colour: [94, 91, 78],
+                                   materials.scrub.macro.bilberry: 0.08, cc0.moor_art.palette: film2}}
 
 pbr:
   enabled: true
