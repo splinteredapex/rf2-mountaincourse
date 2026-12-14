@@ -596,8 +596,31 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # verge's width (set-back 2: the bank's near face about 1.3 m off the road). enabled: false = as staging-0.28.
     - {from_m: 28595, to_m: 28662, side: L, value: hedge_bank, height: high, setback: "2", enabled: true,
        why: "28,600 L: SEEN 2023 onboard 587.0 s, a metre or more of shaded verge in front of the hedge bank, people seated there"}
-    - {from_m: 2780, to_m: 2850, side: L, value: stone_wall, height: low, setback: "1", enabled: true,
+    # to_m 2830 (15 Dec, review-v0.28.0 finding 7, the film check's only regression: 2,840 L "extra" wall): the wall ends
+    # where the hoarding does; from 2,837 the 2023 row has the block-paved forecourt of the cream house, no wall (83.7 s).
+    # Was to_m 2850 (as 0.28.0).
+    - {from_m: 2780, to_m: 2830, side: L, value: stone_wall, height: low, setback: "1", enabled: true,
        why: "Braddan past the church, left: SEEN 2023 onboard 82.9-83.5 s, low coped stone wall at the road edge, chairs behind"}
+    # Braddan Bridge, right (15 Dec, review-v0.28.0 finding 3, plan 6). 0.28.0 drew the parapet white with a white picket
+    # rail: the 2023 row's note ("rubble stone parapet ~0.8 m topped with white steel mesh railing") read as a white wall.
+    # SEEN 2023 onboard 79.2 s (2,671): a bare grey rubble parapet about 1 m, mortared, flat stone coping, to the green
+    # lamp post (the row 2,690 "grey lamp column at end of the parapet"); 79.95 s (2,700): over the stream a low plinth
+    # carrying a galvanised grey railing of three tubular rails with a mesh panel under them, about 1.1 m in all, on to
+    # the hedge at about 2,760. rail: galvanised rails and mesh on the plinth ("metal_grey+V|TOP": the mesh as close
+    # uprights, as 0.28.0 drew it, so the cost is the same). ESTIMATED: the plinth 0.45 m (the rail 0.6 m over it), the
+    # change at 2,690. enabled: false = as 0.28.0 (the row's white parapet and rail).
+    - {from_m: 2670, to_m: 2690, side: R, value: bridge_parapet, height: mid, setback: "1", enabled: true,
+       why: "Braddan Bridge right: SEEN 2023 onboard 79.2 s, bare grey rubble parapet with a flat coping, no rail (review-v0.28.0 finding 3)"}
+    - {from_m: 2690, to_m: 2762, side: R, value: bridge_parapet, height: low, setback: "1", top: "@0.45@", rail: "metal_grey+V|TOP", enabled: true,
+       why: "Braddan Bridge right: SEEN 2023 onboard 79.95 s, galvanised tubular rails and mesh on a low plinth over the stream (review-v0.28.0 finding 3)"}
+    # Bray Hill bottom, left (15 Dec, review-v0.28.0 finding 8, plan 7). 0.28.0 stood about 40 film-seen people on a
+    # raised lawn behind a white garden wall at 914-960 L (the 2025 row 865-933 "bungalow with low wall", med, drew the
+    # wall; the people behind it stood on a support to be seen). SEEN 2023 onboard 30.5-31.2 s: the crowd stands on the
+    # pavement behind the race boards and yellow barriers, a grey hut and a chain-link fence behind them, no garden wall
+    # (the 2023 rows 914-955 "blue sponsor-hoarding barrier with dense crowd behind", 955-1005 yellow barriers).
+    # ESTIMATED: the ends. enabled: false = as 0.28.0.
+    - {from_m: 914, to_m: 960, side: L, value: pavement_only, enabled: true,
+       why: "Bray Hill bottom, left: SEEN 2023 onboard 30.5-31.2 s, the crowd on the pavement behind boards and yellow barriers, no garden wall (review-v0.28.0 finding 8)"}
     - {from_m: 59868, to_m: 59900, side: L, value: hedge, height: high, setback: "1", enabled: true,
        why: "Governor's Dip entry, left: SEEN 2023 onboard 1243.2-1244.8 s, Arai boards against dense foliage, no wall (landmark review 11)"}
     # 14 Dec (review-v0.25.0 plan 3, film-check regression 59,890 R): the wall on the bank's top was not "the map's"; one
@@ -672,6 +695,28 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
           - {from_m: 630, to_m: 654, look: render_white, height_m: 0.6, pier_rise_m: 0.2, planting_m: 0.7}
           - {from_m: 654, to_m: 672, look: concrete, height_m: 0.5, pier_rise_m: 0.15, planting_m: 1.2}
           - {from_m: 690, to_m: 726, look: concrete, height_m: 0.5, pier_rise_m: 0.15, planting_m: 1.0}
+      # Bray Hill, both sides (15 Dec, review-v0.28.0 finding 8, plan 7). The survey's rows (690-750 L "mortared stone
+      # wall ... gate piers", 726-803 R "low stone-faced wall", "low wall") were drawn as a set-back wall behind open
+      # lawn on the left and a pale cream wall on the right. SEEN 2023 onboard 26.77 s (700) and 28.11 s (780): left,
+      # a dark grey mortared rubble wall about 1 m at the back of the pavement with stone piers, gates and planting
+      # behind; right, low dark grey roughcast walls with square piers, clipped hedges and lawns behind, people standing
+      # in the gardens. ESTIMATED: piece ends, gates (+-3 m), heights. enabled: false = as 0.28.0 (the survey's walls).
+      - side: L
+        from_m: 690
+        to_m: 737
+        back_m: 2.0
+        enabled: true
+        pieces:
+          - {from_m: 690, to_m: 737, look: stone_manx, height_m: 1.0, pier_rise_m: 0.2, gates: [[704.0, 705.4], [721.0, 722.4]],
+             planting_m: 0.8}
+      - side: R
+        from_m: 726
+        to_m: 803
+        back_m: 2.0
+        enabled: true
+        pieces:
+          - {from_m: 726, to_m: 773, look: render_dark_grey, height_m: 0.7, pier_rise_m: 0.2, gates: [[748.0, 751.0]], planting_m: 0.9}
+          - {from_m: 773, to_m: 803, look: render_dark_grey, height_m: 0.8, pier_rise_m: 0.2, gates: [[788.0, 791.0]]}
   # Open runs (capture review 0.19.2 WP2, 13 Dec): stretches the films show as open fields with low banks, where the
   # canopy-height raster plants woodland. No canopy tree within to_edge_m of the road edge over [from_m, to_m] on
   # `side`, except in the keep windows [from_m, to_m, side], where the films do show trees (the survey's trees rows still
@@ -1192,7 +1237,19 @@ sections:
     # Pit lane: on the left, in front of the Grandstand (map: Grandstand building and the fence between road
     # and pit lane are both on the left; film: stone wall in front of the grandstand, left). The strip is
     # sized to fit between the road and the mapped walls behind it.
-    pit: {side: left, start_m: -220, length_m: 310, width_m: 14.0, taper_m: 40}   # 14 (was 9; 11.5 in v16h but the mesh snapped it to 9): must be a corridor.offsets_m column; garage row inside it (review-v16h 4.1)
+    pit: {side: left, start_m: -220, length_m: 310, width_m: 14.0, taper_m: 40,   # 14 (was 9; 11.5 in v16h but the mesh snapped it to 9): must be a corridor.offsets_m column; garage row inside it (review-v16h 4.1)
+    # exit_lane (15 Dec, review-v0.28.0 finding 4, plan 4): past the pit wall's end the strip narrows to the one exit
+    # lane the film shows. SEEN 2023 onboard 11.3 s (the brown hut at the pit wall's end, the lane funnelling to the
+    # left beyond it), 12.5 s (about +10 m), 14.06 s (+40) and 15.1 s (+70): one grey lane about 3.5-4 m between the
+    # road's edge line and the rough stone wall, the crowd right behind the wall. 0.28.0 drew 14 m of pale concrete to
+    # +50 m, tapering to +90. ESTIMATED: where it narrows (from_m, to_m; the map's fence ends at -10), the width (the
+    # corridor has columns at 2, 5 and 9 m, so the drawn lane is 5 m with the wall's near face at about 4.75 m). With it:
+    # the pit wall, its refuelling stands and the exit hut end at from_m (track.yaml to_m 45 / 22 otherwise), the
+    # pit-lane waypoints follow the lane in (clear_m inside its edge), xpitout and the pit-out light move to from_m, and
+    # the boxes are team_spacing_m apart (track.yaml pits 17 otherwise) so the last garage and AUX spots stay on the
+    # wide strip. material: the lane's surface (road_asphalt: the grey road surface; road_pitlane = the pale pit
+    # concrete). enabled: false = as 0.28.0.
+    exit_lane: {enabled: true, from_m: 0, to_m: 15, width_m: 4.0, clear_m: 0.3, team_spacing_m: 15.0, material: road_asphalt}}
   pilot:                       # Union Mills to Crosby (starts just after Braddan Bridge)
     start_km: 2.80
     end_km: 7.80

@@ -123,6 +123,10 @@ FAMILY_ONLY = {
     # gable are clad dark navy over a white ground floor. SEEN 2023 onboard 1264.5 s (the gable in sun reads about
     # 40, 50, 80); one colour per house here, so the house takes the navy. ESTIMATED: the value.
     "render_navy": (0.20, 0.25, 0.38),
+    # Bray Hill, the right-hand garden walls 726-803 (0.29, review-v0.28.0 finding 8): low dark grey cement-rendered
+    # walls with square piers. SEEN 2023 onboard 28.11 s (the walls in sun read mid-dark grey, near neutral, darker
+    # than the pavement). ESTIMATED: the value, by eye.
+    "render_dark_grey": (0.47, 0.47, 0.46),
 }
 
 # Walls and roofs of buildings are drawn with real textured materials (config/materials.yaml), one per
@@ -132,7 +136,8 @@ FAMILY = {
     "bld_render": ["render_white", "render_cream", "render_magnolia", "pastel_blue", "pastel_pink",
                    "pastel_yellow", "pastel_green", "render_black_white", "chimney_render", "render_salmon", "render_lilac",
                    "render_blue_grey", "render_mauve", "render_teal", "render_buff", "render_blue",
-                   "render_pale_cream", "render_grey_white", "render_grey_beige", "render_sage", "render_navy"],
+                   "render_pale_cream", "render_grey_white", "render_grey_beige", "render_sage", "render_navy",
+                   "render_dark_grey"],
     "bld_render_bright": ["render_brilliant"],
     "bld_pebbledash": ["pebbledash_grey", "pebbledash_buff"],
     "bld_stone": ["stone_manx", "stone_warm", "sandstone_red", "chimney_stone", "bridge_stone", "memorial_granite"],

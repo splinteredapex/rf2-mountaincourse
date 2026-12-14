@@ -298,6 +298,19 @@ race_day:
       clear_reach_m: 1.5
     # stretches of one side where the film shows a run stopping short of what its 10 m cells cover. Survey stations.
     clip:
+      # Pit exit (0.29, review-v0.28.0 finding 3): with the pit strip narrowed to the one 4 m grey exit lane past the
+      # line (config/course.yaml pit.exit_lane), the race-day row "continuous advertising boards along pit wall"
+      # (-2 to 30 L, Harrison film) stood at the road edge across the lane's mouth, in the AI's exit line. The 2023 film
+      # (12.5 and 14.06 s) shows the lane bare to the stone wall, the crowd behind the wall, no boards. SEEN (2023).
+      # enabled: false = the boards on to 30 m.
+      - {from_m: 0, to_m: 30, side: L, kinds: [boards], enabled: true,
+         why: "Pit exit lane: no boards beside the exit lane, stone wall and crowd only (2023 film 12.5-14.06 s); review-v0.28.0 3. SEEN"}
+      # Braddan Bridge, right (0.29, review-v0.28.0 finding 6): the Harrison film's row "blue with white METZELER
+      # lettering, continuous along right kerb" (2,673-2,714 R) ran the boards on along the bridge past the Metzeler air
+      # fence's end. The 2023 film shows the air fence ending at 2,690 (79.7 s) and from there the bare grey parapet with
+      # its galvanised rails and mesh (79.95 s, true 2,700; 80.6 s, 2,725). SEEN (2023). enabled: false = boards to 2,714.
+      - {from_m: 2690, to_m: 2714, side: R, kinds: [boards], enabled: true,
+         why: "Braddan Bridge: no boards on the parapet past the air fence's end (2023 film 79.7-80.6 s); review-v0.28.0 6. SEEN"}
       # The Nook (0.29, review-v0.27.0 finding 8): the 2023 film (1228.6-1229.4 s, full frames) has the yellow crowd
       # barriers along the left edge only up to the near corner of the closed old road's mouth, where they turn back
       # into the mouth (marshals and the blue box behind them); across the mouth, at the line of the road edge, stand

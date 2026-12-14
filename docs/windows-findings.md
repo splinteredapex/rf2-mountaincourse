@@ -1359,6 +1359,40 @@ frames; frames in the scratchpad, not committed). Every change has a switch; "as
   mouth itself is not drawn as an opening (the hedge runs on behind the blocks), and the bales show white offline until
   `bale_wrap_gloss` gets its maps in the lap build.
 
+## 15 Dec: pit exit, timber staging, Braddan and Bray Hill (review-v0.28.0 findings 3, 4, 6, 7, 8; 0.29)
+
+Section build `pkstart` (0-2.95 km with the pit and grandstand), offline renders against the 2023 onboard. Every change
+has a switch (as 0.28.0 when off).
+- **Pit exit (finding 4)**: past the line the strip was drawn about 14 m wide in pale concrete; the 2023 film (11.3,
+  12.5, 14.06, 15.1 s) shows one grey lane of 3-4 m between the road and the stone wall. `sections.lap.pit.exit_lane`
+  (course.yaml): from 0 m past the line the strip narrows to 4.0 m in `road_asphalt` (object `PitLane_*_exit`), the pit
+  wall, fuel stands and hut end at the line, xpitout and PITLIGHTOUT move to the narrowing, and the garages close up
+  to 15 m spacing (boxes -160 to -10). AIW check on the 0.28.0 centreline: OK, lane waypoints 7.4 m out to +5 m, then
+  1.7 m to +45, rejoining at +85; lap 18:55.2. SEEN: the lane's width and colour; ESTIMATED: where it narrows.
+  The race boards on that stretch (Harrison film row -2-30 L) stood at the road edge across the lane's mouth;
+  `race_day.survey_barriers.clip` 0-30 L `[boards]` (2023 12.5-14.06 s: no boards, stone wall and crowd). SEEN.
+- **Start crowd (finding 3)**: `film.cap.heads_fixes` 30-70 L = 100 heads (2023 13.9-14.06 s; the note said 30). With the
+  wall now 4 m off, the step left heads 0.01-0.03 m under the wall (22 of 172 seen). `start_finish.step` raise_max_m
+  0.9 (was 0.5), `test_back: true`, `clear_m: 0.2` (new): 100 people at 30-69 L, all 100 seen, step up to 0.72 m.
+  ESTIMATED: the step.
+- **Timber staging (finding 7)**: `edges.support.staging.min_people: 3`: a staging run under 3 people becomes a bank
+  (9 runs here, 143 m); 0-2.95 km staging 19 runs (8 under 3 people) -> 12 (none). `cap.top_up.min_heads` 1.0 (was
+  3.0) tops up the one- and two-head stretches: stretches under 0.9 seen 11 (5 under 3 heads) -> 10 (2).
+- **Braddan (finding 6)**: right parapet 2,670-2,690 `bridge_parapet` mid; 2,690-2,762 low grey wall with galvanised
+  tubular rails and mesh uprights (`survey_edge_fixes` new `rail: "metal_grey+V|TOP"`). The Harrison boards 2,690-2,714 R
+  clipped (2023 79.7-80.6 s: air fence ends at 2,690, then the bare parapet). The low wall fix ends at 2,830 (was 2,850;
+  the 2,840 L regression). Seated rows use white plastic chairs (`film.busy.seated.white_chairs`, 2023 82.28 s SEEN):
+  **needs `textures.py` in the next lap build** (the crowd atlas; the offline render with 0.28.0's atlas shows the old
+  colours). The campsite field 2,650-2,780 L: `spot_vehicle_fixes` moves the vans 45 m in, 30 m deep (ESTIMATED).
+- **Bray Hill (finding 8)**: `front_garden_walls` 690-737 L Manx rubble 1.0 m with piers and two gates (2023 26.77 s);
+  726-803 R low dark grey rendered walls with square piers (new look `render_dark_grey`, 0.47; 2023 28.11 s). The cream
+  two-storey block at 918 L (map 3923520e) is a grey single-storey hipped hut 3 m back (`data/building_fronts.csv`; 2023
+  30.9-31.0 s), so the crowd on its lawn is gone; 914-960 L `pavement_only`; the film stretch 920-969 L draws 48 people
+  for its 30 heads, 25 seen. ESTIMATED: gate places, heights, the hut's size.
+- Budget: support triangles 5,034 -> 4,828; scenery objects 634, faces 531 k for the section (flat).
+  Renders (scratchpad, not committed): v2_40, v2_760, v2_900, v2_2700 against 0.28.0's r_40, r_740, r_900, r_2680.
+  Still open: the Braddan rails read pale at distance (check in the game); the hut keeps the map's 136 m2 footprint.
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.

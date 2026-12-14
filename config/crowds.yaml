@@ -64,7 +64,10 @@ edges:
     # junction, and by the spot's kind: pub, perch, pavement, e.g. Crosby's 56 m deck on a `group@verge` stretch); an
     # earth bank elsewhere. A staging run longer than max_run_m keeps timber along its busiest max_run_m, the rest is an
     # earth bank at the same top. ESTIMATED: a garden step, a trailer bed or a bench is plausible over a few metres.
-    staging: {enabled: true, places: [wall, garden, pavement, grandstand], max_run_m: 15.0}
+    # min_people (15 Dec, review-v0.28.0 finding 6): the sight fallback raised 62 staging runs for two people or fewer,
+    # plain brown blocks up to 2.2 m; timber only where three or more stand on it, an earth bank at the same top for
+    # fewer (the films show such people on banks, gardens and field edges). 0 = as 0.28.0.
+    staging: {enabled: true, places: [wall, garden, pavement, grandstand], max_run_m: 15.0, min_people: 3}
     # (d) Bank form: the ends ease to the ground over taper_m past the last person (smoothstep, taper_steps samples,
     # stopped short where a building or side road is in the way) instead of a vertical cut, and every face is grass
     # (`grass_verge`; was a bare `bank` back slope and ends), so a bank reads as a Manx earth bank, not a plinth
@@ -149,8 +152,16 @@ film:
   # than min_ratio times the film's heads gets more film-seen people tried along it (its own class, place, set-back)
   # until target_ratio times its heads are seen, `passes` rounds at most, within the stretch's budget. ESTIMATED: the
   # ratios. enabled: false (or CROWD_TOP_UP=0) = as staging-0.28.
+  # top_up.min_heads 1.0 (15 Dec, review-v0.28.0 finding 6: 118 of 397 film stretches under 0.9 x their heads, most of
+  # them one or two heads, which the top-up (3+ heads) never tried). Was 3.0 (as 0.28.0).
+  # heads_fixes (15 Dec, review-v0.28.0 finding 4, plan 4): a reviewer's recount of a frame replaces the survey note's
+  # count over [from_m, to_m] on a side (heads in all). The Grandstand wall 30-70 L: the 2023 row 36-66 says "about 30
+  # standing and seated"; the 2023 onboard at 14.06 s (40 m) shows them shoulder to shoulder along the wall, two and
+  # three deep, about three times the build's 41 seen (review: "about a third as dense by eye"). SEEN: the density.
+  # ESTIMATED: the count (100: 40 m at about 2.5 a metre). enabled: false = as 0.28.0.
   cap: {enabled: true, class_cap: {few: 1.5, group: 5.0, crowd: 12.0}, heads_from_notes: true, rate: 1.0, max_ratio: 1.5, count_visible: true,
-        skip_mountain: true, top_up: {enabled: true, min_heads: 3.0, min_ratio: 0.8, target_ratio: 1.0, passes: 4}}
+        skip_mountain: true, top_up: {enabled: true, min_heads: 1.0, min_ratio: 0.8, target_ratio: 1.0, passes: 4},
+        heads_fixes: [{from_m: 30, to_m: 70, side: L, film: video_2023, heads: 100, enabled: true}]}
   # Film-busy stretches the build left thin (review-v0.24.0 finding 2 and plan item 4, 14 Dec): Braddan churchyard tiers
   # (2,730-2,789 L, film 118 heads, built 20), Sulby Glen Hotel pavement (30,880-30,939 L, 45, 2), Parliament Square
   # (38,210-38,279 R, 39, 7), Glencrutchery Road (60,640-60,679 L, 36, 0), the Grandstand wall (30-69 L, 40, 0). Each part
@@ -181,7 +192,10 @@ film:
     # 2,787-2,845 L: SEEN 2023 onboard 82.2-83.5 s, about 40 on white plastic chairs in two rows behind the padded barrier
     # and the low wall (config/dressing.yaml extra, config/course.yaml survey_edge_fixes). enabled: false (or
     # CROWD_SEATED=0) = as staging-0.28 (standing, on supports behind the wall).
-    seated: {enabled: true, rows: [{from_m: 2787, to_m: 2845, side: L}]}
+    # white_chairs (15 Dec, review-v0.28.0 finding 7): the film's chairs are white plastic (SEEN 2023 82.28-83.21 s); four
+    # seated cells get a white chair in the atlas (crowds.WHITE_CHAIR_CELLS) and only they sit in these rows; every other
+    # seated person uses the other eight (camping chairs). false = as 0.28.0 (red and blue camping chairs).
+    seated: {enabled: true, white_chairs: true, rows: [{from_m: 2787, to_m: 2845, side: L}]}
     # The start/finish crowd follows the films (Chris, 14 Dec 2026). SEEN: Glencrutchery Road 60,640-60,679 L (film 2025
     # 1047.6-1048.0 s: a line of people behind the low white wall and grey railings across the pit lane from the road,
     # the pit wall in front; film 2023 1264.8 s: the same white wall and marquees behind the pit-lane entry) and the
@@ -205,8 +219,15 @@ film:
     #     (992ca70) 28 of the Grandstand wall's 47 (30-69 L) stood on the step raised its full 0.3 m with their heads
     #     0.00-0.03 m short of clearing it from the saddle (head_clear_m), where the film (2023 14.6 s) shows heads and
     #     shoulders over the wall. ESTIMATED.
+    #     raise_max_m 0.9 (was 0.5; 0.29, review-v0.28.0 3): with the pit strip narrowed to the 4 m exit lane past the
+    #     line, the wall stands about 4 m from the rider instead of 14 m, so the 0.5 m step left the 30-69 L crowd's
+    #     heads 0.01-0.03 m short of clearing it (only 18 of 100+ seen); the 2023 film (13.9-14.06 s) shows heads and
+    #     shoulders over the wall. ESTIMATED (the step height; the heads over the wall are SEEN).
+    #     test_back true, clear_m 0.2 (0.29): the raise stopped once the first person asked for cleared by 0.00 m, so the
+    #     rest, deeper on the step, stayed 0.01-0.03 m hidden (section build: 22 of 172 seen at 30-69 L, step raised to
+    #     0.43 m only). Now raised until someone at the step's back clears by 0.2 m. false / 0.0 = as 0.28.
     start_finish: {enabled: true,
-                   step: {enabled: true, top_m: 0.0, raise_max_m: 0.5, front_beyond_strip_m: 0.6, depth_m: 4.0, look: bld_concrete}}
+                   step: {enabled: true, top_m: 0.0, raise_max_m: 0.9, test_back: true, clear_m: 0.2, front_beyond_strip_m: 0.6, depth_m: 4.0, look: bld_concrete}}
 
 # Closed to spectators (Chris, 12 Dec, after the Mountain renders: "There's no crowd on the mountain, maybe only on the
 # outside of Windy Corner. The only other people would be marshals at the marshal's posts"). Inside a zone: no
@@ -312,6 +333,14 @@ kinds:
   seats:     {setback_m: 2.0, tier_depth_m: 0.85, tier_rise_m: 0.42, segment_m: 5.0}   # scaffold grandstand, timber tiers
   car_park:  {start_m: 7.0, depth_m: 35.0, row_gap_m: 6.5, spacing_m: 3.0, fill: 0.55, bike_share: 0.45}
   campsite:  {start_m: 8.0, depth_m: 50.0, row_gap_m: 7.0, spacing_m: 5.0, fill: 0.55, tent_share: 0.55, camper_share: 0.25}
+# A published spot's field (car park or campsite) set back by name, where the films show something else between it and
+# the road. Braddan Bridge TT campsite (data/viewing_spots.csv 2,750 L, side and position estimated; review-v0.28.0
+# finding 7): 0.28.0 pitched its motorhomes and tents 8 m behind the boards at 2,650-2,780 L, in plain view; the 2023
+# onboard (79.2, 79.95, 82.28 s) shows the churchyard with its gravestones and trees, the old church, the tiered seats
+# and a few white marquees there, no camp. SEEN: no camp in view. ESTIMATED: the camp kept in the field beyond the
+# churchyard, 45 m back. enabled: false = as 0.28.0.
+spot_vehicle_fixes:
+  - {name: "Braddan Bridge TT campsite", start_m: 45.0, depth_m: 30.0, enabled: true}
 
 # Camp kit (Chris, 13 Dec, 0.19.2 lap: "Camper vans, tents, motorbikes, portaloos need improved modelling and textures";
 # pipeline/camp_kit.py): campers and motorhomes with rounded bodies, windows, wheels, roof line and four plain liveries

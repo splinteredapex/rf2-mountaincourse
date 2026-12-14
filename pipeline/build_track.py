@@ -1282,7 +1282,8 @@ def build(section_name: str, config=None, profile_only=False):
     if pit:
         ps, pl, tp = s0 + pit["start_m"], pit["length_m"], pit["taper_m"]
         rel = (st - ps) % lap if closed else st - ps     # on a lap the pit may straddle the start line
-        pit_shift = pit["width_m"] * np.clip(np.minimum(rel / tp, (pl - rel) / tp), 0.0, 1.0)
+        import aiw
+        pit_shift = aiw.pit_strip_width(pit, rel)        # pit.exit_lane: one narrow lane past the pit wall's end
 
     # ---- heights
     # Inside a bend tighter than the corridor, the ground strip would fold over itself. Squeeze the
@@ -1418,7 +1419,9 @@ def build(section_name: str, config=None, profile_only=False):
         scn.road_age_cfg = track.get("road_age")
         scn.v_road = v_road[core] if closed else v_road
         if pit and sec.get("grandstand") and not closed:
-            scn.lap_m = float(s_all[-1])                # lap stations (the pit wall's -175 m) wrap onto the section
+            # lap stations (the pit wall's -175 m) wrap onto the section; lap_m on a test section that starts at the line
+            scn.lap_m = float(sec.get("lap_m", s_all[-1]))
+        scn.exit_lane = (pit or {}).get("exit_lane") or {}      # pit.exit_lane: the pit wall, stands and hut end there
         if pit and (closed or sec.get("grandstand")):   # grandstand: true on a test section that ends at the lap end
             scn.add_grandstand(track.get("grandstand"), pit["width_m"])
         scn.pavements()
@@ -1605,8 +1608,23 @@ def build(section_name: str, config=None, profile_only=False):
             col = (ps_[:, 0] % ncols) - c_road1 if pit_left else (c_road0 - 1) - (ps_[:, 0] % ncols)
             row = ps_[:, 0] // ncols
             in_pit = (col < pit_cols) & (pit_shift[row] > 0) & (pit_shift[np.minimum(row + 1, nst - 1)] > 0)
-            if in_pit.any():
-                obj.add(f"PitLane_{k + 1:03d}", "road_pitlane", V, UV, ps_[in_pit])
+            xl_ = pit.get("exit_lane") or {}
+            narrow = np.zeros(len(in_pit), bool)
+            if xl_.get("enabled", False):
+                # pit.exit_lane: where the strip has narrowed, only the columns out to the first one past its width are
+                # pit surface (the corridor has columns at 2, 5 and 9 m: a 4 m lane draws 5 m, the wall stands on the
+                # last metre); beyond, verge as anywhere. In the exit lane's own material (the film's grey lane)
+                wr = np.maximum(pit_shift[row], pit_shift[np.minimum(row + 1, nst - 1)])
+                kc = np.minimum(np.searchsorted(side, wr - 1e-6) + 1, pit_cols)
+                rel_ = (st[row] - (s0 + pit["start_m"])) % lap if closed else st[row] - (s0 + pit["start_m"])
+                past = rel_ >= float(xl_["from_m"]) - float(pit["start_m"])        # the exit only; the entry taper as before
+                narrow = in_pit & past & (wr < pit["width_m"] - 1e-6)
+                in_pit &= (col < kc) | ~past
+                narrow &= in_pit
+            if (in_pit & ~narrow).any():
+                obj.add(f"PitLane_{k + 1:03d}", "road_pitlane", V, UV, ps_[in_pit & ~narrow])
+            if narrow.any():
+                obj.add(f"PitLane_{k + 1:03d}_exit", str(xl_.get("material", "road_pitlane")), V, UV, ps_[narrow])
             if pit_left:
                 left = ps_[~in_pit]
             else:
@@ -1850,7 +1868,11 @@ def build(section_name: str, config=None, profile_only=False):
         away = "b" if pit_left else "a"      # the pit columns sit beyond c_road1 when the lane is left, below c_road0 when right
         into = float(_g.get("pit_into_lane_m", 0.0))   # into the parallel lane, where the pit wall closes the gap (review-v16e 2-3)
         gate("xpitin", wrap(s0 + pit["start_m"] + pit["taper_m"] + into), pc0, pc1, out_side=away)
-        gate("xpitout", wrap(s0 + pit["start_m"] + pit["length_m"] - pit["taper_m"] - into), pc0, pc1, out_side=away)
+        x_out = s0 + pit["start_m"] + pit["length_m"] - pit["taper_m"] - into
+        xl_ = pit.get("exit_lane") or {}
+        if xl_.get("enabled", False):              # pit.exit_lane: out of the pit while the strip is still full width
+            x_out = min(x_out, s0 + float(xl_["from_m"]))
+        gate("xpitout", wrap(x_out), pc0, pc1, out_side=away)
 
     # ---- start lights and pit lights (their own file: track_lights.obj)
     lights = []
@@ -1879,7 +1901,9 @@ def build(section_name: str, config=None, profile_only=False):
         if pit and lcfg.get("pit_lights", True):         # a post with one lamp at each end of the pit lane
             side_ = 1.0 if pit_left else -1.0
             for name, station_m, face_fwd in (("PITLIGHTIN", s0 + pit["start_m"] + pit["taper_m"], -1.0),
-                                              ("PITLIGHTOUT", s0 + pit["start_m"] + pit["length_m"] - pit["taper_m"], -1.0)):
+                                              ("PITLIGHTOUT", min(s0 + pit["start_m"] + pit["length_m"] - pit["taper_m"],
+                                                                  s0 + float((pit.get("exit_lane") or {}).get("from_m", 1e9))
+                                                                  if (pit.get("exit_lane") or {}).get("enabled") else 1e9), -1.0)):
                 c, fwd, lft, hw = frame(station_m)
                 pc = c + lft * side_ * (hw + pit["width_m"] + 0.6)
                 lamp_c = pc + up * 2.6 + fwd * face_fwd * 0.12
