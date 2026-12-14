@@ -728,10 +728,15 @@ def _atlas(seed=7, k=1) -> np.ndarray:
         # the course marshals (tools/render_marshals.py): orange overalls or jackets, caps, radios; standing, arms
         # folded, leaning on a wall, a furled yellow flag, a radio to the ear. look.enabled: false = the 0.20.0 renders
         ms = np.asarray(Image.open(mpath).convert("RGBA"), float) / 255
-        for k, i in enumerate(MARSHALS):
-            img = ms[:, k * 256:(k + 1) * 256]
+        # the sheet is drawn at 256 x 512 a figure: scaled to the atlas's scale k (texture budget crowd_atlas_scale; the
+        # loop used `k` for the figure and put scale-1 cells into a scale-2 atlas)
+        for m_, i in enumerate(MARSHALS):
+            img = ms[:, m_ * 256:(m_ + 1) * 256]
+            im8 = Image.fromarray((img * 255).astype(np.uint8), "RGBA")
+            if k != 1:
+                img = np.asarray(im8.resize((256 * k, 512 * k), Image.LANCZOS), float) / 255
             put(f"p{i}", img)
-            put(f"s{i}", np.asarray(Image.fromarray((img * 255).astype(np.uint8), "RGBA").resize((128, 256), Image.LANCZOS), float) / 255)
+            put(f"s{i}", np.asarray(im8.resize((128 * k, 256 * k), Image.LANCZOS), float) / 255)
     for n in VEHICLES:
         put(n, draw_vehicle(n, rng))
     for n in ("car_end", "van_end", "camper_end"):
@@ -954,6 +959,29 @@ class Life:
                     for col in ((0, 1) if k_.get("side", "B") == "B" else (0,) if k_["side"] == "L" else (1,)):
                         self.closed[ink, col] = False
         self.shut_n = {}
+        # closed side-road mouths where the films show a crowd behind barriers across the mouth (config
+        # `side_road_crowds`, 0.21.0): people may stand on the side road there, inside the strip from the course edge
+        # out to depth_m. Everywhere else free() keeps them off side roads, as before.
+        self.mouth_ok = None
+        polys = []
+        ds = dr.data_station()
+        for z_ in self.c.get("side_road_crowds") or []:
+            if not z_.get("enabled", True):
+                continue
+            k_ = np.flatnonzero((ds >= float(z_["from"])) & (ds <= float(z_["to"])))
+            if len(k_) < 2:
+                continue
+            sd_ = 1.0 if z_.get("side", "L") == "L" else -1.0
+            sc_ = self.sc
+            near = [(sc_.pe[j] + sd_ * sc_.le[j] * sc_.half[j], sc_.pn[j] + sd_ * sc_.ln[j] * sc_.half[j]) for j in k_]
+            o_ = [sc_.half[j] + float(z_.get("depth_m", 12.0)) for j in k_[::-1]]
+            far = [(sc_.pe[j] + sd_ * sc_.le[j] * o, sc_.pn[j] + sd_ * sc_.ln[j] * o) for j, o in zip(k_[::-1], o_)]
+            from shapely.geometry import Polygon
+            pg = Polygon(near + far)
+            polys.append(pg if pg.is_valid else pg.buffer(0))
+        if polys:
+            from shapely.ops import unary_union
+            self.mouth_ok = unary_union(polys)
 
     def shut(self, x, y, what):
         """True where the road is closed to spectators (config `closed`): the caller places nothing. Marshals pass."""
@@ -980,7 +1008,8 @@ class Life:
         return x, y, float(self.d.surface(np.array([x]), np.array([y]))[0]), t, f
 
     def free(self, x, y, r):
-        return self.d.clear_of_buildings(x, y, r)
+        ok_road = self.mouth_ok is not None and bool(shapely.contains_xy(self.mouth_ok, x, y))
+        return self.d.clear_of_buildings(x, y, r, side_road_ok=ok_road)
 
     def lift_support(self, lift):
         """What holds up someone lifted by `lift` (Crowd.where): nothing ('ground') when not lifted; a drawn spectator
@@ -1123,6 +1152,14 @@ class Life:
             return
         run = np.asarray(run)
         run = run[~self.closed[run, col]]                      # no tape where the road is closed to spectators
+        if e.get("spot_fence_film", True) and getattr(d, "film_on", False):
+            # The films first (0.21.0, docs/crowds.md "Race-day dressing at the spots"): where a race-day film covers
+            # the barrier cell, the typed rows of data/raceday_survey.csv (pipeline/dressing.py) draw what stands there
+            # (yellow or grey crowd barriers, tape, bales, air fence) or nothing; the rule's line only where no film
+            # covers. 23 of the 30 rule panels of 0.20.0 stood where both films show no barrier.
+            unseen = np.array([d.film_barrier(int(j), col) is None for j in run], bool)
+            self.dbg["spot_fence_film_m"] = self.dbg.get("spot_fence_film_m", 0) + int((~unseen).sum() * d.step)
+            run = run[unseen]
         if not len(run):
             return
         bare = np.array([d.behind_edge(int(j), col, 0.0) is None for j in run]) & ~d.block[run, col] & ~sc.pit_rows[run]
