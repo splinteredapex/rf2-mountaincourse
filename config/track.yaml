@@ -537,7 +537,16 @@ grandstand:
   # 0.6 m over it; data/raceday_survey.csv 0-69 L). 0.26.0 drew no wall there: the crowd stood on open lawn. ESTIMATED:
   # its ends, height 1.1 m, width, and its line (the film shows a narrower exit lane than the 14 m strip the build draws).
   # enabled: false = as 0.26.0.
-  exit_wall:   {enabled: true, from_m: 0, to_m: 66, beyond_strip_m: 0.4, height_m: 1.1, width_m: 0.5}
+  # 14 Dec (review-v0.26.0 finding 5, plan 6a: the film check has had 50-80 L `missing` since 0.23.0): one wall from 0 to
+  # +90 m, where the survey's wall (row 36-116 L, drawn from +90 at 1 m) takes over; min_strip_m -1 keeps it running
+  # where the lane has merged, beyond_strip_m 1.0 meets the survey wall's line (0.25 m jog at +90). SEEN 2023 onboard
+  # 14.1 s (40 m) and 15.1 s (70 m): a mortared stone wall with a mortar coping, the scaffold stand and people right
+  # behind. ESTIMATED: height 1.4 m (the review reads about 1.5, the crowd pass's heads 0.6 m over it about 1.1; the
+  # people's ground may be lower than the road); the line (the drawn strip is wider than the film's lane). People stand
+  # at the strip plus 1.5 m (crowds.yaml pit_rows.apron_m), just behind its back face at 1.25.
+  # Was (staging-0.28): to_m 66, beyond_strip_m 0.4, height_m 1.1, no min_strip_m or note.
+  exit_wall:   {enabled: true, from_m: 0, to_m: 90, beyond_strip_m: 1.0, min_strip_m: -1, height_m: 1.4, width_m: 0.5,
+                note: "mortared stone wall with a mortar coping"}
   # 2025: the scoreboard was dismantled in 2020 and not replaced (seen: review-v15 4.1 item 1, sources there)
   scoreboard:  {enabled: false, from_m: -140, to_m: -60, beyond_edge_m: 5.0, height_m: 7.0}   # estimated: opposite the Grandstand; not on the map
   # Race-week LED screen opposite the Grandstand, about 8 x 5 m, top about 9 m, facing the stands and up the road

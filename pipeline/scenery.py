@@ -823,11 +823,16 @@ class Scenery:
                     continue
                 _, i = self._at(s_, 0.0)
                 w_ = float(ps_[i]) if ps_ is not None and len(ps_) == len(self.st) else float(self.pit_width)
-                if w_ > 0.5:
+                # min_strip_m (review-v0.26.0 plan 6a): -1 runs the wall on to to_m where the exit lane has merged, to
+                # meet the film row's wall (36-116 L) the survey draws from +90 m; 0.5 = as staging-0.28 (stops at the taper)
+                if w_ > float(xw.get("min_strip_m", 0.5)):
                     pts.append(self._at(s_, side * (self.half[i] + w_ + float(xw.get("beyond_strip_m", 0.4))))[0])
             if len(pts) > 1:
+                note0_ = getattr(self, "_edge_note", None)
+                self._edge_note = xw.get("note") or note0_      # its coping (_coping), as the film shows it
                 self._wall(lay, np.array(pts), float(xw.get("height_m", 1.1)), float(xw.get("width_m", 0.5)),
                            xw.get("material", "stone_wall"), surface, P, kind="Walls")
+                self._edge_note = note0_
                 self.stats["exit_wall_m"] = int(round(float(np.sum(np.linalg.norm(np.diff(np.array(pts), axis=0), axis=1)))))
         sb = gs.get("scoreboard")
         if sb and sb.get("enabled", True):              # opposite the Grandstand
@@ -5630,19 +5635,6 @@ class Scenery:
             # the pit strip keeps its own side clear; the far side of the road there is ordinary roadside (accuracy
             # pass, 12 Dec: the cemetery wall and boards on the right of the start straight were never drawn)
             pit_ = self.pit_rows if col == getattr(self, "pit_side", 0) else np.zeros(len(st0), bool)
-            # scenery.pit_side_edges (review-v0.26.0 finding 5, plan 6a): the film's wall on the pit side past the end of
-            # the pit wall is drawn beyond the pit strip as it stands at each station (the exit lane tapers into the
-            # road from +50 m), not skipped with the rest of the pit rows. SEEN 2023 onboard 13.9-16.2 s: a coped stone
-            # wall with the stands behind at 36-116 m L; the film check has had it `missing` at 50-80 L since 0.23.0.
-            # enabled: false = 0.26.0 (no edge in the pit rows on the pit side).
-            pse_ = self.c.get("pit_side_edges") or {}
-            pit_out = np.zeros(len(st0), bool)
-            ps_ = getattr(self, "pit_shift", None)
-            if pse_.get("enabled", False) and col == getattr(self, "pit_side", 0) and ps_ is not None and len(ps_) == len(st0):
-                pit_out = pit_ & (st0 >= float(pse_["from_m"])) & (st0 <= float(pse_["to_m"])) & \
-                    np.isin(val.astype(str), list(pse_.get("values", ["stone_wall"])))
-                pit_ = pit_ & ~pit_out
-                self.stats["survey_pit_side_edge_m"] = int(pit_out.sum() * step)
             ok = known & ~pit_ & ~jm[:, col] & ~(self.lined[:, col] & ~through) & ~self.surveyed[:, col] & ~gap
             if not hasattr(self, "survey_solid"):
                 self.survey_solid = np.zeros((len(st0), 2), bool)
@@ -5697,12 +5689,6 @@ class Scenery:
                     if mh_:
                         h = float(mh_.group(1))
                         self.stats["survey_height_from_note_m"] = self.stats.get("survey_height_from_note_m", 0) + int(len(sub) * step)
-                    out_ = pit_out[sub].any()
-                    if out_:                                     # scenery.pit_side_edges: the start-line wall as the film shows it
-                        if pse_.get("height_m"):
-                            h = float(pse_["height_m"])
-                        if pse_.get("note"):
-                            self._edge_note = str(pse_["note"])  # its coping (_coping)
                     # a retaining wall (scenery.retaining_walls, 14 Dec; review-v0.20.0 6.3): a low wall holding up the
                     # bank behind it, the grass rising straight off its top, not a free-standing wall with level ground
                     # behind. Where the film note says so (and is not a gabion), or a reviewer's cell list; drawn as the
@@ -5764,8 +5750,6 @@ class Scenery:
                     foot = (max(w + 0.6, 1.4) if film_bank is not False else w) if mat == "hedge" else w
                     back = np.maximum(max(back, 0.15), np.where(self.pav[k, col], self.c["pavement_width_m"] + 0.15, 0.0))
                     o = self.half[k] + back + foot / 2
-                    if out_:                        # beyond the pit strip as drawn here (0 where the exit lane has merged)
-                        o = o + np.where(pit_out[k], ps_[k], 0.0)
                     d = np.c_[self.pe[k] + sg * self.le[k] * o, self.pn[k] + sg * self.ln[k] * o]
                     if btree is not None:           # not through or behind a building nearer the road
                         e0 = np.c_[self.pe[k] + sg * self.le[k] * self.half[k], self.pn[k] + sg * self.ln[k] * self.half[k]]
@@ -6092,10 +6076,12 @@ class Scenery:
                         n_p += 1
                 if pc.get("gate_look"):                     # a gate panel shut across each gap
                     for g0, g1 in gates:
-                        p0_, _ = at(g0 + 0.2, off_at(g0)[0])
-                        p1_, _ = at(g1 - 0.2, off_at(g1)[0])
-                        zg = surface(np.array([p0_[0], p1_[0]]), np.array([p0_[1], p1_[1]]))
-                        lm_.low_wall(lay, p0_, p1_, float(zg[0]) + 0.25, float(zg[1]) + 0.25, P, h + 0.05, 0.04, pc["gate_look"])
+                        p0_, _ = at(g0, off_at(g0)[0])
+                        p1_, _ = at(g1, off_at(g1)[0])
+                        q_ = (p0_ + p1_) / 2
+                        dv = p1_ - p0_
+                        lm_._abox(lay, "Walls", pc["gate_look"], q_[0], q_[1], float(surface(*q_)[0]) + 0.05, P,
+                                  max(float(np.linalg.norm(dv)) - 0.4, 0.3), 0.05, h + 0.05, math.atan2(dv[1], dv[0]))
                         n_g += 1
             m_ = (st0 >= float(r_["from_m"])) & (st0 < float(r_["to_m"]))
             self.lined[m_, col] = True                     # the edge is drawn: no rule fills here

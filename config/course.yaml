@@ -569,15 +569,6 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # ends (+-10 m). enabled: false = 0.26.0.
     - {from_m: 52120, to_m: 52214, side: L, value: open_moor, enabled: true,
        why: "Windy Corner approach, left: SEEN 2023 onboard 1076.7-1078.2 s, open grass and gorse to the marker posts, the wire fence far up the slope, not near the road (review-v0.26.0 plan 8)"}
-  # Start-line wall (review-v0.26.0 finding 5, plan 6a): survey edges of these values on the pit side between from_m and
-  # to_m (lap stations) are drawn beyond the pit strip as it stands at each station, not skipped with the pit rows. SEEN
-  # 2023 onboard 13.9-16.2 s (frames at 40 m, 14.1 s, and 70 m, 15.1 s): a mortared stone wall with a coping, people
-  # and the scaffold stands right behind it, beyond the pale exit-lane strip; the row 36-116 L (high). ESTIMATED: the
-  # height (the review reads about 1.5 m, the row's note about 1 m: 1.4), and the wall standing on the strip's outer edge
-  # where the drawn strip (14 m to +50 m, then tapering to +90 m) is wider than the real lane. Crowds stand at the strip
-  # plus 1.5 m (crowds.yaml film.busy.pit_rows.apron_m), just behind it. enabled: false = 0.26.0 (no wall in the pit rows).
-  pit_side_edges: {enabled: true, from_m: 30, to_m: 90, values: [stone_wall], height_m: 1.4,
-                   note: "mortared stone wall with a mortar coping"}
   # Kirk Michael front gardens, right (review-v0.26.0 finding 6, plan 9): the 2023 row 23,901-23,966 R (garden_wall_low)
   # drew one smooth grey-blue slab in front of the terrace. SEEN 2023 onboard 497.6 s (23,900): the stone house behind
   # a low grey stone wall with square piers, a red gate and clipped shrubs; 497.9 s (23,920): the white house behind short
