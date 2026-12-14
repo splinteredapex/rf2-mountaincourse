@@ -142,7 +142,7 @@ def game_choice(build, centre, detail="full", shadows="medium", mist=False):
     return draw, cast, shadow_only, sorted(build / f for f in files), stats
 
 
-def cut(build, centre, reach, out_obj, parts=None, no_normals=False, lod=None, game=None, sea_bias=1.02, cam_h=1.15):
+def cut(build, centre, reach, out_obj, parts=None, no_normals=False, lod=None, game=None, sea_bias=1.02, cam_h=1.15, hide=()):
     """Objects with a vertex within reach of centre (east, north) -> one OBJ, re-centred, Z up.
     lod "far": two-level instances drawn as the game would from here (LOD1 beyond the switch); default LOD0 only.
     game: game_choice()'s result: exactly those objects (and the shadow-only hulls), from whichever files hold them,
@@ -197,7 +197,8 @@ def cut(build, centre, reach, out_obj, parts=None, no_normals=False, lod=None, g
                     # 12 Dec the cut dropped it, so every offline render drew the ground faceted as well.
                     cur[2][len(cur[1]) - 1] = line.split()[1] not in ("off", "0")
         for name, parts, smooth in objs:
-            if want is None and (name.startswith(("Coll", "TreeShadow", "TreeDapple", "Mist", "x", "PITLIGHT", "StartLight")) or name in skip):
+            if want is None and (name.startswith(("Coll", "TreeShadow", "TreeDapple", "Mist", "x", "PITLIGHT", "StartLight")) or name in skip
+                                 or (hide and name.startswith(hide))):
                 continue
             idx = {c_[0] for _, fs in parts for face in fs for c_ in face}
             if not idx:
@@ -391,7 +392,7 @@ def main():
     ap.add_argument("--view-params", default="0.597,0.341,0.690,48,0.007",
                     help="--triple: rF2 ViewParams: screen width, height (m), eye to screen (m), side angle (degrees), bezel (m); "
                          "default the test PC's (windows-findings run 11: 27.6 x 46.8 degrees a screen, sides turned 48)")
-    ap.add_argument("--hide", default="", help="--draw game: leave out objects whose name starts with any of these "
+    ap.add_argument("--hide", default="", help="leave out objects whose name starts with any of these "
                     "comma-separated prefixes (e.g. FarHedges,TreesNear): to find which kind draws something")
     ap.add_argument("--horizon", default=None, help="--draw game: read the far objects from this scenery_horizon.obj "
                     "instead of the build's (a horizon.py change tried without copying the build)")
@@ -418,7 +419,7 @@ def main():
         print(f"--draw game: {len(game[0])} objects drawn, {len(game[1])} cast, {len(game[2])} shadow hulls; furthest by kind: "
               + ", ".join(f"{k} {n} to {f:.0f} m" for k, (n, f) in sorted(game[4].items())), flush=True)
     mats = cut(build, p, a.reach, tmp / "cut.obj", [x for x in a.parts.split(",") if x], a.faceted, a.lod, game=game,
-               cam_h=a.height)
+               cam_h=a.height, hide=tuple(x for x in a.hide.split(",") if x) if not game else ())
     man = json.load(open(build / "textures/materials.json", encoding="utf-8"))["materials"]
     mats_spec = {m: pbr_scenery(build, m, pbr_road(build, m, man.get(m))) for m in mats}
     june = a.sky == "june"
