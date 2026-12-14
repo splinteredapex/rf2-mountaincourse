@@ -584,7 +584,7 @@ def house(h, typ, x0, x1, D, zf, zb, S, sh, looks, rng, opts):
                 dormer(h, x0 + c, eave, rise / (D / 2), wall, looks["roof"], looks["win"], tint)
     for i in bay_cols:
         bay(h, x0 + cols[i], zf, nb, sh, wall, looks["win"], looks["roof"] if opts.get("bay_roof") else "lead_grey", tint,
-            w=min(2.5, w * 0.42), apron=opts.get("apron"), tudor=bool(opts.get("tudor")))
+            w=min(2.5, w * 0.42), apron=opts.get("apron"), tudor=bool(opts.get("tudor")), depth=float(opts.get("bay_depth", 0.75)))
     if opts.get("tudor") and full >= 2:
         # the upper floor white with dark studs between the windows (film row notes: "mock-Tudor", "half-timbered")
         bw = min(2.5, w * 0.42) / 2
@@ -670,6 +670,82 @@ def pick_type(st_, row, fl, depth):
     return typ, src
 
 
+# ------------------------------------------------------------------------------------------ Bray Hill, 1930s
+TILE_NAMED = ((r"slate", None), (r"red[- ]til|terracotta|orange til", "tile_red"), (r"brown[- ]til|brown roof", "tile_brown"),
+              (r"gr[ea]y til|concrete til|grey roof|gray roof", "tile_grey"))
+WALL_WORDS_1930 = re.compile(r"white|cream|pebble|brick|render|stone|gr[ea]y|roughcast|pink|blue|yellow|green|magnolia|"
+                             r"beige|buff|brown", re.I)
+
+
+def zone_1930s(c, where):
+    """The semi_1930s settings (config scenery.house_types.semi_1930s) if this house's station lies in one of its
+    ranges, else None."""
+    z = c.get("semi_1930s")
+    if not z or not z.get("enabled", True) or not where or where[0] is None:
+        return None
+    s = float(where[0])
+    return z if any(float(a) <= s <= float(b) for a, b in z.get("ranges") or []) else None
+
+
+def _pick(rng, weights):
+    keys = [k for k in weights if k in CELLS]
+    p = np.array([float(weights[k]) for k in keys])
+    return keys[int(rng.choice(len(keys), p=p / p.sum()))]
+
+
+def apply_1930s(z, st_, row, typ, where, poly, stats, edge_m=0.0):
+    """Bray Hill's inter-war houses (see config/course.yaml scenery.house_types.semi_1930s). Changes st_ (wall, roof,
+    storeys, chimney, roof_shape) and returns (type, extras): extras carries tudor, bay depth, the apron look and
+    whether detached houses and bungalows get bays. Draws from its own random stream (the house's place), so the
+    house's own stream, and every house outside the ranges, are as before."""
+    notes = (row or {}).get("notes", "").lower()
+    rng = np.random.default_rng(int(abs(float(poly.centroid.x) * 7.31 + float(poly.centroid.y) * 13.17) * 10) % 2 ** 32)
+    ex = dict(tudor=False, bay_depth=float(z.get("bay_depth_m", 0.75)), bays_all=True,
+              apron=(str(z.get("apron_look", "tile_brown")) if rng.random() < float(z.get("apron_share", 0.4)) else None))
+    if typ == "villa" and not re.search(r"villa|victorian|large|\bbig\b", notes):
+        typ = "detached"                            # the rule's "hipped and wide" villa: a 1930s detached house
+    for o in z.get("types") or []:
+        if o.get("side") == where[1] and abs(float(o["station_m"]) - float(where[0])) <= float(o.get("tol_m", 6.0)) and \
+                float(edge_m) <= float(o.get("max_edge_m", 1e9)):
+            typ = o.get("type", typ)
+            for k in ("wall", "roof"):
+                if o.get(k):
+                    st_[k] = o[k]
+            if o.get("storeys"):
+                st_["storeys"] = float(o["storeys"])
+            ex["tudor"] = bool(o.get("tudor"))
+            ex["fixed"] = True
+            stats["semi_1930s_typed"] = stats.get("semi_1930s_typed", 0) + 1
+            break
+    if typ not in ("semi", "semi_half", "bungalow", "detached"):
+        return typ, None
+    src = st_.get("source", "")
+    film_wall = "film" in src.split(";type")[0] and bool(WALL_WORDS_1930.search(notes))
+    if not ex.get("fixed"):
+        if not film_wall:
+            # no film colour reached this house (the rule's pastels and stone, or a row that names no wall): the street's
+            st_["wall"] = "pebbledash_buff" if re.search(r"\bbrown\b", notes) else _pick(rng, z.get("walls") or {"pebbledash_buff": 1})
+        elif st_["wall"] == "pebbledash_grey" and re.search(r"pebble", notes) and not re.search(r"gr[ea]y|roughcast", notes):
+            st_["wall"] = "pebbledash_buff"         # "pebble-dash": brown in the films (s_00700 L, s_00840 L)
+        named = next((look for pat, look in TILE_NAMED if re.search(pat, notes)), "none")
+        if named is None and st_["roof"].startswith("slate"):
+            pass                                    # the row names slate
+        elif named not in ("none", None):
+            st_["roof"] = named
+        else:
+            st_["roof"] = _pick(rng, z.get("roofs") or {"tile_brown": 1})
+        if not re.search(r"(three|3)[- ]store?y", notes):
+            st_["storeys"] = min(float(st_.get("storeys") or 2), float(z.get("max_storeys", 2)))
+    w = st_["wall"]
+    st_["chimney"] = "chimney_stone" if w.startswith("stone") else ("chimney_brick" if w.startswith("brick") else "chimney_render")
+    if st_["roof"].startswith("tile"):
+        st_["roof_shape"] = "hipped"
+    if typ == "bungalow":
+        st_["storeys"] = 1.0
+    stats["semi_1930s"] = stats.get("semi_1930s", 0) + 1
+    return typ, ex
+
+
 # ------------------------------------------------------------------------------------------ the hook
 def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
     """Draws the building as a house type and returns True, or returns False for Scenery._building to draw it.
@@ -740,6 +816,10 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
     typ, src = pick_type(st_, row, fl, depth)
     if typ is None or (fl > 22.0 and typ in ("bungalow", "cottage", "detached", "villa", "farmhouse")):
         return False                                # no single house is that long: a hall or a shed, as the footprint
+    z30 = zone_1930s(c, where)
+    x30 = None
+    if z30:
+        typ, x30 = apply_1930s(z30, st_, row, typ, where, poly, stats, edge_m=dist)
     notes = (row or {}).get("notes", "").lower()
     if typ == "farmhouse":                          # a farmhouse the rule took for a shed: stone and slate (ESTIMATED)
         if st_["wall"].startswith(("cladding", "timber", "concrete")):
@@ -781,12 +861,17 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
     wants_bay = bool(st_.get("bays")) or bool(re.search(r"\bbays?\b|bay window", notes))
     wants_porch = bool(re.search(r"porch", notes)) or (row is None and bool(st_.get("porch")))
     wants_dormer = bool(re.search(r"dormer", notes))
-    tudor = bool(re.search(r"tudor|half.timber|timbered gable|timbering", notes))
+    tudor = bool(re.search(r"tudor|half.timber|timbered gable|timbering", notes)) or bool(x30 and x30["tudor"])
     bay_room = dist > 1.5                           # a bay needs the pavement clear of it
     zg_mid = ground(fl / 2)
     zf1 = max(min(top_ground, zg_mid + 0.6), zg_mid + 0.1)      # one house: floor just above the ground at its front
     units = 1
     opts = dict(ground=zg_mid, room=dist, door_hoods=float(c.get("door_hoods", 0.0)))
+    apron = "chimney_brick" if st_["roof"].startswith("tile") else None
+    x_bay = {}
+    if x30:                                         # Bray Hill (semi_1930s): deeper bays, tile-hung or plain aprons
+        apron = x30["apron"]
+        x_bay = dict(bay_depth=x30["bay_depth"])
     if typ == "terrace":
         n = max(1, int(round(fl / 5.25)))
         if fl / n > 6.4:
@@ -850,7 +935,7 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
                   dict(opts, **ew, tudor=tudor, hips=(hipped and not mirror, hipped and mirror), ends=(True, True), mirror=not mirror,
                        stacks=[0.4 if mirror else fl - 0.4],
                        bays=(min(int(S), 2) if bay_room else 0), bay_roof=True,
-                       apron="chimney_brick" if st_["roof"].startswith("tile") else None, win=(1.0, 1.3, 0.9), pitch=35.0))
+                       apron=apron, win=(1.0, 1.3, 0.9), pitch=35.0, **x_bay))
         else:
             units = pairs * 2
             gap = 2.6 if pairs > 1 else 0.0
@@ -865,7 +950,7 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
                 lk["tint"] = (g_, g_, g_)
                 zf = (ground(xa + wp / 2) + 0.25) if pairs > 1 else zf1
                 kw = dict(end_windows=True, tudor=tudor, bays=(min(int(S), 2) if bay_room else 0), bay_roof=True, win=(1.0, 1.3, 0.9), pitch=35.0,
-                          apron="chimney_brick" if st_["roof"].startswith("tile") else None, ground=ground(xa + wp / 2))
+                          apron=apron, ground=ground(xa + wp / 2), **x_bay)
                 house(h, "semi_half", xa, xa + wp / 2, depth, zf, zb, S, sh, dict(lk, door=door_style()), hr,
                       dict(kw, hips=(hipped, False), ends=(True, False), gables=(True, False), verge=(0.2, 0.0),
                            mirror=True, stacks=[wp / 2], stack_w=1.3, pots=4))
@@ -879,8 +964,8 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
         across = fl < 0.72 * depth
         house(h, "bungalow", 0.0, fl, depth, zf1, zb, 1, 2.45, looks, hr,
               dict(opts, **ew, hips=(hipped, hipped), stacks=[fl * 0.3] if hr.random() < 0.6 else [], pitch=27.0, pots=1,
-                   dormers=wants_dormer, porch="gabled" if wants_porch and dist > 2.2 else None, ridge_across=across,
-                   win=(1.2, 1.25, 0.9), stack_h=0.8))
+                   dormers=wants_dormer, porch="gabled" if wants_porch and dist > 2.2 else None, ridge_across=across and not x30,
+                   win=(1.2, 1.25, 0.9), stack_h=0.8, **(dict(x_bay, bays=1, bay_roof=True) if x30 and bay_room else {})))
     elif typ == "cottage":
         looks["win"] = "cottage_white"
         Sc = S if S in (1.0, 1.5, 2.0) else min(S, 2.0)
@@ -912,10 +997,12 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
         w_ = hx[1] - hx[0]
         across = w_ < 0.72 * depth and typ == "detached"
         house(h, "detached", hx[0], hx[1], depth, zf1, zb, S, sh, looks, hr,
-              dict(opts, **ew, hips=(hipped, hipped), stacks=([0.4, w_ - 0.4] if w_ > 8 and not hipped else [w_ - 0.4 if not hipped else w_ / 2]),
-                   porch=("gabled" if wants_porch and dist > 2.2 else None), bays=(1 if wants_bay and bay_room else 0),
-                   dormers=wants_dormer, ridge_across=across, win=(1.0, 1.35, 0.85), pitch=37.0,
-                   surrounds=stone or hr.random() < 0.3))
+              {**dict(opts, **ew, hips=(hipped, hipped), stacks=([0.4, w_ - 0.4] if w_ > 8 and not hipped else [w_ - 0.4 if not hipped else w_ / 2]),
+                      porch=("gabled" if wants_porch and dist > 2.2 else None), bays=(1 if wants_bay and bay_room else 0),
+                      dormers=wants_dormer, ridge_across=across, win=(1.0, 1.35, 0.85), pitch=37.0,
+                      surrounds=stone or hr.random() < 0.3),
+               **(dict(x_bay, bays=min(int(S), 2), bay_roof=True, tudor=tudor, ridge_across=False, apron=apron)
+                  if x30 and typ == "detached" and bay_room else {})})
     elif typ == "villa":
         house(h, "villa", 0.0, fl, depth, zf1, zb, max(S, 2), max(sh, 3.0), looks, hr,
               dict(opts, **ew, hips=(True, True) if fl > depth * 0.9 else (False, False),

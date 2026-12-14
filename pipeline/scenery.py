@@ -140,6 +140,7 @@ OVER_TREES = re.compile(r"overh(ead|ang\w*)|tunnel|canopy|arch(ing|es)? over", r
 # a height the note states for the edge itself ("wall ~0.9 m", "about 2 m high"), not a width or a distance
 NOTE_HEIGHT = re.compile(r"(?:~|about |approx\.? |around |roughly )(\d(?:\.\d+)?)(?:(?:-| to )\d(?:\.\d+)?)? ?m\b"
                          r"(?! (?:wide|behind|back|from|long|away|beyond|apart|in front|off))|\b(\d(?:\.\d+)?) ?m (?:high|tall)\b", re.I)
+RAIL_BARS = re.compile(r"vertical[- ]bars?|palisade|bar railings", re.I)    # railings of upright bars, not rails
 RAIL_PIERS = re.compile(r"\b(?:stone|slate|brick|gate)?[- ]?(?:piers|pillars)\b", re.I)     # railings between piers
 RAIL_FENCE = re.compile(r"post[- ]and[- ]rail|rail(ed)? fence|timber rails?\b|ranch|two-rail|three-rail|\brails\b", re.I)
 NEWER_FILM = "video_harrison"   # the 2025 onboard: newer than the 2023 primary
@@ -5473,14 +5474,25 @@ class Scenery:
                     wm = {"rendered": "wall_house", "white": "wall_house", "brick": "wall_brick"}.get(w_, "stone_wall")
                 if RAIL_PIERS.search(nt_):
                     look += "+P"            # stone piers between the panels (St Ninian's High School, 2023 onboard 22.3-23.2 s)
+                rb_ = self.c.get("railing_bars") or {}
+                if rb_.get("enabled", False) and (RAIL_BARS.search(nt_) or any(
+                        sd_ in (r["side"], "B") and float(r["station_from_m"]) <= float(b_) and float(r["station_to_m"]) >= float(a_)
+                        for a_, b_, sd_ in rb_.get("runs") or [])):
+                    look += "+V"            # vertical-bar iron railings (scenery.railing_bars; Braddan Bridge, 2023 onboard 74.7 s)
                 rail = f"{look}|{wm}"
-            elif r["value"] in ("garden_wall_low", "rendered_wall", "brick_wall", "stone_wall") and \
-                    re.search(r"railings", nt_, re.I) and not re.search(r"(pedestrian|junction|guard) railings", nt_, re.I):
+            elif (r["value"] in ("garden_wall_low", "rendered_wall", "brick_wall", "stone_wall") and
+                  re.search(r"railings", nt_, re.I) and not re.search(r"(pedestrian|junction|guard) railings", nt_, re.I)) or \
+                    (r["value"] == "bridge_parapet" and (self.c.get("railing_bars") or {}).get("parapet_rails", False) and
+                     re.search(r"railings? on top|topped with [\w\s-]{0,30}railing", nt_, re.I)):
+                # (scenery.railing_bars.parapet_rails: a bridge parapet the 2023 notes say carries a railing: Braddan Bridge
+                # 2,671-2,762 R, white mesh, 2023 onboard 79.2 s; Union Mills 4,141-4,165 L, dark steel. false = 0.26.0)
                 # a wall the film shows with railings on it (Ramsey's front gardens): the wall, then rails on top
                 look = next((lk for pat, lk in ((r"white (?:\w+ ){0,2}rail", "steel_white"), (r"green (?:\w+ ){0,2}rail", "sign_green"),
                                                 (r"blue (?:\w+ ){0,2}rail", "sign_blue")) if re.search(pat, nt_, re.I)), "trim_black")
                 if RAIL_PIERS.search(nt_):
                     look += "+P"
+                if r["value"] == "bridge_parapet" and re.search(r"mesh", nt_, re.I):
+                    look += "+V"            # a mesh panel, drawn as close uprights
                 rail = f"{look}|TOP"
             # a wall the film notes call white (painted, rendered or whitewashed: Ballig, Barregarrow, the 13th Milestone,
             # Kirk Michael; 47 rows between Ballacraine and Ballaugh) is drawn white, not bare stone or buff render
@@ -5868,15 +5880,19 @@ class Scenery:
                                 int(len(dh) * every * step)
                         if val[sub[0]] == "railings" and rlc[sub[0]] and self.c.get("survey_railings", True):
                             look_, wm_ = rlc[sub[0]].split("|")
-                            piers_ = look_.endswith("+P")
-                            look_ = look_.replace("+P", "")
+                            piers_ = "+P" in look_
+                            bars_ = float((self.c.get("railing_bars") or {}).get("pitch_m", 0.12)) if "+V" in look_ else 0.0
+                            look_ = look_.replace("+P", "").replace("+V", "")
                             base_ = 0.0
                             if wm_:                 # a low wall under the rails (height ESTIMATED 0.45 m)
                                 base_ = 0.45
                                 self._wall(lay, dd, base_, 0.3, wm_, surface, P)
                             else:
                                 self.__dict__.setdefault("edge_log", []).append((np.asarray(dd, float), float(h), 0.06, "metal", None, 0.0))
-                            sf.railings(lay, dd, surface(dd[:, 0], dd[:, 1]) + base_, P, look=look_, h=max(h - base_, 0.6))
+                            sf.railings(lay, dd, surface(dd[:, 0], dd[:, 1]) + base_, P, look=look_, h=max(h - base_, 0.6),
+                                        **({"bars": bars_, "post_every": 2.4} if bars_ else {}))
+                            if bars_:
+                                self.stats["survey_railing_bars_m"] = self.stats.get("survey_railing_bars_m", 0) + int(len(dd) * every * step)
                             if piers_:
                                 self.stats["survey_rail_piers"] = self.stats.get("survey_rail_piers", 0) + \
                                     sf.rail_piers(lay, dd, surface(dd[:, 0], dd[:, 1]), P, h=max(h, base_ + 0.6) + 0.3)
@@ -5920,7 +5936,9 @@ class Scenery:
                             self._fringe_rise = None
                             if rlc[sub[0]].endswith("|TOP") and self.c.get("survey_railings", True):
                                 dt_ = dd[p0:p0 + 101]       # rail height above the wall ESTIMATED 0.6 m
-                                sf.railings(lay, dt_, surface(dt_[:, 0], dt_[:, 1]) + h, P, look=rlc[sub[0]].split("|")[0].replace("+P", ""), h=0.6)
+                                sf.railings(lay, dt_, surface(dt_[:, 0], dt_[:, 1]) + h, P, h=0.6,
+                                            look=rlc[sub[0]].split("|")[0].replace("+P", "").replace("+V", ""),
+                                            **({"bars": 0.08, "post_every": 2.0} if "+V" in rlc[sub[0]] else {}))
                                 if "+P" in rlc[sub[0]]:
                                     self.stats["survey_rail_piers"] = self.stats.get("survey_rail_piers", 0) + \
                                         sf.rail_piers(lay, dt_, surface(dt_[:, 0], dt_[:, 1]), P, h=h + 0.6 + 0.3)

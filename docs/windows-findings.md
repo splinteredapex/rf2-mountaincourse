@@ -1217,6 +1217,49 @@ House brands stay on the boards (Chris's card): no Arai or Carole Nash boards.
 Check in the game: the wall on the bank at Governor's against the film from the hairpin; the Nook chevron's way round;
 the sign's height on the bank at Kate's; the navy house and the marquee row from the run-in.
 
+## 14 Dec: Bray Hill houses, Braddan Bridge railings, painted kerbs (landmarks-top20 items 6, 13, 12)
+
+Checked against the 2023 onboard, Harrison 2025 and (reference only) Higgins 2016; frames in the scratchpad, not
+committed. Each has its own switch; off = 0.26.0.
+
+1. **Bray Hill as 1930s suburbia, 420-1,240 m** (`scenery.house_types.semi_1930s`, `pipeline/house_types.py`). SEEN
+   (2023 s_00620-s_01240, Harrison s_00720): pairs of semis and bungalows, hipped roofs of brown and terracotta tile,
+   two-storey canted bays, brown pebble-dash, cream and grey render, red brick, mock-Tudor gables at about 915 R. 0.26.0
+   drew grey pebble-dash and grey tile (film_buildings reads "pebble-dash" as grey and a bare "tile" as grey tile), red
+   tile-hung aprons on every bay, the rule's pastels and Manx stone on the houses behind, three-storey semis and
+   two-storey "villas" with tall sashes where the film has bungalows. Now: brown pebble-dash where a row says
+   pebble-dash without grey; the street's palette where no film colour reached the house; tile from the street's mix
+   unless the row names slate, red or grey tile; hipped; at most two storeys; 0.9 m canted bays on semis, detached
+   houses and bungalows, 40 % of the bays tile-hung between floors; a detached house, not a villa, unless the row says
+   villa, Victorian or large; two houses re-typed by hand from s_00880 (about 900 L bungalow, 923 R mock-Tudor). ESTIMATED: the
+   palette weights, bay depth, which house gets which colour.
+2. **Braddan Bridge railings** (`scenery.railing_bars`). SEEN 74.7 s (s_02600): white railings of close upright bars on
+   a low wall on the left before the roundabout; 0.26.0 drew posts and two rails, which read as timber post-and-rail.
+   Now bars every 0.12 m between a bottom and a top rail on the runs 2,590-2,670 L. SEEN 79.2 s (s_02700): the bridge's
+   rubble parapet on the right is topped with a white steel mesh railing, which 0.26.0 left off (a railing on top was
+   only read on garden walls); `parapet_rails` puts it on (mesh as uprights 0.08 m apart, 0.6 m), and on the Union Mills
+   parapet (4,141-4,165 L, "dark steel railing on top" in the 2023 row).
+3. **Painted kerbs** (`markings.kerb_pass_14dec`; rows tagged `[kerb pass 14 Dec]` in `data/road_paint_survey.csv` and
+   `data/paint_survey_additions.csv`). **Reason for the road-paint change:** the 2023 frames show black-and-white
+   painted kerb blocks, between the double yellows and the pavement, on Bray Hill's left at 730-865 m (s_00740-s_00840,
+   27.2-29.6 s; none at 560-720 or 860-900) and on its right at 939-963 m before the crossroads (s_00920, 31.0 s). The
+   survey had logged them as "bold white dashes along kerb" (edge, broken), which drew a white dashed edge line; there
+   they are now a painted kerb and no separate edge line. ESTIMATED: the ends (+-10 m). Checked and left as they are:
+   Quarterbridge (2,000-2,040 L already painted; none on the approach, s_01920-s_01980), Braddan (2,700-2,745 R already;
+   none at the left-hander, s_02600), Ballacraine (none, s_12180-s_12280), Parliament Square (38,103-38,164 R already;
+   the left before the square, s_38080-s_38100, reads as the survey's "thick white dashes ~1 m in from kerb", not
+   certain enough to change), Governor's (59,806-59,828 L and 59,842-59,888 L already).
+
+Section build 0.30-2.95 km, switches off against on (`tools/view_budget.py` method, per 180-degree view every 100 m):
+the houses cost less (-1.0 to -2.2 k triangles from 300 to 1,300 m: bays replace the villas' trim); the railings add
+one Walls object's +5.9 k triangles in the views from 900 to 2,700 m (most of it the mesh on the Braddan parapet, 100 m
+of uprights 0.08 m apart); objects +0 to +2. Worst view of the section (2,000 m): 806,331 -> 811,870 triangles,
+578 -> 577 objects. Houses at 420-1,240 m (175): grey tile roofs 62 -> 17, brown and red tile 54 -> 147, slate 58 -> 10,
+grey pebble-dash walls 45 -> 14, villas 31 -> 17, three-storey 14 -> 10 (rows that count three).
+
+Check in the game: the house colours and roofs at 700, 900 and 1,100 m against the film (the offline render grades
+saturation x1.5); the bars at Braddan from the approach; the kerb blocks on Bray Hill at speed.
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.

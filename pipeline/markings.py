@@ -377,7 +377,10 @@ class Paint:
                     r["_src"] = 0
                     src.append(r)
         if survey:
+            kerb_pass = self.c.get("kerb_pass_14dec", True)
             for r in csv.DictReader(spath.open(encoding="utf-8")):
+                if not kerb_pass and "[kerb pass 14 Dec]" in (r.get("notes") or ""):
+                    continue            # markings.kerb_pass_14dec: false = the paint as 0.26.0
                 mk = survey_marking(r)
                 if mk:
                     r["marking"], r["_src"] = mk, 1

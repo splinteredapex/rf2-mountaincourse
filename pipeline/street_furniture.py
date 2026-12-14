@@ -434,8 +434,10 @@ def flag_panel(lay, x, y, z, t, f, P):
 
 
 # ---------------------------------------------------------------------- items along a stretch
-def railings(lay, d, z, P, look="steel_white", h=1.05, post_every=2.0, kind="Walls"):
-    """Railings along the points d (n x 2) at ground heights z: square posts, top and mid rails."""
+def railings(lay, d, z, P, look="steel_white", h=1.05, post_every=2.0, kind="Walls", bars=0.0):
+    """Railings along the points d (n x 2) at ground heights z: square posts, top and mid rails.
+    bars > 0: vertical-bar iron railings instead (Braddan Bridge, 2023 onboard 74.7 s): a bar every `bars` metres from
+    a bottom rail to the top rail, 20 mm square, standing 0.06 m proud of the top rail; no mid rail."""
     seg = np.linalg.norm(np.diff(d, axis=0), axis=1)
     s = np.r_[0, np.cumsum(seg)]
     if s[-1] < 1.0:
@@ -445,12 +447,24 @@ def railings(lay, d, z, P, look="steel_white", h=1.05, post_every=2.0, kind="Wal
         k = min(int(np.searchsorted(s, at, side="right")) - 1, len(seg) - 1)
         hd = math.atan2(*(d[k + 1] - d[k])[::-1])
         _abox(lay, kind, look, x, y, float(np.interp(at, s, z)) - 0.2, P, 0.06, 0.06, h + 0.2, hd)
+    if bars > 0:
+        for at in np.arange(bars / 2, s[-1], bars):
+            k = min(int(np.searchsorted(s, at, side="right")) - 1, len(seg) - 1)
+            t = (d[k + 1] - d[k]) / max(seg[k], 1e-9)
+            q = np.array([np.interp(at, s, d[:, 0]), np.interp(at, s, d[:, 1])])
+            zb_, zt_ = float(np.interp(at, s, z)) + 0.08, float(np.interp(at, s, z)) + h + 0.06
+            for o in (np.array([-t[1], t[0]]), np.array([t[1], -t[0]])):        # a face to each side of the run
+                a_, b_ = q - t * 0.01 + o * 0.01, q + t * 0.01 + o * 0.01
+                pts = [P(*a_, zb_), P(*b_, zb_), P(*b_, zt_), P(*a_, zt_)]
+                if o[0] == -t[1] and o[1] == t[0]:
+                    pts = pts[::-1]
+                lay.look(kind, look, q[0], q[1], pts, np.array([*o, 0.0]), corners=False)
     for k in range(len(d) - 1):
         a, b = d[k], d[k + 1]
         t = (b - a) / max(seg[k], 1e-9)
         n = np.array([-t[1], t[0]])
         c = (a + b) / 2
-        for zr in (h - 0.05, h * 0.45):
+        for zr in ((h - 0.05, 0.1) if bars > 0 else (h - 0.05, h * 0.45)):
             for o in (n, -n):
                 pts = [P(*(a + o * 0.025), z[k] + zr - 0.04), P(*(b + o * 0.025), z[k + 1] + zr - 0.04),
                        P(*(b + o * 0.025), z[k + 1] + zr + 0.04), P(*(a + o * 0.025), z[k] + zr + 0.04)]

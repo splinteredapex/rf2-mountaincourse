@@ -750,7 +750,61 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # false = every building as its extruded footprint, as before.
   # door_hoods (village depth pass, 13 Dec): share of near front doors without a porch that get a flat hood over them
   # (2023 onboard: Kirk Michael, Ramsey terraces; ESTIMATED share and size; 10 triangles each, HouseTrim). 0 = as v16w.
-  house_types: {enabled: true, reach_m: 60, near_m: 28, min_fill: 0.6, door_hoods: 0.5}
+  # Braddan Bridge railings (14 Dec, docs/reviews/landmarks-top20.md item 13). SEEN 2023 onboard 74.7 s (s_02600):
+  # on the left of the approach to the roundabout, white railings of close upright bars (a top and a bottom rail, bars
+  # standing proud of the top) on a low wall, where the build drew posts and two rails (read as timber post-and-rail);
+  # 77.3 s: the same railings on the low stone parapet past the oak, mostly behind the boards. 79.2 s (s_02700): the
+  # bridge's rubble parapet on the right topped with a white steel mesh railing, which the build left off (a railing on a
+  # parapet was only read on garden walls). ESTIMATED: bar pitch 0.12 m, the mesh as uprights 0.08 m apart, 0.6 m high.
+  # runs: [from_m, to_m, side] of railings rows drawn with bars (also any row whose notes say vertical bars or palisade);
+  # parapet_rails: a bridge parapet whose 2023 notes say it is topped with a railing gets it (also Union Mills,
+  # 4,141-4,165 L, "dark steel railing on top", 2023 onboard). enabled: false and parapet_rails: false = 0.26.0.
+  railing_bars:
+    enabled: true
+    pitch_m: 0.12
+    runs: [[2590, 2670, L]]
+    parapet_rails: true
+  house_types:
+    enabled: true
+    reach_m: 60
+    near_m: 28
+    min_fill: 0.6
+    door_hoods: 0.5
+    # Bray Hill as 1920s-30s suburbia (14 Dec, docs/reviews/landmarks-top20.md item 6; pipeline/house_types.py
+    # semi_1930s). The films show pairs of semis and bungalows under hipped roofs of brown and terracotta tile, two-storey
+    # canted bays, brown pebble-dash, cream and grey render and red brick, and a few mock-Tudor gables. SEEN: 2023 onboard
+    # frames s_00620-s_01240 (24.5-37.3 s): s_00620 R, s_00700 L and R, s_00840 L, s_01080 R, s_01120 L (hipped brown
+    # tile, two-storey bays, pebble-dash and render), s_00880 L (cream bungalow, hipped tile, canted bays) and R (two
+    # black-and-white timbered gables); Harrison 2025 s_00720 R (red-brick semi, hipped brown tile). ESTIMATED: the
+    # weights of the palette, the bay depth, which house is which colour.
+    # Within the ranges (lap stations) a house drawn as a semi, bungalow or detached house:
+    #  - takes its wall from `walls` where no film row coloured it (the rule's pastels and Manx stone), and brown
+    #    pebble-dash where a film row says "pebble-dash" without grey (film_buildings read it grey);
+    #  - takes a tile roof from `roofs` unless the film row names slate, red or grey tile (the generic "tile" was grey);
+    #  - stands at most max_storeys (semis and houses; a row that counts three keeps three);
+    #  - is hipped, with two-storey canted bays bay_depth_m deep (detached houses and bungalows too), a share of the
+    #    semis' bays tile-hung between the floors (apron_share, apron_look) and the rest plain;
+    #  - is a detached house, not a villa, unless the row says villa, Victorian or large.
+    # `types`: one house the film shows as another type (station_m +- tol_m, side, front within max_edge_m of the road
+    # edge; this build's stations, house_types.csv). enabled: false = 0.26.0.
+    semi_1930s:
+      enabled: true
+      ranges: [[420, 1240]]
+      walls: {pebbledash_buff: 3.0, render_cream: 2.0, brick_red: 1.5, pebbledash_grey: 1.0, render_white: 1.0}
+      roofs: {tile_brown: 6.0, tile_red: 3.0, tile_grey: 1.0}
+      max_storeys: 2
+      bay_depth_m: 0.9
+      apron_share: 0.4
+      apron_look: tile_brown
+      types:
+        # 900 L: a cream bungalow with a hipped brown tile roof and canted bays behind a low wall with brick piers.
+        # SEEN 2023 onboard s_00880 (29.8 s); the build had a two-storey villa with tall sashes (review: "a three-storey
+        # cream block with sashes where the film has a bungalow").
+        - {station_m: 900, side: L, tol_m: 8, max_edge_m: 12, type: bungalow, wall: render_cream, roof: tile_brown}
+        # about 923 R: the mock-Tudor house, two black-and-white timbered gables over bays, grey render, tile roof,
+        # behind a clipped hedge. SEEN 2023 onboard s_00880 (29.8 s, right, 20-40 m ahead). The build had a plain house.
+        - {station_m: 923, side: R, tol_m: 4, max_edge_m: 12, type: detached, storeys: 2, tudor: true, wall: pebbledash_grey,
+           roof: tile_brown}
   # Every build checks the film survey against this build's junction mouths and mapped footprints, per film and
   # kilometre (pipeline/survey_alignment.py, docs/film-survey.md; build/<section>/survey_alignment.csv). A kilometre
   # whose median offset over three rows or more is above fail_m stops the build (strict: false only logs it).

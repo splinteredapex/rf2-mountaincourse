@@ -1392,3 +1392,7 @@ station_from_m,station_to_m,kind,side,value,colour,confidence,notes,film,t_from_
 60684,60684,other,C,,white,med,"single transverse solid line across the course lanes, continuing as dashes to the right kerb",video_2023,1266.0,1266.0,60725,60725,
 60705,60798,edge,R,none,,low,,video_2023,1266.2,1266.9,60740,60780,
 60712,60712,other,C,,,low,chequered-flag marshal here; no painted start/finish line seen (bike may hide it),video_2023,1266.3,1266.3,60745,60745,
+730,865,race,L,painted_kerb,black/white,high,[kerb pass 14 Dec] Bray Hill: black-and-white painted kerb blocks along the left between the double yellows and the pavement (frames s_00740-s_00840); not at 560-720 or 860-900,video_2023,27.2,29.6,730,865,
+730,865,edge,L,none,,med,"[kerb pass 14 Dec] Bray Hill: the 'bold white dashes along kerb' logged 416-927 L are the painted kerb's white blocks here, not a separate edge line",video_2023,27.2,29.6,730,865,
+939,963,race,R,painted_kerb,black/white,high,"[kerb pass 14 Dec] Bray Hill foot: black-and-white kerb blocks on the right before the crossroads (s_00920, 31.0 s); the row's 'white dashes beside double yellow' are its white blocks",video_2023,30.8,31.2,939,963,
+939,963,edge,R,none,,med,[kerb pass 14 Dec] Bray Hill foot: no separate white edge dashes where the kerb is painted (939-963 R),video_2023,30.8,31.2,939,963,

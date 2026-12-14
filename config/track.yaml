@@ -361,6 +361,10 @@ markings:
   lift_m: 0.008                    # paint sits this far above the road; raise it if the lines flicker at a distance
   line_m: 0.10
   edge_inset_m: 0.15               # edge line this far inside the road edge
+  # Painted kerbs at the iconic corners (14 Dec, landmarks-top20 kerb pass; docs/windows-findings.md has the reason, as
+  # the road-paint rule asks): data/road_paint_survey.csv rows tagged "[kerb pass 14 Dec]" (Bray Hill 730-865 L and
+  # 939-963 R, black-and-white blocks; the white edge dashes logged there were the kerb's white blocks). false = 0.26.0.
+  kerb_pass_14dec: true
   bend_radius_m: 600               # long "warning" dashes within 80 m of a bend tighter than this
   lane_bend_radius_m: 250          # ... where the films show short lane dashes, only for bends tighter than this
   low_speed_mph: 40                # at or under this mapped limit the shorter dash lengths apply
