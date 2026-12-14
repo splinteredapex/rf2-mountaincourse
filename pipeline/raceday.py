@@ -54,6 +54,48 @@ def head_count(notes, default=None):
     return (a + int(m.group(2))) // 2 if m.group(2) else a
 
 
+_NUM = re.compile(r"(\d+)(?:\s*(?:-|to)\s*(\d+))?")
+_NOT_PEOPLE = re.compile(r"\s*(?:m\b|s\b|%|rows?\b|cars?\b|vans?\b|campers?\b|motor ?bikes?\b|bikes?\b|flags?\b|"
+                         r"marshals?\b|tents?\b|portaloos?\b|per\b|deep\b)")
+
+
+def heads_per10(notes, length_m, frame_m=20.0):
+    """People per 10 m of one side that a survey row's notes count, or None where they give no count (14 Dec, review-
+    v0.22.0 item 2: the density class's middle, PER10, stood about 2.8 times the heads the films show at Crosby, Cronk-y-
+    Voddy and Sulby). "about 12 per 20 m" and "1-3 per frame" (a frame step is about 20 m) are densities; "every 20-40
+    m" spreads the count over that spacing; otherwise the numbers are summed ("1 standing, 5-6 sitting, 3 standing" is
+    about 10; a range counts its middle; "about 50 standing, several rows" is 50) over the row's length (at least a
+    frame). Stations (4+ digits), distances, rows and counts of cars, bikes, marshals and the like are not people.
+    SEEN: the counts in the notes; ESTIMATED: what a range or "a few" means."""
+    t = (notes or "").lower()
+    if not t:
+        return None
+    per = re.search(r"(?:per|every)\s*(\d+)(?:\s*-\s*(\d+))?\s*m\b", t)
+    span = None
+    if per:
+        span = (float(per.group(1)) + float(per.group(2) or per.group(1))) / 2.0
+        t = t[:per.start()] + t[per.end():]
+    elif "per frame" in t:
+        span = frame_m
+        t = t.replace("per frame", "")
+    n = 0.0
+    for m in _NUM.finditer(t):
+        a = m.group(1)
+        if len(a) >= 4 or _NOT_PEOPLE.match(t, m.end()):
+            continue
+        if t[max(0, m.start() - 3):m.start()].strip() in ("at", "of"):
+            continue
+        n += (float(a) + float(m.group(2) or a)) / 2.0
+    if n <= 0:
+        if re.search(r"\b(?:a few|several|some|pairs?|couple)\b", t):
+            n = 3.0
+        elif re.search(r"\b(?:single|one|a person|a man|a woman|someone)\b", t):
+            n = 1.0
+        else:
+            return None
+    return 10.0 * n / (span if span else max(float(length_m), frame_m))
+
+
 class RaceDay:
     def __init__(self, root: Path):
         self.path = Path(root) / "data/raceday_survey.csv"
@@ -103,6 +145,27 @@ class RaceDay:
                     elif d and (d, r["q"]) > (e["den"], e["q"]):
                         e.update(den=d, place=place, back=r["setback"], src=r["src"], q=r["q"])
         self._people = out
+        return out
+
+    def film_heads(self, notes=True):
+        """(side, cell) -> (people per 10 m, row id): the heads the films show in each 10 m cell of a side (crowds.yaml
+        film.cap). Of the med and high rows that saw people there, the one with the most heads per 10 m speaks for the
+        cell (the denser film, as people() does); its count comes from its notes (heads_per10), or the middle of its
+        density class (PER10) where the notes give none. The row id ties the cells of one surveyed stretch together, so
+        the generator can hold the whole stretch to a multiple of what the film saw."""
+        out = {}
+        for k, r in enumerate(self.rows):
+            if r["kind"] != "people" or not r["q"]:
+                continue
+            den = DENSITY.get(r["value"].partition("@")[0], 0)
+            if not den:
+                continue
+            h = heads_per10(r.get("notes", ""), r["b"] - r["a"]) if notes else None
+            h = PER10[den] if h is None else h
+            for sd in self.sides(r):
+                for c in self.cells(r):
+                    if h > out.get((sd, c), (-1.0, None))[0]:
+                        out[(sd, c)] = (h, k)
         return out
 
     def people_arrays(self, st):

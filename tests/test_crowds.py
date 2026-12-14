@@ -27,3 +27,28 @@ def test_viewing_spots_are_valid():
         assert r["kind"] in kinds, r["name"]
         assert 0 <= float(r["density"]) <= 1, r["name"]
         assert r["sources"] and r["evidence"], r["name"]
+
+
+def test_film_heads_from_the_survey_notes():
+    import raceday
+    # counts summed, ranges at their middle, over the row (at least a 20 m frame); stations and vehicles are not people
+    assert abs(raceday.heads_per10("1 standing, 5-6 sitting or lying on grass bank, 3 standing in hedge gap", 56) - 1.70) < 0.01
+    assert abs(raceday.heads_per10("about 10 seated on grass bank", 29) - 3.45) < 0.01
+    assert raceday.heads_per10("about 12 per 20 m", 100) == 6.0
+    assert raceday.heads_per10("scattered 2-4 seated on grass bank every 20-40 m, 1-2 standing", 128) == 1.5
+    assert raceday.heads_per10("2 seated, 2 motorbikes parked on verge", 19) == 1.0
+    assert raceday.heads_per10("1-3 per frame behind low wall", 39) == 1.0
+    assert raceday.heads_per10("", 50) is None
+    assert raceday.heads_per10("standing, beside marshal", 22) is None
+
+
+def test_crowds_config_has_the_film_fit_switches():
+    import yaml
+    c = yaml.safe_load((ROOT / "config/crowds.yaml").read_text())
+    sp = c["edges"]["support"]
+    for k in ("verge_seated", "staging", "bank_form"):
+        assert "enabled" in sp[k], k
+    assert sp["staging"]["max_run_m"] <= 15.0
+    assert set(sp["staging"]["places"]) <= {"wall", "garden", "pavement", "grandstand"}
+    cap = c["film"]["cap"]
+    assert "enabled" in cap and cap["max_ratio"] <= 1.5
