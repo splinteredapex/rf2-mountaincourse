@@ -709,6 +709,15 @@ class Signs:
         elif kind in AUDIT_TYPES["bend_warnings"] + AUDIT_TYPES["junction_warnings"]:
             face = self.warn_face(kind if kind != "signals_ahead" else "signals", mph)
             self.add(i, side, d_ or 1, [self.boarded(face, board, plate)], h0=h0, **kw)
+        elif kind == "board":                                # a non-road board: text = sign_faces.parse_board spec
+            from sign_faces import parse_board
+            w, h, p = parse_board(text)
+            face = self.faces.add("board", w, h, **{k: p[k] for k in ("bg", "fg", "frame", "lines", "band", "arrow",
+                                                                     "crest") if k in p})
+            if h0 is None and p.get("lower_edge"):
+                h0 = float(p["lower_edge"])
+            kw["text"] = p.get("lines", "")
+            self.add(i, side, d_ or 1, [face], h0=h0, off=float(p["off"]) if p.get("off") else None, **kw)
         else:
             return False
         return True
@@ -1247,6 +1256,7 @@ AUDIT_TYPES = {
     "bus_stop_flags": ("bus_stop",),
     "mandatory_signs": ("turn_right", "keep_left", "one_way", "no_entry"),  # no rule makes these: film adds only
     "other_warnings": ("warning",),          # children, slippery, hump, two-way, ...: film adds only (reverse check)
+    "other_boards": ("board",),              # non-road boards on posts (club, venue, car park): film adds only (0.29 pads)
 }
 AUDIT_STAT = {"speed_terminals": "speed_terminals", "bend_warnings": "bend_warnings", "chevron_boards": "chevron_boards",
               "junction_warnings": "junction_warnings", "school_signs": "school_signs", "belisha": "belisha_pairs",

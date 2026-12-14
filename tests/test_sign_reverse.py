@@ -10,7 +10,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "pipeline"))
 import sign_reverse as sr  # noqa: E402
-from sign_faces import Faces, SYMBOLS  # noqa: E402
+from sign_faces import Faces, SYMBOLS, parse_board  # noqa: E402
 from signs import AUDIT_TYPES, Signs  # noqa: E402
 
 
@@ -46,6 +46,9 @@ def test_add_rows_are_film_mode_types_with_valid_faces():
         assert r["above"] in ("", "one_way", "stop"), r
         if r["sign"] == "warning":
             assert r["text"] in SYMBOLS, r["text"]
+        if r["sign"] == "board":
+            w, h, p = parse_board(r["text"])
+            assert 0.1 < w < 4 and 0.1 < h < 3, r["text"]
         if r["sign"] == "one_way":
             assert r["text"] in ("ahead", "left", "right"), r["text"]
         if r["seen"] == "SEEN" and "reverse check" in r["source"]:
@@ -73,3 +76,19 @@ def test_boarded_faces_render():
                 s.faces.add("chevron", 0.6, 0.75, right=False, colour="black_yellow")):
         im = s.faces._render(s.faces.items[key])
         assert im.getbbox() is not None
+
+
+def test_every_film_pad_on_a_sign_post_has_a_drawn_sign():
+    """0.29 (review-v0.27.0 finding 4): a film pad round a sign post is drawn only round a drawn sign within 15 m; the
+    13 lone pads of 0.27.0 stood on real signs. Every such pad has a drawn sign near it or a `pad` verdict."""
+    bad = sr.lone_pads()
+    assert not bad, "\n".join(f"{r['station_from_m']} {sd} ({r['film']} {r['t_from_s']} s): {r['notes']}" for r, sd in bad)
+    assert sr.is_sign_post_pad("white pad round sign post") and not sr.is_sign_post_pad("red pad round lamp post")
+
+
+def test_board_face_renders():
+    f = Faces()
+    w, h, p = parse_board("1.8x1.2;bg=white;fg=maroon;frame=silver;crest=1;lines=DOUGLAS RUGBY CLUB;arrow=left;off=2.0")
+    assert (w, h, p["off"]) == (1.8, 1.2, "2.0")
+    k = f.add("board", w, h, **{q: p[q] for q in ("bg", "fg", "frame", "lines", "arrow", "crest")})
+    assert f._render(f.items[k]).getbbox() is not None

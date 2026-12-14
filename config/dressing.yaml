@@ -292,6 +292,16 @@ race_day:
       clear_reach_m: 1.5
     # stretches of one side where the film shows a run stopping short of what its 10 m cells cover. Survey stations.
     clip:
+      # The Nook (0.29, review-v0.27.0 finding 8): the 2023 film (1228.6-1229.4 s, full frames) has the yellow crowd
+      # barriers along the left edge only up to the near corner of the closed old road's mouth, where they turn back
+      # into the mouth (marshals and the blue box behind them); across the mouth, at the line of the road edge, stand
+      # the white wrapped block, the two black bales and the chevron block. The row "yellow barriers across junction
+      # mouth" (59,464-59,518 L) drew the panels across the mouth too, which left about 1 m to the road edge and put the
+      # blocks behind the panels. Clipped over the mouth, so the blocks stand in it as the film shows. SEEN: where the run
+      # ends and what stands in the mouth; ESTIMATED: the stations of the mouth's corners (survey 59,497-59,513 for the
+      # blocks). enabled: false = as 0.28 (panels across the mouth, blocks behind them).
+      - {from_m: 59495, to_m: 59518, side: L, kinds: [panels], enabled: true,
+         why: "The Nook: yellow barriers end at the mouth of the closed old road; the wrapped blocks and bales stand in the mouth (2023 film 1229.0-1229.4 s). SEEN"}
       - {from_m: 59846, to_m: 59872, side: R, kinds: [boards], enabled: true,
          why: "Governor's Bridge: the Arai boards on the right of the approach end at the blue pad beside the white pillar (2023 film 1241.8-1242.1 s); they do not wrap round the island's nose (they did in 0.20.0's first pass and hid the pillar). SEEN"}
       - {from_m: 59914, to_m: 59995, side: L, kinds: [air, boards], enabled: true,

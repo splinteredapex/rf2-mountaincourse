@@ -1341,6 +1341,24 @@ frames; frames in the scratchpad, not committed). Every change has a switch; "as
   (1237.2 s), Braddan Bridge `L45/30 R45/30` (67.9 s; the audit note's S). SEEN in outline for those four; the rest
   ESTIMATED. Gorse Lea's face (226.8 s) reads as a '7' sharper than our fast right; left to the centre line.
 
+## 14 Dec: the signs under the lone pads, and the Nook mouth (0.29)
+
+- **Signs under the film pads** (`docs/sign-audit.md` "film pads round sign posts"): the 13 lone pads of 0.27.0 now each
+  have their sign or a reason. Added: the Douglas Rugby Club board 1,999 R, a plain plate 3,322 R, a plain brown board
+  29,015 R (`other_boards`, new face `board`), a roundel pair 34,938 L/R (number ESTIMATED 40); two triangles moved onto
+  their pad's post (11,692 L, 45,936 L); 532 R and 1,192 L re-read as pads on a timber pole and a lamp column. The
+  reverse check now lists lone pads (`sign_reverse.py --pads`). Section build 1.75-2.35 km: `sign_pads_drawn 2` (the
+  Quarterbridge board and the rugby club board). The new board faces need the sign atlas from the next lap build
+  (`textures.py`); the offline render with 0.27.0's textures shows the old atlas on them.
+- **The Nook mouth (finding 8)**: the 2023 film (1228.6-1229.4 s) has the yellow barriers along the left edge only up
+  to the near corner of the closed old road's mouth, turning back into it; the white block, two black bales and the
+  chevron block stand across the mouth at the line of the road edge, marshals and the blue box behind. The survey row
+  "yellow barriers across junction mouth" drew the panels across the mouth, about 1 m from the edge, with the blocks
+  behind. `race_day.survey_barriers.clip` 59,495-59,518 L, kinds `[panels]` (enabled: false = as 0.28): section build
+  59.1-59.8 km renders the barrier ending at the mouth and the four things in front at the road edge. Still open: the
+  mouth itself is not drawn as an opening (the hedge runs on behind the blocks), and the bales show white offline until
+  `bale_wrap_gloss` gets its maps in the lap build.
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.

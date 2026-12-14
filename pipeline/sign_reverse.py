@@ -8,6 +8,16 @@ Drawn signs = what the film mode draws for these kinds: data/sign_audit.csv rows
 rows of data/signs_manual.csv. Stations are lap stations (the survey's station_from_m, the audit's station_m).
 
     python pipeline/sign_reverse.py          # list the unexplained rows (exit 1 if any)
+
+Film pads round sign posts (0.29, review-v0.27.0 finding 4): the race-day pad the films show round a sign post
+(data/raceday_survey.csv, barrier / padding, notes naming a sign or a post) is drawn only round a sign the build draws
+within PAD_WINDOW_M on its side (pipeline/signs.py sign_pads). The check above reads only data/roadside_survey.csv
+road_sign rows of a regulatory kind, so it never saw these posts: 13 pads in 0.27.0 stood on real signs that were not
+drawn (a club board logged as a road sign of no regulatory kind, a roundel logged "not legible", two plates and boards
+the survey never logged, two triangles drawn 15-16 m on from their own pad). lone_pads() lists every such pad with no
+drawn sign (any kind: road signs, direction signs, corner boards, the boards of data/sign_audit.csv, an own_pole of
+config/dressing.yaml) within PAD_WINDOW_M on its side, unless data/sign_audit_reverse.csv has a row for it (kinds
+`pad`, key station_from_m|side|film) with a verdict and evidence.
 """
 import csv
 import re
@@ -17,6 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WINDOW_M = 40.0
 VERDICTS = ("added", "duplicate", "not legible", "survey error")
+PAD_WINDOW_M = 15.0
 
 # survey notes -> the kinds they name (a row can name two: "50 limit and blue arrow")
 _SPEED = re.compile(r"\b(20|30|40|50|60)\b.*\b(mph|limit|speed|roundel)|\bspeed[- ]limit|\bspeed sign|red-ringed|"
@@ -146,7 +157,72 @@ def added_ok(v, side, d):
     return True
 
 
+# a film pad that pipeline/dressing.py film_padding draws round a sign post (its order of tests, without the geometry)
+_PAD_OTHER = re.compile(r"wall end|against wall|padded block|bale|lamp|traffic|signal|green pole|telegraph", re.I)
+
+
+def is_sign_post_pad(note):
+    n = (note or "").lower()
+    if _PAD_OTHER.search(n) or not re.search(r"sign|post", n):
+        return False
+    return "sign" in n or "pole" not in n
+
+
+def pad_rows(root=ROOT):
+    with (root / "data/raceday_survey.csv").open(encoding="utf-8") as f:
+        return [r for r in csv.DictReader(f) if r["kind"] == "barrier" and r["value"] == "padding"
+                and r["confidence"] in ("med", "high") and is_sign_post_pad(r["notes"])]   # raceday.points: no low rows
+
+
+def drawn_posts(root=ROOT):
+    """(station_m, side) of every sign post the film mode draws: data/sign_audit.csv keep / add rows of any type, the
+    hand rows of data/signs_manual.csv, the direction signs kept or added (data/direction_sign_audit.csv), the TT
+    corner boards (data/corner_boards.csv) and the pads' own poles (config/dressing.yaml race_day.sign_pads.own_pole)."""
+    out = []
+    for name, ok in (("sign_audit.csv", lambda r: r["verdict"] in ("keep", "add")), ("signs_manual.csv", lambda r: True),
+                     ("direction_sign_audit.csv", lambda r: r["verdict"] in ("keep", "add")),
+                     ("corner_boards.csv", lambda r: True)):
+        p = root / "data" / name
+        if p.exists():
+            with p.open(encoding="utf-8") as f:
+                out += [(float(r["station_m"]), r["side"]) for r in csv.DictReader(f) if ok(r)]
+    try:
+        import yaml
+        sp = ((yaml.safe_load((root / "config/dressing.yaml").read_text(encoding="utf-8")) or {}).get("race_day") or {}) \
+            .get("sign_pads") or {}
+        out += [(float(p["station_m"]), p["side"]) for p in sp.get("own_pole") or []]
+    except (ImportError, OSError):
+        pass
+    return out
+
+
+def lone_pads(root=ROOT, window=PAD_WINDOW_M):
+    """Film pads round a sign post with no drawn sign within `window` of their surveyed stretch on their side and no
+    `pad` row in data/sign_audit_reverse.csv: the pads the build silently drops."""
+    d = drawn_posts(root)
+    rev = reverse_rows(root)
+    out = []
+    for r in pad_rows(root):
+        a, b = float(r["station_from_m"]), float(r["station_to_m"] or r["station_from_m"])
+        sides = "LR" if r["side"] in ("B", "both") else r["side"]
+        for sd in sides:
+            near = [max(a - s, s - b, 0.0) for s, side in d if side == sd]
+            if near and min(near) <= window:
+                continue
+            v = rev.get(f"{int(a)}|{sd}|{r['film']}")
+            if v and v["verdict"] in VERDICTS and v["evidence"].strip():
+                continue
+            out.append((r, sd))
+    return out
+
+
 if __name__ == "__main__":
+    if "--pads" in sys.argv:
+        bad = lone_pads()
+        for r, sd in bad:
+            print(f"{r['station_from_m']}-{r['station_to_m']} {sd} ({r['film']} {r['t_from_s']} s): {r['notes']}")
+        print(f"{len(bad)} film pads round a sign post with no drawn sign within {PAD_WINDOW_M:.0f} m and no verdict")
+        sys.exit(1 if bad else 0)
     if "--all" in sys.argv:
         for r, miss in unmatched():
             print(f"{r['station_from_m']},{r['side']},{'+'.join(miss)},{r['film']},{r['t_from_s']},{r['confidence']},"

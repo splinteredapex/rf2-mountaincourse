@@ -251,3 +251,42 @@ text = the symbol: children, slippery, hump_bridge, danger).
 Left for later: plates the frame shows but cannot read are not drawn (the children sign's plate at 6,385 L, the Kirk
 Michael 30's plate); the white square boards with a black band at 41,315 / 41,324 L (meaning unsettled); the 20,909 R
 roundel by the bridge (number unreadable).
+
+## 14 Dec: film pads round sign posts (review-v0.27.0 finding 4, 0.29)
+
+Since 0.29 a film pad "round a sign post" is drawn only round a sign the build draws within 15 m on its side
+(`config/dressing.yaml` `race_day.sign_pads`). 13 of the 20 such pads in 0.27.0 stood alone. Why the audit and the
+reverse check missed their signs: the reverse check reads only `data/roadside_survey.csv` `road_sign` rows whose notes
+name a regulatory kind, and the pads live in `data/raceday_survey.csv`. Of the 13: five were already drawn by the reverse
+check's add rows (in staging after 0.27.0: 11,090, 14,102, 26,907 R), two of them 15-16 m off their own pad (11,700 and
+45,945 L); one was a club board logged as a road sign of no regulatory kind (the Douglas Rugby Club board, survey
+2,012 R); one a roundel pair logged "not legible" (34,933 L / 34,938 R); two a plate and a board the survey never logged
+(3,322 R, 29,015 R); two pads round a timber pole and a lamp column logged "on post" (532 R, 1,192 L, Harrison 2025);
+one no padded post at all (the Bungalow 49,553 L).
+
+Full-resolution frames, 2023 film first, then Harrison 2025 (frames in the scratchpad, not committed):
+
+| station | side | what | film | seen / estimated |
+| --- | --- | --- | --- | --- |
+| 1,999 | R | Douglas Rugby Club board (`board`): white, silver frame, maroon crest and DOUGLAS RUGBY CLUB, black arrow left on a foot strip; two posts behind the wall | 2023 58.5-59.2 s | SEEN; size, lower edge and the crest's shape ESTIMATED; the strip's small text not drawn |
+| 3,322 | R | small white plate on a thin post beside the red pad (`board`, plain) | 2023 93.3 s | post SEEN; face ESTIMATED (not readable) |
+| 29,015 | R | faded brown board on one grey post in the hedge (`board`, plain) | 2023 593.3 s | board SEEN; face ESTIMATED (not readable) |
+| 34,938 | L | red-ringed roundel, the white pad round its post (`speed_terminal` 40\|50) | 2023 705.5 s | sign SEEN; number ESTIMATED |
+| 34,938 | R | the pair's other roundel (`speed_terminal` 40\|50) | 2023 705.4 s | sign SEEN; number ESTIMATED |
+| 11,692 | L | the slippery-road triangle on its yellow board, moved from 11,700 onto the pad's post | 2023 237.2 s | as the reverse check |
+| 45,936 | L | the bend-left triangle on its yellow board, moved from 45,945 onto the pad's post | 2023 953.7-954.0 s | as the reverse check |
+
+`data/raceday_survey.csv`: 532 R now reads "on telegraph pole" (Harrison 26.4 s: a Monster pad round a timber pole) and
+1,192 L "on lamp column" (2023 35.2 s: a MOTUL pad round a lamp column), so the pads are drawn on what they wrap.
+
+New add type `other_boards` (sign `board`, `config/signs.yaml` `sign_audit.modes.other_boards`; `rule` = none): a
+non-road board drawn plain (`sign_faces.draw_board`), its `text` a spec `WxH;bg=..;fg=..;frame=..;lines=A/B;arrow=left;
+crest=1;off=2.0` (`sign_faces.parse_board`); only what the film reads is drawn. Local venue boards may be reproduced
+(branding exception, CLAUDE.md).
+
+The check now covers the pads: `python pipeline/sign_reverse.py --pads` (`lone_pads`, `tests/test_sign_reverse.py`)
+lists every med/high film pad round a sign post with no drawn sign (any kind: audit keep/add rows, hand rows, direction
+signs, TT corner boards, `own_pole`) within 15 m on its side, unless `data/sign_audit_reverse.csv` has a `pad` row for
+it. Four such rows: 1,773 R (tied to the Quarterbridge corner board, duplicate), 1,778-1,933 R Harrison (the lamp-column
+pads, duplicate), 6,458 L (a dark plate edge-on at the Glen Vine crossing, not legible), 49,553 L (no padded post,
+survey error). Left: the 34,938 number (check with a photo); the 1,773 R small plate before the Quarterbridge board.

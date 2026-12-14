@@ -963,6 +963,59 @@ def draw_under_panel(img, colour="brown", header="", arrow="", sym="", **kw):
 
 BOARD = {"yellow": YELLOW, "black": BLACK, "white": WHITE}
 
+# Colours of the non-road boards along the course (0.29: data/sign_audit.csv sign `board`), as they look in the 2023 film
+BOARD_INK = {"white": WHITE, "black": BLACK, "maroon": (122, 28, 40), "red": RED, "blue": BLUE, "green": GREEN,
+             "brown": BROWN, "faded_brown": (128, 96, 82), "grey": GREY, "silver": (176, 178, 178)}
+
+
+def parse_board(spec):
+    """A non-road board's spec (data/sign_audit.csv `text` of a `board` row): ';'-separated, the first item its size
+    'WxH' in metres, then key=value: bg, fg (the text colour), frame (edge colour), lines (text lines split by '/',
+    only what the film reads), band (a colour band across the top), arrow (left / right, a black arrow on a white
+    strip at the foot), crest (a plain emblem above the text), off (metres back from the road edge),
+    lower_edge (the board's lower edge above the ground). Returns (w, h, params)."""
+    items = [x.strip() for x in (spec or "").split(";") if x.strip()]
+    w, h = (float(v) for v in items[0].lower().split("x"))
+    p = {}
+    for it in items[1:]:
+        k, _, v = it.partition("=")
+        p[k.strip()] = v.strip()
+    return w, h, p
+
+
+def draw_board(img, bg="white", fg="black", frame="", lines="", band="", arrow="", crest="", **kw):
+    """A plain non-road board (a club, venue or car-park board on posts; 0.29, film pads round sign posts): the
+    ground colour, an optional frame and top band, a plain emblem (crest) and the lines the film reads, and an arrow
+    strip at the foot. Nothing the film does not show is invented: an unread board stays plain."""
+    W, H = img.size
+    d = ImageDraw.Draw(img)
+    ink = lambda c: BOARD_INK.get(c, BLACK)
+    fr = max(2, min(W, H) * 0.03) if frame else 0
+    d.rectangle([0, 0, W - 1, H - 1], fill=(ink(frame) if frame else ink(bg)) + (255,))
+    d.rectangle([fr, fr, W - 1 - fr, H - 1 - fr], fill=ink(bg) + (255,))
+    top, bot = fr, H - fr
+    if band:
+        d.rectangle([fr, fr, W - 1 - fr, fr + H * 0.18], fill=ink(band) + (255,))
+        top = fr + H * 0.18
+    if arrow in ("left", "right"):
+        bot = H - fr - H * 0.3
+        d.line([fr * 2, bot, W - fr * 2, bot], fill=GREY + (255,), width=max(1, int(H * 0.012)))
+        ay, u = bot + H * 0.15, H * 0.09
+        sg = -1 if arrow == "left" else 1
+        x0, x1 = W / 2 - sg * W * 0.22, W / 2 + sg * W * 0.22
+        d.rectangle([min(x0, x1), ay - u * 0.2, max(x0, x1), ay + u * 0.2], fill=BLACK + (255,))
+        arrowhead(d, (x1 + sg * u * 0.6, ay), (sg, 0), u * 0.9, BLACK)
+    ls = [x for x in lines.split("/") if x] if lines else []
+    if crest:                                            # a plain shield in the text colour, our own shape
+        s = (bot - top) * 0.28
+        cx, cy = W / 2, top + s * 0.75
+        d.polygon([(cx - s * 0.4, cy - s * 0.45), (cx + s * 0.4, cy - s * 0.45), (cx + s * 0.4, cy + s * 0.05),
+                   (cx, cy + s * 0.5), (cx - s * 0.4, cy + s * 0.05)], fill=ink(fg) + (255,))
+        top = cy + s * 0.6
+    for j, t in enumerate(ls):
+        cap = min((bot - top) / (2.4 * max(1, len(ls))), H * 0.09)
+        centred_text(d, t, W / 2, top + (bot - top) * (j + 0.5) / len(ls), HEAVY, cap, ink(fg), max_w=W * 0.86)
+
 
 def draw_no_entry(img, **kw):
     """Diagram 616: a red disc with a white bar (Ramsey and the Mountain side roads, 2023 film; 14 Dec reverse check)."""
@@ -1035,7 +1088,7 @@ DRAW = {"stripes": draw_stripes, "solid": draw_solid, "warn": draw_warning, "giv
         "plate": draw_plate, "place": draw_plate, "street": draw_plate, "corner_board": draw_plate,
         "mile_board": draw_plate, "direction": draw_direction, "direction_map": draw_direction_map,
         "bus_stop": draw_bus_stop, "parish_welcome": draw_parish_welcome, "direction_stack": draw_direction_stack,
-        "under_panel": draw_under_panel}
+        "under_panel": draw_under_panel, "board": draw_board}
 SHAPE = {"warn": "tri", "give_way": "inv_tri", "stop": "oct", "speed": "disc", "national": "disc",
          "no_overtaking": "disc", "mini_roundabout": "disc", "keep_left": "disc", "turn_right": "disc", "direction": "own",
          "no_entry": "disc"}
