@@ -34,6 +34,9 @@ DEFAULTS = dict(
     bend_ahead_m=80,
     low_speed_mph=40,             # at or under this the shorter dash modules apply
     give_way_at_side_roads=True,  # double dashed line across every public side-road mouth (rule)
+    give_way_half_width=True,     # ... on the approach (entry) half only, kerb to centre (TSM ch. 5, diagram 1003);
+                                  # full width where data/give_way_width.csv says a film shows it. False: whole mouth
+    give_way_centre_m=2.0,        # short centre line (100 mm) running back from a half-width line; 0 = none (ESTIMATED)
     deflection_arrows_by_rule=True,   # two arrows before each double white line, both directions (rule)
     speed_roundels=True,          # painted roundel where the mapped limit changes (rule)
     roundel_max_mph=50,
@@ -384,6 +387,19 @@ class Paint:
                 out.append((length, r, on))
         return sorted(out, key=lambda x: (x[1]["_src"], -x[0]))
 
+    def give_way_widths(self, side):
+        """Rows of side-road mouths on `side` (L or R) that a film shows with the give-way line the whole way
+        across (data/give_way_width.csv, width = full; in this build's lap stations, as the paint survey)."""
+        path = getattr(self.sc, "work", self.sc.root) / "data/give_way_width.csv"
+        out = []
+        if path.exists():
+            for r in csv.DictReader(path.open(encoding="utf-8")):
+                if r["side"] == side and r["width"] == "full":
+                    s = float(r["station_m"])
+                    if self.sc.st[0] - 30 <= s <= self.sc.st[-1] + 30:
+                        out.append(float(np.argmin(np.abs(self.sc.st - s))))
+        return out
+
     def log_stations(self, feature):
         """Stations (on this build's map line) of one-off rows of a feature in the roadside log."""
         path = getattr(self.sc, "work", self.sc.root) / "data/roadside_reference.csv"
@@ -645,6 +661,14 @@ class Paint:
                     else:                                             # no mouth built there: nothing to paint it on
                         self.stats["side_road_give_ways_seen_no_mouth"] = self.stats.get("side_road_give_ways_seen_no_mouth", 0) + 1
                         self.log.append(("give_way_side_road_not_drawn_no_mouth", g, "seen (paint survey)"))
+                # 14 Dec 2026 (Chris: "the double dashed white line runs all the way across the junction in many
+                # places; a typical junction would only use this half way across"). The line ran from one end of the
+                # mouth to the other (side-road width plus both bellmouth splays). TSM chapter 5 (diagram 1003): on a
+                # two-way side road it covers the approach half only, from the kerb to the side road's centre line,
+                # with a short centre line running back from it; the exit half is unmarked. Traffic keeps left, so
+                # the approach half of a road joining on the left is the one further along the lap, and on the right
+                # the one before. data/give_way_width.csv: mouths a film shows painted the whole way (wide mouths).
+                full_at = self.give_way_widths("LR"[col])
                 for a, b, basis, stop in spans:
                     a, b = a + 0.5 / step, b - 0.5 / step
                     mid = (a + b) / 2
@@ -652,9 +676,31 @@ class Paint:
                         self.band("line_white", a, b, *beyond_edge(0.05, 0.35))
                         self.log.append(("stop_line_side_road", mid, "seen"))
                     else:
-                        self.dashes("line_white", a, b, *beyond_edge(0.05, 0.25), 0.6, 0.3, phase=a)
-                        self.dashes("line_white", a, b, *beyond_edge(0.55, 0.75), 0.6, 0.3, phase=a)
-                        self.log.append(("give_way_side_road", mid, "seen (paint survey)" if basis == "survey" else "rule"))
+                        full = (not c["give_way_half_width"]
+                                or any(a - 25 / step <= g <= b + 25 / step for g in full_at))
+                        if full:
+                            parts = [(a, b)]
+                            self.stats["side_road_give_ways_full_width"] = self.stats.get("side_road_give_ways_full_width", 0) + 1
+                        else:
+                            # the side road's centre: the mouth centre(s) scenery.junctions() built in this span
+                            centres = sorted(float(r_) for r_, _, _ in mouths if a - 1 <= r_ <= b + 1) or [mid]
+                            parts = []
+                            for k_, r_ in enumerate(centres):
+                                lo_ = max(a, (centres[k_ - 1] + r_) / 2) if k_ else a     # mouths that run together
+                                hi_ = min(b, (r_ + centres[k_ + 1]) / 2) if k_ + 1 < len(centres) else b
+                                cut = r_ + (0.05 if col == 0 else -0.05) / step
+                                part = (cut, hi_) if col == 0 else (lo_, cut)
+                                if (part[1] - part[0]) * step >= 1.0:
+                                    parts.append(part)
+                                cl = c["give_way_centre_m"]
+                                if cl > 0:                            # centre line back from the give-way line
+                                    self.band("line_white", r_ - 0.05 / step, r_ + 0.05 / step, *beyond_edge(0.75, 0.75 + cl))
+                            self.stats["side_road_give_ways_half_width"] = self.stats.get("side_road_give_ways_half_width", 0) + 1
+                        for pa, pb in parts:
+                            self.dashes("line_white", pa, pb, *beyond_edge(0.05, 0.25), 0.6, 0.3, phase=pa)
+                            self.dashes("line_white", pa, pb, *beyond_edge(0.55, 0.75), 0.6, 0.3, phase=pa)
+                        self.log.append(("give_way_side_road" + ("" if full else "_half"), mid,
+                                         "seen (paint survey)" if basis == "survey" else "rule"))
                     self.stats["side_road_give_ways"] = self.stats.get("side_road_give_ways", 0) + 1
                     if basis == "survey":
                         self.stats["side_road_give_ways_seen"] = self.stats.get("side_road_give_ways_seen", 0) + 1
