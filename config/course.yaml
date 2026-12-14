@@ -765,6 +765,11 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       gorse: "gorse|scrub|bracken|heather|whin"
       solid: "dense|thick|continuous|tall|tunnel|overhang|tree|clipped|trimmed|privet|ivy"
       solid_note_m: 1.6
+      # review-v0.23.0 finding 1 (plan item 5): gorse, scrub or bracken the note places behind, beyond or in the field
+      # does not choose the form ("clipped hedge with gorse behind" 16,770-16,869 L and "clipped hawthorn hedge ...
+      # gorse behind" 17,270-17,399 R were drawn tall_gorse, gappy; the 2023 frames 358.4 s and 368-370 s show neat
+      # clipped hedges). SEEN. false = as 0.23.0.
+      ignore_placed: true
   survey_heights:
     enabled: true
     vary: 0.10

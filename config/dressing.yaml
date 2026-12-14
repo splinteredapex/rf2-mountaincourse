@@ -45,23 +45,34 @@ poles:
   # Pole lines the strips show (out/pole_audit/strips*, not committed). Side SEEN in the 2023 film (time = the line's
   # first and last frame) and, where noted, the 2025 film; spacing from the survey's pole rows; type ESTIMATED.
   film_lines:
-    - {from_m: 5560, to_m: 7060, side: R, spacing_m: 55, type: lv, film: "2023 film 134-157 s; 2025 film 114-132 s wires", why: "Ballagarey to Glen Vine: poles and wires on the right (survey 5,593-7,014 R); the rule had them on the left"}
-    - {from_m: 8060, to_m: 8170, side: R, spacing_m: 50, type: lv, film: "2023 film 172-173 s; 2025 film 144 s", why: "Crosby to the Highlander: poles 8,070-8,161 R"}
-    - {from_m: 10110, to_m: 10680, side: L, spacing_m: 50, type: lv, film: "2023 film 209-221 s", why: "Ballacraine approach: wires on the left (10,200, 10,500), timber pole 10,600 L"}
+    # Line ends re-read 14 Dec (review-v0.23.0 4, plan item 4): 2023 frames every 20 m for 160 m either side of each end
+    # (tools/film_survey.py frame); was the 100 m strip. Moved ends say what the frames show; the others agree within
+    # about half a spacing or are hidden by trees. SEEN: the first and last pole; ESTIMATED: stations +-10 m.
+    # Glen Vine (was one line 5,560-7,060 R): the line crosses to the left through the crossroads and back. Frames
+    # 5,860 (pole with lantern R, about 5,880), 5,960 (lamp-carrying pole L beyond the red and white blocks, about
+    # 5,990; wires across to the right), 6,060 (the blue-padded lamp pole L beside the camera; survey 6,059 L 'pole with
+    # lamp', raceday pad 6,093 L), 6,100-6,120 (wires back across), 6,160 and 6,200 (lamp poles R; survey 6,151, 6,213 R).
+    - {from_m: 5590, to_m: 5930, side: R, spacing_m: 55, type: lv, film: "2023 film 135-140 s; 2025 film 114-118 s wires", why: "Ballagarey to Glen Vine: poles and wires on the right (survey 5,593-5,781 R; 2023 frames 5,580 and 5,660 first poles, 5,860 lamp pole)"}
+    - {from_m: 5985, to_m: 6090, side: L, spacing_m: 50, type: lv, film: "2023 film 140.5-142.4 s", why: "Glen Vine crossroads: the line on the left (2023 frames 5,960 and 6,060; survey 6,059 L; pads 6,032 L and 6,093 L)"}
+    - {from_m: 6100, to_m: 7020, side: R, spacing_m: 55, type: lv, film: "2023 film 143-157 s; 2025 film 120-132 s wires", why: "Glen Vine to Crosby: poles and wires on the right (survey 6,092 R (2025), 6,151-7,014 R); 2023 frames 6,960-7,000 last pole about 7,015, none at 7,040-7,080"}
+    - {from_m: 8070, to_m: 8215, side: R, spacing_m: 48, type: lv, film: "2023 film 172-173 s; 2025 film 144 s", why: "Crosby to the Highlander: poles 8,070-8,161 R; 2023 frames 8,070, 8,110, 8,150 (blue pad) and 8,200 poles beside the camera, none at 8,230-8,330"}
+    - {from_m: 10160, to_m: 10680, side: L, spacing_m: 50, type: lv, film: "2023 film 209-221 s", why: "Ballacraine approach: wires on the left (10,200, 10,500), timber pole 10,600 L; 2023 frames 9,950-10,110 no pole, 10,130 the first ahead on the left"}
     - {from_m: 10990, to_m: 11820, side: L, spacing_m: 45, type: concrete, film: "2023 film 226-240 s; 2025 film 191-202 s", why: "Greeba: concrete and timber poles on the left every 40-50 m (survey 10,992-11,811 L)"}
     - {from_m: 17240, to_m: 17720, side: R, spacing_m: 48, type: lv, film: "2023 film 364-373 s; 2025 film 305-310 s", why: "Cronk-y-Voddy to Handley's: poles in the right hedge (survey 17,246-17,714 R)"}
-    - {from_m: 20110, to_m: 20250, side: L, spacing_m: 45, type: lv, film: "2023 film 417-420 s", why: "pole and wires on the left (survey 20,117-20,241 L)"}
-    - {from_m: 20960, to_m: 21350, side: L, spacing_m: 55, type: lv, film: "2023 film 437-445 s", why: "poles on the left (survey 20,971-21,344 L)"}
+    - {from_m: 20065, to_m: 20330, side: L, spacing_m: 45, type: lv, film: "2023 film 416-421 s", why: "pole and wires on the left (survey 20,117-20,241 L); 2023 frames: first pole about 20,065 (20,050 frame), poles on to the chapel junction (20,310 and 20,330 frames), none from 20,350"}
+    - {from_m: 20985, to_m: 21350, side: L, spacing_m: 55, type: lv, film: "2023 film 437-445 s", why: "poles on the left (survey 20,971-21,344 L)"}
     - {from_m: 22520, to_m: 22820, side: L, spacing_m: 50, type: lv, film: "2023 film 470-476 s", why: "Kirk Michael approach: poles on the left (22,500, 22,600, 22,800 L; survey 22,529-22,628 L)"}
-    - {from_m: 24400, to_m: 25050, side: R, spacing_m: 50, type: lv, film: "2023 film 507-519 s; 2025 film 415-423 s", why: "Kirk Michael to Rhencullen: poles and wire on the right (survey 24,406, 24,657-25,041 R)"}
+    - {from_m: 24700, to_m: 25050, side: R, spacing_m: 50, type: lv, film: "2023 film 513-519 s; 2025 film 415-423 s", why: "Kirk Michael to Rhencullen: poles and wire on the right (survey 24,657-25,041 R). Was from 24,400 (review-v0.23.0 4): 2023 frames 24,420-24,580 clear sky on the right, first poles in the 24,600-24,700 frames, one beside the camera at 24,700"}
     - {from_m: 25430, to_m: 25560, side: R, spacing_m: 50, type: lv, film: "2023 film 525-528 s", why: "Rhencullen: pole and wire on the right (25,400 R; survey 25,437-25,550 R)"}
-    - {from_m: 27340, to_m: 28720, side: R, spacing_m: 50, type: hv, film: "2023 film 559-589 s; 2025 film 457-480 s", why: "Ballaugh: poles and wires on the right through the village and out to the Ginger Hall road (survey 27,348-28,705 R)"}
-    - {from_m: 30280, to_m: 30660, side: L, spacing_m: 50, type: lv, film: "2023 film 616-622 s", why: "Quarry Bends approach: timber poles on the left (survey 30,290-30,646 L)"}
+    - {from_m: 27380, to_m: 28720, side: R, spacing_m: 50, type: hv, film: "2023 film 559-589 s; 2025 film 457-480 s", why: "Ballaugh: poles and wires on the right through the village and out to the Ginger Hall road (survey 27,348-28,705 R)"}
+    - {from_m: 30230, to_m: 30720, side: L, spacing_m: 50, type: lv, film: "2023 film 615-623 s", why: "Quarry Bends approach: timber poles on the left (survey 30,290-30,646 L); 2023 frames: a pole beside the camera at 30,230 and 30,600, the last about 30,715 (30,700 frame)"}
     - {from_m: 32400, to_m: 33620, side: L, spacing_m: 50, type: lv, film: "2023 film 654-682 s; 2025 film 536-551 s", why: "Sulby crossroads and straight: poles on the left (survey 32,404-33,598 L)"}
     - {from_m: 34250, to_m: 35560, side: L, spacing_m: 55, type: lv, film: "2023 film 693-721 s", why: "Ginger Hall to Kerrowmoar: poles and wires on the left (survey 34,256-35,541 L; wires 34,500-34,700 and 35,100)"}
   # Wires across the road (a pole each side, or the line's pole within 30 m). SEEN in the films; OSM minor lines agree
   # at 13,021, 16,667, 19,498, 21,452, 25,020 and 56,119.
   crossings:
+    - {at_m: 5958, film: "2023 film 140.5 s: wires from the lamp pole on the left across to the right (Glen Vine)"}
+    - {at_m: 6100, film: "2023 film 142.8-143.1 s: wires back across to the right (Glen Vine)"}
     - {at_m: 6400, film: "2023 film 147.5 s"}
     - {at_m: 10720, film: "2023 film 220.9 s"}
     - {at_m: 16667, film: "2023 film 356.8 s (pole far left); OSM minor line"}
@@ -109,8 +120,14 @@ lamps:
        why: "Union Mills approach: green columns at the right-hand kerb in black pads with a green logo (2023 film 95.0-100.3 s; raceday 3,409-3,728 R)", film: "2023 film 95.8 s"}
     - {from_m: 3760, to_m: 4460, side: R, every_m: 55, style: column, look: metal_green,
        why: "Union Mills: green columns on the right behind the pavement or verge (2023 film 100.8-116.6 s); pads only where the films show one", film: "2023 film 113.0 s"}
-    - {from_m: 5760, to_m: 6600, side: R, every_m: 70, style: pole,
+    - {from_m: 5760, to_m: 5930, side: R, every_m: 70, style: pole,
        why: "Ballagarey and Glen Vine: lanterns on short brackets high on the timber poles on the right (2023 film 137.7-150.0 s)", film: "2023 film 139.5 s"}
+    # 14 Dec (review-v0.23.0 4): at Glen Vine crossroads the lamp poles are on the left (2023 frames 5,960 and 6,060:
+    # the lantern on the pole beyond the blocks and on the blue-padded pole), on the right again from 6,150 (6,160 frame)
+    - {from_m: 5985, to_m: 6090, side: L, every_m: 105, style: pole,
+       why: "Glen Vine crossroads: lanterns on the poles on the left (2023 film 140.5 and 142.1 s)", film: "2023 film 142.1 s"}
+    - {from_m: 6150, to_m: 6600, side: R, every_m: 70, style: pole,
+       why: "Glen Vine: lanterns on the timber poles on the right (2023 film 143.7-150.0 s)", film: "2023 film 143.7 s"}
     - {from_m: 7200, to_m: 7560, side: R, every_m: 45, style: column,
        why: "Crosby: galvanised columns at the back of the right-hand pavement (2023 film 159.7-164.0 s); a red pad at 7,220 R where the film shows it", film: "2023 film 161.4 s"}
     - {from_m: 38220, to_m: 38960, side: B, every_m: 50, style: heritage, look: render_teal,
@@ -231,6 +248,7 @@ race_day:
       # misread rows stand on the walls themselves, so the three clips above no longer meet a row; these do. The 2023
       # frames 918.0-919.9 s (true 43,559-43,651) show nothing on the right but the walls, the verge and the wire fence
       - {from_m: 43545, to_m: 43630, side: R, kinds: [air], enabled: true, why: "2025 film rows 43,551-43,573 and 43,595-43,626 R 'white with yellow-and-black band': the culvert walls W06 and W08 (2025 frames 755.6 and 756.2-756.5 s); 2023 film 918.0-919.9 s walls, verge and wire fence, no barrier. SEEN"}
+      - {from_m: 42940, to_m: 42980, side: L, kinds: [air], enabled: true, why: "2025 film row 42,948-42,977 L 'white with yellow-and-black band': the Guthrie's wall W02 misread (review-v0.23.0 3); the 2023 film 902.6 s (true 42,955) shows W01 and W02 bare. The black bale at 42,966 L (2023 903.0 s) stays (kind bales). SEEN"}
       - {from_m: 43010, to_m: 43035, side: R, kinds: [air], enabled: true, why: "2025 film row 43,018-43,030 R air fence: the Guthrie's wall W03 (2025 frames 743.9-744.15 s, data/mountain_white_walls.csv); the 2023 film 904.4 s shows the wall bare. SEEN"}
       - {from_m: 45575, to_m: 45615, side: B, kinds: [bales], enabled: true, why: "2023 film rows 45,584-45,611 'white wrapped bales on armco': the culvert walls W09-W10 (948.65 s)"}
       - {from_m: 45920, to_m: 45965, side: B, kinds: [bales], enabled: true, why: "2023 film rows 45,926-45,962 'white wrapped bales continuous along armco': the culvert walls W11-W12 (954.05 s)"}

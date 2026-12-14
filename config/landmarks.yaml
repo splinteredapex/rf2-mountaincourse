@@ -42,7 +42,12 @@ landmarks:
     # 5.3 m, truss 1.9 m, ramp lengths.
     # (The other green bridge, Lezayre Road at 37,576 m, is a flat lattice span: 2023 onboard 759.3 s; unchanged.)
     footbridges:
-      - {station_ref: 59155, within_m: 80, form: arch, look: copper_green, rise_m: 0.7, clearance_m: 5.3}
+      # at_m (14 Dec, coordinator check of render 02_bedstead): the map's footway crosses at 59,155 m, 28 m past where the
+      # 2023 onboard passes under it. Frames at true stations: 59,100 (1218.26 s) the bridge 20-30 m ahead, 59,120
+      # (1218.78 s) just ahead overhead, 59,135 (1219.15 s) behind the camera, 59,150 (1219.52 s) hedges and grass bank
+      # only. At 59,155 the trestles stood beside a camera at 59,150 (the teal frames above the hedges). SEEN: the
+      # station +-5 m. at_m removed = the map's station.
+      - {station_ref: 59155, within_m: 80, at_m: 59127, form: arch, look: copper_green, rise_m: 0.7, clearance_m: 5.3}
       # The Bungalow, 49,741 m (13 Dec; review-v16v 4: v16v drew vertical stair towers). 2023 onboard 1029.8-1031.2 s and
       # photograph Geograph 8403065 (D. Dixon, 8 Oct 2025, CC BY-SA 2.0, looking along the road the riders' way): a flat
       # dark grey steel span whose faces are a solid black banner (MONSTER ENERGY twice, white with green ENERGY and claw),

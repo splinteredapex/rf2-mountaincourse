@@ -612,8 +612,12 @@ class Landmarks:
             # a bridge whose shape a film or photograph shows (config `footbridges:` list: station_ref, within_m, form ...)
             own = next((fb for fb in it.get("footbridges", []) or []
                         if abs(float(sc.st[k]) - float(sc.st[self._station_index(fb["station_ref"])])) < float(fb.get("within_m", 60.0))), {})
+            # at_m: where the film shows the bridge when the map's footway stands off it (Bedstead, 14 Dec: the map's
+            # 59,155 m against the 2023 onboard, which passes under at about 59,127 m)
+            if own.get("at_m") is not None:
+                k = self._station_index(float(own["at_m"]))
             self._footbridge({"name": nm or "footbridge", **({"look": seen[0]} if seen else {}),
-                              **{k_: v_ for k_, v_ in own.items() if k_ not in ("station_ref", "within_m")}}, lay, surface, P, k=k,
+                              **{k_: v_ for k_, v_ in own.items() if k_ not in ("station_ref", "within_m", "at_m")}}, lay, surface, P, k=k,
                              kind="RaceDay" if race else "Bridges",
                              banner=race or any(abs(float(sc.st[k]) - s_) < 60.0 for s_ in ban_st))
             self.rows[-1].update(name=f"Footbridge{': ' + nm if nm else ''}", type="footbridge",

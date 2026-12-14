@@ -318,6 +318,17 @@ def smoothstep(t):
     return t * t * (3 - 2 * t)
 
 
+
+def placed_growth_stripped(note: str, growth: str) -> str:
+    """The note without the gorse, scrub or bracken it places off the bank (review-v0.23.0 finding 1, plan item 5):
+    "with gorse behind", "bracken beyond", "gorse in the field", "open field with gorse". Within one clause (commas and
+    semicolons end it), so "gorse; dry-stone wall behind" keeps its gorse."""
+    g = f"(?:{growth})"
+    where = r"(?:behind|beyond|in the fields?|in fields|above|up the (?:slope|hill)|on the hillside)"
+    note = re.sub(rf"\b{g}\w*(?:[ /-]+(?!{where})[\w/-]+){{0,3}}?[ ]+{where}\b", " ", note, flags=re.I)
+    note = re.sub(rf"\b(?:behind|beyond|fields?)\b(?:[ ]+[\w-]+){{0,2}}?[ ]+(?:with |of )?{g}\w*", " ", note, flags=re.I)
+    return note
+
 class Surface:
     """Ground height anywhere in the build: the corridor grid (by station and offset), else the far terrain."""
 
@@ -3680,6 +3691,8 @@ class Scenery:
             solid       a tall, dense, clipped hedge or hedge bank, or one with trees (class high, the note's words, or a
                         stated height of solid_note_m or more): the 0.20.0 solid form at the film's height
             default     anything else (no word on what grows): the 0.20.0 form; ESTIMATED (manx_forms.csv)
+        by_class.ignore_placed (review-v0.23.0 5): gorse the note places behind, beyond or in the field ("clipped
+        hedge with gorse behind", 16,770-16,869 L; 17,270-17,399 R) grows off the bank, so it does not choose the form.
         SEEN: the class and the note per row. by_class.enabled: false = the gappy form on every hedge bank (0.21.0)."""
         bc = (self.c.get("manx_banks") or {}).get("by_class") or {}
         if not bc.get("enabled", False):
@@ -3689,6 +3702,8 @@ class Scenery:
         if value not in ("hedge", "hedge_bank"):
             return "default"
         note = note or ""
+        if bc.get("ignore_placed", False):
+            note = placed_growth_stripped(note, bc.get("gorse", r"gorse|scrub|bramble|bracken|heather|whin"))
         g_ = re.search(bc.get("gorse", r"gorse|scrub|bramble|bracken|heather|whin"), note, re.I) and \
             not re.search(r"\bno (gorse|scrub)", note, re.I)
         s_ = re.search(bc.get("solid", r"dense|thick|continuous|tall|tunnel|overhang|tree|clipped|trimmed|privet|ivy"), note, re.I)

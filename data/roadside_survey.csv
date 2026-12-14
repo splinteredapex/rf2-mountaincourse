@@ -3290,7 +3290,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 24385,24391,R,edge,rendered_wall,mid,1,white rendered wall; house with balcony behind,high,video_harrison,414.1,414.2
 24391,24467,R,edge,sod_bank,high,1,steep grass bank with stone wall on top; overhead wires,high,video_harrison,414.2,415.7
 24400,24474,R,edge,stone_wall,mid,3-5,dry-stone wall ~1.3 m behind a wide grass verge; telegraph pole ~24350; bus stop flag ~24408,high,video_2023,507.3,508.7
-24406,24406,R,furniture,telegraph_pole,,,,med,video_2023,507.4,507.4
+24406,24406,R,furniture,telegraph_pole,,5+,"14 Dec, review-v0.23.0 4: the pole stands behind the wide verge, wires across the road to a pole on the left; the verge itself is clear in the 24,420-24,580 frames",med,video_2023,507.4,507.4
 24428,24428,R,furniture,road_sign,,,white sign on a post,low,video_2023,507.8,507.8
 24434,24467,L,edge,garden_wall_low,low,2,white houses behind low stone wall,low,video_harrison,415.0,415.7
 24438,24454,L,building,house_detached,,3-5,white house,med,video_2023,508.0,508.3
@@ -5378,7 +5378,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 42713,42958,R,edge,open_grass,low,2,"grass slope, no fence close",med,video_2023,897.0,902.7
 42941,42984,L,edge,barrier_temp,mid,1,white and yellow air-fence along left at a blue sign,low,video_harrison,741.6,742.9
 42947,43040,L,edge,sod_bank,mid,1,"grass bank, white painted kerb mark",med,video_2023,902.3,904.9
-42958,42986,R,edge,bridge_parapet,mid,1,"white-painted armco with yellow band (13 Dec, mountain walls: misread; the frames show a whitewashed stone culvert wall with castellated coping and a black-yellow-black band near the foot, bare; drawn from data/mountain_white_walls.csv)",med,video_2023,902.7,903.7
+42958,42962,R,edge,bridge_parapet,mid,1,"14 Dec, review-v0.23.0 sweep: trimmed from 42,986 to 42,962, the end of W01 (data/mountain_white_walls.csv; 2023 902.0-902.8 s); white-painted armco with yellow band (13 Dec, mountain walls: misread; the frames show a whitewashed stone culvert wall with castellated coping and a black-yellow-black band near the foot, bare; drawn from data/mountain_white_walls.csv)",med,video_2023,902.7,903.7
 42960,42960,L,furniture,road_sign,,2,blue sign with arrow,med,video_harrison,742.2,742.2
 42980,42980,R,opening,junction_lane,,,hatched road markings and widened carriageway ahead; mouth side and nature uncertain; marshals at right,low,video_harrison,742.8,742.8
 42980,42980,R,side_road,open,,,not seen; open moor; probably a track,low,video_harrison,742.8,742.8
@@ -5415,7 +5415,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 43555,43577,L,building,other,,1,"teal marshal cabin on scaffold tower, padded base",high,video_2023,917.9,918.4
 43564,43564,L,furniture,marshal_post,,1,scaffold tower with marshals,high,video_2023,918.1,918.1
 43572,43646,L,edge,bridge_parapet,mid,1,"white-painted armco with yellow band (13 Dec, mountain walls: misread; the frames show a whitewashed stone culvert wall with castellated coping and a black-yellow-black band near the foot, bare; drawn from data/mountain_white_walls.csv)",med,video_2023,918.3,919.8
-43591,43667,R,edge,bridge_parapet,mid,1,"white-painted armco with yellow band (13 Dec, mountain walls: misread; the frames show a whitewashed stone culvert wall with castellated coping and a black-yellow-black band near the foot, bare; drawn from data/mountain_white_walls.csv)",med,video_2023,918.7,920.2
+43591,43638,R,edge,bridge_parapet,mid,1,"14 Dec, review-v0.23.0 2: trimmed from 43,667 to 43,638, where W08 ends beside the camera (2023 919.65 s; 919.88 s posts and wire only); white-painted armco with yellow band (13 Dec, mountain walls: misread; the frames show a whitewashed stone culvert wall with castellated coping and a black-yellow-black band near the foot, bare; drawn from data/mountain_white_walls.csv)",med,video_2023,918.7,920.2
 43593,43620,L,edge,rock_cutting,high,1,"rock netting: steel mesh pinned over a broken-rock cutting about 2 m high, between the two Mountain Mile culverts (W05, W07); grass and heather above",high,video_2023,918.72,919.25
 43593,43618,R,edge,fence_post_wire,low,2,"posts and wire on the falling slope, grass verge in front, between the two culverts (W06, W08)",high,video_2023,918.72,919.15
 43617,44299,R,edge,open_grass,low,2,grass verge and open moor; black/white marker post near 43885; side often hidden,low,video_harrison,756.4,765.0
@@ -6170,7 +6170,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 59422,59422,R,opening,junction_road,,0,"estate road to the right with house, concrete panel fence and parked car",med,video_2023,1227.4,1227.4
 59422,59422,R,side_road,houses_both,,0,seen about 25 m; level,low,video_2023,1227.4,1227.4
 59426,59426,L,furniture,street_lamp,,2,tall lamp column on bank,high,video_2023,1227.5,1227.5
-59426,59569,R,edge,hedge_bank,high,1,"tall ivy and shrub covered bank with trees, dark and shaded",high,video_2023,1227.5,1231.0
+59465,59569,R,edge,hedge_bank,high,1,"tall ivy and shrub covered bank with trees, dark and shaded (14 Dec, review-v0.23.0 6: start moved from 59,426 to 59,465; 2023 frames at true 59,420 (1227.4 s) show a low clipped hedge and a concrete panel fence in front of the houses, 59,460 the tall hedge starting just ahead; config scenery survey_edge_fixes 59,250-59,480 R already draws the low hedge)",high,video_2023,1227.5,1231.0
 59463,59500,R,building,house_detached,,3-5,grey and white house behind a brick wall,low,video_harrison,1015.4,1016.1
 59463,59505,R,edge,garden_wall_low,mid,2,"brick wall with fence panels, house behind",med,video_harrison,1015.4,1016.2
 59468,59468,R,opening,drive,,2,"gated drive to a house, wrought-iron gate",low,video_harrison,1015.5,1015.5

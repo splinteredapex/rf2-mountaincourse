@@ -140,3 +140,25 @@ are in the `Wires` instance, which the shadow settings decide).
   25.6-27.3 km): a 20 m pass of those stretches would find them.
 - Greeba: 3 line poles find no room (`poles_no_room`); move them onto the wall line if the films show them there.
 - Drop wires from the poles to the houses (Glen Vine, Ballaugh) are not drawn.
+
+## Line ends re-read at 20 m (14 Dec, review-v0.23.0 4)
+
+Each of the 14 lines' ends was cut from the 2023 onboard every 20 m for 160 m either side (17 frames per end, at true
+stations through `film_survey.Alignment`; sheets in the session scratchpad, not committed). Moved (SEEN: the first or
+last pole in the frames; ESTIMATED: +-10 m):
+
+| line | was | now | frames |
+| --- | --- | --- | --- |
+| Glen Vine | 5,560-7,060 R | 5,590-5,930 R, **5,985-6,090 L**, 6,100-7,020 R; crossings 5,958 and 6,100 | 5,960 lamp pole L, 6,060 blue-padded lamp pole L, 6,160/6,200 lamp poles R, none past 7,020 |
+| Crosby to the Highlander | 8,060-8,170 R | 8,070-8,215 R | poles beside the camera at 8,070, 8,110, 8,150, 8,200 |
+| Ballacraine approach | 10,110 L | 10,160 L | none 9,950-10,110 |
+| 20.1 km | 20,110-20,250 L | 20,065-20,330 L | first at 20,050 frame, poles to the chapel junction |
+| 21 km | 20,960 L | 20,985 L | first pole about 20,985 |
+| Rhencullen | 24,400-25,050 R | 24,700-25,050 R | clear sky on the right 24,420-24,580; first poles 24,600-24,700 |
+| Ballaugh | 27,340 R | 27,380 R | first pole beside the camera at 27,380 |
+| Quarry Bends approach | 30,280-30,660 L | 30,230-30,720 L | poles beside the camera at 30,230 and 30,600; last about 30,715 |
+
+Agree within half a spacing, or hidden by trees (unchanged): Greeba (both ends), Cronk-y-Voddy to Handley's,
+21,350, Kirk Michael approach, 25,050, 25,430-25,560, 28,720, Sulby (32,400; 33,620 last seen about 33,540), Ginger
+Hall to Kerrowmoar. The Glen Vine lanterns follow the poles (lamp runs split the same way). The single survey pole at
+24,406 R stands behind the wide verge (setback 5+), its wires across to the left. Line poles 198 -> 196.
