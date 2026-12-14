@@ -124,7 +124,7 @@ class Dressing:
         (pilot render, 3,060 m: a group stood on the verge behind 20 m of sheeted blocks with the hedge behind
         them): such a group is marked soft and behind_edge passes over it."""
         sc = self.sc
-        soft_mats = ("air_fence", "af_ad_", "straw", "bale_", "barrier_red_white", "ad_banner_print_soft")
+        soft_mats = ("air_fence", "af_ad_", "straw", "bale_", "barrier_red_white", "af_banner_print")
         I, C, LO, HI, H, BK, SF, BH = [], [], [], [], [], [], [], []
         for pts, h, w, mat, kind, base in getattr(sc, "edge_log", []):
             if len(pts) < 2 or base > 0.5 or h < min_h:
