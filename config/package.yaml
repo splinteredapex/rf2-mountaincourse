@@ -1,7 +1,7 @@
 # What the install file says about itself (pipeline/package_files.py). `version` is the build number, major.minor.patch
 # (Chris, 13 Dec 2026; rules in CLAUDE.md "Versions"): set it before each build.
 name: Snaefell Mountain Course
-version: 0.24.0
+version: 0.25.0
 author: SplinteredApex
 category: Road course
 description: >-
