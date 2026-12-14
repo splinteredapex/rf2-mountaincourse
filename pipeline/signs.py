@@ -26,7 +26,9 @@ from types import SimpleNamespace
 import numpy as np
 import yaml
 
-from sign_faces import Faces, DIAGRAM, text_width_m, map_sign_layout, stack_layout, parse_stack, HEAVY, AMBER, BLACK, WHITE
+from sign_faces import Faces, DIAGRAM, SHAPE, text_width_m, map_sign_layout, stack_layout, parse_stack, HEAVY, AMBER, BLACK, WHITE
+
+DISC_KINDS = {k for k, v in SHAPE.items() if v == "disc"}
 
 # How far beyond the road edge a data/direction_sign_audit.csv row's posts stand, by its mount (else the verge default):
 # behind_wall = on the bank behind a low roadside wall (Braddan 2,456 m L, Street View 2017: the posts about 1.5 m
@@ -170,8 +172,7 @@ class Signs:
         rep = self.c.get("repeaters_every_m", 0)
         for b in ch:
             new, old = v[b], v[b - 1]
-            fn = self.roundel(new, b)
-            fo = self.roundel(old, b)
+            fn, fo = self.back_to_back(self.roundel(new, b), self.roundel(old, b))
             for side in (1, -1):                       # terminal signs on both sides, back to back
                 self.add(b, side, +1, [fn], rear=[fo], basis="mapped (OSM speed limit)" if new and old else
                          "mapped limit / derestricted where unmapped (estimated)", what="speed_terminal",
@@ -588,8 +589,12 @@ class Signs:
                     gone[q["what"]] = gone.get(q["what"], 0) + 1
                     continue
                 if board:                    # the film shows it on a backing board (reverse check, 14 Dec)
-                    q["front"] = [self.boarded(k, board) for k in q["front"]]
-                    q["rear"] = [self.boarded(k, board) for k in q["rear"]]
+                    if len(q["front"]) == 1 and len(q["rear"]) == 1:      # a terminal pair: one board, back to back
+                        fk, rk = self.back_to_back(q["front"][0], q["rear"][0], board)
+                        q["front"], q["rear"] = [fk], [rk]
+                    else:
+                        q["front"] = [self.boarded(k, board) for k in q["front"]]
+                        q["rear"] = [self.boarded(k, board) for k in q["rear"]]
             out.append(q)
         self.recs = out
         for w, k in gone.items():
@@ -614,22 +619,64 @@ class Signs:
             if st and t != "belisha":
                 self.stats[st] = self.stats.get(st, 0) + k
 
-    def boarded(self, key, board="yellow", plate=""):
+    def boarded(self, key, board="yellow", plate="", plate_space=False):
         """The face `key` on a backing board (columns board / plate of data/sign_audit.csv; the Island's limits and
         warnings stand on yellow boards, 2023 film throughout). The board is 1.25 x the face wide with a 10 %
         margin; a plate (lines split by '/', 'red:' = white on red) takes the bottom fifth. Sizes ESTIMATED from
-        the 2023 frames (the Kirk Michael 30, 468.6 s)."""
+        the 2023 frames (the Kirk Michael 30, 468.6 s). plate_space: keep the plate's fifth bare (the rear of a
+        back-to-back board whose front carries a plate), so both faces are one board of one size."""
         if not board and not plate:
             return key
         it = self.faces.items[key]
         w, h = it["w_m"], it["h_m"]
         W = w / 0.8
-        H = (h + 0.2 * W) / (0.8 if plate else 1.0)
+        H = (h + 0.2 * W) / (0.8 if plate or plate_space else 1.0)
         bg = "white"
         if plate.startswith("red:"):
             plate, bg = plate[4:], "red"
+        extra = {"plate_space": True} if plate_space and not plate else {}
         return self.faces.add("backed", round(W, 3), round(H, 3), inner=it["kind"], board=board or "yellow",
-                              plate=plate, plate_bg=bg, **it["params"])
+                              plate=plate, plate_bg=bg, **extra, **it["params"])
+
+    def resized(self, key, w, h):
+        it = self.faces.items[key]
+        return self.faces.add(it["kind"], round(w, 3), round(h, 3), **it["params"])
+
+    def back_to_back(self, front, rear, board="", plate=""):
+        """A face and the face for the other way on the same post, as ONE sign (review-v0.28.0 1.1: the 21 two-faced
+        terminals on yellow boards showed their rear board 0.19 m above the front one). The cause: each face was
+        sized on its own, from its own limit (roundel_mm: a 30 disc 600 mm, a 40 / NSL disc 750 mm), and boarded on
+        its own (1.25 x the disc), so the rear board of a 30|40 came out 0.94 m square behind a 0.75 m front, both
+        from the same foot. Here both discs take the larger diameter, both boards the same size, and the rear keeps
+        the front plate's space bare. Returns (front key, rear key)."""
+        if not rear:
+            return self.boarded(front, board, plate), None
+        F = self.faces
+        fi, ri = F.items[front], F.items[rear]
+        if fi["kind"] in DISC_KINDS and ri["kind"] in DISC_KINDS:
+            d = max(fi["w_m"], ri["w_m"])
+            front, rear = self.resized(front, d, d), self.resized(rear, d, d)
+        elif (fi["w_m"], fi["h_m"]) != (ri["w_m"], ri["h_m"]):
+            w, h = max(fi["w_m"], ri["w_m"]), max(fi["h_m"], ri["h_m"])
+            front, rear = self.resized(front, w, h), self.resized(rear, w, h)
+        if board or plate:
+            return self.boarded(front, board, plate), self.boarded(rear, board or "yellow", plate_space=bool(plate))
+        return front, rear
+
+    def stack_faults(self, r):
+        """How a sign's rear faces differ from its front ones (build check, review-v0.28.0 3.1): each rear face must
+        be the same size as the front face at the same place in the stack, so it stands exactly behind it (same foot,
+        same centre); no rear face may stand where there is no front face. [] = one sign, back to back."""
+        F, out = self.faces, []
+        for j, k in enumerate(r["rear"]):
+            if j >= len(r["front"]):
+                out.append(f"rear face {j} ({F.items[k]['kind']}) has no front face to stand behind")
+                continue
+            fw, fh = F.size_m(r["front"][j])
+            rw, rh = F.size_m(k)
+            if abs(fw - rw) > 0.002 or abs(fh - rh) > 0.002:
+                out.append(f"face {j}: front {fw:.3f}x{fh:.3f} m, rear {rw:.3f}x{rh:.3f} m")
+        return out
 
     def _above(self, what, mph):
         """A face stacked above the main one (data/sign_audit.csv column above): one_way (diagram 652, arrow ahead,
@@ -648,7 +695,11 @@ class Signs:
         kind, text = r["sign"], (r["text"] or "").strip()
         mph = self.mph_at(i)
         basis = f"seen ({r['film']} {r['film_t_s']} s; data/sign_audit.csv)"
+        # offset_m: the post's distance beyond the road edge where the film shows it set back (else the verge default)
+        off_m = float(r["offset_m"]) if (r.get("offset_m") or "").strip() else None
         kw = dict(basis=basis, what=kind, text=text, prio=1, ignore_gap=True)
+        if off_m is not None and kind != "chevron":
+            kw["off"] = off_m
         h0 = float(r["lower_edge_m"]) if r.get("lower_edge_m") else None
         t = np.array([self.sc.te[i], self.sc.tn[i]])
         lv = np.array([self.sc.le[i], self.sc.ln[i]])
@@ -658,7 +709,7 @@ class Signs:
             new, _, old = text.partition("|")
             num = lambda s_: 0 if s_.strip().upper() in ("", "NSL") else int(s_)
             fn, fo = self.roundel(num(new), i), (self.roundel(num(old), i) if old else None)
-            fn, fo = self.boarded(fn, board, plate), (self.boarded(fo, board) if fo else None)
+            fn, fo = self.back_to_back(fn, fo, board, plate)
             self.add(i, side, d_ or 1, [fn, up], rear=[fo] if fo else None, h0=h0, **kw)
         elif kind == "speed_repeater":
             self.add(i, side, d_ or 1, [self.repeater(int(text))], h0=h0, **kw)
@@ -669,7 +720,7 @@ class Signs:
             if colour.strip() == "black_yellow":         # the Mountain boards: on black legs, a little smaller (ESTIMATED)
                 face = self.faces.add("chevron", round(w * 0.8, 3), round(h * 0.8, 3), right=way.strip() == "right",
                                       colour="black_yellow")
-            self.add(i, side, d_ or 1, [face], off=1.2, h0=h0, **kw)
+            self.add(i, side, d_ or 1, [face], off=off_m if off_m is not None else 1.2, h0=h0, **kw)
         elif kind in ("give_way", "stop"):
             s = self.c[f"{kind}_mm"] / 1000
             face = self.faces.add("give_way", s * 2 / math.sqrt(3), s) if kind == "give_way" else self.faces.add("stop", s, s)
@@ -717,7 +768,9 @@ class Signs:
             if h0 is None and p.get("lower_edge"):
                 h0 = float(p["lower_edge"])
             kw["text"] = p.get("lines", "")
-            self.add(i, side, d_ or 1, [face], h0=h0, off=float(p["off"]) if p.get("off") else None, **kw)
+            if p.get("off"):
+                kw["off"] = float(p["off"])
+            self.add(i, side, d_ or 1, [face], h0=h0, **kw)
         else:
             return False
         return True
@@ -922,6 +975,9 @@ class Signs:
             else:
                 x = float(r["size_mm"]) / 1000 / 6 if r["size_mm"] else self.c["x_height_m"]["plate"]
                 face = self.text_face("plate", tuple(r["text"].split("|")), x)
+            # column board (review-v0.28.0 1.5 / plan 8): the 13 Dec rows predate the reverse check's boards; yellow
+            # where the film shows the face on a backing board (Windy Corner, 2023 onboard 1075.0 s)
+            face = self.boarded(face, (r.get("board") or "").strip())
             self.add(i, side, d_, [face], basis=f"{r['basis']} (data/signs_manual.csv)", what=f"{kind}:{r['symbol'] or r['text']}",
                      text=r["notes"], prio=0, ignore_gap=True)
             self.stats["manual"] = self.stats.get("manual", 0) + 1
@@ -972,17 +1028,27 @@ class Signs:
             t = np.array([sc.te[i], sc.tn[i]])
             lvec = np.array([sc.le[i], sc.ln[i]])
             pav = bool(sc.pav[i, 0 if side > 0 else 1]) if hasattr(sc, "pav") else False
+            f = r["f"] if r["f"] is not None else -r["d"] * t
+            f = np.asarray(f, float)
+            f = f / np.linalg.norm(f) if np.linalg.norm(f) > 1e-9 else t          # a beacon faces nowhere
+            wide = max([F.size_m(k)[0] for k in r["front"] + r["rear"]] or [0.3 if r["posts"] == "belisha" else 0.0])
             if r["pos"] is not None:
                 xy = np.asarray(r["pos"], float)
             else:
                 off = r["off"] if r["off"] is not None else (c["footway_offset_m"] if pav else c["edge_offset_m"])
                 if pav and r["posts"] != "belisha":
                     off = max(off, c["footway_offset_m"])
+                # the plate's own reach toward the road (review-v0.28.0 1.9): edge_offset_m is to the POST, so a plate
+                # square to the road reaches half its width nearer. The backed boards of the reverse check (1.30 m
+                # warnings, 0.94 m terminals) reached past the 0.6 m verge offset into the lane (19 signs placed in
+                # the road, 136 moved by off_road). Set the post out so the plate's near edge is road_clearance_m
+                # clear from the start; off_road stays as the fallback (curves, other parts of the course nearby).
+                reach = wide / 2 * abs(float(np.array([-f[1], f[0]]) @ lvec))
+                need = reach + float(c.get("road_clearance_m", 0.45)) + 0.01
+                if (self.c.get("plate_clearance") or {}).get("enabled", True) and off < need:
+                    off = need
+                    self.stats["signs_set_out_for_plate"] = self.stats.get("signs_set_out_for_plate", 0) + 1
                 xy = np.array([sc.pe[i], sc.pn[i]]) + lvec * side * (sc.half[i] + off)
-            f = r["f"] if r["f"] is not None else -r["d"] * t
-            f = np.asarray(f, float)
-            f = f / np.linalg.norm(f) if np.linalg.norm(f) > 1e-9 else t          # a beacon faces nowhere
-            wide = max([F.size_m(k)[0] for k in r["front"] + r["rear"]] or [0.3 if r["posts"] == "belisha" else 0.0])
             xy, r["moved"] = self.off_road(xy, np.array([-f[1], f[0]]), wide, lvec * side, r)
             z = float(self.surface(xy[0], xy[1])[0])
             if r["posts"] == "belisha":
@@ -1022,6 +1088,13 @@ class Signs:
                 r["post_xy"].append(p)
             r["z"] = z
             tris0 += 1
+        # build check (review-v0.28.0 3.1): a back-to-back pair is one sign; the rear faces stand exactly behind the
+        # front ones (draw stacks both from the same foot on the same post, so equal sizes = equal height and place)
+        bad = [(r, p) for r in self.recs if r["rear"] for p in self.stack_faults(r)]
+        self.stats["back_to_back_faults"] = len(bad)
+        if bad and (self.c.get("back_to_back_check") or "fail") == "fail":
+            raise RuntimeError("signs: back-to-back faces differ (config signs.yaml back_to_back_check):\n" + "\n".join(
+                f"  {self.s_map[r['i']]:.0f} {'L' if r['side'] > 0 else 'R'} {r['what']}: {p}" for r, p in bad))
         self.stats["signs_drawn"] = tris0
         self.stats["sign_faces"] = len(F.items)
         self.stats["sign_atlas_px"] = f"{F.img.shape[1]}x{F.img.shape[0]}"

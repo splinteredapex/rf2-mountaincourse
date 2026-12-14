@@ -30,6 +30,13 @@ warning_distance_m: {20: 30, 30: 45, 40: 80, 50: 130, 60: 180}
 edge_offset_m: 0.6             # post to the carriageway edge on a verge
 road_clearance_m: 0.45         # no part of a sign nearer the carriageway edge than this (TSM minimum 0.45 m): a sign
                                # whose plate or post would be, is moved out until it is clear (signs.off_road)
+# Set each post out so its plate's near edge is road_clearance_m clear from the start (review-v0.28.0 1.9: the 1.30 m
+# backed warnings and 0.94 m terminals reached past edge_offset_m into the lane: 19 placed in the road, 136 moved).
+# false = as 0.28.0 (post at edge_offset_m, off_road moves it). off_road stays the fallback either way.
+plate_clearance: {enabled: true}
+# Back-to-back faces (two-faced terminals) must be one sign: the rear face the same size as the front one at the same
+# place in the stack (review-v0.28.0 1.1). fail = the build stops on any pair that differs; warn = count it only.
+back_to_back_check: fail
 footway_offset_m: 0.5          # from the kerb where there is a pavement
 mount_height_m: 1.15           # lower edge of the lowest plate above the ground, on a verge
 footway_height_m: 2.1          # over a pavement (headroom)

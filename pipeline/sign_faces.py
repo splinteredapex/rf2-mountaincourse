@@ -1048,16 +1048,17 @@ def draw_one_way(img, way="ahead", **kw):
         arrowhead(d, (cx + sg * s * 0.4, cy), (sg, 0), H * 0.42, WHITE)
 
 
-def draw_backed(img, inner="speed", board="yellow", plate="", plate_bg="white", **kw):
+def draw_backed(img, inner="speed", board="yellow", plate="", plate_bg="white", plate_space=False, **kw):
     """A sign on a backing board (the Island's speed limits and warnings on yellow boards, the 2023 film throughout;
     14 Dec reverse check): the board, the inner face drawn by DRAW[inner] in its top part, a text plate beneath if
-    given. The inner face's own parameters pass through (mph, symbol, way, ...)."""
+    given (plate_space: the plate's fifth left bare, the rear of a back-to-back board whose front has a plate). The
+    inner face's own parameters pass through (mph, symbol, way, ...)."""
     W, H = img.size
     d = ImageDraw.Draw(img)
     rr = min(W, H) * 0.05
     d.rounded_rectangle([0, 0, W - 1, H - 1], radius=rr, fill=BOARD.get(board, YELLOW) + (255,))
     m = int(W * 0.1)
-    ph = int(H * 0.2) if plate else 0
+    ph = int(H * 0.2) if plate or plate_space else 0
     iw = W - 2 * m
     ih = H - 2 * m - ph
     if inner == "warn":                                  # a triangle keeps its proportion

@@ -74,3 +74,40 @@ def test_atlas_packs_every_face():
     px, py, w, h = F.rects[keys[0]]
     assert img[py + 2, px + 2, 3] == 0
     assert np.all(img[..., 3][img[..., 3] > 0] > 0)
+
+
+def _bare_signs():
+    """A Signs object with its faces and config only (no course): enough for face sizing and the stack check."""
+    import signs
+    s = signs.Signs.__new__(signs.Signs)
+    s.c = signs.load_cfg()
+    s.faces = Faces(px_per_m=int(s.c.get("px_per_m", 220)))
+    return s
+
+
+def test_back_to_back_terminals_are_one_board():
+    """review-v0.28.0 1.1: a two-faced terminal (30|40, 30|NSL, 50|30) on a yellow board is one board: the rear face
+    stands exactly behind the front one, same size, same foot. Fails if any pair differs in height or position."""
+    s = _bare_signs()
+    pairs = [(30, 40), (30, 0), (50, 30), (40, 0), (20, 30)]
+    for new, old in pairs:
+        for board, plate in (("yellow", ""), ("", ""), ("yellow", "Max speed/40")):
+            fk, rk = s.back_to_back(s.roundel(new, 0), s.roundel(old, 0), board, plate)
+            r = {"front": [fk], "rear": [rk]}
+            assert s.stack_faults(r) == [], (new, old, board, plate)
+            assert s.faces.size_m(fk) == s.faces.size_m(rk)
+    # the 0.28.0 way (each face boarded on its own) is what the check must catch
+    bad = {"front": [s.boarded(s.roundel(30, 0), "yellow")], "rear": [s.boarded(s.roundel(40, 0), "yellow")]}
+    assert s.stack_faults(bad)
+    # a rear face with no front face to stand behind
+    assert s.stack_faults({"front": [s.roundel(30, 0)], "rear": [s.roundel(30, 0), s.roundel(40, 0)]})
+
+
+def test_back_to_back_faces_draw():
+    """The rear of a plated board keeps the plate's space bare: both faces draw, the same size."""
+    s = _bare_signs()
+    fk, rk = s.back_to_back(s.roundel(30, 0), s.roundel(0, 0), "yellow", "Max speed/40")
+    assert s.faces.items[rk]["params"].get("plate_space") is True
+    s.faces.pack()
+    for k in (fk, rk):
+        assert s.faces.rects[k]
