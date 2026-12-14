@@ -65,7 +65,7 @@ def edge_class(prefix, mat):
             return "fence", True
         if mat.startswith("rock"):
             return "rock", True
-        if b == "bld_brand":                  # forecourt and shop brand boards drawn with the walls (0.29.0): not an edge
+        if b in ("bld_brand", "bld_metalroof"):   # brand boards (0.29.0) and hut roofs (0.30.0) drawn with the walls: not an edge
             return None, True
         return "wall", b in WALL_MATS
     if prefix in ("TreesNear", "Trees"):
