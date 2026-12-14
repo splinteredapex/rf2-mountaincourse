@@ -97,7 +97,7 @@ def cut(near_dir, horizon_obj, centre, out_obj, near_reach=1800.0, far_reach=350
     for path, far in [(near_dir / f, False) for f in files] + [(Path(horizon_obj), True)]:
         V, VT, objs = _objects(path)
         for name, parts in objs:
-            if name.startswith(("Coll", "Mist", "x", "PITLIGHT", "StartLight", "TreeShadow")):
+            if name.startswith(("Coll", "Mist", "x", "PITLIGHT", "StartLight", "TreeShadow", "TreeDapple")):
                 continue
             idx = sorted({a for _, fs in parts for face in fs for a, _ in face})
             if not idx:

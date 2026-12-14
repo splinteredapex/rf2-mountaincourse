@@ -777,6 +777,7 @@ materials:
   # ---- left flat on purpose
   gate:            {shader: plain}
   shadow_hull:     {shader: plain}   # tree shadow hulls: cast only, never drawn (ShadowObject)
+  shadow_dapple:   {shader: plain}   # dappled crown hulls (scenery.near_trees.dapple): cut-out, cast as Texture, never drawn; texture from textures.dapple_texture
   gantry:          {shader: plain}
   pitlight_lamp:   {shader: plain}
 

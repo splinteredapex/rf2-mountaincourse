@@ -5970,12 +5970,34 @@ class Scenery:
         if veg and (full or over) and broad:
             tr = 0.15 + 0.017 * h                   # roadside trees in the films are old: 0.6-0.9 m through at 12-16 m
         far_trunk = veg and d_c > float(self.c.get("trunk_full_m", 35.0))
-        ang = np.linspace(0, 2 * np.pi, 4 if far_trunk else 6)[:-1] + rng.uniform(0, 1)
+        # Near-road trees (14 Dec, scenery.near_trees; review-v0.20.0 and capture review 0.19.2 WP8: "flat-slab trunks",
+        # "crown card planes", "crowns too regular, too lime"). A tree within near_trees.within_m of the road edge gets
+        # a round trunk (trunk_sides, smooth-shaded), carried up into the crown far enough to cover the stem painted on
+        # its crown cards (that flat painted stem above the old 0.6 m stub was the slab the rider saw), and its own
+        # generator for the new draws, so nothing else in the scenery moves when the switch is turned.
+        nt = self.c.get("near_trees") or {}
+        nrt = None
+        if veg and nt.get("enabled", False) and d_edge < float(nt.get("within_m", 30.0)) and shape != "palm":
+            nrt = {"rng": np.random.default_rng(int(abs(x) * 1009 + abs(y) * 7919) % (2 ** 32))}
+            self.stats["near_road_trees"] = self.stats.get("near_road_trees", 0) + 1
+        sides = 5
+        if nrt is not None:
+            sides = int(nt.get("trunk_sides", 10))
+            far_trunk = False
+        ang = np.linspace(0, 2 * np.pi, 4 if far_trunk else sides + 1)[:-1] + rng.uniform(0, 1)
         top_tr = z + (h * 0.92 if shape in ("palm", "cone") else max(cb - z + 0.6, 1.5))
+        if nrt is not None and shape not in ("palm", "cone"):
+            # the painted stem reaches 25 % up the crown card (leafart.crown: trunk_top = CY + 0.55 RY) from its foot,
+            # 0.2 m under the crown base; the round trunk goes a little past it (ESTIMATED share: trunk_into_crown)
+            top_tr = max(top_tr, cb + float(nt.get("trunk_into_crown", 0.3)) * (z + h - cb))
         bend = rng.normal(0, 0.06 * h, 2) * (0.3 if shape in ("cone", "palm") else 1.0)
         z_fl = z + min(0.8, (top_tr - z) * 0.3)
         rings = [(z - 0.3, 1.35, np.zeros(2)), (z_fl, 1.0, bend * 0.1),
                  (top_tr, 0.55 if shape in ("cone", "palm") else 0.62, lean * 0.5 + bend * 0.5)]
+        if nrt is not None:
+            # a ring at mid height: the stem tapers and bends in two steps, not one straight cone (round trunk)
+            zm = z_fl + (top_tr - z_fl) * 0.5
+            rings.insert(2, (zm, (1.0 + rings[-1][1]) / 2 + 0.03, lean * 0.2 + bend * 0.3 + nrt["rng"].normal(0, 0.04, 2)))
         if far_trunk:
             rings = [(z - 0.3, 1.25, np.zeros(2)), rings[-1]]
             self.stats["far_trunks"] = self.stats.get("far_trunks", 0) + 1
@@ -6024,9 +6046,31 @@ class Scenery:
                 # clusters: 14 on a film roadside tree, 11 on other trees beside the road, 6 further out and 4 beyond
                 # scenery.trunk_full_m, where nearer crowns hide most of them (pays for the roadside trees)
                 n_cl = 14 if (full or over) and broad else 11 if near else 4 if far_trunk else 6
+            if nrt is not None:
+                tr_ = nrt["rng"]
+                if nt.get("card_align", True):
+                    nrt["road"] = math.atan2(float(self.tn[i_c]), float(self.te[i_c]))
+                nrt["mirror"] = bool(nt.get("mirror", True))
+                if float(nt.get("cluster_face", 1.2)) > 0:
+                    # toward the rider coming up the road (against the heading) and a little toward the road
+                    t_ = np.array([float(self.te[i_c]), float(self.tn[i_c])])
+                    to_ = np.array([self.pe[i_c] - x, self.pn[i_c] - y])
+                    to_ /= max(np.linalg.norm(to_), 1e-9)
+                    f_ = -0.8 * t_ + 0.6 * to_
+                    nrt["face"] = f_ / max(np.linalg.norm(f_), 1e-9)
+                    nrt["face_w"] = float(nt.get("cluster_face", 1.2))
+                tv = nt.get("tint")
+                if tv:
+                    # per tree: a darker or lighter crown and a little less yellow-green (the films' roadside crowns
+                    # are deep olive in shade, not one lime: 2023 onboard 12,300 m, 28,800 m). ESTIMATED amounts.
+                    k_ = tr_.uniform(*tv.get("value", [0.82, 1.02]))
+                    base_ = tv.get("mean", [0.96, 0.94, 0.9])
+                    hue_ = tr_.uniform(-1, 1) * float(tv.get("hue", 0.04))
+                    nrt["tint"] = (min(base_[0] * k_ * (1 + hue_), 1.0), min(base_[1] * k_, 1.0),
+                                   min(base_[2] * k_ * (1 - hue_), 1.0))
             crown_cards(lay.mesh("Trees", "veg_crowns", x, y), lay.mesh("TreesNear", "veg_clusters", x, y),
                         P, rng, species or "sycamore", cx, cy, z, h, rad, cb, top, clusters=n_cl,
-                        full=veg and broad and (full or over or near), floor=floor)
+                        full=veg and broad and (full or over or near), floor=floor, near=nrt)
             if veg and floor is not None and d_edge > 1.2 and rng.random() < 0.65:
                 # under a lifted crown: the low boughs, ivy and young growth round the stem on the sides away from the
                 # carriageway (2023 film 15,787-16,041 m "ivy-clad trees"; 33,700 m). Two crossed cards of the species'
@@ -6117,11 +6161,41 @@ class Scenery:
         ang = np.linspace(0, 2 * np.pi, 7)[:-1] + rng.uniform(0, 1)
         ring = [P(cx + math.cos(a) * rad * 0.9, cy + math.sin(a) * rad * 0.9, mid) for a in ang]
         lo, hi = P(cx, cy, cb), P(cx, cy, top)
-        for k in range(6):
-            a_, b_ = ring[k], ring[(k + 1) % 6]
-            out = (a_ + b_) / 2 - P(cx, cy, mid)
-            m.face([a_, b_, hi], out + np.array([0, 0, rad]))
-            m.face([b_, a_, lo], out - np.array([0, 0, rad]))
+        nt = self.c.get("near_trees") or {}
+        dap = nt.get("dapple") or {}
+        if nt.get("enabled", False) and dap.get("enabled", False):
+            # Dappled shade (14 Dec, near_trees.dapple; capture review 0.19.2 WP8, review-v0.20.0: "no dappled light on
+            # the road under canopies"; 2023 onboard 28,800 m and 12,300 m, 2025 "tree tunnel, sun-dappled road"). The
+            # crown blob goes to kind TreeDapple, material shadow_dapple: a cut-out of leaf-gap holes, mapped from
+            # above (u, v = east, north / tile_m), cast as Texture (performance.shadows TreeDapple), so sun flecks fall
+            # through it onto the road and verge. Still cast only, never drawn: no pixels on screen, no overdraw.
+            # The trunk stays a solid hull. The lower faces take the pattern shifted, so the two layers' gaps differ.
+            md = lay.mesh("TreeDapple", "shadow_dapple", x, y)
+            tile = float(dap.get("tile_m", 9.0))
+            # a ragged ring (dapple.sides, radius 0.75-1.05 of the crown's), so the shade's outline is not a hexagon;
+            # the tree's own generator, so the scenery's shared draws do not move
+            hr = np.random.default_rng(int(abs(x) * 613 + abs(y) * 4517) % (2 ** 32))
+            ns = int(dap.get("sides", 9))
+            ang_d = np.linspace(0, 2 * np.pi, ns + 1)[:-1] + hr.uniform(0, 1)
+            rr_d = rad * hr.uniform(0.75, 1.05, ns)
+            ring_w = [(cx + math.cos(a) * q, cy + math.sin(a) * q) for a, q in zip(ang_d, rr_d)]
+            ring = [P(e_, n_, mid + hr.uniform(-0.1, 0.1) * rad) for e_, n_ in ring_w]
+
+            def uv(e_, n_, off):
+                return (e_ / tile + off, n_ / tile + off * 0.6)
+            for k in range(ns):
+                a_, b_ = ring[k], ring[(k + 1) % ns]
+                (ae, an), (be, bn) = ring_w[k], ring_w[(k + 1) % ns]
+                out = (a_ + b_) / 2 - P(cx, cy, mid)
+                md.face([a_, b_, hi], out + np.array([0, 0, rad]), [uv(ae, an, 0.0), uv(be, bn, 0.0), uv(cx, cy, 0.0)])
+                md.face([b_, a_, lo], out - np.array([0, 0, rad]), [uv(be, bn, 0.37), uv(ae, an, 0.37), uv(cx, cy, 0.37)])
+            self.stats["dappled_hulls"] = self.stats.get("dappled_hulls", 0) + 1
+        else:
+            for k in range(6):
+                a_, b_ = ring[k], ring[(k + 1) % 6]
+                out = (a_ + b_) / 2 - P(cx, cy, mid)
+                m.face([a_, b_, hi], out + np.array([0, 0, rad]))
+                m.face([b_, a_, lo], out - np.array([0, 0, rad]))
         sq = [np.array([math.cos(a), math.sin(a)]) * tr for a in np.linspace(0, 2 * np.pi, 5)[:-1] + 0.4]
         for p0, p1 in zip(sq, sq[1:] + sq[:1]) if trunk else ():
             m.face([P(x + p0[0], y + p0[1], z), P(x + p1[0], y + p1[1], z), P(cx + p1[0], cy + p1[1], cb),
@@ -6529,7 +6603,7 @@ def write_obj(path: Path, lay: Layer, colours: dict, suffix: str = ""):
                     f.write(f"v {x:.3f} {z:.3f} {-y:.3f} {r:.3f} {g:.3f} {b:.3f}\n")
             base_mat = mat.split("#")[0]
             vt = mesh.vt if base_mat in ATLAS or base_mat in ("veg_crowns", "veg_clusters", "veg_shrubs", "veg_moor", "fence_wire", "bld_window", "bld_door", "bld_brand", "hedge_edge", "crowd", "marshal_wave", road_signs.MATERIAL, "race_pad", "camp_kit", "corner_boards",
-                                                     "wall_mtn_white") or \
+                                                     "wall_mtn_white", "shadow_dapple") or \
                 base_mat.startswith(("ad_", "af_ad_", "age_", "flag_anim")) else metre_uvs(mesh)
             # flag_anim (13 Dec, marshal pass): the flying flags' cards carry their frame atlas UVs; up to 0.20.0 they
             # were given metre UVs, so each flag showed the 2 x 2 flag atlas tiled over it (OBJ vt in the thousands)

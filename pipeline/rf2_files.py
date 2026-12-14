@@ -274,7 +274,7 @@ def scan(folder: Path):
 DRAW_M = {"RoadPaint": 350, "RoadAge": 250, "Furniture": 400, "Signs": 300, "Shrubs": 450, "TreesNear": 350, "Rail": 600, "RaceDay": 700,
           "Water": 1200, "Hedges": 900, "Walls": 1000, "SideRoads": 1000, "Markings": 350, "Roofs": 2000,
           "Buildings": 2000, "Bridges": 2000, "Trees": 2200,
-          "TreeShadow": 500}
+          "TreeShadow": 500, "TreeDapple": 500}
 DRAW_DEFAULT_M = 1500
 
 
@@ -473,7 +473,7 @@ def flags(name: str):
         return "coll", True, False
     if kind == "CollGround":                # far terrain band (collision.py): the car can land on it
         return "coll", True, True
-    if kind == "TreeShadow":                # tree shadow hulls (scenery.py _tree_hull): cast, never drawn
+    if kind in ("TreeShadow", "TreeDapple"):   # tree shadow hulls (scenery.py _tree_hull): cast, never drawn
         return "shadow", False, False
     if name in GATES:
         return "gate", True, False

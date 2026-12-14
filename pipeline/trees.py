@@ -359,12 +359,26 @@ def _card(mesh, P, centre, right, up, w, h, rect, zoff=0.0, mass=None, up_weight
         mesh.face(pts, nrm * sgn, uv, tint=tint, vn=card_normal(world, c if mass is None else mass, up_weight, nrm * sgn))
 
 
-def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top, clusters=None, full=False, floor=None):
+def _mirrored(rect):
+    u0, v0, u1, v1 = rect
+    return u1, v0, u0, v1
+
+
+def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top, clusters=None, full=False, floor=None,
+                near=None):
     """Crown of one tree. far_mesh: silhouettes (always drawn); near_mesh: clusters (or None). clusters: how many
     cluster cards (default 6; more for trees beside the road, makeover #9).
     full (item 5, 12 Dec): every silhouette is the species' full drawing, leaves down to the card's foot; the second
     drawing (an older, high-crowned tree: a third of the card bare stem) made roadside trees read as balls on poles.
-    floor: no cluster card may hang below this height (a crown lifted clear of the carriageway)."""
+    floor: no cluster card may hang below this height (a crown lifted clear of the carriageway).
+    near (near-road trees, 14 Dec; scenery.near_trees): a dict for a tree within reach of the road, or None (as before).
+        road: heading of the road beside the tree (radians, east = 0). The three silhouettes stand at 30, 90 and 150
+              degrees to it, so none is edge-on to a rider looking along the road (with a random turn, one card in
+              three was within 15 degrees of edge-on on the approach: review-v0.20.0 "crown card planes").
+        rng: the tree's own generator (mirroring, tint), so the scenery's shared draws are not shifted.
+        mirror: each card's drawing mirrored at random (left-right), so neighbouring trees of a species differ.
+        tint: (r, g, b) vertex tint of this tree's cards and clusters (crowns too regular, too lime).
+        face: (east, north) unit vector toward the approaching rider; the clusters turn face_w of the way to it."""
     sp = SPECIES.get(species) or SPECIES["sycamore"]
     o = sp["outline"]
     if o == "cone":
@@ -374,6 +388,11 @@ def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top
     else:
         base, height, width = cb - 0.2, (top - cb) + 0.4, rad * 2.15
     a0 = rng.uniform(0, np.pi)
+    nr = near or {}
+    trng = nr.get("rng")
+    tint = nr.get("tint")
+    if nr.get("road") is not None:
+        a0 = float(nr["road"]) + np.pi / 6 + (trng.uniform(-0.12, 0.12) if trng is not None else 0.0)
     up = np.array([0.0, 0.0, 1.0])
     nv = 2 if (species, 1) in CROWN_CELL else 1
     v0 = int(rng.integers(0, nv))
@@ -381,8 +400,10 @@ def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top
         a = a0 + k * np.pi / 3
         right = np.array([math.cos(a), math.sin(a), 0.0])
         rect = crown_rect(species, 0 if full else (v0 + k) % nv if k < 2 else v0)    # mix both drawings on one tree
+        if nr.get("mirror") and trng is not None and trng.random() < 0.5:
+            rect = _mirrored(rect)
         _card(far_mesh, P, (cx, cy, base), right, up, width * rng.uniform(0.86, 1.1), height * rng.uniform(0.95, 1.04), rect,
-              mass=(cx, cy, (cb + top) / 2), up_weight=0.45)
+              mass=(cx, cy, (cb + top) / 2), up_weight=0.45, tint=tint)
     if near_mesh is None or species not in CLUSTER_CELL:
         return
     crect = cell_rect(CLUSTER_CELL[species])                      # 4 x 4 atlas
@@ -397,11 +418,22 @@ def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top
         right = np.array([-math.sin(t), math.cos(t), 0.0])
         upv = np.cross(d, right)
         upv /= np.linalg.norm(upv) + 1e-9
+        if nr.get("face") is not None:
+            # near-road tree: each cluster turned part of the way toward the rider coming up the road, so the ones at
+            # the crown's sides are not seen edge-on, as pale smeared strips (Glen Helen render, 14 Dec)
+            f3 = np.array([nr["face"][0], nr["face"][1], 0.0])
+            n_ = d + float(nr.get("face_w", 1.2)) * f3
+            n_ /= np.linalg.norm(n_) + 1e-9
+            right = np.cross([0.0, 0.0, 1.0], n_)
+            if np.linalg.norm(right) > 1e-6:
+                right /= np.linalg.norm(right)
+                upv = np.cross(n_, right)
         s = rad * rng.uniform(0.65, 1.2)
         if floor is not None:
             s = min(s, max((top - floor) * 0.9, 1.0))
             pos[2] = max(pos[2], floor + s * 0.5)
-        _card(near_mesh, P, pos, right, upv, s, s, crect, zoff=-0.5, mass=mid, up_weight=0.45)
+        rc = _mirrored(crect) if (nr.get("mirror") and trng is not None and trng.random() < 0.5) else crect
+        _card(near_mesh, P, pos, right, upv, s, s, rc, zoff=-0.5, mass=mid, up_weight=0.45, tint=tint)
 
 
 # ----------------------------------------------------------------------------- shrubs

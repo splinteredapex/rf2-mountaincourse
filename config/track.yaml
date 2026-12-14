@@ -219,6 +219,7 @@ performance:
     Walls: {cast: solid, groups: 15}
     Bridges: {cast: solid, groups: 15}
     TreeShadow: {cast: solid, groups: 15}
+    TreeDapple: {cast: texture, groups: 15}   # crown hulls with leaf-gap holes (scenery.near_trees.dapple): sun flecks on the road
     Buildings: {cast: solid, groups: 14}
     BldBack: {cast: solid, groups: 14}
     Roofs: {cast: solid, groups: 14}
