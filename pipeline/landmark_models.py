@@ -123,6 +123,28 @@ def window(lay, c, mid, t, out, z0, w, h, P, frame="frame_white", bars=False, si
         _abox(lay, kind, sill_look, q[0], q[1], z0 - 0.1, P, w + 0.3, 0.16, 0.1, math.atan2(t[1], t[0]))
 
 
+def arch_head(lay, c, mid, t, out, zs, w, P, frame="frame_white", hood="trim_black", hood_w=0.13, segments=7, kind=KIND):
+    """A semicircular head on a window of width w whose top is at zs: glass in the half-round (stacked slices of the
+    plain window glass), the frame round it and a hood mould standing proud over it, in `hood` (painted black at
+    Ginger Hall). About 4 + 3 x segments faces. Shape SEEN; radius (half the window) and hood width ESTIMATED."""
+    r = w / 2
+    k_ = 4
+    for i in range(k_):                                              # glass: horizontal slices under the arc
+        y0, y1 = r * i / k_, r * (i + 1) / k_
+        hw = math.sqrt(max(r * r - ((y0 + y1) / 2) ** 2, 0.0))
+        rect(lay, "window", c, mid - t * hw, mid + t * hw, zs + y0, zs + y1, out, P, 0.03, kind)
+    th = np.linspace(0.0, math.pi, segments + 1)
+    for look_, r0, r1, off in ((frame, r, r + 0.09, 0.05), (hood, r + 0.09, r + 0.09 + hood_w, 0.08)):
+        for j in range(segments):
+            a0, a1 = th[j], th[j + 1]
+            p_ = [(r0, a0), (r0, a1), (r1, a1), (r1, a0)]
+            pts = [P(*(mid + t * (rr * math.cos(aa)) + out * off), zs + rr * math.sin(aa)) for rr, aa in p_]
+            lay.textured(kind, look_, c[0], c[1], pts[::-1], np.array([*out, 0.0]))
+    for sd in (-1, 1):                                               # the hood's short drops at the springing
+        e = mid + t * sd * (r + 0.09 + hood_w / 2)
+        rect(lay, hood, c, e - t * hood_w / 2, e + t * hood_w / 2, zs - 0.12, zs, out, P, 0.08, kind)
+
+
 def door(lay, c, mid, t, out, z0, P, look="door", frame="frame_white", w=1.0, h=2.1, fanlight=True, kind=KIND):
     """Panelled door with a painted surround, a fanlight over it and a stone step."""
     rect(lay, look, c, mid - t * w / 2, mid + t * w / 2, z0, z0 + h, out, P, 0.03, kind)
@@ -571,6 +593,11 @@ def inn(lm, it, poly, st, lay, surface, P):
                 window(lay, c, q, t, out, z0, win_w, win_h if s_ == 0 else win_h * 0.9, P, frame_look,
                        style=o.get("window_style", "sash_white"), sill_look=o.get("sill_look", "sill_stone"))
                 n += 1
+                ar = o.get("arched")
+                if ar and s_ == int(ar.get("floor", 0)):
+                    # round-headed window under a hood mould (Ginger Hall, 2023 onboard 657.2 s: black arched hoods)
+                    arch_head(lay, c, q, t, out, z0 + win_h, win_w, P, frame_look, ar.get("hood", "trim_black"),
+                              float(ar.get("hood_w", 0.13)), int(ar.get("segments", 7)))
                 if s_ == 0 and is_front and o.get("window_guards"):
                     # low iron railings standing in front of the ground-floor windows (Ballacraine: photographs 2019, 2023)
                     gl, gh, go = o["window_guards"] if isinstance(o["window_guards"], str) else "trim_black", 1.0, 0.45

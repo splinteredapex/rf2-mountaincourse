@@ -208,8 +208,11 @@ landmarks:
     # spans about a third of the wall, its top half a letter below the gutter, FINE ALES about half its height below),
     # and a thin dark gutter line on that end instead of the navy eaves band
     # 13 Dec: wall render_buff (was render_cream, which rendered pale blue-grey in shade; pipeline/styles.py FAMILY_ONLY)
-    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_buff, roof: slate_grey, roof_shape: hipped, pitch_deg: 30, storeys: 2, storey_h: 3.1}
-    measured: footprint (map); seen in the 2023 onboard (55.4-56.3 s) the east end facing the approach is a blank buff wall under a hipped slate roof with two rows of dark lettering, a rendered stack behind it, spectators on a fenced terrace at its foot; seen in photographs of 31 Mar 2018 (Geograph 5734331) and 29 Jun 2020 (CAMRA) cream-yellow render with navy plinth, band, sills and gutters, hipped slate roof, three first-floor sashes over a flat-roofed bar front with a dark canopy, a two-storey canted bay at the west end with a window on each face and its own hipped slate roof, THE QUARTERBRIDGE in black capitals on the front; pink-cream with red bands in 2010-11 (Geograph 1883807, 2389987); closed 30 Jun 2020, future uncertain (CAMRA, 3 Jul 2023); Chris's landmark photo set (8 Dec 2026)
+    # 14 Dec (docs/reviews/landmarks-top20.md item 5): wall render_pale_cream (pipeline/styles.py), was render_buff, which
+    # rendered ochre to mustard; SEEN 2023 onboard 56.3 s, the east gable a warm off-white (shade 128, 118, 114).
+    # render_buff = as 0.25.
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_pale_cream, roof: slate_grey, roof_shape: hipped, pitch_deg: 30, storeys: 2, storey_h: 3.1}
+    measured: footprint (map); seen in the 2023 onboard (55.4-56.3 s) the east end facing the approach is a blank pale cream wall under a hipped slate roof with two rows of dark lettering, a rendered stack behind it, spectators on a fenced terrace at its foot; seen in photographs of 31 Mar 2018 (Geograph 5734331) and 29 Jun 2020 (CAMRA) cream-yellow render with navy plinth, band, sills and gutters, hipped slate roof, three first-floor sashes over a flat-roofed bar front with a dark canopy, a two-storey canted bay at the west end with a window on each face and its own hipped slate roof, THE QUARTERBRIDGE in black capitals on the front; pink-cream with red bands in 2010-11 (Geograph 1883807, 2389987); closed 30 Jun 2020, future uncertain (CAMRA, 3 Jul 2023); Chris's landmark photo set (8 Dec 2026)
     estimated: heights; the bar front's reach along the front (30-86 %) and depth 2.2 m; the bay's size and that it stands at the far end of the front as built (check in the game); the lettering's face (Palatino Bold stands in for the painted Roman capitals) and ink; its size and height on the wall are read off the film frame (13 Dec, OKELL'S added above FINE ALES now that real pub and brewery names may be reproduced, Chris 13 Dec; the blue band is kept to the north front, as the film shows the east end plain); present state of the closed pub (nothing dated after June 2020 found; the 2023 film shows it still painted cream); the wall colour (render_buff 0.92, 0.83, 0.66, warmer than the film's shaded walls, 126, 119, 112 at 56.8 s and 130, 124, 119 at 55.8 s, as sunlit render under a blue sky is)
 
   # 12 Dec: the two other buildings a regular looks for at the junction.
@@ -805,10 +808,13 @@ landmarks:
     model: inn
     model_opts: {storeys: 2, bays: 5, benches: 0, chimneys: 2, chimney_size: [1.0, 1.6], chimney_h: 1.5, pots: 3, porch: false, door_at: 0.7, door_look: trim_black,
                  frame: frame_white, trim: render_cream, plinth: trim_black, window_style: sash_white, chimney_look: chimney_render, front_bearing_deg: 6, blank_bearing_deg: [276],
-                 cornice: {h: 0.3, proj: 0.12, parapet: 0.6, look: render_cream},
+                 cornice: {h: 0.3, proj: 0.12, parapet: 0.6, look: render_grey_white},
                  wall_texts: [{text: "THE RAVEN", at: front, along: 0.82, z: 2.75, h: 0.4, ink: trim_black},
                               {rows: ["THE", "RAVEN"], bearing_deg: 276, len_m: [9, 10], along: 0.5, z: 4.6, h: 0.6, ink: trim_black}]}
-    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_cream, roof: slate_grey, roof_shape: gabled, pitch_deg: 22, storeys: 2}
+    # 14 Dec (landmarks-top20 item 5): wall and parapet render_grey_white (pipeline/styles.py), was render_cream, which
+    # rendered cream-buff; SEEN 2023 onboard 565.0-565.7 s, pale grey-white roughcast, sunlit gable 220-232, 213-225,
+    # 206-219. render_cream = as 0.25.
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_grey_white, roof: slate_grey, roof_shape: gabled, pitch_deg: 22, storeys: 2}
     measured: footprint 235 m2, north front 14.7 m at the right road edge, west gable 9.4 m towards the bridge (map); seen in the 2023 onboard (564.6-566.4 s) on the RIGHT after the bridge, a cream-buff gable with THE RAVEN in black letters facing the riders, two rendered stacks, spectators behind barriers at its foot, the name again on the wing beyond; seen in photographs of 6 Aug 2015 (Geograph 4615419), 27 Sep 2019 (6279988) and 19 Jan 2021 (CAMRA) buff roughcast with a black plinth unchanged 2015-2021, two storeys, five window bays on the front, a low slate roof behind a panelled parapet with ball finials, white two-over-two sashes, a flat-roofed porch with a black door, a rendered stack on each gable, THE RAVEN in black individual letters right of the porch and THE / RAVEN on the west gable, a hanging board at the north-west corner; formerly the Ballaugh Railway Hotel
     estimated: heights; the porch and finials are not modelled; the brewery's name left of the porch is not drawn; the single-storey east wing is not split from the footprint (it was grey pebbledash with a painted cream gable)
 
@@ -821,14 +827,31 @@ landmarks:
     measured: footprint 8 m2 at the road edge (map)
     estimated: height 2.6 m (the film rule drew it two storeys high, a tower 2 m wide)
 
+  # 14 Dec (docs/reviews/landmarks-top20.md item 3): white walls (render_magnolia), pale grey-green dressings
+  # (render_sage, pipeline/styles.py) and a canted bay on each of the two front blocks, drawn by the inn model; was a
+  # style only with wall: pastel_green, which rendered as a lime-green block. The back block (third entry) keeps a plain
+  # style. enabled: false on the first two and the old style on the third = as 0.25.
   - name: Ballaugh, three-storey villa opposite the Raven (left)
+    station_ref: [27520, 27532]
+    side: L
+    within_m: 22
+    area_m2: [40, 90]
+    model: inn
+    model_opts: {storeys: 3, storey_h: 2.9, benches: 0, chimneys: 2, chimney_look: chimney_render, porch: false, door: true, door_look: door,
+                 frame: frame_white, trim: render_sage, plinth: render_sage, window_style: sash_white, sill_look: render_sage,
+                 bands: [{z: 2.75, h: 0.2, look: render_sage, front_only: true}, {z: 5.65, h: 0.2, look: render_sage, front_only: true}],
+                 canted_bays: {at: [0.35], w: 2.8, depth: 0.9, top: hipped, pitch_deg: 30, look: render_magnolia}}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_magnolia, roof: slate_grey, roof_shape: gabled, pitch_deg: 38, storeys: 3}
+    measured: footprints 46 and 82 m2, 12-15 m from the left road edge (map); seen in the 2023 onboard (565.0 s) three storeys, two blocks side by side opposite the Raven, white walls (sunlit 247, 240, 239) with pale grey-green dressings and bands, a canted bay up two floors on each block's front, sashes, an England flag; seen in the 2025 onboard (Harrison 460.9 s) cream walls; photograph of 27 Sep 2019 (Geograph 6286504) green and cream with bay windows
+    estimated: the trim colour (render_sage, set conservatively as the offline render grades saturation x1.5); the bays' place, width and depth; the 2023 film shows the far block's walls themselves grey-green (150-177 against its neighbour's 240) where 2025 shows cream; white walls follow the brief and the later film; check in the game. The white terrace after it is not on the map and is not built here
+  - name: Ballaugh, villa opposite the Raven, back block (left)
     station_ref: [27520, 27532]
     side: L
     within_m: 26
     area_m2: [40, 90]
-    style: {kind: detached, wall: pastel_green, roof: slate_grey, roof_shape: gabled, pitch_deg: 38, storeys: 3, chimneys: 2}
-    measured: footprints 46-82 m2, 12-21 m from the left road edge (map); seen in the 2023 onboard (564.6-565.2 s) a three-storey Victorian villa in pale green and cream with bay windows on the left opposite the pub, a long white two-storey terrace with porches after it; seen in a photograph of 27 Sep 2019 (Geograph 6286504) the same villa, green and cream, bay windows
-    estimated: that these three footprints are the villa; bays not modelled. The white terrace after it is not on the map and is not built here
+    style: {kind: detached, wall: render_magnolia, roof: slate_grey, roof_shape: gabled, pitch_deg: 38, storeys: 3, chimneys: 2}
+    measured: footprint 56 m2, 21.6 m from the left road edge behind the two front blocks (map)
+    estimated: that it is the villa's back range; its look follows the front
 
   # 12 Dec, from photographs and the 2023 onboard (docs/model-makeovers.md "Sulby"): three storeys, cream with brown bands, two gabled bays.
   - name: Sulby Glen Hotel
@@ -910,14 +933,18 @@ landmarks:
   - name: Ginger Hall
     building: Ginger Hall Hotel
     model: inn
+    # 14 Dec (docs/reviews/landmarks-top20.md item 8): round-headed ground-floor windows under black hood moulds
+    # (`arched`, pipeline/landmark_models.py) and the name as a blackletter image (config/branding.yaml gh_name; the 5 x 7
+    # block letters were the fallback). arched removed and image removed = as 0.25.
     model_opts: {storeys: 2, benches: 3, chimneys: 1, chimney_size: [1.2, 1.6], chimney_h: 2.4, frame: frame_white, trim: trim_black,
                  plinth: trim_black, window_style: sash_white, porch: false,
                  bands: [{z: 3.3, h: 0.25, look: trim_black}],
-                 wall_text: {text: "GINGER HALL HOTEL", z: 3.65, h: 0.4, ink: trim_black, min_facing: 0.25}}
+                 arched: {floor: 0, hood: trim_black, hood_w: 0.13, segments: 7},
+                 wall_text: {text: "GINGER HALL HOTEL", z: 3.62, h: 0.5, ink: trim_black, min_facing: 0.25, image: gh_name}}
     style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_white, roof: slate_dark, roof_shape: hipped, pitch_deg: 28,
             storeys: 2, storey_h: 3.3}
     measured: footprint (map); photos (Chris's landmark photo set, 2026-12-08), white render with black plinth and black bands, hipped slate roof, one big stack, GINGER HALL HOTEL in black on both street faces (older paint was peach); 2023 onboard (656.3 s) tall white hotel on the outside (right) of the left-hander, three rows of windows on the wall facing the approach, dark stone wing beside it
-    estimated: arched ground-floor windows drawn square; storey height 3.3 m. 12 Dec, TWO tall storeys, not three (2023 onboard 656.6-657.0 s; photographs CAMRA, gef.im 29 Nov 2023, Commons 15 Feb 2015, white stucco with gloss-black plinth, bands and hoods since 2015, pink before; canted corner, one very tall white stack, the name in blackletter); the generic pub fascia and hanging sign are gone; the canted corner and the blackletter are not modelled
+    estimated: storey height 3.3 m. 14 Dec, the ground-floor windows round-headed under black hood moulds and the name in blackletter (SEEN 2023 onboard 657.2 s, "...Hotel" in black blackletter over black arched hoods; face UnifrakturMaguntia, OFL, ESTIMATED; hood width and arch radius ESTIMATED as half the window width); 12 Dec, TWO tall storeys, not three (2023 onboard 656.6-657.0 s; photographs CAMRA, gef.im 29 Nov 2023, Commons 15 Feb 2015, white stucco with gloss-black plinth, bands and hoods since 2015, pink before; canted corner, one very tall white stack, the name in blackletter); the generic pub fascia and hanging sign are gone; the canted corner is not modelled
 
   - name: Ginger Hall, stone wing before the hotel (right)
     station_ref: [32488, 32496]
@@ -949,6 +976,14 @@ landmarks:
     style: {kind: detached, wall: render_white, roof: slate_grey, roof_shape: gabled, pitch_deg: 30, storeys: 1}
     measured: footprint (map); seen in the 2023 onboard (654.4 s) white bungalow hard against the kerb on the right, grey slate roof
     estimated: height
+  - name: Ginger Hall, kept clear of trees
+    type: clear
+    station_ref: [32430, 32540]
+    side: R
+    from_edge_m: 0.0
+    to_edge_m: 30
+    measured: seen in the 2023 onboard (654.9-656.3 s, and 655.6 s) the white hotel and its tall stack standing clear against the sky from 100 m out, no tree in front of it or over its roof on the right; the trees stand beyond the bend on the left (14 Dec, landmarks-top20 item 8)
+    estimated: depth 30 m (the hotel's back wall about 20 m from the edge, map) and the stations (the film's mapping here is good to about 20 m)
 
   # ---- Kerrowmoar (12 Dec, review-v16u 5: drawn as a windowless flat-roofed "barn" 0.7 m off the edge, a blank white
   # block in render 32,990)
@@ -993,9 +1028,12 @@ landmarks:
                  cornice: {h: 0.3, proj: 0.12, parapet: 0.5, look: render_cream},
                  wall_text: {text: "THE CENTRAL", at: front, along: 0.3, z: 2.95, h: 0.32, ink: sign_cream, panel: trim_black},
                  gable_sign: {at: approach, look: null, rows: ["THE", "CENTRAL"]}}
-    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: pebbledash_grey, roof: slate_grey, roof_shape: gabled, pitch_deg: 25, storeys: 2, storey_h: 3.0}
+    # 14 Dec (landmarks-top20 item 5): wall render_grey_beige, smooth render (pipeline/styles.py), was pebbledash_grey,
+    # whose roughcast read as dark rubble stone; SEEN 2023 onboard 774.6 s, the gable a near-neutral pale grey (163, 162,
+    # 160). pebbledash_grey = as 0.25.
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_grey_beige, roof: slate_grey, roof_shape: gabled, pitch_deg: 25, storeys: 2, storey_h: 3.0}
     measured: footprint (map); Georgian, built c.1797 as the High Bailiff's house, listed (published); photos (Chris's landmark photo set, 2026-12-08), white render, three storeys, white stacks, black fascia with the name over the ground floor; 2023 onboard (774.6 s) the pale gable towards Lezayre Road carries THE CENTRAL in large letters, two stacks on the gable
-    estimated: storey height 3.0 m; the gable letters are our block font (the film's are a curved script). 12 Dec, TWO storeys of five bays, not three (photographs Commons 6 Jun 2016, iomtoday 7 Sep 2023, CAMRA), grey-beige with cream dressings and a parapet, four stacks, black fascia boards with gold letters; the 2023 onboard (774.8 s) shows the gable already grey with the name on it; our grey is the roughcast look (the real wall is smooth render)
+    estimated: storey height 3.0 m; the gable letters are our block font (the film's are a curved script). 12 Dec, TWO storeys of five bays, not three (photographs Commons 6 Jun 2016, iomtoday 7 Sep 2023, CAMRA), grey-beige with cream dressings and a parapet, four stacks, black fascia boards with gold letters; the 2023 onboard (774.8 s) shows the gable already grey with the name on it; since 14 Dec the wall is a smooth grey-beige render (render_grey_beige)
 
   - name: The Swan, Parliament Square
     building: The Swan
@@ -1329,6 +1367,21 @@ landmarks:
     style: {windows: false, door: false, chimneys: 0, kind: cottage, wall: render_brilliant, roof: slate_grey, storeys: 2}
     measured: position (map point); two-storey three-bay cottage, white painted render, slate roofs, porch, single-storey former cattle store on the west gable (Protected Buildings Register); white, gable towards the descent (road-car film)
     estimated: the cattle store is not split from the house footprint
+
+  # 14 Dec (docs/reviews/landmarks-top20.md item 1): the second mapped footprint at the cottage (45 m2, 2 m from the
+  # edge, just uphill of the house) is drawn in the cottage's own white, two storeys, plain, so the two read as the one
+  # white house the films show (2023 onboard 1127.06 s: one white two-storey gable at the road edge, the house running
+  # on from it, an iron field gate beside it). Before, the corrected film row made it a separate two-storey house; in
+  # 0.25 a rule cottage. enabled: false = as the film row makes it.
+  - name: Kate's Cottage, uphill end
+    station_ref: [54600, 54614]
+    side: R
+    within_m: 12
+    area_m2: [35, 60]
+    style: {kind: cottage, wall: render_brilliant, roof: slate_grey, roof_shape: gabled, pitch_deg: 38, storeys: 2, windows: false, door: false, chimneys: 1}
+    measured: footprint 45 m2 at the road edge, touching the cottage's footprint (map)
+    seen: 2023 onboard 1127.06 s, one white house, its uphill gable plain at the road edge with a stack on the apex
+    estimated: that this footprint is part of the house (or its former cattle store under one white skin); height and roof
 
   # 13 Dec, rebuilt (Chris: "needs a lot of remodelling to match the real building"). Read off a photograph taken on the
   # approach (Geograph 4876288, 23 Mar 2016) and the 2023 onboard (1144.0-1146.5 s): the front faces the road (west)

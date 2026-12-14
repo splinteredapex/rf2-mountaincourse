@@ -100,6 +100,20 @@ FAMILY_ONLY = {
     # film's sunlit cream reads about as render_cream's atlas value, so this is taken as the albedo); shaded gable 20, 40, 71.
     # Distinctly bluer than render_blue_grey (0.52, 0.61, 0.68). ESTIMATED: the value, by those samples.
     "render_blue": (0.44, 0.53, 0.71),
+    # Pub colours from the films (14 Dec, docs/reviews/landmarks-top20.md item 5). The offline render grades saturation
+    # x1.5, so each is set conservatively, near neutral; check in the game.
+    # Quarterbridge: pale cream, not the ochre render_buff. SEEN 2023 onboard 56.3 s, the east gable in shade 128, 118,
+    # 114 and 121, 116, 112 (G/R 0.92-0.96, B/R 0.89-0.93: a warm off-white, against render_buff's B/R 0.72).
+    "render_pale_cream": (0.92, 0.87, 0.76),
+    # The Raven: pale grey-white roughcast. SEEN 2023 onboard 565.0 and 565.7 s, the sunlit gable 220-232, 213-225,
+    # 206-219, a touch greyer than the Swan's sunlit cream in the same film (245, 241, 236 at 774.6 s).
+    "render_grey_white": (0.86, 0.85, 0.82),
+    # The Central, Ramsey: grey-beige smooth render (photographs in config/landmarks.yaml; SEEN 2023 onboard 774.6 s,
+    # the gable 163, 162, 160, near neutral). Was pebbledash_grey, whose roughcast texture read as rubble stone.
+    "render_grey_beige": (0.71, 0.70, 0.67),
+    # Ballaugh, the villa opposite the Raven: pale grey-green trim. SEEN 2023 onboard 565.0 s (sage dressings and
+    # the far house's walls 150-177, 152-177, 153-173 against its white neighbour's 247, 240, 239). ESTIMATED value.
+    "render_sage": (0.70, 0.74, 0.68),
 }
 
 # Walls and roofs of buildings are drawn with real textured materials (config/materials.yaml), one per
@@ -108,7 +122,8 @@ FAMILY_ONLY = {
 FAMILY = {
     "bld_render": ["render_white", "render_cream", "render_magnolia", "pastel_blue", "pastel_pink",
                    "pastel_yellow", "pastel_green", "render_black_white", "chimney_render", "render_salmon", "render_lilac",
-                   "render_blue_grey", "render_mauve", "render_teal", "render_buff", "render_blue"],
+                   "render_blue_grey", "render_mauve", "render_teal", "render_buff", "render_blue",
+                   "render_pale_cream", "render_grey_white", "render_grey_beige", "render_sage"],
     "bld_render_bright": ["render_brilliant"],
     "bld_pebbledash": ["pebbledash_grey", "pebbledash_buff"],
     "bld_stone": ["stone_manx", "stone_warm", "sandstone_red", "chimney_stone", "bridge_stone", "memorial_granite"],
