@@ -394,7 +394,7 @@ pbr:
                   sign, signal, post_red, straw]
       water:     [water]
       buildings: [bld_window, bld_door, bld_brand, bld_render]
-      foliage:   [tree_crown, far_canopy, veg_crowns, veg_clusters]
+      foliage:   [tree_crown, far_canopy, veg_crowns, veg_clusters, veg_hedge]
       junctions: [road_mouth, road_side]
       ground:    [grass_verge, grass_terrain, field, lawn, scrub, moor_grass, moor_bank, moor_verge, woodland, sand,
                   verge_stone, verge_earth, verge_ditch, rock, carpark, hardstanding, far_town, bank]
