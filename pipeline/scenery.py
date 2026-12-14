@@ -1397,6 +1397,7 @@ class Scenery:
             self.stats["mountain_white_walls"] = mountain_walls.draw(self, lay, surface, P, mww_)
         if self.c.get("use_film_survey", True):
             self._survey_edges(lay, surface, P)
+            self._front_garden_walls(lay, surface, P)
             self._survey_trees(lay, surface, P)
         self._map_hedges_after_survey(lay, surface, P)
         src["film"] = self.lined & ~src["map"]
@@ -5548,6 +5549,12 @@ class Scenery:
             tfc = np.array([g[4] if g else "" for g in got], dtype=object)[cell]
             rlc = np.array([g[5] if g and len(g) > 5 else "" for g in got], dtype=object)[cell]
             trc = np.array([g[6] if g and len(g) > 6 else "" for g in got], dtype=object)[cell]
+            # scenery.front_garden_walls: a reviewer's piece-by-piece reading of front garden walls replaces the survey's
+            # one run there, to the metre (cells are 10 m); _front_garden_walls draws them
+            for r_ in (self.c.get("front_garden_walls") or {}).get("runs") or [] \
+                    if (self.c.get("front_garden_walls") or {}).get("enabled", False) else []:
+                if r_.get("side") == side and r_.get("enabled", True):
+                    val[(st0 >= float(r_["from_m"])) & (st0 < float(r_["to_m"]))] = "pavement_only"
             known = val != ""
             self.surveyed[:, col] = known & np.array([SURVEY_EDGE.get(v) is None for v in val])
             opened[side] = float(self.surveyed[:, col].sum() * step)
@@ -5569,6 +5576,19 @@ class Scenery:
             # the pit strip keeps its own side clear; the far side of the road there is ordinary roadside (accuracy
             # pass, 12 Dec: the cemetery wall and boards on the right of the start straight were never drawn)
             pit_ = self.pit_rows if col == getattr(self, "pit_side", 0) else np.zeros(len(st0), bool)
+            # scenery.pit_side_edges (review-v0.26.0 finding 5, plan 6a): the film's wall on the pit side past the end of
+            # the pit wall is drawn beyond the pit strip as it stands at each station (the exit lane tapers into the
+            # road from +50 m), not skipped with the rest of the pit rows. SEEN 2023 onboard 13.9-16.2 s: a coped stone
+            # wall with the stands behind at 36-116 m L; the film check has had it `missing` at 50-80 L since 0.23.0.
+            # enabled: false = 0.26.0 (no edge in the pit rows on the pit side).
+            pse_ = self.c.get("pit_side_edges") or {}
+            pit_out = np.zeros(len(st0), bool)
+            ps_ = getattr(self, "pit_shift", None)
+            if pse_.get("enabled", False) and col == getattr(self, "pit_side", 0) and ps_ is not None and len(ps_) == len(st0):
+                pit_out = pit_ & (st0 >= float(pse_["from_m"])) & (st0 <= float(pse_["to_m"])) & \
+                    np.isin(val.astype(str), list(pse_.get("values", ["stone_wall"])))
+                pit_ = pit_ & ~pit_out
+                self.stats["survey_pit_side_edge_m"] = int(pit_out.sum() * step)
             ok = known & ~pit_ & ~jm[:, col] & ~(self.lined[:, col] & ~through) & ~self.surveyed[:, col] & ~gap
             if not hasattr(self, "survey_solid"):
                 self.survey_solid = np.zeros((len(st0), 2), bool)
@@ -5623,6 +5643,12 @@ class Scenery:
                     if mh_:
                         h = float(mh_.group(1))
                         self.stats["survey_height_from_note_m"] = self.stats.get("survey_height_from_note_m", 0) + int(len(sub) * step)
+                    out_ = pit_out[sub].any()
+                    if out_:                                     # scenery.pit_side_edges: the start-line wall as the film shows it
+                        if pse_.get("height_m"):
+                            h = float(pse_["height_m"])
+                        if pse_.get("note"):
+                            self._edge_note = str(pse_["note"])  # its coping (_coping)
                     # a retaining wall (scenery.retaining_walls, 14 Dec; review-v0.20.0 6.3): a low wall holding up the
                     # bank behind it, the grass rising straight off its top, not a free-standing wall with level ground
                     # behind. Where the film note says so (and is not a gabion), or a reviewer's cell list; drawn as the
@@ -5684,6 +5710,8 @@ class Scenery:
                     foot = (max(w + 0.6, 1.4) if film_bank is not False else w) if mat == "hedge" else w
                     back = np.maximum(max(back, 0.15), np.where(self.pav[k, col], self.c["pavement_width_m"] + 0.15, 0.0))
                     o = self.half[k] + back + foot / 2
+                    if out_:                        # beyond the pit strip as drawn here (0 where the exit lane has merged)
+                        o = o + np.where(pit_out[k], ps_[k], 0.0)
                     d = np.c_[self.pe[k] + sg * self.le[k] * o, self.pn[k] + sg * self.ln[k] * o]
                     if btree is not None:           # not through or behind a building nearer the road
                         e0 = np.c_[self.pe[k] + sg * self.le[k] * self.half[k], self.pn[k] + sg * self.ln[k] * self.half[k]]
@@ -5934,6 +5962,90 @@ class Scenery:
         self.stats["survey_open_km"] = {s_: round(v / 1000, 1) for s_, v in opened.items()}
         if self.c.get("gateposts", True):
             self._gateposts(gaps, st0, surface, P, lay)
+
+    def _front_garden_walls(self, lay, surface, P):
+        """scenery.front_garden_walls (review-v0.26.0 finding 6, plan 9): front garden walls as a reviewer reads them
+        piece by piece off the film, where the survey's one row drew a single smooth slab (Kirk Michael 23.9 km R).
+        Each piece: a low wall from from_m to to_m in its look and height, stepped piers at its ends and gates, gaps
+        (gates: [[from, to], ...], a gate panel in gate_look where given), white pickets on top (pickets) and a clipped
+        planting row behind (planting_m: its height). back_m: the wall's foot from the road edge (behind the pavement
+        where there is one). Stations as the survey's. enabled: false = 0.26.0 (the survey row's wall)."""
+        fg = self.c.get("front_garden_walls") or {}
+        if not fg.get("enabled", False):
+            return
+        st0 = self.st
+        n_w = n_p = n_g = n_k = 0
+        metres = 0.0
+
+        def at(s_, off):
+            i = int(np.argmin(np.abs(st0 - s_)))
+            return np.array([self.pe[i] + self.le[i] * off, self.pn[i] + self.ln[i] * off]), i
+
+        for r_ in fg.get("runs") or []:
+            if not r_.get("enabled", True) or not (st0[0] <= float(r_["from_m"]) and float(r_["to_m"]) <= st0[-1]):
+                continue
+            col = 0 if r_["side"] == "L" else 1
+            sg = 1.0 if col == 0 else -1.0
+            for pc in r_.get("pieces") or []:
+                a_, b_ = float(pc["from_m"]), float(pc["to_m"])
+                h = float(pc.get("height_m", 0.7))
+                w = float(pc.get("width_m", 0.25))
+                look = pc.get("look", "render_white")
+                gates = sorted((float(g0), float(g1)) for g0, g1 in pc.get("gates") or [])
+
+                def off_at(s_):
+                    _, i = at(s_, 0.0)
+                    back = max(float(r_.get("back_m", 1.0)), self.c["pavement_width_m"] + 0.15 if self.pav[i, col] else 0.0)
+                    return sg * (self.half[i] + back + w / 2), i
+                # the wall in lengths between gates
+                cuts = [a_] + [x for g in gates for x in g] + [b_]
+                for s0_, s1_ in zip(cuts[::2], cuts[1::2]):
+                    if s1_ - s0_ < 0.3:
+                        continue
+                    ss = np.linspace(s0_, s1_, max(2, int(np.ceil((s1_ - s0_) / 2.0)) + 1))
+                    seg = np.array([at(s_, off_at(s_)[0])[0] for s_ in ss])
+                    zs = surface(seg[:, 0], seg[:, 1])
+                    for k_ in range(len(seg) - 1):
+                        lm_.low_wall(lay, seg[k_], seg[k_ + 1], float(zs[k_]), float(zs[k_ + 1]), P, h, w, look,
+                                     cap=pc.get("cap_look"))
+                    self.__dict__.setdefault("edge_log", []).append((seg, h, w, "wall_house", "Walls", 0.0))
+                    metres += float(np.linalg.norm(np.diff(seg, axis=0), axis=1).sum())
+                    n_w += 1
+                    pk = pc.get("pickets")
+                    if pk:                                  # white pickets on the wall's top
+                        pitch, ph = float(pk.get("pitch_m", 0.14)), float(pk.get("height_m", 0.5))
+                        sa = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(seg, axis=0), axis=1))]
+                        for t_ in np.arange(pitch / 2, sa[-1], pitch):
+                            x_, y_ = float(np.interp(t_, sa, seg[:, 0])), float(np.interp(t_, sa, seg[:, 1]))
+                            z_ = float(np.interp(t_, sa, zs))
+                            j_ = min(int(np.searchsorted(sa, t_)), len(seg) - 1)
+                            dv = seg[j_] - seg[max(j_ - 1, 0)]
+                            lm_._abox(lay, "Walls", pk.get("look", "steel_white"), x_, y_, z_ + h, P, 0.07, 0.025, ph,
+                                      math.atan2(dv[1], dv[0]), top=False)
+                            n_k += 1
+                    pl = pc.get("planting_m")
+                    if pl and s1_ - s0_ >= 1.5:             # clipped shrubs behind the wall (garden planting)
+                        po = [at(s_, off_at(s_)[0] + sg * (w / 2 + 0.55))[0] for s_ in np.linspace(s0_ + 0.4, s1_ - 0.4, 3)]
+                        self._wall(lay, np.array(po), float(pl), 0.8, "hedge", surface, P, kind="Hedges")
+                # piers at both ends and at each gate
+                if pc.get("piers", True):
+                    ph_ = h + float(pc.get("pier_rise_m", 0.2))
+                    for s_ in cuts:
+                        o_, i = off_at(s_)
+                        q, _ = at(s_, o_)
+                        lm_._abox(lay, "Walls", pc.get("pier_look", look), q[0], q[1], float(surface(*q)[0]) - 0.1, P,
+                                  0.4, 0.4, ph_ + 0.1, math.atan2(self.tn[i], self.te[i]))
+                        n_p += 1
+                if pc.get("gate_look"):                     # a gate panel shut across each gap
+                    for g0, g1 in gates:
+                        p0_, _ = at(g0 + 0.2, off_at(g0)[0])
+                        p1_, _ = at(g1 - 0.2, off_at(g1)[0])
+                        zg = surface(np.array([p0_[0], p1_[0]]), np.array([p0_[1], p1_[1]]))
+                        lm_.low_wall(lay, p0_, p1_, float(zg[0]) + 0.25, float(zg[1]) + 0.25, P, h + 0.05, 0.04, pc["gate_look"])
+                        n_g += 1
+            m_ = (st0 >= float(r_["from_m"])) & (st0 < float(r_["to_m"]))
+            self.lined[m_, col] = True                     # the edge is drawn: no rule fills here
+        self.stats["front_garden_walls"] = {"lengths": n_w, "metres": int(metres), "piers": n_p, "gates": n_g, "pickets": n_k}
 
     def _tree_fixes(self):
         """Enabled scenery.survey_tree_fixes entries (from_m, to_m, side, trees: [{station_m, beyond_m, species, height_m}])."""

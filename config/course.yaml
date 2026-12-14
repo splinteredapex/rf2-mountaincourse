@@ -561,6 +561,42 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
              an open paved forecourt, the red air fence at the kerb (race-day rows 1,921-1,988 L). 0.19.2 ran the 2023 row's
              'grassy bank about 2 m with shrubs' (1,897-1,917) on in front of the cafe, which the frame places before it.
              ESTIMATED: where the bank ends (+-10 m)"}
+    # 14 Dec (review-v0.26.0 finding 7, plan 8; review-v0.25.0 plan 13): Windy Corner approach, left. The 2025 row
+    # 51,850-52,200 L (post-and-wire 3-5 m back, hidden by the fairing beyond 52,100) ran the fence close on the left
+    # up to the corner. SEEN 2023 onboard: at 1076.0 s (52,100) the near fence is there about 4 m off; by 1076.7 s
+    # (52,135) and 1077.0-1078.2 s (52,150-52,200) the left is open grass with gorse and the red-white marker posts, the
+    # fence far up the slope (the 2023 row 52,060-52,210 L: "wire fence 5+ m back"). ESTIMATED: where the near fence
+    # ends (+-10 m). enabled: false = 0.26.0.
+    - {from_m: 52120, to_m: 52214, side: L, value: open_moor, enabled: true,
+       why: "Windy Corner approach, left: SEEN 2023 onboard 1076.7-1078.2 s, open grass and gorse to the marker posts, the wire fence far up the slope, not near the road (review-v0.26.0 plan 8)"}
+  # Start-line wall (review-v0.26.0 finding 5, plan 6a): survey edges of these values on the pit side between from_m and
+  # to_m (lap stations) are drawn beyond the pit strip as it stands at each station, not skipped with the pit rows. SEEN
+  # 2023 onboard 13.9-16.2 s (frames at 40 m, 14.1 s, and 70 m, 15.1 s): a mortared stone wall with a coping, people
+  # and the scaffold stands right behind it, beyond the pale exit-lane strip; the row 36-116 L (high). ESTIMATED: the
+  # height (the review reads about 1.5 m, the row's note about 1 m: 1.4), and the wall standing on the strip's outer edge
+  # where the drawn strip (14 m to +50 m, then tapering to +90 m) is wider than the real lane. Crowds stand at the strip
+  # plus 1.5 m (crowds.yaml film.busy.pit_rows.apron_m), just behind it. enabled: false = 0.26.0 (no wall in the pit rows).
+  pit_side_edges: {enabled: true, from_m: 30, to_m: 90, values: [stone_wall], height_m: 1.4,
+                   note: "mortared stone wall with a mortar coping"}
+  # Kirk Michael front gardens, right (review-v0.26.0 finding 6, plan 9): the 2023 row 23,901-23,966 R (garden_wall_low)
+  # drew one smooth grey-blue slab in front of the terrace. SEEN 2023 onboard 497.6 s (23,900): the stone house behind
+  # a low grey stone wall with square piers, a red gate and clipped shrubs; 497.9 s (23,920): the white house behind short
+  # white-painted walls with white piers, a gap and planting; 498.25 s (23,940): white pickets on a low wall in front of
+  # the stone terrace and white cottage, with gates. The blue house's blue wall and railings (23,889-23,902) stay the
+  # survey's. ESTIMATED: piece ends and gates (+-2 m), heights, the planting. enabled: false = 0.26.0.
+  front_garden_walls:
+    enabled: true
+    runs:
+      - side: R
+        from_m: 23902
+        to_m: 23960
+        back_m: 2.0
+        pieces:
+          - {from_m: 23902.5, to_m: 23918, look: stone_manx, height_m: 0.75, gates: [[23909.0, 23910.2]], gate_look: sign_red,
+             planting_m: 1.0}
+          - {from_m: 23918, to_m: 23931, look: render_white, height_m: 0.7, gates: [[23924.5, 23925.8]], planting_m: 0.8}
+          - {from_m: 23931, to_m: 23960, look: render_white, height_m: 0.4, pier_rise_m: 0.6,
+             gates: [[23938.0, 23939.1], [23950.0, 23951.1]], pickets: {height_m: 0.55, pitch_m: 0.14, look: steel_white}}
   # Open runs (capture review 0.19.2 WP2, 13 Dec): stretches the films show as open fields with low banks, where the
   # canopy-height raster plants woodland. No canopy tree within to_edge_m of the road edge over [from_m, to_m] on
   # `side`, except in the keep windows [from_m, to_m, side], where the films do show trees (the survey's trees rows still
