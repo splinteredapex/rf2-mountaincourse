@@ -1,15 +1,17 @@
 # Handoff between the cloud build and the Windows test
 
-## 14 Dec, night: read this first (0.21.0 installed; 0.22.0 building for Chris's 20:00 drive)
+## 14 Dec, night: read this first (0.22.0 installed; 0.23.0 building for Chris's 20:00 drive)
 
-**0.21.0 is in ModDev** (installed 03:10 14 Dec; backup `out/backup/build_lap_v0.21.0`; changes `out/logs/CHANGES_v0.21.0.md`).
-Worst view (Full) 1,213,653 tris / 873 objects; textures 1,880 MB (tier 2); film check (fixed classifier): edges agree
-96.7 %, buildings 92.1 %, runs_30m 21, unclassified 0. Export 14,364 meshes, 0 errors. Review: `docs/reviews/review-v0.21.0.md`.
-0.20.0 (backup `out/backup/build_lap_v0.20.0`, review `docs/reviews/review-v0.20.0.md`) was never driven.
+**0.22.0 is in ModDev** (installed about 05:40 14 Dec; backup `out/backup/build_lap_v0.22.0`; changes `out/logs/CHANGES_v0.22.0.md`).
+Worst view (Full) 1,242,507 tris / 876 objects; textures 1,882 MB; film check edges 96.7 %, buildings 92.1 %, runs_30m 21
+(186 "unclassified" = the near-tree dapple shade, classifier fixed). Export 14,702 meshes, exit 0. It adds crowd supports,
+near-road trees, Mountain spectators/Verandah wall/gravel verges/moor colour, build provenance on the loading screen.
+Review: `docs/reviews/review-v0.22.0.md` (Opus, running). 0.21.0 backup `out/backup/build_lap_v0.21.0`, review-v0.21.0.md.
 
-**0.22.0** adds: crowd supports (film-seen people behind tall edges stand on drawn banks/staging; lowlands only so far),
-near-road trees (`scenery.near_trees`, about +80k tris in the worst view), Mountain spectators/retaining wall/gravel
-verges/moor colour, build provenance on the loading screen. Install by 18:00 if it passes its checks; else 0.21.0 stays.
+**0.23.0 is building** (`out/logs/CHANGES_v0.23.0.md`): Manx banks by film class (tall hedges solid again), Mountain Mile
+walls moved to the films, texture trims -183 MB, telegraph poles from the films (258 not 591; `dressing.poles.mode`),
+white fill 0.10 (0.22.0 = 0.18, compare), review-v0.21.0 regressions (10,900 L, Ginger Hall, Parliament Sq), marshal
+tabards. Install by 18:00 if it passes its checks; else 0.22.0 stays.
 
 **Chris's drive at 20:00 on 14 Dec:** TestBed.exe (now also records fps; `TestBed.exe --main` records the normal game,
 e.g. the Workshop course, for comparison). Check: load time (AIW stall fix), fps by km, flags and marshals waving
@@ -432,7 +434,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 
 ---
 
-Last updated: 14 Dec 2026, 03:10 (Windows: 0.21.0 in ModDev; 0.22.0 building; Chris drives at 20:00 on 14 Dec)
+Last updated: 14 Dec 2026, 05:45 (Windows: 0.22.0 in ModDev; 0.23.0 building; Chris drives at 20:00 on 14 Dec)
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## History: for the cloud build (v12)
