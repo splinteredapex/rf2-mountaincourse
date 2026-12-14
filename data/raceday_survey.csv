@@ -2844,7 +2844,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 55332,55388,L,people,none@,,,mesh fence then back of scaffold stand; nobody seen,med,video_2023,1141.8,1143.4
 55344,55433,L,barrier,crowd_barrier_grey,mid,3-5,"galvanised rail/fence on bank top, behind permanent edge; continues into scaffold platform rail",med,video_harrison,942.2,944.5
 55344,55387,L,people,few@behind_barrier,,3-5,bank top behind rail looks nearly empty,low,video_harrison,942.2,943.1
-55347,55347,R,marshal,hut,,3-5,white cabin with window on verge; may be marshal or traffic-control hut; yellow item beside,med,video_2023,1142.2,1142.2
+55347,55347,R,marshal,hut,,2,"white sentry-box on the verge edge, open towards oncoming riders, a marshal in an orange tabard standing in it; yellow item beside (14 Dec check: 2023 onboard 1141.4 s shows a white open-fronted box about 1.2 m wide and 2.2 m tall at the kerb, not a timber cabin; ESTIMATED sizes)",high,video_2023,1142.2,1142.2
 55354,55354,L,marshal,marshals,,3-5,1 in orange on bank top by rail,med,video_harrison,942.4,942.4
 55357,55412,L,barrier,none,,,"back of scaffold stand; gateway about 55410 with 4 orange cones, signs laid down and yellow sacks",med,video_2023,1142.5,1144.3
 55357,55417,L,furniture,stand,,3-5,"scaffold grandstand, tiered, seen from behind then from the side; continues past 55440",high,video_2023,1142.5,1144.5

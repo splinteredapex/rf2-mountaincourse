@@ -288,8 +288,8 @@ def marshal_hut(lay, x, y, z, t, f, P, kind_of="hut", h=None, w=None, race=False
     if kind_of == "cabinet":
         _abox(lay, k, "metal_green", x, y, z - 0.1, P, 1.1, 0.5, (h or 1.3) + 0.1, hd)
         return
-    if kind_of == "sentry":
-        sentry_box(lay, x, y, z, t, f, P, k)
+    if kind_of in ("sentry", "sentry_white"):
+        sentry_box(lay, x, y, z, t, f, P, k, wall="steel_white" if kind_of == "sentry_white" else "timber_dark")
         return
     if kind_of == "caravan":
         _abox(lay, k, "steel_white", x, y, z + 0.35, P, 5.0, 2.2, 2.2, hd)
@@ -326,7 +326,7 @@ def marshal_hut(lay, x, y, z, t, f, P, kind_of="hut", h=None, w=None, race=False
         _strokes(lay, "trim_black", c, q, t, f, z + h - 0.1, 0.5, 0.2, P, n=2, kind=k)
 
 
-def sentry_box(lay, x, y, z, t, f, P, kind="RaceDay", w=1.0, d=0.85, h=2.25):
+def sentry_box(lay, x, y, z, t, f, P, kind="RaceDay", w=1.0, d=0.85, h=2.25, wall="timber_dark"):
     """The Mountain's marshal sentry box (0.19.0; review-v0.18.0 finding 7): a narrow upright timber shelter, open to
     the road, with a bench seat, on a low concrete plinth. SEEN 2023 onboard s_52120 (1076.6 s, true station 52,130):
     about as wide as the bend sign's yellow backing board beside it (about 1 m), about twice the seated marshal's
@@ -337,10 +337,10 @@ def sentry_box(lay, x, y, z, t, f, P, kind="RaceDay", w=1.0, d=0.85, h=2.25):
     z0 = z + 0.12
     _abox(lay, kind, "concrete", x, y, z - 0.15, P, w + 0.3, d + 0.35, 0.27, hd)          # slab
     b = c - f * (d / 2 - 0.04)
-    _abox(lay, kind, "timber_dark", b[0], b[1], z0, P, w, 0.08, h, hd)                     # back
+    _abox(lay, kind, wall, b[0], b[1], z0, P, w, 0.08, h, hd)                              # back
     for sg in (-1.0, 1.0):                                                                  # sides
         q = c + t * sg * (w / 2 - 0.04)
-        _abox(lay, kind, "timber_dark", q[0], q[1], z0, P, 0.08, d, h, hd)
+        _abox(lay, kind, wall, q[0], q[1], z0, P, 0.08, d, h, hd)
     q = c + f * 0.05
     _abox(lay, kind, "felt_dark", q[0], q[1], z0 + h, P, w + 0.12, d + 0.2, 0.08, hd)       # roof, a little over the front
     q = c - f * (d / 2 - 0.25)
@@ -507,7 +507,8 @@ LINEAR = ("railings", "kerb_painted")
 def hut_kind(notes: str, race_only: bool) -> str:
     n = notes.lower()
     if "sentry" in n:
-        return "sentry"
+        # a white-painted box (Creg-ny-Baa approach 55,347 R: 2023 onboard 1141.4 s) is the same shelter in white
+        return "sentry_white" if "white" in n else "sentry"
     if "caravan" in n:
         return "caravan"
     if "cabinet" in n:

@@ -1253,10 +1253,14 @@ def glazed_hut(lm, it, poly, st, lay, surface, P):
     hd = math.atan2(fr.u[1], fr.u[0])
     q = lambda a, b: fr.to_world(np.array([a]), np.array([b]))[0]
     # four walls: (start, end, outward normal, glazed)
-    sides = [(q(-L, front_s * W), q(L, front_s * W), fr.v * front_s, True),
+    # model_opts.glazed: which walls carry the window band, of "front" (the road side) and "ends" (default both, as the
+    # Gooseneck's hut); ["front"] = the ends solid wall (Windy Corner, 14 Dec: glass on three sides read as a dark
+    # octagonal pavilion; the 2023 onboard 1104.6-1105 s shows stone walls and one big window towards the road)
+    gl = set(o.get("glazed", ["front", "ends"]))
+    sides = [(q(-L, front_s * W), q(L, front_s * W), fr.v * front_s, "front" in gl),
              (q(L, -front_s * W), q(-L, -front_s * W), -fr.v * front_s, False),
-             (q(-L, -front_s * W), q(-L, front_s * W), -fr.u, True),
-             (q(L, front_s * W), q(L, -front_s * W), fr.u, True)]
+             (q(-L, -front_s * W), q(-L, front_s * W), -fr.u, "ends" in gl),
+             (q(L, front_s * W), q(L, -front_s * W), fr.u, "ends" in gl)]
     for a, b, out, glazed in sides:
         if glazed:
             rect(lay, wall, c, a, b, z, zg + sill, out, P, 0.0)
