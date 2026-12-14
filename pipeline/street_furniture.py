@@ -912,10 +912,20 @@ def gazebo(lay, x, y, z, t, f, P, look="steel_white", kind="Spectators"):
                  np.array([*((a_ + b_) / 2 - c), 0.0]), corners=False)
 
 
-def petrol_station(lay, x, y, z, t, f, P, w=12.0, d=8.0, kind="Buildings", stripe="sign_green", h=4.8, pumps=True):
+def petrol_station(lay, x, y, z, t, f, P, w=12.0, d=8.0, kind="Buildings", stripe="sign_green", h=4.8, pumps=True,
+                   brand=None):
     """Forecourt canopy on four columns over two pump islands: a white slab with a thin coloured stripe round its
     fascia (no brand). Open underneath: the rider sees through it to the shop and the cars (Union Mills, 2023
-    onboard 112.6 s and photograph Geograph 5736047 of 2018: white canopy, red stripe; Parliament Square 778.8 s)."""
+    onboard 112.6 s and photograph Geograph 5736047 of 2018: white canopy, red stripe; Parliament Square 778.8 s).
+    brand (14 Dec 2026, scenery.petrol_brands): a dict with `fascia` (full: the whole fascia in `look`, EVF's red;
+    stripe: the stripe in `look`), `fascia_panel` (a branding panel on the fascia's approach end and road face),
+    `totem` (a price totem panel, `totem_size` [w, h] m) and `road` (unit vector from the canopy to the road) and
+    `road_m` (the road edge's distance from the canopy centre along it): the totem stands at the far end of the forecourt
+    by the road, facing the riders coming. t is the riders' direction of travel."""
+    if brand:
+        stripe = brand.get("look", stripe)
+        if brand.get("fascia") == "full":
+            stripe = None
     c = np.array([x, y])
     hd = _hd(t)
     for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
@@ -932,6 +942,8 @@ def petrol_station(lay, x, y, z, t, f, P, w=12.0, d=8.0, kind="Buildings", strip
             D = d if abs(np.dot(s, t)) < 0.5 else w
             q = c + s * (D / 2)
             rect(lay, stripe, c, q - v * L / 2, q + v * L / 2, z + h + 0.12, z + h + 0.42, s, P, 0.02, kind)
+    if brand:
+        _petrol_brand(lay, c, z, t, f, P, w, d, h, kind, brand)
     if not pumps:
         return
     for b in (-1, 1):
@@ -940,8 +952,53 @@ def petrol_station(lay, x, y, z, t, f, P, w=12.0, d=8.0, kind="Buildings", strip
         for a in (-1, 1):
             p = q + t * a * min(1.3, w * 0.12)
             _abox(lay, kind, "steel_white", p[0], p[1], z + 0.15, P, 0.7, 0.45, 1.7, hd)
-            rect(lay, stripe or "sign_green", c, p + f * 0.23 - t * 0.33, p + f * 0.23 + t * 0.33, z + 1.35, z + 1.6, f, P, 0.01, kind)
+            rect(lay, (brand or {}).get("look") or stripe or "sign_green", c, p + f * 0.23 - t * 0.33, p + f * 0.23 + t * 0.33, z + 1.35, z + 1.6, f, P, 0.01, kind)
             rect(lay, "trim_black", c, p - f * 0.23 + t * 0.33, p - f * 0.23 - t * 0.33, z + 0.9, z + 1.3, -f, P, 0.01, kind)
+
+
+def _petrol_brand(lay, c, z, t, f, P, w, d, h, kind, b):
+    """The brand on a forecourt canopy (petrol_station brand=): a full-colour fascia, a panel on the fascia's approach
+    end and road face, a price totem by the road at the far end. Panels from config/branding.yaml (drawn by us)."""
+    from landmark_models import brand as brand_quad, brand_image
+    import branding
+    if b.get("fascia") == "full":                    # EVF: the whole fascia red (SEEN Ramsey 772.9 s, Kirk Michael 499.6 s)
+        for s in (f, -f, t, -t):
+            v = np.array([-s[1], s[0]])
+            L = w if abs(np.dot(s, t)) < 0.5 else d
+            D = d if abs(np.dot(s, t)) < 0.5 else w
+            q = c + s * (D / 2)
+            rect(lay, b.get("look", "sign_red"), c, q - v * (L / 2 + 0.01), q + v * (L / 2 + 0.01), z + h + 0.02, z + h + 0.88, s, P, 0.02, kind)
+    road = np.asarray(b.get("road", f), float)
+    road = road / max(np.linalg.norm(road), 1e-9)
+    rs = f if np.dot(road, f) >= 0 else -f           # the canopy's face towards the road
+    pid = brand_image(b.get("fascia_panel"))
+    if pid:
+        ph = 0.7
+        pw = ph * branding.aspect(pid)
+        for s, along in ((-t, None), (rs, None)):     # the approach end, then the road face near its far end
+            v = np.array([-s[1], s[0]])                # the viewer's left to right along the face
+            D = w if abs(np.dot(s, t)) > 0.5 else d
+            L = d if abs(np.dot(s, t)) > 0.5 else w
+            q = c + s * (D / 2)
+            if abs(np.dot(s, t)) < 0.5:               # road face: the panel towards the far end
+                q = q + t * max(0.0, L / 2 - pw / 2 - 0.6)
+            pw_ = min(pw, L - 0.4)
+            brand_quad(lay, c, q - v * pw_ / 2, q + v * pw_ / 2, z + h + 0.09, z + h + 0.09 + ph * pw_ / pw, s, P, pid, 0.05, kind)
+    tid = brand_image(b.get("totem"))
+    if tid:
+        tw, th = (float(v_) for v_ in b.get("totem_size", [1.1, 3.6]))
+        td = 0.35
+        across = float(np.dot(rs, road)) * max(float(b.get("road_m", d / 2 + 2.0)) - 1.6, d / 2)
+        xy = c + t * (w / 2 + 2.5) + rs * across
+        yaw = math.radians(25.0)
+        out = -t * math.cos(yaw) + rs * math.sin(yaw)
+        out = out / np.linalg.norm(out)
+        along = np.array([-out[1], out[0]])
+        _abox(lay, kind, "steel_white", xy[0], xy[1], z - 0.2, P, tw, td, th + 0.2, math.atan2(along[1], along[0]))
+        for s_ in (1.0, -1.0):
+            n_, r_ = out * s_, along * s_
+            q = xy + n_ * (td / 2)
+            brand_quad(lay, (float(xy[0]), float(xy[1])), q - r_ * (tw / 2), q + r_ * (tw / 2), z, z + th, n_, P, tid, 0.02, kind)
 
 
 # ---------------------------------------------------------------------- v16r race barriers and lamp heads

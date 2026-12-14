@@ -1260,6 +1260,38 @@ grey pebble-dash walls 45 -> 14, villas 31 -> 17, three-storey 14 -> 10 (rows th
 Check in the game: the house colours and roofs at 700, 900 and 1,100 m against the film (the offline render grades
 saturation x1.5); the bars at Braddan from the approach; the kerb blocks on Bray Hill at speed.
 
+## 14 Dec: filling stations, one per site, with their brands; the Spar at Union Mills
+
+Chris (14 Dec): the Union Mills petrol station rendered twice, and a Spar stands opposite. He has the permission of
+Spar, EVF and Manx Petroleum. Checked against the 2023 onboard, Harrison 2025 and (reference only) Higgins 2016;
+frames in the scratchpad, not committed. Each change has its own switch; off = 0.27.0.
+
+1. **The double** (`config/dressing.yaml petrol_one_per_site`). Three generators draw forecourts: film_buildings turns
+   the mapped canopy footprint ("roof") beside a 2023 `petrol_station` row into a canopy on posts (4 on the lap),
+   landmarks draw Parliament Square's (`model: forecourt`), and `dressing.petrol` adds a canopy by rule at each map
+   gas-station place and each film sighting more than 150 m from its own. It never looked at the other two. At Union
+   Mills it put a second canopy at 4,227 L from the 2023 row (112.8 s), in front of the grey terrace, 45 m before the
+   film canopy on the mapped footprint at about 4,270 L, which is where the films have it (after the terrace, 112.8-113.5 s;
+   Harrison 94.9-95.4 s). Now dressing.petrol stands back within 150 m (either side) of a film or landmark forecourt,
+   and drops a map place where the films cover both sides and log no filling station within 200 m. In 0.27.0 that
+   removes 4 of 4 rule forecourts: Union Mills 4,227 L; Kirk Michael 24,002 R and Ramsey 38,186 R (map points on the
+   wrong side; the films show both forecourts on the left, 499.6 s and 772.9 s, and Ramsey's sat on Parliament Square's
+   landmark forecourt at 38,224 R); Ellan Vannin Fuels 23,510 L (houses only in the 2023 onboard at 489.5-492.5 s).
+2. **Brands** (`config/course.yaml scenery.petrol_brands`; panels in `config/branding.yaml`, drawn by us, no logo files).
+   SEEN: St Ninian's 415 R EVF (21.2 s), Union Mills 4,250 L Kaneens with Manx Petroleum's red emblem (112.8-113.2 s;
+   Harrison 95.0 s), Kirk Michael 24,025 L EVF (499.6 s), Ramsey 38,100 L EVF (772.9 s). EVF: the fascia all red, the
+   white EVF board (chevron, EVF in blue) on its approach end and road face, an orange EVF totem by the road past the
+   forecourt. Kaneens: white canopy with the red stripe (as before), the emblem board on the fascia, the white totem
+   with the emblem, KANEENS, three price windows and the red "Thank you for keeping it local!" panel. ESTIMATED: sizes,
+   places, the emblems' exact curves. Parliament Square keeps its plain white canopy with the red band (a Spar shop under
+   its back, 779.3 s; its emblem too small to read).
+3. **Spar, Union Mills 4,200-4,212 R** (`scenery.brand_fascias`; `fascia_image: spar_fascia` on the landmark). SEEN 2023
+   111.3-111.8 s: white two-storey shop, a red SPAR board and the green tree on white over the door. 0.27.0 drew the
+   whole ground-floor front red with strokes; now a white front with the Spar board.
+
+Check in the game: one forecourt at Union Mills, its totem by the wall at the far end; the EVF fascias at St Ninian's,
+Kirk Michael and Ramsey; the Spar board from the approach.
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.
