@@ -59,6 +59,11 @@ garage and monitor are left out. Output in the run's capture folder:
 The film-against-game sheets (`windows/lap_sheets.py`) add "fps here" for each sheet's 500 m. Rerun after the
 fact: `python windows/fps.py --capture out/capture/<run>` (`--state out/rf2_state_<time>.csv` to choose the log).
 
+**The fps run for Chris:** `docs/fps-run.md` (one lap at Full, one at High, through `TestBed.exe`), then
+`python tools/fps_report.py Full=<capture> High=<capture>`: fps by km, 1 % lows, the named places, and an ESTIMATED
+3080 range per km. The PresentMon reader (`windows/fps.py`) takes the 2.x columns (`CPUStartDateTime`, `FrameTime`)
+as well as the v1 ones (`TimeInDateTime`, `MsBetweenPresents`), from 14 Dec 2026.
+
 **Pass mark:** 60+ fps on the Sim Centre rigs (RTX 3080) reads as **100-110 fps on the test PC** (review-v16w), on
 the 1 % lows at the worst places: PASS at 110 or more, MARGINAL 100-110, SHORT under 100. The summary judges the
 worst 500 m and the whole lap. (The older 160 fps mark above was for 120 fps on the projector rig.)
