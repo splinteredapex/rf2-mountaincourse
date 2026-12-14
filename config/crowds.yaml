@@ -235,6 +235,20 @@ marshals:
   # orange overalls with a reflective band or an orange jacket over dark trousers, caps, a radio; standing, arms folded,
   # leaning on a wall, a furled yellow flag held down, a radio to the ear. enabled: false = the 0.20.0 marshal renders.
   look: {enabled: true}
+  # Tabards (14 Dec, review-v0.21.0 item 8; tools/render_marshals.py --tabard -> assets/crowd/marshal_tabards.png): three
+  # marshals in a bright orange tabard over their own clothes (standing, arms folded, leaning on the boards), pasted over
+  # the marshal cells `cells` (indices into the 8: jacket down, jacket folded, boiler lean). At the corners in `at` the
+  # marshal groups are drawn from the tabards only; elsewhere (elsewhere: false) from the other five cells. SEEN 2023
+  # onboard 57.1 s, Quarterbridge 1,970 m L: five marshals in orange tabards over dark trousers and own tops in a row on
+  # the grass behind the Motul boards. Ballacraine: orange figures at the junction corner by the tyre stacks (2023 film
+  # 249.4-249.8 s), too small to tell tabard from overalls: ESTIMATED. enabled: false = the 8 cells everywhere, as 0.21.0.
+  tabards:
+    enabled: true
+    cells: [1, 3, 4]
+    elsewhere: false
+    at:
+      - {from_m: 1850, to_m: 2060, name: Quarterbridge, why: "2023 film 54.8-58.2 s: marshals in orange tabards at the air fence and on the grass behind the boards; SEEN"}
+      - {from_m: 12200, to_m: 12340, name: Ballacraine, why: "2023 film 249.4-251.6 s: orange figures at the junction corner by the tyre stacks; tabards ESTIMATED"}
   # ESTIMATED posts where no film shows a marshal: the TT has about 600 marshals at 100+ posts, each in sight of the
   # next. Every gap over max_gap_m between marshals the films show gets posts every ~spacing_m, `cluster` marshals each,
   # behind the edge. enabled: false = the every_m rule of 0.20.0.

@@ -4657,6 +4657,20 @@ class Scenery:
         self.stats["junction_piers"] = n_p
         self.stats["junction_returns"] = n_r
 
+    def _log_row_skipped(self, r):
+        """A row of data/roadside_reference.csv that config/course.yaml scenery.log_skip_rows stands down: the same
+        feature and side, its log stations within the entry's from_m-to_m (review-v0.21.0 item 7: the road-car film's
+        white railings at Ginger Hall, 32,470-32,520 L, stood at the kerb where the 2023 onboard shows the hedge and the
+        Carole Nash boards on a low wall; the railings it saw are the survey's, 32,557-32,580 L). Entries with
+        enabled: false, or an empty list, = as 0.21.0."""
+        for e in self.c.get("log_skip_rows") or []:
+            if not e.get("enabled", True) or e.get("feature") != r.get("feature") or e.get("side", r["side"]) != r["side"]:
+                continue
+            if float(e["from_m"]) <= float(r["station_from_m"]) and float(r["station_to_m"]) <= float(e["to_m"]):
+                self.stats["log_rows_skipped"] = self.stats.get("log_rows_skipped", 0) + 1
+                return True
+        return False
+
     def _log_items(self, lay, surface, P):
         """One-off roadside items from the film log and the 2008 circuit guide (data/roadside_reference.csv),
         modelled in pipeline/street_furniture.py: milestones and Mountain marker posts, traffic signals,
@@ -4676,6 +4690,8 @@ class Scenery:
                 continue
             if ft in self.c.get("log_skip_features", ()):
                 continue                           # furniture audit: placed from the films instead (config/course.yaml)
+            if self._log_row_skipped(r):
+                continue                           # one log row the 2023 film contradicts (scenery.log_skip_rows)
             race = r["race_only"] == "1"
             if race and not self.c["race_day"]:
                 continue

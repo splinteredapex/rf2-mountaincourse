@@ -2539,7 +2539,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 43568,43625,L,barrier,none,,,,high,video_2023,918.2,919.4
 43573,43595,R,barrier,none,,,grass bank seen in the gap,low,video_harrison,755.8,756.1
 43595,43626,R,barrier,air_fence,mid,0,"white with yellow-and-black band, continues from 43790 run",high,video_harrison,756.1,756.5
-43596,43601,R,barrier,padding,mid,0,black pad or bale at near end of white wall,med,video_2023,918.8,918.9
+43582,43586,R,barrier,padding,mid,0,"black pad at the near (approach) end of white wall W06 (data/mountain_white_walls.csv). 14 Dec: SEEN 2023 onboard 918.3-918.4 s, the dark pad beside the camera where the right wall starts, the wall alongside to 918.7 s; was logged at 43,596-43,601 (918.8 s), past the wall's far end (43,593) since the walls moved to their film stations (9629db3)",med,video_2023,918.40,918.50
 43601,45382,R,barrier,none,,,,high,video_2023,918.9,945.9
 43625,43630,L,barrier,air_fence,mid,1,blue sheeted block in gap before white wall,med,video_2023,919.4,919.5
 43626,45239,R,barrier,none,,,,med,video_harrison,756.5,777.4

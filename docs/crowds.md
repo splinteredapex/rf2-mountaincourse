@@ -254,6 +254,17 @@ Every gap over 600 m between marshals either film shows (any confidence) or the 
 ~450 m, 2-3 marshals each, behind the drawn edge on a side that has one. Replaces the every-320-m single marshal
 (`posts_rule.enabled: false` brings it back).
 
+**Tabards at the corners (14 Dec, review-v0.21.0 item 8).** SEEN 2023 onboard 57.1 s, Quarterbridge 1,970 m L: five
+marshals in bright orange tabards over dark trousers and their own tops, standing in a row on the grass behind the Motul
+boards. `tools/render_marshals.py --tabard` renders three (standing, arms folded, leaning forward on the boards; style
+`marshal_tabard` in `render_crowd.tint_clothes`: an orange torso with a light reflective band over the own sleeves),
+`tools/pack_marshals.py` packs them into `assets/crowd/marshal_tabards.png`, and `config/crowds.yaml marshals.tabards`
+pastes them over marshal cells 1, 3 and 4 (jacket down, jacket folded, boiler lean). In the `at` stretches
+(Quarterbridge 1,850-2,060; Ballacraine 12,200-12,340, where the 2023 film at 249.4-249.8 s shows orange figures by the
+tyre stacks too small to tell: ESTIMATED) the marshal groups are drawn from the tabards only; elsewhere from the other
+five cells (`elsewhere: false`). No new triangles, objects or textures (the cells are the crowd atlas's own).
+`enabled: false` = the eight 0.21.0 figures everywhere.
+
 ## Race-day dressing at the spots, checked against the films (0.21.0)
 
 The furniture audit (docs/furniture-audit.md) left 30 yellow kerb-panel runs that `Life.spot_fence` drew by rule at

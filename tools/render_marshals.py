@@ -2,7 +2,7 @@
 in Blender 4.2 + MPFB, posed, dressed and recoloured, orthographic, 256 px a metre). Chris, 13 Dec 2026: "model some
 marshal characters. They wear orange boiler suit outfits, work in clusters ... and also wave flags".
 
-    blender --background --python tools/render_marshals.py -- <out_dir> [--static] [--wave] [--test]
+    blender --background --python tools/render_marshals.py -- <out_dir> [--static] [--wave] [--tabard] [--test]
 
 Writes into <out_dir>:
   marshal_<k>.png      8 static marshals, 256 x 512 (1 x 2 m), the people atlas's cell: standing, arms folded,
@@ -10,7 +10,10 @@ Writes into <out_dir>:
   wave_<c>_<ff>.png    4 flag wavers (c 0..3) x FRAMES frames, 512 x 768 (2 x 3 m, the same 256 px a metre): the
                        right arm sweeps a 0.6 m yellow flag on a 0.9 m stick over the head and back; wavers 1..3 start
                        their loop FRAMES/4 frames apart, so a post's wavers are never in step
-  marshals.json        what each is
+  tabard_<k>.png       3 marshals in an orange tabard over their own clothes (--tabard; 14 Dec, review-v0.21.0 item 8),
+                       256 x 512: standing, arms folded, leaning forward on the boards; config/crowds.yaml
+                       marshals.tabards puts them in the marshal groups at the corners the films show them at
+  marshals.json        what each is (tabards.json for --tabard)
 tools/pack_marshals.py packs them into assets/crowd/marshals.png and assets/crowd/marshal_wave.png.
 
 The look (SEEN, 2023 onboard, full-resolution crops 13 Dec: 153.3 s Ballacraine side road 6,811 m L, 194.3 s 9,422 m L,
@@ -194,6 +197,11 @@ def spec(i, rng):
     return s
 
 
+# The tabards (14 Dec, review-v0.21.0 item 8). SEEN 2023 onboard at Quarterbridge (57.1 s, 1,970 m): bright orange
+# tabards over ordinary clothes in a row behind the boards, leaning on them or standing; Ballacraine (249 s) the same at
+# the junction barriers. ESTIMATED: the poses, the own clothes' colours, the reflective band, caps on two of three.
+TABARD = [("down", "tabard"), ("folded", "tabard"), ("lean", "tabard")]
+
 STATIC = [("down", "boiler"), ("down", "jacket"), ("folded", "boiler"), ("folded", "jacket"),
           ("lean", "boiler"), ("flag", "boiler"), ("flag", "jacket"), ("radio", "boiler")]
 
@@ -216,6 +224,26 @@ def static_set(rng, log, test=False):
         shoot(cam, p, 2.0, rng.uniform(-0.25, 0.25))
         log.append({"file": os.path.basename(p), "pose": pose_k, "style": style, "cap": hat, **{x: sp[x] for x in ("gender", "age", "eth")}})
         print("MARSHAL", k, pose_k, style, flush=True)
+
+
+def tabard_set(rng, log, test=False):
+    """The tabard marshals: as static_set, the style marshal_tabard (render_crowd.tint_clothes), files tabard_<k>.png."""
+    for k, (pose_k, style) in enumerate(TABARD[:1] if test else TABARD):
+        rc.clear()
+        sp = spec(40 + k, rng)
+        sp["age"] = max(sp["age"], 0.5)          # adults: at 0.35 the first figure read as a teenager beside the others
+        body, rig = rc.make_person(rng, sp)
+        pose_static(rig, pose_k, rng)
+        tint_marshal(rng, rig, style)
+        hat = k != 1
+        if hat:
+            cap(rig, rng, CAPS[(k + 1) % len(CAPS)])
+        radio(rig, "chest")
+        cam = stage((256, 512), 2.0)
+        p = os.path.join(OUT, f"tabard_{k}.png")
+        shoot(cam, p, 2.0, rng.uniform(-0.25, 0.25))
+        log.append({"file": os.path.basename(p), "pose": pose_k, "style": style, "cap": hat, **{x: sp[x] for x in ("gender", "age", "eth")}})
+        print("TABARD", k, pose_k, flush=True)
 
 
 def wave_pose(rig, tau):
@@ -312,6 +340,11 @@ def main():
     rng = random.Random(1313)
     test = "--test" in ARGS
     log = []
+    if "--tabard" in ARGS:
+        tabard_set(random.Random(4242), log, test)
+        with open(os.path.join(OUT, "tabards.json"), "w") as f:
+            json.dump(log, f, indent=1)
+        return
     if "--wave" not in ARGS or "--static" in ARGS:
         static_set(rng, log, test)
     if "--static" not in ARGS or "--wave" in ARGS:

@@ -256,7 +256,8 @@ def tint_clothes(rng, kind, rig, turn=0.0, style=None):
     body: above and below the hip, sleeves, shoulder yoke, chest band, a chest badge, a back print, and for leathers
     a stripe down the outside of each leg and knee panels; all times the texture's own light and dark (folds,
     seams), its own colour and print dropped. Styles: casual (one top, one trousers colour), tee and jacket (team
-    two-tone), leathers (one-piece) and leather_jacket (over jeans), marshal (orange tabard)."""
+    two-tone), leathers (one-piece) and leather_jacket (over jeans), marshal (orange tabard); for
+    tools/render_marshals.py marshal_boiler, marshal_jacket and marshal_tabard (orange torso over own sleeves)."""
     bpy.context.view_layer.update()
     mw = rig.matrix_world
     bone = lambda n, end="head": (mw @ getattr(rig.pose.bones[n], end)) if n in rig.pose.bones else None   # noqa: E731
@@ -284,6 +285,16 @@ def tint_clothes(rng, kind, rig, turn=0.0, style=None):
         lo = up if style == "marshal_boiler" else rng.choice(LOWER[2:4] + [(0.10, 0.16, 0.30)])
         col.update(band=(0.70, 0.70, 0.68), badge=(0.03, 0.03, 0.035))
         f.update(band=style == "marshal_boiler", badge=1)
+    elif style == "marshal_tabard":
+        # tools/render_marshals.py (14 Dec, review-v0.21.0 item 8): a bright orange tabard over the marshal's own
+        # clothes, as the 2023 onboard shows them in a row behind the boards at Quarterbridge (57.1 s): the torso orange
+        # front and back with a light reflective band; the sleeves the own jacket or top (dark, navy, grey, now and then
+        # a colour), the trousers jeans or dark. SEEN: orange tabard over ordinary clothes; ESTIMATED: the band, colours.
+        up = (1.0, 0.36, 0.03)
+        lo = rng.choice(LOWER[:4] + [(0.05, 0.05, 0.06)])
+        col.update(sleeve=rng.choice(UPPER[:4] + [(0.45, 0.06, 0.05), (0.07, 0.20, 0.12), (0.10, 0.28, 0.55)]),
+                   band=(0.78, 0.78, 0.74), badge=(0.03, 0.03, 0.035))
+        f.update(sleeve=1, band=1, badge=1)
     elif style == "tee":
         up = base
         f.update(sleeve=rng.random() < 0.6, band=rng.random() < 0.5, badge=1, back=rng.random() < 0.8)

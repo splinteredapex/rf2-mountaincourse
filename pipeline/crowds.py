@@ -97,6 +97,28 @@ def marshal_cfg():
     return m
 
 
+def tabard_cfg():
+    """config/crowds.yaml marshals.tabards, None when off (MARSHALS=0200, enabled false, or no rendered sheet)."""
+    t = (marshal_cfg().get("tabards") or {})
+    if os.environ.get("MARSHALS") == "0200" or not t.get("enabled", False) or not (ROOT / "assets/crowd/marshal_tabards.png").exists():
+        return None
+    return t
+
+
+def marshal_cells(s_):
+    """The atlas cells a marshal at lap station s_ is drawn from (review-v0.21.0 item 8). With marshals.tabards on, the
+    tabard figures (assets/crowd/marshal_tabards.png, pasted over the marshal cells `cells`) stand in the groups of the
+    corners the films show them at (`at`, lap stations) and, by `elsewhere`, nowhere else (the overalls and jackets read
+    right at a distance); off = the 8 marshal cells everywhere, as 0.21.0."""
+    t = tabard_cfg()
+    if t is None:
+        return MARSHALS
+    tab = [MARSHALS[int(c)] for c in t.get("cells", [1, 3, 4])]
+    if any(float(z["from_m"]) <= s_ <= float(z["to_m"]) for z in t.get("at") or [] if z.get("enabled", True)):
+        return tab
+    return MARSHALS if t.get("elsewhere", False) else [c for c in MARSHALS if c not in tab]
+
+
 def wave_frames():
     """The waving marshals' animation: a list of RGBA frames (WAVE_FRAME), cut from assets/crowd/marshal_wave.png
     (one row of WAVERS cells a frame). [] when the sheet is missing."""
@@ -737,6 +759,17 @@ def _atlas(seed=7, k=1) -> np.ndarray:
                 img = np.asarray(im8.resize((256 * k, 512 * k), Image.LANCZOS), float) / 255
             put(f"p{i}", img)
             put(f"s{i}", np.asarray(im8.resize((128 * k, 256 * k), Image.LANCZOS), float) / 255)
+        tc = tabard_cfg()
+        if tc is not None:
+            # the tabard marshals (render_marshals.py --tabard) over the marshal cells config names; marshal_cells()
+            # sends the corner groups to them and the rest to the other cells
+            ts = np.asarray(Image.open(ROOT / "assets/crowd/marshal_tabards.png").convert("RGBA"), float) / 255
+            for m_, c_ in enumerate(tc.get("cells", [1, 3, 4])[: ts.shape[1] // 256]):
+                i = MARSHALS[int(c_)]
+                im8 = Image.fromarray((ts[:, m_ * 256:(m_ + 1) * 256] * 255).astype(np.uint8), "RGBA")
+                put(f"p{i}", np.asarray(im8.resize((256 * k, 512 * k), Image.LANCZOS), float) / 255 if k != 1
+                    else ts[:, m_ * 256:(m_ + 1) * 256])
+                put(f"s{i}", np.asarray(im8.resize((128 * k, 256 * k), Image.LANCZOS), float) / 255)
     for n in VEHICLES:
         put(n, draw_vehicle(n, rng))
     for n in ("car_end", "van_end", "camper_end"):
@@ -2058,7 +2091,7 @@ class Life:
             for k in range(n_):
                 px, py = x + t[0] * (k * 1.2 - 0.6) - f[0] * 0.3, y + t[1] * (k * 1.2 - 0.6) - f[1] * 0.3
                 pz = float(d.surface(np.array([px]), np.array([py]))[0])
-                self.person(px, py, pz, f, t, MARSHALS, front_row=True, wave=wl[k] if k < len(wl) else None)
+                self.person(px, py, pz, f, t, marshal_cells(float(sc.st[int(i_[0])])), front_row=True, wave=wl[k] if k < len(wl) else None)
         if self.film_on:
             # marshals where the films show them (orange overalls; count from the row's notes, else 2): SEEN station and
             # side, ESTIMATED offset. Not again within 15 m of a post that already has its two.
@@ -2102,7 +2135,7 @@ class Life:
                             x, y, z, t, f = self.pos(j, col, w_[0] + back_, (k - (n_ - 1) / 2) * 0.9)
                             # the mouth of a side road is closed with the course: marshals stand on it (Quarterbridge)
                             if d.btree is None or not len(d.btree.query(shapely.Point(x, y).buffer(0.5), predicate="intersects")):
-                                self.person(x, y, z + min(w_[1], 0.4), f, t, MARSHALS, front_row=True,
+                                self.person(x, y, z + min(w_[1], 0.4), f, t, marshal_cells(s_), front_row=True,
                                             support=self.lift_support(w_[1]), wave=wl[k] if k < len(wl) else None)
                                 break
                     nf += self.people - k0
@@ -2123,7 +2156,7 @@ class Life:
                     w_ = self.where(j, col, 0.7, open_ok=True, allow_hidden=True)     # behind the edge; on open ground, well off the road
                     x, y, z, t, f = self.pos(j, col, w_[0])
                     if self.free(x, y, 0.6):
-                        self.person(x, y, z + min(w_[1], 0.4), f, t, MARSHALS, front_row=True,
+                        self.person(x, y, z + min(w_[1], 0.4), f, t, marshal_cells(float(sc.st[j])), front_row=True,
                                     support=self.lift_support(w_[1]))
         self.tag = "crowd"
         self.groups.append(("marshals", 0.0, "B", self.people - n0, "rule", "posts, films, rule posts"))
@@ -2167,7 +2200,7 @@ class Life:
                 for q in range(n_):
                     x, y, z, t, f = self.pos(j, col, w_[0], (q - (n_ - 1) / 2) * 0.9)
                     if self.free(x, y, 0.5):
-                        self.person(x, y, z + min(w_[1], 0.4), f, t, MARSHALS, front_row=True,
+                        self.person(x, y, z + min(w_[1], 0.4), f, t, marshal_cells(float(sc.st[j])), front_row=True,
                                     support=self.lift_support(w_[1]), wave=wl[q] if q < len(wl) else None)
                 if self.people > k0:
                     n_posts += 1

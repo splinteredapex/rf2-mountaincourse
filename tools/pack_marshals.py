@@ -6,6 +6,8 @@ assets/crowd/marshals.png       2048 x 512: the 8 static marshals at 256 x 512 (
                                 pasted over the 8 marshal cells (p84..p91) when config/crowds.yaml marshals.look is on
 assets/crowd/marshal_wave.png   2048 x (768 x frames): one row a frame, the 4 flag wavers at 512 x 768 (2 x 3 m) side by
                                 side; pipeline/crowds.py wave_frames() cuts the animation's frames from it
+assets/crowd/marshal_tabards.png  768 x 512: the 3 tabard marshals (render_marshals.py --tabard) at 256 x 512, pasted
+                                over the marshal cells config/crowds.yaml marshals.tabards.cells names when it is on
 Colour is bled into the clear pixels (crowds._finish) so mip-maps have no dark fringe. marshals.json beside it.
 """
 from __future__ import annotations
@@ -32,10 +34,22 @@ def main(src=None):
     out = ROOT / "assets/crowd"
     out.mkdir(parents=True, exist_ok=True)
     st = sorted(src.glob("marshal_*.png"))
-    sheet = np.zeros((512, 256 * 8, 4))
-    for k, f in enumerate(st[:8]):
-        sheet[:, k * 256:(k + 1) * 256] = load(f, 256, 512)
-    Image.fromarray((np.clip(sheet, 0, 1) * 255).astype(np.uint8), "RGBA").save(out / "marshals.png", optimize=True)
+    if st:
+        sheet = np.zeros((512, 256 * 8, 4))
+        for k, f in enumerate(st[:8]):
+            sheet[:, k * 256:(k + 1) * 256] = load(f, 256, 512)
+        Image.fromarray((np.clip(sheet, 0, 1) * 255).astype(np.uint8), "RGBA").save(out / "marshals.png", optimize=True)
+    tb = sorted(src.glob("tabard_*.png"))
+    if tb:
+        tsheet = np.zeros((512, 256 * len(tb), 4))
+        for k, f in enumerate(tb):
+            tsheet[:, k * 256:(k + 1) * 256] = load(f, 256, 512)
+        Image.fromarray((np.clip(tsheet, 0, 1) * 255).astype(np.uint8), "RGBA").save(out / "marshal_tabards.png", optimize=True)
+        if (src / "tabards.json").exists():
+            shutil.copy2(src / "tabards.json", out / "marshal_tabards.json")
+        print(f"marshals: {len(tb)} tabards -> {out / 'marshal_tabards.png'}")
+    if not st:
+        return                                  # a tabard-only render dir (render_marshals.py --tabard)
     n = len(sorted(src.glob("wave_0_*.png")))
     cw, ch = crowds.WAVE_CELL
     wave = np.zeros((ch * n, cw * crowds.WAVERS, 4))

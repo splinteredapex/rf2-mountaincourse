@@ -1,0 +1,29 @@
+[
+ {
+  "file": "tabard_0.png",
+  "pose": "down",
+  "style": "tabard",
+  "cap": true,
+  "gender": 1.0,
+  "age": 0.5,
+  "eth": "caucasian"
+ },
+ {
+  "file": "tabard_1.png",
+  "pose": "folded",
+  "style": "tabard",
+  "cap": false,
+  "gender": 1.0,
+  "age": 0.5,
+  "eth": "caucasian"
+ },
+ {
+  "file": "tabard_2.png",
+  "pose": "lean",
+  "style": "tabard",
+  "cap": true,
+  "gender": 1.0,
+  "age": 0.6,
+  "eth": "caucasian"
+ }
+]

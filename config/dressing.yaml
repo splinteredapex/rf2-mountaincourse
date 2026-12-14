@@ -247,6 +247,12 @@ race_day:
       # 2,698 L (Braddan) checked, no fix: the Metzeler barrier stands at the tarmac edge (2023 film 79.9 and 81.0 s), and
       # the built road is 11.5 m wide there (course.yaml width_sections), so 0.2 m off the built edge is right. The
       # roadside row's 5+ is measured from the rider's lane line, not the kerb.
+      # Parliament Square (review-v0.21.0 item 7, 38,240 R): SEEN 2023 onboard 779.9-781.8 s (frames 0.2 s apart): black
+      # BREMONT boards stand on the kerb, the road side of the pavement, from the orange-brick building's corner past the
+      # car showroom; the race-day row (38,263-38,294 R, setback 1) stood them behind the pavement at 1.9 m (a row 0.6 m
+      # or more off is pushed behind a pavement). Remove the entry = as 0.21.0.
+      - {from_m: 38245, to_m: 38300, side: R, setback: "0",
+         why: "Parliament Square: the BREMONT boards on the kerb in front of the orange-brick building (2023 film 780.0-781.8 s; roadside_survey 38,245-38,294 R 'on kerb'); the race-day row said 1. SEEN"}
     extra:
       - {from_m: 12520, to_m: 12560, side: L, kind: air, mat: air_fence_white, setback: "0",
          why: "Ballaspur: white padding on the wall on the left, film 2023 f_0258 (12,549 m); length ESTIMATED"}
@@ -271,6 +277,12 @@ race_day:
       # so the blocks stand about 2 m off it). enabled: false = no blocks.
       - {from_m: 1909, to_m: 1921, side: L, kind: blocks, mat: air_fence_white, setback: "2", layer: crowd, enabled: true,
          why: "Quarterbridge cafe forecourt: white crowd-barrier blocks in front of the cafe, behind the Motul air fence (2023 film 52.75-53.05 s); SEEN"}
+      # Parliament Square (review-v0.21.0 item 7): the BREMONT boards start at the orange-brick building's corner, where
+      # the 2023 roadside row (38,245-38,294 R, 'Bremont banner barrier on kerb') starts them; the race-day row starts at
+      # 38,263 and the yellow crowd-barrier row (38,217-38,263 R) held the cells before it. `layer: safety` stands the boards
+      # at the kerb beside the yellow barriers of the square. SEEN 2023 film 780.0-780.7 s; the start +-5 m ESTIMATED.
+      - {from_m: 38247, to_m: 38263, side: R, kind: boards, setback: "0", height: low, layer: safety, enabled: true,
+         why: "Parliament Square: BREMONT boards on the kerb from the orange-brick building's corner (2023 film 780.0-780.7 s); SEEN"}
       - {from_m: 22800, to_m: 22866, side: L, kind: blocks, mat: barrier_red_white, setback: "1",
          why: "Kirk Michael: red and white padded modules on the left, film 2023 f_0477 to f_0480 (the survey row there reads them as a painted wall)"}
   marshal_posts_at_corners: true   # a marshal post at every named corner (data/pace_notes.csv), outside of the bend
