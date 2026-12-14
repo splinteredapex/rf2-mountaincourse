@@ -120,6 +120,13 @@ def credits(fig, root):
         a.axis("off")
 
 
+def build_tag(info):
+    """" (abc1234)" from build_info.yaml's git_commit, "+" after it when the tree had uncommitted changes, so the loading
+    screen and the credits name the commit the build came from; "" for a build made before 0.21 (no commit recorded)."""
+    c = (info or {}).get("git_commit")
+    return f" ({c[:7]}{'+' if info.get('git_dirty') else ''})" if c else ""
+
+
 def main(section="lap"):
     root = Path(__file__).resolve().parents[1]
     out = root / "build" / section
@@ -163,7 +170,7 @@ def main(section="lap"):
     axp.axis("off")
     # the game draws its loading bar across the bottom 6 % of the screen: nothing goes there
     credits(fig, root)
-    fig.text(0.95, 0.19, f"v{pk['version']}", color=DIM, fontsize=11, ha="right", fontproperties=font("Regular"))
+    fig.text(0.95, 0.19, f"v{pk['version']}{build_tag(info)}", color=DIM, fontsize=11, ha="right", fontproperties=font("Regular"))
     ax.annotate("N", (0.07, 0.20), (0.07, 0.08), xycoords="axes fraction", color=DIM, fontsize=11, ha="center", va="center",
                 fontproperties=font("SemiBold"), arrowprops=dict(arrowstyle="->", color=DIM, lw=1.2))   # north is up
     fig.savefig(dest / "loading.png", facecolor=BG)
@@ -186,7 +193,7 @@ def main(section="lap"):
         plt.close(fig)
     Image.open(dest / "thumb.png").convert("RGB").save(dest / "thumb.jpg", quality=92)
 
-    text = CREDITS.format(**pk)
+    text = CREDITS.format(**{**pk, "version": f"{pk['version']}{build_tag(info)}"})
     (dest / "CREDITS.txt").write_text(text, newline="\r\n")
     (dest / "package.txt").write_text(
         f"Name={pk['name']}\nVersion={pk['version']}\nAuthor={pk['author']}\nCategory={pk['category']}\n"

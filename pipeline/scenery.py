@@ -41,6 +41,7 @@ import landmark_models as lm_
 import house_types
 import street_furniture as sf
 import signs as road_signs
+import surface_check
 
 TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
 
@@ -489,6 +490,7 @@ class Layer:
                   with LOD off it is plain LOD0.
         Emit a segment's LOD0 faces before its LOD1 faces: LOD1 follows LOD0 into the same object split."""
         kind = self.kind_map.get(kind, kind)
+        surface_check.guard(kind, material)     # a collidable kind in a material with no surface: stop now, not at the scene write
         if lod not in (0, None):
             on = kind in self.lod_kinds
             if lod == 1 and not on:

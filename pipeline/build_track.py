@@ -1038,11 +1038,36 @@ def nearest_station(lat, lon, st, pe, pn):
     return float(st[i]), float(d[i])
 
 
+def git_provenance(root: Path) -> dict:
+    """The commit the build is made from, and whether the tree had uncommitted changes to tracked files (review-v0.20.0:
+    a backup could not be tied to its commit). Read when the build starts; None when git is not there."""
+    import subprocess
+
+    def git(*a):
+        try:
+            r = subprocess.run(["git", "-C", str(root), *a], capture_output=True, text=True, timeout=30)
+            return r.stdout.strip() if r.returncode == 0 else None
+        except (OSError, subprocess.SubprocessError):
+            return None
+    commit = git("rev-parse", "HEAD")
+    status = git("status", "--porcelain", "--untracked-files=no")
+    return {"git_commit": commit, "git_branch": git("rev-parse", "--abbrev-ref", "HEAD"),
+            "git_dirty": None if status is None else bool(status)}
+
+
 def build(section_name: str, config=None, profile_only=False):
     """profile_only: stop once the road and corridor heights are known and return them (measurements, no files)."""
     from project import read
     cfg, root, work = read(config)
     sec = cfg["sections"][section_name]
+    if not profile_only:
+        # fail fast (review-v0.20.0): every collidable material the generator tables can draw has a surface, checked
+        # here in seconds rather than by rf2_files.py at the scene write; scenery.Layer.mesh guards the rest as it goes
+        import surface_check
+        problems = surface_check.check_tables(root)
+        if problems:
+            sys.exit("\n".join(problems) + f"\nsurface check: {len(problems)} collidable material(s) without a surface")
+    provenance = {} if profile_only else git_provenance(root)
     road, rib, far = cfg["road"], cfg["corridor"], cfg["far_terrain"]
     out = work / "build" / section_name
     out.mkdir(parents=True, exist_ok=True)
@@ -1899,7 +1924,7 @@ def build(section_name: str, config=None, profile_only=False):
 
     lon0, lat0 = TO_LONLAT.transform(e0, n0)
     info = {
-        "section": section_name, "length_m": round(float(length), 1), "stations": nst, "faces": int(nfaces),
+        "section": section_name, **provenance, "length_m": round(float(length), 1), "stations": nst, "faces": int(nfaces),
         "origin_lat": round(lat0, 6), "origin_lon": round(lon0, 6), "origin_height_asl_m": round(z0, 2),
         "height_min_asl_m": round(float(zc.min()), 1), "height_max_asl_m": round(float(zc.max()), 1),
         "road_width_m": [round(float(width.min()), 2), round(float(width.max()), 2)],
