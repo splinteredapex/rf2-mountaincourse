@@ -15,7 +15,8 @@ def test_atlas_packs_every_face():
     keys += [F.add("national", 0.6, 0.6), F.add("give_way", 0.866, 0.75), F.add("stop", 0.75, 0.75),
              F.add("chevron", 1.2, 0.4, right=True, colour="black"),
              F.add("place", 1.5, 0.6, lines=("Kirk Michael", "Balley Keeill Vaayl"), x_m=0.1, italic_last=True),
-             F.add("direction", 1.4, 0.4, text="Peel", ref="A1", right=False, x_m=0.1)]
+             F.add("direction", 1.4, 0.4, text="Peel", ref="A1", right=False, x_m=0.1),
+             F.add("direction", 1.4, 0.4, text="Peel", ref="A1", right=True, x_m=0.1, style="green")]
     assert F.add("speed", 0.6, 0.6, mph=30) in keys          # same parameters, same face
     img = F.pack()
     assert img.shape[1] == 2048 and img.shape[0] & (img.shape[0] - 1) == 0
