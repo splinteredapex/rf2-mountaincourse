@@ -1139,8 +1139,12 @@ Held, unchanged (Chris: hold): the unpainted left edge run at 2,856-3,517 m; its
 village (map 312edf9d, 23,889-23,918 R) was `stone_manx`; the 2023 onboard at 497.0-497.4 s shows its front painted a
 mid blue with white bays and a blue front wall (SEEN). `data/building_fronts.csv` now gives it `render_blue`, a new
 textured-family look (`pipeline/styles.py` FAMILY_ONLY, 0.44, 0.53, 0.71, from the film's sunlit front about 112, 136,
-180; ESTIMATED value). Still wrong: the machine-traced footprint runs about 16 m on past the blue house into the darker
-stone terrace with red window surrounds, which is now blue too; splitting it (remove plus two adds) is the next step.
+180; ESTIMATED value). The machine-traced footprint ran about 16 m on past the blue house into the darker stone house
+with red window surrounds, so it is split: a `remove` row drops 312edf9d and two `add` rows put back the blue house
+(23,889-23,902 R, 3.5 m back, `render_blue`) and the stone house (23,902-23,918 R, 6.5 m back where the outline steps
+back 3.4 m, `stone_manx`), both two storeys, slate, SEEN at 497.0-497.7 s; depths (8 m) and set-backs ESTIMATED.
+`pipeline/scenery.py` lets an add stand where a footprint named by a `remove` row was (the room check skipped it).
+Section build 23.3-24.5 km: blue house 104 m2 at 3.6 m, stone house 128 m2 at 6.7 m; no other building changed.
 
 No generated file was edited by hand. Needed from the cloud build:
 

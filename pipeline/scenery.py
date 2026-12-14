@@ -2756,6 +2756,9 @@ class Scenery:
             return [i for i, (r_, g) in enumerate(self.buildings) if str(r_.get("id", "")).startswith(pref) and g.geom_type == "Polygon"]
         changed = 0
         if stage == "add":
+            # a mapped footprint a `remove` row names by id is not in the way of an add (it is dropped in stage
+            # "place"): Kirk Michael 312edf9d, one machine-traced outline over two houses, replaced by two adds (14 Dec)
+            gone = tuple(p for p in ((r.get("map_id") or "").strip() for r in rows if r["action"] == "remove") if p)
             for r in rows:
                 if r["action"] != "add":
                     continue
@@ -2775,7 +2778,8 @@ class Scenery:
                 self._hand_replaces = getattr(self, "_hand_replaces", set()) | {
                     str(r_.get("id")) for r_, g in self.buildings if r_.get("film_added") and g.intersects(poly.buffer(1.0))}
                 if any(g.intersects(poly.buffer(-0.2)) for r_, g in self.buildings
-                       if g.geom_type in ("Polygon", "MultiPolygon") and not r_.get("film_added")):
+                       if g.geom_type in ("Polygon", "MultiPolygon") and not r_.get("film_added")
+                       and not (gone and str(r_.get("id", "")).startswith(gone))):
                     self.stats["building_fronts_no_room"] = self.stats.get("building_fronts_no_room", 0) + 1
                     print(f"  building_fronts: no room to add {a:.0f}-{b:.0f} {side}", flush=True)
                     continue
