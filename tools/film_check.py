@@ -135,17 +135,60 @@ HEIGHT_EDGE = {"hedge": "hedge", "hedge_bank": "hedge", "sod_bank": "bank", "sto
                "brick_wall": "wall", "garden_wall_low": "wall", "bridge_parapet": "wall"}
 HEIGHT_CLASS = {"low": (0.0, 0.8), "mid": (0.8, 1.5), "high": (1.5, 99.0)}
 HEIGHT_FRAME_TOL = 0.4         # a height read off a frame (data/edge_heights_film.csv): within this either side
+NOTE_H_PARSE = "v0.31"          # "v0.29": the old first-match parse (--note-h v0.29), for comparing runs
 BIG_MISS_M = 0.6               # a built height this far off a frame's or a note's height is listed as a miss
 HEIGHT_TOL = 0.1               # metres either side of a class boundary still counted within it
 FRINGE_HALF_COVER = 0.28       # textures.hedge_edge: half cover 0.72 m up the 1.0 m strip
 GROWTH_TOP_MARGIN = 0.15       # trees.shrub_cards: the card stands 1.15 h + 0.12; its foliage reaches about h (ESTIMATED)
 COPED_WALL_MATS = ("wall_mtn_white",)   # walls drawn with coping stones on top (pipeline/mountain_walls.py)
+EDGE_DEPTH_M = 4.0             # a hedge's or bank's vertices within this of its road foot (a 2 m hedge bank is about 3 m deep)
+WALL_DEPTH_M = 1.2             # a wall's vertices within this of its road face: the nearest wall, not one behind it
 WALL_FACE_BAND_M = 0.04       # a wall's road face: vertices within this of its least offset (the foot of a battered face)
 GROWTH_BAND_M = (0.3, 0.5)     # a clump counts within the edge's footprint: this far before its front, behind its back
 # a bank note whose height is the bank's and whose hedge stands on top of it ("grass bank about 1 m, gorse, hedge on top")
 BANK_THEN_HEDGE = re.compile(r"hedge (?:on|along) (?:the |its )?top|(?:topped|capped) (?:by|with)[^,;.]{0,30}hedge|hedge above", re.I)
 NOTE_H = re.compile(r"(?:~|about |approx\.? |around |roughly )(\d(?:\.\d+)?)(?:(?:-| to )\d(?:\.\d+)?)? ?m\b"
                     r"(?! (?:wide|behind|back|from|long|away|beyond|apart|in front|off))|\b(\d(?:\.\d+)?) ?m (?:high|tall)\b", re.I)
+# a height mention with its range (review-v0.29.0 finding 4: NOTE_H took a range's far or near end as the height)
+NOTE_H_RANGE = re.compile(r"(?:(?:~|about |approx\.? |around |roughly )(\d(?:\.\d+)?)(?:(?:-| to )(\d(?:\.\d+)?))? ?m\b"
+                          r"(?! (?:wide|behind|back|from|long|away|beyond|apart|in front|off))"
+                          r"|\b(\d(?:\.\d+)?)(?:(?:-| to )(\d(?:\.\d+)?))? ?m (?:high|tall)\b)", re.I)
+# the thing a height belongs to: the last of these nouns before the number in its clause (review-v0.29.0 finding 4: 25
+# misses read "grass verge ~3 m" as a hedge's height, 10 read "timber fence about 1.8 m on top" as the bank's)
+NOTE_H_EDGE = {"hedge": r"hedges?|hedgerows?|privet|conifers?|laurels?|shrubs?", "bank": r"banks?|cuttings?|sod",
+               "wall": r"walls?|parapets?|rubble|stonework"}
+NOTE_H_OTHER = r"verges?|pavements?|footways?|footpaths?|paths?|strips?|fences?|fencing|railings?|rails?|lawns?|kerbs?" \
+               r"|gaps?|drives?|gates?|signs?|posts?|boards?|barriers?|lay-?bys?|aprons?|setbacks?|set back|ditch(?:es)?"
+NOTE_H_NOUN = re.compile(r"\b(?:(?P<hedge>%s)|(?P<bank>%s)|(?P<wall>%s)|(?P<other>%s))\b" % (
+    NOTE_H_EDGE["hedge"], NOTE_H_EDGE["bank"], NOTE_H_EDGE["wall"], NOTE_H_OTHER), re.I)
+
+
+def note_height(note, grp=None):
+    """The height range (lo, hi) m a film note states for the edge itself, or None (review-v0.29.0 finding 4).
+    A number counts when the last noun before it in its clause (since the last comma, semicolon or bracket) is an edge
+    (hedge, bank, wall) or there is none; one after a verge, pavement, strip, fence or railing is that thing's size.
+    A range ("3-5 m tall", "about 2.5 to 3 m") is kept as a range. Where several count, the one whose noun is grp's
+    (hedge, bank, wall) wins, else the first."""
+    note = note or ""
+    found = []
+    for m in NOTE_H_RANGE.finditer(note):
+        a, b = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
+        lo = float(a)
+        hi = float(b) if b else lo
+        if hi < lo:
+            lo, hi = hi, lo
+        cut = max(note.rfind(c, 0, m.start()) for c in ",;()")
+        nouns = list(NOTE_H_NOUN.finditer(note[cut + 1:m.start()]))
+        kind = nouns[-1].lastgroup if nouns else None
+        if kind == "other":
+            continue
+        found.append((kind, lo, hi))
+    if not found:
+        return None
+    for kind, lo, hi in found:
+        if grp and kind == grp:
+            return lo, hi
+    return found[0][1], found[0][2]
 
 
 def cell_heights(g, o, z):
@@ -153,7 +196,7 @@ def cell_heights(g, o, z):
     g: vertex group (hedge, fringe, bank, wall, wallc, growth), o: offset from the road edge, z: height over the
     road. Height is road-side foot to the top as seen (see heights())."""
     res = {}
-    for want, groups in (("hedge", ("hedge", "bank", "fringe")), ("bank", ("bank", "hedge", "fringe")), ("wall", ("wall", "wallc")),
+    for want, groups in (("hedge", ("hedge", "bank", "fringe")), ("bank", ("bank", "hedge", "fringe")), ("wall", ("wall", "wallc", "wallb")),
                          ("bank_body", ("bank",))):
         sel = np.isin(g, groups)
         solid = sel & (g != "fringe")
@@ -169,6 +212,22 @@ def cell_heights(g, o, z):
             toe = (g == "wall") & (o >= ob_.min() - 0.3) & (o <= np.median(ob_))
             sel, solid = sel | toe, solid | toe
         o0 = o[solid].min()
+        if want == "wall" and NOTE_H_PARSE != "v0.29":
+            # the nearest edge wall only (review-v0.29.0 finding 4: 1,720-1,730 L read 2.5-2.6 m where the road wall is
+            # 1.2-1.5 m; a garden wall up the slope 4-6 m behind it counted in the top). Building-family pieces (wallb:
+            # map walls and parapets in bld_* materials, brand boards) are measured only where no edge wall stands.
+            ew = solid & (g != "wallb")
+            if ew.sum() >= 6:
+                o0 = float(o[ew].min())
+                band = (o >= o0 - 0.05) & (o <= o0 + WALL_DEPTH_M) & (g != "wallb")
+            else:
+                band = o <= o0 + WALL_DEPTH_M
+            solid, sel = solid & band, sel & band
+        elif want in ("hedge", "bank") and NOTE_H_PARSE != "v0.29":
+            # the edge at the road, not a hedge or bank further up a rising hillside behind it (34,250 R in 0.29.0 read
+            # 4.15 m: a hedge 7 m back on the slope; the 2023 frame at 693.3 s shows a grass bank of about 1.5 m)
+            band = o <= o0 + EDGE_DEPTH_M
+            solid, sel = solid & band, sel & band
         # the road-side foot: the lowest points of the half nearer the road (a bulge stands nearer than the foot;
         # the far foot may sit lower or higher on a cross slope). Faces are sunk 0.2 m into the ground.
         foot = float(np.percentile(z[solid & (o <= np.median(o[solid]))], 5)) + 0.2
@@ -227,6 +286,8 @@ def heights(build, out, growth=True):
                             cur = "bank"
                         elif k == "Walls" and mat.startswith(COPED_WALL_MATS):
                             cur = "wallc"
+                        elif k == "Walls" and NOTE_H_PARSE != "v0.29" and mat in ("bld_wall", "bld_stone", "bld_brand"):
+                            cur = "wallb"
                         elif k == "Walls" and (mat.startswith(("stone_wall", "wall_")) or mat in ("bld_wall",)):
                             cur = "wall"
                         elif growth and k == "Shrubs" and mat == "veg_shrubs":
@@ -293,13 +354,18 @@ def heights(build, out, growth=True):
                 misses.append((b_ * 10, sd, r["value"], "frame", r["_frame_h"], "", "", "not built", r["film"], r["notes"][:60]))
             continue
         h, o0 = built[(b_, sd, grp)]
-        mh = NOTE_H.search(r.get("notes") or "")
+        if NOTE_H_PARSE == "v0.29":
+            mh = NOTE_H.search(r.get("notes") or "")
+            nh = (float(mh.group(1) or mh.group(2)),) * 2 if mh else None
+        else:
+            nh = note_height(r.get("notes"), grp)
+        miss_band = BIG_MISS_M
         if "_frame_h" in r:
             want_h = r["_frame_h"]
             cls, lo, hi = "frame", want_h - HEIGHT_FRAME_TOL, want_h + HEIGHT_FRAME_TOL
-        elif mh:
-            want_h = float(mh.group(1) or mh.group(2))
-            cls, lo, hi = "note", want_h - 0.3, want_h + 0.3
+        elif nh:
+            cls, lo, hi = "note", nh[0] - 0.3, nh[1] + 0.3
+            miss_band = BIG_MISS_M + (nh[1] - nh[0]) / 2     # a range: a miss is this far outside the range, not its middle
             if grp == "bank" and BANK_THEN_HEDGE.search(r.get("notes") or "") and (b_, sd, "bank_body") in built:
                 # "grass bank about 1 m ... hedge on top" (Handley's 19,206-19,347 R, 2023 401.8-404.7 s): the height is
                 # the bank's; the hedge stands on it. Measured on the bank body alone (it counted the hedge: 14 false
@@ -312,7 +378,7 @@ def heights(build, out, growth=True):
             continue
         v = "within" if lo <= h <= hi else "above" if h > hi else "below"
         rows.append((b_ * 10, sd, r["value"], cls, h, o0, v, r["film"], (r.get("notes") or "")[:60]))
-        if cls in ("frame", "note") and abs(h - (lo + hi) / 2) > BIG_MISS_M:
+        if cls in ("frame", "note") and abs(h - (lo + hi) / 2) > miss_band:
             misses.append((b_ * 10, sd, r["value"], cls, round((lo + hi) / 2, 2), h, o0, v, r["film"], (r.get("notes") or "")[:60]))
         for k_ in (f"{grp}:{cls}", "all"):
             d = score.setdefault(k_, {"within": 0, "above": 0, "below": 0, "h": []})
@@ -351,7 +417,12 @@ def main():
     ap.add_argument("--back", type=float, default=30.0, help="camera this far before the place (m)")
     ap.add_argument("--heights-only", action="store_true", help="only the height check (no accuracy run, no renders)")
     ap.add_argument("--no-growth", action="store_true", help="height check without the scrub tops (as before 0.22.0)")
+    ap.add_argument("--note-h", default="v0.31", choices=["v0.29", "v0.31"],
+                    help="height test: v0.31 skips verge/pavement/fence sizes, keeps ranges and measures the nearest wall;"
+                         " v0.29 as before (first number in the note, every wall in the cell)")
     a = ap.parse_args()
+    global NOTE_H_PARSE
+    NOTE_H_PARSE = a.note_h
     out = ROOT / "out/film_check" / a.tag
     out.mkdir(parents=True, exist_ok=True)
     if a.heights_only:

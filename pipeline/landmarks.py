@@ -729,8 +729,36 @@ class Landmarks:
         zr = surface(d[:, 0], d[:, 1])
         out = -side * np.c_[sc.le[rows], sc.ln[rows]]
         top = min(h - 0.1, 0.95)
+        clear = self._film_clear()
+        if clear:
+            # race_day.boards_by_film: no rule boards where both films confidently show the parapet bare
+            sd_ = "L" if side > 0 else "R"
+            keep = np.array([(sd_, int(s_ // 10)) not in clear for s_ in sc.st[rows]])
+            sc.stats["bridge_board_m_dropped_by_film"] = sc.stats.get("bridge_board_m_dropped_by_film", 0) + \
+                int(round((~keep).sum() * float(np.median(np.diff(sc.st)))))
+            if not keep.all():
+                for k_ in np.split(np.arange(len(rows)), np.flatnonzero(np.diff(keep.astype(int)) != 0) + 1):
+                    if keep[k_[0]] and len(k_) >= 3:
+                        adverts.board_runs(lay, "RaceDay", "bridge", sc.st[rows[k_]], d[k_], zr[k_] + 0.15, zr[k_] + top,
+                                           out[k_], P, piece_m=10.0, salt=int(side + 2) * 53)
+                return
         adverts.board_runs(lay, "RaceDay", "bridge", sc.st[rows], d, zr + 0.15, zr + top, out, P, piece_m=10.0,
                            salt=int(side + 2) * 53)
+
+    def _film_clear(self):
+        """config/dressing.yaml race_day.boards_by_film (0.31, review-v0.29.0 finding 1, plan 3): the (side, 10 m cell)s
+        where both onboard films confidently show no barrier (pipeline/raceday.py clear_cells), with the reviewer's
+        checked extras and keeps; an empty set when off (as 0.30.0)."""
+        if getattr(self, "_clear", None) is None:
+            self._clear = set()
+            p_ = self.sc.root / "config/dressing.yaml"
+            c_ = ((yaml.safe_load(p_.read_text()) or {}).get("race_day") or {}).get("boards_by_film") or {} if p_.exists() else {}
+            if c_.get("enabled", False):
+                import raceday
+                ex_ = [(float(e["from_m"]), float(e["to_m"]), e["side"]) for e in c_.get("extra_clear") or [] if e.get("enabled", True)]
+                kp_ = [(float(e["from_m"]), float(e["to_m"]), e["side"]) for e in c_.get("keep") or [] if e.get("enabled", True)]
+                self._clear = raceday.RaceDay(getattr(self.sc, "work", self.sc.root)).clear_cells(ex_, kp_)
+        return self._clear
 
     def _map_bridges(self, it, lay, surface, P):
         """Every bridge the map knows on or over the course.

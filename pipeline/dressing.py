@@ -124,7 +124,7 @@ class Dressing:
         (pilot render, 3,060 m: a group stood on the verge behind 20 m of sheeted blocks with the hedge behind
         them): such a group is marked soft and behind_edge passes over it."""
         sc = self.sc
-        soft_mats = ("air_fence", "af_ad_", "straw", "bale_", "barrier_red_white")
+        soft_mats = ("air_fence", "af_ad_", "straw", "bale_", "barrier_red_white", "ad_banner_print_soft")
         I, C, LO, HI, H, BK, SF, BH = [], [], [], [], [], [], [], []
         for pts, h, w, mat, kind, base in getattr(sc, "edge_log", []):
             if len(pts) < 2 or base > 0.5 or h < min_h:
@@ -1631,6 +1631,39 @@ class Dressing:
             return "sheet", "air_fence_blue"
         return None, None
 
+    @staticmethod
+    def _print_here(a, b, sd):
+        """banner_boards.print (0.31, Chris's card 14 Dec): a race-day banner or board run on side sd over [a, b] that
+        lies mostly in one of the print's film-seen `runs` takes the print material (adverts.PRINT_MAT), when the
+        private art is on this machine (adverts.banner_print); otherwise the run keeps its plain material."""
+        import adverts
+        pr = adverts.banner_print()
+        if pr is None:
+            return False
+        for r in pr.get("runs") or []:
+            if r.get("enabled", True) and r["side"] in (sd, "B"):
+                ov = min(b, float(r["to_m"])) - max(a, float(r["from_m"]))
+                if ov > 0.5 * max(b - a, 1.0):
+                    return True
+        return False
+
+    @staticmethod
+    def sheet_height(notes, hcl, cfg):
+        """race_day.survey_barriers.sheet_heights (review-v0.29.0 finding 1, plan 3): the height a sheeted fence is drawn,
+        from its film row. A height the note states ("about 1.2 m", "1.5 m high") first; sheeting "over barriers" at the
+        crowd barrier's height (over_barriers_m: Union Mills Spar, 2023 onboard 111.5 s, the door and the bottom of the
+        ground-floor windows show over it); else the row's height class (docs/film-survey.md: low under 0.8 m, mid
+        0.8-1.5, high over 1.5), at the values cfg gives. SEEN: the class or the note; ESTIMATED: the value in a class."""
+        import re
+        n = (notes or "").lower()
+        m = re.search(r"(?:about|approx\.?|~)\s*(\d+(?:\.\d+)?)\s*m\b(?!\s*(?:wide|long|back|deep))", n) or \
+            re.search(r"(\d+(?:\.\d+)?)\s*m\s+(?:high|tall)\b", n)
+        if m and 0.4 <= float(m.group(1)) <= 3.0:
+            return float(m.group(1))
+        if re.search(cfg.get("over_match", r"over (?:the )?(?:crowd |steel |metal |yellow |grey )?barriers?"), n):
+            return float(cfg.get("over_barriers_m", 1.1))
+        return float(cfg.get(hcl or "mid", cfg.get("mid", 1.1)))
+
     def survey_barriers(self):
         """Race-day barriers where the onboard films show them (data/roadside_survey.csv, edge rows of value
         `barrier_temp`: 187 rows, 7.8 km; seen, with film and time on each row). Chris, v16q lap: "I didn't see
@@ -1805,6 +1838,10 @@ class Dressing:
                     pad_ = np.array([(sd, int(c10)) in merged for c10 in cell])
                 if kind == "fence":
                     h = {"low": 1.45, "mid": 1.6, "high": 1.9}.get(hcl, 1.8)        # a sheeted mesh fence is never under 1.4 m
+                    sh_ = c.get("sheet_heights") or {}
+                    if sh_.get("enabled", False) and mat != bare_mesh:
+                        h = self.sheet_height(notes, hcl, sh_)
+                        stats["sheet_by_row_m"] = stats.get("sheet_by_row_m", 0) + int(round(b - a))
                 bb_ = c.get("banner_boards") or {}
                 if bb_.get("enabled", False) and kind in ("fence", "air", "sheet") and \
                         re.search(bb_.get("match", "banner|lettering|print"), notes, re.I) and \
@@ -1814,6 +1851,12 @@ class Dressing:
                     # depth_m deep, not a 1.6-1.8 m sheeted fence or a 0.7 m deep air pillow. false = as 0.27.0
                     h, depth = float(bb_.get("h_m", 1.2)), float(bb_.get("depth_m", 0.2))
                     stats["banner_boards_runs"] = stats.get("banner_boards_runs", 0) + 1
+                    if self._print_here(a, b, sd):
+                        mat = adverts.PRINT_MAT_SOFT if mat.startswith(("air_fence", "af_ad_")) else adverts.PRINT_MAT
+                        stats["banner_print_runs"] = stats.get("banner_print_runs", 0) + 1
+                print_boards = kind == "boards" and self._print_here(a, b, sd)
+                if print_boards:
+                    stats["banner_print_runs"] = stats.get("banner_print_runs", 0) + 1
                 runs_ = [(r_, False) for r_ in _runs(on)] if pad_ is None else \
                     [(r_, False) for r_ in _runs(on & ~pad_)] + [(r_, True) for r_ in _runs(on & pad_)]
                 for run, padded in runs_:
@@ -1851,8 +1894,9 @@ class Dressing:
                         elif kind == "boards":
                             n_ = max(2, int(round(12.0 / (self.step * every))) + 1)
                             for p0 in range(0, len(d2) - 1, n_ - 1):
-                                m_ = adverts.ad_slot(float(st0[k[sub[min(p0, len(sub) - 1)]]]), "banner",
-                                                     house_only=(a, b, side_) in house_) or "banner"
+                                m_ = adverts.PRINT_MAT if print_boards else \
+                                    adverts.ad_slot(float(st0[k[sub[min(p0, len(sub) - 1)]]]), "banner",
+                                                    house_only=(a, b, side_) in house_) or "banner"
                                 sc._wall(self.lay, d2[p0:p0 + n_], h, depth_r, m_, self.surface, self.P, kind="RaceDay")
                         elif kind == "bales" and wb_set.get("enabled", False) and re.search(wb_set.get("match", "white-wrapped blocks"), notes, re.I):
                             if wb_set.get("after_panels", False):     # placed once every panel is drawn (clear of them)

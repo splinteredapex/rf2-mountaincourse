@@ -445,6 +445,12 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # wall (review-v0.27.0 finding 2: the Glencrutchery Road house, navy cladding over a white ground floor, 2023 onboard
   # 1264.0 and 1264.5 s). Drawn by house types only. false = one colour, as 0.27.0.
   two_tone_walls: true
+  # A data/building_fronts.csv row of type glazed_block (0.31.0, review-v0.29.0 finding 10: the long brick building at
+  # 59,450 R, drawn as a two-storey house with small sash windows): a flat roof behind a grey coping, no house windows,
+  # door or stacks, and pairs of tall glazed panels between brick piers along the road front (Scenery._glazed_front).
+  # SEEN 2023 onboard 1225.8 s, 2025 1014.4 s. ESTIMATED: the panel sizes below. false = as 0.30.0.
+  glazed_blocks: true
+  glazed_block: {panel_w_m: 1.3, panel_h_m: 2.6, sill_m: 0.9, pier_m: 1.1, style: modern_dark}
   # Co-op Food, Crosby (Chris, 14 Dec 2026; 7.53-7.57 km L): the new store with a Costa, its two totem signs and its car
   # park, seen in the 2023 and 2025 onboards (config/landmarks.yaml, entries with `switch: crosby_coop`). false = the
   # build before it (the mapped footprint drawn by the rule as a cream block, grass in front).
@@ -663,6 +669,13 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # ends (+-10 m). enabled: false = 0.26.0.
     - {from_m: 52120, to_m: 52214, side: L, value: open_moor, enabled: true,
        why: "Windy Corner approach, left: SEEN 2023 onboard 1076.7-1078.2 s, open grass and gorse to the marker posts, the wire fence far up the slope, not near the road (review-v0.26.0 plan 8)"}
+    # Brandish approach, right (15 Dec, review-v0.29.0 finding 8, plan 7): the 2023 row 56,245-56,599 R "tall overgrown
+    # hedge bank with bracken and gorse" (high) drew a 2.1-2.4 m hedge bank with a moss-on-rock face. SEEN 2023 onboard
+    # 1163.0 s (56,370), 1165.46 s (56,500) and 1165.6 s (56,510): a bank under long, seeding grass about 1.2-1.5 m to its
+    # top, gorse bushes standing out of it here and there, no clipped hedge and no stone showing. ESTIMATED: the height
+    # (the rider for scale). The dry turf and grass clumps come from scenery.rough_verges_survey. enabled: false = 0.30.0.
+    - {from_m: 56245, to_m: 56599, side: R, value: sod_bank, height: mid, setback: "1", top: "S", enabled: true,
+       why: "Brandish approach right: SEEN 2023 onboard 1163.0-1165.6 s, a long-grass bank about 1.2-1.5 m with gorse, not a tall hedge bank (review-v0.29.0 finding 8)"}
   # Kirk Michael front gardens, right (review-v0.26.0 finding 6, plan 9): the 2023 row 23,901-23,966 R (garden_wall_low)
   # drew one smooth grey-blue slab in front of the terrace. SEEN 2023 onboard 497.6 s (23,900): the stone house behind
   # a low grey stone wall with square piers, a red gate and clipped shrubs; 497.9 s (23,920): the white house behind short
@@ -671,6 +684,10 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # survey's. ESTIMATED: piece ends and gates (+-2 m), heights, the planting. enabled: false = 0.26.0.
   front_garden_walls:
     enabled: true
+    # 0.31.0 (review-v0.29.0 finding 2): the planting behind a piece gets a point every planting_every_m (it had three
+    # points per length: the clipped hedge at Bray Hill 690-726 R had no vertex between 708 and 726, and the film check
+    # read 710 R as a wall only). Delete = three points, as 0.30.0.
+    planting_every_m: 2.5
     runs:
       - side: R
         from_m: 23902
@@ -812,6 +829,11 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       - {from: 16860, to: 17085, side: L, material: moor_verge, width_m: 2.0, rough: true, enabled: true, why: "Cronk-y-Voddy left, long grass verge (2023 359.4 s)"}
       - {from: 16825, to: 17150, side: R, material: moor_verge, width_m: 2.0, rough: true, enabled: true, why: "Cronk-y-Voddy right, low grass bank (2023 358.8 s)"}
       - {from: 24490, to: 24575, side: R, material: moor_verge, width_m: 2.0, rough: true, enabled: true, why: "Rhencullen right, grass bank (2023 509.1 s)"}
+      # Brandish approach (15 Dec, review-v0.29.0 finding 8): SEEN 2023 onboard 1165.46-1165.75 s (56,500-56,520), long
+      # seeding grass on both verges 300 m before the stretch above; left 56,429-56,749 is the survey's "low grass bank,
+      # open fields beyond" (high), right 56,599-56,790 "hedge on bank, big grass field beyond" (high). enabled: false = 0.30.0.
+      - {from: 56430, to: 56750, side: L, material: moor_verge, width_m: 2.0, rough: true, enabled: true, why: "Brandish approach left, long grass (2023 1165.46-1165.75 s)"}
+      - {from: 56599, to: 56790, side: R, material: moor_verge, width_m: 2.0, rough: true, enabled: true, why: "Brandish approach right, long grass (2023 1165.75-1168.4 s)"}
   moor_cover:
     draw: true
     bands: [[2.2, 8.0, 5.0], [8.0, 20.0, 14.0], [20.0, 38.0, 40.0]]   # v1 (v16w) clumps of veg_shrubs, when v2 is off
@@ -896,6 +918,17 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
          foot: 0.8, tarmac_clear_m: 0.3, tints: {tussock: [1.0, 0.9, 0.66], bracken: [1.0, 0.76, 0.48], rush: [0.95, 0.92, 0.7]},
          mix: {tussock: 0.6, rush: 0.1, bracken: 0.1, gorse: 0.2}, enabled: true,
          why: "Brandish right: 2023 1169.4-1170.8 s 'low rough grass bank with gorse', 'grass verge' (med)"}
+      # Brandish approach (15 Dec, review-v0.29.0 finding 8): as the verge_strips entries of the same stations. SEEN 2023
+      # onboard 1165.46-1165.75 s long seeding grass both sides; ESTIMATED: mix and density (the Brandish entries'). The
+      # right bank 56,245-56,599 comes from scenery.rough_verges_survey. enabled: false = 0.30.0.
+      - {from_m: 56430, to_m: 56750, side: L, from_edge_m: 0.3, to_edge_m: 5, m2: 2.5, height_scale: 0.55, width_scale: 1.2,
+         foot: 0.8, tarmac_clear_m: 0.3, tints: {tussock: [1.0, 0.9, 0.66], bracken: [1.0, 0.76, 0.48], rush: [0.95, 0.92, 0.7]},
+         mix: {tussock: 0.75, rush: 0.1, bracken: 0.1, gorse: 0.05}, enabled: true, bank_moor: true,
+         why: "Brandish approach left: 2023 1165.46-1165.75 s long seeding grass on a low grass bank"}
+      - {from_m: 56599, to_m: 56790, side: R, from_edge_m: 0.3, to_edge_m: 4, m2: 2.5, height_scale: 0.55, width_scale: 1.2,
+         foot: 0.8, tarmac_clear_m: 0.3, tints: {tussock: [1.0, 0.9, 0.66], bracken: [1.0, 0.76, 0.48], rush: [0.95, 0.92, 0.7]},
+         mix: {tussock: 0.7, rush: 0.1, bracken: 0.1, gorse: 0.1}, enabled: true,
+         why: "Brandish approach right: 2023 1165.75-1168.4 s long grass before the hedge on bank"}
       - {from_m: 16860, to_m: 17085, side: L, from_edge_m: 0.3, to_edge_m: 6, m2: 2.5, height_scale: 0.6, width_scale: 1.2,
          foot: 0.8, tarmac_clear_m: 0.3, tints: {tussock: [1.0, 0.95, 0.74], bracken: [1.0, 0.8, 0.52]},
          mix: {tussock: 0.7, rush: 0.1, bracken: 0.05, gorse: 0.15}, enabled: true,
@@ -991,7 +1024,7 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       ranges: [{from: 400, to: 720, side: R, semis_as: detached, walls: {render_white: 2.0, render_cream: 2.0, pastel_pink: 1.0, pebbledash_grey: 1.0},
                 roofs: {tile_grey: 2.0, tile_brown: 2.0}},
                [420, 1240],
-               {from: 1240, to: 1460, side: B, semis_as: detached, walls: {render_cream: 2.0, render_white: 2.0, pebbledash_buff: 1.0, pebbledash_grey: 1.0},
+               &agos_leap {from: 1240, to: 1460, side: B, semis_as: detached, walls: {render_cream: 2.0, render_white: 2.0, pebbledash_buff: 1.0, pebbledash_grey: 1.0},
                 roofs: {tile_brown: 3.0, tile_red: 2.0, tile_grey: 1.0},
                 # Ago's Leap, left, read again against the 2023 frames (15 Dec; film stations 1,250, 1,300, 1,400, 1,450 =
                 # 36.7, 37.5, 39.4, 40.3 s). The film rows had misread or spread their colours:
@@ -1012,6 +1045,38 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
                         {station_m: 1375, side: L, tol_m: 4, max_edge_m: 15, type: detached, wall: render_white, roof: tile_brown},
                         {station_m: 1395, side: L, tol_m: 4, max_edge_m: 15, type: detached, wall: render_white, roof: tile_brown},
                         {station_m: 1457, side: L, tol_m: 4, max_edge_m: 20, type: detached, wall: render_white, roof: slate_grey, storeys: 3}]}]
+      # forms_v031 (0.31.0; review-v0.29.0 finding 2, plan 2): the 0.29.0 range 400-720 R drew every house there as a
+      # plain detached box. Read again against the films, St Ninian's right is mostly 1930s semis, as 0.28.0 drew them:
+      #  - 440-565 R: pairs of two-storey semis, gabled two-storey bays with brick or tile aprons, a mock-Tudor pair at
+      #    about 470, grey and brown tile, cream and grey pebble-dash (SEEN 2023 onboard 22.3, 23.0, 24.0 s; 2025 26.4 s:
+      #    red tile, canted bays under gables). 565-612 R: bayed 1930s houses, a two-storey bow with a brick apron (24.7,
+      #    25.0 s).
+      #  - 612-668 R: 1960s-70s houses (form: modern): wide picture windows and wide lights above, low-pitch grey or
+      #    brown concrete tile and slate roofs, a flat canopy with a balcony over the door, white and cream render, a
+      #    long cream house with an attached garage (SEEN 25.43, 25.65, 25.9 s).
+      #  - 668-720 R (Bray Hill): 1930s semis under hipped brown and red tile, grey pebble-dash, wide two-storey bays,
+      #    clipped hedges on low walls (SEEN 26.3, 26.6, 26.93 s; 2025 29.4 s): the base range [420, 1240] again.
+      #  - Ago's Leap as before, plus (types): 1,395 L the long low 1970s-80s house with a stone-faced ground floor and
+      #    arched porch (38.9 s) as form modern; 1,399 R the mock-Tudor house with a half-timbered gable and a tall brick
+      #    stack (38.9 s). The other Ago's Leap houses are detached on film (Edwardian gabled and roughcast houses,
+      #    37.5, 39.4, 40.3 s): kept.
+      # ESTIMATED: range ends (+-10 m), the palettes' weights, the modern form's sizes (pipeline/house_types.py modern).
+      # enabled: false = as 0.30.0.
+      forms_v031:
+        enabled: true
+        ranges: [{from: 400, to: 612, side: R, walls: {render_cream: 2.0, pebbledash_grey: 2.0, pebbledash_buff: 1.5, render_white: 1.0},
+                  roofs: {tile_grey: 2.0, tile_brown: 2.0, tile_red: 1.5}},
+                 {from: 612, to: 668, side: R, form: modern, walls: {render_white: 2.0, render_cream: 2.0, pebbledash_grey: 1.0},
+                  roofs: {tile_grey: 2.0, slate_grey: 1.0, tile_brown: 1.0}},
+                 [420, 1240],
+                 *agos_leap]
+        types:
+          - {station_m: 1395, side: L, tol_m: 4, max_edge_m: 15, type: detached, form: modern, wall: render_cream, roof: tile_brown}
+          - {station_m: 1399, side: R, tol_m: 4, max_edge_m: 30, type: detached, tudor: true, wall: render_white, roof: tile_brown}
+        # the 1960s-70s form (SEEN 25.43-25.9 s; ESTIMATED sizes): roof pitch, gable verge, picture window (width,
+        # height, sill), shares of houses with a shallow hip, a stack and a balcony on the door canopy
+        modern: {pitch_deg: 22.0, verge_m: 0.45, win_ground: [2.6, 1.55, 0.55], hip_share: 0.35, stack_share: 0.5,
+                 balcony_share: 0.4, canopy_depth_m: 1.0}
       walls: {pebbledash_buff: 3.0, render_cream: 2.0, brick_red: 1.5, pebbledash_grey: 1.0, render_white: 1.0}
       roofs: {tile_brown: 6.0, tile_red: 3.0, tile_grey: 1.0}
       max_storeys: 2
@@ -1190,6 +1255,43 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # over the rider; 2025 604.4 s "tall bank") was cut to 2.6 m and measured 2.7-3.1 m in the 0.29.0 film check, about 0.5 m
   # short. false = capped, as 0.29.0.
   film_edge_heights_uncapped: true
+  # Film edge heights end in ramps (15 Dec, review-v0.29.0 finding 5, plan 6): each data/edge_heights_film.csv run
+  # tapers over length_m at each end from the height of the edge beside it (its class height or its note's; none = an
+  # opening, min_share of the height), not a vertical step (Handley's wall end, Ballacrye's hedge 1.2 -> 3 m in one
+  # cell). ESTIMATED: the ramp. enabled: false = vertical ends, as 0.30.0.
+  film_edge_taper: {enabled: true, length_m: 6.0, min_share: 0.2}
+  # A bank note's height is the bank and its hedge together where the note names a hedge bank and does not put the hedge
+  # on top (15 Dec, review-v0.29.0 finding 4): "grass and hedge bank ~1 m" (1,800-1,840 R; SEEN 2023 onboard 48.1 s, a
+  # clipped hedge mound about 1-1.3 m over the pavement, built 2.4-2.6 m: a 1 m bank under a 1.3 m hedge) and
+  # "grass/hedge bank about 1.5 m" (16,528-16,667 R, 2025 295.4 s, built 2.9 m). The bank takes 0.55 of it (ESTIMATED).
+  # false = the bank at the note's height with its 1.3 m hedge on top, as 0.30.0.
+  hedge_bank_note_total: true
+  # Mapped junctions the films read otherwise (15 Dec, review-v0.29.0 finding 4). drop: the films show no opening (the
+  # film's edge runs on, no side road built); mouth_from_m / mouth_to_m: the mouth only there (the film's wall runs on
+  # into the map's bellmouth). at_m: the junction's station in build/lap/junctions.csv (within near_tol_m, 8).
+  # enabled: false = the map's mouths, as 0.30.0.
+  junction_fixes:
+    enabled: true
+    entries:
+      # Glencrutchery Road, right: the map's Park Avenue meets at 224 m with a 13 m mouth, cutting the privet hedge. SEEN
+      # 2023 onboard 18.1 s (205 m) and 18.6 s (215 m): one dense clipped hedge about 2-2.5 m at the pavement edge from
+      # 205 to the white gate piers at 258 m, no road through it (the 2023 rows 205-258 R hedge, high; 258 R drive); the
+      # side road the film shows on the right is at about 180-186 m (17.5 s; the map's service road at 186 R, kept).
+      # 2025 onboard 22.7-24.8 s: no opening either (rows 164-220 wall, 220-350 trees).
+      - {at_m: 224, side: R, drop: true, enabled: true, why: "Park Avenue mouth not in the films (2023 18.1-18.6 s): the hedge runs on"}
+      # Braddan Bridge, right: the two trunk mouths (2,627 and 2,640 R, 21 m each) cut the tall rubble retaining wall at
+      # 2,616. SEEN 2023 onboard 74.6 s and 75.2 s: the wall, with the spectator scaffold on it, runs on to the corner at
+      # about 2,635 (the 2023 row 2,594-2,635 R stone_wall, high), where the wide mouth opens (row 2,635-2,671 R).
+      - {at_m: 2627, side: R, mouth_from_m: 2635, enabled: true, why: "Braddan Bridge: the retaining wall runs to 2,635 (2023 74.6-75.2 s)"}
+      - {at_m: 2640, side: R, mouth_from_m: 2635, enabled: true, why: "Braddan Bridge: the retaining wall runs to 2,635 (2023 74.6-75.2 s)"}
+  # Rough verges from the film survey (15 Dec, review-v0.29.0 finding 8, plan 7; pipeline/rough_verges.py): every 2023
+  # row (high or med) on a grass-faced edge whose note says long, tall, rough, dry, overgrown or uncut grass, wildflowers
+  # or bracken gets the hand entries' rough verge (verge_strips moor_verge, 2 m) and tussock clumps (moor_cover patches),
+  # joined where under join_m apart; a stretch with a film sod bank draws the bank in the moor's dry turf (bank_moor).
+  # Hand entries win where they overlap. About 2.9 side-km more (0.29.0: 1.2). SEEN: where (each entry's rows and film
+  # times); ESTIMATED: width, mix, density, sizes. skip_m: the Mountain (its own moor). enabled: false = the hand list.
+  rough_verges_survey: {enabled: true, join_m: 30, min_len_m: 25, skip_m: [[40900, 55400]], width_m: 2.0, to_edge_m: 4.0,
+                        m2: 3.0, height_scale: 0.55, bank_moor: true}
   survey_heights:
     enabled: true
     vary: 0.10
