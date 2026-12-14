@@ -1324,7 +1324,8 @@ class Scenery:
             z_ = float(surface(np.array([cx_]), np.array([cy_]))[0])
             t_c = np.array([math.cos(hd_), math.sin(hd_)])
             sf.petrol_station(lay, cx_, cy_, z_, t_c, np.array([-t_c[1], t_c[0]]), P, w=cl_, d=cd_, kind="Walls",
-                              stripe=None if look_ == "steel_white" else look_, h=ch_)
+                              stripe=None if look_ == "steel_white" else look_, h=ch_,
+                              brand=self._petrol_brand(_m, _sd, cx_, cy_, surface))
             self.stats["film_canopies"] = self.stats.get("film_canopies", 0) + 1
         with (Path(out) / "buildings.csv").open("w", newline="", encoding="utf-8") as f_:
             w_ = csv.DictWriter(f_, ["station_m", "side", "edge_m", "area_m2", "kind", "storeys", "wall", "roof", "roof_shape", "source", "film", "map_id"])
@@ -3381,6 +3382,29 @@ class Scenery:
                     roof_shape=r.get("roof_shape"), roof_color=r.get("roof_color"), roof_material=r.get("roof_material"),
                     facade_color=r.get("facade_color"), facade_material=r.get("facade_material"))
 
+    def _petrol_brand(self, station, side, cx, cy, surface):
+        """The brand of the filling station whose canopy stands at lap station `station` on `side` (config/course.yaml
+        scenery.petrol_brands: sites by stations and side, brands by name; 14 Dec 2026, Chris has the permission of
+        EVF and Manx Petroleum), with the road's direction and distance from the canopy centre for its totem. None where
+        no site matches or the switch is off (as 0.27.0: plain white canopy, coloured stripe)."""
+        pb = self.c.get("petrol_brands") or {}
+        if not pb.get("enabled", False):
+            return None
+        for site in pb.get("sites") or []:
+            a, b = (float(v) for v in site["at"])
+            if site.get("side", side) == side and a <= float(station) <= b:
+                br = dict((pb.get("brands") or {}).get(site["brand"]) or {})
+                if not br:
+                    return None
+                k, o, _ = surface.station_offset(np.array([cx]), np.array([cy]))
+                k, o = int(k[0]), float(o[0])
+                lft = np.array([self.le[k], self.ln[k]])
+                br["road"] = -lft if o > 0 else lft
+                br["road_m"] = abs(o) - float(self.half[k])
+                self.stats.setdefault("petrol_brands", []).append(f"{float(station):.0f} {side} {site['brand']}")
+                return br
+        return None
+
     def _brand_signs(self, lay, brand, ring, top, to_road, road_dir, cx, cy, P):
         """Painted fascia signs (one advert slot's artwork, 4:1 per print) on the walls a driver sees:
         the wall facing the road and the end wall facing oncoming traffic. brand: slot (e.g. ad_02), or
@@ -3465,7 +3489,7 @@ class Scenery:
                 st_["ridge"] = "road"
             self.stats["buildings_styled_from_film"] = self.stats.get("buildings_styled_from_film", 0) + 1
         if override:
-            st_.update({k: v for k, v in override.items() if k in st_ or k in ("height_m", "tower", "front_look", "sign_look", "bays", "brand", "film_walls", "film_order")})
+            st_.update({k: v for k, v in override.items() if k in st_ or k in ("height_m", "tower", "front_look", "sign_look", "bays", "brand", "film_walls", "film_order", "fascia_image", "fascia_sign_look")})
             st_["source"] = override.get("_source", st_["source"] + ";hand" if override.get("_hand") else "landmark")
             if "storeys" in override or "storey_h" in override:
                 # a landmark's storey count sets its wall height (it only changed the label before, so the
@@ -3715,6 +3739,13 @@ class Scenery:
                                  normal=np.array([*outward, 0.0]))
                 at_ += w_
         sign = st_.get("sign_look") or ("sign_cream" if st_["kind"] == "shop" else "trim_black")
+        # a shop's real fascia board (style fascia_image, a config/branding.yaml panel drawn by us; 14 Dec 2026, the Spar at
+        # Union Mills, 2023 onboard 111.3-111.8 s): the shopfront takes `fascia_sign_look` (the Spar's white front, the red
+        # only on the board) and the board replaces the strokes. scenery.brand_fascias: false = as 0.27.0
+        from landmark_models import brand_image, brand_at
+        fimg = brand_image(st_.get("fascia_image")) if self.c.get("brand_fascias", True) and st_["shopfront"] else None
+        if fimg and st_.get("fascia_sign_look"):
+            sign = st_["fascia_sign_look"]
         tall = wall_h > 3.6
         if st_["shopfront"] and facing > 0 and ln > 3.5:
             # a shopfront with depth (makeover #13): pilasters each side, a stallriser under the glass, the glass set
@@ -3761,6 +3792,10 @@ class Scenery:
                 p0, p1 = a + t_dir * 0.3 + outward * 0.07, b - t_dir * 0.3 + outward * 0.07
                 lay.look("Buildings", sign, cx, cy, [P(*p0, top_ground + 2.7), P(*p1, top_ground + 2.7),
                                                      P(*p1, top_ground + 3.3), P(*p0, top_ground + 3.3)], np.array([*outward, 0.0]))
+            if fimg:                                          # the shop's own board (fascia_image, above)
+                span_ = float(np.linalg.norm(p1 - p0))
+                brand_at(lay, (cx, cy), (p0 + p1) / 2, t_dir, outward, top_ground + 2.72, 0.56, fimg, P, max_w=span_ - 0.2,
+                         off=0.04, kind="Buildings")
             # painted lettering on the fascia: one stroke per letter, centred (reads as a name at road
             # speed; no real name or brand is written)
             ink = "trim_black" if sign in ("sign_cream", "render_white", "score_white") else "score_white"
@@ -3768,8 +3803,8 @@ class Scenery:
             nl = int(min(max(span * 1.1, 4), 14))
             q0 = (p0 + p1) / 2 - t_dir * (nl * 0.32) / 2 + outward * 0.012
             for k in range(nl):
-                if hr.random() < 0.12:
-                    continue                                  # word gap
+                if hr.random() < 0.12 or fimg:
+                    continue                                  # word gap (the dice still thrown under a board)
                 a_ = q0 + t_dir * (k * 0.32 + 0.06)
                 lay.look("Buildings", ink, cx, cy, [P(*a_, top_ground + 2.83), P(*(a_ + t_dir * 0.18), top_ground + 2.83),
                                                     P(*(a_ + t_dir * 0.18), top_ground + 3.17), P(*a_, top_ground + 3.17)],

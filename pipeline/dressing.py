@@ -993,6 +993,36 @@ class Dressing:
         def stripe(j, col):
             near = [(not hi, abs(a - sc.st[j]), look) for a, sd, look, hi in seen if sd == "LR"[col] and abs(a - sc.st[j]) < 120.0]
             return min(near)[2] if near else "sign_green"
+        # One filling station per site (14 Dec 2026, Chris: Union Mills drew its forecourt twice). Three generators
+        # draw forecourts: the film canopy on the mapped canopy footprint (film_buildings, sc.film_canopies), a
+        # landmark forecourt (config/landmarks.yaml model: forecourt) and this one (map place or film sighting, a
+        # canopy by rule). This one now stands back within `petrol_site_m` (either side: the map's points fell on the
+        # wrong side at Kirk Michael 24,002 R and Ramsey 38,186 R, whose forecourts the films show on the left) of the
+        # other two, and drops a map place where the films cover the road there and log no filling station within
+        # `petrol_film_absent_m` (Ellan Vannin Fuels 23,510 L: the 2023 onboard 489.5-492.5 s shows houses only).
+        # SEEN: Union Mills one forecourt, after the grey terrace, 2023 112.6-113.5 s, Harrison 2025 94.9-95.4 s.
+        # petrol_one_per_site: false = as 0.27.0.
+        one_site = bool(self.c.get("petrol_one_per_site", True))
+        site_m = float(self.c.get("petrol_site_m", 150.0))
+        sites = []
+        if one_site:
+            sites = [float(m_) for m_, *_ in (getattr(sc, "film_canopies", None) or [])]
+            lm_ = getattr(sc, "landmarks", None)
+            for bi, it in (getattr(lm_, "by_building", None) or {}).items():
+                if it.get("model") == "forecourt" and bi < len(sc.buildings):
+                    c_ = sc.buildings[bi][1].centroid
+                    k_ = int(self.surface.station_offset(np.array([c_.x]), np.array([c_.y]))[0][0])
+                    sites.append(float(sc.st[k_]))
+        skipped = []
+
+        def taken(i_, why):
+            if not one_site:
+                return False
+            s_ = float(sc.st[i_])
+            if any(abs(s_ - m_) < site_m for m_ in sites):
+                skipped.append(f"{s_:.0f} ({why}: a film or landmark forecourt within {site_m:.0f} m)")
+                return True
+            return False
         for r, g in sc.places:
             if r.get("basic_category") != "gas_station" or g.geom_type != "Point":
                 continue
@@ -1000,6 +1030,14 @@ class Dressing:
             i, o = int(i[0]), float(o[0])
             ed = abs(o) - sc.half[i]
             if abs(float(along[0])) > 2.0 or ed > within or any(abs(i - j) * self.step < 80 for j in done):
+                continue
+            nm_ = (r.get("names") or {}).get("primary") or "map place"
+            if taken(i, nm_):
+                continue
+            if one_site and self.survey_rows() and self.film_covers("L", float(sc.st[i])) and self.film_covers("R", float(sc.st[i])) \
+                    and not self.survey_near("building", ("petrol_station",), "L", float(sc.st[i]), float(self.c.get("petrol_film_absent_m", 200.0))) \
+                    and not self.survey_near("building", ("petrol_station",), "R", float(sc.st[i]), float(self.c.get("petrol_film_absent_m", 200.0))):
+                skipped.append(f"{float(sc.st[i]):.0f} ({nm_}: the films cover both sides and log no filling station)")
                 continue
             col = 0 if o > 0 else 1
             placed = False
@@ -1020,6 +1058,7 @@ class Dressing:
         # and station; skipped within 150 m of a forecourt already placed. ESTIMATED: size and depth, by rule.
         path = getattr(sc, "work", sc.root) / "data/roadside_survey.csv"
         if not path.exists() or not self.c.get("petrol_from_films", True):
+            self._petrol_report(skipped)
             return
         st0 = sc.st                         # lap stations, as the survey
         for r in csv.DictReader(path.open(encoding="utf-8")):
@@ -1030,6 +1069,8 @@ class Dressing:
                 continue
             i = int(np.clip(np.searchsorted(st0, float(r["station_from_m"])), 0, self.n - 1))
             if any(abs(i - j) * self.step < 150 for j in done) or sc.pit_rows[i]:
+                continue
+            if taken(i, f"film row {r['film']} {r.get('t_from_s', '')} s"):
                 continue
             col = 0 if r["side"] == "L" else 1
             for be in (6.0, 8.0, 11.0, 14.0):
@@ -1045,6 +1086,13 @@ class Dressing:
                 else:
                     continue
                 break
+        self._petrol_report(skipped)
+
+    def _petrol_report(self, skipped):
+        """Prints and counts the forecourts petrol() left to another generator or dropped (stats petrol_skipped)."""
+        self.sc.stats["petrol_skipped"] = list(skipped)
+        if skipped:
+            print("petrol: one forecourt per site, left out " + "; ".join(skipped), flush=True)
 
     # ------------------------------------------------------------------ race day
     def marker_posts(self):

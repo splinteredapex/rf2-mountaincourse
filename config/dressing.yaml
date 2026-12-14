@@ -193,6 +193,17 @@ signs_on_buildings:
   # forecourt canopy with pump islands. No brand names or logos are drawn.
   petrol_within_m: 45
 
+# One filling station per site (14 Dec 2026, Chris: Union Mills drew its forecourt twice, 0.27.0). The forecourt by rule
+# (map place or film sighting, pipeline/dressing.py petrol) stands back within petrol_site_m, either side of the road,
+# of a film canopy (film_buildings, on the mapped canopy footprint) or a landmark forecourt; a map place is dropped where
+# the films cover both sides and log no filling station within petrol_film_absent_m. In 0.27.0 this removed Union Mills
+# 4,227 L (the film canopy at 4,270-4,290 L is the real one), Kirk Michael 24,002 R and Ramsey 38,186 R (map points on
+# the wrong side of forecourts the films show on the left) and Ellan Vannin Fuels 23,510 L (no forecourt in either film).
+# false = as 0.27.0.
+petrol_one_per_site: true
+petrol_site_m: 150
+petrol_film_absent_m: 200
+
 # Verge marker posts (seen: 2025 onboard, Mountain Mile, about 1 m, every 60-120 m, 1.5 m off the edge; review-v15
 # 4.1 item 5 says both sides). Spacing and the stretch's ends estimated.
 # 0.25.x (review-v0.24.0 finding 4, plan item 5): the posts ran out at 46.2 km; the 2023 film shows them on to Keppel
