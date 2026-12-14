@@ -157,8 +157,43 @@ def _split(text):
     return [" ".join(words[:best]), " ".join(words[best:])]
 
 
-def draw_board(name, sketch, c, w_px, h_px, seed=0, features=""):
-    """One board face, RGBA, w_px x h_px. sketch: points (x, y) in the panel, 0..1, y down; ribbon width in sketch."""
+def style_of(c: dict) -> str:
+    """tt_corner_boards.style: 2023 (the boards the onboard films show; default) or 2024 (the refreshed navy design)."""
+    return str(c.get("style", "2023"))
+
+
+def _draw_tt(d, box, fill):
+    """Our own plain "TT" lettering (not the official logo artwork): two heavy capitals, slanted by drawing them on a
+    sheared baseline, centred in box."""
+    x0, y0, x1, y1 = box
+    cap = (y1 - y0) * 0.62
+    f = font(HEAVY, int(cap * 1.38))
+    bb = f.getbbox("TT")
+    w = bb[2] - bb[0]
+    if w > (x1 - x0) * 0.62:
+        f = font(HEAVY, int(cap * 1.38 * (x1 - x0) * 0.62 / w))
+        bb = f.getbbox("TT")
+        w = bb[2] - bb[0]
+    d.text(((x0 + x1) / 2 - w / 2 - bb[0], (y0 + y1) / 2 - (bb[1] + bb[3]) / 2), "TT", font=f, fill=tuple(fill) + (255,))
+
+
+def _draw_emblem(d, box, fill):
+    """Molyneux's red-topped board: a white emblem in the top band, drawn as a plain ring with a dot (our own; the film
+    shows a white mark too small to read)."""
+    x0, y0, x1, y1 = box
+    r = min(x1 - x0, y1 - y0) * 0.30
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=tuple(fill) + (255,), width=max(2, int(r * 0.28)))
+    d.ellipse([cx - r * 0.3, cy - r * 0.3, cx + r * 0.3, cy + r * 0.3], fill=tuple(fill) + (255,))
+
+
+def draw_board(name, sketch, c, w_px, h_px, seed=0, features="", top=""):
+    """One board face, RGBA, w_px x h_px. sketch: points (x, y) in the panel, 0..1, y down; ribbon width in sketch.
+    style 2023 (c["style"]): black top band with our own white TT lettering, white name band with black capitals, the
+    orange panel, a white foot with a chequered strip; top "red_emblem" (a row's `top`): red top band, white emblem.
+    style 2024: the navy design with the TT logo and MOUNTAIN COURSE foot (as 0.27)."""
+    if style_of(c) == "2023":
+        return _draw_2023(name, sketch, c, w_px, h_px, seed, features, top)
     W, H = w_px * SS, h_px * SS
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -181,8 +216,24 @@ def draw_board(name, sketch, c, w_px, h_px, seed=0, features=""):
         img.alpha_composite(im, (int((W - lw) / 2), int((b[0] + b[1]) / 2 - lh / 2)))
     # the name, navy capitals on the white band
     _fit_text(d, name, HEAVY, (W * 0.07, b[1], W * 0.93, b[2]), navy, (b[2] - b[1]) * 0.36)
-    # the road ribbon on the orange panel
-    pan = Image.new("RGBA", (W, int(b[3] - b[2])), orange + (255,))
+    pan = _panel(sketch, c, W, int(b[3] - b[2]), features)
+    img.alpha_composite(pan, (0, int(b[2])))
+    # the foot: MOUNTAIN COURSE in orange, EST. 1911 beneath
+    fh = b[4] - b[3]
+    _fit_text(d, "MOUNTAIN COURSE", HEAVY, (W * 0.12, b[3] + fh * 0.12, W * 0.88, b[3] + fh * 0.62), orange, fh * 0.26)
+    _fit_text(d, "EST. 1911", HEAVY, (W * 0.3, b[3] + fh * 0.60, W * 0.7, b[3] + fh * 0.90), orange, fh * 0.13)
+    # keep the rounded outline
+    mask = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, W - 1, H - 1], radius=r, fill=255)
+    img.putalpha(mask)
+    img = img.resize((w_px, h_px), Image.LANCZOS)
+    return _age(img, c, seed)
+
+
+def _panel(sketch, c, W, PH_, features=""):
+    """The orange panel with the road ribbon, W x PH_ px (supersampled)."""
+    orange = tuple(c["orange"])
+    pan = Image.new("RGBA", (W, PH_), orange + (255,))
     pd = ImageDraw.Draw(pan)
     PW, PH = pan.size
     pts = [(x * PW, y * PH) for x, y in sketch["points"]]
@@ -227,12 +278,36 @@ def draw_board(name, sketch, c, w_px, h_px, seed=0, features=""):
                 dy = PH * 0.045 if yf == y0f else -PH * 0.045
                 pd.line([(x1, cy - dy), (x0, cy), (x0, cy + dy)], fill=tuple(c["line"]) + (255,),
                         width=max(2, int(line * 1.4)), joint="curve")
-    img.alpha_composite(pan, (0, int(b[2])))
-    # the foot: MOUNTAIN COURSE in orange, EST. 1911 beneath
+    return pan
+
+
+def _draw_2023(name, sketch, c, w_px, h_px, seed, features, top):
+    s23 = c.get("style_2023") or {}
+    W, H = w_px * SS, h_px * SS
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    black = tuple(s23.get("black", [24, 24, 26]))
+    white = tuple(c["white"])
+    red_top = top == "red_emblem"
+    topc = tuple(s23.get("red", [190, 34, 38])) if red_top else black
+    b = np.cumsum([0.0] + list(s23.get("bands", [0.17, 0.10, 0.65, 0.08])))
+    b = b / b[-1] * H
+    r = int(W * 0.025)
+    d.rounded_rectangle([0, 0, W - 1, H - 1], radius=r, fill=white + (255,))
+    d.rectangle([0, 0, W - 1, b[1]], fill=topc + (255,))
+    if red_top:
+        _draw_emblem(d, (0, b[0], W, b[1]), white)
+    else:
+        _draw_tt(d, (W * 0.1, b[0], W * 0.9, b[1]), white)
+    _fit_text(d, name, HEAVY, (W * 0.07, b[1], W * 0.93, b[2]), black, (b[2] - b[1]) * 0.36)
+    img.alpha_composite(_panel(sketch, c, W, int(b[3] - b[2]), features), (0, int(b[2])))
+    # the foot: white, with one row of black and white chequers across it
     fh = b[4] - b[3]
-    _fit_text(d, "MOUNTAIN COURSE", HEAVY, (W * 0.12, b[3] + fh * 0.12, W * 0.88, b[3] + fh * 0.62), orange, fh * 0.26)
-    _fit_text(d, "EST. 1911", HEAVY, (W * 0.3, b[3] + fh * 0.60, W * 0.7, b[3] + fh * 0.90), orange, fh * 0.13)
-    # keep the rounded outline
+    sq = fh * 0.42
+    y0 = b[3] + (fh - sq) / 2
+    for j, x_ in enumerate(np.arange(0, W, sq)):
+        if j % 2 == 0:
+            d.rectangle([x_, y0, x_ + sq, y0 + sq], fill=black + (255,))
     mask = Image.new("L", (W, H), 0)
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, W - 1, H - 1], radius=r, fill=255)
     img.putalpha(mask)
@@ -384,7 +459,8 @@ def run(signs, lay):
             pts = centreline_sketch(sc, i, ic if ic is not None else signs.rows_ahead(i, 150), panel_aspect, curv=signs.curv)
             sk = dict(points=pts, ribbon_w=2 * c["ribbon"]["lane"] + c["ribbon"]["divider"], features="")
             sketch_src = "ESTIMATED: our centre line through the corner (no official sketch found)"
-        face = draw_board(name, sk, c, atlas.w, atlas.h, seed=sum(map(ord, name)) + n, features=sk.get("features", ""))
+        face = draw_board(name, sk, c, atlas.w, atlas.h, seed=sum(map(ord, name)) + n, features=sk.get("features", ""),
+                          top=(r.get("top") or "").strip())
         uv = atlas.add_tile(np.asarray(face))
         atlas.uvs[n] = uv
         log.append([n, i, r, sketch_src])
@@ -426,7 +502,8 @@ def run(signs, lay):
         w = csv.writer(fh)
         w.writerow(["station_m", "map_station_m", "side", "name", "status", "placement_source", "sketch_source", "moved_off_road_m"])
         w.writerows(out_rows)
-    stats.update(tt_corner_boards=len(log), tt_corner_boards_mode=str(c.get("mode", "rule")), tt_corner_boards_seen=sum(1 for _, _, r, _ in log if r["status"] == "SEEN"),
+    stats.update(tt_corner_boards=len(log), tt_corner_boards_mode=str(c.get("mode", "rule")),
+                 tt_corner_boards_style=style_of(c), tt_corner_boards_seen=sum(1 for _, _, r, _ in log if r["status"] == "SEEN"),
                  tt_corner_boards_shop_sketch=sum(1 for *_, s in log if s.startswith("IoMTT")),
                  tt_corner_boards_tris=tris, tt_corner_board_atlas=f"{shape[1]}x{shape[0]} at {atlas.ppm:.0f} px/m")
     return stats

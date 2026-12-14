@@ -24,6 +24,8 @@ def test_film_mode_keeps_only_seen_boards():
         assert r["seen"] == "SEEN" and r["film"] and r["film_t_s"]
         assert r["side"] in ("L", "R") and float(r["station_m"]) > 0
         assert r["name"].strip() and r["corner_station_m"].strip()
+        assert r["films"].strip()  # which onboard film(s) confirm the board
+        assert r.get("top", "") in ("", "red_emblem")
 
 
 def test_audit_covers_every_csv_row():
@@ -34,3 +36,16 @@ def test_audit_covers_every_csv_row():
     for r in audit:
         assert r["seen"] in ("SEEN", "NOT_SEEN", "UNCLEAR")
         assert (r["verdict"] == "keep") == (r["seen"] == "SEEN")
+
+
+def test_both_designs_draw():
+    import yaml
+    c = dict(yaml.safe_load((ROOT / "config/signs.yaml").read_text(encoding="utf-8"))["tt_corner_boards"])
+    assert c["style"] == "2023"  # Chris, 14 Dec 2026: the 2023 design as filmed is the default
+    sk = dict(points=[(0.5, 0.95), (0.5, 0.6), (0.45, 0.4), (0.3, 0.2), (0.2, 0.05)],
+              ribbon_w=2 * c["ribbon"]["lane"] + c["ribbon"]["divider"], features="")
+    for style in ("2023", "2024"):
+        c["style"] = style
+        for top in ("", "red_emblem"):
+            img = corner_boards.draw_board("MOLYNEUX'S", sk, c, 128, 256, top=top)
+            assert img.size == (128, 256)

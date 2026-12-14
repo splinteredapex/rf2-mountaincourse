@@ -135,30 +135,61 @@ csv as before (0.27 and earlier). Code: `pipeline/corner_boards.load_rows`. Test
 | | rows | seen | not seen | unclear | kept (film mode) |
 | --- | --- | --- | --- | --- | --- |
 | csv SEEN (earlier film survey) | 19 | 18 | 0 | 1 (Bungalow, 2025 "probable") | 18 |
-| csv ESTIMATED (rule) | 70 | 18 | 50 | 2 (Sulby Bridge, Grandstand) | 18 |
-| **all** | **89** | **36** | **50** | **3** | **36** |
+| csv ESTIMATED (rule) | 70 | 24 | 44 | 2 (Sulby Bridge, Grandstand) | 24 |
+| **all** | **89** | **42** | **44** | **3** | **42** |
+
+Which film confirms each kept board (`films` in the csv): 2023 only 34, 2023 and Higgins 2016 2 (The Highlander, May
+Hill), Higgins 2016 only 2 (Union Mills, Ballahutchin Hill), Harrison 2025 only 2 (Ballagarey, Guthrie's), Higgins 2016
+and Harrison 2025 2 (Ballig Bridge, Waterworks).
 
 - **Ballacraine:** the board stands at **12,169 L**, 245.7 s (right-hand curve sketch, 70 m before the turn), 80 m past
   the rule's 12,090 and after the spot check's window. No old orange boards (Chris's 2010 Street View) in the 2023 film.
-- **Newly confirmed from rule rows (18):** Quarterbridge 1,786 R, The Highlander 8,960 L, Appledene 9,654 R, Greeba
-  Bridge 10,340 R, Ballacraine 12,169 L, Ballaspur 12,444 R, Black Dub 14,455 L, Molyneux's 17,434 R, McGuinness's
-  19,544 L, 13th Milestone 21,503 R, Rhencullen 24,170 R, Alpine 26,040 L, Ginger Hall 32,406 L, Schoolhouse 37,521 L,
-  Parliament Square 37,843 L, May Hill 38,430 L, Black Hut 47,208 L, Kate's Cottage 53,971 L. Nine of them stand on the
-  other side from the rule (Quarterbridge, Highlander, Appledene, Black Dub, Molyneux's, McGuinness's, 13th Milestone,
-  Ginger Hall, Schoolhouse): the "outside of the first bend" rule does not hold. Names are not readable at this
-  distance: each board takes the next caption corner after it (marked in the row); Highlander, Appledene, Greeba
-  Bridge, Rhencullen, Schoolhouse and Kate's Cottage (or Keppel Gate) are the least certain.
-- **Style:** every 2023 board is the 2023 design (black top band with the TT logo, white name band, orange panel with
-  the white road sketch); the build draws the 2024 navy-band design (`tt_corner_boards`). One exception: Molyneux's
-  (17,434 R) has a red top band with a white emblem. No old orange boards anywhere.
-- **Not seen (50):** the town and village approaches (St Ninian's to Crosby, Kirk Michael, Sulby, Ramsey), the Mountain
-  from Joey's to Hillberry except Black Hut and Kate's Cottage (the 360 camera looks at the road; MD's is a 2025
-  board), Creg-ny-Baa (warning sign only) and the run in (Bedstead, the Nook). Bungalow, Sulby Bridge and Grandstand
-  show a plate too small to read: UNCLEAR, not kept.
+- **Newly confirmed from rule rows in the 2023 film (18):** Quarterbridge 1,786 R, The Highlander 8,960 L, Appledene
+  9,654 R, Greeba Bridge 10,340 R, Ballacraine 12,169 L, Ballaspur 12,444 R, Black Dub 14,455 L, Molyneux's 17,434 R,
+  McGuinness's 19,544 L, 13th Milestone 21,503 R, Rhencullen 24,170 R, Alpine 26,040 L, Ginger Hall 32,406 L,
+  Schoolhouse 37,521 L, Parliament Square 37,843 L, May Hill 38,430 L, Black Hut 47,208 L, Kate's Cottage 53,971 L.
+  Nine of them stand on the other side from the rule (Quarterbridge, Highlander, Appledene, Black Dub, Molyneux's,
+  McGuinness's, 13th Milestone, Ginger Hall, Schoolhouse): the "outside of the first bend" rule does not hold.
+- **Re-check of the 53 not-kept rows (14 Dec 2026, Chris: only boards that neither film shows are removed).** The same
+  orange-panel scan over the Harrison 2025 onboard (`video_harrison`, low bike camera, lean-rotated) and the Higgins
+  2016 Subaru onboard (`work/video_higgins`, 1080p, `stations.csv` alignment; timed lap 147.2-1,202.3 s), every
+  candidate zoomed by eye. Six more boards are seen and kept at the film's station and side:
+  - Union Mills **3,795 R** (Higgins 218.8 s, clear TT board, zigzag sketch; after Snugborough, so Union Mills);
+  - Ballahutchin Hill **4,755 R** (Higgins 236.4 s, an older orange board with a white border; moderate);
+  - Ballagarey **5,740 R** (Harrison 115.0 s, dark top over an orange body);
+  - Ballig Bridge **12,975 R** (Higgins 364.5 s, clear TT board; Harrison 223.5 s, the same board on its post);
+  - Waterworks **39,705 L** (Higgins 824.9 s and Harrison 675.3 s, TT board, right-hand curve; after the Hairpin);
+  - Guthrie's **42,960 L** (Harrison 741.7-742.2 s, dark top over orange and white on the bank; moderate; Higgins has
+    no view there).
+  Higgins 2016 also shows the Highlander board (294.9 s, about 8,985 L) and the May Hill board (792.3 s).
+  Rejected on the way: yellow chevron and warning boards (Cronk Urleigh, Sulby Bridge, Creg-ny-Baa, Hillberry), red
+  and white barriers, hay bales and marker posts (Keppel Gate), a yellow sign at Kerrowmoar, a "24" marker at Stella
+  Maris; Ballacrye has a faint orange shape far ahead in Harrison 475.1 s that the windscreen hides as it passes (not
+  counted).
+- **Names.** No film reads the name at this resolution (the 2025 frames included: the board is small, then passes
+  under the screen). Each board takes the next caption corner after it, which the corner order supports: the
+  Highlander board stands between Wagon & Horses and Greeba Castle in both 2023 and 2016; Appledene and Greeba Bridge
+  are the only boards between Greeba Castle and Gorse Lea; Rhencullen is the first board after Douglas Road Corner;
+  Schoolhouse is the first board in Ramsey before Parliament Square; the 53,971 L board is before both Kate's Cottage
+  and Keppel Gate, so it could be either (kept as Kate's Cottage). Still to confirm from photos.
+- **Style:** every 2023 board is the 2023 design: black top band with the TT logo, white name band, orange panel with
+  the white road sketch, chequered foot. Higgins 2016 shows the same design; Harrison 2025 shows a darker (navy) top.
+  One exception: Molyneux's (17,434 R) has a red top band with a white emblem. One older orange board (Ballahutchin
+  Hill, 2016).
+  **Drawn (Chris, 14 Dec 2026):** `tt_corner_boards.style: "2023"` (default) draws the 2023 design as filmed, with
+  our own plain white "TT" lettering in the top band, not the official logo artwork, and a white foot with one row of
+  black chequers; band shares and colours in `tt_corner_boards.style_2023`. A row's `top: red_emblem` in the audit csv
+  (Molyneux's) gives the red band with a white ring-and-dot emblem (our own). `style: "2024"` gives the earlier navy
+  design. Code: `pipeline/corner_boards.draw_board` / `_draw_2023`.
+- **Not seen in any film (44):** St Ninian's, Bray Hill, Ago's Leap, Snugborough, Elm Bank, Glen Vine, Crosby, Wagon &
+  Horses, Greeba Castle, Harold's, Doran's Bend, Creg Willey's, Lambfell, Cronk Urleigh, Birkin's, Ballacrye, Caley's,
+  Sulby Straight, Kerrowmoar, Glen Tramman, Churchtown, Milntown, Cruickshank's, Whitegates, Stella Maris, Tower Bends,
+  Joey's, MD's, Mountain Mile, Mountain Box, Verandah, Graham Memorial, Hailwood's Rise, Brandywell, Hailwood's Height,
+  Duke's, Windy Corner, Keppel Gate, Creg-ny-Baa, Gob-ny-Geay, Hillberry, Cronk-ny-Mona, Bedstead, the Nook.
+  Bungalow, Sulby Bridge and Grandstand show a plate too small to read: UNCLEAR, not kept. The Higgins film has gaps
+  on the Mountain (Mountain Box, from Mountain Mile), so a third film there would help.
 
-Still to do: a second film (Harrison 2025 at full rate, or another 2023-26 onboard) over the 50 NOT_SEEN rows,
-especially the Mountain and Ramsey, where the 2023 camera often faces away; read the names on the 36 from photos;
-decide whether the boards should be drawn in the 2023 design (what the films show) or the 2024 one.
+Still to do: read the names on the 42 from photos (above); a third forward-view film over the Mountain and Ramsey.
 
 ## Still to do
 

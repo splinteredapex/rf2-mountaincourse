@@ -101,6 +101,16 @@ tt_corner_boards:
   mode: film
   audit_csv: data/corner_board_audit.csv
   estimated: true
+  # style 2023 (Chris 14 Dec 2026, card): the design every board in the 2023 onboard shows (docs/sign-audit.md "TT corner
+  # boards"): black top band with our own plain white "TT" lettering (not the official logo artwork), white name band
+  # with black capitals, the orange panel with the road sketch, a white foot with a row of chequers. A row of the audit
+  # csv with top: red_emblem (Molyneux's, 17,434 R) gets a red top band with a white emblem (our own ring). style 2024:
+  # the refreshed navy design with the TT logo and the MOUNTAIN COURSE foot (as 0.27).
+  style: "2023"
+  style_2023:
+    bands: [0.17, 0.10, 0.65, 0.08]   # top, name, panel, foot: estimated from the 2023 film (Quarterbridge 47.4 s, Ballacraine 245.7 s)
+    black: [24, 24, 26]
+    red: [190, 34, 38]                # Molyneux's top band (2023 film 368.1 s), estimated
   width_m: 0.68                # shop boards 1 : 2.94; Chris's photo about 2.0 m tall (a man beside it)
   height_m: 2.0
   foot_m: 0.8                  # 2025 onboard at Brandish: one post, the foot about 0.8-1 m up (rows may set their own)
