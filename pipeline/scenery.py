@@ -1148,7 +1148,8 @@ class Scenery:
                                       kind=st_.get("kind", ""), storeys=st_.get("storeys", ""), wall=st_.get("wall", ""),
                                       roof=st_.get("roof", ""), roof_shape=st_.get("roof_shape", ""),
                                       source=(lm["name"] if lm else "") or st_.get("source", ""),
-                                      film=getattr(self, "film_note", {}).get(idx, "") if not lm else ""))
+                                      film=getattr(self, "film_note", {}).get(idx, "") if not lm else "",
+                                      map_id=str(r.get("id") or "")[:24]))
                 kinds[st_["kind"]] = kinds.get(st_["kind"], 0) + 1
                 if "film:" in st_.get("source", "") or r.get("film_added"):
                     k_ = int(surface.station_offset(np.array([poly.centroid.x]), np.array([poly.centroid.y]))[0][0])
@@ -1172,7 +1173,7 @@ class Scenery:
                               stripe=None if look_ == "steel_white" else look_, h=ch_)
             self.stats["film_canopies"] = self.stats.get("film_canopies", 0) + 1
         with (Path(out) / "buildings.csv").open("w", newline="", encoding="utf-8") as f_:
-            w_ = csv.DictWriter(f_, ["station_m", "side", "edge_m", "area_m2", "kind", "storeys", "wall", "roof", "roof_shape", "source", "film"])
+            w_ = csv.DictWriter(f_, ["station_m", "side", "edge_m", "area_m2", "kind", "storeys", "wall", "roof", "roof_shape", "source", "film", "map_id"])
             w_.writeheader()
             w_.writerows(sorted(blist, key=lambda r_: float(r_["station_m"])))
         self.stats["buildings_by_kind"] = dict(sorted(kinds.items()))
