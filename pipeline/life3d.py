@@ -9,6 +9,9 @@ Our own procedural models, no downloaded art:
   cell (material `crowd`: no new texture, the same objects). Each person's colours are read from the rendered figure
   the card would show (assets/crowd/people.png, marshals.png, marshal_tabards.png), so the card that takes over past
   the LOD switch is the same person; marshals wear an orange tabard with a silver band.
+  Detail (15 Dec, `life3d.detail`; detail_pick, docs/crowds.md "3D people: detail"): faces, clothes and hair from the
+  detail tiles (pipeline/people_tiles.py) in the same atlas, a stance and the head turned up the road, shape by sex
+  and age, hair, hoods, backpacks, soles, and darkening baked into the vertex colours (feet, crevices, undersides).
   The 3D body is LOD0 of the Crowds objects (performance.lod, kinds via lod_kinds()), the card LOD1, and only people
   within `reach_m` of the road edge are modelled: the cards beyond stay in both levels.
 - gazebos (pop-up: telescopic legs, scissor truss, low pitched canopy, valance, sandbags; 3 x 3 m, or the size the
@@ -47,6 +50,18 @@ def cfg():
             c = {**c, "enabled": False}
         _CFG["c"] = c
     return _CFG["c"]
+
+
+def detail(part):
+    """config life3d.detail.<part> (texture, shape, ao): the 3D people as people (15 Dec). LIFE3D_DETAIL=0 in the
+    environment = every detail off, the people as staging-0.32 drew them."""
+    if os.environ.get("LIFE3D_DETAIL", "1") == "0":
+        return None
+    d = (cfg().get("detail") or {})
+    if not d.get("enabled", True):
+        return None
+    p = d.get(part) or {}
+    return p if p.get("enabled", False) else None
 
 
 def on(part):
@@ -238,16 +253,33 @@ class Frame:
 
 
 class Out:
-    """Writes faces in world coordinates (P applied here), white-cell UVs, counts triangles."""
+    """Writes faces in world coordinates (P applied here), white-cell UVs, counts triangles.
+    tiles: name -> (u0, v0, u1, v1) of the detail tiles (life3d.detail.texture; None = the white cell only); a face
+    given `tile` and `st` (per corner, 0..1 in the tile) samples it. ao: f(point, normal, part, side) -> darkening,
+    multiplied into each corner's colour (life3d.detail.ao); part and side say what is being drawn."""
 
-    def __init__(self, mesh, P, uv4):
+    def __init__(self, mesh, P, uv4, tiles=None):
         self.m, self.P, self.uv4 = mesh, P, uv4
         self.tris = 0
+        self.tiles = tiles
+        self.ao = None
+        self.part, self.side = "", 0
 
-    def face(self, pts, normal, col, vn=None):
-        uv = (self.uv4 * 2)[: len(pts)] if len(pts) <= 8 else [self.uv4[0]] * len(pts)
+    def face(self, pts, normal, col, vn=None, tile=None, st=None):
+        if tile is not None and self.tiles and tile in self.tiles:
+            u0, v0, u1, v1 = self.tiles[tile]
+            st = st if st is not None else [(0.5, 0.5)] * len(pts)
+            uv = [(u0 + (u1 - u0) * min(max(a, 0.0), 1.0), v0 + (v1 - v0) * min(max(b, 0.0), 1.0)) for a, b in st]
+        else:
+            uv = (self.uv4 * 2)[: len(pts)] if len(pts) <= 8 else [self.uv4[0]] * len(pts)
         n0 = self.m.tris
-        self.m.face([self.P(*p) for p in pts], normal, uv, tuple(col), vn=vn)
+        if self.ao is not None:
+            ns = vn if vn is not None else [normal] * len(pts)
+            tint = [tuple(float(c_ * self.ao(np.asarray(p, float), np.asarray(n_, float), self.part, self.side)) for c_ in col)
+                    for p, n_ in zip(pts, ns)]
+            self.m.face([self.P(*p) for p in pts], normal, uv, tint, vn=vn)
+        else:
+            self.m.face([self.P(*p) for p in pts], normal, uv, tuple(col), vn=vn)
         self.tris += self.m.tris - n0
 
 
@@ -260,18 +292,29 @@ def _perp(a, ref):
     return e1, np.cross(a, e1)
 
 
-def stack(o, rings, cols, n, ref, cap0=False, cap1=False, cap_cols=None):
+def stack(o, rings, cols, n, ref, cap0=False, cap1=False, cap_cols=None, tile=None, vr=(0.0, 1.0), seam=None):
     """A tube through ring centres with radii (rx, ry) each: rings = [(centre, rx, ry)], cols one per segment.
-    Ellipse axes: rx along `ref` (made perpendicular to the local axis), ry across. Smooth normals."""
+    Ellipse axes: rx along `ref` (made perpendicular to the local axis), ry across. Smooth normals.
+    tile (life3d.detail.texture): the tube samples that detail tile, u once round from a seam vertex at angle `seam`
+    (default pi: away from `ref`; the back for limbs, whose ref is the person's front), v from vr[0] at the first ring
+    to vr[1] at the last by length. Without a tile the rings are drawn as before (vertices half a segment off ref)."""
     cen = [np.asarray(c, float) for c, _, _ in rings]
     loops, nrms = [], []
+    tex = tile is not None and o.tiles
     for k, (c, rx, ry) in enumerate(rings):
         a = cen[min(k + 1, len(cen) - 1)] - cen[max(k - 1, 0)]
         a = a / max(np.linalg.norm(a), 1e-9)
         e1, e2 = _perp(a, np.asarray(ref, float))
-        th = [2 * math.pi * (j + 0.5) / n for j in range(n)]
+        if tex:
+            s0 = math.pi if seam is None else float(seam)
+            th = [s0 + 2 * math.pi * j / n for j in range(n)]
+        else:
+            th = [2 * math.pi * (j + 0.5) / n for j in range(n)]
         loops.append([c + e1 * rx * math.cos(t) + e2 * ry * math.sin(t) for t in th])
         nrms.append([(e1 * math.cos(t) / max(rx, 1e-3) + e2 * math.sin(t) / max(ry, 1e-3)) for t in th])
+    if tex:
+        L = np.concatenate([[0.0], np.cumsum([np.linalg.norm(cen[k + 1] - cen[k]) for k in range(len(cen) - 1)])])
+        vs = [vr[0] + (vr[1] - vr[0]) * (L[k] / max(L[-1], 1e-9)) for k in range(len(cen))]
     for k in range(len(rings) - 1):
         for j in range(n):
             j2 = (j + 1) % n
@@ -279,46 +322,76 @@ def stack(o, rings, cols, n, ref, cap0=False, cap1=False, cap_cols=None):
             vn = [nrms[k][j], nrms[k][j2], nrms[k + 1][j2], nrms[k + 1][j]]
             vn = [v / max(np.linalg.norm(v), 1e-9) for v in vn]
             out = sum(vn)
-            o.face(q, out, cols[k], vn=vn)
+            if tex:
+                st = [(j / n, vs[k]), ((j + 1) / n, vs[k]), ((j + 1) / n, vs[k + 1]), (j / n, vs[k + 1])]
+                o.face(q, out, cols[k], vn=vn, tile=tile, st=st)
+            else:
+                o.face(q, out, cols[k], vn=vn)
     ax = cen[-1] - cen[0]
     ax = ax / max(np.linalg.norm(ax), 1e-9)
     cc = cap_cols or (cols[0], cols[-1])
     if cap0:
-        o.face(loops[0][::-1], -ax, cc[0])
+        o.face(loops[0][::-1], -ax, cc[0], tile=tile, st=[(0.02, vs[0])] * n if tex else None)
     if cap1:
-        o.face(loops[-1], ax, cc[1])
+        o.face(loops[-1], ax, cc[1], tile=tile, st=[(0.02, vs[-1])] * n if tex else None)
 
 
-def limb(o, F, p0, p1, r0, r1, col, n=6, cap1=False, col1=None):
+def limb(o, F, p0, p1, r0, r1, col, n=6, cap1=False, col1=None, tile=None, vr=(0.0, 1.0)):
     a, b = F.w(p0), F.w(p1)
-    stack(o, [(a, r0, r0), (b, r1, r1)], [col], n, F.f, cap1=cap1, cap_cols=(col, col1 or col))
+    stack(o, [(a, r0, r0), (b, r1, r1)], [col], n, F.f, cap1=cap1, cap_cols=(col, col1 or col), tile=tile, vr=vr)
 
 
-def box(o, c, ax, ay, az, col):
-    """A box: centre c, half-axis vectors ax, ay, az (world)."""
+def box(o, c, ax, ay, az, col, tile=None, st=None):
+    """A box: centre c, half-axis vectors ax, ay, az (world). tile: each side samples it whole, or at the one point
+    st (u, v) when given."""
     c = np.asarray(c, float)
     for u, v, w in ((ax, ay, az), (-ax, ay, -az), (ay, az, ax), (-ay, az, -ax), (az, ax, ay), (-az, ax, -ay)):
         q = [c + u + s * v + t * w for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-        o.face(q, u, col)
+        if tile is not None:
+            o.face(q, u, col, tile=tile, st=[st] * 4 if st is not None else [(0, 0), (1, 0), (1, 1), (0, 1)])
+        else:
+            o.face(q, u, col)
 
 
-def sphere(o, c, rx, ry, rz, F, cols_fn, nl=10, nb=6):
-    """Low-poly ellipsoid head: nl round, nb bands; cols_fn(band, j) -> colour."""
+def sphere(o, c, rx, ry, rz, F, cols_fn, nl=10, nb=6, tile=None, nose=0.0, chin=0.0):
+    """Low-poly ellipsoid head: nl round, nb bands; cols_fn(band, j) -> colour.
+    tile (life3d.detail.texture): the head samples a face tile, u round from a seam vertex at the back of the head
+    (front centre u 0.5, a vertex), v = 1 - polar share; cols_fn(band, azimuth) then (radians from the person's right,
+    pi/2 = front). nose: metres the front vertex column stands out at the eyes and below (a nose and a face profile);
+    chin: metres the rings below the eyes are brought forward (the jaw and chin ahead of the neck, not under it)."""
     c = np.asarray(c, float)
-    P_ = lambda b_, j: (c + F.r * rx * math.sin(math.pi * b_ / nb) * math.cos(2 * math.pi * j / nl)        # noqa: E731
-                        + F.f * ry * math.sin(math.pi * b_ / nb) * math.sin(2 * math.pi * j / nl)
-                        + UP * rz * math.cos(math.pi * b_ / nb))
+    tex = tile is not None and o.tiles
+    ph = 1.5 * math.pi if tex else 0.0
+
+    def P_(b_, j):
+        az = ph + 2 * math.pi * j / nl
+        p = (c + F.r * rx * math.sin(math.pi * b_ / nb) * math.cos(az)
+             + F.f * ry * math.sin(math.pi * b_ / nb) * math.sin(az)
+             + UP * rz * math.cos(math.pi * b_ / nb))
+        if nose and tex and j % nl == nl // 2 and b_ in (nb // 2, nb // 2 + 1):
+            p = p + F.f * nose * (1.0 if b_ == nb // 2 else 0.7)
+        if chin and tex and b_ > nb // 2:
+            p = p + F.f * chin * (b_ - nb // 2) / (nb // 2)
+        return p
+
     for b_ in range(nb):
         for j in range(nl):
             j2 = (j + 1) % nl
             if b_ == 0:
                 q = [P_(0, 0), P_(1, j), P_(1, j2)]
+                st = [((j + 0.5) / nl, 1.0), (j / nl, 1 - 1 / nb), ((j + 1) / nl, 1 - 1 / nb)]
             elif b_ == nb - 1:
                 q = [P_(b_, j), P_(nb, 0), P_(b_, j2)]
+                st = [(j / nl, 1 / nb), ((j + 0.5) / nl, 0.0), ((j + 1) / nl, 1 / nb)]
             else:
                 q = [P_(b_, j), P_(b_ + 1, j), P_(b_ + 1, j2), P_(b_, j2)]
+                st = [(j / nl, 1 - b_ / nb), (j / nl, 1 - (b_ + 1) / nb), ((j + 1) / nl, 1 - (b_ + 1) / nb),
+                      ((j + 1) / nl, 1 - b_ / nb)]
             vn = [(p - c) / max(np.linalg.norm(p - c), 1e-9) for p in q]
-            o.face(q, sum(vn), cols_fn(b_, j), vn=vn)
+            if tex:
+                o.face(q, sum(vn), cols_fn(b_, ph + 2 * math.pi * (j + 0.5) / nl), vn=vn, tile=tile, st=st)
+            else:
+                o.face(q, sum(vn), cols_fn(b_, j), vn=vn)
 
 
 # ----------------------------------------------------------------------------- poses
@@ -349,16 +422,113 @@ def pick(rr, table):
     return table[-1][0]
 
 
-def human(o, F, cl, pose="stand", s=1.0, rr=None, seat=None, lean=None, kid=False):
+HAIR_STYLE = {"long01": "long", "braid01": "long", "bob01": "bob", "bob02": "bob", "ponytail01": "pony"}
+PACKS = [(0.08, 0.08, 0.09), (0.12, 0.14, 0.22), (0.30, 0.30, 0.32), (0.10, 0.16, 0.12), (0.45, 0.12, 0.10)]
+
+
+def _share(d, key, default):
+    return float((d or {}).get(key, default))
+
+
+def detail_pick(k, cl, rd, kid=False, seat=None, marshal=False):
+    """The detail of one person (config life3d.detail), from their own stream rd (a hash of the place, not the build's
+    streams and not the stream that picked the pose and colours, so with every detail off nothing else changes):
+    tiles for the head, torso and legs, hair style, hood, backpack, shoe soles, the turn of the head and the stance.
+    Added to cl as cl['dt']; None when every detail is off. Shares ESTIMATED from the 2023 onboard (Bray Hill 27.5 s:
+    two men at the barrier, caps, one in sunglasses with a backpack, knee-length shorts; Braddan 81-83 s: seated rows,
+    light tops, sunglasses; a hot June day)."""
+    tx, sh, ao = detail("texture"), detail("shape"), detail("ao")
+    if not (tx or sh or ao):
+        return None
+    p = palette().get(int(k)) or {}
+    female = float(p.get("gender", 0.5)) < 0.5
+    age = float(p.get("age", 0.5))
+    style = cl.get("style", "casual")
+    dt = {"tx": bool(tx), "sh": sh, "ao": ao, "female": female, "age": age}
+    # head
+    sun = _share(tx, "sunglasses", 0.35) * (0.4 if kid else 1.0)
+    if tx:
+        if rd.random() < sun and not marshal:
+            hd = "hd_sun"
+        elif female:
+            hd = "hd_f"
+        elif not kid and rd.random() < _share(tx, "beard", 0.3):
+            hd = "hd_beard"
+        elif age > 0.6:
+            hd = "hd_old"
+        else:
+            hd = "hd_m"
+        lum = _lum(cl["upper"])
+        if style == "tee":
+            tr = "tr_print" if (lum > 0.3 and rd.random() < 0.45) else "tr_tee"
+        elif style == "casual":
+            tr = pick(rd, [("tr_hoodie", 0.3), ("tr_shirt", 0.25), ("tr_fleece", 0.2), ("tr_tee", 0.25)])
+        elif style == "jacket":
+            tr = "tr_jacket" if rd.random() < 0.8 else "tr_fleece"
+        elif style == "leather_jacket":
+            tr = "tr_leather" if rd.random() < 0.5 else "tr_jacket"
+        elif style == "leathers":
+            tr = "tr_leather"
+        else:
+            tr = "tr_jacket"                            # marshals: the tabard over a jacket
+        lo = cl["lower"]
+        if style == "leathers" and not marshal:
+            lg = "lg_leather"
+        elif marshal or cl.get("shorts"):
+            lg = "lg_plain" if rd.random() < 0.6 else "lg_jeans"
+        elif lo[2] > lo[0] * 1.1:
+            lg = "lg_jeans"
+        else:
+            lg = "lg_plain" if rd.random() < 0.6 else "lg_jeans"
+        dt.update(head=hd, torso=tr, legs=lg)
+    else:
+        dt.update(head=None, torso=None, legs=None)
+    hs = str(p.get("hair", "short01")) if not marshal else "short01"
+    dt["hair_style"] = HAIR_STYLE.get(hs, "short") if (sh and not cl.get("bald")) else "short"
+    dt["hood"] = bool(sh) and dt.get("torso") == "tr_hoodie"
+    dt["pack"] = PACKS[int(rd.integers(len(PACKS)))] if (sh and not marshal and seat is None and not kid
+                                                          and rd.random() < _share(sh, "backpack", 0.12)) else None
+    shoe_l = _lum(cl["shoes"])
+    dt["sole"] = (0.86, 0.86, 0.84) if (shoe_l > 0.35 or rd.random() < 0.55) else (0.10, 0.10, 0.11)
+    # the head turned up the road (towards the bikes coming), the stance (weight on one leg, feet turned out)
+    dt["head_yaw"] = rd.uniform(*((sh or {}).get("head_yaw_deg", [-10, 40]))) if sh else 0.0
+    dt["head_pitch"] = rd.uniform(-6, 6) if sh else 0.0
+    dt["lead"] = 1 if rd.random() < 0.5 else -1
+    dt["wide"] = rd.uniform(0.85, 1.5)
+    dt["fwd"] = rd.uniform(-0.04, 0.12)
+    dt["toe"] = (rd.uniform(4, 18), rd.uniform(4, 18))
+    dt["hip"] = rd.uniform(0.0, 0.035)
+    dt["roll"] = rd.uniform(0.0, 3.0)
+    dt["yaw"] = rd.uniform(-8.0, 8.0)
+    dt["belly"] = (not female) and age > 0.5 and rd.random() < 0.45
+    return dt
+
+
+def _smooth(x):
+    x = min(max(x, 0.0), 1.0)
+    return x * x * (3 - 2 * x)
+
+
+def human(o, F, cl, pose="stand", s=1.0, rr=None, seat=None, lean=None, kid=False, look=0.0):
     """One person. F: their frame (feet at its base, facing F.f); cl: clothes(); s: height / 1.75 m.
-    seat: None, 'chair' or 'ground'; lean: (rail distance ahead m, rail height m) for the leaning pose."""
+    seat: None, 'chair' or 'ground'; lean: (rail distance ahead m, rail height m) for the leaning pose.
+    cl['dt'] (detail_pick; config life3d.detail): tiles from the crowd atlas's detail cells (texture), the stance,
+    shape by sex and age, hair, hood, backpack, soles, the head turned `look` (+1 / -1: the side the bikes come from)
+    (shape), and darkening baked into the vertex colours at the feet, between the legs, under the arms and chin (ao).
+    Without it the person is drawn as staging-0.32 drew them."""
     rr = rr or np.random.default_rng(0)
+    dt = cl.get("dt")
+    tx = bool(dt and dt["tx"] and o.tiles)
+    shp = bool(dt and dt["sh"])
+    T_ = (lambda name: name if tx else None)                                   # noqa: E731
     g = float(rr.uniform(0.92, 1.12))                   # girth
     hs = 1.12 if kid else 1.0                           # a child's head is larger for the body
     up_c, lo_c, sk = cl["upper"], cl["lower"], cl["skin"]
     sh_c = cl["shoes"] if _lum(cl["shoes"]) < 0.75 or rr.random() < 0.5 else (0.15, 0.15, 0.16)
     vest = cl.get("vest")
     torso_c = vest if vest else up_c
+    female = bool(shp and dt["female"])
+    standing = seat is None and lean is None
     # body heights by the seat
     dz = 0.0
     tilt = 0.0
@@ -371,18 +541,69 @@ def human(o, F, cl, pose="stand", s=1.0, rr=None, seat=None, lean=None, kid=Fals
         tilt = math.degrees(math.asin(float(np.clip((d_ - 0.25) / (0.465 * s), 0.0, 0.55))))
     hip = np.array([0.0, 0.0, 0.94 + dz])
     ct, st_ = math.cos(math.radians(tilt)), math.sin(math.radians(tilt))
+    # the stance (shape): weight on the `lead` leg, the hips shifted over it, the shoulders rolled the other way and
+    # the torso turned a little; leaning and seated people keep their pose
+    hx, roll, yaw = 0.0, 0.0, 0.0
+    if shp and standing and not kid:
+        hx = dt["lead"] * dt["hip"]
+        roll, yaw = -dt["lead"] * dt["roll"], dt["yaw"]
+    elif shp and seat is not None:
+        yaw = dt["yaw"] * 0.5
+    cr, sr = math.cos(math.radians(roll)), math.sin(math.radians(roll))
+    cy, sy = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
 
     def T(p):                                           # torso point (local, unscaled) -> tilted about the hips, scaled
         p = np.asarray(p, float) + np.array([0, 0, dz])
         v = p - hip
         v = np.array([v[0], v[1] * ct + v[2] * st_, -v[1] * st_ + v[2] * ct])
+        if roll or yaw or hx:
+            v = np.array([v[0] * cr + v[2] * sr, v[1], -v[0] * sr + v[2] * cr])
+            v = np.array([v[0] * cy - v[1] * sy, v[0] * sy + v[1] * cy, v[2]])
+            return (hip + v + np.array([hx, 0.0, 0.0])) * s
         return (hip + v) * s
 
     def L(p):                                           # leg / free point, scaled only
         return np.asarray(p, float) * s
 
+    # baked darkening (detail.ao): the ground at the feet, undersides, between the legs, under the arms, the neck
+    if dt and dt["ao"]:
+        A = dt["ao"]
+        a_feet, a_under, a_crev, a_neck = (float(A.get("feet", 0.6)), float(A.get("under", 0.35)),
+                                           float(A.get("crevice", 0.35)), float(A.get("neck", 0.8)))
+        arms_down = pose in ("stand", "pockets", "behind", "hips", "flag", "radio") and standing
+
+        def ao(p, n, part, side):
+            q = p - F.b
+            z = float(q @ UP) / s
+            x = float(q @ F.r) / s
+            nn = n / max(np.linalg.norm(n), 1e-9)
+            nz, nx = float(nn @ UP), float(nn @ F.r)
+            a = a_feet + (1 - a_feet) * _smooth(z / 0.55)
+            if nz < -0.2 and z > 0.1:
+                a *= 1 - a_under * min(1.0, -nz)
+            if part == "leg" and 0.25 < z < 0.98 + dz:
+                inward = -nx * side
+                if inward > 0:
+                    a *= 1 - a_crev * min(1.0, inward) * (0.5 + 0.5 * _smooth((z - 0.25) / max(0.7 + dz, 0.1)))
+            elif part == "torso" and arms_down and 1.0 < z < 1.40 and abs(nx) > 0.45:
+                a *= 1 - a_crev * 0.8 * (abs(nx) - 0.45) / 0.55
+            elif part == "torso" and z < 0.95 + dz and abs(x) < 0.08:
+                a *= 1 - a_crev * 0.6
+            elif part == "arm" and arms_down and 0.8 < z < 1.40:
+                inward = -nx * side
+                if inward > 0.2:
+                    a *= 1 - a_crev * 0.7 * min(1.0, inward)
+            elif part == "neck":
+                a *= a_neck
+            elif part == "head_cap" and nz < 0.5:
+                a *= 0.85
+            return max(0.25, min(1.0, a))
+
+        o.ao = ao
+    o.part, o.side = "leg", 0
     # legs: hip -> knee -> ankle; shoes
     for sd in (-1, 1):
+        o.side = sd
         hj = np.array([0.09 * sd, 0.0, 0.92 + dz])
         if seat == "chair":
             kn, an = (0.11 * sd, 0.44, 0.50), (0.12 * sd, 0.47, 0.09)
@@ -390,22 +611,65 @@ def human(o, F, cl, pose="stand", s=1.0, rr=None, seat=None, lean=None, kid=Fals
             kn, an = (0.14 * sd, 0.30, 0.44), (0.12 * sd, 0.53, 0.08)
         else:
             kn, an = (0.10 * sd, 0.02 + (0.03 if lean else 0.0), 0.50), (0.11 * sd, 0.0, 0.08)
+            if shp and standing and not kid:
+                relaxed = sd != dt["lead"]
+                hj = hj + np.array([hx, 0.0, 0.0])
+                ax_ = 0.11 * sd * dt["wide"] + (0.0 if relaxed else hx * 0.5)
+                ay_ = dt["fwd"] if relaxed else 0.0
+                an = (ax_, ay_, 0.08)
+                kn = ((hj[0] + ax_) / 2 + (0.015 * sd if relaxed else 0.0), ay_ / 2 + (0.05 if relaxed else 0.015),
+                      0.50 - (0.012 if relaxed else 0.0))
         th_c = lo_c
         shin_c = sk if cl.get("shorts") else lo_c
-        limb(o, F, L(hj), L(kn), 0.085 * g * s, 0.058 * g * s, th_c)
-        limb(o, F, L(kn), L(an), 0.056 * g * s, 0.042 * s, shin_c)
+        lg = T_(dt["legs"]) if dt else None
+        limb(o, F, L(hj), L(kn), 0.085 * g * s, 0.058 * g * s, th_c, tile=lg, vr=(1.0, 0.5))
+        limb(o, F, L(kn), L(an), 0.056 * g * s, 0.042 * s, shin_c,
+             tile=(T_("sk_skin") if cl.get("shorts") else lg) if dt else None, vr=(0.5, 0.0))
         if cl.get("shorts"):
-            limb(o, F, L(kn) + L((0, 0, 0.12)), L(kn) - L((0, 0, 0.0)), 0.064 * g * s, 0.06 * g * s, lo_c)
+            limb(o, F, L(kn) + L((0, 0, 0.12)), L(kn) - L((0, 0, 0.0)), 0.064 * g * s, 0.06 * g * s, lo_c,
+                 tile=lg, vr=(0.62, 0.5))
         # shoe: heel to toe, flat on the ground (or angled up a little when seated on the grass)
         a = np.array(an)
         hz = 0.045 if seat != "ground" else 0.05
-        heel, toe = a + (0, -0.05, -a[2] + hz), a + (0, 0.17, -a[2] + hz)
-        c = F.w(L((heel + toe) / 2))
-        box(o, c, F.f * 0.11 * s, F.r * 0.048 * s, UP * hz * s, sh_c)
+        o.part = "shoe"
+        if shp:
+            # a sole (white or dark) under the upper, the foot turned out
+            ang = math.radians(dt["toe"][0 if sd < 0 else 1]) * sd
+            fd = F.f * math.cos(ang) + F.r * math.sin(ang)
+            rd_ = np.cross(fd, UP) * -1.0
+            mid = a + (0, 0.06, -a[2])
+            c0 = F.w(L(mid))
+            box(o, c0 + UP * 0.0125 * s, fd * 0.118 * s, rd_ * 0.050 * s, UP * 0.0125 * s, dt["sole"])
+            box(o, c0 + UP * (0.025 + (2 * hz - 0.025) / 2) * s, fd * 0.108 * s, rd_ * 0.046 * s,
+                UP * (2 * hz - 0.025) / 2 * s, sh_c, tile=T_("sh_shoe"))
+        else:
+            heel, toe = a + (0, -0.05, -a[2] + hz), a + (0, 0.17, -a[2] + hz)
+            c = F.w(L((heel + toe) / 2))
+            box(o, c, F.f * 0.11 * s, F.r * 0.048 * s, UP * hz * s, sh_c)
+        o.part = "leg"
+    o.side = 0
+    o.part = "torso"
     # torso rings: crotch, hip, belly, band, chest, shoulders, collar
     rings = [((0, 0.0, 0.84), 0.15, 0.10), ((0, 0.0, 0.97), 0.165, 0.115), ((0, 0.01, 1.09), 0.155, 0.105),
              ((0, 0.01, 1.15), 0.16, 0.108), ((0, 0.01, 1.29), 0.175, 0.115), ((0, 0.0, 1.42), 0.19, 0.10),
              ((0, 0.0, 1.48), 0.085, 0.07)]
+    jacket = cl.get("style") in ("jacket", "leather_jacket") and not vest
+    if shp:
+        # sex and build: women narrower at the shoulders and waist, fuller at the hips and chest; some older men with
+        # a belly; jackets hang loose over the belt
+        sc = {0: (1.0, 1.0), 1: (1.0, 1.0), 2: (1.0, 1.0), 3: (1.0, 1.0), 4: (1.0, 1.0), 5: (1.0, 1.0), 6: (1.0, 1.0)}
+        if female:
+            sc.update({0: (1.03, 1.02), 1: (1.07, 1.05), 2: (0.94, 1.0), 3: (0.90, 1.02), 4: (0.94, 1.14), 5: (0.88, 1.0)})
+        elif dt["belly"]:
+            sc.update({2: (1.04, 1.22), 3: (1.03, 1.18), 4: (1.0, 1.05)})
+        if jacket:
+            for i_ in (1, 2):
+                sc[i_] = (sc[i_][0] * 1.04, sc[i_][1] * 1.07)
+        # sloping shoulders: the shoulder ring a little narrower, the collar ring wider and higher (the trapezius up
+        # the neck), so the shoulders fall from the neck instead of standing square
+        rings[5] = ((0, 0.0, 1.415), 0.182, 0.10)
+        rings[6] = ((0, -0.005, 1.50), 0.105, 0.075)
+        rings = [(c, rx * sc[i_][0], ry * sc[i_][1]) for i_, (c, rx, ry) in enumerate(rings)]
     rr_ = [(F.w(T(c)), rx * g * s, ry * g * s) for c, rx, ry in rings]
     cols = [lo_c, lo_c if not vest else lo_c, torso_c, torso_c, torso_c, torso_c]
     if cl.get("style") == "leathers" and not vest:
@@ -414,13 +678,37 @@ def human(o, F, cl, pose="stand", s=1.0, rr=None, seat=None, lean=None, kid=Fals
         cols = [lo_c, (ORANGE if _orange(lo_c) else vest), vest, SILVER, vest, vest]
     elif cl.get("stripe"):
         cols[3] = cl["stripe"]
-    stack(o, rr_, cols, 8, F.r, cap0=True, cap_cols=(lo_c, torso_c))
+    if shp and jacket:
+        cols[1] = torso_c
+    stack(o, rr_, cols, 8, F.r, cap0=True, cap_cols=(lo_c, torso_c), tile=T_(dt["torso"]) if dt else None,
+          vr=(0.0, 1.0), seam=1.5 * math.pi)
+    if dt and dt["hood"]:
+        # the hood lying on the shoulders behind the neck: a low, wide fold
+        box(o, F.w(T((0, -0.092 * g, 1.455))), F.r * 0.09 * g * s, F.f * 0.032 * s, UP * 0.032 * s, up_c,
+            tile=T_("tr_hoodie"), st=(0.03, 0.93))
+    if dt and dt["pack"] is not None:
+        pc_ = dt["pack"]
+        box(o, F.w(T((0, -0.115 * g - 0.075, 1.22))), F.r * 0.145 * s, F.f * 0.075 * s, UP * 0.21 * s, pc_,
+            tile=T_("tr_fleece"), st=(0.03, 0.6))
+        for sd in (-1, 1):                              # the straps over the shoulders
+            p0, p1, p2 = T((0.10 * sd, -0.03, 1.47)), T((0.105 * sd, 0.112 * g, 1.33)), T((0.12 * sd, 0.105 * g, 1.13))
+            limb(o, F, p0, p1, 0.02 * s, 0.02 * s, pc_, n=3)
+            limb(o, F, p1, p2, 0.02 * s, 0.02 * s, pc_, n=3)
     # neck and head
-    nk0, nk1 = F.w(T((0, 0.0, 1.45))), F.w(T((0, 0.01, 1.57)))
-    stack(o, [(nk0, 0.055 * s, 0.055 * s), (nk1, 0.05 * s, 0.05 * s)], [sk], 6, F.r)
-    hc = F.w(T((0, 0.015, 1.665 - (0.0 if not kid else 0.0))))
+    o.part = "neck"
+    hz_ = 1.645 if shp else 1.665                        # shape: the head 2 cm lower on a shorter neck
+    nk0, nk1 = F.w(T((0, 0.0, 1.45))), F.w(T((0, 0.01, hz_ - 0.095)))
+    rn = 0.058 if shp else 0.055
+    stack(o, [(nk0, rn * s, rn * s), (nk1, 0.05 * s, 0.05 * s)], [sk], 6, F.r, tile=T_("sk_skin") if dt else None)
+    o.part = "head"
+    hc = F.w(T((0, 0.015, hz_)))
     hair, cap = cl["hair"], cl.get("cap")
     bald = cl.get("bald")
+    Fh = F
+    if shp:
+        a_ = math.radians(float(dt["head_yaw"]) * float(look) - yaw * 0.6)
+        Fh = Frame(F.b, F.f * math.cos(a_) - F.r * math.sin(a_))
+    hsz = 0.95 if female else 1.0
 
     def head_col(b_, j):
         front = 0 < j < 5                               # j around from the right, through the front (sin > 0)
@@ -434,17 +722,63 @@ def human(o, F, cl, pose="stand", s=1.0, rr=None, seat=None, lean=None, kid=Fals
             return hair
         return sk
 
-    sphere(o, hc, 0.083 * s * hs, 0.098 * s * hs, 0.115 * s * hs, F, head_col)
+    def head_col_az(b_, az):
+        # by azimuth (textured heads): the face over the front +-70 deg, hair over the crown, sides and the back of
+        # the head down to the nape
+        sa = math.sin(az)
+        if cap is not None and b_ <= 1:
+            return cap
+        if bald:
+            return sk
+        if b_ <= 1:
+            return hair
+        if b_ == 2:
+            return sk if sa > 0.3 else hair
+        if b_ == 3:
+            return sk if sa > -0.5 else hair
+        return sk
+
+    if tx:
+        o.part = "head_cap" if cap is not None else "head"
+        sphere(o, hc, 0.083 * s * hs * hsz, 0.098 * s * hs * hsz, 0.115 * s * hs * hsz, Fh, head_col_az,
+               tile=T_(dt["head"]), nose=0.012 * s if shp else 0.0, chin=0.014 * s if shp else 0.0)
+    else:
+        sphere(o, hc, 0.083 * s * hs * hsz, 0.098 * s * hs * hsz, 0.115 * s * hs * hsz, Fh, head_col)
+    o.part = "head"
     if cap is not None:                                 # the peak
-        a0 = hc + F.f * 0.06 * s + UP * 0.045 * s
-        q = [a0 - F.r * 0.075 * s, a0 + F.r * 0.075 * s, a0 + F.r * 0.06 * s + F.f * 0.09 * s - UP * 0.015 * s,
-             a0 - F.r * 0.06 * s + F.f * 0.09 * s - UP * 0.015 * s]
-        o.face(q, UP, cap)
-        o.face(q, -UP, cap)
+        a0 = hc + Fh.f * 0.06 * s + UP * 0.045 * s
+        q = [a0 - Fh.r * 0.075 * s, a0 + Fh.r * 0.075 * s, a0 + Fh.r * 0.06 * s + Fh.f * 0.09 * s - UP * 0.015 * s,
+             a0 - Fh.r * 0.06 * s + Fh.f * 0.09 * s - UP * 0.015 * s]
+        o.face(q, UP, cap, tile=T_("cap"), st=[(0.5, 0.3)] * 4)
+        o.face(q, -UP, cap, tile=T_("cap"), st=[(0.5, 0.3)] * 4)
+    if shp and not bald and dt["hair_style"] in ("bob", "long"):
+        # hair to the jaw (bob) or onto the back (long): an arc behind the head, both faces
+        R = (0.083 * s * hsz * 1.07, 0.098 * s * hsz * 1.07)
+        az_ = [math.radians(a) for a in np.linspace(195, 345, 5)]
+        rows = [(hc + UP * 0.035 * s, 1.0), (hc - UP * 0.10 * s, 1.12)]
+        if dt["hair_style"] == "long":
+            rows.append((hc - UP * 0.30 * s - Fh.f * 0.05 * s, 1.25))
+        pts = [[c_ + Fh.r * R[0] * k_ * math.cos(a) + Fh.f * R[1] * k_ * math.sin(a) for a in az_] for c_, k_ in rows]
+        for r_ in range(len(rows) - 1):
+            for i_ in range(len(az_) - 1):
+                q = [pts[r_][i_], pts[r_][i_ + 1], pts[r_ + 1][i_ + 1], pts[r_ + 1][i_]]
+                st = [(i_ / 4, 1 - r_ / 2), ((i_ + 1) / 4, 1 - r_ / 2), ((i_ + 1) / 4, 0.5 - r_ / 2), (i_ / 4, 0.5 - r_ / 2)]
+                out = (q[0] + q[2]) / 2 - hc
+                out[2] = 0.0
+                o.face(q, out, hair, tile=T_("hair"), st=st)
+                o.face(q, -out, hair, tile=T_("hair"), st=st)
+    elif shp and not bald and dt["hair_style"] == "pony":
+        p0 = hc - Fh.f * 0.085 * s + UP * 0.03 * s
+        p1 = hc - Fh.f * 0.13 * s - UP * 0.17 * s
+        stack(o, [(p0, 0.032 * s, 0.032 * s), (p1, 0.016 * s, 0.016 * s)], [hair], 5, Fh.f, cap1=True,
+              tile=T_("hair"))
     # arms
+    o.part = "arm"
     pz = POSES.get(pose, POSES["stand"])
     for sd in (1, -1):
-        shj = T((0.195 * sd, 0.0, 1.405))
+        o.side = sd
+        shx = (0.19 if not female else 0.175) if shp else 0.195
+        shj = T((shx * sd, 0.0, 1.385 if shp else 1.405))
         if lean is not None:
             d_, h_ = lean
             el = np.array([0.21 * sd * s, (d_ - 0.12), h_ + 0.05])
@@ -459,17 +793,26 @@ def human(o, F, cl, pose="stand", s=1.0, rr=None, seat=None, lean=None, kid=Fals
             e_, w_ = pz.get("left") if (sd < 0 and pz.get("left")) else pz["arms"]
             if sd < 0 and not pz.get("left"):
                 e_, w_ = (-e_[0], e_[1], e_[2]), (-w_[0], w_[1], w_[2])
+            if female:
+                e_, w_ = (e_[0] - 0.015 * sd, e_[1], e_[2]), (w_[0] - 0.01 * sd, w_[1], w_[2])
             el, wr = T(e_), T(w_)
         sl_c = up_c
         fa_c = sk if cl.get("bare_arms") else up_c
         if vest and cl.get("lower") is ORANGE:
             sl_c = fa_c = ORANGE
-        limb(o, F, shj, el, 0.058 * g * s, 0.047 * g * s, sl_c)
-        limb(o, F, el, wr, 0.046 * g * s, 0.036 * s, fa_c)
+        if dt:
+            # a T-shirt's sleeve ends above the elbow: the sleeve tile on the upper arm, skin below
+            sl_t = T_("ar_sleeve")
+            fa_t = T_("sk_skin") if fa_c is sk else T_("ar_sleeve")
+        else:
+            sl_t = fa_t = None
+        limb(o, F, shj, el, (0.061 if shp else 0.058) * g * s, 0.047 * g * s, sl_c, tile=sl_t, vr=(1.0, 0.5))
+        limb(o, F, el, wr, 0.046 * g * s, 0.036 * s, fa_c, tile=fa_t, vr=(0.5, 0.0))
         if pz.get("hands", True) or seat or lean is not None:
             dv = (wr - el) / max(np.linalg.norm(wr - el), 1e-9)
             tip = wr + dv * 0.15 * s
-            limb(o, F, wr, tip, 0.038 * s, 0.03 * s, sk, n=4, cap1=True)
+            limb(o, F, wr, tip, 0.038 * s, 0.03 * s, sk, n=4, cap1=True, tile=T_("sk_skin") if dt else None)
+        o.part = "kit"
         if sd == 1 and pz.get("phone") and lean is None and not seat:
             pc = F.w(wr + np.array([-0.05, 0.06, 0.07]) * s)
             box(o, pc, F.r * 0.036 * s, F.f * 0.006, UP * 0.075 * s, (0.05, 0.05, 0.06))
@@ -480,6 +823,9 @@ def human(o, F, cl, pose="stand", s=1.0, rr=None, seat=None, lean=None, kid=Fals
             limb(o, F, top, bot, 0.012, 0.012, (0.25, 0.22, 0.18), n=4)
             mid = top + (bot - top) * 0.45
             limb(o, F, top + (bot - top) * 0.04, mid, 0.035, 0.03, fc, n=6, cap1=True)
+        o.part = "arm"
+    o.ao = None
+    o.part, o.side = "", 0
     return o.tris
 
 

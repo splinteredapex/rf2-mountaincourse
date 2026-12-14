@@ -673,3 +673,26 @@ COMPUTED. Lap (estimated from the 0.27.0 `crowd_people.csv` against `data/raceda
 | Milntown 36,590-36,760 R | 53 | 41 -> 7 | 79 -> 21 (36.3-37.0 km) |
 
 Renders (`out/crowd_empty/*_before.png`, `*_after.png`, not committed). ESTIMATED: the 0.2 share itself.
+
+## 3D people: detail (15 Dec 2026)
+
+The staging-0.32 bodies (`life3d`) read as flat-coloured mannequins close up: one colour per part, no faces, square
+shoulders, everyone standing the same way. `config/crowds.yaml life3d.detail` (people and marshals; each part has its
+own `enabled`, all on; `LIFE3D_DETAIL=0` in the environment = all off, byte-for-byte the staging-0.32 bodies, test
+`test_detail_off_is_staging_032`):
+
+| Part | What it does |
+| --- | --- |
+| `texture` | 20 detail tiles (`pipeline/people_tiles.py`, our own, drawn from numbers) in the crowd atlas's free corners (`crowds.BODY_TILES`: twelve along the bottom of the vehicle rows, six and two beside the `white` cell). Faces: plain, female (lashes, lips), sunglasses (`sunglasses: 0.35` of adults), beard (`beard: 0.3` of men), older (lines); hair strands; torsos: T-shirt, printed T-shirt (a plain chevron and bars, no word or mark), zipped jacket, hoodie (pouch, drawstrings), check shirt, bike leathers (panels, sheen), fleece; legs: jeans (seams, fade, knee creases), trousers / shorts (crease, cargo pockets), leathers (knee sliders); sleeve folds, skin, shoe, cap panels. Near white (0.88 mid tone, as the `white` cell), multiplied by the person's vertex colours, so the colours stay those read from their card. Each tube is mapped once round from a seam at the back (front centre u 0.5), the head from a seam vertex at the back with the face at the front vertex column. The tile is picked by the render's style (`people.json`) and the person's own stream. |
+| `shape` | Stance: weight on one leg, the hips over it (up to 3.5 cm), shoulders rolled the other way (up to 3 deg), torso turned up to 8 deg, feet 0.85-1.5 x apart and turned out 4-18 deg, the free foot up to 12 cm forward; the head turned up the road towards the bikes coming (`head_yaw_deg: [-10, 40]`, the side the body is already turned to) and pitched +-6 deg. Sloping shoulders (shoulder ring 0.182 m, collar ring 0.105 m at 1.50 m, arms from 1.385 m), the head 2 cm lower on a shorter neck, a nose ridge and the chin brought forward. Women narrower at the shoulders and waist, fuller at hips and chest; some older men with a belly; jackets hang loose over the belt. Hair by the render's hair: bob and long (an arc behind the head to the jaw or the upper back), ponytail. Hood on hoodies; a backpack with straps (`backpack: 0.12` of standing adults); soles on the shoes (white or dark). |
+| `ao` | Darkening baked into the vertex colours: ground occlusion at the feet (`feet: 0.6` at the ground, none above 0.55 m), undersides (`under`: chin, arms, seated thighs, cap peak), crevices (`crevice`: between the legs, under and inside the arms), the neck (`neck: 0.8`). |
+
+SEEN (2023 onboard, `work/video_2023/tt2023_raw.mp4`): Bray Hill 27.5 s, two men leaning on the yellow barrier: caps,
+sunglasses, a backpack, a grey and a light T-shirt, knee-length black shorts, bare calves, one with a beard; Braddan
+81-83 s, the seated rows in light tops and sunglasses, a hot June day. ESTIMATED: every pattern, share and size.
+
+Cost (section build 0.15-3.10 km, 1,057 bodies): 381,810 -> 412,686 triangles (+29 a body; a body 358-466 against
+the 600 cap, test `test_detail_people_in_budget_and_on_their_tiles`); objects unchanged (738); textures unchanged (the
+tiles sit in free atlas space; the atlas is drawn by the texture step, `crowds.atlas()`, so a lap build needs its
+texture step for the tiles: without it the detailed bodies sample empty cells and are cut out by the alpha test).
+Renders before/after against the film: Braddan 2,760, Bray Hill 840, close-ups 846 and 2,790 (not committed).
