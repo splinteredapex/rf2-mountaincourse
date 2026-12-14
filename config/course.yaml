@@ -875,7 +875,18 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # edge; this build's stations, house_types.csv). enabled: false = 0.26.0.
     semi_1930s:
       enabled: true
-      ranges: [[420, 1240]]
+      # A range may be a dict with its own palette (review-v0.27.0 finding 6; the 2023 onboard 25.5 s and 38.7 s, 2025
+      # 27.9 s and 38.0 s): from, to, side, any key above, and semis_as: detached (a semi or villa footprint drawn as one
+      # detached house). The first range a house falls in wins. Delete the dicts = as 0.28.0.
+      #  - St Ninian's right, 400-720: 1960s-70s rendered detached houses, pink, cream and white, behind low white walls.
+      #  - Ago's Leap, 1,240-1,460: 1930s hipped-roof detached houses on a planted bank (L), a mock-Tudor house behind a
+      #    clipped hedge (R); the build had three-storey Georgian stone villas.
+      # SEEN: house form and colours in the frames. ESTIMATED: the weights, which house is which colour.
+      ranges: [{from: 400, to: 720, side: R, semis_as: detached, walls: {render_white: 2.0, render_cream: 2.0, pastel_pink: 1.0, pebbledash_grey: 1.0},
+                roofs: {tile_grey: 2.0, tile_brown: 2.0}},
+               [420, 1240],
+               {from: 1240, to: 1460, side: B, semis_as: detached, walls: {render_cream: 2.0, render_white: 2.0, pebbledash_buff: 1.0, pebbledash_grey: 1.0},
+                roofs: {tile_brown: 3.0, tile_red: 2.0, tile_grey: 1.0}}]
       walls: {pebbledash_buff: 3.0, render_cream: 2.0, brick_red: 1.5, pebbledash_grey: 1.0, render_white: 1.0}
       roofs: {tile_brown: 6.0, tile_red: 3.0, tile_grey: 1.0}
       max_storeys: 2
