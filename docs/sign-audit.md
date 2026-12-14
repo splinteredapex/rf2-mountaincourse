@@ -117,6 +117,12 @@ stopped. The comparison below is from the section builds' sign logs.
 
 1. Read the symbols of the nine kept warning triangles from photos (Chris's screenshots) and the number on the round
    signs at about 34,935; add the triangles the survey logs that no rule drew (e.g. 12,185 R, 20,055 L, 3,600 R).
+   Geograph pass (14 Dec 2026, `docs/direction-sign-audit.md`): no photo within 250 m shows the face of any of the nine
+   (7455416 Ballavitchel Road, 8167606 Mill Road, 8314189 Ballacrye Road, 5770828 Rhowin Road, 4429716 and 5770983
+   Ballacottier, 8016405 the Bungalow: side-road views or the backs of the signs), nor the round signs at 34,935
+   (5770780, 2018, misses them). Still open. Seen on the way, not one of the nine: two side-road triangles over a
+   "For 1/2 mile" plate on the left approaching Rhencullen (1883634, Chris Gunns, 2010, taken about 24,250), side not checked against the course; not added (2010,
+   and the 2023 film not yet checked there).
 2. Re-check the seven UNCLEAR rows with a second film or a photo.
 3. The mapped limits still drive other things (warning sizes, the speed paint): the films say the OSM limits are wrong
    at Ballacraine (30 from 12,200, not 60), Ballagarey (50 from 8,800) and Ramsey (50 at 39,510).
