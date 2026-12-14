@@ -1276,9 +1276,14 @@ class _NotFound(Exception):
 
 def switched_on(sc, it):
     """False when the entry names a scenery switch (`switch: crosby_coop`, config/course.yaml scenery) that is off, so a
-    group of entries (a building, its signs and its car park) comes and goes together. Default on."""
+    group of entries (a building, its signs and its car park) comes and goes together. Default on. `switch: "!key"`:
+    on only while that switch is off (the model a switch replaces: the Quarterbridge before `quarterbridge_v2`)."""
     key = it.get("switch")
-    return not key or bool((getattr(sc, "c", None) or {}).get(key, True))
+    if not key:
+        return True
+    neg = str(key).startswith("!")
+    on = bool((getattr(sc, "c", None) or {}).get(str(key).lstrip("!"), True))
+    return not on if neg else on
 
 
 def _rows(sc, it):

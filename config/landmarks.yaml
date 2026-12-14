@@ -188,8 +188,10 @@ landmarks:
   # the flat-roofed bar front with a dark canopy, three sashes above, the name in black capitals, and at its west end
   # the two-storey canted bay under its own slate roof, with a window on every face (photographs 2018, 2020). Up to
   # v16r the bay stood at the east end, in the rider's face, and every wall had windows.
+  # 14 Dec: the model up to 0.32, kept for `scenery.quarterbridge_v2: false` (config/course.yaml); the rebuilt pub follows.
   - name: Quarterbridge pub
     building: The Quarterbridge
+    switch: "!quarterbridge_v2"
     model: inn
     model_opts: {storeys: 2, storey_h: 3.1, benches: 0, porch: false, door: false, plinth: sign_blue, trim: sign_blue, frame: frame_white, chimneys: 1,
                  chimney_look: chimney_render, window_pitch_m: 2.6, sill_look: sign_blue,
@@ -214,6 +216,60 @@ landmarks:
     style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_pale_cream, roof: slate_grey, roof_shape: hipped, pitch_deg: 30, storeys: 2, storey_h: 3.1}
     measured: footprint (map); seen in the 2023 onboard (55.4-56.3 s) the east end facing the approach is a blank pale cream wall under a hipped slate roof with two rows of dark lettering, a rendered stack behind it, spectators on a fenced terrace at its foot; seen in photographs of 31 Mar 2018 (Geograph 5734331) and 29 Jun 2020 (CAMRA) cream-yellow render with navy plinth, band, sills and gutters, hipped slate roof, three first-floor sashes over a flat-roofed bar front with a dark canopy, a two-storey canted bay at the west end with a window on each face and its own hipped slate roof, THE QUARTERBRIDGE in black capitals on the front; pink-cream with red bands in 2010-11 (Geograph 1883807, 2389987); closed 30 Jun 2020, future uncertain (CAMRA, 3 Jul 2023); Chris's landmark photo set (8 Dec 2026)
     estimated: heights; the bar front's reach along the front (30-86 %) and depth 2.2 m; the bay's size and that it stands at the far end of the front as built (check in the game); the lettering's face (Palatino Bold stands in for the painted Roman capitals) and ink; its size and height on the wall are read off the film frame (13 Dec, OKELL'S added above FINE ALES now that real pub and brewery names may be reproduced, Chris 13 Dec; the blue band is kept to the north front, as the film shows the east end plain); present state of the closed pub (nothing dated after June 2020 found; the 2023 film shows it still painted cream); the wall colour (render_buff 0.92, 0.83, 0.66, warmer than the film's shaded walls, 126, 119, 112 at 56.8 s and 130, 124, 119 at 55.8 s, as sunlit render under a blue sky is)
+
+  # 14 Dec 2026, rebuilt (Chris: "a really iconic building ... I don't think we've nailed the modelling of it"); findings,
+  # sources and SEEN/ESTIMATED in docs/landmarks/quarterbridge.md. Frame: `a` metres along the front from the footprint's
+  # east end towards the west (bearing 250), `n` metres from the bay's front face backwards (n <= 0; the front faces 340).
+  # The mapped footprint (241 m2): the east end 14 m deep, the main front at n -1.7, the canted bay at a 12.1-18.0
+  # projecting to n 0, the west side to n -9.2, the rear to n -16.4.
+  - name: Quarterbridge pub
+    building: The Quarterbridge
+    switch: quarterbridge_v2
+    model: quarterbridge
+    model_only: true
+    model_opts:
+      front_bearing_deg: 340
+      wall: render_pale_cream          # SEEN 2023 onboard 56.3 s (warm off-white in sun), photographs 2018 (cream-yellow)
+      trim: sign_blue                  # navy plinth, sills, gutters, string course, coping: photographs 2018, 2020
+      roof: slate_grey
+      # main block: two storeys, hipped slate roof, no stack on its ridge (photograph 2018). Depth 8.3 m: the two-storey
+      # east end is 0.58 of the east side in the 2023 onboard 56.3 s (the rest is the lower rear). ESTIMATED: eaves 6.0 m,
+      # pitch 32 (photograph 2018 scaled off the 6-over-6 sashes, 1.45 m).
+      main: {a: [1.2, 12.1], n: [-10.0, -1.7], eave_m: 6.0, pitch_deg: 32, overhang_m: 0.3,
+             sashes_a: [3.8, 6.9, 10.3], sash_sill_m: 3.95,
+             door: {a: 3.6, w: 0.95, h: 2.2},
+             name: {a: 3.4, z: 3.05, h: 0.33, image: qb_name},
+             bar: {a: [5.9, 10.6], depth: 1.0, h: 3.0, canopy_a: [3.0, 11.0], canopy_out: 0.9, window: casement_white,
+                   ledge: {a: [5.9, 11.4], out: 0.45, h: 0.5}},
+             side_door_a: 11.4,
+             lamps: [[2.3, 4.05], [5.1, 4.05]]}
+      # OKELL'S / FINE ALES on the east end (2023 onboard 56.3 s: 0.34 and 0.20 of the two-storey wall's width, centred
+      # 0.56 along it from its south end, OKELL'S a hand below the gutter). along: from the south end.
+      east_texts: [{image: qb_okells, w_share: 0.34, along: 0.56, z: 5.05},
+                   {image: qb_fine_ales, w_share: 0.20, along: 0.56, z: 4.62}]
+      east_fittings: [[0.29, 5.35]]
+      # west wing: the whole front one canted bay (face 2.7 m, two lights; one light on each splay), tall sashes between
+      # pilasters below, round-headed sashes in moulded surrounds above a navy string course level with the main eaves,
+      # bracketed cornice, hipped roof with red ridge and hip tiles (2018). ESTIMATED: eaves 8.8 m (3 m over the main
+      # eaves in the 2018 photograph), pitch 38, the string course 5.6 m, windows 2.7 m and 1.45 m + the arch.
+      wing: {a: [12.1, 18.0], back_n: -10.0, front_n: -1.7, face_a: [13.9, 16.6], eave_m: 8.8, pitch_deg: 38,
+             overhang_m: 0.45, string_z: 5.6, string_h: 0.3, ground_sill_m: 1.5, ground_win_h: 2.7, upper_sill_m: 6.35,
+             upper_win_h: 1.45, bay_lights: [1, 2, 1], bracket_every_m: 0.65, ridge: tile_red,
+             side_windows_n: [-6.4], monogram: {n: -3.4, z: 6.3, h: 0.95, text: QB},
+             stacks: [{a: 12.6, n: -6.0, top_above_eave_m: 1.9, size: [0.9, 1.1], pots: 1}]}
+      # rear: flat-roofed, one tall storey, dark fascia, dark-framed glazing on its east face (2023 onboard 56.3 s);
+      # the tall rendered stack against the main block's south wall (55.8, 56.3 s). ESTIMATED: height 4.6 m, stack 8.0 m.
+      # the rear follows the footprint's south strip: its east face 4.3 m, about half the two-storey east end, as the film
+      # shows it (56.3 s).
+      rear: {pts: [[0.4, -10.0], [15.6, -10.0], [15.3, -16.4], [6.5, -15.9], [0.4, -14.3]], h_m: 4.6,
+             east_glazing: {from: 0.12, to: 0.88, z: [2.0, 3.9]}}
+      rear_stacks: [{a: 2.6, n: -10.55, top_m: 8.0, size: [1.1, 0.8], pots: 2}]
+      # the yard at the north-east corner: low rendered wall, navy coping, white railings, gate piers (photograph 2018).
+      # ESTIMATED: its extent (the footprint's 3.7 m forward step at a 2.1-5.8 read as the yard).
+      yard: {pts: [[0.4, -3.2], [0.4, -0.2], [3.9, -0.2]], pier_a: [3.9, 4.6], h: 0.9, rail_h: 0.8}
+    style: {kind: landmark, wall: render_pale_cream, roof: slate_grey, storeys: 2}
+    measured: footprint (map, 241 m2) and the front's bearing; seen in the 2023 onboard (55.4-56.8 s) the blank two-storey east end under a hipped slate roof with OKELL'S / FINE ALES in dark serif capitals, a lower flat-roofed block and a tall rendered stack to its left (south), the taller wing's hipped roof beyond, spectators on a railed terrace at its foot; 2025 onboard (49.5 s) the same cream hipped east end; photographs 13 Apr 2010 (Geograph 1883807, C. Gunns), 27 Apr and 2 May 2011 (Geograph 2389987, 2389995, D. Dixon), 31 Mar 2018 (Geograph 5734331, Ian S), all CC BY-SA 2.0, show the three-part building, its front, bay, windows, lettering and colours; closed 30 Jun 2020, government-owned since 2007, still standing and unrestored (CAMRA, 3 Jul 2023; Manx Radio, 10 Sep 2026)
+    estimated: every height and depth (scaled off the photographs and film); the rear's height and its glazing; the yard's extent; the colours after 2020 (the 2023 film shows the same cream); the lettering face (Palatino Bold for the sign-writer's Roman); the QB monogram in the block font
 
   # 12 Dec: the two other buildings a regular looks for at the junction.
   - name: Quarterbridge, white flat-roofed cafe building (left, before the junction)

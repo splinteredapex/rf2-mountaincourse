@@ -455,6 +455,12 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # park, seen in the 2023 and 2025 onboards (config/landmarks.yaml, entries with `switch: crosby_coop`). false = the
   # build before it (the mapped footprint drawn by the rule as a cream block, grass in front).
   crosby_coop: true
+  # The Quarterbridge pub rebuilt (14 Dec 2026, Chris: "a really iconic building ... I don't think we've nailed the
+  # modelling of it"; docs/landmarks/quarterbridge.md): its own builder (pipeline/quarterbridge.py) draws the
+  # two-storey main block, the taller west wing whose front is one canted bay (round-headed upper sashes, bracketed
+  # cornice, red ridge tiles), the flat-roofed rear and its tall stack, the bar front, the yard. false = the 0.32
+  # model (one hipped block on the whole footprint with an octagonal turret; config/landmarks.yaml `switch: "!quarterbridge_v2"`).
+  quarterbridge_v2: true
   # The Bungalow's mapped grass (49,520-49,760 both sides; review-v0.27.0 finding 10: "the infield is bright lime-green;
   # the film shows olive moor grass"): the map's `lawn` (village green, park) is drawn in moor_verge, the moor's turf
   # without heather, in moor_film's colours (config/landmarks.yaml "Bungalow, mapped grass as moor turf"; car parks,
