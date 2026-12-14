@@ -232,6 +232,63 @@ Seven section builds over the flagged stations (1,987 L, 4,686 R, 4,735 R, 7,538
 58,024 R): marshals in front of an edge 0, on bare ground 0; every film group now has its full count. All of them go
 through `self.tag == "marshal"`, so the Mountain's closed zone keeps them.
 
+### Seen from the saddle, and the film-busy stretches (14 Dec, review-v0.24.0 finding 2, plan items 3 and 4)
+
+The review found the Gooseneck's 72 film-seen people (40,840-41,060 L) standing 5-13 m back on ground falling up to 3 m
+below the road behind the wall, so none showed, where the film (2023 858.5 s) shows about 10 at road level behind the
+rail; lap-wide 8.8 % of the crowd mesh topped out under road + 0.9 m. `where` only hid people behind an edge taller than
+`see_over_m`. And five film-busy stretches were thin: Braddan churchyard tiers, Sulby Glen Hotel pavement, Parliament
+Square, Glencrutchery Road and the Grandstand wall.
+
+`edges.sight` (CROWD_SIGHT=0 = as 0.24.0): a person counts as seen when the line from a rider's eye (1.1 m over the
+road's middle, 20 m back along the road) to their shoulders (1.35 m over their feet, 0.95 m seated) clears by 0.45 m
+every edge drawn in front of them and the drawn ground between. Edge heights count 1.2 times the logged height plus
+0.2 m: the drawn walls wander up to 19 % over their logged height and stone walls carry a turf cap (the Gooseneck's
+outside wall is logged 1.2 m and drawn 1.5-1.65 m over its foot, measured in the section OBJ). Where a person would not
+be seen: film-seen people step nearer the edge to the first spot a rider sees them from, else stand on a support
+(`lift_mode support`) raised to the lowest top that shows them (never past its kind's `max_m`), else nobody; rule-placed
+people are not drawn; a seated person who would be hidden stands; marshals at their post stay. `crowd_people.csv` gains
+`head_clear_m` and `top_above_road_m`; every build prints the share of spectators whose card tops out under road +
+0.9 m and whose shoulders are hidden. `film.cap.count_visible`: only people a rider sees use up a stretch's budget;
+`crowd_film_cap.csv` gains `visible_heads` and `visible_ratio`. The Gooseneck's outside (40,800-41,100) is taken out of
+`support.skip_data_m` (the film shows the crowd on a grass strip at about road level between the wall and the rail).
+
+`film.busy` (CROWD_BUSY=0 = as 0.24.0): `retries` (a film-seen person with no room at their station tries other
+stations of the same surveyed stretch), `pavement` (film place building or pavement: on the drawn ground 1.5-4 m from the
+road, short of the first hard edge, tagged `pavement_film` in the edge check; Sulby Glen Hotel, 2023 626 s: "30-40
+standing on pavement along the building"), `stands` (a scaffold stand's tiers hold the film's heads, counted in the
+stretch's budget; a mapped road mouth near the stand no longer stops it, `free()` still does: Braddan's stand stopped at
+2,717 m), `pit_rows` (film-seen people in the pit rows: on the far side as anywhere, on the pit side only behind the first
+edge past the pit lane and 1.5 m of apron; film stands past `pit_wall.to_m`), `stand_dedupe_m` 20 (was 80, which merged
+the Grandstand's 16-36 L and 66-101 L stands).
+
+SEEN: the stretches, heads and places (`data/raceday_survey.csv`), the Gooseneck strip. ESTIMATED: the eye, shoulder
+height, clearance and edge allowance, the spots on the pavement, the tier fill, the apron, every support.
+
+Numbers. Section builds (switches off = CROWD_SIGHT=0 CROWD_BUSY=0, as 0.24.0, against on; COMPUTED from
+`crowd_people.csv` and `crowd_film_cap.csv`; "visible" = the head clears every edge as a rider sees it):
+
+| Place | Film heads | off: people (visible) | on: people (visible) |
+| --- | --- | --- | --- |
+| Gooseneck 40,840-41,060 L | about 10 in one frame (2023 858.5 s), 72 film-seen built | 91 (21), 32 under road + 0.9 m | 101 (101), none under |
+| Braddan churchyard 2,730-2,789 L | 118 | 16 | 120 |
+| Sulby Glen Hotel 30,880-30,939 L | 45 | 0 | 35 |
+| Parliament Square 38,210-38,279 R | 39 | 26 | 40 |
+
+Section spectators off / on: Gooseneck 150 / 143 (shoulders hidden 61 % / 0.7 %), Braddan 171 / 266, Sulby 86 / 86,
+Parliament 702 / 705; supports at Parliament 274 -> 1,622 triangles. Renders: `out/crowd_vis/final_*.png` (offline,
+not the game; Gooseneck 40,900 shows about 20 people behind the rail).
+
+One full-lap build was made with an earlier, stricter form of the test (rule-placed people hidden unless their shoulders
+cleared by 0.45 m): spectators 6,189 (0.24.0: 14,642), 0.73 % under road + 0.9 m (review: 8.8 % of mesh cells),
+film-cap people 3,278 of 3,751 heads (0.24.0: 2,884), stretches with 10+ heads under 0.4: 6 (13); Grandstand wall
+30-69 L 33 of 40 (0), Braddan 118, Sulby 34, Parliament 27 (0.69); support triangles 40,518 (11,882). That test hid
+most rule-placed people behind 1 m walls, so the final form decides hidden by the head (1.6 m, no margin) and keeps
+the stricter target only for placing film-seen people; it has been checked in the four section builds above, not yet
+on a full lap. Still open: Glencrutchery Road 60,640-60,679 L builds 0 (the film, 2025 1048 s, shows the crowd behind
+barriers close to the road where the build has the pit lane; nobody is placed inside the pit strip); the Grandstand
+wall's 33 are counted but hidden in the render at 0 m behind the pit-wall boards.
+
 ## Marshals (13 Dec 2026)
 
 Chris, 13 Dec: "model some marshal characters. They wear orange boiler suit outfits, work in clusters (use the onboard
