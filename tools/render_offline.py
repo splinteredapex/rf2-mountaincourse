@@ -21,6 +21,7 @@ import csv
 import json
 import math
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -399,6 +400,8 @@ def main():
     ap.add_argument("--only", default="", help="--draw game: draw only objects whose name starts with one of these prefixes")
     ap.add_argument("--mist", action="store_true", help="--draw game: draw the mist shells too (EEVEE draws them as dark "
                     "smudges, not the game's haze; off by default)")
+    ap.add_argument("--keep-tmp", action="store_true", help="keep the temp folder (cut.obj, spec.json) after Blender exits; "
+                    "by default it is deleted (each is about 90-260 MB; 2,600 of them filled the disk on 14 Dec 2026)")
     a = ap.parse_args()
     build = Path(a.build)
     p, q = camera(build, a.station, a.ahead, a.side)
@@ -441,6 +444,8 @@ def main():
     (tmp / "spec.json").write_text(json.dumps(spec))
     r = subprocess.run([str(BLENDER), "--background", "--factory-startup", "--python",
                         str(ROOT / "tools/render_offline_blender.py"), "--", str(tmp / "spec.json")])
+    if not a.keep_tmp:
+        shutil.rmtree(tmp, ignore_errors=True)
     if r.returncode == 0 and a.triple:
         out = Path(a.out)
         stitch([out.with_name(f"{out.stem}_{k}{out.suffix}") for k in "LCR"], out)
