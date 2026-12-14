@@ -459,7 +459,7 @@ def is_lamp(name):
     return name.startswith("RDLT") or name.upper().startswith("PITLIGHT")
 
 
-def pattern(name, rgb, size_m):
+def pattern(name, rgb, size_m, opts=None):
     """Printed patterns on race-day kit (stripes, banner panels), over the grain."""
     h, w = rgb.shape[:2]
     x = (np.arange(w) + 0.5) / w * size_m[0]
@@ -469,7 +469,7 @@ def pattern(name, rgb, size_m):
         col = np.where(red[..., None], [0.70, 0.10, 0.09], [0.86, 0.86, 0.84])
         return rgb / rgb.reshape(-1, 3).mean(0) * col
     if name == "mtn_white_wall":
-        return mtn_white_wall(rgb, size_m)
+        return mtn_white_wall(rgb, size_m, band_lift=float((opts or {}).get("band_lift_m", 0.0)))
     if name == "banner":              # 4 m tile: two plain panels and one SPLINTERED APEX panel
         from PIL import ImageDraw, ImageFont
         img = Image.new("RGB", (w, h), (20, 40, 90))
@@ -514,7 +514,7 @@ def _cap_px(a, px):
     return a.reshape(h, k, w, k, *a.shape[2:]).mean((1, 3))
 
 
-def mtn_white_wall(rgb, size_m, v0=1.0):
+def mtn_white_wall(rgb, size_m, v0=1.0, band_lift=0.0):
     """The Mountain's white culvert walls (pipeline/mountain_walls.py): u along the wall, v = height above the verge + v0
     (metres; tile size_m, 4 x 4 m: materials.yaml pattern_tile_m). Road face (v 0..2.2): earth below the verge, a road-spray foot, the black-yellow-black
     band from the verge up (black 0-0.10 m, yellow 0.10-0.22, black 0.22-0.31: ESTIMATED from the 2023 onboard at
@@ -552,7 +552,7 @@ def mtn_white_wall(rgb, size_m, v0=1.0):
     wob = 0.006 * n_fine
     black = np.array([0.06, 0.06, 0.06])
     yellow = np.array([0.80, 0.64, 0.10]) * (1.0 + 0.04 * n_mid[..., None]) * (0.92 + 0.08 * stone[..., None])
-    hb = hg + wob
+    hb = hg + wob - band_lift                        # band_lift_m (materials.yaml): the band raised off the verge
     is_b = face & (((hb >= -0.02) & (hb < 0.10)) | ((hb >= 0.22) & (hb < 0.31)))
     is_y = face & (hb >= 0.10) & (hb < 0.22)
     bl = black[None, None, :] * (0.9 + 0.2 * stone[..., None])
@@ -1740,10 +1740,10 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
                 big = np.tile(rgb_d, (reps, reps, 1))
                 hh_, ww_ = rgb_d.shape[:2]
                 rgb_p = big.reshape(hh_, reps, ww_, reps, 3).mean((1, 3))
-                p = pattern(spec["pattern"], rgb_p, (ptile, ptile))
+                p = pattern(spec["pattern"], rgb_p, (ptile, ptile), spec)
                 col = p if p is not None else rgb_p * target
             elif spec.get("pattern"):
-                p = pattern(spec["pattern"], rgb_d, (dtile, dtile))
+                p = pattern(spec["pattern"], rgb_d, (dtile, dtile), spec)
                 col = p if p is not None else col
             sm = np.clip(1.15 - rough_d, 0, 1)
             # map_px / spec_px (texture_budget mtn_wall_trim, spec_trim; 14 Dec, review-v0.21.0 5): this material's colour

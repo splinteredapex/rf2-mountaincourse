@@ -725,7 +725,10 @@ materials:
   # rubble on the stone grain and relief, the black-yellow-black band near the foot, road spray, algae streaks and chipped
   # paint drawn into one colour map (textures.mtn_white_wall; UV v = height above the verge + 0.5 m). Legacy bump shader
   # (scenery IBL is off). SEEN: white, band colours and order (2023 onboard 904.9 and 919.4 s). ESTIMATED: tones, heights.
-  wall_mtn_white:  {shader: bump, detail: stone, pattern: mtn_white_wall, pattern_tile_m: 4, colour: [210, 210, 204], spec: [0.05, 8]}   # pattern_tile_m: its v regions need 4 m (the stone detail tiles every 2 m)
+  # band_lift_m (Chris 14 Dec: "the black and yellow ribbon on the white walls on the mountain shows slightly too low"):
+  # the black-yellow-black band starts this far above the verge (whitewash with road spray below it). 0 = as 0.21-0.23.
+  # ESTIMATED: 0.10 m, from the renders against the 2023 onboard at 904.9 and 919.4 s.
+  wall_mtn_white:  {shader: bump, detail: stone, pattern: mtn_white_wall, pattern_tile_m: 4, colour: [210, 210, 204], spec: [0.05, 8], band_lift_m: 0.10}   # pattern_tile_m: its v regions need 4 m (the stone detail tiles every 2 m)
   metal:           {shader: bump, detail: metal, colour: [150, 152, 155], reflect: 0.12, spec: [0.5, 30]}
 
   # ---- buildings (the scenery layer's atlases win where it uses them)
