@@ -1384,8 +1384,8 @@ class Scenery:
             if g.geom_type != "Point":
                 continue
             kind = r["class"]
-            if kind not in FURNITURE and kind != "crossing":
-                continue
+            if kind not in FURNITURE and kind != "crossing" or kind in self.c.get("furniture_skip", ()):
+                continue                                   # furniture_skip: drawn elsewhere (pole audit: power_pole in dressing)
             i, o, along = surface.station_offset(np.array([g.x]), np.array([g.y]))
             i, o = int(i[0]), float(o[0])
             if abs(float(along[0])) > 2.0:

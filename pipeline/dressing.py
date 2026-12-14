@@ -288,6 +288,8 @@ class Dressing:
     # ------------------------------------------------------------------ poles and wires
     def poles(self):
         sc, c = self.sc, self.c["poles"]
+        if c.get("mode", "rule") == "film":
+            return self.poles_from_films()
         ds = self.data_station()
         skip = np.zeros(self.n, bool)
         for a, b in c.get("skip", []):
@@ -350,9 +352,202 @@ class Dressing:
                     if d[1] < 90 and j[1] > k:
                         sf.wires(self.lay, (x, y), A[j[1], :2], zt, A[j[1], 2], self.P, sag=c["sag_m"], n_wires=c["wires"])
 
-    def _pole(self, x, y, z, t, f, h):
-        sf._octo(self.lay, "pole_wood", x, y, z - 0.3, z + h, 0.14, 0.11, P=self.P, kind="Poles", sides=6)
-        sf._abox(self.lay, "Poles", "pole_wood", x, y, z + h - 0.5, self.P, 1.4, 0.1, 0.1, sf._hd(t))
+    def _pole(self, x, y, z, t, f, h, kind="hv"):
+        """A pole: `hv` timber with a 1.4 m cross-arm (as 0.21.0), `lv` timber with a short bracket (the low-voltage and
+        telephone poles the films show in the villages), `concrete` grey with a cross-arm (Greeba)."""
+        look = "concrete" if kind == "concrete" else "pole_wood"
+        sf._octo(self.lay, look, x, y, z - 0.3, z + h, 0.14 if kind != "lv" else 0.12, 0.11 if kind != "lv" else 0.09,
+                 P=self.P, kind="Poles", sides=6)
+        if kind == "lv":
+            sf._abox(self.lay, "Poles", "pole_wood", x, y, z + h - 0.45, self.P, 0.6, 0.08, 0.08, sf._hd(t))
+        else:
+            sf._abox(self.lay, "Poles", look, x, y, z + h - 0.5, self.P, 1.4, 0.1, 0.1, sf._hd(t))
+
+    # ------------------------------------------------------------------ poles from the films (pole audit)
+    POLE_PAD = re.compile(r"telegraph|wooden pole|timber pole|\bpole\b", re.I)
+    NOT_POLE = re.compile(r"lamp|sign|traffic|flag|green pole|signal|tram|marker post|white marker", re.I)
+    SETBACK_M = {"0": 0.8, "1": 1.0, "2": 2.0, "3-5": 4.0, "5+": 8.0}
+
+    def poles_from_films(self):
+        """Telegraph and power poles where the films show them (pole audit, 14 Dec 2026; docs/pole-audit.md). Before, a
+        rule stood one every 58 m on one side of every rural stretch (489 poles: 0-16 km and 24-28 km on the left,
+        28-37 km on the right); the 2023 film read every 100 m of the lap (2025 every 200 m) shows pole lines on only
+        about 9 km of the lap, often on the other side, and none at all on the Cronk-y-Voddy straight, Glen Helen,
+        Sulby Glen, Ramsey or Hillberry to Governor's.
+          1. poles.film_lines: each pole line the strips show (side, from, to, spacing, type), poles at the line's
+             spacing, wires between neighbours. The line is SEEN; each pole's station ESTIMATED (+-spacing/2);
+          2. every telegraph_pole row of the film survey (med or high) that no line covers, at the row's set-back;
+          3. poles.crossings: where the films show wires across the road, a pole each side (or the line's pole) joined
+             by wires;
+          4. map poles (OSM power_pole / utility_pole): kept where they stand at least `map_far_m` off the road (the
+             background lines the films show at a distance), else only where a film pole stands within 30 m;
+          5. no rule poles (the films read the whole lap; mode rule = 0.21.0).
+        A race-day pad round a pole (data/raceday_survey.csv) is that line's pole: film_padding draws it, and the wires
+        run to it."""
+        import raceday
+        sc, c = self.sc, self.c["poles"]
+        st = sc.st
+        lo, hi = float(st[0]) - 5.0, float(st[-1]) + 5.0
+        fs = self.film_stats
+        types = c.get("types") or {}
+
+        def count(k):
+            fs[k] = fs.get(k, 0) + 1
+
+        def spot(s, col, setback=None, kind="lv"):
+            """(j, x, y, z, t, f) for a pole near station s: behind the edge line, off mouths, clear of buildings."""
+            i0 = int(np.clip(np.searchsorted(st, s), 0, self.n - 1))
+            for dm in (0, 4, -4, 8, -8, 12, -12):
+                j = int(np.clip(i0 + round(dm / self.step), 0, self.n - 1))
+                # only the mouths of roads that really leave the course (self.junc): sc.mouth marks any mapped road
+                # within 9 m of the edge and refused 25 of 27 Glen Vine poles in the first section build
+                if sc.pit_rows[j] or self.junc[j, col]:
+                    count("poles_slid_off_mouth")
+                    continue
+                beyond = min(max(self.boundary(j, col) + c["beyond_boundary_m"], c["min_beyond_edge_m"]), c.get("max_beyond_m", 8.0))
+                if setback is not None:
+                    beyond = max(beyond, setback)
+                # behind the edge line, else at the back of the verge or pavement (village poles stand at the kerb
+                # line where houses front the road: Ballaugh, 2023 film 566-573 s)
+                for b_ in (beyond, 0.6):
+                    x, y, z, t, f = self.at(j, col, b_)
+                    if self.clear_of_buildings(x, y, 0.6):
+                        return j, x, y, z, t, f
+                count("poles_slid_off_building")
+            return None
+
+        placed = {"L": [], "R": []}                  # (station, xy, top z)
+        self.pole_spots = {"L": [], "R": []}         # (station, x, y, z, t, f, height): lamps_from_films hangs lanterns on them
+        # race-day pads round poles: film_padding draws the pole (race day); its spot anchors the line's wires
+        pad_poles = {"L": [], "R": []}
+        if self.film_on:
+            for r in self.film.unique("barrier", ("padding",), dedupe=12.0):
+                n_ = r["notes"]
+                if not self.POLE_PAD.search(n_) or self.NOT_POLE.search(n_) or re.search(r"wall end|against wall|padded block|bale", n_, re.I):
+                    continue
+                s = (r["a"] + r["b"]) / 2
+                if not lo <= s <= hi:
+                    continue
+                for sd in raceday.RaceDay.sides(r):
+                    col = "LR".index(sd)
+                    i0 = int(np.clip(np.searchsorted(st, s), 0, self.n - 1))
+                    if "telegraph" not in n_.lower() and sc.pav[i0, col]:
+                        continue                    # film_padding may draw a lamp column there: no wires to it
+                    got = self.pad_spot(i0, col, r["setback"])
+                    if got is not None:
+                        pad_poles[sd].append((float(st[got[0]]), got[1], got[2], got[3], got[4], got[5]))
+
+        def put(s, sd, src, note, kind, setback=None, h=None):
+            col = "LR".index(sd)
+            h = float(h or (types.get(kind) or {}).get("height_m", c["height_m"]))
+            pad = next((p for p in pad_poles[sd] if abs(p[0] - s) < 12.0), None)
+            if pad is not None:
+                ps, x, y, z, t, f = pad
+                if not sc.c["race_day"]:
+                    self._pole(x, y, z, t, f, h, kind)
+                count("poles_at_film_pad")
+                j = int(np.clip(np.searchsorted(st, ps), 0, self.n - 1))
+            else:
+                got = spot(s, col, setback, kind)
+                if got is None:
+                    count("poles_no_room")
+                    return None
+                j, x, y, z, t, f = got
+                self._pole(x, y, z, t, f, h, kind)
+            p = (float(st[j]), np.array([x, y]), z + h - 0.45)
+            placed[sd].append(p)
+            self.pole_spots[sd].append((float(st[j]), x, y, z, t, f, h))
+            self.log("film_pole" if src.startswith("seen") or src.startswith("film") else "power_pole", j, col, src, f"{kind} {note[:60]}".strip())
+            return p
+
+        def wire(p, q, n_wires):
+            if p is None or q is None:
+                return
+            d = float(np.linalg.norm(q[1] - p[1]))
+            if 3.0 < d <= c.get("max_span_m", 80.0):
+                sf.wires(self.lay, p[1], q[1], p[2], q[2], self.P, sag=c["sag_m"], n_wires=n_wires)
+                count("wire_spans")
+
+        # 1. film lines
+        lines = [ln for ln in (c.get("film_lines") or []) if ln.get("enabled", True)]
+        for ln in lines:
+            kind = ln.get("type", "lv")
+            sp = float(ln.get("spacing_m", 50.0))
+            nw = int(ln.get("wires", (types.get(kind) or {}).get("wires", c["wires"])))
+            a, b = float(ln["from_m"]), float(ln["to_m"])
+            if b < lo or a > hi:
+                continue
+            n_ = max(1, int(round((b - a) / sp)))
+            for sd in ("L", "R") if ln["side"] == "B" else (ln["side"],):
+                prev = None
+                for k in range(n_ + 1):
+                    s = a + (b - a) * k / n_
+                    if not lo <= s <= hi:
+                        prev = None
+                        continue
+                    p = put(s, sd, f"film line {a:.0f}-{b:.0f} {sd}, station estimated", ln.get("film", ""), kind)
+                    wire(prev, p, nw)
+                    prev = p if p is not None else prev
+        # 2. survey poles no line covers
+        dedupe = float(c.get("dedupe_m", 25.0))
+        rows = [r for r in self.survey_rows() if r["kind"] == "furniture" and r["value"] == "telegraph_pole" and
+                r["confidence"] in tuple(c.get("confidence", ("med", "high"))) and not self.NOT_POLE.search(r.get("notes", ""))]
+        rows.sort(key=lambda r: (r["film"] != "video_2023", r["confidence"] != "high"))
+        for r in rows:
+            s = (r["a"] + r["b"]) / 2
+            if not lo <= s <= hi:
+                continue
+            for sd in ("L", "R") if r["side"] == "B" else (r["side"],):
+                if any(abs(s - q[0]) < dedupe for q in placed[sd]):
+                    continue
+                kind = "concrete" if "concrete" in r.get("notes", "").lower() else c.get("single_type", "lv")
+                put(s, sd, self._src(r), r.get("notes", ""), kind, self.SETBACK_M.get(r.get("setback") or ""))
+                count("poles_survey_single")
+        # 3. wires across the road
+        for x_ in (c.get("crossings") or []):
+            s = float(x_["at_m"])
+            if not lo <= s <= hi:
+                continue
+            ends = []
+            for sd in ("L", "R"):
+                near = [q for q in placed[sd] if abs(q[0] - s) < 30.0]
+                q = min(near, key=lambda q_: abs(q_[0] - s)) if near else \
+                    put(s, sd, f"film crossing {s:.0f}", x_.get("film", ""), x_.get("type", "lv"))
+                ends.append(q)
+            wire(ends[0], ends[1], int(x_.get("wires", 2)))
+            count("crossings")
+        # 4. map poles
+        if c.get("map_lines", True):
+            far = float(c.get("map_far_m", 20.0))
+            pts = []
+            for r, g in sc.infra:
+                if r["class"] not in ("power_pole", "utility_pole") or g.geom_type != "Point":
+                    continue
+                i, o, along = self.surface.station_offset(np.array([g.x]), np.array([g.y]))
+                i, o = int(i[0]), float(o[0])
+                if not (2.0 < abs(o) - sc.half[i] < 60.0 and abs(float(along[0])) < 2.0):
+                    continue
+                sd = "L" if o > 0 else "R"
+                s = float(st[i])
+                if abs(o) - sc.half[i] < far and not any(abs(q[0] - s) < 30.0 for q in placed[sd]):
+                    count("map_poles_dropped_near_no_film")
+                    continue
+                if any(abs(q[0] - s) < 10.0 for q in placed[sd]):
+                    count("map_poles_already_drawn")
+                    continue
+                z = float(self.surface(g.x, g.y)[0])
+                t = np.array([sc.te[i], sc.tn[i]])
+                self._pole(g.x, g.y, z, t, -np.sign(o) * np.array([sc.le[i], sc.ln[i]]), c["height_m"], "hv")
+                pts.append((g.x, g.y, z + c["height_m"] - 0.45))
+                self.log("power_pole", i, 0 if o > 0 else 1, "map", f"OSM {r['class']} {abs(o):.0f} m off")
+            if len(pts) > 1:
+                from scipy.spatial import cKDTree
+                A = np.array(pts)
+                kd = cKDTree(A[:, :2])
+                for k, (x, y, zt) in enumerate(pts):
+                    d, j = kd.query([x, y], k=2)
+                    if d[1] < 90 and j[1] > k:
+                        sf.wires(self.lay, (x, y), A[j[1], :2], zt, A[j[1], 2], self.P, sag=c["sag_m"], n_wires=c["wires"])
 
     # ------------------------------------------------------------------ street lamps
     def lamps(self):
@@ -500,6 +695,7 @@ class Dressing:
                     want.append((float(s), sd, "film run, station estimated", run.get("why", "")[:60], run))
         self.lamp_pts = {"L": [], "R": []}
         self.lamp_padded = set()
+        self.lamp_hosts = set()                         # film poles already carrying a lantern
         pads = list(self.film.unique("barrier", ("padding",), dedupe=12.0)) if self.film_on else []
         used_pads = set()
         pad_m = float(c.get("pad_match_m", 10.0))
@@ -523,7 +719,24 @@ class Dressing:
                 continue
             j, x, y, z, t, f, beyond = got
             style, look = self._lamp_style(run, note, float(st[j]))
-            sf.lamp_head(self.lay, x, y, z, t, f, self.P, style, "Poles", look=look)
+            host = None
+            if style == "pole":
+                # pole audit: a lantern on a timber pole hangs on the film pole line's pole when one stands within reach
+                # (Glen Vine: the lanterns are on the poles that carry the wires, 2023 film 144.3 s), not on a second pole
+                reach = 0.6 * float(run.get("every_m", 40.0)) if src.startswith("film run") else 20.0
+                near = [p_ for p_ in getattr(self, "pole_spots", {}).get(sd, []) if abs(p_[0] - float(st[j])) < reach
+                        and p_[0] not in self.lamp_hosts]
+                host = min(near, key=lambda p_: abs(p_[0] - float(st[j]))) if near else None
+            if host is not None:
+                _, x, y, z, t, f, hp = host
+                self.lamp_hosts.add(host[0])
+                c_ = np.array([x, y])
+                sf._tube(self.lay, "Poles", look or "steel_grey", [x, y, z + hp - 1.6], [*(c_ + f * 1.0), z + hp - 1.35], 0.03, self.P)
+                sf._lantern(self.lay, "Poles", c_ + f * 0.95, f, z + hp - 1.45, self.P, L=0.55, wd=0.24)
+                j = int(np.clip(np.searchsorted(st, host[0]), 0, self.n - 1))
+                self.film_stats["lamps_on_film_poles"] = self.film_stats.get("lamps_on_film_poles", 0) + 1
+            else:
+                sf.lamp_head(self.lay, x, y, z, t, f, self.P, style, "Poles", look=look)
             self.lamp_pts[sd].append(float(st[j]))
             self.log("street_lamp", j, col, src, f"{style} {look or ''} {note[:50]}".strip())
             if not sc.c["race_day"]:

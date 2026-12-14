@@ -25,6 +25,53 @@ poles:
   race_wrap_within_m: 4.0        # race day: poles this close to the road edge get bales round the foot
   pad_reach_cells: 1             # a film pad within this many 10 m cells wraps a rule pole (furniture audit; 2 = 0.20.0)
   map_lines: true                # map: OSM power poles within 60 m are drawn too, joined by wires where in a line
+  # Pole audit (14 Dec 2026, docs/pole-audit.md; tools/pole_audit.py; data/pole_audit.csv). mode film places the poles
+  # the films show (pipeline/dressing.py poles_from_films): the pole lines below, every survey telegraph_pole row
+  # (med/high) no line covers, the wires across the road below, and the map's poles (OSM) where they stand at least
+  # map_far_m off the road or a film pole is within 30 m. No rule poles: the 2023 film read every 100 m of the lap
+  # (every 150 m on the Mountain) and the 2025 film every 200 m. mode rule = 0.21.0 (489 rule poles, 420 where the
+  # films show no pole line on that side, 41 on the wrong side).
+  mode: film
+  confidence: [med, high]
+  dedupe_m: 25                   # a survey pole within this of a placed one on the same side is that pole
+  max_beyond_m: 8.0              # a line pole stands behind the edge line, never further back than this
+  max_span_m: 80                 # no wire longer than this (no long spans across gaps where a pole found no room)
+  map_far_m: 20                  # map poles this far off the road stay (background lines); nearer ones need a film pole
+  single_type: lv
+  types:                         # sizes ESTIMATED from the frames (2023 film 144.3 s, 230.3 s, 573.0 s, 653.6 s)
+    lv: {height_m: 8.0, wires: 2}          # timber, short bracket: the low-voltage and telephone poles in the villages
+    hv: {height_m: 9.0, wires: 3}          # timber with a cross-arm: the 11 kV lines (Ballaugh)
+    concrete: {height_m: 8.5, wires: 2}    # grey concrete, cross-arm (Greeba; survey 11,244 L and 11,542 L)
+  # Pole lines the strips show (out/pole_audit/strips*, not committed). Side SEEN in the 2023 film (time = the line's
+  # first and last frame) and, where noted, the 2025 film; spacing from the survey's pole rows; type ESTIMATED.
+  film_lines:
+    - {from_m: 5560, to_m: 7060, side: R, spacing_m: 55, type: lv, film: "2023 film 134-157 s; 2025 film 114-132 s wires", why: "Ballagarey to Glen Vine: poles and wires on the right (survey 5,593-7,014 R); the rule had them on the left"}
+    - {from_m: 8060, to_m: 8170, side: R, spacing_m: 50, type: lv, film: "2023 film 172-173 s; 2025 film 144 s", why: "Crosby to the Highlander: poles 8,070-8,161 R"}
+    - {from_m: 10110, to_m: 10680, side: L, spacing_m: 50, type: lv, film: "2023 film 209-221 s", why: "Ballacraine approach: wires on the left (10,200, 10,500), timber pole 10,600 L"}
+    - {from_m: 10990, to_m: 11820, side: L, spacing_m: 45, type: concrete, film: "2023 film 226-240 s; 2025 film 191-202 s", why: "Greeba: concrete and timber poles on the left every 40-50 m (survey 10,992-11,811 L)"}
+    - {from_m: 17240, to_m: 17720, side: R, spacing_m: 48, type: lv, film: "2023 film 364-373 s; 2025 film 305-310 s", why: "Cronk-y-Voddy to Handley's: poles in the right hedge (survey 17,246-17,714 R)"}
+    - {from_m: 20110, to_m: 20250, side: L, spacing_m: 45, type: lv, film: "2023 film 417-420 s", why: "pole and wires on the left (survey 20,117-20,241 L)"}
+    - {from_m: 20960, to_m: 21350, side: L, spacing_m: 55, type: lv, film: "2023 film 437-445 s", why: "poles on the left (survey 20,971-21,344 L)"}
+    - {from_m: 22520, to_m: 22820, side: L, spacing_m: 50, type: lv, film: "2023 film 470-476 s", why: "Kirk Michael approach: poles on the left (22,500, 22,600, 22,800 L; survey 22,529-22,628 L)"}
+    - {from_m: 24400, to_m: 25050, side: R, spacing_m: 50, type: lv, film: "2023 film 507-519 s; 2025 film 415-423 s", why: "Kirk Michael to Rhencullen: poles and wire on the right (survey 24,406, 24,657-25,041 R)"}
+    - {from_m: 25430, to_m: 25560, side: R, spacing_m: 50, type: lv, film: "2023 film 525-528 s", why: "Rhencullen: pole and wire on the right (25,400 R; survey 25,437-25,550 R)"}
+    - {from_m: 27340, to_m: 28720, side: R, spacing_m: 50, type: hv, film: "2023 film 559-589 s; 2025 film 457-480 s", why: "Ballaugh: poles and wires on the right through the village and out to the Ginger Hall road (survey 27,348-28,705 R)"}
+    - {from_m: 30280, to_m: 30660, side: L, spacing_m: 50, type: lv, film: "2023 film 616-622 s", why: "Quarry Bends approach: timber poles on the left (survey 30,290-30,646 L)"}
+    - {from_m: 32400, to_m: 33620, side: L, spacing_m: 50, type: lv, film: "2023 film 654-682 s; 2025 film 536-551 s", why: "Sulby crossroads and straight: poles on the left (survey 32,404-33,598 L)"}
+    - {from_m: 34250, to_m: 35560, side: L, spacing_m: 55, type: lv, film: "2023 film 693-721 s", why: "Ginger Hall to Kerrowmoar: poles and wires on the left (survey 34,256-35,541 L; wires 34,500-34,700 and 35,100)"}
+  # Wires across the road (a pole each side, or the line's pole within 30 m). SEEN in the films; OSM minor lines agree
+  # at 13,021, 16,667, 19,498, 21,452, 25,020 and 56,119.
+  crossings:
+    - {at_m: 6400, film: "2023 film 147.5 s"}
+    - {at_m: 10720, film: "2023 film 220.9 s"}
+    - {at_m: 16667, film: "2023 film 356.8 s (pole far left); OSM minor line"}
+    - {at_m: 17463, film: "2025 film 307.6 s: wire crosses road"}
+    - {at_m: 21452, film: "2023 film 446.5 s; OSM minor line"}
+    - {at_m: 25020, film: "2023 film 519 s; OSM minor line"}
+    - {at_m: 27400, film: "2023 film 560.8 s"}
+    - {at_m: 56118, film: "2023 film 1158.2 s; OSM minor line"}
+  # Stretches the strip pass read, for tools/pole_audit.py (a rule pole off every line and survey row there is false)
+  film_read_m: [[0, 60800]]
 
 lamps:
   # Street lamps in towns and villages, on the pavement side (staggered both sides in towns).
