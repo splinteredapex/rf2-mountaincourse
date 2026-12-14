@@ -379,7 +379,14 @@ horizon:                       # the middle and far distance (pipeline/horizon.p
   # (cut-out: single crowns over a dark base, a broken skyline) at cutout_shade x the canopy colour, not a solid face in
   # shade 0.45 with a separate crown strip on top (the dark angular slabs at Governor's Bridge, Braddan and Glen Helen in
   # the 0.23.0 renders). Same or fewer triangles. ESTIMATED: both numbers. 0 = as 0.23.0.
-  near_flanks: {enabled: true, from_m: 80, to_m: 300, foot_k: 2.6, shade: 0.45, crown_k: 1.8, cutout_within_m: 300, cutout_shade: 0.8}
+  # film_woods_only (review-v0.27.0 finding 3): nearer the centre line than within_m, FarWoods and tree-tall FarHedges
+  # cells stand only where the film survey shows woodland on that side within window_m along the road (a `trees_back`
+  # row, or a note naming a wood, plantation, forest, conifers or a copse), or where it has no edge row (map only). The
+  # canopy data's crowns had stood 40-150 m off as flat green curtains where the 2023 film (244.4, 259.7, 658.7 s)
+  # shows open fields and single trees: Ballacraine, Ballaspur, Ginger Hall. SEEN: the survey rows. ESTIMATED: both
+  # distances. enabled: false = as 0.27.0.
+  near_flanks: {enabled: true, from_m: 80, to_m: 300, foot_k: 2.6, shade: 0.45, crown_k: 1.8, cutout_within_m: 300, cutout_shade: 0.8,
+                film_woods_only: {enabled: true, within_m: 160, window_m: 60}}
   far_hedges_from_m: 30         # 0.18.0: no hedge shell nearer the centre line than this (a solid slab beside the road nearer in); 0 = as 0.17.0 (12 m)
   # v16s, the far view (docs/far-view.md; pipeline/farland.py lists every knob and its default).
   soft_treeline: true          # far woods and hedge lines: crown strips on every edge and across the canopy, sloped flanks (false: the v16r blocks)
@@ -434,6 +441,10 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # house, after every move and remove) stops the build with an error naming the row. 0.24.0 only printed it and shipped
   # a grass gap at Kirk Michael 23.9 km R. false = print and count (stats building_fronts_no_room), as 0.24.0.
   building_fronts_fail_on_miss: true
+  # A data/building_fronts.csv row's wall_ground: the ground floor in another colour, the upper storey and gables in its
+  # wall (review-v0.27.0 finding 2: the Glencrutchery Road house, navy cladding over a white ground floor, 2023 onboard
+  # 1264.0 and 1264.5 s). Drawn by house types only. false = one colour, as 0.27.0.
+  two_tone_walls: true
   # Co-op Food, Crosby (Chris, 14 Dec 2026; 7.53-7.57 km L): the new store with a Costa, its two totem signs and its car
   # park, seen in the 2023 and 2025 onboards (config/landmarks.yaml, entries with `switch: crosby_coop`). false = the
   # build before it (the mapped footprint drawn by the rule as a cream block, grass in front).
@@ -702,6 +713,14 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       - {from: 47060, to: 47166, side: L, why: "2023 'gravel verge with white-painted kerb blocks (new edging)' (med), George's Folly"}
       - {from: 51540, to: 51700, side: L, why: "2023 'gravel and puddled drain strip along tarmac edge 51,540-51,700' (med), below the 32nd"}
       - {from: 54244, to: 54357, side: L, why: "2023 'gravelly sloping verge with grass' (high), Keppel Gate"}
+      # Lowland rough verges (review-v0.27.0 finding 10): the 2 m verge in the moor verge's straw turf (moor_verge: the
+      # scrub maps, no heather; no new texture), not the mown grass_verge. Same stretches as the moor_cover patches above.
+      # SEEN: rough or dry grass in the 2023 rows quoted there. enabled: false = as 0.27.0.
+      - {from: 56750, to: 57090, side: L, material: moor_verge, width_m: 2.0, rough: true, enabled: true, why: "Brandish left, dry grass verge (2023 1168.8 s)"}
+      - {from: 56790, to: 57030, side: R, material: moor_verge, width_m: 2.0, rough: true, enabled: true, why: "Brandish right, rough grass bank (2023 1169.4 s)"}
+      - {from: 16860, to: 17085, side: L, material: moor_verge, width_m: 2.0, rough: true, enabled: true, why: "Cronk-y-Voddy left, long grass verge (2023 359.4 s)"}
+      - {from: 16825, to: 17150, side: R, material: moor_verge, width_m: 2.0, rough: true, enabled: true, why: "Cronk-y-Voddy right, low grass bank (2023 358.8 s)"}
+      - {from: 24490, to: 24575, side: R, material: moor_verge, width_m: 2.0, rough: true, enabled: true, why: "Rhencullen right, grass bank (2023 509.1 s)"}
   moor_cover:
     draw: true
     bands: [[2.2, 8.0, 5.0], [8.0, 20.0, 14.0], [20.0, 38.0, 40.0]]   # v1 (v16w) clumps of veg_shrubs, when v2 is off
@@ -759,6 +778,30 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
          # late flowers). Remove gorse_mounds and the gorse tint = as 0.23.0. ESTIMATED: lobes, tint.
          gorse_mounds: {parts: 3, cards: 2},
          mix: {gorse: 0.35, bracken: 0.25, tussock: 0.20, heather: 0.15, bilberry: 0.05}, why: "Gooseneck inside"}
+      # Lowland rough verges (review-v0.27.0 finding 10: "verges read as mown lawn where the films show rough grass and
+      # scrub"): low tussock, rush, dead bracken and a little gorse from the kerb out, dry khaki tints, no heather. SEEN: the
+      # survey rows quoted per entry (2023 onboard, high or med). ESTIMATED: the mix, density, sizes and how far out.
+      # The verge itself takes the moor verge's straw turf (verge_strips below). enabled: false = as 0.27.0.
+      - {from_m: 56750, to_m: 57090, side: L, from_edge_m: 0.3, to_edge_m: 6, m2: 2.5, height_scale: 0.55, width_scale: 1.2,
+         foot: 0.8, tarmac_clear_m: 0.3, tints: {tussock: [1.0, 0.9, 0.66], bracken: [1.0, 0.76, 0.48], rush: [0.95, 0.92, 0.7]},
+         mix: {tussock: 0.65, rush: 0.1, bracken: 0.15, gorse: 0.1}, enabled: true,
+         why: "Brandish left: 2023 1168.8 s 'dry grass verge about 1 m wide then open field; very open' (high)"}
+      - {from_m: 56790, to_m: 57030, side: R, from_edge_m: 0.3, to_edge_m: 5, m2: 2.5, height_scale: 0.55, width_scale: 1.2,
+         foot: 0.8, tarmac_clear_m: 0.3, tints: {tussock: [1.0, 0.9, 0.66], bracken: [1.0, 0.76, 0.48], rush: [0.95, 0.92, 0.7]},
+         mix: {tussock: 0.6, rush: 0.1, bracken: 0.1, gorse: 0.2}, enabled: true,
+         why: "Brandish right: 2023 1169.4-1170.8 s 'low rough grass bank with gorse', 'grass verge' (med)"}
+      - {from_m: 16860, to_m: 17085, side: L, from_edge_m: 0.3, to_edge_m: 6, m2: 2.5, height_scale: 0.6, width_scale: 1.2,
+         foot: 0.8, tarmac_clear_m: 0.3, tints: {tussock: [1.0, 0.95, 0.74], bracken: [1.0, 0.8, 0.52]},
+         mix: {tussock: 0.7, rush: 0.1, bracken: 0.05, gorse: 0.15}, enabled: true,
+         why: "Cronk-y-Voddy left: 2023 359.4-360.1 s 'long grass verge falling to open fields; gorse' (high)"}
+      - {from_m: 16825, to_m: 17150, side: R, from_edge_m: 0.3, to_edge_m: 4, m2: 2.5, height_scale: 0.6, width_scale: 1.2,
+         foot: 0.8, tarmac_clear_m: 0.3, tints: {tussock: [1.0, 0.95, 0.74], bracken: [1.0, 0.8, 0.52]},
+         mix: {tussock: 0.7, rush: 0.1, bracken: 0.05, gorse: 0.15}, enabled: true,
+         why: "Cronk-y-Voddy right: 2023 358.8-360.1 s 'low grass bank, open field with gorse' (high)"}
+      - {from_m: 24490, to_m: 24575, side: R, from_edge_m: 0.3, to_edge_m: 5, m2: 2.5, height_scale: 0.6, width_scale: 1.2,
+         foot: 0.8, tarmac_clear_m: 0.3, tints: {tussock: [1.0, 0.92, 0.7], bracken: [1.0, 0.78, 0.5]},
+         mix: {tussock: 0.6, rush: 0.1, bracken: 0.1, gorse: 0.2}, enabled: true,
+         why: "Rhencullen right: 2023 509.1-510.1 s 'grass bank; open moorland field', 'grassy bank with gorse top' (med)"}
   # Moor burns (capture review 0.19.2 WP5 fix 4, "blue water bands"; scenery._water_lines): mapped streams, drains and
   # ditches whose ground is above above_m are drawn as a line of rush and tussock clumps (veg_moor) every rush_every_m,
   # not as a sky-blue water ribbon. SEEN: no open water on the moor in either film at 42.0-42.2 or 51.2-53.0 km.
@@ -832,7 +875,18 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # edge; this build's stations, house_types.csv). enabled: false = 0.26.0.
     semi_1930s:
       enabled: true
-      ranges: [[420, 1240]]
+      # A range may be a dict with its own palette (review-v0.27.0 finding 6; the 2023 onboard 25.5 s and 38.7 s, 2025
+      # 27.9 s and 38.0 s): from, to, side, any key above, and semis_as: detached (a semi or villa footprint drawn as one
+      # detached house). The first range a house falls in wins. Delete the dicts = as 0.28.0.
+      #  - St Ninian's right, 400-720: 1960s-70s rendered detached houses, pink, cream and white, behind low white walls.
+      #  - Ago's Leap, 1,240-1,460: 1930s hipped-roof detached houses on a planted bank (L), a mock-Tudor house behind a
+      #    clipped hedge (R); the build had three-storey Georgian stone villas.
+      # SEEN: house form and colours in the frames. ESTIMATED: the weights, which house is which colour.
+      ranges: [{from: 400, to: 720, side: R, semis_as: detached, walls: {render_white: 2.0, render_cream: 2.0, pastel_pink: 1.0, pebbledash_grey: 1.0},
+                roofs: {tile_grey: 2.0, tile_brown: 2.0}},
+               [420, 1240],
+               {from: 1240, to: 1460, side: B, semis_as: detached, walls: {render_cream: 2.0, render_white: 2.0, pebbledash_buff: 1.0, pebbledash_grey: 1.0},
+                roofs: {tile_brown: 3.0, tile_red: 2.0, tile_grey: 1.0}}]
       walls: {pebbledash_buff: 3.0, render_cream: 2.0, brick_red: 1.5, pebbledash_grey: 1.0, render_white: 1.0}
       roofs: {tile_brown: 6.0, tile_red: 3.0, tile_grey: 1.0}
       max_storeys: 2
@@ -916,6 +970,11 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   mapped_barriers_as:
     w527460439: {as: fence, why: "Windy Corner, NE of the cattle grid: post-and-wire on film (2023 1075-1079 s)"}
     w920151904: {as: fence, why: "Windy Corner, ESE behind the hut: no wall on film (2023 1079-1080 s); wire ESTIMATED"}
+    # May Hill, right (review-v0.27.0 finding 5): the mapped park fences lined 38,483-38,564 R, so the 2023 film's green
+    # railings with hedge (38,501-38,558) and the rubble wall with its timber fence (38,556-38,584) were not drawn; the
+    # render showed a wire fence and open lawn. SEEN 2023 onboard 787.7-789.5 s. Delete the two lines = as 0.27.0.
+    w1317692951: {as: none, why: "May Hill park fence: the film's green railings and the rubble wall stand on this line (2023 787.7-789.5 s)"}
+    w1317692950: {as: none, why: "May Hill park fence by the gate: the film's green railings (2023 787.7 s)"}
   fences_removed_within_m: 1.5 # ... only near the road (set-back 0-1 m): the set-back post-and-wire stands (both films log it 3-5 m back on the right; Chris 11 Dec: put it back). 1.5 (was 2.5, review-v16p): a 2023 row with set-back "2" at 43.2-43.5 km R removed a fence the frame shows 3-4 m out
   # Film edge heights by survey class (review-v16v 4, 13 Dec). The survey logs a class per row (docs/film-survey.md: low
   # under 0.8 m, mid 0.8-1.5 m, high over 1.5 m); the old table in pipeline/scenery.py SURVEY_EDGE drew hedges at or above
@@ -997,6 +1056,10 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       # gorse behind" 17,270-17,399 R were drawn tall_gorse, gappy; the 2023 frames 358.4 s and 368-370 s show neat
       # clipped hedges). SEEN. false = as 0.23.0.
       ignore_placed: true
+  # Tall edges read off film frames (review-v0.27.0 finding 5; data/edge_heights_film.csv): Handley's, May Hill, Milntown,
+  # Crosby, Ballacrye. Each row replaces the survey's edge in its cells at the height the frame shows; tools/film_check.py
+  # reports a built height more than 0.6 m off one of them. false = as 0.27.0.
+  film_edge_heights: true
   survey_heights:
     enabled: true
     vary: 0.10

@@ -134,6 +134,8 @@ def accuracy(build, tag, out, hrow=None):
 HEIGHT_EDGE = {"hedge": "hedge", "hedge_bank": "hedge", "sod_bank": "bank", "stone_wall": "wall", "rendered_wall": "wall",
                "brick_wall": "wall", "garden_wall_low": "wall", "bridge_parapet": "wall"}
 HEIGHT_CLASS = {"low": (0.0, 0.8), "mid": (0.8, 1.5), "high": (1.5, 99.0)}
+HEIGHT_FRAME_TOL = 0.4         # a height read off a frame (data/edge_heights_film.csv): within this either side
+BIG_MISS_M = 0.6               # a built height this far off a frame's or a note's height is listed as a miss
 HEIGHT_TOL = 0.1               # metres either side of a class boundary still counted within it
 FRINGE_HALF_COVER = 0.28       # textures.hedge_edge: half cover 0.72 m up the 1.0 m strip
 GROWTH_TOP_MARGIN = 0.15       # trees.shrub_cards: the card stands 1.15 h + 0.12; its foliage reaches about h (ESTIMATED)
@@ -257,14 +259,33 @@ def heights(build, out, growth=True):
                 if lo_b <= b_ <= hi_b and q > rank.get((b_, sd), 0):
                     rank[(b_, sd)] = q
                     film[(b_, sd)] = r
-    rows, score = [], {}
+    # heights read off film frames (data/edge_heights_film.csv, review-v0.27.0 finding 5): these cells are checked against
+    # the frame's height, not the row's class ("high" is open-ended: a 3 m wall drawn 2 m passed)
+    framed = {}
+    fpath = ROOT / "data/edge_heights_film.csv"
+    for r in (csv.DictReader(open(fpath, encoding="utf-8")) if fpath.exists() else []):
+        if str(r.get("enabled") or "true").strip().lower() == "false":
+            continue
+        s0, s1 = sorted((float(r["from_m"]), float(r["to_m"])))
+        for sd in ("L", "R") if r["side"] == "B" else (r["side"],):
+            for b_ in range(int(s0 // 10), int(np.ceil(s1 / 10))):
+                if lo_b <= b_ <= hi_b:
+                    film[(b_, sd)] = {"value": r["value"], "height": "frame", "notes": r.get("notes") or "",
+                                      "film": r.get("film", ""), "_frame_h": float(r["height_m"])}
+                    framed[(b_, sd)] = True
+    rows, score, misses = [], {}, []
     for (b_, sd), r in sorted(film.items()):
         grp = HEIGHT_EDGE.get(r["value"])
         if not grp or (b_, sd, grp) not in built:
+            if (b_, sd) in framed:                 # a framed edge with nothing built is the biggest miss of all
+                misses.append((b_ * 10, sd, r["value"], "frame", r["_frame_h"], "", "", "not built", r["film"], r["notes"][:60]))
             continue
         h, o0 = built[(b_, sd, grp)]
         mh = NOTE_H.search(r.get("notes") or "")
-        if mh:
+        if "_frame_h" in r:
+            want_h = r["_frame_h"]
+            cls, lo, hi = "frame", want_h - HEIGHT_FRAME_TOL, want_h + HEIGHT_FRAME_TOL
+        elif mh:
             want_h = float(mh.group(1) or mh.group(2))
             cls, lo, hi = "note", want_h - 0.3, want_h + 0.3
         elif r["height"] in HEIGHT_CLASS:
@@ -274,6 +295,8 @@ def heights(build, out, growth=True):
             continue
         v = "within" if lo <= h <= hi else "above" if h > hi else "below"
         rows.append((b_ * 10, sd, r["value"], cls, h, o0, v, r["film"], (r.get("notes") or "")[:60]))
+        if cls in ("frame", "note") and abs(h - (lo + hi) / 2) > BIG_MISS_M:
+            misses.append((b_ * 10, sd, r["value"], cls, round((lo + hi) / 2, 2), h, o0, v, r["film"], (r.get("notes") or "")[:60]))
         for k_ in (f"{grp}:{cls}", "all"):
             d = score.setdefault(k_, {"within": 0, "above": 0, "below": 0, "h": []})
             d[v] += 1
@@ -283,7 +306,15 @@ def heights(build, out, growth=True):
         w = csv.writer(fh)
         w.writerow(["station_m", "side", "film_value", "film_class", "built_h_m", "built_offset_m", "verdict", "film", "notes"])
         w.writerows(rows)
-    res = {}
+    with open(out / "height_misses.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["station_m", "side", "film_value", "film_class", "want_h_m", "built_h_m", "built_offset_m", "verdict", "film", "notes"])
+        w.writerows(misses)
+    print(f"Height misses over {BIG_MISS_M} m against a frame or a note's height: {len(misses)} station-sides"
+          f" (out/film_check/<tag>/height_misses.csv)")
+    for m_ in misses[:12]:
+        print(f"  {m_[0]:7d} {m_[1]} {m_[2]:12s} {m_[3]:5s} want {m_[4]} m, built {m_[5]} m  {m_[9]}")
+    res = {"misses": (len(misses), len(misses))}   # history.csv height:misses = the count
     print("Heights (built, road-side foot to the top as seen) against the film survey class:")
     for k_ in sorted(score, key=lambda k: (k == "all", k)):
         d = score[k_]

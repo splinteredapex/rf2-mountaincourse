@@ -28,6 +28,55 @@ from pathlib import Path
 import numpy as np
 import yaml
 
+WOODS_NOTE = r"wood|plantation|forest|conifer|copse|tree belt"
+
+
+def film_open_mask(root, cl_all, cl_st, fw):
+    """f(e, n) -> True where a point lies nearer the course than fw within_m, on a side and stretch the film survey
+    covers (data/roadside_survey.csv edge or trees rows) with no woodland in view within fw window_m along the road
+    (a `trees_back` row, or a note matching WOODS_NOTE), and outside every scenery.far_tree_cards zone (those carry
+    their own cards). See near_flanks.film_woods_only."""
+    import re
+    from scipy.spatial import cKDTree
+    within, win = float(fw.get("within_m", 160.0)), float(fw.get("window_m", 60.0))
+    pat = re.compile(fw.get("woods_note", WOODS_NOTE), re.I)
+    n10 = int(cl_st.max() // 10) + 2
+    seen = np.zeros((n10, 2), bool)
+    woods = np.zeros((n10, 2), bool)
+    for r in csv.DictReader(open(root / "data/roadside_survey.csv", encoding="utf-8")):
+        if r["kind"] not in ("edge", "trees"):
+            continue
+        try:
+            a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
+        except ValueError:
+            continue
+        i0, i1 = max(int(a // 10), 0), min(int(np.ceil(b / 10)) + 1, n10)
+        cols = (0, 1) if r["side"] in ("B", "both") else ((0,) if r["side"] == "L" else (1,))
+        w_ = (r["kind"] == "trees" and r["value"] == "trees_back") or bool(pat.search(r.get("notes") or ""))
+        for cc in cols:
+            if r["kind"] == "edge" and r["value"] != "unclear":
+                seen[i0:i1, cc] = True
+            if w_:
+                woods[i0:i1, cc] = True
+    k = max(int(win // 10), 0)
+    if k:
+        from scipy.ndimage import maximum_filter1d
+        woods = maximum_filter1d(woods.astype(np.uint8), size=2 * k + 1, axis=0).astype(bool)
+    openside = seen & ~woods
+    tree = cKDTree(cl_all)
+
+    def f(e, n):
+        pts = np.c_[np.ravel(e), np.ravel(n)]
+        d_, i_ = tree.query(pts)
+        j_ = np.clip(i_, 0, len(cl_all) - 2)
+        tx, ty = cl_all[j_ + 1, 0] - cl_all[j_, 0], cl_all[j_ + 1, 1] - cl_all[j_, 1]
+        left = tx * (pts[:, 1] - cl_all[i_, 1]) - ty * (pts[:, 0] - cl_all[i_, 0]) >= 0
+        b10 = np.clip((cl_st[i_] // 10).astype(int), 0, n10 - 1)
+        m = (d_ < within) & openside[b10, np.where(left, 0, 1)]
+        return m.reshape(np.shape(e))
+    return f
+
+
 DEFAULTS = dict(
     enabled=True,
     cell_m=150.0, tile_m=5000.0, extent_m=45000.0, sink_m=6.0, moor_above_m=230.0,
@@ -437,6 +486,18 @@ def main(section="lap", config=None):
                 sd = z_.get("side", "B")
                 m |= a & (left if sd == "L" else ~left if sd == "R" else True)
             return m.reshape(np.shape(e_))
+        # near_flanks.film_woods_only (review-v0.27.0 finding 3): nearer the course than within_m, a wood shell stands only
+        # where the films show woodland on that side (data/roadside_survey.csv: a `trees_back` row, or a note naming
+        # woods, a plantation or trees beyond) within window_m along the road, or where nothing is surveyed; elsewhere
+        # the canopy data's crowns 40-150 m off stood as flat green curtains where the films show open fields and single
+        # trees (Ballacraine, Ballaspur, Ginger Hall). The single trees nearer in are the near scenery's, unchanged.
+        fw_c = (c.get("near_flanks") or {}).get("film_woods_only") or {}
+        film_open = None
+        if fw_c.get("enabled", False):
+            film_open = film_open_mask(root, cl_all, cl_st, fw_c)
+            fo = film_open(x0 + (ii + 0.5) * cell, y0 + (jj + 0.5) * cell)
+            stats["far_wood_cells_film_open"] = int((wood & fo).sum())
+            wood &= ~fo
         if zones:
             zc = in_zone(x0 + (ii + 0.5) * cell, y0 + (jj + 0.5) * cell, float(ftc.get("shell_margin_m", 0.0)))
             stats["far_wood_cells_left_to_cards"] = int((wood & zc).sum())
@@ -525,6 +586,14 @@ def main(section="lap", config=None):
             stats["far_hedge_cells_left_to_cards"] = int(((hedge | copse) & zh).sum())
             hedge &= ~zh
             copse &= ~zh
+            stats["far_hedge_cells"] = int(hedge.sum())
+            stats["far_copse_cells"] = int(copse.sum())
+        if film_open is not None:
+            # tree-tall FarHedges cells (copses, tree lines) the same way; low field hedges stay
+            fo = film_open(ex, ny) & (p80 >= float(sco.get("canopy_tree_min_m", 5.0)))
+            stats["far_hedge_cells_film_open"] = int(((hedge | copse) & fo).sum())
+            hedge &= ~fo
+            copse &= ~fo
             stats["far_hedge_cells"] = int(hedge.sum())
             stats["far_copse_cells"] = int(copse.sum())
         top_h = np.where(copse, np.clip(p80, 5.0, float(c.get("copse_max_m", 20.0))) * 0.92,

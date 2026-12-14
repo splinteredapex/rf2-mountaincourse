@@ -1804,6 +1804,15 @@ class Dressing:
                     pad_ = np.array([(sd, int(c10)) in merged for c10 in cell])
                 if kind == "fence":
                     h = {"low": 1.45, "mid": 1.6, "high": 1.9}.get(hcl, 1.8)        # a sheeted mesh fence is never under 1.4 m
+                bb_ = c.get("banner_boards") or {}
+                if bb_.get("enabled", False) and kind in ("fence", "air", "sheet") and \
+                        re.search(bb_.get("match", "banner|lettering|print"), notes, re.I) and \
+                        not re.search(bb_.get("not_match", "mesh|heras|bare"), notes, re.I):
+                    # padding the films show as continuous printed boards about 1.2 m high (review-v0.27.0 finding 10:
+                    # Ginger Hall 658.7 s, blue boards with white lettering both sides; Greeba): a board h_m high and
+                    # depth_m deep, not a 1.6-1.8 m sheeted fence or a 0.7 m deep air pillow. false = as 0.27.0
+                    h, depth = float(bb_.get("h_m", 1.2)), float(bb_.get("depth_m", 0.2))
+                    stats["banner_boards_runs"] = stats.get("banner_boards_runs", 0) + 1
                 runs_ = [(r_, False) for r_ in _runs(on)] if pad_ is None else \
                     [(r_, False) for r_ in _runs(on & ~pad_)] + [(r_, True) for r_ in _runs(on & pad_)]
                 for run, padded in runs_:
