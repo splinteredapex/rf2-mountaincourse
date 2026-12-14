@@ -115,6 +115,24 @@ OPENING_M = {"drive": 4.0, "field_gate": 4.0, "junction_lane": 7.0, "junction_ro
              "layby": 15.0, "forecourt": 12.0}   # gap cut in a film edge at a film opening (ESTIMATED widths)
 WHITE_WALL = re.compile(r"white[- ]?washed|white-painted|whitened wall|white[- ](painted |rendered |washed )?(rubble |stone |concrete |bridge |gate |front |massive stone )*"
                         r"(wall|parapet|gatepost)", re.I)
+# a low wall painted blue to match its house (review-v0.24.0 finding 1: Kirk Michael 23,889-23,902 R, 2023 onboard 497.2-497.4 s);
+# drawn as wall_white tinted to the house's render_blue (scenery.painted_walls: false = bare stone, as 0.24.0)
+BLUE_WALL = re.compile(r"\bblue[- ](painted |rendered )?(low )?(front |garden )?wall", re.I)
+
+
+class _Tinted:
+    """A mesh whose faces all take one tint unless given their own (a painted wall's near detail)."""
+
+    def __init__(self, m, tint):
+        self._m, self._t = m, tint
+
+    def face(self, pts, normal=None, uv=None, tint=None, vn=None):
+        return self._m.face(pts, normal, uv, tint=tint or self._t, vn=vn)
+
+    def __getattr__(self, k):
+        return getattr(self._m, k)
+
+
 # trees the film notes put at the edge ("hedge and trees", "trees overhead"), not trees seen far off ("fields and trees beyond")
 EDGE_TREES = re.compile(r"\btrees?\b|wooded|woodland|conifers?|\bpines?\b|plantation", re.I)
 FAR_TREES = re.compile(r"(trees?|woodland|conifers?)[^;,.]{0,12}(beyond|in the distance|far\b)|(beyond|distant|far\b)[^;,.]{0,25}(trees?|woodland)", re.I)
@@ -1644,6 +1662,9 @@ class Scenery:
         each side), flat (slab, 4 cm proud), rough (stones on edge: an uneven ridge) or sod (a turf top in grass_verge).
         SEEN: rounded cap and grassed tops (2023 film 29-30 s, 106 s, 113 s notes; 114 s frame: rounded top at Union
         Mills). ESTIMATED: proportions, batter and relief."""
+        wt_ = getattr(self, "_wall_tint", None)         # a painted wall (BLUE_WALL): its near faces in the paint too
+        if wt_ is not None:
+            m = _Tinted(m, wt_)
         wc = (self.c.get("near_detail") or {}).get("walls") or {}
         step = float(getattr(self, "_near_step", None) or wc.get("step_m", 1.5))
         batter = float(wc.get("batter", 0.08))
@@ -2719,6 +2740,13 @@ class Scenery:
             self.stats["film_buildings_added" if done else "film_buildings_no_room"] = \
                 self.stats.get("film_buildings_added" if done else "film_buildings_no_room", 0) + 1
 
+    def _standing(self, i, g):
+        """Building i's footprint, or an empty one where it is not drawn (film_style _skip; scenery.skipped_block_edges:
+        true = it still blocks the edges in front of it, as 0.24.0)."""
+        if self.c.get("skipped_block_edges", False) or not ((getattr(self, "film_style", None) or {}).get(i) or {}).get("_skip"):
+            return g
+        return Polygon()
+
     def _fronts_by_hand(self, stage):
         """Houses matched to the film by hand, one row per house (data/building_fronts.csv; Chris, 12 Dec: "match the film
         notes to each house by hand in the data"). The film rows sit 5-15 m along the road from the house they mean, so
@@ -2782,10 +2810,24 @@ class Scenery:
         def by_id(pref):
             return [i for i, (r_, g) in enumerate(self.buildings) if str(r_.get("id", "")).startswith(pref) and g.geom_type == "Polygon"]
         changed = 0
+
+        def failed(r, why):
+            # a hand row that does not place (review-v0.24.0 finding 1: "no room to add 23902-23918 R" only printed, and
+            # 0.24.0 shipped with a grass gap where the film shows a terrace). scenery.building_fronts_fail_on_miss
+            # (default true) stops the build naming the row; false = print and count, as 0.24.0.
+            self.stats["building_fronts_no_room"] = self.stats.get("building_fronts_no_room", 0) + 1
+            msg = (f"building_fronts: {r['action']} {r['station_from_m']}-{r['station_to_m']} {r['side']}"
+                   f"{' ' + r['map_id'].strip() if (r.get('map_id') or '').strip() else ''}: {why} (data/building_fronts.csv)")
+            print("  " + msg, flush=True)
+            if self.c.get("building_fronts_fail_on_miss", True):
+                raise SystemExit(msg + "; fix the row, or scenery.building_fronts_fail_on_miss: false to build without it")
+
         if stage == "add":
-            # a mapped footprint a `remove` row names by id is not in the way of an add (it is dropped in stage
-            # "place"): Kirk Michael 312edf9d, one machine-traced outline over two houses, replaced by two adds (14 Dec)
-            gone = tuple(p for p in ((r.get("map_id") or "").strip() for r in rows if r["action"] == "remove") if p)
+            # the room test waits for stage "place", after every move, square and remove (review-v0.24.0 finding 1: the
+            # stone house at 23,902-23,918 R was refused because the neighbour a68bdc61, which a `move` row sets back,
+            # still stood at its map place). Here only a mapped footprint no row moves or drops refuses an add.
+            gone = tuple(p for p in ((r.get("map_id") or "").strip() for r in rows
+                                     if r["action"] in ("remove", "move", "square")) if p)
             for r in rows:
                 if r["action"] != "add":
                     continue
@@ -2807,8 +2849,7 @@ class Scenery:
                 if any(g.intersects(poly.buffer(-0.2)) for r_, g in self.buildings
                        if g.geom_type in ("Polygon", "MultiPolygon") and not r_.get("film_added")
                        and not (gone and str(r_.get("id", "")).startswith(gone))):
-                    self.stats["building_fronts_no_room"] = self.stats.get("building_fronts_no_room", 0) + 1
-                    print(f"  building_fronts: no room to add {a:.0f}-{b:.0f} {side}", flush=True)
+                    failed(r, "no room to add (a mapped building no row moves stands there)")
                     continue
                 self.buildings.append(({"id": f"hand_{int(a)}_{side}", "class": "house", "film_added": True, "hand": r}, poly))
                 self.hand_fronts.append(dict(station_m=round((a + b) / 2), side=side, action="add", was_m="", now_m=round(place(poly)[0], 1)))
@@ -2929,8 +2970,11 @@ class Scenery:
             grp, todo = {i}, [i]
             while todo:
                 k0 = todo.pop()
-                for k, (_, gk) in enumerate(self.buildings):
-                    if k not in grp and gk.geom_type == "Polygon" and gk.intersects(self.buildings[k0][1].buffer(0.3)):
+                for k, (rk, gk) in enumerate(self.buildings):
+                    # a house added by hand stands where its own row puts it (a68bdc61 had dragged the stone house
+                    # added beside it back with it)
+                    if k not in grp and gk.geom_type == "Polygon" and not rk.get("hand") \
+                            and gk.intersects(self.buildings[k0][1].buffer(0.3)):
                         grp.add(k)
                         todo.append(k)
             others = [g for k, (_, g) in enumerate(self.buildings) if k not in grp and g.geom_type == "Polygon"
@@ -2957,7 +3001,7 @@ class Scenery:
                 break
             if new is None or abs(shift) < 0.2:
                 note(i, f"not moved by hand: no room ({src})")
-                self.stats["building_fronts_no_room"] = self.stats.get("building_fronts_no_room", 0) + 1
+                failed(r, f"no room to move it ({d:.1f} m from the edge, wanted {target:.1f})")
                 continue
             for k, g_ in new.items():
                 self.buildings[k] = (self.buildings[k][0], g_)
@@ -2965,6 +3009,23 @@ class Scenery:
             note(i, f"moved {shift:+.1f} m by hand to {now:.1f} m from the edge (data/building_fronts.csv; {src})")
             self.hand_fronts.append(dict(station_m=round((a + b) / 2), side=side, action="move", was_m=round(d, 1), now_m=round(now, 1)))
             changed += 1
+        # the room test for the adds, now every move, square and remove is done: a neighbour still overlapping an added
+        # house is cut 0.3 m clear of it when that leaves most of it (a terrace's party wall), else the row fails
+        for i, (r_, g) in enumerate(self.buildings):
+            if not r_.get("hand") or (self.film_style.get(i) or {}).get("_skip"):
+                continue
+            nb = [gk for k, (rk, gk) in enumerate(self.buildings) if k != i and gk.geom_type == "Polygon"
+                  and not (self.film_style.get(k) or {}).get("_skip") and gk.intersects(g.buffer(-0.2))]
+            if not nb:
+                continue
+            cut = g.difference(unary_union(nb).buffer(0.3))
+            cut = max(getattr(cut, "geoms", [cut]), key=lambda x: x.area) if not cut.is_empty else cut
+            if cut.is_empty or cut.geom_type != "Polygon" or cut.area < 0.7 * g.area:
+                self.film_style[i] = {"_skip": True}
+                failed(r_["hand"], f"no room to add after the moves ({0 if cut.is_empty else cut.area:.0f} of {g.area:.0f} m2 clear)")
+                continue
+            self.buildings[i] = (r_, cut)
+            note(i, f"cut {g.area - cut.area:.0f} m2 clear of the house beside it")
         self.stats["building_fronts"] = len(self.hand_fronts)
         if self.hand_fronts:
             print("building fronts by hand: " + ", ".join(f"{m['station_m']} {m['side']} {m['action']} {m['was_m']}->{m['now_m']}"
@@ -4196,8 +4257,9 @@ class Scenery:
                     else:
                         m.face([a0, a1, b1, b0], -nr_ + up_vec() * 0.3, uv_)
             else:
-                m.face([P(*L[k], zb0), P(*L[k + 1], zb1), P(*Lt[k + 1], zt1), P(*Lt[k], zt0)], nn, uvl)
-                m.face([P(*R[k], zb0), P(*R[k + 1], zb1), P(*Rt[k + 1], zt1), P(*Rt[k], zt0)], -nn, uvr)
+                wt_ = getattr(self, "_wall_tint", None)      # a painted wall (BLUE_WALL)
+                m.face([P(*L[k], zb0), P(*L[k + 1], zb1), P(*Lt[k + 1], zt1), P(*Lt[k], zt0)], nn, uvl, tint=wt_)
+                m.face([P(*R[k], zb0), P(*R[k + 1], zb1), P(*Rt[k + 1], zt1), P(*Rt[k], zt0)], -nn, uvr, tint=wt_)
             if w > 0.1 and ridge is not None:     # hump-backed stone top: two slopes up to a wandering ridge
                 zr0, zr1 = zt0 + ridge[k], zt1 + ridge[k + 1]
                 top_m.face([P(*Lt[k], zt0), P(*Lt[k + 1], zt1), P(*d[k + 1], zr1), P(*d[k], zr0)], nn + up_vec() * 0.6)
@@ -5296,6 +5358,8 @@ class Scenery:
                     topf += "B"             # a wall painted in red and white blocks (Douglas Road Corner, 22,796-22,868 m left)
                 elif WHITE_WALL.search(nt_):
                     topf += "W"
+                elif BLUE_WALL.search(nt_) and self.c.get("painted_walls", True):
+                    topf += "U"             # a wall painted blue (Kirk Michael 23.9 km R, the blue house's front wall)
             # a timber fence the notes call post-and-rail or picket is drawn open (posts and rails, or pickets), not as
             # a solid panel (Barregarrow hill right, 20,653-20,884 m: 230 m of brown board where the 2023 onboard at
             # 430.7-434.9 s has a post-and-rail fence with the hedge behind); "hedge behind" in the note adds the hedge
@@ -5396,7 +5460,9 @@ class Scenery:
         cell = (st0 // 10).astype(int)
         gone = [(float(a_), float(b_)) for a_, b_, *_ in (self.c.get("fences_removed") or [])]
         removed_within = float(self.c.get("fences_removed_within_m", 4.0))
-        btree = shapely.STRtree([g for _, g in self.buildings]) if self.buildings else None
+        # a footprint a hand row removed (film_style _skip) is not drawn and blocks no edge (review-v0.24.0 finding 1:
+        # Kirk Michael 312edf9d, on the road edge, had dropped the bank and the blue house's front wall in front of it)
+        btree = shapely.STRtree([self._standing(i, g) for i, (_, g) in enumerate(self.buildings)]) if self.buildings else None
         drawn = {"L": 0.0, "R": 0.0}
         opened = {"L": 0.0, "R": 0.0}
         for col, side, sg in ((0, "L", 1.0), (1, "R", -1.0)):
@@ -5511,6 +5577,13 @@ class Scenery:
                         fringe_ = min(float(fr_.get("clipped" if style_ == "c" else "other", 0.3)),
                                       float(sh_cfg.get("hedge_fringe_share", 0.3)) * h)
                         h = h - fringe_
+                    self._wall_tint = None
+                    if "U" in tfc[sub[0]]:
+                        import styles as _styles
+                        mat = "wall_white"
+                        # wall_white's albedo (214, 212, 204) tinted to the house's paint (bld_render 236 x render_blue)
+                        self._wall_tint = tuple(float(c_) * 236.0 / w_ for c_, w_ in zip(_styles.FAMILY_ONLY["render_blue"], (214.0, 212.0, 204.0)))
+                        self.stats["survey_blue_wall_m"] = self.stats.get("survey_blue_wall_m", 0) + int(len(sub) * step)
                     if "W" in tfc[sub[0]]:
                         mat = "wall_white"
                         self.stats["survey_white_wall_m"] = self.stats.get("survey_white_wall_m", 0) + int(len(sub) * step)
@@ -5698,6 +5771,7 @@ class Scenery:
                             self._manx_gappy = self._manx_wall and getattr(self, "_manx_form", "") in ("gorse", "tall_gorse")
                             self._manx_edge = getattr(self, "_manx_form", "") == "gorse"          # the sod bank's one growth
                             self._wall(lay, dd[p0:p0 + 101], h, w, mat, surface, P)
+                            self._wall_tint = None
                             self._manx_wall = False
                             self._manx_gappy = False
                             self._manx_edge = False
@@ -5809,7 +5883,9 @@ class Scenery:
             return
         fv_ = self.c.get("film_verdure", True)
         jm = self.junctions()
-        btree = shapely.STRtree([g for _, g in self.buildings]) if self.buildings else None
+        # a footprint a hand row removed (film_style _skip) is not drawn and blocks no edge (review-v0.24.0 finding 1:
+        # Kirk Michael 312edf9d, on the road edge, had dropped the bank and the blue house's front wall in front of it)
+        btree = shapely.STRtree([self._standing(i, g) for i, (_, g) in enumerate(self.buildings)]) if self.buildings else None
         cell = (self.st // 10).astype(int)
         n_ = {"canopy_over_road": 0, "trees_close": 0}
         # scenery.survey_tree_tunnels (0.20.0): stretches where the films show the crowns closed over the road, planted

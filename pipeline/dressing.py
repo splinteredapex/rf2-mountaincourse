@@ -1049,7 +1049,7 @@ class Dressing:
     # ------------------------------------------------------------------ race day
     def marker_posts(self):
         """Verge marker posts on open stretches (dressing.marker_posts): about 1 m, white with a black band
-        and a red reflector band, set back from the road edge. Seen on the Mountain Mile in the 2025 onboard
+        and a red reflector band (or, with band: red, a red top band), set back from the road edge. Seen on the Mountain Mile in the 2025 onboard
         (docs/film-2025-harrison.md 2e), where they replaced the fences in 2023."""
         sc = self.sc
         for r in self.c.get("marker_posts") or []:
@@ -1064,9 +1064,14 @@ class Dressing:
                     hd = sf._hd(t)
                     h = float(r.get("height_m", 1.0))
                     sf._abox(self.lay, "Furniture", "frame_white", x, y, z - 0.1, self.P, 0.12, 0.12, h + 0.1, hd)
-                    sf._abox(self.lay, "Furniture", "trim_black", x, y, z + h - 0.35, self.P, 0.13, 0.13, 0.15, hd)
-                    sf._abox(self.lay, "Furniture", "sign_red", x, y, z + h - 0.18, self.P, 0.13, 0.13, 0.1, hd)
-                    self.log("marker_post", int(i), col, "rule (film 2025: Mountain Mile)")
+                    if r.get("band") == "red":
+                        # white with a red top band (the left-hand posts on the Windy approach and after the 32nd,
+                        # 2023 film 1067-1078 s and 1118-1121 s)
+                        sf._abox(self.lay, "Furniture", "sign_red", x, y, z + h - 0.3, self.P, 0.13, 0.13, 0.25, hd)
+                    else:
+                        sf._abox(self.lay, "Furniture", "trim_black", x, y, z + h - 0.35, self.P, 0.13, 0.13, 0.15, hd)
+                        sf._abox(self.lay, "Furniture", "sign_red", x, y, z + h - 0.18, self.P, 0.13, 0.13, 0.1, hd)
+                    self.log("marker_post", int(i), col, r.get("source", "rule (film 2025: Mountain Mile)"))
 
     def round_bales(self):
         """Rows of wrapped round bales (dressing.race_day.round_bales): each {at_m, side, count, gap_m,

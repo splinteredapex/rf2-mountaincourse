@@ -195,12 +195,27 @@ signs_on_buildings:
 
 # Verge marker posts (seen: 2025 onboard, Mountain Mile, about 1 m, every 60-120 m, 1.5 m off the edge; review-v15
 # 4.1 item 5 says both sides). Spacing and the stretch's ends estimated.
+# 0.25.x (review-v0.24.0 finding 4, plan item 5): the posts ran out at 46.2 km; the 2023 film shows them on to Keppel
+# Gate. Per row, SEEN in the films (frames cut 14 Dec, not committed); spacing, set-back and ends ESTIMATED to +-40 m.
+# source: what the build's dressing_items.csv records. Delete a row = no posts there; the list as it stood before 0.25.x:
+# 43066-46165 B every 80 and 53990-54230 R every 45.
 marker_posts:
-  - {from_m: 43066, to_m: 46165, side: B, every_m: 80, beyond_m: 1.5, height_m: 1.0}
-  # furniture audit (13 Dec 2026): before Keppel Gate the right-hand verge has white marker posts with a black band and a
-  # reflector about every 40-50 m (2023 film 1112.9-1115.5 s, 2025 film 919.6-921.9 s), not the 2008 guide's yellow
-  # posts every 6 m (37 drawn until 0.20.0; config/course.yaml scenery.log_skip_features). Spacing ESTIMATED.
-  - {from_m: 53990, to_m: 54230, side: R, every_m: 45, beyond_m: 1.2, height_m: 1.0}
+  # Mountain Mile to the Mountain Box: 2023 film 961.9 s shows a right-hand post at 46,300, the 2025 survey one at
+  # 46,564 R (was to 46,165)
+  - {from_m: 43066, to_m: 46600, side: B, every_m: 80, beyond_m: 1.5, height_m: 1.0}
+  # 46.6-49.7 km: none drawn. The 2023 film at 46,800-49,300 (972-1021 s, frames every 500 m) shows fences, the cutting
+  # wall and banks but no marker posts; the 2025 survey's single post at 47,263 R (low, "approximate") is left out.
+  # The Verandah to Keppel Gate, right: the 2023 survey's "white-black marker posts every 40 m at the edge" (high,
+  # 49,734-54,265 R, 1031-1118 s); SEEN in the 2023 frames at 49,800, 50,300, 51,300-52,300 (both sides at 52,150,
+  # 1077.1 s), 52,800, 53,800 and the 2025 frames at 50,500, 52,150, 53,000 and 54,000. Replaces the 53,990-54,230 R row
+  # (furniture audit, 13 Dec: not the 2008 guide's yellow posts, config/course.yaml scenery.log_skip_features).
+  - {from_m: 49734, to_m: 54265, side: R, every_m: 40, beyond_m: 1.0, height_m: 1.0, source: "film 2023 1031-1118 s (survey: every 40 m)"}
+  # Windy Corner approach, left: white posts with a red top band, SEEN in the 2023 frames at 51,500, 51,650 (1065-1068 s),
+  # 52,150 and 52,200 (1077-1078 s) and the 2025 frame at 52,150; none at 51,750-52,100 (1070-1076 s)
+  - {from_m: 51450, to_m: 51700, side: L, every_m: 40, beyond_m: 1.2, height_m: 1.0, band: red, source: "film 2023 1065-1068 s"}
+  - {from_m: 52110, to_m: 52260, side: L, every_m: 40, beyond_m: 1.2, height_m: 1.0, band: red, source: "film 2023 1077-1078 s"}
+  # after the 32nd, left: the 2023 survey's "marker posts at verge" and "red-white marker posts" (54,122-54,368 L)
+  - {from_m: 54122, to_m: 54368, side: L, every_m: 40, beyond_m: 1.2, height_m: 1.0, band: red, source: "film 2023 1115-1122 s (survey)"}
 
 race_day:
   # Race-week items, in the RaceDay / Spectators layers.
