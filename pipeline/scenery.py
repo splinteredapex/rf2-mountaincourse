@@ -140,6 +140,9 @@ OVER_TREES = re.compile(r"overh(ead|ang\w*)|tunnel|canopy|arch(ing|es)? over", r
 # a height the note states for the edge itself ("wall ~0.9 m", "about 2 m high"), not a width or a distance
 NOTE_HEIGHT = re.compile(r"(?:~|about |approx\.? |around |roughly )(\d(?:\.\d+)?)(?:(?:-| to )\d(?:\.\d+)?)? ?m\b"
                          r"(?! (?:wide|behind|back|from|long|away|beyond|apart|in front|off))|\b(\d(?:\.\d+)?) ?m (?:high|tall)\b", re.I)
+# a bank note whose stated height is the bank's, with its hedge on top ("grass bank about 1 m, gorse, hedge on top"), as
+# tools/film_check.py BANK_THEN_HEDGE
+BANK_THEN_HEDGE = re.compile(r"hedge (?:on|along) (?:the |its )?top|(?:topped|capped) (?:by|with)[^,;.]{0,30}hedge|hedge above", re.I)
 RAIL_BARS = re.compile(r"vertical[- ]bars?|palisade|bar railings", re.I)    # railings of upright bars, not rails
 RAIL_PIERS = re.compile(r"\b(?:stone|slate|brick|gate)?[- ]?(?:piers|pillars)\b", re.I)     # railings between piers
 RAIL_FENCE = re.compile(r"post[- ]and[- ]rail|rail(ed)? fence|timber rails?\b|ranch|two-rail|three-rail|\brails\b", re.I)
@@ -1109,6 +1112,20 @@ class Scenery:
                             continue
                         span = int(round((w / 2 + MOUTH_SPLAY_M[cls]) / step))
                         rows = np.arange(i[k] - span, i[k] + span + 1) % nst
+                        fx_ = self._junction_fix(float(self.st[i[k]]), "L" if col == 0 else "R")
+                        if fx_ is not None and fx_.get("drop"):
+                            # scenery.junction_fixes drop (review-v0.29.0 finding 4): a mapped road the films show no
+                            # opening for; the film's edge runs on unbroken and no side road is built
+                            self.stats["junction_fixes_dropped"] = self.stats.get("junction_fixes_dropped", 0) + 1
+                            continue
+                        if fx_ is not None and ("mouth_from_m" in fx_ or "mouth_to_m" in fx_):
+                            # the mouth where the film sees it open (a wall or hedge runs on into a wide bellmouth)
+                            sr_ = self.st[rows]
+                            keep_ = (sr_ >= float(fx_.get("mouth_from_m", -1e9))) & (sr_ <= float(fx_.get("mouth_to_m", 1e9)))
+                            if keep_.any():
+                                self.stats["junction_fixes_trimmed"] = self.stats.get("junction_fixes_trimmed", 0) + 1
+                                rows = rows[keep_]
+                                span = max(1, len(rows) // 2)
                         self.junc[rows, col] = True
                         self._mouths = getattr(self, "_mouths", [])
                         self._mouths.append((cls, int(i[k]), col, span))
@@ -1124,6 +1141,20 @@ class Scenery:
         self.junction_list.sort(key=lambda j: j["station_m"])
         self.stats["junction_mouths"] = len(self.junction_list)
         return self.junc
+
+    def _junction_fix(self, station_m, side):
+        """scenery.junction_fixes (review-v0.29.0 finding 4, 15 Dec): a reviewer's reading of the films for one mapped
+        junction: the entry within near_tol_m (8) of `at_m` on `side`, or None. drop: true = the films show no opening
+        there (no mouth, no side road); mouth_from_m / mouth_to_m = the mouth only between these stations (the film's
+        wall or hedge runs on into the map's bellmouth). Each entry enabled: false = the map's mouth, as 0.30.0."""
+        jf_ = self.c.get("junction_fixes") or {}
+        if not jf_.get("enabled", False):
+            return None
+        for f_ in jf_.get("entries") or []:
+            if f_.get("enabled", True) and f_.get("side") == side and \
+                    abs(float(f_["at_m"]) - station_m) <= float(f_.get("near_tol_m", 8.0)):
+                return f_
+        return None
 
     def on_side_road(self, e, n, margin=1.0):
         """True for points on a modelled side road (plus a margin): nothing may be planted or stood there."""
@@ -4429,6 +4460,15 @@ class Scenery:
                     bank_round = True
         else:
             Lt, Rt = L, R
+        tp_ = getattr(self, "_h_taper", None)
+        if tp_ is not None and len(d) > 1:
+            # film_edge_taper: the run's first and last length_m ramp from the neighbour's share of the height
+            f_tp = np.ones(len(s_all))
+            if tp_[0] is not None and tp_[0] < 1.0:
+                f_tp = np.minimum(f_tp, tp_[0] + (1.0 - tp_[0]) * np.clip(s_all / tp_[2], 0.0, 1.0))
+            if tp_[1] is not None and tp_[1] < 1.0:
+                f_tp = np.minimum(f_tp, tp_[1] + (1.0 - tp_[1]) * np.clip((s_all[-1] - s_all) / tp_[2], 0.0, 1.0))
+            hk = hk * f_tp
         ridge = None
         if rural and mat == "stone_wall" and w > 0.2 and self.c.get("wall_ridge", True):
             # Manx stone walls end in a rounded mortar cap or stones on edge, not a planed slab (makeover #16):
@@ -5696,6 +5736,12 @@ class Scenery:
                 self.stats["manx_note_height_not_edge"] = self.stats.get("manx_note_height_not_edge", 0) + 1
             if mh_ and not re.search(r"verge|pavement|apron|wide|strip|set back|lay-?by", nt_[max(mh_.start() - 16, 0):mh_.start()], re.I):
                 topf += "@%.1f@" % float(np.clip(float(mh_.group(1) or mh_.group(2)), 0.4, 4.0))   # the height the note states
+                if "G" in topf and self.c.get("hedge_bank_note_total", False) and not BANK_THEN_HEDGE.search(nt_):
+                    # scenery.hedge_bank_note_total (review-v0.29.0 finding 4): "grass and hedge bank ~1 m" states the
+                    # height of the bank and its hedge together (2023 onboard 48.1 s, 1,800-1,840 R: a clipped hedge mound
+                    # about 1-1.3 m over the pavement), not the bank's under a 1.3 m hedge (built 2.4-2.6 m). A note that
+                    # puts the hedge on top ("grass bank about 1 m ... hedge on top") keeps the bank's height.
+                    topf += "Z"
             if SURVEY_EDGE.get(r["value"]) and EDGE_TREES.search(nt_) and not FAR_TREES.search(nt_) and not any(
                     (sd_, int((float(r["station_from_m"]) + float(r["station_to_m"])) / 20)) in tree_cells
                     for sd_ in (("L", "R") if r["side"] == "B" else (r["side"],))):
@@ -5786,6 +5832,8 @@ class Scenery:
                 if (f_.get("hedge_total_m") or "").strip():
                     top_ += "~%.1f~" % float(f_["hedge_total_m"])
                 top_ += "@%.1f@" % float(f_["height_m"])
+                if (self.c.get("film_edge_taper") or {}).get("enabled", False):
+                    top_ += "^"                 # tapered into its neighbours at each end (film_edge_taper)
                 for side in ("L", "R") if f_["side"] == "B" else (f_["side"],):
                     for c10 in range(max(0, int(float(f_["from_m"]) // 10)), min(n10, int(np.ceil(float(f_["to_m"]) / 10)))):
                         best[(side, c10)] = (6, f_["value"], "high", str(f_.get("setback") or "1"), top_, "", "")
@@ -5909,6 +5957,13 @@ class Scenery:
                         ret_ = bool(in_ and hit_) or fx_
                     if ret_:
                         h = min(h, float(rw_.get("wall_h_m", 0.75)))
+                    h_total_ = None
+                    if "Z" in tfc[sub[0]] and mh_ and mat == "bank":
+                        # the note's height is the bank and its hedge together (scenery.hedge_bank_note_total): the bank
+                        # takes 0.55 of it, the hedge on its top the rest (ESTIMATED split; SEEN total)
+                        h_total_ = h
+                        h = 0.55 * h_total_
+                        self.stats["hedge_bank_note_total_m"] = self.stats.get("hedge_bank_note_total_m", 0) + int(len(sub) * step)
                     hlog_ = self.stats.setdefault("survey_heights", {}).setdefault(f"{val[sub[0]]}:{hcl[sub[0]] or '-'}", [0, 0.0])
                     hlog_[0] += int(len(sub) * step)
                     hlog_[1] += float(h) * len(sub) * step       # length-weighted; turned into a mean after the loop
@@ -5942,6 +5997,26 @@ class Scenery:
                     if mat == "fence_wire" and back <= removed_within and \
                             any(a_ <= float(self.st[sub[len(sub) // 2]]) <= b_ for a_, b_ in gone):
                         continue                    # Mountain Mile: the roadside fence went in 2023 (2025 film)
+                    taper_ = None
+                    ft_ = self.c.get("film_edge_taper") or {}
+                    if "^" in tfc[sub[0]] and ft_.get("enabled", False):
+                        # film_edge_taper (review-v0.29.0 finding 5): a height read off a frame ends in a ramp to the
+                        # height of the edge beside it, not a vertical step (Handley's wall end, Ballacrye's hedge 1.2 ->
+                        # 3 m in one cell). ESTIMATED: the ramp's length; the neighbour's height from its class or note.
+                        def nb_h_(c_):
+                            g_ = got[c_] if 0 <= c_ < n10 else None
+                            if not g_ or SURVEY_EDGE.get(g_[1]) is None:
+                                return 0.0
+                            m_ = re.search(r"@([\d.]+)@", g_[4] or "")
+                            if m_:
+                                return float(m_.group(1))
+                            ci2_ = {"low": 0, "mid": 1, "high": 2}.get(g_[2], 1)
+                            tab2_ = (sh_cfg.get("classes") or {}).get(g_[1]) if sh_on else None
+                            return float(tab2_[ci2_]) if tab2_ else float(SURVEY_EDGE[g_[1]][1][ci2_])
+                        r0_ = float(np.clip(nb_h_(int(cell[sub[0]]) - 1) / max(h, 0.1), float(ft_.get("min_share", 0.2)), 1.0))
+                        r1_ = float(np.clip(nb_h_(int(cell[sub[-1]]) + 1) / max(h, 0.1), float(ft_.get("min_share", 0.2)), 1.0))
+                        taper_ = (r0_, r1_, float(ft_.get("length_m", 6.0)))
+                        self.stats["film_edge_tapers"] = self.stats.get("film_edge_tapers", 0) + 1
                     k = sub[::every] if len(sub) > 2 * every else sub[[0, -1]]
                     # the foot clear of the road edge (a hedge on a bank is drawn on a wider bank: review-v16j,
                     # 5.5 km of bank foot was 0.1 m inside the edge), and behind a pavement where there is one
@@ -6039,8 +6114,9 @@ class Scenery:
                             and "S" in tfc[sub[0]] and self.c.get("film_verdure", True)
                         if mat == "bank" and ("G" in tfc[sub[0]] or "S" in tfc[sub[0]]) and self.c.get("survey_bank_growth", True) and not manx_s_:
                             if "G" in tfc[sub[0]]:      # the hedge on the bank's top (ESTIMATED 1.3 m, half the bank's width)
+                                hg_ = max(0.35, h_total_ - 0.85 * h) if h_total_ else 1.3
                                 for p0 in range(0, len(dd) - 1, 100):
-                                    self._wall(lay, dd[p0:p0 + 101], 1.3, float(np.clip(w * 0.5, 0.7, 1.2)), "hedge", surface, P,
+                                    self._wall(lay, dd[p0:p0 + 101], hg_, float(np.clip(w * 0.5, 0.7, 1.2)), "hedge", surface, P,
                                                kind="Hedges", base=h * 0.85)
                                 self.stats["survey_bank_hedge_m"] = self.stats.get("survey_bank_hedge_m", 0) + int(len(dd) * every * step)
                             else:                       # gorse and scrub over the top and upper face, a clump every 1.5-3.5 m
@@ -6119,7 +6195,11 @@ class Scenery:
                             self._manx_wall = getattr(self, "_manx", False) and mat == "hedge"     # the leaf tint (colour only)
                             self._manx_gappy = self._manx_wall and getattr(self, "_manx_form", "") in ("gorse", "tall_gorse")
                             self._manx_edge = getattr(self, "_manx_form", "") == "gorse"          # the sod bank's one growth
+                            if taper_ is not None:
+                                self._h_taper = (taper_[0] if p0 == 0 else None,
+                                                 taper_[1] if p0 + 101 >= len(dd) else None, taper_[2])
                             self._wall(lay, dd[p0:p0 + 101], h, w, mat, surface, P)
+                            self._h_taper = None
                             self._wall_tint = None
                             self._manx_wall = False
                             self._manx_gappy = False

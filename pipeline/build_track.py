@@ -1096,6 +1096,8 @@ def build(section_name: str, config=None, profile_only=False):
     from project import read
     cfg, root, work = read(config)
     sec = cfg["sections"][section_name]
+    import rough_verges                         # scenery.rough_verges_survey: the film survey's rough-grass stretches
+    rough_verges.expand(cfg, work)
     if not profile_only:
         # fail fast (review-v0.20.0): every collidable material the generator tables can draw has a surface, checked
         # here in seconds rather than by rf2_files.py at the scene write; scenery.Layer.mesh guards the rest as it goes

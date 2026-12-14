@@ -669,6 +669,13 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # ends (+-10 m). enabled: false = 0.26.0.
     - {from_m: 52120, to_m: 52214, side: L, value: open_moor, enabled: true,
        why: "Windy Corner approach, left: SEEN 2023 onboard 1076.7-1078.2 s, open grass and gorse to the marker posts, the wire fence far up the slope, not near the road (review-v0.26.0 plan 8)"}
+    # Brandish approach, right (15 Dec, review-v0.29.0 finding 8, plan 7): the 2023 row 56,245-56,599 R "tall overgrown
+    # hedge bank with bracken and gorse" (high) drew a 2.1-2.4 m hedge bank with a moss-on-rock face. SEEN 2023 onboard
+    # 1163.0 s (56,370), 1165.46 s (56,500) and 1165.6 s (56,510): a bank under long, seeding grass about 1.2-1.5 m to its
+    # top, gorse bushes standing out of it here and there, no clipped hedge and no stone showing. ESTIMATED: the height
+    # (the rider for scale). The dry turf and grass clumps come from scenery.rough_verges_survey. enabled: false = 0.30.0.
+    - {from_m: 56245, to_m: 56599, side: R, value: sod_bank, height: mid, setback: "1", top: "S", enabled: true,
+       why: "Brandish approach right: SEEN 2023 onboard 1163.0-1165.6 s, a long-grass bank about 1.2-1.5 m with gorse, not a tall hedge bank (review-v0.29.0 finding 8)"}
   # Kirk Michael front gardens, right (review-v0.26.0 finding 6, plan 9): the 2023 row 23,901-23,966 R (garden_wall_low)
   # drew one smooth grey-blue slab in front of the terrace. SEEN 2023 onboard 497.6 s (23,900): the stone house behind
   # a low grey stone wall with square piers, a red gate and clipped shrubs; 497.9 s (23,920): the white house behind short
@@ -822,6 +829,11 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       - {from: 16860, to: 17085, side: L, material: moor_verge, width_m: 2.0, rough: true, enabled: true, why: "Cronk-y-Voddy left, long grass verge (2023 359.4 s)"}
       - {from: 16825, to: 17150, side: R, material: moor_verge, width_m: 2.0, rough: true, enabled: true, why: "Cronk-y-Voddy right, low grass bank (2023 358.8 s)"}
       - {from: 24490, to: 24575, side: R, material: moor_verge, width_m: 2.0, rough: true, enabled: true, why: "Rhencullen right, grass bank (2023 509.1 s)"}
+      # Brandish approach (15 Dec, review-v0.29.0 finding 8): SEEN 2023 onboard 1165.46-1165.75 s (56,500-56,520), long
+      # seeding grass on both verges 300 m before the stretch above; left 56,429-56,749 is the survey's "low grass bank,
+      # open fields beyond" (high), right 56,599-56,790 "hedge on bank, big grass field beyond" (high). enabled: false = 0.30.0.
+      - {from: 56430, to: 56750, side: L, material: moor_verge, width_m: 2.0, rough: true, enabled: true, why: "Brandish approach left, long grass (2023 1165.46-1165.75 s)"}
+      - {from: 56599, to: 56790, side: R, material: moor_verge, width_m: 2.0, rough: true, enabled: true, why: "Brandish approach right, long grass (2023 1165.75-1168.4 s)"}
   moor_cover:
     draw: true
     bands: [[2.2, 8.0, 5.0], [8.0, 20.0, 14.0], [20.0, 38.0, 40.0]]   # v1 (v16w) clumps of veg_shrubs, when v2 is off
@@ -906,6 +918,17 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
          foot: 0.8, tarmac_clear_m: 0.3, tints: {tussock: [1.0, 0.9, 0.66], bracken: [1.0, 0.76, 0.48], rush: [0.95, 0.92, 0.7]},
          mix: {tussock: 0.6, rush: 0.1, bracken: 0.1, gorse: 0.2}, enabled: true,
          why: "Brandish right: 2023 1169.4-1170.8 s 'low rough grass bank with gorse', 'grass verge' (med)"}
+      # Brandish approach (15 Dec, review-v0.29.0 finding 8): as the verge_strips entries of the same stations. SEEN 2023
+      # onboard 1165.46-1165.75 s long seeding grass both sides; ESTIMATED: mix and density (the Brandish entries'). The
+      # right bank 56,245-56,599 comes from scenery.rough_verges_survey. enabled: false = 0.30.0.
+      - {from_m: 56430, to_m: 56750, side: L, from_edge_m: 0.3, to_edge_m: 5, m2: 2.5, height_scale: 0.55, width_scale: 1.2,
+         foot: 0.8, tarmac_clear_m: 0.3, tints: {tussock: [1.0, 0.9, 0.66], bracken: [1.0, 0.76, 0.48], rush: [0.95, 0.92, 0.7]},
+         mix: {tussock: 0.75, rush: 0.1, bracken: 0.1, gorse: 0.05}, enabled: true, bank_moor: true,
+         why: "Brandish approach left: 2023 1165.46-1165.75 s long seeding grass on a low grass bank"}
+      - {from_m: 56599, to_m: 56790, side: R, from_edge_m: 0.3, to_edge_m: 4, m2: 2.5, height_scale: 0.55, width_scale: 1.2,
+         foot: 0.8, tarmac_clear_m: 0.3, tints: {tussock: [1.0, 0.9, 0.66], bracken: [1.0, 0.76, 0.48], rush: [0.95, 0.92, 0.7]},
+         mix: {tussock: 0.7, rush: 0.1, bracken: 0.1, gorse: 0.1}, enabled: true,
+         why: "Brandish approach right: 2023 1165.75-1168.4 s long grass before the hedge on bank"}
       - {from_m: 16860, to_m: 17085, side: L, from_edge_m: 0.3, to_edge_m: 6, m2: 2.5, height_scale: 0.6, width_scale: 1.2,
          foot: 0.8, tarmac_clear_m: 0.3, tints: {tussock: [1.0, 0.95, 0.74], bracken: [1.0, 0.8, 0.52]},
          mix: {tussock: 0.7, rush: 0.1, bracken: 0.05, gorse: 0.15}, enabled: true,
@@ -1232,6 +1255,43 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # over the rider; 2025 604.4 s "tall bank") was cut to 2.6 m and measured 2.7-3.1 m in the 0.29.0 film check, about 0.5 m
   # short. false = capped, as 0.29.0.
   film_edge_heights_uncapped: true
+  # Film edge heights end in ramps (15 Dec, review-v0.29.0 finding 5, plan 6): each data/edge_heights_film.csv run
+  # tapers over length_m at each end from the height of the edge beside it (its class height or its note's; none = an
+  # opening, min_share of the height), not a vertical step (Handley's wall end, Ballacrye's hedge 1.2 -> 3 m in one
+  # cell). ESTIMATED: the ramp. enabled: false = vertical ends, as 0.30.0.
+  film_edge_taper: {enabled: true, length_m: 6.0, min_share: 0.2}
+  # A bank note's height is the bank and its hedge together where the note names a hedge bank and does not put the hedge
+  # on top (15 Dec, review-v0.29.0 finding 4): "grass and hedge bank ~1 m" (1,800-1,840 R; SEEN 2023 onboard 48.1 s, a
+  # clipped hedge mound about 1-1.3 m over the pavement, built 2.4-2.6 m: a 1 m bank under a 1.3 m hedge) and
+  # "grass/hedge bank about 1.5 m" (16,528-16,667 R, 2025 295.4 s, built 2.9 m). The bank takes 0.55 of it (ESTIMATED).
+  # false = the bank at the note's height with its 1.3 m hedge on top, as 0.30.0.
+  hedge_bank_note_total: true
+  # Mapped junctions the films read otherwise (15 Dec, review-v0.29.0 finding 4). drop: the films show no opening (the
+  # film's edge runs on, no side road built); mouth_from_m / mouth_to_m: the mouth only there (the film's wall runs on
+  # into the map's bellmouth). at_m: the junction's station in build/lap/junctions.csv (within near_tol_m, 8).
+  # enabled: false = the map's mouths, as 0.30.0.
+  junction_fixes:
+    enabled: true
+    entries:
+      # Glencrutchery Road, right: the map's Park Avenue meets at 224 m with a 13 m mouth, cutting the privet hedge. SEEN
+      # 2023 onboard 18.1 s (205 m) and 18.6 s (215 m): one dense clipped hedge about 2-2.5 m at the pavement edge from
+      # 205 to the white gate piers at 258 m, no road through it (the 2023 rows 205-258 R hedge, high; 258 R drive); the
+      # side road the film shows on the right is at about 180-186 m (17.5 s; the map's service road at 186 R, kept).
+      # 2025 onboard 22.7-24.8 s: no opening either (rows 164-220 wall, 220-350 trees).
+      - {at_m: 224, side: R, drop: true, enabled: true, why: "Park Avenue mouth not in the films (2023 18.1-18.6 s): the hedge runs on"}
+      # Braddan Bridge, right: the two trunk mouths (2,627 and 2,640 R, 21 m each) cut the tall rubble retaining wall at
+      # 2,616. SEEN 2023 onboard 74.6 s and 75.2 s: the wall, with the spectator scaffold on it, runs on to the corner at
+      # about 2,635 (the 2023 row 2,594-2,635 R stone_wall, high), where the wide mouth opens (row 2,635-2,671 R).
+      - {at_m: 2627, side: R, mouth_from_m: 2635, enabled: true, why: "Braddan Bridge: the retaining wall runs to 2,635 (2023 74.6-75.2 s)"}
+      - {at_m: 2640, side: R, mouth_from_m: 2635, enabled: true, why: "Braddan Bridge: the retaining wall runs to 2,635 (2023 74.6-75.2 s)"}
+  # Rough verges from the film survey (15 Dec, review-v0.29.0 finding 8, plan 7; pipeline/rough_verges.py): every 2023
+  # row (high or med) on a grass-faced edge whose note says long, tall, rough, dry, overgrown or uncut grass, wildflowers
+  # or bracken gets the hand entries' rough verge (verge_strips moor_verge, 2 m) and tussock clumps (moor_cover patches),
+  # joined where under join_m apart; a stretch with a film sod bank draws the bank in the moor's dry turf (bank_moor).
+  # Hand entries win where they overlap. About 2.9 side-km more (0.29.0: 1.2). SEEN: where (each entry's rows and film
+  # times); ESTIMATED: width, mix, density, sizes. skip_m: the Mountain (its own moor). enabled: false = the hand list.
+  rough_verges_survey: {enabled: true, join_m: 30, min_len_m: 25, skip_m: [[40900, 55400]], width_m: 2.0, to_edge_m: 4.0,
+                        m2: 3.0, height_scale: 0.55, bank_moor: true}
   survey_heights:
     enabled: true
     vary: 0.10
