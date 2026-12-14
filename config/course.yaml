@@ -660,6 +660,20 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # (sector 3) styles first and is the only one that adds the buildings the map lacks; Scenery._film_style (sector 1)
   # styles what it did not reach. Both adding drew each film-only house twice.
   film_buildings_missing: false
+  # One pub, one footprint (14 Dec, docs/reviews/landmarks-top20.md items 1-2; pipeline/film_buildings.py point 4).
+  # one_pub: a film `pub`/`hotel` row types only the one footprint chosen for it (none if it has none), and a pub or
+  # hotel row within pub_clear_m of a named pub below types and adds nothing (SEEN 2023 onboard 106.7 s: one Railway
+  # Inn; the build had three "pubs" beside it from the 107.3 s row). landmark_blocks_add: no film-added building where
+  # a landmark's footprint stands on that side within add_slack_m (Kate's Cottage stood twice). false = as 0.25.
+  # pub_landmarks: config/landmarks.yaml names of the real pubs and hotels on the course (not every `model: inn`,
+  # which also draws a school, a bank and the Town Hall).
+  film_buildings:
+    one_pub: true
+    pub_clear_m: 80
+    landmark_blocks_add: true
+    pub_landmarks: ["Quarterbridge pub", "Railway Inn, Union Mills", "The Crosby", "Halfway House", "The Hawthorn (Greeba)",
+                    "Ballacraine Hotel", "Glen Helen Hotel", "The Mitre, Kirk Michael", "The Raven, Ballaugh", "Sulby Glen Hotel",
+                    "Ginger Hall", "The Central, Parliament Square", "The Swan, Parliament Square", "Creg-ny-Baa"]
   # Manx house types (pipeline/house_types.py, 12 Dec): near-rectangular houses within reach_m of the road edge are drawn
   # as a semi, terrace, cottage, bungalow, detached, villa, farmhouse, shop or pub (type from the film row, else the rule);
   # within near_m windows and doors are set back in the wall and the small parts (kind HouseTrim, drawn to 250 m) are added.

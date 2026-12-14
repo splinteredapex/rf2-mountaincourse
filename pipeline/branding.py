@@ -24,6 +24,11 @@ PANELS = ASSETS / "panels"
 MATERIAL = "bld_brand"
 FONT_DIRS = [Path("C:/Windows/Fonts"), Path("/usr/share/fonts/truetype/dejavu"), Path("/usr/share/fonts/truetype/liberation"),
              Path("/usr/share/fonts/truetype/liberation2")]
+# BRANDING_FONTS=<dir>: a folder of extra fonts for re-rendering the panels (e.g. the OFL UnifrakturMaguntia for Ginger
+# Hall's blackletter, assets/branding/SOURCES.md); the rendered panels are committed, so a build never needs it
+import os as _os
+if _os.environ.get("BRANDING_FONTS"):
+    FONT_DIRS.insert(0, Path(_os.environ["BRANDING_FONTS"]))
 
 
 @functools.lru_cache(maxsize=1)

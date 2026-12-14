@@ -30,6 +30,9 @@ fonts:
   sans_bold: [arialbd.ttf, LiberationSans-Bold.ttf, DejaVuSans-Bold.ttf]
   sans: [arial.ttf, LiberationSans-Regular.ttf, DejaVuSans.ttf]
   serif_heavy: [georgiab.ttf, DejaVuSerif-Bold.ttf, LiberationSerif-Bold.ttf]   # wide bold sign serif (Georgia Bold)
+  # Ginger Hall's blackletter (14 Dec): UnifrakturMaguntia (SIL OFL, Google Fonts), found through BRANDING_FONTS=<dir>
+  # (pipeline/branding.py); Palatino Bold if it is missing
+  blackletter: [UnifrakturMaguntia-Book.ttf, palab.ttf, DejaVuSerif-Bold.ttf]
 
 panels:
   # ---- Grandstand control tower, three bands round the box (photographs Geograph 8170923 of 6 Oct 2025 and 8155090 of
@@ -135,6 +138,16 @@ panels:
     size_m: [4.2, 0.3]
     items:
       - {text: "THE QUARTERBRIDGE", font: serif_bold, ink: "#141414", box: [0.0, 0.0, 1.0, 1.0], spacing: 0.06}
+
+  # ---- Ginger Hall, the front over the ground-floor arches (14 Dec, docs/reviews/landmarks-top20.md item 8). SEEN 2023
+  # onboard 657.2 s: "...Hotel" in black blackletter on the white render over the arched ground floor, between the
+  # floors; photographs in config/landmarks.yaml (Chris's set, CAMRA, gef.im 29 Nov 2023): GINGER HALL HOTEL on both
+  # street faces, blackletter, black. ESTIMATED: the face (UnifrakturMaguntia, OFL, stands in for the sign-writer's
+  # blackletter), the size, upper and lower case as the film shows "Hotel".
+  gh_name:
+    size_m: [5.2, 0.62]
+    items:
+      - {text: "Ginger Hall Hotel", font: blackletter, ink: "#101010", box: [0.0, 0.0, 1.0, 1.0], spacing: 0.04}
 
   # ---- Creg-ny-Baa, both front gables (2023 onboard 1144.0-1146.5 s: CREG·NY·BAA bowed over a straight second line,
   # dark brown Roman capitals with serifs on the cream render, dots between the words). SEEN: words, arch, serif

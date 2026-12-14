@@ -133,6 +133,12 @@ and footprints, the correction is an anchor in `data/film_anchors.csv`, applied 
 - **Buildings** (`pipeline/film_buildings.py`, `film_buildings`): each `building` row restyles the mapped building
   beside it (wall colour, roof, storeys, kind, read from the row's value and notes), or adds one where the map has
   none (footprint size ESTIMATED by kind, at the row's setback). `build/<section>/film_buildings.csv` lists both.
+  One pub, one footprint (14 Dec, `film_buildings.one_pub`, review `docs/reviews/landmarks-top20.md` items 1-2): a
+  `pub` or `hotel` row types only the one footprint chosen for it, whatever its film or confidence; within
+  `pub_clear_m` (80 m) of a named pub (`pub_landmarks`) it types and adds nothing, and the build prints and lists the
+  rows it dropped. No building is added from a row where a landmark's footprint stands (`landmark_blocks_add`). The
+  pub audit of the same day re-typed five rows that the frames show are houses or a school, and Kate's Cottage's
+  row (logged as the Creg-ny-Baa pub) became the cottage, with its film anchor re-checked (`data/film_anchors.csv`).
 - **Hedge bases** (`hedge_bank_from_film`): `hedge_bank` gets a turf bank under the hedge, `hedge` goes down to the
   verge. Before, a random share of hedges stood on a bank.
 - **Railings** (`survey_railings`): a `railings` edge is posts and rails in the colour the notes name, on a low wall
