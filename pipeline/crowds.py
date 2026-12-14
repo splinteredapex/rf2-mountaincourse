@@ -1302,6 +1302,11 @@ class Life:
             # in the pit rows on the pit side (film.busy.pit_rows): behind the first real edge past the pit lane
             got = None
             gs_ = d.edges_at(j, col, hard=True)
+            if self.sf_step_on() and not any(mu_ - 0.2 <= g_[0] <= mu_ + setback + max(depth, 0.0) + 1.0 for g_ in gs_):
+                # film.busy.start_finish.step: nothing stands where they would (the white apron wall at Glencrutchery
+                # Road, the stone wall past the pit exit, are at the strip's edge, in front of them): on the step at
+                # pit-lane level behind it, as the films show them (heads and shoulders over the pit wall)
+                return self._sf_where(j, col, mu_, setback, depth)
             for k_, g_ in enumerate(gs_):
                 room_ = gs_[k_ + 1][0] - g_[1] if k_ + 1 < len(gs_) else 1e9
                 if g_[0] >= mu_ - 1.6 and room_ >= setback + 0.5:
@@ -1382,6 +1387,79 @@ class Life:
         return bool((self.busy_cfg().get("start_finish") or {}).get("enabled", False)) \
             and os.environ.get("CROWD_SF", "1") != "0"
 
+    def sf_step_cfg(self):
+        """crowds.yaml film.busy.start_finish.step: what the start/finish crowd stands on ({} when off)."""
+        if not self.sf_on():
+            return {}
+        st_ = (self.busy_cfg().get("start_finish") or {}).get("step") or {}
+        return st_ if st_.get("enabled", False) and os.environ.get("CROWD_SF_STEP", "1") != "0" else {}
+
+    def sf_step_on(self):
+        return bool(self.sf_step_cfg())
+
+    def sf_step(self, j, col, u=None):
+        """film.busy.start_finish.step at station j, side col (the pit side in the pit rows): (front face, depth, top z,
+        "step"), made once per station and side and drawn by draw_supports with the supports. Glencrutchery Road
+        (0.26.0 lap): the drawn ground behind the pit strip falls 0.2-0.7 m below the road (the elevation model), so
+        the film's people stood with their heads under the pit wall's top seen from the saddle and the render showed
+        none. The films show them on the paved apron at about pit-lane level, the low white wall at their waist (2023
+        1265.6 s) and their heads and shoulders over the pit wall (2025 1047.4-1048.0 s; at the Grandstand wall heads
+        0.6 m over the 1.1 m stone wall, 2023 13.9 s). The step's top: the strip's outer edge plus top_m, raised in
+        0.1 m steps (up to raise_max_m) until a rider sees the head of someone standing `u` beyond the road edge
+        (edges.sight); front face against the back of the wall at the strip's edge, depth_m deep, cut short at a
+        building. SEEN: the people and their level against the walls. ESTIMATED: the step, its top, depth and front."""
+        key = (int(j), int(col))
+        if key in self.sup:
+            return self.sup[key]
+        cf = self.sf_step_cfg()
+        mu_ = self.pit_min_u(j, col) if (cf and self.sc.pit_rows[j]) else None
+        if not mu_:
+            self.sup[key] = None
+            return None
+        ap_ = float((self.busy_cfg().get("pit_rows") or {}).get("apron_m", 1.5))
+        strip = mu_ - ap_                                       # the pit strip's width here
+        far_ = strip + float(cf.get("front_beyond_strip_m", 0.6))
+        dep = float(cf.get("depth_m", 4.0))
+        ok_ = 0.0
+        for q in np.arange(0.3, dep + 0.01, 0.5):               # clear of buildings (the Grandstand) along its depth
+            x, y, *_ = self.pos(j, col, far_ + q)
+            if not self.free(x, y, 0.3):
+                break
+            ok_ = q
+        dep = min(dep, ok_ + 0.2)
+        if dep < 1.3:
+            self.sup[key] = None
+            return None
+        z_ref = self.pos(j, col, max(strip - 0.3, 0.0))[2]     # the pit lane at its outer edge (on the road plane)
+        top = z_ref + float(cf.get("top_m", 0.0))
+        u_ = float(np.clip(u if u is not None else far_ + 1.5, far_ + 0.45, far_ + dep - 0.45))
+        if self.sight_on:
+            for k_ in range(int(round(float(cf.get("raise_max_m", 0.3)) / 0.1)) + 1):
+                if self.sight_margin(j, col, u_, top + 0.1 * k_, strict=False) >= 0.0:
+                    if k_:
+                        self.dbg["sf_step_raised"] = self.dbg.get("sf_step_raised", 0) + 1
+                    top += 0.1 * k_
+                    break
+            else:
+                self.dbg["sf_step_hidden"] = self.dbg.get("sf_step_hidden", 0) + 1
+        # never under the drawn ground along its depth
+        zg_ = max(self.pos(j, col, far_ + q)[2] for q in np.arange(0.0, dep + 0.01, 0.5))
+        top = max(top, zg_ + 0.05)
+        self.sup[key] = (float(far_), float(dep), float(top), "step")
+        self.sup_info[key] = (0.0, round(top - z_ref, 2))
+        return self.sup[key]
+
+    def _sf_where(self, j, col, mu_, setback, depth):
+        """where() on the start/finish step (film.busy.start_finish.step): (metres beyond the road edge, lift, (j, col))."""
+        u = mu_ + setback + float(self.rng.uniform(0.0, max(depth, 0.0) + 0.6))
+        got = self.sf_step(j, col, u)
+        if got is None:                                         # no room for the step: as before it (on the ground)
+            return u, 0.0
+        far_, dep_, top, _ = got
+        u = float(np.clip(u, far_ + 0.45, far_ + dep_ - 0.45))
+        self.dbg["sf_step_people"] = self.dbg.get("sf_step_people", 0) + 1
+        return u, top - self.pos(j, col, u)[2], (int(j), int(col))
+
     def pit_min_u(self, j, col):
         """film.busy.pit_rows: metres beyond the road edge before which nobody stands at station j on side col: past the
         pit lane and its apron (the pit strip's width plus apron_m) in the pit rows on the pit side; 0 elsewhere. None
@@ -1443,6 +1521,11 @@ class Life:
         ray = ze + (zp - ze) * np.hypot(L, us_ - ue) / dp
         return float(np.min(ray - (np.asarray(zg, float) + hs_))) - (float(s.get("min_clear_m", 0.0)) if strict else 0.0)
 
+    def sight_fallback(self):
+        """crowds.yaml edges.sight.film_fallback ({} when off or CROWD_SIGHT_FALLBACK=0)."""
+        fb_ = ((self.c.get("edges") or {}).get("sight") or {}).get("film_fallback") or {}
+        return fb_ if fb_.get("enabled", False) and os.environ.get("CROWD_SIGHT_FALLBACK", "1") != "0" else {}
+
     def _where_sight(self, j, col, beyond, far, room, tall, mode, allow_hidden):
         """where() with edges.sight: placed where the drawn ground puts them if a rider sees their head there; else, for
         people the films show, the nearest spot nearer the edge from which the head shows (the top of a falling field
@@ -1486,6 +1569,28 @@ class Life:
                 if self.sight_margin(j, col, b_, ztop) >= 0.0:
                     self.dbg["support_people"] = self.dbg.get("support_people", 0) + 1
                     return b_, ztop - self.pos(j, col, b_)[2], (j, col)
+                fb_ = self.sight_fallback()
+                if fb_:
+                    # edges.sight.film_fallback (review-v0.26.0 finding 1: 24 film stretches, 184 heads, none seen): the
+                    # films show these people, so their support may rise past its kind's max_m, up to the fallback's,
+                    # until a rider sees their heads (not the shoulders' 0.45 m margin). Brandish inside, 57,830 R: the
+                    # 2025 film's 30+ on the bank top under the trees, behind a hedge on a bank, the field falling
+                    # 2-3 m behind it
+                    fmx_ = float((fb_.get("max_m") or {}).get(sty_, mx_))
+                    for zt_ in np.arange(ztop, z_edge + fmx_ + 0.001, 0.1):
+                        if self.sight_margin(j, col, b_, float(zt_), strict=False) >= 0.0:
+                            ztop = float(zt_)
+                            self.sup[(int(j), int(col))] = (far_, dep_, ztop, sty_)
+                            self.sup_info[(int(j), int(col))] = (round(float(tall), 2), round(ztop - z_edge, 2))
+                            self.dbg["sight_fallback_support"] = self.dbg.get("sight_fallback_support", 0) + 1
+                            return b_, ztop - self.pos(j, col, b_)[2], (j, col)
+        if seen and self.sight_fallback() and s.get("step_forward", True):
+            # edges.sight.film_fallback, no support: nearer the edge, to the first spot a rider sees their head from
+            lo = max(far + float(s.get("behind_edge_m", 0.45)), float(e.get("min_from_road_m", 1.5)))
+            for b_ in np.arange(beyond, lo - 0.01, -0.5).tolist() + [lo]:
+                if b_ >= lo - 1e-6 and self.sight_margin(j, col, b_, self.pos(j, col, b_)[2], strict=False) >= 0.0:
+                    self.dbg["sight_fallback_forward"] = self.dbg.get("sight_fallback_forward", 0) + 1
+                    return float(b_), 0.0
         self.dbg["hidden_behind_edge"] = self.dbg.get("hidden_behind_edge", 0) + 1
         if seen:
             self.dbg["hidden_film_seen"] = self.dbg.get("hidden_film_seen", 0) + 1
@@ -1534,7 +1639,10 @@ class Life:
                     talls.append(float(g_[2]))
         need = float(np.median(talls)) - float(e.get("show_above_m", 1.15))
         got = None
-        if not self.sup_skip[j] and need <= float((sp.get("max_m") or {}).get(style, 1.6)):
+        mx_ = float((sp.get("max_m") or {}).get(style, 1.6))
+        if self._seen is not None and self._seen[0]:          # edges.sight.film_fallback: film-seen people
+            mx_ = max(mx_, float((self.sight_fallback().get("max_m") or {}).get(style, mx_)))
+        if not self.sup_skip[j] and need <= mx_:
             dep = min(float(sp.get("depth_m", 3.0)), float(room) - 0.3)
             # clear of buildings and side roads along its depth (sampled every 0.5 m); cut short at the first clash
             ok_ = 0.0
@@ -1553,8 +1661,12 @@ class Life:
     def support_try(self, j, col, style):
         """A support at station j on side col where nobody was placed (to join the supports of a run or round off its
         ends): as support_at, from the edge drawn there. None where there is no edge or no room."""
-        if not 0 <= j < self.d.n or self.sc.pit_rows[j]:
+        if not 0 <= j < self.d.n:
             return None
+        if self.sc.pit_rows[j]:
+            # the start/finish step runs on between the people on it (film.busy.start_finish.step); nothing else here
+            g = self.sf_step(j, col) if style == "step" else None
+            return g if (g is not None and g[3] == style) else None
         if (int(j), int(col)) in self.sup:
             g = self.sup[(int(j), int(col))]
             return g if (g is not None and g[3] == style) else None
@@ -1694,7 +1806,9 @@ class Life:
                              ([(b[0], b[1], z_) for b, z_ in zip(B, zt2)], face_m),
                              ([(c[0], c[1], z_) for c, z_ in zip(C, zC)], None)]
                 else:
-                    deck = d.lay.mesh("Spectators", "fence", xm, ym)
+                    # timber staging; the start/finish step (film.busy.start_finish.step) in its own look, concrete
+                    deck = d.lay.mesh("Spectators", str(self.sf_step_cfg().get("look", "bld_concrete")) if style == "step"
+                                      else "fence", xm, ym)
                     rows_ = [([(a[0], a[1], z_ - 0.1) for a, z_ in zip(A, zA)], deck),
                              ([(a[0], a[1], z_) for a, z_ in zip(A, zt)], deck),
                              ([(b[0], b[1], z_) for b, z_ in zip(B, zt)], deck),
@@ -2985,7 +3099,7 @@ class Life:
                       f"card top under road + 0.9 m {self.dbg['sight_sunk_share_pct']} %, head hidden "
                       f"{self.dbg['sight_hidden_share_pct']} %; stepped forward {self.dbg.get('sight_stepped_forward', 0)}, "
                       f"hidden tries {self.dbg.get('sight_hidden_tries', 0)}")
-        uns = sum(v for k_, v in by.items() if k_ not in ("stand", "bank", "support_bank", "support_staging"))
+        uns = sum(v for k_, v in by.items() if k_ not in ("stand", "bank", "support_bank", "support_staging", "support_step"))
         return {"people": len(self.feet), "over_m": tol, "by_support": by, "unsupported": uns}
 
     def film_cap_write(self, out: Path):
@@ -3017,6 +3131,13 @@ class Life:
               f"(not seated: " + ", ".join(f"{k_[11:]} {v_}" for k_, v_ in sorted(self.dbg.items()) if k_.startswith("verge_seat_")) + ")" +
               (f"; edge's near face where too narrow, quartiles {np.round(np.percentile(self._vs_near, [25, 50, 75]), 2).tolist()} m"
                if getattr(self, "_vs_near", None) else ""))
+        # review-v0.26.0 finding 1: a film stretch with 5+ heads where a rider sees nobody is a build warning
+        blind = [r for r in rows if r[4] >= 5.0 and r[9] == 0]
+        self.dbg["film_cap_blind_stretches"] = len(blind)
+        self.dbg["film_cap_blind_heads"] = round(sum(r[4] for r in blind), 1)
+        for r in sorted(blind):
+            print(f"WARNING film stretch {r[0]:.0f}-{r[1]:.0f} {r[2]} ({r[3]}, {r[7]}): {r[4]:.0f} heads in the film, "
+                  f"{r[5]} placed, none seen from the saddle")
 
     # .............................................................. run
     def build(self, out: Path, race_day: bool):

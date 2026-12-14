@@ -526,7 +526,18 @@ grandstand:
   # concrete slabs; it was grass), and the low white-painted wall with gaps between the pit lane and that apron (SEEN,
   # photographs 2013, 2023). ESTIMATED: the wall's run, its height 0.85 m, a 3 m gap every 18 m.
   apron:       {from_m: -200, to_m: 40, to_beyond_edge_m: 48, material: hardstanding}
-  apron_wall:  {enabled: true, from_m: -178, to_m: -22, beyond_strip_m: 0.4, height_m: 0.85, gap_every_m: 18.0, gap_m: 3.0, look: render_white}
+  # railing (14 Dec): grey steel railings behind the white wall, across its gaps too, with the crowd behind them (SEEN:
+  # 2023 film 1265.6 s, grey barriers at the wall with people behind; 2025 film 1047.4-1048.0 s, "a line of people
+  # behind the low white wall and grey railings"). ESTIMATED: a plain post-and-rail form, its height, post pitch and
+  # set-back. Not an edge (the crowd sees through it). enabled: false = as 0.26.0.
+  apron_wall:  {enabled: true, from_m: -178, to_m: -22, beyond_strip_m: 0.4, height_m: 0.85, gap_every_m: 18.0, gap_m: 3.0, look: render_white,
+                railing: {enabled: true, height_m: 1.1, post_every_m: 2.3, behind_m: 0.15, look: metal_grey}}
+  # The rough stone wall past the pit exit, at the far side of the pit strip as drawn (it narrows from +50 m), with the
+  # crowd right behind it (SEEN: 2023 film 12.5-15.0 s, "about 40 standing right behind the rough stone wall", heads about
+  # 0.6 m over it; data/raceday_survey.csv 0-69 L). 0.26.0 drew no wall there: the crowd stood on open lawn. ESTIMATED:
+  # its ends, height 1.1 m, width, and its line (the film shows a narrower exit lane than the 14 m strip the build draws).
+  # enabled: false = as 0.26.0.
+  exit_wall:   {enabled: true, from_m: 0, to_m: 66, beyond_strip_m: 0.4, height_m: 1.1, width_m: 0.5}
   # 2025: the scoreboard was dismantled in 2020 and not replaced (seen: review-v15 4.1 item 1, sources there)
   scoreboard:  {enabled: false, from_m: -140, to_m: -60, beyond_edge_m: 5.0, height_m: 7.0}   # estimated: opposite the Grandstand; not on the map
   # Race-week LED screen opposite the Grandstand, about 8 x 5 m, top about 9 m, facing the stands and up the road
