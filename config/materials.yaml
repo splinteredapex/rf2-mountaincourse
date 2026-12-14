@@ -440,6 +440,10 @@ cc0:
   # cell's mean colour (set against the 2023 onboard, s_42500-s_54000). enabled: false = the drawn atlas (pipeline/moorart.py)
   # as today; true = the photo atlas. Same atlas size and layout: no memory, geometry or UV change. Rebuild with
   # `python pipeline/textures.py lap --only veg_moor` and compare. ESTIMATED: how each reads in the game.
+  # Moor plant colours (capture review 0.19.2 WP5/WP6: "moor too yellow", lime tussocks and fringe): pipeline/moorart.py
+  # PALETTES. film = olive-straw tips and more dead blades, as the 2023/2025 onboards' moor grass (SEEN hue; ESTIMATED
+  # levels). v2 = as 0.19.2. Rebuild with `python pipeline/textures.py <section> --only veg_moor`.
+  moor_art: {palette: film}
   moor_photo:
     enabled: false
     cells:
@@ -689,3 +693,21 @@ materials:
 
 # Anything not listed (a new material from the scenery layer) gets this, so nothing renders untextured.
 default:           {shader: two_stage, detail: concrete, macro: {gen: wall, tile_m: 32}, colour: [120, 118, 112], spec: [0.05, 8]}
+
+# Field by field colour on the near terrain (capture review 0.19.2 WP7, "flat fields": FIELDS on 32 captures, 13-17 km,
+# Sulby, Ballaugh; pipeline/fieldtint.py). Each mapped field parcel's vertex colour: `measured` of the way to its own
+# Sentinel-2 colour against the median parcel (SEEN, 16 May 2025), times a June state picked per parcel (grazed,
+# silage cut, standing hay: ESTIMATED shares and colours, set against the 2023 onboard at 4.6, 16.8 and 30.5 km),
+# times [1, 1 - desat, 1 - desat/2] (green down: the films' fields are muted, the game's were saturated). Clipped to
+# [0.6, max]. Applies to `materials`. enabled: false = as 0.19.2 (one smooth green).
+field_parcels:
+  enabled: true
+  materials: [field, grass_terrain]
+  cell_m: 8
+  measured: 0.8
+  desat: 0.12
+  max: 1.1
+  states:
+    grazed: {share: 0.5, rgb: [0.92, 0.98, 0.90]}
+    silage: {share: 0.3, rgb: [1.10, 1.06, 0.84]}
+    hay:    {share: 0.2, rgb: [1.18, 1.04, 0.72]}

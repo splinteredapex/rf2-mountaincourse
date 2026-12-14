@@ -1200,6 +1200,10 @@ def build(section_name: str, config=None, profile_only=False):
         z0 = float(round(zc[core].min()))
     else:
         e0, n0, z0 = float(pe.mean()), float(pn.mean()), float(zc.mean())
+    import fieldtint                                   # field by field vertex colour (vcol.colours) needs the world place
+    fieldtint.ORIGIN[0] = (e0, n0)
+    _ft_r = float(cfg.get("far_terrain", {}).get("max_distance_m", 1500.0)) + 200.0
+    fieldtint.BOX[0] = (float(pe.min()) - _ft_r, float(pn.min()) - _ft_r, float(pe.max()) + _ft_r, float(pn.max()) + _ft_r)
 
     # ---- cross-section offsets, far right (-) to far left (+); the road part scales with the width
     half = width / 2.0                                         # per station

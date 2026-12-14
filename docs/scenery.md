@@ -812,3 +812,41 @@ the film's alignment), so the race-day air fence (rows from 1,921 m) starts past
 Not done here: the cafe's stepped tiers, stair and signage (its name was not readable in the frames; the Motul flags and
 fence print are partner art and stay private); the Ginger Hall fence print (partner art); the Hillberry picket
 silhouettes (57.9 km, far hedges) and the Signpost and Nook hedge shells (58.9-59.8 km), which are WP1's re-class.
+
+## Moor plants, moor water, far slabs and fields (capture review 0.19.2 WP5 + WP7, 13-14 Dec)
+
+`docs/capture-review-0.19.2.md` work packages 5 (the Mountain moor: plant height, colour, the blue water bands) and 7
+(far slabs, flat fields), checked against the 2023 and 2025 onboards at true stations (`tools/film_survey.py frame`) in
+four section builds, before and after, with offline renders (legacy look, `--triple --height 0.9`) and film sheets in
+`out/moor_fields/` (not committed). Every change has its own switch; SEEN and ESTIMATED are in each config comment.
+
+| Fault (captures) | SEEN in the films | Fix | Switch |
+| --- | --- | --- | --- |
+| Dark domes and lime cones on the moor, 1.5-2.5 m (MOORDOME, GORSE: c026_015, c028_024/025, c024_009-017) | 46.9-54.6 km: low moor grass and heather to the verge, no bush on the high moor; gorse in low patches only on the lower slopes (41.3-42.1 km) | They were moor-atlas **gorse**: the mapped-scrub shrubs drawn as moor plants (3,994 in 46-55 km) and the open moor's 1-6 % gorse. Above `gorse_below_m` (300 m) no gorse: mapped scrub becomes heather (40 %, `scrub_heather`) or tussock, bank gorse heather; below, 2 % gorse at 0.55 x the height; heather 0.7 x the spread; nothing over 0.45 m within 4 m of the road edge | `scenery.moor_cover.v2.film_fit` |
+| Moor too yellow, lime tussocks and fringe (MOORCOL) | tawny straw over olive, green only at the heart and on the verge | `veg_moor` palette `film`: olive-straw tips (was lime 118, 132, 70), more of last year's dead blades in each tussock, the fringe's green strip straw-green | `config/materials.yaml` `moor_art.palette` (`v2` = as 0.19.2) |
+| Blue water band down the slope at 42.0-42.2 km (WATER: c024_012-014) | no open water on the moor; the burns run in rushy gullies | mapped streams, drains and ditches on ground above 230 m drawn as a line of rush and tussock clumps every 2.5 m, not a 1.8 m sky-reflecting ribbon (1.9 km in 46-55 km, 2.0 km in 41.7-43.2 km) | `scenery.moor_streams` |
+| Flat pale-green slabs (FARFLAT, worst 16 c005_025 Ballahutchin, c025_001 42,733) | a field's far edge of single crowns over dark shade; the plantation at 42.7 km dark | FarWoods/FarHedges flanks within 300 m of the course (eased from 80 m): foot 2.6 x further out (a crown's slope, not a wall), shade 0.45 of the canopy colour (was 0.82), crown strip 1.8 x taller | `horizon.near_flanks` |
+| Lowland fields drawn as moor (FIELDS: 16.2-17.7 km; found in the section build: 6,786 of 7,000 ground faces within 150 m of 16,801 m were `scrub`, the moor mosaic) | green enclosed fields over the hedges | the satellite land cover's "shrub" beat the map's meadows (the union per material kept field ahead of scrub in the order): the map's enclosed farmland (meadow, farmland... not "grassland") is taken out of the cover's scrub, so the field and its parcel tint show (104 ha in 16.35-17.3 km). The meadows drive as `grass`, no longer `rough_grass` | `scenery.farmland_over_cover` |
+| Fields one smooth saturated green (FIELDS, SAT: 16.2-17.7 km, Sulby) | June fields side by side in different greens: grazed, silage cut pale, hay standing tawny | each mapped field parcel's vertex colour from its own Sentinel-2 colour (0.8 of the way from the median parcel) x a June state per parcel (grazed 50 %, silage 30 %, hay 20 %) x green down 12 % (`pipeline/fieldtint.py`) | `config/materials.yaml` `field_parcels` |
+
+Cost (section builds, Full detail, worst 180-degree view, before -> after): 46-55 km 346,931 / 256 -> 345,793 / 253;
+41.7-43.2 km 216,223 / 184 -> 213,781 / 181; 16.35-17.3 km 260,372 / 188 -> 260,348 / 197 (the meadows are their own
+ground objects); 4.0-5.0 km unchanged (392,350 / 277; 86 ha of meadow out of the cover's scrub).
+Textures unchanged in size (same atlas). The moor-stream rushes add objects away from the road (46-55 km: 1,986 -> 2,055
+scenery objects in all, about +0.5 k lap-wide GMTs: watch the load time); none in the worst views.
+
+Not done or not proven:
+- **The pale-blue bands in the valley at 50.9-53.0 km** (c027_030, c028_001-007, c028_019/021): not in the offline
+  renders of 0.19.2, 0.20.0 or this build. They lie where the elevation model is flat at 144.5 m over West Baldwin
+  Reservoir (3.5 km south-west of 51,182, 56 degrees right of the road), which the far land draws dark grey (56, 62, 60).
+  Neither film shows the water from the road there. Check in the game whether it still shows; if it does, the far land's
+  water polygons want the colour of the land round them.
+- Field boundaries in the near terrain: the parcel tint changes colour field by field, but the edges are only as sharp as
+  the terrain's vertices (tens of metres); the hedge lines stay the far hedges' job (WP1).
+- The Ballahutchin slab (4.57 km) is only partly fixed: the shell now ends in a ragged crown line and is darker, but
+  its face is still a flat wall of shade at eye height (sheet 04567); the field before it renders green where the 2023 film
+  has standing hay (the parcel's state is chosen by hash).
+- Seen edge-on, a few tussock cards still read as small dark flat shapes at 53.3 km (sheet 53309); the plant cards
+  are WP5's next step if the game shows the same.
+- The far shells still have no normals of their own (docs/far-view.md item 4).
+- The Bray Hill sea sight line (WP7 fix 3) was fixed in 0.19.3 (`horizon.fill_terrain_gap`).

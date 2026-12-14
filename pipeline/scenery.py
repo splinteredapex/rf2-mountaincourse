@@ -585,7 +585,12 @@ class Scenery:
         def add(mat, g):
             if mat and g.geom_type in ("Polygon", "MultiPolygon"):
                 layers.append((mat, g))
+        cover_scrub, scrub_at = [], None
         for r, g in self.landcover:
+            if LANDCOVER.get(r["subtype"]) == "scrub" and g.geom_type in ("Polygon", "MultiPolygon"):
+                cover_scrub.append(g)          # kept apart: mapped farmland may win over it (farmland_over_cover)
+                scrub_at = len(layers) if scrub_at is None else scrub_at
+                continue
             add(LANDCOVER.get(r["subtype"]), g)
         for r, g in self.landuse:
             add(LANDUSE.get(r["class"]) or LANDUSE.get(r["subtype"]), g)
@@ -607,6 +612,20 @@ class Scenery:
         self.pasture = unary_union(farm).intersection(self.area) if farm else None
         if self.pasture is not None:
             shapely.prepare(self.pasture)
+        # The satellite land cover's "shrub" (scrub, the moor mosaic) used to beat the map's meadows and farmland, as the
+        # union per material keeps a material's first place in the order and the cover's "grass" put field first: from
+        # Ballacraine to Ballaugh most mapped fields were drawn as moor (capture review 0.19.2 WP7, mf_fld at 16.8 km:
+        # 6,786 of 7,000 ground faces within 150 m scrub, the map has meadow there). scenery.farmland_over_cover
+        # (default on) takes the enclosed farmland (self.pasture: meadow, farmland... not "grassland") out of the cover's
+        # scrub, so the map's field shows there and takes the field parcel tint. A map's own scrub/heath (iom_land) stays.
+        # SEEN: green enclosed fields beside the road at 16-17 km (2023 onboard, Harrison 2025). Off = 0.19.2.
+        if cover_scrub:
+            cs = unary_union(cover_scrub)
+            if self.c.get("farmland_over_cover", True) and self.pasture is not None:
+                before_ = cs.intersection(self.area).area
+                cs = cs.difference(self.pasture)
+                self.stats["cover_scrub_to_field_ha"] = round((before_ - cs.intersection(self.area).area) / 1e4, 1)
+            layers.insert(scrub_at, ("scrub", cs))          # its old place in the order
         # union per material, in priority order (later wins)
         order, merged = [], {}
         for m, g in layers:
@@ -2108,8 +2127,11 @@ class Scenery:
             else:
                 pr = {"tussock": 0.8, "rush": 0.1, "bracken": 0.1}
             look = str(rr.choice(list(pr), p=list(pr.values())))
+            if look == "gorse" and self._moor_fit() and self._moor_gorse_share(float(z[q]), 1.0) <= 0.0:
+                look = "heather"                    # film_fit: no gorse on the high moor's banks either
             (h0, h1), (r0, r1) = moorart.SIZES[look]
             h_, r_ = rr.uniform(h0, h1), rr.uniform(r0, r1) * 0.85
+            h_, r_ = self._moor_size(look, h_, r_, x[q], y[q])
             kd = self._moor_kind(h_, r_, x[q], y[q])
             m0 = lay.mesh(kd, "veg_moor", x[q], y[q])
             m0.mark_near = True
@@ -2228,6 +2250,41 @@ class Scenery:
             k += 1
         return str(tiers[k][1])
 
+    def _moor_fit(self):
+        """scenery.moor_cover.v2.film_fit when enabled (capture review 0.19.2 WP5/WP6), else None."""
+        ff = (((self.c.get("moor_cover") or {}).get("v2") or {}).get("film_fit") or {})
+        return ff if ff.get("enabled", False) else None
+
+    def _moor_size(self, look, h, r, x, y):
+        """A moor plant's height and half-width after film_fit: each look scaled ([height, width] x), and nothing taller
+        than near_max_h_m within near_m of the road edge (WP5 fix 1: "halve the tall plants near the road, 4 m road
+        clearance"; the films show a grass verge and low moor grass to the tarmac, no bush). Off: unchanged."""
+        ff = self._moor_fit()
+        if not ff:
+            return h, r
+        sc_ = (ff.get("scale") or {}).get(look)
+        if sc_:
+            h, r = h * float(sc_[0]), r * float(sc_[1])
+        near_m = float(ff.get("near_m", 0.0))
+        if near_m > 0:
+            if not hasattr(self, "_st_tree"):
+                self._st_tree = cKDTree(np.c_[self.pe, self.pn])
+            d_, i_ = self._st_tree.query([x, y])
+            if d_ - float(self.half[int(i_)]) < near_m and h > float(ff.get("near_max_h_m", 0.45)):
+                k_ = float(ff.get("near_max_h_m", 0.45)) / h
+                h, r = h * k_, r * max(k_, 0.7)
+        return h, r
+
+    def _moor_gorse_share(self, z, default):
+        """Share of gorse among the open moor's plants at ground height z: film_fit.gorse_share [below gorse_below_m,
+        above] (the films show none on the high moor, 44-54 km; a little on the lower slopes). Off: `default`."""
+        ff = self._moor_fit()
+        if not ff or ff.get("gorse_share") is None:
+            return default
+        gb = float((((self.c.get("moor_cover") or {}).get("v2") or {}).get("gorse_below_m", 300.0)))
+        lo, hi = ff["gorse_share"]
+        return float(lo) if z < gb else float(hi)
+
     def _moor_tint(self, xy, verge=False, share=0.6):
         """The colour a plant standing at xy (world e, n) takes from the moor ground under it: `share` of the ground's own
         vertex colour (patch and drift, pipeline/vcol.py), so a clump in a heather drift is darker and one in a flush
@@ -2305,10 +2362,11 @@ class Scenery:
                     elif u < wh[q] * 0.9 + wf[q] * 0.9:
                         look = str(rng.choice(["rush", "bracken", "tussock"], p=[0.55, 0.2, 0.25]))
                     else:
-                        pg = 0.06 if z[q] < gorse_below else 0.01
+                        pg = self._moor_gorse_share(z[q], 0.06 if z[q] < gorse_below else 0.01)
                         look = str(rng.choice(["tussock", "heather", "bilberry", "gorse"], p=[0.86 - pg, 0.09, 0.05, pg]))
                     (h0, h1), (r0, r1) = moorart.SIZES[look]
                     h_, r_ = rng.uniform(h0, h1), rng.uniform(r0, r1)
+                    h_, r_ = self._moor_size(look, h_, r_, x[q], y[q])
                     kd = self._moor_kind(h_, r_, x[q], y[q])
                     m0 = lay.mesh(kd, "veg_moor", x[q], y[q])
                     m0.mark_near = True                                # LOD0 only: never copied into LOD1 (_lod_fill)
@@ -2421,10 +2479,33 @@ class Scenery:
                 n_tuft += 1
         self.stats["moor_fringe"] = {"ribbon_quads": n_rib, "tussocks": n_tuft}
 
+    def _moor_stream_rush(self, lay, P, d, zd, every_m):
+        """Rush and tussock clumps along a moor burn's line (scenery.moor_streams), in place of an open water ribbon."""
+        import moorart
+        rng = rng_for(("moor_stream_rush", int(d[0, 0]), int(d[0, 1])))
+        seg = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
+        at = rng.uniform(0, every_m)
+        while at < seg[-1]:
+            x = float(np.interp(at, seg, d[:, 0])) + rng.normal(0, 0.5)
+            y = float(np.interp(at, seg, d[:, 1])) + rng.normal(0, 0.5)
+            z = float(np.interp(at, seg, zd))
+            look = "rush" if rng.random() < 0.7 else "tussock"
+            (h0, h1), (r0, r1) = moorart.SIZES[look]
+            h_, r_ = self._moor_size(look, rng.uniform(h0, h1), rng.uniform(r0, r1), x, y)
+            kd = self._moor_kind(h_, r_, x, y)
+            m0 = lay.mesh(kd, "veg_moor", x, y)
+            m0.mark_near = True
+            m1 = lay.mesh(kd, "veg_moor", x, y, lod=1)
+            moorart.clump(m0, m1, P, rng, look, x, y, z, h_, r_, self._moor_tint(np.c_[[x], [y]])[0],
+                          foot=moorart.foot_of(look, 0.62), facing=None)
+            at += rng.uniform(0.6, 1.4) * every_m
+
     def _water_lines(self, lay, surface, P):
         """Rivers and streams mapped as lines, drawn as a water ribbon on the ground within reach of the
         road (not under it: bridges are the road). Widths by class are estimates."""
         width = {"river": 6.0, "stream": 1.8, "canal": 2.0, "drain": 1.0, "ditch": 0.8}
+        moor_ws = self.c.get("moor_streams") or {}
+        moor_ws = moor_ws if moor_ws.get("enabled", False) and self.c.get("moor_look", True) else None
         near = self.line.buffer(float(self.half.max()) + float(self.c["water_reach_m"]))
         road = self.line.buffer(float(self.half.max()) + 2.5)
         km = 0.0
@@ -2437,6 +2518,17 @@ class Scenery:
                 if part.geom_type != "LineString" or part.length < 3:
                     continue
                 d = np.asarray(shapely.segmentize(part, 3.0).coords)[:, :2]
+                if moor_ws and (r.get("class") or r.get("subtype")) in moor_ws.get("classes", ("stream", "drain", "ditch")):
+                    zd = surface(d[:, 0], d[:, 1])
+                    if float(np.median(zd)) > float(moor_ws.get("above_m", 230.0)):
+                        # moor_streams (capture review 0.19.2 WP5 fix 4, "blue water bands"): SEEN 2023 onboard 884.8-888.0 s
+                        # (42.0-42.2 km) and 1059.9-1065.2 s (51.2-51.5 km): no open water on the moor, the burns run
+                        # hidden in rushy gullies; the game drew a 1.8 m sky-blue ribbon down the hill (c024_012/014).
+                        # Rush clumps along the line instead (moor plant atlas). ESTIMATED: spacing and sizes.
+                        self._moor_stream_rush(lay, P, d, zd, float(moor_ws.get("rush_every_m", 2.5)))
+                        self.stats["moor_streams_as_rush_km"] = round(self.stats.get("moor_streams_as_rush_km", 0.0)
+                                                                      + part.length / 1000, 2)
+                        continue
                 t = np.gradient(d, axis=0)
                 t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
                 nrm = np.c_[-t[:, 1], t[:, 0]] * (w / 2)
@@ -5815,15 +5907,20 @@ class Scenery:
             # moor plants (v2a renders 47,500 and 51,000: the leafy blobs of veg_shrubs were the dark dots on the hill)
             import moorart
             lk = {"gorse_flower": "gorse", "gorse": "gorse", "heather": "heather", "bracken": "bracken"}.get(look, "tussock")
+            if lk == "gorse" and self._moor_fit() and self._moor_gorse_share(z, 1.0) <= 0.0:
+                # film_fit: mapped scrub on the high moor is heath and moor grass, not gorse (films); picked by place
+                u_ = (math.sin(float(x) * 12.9898 + float(y) * 78.233) * 43758.5453) % 1.0
+                lk = "heather" if u_ < float(self._moor_fit().get("scrub_heather", 0.4)) else "tussock"
             if not hasattr(self, "_st_tree"):
                 self._st_tree = cKDTree(np.c_[self.pe, self.pn])
             i_ = int(self._st_tree.query([x, y])[1])
             (h0, h1), (r0, r1) = moorart.SIZES[lk]
-            kd = self._moor_kind(min(h, h1), min(r, r1), x, y)
+            hq, rq = self._moor_size(lk, min(h, h1), min(r, r1), x, y)
+            kd = self._moor_kind(hq, rq, x, y)
             m0 = lay.mesh(kd, "veg_moor", x, y)
             m0.mark_near = True
             m1 = lay.mesh(kd, "veg_moor", x, y, lod=1)
-            moorart.clump(m0, m1, P, rng, lk, x, y, z, min(h, h1), min(r, r1), self._moor_tint(np.c_[[x], [y]])[0],
+            moorart.clump(m0, m1, P, rng, lk, x, y, z, hq, rq, self._moor_tint(np.c_[[x], [y]])[0],
                           foot=moorart.foot_of(lk, float(v2_.get("foot", 0.62))), facing=(-self.te[i_], -self.tn[i_]))
             self.stats["moor_shrubs_as_moor"] = self.stats.get("moor_shrubs_as_moor", 0) + 1
             return
