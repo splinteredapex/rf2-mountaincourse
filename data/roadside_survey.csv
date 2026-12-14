@@ -293,7 +293,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 1593,1631,R,trees,trees_back,,,pines and broad-leaved trees,med,video_2023,42.9,43.6
 1609,1609,R,furniture,street_lamp,,,blue lamp column,high,video_2023,43.2,43.2
 1631,1663,L,edge,hedge_bank,high,1,"ivy and hedge over stone-faced bank, yellow double lines",high,video_2023,43.6,44.2
-1631,1927,L,trees,canopy_over_road,,,"trees and ivy over road much of this stretch, thinner after 1800",med,video_2023,43.6,53.2
+1631,1913,L,trees,canopy_over_road,,,"trees and ivy over road much of this stretch, thinner after 1800",med,video_2023,43.6,53.2
 1631,1642,R,edge,hedge,mid,3-5,hedge and low stone wall at drive mouth,med,video_2023,43.6,43.8
 1636,1636,R,opening,drive,,,cream gate pier and white low wall,low,video_2023,43.7,43.7
 1636,1636,R,opening,drive,,,cream gate pier and white low wall,low,video_2023,43.7,43.7
@@ -321,40 +321,40 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 1738,1738,R,furniture,telegraph_pole,,,wooden pole with wires,med,video_harrison,42.7,42.7
 1744,1767,L,edge,hedge_bank,high,1,"dense hedge, ivy, bramble on bank",high,video_2023,46.4,47.1
 1750,1772,R,edge,brick_wall,low,1,low brick wall (pale),low,video_harrison,42.9,43.5
-1761,1792,R,edge,hedge,high,2,"tall hedge ~2 m on grass bank, trees above",med,video_2023,46.9,47.8
+1761,1790,R,edge,hedge,high,2,"tall hedge ~2 m on grass bank, trees above",med,video_2023,46.9,47.8
 1761,1761,R,furniture,bus_stop_flag,,,,low,video_2023,46.9,46.9
-1767,1781,L,edge,barrier_temp,mid,2,yellow barriers and parked cars across the mouth,med,video_2023,47.1,47.5
+1767,1780,L,edge,barrier_temp,mid,2,yellow barriers and parked cars across the mouth,med,video_2023,47.1,47.5
 1767,1926,L,edge,hedge_bank,high,1,dense hedge and bank,low,video_harrison,43.4,47.0
 1770,1770,R,furniture,road_sign,,,yellow/orange sign on post,low,video_2023,47.2,47.2
 1772,1888,R,edge,hedge,mid,1,verge and hedge on village approach,low,video_harrison,43.5,45.8
 1773,1773,L,furniture,road_sign,,,green direction sign at junction,high,video_2023,47.3,47.3
 1773,1773,L,opening,junction_road,,,"side road to left, white give-way line, yellow barriers, green direction sign; rises up a hillside of houses",high,video_2023,47.3,47.3
 1773,1773,L,side_road,hedges_both,,,seen ~25 m; climbs; houses above,low,video_2023,47.3,47.3
-1781,1849,L,edge,hedge_bank,high,1,"tall hedge and ivy on bank ~2.5 m, trees above, foxgloves at base",high,video_2023,47.5,49.5
-1792,1807,R,building,house_detached,,3-5,"house under refurbishment with scaffolding, white render",high,video_2023,47.8,48.2
-1792,1803,R,edge,garden_wall_low,low,2,"low rendered wall, hedge and scaffolding behind",high,video_2023,47.8,48.1
+1780,1841,L,edge,hedge_bank,high,1,"tall hedge and ivy on bank ~2.5 m, trees above, foxgloves at base",high,video_2023,47.5,49.5
+1790,1804,R,building,house_detached,,3-5,"house under refurbishment with scaffolding, white render",high,video_2023,47.8,48.2
+1790,1800,R,edge,garden_wall_low,low,2,"low rendered wall, hedge and scaffolding behind",high,video_2023,47.8,48.1
 1794,1794,R,furniture,road_sign,,,green direction sign,low,video_harrison,43.9,43.9
-1803,1849,R,edge,sod_bank,mid,2,"grass and hedge bank ~1 m with trees, Motul barrel at 1770; bungalow beyond",med,video_2023,48.1,49.5
-1830,1849,R,building,bungalow,,5+,white bungalows behind hedge,med,video_2023,48.9,49.5
-1849,1879,L,edge,hedge_bank,high,1,"rough hedge and bramble on bank, grass verge ~0.5 m",high,video_2023,49.5,50.6
-1849,1863,R,edge,stone_wall,low,2,"low stone wall, red barrier post",med,video_2023,49.5,50.0
-1849,1849,R,furniture,street_lamp,,,,high,video_2023,49.5,49.5
-1849,1930,R,trees,trees_close,,,"large trees at back of wall, bare-branched one at 1800",high,video_2023,49.5,53.5
-1863,1868,R,edge,unclear,,2,gap at drive,low,video_2023,50.0,50.2
-1863,1863,R,opening,drive,,,gap beside red barrier post and white board; car park or drive,low,video_2023,50.0,50.0
-1868,1890,R,edge,hedge,mid,2,"clipped hedge ~1.2 m, trees behind",high,video_2023,50.2,51.1
-1879,1897,L,edge,sod_bank,high,1,"steep earth and ivy bank with trees, dark",med,video_2023,50.6,51.4
+1800,1841,R,edge,sod_bank,mid,2,"grass and hedge bank ~1 m with trees, Motul barrel at 1770; bungalow beyond",med,video_2023,48.1,49.5
+1824,1841,R,building,bungalow,,5+,white bungalows behind hedge,med,video_2023,48.9,49.5
+1841,1867,L,edge,hedge_bank,high,1,"rough hedge and bramble on bank, grass verge ~0.5 m",high,video_2023,49.5,50.6
+1841,1853,R,edge,stone_wall,low,2,"low stone wall, red barrier post",med,video_2023,49.5,50.0
+1841,1841,R,furniture,street_lamp,,,,high,video_2023,49.5,49.5
+1841,1918,R,trees,trees_close,,,"large trees at back of wall, bare-branched one at 1800",high,video_2023,49.5,53.5
+1853,1858,R,edge,unclear,,2,gap at drive,low,video_2023,50.0,50.2
+1853,1853,R,opening,drive,,,gap beside red barrier post and white board; car park or drive,low,video_2023,50.0,50.0
+1858,1877,R,edge,hedge,mid,2,"clipped hedge ~1.2 m, trees behind",high,video_2023,50.2,51.1
+1867,1883,L,edge,sod_bank,high,1,"steep earth and ivy bank with trees, dark",med,video_2023,50.6,51.4
 1888,1926,R,edge,stone_wall,low,1,dry stone wall,med,video_harrison,45.8,47.0
-1890,1930,R,edge,stone_wall,mid,2,"grey rubble stone wall ~1 m, trees behind, Motul barrel at 1870",high,video_2023,51.1,53.5
-1897,1917,L,edge,sod_bank,high,1,"grassy bank ~2 m with shrubs on top, long grass",high,video_2023,51.4,52.5
-1914,1937,L,building,pub,,5+,"white curved art-deco hotel/pub, The Nook (Quarter Bridge), 2 storeys",high,video_2023,52.3,54.1
-1914,1914,R,furniture,street_lamp,,,,high,video_2023,52.3,52.3
-1917,1933,L,edge,barrier_temp,mid,1,red/white Motul advertising barrier in front of the pub,high,video_2023,52.5,53.8
+1877,1918,R,edge,stone_wall,mid,2,"grey rubble stone wall ~1 m, trees behind, Motul barrel at 1870",high,video_2023,51.1,53.5
+1883,1899,L,edge,sod_bank,high,1,"grassy bank ~2 m with shrubs on top, long grass",high,video_2023,51.4,52.5
+1896,1929,L,building,pub,,5+,"white curved art-deco hotel/pub, The Nook (Quarter Bridge), 2 storeys",high,video_2023,52.3,54.1
+1896,1896,R,furniture,street_lamp,,,,high,video_2023,52.3,52.3
+1899,1923,L,edge,barrier_temp,mid,1,red/white Motul advertising barrier in front of the pub,high,video_2023,52.5,53.8
 1926,1950,L,building,hotel,high,3-5,white art-deco curved building,low,video_harrison,47.0,48.7
 1926,1950,L,edge,barrier_temp,mid,2,Motul barrier in front of art-deco white building,med,video_harrison,47.0,48.7
 1926,1955,R,edge,stone_wall,mid,1,"stone wall, Motul padding on posts at ~1940",high,video_harrison,47.0,49.4
-1930,1959,R,edge,stone_wall,mid,1,"stone wall ~1 m with trees behind, curving round the inside of the turn",high,video_2023,53.5,56.3
-1933,1982,L,edge,barrier_temp,mid,2,continuous red/white Motul hoarding with spectators on the outside of the Quarterbridge right-hander; Okells pub building and trees behind,high,video_2023,53.8,57.9
+1918,1959,R,edge,stone_wall,mid,1,"stone wall ~1 m with trees behind, curving round the inside of the turn",high,video_2023,53.5,56.3
+1923,1982,L,edge,barrier_temp,mid,2,continuous red/white Motul hoarding with spectators on the outside of the Quarterbridge right-hander; Okells pub building and trees behind,high,video_2023,53.8,57.9
 1948,1948,L,opening,junction_road,,,Quarterbridge roundabout arm: road continues straight on beyond the hoarding; arrows and chevrons painted,med,video_2023,55.2,55.2
 1948,1948,L,side_road,open,,,"road seen ~40 m; flat; barrier-lined with crowd, pub at far side",low,video_2023,55.2,55.2
 1950,1968,L,edge,stone_wall,mid,1,"stone wall, trees",low,video_harrison,48.7,50.5
@@ -3095,8 +3095,8 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 23394,23410,L,building,chapel,,2,"small dark stone chapel with round-arched windows and a green arched door, long wall at the back of the pavement (was logged R; both films show it LEFT: 2023 488.6-488.7 s, Harrison 399.7 s; side fix 13 Dec)",high,video_2023,488.6,488.9
 23394,23410,L,edge,building_front,high,1,"stone chapel wall at the back of the pavement (was logged R with the white gable; side fix 13 Dec, 2023 488.6-488.7 s)",high,video_2023,488.6,488.9
 23400,23428,R,edge,building_front,high,0,"white two- and three-storey houses at the back of the pavement, dark timber gates (the R half of the old chapel row; 2023 489.0-489.3 s)",med,video_2023,489.0,489.5
-23397,23412,L,building,chapel,,,"stone with green arched door (was logged R; the frame shows it LEFT; side fix 13 Dec)",high,video_harrison,399.7,400.0
-23397,23412,L,edge,building_front,high,1,"stone chapel with green arched door at the back of the pavement (was logged R with the white house; side fix 13 Dec)",high,video_harrison,399.7,400.0
+23397,23412,L,building,chapel,,,stone with green arched door (was logged R; the frame shows it LEFT; side fix 13 Dec),high,video_harrison,399.7,400.0
+23397,23412,L,edge,building_front,high,1,stone chapel with green arched door at the back of the pavement (was logged R with the white house; side fix 13 Dec),high,video_harrison,399.7,400.0
 23410,23428,L,edge,unclear,,,paved opening L (lane or drive) beside a stone wall,low,video_2023,489.2,489.5
 23416,23434,L,edge,hedge,mid,1,hedge before pub,low,video_harrison,400.0,400.3
 23416,23631,L,trees,none,,,village,med,video_2023,489.3,492.9

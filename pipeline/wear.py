@@ -54,6 +54,25 @@ def part(name):
     return c if isinstance(c, dict) else {}
 
 
+_LOOK = None
+
+
+def look():
+    """config/materials.yaml `barrier_look` (air-fence and board base look, 13 Dec 2026), or {} when it is off."""
+    global _LOOK
+    if _LOOK is None:
+        import texbudget
+        c = texbudget.load().get("barrier_look") or {}
+        _LOOK = c if c.get("enabled", False) else {}
+    return _LOOK
+
+
+def look_spec(name, spec):
+    """A material's entry with the barrier_look values laid over it (colour, reflect, spec); as given when off."""
+    o = (look().get("materials") or {}).get(name)
+    return {**spec, **o} if (o and spec is not None) else spec
+
+
 def aged_barrier_materials():
     """Materials whose faces carry their own UVs (u metres along, v 0 at the foot to 1 at the top) when ageing is on."""
     return set(part("barriers").get("materials", [])) if on("barriers") else set()

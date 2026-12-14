@@ -144,6 +144,42 @@ ageing:
   pads: {enabled: true, strength: 1.0}
   hoardings: {enabled: true, strength: 1.0}
 
+# Air-fence and board base look, lap-wide (13 Dec 2026, capture review 0.19.2 WP6 + WP8; legacy shaders, the scenery IBL
+# is off). enabled: false = the colours, specular and maps as 0.20.0 (the `materials` entries below and ageing.barriers).
+# SEEN, the 2023 onboard at 30 places (out/airfence_qb/film, not committed; fence pixels by colour class, value over the
+# sunlit road's 75th percentile in the same frame, so exposure cancels):
+#   plain blue sheets (Ballagarey 142.2 s, 9.3 km 192.0 s, 36.7 km 744.5 s, Hairpin 828.5 s, Governor's 1253.5 s):
+#     median 47, 72, 131; saturation 0.41-0.79 (median 0.6), value 0.6-1.1 of the road (median 0.9), hue 216-229
+#   red (Quarterbridge 53.5/55.5 s, 11.5 km 234.9 s, 32.25 km 650.0 s): saturation 0.45-0.64, value 0.76-1.37 of the
+#     road (sun-facing high), hue 3-10 (a little orange, never crimson); red-and-white blocks 35.2 / 57.9 km the same
+#   white panels (35.2 km 713.0 s sunlit, 57.9 km 1188.4 s shaded): 120, 128, 136 and 120, 126, 120: a light grey,
+#     0.85-0.97 of the road, never paper white
+#   black boards (Creg-ny-Baa 1143.6 s): 34, 43, 40, 0.27 of the road
+#   the grain: film fences read smooth at the rider's distance (high-pass luminance 0.02-0.12 of the median); creases
+#     show as broad soft shading, the shine as a dull sheen, never sparkle
+# SEEN, Chris's 0.19.2 captures (out/capture/drive_20261213_2007, same measure): the blue air fence 1.2-1.8 of the road
+#   (c017_001 Ginger Hall, c027_014 Bungalow, c005_001 Braddan, c006_008 Ballagarey), saturation 0.85-0.92, grain
+#   0.11-0.28, in blocks of 1-3 cm: white specular flecks from the vinyl normal map (n_vinyl, slope std 0.28) under
+#   specular 0.35 at power 24, magnified at 1-2 m; red about 1.0-1.1 of the road, saturation 0.70-0.89.
+# Fix: colours so the aged map's body (above the 0.5 m foot band; pipeline/wear.py) lands where the film is, after the
+# game's lift (0.19.2: the blue map's value 0.63 read 1.4 of the road, so about 0.43 for 0.9; the red 0.70 read 1.04,
+# so about 0.6 for 0.85); a dull sheen (specular level and power down); the crease normal and specular maps at twice the size
+# and half the relief, so nothing is magnified into blocks. ESTIMATED: the game's lift, from four
+# blue and two red captures; check in the game at Ginger Hall, Braddan, Bungalow, Quarterbridge. Printed boards
+# (ad_*, af_ad_*) are not touched.
+barrier_look:
+  enabled: true
+  normal_strength: 0.18       # ageing crease normal map (0.20.0: 0.35)
+  map_div: 2                  # n_ and s_ maps at the colour map's size / map_div: 4096 x 512 over 16 x 1.3 m, 4 mm texels
+                              # (0.20.0: 4, 2048 x 256, 8 mm; full size would add about 100 MB for six materials)
+  materials:                  # 0.20.0 values in the `materials` entries
+    air_fence:       {colour: [176, 62, 46], reflect: 0.02, spec: [0.10, 10]}    # aged body 153, 73, 61 (sat 0.60, val 0.60)
+    air_fence_blue:  {colour: [36, 52, 120], reflect: 0.02, spec: [0.10, 10]}    # aged body about 47, 58, 107 (sat 0.56, val 0.42)
+    air_fence_white: {colour: [192, 195, 196], reflect: 0.02, spec: [0.12, 10]}  # aged body about 158, 158, 152 (val 0.62)
+    board_red:       {colour: [170, 58, 44], reflect: 0.02, spec: [0.10, 10]}    # aged body 148, 69, 59
+    board_blue:      {colour: [30, 46, 110], reflect: 0.02, spec: [0.10, 10]}    # aged body 42, 53, 98 (Arai boards, Governor's)
+    board_black:     {colour: [32, 32, 34], reflect: 0.02, spec: [0.12, 12]}     # aged body 40, 40, 41
+
 # Texture budget, tier 1 (Chris, 13 Dec 2026: textures 3 GB, was 1 GB; docs/texture-budget-plan.md). The surfaces seen most
 # and closest (verges, banks, walls, hedges, hoardings, barriers, trees) at about the pixel density of the rig's screens
 # at 2-5 m, for the LEGACY shaders (pbr.scenery is off). Each item sets config values by path (pipeline/texbudget.py);
