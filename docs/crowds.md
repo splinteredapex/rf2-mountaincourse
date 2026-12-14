@@ -289,6 +289,30 @@ on a full lap. Still open: Glencrutchery Road 60,640-60,679 L builds 0 (the film
 barriers close to the road where the build has the pit lane; nobody is placed inside the pit strip); the Grandstand
 wall's 33 are counted but hidden in the render at 0 m behind the pit-wall boards.
 
+**Start/finish step, railings, exit wall and the film fallback (14 Dec, after the 0.26.0 lap and review-v0.26.0
+findings 1-2).** Diagnosis from the 0.26.0 csvs, OBJs and renders: the Glencrutchery Road people (60,640-60,679 L) were
+placed, 29 of 36, 16.2-18.0 m off the road edge, but on drawn ground 0.2-0.7 m below the road (the elevation model falls
+away behind the pit strip), so their card tops were 1.1-1.5 m over the road against a pit wall and boards 1.0-1.07 m
+over it: hidden from the saddle (head_clear_m -0.18 to -0.45). The Grandstand wall (30-69 L) had no wall drawn at all;
+people stood on lawn 0.7 m below the road behind the pit wall, heads only. Race day is the 2025 film (1047.4-1048.0 s:
+heads and shoulders over the pit wall); the 2023 run (1265.6 s) shows the white wall at the people's waist with grey
+barriers, the apron at pit-lane level.
+
+- `film.busy.start_finish.step` (CROWD_SF_STEP=0 off): people past the strip stand on a level concrete step behind the
+  wall at the strip's edge, top at the strip's outer edge, raised up to 0.3 m until a rider sees their heads. ESTIMATED.
+- `grandstand.apron_wall.railing` (track.yaml): grey post-and-rail along the white wall. SEEN that it is there; form ESTIMATED.
+- `grandstand.exit_wall` (track.yaml): a 1.1 m rough stone wall at the far side of the strip, 0 to +66 m. SEEN 2023 12.5-15 s;
+  line and ends ESTIMATED (the film's exit lane is narrower than the 14 m strip the build draws).
+- `edges.sight.film_fallback` (CROWD_SIGHT_FALLBACK=0 off): a film-seen person still hidden after step-forward and support
+  stands on a support raised up to 3.0 m (bank) / 2.2 m (staging), or nearer the edge, wherever the head shows. Every
+  build prints `WARNING film stretch ...` for a stretch with 5+ film heads and nobody seen.
+
+Section builds (COMPUTED from crowd_film_cap.csv; visible = head seen from the saddle), 0.26.0 lap -> now:
+Glencrutchery 60,640 L 29 (0) -> 42 (40); 60,560-60,649 R 3 (3) -> 6 (6) of 9; start terrace 0-19 L 13 (0) -> 19 (19);
+Grandstand wall 30-69 L 52 (31) -> 60 (60) of 40; Brandish inside 57,830 R 0 -> 27 (19); 17,160 L 0 -> 13 (9); 22,050 R
+0 -> 8 (5); Braddan 2,790-2,849 L 3 -> 30 (23), on supports, not yet seated behind the film's boards. Still open: 28,600 L
+places nobody (not a sight problem; the build warns); the Braddan boards. Renders offline only (with the 0.26.0 textures).
+
 ## Marshals (13 Dec 2026)
 
 Chris, 13 Dec: "model some marshal characters. They wear orange boiler suit outfits, work in clusters (use the onboard
