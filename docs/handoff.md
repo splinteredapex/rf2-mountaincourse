@@ -1,8 +1,23 @@
 # Handoff between the cloud build and the Windows test
 
-## 14 Dec, midday: read this first (0.25.0 installed; 0.26.0 building for Chris's 20:00 drive)
+## 14 Dec, afternoon: read this first (0.26.0 installed for Chris's 20:00 drive; 0.27.0 building)
 
-**0.25.0 is in ModDev** (installed about 12:50 14 Dec; backup `out/backup/build_lap_v0.25.0`; changes `out/logs/CHANGES_v0.25.0.md`).
+**0.26.0 is in ModDev** (installed 14:15 14 Dec, rF2 not running; backup `out/backup/build_lap_v0.26.0`; changes
+`out/logs/CHANGES_v0.26.0.md`). Worst view (Full) 1,242,935 tris / 883 objects; textures 1,688 MB; film check edges 96.8 %,
+buildings 92.1 %, runs_30m 20; export exit 0. Crowd 11,119 spectators (rule people hidden behind walls dropped), sunk 0.86 %.
+Renders `out/renders_0.26.0_corners` (partner boards: never commit). Review `docs/reviews/review-v0.26.0.md` (Opus).
+Open from the renders: the Glencrutchery Road crowd (60,650 L) still doesn't show over the pit boards; the moor is still tan.
+
+**0.27.0 is building**: Braddan map sign + "Welcome to Braddan" (Chris's Street View), parish welcome sign type, Ballacraine
+stack sign 12,140 L, Crosby Co-op + Costa, Governor's dip-entry wall restored, Nook wrapped blocks/bales/chevron, Kate's
+One way sign + open grass, Grandstand house + marquees, TT corner boards films-only (41 of 89) in the 2023 design (cards).
+Installs before the drive only if it passes by about 18:00; else 0.26.0 stays.
+
+**Waiting on Chris:** Street View screenshots of 8 unread direction signs (`docs/direction-sign-audit.md`).
+
+## 14 Dec, midday (superseded):  (0.25.0 installed; 0.26.0 building for Chris's 20:00 drive)
+
+**0.25.0 is in ModDev** (installed about 12:10 14 Dec; backup `out/backup/build_lap_v0.25.0`; changes `out/logs/CHANGES_v0.25.0.md`).
 Worst view (Full) 1,246,283 tris / 880 objects; textures 1,688 MB; film check edges 96.8 %, buildings 92.1 %, runs_30m 20,
 unclassified 0; export exit 0. Governor's roundabout and barriers, Nook blocks, Bedstead footbridge, far woodland, Kate's,
 Ginger Hall. Review: `docs/reviews/review-v0.25.0.md` (Opus, running). 0.24.0: backup and review-v0.24.0.md.
