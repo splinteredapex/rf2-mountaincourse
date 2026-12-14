@@ -592,16 +592,19 @@ def mtn_white_wall(rgb, size_m, v0=1.0, band_lift=0.0, band=(0.12, 0.12, 0.09)):
     return np.clip(col, 0, 1)
 
 
-def advert(name, tex, put, board_m=(4.0, 1.0), px=(1024, 256)):
+def advert(name, tex, put, board_m=(4.0, 1.0), px=(1024, 256), allow_private=True):
     """A printed board from assets/hoardings/<name>.png: u along (one print every 4 m), v 0..1 up. px: one print's size
-    (settings.hoarding_px; the art is drawn at 2048 x 512, pipeline/hoardings.py)."""
+    (settings.hoarding_px; the art is drawn at 2048 x 512, pipeline/hoardings.py).
+    The entry's `source` names the file the print came from and, when that is under private/, `private` holds its path
+    (written to textures/private_sources.csv for tools/release_check.py). allow_private=False: the public fallback
+    (the house art in assets/hoardings if the slot has one, else the plain grey board), for a public release."""
     px = tuple(int(v) for v in px)
     art = name.removeprefix("af_")          # air-fence boards print the same artwork
     src = ROOT / "private/hoardings" / f"{art}.png"          # partner brands (kept out of the public repo)
-    if not src.exists() and not (ROOT / "assets/hoardings" / f"{art}.png").exists():
+    if allow_private and not src.exists() and not (ROOT / "assets/hoardings" / f"{art}.png").exists():
         import hoardings                    # first build on this machine: make the boards now
         hoardings.main()
-    if not src.exists():
+    if not allow_private or not src.exists():
         src = ROOT / "assets/hoardings" / f"{art}.png"       # house brands
     img = Image.open(src).convert("RGB").resize(px, Image.LANCZOS) if src.exists() else \
         Image.new("RGB", px, (200, 200, 200))
@@ -617,19 +620,26 @@ def advert(name, tex, put, board_m=(4.0, 1.0), px=(1024, 256)):
         sc = [1 / (2 * board_m[0]), 1.0]
     put(f"c_{art}.dds", a)
     put("s_advert.dds", np.full((64, 64, 3), 0.35))
-    return {"shader": SHADERS["bump"], "kind": "bump", "detail": "advert", "source": "assets/hoardings",
-            "slots": {"sBase": f"c_{art}.dds", "sSpec": "s_advert.dds", "sBump": "flat_nm.dds"},
-            "uv": {k: sc for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
-            "specular": [0.25] * 3, "specular_power": 20}
+    e = {"shader": SHADERS["bump"], "kind": "bump", "detail": "advert",
+         "source": src.relative_to(ROOT).as_posix() if src.exists() else "plain grey board (no art)",
+         "slots": {"sBase": f"c_{art}.dds", "sSpec": "s_advert.dds", "sBump": "flat_nm.dds"},
+         "uv": {k: sc for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+         "specular": [0.25] * 3, "specular_power": 20}
+    if src.exists() and src.is_relative_to(ROOT / "private"):
+        e["private"] = e["source"]
+    return e
 
 
-def banner_print(put):
+def banner_print(put, allow_private=True):
     """The race-day banner print the films show (config/dressing.yaml race_day.survey_barriers.banner_boards.print;
     Chris's card 14 Dec): the private art (adverts.banner_print: a file under private/, never committed), one print
     every print_m along, the board's full height, worn as the partner boards are. Without the art the board is the plain
-    `fallback` colour (the dressing then draws the run in its plain material anyway)."""
+    `fallback` colour (the dressing then draws the run in its plain material anyway). allow_private=False: that plain
+    fallback even where the art is here (the public variant, tools/release_check.py --public)."""
     import adverts
     pr = adverts.banner_print() or {}
+    if not allow_private:
+        pr = {k: v for k, v in pr.items() if k != "art_path"}
     bm = (float(pr.get("print_m", 3.0)), float(pr.get("board_h_m", 1.2)))
     px = (1024, int(round(1024 * bm[1] / bm[0])))
     if pr.get("art_path"):
@@ -644,10 +654,30 @@ def banner_print(put):
         sc = [1 / (2 * bm[0]), 1.0]
     put("c_ad_banner_print.dds", a)
     put("s_advert.dds", np.full((64, 64, 3), 0.35))
-    return {"shader": SHADERS["bump"], "kind": "bump", "detail": "advert", "source": "private art (banner_boards.print)",
-            "slots": {"sBase": "c_ad_banner_print.dds", "sSpec": "s_advert.dds", "sBump": "flat_nm.dds"},
-            "uv": {k: sc for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
-            "specular": [0.25] * 3, "specular_power": 20}
+    e = {"shader": SHADERS["bump"], "kind": "bump", "detail": "advert",
+         "source": "plain fallback colour (banner_boards.print.fallback)",
+         "slots": {"sBase": "c_ad_banner_print.dds", "sSpec": "s_advert.dds", "sBump": "flat_nm.dds"},
+         "uv": {k: sc for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+         "specular": [0.25] * 3, "specular_power": 20}
+    if pr.get("art_path"):
+        e["source"] = e["private"] = Path(pr["art_path"]).resolve().relative_to(ROOT).as_posix() \
+            if Path(pr["art_path"]).resolve().is_relative_to(ROOT) else str(pr["art_path"])
+    return e
+
+
+PRIVATE_SOURCES = "private_sources.csv"
+
+
+def write_private_sources(tex: Path, entries: dict) -> int:
+    """textures/private_sources.csv: one row per material whose colour map was made from a file under private/
+    (partner hoarding boards, the banner print): material, the DDS it is in, the private file. Written by every texture
+    run, header only when there are none, so tools/release_check.py can keep such a build out of a public release."""
+    rows = [(n, e.get("slots", {}).get("sBase", ""), e["private"]) for n, e in sorted(entries.items()) if e.get("private")]
+    with open(tex / PRIVATE_SOURCES, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["material", "dds", "private_source"])
+        w.writerows(rows)
+    return len(rows)
 
 
 def aged_barrier(name, spec, colour, grain, grain_tile, put, reflect):
@@ -1829,6 +1859,9 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
                 "note": "written by pipeline/textures.py from config/materials.yaml; OBJ UVs are metres "
                         "(road surface: u 0..1 across), each layer = OBJ uv x scale"}
     (tex / "materials.json").write_text(json.dumps(manifest, indent=1))
+    n_priv = write_private_sources(tex, entries)
+    print(f"private sources: {n_priv} materials made from private/ files ({tex / PRIVATE_SOURCES}; "
+          "keep this build out of public releases: tools/release_check.py)")
     # every JSON is rebuilt whatever --only says (only the DDS writes are filtered), so with `--only smc_` the files of
     # materials taken off IBL (pbr.scenery.only / legacy, the bisect) are removed too
     materials_json.write_all(out_dir, pbr_docs, prune=not only or any(o.startswith("smc") for o in only))

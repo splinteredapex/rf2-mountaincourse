@@ -108,27 +108,39 @@ def presentmon_stop(p, say=print):
 
 # ---------- reading ----------
 def _epoch(s: str) -> float:
-    """'2026-12-13 20:57:32.853568200' (PresentMon --date_time, nanoseconds) -> seconds since the epoch."""
-    s = s.strip()
+    """'2026-12-13 20:57:32.853568200' (PresentMon --date_time, nanoseconds; a 'T' also read) -> seconds since the epoch."""
+    s = s.strip().replace("T", " ")
     head, _, frac = s.partition(".")
     return datetime.strptime(head, "%Y-%m-%d %H:%M:%S").timestamp() + (float("0." + frac) if frac else 0.0)
 
 
+# PresentMon's CSV columns differ by version and metrics set (strings in PresentMon-2.6.1-x64.exe, 14 Dec 2026):
+# --v1_metrics writes TimeInDateTime and msBetweenPresents; the 2.x sets write CPUStartDateTime with MsBetweenPresents
+# or FrameTime. The first of each list that the file has is used (case-insensitive).
+TIME_COLS = ["TimeInDateTime", "CPUStartDateTime"]
+FRAME_COLS = ["MsBetweenPresents", "FrameTime"]
+
+
+def _col(cols, wanted):
+    low = {c.lower(): c for c in cols}
+    return next((low[w.lower()] for w in wanted if w.lower() in low), None)
+
+
 def read_presentmon(path: Path, exe: str = GAME_EXE):
-    """(frame end times as epoch seconds, frame times in ms) for the game's busiest swap chain."""
+    """(frame times as epoch seconds, frame times in ms) for the game's busiest swap chain."""
     with open(path, newline="", encoding="utf-8-sig") as f:
         rows = csv.DictReader(f)
         cols = rows.fieldnames or []
-        tcol = "TimeInDateTime" if "TimeInDateTime" in cols else None
-        if tcol is None:
-            raise SystemExit(f"{path}: no TimeInDateTime column (PresentMon must run with --date_time); "
-                             f"columns: {', '.join(cols[:12])} ...")
+        tcol, fcol = _col(cols, TIME_COLS), _col(cols, FRAME_COLS)
+        if tcol is None or fcol is None:
+            raise SystemExit(f"{path}: no {' / '.join(TIME_COLS)} or no {' / '.join(FRAME_COLS)} column "
+                             f"(PresentMon must run with --date_time); columns: {', '.join(cols[:16])} ...")
+        app, pid, sc_ = _col(cols, ["Application"]), _col(cols, ["ProcessID"]), _col(cols, ["SwapChainAddress"])
         chains = {}
         for r in rows:
-            if r["Application"].lower() != exe.lower() or r["MsBetweenPresents"] in ("", "NA"):
+            if r[app].lower() != exe.lower() or r[fcol] in ("", "NA"):
                 continue
-            chains.setdefault((r["ProcessID"], r["SwapChainAddress"]), []).append(
-                (_epoch(r[tcol]), float(r["MsBetweenPresents"])))
+            chains.setdefault((r[pid], r[sc_]), []).append((_epoch(r[tcol]), float(r[fcol])))
     if not chains:
         return np.zeros(0), np.zeros(0)
     # One process at a time draws the game; Steam's restart makes a second process. Keep, per process,
