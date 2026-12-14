@@ -43,7 +43,9 @@ edges:
     join_m: 12.0              # gaps up to this between people on one side are one support where it fits along them
     pad_m: 1.5                # and it runs on this far past the last person
     # the Mountain's spectators are being reworked separately (14 Dec): no supports there until that is merged
-    skip_data_m: [[39300, 55400]]
+    # 14 Dec (edges.sight): the Gooseneck's outside (40,800-41,100) is open to supports: the film (2023 858.5 s) shows the
+    # crowd on a grass strip at about road level between the low wall and the rail, where the drawn wall hides them.
+    skip_data_m: [[39300, 40800], [41100, 55400]]
     # Review-v0.22.0 finding 1 / item 2 (14 Dec): the supports stood about 2.8 times the films' people, mostly as standing
     # heads on plinth-like banks behind hedges where the films show people seated on the verge in front of them, and as
     # 56-98 m timber decks in the country. Each part below has its own switch (enabled: false = as 0.22.0).
@@ -68,6 +70,23 @@ edges:
     # (`grass_verge`; was a bare `bank` back slope and ends), so a bank reads as a Manx earth bank, not a plinth
     # (SEEN: render 32,080 L, 0.22.0; the 2023 frame at 643.8 s shows grass banks). ESTIMATED: the form.
     bank_form: {enabled: true, taper_m: 2.0, taper_steps: 2, grass: true}
+  # Seen from the saddle (review-v0.24.0 finding 2 and plan item 3, 14 Dec): the 72 film-seen people at the Gooseneck
+  # (40,840-41,060 L) stood 5-13 m back on ground falling up to 3 m below the road, behind the 1 m wall and rail, so none
+  # showed (the film, 2023 858.5 s, shows about 10 at road level behind the rail); lap-wide 8.8 % of the crowd mesh topped
+  # out under road + 0.9 m. The old test only hid people behind an edge taller than see_over_m. With sight, a person
+  # counts as seen when the line from a rider's eye (eye_m above the road, eye_across x the half-width in from the edge,
+  # look_along_m back along the road) to their shoulders, head_m above their feet (0.95 m seated; the figure is 1.6-1.75 m) clears by min_clear_m the top of every edge
+  # drawn in front of them and the drawn ground between (sampled every ground_step_m). Where it does not: film-seen
+  # people step nearer the edge (to behind_edge_m behind its far face) to the first spot a rider sees them from
+  # (step_forward), else stand on a support as lift_mode support does (support), else nobody is drawn; rule-placed
+  # people are not drawn; marshals at their post stay. Every build prints the measure and writes head_clear_m and
+  # top_above_road_m per person into crowd_people.csv. ESTIMATED: the eye, head and look distance.
+  # Hidden or not is decided by the head (seen_head_m, no margin; seated 1.2 m); head_m + min_clear_m is only the target
+  # for placing film-seen people who would be hidden (a full lap with it as the hiding test kept 6,189 of 14,642).
+  # Edge heights count edge_scale x the logged height + edge_add_m (drawn walls wander up to 19 % higher, turf caps).
+  # enabled: false (or CROWD_SIGHT=0 in the environment) = as 0.24.0.
+  sight: {enabled: true, eye_m: 1.1, eye_across: 1.0, look_along_m: 20.0, head_m: 1.35, min_clear_m: 0.45, seen_head_m: 1.6, edge_scale: 1.2, edge_add_m: 0.2, ground_step_m: 1.0,
+          behind_edge_m: 0.45, step_forward: true, support: true}
   background_max_lift_m: 0.35 # background groups are not lifted: none behind an edge they could not see over
   open_back_m: [5.0, 9.0]     # no edge at all (open moor, unfenced field): groups and marshals sit this far back
   spot_fence: true            # a published spot with nothing drawn in front of it gets its race-day line:
@@ -109,8 +128,35 @@ film:
   #     published spots and film_people); every build writes crowd_film_cap.csv (stretch, heads, people, ratio).
   # skip_mountain: the Mountain keeps its own mountain.film_class_cap (reworked separately, 14 Dec).
   # SEEN: the classes and counts; ESTIMATED: rate, ratio and the class caps. enabled: false = as 0.22.0.
-  cap: {enabled: true, class_cap: {few: 1.5, group: 5.0, crowd: 12.0}, heads_from_notes: true, rate: 1.0, max_ratio: 1.5,
+  # count_visible (review-v0.24.0 item 3): with edges.sight on, only people a rider sees use up a stretch's budget;
+  # crowd_film_cap.csv adds visible_heads and visible_ratio. false = every placed person counts, as 0.24.0.
+  cap: {enabled: true, class_cap: {few: 1.5, group: 5.0, crowd: 12.0}, heads_from_notes: true, rate: 1.0, max_ratio: 1.5, count_visible: true,
         skip_mountain: true}
+  # Film-busy stretches the build left thin (review-v0.24.0 finding 2 and plan item 4, 14 Dec): Braddan churchyard tiers
+  # (2,730-2,789 L, film 118 heads, built 20), Sulby Glen Hotel pavement (30,880-30,939 L, 45, 2), Parliament Square
+  # (38,210-38,279 R, 39, 7), Glencrutchery Road (60,640-60,679 L, 36, 0), the Grandstand wall (30-69 L, 40, 0). Each part
+  # has its own switch; CROWD_BUSY=0 in the environment turns them all off (as 0.24.0).
+  #   retries: a film-seen person with no room at their station (a building, a side road) tries this many other stations
+  #     of the same surveyed stretch.
+  #   pavement: film place building or pavement (SEEN: "pub front: about 30-40 standing on pavement along the building"):
+  #     after the spots behind the edge, on the drawn ground min_from_road_m to max_from_road_m beyond the road edge, short
+  #     of the first hard edge (the building itself is not an edge, so the spots behind it fell inside the hotel).
+  #   stands: the tiers of a scaffold stand hold the heads the film counts there (film.cap rate x heads; tier_fill people
+  #     per 10 m of stand per head per 10 m), never under the spot's own figure, counted in the stretch's budget;
+  #     over_mouths: a mapped road within 9 m (d.block) no longer stops a stand the film counts people on (Braddan: the
+  #     stand stopped at 2,717 m); free() still keeps every tier off buildings and roads.
+  #   pit_rows: the film's people in the pit rows (-220 to +90 m; 0.24.0 placed nobody there, either side): on the far
+  #     side as anywhere, on the pit side behind the first edge past the pit lane and apron_m; stands_past_wall lets the
+  #     film's stands stand past pit_wall.to_m (track.yaml; the Grandstand's 66-101 L).
+  #   stand_dedupe_m: film stand rows of the two films within this are one stand (was 80 m, which merged the Grandstand's
+  #     16-36 L and 66-101 L).
+  # SEEN: the stretches, heads and places; ESTIMATED: the spots on the pavement, the tier fill, the apron.
+  busy:
+    retries: 6
+    pavement: {enabled: true, places: [building, pavement], min_from_road_m: 1.5, max_from_road_m: 4.0}
+    stands: {enabled: true, tier_fill: 1.4, over_mouths: true}
+    pit_rows: {enabled: true, apron_m: 1.5, stands_past_wall: true}
+    stand_dedupe_m: 20.0
 
 # Closed to spectators (Chris, 12 Dec, after the Mountain renders: "There's no crowd on the mountain, maybe only on the
 # outside of Windy Corner. The only other people would be marshals at the marshal's posts"). Inside a zone: no
