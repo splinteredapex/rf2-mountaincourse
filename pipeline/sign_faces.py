@@ -137,6 +137,11 @@ def centred_text(draw, text, cx, cy, names, cap_h_px, fill, max_w=None):
     draw.text((cx - w / 2, cy - (hb[1] + hb[3]) / 2), text, font=f, fill=fill)
 
 
+def text_width_px(draw, text, names, cap_h_px):
+    """Width in pixels of a line drawn by centred_text at the same capital height (no squeeze)."""
+    return font(names, cap_h_px / max(cap_px(names, 200) / 200, 1e-6)).getlength(text)
+
+
 # ---------------------------------------------------------------------------- symbols
 # Drawn into the white field of a warning triangle: (draw, cx, cy, s) where s is the symbol's height
 # in pixels and (cx, cy) its centre. Thick black strokes, as the regulations' symbols are.
@@ -473,9 +478,11 @@ def draw_plate(img, lines=("",), bg=WHITE, fg=BLACK, border=True, names=HEAVY, x
         centred_text(d, t, W / 2, cy, ITALIC if small else names, cap, fg, max_w=W * 0.9)
 
 
-def draw_direction(img, text="", ref="", right=True, x_px=40, **kw):
-    """Flag-type direction sign (white, black border and text, pointed end towards the turn). A route
-    number in brackets: the road leads to that route (non-primary sign convention)."""
+def draw_direction(img, text="", ref="", right=True, x_px=40, style="white", **kw):
+    """Flag-type direction sign, pointed end towards the turn. style white (local and non-primary routes): white,
+    black border and text, a route number in brackets (the road leads to that route). style green (primary route,
+    the colour the Manx onboard films show at most A-road junctions; data/direction_sign_audit.csv): green, white
+    border and text, the route number in yellow."""
     W, H = img.size
     d = ImageDraw.Draw(img)
     tip = H * 0.45
@@ -485,11 +492,20 @@ def draw_direction(img, text="", ref="", right=True, x_px=40, **kw):
     def flag(e):
         pts = [(e, e), (W - tip, e), (W - e * tb / b, H / 2), (W - tip, H - e), (e, H - e)]
         return pts if right else [(W - x, y) for x, y in pts]
-    d.polygon(flag(0), fill=BLACK + (255,))
-    d.polygon(flag(b), fill=WHITE + (255,))
-    label = f"{text}  ({ref})" if ref else text
+    green = style == "green"
+    d.polygon(flag(0), fill=(WHITE if green else BLACK) + (255,))
+    d.polygon(flag(b), fill=(GREEN if green else WHITE) + (255,))
     cx = (W - tip) / 2 if right else tip + (W - tip) / 2
-    centred_text(d, label, cx, H / 2, HEAVY, x_px * 1.4, BLACK, max_w=(W - tip) * 0.9)
+    if green and ref:
+        label, rlab = f"{text}  ", f"({ref})"
+        wt = text_width_px(d, label, HEAVY, x_px * 1.4)
+        wr = text_width_px(d, rlab, HEAVY, x_px * 1.4)
+        x0 = cx - (wt + wr) / 2
+        centred_text(d, label, x0 + wt / 2, H / 2, HEAVY, x_px * 1.4, WHITE, max_w=(W - tip) * 0.9)
+        centred_text(d, rlab, x0 + wt + wr / 2, H / 2, HEAVY, x_px * 1.4, YELLOW, max_w=(W - tip) * 0.9)
+        return
+    label = f"{text}  ({ref})" if ref else text
+    centred_text(d, label, cx, H / 2, HEAVY, x_px * 1.4, WHITE if green else BLACK, max_w=(W - tip) * 0.9)
 
 
 def draw_bus_stop(img, **kw):

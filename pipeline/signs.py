@@ -197,8 +197,13 @@ class Signs:
         d = self.c["repeater_mm"] / 1000
         return self.faces.add("speed", d, d, mph=int(mph))
 
+    def audit_mode(self):
+        """config signs.yaml `direction_audit.mode`: `film` = direction signs, street-name plates and place-name signs only
+        where data/direction_sign_audit.csv keeps them (SEEN in an onboard film; Chris 14 Dec 2026); `rule` = as before."""
+        return str((self.c.get("direction_audit") or {}).get("mode", "rule"))
+
     def place_rules(self, divisions):
-        if not self.c.get("place_names", True) or not divisions:
+        if not self.c.get("place_names", True) or not divisions or self.audit_mode() == "film":
             return
         v = self.zone_v
         slow = (v > 0) & (v <= 40)
@@ -372,6 +377,8 @@ class Signs:
                 self.stats["junction_warnings"] = self.stats.get("junction_warnings", 0) + 1
         # direction signs and street names, per mouth
         towns = [dv for dv in divisions if dv[2] in ("city", "town", "village")]
+        if self.audit_mode() == "film":
+            return                                       # direction signs and street names: audit_rules()
         for j in juncs:
             urban = self.urban(j["i"])
             if c.get("direction_signs", True) and j["cls"] in c["direction_classes"] and towns and (j["ref"] or not c.get("direction_need_route", True)):
@@ -390,18 +397,65 @@ class Signs:
                                  what="direction", text=f"{dest} {j['ref']}".strip(), prio=3)
                         self.stats["direction_signs"] = self.stats.get("direction_signs", 0) + 1
             if c.get("street_names", True) and urban and j["name"] and j["cls"] not in ("service",):
-                x = c["x_height_m"]["street"]
-                face = self.text_face("street", (j["name"].upper(), j["gv"]), x, italic_last=bool(j["gv"]), border=False)
-                # at the corner, facing the course, angled towards traffic coming the course's way
-                t = np.array([self.sc.te[j["i"]], self.sc.tn[j["i"]]])
-                into = -j["side"] * np.array([self.sc.le[j["i"]], self.sc.ln[j["i"]]])
-                f = into * math.cos(math.radians(30)) - t * math.sin(math.radians(30))
-                f /= np.linalg.norm(f)
-                self.add(self.rows_ahead(j["i"], -(SIDE_W.get(j["cls"], 5.0) / 2 + 2.0)), j["side"], 1, [face],
-                         basis="mapped (OSM street name, Manx name where mapped)", what="street_name",
-                         text=j["name"] + (f" / {j['gv']}" if j["gv"] else ""), prio=6, f=f, off=1.4, h0=0.55,
-                         posts="legs", ignore_gap=True)
-                self.stats["street_names"] = self.stats.get("street_names", 0) + 1
+                self.street_plate(j, j["name"], j["gv"], "mapped (OSM street name, Manx name where mapped)")
+
+    def street_plate(self, j, name, gv, basis, h0=0.55, off=1.4):
+        """A street-name plate at a side road's corner, facing the course, angled towards traffic coming the course's
+        way, on two short legs (on a wall the legs stand behind it)."""
+        face = self.text_face("street", (name.upper(), gv), self.c["x_height_m"]["street"], italic_last=bool(gv), border=False)
+        t = np.array([self.sc.te[j["i"]], self.sc.tn[j["i"]]])
+        into = -j["side"] * np.array([self.sc.le[j["i"]], self.sc.ln[j["i"]]])
+        f = into * math.cos(math.radians(30)) - t * math.sin(math.radians(30))
+        f /= np.linalg.norm(f)
+        self.add(self.rows_ahead(j["i"], -(SIDE_W.get(j["cls"], 5.0) / 2 + 2.0)), j["side"], 1, [face], basis=basis,
+                 what="street_name", text=name + (f" / {gv}" if gv else ""), prio=6, f=f, off=off, h0=h0,
+                 posts="legs", ignore_gap=True)
+        self.stats["street_names"] = self.stats.get("street_names", 0) + 1
+
+    def audit_rules(self, juncs):
+        """Film mode (config direction_audit.mode: film; Chris 14 Dec 2026): only the direction signs, street-name plates
+        and place-name signs data/direction_sign_audit.csv keeps (verdict keep, or add with its text), each placed
+        from its row: a street plate at the mapped mouth on its side nearest the row, with the OSM name; a direction
+        sign with the text, route and colour the row gives (style green = primary route, white = local)."""
+        if self.audit_mode() != "film":
+            return
+        cfg = self.c.get("direction_audit") or {}
+        path = getattr(self.sc, "work", self.sc.root) / cfg.get("csv", "data/direction_sign_audit.csv")
+        if not path.exists():
+            return
+        for r in csv.DictReader(path.open(encoding="utf-8")):
+            if r["verdict"] not in ("keep", "add"):
+                continue
+            i = self.row_of(float(r["map_station_m"] or r["station_m"]))
+            if i is None:
+                continue
+            side = 1 if r["side"] == "L" else -1
+            basis = f"seen ({r['film']} {r['film_t_s']} s; data/direction_sign_audit.csv)"
+            h0 = float(r["lower_edge_m"]) if r["lower_edge_m"] else None
+            if r["kind"] == "street_name":
+                near = [j for j in juncs if j["side"] == side and j["name"]
+                        and min(abs(j["i"] - i), self.n - abs(j["i"] - i)) * self.step <= 25]
+                if not near:
+                    continue
+                j = min(near, key=lambda j: abs(j["i"] - i))
+                self.street_plate(j, j["name"], j["gv"], basis, h0=h0 or 0.55, off=1.0 if r["mount"] == "wall" else 1.4)
+            elif r["kind"] == "direction" and r["text"]:
+                text, _, ref = r["text"].partition("|")
+                x = self.c["x_height_m"]["direction_urban" if self.urban(i) else "direction_rural"]
+                d_ = 1 if r["facing"] == "with course" else -1
+                right = (side > 0) != (d_ > 0)
+                tw = text_width_m(f"{text}  ({ref})" if ref else text, x) + x * 3
+                h = round(x * 4.0, 2)
+                face = self.faces.add("direction", round(tw + h * 0.45, 2), h, text=text, ref=ref, right=right, x_m=x,
+                                      style=r["style"] or "white")
+                self.add(i, side, d_, [face], basis=basis, what="direction", text=r["text"], prio=3, h0=h0, ignore_gap=True)
+                self.stats["direction_signs"] = self.stats.get("direction_signs", 0) + 1
+            elif r["kind"] == "place_name" and r["text"]:
+                en, _, gv = (t.strip() for t in r["text"].partition("/"))
+                face = self.text_face("place", (en, gv), self.c["x_height_m"]["place"], italic_last=bool(gv))
+                self.add(i, side, 1 if r["facing"] == "with course" else -1, [face], basis=basis, what="place_name",
+                         text=r["text"], prio=2, h0=h0)
+                self.stats["place_names"] = self.stats.get("place_names", 0) + 1
 
     def destination(self, j, towns):
         """The town a side road leads to: the biggest place within 15 km roughly in its direction."""
@@ -827,6 +881,7 @@ class Signs:
         juncs = self.junctions()
         self.stats["junctions"] = len(juncs)
         self.junction_rules(juncs, divisions)
+        self.audit_rules(juncs)
         self.give_way_rules(juncs)
         self.point_rules(getattr(sc, "places", []))
         bus = self.faces.add("bus_stop", 0.42, 0.56)
