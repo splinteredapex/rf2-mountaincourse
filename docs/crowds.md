@@ -215,6 +215,82 @@ Every gap over 600 m between marshals either film shows (any confidence) or the 
 ~450 m, 2-3 marshals each, behind the drawn edge on a side that has one. Replaces the every-320-m single marshal
 (`posts_rule.enabled: false` brings it back).
 
+## Race-day dressing at the spots, checked against the films (0.21.0)
+
+The furniture audit (docs/furniture-audit.md) left 30 yellow kerb-panel runs that `Life.spot_fence` drew by rule at
+published viewing spots on a pavement (and red-and-white tape 3 m off the road at the others): 23 stood where the
+race-day films show no yellow barrier. Each was checked in the 2023 and 2025 onboards at true stations (frames cut by
+`film_survey.grab` at the panel's station less 40 m and less 15 m, both films; the 2025 sidecar often banks the panel's
+side out of frame, so the 2023 film decides where they differ). What the films show, by the 0.20.0 lap's stations:
+
+| panel | films (2023 / 2025 s) | what stands there | now |
+| --- | --- | --- | --- |
+| 2,020 L Quarterbridge exit | 58.2-59.6 / 51.4-52.0 | grass, Motul pole pads, red Motul air fence from 2,016 | air fence (film row) |
+| 2,832 L Braddan | 82.4-83.1 / 71.0-71.7 | navy Metzeler air fence to 2,841, crowd seated behind | air fence (film row) |
+| 3,763 L | 100.2-100.6 / 84.1-84.5 | hedge and verge | nothing |
+| 4,231, 4,293, 4,301 L Crosby | 111.9-114.0 / 93.8-95.7 | bus shelter, houses, low stone wall (the blue sheeting, banners and yellow barriers are on the right) | nothing |
+| 9,210 L | 188.9-189.5 / 159.6-159.9 | wall and hedge | nothing |
+| 10,686 L | 219.7-220.3 / 184.9-185.3 | hedge and stone wall | nothing |
+| 14,216 L | 295.5-296.2 / 250.5-251.0 | black-and-yellow sponsor boards (14,162-14,231), then hedge | boards (film row) |
+| 17,193 L | 364.0-364.4 / 303.7-304.0 | grass verge, about 6 seated, marshals | nothing |
+| 23,232, 23,364, 23,382 L Kirk Michael | 485.3-488.5 / 396.9-399.2 | stone wall, pavement, house fronts | nothing |
+| 23,319 R Kirk Michael | 487.0-487.4 / 398.0-398.3 | yellow barriers across a yard front | yellow (film row) |
+| 24,353 R, 24,584 R | 505.4-510.9 / 412.8-417.7 | verge, post-and-rail fence; blue sheeting from 24,600 | nothing |
+| 24,469 L | 507.8-508.3 / 414.9-415.4 | hedge; a blue pad on a house corner | nothing (pad from the film) |
+| 27,552, 27,577 R Ballaugh | 565.1-566.7 / 461.3-462.6 | yellow barriers across the side road and The Raven's yard | yellow (film rows) |
+| 27,617 R Ballaugh | 567.2-567.9 / 462.9-463.5 | Metzeler banner on the pub-garden wall, crowd leaning on it | banner (film row) |
+| 27,678 R | 568.9-569.5 / 464.3-464.8 | houses, garden wall, people leaning on it | nothing |
+| 27,849 R | 572.8-573.3 / 467.5-467.9 | garden front; 2025: tape along it | tape (film row) |
+| 27,876 R | 573.4-573.9 / 467.9-468.3 | grass bank, garden wall | nothing |
+| 30,853 L | 624.6-625.0 / 510.9-511.2 | tree-lined verge | nothing |
+| 31,957, 31,997 R Sulby | 640.4-641.5 / 523.9-524.8 | hedge, house fronts (the stands are on the left) | nothing |
+| 32,054 R Sulby | 642.2-642.8 / 525.4-525.8 | yellow across the junction mouth (32,032-32,045) | yellow (film row) |
+| 38,214 R, 38,216 L, 38,246 R Parliament Square | 776.8-779.4 / 634.7-636.3 | yellow barriers along the pavement and across the side road | yellow (film rows) |
+
+So 7 runs are yellow in the films, 5 are something else (air fence, boards, banner, tape) and 18 are bare. All 30 have
+typed race-day rows (`data/raceday_survey.csv`), which `pipeline/dressing.py` already draws; the survey rows agree with
+the frames at every one. The fix is in the generator, not per panel: `crowds.edges.spot_fence_film` (default true)
+keeps the rule's kerb panels and tape off every cell a race-day film covers (any barrier value, `none` included), so
+the films' typed rows decide; the rule stands only where no film reads the side. `false` = 0.20.0. SEEN: every
+verdict above. The spot's people still stand behind the edge drawn, or `film.bare_min_m` off the road where none is.
+
+**Quarterbridge cafe forecourt (1,899-1,921 m L).** After the cafe anchor (0.21.0) the rule's yellow run stood on the
+forecourt (1,902-1,920 L in a section build). The 2023 onboard at full resolution (52.5-53.7 s) shows: the Motul air
+fence along the kerb (film row, drawn), a parked white van, a run of white plastic crowd-barrier blocks across the
+forecourt in front of the cafe's ground floor (from past the van to short of the shutter), red Motul feather flags on
+the building, one man leaning on the air fence at about 1,915 m and three or four at the cafe's east end by the stair,
+then the terraced bank with about 20 seated. Now: the blocks as a `survey_barriers.extra` row (1,909-1,921 L, `blocks`,
+white, set back 2 m, `layer: crowd` so it stands beside the air fence's safety layer; `extra` rows take `enabled` and
+`layer` since 0.21.0); the people from the film row (2023 1,909-1,934 L, `few@behind_barrier`) and the spot. ESTIMATED:
+the blocks' ends (+-5 m) and set-back (the map footprint, upper floor included, stands 3.5 m off the built edge).
+At rider height the blocks sit mostly hidden behind the air fence, as in the film from the bike.
+
+**Ballacraine (capture review 0.19.2 worst 17, "the large crowd is missing").** The 2023 onboard (248.8-249.35 s,
+12,251-12,261 m) shows yellow crowd barriers across the mouth of the straight-on road (Curragh Road / St Johns Main
+Road, mapped mouth about 12,243-12,279 L) with 20-30 standing behind them; the white Honda boards start at the hotel
+corner. The build drew the `extra` boards row across the mouth and none of the film's yellow (the row's part in the
+mouth was masked as a mouth, the rest stood inside the hotel, 0.5 m off the edge), and nobody could stand behind it
+(people are kept off side roads). Now: a yellow `extra` row across the mouth (12,246-12,279 L, `layer: crowd`), the
+boards from 12,279, and `crowds.side_road_crowds` (new): a strip of a closed side road where people may stand
+(12,243-12,280 L, 14 m deep). SEEN: barriers and crowd; ESTIMATED: the ends (the mapped mouth), the depth.
+
+**Other worst-list spots checked.** Quarterbridge 1,946-1,977 m (worst 18, 19): not changed. The render from 1,950 m
+shows the Motul air fence and boards as the films do, but only a few people where the 2023 film (55.4 s) shows a long
+crowd behind the air fence round the far side of the junction: left for the next pass (it is the spot's density and
+where it lets people stand, not a wrong barrier). Ginger Hall (worst 2) is an air-fence look and building fault, not
+race-day dressing.
+
+**Measured (section builds, before -> after, `out/raceday`, not committed).** Rule kerb panels / tape: Quarterbridge
+18 / 32 m -> 0 / 0, Kirk Michael 36 -> 0, Sulby 102 / 18 -> 0 / 0, Ballacraine tape 22 -> 0 (film-covered metres
+skipped by the rule: 1,185, 1,290, 1,118, 442). Scenery faces and objects fall in every section (Quarterbridge
+250,110 / 193 -> 249,890 / 191; Sulby 227,227 / 176 -> 224,874 / 174; Ballacraine +492 faces, -4 objects): frame
+rate flat. People: Sulby 803 -> 677 (the right-hand spot crowd stood behind rule panels where both films show
+nobody and no barrier; the stands on the left keep theirs), Quarterbridge 1,060 -> 1,084, Ballacraine 275 -> 272.
+
+**Also fixed:** `crowds.atlas` put the marshal figures into the atlas at scale 1 when the texture budget draws it at
+scale 2 (`crowd_atlas_scale`), so `textures.py` failed on every section of staging-0.21 (the marshal loop reused the
+scale's variable name).
+
 ## What is placed
 
 | Item | Rule |

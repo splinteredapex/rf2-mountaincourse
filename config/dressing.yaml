@@ -200,8 +200,25 @@ race_day:
          why: "Ballaspur: white padding on the wall on the left, film 2023 f_0258 (12,549 m); length ESTIMATED"}
       - {from_m: 2715, to_m: 2780, side: L, kind: boards, setback: "3-5",
          why: "Braddan: the blue Metzeler boards run on across the Saddle Road arm in front of the church, film 2023 80.0, 81.5 and 82.6 s (the survey row is cut at the mouth); SEEN"}
-      - {from_m: 12243, to_m: 12300, side: L, kind: boards, setback: "1",
-         why: "Ballacraine: the white boards run across the junction mouth in front of the hotel and on round its foot, film 2023 249.6, 250.0 and 250.6 s (the survey row starts at 12,279 and is cut at the mouth, and yellow barriers stood here instead); SEEN, stations ESTIMATED from the mapped mouth (12,243-12,279)"}
+      # Ballacraine (0.21.0, capture review 0.19.2 worst 17). The boards row below stood across the junction mouth; the
+      # 2023 onboard (248.8-249.35 s, frames by true station 12,251-12,261) shows yellow crowd barriers across the mouth of
+      # the straight-on road with a crowd behind them (config/crowds.yaml side_road_crowds), the white HONDA pad on the
+      # signal pole, and the boards only from the hotel corner on (250.6 s). The 2023 race-day row (yellow 12,266-12,299 L,
+      # "along road edge") drew nothing: its part in the mapped mouth is masked as a mouth and the rest stands in the
+      # hotel, 0.5 m off the edge. SEEN: the yellow across the mouth; ESTIMATED: its ends (the mapped mouth).
+      - {from_m: 12246, to_m: 12279, side: L, kind: panels, mat: barrier_yellow, setback: "1", layer: crowd, enabled: true,
+         why: "Ballacraine: yellow crowd barriers across the junction mouth, crowd behind (2023 film 248.8-249.35 s); SEEN"}
+      - {from_m: 12279, to_m: 12300, side: L, kind: boards, setback: "1",
+         why: "Ballacraine: the white boards run on round the hotel's foot from the corner, film 2023 249.6, 250.0 and 250.6 s (the survey row starts at 12,279); SEEN, stations ESTIMATED from the mapped mouth (12,243-12,279). 0.21.0: from 12,279 (it started at 12,243, across the mouth where the film shows yellow barriers)"}
+      # Quarterbridge cafe forecourt (0.21.0, capture review 0.19.2 worst 1). SEEN 2023 onboard 52.5-53.3 s (full-resolution
+      # frames by true station, 1,898-1,915 m): behind the Motul air fence at the kerb, a run of white plastic crowd-barrier
+      # blocks stands across the paved forecourt in front of the cafe's ground floor, past the parked white van and short
+      # of the shutter and the outside stair; spectators lean on the air fence in front of it. `layer: crowd` stands it beside
+      # the air fence (safety layer) in the same 10 m cells. ESTIMATED: the ends (+-5 m)
+      # and the set-back (in front of the cafe front: the map footprint, upper floor included, stands 3.5 m off the built edge,
+      # so the blocks stand about 2 m off it). enabled: false = no blocks.
+      - {from_m: 1909, to_m: 1921, side: L, kind: blocks, mat: air_fence_white, setback: "2", layer: crowd, enabled: true,
+         why: "Quarterbridge cafe forecourt: white crowd-barrier blocks in front of the cafe, behind the Motul air fence (2023 film 52.75-53.05 s); SEEN"}
       - {from_m: 22800, to_m: 22866, side: L, kind: blocks, mat: barrier_red_white, setback: "1",
          why: "Kirk Michael: red and white padded modules on the left, film 2023 f_0477 to f_0480 (the survey row there reads them as a painted wall)"}
   marshal_posts_at_corners: true   # a marshal post at every named corner (data/pace_notes.csv), outside of the bend

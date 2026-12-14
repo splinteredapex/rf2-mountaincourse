@@ -1373,9 +1373,17 @@ class Dressing:
                 kind, mat = self.barrier_kind(r.get("notes", ""))
                 rows.append((q, float(r["station_from_m"]), float(r["station_to_m"]), r["side"], kind, mat, r["height"], r["setback"],
                              r.get("notes", ""), f"seen ({r['film'].replace('video_', 'film ')} {float(r['t_from_s']):.0f} s)"))
+        # an extra row with `layer` (safety | crowd) stands in that layer only, beside a film row of the other layer at
+        # the same cells (Quarterbridge cafe: white crowd blocks on the forecourt behind the Motul air fence at the kerb)
+        lay_over = {}
         for e in c.get("extra") or []:
-            rows.append((9, float(e["from_m"]), float(e["to_m"]), e["side"], e["kind"], e.get("mat"), e.get("height", "mid"),
-                         str(e.get("setback", "1")), e.get("why", ""), "seen (config extra): " + e.get("why", "")))
+            if not e.get("enabled", True):
+                continue
+            a_, b_ = sorted((float(e["from_m"]), float(e["to_m"])))
+            if e.get("layer"):
+                lay_over[(a_, b_, e["side"])] = e["layer"]
+            rows.append((9.5 if e.get("layer") and self.film_on else 9, a_, b_, e["side"], e["kind"], e.get("mat"),
+                         e.get("height", "mid"), str(e.get("setback", "1")), e.get("why", ""), "seen (config extra): " + e.get("why", "")))
         # the typed race-day survey (data/raceday_survey.csv): the kind is the surveyor's, not read from notes. Its
         # rows rank just above the older rows of the same film and confidence (+0.5 against +0.25), and its `none`
         # rows claim their cells against lower-ranked sightings (kind "none": nothing drawn). Two layers may share
@@ -1452,7 +1460,7 @@ class Dressing:
             for sd in ("L", "R") if side_ == "B" else (side_,):
                 col, sg = (0, 1.0) if sd == "L" else (1, -1.0)
                 typed = self.film_on and q % 1 == 0.5                # a typed row: its own layer; older rows: any layer
-                lay_ = layer_of.get(kind, "crowd")
+                lay_ = lay_over.get((a, b, side_)) or layer_of.get(kind, "crowd")
                 span = range(int(a // 10), int(np.ceil(max(b, a + 1) / 10)))
                 if kind == "none":
                     taken.update((sd, c10, l_) for c10 in span for l_ in ("safety", "crowd"))
