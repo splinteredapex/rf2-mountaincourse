@@ -736,7 +736,20 @@ materials:
   # band_lift_m (Chris 14 Dec: "the black and yellow ribbon on the white walls on the mountain shows slightly too low"):
   # the black-yellow-black band starts this far above the verge (whitewash with road spray below it). 0 = as 0.21-0.23.
   # ESTIMATED: 0.10 m, from the renders against the 2023 onboard at 904.9 and 919.4 s.
-  wall_mtn_white:  {shader: bump, detail: stone, pattern: mtn_white_wall, pattern_tile_m: 4, colour: [210, 210, 204], spec: [0.05, 8], band_lift_m: 0.10}   # pattern_tile_m: its v regions need 4 m (the stone detail tiles every 2 m)
+  # Band check against the films (14 Dec, review-v0.24.0 card 9 "band about twice the film's depth"): NOT confirmed.
+  # MEASURED on 10 close frames at 3 culverts, as fractions of the wall's height from the ground to the top of the coping
+  # (ratios along a line across the stripes; frames not kept): 2023 onboard 919.4-919.5 s (W08, 4 rows), 2025 sidecar
+  # 756.1-756.3 s (W08, 3 frames), 742.1 s (W02, 2 columns); stripe ratios only (the face top hidden from the high
+  # camera) at 905.2 s (W03) and 948.6 s (W09). Band depth 0.29-0.41 of the height (median 0.36; the build 0.33 m of
+  # 0.88-0.92 m = 0.37): the depth is right. But the band sits higher: its foot 0.12-0.19 of the height (median 0.15;
+  # the build 0.08 m = 0.09) and its top 0.45-0.56 (median 0.52; the build 0.46). Within the band the yellow is the
+  # narrowest stripe in 2023 and 2025: 0.07-0.12 of the height against blacks of 0.075-0.17, the upper black usually
+  # the widest (the build drew the yellow widest and the upper black narrowest). The 2017 onboard (part3 123.3 s) shows
+  # a wider yellow (0.4 of the band): an older paint, not followed. So: band_lift_m 0.10 -> 0.15 (the band's foot at
+  # 0.13 m, 0.14 of the height; its top 0.46 m, 0.51) and band_m (lower black, yellow, upper black, m) 0.12, 0.12, 0.09
+  # -> 0.12, 0.09, 0.12; the depth stays 0.33 m. band_lift_m 0.10 + band_m [0.12, 0.12, 0.09] = as 0.24-0.25.
+  # ESTIMATED: the wall heights (data/mountain_white_walls.csv), so the metres; the fractions are measured.
+  wall_mtn_white:  {shader: bump, detail: stone, pattern: mtn_white_wall, pattern_tile_m: 4, colour: [210, 210, 204], spec: [0.05, 8], band_lift_m: 0.15, band_m: [0.12, 0.09, 0.12]}   # pattern_tile_m: its v regions need 4 m (the stone detail tiles every 2 m)
   metal:           {shader: bump, detail: metal, colour: [150, 152, 155], reflect: 0.12, spec: [0.5, 30]}
 
   # ---- buildings (the scenery layer's atlases win where it uses them)
