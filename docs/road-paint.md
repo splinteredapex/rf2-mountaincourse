@@ -27,7 +27,7 @@ wet 0.55). Set `markings.collide: false` for paint that is only seen.
 | Broken edge lines | Films, nine stretches | 1 m line, 1 m gap |
 | Edge lines at bends only | Films: Braddan to Glen Vine, Glen Helen | Solid, where the bend is tighter than 250 m radius |
 | Yellow lines | Films: Bray Hill, Kirk Michael, Sulby, Ramsey, the Bungalow | 75 mm, double where seen as double |
-| Give-way lines at side roads | **Rule**: every public road that joins (map). Films confirm ten of them | Two rows of 0.6 m dashes |
+| Give-way lines at side roads | **Rule**: every public road that joins (map). Films confirm ten of them | Two rows of 0.6 m dashes on the side road's approach half (kerb to centre) and a 2 m centre line back from them; the whole mouth only where `data/give_way_width.csv` has a film showing it (14 Dec; see below) |
 | Quarterbridge junction (1,925-2,016 m) | Chris's Google aerial (13 Dec 2026) and the 2023 film 53-59 s; see below | Give-way lines and triangles as at side roads |
 | Deflection arrows | Films: three on the Mountain, one at Bishopscourt. **Rule**: two before each double white line of 150 m or more, both ways | 6 m |
 | Speed roundels | **Rule**: where the mapped speed limit changes. None was seen in the films (too small at one frame a second) | 4.3 m by 1.6 m |
@@ -42,6 +42,31 @@ wet 0.55). Set `markings.collide: false` for paint that is only seen.
 `build/lap/road_paint_items.csv` lists every arrow, roundel and give-way with its station and whether
 it was seen or drawn by rule. To remove the rule-drawn ones, set `give_way_at_side_roads`,
 `deflection_arrows_by_rule` or `speed_roundels` to `false`.
+
+**Give-way width (14 Dec 2026, Chris).** TSM chapter 5, diagram 1003: on a two-way side road the double broken
+line covers the approach half, from the kerb to the side road's centre line, with a short centre line (diagram 1004
+or 1008) back from it; the exit half is unmarked. Wide mouths with a hatched island, and one-way slips, are the
+exceptions. Until 0.22.0 the line ran along the whole built mouth (road plus both splays). Now half width is the
+default (`markings.give_way_half_width`), with per-mouth exceptions in `data/give_way_width.csv`. The 2023 onboard
+at full resolution (1 frame each, by film time; small mouths seen at 50-150 m are often not resolvable):
+
+| Junction (station, side) | Film time | What the film shows |
+| --- | --- | --- |
+| Quarterbridge, New Castletown Road (1,993 L) | 57.8 s | Half: the line and triangle cover the entry lane; the exit lane is separate |
+| Braddan, side road (2,813 R) | 82.3 s | Line along most of the mouth with a box at its far end; half or full not resolved |
+| Snugborough Trading Estate (3,619 R) | 97.6 s | Wide mouth: line along most of it, a triangle on the near (approach) half and a second marking beyond; not resolved |
+| Ashlar Drive (3,752 L) | 99.3 s | Half: a short centre mark meets the line (the survey's "angled lines") |
+| Cronk Genall (3,866 R) | 101.8 s | Mouth hidden by the bend and hedge; not resolved |
+| Glen Vine Road (6,644 R) | 150.8 s | Too far to resolve |
+| Crosby, right arm (7,664 R) | 165.9 s | **Full**: wide skewed mouth, line the whole way, triangle near its middle (exception) |
+| Little London Road (17,408 R) | 367.6 s | Behind the barriers; not resolved |
+| Kirk Michael, side road (22,694 R) | 472.6 s | Half (likely): the triangle sits on the near (approach) half, by the near kerb |
+| Princes Road, Ramsey (38,371 R) | 783.3 s | Line along the mouth from the near kerb; far end not resolved |
+| The Bungalow, Sulby Glen Road (49,697 R) | 1029.5 s | **Full**: wide hatched mouth, the line runs the whole way (exception) |
+| Lancaster Road / Inner Circle (672 L/R) | 26.2 s | Short dashes on the near half of the right mouth only (low confidence): half |
+
+So: two clearly half, two clearly full (both wide mouths), the rest not resolvable at this film's distance. Stop
+lines (diagram 1002.1) are not changed. No triangle is drawn on side roads.
 
 Not drawn: SLOW (none seen; add stations to `markings.slow`), STOP at St Ninian's (it is in the side road), bus-stop boxes, surface patches,
 race-week paint (none seen).

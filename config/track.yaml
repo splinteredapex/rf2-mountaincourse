@@ -360,6 +360,12 @@ markings:
   lane_bend_radius_m: 250          # ... where the films show short lane dashes, only for bends tighter than this
   low_speed_mph: 40                # at or under this mapped limit the shorter dash lengths apply
   give_way_at_side_roads: true     # rule: double dashed line across the mouth of every public side road
+  # 14 Dec 2026 (Chris: "the double dashed line runs all the way across the junction; per the highway code it only goes
+  # half way"). TSM chapter 5, diagram 1003: the line covers the side road's approach half, kerb to centre line, with a
+  # short centre line back from it; the exit half is unmarked. Mouths a film shows painted the whole way across (wide
+  # mouths, hatched islands) are listed in data/give_way_width.csv. false = as 0.22.0 (the whole mouth).
+  give_way_half_width: true
+  give_way_centre_m: 2.0           # the short centre line's length (ESTIMATED; 0 = none)
   deflection_arrows_by_rule: true  # rule: two arrows before each double white line, in both directions
   speed_roundels: false            # rule: a painted roundel where the mapped speed limit changes. Off (11 Dec): the paint survey saw none on the course over the whole lap (e.g. 30 signs at Union Mills 3,480 m, bare road)
   use_paint_survey: true           # data/road_paint_survey.csv (docs/paint-survey.md, every 20 m of the 2023 film) wins over road_markings.csv; it also replaces the rule arrows and roundabout give-ways

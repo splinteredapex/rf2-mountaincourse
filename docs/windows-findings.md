@@ -1124,6 +1124,25 @@ the s1 rows follow seven new map-checked anchors for the 2023 film between the H
 (8.7-10.3 km, up to 110 m). Check in the car: centre lines and give-ways at Glen Helen, Barregarrow, Kirk Michael
 (Station Road, Slieau Curn Park, Orrisdale), Sulby, and Greeba Castle.
 
+14 Dec: **side-road give-way lines now cover the approach half only** (reason: Chris, 14 Dec: "the double dashed
+white painted line runs all the way across the junction in many places; a typical junction would only use this half
+way across"). Cause: `pipeline/markings.py` drew the two broken lines (diagram 1003) along the whole mouth that
+`scenery.junctions()` builds, which is the side road's width plus a bellmouth splay each side, so they ran kerb to
+kerb and past both kerbs. The course itself has no give-way across it: the course-lane ones (Quarterbridge, Braddan,
+Ballacraine, Signpost) were already one lane wide. Now (TSM chapter 5): the lines run from the side road's centre to
+its kerb on the approach half (left-hand roads: the half further along the lap; right-hand roads: the half before),
+with a 2 m, 100 mm centre line back from them (length ESTIMATED); the exit half is bare. Stop lines (diagram 1002.1)
+are unchanged. Exceptions a film shows painted the whole way across are in `data/give_way_width.csv` (SEEN: Crosby
+right arm 165.9 s, the Bungalow's Sulby Glen Road 1029.5 s). Switches: `markings.give_way_half_width` (false = as
+0.22.0), `markings.give_way_centre_m` (0 = no centre line). No triangle (diagram 1023) is drawn on side roads (none
+ever was); the course-lane give-ways keep theirs on the entry side. Film check (2023 onboard, full-resolution
+frames; not committed): the table is in `docs/road-paint.md`. Check in the car: Snugborough
+(3,619 R), Ashlar Drive (3,752 L), Crosby (7,664 R), Kirk Michael (22,694 R), the Bungalow (49,697 R).
+Checked on the `pilot` section (2.8-7.8 km): 20 side-road give-ways half width, 1 full (Crosby), paint
+14,774 -> 14,098 triangles; top-down plots of the built paint at 3,622 R, 3,756 L, 6,648 R and 7,668 R show the
+lines on the correct half (left roads: the half further along; right roads: the half before) with the centre line
+at the mouth's centre. Not checked with `tools/render_offline.py`: the pilot texture build ran out of memory.
+
 No generated file was edited by hand. Needed from the cloud build:
 
 1. **`.wet` Real Road presets** (`pipeline/rf2_files.py`): the game looks for `preset:Light.rrbin`
