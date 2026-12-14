@@ -381,6 +381,11 @@ class Paint:
             for r in csv.DictReader(spath.open(encoding="utf-8")):
                 if not kerb_pass and "[kerb pass 14 Dec]" in (r.get("notes") or ""):
                     continue            # markings.kerb_pass_14dec: false = the paint as 0.26.0
+                # markings.nook_kerb_029 (review-v0.27.0 finding 8): the Nook's painted kerb as the film shows it, without
+                # the doubled white edge dashes; false = the two rows as 0.27.0
+                nook = "[Nook kerb 0.29]" in (r.get("notes") or "")
+                if nook != bool(self.c.get("nook_kerb_029", True)) and (nook or "[before Nook kerb 0.29]" in (r.get("notes") or "")):
+                    continue
                 mk = survey_marking(r)
                 if mk:
                     r["marking"], r["_src"] = mk, 1

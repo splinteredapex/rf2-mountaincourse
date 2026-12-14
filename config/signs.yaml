@@ -128,6 +128,20 @@ tt_corner_boards:
   divider: [226, 84, 12]       # the thin line between the two white lanes
   ribbon: {lane: 0.087, divider: 0.014, gap: 0.012, line: 0.0165}   # of the panel's width, measured on the shop HAIRPIN
   age: {fade: [0.03, 0.09], dirt: [0.06, 0.18], dirt_h: 0.16}       # fading towards grey; road dirt up from the foot
+  # The road sketch where no official shop sketch exists (0.29, review-v0.27.0 finding 9: 36 of 41 sketches were our raw
+  # centre line, and Quarterbridge hooked back like a hairpin with the top of the panel empty). schematic: a simplified bend
+  # shape as the real boards draw one (corner_boards.schematic_sketch): a straight lead up from the foot, each bend one
+  # arc turning its own way and angle, tighter for a tighter corner, the whole centred in the panel. The bends come from
+  # our centre line smoothed over 30 m (corner_turns), or from the audit row's `sketch_turns` where the film shows the
+  # board's face ("R90/25" = right 90 degrees at about 25 m radius; "L35 R60" = an S). enabled: false = 0.27.0's raw
+  # centre line. ESTIMATED: every drawn shape not from the shop; the film-read sketch_turns rows are SEEN in outline.
+  schematic:
+    enabled: true
+    min_turn_deg: 12           # a bend turning less than this draws as straight road
+    max_radius_m: 250          # a run of road tighter than this is a bend
+    radius_m_per_unit: 70      # a bend's real radius / this = its arc radius in panel widths (0.12-1.1)
+    max_turn_deg: 150          # no corner draws as more than this (only the shop's Hairpin and Gooseneck turn back)
+    min_drawn_turn_deg: 30     # a bend from the centre line draws as at least this: the boards always show the bend (2023 film)
 
 # Direction signs, street-name plates and place-name signs against the onboard films (Chris 14 Dec 2026: "only keep
 # signage that is confirmed in any real life onboard footage"; docs/direction-sign-audit.md). Every one the rules
@@ -139,6 +153,23 @@ tt_corner_boards:
 direction_audit:
   mode: film
   csv: data/direction_sign_audit.csv
+
+# Panels under a stack-type direction sign (0.29, review-v0.27.0 finding 7). Ballacraine 12,140 L: the 2023 film at
+# 244.7 s (full frame, the clearest; 244.4 s far ahead) shows beneath the green stack, on the same two posts, a brown
+# tourist panel (white border, the heritage V at the left, a white arrow right, two lines of text not readable) and a
+# blue panel (white border, "POLICE" in white capitals at the top, a pale bar and two more lines not readable).
+# SEEN: both panels, their order, colours, the V, the arrow and the POLICE header. ESTIMATED: sizes (scaled against the
+# 1.76 m stack in the frame), the lower edge, and the unread lines (left plain, not invented). Both are centred under
+# the stack; the film has them a little to the right (ESTIMATED). enabled: false = as 0.27.0 (stack alone, lower edge 1.2 m).
+stack_under:
+  enabled: true
+  signs:
+    - station_m: 12140
+      side: L
+      lower_edge_m: 1.0
+      panels:                    # top to bottom
+        - {colour: brown, w_m: 1.15, h_m: 0.40, arrow: right, sym: heritage}
+        - {colour: blue, w_m: 1.10, h_m: 0.95, header: POLICE}
 
 # Parish welcome signs (Chris 14 Dec 2026: "We should model the 'welcome to Braddan' sign too. These are used around the
 # island when crossing parish boundaries"). White panel, thin blue-grey border, small blue emblem, "Welcome to", the

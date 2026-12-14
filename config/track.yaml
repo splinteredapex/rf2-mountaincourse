@@ -365,6 +365,11 @@ markings:
   # the road-paint rule asks): data/road_paint_survey.csv rows tagged "[kerb pass 14 Dec]" (Bray Hill 730-865 L and
   # 939-963 R, black-and-white blocks; the white edge dashes logged there were the kerb's white blocks). false = 0.26.0.
   kerb_pass_14dec: true
+  # The Nook (0.29, review-v0.27.0 finding 8; docs/windows-findings.md has the reason): data/road_paint_survey.csv rows
+  # tagged "[Nook kerb 0.29]": the black-and-white painted kerb 59,452-59,500 L at high confidence (2023 film
+  # 1228.3-1229.0 s, full frames) and no separate broken white edge line beside it (the white blocks logged as edge
+  # dashes are the kerb's own). false = 0.27.0 (the kerb at med plus the broken edge row tagged "[before Nook kerb 0.29]").
+  nook_kerb_029: true
   bend_radius_m: 600               # long "warning" dashes within 80 m of a bend tighter than this
   lane_bend_radius_m: 250          # ... where the films show short lane dashes, only for bends tighter than this
   low_speed_mph: 40                # at or under this mapped limit the shorter dash lengths apply

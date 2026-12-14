@@ -938,6 +938,29 @@ def draw_solid(img, colour=AMBER, **kw):
     ImageDraw.Draw(img).rectangle([0, 0, img.size[0], img.size[1]], fill=tuple(colour) + (255,))
 
 
+def draw_under_panel(img, colour="brown", header="", arrow="", sym="", **kw):
+    """A plain panel hung under a direction sign (0.29, review-v0.27.0 finding 7: Ballacraine's stack, 2023 film 244.7 s):
+    white border, the ground colour, an optional header in white capitals (only where the film reads it), an optional
+    white arrow at the right and the heritage V at the left. Lines the film cannot read are not invented: the rest of
+    the panel is plain."""
+    W, H = img.size
+    d = ImageDraw.Draw(img)
+    ground = {"brown": BROWN, "blue": BLUE, "green": GREEN}.get(colour, BROWN)
+    b = max(2, min(W, H) * 0.06)
+    d.rounded_rectangle([0, 0, W - 1, H - 1], radius=b * 1.5, fill=WHITE + (255,))
+    d.rounded_rectangle([b, b, W - 1 - b, H - 1 - b], radius=b, fill=ground + (255,))
+    u = min(H - 2 * b, W * 0.3)
+    if header:
+        cap = min(H * 0.11, W * 0.08)
+        centred_text(d, header, W * 0.42, b + cap * 1.6, HEAVY, cap, WHITE, max_w=W * 0.6)
+    if sym == "heritage":                       # the white V of the heritage sign, our own plain shape
+        s_ = u * 0.55
+        cx, cy = b + s_ * 0.9, H / 2
+        thick(d, [(cx - s_ * 0.35, cy - s_ * 0.35), (cx, cy + s_ * 0.4), (cx + s_ * 0.35, cy - s_ * 0.35)], s_ * 0.14, WHITE + (255,))
+    if arrow in ("left", "right"):
+        _stack_arrow(d, W - b - u * 0.75 if arrow == "right" else b + u * 0.75, H / 2, u * 0.32, arrow)
+
+
 BOARD = {"yellow": YELLOW, "black": BLACK, "white": WHITE}
 
 
@@ -1011,7 +1034,8 @@ DRAW = {"stripes": draw_stripes, "solid": draw_solid, "warn": draw_warning, "giv
         "no_entry": draw_no_entry, "one_way": draw_one_way, "backed": draw_backed,
         "plate": draw_plate, "place": draw_plate, "street": draw_plate, "corner_board": draw_plate,
         "mile_board": draw_plate, "direction": draw_direction, "direction_map": draw_direction_map,
-        "bus_stop": draw_bus_stop, "parish_welcome": draw_parish_welcome, "direction_stack": draw_direction_stack}
+        "bus_stop": draw_bus_stop, "parish_welcome": draw_parish_welcome, "direction_stack": draw_direction_stack,
+        "under_panel": draw_under_panel}
 SHAPE = {"warn": "tri", "give_way": "inv_tri", "stop": "oct", "speed": "disc", "national": "disc",
          "no_overtaking": "disc", "mini_roundabout": "disc", "keep_left": "disc", "turn_right": "disc", "direction": "own",
          "no_entry": "disc"}

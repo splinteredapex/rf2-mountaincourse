@@ -1292,6 +1292,55 @@ frames in the scratchpad, not committed. Each change has its own switch; off = 0
 Check in the game: one forecourt at Union Mills, its totem by the wall at the far end; the EVF fascias at St Ninian's,
 Kirk Michael and Ramsey; the Spar board from the approach.
 
+## 14 Dec: review-v0.27.0 findings 4, 7, 8 and 9 (sign pads, Ballacraine stack, the Nook, corner board sketches)
+
+Checked on section builds (59.1-59.8, 11.85-12.45, 49.25-49.8 km) and offline renders against the 2023 onboard (full
+frames; frames in the scratchpad, not committed). Every change has a switch; "as 0.27.0" is the value given.
+
+- **Sign pads (finding 4).** `config/dressing.yaml` `race_day.sign_pads` (tie_to_signs: false = 0.27.0). A film pad
+  "round a sign post" is no longer drawn on a 2.6 m grey post of its own: `pipeline/dressing.py` queues it and
+  `pipeline/signs.py` `sign_pads` wraps the post of a sign the build draws within 15 m on that side (road sign,
+  direction sign, bus stop flag or TT corner board), stopping under the lowest plate; no sign there, no pad. SEEN in the
+  2023 frames of the 13 lone pads: every one that a frame shows clearly stands on a real sign post (the Douglas Rugby Club
+  board with a red MOTUL pad 1,999 R at 59 s; a chevron 14,102 L at 293 s; a round limit sign 34,938 L at 706 s; an
+  orange-and-white plate 11,090 L at 226.6 s), signs the audit could not draw, so no pad either. One pad stands on a pole
+  of its own: 13,509 R, a tall slim galvanised pole by the bridge wall with a red-and-white pad (276.3 s): `own_pole`,
+  drawn as before on a 5 m pole (height ESTIMATED). Bungalow section: 2 pads queued, 1 drawn on the Sulby Glen Road
+  warning post (49,523 L), the 49,555 L slab gone (the frame at 1026.5-1027.2 s shows no padded post there).
+  Not done: the audit misses the chevron at 14,102 L and the rugby club board at 1,999 R (both SEEN).
+- **Ballacraine stack (finding 7).** `config/signs.yaml` `stack_under` (enabled: false = 0.27.0). SEEN 2023 film 244.7 s
+  (full frame, the clearest): under the green stack on the same two posts a brown panel (white border, heritage V left,
+  white arrow right, two lines not readable) and a blue panel ("POLICE" at the top, a pale bar and two lines not
+  readable). Drawn as plain panels with only what is legible (`sign_faces.draw_under_panel`); sizes scaled from the 1.76 m
+  stack in the frame and the lower edge 1.0 m ESTIMATED.
+- **The Nook bales (finding 8).** `race_day.survey_barriers.wrapped_blocks`: `round_bale` (16 sides, a shading normal per
+  corner so the barrel is lit as a cylinder, material `bale_wrap_gloss`: detail `wrap_smooth`, normal 0.06, broad soft
+  sheen) and `after_panels` / `clear_of_panels_m`. The "rock" look was the vinyl grain's normal map (0.8) under a sharp
+  specular. The things are placed after the crowd barriers and moved clear of them (0.15 m) and of the carriageway (0.3 m):
+  toward the road where there is room, else behind the panel line. First try moved them toward the road only and put the
+  bales half in the road (`clear_carriageway` cut them open: `carriageway_cleared.csv`). Now: the chevron block in front,
+  the white block and both bales behind the barrier (there is about 1 m between barrier and road edge). The film has them
+  in the mouth of the closed main road in front of the barriers (1229.0 s): a better spot needs the run itself moved
+  (next). `bale_wrap_gloss` needs its maps from `pipeline/textures.py` in the next lap build (checked offline with maps
+  made the same way).
+- **The Nook painted kerb (finding 8; road paint, reason).** The survey already had a black-and-white painted kerb at
+  59,452-59,500 L (med) and, on the same stretch, a broken white edge line whose note says "white blocks along the kerb;
+  may be painted kerb". The 2023 full frames (1228.3-1229.0 s) show one thing: black-and-white kerb blocks about 1 m long
+  from the start of the yellow barriers to the mouth of the closed main road, and no separate edge line. So the kerb row
+  is high confidence and the edge row is `none` there (rows tagged "[Nook kerb 0.29]"; `config/track.yaml`
+  `markings.nook_kerb_029`, false = 0.27.0). The kerb is still drawn as flat paint at the road edge, as at Bray Hill; the
+  film shows a raised kerb painted on its face (ESTIMATED to read the same from the bike).
+- **Nook block materials.** `block_white_wrap` and `block_chevron` are in `tools/material_classes.py` `NONEDGE_MATS`
+  (confirmed on this branch); `bale_wrap_gloss` is classed by its `bale_` prefix.
+- **Corner board sketches (finding 9).** `config/signs.yaml` `tt_corner_boards.schematic` (enabled: false = 0.27.0's raw
+  centre line). The 36 boards without a shop sketch draw a simplified bend (`corner_boards.schematic_sketch`): a lead up
+  from the foot, each bend one arc in its own direction and angle (at least 30 degrees, at most 150), tighter for a
+  tighter corner, centred in the panel. The bends come from our centre line smoothed over 30 m (`corner_turns`), or from
+  the audit row's new `sketch_turns` where a 2023 frame shows the face: Quarterbridge `R180/20` (an arch up the panel,
+  47.4 s; 0.27.0 hooked back in the bottom 40 %), Ballacraine `R90/20` (245.5 s), Governor's Bridge `R170/12 L80/25`
+  (1237.2 s), Braddan Bridge `L45/30 R45/30` (67.9 s; the audit note's S). SEEN in outline for those four; the rest
+  ESTIMATED. Gorse Lea's face (226.8 s) reads as a '7' sharper than our fast right; left to the centre line.
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.

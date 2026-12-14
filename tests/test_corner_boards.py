@@ -53,3 +53,20 @@ def test_both_designs_draw():
         for top in ("", "red_emblem"):
             img = corner_boards.draw_board("MOLYNEUX'S", sk, c, 128, 256, top=top)
             assert img.size == (128, 256)
+
+
+def test_schematic_sketch_stays_in_the_panel():
+    # 0.29 (review-v0.27.0 finding 9): a simplified bend, inside the panel, the lead from the foot
+    assert corner_boards.parse_turns("R90/25 l35") == [(-corner_boards.math.radians(90), 25.0),
+                                                       (corner_boards.math.radians(35), None)]
+    assert corner_boards.parse_turns("") is None
+    for turns in ([(-3.14, 20.0)], [(0.6, 30.0), (-0.8, 40.0)], [(0.05, 500.0)]):
+        pts = corner_boards.schematic_sketch(turns, 1.9)
+        assert pts[0][1] > 1.0                        # starts at the foot of the panel
+        assert all(-0.05 <= x <= 1.05 and -0.05 <= y <= 1.05 for x, y in pts[1:])
+
+
+def test_audit_sketch_turns_parse():
+    for r in csv.DictReader(AUDIT.open(encoding="utf-8")):
+        if (r.get("sketch_turns") or "").strip():
+            assert r["verdict"] in ("keep", "add") and corner_boards.parse_turns(r["sketch_turns"])
