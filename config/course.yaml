@@ -722,6 +722,19 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   chunk_grid: {MoorCover: 40, MoorMid: 80, MoorTall: 120, MoorFringe: 90}
   fences_removed:              # mapped fences gone by 2025, [from_m, to_m, why]
     - [43066, 46165, "Mountain Mile (Guthrie's to the Mountain Box): fencing removed 2023, verge marker posts instead (review-v15 4.1 item 5)"]
+  # Mapped barriers redrawn as the films show them, by OSM way: {way: {as: <map class: fence, wall, hedge...> or null
+  # (not drawn), why}} (pipeline/scenery.py barriers). {} = as 0.24.0.
+  # Windy Corner sea view (landmarks-top20 item 7, 14 Dec): two mapped moor walls meet the road at the cattle grid at
+  # 52,200-52,260 and run east down the moor (w527460439 north-east 1.0 km, w920151904 east-south-east 0.4 km). Drawn
+  # as 1.2 m dark walls 30-60 m left of the approach, their tops sat across the sea strip on the left horizon.
+  # SEEN 2023 onboard 1075-1079.5 s (and the corner at 1080 s): a post-and-wire fence runs away from the road on the
+  # left where w527460439 is mapped, with the sea above it; behind the hut, open grass, parked vans and the sea, no
+  # wall. Harrison 2025 886-892 s shows no wall on the left either. ESTIMATED: that w920151904 is also wire (the films
+  # see it only end-on). The wall along the left after the corner (w527468377, 52,280-52,450, SEEN 1083-1095 s)
+  # stays a wall.
+  mapped_barriers_as:
+    w527460439: {as: fence, why: "Windy Corner, NE of the cattle grid: post-and-wire on film (2023 1075-1079 s)"}
+    w920151904: {as: fence, why: "Windy Corner, ESE behind the hut: no wall on film (2023 1079-1080 s); wire ESTIMATED"}
   fences_removed_within_m: 1.5 # ... only near the road (set-back 0-1 m): the set-back post-and-wire stands (both films log it 3-5 m back on the right; Chris 11 Dec: put it back). 1.5 (was 2.5, review-v16p): a 2023 row with set-back "2" at 43.2-43.5 km R removed a fence the frame shows 3-4 m out
   # Film edge heights by survey class (review-v16v 4, 13 Dec). The survey logs a class per row (docs/film-survey.md: low
   # under 0.8 m, mid 0.8-1.5 m, high over 1.5 m); the old table in pipeline/scenery.py SURVEY_EDGE drew hedges at or above

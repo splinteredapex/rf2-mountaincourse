@@ -1252,8 +1252,17 @@ class Scenery:
         mb_on = bool(mb_.get("enabled")) and bool(mb_.get("film_before_mapped_hedge", True))
         mb_skip = [(float(a_), float(b_)) for a_, b_ in mb_.get("skip_m", [])]
         self.lined_hedge = np.zeros((len(self.st), 2), bool)   # lined by a mapped hedge whose drawing waits for the film edges
+        # Mapped barriers the films show as something else (scenery.mapped_barriers_as: {osm way: class or none}): e.g.
+        # Windy Corner, where two mapped moor walls are post-and-wire on film and drew a dark band across the sea view
+        recast = {str(k): v for k, v in (self.c.get("mapped_barriers_as") or {}).items()}
         for r, g in self.infra:
-            spec = WALL_LIKE.get(r["class"])
+            cls_ = r["class"]
+            if recast and r["subtype"] == "barrier":
+                way = str(((r.get("sources") or [{}])[0] or {}).get("record_id") or "").split("@")[0]
+                if way in recast:
+                    cls_ = (recast[way] or {}).get("as") if isinstance(recast[way], dict) else recast[way]
+                    self.stats["mapped_barriers_recast"] = self.stats.get("mapped_barriers_recast", 0) + 1
+            spec = WALL_LIKE.get(cls_)
             if not spec or r["subtype"] != "barrier" or g.geom_type not in ("LineString", "MultiLineString"):
                 continue
             mat, h, w = spec
