@@ -64,7 +64,7 @@ surfaces:
     set: {Dry: 0.92, Wet: 0.68, BumpAmp: 0.008, BumpWavelen: 1.5}
   grass:
     stock: gras
-    materials: [grass_verge, field, lawn, grass_terrain, moor_grass, moor_verge, verge_stone]   # verge_stone (14 Dec): the Mountain's gravel verge strips drive as the verge they replace (ESTIMATED)
+    materials: [grass_verge, field, lawn, grass_terrain, moor_grass, moor_verge, verge_stone, verge_earth, verge_ditch]   # verge_stone (14 Dec): the Mountain's gravel verge strips drive as the verge they replace (ESTIMATED); verge_earth and verge_ditch (14 Dec): Windy's bare earth and drain strip, likewise
   water:                      # rivers, streams and mapped ponds (review-v16k/v16m: drove as grass). ESTIMATED: a
     stock: grvl               # gravel block made deep and slippery, so a car that runs into a river bogs down
     materials: [water]

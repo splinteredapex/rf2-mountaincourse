@@ -48,8 +48,12 @@ def moor_settings():
     p = ROOT / "config/materials.yaml"
     if not p.exists():
         return {}
-    cfg = yaml.safe_load(p.read_text())
-    return {k: v["moor_patches"] for k, v in cfg.get("materials", {}).items() if isinstance(v, dict) and v.get("moor_patches")}
+    import texbudget                 # texture_budget items (moor_value sets materials.<m>.moor_value)
+    cfg = texbudget.apply(yaml.safe_load(p.read_text()))
+    # moor_value (14 Dec, review-v0.28.0 finding 2): the material's whole moor vertex colour x this (1 = as 0.28.0). A key
+    # of the material itself, not of moor_patches: moor_bank and moor_verge share scrub's moor_patches dict (YAML <<).
+    return {k: {**v["moor_patches"], "value": float(v.get("moor_value", 1.0))}
+            for k, v in cfg.get("materials", {}).items() if isinstance(v, dict) and v.get("moor_patches")}
 
 
 def moor_fields(xy):
@@ -93,6 +97,9 @@ def colours(material, xy):
             lm = _tone_mean(material, a, st)
             lum = np.maximum(out @ _LUM, 1e-6)
             out = out * ((lm + k * (lum - lm)) / lum)[:, None]
+        v_ = float(st.get("value", 1.0))
+        if v_ != 1.0:
+            out = out * v_                 # moor_value: the whole ground's brightness, hue kept
         return np.clip(out, 0.30, 1.0)
     out = _field(a, xy)
     import fieldtint                                   # field by field colour (capture review 0.19.2 WP7)

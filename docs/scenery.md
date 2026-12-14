@@ -554,6 +554,44 @@ The 2025 Harrison film (Manx GP light, late summer; heavy saturation grade, thro
 The render's road comes out G/R 1.05 (a slight green cast of the offline light on a slightly blue road map), so
 render-against-film is read both raw and road-normalised; the new colour sits between the two.
 
+### Moor value, plant patches, broken fringe, Windy drain (14 Dec; review-v0.28.0 finding 2, plan item 3)
+
+**Value (measured, switch `texture_budget.items.moor_value`, OFF).** Luma (Rec.709 on sRGB) of matched boxes over the
+luma of a sunlit road box in the same frame; 2023 film frames by true station (`tools/film_survey.py frame --grab`),
+0.28.0 lap renders (`tools/render_offline.py out/backup/build_lap_v0.28.0 <st>`):
+
+| Patch | Film | Render | Patch | Film | Render |
+| --- | --- | --- | --- | --- | --- |
+| road, raw luma | 0.46-0.58 | 0.63-0.69 | 47,000 verge R | 0.84 | 0.92 |
+| 47,950 R bank, sunlit (Verandah) | 0.68 | 0.84 | 47,000 verge L | 0.82 | 0.68 |
+| 49,000 R bank, sunlit | 0.84 | 0.99 | 44,000 verge R | 0.95 | 0.86 |
+| 44,000 L bank | 0.86 | 0.62 (shade) | 47,950 verge L | 1.02 | 1.05 |
+| 55,000 L bank | 0.98 | 0.75 (side light) | 49,000 verge L | 1.00 | 0.95 |
+| 55,000 R bank, shade | 0.59 | 0.63 | 52,150 verges L, R | 1.20, 1.03 | 0.82, 0.85 |
+
+Read: raw, the render is 0.15-0.2 lighter everywhere, the road too (the review's 0.52 / 0.33 and 0.65 / 0.39 are raw).
+Against the road the sunlit banks are about 1.2 x too light, but the shaded and side-lit banks are too dark, and the
+verges are on average a little darker than the film's (0.89 against 0.98). So the moor's albedo is about right; the gap
+is the offline render's exposure and its harder sun-to-shade contrast (no IBL probe, no haze). Chris's in-game captures
+(0.19.2) read the moor darker than the film. Hue unchanged (render 52-65 against film 48-62 on the same boxes).
+The switch is there (`materials.<m>.moor_value` x the moor vertex colour, pipeline/vcol.py) but off: in the section
+build 38,558 of the 70,028 cut-slope (`Walls_*_moor_bank`) vertices, the Verandah bank among them, came out the same on
+as off, so it does not yet reach every bank face. Find why before using it; check the level in the game first.
+
+**Plant patches** (`scenery.moor_cover.v2.patches`, on). The same number of moor plants per band, kept inside patches
+covering about 35 % of the ground (`moorart.patch_keep`: plane waves 3-25 m, soft edge), so they stand in groups with
+open sward between instead of an even scatter. **Broken fringe** (`v2.fringe.broken`, on): the ribbon rows cut into
+runs by an along-road field (45 % open), wandering 0.35 m in and out, their tops rising and falling; the quads saved go
+to fringe tussocks every 2.0 m (was 2.5) gathered in patches. Section 43.4-55.6 km: MoorCover 83,885 -> 84,085 plants,
+fringe ribbon quads 13,409 -> 3,582, fringe tussocks 6,084 -> 7,607, scenery faces 750,527 -> 747,556 (-0.4 %).
+ESTIMATED: every share and wavelength.
+
+**Windy drain and earth strip** (`scenery.verge_strips`, two strips with `material`, on). SEEN 2023 1075.1 s (52,050:
+brown wet drain, sRGB 112, 91, 78) and 1077.0 s (52,150: pale bare earth 1.2-1.5 m, 164, 154, 145); survey rows 52,020-
+52,070 and 52,060-52,210 L. `verge_ditch` 52,000-52,075 L (1.0 m) and `verge_earth` 52,075-52,230 L (1.3 m): the gravel
+grain under their own 256 px macros (+0.3 MB in all). Drawn flat. ESTIMATED: colours, ends, widths. Needs the texture
+build (`textures.py <section> --only verge_earth,verge_ditch` for a section).
+
 ## Bumps, jumps and surfaces from the film commentary
 
 `data/road_events.csv` lists what the driver says about the road: bumps, crests, compressions, jumps,
