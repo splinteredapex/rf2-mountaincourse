@@ -7,8 +7,10 @@ side, people present or absent (a marshal sighting counts as somebody there) and
 air, bales, boards, panels, fence, tape; med or high confidence). The build side is measured from its meshes, not
 from the generators' intent:
 
-    people   every person card of the Crowds objects (a quad 0.85-1.02 m wide and 1.7-2.05 m high: spectators and
-             marshals) within 25 m of the road edge
+    people   every person card of the Crowds objects (spectators and marshals, 1.7-2.05 m high) within 25 m of the
+             road edge: a flat card is one quad 0.85-1.02 m wide (to 0.19.2); from 0.20.0 a card is folded down its
+             middle (pipeline/crowds.py body_card), two half quads 0.40-0.53 m wide sharing the centre foot, each
+             double-sided. Each person counts once, at the card's centre foot
     blocks   RaceDay vertices in the atlas material running 6 m or more along the cell and under 1.5 m high (the
              red-and-white modules; pole wraps, huts and posts are points or taller), or barrier_red_white standing
              0.45 m or more high (the tape is the same material, a strip at 1 m: tape)
@@ -52,19 +54,51 @@ def mat_class(mat):
     return raceday_class(mat)[0]
 
 
+PERSON_MATS = ("crowd", "marshal_wave")      # marshal_wave: the flag wavers' flip-book cards (0.21.0)
+
+
+def _people(quads):
+    """Person feet (x, y) from the vertical quads of one Crowds object, each a list of 4 (x, y, z). A flat card
+    (0.85-1.02 m) is a person at its foot's middle; folded cards (two halves 0.40-0.53 m wide) are a person at the
+    foot point the halves share. Front and back faces (the same points, another order) count once."""
+    seen, out, ends = set(), [], {}
+    for q in quads:
+        zs = sorted(range(4), key=lambda i: q[i][2])
+        lo, hi = [q[i] for i in zs[:2]], [q[i] for i in zs[2:]]
+        if abs(lo[0][2] - lo[1][2]) > 0.01 or abs(hi[0][2] - hi[1][2]) > 0.01:
+            continue
+        h = hi[0][2] - lo[0][2]
+        w = np.hypot(lo[1][0] - lo[0][0], lo[1][1] - lo[0][1])
+        if not 1.7 <= h <= 2.05:
+            continue
+        a_, b_ = (tuple(round(c, 2) for c in p[:2]) for p in lo)
+        key = (min(a_, b_), max(a_, b_))
+        if key in seen:                              # the back face of a quad already counted
+            continue
+        seen.add(key)
+        if 0.85 <= w <= 1.02:
+            out.append(((lo[0][0] + lo[1][0]) / 2, (lo[0][1] + lo[1][1]) / 2))
+        elif 0.40 <= w <= 0.53:
+            for e in key:
+                ends[e] = ends.get(e, 0) + 1
+    out += [e for e, n in ends.items() if n >= 2]   # the centre foot: shared by both halves of one card
+    return out
+
+
 def read_build(build, unknown=None):
     """People (x, y) and barrier vertices (x, y, z, class) from the scenery meshes. unknown
     (material_classes.Unclassified): counts the RaceDay objects whose material the classifier has no rule for."""
     people, bar = [], []
     files = sorted(Path(build).glob("scenery_s*.obj")) or [f for f in (Path(build) / "scenery.obj",) if f.exists()]
     for f in files:
-        mode, quad = None, []
+        mode, quad, quads = None, [], []
         with open(f, "r", errors="ignore") as fh:
             for line in fh:
                 if line.startswith("o "):
+                    people += _people(quads)
                     m = re.match(r"([A-Za-z]+)_\d+_?(.*)$", line[2:].strip())
-                    mode, quad = None, []
-                    if m and m.group(1) == "Crowds" and m.group(2) == "crowd":
+                    mode, quad, quads = None, [], []
+                    if m and m.group(1) == "Crowds" and re.sub(r"_\d+$", "", m.group(2)) in PERSON_MATS:
                         mode = "people"
                     elif m and m.group(1) == "RaceDay":
                         mode, known = raceday_class(m.group(2))
@@ -75,14 +109,11 @@ def read_build(build, unknown=None):
                     x, y, z = float(p[1]), -float(p[3]), float(p[2])
                     if mode == "people":
                         quad.append((x, y, z))
-                        if len(quad) == 4:
-                            w = np.hypot(quad[1][0] - quad[0][0], quad[1][1] - quad[0][1])
-                            h = quad[2][2] - quad[0][2]
-                            if 0.85 <= w <= 1.02 and 1.7 <= h <= 2.05 and abs(quad[1][2] - quad[0][2]) < 0.01:
-                                people.append(((quad[0][0] + quad[1][0]) / 2, (quad[0][1] + quad[1][1]) / 2))
-                            quad = []
+                        if len(quad) % 4 == 0:
+                            quads.append(quad[-4:])
                     else:
                         bar.append((x, y, z, mode))
+        people += _people(quads)                     # the file's last object
     return np.array(people).reshape(-1, 2), bar
 
 

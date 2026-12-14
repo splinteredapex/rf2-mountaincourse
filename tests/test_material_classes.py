@@ -68,3 +68,16 @@ def test_surface_check_tables_and_guard():
     surface_check.guard("Crowds", "no_such_material")            # not collidable: fine
     with pytest.raises(SystemExit, match="material no_such_material: no surface in config/surfaces.yaml"):
         surface_check.guard("Walls", "no_such_material")
+
+
+def test_folded_person_cards_count_once():
+    """0.20.0 folds each person card down its middle (crowds.body_card): two double-sided half quads, one person."""
+    def q(a, b, h=1.78, back=False):
+        pts = [(*a, 0.0), (*b, 0.0), (*b, h), (*a, h)]
+        return pts[::-1] if back else pts
+    b0, b1, b2 = (0.0, 0.0), (0.445, 0.09), (0.89, 0.0)
+    folded = [q(b0, b1), q(b0, b1, back=True), q(b1, b2), q(b1, b2, back=True)]
+    got = raceday_check._people(folded)
+    assert len(got) == 1 and abs(got[0][0] - 0.445) < 0.01 and abs(got[0][1] - 0.09) < 0.01
+    flat = [q(b0, b2), q(b0, b2, back=True)]                     # the card up to 0.19.2
+    assert raceday_check._people(flat) == [(0.445, 0.0)]
