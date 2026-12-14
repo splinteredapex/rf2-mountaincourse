@@ -102,7 +102,9 @@ settings:
     looks: {render_white: [0.97, 0.965, 0.95], render_black_white: [0.97, 0.97, 0.97]}
     house_shade: 0.3
     vcol: {wall_white: 0.0}
-    fill: {bld_render: 0.18, wall_white: 0.18}
+    # 0.23.0: fill 0.18 -> 0.10 (review-v0.21.0 item 5: emissive whites can glow in shade, at dusk and in mist; 0.22.0
+    # keeps 0.18, so the drive can compare the two. ESTIMATED until seen in the game.)
+    fill: {bld_render: 0.10, wall_white: 0.10}
 
 # Village depth (13 Dec 2026, review-v16w north star 8 "windows flat"): depth painted into the window and door atlases
 # (pipeline/textures.py windows(), doors()): a reveal ring round each cell (head soffit dark, jambs half lit, sill top
