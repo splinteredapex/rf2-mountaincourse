@@ -58,10 +58,11 @@ def test_config_switches_present():
     assert park and park[0]["drop"] and park[0]["side"] == "R"
 
 
-def test_handleys_starts_at_19100_and_old_row_kept_off():
+def test_handleys_starts_at_19090_and_old_rows_kept_off():
+    # fix32 (15 Dec): the wall starts at about 19,090 (2023 398.7-398.92 s), not 19,100; the older rows stay, off
     rows = list(csv.DictReader(open(ROOT / "data/edge_heights_film.csv", encoding="utf-8")))
     h = [r for r in rows if r["to_m"] == "19160"]
-    assert {(r["from_m"], r["enabled"]) for r in h} == {("19080", "false"), ("19100", "true")}
+    assert {(r["from_m"], r["enabled"]) for r in h} == {("19080", "false"), ("19100", "false"), ("19090", "true")}
 
 
 def test_brandish_two_way_sign_row():

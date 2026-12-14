@@ -291,9 +291,12 @@ def timbering(h, xa, xb, z0, z1, d, skip=(), ink=TUDOR_INK, every=0.55):
                kind="Buildings")
 
 
-def bay(h, xc, z0, storeys, sh, wall_look, style, roof_look, tint, w=2.5, depth=0.75, apron=None, tudor=False):
+def bay(h, xc, z0, storeys, sh, wall_look, style, roof_look, tint, w=2.5, depth=0.75, apron=None, tudor=False, gable=False):
     """Canted bay window: three faces, glass on each floor, a small hipped roof against the wall. tudor: the bay
-    carries a gable instead, white with dark studs (the inter-war semis of Douglas: Bray Hill, 2023 onboard 22.3 s)."""
+    carries a gable instead, white with dark studs (the inter-war semis of Douglas: Bray Hill, 2023 onboard 22.3 s).
+    gable (fix32; semi_1930s range key bay_gable): the same front-facing gable in the house's own wall, no studs (St
+    Ninian's 440-565 R, 2023 onboard 22.3-24.0 s: two-storey bays under plain rendered gables). Costs 3 triangles a
+    bay more than the hipped bay roof."""
     c = 0.55
     plan = [(xc - w / 2, 0.0), (xc - w / 2 + c, -depth), (xc + w / 2 - c, -depth), (xc + w / 2, 0.0)]
     zt = z0 + (storeys - 1) * sh + 2.45
@@ -320,6 +323,17 @@ def bay(h, xc, z0, storeys, sh, wall_look, style, roof_look, tint, w=2.5, depth=
                 za = z0 + s_ * sh
                 h.flat(apron, [(xa + nrm[0] * 0.04, da + nrm[1] * 0.04, za - 0.45), (xb + nrm[0] * 0.04, db + nrm[1] * 0.04, za - 0.45),
                                (xb + nrm[0] * 0.04, db + nrm[1] * 0.04, za + 0.7), (xa + nrm[0] * 0.04, da + nrm[1] * 0.04, za + 0.7)], nrm)
+    if gable and not tudor:
+        hw = w / 2 + 0.25
+        rise = hw * 0.8
+        dg = -depth - 0.12                           # the gable front oversails the bay a little
+        h.wall(wall_look, [(xc - hw, dg, zt), (xc + hw, dg, zt), (xc, dg, zt + rise)], (0, -1, 0), tint)
+        for sg in (-1, 1):                           # the two slopes running back into the main roof
+            h.roof(roof_look, [(xc + sg * (hw + 0.1), dg - 0.15, zt), (xc, dg - 0.15, zt + rise + 0.1),
+                               (xc, 1.6, zt + rise + 0.1), (xc + sg * (hw + 0.1), 1.6, zt)][::sg], (sg * 0.8, 0, 1))
+        h.flat("render_white", [(xc - hw, dg, zt), (xc + hw, dg, zt), (xc + hw, 0.0, zt), (xc - hw, 0.0, zt)], (0, 0, -1),
+               kind="Buildings")
+        return
     if tudor:
         hw = w / 2 + 0.25
         rise = hw * 0.8
@@ -606,7 +620,8 @@ def house(h, typ, x0, x1, D, zf, zb, S, sh, looks, rng, opts):
                 dormer(h, x0 + c, eave, rise / (D / 2), wall, looks["roof"], looks["win"], tint)
     for i in bay_cols:
         bay(h, x0 + cols[i], zf, nb, sh, wall, looks["win"], looks["roof"] if opts.get("bay_roof") else "lead_grey", tint,
-            w=min(2.5, w * 0.42), apron=opts.get("apron"), tudor=bool(opts.get("tudor")), depth=float(opts.get("bay_depth", 0.75)))
+            w=min(2.5, w * 0.42), apron=opts.get("apron"), tudor=bool(opts.get("tudor")), depth=float(opts.get("bay_depth", 0.75)),
+            gable=bool(opts.get("bay_gable")))
     if opts.get("tudor") and full >= 2:
         # the upper floor white with dark studs between the windows (film row notes: "mock-Tudor", "half-timbered")
         bw = min(2.5, w * 0.42) / 2
@@ -764,7 +779,7 @@ def apply_1930s(z, st_, row, typ, where, poly, stats, edge_m=0.0):
     house's own stream, and every house outside the ranges, are as before."""
     notes = (row or {}).get("notes", "").lower()
     rng = np.random.default_rng(int(abs(float(poly.centroid.x) * 7.31 + float(poly.centroid.y) * 13.17) * 10) % 2 ** 32)
-    ex = dict(tudor=False, bay_depth=float(z.get("bay_depth_m", 0.75)), bays_all=True,
+    ex = dict(tudor=False, bay_depth=float(z.get("bay_depth_m", 0.75)), bays_all=True, bay_gable=bool(z.get("bay_gable")),
               apron=(str(z.get("apron_look", "tile_brown")) if rng.random() < float(z.get("apron_share", 0.4)) else None))
     if typ == "villa" and not re.search(r"villa|victorian|large|\bbig\b", notes):
         typ = "detached"                            # the rule's "hipped and wide" villa: a 1930s detached house
@@ -961,7 +976,7 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
     x_bay = {}
     if x30:                                         # Bray Hill (semi_1930s): deeper bays, tile-hung or plain aprons
         apron = x30["apron"]
-        x_bay = dict(bay_depth=x30["bay_depth"])
+        x_bay = dict(bay_depth=x30["bay_depth"], bay_gable=bool(x30.get("bay_gable")))
     if typ == "terrace":
         n = max(1, int(round(fl / 5.25)))
         if fl / n > 6.4:

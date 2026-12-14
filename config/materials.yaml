@@ -314,6 +314,8 @@ texture_budget:
     # 43.4-55.6 km the cut-slope faces (Walls_*_moor_bank) came out with the same vertex colours on as off for 38,558 of
     # 70,028 vertices (the Verandah bank among them), so the value does not yet reach every bank face: find why before
     # turning it on. on: false = as 0.28.0.
+    # fix32 (15 Dec): found: PyYAML reads `on` as True, so this item was applied in every build since 0.30.0 whatever it
+    # said (texbudget.item_on now reads it). Off is now really off: the cut banks as 0.29.0; on = 0.30.0 / staging-0.31.
     moor_value:   {on: false, set: {materials.moor_bank.moor_value: 0.85}}
 
 pbr:

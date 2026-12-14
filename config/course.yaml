@@ -1064,7 +1064,13 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       # enabled: false = as 0.30.0.
       forms_v031:
         enabled: true
-        ranges: [{from: 400, to: 612, side: R, walls: {render_cream: 2.0, pebbledash_grey: 2.0, pebbledash_buff: 1.5, render_white: 1.0},
+        # bay_gable (fix32, 15 Dec): 440-565 R, the semis' two-storey bays under front-facing gables in the house's own
+        # render, not canted bays under little hipped roofs (SEEN 2023 onboard 23.38 s at 500 m: the pairs' bays each
+        # carry a gable; 22.3-24.0 s). pipeline/house_types.py bay(gable). ESTIMATED: the gable's pitch and oversail (the
+        # mock-Tudor bay's). bay_gable: false = staging-0.31.
+        ranges: [{from: 400, to: 565, side: R, bay_gable: true, walls: {render_cream: 2.0, pebbledash_grey: 2.0, pebbledash_buff: 1.5, render_white: 1.0},
+                  roofs: {tile_grey: 2.0, tile_brown: 2.0, tile_red: 1.5}},
+                 {from: 565, to: 612, side: R, walls: {render_cream: 2.0, pebbledash_grey: 2.0, pebbledash_buff: 1.5, render_white: 1.0},
                   roofs: {tile_grey: 2.0, tile_brown: 2.0, tile_red: 1.5}},
                  {from: 612, to: 668, side: R, form: modern, walls: {render_white: 2.0, render_cream: 2.0, pebbledash_grey: 1.0},
                   roofs: {tile_grey: 2.0, slate_grey: 1.0, tile_brown: 1.0}},
@@ -1291,7 +1297,17 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # Hand entries win where they overlap. About 2.9 side-km more (0.29.0: 1.2). SEEN: where (each entry's rows and film
   # times); ESTIMATED: width, mix, density, sizes. skip_m: the Mountain (its own moor). enabled: false = the hand list.
   rough_verges_survey: {enabled: true, join_m: 30, min_len_m: 25, skip_m: [[40900, 55400]], width_m: 2.0, to_edge_m: 4.0,
-                        m2: 3.0, height_scale: 0.55, bank_moor: true}
+                        m2: 3.0, height_scale: 0.55, bank_moor: true,
+    # lush (fix32, 15 Dec; pipeline/rough_verges.py lush): the 2023 onboard at Brandish (1163.0-1168.8 s) shows the rough
+    # verges and banks as dense green long grass with seed heads (June), where 0.31 drew tan straw tussocks (tint
+    # [1.0, 0.9, 0.66] on the tawny tussock cells), sparse, on a tan moor-turf bank. Every rough stretch (hand and survey)
+    # takes these plant tints (dead bracken tint dropped: bracken is green in June), m2 x m2_scale, taller and wider
+    # plants, and the ground under it (moor_verge strip, moor_bank bank) x ground_tint within reach_m of the centre line.
+    # MEASURED against the road in the same frame (docs/scenery.md "Rough verges: lush"). ESTIMATED: sizes, density.
+    # enabled: false = staging-0.31.
+    lush: {enabled: true, tints: {tussock: [0.90, 1.0, 1.0], rush: [0.95, 1.0, 0.95], bracken: [1.0, 1.0, 1.0]},
+           m2_scale: 0.85, height_scale: 0.9, width_scale: 1.45, ground_tint: [0.95, 1.10, 1.02], reach_m: 14,
+           materials: [moor_verge, moor_bank]}}
   survey_heights:
     enabled: true
     vary: 0.10

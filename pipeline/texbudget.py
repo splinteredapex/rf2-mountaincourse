@@ -23,13 +23,23 @@ def _set(cfg, path, value):
     d[keys[-1]] = value
 
 
+def item_on(e):
+    """An item's `on`. PyYAML reads a bare `on` key as the boolean True (YAML 1.1), so `{on: false, ...}` parses as
+    {True: False}: until 0.31 (fix32) apply() read e.get("on", True), never found the key and applied every item, so
+    `moor_value: {on: false}` was on in every build since it was added (0.30.0). Reads either spelling."""
+    e = e or {}
+    if "on" in e:
+        return bool(e["on"])
+    return bool(e.get(True, True))
+
+
 def apply(cfg):
     """cfg (the parsed config/materials.yaml) with every switched-on texture_budget item applied, in place."""
     B = cfg.get("texture_budget") or {}
     if not B.get("enabled", False):
         return cfg
     for _name, e in (B.get("items") or {}).items():
-        if not (e or {}).get("on", True):
+        if not item_on(e):
             continue
         for path, value in ((e or {}).get("set") or {}).items():
             _set(cfg, path, value)

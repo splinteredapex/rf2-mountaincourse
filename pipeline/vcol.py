@@ -100,6 +100,10 @@ def colours(material, xy):
         v_ = float(st.get("value", 1.0))
         if v_ != 1.0:
             out = out * v_                 # moor_value: the whole ground's brightness, hue kept
+        import rough_verges                # scenery.rough_verges_survey.lush: the rough stretches' ground greener
+        zt = rough_verges.zone_tint(material, xy)
+        if zt is not None:
+            out = out * zt
         return np.clip(out, 0.30, 1.0)
     out = _field(a, xy)
     import fieldtint                                   # field by field colour (capture review 0.19.2 WP7)
