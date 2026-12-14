@@ -213,3 +213,41 @@ backing board, on the bank on the left opposite Kate's Cottage; the 2023 survey 
 ESTIMATED from the frames (about 10 m ahead of the camera at 1127.1 s, passed by 1127.3 s), the board's size (0.75 x 1.05 m,
 a 600 mm disc) from the frame. Face: `backed_disc` in `pipeline/sign_faces.py` (the existing blue disc and plate drawn on a
 yellow board). Switch: `sign_audit.modes.mandatory_signs` (`rule` = none, as 0.25.0: no rule makes these signs).
+
+## 14 Dec: reverse check (review-v0.26.0 finding 3, plan 2-3)
+
+The audit above was one-way: it removed rule-made signs no film shows, but of the 357 surveyed road-sign rows 285 had no
+drawn sign within 40 m on their side. `pipeline/sign_reverse.py` now checks the other way: every surveyed sign whose
+notes name a legible regulatory kind (speed limit, blue mandatory sign, warning triangle / diamond / chevron, give way,
+stop; marker posts, tree guards and the like excluded) must have a drawn sign of that kind (keep / add rows of
+`data/sign_audit.csv`, hand rows of `data/signs_manual.csv`) within 40 m on its side, or a row in
+`data/sign_audit_reverse.csv` with a verdict and evidence: **added** (a new add row; `added_station_m` names it and the
+check requires a drawn sign within 5 m there), **duplicate** (the same sign as a drawn one further on, or as another
+film's row), **not legible** (no sign at that time at full resolution, or its face cannot be read), **survey error**
+(the object is something else, e.g. a striped hazard marker board). `tests/test_sign_reverse.py` fails on any
+unexplained row. Run `python pipeline/sign_reverse.py` (exit 1 if any) or `--all` for the unmatched list.
+
+Each of the 130 unmatched legible rows was checked at full resolution in the 2023 film first (side crops and zooms
+around the aligned time; the alignment puts signs 10-25 m after the surveyed station), then Harrison 2025. Verdicts:
+**51 added, 23 duplicate, 50 not legible, 6 survey error**. The 51 added rows became 54 add rows in
+`data/sign_audit.csv` (pairs on both sides, a chevron with a roundel on one post), among them: the Kirk Michael 30 on its
+yellow board (22,470 L), the 50s at 12,312 L and 16,560 L/R, the 20 on a black board at 22,830 L, Ballaugh 30s at 27,240
+L/R, the Sulby 40s at 30,825 L / 30,830 R, Ramsey 30s, no-entry and one-way signs (37,915 to 41,095; the 50s at
+40,216 L / 41,090 L / 41,095 R carry a blue one-way sign above), the keep-left with STOP at 41,025 L, the Mountain warning
+triangles on yellow boards (50,050 to 51,935 L, two with a "Max speed 40" plate), the black-and-yellow chevron boards
+(14,100 L, 43,100 L, 50,835 R, 54,305 R), the Creg-ny-Baa traffic-control warning with its red plate (54,425 L) and the
+57,540 L / 57,542 R 40s. Symbols marked ESTIMATED in the notes where the frame shows the board but not the symbol's way.
+
+New columns in `data/sign_audit.csv`: `board` (yellow / black: the face on a backing board, `signs.Signs.boarded`,
+1.25 x the face wide, ESTIMATED from the Kirk Michael 30 at 468.6 s), `above` (one_way or stop, a face stacked above on
+the same post) and `plate` (text beneath on the board, lines split by `/`, `red:` = white on red). Keep rows with a board
+redraw the kept rule sign on it: the Snugborough 30s (3,587 L/R), Glen Vine (5,607 L/R), Sulby (32,639 L/R); add rows
+12,203 L / **12,213 R (Ballacraine: the 30 on the right rendered without its board in 0.26.0)**, 26,910 L, 39,510 R and
+40,211 R (also one-way above, the 2023 film 839.8 s) now have board yellow. New faces in `pipeline/sign_faces.py`:
+`backed`, `one_way` (diagram 652 / 810), `no_entry` (616), chevron colour `black_yellow`. New audit types (film mode
+only, no rule makes them): `mandatory_signs` now also keep_left, one_way, no_entry; `other_warnings` (sign `warning`,
+text = the symbol: children, slippery, hump_bridge, danger).
+
+Left for later: plates the frame shows but cannot read are not drawn (the children sign's plate at 6,385 L, the Kirk
+Michael 30's plate); the white square boards with a black band at 41,315 / 41,324 L (meaning unsettled); the 20,909 R
+roundel by the bridge (number unreadable).
