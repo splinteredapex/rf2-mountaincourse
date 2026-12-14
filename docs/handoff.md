@@ -1,6 +1,20 @@
 # Handoff between the cloud build and the Windows test
 
-## 14 Dec, morning: read this first (0.23.0 installed; 0.24.0 building for Chris's 20:00 drive)
+## 14 Dec, midday: read this first (0.25.0 installed; 0.26.0 building for Chris's 20:00 drive)
+
+**0.25.0 is in ModDev** (installed about 12:50 14 Dec; backup `out/backup/build_lap_v0.25.0`; changes `out/logs/CHANGES_v0.25.0.md`).
+Worst view (Full) 1,246,283 tris / 880 objects; textures 1,688 MB; film check edges 96.8 %, buildings 92.1 %, runs_30m 20,
+unclassified 0; export exit 0. Governor's roundabout and barriers, Nook blocks, Bedstead footbridge, far woodland, Kate's,
+Ginger Hall. Review: `docs/reviews/review-v0.25.0.md` (Opus, running). 0.24.0: backup and review-v0.24.0.md.
+
+**0.26.0 is building** (`out/logs/CHANGES_v0.26.0.md`): films-only sign audit (41 of 427 kept), Braddan mini-roundabout signs,
+side-road STOP lines, Quarterbridge map sign (Geograph), Kirk Michael split finished, marker posts 46-54 km, wall band from
+film measurements, crowds by line of sight + busy stretches + start/finish. Installs before the drive only if it passes
+(spectator total about 14,600, sunk under 2 %); else 0.25.0 stays.
+
+**Waiting on Chris (15 Dec):** Street View screenshots of the 11 unread direction signs (`docs/direction-sign-audit.md`).
+
+## 14 Dec, morning (superseded):  (0.23.0 installed; 0.24.0 building for Chris's 20:00 drive)
 
 **0.23.0 is in ModDev** (installed 07:35 14 Dec; backup `out/backup/build_lap_v0.23.0`; changes `out/logs/CHANGES_v0.23.0.md`).
 Worst view (Full) 1,240,109 tris / 878 objects; textures 1,699 MB; film check edges 96.8 %, buildings 92.1 %, runs_30m 20,
