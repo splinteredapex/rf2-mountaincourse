@@ -197,7 +197,7 @@ def cut(build, centre, reach, out_obj, parts=None, no_normals=False, lod=None, g
                     # 12 Dec the cut dropped it, so every offline render drew the ground faceted as well.
                     cur[2][len(cur[1]) - 1] = line.split()[1] not in ("off", "0")
         for name, parts, smooth in objs:
-            if want is None and (name.startswith(("Coll", "TreeShadow", "Mist", "x", "PITLIGHT", "StartLight")) or name in skip):
+            if want is None and (name.startswith(("Coll", "TreeShadow", "TreeDapple", "Mist", "x", "PITLIGHT", "StartLight")) or name in skip):
                 continue
             idx = {c_[0] for _, fs in parts for face in fs for c_ in face}
             if not idx:

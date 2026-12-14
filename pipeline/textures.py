@@ -637,6 +637,33 @@ def camp_kit_atlas(put):
             "specular": [0.25] * 3, "specular_power": 16}
 
 
+def dapple_texture(put, open_share=None, seed=31):
+    """Leaf-gap mask for the dappled tree-shadow hulls (scenery.near_trees.dapple, 14 Dec): never drawn, only its
+    alpha matters (cast as Texture). One tile = near_trees.dapple.tile_m on the ground (UVs from above). Gaps 0.3-2 m
+    across, clumped (a crown is boughs with sky between them), open_share of the tile clear (each hull is two layers,
+    so about open_share squared of the sun reaches the road through the middle of a crown, more at its rim).
+    ESTIMATED, against the 2023 onboard at 28,800 m and 12,300 m (sun flecks a stride or two across)."""
+    import yaml as _y
+    c = ((_y.safe_load((ROOT / "config/course.yaml").read_text(encoding="utf-8")).get("scenery") or {})
+         .get("near_trees") or {}).get("dapple") or {}
+    open_share = float(c.get("open_share", 0.42) if open_share is None else open_share)
+    tile = float(c.get("tile_m", 9.0))
+    n = 512
+    rng = np.random.default_rng(seed)
+    f = texgen.noise((n, n), (tile, tile), rng, f_lo=0.25, f_hi=3.0, beta=1.4) \
+        + 0.35 * texgen.noise((n, n), (tile, tile), rng, f_lo=1.5, f_hi=6.0, beta=1.0)
+    cut = np.quantile(f, open_share)
+    rgba = np.zeros((n, n, 4))
+    rgba[..., :3] = 0.1
+    rgba[..., 3] = (f > cut).astype(float)        # solid leaves where the field is high, gaps below the cut
+    put("shadow_dapple.dds", rgba)
+    put("s_leaf.dds", np.full((64, 64, 3), 0.12))
+    return {"shader": SHADERS["bump"], "kind": "cutout", "detail": "leaf-gap mask (shadow only)", "source": "pipeline/textures.py",
+            "slots": {"sBase": "shadow_dapple.dds", "sSpec": "s_leaf.dds", "sBump": "flat_nm.dds"},
+            "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+            "alpha_ref": ALPHA_REF, "specular": [0.0] * 3, "specular_power": 1}
+
+
 def tree_atlases(tex, put, keep=None, grade=None):
     """Leaf-card atlases (pipeline/trees.py) as alpha-tested materials; keep: dict to receive the RGBA
     arrays (for the PBR versions); grade: settings.leaf_grade, per atlas {lum, sat} toward the stock
@@ -1503,6 +1530,9 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
                              "slots": {"sBase": f"{name}.dds", "sSpec": "s_leaf.dds", "sBump": "flat_nm.dds"},
                              "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
                              "alpha_ref": ALPHA_REF, "specular": [0.05] * 3, "specular_power": 6}
+            continue
+        if name == "shadow_dapple":
+            entries[name] = dapple_texture(put)
             continue
         if name == "mist":
             entries[name] = mist(tex, put)

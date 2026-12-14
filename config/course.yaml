@@ -696,6 +696,27 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       garden_wall_low: [0.6, 0.9, 1.2]
       bridge_parapet:  [0.7, 1.1, 1.4]
   tree_shadow_m: 60            # invisible shadow hulls for trees this close to the centreline (TreeShadow, v16a); 0 = none
+  # Near-road trees (14 Dec; review-v0.20.0, capture review 0.19.2 WP8: crown card planes, flat-slab trunks, lime and
+  # regular crowns, no dappled shade). A tree within within_m of the road edge (scenery._tree, trees.crown_cards):
+  # - trunk_sides: a round trunk (was 5 sides; smooth-shaded), with a mid ring (taper and bend in two steps), carried
+  #   up trunk_into_crown of the crown's height so it covers the stem painted on the crown cards (the flat slab);
+  # - card_align: the three crown silhouettes at 30/90/150 degrees to the road, so none is edge-on on the approach;
+  # - cluster_face: leaf clusters turned toward the approaching rider (no edge-on smears at the crown's sides);
+  # - mirror: each card's drawing mirrored at random; tint: per-tree vertex tint (value range, mean, hue swing);
+  # - dapple: the crown shadow hulls (within tree_shadow_m) get a leaf-gap cut-out and cast as Texture (kind
+  #   TreeDapple), so the road under a canopy is shade with sun flecks, not a hexagonal blob. Never drawn: no overdraw.
+  # Each tree draws from its own generator, so turning a part on or off moves nothing else. enabled: false = as 0.21.0.
+  # SEEN: where the films have trees at the edge and canopies (data/roadside_survey.csv). ESTIMATED: every number.
+  near_trees:
+    enabled: true
+    within_m: 30
+    trunk_sides: 8
+    trunk_into_crown: 0.3
+    card_align: true
+    mirror: true
+    cluster_face: 1.2            # leaf clusters turned this far toward the approaching rider (0 = as before)
+    tint: {value: [0.78, 1.0], mean: [0.95, 0.93, 0.86], hue: 0.05}
+    dapple: {enabled: true, tile_m: 9.0, open_share: 0.36, sides: 9}
   # Contact darkening (item 4, capability audit 13 Dec): nothing stood IN the ground; walls, hedges and houses were lit to
   # the foot. The scenery build writes build/<section>/contact_feet.npz (both foot lines of every wall, hedge, bank and
   # barrier drawn, cut-slope toes, building footprints) and build_track darkens the ground's vertex colour near them:

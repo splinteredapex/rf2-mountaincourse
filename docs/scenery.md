@@ -291,6 +291,52 @@ at speed (Shrubs draw distance); frame rate unchanged.
 To check in the game: crowns over the road at 4.65 m from the rider's eye (Glen Helen, Ballacrye, Glen Duff,
 Lezayre); the shrub cards on bank faces at speed (pop-in at the Shrubs draw distance); frame rate in the tunnels.
 
+## Near-road trees (14 Dec 2026)
+
+Faults (review-v0.20.0 item 5; capture review 0.19.2 WP8, family D): crown card planes seen edge-on, flat-slab trunks,
+regular lime crowns, no dappled shade. `scenery.near_trees` (config/course.yaml); `enabled: false` = as 0.21.0. Each part
+applies to trees within `within_m` (30) of the road edge. Each tree uses its own random generator, so switching any part
+on or off moves nothing else in the scenery.
+
+| Part | What it does | Cause it fixes (seen in the offline renders) |
+| --- | --- | --- |
+| `trunk_sides` (8), `trunk_into_crown` (0.3) | A round, smooth-shaded trunk (was 5 sides), with a mid ring so it tapers and bends in two steps. It is carried up 30 % of the crown, past the stem painted on the crown cards | The painted stem stood 1-2 m above the old 0.6 m stub as three flat planks: the "slab" |
+| `card_align` | The three crown silhouettes stand at 30/90/150 degrees to the road (was a random turn) | One card in three was within 15 degrees of edge-on on the approach |
+| `cluster_face` (1.2) | Leaf clusters are turned toward the rider coming up the road | Clusters at the crown's sides read as pale smeared strips |
+| `mirror`, `tint` | Each card's drawing is mirrored at random. A per-tree vertex tint (value 0.78-1.0, a little less yellow) is applied | Neighbouring trees of a species were one drawing, one lime |
+| `dapple` | Crown shadow hulls get a leaf-gap cut-out (`shadow_dapple`, `textures.dapple_texture`, 9 m tile, 36 % open per layer), a ragged 9-sided ring, kind `TreeDapple`, `ShadowObject=(Static, Texture)` | The road under a canopy showed a hard hexagonal blob |
+
+**Why not a baked shade decal on the road.** A decal would be a blended layer over the road at the rider's feet, which is
+the largest screen area on all three screens: overdraw where it costs most. It would also z-fight with the road, darken
+twice where the hull shadows already fall, and stay put as the sun moves. The dapple lives in the shadow pass instead:
+about 1,300 hulls per 550 m of wooded road, 18 triangles each, alpha-tested only in the shadow map, never drawn.
+
+Cost (550 m section builds, `tools/view_budget.py --step 25`, the section's worst 180-degree view, switch off then on;
+the counts include the shadow-only TreeShadow/TreeDapple hulls, which are never drawn):
+
+| Section | Near-road trees | Triangles, worst view | Objects, worst view |
+| --- | --- | --- | --- |
+| Union Mills 4.05-4.6 km | 276 | 332,676 -> 344,268 (+11.6 k) | 221 -> 225 |
+| Ballacraine to Laurel Bank 12.05-12.7 km | 492 | 349,840 -> 367,702 (+17.9 k) | 222 -> 225 |
+| Glen Helen 14.95-15.5 km | 551 | 302,065 -> 325,473 (+23.4 k) | 156 -> 160 |
+| Ballacrye 28.55-29.1 km | 355 | 310,730 -> 321,560 (+10.8 k) | 161 -> 165 |
+| Milntown 36.3-36.85 km | 293 | 321,526 -> 332,822 (+11.3 k) | 186 -> 189 |
+| Governor's 59.5-60.05 km | 559 | 416,830 -> 438,328 (+21.5 k) | 205 -> 208 |
+
+About 40 triangles per near-road tree; most of it is the 8-sided, three-piece trunk (48 triangles, was 20). The lap's
+worst view (about 1.21 M) sees at most about 2,000 near-road trees, so it gains up to about 85 k (about 1.29 M, under
+the 1.5 M budget; ESTIMATED, check with the next lap build). Objects: +3 to +4 a view (one TreeDapple object a chunk). Leaf
+cards: same count and size, so the same alpha overdraw. Turning the clusters toward the rider shows a little more of
+each card. Renders and film sheets: `out/trees_near/` (not committed). Braddan (2.2-2.75 km) was not measured: its
+section build stops at the Jubilee Oak island cut, with the switch off as well as on.
+
+To check in the game:
+
+- whether `ShadowObject=(Static, Texture)` casts the cut-out. If it is cast as solid, the shade is the old blob (ragged
+  now), no worse;
+- the sun flecks at Shadows Medium (shadow-map resolution) and whether they shimmer at speed;
+- fps in the Glen Helen and Ballacraine tunnels against 0.21.0.
+
 ## Smooth shading (look pass, 12 Dec 2026)
 
 Chris, 11 Dec: "the polygonal nature of the rendering still makes it feel under-developed".
