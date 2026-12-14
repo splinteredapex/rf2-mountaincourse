@@ -3041,3 +3041,7 @@ def wings(lm, it, poly, st, lay, surface, P):
 
 MODELS = {"chapel": chapel, "castellated": castellated, "church": church, "inn": inn, "cottage": inn, "shelter": shelter, "glazed_hut": glazed_hut, "grandstand": grandstand, "station": station,
           "forecourt": forecourt, "wings": wings}
+
+# The Quarterbridge pub has its own builder (three parts: main block, canted-bay wing, rear), pipeline/quarterbridge.py
+from quarterbridge import quarterbridge  # noqa: E402  (imports the parts above)
+MODELS["quarterbridge"] = quarterbridge

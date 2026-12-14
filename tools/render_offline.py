@@ -410,6 +410,12 @@ def main():
     ap.add_argument("--ahead", type=float, default=25.0)
     ap.add_argument("--side", type=float, default=0.0)
     ap.add_argument("--height", type=float, default=1.15)
+    ap.add_argument("--cam-at", default="", help="camera at this point instead of on the centre line: local x_east,y_north "
+                    "(the build's centreline.csv frame; the ground height is the nearest station's), e.g. to view a "
+                    "landmark from where a reference photograph was taken")
+    ap.add_argument("--look-at", default="", help="aim at this local point x_east,y_north[,z_up] instead of --ahead along the "
+                    "line (z: metres above the camera's ground; default the eye height, a level view)")
+    ap.add_argument("--lens", type=float, default=None, help="single view: focal length in mm (default 20)")
     ap.add_argument("--parts", default="", help="only these OBJ parts, e.g. 1,13 (default: all; slow)")
     ap.add_argument("--faceted", action="store_true", help="ignore the OBJ's normals and smoothing: every face flat (as the offline renders were before 12 Dec)")
     ap.add_argument("--res", default=None, help="image size (default 2400x1000; with --triple each screen, default 2560x1440)")
@@ -476,6 +482,13 @@ def main():
     a = ap.parse_args()
     build = Path(a.build)
     p, q = camera(build, a.station, a.ahead, a.side)
+    if a.cam_at:
+        cx, cy = (float(v) for v in a.cam_at.split(",")[:2])
+        p = [cx, cy, p[2]]
+    if a.look_at:
+        lv = [float(v) for v in a.look_at.split(",")]
+        # z: height of the aim point above the camera's ground (default the eye height, a level view)
+        q = [lv[0], lv[1], p[2] + (lv[2] if len(lv) > 2 else a.height) - a.height * 1.6]
     tmp = Path(os.environ.get("TEMP", "/tmp")) / f"render_offline_{build.name}_{int(a.station)}_{Path(a.out).stem}"
     tmp.mkdir(parents=True, exist_ok=True)
     game = game_choice(build, p, a.detail, a.shadows, a.mist) if a.draw == "game" else None
@@ -513,6 +526,8 @@ def main():
             "res": [int(x) for x in (a.res or ("2560x1440" if a.triple else "2400x1000")).split("x")],
             "alpha": a.alpha, "sky": a.sky, "sun_az": a.sun_az if a.sun_az is not None else (200.0 if june else 215.0),
             "view": a.view or ("Standard" if june else "AgX"), "exposure": None if june else a.exposure}
+    if a.lens:
+        spec["lens"] = a.lens
     if june:
         spec["grade"] = {"exposure": 1.0 if a.exposure is None else a.exposure, "saturation": a.saturation,
                          "wb": [float(x) for x in a.wb.split(",")]}
