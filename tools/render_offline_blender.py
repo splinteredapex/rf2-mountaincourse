@@ -27,6 +27,9 @@ def image(name):
     if spec.get("tex_overlay") and os.path.exists(os.path.join(spec["tex_overlay"], name)):
         p = os.path.join(spec["tex_overlay"], name)       # --tex-overlay: regenerated maps first
     if not os.path.exists(p):
+        # --textures: fallback folders (a lap's textures for a section build that has not built its own)
+        p = next((os.path.join(d, name) for d in spec.get("tex_fallback") or () if os.path.exists(os.path.join(d, name))), p)
+    if not os.path.exists(p):
         return None
     if p not in images:
         images[p] = bpy.data.images.load(p, check_existing=True)

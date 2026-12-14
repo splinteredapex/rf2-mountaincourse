@@ -376,6 +376,9 @@ survey and style choice, not a material fault: see `film_buildings`.
   - Unproven: whether `L2BUMPSPECMAPT0XT1` honours `Emit_Color`.
   - If the white walls glow or the coloured houses look washed out, lower `fill` (0 = off) and re-export the GMTs.
 - `tools/render_offline.py` draws `emissive` as Blender emission at 1.3 x fill (approximate).
+- Rendering a section build that has no texture build of its own: `tools/render_offline.py ... --textures
+  out/backup/build_lap_vX.Y.Z/textures` (the road's PBR JSONs live in `materials/` beside `textures/`; borrowing only
+  `textures/` rendered the road near white). docs/offline-render.md, "Rendering a section build".
 
 The fill needs a GMT export (`build_mod.py`, not `--skip-gmt`). The colours need the scenery rebuilt and
 `textures.py`.
