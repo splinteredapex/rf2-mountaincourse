@@ -382,6 +382,60 @@ in the triple-screen render (`out/mountain_spect/triple_mt_v2_49480.png`). Seate
 Creg 235, the Creg's stand 529 unchanged). Windy Corner stays closed (Chris's card). Worst view 419 objects, 871,861
 triangles.
 
+## Manx flags (14 Dec 2026)
+
+Chris: "research images of the isle of man flag and use them to drastically improve our use of the flag". Before
+this, every Manx flag was our own drawing: a flat red (0.80, 0.07, 0.10) field with a white stick triskelion
+(`crowds._triskelion`), at one size (1.5 x 0.75 m) on a 3.5-5.5 m pole, flying in a random direction each, and its
+back face showed the legs running anticlockwise.
+
+**The real flag** (sources in `assets/flags/SOURCES.md`): 1:2; red #CF142B (Pantone 186C; another source 185C);
+three armoured legs, silver/white, "garnished and spurred Or" (gold spurs, garters and knee pieces), conjoined at
+the thigh, bent at the knee, running **clockwise** (restored by royal proclamation, 9 July 1968), centred, on a
+circle about 3/4 of the hoist. The official flag is two-sided: the legs run clockwise from both faces. No
+government construction sheet or colour standard was found online (FOTW reports the same); the Isle of Man
+Government's pages call the anticlockwise form "singularly inappropriate".
+
+**What changed** (config/crowds.yaml `flags`, each switch false = 0.22.0):
+
+| Switch | What | Seen / estimated |
+| --- | --- | --- |
+| `manx_svg` | the flag is the public-domain Commons SVG, rasterised to `assets/flags/flag_manx.png` (2048 x 1024) and resampled into the flying-flag frames and the static crowd atlas | SEEN (the flag's own specification) |
+| `back_clockwise` | the back face shows its own cell (`flag_manx_back`, the design mirrored), so the legs run clockwise from both sides | SEEN (official two-sided flag); cheap printed flags show them mirrored |
+| `heading` | a white canvas heading tape at the hoist | ESTIMATED (bought flags have one) |
+| `drape` | the cloth mesh 8 x 3 (was 6 x 2), drooping from the hoist by `droop_deg` 12-38 at the fly; the Grandstand's 55-75 (hanging in the light wind, SEEN 2023 onboard 1266.6 s); lamp-bracket flags 45-70 | droop ESTIMATED; Grandstand SEEN |
+| `wind` | all flags fly downwind, to the north-east (the prevailing south-westerly) +-18 degrees, instead of a random heading each | ESTIMATED |
+| `poles` | by mount: garden 5.6-6.4 m, 38-24 mm, 1.8 x 0.9 m flag (6 x 3 ft); spectator 3.0-4.2 m, 18-12 mm, 0.9 m flag (2025 onboard 942.9 s at the Creg: small flags on thin poles along the bank-top rail); bracket: a 1.5 m pole leaning out from 3 m (Ramsey lamp posts, 38,271-38,410 m, 2023 onboard); stand: the Grandstand's 6-7 m poles | sizes ESTIMATED from common products, proportions checked in the frames |
+| `survey` | `data/flags.csv`: for each flagpole row of `data/raceday_survey.csv`, which flag (`design`) and how it is mounted (`mount`: garden, spectator, bracket, none), each with its basis | see below |
+
+The atlas `flag_anim` is now 4 x 2 cells (2048 x 512 a frame, was 1024 x 512): Manx, Union, Ireland, chequered,
+Manx back, England (SEEN at 27,536 L, "white with red cross"), Scotland, Germany (both ESTIMATED, from "blue and
+white" and "black and red" in the notes).
+
+**data/flags.csv** (73 rows, from the survey's notes, 14 Dec): 41 rows Manx (5 SEEN: the notes name it, or the
+frame was checked; 36 ESTIMATED: a red, or red and white, flag at TT time on the Island, the legs too small to see),
+5 other designs SEEN or ESTIMATED as above, 27 left to the rule mix (5 in 8 Manx). Mounts: 24 garden, 33 spectator,
+12 bracket (lamp posts and house fronts, SEEN), 4 none (a Manx flag hung over the hedge at 158 R, checked in the 2025
+frame at 22.6 s; one in a barn window at 28,546 L; the Welsh flag on a house wall at 27,690 R; flags draped on the
+Ramsey barriers): those are no longer built as poles. Rule flags (`flags.every_m`) take their mount from
+`mount_by_kind` (pubs and campsites garden, the rest spectator).
+
+**Cost, section builds before (all switches off) -> after, 14 Dec** (`tools/view_budget.py --step 25`, worst
+180-degree view): Creg-ny-Baa 54.75-55.75 km 191,129 -> 191,361 triangles, 210 -> 211 objects; Ramsey 38.0-38.7 km
+452,905 -> 453,149, 253 -> 254; Kirk Michael 23.85-24.45 km 257,157 -> 257,867, 205 -> 206. A flag is 96 triangles
+(was 48) plus its pole (20, a bracket 32); about 70 flags on the lap, so about +3,500 triangles lap-wide and a few
+hundred in any one view; +1 object in a view where the flags now fall in one more phase material. Textures: the
+`flag_anim` frames are 2048 x 512 (1.4 MB DXT5 with mips, was 0.7 MB): +8.4 MB for the 12 frames, about +34 MB
+with the four phase copies `windows/export_gmt.py` writes. Renders (`tools/render_offline.py --triple --tex-overlay`,
+not committed): at the Creg (55,340) the four flags on the tall poles behind the fence were two Irish and two crude
+Manx flying four ways; now four Manx flags with readable gold spurs and garters, flying the same way and drooping,
+on 6 m poles. Ramsey's lamp-post flags (38,271-38,410) now hang from brackets instead of standing as garden poles.
+`tools/render_offline.py --tex-overlay DIR` (new) takes regenerated maps (here the flag frames) before the build's.
+
+The rider-side films are low-resolution at the distance most flags are passed: the design of a flag beyond about
+30 m cannot be read in either film, which is why most rows are ESTIMATED. A frame check of the close ones (2023
+film at full resolution) would promote more to SEEN.
+
 ## What is placed
 
 | Item | Rule |

@@ -358,6 +358,8 @@ def main():
                          "the game; near (default): LOD0 everywhere")
     ap.add_argument("--legacy-road", action="store_true",
                     help="draw the road from its legacy two-stage maps (the renders before 12 Dec), not the game's PBR albedo")
+    ap.add_argument("--tex-overlay", default=None,
+                    help="folder searched before the build's textures (e.g. regenerated flag frames for a section build)")
     ap.add_argument("--legacy-scenery", action="store_true",
                     help="draw the scenery from its legacy maps even where the build has an IBL JSON (the look before 13 Dec)")
     ap.add_argument("--grain-linear", action="store_true",
@@ -421,6 +423,7 @@ def main():
     mats_spec = {m: pbr_scenery(build, m, pbr_road(build, m, man.get(m))) for m in mats}
     june = a.sky == "june"
     spec = {"textures": str((build / "textures").resolve()), "materials": mats_spec,
+            "tex_overlay": str(Path(a.tex_overlay).resolve()) if a.tex_overlay else None,
             "cam": [0.0, 0.0, a.height], "look": [q[0] - p[0], q[1] - p[1], q[2] - p[2] + a.height * 0.6],
             "obj": str((tmp / "cut.obj").resolve()), "out": str(Path(a.out).resolve()),
             "grain_linear": bool(a.grain_linear), "normals": bool(a.normals),

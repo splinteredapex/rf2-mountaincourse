@@ -24,6 +24,8 @@ def image(name):
     if not name:
         return None
     p = os.path.join(tex, name)
+    if spec.get("tex_overlay") and os.path.exists(os.path.join(spec["tex_overlay"], name)):
+        p = os.path.join(spec["tex_overlay"], name)       # --tex-overlay: regenerated maps first
     if not os.path.exists(p):
         return None
     if p not in images:
