@@ -50,6 +50,7 @@ import re
 
 import numpy as np
 
+import house_detail
 from styles import CELLS, DOOR_STYLES, cell_uv, door_uv, window_uv
 
 TRIM = "HouseTrim"
@@ -586,6 +587,7 @@ def house(h, typ, x0, x1, D, zf, zb, S, sh, looks, rng, opts):
         xp = x0 + 0.18 if not opts.get("mirror") else x1 - 0.18
         h.box("trim_black", xp - 0.04, xp + 0.04, -0.1, -0.02, zb, eave - 0.1, faces="flr")
     hips = opts.get("hips", (False, False))
+    stacks_at = []                                  # (x, top) of each stack on the ridge (house_detail: aerials)
     if across:
         g = h.turned(x1)
         zr = roof(g, looks["roof"], wall, 0.0, D, w, eave, rise, hips=(False, False), verge=(0.2, 0.2), tint=tint)
@@ -601,6 +603,7 @@ def house(h, typ, x0, x1, D, zf, zb, S, sh, looks, rng, opts):
             wd = opts.get("stack_w", 0.75)
             chimney(h, looks["chimney"], x0 + sx, D / 2, zr - 0.7, zr + opts.get("stack_h", 1.05), w=0.6, wd=wd,
                     pots=opts.get("pots", 2), tint=tint, rng=rng)
+            stacks_at.append((x0 + sx, zr + opts.get("stack_h", 1.05) + 0.1))
         if opts.get("dormers") and rise > 1.6:
             for c in [cols[i] for i in range(len(cols)) if i != door_i][:2]:
                 dormer(h, x0 + c, eave, rise / (D / 2), wall, looks["roof"], looks["win"], tint)
@@ -624,6 +627,10 @@ def house(h, typ, x0, x1, D, zf, zb, S, sh, looks, rng, opts):
     if opts.get("band") and h.near:                 # a painted band at the first floor
         zb_ = zf + sh - 0.05
         h.flat(opts["band"], [(x0, -0.03, zb_), (x1, -0.03, zb_), (x1, -0.03, zb_ + 0.2), (x0, -0.03, zb_ + 0.2)], (0, -1, 0))
+    if h.near and getattr(h, "xc", None) is not None:
+        # near-field detail (house_detail.py, scenery.house_types.extras): porches, heads, aerials, dishes, plates,
+        # planters, bins, cars on drives; seeded by the house's place, never from rng (off = as before)
+        house_detail.extras(h, typ, x0, x1, D, zf, zb, eave, zr, door_x, looks, opts, done, stacks_at)
     return dict(eave=eave, ridge=zr, door_x=door_x)
 
 
@@ -922,6 +929,15 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
         q = h.xy(x, -0.6)
         return float(surface(np.array([q[0]]), np.array([q[1]]))[0])
 
+    xc_ = house_detail.config(c.get("extras"))
+    if xc_.get("enabled", True):                    # near-field detail (house_detail.py)
+        h.xc, h.stats, h.room = xc_, sc.stats.setdefault("house_extras", {}), dist
+
+        def _gz(x, d):
+            q = h.xy(x, d)
+            return float(surface(np.array([q[0]]), np.array([q[1]]))[0])
+        h.gz = _gz
+
     zb = float(ctx["base"])
     top_ground = float(ctx["top_ground"])
     S = float(st_.get("storeys") or 2)
@@ -1157,3 +1173,6 @@ def report(sc, out):
         w.writerows(rows)
     s = sc.stats.get("house_types", {})
     print("house types: " + ", ".join(f"{k} {v}" for k, v in sorted(s.items())), flush=True)
+    x_ = sc.stats.get("house_extras")
+    if x_:
+        print("house extras: " + ", ".join(f"{k} {v}" for k, v in sorted(x_.items())), flush=True)

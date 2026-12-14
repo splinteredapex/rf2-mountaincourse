@@ -1711,6 +1711,21 @@ class Scenery:
         25), else by rule (ESTIMATED shares: scenery.near_detail.walls.coping_share): sod (a turf top), cap (a rounded
         mortar cap), flat (a slab coping) or rough (stones on edge, uneven)."""
         note = (getattr(self, "_edge_note", None) or "").lower()
+        v2 = wall_v2(self.c)
+        if v2["enabled"] and v2["edge_coping"].get("enabled", True):
+            # near detail v2: the classic Manx coping of stones set on edge ("cock and hen"), where the note names it,
+            # and a share of the rough tops (SEEN 2023 onboard Crosby 7,500 R: a rubble wall topped with upright stones;
+            # Kirk Michael 23,400 R: a white wall's rough upright top). ESTIMATED: share_of_rough.
+            if note and re.search(r"on[- ]edge|on[- ]end|cock[- ]and[- ]hen|upright stones|vertical stones|stones set upright", note):
+                return "edge"
+            base_ = self._coping_v1(seed, note)
+            if base_ == "rough" and rng_for(("wall_edge", *seed)).random() < float(v2["edge_coping"].get("share_of_rough", 0.6)):
+                return "edge"
+            return base_
+        return self._coping_v1(seed, note)
+
+    def _coping_v1(self, seed, note):
+        """The 0.32 coping choice (film note, else coping_share)."""
         if note:
             if re.search(r"(grass|turf|sod|fern|ivy|moss|vegetation)[a-z ,]*(top|on top)|grass-topped|grassy top|topped with (grass|turf)", note):
                 return "sod"
@@ -1825,6 +1840,17 @@ class Scenery:
         step = float(getattr(self, "_near_step", None) or wc.get("step_m", 1.5))
         batter = float(wc.get("batter", 0.08))
         relief = float(wc.get("relief_m", 0.02))
+        vil = getattr(self, "_near_village", None)
+        v2 = wall_v2(self.c)
+        if vil is not None:                             # a rendered, white or brick wall stands plumb and smooth
+            batter, relief = 0.0, 0.0
+        # moss and lichen (near detail v2): the foot of a stone wall green and damp, a rendered wall's foot grimy, a few
+        # stones of the top green; vertex colour only (the stone texture already carries its courses). SEEN: green feet
+        # and tops on the lowland stone walls (2023 onboard Union Mills 4,040-4,160 R, Crosby 7,500 R). ESTIMATED tints.
+        mo = v2["moss"] if (v2["enabled"] and v2["moss"].get("enabled", True) and wt_ is None) else None
+        foot_t = None
+        if mo is not None:
+            foot_t = tuple(float(x) for x in (mo.get("grime_tint") if vil is not None else mo.get("foot_tint")))
         s0 = s_all
         if s0[-1] < 1.0:
             return
@@ -1839,7 +1865,10 @@ class Scenery:
         h = ip(hk)
         rg = ip(ridge)
         hw = w / 2
-        ch = {"cap": 0.10, "flat": 0.12, "rough": 0.0, "sod": 0.0}[cope]          # height of the coping course
+        ch = {"cap": 0.10, "flat": 0.12, "rough": 0.0, "sod": 0.0, "edge": 0.0}[cope]   # height of the coping course
+        if mo is not None:
+            # where along the wall the foot is green: a wander, about 60 % of the length (ESTIMATED)
+            moss_k = np.clip(verdure.wander(si, rng_for(("wall_moss", *seed)), 3.0, 1.0) * 0.8 + 0.6, 0.0, 1.0)
         hc = np.maximum(h - ch, 0.3)                                                 # face up to here
         inset = np.minimum(batter * np.maximum(hc, 0.0), 0.35 * hw)                  # batter at the top of the face
         mid = 0.4 + (hc - 0.4) * (0.5 + verdure.wander(si, rr, 2.0, 0.12))
@@ -1862,7 +1891,12 @@ class Scenery:
                 for q in range(len(rows) - 1):
                     a0, b0 = rows[q](j), rows[q + 1](j)
                     a1, b1 = rows[q](j + 1), rows[q + 1](j + 1)
-                    m.face([at(j, sg, *a0), at(j + 1, sg, *a1), at(j + 1, sg, *b1), at(j, sg, *b0)], nn)
+                    tn_ = None
+                    if mo is not None and q == 0:       # the foot row: moss (or grime) at the bottom, clean at 0.4 m
+                        f0, f1 = moss_k[j], moss_k[j + 1]
+                        mix = lambda f_: tuple(1.0 + (c_ - 1.0) * f_ for c_ in foot_t)       # noqa: E731
+                        tn_ = [mix(f0), mix(f1), (1.0, 1.0, 1.0), (1.0, 1.0, 1.0)]
+                    m.face([at(j, sg, *a0), at(j + 1, sg, *a1), at(j + 1, sg, *b1), at(j, sg, *b0)], nn, tint=tn_)
                 top0, top1 = hw - inset[j], hw - inset[j + 1]
                 if cope in ("cap", "flat"):
                     lip0, lip1 = top0 + 0.04, top1 + 0.04
@@ -1876,6 +1910,8 @@ class Scenery:
                         m.face([at(j, sg, sh0, zs0), at(j + 1, sg, sh1, zs1), at(j + 1, sg, 0.0, h[j + 1] + rg[j + 1]), at(j, sg, 0.0, h[j] + rg[j])], up + nn * 0.2)
                     else:                   # flat slab
                         m.face([at(j, sg, lip0, hl0), at(j + 1, sg, lip1, hl1), at(j + 1, sg, 0.0, hl1), at(j, sg, 0.0, hl0)], up)
+                elif cope == "edge":        # stones on edge: a bed at the face top (the stones are drawn below)
+                    m.face([at(j, sg, top0, hc[j]), at(j + 1, sg, top1, hc[j + 1]), at(j + 1, sg, 0.0, h[j + 1]), at(j, sg, 0.0, h[j])], up)
                 elif cope == "rough":       # stones on edge: straight up to an uneven ridge
                     m.face([at(j, sg, top0, hc[j]), at(j + 1, sg, top1, hc[j + 1]), at(j + 1, sg, 0.0, h[j + 1] + rg[j + 1]), at(j, sg, 0.0, h[j] + rg[j])], up + nn * 0.6)
                 else:                       # sod: a turf mound, a little proud of the stone, uneven
@@ -1890,11 +1926,84 @@ class Scenery:
             tt = np.array([*(t_[j] * sgn), 0.0])
             a_, b_ = hw - inset[j], -(hw - inset[j])
             m.face([at(j, 1.0, hw, -0.2), at(j, 1.0, a_, hc[j]), at(j, -1.0, hw - inset[j], hc[j]), at(j, -1.0, hw, -0.2)], tt)
-            topz = h[j] + rg[j] if cope in ("cap", "rough") else (hc[j] + ch if cope == "flat" else h[j] + 0.12 + 0.6 * rg[j])
+            topz = h[j] + rg[j] if cope in ("cap", "rough") else (hc[j] + ch if cope == "flat" else
+                                                                     h[j] if cope == "edge" else h[j] + 0.12 + 0.6 * rg[j])
             (sod if cope == "sod" and sod is not None else m).face([at(j, 1.0, a_, hc[j]), at(j, 1.0, 0.0, topz), at(j, -1.0, -b_, hc[j])], tt)
+        if cope == "edge":
+            # which face looks at the road and which end each stone shows the oncoming rider: the far face and the
+            # trailing end are left out (the plain field face and the bed close the wall; 6 triangles a stone, not 10)
+            jm = len(si) // 2
+            road_sg, lap_sg = 1.0, 1.0
+            try:
+                ia_, oa_, _ = surface.station_offset(np.array([dd[jm, 0] + un[jm, 0] * 0.3, dd[jm, 0] - un[jm, 0] * 0.3]),
+                                                     np.array([dd[jm, 1] + un[jm, 1] * 0.3, dd[jm, 1] - un[jm, 1] * 0.3]))
+                road_sg = 1.0 if abs(oa_[0]) < abs(oa_[1]) else -1.0
+                ea_ = self.stats.setdefault("near_wall_edge_at", [])     # where the on-edge copings are (review)
+                if len(ea_) < 300:
+                    ea_.append(int(self.st[min(int(ia_[0]), len(self.st) - 1)]))
+                lap_sg = 1.0 if float(t_[jm, 0] * surface.te[ia_[0]] + t_[jm, 1] * surface.tn[ia_[0]]) >= 0 else -1.0
+            except (AttributeError, IndexError):
+                road_sg = lap_sg = 0.0                  # unknown: both faces and both ends
+            self._edge_stones(m, si, dd, zz, un, h, hw - inset, rr, mo, v2["edge_coping"], P, paint=wt_ is not None,
+                              road_sg=road_sg, lap_sg=lap_sg)
         self.stats["near_wall_m"] = self.stats.get("near_wall_m", 0) + int(si[-1])
+        if vil is not None:
+            self.stats["near_wall_village_m"] = self.stats.get("near_wall_village_m", 0) + int(si[-1])
         self.stats.setdefault("near_wall_coping_m", {})
         self.stats["near_wall_coping_m"][cope] = self.stats["near_wall_coping_m"].get(cope, 0) + int(si[-1])
+
+    def _edge_stones(self, m, si, dd, zz, un, h, half_top, rr, mo, ec, P, paint=False, road_sg=0.0, lap_sg=0.0):
+        """The on-edge coping (near detail v2): a row of flat stones stood on edge across the wall top, each its own
+        thickness, height and lean, with dark gaps between (the classic Manx coping; 2023 onboard Crosby 7,500 R).
+        Each stone: its road face, its top and the end the oncoming rider sees (6 triangles). ESTIMATED: sizes from the frame
+        (stones 8-22 cm thick, standing 14-30 cm), share_green of them mossy."""
+        L = float(si[-1])
+        t_lo, t_hi = (float(x) for x in ec.get("thick_m", (0.08, 0.22)))
+        h_lo, h_hi = (float(x) for x in ec.get("stand_m", (0.14, 0.30)))
+        gap = float(ec.get("gap_m", 0.03))
+        green = float(ec.get("share_green", 0.15)) if mo is not None else 0.0
+        top_t = tuple(float(x) for x in ((mo or {}).get("top_tint") or (0.82, 0.92, 0.72)))
+        up = up_vec()
+        a = 0.03
+        n = 0
+        ip = lambda x, arr: float(np.interp(x, si, arr))        # noqa: E731
+        while a < L - 0.05:
+            tk = float(rr.uniform(t_lo, t_hi))
+            b = min(a + tk, L - 0.03)
+            if b - a < 0.04:
+                break
+            hs = float(rr.uniform(h_lo, h_hi))
+            lean = float(rr.uniform(-0.03, 0.03))
+            g = float(rr.uniform(0.78, 1.0))
+            tint = (g * top_t[0], g * top_t[1], g * top_t[2]) if rr.random() < green else (g, g, g)
+            if paint:                                   # a painted wall: the stones in its paint (the _Tinted mesh)
+                tint = None
+            pa = np.array([ip(a, dd[:, 0]), ip(a, dd[:, 1])])
+            pb = np.array([ip(b, dd[:, 0]), ip(b, dd[:, 1])])
+            ua = np.array([ip(a, un[:, 0]), ip(a, un[:, 1])])
+            ua /= max(np.linalg.norm(ua), 1e-9)
+            ht = min(ip(a, half_top), ip(b, half_top)) * 0.95
+            za, zb_ = ip(a, zz) + ip(a, h) - 0.02, ip(b, zz) + ip(b, h) - 0.02
+            tv = (pb - pa) / max(np.linalg.norm(pb - pa), 1e-9)
+            q = lambda p_, sg, z_, top=False: P(*(p_ + ua * sg * ht + (tv * lean if top else 0.0)), z_)     # noqa: E731
+            A0, A1 = q(pa, 1, za), q(pa, -1, za)
+            B0, B1 = q(pb, 1, zb_), q(pb, -1, zb_)
+            At0, At1 = q(pa, 1, za + hs, True), q(pa, -1, za + hs * float(rr.uniform(0.85, 1.0)), True)
+            Bt0, Bt1 = q(pb, 1, zb_ + hs * float(rr.uniform(0.9, 1.05)), True), q(pb, -1, zb_ + hs, True)
+            nn = np.array([ua[0], ua[1], 0.0])
+            tt = np.array([tv[0], tv[1], 0.0])
+            if road_sg >= 0:
+                m.face([A0, B0, Bt0, At0], nn, tint=tint)
+            if road_sg <= 0:
+                m.face([B1, A1, At1, Bt1], -nn, tint=tint)
+            m.face([At0, Bt0, Bt1, At1], up, tint=tint)
+            if lap_sg >= 0:                             # the end the oncoming rider sees
+                m.face([A1, A0, At0, At1], -tt, tint=tint)
+            if lap_sg <= 0:
+                m.face([B0, B1, Bt1, Bt0], tt, tint=tint)
+            n += 1
+            a = b + gap * float(rr.uniform(0.5, 1.5))
+        self.stats["near_wall_edge_stones"] = self.stats.get("near_wall_edge_stones", 0) + n
 
     def _tufts(self, lay, surface, P):
         """Verge grass tufts (item 3c): small two-card clumps of the shrub atlas's long grass (veg_shrubs, no new
@@ -4489,9 +4598,20 @@ class Scenery:
                 self.stats["near_detail_beyond_reach"] = self.stats.get("near_detail_beyond_reach", 0) + 1
         near_h = near_ok and shaggy and (nd_.get("hedges") or {}).get("enabled", True)
         near_w = near_ok and ridge is not None and not shaggy and not bank_round and (nd_.get("walls") or {}).get("enabled", True)
+        v2_ = wall_v2(self.c)
+        vil_ = None                                   # near detail v2: a rendered, white or brick roadside wall
+        if (near_ok and not near_w and ridge is None and not shaggy and not bank_round and not board and w > 0.1
+                and v2_["enabled"] and v2_["village"].get("enabled", True) and mat in (v2_["village"].get("copings") or {})
+                and (nd_.get("walls") or {}).get("enabled", True) and 0.3 <= h <= 3.0):
+            vil_ = mat
+            near_w = True
         mf = tf = None
         cope_ = None
-        if near_w:
+        if near_w and vil_ is not None:
+            cope_ = self._coping(seed_) if getattr(self, "_edge_note", None) else None
+            if cope_ not in ("cap", "flat", "edge"):
+                cope_ = str(v2_["village"]["copings"][vil_])
+        elif near_w:
             cope_ = self._coping(seed_)
         if near_h or near_w:
             # room in one object split for the whole run's LOD0 (about 24 triangles a metre at the configured step); a
@@ -4635,7 +4755,12 @@ class Scenery:
                     if sod_ is not None:
                         sod_.mark_near = True
                     try:
-                        self._near_wall(m, sod_, cope_, d, z, hk, w, ridge, s_all, seed_, P, surface, base)
+                        self._near_village = vil_
+                        try:
+                            self._near_wall(m, sod_, cope_, d, z, hk, w, ridge if vil_ is None else np.zeros(len(d)), s_all,
+                                            seed_, P, surface, base)
+                        finally:
+                            self._near_village = None
                     finally:
                         if sod_ is not None:
                             sod_.mark_near = False
@@ -6318,6 +6443,7 @@ class Scenery:
         st0 = self.st
         n_w = n_p = n_g = n_k = 0
         metres = 0.0
+        v2_ = wall_v2(self.c)
 
         def at(s_, off):
             i = int(np.argmin(np.abs(st0 - s_)))
@@ -6382,6 +6508,9 @@ class Scenery:
                         q, _ = at(s_, o_)
                         lm_._abox(lay, "Walls", pc.get("pier_look", look), q[0], q[1], float(surface(*q)[0]) - 0.1, P,
                                   0.4, 0.4, ph_ + 0.1, math.atan2(self.tn[i], self.te[i]))
+                        if v2_["enabled"] and v2_["pier_caps"].get("enabled", True) and pc.get("pier_caps", True):
+                            pier_cap(lay, "Walls", pc.get("pier_look", look), q[0], q[1], float(surface(*q)[0]) + ph_, P, 0.4,
+                                     math.atan2(self.tn[i], self.te[i]), rise=0.1)
                         n_p += 1
                 if pc.get("gate_look"):                     # a gate panel shut across each gap
                     for g0, g1 in gates:
@@ -6568,6 +6697,7 @@ class Scenery:
         from landmark_models import _abox
         n_post, n_gate, n_dup = 0, 0, 0
         dedupe = float(self.c.get("gate_dedupe_m", 25.0))
+        v2_ = wall_v2(self.c)
         for col, side, sg in ((0, "L", 1.0), (1, "R", -1.0)):
             # furniture audit (13 Dec 2026): the two films log the same gate or drive 5-25 m apart, and both were drawn,
             # one of them in a hedge where neither film shows a gate. The better-ranked sighting is drawn (gate_dedupe_m;
@@ -6611,7 +6741,10 @@ class Scenery:
                     pl_ = "render_white" if re.search(r"white|render", notes_) else "stone_manx" if re.search(r"stone|slate", notes_) \
                         else ("stone_manx" if ia % 4 else "render_white")
                     _abox(lay, "Furniture", pl_, q[0], q[1], z - 0.2, P, 0.5, 0.5, 1.45, hd)
-                    _abox(lay, "Furniture", "concrete", q[0], q[1], z + 1.25, P, 0.58, 0.58, 0.08, hd)
+                    if v2_["enabled"] and v2_["pier_caps"].get("enabled", True):
+                        pier_cap(lay, "Furniture", pl_ if pl_ == "render_white" else "concrete", q[0], q[1], z + 1.25, P, 0.5, hd)
+                    else:
+                        _abox(lay, "Furniture", "concrete", q[0], q[1], z + 1.25, P, 0.58, 0.58, 0.08, hd)
                     n_post += 2
         self.stats["gateposts"] = n_post
         self.stats["field_gates"] = n_gate
@@ -7153,6 +7286,39 @@ class Scenery:
 
 
 # ---------------------------------------------------------------------- small helpers
+WALL_V2 = {"enabled": True,
+           "edge_coping": {"enabled": True, "share_of_rough": 0.6, "thick_m": [0.08, 0.22], "stand_m": [0.14, 0.30],
+                           "gap_m": 0.03, "share_green": 0.15},
+           "moss": {"enabled": True, "foot_tint": [0.80, 0.90, 0.70], "grime_tint": [0.84, 0.82, 0.74],
+                    "top_tint": [0.82, 0.92, 0.72]},
+           "village": {"enabled": True, "copings": {"wall_house": "flat", "wall_white": "cap", "wall_brick": "flat"}},
+           "pier_caps": {"enabled": True}}
+
+
+def wall_v2(c):
+    """scenery.near_detail.walls.detail_v2 merged over WALL_V2 (each part's dict over its default)."""
+    v = (((c.get("near_detail") or {}).get("walls") or {}).get("detail_v2"))
+    if v is False:
+        v = {"enabled": False}
+    v = v if isinstance(v, dict) else {}
+    return {k: (dict(d_, **(v.get(k) or {})) if isinstance(d_, dict) else v.get(k, d_)) for k, d_ in WALL_V2.items()}
+
+
+def pier_cap(lay, kind, look, x, y, z, P, w, heading, rise=0.16):
+    """A gate pier's cap (near detail v2): a slab 5 cm proud all round and a shallow pyramid on it, in the pier's
+    look (SEEN: Crosby 7,300-7,340 R, white capped piers at the drives, 2023 onboard; ESTIMATED sizes)."""
+    lm_._abox(lay, kind, look, x, y, z, P, w + 0.1, w + 0.1, 0.07, heading)
+    c_, s_ = math.cos(heading), math.sin(heading)
+    hw = (w + 0.06) / 2
+    cs = [np.array([x, y]) + np.array([c_, s_]) * u * hw + np.array([-s_, c_]) * v * hw for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    apex = P(x, y, z + 0.07 + rise)
+    for k in range(4):
+        a, b = cs[k], cs[(k + 1) % 4]
+        o = (a + b) / 2 - np.array([x, y])
+        o = o / max(np.linalg.norm(o), 1e-9)
+        lay.textured(kind, look, x, y, [P(*a, z + 0.07), P(*b, z + 0.07), apex], np.array([o[0], o[1], 1.0]), corners=False)
+
+
 def up_vec():
     return np.array([0, 0, 1.0])
 

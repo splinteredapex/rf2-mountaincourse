@@ -649,6 +649,40 @@ Douglas view (the lap's worst) +280 triangles (597,960 to 598,240 in a 1-3 km se
 +380, Union Mills +140; 21 + 29 + 12 + 21 hoods in those four sections, so about +5k triangles lap-wide (estimated,
 not a lap build). Textures +1.3 MB (n_bld_window 0.35, n_bld_door 0.70, the IBL AO maps 64 px to half size).
 
+**Near detail on houses and walls** (15 Dec 2026; Chris: ruthless realism, every part ON lap-wide, each switchable after
+the fps run). No new material, texture or kind; every switch off gives the 0.32 output byte for byte (checked on the
+Kirk Michael section: identical `scenery_s0.obj`).
+- Houses (`pipeline/house_detail.py`, `scenery.house_types.extras`): on every house type within `near_m` (28 m) of the
+  road edge: glazed uPVC porches (share 0.2, houses with a front garden and no porch of their own), lintels over the
+  windows of stone and brick fronts, TV aerials on a stack or the ridge end (0.3), satellite dishes on the upper wall
+  (0.12), a blank name or number plate by the door (0.6), pots and troughs by the door in a front garden (0.3), one or
+  two wheelie bins beside the front in the garden, never on the pavement (0.2; blue, green, black, grey as the films
+  show them), and a car nose-in on the drive of detached houses, bungalows, semis and villas with 6.8 m in front
+  (0.35; the race-day parked car model, kind Parked). Seeded by each house's place, not its random stream. SEEN: the
+  frames named in the module (2023 onboard Kirk Michael 23,240-23,400, Union Mills 4,080-4,240, Crosby 7,320-7,460;
+  2025 onboard Kirk Michael 23,360). ESTIMATED: every share and size.
+- Walls (`scenery.near_detail.walls.detail_v2`, `Scenery._near_wall`, `_edge_stones`): (a) on-edge coping, the Manx
+  "cock and hen" row of upright stones, where a film note names it and on 60 % of the rough tops (SEEN 2023 onboard
+  Crosby 7,500 R, Kirk Michael 23,400 R); each stone its own thickness (8-22 cm), height (14-30 cm) and lean, road face,
+  top and the end the oncoming rider sees (6 triangles); (b) moss: the foot row of stone walls green, of rendered walls
+  grimy, 15 % of the on-edge stones mossy (vertex colour; subtle in the offline render, check in the game); (c) village
+  walls: rendered, white and brick roadside walls within `reach_m` get a LOD0 like the stone walls (plumb, flat slab
+  or rounded cap coping) where they were plain slabs; (d) pier caps: a slab and a shallow pyramid on the film gateposts
+  and the front-garden piers (SEEN Crosby 7,300-7,340 R).
+- Cost (section builds, collision.py and rf2_files, Full detail, worst 180-degree view of each section):
+
+  | Section | Triangles before -> after | Objects |
+  | --- | --- | --- |
+  | Douglas 1-3 km (the lap's worst view, 2,000 m) | 595,955 -> 616,103 (+20,148, +3.4 %) | 362 -> 368 |
+  | Kirk Michael 22.5-24.1 km | 346,489 -> 374,057 (+27,568, +8.0 %) | 297 -> 299 |
+  | Union Mills 3.7-4.5 km | 314,682 -> 342,746 (+28,064, +8.9 %) | 215 -> 216 |
+  | Crosby 7.1-7.8 km | 343,023 -> 359,721 (+16,698, +4.9 %) | 183 -> 184 |
+
+  Walls are most of it (Kirk Michael: Walls +24.7k, HouseTrim +2.2k, Buildings +0.3k, Parked +0.3k). Lap-wide,
+  ESTIMATED from the sections (no lap build): about +0.45-0.6 M drawn triangles, the lap's worst view about 1.265 M
+  (0.30.0: 1,244,715), objects about +6. Levers, largest first: `detail_v2.edge_coping.share_of_rough` (0 = on-edge
+  only where a note names it), `detail_v2.village.enabled`, `house_types.extras.cars`.
+
 **Trees** stand where the canopy-height data has a crown, at its height, as one of 14 species with their
 own shape (round, oval, wind-bent hawthorn, cone, umbrella pine, Cordyline "Manx palm"). Species: from the
 map's leaf type where mapped (about 3,000 trees), otherwise by rule: stretch mix, garden or town, woodland
