@@ -15,6 +15,12 @@ game's (fitted to the v16q captures) and renders one view, or the rig's three sc
 NOT the game's renderer: no IBL probe, no fog, its own shadow filtering. Since 13 Dec the defaults aim to predict the
 game (docs/offline-render.md has what it does, the numbers against the v16q captures and the flags for the old
 behaviour: --draw reach --sky legacy --alpha dither --no-normals).
+
+Section builds (pipeline/build_track.py <section>) without their own texture build: do not link or copy a lap's
+textures in; pass them as a fallback, --textures out/backup/build_lap_vX.Y.Z/textures. Maps, materials.json entries
+and the IBL material JSONs (materials/ beside that folder) the section lacks come from there. Without the JSONs the
+road falls back to its legacy maps and renders near white (14 Dec 2026). A linked or copied textures folder still
+works (links are followed to the lap's materials/; a copy gets the road maps by their pipeline names).
 """
 import argparse
 import csv
@@ -255,18 +261,76 @@ def cut(build, centre, reach, out_obj, parts=None, no_normals=False, lod=None, g
     return mats
 
 
-def pbr_road(build, name, e):
+def texture_dirs(build, fallback=()):
+    """The folders a texture is looked for in, in order: the build's own textures, then each --textures folder."""
+    out = []
+    for d in [build / "textures", *[Path(x) for x in fallback]]:
+        if d.is_dir() and d.resolve() not in [o.resolve() for o in out]:
+            out.append(d)
+    return out
+
+
+def material_dirs(build, tex_dirs=()):
+    """The folders a material's IBL JSON (<name>.json) is looked for in, in order: the build's own materials/, then
+    materials/ beside each texture folder, with links followed. pipeline/textures.py writes the JSONs to
+    build/<b>/materials/, NOT into textures/, so a section build that borrows a lap's textures folder (a junction or a
+    copy) has the lap's materials.json, which marks the road `pbr: L2IBLROAD`, but no materials/ folder (14 Dec)."""
+    out = []
+    for d in [build / "materials", *[Path(t).resolve().parent / "materials" for t in tex_dirs]]:
+        if d.is_dir() and d.resolve() not in [o.resolve() for o in out]:
+            out.append(d)
+    return out
+
+
+def find_json(name, mat_dirs):
+    for d in mat_dirs:
+        f = Path(d) / f"{name}.json"
+        if f.exists():
+            return json.load(open(f, encoding="utf-8"))
+    return None
+
+
+def road_tint():
+    import yaml
+    cfg = yaml.safe_load(open(ROOT / "config/materials.yaml", encoding="utf-8")) or {}
+    return list((((cfg.get("pbr") or {}).get("road") or {}).get("adjust") or {}).get("albedo_tint", [1, 1, 1]))[:3]
+
+
+def road_from_names(name, e, tex_dirs):
+    """No JSON for a road material anywhere: the maps materials_json.write_road names, from the manifest's own entry.
+    Albedo smc_<a>_Albr, a = the material whose base map it shares (sBase b_<a>.dds: `maps_of`, e.g. the _patched
+    ones), overlay smc_<name>_Ova; tint from config pbr.road.adjust. Only if the albedo is in a texture folder."""
+    base = ((e.get("slots") or {}).get("sBase") or f"b_{name}.dds")
+    a = base[2:-4] if base.startswith("b_") and base.endswith(".dds") else name
+    have = lambda f: any((Path(d) / f).exists() for d in tex_dirs)
+    if not have(f"smc_{a}_Albr.dds"):
+        return None
+    ov = f"smc_{name}_Ova.dds"
+    return {"albedo": f"smc_{a}_Albr.dds", **({"overlay": ov} if have(ov) else {}), "tint": road_tint()}
+
+
+def pbr_road(build, name, e, mat_dirs=None, tex_dirs=None):
     """The game draws the road materials (`pbr: L2IBLROAD`) from their PBR maps, not from the legacy two-stage
     maps that materials.json still lists for the GMT. Hand the renderer the PBR albedo (smc_<name>_Albr, sRGB colour
     with roughness in alpha) and the 512 m overlay (smc_<name>_Ova, mid-grey = no change) as the game's material JSON
     names them. Before 12 Dec the renders drew the road from b_*/d_* at about sRGB 183 where the game shows about 91
-    to 115 (docs/reviews/road-surface-v16s.md section 1), so every road tone and road mark was misjudged."""
+    to 115 (docs/reviews/road-surface-v16s.md section 1), so every road tone and road mark was misjudged.
+    The JSON is looked for in mat_dirs (material_dirs()); without one, the maps are named as the pipeline names them
+    (road_from_names) if they are in tex_dirs. 14 Dec: a section build with a borrowed lap textures folder has no
+    materials/ folder, so its road fell back to the legacy maps and rendered near white."""
     if not e or e.get("pbr") != "L2IBLROAD" or "--legacy-road" in sys.argv:
         return e
-    f = build / "materials" / f"{name}.json"
-    if not f.exists():
-        return e
-    j = json.load(open(f, encoding="utf-8"))
+    mat_dirs = material_dirs(build) if mat_dirs is None else mat_dirs
+    tex_dirs = texture_dirs(build) if tex_dirs is None else tex_dirs
+    j = find_json(name, mat_dirs)
+    if j is None:
+        guess = road_from_names(name, e, tex_dirs)
+        if guess is None:
+            print(f"WARNING road material {name}: no {name}.json in {[str(d) for d in mat_dirs]} and no "
+                  f"smc_*_Albr.dds in the texture folders: drawn from its legacy maps (far too light). "
+                  f"Pass --textures <a lap's textures folder>.", flush=True)
+            return e
+        return {**e, "pbr_road": guess}
     on = {k for k, v in (j.get("preprocessorFlags") or {}).items() if v == "@Null"}
     tex = {t["Name"]: t.get("Texture") for t in j.get("textures", []) if t.get("Texture")}
     maps = {}
@@ -280,7 +344,7 @@ def pbr_road(build, name, e):
     return {**e, "pbr_road": {**maps, "tint": adj.get("AlbedoTint", [1, 1, 1, 1])[:3]}}
 
 
-def pbr_scenery(build, name, e):
+def pbr_scenery(build, name, e, mat_dirs=None):
     """Scenery on L2IBLSTANDARD / L2IBLSTANDARDBLEND (13 Dec, config/materials.yaml pbr.scenery): the game draws it
     from its JSON's maps, not the legacy ones. Hand the renderer the albedo (sRGB; cut-out alpha where the slot is
     CHROMAKEY), the BLEND overlay (mid-grey = no change), metal (R) and roughness (G) from the metal/rough map, the
@@ -288,10 +352,9 @@ def pbr_scenery(build, name, e):
     Not the game's IBL: no environment probe, no normal maps; for comparing builds and switches, not final looks."""
     if not e or e.get("pbr") not in ("L2IBLSTANDARD", "L2IBLSTANDARDBLEND") or "--legacy-scenery" in sys.argv:
         return e
-    f = build / "materials" / f"{name}.json"
-    if not f.exists():
+    j = find_json(name, material_dirs(build) if mat_dirs is None else mat_dirs)
+    if j is None:
         return e
-    j = json.load(open(f, encoding="utf-8"))
     pf = j.get("preprocessorFlags") or {}
     on = {k for k, v in pf.items() if v == "@Null"}
     slots = {t["Name"]: t for t in j.get("textures", []) if t.get("Texture")}
@@ -336,7 +399,7 @@ def stitch(parts, out):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("build")
     ap.add_argument("station", type=float)
     ap.add_argument("out")
@@ -362,6 +425,11 @@ def main():
                     help="draw the road from its legacy two-stage maps (the renders before 12 Dec), not the game's PBR albedo")
     ap.add_argument("--tex-overlay", default=None,
                     help="folder searched before the build's textures (e.g. regenerated flag frames for a section build)")
+    ap.add_argument("--textures", default=None,
+                    help="fallback texture folder(s), comma-separated, searched after the build's own textures/ for any "
+                         "map, materials.json entry or material JSON (from materials/ beside the folder) the build lacks. "
+                         "For a section build without its own texture build: --textures out/backup/build_lap_vX.Y.Z/textures "
+                         "(no linking or copying needed; docs/offline-render.md, 'Rendering a section build')")
     ap.add_argument("--legacy-scenery", action="store_true",
                     help="draw the scenery from its legacy maps even where the build has an IBL JSON (the look before 13 Dec)")
     ap.add_argument("--grain-linear", action="store_true",
@@ -423,10 +491,18 @@ def main():
               + ", ".join(f"{k} {n} to {f:.0f} m" for k, (n, f) in sorted(game[4].items())), flush=True)
     mats = cut(build, p, a.reach, tmp / "cut.obj", [x for x in a.parts.split(",") if x], a.faceted, a.lod, game=game,
                cam_h=a.height, hide=tuple(x for x in a.hide.split(",") if x) if not game else ())
-    man = json.load(open(build / "textures/materials.json", encoding="utf-8"))["materials"]
-    mats_spec = {m: pbr_scenery(build, m, pbr_road(build, m, man.get(m))) for m in mats}
+    tdirs = texture_dirs(build, [x for x in a.textures.split(",") if x] if a.textures else ())
+    mdirs = material_dirs(build, tdirs)
+    man = {}
+    for d in reversed(tdirs):             # the build's own entries win over the fallback's
+        if (d / "materials.json").exists():
+            man.update(json.load(open(d / "materials.json", encoding="utf-8"))["materials"])
+    print("textures from " + ", ".join(str(d) for d in tdirs) + "; material JSONs from "
+          + (", ".join(str(d) for d in mdirs) or "nowhere"), flush=True)
+    mats_spec = {m: pbr_scenery(build, m, pbr_road(build, m, man.get(m), mdirs, tdirs), mdirs) for m in mats}
     june = a.sky == "june"
     spec = {"textures": str((build / "textures").resolve()), "materials": mats_spec,
+            "tex_fallback": [str(d.resolve()) for d in tdirs if d.resolve() != (build / "textures").resolve()],
             "tex_overlay": str(Path(a.tex_overlay).resolve()) if a.tex_overlay else None,
             "cam": [0.0, 0.0, a.height], "look": [q[0] - p[0], q[1] - p[1], q[2] - p[2] + a.height * 0.6],
             "obj": str((tmp / "cut.obj").resolve()), "out": str(Path(a.out).resolve()),

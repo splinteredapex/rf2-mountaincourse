@@ -89,3 +89,31 @@ grade is unproven.
   per output name, so two renders of one station can run at once.
 - Comparing with the film: open the frame for the true station (`tools/film_survey.py frame`, docs/film-survey.md),
   never `s_<station>.jpg` by name; the film's view is about twice as wide as the render's.
+
+## Rendering a section build (14 Dec 2026)
+
+A section build (`pipeline/build_track.py <section>`) has no textures of its own until `pipeline/textures.py <section>`
+runs (10-20+ minutes), so agents borrowed a lap's `textures` folder. That folder carries the lap's `materials.json`,
+which marks every road material `pbr: L2IBLROAD`, but the IBL material JSONs that name the road's PBR albedo are
+written to `build/<b>/materials/`, beside `textures/`, not in it. The section had no `materials/`, so `pbr_road()`
+fell back to the legacy two-stage maps (`b_*` x `d_*` x 2, the about sRGB 183 of road-surface-v16s section 1), and
+under the June grade the road rendered near white (sRGB 254, against 144-150 on the lap at the same place).
+
+How to render one now:
+
+    python tools/render_offline.py build/<section> <station> out.png --textures out/backup/build_lap_v0.26.0/textures
+
+- `--textures DIR[,DIR]`: fallback folders, searched after the build's own `textures/` for each map and each
+  `materials.json` entry (the build's own win), and their sibling `materials/` for the IBL JSONs. The section's own new
+  atlases stay in its `textures/`; nothing has to be linked or copied.
+- A junction or symlink to a lap's `textures` still works (the link is followed to that lap's `materials/`); a plain
+  copy works for the road (its PBR maps are found by the names `materials_json.write_road` gives them) but its IBL
+  scenery falls back to legacy maps: prefer `--textures`.
+- The script prints where it read textures and material JSONs from, and a WARNING per road material it can only
+  draw from the legacy maps.
+- Section stations are map stations; the lap's are about 3 m less near Union Mills (compare `map_station_m` in the
+  two `centreline.csv`). Section builds have no `.scn`, so they render as `--draw reach`: compare with the lap at
+  `--draw reach` too.
+- Check (rtest section, Union Mills 4.0-5.6 km, against v0.26.0 at the same map stations, tarmac-only patches,
+  median sRGB): town 4,220 section 147,157,148 vs lap 144,154,146; country 5,000 section 149,162,156 vs lap
+  148,162,157. Before the fix both sections read 254-255. `tests/test_render_offline_road.py` covers the lookup.
