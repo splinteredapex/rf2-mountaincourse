@@ -502,6 +502,16 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
              2025 1027.3-1029.8 s: blue Arai boards along the kerb, a stone block, the round white pillar on the kerb
              island, lawn and tall trees set back, open sky. 0.19.2 ran the 2023 row's 'dense green bank with ivy' (to
              59,871) round the apex as a 3 m hedge bank. The boards come from the race-day rows"}
+    # 14 Dec (landmark review, docs/reviews/landmarks-top20.md 11: "the sides do not match" at 59,880): the dip's entry.
+    # SEEN 2023 onboard 1243.2-1244.8 s (frames by true station 59,875-59,905): left, the Arai boards against dense
+    # foliage down to the road, no wall (the 2023 row 59,871-59,919 L "blue Arai Helmets race hoarding against dense
+    # trees"); right, a steep grass bank from the verge up to the dry-stone wall along the junction's edge (the 2023 row
+    # 59,871-59,897 R "dry-stone wall behind grass verge"). The build drew a 1.7-2.2 m stone wall on the left (inferred
+    # behind the boards) and open woodland floor on the right. ESTIMATED: heights in the class, the bank's set-back.
+    - {from_m: 59868, to_m: 59900, side: L, value: hedge, height: high, setback: "1", enabled: true,
+       why: "Governor's Dip entry, left: SEEN 2023 onboard 1243.2-1244.8 s, Arai boards against dense foliage, no wall (landmark review 11)"}
+    - {from_m: 59868, to_m: 59900, side: R, value: sod_bank, height: high, setback: "0", enabled: true,
+       why: "Governor's Dip entry, right: SEEN 2023 onboard 1243.2-1244.8 s, a steep grass bank up to the dry-stone wall on the junction's edge (landmark review 11); the wall behind is the map's"}
     - {from_m: 59900, to_m: 59970, side: L, value: hedge, height: mid, setback: "1", enabled: true,
        why: "Governor's Dip, left, behind the Arai boards: SEEN 2023 onboard 1243.3-1247.2 s, dense trees and ivy behind the
              boards, no wall over them; from 59,967 the 2023 row's ivy hedge about 1.2 m. 0.19.2 inferred a high stone wall

@@ -413,6 +413,23 @@ class Landmarks:
 
         def zf(e, nn):
             return np.full(len(e), zc) if flat else surface(e, nn)
+        # the pad meets the course at the course's own edge height (no step), easing to the level pad over join_m;
+        # under the road's edge it stays 3 cm below the road surface
+        join = float(it.get("join_m", 3.0))
+
+        def zpad(e, nn):
+            z = zf(e, nn) + lift
+            for q_ in range(len(e)):
+                kk = near[int(np.argmin(np.hypot(sc.pe[near] - e[q_], sc.pn[near] - nn[q_])))]
+                g_ = float(np.hypot(sc.pe[kk] - e[q_], sc.pn[kk] - nn[q_]) - sc.half[kk])
+                if g_ < join:
+                    u_ = np.array([e[q_] - sc.pe[kk], nn[q_] - sc.pn[kk]])
+                    u_ /= max(float(np.linalg.norm(u_)), 1e-9)
+                    ep = np.array([sc.pe[kk], sc.pn[kk]]) + u_ * sc.half[kk]
+                    ze = float(surface(np.array([ep[0]]), np.array([ep[1]]))[0])
+                    w_ = float(np.clip(g_ / join, 0.0, 1.0))
+                    z[q_] = (ze - (0.03 if g_ < 0 else 0.0)) * (1 - w_) + z[q_] * w_
+            return z
         # junction pad: polar cells out to pad_m, left out where the course's carriageway (and 0.2 m) covers them
         pad = float(it.get("pad_m", 0.0))
         if pad > R:
@@ -428,7 +445,7 @@ class Landmarks:
                         continue                      # well under the course's own road (the pad runs on under its edge)
                     e = np.array([x + ca[q] * r0, x + ca[q1] * r0, x + ca[q1] * r1, x + ca[q] * r1])
                     nn = np.array([y + sa[q] * r0, y + sa[q1] * r0, y + sa[q1] * r1, y + sa[q] * r1])
-                    zz = zf(e, nn) + lift
+                    zz = zpad(e, nn)
                     m.face([P(e[i], nn[i], zz[i]) for i in range(4)], up, uv=[((e[i] - x) / 4, (nn[i] - y) / 4) for i in range(4)])
 
             # the far rim: a low rubble wall on a stone skirt down to the ground (SEEN 2022 slow lap 3248-3253 s: a long
@@ -533,6 +550,8 @@ class Landmarks:
                         pts = [P(*p0, z0 - 0.05), P(*p1, z1 - 0.05), P(*p1, z1 + h), P(*p0, z0 + h)]
                         mb.face(pts if s_ > 0 else pts[::-1], np.array([*(inward * s_), 0.0]),
                                 uv=[(0, 0), (1, 0), (1, 1), (0, 1)] if s_ > 0 else [(0, 1), (1, 1), (1, 0), (0, 0)])
+        if sc.c.get("race_day"):
+            self._roundabout_raceday(it, lay, surface, P, x, y, zc + lift, away, k, edge_gap)
         kinds = list(it.get("clear_kinds") or [])
         if kinds:
             keep = {apron, top, "board_black", "kerb", it.get("pad_look", "road_mouth"), "bale_black_wrap",
@@ -541,6 +560,76 @@ class Landmarks:
             sc.extra_island_clear = getattr(sc, "extra_island_clear", []) + [(x, y, clear_r, kinds, keep)]
         self.rows.append(self._row(it, Point(x, y), "roundabout",
                                    f"map ring centre moved {moved:.1f} m away from the course to clear the built edge (ESTIMATED)"))
+
+    def _roundabout_raceday(self, it, lay, surface, P, x, y, zp, away, k, edge_gap):
+        """Race-day pieces of a roundabout landmark placed from the films (angles in degrees from `away`, the direction
+        from the course to the island; radii from the island's centre; everything on the level pad at zp):
+        `marshals`: {from_deg, to_deg, radius_m, count, chairs}: marshals standing in a row facing the island (drawn by
+        pipeline/crowds.py from sc.landmark_people), a white plastic chair beside each `chairs` one;
+        `crowd_barrier`: {from_deg, to_deg, radius_m, people, people_back_m}: yellow crowd barrier panels along the arc
+        and people standing behind them;
+        `closure`: {station_m, side, beyond_m, cones, cone_every_m, board}: a road closed with a row of cones across the
+        side carriageway and a red board (at a course station, beyond_m past the built edge on `side`)."""
+        sc = self.sc
+        from landmark_models import _abox
+        from street_furniture import _octo
+        people = getattr(sc, "landmark_people", None)
+        if people is None:
+            people = sc.landmark_people = []
+        st_here = float(sc.st[k])
+
+        def at(deg, r):
+            a_ = away + math.radians(float(deg))
+            return x + math.cos(a_) * r, y + math.sin(a_) * r
+        mk = it.get("marshals") or {}
+        if mk.get("enabled", True) and mk:
+            n_ = int(mk.get("count", 5))
+            for q in range(n_):
+                deg = float(mk["from_deg"]) + (float(mk["to_deg"]) - float(mk["from_deg"])) * (q + 0.5) / n_
+                px, py = at(deg, float(mk.get("radius_m", 11.8)))
+                people.append((px, py, zp, (x - px, y - py), "marshal", st_here))
+                if q < int(mk.get("chairs", 0)):
+                    cx, cy = at(deg + float(mk.get("chair_deg", 3.0)), float(mk.get("radius_m", 11.8)) + 0.3)
+                    hd = math.atan2(y - cy, x - cx)
+                    _abox(lay, "RaceDay", "steel_white", cx, cy, zp + 0.42, P, 0.44, 0.44, 0.05, hd)      # seat
+                    bx, by = cx - math.cos(hd) * 0.2, cy - math.sin(hd) * 0.2
+                    _abox(lay, "RaceDay", "steel_white", bx, by, zp + 0.47, P, 0.05, 0.44, 0.42, hd)      # back
+                    _abox(lay, "RaceDay", "steel_white", cx, cy, zp, P, 0.40, 0.40, 0.42, hd, top=False)  # legs, as a skirt
+        cb = it.get("crowd_barrier") or {}
+        if cb.get("enabled", True) and cb:
+            r = float(cb.get("radius_m", 12.6))
+            a0, a1 = float(cb["from_deg"]), float(cb["to_deg"])
+            m_ = max(int(abs(math.radians(a1 - a0)) * r / 1.0), 2)
+            pts = np.array([at(a0 + (a1 - a0) * q / m_, r) for q in range(m_ + 1)])
+            ok = np.array([edge_gap(*p_) > 0.5 for p_ in pts])
+            if ok.all():
+                sc._panels(lay, pts, "barrier_yellow", lambda e, n: np.full(len(np.atleast_1d(e)), zp), P)
+            n_ = int(cb.get("people", 0))
+            for q in range(n_):
+                deg = a0 + (a1 - a0) * (q + 0.5) / max(n_, 1)
+                px, py = at(deg, r + float(cb.get("people_back_m", 0.5)))
+                people.append((px, py, zp, (x - px, y - py), "spectator", st_here))
+        cl = it.get("closure") or {}
+        if cl.get("enabled", True) and cl:
+            i = int(np.argmin(np.abs(sc.st - float(cl["station_m"]))))
+            sgn = 1.0 if cl.get("side", "L") == "L" else -1.0
+            nrm = np.array([sc.le[i], sc.ln[i]]) * sgn
+            tang = np.array([sc.te[i], sc.tn[i]])
+            b0 = np.array([sc.pe[i], sc.pn[i]]) + nrm * (sc.half[i] + float(cl.get("beyond_m", 2.0)))
+            surf = surface
+            n_c, ev = int(cl.get("cones", 4)), float(cl.get("cone_every_m", 1.6))
+            for q in range(n_c):
+                c_ = b0 + nrm * q * ev
+                zc_ = float(surf(np.array([c_[0]]), np.array([c_[1]]))[0])
+                _octo(lay, "sign_red", c_[0], c_[1], zc_, zc_ + 0.04, 0.2, P=P, kind="RaceDay", sides=4)
+                _octo(lay, "sign_red", c_[0], c_[1], zc_ + 0.04, zc_ + 0.72, 0.16, 0.03, P=P, kind="RaceDay", sides=8, top=False)
+                _octo(lay, "steel_white", c_[0], c_[1], zc_ + 0.38, zc_ + 0.5, 0.093, 0.075, P=P, kind="RaceDay", sides=8, top=False)
+            if cl.get("board", True):
+                c_ = b0 + nrm * (n_c * ev * 0.5) + tang * 1.2
+                zc_ = float(surf(np.array([c_[0]]), np.array([c_[1]]))[0])
+                hd = math.atan2(tang[1], tang[0])
+                _abox(lay, "RaceDay", "sign_red", c_[0], c_[1], zc_ + 0.35, P, 0.06, 1.1, 0.75, hd)
+                _abox(lay, "RaceDay", "steel_grey", c_[0], c_[1], zc_, P, 0.5, 1.0, 0.05, hd)
 
     def _island(self, lay, surface, P, x, y, isl):
         """A round road island at (x, y): a pale mountable kerb and paved apron (face sloped at 45 degrees, kerb_h_m
