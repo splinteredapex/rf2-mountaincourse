@@ -933,6 +933,18 @@ class Life:
         self.taken = np.zeros((dr.n, 2), bool)        # stations already given a spot crowd
         self.placed = []                    # (x, y, tag) of every person, for the behind-the-edge check
         self.feet = []                      # (x, y, feet z, ground z, support, tag): the float check
+        # lift_mode support (crowds.yaml edges.support): the drawn supports film-seen people stand on behind a tall edge,
+        # per (index, side col): (far face, depth, top z, style) or None where none fits; and who stands on which
+        self.sup = {}
+        self.sup_of = {}                    # index into self.feet -> (j, col) of the support under them
+        self.sup_info = {}                  # (j, col) -> (edge height in front, support top above the edge's foot)
+        self.sup_rows = []                  # crowd_supports.csv: one row per support drawn
+        self._seen = None                   # crowd_line: (film-seen?, crowd kind) of the people being placed
+        e0 = self.c.get("edges") or {}
+        self.sup_skip = np.zeros(dr.n, bool)
+        ds0 = dr.data_station()
+        for a_, b_ in ((e0.get("support") or {}).get("skip_data_m") or []):
+            self.sup_skip |= (ds0 >= float(a_)) & (ds0 < float(b_))
         e = self.c.get("edges") or {}
         self.behind = bool(e.get("behind_edges", True)) and os.environ.get("CROWD_BEHIND_EDGES", "1") != "0"
         self.tag = "crowd"
@@ -1016,9 +1028,9 @@ class Life:
         bank in lift_mode ground (the only lift left there); the assumed higher field in the old lift mode."""
         if lift <= 0.0:
             return "ground"
-        return "bank" if str((self.c.get("edges") or {}).get("lift_mode", "lift")) == "ground" else "assumed_field"
+        return "bank" if str((self.c.get("edges") or {}).get("lift_mode", "lift")) in ("ground", "support") else "assumed_field"
 
-    def person(self, x, y, z, f, t, cells, scale=(0.88, 1.0), front_row=False, support="ground", wave=None):
+    def person(self, x, y, z, f, t, cells, scale=(0.88, 1.0), front_row=False, support="ground", wave=None, on=None):
         """One person card facing the road, turned towards oncoming cars so it never shows edge-on. Front-row
         and pavement people (Chris 11 Dec: front rows first) get a second card at right angles with their side
         view, so they keep a body as the car passes them."""
@@ -1067,9 +1079,13 @@ class Life:
             m.face(pts, -n3, uv, None)
             self.dbg["side_cards"] = self.dbg.get("side_cards", 0) + 1
         self.people += 1
+        if self._seen is not None and self._seen[0]:
+            self.dbg["people_film_seen"] = self.dbg.get("people_film_seen", 0) + 1
         self.placed.append((x, y, self.tag))
         # the float check (every build): feet against the ground drawn under them
         gz = float(self.d.surface(np.array([x]), np.array([y]))[0])
+        if on is not None:
+            self.sup_of[len(self.feet)] = on
         self.feet.append((x, y, float(z) - 0.03, gz, support, self.tag))
 
     # .............................................................. behind the real edge
@@ -1100,7 +1116,8 @@ class Life:
             lo, hi = e.get("open_back_m", [5.0, 9.0])
             return float(self.rng.uniform(lo, hi)) + depth, 0.0
         far, room, tall, bank, bank_h = (tuple(got) + (None,))[:5]
-        ground = str(e.get("lift_mode", "lift")) == "ground"
+        mode = str(e.get("lift_mode", "lift"))
+        ground = mode in ("ground", "support")
         if bank is not None:                                  # enclosure bank: on the top, a metre either way
             top = (bank_h if (ground and bank_h is not None) else tall) - 0.1
             return bank + float(self.rng.uniform(-0.9, 0.9)), max(top, 0.0)
@@ -1113,11 +1130,195 @@ class Life:
                 z_edge = self.pos(j, col, far)[2]
                 z_here = self.pos(j, col, beyond)[2]
                 if tall - (z_here - z_edge) > see:
+                    if mode == "support" and not allow_hidden and self._seen is not None and self._seen[0]:
+                        got_ = self.support_at(j, col, far, room, tall, z_edge)
+                        if got_ is not None:
+                            far_, dep_, ztop, _ = got_
+                            # on the support: inside its top, a step in from either side
+                            b_ = float(np.clip(beyond, far_ + 0.45, far_ + dep_ - 0.45))
+                            self.dbg["support_people"] = self.dbg.get("support_people", 0) + 1
+                            return b_, ztop - self.pos(j, col, b_)[2], (j, col)
                     self.dbg["hidden_behind_edge"] = self.dbg.get("hidden_behind_edge", 0) + 1
+                    if self._seen is not None and self._seen[0]:
+                        self.dbg["hidden_film_seen"] = self.dbg.get("hidden_film_seen", 0) + 1
                     return (beyond, 0.0) if allow_hidden else HIDDEN
             return beyond, 0.0
         lift = float(np.clip(tall - float(e.get("show_above_m", 1.15)), 0.0, e.get("max_lift_m", 1.3))) if tall > see else 0.0
         return beyond, lift
+
+    SUPPORT_STYLE = {"hedge_top": "bank", "bank": "bank", "field": "bank", "hillside": "bank", "car_park": "bank",
+                     "campsite": "bank", "perch": "staging", "pub": "staging", "pavement": "staging", "seats": "staging"}
+
+    # by the film's place where the survey names one (data/raceday_survey.csv), else by the spot's kind
+    PLACE_STYLE = {"bank_top": "bank", "verge": "bank", "field": "bank", "hillside": "bank", "behind_barrier": "bank",
+                   "wall": "staging", "garden": "staging", "building": "staging", "pavement": "staging",
+                   "junction": "staging", "grandstand": "staging"}
+
+    def support_at(self, j, col, far, room, tall, z_edge, style=None):
+        """lift_mode support (crowds.yaml edges.support; 14 Dec, after 0.20.0 hid 752 film-seen people behind tall
+        edges): what film-seen people behind an edge they cannot see over stand on, at station j and side col, made
+        once per station and side and drawn by draw_supports. Real TT crowds stand on banks, field rises, wall tops,
+        benches, trailers and steps behind the hedges and walls. Its top is `show_above_m` below the edge's top, so
+        heads and shoulders show over it as the films show them; its style follows the film's place (bank top, field,
+        verge, hillside: the drawn ground raised as an earth bank; wall, garden, building, pavement: timber staging,
+        a step or trailer bed). None where no support fits (taller than max_m, no room behind the edge, a building in
+        the way): those people stay hidden. SEEN: that people stand there (station, side, density, place).
+        ESTIMATED: the support itself, its height, depth and kind."""
+        key = (int(j), int(col))
+        if key in self.sup:
+            return self.sup[key]
+        e = self.c.get("edges") or {}
+        sp = e.get("support") or {}
+        if style is None and self._seen is not None:
+            style = self.PLACE_STYLE.get(self._seen[2] or "") or self.SUPPORT_STYLE.get(self._seen[1], "bank")
+        style = style or "bank"
+        # the edge's height over a few metres either way (a hedge's top wanders): the support's top runs level-ish
+        talls = [float(tall)]
+        for k in range(int(j) - 3, int(j) + 4):
+            if k != j and 0 <= k < self.d.n:
+                g_ = self.d.behind_edge(k, col, 1.5)
+                if g_ is not None and g_[3] is None:
+                    talls.append(float(g_[2]))
+        need = float(np.median(talls)) - float(e.get("show_above_m", 1.15))
+        got = None
+        if not self.sup_skip[j] and need <= float((sp.get("max_m") or {}).get(style, 1.6)):
+            dep = min(float(sp.get("depth_m", 3.0)), float(room) - 0.3)
+            # clear of buildings and side roads along its depth (sampled every 0.5 m); cut short at the first clash
+            ok_ = 0.0
+            for q in np.arange(0.3, dep + 0.01, 0.5):
+                x, y, *_ = self.pos(j, col, far + q)
+                if not self.free(x, y, 0.3):
+                    break
+                ok_ = q
+            dep = min(dep, ok_)
+            if dep >= float(sp.get("min_depth_m", 1.3)):
+                got = (float(far) + 0.08, float(dep), float(z_edge) + max(need, 0.25), style)
+                self.sup_info[key] = (round(float(tall), 2), round(max(need, 0.25), 2))
+        self.sup[key] = got
+        return got
+
+    def support_try(self, j, col, style):
+        """A support at station j on side col where nobody was placed (to join the supports of a run or round off its
+        ends): as support_at, from the edge drawn there. None where there is no edge or no room."""
+        if not 0 <= j < self.d.n or self.sc.pit_rows[j]:
+            return None
+        if (int(j), int(col)) in self.sup:
+            g = self.sup[(int(j), int(col))]
+            return g if (g is not None and g[3] == style) else None
+        got = self.d.behind_edge(j, col, 1.5)
+        if got is None or got[3] is not None:
+            self.sup[(int(j), int(col))] = None
+            return None
+        far, room, tall = got[0], got[1], got[2]
+        return self.support_at(j, col, far, room, tall, self.pos(j, col, far)[2], style)
+
+    def draw_supports(self):
+        """Draw the supports support_at made (only those somebody stands on), run by run along each side: an earth bank
+        (grass top `grass_verge`, `bank` back slope at 1 in 1.2 to the ground, kind Spectators) or timber staging
+        (`fence` deck and skirts). Behind an edge taller than see_over_m, so no car reaches them: drawn, not solid
+        (the edge in front is). Returns {style: metres}."""
+        d, sc, P = self.d, self.sc, self.d.P
+        used = set(self.sup_of.values())
+        self.sup_drawn = set()
+        made = {}
+        tris0 = 0
+        for col in (0, 1):
+            side = 1.0 if col == 0 else -1.0
+            js = sorted(j for (j, c_) in used if c_ == col)
+            if not js:
+                continue
+            sp = (self.c.get("edges") or {}).get("support") or {}
+            gap = max(1, int(round(float(sp.get("join_m", 12.0)) / d.step)))
+            pad = max(1, int(round(float(sp.get("pad_m", 1.5)) / d.step)))
+            # runs of stations with a support of one style: gaps up to join_m between people are filled where a
+            # support fits there too (one bank or staging along the stretch, not a mound under each person), and each
+            # run goes on pad_m past its last person
+            runs, cur = [], [int(js[0])]
+            for j in js[1:]:
+                j = int(j)
+                st_ = self.sup[(j, col)][3]
+                if st_ == self.sup[(cur[-1], col)][3] and j - cur[-1] <= gap:
+                    fill = [k for k in range(cur[-1] + 1, j)]
+                    if all(self.support_try(k, col, st_) is not None for k in fill):
+                        cur.extend(fill + [j])
+                        continue
+                runs.append(cur)
+                cur = [j]
+            runs.append(cur)
+            for run in runs:
+                st_ = self.sup[(run[0], col)][3]
+                for k in range(1, pad + 1):
+                    if self.support_try(run[0] - 1, col, st_) is None:
+                        break
+                    run.insert(0, run[0] - 1)
+                for k in range(1, pad + 1):
+                    if self.support_try(run[-1] + 1, col, st_) is None:
+                        break
+                    run.append(run[-1] + 1)
+                ks = list(run)
+                self.sup_drawn.update((k, col) for k in ks)
+                style = self.sup[(ks[0], col)][3]
+                fr = np.array([self.sup[(k, col)][0] for k in ks])
+                dp = np.array([self.sup[(k, col)][1] for k in ks])
+                zt = np.array([self.sup[(k, col)][2] for k in ks])
+                al = np.zeros(len(ks))
+                if len(ks) == 1:
+                    ks, fr, dp, zt, al = ks * 2, np.r_[fr, fr], np.r_[dp, dp], np.r_[zt, zt], np.array([-0.75, 0.75])
+                else:
+                    al[0], al[-1] = -d.step / 2, d.step / 2
+                pts = lambda off: [self.pos(k, col, o_, a_)[:3] for k, o_, a_ in zip(ks, off, al)]
+                A = pts(fr)                                  # front foot, against the back of the edge
+                B = pts(fr + dp)                             # back of the top
+                zA = np.array([p_[2] for p_ in A])
+                zB = np.array([p_[2] for p_ in B])
+                xm, ym = A[len(A) // 2][0], A[len(A) // 2][1]
+                su = np.r_[0.0, np.cumsum([math.hypot(A[i + 1][0] - A[i][0], A[i + 1][1] - A[i][1]) for i in range(len(A) - 1)])]
+                L = float(su[-1])
+                tv = (1.0, 1.0, 1.0)
+                if style == "bank":
+                    back = np.maximum(zt - zB, 0.05) * 1.2 + 0.3
+                    C = pts(fr + dp + back)
+                    zC = np.array([p_[2] for p_ in C]) - 0.15
+                    top_m = d.lay.mesh("Spectators", "grass_verge", xm, ym)
+                    face_m = d.lay.mesh("Spectators", "bank", xm, ym)
+                    rows_ = [([(a[0], a[1], z_ - 0.15) for a, z_ in zip(A, zA)], face_m),
+                             ([(a[0], a[1], z_) for a, z_ in zip(A, zt)], top_m),
+                             ([(b[0], b[1], z_) for b, z_ in zip(B, zt)], face_m),
+                             ([(c[0], c[1], z_) for c, z_ in zip(C, zC)], None)]
+                else:
+                    deck = d.lay.mesh("Spectators", "fence", xm, ym)
+                    rows_ = [([(a[0], a[1], z_ - 0.1) for a, z_ in zip(A, zA)], deck),
+                             ([(a[0], a[1], z_) for a, z_ in zip(A, zt)], deck),
+                             ([(b[0], b[1], z_) for b, z_ in zip(B, zt)], deck),
+                             ([(b[0], b[1], z_ - 0.1) for b, z_ in zip(B, zB)], None)]
+                vv = [0.0]
+                for r0, r1 in zip(rows_[:-1], rows_[1:]):
+                    vv.append(vv[-1] + float(np.mean([math.dist(p0, p1) for p0, p1 in zip(r0[0], r1[0])])))
+                face_n = np.array([-side * sc.le[ks[len(ks) // 2]], -side * sc.ln[ks[len(ks) // 2]], 0.0])
+                for b_ in range(3):
+                    r0, m_ = rows_[b_]
+                    r1 = rows_[b_ + 1][0]
+                    nn = np.array([0, 0, 1.0]) if b_ == 1 else (face_n if b_ == 0 else -face_n)
+                    for i in range(len(ks) - 1):
+                        m_.face([P(*r0[i]), P(*r0[i + 1]), P(*r1[i + 1]), P(*r1[i])],
+                                nn + np.array([0, 0, 0.3]), uv=[(su[i], vv[b_]), (su[i + 1], vv[b_]), (su[i + 1], vv[b_ + 1]), (su[i], vv[b_ + 1])])
+                        tris0 += 2
+                # closed ends: the cross-section as a fan, facing out along the road
+                for i, sgn in ((0, -1.0), (len(ks) - 1, 1.0)):
+                    tt = np.array([sc.te[ks[i]], sc.tn[ks[i]], 0.0]) * sgn
+                    ring = [rows_[0][0][i], rows_[1][0][i], rows_[2][0][i], rows_[3][0][i]]
+                    (face_m if style == "bank" else deck).face([P(*q) for q in ring], tt)
+                    tris0 += 2
+                made[style] = made.get(style, 0.0) + max(L, 1.5)
+                on_ = sum(1 for v in self.sup_of.values() if v[1] == col and ks[0] <= v[0] <= ks[-1])
+                inf = [self.sup_info.get((k, col)) for k in ks if self.sup_info.get((k, col))]
+                self.sup_rows.append((round(float(sc.st[ks[0]]), 1), round(float(sc.st[ks[-1]]), 1), "LR"[col], style,
+                                      round(max(L, 1.5), 1), on_, max((i_[0] for i_ in inf), default=""),
+                                      round(float(np.mean([i_[1] for i_ in inf])), 2) if inf else "",
+                                      round(float(np.mean(dp)), 2), "ESTIMATED support for film-seen people (SEEN)"))
+                self.sup_runs = getattr(self, "sup_runs", 0) + 1
+        self.dbg["support_tris"] = tris0
+        return {k_: int(round(v)) for k_, v in made.items()}
 
     def edge_line(self, j, col, reach_m=20.0):
         """Far face (metres beyond the road edge) of the nearest real edge drawn within `reach_m` along the road on
@@ -1231,7 +1432,7 @@ class Life:
                       "share_pct": round(100.0 * float(((front | bare) & m).sum()) / max(int(m.sum()), 1), 1)}
         return out
 
-    def crowd_line(self, idx, col, per10, rows, kind, mix, bare_m=None):
+    def crowd_line(self, idx, col, per10, rows, kind, mix, bare_m=None, seen=False, place=None):
         """Spectators along stations idx on one side: rows behind the boundary, density per 10 m. bare_m: where no
         edge is drawn at all, people the film saw stand this far off the road (never under min_from_road_m)."""
         d, sc, c = self.d, self.sc, self.c
@@ -1239,6 +1440,7 @@ class Life:
         setback = pk.get("setback_m", 1.0)
         row_m = pk.get("row_m", 0.9)
         n0 = self.people
+        self._seen = (bool(seen), kind, place)
         for j in idx:
             if sc.pit_rows[j]:
                 continue
@@ -1269,14 +1471,21 @@ class Life:
                 if not tries:
                     self.dbg["no_edge"] = self.dbg.get("no_edge", 0) + 1
                     continue
-                for q_, (beyond, lift) in enumerate(tries):
+                for q_, v_ in enumerate(tries):
+                    beyond, lift = v_[0], v_[1]
+                    on = v_[2] if len(v_) > 2 else None
                     x, y, z, t, f = self.pos(j, col, beyond, along)
                     if self.free(x, y, 0.4):
-                        self.person(x, y, z + lift, f, t, mix, front_row=(q_ >= r),
-                                    support=self.lift_support(lift))   # row 0, or the pavement
+                        if on is not None:          # on a drawn support: its level top, whatever the ground does
+                            self.person(x, y, self.sup[on][2], f, t, mix, front_row=(q_ >= r),
+                                        support="support_" + self.sup[on][3], on=on)
+                        else:
+                            self.person(x, y, z + lift, f, t, mix, front_row=(q_ >= r),
+                                        support=self.lift_support(lift))   # row 0, or the pavement
                         break
                 else:
                     self.dbg["no_room"] = self.dbg.get("no_room", 0) + 1
+        self._seen = None
         return self.people - n0
 
     def mix(self, kind):
@@ -1325,7 +1534,7 @@ class Life:
                 # them. The published density is the race-day figure (the 2023 lap is a quieter session), so where
                 # the film shows people the spot keeps a share of it by what the film saw (ESTIMATED); where the
                 # film shows nobody, nobody (film.spot_when_film_empty brings a share back). No film: the old rule.
-                parts = [(run, p)]
+                parts = [(run, p, False)]          # (stations, people per 10 m, film-seen)
                 cov = np.zeros(len(run), bool)
                 if self.film_on:
                     import raceday
@@ -1333,31 +1542,31 @@ class Life:
                     share = fc.get("spot_share") or {}
                     cov = d.f_cov[run, col]
                     eff = np.maximum(d.f_den[run, col], d.f_low[run, col])     # at a published spot a faint sighting counts
-                    parts = [(run[~cov], p)]
+                    parts = [(run[~cov], p, False)]
                     for cls, nm in ((1, "few"), (2, "group"), (3, "crowd")):
-                        parts.append((run[cov & (eff == cls)], max(raceday.PER10[cls], p * float(share.get(nm, (0.3, 0.6, 1.0)[cls - 1])))))
+                        parts.append((run[cov & (eff == cls)], max(raceday.PER10[cls], p * float(share.get(nm, (0.3, 0.6, 1.0)[cls - 1]))), True))
                     if float(fc.get("spot_when_film_empty", 0.0)) > 0:
-                        parts.append((run[cov & (eff == 0)], p * float(fc["spot_when_film_empty"])))
+                        parts.append((run[cov & (eff == 0)], p * float(fc["spot_when_film_empty"]), False))
                     film_note.append(f"{'LR'[col]}: film covers {100 * cov.mean():.0f} %, people seen on {100 * (cov & (eff > 0)).mean():.0f} %")
                     self.fstat["spot_m_film_empty"] = self.fstat.get("spot_m_film_empty", 0) + int((cov & (eff == 0)).sum() * d.step)
                     self.fstat["spot_m_film_people"] = self.fstat.get("spot_m_film_people", 0) + int((cov & (eff > 0)).sum() * d.step)
-                parts = [(np.sort(ix), pv) for ix, pv in parts if len(ix)]
-                live = np.sort(np.concatenate([ix for ix, _ in parts])) if parts else np.array([], int)
+                parts = [(np.sort(ix), pv, sn) for ix, pv, sn in parts if len(ix)]
+                live = np.sort(np.concatenate([ix for ix, *_ in parts])) if parts else np.array([], int)
                 if kind not in ("seats",) and len(live):
                     self.spot_fence(live, col, kind)
                 if kind == "seats":
                     # the scaffold stand itself: where no film covers, or the film shows a stand or people here
                     seen = self.film_on and self.film.near("furniture", ("stand",), "LR"[col], float(sc.st[run[0]]), float(sc.st[run[-1]]), 60.0)
                     if not self.film_on or len(live) or seen:
-                        p_st = sum(len(ix) * pv for ix, pv in parts) / max(len(run), 1) if self.film_on else p
+                        p_st = sum(len(ix) * pv for ix, pv, _ in parts) / max(len(run), 1) if self.film_on else p
                         total += self.stand(run, col, p_st, rows)
                 elif kind in ("car_park", "campsite"):
-                    for ix, pv in parts:
-                        total += self.crowd_line(ix, col, pv * 0.6, rows, "field", self.mix("field"))
+                    for ix, pv, sn in parts:
+                        total += self.crowd_line(ix, col, pv * 0.6, rows, "field", self.mix("field"), seen=sn)
                     self.vehicles_area(run, col, kind)      # the field behind the boundary: no film sees it (ESTIMATED)
                 else:
-                    for ix, pv in parts:
-                        total += self.crowd_line(ix, col, pv, rows, kind, self.mix(kind), bare_m=2.0 if self.film_on else None)
+                    for ix, pv, sn in parts:
+                        total += self.crowd_line(ix, col, pv, rows, kind, self.mix(kind), bare_m=2.0 if self.film_on else None, seen=sn)
                 if not self.film_on or cov.mean() < 0.5:    # flags and bunting by rule only where no film covers
                     if kind in ("pub", "campsite", "car_park", "seats", "bank"):
                         self.flags(run, col, kind)
@@ -1883,7 +2092,7 @@ class Life:
                 idx = np.flatnonzero(todo & (cell == c_))
                 kind = raceday.PLACE_KIND.get(e["place"], "bank")
                 got = self.crowd_line(idx, col, raceday.PER10[e["den"]] * scale, e["den"], kind, self.mix(kind),
-                                      bare_m=raceday.BACK_M.get(e["back"], 2.0))
+                                      bare_m=raceday.BACK_M.get(e["back"], 2.0), seen=True, place=e["place"])
                 self.groups.append(("film_people", round(float(sc.st[idx[len(idx) // 2]]), 1), sd, got, e["src"],
                                     f"{('', 'few', 'group', 'crowd')[e['den']]}@{e['place']}; head count ESTIMATED within the class"))
         self.fstat["people_from_film"] = self.people - n0
@@ -2048,8 +2257,15 @@ class Life:
         if self.feet:
             xy = np.array([(x, y) for x, y, *_ in self.feet])
             i, o, _ = self.d.surface.station_offset(xy[:, 0], xy[:, 1])
+            drawn = getattr(self, "sup_drawn", set())
             for k, (x, y, fz, gz, sup, tag) in enumerate(self.feet):
                 up = fz - gz
+                if sup.startswith("support_"):
+                    # on a drawn support (lift_mode support): only if it was drawn under them, at their feet's height
+                    on = self.sup_of.get(k)
+                    g_ = self.sup.get(on) if on is not None else None
+                    if on not in drawn or g_ is None or abs(fz + 0.03 - g_[2]) > 0.1:
+                        sup = "unsupported_" + sup
                 if up > tol:
                     by[sup] = by.get(sup, 0) + 1
                     rows.append((round(float(sc.st[i[k]]), 1), "L" if o[k] > 0 else "R", tag, sup, round(up, 2),
@@ -2058,7 +2274,7 @@ class Life:
             w = csv.writer(f)
             w.writerow(["station_m", "side", "who", "held_up_by", "feet_above_ground_m", "beyond_road_edge_m"])
             w.writerows(sorted(rows))
-        uns = sum(v for k_, v in by.items() if k_ not in ("stand", "bank"))
+        uns = sum(v for k_, v in by.items() if k_ not in ("stand", "bank", "support_bank", "support_staging"))
         return {"people": len(self.feet), "over_m": tol, "by_support": by, "unsupported": uns}
 
     # .............................................................. run
@@ -2075,6 +2291,17 @@ class Life:
             if self.film_on:
                 self.film_extras()
                 print("people and race-day life from the films: " + ", ".join(f"{k_} {v}" for k_, v in sorted(self.fstat.items())))
+        if self.sup_of:
+            self.dbg["support_m"] = self.draw_supports()
+            with (out / "crowd_supports.csv").open("w", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(["from_station_m", "to_station_m", "side", "support", "length_m", "people_on", "edge_height_m",
+                            "top_above_edge_foot_m", "depth_m", "notes"])
+                w.writerows(sorted(self.sup_rows))
+            self.dbg["support_runs"] = getattr(self, "sup_runs", 0)
+            print(f"crowd supports (lift_mode support): {len(self.sup_of)} film-seen people on drawn supports, "
+                  f"{self.dbg['support_runs']} runs, metres {self.dbg['support_m']}, {self.dbg.get('support_tris', 0)} triangles; "
+                  f"film-seen still hidden {self.dbg.get('hidden_film_seen', 0)} tries")
         self.house_cars()
         self.sheep()
         with (out / "life_items.csv").open("w", newline="") as f:

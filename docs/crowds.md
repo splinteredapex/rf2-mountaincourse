@@ -134,6 +134,45 @@ nearer the carriageway than the nearest edge drawn at their station, and people 
 from the road. Pilot (Union Mills to Crosby): v16q rule 906 of 2,302 spectators (39.4 %) and 10 of 106 marshals -> 0 of 1,950 and 0 of 106. Full lap: v16q rule 17,720 of 35,866 spectators (49.4 %) and 203 of 358 marshals -> 8 of 32,303 (0.02 %) and 1 of 365; the nine left are listed in `crowd_edge_check.csv` (2,011 R, 23,693 R, 24,564 L, 31,148 R, 37,469 R, 38,148 R, 38,216 L, 47,826 R, marshal 54,624 R). `CROWD_BEHIND_EDGES=0` in the
 environment builds with the v16q rule, to measure against.
 
+### Supports for film-seen people behind tall edges (14 Dec, `edges.lift_mode: support`)
+
+0.19.2 note 4 (floating crowd at Kirk Michael) brought `lift_mode: ground`: nobody stands above the drawn ground, and
+people behind an edge they cannot see over are not drawn. Lap-wide 0.20.0 hid 14,878 people that way; the crowd fell
+from 31,169 to 21,403 and the people `film_people` places where the onboard films show them from 2,565 to 1,813.
+Compared group by group (life_items.csv, 0.19.2 against 0.20.0), the loss was mostly `crowd@bank_top`, `behind_barrier`,
+`garden` and `wall` groups: Creg-ny-Baa approach 55.5-55.8 km L (145), 57.75 km R (77), Barregarrow 20.75 km R (59),
+Union Mills 5.5 km L (35), Ramsey 37-38.5 km. The films there (2023 at 55,550, 20,800, 5,550 m) show people on bank
+tops, sitting on a hedge bank, leaning on a post-and-rail fence in front of a hedge: they stand higher than the road.
+
+`lift_mode: support` (default) keeps `ground` for everyone else, but people the films show (film_people, and the stretch
+of a published spot where a film shows people) behind an edge taller than `see_over_m` stand on a support drawn for
+them (`Life.support_at`, `Life.draw_supports`): its top `show_above_m` below the edge's top (the median edge height
+over 7 m, so the top runs level), up to `support.depth_m` deep behind the edge, cut short by buildings and the next
+edge; gaps up to `join_m` between people are one support; it runs `pad_m` past the last person. By the film's place:
+an earth bank (grass top `grass_verge`, `bank` back slope; bank top, verge, field, hillside, behind barrier) or
+timber staging, a step or trailer bed (`fence` timber; wall, garden, building, pavement, junction). Kind Spectators:
+drawn, not solid; it stands behind a solid edge taller than 1.25 m, so no car reaches it. Taller than
+`support.max_m` (bank 1.8 m, staging 1.4 m) or no room: they stay hidden. Rule-placed people the films do not show stay
+hidden behind tall edges (no cheap support is plausible without a film; ESTIMATED). `support.skip_data_m` leaves out
+39.3-55.4 km while the Mountain's spectators are reworked separately. `lift_mode: ground` = 0.20.0/0.21.0.
+
+Every build writes `crowd_supports.csv` (one row per support: stations, side, kind, length, people on it, edge height,
+top height, depth) and the float check counts people on supports as `support_bank` / `support_staging`, and as
+unsupported unless the support was drawn under them at their feet's height (within 0.1 m).
+
+SEEN: that people stand there (station, side, density class, place). ESTIMATED: every support, its kind, height and depth.
+
+Full lap, same branch (grip-and-events 4a70332 + this change), `ground` against `support`: people 22,746 -> 24,655;
+film_people 1,923 -> 2,494 (0.19.2: 2,565); all film-seen people (film_people and spot stretches the films show)
+8,875 -> 10,928; hidden behind an edge 12,792 -> 9,411 (film-seen tries 3,475 -> 150, most of them in the skipped
+Mountain stretch); floating 0 -> 0 unsupported (1,241 on banks, 422 on staging over 0.3 m up). Supports: 135 runs, 2,154 m
+of bank and 824 m of staging, 17,310 triangles lap-wide. Worst 180-degree view (`tools/view_budget.py`): 684 -> 687
+objects, 845,422 -> 845,548 triangles. Kirk Michael section 21.6-24.4 km: 0 unsupported, 29 people on 5 supports.
+Before/after renders with the 2023 film at 8 places (Kirk Michael x2, Ballaugh, Union Mills, Braddan, Barregarrow,
+Creg-ny-Baa, Hillberry): `out/crowd_support/` (offline renders, not the game). Still off: where the films show people
+on the face or top of a hedge bank, or between a fence and the hedge behind it (Barregarrow 20.8 km R, Union Mills 5.55
+km L), the merged edge group puts them behind the hedge, so only heads and shoulders show over it.
+
 ### Marshals in openings (12 Dec, review-v16r)
 
 The film marshals flagged as standing on bare ground 4 m from the road were at stations where nothing is drawn: the

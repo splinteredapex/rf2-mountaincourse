@@ -28,7 +28,22 @@ edges:
   # marshals stand there anyway; on a spectator bank, at the bank's own height); lift = as 0.19.2 (the higher field
   # behind a tall edge was assumed, not drawn, so up to max_lift_m of air under them; background groups 0.35 m, marshals 0.4 m).
   # Every build writes crowd_float_check.csv: anyone over 0.3 m above the ground without a stand or bank under them.
-  lift_mode: ground
+  # support (14 Dec, after 0.20.0: ground hid 14,878 people lap-wide, 752 of them people the onboard films show; real
+  # TT crowds stand on banks, walls, field rises, steps, benches and trailers behind the hedges and walls to see over):
+  # as ground, but film-seen people (film_people, and published spots where a film shows people) behind an edge they
+  # cannot see over stand on a support drawn for them (Life.support_at, draw_supports): the drawn ground raised behind
+  # the edge as an earth bank (film place bank top, field, verge, hillside) or timber staging (wall, garden, building,
+  # pavement), its top show_above_m below the edge's top. Rule-placed people the films do not show stay hidden there.
+  # The float check counts them by support and checks each stands on a support actually drawn, at its height.
+  lift_mode: support
+  support:
+    max_m: {bank: 1.8, staging: 1.4}   # the highest support of each kind (ESTIMATED); taller: they stay hidden
+    depth_m: 3.0              # top's depth behind the edge (less where the room or a building stops it)
+    min_depth_m: 1.3          # no support shallower than this
+    join_m: 12.0              # gaps up to this between people on one side are one support where it fits along them
+    pad_m: 1.5                # and it runs on this far past the last person
+    # the Mountain's spectators are being reworked separately (14 Dec): no supports there until that is merged
+    skip_data_m: [[39300, 55400]]
   background_max_lift_m: 0.35 # background groups are not lifted: none behind an edge they could not see over
   open_back_m: [5.0, 9.0]     # no edge at all (open moor, unfenced field): groups and marshals sit this far back
   spot_fence: true            # a published spot with nothing drawn in front of it gets its race-day line:
