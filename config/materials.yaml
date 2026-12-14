@@ -238,6 +238,18 @@ texture_budget:
     # real detail: hedge lines and field edges on the hills at 1.5-3 km. Made by pipeline/horizon.py (farland.tiles), so it
     # needs the horizon step of a full build; the horizon UVs move by under half a 2 m texel (half-texel inset)
     far_land:     {on: true, set: {settings.far_land_px_near: 4096}}
+    # ---- look (14 Dec, the Mountain pass; review-v0.20.0 6.2-6.3: "the slopes are yellow-orange; the film's are olive")
+    # Moor ground toward the films' olive and brown: the scrub colour (shared by moor_grass, moor_bank and moor_verge
+    # through maps_of) [133, 125, 94] -> [118, 105, 98] (second pass, 14 Dec; the first, [128, 116, 100], still read yellow-tan). MEASURED (vegetation pixels, the rider's column left out,
+    # out/mountain_spect): the 2023 onboard at 46.9, 49.5, 52.2 and 53.3 km hue 46-57 deg, saturation 0.27-0.34, G/R
+    # 0.94-0.99, B/G 0.69-0.77 (2025 onboard, duller light: saturation 0.35-0.44); the 0.21.0 offline renders at the same
+    # stations saturation 0.35-0.44, G/R 0.99-1.01, B/G 0.58-0.66: greener-yellow and more saturated. ESTIMATED: the
+    # step (the renderer's grade is not linear) and the level (the film's camera exposure). Second pass, mean of eight screen regions: film hue 51, sat 0.23, value 0.52; 0.21.0 render 58, 0.40, 0.67; now 48, 0.26, 0.64 (docs/scenery.md). on: false = as 0.21.0.
+    # moor colour: [118, 105, 98] rendered hue 47 (too orange, pinkish); the 2023 film's moor at 46.9 and 49.5 km samples
+    # about RGB (132, 128, 103), hue 55-61, sat 0.14-0.22 (14 Dec, out/mountain_spect sheets). Shifted toward green
+    # (estimated render: hue ~54, sat ~0.22); brightness left alone (Chris's in-game captures read darker than renders).
+    moor_olive:   {on: true, set: {materials.scrub.colour: [112, 104, 101], materials.moor_grass.colour: [112, 104, 101],
+                                   materials.moor_bank.colour: [112, 104, 101], materials.moor_verge.colour: [112, 104, 101]}}
 
 pbr:
   enabled: true
@@ -385,6 +397,7 @@ pbr:
       moor_verge:      {group: vcol}
       woodland:        {group: vcol}
       sand:            {group: vcol}
+      verge_stone:     {group: vcol}
       rock:            {group: vcol}
       carpark:         {group: vcol}                        # ground: contact darkening may reach it
       hardstanding:    {group: vcol}
@@ -655,6 +668,10 @@ materials:
   moor_verge:      {<<: *moor, maps_of: scrub, moor_patches: {heather: 0.0, flush: 0.25, soft: 0.5, tone: 0.45,
                                               grass_rgb: [0.98, 0.99, 0.89], heather_rgb: [0.62, 0.56, 0.52], flush_rgb: [0.88, 0.97, 0.78]}}
   woodland:        {shader: two_stage, detail: forest,  macro: {gen: ground, tile_m: 256, var: 0.15, hue: 0.08}, colour: [70, 76, 50], spec: [0.05, 8], vcol: 0.22}
+  # 14 Dec: the Mountain's gravel and stone-chip verge strips (course.yaml scenery.verge_strips; 2023 onboard 1012-1026 s,
+  # the Bungalow approach: pale grey stone chips along the edge line). The gravel floor photo grain under a pale grey;
+  # ESTIMATED colour (the film's sunlit chips read about sRGB 150-170 grey, a touch warm).
+  verge_stone:     {shader: two_stage, detail: gravel,  macro: {gen: ground, tile_m: 32, var: 0.10, hue: 0.02}, colour: [150, 146, 136], spec: [0.05, 8], vcol: 0.12}
   sand:            {shader: two_stage, detail: sand,    macro: {gen: ground, tile_m: 32, var: 0.08, hue: 0.02}, colour: [176, 162, 128], spec: [0.05, 8]}
   rock:            {shader: two_stage, detail: rockface, macro: {gen: wall, tile_m: 32}, colour: [108, 104, 97], spec: [0.08, 10], vcol: 0.15}
   water:           {shader: bump, detail: water, colour: [42, 56, 62], reflect: 0.5, spec: [0.8, 60]}

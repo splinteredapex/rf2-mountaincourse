@@ -1452,6 +1452,20 @@ def build(section_name: str, config=None, profile_only=False):
     # hard only where two faces differ by more than this angle (a kerb face, a wall-like cutting).
     ground_crease = float(cfg["corridor"].get("smooth_crease_deg", 50.0))
 
+    # scenery.verge_strips (14 Dec): (from, to in build stations, left?, width m, material) for ground_mats
+    vs_cfg_ = (cfg.get("scenery") or {}).get("verge_strips") or {}
+    verge_strips_ = []
+    if vs_cfg_.get("enabled", False):
+        for v_ in vs_cfg_.get("strips") or []:
+            if not v_.get("enabled", True):
+                continue
+            a_, b_ = float(v_["from"]), float(v_["to"])
+            if to_new is not None:
+                a_, b_ = float(to_new(np.array([a_]))[0]), float(to_new(np.array([b_]))[0])
+            for sd_ in (("L", "R") if v_.get("side", "B") == "B" else (v_["side"],)):
+                verge_strips_.append((a_, b_, sd_ == "L", float(v_.get("width_m", vs_cfg_.get("width_m", 2.0))),
+                                      str(v_.get("material", vs_cfg_.get("material", "verge_stone")))))
+
     def add_ground(name, default, verts, uvs, faces, beyond_of=None):
         """Add faces, split by ground material when scenery is on."""
         if scn is None or not len(faces):
@@ -1493,6 +1507,17 @@ def build(section_name: str, config=None, profile_only=False):
                 near_ = np.minimum(np.abs(ba), np.abs(bb)) < 4.9 if beyond_of is not None else np.zeros(len(mats), bool)
                 out_ = np.where(fld & near_, "moor_verge", out_)
                 out_ = np.where(fld & ~near_ & (mats == "field"), "moor_grass", out_)
+        if beyond_of is not None and verge_strips_:
+            # gravel and stone verge strips where the films show them (scenery.verge_strips, 14 Dec): the verge faces
+            # within width_m of the edge at those stations take the strip's material (not kerbs, pavements or mouths)
+            srow_ = s_map[np.minimum(rows_, len(s_map) - 1)]
+            hi_ = np.maximum(np.abs(ba), np.abs(bb))
+            for a_, b_, lft_, wd_, mt_ in verge_strips_:
+                if lft_ != bool(left_side):
+                    continue
+                sel_ = (srow_ >= a_) & (srow_ <= b_) & (hi_ <= wd_ + 1e-6) & \
+                    ~np.isin(mats, ("kerb", "pavement", "road_mouth", "road_side", "carpark", "hardstanding"))
+                out_ = np.where(sel_, mt_, out_)
         return out_
 
     beyond_flat = beyond.ravel()

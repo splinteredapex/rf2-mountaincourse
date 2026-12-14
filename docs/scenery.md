@@ -965,3 +965,47 @@ Not done or not proven:
   are WP5's next step if the game shows the same.
 - The far shells still have no normals of their own (docs/far-view.md item 4).
 - The Bray Hill sea sight line (WP7 fix 3) was fixed in 0.19.3 (`horizon.fill_terrain_gap`).
+
+## The Mountain against the 2023 and 2025 films: walls, verges, moor colour (14 Dec)
+
+Review-v0.20.0 6.2-6.3 and plan items 6-7. Frames by true station (`tools/film_survey.py frame --grab`), both films,
+sheets in `out/mountain_spect/film/` (not committed); renders before and after in `out/mountain_spect/` beside them.
+Crowds: docs/crowds.md "The Mountain's spectators from the films".
+
+**Retaining walls** (`scenery.retaining_walls`, `_survey_edges` and `_cut_slope(base=)`). A survey stone wall whose
+note says "retaining" (not a gabion) on the Mountain is drawn 0.75 m high with a moor cut slope (1.2 m) rising from its
+top at its back face, instead of the note's free-standing 1 m wall with level ground behind. Surveyed: the Verandah
+47,495-48,205 R is the one clear case (2023 989-1003 s, 2025 815-822 s: the bank rises off the wall top; 604 m drawn
+in the section build; the wire fence the note puts on the bank is drawn on it, as a mapped fence there would be buried). Free-standing with level ground behind: 40,640 L, 41,100 L; walls on the crest of a bank, not
+retaining: 52,690 L, 53,100 L, 54,130 L; gabions at 44.1, 44.6 and 45.5 km left as they are. SEEN: kind and place.
+ESTIMATED: the heights. `cells` takes more by hand. `enabled: false` = 0.21.0.
+
+**Gravel verge strips** (`scenery.verge_strips`, `build_track.ground_mats`, `Scenery.verge_strip_w`). Four strips where
+the 2023 survey notes name gravel or stone chips at the edge (the Bungalow approach 48,830-49,560 R, also the 2025
+film's rubble; 47,060-47,166 L; 51,540-51,700 L; Keppel Gate 54,244-54,357 L): the corridor's verge faces within 2 m of
+the edge take `verge_stone` (pale grey stone chips on the gravel photo grain, config/materials.yaml), which drives as
+grass, as the verge did (config/surfaces.yaml); the moor fringe and its tussocks keep off it. ESTIMATED: the width (the
+corridor's 2 m column; the films read 1-1.5 m), the ends, the colour. Not done: the 2025 film's concrete gutters at the
+Verandah wall and 48.5 km R (need a narrower column). New materials need a preview colour in `scenery.COLOURS` or they
+are left out of the `.mtl` (found here).
+
+**Moor colour** (`texture_budget.items.moor_olive` in config/materials.yaml). Vegetation pixels (the rider's column
+left out) at 46.9, 49.5, 52.2 and 53.3 km: 2023 film hue 46-57 deg, saturation 0.27-0.34, G/R 0.94-0.99, B/G 0.69-0.77;
+0.21.0 renders saturation 0.35-0.44, G/R 0.99-1.01, B/G 0.58-0.66 (greener-yellow, more saturated). The moor ground
+colour (scrub and its three twins) [133, 125, 94] -> [118, 105, 98] (second pass; the first, [128, 116, 100], still read yellow-tan). `on: false` = 0.21.0. ESTIMATED: the step (the
+offline grade is not linear; check in the game) and the level. After (same stations): hue 51-53 deg, saturation
+0.28-0.35, G/R 0.96-0.99, B/G 0.68-0.74, inside the film's range on all four. Still brighter than the film (value 0.61-0.71
+against 0.48-0.52; the film's exposure, ESTIMATED), and the drifts read a little orange in the renders.
+
+Second pass, the moor ground in fixed screen regions (left and right of the road, above the verge; the 2023 film's
+frame and the offline render's frame differ, so the regions are matched by what they hold), mean of the eight regions at
+46.9, 49.5, 52.2 and 53.3 km: film hue 51 deg, saturation 0.23, value 0.52; 0.21.0 render hue 58, saturation 0.40, value
+0.67; now hue 48, saturation 0.26, value 0.64. Hue and saturation within a few degrees and about 14 %; the offline render
+stays about 24 % brighter than the film. Chris's game captures (0.19.2, 13 Dec, `out/capture/drive_20261213_2007_*`,
+c026_015, c027_013, c028_013, c028_024) read the other way: hue 63-87, saturation 0.29-0.47, value 0.30-0.47, greener
+and darker than the film. So the value is left alone (the two graders disagree by more than the gap) and the step moved
+only hue and saturation. ESTIMATED: check in the game at those four places against the film.
+
+Cost (section build 38.9-55.7 km, `tools/view_budget.py`): worst 180-degree view 420 -> 419 objects, 874,981 -> 871,765
+triangles; the build 3,298,544 -> 3,236,001 triangles (fewer people), +23 objects (verge pieces split by material);
+textures +1.4 MB (verge_stone).
