@@ -1324,6 +1324,18 @@ landmarks:
     measured: footprint (map, 13 m2); 1955 stone shelter in an alpine-lodge style (published); steep gable in fog (road-car film)
     estimated: roof pitch, open front. 12 Dec, a photograph (Geograph 5778387) shows an A-frame chalet whose roof comes nearly to the ground; walls lowered to 0.9 m under a 3.6 m roof
 
+  - name: Bungalow, mapped grass as moor turf
+    type: ground
+    switch: bungalow_moor_turf
+    station_ref: [49520, 49760]
+    side: B
+    from_edge_m: 0.0
+    to_edge_m: 45
+    only_over: [lawn]
+    material: moor_verge
+    measured: seen in the 2023 onboard (1025.2, 1026.9, 1028.9 s) worn olive-green grass along both edges and khaki moor grass beyond (the infield left of the bend, the triangle by the tram crossing); sampled sRGB about 110, 119, 66 at the left verge in sun and 126-140, 130-136, 101-109 beyond (hue 51-69). The map calls it grass (village green), drawn as lime-green mown lawn (review-v0.27.0 finding 10)
+    estimated: the extent (the map's grass inside 45 m of either edge); moor_verge's turf for all of it
+
   - name: Bungalow tram station
     building: Bungalow Station
     model: station

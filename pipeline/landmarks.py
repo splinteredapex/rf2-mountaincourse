@@ -19,6 +19,8 @@ Kinds of entry:
   ground     a paved area beside the road seen in a film (car park, forecourt, town square): the ground
              between from_edge_m and to_edge_m beyond the road edge, over station_ref [from, to], on `side`,
              takes `material` (carpark, hardstanding). Read by Scenery before the ground is classified.
+             `only_over: [lawn]`: only where the map's ground is one of those (the Bungalow's mapped grass as
+             moor turf, leaving the car parks and the tram platform inside the strip as they are).
   clear      a place a film shows open (a churchyard in front of a church, a square): no trees, parked vehicles,
              tents or dressing between from_edge_m and to_edge_m over station_ref, on `side`. A ground entry
              with `clear: true` does both.
@@ -1314,9 +1316,24 @@ def ground_areas(sc, kind="ground"):
                 near = np.c_[sc.pe[rows] + side * sc.le[rows] * n0, sc.pn[rows] + side * sc.ln[rows] * n0]
                 far = np.c_[sc.pe[rows] + side * sc.le[rows] * f0, sc.pn[rows] + side * sc.ln[rows] * f0]
                 g = Polygon(np.r_[near, far[::-1]]).buffer(0)
+            over = it.get("only_over")
+            if over and not g.is_empty:
+                g = g.intersection(_ground_now(sc, over))
             if not g.is_empty:
                 out.append((it.get("material", "carpark"), g))
     return out
+
+
+def _ground_now(sc, mats):
+    """Where the map's ground (sc.ground, later layers winning) is one of `mats` now: a `type: ground` entry with
+    `only_over: [lawn]` recolours only that ground and leaves car parks, platforms and tracks inside its strip alone."""
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+    mats = {mats} if isinstance(mats, str) else set(mats)
+    have = Polygon()
+    for m, u in getattr(sc, "ground", []) or []:
+        have = unary_union([have, u]) if m in mats else have.difference(u)
+    return have
 
 
 def awall(lay, d, h, w, look, surface, P, kind="Walls"):

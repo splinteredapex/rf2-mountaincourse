@@ -840,6 +840,11 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
         stats["odd_size"] = stats.get("odd_size", 0) + 1
         return False
     typ, src = pick_type(st_, row, fl, depth)
+    # a data/building_fronts.csv row's `type` (Snugborough's town houses, 3,778-3,809 R: the nearest film rows say
+    # "terrace" and "semi", the frame shows separate gabled houses): that house type. Blank = the film row's, as before
+    hand_t = str(((r or {}).get("hand") or {}).get("type") or "").strip()
+    if hand_t and hand_t in VALUE_TYPE.values():
+        typ, src = hand_t, src + ";hand"
     if typ is None or (fl > 22.0 and typ in ("bungalow", "cottage", "detached", "villa", "farmhouse")):
         return False                                # no single house is that long: a hall or a shed, as the footprint
     z30 = zone_1930s(c, where)

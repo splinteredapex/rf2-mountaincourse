@@ -449,6 +449,16 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # park, seen in the 2023 and 2025 onboards (config/landmarks.yaml, entries with `switch: crosby_coop`). false = the
   # build before it (the mapped footprint drawn by the rule as a cream block, grass in front).
   crosby_coop: true
+  # The Bungalow's mapped grass (49,520-49,760 both sides; review-v0.27.0 finding 10: "the infield is bright lime-green;
+  # the film shows olive moor grass"): the map's `lawn` (village green, park) is drawn in moor_verge, the moor's turf
+  # without heather, in moor_film's colours (config/landmarks.yaml "Bungalow, mapped grass as moor turf"; car parks,
+  # the tram platform and the road mouths keep their ground). SEEN: 2023 onboard 1025.2-1028.9 s, olive-green worn grass
+  # by the road and khaki moor grass beyond, no mown lawn. false = lawn, as 0.27.0.
+  bungalow_moor_turf: true
+  # Colour words in a film building row's clause about garden flowers or shrubs are not the house's paint (Ago's Leap
+  # 1,477 R "grey slate bungalow below road level, pink flowers" drew a pink bungalow; the only such row on the lap).
+  # false = as 0.27.0.
+  film_colour_skip_plants: true
   # Filling station brands (Chris, 14 Dec 2026: he has the permission of EVF and Manx Petroleum, the island's two most
   # common brands, and of Spar). On the film canopies (pipeline/film_buildings.py, drawn by Scenery.build): a site is
   # lap stations `at` [from, to] on `side`; its brand's fascia (full: the whole fascia in `look`; stripe: the thin
@@ -642,6 +652,26 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
           - {from_m: 23918, to_m: 23931, look: render_white, height_m: 0.7, gates: [[23924.5, 23925.8]], planting_m: 0.8}
           - {from_m: 23931, to_m: 23960, look: render_white, height_m: 0.4, pier_rise_m: 0.6,
              gates: [[23938.0, 23939.1], [23950.0, 23951.1]], pickets: {height_m: 0.55, pitch_m: 0.14, look: steel_white}}
+      # St Ninian's, right (review-v0.27.0 finding 6; 15 Dec). The survey drew Manx rubble walls with stone piers (the
+      # 2023 row 553-589 "stone wall ~1 m", the 2025 rows 545-558 "stone retaining wall" and 571-600 "red brick wall").
+      # SEEN 2023 onboard 22.2-26.9 s (film stations 430-710, every 25-50 m): the front gardens are behind smooth grey
+      # cement-rendered walls with a flat coping, 0.5-1.0 m, square rendered piers at the drives and paths, planting and
+      # lawn behind; 553-589 a taller rendered wall (about 1 m) with flowers spilling over; 630-654 painted white;
+      # 654-672 and 690-726 a clipped hedge on a low wall; wide drive mouths at 484 and 594. No rubble stone, no brick.
+      # ESTIMATED: piece ends, gaps (+-3 m), heights from the pavement and the rider for scale. enabled: false = as 0.27.0.
+      - side: R
+        from_m: 444
+        to_m: 726
+        back_m: 2.0
+        enabled: true
+        pieces:
+          - {from_m: 444, to_m: 484, look: concrete, height_m: 0.7, planting_m: 0.8, pier_rise_m: 0.15}
+          - {from_m: 488, to_m: 553, look: concrete, height_m: 0.8, pier_rise_m: 0.25, gates: [[515.0, 516.4], [536.0, 537.4]], planting_m: 0.6}
+          - {from_m: 553, to_m: 589, look: concrete, height_m: 1.0, pier_rise_m: 0.15, planting_m: 0.7}
+          - {from_m: 589, to_m: 630, look: concrete, height_m: 0.6, pier_rise_m: 0.25, gates: [[591.0, 598.0], [610.0, 616.0]]}
+          - {from_m: 630, to_m: 654, look: render_white, height_m: 0.6, pier_rise_m: 0.2, planting_m: 0.7}
+          - {from_m: 654, to_m: 672, look: concrete, height_m: 0.5, pier_rise_m: 0.15, planting_m: 1.2}
+          - {from_m: 690, to_m: 726, look: concrete, height_m: 0.5, pier_rise_m: 0.15, planting_m: 1.0}
   # Open runs (capture review 0.19.2 WP2, 13 Dec): stretches the films show as open fields with low banks, where the
   # canopy-height raster plants woodland. No canopy tree within to_edge_m of the road edge over [from_m, to_m] on
   # `side`, except in the keep windows [from_m, to_m, side], where the films do show trees (the survey's trees rows still
@@ -886,7 +916,26 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
                 roofs: {tile_grey: 2.0, tile_brown: 2.0}},
                [420, 1240],
                {from: 1240, to: 1460, side: B, semis_as: detached, walls: {render_cream: 2.0, render_white: 2.0, pebbledash_buff: 1.0, pebbledash_grey: 1.0},
-                roofs: {tile_brown: 3.0, tile_red: 2.0, tile_grey: 1.0}}]
+                roofs: {tile_brown: 3.0, tile_red: 2.0, tile_grey: 1.0},
+                # Ago's Leap, left, read again against the 2023 frames (15 Dec; film stations 1,250, 1,300, 1,400, 1,450 =
+                # 36.7, 37.5, 39.4, 40.3 s). The film rows had misread or spread their colours:
+                #  - "grey stone 3-storey villa" (1,276-1,298) is ONE house, grey-brown roughcast with white window
+                #    surrounds and quoins under a dark slate roof (37.5 s); the build drew it, and three houses 31-52 m
+                #    back, in Manx rubble stone, three storeys. The houses behind: ESTIMATED white render, brown tile
+                #    (only their brown tile roofs and chimneys show over the hedge at 37.5 s).
+                #  - the house before it is white render under a grey slate roof with roof lights (36.7 s); it took the
+                #    stone row's colour.
+                #  - "cream 2-storey house with garage" (1,357-1,395) is white in the frame: white render, brown tile,
+                #    gables, a flat-roofed garage at its side, white piers at the drive (39.4 s), as the next row says.
+                #  - "white 3-storey gabled house above wall" (1,450) has a grey slate roof (40.3 s), not tile.
+                # SEEN: walls and roofs of the near houses. On (types removed = as before).
+                types: [{station_m: 1271, side: L, tol_m: 4, max_edge_m: 15, type: detached, wall: render_white, roof: slate_grey, storeys: 2},
+                        {station_m: 1312, side: L, tol_m: 4, max_edge_m: 15, type: detached, wall: pebbledash_grey, roof: slate_grey, storeys: 3},
+                        {station_m: 1272, side: L, tol_m: 4, max_edge_m: 45, type: detached, wall: render_white, roof: tile_brown, storeys: 2},
+                        {station_m: 1313, side: L, tol_m: 4, max_edge_m: 45, type: detached, wall: render_white, roof: tile_brown, storeys: 2},
+                        {station_m: 1375, side: L, tol_m: 4, max_edge_m: 15, type: detached, wall: render_white, roof: tile_brown},
+                        {station_m: 1395, side: L, tol_m: 4, max_edge_m: 15, type: detached, wall: render_white, roof: tile_brown},
+                        {station_m: 1457, side: L, tol_m: 4, max_edge_m: 20, type: detached, wall: render_white, roof: slate_grey, storeys: 3}]}]
       walls: {pebbledash_buff: 3.0, render_cream: 2.0, brick_red: 1.5, pebbledash_grey: 1.0, render_white: 1.0}
       roofs: {tile_brown: 6.0, tile_red: 3.0, tile_grey: 1.0}
       max_storeys: 2

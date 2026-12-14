@@ -142,6 +142,8 @@ GROWTH_TOP_MARGIN = 0.15       # trees.shrub_cards: the card stands 1.15 h + 0.1
 COPED_WALL_MATS = ("wall_mtn_white",)   # walls drawn with coping stones on top (pipeline/mountain_walls.py)
 WALL_FACE_BAND_M = 0.04       # a wall's road face: vertices within this of its least offset (the foot of a battered face)
 GROWTH_BAND_M = (0.3, 0.5)     # a clump counts within the edge's footprint: this far before its front, behind its back
+# a bank note whose height is the bank's and whose hedge stands on top of it ("grass bank about 1 m, gorse, hedge on top")
+BANK_THEN_HEDGE = re.compile(r"hedge (?:on|along) (?:the |its )?top|(?:topped|capped) (?:by|with)[^,;.]{0,30}hedge|hedge above", re.I)
 NOTE_H = re.compile(r"(?:~|about |approx\.? |around |roughly )(\d(?:\.\d+)?)(?:(?:-| to )\d(?:\.\d+)?)? ?m\b"
                     r"(?! (?:wide|behind|back|from|long|away|beyond|apart|in front|off))|\b(\d(?:\.\d+)?) ?m (?:high|tall)\b", re.I)
 
@@ -151,7 +153,8 @@ def cell_heights(g, o, z):
     g: vertex group (hedge, fringe, bank, wall, wallc, growth), o: offset from the road edge, z: height over the
     road. Height is road-side foot to the top as seen (see heights())."""
     res = {}
-    for want, groups in (("hedge", ("hedge", "bank", "fringe")), ("bank", ("bank", "hedge", "fringe")), ("wall", ("wall", "wallc"))):
+    for want, groups in (("hedge", ("hedge", "bank", "fringe")), ("bank", ("bank", "hedge", "fringe")), ("wall", ("wall", "wallc")),
+                         ("bank_body", ("bank",))):
         sel = np.isin(g, groups)
         solid = sel & (g != "fringe")
         if solid.sum() < 6:
@@ -288,6 +291,11 @@ def heights(build, out, growth=True):
         elif mh:
             want_h = float(mh.group(1) or mh.group(2))
             cls, lo, hi = "note", want_h - 0.3, want_h + 0.3
+            if grp == "bank" and BANK_THEN_HEDGE.search(r.get("notes") or "") and (b_, sd, "bank_body") in built:
+                # "grass bank about 1 m ... hedge on top" (Handley's 19,206-19,347 R, 2023 401.8-404.7 s): the height is
+                # the bank's; the hedge stands on it. Measured on the bank body alone (it counted the hedge: 14 false
+                # misses at 2.3-2.7 m where the frames show a bank of about 1-1.5 m with gorse and shrubs over it)
+                h, o0 = built[(b_, sd, "bank_body")]
         elif r["height"] in HEIGHT_CLASS:
             cls = r["height"]
             lo, hi = HEIGHT_CLASS[cls][0] - HEIGHT_TOL, HEIGHT_CLASS[cls][1] + HEIGHT_TOL

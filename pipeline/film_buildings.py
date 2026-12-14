@@ -101,9 +101,18 @@ NOBODY = ("none", "none")           # film_single: the row is given to no buildi
 SKIP_NOTES = re.compile(r"scaffold stand|marquee|tipi|grandstand|carport|chalet|canopy seen|caravan|tent\b", re.I)
 
 
+# garden flowers are not paint (scenery.film_colour_skip_plants, set by Scenery; Ago's Leap 1,477 R "grey slate bungalow
+# below road level, pink flowers" drew a pink bungalow, review-v0.27.0 finding 6). [False] = as 0.27.0.
+PLANTS = re.compile(r"\b(?:(?:pink|red|white|yellow|purple|blue|orange|mauve|lilac)[\s/-]+(?:and[\s/-]+)?){0,3}"
+                    r"(?:flowers?|flowering|blooms?|blossoms?|rhododendrons?|hydrangeas?|fuchsias?|azaleas?|hanging baskets?)\b", re.I)
+SKIP_PLANTS = [True]
+
+
 def read_notes(value, notes):
     """(wall looks in the order named, roof look or None, roof shape or None, storeys or None) from a row."""
     n = notes or ""
+    if SKIP_PLANTS[0]:
+        n = PLANTS.sub(" ", n)
     roof = next((look for pat, look in ROOF_WORDS if re.search(pat, n, re.I)), None)
     shape = "flat" if re.search(r"flat roof", n, re.I) else ("hipped" if re.search(r"hipped|hip-roof", n, re.I) else None)
     storeys = next((k for pat, k in STOREYS if re.search(pat, n, re.I)), VALUE_STOREYS.get(value))
@@ -337,7 +346,7 @@ def apply(sc, surface, out=None):
                 style["shopfront"] = kind == "shop" or bool(re.search(r"shop ?front|display window", r.get("notes", ""), re.I))
             if added:
                 style.update(ridge="road", shopfront=False, porch=False, bays=0)
-                style.setdefault("storeys", SIZE[r["value"]][2])
+                style.setdefault("storeys", SIZE.get(r["value"], (0, 0, 2))[2])   # a value SIZE lacks ("other"): two storeys
                 style.setdefault("wall", "render_white" if homes else "stone_manx")
                 style.setdefault("roof", "metal_grey" if kind in ("barn", "industrial") else "slate_grey")
                 style.setdefault("roof_shape", "gabled")

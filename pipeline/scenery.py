@@ -166,6 +166,10 @@ HEDGE_ON_WALL = re.compile(r"hedge[^,;.]{0,25}(above|over|on top|atop|behind|alo
 _FILM_SKIP = re.compile(r"door|car\b|cars\b|van\b|fence|gate|sign|banner|flag|hedge|garden wall|wall in front|porch|"
                         r"awning|gazebo|canopy|bin\b|barrier|bench|lawn|shed|window|quoin|shutter|trim|scaffold|"
                         r"conservatory|utility box|spectator|crowd|bike", re.I)
+# Garden flowers are not paint (scenery.film_colour_skip_plants; Ago's Leap 1,477 R "grey slate bungalow below road level,
+# pink flowers" drew a pink bungalow, review-v0.27.0 finding 6). [False] = as 0.27.0.
+_FILM_SKIP_PLANTS = re.compile(r"flower|blossom|bloom|rhododendron|hydrangea|fuchsia|azalea|hanging basket", re.I)
+FILM_SKIP_PLANTS = [True]
 _FILM_STOREYS = [(r"single[- ]store?y|one[- ]store?y|1[- ]store?y|\bbungalow", 1), (r"1\.5|one and a half|dormer bungalow", 1.5),
                  (r"(two|2)(-3)?[- ]store?y", 2), (r"(three|3)[- ]store?y", 3), (r"(four|4)[- ]store?y", 4)]
 # kind and, where the notes give no storey count, the storeys a row of that value has in the films (houses along the
@@ -201,7 +205,7 @@ def film_building_style(value, notes):
             if re.search(r"flat[- ]roof", clause):
                 out["roof_shape"] = "flat"
             clause = re.sub(r"(\b\w+[- ])?(roofs?|til\w*|slates?)\b.*", "", clause)   # "cream render red-tile roofs" keeps "cream render"
-        if _FILM_SKIP.search(clause):
+        if _FILM_SKIP.search(clause) or (FILM_SKIP_PLANTS[0] and _FILM_SKIP_PLANTS.search(clause)):
             continue
         hits = sorted((m.start(), k_, look) for k_, (pat, look) in enumerate(_FILM_WALL) for m in [re.search(pat, clause)] if m)
         if walls:
@@ -588,6 +592,9 @@ class Layer:
 class Scenery:
     def __init__(self, cfg, root: Path, pe, pn, te, tn, half, st, pit_rows=None, rng_seed=1):
         self.c = {**DEFAULTS, **(cfg.get("scenery") or {})}
+        FILM_SKIP_PLANTS[0] = bool(self.c.get("film_colour_skip_plants", True))
+        import film_buildings as _fb
+        _fb.SKIP_PLANTS[0] = FILM_SKIP_PLANTS[0]
         self.root = root
         self.pe, self.pn, self.te, self.tn, self.half, self.st = pe, pn, te, tn, half, st
         self.le, self.ln = -tn, te
