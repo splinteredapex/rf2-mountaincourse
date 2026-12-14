@@ -157,6 +157,16 @@ film:
     stands: {enabled: true, tier_fill: 1.4, over_mouths: true}
     pit_rows: {enabled: true, apron_m: 1.5, stands_past_wall: true}
     stand_dedupe_m: 20.0
+    # The start/finish crowd follows the films (Chris, 14 Dec 2026). SEEN: Glencrutchery Road 60,640-60,679 L (film 2025
+    # 1047.6-1048.0 s: a line of people behind the low white wall and grey railings across the pit lane from the road,
+    # the pit wall in front; film 2023 1264.8 s: the same white wall and marquees behind the pit-lane entry) and the
+    # Grandstand wall 30-69 L (film 2023 13.9-15.0 s: about 40 standing right behind the rough stone wall with a wire on
+    # top, at the far side of the pit-exit lane). The pit lane itself stays clear: people stand only past the strip.
+    #   enabled: the film's people in the pit rows on the pit side even where a published spot claimed the cells (it
+    #     places nobody in the pit strip, so Glencrutchery Road built 0 of 36); people stand behind the strip as drawn
+    #     at their station (it narrows from +50 m where the exit lane tapers into the road) plus pit_rows.apron_m.
+    #   false (or CROWD_SF=0 in the environment) = as before this change.
+    start_finish: {enabled: true}
 
 # Closed to spectators (Chris, 12 Dec, after the Mountain renders: "There's no crowd on the mountain, maybe only on the
 # outside of Windy Corner. The only other people would be marshals at the marshal's posts"). Inside a zone: no

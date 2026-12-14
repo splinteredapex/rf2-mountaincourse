@@ -685,8 +685,31 @@ class Scenery:
     def _at(self, station, off_left):
         """Point `off_left` metres left (+) or right (-) of the centre line at a station (wraps round a lap)."""
         step = float(np.median(np.diff(self.st)))
-        i = int(round((station - self.st[0]) / step)) % (len(self.st) - 1)
+        lap_ = getattr(self, "lap_m", None)
+        if lap_:                        # a test section by the start (grandstand: true): lap stations, kept inside it
+            station = self._sec_station(station)
+            i = int(np.clip(round((station - self.st[0]) / step), 0, len(self.st) - 1))
+        else:
+            i = int(round((station - self.st[0]) / step)) % (len(self.st) - 1)
         return np.array([self.pe[i] + self.le[i] * off_left, self.pn[i] + self.ln[i] * off_left]), i
+
+    def _sec_station(self, station):
+        """On a test section by the start (build_track: grandstand: true, lap_m set), the lap station `station` (which
+        may be negative, before the line) as this section's own station: wrapped by a lap when that lands inside."""
+        lap_ = getattr(self, "lap_m", None)
+        if not lap_:
+            return station
+        for s_ in (station, station + lap_, station - lap_):
+            if self.st[0] - 0.5 <= s_ <= self.st[-1] + 0.5:
+                return s_
+        return station
+
+    def _in_sec(self, station):
+        """False only on a test section by the start for a lap station outside it (nothing is drawn there)."""
+        if not getattr(self, "lap_m", None):
+            return True
+        s_ = self._sec_station(station)
+        return bool(self.st[0] - 0.5 <= s_ <= self.st[-1] + 0.5)
 
     def add_grandstand(self, g: dict, pit_width: float):
         """The start area from config/track.yaml `grandstand`: the paddock as hard ground behind the
@@ -737,11 +760,13 @@ class Scenery:
         side = 1.0 if left else -1.0
 
         def run(a, b, off):
-            return np.array([self._at(s_, off)[0] for s_ in np.arange(a, b + 0.1, 2.0)])
+            return np.array([self._at(s_, off)[0] for s_ in np.arange(a, b + 0.1, 2.0) if self._in_sec(s_)]).reshape(-1, 2)
         w = gs.get("pit_wall")
         if w:                                           # between the road and the pit lane
             _, i = self._at(w["from_m"], 0.0)
             d = run(w["from_m"], w["to_m"], side * (self.half[i] + w["gap_m"]))
+            w = w if len(d) > 1 else None               # a test section by the start that holds none of it
+        if w:
             if w.get("look"):
                 # a smooth cast-concrete barrier with a level top (film 2023, 1266.0-1268.0 s), not a rubble field wall
                 # with a wandering top; logged as an edge like any wall, so boards and crowd treat it the same
@@ -753,6 +778,8 @@ class Scenery:
             if fs_ and fs_.get("enabled", True):        # refuelling stands along the pit side of the wall
                 k_ = 0
                 for s_ in np.arange(fs_["from_m"], fs_["to_m"] + 0.01, float(fs_.get("pitch_m", 3.4))):
+                    if not self._in_sec(s_):
+                        continue
                     q, i = self._at(s_, side * (self.half[i] + w["gap_m"] + 0.15))
                     k_ += 1
                     lm_.fuel_stand(lay, q, np.array([self.te[i], self.tn[i]]), side * np.array([self.le[i], self.ln[i]]),

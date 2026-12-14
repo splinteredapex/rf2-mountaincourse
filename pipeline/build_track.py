@@ -1410,12 +1410,15 @@ def build(section_name: str, config=None, profile_only=False):
         scn.road_surface = road_surface                    # per station: the stretches with their own surface (road_age: fresh joints)
         scn.ease_shift = ease_shift(pe0, pn0, le, ln, s_all, e_all, n_all, road, closed, s0, s1, reverse)
         scn.pit_side = 0 if pit_left else 1
+        scn.pit_shift = pit_shift                          # the pit strip's width per station (crowds film.busy.start_finish)
         scn.s_map, scn.to_new, scn.work = s_map, to_new, work
         scn.finish_m = float(sec.get("finish_m", 0.0))        # timing line from station 0 (negative: before the lap end)
         scn.markings_cfg = track.get("markings")
         scn.road_islands = road.get("islands") or []           # drawn round their tree (landmarks._tree)
         scn.road_age_cfg = track.get("road_age")
         scn.v_road = v_road[core] if closed else v_road
+        if pit and sec.get("grandstand") and not closed:
+            scn.lap_m = float(s_all[-1])                # lap stations (the pit wall's -175 m) wrap onto the section
         if pit and (closed or sec.get("grandstand")):   # grandstand: true on a test section that ends at the lap end
             scn.add_grandstand(track.get("grandstand"), pit["width_m"])
         scn.pavements()

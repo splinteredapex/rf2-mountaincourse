@@ -1307,6 +1307,11 @@ class Life:
                 if g_[0] >= mu_ - 1.6 and room_ >= setback + 0.5:
                     got = (g_[1], room_, max(g__[2] for g__ in gs_[:k_ + 1]), None, None)
                     break
+            if got is None and self.sf_on() and not any(g_[1] > mu_ - 1.6 for g_ in gs_):
+                # film.busy.start_finish: nothing logged past the strip (Glencrutchery Road: the low white apron wall
+                # the films show in front of them is drawn, config/track.yaml grandstand.apron_wall, but not logged as
+                # an edge here): on the ground just past the strip and its apron, as the film shows them
+                return mu_ + setback + float(self.rng.uniform(0.0, max(depth, 0.0) + 0.6)), 0.0
             if got is None:
                 return None
         if got is None:
@@ -1368,9 +1373,14 @@ class Life:
             return False
         w_ = (getattr(self.sc, "gs", None) or {}).get("pit_wall") or {}
         st_ = float(self.sc.st[j])
-        lap_ = float(self.sc.st[-1] - self.sc.st[0]) + self.d.step
-        rel_ = st_ - lap_ if st_ - self.sc.st[0] > lap_ / 2 else st_
+        lap_ = float(getattr(self.sc, "lap_m", None) or (self.sc.st[-1] - self.sc.st[0] + self.d.step))
+        rel_ = st_ - lap_ if st_ > lap_ / 2 else st_
         return "to_m" in w_ and rel_ > float(w_["to_m"])
+
+    def sf_on(self):
+        """crowds.yaml film.busy.start_finish (Chris, 14 Dec: the start/finish crowd follows the films). CROWD_SF=0 = off."""
+        return bool((self.busy_cfg().get("start_finish") or {}).get("enabled", False)) \
+            and os.environ.get("CROWD_SF", "1") != "0"
 
     def pit_min_u(self, j, col):
         """film.busy.pit_rows: metres beyond the road edge before which nobody stands at station j on side col: past the
@@ -1383,7 +1393,13 @@ class Life:
             return None
         if col != getattr(self.sc, "pit_side", 0):
             return 0.0
-        return float(getattr(self.sc, "pit_width", 14.0)) + float(pr.get("apron_m", 1.5))
+        w_ = float(getattr(self.sc, "pit_width", 14.0))
+        ps_ = getattr(self.sc, "pit_shift", None)
+        if self.sf_on() and ps_ is not None and len(ps_) == self.d.n and float(ps_[j]) > 0:
+            # film.busy.start_finish: the strip as drawn here (narrower where the exit lane tapers into the road, from
+            # +50 m: the Grandstand wall's crowd, film 2023 13.9-15.0 s, stands right behind the wall past the lane)
+            w_ = float(ps_[j])
+        return w_ + float(pr.get("apron_m", 1.5))
 
     # .............................................................. seen from the saddle (review-v0.24.0 item 3)
     @property
@@ -2728,6 +2744,10 @@ class Life:
         n0 = self.people
         for col, sd in enumerate("LR"):
             todo = d.f_cov[:, col] & (d.f_den[:, col] > 0) & ~self.taken[:, col]
+            if self.sf_on() and col == getattr(sc, "pit_side", 0):
+                # film.busy.start_finish: a published spot claims the pit rows but places nobody there (the pit strip),
+                # so the film's people on the pit side (Glencrutchery Road 60,640-60,679 L, film 2025 1048 s) were lost
+                todo |= d.f_cov[:, col] & (d.f_den[:, col] > 0) & sc.pit_rows
             for c_ in np.unique(cell[todo]):
                 e = pp[(sd, int(c_))]
                 idx = np.flatnonzero(todo & (cell == c_))
