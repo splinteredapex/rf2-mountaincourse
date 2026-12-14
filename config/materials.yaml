@@ -238,6 +238,23 @@ texture_budget:
     # real detail: hedge lines and field edges on the hills at 1.5-3 km. Made by pipeline/horizon.py (farland.tiles), so it
     # needs the horizon step of a full build; the horizon UVs move by under half a 2 m texel (half-texel inset)
     far_land:     {on: true, set: {settings.far_land_px_near: 4096}}
+    # ---- trims (14 Dec, review-v0.21.0 5: "about 200 MB buys nothing"). Each map sized to what the rig resolves at the
+    # nearest place the surface is seen from (docs/texture-budget-plan.md section 5c): 54.7 px a degree, so a surface d m
+    # to the side at the side screen's edge (70 deg) needs about 2,770 / d px a metre along it and 2,950 / d up it.
+    # Mountain white walls (c_ and s_wall_mtn_white, 8192 for a 4 m x 4 m tile, 2,048 px/m, 170 MB for 308 m of wall):
+    # nearest 2 m (0.6 m behind the edge, the rider's line about 1.4 m in; 2023 film 919.2-919.6 s) -> 1,400-1,500 px/m
+    # at the screen's edge, under 1,000 in the middle of a side screen. Colour 8192 -> 4096 (1,024 px/m): the half it
+    # drops holds 3.8 / 255 rms (the rubble grain under the paint; the band, streaks and chips are wider than 1 mm).
+    # Spec 8192 -> 1024: the material's spec is 0.05 (power 8), so its gloss map changes the face by under 1 %. -148 MB
+    mtn_wall_trim: {on: true, set: {materials.wall_mtn_white.map_px: 4096, materials.wall_mtn_white.spec_px: 1024}}
+    # spec maps of low-gloss bump materials at the detail's full size: hedge (spec 0.08) 4096 -> 1024, bark and trunks
+    # (0.03-0.05) 2048 -> 512. Colour and normal maps unchanged. -35 MB
+    spec_trim:     {on: true, set: {materials.hedge.spec_px: 1024, materials.tree_trunk.spec_px: 512,
+                                    materials.tree_bark_rough.spec_px: 512, materials.tree_bark_smooth.spec_px: 512}}
+    # Not trimmed (checked 14 Dec): d_stone / n_stone 8192 are 2,048 px/m on wall_variety's 4 m pair tile (not 4,000 on
+    # 2 m), from a scan with that much real detail (half size drops 9 / 255 rms of 27), for lane walls at 1-2 m that
+    # need 1,400-2,800 px/m. crowd 8192 (crowd_atlas): 94 % of it is people enlarged from 256 x 512 (no new detail
+    # until they are rendered larger), but the vehicles, tents and bikes in the rest need it at 15-20 m: off = -64 MB.
     # ---- look (14 Dec, the Mountain pass; review-v0.20.0 6.2-6.3: "the slopes are yellow-orange; the film's are olive")
     # Moor ground toward the films' olive and brown: the scrub colour (shared by moor_grass, moor_bank and moor_verge
     # through maps_of) [133, 125, 94] -> [118, 105, 98] (second pass, 14 Dec; the first, [128, 116, 100], still read yellow-tan). MEASURED (vegetation pixels, the rider's column left out,

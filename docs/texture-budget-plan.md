@@ -208,6 +208,34 @@ reads as built in stretches, not as one 2 m panel repeated. ESTIMATED: that this
 them are the near terrain to 1.5 km), so the far-land item is unproven in renders: judge it from high ground
 (Mountain Mile, Bungalow, Creg) in the game. Signs are not in the renders (no scenery rebuild here).
 
+## 5c. Trims (14 Dec; review-v0.21.0 5, "about 200 MB buys nothing"): -183 MB
+
+Rule: a map needs no more pixels a metre than the rig resolves at the **nearest place the surface is seen from**. The
+rig: 54.7 px a degree (section 2). A surface d m to the side, seen at the side screen's outer edge (70 degrees), needs
+about 2,770 / d px a metre along it and 2,950 / d up it; in the middle of a side screen about half that.
+
+| Item (`texture_budget`) | Maps | Before | After | MB | Why it buys nothing |
+| --- | --- | --- | --- | --- | --- |
+| `mtn_wall_trim` | `c_wall_mtn_white` | 8192 (2,048 px/m on its 4 m tile) | 4096 (1,024) | -64 | nearest about 2 m (0.6 m behind the edge; ESTIMATED rider's line 1.4 m in, 2023 film 919.2-919.6 s): 1,400-1,500 px/m at the screen's very edge, under 1,000 elsewhere. The half it drops holds 3.8 / 255 rms (rubble grain under the paint) |
+| `mtn_wall_trim` | `s_wall_mtn_white` | 8192 | 1024 | -84 | spec 0.05, power 8: the gloss map moves the face by under 1 % |
+| `spec_trim` | `s_hedge` | 4096 | 1024 | -20 | spec 0.08, power 8 |
+| `spec_trim` | `s_tree_trunk`, `s_tree_bark_rough`, `s_tree_bark_smooth` | 2048 | 512 | -15 | spec 0.03-0.05 |
+
+Measured in a section build (43.15-44.10 km, `out/mtn_mile_tex`, not committed): c 85.3 -> 21.3 MB, s 85.3 -> 1.3,
+s_hedge 21.3 -> 1.3, each bark spec 5.3 -> 0.3. Triple-screen offline renders at the rig's 2560 x 1440 a screen, rider
+2 m right of centre at 43,585 (right wall at about 1.5-2 m): mean difference 0.04 / 255 over the frame; the 1:1 crop
+of the nearest wall shows no change. UVs unchanged (the maps are drawn at the detail's size and box-reduced:
+`textures._cap_px`, material keys `map_px`, `spec_px`).
+
+**Not trimmed, checked:**
+- `d_stone`, `n_stone` 8192: 2,048 px/m on `wall_variety`'s 4 m pair tile (not 4,000 on 2 m, as the review read), from
+  a scan with that much real detail (half size drops 9 / 255 rms of 27), for lane walls at 1-2 m that need
+  1,400-2,800 px/m.
+- `crowd` 8192 (`crowd_atlas`): 94 % of it is people enlarged from 256 x 512 (no new detail until
+  `tools/render_crowd.py` renders them larger), but the vehicles, tents and bikes in the rest need it at 15-20 m.
+  `on: false` saves 64 MB more at a small loss on those; left on.
+- Far land at 4096 (+500 MB): seen from the Mountain; fair (review).
+
 ## 6. Frame-rate risk
 
 - **Bandwidth**: with mips, the GPU samples the mip level matching the screen, so far surfaces cost the same as

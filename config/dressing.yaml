@@ -180,6 +180,11 @@ race_day:
       - {from_m: 43120, to_m: 43170, side: L, kinds: [air], enabled: true, why: "2025 film row 43,127-43,161 L: the Guthrie's wall misread as air fence; 2023 film 907.0-907.6 s bank, no barrier"}
       - {from_m: 43210, to_m: 43240, side: R, kinds: [air], enabled: true, why: "2025 film row 43,216-43,233 R: wall misread; 2023 film 909.2-910.1 s verge and fence"}
       - {from_m: 43925, to_m: 44025, side: R, kinds: [air], enabled: true, why: "2025 film rows 43,931-44,020 R: the 43.6 km culvert walls misread (2025 frames 755.4-756.3 s); 2023 film 925-926 s grass and fence"}
+      # 14 Dec (Mountain Mile re-check, review-v0.21.0 2): after the 2025 film's re-anchor on the Mountain (14 Dec) its
+      # misread rows stand on the walls themselves, so the three clips above no longer meet a row; these do. The 2023
+      # frames 918.0-919.9 s (true 43,559-43,651) show nothing on the right but the walls, the verge and the wire fence
+      - {from_m: 43545, to_m: 43630, side: R, kinds: [air], enabled: true, why: "2025 film rows 43,551-43,573 and 43,595-43,626 R 'white with yellow-and-black band': the culvert walls W06 and W08 (2025 frames 755.6 and 756.2-756.5 s); 2023 film 918.0-919.9 s walls, verge and wire fence, no barrier. SEEN"}
+      - {from_m: 43010, to_m: 43035, side: R, kinds: [air], enabled: true, why: "2025 film row 43,018-43,030 R air fence: the Guthrie's wall W03 (2025 frames 743.9-744.15 s, data/mountain_white_walls.csv); the 2023 film 904.4 s shows the wall bare. SEEN"}
       - {from_m: 45575, to_m: 45615, side: B, kinds: [bales], enabled: true, why: "2023 film rows 45,584-45,611 'white wrapped bales on armco': the culvert walls W09-W10 (948.65 s)"}
       - {from_m: 45920, to_m: 45965, side: B, kinds: [bales], enabled: true, why: "2023 film rows 45,926-45,962 'white wrapped bales continuous along armco': the culvert walls W11-W12 (954.05 s)"}
     # what the survey rows miss. kind: blocks | air | sheet | boards | panels; mat for air and sheet

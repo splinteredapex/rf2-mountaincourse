@@ -5415,6 +5415,8 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 43564,43564,L,furniture,marshal_post,,1,scaffold tower with marshals,high,video_2023,918.1,918.1
 43572,43646,L,edge,bridge_parapet,mid,1,"white-painted armco with yellow band (13 Dec, mountain walls: misread; the frames show a whitewashed stone culvert wall with castellated coping and a black-yellow-black band near the foot, bare; drawn from data/mountain_white_walls.csv)",med,video_2023,918.3,919.8
 43591,43667,R,edge,bridge_parapet,mid,1,"white-painted armco with yellow band (13 Dec, mountain walls: misread; the frames show a whitewashed stone culvert wall with castellated coping and a black-yellow-black band near the foot, bare; drawn from data/mountain_white_walls.csv)",med,video_2023,918.7,920.2
+43593,43620,L,edge,rock_cutting,high,1,"rock netting: steel mesh pinned over a broken-rock cutting about 2 m high, between the two Mountain Mile culverts (W05, W07); grass and heather above",high,video_2023,918.72,919.25
+43593,43618,R,edge,fence_post_wire,low,2,"posts and wire on the falling slope, grass verge in front, between the two culverts (W06, W08)",high,video_2023,918.72,919.15
 43617,44299,R,edge,open_grass,low,2,grass verge and open moor; black/white marker post near 43885; side often hidden,low,video_harrison,756.4,765.0
 43635,43750,L,edge,barrier_temp,mid,0,red/white concrete or block barrier at the road edge,low,video_harrison,756.6,757.8
 43646,43706,L,edge,barrier_temp,mid,1,"red/white barriers, rock spoil behind",high,video_2023,919.8,920.9
