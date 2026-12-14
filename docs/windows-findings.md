@@ -1393,6 +1393,16 @@ has a switch (as 0.28.0 when off).
   Renders (scratchpad, not committed): v2_40, v2_760, v2_900, v2_2700 against 0.28.0's r_40, r_740, r_900, r_2680.
   Still open: the Braddan rails read pale at distance (check in the game); the hut keeps the map's 136 m2 footprint.
 
+## 14 Dec: sheet heights, film-clear boards, weak-evidence crowds, banner print (review-v0.29.0 findings 1 and 3; 0.30)
+
+Each change has its own switch in `config/`; with all of them off the build matches 0.30.0.
+- **Sheets at the film height** (`dressing.yaml` `survey_barriers.sheet_heights`): a sheeted fence takes the height its survey note states, then "over the barriers" (1.1 m), then its class (low 0.7, mid 1.1, high 1.8). SEEN: Union Mills Spar, 2023 111.5 s, about 1.1 m, so the shop front shows over it; also 603 s.
+- **Boards where both films show none** (`race_day.boards_by_film`): bridge parapet boards are dropped on cells where both films have barrier rows and every row says none at med/high. Strict count 170 m lap-wide, not the review's 0.58 km. Added: Union Mills bridge 4,100-4,166 R (2023 110.15 s, bare stone parapet; Harrison out of frame). Kept: Sulby Bridge 32,240-32,290 R, where 2023 648.7 s shows boards and the survey row is wrong; the TT Shop footbridge and the Glen Helen stand fascia are not parapet boards. Kept as weak evidence: 2,000 L, 2,670 L and 59,950-59,960 R.
+- **Rule crowds at 0.5 where "empty" rests on weak Harrison rows** (`crowds.yaml` `film.weak_empty`): out of frame, camera roll, blur. 34.9 side-km lap-wide (27.7 off the Mountain). About +880 people estimated lap-wide; sections gave +26 at Union Mills and +18 at Ballacraine.
+- **Film floor** (`film.cap.top_up.floor`): a film stretch with 1 or more heads that places nobody gets up to 3 people within 10 m. **Wall-top supports** (`edges.support.wall_top`): Handley's 19,120 R places 4 people on the raised wall top (2023 399.4 s); before this the sight test hid them all.
+- **Banner print** (`banner_boards.print`): the white lettering on the blue race-day banners (2023 30.3 s, 656-660 s, 763.4 s). The art is drawn by hand and lives only in `private/`; without it the build uses a plain board colour. The material `ad_banner_print_soft` keeps the crowd behind it the same.
+- To check in the game: the Union Mills Spar crowd stands about 1.6 m up on supports (the film shows nobody there). The Handley's people are not visible from road level, because the model draws a tall wall where the film shows a grass bank.
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.

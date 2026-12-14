@@ -218,6 +218,56 @@ class RaceDay:
                         e.add(BARRIER[r["value"]][1])
         return out
 
+    def weak_empty(self, pattern, film="video_harrison"):
+        """(side, cell) where the race-day film's `people` rows over the cell all carry a caveat matching `pattern`
+        ("side partly out of frame in leans", "camera rolled", blur, fairing reflections): there it did not really see
+        the verge, so its "nobody" is weak (config/crowds.yaml film.weak_empty; review-v0.29.0 finding 3, card 1)."""
+        rx = re.compile(pattern, re.I)
+        seen = {}
+        for r in self.rows:
+            if r["kind"] != "people" or r["film"] != film:
+                continue
+            w = bool(rx.search(r.get("notes") or ""))
+            for sd in self.sides(r):
+                for c in self.cells(r):
+                    seen[(sd, c)] = seen.get((sd, c), True) and w
+        return {k for k, w in seen.items() if w}
+
+    def notes_cells(self, pattern, kind="people"):
+        """(side, cell) where a med or high row of `kind` with people seen has notes matching `pattern` (config/crowds.yaml
+        edges.support.wall_top: "2-3 seated on raised wall top behind steel railing", Handley's 2023 400 s)."""
+        rx = re.compile(pattern, re.I)
+        out = set()
+        for r in self.rows:
+            if r["kind"] == kind and r["q"] and not r["value"].startswith(("none", "unclear")) and rx.search(r.get("notes") or ""):
+                for sd in self.sides(r):
+                    out.update((sd, c) for c in self.cells(r))
+        return out
+
+    def clear_cells(self, extra=(), keep=()):
+        """(side, cell) where both films confidently show no barrier (config/dressing.yaml race_day.boards_by_film;
+        review-v0.29.0 finding 1, plan 3): each film has a barrier row over the cell, and every barrier row of either film
+        there, whatever its confidence, is `none` at med or high confidence (an `unclear` or low row is weak evidence:
+        the cell is kept). extra: [(from, to, side)] stretches a reviewer checked in the frames where one film is out of
+        frame; keep: stretches whose `none` rows a frame contradicts. Printed rule boards are not drawn in these cells."""
+        seen = {}
+        for r in self.rows:
+            if r["kind"] != "barrier":
+                continue
+            ok = r["value"] == "none" and r["confidence"] in ("med", "high")
+            for sd in self.sides(r):
+                for c in self.cells(r):
+                    e = seen.setdefault((sd, c), {})
+                    e[r["film"]] = e.get(r["film"], True) and ok
+        out = {k for k, e in seen.items() if e.get("video_2023") and e.get("video_harrison")}
+        for a, b, sd in extra:
+            for s_ in ("L", "R") if sd == "B" else (sd,):
+                out.update((s_, c) for c in range(int(min(a, b) // CELL), int(max(a, b) // CELL) + 1))
+        for a, b, sd in keep:
+            for s_ in ("L", "R") if sd == "B" else (sd,):
+                out.difference_update((s_, c) for c in range(int(min(a, b) // CELL), int(max(a, b) // CELL) + 1))
+        return out
+
     # ................................................................ points
     def points(self, kind, values=None, low=False):
         """Rows of one kind (med or high confidence unless low=True), the primary film first; a sighting of the same

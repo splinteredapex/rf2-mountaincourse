@@ -1094,6 +1094,22 @@ class Life:
         self.film = getattr(dr, "film", None)
         self.film_on = bool(getattr(dr, "film_on", False)) and bool((self.c.get("film") or {}).get("enabled", True))
         self.fstat = {}
+        # film.weak_empty (0.31, Chris's card 14 Dec, review-v0.29.0 finding 3): where the race-day film's rows over a
+        # film-empty cell all note it did not really see the verge (out of frame, camera rolled, blur, reflections), the
+        # rule spot crowd keeps `share` there, not film.spot_when_film_empty. The same thinning stream decides, so every
+        # other draw of the build is unchanged. Empty = as 0.30.0.
+        we_ = (self.c.get("film") or {}).get("weak_empty") or {}
+        self.weak_cells = self.film.weak_empty(we_.get("match", "out of frame")) \
+            if self.film_on and self.film is not None and we_.get("enabled", False) else set()
+        self.weak_share = float(we_.get("share", 0.5))
+        # edges.support.wall_top (0.31, review-v0.29.0 finding 3: Handley's 19,120 R, film 2023 399.4 s "2-3 seated on
+        # raised wall top behind steel railing", placed nobody behind the 3.3-3.6 m wall): where a film row says the people
+        # are on the wall top, the support behind the wall is raised to the wall's own top (not show_above_m below it), past
+        # its kind's max_m, so they sit at the level the film shows. Empty = as 0.30.0.
+        wt_ = ((e.get("support") or {}).get("wall_top")) or {}
+        self.wall_top = self.film.notes_cells(wt_.get("match", "wall top")) \
+            if self.film_on and self.film is not None and wt_.get("enabled", False) else set()
+        self.wall_top_cfg = wt_
         # closed to spectators (config `closed`; Chris 12 Dec: no crowd on the Mountain, only marshals): per index, side
         self.closed = np.zeros((dr.n, 2), bool)
         cz = self.c.get("closed") or {}
@@ -1276,7 +1292,11 @@ class Life:
             # films show at the rail (Gooseneck, 2023 858.5 s)
             k = int(rr.choice(STANDING + BACKS))
             self.dbg["sight_seated_stood"] = self.dbg.get("sight_seated_stood", 0) + 1
-        if self._thin is not None and float(self.thin_rng.random()) >= self._thin:
+        thin_ = self._thin
+        if thin_ is not None and self.weak_cells and ("LR"[c_], int(self.sc.st[j_] // 10)) in self.weak_cells:
+            thin_ = max(thin_, self.weak_share)
+            self.dbg["film_empty_weak_tried"] = self.dbg.get("film_empty_weak_tried", 0) + 1
+        if thin_ is not None and float(self.thin_rng.random()) >= thin_:
             # film.spot_when_film_empty: a rule spot person where the films show nobody, not kept (after every self.rng
             # draw of this person, so the rest of the build draws as at 1.0)
             self.dbg["film_empty_thinned"] = self.dbg.get("film_empty_thinned", 0) + 1
@@ -1619,6 +1639,11 @@ class Life:
             if got_ is not None:
                 far_, dep_, ztop, sty_ = got_
                 b_ = float(np.clip(beyond, far_ + 0.45, far_ + dep_ - 0.45))
+                if (int(j), int(col)) in self.__dict__.get("_wall_top_keys", ()):
+                    # edges.support.wall_top: on the wall's top, where the film shows them (SEEN); the sight test's
+                    # scaled edge (edge_scale, edge_add_m) would hide anyone level with the wall they sit on
+                    self.dbg["support_people"] = self.dbg.get("support_people", 0) + 1
+                    return float(far_ + 0.45), ztop - self.pos(j, col, float(far_ + 0.45))[2], (j, col)
                 if self.sight_margin(j, col, b_, ztop) < 0.0:
                     # raise the support (never past its kind's max_m above the edge's foot) to the lowest top from
                     # which a rider sees them: a wall drawn taller than its logged height, or a rider below them
@@ -1704,6 +1729,14 @@ class Life:
         need = float(np.median(talls)) - float(e.get("show_above_m", 1.15))
         got = None
         mx_ = float((sp.get("max_m") or {}).get(style, 1.6))
+        on_top = bool(self.wall_top) and self._seen is not None and self._seen[0] and need > mx_ and \
+            ("LR"[int(col)], int(self.sc.st[int(j)] // 10)) in self.wall_top
+        if on_top:            # edges.support.wall_top: a wall too tall for a support; on its top, as the film shows them
+            style = str(self.wall_top_cfg.get("style", style))
+            need = float(np.median(talls)) - float(self.wall_top_cfg.get("below_top_m", 0.05))
+            mx_ = max(mx_, need + 0.01)
+            self.dbg["wall_top_supports"] = self.dbg.get("wall_top_supports", 0) + 1
+            self.__dict__.setdefault("_wall_top_keys", set()).add(key)
         if self._seen is not None and self._seen[0]:          # edges.sight.film_fallback: film-seen people
             mx_ = max(mx_, float((self.sight_fallback().get("max_m") or {}).get(style, mx_)))
         if not self.sup_skip[j] and need <= mx_:
@@ -3330,9 +3363,63 @@ class Life:
             fc["left"][key] = left0 - (seen_(key) - v0)
             n_str += 1
             n_add += seen_(key) - v0
+        n_floor = self._film_floor(cf.get("floor") or {}, fc, pp, cell, seen_)
         self.rng = rng0
+        self.dbg["film_floor_seen"] = n_floor
         self.dbg["film_top_up_stretches"], self.dbg["film_top_up_seen"] = n_str, n_add
         print(f"film top-up (crowds.yaml film.cap.top_up): {n_str} stretches under {lo} x their heads, {n_add} more seen")
+
+    def _film_floor(self, cf, fc, pp, cell, seen_):
+        """crowds.yaml film.cap.top_up.floor (0.31, review-v0.29.0 finding 3: eight film stretches of 1.5-3.3 heads placed
+        nobody in 0.29.0, e.g. Ballacraine 12,810 L "about 3 heads behind wall end", 2023 265 s). After the top-up's
+        passes, a stretch of min_heads or more that a rider still sees nobody on gets its people one at a time, station by
+        station along it in a shuffled order (then up to reach_m past either end, on the same side), each tried as any
+        film-seen person (behind the drawn edge, on a support, stepped forward) until min(max_people, its heads rounded)
+        are seen. The top-up's own random stream. SEEN: the stretch, its class, place and heads. ESTIMATED: the spots.
+        Returns the people a rider sees that it added; 0 when off."""
+        if not cf.get("enabled", False):
+            return 0
+        import raceday
+        sc, d = self.sc, self.d
+        pw = float(sc.c.get("pavement_width_m", 1.8))
+        reach = int(round(float(cf.get("reach_m", 10.0)) / d.step))
+        added = 0
+        for (sid, col), h in sorted(fc["heads"].items()):
+            key = (sid, col)
+            if h < float(cf.get("min_heads", 1.0)) or seen_(key) > 0:
+                continue
+            js = np.flatnonzero(fc["seg"][:, col] == sid)
+            ents = [pp.get(("LR"[col], int(c_))) for c_ in np.unique(cell[js])] if len(js) else []
+            ents = [e for e in ents if e and e.get("den")]
+            if not ents:
+                continue
+            e = max(ents, key=lambda e_: e_["den"])
+            kind = raceday.PLACE_KIND.get(e["place"], "bank")
+            pk = (self.c.get("kinds") or {}).get(kind, {})
+            want = int(min(float(cf.get("max_people", 3)), max(1.0, round(h))))
+            near = np.r_[np.arange(js.min() - reach, js.min()), np.arange(js.max() + 1, js.max() + reach + 1)]
+            near = near[(near >= 0) & (near < d.n)]
+            order = np.r_[self.rng.permutation(js), self.rng.permutation(near)].astype(int)
+            self._seen, self._place_j = (True, kind, e["place"]), e["place"]
+            got = 0
+            for j in order:
+                if got >= want:
+                    break
+                if sc.pit_rows[j] or self.closed[j, col]:
+                    continue
+                p0 = self.people
+                self._crowd_one(int(j), col, 0, None, max(int(e["den"]), 1), pk.get("setback_m", 1.0), pk.get("row_m", 0.9),
+                                bool(sc.pav[j, col]), pw, raceday.BACK_M.get(e["back"], 2.0), self.mix(kind))
+                if self.people > p0:
+                    self._cap_take(key)
+                    if self.vis and self.vis[-1][0] >= 0.0:
+                        got += 1
+            self._seen, self._place_j = None, None
+            added += got
+            self.dbg["film_floor_stretches"] = self.dbg.get("film_floor_stretches", 0) + (1 if got else 0)
+            self.dbg["film_floor_still_none"] = self.dbg.get("film_floor_still_none", 0) + (0 if got else 1)
+        print(f"film floor (crowds.yaml film.cap.top_up.floor): {added} seen added on stretches a rider saw nobody on")
+        return added
 
     def film_cap_write(self, out: Path):
         """crowd_film_cap.csv (every build with film.cap): per surveyed stretch and side where the films saw people, the

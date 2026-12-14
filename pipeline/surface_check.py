@@ -71,6 +71,7 @@ def tables(root: Path = ROOT) -> dict:
     put(["bld_window", "bld_door", "bld_brand"], "building details")
     for a in adverts.slots():
         put([a["slot"], f"af_{a['slot']}"], "adverts (assets/hoardings/hoardings.csv)")
+    put([adverts.PRINT_MAT, adverts.PRINT_MAT_SOFT], "adverts.PRINT_MAT (banner_boards.print)")
     put([wear.PAD_MAT], "wear.PAD_MAT")
     put([mountain_walls.MAT], "mountain_walls.MAT")
     put([collision.TRUNK_MAT], "collision.TRUNK_MAT")

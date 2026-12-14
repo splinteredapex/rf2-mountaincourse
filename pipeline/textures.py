@@ -623,6 +623,33 @@ def advert(name, tex, put, board_m=(4.0, 1.0), px=(1024, 256)):
             "specular": [0.25] * 3, "specular_power": 20}
 
 
+def banner_print(put):
+    """The race-day banner print the films show (config/dressing.yaml race_day.survey_barriers.banner_boards.print;
+    Chris's card 14 Dec): the private art (adverts.banner_print: a file under private/, never committed), one print
+    every print_m along, the board's full height, worn as the partner boards are. Without the art the board is the plain
+    `fallback` colour (the dressing then draws the run in its plain material anyway)."""
+    import adverts
+    pr = adverts.banner_print() or {}
+    bm = (float(pr.get("print_m", 3.0)), float(pr.get("board_h_m", 1.2)))
+    px = (1024, int(round(1024 * bm[1] / bm[0])))
+    if pr.get("art_path"):
+        a = np.asarray(Image.open(pr["art_path"]).convert("RGB").resize(px, Image.LANCZOS), float) / 255
+    else:
+        a = np.ones((px[1], px[0], 3)) * np.asarray(pr.get("fallback", [26, 64, 156]), float)[None, None, :] / 255
+    a = a * 0.92 + 0.02                         # printed vinyl, never pure white or black
+    sc = [1 / bm[0], 1.0]
+    if wear.on("hoardings"):
+        st = float(wear.part("hoardings").get("strength", 1.0))
+        a = np.hstack([wear.board(a, bm, 7717 + k, strength=st) for k in (1, 2)])
+        sc = [1 / (2 * bm[0]), 1.0]
+    put("c_ad_banner_print.dds", a)
+    put("s_advert.dds", np.full((64, 64, 3), 0.35))
+    return {"shader": SHADERS["bump"], "kind": "bump", "detail": "advert", "source": "private art (banner_boards.print)",
+            "slots": {"sBase": "c_ad_banner_print.dds", "sSpec": "s_advert.dds", "sBump": "flat_nm.dds"},
+            "uv": {k: sc for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
+            "specular": [0.25] * 3, "specular_power": 20}
+
+
 def aged_barrier(name, spec, colour, grain, grain_tile, put, reflect):
     """A plain barrier cover worn as the films show it (pipeline/wear.py; config/materials.yaml ageing.barriers): one map
     period_m along and the cover's full height, with its own specular and crease normal map. The faces carry u in
@@ -1650,6 +1677,9 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
             if name not in entries:
                 entries.update(road_age_textures(tex, put, float(cfg.get("settings", {}).get("road_age_reflect", 0.03)),
                                                  road_age_tones(cfg)))
+            continue
+        if name in ("ad_banner_print", "ad_banner_print_soft"):
+            entries[name] = banner_print(put)
             continue
         if spec is None and name.startswith(("ad_", "af_ad_")):
             entries[name] = advert(name, tex, put, px=S.get("hoarding_px", [1024, 256]))
