@@ -3211,6 +3211,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 23854,23901,R,edge,sod_bank,low,1,flowery bank (valerian),med,video_2023,496.8,497.6
 23871,24017,R,edge,unclear,,,right hidden by tilt; house ~23960,low,video_harrison,406.8,408.5
 23878,23984,L,edge,hedge,high,1,tall clipped hedge in shade,high,video_2023,497.2,499.0
+23889,23902,R,edge,garden_wall_low,low,1,"blue low front wall with black iron railings on top, in front of the blue house; the valerian bank ends at its pier",high,video_2023,497.2,497.4
 23895,23960,R,building,terrace,,3-5,blue-rendered house and stone terrace behind low walls,high,video_2023,497.5,498.6
 23901,23966,R,edge,garden_wall_low,low,2,low walls and garden hedges; terrace houses set back 3-5 m,med,video_2023,497.6,498.7
 23931,23966,R,building,cottage,,3-5,stone cottage with white windows,med,video_2023,498.1,498.7
