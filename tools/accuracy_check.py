@@ -37,6 +37,9 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from material_classes import Unclassified, edge_class  # noqa: E402
+
 BIN = 10.0
 REACH = 12.0
 
@@ -65,25 +68,8 @@ SECTORS = [(0, 12300, "Grandstand - Ballacraine"), (12300, 27500, "Ballacraine -
 
 
 def built_class(prefix, mat):
-    if prefix in ("Hedges",) or mat in ("hedge", "hedge_edge"):
-        return "hedge"
-    if prefix in ("Buildings", "BldBack", "Landmarks", "Landmark"):
-        return "building"
-    if mat == "barrier_red_white" or (prefix == "RaceDay" and mat == "bld_wall"):
-        return "blocks"                     # red-and-white blocks (drawn in atlas looks): a race barrier, or a wall painted so
-    if prefix == "RaceDay" and (mat.startswith(("barrier", "air_fence", "ad_", "af_ad", "board_")) or mat == "banner"):
-        return "barrier"
-    if prefix == "Walls":
-        if mat in ("grass_verge",) or "bank" in mat:   # bank, turf_bank, moor_bank (review-v16s: moor_bank was read as wall)
-            return "bank"
-        if mat.startswith("fence") or mat in ("railings", "metal", "bld_wall"):   # metal = a railing drawn as a sheet; bld_wall in Walls: posts and rails in atlas looks
-            return "fence"
-        if mat.startswith("rock"):
-            return "rock"
-        return "wall"
-    if prefix in ("TreesNear", "Trees") and mat.startswith(("veg_", "tree_")):
-        return "trees"
-    return None
+    """The edge class of one built object (tools/material_classes.py edge_class), None if it is not an edge."""
+    return edge_class(prefix, mat)[0]
 
 
 RANK = {("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3,
@@ -109,8 +95,9 @@ def read_ground(build):
     return np.array(pts)
 
 
-def read_meshes(build):
-    """Vertices of every edge-like object, as (x_east, y_north, class)."""
+def read_meshes(build, unknown=None):
+    """Vertices of every edge-like object, as (x_east, y_north, class). unknown (material_classes.Unclassified):
+    counts the objects whose prefix or material the classifier has no rule for."""
     pts, cls = [], []
     files = sorted(Path(build).glob("scenery_s*.obj")) + sorted(Path(build).glob("landmark*.obj"))
     files = files or [f for f in (Path(build) / "scenery.obj",) if f.exists()]      # a section build: one file
@@ -121,7 +108,9 @@ def read_meshes(build):
                 if line.startswith("o "):
                     name = line[2:].strip()
                     m = re.match(r"([A-Za-z]+)_\d+_?(.*)$", name)
-                    cur = built_class(m.group(1), m.group(2)) if m else None
+                    cur, known = edge_class(m.group(1), m.group(2)) if m else (None, True)
+                    if not known and unknown is not None:
+                        unknown.add(m.group(1), m.group(2))
                 elif cur and line.startswith("v "):
                     p = line.split()
                     pts.append((float(p[1]), -float(p[3])))
@@ -152,8 +141,11 @@ def main():
     lo = max(float(st[0]), a.lo if a.lo is not None else -1e9)        # a section build covers part of the lap
     hi = min(lap, a.hi if a.hi is not None else 1e9)
 
-    pts, cls = read_meshes(build)
+    unknown = Unclassified()
+    pts, cls = read_meshes(build, unknown)
     print(f"{len(pts):,} edge vertices read", file=sys.stderr)
+    if unknown.total:                               # say so at once: a renamed material reads as a missing edge
+        unknown.report(lambda x: print(x, file=sys.stderr))
     _, j = tree.query(pts)
     lat = np.einsum("ij,ij->i", pts - xy[j], left[j])
     off = np.abs(lat) - wid[j] / 2
@@ -290,6 +282,7 @@ def main():
         n = sum(d.values()) or 1
         print(f"  {sec:34s} n={n:5d}  present {100 * d['agree'] / n:5.1f} %")
     print(f"\nruns of 30 m or more not agreeing: {len(runs)}  ({out}_runs.csv)")
+    unknown.report()                                # last line: tools/film_check.py prints it and logs it in history.csv
 
 
 if __name__ == "__main__":

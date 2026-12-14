@@ -39,6 +39,8 @@ from scipy.spatial import cKDTree
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "pipeline"))
 import raceday  # noqa: E402
+sys.path.insert(0, str(ROOT / "tools"))
+from material_classes import Unclassified, raceday_class  # noqa: E402
 
 SECTORS = [(0, 12300, "Grandstand - Ballacraine"), (12300, 27500, "Ballacraine - Ballaugh"),
            (27500, 38500, "Ballaugh - Ramsey"), (38500, 61000, "Ramsey - Grandstand (Mountain)")]
@@ -46,25 +48,13 @@ CLASSES = ("blocks", "air", "bales", "boards", "panels", "fence", "tape")
 
 
 def mat_class(mat):
-    if mat == "barrier_red_white":
-        return "rw"
-    if mat == "bld_wall":
-        return "atlas"
-    if mat.startswith(("air_fence", "af_ad")):
-        return "pad"
-    if mat == "fence_mesh":
-        return "fence"
-    if mat == "straw" or mat.startswith("bale_"):
-        return "bales"
-    if mat.startswith(("ad_", "board_")) or mat in ("banner", "ad"):
-        return "boards"
-    if mat == "barrier_yellow":
-        return "panels"
-    return None
+    """The RaceDay class of a material before the height and run tests (tools/material_classes.py raceday_class)."""
+    return raceday_class(mat)[0]
 
 
-def read_build(build):
-    """People (x, y) and barrier vertices (x, y, z, class) from the scenery meshes."""
+def read_build(build, unknown=None):
+    """People (x, y) and barrier vertices (x, y, z, class) from the scenery meshes. unknown
+    (material_classes.Unclassified): counts the RaceDay objects whose material the classifier has no rule for."""
     people, bar = [], []
     files = sorted(Path(build).glob("scenery_s*.obj")) or [f for f in (Path(build) / "scenery.obj",) if f.exists()]
     for f in files:
@@ -77,7 +67,9 @@ def read_build(build):
                     if m and m.group(1) == "Crowds" and m.group(2) == "crowd":
                         mode = "people"
                     elif m and m.group(1) == "RaceDay":
-                        mode = mat_class(m.group(2))
+                        mode, known = raceday_class(m.group(2))
+                        if not known and unknown is not None:
+                            unknown.add("RaceDay", m.group(2))
                 elif mode and line.startswith("v "):
                     p = line.split()
                     x, y, z = float(p[1]), -float(p[3]), float(p[2])
@@ -112,7 +104,10 @@ def main():
     lo = max(float(st[0]), a.lo if a.lo is not None else -1e9)
     hi = min(float(st[-1]), a.hi if a.hi is not None else 1e9)
 
-    people, bar = read_build(build)
+    unknown = Unclassified()
+    people, bar = read_build(build, unknown)
+    if unknown.total:                                # say so at once: a renamed material reads as a missing barrier
+        unknown.report()
     built_p = defaultdict(int)                       # (side, cell) -> people
     if len(people):
         _, j = tree.query(people)
@@ -225,6 +220,8 @@ def main():
         false = sum(1 for r in bc_ if not near(fb, (r["side"], r["station_m"] // 10), lambda v: bool(v) and c in v))
         print(f"  {c:7s} film {len(fc):5d}  found {found:5d} {pct(found, len(fc))}   built {len(bc_):5d}  false {false:5d} {pct(false, len(bc_))}")
         summary.append(dict(sector="class " + c, barrier_cells=len(fc), barrier_right_type=found, no_barrier_cells=len(bc_), no_barrier_kept=len(bc_) - false))
+    unknown.report()
+    summary.append(dict(sector="unclassified materials", barrier_cells=unknown.total))
     with open(f"{out}_summary.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(summary[0]))
         w.writeheader()

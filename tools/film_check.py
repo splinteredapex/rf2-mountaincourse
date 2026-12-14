@@ -107,6 +107,9 @@ def accuracy(build, tag, out, hrow=None):
         m = re.match(r"runs of 30 m or more not agreeing: (\d+)", line)
         if m:
             row["runs_30m"] = m.group(1)
+        m = re.match(r"unclassified materials: \d+ \((\d+) objects\)", line)
+        if m:
+            row["unclassified"] = m.group(1)       # objects the classifier had no rule for (tools/material_classes.py)
     for k_, (n_, pct) in (hrow or {}).items():
         row[f"height:{k_}"] = pct
     hist = ROOT / "out/film_check/history.csv"
@@ -119,7 +122,9 @@ def accuracy(build, tag, out, hrow=None):
         w = csv.DictWriter(f, fieldnames=keys)
         w.writeheader()
         w.writerows(old + [row])
-    print(txt.strip().splitlines()[-1] if txt.strip() else "accuracy_check gave no output")
+    lines = r.stdout.splitlines()                  # from the runs line on: the runs and the unclassified materials
+    i = next((k for k, ln in enumerate(lines) if ln.startswith("runs of 30 m")), None)
+    print("\n".join(lines[i:]) if i is not None else (txt.strip().splitlines() or ["accuracy_check gave no output"])[-1])
     return row
 
 
@@ -268,7 +273,7 @@ def main():
         heights(a.build, out)
         return
     row = accuracy(a.build, a.tag, out, hrow=heights(a.build, out))
-    print({k: v for k, v in row.items() if k.endswith("lap") or k == "runs_30m"})
+    print({k: v for k, v in row.items() if k.endswith("lap") or k in ("runs_30m", "unclassified")})
     if a.no_render:
         return
     pl = places(a.places)
