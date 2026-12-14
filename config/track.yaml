@@ -243,7 +243,7 @@ performance:
   detail: {TreesNear: full, Shrubs: high, Rail: high, Furniture: medium, Water: medium, FarHedges: high, FarBuildings: medium,
            Wires: high, TreesFar: high, Spectators: medium, Mist: medium,
            Crowds: high, Parked: medium, Livestock: high, RoadAge: medium, HouseTrim: medium, MoorCover: high,
-           Tufts: full, MoorFringe: full, MoorMid: high, MoorTall: high}   # MoorCover medium -> high with the v2 moor plants (evaluation-20261213 item 4)
+           Tufts: full, NearTufts: full, MoorFringe: full, MoorMid: high, MoorTall: high}   # MoorCover medium -> high with the v2 moor plants (evaluation-20261213 item 4)
   default_m: 1500
   draw_m:
     RoadPaint: 350
@@ -259,6 +259,7 @@ performance:
     Livestock: 500                 # sheep on the Mountain
     TreesNear: 350                 # leaf clusters; the crossed crown cards (Trees) carry on beyond
     Shrubs: 450
+    NearTufts: 45                  # near-field hedgerow tufts (pipeline/hedgerow.py): LOD1 to here + the 30 m cell's radius; Full only, no shadow
     Tufts: 100                     # verge grass tufts (scenery._tufts, item 3c): Full detail only, no shadow; alpha cards at the camera's feet
     # Moor plants beside the Mountain road (scenery._moor_cover_v2), by size (moor_cover.v2.size_kinds in course.yaml), each in
     # its own scenery.chunk_grid cell. Pop-in fix (Chris, 0.19.2 lap: "shrubbery pops into view over the mountain"): 0.19.2 had
@@ -316,6 +317,7 @@ performance:
     kinds:
       Walls: {switch_m: 250}       # LOD0 0-250 m (+radius): coping, batter, relief, foot ring; LOD1 to 1,000 m: plain
       Hedges: {switch_m: 200}      # LOD0 ragged volume; LOD1 today's slab
+      NearTufts: {switch_m: 20}    # LOD0 every hedgerow tuft (2 crossed cards) to 20 m + the cell's radius; LOD1 the tallest 30 %, one card
       # MoorCover: {switch_m: 60}  # v16w: LOD0 crossed cards, LOD1 one card facing the rider. Off from v16x: drawn to ~80 m
       #                            # only, a far card level is not worth a second GMT for each of ~700 cells (uncomment to restore)
 

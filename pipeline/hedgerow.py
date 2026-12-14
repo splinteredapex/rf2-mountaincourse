@@ -1,0 +1,405 @@
+"""Near-field hedgerow foliage (14 Dec 2026): 3D tufts that break the outline and clothe the faces of the hedges, sod
+banks and ivy-covered walls nearest the road, so that at riding distance they read as real Manx hedges and hedge banks
+and not as textured shells.
+
+Chris, 14 Dec: "ruthless pursuit of realism, with a consistent 60 fps". Up to 0.32 a roadside hedge within 20 m was a
+leaf-textured shell with a fringe strip, a sod bank a turf mesh with a few shrub clumps (scenery._wall, _manx_bank,
+_shrubs). The 2023 and 2025 onboards (Handley's 418.9 s, Sulby 634.4 s, Glen Vine 125 s 2025) show at TT time:
+sprigs and whippy shoots standing out of every uncut hedge face and top, hawthorn in blossom, long grass, cow parsley,
+red campion and ferns at the foot and on bank faces, gorse on the sod-bank tops, ivy over stone walls.
+
+What it places (scenery.near_tufts in config/course.yaml; kind NearTufts, material veg_hedge, pipeline/hedgeart.py):
+
+    hedge   face sprigs (hawthorn, blossom, bramble, shoots) rooted inside the face and leaning out toward the road;
+            shoots and sprigs out of the top (the silhouette); at a hedge that stands on the ground, long grass, cow
+            parsley, campion and nettles at its road-side foot
+    bank    on the road face: grass, ferns, campion, foxgloves, gorse (where the notes or the stretch say gorse); on a
+            bank with no hedge on it, gorse, grass and foxgloves along the top; at the foot as a hedge
+    wall    only where the survey notes say ivy or fern: ivy trailing over the top and mats on the face; ferns in the face
+
+Placement: every hedge, bank and wall the build drew (Scenery.edge_log) whose road face is within reach_m of the road
+edge, density from the film survey's row for that 10 m and side (value, class, notes: clipped hedges almost bare, dense
+or overgrown ones more, species from the words), none above scenery.moor_bank_above_m (MoorCover dresses the Mountain)
+unless moor: true, none on tarmac, side roads or the pit strip, and never reaching past the road edge.
+
+Cost control: one shared atlas (2048 px), objects cut into chunk_grid cells (config/course.yaml chunk_grid NearTufts)
+so the game's per-object range acts at that scale; two levels (config/track.yaml performance.lod.kinds NearTufts):
+LOD0 every tuft (2 crossed cards) to the switch, LOD1 the tallest share of them as one card facing the road to
+performance.draw_m NearTufts; Full track detail only; no shadow. Density low | high.
+
+SEEN: the plants and where they grow (films, survey notes). ESTIMATED: every rate, size, share and position.
+"""
+import csv
+import math
+import re
+from pathlib import Path
+
+import numpy as np
+from scipy.spatial import cKDTree
+
+import hedgeart
+
+KIND = "NearTufts"
+TINT = (0.95, 0.95, 0.88)           # as the film hedges' leaf_tint (scenery.manx_banks): the drawn greens a little dulled
+MAT = "veg_hedge"
+
+DEFAULTS = {
+    "enabled": True,
+    "density": "high",
+    "reach_m": 6.0,                 # the edge's road face within this of the road edge (survey setbacks 0-5 m)
+    "moor": False,                  # True: also above scenery.moor_bank_above_m
+    "step_m": 0.5,                  # resampling of each edge for placement
+    "lod1_share": 0.3,              # of the LOD0 tufts, the tallest this share also get a LOD1 card
+    "unsurveyed": 0.6,              # rate factor where the survey has no row (map or rule edges)
+    "levels": {
+        # per metre of edge: face (sprigs or face plants), top (silhouette), foot (long grass and flowers at its foot)
+        "low": {"face_per_m": 0.45, "top_per_m": 0.25, "foot_per_m": 0.6, "ivy_per_m": 0.5},
+        "high": {"face_per_m": 0.9, "top_per_m": 0.5, "foot_per_m": 1.2, "ivy_per_m": 1.0},
+    },
+    "blossom_share": 0.35,          # hawthorn sprigs in flower (2023 film: late May, Handley's)
+    "flower_share": 0.25,           # foot and bank plants that are campion, cow parsley or foxglove where nothing is said
+}
+CLIPPED = re.compile(r"clipped|trimmed|neat|privet|manicured|cut hedge|laurel|leylandii|conifer|topiary|box hedge", re.I)
+DENSE = re.compile(r"dense|overgrown|thick|untrimmed|unkempt|wild|tall|tangled|bushy|lush", re.I)
+MOWN = re.compile(r"mown|short grass|neat grass|lawn", re.I)
+WORDS = {"gorse": re.compile(r"gorse|whin|furze", re.I), "bramble": re.compile(r"bramble|blackberr", re.I),
+         "fern": re.compile(r"fern|bracken", re.I), "foxglove": re.compile(r"foxglove", re.I),
+         "ivy": re.compile(r"\bivy|ivy-", re.I), "hawthorn": re.compile(r"hawthorn|thorn|may\b", re.I),
+         "flowers": re.compile(r"flower|campion|cow parsley|wildflower|bluebell", re.I),
+         "grass": re.compile(r"long grass|tall grass|rough grass|grassy", re.I), "nettle": re.compile(r"nettle|dock", re.I)}
+HEDGE_VALUES = {"hedge", "hedge_bank", "trees_no_boundary"}
+BANK_VALUES = {"sod_bank", "hedge_bank", "rock_cutting", "open_grass"}
+WALL_VALUES = {"stone_wall", "rendered_wall", "garden_wall_low", "bridge_parapet"}
+
+
+def survey_cells(path):
+    """(side, 10 m cell) -> (value, height class, notes) of the best film row there (ranks as scenery._survey_edges)."""
+    from scenery import FILM_RANK
+    best = {}
+    path = Path(path)
+    if not path.exists():
+        return {}
+    for r in csv.DictReader(path.open(encoding="utf-8")):
+        q = FILM_RANK.get((r["film"], r["confidence"]), 0)
+        if r["kind"] != "edge" or q < 1 or r["value"] == "unclear":
+            continue
+        a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
+        for side in ("L", "R") if r["side"] == "B" else (r["side"],):
+            for c10 in range(max(0, int(a // 10)), int(np.ceil(b / 10)) + (1 if a == b else 0)):
+                if q > best.get((side, c10), (0,))[0]:
+                    best[(side, c10)] = (q, r["value"], r["height"], r.get("notes") or "")
+    return {k: v[1:] for k, v in best.items()}
+
+
+def _profile(kind, f):
+    """Road face of the section at height share f, in shares of the half-width out from the centre line (scenery._wall:
+    bank rings 1.0/0.80/0.50/0.17/0 at 0/0.45/0.80/0.96/1.0 of the height; hedge foot 1.0, bulge 1.24 at 0.45,
+    shoulder 1.1 at 0.78, top 0.8)."""
+    if kind == "bank":
+        return np.interp(f, [0.0, 0.45, 0.80, 0.96, 1.0], [1.0, 0.80, 0.50, 0.17, 0.0])
+    if kind == "hedge":
+        return np.interp(f, [0.0, 0.45, 0.78, 1.0], [1.0, 1.24, 1.1, 0.8])
+    return 1.0 - 0.15 * np.asarray(f)                               # a wall: battered to 0.85 at the top
+
+
+class _Rates:
+    """What one survey row (value, class, notes) asks for, as factors on the level's rates and a mix of looks."""
+
+    def __init__(self, cfg, row, flav):
+        self.value, self.hclass, note = row if row else ("", "", "")
+        self.surveyed = bool(row)
+        w = {k: bool(p.search(note)) for k, p in WORDS.items()}
+        self.w = w
+        self.clipped = bool(CLIPPED.search(note)) and not re.search(r"unclipped|untrimmed|not clipped", note, re.I)
+        self.dense = bool(DENSE.search(note))
+        self.mown = bool(MOWN.search(note))
+        base = 1.0 if self.surveyed else float(cfg["unsurveyed"])
+        self.face = base * (0.25 if self.clipped else 1.4 if self.dense else 1.0)
+        self.top = base * (0.1 if self.clipped else 1.5 if self.dense else 1.0)
+        self.foot = base * (0.3 if self.mown else 0.6 if self.clipped else 1.0)
+        gb = float(flav.get("gorse_banks", 0.0) or 0.0)
+        self.gorse = 0.55 if w["gorse"] else min(0.35, gb * 0.5)
+        fl = float(cfg["flower_share"]) * (1.8 if w["flowers"] or w["foxglove"] else 1.0)
+        self.flowers = min(fl, 0.6)
+        self.blossom = float(cfg["blossom_share"]) * (1.5 if w["hawthorn"] else 1.0)
+
+    def sprig(self, rng):
+        if self.w["bramble"] and rng.random() < 0.35:
+            return "bramble"
+        if self.w["gorse"] and rng.random() < 0.25:
+            return "gorse"
+        u = rng.random()
+        if u < 0.15:
+            return "bramble"
+        if u < 0.35 and not self.clipped:
+            return "shoot"
+        return "blossom" if rng.random() < self.blossom else "hawthorn"
+
+    def top_look(self, rng, bank):
+        if bank:
+            if rng.random() < self.gorse:
+                return "gorse"
+            u = rng.random()
+            return "foxglove" if u < 0.12 else "fern" if (self.w["fern"] and u < 0.4) else "grass"
+        u = rng.random()
+        if self.w["bramble"] and u < 0.3:
+            return "bramble"
+        return "shoot" if u < 0.55 else "blossom" if rng.random() < self.blossom else "hawthorn"
+
+    def face_look(self, rng):
+        """A plant on a bank's road face."""
+        if rng.random() < self.gorse * 0.6:
+            return "gorse"
+        if rng.random() < (0.45 if self.w["fern"] else 0.18):
+            return "fern"
+        if rng.random() < self.flowers:
+            return str(rng.choice(["campion", "foxglove", "campion", "cowparsley"]))
+        if self.w["ivy"] and rng.random() < 0.15:
+            return "nettle"                 # an ivy mat as crossed cards read as a dark square: ivy only flat, on walls
+        return "grass"
+
+    def foot_look(self, rng):
+        if rng.random() < self.flowers:
+            return str(rng.choice(["cowparsley", "campion", "cowparsley", "foxglove"]))
+        if rng.random() < (0.25 if self.w["nettle"] else 0.08):
+            return "nettle"
+        if rng.random() < (0.3 if self.w["fern"] else 0.06):
+            return "fern"
+        return "grass"
+
+
+SIZE = {   # look -> (height m), (half-width m) ESTIMATED from the films at riding distance
+    "hawthorn": ((0.35, 0.7), (0.25, 0.45)), "blossom": ((0.35, 0.7), (0.25, 0.45)), "shoot": ((0.5, 1.1), (0.2, 0.4)),
+    "bramble": ((0.4, 0.8), (0.3, 0.55)), "gorse": ((0.35, 0.75), (0.25, 0.5)), "fern": ((0.3, 0.6), (0.25, 0.45)),
+    "hartstongue": ((0.2, 0.35), (0.15, 0.25)), "foxglove": ((0.8, 1.4), (0.2, 0.35)), "campion": ((0.35, 0.65), (0.2, 0.35)),
+    "cowparsley": ((0.6, 1.1), (0.25, 0.45)), "grass": ((0.3, 0.7), (0.2, 0.4)), "nettle": ((0.4, 0.8), (0.2, 0.35)),
+    "ivy": ((0.4, 0.8), (0.3, 0.5)), "ivy_hang": ((0.5, 1.0), (0.35, 0.6)),
+}
+
+
+def place(sc, lay, surface, P):
+    """Lay the near-field tufts for every hedge, bank and (ivy) wall drawn so far. Returns stats (also sc.stats)."""
+    cfg = {**DEFAULTS, **(sc.c.get("near_tufts") or {})}
+    cfg["levels"] = {**DEFAULTS["levels"], **(cfg.get("levels") or {})}
+    if not cfg.get("enabled", False):
+        return {}
+    lv = cfg["levels"][str(cfg.get("density", "high"))]
+    from styles import rng_for
+    rng = rng_for(("near_tufts", round(float(sc.pe[0]), 1), round(float(sc.pn[0]), 1), str(cfg.get("density"))))
+    cells = survey_cells(Path(getattr(sc, "work", sc.root)) / "data/roadside_survey.csv")
+    moor_z = float(sc.c.get("moor_bank_above_m", 230.0))
+    reach = float(cfg["reach_m"])
+    step = float(cfg["step_m"])
+    crest_ids = sc.__dict__.get("_slope_crest_ids", set())
+    logs = list(sc.__dict__.get("edge_log", []))
+    # hedges standing on banks (base > 0): their banks get no top growth (the hedge is the top)
+    hp = [np.asarray(d, float) for d, h, w, mat, kind, base in logs if mat == "hedge" and float(base) > 0.2 and len(d) > 1]
+    # scenery._wall logs a hedge before it decides to draw it as a bank with a hedge (or a Manx bank with hedge pieces and
+    # gaps) on top; those parts are logged again as drawn. The first entry is not drawn as such: skip it (it put sprigs in
+    # the air over every gap of a Manx bank). Matched by the bank logged on the same line.
+    def _key(d_):
+        d_ = np.asarray(d_, float)
+        return (len(d_), round(float(d_[0, 0]), 2), round(float(d_[0, 1]), 2), round(float(d_[-1, 0]), 2), round(float(d_[-1, 1]), 2))
+    bank_keys = {_key(d) for d, h, w, mat, kind, base in logs if mat == "bank" and len(d) > 1}
+    htree = cKDTree(np.concatenate(hp)) if hp else None
+    if not hasattr(sc, "_hull_kd") or sc._hull_kd is None:
+        sc._hull_kd = cKDTree(np.c_[sc.pe, sc.pn])
+    st = {"tufts": 0, "lod1": 0, "by_look": {}, "by_part": {}, "edges": 0, "edge_m": 0.0, "skipped_moor_m": 0.0,
+          "skipped_far_m": 0.0, "area0_m2": 0.0, "area1_m2": 0.0}
+    lod1_share = float(cfg["lod1_share"])
+    rows = []                       # build/<section>/near_tufts.csv: every tuft (where, what, on which edge)
+    cur = ["", -1]
+
+    def emit(look, x, y, z, h, r, toward, lean, part, cards=2, hang=False, tint=None, limit=None):
+        m0 = lay.mesh(KIND, MAT, x, y)
+        m0.mark_near = True
+        tall = (h > 0.6) or part == "top"
+        m1 = lay.mesh(KIND, MAT, x, y, lod=1) if (rng.random() < lod1_share * (1.6 if tall else 0.5)) else None
+        t_ = tint if tint is not None else tuple(float(v) * c_ for v, c_ in zip(rng.uniform([0.86, 0.88, 0.84], [1.04, 1.04, 1.0]), TINT))
+        a0, a1 = hedgeart.tuft(m0, m1, P, rng, look, x, y, z, h, r, t_, toward, lean=lean, cards=cards, hang=hang, limit=limit)
+        lp = P(x, y, z)
+        rows.append((round(float(lp[0]), 2), round(float(lp[1]), 2), round(float(lp[2]), 2), look, part, round(float(h), 2), cur[0], cur[1], int(m1 is not None)))
+        st["tufts"] += 1
+        st["lod1"] += int(m1 is not None)
+        st["area0_m2"] += float(a0)
+        st["area1_m2"] += float(a1)
+        st["by_look"][look] = st["by_look"].get(look, 0) + 1
+        st["by_part"][part] = st["by_part"].get(part, 0) + 1
+
+    def flat(look, a, b, ztop_a, ztop_b, zbot_a, zbot_b, toward, ivy_tint):
+        """A card lying on a wall face (ivy): corners a, b along the face at the top heights, down to the bottom heights."""
+        m0 = lay.mesh(KIND, MAT, *((a + b) / 2))
+        m0.mark_near = True
+        rect = hedgeart.cell_rect(hedgeart.LOOKS[look][0])
+        u0, v0, u1, v1 = rect
+        if rng.random() < 0.5:
+            u0, u1 = u1, u0
+        tw = np.array([toward[0], toward[1], 0.0])
+        pts = [np.array([*a, zbot_a]), np.array([*b, zbot_b]), np.array([*b, ztop_b]), np.array([*a, ztop_a])]
+        m0.face([P(*q) for q in pts], tw, [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], tint=[ivy_tint] * 4,
+                vn=[tuple(tw * 0.8 + np.array([0, 0, 0.6]))] * 4)
+        st["tufts"] += 1
+        st["area0_m2"] += float(np.linalg.norm(b - a) * abs((ztop_a + ztop_b - zbot_a - zbot_b) / 2))
+        st["by_look"][look] = st["by_look"].get(look, 0) + 1
+        st["by_part"]["ivy_flat"] = st["by_part"].get("ivy_flat", 0) + 1
+
+    for li, (d, h, w, mat, kind, base) in enumerate(logs):
+        mat = str(mat)
+        if mat == "hedge":
+            if float(base) <= 0.2 and len(d) > 1 and _key(d) in bank_keys:
+                st["phantom_hedges"] = st.get("phantom_hedges", 0) + 1
+                continue
+            ek = "hedge"
+        elif mat == "bank" and float(w) >= 1.0 and id(d) not in crest_ids:
+            ek = "bank"
+        elif mat.startswith(("stone_wall", "wall_moor", "wall_house")) and kind in ("Walls", None):
+            ek = "wall"
+        else:
+            continue
+        cur[0], cur[1] = ek, li
+        d = np.asarray(d, float)
+        if len(d) < 2:
+            continue
+        s0 = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
+        if s0[-1] < 1.0:
+            continue
+        si = np.arange(rng.uniform(0, step), s0[-1], step)
+        q = np.c_[np.interp(si, s0, d[:, 0]), np.interp(si, s0, d[:, 1])]
+        tg = np.c_[np.interp(si, s0, np.gradient(d[:, 0])), np.interp(si, s0, np.gradient(d[:, 1]))]
+        tg /= np.maximum(np.linalg.norm(tg, axis=1, keepdims=True), 1e-9)
+        nr = np.c_[-tg[:, 1], tg[:, 0]]
+        i_, o_, _ = surface.station_offset(q[:, 0], q[:, 1])
+        toward = -np.sign(o_)[:, None] * np.c_[sc.le[i_], sc.ln[i_]]
+        fn = nr * np.sign((nr * toward).sum(1) + 1e-9)[:, None]      # the edge's face normal on the road side
+        # rounded ends (scenery._wall hedge_round_ends): the last 1.4 m of a hedge or bank is drawn lower and narrower
+        e_ = np.clip(np.minimum(si, s0[-1] - si) / 1.4, 0, 1) ** 0.6 if (ek != "wall" and s0[-1] > 4.0) else np.ones(len(si))
+        hk_ = float(h) * (0.3 + 0.7 * e_)
+        hwk = float(w) / 2 * (0.45 + 0.55 * e_)
+        hw = float(w) / 2
+        past = np.abs(o_) - sc.half[i_]                              # the edge's centre line past the road edge
+        face_d = past - hw * (1.24 if ek == "hedge" else 1.0)
+        zg = surface(q[:, 0], q[:, 1])
+        ok = (face_d <= reach) & (face_d > -0.5)
+        st["skipped_far_m"] += float((~ok).sum() * step)
+        if not cfg.get("moor", False):
+            hi = zg > moor_z
+            st["skipped_moor_m"] += float((ok & hi).sum() * step)
+            ok &= ~hi
+        if not ok.any():
+            continue
+        z = zg + float(base)
+        side = np.where(o_ > 0, "L", "R")
+        stn = sc.st[i_]
+        under_hedge = None
+        if ek == "bank" and htree is not None:
+            under_hedge = htree.query(q, distance_upper_bound=max(hw, 0.6))[0] < np.inf
+        st["edges"] += 1
+        st["edge_m"] += float(ok.sum() * step)
+        rate_cache = {}
+        for k in np.flatnonzero(ok):
+            key = (side[k], int(stn[k] // 10))
+            R = rate_cache.get(key)
+            if R is None:
+                R = rate_cache[key] = _Rates(cfg, cells.get(key), sc.flavour(int(i_[k])))
+            tw = toward[k]
+            f_n = fn[k]
+            h, hw = hk_[k], hwk[k]
+            room = max(float(face_d[k]) - 0.25, 0.0)                 # how far toward the road a plant may reach
+            pk = float(past[k])
+
+            def lim(off_, margin=0.2):
+                # metres from a root `off_` out of the edge's centre line to `margin` short of the road edge
+                return max(pk - off_ - margin, 0.0)
+            # ---------------------------------------------------------------- walls: ivy and ferns only where noted
+            if ek == "wall":
+                if not (R.w["ivy"] or R.w["fern"]) or float(h) < 0.5:
+                    continue
+                if R.w["ivy"] and rng.random() < float(lv["ivy_per_m"]) * step:
+                    L = float(rng.uniform(0.6, 1.2))
+                    along = tg[k] * L / 2
+                    hang = float(min(rng.uniform(0.5, 1.0), float(h) * 0.9))
+                    out_t = hw * 0.85 + 0.04
+                    out_b = hw * (1 - 0.15 * (1 - hang / float(h))) + 0.04
+                    c_t = q[k] + f_n * out_t
+                    c_b = q[k] + f_n * out_b
+                    zt = float(z[k] + h + 0.06)
+                    tint_ = tuple(float(v) for v in rng.uniform([0.85, 0.88, 0.82], [1.0, 1.02, 0.98]))
+                    if rng.random() < 0.6:
+                        flat("ivy_hang", c_t - along, c_t + along, zt, zt, zt - hang, zt - hang, f_n, tint_)
+                    else:
+                        zb_ = float(z[k] + rng.uniform(0.05, 0.4) * h)
+                        flat("ivy", c_b - along, c_b + along, min(zt - 0.1, zb_ + L), min(zt - 0.1, zb_ + L), zb_, zb_, f_n, tint_)
+                if R.w["fern"] and rng.random() < float(lv["face_per_m"]) * 0.3 * step:
+                    fz = float(rng.uniform(0.2, 0.8))
+                    pt = q[k] + f_n * (hw * float(_profile("wall", fz)) - 0.05)
+                    (h0, h1), (r0, r1) = hedgeart_size("hartstongue")
+                    emit("hartstongue", pt[0], pt[1], float(z[k] + fz * h), rng.uniform(h0, h1), rng.uniform(r0, r1), f_n,
+                         0.5, "wall_fern", limit=lim(hw * float(_profile("wall", fz)) - 0.05))
+                continue
+            # ---------------------------------------------------------------- face
+            fr = float(lv["face_per_m"]) * R.face * step
+            # under a hedge only the bank's steep lower face shows (scenery._wall: the hedge grows down to 45 %)
+            hidden = ek == "bank" and under_hedge is not None and bool(under_hedge[k])
+            if hidden:
+                fr *= 0.5
+            if rng.random() < fr:
+                if ek == "hedge":
+                    look = R.sprig(rng)
+                    fz = float(rng.uniform(0.3, 0.95))
+                    (h0, h1), (r0, r1) = hedgeart_size(look)
+                    hh = float(rng.uniform(h0, h1))
+                    lean = float(rng.uniform(0.55, 1.0))                  # sprigs stand out of the face toward the light
+                    lean = min(lean, room / max(hh / hedgeart.FILL[look], 0.1))   # never past the road edge
+                    off = hw * float(_profile("hedge", fz)) * 0.75
+                    pt = q[k] + f_n * off
+                    emit(look, pt[0], pt[1], float(z[k] + fz * h) - 0.1 * hh, hh, float(rng.uniform(r0, r1)), f_n, lean, "face",
+                         limit=lim(off))
+                else:
+                    look = R.face_look(rng)
+                    fz = float(rng.uniform(0.05, 0.4 if hidden else 0.8) ** 1.3)
+                    (h0, h1), (r0, r1) = hedgeart_size(look)
+                    hh = float(rng.uniform(h0, h1)) * (0.5 if R.mown and look == "grass" else 1.0)
+                    off = hw * float(_profile("bank", fz)) - 0.08
+                    pt = q[k] + f_n * off
+                    emit(look, pt[0], pt[1], float(z[k] + fz * h) - 0.05, hh, float(rng.uniform(r0, r1)), f_n,
+                         min(0.2, room / max(hh, 0.1)), "face", limit=lim(off))
+            # ---------------------------------------------------------------- top (silhouette)
+            tr = float(lv["top_per_m"]) * R.top * step
+            if ek == "bank" and under_hedge is not None and under_hedge[k]:
+                tr = 0.0
+            if rng.random() < tr:
+                look = R.top_look(rng, ek == "bank")
+                (h0, h1), (r0, r1) = hedgeart_size(look)
+                hh = float(rng.uniform(h0, h1))
+                off = float(rng.uniform(-0.2, 0.6)) * hw * (0.8 if ek == "hedge" else 0.3)
+                pt = q[k] + f_n * off
+                zt = float(z[k] + h * (0.75 if ek == "hedge" else 0.9))     # below the wandering top (hk -10..-22 %)
+                emit(look, pt[0], pt[1], zt, hh, float(rng.uniform(r0, r1)), f_n, float(rng.uniform(-0.1, 0.25)), "top",
+                     limit=lim(off))
+            # ---------------------------------------------------------------- foot
+            if float(base) > 0.3 or room <= 0.05:
+                continue
+            ftr = float(lv["foot_per_m"]) * R.foot * step
+            if rng.random() < ftr:
+                look = R.foot_look(rng)
+                (h0, h1), (r0, r1) = hedgeart_size(look)
+                hh = float(rng.uniform(h0, h1)) * (0.5 if R.mown else 1.0)
+                rr_ = float(rng.uniform(r0, r1))
+                out = hw * (1.24 if ek == "hedge" else 1.0) * 0.9 + float(rng.uniform(0.0, min(0.35, room)))
+                pt = q[k] + f_n * out
+                if sc.on_tarmac(surface, np.array([pt[0]]), np.array([pt[1]]), margin=0.2)[0]:
+                    continue
+                emit(look, pt[0], pt[1], float(surface(np.array([pt[0]]), np.array([pt[1]]))[0]), hh, rr_, f_n,
+                     float(rng.uniform(0.0, 0.15)), "foot", limit=lim(out, 0.1))
+    out = getattr(sc, "out_dir", None)
+    if out is not None:
+        with (Path(out) / "near_tufts.csv").open("w", newline="") as f:
+            wr = csv.writer(f)
+            wr.writerow(["x_local", "y_local", "z_local", "look", "part", "height_m", "edge", "edge_log_index", "lod1"])
+            wr.writerows(rows)
+    sc.stats["near_tufts"] = {k: (round(float(v), 1) if isinstance(v, (float, np.floating)) else v) for k, v in st.items()}
+    return st
+
+
+def hedgeart_size(look):
+    return SIZE[look]

@@ -330,6 +330,21 @@ unchanged by texture work: Kirk Michael 446 objects / 534 k triangles, Mountain 
   (the verge fringe). Every blade and twig drawn by our code. Legacy shader (vertex colour: ground tint, dark feet);
   DXT5, alpha_ref 191. +5.6 MB.
 
+## Hedgerow plants (14 Dec 2026, near-field foliage)
+
+- **`veg_hedge`** (`pipeline/hedgeart.py`, placed by `pipeline/hedgerow.py`, docs/scenery.md "Near-field hedgerow
+  foliage"): 2048 px cut-out atlas, sixteen 512 px cells: hawthorn sprig, hawthorn in May blossom, whippy shoot, bramble
+  cane, gorse in flower and dark, male fern, hart's-tongue fern, foxglove, red campion, cow parsley, long grass x2 (the
+  second with buff heads and a dock leaf), ivy trailing and ivy mat, nettle and dock. Stems, fronds, flowers, ivy leaves
+  and grass blades drawn by our code; the hawthorn, shoot, bramble, campion, nettle and foxglove leaves stamped from the
+  CC0 ambientCG LeafSet scans (`pipeline/leafart.py`; a drawn leaf when the scans are missing). Legacy shader as
+  `veg_moor` (vertex colour: tint, darkened feet), DXT5, alpha_ref 191. About +5.6 MB.
+- **How to build it:** it is made with every other texture by the full texture step of a build
+  (`python pipeline/textures.py <section>` after `build_track.py <section>`; the material appears in the build's
+  `.mtl` when `scenery.near_tufts.enabled`). For an offline render of a section build without that step:
+  `python pipeline/hedgeart.py <dir> --png` writes `veg_hedge.dds`, `s_leaf.dds`, a `materials.json` with its entry and a
+  preview PNG into `<dir>`; pass `--textures <dir>,out/backup/build_lap_vX.Y.Z/textures` to `tools/render_offline.py`.
+
 ## White paint (13 Dec 2026, for 0.20.0; capture review 0.19.2 WP3)
 
 White render and whitewash read grey in the game on 44 captures. Switch: `settings.white_paint` in
@@ -419,7 +434,8 @@ the wear lives in the colour maps.
   (pasture, verge, lawn), Gravel022. The photo is used for its grain only: each map is normalised and
   coloured by the material's own `colour`/`tint`.
 - Leaf scans (v16r, `pipeline/leafart.py`): ambientCG LeafSet001, 004, 005, 010, 013, 014, 016, 019, 022, 024 (CC0).
-  Each crown, cluster, shrub and hedge texture is our own composition of these scans.
+  Each crown, cluster, shrub and hedge texture is our own composition of these scans. The hedgerow plants atlas (`veg_hedge`, 14 Dec) uses
+  LeafSet016, 024, 001, 022 and 013 the same way.
 - Photo grain added in v16r: Poly Haven rock_wall_05 (stone walls), castle_wall_slates (building stone),
   grass_ground (sod banks), sparse_grass (moor), mud_forest (woodland floor), roof_slates_03 (slate roofs). CC0.
 - IBL material structure (slots, switches, map packing) learnt by reading Loch Drummond's JSON files;

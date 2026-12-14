@@ -18,7 +18,7 @@ from collections import Counter
 NONEDGE_PREFIXES = {
     "Markings", "RoadPaint", "RoadAge", "MoorCover", "MoorFringe", "MoorMid", "MoorTall", "Roofs", "TreeShadow",
     "TreesFar", "SideRoads", "Water", "Sea", "Wires", "Tufts", "Livestock", "Crowds", "Parked", "Signs", "Poles",
-    "Rail", "HouseTrim", "Furniture", "Bridges", "Spectators", "Shrubs", "TreeDapple",
+    "Rail", "HouseTrim", "Furniture", "Bridges", "Spectators", "Shrubs", "TreeDapple", "NearTufts",
 }
 BUILDING_PREFIXES = {"Buildings", "BldBack", "Landmarks", "Landmark"}
 # Materials that are never an edge, whatever object carries them (crowd cards, flags, camp kit, signs, wear).
