@@ -1919,6 +1919,8 @@ def build(section_name: str, config=None, profile_only=False):
                 c_ = island_centre(isl_, root, pe, pn)
                 if c_ is not None:
                     isl_clear.append((c_[0], c_[1], float(isl_["radius_m"]) + float(isl_.get("clear_margin_m", 0.5)), list(isl_["clear_kinds"])))
+        # islands drawn by a landmark beside the course (config/landmarks.yaml type: roundabout; Governor's Bridge, 14 Dec)
+        isl_clear += list(getattr(scn, "extra_island_clear", []) or [])
         if isl_clear:
             print(f"road islands kept clear: faces removed {clear_islands(lay, isl_clear, (e0, n0, z0))}")
         lod1 = lay.lod1_layer()

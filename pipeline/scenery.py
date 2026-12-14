@@ -6698,12 +6698,13 @@ def clear_carriageway(lay: Layer, surface: Surface, half, st, origin, out: Path,
 
 def clear_islands(lay: Layer, islands, origin):
     """Leave out every face of the listed kinds with a corner inside a road island's circle (islands: [(e, n, radius_m,
-    kinds)]). Returns faces removed per kind."""
+    kinds)] or [(e, n, radius_m, kinds, keep_materials)]: an island's own materials are kept). Returns faces removed per kind."""
     e0, n0, _ = origin
     by = {}
     for (name, mat), m in lay.parts.items():
         kind = name.split("_")[0]
-        hits = [(x, y, r) for x, y, r, kinds in islands if kind in kinds]
+        hits = [(i_[0], i_[1], i_[2]) for i_ in islands
+                if kind in i_[3] and (len(i_) < 5 or mat.split("#")[0] not in i_[4])]
         if not hits or not m.f:
             continue
         v = np.asarray(m.v, float)
