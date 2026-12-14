@@ -469,7 +469,9 @@ def pattern(name, rgb, size_m, opts=None):
         col = np.where(red[..., None], [0.70, 0.10, 0.09], [0.86, 0.86, 0.84])
         return rgb / rgb.reshape(-1, 3).mean(0) * col
     if name == "mtn_white_wall":
-        return mtn_white_wall(rgb, size_m, band_lift=float((opts or {}).get("band_lift_m", 0.0)))
+        o_ = opts or {}
+        return mtn_white_wall(rgb, size_m, band_lift=float(o_.get("band_lift_m", 0.0)),
+                              band=tuple(float(v) for v in o_.get("band_m", (0.12, 0.12, 0.09))))
     if name == "banner":              # 4 m tile: two plain panels and one SPLINTERED APEX panel
         from PIL import ImageDraw, ImageFont
         img = Image.new("RGB", (w, h), (20, 40, 90))
@@ -514,13 +516,15 @@ def _cap_px(a, px):
     return a.reshape(h, k, w, k, *a.shape[2:]).mean((1, 3))
 
 
-def mtn_white_wall(rgb, size_m, v0=1.0, band_lift=0.0):
+def mtn_white_wall(rgb, size_m, v0=1.0, band_lift=0.0, band=(0.12, 0.12, 0.09)):
     """The Mountain's white culvert walls (pipeline/mountain_walls.py): u along the wall, v = height above the verge + v0
     (metres; tile size_m, 4 x 4 m: materials.yaml pattern_tile_m). Road face (v 0..2.2): earth below the verge, a road-spray foot, the black-yellow-black
     band from the verge up (black 0-0.10 m, yellow 0.10-0.22, black 0.22-0.31: ESTIMATED from the 2023 onboard at
     919.4 s, 2025 742 s and Street View 2010; the first renders' white foot and thin yellow read grey at speed), whitewash above with green-grey algae streaks hanging from the coping and chipped paint showing the
     grey stone. v 2.2 and up: weathered whitewash (back face, coping, end blocks). The stone grain (`rgb`) shows through
-    as the rubble under the paint. SEEN: white, band colours and order. ESTIMATED: every height, the weathering."""
+    as the rubble under the paint. band: the depths (m) of the lower black, the yellow and the upper black (materials.yaml
+    band_m; the lower black also runs 0.02 m under the band's foot). SEEN: white, band colours and order. ESTIMATED:
+    every height, the weathering."""
     h, w = rgb.shape[:2]
     rng = np.random.default_rng(1913)                 # fixed: the same wall every build
     y = (np.arange(h) + 0.5) / h * size_m[1]
@@ -553,8 +557,10 @@ def mtn_white_wall(rgb, size_m, v0=1.0, band_lift=0.0):
     black = np.array([0.06, 0.06, 0.06])
     yellow = np.array([0.80, 0.64, 0.10]) * (1.0 + 0.04 * n_mid[..., None]) * (0.92 + 0.08 * stone[..., None])
     hb = hg + wob - band_lift                        # band_lift_m (materials.yaml): the band raised off the verge
-    is_b = face & (((hb >= -0.02) & (hb < 0.10)) | ((hb >= 0.22) & (hb < 0.31)))
-    is_y = face & (hb >= 0.10) & (hb < 0.22)
+    b1, b2 = band[0] - 0.02, band[0] - 0.02 + band[1]          # (0.12, 0.12, 0.09): black -0.02-0.10, yellow 0.10-0.22,
+    b3 = b2 + band[2]                                          # black 0.22-0.31, as 0.21-0.25
+    is_b = face & (((hb >= -0.02) & (hb < b1)) | ((hb >= b2) & (hb < b3)))
+    is_y = face & (hb >= b1) & (hb < b2)
     bl = black[None, None, :] * (0.9 + 0.2 * stone[..., None])
     col = np.where(is_b[..., None] & ~chip[..., None], bl, col)
     col = np.where(is_y[..., None] & ~chip[..., None], yellow, col)
