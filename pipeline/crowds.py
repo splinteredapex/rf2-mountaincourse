@@ -873,6 +873,9 @@ def tyre(mesh, P, cen, f, up, side, r, width, n=6):
 
 GLASS_TINT = (0.16, 0.18, 0.21)
 TYRE_TINT = (0.10, 0.10, 0.10)
+# config/crowds.yaml car_shape, set by Life: tumblehome_m pulls each side in by up to this much from the belt line to
+# the roof (vans and campers half of it), so a parked car's glasshouse leans in as real ones do, not a slab-sided box
+CAR_SHAPE = {"tumblehome_m": 0.0}
 
 
 def vehicle(mesh, P, x, y, z, fwd, name, tint):
@@ -891,11 +894,15 @@ def vehicle(mesh, P, x, y, z, fwd, name, tint):
     wu0, wv0, wu1, wv1 = rect_uv("white", pad=3)
     W = lambda a, h, k, inset=0.0: c + f * (a - L / 2) + s * k * (Wd / 2 - inset) + up * h        # noqa: E731
     UV = lambda a, h: (u0 + (u1 - u0) * a / L, v0 + (v1 - v0) * h / hc)                          # noqa: E731
+    # tumblehome (CAR_SHAPE): the side pulled in from the belt line to the roof; same triangles
+    top_ = max(h for _, h in pts)
+    tum_ = float(CAR_SHAPE.get("tumblehome_m", 0.0)) * (1.0 if name in ("saloon", "hatch", "estate", "suv") else 0.5)
+    tin = lambda h: tum_ * min(1.0, max(0.0, (h - belt) / max(top_ - belt, 1e-6)))                 # noqa: E731
     tris = _triangulate(pts)
     n = 0
-    for k in (-1, 1):                                 # the two sides: the drawing, planar
+    for k in (-1, 1):                                 # the two sides: the drawing (planar unless tumblehome)
         for t in tris:
-            mesh.face([P(*W(*pts[i], k)) for i in t], s * k, [UV(*pts[i]) for i in t], tint)
+            mesh.face([P(*W(*pts[i], k, tin(pts[i][1]))) for i in t], s * k, [UV(*pts[i]) for i in t], tint)
             n += 1
     m = len(pts)
     for i in range(m):                                # the run round the outline
@@ -905,7 +912,7 @@ def vehicle(mesh, P, x, y, z, fwd, name, tint):
         screen = min(h0, h1) >= belt - 0.01 and abs(h1 - h0) > 0.2 and abs(a1 - a0) > 0.05
         bottom = max(h0, h1) < belt * 0.5 and abs(h1 - h0) < 0.01
         col = GLASS_TINT if screen else TYRE_TINT if bottom else tint
-        quad = [W(a0, h0, -1), W(a1, h1, -1), W(a1, h1, 1), W(a0, h0, 1)]
+        quad = [W(a0, h0, -1, tin(h0)), W(a1, h1, -1, tin(h1)), W(a1, h1, 1, tin(h1)), W(a0, h0, 1, tin(h0))]
         mesh.face([P(*q) for q in quad], nrm, [(wu0, wv0), (wu1, wv0), (wu1, wv1), (wu0, wv1)], col)
         n += 2
     endc = END_CELL[name]                             # the back end, drawn: lights, glass, blank plate
@@ -959,6 +966,8 @@ class Life:
         self.sc = dr.sc
         self.c = yaml.safe_load(cfg_path.read_text()) if cfg_path.exists() else {}
         self.rng = np.random.default_rng(int(self.c.get("seed", 2026)))
+        cs_ = self.c.get("car_shape") or {}
+        CAR_SHAPE["tumblehome_m"] = float(cs_.get("tumblehome_m", 0.0)) if cs_.get("enabled", False) else 0.0
         self.groups = []                    # (what, station, side, count, source, note)
         self.spot_rows = []
         self.people = 0
@@ -1577,11 +1586,14 @@ class Life:
         m_ = int(round(s_ * len(stand) / max(len(SEATED) * (1.0 - s_), 1e-6)))
         return stand + SEATED * max(m_, 0)
 
-    def mtn_groups(self):
+    def mtn_groups(self, spot=None):
+        """(size, spread m, depth m) of the Mountain's groups (config `mountain.groups`); a spot in `mountain.spots`
+        may set its own depth_m (how far up the field behind the front row the groups spread)."""
         g_ = self.mtn.get("groups") or {}
         if not g_.get("enabled", True):
             return None
-        return (g_.get("size", [2, 6]), float(g_.get("spread_m", 3.0)), tuple(g_.get("depth_m", [0.0, 0.0])))
+        dep_ = ((self.mtn.get("spots") or {}).get(spot) or {}).get("depth_m", g_.get("depth_m", [0.0, 0.0]))
+        return (g_.get("size", [2, 6]), float(g_.get("spread_m", 3.0)), tuple(dep_))
 
     # .............................................................. spots
     def spots(self, out: Path):
@@ -1665,14 +1677,14 @@ class Life:
                     for ix, pv, sn in parts:
                         if mtn_:                            # the override is the head count itself (no 0.6)
                             total += self.crowd_line(ix, col, pv if (self.mtn.get("spots") or {}).get(r["name"]) else pv * 0.6,
-                                                     rows, "field", self.mix_mountain(), seen=sn, groups=self.mtn_groups())
+                                                     rows, "field", self.mix_mountain(), seen=sn, groups=self.mtn_groups(r["name"]))
                         else:
                             total += self.crowd_line(ix, col, pv * 0.6, rows, "field", self.mix("field"), seen=sn)
                     self.vehicles_area(run, col, kind, mtn=mtn_)      # the field behind the boundary: no film sees it (ESTIMATED)
                 else:
                     for ix, pv, sn in parts:
                         total += self.crowd_line(ix, col, pv, rows, kind, self.mix_mountain() if mtn_ else self.mix(kind),
-                                                 bare_m=2.0 if self.film_on else None, seen=sn, groups=self.mtn_groups() if mtn_ else None)
+                                                 bare_m=2.0 if self.film_on else None, seen=sn, groups=self.mtn_groups(r["name"]) if mtn_ else None)
                 if not self.film_on or cov.mean() < 0.5:    # flags and bunting by rule only where no film covers
                     if kind in ("pub", "campsite", "car_park", "seats", "bank"):
                         self.flags(run, col, kind)

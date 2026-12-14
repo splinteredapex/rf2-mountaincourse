@@ -219,7 +219,12 @@ performance:
     Walls: {cast: solid, groups: 15}
     Bridges: {cast: solid, groups: 15}
     TreeShadow: {cast: solid, groups: 15}
-    TreeDapple: {cast: texture, groups: 15}   # crown hulls with leaf-gap holes (scenery.near_trees.dapple): sun flecks on the road
+    # crown hulls with leaf-gap holes (scenery.near_trees.dapple): sun flecks on the road. groups 14 = Medium and up, so
+    # a rig on the Low shadow setting sheds the alpha-tested dapple casters (review-v0.22.0 3, plan item 5). TreeShadow
+    # stays at 15, but with the dapple on it holds only the trunks (scenery._tree_hull puts every crown hull within
+    # tree_shadow_m in TreeDapple): at Low the tree crowns cast no shade on the road at all, only their trunks. That is
+    # the price of the lever. 15 = cast at Low too, as 0.22.0.
+    TreeDapple: {cast: texture, groups: 14}
     Buildings: {cast: solid, groups: 14}
     BldBack: {cast: solid, groups: 14}
     Roofs: {cast: solid, groups: 14}

@@ -1666,7 +1666,9 @@ class Dressing:
         air_back = {}
         # clip (0.20.0): stretches of one side where the film shows a surveyed run stopping short of what its 10 m
         # cells cover (Governor's Bridge: the boards end at the pad beside the pillar, they do not wrap the island)
-        clips = [(float(k_["from_m"]), float(k_["to_m"]), k_["side"], set(k_.get("kinds") or []))
+        # a clip may say `draw: fence_wire`: there the run is drawn as the permanent posts and wire the film shows
+        # instead of the typed kind (the Bungalow, 0.23.x: the 2025 row's tape where the 2023 film shows posts and wire)
+        clips = [(float(k_["from_m"]), float(k_["to_m"]), k_["side"], set(k_.get("kinds") or []), k_.get("draw"))
                  for k_ in c.get("clip") or [] if k_.get("enabled", True)]
         for q, a, b, side_, kind, mat, hcl, sbk, notes, src in rows:
             a, b = min(a, b), max(a, b)
@@ -1694,9 +1696,13 @@ class Dressing:
                     if not cells:
                         continue
                 on = (st0 >= a) & (st0 <= b) & np.isin(cell, cells)
-                for f0, f1, fs, fk in clips:
+                as_wire = np.zeros(len(st0), bool)
+                for f0, f1, fs, fk, fd in clips:
                     if fs in (sd, "B") and (not fk or kind in fk):
-                        on &= ~((st0 >= f0) & (st0 <= f1))
+                        if fd == "fence_wire":
+                            as_wire |= on & (st0 >= f0) & (st0 <= f1)
+                        else:
+                            on &= ~((st0 >= f0) & (st0 <= f1))
                 pitwall = np.zeros(len(st0), bool)
                 if col == getattr(sc, "pit_side", 0):
                     # the pit strip's own side only (the far side has its boards); beside the pit wall the boards stand
@@ -1748,6 +1754,9 @@ class Dressing:
                         d2 = dd[sub]
                         if kind == "panels":
                             sc._panels(self.lay, d2, mat or "barrier_yellow", self.surface, self.P)   # the colour the films show (Chris 12 Dec)
+                        elif kind == "tape" and as_wire[k[sub]].mean() > 0.5:
+                            sc._wall(self.lay, d2, 1.1, 0.06, "fence_wire", self.surface, self.P)   # posts and wire (logs its edge)
+                            stats["tape_as_fence_wire"] = stats.get("tape_as_fence_wire", 0) + int(len(sub) * every * self.step)
                         elif kind == "tape":
                             sf.tape_fence(self.lay, d2, self.surface(d2[:, 0], d2[:, 1]), self.P)
                             sc.__dict__.setdefault("edge_log", []).append((d2, 1.0, 0.05, "tape", "RaceDay", 0.0))

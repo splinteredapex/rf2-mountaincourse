@@ -136,7 +136,11 @@ mountain:
   spots:
     "Ramsey Hairpin":   {per10: 10.0, rows: 2}   # outside: both films nobody; race-day share 0.2 -> 2 per 10 m
     "Gooseneck":        {per10: 8.0,  rows: 2}   # 2023 860-862 s: 6 / 29 m, 10 / 37 m, 15-20 / 26 m (about 2-7 per 10 m)
-    "Bungalow":         {per10: 6.0,  rows: 2}   # 2025 race day about 6 per 10 m; 2023 3-5 per 10 m
+    # Bungalow depth_m (review-v0.22.0 plan item 3, with the ground shape at 49,380-49,600 R in course.yaml): the groups
+    # spread 0-14 m up the field behind the front row, fence to the car line (cars from 18 m), not 0-12 m along the
+    # crest of the old cut bank. SEEN 2023 1023.6-1026.7 s: seated groups across the field from the fence to the cars.
+    # ESTIMATED: 14. Delete depth_m = the groups' 0-12 m, as 0.22.0.
+    "Bungalow":         {per10: 6.0,  rows: 2, depth_m: [0.0, 14.0]}   # 2025 race day about 6 per 10 m; 2023 3-5 per 10 m
     "Hailwood's Rise":  {per10: 2.5,  rows: 2}   # 2023 8 / 85 m L, 2025 8-10 / 54 m L, 20 / 130 m L: 1-2 per 10 m
     "Keppel Gate":      {per10: 3.0,  rows: 1}   # 2023 1117-1118 s: "a few figures among parked cars and campervans"
   # cars, vans and campers at the Mountain's car-park spots and the film's car rows: one line on level ground behind
@@ -181,6 +185,12 @@ kinds:
 # portable toilets with a moulded cabin, door, vent and roof cap, no logos; motorbikes drawn afresh with a solid tank,
 # seat and bars. One opaque material `camp_kit` (2048 x 2048) for all but the bikes (crowd atlas). Each part switches
 # alone; enabled: false = the 0.19.2 models.
+# Parked cars (pipeline/crowds.py vehicle; review-v0.22.0 finding 2: "the cars are dark low-poly boxes"): each side
+# leans in by up to tumblehome_m from the belt line to the roof (vans and campers half), so the glasshouse narrows as on
+# a real car. Same triangles. ESTIMATED 0.16 m (a car's roof is about 0.3 m narrower than its body). enabled: false = the
+# slab-sided boxes of 0.22.0. All parked cars, not only the Mountain's.
+car_shape: {enabled: true, tumblehome_m: 0.16}
+
 camp_kit:
   enabled: true
   campers: true

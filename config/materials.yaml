@@ -267,6 +267,14 @@ texture_budget:
     # moor colour: [118, 105, 98] rendered hue 47 (too orange, pinkish); the 2023 film's moor at 46.9 and 49.5 km samples
     # about RGB (132, 128, 103), hue 55-61, sat 0.14-0.22 (14 Dec, out/mountain_spect sheets). Shifted toward green
     # (estimated render: hue ~54, sat ~0.22); brightness left alone (Chris's in-game captures read darker than renders).
+    # Third look (14 Dec, review-v0.22.0 finding 6 / plan item 6), NOT applied: the offline grade's cast was taken out
+    # using the road as the neutral reference (0.22.0 section render at 49,490 against the 2023 frame at 49,500, 1025 s;
+    # sunlit both). Render/film road per channel 1.08, 1.17, 1.11. Cast-corrected moor: the left hill (far, sunlit) render
+    # 162, 148, 122 against the film's 137, 129, 100 (G/R 0.91 against 0.94); the left verge 179, 157, 136 against
+    # 135, 131, 97 (G/R 0.88 against 0.97). So the moor reads 15-30 % too bright, a little red and a little blue. Not solid
+    # enough to change: two regions disagree by 2x on the step, it rests on the road being right, the grade's saturation
+    # x 1.5 is not linear, the GoPro exposes for the sky, and review-v0.22.0 itself asks for in-game captures. If the
+    # in-game capture at 47,750 / 49,490 agrees (moor brighter and redder than the film), try about [92, 89, 80] here.
     moor_olive:   {on: true, set: {materials.scrub.colour: [112, 104, 101], materials.moor_grass.colour: [112, 104, 101],
                                    materials.moor_bank.colour: [112, 104, 101], materials.moor_verge.colour: [112, 104, 101]}}
 
@@ -690,7 +698,7 @@ materials:
   # 14 Dec: the Mountain's gravel and stone-chip verge strips (course.yaml scenery.verge_strips; 2023 onboard 1012-1026 s,
   # the Bungalow approach: pale grey stone chips along the edge line). The gravel floor photo grain under a pale grey;
   # ESTIMATED colour (the film's sunlit chips read about sRGB 150-170 grey, a touch warm).
-  verge_stone:     {shader: two_stage, detail: gravel,  macro: {gen: ground, tile_m: 32, var: 0.10, hue: 0.02}, colour: [150, 146, 136], spec: [0.05, 8], vcol: 0.12}
+  verge_stone:     {shader: two_stage, detail: gravel,  macro: {gen: ground, tile_m: 32, var: 0.10, hue: 0.02}, colour: [94, 95, 101], spec: [0.05, 8], vcol: 0.12}
   sand:            {shader: two_stage, detail: sand,    macro: {gen: ground, tile_m: 32, var: 0.08, hue: 0.02}, colour: [176, 162, 128], spec: [0.05, 8]}
   rock:            {shader: two_stage, detail: rockface, macro: {gen: wall, tile_m: 32}, colour: [108, 104, 97], spec: [0.08, 10], vcol: 0.15}
   water:           {shader: bump, detail: water, colour: [42, 56, 62], reflect: 0.5, spec: [0.8, 60]}
