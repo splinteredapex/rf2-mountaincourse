@@ -518,3 +518,5 @@ Knobs: `density_scale` (all spot crowds), `background`, per-kind `fill`, `marsha
 38,300 people, 4,234 car park items, 839 campsite items, 49 cars on drives, 560 sheep. Worst view at
 Full 693,000 triangles / 1,081 objects (v12 685,000 / 1,075). Texture memory: one 2048 atlas, about
 5 MB with mips.
+
+**Chris, 14 Dec 2026 (cards):** keep the crowd at the films (film.cap.rate 1.0, about 14,100 people off the Mountain); seated verge spectators may sit 0.6-0.7 m from the tarmac where a film shows them seated at the hedge foot (standing crowds keep 1.5 m).
