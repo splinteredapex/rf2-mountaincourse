@@ -88,6 +88,48 @@ def _cfg():
     return (yaml.safe_load(p.read_text()) or {}) if p.exists() else {}
 
 
+# White plastic chairs (review-v0.28.0 finding 7: Braddan's seated row sits on white plastic chairs, SEEN 2023 onboard
+# 82.28-83.21 s; the rendered people sit on red and blue camping chairs). With crowds.yaml film.busy.seated.white_chairs
+# these seated cells get their chair recoloured white in the atlas (cell -> chair hue, hue tolerance, least saturation:
+# the cells whose clothes share no hue with the chair) and are kept for the seated rows; every other seated person
+# uses the rest. ESTIMATED: the white's shade (0.86).
+WHITE_CHAIR_CELLS = {64: (0.0, 0.04, 0.35), 67: (0.0, 0.04, 0.35), 68: (0.6, 0.06, 0.3), 70: (0.6, 0.06, 0.3)}
+
+
+_WHITE_ON = {}
+
+
+def white_chairs_on():
+    """crowds.yaml film.busy.seated.white_chairs (false = as 0.28.0: every seated cell, coloured chairs)."""
+    if "on" in _WHITE_ON:
+        return _WHITE_ON["on"]
+    sc_ = ((((_cfg().get("film") or {}).get("busy") or {}).get("seated")) or {})
+    _WHITE_ON["on"] = bool(sc_.get("enabled", False) and sc_.get("white_chairs", False)) and os.environ.get("CROWD_SEATED", "1") != "0"
+    return _WHITE_ON["on"]
+
+
+def seated_cells(white=False):
+    """The seated cells to draw from: the white-chair cells for film.busy.seated rows, the others elsewhere."""
+    if not white_chairs_on():
+        return SEATED
+    return sorted(WHITE_CHAIR_CELLS) if white else [i for i in SEATED if i not in WHITE_CHAIR_CELLS]
+
+
+def _whiten_chair(img, hue, tol, smin, white=(0.86, 0.86, 0.84)):
+    """img (RGBA floats) with the chair's pixels (its hue, saturated) turned white plastic, keeping their shading."""
+    import matplotlib.colors as mc
+    rgb = np.clip(img[..., :3], 0, 1)
+    hsv = mc.rgb_to_hsv(rgb)
+    dh = np.abs(((hsv[..., 0] - hue + 0.5) % 1.0) - 0.5)
+    m = (dh < tol) & (hsv[..., 1] > smin) & (img[..., 3] > 0.05)
+    if not m.any():
+        return img
+    lum = np.clip(hsv[..., 2] / float(np.median(hsv[..., 2][m])), 0.4, 1.25)[..., None] * np.array(white)
+    out = img.copy()
+    out[..., :3] = np.where(m[..., None], np.clip(lum, 0, 1), rgb)
+    return out
+
+
 def marshal_cfg():
     """config/crowds.yaml `marshals`; MARSHALS=0200 in the environment gives the 0.20.0 marshals (old look, the every_m
     rule, groups up to 4, no wavers) without touching the config, to build a before for comparison."""
@@ -783,6 +825,11 @@ def _atlas(seed=7, k=1) -> np.ndarray:
             put(f"s{i}", img)
             big = np.asarray(Image.fromarray((img * 255).astype(np.uint8), "RGBA").resize((256, 512), Image.LANCZOS), float) / 255
             put(f"p{i}", big)
+    if white_chairs_on():
+        for i, (h_, t_, s_) in WHITE_CHAIR_CELLS.items():
+            for nm_ in (f"p{i}", f"s{i}"):
+                x, y, w, h = CELLS[nm_]
+                out[y:y + h, x:x + w] = _whiten_chair(out[y:y + h, x:x + w], h_, t_, s_)
     mpath = ROOT / "assets/crowd/marshals.png"
     if (marshal_cfg().get("look") or {}).get("enabled", True) and mpath.exists():
         # the course marshals (tools/render_marshals.py): orange overalls or jackets, caps, radios; standing, arms
@@ -1111,7 +1158,7 @@ class Life:
             return
         import raceday
         d, sc = self.d, self.sc
-        fh = self.film.film_heads(notes=bool(fc.get("heads_from_notes", True)))
+        fh = self.film.film_heads(notes=bool(fc.get("heads_from_notes", True)), fixes=fc.get("heads_fixes"))
         cell = (sc.st // raceday.CELL).astype(int)
         rate = np.full((d.n, 2), np.nan)
         seg = np.full((d.n, 2), -1, int)
@@ -1442,9 +1489,15 @@ class Life:
         z_ref = self.pos(j, col, max(strip - 0.3, 0.0))[2]     # the pit lane at its outer edge (on the road plane)
         top = z_ref + float(cf.get("top_m", 0.0))
         u_ = float(np.clip(u if u is not None else far_ + 1.5, far_ + 0.45, far_ + dep - 0.45))
+        # clear_m / test_back (0.29, review-v0.28.0 finding 3): the step was raised until the first person asked for
+        # cleared the wall by 0.00 m, so everyone deeper on it stayed 0.01-0.03 m hidden (22 of 172 seen at 30-69 L).
+        # test_back: raise for someone at the step's back; clear_m: by this much (heads and shoulders). 0 / false = as 0.28.
+        need_ = float(cf.get("clear_m", 0.0))
+        if cf.get("test_back", False):
+            u_ = far_ + dep - 0.45
         if self.sight_on:
             for k_ in range(int(round(float(cf.get("raise_max_m", 0.3)) / 0.1)) + 1):
-                if self.sight_margin(j, col, u_, top + 0.1 * k_, strict=False) >= 0.0:
+                if self.sight_margin(j, col, u_, top + 0.1 * k_, strict=False) >= need_:
                     if k_:
                         self.dbg["sf_step_raised"] = self.dbg.get("sf_step_raised", 0) + 1
                     top += 0.1 * k_
@@ -1740,6 +1793,19 @@ class Life:
                         break
                     run.append(run[-1] + 1)
                 mx_ = int(float(stg.get("max_run_m", 0.0)) / d.step) if stg.get("enabled", False) else 0
+                min_p = int(stg.get("min_people", 0)) if stg.get("enabled", False) else 0
+                if st_ == "staging" and min_p > 0:
+                    # edges.support.staging.min_people (review-v0.28.0 finding 6): timber staging only under three or more;
+                    # fewer stand on an earth bank at the same top (the films show one or two on a bank, garden or field
+                    # edge, not on a brown box)
+                    on_run = sum(1 for v in self.sup_of.values() if v[1] == col and v[0] in set(run))
+                    if on_run < min_p:
+                        for k in run:
+                            g_ = self.sup[(k, col)]
+                            if g_ is not None:
+                                self.sup[(k, col)] = (g_[0], g_[1], g_[2], "bank")
+                        st_ = "bank"
+                        self.dbg["staging_few_to_bank"] = self.dbg.get("staging_few_to_bank", 0) + 1
                 if st_ == "staging" and mx_ > 0 and len(run) > mx_:
                     # timber along the busiest max_run_m only; the rest an earth bank at the same top
                     on_k = np.array([sum(1 for v in self.sup_of.values() if v == (k, col)) for k in run])
@@ -2022,7 +2088,7 @@ class Life:
             # film.busy.seated: the film shows them seated on chairs behind the barrier (Braddan, 2023 82.9 s)
             self._seat = bool(seat_rows_) and any(a_ <= float(sc.st[j]) <= b_ and s_ in ("LR"[col], "B")
                                                   for a_, b_, s_ in seat_rows_)
-            mix = SEATED if self._seat else mix0_
+            mix = seated_cells(white=True) if self._seat else mix0_
             # junction mouths: people stand either side of the side road (free() refuses the side road)
             lam = per10 * d.step / 10.0
             seg_ = None
@@ -2048,7 +2114,7 @@ class Life:
                         x, y, z, t, f = self.pos(j, col, b_, self.rng.uniform(-d.step / 2, d.step / 2))
                         if self.free(x, y, 0.4):
                             tag0, self.tag = self.tag, "verge_seated"
-                            self.person(x, y, z, f, t, SEATED, scale=(0.9, 1.0))
+                            self.person(x, y, z, f, t, seated_cells(), scale=(0.9, 1.0))
                             self.tag = tag0
                             if self.people > p0_:
                                 self.dbg["verge_seated"] = self.dbg.get("verge_seated", 0) + 1
@@ -2170,7 +2236,7 @@ class Life:
         m = (self.c.get("kinds") or {}).get(kind, {})
         seated = m.get("seated_share", 0.15)
         out = STANDING * 3 + BACKS
-        out += SEATED * max(0, int(round(seated * 10)))
+        out += seated_cells() * max(0, int(round(seated * 10 * len(SEATED) / len(seated_cells()))))
         out += KIDS
         out += FLAG_WAVERS if m.get("flags", True) else []
         return out
@@ -2180,8 +2246,8 @@ class Life:
         standing or seen from behind, a few children; no flag wavers."""
         s_ = float(np.clip(float(self.mtn.get("seated_share", 0.6)), 0.0, 0.95))
         stand = STANDING + BACKS + KIDS
-        m_ = int(round(s_ * len(stand) / max(len(SEATED) * (1.0 - s_), 1e-6)))
-        return stand + SEATED * max(m_, 0)
+        m_ = int(round(s_ * len(stand) / max(len(seated_cells()) * (1.0 - s_), 1e-6)))
+        return stand + seated_cells() * max(m_, 0)
 
     def mtn_groups(self, spot=None):
         """(size, spread m, depth m) of the Mountain's groups (config `mountain.groups`); a spot in `mountain.spots`
@@ -2290,7 +2356,9 @@ class Life:
                                                      rows, "field", self.mix_mountain(), seen=sn, groups=self.mtn_groups(r["name"]))
                         else:
                             total += self.crowd_line(ix, col, pv * 0.6, rows, "field", self.mix("field"), seen=sn)
+                    self._spot_name = r["name"]
                     self.vehicles_area(run, col, kind, mtn=mtn_)      # the field behind the boundary: no film sees it (ESTIMATED)
+                    self._spot_name = None
                 else:
                     for ix, pv, sn, th_ in parts:
                         self._thin = when_empty_ if th_ else None
@@ -2396,6 +2464,12 @@ class Life:
             mv = self.mtn.get("vehicles") or {}
             v.update({k_: mv[k_] for k_ in ("start_m", "row_gap_m", "spacing_m", "fill", "bike_share") if k_ in mv})
             v["depth_m"] = float(v.get("row_gap_m", 6.5)) * int(mv.get("rows", 1)) - 0.01
+        # crowds.yaml spot_vehicle_fixes: a published spot's field set back where the films show something else at the
+        # road (Braddan Bridge TT campsite, review-v0.28.0 finding 7)
+        for fx_ in self.c.get("spot_vehicle_fixes") or []:
+            if fx_.get("enabled", True) and fx_.get("name") == getattr(self, "_spot_name", None):
+                v.update({k_: fx_[k_] for k_ in ("start_m", "depth_m", "fill") if k_ in fx_})
+                self.dbg["spot_vehicle_fixes"] = self.dbg.get("spot_vehicle_fixes", 0) + 1
         depth = v.get("depth_m", 40.0)
         start = v.get("start_m", 6.0)
         row_gap = v.get("row_gap_m", 6.5)

@@ -730,9 +730,14 @@ class Scenery:
         if ap:                                          # concrete between the pit lane and the Grandstand (photographs 2013-2023)
             stations = np.arange(ap["from_m"], ap["to_m"] + 1, 5.0)
             near, far = [], []
+            ps_ = getattr(self, "pit_shift", None)
+            xl_ = getattr(self, "exit_lane", None) or {}
             for s_ in stations:
                 _, i = self._at(s_, 0.0)
-                near.append(self._at(s_, side * (self.half[i] + pit_width - 0.5))[0])
+                w_ = pit_width
+                if xl_.get("enabled", False) and s_ >= float(xl_["from_m"]) and ps_ is not None and len(ps_) == len(self.st):
+                    w_ = max(float(ps_[i]), 0.5)        # pit.exit_lane: the apron comes in to the narrowed strip
+                near.append(self._at(s_, side * (self.half[i] + w_ - 0.5))[0])
                 far.append(self._at(s_, side * (self.half[i] + ap["to_beyond_edge_m"]))[0])
             area = Polygon(near + far[::-1]).buffer(0)
             self.stats["grandstand_apron_m2"] = int(area.area)
@@ -770,6 +775,12 @@ class Scenery:
         def run(a, b, off):
             return np.array([self._at(s_, off)[0] for s_ in np.arange(a, b + 0.1, 2.0) if self._in_sec(s_)]).reshape(-1, 2)
         w = gs.get("pit_wall")
+        xl_ = getattr(self, "exit_lane", None) or {}
+        if w and xl_.get("enabled", False):
+            # pit.exit_lane (course.yaml): the pit wall, its refuelling stands and the exit hut end where the strip starts
+            # to narrow (SEEN 2023 onboard 11.3 s: the brown hut at the wall's end, the lane funnelling into one lane
+            # along the stone wall beyond it). ESTIMATED: the station (the map's fence ends at -10)
+            w = {**w, "to_m": min(float(w["to_m"]), float(xl_["from_m"]))}
         if w:                                           # between the road and the pit lane
             _, i = self._at(w["from_m"], 0.0)
             d = run(w["from_m"], w["to_m"], side * (self.half[i] + w["gap_m"]))
@@ -785,7 +796,8 @@ class Scenery:
             fs_ = gs.get("fuel_stands")
             if fs_ and fs_.get("enabled", True):        # refuelling stands along the pit side of the wall
                 k_ = 0
-                for s_ in np.arange(fs_["from_m"], fs_["to_m"] + 0.01, float(fs_.get("pitch_m", 3.4))):
+                fs_to = min(float(fs_["to_m"]), float(w["to_m"]) - 4.0) if xl_.get("enabled", False) else fs_["to_m"]
+                for s_ in np.arange(fs_["from_m"], fs_to + 0.01, float(fs_.get("pitch_m", 3.4))):
                     if not self._in_sec(s_):
                         continue
                     q, i = self._at(s_, side * (self.half[i] + w["gap_m"] + 0.15))
@@ -5686,7 +5698,10 @@ class Scenery:
                 continue
             for side in ("L", "R") if f_["side"] == "B" else (f_["side"],):
                 for c10 in range(max(0, int(float(f_["from_m"]) // 10)), min(n10, int(np.ceil(float(f_["to_m"]) / 10)))):
-                    best[(side, c10)] = (6, f_["value"], f_.get("height", ""), str(f_.get("setback", "")), f_.get("top", ""), "", "")
+                    # rail: a railing on the fix's wall, as the survey rows' "look|TOP" (Braddan Bridge right, review-v0.28.0
+                    # finding 3: galvanised tubular rails and mesh, "metal_grey+V|TOP"); none by default
+                    best[(side, c10)] = (6, f_["value"], f_.get("height", ""), str(f_.get("setback", "")), f_.get("top", ""),
+                                         str(f_.get("rail", "")), "")
                     cell_note[(side, c10)] = f_.get("why", "")
                     if f_.get("wall_behind") and self.c.get("survey_edge_wall_behind", True):
                         cell_behind[(side, c10)] = f_["wall_behind"]

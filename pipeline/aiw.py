@@ -177,6 +177,26 @@ def speed_profile(X, Y, Z, ai, brake_scale=None, corner_scale=None, careful=None
     return v * ai.get("speed_scale", 0.92), corner, ds
 
 
+def pit_strip_width(pit, rel):
+    """Width (m beyond the road edge) of the pit strip at `rel` metres past the pit's start (sections.<s>.pit in
+    config/course.yaml): the full width_m, eased in and out over taper_m, and with pit.exit_lane enabled narrowed
+    past the pit wall's end to the one exit lane the film shows (review-v0.28.0 finding 4: 2023 onboard 11.3-15.1 s,
+    one grey lane about 3.5-4 m between the road's edge line and the stone wall from about +10 m). exit_lane: from_m
+    (lap stations, as start_m) where the strip starts to narrow, to_m where it is width_m. Used by build_track (the
+    drawn strip, the walls and crowd behind it) and here (the pit-lane waypoints)."""
+    rel = np.asarray(rel, dtype=float)
+    tp, pl = float(pit["taper_m"]), float(pit["length_m"])
+    w = float(pit["width_m"]) * np.clip(np.minimum(rel / tp, (pl - rel) / tp), 0.0, 1.0)
+    xl = pit.get("exit_lane") or {}
+    if xl.get("enabled", False):
+        a = float(xl["from_m"]) - float(pit["start_m"])
+        b = float(xl["to_m"]) - float(pit["start_m"])
+        u = np.clip((rel - a) / max(b - a, 1e-6), 0.0, 1.0)
+        u = u * u * (3.0 - 2.0 * u)
+        w = np.minimum(w, float(pit["width_m"]) + (float(xl["width_m"]) - float(pit["width_m"])) * u)
+    return w
+
+
 def yaw_of(fx, fz):
     """Heading as the game writes it for a car facing along (fx, fz)."""
     return (math.atan2(fx, fz) + 2 * math.pi) % (2 * math.pi) - math.pi
@@ -263,7 +283,11 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
     pit = info["pit"]
     right = 1.0 if pit.get("side", "left") == "right" else -1.0
     p0, p1 = pit["from_m"], pit["from_m"] + pit["length_m"]              # pit strip, from station 0 (not the timing line, which is finish_m)
-    taper = cfg["sections"][section]["pit"]["taper_m"]
+    pit_cfg = cfg["sections"][section]["pit"]
+    taper = pit_cfg["taper_m"]
+    xl = pit_cfg.get("exit_lane") or {}
+    if xl.get("enabled", False) and xl.get("team_spacing_m"):
+        TEAM_SPACING_M = float(xl["team_spacing_m"])       # pit.exit_lane: the boxes end before the strip narrows
     gap, lane_w = pitcfg.get("wall_gap_m", 0.0), pitcfg.get("lane_width_m", 5.0)
     at_wall = pitcfg.get("layout", "lane_at_wall") == "boxes_at_wall"
     if at_wall:
@@ -282,6 +306,14 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         box_m = gap + lane_w + float(pitcfg.get("box_from_lane_m", (pit["width_m"] - gap - lane_w) / 2))
         gar_m = box_m + 2.4                                # garage row 2.4 m behind the boxes
     lane_off = lambda half: right * (half + lane_m)        # noqa: E731  lane centre
+
+    def lane_off_at(st_, half):
+        """The lane centre at lap station st_: lane_m, brought in where pit.exit_lane narrows the strip (the car stays
+        clear_m inside the strip's edge, where the exit wall stands beyond)."""
+        if not xl.get("enabled", False):
+            return lane_off(half)
+        w_ = float(pit_strip_width(pit_cfg, np.mod(st_ - p0, lap)))
+        return right * (half + max(min(lane_m, w_ - lane_w / 2 - float(xl.get("clear_m", 0.3))), 1.2))
     box_off = lambda half: right * (half + box_m)          # noqa: E731  box row centre
     gar_off = lambda half: right * (half + gar_m)          # noqa: E731  garage row centre
     reach = gar_m + 1.0                                    # a car about 2 m wide
@@ -383,6 +415,13 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
     into = float(((track.get("timing") or {}).get("gate") or {}).get("pit_into_lane_m", 0.0))   # the pit gates (build_track.py)
     if box_s[-1] + 22.0 > p1 - taper - into:    # last garage spot and the two AUX spots before xpitout
         sys.exit(f"pit strip too short for {teams} teams: lengthen sections.{section}.pit.length_m")
+    if xl.get("enabled", False):
+        # pit.exit_lane: every garage spot on the full strip, and the AUX spots (box row) where the strip still holds them
+        if box_s[-1] + 5.0 > float(xl["from_m"]):
+            sys.exit(f"aiw: the last garage spot ({box_s[-1] + 5.0:.0f} m) is past pit.exit_lane.from_m: lower team_spacing_m")
+        w_aux = float(pit_strip_width(pit_cfg, np.mod(box_s[-1] + 21.0 - p0, lap)))
+        if w_aux < box_m + 1.0 + 0.5:
+            sys.exit(f"aiw: the last AUX spot ({box_s[-1] + 21.0:.0f} m) is where the strip is {w_aux:.1f} m wide: lower team_spacing_m")
 
     L = []
     a = L.append
@@ -568,7 +607,7 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
             lane_to_box[nl] = base + bi * 2 + 1            # the approach waypoint
     for j, st in enumerate(lane_s):                     # pit lane: branch 1, from `entry` to `exit_`
         half = at(st)[3]
-        pos, f, r, _ = beside(st, lane_off(half))
+        pos, f, r, _ = beside(st, lane_off_at(st, half))
         pos = (pos[0], at(st)[0][1] - crossfall * half, pos[2])
         near = idx(st)
         waypoint(pos, f, r, (0.0, -1.0, 1.0, 0.0)[:len(paths)], (2.0, 2.0, 2.5, 2.5, 2.5, 2.5), -1.0, score(st), 1, 0,
