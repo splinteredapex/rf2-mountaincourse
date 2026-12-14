@@ -102,10 +102,11 @@ sign zoomed where one showed. Downloads stayed in `work/geograph/` (not committe
 | station | side | sign (film) | text | source | verdict |
 | --- | --- | --- | --- | --- | --- |
 | 1,773 | L | green map-type advance sign, Quarterbridge (2023 film 47.2 s) | ahead (airport) Castletown / The South (A5); left Douglas; right Peel (A1); double roundabout | Geograph 2389976, David Dixon, 27 Apr 2011 | **add** (drawn) |
-| 2,456 | L | green map-type sign, mini-roundabout, white panel beneath, Braddan | "Peel" on the left arm only (film) | no photo shows it | open |
+| 2,456 | L | green map-type sign, mini-roundabout, white panel beneath, Braddan | left Peel A1; upper right hospital H, A&E, A6 | Google Street View May 2017 (Chris) | **add** (drawn) |
 | 6,450 | R | green flag at the Glen Vine mouth | - | 1883772 (2010) and 7602953 (2023) show the mouth, not the sign | open |
 | 7,399 | L | three-panel green advance sign before Crosby | - | none found | open |
-| 12,359 | L | green stack sign in the field corner after Ballacraine | - | none found (7603610, 1854535 face the other way) | open |
+| 12,140 | L | green stack sign, the last before Ballacraine crossroads (2023 244.4 s) | up Peel A1; left Castletown A3; right Ramsey A3 / Kirk Michael | Google Street View Apr 2010 (Chris) | **add** (drawn) |
+| 12,359 | L | green sign in the field corner AFTER the Ballacraine turn (A3) | - | none found (7603610, 1854535 face the other way) | open |
 | 20,333 | L / R | green flag on the wall; white two-arm fingerpost (Barregarrow crossroads) | - | none found near the crossroads (8396936-8 miss it) | open |
 | 22,755 | L | green sign at the wide mouth | - | none found (5743100 misses it) | open |
 | 24,251 | R | two green flags on the bank, Rhencullen | - | 1883634 (2010) and 5551002 show the bank without them | open |
@@ -121,10 +122,44 @@ the left and right names under their arms, route numbers yellow in brackets. The
 at the urban x-height (about 1.8 x 1.0 m, ESTIMATED from the photo); lower edge 1.0 m (ESTIMATED). The film (2023) and
 the photo (2011) show the same layout; the text is the 2011 text (ESTIMATED unchanged).
 
+## Braddan and Ballacraine from Chris's Street View screenshots; parish welcome signs (14 Dec 2026)
+
+Chris sent Google Street View screenshots (reference only: not committed, not copied into assets).
+
+- **Braddan, 2,456 m L** (May 2017; 2023 film 70.9 s shows the same pair): a green map-type sign, a mini-roundabout
+  drawn as a white three-armed Y (`symbol=mini_roundabout_y`), "Peel" with a yellow "A1" on the left arm, the hospital
+  H square, a red A&E panel and a yellow "A6" on the upper-right arm (`hospital:`), route numbers without brackets.
+  Size about 1.47 x 1.30 m (`x=0.095`), on two grey posts on the bank behind the low wall (mount `behind_wall`, 2.0 m
+  beyond the road edge): ESTIMATED from the screenshot.
+- **Parish welcome sign beneath it** (Chris: "These are used around the island when crossing parish boundaries"):
+  kind `parish_welcome`, text `Braddan / Failt Erriu dys Braddan`, mount `under_direction` (the same posts, as wide as
+  the green sign, 0.8 its height, lower edge 1.6 m). Face `sign_faces.draw_parish_welcome`: white panel, thin blue-grey
+  double border with corner scrolls, "Welcome to" in dark blue serif, the name in blue serif capitals, the Manx line
+  beneath; the emblem is a plain stylised shield of our own, not the parish crest (ESTIMATED). Switch:
+  `config/signs.yaml` `parish_welcome.enabled`. Others stand on two posts of their own (`size_m`, `lower_edge_m`).
+- **Film survey for other parish signs**: a detector run over the whole 2023 lap (every 2nd frame: white low-saturation
+  rectangles with dark blue lettering, tracked over 4+ samples) and over Harrison 2025, plus contact sheets at Union
+  Mills, Greeba Bridge, Glen Helen, Ballaugh, Ramsey and Governor's Bridge. The 2023 run found the Braddan panel and no
+  other welcome sign; the Harrison run is swamped by the sidecar's own bodywork (a bolt on the red fairing) and missed
+  even Braddan, so it proves nothing. Per the films-only rule only Braddan is placed. Still to check: the other
+  boundaries in a third film or from Chris's screenshots (race-day padding and boards may hide them in June films).
+- **Ballacraine stack sign, 12,140 m L** (Apr 2010; 2023 film 244.4 s, passed about 244.8 s): the 12,359 L row is a
+  different sign, after the turn on the A3. Three panels, `up|Peel|A1|tourist // left|Castletown|A3|plane //
+  right|Ramsey;Kirk Michael|A3|heritage` (style `green_stack`, face `draw_direction_stack`, about 1.76 x 1.57 m at
+  `x=0.09`, lower edge 1.2 m: ESTIMATED). Emblems are plain shapes of our own (red roundel with a white star, the plane,
+  a brown square with a white V). The 2010 white "The Story of Mann" panel beneath is not drawn: the 2023 film shows a
+  blue panel there instead (text not readable). Text assumed unchanged since 2010 (ESTIMATED).
+- **Ballacraine 30 terminals** (Apr 2010, yellow backing boards both sides): match the kept 12,203 L / 12,213 R pair of
+  `data/sign_audit.csv` (2023 film 246.5 s); no change.
+- **Orange corner-approach boards before Ballacraine** (Sept 2010, one each side, the right one reads "BALLA CRAINE"):
+  these are the old TT corner name boards. The 2023 film (240.6-243.1 s, 11,880-12,040 m) shows none there, so
+  none are added. Note: the rule-made 2024-style corner board at 12,090 L (`data/corner_boards.csv`, ESTIMATED) is not
+  in the 2023 film either; the corner boards are outside this audit.
+
 ## Still to do
 
-1. Read the 11 real direction signs still open (table above) from Chris's screenshots or a later photo: the
-   advance signs at Braddan, Crosby, Ballacraine and Ballaugh are big and rider-facing, and a regular would miss them.
+1. Read the 9 real direction signs still open (table above) from Chris's screenshots or a later photo: the
+   advance signs at Crosby, after Ballacraine (12,359) and Ballaugh are big and rider-facing, and a regular would miss them.
 2. Place the real village name signs (Crosby, Glen Vine, Kirk Michael, Ballaugh, Sulby, Ramsey) where a film shows
    them, likely at the speed-limit terminals; none found in this pass.
 3. Re-check the seven UNCLEAR plates with a second film or a photo.

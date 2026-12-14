@@ -26,7 +26,12 @@ from types import SimpleNamespace
 import numpy as np
 import yaml
 
-from sign_faces import Faces, DIAGRAM, text_width_m, map_sign_layout, HEAVY, AMBER, BLACK, WHITE
+from sign_faces import Faces, DIAGRAM, text_width_m, map_sign_layout, stack_layout, parse_stack, HEAVY, AMBER, BLACK, WHITE
+
+# How far beyond the road edge a data/direction_sign_audit.csv row's posts stand, by its mount (else the verge default):
+# behind_wall = on the bank behind a low roadside wall (Braddan 2,456 m L, Street View 2017: the posts about 1.5 m
+# behind the wall; ESTIMATED)
+MOUNT_OFF = {"behind_wall": 2.0}
 
 KIND = "Signs"
 MATERIAL = "road_signs"
@@ -439,13 +444,27 @@ class Signs:
                     continue
                 j = min(near, key=lambda j: abs(j["i"] - i))
                 self.street_plate(j, j["name"], j["gv"], basis, h0=h0 or 0.55, off=1.0 if r["mount"] == "wall" else 1.4)
+            elif r["kind"] == "direction" and r["text"] and r["style"] == "green_stack":
+                # stack-type advance sign, one panel per destination (Ballacraine, Street View 2010 + 2023 film)
+                w_x, h_x, _ = stack_layout(r["text"])
+                x = parse_stack(r["text"])[1] or self.c["x_height_m"]["direction_urban" if self.urban(i) else "direction_rural"]
+                face = self.faces.add("direction_stack", round(w_x * x, 2), round(h_x * x, 2), text=r["text"])
+                self.add(i, side, 1 if r["facing"] == "with course" else -1, [face], basis=basis, what="direction_stack",
+                         text=r["text"], prio=3, h0=h0, ignore_gap=True, off=MOUNT_OFF.get(r["mount"]))
+                self.stats["direction_signs"] = self.stats.get("direction_signs", 0) + 1
             elif r["kind"] == "direction" and r["text"] and r["style"] == "green_map":
-                # map-type advance sign (Quarterbridge, 14 Dec 2026): face sized from its layout in x-heights
-                x = self.c["x_height_m"]["direction_urban" if self.urban(i) else "direction_rural"]
-                w_x, h_x, _ = map_sign_layout(r["text"])
+                # map-type advance sign (Quarterbridge, 14 Dec 2026): face sized from its layout in x-heights (the
+                # spec's x= wins: Braddan's was read from Street View)
+                w_x, h_x, L = map_sign_layout(r["text"])
+                x = L["spec"].get("x") or self.c["x_height_m"]["direction_urban" if self.urban(i) else "direction_rural"]
                 face = self.faces.add("direction_map", round(w_x * x, 2), round(h_x * x, 2), text=r["text"])
-                self.add(i, side, 1 if r["facing"] == "with course" else -1, [face], basis=basis, what="direction_map",
-                         text=r["text"], prio=3, h0=h0, ignore_gap=True)
+                front = [face]
+                under = self.parish_under(i, side, round(w_x * x, 2), round(h_x * x, 2))
+                if under:                                    # a parish welcome sign on the same posts, beneath
+                    front = [under, face]
+                    h0 = float(self.parish_cfg().get("under_lower_edge_m", h0 or 1.5))
+                self.add(i, side, 1 if r["facing"] == "with course" else -1, front, basis=basis, what="direction_map",
+                         text=r["text"], prio=3, h0=h0, ignore_gap=True, off=MOUNT_OFF.get(r["mount"]))
                 self.stats["direction_signs"] = self.stats.get("direction_signs", 0) + 1
             elif r["kind"] == "direction" and r["text"]:
                 text, _, ref = r["text"].partition("|")
@@ -464,6 +483,59 @@ class Signs:
                 self.add(i, side, 1 if r["facing"] == "with course" else -1, [face], basis=basis, what="place_name",
                          text=r["text"], prio=2, h0=h0)
                 self.stats["place_names"] = self.stats.get("place_names", 0) + 1
+
+    def parish_cfg(self):
+        return self.c.get("parish_welcome") or {}
+
+    def parish_load(self):
+        """Parish welcome signs (Chris 14 Dec 2026: "These are used around the island when crossing parish boundaries"):
+        the data/direction_sign_audit.csv rows of kind parish_welcome with verdict add, each one a film sighting (no
+        sign without one). Text `Braddan / Failt Erriu dys Braddan`. Mount `under_direction`: beneath the direction
+        sign at the same station and side, on its posts (Braddan, 2,456 m L); else on two posts of its own.
+        config signs.yaml `parish_welcome.enabled` (default true)."""
+        self._parish = []
+        cfg = self.parish_cfg()
+        if not cfg.get("enabled", True):
+            return
+        path = getattr(self.sc, "work", self.sc.root) / (self.c.get("direction_audit") or {}).get("csv", "data/direction_sign_audit.csv")
+        if not path.exists():
+            return
+        for r in csv.DictReader(path.open(encoding="utf-8")):
+            if r["kind"] != "parish_welcome" or r["verdict"] != "add" or not r["text"]:
+                continue
+            i = self.row_of(float(r["map_station_m"] or r["station_m"]))
+            if i is not None:
+                self._parish.append(dict(r=r, i=i, side=1 if r["side"] == "L" else -1, used=False))
+
+    def _parish_face(self, text, w, h):
+        return self.faces.add("parish_welcome", round(w, 2), round(h, 2), text=text)
+
+    def parish_under(self, i, side, w, h):
+        """The face of a parish welcome sign that hangs beneath the direction sign at row i (within 6 m, same side):
+        as wide as that sign and 0.8 of its height (Braddan, Street View 2017), else None."""
+        for q in getattr(self, "_parish", []):
+            if (not q["used"] and q["side"] == side and q["r"]["mount"] == "under_direction"
+                    and min(abs(q["i"] - i), self.n - abs(q["i"] - i)) * self.step <= 6):
+                q["used"] = True
+                self.stats["parish_welcome"] = self.stats.get("parish_welcome", 0) + 1
+                return self._parish_face(q["r"]["text"], w, h * float(self.parish_cfg().get("under_height_frac", 0.8)))
+        return None
+
+    def parish_rules(self):
+        """The parish welcome signs not hung beneath a direction sign: on two posts of their own, facing the traffic
+        the row gives, sized from config (ESTIMATED from the Braddan sign)."""
+        cfg = self.parish_cfg()
+        w, h = (float(v) for v in cfg.get("size_m", (1.45, 1.05)))
+        for q in getattr(self, "_parish", []):
+            if q["used"]:
+                continue
+            r = q["r"]
+            q["used"] = True
+            h0 = float(r["lower_edge_m"]) if r["lower_edge_m"] else float(cfg.get("lower_edge_m", 1.3))
+            self.add(q["i"], q["side"], 1 if r["facing"] == "with course" else -1, [self._parish_face(r["text"], w, h)],
+                     basis=f"seen ({r['film']} {r['film_t_s']} s; data/direction_sign_audit.csv); face ESTIMATED",
+                     what="parish_welcome", text=r["text"], prio=3, h0=h0, ignore_gap=True, off=MOUNT_OFF.get(r["mount"]))
+            self.stats["parish_welcome"] = self.stats.get("parish_welcome", 0) + 1
 
     def film_audit(self):
         """The other rule-made signs against the onboard films (Chris 14 Dec 2026: "keep a sign only if an onboard film shows
@@ -995,7 +1067,9 @@ class Signs:
         juncs = self.junctions()
         self.stats["junctions"] = len(juncs)
         self.junction_rules(juncs, divisions)
+        self.parish_load()
         self.audit_rules(juncs)
+        self.parish_rules()
         self.give_way_rules(juncs)
         self.point_rules(getattr(sc, "places", []))
         bus = self.faces.add("bus_stop", 0.42, 0.56)

@@ -5,9 +5,10 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
-from sign_faces import Faces, SYMBOLS, map_sign_layout, parse_map_spec  # noqa: E402
+from sign_faces import Faces, SYMBOLS, map_sign_layout, parse_map_spec, parish_lines, parse_stack, stack_layout  # noqa: E402
 
 QUARTERBRIDGE = "ahead=plane:Castletown;The South|A5 / left=Douglas / right=Peel|A1 / symbol=double_roundabout"
+BRADDAN = "left=Peel|A1 / right=hospital:|A6 / symbol=mini_roundabout_y / x=0.095"
 
 
 def test_map_sign_spec_and_layout():
@@ -19,6 +20,28 @@ def test_map_sign_spec_and_layout():
     assert 1.4 < w / h < 2.4                                  # wider than tall, as the sign in the photo
 
 
+def test_braddan_map_sign_and_parish_panel():
+    s = parse_map_spec(BRADDAN)
+    assert s["symbol"] == "mini_roundabout_y" and s["x"] == 0.095
+    assert s["left"] == dict(lines=["Peel"], ref="A1", plane=False)
+    assert s["right"]["hospital"] and s["right"]["lines"] == [] and s["right"]["ref"] == "A6"
+    w, h, _ = map_sign_layout(BRADDAN)
+    assert 0.8 < h / w < 1.0                                  # about square, as the Street View screenshot
+    assert 1.3 < w * s["x"] < 1.7                             # about 1.5 m wide
+    assert parish_lines("Braddan / Failt Erriu dys Braddan") == ("Welcome to", "BRADDAN", "Failt Erriu dys Braddan")
+
+
+BALLACRAINE = "up|Peel|A1|tourist // left|Castletown|A3|plane // right|Ramsey;Kirk Michael|A3|heritage // x=0.09"
+
+
+def test_ballacraine_stack_sign():
+    panels, x = parse_stack(BALLACRAINE)
+    assert x == 0.09 and [p["arrow"] for p in panels] == ["up", "left", "right"]
+    assert panels[2]["lines"] == ["Ramsey", "Kirk Michael"] and panels[2]["sym"] == "heritage"
+    w, h, rows = stack_layout(BALLACRAINE)
+    assert len(rows) == 3 and 1.5 < w * x < 2.0 and 1.3 < h * x < 1.8
+
+
 def test_atlas_packs_every_face():
     F = Faces(px_per_m=128)
     keys = [F.add("warn", 0.866, 0.75, symbol=s) for s in SYMBOLS]
@@ -28,7 +51,10 @@ def test_atlas_packs_every_face():
              F.add("place", 1.5, 0.6, lines=("Kirk Michael", "Balley Keeill Vaayl"), x_m=0.1, italic_last=True),
              F.add("direction", 1.4, 0.4, text="Peel", ref="A1", right=False, x_m=0.1),
              F.add("direction", 1.4, 0.4, text="Peel", ref="A1", right=True, x_m=0.1, style="green"),
-             F.add("direction_map", 1.82, 1.0, text=QUARTERBRIDGE)]
+             F.add("direction_map", 1.82, 1.0, text=QUARTERBRIDGE),
+             F.add("direction_map", 1.47, 1.3, text=BRADDAN),
+             F.add("parish_welcome", 1.47, 1.04, text="Braddan / Failt Erriu dys Braddan"),
+             F.add("direction_stack", 1.76, 1.57, text=BALLACRAINE)]
     assert F.add("speed", 0.6, 0.6, mph=30) in keys          # same parameters, same face
     img = F.pack()
     assert img.shape[1] == 2048 and img.shape[0] & (img.shape[0] - 1) == 0

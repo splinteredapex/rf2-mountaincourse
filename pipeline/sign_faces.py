@@ -39,6 +39,7 @@ FONT_DIRS = [Path(__file__).resolve().parents[1] / "assets/fonts", Path("/usr/sh
 HEAVY = ["Inter-Bold.otf", "LiberationSans-Bold.ttf", "DejaVuSans-Bold.ttf", "arialbd.ttf"]       # Transport Heavy
 MEDIUM = ["Inter-SemiBold.otf", "LiberationSans-Bold.ttf", "DejaVuSans-Bold.ttf", "arialbd.ttf"]  # Transport Medium
 ITALIC = ["Inter-SemiBoldItalic.otf", "LiberationSans-BoldItalic.ttf", "DejaVuSans-BoldOblique.ttf", "arialbi.ttf"]
+SERIF = ["LiberationSerif-Regular.ttf", "DejaVuSerif.ttf", "georgia.ttf", "times.ttf"]       # parish welcome signs
 
 
 def font(names, px):
@@ -328,7 +329,7 @@ DIAGRAM = {"bend_left": "512", "bend_right": "512", "double_bend_left": "513", "
            "speed": "670", "national": "671", "give_way": "602", "stop": "601.1", "no_overtaking": "632",
            "mini_roundabout": "611.1", "keep_left": "610", "chevron": "515.2", "bus_stop": "970",
            "place": "2402.1", "street": "street nameplate", "direction": "2101 (flag type)",
-           "direction_map": "2105 (map type)", "plate": "plate",
+           "direction_map": "2105 (map type)", "parish_welcome": "parish welcome (not TSRGD)", "direction_stack": "2104 (stack type)", "plate": "plate",
            "corner_board": "TT course board", "mile_board": "TT course mile marker"}
 
 
@@ -513,7 +514,10 @@ def parse_map_spec(spec):
     """A map-type advance direction sign (TSRGD diagram 2105-style; data/direction_sign_audit.csv style green_map):
     `ahead=plane:Castletown;The South|A5 / left=Douglas / right=Peel|A1 / symbol=double_roundabout`. Each arm:
     lines split by `;`, a route number after `|` (drawn yellow in brackets), `plane:` for the airport symbol.
-    symbol: roundabout, double_roundabout or mini_roundabout (else a plain crossroads)."""
+    symbol: roundabout, double_roundabout or mini_roundabout (else a plain crossroads), or mini_roundabout_y: a
+    three-armed Y about a mini-roundabout (Braddan, 2,456 m), its arms to the left and upper right, the route numbers
+    on their own line under the names, no brackets (Google Street View May 2017). `hospital:` before an arm's names
+    draws the hospital H square and a red A&E panel; `x=0.095` sets the sign's x-height in metres."""
     out = {"symbol": "roundabout"}
     for part in spec.split(" / "):
         k, _, v = part.partition("=")
@@ -521,10 +525,16 @@ def parse_map_spec(spec):
         if k == "symbol":
             out["symbol"] = v
             continue
+        if k == "x":                                 # x-height of this sign in metres (signs.audit_rules), not drawn
+            out["x"] = float(v)
+            continue
         txt, _, ref = v.partition("|")
         plane = txt.startswith("plane:")
-        out[k] = dict(lines=[s.strip() for s in txt.removeprefix("plane:").split(";") if s.strip()],
+        hosp = txt.startswith("hospital:")
+        out[k] = dict(lines=[s.strip() for s in txt.removeprefix("plane:").removeprefix("hospital:").split(";") if s.strip()],
                       ref=ref.strip(), plane=plane)
+        if hosp:                                     # hospital H square and a red A&E panel above the names
+            out[k]["hospital"] = True
     return out
 
 
@@ -534,6 +544,12 @@ def map_sign_layout(spec, measure=None):
     measure = measure or (lambda t: text_width_m(t, 1.0))
     s = parse_map_spec(spec)
     m, lh = 1.2, 2.2
+    if s["symbol"] == "mini_roundabout_y":
+        # Braddan (Street View 2017): about square, the names in the top corners, the Y in the lower half
+        wl = max([measure(t) for t in (s.get("left") or {}).get("lines", [])] + [0.0])
+        wr = max([measure(t) for t in (s.get("right") or {}).get("lines", [])] + [3.6 if (s.get("right") or {}).get("hospital") else 0.0])
+        w = max(15.5, wl + wr + 2 * m + 4.0)
+        return w, round(w * 0.88, 2), dict(spec=s, m=m, lh=lh, mapw=0.0, wa=0.0, wl=wl, wr=wr, ha=0.0)
     mapw = 10.0 if s["symbol"] == "double_roundabout" else 7.0
 
     def block_w(a):
@@ -577,6 +593,9 @@ def draw_direction_map(img, text="", x_px=40, **kw):
     d.rectangle([b, b, W - 1 - b, H - 1 - b], fill=GREEN + (255,))
     s, m, lh, mapw = L["spec"], L["m"], L["lh"], L["mapw"]
     cap = 1.4 * u
+    if s.get("symbol") == "mini_roundabout_y":
+        _map_y(d, W, H, u, s)
+        return
 
     def block(a, x0, y0, align):
         """Lines of one destination from (x0, y0) top; align 'l', 'r' or 'c' about x0."""
@@ -638,6 +657,228 @@ def draw_direction_map(img, text="", x_px=40, **kw):
     block(s.get("right"), xr + 0.4 * u, yl, "l")
 
 
+def _hospital(d, x1, y0, u):
+    """Hospital symbol right-aligned at x1 from y0 down: a red square with a white H and edge, then a red A&E panel
+    with white letters (Braddan sign, Street View 2017). Returns the y below it."""
+    sq = 3.0 * u
+    e = max(1, 0.18 * u)
+    d.rectangle([x1 - sq, y0, x1, y0 + sq], fill=WHITE + (255,))
+    d.rectangle([x1 - sq + e, y0 + e, x1 - e, y0 + sq - e], fill=RED + (255,))
+    k, hw = sq * 0.22, sq * 0.13                       # the H: two uprights and a bar
+    d.rectangle([x1 - sq + k, y0 + k, x1 - sq + k + hw, y0 + sq - k], fill=WHITE + (255,))
+    d.rectangle([x1 - k - hw, y0 + k, x1 - k, y0 + sq - k], fill=WHITE + (255,))
+    d.rectangle([x1 - sq + k, y0 + sq / 2 - hw / 2, x1 - k, y0 + sq / 2 + hw / 2], fill=WHITE + (255,))
+    y = y0 + sq + 0.3 * u
+    pw = max(4.2 * u, text_width_px(d, "A&E", HEAVY, 0.9 * u) + 1.0 * u)
+    ph = 1.5 * u
+    d.rectangle([x1 - pw, y, x1, y + ph], fill=WHITE + (255,))
+    d.rectangle([x1 - pw + e, y + e, x1 - e, y + ph - e], fill=RED + (255,))
+    centred_text(d, "A&E", x1 - pw / 2, y + ph / 2, HEAVY, 0.9 * u, WHITE)
+    return y + ph
+
+
+def _map_y(d, W, H, u, s):
+    """Map-type sign with a three-armed Y about a mini-roundabout (Braddan, 2,456 m L; Google Street View May 2017,
+    reference only): the left arm's names in the top left, the upper-right arm's (with the hospital symbol) in the top
+    right, route numbers yellow on their own line, no brackets; the Y in the lower half, a white ring with a green
+    dot where the arms meet, the stem running out at the bottom edge. Proportions read from the screenshot."""
+    cap = 1.2 * u
+    b = max(2, u * 0.35)
+    xl, xr = 0.085 * W, W - 0.085 * W
+
+    def names(a, x, y, align):
+        for k, t in enumerate(list(a.get("lines") or []) + ([a["ref"]] if a.get("ref") else [])):
+            col = YELLOW if a.get("ref") and k == len(a.get("lines") or []) else WHITE
+            tw = text_width_px(d, t, HEAVY, cap)
+            cx = x + tw / 2 if align == "l" else x - tw / 2
+            centred_text(d, t, cx, y + (k + 0.5) * lh, HEAVY, cap, col)
+    lh = 2.1 * u
+    left, right = s.get("left"), s.get("right")
+    if left:
+        names(left, xl, 0.33 * H, "l")
+    if right:
+        y = 0.07 * H
+        if right.get("hospital"):
+            y = _hospital(d, xr, y, u) + 0.15 * u
+        names(right, xr, y, "r")
+    cx, cy = 0.47 * W, 0.72 * H
+    wj, we = 0.065 * W, 0.095 * W                       # arm width at the ring and at its (wider) end
+
+    def arm(ex, ey):
+        v = np.array([ex - cx, ey - cy], float)
+        n = np.array([-v[1], v[0]]) / np.linalg.norm(v)
+        d.polygon([(cx + n[0] * wj / 2, cy + n[1] * wj / 2), (ex + n[0] * we / 2, ey + n[1] * we / 2),
+                   (ex - n[0] * we / 2, ey - n[1] * we / 2), (cx - n[0] * wj / 2, cy - n[1] * wj / 2)], fill=WHITE + (255,))
+    if left:
+        arm(0.16 * W, 0.68 * H)
+    if right:
+        arm(0.74 * W, 0.53 * H)
+    arm(0.43 * W, 0.94 * H)                             # the stem, from the driver
+    r = 0.07 * W
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=WHITE + (255,))
+    rd = 0.03 * W
+    d.ellipse([cx - rd, cy - rd, cx + rd, cy + rd], fill=GREEN + (255,))
+
+
+def parish_lines(text):
+    """`Braddan / Failt Erriu dys Braddan` -> ("Welcome to", "BRADDAN", "Failt Erriu dys Braddan")."""
+    name, _, manx = (t.strip() for t in text.partition("/"))
+    return "Welcome to", name.upper(), manx
+
+
+PARISH_INK = (24, 52, 110)          # dark blue lettering (Braddan sign, Street View 2017: dark blue serif)
+PARISH_NAME = (36, 82, 160)         # the parish name, a brighter blue
+PARISH_EDGE = (110, 128, 150)       # thin blue-grey decorative border
+
+
+def draw_parish_welcome(img, text="", **kw):
+    """Parish welcome sign, as they stand where the course crosses a parish boundary (Braddan, 2,456 m L; Chris 14 Dec
+    2026): white panel, a thin blue-grey double border with small corner scrolls, a small blue emblem at the top,
+    "Welcome to" in dark blue serif, the parish name larger in blue serif capitals, the Manx line small beneath.
+    Our own drawing from text and shapes: the emblem is a plain stylised shield (a wave and a cross), NOT the
+    parish's crest (ESTIMATED); lettering and layout from the Braddan sign."""
+    W, H = img.size
+    d = ImageDraw.Draw(img)
+    welcome, name, manx = parish_lines(text)
+    rr = min(W, H) * 0.03
+    d.rounded_rectangle([0, 0, W - 1, H - 1], radius=rr, fill=WHITE + (255,))
+    e = min(W, H)
+    for k, wd in ((0.035, 0.012), (0.06, 0.006)):        # outer and inner rule
+        g = e * k
+        d.rectangle([g, g, W - 1 - g, H - 1 - g], outline=PARISH_EDGE + (255,), width=max(1, int(e * wd)))
+    q = e * 0.085                                        # corner scrolls: quarter rings inside each corner
+    for (cx_, cy_, a0) in ((e * 0.06, e * 0.06, 0), (W - e * 0.06, e * 0.06, 90),
+                           (W - e * 0.06, H - e * 0.06, 180), (e * 0.06, H - e * 0.06, 270)):
+        d.arc([cx_ - q, cy_ - q, cx_ + q, cy_ + q], a0, a0 + 90, fill=PARISH_EDGE + (255,), width=max(1, int(e * 0.01)))
+    # emblem: a small blue shield, a white cross over a white wave (our own, not the crest)
+    sw, sh = H * 0.13, H * 0.17
+    ex, ey = W / 2, H * 0.1
+    shield = [(ex - sw / 2, ey), (ex + sw / 2, ey), (ex + sw / 2, ey + sh * 0.55), (ex, ey + sh), (ex - sw / 2, ey + sh * 0.55)]
+    d.polygon(shield, fill=PARISH_NAME + (255,))
+    t = max(1, sw * 0.12)
+    d.rectangle([ex - t / 2, ey + sh * 0.12, ex + t / 2, ey + sh * 0.62], fill=WHITE + (255,))
+    d.rectangle([ex - sw * 0.28, ey + sh * 0.28, ex + sw * 0.28, ey + sh * 0.28 + t], fill=WHITE + (255,))
+    d.line([(ex - sw * 0.3, ey + sh * 0.72), (ex - sw * 0.1, ey + sh * 0.66), (ex + sw * 0.1, ey + sh * 0.76),
+            (ex + sw * 0.3, ey + sh * 0.70)], fill=WHITE + (255,), width=max(1, int(t * 0.8)))
+    centred_text(d, welcome, W / 2, H * 0.47, SERIF, H * 0.115, PARISH_INK, max_w=W * 0.8)
+    centred_text(d, name, W / 2, H * 0.665, SERIF, H * 0.15, PARISH_NAME, max_w=W * 0.84)
+    if manx:
+        centred_text(d, manx, W / 2, H * 0.845, SERIF, H * 0.055, PARISH_INK, max_w=W * 0.8)
+
+
+BROWN = (100, 56, 32)               # tourist signs (white on brown)
+
+
+def parse_stack(spec):
+    """Stack-type advance direction sign (green_stack; Ballacraine, Street View Apr 2010): panels top to bottom split by
+    ` // `, each `arrow|names|route|symbol`: arrow up/left/right, names split by `;`, the route yellow on the first
+    line (beside the name when the arrow is right, else beneath it), symbol tourist (a red roundel, right), plane (the
+    airport, right) or heritage (a brown square with a white V, left). `x=0.09` sets the x-height in metres."""
+    panels, x = [], None
+    for part in spec.split(" // "):
+        if part.strip().startswith("x="):
+            x = float(part.strip()[2:])
+            continue
+        f = [t.strip() for t in part.split("|")] + ["", "", "", ""]
+        panels.append(dict(arrow=f[0], lines=[t for t in f[1].split(";") if t], ref=f[2], sym=f[3]))
+    return panels, x
+
+
+def stack_layout(spec, measure=None):
+    """(w, h, rows) of a stack sign in x-heights: each panel 2.2 x per text line + 1.4 x, one width for all."""
+    measure = measure or (lambda t: text_width_m(t, 1.0))
+    panels, _ = parse_stack(spec)
+    rows, w = [], 0.0
+    for pn in panels:
+        n = len(pn["lines"]) + (1 if pn["ref"] and pn["arrow"] != "right" and len(pn["lines"]) < 2 else 0)
+        tw = max([measure(t) for t in pn["lines"]] + [0.0])
+        if pn["ref"] and pn["arrow"] == "right":
+            tw = max(tw, measure(pn["lines"][0] + "  " + pn["ref"]) if pn["lines"] else 0.0)
+        w = max(w, tw + 3.4 + 3.2 + 1.6)               # arrow, symbol, margins
+        rows.append(2.2 * max(n, 1) + 1.4)
+    return round(w, 2), round(sum(rows), 2), rows
+
+
+def _stack_arrow(d, x, cy, u, way):
+    """A white direction arrow about 2.4 x long, centred at (x, cy)."""
+    L, t = 2.4 * u, 0.42 * u
+    if way == "up":
+        d.rectangle([x - t / 2, cy - L / 2 + 0.9 * u, x + t / 2, cy + L / 2], fill=WHITE + (255,))
+        arrowhead(d, (x, cy - L / 2), (0, -1), 1.0 * u, WHITE)
+    else:
+        sg = -1 if way == "left" else 1
+        x0, x1 = x - sg * L / 2, x + sg * L / 2
+        d.rectangle([min(x0, x1 - sg * 0.9 * u), cy - t / 2, max(x0, x1 - sg * 0.9 * u), cy + t / 2], fill=WHITE + (255,))
+        arrowhead(d, (x1, cy), (sg, 0), 1.0 * u, WHITE)
+
+
+def draw_direction_stack(img, text="", **kw):
+    """Stack-type advance direction sign (Ballacraine, 12,140 m L): green panels with a white border and white rules
+    between them, white names, yellow route numbers, an arrow per panel. Symbols are our own plain shapes: a red
+    roundel with a white ring (the tourist-route roundel), the airport plane, a brown square with a white V (the
+    heritage sign); none copied."""
+    W, H = img.size
+    d = ImageDraw.Draw(img)
+    w_x, h_x, rows = stack_layout(text)
+    panels, _ = parse_stack(text)
+    u = min(W / w_x, H / h_x)
+    b = max(2, u * 0.3)
+    d.rectangle([0, 0, W - 1, H - 1], fill=WHITE + (255,))
+    cap = 1.4 * u
+    y = 0.0
+    for pn, rh in zip(panels, rows):
+        y0, y1 = y + (b if y == 0 else b / 2), y + rh * u - (b if pn is panels[-1] else b / 2)
+        d.rectangle([b, y0, W - 1 - b, y1], fill=GREEN + (255,))
+        cy = (y0 + y1) / 2
+        right = pn["arrow"] == "right"
+        if right:
+            _stack_arrow(d, W - b - 1.9 * u, y0 + 1.8 * u, u, "right")
+        else:
+            _stack_arrow(d, b + 1.7 * u, y0 + 1.8 * u, u, pn["arrow"] or "up")
+        x_text = b + 3.4 * u
+        if pn["sym"] == "heritage":                   # brown square, white V, at the left
+            s_ = 2.2 * u
+            d.rectangle([b + 0.6 * u, y0 + 0.6 * u, b + 0.6 * u + s_, y0 + 0.6 * u + s_], fill=BROWN + (255,))
+            cxv, cyv = b + 0.6 * u + s_ / 2, y0 + 0.6 * u + s_ / 2
+            thick(d, [(cxv - s_ * 0.3, cyv - s_ * 0.3), (cxv, cyv + s_ * 0.32), (cxv + s_ * 0.3, cyv - s_ * 0.3)], s_ * 0.12, WHITE + (255,))
+        elif pn["sym"] == "tourist":                  # red roundel, white ring, white star: our own
+            r = 1.25 * u
+            cx_, cy_ = W - b - 1.8 * u, cy
+            d.ellipse([cx_ - r, cy_ - r, cx_ + r, cy_ + r], fill=WHITE + (255,))
+            d.ellipse([cx_ - r * 0.86, cy_ - r * 0.86, cx_ + r * 0.86, cy_ + r * 0.86], fill=RED + (255,))
+            pts = [(cx_ + r * 0.5 * (1 if k % 2 == 0 else 0.45) * math.sin(k * math.pi / 5),
+                    cy_ - r * 0.5 * (1 if k % 2 == 0 else 0.45) * math.cos(k * math.pi / 5)) for k in range(10)]
+            d.polygon(pts, fill=WHITE + (255,))
+        elif pn["sym"] == "plane":
+            d_ = ImageDraw.Draw(img)
+            _plane_right(d_, W - b - 1.8 * u, cy, 2.2 * u, WHITE)
+        lines = pn["lines"]
+        for k, t in enumerate(lines):
+            ty = y0 + 0.7 * u + (k + 0.5) * 2.2 * u
+            tw = text_width_px(d, t, HEAVY, cap)
+            centred_text(d, t, x_text + tw / 2, ty, HEAVY, cap, WHITE)
+            if pn["ref"] and right and k == 0:
+                rw = text_width_px(d, pn["ref"], HEAVY, cap)
+                centred_text(d, pn["ref"], x_text + tw + 1.2 * u + rw / 2, ty, HEAVY, cap, YELLOW)
+        if pn["ref"] and not right:
+            k = len(lines) if len(lines) < 2 else len(lines) - 1
+            ty = y0 + 0.7 * u + (k + 0.5) * 2.2 * u
+            rw = text_width_px(d, pn["ref"], HEAVY, cap)
+            centred_text(d, pn["ref"], x_text + rw / 2, ty, HEAVY, cap, YELLOW)
+        y += rh * u
+
+
+def _plane_right(d, cx, cy, s, fill):
+    """The airport plane, nose to the right (as beside a left-arrow panel, Ballacraine)."""
+    pts = [(cx - s * 0.06, cy - s * 0.5), (cx + s * 0.06, cy - s * 0.5), (cx + s * 0.07, cy - s * 0.1),
+           (cx + s * 0.5, cy + s * 0.12), (cx + s * 0.5, cy + s * 0.22), (cx + s * 0.07, cy + s * 0.08),
+           (cx + s * 0.06, cy + s * 0.34), (cx + s * 0.2, cy + s * 0.45), (cx + s * 0.2, cy + s * 0.5),
+           (cx - s * 0.2, cy + s * 0.5), (cx - s * 0.2, cy + s * 0.45), (cx - s * 0.06, cy + s * 0.34),
+           (cx - s * 0.07, cy + s * 0.08), (cx - s * 0.5, cy + s * 0.22), (cx - s * 0.5, cy + s * 0.12),
+           (cx - s * 0.07, cy - s * 0.1)]
+    d.polygon([(cx - (y - cy), cy + (x - cx)) for x, y in pts], fill=fill)
+
+
 def draw_bus_stop(img, **kw):
     """Bus stop flag: white flag, red ring round a black bus, BUS STOP beneath (Manx operator panel
     left plain; ESTIMATED)."""
@@ -673,7 +914,7 @@ DRAW = {"stripes": draw_stripes, "solid": draw_solid, "warn": draw_warning, "giv
         "keep_left": lambda img, **kw: draw_blue_disc(img, "keep_left"), "chevron": draw_chevron,
         "plate": draw_plate, "place": draw_plate, "street": draw_plate, "corner_board": draw_plate,
         "mile_board": draw_plate, "direction": draw_direction, "direction_map": draw_direction_map,
-        "bus_stop": draw_bus_stop}
+        "bus_stop": draw_bus_stop, "parish_welcome": draw_parish_welcome, "direction_stack": draw_direction_stack}
 SHAPE = {"warn": "tri", "give_way": "inv_tri", "stop": "oct", "speed": "disc", "national": "disc",
          "no_overtaking": "disc", "mini_roundabout": "disc", "keep_left": "disc", "direction": "own"}
 
