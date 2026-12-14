@@ -42,6 +42,12 @@ NOT_WALL = re.compile(
     r"(?:roofs?|slates?|tiles?|windows?|doors?|trims?|frames?|porch|walls?|barriers?|banners?|canopy|signs?|fences?|"
     r"railings?|gate\w*|chimneys?|vans?|cars?|tarpaulin|digger|flags?|shrubs?|hedges?|letters|"
     r"marquee|tents?|bank|posts?|plaque|noticeboard|cupola|parapet|balcon\w+)\b", re.I)
+# "grey and brown roofs", "red or grey tiles": the first colour of a pair belongs to the roofs as well (Ramsey, 2023 film
+# 800.9 s: "bungalows in gardens, grey and brown roofs" made twelve bungalows grey pebble-dash whose walls the hedges hide)
+PAIRED = re.compile(
+    r"\b(?:white|red|black|blue|green|grey|gray|dark|brown|yellow|orange)\s*(?:\band\b|\bor\b|&|/)\s*"
+    r"(?=(?:white|red|black|blue|green|grey|gray|dark|brown|yellow|orange)[\s/-]+(?:[\w-]+[\s/-]+)?"
+    r"(?:roofs|slates|tiles|windows|doors|trims|frames)\b)", re.I)
 BEHIND = re.compile(r"\b(?:behind|beyond|above|over|with|under|against|across)\b[^;,]*", re.I)
 WALL_WORDS = [
     # paint colours the lists below lacked (villages pass 12 Dec; Kirk Michael, 2023 film 488.5-490.4 s)
@@ -91,7 +97,7 @@ def read_notes(value, notes):
     roof = next((look for pat, look in ROOF_WORDS if re.search(pat, n, re.I)), None)
     shape = "flat" if re.search(r"flat roof", n, re.I) else ("hipped" if re.search(r"hipped|hip-roof", n, re.I) else None)
     storeys = next((k for pat, k in STOREYS if re.search(pat, n, re.I)), VALUE_STOREYS.get(value))
-    body = BEHIND.sub(" ", NOT_WALL.sub(" ", n))
+    body = BEHIND.sub(" ", NOT_WALL.sub(" ", PAIRED.sub(" ", n)))
     found = []
     for pat, look in WALL_WORDS:
         for m in re.finditer(pat, body, re.I):

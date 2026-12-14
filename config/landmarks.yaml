@@ -964,10 +964,10 @@ landmarks:
   - name: Freemasons Hall, Lezayre Road
     building: Freemasons Hall
     model: inn
-    model_opts: {storeys: 2, benches: 0, chimneys: 1, window_style: sash_white, plinth: pebbledash_grey, trim: pebbledash_grey,
+    model_opts: {storeys: 2, benches: 0, chimneys: 1, window_style: sash_white, plinth: sign_blue, trim: render_white,
                  wall_text: {text: "FREEMASONS HALL", at: front, along: 0.5, z: 3.2, h: 0.3, ink: sign_blue}}
-    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: pebbledash_grey, roof: slate_grey, storeys: 2}
-    measured: footprint (map); seen in the 2023 onboard (774.0 s) grey rendered two-storey hall on the right before the square, FREEMASONS HALL in blue letters over a porch
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: pastel_blue, roof: slate_grey, storeys: 2}
+    measured: footprint (map); seen in the 2023 onboard (774.0 s) grey rendered two-storey hall on the right before the square, FREEMASONS HALL in blue letters over a porch; seen in the 2025 onboard (631.4 s, house pass 14 Dec) painted mid blue with white string courses, a white porch and a dark blue plinth, so repainted between the two (the newer film wins, for the modern look)
     estimated: window count; the porch is not modelled
 
   - name: Parliament Square, three-storey buff block beside the Town Hall (left)
