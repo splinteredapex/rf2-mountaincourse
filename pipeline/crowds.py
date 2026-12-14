@@ -54,6 +54,15 @@ CELLS["van_end"] = (1408, 1664, 192, 192)
 CELLS["camper_end"] = (1600, 1664, 192, 192)
 CELLS["pole"] = (1792, 1664, 32, 192)
 CELLS["white"] = (1856, 1664, 64, 64)
+# detail tiles of the 3D people (pipeline/people_tiles.py, config/crowds.yaml life3d.detail.texture; 15 Dec): 64 x 64 in
+# the atlas's free corners: twelve along the bottom of the vehicle rows, six beside the white cell's column, two right of it
+BODY_TILES = ("hd_m", "hd_f", "hd_sun", "hd_beard", "hd_old",
+              "tr_tee", "tr_print", "tr_jacket", "tr_hoodie", "tr_shirt", "tr_leather", "tr_fleece",
+              "lg_jeans", "lg_plain", "lg_leather", "ar_sleeve", "sk_skin", "sh_shoe", "hair", "cap")
+_BT_XY = [(1280 + 64 * _k, 1984) for _k in range(12)] + [(1856 + 64 * (_k % 3), 1728 + 64 * (_k // 3)) for _k in range(6)] \
+    + [(1920, 1664), (1984, 1664)]
+for _n, (_x, _y) in zip(BODY_TILES, _BT_XY):
+    CELLS[_n] = (_x, _y, 64, 64)
 for _k, _n in enumerate(("bike_sport", "bike_naked", "bike_adv", "bike_tourer")):
     CELLS[_n] = (_k * 256, 1856, 256, 128)
 for _k, _n in enumerate(("flag_manx", "flag_union", "flag_ireland", "flag_chequered")):
@@ -875,6 +884,13 @@ def _atlas(seed=7, k=1) -> np.ndarray:
     for n in ("roof", "white"):
         x, y, w, h = CELLS[n]
         out[y:y + h, x:x + w] = np.dstack([np.full((h, w, 3), 0.88), np.ones((h, w))])
+    import life3d
+    if life3d.on("people") or life3d.on("marshals"):
+        if life3d.detail("texture"):
+            # the 3D people's detail tiles (faces, clothes, hair; near white, tinted by their vertex colours)
+            import people_tiles
+            for n in BODY_TILES:
+                put(n, people_tiles.draw(n, CELLS[n][2]))
     return out
 
 
@@ -1295,6 +1311,10 @@ class Life:
         cl = life3d.clothes(k, rr, marshal=marshal)
         seat = ("ground" if hint == "ground_seat" else "chair") if k in SEATED else None
         kid = k in KIDS
+        # life3d.detail (15 Dec): tiles, stance, hair, kit and baked shade from a stream of its own (pose and colours
+        # unchanged); the head turned up the road, to the side `face` is already turned to (towards the bikes coming)
+        cl["dt"] = life3d.detail_pick(k, cl, life3d.hrng(x, y, k, 15), kid=kid, seat=seat, marshal=marshal)
+        look = 1.0 if (f[0] * face[1] - f[1] * face[0]) >= 0 else -1.0
         pose, lean, fc = "stand", None, face
         if seat is None and not kid:
             pose = life3d.pick(rr, life3d.MARSHAL_POSES if marshal else life3d.STAND_POSES)
@@ -1315,7 +1335,8 @@ class Life:
                         a_ = math.radians(rr.uniform(-10, 10))
                         fc = f * math.cos(a_) + np.array([-f[1], f[0]]) * math.sin(a_)
                         self.dbg["life3d_leaning"] = self.dbg.get("life3d_leaning", 0) + 1
-        o = life3d.Out(self.d.lay.mesh("Crowds", MAT, x, y), self.d.P, self._white4())
+        tiles = {n: rect_uv(n, pad=3) for n in BODY_TILES} if (cl["dt"] and cl["dt"]["tx"]) else None
+        o = life3d.Out(self.d.lay.mesh("Crowds", MAT, x, y), self.d.P, self._white4(), tiles=tiles)
         F = life3d.Frame((x, y, z - 0.03), fc)
         o.m.mark_near = True
         try:
@@ -1323,7 +1344,7 @@ class Life:
                 white = k in WHITE_CHAIR_CELLS and white_chairs_on()
                 life3d.chair(o, F, (0.88, 0.88, 0.86) if white else life3d.CHAIRS[int(rr.integers(len(life3d.CHAIRS)))], white=white)
             h_s = 1.04 * s * float(rr.uniform(0.96, 1.04)) * (0.68 if kid else 1.0)
-            life3d.human(o, F, cl, pose, h_s, rr, seat=seat, lean=lean, kid=kid)
+            life3d.human(o, F, cl, pose, h_s, rr, seat=seat, lean=lean, kid=kid, look=look)
         finally:
             o.m.mark_near = False
         key = "life3d_marshals" if marshal else "life3d_people"

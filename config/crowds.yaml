@@ -528,6 +528,24 @@ life3d:
     lean_max_m: 1.25
     cap: 0.25            # share in a cap
     shorts: 0.22         # share of casual and T-shirt wear in shorts (summer, 2023 film at Braddan)
+  detail:                # 15 Dec: the 3D people as people, not mannequins (people and marshals; docs/crowds.md "3D people:
+    enabled: true        # detail"). LIFE3D_DETAIL=0 in the environment = all off, as staging-0.32. Same objects
+    texture:             # detail tiles (pipeline/people_tiles.py) in the crowd atlas's free corners: faces (eyes, brows,
+      enabled: true      # nose, mouth; sunglasses, beard, older), hair, T-shirt / print / jacket / hoodie / check shirt /
+      sunglasses: 0.35   # leathers / fleece, jeans / trousers / leathers, sleeves, skin, shoes, cap; mapped round each part
+      beard: 0.3         # (no new texture: the atlas is drawn by the texture step, pipeline/crowds.py atlas()). Shares of
+                         # adults in sunglasses and of men with a beard: ESTIMATED (2023 onboard, a hot June day)
+    shape:               # stance (weight on one leg, hips over it, feet turned out, one forward), the head turned up
+      enabled: true      # the road (head_yaw_deg, + = towards the bikes coming), women narrower at the shoulders and
+      head_yaw_deg: [-10, 40]   # fuller at the hips, some older men with a belly, loose jackets over the belt, a nose,
+      backpack: 0.12     # bob / long / ponytail hair (the rendered figure's hair), hoods on hoodies, a backpack (share of
+                         # standing adults; SEEN 2023 Bray Hill 27.5 s), soles on the shoes. ~+30-80 triangles a person
+    ao:                  # darkening baked into the vertex colours: the ground's at the feet (feet: at z 0, to 1 by
+      enabled: true      # 0.55 m), undersides (under: chin, arms, seated thighs), crevices (between the legs, under the
+      feet: 0.6          # arms, inside the arms), the neck under the head. ESTIMATED values
+      under: 0.35
+      crevice: 0.35
+      neck: 0.8
   marshals:              # orange tabard with a silver band (or orange overalls, by the figure's render); poses stand,
     enabled: true        # arms folded, hands behind, radio to the ear, a furled flag. The flag wavers keep their
                          # flip-book card (the wave is the point of them)

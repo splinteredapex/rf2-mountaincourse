@@ -85,3 +85,71 @@ def test_place_stream_is_stable():
     a = life3d.hrng(1234.5, -77.2, 3).random(4)
     b = life3d.hrng(1234.5, -77.2, 3).random(4)
     assert np.allclose(a, b)
+
+
+# ----------------------------------------------------------------------------- detail (15 Dec): tiles, shape, ao
+def _detailed(cell, pose="stand", seat=None, lean=None, marshal=False, kid=False, seed=0):
+    import crowds
+    tiles = {n: crowds.rect_uv(n, pad=3) for n in crowds.BODY_TILES}
+    m = Mesh()
+    o = life3d.Out(m, P, UV4, tiles=tiles)
+    rr = np.random.default_rng(cell)
+    cl = life3d.clothes(cell, rr, marshal=marshal)
+    cl["dt"] = life3d.detail_pick(cell, cl, np.random.default_rng(seed), kid=kid, seat=seat, marshal=marshal)
+    F = life3d.Frame((0.0, 0.0, 0.0), (0.0, -1.0))
+    life3d.human(o, F, cl, pose, 0.7 if kid else 1.0, rr, seat=seat, lean=lean, kid=kid, look=1.0)
+    return m, o.tris, cl, tiles
+
+
+def test_detail_people_in_budget_and_on_their_tiles():
+    worst = 0
+    rects = None
+    for cell in range(0, 96, 3):
+        for seed in range(4):
+            seat = "chair" if cell in range(64, 76) else None
+            m, tris, cl, rects = _detailed(cell, seat=seat, kid=cell in range(76, 84), marshal=cell in range(84, 92), seed=seed)
+            worst = max(worst, tris)
+            z = np.array(m.v)[:, 2]
+            assert z.min() > -0.3 and z.max() < 2.1
+    assert worst <= 600
+    # every UV inside a detail tile or the white cell (nothing samples the people's card cells)
+    uv = np.array(m.vt)
+    boxes = list(rects.values()) + [tuple(np.array(UV4).min(0)) + tuple(np.array(UV4).max(0))]
+    inside = np.zeros(len(uv), bool)
+    for u0, v0, u1, v1 in boxes:
+        inside |= (uv[:, 0] >= u0 - 1e-9) & (uv[:, 0] <= u1 + 1e-9) & (uv[:, 1] >= v0 - 1e-9) & (uv[:, 1] <= v1 + 1e-9)
+    assert inside.all()
+
+
+def test_detail_ao_darkens_feet_not_head():
+    m, _, cl, _ = _detailed(3)
+    v, c = np.array(m.v), np.array(m.vc)
+    feet, chest = c[v[:, 2] < 0.05].mean(), c[(v[:, 2] > 1.2) & (v[:, 2] < 1.3)].max()
+    assert feet < 0.75 * c[v[:, 2] > 1.2].max() and chest > 0
+
+
+def test_detail_off_is_staging_032(monkeypatch):
+    monkeypatch.setenv("LIFE3D_DETAIL", "0")
+    assert life3d.detail_pick(5, life3d.clothes(5, np.random.default_rng(5)), np.random.default_rng(1)) is None
+    a, ta = _person(5, "folded")
+    m = Mesh()
+    o = life3d.Out(m, P, UV4)
+    rr = np.random.default_rng(5)
+    cl = life3d.clothes(5, rr)
+    cl["dt"] = None
+    life3d.human(o, life3d.Frame((0.0, 0.0, 0.0), (0.0, -1.0)), cl, "folded", 1.0, rr, look=1.0)
+    assert o.tris == ta and np.allclose(np.array(m.v), np.array(a.v)) and np.allclose(np.array(m.vc), np.array(a.vc))
+
+
+def test_detail_tiles_fit_the_atlas_and_are_opaque():
+    import crowds
+    import people_tiles
+    assert tuple(crowds.BODY_TILES) == tuple(people_tiles.TILES)
+    occ = np.zeros((crowds.AH, crowds.AW), int)
+    for n, (x, y, w, h) in crowds.CELLS.items():
+        occ[y:y + h, x:x + w] += 1
+    assert occ.max() == 1                                   # no cell overlaps another
+    for n in people_tiles.TILES:
+        t = people_tiles.draw(n, 64)
+        assert t.shape == (64, 64, 4) and (t[..., 3] == 1).all()
+        assert 0.7 < t[..., :3].mean() < 0.95               # about the white cell's 0.88: colours read as before
