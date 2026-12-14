@@ -1,15 +1,15 @@
 # Handoff between the cloud build and the Windows test
 
-## 14 Dec, night: read this first (0.20.0 installed; 0.21.0 building for Chris's 20:00 drive)
+## 14 Dec, night: read this first (0.21.0 installed; 0.22.0 building for Chris's 20:00 drive)
 
-**0.20.0 is in ModDev** (installed 01:00 14 Dec; backup `out/backup/build_lap_v0.20.0`; changes `out/logs/CHANGES_v0.20.0.md`).
-Worst view (Full) 1,214,269 tris / 877 objects; textures 970.3 MB; film check: edges agree 96.0 % (0.18.0: 96.8),
-buildings 92.1 %, runs_30m 36 (was 20; the review is to find which); film coverage L film 82.3 % map 3.3 % open 10.0 %,
-R film 82.9 % map 2.9 % open 10.3 %, no bare run over 100 m. Export 14,278 meshes, 0 errors. Scenery IBL still off.
-Review: `docs/reviews/review-v0.20.0.md` (Opus, running).
+**0.21.0 is in ModDev** (installed 03:10 14 Dec; backup `out/backup/build_lap_v0.21.0`; changes `out/logs/CHANGES_v0.21.0.md`).
+Worst view (Full) 1,213,653 tris / 873 objects; textures 1,880 MB (tier 2); film check (fixed classifier): edges agree
+96.7 %, buildings 92.1 %, runs_30m 21, unclassified 0. Export 14,364 meshes, 0 errors. Review: `docs/reviews/review-v0.21.0.md`.
+0.20.0 (backup `out/backup/build_lap_v0.20.0`, review `docs/reviews/review-v0.20.0.md`) was never driven.
 
-**0.21.0** = branch `staging-0.21` (13 agent branches, merged and tested), fast-forwarded into grip-and-events and built
-overnight; see `out/logs/CHANGES_v0.21.0.md`. Target: installed by 18:00 14 Dec for Chris's 20:00 drive.
+**0.22.0** adds: crowd supports (film-seen people behind tall edges stand on drawn banks/staging; lowlands only so far),
+near-road trees (`scenery.near_trees`, about +80k tris in the worst view), Mountain spectators/retaining wall/gravel
+verges/moor colour, build provenance on the loading screen. Install by 18:00 if it passes its checks; else 0.21.0 stays.
 
 **Chris's drive at 20:00 on 14 Dec:** TestBed.exe (now also records fps; `TestBed.exe --main` records the normal game,
 e.g. the Workshop course, for comparison). Check: load time (AIW stall fix), fps by km, flags and marshals waving
@@ -432,7 +432,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 
 ---
 
-Last updated: 14 Dec 2026, 01:00 (Windows: 0.20.0 in ModDev; 0.21.0 building; Chris drives at 20:00 on 14 Dec)
+Last updated: 14 Dec 2026, 03:10 (Windows: 0.21.0 in ModDev; 0.22.0 building; Chris drives at 20:00 on 14 Dec)
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## History: for the cloud build (v12)
