@@ -1646,6 +1646,11 @@ class Scenery:
         # ---- contact darkening (item 4, capability audit): the feet for the ground, and the objects' own feet
         if (self.c.get("near_detail") or {}).get("enabled", False):
             self._tufts(lay, surface, P)
+        # near-field hedgerow foliage (14 Dec; pipeline/hedgerow.py, scenery.near_tufts): sprigs, shoots, grass, ferns,
+        # flowers and ivy on the hedges, banks and walls nearest the road. enabled: false = as 0.32.
+        if (self.c.get("near_tufts") or {}).get("enabled", False):
+            import hedgerow
+            hedgerow.place(self, lay, surface, P)
         self._contact_feet(out)
         if (self.c.get("near_detail") or {}).get("enabled", False):
             self._lod_fill(lay)

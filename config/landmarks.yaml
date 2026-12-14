@@ -311,7 +311,7 @@ landmarks:
     crowd_barrier: {enabled: true, from_deg: -4, to_deg: 55, radius_m: 12.6, people: 6, people_back_m: 0.6}
     closure: {enabled: true, station_m: 59836, side: L, beyond_m: 1.2, cones: 4, cone_every_m: 1.6, board: true}
     rim_wall: {enabled: true, height_m: 1.0, thick_m: 0.45, look: stone_wall, course_gap_m: 2.0}   # the far side's low wall, on a skirt down to the ground
-    clear_kinds: [RaceDay, Crowds, Spectators, Furniture, Poles, Signs, Shrubs, Tufts, Hedges]
+    clear_kinds: [RaceDay, Crowds, Spectators, Furniture, Poles, Signs, Shrubs, Tufts, NearTufts, Hedges]
     clear_radius_m: 8.0
     measured: map ring of the Governor's Bridge roundabout (OpenStreetMap via Overture); seen in the 2023 onboard (1240.0-1242.6 s), the 2025 onboard (1026.5-1028.3 s) and the 2022 slow lap (3244-3253 s)
     estimated: island and centre radii, kerb heights, the shift off the map point to clear the built road, the pad's reach, the bale count, the boards' run and height, the bollards' places

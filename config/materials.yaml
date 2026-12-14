@@ -511,6 +511,7 @@ pbr:
       hedge_edge:      {group: vcol}                        # the fringe flips with the hedge under it (one tone)
       veg_shrubs:      {group: vcol}                        # heather and straw-pale moor grass tints
       veg_moor:        {group: vcol}                        # Mountain plants (pipeline/moorart.py): ground-patch tint, darkened feet
+      veg_hedge:       {group: vcol}                        # near-field hedgerow plants (pipeline/hedgeart.py): tint, darkened feet
       stone_wall:      {group: vcol}                        # mossy and earthy courses, contact darkening
       wall_moor: {group: vcol}
       wall_house:      {group: vcol}

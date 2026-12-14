@@ -1631,6 +1631,14 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
                              "uv": {k: [1.0, 1.0] for k in ("UV_A", "UV_B", "UV_C", "UV_D")},
                              "alpha_ref": ALPHA_REF, "specular": [0.05] * 3, "specular_power": 6}
             continue
+        if name == "veg_hedge":
+            # near-field hedgerow plants (14 Dec; pipeline/hedgeart.py, our own drawing with CC0 leaf scans): cut-out cards
+            # on the legacy shader as veg_moor, so the tufts keep their vertex colour (tint, darkened feet)
+            import hedgeart
+            gr = (S.get("leaf_grade") or {}).get(name)
+            cal = (lambda a: materials_json.calibrate(a, gr, a[..., 3] >= ALPHA_REF / 255)) if gr else None
+            entries[name] = hedgeart.texture_entry(name, put, ALPHA_REF, SHADERS, cal)
+            continue
         if name == "shadow_dapple":
             entries[name] = dapple_texture(put)
             continue

@@ -1164,7 +1164,7 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # that scale (v16x, review-v16w 2: a whole-chunk MoorCover object is ~160 m in radius). {} = whole chunks as v16w.
   # Pop-in fix (0.19.2 lap): small cells for the small plants, larger for the far-drawn ones and the fringe (fewer GMTs:
   # 30/60/90/60 gave 4.0x the moor objects of 0.19.2 for the same switch-in distances; these 2.7x). 0.19.2: {MoorCover: 60}.
-  chunk_grid: {MoorCover: 40, MoorMid: 80, MoorTall: 120, MoorFringe: 90}
+  chunk_grid: {MoorCover: 40, MoorMid: 80, MoorTall: 120, MoorFringe: 90, NearTufts: 30}   # NearTufts: 30 m cells (pipeline/hedgerow.py)
   fences_removed:              # mapped fences gone by 2025, [from_m, to_m, why]
     - [43066, 46165, "Mountain Mile (Guthrie's to the Mountain Box): fencing removed 2023, verge marker posts instead (review-v15 4.1 item 5)"]
   # Mapped barriers redrawn as the films show them, by OSM way: {way: {as: <map class: fence, wall, hedge...> or null
@@ -1395,6 +1395,28 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
                 village: {enabled: true, copings: {wall_house: flat, wall_white: cap, wall_brick: flat}},
                 pier_caps: {enabled: true}}}
     tufts: {enabled: true, per_m: 0.8, height_m: [0.15, 0.35], band_m: [0.3, 1.5], wall_feet_every_m: 1.5}
+  # Near-field hedgerow foliage (14 Dec 2026; pipeline/hedgerow.py, atlas veg_hedge from pipeline/hedgeart.py; docs/scenery.md
+  # "Near-field hedgerow foliage"): 3D tufts on the hedges, sod banks and ivy walls whose road face is within reach_m of the
+  # road edge: sprigs, blossom and shoots out of hedge faces and tops, grass, ferns, campion, foxgloves and gorse on bank
+  # faces and tops, long grass, cow parsley and nettles at the feet, ivy over walls the notes call ivy-covered. Density
+  # from the film survey's row (clipped hedges almost bare, dense or overgrown ones more, species from the words). None
+  # above moor_bank_above_m unless moor: true. Kind NearTufts: Full detail only, no shadow, 30 m cells (chunk_grid), two
+  # levels (track.yaml performance.lod.kinds NearTufts: LOD0 to 20 m + the cell's radius, LOD1 = lod1_share of the
+  # tufts, the tallest first, one card facing the road, to draw_m 45 m). density: high | low (levels: per metre of edge).
+  # Chris 14 Dec: on, lap-wide, at high; low or enabled: false after the fps run if it costs. SEEN: the plants (2023 film
+  # 407-419 s Handley's, 634 s Sulby; 2025 film 125 s Glen Vine). ESTIMATED: every rate and size.
+  near_tufts:
+    enabled: true
+    density: high
+    reach_m: 6.0
+    moor: false
+    lod1_share: 0.3
+    unsurveyed: 0.6
+    blossom_share: 0.35
+    flower_share: 0.25
+    levels:
+      low:  {face_per_m: 0.45, top_per_m: 0.25, foot_per_m: 0.6, ivy_per_m: 0.5}
+      high: {face_per_m: 0.9, top_per_m: 0.5, foot_per_m: 1.2, ivy_per_m: 1.0}
   contact_ao:
     enabled: true
     ground: {walls: [0.50, 1.0], hedges: [0.55, 1.2], buildings: [0.45, 0.9], barriers: [0.25, 0.5]}

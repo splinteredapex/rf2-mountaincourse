@@ -361,6 +361,59 @@ To check in the game:
 - the sun flecks at Shadows Medium (shadow-map resolution) and whether they shimmer at speed;
 - fps in the Glen Helen and Ballacraine tunnels against 0.21.0.
 
+## Near-field hedgerow foliage (14 Dec 2026)
+
+Hedges and sod banks within about 20 m of the rider read as textured shapes: a leaf-textured shell with a fringe strip, a
+turf bank with a few shrub clumps. The 2023 and 2025 onboards show, at TT time, sprigs and whippy shoots standing out of
+every uncut hedge face and top, hawthorn in May blossom (2023 film 418.9 s, Handley's), long grass, cow parsley and red
+campion at the feet, ferns and foxgloves on bank faces, gorse on the sod-bank tops (Barregarrow, Sulby 634 s), ivy over
+stone walls. `pipeline/hedgerow.py` places them; `pipeline/hedgeart.py` draws them (atlas `veg_hedge`, docs/textures.md
+"Hedgerow plants"). Switch: `scenery.near_tufts` (config/course.yaml), **on, lap-wide, at `density: high`** (Chris, 14
+Dec: switch everything on; `low` or `enabled: false` after the fps run if it costs).
+
+| Edge (from `Scenery.edge_log`) | Drawn |
+| --- | --- |
+| Hedge | face sprigs (hawthorn, blossom, bramble, shoots) rooted inside the face, leaning out toward the road; shoots and sprigs out of the top (the silhouette); long grass, cow parsley, campion, nettles at the road-side foot of a hedge on the ground |
+| Sod bank (not a Mountain cut slope) | grass, ferns, campion, foxgloves, gorse on the road face (only its low face under a hedge); gorse, grass, foxgloves along the top of a bank with no hedge on it; the foot as a hedge |
+| Stone wall | only where the survey notes say ivy or fern: ivy trailing over the top and mats on the face; hart's-tongue ferns |
+
+- **Where:** the edge's road face within `reach_m` (6 m) of the road edge; below `moor_bank_above_m` (230 m: MoorCover
+  dresses the Mountain) unless `moor: true`; no card reaches closer than 0.1-0.2 m to the road edge (cards turned toward
+  the road's line and narrowed where room is tight; `tests/test_hedgerow.py`); foot plants not on junction-mouth or pit
+  tarmac. A hedge that `_wall` logs and then draws as a bank with a hedge (or a Manx bank's pieces and gaps) is skipped:
+  its drawn parts are logged again.
+- **Density from the film survey** (the best row for the 10 m and side, as `_survey_edges`): clipped, trimmed, privet
+  hedges x0.25 on the face and x0.1 on the top; dense, overgrown, tall x1.4 / x1.5; mown banks short and sparse at the
+  foot; gorse, bramble, fern, foxglove, ivy, hawthorn, flowers, nettles in the note raise those plants; no row (map or
+  rule edges) x`unsurveyed` (0.6). Per metre of edge (`levels`): high 0.9 face, 0.5 top, 1.2 foot, 1.0 ivy; low 0.45,
+  0.25, 0.6, 0.5. `build/<section>/near_tufts.csv` lists every tuft (place, plant, part, edge, LOD1).
+- **Cost control:** one atlas; kind `NearTufts` in 30 m world cells (`chunk_grid`); two levels (`performance.lod.kinds
+  NearTufts: {switch_m: 20}`, `draw_m NearTufts: 45`, both + the cell's radius from its centre): LOD0 every tuft as two
+  crossed double-sided cards (8 triangles), LOD1 `lod1_share` (0.3, the tallest first) as one card facing the road (2
+  triangles); Full track detail only (`detail: NearTufts: full`, so Track Detail High drops it); no shadow.
+
+SEEN: the plants and where they grow (films; survey notes). ESTIMATED: every rate, size, share and position.
+
+**Measured cost (14 Dec 2026, section builds of 0.32 staging, `tools/alpha_cost.py`: the rider's eye 1.15 m up, the
+rig's three screens, the game's draw and LOD rules).** NearTufts per 180-degree view at `high`:
+
+| Spot | Stations | Objects | Triangles | Alpha (screens of overdraw) |
+| --- | --- | --- | --- | --- |
+| Bray Hill (walls, little hedge) | 250-350 | 0-1 | 0-112 | 0.00-0.02 |
+| Glen Vine / Crosby | 6300-7400 | 3-5 | 124-1,396 | 0.00-0.34 |
+| Handley's / Barregarrow | 19300-20400 | 3-4 | 1,660-3,632 | 0.25-0.89 |
+| Ballaugh approach | 26600-27000 | 3-4 | 1,654-1,910 | 0.32-0.54 |
+| Sulby straight | 31200-31800 | 1-4 | 46-1,570 | 0.00-0.28 |
+
+`low` at Handley's: 3-4 objects, 850-1,776 triangles, 0.13-0.39 alpha (about half of `high`). For scale, the trees and
+shrubs already there add 1.4-12.5 screens of alpha in the same views; NearTufts adds at most +0.9 (+12 %) at the
+densest spot and under +5 % in most. Triangles and objects are far inside the budget (1.5 M, 1,200).
+Lap-wide (ESTIMATED from the five sections and the survey: 60.1 km of hedge, bank and ivy-wall sides below 230 m):
+about 165,000 tufts at `high` (82,000 at `low`), about 1.3 M LOD0 and 0.1 M LOD1 triangles in the GMTs, and about
+2,000 LOD0 + 1,900 LOD1 instances (30 m cells); only the 1-5 nearest are drawn per view. Section build time: about
++1 minute per 1.5 km. To check in game: fps at Handley's and Ballaugh; the LOD pop at 20 m plus the cell radius; whether
+sparse atlas cells fill in at low mips (`write_dds` keeps whole-atlas coverage).
+
 ## Smooth shading (look pass, 12 Dec 2026)
 
 Chris, 11 Dec: "the polygonal nature of the rendering still makes it feel under-developed".
