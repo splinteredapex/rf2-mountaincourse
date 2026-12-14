@@ -1004,6 +1004,10 @@ class Life:
         self.sc = dr.sc
         self.c = yaml.safe_load(cfg_path.read_text()) if cfg_path.exists() else {}
         self.rng = np.random.default_rng(int(self.c.get("seed", 2026)))
+        # film.spot_when_film_empty under 1 (Chris, 14 Dec card): the spot crowd where the films show nobody is drawn at
+        # full density with self.rng as before and thinned by this stream, so every other draw of the build is unchanged
+        self.thin_rng = np.random.default_rng(int(self.c.get("seed", 2026)) + 71)
+        self._thin = None
         cs_ = self.c.get("car_shape") or {}
         CAR_SHAPE["tumblehome_m"] = float(cs_.get("tumblehome_m", 0.0)) if cs_.get("enabled", False) else 0.0
         self.groups = []                    # (what, station, side, count, source, note)
@@ -1225,6 +1229,11 @@ class Life:
             # films show at the rail (Gooseneck, 2023 858.5 s)
             k = int(rr.choice(STANDING + BACKS))
             self.dbg["sight_seated_stood"] = self.dbg.get("sight_seated_stood", 0) + 1
+        if self._thin is not None and float(self.thin_rng.random()) >= self._thin:
+            # film.spot_when_film_empty: a rule spot person where the films show nobody, not kept (after every self.rng
+            # draw of this person, so the rest of the build draws as at 1.0)
+            self.dbg["film_empty_thinned"] = self.dbg.get("film_empty_thinned", 0) + 1
+            return
         m = self.mesh("Crowds", x, y)
         vol = (self.c.get("people") or {}).get("volume") or {}
         if wave is not None:
@@ -2231,6 +2240,7 @@ class Life:
                 # film shows nobody, nobody (film.spot_when_film_empty brings a share back). No film: the old rule.
                 parts = [(run, p, False)]          # (stations, people per 10 m, film-seen)
                 cov = np.zeros(len(run), bool)
+                thin_ix = None                     # the film-empty part thinned by film.spot_when_film_empty
                 if self.film_on:
                     import raceday
                     fc = self.c.get("film") or {}
@@ -2252,11 +2262,17 @@ class Life:
                     when_empty_ = float(self.mtn.get("film_empty_share", fc.get("spot_when_film_empty", 0.0))) if mtn_ \
                         else float(fc.get("spot_when_film_empty", 0.0))
                     if when_empty_ > 0:
-                        parts.append((run[cov & (eff == 0)], p * when_empty_, False))
+                        # off the Mountain (Chris, 14 Dec card, review-v0.27.0 finding 1): a share under 1 thins the
+                        # people drawn at the full density (Life.person, self._thin) instead of lowering the density, so
+                        # the build's other draws stay as at 1.0; stands keep their tiers (the films count them there)
+                        thin_ = when_empty_ < 1.0 and not mtn_ and kind != "seats"
+                        parts.append((run[cov & (eff == 0)], p if thin_ else p * when_empty_, False))
+                        if thin_:
+                            thin_ix = parts[-1][0]
                     film_note.append(f"{'LR'[col]}: film covers {100 * cov.mean():.0f} %, people seen on {100 * (cov & (eff > 0)).mean():.0f} %")
                     self.fstat["spot_m_film_empty"] = self.fstat.get("spot_m_film_empty", 0) + int((cov & (eff == 0)).sum() * d.step)
                     self.fstat["spot_m_film_people"] = self.fstat.get("spot_m_film_people", 0) + int((cov & (eff > 0)).sum() * d.step)
-                parts = [(np.sort(ix), pv, sn) for ix, pv, sn in parts if len(ix)]
+                parts = [(np.sort(ix), pv, sn, ix is thin_ix) for ix, pv, sn in parts if len(ix)]
                 live = np.sort(np.concatenate([ix for ix, *_ in parts])) if parts else np.array([], int)
                 if kind not in ("seats",) and len(live):
                     self.spot_fence(live, col, kind)
@@ -2264,10 +2280,11 @@ class Life:
                     # the scaffold stand itself: where no film covers, or the film shows a stand or people here
                     seen = self.film_on and self.film.near("furniture", ("stand",), "LR"[col], float(sc.st[run[0]]), float(sc.st[run[-1]]), 60.0)
                     if not self.film_on or len(live) or seen:
-                        p_st = sum(len(ix) * pv for ix, pv, _ in parts) / max(len(run), 1) if self.film_on else p
+                        p_st = sum(len(ix) * pv for ix, pv, *_ in parts) / max(len(run), 1) if self.film_on else p
                         total += self.stand(run, col, p_st, rows)
                 elif kind in ("car_park", "campsite"):
-                    for ix, pv, sn in parts:
+                    for ix, pv, sn, th_ in parts:
+                        self._thin = when_empty_ if th_ else None
                         if mtn_:                            # the override is the head count itself (no 0.6)
                             total += self.crowd_line(ix, col, pv if (self.mtn.get("spots") or {}).get(r["name"]) else pv * 0.6,
                                                      rows, "field", self.mix_mountain(), seen=sn, groups=self.mtn_groups(r["name"]))
@@ -2275,9 +2292,11 @@ class Life:
                             total += self.crowd_line(ix, col, pv * 0.6, rows, "field", self.mix("field"), seen=sn)
                     self.vehicles_area(run, col, kind, mtn=mtn_)      # the field behind the boundary: no film sees it (ESTIMATED)
                 else:
-                    for ix, pv, sn in parts:
+                    for ix, pv, sn, th_ in parts:
+                        self._thin = when_empty_ if th_ else None
                         total += self.crowd_line(ix, col, pv, rows, kind, self.mix_mountain() if mtn_ else self.mix(kind),
                                                  bare_m=2.0 if self.film_on else None, seen=sn, groups=self.mtn_groups(r["name"]) if mtn_ else None)
+                self._thin = None
                 if not self.film_on or cov.mean() < 0.5:    # flags and bunting by rule only where no film covers
                     if kind in ("pub", "campsite", "car_park", "seats", "bank"):
                         self.flags(run, col, kind)

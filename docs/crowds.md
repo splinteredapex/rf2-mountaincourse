@@ -647,3 +647,26 @@ Full 693,000 triangles / 1,081 objects (v12 685,000 / 1,075). Texture memory: on
 5 MB with mips.
 
 **Chris, 14 Dec 2026 (cards):** keep the crowd at the films (film.cap.rate 1.0, about 14,100 people off the Mountain); seated verge spectators may sit 0.6-0.7 m from the tarmac where a film shows them seated at the hedge foot (standing crowds keep 1.5 m).
+
+### The Mountain's 0.2 lap-wide where the films show nobody (Chris, 14 Dec 2026 card; review-v0.27.0 finding 1)
+
+`film.spot_when_film_empty: 0.2` (was 1.0). A published spot's rule crowd in a 10 m cell where every film covering it
+(both, or the only one) logged "people none" and no sighting (faint ones included) keeps 0.2 of its people; cells no
+film covers keep the rule; film-seen people, the `film.busy` top-up, scaffold stands and the Mountain
+(`mountain.film_empty_share`) are unchanged. The people are still drawn at full density with the build's random stream
+and then thinned by a separate stream (`Life.person`, `thin_rng`), so every other draw is unchanged: in the four
+section builds below the dressing, `life_items.csv`, supports, marshals and film-seen people are byte-identical between
+1.0 and 0.2. Setting 1.0 gives the 0.27.0 behaviour. The build line `life_film_empty_thinned` counts the people dropped.
+
+COMPUTED. Lap (estimated from the 0.27.0 `crowd_people.csv` against `data/raceday_survey.csv`): 6,918 rule spectators,
+6,764 of them off the Mountain in film-empty cells (5,944 where both films logged none), so about 1,500 after (6,918 ->
+~1,507); film-seen 3,529 unchanged. Section builds (staging-0.29, 1.0 -> 0.2), rule people on the review's stretches:
+
+| Place | 0.27.0 lap | section 1.0 -> 0.2 | section, all people |
+| --- | --- | --- | --- |
+| Brandish 56,870-57,150 L+R | 248 | 262 -> 48 | 437 -> 112 (56.3-57.6 km) |
+| Rhencullen 24,460-24,600 R | 146 | 189 -> 31 | 649 -> 202 (24.1-24.9 km) |
+| Greeba Castle 9,280-9,420 L+R | 110 | 116 -> 20 | 220 -> 63 (8.9-9.8 km) |
+| Milntown 36,590-36,760 R | 53 | 41 -> 7 | 79 -> 21 (36.3-37.0 km) |
+
+Renders (`out/crowd_empty/*_before.png`, `*_after.png`, not committed). ESTIMATED: the 0.2 share itself.

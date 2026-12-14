@@ -121,7 +121,16 @@ film:
   spot_share: {few: 1.0, group: 1.0, crowd: 1.0}
   bare_min_m: 4.0             # people the film saw where the build draws no edge stand at least this far off the road
                               # (Chris, v16q: never at the road's edge), whatever the surveyed setback
-  spot_when_film_empty: 1.0   # share of a published spot's crowd kept where the film shows nobody (0 = as the film; 1 = race day)
+  # Share of a published spot's crowd kept where the films show nobody (0 = as the film; 1.0 = the 0.27.0 build, the
+  # spots at full race-day density). Chris, 14 Dec 2026 (card, review-v0.27.0 finding 1): "apply the Mountain's 0.2
+  # share lap-wide". 5,207 of 6,918 rule spectators of 0.27.0 stood where the 2023 film and the 2025 race-day film both
+  # logged "people none" (Brandish 252, Rhencullen 145, Greeba Castle 108, Milntown 53 in the renders). Applies where
+  # every film covering the 10 m cell (both, or the only one) logs nobody (no sighting, faint ones included); cells no
+  # film covers keep the rule. Off the Mountain the people are drawn at full density as before and only this share is
+  # kept (a separate random stream), so every other draw of the build is unchanged; the Mountain keeps
+  # mountain.film_empty_share, scaffold stands their tiers, film-seen people and the film.busy top-up are untouched.
+  # ESTIMATED share (the Mountain's race-day sprinkle).
+  spot_when_film_empty: 0.2
   # (a) The films' heads hold the film-seen people lap-wide (14 Dec, review-v0.22.0 finding 1: off the Mountain the spots
   # stood at their full published density where the films show a few, 2,170 people on the supports against 784 film
   # heads; Crosby 7,635-7,690 L 96 people, film "about 10 seated"). Where a film saw people (med or high rows; the
