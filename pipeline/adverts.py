@@ -31,6 +31,26 @@ def slots():
     return list(csv.DictReader(p.open())) if p.exists() else []
 
 
+PRINT_MAT = "ad_banner_print"       # the films' race-day banner print (config/dressing.yaml banner_boards.print), on boards
+PRINT_MAT_SOFT = "ad_banner_print_soft"     # the same print on banner padding: soft to the crowd, as air_fence_blue was
+
+
+@lru_cache(maxsize=1)
+def banner_print():
+    """config/dressing.yaml race_day.survey_barriers.banner_boards.print, with `art` resolved to a file, or None when
+    the switch is off or the art is missing. The art is a private asset (private/ is git-ignored): it is never made or
+    kept in the repository, and a machine without it draws the plain board colour as 0.30.0 did."""
+    p = ROOT / "config/dressing.yaml"
+    c = (((yaml.safe_load(p.read_text()) or {}).get("race_day") or {}).get("survey_barriers") or {}) if p.exists() else {}
+    pr = ((c.get("banner_boards") or {}).get("print")) or {}
+    if not pr.get("enabled", False):
+        return None
+    art = ROOT / str(pr.get("art", ""))
+    if not str(pr.get("art", "")).startswith("private/") or not art.is_file():
+        return None
+    return {**pr, "art_path": art}
+
+
 @lru_cache(maxsize=1)
 def hotspots():
     """Station (m) of each hotspot: the fixed list plus the named TV cameras' corners."""

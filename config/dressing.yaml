@@ -257,6 +257,31 @@ race_day:
     road_side_post: true
     own_pole:
       - {station_m: 13509, side: R, height_m: 5.0, why: "Ballacraine-Ballaspur bridge: a tall slim galvanised pole by the bridge wall, red-and-white pad round its foot (2023 film 276.3-276.5 s, full frame). SEEN; height ESTIMATED from the wall"}
+  # boards_by_film (0.31, review-v0.29.0 finding 1, plan 3): the printed sponsor boards a rule ties to every bridge
+  # parapet (pipeline/landmarks.py _parapet_ads) are left off in 10 m cells where both films confidently show no barrier:
+  # each film has a barrier row there and every row of either film is `none` at med or high confidence
+  # (pipeline/raceday.py clear_cells). A low or `unclear` row anywhere in the cell keeps the boards (weak evidence), and
+  # so does a frame that contradicts the rows (keep). Stands, the pit wall and footbridges keep theirs (films show them).
+  # Checked in the frames (scratchpad, not committed), 2023 / 2025 onboard:
+  #   Union Mills bridge 4,140-4,169 L: 110.15 s the parapet rail bare / 92.6-93.6 s bare (the yellow hand banner at
+  #     4,122-4,132 L stays: Harrison 92.4 s).
+  #   Peel Road bridge 10,550-10,569 R: 216.8 s hedge, no boards / 182.9 s.
+  #   Sarah's Cottage 15,790-15,809 L: 337.0 s cottage wall, no boards / 279.9 s.
+  #   Douglas Road bridge 21,930 R: 457.9 s hedge and trees / 376.3 s.
+  #   Governor's Bridge 59,900 R: 1244.2 s stone wall and bank, the Arai boards on the left only / 1029.2 s.
+  # extra_clear: checked stretches where the race-day film is out of frame. Union Mills bridge, right: the 2023 frame
+  #   (110.15 s, row 3,662-4,167 R none high) shows the bare stone parapet; Harrison's row (92.0-94.3 s) is "right side
+  #   out of frame" and the frames show only sky and screen. SEEN (2023 only).
+  # keep: Sulby Bridge 32,240-32,290 R: the 2023 row (642.9-654.2 s) logs none, but the frame at 648.7 s shows orange
+  #   RL360 boards on the right bank: the boards stay.
+  # The Glen Helen stand (14,480-14,509 R) keeps its fascia boards (2023 302.9-304.2 s) and the TT Shop footbridge
+  # (38,400) its banner: neither is a parapet. enabled: false = as 0.30.0.
+  boards_by_film:
+    enabled: true
+    extra_clear:
+      - {from_m: 4100, to_m: 4166, side: R, why: "Union Mills bridge, right parapet bare (2023 110.15 s, high); Harrison out of frame (92.0-94.3 s). SEEN (2023)"}
+    keep:
+      - {from_m: 32240, to_m: 32290, side: R, why: "Sulby Bridge: orange RL360 boards on the right bank in the 2023 frame at 648.7 s, against the row's none. SEEN"}
   survey_barriers:
     enabled: true
     # banner_boards (review-v0.27.0 finding 10): a sheeted fence, air fence or sheet the film row calls a banner or
@@ -264,7 +289,41 @@ race_day:
     # lettering ... along kerb"; Greeba) is drawn as a board h_m high and depth_m deep, continuous along its run, not a
     # 1.6-1.8 m plain sheeted slab or a 0.7 m deep pillow. SEEN: the boards and their print; ESTIMATED: 1.2 m (the
     # rider's helmet for scale at 658.7 s). enabled: false = as 0.27.0.
-    banner_boards: {enabled: true, h_m: 1.2, depth_m: 0.2, match: "banner|lettering|print", not_match: "mesh|heras|bare"}
+    # print (0.31, Chris's card 14 Dec, review-v0.29.0 finding 9): the white lettering under a winged roundel that the 2023
+    # onboard shows on the blue race-day banners (the survey rows name the sponsor). The art is a PRIVATE asset: `art`
+    # names a file under private/ (git-ignored), drawn by hand there (white serif capitals on the board's blue; no logo
+    # file copied); nothing with the brand is committed. A machine without the file draws these runs plain blue, as
+    # 0.30.0 (pipeline/adverts.py banner_print). The print goes on banner and board runs mostly inside `runs`:
+    #   914-961 L, St Ninian's crossroads: 2023 30.3-30.9 s, blue boards in front of the crowd. SEEN
+    #   32,486-32,590 L and R, Ginger Hall: 656.4-659.8 s, both sides. SEEN
+    #   37,716-37,755 R, Ramsey (Lezayre Road): 763.4 s, blue boards on the grass verge. SEEN
+    # print_m: one print every 3 m (the film's repeat, ESTIMATED from the frames); board_h_m: the board's height.
+    # enabled: false = as 0.30.0 (plain blue boards).
+    banner_boards:
+      enabled: true
+      h_m: 1.2
+      depth_m: 0.2
+      match: "banner|lettering|print"
+      not_match: "mesh|heras|bare"
+      print:
+        enabled: true
+        art: private/brand_art/banner_print.png
+        print_m: 3.0
+        board_h_m: 1.2
+        fallback: [26, 64, 156]
+        runs:
+          - {from_m: 914, to_m: 961, side: L}
+          - {from_m: 32486, to_m: 32590, side: B}
+          - {from_m: 37716, to_m: 37755, side: R}
+    # sheet_heights (0.31, review-v0.29.0 finding 1, plan 3): a sheeted fence is drawn at the height its film row gives,
+    # not 1.45-1.9 m whatever the row says ("a sheeted mesh fence is never under 1.4 m"). A height the note states first;
+    # sheeting "over barriers" at the crowd barrier's over_barriers_m; else the row's class (docs/film-survey.md: low
+    # under 0.8 m, mid 0.8-1.5, high over 1.5). SEEN 2023 onboard 111.5 s (Union Mills Spar, 4,167-4,212 R "plain blue
+    # sheeting over barriers in front of shop"): the sheet stands at crowd-barrier height, the shop door and the bottom
+    # of the ground-floor windows show over it; 603.0 s (29,566-29,608 L, mid): blue sheeting the height of the Monster
+    # boards beside it. ESTIMATED: the values (1.1 m from the door's height). Bare Heras mesh keeps its 1.9 m.
+    # enabled: false = as 0.30.0.
+    sheet_heights: {enabled: true, low: 0.7, mid: 1.1, high: 1.8, over_barriers_m: 1.1}
     # 0.19.0 (review-v0.18.0 finding 8, Creg-ny-Baa 55,342 L): bare mesh fence panels drawn see-through (cut-out frame and
     # welded mesh, textures.heras_fence; SEEN 2023 film: the field shows through them), not the opaque fence_mesh sheet.
     # Same triangles; one 512 x 256 map. false = as 0.18.0.
