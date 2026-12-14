@@ -9,8 +9,8 @@ Records a drive of the course from your car, for the v2 "GPS-logged laps" build.
 2. Tap **SplinteredApex-Logger.apk**. When Chrome asks, allow it to install unknown apps.
 3. Open **Apex Logger** and follow its prompts: Precise location, "Allow all the time", notifications,
    and no battery optimisation. If you skip one, a "Permissions needed" card offers it again.
-4. Optional but recommended: Settings > System > Developer options > **Force full GNSS measurements** on.
-   This keeps carrier phase running for post-processing. (Developer options: tap Build number 7 times.)
+4. Optional: Settings > System > Developer options > **Force full GNSS measurements** on.
+   The app already asks for full tracking itself; this is a belt-and-braces extra. (Developer options: tap Build number 7 times.)
 
 New versions install over the old one from the same link. Runs already recorded are kept.
 
@@ -18,15 +18,18 @@ New versions install over the old one from the same link. Runs already recorded 
 
 | File | Contents | Rate |
 | --- | --- | --- |
-| `location.csv`, `track.gpx` | Phone GNSS fix: lat, lon, ellipsoid and sea-level height, accuracy, speed | 1 Hz |
-| `gnss_raw.txt` | Raw satellite measurements (GnssLogger format) for post-processing to RINEX | 1 Hz |
-| `sensors.csv.gz` | Accelerometer, gyro, magnetometer, barometer, orientation | about 200 to 400 Hz |
+| `location.csv`, `track.gpx` | Phone GNSS fix: lat, lon, ellipsoid and sea-level height (3 decimals), horizontal, vertical, speed, bearing and sea-level accuracy, bearing, satellites used, the fix's elapsed-realtime time and its uncertainty | 1 Hz |
+| `gnss_raw.txt` | Raw satellite measurements (GnssLogger format, full tracking on), including carrier frequency and accumulated-delta-range state, for post-processing to RINEX | 1 Hz |
+| `nmea.txt` | Every NMEA sentence from the GNSS chip (`t_ns,utc_ms,sentence`): its GGA height is a cross-check on rounded fix heights | about 1 Hz per sentence type |
+| `sensors.csv.gz` | Accelerometer, gyro, magnetometer, barometer, game rotation vector (registered at the accelerometer's rate, no batching) | about 40 to 470 Hz |
+| `sensors_info.csv` | Each sensor's name, vendor, range, resolution and minimum interval | |
 | `external_raw.ubx`, `external_fix.csv` | RTK receiver stream and parsed fixes, if one is connected | up to 10 Hz |
 | `ntrip_rtcm.bin` | RTK corrections received, kept for reprocessing | |
-| `events.csv` | Start, stop and marked points | |
-| `run.json` | Device, settings, notes | |
+| `events.csv` | Start, stop, settle windows (`SETTLE_START`, `SETTLE_END`, labelled `start` or `stop`) and every Mark tap, each with the latest fix: lat, lon, speed, accuracy and fix age | |
+| `run.json` | Device, settings, run notes (mount, tilt, direction, windows, fan, air intake, car), GNSS capabilities and supported signals, and at stop: GNSS quality (height rounding, carrier-phase valid %, cycle slips a minute, L5 seen, signals by band) and a per-sensor gap summary | |
 
-Every row has `t_ns`, one shared phone clock, so all files line up exactly.
+Every row has `t_ns`, one shared phone clock (`SystemClock.elapsedRealtimeNanos`), so all files line up exactly.
+Columns are only ever added at the end of a file, never renamed or removed, so older imports keep working.
 
 ## Accuracy, honestly
 
@@ -46,11 +49,26 @@ Every row has `t_ns`, one shared phone clock, so all files line up exactly.
 
 ## Driving checklist
 
-1. Mount the phone (and antenna) rigidly. Note where in **Run notes** (e.g. "antenna roof centre, phone windscreen").
-2. Before starting, wait until Phone GNSS shows **±5 m or better** (green), then start recording. Check it shows a fix (and **RTK FIXED** if using a receiver).
-3. Drive at road-legal speeds. Tap **Mark point** at landmarks (start line, junctions) if useful.
-4. Stop recording. **Recorded runs > Share** sends the .zip to Google Drive or email.
-5. On the PC: `python pipeline/import_drive.py run_YYYYMMDD_HHMMSS.zip`
+1. Mount the phone rigidly. Set the **Run notes** picks (mount, tilt, direction, windows, fan, air, car). They're remembered, so only change what's different.
+2. Before starting, check the Phone GNSS card: **±5 m or better** (green) and **L5 seen: yes**. If L5 says no, the reason is shown under it.
+3. Tap **Start recording**, then stay parked with a clear sky view while **Settling** counts down 60 s.
+4. Drive at road-legal speeds. Tap the big **Mark point** button at landmarks: the phone vibrates to confirm.
+   Long-press it to add a label (junction, bump, crest...).
+5. At the end, park with a clear sky view and tap **Stop recording > Park and settle**: it records 60 s more, then stops by itself.
+6. **Recorded runs > Share** sends the .zip to Google Drive or email.
+7. On the PC: `python pipeline/import_drive.py run_YYYYMMDD_HHMMSS.zip`
+
+## Checking a new version
+
+Record a 2-minute test drive or walk with a few Mark taps, then run
+
+```
+python pipeline/check_run.py run_YYYYMMDD_HHMMSS.zip
+```
+
+It checks the heights and accuracies have decimals, the marks and settle windows are in `events.csv`,
+`run.json` holds the capabilities, gap summary and run notes, L5 is yes or no with a reason, and every file shares the `t_ns` clock.
+It prints no coordinates. Never commit a recording.
 
 The Mountain Course is a public road: drive both directions and both lanes where safe, then the
 pipeline averages the runs and offsets them to the centreline.
