@@ -114,6 +114,9 @@ FAMILY_ONLY = {
     # Ballaugh, the villa opposite the Raven: pale grey-green trim. SEEN 2023 onboard 565.0 s (sage dressings and
     # the far house's walls 150-177, 152-177, 153-173 against its white neighbour's 247, 240, 239). ESTIMATED value.
     "render_sage": (0.70, 0.74, 0.68),
+    # Co-op Food, Crosby (14 Dec, config/landmarks.yaml): dark charcoal walls. SEEN 2023 onboard 164.1 s, the sunlit
+    # end wall about 64, 64, 72 (the sunlit roof beside it reads 250-254, clipped). ESTIMATED: the value, by eye.
+    "cladding_charcoal": (0.25, 0.26, 0.28),
 }
 
 # Walls and roofs of buildings are drawn with real textured materials (config/materials.yaml), one per
@@ -129,7 +132,7 @@ FAMILY = {
     "bld_stone": ["stone_manx", "stone_warm", "sandstone_red", "chimney_stone", "bridge_stone", "memorial_granite"],
     "bld_brick": ["brick_red", "chimney_brick"],
     "bld_brick_buff": ["brick_buff"],
-    "bld_cladding": ["cladding_grey", "cladding_green", "cladding_cream"],
+    "bld_cladding": ["cladding_grey", "cladding_green", "cladding_cream", "cladding_charcoal"],
     "bld_timber": ["timber_dark"],
     "bld_concrete": ["concrete"],
     "bld_slate": ["slate_grey", "slate_dark", "slate_blue", "lead_grey"],
