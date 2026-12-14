@@ -35,6 +35,10 @@ def test_audit_covers_every_csv_row():
     assert [r["name"] for r in audit] == names
     for r in audit:
         assert r["seen"] in ("SEEN", "NOT_SEEN", "UNCLEAR")
+        # a seen board may still be removed by Chris's decision, which its evidence must name
+        if r["seen"] == "SEEN" and r["verdict"] == "remove":
+            assert "Chris" in r["evidence"]
+            continue
         assert (r["verdict"] == "keep") == (r["seen"] == "SEEN")
 
 
