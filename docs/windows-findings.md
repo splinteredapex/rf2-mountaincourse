@@ -1180,6 +1180,43 @@ survey's existing stop-line rows (1,282 L, 27,513 R, 30,934 L, 30,937 R, 38,586 
 word. Section build `sa_ballaleigh` (20.0-20.7 km): one stop line with its word. Check in the game: the word reads the
 right way for traffic leaving the side road (not rendered offline: the section texture build ran too long).
 
+## 14 Dec: review-v0.25.0 plan items 3, 4, 6 and 7 (Governor's wall, the Nook blocks, Kate's, Grandstand run-in)
+
+Checked against the 2023 onboard (frames in the scratchpad, not committed). Each has its own switch; off = 0.25.0.
+House brands stay on the boards (Chris's card): no Arai or Carole Nash boards.
+
+1. **Governor's Dip entry, 59,868-59,900 R** (regression 59,890 R). SEEN 1243.2 and 1244.2 s: grass verge, a grass bank
+   rising to a dry-stone wall along its top, the blue boards of the road above on the wall's top at the hairpin end only.
+   The 0.25.0 fix (`sod_bank`) drew the bank alone; its note "the wall behind is the map's" was wrong, no map wall stands
+   there. New `wall_behind` on the fix: a 1.3 m stone wall on the bank's top (at 0.6 of its half width back, 0.8 of its
+   height up) and `board_blue` boards on it to 59,885. Switch `scenery.survey_edge_wall_behind`. ESTIMATED: heights, the
+   boards' end. Section build: 40 m of wall, 26 m of boards.
+2. **The Nook blocks, 59,497-59,513 L.** SEEN 1229.0 s (zoomed): a white-wrapped block with grey diagonal wrap bands,
+   black-wrapped bales behind it, a pale block with one black chevron pointing right; red-and-white barriers beyond.
+   The row is now drawn thing by thing (`dressing._wrapped_blocks`, `street_furniture.wrapped_block`): a 2.4 x 1.0 x 1.0 m
+   block in `block_white_wrap` (pattern `wrap_diagonal`), two `bale_black_wrap` round bales, a 2.0 m block in
+   `block_chevron` (pattern `chevron_right`, the chevron points along the road on the face toward it). Switch
+   `config/dressing.yaml` `race_day.survey_barriers.wrapped_blocks` (match on "white-wrapped blocks"). ESTIMATED: sizes,
+   gaps, two bales. +2 small textures (vinyl bump, about 0.7 MB).
+3. **Kate's.** (a) The turn-right / One way sign: SEEN 1127.1 s, a blue disc with a white arrow over a white "One way"
+   plate on one yellow board, on the bank on the left; row `mandatory_signs,turn_right,54618` in `data/sign_audit.csv`
+   (verdict add), face `backed_disc` from the existing disc and plate drawers; switch `sign_audit.modes.mandatory_signs`
+   (`docs/sign-audit.md`). ESTIMATED: station (about 10 m ahead of the camera at 1127.1 s), board size 0.75 x 1.05 m.
+   (b) 54,680 R (regression): SEEN 1128.20-1128.56 s, open grass falling to the fields up to about 54,688, then the low
+   bank with its hedge top. A `survey_edge_fixes` entry `open_grass` 54,680-54,688 R (cell 54,680-54,690).
+4. **Grandstand run-in.** (a) 60,553 R: the 1,107 m2 mapped outline (64 x 35 m, 35 corners) drew one blank white
+   two-storey box with a flat roof. SEEN 1264.5 s: a two-storey house behind tall clipped hedges, upper storey and gable
+   dark navy over a white ground floor, slate gabled roof. `data/building_fronts.csv`: `remove a5072edd`, `add` a 12 x 8 m
+   house 21 m back, two storeys, new look `render_navy` (one colour per house: the white ground floor is not drawn),
+   slate, gabled, with windows. New column `enabled` (false = the row is left out; empty = on). ESTIMATED: size,
+   set-back, what stands behind in the rest of the outline (hidden by the hedges; not drawn). (b) The paddock: SEEN
+   1264.5 s, a row of white marquees with peaked roofs. `scenery.marquees` cuts the two mapped outlines (5aba0f7c,
+   87ee44cf) into 5.5 m modules, each its own marquee: one storey, no windows, `canvas_white` roof (new flat atlas cell in
+   bld_roof), pyramid on a near-square module, gabled across the row on a deep one, 32 degrees; 20 modules.
+
+Check in the game: the wall on the bank at Governor's against the film from the hairpin; the Nook chevron's way round;
+the sign's height on the bank at Kate's; the navy house and the marquee row from the run-in.
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.

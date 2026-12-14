@@ -693,6 +693,30 @@ def round_bale(lay, x, y, z, t, P, d=1.25, length=1.2, look="bale_black_wrap", k
                [(0.5 + 0.5 * math.cos(a_), 0.5 + 0.5 * math.sin(a_)) for a_ in (ang if sg > 0 else ang[::-1])])
 
 
+def wrapped_block(lay, x, y, z, t, P, length=2.4, h=1.0, depth=1.0, look="block_white_wrap", kind="RaceDay"):
+    """A race-week block in printed plastic wrap standing with its long side along the road (`t`): the Nook's
+    white-wrapped block with grey diagonal wrap and its chevron block (2023 onboard 1229.0 s; review-v0.25.0 plan 4).
+    Each face's u runs left to right as seen from outside it, in metres (the material's pattern tile), v up from the
+    foot, so a chevron printed pointing right points along the road on the face toward the road on the left side.
+    Five faces (no bottom). Size ESTIMATED from the frame (about 2.4 x 1.0 x 1.0 m)."""
+    t = np.asarray(t, float) / max(np.linalg.norm(t), 1e-9)
+    s = np.array([-t[1], t[0]])
+    c = np.array([x, y], float)
+    m = lay.mesh(kind, look, x, y)
+    cn = [c + t * a_ * length / 2 + s * b_ * depth / 2 for a_, b_ in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    for q in range(4):
+        p0, p1 = cn[q], cn[(q + 1) % 4]
+        mid = (p0 + p1) / 2 - c
+        n2 = mid / max(np.linalg.norm(mid), 1e-9)
+        right = np.array([n2[1], -n2[0]])            # (-n) x up: to the right of a viewer facing the face
+        w_ = float(np.linalg.norm(p1 - p0))
+        u0, u1 = float(np.dot(p0 - (p0 + p1) / 2, right)) + w_ / 2, float(np.dot(p1 - (p0 + p1) / 2, right)) + w_ / 2
+        m.face([P(*p0, z), P(*p1, z), P(*p1, z + h), P(*p0, z + h)], np.array([*n2, 0.0]),
+               [(u0, 0.0), (u1, 0.0), (u1, h), (u0, h)])
+    m.face([P(*p_, z + h) for p_ in cn], np.array([0.0, 0.0, 1.0]),
+           [(float(np.dot(p_ - c, t)) + length / 2, float(np.dot(p_ - c, s)) + depth / 2) for p_ in cn])
+
+
 def five_bar_gate(lay, c, u, z, P, span=3.6, look="steel_grey", open_=False, kind="Furniture"):
     """Field gate: two posts and a five-bar gate with a diagonal brace, spanning `span` along u."""
     u = np.asarray(u, float) / max(np.linalg.norm(u), 1e-9)

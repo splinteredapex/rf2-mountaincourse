@@ -631,6 +631,11 @@ class Signs:
         elif kind == "mini_roundabout":                      # diagram 611.1: blue disc, three white arrows
             dia = _speed_key(self.c["roundel_mm"], mph) / 1000
             self.add(i, side, d_ or 1, [self.faces.add("mini_roundabout", dia, dia)], h0=h0, **kw)
+        elif kind == "turn_right":
+            # the blue turn-right disc with its plate (text, "One way") on one yellow backing board (Kate's Cottage,
+            # 2023 onboard 1127.1 s). Board ESTIMATED 0.75 x 1.05 m from the frame (a 600 mm disc)
+            face = self.faces.add("backed_disc", 0.75, 1.05, disc="turn_right", plate=text or "One way")
+            self.add(i, side, d_ or 1, [face], h0=h0, **kw)
         elif kind == "school":
             plate = self.text_face("plate", ("School",), self.c["x_height_m"]["plate"])
             self.add(i, side, d_ or 1, [plate, self.warn_face("children", mph)], h0=h0, **kw)
@@ -1125,6 +1130,7 @@ AUDIT_TYPES = {
     "school_signs": ("school",),
     "belisha": ("belisha",),
     "bus_stop_flags": ("bus_stop",),
+    "mandatory_signs": ("turn_right",),      # no rule makes these: film adds only (review-v0.25.0 plan 6, Kate's)
 }
 AUDIT_STAT = {"speed_terminals": "speed_terminals", "bend_warnings": "bend_warnings", "chevron_boards": "chevron_boards",
               "junction_warnings": "junction_warnings", "school_signs": "school_signs", "belisha": "belisha_pairs",

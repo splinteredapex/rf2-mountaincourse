@@ -510,7 +510,19 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
              broadleaf and a dead tree 5-10 m off at about 41,290-41,300, one bushy tree at the verge at about 41,415, then
              no trees to 42,500 (gorse, grass, fence; plantation far down the valley). The rows' rule planted about six
              12-14 m 'pine' umbrellas at 41,234-41,309. ESTIMATED: heights, species, exact set-backs"}
+  # 14 Dec (review-v0.25.0 plan 7): the Grandstand paddock's two mapped outlines (60,557 and 60,586 L) drawn as a row of
+  # peaked white marquees, one every module_m along the outline's long side, not one long low shed. SEEN 2023 onboard
+  # 1264.5 s (a row of white marquees with peaked roofs behind the low paddock wall). ESTIMATED: module length, pitch,
+  # the white roof. enabled: false = 0.25.0 (one gabled shed each, metal roof).
+  marquees: {enabled: true, ids: [5aba0f7c, 87ee44cf], module_m: 5.5, pitch_deg: 32, roof: canvas_white}
+  survey_edge_wall_behind: true   # a fix's wall_behind (a wall and boards on its bank's top); false = 0.25.0
   survey_edge_fixes:
+    # 14 Dec (review-v0.25.0 plan 6, film-check regression 54,680 R): below Kate's Cottage the right side is open grass
+    # falling away to the fields up to about 54,688, where the low green bank with its hedge top starts (SEEN 2023 onboard
+    # 1128.20-1128.56 s, frames every 0.12 s: open grass by the camera, the bank's start 15-20 m ahead at 1128.44 s). The
+    # 2023 row 54,680-54,724 R starts the hedge bank in the cell 54,680-54,690. enabled: false = 0.25.0.
+    - {from_m: 54680, to_m: 54688, side: R, value: open_grass, enabled: true,
+       why: "Below Kate's, right: SEEN 2023 onboard 1128.2-1128.56 s, open grass falling away to the fields to about 54,688; the hedge bank starts after (review-v0.25.0 plan 6)"}
     - {from_m: 59840, to_m: 59880, side: R, value: trees_no_boundary, enabled: true,
        why: "Governor's Bridge hairpin, inside: SEEN 2023 onboard 1240.3-1242.5 s (frames by true station 59,850-59,890) and
              2025 1027.3-1029.8 s: blue Arai boards along the kerb, a stone block, the round white pillar on the kerb
@@ -524,8 +536,15 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # behind the boards) and open woodland floor on the right. ESTIMATED: heights in the class, the bank's set-back.
     - {from_m: 59868, to_m: 59900, side: L, value: hedge, height: high, setback: "1", enabled: true,
        why: "Governor's Dip entry, left: SEEN 2023 onboard 1243.2-1244.8 s, Arai boards against dense foliage, no wall (landmark review 11)"}
+    # 14 Dec (review-v0.25.0 plan 3, film-check regression 59,890 R): the wall on the bank's top was not "the map's"; one
+    # edge value per cell drew the bank alone and the dry-stone wall went. wall_behind draws it on the bank's top, with the
+    # blue boards of the road above along it near the hairpin. SEEN 2023 onboard 1243.2 s (wall about bank height again,
+    # blue boards on its top at the hairpin end) and 1244.2 s (wall runs on, no boards). ESTIMATED: wall 1.3 m, boards to
+    # 59,885. scenery.survey_edge_wall_behind: false = 0.25.0 (bank only).
     - {from_m: 59868, to_m: 59900, side: R, value: sod_bank, height: high, setback: "0", enabled: true,
-       why: "Governor's Dip entry, right: SEEN 2023 onboard 1243.2-1244.8 s, a steep grass bank up to the dry-stone wall on the junction's edge (landmark review 11); the wall behind is the map's"}
+       wall_behind: {value: stone_wall, height_m: 1.3, width_m: 0.6, at_share: 0.6, base_share: 0.8,
+                     boards: board_blue, boards_h_m: 0.9, boards_to_m: 59885},
+       why: "Governor's Dip entry, right: SEEN 2023 onboard 1243.2-1244.8 s, a steep grass bank up to the dry-stone wall on the junction's edge, blue boards on the wall's top at the hairpin end (landmark review 11; review-v0.25.0 plan 3)"}
     - {from_m: 59900, to_m: 59970, side: L, value: hedge, height: mid, setback: "1", enabled: true,
        why: "Governor's Dip, left, behind the Arai boards: SEEN 2023 onboard 1243.3-1247.2 s, dense trees and ivy behind the
              boards, no wall over them; from 59,967 the 2023 row's ivy hedge about 1.2 m. 0.19.2 inferred a high stone wall

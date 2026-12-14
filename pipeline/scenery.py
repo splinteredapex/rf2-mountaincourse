@@ -52,7 +52,7 @@ COLOURS = {  # preview colours; real materials and TDF surface types are set in 
     "pavement": [0.62, 0.62, 0.60], "kerb": [0.75, 0.75, 0.72], "road_side": [0.30, 0.30, 0.32], "road_mouth": [0.26, 0.26, 0.28],
     "wall_house": [0.86, 0.82, 0.74], "wall_white": [0.90, 0.89, 0.86], "wall_mtn_white": [0.90, 0.90, 0.87], "wall_industrial": [0.62, 0.64, 0.66], "wall_brick": [0.62, 0.38, 0.30],
     "roof_slate": [0.28, 0.30, 0.34], "roof_flat": [0.42, 0.42, 0.42], "stone_wall": [0.58, 0.55, 0.50], "wall_moor": [0.43, 0.42, 0.41],
-    "bank": [0.30, 0.42, 0.20], "straw": [0.85, 0.74, 0.40], "air_fence": [0.80, 0.12, 0.10], "air_fence_blue": [0.13, 0.29, 0.63], "air_fence_white": [0.87, 0.87, 0.85], "board_red": [0.66, 0.13, 0.12], "board_blue": [0.10, 0.21, 0.50], "board_black": [0.10, 0.10, 0.11], "bale_white": [0.89, 0.89, 0.87], "bale_orange": [0.86, 0.43, 0.12],
+    "bank": [0.30, 0.42, 0.20], "straw": [0.85, 0.74, 0.40], "air_fence": [0.80, 0.12, 0.10], "air_fence_blue": [0.13, 0.29, 0.63], "air_fence_white": [0.87, 0.87, 0.85], "board_red": [0.66, 0.13, 0.12], "board_blue": [0.10, 0.21, 0.50], "board_black": [0.10, 0.10, 0.11], "bale_white": [0.89, 0.89, 0.87], "bale_orange": [0.86, 0.43, 0.12], "block_white_wrap": [0.86, 0.86, 0.84], "block_chevron": [0.78, 0.78, 0.76],
     "barrier_red_white": [0.90, 0.35, 0.30], "banner": [0.95, 0.80, 0.10], "fence_mesh": [0.60, 0.62, 0.64], "fence_heras": [0.60, 0.62, 0.64], "marshal_hut": [0.25, 0.40, 0.30], "hedge": [0.18, 0.33, 0.14], "fence": [0.45, 0.36, 0.26], "fence_wire": [0.40, 0.33, 0.25], "tree_trunk": [0.32, 0.24, 0.16],
     "tree_crown": [0.17, 0.32, 0.13], "metal": [0.55, 0.57, 0.60], "sign": [0.15, 0.30, 0.60],
     "signal": [0.12, 0.12, 0.12], "post_red": [0.75, 0.10, 0.08], "paint_white": [0.92, 0.92, 0.88],
@@ -1181,8 +1181,14 @@ class Scenery:
         blist = []                                    # build/<section>/buildings.csv: what stands where, and from what
         kinds: dict[str, int] = {}
         styled_from_map = 0
+        mq_ = self.c.get("marquees") or {}
+        mq_ids = tuple(str(x) for x in (mq_.get("ids") or [])) if mq_.get("enabled", False) else ()
         for idx, (r, g) in enumerate(self.buildings):
             polys = [g] if g.geom_type == "Polygon" else list(getattr(g, "geoms", []))
+            marquee = bool(mq_ids) and str(r.get("id", "")).startswith(mq_ids)
+            if marquee:
+                polys = [m_ for p_ in polys for m_ in self._marquee_modules(p_, float(mq_.get("module_m", 5.5)))]
+                self.stats["marquee_modules"] = self.stats.get("marquee_modules", 0) + len(polys)
             for poly in polys:
                 if poly.area < 4:
                     continue
@@ -1213,6 +1219,17 @@ class Scenery:
                     poly = self.landmarks.canted(lm, poly, surface)
                 if lm and lm.get("model_only"):     # the landmark model draws the whole building
                     st_ = {"kind": (lm.get("style") or {}).get("kind", "landmark"), "source": "landmark model"}
+                elif marquee:
+                    # scenery.marquees (review-v0.25.0 plan 7): one peaked white marquee per module, the roof a peak
+                    # (pyramid) on a near-square module, a ridge across the row (gabled, ridge along the module's
+                    # long side) on a deep one
+                    mr_ = shapely.minimum_rotated_rectangle(poly)
+                    cc_ = np.asarray(mr_.exterior.coords)[:4, :2]
+                    e1_, e2_ = float(np.linalg.norm(cc_[1] - cc_[0])), float(np.linalg.norm(cc_[2] - cc_[1]))
+                    ov_ = {**(self.film_style.get(idx) or {}), "roof": mq_.get("roof", "canvas_white"),
+                           "roof_shape": "pyramid" if max(e1_, e2_) / max(min(e1_, e2_), 0.1) < 1.5 else "gabled",
+                           "pitch_deg": float(mq_.get("pitch_deg", 32)), "windows": False, "chimneys": 0, "ridge": "long"}
+                    st_ = self._building(lay, r, poly, surface, P, idx, ov_)
                 else:
                     st_ = self._building(lay, r, poly, surface, P, idx, lm.get("style") if lm else self.film_style.get(idx))
                 if lm:
@@ -2800,6 +2817,8 @@ class Scenery:
         if not self.c.get("building_fronts", True) or not path.exists():
             return 0
         rows = list(csv.DictReader(path.open(encoding="utf-8")))
+        # a row with enabled false is left out (its stretch as the build before it; 14 Dec, review-v0.25.0 plan 7)
+        rows = [r for r in rows if str(r.get("enabled") or "true").strip().lower() != "false"]
         lo, hi = float(self.st[0]), float(self.st[-1])
         rows = [r for r in rows if lo - 20 <= float(r["station_from_m"]) and float(r["station_to_m"]) <= hi + 20]
         if not hasattr(self, "hand_fronts"):
@@ -3335,6 +3354,30 @@ class Scenery:
             zt = min(float(top[k]), float(top[(k + 1) % n])) - drop + hgt / 2
             adverts.board_strip(lay, "Buildings", slot, d, np.full(2, zt - hgt), np.full(2, zt), np.array([out, out]), P, cx, cy,
                                 u_scale=1.0 / hgt)
+
+    @staticmethod
+    def _marquee_modules(poly, module_m):
+        """A long footprint cut across its long side into modules about module_m long (scenery.marquees): a row of
+        marquees, each its own peaked roof, where the map has one outline round the row."""
+        mr_ = shapely.minimum_rotated_rectangle(poly)
+        c_ = np.asarray(mr_.exterior.coords)[:4, :2]
+        e1, e2 = c_[1] - c_[0], c_[2] - c_[1]
+        ax, ln = (e1, float(np.linalg.norm(e1))) if np.linalg.norm(e1) >= np.linalg.norm(e2) else (e2, float(np.linalg.norm(e2)))
+        cr = e2 if ax is e1 else e1
+        n = max(1, int(round(ln / max(module_m, 1.0))))
+        if n == 1:
+            return [poly]
+        u = ax / ln
+        o = c_[0] if ax is e1 else c_[1]
+        out = []
+        for k in range(n):
+            a0, a1 = o + u * ln * k / n + u * 0.15, o + u * ln * (k + 1) / n - u * 0.15     # 0.3 m between marquees
+            strip = Polygon([a0 - cr * 0.1, a1 - cr * 0.1, a1 + cr * 1.1, a0 + cr * 1.1])
+            piece = poly.intersection(strip)
+            piece = max(getattr(piece, "geoms", [piece]), key=lambda g_: g_.area) if not piece.is_empty else piece
+            if not piece.is_empty and piece.geom_type == "Polygon" and piece.area >= 4.0:
+                out.append(shapely.simplify(piece, 0.05))
+        return out or [poly]
 
     def _building(self, lay, r, poly, surface, P, idx=0, override=None):
         """One building from its map footprint: walls follow the footprint exactly; the roof (gabled, hipped,
@@ -5289,6 +5332,7 @@ class Scenery:
         n10 = int(st0[-1] // 10) + 1
         self._surf = surface
         cell_note = {}                      # (side, 10 m cell) -> the note of the row that won it (for its trees)
+        cell_behind = {}                    # (side, 10 m cell) -> a fix's wall_behind (a wall on top of the fix's bank)
         # mouths of the side roads that really leave the course (junctions()), not self.mouth, which marks
         # any mapped road within 9 m of the edge, parallel ones too (11 Dec: it blocked 24 of 49 km on the right)
         jm = self.junctions()
@@ -5480,6 +5524,10 @@ class Scenery:
                 for c10 in range(max(0, int(float(f_["from_m"]) // 10)), min(n10, int(np.ceil(float(f_["to_m"]) / 10)))):
                     best[(side, c10)] = (6, f_["value"], f_.get("height", ""), str(f_.get("setback", "")), f_.get("top", ""), "", "")
                     cell_note[(side, c10)] = f_.get("why", "")
+                    if f_.get("wall_behind") and self.c.get("survey_edge_wall_behind", True):
+                        cell_behind[(side, c10)] = f_["wall_behind"]
+                    else:
+                        cell_behind.pop((side, c10), None)
                     n_fix += 1
         self.stats["survey_edge_fix_cells"] = n_fix
         step = float(np.median(np.diff(self.st)))
@@ -5812,6 +5860,32 @@ class Scenery:
                                         sf.rail_piers(lay, dt_, surface(dt_[:, 0], dt_[:, 1]), P, h=h + 0.6 + 0.3)
                                 self.stats["survey_wall_railings_m"] = self.stats.get("survey_wall_railings_m", 0) + \
                                     int(len(dt_) * every * step)
+                            wb_cfg = cell_behind.get((side, int(cell[sub[0]])))
+                            if wb_cfg and mat == "bank":
+                                # scenery.survey_edge_fixes wall_behind (review-v0.25.0 plan 3, Governor's Dip entry 59,868-
+                                # 59,900 R): the grass bank rises from the verge to a dry-stone wall standing along its top,
+                                # with the blue boards of the road above along the wall's top (2023 onboard 1243.2-1244.2 s).
+                                # One edge value per cell drew the bank only. SEEN: bank, wall on its top, blue boards;
+                                # ESTIMATED: heights, the wall's set-back on the bank. survey_edge_wall_behind: false = 0.25.0.
+                                kk = k[run_][p0:p0 + 101]
+                                ow_ = o[run_][p0:p0 + 101] + w / 2 * float(wb_cfg.get("at_share", 0.6))
+                                dw_ = np.c_[self.pe[kk] + sg * self.le[kk] * ow_, self.pn[kk] + sg * self.ln[kk] * ow_]
+                                if len(dw_) >= 2:
+                                    base_w = h * float(wb_cfg.get("base_share", 0.8))
+                                    wh_ = float(wb_cfg.get("height_m", 1.3))
+                                    self._wall(lay, dw_, wh_, float(wb_cfg.get("width_m", 0.6)), wb_cfg.get("value", "stone_wall"),
+                                               surface, P, kind="Walls", base=base_w)
+                                    self.stats["survey_wall_behind_m"] = self.stats.get("survey_wall_behind_m", 0) + \
+                                        int(len(dw_) * every * step)
+                                    bm_ = self.st[kk] <= float(wb_cfg.get("boards_to_m", 1e9))
+                                    if wb_cfg.get("boards") and bm_.sum() >= 2:
+                                        ob_ = (ow_ + float(wb_cfg.get("width_m", 0.6)) / 2 + 0.35)[bm_]
+                                        kb_ = kk[bm_]
+                                        db_ = np.c_[self.pe[kb_] + sg * self.le[kb_] * ob_, self.pn[kb_] + sg * self.ln[kb_] * ob_]
+                                        self._wall(lay, db_, float(wb_cfg.get("boards_h_m", 0.9)), 0.12, wb_cfg["boards"], surface, P,
+                                                   kind="RaceDay", base=base_w + wh_ - 0.25)
+                                        self.stats["survey_wall_behind_boards_m"] = self.stats.get("survey_wall_behind_boards_m", 0) + \
+                                            int(len(db_) * every * step)
                             if film_bank is not None:
                                 kb = "survey_hedge_on_bank_m" if film_bank else "survey_hedge_to_ground_m"
                                 self.stats[kb] = self.stats.get(kb, 0) + int(len(dd[p0:p0 + 101]) * every * step)

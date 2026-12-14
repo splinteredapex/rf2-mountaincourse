@@ -428,10 +428,33 @@ def draw_blue_disc(img, kind="mini_roundabout", **kw):
             thick(d, pts, s * 0.08, WHITE)
             dd = np.array(pts[-1]) - np.array(pts[-2])
             arrowhead(d, np.array(pts[-1]) + dd / np.linalg.norm(dd) * s * 0.08, dd, s * 0.11, WHITE)
+    elif kind == "turn_right":   # diagram 606: a white arrow pointing right (Kate's Cottage, 2023 onboard 1127.1 s)
+        thick(d, [(cx - s * 0.3, cy), (cx + s * 0.08, cy)], s * 0.11, WHITE)
+        arrowhead(d, (cx + s * 0.32, cy), (1, 0), s * 0.2, WHITE)
     else:   # keep left: a white arrow pointing down and to the left
         a, b = (cx + s * 0.2, cy - s * 0.2), (cx - s * 0.12, cy + s * 0.12)
         thick(d, [a, b], s * 0.1, WHITE)
         arrowhead(d, (cx - s * 0.25, cy + s * 0.25), (-1, 1), s * 0.18, WHITE)
+
+
+def draw_backed_disc(img, disc="turn_right", plate="One way", **kw):
+    """A blue mandatory disc over a white text plate, both on a yellow backing board (Kate's Cottage, the 2023 onboard
+    1127.1 s: the turn-right disc and its "One way" plate on one yellow board). Built from draw_blue_disc and draw_plate."""
+    W, H = img.size
+    d = ImageDraw.Draw(img)
+    rr = min(W, H) * 0.05
+    d.rounded_rectangle([0, 0, W - 1, H - 1], radius=rr, fill=YELLOW + (255,))
+    m = int(W * 0.1)
+    dd = W - 2 * m
+    sub = Image.new("RGBA", (dd, dd), (0, 0, 0, 0))
+    draw_blue_disc(sub, disc)
+    img.alpha_composite(sub, (m, m))
+    ph = int(H * 0.17)
+    if plate and ph > 4:
+        pw = int(W * 0.7)
+        sub = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+        draw_plate(sub, (plate,), x_px=ph * 0.42)
+        img.alpha_composite(sub, ((W - pw) // 2, H - m // 2 - ph - int(H * 0.03)))
 
 
 def draw_chevron(img, right=True, colour="black", n=3, **kw):
@@ -912,11 +935,12 @@ def draw_solid(img, colour=AMBER, **kw):
 DRAW = {"stripes": draw_stripes, "solid": draw_solid, "warn": draw_warning, "give_way": draw_give_way, "stop": draw_stop, "speed": draw_speed,
         "national": draw_national, "no_overtaking": draw_no_overtaking, "mini_roundabout": draw_blue_disc,
         "keep_left": lambda img, **kw: draw_blue_disc(img, "keep_left"), "chevron": draw_chevron,
+        "turn_right": lambda img, **kw: draw_blue_disc(img, "turn_right"), "backed_disc": draw_backed_disc,
         "plate": draw_plate, "place": draw_plate, "street": draw_plate, "corner_board": draw_plate,
         "mile_board": draw_plate, "direction": draw_direction, "direction_map": draw_direction_map,
         "bus_stop": draw_bus_stop, "parish_welcome": draw_parish_welcome, "direction_stack": draw_direction_stack}
 SHAPE = {"warn": "tri", "give_way": "inv_tri", "stop": "oct", "speed": "disc", "national": "disc",
-         "no_overtaking": "disc", "mini_roundabout": "disc", "keep_left": "disc", "direction": "own"}
+         "no_overtaking": "disc", "mini_roundabout": "disc", "keep_left": "disc", "turn_right": "disc", "direction": "own"}
 
 
 class Faces:

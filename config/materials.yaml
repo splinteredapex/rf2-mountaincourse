@@ -385,6 +385,8 @@ pbr:
       bale_black_wrap: {roughness: [0.20, 0.40]}            # silage wrap: glossy (film 2026 2.7)
       bale_white:      {roughness: [0.30, 0.50]}
       bale_orange:     {roughness: [0.30, 0.50]}
+      block_white_wrap: {roughness: [0.30, 0.50]}
+      block_chevron:   {roughness: [0.30, 0.50]}
       banner:          {roughness: [0.45, 0.65]}
       awning:          {roughness: [0.45, 0.65]}
       barrier_red_white: {roughness: [0.40, 0.60]}
@@ -823,6 +825,10 @@ materials:
   bale_black_wrap: {shader: bump, detail: vinyl, colour: [22, 23, 24], reflect: 0.08, spec: [0.5, 30]}      # round bales in black silage wrap (film 2026 2.7); glossier than the boards (estimated)
   bale_white:      {shader: bump, detail: vinyl, colour: [226, 226, 222], reflect: 0.03, spec: [0.25, 16]}  # plastic-wrapped bales (films)
   bale_orange:     {shader: bump, detail: vinyl, colour: [220, 110, 30], reflect: 0.03, spec: [0.25, 16]}   # Kirk Michael area (film)
+  # 14 Dec (review-v0.25.0 plan 4): the Nook's blocks (SEEN 2023 onboard 1229.0 s): a white-wrapped block with grey
+  # diagonal wrap, and a pale block with one black chevron pointing on round the bend. Patterns in textures.pattern.
+  block_white_wrap: {shader: bump, detail: vinyl, pattern: wrap_diagonal, pattern_tile_m: 2, colour: [222, 222, 218], reflect: 0.03, spec: [0.25, 16]}
+  block_chevron:    {shader: bump, detail: vinyl, pattern: chevron_right, pattern_tile_m: 2, colour: [200, 200, 196], reflect: 0.03, spec: [0.25, 16]}
   barrier_yellow:  {shader: bump, detail: metal, colour: [214, 178, 30], reflect: 0.04, spec: [0.35, 24]}   # crowd-control barriers
   barrier_grey:    {shader: bump, detail: metal, colour: [146, 150, 150], reflect: 0.08, spec: [0.45, 30]}   # galvanised steel crowd barriers (films: crowd_barrier_grey rows; colour ESTIMATED)
   barrier_red_white: {shader: bump, detail: vinyl, pattern: stripes_red_white, colour: [190, 160, 150], spec: [0.3, 20]}

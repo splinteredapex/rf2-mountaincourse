@@ -49,7 +49,8 @@ kind stands there: kept as that kind via an `add` row).
 | school signs | 12 | 0 | 12 | 0 | 0 |
 | Belisha beacons | 2 (1 pair) | 2 | 0 | 0 | 2 |
 | bus stop flags | 109 | 14 | 95 | 0 | 14 |
-| **all** | **427** | **41** | **386** | **12** | **53** |
+| mandatory signs (14 Dec, no rule makes them) | 0 | 0 | 0 | 1 (Kate's turn-right / One way) | 1 |
+| **all** | **427** | **41** | **386** | **13** | **54** |
 
 The build log counts (speed_terminals 50, bend_warnings 25, junction_warnings 55, ...) are before the thinning
 (`min_gap_m`); `signs.csv` lists what was drawn. Seven rows are UNCLEAR (23, 54, 82, 88, 110, 335, 384 in the sheet
@@ -126,3 +127,12 @@ stopped. The comparison below is from the section builds' sign logs.
 2. Re-check the seven UNCLEAR rows with a second film or a photo.
 3. The mapped limits still drive other things (warning sizes, the speed paint): the films say the OSM limits are wrong
    at Ballacraine (30 from 12,200, not 60), Ballagarey (50 from 8,800) and Ramsey (50 at 39,510).
+
+## 14 Dec: Kate's Cottage turn-right sign (review-v0.25.0 plan 6)
+
+The 2023 onboard at 1127.1 s shows a blue turn-right disc (white arrow) over a white "One way" plate, both on one yellow
+backing board, on the bank on the left opposite Kate's Cottage; the 2023 survey logs it at 54,614 L (high) and the Harrison
+2025 film at 54,606 L (931.2 s). Added as row `mandatory_signs,turn_right,54618` (verdict add, SEEN). The station is
+ESTIMATED from the frames (about 10 m ahead of the camera at 1127.1 s, passed by 1127.3 s), the board's size (0.75 x 1.05 m,
+a 600 mm disc) from the frame. Face: `backed_disc` in `pipeline/sign_faces.py` (the existing blue disc and plate drawn on a
+yellow board). Switch: `sign_audit.modes.mandatory_signs` (`rule` = none, as 0.25.0: no rule makes these signs).
