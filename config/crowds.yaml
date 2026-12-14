@@ -44,6 +44,30 @@ edges:
     pad_m: 1.5                # and it runs on this far past the last person
     # the Mountain's spectators are being reworked separately (14 Dec): no supports there until that is merged
     skip_data_m: [[39300, 55400]]
+    # Review-v0.22.0 finding 1 / item 2 (14 Dec): the supports stood about 2.8 times the films' people, mostly as standing
+    # heads on plinth-like banks behind hedges where the films show people seated on the verge in front of them, and as
+    # 56-98 m timber decks in the country. Each part below has its own switch (enabled: false = as 0.22.0).
+    # (b) Seated on the verge: where the film's place is `verge` with setback class 0-2 m (SEEN, data/raceday_survey.csv:
+    # e.g. Crosby 2023 166 s "5-6 sitting or lying on grass bank", Cronk-y-Voddy "seated in twos and threes on verge bank",
+    # Sulby 2023 643 s "2 seated at hedge foot"), film-seen people sit on the drawn verge in front of the first edge,
+    # min_from_road_m to max_from_road_m beyond the road edge and gap_m clear of the edge's near face, seated cards only, no
+    # support and no lift. Where the verge is narrower (or padding, a pavement or a spectator bank is in front) they
+    # stand as before. The edge check reports them apart, as `verge_seated` (in front of the edge by design).
+    # The drawn verge is narrow: first lap build with min_from_road_m 1.0 seated 77 and refused 253 as too narrow, the
+    # edge's near face at a median 1.0 m beyond the road edge (where the films show 1-2 m of grass, e.g. Cronk-y-Voddy
+    # 2023 366.7 s). So people sit at the hedge foot, min_from_road_m 0.6 (a seated figure; standing crowds keep
+    # edges.min_from_road_m 1.5, Chris v16q). ESTIMATED: the spot on the verge.
+    verge_seated: {enabled: true, places: [verge], setbacks: ["0", "1", "2"], min_from_road_m: 0.6, max_from_road_m: 2.5, gap_m: 0.3}
+    # (c) Timber staging only where the film's place is a wall, garden, pavement or grandstand (was also building,
+    # junction, and by the spot's kind: pub, perch, pavement, e.g. Crosby's 56 m deck on a `group@verge` stretch); an
+    # earth bank elsewhere. A staging run longer than max_run_m keeps timber along its busiest max_run_m, the rest is an
+    # earth bank at the same top. ESTIMATED: a garden step, a trailer bed or a bench is plausible over a few metres.
+    staging: {enabled: true, places: [wall, garden, pavement, grandstand], max_run_m: 15.0}
+    # (d) Bank form: the ends ease to the ground over taper_m past the last person (smoothstep, taper_steps samples,
+    # stopped short where a building or side road is in the way) instead of a vertical cut, and every face is grass
+    # (`grass_verge`; was a bare `bank` back slope and ends), so a bank reads as a Manx earth bank, not a plinth
+    # (SEEN: render 32,080 L, 0.22.0; the 2023 frame at 643.8 s shows grass banks). ESTIMATED: the form.
+    bank_form: {enabled: true, taper_m: 2.0, taper_steps: 2, grass: true}
   background_max_lift_m: 0.35 # background groups are not lifted: none behind an edge they could not see over
   open_back_m: [5.0, 9.0]     # no edge at all (open moor, unfenced field): groups and marshals sit this far back
   spot_fence: true            # a published spot with nothing drawn in front of it gets its race-day line:
@@ -73,6 +97,20 @@ film:
   bare_min_m: 4.0             # people the film saw where the build draws no edge stand at least this far off the road
                               # (Chris, v16q: never at the road's edge), whatever the surveyed setback
   spot_when_film_empty: 1.0   # share of a published spot's crowd kept where the film shows nobody (0 = as the film; 1 = race day)
+  # (a) The films' heads hold the film-seen people lap-wide (14 Dec, review-v0.22.0 finding 1: off the Mountain the spots
+  # stood at their full published density where the films show a few, 2,170 people on the supports against 784 film
+  # heads; Crosby 7,635-7,690 L 96 people, film "about 10 seated"). Where a film saw people (med or high rows; the
+  # denser film speaks for a cell, as for the class):
+  #   class_cap: the published spot's people per 10 m by the film's class, as the Mountain's film_class_cap (few 1.5,
+  #     not 2, so a `few` stretch stays within max_ratio of the class's middle, 1 per 10 m);
+  #   rate: film-seen people per head the film shows (pipeline/raceday.py heads_per10: counted from the survey notes,
+  #     "about 10 seated", "12 per 20 m", "2-4 every 20-40 m"; the class's middle where the notes give no count);
+  #   max_ratio: never more people on a surveyed stretch than this times its heads (a budget per stretch, shared by the
+  #     published spots and film_people); every build writes crowd_film_cap.csv (stretch, heads, people, ratio).
+  # skip_mountain: the Mountain keeps its own mountain.film_class_cap (reworked separately, 14 Dec).
+  # SEEN: the classes and counts; ESTIMATED: rate, ratio and the class caps. enabled: false = as 0.22.0.
+  cap: {enabled: true, class_cap: {few: 1.5, group: 5.0, crowd: 12.0}, heads_from_notes: true, rate: 1.0, max_ratio: 1.5,
+        skip_mountain: true}
 
 # Closed to spectators (Chris, 12 Dec, after the Mountain renders: "There's no crowd on the mountain, maybe only on the
 # outside of Windy Corner. The only other people would be marshals at the marshal's posts"). Inside a zone: no

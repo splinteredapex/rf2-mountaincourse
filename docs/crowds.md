@@ -173,6 +173,52 @@ Creg-ny-Baa, Hillberry): `out/crowd_support/` (offline renders, not the game). S
 on the face or top of a hedge bank, or between a fence and the hedge behind it (Barregarrow 20.8 km R, Union Mills 5.55
 km L), the merged edge group puts them behind the hedge, so only heads and shoulders show over it.
 
+### Supports by the films (14 Dec, review-v0.22.0 finding 1 and item 2)
+
+The review found 2,170 people on the 129 supports of 0.22.0 where the films show 784 heads (about 2.8 times), most of
+them standing in a line on a flat-topped earth plinth behind a hedge where the films show people seated on the verge in
+front of it, and timber decks of 56-98 m in the country (Crosby, Sulby). Four parts, each with its own switch
+(`enabled: false` = as 0.22.0; `CROWD_FILM_FIT=0` in the environment turns all four off for one build):
+
+| Part | Knob | What |
+| --- | --- | --- |
+| (a) film cap | `film.cap` | Where a film saw people (med or high rows), the heads it shows per 10 m come from the survey notes (`raceday.heads_per10`: "about 10 seated", "12 per 20 m", "2-4 every 20-40 m"; the class's middle, `PER10`, where the notes give no count; the denser film speaks for a cell). Film-seen people are placed at `rate` (1.0) per head and never more than `max_ratio` (1.5) times the heads of a surveyed stretch (a budget per stretch, shared by the published spots and `film_people`). `class_cap` holds the spots' density by class lap-wide (few 1.5, group 5, crowd 12 per 10 m), as the Mountain's `film_class_cap`. The Mountain keeps its own cap (`skip_mountain`). Every build writes `crowd_film_cap.csv` (stretch, film heads, people, ratio) and `crowd_people.csv` (every person: station, side, what holds them up, film-seen). |
+| (b) seated on the verge | `edges.support.verge_seated` | Film place `verge` with setback class 0-2 m: seated cards on the drawn verge in front of the first edge, `min_from_road_m` (0.6) to `max_from_road_m`, `gap_m` clear of the edge; no support, no lift. Narrower verge, padding or a pavement in front: as before. The edge check lists them apart as `verge_seated`. |
+| (c) timber only at walls | `edges.support.staging` | Staging only where the film's place is a wall, garden, pavement or grandstand (was also building, junction and the spot's kind: pub, perch); an earth bank elsewhere. A staging run over `max_run_m` (15 m) keeps timber along its busiest 15 m; the rest is a bank at the same top. |
+| (d) bank form | `edges.support.bank_form` | Bank ends ease to the ground over `taper_m` (2 m) past the last person (stopped where a building or side road is in the way) instead of a vertical cut; every face `grass_verge` (was a bare `bank` back slope and ends). |
+
+SEEN: the film classes, places, setbacks and counts (`data/raceday_survey.csv`). ESTIMATED: rate, ratio, class caps,
+the spot on the verge, the support form.
+
+Full lap, same branch (grip-and-events c5493d4 + this change), switches off (`CROWD_FILM_FIT=0`, identical to the
+unchanged build: 2,227 people on 134 supports, 2,236 m bank, 752 m staging) against on (COMPUTED from
+`crowd_people.csv`, `crowd_film_cap.csv`, `crowd_supports.csv`; the Mountain excluded, it keeps its own cap):
+
+| | off (as 0.22.0) | on |
+| --- | --- | --- |
+| film-seen people on the 398 stretches where the films saw people / their heads (3,756) | 9,254 (2.46 x) | 2,870 (0.76 x) |
+| stretches over 1.5 x their heads | 246 | 1 (0.7 heads, 1 person; the notes say 2-3) |
+| people on supports; runs; bank / staging m; longest staging | 2,227; 134; 2,236 / 752; 79 m | 566; 144; 1,700 / 286; 15 m |
+| seated on the verge in front of the edge | 0 | 242 (not seated: verge under 0.9 m 75, pavement 55, no edge 38, padding 3) |
+| support triangles | 17,378 | 11,544 |
+| floating (unsupported) | 0 | 0 |
+| spectators lap-wide (`crowd` tag) | 21,303 | 14,104 |
+
+Per stretch, left side (all spectators; film from `data/raceday_survey.csv`, SEEN):
+
+| Stretch | Film | off | on |
+| --- | --- | --- | --- |
+| Crosby 7,635-7,690 | 2023 "1 standing, 5-6 sitting or lying on grass bank"; 2025 "about 10 seated on grass bank" | 99 on a 55 m timber deck | 18: 5 seated on the verge, 13 on a 39 m grass bank |
+| Cronk-y-Voddy 17,239-17,404 | twos and threes seated on the verge bank; 2025 "about 12 per 20 m" from 17,319 | 109 on a 165 m bank | 65: 63 seated on the verge, 2 on a 6 m bank |
+| Sulby 32,000-32,210 | "2 seated on grass", "2-4 seated every 20-40 m", "about 10 seated in a row" | 164 (staging 89 m, bank 106 m) | 17: 12 seated on the verge, 5 on a 32 m bank |
+| 27,424-27,460 | 2025 "2-3 standing by parked blue car" | 76 (36 m bank) | 5 |
+| Sulby crossroads 30,943-30,980 | 2023 "about 15 standing behind yellow barriers" | 75 (40 m staging) | 11 (38 m bank) |
+
+The lap-wide crowd falls by about 7,200: the published spots stood at their full race-day density on 9.5 km where a film
+saw people; they now stand at the films' heads there (spots where the films saw nobody keep `spot_when_film_empty`).
+The drawn verge is narrow (the edge's near face at a median 1.0 m beyond the road edge, where the films show 1-2 m of
+grass), so the seated people sit 0.6-0.7 m from the tarmac at the hedge foot.
+
 ### Marshals in openings (12 Dec, review-v16r)
 
 The film marshals flagged as standing on bare ground 4 m from the road were at stations where nothing is drawn: the
