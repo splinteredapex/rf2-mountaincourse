@@ -93,8 +93,13 @@ osm_milestones: true           # Manx milestones mapped in OSM, where the film l
 # tools/corner_board_trace.py) where the shop has it, else our centre line (ESTIMATED). Design from Chris's photo of
 # the MD'S board and the shop's boards; TT logo assets/branding/tt.png (branding exception, CLAUDE.md).
 # enabled: false = the old white name plates of `corner_boards` above (pace notes). estimated: false = SEEN rows only.
+# mode film (Chris 14 Dec 2026: the films-only rule extended to every sign; docs/sign-audit.md "TT corner boards"): only
+# the boards an onboard film shows, each at the station and side the film gives (data/corner_board_audit.csv, verdict
+# keep or add). mode rule: every row of data/corner_boards.csv (the build before the audit; `estimated` applies).
 tt_corner_boards:
   enabled: true
+  mode: film
+  audit_csv: data/corner_board_audit.csv
   estimated: true
   width_m: 0.68                # shop boards 1 : 2.94; Chris's photo about 2.0 m tall (a man beside it)
   height_m: 2.0

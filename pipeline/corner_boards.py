@@ -325,6 +325,30 @@ class Atlas:
 
 
 # ---------------------------------------------------------------------------- placing them
+FILM_VERDICTS = ("keep", "add")
+
+
+def load_rows(root: Path, c: dict):
+    """The boards to place, as dicts with the columns of data/corner_boards.csv; None if the file is missing.
+
+    mode film (14 Dec 2026, docs/sign-audit.md "TT corner boards"): the rows of data/corner_board_audit.csv whose
+    verdict is keep (a board of data/corner_boards.csv that an onboard film shows, moved to the station and side the film
+    gives) or add (a board the films show that the csv lacked); station_m and side there are the film's. Every other row
+    of the csv is dropped. mode rule: data/corner_boards.csv as it stands (the build before the audit), where
+    `estimated: false` keeps its SEEN rows only."""
+    if str(c.get("mode", "rule")).lower() == "film":
+        path = root / (c.get("audit_csv") or "data/corner_board_audit.csv")
+        if not path.exists():
+            return None
+        return [r for r in csv.DictReader(path.open(encoding="utf-8"))
+                if (r.get("verdict") or "").strip().lower() in FILM_VERDICTS]
+    path = root / "data/corner_boards.csv"
+    if not path.exists():
+        return None
+    return [r for r in csv.DictReader(path.open(encoding="utf-8"))
+            if r["status"].upper() == "SEEN" or c.get("estimated", True)]
+
+
 def run(signs, lay):
     """Place the boards of data/corner_boards.csv (called from signs.Signs.course_boards). Returns stats."""
     import street_furniture as sf
@@ -333,14 +357,13 @@ def run(signs, lay):
     stats = {}
     if not c.get("enabled", True):
         return stats
-    path = getattr(sc, "work", sc.root) / "data/corner_boards.csv"
-    if not path.exists():
+    root = getattr(sc, "work", sc.root)
+    board_rows = load_rows(root, c)
+    if board_rows is None:
         return stats
-    sketches = load_sketches(getattr(sc, "work", sc.root))
+    sketches = load_sketches(root)
     rows = []
-    for r in csv.DictReader(path.open(encoding="utf-8")):
-        if r["status"].upper() != "SEEN" and not c.get("estimated", True):
-            continue
+    for r in board_rows:
         i = signs.row_of(float(r["station_m"]))
         if i is None:
             continue
@@ -403,7 +426,7 @@ def run(signs, lay):
         w = csv.writer(fh)
         w.writerow(["station_m", "map_station_m", "side", "name", "status", "placement_source", "sketch_source", "moved_off_road_m"])
         w.writerows(out_rows)
-    stats.update(tt_corner_boards=len(log), tt_corner_boards_seen=sum(1 for _, _, r, _ in log if r["status"] == "SEEN"),
+    stats.update(tt_corner_boards=len(log), tt_corner_boards_mode=str(c.get("mode", "rule")), tt_corner_boards_seen=sum(1 for _, _, r, _ in log if r["status"] == "SEEN"),
                  tt_corner_boards_shop_sketch=sum(1 for *_, s in log if s.startswith("IoMTT")),
                  tt_corner_boards_tris=tris, tt_corner_board_atlas=f"{shape[1]}x{shape[0]} at {atlas.ppm:.0f} px/m")
     return stats
