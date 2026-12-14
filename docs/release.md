@@ -2,7 +2,7 @@
 
 Some colour maps are made from files under `private/` (git-ignored): the partner hoarding boards
 (`private/hoardings/ad_NN.png`, from partner logos; slots ad_05 to ad_17) and, from 0.31.0, the race-day banner print
-(`private/brand_art/banner_print.png`, materials `ad_banner_print` and `ad_banner_print_soft`). A build with them is
+(`private/brand_art/banner_print.png`, materials `ad_banner_print` and `af_banner_print`). A build with them is
 fine in ModDev and at the Sim Centre, but must never go into a public GitHub release (CLAUDE.md, "Releases only for
 milestones"). The house boards in `assets/hoardings` (ad_01 to ad_04, ad_18) and `assets/branding` are public.
 

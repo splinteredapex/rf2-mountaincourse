@@ -45,11 +45,11 @@ def ad(source="assets/hoardings", dds="c_ad_05.dds"):
 
 def test_record_lists_private_maps(tmp_path, capsys):
     p = make_pkg(tmp_path / "b", record=[("ad_banner_print", "c_ad_banner_print.dds", "private/brand_art/banner_print.png"),
-                                         ("ad_banner_print_soft", "c_ad_banner_print.dds", "private/brand_art/banner_print.png")],
+                                         ("af_banner_print", "c_ad_banner_print.dds", "private/brand_art/banner_print.png")],
                  files=["c_ad_banner_print.dds", "c_ad_01.dds"])
     assert rc.main([str(p)]) == 1
     out = capsys.readouterr().out
-    assert "ad_banner_print_soft" in out and "NOT FOR A PUBLIC RELEASE" in out
+    assert "af_banner_print" in out and "NOT FOR A PUBLIC RELEASE" in out
     assert rc.main([str(zip_of(p, tmp_path / "b.zip"))]) == 1
 
 

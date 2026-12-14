@@ -4,7 +4,7 @@
     python tools/release_check.py <build folder or zip> --public <out>     # write a public variant with plain fallbacks
 
 Partner hoarding boards (private/hoardings/ad_NN.png, made from partner logos) and, from 0.31.0, the race-day banner
-print (private/brand_art/banner_print.png: materials ad_banner_print and ad_banner_print_soft) are fine in ModDev
+print (private/brand_art/banner_print.png: materials ad_banner_print and af_banner_print) are fine in ModDev
 but must never go into a public GitHub release zip (CLAUDE.md, "Releases only for milestones"). Run this on the
 zip before `gh release create`; see docs/release.md.
 
@@ -104,7 +104,7 @@ def private_items(pkg: Package):
                 art = _advert_art(name)
                 if "private" in src.lower():
                     rows.append((name, dds, src))
-                elif name in ("ad_banner_print", "ad_banner_print_soft") and "fallback" not in src.lower():
+                elif name in ("ad_banner_print", "af_banner_print") and "fallback" not in src.lower():
                     rows.append((name, dds, "private art (banner_boards.print)"))
                 elif e.get("detail") == "advert" and art and art != "ad_banner_print" and art not in house:
                     rows.append((name, dds, f"private/hoardings/{art}.png (no house art in assets/hoardings)"))
@@ -177,7 +177,7 @@ def fallback_maps(materials: list[str]) -> dict[str, bytes]:
             textures.write_dds(p, rgb, normal, coverage=coverage)
             out[fname] = p.read_bytes()
         for m in materials:
-            if m in ("ad_banner_print", "ad_banner_print_soft"):
+            if m in ("ad_banner_print", "af_banner_print"):
                 textures.banner_print(put, allow_private=False)
             elif _advert_art(m):
                 textures.advert(m, None, put, px=S.get("hoarding_px", [1024, 256]), allow_private=False)
@@ -189,7 +189,7 @@ def fallback_maps(materials: list[str]) -> dict[str, bytes]:
 
 def _fallback_source(mat: str) -> str:
     art = _advert_art(mat)
-    if mat in ("ad_banner_print", "ad_banner_print_soft"):
+    if mat in ("ad_banner_print", "af_banner_print"):
         return "plain fallback colour (banner_boards.print.fallback); public variant"
     if art and art in _house_art():
         return f"assets/hoardings/{art}.png; public variant"
