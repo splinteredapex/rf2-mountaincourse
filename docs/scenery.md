@@ -946,10 +946,19 @@ are left out of the `.mtl` (found here).
 **Moor colour** (`texture_budget.items.moor_olive` in config/materials.yaml). Vegetation pixels (the rider's column
 left out) at 46.9, 49.5, 52.2 and 53.3 km: 2023 film hue 46-57 deg, saturation 0.27-0.34, G/R 0.94-0.99, B/G 0.69-0.77;
 0.21.0 renders saturation 0.35-0.44, G/R 0.99-1.01, B/G 0.58-0.66 (greener-yellow, more saturated). The moor ground
-colour (scrub and its three twins) [133, 125, 94] -> [128, 116, 100]. `on: false` = 0.21.0. ESTIMATED: the step (the
+colour (scrub and its three twins) [133, 125, 94] -> [118, 105, 98] (second pass; the first, [128, 116, 100], still read yellow-tan). `on: false` = 0.21.0. ESTIMATED: the step (the
 offline grade is not linear; check in the game) and the level. After (same stations): hue 51-53 deg, saturation
 0.28-0.35, G/R 0.96-0.99, B/G 0.68-0.74, inside the film's range on all four. Still brighter than the film (value 0.61-0.71
 against 0.48-0.52; the film's exposure, ESTIMATED), and the drifts read a little orange in the renders.
+
+Second pass, the moor ground in fixed screen regions (left and right of the road, above the verge; the 2023 film's
+frame and the offline render's frame differ, so the regions are matched by what they hold), mean of the eight regions at
+46.9, 49.5, 52.2 and 53.3 km: film hue 51 deg, saturation 0.23, value 0.52; 0.21.0 render hue 58, saturation 0.40, value
+0.67; now hue 48, saturation 0.26, value 0.64. Hue and saturation within a few degrees and about 14 %; the offline render
+stays about 24 % brighter than the film. Chris's game captures (0.19.2, 13 Dec, `out/capture/drive_20261213_2007_*`,
+c026_015, c027_013, c028_013, c028_024) read the other way: hue 63-87, saturation 0.29-0.47, value 0.30-0.47, greener
+and darker than the film. So the value is left alone (the two graders disagree by more than the gap) and the step moved
+only hue and saturation. ESTIMATED: check in the game at those four places against the film.
 
 Cost (section build 38.9-55.7 km, `tools/view_budget.py`): worst 180-degree view 420 -> 419 objects, 874,981 -> 871,765
 triangles; the build 3,298,544 -> 3,236,001 triangles (fewer people), +23 objects (verge pieces split by material);

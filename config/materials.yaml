@@ -240,13 +240,13 @@ texture_budget:
     far_land:     {on: true, set: {settings.far_land_px_near: 4096}}
     # ---- look (14 Dec, the Mountain pass; review-v0.20.0 6.2-6.3: "the slopes are yellow-orange; the film's are olive")
     # Moor ground toward the films' olive and brown: the scrub colour (shared by moor_grass, moor_bank and moor_verge
-    # through maps_of) [133, 125, 94] -> [128, 116, 100]. MEASURED (vegetation pixels, the rider's column left out,
+    # through maps_of) [133, 125, 94] -> [118, 105, 98] (second pass, 14 Dec; the first, [128, 116, 100], still read yellow-tan). MEASURED (vegetation pixels, the rider's column left out,
     # out/mountain_spect): the 2023 onboard at 46.9, 49.5, 52.2 and 53.3 km hue 46-57 deg, saturation 0.27-0.34, G/R
     # 0.94-0.99, B/G 0.69-0.77 (2025 onboard, duller light: saturation 0.35-0.44); the 0.21.0 offline renders at the same
     # stations saturation 0.35-0.44, G/R 0.99-1.01, B/G 0.58-0.66: greener-yellow and more saturated. ESTIMATED: the
-    # step (the renderer's grade is not linear) and the level (the film's camera exposure). on: false = as 0.21.0.
-    moor_olive:   {on: true, set: {materials.scrub.colour: [128, 116, 100], materials.moor_grass.colour: [128, 116, 100],
-                                   materials.moor_bank.colour: [128, 116, 100], materials.moor_verge.colour: [128, 116, 100]}}
+    # step (the renderer's grade is not linear) and the level (the film's camera exposure). Second pass, mean of eight screen regions: film hue 51, sat 0.23, value 0.52; 0.21.0 render 58, 0.40, 0.67; now 48, 0.26, 0.64 (docs/scenery.md). on: false = as 0.21.0.
+    moor_olive:   {on: true, set: {materials.scrub.colour: [118, 105, 98], materials.moor_grass.colour: [118, 105, 98],
+                                   materials.moor_bank.colour: [118, 105, 98], materials.moor_verge.colour: [118, 105, 98]}}
 
 pbr:
   enabled: true

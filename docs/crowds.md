@@ -311,16 +311,26 @@ stay closed (Chris, 12-13 Dec): both films show open moor and marshals there.
 | Knob | Value | Source |
 | --- | --- | --- |
 | `seated_share` | 0.65 | SEEN (the notes' counts) |
-| `groups` | 2-6, members within ~3 m, one group per equal share of the run | SEEN kind; ESTIMATED sizes |
+| `groups` | 2-6, members within ~3 m, one group per equal share of the run; each group 0-12 m up the bank behind the front row (`depth_m`) | SEEN kind and spread up the bank (2023 49,440-49,570: groups from the fence to the cars); ESTIMATED sizes |
 | `film_empty_share` | 0.2 of the spot where a film covers it and saw nobody (was 1.0) | ESTIMATED race-day share |
 | `film_class_cap` | few 2, group 5, crowd 12 per 10 m where the film saw people | SEEN classes, ESTIMATED headroom |
 | `spots` | per 10 m: Hairpin 10 (x 0.2 where empty), Gooseneck 8, Bungalow 6, Hailwood's Rise 2.5, Keppel Gate 3 | films, above |
-| `vehicles` | one row, 18 m behind the edge, 3.5 m apart, fill 0.75; none where the ground under a car rises over 0.5 m corner to corner; the film's car rows set back the same | SEEN one line; ESTIMATED distance |
+| `vehicles` | one row, 18 m behind the edge, 3.5 m apart, fill 0.75; where the ground under a car rises over 0.7 m corner to corner it moves back up to 15 m (`search_m`) to level ground; the film's car rows set back the same | SEEN one line (2023: about 10-15 cars and vans at the Bungalow, 49,430-49,570); ESTIMATED distance |
 
 Section build 38.9-55.7 km (`out/mountain_spect`, not committed), before -> after: spectators 2,458 -> 794 (Hairpin
 255 -> 23, Hairpin to Gooseneck 358 -> 76, Gooseneck 313 -> 82, Bungalow 184 -> 102, Hailwood's Rise 402 -> 122,
 Keppel Gate 63 -> 15, Kate's to the Creg 506 -> 243); 401 groups; 97 car places refused as not level; behind the edge
 0 in front (as before). Worst 180-degree view 420 -> 419 objects, 874,981 -> 871,765 triangles.
+
+Second pass (coordinator, 14 Dec: the Bungalow read sparse, people all in the front row, two vans). Film counts at the
+Bungalow, true stations 49,420-49,570: 2023 about 35-40 people on the right (most seated, from the fence back toward the
+cars), 10-15 cars and vans in a line at the top; 2025 race day 40-50 on 49,439-49,518. The build's 107 there was in
+range; what was wrong was where they stood: all groups in the front row and 97 car places refused as not level. Now
+groups go 0-12 m up the bank and cars move back to level ground: refused 97 -> 28, the Bungalow's car line about 12
+in the triple-screen render (`out/mountain_spect/triple_mt_v2_49480.png`). Seated faces in the Bungalow's chunks 66 %
+(atlas cells 64-75, chairs and grass, checked in the OBJ UVs and the renders). Section spectators 801 (Kate's to the
+Creg 235, the Creg's stand 529 unchanged). Windy Corner stays closed (Chris's card). Worst view 419 objects, 871,861
+triangles.
 
 ## What is placed
 

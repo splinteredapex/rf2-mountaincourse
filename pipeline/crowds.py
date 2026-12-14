@@ -1239,11 +1239,12 @@ class Life:
                       "share_pct": round(100.0 * float(((front | bare) & m).sum()) / max(int(m.sum()), 1), 1)}
         return out
 
-    def group_counts(self, idx, per10, size, spread_m):
+    def group_counts(self, idx, per10, size, spread_m, depth_m=(0.0, 0.0)):
         """People per station of idx gathered in groups (config `mountain.groups`): the same expected number as the
         even spread (per10 per 10 m), drawn as groups of size[0]..size[1], one group to each equal share of the run
-        (its centre in the middle 70 %), members within about spread_m of the centre along the road. Returns
-        {station index: count}."""
+        (its centre in the middle 70 %), members within about spread_m of the centre along the road, each group
+        depth_m[0]..depth_m[1] further back than the front row (members within 1 m of it). Returns {station index:
+        [extra depth of each person]}."""
         d, rr = self.d, self.rng
         idx = np.asarray(idx)
         total = int(rr.poisson(per10 * len(idx) * d.step / 10.0))
@@ -1257,9 +1258,10 @@ class Life:
         out = {}
         for k, n_ in enumerate(sizes):
             c_ = (k + 0.15 + 0.7 * rr.random()) / g * len(idx)
+            dep_ = float(rr.uniform(float(depth_m[0]), float(depth_m[1])))
             for _ in range(n_):
                 p_ = int(np.clip(round(c_ + rr.normal(0.0, spread_m / 2.0) / d.step), 0, len(idx) - 1))
-                out[int(idx[p_])] = out.get(int(idx[p_]), 0) + 1
+                out.setdefault(int(idx[p_]), []).append(max(0.0, dep_ + float(rr.uniform(-1.0, 1.0))))
         self.mstat["groups"] = self.mstat.get("groups", 0) + g
         return out
 
@@ -1278,17 +1280,20 @@ class Life:
                 continue
             # junction mouths: people stand either side of the side road (free() refuses the side road)
             lam = per10 * d.step / 10.0
-            n = gc.get(int(j), 0) if gc is not None else self.rng.poisson(lam)
+            n = len(gc.get(int(j), [])) if gc is not None else self.rng.poisson(lam)
             pav = bool(sc.pav[j, col])
             pw = float(sc.c.get("pavement_width_m", 1.8))
-            for _ in range(n):
+            for q_n in range(n):
+                extra_ = gc[int(j)][q_n] if gc is not None else 0.0
                 r = min(int(self.rng.exponential(rows / 2.2)), rows - 1)
                 along = self.rng.uniform(-d.step / 2, d.step / 2)
                 # behind the wall or hedge, nearer rows first if the spot is taken by a building; on a
                 # pavement (closed road, crowd barriers at the kerb) people stand on the pavement itself
                 if self.behind:
                     # behind the edge drawn at this station, the deeper rows first; nobody where there is none
-                    tries = [self.where(j, col, setback, k * row_m + self.rng.uniform(0.0, 0.35)) for k in range(r, -1, -1)]
+                    tries = [self.where(j, col, setback, k * row_m + self.rng.uniform(0.0, 0.35) + extra_) for k in range(r, -1, -1)]
+                    if extra_ > 0:          # a group set back up the bank: if there is no room there, the front rows
+                        tries += [self.where(j, col, setback, k * row_m + self.rng.uniform(0.0, 0.35)) for k in range(r, -1, -1)]
                     hidden = any(v is HIDDEN for v in tries)
                     tries = [v for v in tries if v is not None and v is not HIDDEN]
                     if not tries and hidden:              # an edge is drawn, too tall to see over: nobody (not the bare rule)
@@ -1334,7 +1339,7 @@ class Life:
         g_ = self.mtn.get("groups") or {}
         if not g_.get("enabled", True):
             return None
-        return (g_.get("size", [2, 6]), float(g_.get("spread_m", 3.0)))
+        return (g_.get("size", [2, 6]), float(g_.get("spread_m", 3.0)), tuple(g_.get("depth_m", [0.0, 0.0])))
 
     # .............................................................. spots
     def spots(self, out: Path):
@@ -1476,7 +1481,7 @@ class Life:
         self.tag = "crowd"
         return self.people - n0
 
-    def level_ok(self, x, y, fwd, half_l=2.3, half_w=1.0):
+    def level_ok(self, x, y, fwd, half_l=2.3, half_w=1.0, count=True):
         """True where the ground under a parked car is level enough (config `mountain.vehicles`): the spread of the
         ground heights at its four corners and centre is at most max_rise_m."""
         mv = self.mtn.get("vehicles") or {}
@@ -1488,7 +1493,7 @@ class Life:
                           for a in (-1, 1) for b in (-1, 1)]
         z = self.d.surface(np.array([p[0] for p in pts]), np.array([p[1] for p in pts]))
         ok = float(np.max(z) - np.min(z)) <= lim
-        if not ok:
+        if not ok and count:
             self.mstat["cars_not_level"] = self.mstat.get("cars_not_level", 0) + 1
         return ok
 
@@ -1514,10 +1519,18 @@ class Life:
                 if rr.random() > v.get("fill", 0.6):
                     continue
                 beyond = self.base(j, col) + b + rr.uniform(-0.8, 0.8)
-                x, y, z, t, f = self.pos(j, col, beyond, rr.uniform(-0.5, 0.5))
-                if not self.free(x, y, 3.0):
-                    continue
-                if mtn and not self.level_ok(x, y, t):
+                al_ = rr.uniform(-0.5, 0.5)
+                x, y, z, t, f = self.pos(j, col, beyond, al_)
+                if mtn:
+                    # the first level place within search_m further back (config mountain.vehicles), else none
+                    for db_ in np.arange(0.0, float((self.mtn.get("vehicles") or {}).get("search_m", 0.0)) + 0.1, 3.0):
+                        x, y, z, t, f = self.pos(j, col, beyond + db_, al_)
+                        if self.free(x, y, 3.0) and self.level_ok(x, y, t, count=False):
+                            break
+                    else:
+                        self.mstat["cars_not_level"] = self.mstat.get("cars_not_level", 0) + 1
+                        continue
+                elif not self.free(x, y, 3.0):
                     continue
                 u = rr.random()
                 if kind == "campsite":
@@ -2071,8 +2084,14 @@ class Life:
                     continue
                 for k in range(k_):
                     x, y, z, t, f = self.pos(j, col, back + 0.6, (k - (k_ - 1) / 2) * 2.8)
-                    if mtn_car and not self.level_ok(x, y, f):
-                        continue
+                    if mtn_car:
+                        for db_ in np.arange(0.0, float((self.mtn.get("vehicles") or {}).get("search_m", 0.0)) + 0.1, 3.0):
+                            x, y, z, t, f = self.pos(j, col, back + 0.6 + db_, (k - (k_ - 1) / 2) * 2.8)
+                            if self.free(x, y, 2.2) and self.level_ok(x, y, f, count=False):
+                                break
+                        else:
+                            self.mstat["cars_not_level"] = self.mstat.get("cars_not_level", 0) + 1
+                            continue
                     if self.free(x, y, 2.2):
                         self.parked(x, y, z, t, f, rr.choice(["saloon", "hatch", "hatch", "estate", "suv", "van"]), fwd=-f)
                         cnt["cars"] = cnt.get("cars", 0) + 1

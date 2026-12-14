@@ -108,7 +108,9 @@ mountain:
   from: 39000
   to: 55600
   seated_share: 0.65          # SEEN about two in three (notes above)
-  groups: {enabled: true, size: [2, 6], spread_m: 3.0}   # one group per equal share of the run, members within ~3 m
+  # one group per equal share of the run, members within ~3 m along and 1 m across; each group 0-12 m further up the
+  # bank than the front row (SEEN 2023 1023-1026 s: seated groups spread over the field from the fence to the cars)
+  groups: {enabled: true, size: [2, 6], spread_m: 3.0, depth_m: [0.0, 12.0]}
   # where a film covers the spot and saw nobody, this share of the spot's density (was crowds.film.spot_when_film_empty
   # 1.0 lap-wide: the Hairpin's 18 per 10 m stood where the 2025 race-day film shows nobody)
   film_empty_share: 0.2
@@ -124,7 +126,9 @@ mountain:
     "Keppel Gate":      {per10: 3.0,  rows: 1}   # 2023 1117-1118 s: "a few figures among parked cars and campervans"
   # cars, vans and campers at the Mountain's car-park spots and the film's car rows: one line on level ground behind
   # the people (rows: 1), and none where the ground under a car rises more than max_rise_m corner to corner
-  vehicles: {enabled: true, rows: 1, start_m: 18.0, spacing_m: 3.5, fill: 0.75, bike_share: 0.3, max_rise_m: 0.5}
+  # search_m: a car whose place is not level moves back in 3 m steps up to this far to the first level place (14 Dec,
+  # coordinator: the 2023 film at 49,500 shows about 10-15 cars and vans in a line along the top; the first pass drew 2)
+  vehicles: {enabled: true, rows: 1, start_m: 18.0, spacing_m: 3.5, fill: 0.75, bike_share: 0.3, max_rise_m: 0.7, search_m: 15.0}
 
 side_road_crowds:
   - {from: 12243, to: 12280, side: L, depth_m: 14, enabled: true,
