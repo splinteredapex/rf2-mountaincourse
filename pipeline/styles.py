@@ -68,6 +68,8 @@ ATLAS = {
         ("metal_grey", (0.56, 0.58, 0.60)), ("metal_green", (0.25, 0.38, 0.28)), ("metal_red", (0.50, 0.18, 0.15)),
         ("felt_dark", (0.20, 0.20, 0.21)), ("flat_grey", (0.45, 0.45, 0.44)), ("thatch", (0.62, 0.52, 0.32)),
         ("copper_green", (0.35, 0.55, 0.48)), ("glass", (0.45, 0.55, 0.60)), ("lead_grey", (0.40, 0.42, 0.44)),
+        # white PVC marquee roofs (the Grandstand paddock, 2023 onboard 1264.5 s; scenery.marquees). ESTIMATED value
+        ("canvas_white", (0.90, 0.90, 0.88)),
     ],
     "veg_leaf": [
         ("oak", (0.20, 0.33, 0.14)), ("ash", (0.27, 0.38, 0.17)), ("sycamore", (0.18, 0.35, 0.15)),
@@ -114,6 +116,10 @@ FAMILY_ONLY = {
     # Ballaugh, the villa opposite the Raven: pale grey-green trim. SEEN 2023 onboard 565.0 s (sage dressings and
     # the far house's walls 150-177, 152-177, 153-173 against its white neighbour's 247, 240, 239). ESTIMATED value.
     "render_sage": (0.70, 0.74, 0.68),
+    # Glencrutchery Road, the house behind the hedges at 60,553 R (14 Dec, review-v0.25.0 plan 7): its upper storey and
+    # gable are clad dark navy over a white ground floor. SEEN 2023 onboard 1264.5 s (the gable in sun reads about
+    # 40, 50, 80); one colour per house here, so the house takes the navy. ESTIMATED: the value.
+    "render_navy": (0.20, 0.25, 0.38),
 }
 
 # Walls and roofs of buildings are drawn with real textured materials (config/materials.yaml), one per
@@ -123,7 +129,7 @@ FAMILY = {
     "bld_render": ["render_white", "render_cream", "render_magnolia", "pastel_blue", "pastel_pink",
                    "pastel_yellow", "pastel_green", "render_black_white", "chimney_render", "render_salmon", "render_lilac",
                    "render_blue_grey", "render_mauve", "render_teal", "render_buff", "render_blue",
-                   "render_pale_cream", "render_grey_white", "render_grey_beige", "render_sage"],
+                   "render_pale_cream", "render_grey_white", "render_grey_beige", "render_sage", "render_navy"],
     "bld_render_bright": ["render_brilliant"],
     "bld_pebbledash": ["pebbledash_grey", "pebbledash_buff"],
     "bld_stone": ["stone_manx", "stone_warm", "sandstone_red", "chimney_stone", "bridge_stone", "memorial_granite"],

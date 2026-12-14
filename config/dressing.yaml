@@ -243,6 +243,19 @@ race_day:
     # white Arai lettering, about 1 m, against the hedge; 2025 film: "blue with white oval Arai logos"). false = as 0.19.
     merge_air_boards: true
     merge_depth_m: 0.45
+    # 14 Dec (review-v0.25.0 plan 4): a race-day bales row whose note matches is drawn as its things one by one along the
+    # run, not as one low bale_white wall (which read as a white stone wall at the Nook). SEEN 2023 onboard 1229.0 s (the
+    # Nook, 59,497-59,513 L): a white-wrapped block with grey diagonal wrap, black-wrapped bales, and a pale block with a
+    # black chevron pointing right. ESTIMATED: sizes (block 2.4 x 1.0 x 1.0 m), gaps. enabled: false = 0.25.0.
+    wrapped_blocks:
+      enabled: true
+      match: "white-wrapped blocks"
+      sequence: [white_block, black_bale, black_bale, chevron_block]
+      block_length_m: 2.4
+      chevron_length_m: 2.0
+      block_h_m: 1.0
+      block_depth_m: 1.0
+      max_gap_m: 2.5
     # stretches of one side where the film shows a run stopping short of what its 10 m cells cover. Survey stations.
     clip:
       - {from_m: 59846, to_m: 59872, side: R, kinds: [boards], enabled: true,

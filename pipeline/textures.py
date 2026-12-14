@@ -468,6 +468,24 @@ def pattern(name, rgb, size_m, opts=None):
         red = (np.floor(x) % 2 == 0)[None, :].repeat(h, 0)
         col = np.where(red[..., None], [0.70, 0.10, 0.09], [0.86, 0.86, 0.84])
         return rgb / rgb.reshape(-1, 3).mean(0) * col
+    if name == "wrap_diagonal":       # the Nook's white-wrapped block: grey diagonal wrap bands, a 1 m lattice (2023 1229.0 s)
+        o_ = opts or {}
+        bw = float(o_.get("band_m", 0.07))
+        xx, yy = np.meshgrid(x, y)
+        on = (np.abs((xx - yy) % 1.0 - 0.5) < bw / 2) | (np.abs((xx + yy) % 1.0 - 0.5) < bw / 2)
+        col = np.where(on[..., None], [0.52, 0.53, 0.54], [0.86, 0.86, 0.84])
+        return rgb / rgb.reshape(-1, 3).mean(0) * col
+    if name == "chevron_right":       # the Nook's chevron block: one black chevron per 2 x 1 m panel on pale grey (2023 1229.0 s)
+        xx, yy = np.meshgrid(x % 2.0, y % 1.0)
+        # distance to the chevron's two arms, from (0.65, 0.12) to (1.30, 0.5) to (0.65, 0.88): symmetric in v, so a
+        # flipped v reads the same; it points to +u
+        def seg(ax, ay, bx, by):
+            vx, vy = bx - ax, by - ay
+            tt = np.clip(((xx - ax) * vx + (yy - ay) * vy) / (vx * vx + vy * vy), 0, 1)
+            return np.hypot(xx - ax - tt * vx, yy - ay - tt * vy)
+        on = np.minimum(seg(0.65, 0.12, 1.30, 0.5), seg(0.65, 0.88, 1.30, 0.5)) < 0.11
+        col = np.where(on[..., None], [0.06, 0.06, 0.07], [0.80, 0.80, 0.78])
+        return rgb / rgb.reshape(-1, 3).mean(0) * col
     if name == "mtn_white_wall":
         o_ = opts or {}
         return mtn_white_wall(rgb, size_m, band_lift=float(o_.get("band_lift_m", 0.0)),

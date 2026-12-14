@@ -1661,6 +1661,7 @@ class Dressing:
         # printed padded barrier (the boards' print and height, depth merge_depth_m) at the air fence's set-back.
         # SEEN: kind, side, stations; ESTIMATED: depth. false = as 0.19.
         merge_ = c.get("merge_air_boards", True) and self.film_on
+        wb_set = c.get("wrapped_blocks") or {}
         air_cells, board_cells = set(), set()
         if merge_:
             for q, a, b, side_, kind, mat, hcl, sbk, notes, src in rows:
@@ -1771,6 +1772,8 @@ class Dressing:
                             for p0 in range(0, len(d2) - 1, n_ - 1):
                                 m_ = adverts.ad_slot(float(st0[k[sub[min(p0, len(sub) - 1)]]]), "banner") or "banner"
                                 sc._wall(self.lay, d2[p0:p0 + n_], h, depth_r, m_, self.surface, self.P, kind="RaceDay")
+                        elif kind == "bales" and wb_set.get("enabled", False) and re.search(wb_set.get("match", "white-wrapped blocks"), notes, re.I):
+                            stats["wrapped_block_items"] = stats.get("wrapped_block_items", 0) + self._wrapped_blocks(d2, wb_set)
                         else:
                             sc._wall(self.lay, d2, h, depth, mat, self.surface, self.P, kind="RaceDay")
                         kk_ = kind + ("_padded" if padded else "")
@@ -1799,6 +1802,45 @@ class Dressing:
                 self.log("race_" + value, j, col, src, notes[:80])
         print("race barriers from the film survey (m; bales and tyre stacks: count): " + ", ".join(f"{k_} {v}" for k_, v in sorted(stats.items())))
         self.build_edges()
+
+    def _wrapped_blocks(self, d2, cfg):
+        """race_day.survey_barriers.wrapped_blocks (review-v0.25.0 plan 4, the Nook 59,497-59,513 L): the row's things one
+        by one along its run, as the 2023 onboard shows them at 1229.0 s: a white-wrapped block with grey diagonal wrap,
+        black-wrapped round bales, and a block with a black chevron pointing on round the bend. They were one low bale_white
+        wall, which read as a white stone wall. SEEN: what stands there and its order; ESTIMATED: sizes and gaps.
+        enabled: false = the 0.25.0 wall. Returns the number of things placed."""
+        d2 = np.asarray(d2, float)
+        sa = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d2, axis=0), axis=1))]
+        items = cfg.get("sequence") or ["white_block", "black_bale", "black_bale", "chevron_block"]
+        size = {"white_block": float(cfg.get("block_length_m", 2.4)), "chevron_block": float(cfg.get("chevron_length_m", 2.0)),
+                "black_bale": 1.2}
+        need = sum(size.get(i_, 1.2) for i_ in items)
+        gap = max(0.1, (sa[-1] - need) / max(len(items) - 1, 1)) if len(items) > 1 else 0.0
+        gap = min(gap, float(cfg.get("max_gap_m", 2.5)))
+        at = max(0.0, (sa[-1] - need - gap * (len(items) - 1)) / 2)
+        n = 0
+        for it in items:
+            L = size.get(it, 1.2)
+            mid = at + L / 2
+            if mid > sa[-1]:
+                break
+            x, y = float(np.interp(mid, sa, d2[:, 0])), float(np.interp(mid, sa, d2[:, 1]))
+            j = int(np.clip(np.searchsorted(sa, mid), 1, len(sa) - 1))
+            t = d2[j] - d2[j - 1]
+            t = t / max(float(np.linalg.norm(t)), 1e-9)
+            z = float(self.surface(np.array([x]), np.array([y]))[0])
+            if it == "black_bale":
+                sf.round_bale(self.lay, x, y, z, t, self.P, d=1.2, length=L, look="bale_black_wrap")
+            else:
+                sf.wrapped_block(self.lay, x, y, z, t, self.P, length=L, h=float(cfg.get("block_h_m", 1.0)),
+                                 depth=float(cfg.get("block_depth_m", 1.0)),
+                                 look="block_chevron" if it == "chevron_block" else "block_white_wrap")
+            self.sc.__dict__.setdefault("edge_log", []).append(
+                (np.array([[x - t[0] * L / 2, y - t[1] * L / 2], [x + t[0] * L / 2, y + t[1] * L / 2]]),
+                 1.0, 1.0, "bale_white", "RaceDay", 0.0))
+            n += 1
+            at += L + gap
+        return n
 
     def _board_run(self, sc, sb, spec, name, i, col, named):
         half = int(spec.get("length_m", sb.get("length_m", 40)) / 2 / self.step)
