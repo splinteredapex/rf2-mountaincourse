@@ -1124,6 +1124,24 @@ the s1 rows follow seven new map-checked anchors for the 2023 film between the H
 (8.7-10.3 km, up to 110 m). Check in the car: centre lines and give-ways at Glen Helen, Barregarrow, Kirk Michael
 (Station Road, Slieau Curn Park, Orrisdale), Sulby, and Greeba Castle.
 
+14 Dec: **Governor's dip exit centre line moved to the films (Chris 14 Dec card: move to the films).** Reason: the
+solid line with the broken line on its right, where the dip joins Glencrutchery Road, started at 60,090 m, about 85-90 m
+later than both films show. SEEN: 2023 onboard 1251.5-1252.0 s (the dip's right-hand line turns into the solid line and
+the broken line opens on its right, beside the bike at 1252.0 s = 60,000 m by the checked anchors 1247.1 s = 59,918 and
+1252.7 s = 60,009) and Harrison 2025 onboard 1036-1037 s (60,030-60,050 m: the pair already under and to the right of
+the bike). Only that row's start moves, 60,090 -> 60,000 (its end, 60,130, and every other paint row stay; the dip's
+left edge line and the no-centre-line run are still held). Kept by a row in `data/paint_survey_additions.csv` so a
+`film_survey.py merge` leaves it; the hold at 1252.32 s in `data/paint_survey_holds.csv` stays for the other rows.
+ESTIMATED: the start +-10 m. Check in the car: the double line begins at the Victoria Road mouth, not 90 m on.
+Held, unchanged (Chris: hold): the unpainted left edge run at 2,856-3,517 m; its rows stay in the held list.
+
+14 Dec: **Kirk Michael, 23.9 km R: the blue house (Chris 14 Dec card).** The first house of the terrace after the
+village (map 312edf9d, 23,889-23,918 R) was `stone_manx`; the 2023 onboard at 497.0-497.4 s shows its front painted a
+mid blue with white bays and a blue front wall (SEEN). `data/building_fronts.csv` now gives it `render_blue`, a new
+textured-family look (`pipeline/styles.py` FAMILY_ONLY, 0.44, 0.53, 0.71, from the film's sunlit front about 112, 136,
+180; ESTIMATED value). Still wrong: the machine-traced footprint runs about 16 m on past the blue house into the darker
+stone terrace with red window surrounds, which is now blue too; splitting it (remove plus two adds) is the next step.
+
 No generated file was edited by hand. Needed from the cloud build:
 
 1. **`.wet` Real Road presets** (`pipeline/rf2_files.py`): the game looks for `preset:Light.rrbin`

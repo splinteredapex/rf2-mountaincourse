@@ -1361,7 +1361,7 @@ station_from_m,station_to_m,kind,side,value,colour,confidence,notes,film,t_from_
 59844,59844,give_way,C,stop_line,white,med,Governor's Bridge: broad single solid white line across the course at the hairpin,video_2023,1240.5,1240.5,59862,59862,
 59893,60090,centre,C,none,,high,"Governor's Dip, single narrow lane",video_2023,1242.7,1252.1,59890,60080,
 59893,60090,edge,L,solid,white,high,Governor's Dip,video_2023,1242.7,1252.1,59890,60080,
-60090,60130,centre,C,solid_L_broken_R,white,med,dip exit onto Glencrutchery Road: dip edge line becomes a solid line with a broken line on its right,video_2023,1252.1,1253.6,60080,60120,
+60000,60130,centre,C,solid_L_broken_R,white,med,dip exit onto Glencrutchery Road: dip edge line becomes a solid line with a broken line on its right,video_2023,1252.1,1253.6,60080,60120,
 60090,60130,edge,L,none,,med,main road opens to the left at the dip exit,video_2023,1252.1,1253.6,60080,60120,
 60110,60436,edge,R,none,,med,"Glencrutchery Road: kerb only; side roads at ~60250, 60345",video_2023,1252.8,1261.9,60100,60490,
 60130,60152,centre,C,lane_dashes,white,med,,video_2023,1253.6,1254.1,60120,60140,

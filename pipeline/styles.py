@@ -95,6 +95,11 @@ FAMILY_ONLY = {
     # (bld_render_bright, config/materials.yaml), so the lap-wide white-render work on bld_render does not move it. SEEN:
     # 2023 onboard 1126.8-1127.0 s and the car film 2964.7 s, the gable and front read as the whitest thing in view.
     "render_brilliant": (1.0, 1.0, 0.98),
+    # Kirk Michael, 23.9 km R (Chris 14 Dec card): the first house of the terrace after the village is painted a mid blue
+    # with white bays and a blue front wall. SEEN: 2023 onboard 497.0-497.4 s, sunlit front 111-114, 135-137, 179-181 (the
+    # film's sunlit cream reads about as render_cream's atlas value, so this is taken as the albedo); shaded gable 20, 40, 71.
+    # Distinctly bluer than render_blue_grey (0.52, 0.61, 0.68). ESTIMATED: the value, by those samples.
+    "render_blue": (0.44, 0.53, 0.71),
 }
 
 # Walls and roofs of buildings are drawn with real textured materials (config/materials.yaml), one per
@@ -103,7 +108,7 @@ FAMILY_ONLY = {
 FAMILY = {
     "bld_render": ["render_white", "render_cream", "render_magnolia", "pastel_blue", "pastel_pink",
                    "pastel_yellow", "pastel_green", "render_black_white", "chimney_render", "render_salmon", "render_lilac",
-                   "render_blue_grey", "render_mauve", "render_teal", "render_buff"],
+                   "render_blue_grey", "render_mauve", "render_teal", "render_buff", "render_blue"],
     "bld_render_bright": ["render_brilliant"],
     "bld_pebbledash": ["pebbledash_grey", "pebbledash_buff"],
     "bld_stone": ["stone_manx", "stone_warm", "sandstone_red", "chimney_stone", "bridge_stone", "memorial_granite"],
