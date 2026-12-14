@@ -254,6 +254,22 @@ class Paint:
                 for a, b in zip(line, line[1:]):
                     self.stroke(mat, a, b, thick, tf)
 
+    def text_across(self, mat, word, f, o, width, length, sgn, thick=0.15, spacing=0.35):
+        """Lettering on a side-road mouth centred at (row f, offset o), read by traffic coming out of the side road
+        towards the course; sgn = +1 for a side road on the left, -1 on the right."""
+        n = len(word)
+        total = n * width + (n - 1) * spacing * width
+        for i, ch in enumerate(word):
+            x_off = -total / 2 + i * (1 + spacing) * width
+
+            def tf(x, y, x_off=x_off):
+                right = x_off + x * width                   # the reader's right is -sgn along the lap
+                ahead = (y - 0.5) * length                  # the reader goes towards the course: -sgn in offset
+                return f - sgn * right / self.step, o - sgn * ahead
+            for line in FONT[ch]:
+                for a, b in zip(line, line[1:]):
+                    self.stroke(mat, a, b, thick, tf)
+
     def roundel(self, f, o, mph, direction):
         """Speed limit roundel (diagram 1065): an elongated ring 4.3 m long, 1.6 m wide, with the number."""
         ro, rs, t = 0.8, 2.15 / self.step, 0.1
@@ -675,6 +691,15 @@ class Paint:
                     if stop:                                           # diagram 1002.1: one 300 mm solid line
                         self.band("line_white", a, b, *beyond_edge(0.05, 0.35))
                         self.log.append(("stop_line_side_road", mid, "seen"))
+                        if c.get("stop_word_at_side_roads", True):
+                            # diagram 1022: STOP on the approach half, read by traffic coming out of the side road
+                            # (review-v0.24.0: the films show the word at the stop lines; 14 Dec 2026). The approach
+                            # half lies further along the lap on the left, before on the right (as the give-way line).
+                            centres = sorted(float(r_) for r_, _, _ in mouths if a - 1 <= r_ <= b + 1) or [mid]
+                            r_ = min(centres, key=lambda x: abs(x - mid))
+                            f_ = r_ + (1.4 if col == 0 else -1.4) / step
+                            self.text_across("line_white", "STOP", f_, sgn * (self.half(f_) + 0.35 + 1.2 + 0.8), 0.3, 1.6, sgn)
+                            self.stats["side_road_stop_words"] = self.stats.get("side_road_stop_words", 0) + 1
                     else:
                         full = (not c["give_way_half_width"]
                                 or any(a - 25 / step <= g <= b + 25 / step for g in full_at))

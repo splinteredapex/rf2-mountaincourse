@@ -457,6 +457,112 @@ class Signs:
                          text=r["text"], prio=2, h0=h0)
                 self.stats["place_names"] = self.stats.get("place_names", 0) + 1
 
+    def film_audit(self):
+        """The other rule-made signs against the onboard films (Chris 14 Dec 2026: "keep a sign only if an onboard film shows
+        one there"; docs/sign-audit.md). config signs.yaml `sign_audit.modes`, per type (AUDIT_TYPES): `film` = a rule-made
+        sign of that type is drawn only where data/sign_audit.csv has a row with verdict keep for it (same sign, side and
+        facing, map station within match_m), and the rows with verdict add (signs the films show that the rules missed)
+        are drawn from the row; `rule` = as 0.24.0. The hand rows of data/signs_manual.csv (prio 0) are not touched."""
+        cfg = self.c.get("sign_audit") or {}
+        modes = cfg.get("modes") or {}
+        film = {w: t for t, ws in AUDIT_TYPES.items() if str(modes.get(t, "rule")) == "film" for w in ws}
+        if not film:
+            return
+        path = getattr(self.sc, "work", self.sc.root) / cfg.get("csv", "data/sign_audit.csv")
+        rows = list(csv.DictReader(path.open(encoding="utf-8"))) if path.exists() else []
+        reach = float(cfg.get("match_m", 12.0))
+        span = float(self.s_map.max() - self.s_map.min())
+        lap = span + self.step if span > 50000 else float("inf")      # the closed lap wraps; a section build does not
+        fac = {1: "with course", -1: "against course", 0: "side road"}
+        keep = {}
+        for r in rows:
+            if r["verdict"] == "keep":
+                keep.setdefault((r["sign"], r["side"], r["facing"]), []).append(float(r["map_station_m"]))
+
+        def kept(q):
+            m = float(self.s_map[q["i"]])
+            for s in keep.get((q["what"], "L" if q["side"] > 0 else "R", fac[q["d"]]), ()):
+                d = abs(s - m) % lap
+                if min(d, lap - d) <= reach:
+                    return True
+            return False
+
+        out, gone = [], {}
+        for q in self.recs:
+            if q["prio"] > 0 and q["what"] in film and not kept(q):
+                gone[q["what"]] = gone.get(q["what"], 0) + 1
+                continue
+            out.append(q)
+        self.recs = out
+        for w, k in gone.items():
+            t = film[w]
+            self.stats[f"film_audit_removed_{t}"] = self.stats.get(f"film_audit_removed_{t}", 0) + k
+            st = AUDIT_STAT.get(t, w if w in ("give_way", "stop") else None)
+            if st and st in self.stats and w != "signals_ahead":            # signals-ahead signs are not counted
+                self.stats[st] = self.stats[st] - k if t != "belisha" else sum(q["what"] == "belisha" for q in out) // 2
+        added = {}
+        for r in rows:
+            if r["verdict"] != "add" or r["sign"] not in film:
+                continue
+            i = self.row_of(float(r["map_station_m"] or r["station_m"]))
+            if i is None:
+                continue
+            if self._audit_add(r, i):
+                added[r["sign"]] = added.get(r["sign"], 0) + 1
+        for w, k in added.items():
+            t = film[w]
+            self.stats[f"film_audit_added_{t}"] = self.stats.get(f"film_audit_added_{t}", 0) + k
+            st = AUDIT_STAT.get(t, w if w in ("give_way", "stop") else None)
+            if st and t != "belisha":
+                self.stats[st] = self.stats.get(st, 0) + k
+
+    def _audit_add(self, r, i):
+        """One sign a film shows that the rules did not place (data/sign_audit.csv verdict add)."""
+        side = 1 if r["side"] == "L" else -1
+        d_ = {"with course": 1, "against course": -1}.get(r["facing"], 0)
+        kind, text = r["sign"], (r["text"] or "").strip()
+        mph = self.mph_at(i)
+        basis = f"seen ({r['film']} {r['film_t_s']} s; data/sign_audit.csv)"
+        kw = dict(basis=basis, what=kind, text=text, prio=1, ignore_gap=True)
+        h0 = float(r["lower_edge_m"]) if r.get("lower_edge_m") else None
+        t = np.array([self.sc.te[i], self.sc.tn[i]])
+        lv = np.array([self.sc.le[i], self.sc.ln[i]])
+        if kind == "speed_terminal":
+            new, _, old = text.partition("|")
+            num = lambda s_: 0 if s_.strip().upper() in ("", "NSL") else int(s_)
+            fn, fo = self.roundel(num(new), i), (self.roundel(num(old), i) if old else None)
+            self.add(i, side, d_ or 1, [fn], rear=[fo] if fo else None, h0=h0, **kw)
+        elif kind == "speed_repeater":
+            self.add(i, side, d_ or 1, [self.repeater(int(text))], h0=h0, **kw)
+        elif kind == "chevron":
+            colour, _, way = text.partition("|")
+            w, h = (x / 1000 for x in _speed_key(self.c["chevron_mm"], max(mph, 30)))
+            face = self.faces.add("chevron", w, h, right=way.strip() == "right", colour=colour.strip() or "black")
+            self.add(i, side, d_ or 1, [face], off=1.2, h0=h0, **kw)
+        elif kind in ("give_way", "stop"):
+            s = self.c[f"{kind}_mm"] / 1000
+            face = self.faces.add("give_way", s * 2 / math.sqrt(3), s) if kind == "give_way" else self.faces.add("stop", s, s)
+            front = [face]
+            if "mini_roundabout" in text:                    # give way to a mini-roundabout: the blue disc beneath
+                dia = _speed_key(self.c["roundel_mm"], mph) / 1000
+                front = [self.faces.add("mini_roundabout", dia, dia), face]
+            # facing the side road's traffic (d 0): the face looks away from the course
+            self.add(i, side, d_, front, f=None if d_ else side * lv, h0=h0, **kw)
+        elif kind == "mini_roundabout":                      # diagram 611.1: blue disc, three white arrows
+            dia = _speed_key(self.c["roundel_mm"], mph) / 1000
+            self.add(i, side, d_ or 1, [self.faces.add("mini_roundabout", dia, dia)], h0=h0, **kw)
+        elif kind == "school":
+            plate = self.text_face("plate", ("School",), self.c["x_height_m"]["plate"])
+            self.add(i, side, d_ or 1, [plate, self.warn_face("children", mph)], h0=h0, **kw)
+        elif kind == "bus_stop":
+            bus = self.faces.add("bus_stop", 0.42, 0.56)
+            self.add(i, side, 1, [bus], rear=[bus], f=t, h0=h0 or 2.0, **kw)
+        elif kind in AUDIT_TYPES["bend_warnings"] + AUDIT_TYPES["junction_warnings"]:
+            self.add(i, side, d_ or 1, [self.warn_face(kind if kind != "signals_ahead" else "signals", mph)], h0=h0, **kw)
+        else:
+            return False
+        return True
+
     def destination(self, j, towns):
         """The town a side road leads to: the biggest place within 15 km roughly in its direction."""
         p, v = j["p"], j["v"]
@@ -891,6 +997,7 @@ class Signs:
             self.recs.append(r)
             self.stats["bus_stop_flags"] = self.stats.get("bus_stop_flags", 0) + 1
         self.course_boards(film_miles, osm_miles, lay)
+        self.film_audit()
         self.manual()
         self.thin()
         self.draw(lay)
@@ -921,6 +1028,25 @@ class Signs:
                 wr.writerow([f"{self.sc.st[j['i']]:.0f}", f"{self.s_map[j['i']]:.0f}", "L" if j["side"] > 0 else "R",
                              j["cls"], j["name"], j["gv"], j["ref"]])
 
+
+# The rule-made sign types the film audit decides (config signs.yaml sign_audit.modes; docs/sign-audit.md): type -> the
+# `what` of its signs, and the build-log count it adjusts. Not here: the TT corner and mile boards (race data), the
+# direction signs, street and place names (direction_audit), data/signs_manual.csv rows, the give-way road paint.
+AUDIT_TYPES = {
+    "speed_terminals": ("speed_terminal",),
+    "speed_repeaters": ("speed_repeater",),
+    "bend_warnings": ("bend_left", "bend_right", "double_bend_left", "double_bend_right"),
+    "chevron_boards": ("chevron",),
+    "junction_warnings": ("side_road_left", "side_road_right", "crossroads", "staggered_left", "staggered_right",
+                          "signals_ahead", "mini_roundabout"),
+    "give_way": ("give_way", "stop"),
+    "school_signs": ("school",),
+    "belisha": ("belisha",),
+    "bus_stop_flags": ("bus_stop",),
+}
+AUDIT_STAT = {"speed_terminals": "speed_terminals", "bend_warnings": "bend_warnings", "chevron_boards": "chevron_boards",
+              "junction_warnings": "junction_warnings", "school_signs": "school_signs", "belisha": "belisha_pairs",
+              "bus_stop_flags": "bus_stop_flags"}
 
 SIDE_W = {"motorway": 7.3, "trunk": 7.3, "primary": 7.0, "secondary": 6.5, "tertiary": 6.0,
           "unclassified": 5.0, "residential": 5.5, "living_street": 5.0, "service": 3.5}

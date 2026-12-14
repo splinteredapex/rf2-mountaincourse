@@ -68,6 +68,7 @@ station_from_m,station_to_m,kind,side,value,colour,confidence,notes,film,t_from_
 1681,1696,edge,R,solid,white,low,,video_2023,44.6,45.0,1590,1610,
 1681,1717,yellow,L,none,,med,layby/side road,video_2023,44.6,45.6,1590,1640,
 1696,1914,edge,R,none,,med,,video_2023,45.0,52.3,1610,1880,
+1705,1705,give_way,L,stop_line,white,med,"Alexander Drive mouth: red STOP sign on a post by the wall (2023 film 45.3 s); stop line and STOP word ESTIMATED from the sign (UK: a stop sign always has them), line not readable in the film (14 Dec 2026 sign audit)",video_2023,45.3,45.3,1705,1705,secondary Alexander Drive
 1717,1944,edge,L,none,,med,double yellow only,video_2023,45.6,54.8,1640,1925,
 1717,1771,yellow,L,double,yellow,high,,video_2023,45.6,47.3,1640,1715,
 1771,1788,yellow,L,none,,med,side road mouth,video_2023,47.3,47.8,1715,1735,
@@ -548,7 +549,7 @@ station_from_m,station_to_m,kind,side,value,colour,confidence,notes,film,t_from_
 20156,20305,edge,R,none,white,med,painted kerb only,video_2023,418.1,420.8,19950,20090,
 20156,20305,race,R,painted_kerb,white,med,black and white kerb blocks,video_2023,418.1,420.8,19950,20090,
 20305,20369,edge,R,broken,white,med,dashes on tarmac past the chapel,video_2023,420.8,422.1,20090,20160,
-20334,20334,give_way,L,give_way_line,white,med,signposted side road left by chapel; broken transverse line across mouth; triangle not seen,video_2023,421.5,421.5,20128,20128,secondary Bayr Balleyleigh
+20334,20334,give_way,L,stop_line,white,high,"signposted side road left by chapel; solid stop line with STOP word across the mouth (2023 film 421.5 s; was logged as a broken give-way line; 14 Dec 2026 sign audit, review-v0.24.0)",video_2023,421.5,421.5,20128,20128,secondary Bayr Balleyleigh
 20336,20353,edge,L,broken,white,low,dashes at side-road mouth by chapel,video_2023,421.4,421.7,20120,20140,
 20353,20369,edge,L,solid,white,med,,video_2023,421.7,422.1,20140,20160,
 20369,20474,centre,C,warning_dashes,white,med,long dashes after Cronk-y-Voddy crossroads,video_2023,422.1,424.5,20160,20290,

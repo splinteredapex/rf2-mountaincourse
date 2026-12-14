@@ -124,3 +124,25 @@ tt_corner_boards:
 direction_audit:
   mode: film
   csv: data/direction_sign_audit.csv
+
+# The other rule-made signs against the onboard films (Chris 14 Dec 2026, card: extend the film-only rule to speed-limit
+# terminals and repeaters, bus stop flags, warning signs, give-way and stop signs and the rest; docs/sign-audit.md).
+# Every one 0.24.0 drew is a row of data/sign_audit.csv (its 2023 film check at full resolution: SEEN / NOT_SEEN /
+# UNCLEAR, film time, verdict keep / remove), with the signs the films clearly show that the rules missed (verdict add).
+# Per type: film = only rows with verdict keep (matched by sign, side, facing and map station within match_m) and add
+# are drawn; rule = as 0.24.0. Not here: the TT corner and mile boards (race data), the give-way road paint, the
+# direction signs and street plates (direction_audit above), the hand rows of data/signs_manual.csv. Bus shelters already
+# come only from the films (data/roadside_survey.csv, data/roadside_reference.csv): no switch.
+sign_audit:
+  csv: data/sign_audit.csv
+  match_m: 12
+  modes:
+    speed_terminals: film      # roundels where the mapped limit changes, both sides (Ballacraine "60": NOT_SEEN)
+    speed_repeaters: film      # small roundels every 450 m in 40/50/60 zones (Braddan "40": NOT_SEEN)
+    bend_warnings: film        # bend and double-bend triangles by radius and speed
+    chevron_boards: film       # chevron boards on bends tighter than chevron_radius_m
+    junction_warnings: film    # side road / crossroads / staggered triangles at mapped mouths, signals ahead
+    give_way: film             # give-way and stop signs at the mouths of side roads (the give-way paint is not touched)
+    school_signs: film         # School plate and children triangle near mapped schools
+    belisha: film              # beacons at mapped zebra crossings
+    bus_stop_flags: film       # flags at mapped OSM bus stops
