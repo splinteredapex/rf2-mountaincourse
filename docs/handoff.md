@@ -2,7 +2,7 @@
 
 ## 14 Dec, night: read this first (0.22.0 installed; 0.23.0 building for Chris's 20:00 drive)
 
-**0.22.0 is in ModDev** (installed about 05:40 14 Dec; backup `out/backup/build_lap_v0.22.0`; changes `out/logs/CHANGES_v0.22.0.md`).
+**0.22.0 is in ModDev** (installed about 05:15 14 Dec; backup `out/backup/build_lap_v0.22.0`; changes `out/logs/CHANGES_v0.22.0.md`).
 Worst view (Full) 1,242,507 tris / 876 objects; textures 1,882 MB; film check edges 96.7 %, buildings 92.1 %, runs_30m 21
 (186 "unclassified" = the near-tree dapple shade, classifier fixed). Export 14,702 meshes, exit 0. It adds crowd supports,
 near-road trees, Mountain spectators/Verandah wall/gravel verges/moor colour, build provenance on the loading screen.
@@ -434,7 +434,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 
 ---
 
-Last updated: 14 Dec 2026, 05:45 (Windows: 0.22.0 in ModDev; 0.23.0 building; Chris drives at 20:00 on 14 Dec)
+Last updated: 14 Dec 2026, 05:20 (Windows: 0.22.0 in ModDev; 0.23.0 building; Chris drives at 20:00 on 14 Dec)
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## History: for the cloud build (v12)
