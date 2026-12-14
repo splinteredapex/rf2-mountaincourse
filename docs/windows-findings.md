@@ -1142,8 +1142,17 @@ Modelled (all switchable):
 - `data/raceday_survey.csv` 59,505 L becomes a 59,497-59,513 L run of white-wrapped blocks (was one block);
   `pipeline/dressing.py` draws "white-wrapped" bales in `bale_white`.
 
-Cost (section build, `tools/view_budget.py --step 25`, worst 180-degree view): 536,606 -> 536,986 triangles (+380),
-317 -> 322 objects. Check in the game: the pad's join to the course's edge and to the verge (no step or gap), the
+Part 2 (same day), from the 2023 frames 1238.0-1242.2 s, all in the roundabout's entry (`marshals`, `crowd_barrier`,
+`closure`; ESTIMATED spots): 5 marshals in a row in front of the far boards, right of the island as the rider sees it,
+3 white chairs among them (`pipeline/crowds.py` draws the people a landmark lists in `landmark_people`); yellow crowd
+barrier panels with 6 people behind them on the Governor's Road side, left of the island (the boards now stop there);
+4 cones and a red board at 59,836 L for the closed Bemahague Road carriageway (that carriageway is not built, so they
+stand on the verge at the split's nose). The pad now meets the course at the course's own edge height, easing to level
+over 3 m (`join_m`); measured on the meshes, every pad vertex under the road's edge is 2-10 cm below its surface, so
+no step or gap shows from the line at 59,820-59,850 (renders at 59,820, 59,830, 59,845).
+
+Cost (section build, `tools/view_budget.py --step 25`, worst 180-degree view): 536,606 -> 537,346 triangles (+740),
+317 -> 323 objects. Check in the game: the pad's join to the course's edge and to the verge (no step or gap), the
 bales and boards in the game's lighting, and that the far wall does not block the dip's exit line.
 
 ## Not done yet
