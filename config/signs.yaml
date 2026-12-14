@@ -174,4 +174,5 @@ sign_audit:
     school_signs: film         # School plate and children triangle near mapped schools
     belisha: film              # beacons at mapped zebra crossings
     bus_stop_flags: film       # flags at mapped OSM bus stops
-    mandatory_signs: film      # blue mandatory discs no rule makes, film adds only (Kate's turn-right / One way, 14 Dec); rule = none (0.25.0)
+    mandatory_signs: film      # blue mandatory discs, one-way and no-entry signs no rule makes, film adds only (Kate's turn-right / One way, 14 Dec; reverse check); rule = none (0.25.0)
+    other_warnings: film       # warning triangles no rule makes (children, slippery, hump, traffic control): film adds only (reverse check, 14 Dec)

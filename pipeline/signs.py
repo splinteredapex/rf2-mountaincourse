@@ -557,21 +557,28 @@ class Signs:
         keep = {}
         for r in rows:
             if r["verdict"] == "keep":
-                keep.setdefault((r["sign"], r["side"], r["facing"]), []).append(float(r["map_station_m"]))
+                keep.setdefault((r["sign"], r["side"], r["facing"]), []).append(
+                    (float(r["map_station_m"]), (r.get("board") or "").strip()))
 
         def kept(q):
+            """None if no keep row matches, else the row's backing board ('' = none)."""
             m = float(self.s_map[q["i"]])
-            for s in keep.get((q["what"], "L" if q["side"] > 0 else "R", fac[q["d"]]), ()):
+            for s, board in keep.get((q["what"], "L" if q["side"] > 0 else "R", fac[q["d"]]), ()):
                 d = abs(s - m) % lap
                 if min(d, lap - d) <= reach:
-                    return True
-            return False
+                    return board
+            return None
 
         out, gone = [], {}
         for q in self.recs:
-            if q["prio"] > 0 and q["what"] in film and not kept(q):
-                gone[q["what"]] = gone.get(q["what"], 0) + 1
-                continue
+            if q["prio"] > 0 and q["what"] in film:
+                board = kept(q)
+                if board is None:
+                    gone[q["what"]] = gone.get(q["what"], 0) + 1
+                    continue
+                if board:                    # the film shows it on a backing board (reverse check, 14 Dec)
+                    q["front"] = [self.boarded(k, board) for k in q["front"]]
+                    q["rear"] = [self.boarded(k, board) for k in q["rear"]]
             out.append(q)
         self.recs = out
         for w, k in gone.items():
@@ -596,6 +603,33 @@ class Signs:
             if st and t != "belisha":
                 self.stats[st] = self.stats.get(st, 0) + k
 
+    def boarded(self, key, board="yellow", plate=""):
+        """The face `key` on a backing board (columns board / plate of data/sign_audit.csv; the Island's limits and
+        warnings stand on yellow boards, 2023 film throughout). The board is 1.25 x the face wide with a 10 %
+        margin; a plate (lines split by '/', 'red:' = white on red) takes the bottom fifth. Sizes ESTIMATED from
+        the 2023 frames (the Kirk Michael 30, 468.6 s)."""
+        if not board and not plate:
+            return key
+        it = self.faces.items[key]
+        w, h = it["w_m"], it["h_m"]
+        W = w / 0.8
+        H = (h + 0.2 * W) / (0.8 if plate else 1.0)
+        bg = "white"
+        if plate.startswith("red:"):
+            plate, bg = plate[4:], "red"
+        return self.faces.add("backed", round(W, 3), round(H, 3), inner=it["kind"], board=board or "yellow",
+                              plate=plate, plate_bg=bg, **it["params"])
+
+    def _above(self, what, mph):
+        """A face stacked above the main one (data/sign_audit.csv column above): one_way (diagram 652, arrow ahead,
+        ESTIMATED 0.45 x 0.6 m) or stop."""
+        if what == "one_way":
+            return self.faces.add("one_way", 0.45, 0.6, way="ahead")
+        if what == "stop":
+            s = self.c["stop_mm"] / 1000
+            return self.faces.add("stop", s, s)
+        return None
+
     def _audit_add(self, r, i):
         """One sign a film shows that the rules did not place (data/sign_audit.csv verdict add)."""
         side = 1 if r["side"] == "L" else -1
@@ -607,17 +641,23 @@ class Signs:
         h0 = float(r["lower_edge_m"]) if r.get("lower_edge_m") else None
         t = np.array([self.sc.te[i], self.sc.tn[i]])
         lv = np.array([self.sc.le[i], self.sc.ln[i]])
+        board, plate = (r.get("board") or "").strip(), (r.get("plate") or "").strip()
+        up = self._above((r.get("above") or "").strip(), mph)
         if kind == "speed_terminal":
             new, _, old = text.partition("|")
             num = lambda s_: 0 if s_.strip().upper() in ("", "NSL") else int(s_)
             fn, fo = self.roundel(num(new), i), (self.roundel(num(old), i) if old else None)
-            self.add(i, side, d_ or 1, [fn], rear=[fo] if fo else None, h0=h0, **kw)
+            fn, fo = self.boarded(fn, board, plate), (self.boarded(fo, board) if fo else None)
+            self.add(i, side, d_ or 1, [fn, up], rear=[fo] if fo else None, h0=h0, **kw)
         elif kind == "speed_repeater":
             self.add(i, side, d_ or 1, [self.repeater(int(text))], h0=h0, **kw)
         elif kind == "chevron":
             colour, _, way = text.partition("|")
             w, h = (x / 1000 for x in _speed_key(self.c["chevron_mm"], max(mph, 30)))
             face = self.faces.add("chevron", w, h, right=way.strip() == "right", colour=colour.strip() or "black")
+            if colour.strip() == "black_yellow":         # the Mountain boards: on black legs, a little smaller (ESTIMATED)
+                face = self.faces.add("chevron", round(w * 0.8, 3), round(h * 0.8, 3), right=way.strip() == "right",
+                                      colour="black_yellow")
             self.add(i, side, d_ or 1, [face], off=1.2, h0=h0, **kw)
         elif kind in ("give_way", "stop"):
             s = self.c[f"{kind}_mm"] / 1000
@@ -636,6 +676,19 @@ class Signs:
             # 2023 onboard 1127.1 s). Board ESTIMATED 0.75 x 1.05 m from the frame (a 600 mm disc)
             face = self.faces.add("backed_disc", 0.75, 1.05, disc="turn_right", plate=text or "One way")
             self.add(i, side, d_ or 1, [face], h0=h0, **kw)
+        elif kind == "no_entry":                             # diagram 616 at a one-way side road's mouth
+            dia = _speed_key(self.c["roundel_mm"], mph) / 1000
+            self.add(i, side, d_ or 1, [self.faces.add("no_entry", dia, dia)], h0=h0, **kw)
+        elif kind == "keep_left":                            # diagram 610, the blue disc; a STOP above where seen
+            dia = _speed_key(self.c["roundel_mm"], mph) / 1000
+            self.add(i, side, d_ or 1, [self.boarded(self.faces.add("keep_left", dia, dia), board, plate), up], h0=h0, **kw)
+        elif kind == "one_way":                              # diagram 652 (ahead, portrait) / 810 (to a side, landscape)
+            way = text or "ahead"
+            w, h = (0.45, 0.6) if way == "ahead" else (0.75, 0.25)
+            face = self.faces.add("one_way", w, h, way=way)
+            self.add(i, side, d_ or 1, [self.boarded(face, board, plate), up], h0=h0, **kw)
+        elif kind == "warning":                              # any warning triangle: text = its symbol (sign_faces.SYMBOLS)
+            self.add(i, side, d_ or 1, [self.boarded(self.warn_face(text or "danger", mph), board, plate)], h0=h0, **kw)
         elif kind == "school":
             plate = self.text_face("plate", ("School",), self.c["x_height_m"]["plate"])
             self.add(i, side, d_ or 1, [plate, self.warn_face("children", mph)], h0=h0, **kw)
@@ -643,7 +696,8 @@ class Signs:
             bus = self.faces.add("bus_stop", 0.42, 0.56)
             self.add(i, side, 1, [bus], rear=[bus], f=t, h0=h0 or 2.0, **kw)
         elif kind in AUDIT_TYPES["bend_warnings"] + AUDIT_TYPES["junction_warnings"]:
-            self.add(i, side, d_ or 1, [self.warn_face(kind if kind != "signals_ahead" else "signals", mph)], h0=h0, **kw)
+            face = self.warn_face(kind if kind != "signals_ahead" else "signals", mph)
+            self.add(i, side, d_ or 1, [self.boarded(face, board, plate)], h0=h0, **kw)
         else:
             return False
         return True
@@ -1130,7 +1184,8 @@ AUDIT_TYPES = {
     "school_signs": ("school",),
     "belisha": ("belisha",),
     "bus_stop_flags": ("bus_stop",),
-    "mandatory_signs": ("turn_right",),      # no rule makes these: film adds only (review-v0.25.0 plan 6, Kate's)
+    "mandatory_signs": ("turn_right", "keep_left", "one_way", "no_entry"),  # no rule makes these: film adds only
+    "other_warnings": ("warning",),          # children, slippery, hump, two-way, ...: film adds only (reverse check)
 }
 AUDIT_STAT = {"speed_terminals": "speed_terminals", "bend_warnings": "bend_warnings", "chevron_boards": "chevron_boards",
               "junction_warnings": "junction_warnings", "school_signs": "school_signs", "belisha": "belisha_pairs",

@@ -460,10 +460,16 @@ def draw_backed_disc(img, disc="turn_right", plate="One way", **kw):
 def draw_chevron(img, right=True, colour="black", n=3, **kw):
     W, H = img.size
     d = ImageDraw.Draw(img)
-    bg, fg = (BLACK, WHITE) if colour == "black" else (RED, WHITE)
+    # black: white chevrons on black, white edge; black_yellow: the same with a yellow border (the 2023 film's Mountain
+    # and Glen Helen boards, 14 Dec reverse check); yellow: black chevrons on yellow; else red
+    bg, fg = {"black": (BLACK, WHITE), "black_yellow": (BLACK, WHITE), "yellow": (YELLOW, BLACK)}.get(colour, (RED, WHITE))
     d.rectangle([0, 0, W, H], fill=bg + (255,))
     k = H * 0.04
-    d.rectangle([k, k, W - k, H - k], outline=fg, width=max(1, int(k * 0.6)))
+    if colour == "black_yellow":
+        k = H * 0.08
+        d.rectangle([0, 0, W, H], outline=YELLOW, width=max(1, int(k)))
+    else:
+        d.rectangle([k, k, W - k, H - k], outline=fg, width=max(1, int(k * 0.6)))
     cw = (W - 2 * k) / n
     sg = 1 if right else -1
     for j in range(n):
@@ -932,15 +938,83 @@ def draw_solid(img, colour=AMBER, **kw):
     ImageDraw.Draw(img).rectangle([0, 0, img.size[0], img.size[1]], fill=tuple(colour) + (255,))
 
 
+BOARD = {"yellow": YELLOW, "black": BLACK, "white": WHITE}
+
+
+def draw_no_entry(img, **kw):
+    """Diagram 616: a red disc with a white bar (Ramsey and the Mountain side roads, 2023 film; 14 Dec reverse check)."""
+    W, H = img.size
+    d = ImageDraw.Draw(img)
+    d.ellipse([0, 0, W - 1, H - 1], fill=WHITE + (255,))
+    k = W * 0.02
+    d.ellipse([k, k, W - 1 - k, H - 1 - k], fill=RED + (255,))
+    d.rectangle([W * 0.18, H * 0.41, W * 0.82, H * 0.59], fill=WHITE + (255,))
+
+
+def draw_one_way(img, way="ahead", **kw):
+    """Diagram 652 (one way, arrow ahead: portrait) or 810 (arrow to the side: landscape): a blue rectangle with a
+    white border and a white arrow (Ramsey, Governor's Bridge and the Bungalow, 2023 film; 14 Dec reverse check)."""
+    W, H = img.size
+    d = ImageDraw.Draw(img)
+    rr = min(W, H) * 0.06
+    d.rounded_rectangle([0, 0, W - 1, H - 1], radius=rr, fill=WHITE + (255,))
+    b = min(W, H) * 0.04
+    d.rounded_rectangle([b, b, W - 1 - b, H - 1 - b], radius=max(1, rr - b), fill=BLUE + (255,))
+    cx, cy = W / 2, H / 2
+    if way == "ahead":
+        s = H
+        thick(d, [(cx, cy + s * 0.36), (cx, cy - s * 0.12)], W * 0.2, WHITE)
+        arrowhead(d, (cx, cy - s * 0.4), (0, -1), W * 0.42, WHITE)
+    else:
+        sg = -1 if way == "left" else 1
+        s = W
+        thick(d, [(cx - sg * s * 0.36, cy), (cx + sg * s * 0.12, cy)], H * 0.2, WHITE)
+        arrowhead(d, (cx + sg * s * 0.4, cy), (sg, 0), H * 0.42, WHITE)
+
+
+def draw_backed(img, inner="speed", board="yellow", plate="", plate_bg="white", **kw):
+    """A sign on a backing board (the Island's speed limits and warnings on yellow boards, the 2023 film throughout;
+    14 Dec reverse check): the board, the inner face drawn by DRAW[inner] in its top part, a text plate beneath if
+    given. The inner face's own parameters pass through (mph, symbol, way, ...)."""
+    W, H = img.size
+    d = ImageDraw.Draw(img)
+    rr = min(W, H) * 0.05
+    d.rounded_rectangle([0, 0, W - 1, H - 1], radius=rr, fill=BOARD.get(board, YELLOW) + (255,))
+    m = int(W * 0.1)
+    ph = int(H * 0.2) if plate else 0
+    iw = W - 2 * m
+    ih = H - 2 * m - ph
+    if inner == "warn":                                  # a triangle keeps its proportion
+        th = min(ih, iw * math.sqrt(3) / 2)
+        iw2, ih2 = int(th * 2 / math.sqrt(3)), int(th)
+    elif inner == "one_way":
+        iw2, ih2 = iw, ih
+    else:                                                # a disc
+        iw2 = ih2 = min(iw, ih)
+    sub = Image.new("RGBA", (max(8, iw2), max(8, ih2)), (0, 0, 0, 0))
+    DRAW[inner](sub, **kw)
+    img.alpha_composite(sub, ((W - sub.size[0]) // 2, m + (ih - sub.size[1]) // 2))
+    if plate and ph > 4:
+        lines = tuple(plate.split("/"))
+        pw = int(W * 0.82)
+        sub = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+        bgc = RED if plate_bg == "red" else WHITE
+        draw_plate(sub, lines, bg=bgc, fg=WHITE if plate_bg == "red" else BLACK, border=plate_bg != "red",
+                   x_px=ph * {1: 0.42, 2: 0.24}.get(len(lines), 0.16))
+        img.alpha_composite(sub, ((W - pw) // 2, H - m // 2 - ph))
+
+
 DRAW = {"stripes": draw_stripes, "solid": draw_solid, "warn": draw_warning, "give_way": draw_give_way, "stop": draw_stop, "speed": draw_speed,
         "national": draw_national, "no_overtaking": draw_no_overtaking, "mini_roundabout": draw_blue_disc,
         "keep_left": lambda img, **kw: draw_blue_disc(img, "keep_left"), "chevron": draw_chevron,
         "turn_right": lambda img, **kw: draw_blue_disc(img, "turn_right"), "backed_disc": draw_backed_disc,
+        "no_entry": draw_no_entry, "one_way": draw_one_way, "backed": draw_backed,
         "plate": draw_plate, "place": draw_plate, "street": draw_plate, "corner_board": draw_plate,
         "mile_board": draw_plate, "direction": draw_direction, "direction_map": draw_direction_map,
         "bus_stop": draw_bus_stop, "parish_welcome": draw_parish_welcome, "direction_stack": draw_direction_stack}
 SHAPE = {"warn": "tri", "give_way": "inv_tri", "stop": "oct", "speed": "disc", "national": "disc",
-         "no_overtaking": "disc", "mini_roundabout": "disc", "keep_left": "disc", "turn_right": "disc", "direction": "own"}
+         "no_overtaking": "disc", "mini_roundabout": "disc", "keep_left": "disc", "turn_right": "disc", "direction": "own",
+         "no_entry": "disc"}
 
 
 class Faces:
