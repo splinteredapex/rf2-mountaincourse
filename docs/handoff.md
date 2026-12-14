@@ -1,6 +1,26 @@
 # Handoff between the cloud build and the Windows test
 
-## 14 Dec, late evening: read this first (0.28.0 installed; 0.29.0 building)
+## 14 Dec, night: read this first (0.29.0 installed; 0.30.0 building)
+
+**0.29.0 is in ModDev** (installed 14 Dec night, rF2 not running; backup `out/backup/build_lap_v0.29.0`; changes
+`out/logs/CHANGES_v0.29.0.md`). Worst view (Full) 1,246,729 tris / 888 objects; textures 1,709 MB; film check edges 96.8 %,
+buildings 92.1 %, runs_30m 20, unclassified 1 (`bld_brand` in Walls, fixed for 0.30.0); export exit 0. 6,508 spectators
+(rule crowds 0.2 where films empty). Review `docs/reviews/review-v0.29.0.md` (Opus).
+
+**0.30.0 is building** (staging-0.30 merged; `out/logs/CHANGES_v0.30.0.md`): all 8 review-v0.28.0 findings.
+Two-faced speed signs back to back (one board size, build check), plates set 0.45 m clear of the road, Ballaugh 30 L out of
+the hedge, yellow boards on older rows (Windy); moor plant patches, broken fringe, Windy drain + earth strip; pit exit one
+4 m lane, start crowd step to 0.72 m, staging only for 3+, open timber staging, Braddan grey parapet + galvanised rails +
+white chairs + wall end 2,830, Bray Hill garden walls / dark rendered walls / grey hut; Milntown hedge uncapped (3.2 m),
+film_check bank-toe fix, 1,773 pad on L map sign, 34,938 roundels 50, Kaneens kiosk lettering, Spar board over the door.
+Needs the texture step (white chairs, verge_ditch, verge_earth, kaneens panel).
+
+**Chris's cards (14 Dec night):** moor brightness: leave it, check in the game (`moor_value` stays off; the switch misses
+about half the cut-bank vertices, unexplained); moor patches, fringe and Windy strips: all in.
+
+**Waiting on Chris:** fps run through TestBed; Street View of 8 unread direction signs + the 34,938 speed limit.
+
+## 14 Dec, late evening (superseded):  (0.28.0 installed; 0.29.0 building)
 
 **0.28.0 is in ModDev** (installed about 18:45 14 Dec, rF2 not running; backup `out/backup/build_lap_v0.28.0`; changes
 `out/logs/CHANGES_v0.28.0.md`). Worst view (Full) 1,250,050 tris / 887 objects; textures 1,687 MB; film check edges 96.8 %,
@@ -493,7 +513,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 
 ---
 
-Last updated: 14 Dec 2026, 07:45 (Windows: 0.23.0 in ModDev; 0.24.0 building; Chris drives at 20:00 on 14 Dec)
+Last updated: 14 Dec 2026, night (0.29.0 installed; 0.30.0 building).
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## History: for the cloud build (v12)
