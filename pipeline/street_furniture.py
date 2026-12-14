@@ -902,7 +902,11 @@ def tv_tower(lay, x, y, z, t, f, P, h=6.0, kind="Spectators"):
 
 
 def gazebo(lay, x, y, z, t, f, P, look="steel_white", kind="Spectators"):
-    """3 x 3 m pop-up gazebo: four legs and a pyramid roof."""
+    """3 x 3 m pop-up gazebo: four legs and a pyramid roof. With crowds.yaml life3d.gazebos: the modelled pop-up
+    (life3d.gazebo: scissor truss, pitched canopy, valance, sandbags) on the same spot."""
+    import life3d
+    if life3d.on("gazebos"):
+        return life3d.gazebo(lay, x, y, z, t, f, P, look=look, kind=kind)
     c = np.array([x, y])
     hd = _hd(t)
     for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1)):

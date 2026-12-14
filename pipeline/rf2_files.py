@@ -638,7 +638,8 @@ def main(section="lap", config=None):
     # two-level instances (item 2b): performance.lod {enabled, object_lodding, kinds: {Kind: {switch_m}}}
     lodc = perf.get("lod") or {}
     lod_on = bool(lodc.get("enabled")) and bool(lodc.get("object_lodding", True))
-    lod_kinds = (lodc.get("kinds") or {}) if lod_on else {}
+    import life3d                                   # crowds.yaml life3d: Crowds gets two levels (3D bodies, cards)
+    lod_kinds = life3d.lod_kinds(lodc.get("kinds")) if lod_on else {}
     lod_note = {"pairs": 0, "single_collides": 0, "single_switch_beyond_out": 0, "lod1_unused": 0}
     for r in rows:
         n, gmt = r["name"], r["name"] + ".gmt"

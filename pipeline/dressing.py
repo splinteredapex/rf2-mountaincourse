@@ -1326,6 +1326,54 @@ class Dressing:
             self.film_screens()
             print("race day from the films: " + ", ".join(f"{k_} {v}" for k_, v in sorted(self.film_stats.items())))
 
+    def film_tent3d(self, notes, x, y, z, t, f, look):
+        """crowds.yaml life3d.marquees / gazebos: a film `tent` row drawn as the marquee or pop-up gazebo its notes
+        describe (life3d.tent_size: "long white marquee about 15 m", "white gazebo, about 3 x 6 m"), grown away from the
+        road from the old 3 x 3 m spot and shortened in 3 m bays until it clears the buildings. Returns "marquee",
+        "gazebo" or None (off: the old gazebo). SEEN: kind, colour and the size where the notes give it; ESTIMATED: the
+        rest (9 m marquee, 6 m or 9 m wide, 3 x 3 m gazebo)."""
+        import life3d
+        if not (life3d.on("marquees") or life3d.on("gazebos")):
+            return None
+        kind_, A_, B_ = life3d.tent_size(notes)
+        t2 = np.array([t[0], t[1]]) / max(float(np.hypot(t[0], t[1])), 1e-9)
+        f2 = np.array([f[0], f[1]]) / max(float(np.hypot(f[0], f[1])), 1e-9)
+        fs = self.film_stats
+
+        def fits(L_, W_):
+            cx, cy = np.array([x, y]) - f2 * max(W_ / 2 - 1.5, 0.0)
+            for a in np.linspace(-L_ / 2, L_ / 2, max(2, int(L_ / 3) + 1)):
+                for b in np.linspace(-W_ / 2, W_ / 2, max(2, int(W_ / 3) + 1)):
+                    if not self.clear_of_buildings(cx + t2[0] * a + f2[0] * b, cy + t2[1] * a + f2[1] * b, 0.8):
+                        return None
+            return float(cx), float(cy)
+
+        n_ = notes.lower()
+        if kind_ == "marquee" and life3d.on("marquees"):
+            L_ = A_
+            while L_ >= 6.0:
+                c_ = fits(L_, B_)
+                if c_ is not None:
+                    zc = float(self.surface(np.array([c_[0]]), np.array([c_[1]]))[0])
+                    roof = "sign_blue" if "blue" in n_ else "canvas_white"
+                    life3d.marquee(self.lay, c_[0], c_[1], zc, t2, f2, self.P, length=L_, width=B_, kind="Spectators",
+                                   roof_look=roof, surface=self.surface)
+                    fs["life3d_marquees"] = fs.get("life3d_marquees", 0) + 1
+                    fs["life3d_marquee_m"] = fs.get("life3d_marquee_m", 0) + int(L_)
+                    return "marquee"
+                L_ -= 3.0
+            fs["life3d_marquee_no_room"] = fs.get("life3d_marquee_no_room", 0) + 1
+            A_, B_ = 3.0, 3.0
+        if not life3d.on("gazebos"):
+            return None
+        c_ = fits(A_, B_) if (A_, B_) != (3.0, 3.0) else None
+        if c_ is None:
+            A_, B_, c_ = 3.0, 3.0, (float(x), float(y))
+        zc = float(self.surface(np.array([c_[0]]), np.array([c_[1]]))[0])
+        life3d.gazebo(self.lay, c_[0], c_[1], zc, t2, f2, self.P, look=look, kind="Spectators", size=(A_, B_), surface=self.surface)
+        fs["life3d_film_gazebos"] = fs.get("life3d_film_gazebos", 0) + 1
+        return "gazebo"
+
     # ------------------------------------------------------------------ marshal posts, huts, towers, tents (films)
     def film_furniture(self):
         """Marshal posts and huts, TV towers and scaffold platforms, tents and portable toilets where the films
@@ -1393,8 +1441,17 @@ class Dressing:
                 n_ = r["notes"].lower()
                 if v == "tent":
                     look = "sign_blue" if "blue" in n_ else "sign_red" if "red" in n_ else "metal_green" if "green" in n_ else "steel_white"
-                    sf.gazebo(self.lay, x, y, z, t, f, self.P, look=look)
-                    if re.search(r"marquee|large|long|row of|several|two|2 ", n_):       # a marquee or a row: a second bay
+                    got3 = self.film_tent3d(r["notes"], x, y, z, t, f, look)
+                    if got3 == "marquee":
+                        pass                                    # life3d.marquees: the marquee at the film's length
+                    elif got3 == "gazebo":
+                        if re.search(r"row of|several|two|2 ", n_):
+                            x2, y2 = x + t[0] * 3.1, y + t[1] * 3.1
+                            if self.clear_of_buildings(x2, y2, 1.6):
+                                sf.gazebo(self.lay, x2, y2, float(self.surface(x2, y2)[0]), t, f, self.P, look=look)
+                    else:
+                        sf.gazebo(self.lay, x, y, z, t, f, self.P, look=look)
+                    if got3 is None and re.search(r"marquee|large|long|row of|several|two|2 ", n_):       # a marquee or a row: a second bay
                         x2, y2 = x + t[0] * 3.1, y + t[1] * 3.1
                         if self.clear_of_buildings(x2, y2, 1.6):
                             sf.gazebo(self.lay, x2, y2, float(self.surface(x2, y2)[0]), t, f, self.P, look=look)

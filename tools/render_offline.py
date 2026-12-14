@@ -58,6 +58,9 @@ def lod_choice(build, centre):
     import yaml
     perf = (yaml.safe_load(open(ROOT / "config/track.yaml", encoding="utf-8")) or {}).get("performance") or {}
     kinds = ((perf.get("lod") or {}).get("kinds")) or {}
+    sys.path.insert(0, str(ROOT / "pipeline"))
+    import life3d
+    kinds = life3d.lod_kinds(kinds)
     rows = {r["name"]: r for r in csv.DictReader(open(build / "objects.csv", encoding="utf-8"))}
     skip = set()
     for n, r in rows.items():
