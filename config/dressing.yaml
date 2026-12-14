@@ -311,6 +311,19 @@ race_day:
          why: "Ballaspur: white padding on the wall on the left, film 2023 f_0258 (12,549 m); length ESTIMATED"}
       - {from_m: 2715, to_m: 2780, side: L, kind: boards, setback: "3-5",
          why: "Braddan: the blue Metzeler boards run on across the Saddle Road arm in front of the church, film 2023 80.0, 81.5 and 82.6 s (the survey row is cut at the mouth); SEEN"}
+      # Braddan, past the church (review-v0.26.0 finding 1 and plan item 5; review-v0.25.0 delta 5). SEEN 2023 onboard
+      # 82.2-83.5 s (full-resolution frames): the navy padded barrier with its red-and-white top runs on along the kerb from
+      # the Saddle Road arm past the copper beech, about 40 people seated on white plastic chairs right behind it in two
+      # rows, marshals in orange at its near end; past it a low coped stone wall at the road edge with the chairs behind
+      # (83.5 s). The build drew the plain blue air fence of the race-day row in front of a 1.8 m wall (the 2025 film's
+      # "retaining walls" row) and stood the people on supports behind the wall. Now printed padded boards, house brands
+      # only (Chris, 14 Dec: the films' sponsors are not reproduced; docs/landmarks-top20-decisions.md), `layer: safety`
+      # so they take the air fence's cells (and its set-back, merge_air_boards); the low wall is
+      # scenery.survey_edge_fixes (config/course.yaml), the seated people crowds.yaml film.busy.seated. ESTIMATED: the
+      # ends (+-5 m), the height (low, 0.8 m: the film's barrier reaches the seated people's chests). enabled: false = as
+      # staging-0.28 (the plain air fence).
+      - {from_m: 2786, to_m: 2826, side: L, kind: boards, height: low, setback: "0", layer: safety, brands: house, enabled: true,
+         why: "Braddan past the church: printed padded barrier along the kerb, people seated on white chairs behind it (2023 film 82.2-82.9 s); SEEN"}
       # Ballacraine (0.21.0, capture review 0.19.2 worst 17). The boards row below stood across the junction mouth; the
       # 2023 onboard (248.8-249.35 s, frames by true station 12,251-12,261) shows yellow crowd barriers across the mouth of
       # the straight-on road with a crowd behind them (config/crowds.yaml side_road_crowds), the white HONDA pad on the

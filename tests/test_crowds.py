@@ -52,3 +52,30 @@ def test_crowds_config_has_the_film_fit_switches():
     assert set(sp["staging"]["places"]) <= {"wall", "garden", "pavement", "grandstand"}
     cap = c["film"]["cap"]
     assert "enabled" in cap and cap["max_ratio"] <= 1.5
+
+
+def test_thin_film_stretches_switches():
+    # review-v0.26.0 finding 1 / plan 5, review-v0.25.0 delta 5: top-up of thin film stretches, seated rows at Braddan
+    import yaml
+    c = yaml.safe_load((ROOT / "config/crowds.yaml").read_text())
+    tu = c["film"]["cap"]["top_up"]
+    assert "enabled" in tu and 0.7 <= tu["min_ratio"] <= tu["target_ratio"] <= c["film"]["cap"]["max_ratio"]
+    se = c["film"]["busy"]["seated"]
+    assert "enabled" in se
+    for r in se["rows"]:
+        assert float(r["from_m"]) < float(r["to_m"]) and r["side"] in ("L", "R", "B")
+
+
+def test_house_only_boards_use_house_brands():
+    import adverts
+    house = {a["slot"] for a in adverts.slots() if a["house"] == "1"}
+    if not house:
+        return
+    for st in range(2700, 2900, 7):
+        m = adverts.ad_slot(float(st), "banner", house_only=True)
+        assert m is None or m in house, (st, m)
+    # the Braddan boards (config/dressing.yaml extra) carry the house brands only
+    import yaml
+    d = yaml.safe_load((ROOT / "config/dressing.yaml").read_text())
+    ex = [e for e in d["race_day"]["survey_barriers"]["extra"] if float(e["from_m"]) == 2786 and e["side"] == "L"]
+    assert ex and ex[0].get("brands") == "house"

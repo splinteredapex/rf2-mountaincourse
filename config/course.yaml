@@ -534,6 +534,20 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # trees"); right, a steep grass bank from the verge up to the dry-stone wall along the junction's edge (the 2023 row
     # 59,871-59,897 R "dry-stone wall behind grass verge"). The build drew a 1.7-2.2 m stone wall on the left (inferred
     # behind the boards) and open woodland floor on the right. ESTIMATED: heights in the class, the bank's set-back.
+    # 14 Dec (review-v0.26.0 plan item 5, Braddan past the church): SEEN 2023 onboard 82.9 and 83.5 s: a low coped stone
+    # wall at the road edge (behind the padded barrier to about 2,826, then bare), white chairs on the grass behind it.
+    # The 2025 film's row (2,775-2,829 L, med: "retaining walls with houses above", setback 1, high) drew a 1.8 m wall,
+    # so the film's seated crowd stood on 1 m supports behind it. ESTIMATED: the wall's height in the low class (0.8 m),
+    # its ends. enabled: false = as staging-0.28.
+    # 14 Dec (review-v0.26.0 finding 1, 28,600 L: 9 heads, 0 placed): SEEN 2023 onboard 587.0 s (full-resolution crop): a
+    # shaded grass verge about a metre wide between the edge line and the hedge bank's foot, where the survey row 28,605-
+    # 28,621 L has "about 6 seated in shade under trees" (verge, set-back 2). The 2023 edge row (28,585-28,662 L, hedge bank
+    # at set-back 0) left no verge, so the verge-seated rule could seat nobody and the bank hid the rest. ESTIMATED: the
+    # verge's width (set-back 2: the bank's near face about 1.3 m off the road). enabled: false = as staging-0.28.
+    - {from_m: 28595, to_m: 28662, side: L, value: hedge_bank, height: high, setback: "2", enabled: true,
+       why: "28,600 L: SEEN 2023 onboard 587.0 s, a metre or more of shaded verge in front of the hedge bank, people seated there"}
+    - {from_m: 2780, to_m: 2850, side: L, value: stone_wall, height: low, setback: "1", enabled: true,
+       why: "Braddan past the church, left: SEEN 2023 onboard 82.9-83.5 s, low coped stone wall at the road edge, chairs behind"}
     - {from_m: 59868, to_m: 59900, side: L, value: hedge, height: high, setback: "1", enabled: true,
        why: "Governor's Dip entry, left: SEEN 2023 onboard 1243.2-1244.8 s, Arai boards against dense foliage, no wall (landmark review 11)"}
     # 14 Dec (review-v0.25.0 plan 3, film-check regression 59,890 R): the wall on the bank's top was not "the map's"; one

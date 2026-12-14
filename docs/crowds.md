@@ -313,6 +313,52 @@ Grandstand wall 30-69 L 52 (31) -> 60 (60) of 40; Brandish inside 57,830 R 0 -> 
 0 -> 8 (5); Braddan 2,790-2,849 L 3 -> 30 (23), on supports, not yet seated behind the film's boards. Still open: 28,600 L
 places nobody (not a sight problem; the build warns); the Braddan boards. Renders offline only (with the 0.26.0 textures).
 
+**Braddan's seated row, the thin film stretches and the start (14 Dec, review-v0.26.0 finding 1 and plan item 5,
+review-v0.25.0 delta 5).** Each part has its own switch.
+- Braddan past the church, 2,786-2,850 L. SEEN in the 2023 onboard at full resolution (82.2-83.5 s): the navy padded
+  barrier runs on along the kerb to about 2,826, about 40 people sit on white chairs right behind it in two rows, and a
+  low coped stone wall stands at the road edge, with chairs behind it at 83.5 s. The build had drawn the plain air
+  fence in front of a 1.8 m wall (the 2025 film's "retaining walls" row) and stood the people on 1 m supports behind it.
+  Three switches fix it:
+  - `race_day.survey_barriers.extra` (2,786-2,826 L): printed padded boards in the house brands only.
+    `brands: house` is new, read by `adverts.ad_slot(house_only)`; `layer: safety` gives the boards the air fence's
+    cells.
+  - `scenery.survey_edge_fixes`: a low stone wall at set-back 1.
+  - `film.busy.seated`: the stretch's film-seen people are drawn from the seated cells, and the sight test uses a
+    seated head (1.2 m; shoulders 0.95 m).
+  - ESTIMATED: the barrier's height (0.8 m), the ends, the wall's height.
+- `film.cap.top_up` (CROWD_TOP_UP=0 off): applies to every surveyed stretch of 3+ heads where a rider sees fewer than
+  0.8 times the film's heads. After the spots, `film_people` and the stands, more film-seen people are tried along the
+  stretch, with its own class, place and set-back, until 1.0 times the heads are seen. It stops at the stretch's
+  budget, counting placed people as well as seen ones. It uses its own random generator. ESTIMATED: the ratios.
+- 28,600 L (`scenery.survey_edge_fixes`). SEEN in the 2023 film at 587.0 s: shaded verge in front of the hedge bank.
+  The bank is now at set-back 2, where it was at 0, which left nobody any room. Still open: the 9 now stand on a bank
+  behind the hedge. The verge-seated rule does not seat them, because the edge's near face reads 0.54 m.
+- `film.busy.start_finish.step.raise_max_m` is now 0.5 (was 0.3). Behind the start-line wall that staging-0.28 drew to
+  +90 m, 28 of the 47 people on the Grandstand wall (30-69 L) had their heads 0.00-0.03 m short of clearing it from
+  the saddle.
+
+Section builds on staging-0.28 (COMPUTED from crowd_film_cap.csv). Visible means the head is seen from the saddle;
+placed counts are in brackets.
+
+| Stretch | Film heads | Before: visible (placed) | After: visible (placed) |
+| --- | --- | --- | --- |
+| Braddan 2,790-2,849 L | 41.4 | 24 (30), standing on supports | 39 (39), seated behind boards and low wall |
+| Grandstand wall 30-69 L | 40 | 19 (47) | 40 (61) |
+| Scaffold platform 70-119 L | 12.5 | 7 (13) | 13 (20) |
+| Grandstand stand 230-269 L | 85.7 | 33 (33) | 86 (90) |
+| Ginger Hall 32,490-32,519 R | 44.4 | 40 (40) | 40 (40) |
+| Governor's 59,820-59,869 L | 10.3 | 7 (7) | 11 (11) |
+| Kirk Michael 24,160-24,219 L | 32.1 | 20 (22) | 33 (38) |
+| Kirk Michael 24,220-24,259 L | 10.7 | 9 (9) | 9 (9) |
+| Hillberry 58,630-58,679 R | 11.8 | 8 (8) | 12 (14) |
+| Union Mills 4,190-4,239 R | 11.4 | 15 (17) | 15 (17) |
+| 28,600-28,629 L | 9 | 0 (0), warned | 9 (9) |
+
+The overshoots that review-v0.26.0 reported (Grandstand wall 60 of 40, platform 20 of 12.5) were already gone on
+staging-0.28: the new start-line wall hid them, giving 19 and 7. They now sit at 1.0 times the film. Not yet measured
+on a full lap. Renders are offline only, with the 0.26.0 textures.
+
 ## Marshals (13 Dec 2026)
 
 Chris, 13 Dec: "model some marshal characters. They wear orange boiler suit outfits, work in clusters (use the onboard
