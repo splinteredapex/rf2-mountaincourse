@@ -29,6 +29,7 @@ fonts:
   serif: [pala.ttf, DejaVuSerif.ttf, LiberationSerif-Regular.ttf]
   sans_bold: [arialbd.ttf, LiberationSans-Bold.ttf, DejaVuSans-Bold.ttf]
   sans: [arial.ttf, LiberationSans-Regular.ttf, DejaVuSans.ttf]
+  serif_heavy: [georgiab.ttf, DejaVuSerif-Bold.ttf, LiberationSerif-Bold.ttf]   # wide bold sign serif (Georgia Bold)
 
 panels:
   # ---- Grandstand control tower, three bands round the box (photographs Geograph 8170923 of 6 Oct 2025 and 8155090 of
@@ -160,3 +161,16 @@ panels:
     items:
       - {image: monster_energy.png, box: [0.13, 0.04, 0.45, 0.96]}
       - {image: monster_energy.png, box: [0.55, 0.04, 0.87, 0.96]}
+
+  # ---- The Joey Dunlop Foundation, Braddan Bridge (14 Dec 2026, Chris: "remodel this to more closely match the real
+  # life building"): the fascia board along the front of the first-floor balcony. SEEN in Google Street View (Sept 2010,
+  # Chris's screenshot, reference only, not copied) "The Joey Dunlop Foundation" in yellow bold serif upper and lower
+  # case on a black board, centred on the balcony front, the letters about 0.7 of the board's height and 0.7 of its
+  # length; the 2023 onboard (75.9-76.2 s) still shows yellow lettering on a black band there. ESTIMATED: the face
+  # (Georgia Bold stands in for the sign's bold serif), the yellow (#e9c227, from the 2010 frame), the size (7.6 x 0.42 m on a 0.5 m board).
+  jdf_fascia:
+    size_m: [7.6, 0.42]
+    px_per_m: 128
+    bg: "#121212"
+    items:
+      - {text: "The Joey Dunlop Foundation", font: serif_heavy, ink: "#e9c227", box: [0.02, 0.14, 0.98, 0.86], spacing: 0.05}

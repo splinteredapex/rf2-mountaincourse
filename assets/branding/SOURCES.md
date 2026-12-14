@@ -24,6 +24,10 @@ and photographs (`config/branding.yaml` qb_*, creg_*):
   okells.co.uk is not what is painted on the pub, so it is not used.
 - Creg-ny-Baa, both gables: CREG·NY·BAA bowed over THE DINING ROOM / THE RESTAURANT, dark brown Roman capitals
   (2023 onboard, 1144.0-1146.5 s).
+- The Joey Dunlop Foundation, Braddan Bridge: "The Joey Dunlop Foundation" in yellow bold serif on the black fascia
+  along the balcony front (Google Street View, Sept 2010, Chris's screenshot of 14 Dec 2026, reference only and not
+  copied; still yellow on black in the 2023 onboard, 75.9-76.2 s). Set in Georgia Bold (`config/branding.yaml`
+  jdf_fascia); the sign's own face is not identified.
 - Face: Palatino Linotype Bold (Windows) stands in for the sign-writer's Roman; on Linux DejaVu Serif Bold. The panels
   are rendered once into `panels/` and committed, so a build needs no fonts.
 

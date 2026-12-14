@@ -60,7 +60,7 @@ class Landmarks:
         for it in self.items:
             it["_found"] = []
             kind = it.get("type", "building")
-            if kind == "building":
+            if kind == "building" and it.get("enabled", True) is not False:   # enabled: false = switched off (14 Dec)
                 for idx in self._match_buildings(it):
                     if idx not in self.by_building:
                         self.by_building[idx] = it
@@ -267,7 +267,7 @@ class Landmarks:
             if it.get("type", "building") == "building" and it["_found"] and it["name"] not in built_names:
                 self.rows.append(dict(name=it["name"], type="building", status="NOT BUILT (footprint on the road)", station_m="",
                                       offset_m="", measured=it.get("measured", ""), estimated=it.get("estimated", ""), source=""))
-            if it.get("type", "building") == "building" and not it["_found"]:
+            if it.get("type", "building") == "building" and not it["_found"] and it.get("enabled", True) is not False:
                 self.rows.append(dict(name=it["name"], type="building", status="NOT FOUND", station_m="", offset_m="",
                                       measured=it.get("measured", ""), estimated=it.get("estimated", ""), source=""))
 
