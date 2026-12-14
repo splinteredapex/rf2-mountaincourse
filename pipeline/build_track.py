@@ -897,6 +897,40 @@ def grid_faces(rows: range, cols: range, ncols: int) -> np.ndarray:
     return np.stack([a, a + ncols, a + ncols + 1, a + 1], axis=1)
 
 
+def verge_strip_columns(cfg, side, s_map, to_new):
+    """Per-row corridor offsets (m beyond the edge) for the left and right verge, shape (rows, columns). Everywhere
+    `side` (corridor.offsets_m), except along a gravel verge strip (scenery.verge_strips) narrower than the verge
+    column it falls in, with `narrow_column` on: that column is moved in to the strip's width there, so the faces
+    within width_m of the edge (build_track ground_mats) are as wide as the strip, with no extra row or triangle
+    (review-v0.22.0 finding 8: the 2.0 m column drew a 2 m strip where the films read 1-1.5 m). The column eases back
+    over ease_m beyond each end of the strip. Stations are data stations, as the strips'."""
+    rows = len(s_map)
+    side_l = np.tile(np.asarray(side, float), (rows, 1))
+    side_r = side_l.copy()
+    vs_ = (cfg.get("scenery") or {}).get("verge_strips") or {}
+    if not (vs_.get("enabled", False) and vs_.get("narrow_column", False)):
+        return side_l, side_r
+    ease = float(vs_.get("ease_m", 6.0))
+    for v_ in vs_.get("strips") or []:
+        if not v_.get("enabled", True):
+            continue
+        w_ = float(v_.get("width_m", vs_.get("width_m", 2.0)))
+        k = int(np.searchsorted(side, w_ - 1e-6))           # the column the strip's outer edge falls short of
+        if k <= 0 or k >= len(side) or side[k] - w_ < 0.05 or w_ - side[k - 1] < 0.2:
+            continue                                        # on a column already, or too near the one inside it
+        a_, b_ = float(v_["from"]), float(v_["to"])
+        if to_new is not None:
+            a_, b_ = float(to_new(np.array([a_]))[0]), float(to_new(np.array([b_]))[0])
+        if not (np.isfinite(a_) and np.isfinite(b_)):
+            continue
+        wt = smoothstep(np.clip(np.minimum(s_map - (a_ - ease), (b_ + ease) - s_map) / max(ease, 1e-6), 0.0, 1.0))
+        col_ = side[k] + (w_ - side[k]) * wt
+        for sd_ in (("L", "R") if v_.get("side", "B") == "B" else (v_["side"],)):
+            tgt = side_l if sd_ == "L" else side_r
+            tgt[:, k] = np.minimum(tgt[:, k], col_)
+    return side_l, side_r
+
+
 def ground_shapes(rib, s_map, to_new):
     """Local caps on the ground beside the road (corridor.ground_shapes): where the open elevation model stands the
     ground well above what the films show (a 30 m grid on a hillside; the Gooseneck), the ground on one side is held
@@ -906,6 +940,8 @@ def ground_shapes(rib, s_map, to_new):
     cross-section set after the road blend: a ditch and a bank at the Gooseneck). Stations are data (map) stations."""
     rows = []
     for g_ in rib.get("ground_shapes") or []:
+        if not g_.get("enabled", True):
+            continue
         a_, b_ = float(g_["from_m"]), float(g_["to_m"])
         if to_new is not None:
             a_, b_ = float(to_new(a_)[0]), float(to_new(b_)[0])
@@ -1284,7 +1320,8 @@ def build(section_name: str, config=None, profile_only=False):
     fit_l = np.minimum(fit_l, gaussian_filter1d(fit_l, win / 4, mode="nearest"))
     fit_r = np.minimum(fit_r, gaussian_filter1d(fit_r, win / 4, mode="nearest"))
     h2 = half[:, None]
-    off2 = np.concatenate([-(h2 + side[::-1] * fit_r[:, None]), unit * h2, h2 + side * fit_l[:, None]], axis=1)
+    side_l, side_r = verge_strip_columns(cfg, side, s_map, to_new)
+    off2 = np.concatenate([-(h2 + side_r[:, ::-1] * fit_r[:, None]), unit * h2, h2 + side_l * fit_l[:, None]], axis=1)
     E = pe[:, None] + le[:, None] * off2
     N = pn[:, None] + ln[:, None] * off2
     crown = -road["crossfall"] * np.abs(off2)           # falls away from the centre line

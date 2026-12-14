@@ -234,6 +234,13 @@ race_day:
       - {from_m: 43010, to_m: 43035, side: R, kinds: [air], enabled: true, why: "2025 film row 43,018-43,030 R air fence: the Guthrie's wall W03 (2025 frames 743.9-744.15 s, data/mountain_white_walls.csv); the 2023 film 904.4 s shows the wall bare. SEEN"}
       - {from_m: 45575, to_m: 45615, side: B, kinds: [bales], enabled: true, why: "2023 film rows 45,584-45,611 'white wrapped bales on armco': the culvert walls W09-W10 (948.65 s)"}
       - {from_m: 45920, to_m: 45965, side: B, kinds: [bales], enabled: true, why: "2023 film rows 45,926-45,962 'white wrapped bales continuous along armco': the culvert walls W11-W12 (954.05 s)"}
+      # The Bungalow (review-v0.22.0 finding 2, plan item 3): the 2025 row 49,439-49,518 R `tape` ("rope on stakes along
+      # the front of the crowd") drew red-and-white tape on stakes, carried since 0.21.0. The 2023 film (1023.6-1026.7 s,
+      # frames at 49,440 and 49,500) shows only the permanent timber posts and wire along the field, no tape; the 2025
+      # frames (843.6-845.1 s) show the crowd on the bank but no red-and-white either (a rope, if any, too thin to read).
+      # `draw: fence_wire`: the run is drawn as timber posts and wire on the same line (the crowd stands behind it, as
+      # behind the tape; without it the edge goes and the front groups are dropped). SEEN. enabled: false = the tape.
+      - {from_m: 49430, to_m: 49530, side: R, kinds: [tape], draw: fence_wire, enabled: true, why: "Bungalow: posts and wire, no tape (2023 film 1023.6-1026.7 s); review-v0.22.0 2. SEEN"}
     # what the survey rows miss. kind: blocks | air | sheet | boards | panels; mat for air and sheet
     # set-back of a typed race-day barrier row (data/raceday_survey.csv) where a frame shows it off the road; the row
     # stays as surveyed, this wins where it covers over half the row

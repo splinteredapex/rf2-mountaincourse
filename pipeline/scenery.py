@@ -4400,7 +4400,10 @@ class Scenery:
                     a_, b_ = (float(self.to_new(np.array([q_]))[0]) for q_ in (a_, b_))
                 inn = (s_map >= a_) & (s_map <= b_)
                 for col in ((0, 1) if v_.get("side", "B") == "B" else (0,) if v_["side"] == "L" else (1,)):
-                    w[inn, col] = np.maximum(w[inn, col], float(v_.get("width_m", vs_.get("width_m", 2.0))))
+                    # plants_clear_m: the fringe keeps off this far even where the strip is narrower (0.23.x: the
+                    # 1.2 m strip; the film's bank behind it is short turf, and the budget stays as with the 2 m strip)
+                    w[inn, col] = np.maximum(w[inn, col], max(float(v_.get("width_m", vs_.get("width_m", 2.0))),
+                                                              float(vs_.get("plants_clear_m", 0.0))))
         self._vsw = w
         return w
 
