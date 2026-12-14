@@ -432,7 +432,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 
 ---
 
-Last updated: 14 Dec 2026, 01:00 (Windows: 0.18.0 in ModDev for the drive; 0.19.0 exported, waiting to install)
+Last updated: 14 Dec 2026, 01:00 (Windows: 0.20.0 in ModDev; 0.21.0 building; Chris drives at 20:00 on 14 Dec)
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## History: for the cloud build (v12)
