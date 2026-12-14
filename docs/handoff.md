@@ -1,5 +1,25 @@
 # Handoff between the cloud build and the Windows test
 
+## 14 Dec, night: read this first (0.20.0 installed; 0.21.0 building for Chris's 20:00 drive)
+
+**0.20.0 is in ModDev** (installed 01:00 14 Dec; backup `out/backup/build_lap_v0.20.0`; changes `out/logs/CHANGES_v0.20.0.md`).
+Worst view (Full) 1,214,269 tris / 877 objects; textures 970.3 MB; film check: edges agree 96.0 % (0.18.0: 96.8),
+buildings 92.1 %, runs_30m 36 (was 20; the review is to find which); film coverage L film 82.3 % map 3.3 % open 10.0 %,
+R film 82.9 % map 2.9 % open 10.3 %, no bare run over 100 m. Export 14,278 meshes, 0 errors. Scenery IBL still off.
+Review: `docs/reviews/review-v0.20.0.md` (Opus, running).
+
+**0.21.0** = branch `staging-0.21` (13 agent branches, merged and tested), fast-forwarded into grip-and-events and built
+overnight; see `out/logs/CHANGES_v0.21.0.md`. Target: installed by 18:00 14 Dec for Chris's 20:00 drive.
+
+**Chris's drive at 20:00 on 14 Dec:** TestBed.exe (now also records fps; `TestBed.exe --main` records the normal game,
+e.g. the Workshop course, for comparison). Check: load time (AIW stall fix), fps by km, flags and marshals waving
+(Quarterbridge, left), Ballaugh jump, Governors Bridge, Mountain white walls (42.9-45.9 km), whites (Kate's), air-fence
+colour, lamp pads on Bray Hill (red), the moor colour (still too yellow?), side screens in the captures not repeating.
+
+**Decisions waiting for Chris (cards):** Governors dip-exit centre line about 85 m late (paint); the unpainted edge run
+at 2,856-3,517 m L that the next `film_survey.py merge` would extend by 41 m (18 other paint rows are held in
+`data/paint_survey_holds.csv`).
+
 ## 13 Dec afternoon: read this first (0.18.0 installed for Chris's 20:00 drive)
 
 **0.18.0 is in ModDev** (installed 15:45 13 Dec, rF2 not running; backup `out/backup/build_lap_v0.18.0`; changes and
@@ -412,7 +432,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 
 ---
 
-Last updated: 13 Dec 2026, 19:15 (Windows: 0.18.0 in ModDev for the drive; 0.19.0 exported, waiting to install)
+Last updated: 14 Dec 2026, 01:00 (Windows: 0.18.0 in ModDev for the drive; 0.19.0 exported, waiting to install)
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## History: for the cloud build (v12)
