@@ -499,6 +499,21 @@ def _periodic_noise(shape, scale_px, rng):
     return (n - n.mean()) / max(n.std(), 1e-9)
 
 
+def _cap_px(a, px):
+    """a (H, W) or (H, W, C) floats reduced by a whole factor (the mean of each k x k block, as the next mip level would
+    be) until neither side is over px. px None or 0: a as it is."""
+    px = int(px or 0)
+    if px <= 0:
+        return a
+    k = 1
+    while max(a.shape[0], a.shape[1]) // k > px and a.shape[0] % (2 * k) == 0 and a.shape[1] % (2 * k) == 0:
+        k *= 2
+    if k == 1:
+        return a
+    h, w = a.shape[0] // k, a.shape[1] // k
+    return a.reshape(h, k, w, k, *a.shape[2:]).mean((1, 3))
+
+
 def mtn_white_wall(rgb, size_m, v0=1.0):
     """The Mountain's white culvert walls (pipeline/mountain_walls.py): u along the wall, v = height above the verge + v0
     (metres; tile size_m, 4 x 4 m: materials.yaml pattern_tile_m). Road face (v 0..2.2): earth below the verge, a road-spray foot, the black-yellow-black
@@ -1730,8 +1745,14 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
             elif spec.get("pattern"):
                 p = pattern(spec["pattern"], rgb_d, (dtile, dtile))
                 col = p if p is not None else col
-            put(f"c_{name}.dds", np.clip(col, 0, 1), reflect=refl)
             sm = np.clip(1.15 - rough_d, 0, 1)
+            # map_px / spec_px (texture_budget mtn_wall_trim, spec_trim; 14 Dec, review-v0.21.0 5): this material's colour
+            # and spec maps at most this many pixels a side, drawn at the detail's size and then reduced (box filter),
+            # so the UVs and the look stay and only detail finer than the rig can see from the nearest place it is
+            # viewed from goes (docs/texture-budget-plan.md section 5c). None = the detail's size, as before.
+            col = _cap_px(np.clip(col, 0, 1), spec.get("map_px"))
+            sm = _cap_px(sm, spec.get("spec_px"))
+            put(f"c_{name}.dds", col, reflect=refl)
             put(f"s_{name}.dds", np.repeat(sm[..., None], 3, -1), reflect=refl)
             e["slots"] = {"sBase": f"c_{name}.dds", "sSpec": f"s_{name}.dds", "sBump": f"n_{dname}.dds"}
             if name in pbr_scen:
