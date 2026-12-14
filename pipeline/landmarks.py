@@ -25,6 +25,8 @@ Kinds of entry:
   wall       a boundary wall seen in a film: along station_ref [from, to] on `side`, beyond_edge_m from the
              road edge (one number, or [at the start, at the end]), height_m, look
   board      a plain name board on two posts (an entrance sign seen in a film): our own block lettering, no logo
+  totem      a free-standing shop totem sign (a slab with a branding panel drawn by us on both faces, and a topper)
+Any entry may name `switch: <key>`: a config/course.yaml scenery key that, when false, switches the entry off.
   tree       a named specimen tree on its mapped point (`map_tree:`, the map's land layer), species and height set;
              `trunk_pad:` race-day padding round its trunk. A road island (config/course.yaml road.islands) with the
              same map_tree is drawn round it (kerb, paved apron, grass) and the road's edge is pulled clear of it.
@@ -59,6 +61,8 @@ class Landmarks:
                 self._places.setdefault(nm.lower(), g)
         for it in self.items:
             it["_found"] = []
+            if not switched_on(sc, it):              # `switch: <scenery key>` off: as if enabled: false (14 Dec)
+                it["enabled"] = False
             kind = it.get("type", "building")
             if kind == "building" and it.get("enabled", True) is not False:   # enabled: false = switched off (14 Dec)
                 for idx in self._match_buildings(it):
@@ -255,6 +259,9 @@ class Landmarks:
                 elif kind == "board":
                     from landmark_models import name_board
                     name_board(self, it, lay, surface, P)
+                elif kind == "totem":
+                    from landmark_models import totem
+                    totem(self, it, lay, surface, P)
                 elif kind in ("ground", "clear"):
                     rows = _rows(self.sc, it)
                     if len(rows) < 2:
@@ -1237,6 +1244,13 @@ class _NotFound(Exception):
     pass
 
 
+def switched_on(sc, it):
+    """False when the entry names a scenery switch (`switch: crosby_coop`, config/course.yaml scenery) that is off, so a
+    group of entries (a building, its signs and its car park) comes and goes together. Default on."""
+    key = it.get("switch")
+    return not key or bool((getattr(sc, "c", None) or {}).get(key, True))
+
+
 def _rows(sc, it):
     """Row indices of the built line inside an entry's station_ref [from, to] (lap stations)."""
     a, b = (it["station_ref"] if isinstance(it["station_ref"], list) else [it["station_ref"]] * 2)
@@ -1283,6 +1297,8 @@ def ground_areas(sc, kind="ground"):
     out = []
     for it in items:
         if it.get("type") != kind and not (kind == "clear" and it.get("type") == "ground" and it.get("clear")):
+            continue
+        if it.get("enabled", True) is False or not switched_on(sc, it):
             continue
         rows = _rows(sc, it)
         if len(rows) < 2:

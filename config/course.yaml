@@ -434,6 +434,10 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # house, after every move and remove) stops the build with an error naming the row. 0.24.0 only printed it and shipped
   # a grass gap at Kirk Michael 23.9 km R. false = print and count (stats building_fronts_no_room), as 0.24.0.
   building_fronts_fail_on_miss: true
+  # Co-op Food, Crosby (Chris, 14 Dec 2026; 7.53-7.57 km L): the new store with a Costa, its two totem signs and its car
+  # park, seen in the 2023 and 2025 onboards (config/landmarks.yaml, entries with `switch: crosby_coop`). false = the
+  # build before it (the mapped footprint drawn by the rule as a cream block, grass in front).
+  crosby_coop: true
   # A footprint a building_fronts row removes no longer stops the edge drawn in front of it (0.24.0: Kirk Michael's
   # removed 312edf9d, on the road edge, dropped the flowery bank and the blue house's front wall at 23,885-23,905 R).
   # true = removed footprints still block, as 0.24.0. painted_walls: a wall the film notes call blue is drawn in the

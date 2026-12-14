@@ -187,3 +187,51 @@ panels:
     bg: "#121212"
     items:
       - {text: "The Joey Dunlop Foundation", font: serif_heavy, ink: "#e9c227", box: [0.02, 0.14, 0.98, 0.86], spacing: 0.05}
+
+  # ---- Co-op Food, Crosby (14 Dec 2026, Chris: the new store with a Costa just before The Crosby, 7.53-7.57 km L).
+  # Branding may be reproduced (CLAUDE.md, 13 Dec). Every panel here is drawn by us from shapes and system fonts: no logo
+  # file is downloaded or copied. SEEN in the 2023 onboard (163.9-164.5 s) and the 2025 Harrison onboard (137.7-138.1 s):
+  # the Co-op's blue four-lobed clover (the letters c o / o p) high on the charcoal walls and on top of a tall dark totem
+  # with blue panels; a tall dark-red Costa totem with COSTA in white and a white arrow pointing left (to the car park
+  # entrance on Old Church Road). ESTIMATED: every size, the lobes' exact shape (rings with round counters, the c's
+  # opening; the p's stem is not drawn), the blue (#00a1e0, the film's sunlit 59-63, 108-115, 148-152), the Costa red
+  # (#7b1e30: dark red-brown in the 2023 frame, crimson in the graded 2025 one), the totems' lower panels and lettering.
+  # coop_clover: the clover in blue, cut out (the wall shows through the counters).
+  coop_clover:
+    size_m: [1.6, 1.6]
+    px_per_m: 80
+    items:
+      - {ellipse: "#00a1e0", ink: "#00a1e0", box: [0.0000, 0.0000, 0.5300, 0.5300]}
+      - {ellipse: "#00a1e0", ink: "#00a1e0", box: [0.4700, 0.0000, 1.0000, 0.5300]}
+      - {ellipse: "#00a1e0", ink: "#00a1e0", box: [0.0000, 0.4700, 0.5300, 1.0000]}
+      - {ellipse: "#00a1e0", ink: "#00a1e0", box: [0.4700, 0.4700, 1.0000, 1.0000]}
+      - {ellipse: "#00a1e0", ink: "#00a1e0", clear: true, box: [0.1600, 0.1600, 0.3700, 0.3700]}
+      - {ellipse: "#00a1e0", ink: "#00a1e0", clear: true, box: [0.6300, 0.1600, 0.8400, 0.3700]}
+      - {ellipse: "#00a1e0", ink: "#00a1e0", clear: true, box: [0.1600, 0.6300, 0.3700, 0.8400]}
+      - {ellipse: "#00a1e0", ink: "#00a1e0", clear: true, box: [0.6300, 0.6300, 0.8400, 0.8400]}
+      - {rect: "#00a1e0", ink: "#00a1e0", clear: true, box: [0.2850, 0.2150, 0.5350, 0.3150]}
+  # coop_totem: the totem's face, dark grey, a blue square with the white clover at the top, two pale blue panels lower
+  coop_totem:
+    size_m: [1.1, 4.2]
+    px_per_m: 48
+    bg: "#2b2d31"
+    items:
+      - {rect: "#00a1e0", box: [0.08, 0.03, 0.92, 0.25]}
+      - {ellipse: "#ffffff", ink: "#ffffff", box: [0.2182, 0.0662, 0.5169, 0.1444]}
+      - {ellipse: "#ffffff", ink: "#ffffff", box: [0.4831, 0.0662, 0.7818, 0.1444]}
+      - {ellipse: "#ffffff", ink: "#ffffff", box: [0.2182, 0.1356, 0.5169, 0.2138]}
+      - {ellipse: "#ffffff", ink: "#ffffff", box: [0.4831, 0.1356, 0.7818, 0.2138]}
+      - {ellipse: "#00a1e0", ink: "#00a1e0", box: [0.3084, 0.0898, 0.4267, 0.1208]}
+      - {ellipse: "#00a1e0", ink: "#00a1e0", box: [0.5733, 0.0898, 0.6916, 0.1208]}
+      - {ellipse: "#00a1e0", ink: "#00a1e0", box: [0.3084, 0.1592, 0.4267, 0.1902]}
+      - {ellipse: "#00a1e0", ink: "#00a1e0", box: [0.5733, 0.1592, 0.6916, 0.1902]}
+      - {rect: "#00a1e0", ink: "#00a1e0", box: [0.3788, 0.0979, 0.5197, 0.1127]}
+      - {rect: "#6cc5ea", box: [0.14, 0.38, 0.86, 0.46]}
+      - {rect: "#6cc5ea", box: [0.14, 0.52, 0.86, 0.60]}
+  costa_totem:
+    size_m: [1.0, 3.8]
+    px_per_m: 48
+    bg: "#7b1e30"
+    items:
+      - {text: "COSTA", font: sans_bold, ink: "#f4f0ea", box: [0.12, 0.05, 0.88, 0.12], spacing: 0.06}
+      - {polygon: "#f4f0ea", ink: "#f4f0ea", points: [[0.0, 0.5], [0.42, 0.0], [0.42, 0.33], [1.0, 0.33], [1.0, 0.67], [0.42, 0.67], [0.42, 1.0]], box: [0.24, 0.20, 0.76, 0.27]}

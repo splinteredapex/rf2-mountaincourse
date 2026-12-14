@@ -2159,6 +2159,44 @@ def name_board(lm, it, lay, surface, P):
     lm.rows.append(lm._row(it, Point(*xy), "name board", "film"))
 
 
+def totem(lm, it, lay, surface, P):
+    """A free-standing shop totem sign (14 Dec, Co-op Food and Costa at Crosby): a slab `w` wide, `depth` thick and `h`
+    high on the ground `beyond_edge_m` from the road edge at station_ref on `side`, its broad faces turned to the riders
+    coming (`faces: approach`, turned `turn_deg` towards the road) or to the road. Each broad face carries the branding
+    panel `image` (config/branding.yaml, drawn by us: no logo file); `topper` (another panel, cut-out) stands on top,
+    `topper_h` high, on both faces. With branding images off: the slab in `look` with `text` in block letters."""
+    sc = lm.sc
+    k = lm._station_index(it["station_ref"])
+    side = 1.0 if it.get("side", "L") == "L" else -1.0
+    o = side * (sc.half[k] + float(it.get("beyond_edge_m", 4.0)))
+    xy = np.array([sc.pe[k] + sc.le[k] * o, sc.pn[k] + sc.ln[k] * o])
+    t = np.array([sc.te[k], sc.tn[k]])
+    lft = np.array([sc.le[k], sc.ln[k]])
+    if it.get("faces", "approach") == "approach":
+        yaw = math.radians(float(it.get("turn_deg", 20.0)))
+        out = -t * math.cos(yaw) - side * lft * math.sin(yaw)
+    else:
+        out = -side * lft
+    out = out / np.linalg.norm(out)
+    along = np.array([-out[1], out[0]])                          # the viewer's right, facing the front
+    z = float(surface(xy[0], xy[1])[0])
+    w, d, h = float(it.get("w", 1.0)), float(it.get("depth", 0.3)), float(it.get("h", 3.5))
+    c = (float(xy[0]), float(xy[1]))
+    _abox(lay, KIND, it.get("look", "trim_black"), xy[0], xy[1], z - 0.2, P, w, d, h + 0.2, math.atan2(along[1], along[0]))
+    for s_ in (1.0, -1.0):                                       # front and back faces, each read the right way round
+        n_, r_ = out * s_, along * s_
+        q = xy + n_ * (d / 2)
+        if brand_image(it.get("image")):
+            brand(lay, c, q - r_ * (w / 2), q + r_ * (w / 2), z, z + h, n_, P, it["image"], 0.02)
+        elif it.get("text"):
+            hh = min(float(it.get("letter_h", 0.22)), w * 0.9 / max(len(it["text"]) * 0.8, 1))
+            letters(lay, c, q, r_, n_, z + h - 0.2 - hh, hh, it["text"], it.get("ink", "frame_white"), P, off=0.03)
+        if it.get("topper") and brand_image(it["topper"]):
+            th = float(it.get("topper_h", w))
+            brand_at(lay, c, xy + n_ * 0.01, r_, n_, z + h, th, it["topper"], P, off=0.0)
+    lm.rows.append(lm._row(it, Point(*xy), "totem", "film"))
+
+
 def lamp_standard(lm, it, lay, surface, P):
     """Victorian cast-iron lamp standard on a small island (Parliament Square): stepped base, fluted
     column, three arms with lanterns, finial. Shape ESTIMATED from the road-car film."""
@@ -2848,7 +2886,9 @@ def wings(lm, it, poly, st, lay, surface, P):
         sg = wg.get("sign")
         if sg and brand_image(sg.get("image")):                     # the gable's name as an image (config/branding.yaml)
             h_ = w * float(sg["image_w_share"]) / _brand_aspect(sg["image"]) if sg.get("image_w_share") else float(sg.get("image_h", 1.75))
-            brand_at(lay, c, (p0 + p1) / 2, t, out, zg + float(sg.get("image_z", 5.3)), h_, sg["image"], P, max_w=w - 0.4, off=0.07)
+            # `at`: the sign's centre as a share of the wing's front from its start (default the middle; 14 Dec, Co-op)
+            brand_at(lay, c, p0 + (p1 - p0) * float(sg.get("at", 0.5)), t, out, zg + float(sg.get("image_z", 5.3)), h_, sg["image"], P,
+                     max_w=w - 0.4, off=0.07)
         elif sg:
             mid = (p0 + p1) / 2
             rows = sg.get("rows", [])
@@ -2860,6 +2900,16 @@ def wings(lm, it, poly, st, lay, surface, P):
                 letters(lay, c, mid, t, out, zt, hh, r_, ink[min(i_, len(ink) - 1)], P, off=0.07,
                         arch=float(arc_[min(i_, len(arc_) - 1)]))
                 zt -= hh + 0.25
+        for side_, end_ in (("sign_start", p0), ("sign_end", p1)):
+            # a branding image on the wing's end wall (14 Dec, Co-op Food, Crosby: the clover on the end facing the riders
+            # coming): {image, image_z, image_h, at (share of the depth from the front, default 0.5)}
+            se = wg.get(side_)
+            if not se or not brand_image(se.get("image")):
+                continue
+            n_ = -t if side_ == "sign_start" else t
+            tr_ = np.array([-n_[1], n_[0]])                      # the viewer's right, facing that end
+            brand_at(lay, c, end_ - out * d * float(se.get("at", 0.5)), tr_, n_, zg + float(se.get("image_z", 2.5)),
+                     float(se.get("image_h", 1.5)), se["image"], P, max_w=d - 0.6, off=0.07)
         for ch_ in wg.get("chimneys", []) or []:
             xy = at(f0 + (f1 - f0) * float(ch_.get("at", 0.5)), float(ch_.get("back_m", 0.5)))
             chimney(lay, c, xy, ze, top_ridge + float(ch_.get("above_m", 0.9)), P, hd, ch_.get("look", "chimney_render"),

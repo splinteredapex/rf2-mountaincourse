@@ -115,6 +115,19 @@ def render_panel(pid, spec, C=None):
         bw, bh = (x1 - x0) * W, (y1 - y0) * H
         if it.get("rect"):                          # a plain filled box (a sign's ground, border or strip)
             src = Image.new("RGBA", (max(1, int(round(bw))), max(1, int(round(bh)))), ImageColor.getrgb(it["rect"]) + (255,))
+        elif it.get("ellipse") or it.get("polygon"):
+            # a drawn shape filling its box (14 Dec, Co-op and Costa signs drawn by us, no logo file): `ellipse` fills an
+            # ellipse, `polygon` the points [[x, y], ...] as shares of the box; drawn 4x and scaled down (smooth edges)
+            sw, shh = max(1, int(round(bw))), max(1, int(round(bh)))
+            m4 = Image.new("L", (sw * 4, shh * 4), 0)
+            d4 = ImageDraw.Draw(m4)
+            if it.get("ellipse"):
+                d4.ellipse((0, 0, sw * 4 - 1, shh * 4 - 1), fill=255)
+            else:
+                d4.polygon([(float(px_) * (sw * 4 - 1), float(py_) * (shh * 4 - 1)) for px_, py_ in it["points"]], fill=255)
+            col = it.get("ellipse") or it.get("polygon")
+            src = Image.new("RGBA", (sw, shh), ImageColor.getrgb(col) + (0,))
+            src.putalpha(m4.resize((sw, shh), Image.LANCZOS))
         elif it.get("image"):
             src = _logo(it["image"])
             if it.get("crop"):                      # part of a logo (the Monster claw alone), shares of the trimmed logo
@@ -147,7 +160,10 @@ def render_panel(pid, spec, C=None):
         else:
             a = img.getchannel("A")
             box = (int(px), int(py), int(px) + lay.width, int(py) + lay.height)
-            a.paste(Image.fromarray(np.maximum(np.asarray(a.crop(box)), np.asarray(lay.getchannel("A")))), box[:2])
+            if it.get("clear"):                     # a hole cut through the cut-out (a letter's counter)
+                a.paste(Image.fromarray(np.minimum(np.asarray(a.crop(box)), 255 - np.asarray(lay.getchannel("A")))), box[:2])
+            else:
+                a.paste(Image.fromarray(np.maximum(np.asarray(a.crop(box)), np.asarray(lay.getchannel("A")))), box[:2])
             img.putalpha(a)
     return img
 

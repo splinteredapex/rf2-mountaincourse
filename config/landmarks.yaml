@@ -515,6 +515,98 @@ landmarks:
     measured: footprint 33 x 17 m, 6 m from the left road edge (map); seen in the 2023 onboard (152.6-153.1 s) on the LEFT at the roadside, brown rubble stone, steep slate roofs, a lower chancel with three lancets in its gable reached first, the taller nave after it, a stone bellcote with one opening on the far gable, a gabled porch near the far end, headstones before it and spectators along the churchyard wall; seen in a photograph of 10 Aug 2015 (Geograph 4619270) grey-brown rubble with pale dressings, lancets, bellcote on the west gable, no tower or spire; built 1859 (Wikipedia)
     estimated: heights; the lower chancel and the porch are not split from the footprint. Up to v16r it had a 16 m tower with a 12 m spire, which the church does not have
 
+  # ---- Co-op Food, Crosby (14 Dec 2026, Chris: "a new Co-op Food store with a Costa, on the left just before The
+  # Crosby"; his Google Maps screenshot, reference only, not committed, shows it on the south-west side of the A1 between
+  # Old Church Road and Kissacks Lane, a new estate road behind it; Street View of Oct 2010 still a field). The map has
+  # the store's footprint (Overture 9d6c17af, 30.9 x 18.4 m, its long side along the road 34-35 m from the left edge,
+  # 7,535-7,566 m), which the rule drew as a cream three-storey block of flats. Switch: scenery.crosby_coop (config/
+  # course.yaml) turns the four entries below off together.
+  # SEEN, 2023 onboard (chase camera, 163.9-164.6 s) and 2025 Harrison onboard (137.7-138.2 s):
+  #   - one tall storey, walls dark charcoal (sunlit 64, 64, 72), a very pale grey shallow-pitched metal roof whose
+  #     eave runs along the road (the sunlit roof reads white), the end facing the riders coming plain charcoal with the
+  #     blue clover high on it (164.0 s, half hidden by the tree at the corner);
+  #   - the road-facing long wall glazed for about its first half (the end reached first) behind a dark frame, a blue
+  #     panel by the entrance, posters and an ATM; the rest of it solid charcoal with a big blue clover high up (164.1 s);
+  #   - a car park in front of it, between the store and the A1 (cars, motorbikes), a footpath across the lawn from the
+  #     pedestrian crossing to the door, young trees and low planting; along the A1 the kerb, a pavement about 2 m, then a
+  #     grass bank rising about 0.5-1 m (spectators and barriers on it on race days), no wall, fence or railing (164.1-164.5 s);
+  #   - no opening onto the A1 between Old Church Road (7,516 L) and Cherry Tree Drive (7,608 L): the kerb runs unbroken
+  #     (164.0-165.2 s). The car park is entered from Old Church Road, which the Costa totem's left arrow points to;
+  #   - a dark-red Costa totem beside the end of the tall stone wall at the corner (164.0 s; 2025 137.7-137.8 s,
+  #     crimson there), about 3.8 m high, COSTA in white near its top and a white arrow pointing left below it;
+  #   - a tall dark Co-op totem with the blue clover standing on top and blue panels on its face, just past the
+  #     pedestrian crossing (164.1-164.3 s), about 4-5 m high;
+  #   - the new estate's white two-storey houses with grey roofs and a dark boundary wall behind the car park (164.5 s).
+  # ESTIMATED: every height and size (eave 4.6 m, roof 10 deg, glazing 2.7 m high), the glazing's share of the front,
+  # the logo sizes and heights, the totems' places (+-5 m along, distance from the edge +-2 m) and faces, the colours'
+  # values (config/branding.yaml), the car park's extent (from 9 m beyond the edge to the store front).
+  - name: Co-op Food, Crosby
+    switch: crosby_coop
+    station_ref: [7535, 7566]
+    side: L
+    within_m: 50
+    area_m2: [540, 600]
+    model: wings
+    model_only: true
+    model_opts: {front_bearing_deg: 44, depth_m: 18.4, wall: cladding_charcoal, roof: metal_grey, plinth: cladding_charcoal,
+                 frame: trim_black, window_style: modern_dark, back_h: 4.6,
+                 wings: [{along: [0.0, 1.0], depth_m: 18.4, eave_m: 4.6, pitch_deg: 10, ridge: along,
+                          openings: [{at: 0.075, z: 0.15, w: 3.9, h: 2.7, style: shopfront, sill: false, frame: trim_black},
+                                     {at: 0.205, z: 0.15, w: 3.9, h: 2.7, style: shopfront, sill: false, frame: trim_black},
+                                     {at: 0.335, z: 0.15, w: 3.9, h: 2.7, style: shopfront, sill: false, frame: trim_black},
+                                     {at: 0.455, door: true, z: 0.0, w: 2.4, h: 2.5, look: "win:shopfront", frame: trim_black}],
+                          sign: {image: coop_clover, at: 0.76, image_z: 2.2, image_h: 1.7},
+                          sign_start: {image: coop_clover, at: 0.5, image_z: 2.3, image_h: 1.5}}]}
+    style: {kind: shop, wall: cladding_charcoal, roof: metal_grey, roof_shape: gabled, storeys: 1}
+    measured: footprint 30.9 x 18.4 m, 569 m2, its long side along the road 34-35 m from the left road edge, 7,535-7,566 m (map, Overture 9d6c17af); seen in the 2023 onboard (163.9-164.5 s) and the 2025 Harrison onboard (137.7-138.2 s) a single tall storey in dark charcoal under a very pale grey shallow-pitched roof, the road front glazed for about its first half with the entrance, the blue Co-op clover high on the solid part and on the end facing the riders coming, a car park in front; Chris's Google Maps screenshot (14 Dec 2026, reference only) names it Co-op Food - Crosby
+    estimated: heights (eave 4.6 m, roof 10 deg), the glazing's share and height, the clovers' sizes and places, the wall and roof colours' values; the canopy over the entrance, the posters, the ATM and the Costa inside are not drawn
+
+  - name: Co-op Food, Crosby, car park
+    switch: crosby_coop
+    type: ground
+    clear: true
+    station_ref: [7530, 7568]
+    side: L
+    from_edge_m: 9
+    to_edge_m: 34
+    material: carpark
+    measured: seen in the 2023 onboard (164.1-164.5 s) a tarmac car park with cars and motorbikes between the store and the grass bank along the A1, a footpath and young trees on the lawn at its road side; no trees or field in it
+    estimated: extent (from 9 m beyond the edge, behind the pavement and the grass bank, to the store front 34 m back; along the road the store's length +- a few metres); the parking bays, the footpath and the planting are not drawn
+
+  - name: Costa totem, Co-op Food Crosby
+    switch: crosby_coop
+    type: totem
+    station_ref: 7536
+    side: L
+    beyond_edge_m: 7.0
+    w: 1.0
+    depth: 0.35
+    h: 3.8
+    turn_deg: 25
+    look: sign_red
+    image: costa_totem
+    text: COSTA
+    measured: seen in the 2023 onboard (164.0 s) a tall dark-red slab on the grass beyond the end of the tall stone wall at the Old Church Road corner, COSTA in white near the top and a white arrow pointing left; the 2025 Harrison onboard (137.7-137.8 s) the same slab, crimson in that film's grade, with the arrow
+    estimated: height 3.8 m, width 1.0 m, place (just past the corner wall's end, +-5 m along, 7 m from the edge +-2 m), the face turned 25 deg towards the road, the red's value; the Costa cup emblem is not drawn
+
+  - name: Co-op totem, Co-op Food Crosby
+    switch: crosby_coop
+    type: totem
+    station_ref: 7553
+    side: L
+    beyond_edge_m: 5.5
+    w: 1.1
+    depth: 0.4
+    h: 4.2
+    turn_deg: 20
+    look: cladding_charcoal
+    image: coop_totem
+    topper: coop_clover
+    topper_h: 1.1
+    text: CO-OP
+    measured: seen in the 2023 onboard (164.1-164.3 s) a tall dark totem just past the pedestrian crossing behind the grass bank, the blue clover standing on its top, a blue square with the white clover and pale blue panels on its face; the 2025 Harrison onboard (138.0 s) the same tall dark slab with the clover on top
+    estimated: height 4.2 m to the top of the slab plus the 1.1 m clover, width 1.1 m, place (+-5 m along, 5.5 m from the edge +-2 m), the lower panels' content (drawn as plain pale blue)
+
   - name: The Crosby
     building: The Crosby
     model: inn
