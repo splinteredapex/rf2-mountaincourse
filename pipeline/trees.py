@@ -359,6 +359,16 @@ def _card(mesh, P, centre, right, up, w, h, rect, zoff=0.0, mass=None, up_weight
         mesh.face(pts, nrm * sgn, uv, tint=tint, vn=card_normal(world, c if mass is None else mass, up_weight, nrm * sgn))
 
 
+def _card_tint(tint, nr, trng):
+    """The tree's tint with this card's own small hue wander (form v2 hue_card), or the tint as it is."""
+    t = tuple(tint) if tint is not None else (1.0, 1.0, 1.0)
+    h = float(nr.get("hue_card", 0.0) or 0.0)
+    if h <= 0 or trng is None:
+        return t
+    d = float(trng.normal(0.0, h))
+    return (min(t[0] * (1 + d), 1.0), t[1], min(t[2] * (1 - 1.5 * d), 1.0))
+
+
 def _mirrored(rect):
     u0, v0, u1, v1 = rect
     return u1, v0, u0, v1
@@ -378,7 +388,10 @@ def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top
         rng: the tree's own generator (mirroring, tint), so the scenery's shared draws are not shifted.
         mirror: each card's drawing mirrored at random (left-right), so neighbouring trees of a species differ.
         tint: (r, g, b) vertex tint of this tree's cards and clusters (crowns too regular, too lime).
-        face: (east, north) unit vector toward the approaching rider; the clusters turn face_w of the way to it."""
+        face: (east, north) unit vector toward the approaching rider; the clusters turn face_w of the way to it.
+        shade (form v2, 15 Dec): (foot, top) value of each silhouette's lower and upper corners (the crown dark beneath);
+        cl_shade: (low, high) value of a cluster by the height of its corners in the crown; hue_card: per-card hue wander
+        (one mass yellower, the next bluer). All vertex colour, times tint."""
     sp = SPECIES.get(species) or SPECIES["sycamore"]
     o = sp["outline"]
     if o == "cone":
@@ -402,8 +415,12 @@ def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top
         rect = crown_rect(species, 0 if full else (v0 + k) % nv if k < 2 else v0)    # mix both drawings on one tree
         if nr.get("mirror") and trng is not None and trng.random() < 0.5:
             rect = _mirrored(rect)
+        ct = _card_tint(tint, nr, trng)
+        if nr.get("shade") is not None:
+            lo_, hi_ = nr["shade"]
+            ct = [tuple(min(c_ * k_, 1.0) for c_ in ct) for k_ in (lo_, lo_, hi_, hi_)]
         _card(far_mesh, P, (cx, cy, base), right, up, width * rng.uniform(0.86, 1.1), height * rng.uniform(0.95, 1.04), rect,
-              mass=(cx, cy, (cb + top) / 2), up_weight=0.45, tint=tint)
+              mass=(cx, cy, (cb + top) / 2), up_weight=0.45, tint=ct if (tint is not None or nr.get("shade") is not None) else None)
     if near_mesh is None or species not in CLUSTER_CELL:
         return
     crect = cell_rect(CLUSTER_CELL[species])                      # 4 x 4 atlas
@@ -433,7 +450,15 @@ def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top
             s = min(s, max((top - floor) * 0.9, 1.0))
             pos[2] = max(pos[2], floor + s * 0.5)
         rc = _mirrored(crect) if (nr.get("mirror") and trng is not None and trng.random() < 0.5) else crect
-        _card(near_mesh, P, pos, right, upv, s, s, rc, zoff=-0.5, mass=mid, up_weight=0.45, tint=tint)
+        ct = tint
+        if nr.get("cl_shade") is not None:
+            lo_, hi_ = nr["cl_shade"]
+            base_t = _card_tint(tint, nr, trng)
+            span = max(top - cb, 0.5)
+            zs = (pos[2] - 0.5 * s * upv[2], pos[2] + 0.5 * s * upv[2])
+            ks = [lo_ + (hi_ - lo_) * float(np.clip((z_ - cb) / span, 0.0, 1.0)) for z_ in zs]
+            ct = [tuple(min(c_ * k_, 1.0) for c_ in base_t) for k_ in (ks[0], ks[0], ks[1], ks[1])]
+        _card(near_mesh, P, pos, right, upv, s, s, rc, zoff=-0.5, mass=mid, up_weight=0.45, tint=ct)
 
 
 # ----------------------------------------------------------------------------- shrubs

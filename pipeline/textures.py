@@ -1483,6 +1483,8 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
     import trees
     trees.LEAF_ART = bool(S.get("leaf_art", True))
     trees.ATLAS_SCALE = int(S.get("leaf_atlas_scale", 1))
+    import leafart
+    leafart.FORM_V2[0] = bool(S.get("tree_form_v2", True))   # crowns from a branch skeleton, clusters with windows
     import crowds
     crowds.ATLAS_SCALE = int(S.get("crowd_atlas_scale", 1))   # crowd atlas drawn at this many times 4096 px (UVs unchanged)   # leaf-card atlases drawn at this many times 512 px a cell (UVs unchanged)
     photo_skip = set(S.get("photo_skip", []))

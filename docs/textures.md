@@ -177,6 +177,11 @@ grain repeats very quickly". Capture review: `docs/reviews/run-v16q-captures.md`
   brings the old drawing back. Without the scans (the cloud) a drawn leaf is stamped the same way.
   Fetch: `python pipeline/textures.py fetch --only leaves` (to `private/photo_textures/leaves`; a copy fetched by
   the look worktree is in `work/look/leafsets`, which the build also reads).
+- **Tree form v2** (`leafart.crown_v2`, `pine_v2`, `settings.tree_form_v2`, 15 Dec): broadleaf crowns drawn from a
+  branch skeleton per species with leaf masses, sky windows and a crown-scale occlusion; Scots pine with flat plates on
+  a red-topped stem; clusters with lobed outlines and leaf-edged windows. Same files (`veg_crowns`, `veg_clusters` and
+  their `smc_*_Alba` PBR copies), rebuilt by the texture step (`textures.py <section>`); details in docs/scenery.md
+  "Tree form v2".
 - **Hedges** (`scenery.py _wall`): held to `scenery.hedge_max_m` (2.6 m; the height lost comes back as hedgerow
   trees every 7 to 16 m, `hedge_tall_tree_every_m`), ends rounded down over 1.4 m (`hedge_round_ends`), fringe
   strip 8 m x 1.0 m (was 4 m x 0.65 m). Estimated shapes: check against the films. Not done: hedges that pass

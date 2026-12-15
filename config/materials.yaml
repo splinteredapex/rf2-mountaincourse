@@ -69,6 +69,12 @@ settings:
   crowd_atlas_scale: 1         # crowd atlas 4096 x this (texture_budget.crowd_atlas sets 2); UVs unchanged
   far_land_px_near: null       # far land tiles within 3 km of the course; null = config/course.yaml horizon.far_land.px_near (2048)
   leaf_art: true               # crowns, clusters, shrubs from scanned leaves (pipeline/leafart.py); false = v16q's drawn ovals
+  # Tree form v2 (15 Dec; docs/scenery.md "Tree form v2"): broadleaf crowns drawn from a branch skeleton per species
+  # (thick stem, fork, limbs, separate leaf masses with sky and limbs between, the heart and underside in shade, each
+  # mass its own hue), Scots pine as a red-topped stem with flat plates, leaf clusters with a lobed outline and windows.
+  # Same atlases, cells and UVs: no geometry change. false = the v16r drawings. Rebuilt by the texture step
+  # (textures.py <section> writes veg_crowns / veg_clusters and their smc_ PBR copies).
+  tree_form_v2: true
   # CC0 single-leaf scans (ambientCG), fetched to private/photo_textures/leaves by `python pipeline/textures.py fetch --only leaves`
   leaf_sets: [LeafSet001, LeafSet004, LeafSet005, LeafSet010, LeafSet013, LeafSet014, LeafSet016, LeafSet019, LeafSet022, LeafSet024]
   # CC0 photo grain (private/photo_textures, fetched on the PC: python pipeline/textures.py fetch) where a
@@ -477,8 +483,12 @@ pbr:
       water:           {roughness: [0.02, 0.10]}            # still water: the shader reflects the real sky
       tree_crown:      {translucent: true}
       far_canopy:      {translucent: true}
-      veg_crowns:      {}                                   # leaf-card atlases: cut-out, translucent (leaf_grade levels)
-      veg_clusters:    {}
+      # leaf-card atlases: cut-out, translucent (leaf_grade levels). VERTEXCOLOR on (15 Dec, tree form v2): the per-tree
+      # tint (near_trees.tint, 14 Dec) and the form v2 shading (crown dark beneath) are vertex colour, which the game
+      # dropped on these IBL materials (textures.vertex_colour_ignored listed both). veg_shrubs and hedge_edge are
+      # cut-outs drawn with it already. vertex_colour: false = as 0.32 (tints seen offline only).
+      veg_crowns:      {vertex_colour: true}
+      veg_clusters:    {vertex_colour: true}
       # window and door atlases: the legacy glass has a sky painted in; here the shader reflects the sky, so the
       # glass albedo is the painted one x glass_albedo (a dim room behind) and smooth (ESTIMATED)
       bld_window:      {glass_albedo: 0.45, glass_roughness: 0.05, roughness: [0.30, 0.80]}
