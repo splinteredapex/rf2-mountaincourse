@@ -20,14 +20,31 @@ Sources: 2023 onboard 1207-1246 s (frames `sp_1209.4.jpg`, `sp_1210.2.jpg`, and 
 - Cost: inside the Bedstead section's -1.3 k triangles (bungalows are smaller than two-storey houses).
 - Sheet: `sheet_signpost.jpg`.
 
-## The Nook and Governor's Bridge: reviewed, not changed
+## Signpost Corner shield blocks (switch `signpost_shields`, on)
 
-- The film/render station alignment here is off by tens of metres (the 2023 film's time-station fit), so the pairs
-  do not compare like for like. Seen in the film: the dip under the high stone retaining wall on the right with a
-  grass bank below it, Arai boards on the left hedge, the hairpin with the tyre wall and the stone pillar. The
-  Governor's Bridge rework of 0.20.0 (docs/scenery.md) stands; no change made in this pass.
+- SEEN (2023 onboard 1208.9-1210.3 s; 2025 1001.2 s): a run of printed blocks on the grass on the right through the
+  corner, alternating pale yellow and dark brown, each with a raised three-finger hand in a shield (not the three
+  legs). Drawn as our own panels `sp_shield_yellow` / `sp_shield_dark` (config/branding.yaml), laid by the new
+  landmark type `block_run` (pipeline/landmark_models.py): 18 blocks of 1.25 x 1.0 x 0.6 m along 58,892-58,924 R,
+  3.4 m beyond the edge. ESTIMATED: block size, gap, offset. The survey boards along the same stretch are clipped
+  (config/dressing.yaml, same switch) so they do not double up.
+- Cost: 18 boxes (about 216 triangles), merged into the landmark objects; two cells in the `bld_brand` atlas
+  (needs the full `textures.py lap` step of the next lap build to show).
+- Sheet: `startnook/after/sp_sheet.jpg`.
+
+## The Nook and Governor's Bridge: film re-fit (data)
+
+- Two checked anchors added to data/film_anchors.csv (2023 1227.6 s = 59,487 m, the drive and house abeam on the
+  right; 1229.6 s = 59,527 m, the Nook turn-in at the closed old road mouth). The 2023 roadside and race-day survey
+  rows between 1219.6 and 1240.8 s were re-placed through the checked alignment: junction rows against the map went
+  from median 36 m / worst 72 m to median 8 m / worst 16 m. The 59,422 R opening drop is off (the estate road now
+  lands at 59,477 R), and the Nook barrier clip moved to 59,513-59,532 L.
+- Governor's Bridge reviewed against the re-fitted pairs: the dip, the high stone wall and bank on the right and the
+  hoardings match. The boards print house slots where the film shows Arai (sponsors not reproduced, Chris 14 Dec).
+- Sheets: `startnook/after/nk_sheet.jpg`, `gv_sheet.jpg`, `gh_sheet.jpg`.
 
 ## Open
 
-- Re-fit the film times to stations between 59,500 and 60,000 m, then review the Nook and the dip again.
-- The yellow and black "three legs" boards on the grass at Signpost Corner (right) are not drawn as such.
+- The whitewashed wall end and pillar at the hairpin nose (film 1242.7 s) are faint in the render.
+- Yellow barriers at 59,553-59,585 L come from a 2025 row; the 2023 film shows grass and a cone there.
+- The 2023 alignment runs slightly backwards between 1240.8 s (59,847) and 1242.4 s (59,860).

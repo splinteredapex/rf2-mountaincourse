@@ -23,11 +23,15 @@ the map footprints (OSM). No web photos were used.
 - Cost: objects unchanged, -78 triangles.
 - Sheet: `sheet_bray.jpg`.
 
-## Reviewed, not changed
+## Villas typed from the film (switch `bray_villas`, on)
 
-- The houses down Bray Hill (renders at 560, 760, 1,000, 1,180 m): rendered villas behind stone walls, as the film.
-  At 1,000 m the film's big cream villa has a grey slate roof where the build draws a red tile one (rule-styled).
+- SEEN (2023 onboard 24.4-35.4 s): fifteen houses between 1,000 and 1,185 m typed in config/course.yaml
+  (scenery.forms_v031.types), and a range for 560-1,240 m that weights pebbledash and white render under grey and
+  brown tile and slate, red tile rare. The cream villa at 1,004 m R now has a slate roof (was red tile).
+  ESTIMATED: storeys where the film shows only the upper floor, and the weights in the range.
+- Cost: none (types and materials only).
+- Sheet: `startnook/after/sheet_bray.jpg`.
 
 ## Open
 
-- Bray Hill houses: type the large villas from the film (slate roofs, bays, gable dormers), a later pass.
+- At 1,180 m L a three-storey Manx stone terrace remains where the film shows rendered semis.

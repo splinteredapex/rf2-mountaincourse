@@ -498,3 +498,40 @@ panels:
       - {text: "CASTLE", font: serif_bold, ink: "#e2d6ae", box: [0.12, 0.38, 0.88, 0.68], spacing: 0.06, group: gb}
       - {polygon: "#e2d6ae", box: [0.08, 0.74, 0.2, 0.9], points: [[0.0, 0.5], [0.6, 0.0], [0.6, 0.35], [1.0, 0.35], [1.0, 0.65], [0.6, 0.65], [0.6, 1.0]]}
       - {rect: "#e2d6ae", box: [0.26, 0.8, 0.82, 0.84]}
+
+  # ---- Signpost Corner, right (0.34, switch signpost_shields; docs/landmarks/signpost-to-governors.md): the row of printed
+  # blocks on the grass inside the corner. SEEN 2023 onboard 1210.0-1210.2 s (58,892-58,915 R) and 2025 1001.2 s
+  # (58,894-58,931 R): blocks about 1.25 m wide and 1 m high side by side, alternately pale yellow and dark brown, each
+  # with a shield holding a raised hand (three fingers up, the thumb over the little finger) over a ribbon, dark on the
+  # yellow blocks and yellow on the dark. Our own drawing of that emblem (no logo file); the ribbon's small lettering is
+  # not legible in the films and is left plain. ESTIMATED: sizes, proportions, the exact colours.
+  sp_shield_yellow:
+    size_m: [1.25, 1.0]
+    px_per_m: 320
+    bg: "#d6d28a"
+    items:
+      - {polygon: "#3b2f2a", box: [0.3, 0.1, 0.7, 0.92], points: [[0.0, 0.0], [1.0, 0.0], [1.0, 0.62], [0.5, 1.0], [0.0, 0.62]]}
+      - {polygon: "#d6d28a", box: [0.322, 0.13, 0.678, 0.885], points: [[0.0, 0.0], [1.0, 0.0], [1.0, 0.62], [0.5, 1.0], [0.0, 0.62]]}
+      - {polygon: "#3b2f2a", box: [0.398, 0.2, 0.452, 0.5], points: [[0.1, 0.0], [0.9, 0.0], [1.0, 1.0], [0.0, 1.0]]}
+      - {polygon: "#3b2f2a", box: [0.458, 0.17, 0.512, 0.5], points: [[0.1, 0.0], [0.9, 0.0], [1.0, 1.0], [0.0, 1.0]]}
+      - {polygon: "#3b2f2a", box: [0.518, 0.2, 0.572, 0.5], points: [[0.1, 0.0], [0.9, 0.0], [1.0, 1.0], [0.0, 1.0]]}
+      - {ellipse: "#3b2f2a", box: [0.395, 0.42, 0.6, 0.66]}
+      - {polygon: "#3b2f2a", box: [0.36, 0.44, 0.43, 0.6], points: [[0.0, 0.2], [0.4, 0.0], [1.0, 0.6], [0.8, 1.0], [0.3, 0.8]]}
+      - {polygon: "#d6d28a", box: [0.43, 0.5, 0.58, 0.53], points: [[0.0, 0.0], [1.0, 0.3], [1.0, 1.0], [0.0, 0.7]]}
+      - {polygon: "#3b2f2a", box: [0.22, 0.68, 0.78, 0.79], points: [[0.0, 0.25], [0.12, 0.0], [0.88, 0.0], [1.0, 0.25], [0.94, 1.0], [0.06, 1.0]]}
+      - {rect: "#d6d28a", box: [0.3, 0.72, 0.7, 0.75]}
+  sp_shield_dark:
+    size_m: [1.25, 1.0]
+    px_per_m: 320
+    bg: "#3b2f2a"
+    items:
+      - {polygon: "#d6d28a", box: [0.3, 0.1, 0.7, 0.92], points: [[0.0, 0.0], [1.0, 0.0], [1.0, 0.62], [0.5, 1.0], [0.0, 0.62]]}
+      - {polygon: "#3b2f2a", box: [0.322, 0.13, 0.678, 0.885], points: [[0.0, 0.0], [1.0, 0.0], [1.0, 0.62], [0.5, 1.0], [0.0, 0.62]]}
+      - {polygon: "#d6d28a", box: [0.398, 0.2, 0.452, 0.5], points: [[0.1, 0.0], [0.9, 0.0], [1.0, 1.0], [0.0, 1.0]]}
+      - {polygon: "#d6d28a", box: [0.458, 0.17, 0.512, 0.5], points: [[0.1, 0.0], [0.9, 0.0], [1.0, 1.0], [0.0, 1.0]]}
+      - {polygon: "#d6d28a", box: [0.518, 0.2, 0.572, 0.5], points: [[0.1, 0.0], [0.9, 0.0], [1.0, 1.0], [0.0, 1.0]]}
+      - {ellipse: "#d6d28a", box: [0.395, 0.42, 0.6, 0.66]}
+      - {polygon: "#d6d28a", box: [0.36, 0.44, 0.43, 0.6], points: [[0.0, 0.2], [0.4, 0.0], [1.0, 0.6], [0.8, 1.0], [0.3, 0.8]]}
+      - {polygon: "#3b2f2a", box: [0.43, 0.5, 0.58, 0.53], points: [[0.0, 0.0], [1.0, 0.3], [1.0, 1.0], [0.0, 0.7]]}
+      - {polygon: "#d6d28a", box: [0.22, 0.68, 0.78, 0.79], points: [[0.0, 0.25], [0.12, 0.0], [0.88, 0.0], [1.0, 0.25], [0.94, 1.0], [0.06, 1.0]]}
+      - {rect: "#3b2f2a", box: [0.3, 0.72, 0.7, 0.75]}

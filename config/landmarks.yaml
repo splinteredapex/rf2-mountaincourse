@@ -3316,3 +3316,24 @@ landmarks:
     measured: footprint (map f526a493, 98 m2, a notch at its north-east corner and steps at the road end)
     seen: 2023 onboard 1195.4-1196.0 s and Harrison 989.1 s, cream two-storey house over a dark grey plinth above the stone wall, road gable with a stack, windows in grey surrounds and a name plaque, single-storey hipped bay and a big upper window on the north side, white conservatory and a lower white wing at the east end
     estimated: heights (eaves 5.4 m, bay 2.9 m), pitches, the bay's width (3.2 m), the south side and the road gable's south half (not seen), the conservatory's glazing bars
+
+  # 0.34 (switch signpost_shields, docs/landmarks/signpost-to-governors.md): the row of printed blocks on the grass inside
+  # Signpost Corner. SEEN 2023 onboard 1210.0-1210.2 s (race-day row 58,892-58,915 R: "yellow and black shield boards on
+  # timber fence behind verge") and 2025 onboard 1001.2 s (58,894-58,931 R): blocks side by side behind the black-and-white
+  # kerb, the footway and the grass verge, in front of the brown timber fence, alternately pale yellow and dark brown,
+  # each with a shield and a raised hand (three fingers up) over a ribbon (config/branding.yaml sp_shield_*, our own
+  # drawing). ESTIMATED: the ends (+-5 m), the set-back, every size (1.25 x 1.0 m, 0.6 m deep).
+  - name: Signpost Corner, shield blocks
+    type: block_run
+    switch: signpost_shields
+    station_ref: [58892, 58924]
+    side: R
+    beyond_edge_m: 3.4
+    w: 1.25
+    h: 1.0
+    d: 0.6
+    gap_m: 0.03
+    images: [sp_shield_yellow, sp_shield_dark]
+    looks: [pastel_yellow, timber_dark]
+    measured: seen in the 2023 onboard (1210.0-1210.2 s) and the 2025 onboard (1001.2 s) the row of yellow and dark printed blocks with the shield and hand on the grass inside the corner
+    estimated: the ends (+-5 m), set-back, sizes and colours; the ribbon's lettering (not legible) left plain

@@ -1862,8 +1862,15 @@ class Life:
             # behind_wall: raised (0.05 m at a time) until a rider sees the back row from chest_m above its feet up, over
             # the wall at its drawn height (level top: no edge_scale / edge_add_m, which allow for a wandering top)
             u_ = far_ + dep - 0.45
+            chest_ = float(bw_.get("chest_m", 1.25))
+            wu_ = bw_.get("waist_up") or {}
+            if wu_.get("enabled", False) and os.environ.get("CROWD_SF_WAIST", "1") != "0":
+                # waist_up (0.34, the 0.33.0 lap's "30-69 L: 100 heads in the film, none seen from the saddle"): raised
+                # until the back row shows from show_from_m above its feet (the waist), as the film does
+                chest_ = float(wu_.get("show_from_m", chest_))
+                self.dbg["sf_step_waist_up"] = self.dbg.get("sf_step_waist_up", 0) + 1
             for k_ in range(int(round(float(cf.get("raise_max_m", 0.3)) / 0.05)) + 1):
-                if self.sight_margin(j, col, u_, top + 0.05 * k_, head=float(bw_.get("chest_m", 1.25)), strict=False,
+                if self.sight_margin(j, col, u_, top + 0.05 * k_, head=chest_, strict=False,
                                      true_edges=float(bw_.get("edge_add_m", 0.05))) >= 0.0:
                     if k_:
                         self.dbg["sf_step_raised"] = self.dbg.get("sf_step_raised", 0) + 1
