@@ -78,3 +78,16 @@ def test_family_only_looks_stay_under_family_atlas_max():
         for l in looks:
             if l in styles.FAMILY_ONLY:
                 assert all(styles.FAMILY_ONLY[l][k] <= top[k] + 1e-9 for k in range(3)), (fam, l)
+
+
+def test_swap_looks_top_level_look_and_creg_cream():
+    """review-v0.32.0 finding 3: a cabin's own `look` swaps too (the Creg race box); the Creg's cream stays a
+    family-only look under its family's brightest channel."""
+    it = {"looks_when": {"switch": "creg_cream", "swap": {"pebbledash_buff": "pebbledash_tan"}}, "look": "pebbledash_buff"}
+    landmarks.swap_looks(_sc(creg_cream=False), it)
+    assert it["look"] == "pebbledash_buff"
+    landmarks.swap_looks(_sc(creg_cream=True), it)
+    assert it["look"] == "pebbledash_tan"
+    assert "render_creg_cream" in styles.FAMILY_ONLY and "pebbledash_tan" in styles.FAMILY_ONLY
+    sc = yaml.safe_load((ROOT / "config/course.yaml").read_text(encoding="utf-8"))["scenery"]
+    assert sc.get("creg_cream") is True and sc.get("braddan_bridge_wall_end") is True

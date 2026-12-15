@@ -1239,6 +1239,7 @@ class Life:
         self.wall_top = self.film.notes_cells(wt_.get("match", "wall top")) \
             if self.film_on and self.film is not None and wt_.get("enabled", False) else set()
         self.wall_top_cfg = wt_
+        self.apron = self.apron_setup()
         # closed to spectators (config `closed`; Chris 12 Dec: no crowd on the Mountain, only marshals): per index, side
         self.closed = np.zeros((dr.n, 2), bool)
         cz = self.c.get("closed") or {}
@@ -1461,6 +1462,110 @@ class Life:
         wu0, wv0, wu1, wv1 = rect_uv("white", pad=3)
         return [(wu0, wv0), (wu1, wv0), (wu1, wv1), (wu0, wv1)]
 
+    def apron_setup(self):
+        """crowds.yaml film.busy.pit_rows.apron (15 Dec, review-v0.32.0 finding 1.1: a dozen spectators on the pit-lane
+        entry apron at 60,540-60,580 L, where the 2023 frame at 1265.6 s shows it empty and the crowd behind the wall).
+        The pit lane's entry is closed to spectators: on the pit side, from entry_m before the pit strip starts to where
+        it reaches its full width (the taper), nobody stands within the strip's full width plus pit_rows.apron_m of the
+        road edge, unless a film row at high confidence shows people in that 10 m cell. Marshals are not affected.
+        Returns (per-station mask, band m, open cells) or None when off. ESTIMATED: entry_m (the paddock's "Pit Lane"
+        mouth, OSM, is 26 m before the strip at 60,544 L)."""
+        pr = self.busy_cfg().get("pit_rows") or {}
+        ap = pr.get("apron") or {}
+        sc = self.sc
+        if not ap.get("enabled", False) or os.environ.get("CROWD_APRON", "1") == "0" or getattr(sc, "pit_rows", None) is None:
+            return None
+        ps = np.asarray(getattr(sc, "pit_shift", np.zeros(self.d.n)), float)
+        rows = np.asarray(sc.pit_rows, bool)
+        if len(ps) != self.d.n or not rows.any():
+            return None
+        st = np.asarray(sc.st, float)
+        full = float(ps.max())
+        zone = np.zeros(self.d.n, bool)
+        entry = float(ap.get("entry_m", 30.0))
+        for i0 in np.flatnonzero(rows & ~np.roll(rows, 1)):        # where the strip starts (in lap order)
+            k = i0 - 1
+            while k >= 0 and st[i0] - st[k] <= entry:
+                zone[k] = True
+                k -= 1
+            k = i0
+            while k < self.d.n and rows[k] and ps[k] < 0.99 * full:  # the taper up to the full width
+                zone[k] = True
+                k += 1
+        band = full + float(pr.get("apron_m", 1.5))
+        seen = set()
+        if self.film is not None and ap.get("film_opens", True):
+            for r in self.film.rows:
+                if r["kind"] == "people" and r["confidence"] == "high" and \
+                        not r["value"].partition("@")[0] in ("none", "unclear"):
+                    for sd in self.film.sides(r):
+                        seen.update((sd, c) for c in self.film.cells(r))
+        return zone, band, seen
+
+    def apron_shut(self, j, col, u):
+        """True: the pit-lane entry apron (film.busy.pit_rows.apron) at station j, side col, u m beyond the road edge."""
+        if self.apron is None or self.tag == "marshal" or col != getattr(self.sc, "pit_side", 0):
+            return False
+        zone, band, seen = self.apron
+        if not zone[j] or u >= band:
+            return False
+        return ("LR"[col], int(self.sc.st[j] // 10)) not in seen
+
+    def edge_clear(self, x, y, z, k, j, col, u):
+        """crowds.yaml people.edge_clear (15 Dec, review-v0.32.0 finding 1.1: a seated man at 60,600 R cut off at the
+        waist by the hedge top in front of him, his legs in the hedge). Nobody's body inside an edge: a seated person's
+        legs reach seat_reach_m towards the road from their feet point and the chair back_m behind it; a standing
+        person's feet stand_m either way. Where an edge group (wall, hedge, bank, barrier) overlaps that and its top
+        stands over the feet by more than over_m, the person moves back from the road until clear of its far face (by
+        clear_m), on the ground drawn there, if there is room before the next edge and no building; if not, or if a
+        seated head would then be hidden from the saddle (edges.sight), a seated person stands (a standing figure
+        drawn by a hash of the place, not the build's streams). People held up by a support are only stood, never moved.
+        Returns (x, y, z, k, u). ESTIMATED: every distance."""
+        ec = (self.c.get("people") or {}).get("edge_clear") or {}
+        if not ec.get("enabled", False) or os.environ.get("CROWD_EDGE_CLEAR", "1") == "0" or u <= 0.0:
+            return x, y, z, k, u
+        seated = k in SEATED
+        lo, hi = ((u - float(ec.get("seat_reach_m", 0.65)), u + float(ec.get("back_m", 0.3))) if seated else
+                  (u - float(ec.get("stand_m", 0.15)), u + float(ec.get("stand_m", 0.15))))
+        over = float(ec.get("over_m", 0.3))
+        zf = float(z) - 0.03
+        gs = self.d.edges_at(j, col, hard=True)
+        hit = None
+        for g in gs:
+            if g[1] < lo or g[0] > hi:
+                continue
+            top = self.pos(j, col, (g[0] + g[1]) / 2)[2] + float(g[2])
+            if top > zf + over:
+                hit = g if hit is None or g[1] > hit[1] else hit
+        if hit is None:
+            return x, y, z, k, u
+        key = "seated" if seated else "standing"
+        self.dbg[f"edge_clear_{key}_in_edge"] = self.dbg.get(f"edge_clear_{key}_in_edge", 0) + 1
+        gz = float(self.d.surface(np.array([x]), np.array([y]))[0])
+        on_ground = abs(zf - gz) < 0.1
+        u2 = float(hit[1]) + float(ec.get("clear_m", 0.1)) + (u - lo)
+        moved = False
+        if on_ground:
+            nxt = [g for g in gs if g[0] > hit[1] + 1e-6]
+            room = (min(g[0] for g in nxt) if nxt else 1e9) - (u2 + (hi - u))
+            side = 1.0 if col == 0 else -1.0
+            nx_, ny_ = side * self.sc.le[j], side * self.sc.ln[j]
+            x2, y2 = x + nx_ * (u2 - u), y + ny_ * (u2 - u)
+            if room >= 0.0 and self.free(x2, y2, 0.3):
+                z2 = float(self.d.surface(np.array([x2]), np.array([y2]))[0]) + (float(z) - gz)
+                hidden = seated and self.sight_on and \
+                    self.sight_margin(j, col, u2, z2 - 0.03, 1.2, strict=False) < 0.0
+                if not hidden:
+                    x, y, z, u, moved = x2, y2, z2, u2, True
+                    self.dbg[f"edge_clear_{key}_moved"] = self.dbg.get(f"edge_clear_{key}_moved", 0) + 1
+        if not moved and seated:
+            rr_ = np.random.default_rng([abs(int(round(float(v) * 10))) % (2 ** 31) for v in (x, y, k)] + [5151])
+            k = int(rr_.choice(STANDING + BACKS))
+            self.dbg["edge_clear_seated_stood"] = self.dbg.get("edge_clear_seated_stood", 0) + 1
+        elif not moved:
+            self.dbg["edge_clear_standing_left"] = self.dbg.get("edge_clear_standing_left", 0) + 1
+        return x, y, z, k, u
+
     def person(self, x, y, z, f, t, cells, scale=(0.88, 1.0), front_row=False, support="ground", wave=None, on=None,
                hint=None):
         """One person card facing the road, turned towards oncoming cars so it never shows edge-on. Front-row
@@ -1480,12 +1585,19 @@ class Life:
         i_, o_, _ = self.d.surface.station_offset(np.array([x]), np.array([y]))
         j_, c_ = int(i_[0]), (0 if o_[0] > 0 else 1)
         u_ = float(abs(o_[0]) - self.sc.half[j_])
+        if wave is None:
+            x, y, z, k, u_ = self.edge_clear(x, y, z, k, j_, c_, u_)
         if self.sight_on and k in SEATED and self.tag == "crowd" and u_ > 0.0 \
                 and self.sight_margin(j_, c_, u_, float(z) - 0.03, 1.2, strict=False) < 0.0:
             # seated where a rider would not see the head over the wall (edges.sight): they stand to watch, as the
             # films show at the rail (Gooseneck, 2023 858.5 s)
             k = int(rr.choice(STANDING + BACKS))
             self.dbg["sight_seated_stood"] = self.dbg.get("sight_seated_stood", 0) + 1
+        if self.apron is not None and self.apron_shut(j_, c_, u_):
+            # film.busy.pit_rows.apron: the pit-lane entry is closed to spectators (after every self.rng draw of this
+            # person, so the rest of the build draws as before)
+            self.dbg["pit_apron_closed"] = self.dbg.get("pit_apron_closed", 0) + 1
+            return
         thin_ = self._thin
         if thin_ is not None and self.weak_cells and ("LR"[c_], int(self.sc.st[j_] // 10)) in self.weak_cells:
             thin_ = max(thin_, self.weak_share)
