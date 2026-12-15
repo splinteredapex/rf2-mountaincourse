@@ -6987,6 +6987,9 @@ class Scenery:
         if veg and (full or over) and broad:
             tr = 0.15 + 0.017 * h                   # roadside trees in the films are old: 0.6-0.9 m through at 12-16 m
         far_trunk = veg and d_c > float(self.c.get("trunk_full_m", 35.0))
+        if veg and (full or over) and broad and ((self.c.get("near_trees") or {}).get("form_v2") or {}).get("enabled", False) \
+                and (self.c.get("near_trees") or {}).get("enabled", False):
+            tr *= float(((self.c["near_trees"]["form_v2"].get("girth") or {}).get(species or "sycamore", 1.0)))
         # Near-road trees (14 Dec, scenery.near_trees; review-v0.20.0 and capture review 0.19.2 WP8: "flat-slab trunks",
         # "crown card planes", "crowns too regular, too lime"). A tree within near_trees.within_m of the road edge gets
         # a round trunk (trunk_sides, smooth-shaded), carried up into the crown far enough to cover the stem painted on
@@ -7001,6 +7004,34 @@ class Scenery:
         if nrt is not None:
             sides = int(nt.get("trunk_sides", 10))
             far_trunk = False
+        # Tree form v2 (15 Dec, near_trees.form_v2; docs/scenery.md "Tree form v2"). The films' roadside trees lean,
+        # most toward the road and its light (2023 onboard 9,000 m Greeba, 15,787-16,041 m "ivy-clad trees lean over
+        # road"), are stout for their height and often ivy-clad to the fork (7,300 m R, 9,000 m L, 15,900 m); their
+        # crowns are dark beneath and in the heart. Each tree's own generator, so nothing else in the scenery moves.
+        f2 = (nt.get("form_v2") or {}) if (veg and nt.get("enabled", False)) else {}
+        f2 = f2 if f2.get("enabled", False) and shape != "palm" else {}
+        f2r = np.random.default_rng(int(abs(x) * 331 + abs(y) * 1777) % (2 ** 32)) if f2 else None
+        if f2 and broad and shape != "windswept":
+            to_rd = np.array([self.pe[i_c] - x, self.pn[i_c] - y])
+            to_rd /= max(np.linalg.norm(to_rd), 1e-9)
+            a_l = f2r.uniform(0, 2 * np.pi)
+            dir_l = np.array([math.cos(a_l), math.sin(a_l)])
+            if d_edge < float(f2.get("lean_road_within_m", 8.0)) and f2r.random() < float(f2.get("lean_road", 0.6)):
+                dir_l = 0.8 * to_rd + 0.2 * dir_l
+                dir_l /= max(np.linalg.norm(dir_l), 1e-9)
+            lo_d, hi_d = f2.get("lean_deg", [1.0, 7.0])
+            lean = dir_l * math.tan(math.radians(f2r.uniform(lo_d, hi_d))) * max(cb - z, 1.0)
+            comp = float(np.dot(lean, to_rd))
+            if floor is None and comp > 0 and rad * 1.35 > d_edge - comp - 0.3:
+                lean = lean - to_rd * comp          # a crown not lifted clear of the road does not lean into it
+            self.stats["trees_form_v2"] = self.stats.get("trees_form_v2", 0) + 1
+        ivy = None
+        if f2 and nrt is not None and broad and f2.get("ivy"):
+            iv = f2["ivy"]
+            share = float(iv.get("film_share", 0.85)) if self._ivy_at(x, y, i_c) else float(iv.get("share", 0.3))
+            if f2r.random() < share:
+                ivy = (np.array(iv.get("tint", [0.40, 0.52, 0.30]), float), f2r.uniform(*iv.get("height", [0.35, 0.9])))
+                self.stats["trees_ivy"] = self.stats.get("trees_ivy", 0) + 1
         ang = np.linspace(0, 2 * np.pi, 4 if far_trunk else sides + 1)[:-1] + rng.uniform(0, 1)
         top_tr = z + (h * 0.92 if shape in ("palm", "cone") else max(cb - z + 0.6, 1.5))
         if nrt is not None and shape not in ("palm", "cone"):
@@ -7011,6 +7042,12 @@ class Scenery:
         z_fl = z + min(0.8, (top_tr - z) * 0.3)
         rings = [(z - 0.3, 1.35, np.zeros(2)), (z_fl, 1.0, bend * 0.1),
                  (top_tr, 0.55 if shape in ("cone", "palm") else 0.62, lean * 0.5 + bend * 0.5)]
+        if f2 and broad and shape != "windswept":
+            # the stem carries the lean all the way to the crown (it stood straight and the crown slid sideways), a
+            # wider root flare and a stronger taper (ESTIMATED: f2 taper)
+            k_l = min((top_tr - z) / max(cb - z, 0.5), 1.25)
+            rings = [(z - 0.3, 1.5, np.zeros(2)), (z_fl, 1.0, lean * 0.08 + bend * 0.1),
+                     (top_tr, float(f2.get("taper", 0.5)), lean * k_l + bend * 0.5)]
         if nrt is not None:
             # a ring at mid height: the stem tapers and bends in two steps, not one straight cone (round trunk)
             zm = z_fl + (top_tr - z_fl) * 0.5
@@ -7019,12 +7056,22 @@ class Scenery:
             rings = [(z - 0.3, 1.25, np.zeros(2)), rings[-1]]
             self.stats["far_trunks"] = self.stats.get("far_trunks", 0) + 1
         cs = [np.array([math.cos(a), math.sin(a)]) * tr for a in ang]
+        fam_b = family_of(sp["bark"]) if ivy is not None else None
+        if fam_b is not None:
+            z_iv = z + ivy[1] * (top_tr - z)                # ivy solid to here, fading out over the next 1.5 m
+
+            def ivy_k(zq):
+                w_ = float(np.clip((zq - z_iv) / 1.5, 0.0, 1.0))
+                return tuple(float(min(ft * (iv_ * (1 - w_) + w_), 1.0)) for ft, iv_ in zip(fam_b[1], ivy[0]))
         for (za, fa, oa), (zb, fb, ob) in zip(rings[:-1], rings[1:]):
             for p0, p1 in zip(cs, cs[1:] + cs[:1]):
                 a0, a1, b0, b1 = p0 * fa + oa, p1 * fa + oa, p0 * fb + ob, p1 * fb + ob
-                lay.look("Trees", sp["bark"], x, y, [P(x + a0[0], y + a0[1], za), P(x + a1[0], y + a1[1], za),
-                                                     P(x + b1[0], y + b1[1], zb), P(x + b0[0], y + b0[1], zb)],
-                         np.array([*(p0 + p1), 0.0]), corners=False)
+                quad = [P(x + a0[0], y + a0[1], za), P(x + a1[0], y + a1[1], za), P(x + b1[0], y + b1[1], zb), P(x + b0[0], y + b0[1], zb)]
+                if fam_b is not None:
+                    lay.mesh("Trees", fam_b[0], x, y).face(quad, np.array([*(p0 + p1), 0.0]), None,
+                                                           [ivy_k(za), ivy_k(za), ivy_k(zb), ivy_k(zb)])
+                else:
+                    lay.look("Trees", sp["bark"], x, y, quad, np.array([*(p0 + p1), 0.0]), corners=False)
         leaf = sp["leaf"]
         cx, cy = x + lean[0], y + lean[1]
         top = z + h
@@ -7052,17 +7099,36 @@ class Scenery:
                     e1 = e1 / np.linalg.norm(e1) if np.linalg.norm(e1) > 1e-6 else np.array([1.0, 0.0, 0.0])
                     e2 = np.cross(ax_, e1)
                     r0, r1 = tr * 0.45, tr * 0.12
-                    for q in range(4):
-                        c0 = math.cos(q * np.pi / 2) * e1 + math.sin(q * np.pi / 2) * e2
-                        c1 = math.cos((q + 1) * np.pi / 2) * e1 + math.sin((q + 1) * np.pi / 2) * e2
-                        lay.look("Trees", sp["bark"], x, y, [P(*(root + c0 * r0)), P(*(root + c1 * r0)), P(*(tip + c1 * r1)),
-                                                             P(*(tip + c0 * r1))], c0 + c1, corners=False)
+                    segs = [(root, tip, r0, r1, 4)]
+                    if f2 and f2.get("limb_forks", True):
+                        # form v2: thicker limbs, each forking once 55-70 % out into a thinner one toward the rim
+                        r0, r1 = tr * 0.55, tr * 0.16
+                        mid_ = root + (tip - root) * f2r.uniform(0.55, 0.7)
+                        az2 = az + f2r.choice([-1, 1]) * f2r.uniform(0.5, 1.0)
+                        tip2 = np.array([cx + math.cos(az2) * rad * f2r.uniform(0.7, 0.95), cy + math.sin(az2) * rad * f2r.uniform(0.7, 0.95),
+                                         cb + (top - cb) * f2r.uniform(0.45, 0.8)])
+                        segs = [(root, tip, r0, r1, 4), (mid_, tip2, tr * 0.22, tr * 0.06, 3)]
+                    for root_, tip_, r0_, r1_, ns_ in segs:
+                        ax_ = (tip_ - root_) / max(np.linalg.norm(tip_ - root_), 1e-9)
+                        e1 = np.cross(ax_, [0.0, 0.0, 1.0])
+                        e1 = e1 / np.linalg.norm(e1) if np.linalg.norm(e1) > 1e-6 else np.array([1.0, 0.0, 0.0])
+                        e2 = np.cross(ax_, e1)
+                        for q in range(ns_):
+                            c0 = math.cos(q * 2 * np.pi / ns_) * e1 + math.sin(q * 2 * np.pi / ns_) * e2
+                            c1 = math.cos((q + 1) * 2 * np.pi / ns_) * e1 + math.sin((q + 1) * 2 * np.pi / ns_) * e2
+                            lay.look("Trees", sp["bark"], x, y, [P(*(root_ + c0 * r0_)), P(*(root_ + c1 * r0_)), P(*(tip_ + c1 * r1_)),
+                                                                 P(*(tip_ + c0 * r1_))], c0 + c1, corners=False)
                 self.stats["near_trees"] = self.stats.get("near_trees", 0) + 1
             n_cl = 11 if near else None
             if veg:
                 # clusters: 14 on a film roadside tree, 11 on other trees beside the road, 6 further out and 4 beyond
                 # scenery.trunk_full_m, where nearer crowns hide most of them (pays for the roadside trees)
                 n_cl = 14 if (full or over) and broad else 11 if near else 4 if far_trunk else 6
+                if f2 and f2.get("clusters"):
+                    # form v2: fewer, gappier clusters on the trees beside the road (the windows in the cluster drawing and
+                    # the limbs show through instead): pays for the limbs' forks in alpha area (ESTIMATED counts)
+                    c2_ = f2["clusters"]
+                    n_cl = int(c2_.get("roadside", 12)) if (full or over) and broad else int(c2_.get("near", 9)) if near else n_cl
             if nrt is not None:
                 tr_ = nrt["rng"]
                 if nt.get("card_align", True):
@@ -7085,6 +7151,21 @@ class Scenery:
                     hue_ = tr_.uniform(-1, 1) * float(tv.get("hue", 0.04))
                     nrt["tint"] = (min(base_[0] * k_ * (1 + hue_), 1.0), min(base_[1] * k_, 1.0),
                                    min(base_[2] * k_ * (1 - hue_), 1.0))
+            if f2:
+                # form v2: every tree's cards dark at the crown's foot and in its low clusters, light at the top, each card
+                # a little off the tree's hue (vertex colour; needs VERTEXCOLOR on veg_crowns / veg_clusters, config/
+                # materials.yaml pbr.scenery.materials). A tree away from the road gets a tint of its own too.
+                if nrt is None:
+                    nrt = {"rng": f2r}
+                    tv = nt.get("tint")
+                    if tv and f2.get("colour_all", True):
+                        k_ = f2r.uniform(*tv.get("value", [0.82, 1.02]))
+                        base_ = tv.get("mean", [0.96, 0.94, 0.9])
+                        hue_ = f2r.uniform(-1, 1) * float(tv.get("hue", 0.04))
+                        nrt["tint"] = (min(base_[0] * k_ * (1 + hue_), 1.0), min(base_[1] * k_, 1.0), min(base_[2] * k_ * (1 - hue_), 1.0))
+                nrt["shade"] = tuple(f2.get("card_shade", [0.70, 1.04]))
+                nrt["cl_shade"] = tuple(f2.get("cluster_shade", [0.68, 1.05]))
+                nrt["hue_card"] = float(f2.get("hue_card", 0.05))
             crown_cards(lay.mesh("Trees", "veg_crowns", x, y), lay.mesh("TreesNear", "veg_clusters", x, y),
                         P, rng, species or "sycamore", cx, cy, z, h, rad, cb, top, clusters=n_cl,
                         full=veg and broad and (full or over or near), floor=floor, near=nrt)
@@ -7158,6 +7239,30 @@ class Scenery:
                 base_a, base_b = P(cx + side[0], cy + side[1], top), P(cx - side[0], cy - side[1], top)
                 lay.look("Trees", leaf, x, y, [base_a, base_b, tip], np.array([0, 0, 1.0]), corners=False)
                 lay.look("Trees", leaf, x, y, [base_b, base_a, tip], np.array([0, 0, -1.0]), corners=False)
+
+    def _ivy_at(self, x, y, i_c):
+        """True where a film row on this side of the road names ivy in its note (data/roadside_survey.csv; SEEN: 2023
+        onboard 15,787-16,041 m "ivy-clad trees lean over road", Governor's "ivy wall"), within 10 m of its stations."""
+        runs = getattr(self, "_ivy_runs", None)
+        if runs is None:
+            runs = []
+            path = getattr(self, "work", self.root) / "data/roadside_survey.csv"
+            if path.exists():
+                for r in csv.DictReader(path.open(encoding="utf-8")):
+                    if "ivy" not in (r.get("notes") or "").lower():
+                        continue
+                    try:
+                        a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
+                    except ValueError:
+                        continue
+                    for sd in ("L", "R") if r["side"] in ("B", "both") else (r["side"],):
+                        runs.append((a - 10.0, b + 10.0, sd))
+            self._ivy_runs = runs
+        if not runs:
+            return False
+        st_ = float(self.st[i_c])
+        sd_ = "L" if (x - self.pe[i_c]) * self.le[i_c] + (y - self.pn[i_c]) * self.ln[i_c] > 0 else "R"
+        return any(a <= st_ <= b and sd == sd_ for a, b, sd in runs)
 
     def _tree_hull(self, lay, x, y, z, P, cx, cy, cb, top, rad, tr, trunk=True):
         """Shadow hull of a tree near the road (review-v15 2.4): a closed blob per crown (a six-sided ring

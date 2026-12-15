@@ -126,6 +126,8 @@ class Canvas:
         self.cov = np.zeros((h, w))
         self.depth = np.zeros((h, w))
         self.wrap = wrap
+        self.ids = None             # form v2: which stamp (leaf) wrote each texel, when set to an int array
+        self.nid = 0
 
     def stamp(self, spr, cx, cy, colour, depth=1.0):
         rgb, mask = spr
@@ -155,6 +157,9 @@ class Canvas:
         self.rgb[ya:yb, xa:xb][m] = (rgb[ya - y0:yb - y0, xa - x0:xb - x0] * colour)[m]
         self.cov[ya:yb, xa:xb][m] = 1
         self.depth[ya:yb, xa:xb][m] = depth
+        if self.ids is not None:
+            self.nid += 1
+            self.ids[ya:yb, xa:xb][m] = self.nid
 
 
 LIGHT = np.array([-0.25, -0.80, 0.55]) / np.linalg.norm([-0.25, -0.80, 0.55])   # image x right, y down, z to the eye
@@ -216,6 +221,10 @@ def limb(cv, rng, x0, y0, x1, y1, w0, w1, colour, sag=0.0):
 
 def crown(species, sp, rng, n, variant=0, bark=(62, 52, 44)):
     """Side view of one tree on an n x n cell: trunk, limbs, boughs of scanned leaves with sky between them."""
+    if FORM_V2[0] and species in FORM:
+        return crown_v2(species, sp, rng, n, variant, bark)
+    if FORM_V2[0] and species == "pine":
+        return pine_v2(species, sp, rng, n, variant, bark)
     asset, leaf_m = LEAF_SET.get(species, LEAF_SET["sycamore"])
     pal = np.array(sp["pal"], float) / 255.0
     o = sp["outline"]
@@ -326,6 +335,8 @@ def cluster(species, sp, rng, n):
     asset, leaf_m = LEAF_SET.get(species, LEAF_SET["sycamore"])
     pal = np.array(sp["pal"], float) / 255.0
     cv = Canvas(n, n)
+    if FORM_V2[0]:
+        cv.ids = np.zeros((n, n), int)
     card_m = 3.6                                                    # ESTIMATED: cards are 0.8-1.05 x the crown radius
     lpx = float(np.clip(leaf_m / card_m * n, 7.0, 40.0))
     spr = sprites(asset, lpx)
@@ -344,6 +355,26 @@ def cluster(species, sp, rng, n):
     for x, y, r, z in sorted(pts, key=lambda p: p[3]):
         bough(cv, spr, pal, rng, x, y, r * rng.uniform(1.0, 1.25), r * rng.uniform(0.8, 1.0), z, dens=0.9 * dens,
               top=float(np.clip(1 - y / n, 0, 1)), ragged=0.4)
+    if FORM_V2[0]:
+        # form v2: the spray's heart and underside in shade, as the crown drawings (a lit ball read as a pale blob), a
+        # lobed outline (not the square card filled edge to edge) and a few windows through it, twigs left showing
+        crown_occlusion(cv, n * 0.08, n * 0.92, 0.30, 0.38)
+        yy, xx = np.mgrid[0:n, 0:n] + 0.5
+        th = np.arctan2(yy - c, xx - c)
+        rr = np.hypot(yy - c, xx - c) / (n * 0.5)
+        lobe = 0.80 + 0.10 * np.sin(3 * th + rng.uniform(0, 6.3)) + 0.07 * np.sin(5 * th + rng.uniform(0, 6.3)) \
+            + 0.05 * np.sin(8 * th + rng.uniform(0, 6.3))
+        win = texgen.noise((n, n), (1.0, 1.0), rng, f_lo=2, f_hi=8, beta=1.4)
+        keep = (rr < lobe) & (win > np.quantile(win, 0.16))
+        # whole leaves come out (a leaf whose middle falls in a window or outside the outline), so every edge is
+        # leaf-shaped; cutting the texels left smooth, cheese-hole edges (first try, 15 Dec)
+        ids = cv.ids.ravel()
+        cnt = np.bincount(ids, minlength=cv.nid + 1).astype(float)
+        cy_ = np.bincount(ids, weights=yy.ravel(), minlength=cv.nid + 1) / np.maximum(cnt, 1)
+        cx_ = np.bincount(ids, weights=xx.ravel(), minlength=cv.nid + 1) / np.maximum(cnt, 1)
+        ok = keep[np.clip(cy_.astype(int), 0, n - 1), np.clip(cx_.astype(int), 0, n - 1)]
+        ok[0] = True
+        cv.cov *= ok[cv.ids]
     if sp.get("flowers"):
         _flowers(cv, rng, sp, (3, 7))
     return cv.rgb, cv.cov
@@ -542,3 +573,192 @@ def fringe(W, H, length_m, height_m, rng, solid=0.38):
     fill = cv.rgb.sum(-1) == 0
     cv.rgb[fill] = pal[2] * 0.4
     return np.dstack([cv.rgb, cv.cov])
+
+
+# ----------------------------------------------------------------------------- crown form v2 (15 Dec 2026)
+# Roadside trees read as "blobby, uniformly lit crowns of leaf cards on thin straight trunks" (0.30.0 renders: Braddan
+# Bridge, Glen Helen, Sarah's Cottage, Greeba Castle). The films show something else (2023 onboard 9,000 m Greeba,
+# 15,900 m Creg Willey's, 28,800 m and 33,700 m Ballaugh-Sulby tunnels; Harrison 15,900 m): a thick, often leaning or
+# forked stem; a few big limbs carrying separate masses of leaves with sky and dark limbs between them; each mass lit on
+# its top and dark beneath; the crown's heart and underside near black-olive; one mass yellower or bluer than the next.
+# crown_v2 draws that from a branch skeleton per species (FORM): trunk to a fork, primary limbs at the species' angle,
+# secondaries to the rim, leaf masses at the limb ends. Then a crown-scale occlusion (the interior and the underside
+# darkened from the drawn coverage). SEEN: the look in those frames. ESTIMATED: every number in FORM.
+# Switch: config/materials.yaml settings.tree_form_v2 (textures.py sets FORM_V2); false = the v16r crowns.
+FORM_V2 = [True]
+
+# limbs: primary limbs (lo, hi); angle: from vertical, degrees (lo, hi); mass: leaf mass radius as a share of the crown's
+# smaller half-axis (lo, hi); flat: mass height / width; gap: share of the deep-interior fill left out (sky through the
+# crown); masses: leaf masses per limb (lo, hi); fork: fork height from the card foot as a share of the crown height;
+# sweep: limbs pushed toward +x (wind-bent); crook: limb kinks; ao: crown-scale occlusion strength; under: underside dark.
+FORM = {
+    "oak":      dict(limbs=(4, 6), angle=(48, 78), mass=(0.20, 0.30), flat=0.78, gap=0.30, masses=(2, 4), fork=0.20, crook=0.22, ao=0.41, under=0.44),
+    "ash":      dict(limbs=(3, 4), angle=(22, 42), mass=(0.15, 0.23), flat=0.85, gap=0.50, masses=(2, 3), fork=0.26, crook=0.10, ao=0.34, under=0.36),
+    "sycamore": dict(limbs=(4, 5), angle=(32, 58), mass=(0.25, 0.35), flat=0.82, gap=0.16, masses=(2, 3), fork=0.20, crook=0.12, ao=0.45, under=0.48),
+    "beech":    dict(limbs=(4, 6), angle=(30, 55), mass=(0.22, 0.32), flat=0.62, gap=0.18, masses=(3, 4), fork=0.18, crook=0.08, ao=0.45, under=0.50, droop=0.35),
+    "lime":     dict(limbs=(5, 6), angle=(18, 38), mass=(0.20, 0.28), flat=0.85, gap=0.18, masses=(2, 3), fork=0.16, crook=0.08, ao=0.41, under=0.44),
+    "hawthorn": dict(limbs=(4, 6), angle=(40, 80), mass=(0.18, 0.26), flat=0.76, gap=0.12, masses=(3, 4), fork=0.14, crook=0.30, ao=0.41, under=0.48, sweep=0.45),
+    "horse_chestnut": dict(limbs=(5, 6), angle=(35, 65), mass=(0.27, 0.36), flat=0.80, gap=0.08, masses=(2, 3), fork=0.16, crook=0.10, ao=0.46, under=0.52),
+    "birch":    dict(limbs=(4, 6), angle=(15, 35), mass=(0.12, 0.18), flat=1.10, gap=0.50, masses=(2, 4), fork=0.40, crook=0.06, ao=0.26, under=0.32, droop=0.30),
+    "willow":   dict(limbs=(4, 6), angle=(30, 60), mass=(0.20, 0.30), flat=1.0, gap=0.20, masses=(2, 3), fork=0.15, crook=0.20, ao=0.38, under=0.40, droop=0.60),
+}
+FORM.update({"ash_dying": dict(FORM["ash"], gap=0.65, mass=(0.12, 0.18)), "copper_beech": FORM["beech"], "cherry": dict(FORM["oak"], angle=(35, 60)),
+             "rowan": dict(FORM["ash"], mass=(0.16, 0.24)), "alder": dict(FORM["lime"], gap=0.22), "holly": dict(FORM["lime"], gap=0.06, ao=0.45),
+             "elder": dict(FORM["hawthorn"], sweep=0.2, gap=0.20)})
+
+
+def _blur(a, s):
+    from scipy import ndimage
+    return ndimage.gaussian_filter(a, s, mode="constant")
+
+
+def crown_occlusion(cv, top_y, bot_y, ao=0.30, under=0.36):
+    """Crown-scale shade over everything drawn: the heart of the crown (dense coverage all round) and its underside
+    dark, the sunlit outer top kept. top_y/bot_y: the crown's extent in rows."""
+    n = cv.cov.shape[0]
+    dense = _blur(cv.cov, n * 0.045)
+    inner = np.clip((dense - 0.45) / 0.45, 0, 1)                      # 0 at the rim .. 1 deep inside
+    yy = np.mgrid[0:n, 0:n][0].astype(float)
+    t = np.clip((yy - top_y) / max(bot_y - top_y, 1.0), 0, 1)        # 0 top .. 1 bottom of the crown
+    k = (1 - ao * inner ** 1.3) * (1 - under * t ** 1.8)
+    leaf = cv.depth > 0.41                                            # leaves, not the bark of trunk and limbs
+    k = np.where(leaf, k, 0.55 + 0.45 * k)                            # limbs inside the crown are shaded too
+    cv.rgb *= np.clip(k, 0.28, 1.0)[..., None]
+
+
+def crown_v2(species, sp, rng, n, variant=0, bark=(62, 52, 44)):
+    """Side view of a broadleaf tree drawn from a branch skeleton (see FORM). Returns rgb, cov as crown()."""
+    asset, leaf_m = LEAF_SET.get(species, LEAF_SET["sycamore"])
+    pal = np.array(sp["pal"], float) / 255.0
+    o = sp["outline"]
+    F = FORM.get(species, FORM["sycamore"])
+    cv = Canvas(n, n)
+    barkc = np.array(bark) / 255.0
+    lpx = float(np.clip(leaf_m / 10.0 * n * 1.25, 4.5, 26.0))
+    spr = sprites(asset, lpx)
+    dens = sp.get("dens", 1.0)
+    RX = n * {"oval": 0.36, "narrow": 0.28, "dome": 0.46, "weeping": 0.44, "windswept": 0.40}.get(o, 0.44)
+    RY = n * (0.46 if o != "dome" else 0.42)
+    CY = n * 0.5
+    if variant:                                                       # a second build: narrower, lopsided, higher
+        RX *= rng.uniform(0.80, 0.92)
+        RY *= rng.uniform(0.84, 0.94)
+        CY = n * 0.04 + RY
+    sweep = float(F.get("sweep", 0.0))
+    side = 1.0 if (sweep or not variant) else float(rng.choice([-1, 1]))
+    CX = n * 0.5 + (n * side * rng.uniform(0.03, 0.06) if variant else 0.0) + sweep * RX * 0.25
+    top_y, bot_y = CY - RY, CY + RY
+    # trunk: from the card foot (the 3D trunk carries on under it) to the fork, thick, leaning a little to the crown
+    fork_y = bot_y - (bot_y - top_y) * F["fork"] * rng.uniform(0.8, 1.2)
+    fx = n * 0.5 + (CX - n * 0.5) * 0.5 + rng.normal(0, n * 0.01)
+    w_tr = n * rng.uniform(0.024, 0.032)
+    limb(cv, rng, n * 0.5, n * 0.999, fx, fork_y, w_tr, w_tr * 0.72, barkc)
+    if rng.random() < 0.35 and species not in ("birch", "lime", "holly"):       # a twin stem from low down
+        fy2 = fork_y + (n - fork_y) * 0.45
+        limb(cv, rng, n * 0.5, fy2, fx + rng.choice([-1, 1]) * RX * 0.35, fork_y - RY * 0.25, w_tr * 0.7, w_tr * 0.45, barkc * 0.92)
+    small = min(RX, RY)
+    r_lo, r_hi = small * F["mass"][0], small * F["mass"][1]
+    # leaf masses spread over the crown's outline (wind-bent: flat-topped, the windward side cut back), dropped in
+    # coherent windows by a low-frequency field so the gaps read as holes through the crown, not as speckle
+    rx_in, ry_in = min(RX, n * 0.5 - r_hi * 1.15 - 6), RY - r_hi * 0.55
+    holes = texgen.noise((n, n), (1.0, 1.0), rng, f_lo=2, f_hi=7, beta=1.4)
+    cut = np.quantile(holes, F["gap"] * 0.75)
+    cand = []
+    for _ in range(4000):
+        u, v = rng.uniform(-1, 1, 2)
+        if u * u + v * v > 1:
+            continue
+        x, y = CX + u * rx_in, CY + v * ry_in
+        if sweep and (y < top_y + RY * (0.80 - 0.70 * (x - CX + RX) / (2 * RX)) or x < CX - RX * 0.85):
+            continue                                                  # wind-bent: low on the windward side, streaming to leeward
+        r = rng.uniform(r_lo, r_hi) * (1.15 - 0.3 * max(v, 0))          # smaller masses low down
+        if all((x - c[0]) ** 2 + (y - c[1]) ** 2 > (0.62 * (r + c[2])) ** 2 for c in cand):
+            cand.append((x, y, r))
+    # trunk fork and primary limbs, each toward a sector of the crown
+    nl = int(rng.integers(F["limbs"][0], F["limbs"][1] + 1))
+    prim = []
+    for k in range(nl):
+        u = (k + rng.uniform(0.25, 0.75)) / nl * 2 - 1
+        ang = math.radians(F["angle"][0] + (F["angle"][1] - F["angle"][0]) * abs(u) ** 0.8) * (1 if u >= 0 else -1)
+        ang += sweep * 0.9 * (1 - abs(u)) + sweep * 0.3
+        L = (fork_y - top_y) * rng.uniform(0.50, 0.70)
+        x1 = float(np.clip(fx + math.sin(ang) * L * (RX / RY) ** 0.6, CX - RX * 0.75, CX + RX * 0.75))
+        y1 = float(np.clip(fork_y - math.cos(ang) * L, top_y + RY * 0.3, fork_y - 6))
+        limb(cv, rng, fx, fork_y + 2, x1, y1, w_tr * 0.60, w_tr * 0.28, barkc * rng.uniform(0.85, 1.0), sag=F["crook"] * L * rng.normal(0, 0.3))
+        prim.append((fx, fork_y, x1, y1))
+    masses = []                                                       # (x, y, rx, ry, z, top, hue)
+    for x, y, r in cand:
+        # the nearest point on a primary limb carries it: a secondary limb out to the mass (seen in the gaps)
+        best = None
+        for x0, y0, x1, y1 in prim:
+            for t in (0.45, 0.75, 1.0):
+                px, py = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+                d = (px - x) ** 2 + (py - y) ** 2
+                if best is None or d < best[0]:
+                    best = (d, px, py, t)
+        drop = holes[int(np.clip(y, 0, n - 1)), int(np.clip(x, 0, n - 1))] < cut
+        if not drop or rng.random() < 0.5:
+            limb(cv, rng, best[1], best[2], x, y + (0 if drop else r * 0.3), w_tr * 0.26 * (1.1 - 0.4 * best[3]), 1.0,
+                 barkc * rng.uniform(0.75, 0.95), sag=F.get("droop", 0) * r * 0.5)
+        if drop:
+            continue
+        masses.append((x, y, r * rng.uniform(1.0, 1.25), r * F["flat"] * rng.uniform(0.85, 1.1), rng.uniform(-1, 1),
+                       float(np.clip(1 - (y - top_y) / (2 * RY), 0, 1)), rng.normal(0, 0.05)))
+    # deep interior: dark leaves behind the masses, with holes (sky) by the species' gap
+    for x, y, rx, ry, z, tp, h in masses:
+        if rng.random() > F["gap"]:
+            bough(cv, spr, pal * 0.30, rng, x + rng.normal(0, rx * 0.2), y + ry * 0.25, rx * 0.8, ry * 0.7, -1.0, dens=0.45 * dens, top=0.2)
+    for x, y, rx, ry, z, tp, h in sorted(masses, key=lambda m: m[4]):
+        p = pal * np.array([1 + h, 1.0, 1 - h * 1.5]) * rng.uniform(0.92, 1.06)
+        bough(cv, spr, p, rng, x, y, rx, ry, z, dens=dens, top=tp, ragged=0.34)
+    if sp.get("twigs"):                                               # ash dieback: bare grey twigs out of the top
+        for _ in range(22):
+            a = rng.uniform(-2.6, -0.5)
+            limb(cv, rng, CX + rng.uniform(-0.5, 0.5) * RX, CY, CX + math.cos(a) * RX * rng.uniform(0.7, 1.1),
+                 CY + math.sin(a) * RY * rng.uniform(0.7, 1.1), 1.2, 0.5, np.array([0.50, 0.48, 0.44]))
+    crown_occlusion(cv, top_y, bot_y, F["ao"], F["under"])
+    if sp.get("flowers"):
+        _flowers(cv, rng, sp)
+    return cv.rgb, cv.cov
+
+
+def pine_v2(species, sp, rng, n, variant=0, bark=(128, 76, 50)):
+    """Scots pine as the glens and shelter belts show it: a tall stem, grey-brown below and orange-red in the crown,
+    a few long limbs and flat, separate plates of needles lit on top, dark beneath, sky between them."""
+    asset, leaf_m = LEAF_SET.get(species, LEAF_SET["pine"])
+    pal = np.array(sp["pal"], float) / 255.0
+    cv = Canvas(n, n)
+    spr = sprites(asset, float(np.clip(leaf_m / 12.0 * n * 1.25, 4.5, 26.0)))
+    top_y = n * (0.04 if not variant else 0.03)
+    base_y = n * (0.60 if not variant else 0.46)                      # lowest plate
+    lean = rng.normal(0, n * 0.04)
+    low = np.array([0.42, 0.36, 0.30]) * 0.95
+    high = np.array([0.66, 0.40, 0.26])
+    tx_top = n * 0.5 + lean
+    for i in range(24):                                               # stem in pieces: grey-brown low, orange high
+        t0, t1 = i / 24, (i + 1) / 24
+        y0, y1 = n * 0.999 + (top_y + n * 0.06 - n * 0.999) * t0, n * 0.999 + (top_y + n * 0.06 - n * 0.999) * t1
+        c = low + (high - low) * np.clip((t0 - 0.35) / 0.4, 0, 1)
+        limb(cv, rng, n * 0.5 + lean * t0 ** 1.5, y0, n * 0.5 + lean * t1 ** 1.5, y1, n * (0.022 - 0.014 * t0), n * (0.022 - 0.014 * t1), c)
+    plates = []
+    k_ = int(rng.integers(7, 10))
+    for k in range(k_):
+        t = (k + rng.uniform(0.1, 0.9)) / k_
+        y = top_y + (base_y - top_y) * t
+        sx = n * 0.5 + lean * (1 - t) ** 1.5
+        sgn = 1 if k % 2 else -1
+        reach = n * rng.uniform(0.16, 0.40) * (0.5 + 0.5 * t) if k else n * 0.12
+        x1 = float(np.clip(sx + sgn * reach, n * 0.06 + reach * 0.55, n * 0.94 - reach * 0.55))
+        y1 = y - reach * rng.uniform(0.15, 0.45)
+        limb(cv, rng, sx, y + n * 0.02, x1, y1, n * 0.007, 1.3, high * 0.9, sag=-reach * 0.1)
+        plates.append((x1, y1, reach * rng.uniform(0.45, 0.65), reach * rng.uniform(0.16, 0.24)))
+        if reach > n * 0.2 and rng.random() < 0.7:
+            xm = sx + (x1 - sx) * 0.45
+            plates.append((xm, y1 + (y - y1) * 0.4 - n * 0.02, reach * 0.35, reach * 0.14))
+    plates.append((n * 0.5 + lean, top_y + n * 0.06, n * 0.12, n * 0.07))
+    for x, y, rx, ry in plates:
+        bough(cv, spr, pal * 0.32, rng, x, y + ry * 0.4, rx * 0.95, ry * 0.7, -1.0, dens=0.7, top=0.1)
+    for x, y, rx, ry in plates:
+        bough(cv, spr, pal * rng.uniform(0.92, 1.08), rng, x, y - ry * 0.15, rx, ry * 0.85, rng.uniform(-0.3, 1), dens=1.2, top=0.9, ragged=0.4)
+    crown_occlusion(cv, top_y, base_y + n * 0.06, 0.35, 0.5)
+    return cv.rgb, cv.cov

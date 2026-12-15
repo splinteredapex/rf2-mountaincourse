@@ -361,6 +361,44 @@ To check in the game:
 - the sun flecks at Shadows Medium (shadow-map resolution) and whether they shimmer at speed;
 - fps in the Glen Helen and Ballacraine tunnels against 0.21.0.
 
+## Tree form v2 (15 Dec 2026)
+
+Fault: in the 0.30.0 renders (Braddan Bridge, Glen Helen, Sarah's Cottage, Greeba Castle, Cronk-y-Voddy) the near trees
+read as blobby, evenly lit crowns of leaf cards on thin straight trunks. SEEN in the films (2023 onboard 7,300 m R,
+9,000 m Greeba, 15,200 m and 15,900 m Glen Helen to Creg Willey's, 28,800 m and 33,700 m Ballaugh-Sulby tunnels;
+Harrison 15,900 m): thick stems that lean, most of them toward the road; ivy up the stem to the fork; a few big limbs
+carrying separate masses of leaves with sky and dark limbs between; each mass lit on top and dark beneath; the heart and
+underside of the crown near black-olive; dieback ash with bare twig tops. ESTIMATED: every number below.
+
+Two switches, both on:
+
+| Switch | What it does |
+| --- | --- |
+| `settings.tree_form_v2` (config/materials.yaml; texture step) | `leafart.crown_v2`: each broadleaf crown cell drawn from a branch skeleton per species (`leafart.FORM`): a thick stem to a fork, primary limbs at the species' angle (ash upswept 22-42 degrees, oak spreading 48-78, beech layered and flat masses, sycamore and horse chestnut dense, hawthorn and elder wind-bent: low on the windward side, streaming to leeward), leaf masses spread over the outline and dropped in coherent windows (gap share by species: ash 0.5, oak 0.3, beech 0.18, sycamore 0.16), a limb out to every mass (and to half the dropped ones: bare limbs in the gaps), each mass its own hue; then a crown-scale occlusion (`crown_occlusion`: the heart and the underside darkened from the drawn coverage). `pine_v2`: Scots pine as a grey-brown stem turning orange-red in the crown, 7-10 limbs with flat needle plates lit on top. Leaf clusters (`veg_clusters`): the same occlusion, a lobed outline and windows, whole leaves removed so every edge is leaf-shaped. Same atlases, cells and UVs. Cone species and the cypress keep the v16r drawing |
+| `scenery.near_trees.form_v2` (config/course.yaml; scenery build) | Every broadleaf tree leans 1-7 degrees, 60 % of those within 8 m of the edge toward the road, the stem carrying the lean to the crown (a crown not lifted clear of the road is not leaned into it); stronger taper (0.5) and root flare; roadside film trees' stems by species girth (oak 1.3, sycamore and beech 1.2). Ivy: 30 % of near-road broadleaf trees, 85 % where a film note names ivy (`Scenery._ivy_at`), the bark's vertex colour x [0.40, 0.52, 0.30] up 35-90 % of the stem, fading over 1.5 m. Near limbs fork once (+3-sided branch). Crown cards: vertex value 0.70 at the foot to 1.04 at the top; clusters 0.68-1.05 by height in the crown; a per-card hue wander (0.05); the per-tree tint on every tree, not only those within 30 m. Clusters per tree 12 roadside / 9 near (were 14 / 11): pays for the forks in alpha area |
+
+**Vertex colour on the leaf atlases.** `veg_crowns` and `veg_clusters` were IBL materials with VERTEXCOLOR off
+(`textures.vertex_colour_ignored` listed both), so the game dropped the 14 Dec per-tree tint: it showed only offline.
+`pbr.scenery.materials.veg_crowns/veg_clusters: {vertex_colour: true}` turns it on (veg_shrubs and hedge_edge are
+cut-outs drawn with it already). To check in the game: crowns darker beneath, trees not all one green; if the leaves turn
+black or white, set both back to `{}` (the vertex shading is then lost, nothing else).
+
+Cost: see the table below (section builds, `tools/alpha_cost.py`, the rig's three screens, switch off then on).
+Each tree draws from its own generator, so switching either part moves nothing else in the scenery.
+
+| Section (550 m) | Worst view triangles off -> on (`view_budget.py --step 25`) | Objects | Alpha area at three stations, off -> on (`alpha_cost.py`, foliage kinds) |
+| --- | --- | --- | --- |
+| Greeba 8.80-9.35 km | 487,171 -> 496,019 (+8.8 k) | 218 -> 219 | 8,950: 12.64 -> 13.31; 9,050: 13.65 -> 13.60; 9,200: 9.30 -> 9.93 |
+| Glen Helen 14.95-15.5 km | 355,021 -> 363,323 (+8.3 k) | 188 -> 187 | 15,050: 16.94 -> 16.69; 15,200: 20.26 -> 19.75; 15,350: 16.55 -> 16.26 |
+| Creg Willey's 15.7-16.25 km | 363,817 -> 373,693 (+9.9 k) | 189 -> 188 | 15,850: 11.91 -> 11.35; 15,950: 8.26 -> 8.58; 16,050: 6.05 -> 5.92 |
+| Ballaugh-Sulby 28.55-29.1 km | 324,262 -> 325,800 (+1.5 k) | 182 -> 182 | 28,700: 10.49 -> 9.23; 28,850: 12.43 -> 12.23; 29,000: 10.55 -> 9.39 |
+| Governor's 59.55-60.1 km | 518,734 -> 530,116 (+11.4 k) | 251 -> 250 | 59,900: 23.16 -> 22.02; 59,980: 20.54 -> 20.04; 60,050: 7.62 -> 7.49 |
+
+Alpha area: 12 of 15 stations down (by up to 12 %), Greeba 8,950 and 9,200 up 5-7 % (crowns leaning into the view from
+the road side) and 15,950 up 4 %; summed over the 15 stations 200.3 -> 195.8 (-2.3 %). Triangles +0.5-2.7 % of the worst
+view (the forked limbs and the trunks' extra flare; the clusters fall); lap-wide ESTIMATED +15-25 k in the worst view.
+Textures: no new file, no size change.
+
 ## Near-field hedgerow foliage (14 Dec 2026)
 
 Hedges and sod banks within about 20 m of the rider read as textured shapes: a leaf-textured shell with a fringe strip, a
