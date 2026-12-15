@@ -199,6 +199,13 @@ the paint was kept by the road-paint rule). Release them with `unlock` in a buil
 A proof run with a scratch anchor (video_harrison 195 s, +60 m) re-placed the 22 film rows between its neighbours,
 moved no locked row and named the 7 kept race-day rows under it. Tests: `tests/test_film_survey_locks.py`.
 
+**Kept rows settled** (15 Dec, `docs/survey-kept-audit.md`): each of the 120 was checked against its film frame,
+the anchors and the map. 116 released (the film's placement is right: they predated the km-12, Kate's Cottage, Nook
+and Guthrie's anchors), 3 made `hand` (they abut a hand fix), 1 fixed by hand (Greeba Bridge: a stop line on the
+Mill Road mouth, 10,578). One `merge` moved the 116 (2025 film at the Hawthorn-Ballacraine up to 212 m back; 2023
+film Keppel-Creg and the Nook paint and race-day rows 1-72 m on; every paint move listed there); `merge --dry-run`
+then moves 0. No `kept` row is left: 38 rows locked, all `hand`.
+
 **The check** (`pipeline/survey_alignment.py`; in every `merge`, in `film_survey.py check`, and in every build from
 `Scenery.build`): each film's `junction_road` rows against the mapped mouths on their side, and its `building` rows
 against the mapped footprints on their side (0 where they overlap, otherwise the gap along the road); med and high

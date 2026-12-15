@@ -808,7 +808,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 10599,10785,L,people,none@,,,,high,video_2023,218.6,222.6,
 10607,10615,R,people,few@behind_barrier,,1,1 head behind red-white blocks,low,video_2023,218.8,219.0,
 10615,11884,R,people,none@,,,,high,video_2023,219.0,240.7,
-10616,11687,L,barrier,none,,,,med,video_harrison,184.4,196.8,kept@10616
+10616,11540,L,barrier,none,,,,med,video_harrison,184.4,196.8,
 10616,10661,L,people,few@verge,,2,3-4 figures in orange/yellow/blue behind hedge; may be marshals,low,video_harrison,184.4,185.1,
 10616,10721,R,people,none@,,,,med,video_harrison,184.4,186.0,
 10620,10633,R,barrier,crowd_barrier_yellow,mid,2,in gap beside road sign,high,video_2023,219.1,219.4,
@@ -831,15 +831,15 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 10875,10896,L,barrier,tape,low,1,rope on wooden trestles with small red flags along car park edge,high,video_2023,224.3,224.7,
 10875,10974,L,furniture,cars,,5+,20+ motorbikes and about 8 cars in pub car park,high,video_2023,224.3,226.1,
 10875,10891,L,people,few@behind_barrier,,2,2 seated on chairs behind rope at car park edge,high,video_2023,224.3,224.6,
-10877,10959,L,people,group@pavement,,2,about 10-12 standing by white building and low wall; some on/behind wall; parked vehicles behind,med,video_harrison,188.2,189.4,kept@10877
+10877,10941,L,people,group@pavement,,2,about 10-12 standing by white building and low wall; some on/behind wall; parked vehicles behind,med,video_harrison,188.2,189.4,
 10891,10941,L,people,crowd@building,,1,about 25: standing in car park then standing and seated behind pub front wall,high,video_2023,224.6,225.5,
 10892,10892,L,furniture,cars,,3-5,red car parked by building beside spectators,med,video_harrison,188.4,188.4,
 10896,10935,L,barrier,none,,,,high,video_2023,224.7,225.4,
-10906,10906,L,marshal,marshals,,1,2 in orange standing at roadside before the spectators; no flag seen,high,video_harrison,188.6,188.6,kept@10904
+10904,10904,L,marshal,marshals,,1,2 in orange standing at roadside before the spectators; no flag seen,high,video_harrison,188.6,188.6,
 10935,10969,L,barrier,tape,low,1,rope on wooden trestles with small red flags along car park edge,high,video_2023,225.4,226.0,
+10935,10935,L,furniture,van,,2,white van in roadside pull-in with 1-2 cars,high,video_harrison,189.3,189.3,
 10941,10969,L,people,group@behind_barrier,,2,"about 6 standing behind rope on trestles, parked cars behind",high,video_2023,225.5,226.0,
-10950,10950,L,furniture,van,,2,white van in roadside pull-in with 1-2 cars,high,video_harrison,189.3,189.3,kept@10935
-10959,11346,L,people,none@,,,,high,video_harrison,189.4,193.3,kept@10941
+10941,11253,L,people,none@,,,,high,video_harrison,189.4,193.3,
 10969,11232,L,barrier,none,,,,high,video_2023,226.0,230.4,
 10969,11226,L,people,none@,,,,high,video_2023,226.0,230.3,
 10974,10974,L,furniture,van,,5+,blue and white lorry or van at far end of car park,med,video_2023,226.1,226.1,
@@ -855,55 +855,55 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 11238,11276,L,barrier,none,,,,high,video_2023,230.5,231.1,
 11238,11263,L,people,none@,,,,high,video_2023,230.5,230.9,
 11244,11257,L,furniture,tent,,3-5,white-grey gazebo roof behind high wall,med,video_2023,230.6,230.8,
+11253,11418,L,people,crowd@wall,,1,about 30+; seated and standing behind low wall/hedge; 1-2 rows; continuous; about 5 at building corner at start,high,video_harrison,193.3,195.2,
 11263,11307,L,people,group@bank_top,,1,"about 8 seated on hedge bank top, 1 row",high,video_2023,230.9,231.6,
 11276,11282,L,barrier,sheeted_fence,mid,3-5,blue sheet behind bank top; white tarpaulin beside it,low,video_2023,231.1,231.2,
 11282,11468,L,barrier,none,,,,high,video_2023,231.2,234.2,
 11307,11382,L,people,group@wall,,1,"about 14 seated on field wall, 1 row, coats on wall; last 4 standing behind hedge",high,video_2023,231.6,232.8,
-11346,11542,L,people,crowd@wall,,1,about 30+; seated and standing behind low wall/hedge; 1-2 rows; continuous; about 5 at building corner at start,high,video_harrison,193.3,195.2,kept@11253
+11367,11367,L,flag,feather_flag,,2,tall thin purple/blue flag or pole among the crowd,low,video_harrison,194.6,194.6,
 11382,11878,L,people,none@,,,,high,video_2023,232.8,240.6,
 11388,11388,L,barrier,straw_bales,low,1,black wrapped bales at hedge,med,video_2023,232.9,232.9,
 11407,11407,L,barrier,red_white_blocks,low,1,single orange-red block by marshal post,low,video_2023,233.2,233.2,
+11418,11461,L,people,unclear@,,,blur; red blobs lower left may be people or flowers,low,video_harrison,195.2,195.7,
 11419,11437,L,marshal,post,,2,"several orange/yellow marshals, scaffold frame and yellow-black board at junction",med,video_2023,233.4,233.7,
+11461,11893,L,people,none@,,,,med,video_harrison,195.7,202.1,
 11468,11480,L,barrier,straw_bales,mid,0,2-3 black wrapped round bales at start of air fence,high,video_2023,234.2,234.4,
 11480,11560,L,barrier,air_fence,mid,0,"red with white MOTUL lettering, last 15 m plain white and red sections; road side of hedge, outside of right bend",high,video_2023,234.4,235.7,
-11480,11480,L,flag,feather_flag,,2,tall thin purple/blue flag or pole among the crowd,low,video_harrison,194.6,194.6,kept@11367
-11542,11592,L,people,unclear@,,,blur; red blobs lower left may be people or flowers,low,video_harrison,195.2,195.7,kept@11418
+11540,11594,L,barrier,air_fence,mid,0,red with white lettering; continuous along left kerb in front of hedge; road side of permanent edge,med,video_harrison,196.8,197.8,
 11560,12231,L,barrier,none,,,,high,video_2023,235.7,247.8,
-11592,12080,L,people,none@,,,,med,video_harrison,195.7,202.1,kept@11461
+11594,12285,L,barrier,none,,,,med,video_harrison,197.8,209.9,
 11618,11618,L,barrier,padding,high,0,red and white pad on pole,med,video_2023,236.6,236.6,
+11645,11645,L,barrier,padding,high,1,red-and-white wrapped leaning pole or post,low,video_harrison,198.7,198.7,
 11681,11681,L,barrier,padding,low,0,red pad at foot of sign post,high,video_2023,237.6,237.6,
-11687,11758,L,barrier,air_fence,mid,0,red with white lettering; continuous along left kerb in front of hedge; road side of permanent edge,med,video_harrison,196.8,197.8,kept@11540
-11758,12285,L,barrier,none,,,,med,video_harrison,197.8,209.9,kept@11594
-11823,11823,L,barrier,padding,high,1,red-and-white wrapped leaning pole or post,low,video_harrison,198.7,198.7,kept@11645
+11774,11774,L,furniture,cars,,3-5,1 grey car by white house,low,video_harrison,200.9,200.9,
+11819,11819,R,marshal,marshals,,1,2 in orange on verge; no flag seen,high,video_harrison,201.4,201.4,
 11824,11824,R,marshal,marshals,,1,2 in yellow/orange on verge,med,video_2023,239.8,239.8,
 11878,11924,L,people,few@verge,,1,"3 single standing people spaced out in hedge gaps, one with camera",med,video_2023,240.6,241.3,
 11884,11898,R,people,few@wall,,1,"1 standing at wall gap, blue top",high,video_2023,240.7,240.9,
+11893,12027,L,people,few@bank_top,,1,2-4 per frame seated or standing on hedge bank; one in red jacket,med,video_harrison,202.1,203.7,
 11898,12522,R,people,none@,,,,high,video_2023,240.9,258.1,
 11924,12067,L,people,none@,,,,high,video_2023,241.3,243.6,
-11986,11986,L,furniture,cars,,3-5,1 grey car by white house,low,video_harrison,200.9,200.9,kept@11774
-12025,12025,R,marshal,marshals,,1,2 in orange on verge; no flag seen,high,video_harrison,201.4,201.4,kept@11819
+12027,12064,L,people,few@verge,,1,3: one standing with camera; two crouched or seated,med,video_harrison,203.7,204.3,
 12033,12033,L,barrier,straw_bales,low,1,dark wrapped object on verge by tree,low,video_2023,243.0,243.0,
+12064,12102,L,people,group@bank_top,,2,about 6 seated on bank; 2 standing by a motorbike at 12110,med,video_harrison,204.3,205.0,
 12067,12095,L,people,few@verge,,1,"1 seated close, 2-3 standing further on at field edge",high,video_2023,243.6,244.1,
-12080,12170,L,people,few@bank_top,,1,2-4 per frame seated or standing on hedge bank; one in red jacket,med,video_harrison,202.1,203.7,kept@11893
+12087,12087,L,furniture,cars,,2,motorbike beside 2 standing spectators,med,video_harrison,204.7,204.7,
 12095,12133,L,people,none@,,,,high,video_2023,244.1,244.9,
+12102,12155,L,people,group@verge,,1,about 6 seated on verge; 3-4 standing in dark clothes at 12170,high,video_harrison,205.0,206.1,
+12131,12131,L,furniture,cars,,2,parked motorbikes on verge; count unclear,low,video_harrison,205.6,205.6,
 12133,12158,L,people,few@verge,,1,"3: 1 seated, 2 standing on grass verge",high,video_2023,244.9,245.5,
+12155,12175,L,people,none@,,,,med,video_harrison,206.1,206.6,
 12158,12188,L,people,none@,,,,high,video_2023,245.5,246.3,
-12170,12191,L,people,few@verge,,1,3: one standing with camera; two crouched or seated,med,video_harrison,203.7,204.3,kept@12027
+12175,12207,L,people,few@verge,,1,2-3 standing; one with camera,high,video_harrison,206.6,207.4,
 12188,12228,L,people,few@verge,,1,"2 pairs standing by trees, one with camera",high,video_2023,246.3,247.7,
-12191,12210,L,people,group@bank_top,,2,about 6 seated on bank; 2 standing by a motorbike at 12110,med,video_harrison,204.3,205.0,kept@12064
-12203,12203,L,furniture,cars,,2,motorbike beside 2 standing spectators,med,video_harrison,204.7,204.7,kept@12087
-12210,12232,L,people,group@verge,,1,about 6 seated on verge; 3-4 standing in dark clothes at 12170,high,video_harrison,205.0,206.1,kept@12102
-12222,12222,L,furniture,cars,,2,parked motorbikes on verge; count unclear,low,video_harrison,205.6,205.6,kept@12131
+12207,12244,L,people,none@,,,,med,video_harrison,207.4,208.4,
+12215,12215,L,marshal,marshals,,1,1 small orange figure at roadside,low,video_harrison,207.6,207.6,
 12228,12228,L,furniture,portaloo,,2,"blue, on verge by field gate",high,video_2023,247.7,247.7,
 12228,12251,L,people,group@verge,,2,about 6 standing on verge by field gate and portaloo,high,video_2023,247.7,248.8,
 12231,12240,L,barrier,crowd_barrier_grey,mid,1,grey steel gate or barrier at field entrance,low,video_2023,247.8,248.2,
-12232,12239,L,people,none@,,,,med,video_harrison,206.1,206.6,kept@12155
-12239,12248,L,people,few@verge,,1,2-3 standing; one with camera,high,video_harrison,206.6,207.4,kept@12175
 12240,12266,L,barrier,none,,,,high,video_2023,248.2,249.6,
-12248,12258,L,people,none@,,,,med,video_harrison,207.4,208.4,kept@12207
-12251,12251,L,marshal,marshals,,1,1 small orange figure at roadside,low,video_harrison,207.6,207.6,kept@12215
+12244,12290,L,people,group@junction,,3-5,dark figures at junction mouth (Ballacraine); about 6-10; small in frame,med,video_harrison,208.4,210.1,
 12251,12266,L,people,group@garden,,2,about 5 behind wall among white plastic chairs and tables,high,video_2023,248.8,249.6,
-12258,12290,L,people,group@junction,,3-5,dark figures at junction mouth (Ballacraine); about 6-10; small in frame,med,video_harrison,208.4,210.1,kept@12244
 12266,12299,L,barrier,crowd_barrier_yellow,mid,1,"along road edge, crowd behind",high,video_2023,249.6,251.2,
 12266,12304,L,people,crowd@behind_barrier,,2,15+ standing behind yellow barriers on approach to junction,med,video_2023,249.6,251.4,
 12285,12311,L,barrier,boards,low,0,black boards with white lettering at left kerb at Ballacraine; lettering not readable,med,video_harrison,209.9,210.9,
@@ -919,12 +919,12 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 12396,13876,L,people,none@,,,heavy lean/blur; red-blue-white blobs are fairing reflections in the screen,med,video_harrison,213.6,241.8,
 12460,12460,R,barrier,padding,high,0,yellow panel on post at hedge; may be a sign,low,video_2023,256.5,256.5,
 12522,12530,R,people,few@bank_top,,3-5,2 on grass bank under tree; may be marshals,med,video_2023,258.1,258.3,
-12530,13271,R,people,none@,,,,high,video_2023,258.3,272.5,kept@12530
+12530,13267,R,people,none@,,,,high,video_2023,258.3,272.5,
 12550,12554,R,barrier,straw_bales,mid,0,black bale at near end of barrier,med,video_2023,258.8,258.9,
 12554,12608,R,barrier,air_fence,mid,0,"alternating plain red and white sections about 1 m high, outside of left bend, road side of bank; could be large water-filled blocks",med,video_2023,258.9,260.3,
 12584,12608,L,barrier,air_fence,mid,0,"blue, no lettering seen, against hedge on road side; could be sheeted bales",med,video_2023,259.7,260.3,
 12608,12880,L,barrier,none,,,,high,video_2023,260.3,266.3,
-12608,13406,R,barrier,none,,,,high,video_2023,260.3,275.5,kept@12608
+12608,13397,R,barrier,none,,,,high,video_2023,260.3,275.5,
 12715,12715,L,marshal,marshals,,2,2 in orange at field gate,med,video_2023,262.8,262.8,
 12817,12826,L,people,few@wall,,1,about 3 heads behind wall end,med,video_2023,265.0,265.2,
 12821,12821,L,barrier,straw_bales,low,0,black wrapped bale at wall end,high,video_2023,265.1,265.1,
@@ -2423,7 +2423,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 40250,40250,L,marshal,marshals,,2,1 in orange at gateway,med,video_2023,841.2,841.2,
 40319,40456,L,barrier,none,,,,med,video_harrison,691.6,694.5,
 40319,40420,L,people,unclear@,,,"sidecar camera banked; red shapes in hedge at 40340, 40380 and 40400, may be people or marshals",low,video_harrison,691.6,693.8,
-40319,43216,R,barrier,none,,,black-and-white kerb at 40940-40960 is permanent,med,video_harrison,691.6,744.0,kept@40319
+40319,43018,R,barrier,none,,,black-and-white kerb at 40940-40960 is permanent,med,video_harrison,691.6,744.0,
 40319,40957,R,people,none@,,,R out of frame in left-banked frames,med,video_harrison,691.6,706.3,
 40321,40321,R,marshal,marshals,,3-5,2 in orange in field behind wall (seen ahead from 40300),high,video_2023,843.1,843.1,
 40325,40547,L,barrier,none,,,,high,video_2023,843.2,848.4,
@@ -2442,7 +2442,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 40532,40544,L,barrier,banner,high,1,red banner with white lettering on frame above marshal post at wall end,high,video_harrison,695.9,696.1,
 40538,40538,L,marshal,post,,1,"2-3 marshals in orange behind rail at wall end, red banner above",high,video_harrison,696.0,696.0,
 40542,40542,L,furniture,portaloo,,3-5,blue portaloo at lay-by,high,video_2023,848.3,848.3,
-40544,42127,L,barrier,none,,,pink object at wall base at 41680 unclear,med,video_harrison,696.1,726.5,kept@40544
+40544,42030,L,barrier,none,,,pink object at wall base at 41680 unclear,med,video_harrison,696.1,726.5,
 40547,40552,L,barrier,straw_bales,mid,3-5,black wrapped round bale at foot of sign pole in lay-by,med,video_2023,848.4,848.5,
 40547,40924,L,people,none@,,,,high,video_2023,848.4,858.1,
 40552,40829,L,barrier,none,,,,high,video_2023,848.5,855.1,
@@ -2746,14 +2746,14 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 50668,50739,R,people,group@hillside,,3-5,"about 15 strung along bank top by fence, standing; 3 nearer the verge at 50680",high,video_harrison,864.0,865.2,
 50694,50738,L,people,few@field,,5+,about 2 lying or sitting in field well back from road; small in frame,low,video_2023,1049.0,1049.9,
 50715,50789,R,people,group@field,,3-5,1 standing in red top about 50775; 3 seated on chairs about 50810; more along fence toward building,high,video_2023,1049.4,1051.2,
-50738,54604,L,people,none@,,,mountain section; only marshals seen (see marshal rows),high,video_2023,1049.9,1127.8,kept@50738
+50738,54640,L,people,none@,,,mountain section; only marshals seen (see marshal rows),high,video_2023,1049.9,1127.8,
 50739,54388,R,people,none@,,,open mountain,high,video_harrison,865.2,927.4,
 50789,50860,R,people,crowd@behind_barrier,,5+,"Bungalow: spectators beside building and behind red and white barrier at tram crossing, about 15 visible",med,video_2023,1051.2,1053.1,
 50800,50821,R,barrier,air_fence,mid,3-5,"black inflatable or wrapped barrier in front of Bungalow building corner, on road side of building",med,video_2023,1051.5,1052.1,
 50800,50800,R,marshal,marshals,,3-5,2 in orange standing by black barrier in front of Bungalow building,med,video_2023,1051.5,1051.5,
 50807,50860,R,furniture,cars,,5+,several cars parked beyond Bungalow building; 1 motorbike at tram crossing,med,video_2023,1051.7,1053.1,
 50821,50856,R,barrier,red_white_blocks,mid,5+,"red and white barrier across tram crossing, crowd behind; seen at distance",low,video_2023,1052.1,1053.0,
-50856,54311,R,barrier,none,,,,high,video_2023,1053.0,1120.2,kept@50856
+50856,54315,R,barrier,none,,,,high,video_2023,1053.0,1120.2,
 50860,52312,R,people,none@,,,,high,video_2023,1053.1,1081.4,
 51441,51463,L,furniture,cars,,3-5,3 cars parked in lay-by,high,video_harrison,877.7,878.0,
 51463,51463,L,marshal,marshals,,3-5,1 in orange-red jacket standing on verge beside lay-by,med,video_harrison,878.0,878.0,
@@ -2778,7 +2778,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 52312,52341,R,people,unclear@,,1,2 small dark shapes at road edge by reflector post after junction; could be people sitting or objects,low,video_2023,1081.4,1082.1,
 52341,54294,R,people,none@,,,,high,video_2023,1082.1,1119.6,
 52349,52349,L,barrier,tyre_stack,mid,5+,dark stack at far end of blue air fence; tyres or black bales,low,video_2023,1082.3,1082.3,
-52349,55319,L,barrier,none,,,,high,video_2023,1082.3,1141.5,kept@52349
+52349,55327,L,barrier,none,,,,high,video_2023,1082.3,1141.5,
 52419,52419,L,marshal,marshals,,2,2 in orange standing by stone wall,high,video_harrison,894.7,894.7,
 52465,52465,L,marshal,marshals,,3-5,1 in orange standing in lay-by by a dark board or box,med,video_2023,1085.0,1085.0,
 52697,52697,R,marshal,marshals,,2,"dark shape and red item at right edge seen ahead, unclear",low,video_harrison,899.5,899.5,
@@ -2803,63 +2803,63 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 54036,54036,R,marshal,marshals,,5+,red figure beside blue vehicle on bank,low,video_harrison,919.9,919.9,
 54081,54081,R,marshal,hut,,2,grey open-fronted box shelter on verge; nobody seen,high,video_2023,1114.1,1114.1,
 54241,54322,R,barrier,red_white_blocks,low,0,red-and-white striped row at right road edge seen ahead; may be painted kerb not blocks,low,video_harrison,923.9,925.9,
-54293,54406,R,people,few@behind_barrier,,5+,a few figures among parked cars and campervans behind blocks; cannot count,low,video_2023,1119.6,1123.1,kept@54294
+54294,54425,R,people,few@behind_barrier,,5+,a few figures among parked cars and campervans behind blocks; cannot count,low,video_2023,1119.6,1123.1,
 54297,54297,R,marshal,marshals,,5+,2 in orange standing left of the shelter,high,video_2023,1119.7,1119.7,
 54302,54302,R,marshal,hut,,5+,Keppel Gate (labelled Windy Corner until 15 Dec; the 2022 road-car film pass): stone shelter with hipped roof on inside of bend,high,video_2023,1119.9,1119.9,hand@54304
-54311,54385,R,barrier,red_white_blocks,mid,3-5,"Windy Corner: row of large red and white blocks along edge of gravel area inside the bend, on road side of parked cars; dark shapes behind first blocks",high,video_2023,1120.2,1122.5,kept@54315
-54320,54320,R,furniture,portaloo,,5+,blue cabin right of Windy Corner shelter; portaloo or small store,med,video_2023,1120.5,1120.5,kept@54325
+54315,54400,R,barrier,red_white_blocks,mid,3-5,"Windy Corner: row of large red and white blocks along edge of gravel area inside the bend, on road side of parked cars; dark shapes behind first blocks",high,video_2023,1120.2,1122.5,
 54322,55433,R,barrier,none,,,,high,video_harrison,925.9,944.5,
-54329,54452,R,furniture,cars,,5+,"20+ cars, vans and campervans parked in rows on the moor behind fence",high,video_2023,1120.8,1124.3,kept@54336
-54344,54389,R,flag,flagpole,,5+,"row of about 5 flags on poles among parked vehicles; mixed colours, some red and white",high,video_2023,1121.3,1122.6,kept@54354
-54385,55371,R,barrier,none,,,,high,video_2023,1122.5,1142.9,kept@54400
+54325,54325,R,furniture,portaloo,,5+,blue cabin right of Windy Corner shelter; portaloo or small store,med,video_2023,1120.5,1120.5,
+54336,54476,R,furniture,cars,,5+,"20+ cars, vans and campervans parked in rows on the moor behind fence",high,video_2023,1120.8,1124.3,
+54354,54404,R,flag,flagpole,,5+,"row of about 5 flags on poles among parked vehicles; mixed colours, some red and white",high,video_2023,1121.3,1122.6,
 54388,54409,R,people,few@field,,5+,1 standing in field below road,med,video_harrison,927.4,927.8,
-54396,54396,R,flag,flagpole,,5+,single red flag on tall pole,med,video_2023,1122.8,1122.8,kept@54412
-54403,54403,R,barrier,padding,mid,2,red cylinder about 1.2 m high on verge; pad round a post or a red post,low,video_2023,1123.0,1123.0,kept@54420
-54406,54441,R,people,none@,,,,high,video_2023,1123.1,1124.0,kept@54425
+54400,55376,R,barrier,none,,,,high,video_2023,1122.5,1142.9,
 54409,55433,R,people,none@,,,crowd visible far ahead at Creg-ny-Baa beyond stretch end,med,video_harrison,927.8,944.5,
-54441,54452,R,people,few@wall,,1,1 photographer with tripod standing right behind stone wall,high,video_2023,1124.0,1124.3,kept@54463
-54452,54618,R,people,none@,,,,high,video_2023,1124.3,1128.1,kept@54476
-54572,54590,R,furniture,cars,,5+,"3 or 4 vehicles, one yellow, parked in yard below road before white house",med,video_2023,1127.1,1127.5,kept@54610
+54412,54412,R,flag,flagpole,,5+,single red flag on tall pole,med,video_2023,1122.8,1122.8,
+54420,54420,R,barrier,padding,mid,2,red cylinder about 1.2 m high on verge; pad round a post or a red post,low,video_2023,1123.0,1123.0,
+54425,54463,R,people,none@,,,,high,video_2023,1123.1,1124.0,
+54463,54476,R,people,few@wall,,1,1 photographer with tripod standing right behind stone wall,high,video_2023,1124.0,1124.3,
+54476,54654,R,people,none@,,,,high,video_2023,1124.3,1128.1,
 54600,54600,R,marshal,marshals,,2,2-3 in orange/red at roadside by white cottage,med,video_harrison,931.1,931.1,
-54604,54622,L,people,few@bank_top,,2,"2 on top of grass bank opposite white house: 1 standing, 1 crouching",high,video_2023,1127.8,1128.2,kept@54640
-54618,54650,R,people,few@verge,,2,about 2 in dark clothes standing with the group of marshals after white house,low,video_2023,1128.1,1128.8,kept@54654
-54622,54734,L,people,none@,,,,high,video_2023,1128.2,1130.6,kept@54658
-54627,54645,R,marshal,marshals,,2,about 6 in orange standing in a group in lay-by just after white house; yellow object at their feet,high,video_2023,1128.3,1128.7,kept@54663
-54645,54645,R,marshal,hut,,3-5,dark green cabin or container behind the marshals,med,video_2023,1128.7,1128.7,kept@54680
-54650,55417,R,people,none@,,,,med,video_2023,1128.8,1144.5,kept@54684
-54734,54773,L,people,few@hillside,,3-5,"2 on open moor: 1 standing, 1 seated",med,video_2023,1130.6,1131.4,kept@54765
-54773,55109,L,people,none@,,,,med,video_2023,1131.4,1137.6,kept@54802
+54610,54627,R,furniture,cars,,5+,"3 or 4 vehicles, one yellow, parked in yard below road before white house",med,video_2023,1127.1,1127.5,
+54640,54658,L,people,few@bank_top,,2,"2 on top of grass bank opposite white house: 1 standing, 1 crouching",high,video_2023,1127.8,1128.2,
+54654,54684,R,people,few@verge,,2,about 2 in dark clothes standing with the group of marshals after white house,low,video_2023,1128.1,1128.8,
+54658,54765,L,people,none@,,,,high,video_2023,1128.2,1130.6,
+54663,54680,R,marshal,marshals,,2,about 6 in orange standing in a group in lay-by just after white house; yellow object at their feet,high,video_2023,1128.3,1128.7,
+54680,54680,R,marshal,hut,,3-5,dark green cabin or container behind the marshals,med,video_2023,1128.7,1128.7,
+54684,55418,R,people,none@,,,,med,video_2023,1128.8,1144.5,
+54765,54802,L,people,few@hillside,,3-5,"2 on open moor: 1 standing, 1 seated",med,video_2023,1130.6,1131.4,
+54802,55125,L,people,none@,,,,med,video_2023,1131.4,1137.6,
 54819,54819,R,furniture,portaloo,,1,blue cabinet-like object on verge with sign post behind; may be bin or box,low,video_harrison,934.6,934.6,
 54974,54989,L,people,few@bank_top,,3-5,"1 standing, dark clothes",high,video_harrison,936.8,937.0,
 54989,55070,L,people,few@bank_top,,3-5,"1-3 scattered on bank, one standing close at 55060",med,video_harrison,937.0,938.1,
 55003,55003,L,flag,flagpole,,3-5,two red flags on poles on small frame with board on bank top; possible marshal post,med,video_harrison,937.2,937.2,
 55070,55093,L,people,few@bank_top,,2,2-3 seated on bank,high,video_harrison,938.1,938.4,
 55093,55190,L,people,group@bank_top,,2,"about 6-10 per frame, standing and seated on grass bank, bags and rugs",high,video_harrison,938.4,939.7,
-55109,55149,L,people,group@verge,,2,"5: 1 standing, 3 sitting on grass, 1 lying by folding chair with red bag",high,video_2023,1137.6,1138.3,kept@55125
-55149,55213,L,people,none@,,,,med,video_2023,1138.3,1139.4,kept@55164
+55125,55164,L,people,group@verge,,2,"5: 1 standing, 3 sitting on grass, 1 lying by folding chair with red bag",high,video_2023,1137.6,1138.3,
+55164,55226,L,people,none@,,,,med,video_2023,1138.3,1139.4,
 55190,55344,L,people,crowd@bank_top,,2,"continuous line seated and standing on bank top, 1-3 rows, about 15+ per 20 m",high,video_harrison,939.7,942.2,
-55213,55273,L,people,group@verge,,2,"about 9: 2 standing on moor path, 2 on chairs behind a road sign, 5 sitting on bank edge; empty folding chairs",high,video_2023,1139.4,1140.5,kept@55226
-55273,55297,L,people,none@,,,,med,video_2023,1140.5,1141.0,kept@55283
-55297,55332,L,people,group@verge,,2,"about 5: 1 lying on grass, 3 sitting at verge, 1 standing further back",high,video_2023,1141.0,1141.8,kept@55305
+55226,55283,L,people,group@verge,,2,"about 9: 2 standing on moor path, 2 on chairs behind a road sign, 5 sitting on bank edge; empty folding chairs",high,video_2023,1139.4,1140.5,
+55283,55305,L,people,none@,,,,med,video_2023,1140.5,1141.0,
+55305,55339,L,people,group@verge,,2,"about 5: 1 lying on grass, 3 sitting at verge, 1 standing further back",high,video_2023,1141.0,1141.8,
 55316,55316,L,marshal,marshals,,2,"1 in yellow hi-vis among spectators on bank, could be steward or police",low,video_harrison,941.6,941.6,
-55319,55357,L,barrier,sheeted_fence,high,5+,"bare Heras mesh panels with no sheet, behind verge on moor side, leading to back of stand",med,video_2023,1141.5,1142.5,kept@55327
-55332,55388,L,flag,flagpole,,5+,about 4 flags on tall poles behind fence: red or orange and white,med,video_2023,1141.8,1143.4,kept@55339
-55332,55388,L,people,none@,,,mesh fence then back of scaffold stand; nobody seen,med,video_2023,1141.8,1143.4,kept@55339
+55327,55363,L,barrier,sheeted_fence,high,5+,"bare Heras mesh panels with no sheet, behind verge on moor side, leading to back of stand",med,video_2023,1141.5,1142.5,
+55339,55391,L,flag,flagpole,,5+,about 4 flags on tall poles behind fence: red or orange and white,med,video_2023,1141.8,1143.4,
+55339,55391,L,people,none@,,,mesh fence then back of scaffold stand; nobody seen,med,video_2023,1141.8,1143.4,
 55344,55433,L,barrier,crowd_barrier_grey,mid,3-5,"galvanised rail/fence on bank top, behind permanent edge; continues into scaffold platform rail",med,video_harrison,942.2,944.5,
 55344,55387,L,people,few@behind_barrier,,3-5,bank top behind rail looks nearly empty,low,video_harrison,942.2,943.1,
 55347,55347,R,marshal,hut,,2,"white sentry-box on the verge edge, open towards oncoming riders, a marshal in an orange tabard standing in it; yellow item beside (14 Dec check: 2023 onboard 1141.4 s shows a white open-fronted box about 1.2 m wide and 2.2 m tall at the kerb, not a timber cabin; ESTIMATED sizes)",high,video_2023,1142.2,1142.2,hand@55353
 55354,55354,L,marshal,marshals,,3-5,1 in orange on bank top by rail,med,video_harrison,942.4,942.4,
-55357,55412,L,barrier,none,,,"back of scaffold stand; gateway about 55410 with 4 orange cones, signs laid down and yellow sacks",med,video_2023,1142.5,1144.3,kept@55363
-55357,55417,L,furniture,stand,,3-5,"scaffold grandstand, tiered, seen from behind then from the side; continues past 55440",high,video_2023,1142.5,1144.5,kept@55363
-55371,55417,R,barrier,boards,mid,2,continuous row of black boards with green lettering (MONSTER readable) on grass verge on road side of hedge; continues past 55440,high,video_2023,1142.9,1144.5,kept@55376
+55363,55414,L,barrier,none,,,"back of scaffold stand; gateway about 55410 with 4 orange cones, signs laid down and yellow sacks",med,video_2023,1142.5,1144.3,
+55363,55418,L,furniture,stand,,3-5,"scaffold grandstand, tiered, seen from behind then from the side; continues past 55440",high,video_2023,1142.5,1144.5,
+55376,55418,R,barrier,boards,mid,2,continuous row of black boards with green lettering (MONSTER readable) on grass verge on road side of hedge; continues past 55440,high,video_2023,1142.9,1144.5,
 55377,55377,L,flag,flagpole,,3-5,2-3 small red flags on poles along rail on bank top,med,video_harrison,942.9,942.9,
 55387,55433,L,people,crowd@grandstand,,3-5,"about 20+ standing on raised platform behind rail, Creg-ny-Baa approach",med,video_harrison,943.1,944.5,
 55387,55399,R,furniture,van,,3-5,white box van or cabin at side road,med,video_harrison,943.1,943.4,
 55387,55387,R,furniture,cars,,3-5,1 silver car parked at side road mouth,high,video_harrison,943.1,943.1,
-55388,55417,L,people,crowd@grandstand,,3-5,"scaffold stand: about 15 visible at near end, plus about 8 sitting on grass bank in front; continues beyond 55440",high,video_2023,1143.4,1144.5,kept@55391
+55391,55418,L,people,crowd@grandstand,,3-5,"scaffold stand: about 15 visible at near end, plus about 8 sitting on grass bank in front; continues beyond 55440",high,video_2023,1143.4,1144.5,
 55399,55433,L,furniture,scaffold,,3-5,"raised scaffold viewing platform with rail, spectators on it",med,video_harrison,943.4,944.5,
-55399,55399,R,furniture,van,,5+,yellow recovery truck parked in lay-by by traffic light pole,high,video_2023,1143.8,1143.8,kept@55402
-55412,55417,L,barrier,banner,mid,3-5,red banner with white lettering on fence beyond gateway; continues past 55440,med,video_2023,1144.3,1144.5,kept@55414
+55402,55402,R,furniture,van,,5+,yellow recovery truck parked in lay-by by traffic light pole,high,video_2023,1143.8,1143.8,
+55414,55418,L,barrier,banner,mid,3-5,red banner with white lettering on fence beyond gateway; continues past 55440,med,video_2023,1144.3,1144.5,
 55422,55474,L,barrier,boards,mid,3-5,"row of dark banners, white and green lettering (Monster), in front of pub; road side of building",high,video_2023,1144.7,1146.9,
 55422,55479,L,people,group@behind_barrier,,3-5,"Creg-ny-Baa pub front behind banners, small in frame; about 6 more standing on scaffold platform",med,video_2023,1144.7,1147.1,
 55422,55472,R,barrier,boards,mid,5+,"row of dark banners, white and green lettering (Monster), against hedge behind grass verge",high,video_2023,1144.7,1146.8,
@@ -3007,7 +3007,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 58758,58813,R,people,few@garden,,3-5,2-3 under garden shelter at 58780; 2 at garden gate at 58800,med,video_2023,1205.0,1206.5,
 58785,58785,R,furniture,tent,,3-5,private garden gazebo,low,video_2023,1205.7,1205.7,
 58799,59295,R,people,none@,,,"59040-59260 banked left, right partly out of view",med,video_harrison,997.9,1011.9,
-58813,59219,R,people,none@,,,,high,video_2023,1206.5,1221.8,kept@58813
+58813,59235,R,people,none@,,,,high,video_2023,1206.5,1221.8,
 58823,58823,L,marshal,marshals,,2,1 in red-orange on bank by fence,low,video_2023,1206.8,1206.8,
 58869,58869,L,marshal,marshals,,1,small red/orange figure by white fence,low,video_harrison,1000.1,1000.1,
 58885,58899,L,barrier,straw_bales,mid,5+,black wrapped bale and white block in side road mouth,med,video_2023,1209.4,1210.6,
@@ -3015,7 +3015,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 58892,58915,R,barrier,boards,mid,5+,yellow and black shield boards on timber fence behind verge,high,video_2023,1210.0,1211.8,
 58894,58923,L,people,unclear@,,,figures and orange seen under the screen on outside of Signpost Corner,low,video_harrison,1001.2,1002.5,
 58894,58931,R,barrier,boards,mid,3-5,"4-5 yellow boards with black logo on grass bank inside Signpost Corner, behind black-white kerb",high,video_harrison,1001.2,1002.8,
-58899,59464,L,barrier,none,,,,high,video_2023,1210.6,1228.4,kept@58899
+58899,59503,L,barrier,none,,,,high,video_2023,1210.6,1228.4,
 58899,58899,L,marshal,marshals,,3-5,"2-3 orange at roundabout, blurred",med,video_2023,1210.6,1210.6,
 58899,58982,L,people,none@,,,,high,video_2023,1210.6,1214.8,
 58915,59121,R,barrier,none,,,,high,video_2023,1211.8,1218.8,
@@ -3030,7 +3030,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 59082,59121,L,people,few@bank_top,,3-5,3 on lawn at 59140; 1 seated on bank top at 59160,high,video_2023,1217.8,1218.8,
 59098,59098,L,furniture,footbridge,,0,"permanent green steel footbridge over road, not scaffold",high,video_2023,1218.2,1218.2,
 59109,59109,R,marshal,marshals,,3-5,6 orange standing in junction mouth under footbridge,high,video_2023,1218.5,1218.5,
-59121,59476,L,people,none@,,,,high,video_2023,1218.8,1228.7,kept@59121
+59121,59509,L,people,none@,,,,high,video_2023,1218.8,1228.7,
 59121,59160,R,barrier,boards,mid,1,yellow boards on blue backing round outside of bend,high,video_2023,1218.8,1219.8,
 59141,59162,L,people,few@bank_top,,3-5,1 in light blue beside metal steps,med,video_harrison,1008.0,1008.5,
 59158,59158,L,furniture,scaffold,,3-5,dark metal steps and railed platform on the bank,med,video_harrison,1008.4,1008.4,

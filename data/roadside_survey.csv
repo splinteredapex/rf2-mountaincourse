@@ -3830,7 +3830,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 19067,19076,R,furniture,marshal_post,,,two marshals in orange in front of hedge,high,video_2023,398.4,398.6,
 19071,19098,R,building,house_detached,,,"large white 2-storey house behind lawn, set back",med,video_2023,398.5,399.1,
 19071,19089,R,building,farm,,,grey roofed outbuildings beyond hedge,low,video_2023,398.5,398.9,
-19071,19089,R,edge,open_grass,low,3-5,mown lawn and verge in front of white house to the black-and-white post; cars parked beyond,med,video_2023,398.5,398.8,kept@19071
+19071,19089,R,edge,open_grass,low,3-5,"mown lawn and verge in front of white house to the black-and-white post; cars parked beyond [15 Dec kept-row audit (docs/survey-kept-audit.md): ends at 19,089 where the hand-placed garden-wall row (2023 398.8 s, re-read 15 Dec) starts; the film's 19,085 would overlap it]",med,video_2023,398.5,398.8,hand@19071
 19080,19105,L,edge,hedge,high,0,car2022 stretch 2; ,high,video_car2022,1123.9,1125.3,
 19080,19151,R,edge,stone_wall,high,0,car2022 stretch 2; tall dark slate retaining wall about 3 m with stone steps up at about 19105; white house and outbuildings on top,high,video_car2022,1123.9,1127.9,
 19089,19102,R,edge,stone_wall,mid,1,"low mortared slate garden wall about 1.2-1.5 m from the black-and-white post, the white house's garden and a white bench on its top (re-read 15 Dec from 398.7-399.15 s, review-v0.33.0 finding 5; was part of the lawn row)",med,video_2023,398.8,399.2,hand@19085
@@ -4660,7 +4660,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 23397,23412,L,building,chapel,,,stone with green arched door (was logged R; the frame shows it LEFT; side fix 13 Dec),high,video_harrison,399.7,400.0,hand@23397
 23397,23412,L,edge,building_front,high,1,stone chapel with green arched door at the back of the pavement (was logged R with the white house; side fix 13 Dec),high,video_harrison,399.7,400.0,hand@23397
 23400,23415,L,edge,building_front,,,car2022 stretch 2; wall of chapel at the road edge,high,video_car2022,1358.7,1359.8,
-23400,23428,R,edge,building_front,high,0,"white two- and three-storey houses at the back of the pavement, dark timber gates (the R half of the old chapel row; 2023 489.0-489.3 s)",med,video_2023,489.0,489.5,kept@23398
+23400,23428,R,edge,building_front,high,0,"white two- and three-storey houses at the back of the pavement, dark timber gates (the R half of the old chapel row; 2023 489.0-489.3 s) [15 Dec kept-row audit (docs/survey-kept-audit.md): starts at 23,400 where the fence row before it ends: the R half of the old chapel row, split by hand; the film's 23,398 would overlap 2 m]",med,video_2023,489.0,489.5,hand@23398
 23400,23419,R,edge,fence_timber,mid,1,"car2022 stretch 2; new close-boarded fence, white houses",high,video_car2022,1358.7,1360.1,
 23410,23420,L,edge,garden_wall_low,mid,2,stone/brick garden walls under trees; signboard; a bench (after the stone chapel: 2023 489.0 s; stations moved 13 Dec),med,video_2023,488.9,489.2,hand@23392
 23410,23428,L,edge,unclear,,,paved opening L (lane or drive) beside a stone wall,low,video_2023,489.2,489.5,
@@ -9174,7 +9174,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 58923,58936,R,edge,unclear,,,mouth of the side road on the right,low,video_harrison,1002.5,1003.0,
 58925,58925,R,opening,junction_road,,1,"white give-way line across a red-brown surfaced road mouth on the right, kerb radius",med,video_harrison,1002.6,1002.6,
 58925,58925,R,side_road,open,,,"trees and grass bank behind; seen about 20 m, level; low confidence",low,video_harrison,1002.6,1002.6,
-58930,58944,R,edge,pavement_only,low,0,"painted black-white kerb, narrow tarmac footway, then grass verge and timber fence; stone wall with golden plaques from 58930",high,video_2023,1209.4,1213.3,kept@58885
+58930,58944,R,edge,pavement_only,low,0,"painted black-white kerb, narrow tarmac footway, then grass verge and timber fence; stone wall with golden plaques from 58930 [15 Dec kept-row audit (docs/survey-kept-audit.md): starts at 58,930 where the hand row 2023 1208.7 s (Signpost check 13 Dec, kerb, footway and timber fence 58,872-58,930) ends; the film's 58,885 would lay this row over it. SEEN 1210.6 s: the dark wall with the gold plaques ahead right]",high,video_2023,1209.4,1213.3,hand@58885
 58936,58989,R,edge,sod_bank,low,1,grass bank with trees behind,low,video_harrison,1003.0,1004.6,
 58944,59109,R,edge,sod_bank,mid,1,kerb then grass verge and bank with hedges and timber fences on top; houses behind,high,video_2023,1213.3,1218.5,
 58944,58944,R,furniture,street_lamp,,2,lamp column with arm over road,high,video_2023,1213.3,1213.3,
@@ -9201,7 +9201,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 59056,59056,R,opening,drive,,2,"house drive with gate and steps, marshal beside",low,video_2023,1217.1,1217.1,
 59097,59117,R,building,house_detached,,5+,white modern house with dark roof,low,video_harrison,1007.1,1007.5,
 59097,59097,R,furniture,road_sign,,1,round sign with red ring on a pole,low,video_harrison,1007.1,1007.1,
-59109,59219,L,edge,sod_bank,high,1,"tall grass bank with shrubs, hawthorn blossom and gorse",high,video_2023,1218.5,1221.8,kept@59109
+59109,59235,L,edge,sod_bank,high,1,"tall grass bank with shrubs, hawthorn blossom and gorse",high,video_2023,1218.5,1221.8,
 59109,59153,R,edge,pavement_only,low,0,"raised kerb, marshals standing; wide road with hatching",med,video_2023,1218.5,1219.6,
 59112,59162,L,edge,hedge_bank,high,1,hedge and trees,med,video_harrison,1007.4,1008.5,
 59112,59249,R,edge,unclear,,,hidden by fairing,low,video_harrison,1007.4,1010.8,
@@ -9216,7 +9216,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 59151,59151,L,furniture,footbridge,high,0,"car2022 stretch 4; green lattice footbridge over the road, steps down on the right (anchor 59153)",high,video_car2022,3205.1,3205.1,
 59151,59151,R,furniture,footbridge,high,0,"car2022 stretch 4; green lattice footbridge over the road, steps down on the right (anchor 59153)",high,video_car2022,3205.1,3205.1,
 59153,59153,L,furniture,footbridge,,5+,green steel footbridge over road,high,video_2023,1219.6,1219.6,
-59153,59168,R,edge,unclear,,0,junction mouth on the right,low,video_2023,1219.6,1220.1,kept@59153
+59153,59172,R,edge,unclear,,0,junction mouth on the right,low,video_2023,1219.6,1220.1,
 59153,59153,R,opening,junction_road,,0,wide side road on the right at the footbridge with white give-way markings and hatching,med,video_2023,1219.6,1219.6,
 59153,59153,R,side_road,open,,0,seen about 20 m,low,video_2023,1219.6,1219.6,
 59160,59160,L,furniture,street_lamp,high,1,"car2022 stretch 4; street lamps ~59150, ~59175",high,video_car2022,3205.6,3205.6,

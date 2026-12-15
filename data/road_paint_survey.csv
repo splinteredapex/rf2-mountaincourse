@@ -314,7 +314,7 @@ station_from_m,station_to_m,kind,side,value,colour,confidence,notes,film,t_from_
 2819,3359,centre,C,lane_dashes,white,high,,video_2023,83.0,94.3,2795,3320,,
 2824,2856,edge,L,solid,white,med,,video_2023,83.2,84.1,2800,2830,,
 2824,2856,edge,R,solid,white,low,,video_2023,83.2,84.1,2800,2830,,
-2856,3517,edge,L,none,,med,"grass verge, no line",video_2023,84.1,97.0,2830,3480,,kept@2856
+2856,3558,edge,L,none,,med,"grass verge, no line",video_2023,84.1,97.0,2830,3480,,
 2856,3317,edge,R,broken,white,low,"faint dashes, gaps at side roads",video_2023,84.1,93.7,2830,3280,,
 2893,2893,give_way,R,none,,low,side road right,video_2023,85.1,85.1,2865,2865,,
 2949,2949,give_way,R,give_way_line,white,low,side road right by works,video_2023,86.6,86.6,2925,2925,service,
@@ -772,11 +772,11 @@ station_from_m,station_to_m,kind,side,value,colour,confidence,notes,film,t_from_
 10507,10574,edge,R,solid,white,med,,video_2023,216.2,218.0,10560,10640,,
 10517,10690,edge,R,broken,white,high,broken right edge round the outside of Greeba Bridge and along the hedge (660.6-669.0 s),video_car2022,660.6,670.1,10520,10690,,
 10574,10633,edge,R,none,,med,"side-road mouth (yellow barriers, phone box)",video_2023,218.0,219.3,10640,10700,,
+10578,10578,give_way,R,stop_line,white,low,"closed side road by phone box (yellow barriers); triangle not seen [15 Dec kept-row audit (docs/survey-kept-audit.md): SEEN 2023 218.6 s full frame: a stop line and STOP lettering across the Mill Road mouth behind the yellow barriers, right, beside the bike (anchor 218.1 s = Mill Road 10,578 with the phone box). Was give_way_line at 10,660 snapped to a mouth the map no longer has (the film alone puts it at 10,623, on the hedge); placed on the mapped mouth 10,578, value stop_line]",video_2023,219.1,219.1,10690,10690,unclassified Mill Road,hand@10623
 10613,10647,centre,C,solid_L_broken_R,white,med,double line starts after the island,video_2023,218.9,219.7,10680,10715,,
 10633,10782,edge,R,broken,white,high,edge dashes through village,video_2023,219.3,222.5,10700,10850,,
 10640,10690,centre,C,double_solid,white,high,double solid after the hatch (667.3-669.0 s),video_car2022,667.3,670.1,10640,10690,,
 10647,10782,centre,C,double_solid,white,high,double white through the village,video_2023,219.7,222.5,10715,10850,,
-10660,10660,give_way,R,give_way_line,white,low,closed side road by phone box (yellow barriers); triangle not seen,video_2023,219.1,219.1,10690,10690,service,kept@10623
 10690,10760,centre,C,double_solid,white,high,double solid through the cottages after Greeba Bridge (670.1-673.5 s),video_car2022,670.1,674.0,10690,10760,,
 10690,10725,edge,L,solid,white,high,,video_car2022,670.1,672.1,10690,10725,,
 10725,10760,edge,L,broken,white,high,broken left edge across a side road with a give-way line (672.4-673.5 s),video_car2022,672.1,674.0,10725,10760,,
@@ -889,7 +889,7 @@ station_from_m,station_to_m,kind,side,value,colour,confidence,notes,film,t_from_
 12865,12885,edge,L,broken,white,high,broken across a left lane mouth by the stone parapet,video_car2022,792.8,794.0,12865,12885,,
 12885,13080,edge,L,solid,white,med,thin solid left edge,video_car2022,794.0,804.2,12885,13080,,
 12951,12980,centre,C,warning_dashes,white,low,,video_2023,267.7,268.2,12990,13020,,
-12980,13327,centre,C,lane_dashes,white,high,incl. bridge with white parapets,video_2023,268.2,273.6,13020,13300,,kept@12980
+12980,13321,centre,C,lane_dashes,white,high,incl. bridge with white parapets,video_2023,268.2,273.6,13020,13300,,
 12993,13074,edge,L,solid,white,med,bridge,video_2023,268.4,268.9,13030,13060,,
 12993,13126,race,R,painted_kerb,black,high,black/white kerb blocks on the white-parapet bridge,video_2023,268.4,269.5,13030,13090,,
 13074,13126,edge,L,broken,white,low,across side-road mouth (yellow barriers),video_2023,268.9,269.5,13060,13090,,
@@ -2478,7 +2478,7 @@ station_from_m,station_to_m,kind,side,value,colour,confidence,notes,film,t_from_
 49703,50387,edge,R,solid,white,high,,video_2023,1030.5,1043.7,49660,50400,,
 49757,50387,centre,C,lane_dashes,white,high,,video_2023,1031.5,1043.7,49700,50400,,
 50387,50469,centre,C,lane_dashes,white,high,open moor before Brandywell,video_2023,1043.7,1045.0,50400,50495,,
-50387,55367,edge,L,solid,white,high,continuous solid edge; continues past laybys and track mouths at 51480 52224 52423,video_2023,1043.7,1143.2,50400,55395,,kept@50387
+50387,55372,edge,L,solid,white,high,continuous solid edge; continues past laybys and track mouths at 51480 52224 52423,video_2023,1043.7,1143.2,50400,55395,,
 50387,50772,edge,R,solid,white,high,,video_2023,1043.7,1050.8,50400,50815,,
 50387,55422,yellow,L,none,yellow,high,no yellow lines on the Mountain,video_2023,1043.7,1144.7,50400,55440,,
 50387,55422,yellow,R,none,yellow,high,no yellow lines on the Mountain,video_2023,1043.7,1144.7,50400,55440,,
@@ -2490,7 +2490,7 @@ station_from_m,station_to_m,kind,side,value,colour,confidence,notes,film,t_from_
 50790,50815,edge,R,none,,high,car2022 stretch 4; Brandywell Road mouth,video_car2022,2793.1,2794.2,50790,50815,,
 50803,50803,give_way,R,give_way_line,white,med,Brandywell Road mouth: double broken line across mouth; triangle not seen,video_2023,1051.2,1051.2,50830,50830,secondary Brandywell Road,
 50803,50803,give_way,R,give_way_line,white,med,"car2022 stretch 4; Brandywell Road mouth, broken bars seen",video_car2022,2793.6,2793.6,50800,50800,secondary Brandywell Road,
-50808,54499,edge,R,solid,white,high,continuous; past Windy Corner track mouth and Keppel Gate opening,video_2023,1051.7,1125.4,50850,54520,,kept@50808
+50808,54529,edge,R,solid,white,high,continuous; past Windy Corner track mouth and Keppel Gate opening,video_2023,1051.7,1125.4,50850,54520,,
 50815,54499,edge,R,solid,white,med,car2022 stretch 4; fog: far roadside beyond ~40 m not visible,video_car2022,2794.2,2959.5,50815,54499,,
 50849,50997,centre,C,lane_dashes,white,high,,video_2023,1052.8,1056.3,50890,51040,,
 50997,51092,centre,C,lane_dashes,white,med,dashes look longer here in fisheye; could be warning dashes,video_2023,1056.3,1058.2,51040,51130,,
@@ -2554,45 +2554,45 @@ station_from_m,station_to_m,kind,side,value,colour,confidence,notes,film,t_from_
 54110,54185,centre,C,solid_L_broken_R,white,med,car2022 stretch 4; confirms 2023 54101-54212,video_car2022,2940.1,2943.3,54110,54185,,
 54185,54295,centre,C,lane_dashes,white,low,car2022 stretch 4; 2023 lane_dashes 54212-54273,video_car2022,2943.3,2948.1,54185,54295,,
 54212,54273,centre,C,lane_dashes,white,med,short gap before Keppel Gate,video_2023,1117.2,1118.8,54210,54270,,
-54273,54564,centre,C,double_solid,white,med,"Keppel Gate to Kate's Cottage: two solid lines, fresh",video_2023,1118.8,1126.9,54270,54590,,kept@54273
+54273,54601,centre,C,double_solid,white,med,"Keppel Gate to Kate's Cottage: two solid lines, fresh",video_2023,1118.8,1126.9,54270,54590,,
 54283,54283,give_way,R,none,white,low,Keppel Gate opening; no line seen,video_2023,1119.3,1119.3,54285,54285,track,
 54295,54785,centre,C,double_solid,white,med,car2022 stretch 4; continuous; 2023 low broken_L_solid_R 54564-54622 not seen: both lines solid here,video_car2022,2948.1,2974.2,54295,54785,,
-54395,54395,other,L,green_triangle,green,med,small green outlined triangle painted in lane; likely race/marshal marker,video_2023,1122.7,1122.7,54405,54405,,kept@54412
+54412,54412,other,L,green_triangle,green,med,small green outlined triangle painted in lane; likely race/marshal marker,video_2023,1122.7,1122.7,54405,54405,,
 54499,54564,edge,R,solid,white,low,car2022 stretch 4; 2023 broken 54499-54564 not resolved,video_car2022,2959.5,2963.1,54499,54564,,
-54499,54564,edge,R,broken,white,med,broken edge line along stone wall on approach to Kate's Cottage,video_2023,1125.4,1126.9,54520,54590,,kept@54529
-54564,54622,centre,C,broken_L_solid_R,white,low,at Kate's Cottage the rider-side line looks broken,video_2023,1126.9,1128.2,54590,54650,,kept@54601
+54529,54601,edge,R,broken,white,med,broken edge line along stone wall on approach to Kate's Cottage,video_2023,1125.4,1126.9,54520,54590,,
 54564,54622,centre,C,double_solid,white,med,[car2022 paint] P7 Keppel to Kate's both lines solid: car2022 stretch 4; continuous; 2023 low broken_L_solid_R 54564-54622 not seen: both lines solid here,video_car2022,2963.1,2966.3,54295,54785,,
 54564,55300,edge,R,solid,white,med,car2022 stretch 4,video_car2022,2963.1,2999.1,54564,55300,,
-54564,55303,edge,R,solid,white,high,,video_2023,1126.9,1141.4,54590,55340,,kept@54601
-54622,54852,centre,C,double_solid,white,med,downhill after Kate's; worn near 54850-54890,video_2023,1128.2,1132.9,54650,54890,,kept@54657
+54601,54657,centre,C,broken_L_solid_R,white,low,at Kate's Cottage the rider-side line looks broken,video_2023,1126.9,1128.2,54590,54650,,
+54601,55311,edge,R,solid,white,high,,video_2023,1126.9,1141.4,54590,55340,,
+54657,54878,centre,C,double_solid,white,med,downhill after Kate's; worn near 54850-54890,video_2023,1128.2,1132.9,54650,54890,,
 54785,54850,centre,C,broken_L_solid_R,white,low,car2022 stretch 4; 2023 double_solid to 54852,video_car2022,2974.2,2977.3,54785,54850,,
 54850,55160,centre,C,lane_dashes,white,med,"car2022 stretch 4; deflection arrows ~54900, ~54950; 2023 warning 54948-55081: dash<gap here (low)",video_car2022,2977.3,2992.3,54850,55160,,
-54852,54948,centre,C,lane_dashes,white,med,,video_2023,1132.9,1134.7,54890,54990,,kept@54878
-54862,54872,other,C,yellow_crosses,yellow,low,yellow X marks near centre,video_2023,1133.1,1133.3,54900,54910,,kept@54888
+54878,54970,centre,C,lane_dashes,white,med,,video_2023,1132.9,1134.7,54890,54990,,
+54888,54897,other,C,yellow_crosses,yellow,low,yellow X marks near centre,video_2023,1133.1,1133.3,54900,54910,,
 54900,54900,arrow,C,deflection,white,high,car2022 stretch 4; confirms 2023 54910,video_car2022,2979.7,2979.7,54900,54900,,
-54910,54910,arrow,C,deflection,white,med,curved arrow after double white ends,video_2023,1134.0,1134.0,54950,54950,,kept@54934
-54948,55081,centre,C,warning_dashes,white,med,long dashes,video_2023,1134.7,1137.1,54990,55130,,kept@54970
+54934,54934,arrow,C,deflection,white,med,curved arrow after double white ends,video_2023,1134.0,1134.0,54950,54950,,
 54950,54950,arrow,C,deflection,white,med,car2022 stretch 4,video_car2022,2982.1,2982.1,54950,54950,,
-55033,55280,other,B,yellow_crosses,yellow,high,many small yellow X marks across both lanes on Creg approach,video_2023,1136.3,1140.7,55080,55320,,kept@55052
+54970,55098,centre,C,warning_dashes,white,med,long dashes,video_2023,1134.7,1137.1,54990,55130,,
+55052,55290,other,B,yellow_crosses,yellow,high,many small yellow X marks across both lanes on Creg approach,video_2023,1136.3,1140.7,55080,55320,,
 55080,55080,arrow,R,other,white,low,car2022 stretch 4; small white arrowheads in the right lane; 2023 55095,video_car2022,2988.4,2988.4,55080,55080,,
-55081,55421,centre,C,lane_dashes,white,med,approach to Creg-ny-Baa,video_2023,1137.1,1144.7,55130,55440,,kept@55098
-55095,55095,other,R,white_arrowheads,white,med,pair of small white arrowhead marks near right edge,video_2023,1137.4,1137.4,55145,55145,,kept@55112
+55098,55422,centre,C,lane_dashes,white,med,approach to Creg-ny-Baa,video_2023,1137.1,1144.7,55130,55440,,
+55112,55112,other,R,white_arrowheads,white,med,pair of small white arrowhead marks near right edge,video_2023,1137.4,1137.4,55145,55145,,
 55160,55470,centre,C,lane_dashes,white,high,"car2022 stretch 4; Creg-ny-Baa: dashes continue curving through the bend 55400-55460 (full frames 55400, 55430); CONTRADICTS 2023 none 55421-55470",video_car2022,2992.3,3007.6,55160,55470,,
-55201,55201,other,R,white_arrowheads,white,med,pair of small white arrowhead marks near right edge,video_2023,1139.3,1139.3,55250,55250,,kept@55213
+55213,55213,other,R,white_arrowheads,white,med,pair of small white arrowhead marks near right edge,video_2023,1139.3,1139.3,55250,55250,,
 55300,55370,edge,R,broken,white,high,car2022 stretch 4; Creg gravel apron; confirms 2023 55303-55373,video_car2022,2999.1,3002.5,55300,55370,,
-55303,55373,edge,R,broken,white,med,broken edge across wide service area / layby before Creg-ny-Baa,video_2023,1141.4,1143.4,55340,55400,,kept@55311
+55311,55378,edge,R,broken,white,med,broken edge across wide service area / layby before Creg-ny-Baa,video_2023,1141.4,1143.4,55340,55400,,
 55345,55400,edge,L,broken,white,high,car2022 stretch 4; Creg car park / Back Road mouth; confirms 2023 55367-55410,video_car2022,3001.2,3003.9,55345,55400,,
 55359,55359,give_way,R,none,white,low,service area/layby with lights; no line seen,video_2023,1142.0,1142.0,55360,55360,service,
 55359,55359,give_way,R,stop_line,white,med,car2022 stretch 4; Creg: single white line across the opposing lane only (full frame 55340); NEW,video_car2022,3002.0,3002.0,55360,55360,service,
 55360,55360,other,L,,pink,low,car2022 stretch 4; pink spray marks on the surface (temporary),video_car2022,3002.0,3002.0,55360,55360,,
-55367,55410,edge,L,broken,white,med,broken edge across Creg-ny-Baa back road mouth,video_2023,1143.2,1144.4,55395,55430,,kept@55372
 55370,57365,edge,R,solid,white,high,car2022 stretch 4; faint 55600-55800,video_car2022,3002.5,3099.7,55370,57365,,
-55373,55421,edge,R,solid,white,med,painted kerb starts about 55430,video_2023,1143.4,1144.7,55400,55440,,kept@55378
+55372,55412,edge,L,broken,white,med,broken edge across Creg-ny-Baa back road mouth,video_2023,1143.2,1144.4,55395,55430,,
+55378,55422,edge,R,solid,white,med,painted kerb starts about 55430,video_2023,1143.4,1144.7,55400,55440,,
 55390,55500,race,R,painted_kerb,black/white,high,car2022 stretch 4; Creg grass island; 2023 55410-55470,video_car2022,3003.4,3009.3,55390,55500,,
 55394,55394,give_way,L,none,white,low,Creg-ny-Baa back road mouth coned off; give-way line not visible,video_2023,1143.7,1143.7,55410,55410,track,
 55400,55440,edge,L,none,,med,car2022 stretch 4; Back Road mouth past the pub (give-way stub row),video_car2022,3003.9,3005.9,55400,55440,,
-55410,55421,edge,L,solid,white,med,,video_2023,1144.4,1144.7,55430,55440,,kept@55412
-55410,55421,race,R,painted_kerb,white,high,black and white kerb along right edge into Creg-ny-Baa; continues beyond 55440,video_2023,1144.4,1144.7,55430,55440,,kept@55412
+55412,55422,edge,L,solid,white,med,,video_2023,1144.4,1144.7,55430,55440,,
+55412,55422,race,R,painted_kerb,white,high,black and white kerb along right edge into Creg-ny-Baa; continues beyond 55440,video_2023,1144.4,1144.7,55430,55440,,
 55421,55470,centre,C,lane_dashes,white,high,"[car2022 paint] P7 Creg-ny-Baa centre dashes: car2022 stretch 4; Creg-ny-Baa: dashes continue curving through the bend 55400-55460 (full frames 55400, 55430); CONTRADICTS 2023 none 55421-55470",video_car2022,3004.9,3007.6,55160,55470,,
 55422,55470,centre,C,none,,med,Creg-ny-Baa bend: centre line stops through the corner and junction,video_2023,1144.7,1146.5,55440,55490,,
 55422,55475,edge,L,none,,med,Creg-ny-Baa junction mouth on the left,video_2023,1144.7,1146.6,55440,55495,,
@@ -2692,7 +2692,7 @@ station_from_m,station_to_m,kind,side,value,colour,confidence,notes,film,t_from_
 58905,59120,edge,R,solid,white,med,car2022 stretch 4,video_car2022,3189.9,3203.2,58905,59120,,
 58907,58907,other,C,,white,high,Signpost: painted mini-roundabout disc with circulating arrows,video_2023,1211.3,1211.3,58915,58915,,
 58916,58971,centre,C,hatch,white,med,"central hatched taper after Signpost, solid borders, sparse bars",video_2023,1211.8,1214.2,58925,58995,,
-58916,59158,edge,L,solid,white,high,,video_2023,1211.8,1219.7,58925,59200,,kept@58916
+58916,59160,edge,L,solid,white,high,,video_2023,1211.8,1219.7,58925,59200,,
 58916,58971,hatch,C,ghost_island,white,med,"after Signpost, ~70 m taper",video_2023,1211.8,1214.2,58925,58995,,
 58947,58947,arrow,C,deflection,white,med,,video_2023,1213.1,1213.1,58965,58965,,
 58971,59008,centre,C,lane_dashes,white,med,deflection arrow at ~59020,video_2023,1214.2,1215.7,58995,59040,,
@@ -2707,45 +2707,45 @@ station_from_m,station_to_m,kind,side,value,colour,confidence,notes,film,t_from_
 59091,59128,edge,R,solid,white,med,,video_2023,1218.0,1219.0,59140,59175,,
 59120,59145,edge,R,none,,high,car2022 stretch 4; Bedstead side road on the right,video_car2022,3203.2,3204.7,59120,59145,,
 59125,59145,centre,C,lane_dashes,white,med,car2022 stretch 4; under the footbridge approach,video_car2022,3203.5,3204.7,59125,59145,,
-59128,59168,edge,R,none,,med,Bedstead: junction on the right,video_2023,1219.0,1220.0,59175,59210,,kept@59128
-59135,59172,centre,C,hatch,white,med,central hatch at the Bedstead junction,video_2023,1219.1,1220.1,59180,59215,,kept@59135
-59135,59172,hatch,C,ghost_island,white,med,Bedstead junction,video_2023,1219.1,1220.1,59180,59215,,kept@59135
-59135,59212,race,R,painted_kerb,black/white,med,Bedstead,video_2023,1219.1,1221.5,59180,59260,,kept@59135
+59128,59171,edge,R,none,,med,Bedstead: junction on the right,video_2023,1219.0,1220.0,59175,59210,,
+59135,59177,centre,C,hatch,white,med,central hatch at the Bedstead junction,video_2023,1219.1,1220.1,59180,59215,,
+59135,59177,hatch,C,ghost_island,white,med,Bedstead junction,video_2023,1219.1,1220.1,59180,59215,,
+59135,59226,race,R,painted_kerb,black/white,med,Bedstead,video_2023,1219.1,1221.5,59180,59260,,
 59145,59215,centre,C,hatch,white,high,car2022 stretch 4; Bedstead junction hatch; 2023 59135-59172,video_car2022,3204.7,3208.8,59145,59215,,
 59145,59200,edge,R,solid,white,med,car2022 stretch 4,video_car2022,3204.7,3208.0,59145,59200,,
 59147,59147,give_way,R,give_way_line,white,med,Bedstead: junction on the right,video_2023,1219.4,1219.4,59190,59190,residential Hailwood Avenue,
-59158,59186,edge,L,broken,white,med,,video_2023,1219.7,1220.6,59200,59230,,kept@59160
-59168,59233,edge,R,solid,white,high,,video_2023,1220.0,1222.2,59210,59285,,kept@59171
-59172,59516,centre,C,lane_dashes,white,high,to the Nook,video_2023,1220.1,1229.7,59215,59590,,kept@59177
-59186,59221,edge,L,solid,white,med,,video_2023,1220.6,1221.8,59230,59270,,kept@59194
+59160,59194,edge,L,broken,white,med,,video_2023,1219.7,1220.6,59200,59230,,
+59171,59252,edge,R,solid,white,high,,video_2023,1220.0,1222.2,59210,59285,,
+59177,59529,centre,C,lane_dashes,white,high,to the Nook,video_2023,1220.1,1229.7,59215,59590,,
+59194,59237,edge,L,solid,white,med,,video_2023,1220.6,1221.8,59230,59270,,
 59200,59240,edge,R,broken,white,med,car2022 stretch 4; driveways; 2023 59233-59255 broken,video_car2022,3208.0,3210.3,59200,59240,,
 59215,59235,centre,C,warning_dashes,white,low,car2022 stretch 4; paired short dashes after the hatch,video_car2022,3208.8,3210.0,59215,59235,,
-59221,59247,edge,L,broken,white,low,gateway,video_2023,1221.8,1222.6,59270,59300,,kept@59237
-59233,59255,edge,R,broken,white,low,footpath gate,video_2023,1222.2,1222.9,59285,59310,,kept@59252
 59235,59519,centre,C,lane_dashes,white,high,car2022 stretch 4; to the Nook; 2023 to 59516,video_car2022,3210.0,3227.3,59235,59520,,
+59237,59268,edge,L,broken,white,low,gateway,video_2023,1221.8,1222.6,59270,59300,,
 59240,59440,edge,R,solid,white,high,car2022 stretch 4,video_car2022,3210.3,3222.0,59240,59440,,
-59247,59452,edge,L,solid,white,high,,video_2023,1222.6,1228.2,59300,59530,,kept@59268
-59255,59406,edge,R,solid,white,high,,video_2023,1222.9,1227.0,59310,59480,,kept@59279
-59406,59424,edge,R,none,,low,side road mouth on the right,video_2023,1227.0,1227.5,59480,59500,,kept@59459
-59415,59415,give_way,R,none,,low,"side road, no line seen",video_2023,1227.2,1227.2,59490,59490,,kept@59487
-59424,60110,edge,R,solid,white,high,"through the Nook, Governor's and the dip",video_2023,1227.5,1252.8,59500,60100,,kept@59480
+59252,59279,edge,R,broken,white,low,footpath gate,video_2023,1222.2,1222.9,59285,59310,,
+59268,59498,edge,L,solid,white,high,,video_2023,1222.6,1228.2,59300,59530,,
+59279,59459,edge,R,solid,white,high,,video_2023,1222.9,1227.0,59310,59480,,
 59440,59450,edge,R,none,,low,car2022 stretch 4; drive / side road mouth,video_car2022,3222.0,3222.6,59440,59450,,
 59450,59519,edge,R,solid,white,high,car2022 stretch 4,video_car2022,3222.6,3227.3,59450,59520,,
 59452,59500,edge,L,broken,white,med,[before Nook kerb 0.29] white blocks along the kerb; may be painted kerb,video_2023,1228.2,1229.3,59530,59575,,hand@59498
 59452,59500,edge,L,none,,high,"[Nook kerb 0.29] the white blocks logged here are the painted kerb's own (2023 film 1228.3-1229.0 s, full frames): no separate white edge line beside it",video_2023,1228.2,1229.3,59530,59575,,hand@59498
 59452,59500,race,L,painted_kerb,black/white,high,"[Nook kerb 0.29] approach to the Nook: black-and-white painted kerb blocks about 1 m long along the left, from the start of the yellow barriers to the mouth of the closed main road (2023 film 1228.3-1229.0 s, full frames; was med)",video_2023,1228.2,1229.3,59530,59575,,hand@59498
-59500,59527,edge,L,none,,med,Nook: course leaves the main road,video_2023,1229.3,1230.0,59575,59600,,kept@59520
-59516,59842,centre,C,none,,med,"Nook to Governor's: no centre line seen, tyre marks only",video_2023,1229.7,1240.3,59590,59860,,kept@59529
+59459,59480,edge,R,none,,low,side road mouth on the right,video_2023,1227.0,1227.5,59480,59500,,
+59480,60110,edge,R,solid,white,high,"through the Nook, Governor's and the dip",video_2023,1227.5,1252.8,59500,60100,,
+59487,59487,give_way,R,none,,low,"side road, no line seen",video_2023,1227.2,1227.2,59490,59490,service,
 59519,59535,centre,C,unclear,,low,"car2022 stretch 4; car2022 leaves the course at the Nook (~59530; the course turns off right through the b/w-kerbed mouth) and follows the wide main road to the Glencrutchery roundabout: course not filmed (2023 frames s_59760, s_59840 show the narrow course lane)",video_car2022,3227.3,3228.5,59520,59543,,
 59519,59535,edge,L,unclear,,low,"car2022 stretch 4; car2022 leaves the course at the Nook (~59530; the course turns off right through the b/w-kerbed mouth) and follows the wide main road to the Glencrutchery roundabout: course not filmed (2023 frames s_59760, s_59840 show the narrow course lane)",video_car2022,3227.3,3228.5,59520,59543,,
 59519,59535,edge,R,unclear,,low,"car2022 stretch 4; car2022 leaves the course at the Nook (~59530; the course turns off right through the b/w-kerbed mouth) and follows the wide main road to the Glencrutchery roundabout: course not filmed (2023 frames s_59760, s_59840 show the narrow course lane)",video_car2022,3227.3,3228.5,59520,59543,,
 59519,59535,yellow,L,unclear,,low,"car2022 stretch 4; car2022 leaves the course at the Nook (~59530; the course turns off right through the b/w-kerbed mouth) and follows the wide main road to the Glencrutchery roundabout: course not filmed (2023 frames s_59760, s_59840 show the narrow course lane)",video_car2022,3227.3,3228.5,59520,59543,,
 59519,59535,yellow,R,unclear,,low,"car2022 stretch 4; car2022 leaves the course at the Nook (~59530; the course turns off right through the b/w-kerbed mouth) and follows the wide main road to the Glencrutchery roundabout: course not filmed (2023 frames s_59760, s_59840 show the narrow course lane)",video_car2022,3227.3,3228.5,59520,59543,,
-59527,59842,edge,L,solid,white,high,black/white kerb ~59650-59740,video_2023,1230.0,1240.3,59600,59860,,kept@59540
+59520,59540,edge,L,none,,med,Nook: course leaves the main road,video_2023,1229.3,1230.0,59575,59600,,
 59527,59527,give_way,L,give_way_line,white,med,"car2022 stretch 4; Nook: side road on the left (broken bars), white padded bags at its mouth (2022 pre-TT dressing)",video_car2022,3226.7,3226.7,59512,59512,service,
-59568,59660,race,L,painted_kerb,black/white,high,Governor's road,video_2023,1231.0,1233.6,59640,59740,,kept@59580
-59568,59622,race,R,painted_kerb,black/white,high,Governor's road,video_2023,1231.0,1232.5,59640,59700,,kept@59580
-59806,59828,race,L,painted_kerb,black/white,med,,video_2023,1237.9,1239.1,59840,59850,,kept@59809
+59529,59843,centre,C,none,,med,"Nook to Governor's: no centre line seen, tyre marks only",video_2023,1229.7,1240.3,59590,59860,,
+59540,59843,edge,L,solid,white,high,black/white kerb ~59650-59740,video_2023,1230.0,1240.3,59600,59860,,
+59580,59668,race,L,painted_kerb,black/white,high,Governor's road,video_2023,1231.0,1233.6,59640,59740,,
+59580,59632,race,R,painted_kerb,black/white,high,Governor's road,video_2023,1231.0,1232.5,59640,59700,,
+59809,59830,race,L,painted_kerb,black/white,med,,video_2023,1237.9,1239.1,59840,59850,,
 59843,59893,centre,C,none,,med,Governor's Bridge hairpin,video_2023,1240.3,1242.7,59860,59890,,
 59843,59893,edge,L,none,,med,"Governor's hairpin, painted island kerb instead",video_2023,1240.3,1242.7,59860,59890,,
 59843,59888,race,L,painted_kerb,black/white,high,Governor's hairpin island,video_2023,1240.3,1242.4,59860,59885,,
