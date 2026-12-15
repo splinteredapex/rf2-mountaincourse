@@ -1,6 +1,6 @@
 """Film check for every build (improvement item 6, 12 Dec 2026): how close the build is to the onboard films.
 
-    python tools/film_check.py build/lap --tag v16s [--places key|all] [--no-render]
+    python tools/film_check.py build/lap --tag v16s [--prev v16r] [--places key|all] [--no-render]
 
 1. Runs tools/accuracy_check.py (film survey against the built meshes, per 10 m station and side) and appends the
    lap and per-sector figures to out/film_check/history.csv, so every build's score sits beside the last one's.
@@ -20,7 +20,10 @@
    out/film_check/<tag>/heights.csv and the share within class per class into history.csv (`height:<class>`).
    `--heights-only` runs this step alone (section builds; a few seconds).
 4. Regressions (review-v16v plan 9): the station-sides that agreed in the previous build in history.csv and do not now,
-   one line and out/film_check/<tag>/regressions.csv (`left_agree` in history.csv).
+   one line and out/film_check/<tag>/regressions.csv (`left_agree` in history.csv), and the like-for-like line.
+   The previous build (`prev` in history.csv) is `--prev <tag or folder>`, else the latest other tag in the
+   history.csv of this checkout, the main checkout or any worktree whose accuracy.csv still exists (15 Dec 2026: a
+   build checked in another worktree, or a previous tag whose folder is gone, no longer drops the comparison).
 Renders take ~45 s each (Blender, offline): `key` ~25 min, `all` ~70 min. Frames and renders stay in out/ and work/
 (never committed). Seen = the film frame; the render is the build.
 """
@@ -119,7 +122,69 @@ def like_for_like(out, prev_out, prev_tag):
     return n, round(100 * ag0 / n, 2), round(100 * ag1 / n, 2), fixed, lost
 
 
-def accuracy(build, tag, out, hrow=None):
+def film_check_roots():
+    """out/film_check folders where a previous build's check may be: this checkout's first, then those of the main
+    checkout and every other worktree (`git worktree list`): a build checked in another worktree (staging, a patch)
+    leaves its accuracy.csv there, and a fresh worktree has no history of its own."""
+    roots = [ROOT / "out/film_check"]
+    try:
+        r = subprocess.run(["git", "-C", str(ROOT), "worktree", "list", "--porcelain"], capture_output=True, text=True,
+                           timeout=30)
+        roots += [Path(ln[9:].strip()) / "out/film_check" for ln in r.stdout.splitlines() if ln.startswith("worktree ")]
+    except (OSError, subprocess.SubprocessError):
+        pass                       # the first listed worktree is the main checkout: roots[1] (or roots[0] when it is this one)
+    out = roots[:2]                # this checkout, the main one (the same folder twice when this is the main checkout)
+    seen = {str(p.resolve()).lower() for p in out}
+    for p in roots[2:]:
+        k = str(p.resolve()).lower()
+        if k not in seen:
+            seen.add(k)
+            out.append(p)
+    return out                     # folders that do not exist are kept, so roots[:2] stay this checkout and the main one
+
+
+def prev_folder(tag, roots):
+    """The first roots/<tag> holding an accuracy.csv, or None."""
+    return next((r / tag for r in roots if (r / tag / "accuracy.csv").exists()), None)
+
+
+def previous(tag, roots, prev=None):
+    """(previous tag, its folder) to compare a build with, or (None, None). `prev`: a tag (looked up in every root) or
+    a folder holding accuracy.csv (`--prev`). Otherwise the latest check (by date) in the history.csv of this checkout
+    or the main checkout (roots[:2]) whose tag is not this one and whose accuracy.csv still exists in any root; tags
+    skipped for a missing accuracy.csv are named."""
+    if prev:
+        p = Path(prev)
+        if (p / "accuracy.csv").exists():
+            return p.name, p
+        f = prev_folder(prev, roots)
+        if f is None:
+            print(f"--prev {prev}: no {prev}/accuracy.csv in out/film_check of this checkout, the main checkout or "
+                  f"{max(0, len(roots) - 1)} other worktree(s); not compared")
+            return None, None
+        return prev, f
+    rows = []
+    for r in dict.fromkeys(roots[:2]):     # this checkout's history and the main checkout's (not other agents' trials)
+        h = r / "history.csv"
+        if h.exists():
+            rows += [o for o in csv.DictReader(open(h, encoding="utf-8")) if o.get("tag") and o["tag"] != tag]
+    rows.sort(key=lambda o: o.get("date") or "")
+    missing = []
+    for o in reversed(rows):
+        if o["tag"] in missing:
+            continue
+        f = prev_folder(o["tag"], roots)
+        if f is not None:
+            if missing:
+                print(f"previous build: {o['tag']} ({', '.join(missing)} skipped: no accuracy.csv left)")
+            return o["tag"], f
+        missing.append(o["tag"])
+    print("previous build: none found in " + (", ".join(str(r) for r in roots) or "out/film_check")
+          + (f" ({', '.join(missing)} have no accuracy.csv)" if missing else "") + "; pass --prev <tag or folder>")
+    return None, None
+
+
+def accuracy(build, tag, out, hrow=None, prev=None):
     r = subprocess.run([sys.executable, str(ROOT / "tools/accuracy_check.py"), str(build), "--out", str(out / "accuracy")]
                        + (["--end-inclusive"] if END_INCLUSIVE else []), capture_output=True, text=True)
     txt = r.stdout + r.stderr
@@ -142,12 +207,15 @@ def accuracy(build, tag, out, hrow=None):
         row[f"height:{k_}"] = pct
     hist = ROOT / "out/film_check/history.csv"
     old = list(csv.DictReader(open(hist, encoding="utf-8"))) if hist.exists() else []
-    prev = next((o["tag"] for o in reversed(old) if o.get("tag") and o["tag"] != tag), None)
+    prev, prev_out = previous(tag, film_check_roots(), prev)
     if prev:
-        row["left_agree"] = regressions(out, ROOT / "out/film_check" / prev, prev)
-        lfl_ = like_for_like(out, ROOT / "out/film_check" / prev, prev)
+        row["prev"] = prev
+        row["left_agree"] = regressions(out, prev_out, prev)
+        lfl_ = like_for_like(out, prev_out, prev)
         if lfl_:
             row["like_for_like"] = f"{lfl_[0]}:{lfl_[1]}->{lfl_[2]}:+{lfl_[3]}/-{lfl_[4]}"
+        else:
+            print(f"like for like with {prev}: no station-side scored by the same truth in both (or no accuracy.csv)")
     keys = list(dict.fromkeys([k for o in old for k in o] + list(row)))
     with open(hist, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=keys)
@@ -477,6 +545,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("build")
     ap.add_argument("--tag", required=True)
+    ap.add_argument("--prev", default=None,
+                    help="compare with this build: a tag (out/film_check/<tag> of this checkout, the main checkout or any "
+                         "worktree) or a folder holding its accuracy.csv; default the latest other tag in any history.csv")
     ap.add_argument("--places", default="key", choices=["key", "all"])
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--back", type=float, default=30.0, help="camera this far before the place (m)")
@@ -499,7 +570,7 @@ def main():
     if a.heights_only:
         heights(a.build, out, growth=not a.no_growth)
         return
-    row = accuracy(a.build, a.tag, out, hrow=heights(a.build, out, growth=not a.no_growth))
+    row = accuracy(a.build, a.tag, out, hrow=heights(a.build, out, growth=not a.no_growth), prev=a.prev)
     print({k: v for k, v in row.items() if k.endswith("lap") or k in ("runs_30m", "unclassified")})
     if a.no_render:
         return
