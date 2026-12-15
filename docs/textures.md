@@ -482,8 +482,12 @@ blades falling down the face, dark shoots, shaded gaps; no gravel. Now:
 Map means (sRGB): smc_moor_bank_Alb 93.5, 91.0, 76.9 -> 94.3, 91.2, 77.0 (linear Y 0.111 -> 0.116), luma std 20.6 ->
 26.8; overlay 127.3 mid-grey both. On screen (left face box): 52,640 L 100, 107, 86 -> 100, 107, 85; 53,600 L 112, 119,
 92 -> 114, 121, 93: the same brightness, now clumped. `moor_value` untouched. Cost +1.0 MB (the overlay 0.34 -> 1.33 MB;
-d_/n_/smc_ Aos/Mr of moor_tussock replace moor_face's at the same sizes). Still open: the same dotted-blade bug is in
-`strokes()` wherever other grains use it (grass, the sod bank's grass), not touched.
+d_/n_/smc_ Aos/Mr of moor_tussock replace moor_face's at the same sizes). The same dotted-blade bug in
+`strokes()` (grass, sod_bank, moorland, moor_face, straw) was fixed on 15 Dec: one sample a pixel along each blade
+(`settings.strokes_solid`, default true; false = dotted as before, the same random draw). Measured on the drawn strokes:
+coverage straw 0.68 -> 0.99, verge grass 0.16 -> 0.73, moor_face 0.21 -> 0.98; a grass blade was 3 px pieces, now one
+line. In the build only `straw` (the straw bales' material, 1 m tile at 512 px) is drawn by it; the grass, sod and moor grains are CC0
+scans or photos and use `strokes()` only where no scan or photo is found. Tests: `tests/test_texgen_strokes.py`.
 
 **Bank face v3** (`bank_face_v3`). CAUSE: `bank_face_v2` lifted the lowland bank face to [92, 104, 60] with straw
 patches [1.12, 1.05, 0.82]: smc_bank_Alb mean 84, 98, 57 -> 91, 105, 61 (the mean's hue 80 -> 76 degrees; median texel hue 78.7, 62.5 % of

@@ -1534,6 +1534,7 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
     use_photo = use_photo or bool(S.get("use_photo", False))
     import trees
     trees.LEAF_ART = bool(S.get("leaf_art", True))
+    texgen.STROKES_SOLID[0] = bool(S.get("strokes_solid", True))   # blades as lines, not dots (texgen.strokes)
     trees.ATLAS_SCALE = int(S.get("leaf_atlas_scale", 1))
     import leafart
     leafart.FORM_V2[0] = bool(S.get("tree_form_v2", True))   # crowns from a branch skeleton, clusters with windows

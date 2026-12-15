@@ -75,6 +75,10 @@ settings:
   crowd_atlas_scale: 1         # crowd atlas 4096 x this (texture_budget.crowd_atlas sets 2); UVs unchanged
   far_land_px_near: null       # far land tiles within 3 km of the course; null = config/course.yaml horizon.far_land.px_near (2048)
   leaf_art: true               # crowns, clusters, shrubs from scanned leaves (pipeline/leafart.py); false = v16q's drawn ovals
+  # strokes_solid (15 Dec 2026): texgen.strokes draws each blade or fibre as a continuous line (a sample a pixel); it
+  # drew 10 samples whatever the length, so long blades were dotted lines (straw bales' fibres 2-6 px apart; the grass,
+  # sod, moorland and moor_face grains, which the build only draws where no CC0 scan or photo is found). false = dotted.
+  strokes_solid: true
   # Tree form v2 (15 Dec; docs/scenery.md "Tree form v2"): broadleaf crowns drawn from a branch skeleton per species
   # (thick stem, fork, limbs, separate leaf masses with sky and limbs between, the heart and underside in shade, each
   # mass its own hue), Scots pine as a red-topped stem with flat plates, leaf clusters with a lobed outline and windows.

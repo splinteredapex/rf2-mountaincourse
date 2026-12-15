@@ -77,9 +77,18 @@ def cells(shape, size_m, n, rng, stretch=(1.0, 1.0), jitter=1.0, rows=None):
     return d[:, 0].reshape(shape), d[:, 1].reshape(shape), idx[i[:, 0]].reshape(shape), len(pts)
 
 
+# Solid strokes (15 Dec 2026; docs/textures.md "Faces pass", the open dotted-blade bug): strokes() drew every blade
+# as 10 samples whatever its length, so a blade longer than ~10 px came out as a dotted line (straw: 20-61 px, dots
+# 2-6 px apart; grass at 2048 px over 2 m: 41-123 px, dots 4-12 px; moor_face: up to 240 px, dots 24 px). Now one
+# sample a pixel, as _blades (moor_tussock). config/materials.yaml settings.strokes_solid (default true); false = the
+# dotted strokes as before (the same random draw either way).
+STROKES_SOLID = [True]
+
+
 def strokes(shape, size_m, n, rng, length_m, width_px, angle_sd, colours, weights, lean=0.0, bend=0.3):
     """Painter's-order blades/fibres: n short strokes with random colour from `colours` (K,3) by
-    `weights`. Returns rgb (H,W,3), height (H,W) (stroke order = height), coverage (H,W)."""
+    `weights`. Returns rgb (H,W,3), height (H,W) (stroke order = height), coverage (H,W). Each stroke is a
+    continuous line (a sample every pixel of its length; STROKES_SOLID)."""
     h, w = shape
     W, H = size_m
     rgb = np.zeros((h, w, 3))
@@ -93,10 +102,14 @@ def strokes(shape, size_m, n, rng, length_m, width_px, angle_sd, colours, weight
     curve = rng.normal(0, bend, n)
     shade = rng.uniform(0.75, 1.15, n)
     order = np.argsort(rng.random(n))
-    steps = 10
-    t = np.linspace(0, 1, steps)
-    for j0 in range(0, n, 20000):
-        sl = order[j0:j0 + 20000]
+    chunk = 20000
+    if STROKES_SOLID[0]:                       # keep a chunk's samples about 20000 x 10 whatever the blade length
+        chunk = max(500, int(chunk * 10 / max(10, int(np.max(L, initial=0) * 1.2) + 2)))
+    for j0 in range(0, n, chunk):
+        sl = order[j0:j0 + chunk]
+        # one sample a pixel along the blade (a line, not dots); 10 samples whatever the length when off
+        steps = max(10, int(np.max(L[sl]) * 1.2) + 2) if STROKES_SOLID[0] else 10
+        t = np.linspace(0, 1, steps)
         a = ang[sl][:, None] + curve[sl][:, None] * t[None, :]
         px = x0[sl][:, None] + np.cos(a) * L[sl][:, None] * t[None, :]
         py = y0[sl][:, None] - np.sin(a) * L[sl][:, None] * t[None, :]
