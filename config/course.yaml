@@ -511,6 +511,36 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   remodel_crosby: true
   remodel_ballacraine: true
   greeba_castle: true
+  # Landmark pass E (15 Dec 2026, the open items of passes C and D; docs/landmarks/): each false = as staging-0.33.
+  # hairpin_edge_film: Ramsey Hairpin approach 39,178-39,262 R, the low dry-stone wall (a clipped hedge on it at
+  #   each end) and the few garden trees the 2023 onboard shows (806.0-807.3 s), the bungalows seen over it; was a
+  #   hedge on the wall and the canopy rule's trees (survey_edge_fixes / survey_tree_fixes with this switch)
+  hairpin_edge_film: true
+  # greeba_terrace: Greeba Castle on a levelled two-step terrace with coped retaining walls (was a two-storey blank base)
+  greeba_terrace: true
+  # guthrie_seat: Guthrie's Memorial platform seated on the mean ground (was ~1.5 m of stone face downhill) and the
+  # cairn drawn as a beehive dome (was a cone). false = the 15 Dec remodel D model.
+  guthrie_seat: true
+  # cnm_house_to_road: the Cronk-ny-Mona house (map f526a493) moved 13 m toward the road, onto the wall top where the
+  # 2023 survey has it (map: 18 m back). ESTIMATED distance. false = at the map outline.
+  cnm_house_to_road: true
+  # tile_dark_brown: Ramsey Hairpin bungalows and the Hillberry bungalow roofed in the darker tile_dark_brown (the
+  # film's roofs sample ~135,125,122; tile_brown drew ~160,144,107). false = tile_brown.
+  tile_dark_brown: true
+  # kates_buff_pots: Kate's Cottage road-gable chimney pots buff (film) instead of terracotta.
+  kates_buff_pots: true
+  # ps_swan_wall: Parliament Square, the Swan's white-painted corner wall with its LEZAYRE ROAD plate (2023 film 775 s),
+  # in place of the rule's grey low wall on the right. false = as before.
+  ps_swan_wall: true
+  # ps_hall_no_wall: Parliament Square, no low wall in front of the Town Hall (2023 film 773-779 s shows barriers
+  # only). false = the rule's grey low wall.
+  ps_hall_no_wall: true
+  # railway_deck: Railway Inn, the annex's roof deck behind an orange-brown slatted timber screen (2023 film 107 s),
+  # drawn only when race_day is on (a race-week bar); off race day a plain flat roof. false = as before.
+  railway_deck: true
+  # ballacraine_details: Ballacraine, a lantern by the hotel door, a climbing plant on the cottage, the terrace's
+  # parapet drawn as a slatted screen (2023 film 249-251 s). false = as before.
+  ballacraine_details: true
   # Colour words in a film building row's clause about garden flowers or shrubs are not the house's paint (Ago's Leap
   # 1,477 R "grey slate bungalow below road level, pink flowers" drew a pink bungalow; the only such row on the lap).
   # false = as 0.27.0.
@@ -614,6 +644,17 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # side, the survey rows plant no trees (nor the edge notes' "small tree") and only the listed ones stand. beyond_m =
   # metres past the road edge. Delete an entry = the rows' trees again.
   survey_tree_fixes:
+    # Ramsey Hairpin approach, right (15 Dec, landmark pass E; switch hairpin_edge_film): the canopy row's trees stood
+    # over the wall where the 2023 onboard sees the bungalows (806.0-807.3 s). Only the garden trees it shows: a
+    # broad tree and a cabbage palm at about 39,184 (806.0 s), a flowering tree at about 39,222 (806.6 s), shrubby small
+    # trees at 39,238-39,252 (807.0-807.3 s). ESTIMATED: species, heights, set-backs.
+    - {from_m: 39178, to_m: 39258, side: R, switch: hairpin_edge_film,
+       trees: [{station_m: 39183, beyond_m: 7.0, species: sycamore, height_m: 8.0},
+               {station_m: 39187, beyond_m: 4.5, species: cordyline, height_m: 4.0},
+               {station_m: 39222, beyond_m: 7.0, species: cherry, height_m: 6.0},
+               {station_m: 39240, beyond_m: 5.0, species: hawthorn, height_m: 4.5},
+               {station_m: 39251, beyond_m: 6.0, species: hawthorn, height_m: 5.5}],
+       why: "Ramsey Hairpin approach right: SEEN 2023 onboard 806.0-807.3 s, garden trees only, the bungalows seen over the wall (landmark pass E)"}
     - {from_m: 41200, to_m: 41460, side: R, enabled: true,
        trees: [{station_m: 41292, beyond_m: 6.0, species: monterey_cypress, height_m: 9.5},
                {station_m: 41299, beyond_m: 8.0, species: sycamore, height_m: 8.5},
@@ -630,6 +671,29 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   marquees: {enabled: true, ids: [5aba0f7c, 87ee44cf], module_m: 5.5, pitch_deg: 32, roof: canvas_white}
   survey_edge_wall_behind: true   # a fix's wall_behind (a wall and boards on its bank's top); false = 0.25.0
   survey_edge_fixes:
+    # Parliament Square (15 Dec, landmark pass E). Left, in front of Ramsey Town Hall (switch ps_hall_no_wall): the 2023
+    # row is "unclear" (glare, the wide junction), so the fill rule drew low grey garden walls there. SEEN 2023 onboard
+    # 775.0-775.8 s: yellow crowd barriers along the kerb and people in front of the hall, no wall. Right, the Swan's
+    # corner (switch ps_swan_wall): the row's white rendered wall drew as pale stone blocks; the landmark entry "The
+    # Swan, white-painted corner wall" draws it on from the Swan's front instead (SEEN 775.3-775.8 s).
+    - {from_m: 38126, to_m: 38192, side: L, value: pavement_only, switch: ps_hall_no_wall,
+       why: "Parliament Square left, the Town Hall: SEEN 2023 onboard 775.0-775.8 s, crowd barriers on the kerb, no wall (landmark pass E)"}
+    - {from_m: 38140, to_m: 38170, side: R, value: pavement_only, switch: ps_swan_wall,
+       why: "The Swan's corner: the white-painted wall is the landmark entry's (landmark pass E)"}
+    # Ramsey Hairpin approach, right (15 Dec, landmark pass E; switch hairpin_edge_film). The 2023 row 39,188-39,282 R
+    # ("dark stone wall with ivy and clipped hedge above") put a hedge on the whole wall and the canopy row
+    # (39,115-39,366) closed trees over it, so from the saddle the bungalows below the road were hidden. SEEN 2023
+    # onboard (frames every 0.2 s, survey times: 806.1 s = 39,188, 808.3 s = 39,282): 806.0-806.4 s a clipped hedge on
+    # a low wall, about 1.2 m in all, a white bungalow and a flagpole over it; 806.6-806.9 s the dark rubble wall about
+    # 1.1 m, ivy on its face, bare on top, the bungalows' roofs and white walls, a red sponsor board and a flowering
+    # tree beyond; 807.0-807.3 s the wall with a low hedge on it again (about 1.5 m) and garden shrubs behind.
+    # ESTIMATED: the heights, the changes at 39,205 and 39,228.
+    - {from_m: 39178, to_m: 39205, side: R, value: stone_wall, height: low, setback: "1", top: "h~1.2~@0.5@", switch: hairpin_edge_film,
+       why: "Ramsey Hairpin approach right: SEEN 2023 onboard 806.0-806.4 s, a clipped hedge on a low wall about 1.2 m, the bungalow over it"}
+    - {from_m: 39205, to_m: 39228, side: R, value: stone_wall, height: mid, setback: "1", top: "@1.1@", switch: hairpin_edge_film,
+       why: "Ramsey Hairpin approach right: SEEN 2023 onboard 806.6-806.9 s, a dark rubble wall about 1.1 m, ivy on its face, the bungalows over it"}
+    - {from_m: 39228, to_m: 39262, side: R, value: stone_wall, height: mid, setback: "1", top: "h~1.5~@1.0@", switch: hairpin_edge_film,
+       why: "Ramsey Hairpin approach right: SEEN 2023 onboard 807.0-807.3 s, the wall about 1 m with a low hedge on it, garden shrubs behind"}
     # 14 Dec (review-v0.25.0 plan 6, film-check regression 54,680 R): below Kate's Cottage the right side is open grass
     # falling away to the fields up to about 54,688, where the low green bank with its hedge top starts (SEEN 2023 onboard
     # 1128.20-1128.56 s, frames every 0.12 s: open grass by the camera, the bank's start 15-20 m ahead at 1128.44 s). The

@@ -588,9 +588,24 @@ landmarks:
           look: render_cream
           roof: {type: lean, high: front, pitch: 15, look: slate_grey, over: 0.1}
         - rect: [0.0, 4.13, 1.03, 9.4]
+          switch: "!railway_deck"
           eave: 2.8
           look: render_cream
           roof: {type: flat, look: felt_dark, parapet: {h: 1.0, look: timber_deck, coping: timber_deck}}
+        # pass E (15 Dec, scenery.railway_deck; false = the solid screen above as staging-0.33): the deck's screen as
+        # the 2023 onboard shows it (107.25 s), six orange-brown horizontal boards with dark gaps, about 1.2 m, and only
+        # on race days (scenery.race_day): the 2009 photograph of the inn shows no deck on the annex, the 2023 race-week
+        # film shows it full of spectators. ESTIMATED: that it is a race-week structure, the board count, the height.
+        - rect: [0.0, 4.13, 1.03, 9.4]
+          switch: [railway_deck, race_day]
+          eave: 2.8
+          look: render_cream
+          roof: {type: flat, look: felt_dark, parapet: {h: 1.2, look: timber_deck, coping: timber_deck, slats: {n: 6, gap: 0.05, t: 0.05}}}
+        - rect: [0.0, 4.13, 1.03, 9.4]
+          switch: [railway_deck, "!race_day"]
+          eave: 2.8
+          look: render_cream
+          roof: {type: flat, look: felt_dark}
       boxes:
         - {u: 6.0, v: -0.2, z: 0.6, size: [1.9, 0.3, 0.22], look: trim_black}
         - {u: 12.7, v: -0.2, z: 0.6, size: [1.9, 0.3, 0.22], look: trim_black}
@@ -1006,7 +1021,11 @@ landmarks:
                  plinth: render_lilac, trim: render_lilac, frame: frame_white, sill_look: frame_white,
                  window_guards: trim_black, plaque: {z: 3.9, w: 0.7, h: 0.45, look: trim_black},
                  end_stacks: {h: 2.6, size: [0.7, 1.7], pots: 4, look: render_lilac},
-                 cornice: {h: 0.55, proj: 0.22, parapet: 0.7, look: render_lilac, parapet_look: flashing_lead}}
+                 cornice: {h: 0.55, proj: 0.22, parapet: 0.7, look: render_lilac, parapet_look: flashing_lead},
+                 # 15 Dec (landmark pass E, switch ballacraine_details): a black lantern on a short arm beside the door.
+                 # SEEN 2023 onboard 249.8 s (a dark lamp right of the door). ESTIMATED: its size and height.
+                 front_boxes: [{at: 0.575, z: 2.45, w: 0.06, h: 0.06, d: 0.3, look: trim_black, switch: ballacraine_details},
+                               {at: 0.575, z: 2.05, w: 0.24, h: 0.38, d: 0.24, out: 0.12, look: trim_black, switch: ballacraine_details}]}
     style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_lilac, roof: slate_grey, roof_shape: hipped, pitch_deg: 10,
             storeys: 2, storey_h: 3.6}
     measured: footprint 12.7 x 12.4 m, 3.7 m from the centre line (map); seen in the 2023 onboard (249.3-250.6 s) pale render, two tall storeys, cornice and parapet band, three-bay front with tall sashes and a central door facing the approach, plain wall with one window column along the road; seen in dated photographs 2014-2023 (Wikimedia Commons / Geograph, listed in docs/model-makeovers.md) light lilac walls, grey fascia band, two end stacks with pots, six-over-six sashes, railings, plaque, door grey-blue in Oct 2023; Chris (12 Dec 2026) light lilac; former inn (closed 1984), now a private house (published)
@@ -1051,7 +1070,13 @@ landmarks:
     within_m: 22
     model: cottage
     model_opts: {storeys: 2, chimneys: 1, porch: false, benches: 0, frame: render_maroon, trim: render_maroon, plinth: render_white,
-                 window_style: sash_timber, window_h: 1.1, window_pitch_m: 3.4}
+                 window_style: sash_timber, window_h: 1.1, window_pitch_m: 3.4,
+                 # 15 Dec (landmark pass E, switch ballacraine_details): the climbing plant up beside and over the door.
+                 # SEEN 2023 onboard 249.0-249.3 s (a dark green climber from the ground to under the upper windows,
+                 # round the door). ESTIMATED: its extent; drawn as a deep dark green mass (door_green) beside the door
+                 # and a lower one over it, not foliage.
+                 front_boxes: [{at: 0.57, z: 0.0, w: 1.4, h: 2.7, d: 0.45, look: door_green, switch: ballacraine_details},
+                               {at: 0.5, z: 2.1, w: 1.6, h: 0.5, d: 0.35, look: door_green, switch: ballacraine_details}]}
     style: {windows: false, door: false, chimneys: 0, kind: cottage, wall: render_white, roof: slate_grey, roof_shape: gabled, pitch_deg: 35, storeys: 2, storey_h: 2.5}
     measured: footprints (map); seen in the 2023 onboard (249.3 s) long white-rendered cottage on the right before the corner, slate roof with a roof light, thick whitewashed walls, maroon window frames and eaves board (about 110, 40, 50 in sun; 0.30.0 drew them pillar-box red), a climbing plant over a red door, a clipped hedge on a low red-painted wall in front, tarmac apron beside it
     estimated: storey height, window spacing; the maroon's value; the hedge and apron come from the film survey rows, not from here
@@ -1094,12 +1119,20 @@ landmarks:
       plinth: false
       blocks:
         - rect: [0.0, 7.3, 0.0, 10.9]
+          switch: "!ballacraine_details"
           eave: 3.0
           look: stone_manx
           roof: {type: flat, look: flat_grey, parapet: {h: 1.15, look: steel_grey, coping: steel_grey}}
+        # 15 Dec (landmark pass E, switch ballacraine_details): the screen drawn as horizontal slats with gaps, as the
+        # 2023 onboard shows it at 250.4-250.6 s, dark grey (felt_dark; steel_grey read pale). ESTIMATED: six boards, their gap.
+        - rect: [0.0, 7.3, 0.0, 10.9]
+          switch: ballacraine_details
+          eave: 3.0
+          look: stone_manx
+          roof: {type: flat, look: flat_grey, parapet: {h: 1.15, look: felt_dark, coping: felt_dark, slats: {n: 6, gap: 0.06, t: 0.05}}}
     style: {kind: outbuilding, wall: stone_manx, roof: flat_grey, roof_shape: flat, storeys: 1}
     measured: footprint 60 m2 hard on the left edge after the hotel (map f01abc5c); seen in the 2023 onboard (250.4-250.6 s) a dark rubble-stone wall about 3 m high with a dark grey slatted screen on top, the hotel's back range before it, a low slate-roofed outbuilding after it
-    estimated: that this footprint is the walled terrace; the wall 3.0 m and the screen 1.15 m; the screen drawn solid
+    estimated: that this footprint is the walled terrace; the wall 3.0 m and the screen 1.15 m; the screen drawn solid (ballacraine_details off) or as six slats (on)
 
   # ---- Greeba Castle (15 Dec, docs/landmarks/greeba-castle.md), switch scenery.greeba_castle (false = the rule's
   # house, as 0.30.0). One of a pair of castellated Gothic houses built in 1849 to John Robinson's design (Wikipedia
@@ -1124,7 +1157,23 @@ landmarks:
       window_style: sash_white
       plinth: false
       blocks:
-        - rect: [18.7, 35.0, 0.0, 11.9]
+        # The levelled terrace (pass E, 15 Dec; switch scenery.greeba_terrace, false = as staging-0.33): the hillside
+        # falls about two storeys across the 48 m outline and every block stood on the outline's highest ground, so the
+        # road-side walls showed a tall blank base under the ground floor. SEEN (Geograph 105936): the front at its
+        # ground floor on a level lawn and drive, no basement storey. With the switch on the two front ranges (A, B) are
+        # seated on their own ground (`seat`), cut into the slope behind, and stand on a terrace 4.5 m deep in front at
+        # A's floor level, held by a dressed-stone retaining wall with a coped parapet where the ground falls away.
+        # ESTIMATED: the terrace's depth and extent, its gravel top, the parapet; that the back ranges keep their seat.
+        - rect: [11.0, 36.5, -4.5, 11.9]
+          switch: greeba_terrace
+          seat: [18.7, 35.0, 0.0, 11.9]
+          z0: -12.0
+          eave: 0.0
+          look: stone_manx
+          roof: {type: flat, look: flat_grey, parapet: {h: 0.6, look: stone_manx, coping: sill_stone}}
+        - &greeba_a
+          rect: [18.7, 35.0, 0.0, 11.9]
+          switch: "!greeba_terrace"
           eave: 7.4
           look: render_grey_beige
           roof: {type: flat, look: lead_grey, parapet: {h: 0.6, look: render_grey_beige, coping: sill_stone, crenel: {w: 0.65, gap: 0.55, h: 0.55}}}
@@ -1140,7 +1189,10 @@ landmarks:
           chimneys:
             - {u: 22.0, v: 6.5, z0: 7.4, top: 10.2, size: [0.8, 1.4], pots: 2, look: render_grey_beige}
             - {u: 31.5, v: 6.5, z0: 7.4, top: 10.2, size: [0.8, 1.4], pots: 2, look: render_grey_beige}
-        - rect: [12.7, 18.7, 3.1, 11.8]
+        - {<<: *greeba_a, switch: greeba_terrace, seat: own}      # block A on its own ground (pass E)
+        - &greeba_b
+          rect: [12.7, 18.7, 3.1, 11.8]
+          switch: "!greeba_terrace"
           eave: 7.0
           look: render_grey_beige
           roof: {type: flat, look: lead_grey, parapet: {h: 0.6, look: render_grey_beige, coping: sill_stone, crenel: {w: 0.65, gap: 0.55, h: 0.55}}}
@@ -1151,18 +1203,28 @@ landmarks:
               grid: [{at: [5.6, 9.4], z: [1.0, 4.3], w: 1.0, h: 1.7, eyebrow: sill_stone}]
           turrets:
             - {u: 12.9, v: 3.3, r: 0.85, top: 9.0, sides: 8, crenel: {w: 0.45, h: 0.45}}
-        - rect: [19.9, 24.5, 11.9, 28.6]
+        - {<<: *greeba_b, switch: greeba_terrace, seat: [18.7, 35.0, 0.0, 11.9]}   # block B at A's floor (pass E)
+        - &greeba_c
+          rect: [19.9, 24.5, 11.9, 28.6]
+          switch: "!greeba_terrace"
           eave: 6.6
           look: render_grey_beige
           roof: {type: flat, look: lead_grey, parapet: {h: 0.6, look: render_grey_beige, coping: sill_stone}}
-        - rect: [24.5, 27.5, 11.9, 16.7]
+        - {<<: *greeba_c, switch: greeba_terrace, seat: own}   # on its own ground (pass E)
+        - &greeba_d
+          rect: [24.5, 27.5, 11.9, 16.7]
+          switch: "!greeba_terrace"
           eave: 6.0
           look: render_grey_beige
           roof: {type: flat, look: lead_grey, parapet: {h: 0.5, look: render_grey_beige, coping: sill_stone}}
-        - rect: [10.5, 20.1, 27.7, 33.9]
+        - {<<: *greeba_d, switch: greeba_terrace, seat: own}   # on its own ground (pass E)
+        - &greeba_e
+          rect: [10.5, 20.1, 27.7, 33.9]
+          switch: "!greeba_terrace"
           eave: 5.6
           look: render_grey_beige
           roof: {type: flat, look: lead_grey, parapet: {h: 0.5, look: render_grey_beige, coping: sill_stone}}
+        - {<<: *greeba_e, switch: greeba_terrace, seat: own}   # on its own ground (pass E)
         - rect: [0.0, 15.9, 31.2, 37.3]
           eave: 4.6
           look: render_grey_beige
@@ -1938,6 +2000,39 @@ landmarks:
     measured: seen in the 2023 onboard (775.3-776.4 s), a waist-high white-painted wall on the inside of the right-hander in front of the Swan, people standing behind it
     estimated: stations (+-10 m), 2.6 m behind the kerb
 
+  # Pass E (15 Dec, scenery.ps_swan_wall; false = the survey row's wall as staging-0.33): the wall runs on round the
+  # corner from the Swan's front, white-painted, with the LEZAYRE ROAD street plate on its face just past the signals.
+  # SEEN 2023 onboard 775.3-775.8 s: a whitewashed rubble wall about 1.2 m with a flat top, people leaning on it, the
+  # plate (white, black capitals) right of the BREMONT post. ESTIMATED: the ends, height, the plate's size and place.
+  - name: The Swan, white-painted corner wall
+    type: wall
+    switch: ps_swan_wall
+    station_ref: [38146, 38169]
+    side: R
+    beyond_edge_m: [2.6, 2.0]
+    height_m: 1.2
+    width_m: 0.45
+    look: render_white
+    measured: seen in the 2023 onboard (775.3-775.8 s), the white-painted wall round the corner after the Swan's front, crowd leaning on it
+    estimated: stations (+-10 m), set-back easing from 2.6 to 2.0 m, height 1.2 m
+
+  - name: The Swan, LEZAYRE ROAD street plate
+    type: board
+    switch: ps_swan_wall
+    station_ref: 38153
+    side: R
+    beyond_edge_m: 2.38
+    w: 1.15
+    h: 0.32
+    clear_m: 0.55
+    faces: road
+    post: render_white
+    look: score_white
+    ink: trim_black
+    rows: ["LEZAYRE ROAD"]
+    measured: seen in the 2023 onboard (775.3-775.5 s), a white street plate with LEZAYRE ROAD in black capitals on the corner wall's face, right of the signal post
+    estimated: size, height, station (+-5 m)
+
   - name: Parliament Square, open tarmac (left)
     type: ground
     clear: true
@@ -2193,6 +2288,7 @@ landmarks:
   # under a pyramid of dark slate, a magnolia two-storey villa. Matched by map footprint area (exact areas in the doc).
   - name: Ramsey Hairpin approach, hipped white bungalow (right)
     switch: remodel_hairpin
+    looks_when: {switch: tile_dark_brown, swap: {tile_brown: tile_dark_brown}}   # pass E: the film's dark brown tiles
     station_ref: [39195, 39195]
     side: R
     within_m: 35
@@ -2203,6 +2299,7 @@ landmarks:
     estimated: pitch, eaves height (one storey)
   - name: Ramsey Hairpin approach, long white bungalow (right)
     switch: remodel_hairpin
+    looks_when: {switch: tile_dark_brown, swap: {tile_brown: tile_dark_brown}}   # pass E: the film's dark brown tiles
     station_ref: [39230, 39230]
     side: R
     within_m: 40
@@ -2213,6 +2310,7 @@ landmarks:
     estimated: roof shape (hipped), pitch
   - name: Ramsey Hairpin approach, chalet bungalow with dormers (right)
     switch: remodel_hairpin
+    looks_when: {switch: tile_dark_brown, swap: {tile_brown: tile_dark_brown}}   # pass E: the film's dark brown tiles
     station_ref: [39260, 39260]
     side: R
     within_m: 40
@@ -2225,6 +2323,7 @@ landmarks:
     estimated: the dormer count (two seen), the pitch, which slope they are on (the road side)
   - name: Ramsey Hairpin approach, bungalow with the deck (right)
     switch: remodel_hairpin
+    looks_when: {switch: tile_dark_brown, swap: {tile_brown: tile_dark_brown}}   # pass E: the film's dark brown tiles
     station_ref: [39284, 39284]
     side: R
     within_m: 40
@@ -2235,6 +2334,7 @@ landmarks:
     estimated: the walls (white, as the row), roof shape; the deck and the palm are not modelled
   - name: Ramsey Hairpin approach, house beyond the deck (right)
     switch: remodel_hairpin
+    looks_when: {switch: tile_dark_brown, swap: {tile_brown: tile_dark_brown}}   # pass E: the film's dark brown tiles
     station_ref: [39309, 39309]
     side: R
     within_m: 60
@@ -2304,7 +2404,7 @@ landmarks:
   # step from the right verge. Built 1939 by public subscription where Jimmie Guthrie retired in the 1937 Senior
   # (published). ESTIMATED: every size, the stones' jitter.
   - name: Guthrie's Memorial (cairn and pillar)
-    switch: remodel_guthrie
+    switch: [remodel_guthrie, "!guthrie_seat"]
     type: memorial
     model: cairn
     model_opts: {form: cairn_pillar, look: stone_manx, pillar_look: memorial_granite, cairn_r: 1.35, cairn_top_r: 0.62, cairn_h: 1.8, bulge: 1.7,
@@ -2316,6 +2416,28 @@ landmarks:
     measured: position (map point)
     seen: Geograph 37732 (2005) and the 2023 onboard 903.2-903.7 s; rounded rubble cairn, square flat-topped pillar, dark slab, white plaque, flagged platform, low coped wall on the road side
     estimated: sizes (beehive cairn 2.7 m across and 1.8 m high, pillar 2.0 m, platform 6.4 x 4.6 m, wall 0.6 m), the distance from the verge
+
+  # Pass E (15 Dec, scenery.guthrie_seat, false = the entry above as staging-0.33): the platform at the mean of its
+  # corners' ground, not the cairn's (the ground falls away from the road and down the hill here, so the downhill end
+  # showed about 1.5 m of stone face; SEEN 2023 onboard 903.35-903.5 s: the platform near the ground, a low coped wall
+  # about 0.45 m round it); the cairn as a dome of seven courses (it read conical at a distance; SEEN the same frames
+  # and Geograph 37732: a rounded beehive of big stones). The race-day cabin beside it stays a dark green container:
+  # SEEN 2023 onboard 902.5 s, a flat-roofed green container by the parked cars; the stone shelter with a pyramid roof
+  # of the 2005 photograph is not in the 2023 film. ESTIMATED: the platform's level (mean + 0.1 m), the wall, the dome.
+  - name: Guthrie's Memorial (cairn and pillar, seated)
+    switch: [remodel_guthrie, guthrie_seat]
+    type: memorial
+    model: cairn
+    model_opts: {form: cairn_pillar, look: stone_manx, pillar_look: memorial_granite, cairn_r: 1.35, cairn_top_r: 0.55, cairn_h: 1.8,
+                 profile: dome, dome_p: 2.2, platform_seat: mean, platform_rise: 0.1,
+                 pillar_h: 2.0, pillar_w: 0.36, pillar_top_w: 0.30, rings: 7, sides: 11, jitter: 0.14, platform_w: 6.4, platform_d: 4.6, front_m: 2.4,
+                 wall_h: 0.45, wall_t: 0.45, paving: slate_grey, coping: slate_dark, slab: slate_dark}
+    place: Guthrie's Memorial
+    height_m: 4.2
+    min_edge_m: 4.0
+    measured: position (map point)
+    seen: Geograph 37732 (2005) and the 2023 onboard 903.2-903.7 s; rounded rubble cairn, square flat-topped pillar, dark slab, white plaque, flagged platform near the ground, low coped wall on the road side
+    estimated: sizes (beehive cairn 2.7 m across and 1.8 m high, pillar 2.0 m, platform 6.4 x 4.6 m at the mean ground of its corners, wall 0.45 m), the distance from the verge
 
   - name: Mountain Box
     building: Mountain Box
@@ -2599,7 +2721,9 @@ landmarks:
             end: {openings: [{at: 1.7, z: 0.9, w: 0.9, h: 1.2}, {at: 7.6, z: 0.9, w: 0.9, h: 1.2},
                              {at: 1.7, z: 3.3, w: 0.9, h: 1.05}, {at: 4.3, z: 3.3, w: 0.9, h: 1.05}, {at: 7.6, z: 3.3, w: 0.9, h: 1.05}]}
           chimneys:
-            - {u: 3.0, v: 0.45, z0: 6.5, top: 8.2, pots: 2, size: [0.6, 0.9], look: chimney_render}
+            - {u: 3.0, v: 0.45, z0: 6.5, top: 8.2, pots: 2, size: [0.6, 0.9], look: chimney_render, switch: "!kates_buff_pots"}
+            # pass E (scenery.kates_buff_pots): the road gable's pots buff, as the 2023 onboard (1126.9-1127.4 s) shows them
+            - {u: 3.0, v: 0.45, z0: 6.5, top: 8.2, pots: 2, size: [0.6, 0.9], look: chimney_render, pot_look: pot_buff, switch: kates_buff_pots}
             - {u: 3.0, v: 9.55, z0: 6.5, top: 8.1, pots: 2, size: [0.6, 0.9], look: chimney_render}
           rooflights: [{at: 3.2, s: -1.0, w: 0.55, h: 0.8}, {at: 7.9, s: -1.0, w: 0.55, h: 0.8}]
         - rect: [0.2, 5.8, 10.0, 16.2]                       # the former cattle store
@@ -2779,6 +2903,7 @@ landmarks:
   # south (29.9), v back from the wing's front (the main front stands 2.0 m back, the back wall 11.2 m).
   - name: Hillberry, cream bungalow with the gabled wing (left)
     switch: remodel_hillberry_cnm
+    looks_when: {switch: tile_dark_brown, swap: {tile_brown: tile_dark_brown}}   # pass E: the film's dark brown tiles
     station_ref: [57853, 57853]
     side: L
     within_m: 25
@@ -2829,6 +2954,15 @@ landmarks:
     side: L
     within_m: 30
     area_m2: [94, 101]
+    # Pass E (15 Dec; scenery.cnm_house_to_road, false = the map's place as staging-0.33): the map has the outline 18 m
+    # from the edge up a grass bank; the 2023 onboard (1195.6 s, the house at the far corner of the side road; 1195.9 s,
+    # alongside: a narrow grass strip between the coped road wall and the conservatory, the house filling the left of
+    # the frame at the fisheye's edge, where things look smaller, not bigger) and the 2023 survey row (58,342-58,356 L,
+    # "at wall top", set-back 2) put it just above the wall. Moved 13 m straight towards the road, so its nearest wall
+    # stands about 5 m from the edge. ESTIMATED: the 13 m (no aerial image read); the along-road place is the map's
+    # (the 2023 film runs 20-90 m late here). The houses after it (6ac52692, 9f95b987) also look nearer in the film
+    # than on the map; not moved.
+    move_to_road: {m: 13.0, switch: cnm_house_to_road}
     model: blocks
     model_only: true
     model_opts:

@@ -88,12 +88,22 @@ Section lmc_um (3.88-4.45 km). Section builds `lmc_*` (on: switch true; off: swi
 - Whole section: 334 objects, 516,605 triangles against 333 and 516,895 off: -290 triangles, +1 object (the deck's new timber look is a separate material object).
 - Worst 180-degree view (4,100 m): 435,162 triangles against 435,510 (-348); 262 objects against 261.
 
+## Pass E (15 Dec): the deck
+
+- **Colour, a lap-wide fix** (`pipeline/styles.py`, not switched): `timber_deck` was the brightest look of the
+  `bld_timber` family, which raised the family colour, so the deck drew dark and **every `timber_dark` face on the
+  lap drew darker** (tint 0.58, 0.80, 0.95). It now belongs to `bld_render` at (0.60, 0.36, 0.25); `timber_dark`'s
+  tint is back to 1. The film's boards sample about 150, 110, 95 beside the cream wall's 156, 147, 138.
+- **Slats and race days** (`scenery.railway_deck`): the screen is six orange-brown horizontal boards with gaps, 1.2 m
+  high (parapet `slats`, new in `pipeline/landmark_pubs.py`), drawn only while `scenery.race_day` is on; off race day
+  the annex has a plain flat roof. SEEN: the 2023 race-week onboard (107.25 s) shows the deck full of spectators;
+  the 2009 photograph shows no deck. ESTIMATED: that it is a race-week structure, the board count and height.
+- Cost (e_um on vs off): +224 triangles, objects unchanged.
+- Sheet: `C:/Users/cp-s/AppData/Local/Temp/claude/s/329598778768/scratchpad/landmarksE/cmp_um.jpg`.
+
 ## Open items
 
-- Section renders borrow the 0.30.0 textures, so the new panel is drawn from a scratch overlay atlas
+- Section renders borrow the 0.30.0 textures, so the panel is drawn from a scratch overlay atlas
   (`--tex-overlay`). Check the fascia in the game after the next full texture build.
-- The deck reads dark brown in the offline render: the `timber_deck` tint multiplies the dark 0.30.0 timber texture.
-  The film's boards are orange-brown; a lighter timber family may be needed.
-- The deck's spectators come from the crowd generator, not from this entry. The deck is a race-day item: whether it
-  belongs on practice days too is open.
+- The deck's spectators come from the crowd generator, not from this entry.
 - The rear wing is seen only in the photographs (not from the road); its heights are estimated.

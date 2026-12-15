@@ -177,8 +177,8 @@ def gable_roof(lay, look, c, p0, p1, half_w, z_eave, rise, P, kind="Roofs", ends
                      np.array([*(t * s), 0.0]), corners=False)
 
 
-def chimney(lay, c, xy, z0, top, P, heading, look="chimney_render", pots=2, size=(0.75, 0.9)):
-    """Stack with a projecting cap and terracotta pots."""
+def chimney(lay, c, xy, z0, top, P, heading, look="chimney_render", pots=2, size=(0.75, 0.9), pot_look="pot_terracotta"):
+    """Stack with a projecting cap and pots (terracotta unless `pot_look`: pot_buff, Kate's road gable, 15 Dec)."""
     _abox(lay, "Roofs", look, xy[0], xy[1], z0, P, size[0], size[1], top - z0, heading)
     _abox(lay, "Roofs", "sill_stone", xy[0], xy[1], top, P, size[0] + 0.12, size[1] + 0.12, 0.1, heading)
     if pots:
@@ -187,7 +187,7 @@ def chimney(lay, c, xy, z0, top, P, heading, look="chimney_render", pots=2, size
         for k in range(pots):
             off = (k - (pots - 1) / 2) * min(0.32, size[1] / max(pots, 1))
             q = xy + v * off
-            _abox(lay, "Roofs", "pot_terracotta", q[0], q[1], top + 0.1, P, 0.2, 0.2, 0.45, heading)
+            _abox(lay, "Roofs", pot_look, q[0], q[1], top + 0.1, P, 0.2, 0.2, 0.45, heading)
 
 
 def bench(lay, c, xy, heading, z, P):
@@ -532,7 +532,8 @@ def inn(lm, it, poly, st, lay, surface, P):
     g = st.get("_geom")
     if not g:
         return 0
-    o = it.get("model_opts") or {}
+    from landmark_pubs import switched          # lazy: landmark_pubs imports this module
+    o = switched(lm.sc, it.get("model_opts") or {})
     c = (g["cx"], g["cy"])
     frame_look = o.get("frame", "frame_white")
     trim = o.get("trim", "trim_black")
@@ -793,6 +794,13 @@ def inn(lm, it, poly, st, lay, surface, P):
             _abox(lay, KIND, wl.get("look", "trim_black"), q_[0], q_[1], zl, P, 0.06, 0.3, 0.06, hd_)            # the arm
             q2 = a_ + t_ * ln_ * (k + 0.5) / nl + out_ * 0.3
             _abox(lay, KIND, wl.get("look", "trim_black"), q2[0], q2[1], zl - 0.28, P, 0.2, 0.2, 0.3, hd_)     # the lantern
+    # small boxes on the front wall (15 Dec, landmark pass E; Ballacraine: a lantern by the hotel door, the climbing
+    # plant over the cottage door, 2023 onboard 249-250 s): at = share along the front, z = bottom above the ground,
+    # w x h on the wall, d out from it. Each may carry its own switch (landmark_pubs.switched).
+    for fb_ in o.get("front_boxes") or []:
+        w_, h_, d_ = float(fb_.get("w", 0.3)), float(fb_.get("h", 0.4)), float(fb_.get("d", 0.2))
+        q_ = a_ + t_ * ln_ * float(fb_.get("at", 0.5)) + out_ * (float(fb_.get("out", 0.0)) + d_ / 2)
+        _abox(lay, KIND, fb_.get("look", "trim_black"), q_[0], q_[1], zg + float(fb_.get("z", 2.2)), P, w_, d_, h_, hd_)
     # a low dark timber fence along the front's foot (Glen Helen: 2023 onboard 326.9 s, boards between the wall and the kerb)
     ff = o.get("front_fence")
     if ff:
@@ -2216,6 +2224,11 @@ def _cairn_pillar(lay, it, o, surface, P, x, y, z, hd):
     corners = [pc + road * a * pd / 2 + tt * b * pw / 2 for a in (-1, 1) for b in (-1, 1)]
     zs_ = [float(surface(q[0], q[1])[0]) for q in corners + [cen]]
     zp = zs_[-1] + 0.1                                  # a level platform at the cairn's ground, cut into the slope (uphill side buried)
+    if o.get("platform_seat") == "mean":
+        # at the mean of its corners' ground (15 Dec, landmark pass E): on the falling ground at Guthrie's the centre's
+        # level left about 1.5 m of stone face at the downhill end where the 2023 onboard (903.35-903.5 s) shows the
+        # platform near the ground, a low coped wall on it; the uphill corner is cut in
+        zp = float(np.mean(zs_[:-1])) + float(o.get("platform_rise", 0.1))
     zlo = min(zs_) - 0.3
     _abox(lay, KIND, o.get("paving", "slate_grey"), pc[0], pc[1], zlo, P, pd, pw, zp - zlo, math.atan2(road[1], road[0]))
     zg = zlo + 0.3
@@ -2237,7 +2250,12 @@ def _cairn_pillar(lay, it, o, surface, P, x, y, z, hd):
     prof = []
     for i in range(rings + 1):
         f = i / rings
-        r = r0 + (r1 - r0) * (f ** float(o.get("bulge", 0.8)))   # >1 gives a beehive, <1 a fuller cone
+        if o.get("profile") == "dome":
+            # a beehive (15 Dec, landmark pass E): full shoulders, the radius falling as a quarter ellipse to the top
+            # ring, so the cairn reads rounded, not conical, at a distance (2023 onboard 903.35-903.5 s)
+            r = r1 + (r0 - r1) * math.sqrt(max(0.0, 1.0 - f ** float(o.get("dome_p", 2.0))))
+        else:
+            r = r0 + (r1 - r0) * (f ** float(o.get("bulge", 0.8)))   # >1 gives a beehive, <1 a fuller cone
         jit = 0.0 if i in (0, rings) else float(o.get("jitter", 0.18))
         prof.append([(r * (1.0 + rng.uniform(-jit, jit)), zp + ch * f + (0.0 if i in (0, rings) else rng.uniform(-0.08, 0.08)))
                      for _ in range(nside)])
@@ -2426,7 +2444,7 @@ def name_board(lm, it, lay, surface, P):
     """A plain name board on two posts beside the road (an entrance sign seen in a film): our own block lettering
     on a painted panel, no logo or brand art. Faces the riders coming (`faces: approach`, default) or the road."""
     sc = lm.sc
-    k = lm._station_index(it["station_ref"])
+    k, _ = lm._anchor(it)       # raises _NotFound outside this section (it stood at a section's end, 15 Dec)
     side = 1.0 if it.get("side", "L") == "L" else -1.0
     o = side * (sc.half[k] + float(it.get("beyond_edge_m", 3.0)))
     xy = np.array([sc.pe[k] + sc.le[k] * o, sc.pn[k] + sc.ln[k] * o])
@@ -2477,7 +2495,7 @@ def totem(lm, it, lay, surface, P):
     panel `image` (config/branding.yaml, drawn by us: no logo file); `topper` (another panel, cut-out) stands on top,
     `topper_h` high, on both faces. With branding images off: the slab in `look` with `text` in block letters."""
     sc = lm.sc
-    k = lm._station_index(it["station_ref"])
+    k, _ = lm._anchor(it)       # raises _NotFound outside this section (it stood at a section's end, 15 Dec)
     side = 1.0 if it.get("side", "L") == "L" else -1.0
     o = side * (sc.half[k] + float(it.get("beyond_edge_m", 4.0)))
     xy = np.array([sc.pe[k] + sc.le[k] * o, sc.pn[k] + sc.ln[k] * o])

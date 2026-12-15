@@ -14,13 +14,15 @@ each footprint's corners in u, v). Each block:
     rect: [u0, u1, v0, v1]            its plan (a rectangle), optional cant: {corner: start_front | end_front, m}
     eave: m above the highest ground  look: wall look        plinth: look (false: none), plinth_h
     z0: m above the highest ground where the walls start (a dormer or a gable on a roof; no plinth), default the ground
+    seat: own | [u0, u1, v0, v1]: heights from the highest ground under this block (or that rectangle), not the outline's
+    switch: <scenery key> (or "!key") on any list item (block, chimney, box, opening ...): drawn only while it is on
     roof: {type: gable | hipped | flat | lean | none, ridge: u | v, pitch, look, over,
-           parapet: {h, look, coping, crenel: {w, gap, h}},
+           parapet: {h, look, coping, crenel: {w, gap, h}, slats: {n, gap, t} (horizontal boards, not a solid wall)},
            ends: true (gable ends drawn), kneelers: {look, w, h}, barge: {look, w} (boards up the gable rakes),
            high: back | front | start | end (lean: the side the lean-to rises to)}
     faces: {front | back | start | end | cant: {openings, grid, bands, panels, signs, eyebrows}}
            positions along a face are u on front/back, v on start/end, a share (0-1) on the cant
-    chimneys: [{u, v, z0, top, size, pots, look}]    (z0 / top in m above the highest ground)
+    chimneys: [{u, v, z0, top, size, pots, look, pot_look}]    (z0 / top in m above the highest ground)
     canted_bays: [{face, at, w, depth, storeys, sh, top, pitch, look, above_eave}]
     porticos: [{face, at, w, depth, h, cols, col_look, top_look, rail}]
     canopies: [{face, from, to, depth, z, rise, look, fascia}]
@@ -184,8 +186,18 @@ def _roof(lay, F, bl, W, pts, zb, ze, wall, c):
                 continue
             t = (b - a) / ln
             out = np.array([t[1], -t[0]])
-            M.rect(lay, pl, c, a, b, ze, ze + ph, out, P, 0.0)
-            M.rect(lay, pl, c, b - out * 0.3, a - out * 0.3, ze, ze + ph, -out, P, 0.0)
+            sl = par.get("slats")
+            if sl:
+                # horizontal boards with gaps between them (15 Dec, landmark pass E: the Railway Inn's race-day deck,
+                # the 2023 onboard at 107.25 s; the terrace screen at Ballacraine, 250.4 s): n boards over the height
+                n_, gap_, th_ = int(sl.get("n", 5)), float(sl.get("gap", 0.06)), float(sl.get("t", 0.05))
+                bh_ = (ph - (n_ - 1) * gap_) / max(n_, 1)
+                m_ = (a + b) / 2 - out * (th_ / 2 + 0.02)
+                for j in range(n_):
+                    M._abox(lay, KIND, pl, m_[0], m_[1], ze + j * (bh_ + gap_), P, ln, th_, bh_, math.atan2(t[1], t[0]))
+            else:
+                M.rect(lay, pl, c, a, b, ze, ze + ph, out, P, 0.0)
+                M.rect(lay, pl, c, b - out * 0.3, a - out * 0.3, ze, ze + ph, -out, P, 0.0)
             m = (a + b) / 2 - out * 0.12
             M._abox(lay, KIND, par.get("coping", "sill_stone"), m[0], m[1], ze + ph, P, ln + 0.1, 0.42, 0.12, math.atan2(t[1], t[0]))
             cr = par.get("crenel")
@@ -285,6 +297,14 @@ def _block(lay, lm, F, bl, o, c):
     P = _P[0]
     g = F.g
     zb, zg = g["base"], g["top_ground"]
+    seat = bl.get("seat")
+    if seat is not None:
+        # heights from this block's own ground, not the whole outline's top (15 Dec, landmark pass E: Greeba Castle's
+        # front range stood a storey and more above its ground on a hillside that falls across the 48 m outline).
+        # `seat: own` = the highest ground under the block's corners, `seat: [u0, u1, v0, v1]` under that rectangle's
+        # (a terrace seated at the house's floor level)
+        Ws, _ = _plan(F, {"rect": bl["rect"] if seat == "own" else seat})
+        zg = max(float(F.surface(q[0], q[1])[0]) for q in Ws)
     wall = bl.get("look", o.get("wall", "render_white"))
     frame = bl.get("frame", o.get("frame", "frame_white"))
     wstyle = bl.get("window_style", o.get("window_style", "sash_white"))
@@ -359,7 +379,7 @@ def _block(lay, lm, F, bl, o, c):
         xy = F.w(ch["u"], ch["v"])
         z0 = zg + float(ch.get("z0", float(bl.get("eave", 5.6)) - 0.5))
         M.chimney(lay, c, xy, z0, zg + float(ch["top"]), P, F.hd + (math.pi / 2 if ch.get("across") else 0.0), ch.get("look", "chimney_render"),
-                  int(ch.get("pots", 2)), size=tuple(ch.get("size", [0.8, 1.0])))
+                  int(ch.get("pots", 2)), size=tuple(ch.get("size", [0.8, 1.0])), pot_look=ch.get("pot_look", "pot_terracotta"))
     for tu in bl.get("turrets") or []:                          # turrets at the corners, crenellated (Greeba Castle)
         xy = F.w(tu["u"], tu["v"])
         r_, n_ = float(tu.get("r", 1.2)), int(tu.get("sides", 8))
@@ -489,8 +509,20 @@ def _boxes(lay, F, o, c):
         M._abox(lay, KIND, bx.get("look", "render_white"), xy[0], xy[1], zg + float(bx.get("z", 0.0)), P, sx, sy, sz, F.hd)
 
 
+def switched(sc, x):
+    """x with every list item that names a scenery switch which is off left out, at any depth (`switch: key` stands
+    while the key is on, `switch: "!key"` while it is off; landmarks.switched_on). Lets one block, chimney, box or
+    opening of a landmark come and go with its own switch (15 Dec, landmark pass E), the rest of the entry unchanged."""
+    from landmarks import switched_on
+    if isinstance(x, dict):
+        return {k: switched(sc, v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [switched(sc, v) for v in x if not (isinstance(v, dict) and v.get("switch") and not switched_on(sc, v))]
+    return x
+
+
 def blocks(lm, it, poly, st, lay, surface, P):
-    o = it.get("model_opts") or {}
+    o = switched(lm.sc, it.get("model_opts") or {})
     _P[0] = P
     n = 0
     if o.get("base") == "wings":

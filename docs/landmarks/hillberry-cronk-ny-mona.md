@@ -51,11 +51,18 @@ Measured with `tools/view_budget.py <section> --step 25` on section builds with 
 (film 1195.9 s | before | after), `sheet_hillberry.jpg` (film 1187.0 s | before | after, 5 m up with trees hidden),
 `cmp_cnm2.jpg`, `before/b_cnm.png`, `after/a_cnm.png`, `before/b_hb2.png`, `after/a_hb2.png`.
 
+## Pass E (15 Dec): Cronk-ny-Mona house nearer the road
+
+- `scenery.cnm_house_to_road`: the house (map f526a493) moves 13 m toward the road (`move_to_road`, new in
+  `pipeline/landmarks.py`), onto the wall top where the 2023 survey has it (58,342-58,356 L, set back 2 m, "at wall
+  top"); the map has it 18.2 m from the edge. SEEN: the film puts the house with its conservatory just above the low
+  stone road wall. ESTIMATED: the 13 m, from the film; the map outline is moved whole.
+- The Hillberry bungalow's roof takes `tile_dark_brown` (see ramsey-hairpin.md, `scenery.tile_dark_brown`).
+- Cost (e_cnm on vs off): -1,024 triangles, objects unchanged (the cause of the drop was not traced).
+- Sheet: `C:/Users/cp-s/AppData/Local/Temp/claude/s/329598778768/scratchpad/landmarksE/cmp_cnm.jpg`; film `C:/Users/cp-s/AppData/Local/Temp/claude/s/329598778768/scratchpad/landmarksE/film/s_gu_cnm.jpg`.
+
 ## Open
 
-- The film shows the Cronk-ny-Mona house just above the road wall; the map puts it 18 m back up a grass bank. The
-  map outline is kept (geometry unchanged by the rules); a check against aerial imagery is worth doing.
-- At rider height the Hillberry bungalow is mostly hidden by trees and the bank in the build; the film sees it under
-  the tree canopy. Tree placement there is not part of this pass.
-- The neighbours at 58,350-58,370 m (the long white cottage and the white gabled house behind the brown fence) are
-  the next candidates.
+- The neighbours at 58,350-58,370 m also look nearer the road in the film than on the map; check them against
+  aerial imagery before moving them.
+- At rider height the Hillberry bungalow is mostly hidden by trees and the bank in the build.

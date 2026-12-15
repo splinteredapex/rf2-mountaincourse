@@ -243,6 +243,15 @@ def film_building_style(value, notes):
 _FILM_CELLS = {}
 
 
+def fix_on(c, f_):
+    """A scenery.survey_edge_fixes / survey_tree_fixes entry is drawn: `enabled` (default true) and, when it names
+    `switch: <scenery key>`, that key is not false (15 Dec, landmark pass E: each fix behind its own switch)."""
+    if not f_.get("enabled", True):
+        return False
+    key = f_.get("switch")
+    return not key or c.get(key, True) is not False
+
+
 def film_edge_cells(path):
     """(side, 10 m cell) -> (edge value, setback class, notes) of the film survey there, best row first (ranks as
     _survey_edges). For generators that place something from the map and must not contradict the film
@@ -6073,7 +6082,7 @@ class Scenery:
         # the fill rules off); stations as the survey's. Delete an entry = the rows' edge again.
         n_fix = 0
         for f_ in self.c.get("survey_edge_fixes") or []:
-            if not f_.get("enabled", True) or f_.get("value") not in SURVEY_EDGE:
+            if not fix_on(self.c, f_) or f_.get("value") not in SURVEY_EDGE:
                 continue
             for side in ("L", "R") if f_["side"] == "B" else (f_["side"],):
                 for c10 in range(max(0, int(float(f_["from_m"]) // 10)), min(n10, int(np.ceil(float(f_["to_m"]) / 10)))):
@@ -6680,7 +6689,7 @@ class Scenery:
         """Enabled scenery.survey_tree_fixes entries (from_m, to_m, side, trees: [{station_m, beyond_m, species, height_m}])."""
         if not self.c.get("survey_trees", True):
             return []
-        return [f_ for f_ in self.c.get("survey_tree_fixes") or [] if f_.get("enabled", True)]
+        return [f_ for f_ in self.c.get("survey_tree_fixes") or [] if fix_on(self.c, f_)]
 
     def _survey_trees(self, lay, surface, P):
         """Trees from the film survey's own tree rows (data/roadside_survey.csv, kind = trees), which no generator read
