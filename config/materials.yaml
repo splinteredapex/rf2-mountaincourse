@@ -36,6 +36,9 @@ settings:
   # 1 = a mirror. Materials without one get reflect_default. Set reflect_alpha: false to go back to
   # DXT1 maps without alpha (v11: everything reflected fully and the road looked green).
   reflect_alpha: true
+  # BC maps with a top level that is not a multiple of 4 (Direct3D 11 refuses them) are resampled to the next multiple
+  # of 4 (pre-flight 15 Dec: c_ad_banner_print was 2048 x 410). false = as 0.32.0.
+  bc_multiple_of_4: true
   reflect_default: 0.0
   albedo_gain: 1.0             # one knob for overall brightness after the first look in the game
   detail_mean: 0.5             # stored brightness of grain textures (mid-grey, as the game's x2 detail expects); base = colour / (detail_mean x two_stage_gain)
