@@ -1,6 +1,6 @@
 # Handoff between the cloud build and the Windows test
 
-## 15 Dec, day: read this first (0.29.0 in ModDev; 0.35.1 in build/lap = tonight's export)
+## 15 Dec, evening: read this first (0.35.1 export + ModDev install started ~17:30, log out/logs/export_v0.35.1.log)
 
 **Exports only on Chris's word** (CLAUDE.md). 0.29.0 stays in ModDev. Chris is at the gaming PC 15 Dec night: when he
 says so, export and install **0.35.1** (Chris's card 15 Dec afternoon: 0.35.1 over 0.34.1; film check 97.4 / 88.6 / 20,
@@ -622,7 +622,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 
 ---
 
-Last updated: 15 Dec 2026, 16:00
+Last updated: 15 Dec 2026, 17:30 (usage near its limit until Thursday 17 Dec: Chris tests in game meanwhile)
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## History: for the cloud build (v12)
