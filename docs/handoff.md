@@ -24,21 +24,16 @@ files", no "GMT OVER LIMIT"; (4) first load with `+trace=3`, exit cleanly; crash
 `windows/ibl_switch.py --legacy all`. **build/lap holds 0.34.1 again (restored 15 Dec ~12:30; git_commit b36f394, Version=0.34.1): ready to export.
 Do not build in the main checkout before the export.**
 
-**staging-0.35 (for 0.35.0):** ivy stone bases, Crosby wall, Handley's stepped path, Greeba ivy wall, far shells
-beyond crown cards, round bales, faces pass (moor tussock, bank_face_v3, wall_moor_v2, hedge_face_uv, Laurel Bank).
-Running: Medium-detail woods + ivy walls lap-wide.
+**0.35.0 built, checked, backed up** (`out/backup/build_lap_v0.35.0`; not exported): 2022 car lap merged (paint,
+rows, walls under growth, roadside objects), review-v0.34.0 fixes, woods at every level. Worst view 1,289,761 / 912;
+overdraw 2,000 m 14.36 (0.34: 16.97), Glen Helen 18.8 (22.9). Review `review-v0.35.0.md`: fit on budgets, but 12 race
+barriers lost (fixed in 0.35.1); fps run should start at 11.5-15.5 km (worst cut-out views now Glen Helen-Laurel Bank).
 
-**0.35.0 built, checked, backed up** (`out/backup/build_lap_v0.35.0`; `out/logs/CHANGES_v0.35.0.md`; not exported):
-2022 car lap merged (paint, rows, walls under growth, roadside objects), review-v0.34.0 fixes, woods at every level.
-Worst view 1,289,761 / 912; textures 2,221 MB; overdraw 2,000 m 14.36 (0.34: 16.97), Glen Helen 18.8 (22.9). Film
-check (now also scores car2022) 97.1 / 88.5 / 26; 28 regressions: barrier_backing_from_film drops the barrier
-(Keppel Gate, 49,560 R, 14,090 L) and car2022 walls vs older 2023 rows. Review `review-v0.35.0.md` and a fix agent
-running (for 0.35.1).
-
-**staging-0.35 also has:** the review's seven 0.35 fixes (Nook re-fit, Braddan wall+hedge, exact fix ends, bridge runs
-by lap station, tarpaulin barrier, crowd from film-note counts, leaf-card trim -15 % overdraw at 2,000 m); woods at every
-detail level; ivy walls at Union Mills and the Hairpin. Check in the 0.35.0 lap build: Sulby 32,240 R, Nook 59,786 L,
-lap alpha at 2,000 m (target <= 14.97).
+**0.35.1 built, checked, backed up** (patch; `out/backup/build_lap_v0.35.1`; `out/logs/CHANGES_v0.35.1.md`; built in
+`.claude/worktrees/build-0.35.1` so build/lap kept 0.34.1; not exported): barriers kept in front of backing edges,
+sliver join, Laurel Bank 2023 anchor (+48 m), bus bay v2, start crowd 45; 26 stale DDS gone. Worst view 1,274,643 /
+911; textures 2,205 MB. Film check 97.4 / 88.6 / 20; like for like vs 0.35.0 22 fixed, 0 regressed. Pre-flight GO.
+To export it: `rm -rf build/lap && cp -r out/backup/build_lap_v0.35.1 build/lap` (check Version=0.35.1).
 
 **2022 car slow lap (Chris, 15 Dec: analyse frame by frame):** gFDvRHlwDPA, `work/video_car2022/` (never commit).
 Film `video_car2022` aligned (116 anchors), frames every 10 m, surveyed in four stretches: ~4,300 roadside and ~1,300
@@ -620,7 +615,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 
 ---
 
-Last updated: 15 Dec 2026, 12:30
+Last updated: 15 Dec 2026, 15:30
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## History: for the cloud build (v12)

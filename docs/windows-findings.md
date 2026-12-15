@@ -1411,6 +1411,14 @@ and "stickers" on banks and walls, seen in 0.33.0 and 0.34.0 renders. 0.34.1 add
 Film check identical to 0.34.0 (97.3 / 92.1 / 19, 0 regressions); pre-flight GO. To see in game: single plants on
 bank faces, no grids of different plants in one card.
 
+## 15 Dec: 0.35.1 patch (0.35.0 film-check regressions; no full review)
+
+review-v0.35.0: 12 race barriers lost behind backing edges (`barrier_backing_from_film` at Laurel Bank exit; the
+neighbour fallback copying 2022 fence set-backs at the Bungalow and Kate's car park). 0.35.1 floors any backing edge
+at the barrier's set-back + 0.5 m, joins short edge pieces at mouths, re-anchors the 2023 film at the Laurel Bank
+cottage (it ran ~48 m late), and draws the Crosby bus bay along the road. Film check like for like vs 0.35.0: 22 fixed,
+0 regressed (97.4 / 88.6 / 20). In game: barriers at 14,110 L, 49,560 R and 54,300 R stand in front of the fences.
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.
