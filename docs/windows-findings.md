@@ -1419,6 +1419,16 @@ at the barrier's set-back + 0.5 m, joins short edge pieces at mouths, re-anchors
 cottage (it ran ~48 m late), and draws the Crosby bus bay along the road. Film check like for like vs 0.35.0: 22 fixed,
 0 regressed (97.4 / 88.6 / 20). In game: barriers at 14,110 L, 49,560 R and 54,300 R stand in front of the fences.
 
+## 15 Dec evening: load crash was the audio device, not the track
+
+0.35.1 crashed on load four times with `onFatalError 11` (access violation at `rFactor2 Mod Mode.exe+0x7003cb`), always
+right after the car's sound init; so did a core-only scene, everything on legacy materials, and stock Loch Drummond.
+The trace says `Failed to initialise audio device for OpenAL!` (13 Dec's good run: "Using default device: Headphones
+(2- Arctis 7 Game)"). rF2 crashes loading the car's sounds when Windows has no working default playback device.
+**Check the headset is on (or pick a connected default output) before blaming a build.** The 13 Dec crashes of 0.18.0
+and 0.19.1 hit the same address: the scenery-IBL diagnosis of that night may have been this too (unproven). Bisect
+helpers in `out/scn_bisect/` (not committed). 0.35.1 restored as installed afterwards (92 JSONs, original .scn).
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.
