@@ -15,6 +15,7 @@ clusters (24, ash dieback 3) in "TreesNear". 40,000 trees = 0.7 M triangles beyo
 inside it only the trees within that distance add clusters.
 """
 import math
+from pathlib import Path
 
 import numpy as np
 
@@ -341,22 +342,79 @@ def atlas(kind, seed=7):
 
 
 # ----------------------------------------------------------------------------- geometry
-def _card(mesh, P, centre, right, up, w, h, rect, zoff=0.0, mass=None, up_weight=1.0, tint=None):
+# Leaf-card trim (0.35.0, review-v0.34.0 finding 4, plan 5; scenery.leaf_card_trim): atlas -> {cell index: (fx0, fy0, fx1,
+# fy1)}, the opaque part of each cell's drawing as shares of its rect (x left to right, y foot to top), plus a margin; read
+# from data/atlas_trim.json (tools/atlas_trim.py). An alpha-tested card is shaded over its whole quad, so the clear
+# margin round each drawing (a quarter of a crown card's area) is fill the GPU pays for nothing; a trimmed card covers
+# the same opaque texels, with the same UVs, corner normals and vertex colours where it is cut (bilinear in the full card).
+# Empty = no trim (as 0.34.0).
+TRIM = {}
+
+
+def load_trim(path):
+    """Fill TRIM from data/atlas_trim.json; empty when the file is missing."""
+    import json
+    TRIM.clear()
+    path = Path(path)
+    if path.exists():
+        for atlas_, d in (json.loads(path.read_text(encoding="utf-8")).get("atlases") or {}).items():
+            TRIM[atlas_] = {int(k): tuple(float(x) for x in v) for k, v in (d.get("cells") or {}).items()}
+    return TRIM
+
+
+def _trim_of(atlas_, rect, gx, gy):
+    """The trim of the cell `rect` lies in (geometry shares, a mirrored rect's x flipped), or None."""
+    cells = TRIM.get(atlas_)
+    if not cells:
+        return None
+    u0, v0, u1, v1 = rect
+    i = int(min(u0, u1) * gx + 1e-6) + gx * int((1.0 - max(v0, v1)) * gy + 1e-6)
+    t = cells.get(i)
+    if t is None:
+        return None
+    fx0, fy0, fx1, fy1 = t
+    return (1.0 - fx1, fy0, 1.0 - fx0, fy1) if u0 > u1 else t
+
+
+def _card(mesh, P, centre, right, up, w, h, rect, zoff=0.0, mass=None, up_weight=1.0, tint=None, trim=None):
     """Double-sided vertical/tilted quad, centre at the bottom-middle when zoff=0 else centred.
     Shading (12 Dec, pipeline/normals.py card_normal): each face keeps its own normal, turned part of the way
     out from `mass` (world point: the middle of the crown or clump; default the card's own foot) and up by
-    up_weight, so the cards of one crown or clump are lit more alike."""
+    up_weight, so the cards of one crown or clump are lit more alike.
+    trim: (fx0, fy0, fx1, fy1) shares of the card kept (TRIM); UVs, normals and a per-corner tint as on the full card."""
     u0, v0, u1, v1 = rect
     c = np.asarray(centre, float)
     a = c - right * w / 2 + up * zoff * h
     b = c + right * w / 2 + up * zoff * h
     world = [a, b, b + up * h, a + up * h]
-    pts = [P(*q) for q in world]
     uv = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
     nrm = np.cross(right, up)
     nrm = nrm / max(np.linalg.norm(nrm), 1e-9)
+    if trim is None:
+        pts = [P(*q) for q in world]
+        for sgn in (1.0, -1.0):
+            mesh.face(pts, nrm * sgn, uv, tint=tint, vn=card_normal(world, c if mass is None else mass, up_weight, nrm * sgn))
+        return
+    fx0, fy0, fx1, fy1 = trim
+    fr = [(fx0, fy0), (fx1, fy0), (fx1, fy1), (fx0, fy1)]
+
+    def bl(q, fx, fy):                                   # bilinear over the full card's corners (a, b, top b, top a)
+        q = [np.asarray(x_, float) for x_ in q]
+        return (q[0] * (1 - fx) + q[1] * fx) * (1 - fy) + (q[3] * (1 - fx) + q[2] * fx) * fy
+
+    world_t = [bl(world, fx, fy) for fx, fy in fr]
+    pts = [P(*q) for q in world_t]
+    uv_t = [tuple(bl(uv, fx, fy)) for fx, fy in fr]
+    tint_t = tint
+    if isinstance(tint, list) and len(tint) == 4:
+        tint_t = [tuple(float(x_) for x_ in bl(tint, fx, fy)) for fx, fy in fr]
     for sgn in (1.0, -1.0):
-        mesh.face(pts, nrm * sgn, uv, tint=tint, vn=card_normal(world, c if mass is None else mass, up_weight, nrm * sgn))
+        vn = card_normal(world, c if mass is None else mass, up_weight, nrm * sgn)
+        vn_t = []
+        for fx, fy in fr:
+            n_ = bl(vn, fx, fy)
+            vn_t.append(n_ / max(np.linalg.norm(n_), 1e-9))
+        mesh.face(pts, nrm * sgn, uv_t, tint=tint_t, vn=vn_t)
 
 
 def fork_share(species, first_only=False):
@@ -435,7 +493,8 @@ def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top
             lo_, hi_ = nr["shade"]
             ct = [tuple(min(c_ * k_, 1.0) for c_ in ct) for k_ in (lo_, lo_, hi_, hi_)]
         _card(far_mesh, P, (cx, cy, base), right, up, width * rng.uniform(0.86, 1.1), height * rng.uniform(0.95, 1.04), rect,
-              mass=(cx, cy, (cb + top) / 2), up_weight=0.45, tint=ct if (tint is not None or nr.get("shade") is not None) else None)
+              mass=(cx, cy, (cb + top) / 2), up_weight=0.45, tint=ct if (tint is not None or nr.get("shade") is not None) else None,
+              trim=_trim_of("veg_crowns", rect, CROWN_GX, CROWN_GY))
     if near_mesh is None or species not in CLUSTER_CELL:
         return
     crect = cell_rect(CLUSTER_CELL[species])                      # 4 x 4 atlas
@@ -473,7 +532,8 @@ def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top
             zs = (pos[2] - 0.5 * s * upv[2], pos[2] + 0.5 * s * upv[2])
             ks = [lo_ + (hi_ - lo_) * float(np.clip((z_ - cb) / span, 0.0, 1.0)) for z_ in zs]
             ct = [tuple(min(c_ * k_, 1.0) for c_ in base_t) for k_ in (ks[0], ks[0], ks[1], ks[1])]
-        _card(near_mesh, P, pos, right, upv, s, s, rc, zoff=-0.5, mass=mid, up_weight=0.45, tint=ct)
+        _card(near_mesh, P, pos, right, upv, s, s, rc, zoff=-0.5, mass=mid, up_weight=0.45, tint=ct,
+              trim=_trim_of("veg_clusters", rc, GRID, GRID))
 
 
 # ----------------------------------------------------------------------------- shrubs

@@ -32,7 +32,8 @@ PLACES = {
     "11_windy_corner":   (52450, -30,  "Windy Corner: the east coast, Laxey Bay and the sea"),
     "12_creg_ny_baa":    (54900, -10,  "Kate's to Creg-ny-Baa: Douglas, the bay and the southern hills"),
 }
-FILMS = ("video_2023", "video_harrison")
+# the 2022 road car last (car2022 merge, 15 Dec): open roads, April, hill fog 46-55 km (docs/film-2022-car.md)
+FILMS = ("video_2023", "video_harrison", "video_car2022")
 
 
 def film_frame(film, station):

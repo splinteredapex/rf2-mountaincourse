@@ -26,6 +26,13 @@ landmarks:
     no_footbridge_at: [1965]
     # bridges a film shows without the default stone parapet (accuracy pass, 12 Dec)
     styles:
+      # Union Mills bridge, left (15 Dec; scenery.union_mills_bridge_runs). The map's bridge is 63 m (4,104-4,172 with
+      # extra_m), so its left parapet stood in front of the barrier blocks and of the ivy-covered rubble wall
+      # (scenery.ivy_walls 4,121-4,141 L), hiding it. SEEN 2023 onboard 109.1-109.7 s: the barrier blocks end, then the
+      # ivy-covered wall, then the low stone parapet with its dark steel railing over the stream (survey 4,141-4,165 L
+      # bridge_parapet, high). The left run now starts at the parapet. ESTIMATED: the ends (+-3 m). The right side
+      # stays as before. false = as staging-0.35.
+      - {station_ref: 4138, within_m: 20, switch: union_mills_bridge_runs, runs: {L: [4141, 4165]}}
       # Ballaugh Bridge, 2023 onboard 564.0-564.8 s: white-painted iron railings on a low white wall on both sides of
       # the hump, black-and-white kerb at its foot; no stone parapet, no boards on the railings. SEEN: railings,
       # colour, both sides. ESTIMATED: wall 0.5 m, rails 0.7 m, run 22 m.
@@ -57,6 +64,10 @@ landmarks:
       - {station_ref: 12989, within_m: 40, look: render_white, adverts: false}    # Ballig Bridge (268.4-269.5 s)
       - {station_ref: 13083, within_m: 40, look: render_white, adverts: false}    # Ballig, the long white parapet wall on the right (269.1 s)
       - {station_ref: 20887, within_m: 40, look: render_white, adverts: false}    # Barregarrow Bottom, about 0.9 m (434.9-435.5 s)
+      # Douglas Road bridge before Kirk Michael (15 Dec, 2022 road-car film pass; scenery.car2022_edges, false = the default
+      # stone parapet). SEEN 2022 road-car film 1269.6 s: a white-painted parapet on the right over the stream, as at
+      # Barregarrow Bottom. ESTIMATED: the left side (not clear in that film; drawn white as the right), height.
+      - {station_ref: 21943, within_m: 30, switch: car2022_edges, look: render_white, adverts: false}
     # footbridges whose shape a film shows (details pass, 12 Dec). 59,155 m, between Signpost Corner and Bedstead: the
     # permanent green bridge, 2023 onboard 1219.0-1219.4 s: a deck rising in a shallow camber between open lattice sides on
     # splayed lattice trestles, ramps down along the road, no banner (also Geograph 3936898; iomtoday 23 May 2024). SEEN:
@@ -69,7 +80,14 @@ landmarks:
       # (1218.78 s) just ahead overhead, 59,135 (1219.15 s) behind the camera, 59,150 (1219.52 s) hedges and grass bank
       # only. At 59,155 the trestles stood beside a camera at 59,150 (the teal frames above the hedges). SEEN: the
       # station +-5 m. at_m removed = the map's station.
-      - {station_ref: 59155, within_m: 80, at_m: 59127, form: arch, look: copper_green, rise_m: 0.7, clearance_m: 5.3}
+      - {station_ref: 59155, within_m: 80, at_m: 59127, form: arch, look: copper_green, rise_m: 0.7, clearance_m: 5.3,
+         switch: "!car2022_landmark_moves"}
+      # 15 Dec (2022 road-car film pass; scenery.car2022_landmark_moves, false = the 59,127 above): the 2022 road-car film
+      # passes under the deck at 3205.4 s, which its alignment puts at about 59,155 m, where the map's footway crosses;
+      # two sources of three (map, car2022) against the 2023 film's alignment. SEEN: car2022 passing under. ESTIMATED: the
+      # station +-8 m (the films' alignments disagree by 25 m here; check in game against the Signpost-Bedstead run).
+      - {station_ref: 59155, within_m: 80, at_m: 59150, form: arch, look: copper_green, rise_m: 0.7, clearance_m: 5.3,
+         switch: car2022_landmark_moves}
       # The Bungalow, 49,741 m (13 Dec; review-v16v 4: v16v drew vertical stair towers). 2023 onboard 1029.8-1031.2 s and
       # photograph Geograph 8403065 (D. Dixon, 8 Oct 2025, CC BY-SA 2.0, looking along the road the riders' way): a flat
       # dark grey steel span whose faces are a solid black banner (MONSTER ENERGY twice, white with green ENERGY and claw),
@@ -737,6 +755,43 @@ landmarks:
     style: {kind: church, wall: stone_warm, roof: slate_dark, pitch_deg: 50, chimneys: 0, bellcote: {at: last, h: 2.4, w: 1.4}}
     measured: footprint 33 x 17 m, 6 m from the left road edge (map); seen in the 2023 onboard (152.6-153.1 s) on the LEFT at the roadside, brown rubble stone, steep slate roofs, a lower chancel with three lancets in its gable reached first, the taller nave after it, a stone bellcote with one opening on the far gable, a gabled porch near the far end, headstones before it and spectators along the churchyard wall; seen in a photograph of 10 Aug 2015 (Geograph 4619270) grey-brown rubble with pale dressings, lancets, bellcote on the west gable, no tower or spire; built 1859 (Wikipedia)
     estimated: heights; the lower chancel and the porch are not split from the footprint. Up to v16r it had a 16 m tower with a 12 m spire, which the church does not have
+
+  # ---- Crosby, the approach (15 Dec, 2022 road-car film pass; scenery.car2022_buildings, false = the styled houses).
+  # 7,053 R: the mapped footprint the build drew as a stone bungalow is a small Methodist chapel: SEEN 2022 road-car film
+  # (station ~7,080) and the 2023 onboard (157.0-157.1 s) a grey rubble-stone gabled chapel standing raised behind a stone
+  # wall, pointed windows along its side, slate roof. ESTIMATED: that this footprint is it (the nearest, 18 m back), heights,
+  # the gable's side, window count.
+  - name: Crosby Methodist chapel (right)
+    switch: car2022_buildings
+    station_ref: 7053
+    side: R
+    within_m: 15
+    area_m2: [100, 112]
+    model: chapel
+    model_only: true
+    model_opts: {wall: stone_manx, side_wall: stone_manx, roof: slate_grey, pitch_deg: 42, wall_m: 4.6, front_windows: 1, window_w: 1.0,
+                 sill_m: 2.0, head: 0.9, side_windows: 3, surround: sill_stone}
+    style: {kind: church, wall: stone_manx, roof: slate_grey, chimneys: 0}
+    measured: footprint 106 m2, 18 m from the right road edge (map); seen in the 2022 road-car film (station ~7,080) and the 2023 onboard (157.0-157.1 s) a grey rubble-stone gabled chapel raised behind a stone wall, pointed windows, slate roof
+    estimated: that the footprint is the chapel, heights, which wall is the gable front, window count
+
+  # 7,175 R: the castellated house. SEEN 2022 road-car film (7,160-7,200 R) and the 2023 onboard (158.5 s) a tall grey
+  # rendered house hard by the road with a battlemented parapet and white sash windows on three floors. ESTIMATED: heights
+  # (three floors of 3 m), the parapet, two windows a floor across the road face; the roof behind the parapet is not seen.
+  - name: Crosby, castellated house (right)
+    switch: car2022_buildings
+    station_ref: 7175
+    side: R
+    within_m: 12
+    area_m2: [86, 98]
+    model: castellated
+    model_only: true
+    model_opts: {wall: pebbledash_grey, glass: window, surround: frame_white, sill_m: 0.9, window_w: 1.0, window_head: 0,
+                 window_sills_m: [0.9, 3.9, 6.9], merlon_w: 0.6, merlon_h: 0.5,
+                 parts: [[0.0, 1.0, 9.0, 2, 1.5]]}
+    style: {kind: detached, wall: pebbledash_grey, roof: slate_dark, roof_shape: flat, storeys: 3, windows: false, door: false, chimneys: 0}
+    measured: footprint 92 m2, 4 m from the right road edge (map); seen in the 2022 road-car film (7,160-7,200 R) and the 2023 onboard (158.5 s) a tall grey rendered house with a battlemented parapet and white sash windows on three floors
+    estimated: heights, window layout and size; the door is not drawn
 
   # ---- Co-op Food, Crosby (14 Dec 2026, Chris: "a new Co-op Food store with a Costa, on the left just before The
   # Crosby"; his Google Maps screenshot, reference only, not committed, shows it on the south-west side of the A1 between
@@ -2446,8 +2501,23 @@ landmarks:
     station_ref: 35560
     side: R
     min_edge_m: 4.0
+    switch: "!car2022_landmark_moves"   # the place before the 15 Dec 2022 road-car film pass
     measured: red sandstone cross on a pillar, about 20 ft, white marble name tablets, WWI soldier on a ledge at the front; at the A3 / Churchtown Road junction by Kirk Christ Lezayre (Protected Building 319; War Memorials Online / waymarking descriptions)
     estimated: exact spot (church is 76 m off the course on the right; memorial set 4 m beyond the edge), proportions
+
+  # 15 Dec (2022 road-car film pass; scenery.car2022_landmark_moves, false = 35,560 above): the 2022 road-car film shows
+  # the red sandstone cross on its pillar on the right at about 35,650 m, 90 m on from where it stood (car2022 frames at
+  # 35,555 show the churchyard wall only). SEEN: the cross on the right. ESTIMATED: the station +-15 m, 4 m beyond the edge.
+  - name: Lezayre War Memorial
+    type: memorial
+    model: cairn
+    model_opts: {form: war_cross, look: sandstone_red, shaft_h: 3.0}
+    station_ref: 35650
+    side: R
+    min_edge_m: 4.0
+    switch: car2022_landmark_moves
+    measured: red sandstone cross on a pillar, about 20 ft, white marble name tablets, WWI soldier on a ledge at the front; at the A3 / Churchtown Road junction by Kirk Christ Lezayre (Protected Building 319; War Memorials Online / waymarking descriptions); seen on the right at about 35,650 m in the 2022 road-car film
+    estimated: exact spot (+-15 m; memorial set 4 m beyond the edge), proportions
 
   # ---- May Hill, Ramsey (landmark pass F, docs/landmarks/may-hill.md; scenery.remodel_may_hill, false = as 0.32).
   # SEEN 2023 onboard 784-787 s: on the right below the May Hill turn a long terrace of about ten houses in smooth
@@ -3342,3 +3412,66 @@ landmarks:
     looks: [pastel_yellow, timber_dark]
     measured: seen in the 2023 onboard (1210.0-1210.2 s) and the 2025 onboard (1001.2 s) the row of yellow and dark printed blocks with the shield and hand on the grass inside the corner
     estimated: the ends (+-5 m), set-back, sizes and colours; the ribbon's lettering (not legible) left plain
+
+  # ---- 2022 road-car film pass (15 Dec; scenery.car2022_buildings): small buildings beside the road the 2022 film shows
+  # and the models had not. Sizes ESTIMATED from the film (a car on the road for scale).
+  - name: Kiosk, left (40,025)
+    switch: car2022_buildings
+    type: cabin
+    station_ref: 40025
+    side: L
+    beyond_edge_m: 1.0
+    w: 1.2
+    d: 1.2
+    floors: 1
+    look: timber_dark
+    roof_look: slate_dark
+    framed_windows: {road: [0, 0], approach: [0, 0]}
+    measured: seen in the 2022 road-car film (station ~40,020 L) a small red-brown kiosk at the roadside; the 2023 onboard (833.6 s) shows the same brown kiosk
+    estimated: size (1.2 x 1.2 x 2.7 m), station +-10 m, colour (timber_dark)
+
+  - name: Green steel hut, right (42,975)
+    switch: car2022_buildings
+    type: cabin
+    station_ref: 42975
+    side: R
+    beyond_edge_m: 2.5
+    w: 2.4
+    d: 2.0
+    floors: 1
+    look: metal_green
+    roof_look: metal_green
+    framed_windows: {road: [0, 0], approach: [0, 0]}
+    measured: seen in the 2022 road-car film (station ~42,965 R) a green steel hut beside the road; the 2023 onboard shows a green box a little further on
+    estimated: size, station +-15 m
+
+  - name: Marshals' timber shelter, right (44,160)
+    switch: car2022_buildings
+    type: cabin
+    station_ref: 44160
+    side: R
+    beyond_edge_m: 3.5
+    w: 2.4
+    d: 2.0
+    floors: 1
+    look: timber_dark
+    roof_look: felt_dark
+    roof_h: 0.2
+    framed_windows: {road: [1, 1], approach: [0, 0], w: 1.2, h: 0.6, frame: timber_dark, style: casement_white}
+    measured: seen in the 2022 road-car film (station ~44,155 R) a timber marshals' shelter in a post-and-rail pen beside a lay-by; the 2023 onboard (928.0 s) shows the brown box behind the post-and-rail fence
+    estimated: size, station +-10 m, the road face's opening; the post-and-rail pen is not drawn
+
+  - name: Green steel hut, right (44,635)
+    switch: car2022_buildings
+    type: cabin
+    station_ref: 44635
+    side: R
+    beyond_edge_m: 2.5
+    w: 2.4
+    d: 2.0
+    floors: 1
+    look: metal_green
+    roof_look: metal_green
+    framed_windows: {road: [0, 0], approach: [0, 0]}
+    measured: seen in the 2022 road-car film (station ~44,635 R) a green steel hut; the 2023 onboard is unclear (a green box far ahead at 934.4 s)
+    estimated: LOW confidence that it still stands; size, station +-20 m

@@ -1304,7 +1304,8 @@ class Life:
             return
         import raceday
         d, sc = self.d, self.sc
-        fh = self.film.film_heads(notes=bool(fc.get("heads_from_notes", True)), fixes=fc.get("heads_fixes"))
+        fh = self.film.film_heads(notes=bool(fc.get("heads_from_notes", True)), fixes=fc.get("heads_fixes"),
+                                  note_first=bool(fc.get("note_count_first", False)))
         cell = (sc.st // raceday.CELL).astype(int)
         rate = np.full((d.n, 2), np.nan)
         seg = np.full((d.n, 2), -1, int)

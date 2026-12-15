@@ -145,6 +145,7 @@ COPED_WALL_MATS = ("wall_mtn_white",)   # walls drawn with coping stones on top 
 EDGE_DEPTH_M = 4.0             # a hedge's or bank's vertices within this of its road foot (a 2 m hedge bank is about 3 m deep)
 WALL_DEPTH_M = 1.2             # a wall's vertices within this of its road face: the nearest wall, not one behind it
 WALL_FACE_BAND_M = 0.04       # a wall's road face: vertices within this of its least offset (the foot of a battered face)
+HEDGE_STONE_TOE = True         # a stone base under a hedge counts as its toe (--no-hedge-stone-toe = as 0.33.0)
 GROWTH_BAND_M = (0.3, 0.5)     # a clump counts within the edge's footprint: this far before its front, behind its back
 # a bank note whose height is the bank's and whose hedge stands on top of it ("grass bank about 1 m, gorse, hedge on top")
 BANK_THEN_HEDGE = re.compile(r"hedge (?:on|along) (?:the |its )?top|(?:topped|capped) (?:by|with)[^,;.]{0,30}hedge|hedge above", re.I)
@@ -212,6 +213,16 @@ def cell_heights(g, o, z):
             ob_ = o[g == "bank"]
             toe = (g == "wall") & (o >= ob_.min() - 0.3) & (o <= np.median(ob_))
             sel, solid = sel | toe, solid | toe
+        if want == "hedge" and HEDGE_STONE_TOE and (g == "hedge").sum() >= 6:
+            # an ivy face on a low stone base (scenery.ivy_face.stone_base, 15 Dec): the stone_wall mesh under the leaves
+            # is the hedge's own toe, as the stone face of a bank above. Counted with the hedge, else the foot was taken
+            # at the top of the stone and a 3.0 m ivy face on a 0.6 m base read 2.2-2.6 m (section build 3,930-3,960 L).
+            # Only stone in the hedge's footprint whose top is at most 0.3 m above the leaves' lowest points, so a wall
+            # in front of a hedge, or a wall standing behind it, does not count.
+            oh_, zh_ = o[g == "hedge"], z[g == "hedge"]
+            wl_ = (g == "wall") & (o >= oh_.min() - 0.3) & (o <= np.median(oh_))
+            if wl_.sum() >= 6 and float(np.percentile(z[wl_], 95)) <= float(np.percentile(zh_, 5)) + 0.3:
+                sel, solid = sel | wl_, solid | wl_
         o0 = o[solid].min()
         if want == "wall" and NOTE_H_PARSE != "v0.29":
             # the nearest edge wall only (review-v0.29.0 finding 4: 1,720-1,730 L read 2.5-2.6 m where the road wall is
@@ -264,7 +275,13 @@ def _row_switch_on(r):
         return True
     import yaml
     sc = (yaml.safe_load((ROOT / "config/course.yaml").read_text(encoding="utf-8")) or {}).get("scenery") or {}
-    return bool(sc.get(sw, True))
+    # "!key": the row counts only while scenery.key is off (the old reading a switch replaces; Handley's, 15 Dec);
+    # "a&b": all terms hold (0.35.0, as pipeline/scenery.py switch_on)
+    for term in sw.split("&"):
+        term = term.strip()
+        if term and bool(sc.get(term.lstrip("!"), True)) == term.startswith("!"):
+            return False
+    return True
 
 
 def heights(build, out, growth=True):
@@ -329,6 +346,8 @@ def heights(build, out, growth=True):
     film, rank = {}, {}
     RANK = {("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3,
             ("video_harrison", "med"): 2, ("video_2023", "low"): 1}
+    from film_survey import with_car2022        # the 2022 road car below the newer films, as the generator
+    RANK = with_car2022(RANK, ROOT)
     for r in csv.DictReader(open(ROOT / "data/roadside_survey.csv", encoding="utf-8")):
         if r["kind"] != "edge":
             continue
@@ -440,9 +459,12 @@ def main():
                          " v0.29 as before (first number in the note, every wall in the cell)")
     ap.add_argument("--end-inclusive", action="store_true",
                     help="accuracy: a film row also speaks for the bin its to_m starts, as 0.33.0 (default: as the generator)")
+    ap.add_argument("--no-hedge-stone-toe", action="store_true",
+                    help="height test: a stone base under a hedge is not its toe (as 0.33.0)")
     a = ap.parse_args()
-    global NOTE_H_PARSE, END_INCLUSIVE
+    global NOTE_H_PARSE, END_INCLUSIVE, HEDGE_STONE_TOE
     NOTE_H_PARSE = a.note_h
+    HEDGE_STONE_TOE = not a.no_hedge_stone_toe
     END_INCLUSIVE = a.end_inclusive
     out = ROOT / "out/film_check" / a.tag
     out.mkdir(parents=True, exist_ok=True)

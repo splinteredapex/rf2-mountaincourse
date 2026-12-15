@@ -786,6 +786,26 @@ def dapple_texture(put, open_share=None, seed=31):
             "alpha_ref": ALPHA_REF, "specular": [0.0] * 3, "specular_power": 1}
 
 
+def _trim_check(mat, a):
+    """data/atlas_trim.json (scenery.leaf_card_trim, 0.35.0): a WARNING for each cell whose drawing now reaches outside the
+    box the scenery cut its cards to (the drawings changed: re-run tools/atlas_trim.py on this build's textures)."""
+    import json
+    import sys as _sys
+    path = ROOT / "data/atlas_trim.json"
+    if not path.exists():
+        return
+    have = (json.loads(path.read_text(encoding="utf-8")).get("atlases") or {}).get(mat)
+    if not have:
+        return
+    _sys.path.insert(0, str(ROOT / "tools"))
+    import atlas_trim
+    gx, gy = atlas_trim.grid_of(mat)
+    for i, b in atlas_trim.boxes(np.asarray(a)[..., 3] * 255.0, gx, gy, 8, 0.0).items():
+        t = have["cells"].get(str(i))
+        if t is None or b[0] < t[0] - 1e-4 or b[1] < t[1] - 1e-4 or b[2] > t[2] + 1e-4 or b[3] > t[3] + 1e-4:
+            print(f"WARNING atlas trim: {mat} cell {i} drawing {b} outside {t}: re-run tools/atlas_trim.py")
+
+
 def tree_atlases(tex, put, keep=None, grade=None):
     """Leaf-card atlases (pipeline/trees.py) as alpha-tested materials; keep: dict to receive the RGBA
     arrays (for the PBR versions); grade: settings.leaf_grade, per atlas {lum, sat} toward the stock
@@ -796,6 +816,8 @@ def tree_atlases(tex, put, keep=None, grade=None):
     src = "leaf scans (pipeline/leafart.py)" if trees.LEAF_ART and leafart.have_photos() else "pipeline/trees.py"
     for mat, kind in (("veg_crowns", "crowns"), ("veg_clusters", "clusters"), ("veg_shrubs", "shrubs")):
         a = trees.shrub_atlas() if kind == "shrubs" else trees.atlas(kind)
+        if kind != "shrubs":
+            _trim_check(mat, a)
         if grade and grade.get(mat):
             a = materials_json.calibrate(a, grade[mat], a[..., 3] >= ALPHA_REF / 255)
         if keep is not None:

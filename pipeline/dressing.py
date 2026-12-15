@@ -19,7 +19,14 @@ import yaml
 from shapely.geometry import Point
 
 import street_furniture as sf
+
 from styles import rng_for
+
+
+def car2022_on():
+    """scenery.film.car2022 (pipeline/scenery.py CAR2022_ON, set by Scenery from the course config)."""
+    import scenery
+    return bool(scenery.CAR2022_ON[0])
 
 
 def _range_value(rows, s, key, default=None):
@@ -600,6 +607,12 @@ class Dressing:
                 if not p.exists():
                     continue
                 for r in csv.DictReader(p.open(encoding="utf-8")):
+                    # the 2022 road car (car2022 merge, 15 Dec): only its named edges (film_covers: the film saw this
+                    # side), and only while scenery.film.car2022 is on; its poles, lamps and other furniture are April
+                    # 2022 and partly pre-TT kit, placed by hand rows (docs/film-2022-car.md), not by these rules
+                    if r.get("film") == "video_car2022" and not (
+                            r["kind"] == "edge" and r["value"] not in ("barrier_temp", "unclear") and car2022_on()):
+                        continue
                     try:
                         a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
                     except (TypeError, ValueError):
@@ -983,7 +996,8 @@ class Dressing:
         sp = getattr(sc, "work", sc.root) / "data/roadside_survey.csv"
         if sp.exists():
             for r in csv.DictReader(sp.open(encoding="utf-8")):
-                if r["kind"] == "building" and r["value"] == "petrol_station" and r["side"] in ("L", "R"):
+                if r["kind"] == "building" and r["value"] == "petrol_station" and r["side"] in ("L", "R") and \
+                        r["film"] != "video_car2022":        # 2022 colours may be gone: the newer films' only
                     n_ = (r.get("notes") or "").lower()
                     look = "sign_red" if re.search("red|orange", n_) else "banner_yellow" if "yellow" in n_ else \
                         "sign_blue" if "blue" in n_ else "sign_green" if "green" in n_ else None
@@ -1063,7 +1077,7 @@ class Dressing:
         st0 = sc.st                         # lap stations, as the survey
         for r in csv.DictReader(path.open(encoding="utf-8")):
             if r["kind"] != "building" or r["value"] != "petrol_station" or r["confidence"] not in ("med", "high") \
-                    or r["side"] not in ("L", "R") or "distance" in (r.get("notes") or ""):
+                    or r["side"] not in ("L", "R") or "distance" in (r.get("notes") or "") or r["film"] == "video_car2022":
                 continue
             if not st0[0] <= float(r["station_from_m"]) <= st0[-1]:
                 continue
@@ -1742,6 +1756,8 @@ class Dressing:
         if not c.get("enabled", True) or not path.exists():
             return
         import re
+        # race barriers from the 2023 and 2025 race films only: the 2022 road car's barrier rows are April pre-TT kit
+        # (docs/film-2022-car.md rule 2), never race-day rows, so video_car2022 is not in this rank
         rank = {("video_2023", "high"): 4, ("video_2023", "med"): 3, ("video_harrison", "high"): 2, ("video_harrison", "med"): 1}
         back_m = {"0": 0.25, "1": 0.9, "2": 1.8, "3-5": 3.5, "5+": 5.5}
         rows = []
@@ -1771,6 +1787,7 @@ class Dressing:
         # a cell: safety padding at the road, and what holds the crowd back.
         rows = [(q + 0.25 if q < 9 else q, *rest) for q, *rest in rows]
         points = []
+        own_sb = {}
         if self.film_on:
             # set-backs a reviewer measured in the film where the race-day row says "at the road" (review-v16s 1.4:
             # the Glen Helen blue barrier stood at the white line, the 2023 film has it 3-5 m back on a verge)
@@ -1780,6 +1797,7 @@ class Dressing:
             fixes = [(float(f_["from_m"]), float(f_["to_m"]), f_["side"], str(f_["setback"]), f_.get("match", "half"))
                      for f_ in c.get("setback_fixes") or []]
             for q, a, b, side_, value, layer, cls, hcl, sbk, notes, src in self.film.barrier_rows():
+                own_sb[(side_, round(min(a, b), 1), round(max(a, b), 1), notes)] = sbk     # the film row's own set-back
                 for f0, f1, fs, fsb, fm in fixes:
                     ov = min(b, f1) - max(a, f0)
                     if fs in (side_, "B") and (ov > 0.5 * max(b - a, 1.0) or (fm == "overlap" and ov >= min(5.0, b - a))):
@@ -1788,6 +1806,11 @@ class Dressing:
                 col_ = "air_fence_blue" if "blue" in n_ else "air_fence_white" if "white" in n_ and "red" not in n_ else "air_fence"
                 if value == "none":
                     rows.append((q, a, b, side_, "none", None, hcl, sbk, notes, src))
+                    continue
+                wbag_ = c.get("white_bags") or {}
+                if value == "straw_bales" and wbag_.get("enabled", False) and \
+                        re.search(wbag_.get("match", r"white (?:painted )?(?:bags|rocks)"), n_):
+                    points.append(("white_bags", a, b, side_, sbk, notes, src))  # one by one along the run, below
                     continue
                 if value in ("padding", "tyre_stack") or (value == "straw_bales" and b - a < 6.0):
                     points.append((value, a, b, side_, sbk, notes, src))        # single things, placed below
@@ -1958,8 +1981,14 @@ class Dressing:
                         o_ = near - 0.08 - depth_r / 2                              # on the pit wall, not out on the verge
                     far_ = c.get("far_setback") or {}
                     keep_ = np.ones(len(k), bool)
+                    # own_setback (0.35.0, review-v0.34.0 section 2, 37,690-37,700 R): the rule reads the film row's own
+                    # set-back, not one a setback_fixes entry gave it. The fix 37,706-37,760 R (5+, match overlap) takes
+                    # the row 37,692-37,712 R "at junction corner" (set-back 0) whole, as it meant to ("the row's part along
+                    # the hedge stays at the hedge"); far_setback then dropped every point the garden hedge (2 m) pulled
+                    # in, and the blue tarpaulin barrier at the kerb (SEEN 2023 onboard 762.95 s) was lost. false = as 0.34.0
+                    own_ = own_sb.get((side_, round(a, 1), round(b, 1), notes), sbk) if far_.get("own_setback", False) else sbk
                     if far_.get("enabled", False) and not padded and back >= float(far_.get("min_back_m", 3.0)) \
-                            and not pitwall[k].all():
+                            and back_m.get(own_, 0.9) >= float(far_.get("min_back_m", 3.0)) and not pitwall[k].all():
                         # review-v0.32.0 finding 5 (Sulby Bridge 32,220 R): a run the film sets 3-5 m or more back stands
                         # there or not at all; where a wall or hedge closer than share x its setback would pull it to the
                         # kerb (the run's ends are ESTIMATED +-10 m), that point is dropped, not moved onto the verge the
@@ -2012,6 +2041,27 @@ class Dressing:
                     continue
                 j, x, y, z, t, f = got
                 import raceday
+                if value == "white_bags":
+                    # white_bags (15 Dec, review-v0.33.0 finding 11; config/dressing.yaml race_barriers.white_bags): the
+                    # row's count of white bags or painted rocks, each its own small lump spread along the run, not a
+                    # continuous wrapped-bale wall (Laurel Bank 13,800-13,816 L drew a 16 m black slab)
+                    wb_ = c.get("white_bags") or {}
+                    n_ = int(np.clip(raceday.head_count(notes, 4), 1, int(wb_.get("max", 10))))
+                    gap_ = float(np.clip((b - a) / n_, 0.7, 3.0))
+                    rb_ = np.random.default_rng(int(a * 10) + col)
+                    for k in range(n_):
+                        o_ = gap_ * (k - (n_ - 1) / 2) + rb_.uniform(-0.25, 0.25) * gap_
+                        x2, y2 = x + t[0] * o_, y + t[1] * o_
+                        z2 = float(self.surface(x2, y2)[0]) - 0.05
+                        tw_ = np.array([np.cos(rb_.uniform(-0.6, 0.6)), np.sin(rb_.uniform(-0.6, 0.6))])
+                        tw_ = np.array([t[0] * tw_[0] - t[1] * tw_[1], t[0] * tw_[1] + t[1] * tw_[0]])
+                        sz_ = rb_.uniform(0.75, 1.25)
+                        sf.round_bale(self.lay, x2, y2, z2, tw_, self.P, d=float(wb_.get("d", 0.5)) * sz_,
+                                      length=float(wb_.get("length", 0.7)) * sz_, look=str(wb_.get("look", "bale_white")),
+                                      sides=10, smooth=True)
+                    stats[value] = stats.get(value, 0) + n_
+                    self.log("race_" + value, j, col, src, notes[:80])
+                    continue
                 n_ = int(np.clip(raceday.head_count(notes, 1), 1, 4))
                 for k in range(n_):
                     x2, y2 = x + t[0] * 1.3 * (k - (n_ - 1) / 2), y + t[1] * 1.3 * (k - (n_ - 1) / 2)
@@ -2019,7 +2069,19 @@ class Dressing:
                     if value == "tyre_stack":
                         sf.tyre_stack(self.lay, x2, y2, z2, self.P)
                     else:
-                        sf.round_bale(self.lay, x2, y2, z2, t, self.P, look="bale_black_wrap")
+                        # round_bale_form colour_from_note: a bale the note calls white is drawn white (survey 13,800 L
+                        # "white bags (sandbags or wrapped bales)"); the films' race-week bales are black otherwise
+                        cfn_ = (self.c.get("race_day") or {}).get("round_bale_form") or {}
+                        lk_ = "bale_white" if (cfn_.get("enabled", False) and cfn_.get("colour_from_note", True)
+                                                and re.search(r"\bwhite\b", notes, re.I) and not re.search(r"\bblack\b", notes, re.I)) \
+                            else "bale_black_wrap"
+                        # round_bale_form upright: a bale a frame shows standing on end (Guthrie's, 2023 904.6 s)
+                        up_ = bool(cfn_.get("enabled", False)) and any(
+                            float(u_["from_m"]) < float(b) and float(u_["to_m"]) > float(a) and u_.get("side", sd) == sd
+                            for u_ in (cfn_.get("upright") or []))
+                        sf.round_bale(self.lay, x2, y2, z2, t, self.P, look=lk_, upright=up_)
+                        if up_:
+                            stats["bales_upright"] = stats.get("bales_upright", 0) + 1
                 stats[value] = stats.get(value, 0) + n_
                 self.log("race_" + value, j, col, src, notes[:80])
         print("race barriers from the film survey (m; bales and tyre stacks: count): " + ", ".join(f"{k_} {v}" for k_, v in sorted(stats.items())))

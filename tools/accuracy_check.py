@@ -74,6 +74,9 @@ def built_class(prefix, mat):
 
 RANK = {("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3,
         ("video_harrison", "med"): 2, ("video_2023", "low"): 1}
+# the 2022 road car below the newer films (pipeline/scenery.py CAR2022_RANK; car2022 merge, 15 Dec), as the generator
+from film_survey import with_car2022  # noqa: E402
+RANK = with_car2022(RANK, ROOT)
 RISE_M = 0.6                   # ground this much above the road within RISE_REACH of the edge is a bank
 RISE_REACH = 8.0
 

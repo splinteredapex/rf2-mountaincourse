@@ -309,6 +309,36 @@ VIS = {"low": 32, "medium": 36, "high": 34, "full": 33}
 LEVELS = ("low", "medium", "high", "full")
 
 
+def cards_detail(detail: dict, cfg: dict, root=None) -> dict:
+    """course.yaml horizon.shells_beyond_cards.cards_every_level (15 Dec): while the far shells (FarWoods, tree-tall
+    FarHedges and copses) are left out nearer than woodland.far_reach_m because the TreesFar crown cards draw that band
+    (and in far_tree_cards.zones, out to their reach_m), the cards must draw at every Track Detail: TreesFar was High and
+    above (performance.detail), so at Medium and Low the woods 80-150 m off the road were bare. The VisGroups values the
+    stock tracks use only add kinds as the setting rises (rf2_files.VIS), so a shell drawn "below High only" cannot be
+    written; the cards at every level cost Medium and Low no more than High already draws. Returns detail with TreesFar
+    at the level set (default low) when the switch is on and the shells are cut; unchanged otherwise."""
+    hz = (cfg or {}).get("horizon") or {}
+    sbc = hz.get("shells_beyond_cards") or {}
+    ftc = (((cfg or {}).get("scenery") or {}).get("far_tree_cards") or {})
+    zones = bool(ftc.get("enabled") and ftc.get("clear_shells", True) and ftc.get("zones"))
+    cel = sbc.get("cards_every_level", False)
+    if isinstance(cel, dict):
+        on, lv = bool(cel.get("enabled", False)), str(cel.get("detail", "low")).lower()
+    else:
+        on, lv = bool(cel), "low"
+    if not on or not (sbc.get("enabled", False) or zones) or lv not in LEVELS:
+        return detail
+    if root is not None:
+        dpath = Path(root) / "config/dressing.yaml"
+        if dpath.exists() and not ((yaml.safe_load(dpath.read_text(encoding="utf-8")) or {}).get("woodland") or {}).get(
+                "enabled", False) and not zones:
+            return detail                       # no crown cards and no shells cut for them: nothing to fill
+    cur = detail.get("TreesFar", "low")
+    if LEVELS.index(lv) < LEVELS.index(cur if cur in LEVELS else "low"):
+        return {**detail, "TreesFar": lv}
+    return detail
+
+
 def shadow_flags(entry, kind=None):
     """performance.shadows entry -> the MeshFile line's shadow words, as stock writes them.
     An entry is `solid` / `texture` / `none`, or {cast: solid|texture|none, groups: n}: groups add up 1 Low, 2 Medium,
@@ -629,7 +659,7 @@ def main(section="lap", config=None):
     draw_m_material = perf.get("draw_m_material") or {}     # item 2a-2: per kind and material; delete the key to switch off
     DRAW_JITTER.clear()
     DRAW_JITTER.update({k: float(v) for k, v in (perf.get("draw_jitter") or {}).items() if v})
-    detail = {**DETAIL, **(perf.get("detail") or {})}
+    detail = cards_detail({**DETAIL, **(perf.get("detail") or {})}, cfg, root)
     shadows = perf.get("shadows") or {}
     budget ={"triangles": 1500000, "objects": 1200, **(perf.get("budget") or {})}
     lod = float(perf.get("default_m", rf2.get("scenery_lod_out_m", DRAW_DEFAULT_M)))

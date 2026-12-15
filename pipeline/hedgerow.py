@@ -86,14 +86,15 @@ def survey_cells(path):
     scenery._survey_edges); clipped_any: True where ANY film row covering the cell (either film, any confidence) calls
     the hedge clipped (says_clipped). Review-v0.32.0 finding 2: where the films disagree (60,546-60,644 R: Harrison "low
     hedge and pavement", 2023 "clipped green hedge") the row without the word could win."""
-    from scenery import FILM_RANK
+    from scenery import FILM_RANK, with_car2022
+    rank = with_car2022(FILM_RANK)          # the 2022 road car below the newer films, while scenery.film.car2022 is on
     best = {}
     clip = set()
     path = Path(path)
     if not path.exists():
         return {}
     for r in csv.DictReader(path.open(encoding="utf-8")):
-        q = FILM_RANK.get((r["film"], r["confidence"]), 0)
+        q = rank.get((r["film"], r["confidence"]), 0)
         if r["kind"] != "edge" or q <= 0 or r["value"] == "unclear":
             continue
         a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
@@ -260,6 +261,14 @@ def place(sc, lay, surface, P):
     st = {"tufts": 0, "lod1": 0, "by_look": {}, "by_part": {}, "edges": 0, "edge_m": 0.0, "skipped_moor_m": 0.0,
           "skipped_far_m": 0.0, "area0_m2": 0.0, "area1_m2": 0.0}
     lod1_share = float(cfg["lod1_share"])
+    # walls_v2 (15 Dec, review-v0.33.0 finding 6 / plan 4): flat ivy mats laid on a wall's face, 0.6-1.2 m, about one a
+    # metre, read as stickers on the stone (Greeba Castle 9,380 R against the 2023 frame at 194.0 s, where the wall is
+    # entirely under ivy). face_mats false: no mats on the face, only ivy trailing over the top (ivy_hang) and the rare
+    # hart's-tongue fern; on a wall scenery.ivy_walls covers with the ivy face, none at all (the face is ivy). vn_up: the
+    # hanging card's shading normal tilted up this much (0.6 lit it brighter than the shaded face it lies on). ESTIMATED.
+    # enabled: false = as 0.33.0.
+    wv2 = cfg.get("walls_v2") or {}
+    ivy_rows = sc._ivy_wall_rows() if wv2.get("enabled", False) and hasattr(sc, "_ivy_wall_rows") else []
     rows = []                       # build/<section>/near_tufts.csv: every tuft (where, what, on which edge)
     cur = ["", -1]
 
@@ -289,8 +298,9 @@ def place(sc, lay, surface, P):
             u0, u1 = u1, u0
         tw = np.array([toward[0], toward[1], 0.0])
         pts = [np.array([*a, zbot_a]), np.array([*b, zbot_b]), np.array([*b, ztop_b]), np.array([*a, ztop_a])]
+        up_ = float(wv2.get("vn_up", 0.6)) if wv2.get("enabled", False) else 0.6
         m0.face([P(*q) for q in pts], tw, [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], tint=[ivy_tint] * 4,
-                vn=[tuple(tw * 0.8 + np.array([0, 0, 0.6]))] * 4)
+                vn=[tuple(tw * 0.8 + np.array([0, 0, up_]))] * 4)
         st["tufts"] += 1
         st["area0_m2"] += float(np.linalg.norm(b - a) * abs((ztop_a + ztop_b - zbot_a - zbot_b) / 2))
         st["by_look"][look] = st["by_look"].get(look, 0) + 1
@@ -367,6 +377,9 @@ def place(sc, lay, surface, P):
             if ek == "wall":
                 if not (R.w["ivy"] or R.w["fern"]) or float(h) < 0.5:
                     continue
+                if ivy_rows and any(sd_ == side[k] and a_ <= float(stn[k]) <= b_ for sd_, a_, b_ in ivy_rows):
+                    st["wall_under_ivy_skipped"] = st.get("wall_under_ivy_skipped", 0) + 1
+                    continue
                 if R.w["ivy"] and rng.random() < float(lv["ivy_per_m"]) * step:
                     L = float(rng.uniform(0.6, 1.2))
                     along = tg[k] * L / 2
@@ -377,7 +390,7 @@ def place(sc, lay, surface, P):
                     c_b = q[k] + f_n * out_b
                     zt = float(z[k] + h + 0.06)
                     tint_ = tuple(float(v) for v in rng.uniform([0.85, 0.88, 0.82], [1.0, 1.02, 0.98]))
-                    if rng.random() < 0.6:
+                    if rng.random() < 0.6 or (wv2.get("enabled", False) and not wv2.get("face_mats", True)):
                         flat("ivy_hang", c_t - along, c_t + along, zt, zt, zt - hang, zt - hang, f_n, tint_)
                     else:
                         zb_ = float(z[k] + rng.uniform(0.05, 0.4) * h)

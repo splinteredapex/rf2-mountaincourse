@@ -186,9 +186,13 @@ def apply(sc, surface, out=None):
                 a_, b_ = (ref if isinstance(ref, list) else [ref, ref])
                 modelled.append((float(a_), float(b_), it["side"]))
     rows = []
+    # the 2022 road car (scenery.CAR2022_RANK, 1.3-1.6) below the newer films: it styles a footprint no newer row
+    # describes and, under rank 2, adds none (the add below takes q >= 2)
+    from scenery import with_car2022
+    rank_ = with_car2022(RANK)
     with path.open(encoding="utf-8", newline="") as fh:
         for r in csv.DictReader(fh):
-            q = RANK.get((r["film"], r["confidence"]), 0)
+            q = rank_.get((r["film"], r["confidence"]), 0)
             if r["kind"] != "building" or not q:
                 continue
             try:

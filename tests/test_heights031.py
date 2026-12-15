@@ -62,7 +62,10 @@ def test_handleys_starts_at_19090_and_old_rows_kept_off():
     # fix32 (15 Dec): the wall starts at about 19,090 (2023 398.7-398.92 s), not 19,100; the older rows stay, off
     rows = list(csv.DictReader(open(ROOT / "data/edge_heights_film.csv", encoding="utf-8")))
     h = [r for r in rows if r["to_m"] == "19160"]
-    assert {(r["from_m"], r["enabled"]) for r in h} == {("19080", "false"), ("19100", "false"), ("19090", "true")}
+    # 15 Dec (review-v0.33.0 finding 5): the 19,090 row is drawn while scenery.handleys_steps is off; with it on, the
+    # 19,100 tall-wall row (and the 19,090-19,100 garden wall, the stepped path between) replace it
+    assert {(r["from_m"], r["enabled"], r["switch"]) for r in h} == {
+        ("19080", "false", ""), ("19100", "false", ""), ("19090", "true", "!handleys_steps"), ("19100", "true", "handleys_steps")}
 
 
 def test_brandish_two_way_sign_row():

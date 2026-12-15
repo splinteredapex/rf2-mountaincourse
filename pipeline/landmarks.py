@@ -105,6 +105,13 @@ class Landmarks:
         s_map = sc.s_map if getattr(sc, "s_map", None) is not None else sc.st
         return int(np.argmin(np.abs(s_map - x)))
 
+    def _ref_on_road(self, ref, tol_m=20.0):
+        """True when station_ref `ref` is on the stations this build covers (a section build covers part of the lap)."""
+        sc = self.sc
+        x = float(sc.to_new(np.array([float(ref)]))[0]) if getattr(sc, "to_new", None) is not None else float(ref)
+        s_map = sc.s_map if getattr(sc, "s_map", None) is not None else sc.st
+        return bool(np.isfinite(x)) and float(np.min(np.abs(s_map - x))) <= tol_m
+
     def _place(self, name):
         return self._places.get(str(name).lower())
 
@@ -877,7 +884,10 @@ class Landmarks:
             # station_ref within within_m): e.g. Ballaugh Bridge, white railings on a low white wall
             # a style may name a scenery switch (`switch: key` or "!key"; landmark pass F, 15 Dec): the first style
             # whose switch is on wins, so a remodel is listed before the style it replaces
-            sty = next((s_ for s_ in it.get("styles") or [] if switched_on(sc, s_)
+            # (0.35.0) and only a style whose station_ref lies on the built road: in a section build a ref beyond its end
+            # clamped to the last row, so a bridge near the end took that far bridge's style and runs (Ballaugh's, in a
+            # 1.4-2.45 km section) and crashed on a one-row flare
+            sty = next((s_ for s_ in it.get("styles") or [] if switched_on(sc, s_) and self._ref_on_road(s_["station_ref"])
                         and abs(float(sc.st[k]) - float(sc.st[self._station_index(s_["station_ref"])])) <= float(s_.get("within_m", 40))), {})
             bi = {**it, **sty}
             h, w = float(bi.get("height_m", h0)), float(bi.get("width_m", w0))
@@ -915,7 +925,16 @@ class Landmarks:
                 rows_s = rows
                 run = (bi.get("runs") or {}).get(sd_)
                 if run:                         # this side's parapet from / to (station_ref values; Ballaugh, pass F)
-                    a_, b_ = sorted(self._station_index(x_) for x_ in run)
+                    if sc.c.get("bridge_runs_lap_stations", False):
+                        # scenery.bridge_runs_lap_stations (0.35.0, review-v0.34.0 section 2, Sulby Bridge 32,240 R): the
+                        # runs are read off the film survey, whose stations are the lap's (sc.st), not the map line's
+                        # (s_map, which _station_index uses for station_ref). On the closed lap the two differ by 2-7 m
+                        # (build/lap/centreline.csv map_station_m - station_m: +3.3 m at 32,251, +3.4 m at 27,496), so
+                        # the run R 32,251 began at lap 32,248, on the kerbed grass wedge the film shows open (2023
+                        # onboard 649.3 s). A section build has the two equal, so it never showed. false = as 0.34.0.
+                        a_, b_ = sorted(int(np.argmin(np.abs(sc.st - float(x_)))) for x_ in run)
+                    else:
+                        a_, b_ = sorted(self._station_index(x_) for x_ in run)
                     rows_s = np.arange(a_, b_ + 1) % (len(sc.st) - 1)
                 o = sc.half[rows_s] + float(bi.get("gap_m", 0.4)) + w / 2
                 d = np.c_[sc.pe[rows_s] + side * sc.le[rows_s] * o, sc.pn[rows_s] + side * sc.ln[rows_s] * o]
@@ -968,6 +987,8 @@ class Landmarks:
         spath = getattr(sc, "work", sc.root) / "data/roadside_survey.csv"
         if spath.exists():
             for r in csv.DictReader(spath.open(encoding="utf-8")):
+                if r["film"] == "video_car2022":
+                    continue        # April 2022, pre-TT: its banners are not race-week ones (docs/film-2022-car.md rule 2)
                 if r["kind"] == "furniture" and r["value"] == "footbridge" and "banner" in (r.get("notes") or "").lower():
                     ban_st.append(float(r["station_from_m"]))
                 # the paint the film shows (accuracy pass 12 Dec: Lezayre Road, 37,586 m, "green steel footbridge")
@@ -985,14 +1006,14 @@ class Landmarks:
                 continue
             seen = [lk for s_, lk in paint if abs(float(sc.st[k]) - s_) < 60.0]
             # a bridge whose shape a film or photograph shows (config `footbridges:` list: station_ref, within_m, form ...)
-            own = next((fb for fb in it.get("footbridges", []) or []
-                        if abs(float(sc.st[k]) - float(sc.st[self._station_index(fb["station_ref"])])) < float(fb.get("within_m", 60.0))), {})
+            own = next((fb for fb in it.get("footbridges", []) or [] if switched_on(sc, fb)
+                        and abs(float(sc.st[k]) - float(sc.st[self._station_index(fb["station_ref"])])) < float(fb.get("within_m", 60.0))), {})
             # at_m: where the film shows the bridge when the map's footway stands off it (Bedstead, 14 Dec: the map's
             # 59,155 m against the 2023 onboard, which passes under at about 59,127 m)
             if own.get("at_m") is not None:
                 k = self._station_index(float(own["at_m"]))
             self._footbridge({"name": nm or "footbridge", **({"look": seen[0]} if seen else {}),
-                              **{k_: v_ for k_, v_ in own.items() if k_ not in ("station_ref", "within_m", "at_m")}}, lay, surface, P, k=k,
+                              **{k_: v_ for k_, v_ in own.items() if k_ not in ("station_ref", "within_m", "at_m", "switch")}}, lay, surface, P, k=k,
                              kind="RaceDay" if race else "Bridges",
                              banner=race or any(abs(float(sc.st[k]) - s_) < 60.0 for s_ in ban_st))
             self.rows[-1].update(name=f"Footbridge{': ' + nm if nm else ''}", type="footbridge",

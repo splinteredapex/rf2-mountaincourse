@@ -628,6 +628,40 @@ the gate at 10,650 and the drive at 10,682: 2023 219.6-220.5 s; the film check h
 33,030 L, 49,640 R, 54,680 R, each a row that only touched the bin), so the first build checked with it lists those 7
 as regressions. ESTIMATED: the base's 0.5 m, that the 10,660 track is the film's gate.
 
+**Ivy faces on a stone base (15 Dec, after 0.33.0; `scenery.ivy_face.stone_base`, config/course.yaml, on; enabled:
+false = as 0.33.0).** Since 0.33.0 `ivy_face` drew every tall hedge whose note names ivy as leaves from the ground, so
+the rows whose notes say "stone-faced bank" or "stone base" lost their stone. A generic "keep the bank, hedge on top" came
+out 0.5-0.9 m short at 29,905 R and was reverted. Now the frames decide per place: where they show stone at the foot, a
+`stone_wall` to that height, set 6 cm behind the leaves, with the ivy face from its top to the same total height
+(`data/ivy_stone_base.csv`, one row per stretch, SEEN / ESTIMATED marked). Every ivy-face row lap-wide whose note names
+stone, read in the 2023 onboard and the 2025 (Harrison) onboard:
+
+| Place | Frames | Seen | Drawn |
+| --- | --- | --- | --- |
+| 1,044-1,088 L | 2023 32.9-33.4 s | timber fence, then ivy and hedge to the kerb; no stone face | as 0.33.0 |
+| 1,631-1,663 L | 2023 43.6-44.2 s | a grey stone face along the foot, ivy and hedge over it | base 0.8 m (row 1,630-1,670; 1,640-1,660 is a mapped edge, drawn by its own path) |
+| 3,863-4,025 L | 2023 102.9-106.4 s | stone at the foot only at about 3,920-3,975; elsewhere ivy to the road | base 0.6 m at 3,920-3,975 |
+| 4,381-4,423 R | 2023 115.6-116.3 s | low grey stone base | the `stone_wall` + `top: h` row of edge_heights_film.csv (unchanged) |
+| 8,906-8,968 R | 2023 183.9-185.1 s | the slate wall at the foot, the hedge bulging over it | base 0.6 m |
+| 24,768-24,856 R | 2023 515.2-516.6 s | a low dark stone foot to about 24,795, a pale rubble face about 1.1 m at 24,815-24,832, ivy to the road between and after | base 0.4 m and 1.1 m on those two stretches |
+| 29,905-30,106 R | 2023 609.1-610.9 s, 2025 498.3 s | leaves and weeds to the kerb; no stone face | as 0.33.0 (why the generic fix was short) |
+
+Not ivy faces, so not touched: 2,381 R (its note's 1.3-1.5 m is under `min_h_m`), 28,728 R (the 2023 rows win the cells).
+`tools/film_check.py` counts the stone under a hedge as the hedge's toe, as it already did a bank's (only stone in the
+hedge's footprint whose top is within 0.3 m of the leaves' foot; `--no-hedge-stone-toe` = as 0.33.0): without it a 3.0 m
+ivy face on a 0.6 m base read 2.2-2.6 m. Section builds (on, against off and 0.33.0): 3,860-4,020 L within 3.0 m but one
+station (3,950 L, 2.46 m: the hedge's random dip, a new seed where the piece starts), 8,880-8,990 R and 24,740-24,880 R all
+within, no new misses. Cost: one stone_wall strip per stretch (240 m lap-wide), in the chunk's Walls object: +0 objects.
+
+**Crosby, Old Church Road (7,500-7,530 L).** The `edge_heights_film.csv` row 7,503-7,529 L put the "curving tall stone
+wall about 1.7 m" over the map's 17 m mouth at 7,516, which cut it (built 0.95-1.0 m, two misses). SEEN 2023 163.5-163.6 s
+(bike at 7,485-7,490): the tall rubble wall at the pavement after the grey house's garage, curving away into Old Church
+Road about 10 m ahead; 163.8 s (7,500): the mouth with yellow barriers across it beside the rider; 164.0 s (7,516): a low
+rubble wall about knee high already beside him. So the survey row's stations are late, not the mouth: rows 7,490-7,507 L
+(1.7 m) and 7,518-7,530 L (0.8 m), the old row off, and `junction_fixes` closes the mouth at 7,518 (its start stays the
+map's 7,507). Section build: 7,490 L 1.68 m, 7,500 L 1.79 m, 7,510 L 0.78 m, 7,520 L 0.90 m, all within. ESTIMATED: the
+heights, the ends (the alignment, about +-5 m).
+
 **Still open:** bare earth and red-earth scars where the notes put them (44,336-44,629 L, 51,491-51,850 L, 53,524 L) need
 a face material or a vertex mask by station (geometry), not the texture; the shaded hollow toe still reads as a dark band
 at 44,500 L (lighting of the profile, offline only so far). Both done in the next section.
@@ -710,6 +744,48 @@ not red), peat at 44,200 L and 51,550 L; the toe at 44,500 L and 46,600 L in sun
 **Still open:** the scars are flush with the face (no overhanging turf lip, no step); lowland earth banks with red earth
 (32,703-33,781 R, 41,343-41,581 L, 57,910 R) are sod banks, not cut slopes, and keep their faces; at 44,500 L the face
 under the scar is still darker than the film (sun direction and the 45-degree face; check in the game).
+
+## Faces pass (15 Dec 2026, review-v0.33.0 findings 3, 4, 11)
+
+Five switches, each on, each off = as 0.33.0. The texture side (tussock grain, bank face v3, Mountain wall albedo) is in
+docs/textures.md "Faces pass". Evidence sheets (film | before | after) were made offline in the session scratchpad.
+
+**Lowland banks off the moor face** (`scenery.rough_verges_survey.lowland_bank_face.enabled`, config/course.yaml;
+`rough_verges.lowland_banks`). CAUSE: the rough-verge survey's `bank_moor: true` gave every lowland rough stretch's sod
+bank the Mountain's cut-bank face (`moor_bank`); 18 stretches from 6,347 to 36,155 and 56,104-59,219, 11 named by the
+review. SEEN (2023 onboard 146.7, 152.7, 171.2, 377.9, 445.6, 474.3, 501.5, 540.7, 589.7, 693.3, 731.4 s): green
+long-grass banks, wildflowers, bracken, gorse, hawthorn; no heather. Now a rough patch's bank takes the lowland `bank`
+face (turf top `grass_verge`); 19 patches change, the Gooseneck's inside (40,910-41,012 R: gorse, dead bracken, heather
+on the Mountain's edge) keeps `moor_bank`. Section build 6,250-6,900: no `moor_bank` object left (0.33.0 had one at
+6,374). The long-grass cards stay. Cost: none (material swap).
+
+**Hedge face UVs** (`scenery.hedge_face_uv.enabled`). CAUSE: a hedge's v ran by the height a point stands at, so a face
+that is more across than up got too little v: the crown faces took 0.4 m of v (LOD1) or 0.3 m (`_near_hedge`, LOD0)
+over up to 1-1.5 m of slope, and the battered shoulder was compressed too; on the tall hedge banks (36,620 R, 3,960 L)
+the leaves stretched up the slope. Now v is metres along the section (foot, bulge, shoulder, top edge, crown) in both
+the plain hedge and its near LOD0. COMPUTED on the 36,450-36,800 section (v per metre of the face's across-edge, 7,740
+quads): sloping faces median 0.90, 10th percentile 0.60 (1.7 x stretch) -> 1.00 / 1.00; steep faces 0.99 / 0.86 -> 1.00 /
+1.00. No geometry or texture change. Still open: seen along the hedge at a grazing angle (offline renderer, no
+anisotropic filtering) the leaves still read as tall flames, the texture squeezed along u by the view, not the UVs.
+
+**Rock cutting face** (`scenery.rock_cutting_face`: `enabled`, `tint`, `growth.looks/p/spacing_k/from`). CAUSE: a film
+`rock_cutting` row drew the rounded sod-bank section in `rock` ([108, 104, 97], pale grey) with the bank's tan earth
+blocks (`earth_k`) across its foot (brown vertical slabs) and gorse and heather cards on it. SEEN 2023 onboard 283.4 s
+(Laurel Bank 13,760-13,804 L): dark brown-grey layered rock, linear Y 0.041-0.059 against the shaded road's 0.085
+(0.5-0.7), sRGB 75, 68, 55 and 58, 58, 38; bare below, ferns and bramble above. Now rings 0-1 take `tint` [0.78, 0.75,
+0.66] and no earth blocks; the face growth is bracken, bramble and grass from half the height up, 2.2 x as sparse.
+Render 13,735 (section build): the rock box 135, 132, 106 / 107, 102, 70 (0.85 and 0.50 of the road) -> 116, 110, 79 /
+108, 104, 76 (0.51 and 0.44), B/G 0.72 (film 0.66-0.81). ESTIMATED: one tint for every cutting (the rows name brown
+shale, slate, earth). Cost: none.
+
+**White bags** (`race_barriers.white_bags` in config/dressing.yaml: `enabled`, `match`, `d`, `length`, `max`, `look`).
+CAUSE: the race-day row 13,800-13,816 L "about 6 white bags (sandbags or wrapped bales) at foot of rock cutting" is a
+straw_bales row 16 m long, so it drew as a continuous wrapped-bale run, and "wrapped" picked the black wrap: the "flat
+untextured slab" the review saw at 13,800 (RaceDay_..._bale_black_wrap, 0.9 m high). Now a bales row whose note names
+white bags or white (painted) rocks is drawn as the note's count (6) of small smooth white lumps (`bale_white`, 0.5 m x
+0.7 m x 0.75-1.25), spread along the row and turned a little. Only that row in the survey matches (57,753 "bales or
+sandbags unclear" stays a wrapped run). SEEN 2023 283.4 s. ESTIMATED: sizes. Cost: 6 bales of about 36 triangles in place of a 16 m
+run; no alpha.
 
 ## Earth on lowland sod banks (15 Dec 2026, landmark pass G)
 
@@ -1680,3 +1756,102 @@ added (`veg_crowns`, `far_treeline` as before).
 Not done / to check in the game: the cut-out flanks are alpha-tested like the crown strips, so they cost overdraw, not
 triangles (watch fps at Glen Helen and Governor's); the zones are by hand, three corners; other wooded corners keep the
 lap-wide fill only.
+
+## Handley's stepped path, ivy walls, far shells behind the crown cards, round bales (15 Dec, review-v0.33.0)
+
+Four fixes from review-v0.33.0, each behind its own switch (all ON; off = as 0.33.0). Frames by true station, not
+committed.
+
+**Handley's stepped path** (`scenery.wall_steps` places, `scenery.handleys_steps`; `pipeline/scenery.py _wall_steps`).
+SEEN 2023 onboard: 398.7 s the lawn and a black-and-white post in front of the white house (19,071-19,089 R, open);
+398.85-399.15 s a low mortared slate garden wall, about 1.2-1.5 m, garden and bench on top (19,089-19,102); 399.3-399.45 s
+the tall wall, about 3 m; 399.6 s a stepped footpath rising at road level between a low outer parapet with a black
+handrail and the tall back wall, people at the top; 399.8-400.2 s the tall wall again, grass on top, no rail. 2025
+331-333 s agrees. The 0.33.0 rows put the rail on top of a 3.2 m wall with backfill and drew a wall over the lawn at
+19,090. Now: the survey row is split (19,071-19,089 lawn, 19,089-19,102 low wall), `data/edge_heights_film.csv` has
+1.4 m at 19,090-19,100 and 3.2 m without a rail from 19,100 (old rows kept, switch `!handleys_steps`), and the place
+19,114-19,127 R draws an outer wall whose top rakes with the path (parapet 0.15 m), 15 treads of about 0.19 m, the
+tall back wall, a return at the foot, the garden fill and the rail rising with the steps then running level 3 m.
+ESTIMATED: the step count and rise, the widths, the rail height. A film-height row (and `tools/film_check.py`) now takes
+`!switch` to mean "only when the switch is off". `tools/material_classes.py`: `pavement` in Walls (the treads) is not
+an edge.
+
+**Ivy-covered walls** (`scenery.ivy_walls`; `_ivy_wall_skin`). SEEN 2023 194.0 s: the Greeba Castle wall
+(9,348-9,422 R) entirely under dark ivy from the pavement to the top. The build drew bare stone with flat grass and fern
+cards stuck on its face (`NearTufts` face cards). A wall row in `ivy_walls.rows` keeps its stone core and gets the ivy
+face (the hedge leaf material, clipped, dense) `proud_m` in front, to `top_share` of its height (1.05: over the coping).
+**`scenery.near_tufts.walls_v2`**: no near tufts on a wall under ivy, no plant cards on any wall face (`face_mats: false`:
+face cards become hanging ivy) and flat cards tilted less (`vn_up` 0.25). Greeba: ivy_flat cards 82 -> 4. Cost (section
+9.00-9.75): Hedges +496 triangles, NearTufts -100. Only Greeba is listed; add other rows when a frame shows the ivy.
+Lap-wide pass (15 Dec): every wall row of the survey (and of `roadside_reference.csv`, `edge_heights_film.csv`) whose note
+names ivy, read against the 2023 frames at the row's own times (Harrison's where the row is his). Two more walls are
+under ivy to their top and drawn as `stone_wall`: **4,121-4,141 L** (Union Mills, the rubble wall past the barrier blocks
+before the bridge; SEEN 2023 109.1-109.4 s, Harrison 92.2 s) and **39,115-39,146 R** (Ramsey Hairpin approach; SEEN
+2023 804.4-805.0 s, Harrison 657.6-659.4 s). Eighteen others show stone (ivy only on top, at the foot, in patches, an
+ivy bank in front of the wall, or a hedge where the build draws one); they keep the walls_v2 hanging ivy over the top
+and stay bare: the list with frame times is in `config/course.yaml` beside the rows. Ivy hedge banks ("ivy covered
+stone wall/bank", 2,381 R, 2,548 R, 9,212 R) are hedge banks in the build and get `scenery.ivy_face`, not this skin.
+At Union Mills the map's bridge (63 m, 4,104-4,172) drew its left parapet in front of the barrier blocks and of the ivy wall, hiding it; `scenery.union_mills_bridge_runs` (config/landmarks.yaml bridge style, `runs: {L: [4141, 4165]}`) draws the left parapet only where the 2023 film shows it (109.7 s). Cost: about 6-7 triangles a metre of ivy face (Greeba's rate; about +280 lap triangles for the two rows, ESTIMATED), minus 37 m of parapet.
+
+**Far shells behind the crown cards** (`horizon.shells_beyond_cards`; `pipeline/horizon.py`). The "sawtooth" walls of
+flame-shaped spikes 20-60 m behind the near field (St Ninian's, Greeba left, behind the Hairpin bungalows) were the
+near-flank cut-out cards of `FarWoods` (from 64 m in the lap, where `max_trees` stops the single trees at 79 m) and of
+tree-tall `FarHedges` cells, standing in front of and among the `TreesFar` crown cards (which run to
+`config/dressing.yaml` `woodland.far_reach_m`, 150 m). Now no FarWoods cell and no tree-tall hedge or copse cell nearer
+than `far_reach_m` + `margin_m`: the crowns fill that band. Lap (horizon.py with the 0.33.0 lap's centre line):
+far-wood cells 11,637 -> 9,231, far hedges 18,588 -> 17,785, copse 6,914 -> 6,135; horizon 575,512 -> 552,216
+triangles (-23,296); objects unchanged (83 FarWoods, 237 FarHedges). Low field hedges stay.
+**Woods at every detail level** (`shells_beyond_cards.cards_every_level`, 15 Dec): `TreesFar` drew only at Track Detail
+High and above (`performance.detail`), the shells at every level, so at Medium and Low the woods within 150 m (and in
+the `far_tree_cards` zones, 230 m) were bare. Now rf2_files writes `TreesFar` with `VisGroups=(32)` (every level; its
+2,600 m reach unchanged) while the shells are cut. The other way, near shells drawn "below High only", cannot be
+written: the stock VisGroups values (32/36/34/33) only add kinds as the setting rises. Cost: Medium and Low gain only
+what High already draws, so neither can cost more than High.
+
+**Round bales** (`config/dressing.yaml` `race_day.round_bale_form`; `street_furniture.round_bale`). SEEN 2023 904.6 s
+(Guthrie's): a glossy black wrapped round bale; the survey's bale notes are almost all black. The bales were 8-sided grey
+prisms; now 16 sides, smooth normals, a rounded shoulder (`edge_m`), the glossy wrap material, white only where the
+survey note says white, and a bale in `upright` (Guthrie's 43,030-43,045 R, the frame's bale stands on end) standing on
+its end. 28 -> 124 triangles a bale (about 30 on the lap: +2,900). The flat end of the glossy wrap catches the bright
+sky at a grazing angle in the offline render (a pale top); the film's bale has a bright sheen there too.
+
+## 2022 road-car film roadside (15 Dec 2026)
+
+The 2022 road-car film (`video_car2022`, findings in `docs/film-2022-car-findings-*.md`) turned into fixed roadside
+objects. Every item stands behind a scenery switch in `config/course.yaml` (all on; false = as staging-0.35), is
+marked SEEN / ESTIMATED in its notes and cites film times. Where the 2023 onboard (newer, the primary film) disagrees,
+the 2023 film wins and the item is left out (listed below).
+
+| switch | what | where it lives |
+|---|---|---|
+| `car2022_edges` | white wall 9,983-10,045 L (1.2 m); Laurel Bank low mossy river walls under ivy 13,574-13,736 R and 13,930-14,021 R; rock cutting under ferns 15,240-15,340 L; Cronk Urleigh tall white rendered wall 21,655-21,758 L (1.6 m); white bridge parapet 21,905-21,950 R and the Douglas Road bridge (21,943) drawn white; Kirk Michael school wall with a 1.4 m grey steel railing 22,819-22,894 R | `scenery.survey_edge_fixes`, `scenery.ivy_walls`, `config/landmarks.yaml` bridge style |
+| `barrier_backing_from_film` | where a race-day barrier row is all a film saw, the permanent edge behind it comes from the 2022 film's edge rows at that place (low confidence) before the notes / neighbour guess. Active once the 2022 survey rows are merged into `data/roadside_survey.csv` (stat `survey_edge_behind_barrier.from_film`) | `pipeline/scenery.py` `_behind_barriers`, `BACKING_FILM` |
+| `car2022_buildings` | Crosby Methodist chapel (7,053 R footprint, chapel model) and the castellated house (7,175 R, castellated model with three floors of square sashes: new `window_sills_m`, `window_head: 0`); kiosk 40,025 L; green steel huts 42,975 R and 44,635 R (low); marshals' timber shelter 44,160 R | `config/landmarks.yaml` |
+| `car2022_furniture` | phone boxes 963 L, 4,210 R, 15,475 R, 38,745 R; post boxes 390 L, 530 R, 22,628 R, 23,368 L; bus shelters 7,545 L, 17,425 R, 23,180 L, 26,245 L, 26,850 R (timber); masonry shelters 6,555 R (cream), 25,700 R (cream), 58,470 R (stone, dark roof); crossing signals 23,250 L/R; Belisha beacons 22,980 L/R; 40 terminals 24,990 L/R and 30 terminals 58,718 L/R on yellow boards; the direction sign 22,755 L (Ramsey & North A3 ahead, Peel A4 left, read from the film) | `data/roadside_reference.csv` (new `switch` column), `data/signs_manual.csv`, `data/direction_sign_audit.csv` (new `switch` column) |
+| `car2022_mile_plates` | 13 orange TT mile plates at the station and side the film shows (3, 4, 5, 7, 9, 11, 13, 14, 17, 18, 19, 21, 25); the other miles keep the rule | `config/signs.yaml` `mile_boards_film` |
+| `car2022_landmark_moves` | Lezayre War Memorial 35,560 R to 35,650 R; Bedstead footbridge at_m 59,127 to 59,150 (map and 2022 film against the 2023 film's alignment) | `config/landmarks.yaml` |
+
+Generator changes: `survey_edge_fixes` entries take `notes` (plant traits for banks and cuttings) and a railing height
+in `rail` (`+H1.8`); `_log_items` honours a row's `switch` and dresses the new shelters from their notes;
+`signs.audit_rules` honours a row's `switch`; `signs.manual` has kind `belisha`; the landmarks `footbridges:` list honours
+`switch`; `video_reference.check_reference` accepts the trailing `switch` column (and the `masonry_shelter`,
+`traffic_signals` features).
+
+Left out (the 2023 film or the build already agrees, or the 2022 film alone is too weak):
+- Braddan approach 2,070-2,280 R stone wall and 29,690-30,000 L grass verge: the 2023 rows already draw them.
+- 59,360-59,430 R one brown-brick building for four houses: the 2023 and 2025 films put the big brick building from
+  about 59,400-59,420, where the build already has the 684 m2 brick block (59,450 R); the houses stand back 19-25 m.
+- W04 culvert wall longer (43,030-43,090 L): the 2023 frame is inconclusive; not changed.
+- VMS board at Cronk-ny-Mona: not in the 2023 film (temporary). 27,995 speed gateway: none in the 2023 film.
+- Corner boards: Cronk-y-Voddy, Alpine and Quarry Bends stay where the 2023/2025 audit saw them; Ballacrye
+  (2022 film: 28,365 L) stays removed, the 2023 audit found no board there. Check against the next film.
+- Creg lamps, sentry box and boards, the Mitre hanging sign: already modelled.
+- Stone milestones stay at the published mileage (the orange plates are signs, re-placed above).
+
+Two dressing notes in `data/raceday_survey.csv` were relabelled (52,279 L is at Windy Corner, 54,302 R is the Keppel
+Gate hut); positions unchanged.
+
+Checked in five section builds (6.3-7.8, 13.4-15.6, 21.5-23.4, 39.9-44.8, 58.3-59.3 km), switches off against on, with
+the 2022 and 2023 frames at each station (sheets in `out/car2022_roadside/`, not committed). Budgets per 180-degree
+view, switches on: at most 356 objects and 696 k triangles. The Bedstead bridge at 59,150 m matches both films' frames at
+59,100 m (the bridge still 40-60 m ahead); at 59,127 m it stood almost over the camera there.

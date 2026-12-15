@@ -39,7 +39,16 @@ ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / "work"
 STEP = 20.0                    # metres of lap between frames
 SHEET = 6                      # frames to a sheet (3 x 2)
-FILMS = {"video_2023": "tt2023_raw.mp4", "video_harrison": "harrison_raw.mp4"}
+FILMS = {"video_2023": "tt2023_raw.mp4", "video_harrison": "harrison_raw.mp4",
+         "video_car2022": "car2022_raw.mp4"}   # road car, open roads, April 2022 (docs/film-2022-car.md)
+# per film: metres of lap between frames, frames to a sheet, sheet columns. The 2022 road-car film is slow (about
+# 65 km/h) and sharp, so it is cut every 10 m; twelve frames (4 x 3) still make about 120 m a sheet.
+FILM_STEP = {"video_car2022": 10.0}
+FILM_SHEET = {"video_car2022": (12, 4)}
+# Films whose time between anchors is a straight line (steady speed), not the AI's speed profile: a road car at
+# about 65 km/h holds its speed where a race bike would brake and accelerate 3:1, and it stops in traffic, which no
+# speed model knows; so its anchors are dense (median 430 m apart) and bracket every stop (docs/film-2022-car.md).
+STEADY = {"video_car2022"}
 OUT = WORK / "survey_out"            # one CSV per agent stretch
 PAINT_OUT = WORK / "paint_out"
 ROAD_CLASSES = {"trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"}
@@ -83,10 +92,14 @@ def time_at(stations, anc, model):
 
 
 def cmd_place(a):
-    model = lap_model()
     anc = anchors(a.film)
-    st = np.arange(anc[0, 0], anc[-1, 0], STEP)
-    t = time_at(st, anc, model)
+    step = FILM_STEP.get(a.film, STEP)
+    # A film with its own step keeps the last anchor's station as a frame too (car2022: 0-59,870 m inclusive).
+    st = np.arange(anc[0, 0], anc[-1, 0] + (step / 2 if a.film in FILM_STEP else 0), step)
+    if a.film in STEADY:
+        t = np.interp(st, anc[:, 0], anc[:, 1])
+    else:
+        t = time_at(st, anc, lap_model())
     d = WORK / a.film / "survey"
     d.mkdir(parents=True, exist_ok=True)
     with open(d / "place.csv", "w", newline="") as f:
@@ -133,15 +146,16 @@ def cmd_sheets(a):
     files = sorted(glob.glob(str(d / "frames" / "s_*.jpg")))
     sh = d / "sheets"
     sh.mkdir(exist_ok=True)
-    W, H = 800, 450
+    per, cols = FILM_SHEET.get(a.film, (SHEET, 3))
+    W, H = (800, 450) if cols == 3 else (640, 360)
     n = 0
-    for k in range(0, len(files), SHEET):
-        group = files[k:k + SHEET]
-        img = Image.new("RGB", (3 * W, 2 * (H + 26)), "black")
+    for k in range(0, len(files), per):
+        group = files[k:k + per]
+        img = Image.new("RGB", (cols * W, -(-per // cols) * (H + 26)), "black")
         dr = ImageDraw.Draw(img)
         for j, f in enumerate(group):
             s_ = int(os.path.basename(f)[2:7])
-            x, y = (j % 3) * W, (j // 3) * (H + 26)
+            x, y = (j % cols) * W, (j // cols) * (H + 26)
             img.paste(Image.open(f).resize((W, H)), (x, y + 26))
             dr.text((x + 6, y + 6), f"frame {j + 1}   station ~{s_} m   film {plan.get(s_, 0):.1f} s", fill="yellow")
         s0 = int(os.path.basename(group[0])[2:7])
@@ -168,7 +182,32 @@ PAINT_COLS = ["station_from_m", "station_to_m", "kind", "side", "value", "colour
               "t_from_s", "t_to_s", "prelim_from_m", "prelim_to_m", "snapped_to"]
 SECTORS = (("s1 Grandstand-Ballacraine", -1e9, 12264.0), ("s2 Ballacraine-Ballaugh", 12264.0, 27450.0),
            ("s3 Ballaugh-Ramsey", 27450.0, 38460.0), ("s4 Ramsey-Grandstand", 38460.0, 1e9))
-UNUSED = {"candidate"}          # anchor sources recorded but not applied
+UNUSED = {"candidate", "retired"}   # anchor sources recorded but not applied (retired: shown wrong, kept for the record)
+# Film time after which a film is off the course: its rows are not ingested (and its alignment needs no anchors past
+# it). The 2022 road car carries straight on at the Nook (59,535 m) along the main road to the Glencrutchery
+# roundabout instead of taking the Nook-Governor's lane (docs/film-2022-car-findings-4.md, CONTRADICTS 1).
+FILM_END = {"video_car2022": 3228.5}
+
+
+# The 2022 road-car film's ranks, as pipeline/scenery.py CAR2022_RANK: below the 2023 and 2025 films at the same
+# confidence (docs/film-2022-car.md rule 3). For the checks (tools/accuracy_check.py, film_check.py), which score a
+# build against the rows the generator used.
+CAR2022_RANK = {("video_car2022", "high"): 1.6, ("video_car2022", "med"): 1.3, ("video_car2022", "low"): 0.3}
+
+
+def car2022_on(root=None):
+    """config/course.yaml scenery.film.car2022 (default on)."""
+    import yaml
+    p = Path(root or ROOT) / "config/course.yaml"
+    if not p.exists():
+        return True
+    sc = (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("scenery") or {}
+    return bool((sc.get("film") or {}).get("car2022", True))
+
+
+def with_car2022(rank, root=None):
+    """A check's film ranks with the 2022 road car's added while scenery.film.car2022 is on (as the generator)."""
+    return {**rank, **CAR2022_RANK} if car2022_on(root) else dict(rank)
 
 
 def read_csv(path):
@@ -224,6 +263,10 @@ class Alignment:
     def station(self, t):
         t = np.asarray(t, float)
         return np.interp(t, self.t, self.base) + self.shift(t)
+
+    def knots_label(self):
+        """(film times, frame labels) of the baseline knots."""
+        return self.t, self.label
 
     def time_of_label(self, label):
         """Film time of a frame label (the stations printed on the survey sheets, tools/film_survey.py place)."""
@@ -404,9 +447,23 @@ def cmd_check(a):
         sys.exit(2)
 
 
+def on_course(r, film):
+    """False for a row that starts after the film has left the course (FILM_END); a row that runs past the end is
+    cut there (its station follows from the film time in merge)."""
+    end = FILM_END.get(film)
+    if end is None or not r.get("t_from_s"):
+        return True
+    if float(r["t_from_s"]) > end:
+        return False
+    if r.get("t_to_s") and float(r["t_to_s"]) > end:
+        r["t_to_s"] = f"{end:.1f}"
+    return True
+
+
 def cmd_ingest(a):
-    """New agent rows (work/survey_out/<film>__*.csv, work/paint_out/*.csv) added to the two survey files, then
-    `merge`. A row already in the file (same film, times, side and kind) is left as the file has it."""
+    """New agent rows (work/survey_out/<film>__*.csv, work/paint_out/<film>__*.csv) added to the two survey files,
+    then `merge`. A row already in the file (same film, times, side and kind) is left as the file has it. Rows after
+    a film's FILM_END are not taken."""
     key = ("film", "t_from_s", "t_to_s", "side", "kind")
     have = read_csv(SURVEY) if SURVEY.exists() else []
     seen, n = {row_key(r, key) for r in have}, 0
@@ -421,6 +478,8 @@ def cmd_ingest(a):
                 if r.get("confidence") and not r.get("setback"):
                     r["setback"] = r["confidence"]
                 r["confidence"], r["notes"] = m_.group(1), m_.group(2)
+            if not on_course(r, film):
+                continue
             if row_key(r, key) not in seen:
                 have.append(r)
                 n += 1
@@ -450,10 +509,21 @@ def cmd_ingest(a):
     phave = read_csv(PAINT) if PAINT.exists() else []
     seen, pn = {row_key(r, pkey) for r in phave}, 0
     for f in sorted(glob.glob(str(PAINT_OUT / "*.csv"))):
+        # the file name names the film (video_car2022__00000_15000.csv); the first paint survey was all 2023
+        film = os.path.basename(f).split("__")[0]
+        film = film if film in FILMS else PRIMARY
+        # the frame label (the paint rows' station) at the film's end, to cut a row that runs past it
+        lab_end = float(np.interp(FILM_END[film], *Alignment(film, anchors=False).knots_label())) \
+            if film in FILM_END else None
         for r in read_csv(f):
             if not r.get("kind"):
                 continue
-            r["film"] = PRIMARY
+            r["film"] = film
+            if not on_course(r, film):
+                continue
+            if lab_end is not None:
+                if r.get("station_to_m") and float(r["station_to_m"]) > lab_end:
+                    r["station_to_m"] = f"{lab_end:.0f}"
             r["prelim_from_m"], r["prelim_to_m"] = r["station_from_m"], r["station_to_m"]
             if row_key(r, pkey) not in seen:
                 r["snapped_to"] = ""
@@ -472,7 +542,17 @@ def cmd_baseline(a):
     longer gave the committed file. After it every anchor of the film lies on the baseline, so run it only to take
     in a newly surveyed film or stretch; corrections go in data/film_anchors.csv."""
     film = a.film or sys.exit("baseline: name the film")
+    if film in STEADY:
+        return baseline_steady(film)
     rows = [r for r in split_additions(read_csv(SURVEY), additions()) if r["film"] == film]
+    if not rows:                     # a new film, not yet surveyed: the frame plan itself (labels are stations)
+        pl = sorted((float(r["t_s"]), float(r["station_m"])) for r in read_csv(WORK / film / "survey/place.csv"))
+        keep = [r for r in read_csv(ALIGN) if r["film"] != film] if ALIGN.exists() else []
+        keep += [{"film": film, "video_s": f"{t:.2f}", "label_m": f"{s_:.1f}", "station_m": f"{s_:.1f}"} for t, s_ in pl]
+        write_csv(ALIGN, ["film", "video_s", "label_m", "station_m"], keep)
+        print(f"baseline {film}: no survey rows yet; {len(pl)} knots from work/{film}/survey/place.csv "
+              f"(label = station: the frames are named by where the car is)")
+        return
     by = {}
     for r in rows:
         by.setdefault(float(r["t_from_s"]), []).append(float(r["station_from_m"]))
@@ -517,20 +597,87 @@ def cmd_baseline(a):
           f"at {len(ts)} film times; rows off the knots: max {err.max():.1f} m")
 
 
+def baseline_steady(film):
+    """A STEADY film (a road car at about steady speed, docs/film-2022-car.md): its baseline is a straight line
+    between its applied anchors, nothing else. One knot per frame of work/<film>/survey/place.csv, keeping its
+    label (the frame file names and the paint rows' stations stay valid), plus a knot at every anchor; the station
+    is the anchors' straight line at the knot's time, held flat past the first and last anchor. Run after the
+    film's anchors change (15 Dec 2026: the car2022 merge), so the baseline itself passes through every anchor and
+    no anchor's correction is spread over its neighbours' gaps by a stale curve."""
+    anc = sorted((float(r["video_s"]), float(r["station_m"])) for r in read_csv(ANCHORS)
+                 if r["film"] == film and r.get("source") not in UNUSED and (r.get("station_m") or "").strip())
+    at, ast_ = np.array(anc).T
+    if (np.diff(ast_) < 0).any():
+        i = int(np.where(np.diff(ast_) < 0)[0][0])
+        sys.exit(f"baseline {film}: anchors run backwards at {at[i]:.1f} s ({ast_[i]:.0f} m) and {at[i + 1]:.1f} s "
+                 f"({ast_[i + 1]:.0f} m)")
+    pl = sorted((float(r["t_s"]), float(r["station_m"])) for r in read_csv(WORK / film / "survey/place.csv"))
+    pt, plab = np.array(pl).T
+    kt = np.unique(np.r_[pt, at])
+    lab = np.interp(kt, pt, plab)
+    ks = np.interp(kt, at, ast_)
+    keep = [r for r in read_csv(ALIGN) if r["film"] != film] if ALIGN.exists() else []
+    keep += [{"film": film, "video_s": f"{t:.2f}", "label_m": f"{l_:.1f}", "station_m": f"{s_:.1f}"}
+             for t, l_, s_ in zip(kt, lab, ks)]
+    write_csv(ALIGN, ["film", "video_s", "label_m", "station_m"], keep)
+    d = ks - lab
+    print(f"baseline {film} (steady): {len(kt)} knots ({len(pt)} frame labels, {len(at)} anchors); station - label: "
+          f"median {np.median(np.abs(d)):.0f} m, most {d[np.argmax(np.abs(d))]:+.0f} m at {kt[np.argmax(np.abs(d))]:.1f} s")
+
+
+def cmd_loo(a):
+    """Leave-one-out check of a film's applied anchors (docs/film-2022-car.md, section 3): drop each anchor, predict
+    its station from its two neighbours by a straight line in film time, and report the error; plus the spacing
+    and the implied speed between anchors. For a STEADY film this is the alignment's own error estimate."""
+    film = a.film or "video_car2022"
+    anc = sorted((float(r["video_s"]), float(r["station_m"])) for r in read_csv(ANCHORS)
+                 if r["film"] == film and r.get("source") not in UNUSED and (r.get("station_m") or "").strip())
+    t, st = np.array(anc).T
+    err = np.array([st[i] - (st[i - 1] + (t[i] - t[i - 1]) / (t[i + 1] - t[i - 1]) * (st[i + 1] - st[i - 1]))
+                    for i in range(1, len(t) - 1)])
+    gap, v = np.diff(st), np.diff(st) / np.maximum(np.diff(t), 1e-6)
+    ae = np.abs(err)
+    w = np.argsort(-ae)[:5]
+    print(f"{film}: {len(t)} anchors, {st[0]:.0f}-{st[-1]:.0f} m; spacing median {np.median(gap):.0f} m, mean "
+          f"{gap.mean():.0f} m, longest {gap.max():.0f} m ({st[np.argmax(gap)]:.0f}-{st[np.argmax(gap) + 1]:.0f}), "
+          f"{int((gap > 1000).sum())} gaps over 1 km")
+    print(f"  leave-one-out: median {np.median(ae):.0f} m, 90th percentile {np.percentile(ae, 90):.0f} m, worst "
+          + ", ".join(f"{ae[i]:.0f} m ({st[i + 1]:.0f} m)" for i in w))
+    print(f"  implied speed between anchors: {v.min():.1f}-{v.max():.1f} m/s (median {np.median(v):.1f})")
+
+
 def cmd_coverage(a):
+    """Share of 10 m cells per side with an edge row: any row, and a row that names the edge (not `unclear`), per film
+    and for all films together; then, for all films, the runs over 100 m where no film names the edge."""
     rows = list(csv.DictReader(open(ROOT / "data/roadside_survey.csv", encoding="utf-8")))
     with open(ROOT / "build/lap/centreline.csv") as f:
         lap = float(list(csv.DictReader(f))[-1]["station_m"])
     n = int(lap // 10) + 1
-    for film in sorted({r["film"] for r in rows}) + ["both"]:
+    for film in sorted({r["film"] for r in rows}) + ["all films"]:
         for side in "LR":
-            cov = np.zeros(n, bool)
+            cov, named = np.zeros(n, bool), np.zeros(n, bool)
             for r in rows:
-                if r["kind"] != "edge" or r["side"] not in (side, "B") or (film != "both" and r["film"] != film):
+                if r["kind"] != "edge" or r["side"] not in (side, "B") or (film != "all films" and r["film"] != film):
                     continue
                 a_, b_ = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
                 cov[int(a_ // 10):int(b_ // 10) + 1] = True
-            print(f"{film:15s} {side}: edge surveyed for {100 * cov.mean():4.0f} % of 10 m cells")
+                if r["value"] != "unclear":
+                    named[int(a_ // 10):int(b_ // 10) + 1] = True
+            print(f"{film:15s} {side}: edge row on {100 * cov.mean():5.1f} % of 10 m cells, edge named (not unclear) "
+                  f"on {100 * named.mean():5.1f} %")
+            if film == "all films":
+                runs, k = [], 0
+                while k < n:
+                    if not named[k]:
+                        e = k
+                        while e < n and not named[e]:
+                            e += 1
+                        if (e - k) * 10 > 100:
+                            runs.append(f"{k * 10}-{e * 10}")
+                        k = e
+                    else:
+                        k += 1
+                print(f"{'':15s} {side}: runs over 100 m with no film naming the edge: {len(runs)} {' '.join(runs[:20])}")
 
 
 def frame_at(film, station, align=None):
@@ -598,7 +745,7 @@ def cmd_frame(a):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["place", "frames", "sheets", "ingest", "merge", "check", "coverage", "baseline",
-                                    "frame"])
+                                    "frame", "loo"])
     ap.add_argument("film", nargs="?", choices=list(FILMS))
     ap.add_argument("stations", nargs="*", type=float, help="frame: lap stations (m)")
     ap.add_argument("--grab", default=None, help="frame: also cut the exact frame at each station into this folder")

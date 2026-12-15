@@ -26,7 +26,11 @@ from pathlib import Path
 import numpy as np
 
 CELL = 10.0
+# Race-day sources: the 2023 and 2025 race films only. The 2022 road-car film (video_car2022) is never one: its race
+# kit is April 2022 pre-TT dressing (docs/film-2022-car.md rule 2) and data/raceday_survey.csv has no rows of it;
+# a row of it here would rank 0 and be dropped (rows_ below).
 RANK = {("video_2023", "high"): 4, ("video_2023", "med"): 3, ("video_harrison", "high"): 2, ("video_harrison", "med"): 1}
+NOT_RACEDAY = {"video_car2022"}
 DENSITY = {"none": 0, "few": 1, "group": 2, "crowd": 3}
 # people per 10 m of one side for each class (the survey's classes are per 20 m frame step: few 1-3, group 4-10,
 # crowd over 10); the middle of each class, ESTIMATED within it
@@ -125,6 +129,8 @@ class RaceDay:
         self.rows = []
         if self.path.exists():
             for r in csv.DictReader(self.path.open(encoding="utf-8")):
+                if r.get("film") in NOT_RACEDAY:
+                    continue
                 try:
                     a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
                 except (TypeError, ValueError):
@@ -202,7 +208,7 @@ class RaceDay:
         self._people = out
         return out
 
-    def film_heads(self, notes=True, fixes=None):
+    def film_heads(self, notes=True, fixes=None, note_first=False):
         """(side, cell) -> (people per 10 m, row id): the heads the films show in each 10 m cell of a side (crowds.yaml
         film.cap). Of the med and high rows that saw people there, the one with the most heads per 10 m speaks for the
         cell (the denser film, as people() does); its count comes from its notes (heads_per10), or the middle of its
@@ -216,10 +222,16 @@ class RaceDay:
             if not den:
                 continue
             h = heads_per10(r.get("notes", ""), r["b"] - r["a"]) if notes else None
+            counted = h is not None
             h = PER10[den] if h is None else h
             # crowds.yaml film.cap.heads_fixes: a reviewer's recount of a frame replaces the note's count for the rows it
-            # covers (side, stations and, where given, film), as heads over the fix's length
+            # covers (side, stations and, where given, film), as heads over the fix's length. note_first (film.cap.
+            # note_count_first, 0.35.0, review-v0.34.0 finding 8): where the row's own note gives a count, the note
+            # speaks and a fix applies only if it says `over_note: true` (the start wall 30-69 L: the note's "about 30"
+            # against the fix's 100, which put 101 people where the 2023 row counts about 30)
             for fx in fixes or []:
+                if note_first and counted and not fx.get("over_note", False):
+                    continue
                 if fx.get("enabled", True) and fx["side"] in (r["side"], "B") and fx.get("film", r["film"]) == r["film"] and \
                         float(fx["from_m"]) <= r["a"] + 1.0 and r["b"] - 1.0 <= float(fx["to_m"]):
                     h = 10.0 * float(fx["heads"]) / max(float(fx["to_m"]) - float(fx["from_m"]), 1.0)
