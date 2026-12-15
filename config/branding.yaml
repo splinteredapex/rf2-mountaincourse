@@ -163,6 +163,46 @@ panels:
       - {text: "CREG·NY·BAA", font: serif_bold, ink: "#4f4134", box: [0.12, 0.0, 0.88, 0.42], arch: 0.22, spacing: 0.08}
       - {text: "THE RESTAURANT", font: serif_bold, ink: "#4f4134", box: [0.0, 0.66, 1.0, 1.0], spacing: 0.08}
 
+  # ---- Remodels of 14 Dec 2026 (docs/landmarks/): lettering drawn by our own code in open or system fonts, from the
+  # 2023 onboard. The Raven, Ballaugh: THE over RAVEN in black serif capitals on the west wall facing the bridge
+  # (565.2 s), and THE RAVEN in one line on the front (566.1 s). SEEN: words, two lines, serif capitals, black.
+  # ESTIMATED: the face (Palatino Bold), the size.
+  raven_west:
+    size_m: [2.3, 1.25]
+    items:
+      - {text: "THE", font: serif_bold, ink: "#141414", box: [0.25, 0.0, 0.75, 0.42], spacing: 0.1}
+      - {text: "RAVEN", font: serif_bold, ink: "#141414", box: [0.0, 0.55, 1.0, 1.0], spacing: 0.1}
+  raven_front:
+    size_m: [2.9, 0.42]
+    items:
+      - {text: "THE RAVEN", font: serif_bold, ink: "#141414", box: [0.0, 0.0, 1.0, 1.0], spacing: 0.1}
+  # Ginger Hall: "Ginger Hall" on the front and "Hotel" on the canted corner in black blackletter (657.05 s), "Ginger
+  # Hall" over RESTAURANT on the white wing before it (656.75 s), TAKE-AWAY in dark capitals (656.75 s). SEEN: words,
+  # blackletter, black. ESTIMATED: the face (UnifrakturMaguntia, OFL), sizes.
+  gh_front:
+    size_m: [3.4, 0.6]
+    items:
+      - {text: "Ginger Hall", font: blackletter, ink: "#101010", box: [0.0, 0.0, 1.0, 1.0], spacing: 0.04}
+  gh_hotel:
+    size_m: [1.6, 0.6]
+    items:
+      - {text: "Hotel", font: blackletter, ink: "#101010", box: [0.0, 0.0, 1.0, 1.0], spacing: 0.04}
+  gh_restaurant:
+    size_m: [3.6, 1.15]
+    items:
+      - {text: "Ginger Hall", font: blackletter, ink: "#202020", box: [0.0, 0.0, 1.0, 0.62], spacing: 0.04}
+      - {text: "RESTAURANT", font: serif, ink: "#303030", box: [0.08, 0.74, 0.92, 1.0], spacing: 0.12}
+  gh_takeaway:
+    size_m: [1.5, 0.28]
+    items:
+      - {text: "TAKE-AWAY", font: sans_bold, ink: "#202a3a", box: [0.0, 0.0, 1.0, 1.0], spacing: 0.06}
+  # Sulby Glen Hotel: SULBY GLEN HOTEL on the fascia (photographs 2016-2026 named in config/landmarks.yaml; not legible
+  # in the 2023 onboard). ESTIMATED: face, ink (dark brown), size and place.
+  sulby_name:
+    size_m: [5.4, 0.42]
+    items:
+      - {text: "SULBY GLEN HOTEL", font: serif_bold, ink: "#3a3128", box: [0.0, 0.0, 1.0, 1.0], spacing: 0.1}
+
   # ---- The Bungalow footbridge, both faces of the span (2023 onboard 1029.8-1031.2 s; photograph Geograph 8403065 of
   # 8 Oct 2025): a black banner the length of the span with the Monster Energy logo twice, each about the fascia's height
   # and 0.3 of the span (film 1030.0 s). SEEN: black, two logos, their place.

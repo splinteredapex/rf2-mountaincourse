@@ -1,0 +1,386 @@
+"""Dedicated builder for the roadside pubs whose shape the generic `inn` and `wings` models cannot express
+(14 Dec 2026, docs/landmarks/: The Raven, the Sulby Glen Hotel, Ginger Hall, Creg-ny-Baa).
+
+config/landmarks.yaml `model: blocks` (with `model_only: true`). The building is drawn as a set of BLOCKS placed in
+metres in a frame tied to the footprint and the road:
+
+    u  along the front, from the footprint's corner the rider reaches first (bounding box of the footprint)
+    v  back from the front, away from the road (0 = the footprint's front-most point)
+
+The front is the footprint edge whose outward normal is nearest `front_bearing_deg`; the frame's origin is the corner
+of the footprint's bounding box in that frame, so u and v can be read straight off the map footprint (the docs give
+each footprint's corners in u, v). Each block:
+
+    rect: [u0, u1, v0, v1]            its plan (a rectangle), optional cant: {corner: start_front | end_front, m}
+    eave: m above the highest ground  look: wall look        plinth: look (false: none), plinth_h
+    roof: {type: gable | hipped | flat | none, ridge: u | v, pitch, look, over, parapet: {h, look, coping},
+           ends: true (gable ends drawn), kneelers: {look, w, h}}
+    faces: {front | back | start | end | cant: {openings, grid, bands, panels, signs, eyebrows}}
+           positions along a face are u on front/back, v on start/end, a share (0-1) on the cant
+    chimneys: [{u, v, z0, top, size, pots, look}]    (z0 / top in m above the highest ground)
+    canted_bays: [{face, at, w, depth, storeys, sh, top, pitch, look, above_eave}]
+    porticos: [{face, at, w, depth, h, cols, col_look, top_look, rail}]
+    canopies: [{face, from, to, depth, z, rise, look, fascia}]
+    boxes: [{u, v, z, size: [along u, along v, up], look}]
+
+`base: wings` draws the landmark's `wings` model first (config as for `model: wings`) and the blocks and boxes after
+it, in the same frame (Creg-ny-Baa: kneelers on the coped gable).
+
+MEASURED: the footprint (map). SEEN / ESTIMATED: per landmark in its config notes and docs/landmarks/<name>.md.
+Parts are drawn with the helpers of pipeline/landmark_models.py (atlas cells, textured wall families, the drawn-window
+atlas and the branding atlas), so a block building adds no material.
+"""
+from __future__ import annotations
+
+import math
+
+import numpy as np
+
+import landmark_models as M
+
+KIND = M.KIND
+
+
+class Frame2:
+    """The u, v frame of a footprint (see the module docstring)."""
+
+    def __init__(self, lm, poly, surface, o):
+        g = M.geom_of(lm, poly, surface)
+        self.g, self.surface = g, surface
+        fb = math.radians(float(o.get("front_bearing_deg", 0.0)))
+        want = np.array([math.sin(fb), math.cos(fb)])
+        edges = M.facade_edges(g, 1.0)
+        a, b, ln, out, facing, t = max(edges, key=lambda e: float(np.dot(e[3], want)) * min(e[2], 30.0))
+        ka = int(surface.station_offset(np.array([a[0]]), np.array([a[1]]))[0][0])
+        kb = int(surface.station_offset(np.array([b[0]]), np.array([b[1]]))[0][0])
+        if lm.sc.st[ka] > lm.sc.st[kb]:                              # u runs the way the riders go
+            t = -t
+        self.T, self.OUT = np.asarray(t, float), np.asarray(out, float)
+        ext = g["ext"]
+        self.u0 = float((ext @ self.T).min())
+        self.v0 = float((ext @ self.OUT).max())
+        self.c = (g["cx"], g["cy"])
+        self.hd = math.atan2(self.T[1], self.T[0])
+
+    def w(self, u, v):
+        """World (east, north) of local (u, v)."""
+        return self.T * (self.u0 + float(u)) + self.OUT * (self.v0 - float(v))
+
+    def local(self, p):
+        return float(np.dot(p, self.T)) - self.u0, self.v0 - float(np.dot(p, self.OUT))
+
+
+def _plan(F, bl):
+    u0, u1, v0, v1 = (float(x) for x in bl["rect"])
+    pts = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+    cn = bl.get("cant")
+    if cn:                                                       # cut one front corner at 45 degrees
+        m = float(cn.get("m", 1.5))
+        if cn.get("corner", "end_front") == "end_front":
+            pts = [(u0, v0), (u1 - m, v0), (u1, v0 + m), (u1, v1), (u0, v1)]
+        else:
+            pts = [(u0 + m, v0), (u1, v0), (u1, v1), (u0, v1), (u0, v0 + m)]
+    W = [F.w(*p) for p in pts]
+    # counter-clockwise in the world, so each edge a -> b has its outward normal (t1, -t0) and t is the viewer's right
+    area = sum(W[k][0] * W[(k + 1) % len(W)][1] - W[(k + 1) % len(W)][0] * W[k][1] for k in range(len(W)))
+    if area < 0:
+        W, pts = W[::-1], pts[::-1]
+    return W, pts
+
+
+def _faces(F, W):
+    """{name: (a, b, out, t)} of a block's plan: front, back, start, end, cant."""
+    named = {}
+    dirs = {"front": F.OUT, "back": -F.OUT, "start": -F.T, "end": F.T}
+    for k in range(len(W)):
+        a, b = W[k], W[(k + 1) % len(W)]
+        ln = float(np.linalg.norm(b - a))
+        if ln < 0.05:
+            continue
+        t = (b - a) / ln
+        out = np.array([t[1], -t[0]])
+        best = max(dirs, key=lambda n: float(np.dot(out, dirs[n])))
+        name = best if float(np.dot(out, dirs[best])) > 0.95 else "cant"
+        named[name] = (a, b, out, t)
+    return named
+
+
+def _point(F, face, a, b, at):
+    """The point on face a -> b at `at`: u on front/back, v on start/end, a share on the cant."""
+    if face == "cant":
+        return a + (b - a) * float(at)
+    la, lb = F.local(a), F.local(b)
+    k = 0 if face in ("front", "back") else 1
+    d = lb[k] - la[k]
+    s = 0.5 if abs(d) < 1e-6 else (float(at) - la[k]) / d
+    return a + (b - a) * s
+
+
+def _oval(lay, look, c, mid, t, out, zc, w, h, P, off=0.04):
+    """A flat oval panel (12-sided) on a wall, centred at mid, zc."""
+    m = mid + out * off
+    pts = [P(*(m + t * (w / 2) * math.cos(2 * math.pi * k / 12)), zc + (h / 2) * math.sin(2 * math.pi * k / 12)) for k in range(12)]
+    lay.textured(KIND, look, c[0], c[1], pts, np.array([*out, 0.0]), corners=False)
+
+
+def _opening(lay, c, F, face, a, b, out, t, op, zg, frame, wstyle):
+    mid = _point(F, face, a, b, op["at"])
+    z0 = zg + float(op.get("z", 0.85))
+    w, h = float(op.get("w", 1.0)), float(op.get("h", 1.35))
+    kind = op.get("kind", "window")
+    fr = op.get("frame", frame)
+    if kind == "door":
+        M.door(lay, c, mid, t, out, z0, _P[0], op.get("look", "door"), fr, w=w, h=h,
+               fanlight=bool(op.get("fanlight", False)))
+    elif kind == "arched":                                       # round-headed under a hood mould (Ginger Hall)
+        if op.get("door"):
+            M.rect(lay, op.get("look", "trim_black"), c, mid - t * w / 2, mid + t * w / 2, z0, z0 + h, out, _P[0], 0.03)
+            M.rect(lay, fr, c, mid - t * (w / 2 + 0.09), mid - t * w / 2, z0, z0 + h, out, _P[0], 0.05)
+            M.rect(lay, fr, c, mid + t * w / 2, mid + t * (w / 2 + 0.09), z0, z0 + h, out, _P[0], 0.05)
+        else:
+            M.window(lay, c, mid, t, out, z0, w, h, _P[0], fr, style=op.get("style", wstyle), sill_look=op.get("sill_look", "sill_stone"))
+        M.arch_head(lay, c, mid, t, out, z0 + h, w, _P[0], fr, op.get("hood", "trim_black"), float(op.get("hood_w", 0.13)),
+                    int(op.get("segments", 7)))
+    elif kind == "shop":                                         # a big plate-glass pane in a dark frame
+        M.rect(lay, fr, c, mid - t * (w / 2 + 0.12), mid + t * (w / 2 + 0.12), z0 - 0.12, z0 + h + 0.12, out, _P[0], 0.03)
+        M.rect(lay, "win:" + op.get("style", "shopfront"), c, mid - t * w / 2, mid + t * w / 2, z0, z0 + h, out, _P[0], 0.05)
+    else:
+        M.window(lay, c, mid, t, out, z0, w, h, _P[0], fr, style=op.get("style", wstyle), sill=op.get("sill", True),
+                 sill_look=op.get("sill_look", "sill_stone"))
+    eb = op.get("eyebrow")
+    if eb:                                                       # a painted head over the window (Ginger Hall: black)
+        ztop = z0 + h + (w / 2 + 0.22 if kind == "arched" else 0.09)
+        M.rect(lay, eb, c, mid - t * (w / 2 + 0.2), mid + t * (w / 2 + 0.2), ztop + 0.04, ztop + 0.2, out, _P[0], 0.07)
+
+
+_P = [None]                                                      # the projection of the current build (set by blocks)
+
+
+def _roof(lay, F, bl, W, pts, zb, ze, wall, c):
+    P = _P[0]
+    rf = bl.get("roof") or {"type": "gable"}
+    typ = rf.get("type", "gable")
+    look = rf.get("look", "slate_grey")
+    ov = float(rf.get("over", 0.25))
+    u0, u1, v0, v1 = (float(x) for x in bl["rect"])
+    pitch = math.radians(float(rf.get("pitch", 35.0)))
+    par = rf.get("parapet")
+    if par:                                                      # a parapet round the top hides a low roof
+        ph = float(par.get("h", 0.9))
+        pl = par.get("look", wall)
+        for k in range(len(W)):
+            a, b = W[k], W[(k + 1) % len(W)]
+            ln = float(np.linalg.norm(b - a))
+            if ln < 0.05:
+                continue
+            t = (b - a) / ln
+            out = np.array([t[1], -t[0]])
+            M.rect(lay, pl, c, a, b, ze, ze + ph, out, P, 0.0)
+            M.rect(lay, pl, c, b - out * 0.3, a - out * 0.3, ze, ze + ph, -out, P, 0.0)
+            m = (a + b) / 2 - out * 0.12
+            M._abox(lay, KIND, par.get("coping", "sill_stone"), m[0], m[1], ze + ph, P, ln + 0.1, 0.42, 0.12, math.atan2(t[1], t[0]))
+    if typ == "flat" or typ == "none":
+        if typ == "flat":
+            zt = ze + (0.15 if par else 0.0)
+            ctr = np.mean(W, axis=0)
+            for k in range(len(W)):
+                lay.look("Roofs", look, c[0], c[1], [P(*ctr, zt), P(*W[k], zt), P(*W[(k + 1) % len(W)], zt)], np.array([0, 0, 1.0]),
+                         corners=False)
+        return ze
+    ridge = rf.get("ridge", "u")
+    if ridge == "u":
+        half, a0, a1, vm = (v1 - v0) / 2, u0, u1, (v0 + v1) / 2
+        p0, p1 = F.w(a0 - ov, vm), F.w(a1 + ov, vm)
+    else:
+        half, a0, a1, um = (u1 - u0) / 2, v0, v1, (u0 + u1) / 2
+        p0, p1 = F.w(um, a0 - ov), F.w(um, a1 + ov)
+    rise = half * math.tan(pitch)
+    hw = half + ov
+    zr = ze + rise
+    if typ == "gable":
+        M.gable_roof(lay, look, c, p0, p1, hw, ze - ov * math.tan(pitch), rise * hw / half, P)   # eaves below the wall top
+        ends = []
+        if ridge == "u":
+            ends = [(F.w(u0, v0), F.w(u0, v1), F.w(u0, (v0 + v1) / 2), -F.T), (F.w(u1, v0), F.w(u1, v1), F.w(u1, (v0 + v1) / 2), F.T)]
+        else:
+            ends = [(F.w(u0, v0), F.w(u1, v0), F.w((u0 + u1) / 2, v0), F.OUT), (F.w(u0, v1), F.w(u1, v1), F.w((u0 + u1) / 2, v1), -F.OUT)]
+        for e0, e1, ap, n in ends:
+            if bl.get("roof", {}).get("ends", True):
+                lay.textured(KIND, wall, c[0], c[1], [P(*e0, ze), P(*e1, ze), P(*ap, ze + rise)], np.array([*n, 0.0]), corners=False)
+            kn = rf.get("kneelers")
+            if kn:                                               # raised coping up the rakes, shoulders at the eaves
+                kw, kh = float(kn.get("w", 0.5)), float(kn.get("h", 0.35))
+                for e_ in (e0, e1):
+                    q = e_ + n * 0.04
+                    M._abox(lay, KIND, kn.get("look", "sill_stone"), q[0], q[1], ze - 0.1, P, kw, kw, kh + 0.1,
+                            math.atan2(n[1], n[0]))
+                    M._strut(lay, KIND, kn.get("look", "sill_stone"), e_ + n * 0.04, ze + kh, ap + n * 0.04, ze + rise + 0.2, P, w=0.3)
+        return zr
+    # hipped: two sloping trapezoids (or triangles) along the ridge and two hip ends
+    lng = (a1 - a0) + 2 * ov
+    inset = min(hw, lng / 2)
+    if ridge == "u":
+        c0, c1, c2, c3 = F.w(u0 - ov, v0 - ov), F.w(u1 + ov, v0 - ov), F.w(u1 + ov, v1 + ov), F.w(u0 - ov, v1 + ov)
+        r0, r1 = F.w(u0 - ov + inset, (v0 + v1) / 2), F.w(u1 + ov - inset, (v0 + v1) / 2)
+        sides = [((c0, c1, r1, r0), F.OUT), ((c2, c3, r0, r1), -F.OUT), ((c3, c0, r0), -F.T), ((c1, c2, r1), F.T)]
+    else:
+        c0, c1, c2, c3 = F.w(u0 - ov, v0 - ov), F.w(u0 - ov, v1 + ov), F.w(u1 + ov, v1 + ov), F.w(u1 + ov, v0 - ov)
+        r0, r1 = F.w((u0 + u1) / 2, v0 - ov + inset), F.w((u0 + u1) / 2, v1 + ov - inset)
+        sides = [((c0, c1, r1, r0), -F.T), ((c2, c3, r0, r1), F.T), ((c3, c0, r0), F.OUT), ((c1, c2, r1), -F.OUT)]
+    ze_o = ze - ov * math.tan(pitch)                             # the eaves overhang, below the wall top
+    zr = ze_o + inset * math.tan(pitch)
+    for poly_, n in sides:
+        zz = [ze_o if i < 2 else zr for i in range(len(poly_))]
+        lay.look("Roofs", look, c[0], c[1], [P(*p, z) for p, z in zip(poly_, zz)], np.array([*n, 1.0]), corners=len(poly_) == 4)
+    return zr
+
+
+def _block(lay, lm, F, bl, o, c):
+    P = _P[0]
+    g = F.g
+    zb, zg = g["base"], g["top_ground"]
+    wall = bl.get("look", o.get("wall", "render_white"))
+    frame = bl.get("frame", o.get("frame", "frame_white"))
+    wstyle = bl.get("window_style", o.get("window_style", "sash_white"))
+    ze = zg + float(bl.get("eave", 5.6))
+    W, pts = _plan(F, bl)
+    faces = _faces(F, W)
+    for k in range(len(W)):                                      # walls
+        a, b = W[k], W[(k + 1) % len(W)]
+        ln = float(np.linalg.norm(b - a))
+        if ln < 0.05:
+            continue
+        t = (b - a) / ln
+        out = np.array([t[1], -t[0]])
+        M.rect(lay, wall, c, a, b, zb, ze, out, P, 0.0)
+        pl = bl.get("plinth", o.get("plinth", "trim_black"))
+        if pl:                                                   # the plinth follows the ground along the wall
+            ph = float(bl.get("plinth_h", 0.45))
+            n_ = max(1, int(ln // 2.0))
+            for j in range(n_):
+                p0, p1 = a + (b - a) * j / n_ + out * 0.02, a + (b - a) * (j + 1) / n_ + out * 0.02
+                z0_, z1_ = (min(float(F.surface(q[0], q[1])[0]), zg) + ph for q in (p0, p1))
+                lay.textured(KIND, pl, c[0], c[1], [P(*p0, zb), P(*p1, zb), P(*p1, z1_), P(*p0, z0_)], np.array([*out, 0.0]))
+    zr = _roof(lay, F, bl, W, pts, zb, ze, wall, c)
+    for name, spec in (bl.get("faces") or {}).items():
+        if name not in faces:
+            continue
+        a, b, out, t = faces[name]
+        ops = list(spec.get("openings") or [])
+        for gr in spec.get("grid") or []:                        # columns x floors
+            for z_ in gr.get("z", [0.85]):
+                for at in gr["at"]:
+                    ops.append({**{k: v for k, v in gr.items() if k not in ("z", "at")}, "at": at, "z": z_})
+        for op in ops:
+            _opening(lay, c, F, name, a, b, out, t, op, zg, frame, wstyle)
+        for bd in spec.get("bands") or []:                       # string courses, cornices (proj: a moulded box)
+            z0 = zg + float(bd["z"])
+            h = float(bd.get("h", 0.25))
+            ln = float(np.linalg.norm(b - a))
+            f0, f1 = bd.get("span", [0.0, 1.0])
+            a_, b_ = a + (b - a) * float(f0), a + (b - a) * float(f1)
+            if bd.get("proj"):
+                pr = float(bd["proj"])
+                m = (a_ + b_) / 2 + out * pr / 2
+                ret = float(bd.get("ret", pr))
+                M._abox(lay, KIND, bd.get("look", "trim_black"), m[0], m[1], z0, P, ln * (float(f1) - float(f0)) + 2 * ret, pr, h,
+                        math.atan2(t[1], t[0]))
+            else:
+                M.rect(lay, bd.get("look", "trim_black"), c, a_, b_, z0, z0 + h, out, P, float(bd.get("out_m", 0.04)))
+        for pn in spec.get("panels") or []:                      # recessed or painted panels (oval cartouches at Sulby)
+            for at in pn["at"]:
+                mid = _point(F, name, a, b, at)
+                w_, h_ = float(pn.get("w", 1.0)), float(pn.get("h", 0.4))
+                if pn.get("oval"):
+                    _oval(lay, pn.get("look", "render_dark_grey"), c, mid, t, out, zg + float(pn["z"]), w_, h_, P)
+                else:
+                    M.rect(lay, pn.get("look", "render_dark_grey"), c, mid - t * w_ / 2, mid + t * w_ / 2, zg + float(pn["z"]) - h_ / 2,
+                           zg + float(pn["z"]) + h_ / 2, out, P, 0.04)
+        for sg in spec.get("signs") or []:                       # lettering: our own image (config/branding.yaml), else blocks
+            mid = _point(F, name, a, b, sg.get("at", 0.5) if name == "cant" else sg["at"])
+            z0 = zg + float(sg["z"])
+            if M.brand_image(sg.get("image")):
+                M.brand_at(lay, c, mid, t, out, z0, float(sg.get("h", 0.6)), sg["image"], P, max_w=sg.get("max_w"), off=0.07)
+            else:
+                rows = sg.get("rows") or [sg.get("text", "")]
+                hh = float(sg.get("text_h", sg.get("h", 0.6) / max(len(rows), 1) * 0.75))
+                for i_, r_ in enumerate(rows):
+                    M.letters(lay, c, mid, t, out, z0 + (len(rows) - 1 - i_) * hh * 1.35, hh, r_, sg.get("ink", "trim_black"), P, off=0.07)
+    for ch in bl.get("chimneys") or []:
+        xy = F.w(ch["u"], ch["v"])
+        z0 = zg + float(ch.get("z0", float(bl.get("eave", 5.6)) - 0.5))
+        M.chimney(lay, c, xy, z0, zg + float(ch["top"]), P, F.hd + (math.pi / 2 if ch.get("across") else 0.0), ch.get("look", "chimney_render"),
+                  int(ch.get("pots", 2)), size=tuple(ch.get("size", [0.8, 1.0])))
+    for cb in bl.get("canted_bays") or []:
+        a, b, out, t = faces[cb.get("face", "front")]
+        mid = _point(F, cb.get("face", "front"), a, b, cb["at"])
+        M.canted_tower(lay, c, mid, t, out, zb, zg, ze + float(cb.get("above_eave", 0.0)), P, w=float(cb.get("w", 3.0)),
+                       depth=float(cb.get("depth", 0.9)), storeys=int(cb.get("storeys", 2)), sh=float(cb.get("sh", 2.9)),
+                       wall=cb.get("look", wall), frame=frame, style=wstyle, sill_m=float(cb.get("sill", 0.85)),
+                       win_h=float(cb.get("win_h", 1.35)), top=cb.get("top", "gable"), roof=(bl.get("roof") or {}).get("look", "slate_grey"),
+                       bands=cb.get("bands"), trim=cb.get("trim", "trim_black"), plinth=bl.get("plinth", o.get("plinth", "trim_black")),
+                       pitch_deg=float(cb.get("pitch", 45.0)))
+    for pt in bl.get("porticos") or []:                          # columns, an entablature and an iron balcony rail on top
+        a, b, out, t = faces[pt.get("face", "front")]
+        mid = _point(F, pt.get("face", "front"), a, b, pt["at"])
+        w_, dep, h_ = float(pt.get("w", 3.0)), float(pt.get("depth", 1.6)), float(pt.get("h", 3.0))
+        n_ = int(pt.get("cols", 2))
+        r_ = float(pt.get("r", 0.2))
+        for k_ in range(n_):
+            q = mid + t * (-w_ / 2 + 0.3 + (w_ - 0.6) * (k_ / max(n_ - 1, 1))) + out * (dep - 0.3)
+            ring = [q + r_ * np.array([math.cos(2 * math.pi * j / 8), math.sin(2 * math.pi * j / 8)]) for j in range(8)]
+            M._prism(lay, KIND, pt.get("col_look", "render_white"), ring, zb, zg + h_, P, top=False)
+            M._abox(lay, KIND, pt.get("cap_look", "render_dark_grey"), q[0], q[1], zg + h_ - 0.25, P, 2.4 * r_ + 0.1, 2.4 * r_ + 0.1, 0.25,
+                    math.atan2(t[1], t[0]))
+        m = mid + out * dep / 2
+        M._abox(lay, KIND, pt.get("top_look", "render_white"), m[0], m[1], zg + h_, P, w_, dep, 0.45, math.atan2(t[1], t[0]))
+        if pt.get("rail"):
+            z_ = zg + h_ + 0.45
+            e0, e1 = mid - t * (w_ / 2 - 0.05) + out * (dep - 0.05), mid + t * (w_ / 2 - 0.05) + out * (dep - 0.05)
+            M._balustrade(lay, c, e0, e1, out, z_, P, h=0.9, look=pt["rail"], pitch=0.22)
+            for e_, s_ in ((e0, -1), (e1, 1)):
+                M._balustrade(lay, c, e_, e_ - out * (dep - 0.1), t * s_, z_, P, h=0.9, look=pt["rail"], pitch=0.22)
+    for cn in bl.get("canopies") or []:                          # a slate lean-to canopy over the ground floor
+        a, b, out, t = faces[cn.get("face", "front")]
+        p0, p1 = _point(F, cn.get("face", "front"), a, b, cn["from"]), _point(F, cn.get("face", "front"), a, b, cn["to"])
+        dep, z_, rise = float(cn.get("depth", 1.2)), zg + float(cn.get("z", 2.9)), float(cn.get("rise", 0.5))
+        e0, e1 = p0 + out * dep, p1 + out * dep
+        lay.look("Roofs", cn.get("look", "slate_grey"), c[0], c[1], [P(*e0, z_), P(*e1, z_), P(*p1, z_ + rise), P(*p0, z_ + rise)],
+                 np.array([*out, 2.0]), corners=True)
+        M.rect(lay, cn.get("fascia", "trim_black"), c, e0, e1, z_ - 0.18, z_, out, P, 0.0)
+        for e_, w_, s_ in ((e0, p0, -1), (e1, p1, 1)):
+            lay.textured(KIND, wall, c[0], c[1], [P(*w_, z_), P(*e_, z_), P(*w_, z_ + rise)], np.array([*(t * s_), 0.0]), corners=False)
+    return zr
+
+
+def _boxes(lay, F, o, c):
+    P = _P[0]
+    zg = F.g["top_ground"]
+    for bx in o.get("boxes") or []:
+        xy = F.w(bx["u"], bx["v"])
+        sx, sy, sz = (float(x) for x in bx.get("size", [0.5, 0.5, 0.5]))
+        M._abox(lay, KIND, bx.get("look", "render_white"), xy[0], xy[1], zg + float(bx.get("z", 0.0)), P, sx, sy, sz, F.hd)
+
+
+def blocks(lm, it, poly, st, lay, surface, P):
+    o = it.get("model_opts") or {}
+    _P[0] = P
+    n = 0
+    if o.get("base") == "wings":
+        M.wings(lm, it, poly, st, lay, surface, P)
+        n += 1
+    F = Frame2(lm, poly, surface, o)
+    for bl in o.get("blocks") or []:
+        _block(lay, lm, F, bl, o, F.c)
+        n += 1
+    _boxes(lay, F, o, F.c)
+    nb = int(o.get("benches_n", 0))                              # picnic benches out front (u from, to; v in front, negative)
+    if nb:
+        u_a, u_b = o.get("benches_u", [0.0, 10.0])
+        for k_ in range(nb):
+            q = F.w(float(u_a) + (float(u_b) - float(u_a)) * (k_ + 0.5) / nb, -float(o.get("benches_out", 3.0)))
+            kk, oo, _ = surface.station_offset(np.array([q[0]]), np.array([q[1]]))
+            if abs(float(oo[0])) - lm.sc.half[int(kk[0])] < 1.2:
+                continue
+            M.bench(lay, F.c, q, F.hd, float(surface(q[0], q[1])[0]), P)
+    return n

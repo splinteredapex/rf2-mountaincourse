@@ -3041,3 +3041,12 @@ def wings(lm, it, poly, st, lay, surface, P):
 
 MODELS = {"chapel": chapel, "castellated": castellated, "church": church, "inn": inn, "cottage": inn, "shelter": shelter, "glazed_hut": glazed_hut, "grandstand": grandstand, "station": station,
           "forecourt": forecourt, "wings": wings}
+
+
+def _blocks(*a):
+    """Pubs drawn as blocks in a footprint frame (pipeline/landmark_pubs.py; 14 Dec, docs/landmarks/)."""
+    import landmark_pubs
+    return landmark_pubs.blocks(*a)
+
+
+MODELS["blocks"] = _blocks

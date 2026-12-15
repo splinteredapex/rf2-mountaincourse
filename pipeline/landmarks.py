@@ -63,6 +63,7 @@ class Landmarks:
                 self._places.setdefault(nm.lower(), g)
         for it in self.items:
             it["_found"] = []
+            apply_remodel(it)                        # `remodel:` on (default): its keys replace the entry's (14 Dec)
             if not switched_on(sc, it):              # `switch: <scenery key>` off: as if enabled: false (14 Dec)
                 it["enabled"] = False
             kind = it.get("type", "building")
@@ -1272,6 +1273,17 @@ class Landmarks:
 
 class _NotFound(Exception):
     pass
+
+
+def apply_remodel(it):
+    """An entry's `remodel:` block (14 Dec 2026, docs/landmarks/): a new model of a landmark kept beside today's. With
+    `enabled: true` (the default) its keys (model, model_only, model_opts, style, measured, estimated...) replace the
+    entry's own; `enabled: false` leaves the entry as it was, so the old model is one switch away."""
+    rm = it.get("remodel")
+    if isinstance(rm, dict) and rm.get("enabled", True) is not False and not it.get("_remodelled"):
+        it.update({k: v for k, v in rm.items() if k != "enabled"})
+        it["_remodelled"] = True
+    return it
 
 
 def switched_on(sc, it):
