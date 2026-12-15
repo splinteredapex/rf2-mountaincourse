@@ -275,7 +275,8 @@ def _row_switch_on(r):
         return True
     import yaml
     sc = (yaml.safe_load((ROOT / "config/course.yaml").read_text(encoding="utf-8")) or {}).get("scenery") or {}
-    return bool(sc.get(sw, True))
+    # "!key": the row counts only while scenery.key is off (the old reading a switch replaces; Handley's, 15 Dec)
+    return bool(sc.get(sw.lstrip("!"), True)) != sw.startswith("!")
 
 
 def heights(build, out, growth=True):

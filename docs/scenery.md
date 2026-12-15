@@ -1714,3 +1714,47 @@ added (`veg_crowns`, `far_treeline` as before).
 Not done / to check in the game: the cut-out flanks are alpha-tested like the crown strips, so they cost overdraw, not
 triangles (watch fps at Glen Helen and Governor's); the zones are by hand, three corners; other wooded corners keep the
 lap-wide fill only.
+
+## Handley's stepped path, ivy walls, far shells behind the crown cards, round bales (15 Dec, review-v0.33.0)
+
+Four fixes from review-v0.33.0, each behind its own switch (all ON; off = as 0.33.0). Frames by true station, not
+committed.
+
+**Handley's stepped path** (`scenery.wall_steps` places, `scenery.handleys_steps`; `pipeline/scenery.py _wall_steps`).
+SEEN 2023 onboard: 398.7 s the lawn and a black-and-white post in front of the white house (19,071-19,089 R, open);
+398.85-399.15 s a low mortared slate garden wall, about 1.2-1.5 m, garden and bench on top (19,089-19,102); 399.3-399.45 s
+the tall wall, about 3 m; 399.6 s a stepped footpath rising at road level between a low outer parapet with a black
+handrail and the tall back wall, people at the top; 399.8-400.2 s the tall wall again, grass on top, no rail. 2025
+331-333 s agrees. The 0.33.0 rows put the rail on top of a 3.2 m wall with backfill and drew a wall over the lawn at
+19,090. Now: the survey row is split (19,071-19,089 lawn, 19,089-19,102 low wall), `data/edge_heights_film.csv` has
+1.4 m at 19,090-19,100 and 3.2 m without a rail from 19,100 (old rows kept, switch `!handleys_steps`), and the place
+19,114-19,127 R draws an outer wall whose top rakes with the path (parapet 0.15 m), 15 treads of about 0.19 m, the
+tall back wall, a return at the foot, the garden fill and the rail rising with the steps then running level 3 m.
+ESTIMATED: the step count and rise, the widths, the rail height. A film-height row (and `tools/film_check.py`) now takes
+`!switch` to mean "only when the switch is off". `tools/material_classes.py`: `pavement` in Walls (the treads) is not
+an edge.
+
+**Ivy-covered walls** (`scenery.ivy_walls`; `_ivy_wall_skin`). SEEN 2023 194.0 s: the Greeba Castle wall
+(9,348-9,422 R) entirely under dark ivy from the pavement to the top. The build drew bare stone with flat grass and fern
+cards stuck on its face (`NearTufts` face cards). A wall row in `ivy_walls.rows` keeps its stone core and gets the ivy
+face (the hedge leaf material, clipped, dense) `proud_m` in front, to `top_share` of its height (1.05: over the coping).
+**`scenery.near_tufts.walls_v2`**: no near tufts on a wall under ivy, no plant cards on any wall face (`face_mats: false`:
+face cards become hanging ivy) and flat cards tilted less (`vn_up` 0.25). Greeba: ivy_flat cards 82 -> 4. Cost (section
+9.00-9.75): Hedges +496 triangles, NearTufts -100. Only Greeba is listed; add other rows when a frame shows the ivy.
+
+**Far shells behind the crown cards** (`horizon.shells_beyond_cards`; `pipeline/horizon.py`). The "sawtooth" walls of
+flame-shaped spikes 20-60 m behind the near field (St Ninian's, Greeba left, behind the Hairpin bungalows) were the
+near-flank cut-out cards of `FarWoods` (from 64 m in the lap, where `max_trees` stops the single trees at 79 m) and of
+tree-tall `FarHedges` cells, standing in front of and among the `TreesFar` crown cards (which run to
+`config/dressing.yaml` `woodland.far_reach_m`, 150 m). Now no FarWoods cell and no tree-tall hedge or copse cell nearer
+than `far_reach_m` + `margin_m`: the crowns fill that band. Lap (horizon.py with the 0.33.0 lap's centre line):
+far-wood cells 11,637 -> 9,231, far hedges 18,588 -> 17,785, copse 6,914 -> 6,135; horizon 575,512 -> 552,216
+triangles (-23,296); objects unchanged (83 FarWoods, 237 FarHedges). Low field hedges stay. Caveat: `TreesFar` draws only
+at detail High and above (2,600 m), the shells at every level: at Medium the woods within 150 m are now bare.
+
+**Round bales** (`config/dressing.yaml` `race_day.round_bale_form`; `street_furniture.round_bale`). SEEN 2023 904.6 s
+(Guthrie's): a glossy black wrapped round bale; the survey's bale notes are almost all black. The bales were 8-sided grey
+prisms; now 16 sides, smooth normals, a rounded shoulder (`edge_m`), the glossy wrap material, white only where the
+survey note says white, and a bale in `upright` (Guthrie's 43,030-43,045 R, the frame's bale stands on end) standing on
+its end. 28 -> 124 triangles a bale (about 30 on the lap: +2,900). The flat end of the glossy wrap catches the bright
+sky at a grazing angle in the offline render (a pale top); the film's bale has a bright sheen there too.

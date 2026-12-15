@@ -502,6 +502,27 @@ def main(section="lap", config=None):
             zc = in_zone(x0 + (ii + 0.5) * cell, y0 + (jj + 0.5) * cell, float(ftc.get("shell_margin_m", 0.0)))
             stats["far_wood_cells_left_to_cards"] = int((wood & zc).sum())
             wood &= ~zc
+        # shells_beyond_cards (15 Dec, review-v0.33.0 finding 11 / plan 8, the far-field "sawtooth"): the lap's single trees
+        # stop about 79 m from the edge (max_trees), so FarWoods started 64 m from the centre line, and the near-flank
+        # cut-out (near_flanks.cutout_within_m) stood each cell's road-facing side as one leaning card of the crown strip,
+        # crown_k x tall: flat walls of flame-shaped spikes 20-100 m off the road where the 2023 film shows fields, a low
+        # wall and single trees (Greeba Castle 9,380 L at 194.0 s, St Ninian's 620 L at 25.43 s, the Hairpin 39,200 R).
+        # The same canopy is drawn there already as single crowns (dressing woodland: TreesFar cards from where the single
+        # trees stop out to woodland.far_reach_m). Now no FarWoods cell, and no tree-tall FarHedges or copse cell, nearer
+        # the centre line than far_reach_m + margin_m: the cards draw it. Low field hedges stay (low_hedges below).
+        # SEEN: the renders of each kind alone at 9,380 (FarWoods and FarHedges draw the spikes; TreesFar round crowns).
+        # ESTIMATED: margin_m. enabled: false = as 0.33.0.
+        sbc_ = c.get("shells_beyond_cards") or {}
+        cards_to = None
+        if sbc_.get("enabled", False):
+            dpath_ = root / "config/dressing.yaml"
+            wl_ = ((yaml.safe_load(dpath_.read_text(encoding="utf-8")) or {}).get("woodland") or {}) if dpath_.exists() else {}
+            if wl_.get("enabled", False):
+                cards_to = float(wl_.get("far_reach_m", 150.0)) + float(sbc_.get("margin_m", 0.0))
+                near_c = (dd < cards_to)
+                stats["far_wood_cells_left_to_crown_cards"] = int((wood & near_c).sum())
+                wood &= ~near_c
+                stats["shells_beyond_cards_m"] = round(cards_to, 1)
         stats["far_wood_cells"] = int(wood.sum())
         stats["far_wood_km2"] = round(float(wood.sum() * cell * cell / 1e6), 2)
         stats["far_wood_objects"] = shell(out, "FarWoods", "far_treeline" if soft else "far_canopy", x0, y0, cell, wood,
@@ -586,6 +607,14 @@ def main(section="lap", config=None):
             stats["far_hedge_cells_left_to_cards"] = int(((hedge | copse) & zh).sum())
             hedge &= ~zh
             copse &= ~zh
+            stats["far_hedge_cells"] = int(hedge.sum())
+            stats["far_copse_cells"] = int(copse.sum())
+        if cards_to is not None:
+            # shells_beyond_cards: the tree-tall hedge and copse cells within the crown cards' reach the same way
+            nt_ = (p80 >= float(sco.get("canopy_tree_min_m", 5.0))) & (dh < cards_to)
+            stats["far_hedge_cells_left_to_crown_cards"] = int(((hedge | copse) & nt_).sum())
+            hedge &= ~nt_
+            copse &= ~nt_
             stats["far_hedge_cells"] = int(hedge.sum())
             stats["far_copse_cells"] = int(copse.sum())
         if film_open is not None:

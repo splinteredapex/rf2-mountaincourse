@@ -2019,7 +2019,19 @@ class Dressing:
                     if value == "tyre_stack":
                         sf.tyre_stack(self.lay, x2, y2, z2, self.P)
                     else:
-                        sf.round_bale(self.lay, x2, y2, z2, t, self.P, look="bale_black_wrap")
+                        # round_bale_form colour_from_note: a bale the note calls white is drawn white (survey 13,800 L
+                        # "white bags (sandbags or wrapped bales)"); the films' race-week bales are black otherwise
+                        cfn_ = (self.c.get("race_day") or {}).get("round_bale_form") or {}
+                        lk_ = "bale_white" if (cfn_.get("enabled", False) and cfn_.get("colour_from_note", True)
+                                                and re.search(r"\bwhite\b", notes, re.I) and not re.search(r"\bblack\b", notes, re.I)) \
+                            else "bale_black_wrap"
+                        # round_bale_form upright: a bale a frame shows standing on end (Guthrie's, 2023 904.6 s)
+                        up_ = bool(cfn_.get("enabled", False)) and any(
+                            float(u_["from_m"]) < float(b) and float(u_["to_m"]) > float(a) and u_.get("side", sd) == sd
+                            for u_ in (cfn_.get("upright") or []))
+                        sf.round_bale(self.lay, x2, y2, z2, t, self.P, look=lk_, upright=up_)
+                        if up_:
+                            stats["bales_upright"] = stats.get("bales_upright", 0) + 1
                 stats[value] = stats.get(value, 0) + n_
                 self.log("race_" + value, j, col, src, notes[:80])
         print("race barriers from the film survey (m; bales and tyre stacks: count): " + ", ".join(f"{k_} {v}" for k_, v in sorted(stats.items())))
