@@ -1,6 +1,18 @@
 # Handoff between the cloud build and the Windows test
 
-## 15 Dec, evening: read this first (0.35.1 exported and installed in ModDev ~19:30: GMT done 20,866 meshes, PBR 92 files, no OVER LIMIT; Chris testing)
+## 15 Dec, ~20:45: Chris's first lap of 0.35.1 (read this first)
+
+- **fps (Full, 20:00 run, out/capture/fps_full_20261215_2000/fps_report.md):** whole lap 232 avg, 1 % low 142, 0.1 % low 86;
+  every named place PASS; **only 13-14 km short** (1 % low 98 vs 110 floor; worst 500 m 13.5-14.0 km, 83): the known
+  Glen Helen approach overdraw. 728 screenshots in the same folder. High run not yet done.
+- **Race-day life off by default (Chris: "not adding any immersion due to their low quality"), 0334a25:** crowds.yaml
+  `enabled: false` (people, marshals, campsites, car parks, cars, flags, bunting, gazebos, spectator banks; sheep stay),
+  dressing.yaml `race_day.life: false`, course.yaml house_detail `cars` off, landmarks marshals off. Merge into
+  staging-0.36 (also lacks 1b91857) before building 0.36.0.
+- **Installed ModDev scene edited for tonight** (Crowds, Spectators, Parked instances dropped, 1,415; marshal posts and
+  TV towers in RaceDay remain until 0.36.0): restore with `cp out/scn_bisect/orig.scn` over SnaefellMountain_Lap.scn.
+
+## 15 Dec, evening: superseded (0.35.1 exported and installed in ModDev ~19:30: GMT done 20,866 meshes, PBR 92 files, no OVER LIMIT; Chris testing)
 
 **Exports only on Chris's word** (CLAUDE.md). 0.29.0 stays in ModDev. Chris is at the gaming PC 15 Dec night: when he
 says so, export and install **0.35.1** (Chris's card 15 Dec afternoon: 0.35.1 over 0.34.1; film check 97.4 / 88.6 / 20,
