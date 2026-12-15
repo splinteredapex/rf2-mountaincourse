@@ -745,6 +745,48 @@ not red), peat at 44,200 L and 51,550 L; the toe at 44,500 L and 46,600 L in sun
 (32,703-33,781 R, 41,343-41,581 L, 57,910 R) are sod banks, not cut slopes, and keep their faces; at 44,500 L the face
 under the scar is still darker than the film (sun direction and the 45-degree face; check in the game).
 
+## Faces pass (15 Dec 2026, review-v0.33.0 findings 3, 4, 11)
+
+Five switches, each on, each off = as 0.33.0. The texture side (tussock grain, bank face v3, Mountain wall albedo) is in
+docs/textures.md "Faces pass". Evidence sheets (film | before | after) were made offline in the session scratchpad.
+
+**Lowland banks off the moor face** (`scenery.rough_verges_survey.lowland_bank_face.enabled`, config/course.yaml;
+`rough_verges.lowland_banks`). CAUSE: the rough-verge survey's `bank_moor: true` gave every lowland rough stretch's sod
+bank the Mountain's cut-bank face (`moor_bank`); 18 stretches from 6,347 to 36,155 and 56,104-59,219, 11 named by the
+review. SEEN (2023 onboard 146.7, 152.7, 171.2, 377.9, 445.6, 474.3, 501.5, 540.7, 589.7, 693.3, 731.4 s): green
+long-grass banks, wildflowers, bracken, gorse, hawthorn; no heather. Now a rough patch's bank takes the lowland `bank`
+face (turf top `grass_verge`); 19 patches change, the Gooseneck's inside (40,910-41,012 R: gorse, dead bracken, heather
+on the Mountain's edge) keeps `moor_bank`. Section build 6,250-6,900: no `moor_bank` object left (0.33.0 had one at
+6,374). The long-grass cards stay. Cost: none (material swap).
+
+**Hedge face UVs** (`scenery.hedge_face_uv.enabled`). CAUSE: a hedge's v ran by the height a point stands at, so a face
+that is more across than up got too little v: the crown faces took 0.4 m of v (LOD1) or 0.3 m (`_near_hedge`, LOD0)
+over up to 1-1.5 m of slope, and the battered shoulder was compressed too; on the tall hedge banks (36,620 R, 3,960 L)
+the leaves stretched up the slope. Now v is metres along the section (foot, bulge, shoulder, top edge, crown) in both
+the plain hedge and its near LOD0. COMPUTED on the 36,450-36,800 section (v per metre of the face's across-edge, 7,740
+quads): sloping faces median 0.90, 10th percentile 0.60 (1.7 x stretch) -> 1.00 / 1.00; steep faces 0.99 / 0.86 -> 1.00 /
+1.00. No geometry or texture change. Still open: seen along the hedge at a grazing angle (offline renderer, no
+anisotropic filtering) the leaves still read as tall flames, the texture squeezed along u by the view, not the UVs.
+
+**Rock cutting face** (`scenery.rock_cutting_face`: `enabled`, `tint`, `growth.looks/p/spacing_k/from`). CAUSE: a film
+`rock_cutting` row drew the rounded sod-bank section in `rock` ([108, 104, 97], pale grey) with the bank's tan earth
+blocks (`earth_k`) across its foot (brown vertical slabs) and gorse and heather cards on it. SEEN 2023 onboard 283.4 s
+(Laurel Bank 13,760-13,804 L): dark brown-grey layered rock, linear Y 0.041-0.059 against the shaded road's 0.085
+(0.5-0.7), sRGB 75, 68, 55 and 58, 58, 38; bare below, ferns and bramble above. Now rings 0-1 take `tint` [0.78, 0.75,
+0.66] and no earth blocks; the face growth is bracken, bramble and grass from half the height up, 2.2 x as sparse.
+Render 13,735 (section build): the rock box 135, 132, 106 / 107, 102, 70 (0.85 and 0.50 of the road) -> 116, 110, 79 /
+108, 104, 76 (0.51 and 0.44), B/G 0.72 (film 0.66-0.81). ESTIMATED: one tint for every cutting (the rows name brown
+shale, slate, earth). Cost: none.
+
+**White bags** (`race_barriers.white_bags` in config/dressing.yaml: `enabled`, `match`, `d`, `length`, `max`, `look`).
+CAUSE: the race-day row 13,800-13,816 L "about 6 white bags (sandbags or wrapped bales) at foot of rock cutting" is a
+straw_bales row 16 m long, so it drew as a continuous wrapped-bale run, and "wrapped" picked the black wrap: the "flat
+untextured slab" the review saw at 13,800 (RaceDay_..._bale_black_wrap, 0.9 m high). Now a bales row whose note names
+white bags or white (painted) rocks is drawn as the note's count (6) of small smooth white lumps (`bale_white`, 0.5 m x
+0.7 m x 0.75-1.25), spread along the row and turned a little. Only that row in the survey matches (57,753 "bales or
+sandbags unclear" stays a wrapped run). SEEN 2023 283.4 s. ESTIMATED: sizes. Cost: 6 bales of about 36 triangles in place of a 16 m
+run; no alpha.
+
 ## Earth on lowland sod banks (15 Dec 2026, landmark pass G)
 
 **`scenery.lowland_scars`** (config/course.yaml, on; `enabled: false` = no earth on lowland banks, as staging-0.34).

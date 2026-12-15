@@ -1789,6 +1789,11 @@ class Dressing:
                 if value == "none":
                     rows.append((q, a, b, side_, "none", None, hcl, sbk, notes, src))
                     continue
+                wbag_ = c.get("white_bags") or {}
+                if value == "straw_bales" and wbag_.get("enabled", False) and \
+                        re.search(wbag_.get("match", r"white (?:painted )?(?:bags|rocks)"), n_):
+                    points.append(("white_bags", a, b, side_, sbk, notes, src))  # one by one along the run, below
+                    continue
                 if value in ("padding", "tyre_stack") or (value == "straw_bales" and b - a < 6.0):
                     points.append((value, a, b, side_, sbk, notes, src))        # single things, placed below
                     continue
@@ -2012,6 +2017,27 @@ class Dressing:
                     continue
                 j, x, y, z, t, f = got
                 import raceday
+                if value == "white_bags":
+                    # white_bags (15 Dec, review-v0.33.0 finding 11; config/dressing.yaml race_barriers.white_bags): the
+                    # row's count of white bags or painted rocks, each its own small lump spread along the run, not a
+                    # continuous wrapped-bale wall (Laurel Bank 13,800-13,816 L drew a 16 m black slab)
+                    wb_ = c.get("white_bags") or {}
+                    n_ = int(np.clip(raceday.head_count(notes, 4), 1, int(wb_.get("max", 10))))
+                    gap_ = float(np.clip((b - a) / n_, 0.7, 3.0))
+                    rb_ = np.random.default_rng(int(a * 10) + col)
+                    for k in range(n_):
+                        o_ = gap_ * (k - (n_ - 1) / 2) + rb_.uniform(-0.25, 0.25) * gap_
+                        x2, y2 = x + t[0] * o_, y + t[1] * o_
+                        z2 = float(self.surface(x2, y2)[0]) - 0.05
+                        tw_ = np.array([np.cos(rb_.uniform(-0.6, 0.6)), np.sin(rb_.uniform(-0.6, 0.6))])
+                        tw_ = np.array([t[0] * tw_[0] - t[1] * tw_[1], t[0] * tw_[1] + t[1] * tw_[0]])
+                        sz_ = rb_.uniform(0.75, 1.25)
+                        sf.round_bale(self.lay, x2, y2, z2, tw_, self.P, d=float(wb_.get("d", 0.5)) * sz_,
+                                      length=float(wb_.get("length", 0.7)) * sz_, look=str(wb_.get("look", "bale_white")),
+                                      sides=10, smooth=True)
+                    stats[value] = stats.get(value, 0) + n_
+                    self.log("race_" + value, j, col, src, notes[:80])
+                    continue
                 n_ = int(np.clip(raceday.head_count(notes, 1), 1, 4))
                 for k in range(n_):
                     x2, y2 = x + t[0] * 1.3 * (k - (n_ - 1) / 2), y + t[1] * 1.3 * (k - (n_ - 1) / 2)

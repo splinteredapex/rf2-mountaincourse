@@ -347,6 +347,13 @@ race_day:
     # white Arai lettering, about 1 m, against the hedge; 2025 film: "blue with white oval Arai logos"). false = as 0.19.
     merge_air_boards: true
     merge_depth_m: 0.45
+    # white_bags (15 Dec, review-v0.33.0 finding 11): a bales row whose note names white bags, sandbags or painted rocks
+    # (only Laurel Bank in the survey; 57,753 "bales or sandbags unclear" stays a wrapped run) is drawn as that many small white lumps (raceday.head_count of the note, at most `max`) spread along the run, each
+    # turned a little and sized x0.75-1.25, not one continuous wrapped-bale wall: Laurel Bank 13,800-13,816 L ("about 6
+    # white bags (sandbags or wrapped bales) at foot of rock cutting") drew a 16 m black-wrap slab 0.9 m high. SEEN 2023
+    # onboard 283.4 s: white bags or white-painted rocks, about 0.4-0.8 m, lying apart at the foot of the cutting.
+    # ESTIMATED: sizes. enabled: false = as 0.33.0.
+    white_bags: {enabled: true, match: "white (?:painted )?(?:bags|rocks)", d: 0.5, length: 0.7, max: 10, look: bale_white}
     # 14 Dec (review-v0.25.0 plan 4): a race-day bales row whose note matches is drawn as its things one by one along the
     # run, not as one low bale_white wall (which read as a white stone wall at the Nook). SEEN 2023 onboard 1229.0 s (the
     # Nook, 59,497-59,513 L): a white-wrapped block with grey diagonal wrap, black-wrapped bales, and a pale block with a

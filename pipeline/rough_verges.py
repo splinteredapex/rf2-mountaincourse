@@ -80,10 +80,12 @@ def expand(cfg, work):
     rv = sc.get("rough_verges_survey") or {}
     if not rv.get("enabled", False):
         lush(cfg)
+        lowland_banks(cfg)
         return []
     path = Path(work) / "data/roadside_survey.csv"
     if not path.exists():
         lush(cfg)
+        lowland_banks(cfg)
         return []
     vs = sc.setdefault("verge_strips", {})
     strips = vs.setdefault("strips", [])
@@ -131,7 +133,32 @@ def expand(cfg, work):
             added.append((round(p0), round(p1), sd, why))
     sc["_rough_verges_added"] = added
     lush(cfg)
+    lowland_banks(cfg)
     return added
+
+
+def lowland_banks(cfg):
+    """scenery.rough_verges_survey.lowland_bank_face (15 Dec, review-v0.33.0 finding 4): a rough stretch's film sod bank
+    drawn in the lowland bank face (`bank`, turf top grass_verge) instead of the Mountain's cut-bank face (moor_bank,
+    bank_moor). The bank_moor flag gave the lowland rough-grass banks (6,347-36,155 and 56,104-59,219: 18 stretches,
+    11 of them named by the review) the moor face, which since 0.33.0 is the Mountain's grass-and-heather face; the 2023
+    onboard at 146.7, 152.7, 171.2, 377.9, 445.6, 474.3, 501.5, 540.7, 589.7, 693.3 and 731.4 s shows green long-grass
+    banks (dry and straw-pale at 146.7 and 589.7 s), wildflowers, bracken, gorse and hawthorn, no heather. The long-grass
+    cards (lush, sward) stay. Patches that are not rough (the Gooseneck's inside, 40,910-41,012 R: gorse, dead bracken
+    and heather on the Mountain's edge) keep bank_moor. In place; returns how many patches it changed. enabled: false
+    (or absent) = as 0.33.0."""
+    sc = cfg.get("scenery") or {}
+    lb = (sc.get("rough_verges_survey") or {}).get("lowland_bank_face") or {}
+    if not lb.get("enabled", False):
+        return 0
+    strips = (sc.get("verge_strips") or {}).get("strips") or []
+    n = 0
+    for p_ in (sc.get("moor_cover") or {}).get("patches") or []:
+        if p_.get("enabled", True) and p_.get("bank_moor") and _is_rough(p_, strips):
+            p_["bank_moor"] = False
+            n += 1
+    sc["_rough_banks_lowland"] = n
+    return n
 
 
 def _is_rough(p_, strips):
