@@ -35,6 +35,12 @@ sliver join, Laurel Bank 2023 anchor (+48 m), bus bay v2, start crowd 45; 26 sta
 911; textures 2,205 MB. Film check 97.4 / 88.6 / 20; like for like vs 0.35.0 22 fixed, 0 regressed. Pre-flight GO.
 It is in build/lap now.
 
+**staging-0.36 (`.claude/worktrees/staging-0.36`, from eca0a70), running 15 Dec afternoon:** (a) bank and hedge faces
+(rock-bank face, Mountain cut banks, shaded banks, hedge face depth, audit of car2022 wall under growth); (b) fill-rate
+switches ready for the fps run (measured table into `docs/performance.md`), far shells near the road, Laurel Bank
+barrier run; (c) survey drift fix (committed data the single source), strokes() grain bug, film-check robustness.
+Agents never touch the main build/lap (tonight's export).
+
 **2022 car slow lap (Chris, 15 Dec: analyse frame by frame):** gFDvRHlwDPA, `work/video_car2022/` (never commit).
 Film `video_car2022` aligned (116 anchors), frames every 10 m, surveyed in four stretches: ~4,300 roadside and ~1,300
 paint rows (`work/survey_out`, `work/paint_out`), findings `docs/film-2022-car-findings-1..4.md`. The car leaves the
@@ -615,7 +621,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 
 ---
 
-Last updated: 15 Dec 2026, 15:45
+Last updated: 15 Dec 2026, 16:00
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## History: for the cloud build (v12)
