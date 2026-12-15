@@ -26,6 +26,7 @@ Every doc, with one line on what it is for. Add a line when a doc is added, move
 | `pbr-materials.md` | What the game's IBL shaders expect and what we write |
 | `performance.md` | Budgets, the rigs, fps measurement, draw distances, level-of-detail, load time, collision |
 | `track-settings.md` | Real Road, sun and weather, AI, pits, sessions, cameras: what can be tuned and where |
+| `crossfall.md` | Crossfall and banking: `data/crossfall.csv`, its sources, the gates each channel must pass, results, how to add a run |
 | `road-paint.md` | Road markings: sources, rules, switches |
 | `road-age.md` | Road wear, patches, covers, rubber |
 | `signs.md` | Road signs and the course's boards |

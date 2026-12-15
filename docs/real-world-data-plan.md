@@ -20,7 +20,7 @@ All VERIFIED in the repository on 15 Dec 2026.
 | Lap length and stations | The same line; 19 stretches agree with the 2016 Higgins film within 35 m | Good | `docs/reviews/road-shape-v16s.md` |
 | Heights (hills, crests, dips) | Four cyclists' barometer rides, lag-corrected, plus Chris's two car runs on 12.9 km; 30 m open elevation only as fallback | Rides agree to 0.6 m. Only 3.25 km was driven in both directions. Eight places where the car says the road is 1.2-1.8 m off, one pass each | `pipeline/fuse_drives.py`, `config/course.yaml` `drives`, `data/road_profile.csv` (private) |
 | Bumps, jumps, compressions | 53 film events and 55 guide events, shaped by speed | Every height and length is ESTIMATED. 21 measured bumps exist and are not used | `data/road_events.csv`, `data/pace_events.csv`, `data/measured_bumps_20261213.csv` |
-| Crossfall and camber | 2.5 % crown everywhere; 3 % adverse tilt at 12 stretches the guides name | **All ESTIMATED. No bend is banked anywhere: the generator cannot bank.** One measured lead says Selborne Drive tilts the other way from the build | `config/course.yaml` `road.crossfall`, `config/track.yaml` `camber` |
+| Crossfall and camber | 2.5 % crown; 3 % adverse tilt at 12 stretches the guides name; from 15 Dec a per-station table that can bank a bend | **Mostly ESTIMATED.** The generator can now bank (`data/crossfall.csv`, `docs/crossfall.md`). MEASURED and acting: 100 m (Bray Hill bottom +2.0 %, 1,815 m +1.9 %, Braddan approach -2.0 %), from the 13 Dec runs driven both ways. Measured but held: 3.5 km both ways, 8.5 km one way. Selborne Drive measured adverse (same direction as the guide row, larger: about 3.9 % with no crown over 1,670-1,780 m), held for Chris. Film channel and curvature rule failed their gates | `data/crossfall.csv`, `config/course.yaml` `road.crossfall*`, `config/track.yaml` `camber` |
 | Width | Seven stretches set by "majority of films"; 27 roof-camera rows from the 2011 film; class width elsewhere | ESTIMATED (each film's scale is 6-20 % uncertain). Eight places known 0.6-1.4 m out | `config/course.yaml` `road.width_sections`, `data/road_width.csv` |
 | Ground beside the road (banks, cuttings, drops) | 30 m open elevation less canopy height, blended from the road edge; hand profiles at a few places; 24 film edge heights | Weak. A 30 m grid cannot hold a 2 m bank or a cutting. This is "look" more than "feel", and it is where the trackside work starts | `config/course.yaml` `corridor`, `data/edge_heights_film.csv` |
 
@@ -95,9 +95,13 @@ other games' versions of the course; scraped Strava or tracking data; race-team 
 
 ### D. When richer data arrives (generator work; needs code, so it is only described here)
 
-- **Crossfall table.** `pipeline/build_track.py` builds a crown plus an adverse tilt. It needs a per-station
-  crossfall for each side (so a bend can be banked), read from a new `data/crossfall.csv`
-  (`station_m, left_pct, right_pct, source, seen_or_estimated`), behind a switch, default as now where no row exists.
+- **Crossfall table. Done 15 Dec** (`docs/crossfall.md`): `data/crossfall.csv` (`map_station_m, tilt_pct,
+  crown_pct, source, confidence, seen_or_estimated, status, note`), read by `pipeline/road_crossfall.py` behind
+  `road.crossfall_table`; where no `use` row acts the road is bit-identical to before. The table is one tilt plus a
+  crown, not a slope per side: the crown may only be lowered from 2.5 % (a measured crown above 2.5 % is clipped),
+  and a road that is one plane with no crown, as Selborne Drive measures, is tilt with crown 0. Still to do: a slope
+  per side where both lanes are measured, if more both-way runs show the lanes differ; feeding new runs through
+  `tools/car_run_crossfall.py` and `tools/crossfall_table.py` (the gates are fixed there).
 - **Width table.** Per-station width with a source column, replacing the seven `width_sections` where it has rows.
   The painted edge lines move with the edge; centre-line paint stays (the road-paint rule).
 - **Height corrections.** `elevation.corrections` rows (station, metres, length), off by default, for places where
