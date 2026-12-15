@@ -542,8 +542,12 @@ DETAIL = {f.__name__: f for f in (leaf_mass, hedge_mass, bark_smooth, bark_birch
 
 
 # ----------------------------------------------------------------------------- macro (base) generators
-def macro_ground(shape, size_m, rng, var=0.12, hue=0.06, patches=None):
-    """Large-scale tonal and hue drift across a field or hillside (64 m tile)."""
+def macro_ground(shape, size_m, rng, var=0.12, hue=0.06, patches=None, rough_earth=None):
+    """Large-scale tonal and hue drift across a field or hillside (64 m tile).
+    rough_earth (15 Dec, review-v0.30.0 finding 6: Windy's bare-earth strip was smooth and even where the 2023 film,
+    1077.0 s, shows pale grey-beige earth broken by dark wet hollows, ruts and grass tufts): {wet: share of the ground in
+    dark wet patches, wet_dark: their brightness, mottle: the metre-scale light and dark blotching, tufts: share in
+    green tufts}; drawn after the drift, so a material without it is unchanged."""
     a = noise(shape, size_m, rng, f_lo=0.03, f_hi=0.6, beta=2.4)
     b = noise(shape, size_m, rng, f_lo=0.05, f_hi=1.0, beta=2.0)
     lum = 1 + a * var
@@ -551,6 +555,18 @@ def macro_ground(shape, size_m, rng, var=0.12, hue=0.06, patches=None):
     if patches is not None:
         p = np.clip((noise(shape, size_m, rng, f_lo=0.05, f_hi=0.8, beta=2.2) - 0.6) * 2, 0, 1)
         rgb = mix(rgb, rgb * np.asarray(patches), p)
+    if rough_earth:
+        re_ = dict(rough_earth)
+        mot = noise(shape, size_m, rng, f_lo=0.2, f_hi=1.5, beta=2.0)
+        rgb = rgb * (1 + float(re_.get("mottle", 0.18)) * mot)[..., None]
+        w_ = noise(shape, size_m, rng, f_lo=0.1, f_hi=0.9, beta=2.4)
+        thr = np.quantile(w_, 1.0 - float(re_.get("wet", 0.2)))
+        wet = np.clip((w_ - thr) * 4.0, 0, 1)
+        rgb = mix(rgb, rgb * float(re_.get("wet_dark", 0.68)), wet[..., None] * np.ones(3))
+        t_ = noise(shape, size_m, rng, f_lo=0.3, f_hi=1.5, beta=1.8)
+        tthr = np.quantile(t_, 1.0 - float(re_.get("tufts", 0.06)))
+        tuft = np.clip((t_ - tthr) * 5.0, 0, 1)
+        rgb = mix(rgb, rgb * np.array([0.84, 0.94, 0.70]), tuft[..., None] * np.ones(3))
     return rgb
 
 

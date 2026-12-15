@@ -863,6 +863,13 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       # plants (picked by place) moved one kind up, so from afar the moor fills in sparse first. ESTIMATED thresholds.
       # enabled: false = every plant in MoorCover, as 0.19.2 (rebuild; then MoorCover draw_m 40 and the 60 m grid).
       size_kinds: {enabled: true, kinds: [[0.0, MoorCover], [0.6, MoorMid], [0.85, MoorTall]], keep_far: 0.12}
+      # near_sward and the fringe's tuft_* (15 Dec, review-v0.30.0 finding 6, plan 7): near the road the plants still read
+      # as separate dark dots with bare turf between the fringe runs, where the film shows a fine, even straw sward to the
+      # tarmac (SEEN 2023 975.58 s, 1027.99 s). near_sward: within to_m of the edge the v2 clumps are straw and rush only
+      # (mix), h_scale lower, foot 0.85 (barely darker at the base) and tint_share of the ground's colour (same count, no
+      # cost). Fringe tufts between the runs: tuft_every_m 2.0 -> 1.5 (about +1,600 tufts a side over the moor, the gaps
+      # filled), tuft_foot 0.85, tuft_tint_share 0.8 (blend into the ground). ESTIMATED: every number. near_sward.enabled:
+      # false and tuft_every_m 2.0 without tuft_foot / tuft_tint_share = as 0.30.0. moor_value stays off (Chris's card).
       fringe: {enabled: true, rows_m: [[0.25, 0.8], [1.2, 2.2]], height_m: [0.22, 0.45], step_m: 2.0, gaps: 0.08,
                tuft_every_m: 2.5, foot: 0.6, max_drop_m: 0.30, max_rise_m: 0.6, piece_m: 30,   # max_drop/rise: per metre out from the edge
                # broken (14 Dec, review-v0.28.0 finding 2: "the fringe's straw tufts read as long parallel ribbons, combed
@@ -871,8 +878,10 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
                # features run_waves_m long), wanders in and out by wander_m, and its top rises and falls; the quads saved
                # go to more fringe tussocks (tuft_every_m 2.5 -> broken.tuft_every_m), gathered in patches (tuft_patches).
                # ESTIMATED: every number (set for the same triangles). enabled: false = the rows of 0.28.0.
-               broken: {enabled: true, gap_share: 0.45, run_waves_m: [5.0, 16.0], wander_m: 0.35, tuft_every_m: 2.0,
+               broken: {enabled: true, gap_share: 0.45, run_waves_m: [5.0, 16.0], wander_m: 0.35, tuft_every_m: 1.5,
+                        tuft_foot: 0.85, tuft_tint_share: 0.8,
                         tuft_patches: {share: 0.45, soft: 0.6, waves_m: [2.0, 12.0]}}}
+      near_sward: {enabled: true, to_m: 6.0, mix: {tussock: 0.85, rush: 0.15}, h_scale: 0.8, foot: 0.85, tint_share: 0.85}
                # piece_m (pop-in fix): ribbon runs cut into pieces this long, each in its own chunk_grid cell; 0 = whole runs (0.19.2)
       # Film fit (capture review 0.19.2 WP5/WP6, 13 Dec: MOORDOME/GORSE/MOORCOL on 68 Mountain captures; c026_015 dark
       # domes, c028_024/025 lime cones at the 33rd). SEEN: the 2023 and 2025 onboards at 46.9, 49.5, 51.2, 52.2, 52.9, 53.3
@@ -1255,6 +1264,13 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # over the rider; 2025 604.4 s "tall bank") was cut to 2.6 m and measured 2.7-3.1 m in the 0.29.0 film check, about 0.5 m
   # short. false = capped, as 0.29.0.
   film_edge_heights_uncapped: true
+  # Ivy faces (15 Dec, review-v0.30.0 finding 7, plan 9): a tall hedge or hedge bank whose film note names ivy covering
+  # it is drawn as a leafy face from the ground (the hedge, no bank under it), in the leaf material tinted darker and bluer
+  # (tint), not a moss-on-rock bank with the hedge on top. SEEN 2023 onboard 742.4 s (Milntown 36,621-36,680 R: a wall of
+  # dense ivy and foliage to the ground, 3.5 m; frame row "tall dense ivy hedge bank") and the survey notes per row
+  # ("dense ivy hedge bank", "ivy-covered hedge bank"; not "ivy-clad trees", "ivy on top", "ivy in places", "ivy at
+  # base"). Only where the drawn height is min_h_m or more (tall hedges). ESTIMATED: the tint. enabled: false = 0.30.0.
+  ivy_face: {enabled: true, values: [hedge_bank, hedge], min_h_m: 1.8, tint: [0.82, 0.9, 0.84]}
   # Film edge heights end in ramps (15 Dec, review-v0.29.0 finding 5, plan 6): each data/edge_heights_film.csv run
   # tapers over length_m at each end from the height of the edge beside it (its class height or its note's; none = an
   # opening, min_share of the height), not a vertical step (Handley's wall end, Ballacrye's hedge 1.2 -> 3 m in one

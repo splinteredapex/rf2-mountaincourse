@@ -238,6 +238,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 1717,1717,R,marshal,marshals,,1,2 in orange,med,video_2023,45.6,45.6
 1761,1761,R,barrier,padding,high,0,red pad on post,low,video_2023,46.9,46.9
 1773,1773,L,barrier,padding,high,0,"red and white pad round the road-side post of the green map sign (0.30.0 recheck: SEEN 2023 47.0-47.5 s, the pad wraps the right-hand post of the Quarterbridge Road map sign; the row said R with pads on both posts and was tied to the QUARTERBRIDGE corner board 14 m on, whose post shows no pad)",med,video_2023,47.3,47.3
+1786,1786,R,barrier,padding,high,0,"red pad round the post of the QUARTERBRIDGE corner board, white lettering (15 Dec, review-v0.30.0 finding 5: SEEN 2023 47.2 s at the foot of the corner board's post on the right; 0.30.0 moved the 1,773 row to the left and this pad was lost; the nearer pad is the 1,815 R row). Drawn plain red: the lettering is a partner logo",high,video_2023,47.2,47.2
 1777,1797,L,barrier,crowd_barrier_yellow,mid,0,"across side road mouth, set back in the junction",high,video_2023,47.4,48.0
 1777,1797,L,people,few@junction,,5+,3 behind yellow barriers in side road mouth,high,video_2023,47.4,48.0
 1778,1933,L,barrier,none,,,,low,video_harrison,43.6,47.5
@@ -325,7 +326,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 2642,2690,R,barrier,air_fence,mid,0,"dark navy-blue with white lettering (Metzeler readable) plus red section, outside of corner",high,video_2023,77.2,79.7
 2648,2698,L,barrier,none,,,,high,video_2023,77.7,79.9
 2668,2689,L,barrier,none,,,,low,video_harrison,66.5,67.4
-2673,2714,R,barrier,boards,mid,0,"blue with white METZELER lettering, continuous along right kerb at Braddan Bridge",med,video_harrison,66.7,68.4
+2673,2714,R,barrier,boards,mid,0,"blue with white METZELER lettering, continuous along right kerb at Braddan Bridge (15 Dec, review-v0.30.0 finding 8: the same barrier as the 2023 air-fence row 2,642-2,690 R; 2025 66.7 s shows the blue METZELER run end at the corner with the bare stone parapet and its railings beyond, 67.5 s the parapet bare, and 2023 79.2 s the parapet bare past the air fence. This row, 24 m long by the 2025 alignment, drew a second run of boards along the parapet to 2,700-2,714; kept, set low so it is not drawn)",low,video_harrison,66.7,68.4
 2689,2786,L,barrier,boards,mid,1,black with white METZELER lettering along kerb in front of churchyard crowd,high,video_harrison,67.4,70.8
 2690,2949,R,barrier,none,,,,high,video_2023,79.7,86.5
 2698,2841,L,barrier,air_fence,mid,0,"dark navy-blue with white lettering (Metzeler readable), in front of churchyard wall on road side",high,video_2023,79.9,83.8
@@ -2682,7 +2683,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 49518,49518,L,flag,marshal_flag,,1,"red-and-white object on a post at L kerb; flag or sign, unclear",low,video_harrison,845.1,845.1
 49518,49648,R,barrier,unclear,,,R side hidden by left lean,low,video_harrison,845.1,847.8
 49518,49648,R,people,unclear@,,,R side hidden by left lean; a row of people along the R edge glimpsed far ahead from 49500,low,video_harrison,845.1,847.8
-49553,49556,L,barrier,padding,mid,1,black pad at the foot of a sign on the inside of the bend,med,video_2023,1026.7,1026.8
+49553,49556,L,barrier,padding,mid,1,"black pad at the foot of a sign on the inside of the bend (15 Dec, review-v0.30.0 finding 5: the same pad as the 49,510 L row; 2023 1025.5-1026.8 s show one warning-triangle sign on a pole with a black pad at its foot on the left, passed by 1026.8 s, and no second sign, so this row stood alone 37 m past the sign: the lone pad of 0.30.0's sign_pads_no_sign_drawn 1. Kept, set low so it is not drawn)",low,video_2023,1026.7,1026.8
 49553,49582,R,people,crowd@behind_barrier,,3-5,"about 15: row standing behind yellow barriers, 4-5 seated in front of parked cars",med,video_2023,1026.7,1027.7
 49556,50386,L,barrier,none,,,,high,video_2023,1026.8,1043.7
 49556,49576,R,barrier,crowd_barrier_yellow,mid,3-5,"yellow steel barriers across a field entrance, spectators behind",med,video_2023,1026.8,1027.5

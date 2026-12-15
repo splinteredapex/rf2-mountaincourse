@@ -853,9 +853,11 @@ class Scenery:
             if len(pts) > 1:
                 note0_ = getattr(self, "_edge_note", None)
                 self._edge_note = xw.get("note") or note0_      # its coping (_coping), as the film shows it
+                self._level_top = bool(xw.get("level_top", False))
                 self._wall(lay, np.array(pts), float(xw.get("height_m", 1.1)), float(xw.get("width_m", 0.5)),
                            xw.get("material", "stone_wall"), surface, P, kind="Walls")
                 self._edge_note = note0_
+                self._level_top = False
                 self.stats["exit_wall_m"] = int(round(float(np.sum(np.linalg.norm(np.diff(np.array(pts), axis=0), axis=1)))))
         sb = gs.get("scoreboard")
         if sb and sb.get("enabled", True):              # opposite the Grandstand
@@ -1705,6 +1707,24 @@ class Scenery:
         self.stats["moor_wall_objects"] = moved
 
     # ------------------------------------------------------------------ near detail (item 3)
+    def _ivy_face_of(self, value, note, h):
+        """scenery.ivy_face (15 Dec, review-v0.30.0 finding 7): a tall hedge or hedge bank the film note says is ivy (2023
+        onboard 742.4 s, Milntown 36,621-36,680 R: a wall of dense ivy and foliage to the ground, 3.5 m) was drawn as a
+        moss-on-rock bank with the hedge on top: from the saddle a stone face. True where the edge's value is one of
+        ivy_face.values, its height at least min_h_m, and its film note names ivy covering it (not ivy only on tree
+        trunks, on top, or in places); then _wall draws the hedge from the ground in the leaf material with ivy_tint and
+        no bank under it. SEEN: ivy, per row. ESTIMATED: the tint. enabled: false = as 0.30.0."""
+        cf = self.c.get("ivy_face") or {}
+        if not cf.get("enabled", False) or value not in tuple(cf.get("values", ["hedge_bank", "sod_bank", "hedge"])):
+            return False
+        if float(h) < float(cf.get("min_h_m", 1.8)):
+            return False
+        n = (note or "").lower()
+        if not re.search(r"\bivy\b", n):
+            return False
+        n2 = re.sub(r"ivy[- ]clad (trees?|trunks?)|ivy-covered trees?|ivy (at|on) (the )?top|ivy in places|ivy at base", "", n)
+        return bool(re.search(r"\bivy\b", n2))
+
     def _coping(self, seed):
         """How a stone wall is topped, from the film note of its stretch where there is one (data/roadside_survey.csv,
         489 stone-wall rows: 'grass/fern/ivy on top' 13, 'coping' 10, 'rubble/rough/uneven' 75, railings or hedge on top
@@ -2594,15 +2614,36 @@ class Scenery:
                     ok &= ~shapely.contains_xy(bpoly, x, y)
                 if cl_on:
                     ok &= rng.random(len(x)) < moorart.patch_keep(np.c_[x, y] - np.array(self._origin_en), *cl_args)
-                x, y, z, i = x[ok], y[ok], z[ok], i[ok]
+                u_ = np.abs(oo) - self.half[j]                         # metres beyond the road edge
+                x, y, z, i, u_ = x[ok], y[ok], z[ok], i[ok], u_[ok]
                 if not len(x):
                     continue
                 wh, wf = vcol.moor_mix(np.c_[x, y] - np.array(self._origin_en), st_)
                 tint = self._moor_tint(np.c_[x, y], verge=a_ < 5.0)
+                # near_sward (15 Dec, review-v0.30.0 finding 6, plan 7): within to_m of the edge the moor's plants stood as
+                # separate dark clumps (heather, bilberry, dark-footed tussocks) on smooth turf, where the film (2023
+                # 975.58 s, 1027.99 s) shows a fine, even straw sward to the tarmac. There: straw and rush only (mix), lower
+                # (h_scale), their feet barely darker (foot) and their colour mostly the ground's (tint_share), so they read
+                # as the sward's texture, not dots. Same count: no cost. enabled: false = as 0.30.0.
+                ns_ = v2.get("near_sward") or {}
+                ns_on = bool(ns_.get("enabled", False))
+                near_ = np.zeros(len(x), bool)
+                if ns_on:
+                    near_ = u_ < float(ns_.get("to_m", 6.0))
+                    if near_.any():
+                        tint[near_] = self._moor_tint(np.c_[x[near_], y[near_]], verge=True, share=float(ns_.get("tint_share", 0.85)))
+                    ns_mix = ns_.get("mix") or {"tussock": 0.85, "rush": 0.15}
+                    ns_keys = list(ns_mix)
+                    ns_p = np.array([float(ns_mix[k_]) for k_ in ns_keys])
+                    ns_p = ns_p / ns_p.sum()
+                    self.stats["moor_near_sward"] = self.stats.get("moor_near_sward", 0) + int(near_.sum())
                 face = -np.c_[self.te[i], self.tn[i]]                  # LOD1 cards face the riders coming up the road
                 for q in range(len(x)):
                     u = rng.random()
-                    if u < wh[q] * 0.9:
+                    nsq = ns_on and bool(near_[q])
+                    if nsq:
+                        look = str(rng.choice(ns_keys, p=ns_p))
+                    elif u < wh[q] * 0.9:
                         look = str(rng.choice(["heather", "bilberry", "tussock"], p=[0.7, 0.15, 0.15]))
                     elif u < wh[q] * 0.9 + wf[q] * 0.9:
                         look = str(rng.choice(["rush", "bracken", "tussock"], p=[0.55, 0.2, 0.25]))
@@ -2612,12 +2653,15 @@ class Scenery:
                     (h0, h1), (r0, r1) = moorart.SIZES[look]
                     h_, r_ = rng.uniform(h0, h1), rng.uniform(r0, r1)
                     h_, r_ = self._moor_size(look, h_, r_, x[q], y[q])
+                    if nsq:
+                        h_ = h_ * float(ns_.get("h_scale", 0.8))
                     kd = self._moor_kind(h_, r_, x[q], y[q])
                     m0 = lay.mesh(kd, "veg_moor", x[q], y[q])
                     m0.mark_near = True                                # LOD0 only: never copied into LOD1 (_lod_fill)
                     m1 = lay.mesh(kd, "veg_moor", x[q], y[q], lod=1)
                     moorart.clump(m0, m1, P, rng, look, x[q], y[q], float(z[q]), h_, r_, tint[q],
-                                  foot=moorart.foot_of(look, float(v2.get("foot", 0.62))), facing=face[q])
+                                  foot=float(ns_.get("foot", 0.85)) if nsq else moorart.foot_of(look, float(v2.get("foot", 0.62))),
+                                  facing=face[q])
                     count[look] += 1
                     count_lod1 += 1
         self.stats["moor_cover"] = {**count, "lod1_cards": count_lod1}
@@ -2748,11 +2792,15 @@ class Scenery:
             if ftree is not None:
                 d_, jf = ftree.query(np.c_[x, y])
                 good &= ~((d_ < 4.0) & (uo > foot_off[jf] + 0.1))
-            tint = self._moor_tint(np.c_[x, y], verge=True, share=0.5)
+            # tuft_foot / tuft_tint_share (15 Dec, review-v0.30.0 finding 6): the tufts between the fringe runs had dark
+            # feet (0.6) and half the ground's colour, so they read as dots on bare turf; with these they blend into it.
+            # Absent = 0.6 / 0.5, as 0.30.0
+            tint = self._moor_tint(np.c_[x, y], verge=True, share=float(br.get("tuft_tint_share", 0.5)) if br_on else 0.5)
+            tfoot = float(br.get("tuft_foot", 0.6)) if br_on else 0.6
             for q in np.flatnonzero(good):
                 m = lay.mesh("MoorFringe", "veg_moor", x[q], y[q])
                 moorart.clump(m, None, P, rng, "tussock", x[q], y[q], float(z[q]), rng.uniform(0.25, 0.45), rng.uniform(0.22, 0.4),
-                              tint[q], foot=0.6)
+                              tint[q], foot=tfoot)
                 n_tuft += 1
         self.stats["moor_fringe"] = {"ribbon_quads": n_rib, "tussocks": n_tuft}
 
@@ -3156,6 +3204,13 @@ class Scenery:
                 nn = n0 * (1.0 if float((xy.mean(0) - np.array([self.pe[j0], self.pn[j0]])) @ n0) > 0 else -1.0)
                 near = float(((xy - np.array([self.pe[j0], self.pn[j0]])) @ nn).min())    # nearest point's offset now
                 depth = float(ac.max() - ac.min())
+                if (r.get("depth_m") or "").strip() and self.c.get("building_fronts_film_size", True):
+                    # sized from the film (review-v0.30.0 finding 4: Bray Hill's grey hut, 918 L, drawn from the map's
+                    # 136 m2 footprint, loomed as a bungalow where the film, 2023 31.02 s, shows a small shelter): with
+                    # depth_m the rectangle is station_from_m to station_to_m long and depth_m deep.
+                    # scenery.building_fronts_film_size: false = its own length and depth, as 0.30.0
+                    lo, hi = sorted(ends)
+                    depth = float(r["depth_m"])
                 c0 = xy.mean(0) + t0 * (lo + hi) / 2 - nn * float((xy.mean(0) - np.array([self.pe[j0], self.pn[j0]])) @ nn)
                 c0 = c0 + nn * (near - d0 + target + depth / 2)
                 hl, hd = (hi - lo) / 2, depth / 2
@@ -4226,7 +4281,10 @@ class Scenery:
         # with heights by survey class (scenery.survey_heights) a film hedge bank of the "mid" class (about 0.9 m of body)
         # still stands on its bank; the 1.2 m gate was for the old table, where every hedge bank was 1.2 m or more
         gate_ = 0.8 if (fb_ and (self.c.get("survey_heights") or {}).get("enabled", False)) else 1.2
-        if (mat == "hedge" and base == 0.0 and kind in (None, "Hedges") and self.c.get("hedge_on_bank", True)
+        ivy_ = mat == "hedge" and getattr(self, "_ivy_face", False)
+        if ivy_ and base == 0.0:
+            self.stats["ivy_face_runs"] = self.stats.get("ivy_face_runs", 0) + 1
+        if (mat == "hedge" and base == 0.0 and kind in (None, "Hedges") and self.c.get("hedge_on_bank", True) and not ivy_
                 and len(d) > 1 and h > gate_ and self.c.get("leaf_cards", True)
                 and (self._on_bank(d, surface) if getattr(self, "_film_hedge_bank", None) is None else self._film_hedge_bank)):
             # A Manx hedge is a sod or stone bank with the hedge growing on top, not a wall of leaves from the
@@ -4330,6 +4388,10 @@ class Scenery:
             ph = rng_for(("wall", *seed_)).uniform(0, 2 * np.pi, 3)
             hk = h * (1 + 0.10 * np.sin(2 * np.pi * s_all / 13.0 + ph[0]) + 0.06 * np.sin(2 * np.pi * s_all / 5.3 + ph[1])
                       + 0.03 * np.sin(2 * np.pi * s_all / 2.1 + ph[2]))
+            if getattr(self, "_level_top", False) and mat == "stone_wall":
+                # a built wall with a level mortar coping (track.yaml grandstand.exit_wall.level_top): the start-line wall
+                # waved 0.2-0.3 m in 0.30.0 where the film's top is level (2023 14.06 s). 1 % of wander keeps it hand-built
+                hk = h * (1 + 0.01 * np.sin(2 * np.pi * s_all / 5.3 + ph[1]))
             if mat == "hedge":
                 # field hedges are cut unevenly and grow out between cuts (Run 12 stills: a ruler-straight top on
                 # every hedge). Knob scenery.hedge_top_vary (0 = level).
@@ -4367,6 +4429,9 @@ class Scenery:
                     tv = 0.92 + verdure.wander(s_all, rr_, rr_.uniform(12, 30), 0.08)
                     tq = verdure.wander(s_all, rr_, rr_.uniform(15, 40), 0.05)
                     tint_k = np.clip(np.c_[tv * (1 + tq), tv, tv * (1 - tq)], 0.0, 1.0)
+                    if getattr(self, "_ivy_face", False):
+                        # an ivy face (scenery.ivy_face): darker, bluer leaves than hawthorn. ESTIMATED tint
+                        tint_k = np.clip(tint_k * np.array((self.c.get("ivy_face") or {}).get("tint", [0.82, 0.9, 0.84]), float), 0.0, 1.0)
                     if getattr(self, "_manx_wall", False):
                         # Manx banks (capture review 0.19.2 WP1 fix 4): the hedges read lime against the films' olive;
                         # darker and less yellow-green (green and blue down more than red). ESTIMATED factors.
@@ -5941,6 +6006,9 @@ class Scenery:
                     if mh_:
                         h = float(mh_.group(1))
                         self.stats["survey_height_from_note_m"] = self.stats.get("survey_height_from_note_m", 0) + int(len(sub) * step)
+                    self._ivy_face = self._ivy_face_of(val[sub[0]], note_, h)     # read by _wall: an ivy face, no bank
+                    if self._ivy_face:
+                        self.stats["ivy_face_m"] = self.stats.get("ivy_face_m", 0) + int(len(sub) * step)
                     # a retaining wall (scenery.retaining_walls, 14 Dec; review-v0.20.0 6.3): a low wall holding up the
                     # bank behind it, the grass rising straight off its top, not a free-standing wall with level ground
                     # behind. Where the film note says so (and is not a gabion), or a reviewer's cell list; drawn as the
@@ -6296,6 +6364,7 @@ class Scenery:
         self._edge_traits = None
         self._edge_note = None
         self._frame_h = False
+        self._ivy_face = False
         self._manx_form = ""
         self.stats["survey_heights"] = {k_: {"m": v_[0], "mean_h": round(v_[1] / max(v_[0], 1), 2)}
                                         for k_, v_ in sorted((self.stats.get("survey_heights") or {}).items())

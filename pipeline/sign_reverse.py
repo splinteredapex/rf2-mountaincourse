@@ -177,11 +177,14 @@ def pad_rows(root=ROOT):
 def drawn_posts(root=ROOT):
     """(station_m, side) of every sign post the film mode draws: data/sign_audit.csv keep / add rows of any type, the
     hand rows of data/signs_manual.csv, the direction signs kept or added (data/direction_sign_audit.csv), the TT
-    corner boards (data/corner_boards.csv) and the pads' own poles (config/dressing.yaml race_day.sign_pads.own_pole)."""
+    corner boards (data/corner_boards.csv, and data/corner_board_audit.csv keep / add rows) and the pads' own poles (config/dressing.yaml race_day.sign_pads.own_pole)."""
     out = []
     for name, ok in (("sign_audit.csv", lambda r: r["verdict"] in ("keep", "add")), ("signs_manual.csv", lambda r: True),
                      ("direction_sign_audit.csv", lambda r: r["verdict"] in ("keep", "add")),
-                     ("corner_boards.csv", lambda r: True)):
+                     ("corner_boards.csv", lambda r: True),
+                     # the boards the film mode draws (signs.yaml tt_corner_boards mode film): the audit's keep / add rows,
+                     # at their seen station and side (QUARTERBRIDGE 1,786 R; corner_boards.csv has the rule's 1,798 L)
+                     ("corner_board_audit.csv", lambda r: (r.get("verdict") or "") in ("keep", "add"))):
         p = root / "data" / name
         if p.exists():
             with p.open(encoding="utf-8") as f:

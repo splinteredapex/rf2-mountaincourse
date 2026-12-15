@@ -631,12 +631,27 @@ class Signs:
         w, h = it["w_m"], it["h_m"]
         W = w / 0.8
         H = (h + 0.2 * W) / (0.8 if plate or plate_space else 1.0)
+        tb = self.c.get("terminal_board") or {}
+        extra0 = {}
+        if tb.get("enabled", False) and it["kind"] in ("speed", "national") and (board or "yellow") == "yellow":
+            # one board size for the speed terminals lap-wide (15 Dec, review-v0.30.0 finding 3): sized from the disc,
+            # a single 30 got a 0.75 m square board and a back-to-back pair (the larger 750 mm disc) a 0.94 m square one,
+            # two sizes of 30 on the lap; the films show one, upright. Measured in the 2023 frame at 246.4 s (Ballacraine,
+            # both 30s): board height / width 1.03 and 1.10, disc / board width 0.63 and 0.69. The scale is the
+            # standard 600 mm terminal disc (the people under the left board make it 0.5-0.6 m). SEEN: proportions.
+            # ESTIMATED: the absolute size. Both faces of a pair get the same board, so the back-to-back check holds.
+            W, H = float(tb.get("w_m", 0.9)), float(tb.get("h_m", 0.96))
+            if plate or plate_space:
+                H = H / 0.8
+            extra0 = {"disc_frac": round(float(tb.get("disc_m", 0.6)) / W, 3)}
+            if hasattr(self, "stats"):
+                self.stats["terminal_boards_one_size"] = self.stats.get("terminal_boards_one_size", 0) + 1
         bg = "white"
         if plate.startswith("red:"):
             plate, bg = plate[4:], "red"
         extra = {"plate_space": True} if plate_space and not plate else {}
         return self.faces.add("backed", round(W, 3), round(H, 3), inner=it["kind"], board=board or "yellow",
-                              plate=plate, plate_bg=bg, **extra, **it["params"])
+                              plate=plate, plate_bg=bg, **extra, **extra0, **it["params"])
 
     def resized(self, key, w, h):
         it = self.faces.items[key]
@@ -1050,11 +1065,14 @@ class Signs:
                     self.stats["signs_set_out_for_plate"] = self.stats.get("signs_set_out_for_plate", 0) + 1
                 xy = np.array([sc.pe[i], sc.pn[i]]) + lvec * side * (sc.half[i] + off)
             xy, r["moved"] = self.off_road(xy, np.array([-f[1], f[0]]), wide, lvec * side, r)
+            xy = self.edge_clear(xy, np.array([-f[1], f[0]]), wide, r)
             z = float(self.surface(xy[0], xy[1])[0])
             if r["posts"] == "belisha":
                 self._belisha(lay, xy, z)
                 continue
             h0 = r["h0"] if r["h0"] is not None else (c["footway_height_m"] if pav else self.mount_height(r))
+            if r.get("h0_min") is not None and h0 < r["h0_min"]:     # on a bank's face: the plate clear over it (edge_clear)
+                h0 = float(r["h0_min"])
             r["h0_used"] = h0
             mesh = lay.mesh(KIND, MATERIAL, xy[0], xy[1])
             c_ = xy + f * (c["post_size_m"] / 2 + 0.01)
@@ -1095,6 +1113,17 @@ class Signs:
         if bad and (self.c.get("back_to_back_check") or "fail") == "fail":
             raise RuntimeError("signs: back-to-back faces differ (config signs.yaml back_to_back_check):\n" + "\n".join(
                 f"  {self.s_map[r['i']]:.0f} {'L' if r['side'] > 0 else 'R'} {r['what']}: {p}" for r, p in bad))
+        fx_ = [x for x in getattr(self, "in_edge", []) if x[2]]
+        if fx_:
+            print(f"  signs: {len(fx_)} post(s) set out of a bank, hedge or wall face onto the verge: " + "; ".join(
+                f"{self.s_map[r_['i']]:.0f} {'L' if r_['side'] > 0 else 'R'} {r_['what']} ({why_})" for r_, why_, _ in fx_), flush=True)
+        ie_ = [x for x in getattr(self, "in_edge", []) if not x[2]]
+        self.stats["signs_in_edge_face"] = len(ie_)
+        if ie_:
+            msg_ = "; ".join(f"{self.s_map[r_['i']]:.0f} {'L' if r_['side'] > 0 else 'R'} {r_['what']} ({why_})" for r_, why_, _ in ie_)
+            print(f"  signs: {len(ie_)} post(s) still inside a bank, hedge or wall face: {msg_}", flush=True)
+            if ((self.c.get("sign_in_edge") or {}).get("check") or "warn") == "fail":
+                raise RuntimeError("signs: posts inside a bank, hedge or wall face (config signs.yaml sign_in_edge): " + msg_)
         self.stats["signs_drawn"] = tris0
         self.stats["sign_faces"] = len(F.items)
         self.stats["sign_atlas_px"] = f"{F.img.shape[1]}x{F.img.shape[0]}"
@@ -1113,6 +1142,109 @@ class Signs:
         kind = self.faces.items[r["front"][0]]["kind"] if r["front"] else ""
         by = mk.get("verge_m") or {}
         return float(by.get(kind, by.get("default", self.c["mount_height_m"])))
+
+    def _edge_index(self):
+        """Every bank, hedge and wall the build has drawn (Scenery.edge_log) at least sign_in_edge.min_edge_h_m tall,
+        sampled every 0.5 m: (KD-tree of the samples, their station row, signed offset from the centre line, half-width,
+        height, material). None when there is none."""
+        if hasattr(self, "_eidx"):
+            return self._eidx
+        from scipy.spatial import cKDTree
+        cf = self.c.get("sign_in_edge") or {}
+        mats = tuple(cf.get("materials", ["bank", "hedge", "stone_wall", "rock", "wall", "moor_bank"]))
+        hmin = float(cf.get("min_edge_h_m", 0.8))
+        pts, hw, hh, mt = [], [], [], []
+        for d, h, w, mat, kind, base in list(getattr(self.sc, "edge_log", []) or []):
+            if not str(mat).startswith(mats) or float(h) + float(base) < hmin:
+                continue
+            d = np.asarray(d, float)
+            if len(d) < 2:
+                continue
+            s0 = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
+            si = np.arange(0.0, s0[-1] + 0.01, 0.5)
+            pts.append(np.c_[np.interp(si, s0, d[:, 0]), np.interp(si, s0, d[:, 1])])
+            hw += [float(w) / 2] * len(si)
+            hh += [float(h) + float(base)] * len(si)
+            mt += [str(mat)] * len(si)
+        if not pts:
+            self._eidx = None
+            return None
+        P_ = np.vstack(pts)
+        i_, o_, _ = self.surface.station_offset(P_[:, 0], P_[:, 1])
+        self._eidx = (cKDTree(P_), np.asarray(i_), np.asarray(o_, float), np.array(hw), np.array(hh), mt)
+        return self._eidx
+
+    def edge_clear(self, xy, right, wide, r):
+        """Build check and fix (review-v0.30.0 finding 3 / plan 8: setting posts out for their plates moved the 1.30 m
+        boards' posts to about 1.1 m from the edge, and about 19 stood behind the foot of a bank, hedge or wall 0.8 m or
+        taller, e.g. 14,096 L, 28,833 L, 45,930 L, 51,404-51,929 L): a post whose distance from the road edge is past the
+        road-side foot of an edge (config signs.yaml sign_in_edge: banks, hedges, walls at least min_edge_h_m tall, within
+        along_m of it along the road, on its side) is set back toward the road until it stands clear_m in front of that
+        foot, on the verge as the films show the signs (a sign in front of the hedge, its plate over the verge), but never
+        nearer the road than the plate's clearance (road_clearance_m). If there is no room it stays and is listed
+        (signs_in_edge_face; check: fail stops the build). SEEN: signs stand on the verge in front of the bank. ESTIMATED:
+        clear_m. sign_in_edge.enabled: false = as 0.30.0 (no check, no move)."""
+        cf = self.c.get("sign_in_edge") or {}
+        if not cf.get("enabled", False):
+            return xy
+        ix = self._edge_index()
+        if ix is None:
+            return xy
+        tree, ei, eo, ehw, ehh, emt = ix
+        sc = self.sc
+        i_, o_, _ = self.surface.station_offset(np.array([xy[0]]), np.array([xy[1]]))
+        i_, o_ = int(i_[0]), float(o_[0])
+        sg = 1.0 if o_ >= 0 else -1.0
+        half = float(sc.half[i_])
+        post_off = abs(o_) - half                                   # the post, metres beyond the road edge
+        near = tree.query_ball_point(xy, float(cf.get("along_m", 1.5)) + 3.0)
+        foot, what = None, ""
+        for k in near:
+            if eo[k] * sg <= 0:
+                continue
+            ft = abs(float(eo[k])) - float(sc.half[int(ei[k])]) - float(ehw[k])      # the edge's road-side foot
+            back = ft + 2 * float(ehw[k])
+            # along the road within along_m, and the post at or behind its foot (inside the face, or hidden behind it)
+            dd = float(np.hypot(*(tree.data[k] - xy)))
+            if dd * dd - (abs(float(eo[k])) - abs(o_)) ** 2 > float(cf.get("along_m", 1.5)) ** 2:
+                continue
+            if post_off > ft + float(cf.get("tolerance_m", 0.1)) and post_off < back + 3.0 and (foot is None or ft < foot):
+                foot, what = ft, f"{emt[k]} {ehh[k]:.1f} m, foot at {ft:.2f} m, post at {post_off:.2f} m"
+                e_h, e_hw = float(ehh[k]), max(float(ehw[k]), 0.3)
+        if foot is None:
+            return xy
+        self.in_edge = getattr(self, "in_edge", [])
+        need = wide / 2 * abs(float(np.asarray(right, float) @ np.array([sc.le[i_], sc.ln[i_]])))   # as draw's plate reach
+        need = need + float(self.c.get("road_clearance_m", 0.45)) + 0.01
+        to = foot - float(cf.get("clear_m", 0.25))
+        if to < need - 0.01:
+            # no verge in front of the edge wide enough for the plate's clearance (a bank or wall at the kerb, 0.2 m off):
+            # the post stands as near the road as the plate allows, and where that is still in the edge's face it stands
+            # on the face with its plate raised clear over the edge there (on_bank_raise; the films show plates at about
+            # hedge-top height over a verge bank). Without it, listed as a fault.
+            if not cf.get("no_room_to_clearance", True):
+                self.in_edge.append((r, what + "; no room on the verge", False))
+                return xy
+            to = min(post_off, need)
+            into = to - foot
+            if cf.get("on_bank_raise", True) and into > float(cf.get("tolerance_m", 0.1)):
+                lift_ = e_h * float(np.clip(into / e_hw, 0.0, 1.0)) + float(cf.get("plate_over_m", 0.1))
+                r["h0_min"] = round(lift_, 2)
+                self.stats["signs_raised_over_edge"] = self.stats.get("signs_raised_over_edge", 0) + 1
+                self.in_edge.append((r, what + f"; no room: at {to:.2f} m, on the face, plate foot raised to {lift_:.2f} m", True))
+            elif into > float(cf.get("tolerance_m", 0.1)):
+                self.in_edge.append((r, what + "; no room on the verge", False))
+            else:
+                self.in_edge.append((r, what + f"; no room: set to {to:.2f} m, the plate's clearance, at the foot", True))
+            if to >= post_off - 0.01:
+                return xy
+            self.stats["signs_in_edge_no_room_set_to_clearance"] = self.stats.get("signs_in_edge_no_room_set_to_clearance", 0) + 1
+        else:
+            self.in_edge.append((r, what + f"; set to {to:.2f} m", True))
+        lv = np.array([sc.le[i_], sc.ln[i_]]) * sg
+        self.stats["signs_set_in_front_of_edge"] = self.stats.get("signs_set_in_front_of_edge", 0) + 1
+        r["edge_moved"] = round(post_off - to, 2)
+        return np.asarray(xy, float) - lv * (post_off - to)
 
     def off_road(self, xy, right, wide, out, r):
         """Keep a sign clear of the carriageway (review-v16r 6: seven signs and a beacon drawn in the road).
@@ -1273,6 +1405,13 @@ class Signs:
                     near.append((d, k))
             if not near:
                 self.stats["sign_pads_no_sign_drawn"] = self.stats.get("sign_pads_no_sign_drawn", 0) + 1
+                # named (review-v0.30.0 tooling gap 2: the log counted a lone pad without saying where): station, side,
+                # its film row, in the stats line and as a signs.csv row
+                where_ = f"{q['st']:.0f} {q['side']} ({q['src']}: {q['notes'][:50]})"
+                self.stats["sign_pads_no_sign_at"] = "; ".join(filter(None, [self.stats.get("sign_pads_no_sign_at", ""), where_]))
+                print(f"  sign pads: no sign drawn within {reach:.0f} m of the pad at {where_}", flush=True)
+                i_ = int(np.argmin(np.abs(sc.st - q["st"])))
+                self.log_extra.append(("race_pad_no_sign", i_, sd, 0, q["src"], f"{q['notes'][:60]} (no sign within {reach:.0f} m: not drawn)", ""))
                 continue
             k = min(near)[1]
             if k in drawn:

@@ -115,8 +115,34 @@ def seated_cells(white=False):
     return sorted(WHITE_CHAIR_CELLS) if white else [i for i in SEATED if i not in WHITE_CHAIR_CELLS]
 
 
-def _whiten_chair(img, hue, tol, smin, white=(0.86, 0.86, 0.84)):
-    """img (RGBA floats) with the chair's pixels (its hue, saturated) turned white plastic, keeping their shading."""
+# The chair's form (15 Dec, review-v0.30.0 finding 1): the rendered seated people sit on folding camping chairs whose
+# fabric back is a 0.52 m panel to 1.09 m, as high as the sitter's shoulders and above a child's head. Dark, it reads as
+# a chair; white, it read from the saddle as a white board behind each person. The film's chairs are white monobloc
+# garden chairs (SEEN 2023 82.28 s, crop: low backs at the sitters' shoulder blades, arms, splayed white legs, grass
+# between them). crowds.yaml film.busy.seated.monobloc: the white chair's back is cut to back_top_m and narrowed to
+# back_half_w_m either side of the sitter's centre, its top corners rounded (corner_m). ESTIMATED: 0.82 m and 0.24 m
+# (a common monobloc: back top 0.80-0.88 m, back 0.42-0.48 m wide). false = as 0.30.0 (the full camping-chair back).
+MONOBLOC = {"back_top_m": 0.82, "back_half_w_m": 0.24, "corner_m": 0.08}
+
+
+def monobloc_cfg():
+    """crowds.yaml film.busy.seated.monobloc: None when off, else MONOBLOC updated from the config's dict."""
+    sc_ = ((((_cfg().get("film") or {}).get("busy") or {}).get("seated")) or {})
+    m = sc_.get("monobloc", True)
+    if m is False or os.environ.get("CROWD_MONOBLOC", "1") == "0":
+        return None
+    out = dict(MONOBLOC)
+    if isinstance(m, dict):
+        if not m.get("enabled", True):
+            return None
+        out.update({k: float(v) for k, v in m.items() if k in MONOBLOC})
+    return out
+
+
+def _whiten_chair(img, hue, tol, smin, white=(0.86, 0.86, 0.84), form=None):
+    """img (RGBA floats) with the chair's pixels (its hue, saturated) turned white plastic, keeping their shading.
+    form (monobloc_cfg()): the chair pixels above the monobloc's back, or beside its narrower back, are cut away. The
+    cell is a 1 x 2 m card (its height is 2 m), feet at the bottom row."""
     import matplotlib.colors as mc
     rgb = np.clip(img[..., :3], 0, 1)
     hsv = mc.rgb_to_hsv(rgb)
@@ -127,6 +153,20 @@ def _whiten_chair(img, hue, tol, smin, white=(0.86, 0.86, 0.84)):
     lum = np.clip(hsv[..., 2] / float(np.median(hsv[..., 2][m])), 0.4, 1.25)[..., None] * np.array(white)
     out = img.copy()
     out[..., :3] = np.where(m[..., None], np.clip(lum, 0, 1), rgb)
+    if form:
+        h, w = img.shape[:2]
+        ppm = h / 2.0
+        zz = (h - 1 - np.arange(h))[:, None] / ppm                 # height above the feet, m
+        cols = np.where(m.any(0))[0]
+        cx = (cols.min() + cols.max()) / 2.0 if len(cols) else w / 2.0
+        xx = np.abs(np.arange(w)[None, :] - cx) / ppm               # sideways from the chair's centre, m
+        top, hw_, r = form["back_top_m"], form["back_half_w_m"], form["corner_m"]
+        # the back (above the arms, 0.62 m) narrowed; its top corners rounded with radius r
+        back = zz > 0.62
+        dx_, dz_ = np.maximum(xx - (hw_ - r), 0.0), np.maximum(zz - (top - r), 0.0)
+        cut = (zz > top) | (back & (xx > hw_)) | (back & (dx_ * dx_ + dz_ * dz_ > r * r))
+        cut = cut & m
+        out[..., 3] = np.where(cut, 0.0, out[..., 3])
     return out
 
 
@@ -829,7 +869,7 @@ def _atlas(seed=7, k=1) -> np.ndarray:
         for i, (h_, t_, s_) in WHITE_CHAIR_CELLS.items():
             for nm_ in (f"p{i}", f"s{i}"):
                 x, y, w, h = CELLS[nm_]
-                out[y:y + h, x:x + w] = _whiten_chair(out[y:y + h, x:x + w], h_, t_, s_)
+                out[y:y + h, x:x + w] = _whiten_chair(out[y:y + h, x:x + w], h_, t_, s_, form=monobloc_cfg())
     mpath = ROOT / "assets/crowd/marshals.png"
     if (marshal_cfg().get("look") or {}).get("enabled", True) and mpath.exists():
         # the course marshals (tools/render_marshals.py): orange overalls or jackets, caps, radios; standing, arms
@@ -1473,6 +1513,26 @@ class Life:
     def sf_step_on(self):
         return bool(self.sf_step_cfg())
 
+    def sf_behind_wall(self, j):
+        """crowds.yaml film.busy.start_finish.step.behind_wall at station j: {} off or outside the start-line wall
+        (config/track.yaml grandstand.exit_wall, from_m-to_m), else the config with wall_back_m (the wall's back face,
+        metres beyond the strip: beyond_strip_m + width_m / 2). Review-v0.30.0 finding 2: the step's front stood
+        0.15 m in front of the wall (front_beyond_strip_m 0.6 against the wall's near face at 0.75), so the rider saw a
+        0.6-0.7 m concrete band under the wall, and the step raised to 0.58-0.73 m showed the crowd from the waist up
+        where the film (2023 14.06 s) shows them chest-up in two or three rows. CROWD_SF_WALL=0 = as 0.30.0."""
+        bw = (self.sf_step_cfg().get("behind_wall") or {})
+        if not bw.get("enabled", False) or os.environ.get("CROWD_SF_WALL", "1") == "0":
+            return {}
+        xw = (getattr(self.sc, "gs", None) or {}).get("exit_wall") or {}
+        if not xw.get("enabled", False):
+            return {}
+        st_ = float(self.sc.st[j])
+        lap_ = float(getattr(self.sc, "lap_m", None) or (self.sc.st[-1] - self.sc.st[0] + self.d.step))
+        rel_ = st_ - lap_ if st_ > lap_ / 2 else st_
+        if not (float(xw.get("from_m", 0.0)) - 1.0 <= rel_ <= float(xw.get("to_m", 0.0)) + 1.0):
+            return {}
+        return {**bw, "wall_back_m": float(xw.get("beyond_strip_m", 0.4)) + float(xw.get("width_m", 0.5)) / 2}
+
     def sf_step(self, j, col, u=None):
         """film.busy.start_finish.step at station j, side col (the pit side in the pit rows): (front face, depth, top z,
         "step"), made once per station and side and drawn by draw_supports with the supports. Glencrutchery Road
@@ -1496,6 +1556,11 @@ class Life:
         strip = mu_ - ap_                                       # the pit strip's width here
         far_ = strip + float(cf.get("front_beyond_strip_m", 0.6))
         dep = float(cf.get("depth_m", 4.0))
+        bw_ = self.sf_behind_wall(j)
+        if bw_:
+            # behind_wall: the step's front behind the start-line wall's back face, its depth the rows'
+            far_ = strip + bw_["wall_back_m"] + float(bw_.get("gap_m", 0.05))
+            dep = float(bw_.get("first_row_m", 0.35)) + float(bw_.get("row_pitch_m", 0.55)) * (int(bw_.get("rows", 3)) - 1) + 0.45
         ok_ = 0.0
         for q in np.arange(0.3, dep + 0.01, 0.5):               # clear of buildings (the Grandstand) along its depth
             x, y, *_ = self.pos(j, col, far_ + q)
@@ -1515,7 +1580,21 @@ class Life:
         need_ = float(cf.get("clear_m", 0.0))
         if cf.get("test_back", False):
             u_ = far_ + dep - 0.45
-        if self.sight_on:
+        if bw_ and self.sight_on:
+            # behind_wall: raised (0.05 m at a time) until a rider sees the back row from chest_m above its feet up, over
+            # the wall at its drawn height (level top: no edge_scale / edge_add_m, which allow for a wandering top)
+            u_ = far_ + dep - 0.45
+            for k_ in range(int(round(float(cf.get("raise_max_m", 0.3)) / 0.05)) + 1):
+                if self.sight_margin(j, col, u_, top + 0.05 * k_, head=float(bw_.get("chest_m", 1.25)), strict=False,
+                                     true_edges=float(bw_.get("edge_add_m", 0.05))) >= 0.0:
+                    if k_:
+                        self.dbg["sf_step_raised"] = self.dbg.get("sf_step_raised", 0) + 1
+                    top += 0.05 * k_
+                    break
+            else:
+                self.dbg["sf_step_hidden"] = self.dbg.get("sf_step_hidden", 0) + 1
+            self.dbg["sf_step_behind_wall"] = self.dbg.get("sf_step_behind_wall", 0) + 1
+        elif self.sight_on:
             for k_ in range(int(round(float(cf.get("raise_max_m", 0.3)) / 0.1)) + 1):
                 if self.sight_margin(j, col, u_, top + 0.1 * k_, strict=False) >= need_:
                     if k_:
@@ -1539,6 +1618,13 @@ class Life:
             return u, 0.0
         far_, dep_, top, _ = got
         u = float(np.clip(u, far_ + 0.45, far_ + dep_ - 0.45))
+        bw_ = self.sf_behind_wall(j)
+        if bw_:
+            # in rows behind the wall, shoulder to shoulder (SEEN 2023 14.06 s: two to three rows, the front one at the wall)
+            n_ = max(int(bw_.get("rows", 3)), 1)
+            k_ = int(self.rng.integers(n_))
+            u = far_ + float(bw_.get("first_row_m", 0.35)) + float(bw_.get("row_pitch_m", 0.55)) * k_ \
+                + float(self.rng.uniform(-0.08, 0.08))
         self.dbg["sf_step_people"] = self.dbg.get("sf_step_people", 0) + 1
         return u, top - self.pos(j, col, u)[2], (int(j), int(col))
 
@@ -1567,7 +1653,7 @@ class Life:
         return bool(((self.c.get("edges") or {}).get("sight") or {}).get("enabled", False)) \
             and os.environ.get("CROWD_SIGHT", "1") != "0"
 
-    def sight_margin(self, j, col, u, zf, head=None, strict=True):
+    def sight_margin(self, j, col, u, zf, head=None, strict=True, true_edges=None):
         """How far (m) the head of someone with their feet at height zf, u metres beyond the road edge at station j on
         side col, clears what stands between them and a rider (crowds.yaml edges.sight): the eye eye_m above the road
         edge, eye_across times the half-width in from it (the road's middle), look_along_m back along the road; the
@@ -1591,7 +1677,10 @@ class Life:
                 break
             for uk in (g[0], g[1]):
                 us.append(float(uk))
-                hs.append(float(g[2]) * float(s.get("edge_scale", 1.0)) + float(s.get("edge_add_m", 0.0)))
+                if true_edges is not None:          # a level-topped edge drawn at its logged height (+ true_edges m)
+                    hs.append(float(g[2]) + float(true_edges))
+                else:
+                    hs.append(float(g[2]) * float(s.get("edge_scale", 1.0)) + float(s.get("edge_add_m", 0.0)))
         step = float(s.get("ground_step_m", 1.0))
         for uk in np.arange(0.5, u - 0.5, step):    # the drawn ground itself (a crest, the lip of a falling field)
             us.append(float(uk))

@@ -554,7 +554,9 @@ grandstand:
   # people's ground may be lower than the road); the line (the drawn strip is wider than the film's lane). People stand
   # at the strip plus 1.5 m (crowds.yaml pit_rows.apron_m), just behind its back face at 1.25.
   # Was (staging-0.28): to_m 66, beyond_strip_m 0.4, height_m 1.1, no min_strip_m or note.
-  exit_wall:   {enabled: true, from_m: 0, to_m: 90, beyond_strip_m: 1.0, min_strip_m: -1, height_m: 1.4, width_m: 0.5,
+  # level_top (15 Dec, review-v0.30.0 finding 2): the wall's top was the field-wall wander (+-19 %, 0.2-0.3 m waves);
+  # the film's is level (SEEN 2023 14.06 s). true: 1 % wander only. false = as 0.30.0.
+  exit_wall:   {enabled: true, from_m: 0, to_m: 90, beyond_strip_m: 1.0, min_strip_m: -1, height_m: 1.4, width_m: 0.5, level_top: true,
                 note: "mortared stone wall with a mortar coping"}
   # 2025: the scoreboard was dismantled in 2020 and not replaced (seen: review-v15 4.1 item 1, sources there)
   scoreboard:  {enabled: false, from_m: -140, to_m: -60, beyond_edge_m: 5.0, height_m: 7.0}   # estimated: opposite the Grandstand; not on the map
