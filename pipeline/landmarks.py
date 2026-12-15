@@ -1307,21 +1307,35 @@ def split_parts(it, poly, surface):
     a pub or hotel whose ranges stand at different heights under one mapped outline (The Mitre: a low wing, the
     OKELL'S range and the taller THE MITRE range). cuts_m are metres from the end reached first along the lap; each
     part's `style` and `model_opts` are laid over the entry's own (a part may set `model: null` for none, or
-    `skip: true`). Returns [(polygon, entry)] in lap order. MEASURED: the outline. ESTIMATED: where the cuts fall."""
+    `skip: true`). Returns [(polygon, entry)] in lap order. MEASURED: the outline. ESTIMATED: where the cuts fall.
+    `from_bearing_deg: 180` cuts across the short axis instead, cuts_m from the side facing that bearing (15 Dec)."""
     sp = it.get("split") or {}
     fr = Frame(poly)
-    ends = [fr.to_world(np.array([s_ * fr.L]), np.array([0.0]))[0] for s_ in (-1, 1)]
-    ks = [float(surface.station_offset(np.array([p[0]]), np.array([p[1]]))[0][0]) for p in ends]
-    sgn = 1.0 if ks[1] >= ks[0] else -1.0                       # +u runs with the lap
-    cuts = [(-fr.L + float(c_)) * sgn for c_ in sp.get("cuts_m", [])]
+    across = sp.get("from_bearing_deg") is not None              # cut across the short axis instead (15 Dec)
+    if across:
+        # bands across the outline's short axis, measured from the side facing from_bearing_deg (Ballacraine: the
+        # tall front block facing the riders coming and the lower back range behind it along the road)
+        bb = np.array([math.sin(math.radians(float(sp["from_bearing_deg"]))), math.cos(math.radians(float(sp["from_bearing_deg"])))])
+        along_u = abs(float(np.dot(fr.u, bb))) > abs(float(np.dot(fr.v, bb)))   # a near-square outline: the axis that faces it
+        ax_ = fr.u if along_u else fr.v
+        sgn = -1.0 if float(np.dot(ax_, bb)) > 0 else 1.0       # the cut axis runs away from that side
+        half = fr.L if along_u else fr.W
+        across = "v" if not along_u else "u"
+    else:
+        ends = [fr.to_world(np.array([s_ * fr.L]), np.array([0.0]))[0] for s_ in (-1, 1)]
+        ks = [float(surface.station_offset(np.array([p[0]]), np.array([p[1]]))[0][0]) for p in ends]
+        sgn = 1.0 if ks[1] >= ks[0] else -1.0                   # +u runs with the lap
+        half = fr.L
+    cuts = [(-half + float(c_)) * sgn for c_ in sp.get("cuts_m", [])]
     cuts = sorted(cuts) if sgn > 0 else sorted(cuts, reverse=True)
-    bounds = [-sgn * (fr.L + 5.0)] + cuts + [sgn * (fr.L + 5.0)]
+    bounds = [-sgn * (half + 5.0)] + cuts + [sgn * (half + 5.0)]
     out = []
     specs = list(sp.get("parts") or [])
     for i in range(len(bounds) - 1):
         a, b = sorted((bounds[i], bounds[i + 1]))
-        band = shapely.Polygon([tuple(fr.to_world(np.array([u_]), np.array([v_]))[0]) for u_, v_ in
-                                ((a, -fr.W - 50), (b, -fr.W - 50), (b, fr.W + 50), (a, fr.W + 50))])
+        quad = ((-fr.L - 50, a), (fr.L + 50, a), (fr.L + 50, b), (-fr.L - 50, b)) if across == "v" else \
+            ((a, -fr.W - 50), (b, -fr.W - 50), (b, fr.W + 50), (a, fr.W + 50))
+        band = shapely.Polygon([tuple(fr.to_world(np.array([u_]), np.array([v_]))[0]) for u_, v_ in quad])
         part = poly.intersection(band)
         if part.is_empty:
             continue

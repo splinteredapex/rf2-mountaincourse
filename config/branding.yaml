@@ -416,3 +416,75 @@ panels:
       - {text: "STATION", font: serif_bold, ink: "#3b2a1e", box: [0.06, 0.66, 0.94, 0.82], group: smr}
       - {rect: "#3b2a1e", box: [0.30, 0.88, 0.66, 0.90]}
       - {polygon: "#3b2a1e", ink: "#3b2a1e", box: [0.24, 0.85, 0.31, 0.93], points: [[1.0, 0.0], [0.0, 0.5], [1.0, 1.0]]}
+
+  # ---- The Railway Inn, Union Mills (15 Dec 2026, landmark remodel, docs/landmarks/railway-inn.md): the black fascia
+  # between the floors. SEEN in the photograph of 21 Apr 2009 (Wikimedia Commons, "Railway Inn - Union Mills - Isle of
+  # Man - kingsley - 21-APR-09", reference only) and the 2023 onboard (107.25 s, still black with pale letters): RAILWAY
+  # INN in cream serif capitals in the middle, a fleur-de-lys and "The Prince of Wales" at the left end, a bunch of
+  # grapes and "The Grapes" at the right. ESTIMATED: the size, the face (Palatino Bold), the emblems drawn by us.
+  railway_fascia:
+    size_m: [6.6, 0.55]
+    bg: "#141414"
+    items:
+      - {rect: "#cdbf93", box: [0.004, 0.06, 0.996, 0.09]}
+      - {rect: "#cdbf93", box: [0.004, 0.91, 0.996, 0.94]}
+      - {text: "RAILWAY INN", font: serif_bold, ink: "#e6d9aa", box: [0.30, 0.16, 0.70, 0.86], spacing: 0.06}
+      - {text: "The Prince of Wales", font: serif, ink: "#e6d9aa", box: [0.02, 0.36, 0.17, 0.64]}
+      - {polygon: "#e6d9aa", box: [0.185, 0.14, 0.235, 0.86], points: [[0.5, 0.0], [0.64, 0.22], [0.6, 0.52], [0.4, 0.52], [0.36, 0.22]]}
+      - {polygon: "#e6d9aa", box: [0.185, 0.14, 0.235, 0.86], points: [[0.38, 0.5], [0.12, 0.22], [0.0, 0.42], [0.18, 0.66], [0.44, 0.6]]}
+      - {polygon: "#e6d9aa", box: [0.185, 0.14, 0.235, 0.86], points: [[0.62, 0.5], [0.88, 0.22], [1.0, 0.42], [0.82, 0.66], [0.56, 0.6]]}
+      - {polygon: "#e6d9aa", box: [0.185, 0.14, 0.235, 0.86], points: [[0.3, 0.62], [0.7, 0.62], [0.7, 0.7], [0.3, 0.7]]}
+      - {polygon: "#e6d9aa", box: [0.185, 0.14, 0.235, 0.86], points: [[0.42, 0.7], [0.58, 0.7], [0.66, 1.0], [0.34, 1.0]]}
+      - {polygon: "#86a556", box: [0.77, 0.12, 0.82, 0.38], points: [[0.0, 0.6], [0.45, 0.0], [1.0, 0.3], [0.6, 1.0]]}
+      - {ellipse: "#d5dcb8", box: [0.765, 0.34, 0.785, 0.52]}
+      - {ellipse: "#d5dcb8", box: [0.787, 0.34, 0.807, 0.52]}
+      - {ellipse: "#d5dcb8", box: [0.809, 0.34, 0.829, 0.52]}
+      - {ellipse: "#d5dcb8", box: [0.776, 0.50, 0.796, 0.68]}
+      - {ellipse: "#d5dcb8", box: [0.798, 0.50, 0.818, 0.68]}
+      - {ellipse: "#d5dcb8", box: [0.787, 0.66, 0.807, 0.84]}
+      - {text: "The Grapes", font: serif, ink: "#e6d9aa", box: [0.85, 0.36, 0.97, 0.64]}
+
+  # ---- The Crosby (15 Dec 2026, landmark remodel, docs/landmarks/the-crosby.md). SEEN in the 2023 onboard (166.1 s) and
+  # the photograph of 15 Aug 2023 (Geograph 7602970, reference only): the post sign a cream board in a dark frame, THE
+  # CROSBY in dark serif capitals over a drawing of a vintage motorcycle; THE CROSBY in black capitals on the porch gable.
+  # ESTIMATED: sizes, the faces (Palatino Bold), the motorcycle drawn by us from ellipses and polygons, not copied.
+  crosby_name:
+    size_m: [1.0, 0.5]
+    items:
+      - {text: "THE", font: serif_bold, ink: "#151515", box: [0.32, 0.02, 0.68, 0.38]}
+      - {text: "CROSBY", font: serif_bold, ink: "#151515", box: [0.04, 0.42, 0.96, 0.98], spacing: 0.04}
+  crosby_sign:
+    size_m: [1.15, 1.55]
+    bg: "#e2d6b0"
+    items:
+      - {rect: "#2a2622", box: [0.03, 0.025, 0.97, 0.04]}
+      - {rect: "#2a2622", box: [0.03, 0.96, 0.97, 0.975]}
+      - {rect: "#2a2622", box: [0.03, 0.025, 0.045, 0.975]}
+      - {rect: "#2a2622", box: [0.955, 0.025, 0.97, 0.975]}
+      - {text: "THE", font: serif_bold, ink: "#3a2e24", box: [0.3, 0.08, 0.7, 0.2], spacing: 0.06}
+      - {text: "CROSBY", font: serif_bold, ink: "#3a2e24", box: [0.08, 0.22, 0.92, 0.36], spacing: 0.04}
+      - {ellipse: "#2a2622", box: [0.08, 0.58, 0.4, 0.82]}
+      - {ellipse: "#e2d6b0", box: [0.135, 0.625, 0.345, 0.775]}
+      - {ellipse: "#2a2622", box: [0.6, 0.58, 0.92, 0.82]}
+      - {ellipse: "#e2d6b0", box: [0.655, 0.625, 0.865, 0.775]}
+      - {ellipse: "#2a2622", box: [0.22, 0.68, 0.26, 0.72]}
+      - {ellipse: "#2a2622", box: [0.74, 0.68, 0.78, 0.72]}
+      - {polygon: "#2a2622", box: [0.2, 0.5, 0.8, 0.72], points: [[0.05, 0.9], [0.35, 0.3], [0.7, 0.3], [0.95, 0.9], [0.88, 0.95], [0.66, 0.45], [0.42, 0.45], [0.12, 0.98]]}
+      - {polygon: "#2a2622", box: [0.36, 0.47, 0.66, 0.58], points: [[0.0, 0.6], [0.2, 0.0], [0.8, 0.0], [1.0, 0.5], [0.8, 1.0], [0.1, 1.0]]}
+      - {polygon: "#2a2622", box: [0.66, 0.43, 0.82, 0.6], points: [[0.0, 0.9], [0.55, 0.0], [1.0, 0.1], [0.65, 0.25], [0.25, 1.0]]}
+      - {polygon: "#2a2622", box: [0.2, 0.47, 0.38, 0.55], points: [[0.0, 0.3], [1.0, 0.0], [1.0, 0.7], [0.0, 1.0]]}
+      - {polygon: "#2a2622", box: [0.38, 0.55, 0.62, 0.71], points: [[0.1, 0.0], [0.9, 0.0], [1.0, 0.45], [0.85, 1.0], [0.15, 1.0], [0.0, 0.5]]}
+      - {polygon: "#2a2622", box: [0.18, 0.7, 0.66, 0.74], points: [[0.0, 0.0], [1.0, 0.2], [1.0, 1.0], [0.0, 0.8]]}
+
+  # ---- Greeba Castle (15 Dec 2026, landmark remodel, docs/landmarks/greeba-castle.md): the name board on the tall
+  # stone wall at the roadside, right. SEEN in the 2023 onboard (194.45-194.6 s): a black board with GREEBA / CASTLE in
+  # cream serif capitals and a third small line with an arrow pointing left (its words not legible). ESTIMATED: size,
+  # face (Palatino Bold); the third line drawn as the arrow and a rule only.
+  greeba_board:
+    size_m: [0.95, 0.62]
+    bg: "#151515"
+    items:
+      - {text: "GREEBA", font: serif_bold, ink: "#e2d6ae", box: [0.12, 0.08, 0.88, 0.38], spacing: 0.06, group: gb}
+      - {text: "CASTLE", font: serif_bold, ink: "#e2d6ae", box: [0.12, 0.38, 0.88, 0.68], spacing: 0.06, group: gb}
+      - {polygon: "#e2d6ae", box: [0.08, 0.74, 0.2, 0.9], points: [[0.0, 0.5], [0.6, 0.0], [0.6, 0.35], [1.0, 0.35], [1.0, 0.65], [0.6, 0.65], [0.6, 1.0]]}
+      - {rect: "#e2d6ae", box: [0.26, 0.8, 0.82, 0.84]}
