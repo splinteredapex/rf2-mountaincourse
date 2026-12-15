@@ -4,6 +4,10 @@ What this is for: placing and checking landmarks, buildings, walls, hedges, kerb
 signs, and (where the licence allows) painting real pixels into textures.
 Tool: `pipeline/fetch_photos.py` builds `photo_index.csv`, one row per photo, keyed to course station.
 
+**Updated 15 December 2026:** Mapillary is not used (Chris, 13 Dec 2026): ignore its rows below and do not pass
+`mapillary` to the tool (the code still lists it; removing it is in the framework review's follow-ups). Street View:
+only Chris's own screenshots, as reference (`docs/data-sources.md`, update of 15 Dec).
+
 ## Rules (same as docs/data-sources.md)
 
 - **Reference use** (looking, measuring, matching colours and shapes) is fine for every source below.

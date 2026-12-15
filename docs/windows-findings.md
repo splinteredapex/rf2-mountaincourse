@@ -1,7 +1,50 @@
-# Windows stage: findings from the first runs
+# Findings: every run in the game, and the reason for each change to the road
 
-What happened when `docs/windows-toolchain.md` was first run on a Windows PC with rFactor 2. Read
-this with that page. Update it after each in-game test.
+**How to use this file** (added 15 Dec 2026). Append only: one dated section per run in the game or per patch build,
+and a dated entry for every change to the road paint, the road surface or the driving line with its reason
+(CLAUDE.md rule). Newest sections are at the end, just before "Not done yet". The to-do list is `docs/handoff.md`,
+not this file. The file began as the record of the first Windows runs (`docs/windows-toolchain.md`), which is why
+it opens with tool versions.
+
+Sections, oldest first:
+
+- Tool versions
+- Input
+- Commands
+- In the game
+- Fixes, and why
+- Corrections to docs/windows-toolchain.md
+- full-lap-v4 on grip-and-events (PR 8)
+- Run 11 (full-lap-v11 on grip-and-events, 8 Dec)
+- Run 12 (full-lap-v12 on grip-and-events, 8 Dec), interim
+- Run 13 / v14 (8 Dec, Windows owns the project; built locally)
+- Run 14 (8 Dec evening, v14, race-start tests with Chris at the PC)
+- v15 (10 Dec, in ModDev; layout files and road textures only, meshes as v14)
+- v16a (10 Dec, full rebuild; from `docs/reviews/review-v15.md` 2.4 and 4.3)
+- Lap distance 0: the timing gates (10 Dec, from the v15.1 drive and two Fable reports)
+- Reference: the Jim Pearson / Xiang rF2 conversion (Workshop 2261065561), 10 Dec
+- v16b (11 Dec, full rebuild overnight; 2025 dressing and the object budget; `build/lap/CHANGES.md`)
+- 11 Dec: films against the build (reason for the colour and road-data changes)
+- v16q full lap (11 Dec evening, Chris driving; captures `out/capture/drive_20261211_2129_*`, 571 frames)
+- 12 Dec: pit boxes against the pit wall (Chris; not yet run in the game)
+- 0.19.2 full lap (13 Dec evening, Chris driving; captures `out/capture/drive_20261213_2007_*`, 990 stills, 88 sheets in `out/sheets`)
+- 14 Dec: Governor's Bridge, outside of the hairpin and the Nook mouth (Chris: "looks like you could just drive straight and off the edge of the earth")
+- 14 Dec: rule-made signs against the films; side-road stop lines (docs/sign-audit.md)
+- 14 Dec: review-v0.25.0 plan items 3, 4, 6 and 7 (Governor's wall, the Nook blocks, Kate's, Grandstand run-in)
+- 14 Dec: Bray Hill houses, Braddan Bridge railings, painted kerbs (landmarks-top20 items 6, 13, 12)
+- 14 Dec: filling stations, one per site, with their brands; the Spar at Union Mills
+- 14 Dec: review-v0.27.0 findings 4, 7, 8 and 9 (sign pads, Ballacraine stack, the Nook, corner board sketches)
+- 14 Dec: the signs under the lone pads, and the Nook mouth (0.29)
+- 15 Dec: pit exit, timber staging, Braddan and Bray Hill (review-v0.28.0 findings 3, 4, 6, 7, 8; 0.29)
+- 14 Dec: sheet heights, film-clear boards, weak-evidence crowds, banner print (review-v0.29.0 findings 1 and 3; 0.30)
+- 15 Dec: 0.34.1 patch (hedgerow plant card UVs; no full review)
+- 15 Dec: 0.35.1 patch (0.35.0 film-check regressions; no full review)
+- 15 Dec evening: load crash was the audio device, not the track
+- Not done yet
+- For the Python pipeline
+
+Chris's three full laps: v16q (11 Dec), 0.19.2 (13 Dec), 0.35.1 (15 Dec; his notes are still to be written down:
+`docs/handoff.md` item 1).
 
 ## Tool versions
 
@@ -1436,6 +1479,8 @@ helpers in `out/scn_bisect/` (not committed). 0.35.1 restored as installed after
 
 ## For the Python pipeline
 
+Dated reasons for changes to the road paint and layout, newest last, then the historical list.
+
 12 Dec: road paint re-stationed with the film survey (reason: s2/s3 paint rows sat 72-185 m from the film's place;
 give-ways re-snapped). 414 paint rows moved more than 3 m (s1 69, s2 275, s3 66, s4 4; most 186 m, at Barregarrow):
 the s1 rows follow seven new map-checked anchors for the 2023 film between the Highlander and Greeba Bridge
@@ -1481,6 +1526,12 @@ Checked on the `pilot` section (2.8-7.8 km): 20 side-road give-ways half width, 
 14,774 -> 14,098 triangles; top-down plots of the built paint at 3,622 R, 3,756 L, 6,648 R and 7,668 R show the
 lines on the correct half (left roads: the half further along; right roads: the half before) with the centre line
 at the mouth's centre. Not checked with `tools/render_offline.py`: the pilot texture build ran out of memory.
+
+### Historical: the list from Runs 5 to 7 (8 Dec)
+
+Kept for the record. Items 2 to 5 were built in v6 to v12 (see the race-start notes in
+`docs/history/handoff-log-to-20261215.md`); item 1 (`.wet` presets) was not checked on 15 Dec.
+New generator work goes in `docs/handoff.md`, not here.
 
 No generated file was edited by hand. Needed from the cloud build:
 

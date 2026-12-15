@@ -1,6 +1,7 @@
 # fps run: checklist for the gaming PC (one sitting, about an hour)
 
-Frame rate has not been measured since v12 (234 fps median then). This run gives fps by km and 1 % lows for the
+Latest result: 0.35.1 at Full, 15 Dec 2026 (whole lap 232 avg, 1 % low 142; only 13-14 km under the floor; High not
+yet run): `docs/handoff.md`. This run gives fps by km and 1 % lows for the
 installed build at Track Detail **Full** and **High**, with pass/fail for **60 fps on the Sim Centre's RTX 3080s**.
 The 3080 figures are **ESTIMATED** from this PC (RX 7900 XTX, 9800X3D, three 2560 x 1440): see "How the verdict is
 made" below. Tools: `TestBed.exe` (`windows/testbed.py`, records everything), `tools/fps_report.py` (the report).

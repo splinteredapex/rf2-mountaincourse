@@ -1,138 +1,108 @@
-# What the project knows: index
+# What the project knows: sources of truth by topic
 
-Read this before modelling anything, so nothing is researched or built twice. Each line points to where
-the detail lives. Written 8 Dec 2026 by the Windows session when it took the project over from the cloud;
-keep it current (add a line when a doc, data file or finding is added).
+Read this before modelling or researching anything, so nothing is done twice. It says, for each topic, which data
+file is the truth, which doc explains it and which generator reads it. Keep it current: add or fix a row when a data
+file, doc or generator is added.
 
-## Rules and the owner's decisions
+Rewritten 15 Dec 2026 (framework review) from the 8 Dec version; the file and generator names were checked against
+the repository that day. Related pages: `CLAUDE.md` (rules), `docs/handoff.md` (state), `docs/README.md` (index of
+every doc), `docs/decisions.md` (Chris's decisions), `docs/real-world-data-plan.md` (what data to get next).
 
-- Rules: `CLAUDE.md` (tune only `config/` and `data/`; never hand-edit generated files; budgets 1.5 M
-  triangles / 1,200 objects / 1 GB textures per 180-degree view; fps and load time are pass/fail;
-  own or CC0 art; partner logos only in `private/`; mark seen vs estimated; leave road paint, surface
-  and line alone without a reason in the findings).
-- Chris's decisions, with where they are recorded:
-  - Race-day barriers **follow the films** (Chris, 12 Dec: "Follow the films for barriers"; replaces the 8 Dec
-    "Barriers should be yellow"): each run in the kind and colour the films show (data/raceday_survey.csv,
-    data/roadside_survey.csv: yellow crowd panels 147 rows, red-and-white blocks 41, grey steel panels 9, air fences,
-    bales, sheeting). Yellow panels only where a film shows them or no film covers (rule, estimated).
-  - Partner logos approved 8 Dec (`config/hoardings.yaml`); house boards 01-04 and 18 are his artwork.
-  - Corner moves from the open-roads film captions approved 8 Dec (`docs/track-settings.md`).
-  - Road age **follows the real 2025 road** (10 Dec; replaces the 8 Dec rule "apply realistic age, don't match
-    the real road"): recent resurfacing fresh (e.g. Creg Willey's Hill, below Kate's in autumn 2025), older
-    stretches worn, from dated sources (`docs/reviews/review-v14.md` 4.2, `review-v15.md`). `docs/road-age.md`.
-  - Run 11 verdict: flow very good, road paint exceptionally good; green road, sharp bumps, thin scenery,
-    same-looking signs, missing junctions (`docs/windows-findings.md`, Run 11 "In the game").
-  - **Reference year 2025** (10 Dec): the course as raced in 2025, to match current online mapping and the
-    many recent onboard films. Era-specific items follow it: no scoreboard (dismantled 2020), no Grandstand
-    footbridge, foam barriers rather than most straw bales, marker posts not fences on the Mountain Mile,
-    2024 sign layout (no copied logos). `docs/reviews/review-v14.md` 4.2 and 4.3 list the changes.
-  - **No paid LiDAR** (10 Dec): heights come from free datasets, corroborated against each other
-    (rides and drives, Copernicus DEM, ICESat-2, GEDTM30, published spot heights, OSGM15 for the datum).
-  - **Every build gets a Fable 5.2 review** (10 Dec, rule in `CLAUDE.md`), in `docs/reviews/review-vNN.md`.
-  - Budgets kept as they are for now (8 Dec).
-  - Shared ride data: rider consent confirmed 7 Dec (branch labtda, `docs/data-sources.md`).
+## The road
 
-- The cloud's own decision log, source rules, method facts and failed attempts: `docs/cloud-knowledge.md`.
-- Handover from the cloud (8 Dec): `docs/handoff.md`; private files (ride profile, drives, partner logos,
-  boards, film work files) were unpacked locally into `data/` and `private/`, `work/`, with
-  `private/reference/HANDOVER-README.md` listing them. None of it goes in git.
-
-## Sources of truth by topic
-
-| Topic | Data | Docs | Generator |
+| Topic | Data (truth) | Docs | Generator or tool |
 | --- | --- | --- | --- |
-| Film sync landmarks | `config/video_landmarks.yaml` (restored 8 Dec; `config/landmarks.yaml` is the scene list) | `docs/video-reference.md` | `video_reference.py` |
-| Course line, corners | `data/course_centreline.csv`, `data/pace_notes.csv` (88 corners, sources coded), `data/corner_names_film.csv` | `docs/pace-notes.md`, `docs/track-settings.md` (settled corner stations) | `route.py`, `build_track.py` |
-| Heights | `data/road_profile.csv` (PRIVATE, from 4 shared rides + Chris's drives; not in git) | README, `docs/capture-guide.md` | `fuse_drives.py`, `build_track.py` |
-| Bumps, crests, jumps | `data/road_events.csv` (52, films/PH18), `data/pace_events.csv` (53, guides/CG08) | `build/lap/CHANGES.md` (v12 shaping, g per kind) | `build_track.py`; knob `elevation.event_g_scale` |
-| Road width | `data/road_width.csv` (27, roof camera, with sd) | `docs/video-reference.md` (branch sl47no) | `build_track.py` |
-| Road paint | `data/road_markings.csv` (116, seen, size by rule) | `docs/road-paint.md` | `markings.py` |
-| Road surface, grip | `config/surfaces.yaml`, `config/materials.yaml` | `docs/textures.md`, `docs/track-settings.md` | `tdf.py`, `textures.py` |
-| Roadside per stretch | `data/roadside_reference.csv` (431 rows: walls, banks, hedges, race kit, furniture, milestones) | `docs/scenery.md` | `scenery.py` |
-| Character per stretch | `data/scenery_style.csv` (14 sections: built form, houses, walls, trees, hedges, edge-to-boundary), `config/scenery_style.yaml` (weights) | `docs/scenery.md` | `scenery.py`, `styles.py` |
-| Landmarks | `config/landmarks.yaml` (~45; footprints measured, looks estimated) | `docs/scenery.md` ("Landmarks checked against photos (v13)" on branch nnpj57: Chris's 323 photos of 23 landmarks) | `landmarks.py`, `landmark_models.py` |
-| Dressing (poles, lamps, gates, boundaries, marshal posts, TV towers, enclosures) | `config/dressing.yaml` | `docs/dressing.md` | `dressing.py`, `street_furniture.py` |
-| Signs | `config/signs.yaml`, `data/signs_manual.csv` | `docs/signs.md` | `signs.py`, `sign_faces.py` |
-| Far distance | `config/course.yaml` `horizon` | `docs/scenery.md` (last section) | `horizon.py` |
-| Textures | `config/materials.yaml`, `data/ground_tint.csv` (Sentinel-2) | `docs/textures.md` (photo wish list) | `textures.py`, `texgen.py` |
-| AI, pits, start, sessions | `config/track.yaml` | `docs/windows-findings.md` (Runs 3-12), `build/lap/aiw_variants/README.txt` | `aiw.py`, `rf2_files.py` |
+| Course line, stations | `data/course_centreline.csv`; bend eases `config/course.yaml` `road.smooth_kinks`; `data/centreline_v1.csv` is the first trace that older tables are keyed to | `docs/track-settings.md` "Corner positions", `docs/reviews/road-shape-v16s.md`, `docs/flow-check.md` | `route.py`, `restation.py`, `build_track.py` |
+| Heights | `data/road_profile.csv` (PRIVATE: four shared rides and Chris's car runs; not in git), `data/car_profile_20261213.csv`, `config/course.yaml` `drives` and `elevation` | `docs/car-run-20261213.md`, `docs/capture-guide.md`, `docs/data-sources.md` "Shared rides" | `import_drive.py`, `import_gpx.py`, `fuse_drives.py`; checks `tools/check_heights.py`, `tools/car_run_*.py` |
+| Bumps, crests, jumps | `data/road_events.csv` (films, commentary), `data/pace_events.csv` (guides), `data/measured_bumps_20261213.csv` (measured, not yet used); knob `elevation.event_g_scale` | `docs/pace-notes.md`, `docs/car-run-20261213.md` 3c | `build_track.py` |
+| Crossfall, camber | `config/course.yaml` `road.crossfall` (2.5 % crown), `config/track.yaml` `camber` (adverse rows), `adverse_camber` events in the two event files. All ESTIMATED | `docs/reviews/road-shape-v16s.md` 2 | `build_track.py` |
+| Width | `config/course.yaml` `road.width_sections`, `data/road_width.csv` (27 roof-camera rows) | `docs/reviews/road-shape-v16s.md` 3, `docs/film-2016-higgins.md`, `docs/film-2023-2017.md` | `build_track.py`, `video_measure.py` |
+| Corner names and pace notes | `data/pace_notes.csv`, `data/corner_names_film.csv`, `data/corner_notes.csv` | `docs/pace-notes.md`, `docs/track-settings.md` | `course_notes.py` |
+| Road paint | `data/road_paint_survey.csv` (continuous, from the films), `data/paint_survey_additions.csv`, `data/paint_survey_holds.csv`, `data/road_markings.csv`, `data/give_way_width.csv` | `docs/road-paint.md`, `docs/paint-survey.md`, `docs/film-2022-car.md` 6 | `markings.py` |
+| Road surface, wear, grip | `config/surfaces.yaml`, `config/materials.yaml`, `config/track.yaml` `road_age`, `data/road_resurfaced.csv` | `docs/road-age.md`, `docs/textures.md`, `docs/track-settings.md`, `docs/reviews/road-surface-v16s.md` | `road_age.py`, `wear.py`, `tdf.py`, `surface_check.py` |
+| AI line, pits, start, sessions | `config/track.yaml` | `docs/track-settings.md`, `docs/windows-findings.md` ("Lap distance 0", "pit boxes") | `aiw.py`, `rf2_files.py`; `tools/aiw_bisect.py` |
+
+## Beside the road
+
+| Topic | Data (truth) | Docs | Generator or tool |
+| --- | --- | --- | --- |
+| Film alignment (film time to station) | `data/film_anchors.csv`, `data/film_alignment.csv`, `data/film_jumps.csv`, `config/video_anchors.yaml`, `config/video_landmarks.yaml` | `docs/film-survey.md` "Alignment", `docs/video-reference.md` | `survey_alignment.py`, `video_reference.py`, `tools/film_survey.py` |
+| Roadside edges, buildings, furniture per 10 m and side | `data/roadside_survey.csv` (the committed survey is the source), `data/survey_additions.csv`, `data/roadside_reference.csv` (older per-stretch log), `data/edge_heights_film.csv` | `docs/film-survey.md`, `docs/film-*.md`, `docs/scenery.md` | `scenery.py`, `film_buildings.py`; checks `tools/film_check.py`, `tools/accuracy_check.py` |
+| Race-day barriers, boards, padding (and the people, now off) | `data/raceday_survey.csv` (Windy and Creg rows hand-set), `data/viewing_spots.csv`, `config/crowds.yaml`, `config/dressing.yaml` `race_day` | `docs/film-survey.md` "Race day", `docs/crowds.md` | `raceday.py`, `crowds.py`, `life3d.py`; `tools/raceday_check.py` |
+| Character per stretch (house types, walls, hedges, trees) | `data/scenery_style.csv`, `config/scenery_style.yaml`, `data/building_fronts.csv` | `docs/scenery.md` | `styles.py`, `house_types.py`, `house_detail.py` |
+| Landmarks | `config/landmarks.yaml` | `docs/landmarks/` (one page per place), `docs/reviews/landmarks-top20.md`, `docs/model-makeovers.md` | `landmarks.py`, `landmark_models.py`, `landmark_pubs.py`, `landmark_fronts.py`, `quarterbridge.py` |
+| Hedges, banks, walls, verges | `config/course.yaml` `scenery`, `corridor`; `data/mountain_white_walls.csv`, `data/ivy_stone_base.csv` | `docs/scenery.md`, `docs/performance.md` "Near detail" | `hedgerow.py`, `hedgeart.py`, `mountain_walls.py`, `rough_verges.py`, `verdure.py` |
+| Trees and woods | canopy heights in `data/raw/` (not in git), `config/course.yaml` | `docs/scenery.md`, `docs/textures.md` | `trees.py`, `leafart.py` |
+| Dressing (poles, lamps, gates, marshal posts) | `config/dressing.yaml`, `data/pole_audit.csv`, `data/furniture_audit.csv` | `docs/dressing.md`, `docs/pole-audit.md`, `docs/furniture-audit.md` | `dressing.py`, `street_furniture.py` |
+| Signs | `config/signs.yaml`, `data/signs_manual.csv`, `data/sign_audit.csv`, `data/sign_audit_reverse.csv`, `data/direction_sign_audit.csv` | `docs/signs.md`, `docs/sign-audit.md`, `docs/direction-sign-audit.md` | `signs.py`, `sign_faces.py`, `sign_reverse.py` |
+| TT corner boards | `data/corner_boards.csv`, `data/corner_board_audit.csv`, `data/corner_board_sketches.csv` | `docs/corner-boards.md` | `corner_boards.py` |
+| Hoardings, branding, flags | `config/hoardings.yaml`, `config/branding.yaml`, `data/flags.csv`; partner art in `private/` | `docs/release.md`, `docs/textures.md` | `hoardings.py`, `adverts.py`, `branding.py`, `flags.py` |
+| Far distance, moor, hill fog | `config/course.yaml` `horizon`, `mist`; `data/moor_scars.csv`, `data/lowland_scars.csv`, `data/far_land_colour.json` | `docs/far-view.md`, `docs/scenery.md` | `horizon.py`, `farland.py`, `moorart.py`, `fieldtint.py` |
+
+## Look, sound, performance, package
+
+| Topic | Data (truth) | Docs | Generator or tool |
+| --- | --- | --- | --- |
+| Textures and materials | `config/materials.yaml`, `data/ground_tint.csv`, `assets/cc0` | `docs/textures.md`, `docs/pbr-materials.md`, `docs/texture-budget-plan.md` | `textures.py`, `texgen.py`, `materials_json.py`, `texbudget.py` |
+| Lighting | `config/track.yaml`, `config/materials.yaml` | `docs/lighting-test.md`, `docs/track-settings.md` | `windows/ibl_switch.py` |
+| Performance, draw distances, collision | `config/track.yaml` `performance`, `collision`; `config/perf_profiles.yaml` | `docs/performance.md`, `docs/fps-run.md`, `docs/reviews/rf2-capability-audit.md` | `rf2_files.py`, `collision.py`, `tools/view_budget.py`, `tools/fps_report.py` |
+| Sound | `config/sound.yaml` | `docs/sound.md` | `sound.py`, `soundgen.py` |
 | Cameras | `config/cameras.yaml` | | `cameras.py` |
-| Performance | `config/track.yaml` `performance`, `collision` | `docs/performance.md` | `tools/view_budget.py` |
-| Crowds (branch 356h4n) | `data/viewing_spots.csv` (89; G08 + web guides) | `docs/crowds.md` | `crowds.py` |
-| Sound (branch 00dxwy) | `config/sound.yaml` | `docs/sound.md` | `sound.py`, `soundgen.py` |
-| Road age (branch 17g1k8) | `config/track.yaml` `road_age` | `docs/road-age.md` | `road_age.py` |
-| Collision meshes, hill fog (branch v13-collision-mist) | `config/track.yaml` `collision.mesh`, `config/course.yaml` `mist` | `docs/performance.md` | `collision.py`, `horizon.py` |
+| Version, loading screen, credits | `config/package.yaml` | `docs/release.md` | `package_files.py`, `tools/release_check.py` |
+| Export and install | | `docs/build.md`, `docs/windows-toolchain.md` | `windows/build_mod.py`, `windows/export_gmt.py` |
 
 ## Reference material and what has been taken from it
 
-- Films (method and record: `docs/video-reference.md` on branch sl47no; tools `video_reference.py`,
-  `hickman_place.py`, `video_measure.py` there; per-frame work files in the cloud's `work/`, not in git):
-  1. Subaru WRX lap 2011 (Higgins): roof-camera widths, race-day kit every ~150 m, commentary events. Lap 19:57 (113.6 mph) uncut, from the speedo; the on-screen 19:37.47 runs on the edited film, about 19 s shorter (docs/subaru-film-analysis.md).
-  2. Hickman 2023 onboard (31RZ5wU-Fg0): road markings, scenery style by section. Gap 3.3-5.7 km.
-  3. Todd helmet cam (ciPgQ1096Tw): Braddan-Union Mills gap; Union Mills rows shifted +200 m.
-  4. Raised trailing camera (4kstEvBVCUo): edge-to-boundary distances, 250 m paint survey.
-  5. Open-roads slow lap (gFDvRHlwDPA, 55 min, 86 YouTube chapters): 92 corner captions, 36 milestones,
-     +33 roadside rows, +18 paint rows; car leaves the course at Governor's (nothing after 59.87 km).
-  Placement accuracy between anchors: +-150-300 m. Local copies of films 2 and 5 are in `out/video/`
-  (git-ignored, reference only).
-- Hickman 2018 commentary (Chris's .srt): 18 road events, PH18 corner notes.
-- 2008 official circuit guide (CG08; text private): walls, bales, landmarks, 46 pace events; spectator
-  pages (G08) for crowds. Landmarks from it still missing: list in `docs/pace-notes.md`.
-- Published guides (McGuinness, Motor Sport, marshals, Pearson sim guide, Subaru): codes in `docs/pace-notes.md`.
-- Photos: Chris's 323 landmark photos (private); photo-source register and indexer `fetch_photos.py`
-  on branch d1x9pq (Geograph, Commons, Mapillary, Panoramax, KartaView; no index built yet).
-- Data licences and the OSM picture (46,543 buildings, 16 with height; 1,806 hedges; 21 road widths):
-  `docs/data-sources.md` on branch labtda.
+- **Films** (all in `work/`, never committed; reference for observation only):
+  2023 onboard (roadside and paint surveys, the film check's frames); 2025 Harrison onboard (second roadside
+  survey, start line); 2022 slow road-car lap, pre-TT (third survey, 10 m frames, paint, roadside objects);
+  2016 Higgins car record (speed per second, widths, flow); 2011 Subaru film (roof-camera widths, events);
+  2023 360-degree trailing camera and 2017 "Learn the Course" (edge distances, paint); 2026 "TT Explained"
+  (aerials). One doc each: `docs/film-*.md`, `docs/subaru-film-analysis.md`. Method: `docs/film-survey.md`.
+- **Chris's recordings:** car runs of 13 Dec, 12.9 km (`docs/car-run-20261213.md`); his laps in the game with
+  captures (`docs/reviews/run-v16q-captures.md`, `docs/capture-review-0.19.2.md`, `out/capture/`).
+- **Guides:** 2008 official circuit guide (text private), Hickman 2018 commentary, published rider and driver
+  guides: codes in `docs/pace-notes.md`.
+- **Photos:** Chris's landmark photos and screenshots (private); register of open photo sources
+  `docs/photo-sources.md` (no Mapillary).
+- **Open data and licences:** `docs/data-sources.md`.
 
 ## Known facts that are easy to get wrong
 
-- Race-day padding seen in films: red-white padded poles; white-wrapped, red-white or orange-wrapped
-  bales; air fences red (Quarterbridge, Gooseneck), blue (Braddan, Sulby Bridge), white (Windy Corner),
-  red-white (Keppel Gate). The build has one straw texture and one red air-fence material. From v14 the
-  poles get red-white padded sleeves (`street_furniture.bale_wrap`); logged bale rows stay straw
-  (white-wrapped bales would need a new material: not yet).
-- Manx hedges: sod or stone banks 1-1.5 m (some 2-3 m earth banks), grass and gorse on top, hawthorn in
-  places; garden hedges (privet, laurel) in Douglas, Glen Vine, Cronk-ny-Mona; no hedges on the Mountain
-  (post-and-wire, short stone-faced banks); Kirk Michael and Ballaugh houses at the kerb.
-- Trees: Sitka spruce, Douglas fir and pine in plantations, larch mostly lost; sycamore, ash, beech
-  lowland; a third of ash thin and pale (dieback); gorse and heather not in flower in early June.
-- Buildings by stretch: `data/scenery_style.csv` (Bray Hill semis with bays; Glen Vine bungalows; white
-  terraces Kirk Michael; Ramsey pastel Victorian terraces with palms).
-- Run 12 stills were taken with Windows HDR on: colours are not evidence.
-- Bumps at 0 m in the Run 12 scan (Bottom of Bray Hill, Glen Duff) are in the ride profile by design,
-  not a build error.
-- Roadside hedges: share grown on a bank per stretch is `sod_hedges` in `config/scenery_style.yaml`
-  (0 in Douglas, 0.1-0.3 in the villages and Ramsey, 0.6-1.0 in the country; the Mountain has no mapped hedges).
-
-## Open problems (detail in `docs/windows-findings.md` and `docs/handoff.md`)
-
-- Race start: the game ignores the distance on our racing-line waypoints and reports only the offset from the
-  nearest one (review-v14 5.1), so no lap or sector has ever been scored and AI "drive off in Practice" is
-  all that was ever seen (not "AI lap"). Lead suspect: no grid branches in our `.aiw`; bisect tool
-  `tools/aiw_bisect.py`. Earlier: (Run 14: stock control starts; ours reaches green with the player in the car, AI never move; grid
-  line-up at -2..0 m; wp 0 score ruled out): never happened. Every race since Run 5 lines the field up in two lanes, shows no lights,
-  and retires every AI after 30 s standing still (latest: Run 12, 8 Dec 14:54). Tried: path speeds,
-  autogengridf -1, BLOCK path, stretch 20, lane spacing 4.5, SafetyCarAvailable 0, StartLight gantry,
-  .aiw keys like working files. Cloud's ranked guesses are in `docs/handoff.md`
-  (the first, `wp_pitlane=1` on racing-line waypoints, is ruled out: stock files do the same). Not tried: `wp_wpse` on the pit lane, removing `FormationAndStart`,
-  bisecting with `aiw_variants`, reading the live game phase (`windows/rf2_state.py`, ready), a stock
-  track race in ModDev as a control.
-- "Speeding In Pitlane" on the open road; pit box warning (fixed by `box_stubs_v5_selfloop`, not yet
-  the default).
-- Objects on the carriageway (Run 12 list); bumps built at 0 m (Bottom of Bray Hill, Glen Duff).
-- Realism from the Run 12 stills (v14 addressed hedges, bale blocks, plain buildings, trunks, stone
-  size, stretched banks, faceted hills, moor, centre crack; not yet seen in the game): hedges as tall boxes, bale blocks, plain buildings, post-like trunks
-  in rows, large stone texture, stretched banks, faceted far hills, gravel-looking moor, centre crack.
-- Look: green tarmac with grey textures (shading, not texture); comparison loop with the films agreed (Run 14).
-- Real Road on meshes (Deform + L2IBLROAD), `.rfcmp` by hand, `.cbash` size and load time.
-
-- First independent review: `docs/reviews/review-v14.md` (strengths, weaknesses, research by stretch,
-  open data, prioritised plan).
+- Manx hedges: sod or stone banks 1-1.5 m (some 2-3 m earth banks), grass and gorse on top, hawthorn in places;
+  garden hedges (privet, laurel) in Douglas, Glen Vine, Cronk-ny-Mona; no hedges on the Mountain (post-and-wire,
+  short stone-faced banks); Kirk Michael and Ballaugh houses at the kerb.
+- Trees: Sitka spruce, Douglas fir and pine in plantations, larch mostly lost; sycamore, ash, beech lowland; a
+  third of ash thin and pale (dieback); gorse and heather not in flower in early June.
+- Race-day padding seen in the films: red-white padded poles; white-wrapped, red-white or orange-wrapped bales;
+  air fences red (Quarterbridge, Gooseneck), blue (Braddan, Sulby Bridge), white (Windy Corner), red-white
+  (Keppel Gate). Barriers follow the films run by run (`docs/decisions.md`).
+- The pit lane is on the driver's left at the Grandstand.
+- A film's station comes from its alignment, not its frame's file name (`docs/film-survey.md`, "Looking up a place").
+- The 2022 road-car film leaves the course at the Nook (about 59,535 m), and it is pre-TT: no race-day kit in it
+  counts as evidence of absence.
+- Captures taken with Windows HDR on are not colour evidence (Run 12).
+- The test PC is faster than the rigs: about 110 fps there is the floor for 60 on the rigs, about 160 for 120
+  (ESTIMATED, `docs/performance.md`, `docs/fps-run.md`).
+- Phone GNSS gives no line, width or camber (3-5 m sideways); phone barometers lag (crests land late unless
+  corrected or driven both ways).
+- Estimates that look like facts: every bump height and length, every camber, side-road widths, far building
+  heights, where the hill fog sits (`docs/cloud-knowledge.md`, last section).
 
 ## Lessons (do not repeat)
 
-See `docs/windows-findings.md` for each in full: read the whole trace, not a grep (the StartLight cause
-was filtered out twice); the trace is written only on a clean exit; ModDev has its own Controller.JSON;
-run `hoardings.py` before `textures.py` and restore `assets/hoardings` after; DXT1 alpha 1 made the road
-mirror the sky; GMT export needs absolute paths, baked transforms, one material per mesh, and a selection;
-`ModMgr -b` writes nothing; stale GMTs must be cleared.
+Each is in `docs/windows-findings.md` in full.
+
+- Read the whole trace, not a grep. The trace is written only on a clean exit.
+- A crash on load right after the car's sound init is the Windows audio device, not the track (15 Dec).
+- ModDev has its own Controller.JSON.
+- Run `hoardings.py` before `textures.py`; restore `assets/hoardings` after a build.
+- DXT1 with alpha 1 made the road mirror the sky. Block-compressed maps need sizes in multiples of 4.
+- GMT export needs absolute paths, baked transforms, one material per mesh and a selection; stale GMTs must be
+  cleared; a GMT stays under 20,000 triangles and object names within 31 characters.
+- Never install (`--skip-gmt --moddev`) a build that was not exported.
+- Never re-run `tools/film_survey.py merge` without the survey locks (staging-0.36) or re-applying the hand-set rows.
+- Repeated smoothing of the line collapses hairpins (`ease_corners`): do not go back to it.
+- A YAML key `on:` parses as `true:`: a switch named `on` silently misfires (the 0.30.0 `moor_value` bug).
+- Deleting a worktree through its junctions wipes the real folder (CLAUDE.md "Housekeeping").
+- More from the cloud era (failed attempts, method facts): `docs/cloud-knowledge.md`.
