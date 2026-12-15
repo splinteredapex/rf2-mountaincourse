@@ -1707,6 +1707,13 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       # L "wide opening", 60,009 L "wide road mouth"). ESTIMATED: the mouth from 60,000 (+-5 m).
       # One entry takes both mouths (near_tol_m 12: a section build may meet one mouth at 60,007).
       - {at_m: 59997, side: L, near_tol_m: 12, mouth_from_m: 60000, enabled: true, why: "Governor's Bridge: the ivy hedge runs to 60,000 (2023 1251.6-1252.4 s)"}
+      # Ballacraine approach, right (regressions 0.33.0; the film check height miss 10,660 R "not built" since 0.31.0): the
+      # map's two service tracks at 10,660 (22 m) and 10,668 (58 m) cut 7 m mouths each through the clipped hedge. SEEN
+      # 2023 onboard 219.6 s, the one red five-bar gate with brick piers in the hedge (the 2023 opening row at 10,650,
+      # drawn from the film), and 220.0-220.5 s, the clipped hedge running on unbroken from the gate to the bungalow's
+      # wide drive (row 10,682-10,696 R; the map's 10,699 service, kept). ESTIMATED: that the 10,660 track is that gate.
+      - {at_m: 10660, side: R, near_tol_m: 5, drop: true, enabled: true, why: "Ballacraine approach: the field gate is the film's at 10,650; the hedge runs on (2023 219.6-220.5 s)"}
+      - {at_m: 10668, side: R, near_tol_m: 5, drop: true, enabled: true, why: "Ballacraine approach: no opening between the gate and the bungalow's drive (2023 220.0-220.5 s)"}
   # Rough verges from the film survey (15 Dec, review-v0.29.0 finding 8, plan 7; pipeline/rough_verges.py): every 2023
   # row (high or med) on a grass-faced edge whose note says long, tall, rough, dry, overgrown or uncut grass, wildflowers
   # or bracken gets the hand entries' rough verge (verge_strips moor_verge, 2 m) and tussock clumps (moor_cover patches),

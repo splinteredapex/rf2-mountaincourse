@@ -150,6 +150,8 @@ def main():
                     help="metres a film building may be off along the road (film rows are placed to 20-60 m); 0 = strict")
     ap.add_argument("--from", dest="lo", type=float, default=None, help="only stations from here (m)")
     ap.add_argument("--to", dest="hi", type=float, default=None, help="only stations up to here (m)")
+    ap.add_argument("--end-inclusive", action="store_true",
+                    help="a film row also speaks for the bin its to_m starts (as 0.33.0 and before)")
     a = ap.parse_args()
     build = Path(a.build)
     out = Path(a.out) if a.out else build / "accuracy"
@@ -217,8 +219,15 @@ def main():
                 q = RANK.get((r.get("film", ""), r.get("confidence", "")), 0)
                 if not q:                   # 2025 low is not used by the generator
                     continue
+                # a row that ends on a bin's first metre (to_m 60,000) does not speak for that bin (end_exclusive,
+                # regressions 0.33.0): the generator draws a row's cells up to ceil(to_m / 10) (pipeline/scenery.py
+                # _survey_edges), so the next row's reading is the one built there; Governor's 60,000 L read hedge
+                # where the film's opening starts (2023 1252.0-1252.4 s). --end-inclusive = as 0.33.0
+                b_hi = int(min(s1, hi) // BIN) + 1
+                if not a.end_inclusive and s1 > s0 and s1 <= hi and s1 % BIN == 0:
+                    b_hi -= 1
                 for s in sides:
-                    for b in range(int(max(s0, lo) // BIN), int(min(s1, hi) // BIN) + 1):
+                    for b in range(int(max(s0, lo) // BIN), b_hi):
                         if q > rank.get((b, s), -1):
                             rank[(b, s)] = q
                             film[(b, s)] = (c, sb, r.get("film", ""), (r.get("notes") or "")[:60], r.get("confidence", ""), q)

@@ -611,6 +611,23 @@ alpha area at 29,870-30,030 (the taller hedge hides shrub cards).
 no stripes at 20-30 m); the Park Avenue hedge and the 29,905 R hedge. Renders: film | 0.31.0 | after sheets in the
 session scratch folder (not committed).
 
+**0.33.0 film-check regressions (15 Dec).** Four station-sides that agreed in 0.32.0 did not in 0.33.0; each is fixed
+in data or config, checked on section builds (`tools/film_check.py build/<section> --tag regr33_*`):
+
+| Station | Cause | Fix | Seen |
+| --- | --- | --- | --- |
+| 200 R | the Park Avenue row (205-258 R) took the whole 200-210 cell (cells are 10 m) | row from 210 | 2023 17.6-17.9 s: the rubble garden wall with its upright coping to about 205, the hedge reaching the pavement where it ends |
+| 4,380 R | the Union Mills hedge_bank row drew a leafy ivy face from the ground (`ivy_face`), losing the stone base 0.32.0 had | row redrawn as `stone_wall` 0.5 m, `top: h`, hedge to 2.5 m | 2023 115.6-116.3 s: ivy hedge on a low grey stone base after the dark rubble wall |
+| 10,680 R | the Ballacraine row ended at 10,680, 2 m short of the survey row; the 2 m survey stub was not drawn | row to 10,682 | 2023 219.6-220.5 s: the clipped hedge runs from the red gate to the bungalow's drive |
+| 60,000 L | the film check counted the hedge row ending at 60,000 for the 60,000-60,010 bin; the generator draws a row's cells to ceil(to/10), so the opening from 60,000 is right | `tools/accuracy_check.py` end-exclusive bins (`--end-inclusive` = as 0.33.0) | 2023 1252.0-1252.4 s: the hedge ends at the opening |
+
+Also: `scenery.junction_fixes` drops the map's service tracks at 10,660 and 10,668 R (no opening in the film between
+the gate at 10,650 and the drive at 10,682: 2023 219.6-220.5 s; the film check height miss 10,660 R since 0.31.0);
+`look: basis` on the 210, 10,620 and 59,919 rows (clipped, as the survey rows drew them). The end-exclusive bins move
+0.32.0's lap score 96.8 -> 97.3 % (55 station-sides to agree, 7 from agree: 370 R, 2,040 L, 9,270 L, 23,100 R,
+33,030 L, 49,640 R, 54,680 R, each a row that only touched the bin), so the first build checked with it lists those 7
+as regressions. ESTIMATED: the base's 0.5 m, that the 10,660 track is the film's gate.
+
 **Still open:** bare earth and red-earth scars where the notes put them (44,336-44,629 L, 51,491-51,850 L, 53,524 L) need
 a face material or a vertex mask by station (geometry), not the texture; the shaded hollow toe still reads as a dark band
 at 44,500 L (lighting of the profile, offline only so far). Both done in the next section.
