@@ -1584,6 +1584,19 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # bulge as an unclipped hedge; Kerrowmoar 669.5 s). ESTIMATED proportions (2023 film 358 s right, 461-467 s).
   # enabled: false = the flat lid and the clipped look at any height, as in v16v.
   hedge_form: {enabled: true, crown: 0.4, shoulder: 0.7, clipped_max_m: 1.8}
+  # hedge_face_uv (15 Dec, review-v0.33.0 finding 11 / plan item 7; docs/scenery.md "Faces pass"): the hedge face's
+  # v runs in metres along its own section (foot, bulge, shoulder, top edge, crown ridge). Before, v was the height a
+  # point stands at, and the crown faces took 0.4 m of v where they are 1-1.5 m across, so the sloping tops of tall
+  # hedge banks (36,620 R, 3,960 L) drew the leaves stretched up the slope in vertical streaks. No geometry change.
+  # enabled: false = as 0.33.0.
+  hedge_face_uv: {enabled: true}
+  # rock_cutting_face (15 Dec, review-v0.33.0 finding 11; docs/scenery.md "Faces pass"): a film rock_cutting's
+  # face (rings 0-1 of the rounded bank section) takes `tint` on the rock material and no tan earth blocks; the face
+  # growth is ferns, bramble and grass from `growth.from` of the height up, every 0.9-2.6 m x spacing_k (gorse and
+  # heather were drawn on it before). SEEN 2023 onboard 283.4 s (Laurel Bank 13,760-13,804 L): dark brown-grey layered
+  # rock, linY 0.5-0.7 of the shaded road's, bare below, ferns above. ESTIMATED: one tint for every cutting, the growth.
+  # enabled: false = as 0.33.0.
+  rock_cutting_face: {enabled: true, tint: [0.78, 0.75, 0.66], growth: {looks: [bracken, bramble, grass], p: [0.5, 0.25, 0.25], spacing_k: 2.2, from: 0.5}}
   # Manx banks (capture review 0.19.2 WP1, 13 Dec): hedge shells were in 43 % of the 500 captures, 2-3 m lime walls where
   # the films mostly show a sod bank about 1-1.5 m topped with gorse, bramble and low thorn. With this on:
   # - classes: the survey heights for film rows (replacing survey_heights.classes for these values): "high" (over
@@ -1771,6 +1784,13 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # times); ESTIMATED: width, mix, density, sizes. skip_m: the Mountain (its own moor). enabled: false = the hand list.
   rough_verges_survey: {enabled: true, join_m: 30, min_len_m: 25, skip_m: [[40900, 55400]], width_m: 2.0, to_edge_m: 4.0,
                         m2: 3.0, height_scale: 0.55, bank_moor: true,
+    # lowland_bank_face (15 Dec, review-v0.33.0 finding 4; pipeline/rough_verges.lowland_banks): the film sod banks of
+    # the rough stretches (bank_moor above, and the Brandish approach hand entry) were drawn in the Mountain's cut-bank
+    # face (moor_bank: tussocks and heather since moor_face_v2). SEEN, 2023 onboard 146.7, 152.7, 171.2, 377.9, 445.6,
+    # 474.3, 501.5, 540.7, 589.7, 693.3, 731.4 s: green long-grass banks with wildflowers, bracken, gorse, hawthorn, no
+    # heather (dry and straw-pale at 146.7 and 589.7 s). Now the lowland bank face (bank), the long-grass cards kept;
+    # the Gooseneck's inside (not rough) keeps the moor face. enabled: false = as 0.33.0.
+    lowland_bank_face: {enabled: true},
     # lush (fix32, 15 Dec; pipeline/rough_verges.py lush): the 2023 onboard at Brandish (1163.0-1168.8 s) shows the rough
     # verges and banks as dense green long grass with seed heads (June), where 0.31 drew tan straw tussocks (tint
     # [1.0, 0.9, 0.66] on the tawny tussock cells), sparse, on a tan moor-turf bank. Every rough stretch (hand and survey)

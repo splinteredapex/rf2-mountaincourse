@@ -365,6 +365,28 @@ texture_budget:
     bank_face_v2: {on: true, set: {materials.bank.colour: [92, 104, 60],
                                    materials.bank.macro: {gen: ground, tile_m: 16, var: 0.12, hue: 0.04, patches: [1.12, 1.05, 0.82]},
                                    cc0.details.sod.mix: {set: rock_wall_05, share: 0.05, scale_m: 0.8, soft: 0.4, brightness: 1.25}}}
+    # bank_face_v3 (15 Dec, review-v0.33.0 finding 3; docs/textures.md "Bank face v3"): bank_face_v2 went lighter and
+    # yellower (smc_bank_Alb mean 84, 98, 57 -> 91, 105, 61; hue 80 -> 76 degrees), and the Glen Helen bank (15,280 L)
+    # rendered lime (116, 134, 43 against the sunlit road's 140, 148, 140) where the 2023 frames show a dark green fern
+    # and grass bank. SEEN (2023 onboard, sRGB medians): shaded banks 306 s 30, 45, 20; 322 s 29, 41, 19; 445.6 s 33, 50,
+    # 23 (G/R 1.4-1.5); sunlit 358 s 104, 120, 69 (G/R 1.15, B/G 0.58): the films' banks are green, not straw-yellow.
+    # Now: colour [78, 94, 54] (a little under 0.32.0's, hue 84 degrees, the hedge face's 83), the verge patches
+    # [1.12, 1.05, 0.82] -> [1.05, 1.04, 0.92] (straw is the June verge's, not the face's). The v2 gains stay: macro var
+    # 0.12 and hue 0.04 (no teal blotches), stone 5 % of the grain. Same map sizes: +0 MB, no alpha. ESTIMATED: the levels
+    # (offline renders; the bank in shade under trees is a lighting matter, not the albedo). off = as bank_face_v2.
+    bank_face_v3: {on: true, set: {materials.bank.colour: [78, 94, 54],
+                                   materials.bank.macro: {gen: ground, tile_m: 16, var: 0.12, hue: 0.04, patches: [1.05, 1.04, 0.92]}}}
+    # wall_moor_v2 (15 Dec, review-v0.33.0 finding 3; docs/textures.md "Mountain wall albedo"): the Mountain walls'
+    # albedo (0.18.0's [78, 75, 70], linear 0.069, 0.63 of the road map's 0.110) read too dark against the films.
+    # SEEN (2023 onboard, wall face against the sunlit road in the same frame, linear Y): the Verandah 47,820-47,880 R in
+    # shade 0.07 (992.0 s) and 0.10-0.11 (993.1 s), Kate's 54,570 R in shade 0.083 (1126.5 s); the rubble wall 53,340-
+    # 53,400 L in sun 0.56-0.57 (1100.5 s, 1101.6 s; 0.59 at 53,440 L in 0.18.0). The 0.33.0 renders give 0.063 (Kate's,
+    # shade), 0.08 (53,300 L, shade) and 0.24 (53,300 L lit, --sun-az 100): about 1.1-1.3 x too dark in shade and well
+    # under the film in sun. Now [90, 86, 80] (the map's linear Y 0.075 -> 0.099, x1.33, 0.85 of the road; the same warm
+    # slate grey, G/R 0.96). Renders: Kate's 0.063-0.082 -> 0.076-0.097, 53,300 L in shade 0.080 -> 0.098, lit 0.24 -> 0.30.
+    # Same maps, same size: +0 MB, no alpha. ESTIMATED: the level between the shaded (x1.1-1.3) and sunlit (x1.4 or more)
+    # evidence. off = [78, 75, 70] as 0.33.0.
+    wall_moor_v2: {on: true, set: {materials.wall_moor.colour: [90, 86, 80]}}
     # moor_bank_face (15 Dec, mountain faces; docs/scenery.md "Mountain cut-bank faces"): the Mountain's cut slopes
     # (moor_bank: the face, top and back of every cut slope and moor sod bank above 230 m) drew the ground's own maps
     # (maps_of scrub): the moor mosaic, a TOP-DOWN view (tussocks as round clumps with dark rims, grey stones, sheep
@@ -381,6 +403,20 @@ texture_budget:
     # ESTIMATED: every share and size (frames and offline renders).
     moor_bank_face: {on: true, set: {materials.moor_bank.maps_of: null, materials.moor_bank.detail: moor_face,
                                      materials.moor_bank.macro: {gen: moor_face, tile_m: 32, size: 2048}}}
+    # moor_face_v2 (15 Dec, review-v0.33.0 finding 4 / plan item 3; docs/textures.md "Faces pass"): the
+    # cut-bank face read as smooth sand in 0.33.0, an even grey-brown speckle with soft blotches. CAUSE: the grain
+    # (moor_face) drew its blades as dotted lines (10 samples over 80-240 px: dots 8-24 px apart) 2 mm wide, spread
+    # evenly over the tile, with soft brightness tufts; at 3-15 m (and in the game's mips) that averages to a fine
+    # speckle, and the only structure left was the 0.12-0.5 m blotch noise and the macro's soft heather drifts (512 px
+    # overlay over 32 m). The films (2023 onboard 46,600 L, 52,640 L, 53,600 L, 54,450 L; survey 46,564 L "steep
+    # grass/heather bank") show separate tussocks and dark heather clumps 0.2-0.5 m, lit on top, shaded under and
+    # between, straw falling down the face. Now the grain is texgen.moor_tussock (detail moor_tussock: clumps of solid
+    # blades, heather clumps of dark woody shoots, shaded gaps; 4 m tile, 2048 px, in colour) and the IBL overlay
+    # 1024 px (3 cm a texel), and the macro adds soft 0.8 m clump tones and heather drifts (clump_heather; 0 = the 0.33.0
+    # macro). Colour [94, 91, 78] and vertex colour unchanged (moor_value untouched): map mean 93.5, 91.0, 76.9 -> 94.3,
+    # 91.2, 77.0. +1.0 MB (the overlay), no alpha. ESTIMATED: clump sizes and shares. on: false = 0.33.0.
+    moor_face_v2: {on: true, set: {materials.moor_bank.detail: moor_tussock, pbr.scenery.materials.moor_bank.overlay_px: 1024,
+                                   materials.moor_bank.macro: {gen: moor_face, tile_m: 32, size: 2048, clump_heather: 0.30, clump_m: 0.8}}}
 
 pbr:
   enabled: true
@@ -643,6 +679,10 @@ details:                      # shared fine textures: generator (pipeline/texgen
   moor_face: {gen: moor_face, tile_m: 2, size: 2048, normal: 0.7, luma_only: true}
   # earth_face (15 Dec, scenery.mountain_scars): bare earth on the Mountain's cut-bank faces, crumbly clods, a few stones,
   # runnels down the face, rootlets; brightness only (texgen.earth_face). ESTIMATED sizes.
+  # moor_tussock (15 Dec, texture_budget moor_face_v2): the Mountain's cut-bank faces as tussocks and heather clumps
+  # (texgen.moor_tussock, our own drawing): 4 m tile at 2048 px (2 mm a texel), in colour (multipliers on the material
+  # colour, normalised per channel, so the mean albedo is the material's). Used only with moor_face_v2 on.
+  moor_tussock: {gen: moor_tussock, tile_m: 4, size: 2048, normal: 0.8}
   earth_face: {gen: earth_face, tile_m: 2, size: 1024, normal: 0.9, luma_only: true}
   forest:    {gen: leaf_litter, tile_m: 2, size: 1024, normal: 1.0,
               photo: [polyhaven:mud_forest, polyhaven:forest_ground_04], keywords: [forest, leaves]}   # dark woodland floor (leaves_forest_ground was orange autumn litter)

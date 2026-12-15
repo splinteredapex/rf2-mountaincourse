@@ -435,7 +435,10 @@ def write_scenery(name, put, kind, dname, col, grain, macro, P, m, vcol, put_bc5
     if kind == "two_stage" and m.get("standard"):   # grain only, on the grain's UV set (UV_B)
         return standard_json(name, tex, P, m, uv="UV_B", vcol=vcol)
     if kind == "two_stage":
-        ov = _resize(macro, (512, 512)) if macro.shape[0] > 512 else macro
+        # overlay_px (pbr.scenery.materials.<name>, 15 Dec): the overlay's size, 512 by default (moor_bank 1024 with
+        # texture_budget moor_face_v2: its heather and straw drifts at 3 cm a texel instead of 6)
+        op = int(m.get("overlay_px", 512))
+        ov = _resize(macro, (op, op)) if macro.shape[0] > op else macro
         ov = np.clip(float(m.get("overlay", P.get("overlay", 1.0))) * (ov / ov.reshape(-1, 3).mean(0) - 1) * 0.5 + 0.5, 0, 1)
         ovl = ov @ [0.2126, 0.7152, 0.0722]
         ra = np.clip(0.5 + float(P.get("overlay_rough", 0.3)) * (ovl.mean() - ovl), 0, 1)   # darker = damper = smoother

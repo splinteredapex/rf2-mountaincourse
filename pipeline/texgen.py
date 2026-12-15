@@ -264,6 +264,139 @@ def moor_face(shape, size_m, rng, density=1.4, length=(0.08, 0.24), angle_sd=0.3
 
 
 
+MOOR_TUSSOCK_MEAN = np.zeros(3)
+
+
+def _blades(rgb, hgt, x0, y0, ang, L, width_px, col, h0, steps=4, curve=None, taper=True):
+    """Draw blades (painter's order, in the order given) from (x0, y0) px at angle `ang` (0 = +x, pi/2 = -y), length
+    L px, colour col (n, 3) brightening a little to the tip; height h0 (n,) + 0.2 along the blade. In place."""
+    h, w = hgt.shape
+    n = len(x0)
+    curve = np.zeros(n) if curve is None else curve
+    for j0 in range(0, n, 4000):
+        sl = slice(j0, j0 + 4000)
+        t = np.linspace(0, 1, max(steps, int(np.max(L[sl]) * 1.2) + 2))   # a sample every pixel: a line, not dots
+        a = ang[sl][:, None] + curve[sl][:, None] * t[None, :]
+        px = x0[sl][:, None] + np.cos(a) * L[sl][:, None] * t[None, :]
+        py = y0[sl][:, None] - np.sin(a) * L[sl][:, None] * t[None, :]
+        cc = col[sl][:, None, :] * (0.80 + 0.32 * t)[None, :, None]
+        for ox in range(-(width_px // 2), width_px - width_px // 2):
+            if taper and ox != 0:                       # the outer columns stop short: a pointed blade
+                m_ = t[None, :].repeat(px.shape[0], 0) < 0.6
+            else:
+                m_ = np.ones(px.shape, bool)
+            xi = (np.round(px).astype(int) + ox) % w
+            yi = np.round(py).astype(int) % h
+            rgb[yi[m_], xi[m_]] = np.broadcast_to(cc, px.shape + (3,))[m_]
+            hgt[yi[m_], xi[m_]] = np.broadcast_to(h0[sl][:, None] + 0.2 * t[None, :], px.shape)[m_]
+
+
+def moor_tussock(shape, size_m, rng, clumps_m2=16.0, r_m=(0.10, 0.26), heather=0.20, straw=0.45, blades=900,
+                 blade_m=(0.07, 0.22), blade_px=2, droop=0.55, gap=0.50, top_light=0.22, shoots=900, contrast=1.0,
+                 relief=0.03, gain=1.0):
+    """Grain v2 for the Mountain's cut-bank faces (moor_bank; texture_budget.items.moor_face_v2, 15 Dec 2026), seen
+    head-on at 3-15 m. moor_face (v1) drew blades 2 mm wide and 8-24 cm long laid evenly over the tile with soft
+    0.12-0.5 m brightness tufts: past 3 m the blades average out (the game's mips) and the face reads as an even
+    speckle with soft blotches, smooth sand (review-v0.33.0 finding 4). The films (2023 onboard 44,500 L, 46,600 L,
+    52,640 L, 53,600 L, 54,450 L) show the face as separate tussocks and heather clumps, 0.2-0.5 m, each lit on top and
+    shaded underneath, with shadowed gaps between and straw falling down the face.
+    Here, in colour (not luma only; normalised per channel, so the material's colour sets the mean):
+      tussocks  `clumps_m2` clumps a square metre, radius `r_m`; each a fan of `blades` blades `blade_m` long and
+                `blade_px` px wide (3 mm at 2048 px over 2 m) rising from its foot and drooping down the face
+                (`droop`); green, olive and straw (`straw` of the blades dead), lit on top (`top_light`)
+      heather   `heather` of the clumps are heather instead: dark brown-olive woody shoots (`shoots` short twigs a
+                clump), no straw
+      gaps      between clumps: shaded litter and moss at `gap` of the blades' mean, green-brown, never black
+    `relief` (m) sets the normal map's clump domes. `gain` scales the map (1 = mean 1 per channel; below 1 keeps the
+    linear mean albedo when the contrast raises it). SEEN: the kinds, that they grow in clumps, the shaded gaps.
+    ESTIMATED: every size, share and colour."""
+    h, w = shape
+    W, H = size_m
+    pxm = w / W                                                   # px a metre
+    n = max(4, int(W * H * clumps_m2))
+    f1, f2, idx, npts = cells(shape, size_m, n, rng, jitter=1.0)
+    # the clump centres again (cells() does not return them): rebuild from the same draw is not possible, so place
+    # the clumps from the cell index's centroid
+    yy, xx = np.mgrid[0:h, 0:w]
+    cx = np.zeros(npts); cy = np.zeros(npts); cnt = np.bincount(idx.ravel(), minlength=npts).astype(float)
+    # circular means (the tile wraps)
+    for arr, pos, size in ((cx, xx, w), (cy, yy, h)):
+        th = pos.ravel() / size * 2 * np.pi
+        s_ = np.bincount(idx.ravel(), np.sin(th), npts); c_ = np.bincount(idx.ravel(), np.cos(th), npts)
+        arr[:] = (np.arctan2(s_, c_) % (2 * np.pi)) / (2 * np.pi) * size
+    rad = rng.uniform(*r_m, npts) * pxm
+    is_h = rng.random(npts) < heather
+    rad[is_h] *= 1.25
+    # gaps: shaded litter, moss and dead grass, mottled at 2-10 cm
+    # colours are multipliers on the material's colour (which sets the mean; moor_film [94, 91, 78] is near-neutral and
+    # the vertex colour makes it olive), so they are drawn around grey and each kind is set by its ratios to the drawn
+    # mean: grass G/R about 1.1 x, straw about 0.95 x with B/G 0.9 x (yellow, not pink), heather a little brown, the
+    # shaded gaps a little blue (shade)
+    gcol = np.array([[0.46, 0.47, 0.41], [0.40, 0.42, 0.37], [0.50, 0.48, 0.42]])
+    gm = noise(shape, size_m, rng, f_lo=8, f_hi=60, beta=1.0)
+    rgb = mix(gcol[0], gcol[1], np.clip(gm * 0.5 + 0.5, 0, 1))
+    rgb = mix(rgb, gcol[2], np.clip(noise(shape, size_m, rng, f_lo=3, f_hi=20, beta=1.2) - 0.6, 0, 1))
+    rgb = rgb * (gap / 0.46)
+    hgt = np.zeros(shape)
+    order = rng.permutation(npts)
+    # grass tussocks: blade bases within the inner 60 % of the clump, leaning out and drooping down the face (+y)
+    gcols = np.array([[0.90, 1.03, 0.80], [0.96, 1.08, 0.84], [0.82, 0.95, 0.74], [1.00, 1.12, 0.86],
+                      [1.20, 1.17, 0.84], [1.10, 1.06, 0.78], [1.32, 1.29, 0.95]])
+    gw = np.array([1.0, 0.9, 0.8, 0.6, straw * 2.2, straw * 1.8, straw * 1.0])
+    hcols = np.array([[0.60, 0.58, 0.45], [0.68, 0.64, 0.49], [0.54, 0.56, 0.43], [0.76, 0.72, 0.55], [0.58, 0.60, 0.45]])
+    hw = np.array([1.0, 0.9, 0.7, 0.5, 0.5])
+    X0, Y0, A, Lp, C, H0, CV = [], [], [], [], [], [], []
+    for rank, k in enumerate(order):
+        r = rad[k]
+        if is_h[k]:
+            m = int(shoots * (r / (0.16 * pxm)) ** 2)
+            th = rng.uniform(0, 2 * np.pi, m)
+            ph = rng.uniform(0, 2 * np.pi, 3)                     # ragged outline: lobes 2-5 round the clump
+            lobe = 1 + 0.22 * np.sin(2 * th + ph[0]) + 0.16 * np.sin(3 * th + ph[1]) + 0.10 * np.sin(5 * th + ph[2])
+            rr = r * np.sqrt(rng.random(m)) * lobe
+            X0.append(cx[k] + rr * np.cos(th)); Y0.append(cy[k] + rr * np.sin(th) * 0.85)
+            A.append(rng.uniform(0, 2 * np.pi, m))                # twiggy: every way
+            Lp.append(rng.uniform(0.015, 0.05, m) * pxm)
+            col = hcols[rng.choice(len(hcols), m, p=hw / hw.sum())] * rng.uniform(0.75, 1.2, m)[:, None]
+            # the top of the clump lighter, the underside darker
+            col = col * (1 + top_light * np.clip(-(Y0[-1] - cy[k]) / r, -1, 1))[:, None]
+            C.append(col); H0.append(rank / npts + 0.3 * (1 - rr / r)); CV.append(rng.normal(0, 0.6, m))
+        else:
+            m = int(blades * (r / (0.16 * pxm)) ** 2)
+            rr = r * 0.6 * np.sqrt(rng.random(m)); th = rng.uniform(0, 2 * np.pi, m)
+            bx, by = cx[k] + rr * np.cos(th) * 0.85, cy[k] + rr * np.sin(th) * 1.2 - 0.15 * r   # taller than wide
+            # out from the centre, then down the face: angle between radial and straight down (-pi/2 in py terms)
+            radial = np.arctan2(-(by - cy[k]), bx - cx[k])
+            up = np.pi / 2 + rng.normal(0, 0.35, m)               # grass first rises (image -y)...
+            a0 = np.where(rng.random(m) < droop, -np.pi / 2 + rng.normal(0, 0.45, m), up)   # ...then flops down (+y)
+            ang = np.angle(np.exp(1j * a0) * 0.6 + np.exp(1j * radial) * 0.4)
+            X0.append(bx); Y0.append(by); A.append(ang)
+            Lp.append(rng.uniform(*blade_m, m) * pxm * (0.6 + 0.4 * (1 - rr / (0.6 * r + 1e-9))))
+            sk = np.clip(straw + rng.normal(0, 0.22), 0.02, 0.9)          # this clump's share of dead blades
+            gk = gw * np.r_[np.full(4, 1 - sk), np.full(3, sk)] / np.r_[np.full(4, max(1 - straw, 1e-3)), np.full(3, max(straw, 1e-3))]
+            col = gcols[rng.choice(len(gcols), m, p=gk / gk.sum())] * rng.uniform(0.78, 1.15, m)[:, None]
+            col = col * rng.uniform(0.85, 1.12)                               # clump to clump
+            col = col * (1 + top_light * np.clip(-(by - cy[k]) / r, -1, 1))[:, None]
+            C.append(col); H0.append(rank / npts + 0.3 * (1 - rr / r) + rng.random(m) * 0.05)
+            CV.append(rng.normal(0, 0.35, m))
+    X0, Y0, A, Lp, C, H0, CV = (np.concatenate(v) for v in (X0, Y0, A, Lp, C, H0, CV))
+    hb = np.zeros(shape)
+    _blades(rgb, hb, X0, Y0, A, Lp, blade_px, C, H0 + 0.01, curve=CV)
+    cov = hb > 0
+    # gaps shaded: darker where far from any clump edge; clumps shaded by their own dome (AO toward the foot)
+    dome = np.clip(1 - f1 / rad[idx], 0, 1)
+    ao = np.where(cov, 0.62 + 0.45 * dome, 1.0)
+    rgb = rgb * ao[..., None]
+    rgb = blur(rgb, 0.6)
+    m0 = rgb.reshape(-1, 3).mean(0)
+    MOOR_TUSSOCK_MEAN[:] = m0                   # the drawn mean before normalising (G/R, B/G against the material colour)
+    rgb = norm_rgb(rgb)
+    if contrast != 1.0:
+        rgb = 1.0 + (rgb - 1.0) * contrast
+    height = (dome ** 0.7) * relief + blur(np.where(cov, hb - np.floor(hb), 0), 1.0) * 0.004
+    return dict(rgb=np.clip(rgb, 0.02, None) * gain, height=height, rough=np.full(shape, 0.93))
+
+
 def earth_face(shape, size_m, rng, clods=1.0, stones=0.12, runnels=0.18, roots=0.10, relief=0.008, contrast=1.0):
     """Grain for bare earth on the Mountain's cut-bank faces (moor_earth; mountain scars, 15 Dec 2026): the cut face
     of a peaty mineral soil seen side-on at 3-30 m. Crumbly clods 2-8 cm (lit tops, shaded between, no black joints),
@@ -594,7 +727,7 @@ def hedge_mass(shape, size_m, rng, **kw):
     return leafart.hedge_mass(shape, size_m, rng, **kw)
 
 
-DETAIL = {f.__name__: f for f in (leaf_mass, hedge_mass, bark_smooth, bark_birch, bark_plates, tarmac_grain, paint_grain, concrete, grass, moorland, moor_face, earth_face, leaf_litter, soil_gravel,
+DETAIL = {f.__name__: f for f in (leaf_mass, hedge_mass, bark_smooth, bark_birch, bark_plates, tarmac_grain, paint_grain, concrete, grass, moorland, moor_face, moor_tussock, earth_face, leaf_litter, soil_gravel,
                                   stone_wall, sod_bank, render, brick, slate_roof, bark, foliage, straw, vinyl,
                                   metal, timber, rock_face, water, flat, chain_link, cladding, boards)}
 
@@ -929,7 +1062,7 @@ def macro_moor_mosaic(shape, size_m, rng, tussock_per_m2=1.3, tussock_r=(0.16, 0
 
 
 def macro_moor_face(shape, size_m, rng, heather=0.22, bilberry=0.07, bracken=0.06, straw=0.30, peat=0.0,
-                    streak=0.28, contrast=1.0):
+                    streak=0.28, contrast=1.0, clump_heather=0.0, clump_m=0.8, clump_gap=0.12, clump_tone=0.10):
     """The Mountain's cut-bank faces (moor_bank; mountain faces, 15 Dec 2026), seen side-on at 2-30 m. The faces drew
     the ground's mosaic (macro_moor_mosaic), a top-down view: tussocks as round clumps with dark rims, sheep paths, grey
     stones and peat scars, and a blue-grey 7-40 m drift. Stood up on a face at 5-30 m those read as cobbles in a raw cut
@@ -981,6 +1114,32 @@ def macro_moor_face(shape, size_m, rng, heather=0.22, bilberry=0.07, bracken=0.0
         pn = noise(shape, size_m, rng, f_lo=0.3, f_hi=2.0, beta=1.8).astype(f32)
         pmask = np.clip((pn - (3.6 - peat * 60)) * 3.0, 0, 1)
         rgb = rgb + (peat_c - rgb) * pmask[..., None]
+    if clump_heather > 0:
+        # clumps (moor_face_v2, 15 Dec): the face as separate clumps `clump_m` across, as the films show it at 3-15 m
+        # (2023 onboard 53,600 L, 54,450 L): `clump_heather` of them dark heather (more inside the heather drifts), the
+        # rest grass and straw a little lighter or darker each (`clump_tone`), shaded where two clumps meet
+        # (`clump_gap`). The grain (texgen.moor_tussock) draws what is inside a clump.
+        W_, H_ = size_m
+        n_ = max(16, int(W_ * H_ / (clump_m ** 2 * 0.8)))
+        c1, c2, ci, cn = cells(shape, size_m, n_, rng, stretch=(1.0, 1.0 / (1.0 + 0.6 * float(streak))))
+        ht = np.zeros(cn, f32)
+        np.add.at(ht, ci.ravel()[::97], (hmask.ravel()[::97] > 0.3).astype(f32))
+        cnt = np.bincount(ci.ravel()[::97], minlength=cn).astype(f32)
+        hshare = ht / np.maximum(cnt, 1)                                   # the clump's share inside a heather drift
+        is_h = rng.random(cn) < np.clip(clump_heather + 0.5 * (hshare - hshare.mean()), 0, 0.9)
+        tone = (1 + clump_tone * rng.uniform(-1, 1, cn)).astype(f32)
+        hc = (heath * rng.uniform(0.85, 1.1, cn)[:, None]).astype(f32)
+        edge = np.clip((c2 - c1) / (0.08 * clump_m), 0, 1).astype(f32)      # 0 where two clumps meet
+        px_ = shape[1] / W_                                                    # texels a metre
+        rag = noise(shape, size_m, rng, f_lo=2.0 / clump_m, f_hi=8.0 / clump_m, beta=1.0).astype(f32)
+        hm = blur(is_h[ci].astype(f32), 0.05 * clump_m * px_)                 # soft, ragged clump outlines, no polygons
+        hm = np.clip((hm - 0.5 + 0.18 * rag) * 3.0 + 0.5, 0, 1).astype(f32)
+        tf = blur(tone[ci], 0.08 * clump_m * px_).astype(f32)
+        hcf = blur(hc[ci], 0.05 * clump_m * px_).astype(f32)
+        rgb = rgb * tf[..., None]
+        rgb = rgb + (hcf - rgb) * (hm * (0.6 + 0.3 * edge))[..., None]
+        rgb = rgb * (1 - clump_gap * (1 - edge) * (0.6 + 0.4 * np.clip(rag + 0.5, 0, 1)))[..., None]
+        del c1, c2, ci, edge, rag, hm, tf, hcf
     if contrast != 1.0:
         m = rgb.reshape(-1, 3).mean(0)
         rgb = m + (rgb - m) * contrast

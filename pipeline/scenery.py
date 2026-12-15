@@ -1900,6 +1900,20 @@ class Scenery:
             q = dd[j] + un[j] * cr_o[j]
             return P(q[0], q[1], zz[j] + h[j] + crown[j])
         ua = si
+        vrow = None
+        if (self.c.get("hedge_face_uv") or {}).get("enabled", False):
+            # hedge_face_uv (15 Dec, review-v0.33.0 finding 11): v in metres along the section (row to row, then to the
+            # crown), not the row's height; the top-edge-to-crown face took 0.3 m of v over up to a metre of slope, so
+            # the near tops of tall hedge banks showed the leaves stretched up the slope (vertical streaks, 36,620 R)
+            vrow = {}
+            for sg in (1.0, -1.0):
+                rw = rows[sg]
+                prs = [np.c_[un * sg * np.asarray(o)[:, None], np.asarray(hh)] for o, hh in rw]
+                prs.append(np.c_[un * cr_o[:, None], h + crown])
+                vs_ = [np.full(len(si), 0.2 + float(rw[0][1][0]))]
+                for q in range(1, len(prs)):
+                    vs_.append(vs_[-1] + np.linalg.norm(prs[q] - prs[q - 1], axis=1))
+                vrow[sg] = vs_
         for j in range(len(si) - 1):
             tn_ = None if tint is None else tuple(float(v_) for v_ in (tint[j] + tint[j + 1]) / 2)
             for sg in (1.0, -1.0):
@@ -1908,13 +1922,21 @@ class Scenery:
                 u_ = 0.0 if sg > 0 else 37.3
                 for q in range(len(rw) - 1):
                     (o0, h0), (o1, h1) = rw[q], rw[q + 1]
+                    if vrow is not None:
+                        v0a, v0b, v1a, v1b = vrow[sg][q][j], vrow[sg][q][j + 1], vrow[sg][q + 1][j], vrow[sg][q + 1][j + 1]
+                    else:
+                        v0a, v0b, v1a, v1b = 0.2 + h0[j], 0.2 + h0[j + 1], 0.2 + h1[j], 0.2 + h1[j + 1]
                     m.face([pt(o0, h0, j, sg), pt(o0, h0, j + 1, sg), pt(o1, h1, j + 1, sg), pt(o1, h1, j, sg)], nn + up * (0.2 * q),
-                           [(ua[j] + u_, 0.2 + h0[j]), (ua[j + 1] + u_, 0.2 + h0[j + 1]), (ua[j + 1] + u_, 0.2 + h1[j + 1]), (ua[j] + u_, 0.2 + h1[j])],
+                           [(ua[j] + u_, v0a), (ua[j + 1] + u_, v0b), (ua[j + 1] + u_, v1b), (ua[j] + u_, v1a)],
                            tint=tn_)
                 # top edge to the crown
                 (o0, h0) = rw[-1]
+                if vrow is not None:
+                    v0a, v0b, v1a, v1b = vrow[sg][-2][j], vrow[sg][-2][j + 1], vrow[sg][-1][j], vrow[sg][-1][j + 1]
+                else:
+                    v0a, v0b, v1a, v1b = 0.2 + h0[j], 0.2 + h0[j + 1], 0.5 + h0[j], 0.5 + h0[j + 1]
                 m.face([pt(o0, h0, j, sg), pt(o0, h0, j + 1, sg), cpt(j + 1), cpt(j)], up + nn * 0.4,
-                       [(ua[j] + u_, 0.2 + h0[j]), (ua[j + 1] + u_, 0.2 + h0[j + 1]), (ua[j + 1] + u_, 0.5 + h0[j + 1]), (ua[j] + u_, 0.5 + h0[j])],
+                       [(ua[j] + u_, v0a), (ua[j + 1] + u_, v0b), (ua[j + 1] + u_, v1b), (ua[j] + u_, v1a)],
                        tint=tn_)
         for j, sgn in ((0, -1.0), (len(si) - 1, 1.0)):       # the ends: a fan about the section's middle
             t_ = (dd[min(j + 1, len(si) - 1)] - dd[max(j - 1, 0)])
@@ -5054,6 +5076,39 @@ class Scenery:
             # earth and stone under the clipped hedge; no hedge in either film stands on a bright turf step). ESTIMATED tint.
             shaded = (0.86, 0.76, 0.62) if under_hedge else None
             shaded_top = (0.72, 0.74, 0.62) if under_hedge else None     # the turf shoulder under the leaves: dull, not lawn
+            rcf_ = self.c.get("rock_cutting_face") or {}
+            if mat == "rock" and rcf_.get("enabled", False):
+                # rock_cutting_face (15 Dec, review-v0.33.0 finding 11): the cutting's face is dark layered shale, not
+                # pale grey with the bank's tan earth blocks across it (earth_k read as brown vertical slabs at Laurel
+                # Bank 13,760-13,804 L). SEEN 2023 onboard 283.4 s: rock linY 0.04-0.06 against the road's 0.085 in the
+                # same shade (0.5-0.7 of the road; 0.33.0 drew 0.85), brown-grey (G/R 0.91-1.0, B/G 0.66-0.80).
+                # ESTIMATED: one tint for every cutting (the film rows name brown shale, slate and earth).
+                shaded = tuple(float(v_) for v_ in rcf_.get("tint", (0.78, 0.75, 0.66)))
+                earth_k = np.zeros(len(d), bool)
+        hv_ = None
+        if shaggy and (self.c.get("hedge_face_uv") or {}).get("enabled", False):
+            # hedge_face_uv (15 Dec, review-v0.33.0 finding 11 / plan item 7): v in metres along the face's own section
+            # (foot, bulge, shoulder, top edge, crown), not the height the point stands at. The crown faces ran v over
+            # 0.4 m where they are 1-1.5 m across (from the top edge, lean x the half-width out, to the ridge), so on a
+            # tall hedge bank (36,620 R, 3,960 L) the sloping top showed the leaves stretched 3 x up the slope: vertical
+            # streaks. off = v by height, as 0.33.0.
+            hv_ = {}
+            for E, Et, M_, sg_ in ((L, Lt, Lm, 1.0), (R, Rt, Rm, -1.0)):
+                e3 = np.c_[E, z - 0.2]
+                m3 = np.c_[M_, z + 0.45 * hk]
+                t3 = np.c_[Et, z + hk]
+                vM = np.linalg.norm(m3 - e3, axis=1)
+                if Ls is not None:
+                    s3 = np.c_[Ls if sg_ > 0 else Rs, z + 0.78 * hk]
+                    vS = vM + np.linalg.norm(s3 - m3, axis=1)
+                    vT = vS + np.linalg.norm(t3 - s3, axis=1)
+                else:
+                    vS = None
+                    vT = vM + np.linalg.norm(t3 - m3, axis=1)
+                vC = None
+                if crown_h is not None:
+                    vC = vT + np.linalg.norm(np.c_[crown_xy, z + hk + crown_h] - t3, axis=1)
+                hv_[sg_] = (vM, vS, vT, vC, np.linalg.norm(t3 - e3, axis=1))
         for k in range(len(d) - 1):
             zb0, zb1 = z[k] - 0.2, z[k + 1] - 0.2
             zt0, zt1 = z[k] + hk[k], z[k + 1] + hk[k + 1]
@@ -5073,23 +5128,29 @@ class Scenery:
                 for E, Et, M_, sg_, u_ in ((L, Lt, Lm, 1.0, 0.0), (R, Rt, Rm, -1.0, 37.3)):
                     ua, ub = s_all[k] + u_, s_all[k + 1] + u_
                     va, vb = 0.2 + 0.45 * hk[k], 0.2 + 0.45 * hk[k + 1]
+                    vta, vtb = 0.2 + hk[k], 0.2 + hk[k + 1]              # v at the top edge
+                    if hv_ is not None:                                   # hedge_face_uv: metres along the section
+                        vM_, vS_, vT_, _vC, vP_ = hv_[sg_]
+                        va, vb = vM_[k], vM_[k + 1]
+                        vta, vtb = vT_[k], vT_[k + 1]
                     if veg and sg_ != sg_f:     # the face away from the road: one plain face (pays for the growth, item 5)
+                        pa, pb = (vP_[k], vP_[k + 1]) if hv_ is not None else (vta, vtb)
                         m.face([P(*E[k], zb0), P(*E[k + 1], zb1), P(*Et[k + 1], zt1), P(*Et[k], zt0)], nn * sg_,
-                               [(ua, 0.0), (ub, 0.0), (ub, 0.2 + hk[k + 1]), (ua, 0.2 + hk[k])], tint=tn_)
+                               [(ua, 0.0), (ub, 0.0), (ub, pb), (ua, pa)], tint=tn_)
                         continue
                     m.face([P(*E[k], zb0), P(*E[k + 1], zb1), P(*M_[k + 1], zm1), P(*M_[k], zm0)], nn * sg_,
                            [(ua, 0.0), (ub, 0.0), (ub, vb), (ua, va)], tint=tn_)
                     if Ls is not None and (sg_ == sg_f or not veg):
                         S_ = Ls if sg_ > 0 else Rs
                         zs0, zs1 = z[k] + 0.78 * hk[k], z[k + 1] + 0.78 * hk[k + 1]
-                        vs0, vs1 = 0.2 + 0.78 * hk[k], 0.2 + 0.78 * hk[k + 1]
+                        vs0, vs1 = (vS_[k], vS_[k + 1]) if hv_ is not None else (0.2 + 0.78 * hk[k], 0.2 + 0.78 * hk[k + 1])
                         m.face([P(*M_[k], zm0), P(*M_[k + 1], zm1), P(*S_[k + 1], zs1), P(*S_[k], zs0)], nn * sg_,
                                [(ua, va), (ub, vb), (ub, vs1), (ua, vs0)], tint=tn_)
                         m.face([P(*S_[k], zs0), P(*S_[k + 1], zs1), P(*Et[k + 1], zt1), P(*Et[k], zt0)], nn * sg_ + up_vec() * 0.5,
-                               [(ua, vs0), (ub, vs1), (ub, 0.2 + hk[k + 1]), (ua, 0.2 + hk[k])], tint=tn_)
+                               [(ua, vs0), (ub, vs1), (ub, vtb), (ua, vta)], tint=tn_)
                         continue
                     m.face([P(*M_[k], zm0), P(*M_[k + 1], zm1), P(*Et[k + 1], zt1), P(*Et[k], zt0)], nn * sg_,
-                           [(ua, va), (ub, vb), (ub, 0.2 + hk[k + 1]), (ua, 0.2 + hk[k])], tint=tn_)
+                           [(ua, va), (ub, vb), (ub, vtb), (ua, vta)], tint=tn_)
             elif bank_round:        # a sod hedge: steep lower face, battered upper face, rounded shoulder, ridge
                 ua, ub = s_all[k], s_all[k + 1]
                 nr_ = nn * sg_f
@@ -5125,8 +5186,13 @@ class Scenery:
                 tn_ = None if tint_k is None else tuple(float(v_) for v_ in (tint_k[k] + tint_k[k + 1]) / 2)
                 ua, ub = s_all[k], s_all[k + 1]
                 for Et, sg_, u_ in ((Lt, 1.0, 0.0), (Rt, -1.0, 37.3)):
+                    if hv_ is not None:                   # hedge_face_uv: the crown's own width, not 0.4 m
+                        _a, _b, vT_, vC_, _p = hv_[sg_]
+                        cuv = [(ua + u_, vT_[k]), (ub + u_, vT_[k + 1]), (ub + u_, vC_[k + 1]), (ua + u_, vC_[k])]
+                    else:
+                        cuv = [(ua + u_, 0.2 + hk[k]), (ub + u_, 0.2 + hk[k + 1]), (ub + u_, 0.6 + hk[k + 1]), (ua + u_, 0.6 + hk[k])]
                     top_m.face([P(*Et[k], zt0), P(*Et[k + 1], zt1), P(*crown_xy[k + 1], zc1), P(*crown_xy[k], zc0)], nn * sg_ * 0.6 + up_vec(),
-                               [(ua + u_, 0.2 + hk[k]), (ub + u_, 0.2 + hk[k + 1]), (ub + u_, 0.6 + hk[k + 1]), (ua + u_, 0.6 + hk[k])], tint=tn_)
+                               cuv, tint=tn_)
             elif w > 0.1:
                 top_m.face([P(*Lt[k], zt0), P(*Lt[k + 1], zt1), P(*Rt[k + 1], zt1), P(*Rt[k], zt0)], up_vec())
         for k, s in ((0, -1), (len(d) - 1, 1)):
@@ -5271,6 +5337,18 @@ class Scenery:
                 looks_f, p_f = ["bracken", "gorse", "heather"], ([0.7, 0.2, 0.1] if mat == "bank" else [0.25, 0.5, 0.25])
                 k_f = 1.0 if mat == "bank" else 1.8
                 ra_, rb_ = [1.0, 0.32], [0.0, 1.0]
+            rcg_ = (self.c.get("rock_cutting_face") or {}) if mat == "rock" else {}
+            f_lo = 0.0
+            if rcg_.get("enabled", False):
+                # rock_cutting_face: ferns, bramble and grass hang from the top of the cutting; the lower face is bare
+                # rock (SEEN 2023 283.4 s, Laurel Bank; 324.1 s "brown shale rock face with fern fringe"). Gorse and
+                # heather are moorland plants, not a wooded glen's. ESTIMATED: the mix and spacing.
+                g_ = rcg_.get("growth") or {}
+                looks_f = list(g_.get("looks", ["bracken", "bramble", "grass"]))
+                p_f = np.asarray(g_.get("p", [0.5, 0.25, 0.25]), float)
+                p_f = list(p_f / p_f.sum())
+                k_f = float(g_.get("spacing_k", 2.2))
+                f_lo = float(g_.get("from", 0.5))
             at = rr.uniform(0, hi_f)
             while at < s_all[-1]:
                 kk_ = min(int(np.searchsorted(s_all, at)), len(d) - 1)
@@ -5296,7 +5374,7 @@ class Scenery:
                     bank_clump(sh, P, rr, look, x_, y_, zf, rr.uniform(0.5, 1.0) * (1.15 if look == "bracken" else 1.0),
                                rr.uniform(0.55, 1.0) * (1.25 if big_ else 1.0), sg_f * un2, slope_)
                 else:
-                    f_ = rr.uniform(0.0, 0.85)                 # how far up the face
+                    f_ = rr.uniform(f_lo, 0.85 if f_lo < 0.85 else 0.97)    # how far up the face
                     out_ = hw_ * float(np.interp(f_, rb_, ra_)) + 0.05
                     x_ = float(np.interp(at, s_all, d[:, 0])) + sg_f * un2[0] * out_
                     y_ = float(np.interp(at, s_all, d[:, 1])) + sg_f * un2[1] * out_
