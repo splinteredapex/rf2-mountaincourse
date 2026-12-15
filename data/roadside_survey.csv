@@ -2324,9 +2324,9 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 9953,10039,R,edge,sod_bank,mid,2,grass verge and bank with ivy-clad trees,high,video_car2022,629.7,634.6
 9960,10043,L,trees,trees_back,,,trees over the wall,med,video_2023,205.9,207.7
 9960,9983,R,edge,hedge_bank,high,1,dense hedge/trees,high,video_2023,205.9,206.4
-9977,10033,L,edge,sod_bank,high,1,grass bank,med,video_harrison,171.5,172.7
+9977,10033,L,edge,sod_bank,high,1,"grass bank | 0.35.1 fix: contradicted by the frames: the 2023 onboard (205.9-206.6 s) and the 2022 car film (629.7-634.1 s) both show one long smooth white-painted wall at the edge line along 9,983-10,045 L; Harrison 171.8-172.2 s is tilted and the fairing hides the near edge, the grass is the field slope above the wall. Kept at low (not scored).",low,video_harrison,171.5,172.7
 9981,10010,R,edge,hedge,mid,1,,med,video_harrison,171.6,172.2
-9983,10048,L,edge,rendered_wall,high,1,long white painted wall with blue end panel; may be temporary hoarding or bridge wall,low,video_2023,206.4,207.8
+9983,10048,L,edge,rendered_wall,high,1,"long white painted wall with blue end panel | 0.35.1 fix: a permanent wall, not hoarding: SEEN 2023 onboard 205.7-206.6 s and the 2022 car film 629.7-634.1 s (April, no race kit: the same smooth white wall at the edge line). Was low, ""may be temporary hoarding or bridge wall"".",high,video_2023,206.4,207.8
 9983,10001,R,edge,sod_bank,high,2,grass verge then ivy hedge bank,high,video_2023,206.4,206.8
 9991,10010,R,building,house_detached,,5+,white house beyond hedge,low,video_harrison,171.8,172.2
 10001,10063,R,edge,hedge_bank,high,1,grass verge then hedge; drain grates on the road edge,med,video_2023,206.8,208.1
@@ -2928,7 +2928,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 12987,13094,L,edge,bridge_parapet,mid,1,white painted concrete parapet with kerb; marshals behind,high,video_2023,268.4,269.1
 12996,13026,L,furniture,road_sign,,,green direction header over a brown tourist sign (Tynwald Mills / camping etc.; 799.7-801.2 s),high,video_car2022,800.0,801.5
 13000,13026,L,edge,unclear,,,"edge not resolved in the 2022 film here (motion blur, glare or a passing vehicle); estimated: see neighbouring rows",low,video_car2022,800.2,801.5
-13002,13132,R,edge,bridge_parapet,mid,2,white painted concrete parapet with kerb stones; sign board on post and portable toilet behind,high,video_2023,268.5,269.6
+13002,13131,R,edge,bridge_parapet,mid,2,white painted concrete parapet with kerb stones; sign board on post and portable toilet behind,high,video_2023,268.5,269.6
 13026,13055,L,edge,sod_bank,low,1,grass verge and low bank,high,video_car2022,801.5,803.0
 13032,13063,R,furniture,road_sign,,,sign on post with solar panel,high,video_2023,268.7,268.9
 13045,13049,R,edge,unclear,,,"edge not resolved in the 2022 film here (motion blur, glare or a passing vehicle); estimated: see neighbouring rows",low,video_car2022,802.5,802.7
@@ -2947,158 +2947,158 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 13103,13103,L,opening,junction_lane,,,mouth of the side road surveyed at this station,high,video_car2022,805.4,805.4
 13109,13109,L,opening,junction_road,,,side road left with hatched lines and yellow barrier across mouth beside white house,med,video_2023,269.2,269.2
 13109,13109,L,side_road,houses_both,,,white house and railings left; seen 25 m; falls gently,low,video_2023,269.2,269.2
-13115,13131,L,edge,unclear,,,side road mouth beside white house with railing,low,video_2023,269.3,269.6
+13115,13130,L,edge,unclear,,,side road mouth beside white house with railing,low,video_2023,269.3,269.6
 13115,13135,L,edge,stone_wall,low,0,low wall with black railings and conifers,high,video_car2022,806.0,807.1
-13120,13148,L,building,house_detached,,3-5,white rendered house with slate roof and white railings,high,video_2023,269.4,269.9
+13120,13146,L,building,house_detached,,3-5,white rendered house with slate roof and white railings,high,video_2023,269.4,269.9
 13123,13159,L,edge,hedge,high,1,,low,video_harrison,225.8,226.3
 13123,13123,R,furniture,road_sign,,,speed-limit roundel on leaning pole,med,video_harrison,225.8,225.8
 13126,13145,L,building,cottage,high,8,"white cottage behind conifers, timber field gate at 13140",high,video_car2022,806.6,807.6
 13126,13160,R,edge,stone_wall,low,0,low dark stone wall with field and post-and-rail fence behind,high,video_car2022,806.6,808.4
-13131,13165,L,edge,hedge_bank,high,3-5,dark hedge and trees; gate at far end,med,video_2023,269.6,270.2
-13131,13192,R,edge,stone_wall,mid,2,slate dry stone wall about 1 m; field beyond with trees,high,video_2023,269.6,270.7
-13131,13131,R,furniture,road_sign,,,green direction sign on white wall,high,video_2023,269.6,269.6
+13130,13163,L,edge,hedge_bank,high,3-5,dark hedge and trees; gate at far end,med,video_2023,269.6,270.2
+13130,13188,R,edge,stone_wall,mid,2,slate dry stone wall about 1 m; field beyond with trees,high,video_2023,269.6,270.7
+13130,13130,R,furniture,road_sign,,,green direction sign on white wall,high,video_2023,269.6,269.6
 13135,13186,L,edge,building_front,,,building fronts the road here (from the building row at this station),med,video_car2022,807.1,809.8
 13143,13143,R,opening,field_gate,,,field gate,high,video_car2022,807.5,807.5
 13152,13152,L,opening,drive,,,,high,video_car2022,808.0,808.0
 13156,13186,L,building,cottage,high,3,"white-rendered two-storey cottage with chimneys, low stone garden wall and hedge, van in the drive (808.4-809.5 s)",high,video_car2022,808.2,809.8
 13159,13199,L,edge,unclear,,,not visible: fairing or tilt,low,video_harrison,226.3,226.9
-13159,13159,R,opening,field_gate,,,gate in wall into field,low,video_2023,270.1,270.1
+13157,13157,R,opening,field_gate,,,gate in wall into field,low,video_2023,270.1,270.1
 13160,13323,R,edge,sod_bank,low,2,"grass verge and low bank with ivy-clad trees, bracken hillside beyond (Doran's Bend)",high,video_car2022,808.4,817.1
-13165,13175,L,edge,fence_timber,mid,1,timber field gate and fence on verge,low,video_2023,270.2,270.4
+13163,13172,L,edge,fence_timber,mid,1,timber field gate and fence on verge,low,video_2023,270.2,270.4
 13167,13199,L,building,house_detached,,3-5,"grey stone house, white windows, cars on forecourt; white cottage behind",med,video_harrison,226.4,226.9
 13174,13384,R,edge,hedge,high,1,"trees and hedge, heavy tilt",low,video_harrison,226.5,230.6
-13175,13197,L,edge,unclear,,,gravel apron in front of stone cottage; open to road,low,video_2023,270.4,270.8
-13181,13202,L,building,cottage,,3-5,stone cottage grey slate roof with parked car on gravel,high,video_2023,270.5,270.9
+13172,13193,L,edge,unclear,,,gravel apron in front of stone cottage; open to road,low,video_2023,270.4,270.8
+13178,13198,L,building,cottage,,3-5,stone cottage grey slate roof with parked car on gravel,high,video_2023,270.5,270.9
 13181,13181,L,opening,car_park,,,cars parked on forecourt beside grey stone house,low,video_harrison,226.6,226.6
-13181,13192,L,opening,drive,,,gravel forecourt of stone cottage,med,video_2023,270.5,270.7
+13178,13188,L,opening,drive,,,gravel forecourt of stone cottage,med,video_2023,270.5,270.7
 13186,13323,L,edge,sod_bank,high,0,high ivy- and moss-covered stone-faced bank (Doran's Bend inside; 810.1-816.5 s),high,video_car2022,809.8,817.1
-13192,13261,R,edge,hedge_bank,mid,3-5,hedge with wide grass verge and field beyond,high,video_2023,270.7,272.2
-13197,13220,L,building,house_detached,,3-5,white house with chimney behind hedge,high,video_2023,270.8,271.3
-13197,13206,L,edge,hedge,mid,2,clipped hedge by white house,high,video_2023,270.8,271.0
+13188,13254,R,edge,hedge_bank,mid,3-5,hedge with wide grass verge and field beyond,high,video_2023,270.7,272.2
+13193,13215,L,building,house_detached,,3-5,white house with chimney behind hedge,high,video_2023,270.8,271.3
+13193,13202,L,edge,hedge,mid,2,clipped hedge by white house,high,video_2023,270.8,271.0
 13199,13216,L,edge,fence_timber,high,1,dark timber panelled structure,low,video_harrison,226.9,227.2
 13205,13216,L,building,other,,1,dark timber panelled structure,low,video_harrison,227.0,227.2
-13206,13225,L,edge,fence_timber,high,1,dark brown boundary timber fence about 1.8 m; white house behind,high,video_2023,271.0,271.4
+13202,13220,L,edge,fence_timber,high,1,dark brown boundary timber fence about 1.8 m; white house behind,high,video_2023,271.0,271.4
 13216,13316,L,edge,unclear,,,not visible: fairing or tilt,low,video_harrison,227.2,229.2
-13225,13455,L,edge,hedge_bank,high,1,very dense ivy hedge on steep bank,high,video_2023,271.4,276.4
-13225,13455,L,trees,trees_close,,,trees on bank top,high,video_2023,271.4,276.4
-13261,13270,R,building,other,,5+,red stall or tent spectator stand with red sign,med,video_2023,272.2,272.4
-13261,13342,R,edge,sod_bank,low,3-5,wide grass and gravel verge; low hedge; open field and hillside beyond,med,video_2023,272.2,274.0
+13220,13437,L,edge,hedge_bank,high,1,very dense ivy hedge on steep bank,high,video_2023,271.4,276.4
+13220,13437,L,trees,trees_close,,,trees on bank top,high,video_2023,271.4,276.4
+13254,13262,R,building,other,,5+,red stall or tent spectator stand with red sign,med,video_2023,272.2,272.4
+13254,13330,R,edge,sod_bank,low,3-5,wide grass and gravel verge; low hedge; open field and hillside beyond,med,video_2023,272.2,274.0
 13282,13323,R,furniture,other,mid,1,water-filled barrier; 2022 pre-TT dressing; blue water-filled blocks visible ahead at about 13330 R (2022 pre-TT),med,video_car2022,814.9,817.1
 13316,13640,L,edge,hedge_bank,high,1,"steep ivy bank, upper-left of frames",low,video_harrison,229.2,235.6
 13323,13413,L,edge,sod_bank,high,0,high grass-and-ivy bank under trees (outside of the left-hander after Doran's),high,video_car2022,817.1,821.9
 13323,13363,R,edge,stone_wall,low,0,"low dark stone wall, gardens and trees beyond",high,video_car2022,817.1,819.2
-13324,13324,L,furniture,road_sign,,,white sign post,low,video_2023,273.6,273.6
-13324,13455,R,trees,trees_back,,,mature trees beyond verge,high,video_2023,273.6,276.4
-13342,13389,R,edge,hedge,mid,3-5,hedge and verge; bushes,high,video_2023,274.0,275.0
-13342,13342,R,furniture,road_sign,,,small white post on verge,low,video_2023,274.0,274.0
+13313,13313,L,furniture,road_sign,,,white sign post,low,video_2023,273.6,273.6
+13313,13437,R,trees,trees_back,,,mature trees beyond verge,high,video_2023,273.6,276.4
+13330,13375,R,edge,hedge,mid,3-5,hedge and verge; bushes,high,video_2023,274.0,275.0
+13330,13330,R,furniture,road_sign,,,small white post on verge,low,video_2023,274.0,274.0
 13363,13398,R,edge,pavement_only,,,"junction or drive mouth: kerb only, no boundary",med,video_car2022,819.2,821.1
 13363,13393,R,furniture,other,mid,0,water-filled barrier; 2022 pre-TT dressing; blue water-filled blocks across the drive (2022 pre-TT),high,video_car2022,819.2,820.8
 13378,13378,R,opening,drive,,,"house entrance between white-rendered pillars, black iron gates at 13390 (819.2-820.3 s)",high,video_car2022,820.0,820.0
-13379,13389,R,furniture,marshal_post,,,blue barrier panels and marshal at corner,med,video_2023,274.8,275.0
+13365,13375,R,furniture,marshal_post,,,blue barrier panels and marshal at corner,med,video_2023,274.8,275.0
 13384,13435,R,edge,unclear,,,not visible: fairing or tilt,low,video_harrison,230.6,231.6
-13389,13403,R,edge,stone_wall,mid,2,low stone wall end at tarmac apron,high,video_2023,275.0,275.3
-13398,13422,R,building,house_detached,,3-5,white and pink rendered house with flower garden,med,video_2023,275.2,275.7
+13375,13388,R,edge,stone_wall,mid,2,low stone wall end at tarmac apron,high,video_2023,275.0,275.3
+13383,13406,R,building,house_detached,,3-5,white and pink rendered house with flower garden,med,video_2023,275.2,275.7
 13398,13443,R,edge,stone_wall,low,0,low dark stone wall; tall lamp/telegraph poles,high,video_car2022,821.1,823.5
-13403,13412,R,edge,unclear,,,tarmac apron or driveway mouth,low,video_2023,275.3,275.5
-13403,13403,R,opening,drive,,,tarmac apron beside house; bin,low,video_2023,275.3,275.3
-13412,13455,R,edge,stone_wall,mid,1,slate stone wall about 0.9 m with field and trees behind,high,video_2023,275.5,276.4
+13388,13397,R,edge,unclear,,,tarmac apron or driveway mouth,low,video_2023,275.3,275.5
+13388,13388,R,opening,drive,,,tarmac apron beside house; bin,low,video_2023,275.3,275.3
+13397,13437,R,edge,stone_wall,mid,1,slate stone wall about 0.9 m with field and trees behind,high,video_2023,275.5,276.4
 13413,13463,L,edge,pavement_only,,,"junction or drive mouth: kerb only, no boundary",med,video_car2022,821.9,824.6
 13413,13443,L,side_road,unclear,,,"left lane climbing the hillside, a dark noticeboard, wheelie bins and a yellow sign at its mouth (821.9-823.5 s)",high,video_car2022,821.9,823.5
 13428,13428,L,opening,junction_lane,,,mouth of the side road surveyed at this station,high,video_car2022,822.7,822.7
 13435,13467,R,edge,hedge_bank,mid,1,,low,video_harrison,231.6,232.2
 13443,13463,L,furniture,road_sign,,,double-bend warning sign on a yellow backing board with a plate (823.5-824.6 s),high,video_car2022,823.5,824.6
 13443,13484,R,edge,bridge_parapet,low,0,white-painted parapet section with a red-and-white post (river bridge; 823.5-825.1 s),high,video_car2022,823.5,825.7
-13450,13450,L,opening,layby,,,patch of gravel verge or track mouth on left,low,video_2023,276.3,276.3
-13455,13741,L,edge,sod_bank,high,1,steep ivy and fern covered earth bank with trees on top,high,video_2023,276.4,282.8
-13455,13941,L,trees,trees_close,,,wooded bank with trees overhead,high,video_2023,276.4,288.5
-13455,13495,R,edge,stone_wall,mid,1,slate dry stone wall with ivy,high,video_2023,276.4,277.2
-13455,13455,R,furniture,telegraph_pole,,,red and white painted pole,med,video_2023,276.4,276.4
-13455,13699,R,trees,trees_back,,,deciduous trees on slope below,high,video_2023,276.4,281.7
+13433,13433,L,opening,layby,,,patch of gravel verge or track mouth on left,low,video_2023,276.3,276.3
+13437,13708,L,edge,sod_bank,high,1,steep ivy and fern covered earth bank with trees on top,high,video_2023,276.4,282.8
+13437,13894,L,trees,trees_close,,,wooded bank with trees overhead,high,video_2023,276.4,288.5
+13437,13476,R,edge,stone_wall,mid,1,slate dry stone wall with ivy,high,video_2023,276.4,277.2
+13437,13437,R,furniture,telegraph_pole,,,red and white painted pole,med,video_2023,276.4,276.4
+13437,13669,R,trees,trees_back,,,deciduous trees on slope below,high,video_2023,276.4,281.7
 13463,13563,L,edge,sod_bank,high,0,"high bank with bracken, gorse and ivy under trees",high,video_car2022,824.6,830.0
 13467,13510,R,edge,stone_wall,mid,1,slate-grey stone wall; stone steps and marshals about 13500,med,video_harrison,232.2,233.0
-13475,13485,R,furniture,marshal_post,,,orange vested marshals behind wall,med,video_2023,276.8,277.0
+13456,13466,R,furniture,marshal_post,,,orange vested marshals behind wall,med,video_2023,276.8,277.0
 13484,13563,R,edge,stone_wall,low,0,"low mossy stone wall along the river, ivy-clad trees beyond",high,video_car2022,825.7,830.0
-13495,13561,R,edge,stone_wall,mid,2,low stone wall with shrubs and trees; valley view beyond,med,video_2023,277.2,278.5
+13476,13538,R,edge,stone_wall,mid,2,low stone wall with shrubs and trees; valley view beyond,med,video_2023,277.2,278.5
 13510,13640,R,edge,hedge,high,1,"trees, ivy",low,video_harrison,233.0,235.6
 13510,13522,R,trees,trees_close,,,,med,video_harrison,233.0,233.2
 13522,13640,L,trees,canopy_over_road,,,"tree tunnel, sun-dappled road",med,video_harrison,233.2,235.6
 13522,13640,R,trees,canopy_over_road,,,"tree tunnel, sun-dappled road",med,video_harrison,233.2,235.6
-13561,13718,R,edge,hedge,low,2,clipped low hedge on narrow verge; ground falls away to the right,high,video_2023,278.5,282.2
+13538,13686,R,edge,hedge,low,2,clipped low hedge on narrow verge; ground falls away to the right,high,video_2023,278.5,282.2
 13563,13721,L,edge,sod_bank,high,0,"high ivy-, bracken- and moss-covered rock bank under woodland (Laurel Bank)",high,video_car2022,830.0,838.6
 13563,13801,R,edge,stone_wall,low,0,low moss-capped stone wall along the river the whole way (Laurel Bank; 830.0-842.4 s),high,video_car2022,830.0,842.9
 13602,13672,L,furniture,road_sign,,,"series of orange TT bend boards (white S-curve, logo header) at about 13600, 13625, 13650, 13668 L (832.1-835.9 s)",high,video_car2022,832.1,835.9
 13637,13646,R,furniture,other,,,red banner board on posts behind the wall (834.3 s),high,video_car2022,834.0,834.5
 13640,13794,L,edge,hedge,mid,1,,low,video_harrison,235.6,239.5
 13640,13739,R,edge,sod_bank,high,0,"grass and fern bank, black-white kerb on tarmac edge",med,video_harrison,235.6,238.0
-13664,13699,R,furniture,marshal_post,,,orange machine or vehicle beyond hedge,low,video_2023,280.8,281.7
-13683,13683,L,furniture,telegraph_pole,,,white marker post by road edge,low,video_2023,281.3,281.3
-13699,14073,R,trees,trees_back,,,conifer plantation and trees beyond,high,video_2023,281.7,293.3
+13636,13669,R,furniture,marshal_post,,,orange machine or vehicle beyond hedge,low,video_2023,280.8,281.7
+13654,13654,L,furniture,telegraph_pole,,,white marker post by road edge,low,video_2023,281.3,281.3
+13669,14067,R,trees,trees_back,,,conifer plantation and trees beyond,high,video_2023,281.7,293.3
 13716,13731,R,furniture,other,,,"large red banner board on scaffold behind the wall (838.6-839.1 s), 2022 pre-TT; 2022 pre-TT dressing",high,video_car2022,838.3,839.1
-13718,13784,R,edge,hedge,mid,2,clipped hedge about 1 m with widening verge,high,video_2023,282.2,283.9
+13686,13748,R,edge,hedge,mid,2,clipped hedge about 1 m with widening verge,high,video_2023,282.2,283.9
 13721,13745,L,edge,rock_cutting,high,0,exposed pale rock face in the cutting (838.6-839.7 s),high,video_car2022,838.6,839.9
 13739,13754,R,edge,open_grass,low,2,parked-vehicle area,low,video_harrison,238.0,238.4
 13739,13739,R,opening,car_park,,,cars parked on gravel and grass beside the road,med,video_harrison,238.0,238.0
-13741,13784,L,edge,rock_cutting,high,1,exposed earth and rock face with white painted rocks or bags at the foot,med,video_2023,282.8,283.9
+13708,13748,L,edge,rock_cutting,high,1,exposed earth and rock face with white painted rocks or bags at the foot,med,video_2023,282.8,283.9
 13744,13744,R,opening,field_gate,,,green galvanised gates and stone pillars into a riverside field with caravans (839.7-840.7 s),high,video_car2022,839.8,839.8
 13745,13801,L,edge,sod_bank,high,0,ivy-covered bank under trees,high,video_car2022,839.9,842.9
 13754,13794,R,edge,sod_bank,high,0,dark stone-faced bank with timber gate/fence on top,med,video_harrison,238.4,239.5
-13784,13826,L,edge,sod_bank,high,1,steep bank with scrub and trees,high,video_2023,283.9,285.1
-13784,13802,R,edge,unclear,,,gap into gravel car park,low,video_2023,283.9,284.4
-13784,13795,R,opening,car_park,,,gravel car park with parked cars and motorcycles; yellow flowerbed,med,video_2023,283.9,284.2
+13748,13787,L,edge,sod_bank,high,1,steep bank with scrub and trees,high,video_2023,283.9,285.1
+13748,13765,R,edge,unclear,,,gap into gravel car park,low,video_2023,283.9,284.4
+13748,13758,R,opening,car_park,,,gravel car park with parked cars and motorcycles; yellow flowerbed,med,video_2023,283.9,284.2
 13794,13850,L,edge,unclear,,,not visible: fairing or tilt,low,video_harrison,239.5,241.1
 13794,13906,R,edge,hedge,high,1,,low,video_harrison,239.5,242.6
-13799,13806,R,furniture,grit_bin,,,orange lidded grit bin on wall,high,video_2023,284.3,284.5
+13762,13769,R,furniture,grit_bin,,,orange lidded grit bin on wall,high,video_2023,284.3,284.5
 13801,13889,L,edge,sod_bank,high,0,high grass-and-ivy bank (843-847 s),high,video_car2022,842.9,847.7
 13801,13880,R,edge,open_grass,,2,"low verge, riverside field with caravans, green-sheeted stacks and a flowering cherry (842.9-846.7 s)",high,video_car2022,842.9,847.2
-13802,13833,R,edge,stone_wall,mid,2,slate stone wall with timber gate; car park behind,high,video_2023,284.4,285.3
-13809,13809,R,opening,field_gate,,,timber five-bar gate in stone wall,high,video_2023,284.6,284.6
-13826,13941,L,edge,sod_bank,mid,1,grass slope rising from verge with hedge and trees above,high,video_2023,285.1,288.5
-13833,13845,R,edge,unclear,,,gravel track mouth,low,video_2023,285.3,285.7
-13839,13839,R,opening,junction_lane,,,gravel track beyond wall end,low,video_2023,285.5,285.5
-13839,13839,R,side_road,wall_L_hedge_R,,,stone wall one side; seen 20 m; flat gravel,low,video_2023,285.5,285.5
-13845,13992,R,edge,hedge,mid,3-5,clipped hedge with wide tarmac verge; parked vehicles beyond,high,video_2023,285.7,290.1
+13765,13794,R,edge,stone_wall,mid,2,slate stone wall with timber gate; car park behind,high,video_2023,284.4,285.3
+13771,13771,R,opening,field_gate,,,timber five-bar gate in stone wall,high,video_2023,284.6,284.6
+13787,13894,L,edge,sod_bank,mid,1,grass slope rising from verge with hedge and trees above,high,video_2023,285.1,288.5
+13794,13805,R,edge,unclear,,,gravel track mouth,low,video_2023,285.3,285.7
+13799,13799,R,opening,junction_lane,,,gravel track beyond wall end,low,video_2023,285.5,285.5
+13799,13799,R,side_road,wall_L_hedge_R,,,stone wall one side; seen 20 m; flat gravel,low,video_2023,285.5,285.5
+13805,13957,R,edge,hedge,mid,3-5,clipped hedge with wide tarmac verge; parked vehicles beyond,high,video_2023,285.7,290.1
 13850,13992,L,edge,hedge_bank,high,1,large hedge bank about 2.5 m from 13990,low,video_harrison,241.1,245.6
 13865,13891,L,building,house_detached,,5+,"white 3-storey building, parked red vehicle",low,video_harrison,241.5,242.2
 13880,13935,R,edge,sod_bank,low,1,grass verge with shrubs,high,video_car2022,847.2,850.2
 13889,13915,L,building,cottage,high,3,"white-rendered cottage gable close to the road, bins and a parked car on a gravel frontage (847.7-848.8 s)",high,video_car2022,847.7,849.1
 13889,13910,L,edge,building_front,,,building fronts the road here (from the building row at this station),med,video_car2022,847.7,848.8
-13905,13992,R,trees,trees_back,,,mature trees beyond verge,med,video_2023,287.5,290.1
+13860,13957,R,trees,trees_back,,,mature trees beyond verge,med,video_2023,287.5,290.1
 13906,13923,R,edge,hedge,low,1,,low,video_harrison,242.6,243.1
 13910,13935,L,edge,fence_timber,mid,0,timber fence and garden shrubs,high,video_car2022,848.8,850.2
-13912,13912,R,furniture,telegraph_pole,,,pole far right,low,video_2023,287.7,287.7
+13867,13867,R,furniture,telegraph_pole,,,pole far right,low,video_2023,287.7,287.7
 13923,14082,R,edge,sod_bank,mid,0,"stone-faced bank with hedge top, kerbs",med,video_harrison,243.1,248.3
 13935,14039,L,edge,sod_bank,high,0,high moss- and ivy-covered rock bank under trees,high,video_car2022,850.2,855.8
 13935,14039,R,edge,stone_wall,mid,0,dark stone wall about 1.1 m with a gap at 13965; fields and hillside beyond,high,video_car2022,850.2,855.8
-13941,13962,L,edge,building_front,high,2,cream two-storey cottage with slate roof close to road; stone paved strip; boat under tarpaulin,high,video_2023,288.5,289.1
-13941,14081,L,trees,trees_close,,,wooded bank,high,video_2023,288.5,293.6
-13944,13959,L,building,cottage,,2,cream rendered two-storey cottage; slate roof; chimney; satellite dish,high,video_2023,288.6,289.0
-13959,13981,L,building,other,,5+,glasshouse greenhouse behind fence,med,video_2023,289.0,289.7
-13962,13984,L,edge,fence_timber,mid,2,timber paling fence about 1.2 m; greenhouse behind,high,video_2023,289.1,289.8
+13894,13918,L,edge,building_front,high,2,cream two-storey cottage with slate roof close to road; stone paved strip; boat under tarpaulin,high,video_2023,288.5,289.1
+13894,14077,L,trees,trees_close,,,wooded bank,high,video_2023,288.5,293.6
+13897,13914,L,building,cottage,,2,cream rendered two-storey cottage; slate roof; chimney; satellite dish,high,video_2023,288.6,289.0
+13914,13942,L,building,other,,5+,glasshouse greenhouse behind fence,med,video_2023,289.0,289.7
+13918,13946,L,edge,fence_timber,mid,2,timber paling fence about 1.2 m; greenhouse behind,high,video_2023,289.1,289.8
 13983,14039,L,furniture,road_sign,,,"black-on-yellow chevron boards along the bend, the first at 14010-14030 L on the bank (853.1-855.3 s)",high,video_car2022,852.8,855.8
-13984,14081,L,edge,hedge_bank,high,1,dense wooded bank with ferns and trees,high,video_2023,289.8,293.6
+13946,14092,L,edge,hedge_bank,high,1,"dense wooded bank with ferns and trees; end 14077 -> 14092 (fix 0.35.1: 2023 frame 293.6 s shows the bank beside the bike and no barrier; the blocks start at the car-park mouth just after 294.0 s, SEEN)",high,video_2023,289.8,294.0
 13992,14025,L,edge,unclear,,,not visible: fairing or tilt,low,video_harrison,245.6,246.7
-13992,14017,R,edge,stone_wall,low,2,low stone wall at portable toilet and marshals,med,video_2023,290.1,291.1
-13998,14007,R,furniture,marshal_post,,,blue portable toilet,med,video_2023,290.3,290.7
-14003,14003,R,furniture,marshal_post,,,marshal and blue portable toilet,med,video_2023,290.5,290.5
-14017,14073,R,edge,stone_wall,mid,1,slate stone wall with hedge; kerbed pavement,high,video_2023,291.1,293.3
+13957,13991,R,edge,stone_wall,low,2,low stone wall at portable toilet and marshals,med,video_2023,290.1,291.1
+13964,13977,R,furniture,marshal_post,,,blue portable toilet,med,video_2023,290.3,290.7
+13971,13971,R,furniture,marshal_post,,,marshal and blue portable toilet,med,video_2023,290.5,290.5
+13991,14067,R,edge,stone_wall,mid,1,slate stone wall with hedge; kerbed pavement,high,video_2023,291.1,293.3
 14018,14039,R,furniture,other,mid,5,"water-filled barrier; 2022 pre-TT dressing; red-and-white water-filled blocks ahead (Glen Helen corner, 2022 pre-TT)",high,video_car2022,854.7,855.8
 14025,14060,L,edge,barrier_temp,mid,2,yellow-blue hoardings,low,video_harrison,246.7,247.7
 14039,14068,L,edge,sod_bank,high,0,high mossy rock bank,high,video_car2022,855.8,857.4
 14039,14068,L,furniture,road_sign,,,three black-on-yellow chevron boards on the high bank (855.8-857.4 s),high,video_car2022,855.8,857.4
 14039,14079,R,edge,unclear,,,"edge not resolved in the 2022 film here (motion blur, glare or a passing vehicle); estimated: see neighbouring rows",low,video_car2022,855.8,858.0
-14055,14055,L,furniture,road_sign,,,black and yellow chevron board and pole padding,high,video_2023,292.6,292.6
+14042,14042,L,furniture,road_sign,,,black and yellow chevron board and pole padding,high,video_2023,292.6,292.6
 14060,14082,L,edge,pavement_only,,2,open car-park apron,low,video_harrison,247.7,248.3
 14062,14145,L,furniture,other,mid,0,"water-filled barrier; 2022 pre-TT dressing; red-and-white water-filled blocks round the outside of the right-hander, black bales and a white board at their start, green wheelie bins (2022 pre-TT; 857.4-861.2 s)",high,video_car2022,857.1,861.5
 14067,14078,L,building,cottage,,5+,white cottage beyond car park,low,video_harrison,247.9,248.2
 14068,14148,L,edge,sod_bank,mid,0,"grass bank behind the blocks, fields beyond with a white cottage and a scaffold platform at 14110 L",high,video_car2022,857.4,861.7
 14071,14071,L,opening,car_park,,,open tarmac car park with row of parked cars,med,video_harrison,248.0,248.0
-14073,14096,R,edge,stone_wall,high,2,higher stone wall with green railings on top,med,video_2023,293.3,294.1
+14067,14096,R,edge,stone_wall,high,2,higher stone wall with green railings on top,med,video_2023,293.3,294.1
 14078,14098,L,building,hall,,5+,green-clad building with yellow railing,low,video_harrison,248.2,248.7
 14079,14163,R,edge,stone_wall,mid,0,dark stone wall about 1.1 m,high,video_car2022,858.0,862.5
-14081,14144,L,edge,barrier_temp,mid,2,tyre barriers and concrete blocks with marshal hut and orange marshals,high,video_2023,293.6,295.2
+14095,14144,L,edge,barrier_temp,mid,2,"tyre barriers and concrete blocks with marshal hut and orange marshals; start 14077 -> 14095 (fix 0.35.1: blocks first beside the bike just after 294.0 s at the car-park mouth, then the sure. boards from about 14110; SEEN, +-10 m ESTIMATED)",high,video_2023,294.1,295.2
 14082,14109,L,edge,stone_wall,low,2,low wall in front of green-clad hall,low,video_harrison,248.3,249.0
 14082,14118,R,edge,sod_bank,high,1,grass bank up to cream buildings,low,video_harrison,248.3,249.2
-14096,14135,R,edge,hedge,mid,3-5,clipped hedge with green railing; wide verge,high,video_2023,294.1,295.0
+14096,14135,R,edge,stone_wall,mid,3-5,"stone wall topped with a clipped hedge and green railing; wide verge. Was hedge (fix 0.35.1): 2023 frames 294.0-294.3 s show the dark stone face under the hedge, the 2022 car film a dark stone wall 858-862 s and the map a wall here (SEEN)",high,video_2023,294.1,295.0
 14098,14118,R,building,house_detached,,5+,cream rendered buildings above grass bank,low,video_harrison,248.7,249.2
 14105,14127,L,furniture,marshal_post,,,orange marshals at hut and tyre barrier,high,video_2023,294.3,294.8
 14109,14145,L,edge,fence_timber,mid,2,slatted timber fence,low,video_harrison,249.0,249.8

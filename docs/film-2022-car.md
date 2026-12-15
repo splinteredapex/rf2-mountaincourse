@@ -71,6 +71,11 @@ time judged to +-0.3-0.5 s, about +-5-10 m at the car's speed. The evidence colu
   disagreement: the car film was right to within 2 m and the 2023 film ran about 34 m late there. 2023 rows in
   269.2-297.1 s moved up to 34 m back; the chevron and speed terminal of the sign audit moved with them (14,072 /
   14,074 L). Not moved (within its stated +-30 m): the LAUREL BANK corner board, 13,716 L.
+- **2023 anchored at the Laurel Bank cottage** (0.35.1, review-v0.35.0 plan 2; video_2023 288.75 s = 14,902 -
+  1,000 = **13,902**): the white cottage is abeam at 288.7-288.9 s in 2023 and at 848.4 s = 13,902 in the car film
+  (2025 film 13,865-13,891); the 2023 rows still had it at about 13,950, 50 m late. 69 roadside and 28 race-day 2023
+  rows in 269.2-294.0 s moved by the new timing (285 s 13,823 -> 13,784; 292 s 14,040 -> 14,021). Paint and the sign
+  audit were not moved (checked against the car film). SEEN: the cottage in both films; ESTIMATED: steady speed between.
 - Checked and not anchored: Elm Bank (both films agree at about 5,380-5,392; the map's service road at 5,462 is not
   it), Snugborough (unclear), the rugby pitch (posts never abeam).
 
@@ -182,3 +187,41 @@ Waterworks: painted kerb 583 -> 747 m. Creg: dashes continue round the bend. Fil
 agreeing, the truth now including the car film's rows where it ranks): Kirk Michael 89.1 -> 88.2 % (n 274 -> 280),
 Handley's 96.5 -> 96.0 % (200 -> 202), Waterworks 95.0 -> 93.2 % (201 -> 222), Creg 95.0 -> 95.4 % (282 -> 282);
 on the station-sides scored both times the agreement is unchanged or better (244/274, 193/200, 191 -> 192/201, 268 -> 269/282); the drop is the 29 new station-sides the car film adds as truth (19 agree).
+
+## 7. Fixes after the 0.35.0 film check (0.35.1, 15 Dec 2026)
+
+The 0.35.0 check had 28 regressions against 0.34.1 (review-v0.35.0). Lap rebuilt in a worktree with the fixes below
+(`tools/accuracy_check.py`, the new truth rules): 97.12 % -> **97.37 %** of 12,149 station-sides (0.34.1 97.34 %);
+like-for-like (same film, class and set-back in both builds) 97.19 -> 97.38 % against 0.35.0 and 97.35 -> 97.52 %
+against 0.34.1. Of the 28: 22 agree now, 6 left (below). Against 0.35.0: 32 fixed, 1 regressed (13,750 R: the 2023
+"gap into gravel car park", low, now falls on that bin after the re-timing; the harrison row there is a bank).
+
+Switches (config/course.yaml scenery unless named; all on, false = as 0.35.0):
+- `barrier_backing_floor` {floor_m 0.5}: an edge put behind a race barrier (from the 2022 film, the notes or a
+  neighbour) stands at least the barrier's set-back + 0.5 m back, and a 2022-film edge that wins a cell where a
+  race film saw a barrier is pushed back the same way; the neighbour search skips 2022 rows below med or noted fog.
+  Fixes 49,560-49,570 R (the foggy 2022 wire fence copied its 1 m in front of the 3-5 m barrier, which far_setback
+  then dropped), 54,270-54,350 R (the 2022 timber fence at 1 m), 14,110 L (the 2022 bank at 0 where the boards stand).
+- `survey_slivers_join`: a run piece under 4 m (split off at a cell boundary by the 0.35 wall-under-growth or ivy
+  flags) joins the longer neighbour with the same edge and set-back instead of being dropped; it had left holes
+  beside junction mouths at 8,430 R, 36,890 R and 58,260 L.
+- `survey_fence_behind_verge`: a "fence behind/beyond" note on a 2 m verge row puts the fence at 3-5 m (Nook
+  59,550-59,570 L, 2023 1229.7-1231.0 s).
+- `markings.bus_bay_v2` (config/track.yaml): the bus-stop bay's lane-side line broken and BUS / STOP along the road,
+  as the 2022 (496.9 s) and 2023 (164.7 s) frames at Crosby and the 2023 frame at Union Mills (111.9 s) show.
+- `crowds.yaml` film.cap.heads_fixes: the start wall 30-69 L held to the note's 30 heads (over_note), 59 -> 45 people.
+- Checker: `accuracy_check.py` no longer scores the 2022 film's pre-TT barriers as truth, nor its rows where a race
+  film saw barriers (`--car2022-race-kit` = as 0.35.0); `film_check.py` prints a like-for-like line beside the totals.
+
+Data (SEEN unless marked): the Laurel Bank anchor (section 3); Appledene 9,983-10,048 L white wall to high, the
+harrison "grass bank" there to low (both films show the wall: 2023 205.9-206.6 s, 2022 629.7-634.1 s); Laurel Bank
+exit: the sure. boards from about 14,110 L (2023 294.3-294.9 s; the typed "none" was wrong), the blocks from 14,095,
+14,096-14,135 R a stone wall under the hedge (2023 294.0-294.3 s, 2022 858-862 s); the cottage map footprint moved
+1.5 m off the edge (`data/building_fronts.csv`; the lap had dropped it, so 13,900-13,910 L stood bare).
+
+Left: 7,580 R (a hole at the end of the hedge before the lane-mouth barrier; cause not found), 14,100 L (straw bales,
+not scored as a barrier), 14,210 R (2022 fence against the 2023 wall at a car-park mouth; tens of metres of
+alignment), 21,660-21,670 L Cronk Urleigh (the wall's start; within +-10 m in both films), 32,240 L (the typed 2023
+air fence starts at 32,252 at the mouth; truth now the 2022 hedge, built wall at 6.5 m). Not changed: Handley's
+19,110 R (the bin holds the stepped path's 1.6 m parapet; the 3.2 m wall is behind it, 2023 399.3-400.6 s; ESTIMATED),
+Nook 59,480 R (the house's own front wall, nook_refit_fixes, SEEN).

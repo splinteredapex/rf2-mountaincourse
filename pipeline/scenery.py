@@ -169,6 +169,26 @@ NEWER_FILM = "video_harrison"   # the 2025 onboard: newer than the 2023 primary
 BACKING_FILM = "video_car2022"  # the April 2022 road-car lap: open roads, so the edge behind a race barrier (barrier_backing_from_film)
 CHANGES = {"fence_post_wire", "fence_timber", "railings", "armco", "open_grass", "open_moor", "open_verge"}   # come and go
 SURVEY_SETBACK = {"0": 0.2, "1": 1.0, "2": 2.0, "3-5": 4.0, "5+": 6.0}
+# where a race barrier of each set-back class stands (pipeline/dressing.py survey_barriers back_m: its road face)
+BARRIER_BACK_M = {"0": 0.25, "1": 0.9, "2": 1.8, "3-5": 3.5, "5+": 5.5}
+
+
+def setback_m(sb, default=1.0):
+    """Metres of a survey set-back: a class (SURVEY_SETBACK) or, where a rule wrote one, a metre figure ("2.3")."""
+    sb = str(sb or "").strip()
+    if sb in SURVEY_SETBACK:
+        return SURVEY_SETBACK[sb]
+    try:
+        return float(sb)
+    except ValueError:
+        return default
+
+
+def setback_class(m):
+    """The set-back to write for at least m metres: the nearest class that is not nearer and not 0.3 m further, else
+    the metre figure itself (setback_m reads both)."""
+    fit = [k for k, v in SURVEY_SETBACK.items() if m <= v <= m + 0.3]
+    return min(fit, key=lambda k: SURVEY_SETBACK[k]) if fit else f"{m:.1f}"
 
 # ---- buildings as the films show them (data/roadside_survey.csv `building` rows; accuracy pass, 12 Dec 2026)
 FILM_RANK = {("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3,
@@ -6673,6 +6693,7 @@ class Scenery:
         if self.c.get("edge_behind_barriers", True):
             rows_ = self._behind_barriers(rows_)
         newer = []
+        best_film = {}                      # (side, 10 m cell) -> the film of the row that won it (barrier_backing_floor)
         best_span = {}                      # (side, 10 m cell) -> stations of the row that won it (survey_fix_exact_ends)
         mww_on = bool((self.c.get("mountain_white_walls") or {}).get("enabled", False))
         for r in rows_:
@@ -6683,7 +6704,15 @@ class Scenery:
             if SURVEY_EDGE[r["value"]] is None and r["value"] in ("open_grass", "open_moor", "open_verge") and \
                     re.search(r"(wire|post)[- ]?(and[- ]wire )?fenc|fence (behind|beyond)|fenced", r.get("notes", ""), re.I) and \
                     not re.search(r"\bno fenc", r.get("notes", ""), re.I):
-                r = {**r, "value": "fence_post_wire", "setback": r["setback"] if r["setback"] in ("2", "3-5", "5+") else "3-5"}
+                sb_f = r["setback"] if r["setback"] in ("2", "3-5", "5+") else "3-5"
+                if sb_f == "2" and self.c.get("survey_fence_behind_verge", False) and \
+                        re.search(r"fenc\w* (behind|beyond)", r.get("notes", ""), re.I):
+                    # scenery.survey_fence_behind_verge (0.35.1, review-v0.35.0 Nook 59,560-59,570 L): "grass and fern
+                    # verge ...; timber fence behind" at set-back 2 is the verge's width; the fence stands at its rear
+                    # (2023 1229.7 s), not at 2 m. false = as 0.35.0
+                    sb_f = "3-5"
+                    self.stats["survey_fence_behind_verge"] = self.stats.get("survey_fence_behind_verge", 0) + 1
+                r = {**r, "value": "fence_post_wire", "setback": sb_f}
                 self.stats["survey_fence_from_notes"] = self.stats.get("survey_fence_from_notes", 0) + 1
             q = rank.get((r["film"], r["confidence"]), 0)
             if not q:
@@ -6805,6 +6834,7 @@ class Scenery:
                 for c10 in range(max(0, int(a // 10)), min(n10, int(np.ceil(b / 10)))):
                     if q > best.get((side, c10), (0,))[0]:
                         best[(side, c10)] = (q, r["value"], r["height"], r["setback"], topf, rail, tcode)
+                        best_film[(side, c10)] = r["film"]
                         cell_note[(side, c10)] = nt_
                         best_span[(side, c10)] = (a, b)
         # the newer film wins for what changes year to year (fences, rails, barriers, an open verge), but only over
@@ -6858,6 +6888,47 @@ class Scenery:
                                              "|".join(["s", *rest_]))
                         n_wug += 1
         self.stats["car2022_wall_under_growth_m"] = n_wug * 10
+        # scenery.barrier_backing_floor, cells (0.35.1): a 2022 road-car row (April, no race kit) that wins a cell where a
+        # race film saw a barrier is the edge behind that barrier, so it stands no nearer the road than the barrier's
+        # set-back + floor_m (Laurel Bank exit 14,081-14,144 L: the 2022 "grass bank behind the blocks" row at set-back 0
+        # drew the bank at 0.2 m and the 2023 film's barriers had no room; 2023 294.4 s). The barrier rows read: the race
+        # films' typed rows (data/raceday_survey.csv) where they speak for a cell, else their barrier_temp rows, at med or
+        # high, as dressing.survey_barriers draws them. SEEN: the barrier and its set-back; ESTIMATED: the edge's distance.
+        fl_ = self.c.get("barrier_backing_floor") or {}
+        n_flc = 0
+        if fl_.get("enabled", False):
+            floor_m = float(fl_.get("floor_m", 0.5))
+            race_ = {("video_2023", "high"), ("video_2023", "med"), ("video_harrison", "high"), ("video_harrison", "med")}
+            typed_cells, typed_back, temp_back = set(), {}, {}
+            rd_path = getattr(self, "work", self.root) / "data/raceday_survey.csv"
+            rd_rows = list(csv.DictReader(rd_path.open(encoding="utf-8"))) if rd_path.exists() else []
+            for src_, rr_ in (("typed", rd_rows), ("temp", rows_)):
+                for r in rr_:
+                    if (r.get("film"), r.get("confidence")) not in race_ or r.get("kind") not in ("barrier", "edge"):
+                        continue
+                    if src_ == "temp" and (r["kind"] != "edge" or r["value"] != "barrier_temp"):
+                        continue
+                    a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
+                    for side in ("L", "R") if r["side"] == "B" else (r["side"],):
+                        for c10 in range(max(0, int(a // 10)), min(n10, int(np.ceil(b / 10)))):
+                            if min(b, c10 * 10 + 10) - max(a, c10 * 10) < 5.0:
+                                continue
+                            sb_m = BARRIER_BACK_M.get(str(r.get("setback") or "").strip(), setback_m(r.get("setback"), 0.25))
+                            if src_ == "typed":
+                                typed_cells.add((side, c10))
+                                if r["value"] not in ("none", "unclear", "padding", "tyre_stack"):
+                                    typed_back[(side, c10)] = max(typed_back.get((side, c10), 0.0), sb_m)
+                            else:
+                                temp_back[(side, c10)] = max(temp_back.get((side, c10), 0.0), sb_m)
+            for key_, cur in list(best.items()):
+                if best_film.get(key_) != "video_car2022" or SURVEY_EDGE.get(cur[1]) is None:
+                    continue
+                bk_ = typed_back.get(key_) if key_ in typed_cells else temp_back.get(key_)
+                if bk_ is None or setback_m(cur[3], 1.0) >= bk_ + floor_m:
+                    continue
+                best[key_] = (cur[0], cur[1], cur[2], setback_class(bk_ + floor_m), *cur[4:])
+                n_flc += 1
+        self.stats["barrier_backing_floor_cells"] = n_flc
         # the permanent edge stands behind a race barrier a reviewer measured off the road in the film
         # (config/dressing.yaml race_day.survey_barriers.setback_fixes): no film row puts it nearer than that barrier
         # (12 Dec, review-v16t 6: the 2023 film at 744.1 s has the blue barrier 3-5 m off at 36,692-36,756 R in front
@@ -6877,7 +6948,7 @@ class Scenery:
                         continue                    # the fix covers under half the cell
                     cur = best.get((side, c10))
                     if cur is None or SURVEY_EDGE.get(cur[1]) is None or cur[0] >= 5 or \
-                            SURVEY_SETBACK.get(cur[3], 1.0) >= SURVEY_SETBACK.get(sb_, 1.0):
+                            setback_m(cur[3], 1.0) >= setback_m(sb_, 1.0):
                         continue                    # nothing drawn, or the 2023 film's best reading saw the edge itself
                     best[(side, c10)] = (cur[0], cur[1], cur[2], sb_, *cur[4:])
                     n_back += 1
@@ -7021,7 +7092,7 @@ class Scenery:
             for a_, b_, *_ in gaps.get(side, []):
                 gap |= (st0 >= a_) & (st0 <= b_)
             solid_near = np.array([SURVEY_EDGE.get(v) is not None and SURVEY_EDGE[v][0] in ("stone_wall", "wall_house", "wall_brick", "bank", "hedge", "rock")
-                                   for v in val]) & np.array([b_ in ("0", "1", "2") for b_ in sbk])
+                                   for v in val]) & np.array([setback_m(b_, 9.0) <= 2.5 for b_ in sbk])
             through = self.lined_soft[:, col] & solid_near if self.c.get("film_edge_before_mapped_fence", True) else np.zeros(len(st0), bool)
             if self.c.get("film_bank_before_mapped_wall", True):
                 # a bank the film sees at the road (setback 0-2) is drawn in front of a mapped wall or hedge standing
@@ -7050,7 +7121,25 @@ class Scenery:
             key = np.array([f"{v}|{h}|{b}|{t_}|{rl}|{tc}" for v, h, b, t_, rl, tc in zip(val, hcl, sbk, tfc, rlc, trc)], dtype=object)
             brk = np.r_[True, key[1:] != key[:-1]]
             grp = np.cumsum(brk)
+            join_ = bool(self.c.get("survey_slivers_join", False))
             for run in _runs(ok):
+                if join_:
+                    # scenery.survey_slivers_join (0.35.1): a piece under 4 m that differs from the piece beside it only in
+                    # its flags (same edge and set-back) is drawn as part of that piece, the longer one first
+                    pcs = [run[grp[run] == g] for g in np.unique(grp[run])]
+                    for k_, pc in enumerate(pcs):
+                        if len(pc) * step >= 4.0:
+                            continue
+                        nbs = sorted([pcs[j_] for j_ in (k_ - 1, k_ + 1) if 0 <= j_ < len(pcs)], key=len, reverse=True)
+                        for nb in nbs:
+                            j0 = nb[0]
+                            if len(nb) * step >= 4.0 and val[j0] == val[pc[0]] and sbk[j0] == sbk[pc[0]]:
+                                val[pc], hcl[pc], sbk[pc], tfc[pc], rlc[pc], trc[pc] = \
+                                    val[j0], hcl[j0], sbk[j0], tfc[j0], rlc[j0], trc[j0]
+                                grp[pc] = grp[j0]
+                                self.stats["survey_slivers_joined_m"] = round(
+                                    self.stats.get("survey_slivers_joined_m", 0.0) + len(pc) * step, 1)
+                                break
                 for g in np.unique(grp[run]):
                     sub = run[grp[run] == g]
                     if len(sub) * step < 4.0:
@@ -7147,7 +7236,7 @@ class Scenery:
                         mat, h, w = "barrier_red_white", min(h, 1.0), 0.4
                     if mat == "rock":
                         w = max(w, 0.6 * h)         # a cutting leans back: its top stands 0.2 x height behind its foot (ESTIMATED)
-                    back = SURVEY_SETBACK.get(sbk[sub[0]], 1.0)
+                    back = setback_m(sbk[sub[0]], 1.0)
                     if mat == "fence_wire" and back <= removed_within and \
                             any(a_ <= float(self.st[sub[len(sub) // 2]]) <= b_ for a_, b_ in gone):
                         continue                    # Mountain Mile: the roadside fence went in 2023 (2025 film)
@@ -7935,7 +8024,20 @@ class Scenery:
                  (r"hedge", "hedge"), (r"sod bank|grass bank|\bbank\b", "sod_bank"),
                  (r"rendered|garden wall|(?<!pit-lane )(?<!pit lane )\bwall\b", "rendered_wall"),
                  (r"(?<!air )(?<!air-)fence", "fence_timber"))
-        solid = [r for r in rows_ if r["kind"] == "edge" and SURVEY_EDGE.get(r["value"])]
+        # scenery.barrier_backing_floor (0.35.1, review-v0.35.0 finding 2): the 2022 car film's rows joined the survey in
+        # 0.35.0, and the neighbour search below found its fence rows near the Bungalow (49,420-49,580 R, low, filmed in
+        # fog) and before Kate's (54,370-54,454 R) and copied their 1 m set-back in front of barriers the 2023 rows put
+        # 3-5 m off; the 2022 bank row at Laurel Bank exit (14,068-14,148 L, set-back 0) stood where the barrier stands.
+        # far_setback then dropped the barriers (2023 1026.6 s, 1119.1 s, 294.4 s: barriers SEEN). With this on, an edge
+        # put behind a barrier is never nearer the road than the barrier's set-back + floor_m (SURVEY_SETBACK metres,
+        # written as a metre figure where no class fits), and the neighbour search skips 2022 rows below med or noted fog.
+        # ESTIMATED: the edge's distance behind the barrier. false = as 0.35.0.
+        fl_ = self.c.get("barrier_backing_floor") or {}
+        floor_on = bool(fl_.get("enabled", False))
+        floor_m = float(fl_.get("floor_m", 0.5))
+        solid = [r for r in rows_ if r["kind"] == "edge" and SURVEY_EDGE.get(r["value"]) and not (
+            floor_on and r.get("film") == BACKING_FILM and (r.get("confidence") not in ("med", "high")
+                                                            or re.search(r"\bfog", r.get("notes", ""), re.I)))]
         by_side = {}
         for r in solid:
             m_ = (float(r["station_from_m"]) + float(r["station_to_m"])) / 2
@@ -7957,6 +8059,18 @@ class Scenery:
                     for sd in ("L", "R") if r["side"] == "B" else (r["side"],):
                         backing.setdefault(sd, []).append((*sorted((float(r["station_from_m"]), float(r["station_to_m"]))), r))
         out_, n_note, n_near, n_film = [], 0, 0, 0
+        n_floor = 0
+
+        def floored(q_, bar_):
+            """q_ (a backing row) no nearer the road than the barrier row bar_'s set-back + floor_m."""
+            nonlocal n_floor
+            if not floor_on:
+                return q_
+            need = BARRIER_BACK_M.get(str(bar_.get("setback") or "").strip(), setback_m(bar_.get("setback"), 0.25)) + floor_m
+            if setback_m(q_.get("setback"), 1.0) >= need:
+                return q_
+            n_floor += 1
+            return {**q_, "setback": setback_class(need)}
         for r in rows_:
             out_.append(r)
             if r["kind"] != "edge" or r["value"] != "barrier_temp":
@@ -7969,10 +8083,10 @@ class Scenery:
                         lo_, hi_ = max(a, a2), min(b, b2)
                         if hi_ - lo_ < 5.0:
                             continue
-                        out_.append({**q, "side": sd, "station_from_m": f"{lo_:.0f}", "station_to_m": f"{hi_:.0f}",
-                                     "film": r["film"], "confidence": "low",
-                                     "notes": f"{q.get('notes', '')} | edge behind barrier from {BACKING_FILM} "
-                                              f"({q.get('t_from_s', '')} s)"})
+                        out_.append(floored({**q, "side": sd, "station_from_m": f"{lo_:.0f}", "station_to_m": f"{hi_:.0f}",
+                                             "film": r["film"], "confidence": "low",
+                                             "notes": f"{q.get('notes', '')} | edge behind barrier from {BACKING_FILM} "
+                                                      f"({q.get('t_from_s', '')} s)"}, r))
                         got_ += hi_ - lo_
                         n_film += 1
                 if got_ >= 0.8 * (b - a) * (2 if r["side"] == "B" else 1):
@@ -7980,7 +8094,7 @@ class Scenery:
             v = next((val for pat, val in named if re.search(pat, r.get("notes", ""), re.I)), None)
             if v:
                 n_note += 1
-                out_.append({**r, "value": v, "confidence": "low", "setback": r["setback"] or "1"})
+                out_.append(floored({**r, "value": v, "confidence": "low", "setback": r["setback"] or "1"}, r))
                 continue
             a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
             for sd in ("L", "R") if r["side"] == "B" else (r["side"],):
@@ -7988,10 +8102,11 @@ class Scenery:
                 cand = [c_ for c_ in cand if c_[0] <= 80.0]
                 if cand:
                     q = min(cand, key=lambda c_: c_[0])[1]
-                    out_.append({**r, "side": sd, "value": q["value"], "height": q["height"], "setback": q["setback"],
-                                 "confidence": "low", "notes": r.get("notes", "") + " | edge behind barrier from a neighbour"})
+                    out_.append(floored({**r, "side": sd, "value": q["value"], "height": q["height"], "setback": q["setback"],
+                                         "confidence": "low", "notes": r.get("notes", "") + " | edge behind barrier from a neighbour"}, r))
                     n_near += 1
-        self.stats["survey_edge_behind_barrier"] = {"from_notes": n_note, "from_neighbour": n_near, "from_film": n_film}
+        self.stats["survey_edge_behind_barrier"] = {"from_notes": n_note, "from_neighbour": n_near, "from_film": n_film,
+                                                    "floored": n_floor}
         return out_
 
     def _gateposts(self, gaps, st0, surface, P, lay):
