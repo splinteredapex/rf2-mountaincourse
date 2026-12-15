@@ -1770,6 +1770,23 @@ class Scenery:
         n2 = re.sub(r"ivy[- ]clad (trees?|trunks?)|ivy-covered trees?|ivy (at|on) (the )?top|ivy in places|ivy at base", "", n)
         return bool(re.search(r"\bivy\b", n2))
 
+    def _ivy_stone_rows(self, side):
+        """scenery.ivy_face.stone_base: (from_m, to_m, base_h_m) of data/ivy_stone_base.csv for this side, where the
+        frames show a stone face at the foot of an ivy face. [] when ivy_face or stone_base is off (= 0.33.0)."""
+        cf = self.c.get("ivy_face") or {}
+        sb = cf.get("stone_base") or {}
+        if not cf.get("enabled", False) or not sb.get("enabled", False):
+            return []
+        path = getattr(self, "work", self.root) / sb.get("file", "data/ivy_stone_base.csv")
+        if not path.exists():
+            return []
+        out = []
+        for r in csv.DictReader(path.open(encoding="utf-8")):
+            if str(r.get("enabled") or "true").strip().lower() == "false" or r.get("side") not in (side, "B"):
+                continue
+            out.append((float(r["from_m"]), float(r["to_m"]), float(r["base_h_m"])))
+        return out
+
     def _coping(self, seed):
         """How a stone wall is topped, from the film note of its stretch where there is one (data/roadside_survey.csv,
         489 stone-wall rows: 'grass/fern/ivy on top' 13, 'coping' 10, 'rubble/rough/uneven' 75, railings or hedge on top
@@ -4689,6 +4706,19 @@ class Scenery:
         ivy_ = mat == "hedge" and getattr(self, "_ivy_face", False)
         if ivy_ and base == 0.0:
             self.stats["ivy_face_runs"] = self.stats.get("ivy_face_runs", 0) + 1
+            ib_ = float(getattr(self, "_ivy_base", 0.0) or 0.0)
+            if ib_ > 0.0 and kind in (None, "Hedges") and len(d) > 1:
+                # scenery.ivy_face.stone_base (15 Dec, after 0.33.0): where the frames show stone at the foot of an ivy
+                # face (data/ivy_stone_base.csv, SEEN per row: 1,631 L, 3,920 L, 8,906 R, 24,768 R), a stone wall to the
+                # height the frames show, set 6 cm behind the leaves, and the ivy face from its top to the same total
+                # height (the reverted 'stone bank with the hedge on top' came out 0.5-0.9 m short at 29,905 R).
+                # ESTIMATED: each base's height, the 6 cm.
+                bh_ = min(ib_, h - 0.5)
+                if bh_ >= 0.15:
+                    self._wall(lay, d, bh_, max(w - 0.12, 0.3), "stone_wall", surface, P, kind="Walls", base=base, clumps=False)
+                    self.stats["ivy_stone_base_m"] = self.stats.get("ivy_stone_base_m", 0) + \
+                        int(float(np.sum(np.linalg.norm(np.diff(np.asarray(d, float)[:, :2], axis=0), axis=1))))
+                    return self._wall(lay, d, h - bh_, w, mat, surface, P, kind=kind, base=base + bh_, clumps=clumps)
         if (mat == "hedge" and base == 0.0 and kind in (None, "Hedges") and self.c.get("hedge_on_bank", True) and not ivy_
                 and len(d) > 1 and h > gate_ and self.c.get("leaf_cards", True)
                 and (self._on_bank(d, surface) if getattr(self, "_film_hedge_bank", None) is None else self._film_hedge_bank)):
@@ -6757,6 +6787,11 @@ class Scenery:
             tfc = np.array([g[4] if g else "" for g in got], dtype=object)[cell]
             rlc = np.array([g[5] if g and len(g) > 5 else "" for g in got], dtype=object)[cell]
             trc = np.array([g[6] if g and len(g) > 6 else "" for g in got], dtype=object)[cell]
+            # scenery.ivy_face.stone_base (15 Dec): a low stone face under an ivy face where the frames show it (data/
+            # ivy_stone_base.csv); "#h#" in the flags, per sample, so a run splits where the stone starts and ends
+            for a_, b_, bh_ in self._ivy_stone_rows(side):
+                for i_ in np.nonzero((st0 >= a_) & (st0 < b_))[0]:
+                    tfc[i_] = tfc[i_] + "#%.2f#" % bh_
             # scenery.front_garden_walls: a reviewer's piece-by-piece reading of front garden walls replaces the survey's
             # one run there, to the metre (cells are 10 m); _front_garden_walls draws them
             for r_ in (self.c.get("front_garden_walls") or {}).get("runs") or [] \
@@ -6840,6 +6875,8 @@ class Scenery:
                         h = float(mh_.group(1))
                         self.stats["survey_height_from_note_m"] = self.stats.get("survey_height_from_note_m", 0) + int(len(sub) * step)
                     self._ivy_face = self._ivy_face_of(val[sub[0]], note_, h)     # read by _wall: an ivy face, no bank
+                    mib_ = re.search(r"#([\d.]+)#", tfc[sub[0]])
+                    self._ivy_base = float(mib_.group(1)) if (self._ivy_face and mib_) else 0.0   # read by _wall
                     if self._ivy_face:
                         self.stats["ivy_face_m"] = self.stats.get("ivy_face_m", 0) + int(len(sub) * step)
                     # a retaining wall (scenery.retaining_walls, 14 Dec; review-v0.20.0 6.3): a low wall holding up the
@@ -7254,6 +7291,7 @@ class Scenery:
         self._edge_note = None
         self._frame_h = False
         self._ivy_face = False
+        self._ivy_base = 0.0
         self._manx_form = ""
         self.stats["survey_heights"] = {k_: {"m": v_[0], "mean_h": round(v_[1] / max(v_[0], 1), 2)}
                                         for k_, v_ in sorted((self.stats.get("survey_heights") or {}).items())

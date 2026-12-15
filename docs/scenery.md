@@ -628,6 +628,40 @@ the gate at 10,650 and the drive at 10,682: 2023 219.6-220.5 s; the film check h
 33,030 L, 49,640 R, 54,680 R, each a row that only touched the bin), so the first build checked with it lists those 7
 as regressions. ESTIMATED: the base's 0.5 m, that the 10,660 track is the film's gate.
 
+**Ivy faces on a stone base (15 Dec, after 0.33.0; `scenery.ivy_face.stone_base`, config/course.yaml, on; enabled:
+false = as 0.33.0).** Since 0.33.0 `ivy_face` drew every tall hedge whose note names ivy as leaves from the ground, so
+the rows whose notes say "stone-faced bank" or "stone base" lost their stone. A generic "keep the bank, hedge on top" came
+out 0.5-0.9 m short at 29,905 R and was reverted. Now the frames decide per place: where they show stone at the foot, a
+`stone_wall` to that height, set 6 cm behind the leaves, with the ivy face from its top to the same total height
+(`data/ivy_stone_base.csv`, one row per stretch, SEEN / ESTIMATED marked). Every ivy-face row lap-wide whose note names
+stone, read in the 2023 onboard and the 2025 (Harrison) onboard:
+
+| Place | Frames | Seen | Drawn |
+| --- | --- | --- | --- |
+| 1,044-1,088 L | 2023 32.9-33.4 s | timber fence, then ivy and hedge to the kerb; no stone face | as 0.33.0 |
+| 1,631-1,663 L | 2023 43.6-44.2 s | a grey stone face along the foot, ivy and hedge over it | base 0.8 m (row 1,630-1,670; 1,640-1,660 is a mapped edge, drawn by its own path) |
+| 3,863-4,025 L | 2023 102.9-106.4 s | stone at the foot only at about 3,920-3,975; elsewhere ivy to the road | base 0.6 m at 3,920-3,975 |
+| 4,381-4,423 R | 2023 115.6-116.3 s | low grey stone base | the `stone_wall` + `top: h` row of edge_heights_film.csv (unchanged) |
+| 8,906-8,968 R | 2023 183.9-185.1 s | the slate wall at the foot, the hedge bulging over it | base 0.6 m |
+| 24,768-24,856 R | 2023 515.2-516.6 s | a low dark stone foot to about 24,795, a pale rubble face about 1.1 m at 24,815-24,832, ivy to the road between and after | base 0.4 m and 1.1 m on those two stretches |
+| 29,905-30,106 R | 2023 609.1-610.9 s, 2025 498.3 s | leaves and weeds to the kerb; no stone face | as 0.33.0 (why the generic fix was short) |
+
+Not ivy faces, so not touched: 2,381 R (its note's 1.3-1.5 m is under `min_h_m`), 28,728 R (the 2023 rows win the cells).
+`tools/film_check.py` counts the stone under a hedge as the hedge's toe, as it already did a bank's (only stone in the
+hedge's footprint whose top is within 0.3 m of the leaves' foot; `--no-hedge-stone-toe` = as 0.33.0): without it a 3.0 m
+ivy face on a 0.6 m base read 2.2-2.6 m. Section builds (on, against off and 0.33.0): 3,860-4,020 L within 3.0 m but one
+station (3,950 L, 2.46 m: the hedge's random dip, a new seed where the piece starts), 8,880-8,990 R and 24,740-24,880 R all
+within, no new misses. Cost: one stone_wall strip per stretch (240 m lap-wide), in the chunk's Walls object: +0 objects.
+
+**Crosby, Old Church Road (7,500-7,530 L).** The `edge_heights_film.csv` row 7,503-7,529 L put the "curving tall stone
+wall about 1.7 m" over the map's 17 m mouth at 7,516, which cut it (built 0.95-1.0 m, two misses). SEEN 2023 163.5-163.6 s
+(bike at 7,485-7,490): the tall rubble wall at the pavement after the grey house's garage, curving away into Old Church
+Road about 10 m ahead; 163.8 s (7,500): the mouth with yellow barriers across it beside the rider; 164.0 s (7,516): a low
+rubble wall about knee high already beside him. So the survey row's stations are late, not the mouth: rows 7,490-7,507 L
+(1.7 m) and 7,518-7,530 L (0.8 m), the old row off, and `junction_fixes` closes the mouth at 7,518 (its start stays the
+map's 7,507). Section build: 7,490 L 1.68 m, 7,500 L 1.79 m, 7,510 L 0.78 m, 7,520 L 0.90 m, all within. ESTIMATED: the
+heights, the ends (the alignment, about +-5 m).
+
 **Still open:** bare earth and red-earth scars where the notes put them (44,336-44,629 L, 51,491-51,850 L, 53,524 L) need
 a face material or a vertex mask by station (geometry), not the texture; the shaded hollow toe still reads as a dark band
 at 44,500 L (lighting of the profile, offline only so far). Both done in the next section.

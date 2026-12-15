@@ -1691,7 +1691,14 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # dense ivy and foliage to the ground, 3.5 m; frame row "tall dense ivy hedge bank") and the survey notes per row
   # ("dense ivy hedge bank", "ivy-covered hedge bank"; not "ivy-clad trees", "ivy on top", "ivy in places", "ivy at
   # base"). Only where the drawn height is min_h_m or more (tall hedges). ESTIMATED: the tint. enabled: false = 0.30.0.
-  ivy_face: {enabled: true, values: [hedge_bank, hedge], min_h_m: 1.8, tint: [0.82, 0.9, 0.84]}
+  # stone_base (15 Dec, after 0.33.0): where the frames show stone at the foot of an ivy face, a stone wall to the height
+  # the frames show (data/ivy_stone_base.csv, SEEN / ESTIMATED per row) with the ivy face from its top to the same total
+  # height. Read against the 2023 and Harrison frames for every ivy-face row whose note names stone: 1,631 L, 3,920-3,975 L,
+  # 8,906 R, 24,768-24,795 R and 24,815-24,832 R show stone; 1,044 L (33.2-33.4 s), the rest of 3,863-4,025 L and 29,905 R
+  # (609.1-610.9 s; Harrison 498.3 s) show ivy and leaves to the road, so stay as they are; 4,381 R is the stone_wall row of
+  # data/edge_heights_film.csv. enabled: false = as 0.33.0.
+  ivy_face: {enabled: true, values: [hedge_bank, hedge], min_h_m: 1.8, tint: [0.82, 0.9, 0.84],
+             stone_base: {enabled: true, file: data/ivy_stone_base.csv}}
   # Film edge heights end in ramps (15 Dec, review-v0.29.0 finding 5, plan 6): each data/edge_heights_film.csv run
   # tapers over length_m at each end from the height of the edge beside it (its class height or its note's; none = an
   # opening, min_share of the height), not a vertical step (Handley's wall end, Ballacrye's hedge 1.2 -> 3 m in one
@@ -1747,6 +1754,12 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       # 2,616. SEEN 2023 onboard 74.6 s and 75.2 s: the wall, with the spectator scaffold on it, runs on to the corner at
       # about 2,635 (the 2023 row 2,594-2,635 R stone_wall, high), where the wide mouth opens (row 2,635-2,671 R).
       - {at_m: 2627, side: R, mouth_from_m: 2635, enabled: true, why: "Braddan Bridge: the retaining wall runs to 2,635 (2023 74.6-75.2 s)"}
+      # Crosby, left: Old Church Road (the map's 7,516 L, 17 m with its bellmouth, 7,507-7,525). SEEN 2023 onboard 163.6 s
+      # (bike at 7,490): the tall curving wall ends about 10 m ahead, turning into the side road; 163.8 s (7,500): the mouth
+      # with the yellow barriers across it beside the rider; 164.0 s (7,516): a low rubble wall already beside him. So the
+      # mouth closes at about 7,518, where the low wall starts (data/edge_heights_film.csv 7,518 L). Its start is the map's.
+      # ESTIMATED: 7,518 (the alignment, about +-5 m).
+      - {at_m: 7516, side: L, mouth_to_m: 7518, enabled: true, why: "Crosby, Old Church Road: the low wall starts at 7,518 (2023 163.8-164.0 s)"}
       - {at_m: 2640, side: R, mouth_from_m: 2635, enabled: true, why: "Braddan Bridge: the retaining wall runs to 2,635 (2023 74.6-75.2 s)"}
       # Governor's Bridge, left (fix pass 0.33; the review-v0.31.0 height miss at 59,990 L): the map's two mouths, Glencrutchery
       # Road (59,994, trunk, 21 m) and Victoria Road (60,000, 19 m), open the left side from about 59,983, so the film's
