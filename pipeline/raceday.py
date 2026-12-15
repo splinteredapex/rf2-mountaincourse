@@ -113,7 +113,8 @@ def cell_share():
         import yaml
         p = Path(__file__).resolve().parents[1] / "config/crowds.yaml"
         c = ((yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("film") or {}).get("cell_share") or {} if p.exists() else {}
-        _CS.append({"min_m": float(c.get("min_m", 2.0)), "none_min_m": float(c.get("none_min_m", 5.0))}
+        _CS.append({"min_m": float(c.get("min_m", 2.0)), "none_min_m": float(c.get("none_min_m", 5.0)),
+                    "short_row_keeps": c.get("short_row_keeps")}
                    if c.get("enabled", False) else None)
     return _CS[0]
 
@@ -172,7 +173,7 @@ class RaceDay:
                     if d and not r["q"]:
                         e["low"] = max(e["low"], d)
                     elif d and cs:
-                        e.setdefault("_seen", []).append((d, r["q"], ov, r["film"], place, r["setback"], r["src"]))
+                        e.setdefault("_seen", []).append((d, r["q"], ov, r["film"], place, r["setback"], r["src"], r["b"] - r["a"]))
                     elif d and (d, r["q"]) > (e["den"], e["q"]):
                         e.update(den=d, place=place, back=r["setback"], src=r["src"], q=r["q"])
         if cs:
@@ -184,9 +185,14 @@ class RaceDay:
             for e in out.values():
                 nb = e.pop("_none", {})
                 best = None
-                for d, q, ov, film, place, back, src in e.pop("_seen", []):
+                for d, q, ov, film, place, back, src, len_ in e.pop("_seen", []):
                     n_ov, n_q = nb.get(film, (0.0, 0))
-                    if n_ov >= cs["none_min_m"] and (n_ov > ov or (n_ov == ov and n_q >= q)):
+                    # short_row_keeps (fix pass 0.33, Ballaugh 28,125-28,131 L: "about 5 seated on bench behind low stone
+                    # wall", 2023 578.7 s, high): a short sighting with most of its own length in this cell (5 of its 6 m)
+                    # keeps the cell on a tie with the nobody row it meets; a tie went to the nobody and the film's five
+                    # were lost. A long row grazing the cell (Union Mills 4,195 R) still loses it. None = as 0.32.0
+                    keep_ = cs.get("short_row_keeps") is not None and len_ > 0 and ov >= float(cs["short_row_keeps"]) * len_
+                    if n_ov >= cs["none_min_m"] and (n_ov > ov or (n_ov == ov and n_q >= q and not keep_)):
                         e["overruled"] = True
                         continue
                     if best is None or (d, q) > best[:2]:
