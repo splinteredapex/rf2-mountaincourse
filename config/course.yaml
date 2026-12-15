@@ -635,6 +635,33 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   near houses typed off the 2023 onboard (24.4-35.4 s), among them the cream villa at 1,004 R under slate (was red
   #   tile). false = the [420, 1240] palette and the rule's colours, as staging-0.34. docs/landmarks/bray-hill.md
   bray_villas: true
+  # 2022 road-car film roadside pass (15 Dec; docs/film-2022-car.md, findings 1-4, docs/scenery.md "2022 road-car film
+  # roadside"). The leafless, slow April 2022 lap (video_car2022) read beside the road, checked against the 2023 and
+  # 2025 onboards (the newer film wins where they disagree). Each group is one switch; false = as staging-0.35.
+  # car2022_edges: the edges the 2022 film shows that the rows drew wrong (scenery.survey_edge_fixes entries with this
+  #   switch: Laurel Bank's mossy river wall, the Braddan approach wall, the white walls after Appledene and at Cronk
+  #   Urleigh, the bridge parapet at 21,900 R, the school's mesh fence, the Glen Helen rock cutting, the Sulby verge;
+  #   the longer Guthrie's culvert wall W04 in data/mountain_white_walls.csv)
+  car2022_edges: true
+  # barrier_backing_from_film: where a race-day barrier row (barrier_temp) is all a film saw, the permanent edge behind
+  #   it comes from the 2022 road-car film's own edge rows over the same stretch and side (open roads, no barriers),
+  #   before the barrier row's notes or a neighbour (Scenery._behind_barriers). false = notes and neighbours only.
+  barrier_backing_from_film: true
+  # car2022_buildings: the buildings the 2022 film shows that the build lacked or drew as something else (config/
+  #   landmarks.yaml entries with this switch: the Crosby Methodist chapel and castellated house, the Waterworks kiosk,
+  #   the Mountain Mile marshal shelter and green steel huts)
+  car2022_buildings: true
+  # car2022_furniture: street furniture from the 2022 film (data/roadside_reference.csv and data/signs_manual.csv rows
+  #   with this switch: phone and pillar boxes, bus shelters, Kirk Michael's Belisha beacons and crossing signals, two
+  #   speed-limit gateways)
+  car2022_furniture: true
+  # car2022_mile_plates: the orange TT mile plates where the 2022 film shows them (config/signs.yaml mile_boards_film),
+  #   in place of the rule's whole miles from the timing line; the white stone the old log put at those miles is left
+  #   out (data/roadside_reference.csv rows with switch !car2022_mile_plates). false = the rule, as staging-0.35
+  car2022_mile_plates: true
+  # car2022_landmark_moves: the Lezayre War Memorial at the Lezayre Church Road mouth (35,650 R) and the Bedstead
+  #   footbridge at 59,150 (both films and the map), config/landmarks.yaml. false = as staging-0.35
+  car2022_landmark_moves: true
   # Colour words in a film building row's clause about garden flowers or shrubs are not the house's paint (Ago's Leap
   # 1,477 R "grey slate bungalow below road level, pink flowers" drew a pink bungalow; the only such row on the lap).
   # false = as 0.27.0.
@@ -933,6 +960,48 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # (the rider for scale). The dry turf and grass clumps come from scenery.rough_verges_survey. enabled: false = 0.30.0.
     - {from_m: 56245, to_m: 56599, side: R, value: sod_bank, height: mid, setback: "1", top: "S", enabled: true,
        why: "Brandish approach right: SEEN 2023 onboard 1163.0-1165.6 s, a long-grass bank about 1.2-1.5 m with gorse, not a tall hedge bank (review-v0.29.0 finding 8)"}
+    # ---- 2022 road-car film (15 Dec; switch car2022_edges; docs/film-2022-car-findings-1.md and -2.md). The leafless
+    # April 2022 lap (video_car2022, slow, open roads) shows the edge itself where the race films see summer growth or
+    # race kit. Each entry was read in the 2022 frame and set beside the 2023 onboard at the same true station
+    # (tools/film_survey.py frame); the newer film wins unless the 2022 frame is plainly better resolved.
+    # After Appledene, left: one long, smooth, white-painted wall right at the edge line. SEEN car2022 629.7-634.1 s and
+    # 2023 onboard 205.7-206.6 s (the same white wall along the left-hander). The 2023 row 9,983-10,048 L had it at low
+    # confidence ("may be temporary hoarding"), so Harrison's grass bank and rubble wall (med) were drawn. ESTIMATED: the
+    # height 1.2 m (the car's bonnet for scale), its ends +-5 m.
+    - {from_m: 9983, to_m: 10045, side: L, value: rendered_wall, height: mid, setback: "0", top: "W@1.2@", switch: car2022_edges,
+       why: "After Appledene left: long white wall at the edge line, SEEN car2022 629.7-634.1 s and 2023 onboard 205.7-206.6 s"}
+    # Laurel Bank, right: a low, moss-capped stone river wall under ivy and moss all along, where the 2023 rows have a
+    # clipped low hedge (13,574-13,736, high) and a clipped hedge behind a wide verge (13,868-14,021). SEEN car2022
+    # 830.0-842.4 s (frame s_13600: the stones and their moss caps); the 2023 onboard 278.8-280.1 s shows the same line
+    # buried in June growth, so the face is drawn under ivy (scenery.ivy_walls rows with this switch). Set-backs from the
+    # 2023 rows (2 m; 3-5 m behind the verge). ESTIMATED: height (low, about 0.7 m), the ends +-10 m.
+    - {from_m: 13574, to_m: 13736, side: R, value: stone_wall, height: low, setback: "2", switch: car2022_edges,
+       why: "Laurel Bank right: low mossy stone river wall under ivy, SEEN car2022 830.0-838.0 s (2023 278.8-280.1 s: under growth)"}
+    - {from_m: 13930, to_m: 14021, side: R, value: stone_wall, height: low, setback: "3-5", switch: car2022_edges,
+       why: "Laurel Bank right, after the car park: low mossy stone wall with ivy behind the verge, SEEN car2022 838-842.4 s"}
+    # Glen Helen, left: a rock cutting, steep, under ferns, moss and ivy with woodland above. SEEN car2022 921.6-923.9 s
+    # (leafless: the rock shows); the 2023 onboard (320.0-321.1 s, high) reads it as a steep fern and grass bank in June,
+    # so the face takes the ferns and moss (notes -> verdure traits). ESTIMATED: height (the class's mid), the ends.
+    - {from_m: 15240, to_m: 15340, side: L, value: rock_cutting, height: mid, setback: "0", switch: car2022_edges,
+       notes: "steep rock face under ferns, moss and ivy, woodland above, lush",
+       why: "Glen Helen left: rock cutting under ferns, SEEN car2022 921.6-923.9 s; 2023 onboard 320.0-321.1 s steep fern bank"}
+    # Cronk Urleigh, left: the tall white rendered wall starts at about 21,655 (car2022 1254.8-1257.4 s: ahead at 21,610,
+    # beside the car from 21,660) and stands about 1.6 m; the 2023 row (21,672-21,758, med, "~1.2-1.5 m") began 17 m late
+    # behind its hedge row and drew it 1.2 m. ESTIMATED: the start +-5 m, the height (the car for scale).
+    - {from_m: 21655, to_m: 21758, side: L, value: rendered_wall, height: high, setback: "0", top: "W@1.6@", switch: car2022_edges,
+       why: "Cronk Urleigh left: tall white rendered wall, SEEN car2022 1254.8-1257.4 s and 2023 onboard 451.9 s"}
+    # Douglas Road bridge (map 21,943), right: a low white-painted parapet wall behind the 2023 film's blue race sheeting
+    # (barrier_temp 21,910-21,984). SEEN car2022 1267.5-1269.6 s (white wall beyond the pre-TT blue sheeting); the bridge's
+    # own parapet is drawn white too (config/landmarks.yaml bridges style, same switch). ESTIMATED: its start +-10 m, height.
+    - {from_m: 21905, to_m: 21950, side: R, value: bridge_parapet, height: mid, setback: "1", top: "W", switch: car2022_edges,
+       why: "Douglas Road bridge right: white parapet wall behind the race sheeting, SEEN car2022 1267.5-1269.6 s"}
+    # Kirk Michael school, right: the slate rubble wall carries a tall steel mesh fence over the playing field (2023 row
+    # 22,819-22,894 high "topped with steel mesh fence", which drew the wall bare: the railing rule reads "railings" only).
+    # SEEN car2022 1319.5-1322.2 s and 2023 onboard 477.9 s (grey steel posts, mesh, about twice the wall's height).
+    # rail: grey uprights (+V) 1.4 m (+H1.4) on the wall's top (1.8 m read too tall in the section render). ESTIMATED: the fence's height and the post pitch.
+    - {from_m: 22819, to_m: 22894, side: R, value: stone_wall, height: mid, setback: "1", rail: "steel_grey+V+H1.4|TOP",
+       switch: car2022_edges,
+       why: "Kirk Michael school right: rubble wall with a tall steel mesh fence on top, SEEN car2022 1322.2 s and 2023 onboard 477.9 s"}
   # Kirk Michael front gardens, right (review-v0.26.0 finding 6, plan 9): the 2023 row 23,901-23,966 R (garden_wall_low)
   # drew one smooth grey-blue slab in front of the terrace. SEEN 2023 onboard 497.6 s (23,900): the stone house behind
   # a low grey stone wall with square piers, a red gate and clipped shrubs; 497.9 s (23,920): the white house behind short
@@ -2077,6 +2146,10 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       # 39,115-39,146 R high "dark stone wall with ivy; hedge and trees above". (39,188-39,282 R, the same note, shows
       # bare dark stone under the clipped hedge at 806.9-807.4 s: left bare.)
       - {from_m: 39115, to_m: 39146, side: R, why: "Ramsey Hairpin approach, ivy-covered wall (2023 804.7 s)"}
+      # 2022 road-car film (15 Dec; switch car2022_edges): Laurel Bank's low river wall, moss-capped and under ivy (car2022
+      # 830.0-842.4 s; the 2023 onboard 278.8-280.1 s shows the line under June growth); scenery.survey_edge_fixes entries
+      - {from_m: 13574, to_m: 13736, side: R, switch: car2022_edges, why: "Laurel Bank, mossy river wall under ivy (car2022 833 s)"}
+      - {from_m: 13930, to_m: 14021, side: R, switch: car2022_edges, why: "Laurel Bank, mossy wall under ivy (car2022 840 s)"}
       # Read and left bare (the frame shows stone; ivy only on top, at the foot or in patches; or the build draws a
       # hedge bank there): 1,724 L (46.0 s), 2,035 R (59.2-60.4 s), 2,456 L (69.6-71.4 s), 3,825 L (2023 hedge, 101.6 s),
       # 8,518 R (179.0-180.2 s), 13,465 R (276.2-277.1 s), 15,394 R (324.3 s), 17,180 R (364.4 s), 20,345 L (421.0 s),

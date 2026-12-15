@@ -973,6 +973,8 @@ def lancet(lay, c, mid, t, out, z0, w, h, P, surround="sill_stone", kind=KIND, g
             arc = [P(*(m_ + t * r_ * math.cos(math.pi * k / 8)), z0 + h + r_ * math.sin(math.pi * k / 8)) for k in range(9)]
             lay.look(kind, look_, c[0], c[1], [P(*(m_ - t * r_), z0 + h)] + arc[:-1], np.array([*out, 0.0]), corners=False)
         return
+    if head <= 0:
+        return                                   # square-headed (a sash window: the castellated house at Crosby, 15 Dec)
     a, b = mid - t * (w / 2 + 0.12) + out * 0.03, mid + t * (w / 2 + 0.12) + out * 0.03
     lay.look(kind, surround, c[0], c[1], [P(*a, z0 + h), P(*b, z0 + h), P(*(mid + out * 0.03), z0 + h + w * head + 0.12)],
              np.array([*out, 0.0]), corners=False)
@@ -1118,10 +1120,15 @@ def castellated(lm, it, poly, st, lay, surface, P):
                 q = a + t * (mw / 2 + (ln - mw) * j / (nm - 1)) - nrm * md / 2
                 _abox(lay, KIND, wall, q[0], q[1], z + h + 0.5, P, mw, md, mh, math.atan2(t[1], t[0]))
         n = v * s_road
-        for j in range(int(nwin)):                                                               # pointed windows, road wall
-            f = f0 + (f1 - f0) * (j + 0.5) / nwin
-            lancet(lay, c, pt(f, s_road * W), u, n, z + float(o.get("sill_m", 1.3)), float(o.get("window_w", 1.25)), float(wh), P,
-                   o.get("surround", "sill_stone"), glass=o.get("glass", "window"), head=0.8)
+        # window_sills_m (15 Dec, the castellated house at Crosby): a row of windows at each sill height (a house of
+        # three floors) instead of one row at sill_m; window_head 0 = square heads (sashes), default 0.8 = pointed
+        for sill_ in o.get("window_sills_m") or [o.get("sill_m", 1.3)]:
+            if z + float(sill_) + float(wh) > z + h:
+                continue                                                                         # above this part's roof
+            for j in range(int(nwin)):                                                           # windows, road wall
+                f = f0 + (f1 - f0) * (j + 0.5) / nwin
+                lancet(lay, c, pt(f, s_road * W), u, n, z + float(sill_), float(o.get("window_w", 1.25)), float(wh), P,
+                       o.get("surround", "sill_stone"), glass=o.get("glass", "window"), head=float(o.get("window_head", 0.8)))
     if o.get("door_end") in ("last", "first"):                                                   # plank door in an end wall
         f = 1.0 if o["door_end"] == "last" else 0.0
         n = u * s0 * (1.0 if f else -1.0)
