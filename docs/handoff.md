@@ -36,11 +36,15 @@ sliver join, Laurel Bank 2023 anchor (+48 m), bus bay v2, start crowd 45; 26 sta
 911; textures 2,205 MB. Film check 97.4 / 88.6 / 20; like for like vs 0.35.0 22 fixed, 0 regressed. Pre-flight GO.
 It is in build/lap now.
 
-**staging-0.36 (`.claude/worktrees/staging-0.36`, from eca0a70), running 15 Dec afternoon:** (a) bank and hedge faces
-(rock-bank face, Mountain cut banks, shaded banks, hedge face depth, audit of car2022 wall under growth); (b) fill-rate
-switches ready for the fps run (measured table into `docs/performance.md`), far shells near the road, Laurel Bank
-barrier run; (c) survey drift fix (committed data the single source), strokes() grain bug, film-check robustness.
-Agents never touch the main build/lap (tonight's export).
+**staging-0.36 (for 0.36.0; all merged, 295 tests pass; build after Chris's fps results):** bank faces (mossy rock on
+banks/cuttings `rock_bank_face`, Mountain cut faces `moor_face_v3`, `bank_canopy_shade`, `hedge_depth`, wall under
+growth scope `toe`); fill-rate switches (`fill_rate.card_hull` ON, lossless, -9-12 % cut-out pixels, +75-135k tris a
+view, lap worst ~1.41 M est.; `deep_crowns`/`near_clusters` OFF, lossy, for the 120 aim; table in docs/performance.md
+"Fill-rate switches (0.36)"); `horizon.hedge_lines` (far shells near the road); survey locks + ingest ledger (committed
+survey is the source); 120 kept rows settled (docs/survey-kept-audit.md: 2025 race-day rows Hawthorn-Ballacraine moved
+up to 212 m, Greeba Bridge stop line); strokes() solid blades; film_check --prev. Open: Governor's approach is the lap's
+worst cut-out view (27.4) and the 2023 frame shows open sky where the model is a tree tunnel; Metzeler boards' backs
+seen mirrored at Governor's; paint moves near Chris's holds (2.8-3.5 km, 59.4-60.3 km) need his OK before 0.36.0.
 
 **2022 car slow lap (Chris, 15 Dec: analyse frame by frame):** gFDvRHlwDPA, `work/video_car2022/` (never commit).
 Film `video_car2022` aligned (116 anchors), frames every 10 m, surveyed in four stretches: ~4,300 roadside and ~1,300
