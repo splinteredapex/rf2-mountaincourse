@@ -228,7 +228,12 @@ film:
     # white_chairs (15 Dec, review-v0.28.0 finding 7): the film's chairs are white plastic (SEEN 2023 82.28-83.21 s); four
     # seated cells get a white chair in the atlas (crowds.WHITE_CHAIR_CELLS) and only they sit in these rows; every other
     # seated person uses the other eight (camping chairs). false = as 0.28.0 (red and blue camping chairs).
-    seated: {enabled: true, white_chairs: true, rows: [{from_m: 2787, to_m: 2845, side: L}]}
+    # monobloc (15 Dec, review-v0.30.0 finding 1): the white chairs were the camping chairs recoloured, their 1.09 m fabric
+    # back a white board behind each sitter from the saddle. The film's are monobloc garden chairs, backs at the sitters'
+    # shoulder blades, arms, white legs (SEEN 2023 82.28 s): the white chair's back is cut to back_top_m, back_half_w_m
+    # either side, corners rounded (crowds.MONOBLOC; ESTIMATED 0.82 m / 0.24 m). false (or CROWD_MONOBLOC=0) = as 0.30.0.
+    seated: {enabled: true, white_chairs: true, monobloc: {enabled: true, back_top_m: 0.82, back_half_w_m: 0.24, corner_m: 0.08},
+             rows: [{from_m: 2787, to_m: 2845, side: L}]}
     # The start/finish crowd follows the films (Chris, 14 Dec 2026). SEEN: Glencrutchery Road 60,640-60,679 L (film 2025
     # 1047.6-1048.0 s: a line of people behind the low white wall and grey railings across the pit lane from the road,
     # the pit wall in front; film 2023 1264.8 s: the same white wall and marquees behind the pit-lane entry) and the
@@ -259,8 +264,18 @@ film:
     #     test_back true, clear_m 0.2 (0.29): the raise stopped once the first person asked for cleared by 0.00 m, so the
     #     rest, deeper on the step, stayed 0.01-0.03 m hidden (section build: 22 of 172 seen at 30-69 L, step raised to
     #     0.43 m only). Now raised until someone at the step's back clears by 0.2 m. false / 0.0 = as 0.28.
+    #     behind_wall (15 Dec, review-v0.30.0 finding 2): along the start-line wall (track.yaml grandstand.exit_wall,
+    #     0-90 m) the step's front stood 0.15 m in front of the wall's near face, a 0.6-0.7 m concrete band under the
+    #     wall, and the step rose to 0.58-0.73 m (the sight test counts walls 1.2 x + 0.2 m for a wandering top), showing
+    #     the crowd from the waist up. SEEN 2023 14.06 s: one rubble wall straight down to the lane, the crowd chest-up
+    #     over it in two to three rows shoulder to shoulder. Here the step's front is gap_m behind the wall's back face
+    #     (hidden), people stand in `rows` rows first_row_m + k x row_pitch_m behind it, and the step rises (0.05 m at a
+    #     time, up to raise_max_m) until a rider sees the back row from chest_m above its feet, over the wall at its drawn
+    #     height + edge_add_m (the wall's top is level: track.yaml exit_wall.level_top). ESTIMATED: chest_m, the rows'
+    #     pitch. enabled: false (or CROWD_SF_WALL=0) = as 0.30.0.
     start_finish: {enabled: true,
-                   step: {enabled: true, top_m: 0.0, raise_max_m: 0.9, test_back: true, clear_m: 0.2, front_beyond_strip_m: 0.6, depth_m: 4.0, look: bld_concrete}}
+                   step: {enabled: true, top_m: 0.0, raise_max_m: 0.9, test_back: true, clear_m: 0.2, front_beyond_strip_m: 0.6, depth_m: 4.0, look: bld_concrete,
+                          behind_wall: {enabled: true, gap_m: 0.05, rows: 3, first_row_m: 0.35, row_pitch_m: 0.55, chest_m: 1.25, edge_add_m: 0.05}}}
 
 # Closed to spectators (Chris, 12 Dec, after the Mountain renders: "There's no crowd on the mountain, maybe only on the
 # outside of Windy Corner. The only other people would be marshals at the marshal's posts"). Inside a zone: no

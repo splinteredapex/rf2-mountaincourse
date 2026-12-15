@@ -80,6 +80,29 @@ RISE_REACH = 8.0
 
 
 
+def pit_exit_allowance():
+    """(from_m, to_m, side, metres) by which a film row's set-back is widened along the start-line wall: the pit exit
+    lane (config/course.yaml sections.lap.pit.exit_lane, 4 m) lies between the road and the wall there (SEEN 2023
+    14.06 s: the lane, then the wall), but the film rows log the wall at setback "1" (1.5 m), so 0.30.0's wall at 4.7 m
+    counted as five `far` regressions at 0-40 L (review-v0.30.0 tooling gap 1). Over the wall's stretch
+    (config/track.yaml grandstand.exit_wall) the allowance is the lane's width + the wall's beyond_strip_m. None when
+    either is off or the config is unreadable."""
+    try:
+        import yaml
+        co = yaml.safe_load((ROOT / "config/course.yaml").read_text(encoding="utf-8")) or {}
+        tr = yaml.safe_load((ROOT / "config/track.yaml").read_text(encoding="utf-8")) or {}
+    except Exception:                                 # noqa: BLE001
+        return None
+    pit = ((co.get("sections") or {}).get("lap") or {}).get("pit") or {}
+    xl = pit.get("exit_lane") or {}
+    xw = ((tr.get("grandstand") or {}).get("exit_wall")) or {}
+    if not (xl.get("enabled", False) and xw.get("enabled", False)):
+        return None
+    side = "L" if str(pit.get("side", "left")).lower().startswith("l") else "R"
+    return (float(xw.get("from_m", 0.0)), float(xw.get("to_m", 0.0)), side,
+            float(xl.get("width_m", 4.0)) + float(xw.get("beyond_strip_m", 0.4)))
+
+
 def read_ground(build):
     """Vertices of the verge and terrain meshes, as (x_east, y_north, z_up)."""
     pts = []
@@ -203,6 +226,11 @@ def main():
                 for s in sides:
                     bld_rows.append((s0, s1, s, r["value"], r.get("film", ""), (r.get("notes") or "")[:60]))
 
+    pa_ = pit_exit_allowance()
+    if pa_ is not None:                               # the pit exit lane in front of the start-line wall
+        for (b, s), v_ in list(film.items()):
+            if s == pa_[2] and pa_[0] <= b * BIN <= pa_[1] and v_[0] in ("wall", "building"):
+                film[(b, s)] = (v_[0], v_[1] + pa_[3], *v_[2:])
     lo_b, hi_b = float(st[0]) // BIN, float(st[-1]) // BIN        # a section build: only the stations it covers
     film = {k: v for k, v in film.items() if lo_b <= k[0] <= hi_b}
     bld_rows = [r for r in bld_rows if r[1] >= float(st[0]) and r[0] <= float(st[-1])]

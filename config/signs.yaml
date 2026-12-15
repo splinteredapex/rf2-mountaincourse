@@ -37,6 +37,25 @@ plate_clearance: {enabled: true}
 # Back-to-back faces (two-faced terminals) must be one sign: the rear face the same size as the front one at the same
 # place in the stack (review-v0.28.0 1.1). fail = the build stops on any pair that differs; warn = count it only.
 back_to_back_check: fail
+# Signs inside banks and hedges (15 Dec, review-v0.30.0 finding 3 and plan 8): setting posts out for their plates put
+# about 19 behind the road-side foot of a bank, hedge or wall 0.8 m or taller (the review's estimate; 14,096 L chevron,
+# 28,833 L, 45,930 L, 51,404-51,929 L). A post past the foot of such an edge (min_edge_h_m, within along_m along the road,
+# on its side) is set back toward the road to clear_m in front of the foot, onto the verge, as the films show the signs;
+# never nearer the road than its plate's clearance. no_room_to_clearance: where the verge is too narrow, set it at the
+# plate's clearance (the post at the bank's toe) rather than leave it deep in the face. check: warn = list what is still
+# inside; fail = stop the build on any. ESTIMATED: clear_m. enabled: false = as 0.30.0.
+# One board size for the speed terminals on yellow boards (15 Dec, review-v0.30.0 finding 3): the board was sized from
+# its disc (a single 30: 0.75 m square; a back-to-back pair, which takes the larger 750 mm disc: 0.94 m square), so the
+# lap had two sizes of 30, both square. Measured in the 2023 frame at 246.4 s (both Ballacraine 30s): height / width 1.03
+# and 1.10, disc / width 0.63 and 0.69 (SEEN). Scale from the standard 600 mm disc (ESTIMATED). Every terminal board,
+# single or back to back, is w_m x h_m with a disc_m disc. enabled: false = as 0.30.0.
+terminal_board: {enabled: true, w_m: 0.9, h_m: 0.96, disc_m: 0.6}
+# on_bank_raise: where even then the post is in the edge's face (a bank at the kerb), it stands on the face and its
+# plate's foot is raised plate_over_m clear of the edge's height there (ESTIMATED profile: the height rises over the
+# edge's half-width). tolerance_m: a post this little past the foot is at the toe, not in the face.
+sign_in_edge: {enabled: true, min_edge_h_m: 0.8, along_m: 1.5, clear_m: 0.25, no_room_to_clearance: true, check: warn,
+               on_bank_raise: true, plate_over_m: 0.1, tolerance_m: 0.1,
+               materials: [bank, hedge, stone_wall, rock, wall, moor_bank]}
 footway_offset_m: 0.5          # from the kerb where there is a pavement
 mount_height_m: 1.15           # lower edge of the lowest plate above the ground, on a verge
 footway_height_m: 2.1          # over a pavement (headroom)

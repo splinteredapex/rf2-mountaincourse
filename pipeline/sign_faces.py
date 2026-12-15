@@ -1048,7 +1048,7 @@ def draw_one_way(img, way="ahead", **kw):
         arrowhead(d, (cx + sg * s * 0.4, cy), (sg, 0), H * 0.42, WHITE)
 
 
-def draw_backed(img, inner="speed", board="yellow", plate="", plate_bg="white", plate_space=False, **kw):
+def draw_backed(img, inner="speed", board="yellow", plate="", plate_bg="white", plate_space=False, disc_frac=None, **kw):
     """A sign on a backing board (the Island's speed limits and warnings on yellow boards, the 2023 film throughout;
     14 Dec reverse check): the board, the inner face drawn by DRAW[inner] in its top part, a text plate beneath if
     given (plate_space: the plate's fifth left bare, the rear of a back-to-back board whose front has a plate). The
@@ -1068,6 +1068,8 @@ def draw_backed(img, inner="speed", board="yellow", plate="", plate_bg="white", 
         iw2, ih2 = iw, ih
     else:                                                # a disc
         iw2 = ih2 = min(iw, ih)
+        if disc_frac:                                    # a disc of this share of the board's width (signs.yaml terminal_board)
+            iw2 = ih2 = min(int(W * float(disc_frac)), iw2)
     sub = Image.new("RGBA", (max(8, iw2), max(8, ih2)), (0, 0, 0, 0))
     DRAW[inner](sub, **kw)
     img.alpha_composite(sub, ((W - sub.size[0]) // 2, m + (ih - sub.size[1]) // 2))

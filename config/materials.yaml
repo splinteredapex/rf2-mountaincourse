@@ -795,7 +795,14 @@ materials:
   # "shallow dark drain 52020-52070" and "grassy verge with drain strip 52060-52210" (med). The gravel grain under each,
   # its own small macro (256 px over 32 m: about 0.1 MB each). ESTIMATED: the colours' level (scaled from verge_stone's
   # [94, 95, 101] against the film's stone chips at 49,000 R, 132, 126, 127), the wet drain's gloss.
-  verge_earth:     {shader: two_stage, detail: gravel,  macro: {gen: ground, tile_m: 32, size: 256, var: 0.12, hue: 0.03}, colour: [112, 104, 95], spec: [0.05, 8], vcol: 0.12}
+  # verge_earth rough_earth (15 Dec, review-v0.30.0 finding 6): the strip rendered smooth, even and pinker and lighter
+  # (0.61) than the film. SEEN 2023 1077.0 s, sampled: dry earth sRGB 139-168, 135-160, 120-152 (hue 33-49, lightness
+  # 0.51-0.63, grain std 22-31 of 255), dark wet hollows 114, 109, 109 (0.44), grass tufts through it. Now the macro
+  # mottles it, puts 22 % in dark wet hollows and 6 % in green tufts, and the colour is the film's overall mean (dry and
+  # wet) on the same scale as before (x 0.68): grey-beige, about 12 % darker. ESTIMATED: the shares and the scale.
+  # Without rough_earth and with colour [112, 104, 95] = as 0.30.0.
+  verge_earth:     {shader: two_stage, detail: gravel,  macro: {gen: ground, tile_m: 32, size: 256, var: 0.12, hue: 0.03,
+                    rough_earth: {wet: 0.22, wet_dark: 0.66, mottle: 0.2, tufts: 0.06}}, colour: [98, 95, 89], spec: [0.05, 8], vcol: 0.12}
   verge_ditch:     {shader: two_stage, detail: gravel,  macro: {gen: ground, tile_m: 32, size: 256, var: 0.14, hue: 0.03}, colour: [76, 63, 54], spec: [0.18, 24], vcol: 0.12}
   sand:            {shader: two_stage, detail: sand,    macro: {gen: ground, tile_m: 32, var: 0.08, hue: 0.02}, colour: [176, 162, 128], spec: [0.05, 8]}
   rock:            {shader: two_stage, detail: rockface, macro: {gen: wall, tile_m: 32}, colour: [108, 104, 97], spec: [0.08, 10], vcol: 0.15}
