@@ -848,6 +848,22 @@ class Paint:
                     f0, f1 = (f0 + f1) / 2 - 6 / step, (f0 + f1) / 2 + 6 / step
                 sgn = 1.0 if r["side"] == "L" else -1.0
                 hm = self.half((f0 + f1) / 2)
+                if self.c.get("bus_bay_v2", False):
+                    # markings.bus_bay_v2 (0.35.1, review-v0.35.0 section 7.4): both films show the bay's lane-side line
+                    # BROKEN (short yellow dashes, about 1 m with 1 m gaps) and BUS STOP lettered ALONG the bay, read
+                    # from the footway (letter tops towards the road's middle; on the left STOP first along the lap, then BUS).
+                    # SEEN Crosby 7,555-7,590 L (2022 496.9 s, 2023 164.7 s) and Union Mills 4,191-4,223 L (2023
+                    # 111.9 s). ESTIMATED: dash lengths and letter size (about 1.5 m tall, the bay's width less margins).
+                    # false = as 0.35.0 (solid line, the words across the lane read from the saddle).
+                    self.dashes("line_yellow", f0, f1, *sorted((sgn * (hm - 2.7), sgn * (hm - 2.6))), 1.0, 1.0, phase=f0)
+                    for f in (f0, f1 - 0.1 / step):
+                        self.band("line_yellow", f, f + 0.1 / step, *sorted((sgn * (hm - 2.7), sgn * (hm - 0.2))))
+                    mid_ = (f0 + f1) / 2
+                    self.text_across("line_yellow", "BUS", mid_ + sgn * 1.7 / step, sgn * (hm - 1.45), 0.5, 1.5, sgn, thick=0.16)
+                    self.text_across("line_yellow", "STOP", mid_ - sgn * 1.7 / step, sgn * (hm - 1.45), 0.5, 1.5, sgn, thick=0.16)
+                    self.stats["bus_bays_v2"] = self.stats.get("bus_bays_v2", 0) + 1
+                    self.log.append((mk, (f0 + f1) / 2, src))
+                    continue
                 self.band("line_yellow", f0, f1, *sorted((sgn * (hm - 2.7), sgn * (hm - 2.6))))
                 for f in (f0, f1 - 0.1 / step):
                     self.band("line_yellow", f, f + 0.1 / step, *sorted((sgn * (hm - 2.7), sgn * (hm - 0.2))))

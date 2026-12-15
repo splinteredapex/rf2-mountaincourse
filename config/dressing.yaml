@@ -256,7 +256,7 @@ race_day:
     # the road-side post of the Quarterbridge Road map sign); false = the first post, as 0.29.0
     road_side_post: true
     own_pole:
-      - {station_m: 13509, side: R, height_m: 5.0, why: "Ballacraine-Ballaspur bridge: a tall slim galvanised pole by the bridge wall, red-and-white pad round its foot (2023 film 276.3-276.5 s, full frame). SEEN; height ESTIMATED from the wall"}
+      - {station_m: 13476, side: R, height_m: 5.0, why: "Ballacraine-Ballaspur bridge: a tall slim galvanised pole by the bridge wall, red-and-white pad round its foot (2023 film 276.3-276.5 s, full frame). SEEN; height ESTIMATED from the wall. 0.35.1: 13,509 -> 13,476 with the 2023 pad row (277.2 s) after the Laurel Bank cottage anchor; the 2022 film has the parapet with a red-and-white post at 13,443-13,484 R (823.5-825.7 s)"}
   # boards_by_film (0.31, review-v0.29.0 finding 1, plan 3): the printed sponsor boards a rule ties to every bridge
   # parapet (pipeline/landmarks.py _parapet_ads) are left off in 10 m cells where both films confidently show no barrier:
   # each film has a barrier row there and every row of either film is `none` at med or high confidence

@@ -146,6 +146,13 @@ film's frame at that station beside it; add one row to `data/film_anchors.csv` w
 station, `checked` and what the frame shows; run `python tools/film_survey.py merge`; commit the anchors and both
 survey files together. `merge --dry-run` shows what would move without writing.
 
+**A scoped anchor without `merge`** (0.35.1, Laurel Bank cottage, video_2023 288.75 s = 13,902): while the stretch
+files in `work/` and the committed survey disagree (about 150 rows), `merge` would move rows far from the anchor. The
+anchor was added and only the 2023 rows between its neighbours (269.2 and 294.0 s) were re-placed by the new curve
+(69 roadside, 28 race-day rows), with the hand-placed things that stood beside them moved by the same amount
+(`data/sign_audit.csv` chevron and 50 terminal, `config/dressing.yaml` sign_pads own_pole 13,509 -> 13,476 R). Three
+rows of `data/paint_survey_holds.csv` keep the paint where it was until a paint check (road paint untouched).
+
 **The check** (`pipeline/survey_alignment.py`; in every `merge`, in `film_survey.py check`, and in every build from
 `Scenery.build`): each film's `junction_road` rows against the mapped mouths on their side, and its `building` rows
 against the mapped footprints on their side (0 where they overlap, otherwise the gap along the road); med and high

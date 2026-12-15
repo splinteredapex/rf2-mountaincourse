@@ -647,6 +647,22 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   it comes from the 2022 road-car film's own edge rows over the same stretch and side (open roads, no barriers),
   #   before the barrier row's notes or a neighbour (Scenery._behind_barriers). false = notes and neighbours only.
   barrier_backing_from_film: true
+  # barrier_backing_floor (0.35.1, review-v0.35.0 finding 2): an edge put behind a race barrier (the 2022 film's backing
+  #   rows, the barrier row's notes, a neighbour, and a 2022 row that wins a cell where a race film saw a barrier) stands
+  #   no nearer the road than the barrier's set-back + floor_m; the neighbour search skips 2022 rows below med or noted
+  #   fog. 0.35.0 drew them in front (Laurel Bank exit 14,090-14,110 L, the Bungalow 49,560 R, Kate's car park
+  #   54,270-54,350 R) and the barriers were dropped. enabled: false = as 0.35.0.
+  barrier_backing_floor: {enabled: true, floor_m: 0.5}
+  # survey_slivers_join (0.35.1): a piece of a survey edge run shorter than 4 m, split off only by its flags (a stone
+  #   base, a face, a height note) from the same edge beside it, is drawn as part of that neighbour, not dropped. The
+  #   0.35 stone bases (car2022_wall_under_growth, ivy_face.stone_base) cut runs at 10 m cell ends; beside a side-road
+  #   mouth the cut left 2-4 m slivers that were dropped, holes at 7,580 R, 8,430 R, 36,890 R, 58,260 L (the film check
+  #   read the bank 6 m back). false = as 0.35.0 (dropped).
+  survey_slivers_join: true
+  # survey_fence_behind_verge (0.35.1, review-v0.35.0 section 6): an open verge row at set-back 2 whose notes put a fence
+  #   behind or beyond it draws the fence at its rear (3-5), not at 2 m (Nook 59,531-59,581 L, 2023 1229.7 s). The only
+  #   such row on the lap. false = as 0.35.0.
+  survey_fence_behind_verge: true
   # car2022_buildings: the buildings the 2022 film shows that the build lacked or drew as something else (config/
   #   landmarks.yaml entries with this switch: the Crosby Methodist chapel and castellated house, the Waterworks kiosk,
   #   the Mountain Mile marshal shelter and green steel huts)

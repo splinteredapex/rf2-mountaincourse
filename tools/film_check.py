@@ -94,6 +94,31 @@ def regressions(out, prev_out, prev_tag):
     return len(lost)
 
 
+def like_for_like(out, prev_out, prev_tag):
+    """Agreement on the station-sides scored by the same truth in both builds (same film, class and set-back allowance;
+    review-v0.35.0 finding 3: the totals mix in the bins a new film or a moved row scores). Printed beside the totals and
+    written to out/like_for_like.txt. Returns (n, agree % previous, agree % now, fixed, regressed), or None."""
+    a_now, a_prev = out / "accuracy.csv", prev_out / "accuracy.csv"
+    if not (a_now.exists() and a_prev.exists()):
+        return None
+    key_ = ("film", "film_class", "film_setback_max_m")
+    before = {(r["station_m"], r["side"]): r for r in csv.DictReader(open(a_prev, encoding="utf-8"))}
+    both = [(before[k], r) for r in csv.DictReader(open(a_now, encoding="utf-8"))
+            for k in [(r["station_m"], r["side"])] if k in before and all(before[k].get(c) == r.get(c) for c in key_)]
+    if not both:
+        return None
+    n = len(both)
+    ag0 = sum(p["verdict"] == "agree" for p, _ in both)
+    ag1 = sum(q["verdict"] == "agree" for _, q in both)
+    fixed = sum(p["verdict"] != "agree" and q["verdict"] == "agree" for p, q in both)
+    lost = sum(p["verdict"] == "agree" and q["verdict"] != "agree" for p, q in both)
+    line = (f"like for like with {prev_tag} (same film, class and set-back in both): n={n}  agree {100 * ag0 / n:.2f} % -> "
+            f"{100 * ag1 / n:.2f} %  fixed {fixed}  regressed {lost}")
+    print(line)
+    (out / "like_for_like.txt").write_text(line + "\n", encoding="utf-8")
+    return n, round(100 * ag0 / n, 2), round(100 * ag1 / n, 2), fixed, lost
+
+
 def accuracy(build, tag, out, hrow=None):
     r = subprocess.run([sys.executable, str(ROOT / "tools/accuracy_check.py"), str(build), "--out", str(out / "accuracy")]
                        + (["--end-inclusive"] if END_INCLUSIVE else []), capture_output=True, text=True)
@@ -120,6 +145,9 @@ def accuracy(build, tag, out, hrow=None):
     prev = next((o["tag"] for o in reversed(old) if o.get("tag") and o["tag"] != tag), None)
     if prev:
         row["left_agree"] = regressions(out, ROOT / "out/film_check" / prev, prev)
+        lfl_ = like_for_like(out, ROOT / "out/film_check" / prev, prev)
+        if lfl_:
+            row["like_for_like"] = f"{lfl_[0]}:{lfl_[1]}->{lfl_[2]}:+{lfl_[3]}/-{lfl_[4]}"
     keys = list(dict.fromkeys([k for o in old for k in o] + list(row)))
     with open(hist, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=keys)

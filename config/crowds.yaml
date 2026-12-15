@@ -220,7 +220,11 @@ film:
         # "about 30 standing and seated right behind stone wall" (SEEN 2023 onboard 13.9-15.0 s); the note's 30 over the
         # row's 30 m gives about 40 heads for the stretch, 1.5 x at most. false = as 0.34.0 (the fix wins).
         note_count_first: true,
-        heads_fixes: [{from_m: 30, to_m: 70, side: L, film: video_2023, heads: 100, enabled: true}]}
+        # 0.35.1 (review-v0.35.0 finding 8, plan 6): the note's 30 still came out as 40 heads (the 30 m row spans four
+        # cells), so 59 people (1.5 x). The first fix holds the start wall to the note's 30 over 30-69 L (over_note), cap
+        # 45 people; with note_count_first off the 100 after it still wins, as 0.34.0. SEEN: the note; ESTIMATED: spread.
+        heads_fixes: [{from_m: 30, to_m: 70, side: L, film: video_2023, heads: 30, over_note: true, enabled: true},
+                      {from_m: 30, to_m: 70, side: L, film: video_2023, heads: 100, enabled: true}]}
   # Film-busy stretches the build left thin (review-v0.24.0 finding 2 and plan item 4, 14 Dec): Braddan churchyard tiers
   # (2,730-2,789 L, film 118 heads, built 20), Sulby Glen Hotel pavement (30,880-30,939 L, 45, 2), Parliament Square
   # (38,210-38,279 R, 39, 7), Glencrutchery Road (60,640-60,679 L, 36, 0), the Grandstand wall (30-69 L, 40, 0). Each part

@@ -378,6 +378,10 @@ markings:
   # its untagged rows are never drawn. The trail-film log rows below, misplaced or doubled per both onboard films, are
   # retired with it. false = the paint as 0.34.0.
   paint_car2022: true
+  # bus_bay_v2 (0.35.1, review-v0.35.0 section 7.4): bus stop bays with a broken lane-side line and BUS STOP lettered
+  # along the bay, read from the footway, as both films show at Crosby (7,555-7,590 L) and Union Mills (4,191-4,223 L).
+  # false = as 0.35.0 (solid line, the words across the lane).
+  bus_bay_v2: true
   paint_car2022_retire:            # data/road_markings.csv rows [from, to, marking]
     - [8150, 8300, centre_solid_broken]
     - [8300, 8620, centre_double_solid]

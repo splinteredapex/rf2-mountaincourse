@@ -77,6 +77,7 @@ RANK = {("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", 
 # the 2022 road car below the newer films (pipeline/scenery.py CAR2022_RANK; car2022 merge, 15 Dec), as the generator
 from film_survey import with_car2022  # noqa: E402
 RANK = with_car2022(RANK, ROOT)
+RACE_BARRIER = {("video_2023", "high"), ("video_2023", "med"), ("video_harrison", "high"), ("video_harrison", "med")}
 RISE_M = 0.6                   # ground this much above the road within RISE_REACH of the edge is a bank
 RISE_REACH = 8.0
 
@@ -155,6 +156,8 @@ def main():
     ap.add_argument("--to", dest="hi", type=float, default=None, help="only stations up to here (m)")
     ap.add_argument("--end-inclusive", action="store_true",
                     help="a film row also speaks for the bin its to_m starts (as 0.33.0 and before)")
+    ap.add_argument("--car2022-race-kit", action="store_true",
+                    help="score the 2022 road car's barrier rows and its rows where race barriers stand (as 0.35.0)")
     a = ap.parse_args()
     build = Path(a.build)
     out = Path(a.out) if a.out else build / "accuracy"
@@ -204,8 +207,28 @@ def main():
     film = {}                                         # (bin, side) -> (class, setback max, film, notes)
     rank = {}
     bld_rows = []
+    # race-kit honesty (0.35.1, review-v0.35.0 finding 3; --car2022-race-kit = as 0.35.0): the 2022 road car's rows are
+    # April, open-road readings. Its barrier rows are pre-TT kit (docs/film-2022-car.md rule 2: never race-day truth;
+    # 32,240 L scored its red-white blocks as a missing race barrier), and where a race film saw a barrier its edge or
+    # open reading is not what the race-day build shows at the road (Parliament Square's open footway counted the race
+    # barriers "extra"). There the 2022 rows do not score; the race films' rows and the rest stand.
+    race_bins = set()
+    if not a.car2022_race_kit:
+        with open(a.survey, newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                if r["kind"] == "edge" and r["value"] == "barrier_temp" and (r.get("film"), r.get("confidence")) in RACE_BARRIER:
+                    try:
+                        s0, s1 = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
+                    except (TypeError, ValueError):
+                        continue
+                    for s in (["L", "R"] if r["side"] in ("B", "both") else [r["side"]]):
+                        race_bins.update((b, s) for b in range(int(s0 // BIN), int(s1 // BIN) + 1)
+                                         if min(s1, b * BIN + BIN) - max(s0, b * BIN) >= 5.0)
     with open(a.survey, newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
+            if not a.car2022_race_kit and r.get("film") == "video_car2022" and r["kind"] == "edge" and \
+                    r["value"] == "barrier_temp":
+                continue
             try:
                 s0, s1 = float(r["station_from_m"]), float(r["station_to_m"])
             except (TypeError, ValueError):
@@ -231,6 +254,8 @@ def main():
                     b_hi -= 1
                 for s in sides:
                     for b in range(int(max(s0, lo) // BIN), b_hi):
+                        if r.get("film") == "video_car2022" and (b, s) in race_bins:
+                            continue
                         if q > rank.get((b, s), -1):
                             rank[(b, s)] = q
                             film[(b, s)] = (c, sb, r.get("film", ""), (r.get("notes") or "")[:60], r.get("confidence", ""), q)
