@@ -26,6 +26,13 @@ landmarks:
     no_footbridge_at: [1965]
     # bridges a film shows without the default stone parapet (accuracy pass, 12 Dec)
     styles:
+      # Union Mills bridge, left (15 Dec; scenery.union_mills_bridge_runs). The map's bridge is 63 m (4,104-4,172 with
+      # extra_m), so its left parapet stood in front of the barrier blocks and of the ivy-covered rubble wall
+      # (scenery.ivy_walls 4,121-4,141 L), hiding it. SEEN 2023 onboard 109.1-109.7 s: the barrier blocks end, then the
+      # ivy-covered wall, then the low stone parapet with its dark steel railing over the stream (survey 4,141-4,165 L
+      # bridge_parapet, high). The left run now starts at the parapet. ESTIMATED: the ends (+-3 m). The right side
+      # stays as before. false = as staging-0.35.
+      - {station_ref: 4138, within_m: 20, switch: union_mills_bridge_runs, runs: {L: [4141, 4165]}}
       # Ballaugh Bridge, 2023 onboard 564.0-564.8 s: white-painted iron railings on a low white wall on both sides of
       # the hump, black-and-white kerb at its foot; no stone parapet, no boards on the railings. SEEN: railings,
       # colour, both sides. ESTIMATED: wall 0.5 m, rails 0.7 m, run 22 m.
