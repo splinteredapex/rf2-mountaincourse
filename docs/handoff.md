@@ -44,7 +44,7 @@ view, lap worst ~1.41 M est.; `deep_crowns`/`near_clusters` OFF, lossy, for the 
 survey is the source); 120 kept rows settled (docs/survey-kept-audit.md: 2025 race-day rows Hawthorn-Ballacraine moved
 up to 212 m, Greeba Bridge stop line); strokes() solid blades; film_check --prev. Open: Governor's approach is the lap's
 worst cut-out view (27.4) and the 2023 frame shows open sky where the model is a tree tunnel; Metzeler boards' backs
-seen mirrored at Governor's; paint moves near Chris's holds (2.8-3.5 km, 59.4-60.3 km) need his OK before 0.36.0.
+seen mirrored at Governor's; paint moves near Chris's holds (2.8-3.5 km, 59.4-60.3 km) approved by Chris (card, 15 Dec evening).
 
 **2022 car slow lap (Chris, 15 Dec: analyse frame by frame):** gFDvRHlwDPA, `work/video_car2022/` (never commit).
 Film `video_car2022` aligned (116 anchors), frames every 10 m, surveyed in four stretches: ~4,300 roadside and ~1,300
