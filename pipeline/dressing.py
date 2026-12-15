@@ -1161,6 +1161,10 @@ class Dressing:
 
     def race_day(self):
         sc, c = self.sc, self.c.get("race_day", {})
+        # race_day.life (Chris, 15 Dec 2026, after his 0.35.1 lap: the people, marshals, campsites, flags, cars and
+        # bunting "are not adding any immersion due to their low quality"): false = no marshal posts, TV towers,
+        # enclosures or film furniture (tents, gazebos, toilets, vans); the barriers, boards and flag panels stay.
+        life_on = bool(c.get("life", True))
         self.build_edges()
         self.survey_barriers()               # first: marshal posts, enclosures and the crowd then stand behind them
         path = getattr(sc, "work", sc.root) / "data/pace_notes.csv"
@@ -1188,7 +1192,7 @@ class Dressing:
                 col = 1 if self.turn[i] > 0 else 0
             return i, col
 
-        if c.get("marshal_posts_at_corners", True):
+        if c.get("marshal_posts_at_corners", True) and life_on:
             for name, (s, d, rad) in corners.items():
                 if any(abs(s - x) < c.get("marshal_skip_near_logged_m", 250) for x in logged) or name.startswith("Start"):
                     continue
@@ -1269,7 +1273,7 @@ class Dressing:
                         break
                     failed.append(named[int(k)][1])
             print(f"flag panels: {placed} of {fp['count']}; corners with no spot: {', '.join(failed) or 'none'}")
-        for name in c.get("tv_towers", []):
+        for name in (c.get("tv_towers", []) if life_on else []):
             if name not in corners:
                 continue
             i, col = outside(name)
@@ -1285,7 +1289,7 @@ class Dressing:
                     sf.tv_tower(self.lay, x, y, z, t, f, self.P)
                     self.log("tv_tower", j, col, "rule", name)
                     break
-        for name in c.get("enclosures", []):
+        for name in (c.get("enclosures", []) if life_on else []):
             if name not in corners:
                 continue
             i, col = outside(name)
@@ -1336,8 +1340,9 @@ class Dressing:
                         self.film_stats["corner_runs_left_to_film"] = self.film_stats.get("corner_runs_left_to_film", 0) + 1
                         continue
                     self._board_run(sc, sb, spec, name, i, col, named)
-        if self.film_on:
+        if self.film_on and life_on:
             self.film_furniture()
+        if self.film_on:
             self.film_padding()
             self.film_screens()
             print("race day from the films: " + ", ".join(f"{k_} {v}" for k_, v in sorted(self.film_stats.items())))

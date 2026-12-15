@@ -1486,8 +1486,8 @@ def grandstand(lm, it, poly, st, lay, surface, P):
     # race-day crowd on the tiers: figures facing the road, aisles clear. ESTIMATED fill; knob crowd_fill
     # (0 = none). 0.45 from v16r: the 2023 film on a practice day shows the rows about half taken.
     fill = float(o.get("crowd_fill", 0.45))
-    if fill > 0 and lm.sc.c.get("race_day", True):
-        import crowds
+    import crowds
+    if fill > 0 and lm.sc.c.get("race_day", True) and crowds.life_on():
         rr = np.random.default_rng(4242)
         cells = [k for k in crowds.STANDING if k not in crowds.BACKS]
         right = np.array([-vf[1], vf[0]])                    # the viewer's right, seen from the road
@@ -1548,7 +1548,8 @@ def grandstand(lm, it, poly, st, lay, surface, P):
     else:
         # flags along the back of the open stand (film: a row of national flags on white poles)
         fl = o.get("flags", ["sign_red", "sign_blue", "steel_white", "banner_yellow", "sign_green"])
-        if fl and lm.sc.c.get("race_day", True):
+        import crowds
+        if fl and lm.sc.c.get("race_day", True) and crowds.life_on():
             for k_, a in enumerate(np.arange(-L + 2.0, L - 1.0, float(o.get("flag_pitch_m", 7.0)))):
                 _flag(lay, c, pt(a, depth - 0.3), z + H, 4.5, u, fl[k_ % len(fl)], P, k=k_)
         for zz in (z + H + 0.55, z + H + 1.05):                    # rail along the top row

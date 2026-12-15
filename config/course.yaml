@@ -1391,7 +1391,8 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       nameplate: {enabled: true, share: 0.6}
       bins: {enabled: true, share: 0.2, room_m: 2.5, colours: {seat_blue: 0.35, sign_green: 0.25, trim_black: 0.25, steel_grey: 0.15}}
       planters: {enabled: true, share: 0.3, room_m: 2.0}
-      cars: {enabled: true, share: 0.35, min_room_m: 6.8, types: [detached, bungalow, semi_half, villa, modern, farmhouse]}
+      # cars on the drives: off from 0.36.0 with the race-day life (Chris, 15 Dec 2026); true = as 0.35.1
+      cars: {enabled: false, share: 0.35, min_room_m: 6.8, types: [detached, bungalow, semi_half, villa, modern, farmhouse]}
     # Bray Hill as 1920s-30s suburbia (14 Dec, docs/reviews/landmarks-top20.md item 6; pipeline/house_types.py
     # semi_1930s). The films show pairs of semis and bungalows under hipped roofs of brown and terracotta tile, two-storey
     # canted bays, brown pebble-dash, cream and grey render and red brick, and a few mock-Tudor gables. SEEN: 2023 onboard

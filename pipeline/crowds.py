@@ -97,6 +97,11 @@ def _cfg():
     return (yaml.safe_load(p.read_text()) or {}) if p.exists() else {}
 
 
+def life_on():
+    """config/crowds.yaml `enabled` (false from 0.36.0, Chris 15 Dec 2026): race-day people, flags and vehicles anywhere."""
+    return bool(_cfg().get("enabled", True))
+
+
 # White plastic chairs (review-v0.28.0 finding 7: Braddan's seated row sits on white plastic chairs, SEEN 2023 onboard
 # 82.28-83.21 s; the rendered people sit on red and blue camping chairs). With crowds.yaml film.busy.seated.white_chairs
 # these seated cells get their chair recoloured white in the atlas (cell -> chair hue, hue tolerance, least saturation:
@@ -3866,7 +3871,17 @@ class Life:
     # .............................................................. run
     def build(self, out: Path, race_day: bool):
         if not self.c.get("enabled", True):
-            return {}
+            # every person, marshal, campsite, car park, parked or drive car, flag, bunting, gazebo and spectator bank
+            # off (Chris, 15 Dec 2026: "not adding any immersion due to their low quality"); the sheep are not race-day
+            # life and stay unless sheep.keep_when_off is false
+            if not (self.c.get("sheep") or {}).get("keep_when_off", True):
+                return {}
+            self.sheep()
+            with (out / "life_items.csv").open("w", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(["what", "station_m", "side", "count", "source", "notes"])
+                w.writerows(self.groups)
+            return {"people": 0, "sheep": sum(r[3] for r in self.groups if r[0] == "sheep")}
         self.d.build_edges()                 # every edge drawn so far (scenery, front gardens, race-day boards)
         self.film_cap_setup()
         if race_day:

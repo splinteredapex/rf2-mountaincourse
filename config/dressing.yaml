@@ -230,6 +230,10 @@ marker_posts:
 
 race_day:
   # Race-week items, in the RaceDay / Spectators layers.
+  # life: false from 0.36.0 (Chris, 15 Dec 2026, with crowds.yaml enabled: false): no marshal posts at corners, TV
+  # towers, enclosures, or film furniture (marshal posts and huts, tents, gazebos, toilets, vans). The barriers, boards,
+  # padding, big screens and flag panels stay. true = as 0.35.1.
+  life: false
   # Race barriers where the films show them (v16r; Chris v16q: "I didn't see many red and white barriers"). The rows
   # are data/roadside_survey.csv edge rows of value barrier_temp (SEEN: film and time on each row); the kind is read
   # from the notes: red-and-white padded modules, air fence, sheeting, sponsor hoardings (our own boards), yellow crowd
