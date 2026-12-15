@@ -9,7 +9,7 @@
   `enabled: false` (people, marshals, campsites, car parks, cars, flags, bunting, gazebos, spectator banks, sheep; flag panels stay),
   dressing.yaml `race_day.life: false`, course.yaml house_detail `cars` off, landmarks marshals off. Merge into
   staging-0.36 (also lacks 1b91857) before building 0.36.0.
-- **Installed ModDev scene edited for tonight** (Crowds, Spectators, Parked instances dropped, 1,415; marshal posts and
+- **Installed ModDev scene edited for tonight** (Crowds, Spectators, Parked, Livestock instances dropped, 1,468; marshal posts and
   TV towers in RaceDay remain until 0.36.0): restore with `cp out/scn_bisect/orig.scn` over SnaefellMountain_Lap.scn.
 
 ## 15 Dec, evening: superseded (0.35.1 exported and installed in ModDev ~19:30: GMT done 20,866 meshes, PBR 92 files, no OVER LIMIT; Chris testing)
