@@ -2544,7 +2544,8 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 19067,19076,R,furniture,marshal_post,,,two marshals in orange in front of hedge,high,video_2023,398.4,398.6
 19071,19098,R,building,house_detached,,,"large white 2-storey house behind lawn, set back",med,video_2023,398.5,399.1
 19071,19089,R,building,farm,,,grey roofed outbuildings beyond hedge,low,video_2023,398.5,398.9
-19071,19102,R,edge,open_grass,low,3-5,mown lawn and verge in front of white house; cars parked beyond,med,video_2023,398.5,399.2
+19071,19089,R,edge,open_grass,low,3-5,mown lawn and verge in front of white house to the black-and-white post; cars parked beyond,med,video_2023,398.5,398.8
+19089,19102,R,edge,stone_wall,mid,1,"low mortared slate garden wall about 1.2-1.5 m from the black-and-white post, the white house's garden and a white bench on its top (re-read 15 Dec from 398.7-399.15 s, review-v0.33.0 finding 5; was part of the lawn row)",med,video_2023,398.8,399.2
 19095,19186,R,edge,stone_wall,high,1,"dark slate stone retaining wall about 3 m, ivy at top, white house above",high,video_harrison,331.9,333.6
 19098,19129,R,building,house_detached,,,white gabled house above stone wall,med,video_2023,399.1,399.9
 19102,19155,R,edge,stone_wall,high,1,"tall mortared slate wall about 2 m, black pedestrian railing along top with spectators; white house above",high,video_2023,399.2,400.6

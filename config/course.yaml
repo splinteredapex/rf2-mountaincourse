@@ -387,6 +387,13 @@ horizon:                       # the middle and far distance (pipeline/horizon.p
   # distances. enabled: false = as 0.27.0.
   near_flanks: {enabled: true, from_m: 80, to_m: 300, foot_k: 2.6, shade: 0.45, crown_k: 1.8, cutout_within_m: 300, cutout_shade: 0.8,
                 film_woods_only: {enabled: true, within_m: 160, window_m: 60}}
+  # shells_beyond_cards (15 Dec, review-v0.33.0 finding 11 / plan 8, the far-field "sawtooth"): no FarWoods cell and no
+  # tree-tall FarHedges or copse cell nearer the centre line than config/dressing.yaml woodland.far_reach_m (150 m) +
+  # margin_m, where the TreesFar crown cards already draw the same canopy as single crowns. Their near flanks stood
+  # 20-100 m off the road as flat walls of flame-shaped spikes (Greeba Castle 9,380 L, St Ninian's 620 L, the Hairpin
+  # 39,200 R), where the films show fields, fences, gardens and single trees. Low field hedges: low_hedges.
+  # enabled: false = as 0.33.0.
+  shells_beyond_cards: {enabled: true, margin_m: 0}
   far_hedges_from_m: 30         # 0.18.0: no hedge shell nearer the centre line than this (a solid slab beside the road nearer in); 0 = as 0.17.0 (12 m)
   # v16s, the far view (docs/far-view.md; pipeline/farland.py lists every knob and its default).
   soft_treeline: true          # far woods and hedge lines: crown strips on every edge and across the canopy, sloped flanks (false: the v16r blocks)
@@ -1722,6 +1729,28 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
                        material: grass_verge,
                        shrubs: {enabled: true, looks: [fuchsia, hawthorn, bramble], every_m: [2.0, 4.0],
                                 height_m: [0.6, 1.3], first_m: 22.0}}
+  # Handley's as the film shows it (15 Dec, review-v0.33.0 finding 5 / plan 5; docs/scenery.md "Handley's stepped
+  # path"). SEEN 2023 onboard 398.7-400.6 s (2025 331.9-333.6 s): the mown lawn to a black-and-white post at the road
+  # edge (about 19,087); a low mortared slate garden wall (1.2-1.5 m) in front of the white house, its garden and a white
+  # bench on top; the tall slate retaining wall from about 19,104; at 19,114-19,127 a footpath climbing in steps from the
+  # pavement to the garden level between a low parapet at the road (the black handrail on it, rising with the steps) and
+  # the tall wall, the spectators at the top; then the tall wall again, grass on its top, no rail. 0.33.0 drew one 3.2 m
+  # wall from 19,090 with the rail along its top and a garden behind. With handleys_steps: the data/edge_heights_film.csv
+  # rows named handleys_steps (19,090 garden wall 1.4 m, 19,100 tall wall 3.2 m, both backfilled; the old 19,090 row
+  # "!handleys_steps" off) and the stepped path below (wall_steps). ESTIMATED: heights (the rider for scale), the
+  # places +-3 m. false = as 0.33.0.
+  handleys_steps: true
+  # wall_steps (pipeline/scenery.py _wall_steps): stepped footpaths climbing along the road between a parapet wall and a
+  # retaining wall (survey stations; the survey's edge over from_m-to_m is claimed). Each place: setback (survey class,
+  # the line of the walls beside it), outer_w_m, path_w_m, foot_h_m and top_h_m (the path over the road at each end),
+  # parapet_m (the outer wall over the path), back_h_m (the back wall over the ground), rise_m, fill_m (the garden
+  # behind), rail {look, h_m, post_every_m, top_run_m}. ESTIMATED: all sizes.
+  wall_steps:
+    enabled: true
+    places:
+      - {name: "Handley's", switch: handleys_steps, from_m: 19114, to_m: 19127, side: R, setback: "1", outer_w_m: 0.4,
+         path_w_m: 1.2, foot_h_m: 0.2, top_h_m: 3.0, parapet_m: 0.15, back_h_m: 3.2, rise_m: 0.18, fill_m: 4.0,
+         rail: {look: trim_black, h_m: 0.95, post_every_m: 1.6, top_run_m: 3.0}}
   film_edge_taper: {enabled: true, length_m: 6.0, min_share: 0.2, row_ramps: true, wall_top_rail: true,
                     opening_square: [stone_wall]}
   # A bank note's height is the bank and its hedge together where the note names a hedge bank and does not put the hedge
@@ -1932,6 +1961,24 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # against the sky, r_10640 L). ESTIMATED: the factors. clipped_v2: {enabled: false} = as 0.32.0.
     clipped_v2: {enabled: true, any_row: true, face: 0.03, top: 0.0, foot: 0.15, bank_face: 0.15, top_above_m: 0.15,
                  wild_top_above_m: 0.45, wild_top_scale: 0.75}
+    # walls_v2 (15 Dec, review-v0.33.0 finding 6 / plan 4): flat ivy mats laid on wall faces read as stickers (Greeba
+    # Castle 9,380 R). face_mats: false = no mats on the face, the ivy trails over the top only (ivy_hang) with the rare
+    # hart's-tongue fern; on scenery.ivy_walls rows none (the ivy face covers the wall). vn_up: the hanging card's
+    # shading normal tilt (0.6 lit it brighter than the face). ESTIMATED. enabled: false = as 0.33.0.
+    walls_v2: {enabled: true, face_mats: false, vn_up: 0.25}
+  # Ivy-covered walls (15 Dec, review-v0.33.0 finding 6 / plan 4; pipeline/scenery.py _ivy_wall_skin): a stone wall the
+  # films show entirely under ivy keeps its stone core and gets the ivy face (ivy_face: leaf material, clipped and dense,
+  # ivy_face.tint) from its foot to top_share of its height (over 1 covers the coping), proud_m in front of each face. Rows (survey stations): only
+  # those checked against a frame. ESTIMATED: proud_m, top_share. enabled: false = as 0.33.0 (bare stone, flat ivy cards).
+  ivy_walls:
+    enabled: true
+    proud_m: 0.1
+    top_share: 1.05    # over the coping too: the 2023 frame shows no stone at the top
+    rows:
+      # SEEN 2023 onboard 193.8-194.4 s: the tall wall along the castle grounds entirely under dark ivy from the pavement
+      # to the top, foliage above, the castle's name board at the gate (9,405); the survey row "tall stone wall about
+      # 1.6 m, ivy, hedge on top" (9,348-9,422 R)
+      - {from_m: 9348, to_m: 9422, side: R, why: "Greeba Castle wall, ivy-clad (2023 194.0 s)"}
   # Edge faces v2 (15 Dec, review-v0.31.0 delta 3: "hedges and banks still read as moss on rock"; docs/scenery.md "Edge
   # faces v2"; the face maps are config/materials.yaml texture_budget hedge_face_v2 and bank_face_v2). The geometry part:
   # where a sod bank's note says nothing of stone, its steep lower face showed slate in stone_wall wherever a wander

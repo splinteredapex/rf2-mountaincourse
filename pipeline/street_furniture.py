@@ -722,35 +722,71 @@ def tape_fence(lay, d, z, P, h=1.0, stake_every=3.0, kind="RaceDay"):
     return n
 
 
-def round_bale(lay, x, y, z, t, P, d=1.25, length=1.2, look="bale_black_wrap", kind="RaceDay", sides=8, smooth=False):
+# config/dressing.yaml race_day.round_bale_form, set by Scenery before landmarks and dressing draw (round_bale)
+BALE_FORM = {}
+
+
+def round_bale(lay, x, y, z, t, P, d=1.25, length=1.2, look="bale_black_wrap", kind="RaceDay", sides=None, smooth=None,
+               upright=False):
     """Race-week round bale in plastic wrap, lying with its axis along the road (`t`), as stacked by the
     marshals (seen, docs/film-2026-explained.md 2.7: Gooseneck, Sulby Bridge, the Mountain). Size ESTIMATED
     (farm round bales are about 1.2 m across and 1.2 m long). Eight sides and two ends: 10 faces.
     smooth (0.29, review-v0.27.0 finding 8: the Nook's bales read as octagonal rocks): a shading normal per corner,
-    pointing out from the axis, so the barrel is lit as a cylinder (with sides=16, 18 faces); the ends stay flat."""
+    pointing out from the axis, so the barrel is lit as a cylinder (with sides=16, 18 faces); the ends stay flat.
+    round_bale_form (15 Dec, review-v0.33.0 finding 10 / plan 6: Guthrie's 42,974 L and Ballaspur 12,556 R read as
+    eight-sided grey nuts at 5 m; SEEN 2023 onboard 904.6 s: a round black bale, glossy wrap): when BALE_FORM is
+    enabled, sides and smooth default to its own, the barrel's ends roll in over edge_m (a band each end, its normals
+    half-way between the barrel's and the end's, as the wrap pulls round a bale's shoulder), and a look in look_map is
+    drawn in its mapped material (bale_black_wrap -> bale_wrap_gloss: black, smooth, a broad sheen). 16 sides with the
+    shoulders: 64 quads and two 16-gons, 124 triangles (0.33.0: 28). upright: standing on one end, axis vertical (SEEN
+    2023 904.6 s: the bale at the start of the white wall at Guthrie's stands on end)."""
+    fm = BALE_FORM if BALE_FORM.get("enabled", False) else {}
+    sides = int(sides if sides is not None else fm.get("sides", 8))
+    smooth = bool(smooth if smooth is not None else fm.get("smooth", False))
+    look = (fm.get("look_map") or {}).get(look, look)
+    edge = min(float(fm.get("edge_m", 0.0)), length / 4, d / 4)
     t = np.asarray(t, float) / max(np.linalg.norm(t), 1e-9)
     s = np.array([-t[1], t[0]])
     r = d / 2
     m = lay.mesh(kind, look, x, y)
     ang = [2 * math.pi * k / sides + math.pi / sides for k in range(sides)]
-    ring = [(s * r * math.cos(a_), z + r + r * math.sin(a_)) for a_ in ang]   # across the road, height
     c = np.array([x, y])
-    e0, e1 = c - t * length / 2, c + t * length / 2
-    for k in range(sides):
-        (o0, h0), (o1, h1) = ring[k], ring[(k + 1) % sides]
-        mid = (o0 + o1) / 2
-        nrm = np.array([*mid, (h0 + h1) / 2 - z - r])
-        vn = None
-        if smooth:
-            n0 = np.array([*(s * math.cos(ang[k])), math.sin(ang[k])])
-            n1 = np.array([*(s * math.cos(ang[(k + 1) % sides])), math.sin(ang[(k + 1) % sides])])
-            vn = [n0, n1, n1, n0]
-        m.face([P(*(e0 + o0), h0), P(*(e0 + o1), h1), P(*(e1 + o1), h1), P(*(e1 + o0), h0)], nrm,
-               [(0.0, k / sides), (0.0, (k + 1) / sides), (1.0, (k + 1) / sides), (1.0, k / sides)], vn=vn)
-    for e, sg in ((e0, -1), (e1, 1)):
-        pts = [P(*(e + o), h) for (o, h) in ring]
-        m.face(pts if sg > 0 else pts[::-1], np.array([*(t * sg), 0.0]),
-               [(0.5 + 0.5 * math.cos(a_), 0.5 + 0.5 * math.sin(a_)) for a_ in (ang if sg > 0 else ang[::-1])])
+    # the axis and the two radial directions in 3D, and the centre: lying along t, or standing on end
+    if upright:
+        A3, E1, E2, C3 = np.array([0.0, 0.0, 1.0]), np.array([*s, 0.0]), np.array([*t, 0.0]), np.array([x, y, z + length / 2])
+    else:
+        A3, E1, E2, C3 = np.array([*t, 0.0]), np.array([*s, 0.0]), np.array([0.0, 0.0, 1.0]), np.array([x, y, z + r])
+    # rings along the axis: (distance from the centre along t, radius, axial share of the shading normal)
+    if edge > 0:
+        rings = [(-length / 2, r - edge, -0.7), (-length / 2 + edge, r, 0.0), (length / 2 - edge, r, 0.0), (length / 2, r - edge, 0.7)]
+    else:
+        rings = [(-length / 2, r, 0.0), (length / 2, r, 0.0)]
+
+    def pt(a_, ring):
+        u_, rr_, _ = ring
+        return P(*(C3 + A3 * u_ + (E1 * math.cos(a_) + E2 * math.sin(a_)) * rr_))
+
+    def nv(a_, ring):
+        ax_ = ring[2]
+        n_ = (E1 * math.cos(a_) + E2 * math.sin(a_)) * (1 - abs(ax_)) + A3 * ax_
+        return n_ / max(np.linalg.norm(n_), 1e-9)
+    nb = len(rings) - 1
+    for b in range(nb):
+        r0, r1 = rings[b], rings[b + 1]
+        for k in range(sides):
+            a0, a1 = ang[k], ang[(k + 1) % sides]
+            am = (a0 + a1) / 2
+            nrm = E1 * math.cos(am) + E2 * math.sin(am) + A3 * (r0[2] + r1[2]) / 2
+            vn = [nv(a0, r0), nv(a1, r0), nv(a1, r1), nv(a0, r1)] if (smooth or edge > 0) else None
+            v0 = (b + 0.0) / nb
+            v1 = (b + 1.0) / nb
+            m.face([pt(a0, r0), pt(a1, r0), pt(a1, r1), pt(a0, r1)], nrm,
+                   [(v0, k / sides), (v0, (k + 1) / sides), (v1, (k + 1) / sides), (v1, k / sides)], vn=vn)
+    for ring, sg in ((rings[0], -1), (rings[-1], 1)):
+        pts = [pt(a_, ring) for a_ in ang]
+        rr_ = ring[1] / r
+        m.face(pts if sg > 0 else pts[::-1], A3 * sg,
+               [(0.5 + 0.5 * rr_ * math.cos(a_), 0.5 + 0.5 * rr_ * math.sin(a_)) for a_ in (ang if sg > 0 else ang[::-1])])
 
 
 def wrapped_block(lay, x, y, z, t, P, length=2.4, h=1.0, depth=1.0, look="block_white_wrap", kind="RaceDay"):

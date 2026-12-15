@@ -1303,6 +1303,9 @@ class Scenery:
         try:
             _dc = yaml.safe_load((self.root / "config/dressing.yaml").read_text()) or {}
             self.c["building_collide_within_m"] = float((_dc.get("buildings") or {}).get("collide_within_m", 8.0))
+            # race_day.round_bale_form: the form of every wrapped round bale (landmarks and dressing draw them)
+            sf.BALE_FORM.clear()
+            sf.BALE_FORM.update((_dc.get("race_day") or {}).get("round_bale_form") or {})
         except FileNotFoundError:
             pass
         from landmarks import Landmarks
@@ -1551,6 +1554,7 @@ class Scenery:
         if self.c.get("use_film_survey", True):
             self._survey_edges(lay, surface, P)
             self._front_garden_walls(lay, surface, P)
+            self._wall_steps(lay, surface, P)
             self._survey_trees(lay, surface, P)
         self._map_hedges_after_survey(lay, surface, P)
         src["film"] = self.lined & ~src["map"]
@@ -5548,7 +5552,7 @@ class Scenery:
                 self._cut_slope(lay, run[pick], sg, o[pick], h[pick], surface, P, fence=FEN[run[pick]], rock=ROCK[run[pick]],
                                 merged=True)
 
-    def _backfill(self, lay, k, sg, o, w, h, depth, dd, taper_, surface, P):
+    def _backfill(self, lay, k, sg, o, w, h, depth, dd, taper_, surface, P, lead=True):
         """scenery.retaining_backfill (review-v0.31.0 finding 5; fix pass 0.33): a tall retaining wall holds a garden or
         bank up to its top. Where the terrain behind is lower than the wall (the 30 m model cannot hold a garden terrace),
         the wall stood as a free-standing slab with a wavy top (Handley's 19,090 R, 0.31.0-0.32.0 renders at 19,040 and
@@ -5580,7 +5584,7 @@ class Scenery:
         # the lead: stations before the wall's start, at the run's own spacing
         dk = int(k[1] - k[0]) if len(k) > 1 and k[1] > k[0] else 1
         step = float(np.median(np.diff(self.st)))
-        n_l = int(round(float(cfg.get("lead_m", 8.0)) / max(dk * step, 0.1)))
+        n_l = int(round(float(cfg.get("lead_m", 8.0)) / max(dk * step, 0.1))) if lead else 0
         kl = np.arange(k[0] - n_l * dk, k[0], dk)
         kl = kl[kl >= 0]
         K = np.r_[kl, k].astype(int)
@@ -6709,7 +6713,9 @@ class Scenery:
                     continue
                 # switch (15 Dec, mountain faces pass): a row naming a scenery switch is drawn only while it is on
                 # (scenery.film_hedge_heights_v2: the hedges found lower than the films lap-wide)
-                if (f_.get("switch") or "").strip() and not self.c.get(f_["switch"].strip(), True):
+                sw_ = (f_.get("switch") or "").strip()
+                # "!key": the row is drawn only while scenery.key is off (the old reading a switch replaces; Handley's)
+                if sw_ and bool(self.c.get(sw_.lstrip("!"), True)) == sw_.startswith("!"):
                     continue
                 top_ = (f_.get("top") or "").strip()
                 if (f_.get("hedge_total_m") or "").strip():
@@ -6763,6 +6769,9 @@ class Scenery:
                     if (self.c.get("front_garden_walls") or {}).get("enabled", False) else []:
                 if r_.get("side") == side and fix_on(self.c, r_):        # `switch: key` (landmark pass F)
                     val[(st0 >= float(r_["from_m"])) & (st0 < float(r_["to_m"]))] = "pavement_only"
+            for p_ in self._wall_steps_places():
+                if p_["side"] == side:                   # scenery.wall_steps: drawn by _wall_steps, to the metre
+                    val[(st0 >= float(p_["from_m"])) & (st0 < float(p_["to_m"]))] = "pavement_only"
             known = val != ""
             self.surveyed[:, col] = known & np.array([SURVEY_EDGE.get(v) is None for v in val])
             opened[side] = float(self.surveyed[:, col].sum() * step)
@@ -7111,8 +7120,19 @@ class Scenery:
                         bf_m_ = re.search(r"=([\d.]+)=", tfc[sub[0]])
                         top_z_ = None
                         if bf_m_ and mat == "stone_wall" and len(run_) >= 2:
+                            lead_ = True
+                            if self._wall_steps_places():
+                                # scenery.wall_steps: the grass-bank lead runs only out of open ground; before a run that
+                                # follows the steps or another edge it stood on the steps (Handley's 19,119-19,127 R)
+                                k0_ = int(k[run_][0])
+                                s_prev_ = float(self.st[max(k0_ - 1, 0)])
+                                c_prev_ = int(cell[k0_]) - 1
+                                g_prev_ = got[c_prev_] if 0 <= c_prev_ < n10 else None
+                                lead_ = not any(p_["side"] == side and float(p_["from_m"]) - 1.0 <= s_prev_ < float(p_["to_m"]) + 1.0
+                                                for p_ in self._wall_steps_places()) and \
+                                    not (g_prev_ and SURVEY_EDGE.get(g_prev_[1]) is not None)
                             top_z_ = self._backfill(lay, k[run_], sg, o[run_], w, h, float(bf_m_.group(1)), np.asarray(dd, float),
-                                                    taper_, surface, P)
+                                                    taper_, surface, P, lead=lead_)
                         for p0 in range(0, len(dd) - 1, 100):
                             self._top_z = None if top_z_ is None else top_z_[p0:p0 + 101]
                             self._film_hedge_bank = film_bank
@@ -7129,6 +7149,8 @@ class Scenery:
                                 self._h_taper = (taper_[0], taper_[1], taper_[2], taper_[3],
                                                  float(cl_[p0]), float(cl_[-1] - cl_[p1_]))
                             self._wall(lay, dd[p0:p0 + 101], h, w, mat, surface, P)
+                            if mat == "stone_wall":
+                                self._ivy_wall_skin(lay, k[run_][p0:p0 + 101], dd[p0:p0 + 101], side, h, w, surface, P)
                             self._h_taper = None
                             self._top_z = None
                             self._wall_tint = None
@@ -7262,6 +7284,163 @@ class Scenery:
         self.stats["survey_open_km"] = {s_: round(v / 1000, 1) for s_, v in opened.items()}
         if self.c.get("gateposts", True):
             self._gateposts(gaps, st0, surface, P, lay)
+
+    def _wall_steps_places(self):
+        """scenery.wall_steps places that are on (fix_on: enabled, switch) and inside this section."""
+        if "_ws_places" not in self.__dict__:
+            ws = self.c.get("wall_steps") or {}
+            self._ws_places = [p_ for p_ in (ws.get("places") or []) if ws.get("enabled", True) and fix_on(self.c, p_)
+                               and float(self.st[0]) <= float(p_["from_m"]) and float(p_["to_m"]) <= float(self.st[-1])]
+        return self._ws_places
+
+    def _wall_steps(self, lay, surface, P):
+        """scenery.wall_steps (15 Dec, review-v0.33.0 finding 5 / plan 5): a stepped footpath climbing along the road
+        between a low parapet wall at the road and a tall retaining wall behind, as at Handley's (19,114-19,127 R, SEEN
+        2023 onboard 399.45-399.8 s: the path rises in steps from the pavement to the garden level along the foot of the
+        tall slate wall, the black handrail on the parapet rising with the steps, the spectators at the top; 0.33.0 drew one
+        3.2 m wall with the rail on its top). Each place, between from_m and to_m on its side (the survey's edge there is
+        claimed in _survey_edges): the outer wall (stone_wall, outer_w_m) on the line of the film walls beside it (setback
+        class `setback`), its top raking from foot_h_m to top_h_m over the ground plus parapet_m; the treads (pavement,
+        rise_m each) between it and the back wall; the back wall (stone_wall, 0.5 m) back_h_m over the ground, a return
+        across the path's foot closing the tall wall before it, the garden fill behind (fill_m, then down to the ground
+        1 in 1.5); the handrail (rail) on the parapet, on along the top for top_run_m. ESTIMATED: every size (the rider
+        for scale), the places +-3 m. enabled: false or the place's switch off = the film rows of 0.33.0."""
+        places = self._wall_steps_places()
+        if not places:
+            return
+        n_ = len(self.st)
+        idx = np.arange(n_, dtype=float)
+
+        def at(s_, off_, sg_):
+            f_ = float(np.interp(s_, self.st, idx))
+            i0 = int(np.floor(f_))
+            i1 = min(i0 + 1, n_ - 1)
+            a_ = f_ - i0
+            pe_ = self.pe[i0] * (1 - a_) + self.pe[i1] * a_
+            pn_ = self.pn[i0] * (1 - a_) + self.pn[i1] * a_
+            le_, ln_ = self.le[i0] * (1 - a_) + self.le[i1] * a_, self.ln[i0] * (1 - a_) + self.ln[i1] * a_
+            nl_ = max(float(np.hypot(le_, ln_)), 1e-9)
+            hf_ = self.half[i0] * (1 - a_) + self.half[i1] * a_
+            return np.array([pe_ + sg_ * le_ / nl_ * (hf_ + off_), pn_ + sg_ * ln_ / nl_ * (hf_ + off_)]), i0
+        for p_ in places:
+            col = 0 if p_["side"] == "L" else 1
+            sg = 1.0 if col == 0 else -1.0
+            a_s, b_s = float(p_["from_m"]), float(p_["to_m"])
+            _, i_mid = at((a_s + b_s) / 2, 0.0, sg)
+            back = max(SURVEY_SETBACK.get(str(p_.get("setback", "1")), 1.0), 0.15)
+            if self.pav[i_mid, col]:
+                back = max(back, self.c["pavement_width_m"] + 0.15)
+            ow = float(p_.get("outer_w_m", 0.4))
+            pw = float(p_.get("path_w_m", 1.2))
+            bw = 0.5
+            o_out = back + ow / 2                       # offsets past the road edge (centre lines)
+            o_p0, o_p1 = back + ow, back + ow + pw
+            o_bk = o_p1 + bw / 2
+            ss = np.linspace(a_s, b_s, max(3, int(np.ceil((b_s - a_s) / 0.5)) + 1))
+            d_out = np.array([at(s_, o_out, sg)[0] for s_ in ss])
+            d_bk = np.array([at(s_, o_bk, sg)[0] for s_ in ss])
+            g_out = surface(d_out[:, 0], d_out[:, 1])
+            g_bk = surface(d_bk[:, 0], d_bk[:, 1])
+            z_a = float(g_out[0]) + float(p_.get("foot_h_m", 0.25))
+            z_b = float(g_out[-1]) + float(p_.get("top_h_m", 3.1))
+            par = float(p_.get("parapet_m", 0.1))
+            f_s = (ss - a_s) / max(b_s - a_s, 0.1)
+            path_z = z_a + (z_b - z_a) * f_s             # the line of the step nosings
+            # the outer wall, its top raking with the steps
+            self._top_z = path_z + par
+            self._wall(lay, d_out, float(np.max(path_z + par - g_out)), ow, "stone_wall", surface, P, kind="Walls")
+            # the back wall, the garden's level over the ground
+            bh = float(p_.get("back_h_m", 3.2))
+            self._top_z = g_bk + bh
+            self._wall(lay, d_bk, bh, bw, "stone_wall", surface, P, kind="Walls")
+            self._top_z = None
+            # the return across the path's foot: the tall wall before the steps ends against it (from its back face)
+            o_r0, o_r1 = back + 0.5, o_p1
+            d_r = np.array([at(a_s - 0.2, o_r0, sg)[0], at(a_s - 0.2, o_r1, sg)[0]])
+            g_r = surface(d_r[:, 0], d_r[:, 1])
+            self._top_z = g_r + bh
+            self._wall(lay, d_r, bh, 0.4, "stone_wall", surface, P, kind="Walls")
+            self._top_z = None
+            # the treads and risers
+            rise = float(p_.get("rise_m", 0.17))
+            n_st = max(2, int(round((z_b - z_a) / max(rise, 0.05))))
+            tm = lay.mesh("Walls", str(p_.get("tread", "pavement")), *d_out[len(d_out) // 2])
+            z_prev = None
+            for j in range(n_st):
+                s0_, s1_ = a_s + (b_s - a_s) * j / n_st, a_s + (b_s - a_s) * (j + 1) / n_st
+                zt_ = z_a + (z_b - z_a) * j / max(n_st - 1, 1)
+                q00, q01 = at(s0_, o_p0 - 0.05, sg)[0], at(s0_, o_p1 + 0.05, sg)[0]
+                q10, q11 = at(s1_, o_p0 - 0.05, sg)[0], at(s1_, o_p1 + 0.05, sg)[0]
+                tm.face([P(*q00, zt_), P(*q10, zt_), P(*q11, zt_), P(*q01, zt_)], up_vec())
+                zl_ = float(surface(np.array([q00[0]]), np.array([q00[1]]))[0]) - 0.1 if z_prev is None else z_prev
+                tt_ = np.array([*(q10 - q00), 0.0])
+                tm.face([P(*q00, zl_), P(*q01, zl_), P(*q01, zt_), P(*q00, zt_)], -tt_)
+                z_prev = zt_
+            # the garden fill behind the back wall: level with its top for fill_m, then down to the ground
+            fd = float(p_.get("fill_m", 4.0))
+            o_f0, o_f1 = o_bk + bw / 2 - 0.02, o_bk + bw / 2 + fd
+            d_f0 = np.array([at(s_, o_f0, sg)[0] for s_ in ss])
+            d_f1 = np.array([at(s_, o_f1, sg)[0] for s_ in ss])
+            z_f = g_bk + bh - 0.03
+            d_f2 = np.array([at(s_, o_f1 + 1.5 * max(float(np.max(z_f - surface(d_f1[:, 0], d_f1[:, 1]))), 0.0) + 0.6, sg)[0] for s_ in ss])
+            z_f2 = surface(d_f2[:, 0], d_f2[:, 1]) - 0.15
+            fm = lay.mesh("Spectators", str((self.c.get("retaining_backfill") or {}).get("material", "grass_verge")), *d_f0[len(ss) // 2])
+            for j in range(len(ss) - 1):
+                for (A_, zA_), (B_, zB_) in (((d_f0, z_f), (d_f1, z_f)), ((d_f1, z_f), (d_f2, z_f2))):
+                    fm.face([P(*A_[j], zA_[j]), P(*A_[j + 1], zA_[j + 1]), P(*B_[j + 1], zB_[j + 1]), P(*B_[j], zB_[j])], up_vec())
+            # the handrail on the parapet, rising with the steps, on along the top for top_run_m
+            rl = p_.get("rail") or {}
+            if rl:
+                run_ = float(rl.get("top_run_m", 3.0))
+                sr = np.linspace(a_s + 0.3, b_s + run_, max(3, int(np.ceil((b_s + run_ - a_s) / 0.5)) + 1))
+                d_rl = np.array([at(s_, o_out + float(rl.get("in_m", 0.05)), sg)[0] for s_ in sr])
+                z_rl = np.where(sr <= b_s, z_a + (z_b - z_a) * (sr - a_s) / max(b_s - a_s, 0.1), z_b) + par
+                sf.railings(lay, d_rl, z_rl, P, look=str(rl.get("look", "trim_black")), h=float(rl.get("h_m", 0.95)),
+                            post_every=float(rl.get("post_every_m", 1.6)))
+            self.stats.setdefault("wall_steps", []).append({"name": p_.get("name", ""), "steps": int(n_st),
+                                                            "rise_m": round((z_b - z_a) / max(n_st - 1, 1), 2),
+                                                            "foot_m": round(z_a - float(g_out[0]), 2),
+                                                            "top_m": round(z_b - float(g_out[-1]), 2)})
+
+    def _ivy_wall_rows(self):
+        """scenery.ivy_walls rows that are on: [(side, from_m, to_m)] (also read by pipeline/hedgerow.py)."""
+        iw = self.c.get("ivy_walls") or {}
+        if not iw.get("enabled", False):
+            return []
+        return [(r_["side"], float(r_["from_m"]), float(r_["to_m"])) for r_ in iw.get("rows") or [] if fix_on(self.c, r_)]
+
+    def _ivy_wall_skin(self, lay, kk, dd, side, h, w, surface, P):
+        """scenery.ivy_walls (15 Dec, review-v0.33.0 finding 6 / plan 4): a stone wall the film shows entirely under ivy
+        (Greeba Castle 9,348-9,422 R, SEEN 2023 onboard 194.0 s: the whole face a dark ivy mat from the pavement to the
+        top, foliage above) was drawn bare, a few flat ivy cards on its face reading as stickers. Over the rows listed, the
+        wall keeps its stone core (its class, collision and coping) and gets the ivy face (scenery.ivy_face: the leaf
+        material, clipped and dense, darker and bluer by ivy_face.tint) from its foot to top_share of its height,
+        proud_m in front of each face. Not logged as an edge (no hedgerow sprigs on it; the wall is the edge).
+        ESTIMATED: proud_m, top_share. enabled: false = as 0.33.0 (bare wall)."""
+        rows = [r_ for r_ in self._ivy_wall_rows() if r_[0] == side]
+        if not rows or len(dd) < 2:
+            return
+        iw = self.c.get("ivy_walls") or {}
+        stn = self.st[np.asarray(kk, int)]
+        on = np.zeros(len(stn), bool)
+        for _, a_, b_ in rows:
+            on |= (stn >= a_) & (stn <= b_)
+        for run_ in _runs(on):
+            if len(run_) < 2:
+                continue
+            n_log = len(self.__dict__.get("edge_log", []))
+            keep_ = {k_: self.__dict__.get(k_) for k_ in ("_ivy_face", "_edge_traits", "_top_z", "_h_taper", "_frame_h")}
+            self._ivy_face = True
+            self._edge_traits = verdure.traits("hedge", "dense clipped ivy")
+            self._top_z = None
+            self._h_taper = None
+            self._frame_h = True                 # the wall's own height: not capped as a hedge
+            self._wall(lay, np.asarray(dd, float)[run_], float(h) * float(iw.get("top_share", 0.96)),
+                       float(w) + 2 * float(iw.get("proud_m", 0.1)), "hedge", surface, P, kind="Hedges")
+            self.__dict__.update(keep_)
+            del self.__dict__["edge_log"][n_log:]
+            sa_ = np.linalg.norm(np.diff(np.asarray(dd, float)[run_], axis=0), axis=1).sum()
+            self.stats["ivy_wall_m"] = self.stats.get("ivy_wall_m", 0) + int(sa_)
 
     def _front_garden_walls(self, lay, surface, P):
         """scenery.front_garden_walls (review-v0.26.0 finding 6, plan 9): front garden walls as a reviewer reads them
