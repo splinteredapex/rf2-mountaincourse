@@ -351,6 +351,22 @@ texture_budget:
     bank_face_v2: {on: true, set: {materials.bank.colour: [92, 104, 60],
                                    materials.bank.macro: {gen: ground, tile_m: 16, var: 0.12, hue: 0.04, patches: [1.12, 1.05, 0.82]},
                                    cc0.details.sod.mix: {set: rock_wall_05, share: 0.05, scale_m: 0.8, soft: 0.4, brightness: 1.25}}}
+    # moor_bank_face (15 Dec, mountain faces; docs/scenery.md "Mountain cut-bank faces"): the Mountain's cut slopes
+    # (moor_bank: the face, top and back of every cut slope and moor sod bank above 230 m) drew the ground's own maps
+    # (maps_of scrub): the moor mosaic, a TOP-DOWN view (tussocks as round clumps with dark rims, grey stones, sheep
+    # paths, peat scars, a blue-grey drift) under the moor photo grain (pale fibres over dark gaps, 2 m tile) and its
+    # strong normal map. Stood up on a face seen square-on at 5-30 m that read as grey gravel and cobbles, a raw cut
+    # (0.31.0 renders at 44,500 L, 46,600 L, 53,000 L). The films (2023 at 44,500 L, 46,600 L, 52,640 L, 53,000 L,
+    # 53,600 L, 54,400 L) show every face grown over: grass and straw falling down it, heather in soft dark-olive drifts,
+    # bilberry and bracken green. Now moor_bank has its own maps: macro texgen.macro_moor_face (32 m, 2048 px: grass and
+    # straw streaked down the face, heather drifts, bilberry and bracken; no tussock rings, stones, paths or blue drift)
+    # and grain moor_face (blades 8-24 cm along v, soft tufts, 2 m tile, normal 0.7). The colour stays [94, 91, 78] (moor_film) and
+    # the vertex colour is untouched, so the face's mean albedo is the ground's (measured: docs/scenery.md). moor_value
+    # is not touched. +14.9 MB (b_moor_bank, s_moor_bank, d_moor_face, n_moor_face, smc_moor_face_Aos/_Mr); no geometry.
+    # on: false = as 0.32.0.
+    # ESTIMATED: every share and size (frames and offline renders).
+    moor_bank_face: {on: true, set: {materials.moor_bank.maps_of: null, materials.moor_bank.detail: moor_face,
+                                     materials.moor_bank.macro: {gen: moor_face, tile_m: 32, size: 2048}}}
 
 pbr:
   enabled: true
@@ -597,6 +613,10 @@ details:                      # shared fine textures: generator (pipeline/texgen
   # |R-G| 16, |B-G| 27 of 255, evaluation-20261213 3.2) tinted the near moor. Colour: the macro mosaic and vertex colour.
   moor:      {gen: moorland, tile_m: 4, size: 1024, normal: 1.0, luma_only: true,   # rough tussocky grass (v16r); the mud-and-leaves photo read as beige gravel (Run 12)
               photo: [polyhaven:sparse_grass, polyhaven:grass_ground]}
+  # moor_face (15 Dec, texture_budget moor_bank_face): the Mountain's cut-bank faces, long grass falling down the face
+  # (texgen.moor_face, our own drawing); brightness only, the colour from the macro and vertex colour. Used only with
+  # moor_bank_face on.
+  moor_face: {gen: moor_face, tile_m: 2, size: 2048, normal: 0.7, luma_only: true}
   forest:    {gen: leaf_litter, tile_m: 2, size: 1024, normal: 1.0,
               photo: [polyhaven:mud_forest, polyhaven:forest_ground_04], keywords: [forest, leaves]}   # dark woodland floor (leaves_forest_ground was orange autumn litter)
   gravel:    {gen: soil_gravel, tile_m: 2, size: 1024, normal: 1.0, args: {stones: 0.6, base: "6a5e4e"},

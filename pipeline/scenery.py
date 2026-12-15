@@ -6209,6 +6209,10 @@ class Scenery:
             for f_ in csv.DictReader(fh_path.open(encoding="utf-8")):
                 if str(f_.get("enabled") or "true").strip().lower() == "false" or f_.get("value") not in SURVEY_EDGE:
                     continue
+                # switch (15 Dec, mountain faces pass): a row naming a scenery switch is drawn only while it is on
+                # (scenery.film_hedge_heights_v2: the hedges found lower than the films lap-wide)
+                if (f_.get("switch") or "").strip() and not self.c.get(f_["switch"].strip(), True):
+                    continue
                 top_ = (f_.get("top") or "").strip()
                 if (f_.get("hedge_total_m") or "").strip():
                     top_ += "~%.1f~" % float(f_["hedge_total_m"])

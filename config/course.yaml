@@ -1354,6 +1354,12 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # Crosby, Ballacrye. Each row replaces the survey's edge in its cells at the height the frame shows; tools/film_check.py
   # reports a built height more than 0.6 m off one of them. false = as 0.27.0.
   film_edge_heights: true
+  # Hedges lower than the films (15 Dec, mountain faces pass; docs/scenery.md "Mountain cut-bank faces"): the rows of
+  # data/edge_heights_film.csv whose `switch` is film_hedge_heights_v2, found lap-wide from out/film_check/v0.31.0
+  # (hedges built more than 0.6 m under the film): 205-258 R Park Avenue 2.4 m, 4,381-4,423 R 2.5 m, 29,905-30,106 R
+  # 3.0 m. SEEN: the hedge and that it is taller than drawn (frames in each row's basis); ESTIMATED: the heights.
+  # false = those rows skipped, as 0.32.0.
+  film_hedge_heights_v2: true
   # A hedge whose height is read off a frame is not held to hedge_max_m (2.6 m; the rule that turns a taller hedge into
   # trees). 0.30.0: Milntown 36,621-36,680 R (frame 3.5 m; 2023 onboard 742.0-742.4 s, the ivy hedge bank rising well
   # over the rider; 2025 604.4 s "tall bank") was cut to 2.6 m and measured 2.7-3.1 m in the 0.29.0 film check, about 0.5 m

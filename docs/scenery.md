@@ -471,7 +471,8 @@ review-v0.31.0 ranked third "hedges and banks still read as moss on rock" (220 R
   turf grain 15 % coursed stone (rock_wall_05 in d_sod), and, where the note says nothing of stone, a run of mossy-green
   `stone_wall` on the lower face along 8 % of the bank (`bank_stone_patch_level` 0.72). At 41,500 L: a dark stony,
   blue-green face where both films show grass, gorse and bracken.
-- **The Mountain's cut slopes** (`moor_bank`) are another material and were left alone.
+- **The Mountain's cut slopes** (`moor_bank`) are another material and were left alone here (see "Mountain cut-bank
+  faces" below).
 
 **Switches (all on; off = 0.32.0):**
 
@@ -491,6 +492,74 @@ of a tall hedge still reads pale grey-green at a grazing angle (59,400 L): that 
 (docs/offline-render.md, "Sheen on legacy materials"; without it the same crown renders leaf-green).
 **To check in the game:** hedge faces at 220 R, 3,900 L, 28,000 L, 59,400 L in sun and shade; that the face does not
 read as one flat green past 20 m; bank faces at 41,500 L and Glen Helen.
+
+## Mountain cut-bank faces and film hedge heights (15 Dec 2026)
+
+**Cut-bank faces.** The Mountain's cut slopes (`moor_bank`: the face, top and back of every cut slope, and the moor sod
+banks above `moor_bank_above_m`) read as a raw cut, grey gravel and cobbles, at 5-30 m (0.31.0 offline renders at
+44,500 L, 46,600 L, 52,640 L, 53,000 L). SEEN in the 2023 onboard at 44,500, 46,600, 48,800, 50,950, 52,640, 53,000,
+53,600 and 54,400 (and the survey rows 44,170-54,830 L: "grass and heather bank", "grass/gorse", "heather and grass"):
+every face grown over, grass and straw falling down it, heather in darker drifts, bilberry and bracken green; bare
+earth only in places ("bare earth scars" 44,336-44,629 L, "red earth at foot" on some ison rows, rock at 51,024 L).
+
+Cause (the same way as the edge-faces pass): `moor_bank` drew the ground's maps (`maps_of: scrub`), all made for flat
+ground seen at a grazing angle:
+
+- the macro `b_scrub` is the moor mosaic, a top-down view: tussocks as round clumps with dark rims, grey stones, sheep
+  paths, peat scars and a blue-grey 7-40 m drift. Stood up on a face seen square-on they are cobbles in a cut;
+- the grain `d_moor` (the photo of short grass from above, 2 m tile, luma std 0.23) is pale fibres over dark gaps, and
+  with its strong normal map (normal 1.0) a face seen square-on at 3-15 m speckles like gravel. This was most of it;
+- not the cause: the mean colour (unchanged, below), the vertex colour (the same moor drifts as the ground), the
+  geometry (the six-row profile is smooth; the toe reads darker because it faces down, lighting, not texture), stone
+  share (`rock` faces only where a row says rock).
+
+**Switch** `texture_budget.items.moor_bank_face` (config/materials.yaml, on; off = the ground's maps as 0.32.0): `moor_bank`
+gets its own maps. Macro `texgen.macro_moor_face` (32 m tile, 2048 px, 1.6 cm a texel): green grass and straw mixed over
+0.3-4 m and streaked down the face (`streak` 0.28), heather in soft dark-olive drifts (`heather` 0.22, ragged edges, never
+solid), bilberry (0.07) and bracken (0.06) green; no tussock rings, stones, paths or blue drift; `peat` 0 (bare earth
+belongs where the notes put it, see "Still open"). Grain `details.moor_face` (`texgen.moor_face`, 2 m tile, 2048 px,
+brightness only): blades 8-24 cm laid down the face, gaps a shaded green-brown rather than black, soft tufts 0.12-0.5 m
+(`clumps` 0.14), contrast 0.9, normal 0.7. Colour `[94, 91, 78]` as `moor_film`, so `moor_value` and the moor's
+brightness are untouched (Chris: judge the brightness in the game).
+
+**Mean colour, before and after** (the maps, sRGB 0-255, base x grain x 2 as the shader draws it): before
+(b_scrub x d_moor) 93.8, 91.1, 77.0; after (b_moor_bank x d_moor_face) 93.5, 90.9, 76.8; linear base 0.1157, 0.1076,
+0.0767 against 0.1155, 0.1078, 0.0775. The same within 0.3 of 255: structure and pattern only. On screen (offline
+render, a box on the left face at 44,500, 46,600, 50,950, 52,640, 53,000, 53,600, 54,400): before 91-121, 96-124, 81-104,
+after 87-116, 93-119, 77-96, i.e. 2-5 sRGB darker with the same albedo (the old normal map lit the pale fibres' edges:
+speckle), saturation 0.12-0.20 -> 0.17-0.20 (less grey), fine detail (luma minus a 9 px mean, std) 6.3-11.4 -> 5.7-10.6.
+48,800 L is a stone wall, not a cut bank (unchanged).
+
+**Cost.** Geometry none (the faces already carried metre UVs): triangles, objects, alpha unchanged. Textures +14.9 MB:
+b_moor_bank 5.6, s_moor_bank 0.1, d_moor_face 5.6, n_moor_face 2.8, and for the IBL material the grain's smc_moor_face_Aos
+0.7 and _Mr 0.2 (smc_moor_bank_Alb/_Ova were already written per material). Rebuild: the texture step.
+
+**Film hedge heights** (`scenery.film_hedge_heights_v2`, config/course.yaml, on; false = those rows skipped). Lap-wide,
+from out/film_check/v0.31.0/heights.csv: hedges built more than 0.6 m under the film's height (a note's number, or a
+"high" row whose frame shows far more than 1.8-2 m). Most single-cell "misses" (1,640 L, 3,850 L, 6,430 L, 10,290 L,
+10,680 R, 34,130 L) are a gate, drive or junction mouth in the cell, not a low hedge (frames), and were left. Three runs
+went into `data/edge_heights_film.csv` with `switch: film_hedge_heights_v2` (a new column; pipeline/scenery.py and
+tools/film_check.py skip a row whose switch is off):
+
+| Place | Frame | Was (0.31.0) | Now (section build, film check) |
+| --- | --- | --- | --- |
+| 205-258 R, Park Avenue: clipped privet | 2023 17.7-18.4 s | 2.0-2.4 m (median 2.1) | 2.36-2.66 m |
+| 4,381-4,423 R, Union Mills: tall hedge and ivy on a stone base | 2023 116.3 s | 1.9-2.0 m (film check miss) | 2.25-2.56 m |
+| 29,905-30,106 R: tall ivy hedge on a stone-faced bank | 2023 609.4 s, 2025 498.2 s | 1.7-2.3 m (staging-0.33 without the row 2.35-2.75) | 2.85-3.36 m |
+
+SEEN: the hedge and that it stands taller than drawn. ESTIMATED: every height (the rider, about 1.6 m on the bike, for
+scale). Looked at and left: 1,040-1,080 L (fence and hedge about 1.8 m, as drawn), 24,760-24,850 R (trees over a bank:
+not clear), 35,310-35,380 R (the trimmed hedge is about 1.5 m), 40,720 R and 56,250-56,590 R (1.5-1.8 m, as drawn).
+Cost (section 29.7-30.3 km, `tools/view_budget.py`): -132 triangles, 0 objects; `tools/alpha_cost.py` 0.005-0.12 less
+alpha area at 29,870-30,030 (the taller hedge hides shrub cards).
+
+**To check in the game:** the cut banks at 44,500 L, 46,600 L, 52,640 L, 53,000 L in sun and shade (grass, not gravel;
+no stripes at 20-30 m); the Park Avenue hedge and the 29,905 R hedge. Renders: film | 0.31.0 | after sheets in the
+session scratch folder (not committed).
+
+**Still open:** bare earth and red-earth scars where the notes put them (44,336-44,629 L, 51,491-51,850 L, 53,524 L) need
+a face material or a vertex mask by station (geometry), not the texture; the shaded hollow toe still reads as a dark band
+at 44,500 L (lighting of the profile, offline only so far).
 
 ## Smooth shading (look pass, 12 Dec 2026)
 
