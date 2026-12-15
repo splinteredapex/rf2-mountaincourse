@@ -33,7 +33,7 @@ WALL_MATS = {"stone_wall", "wall_house", "wall_white", "wall_mtn_white", "wall_i
 # RaceDay: the red-and-white blocks (race_pad: the aged block and pole-pad atlas, wear.py, 0.20.0; bld_wall: blocks
 # drawn in atlas looks), the barriers (temporary panels, air fences, boards, banners), and what is not an edge
 RACE_BLOCKS = {"barrier_red_white", "race_pad"}
-RACE_BARRIER_STARTS = ("barrier", "air_fence", "ad_", "af_ad", "board_")
+RACE_BARRIER_STARTS = ("barrier", "air_fence", "ad_", "af_ad", "af_banner", "board_")
 RACE_NONEDGE = {"awning", "fence_heras", "fence_mesh", "straw", "marshal_hut", "scoreboard", "sign", "signal",
                 "metal", "banner_pole"}
 RACE_NONEDGE_STARTS = ("bld_", "bale_")
