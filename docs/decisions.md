@@ -12,6 +12,7 @@ Card-level choices about one place (a wall, a sign, a crowd) are in the findings
 | --- | --- | --- |
 | 15 Dec | No restart: **rebuild the foundation** (road line, heights, camber incl. banked bends, width) from real-world data, keeping the pipeline, surveys and export; prune settled switches | Current |
 | 15 Dec | **Hold 0.36.0** and fold it into the first build with new geometry data | Current |
+| 15 Dec | **LiDAR ruled out:** quoted GBP 7,000 by the mapping team. Ask again about the large-scale maps, aerial photos and the TT mobile-mapping survey (only the LiDAR was quoted). RTK: phone laps first, then decide | Current. Confirms 10 Dec "no paid LiDAR" |
 | 15 Dec | Ask the Government mapping team for LiDAR, large-scale mapping, aerial photos and the TT mobile-mapping survey (draft `docs/enquiry-mapping-2026-12.md`; Chris sends) | Current. Reopens 10 Dec "no paid LiDAR": decide on price |
 | 15 Dec | RTK receiver: phone laps first; decide after the mapping team answers | Current |
 | 15 Dec | Trace road edges into OpenStreetMap at junctions and Chris's listed places only | Current |

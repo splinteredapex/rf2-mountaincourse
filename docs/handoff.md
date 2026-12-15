@@ -50,8 +50,9 @@ Priority is real-world data, then the trackside (CLAUDE.md "Priority"). Plan: `d
 ## Waiting on Chris
 
 - His list of places that look or feel wrong (item 1).
-- **Send the mapping enquiry** (`docs/enquiry-mapping-2026-12.md`; fill in name and contact; ask the Sim Centre
-  whether it may be named). Cards answered 15 Dec: see `docs/decisions.md`.
+- **LiDAR quoted GBP 7,000: ruled out (15 Dec).** Send the short follow-up for the other three items
+  (`docs/enquiry-mapping-2026-12.md`, end). With no LiDAR, his two phone laps and the RTK decision after them carry
+  the camber and crest work. Cards answered 15 Dec: see `docs/decisions.md`.
 - Recorded drives: a full lap in the race direction and one in reverse, with the phone logger (`docs/capture-guide.md`).
 - In the game, on 0.35.1 or 0.36.0, when he next drives: the lighting test (`docs/lighting-test.md`), the High fps
   run (`docs/fps-run.md`), moor brightness, kerb black, the Nook bales, tree crowns, ivy, hedge and bank faces.

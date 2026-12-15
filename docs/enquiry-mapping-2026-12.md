@@ -37,3 +37,14 @@ Yours faithfully,
 [Name]
 [for The Sim Centre, Union Mills, if the Centre agrees to be named]
 [email / phone]
+
+---
+
+## Follow-up (after the LiDAR quote, 15 Dec 2026)
+
+The LiDAR was quoted at GBP 7,000 and is ruled out. Only the LiDAR was priced. Short follow-up for Chris to send:
+
+> Thank you for the LiDAR quote. It is beyond our budget, so we will not take it further. Could you let me know
+> whether the other items might be available, and at what cost, for the same corridor: the large-scale mapping
+> (1:1250 / 1:2500), the most recent aerial photography, and the mobile-mapping survey of the TT course? The same
+> licence questions apply. Many thanks.
