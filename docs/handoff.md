@@ -17,7 +17,7 @@ people/tents/vehicles, hedgerow plants, house extras, tree form v2, nine landmar
 **0.33.0 built and backed up** (`out/backup/build_lap_v0.33.0`; `out/logs/CHANGES_v0.33.0.md`; not exported): worst
 view 1,287,052 / 909; textures 2,201 MB; 7,313 spectators; crowd cap worst 2.48 x; film check 96.8 / 92.1 / 19, 0
 unclassified (4 regressions, fixes running). Pre-flight GO; banner print regenerated at 2048 x 512 (bc_pow2). Review
-running (`review-v0.33.0.md`); 40 renders running. **The build to export tonight unless 0.34.0 checks out first**
+`review-v0.33.0.md`: fit to export; first-in-game checklist in its section 3; 40 renders running. **The build to export tonight unless 0.34.0 checks out first**
 (to export 0.33.0 after a 0.34.0 build, copy the backup back to build/lap first).
 
 **staging-0.34 (for 0.34.0):** Mountain scars + toe; landmark passes F and G; clipped hedges + coping only where seen;
@@ -31,7 +31,7 @@ build during the export (it reads build/lap ~1 h 50); (3) rF2 closed; (4) `pytho
 `out/logs/export_v0.33.0.log`, expect "GMT done", "PBR: 90 material files", no "GMT OVER LIMIT"; (5) first load with
 `+trace=3`, exit cleanly; crash after `ps30_IBLStandard` -> `windows/ibl_switch.py --legacy all`. Audit scripts:
 scratchpad `preflight/run_all.sh <build> <tag>`.
-**Cards for Chris:** no rule people where both films say nobody (built ON; ~220 fewer); clipped hedges when any film says so (ON); coping on edge only where seen (ON); Signpost hand-in-shield emblem reproduced (ON, `signpost_shields`); DXT1 albedo one-material test (`albedo_dxt1: [stone_wall]`, off).
+**Cards for Chris:** which build to export (review-v0.33.0 recommends 0.33.0 if 0.34.0 is not checked by then; 0.34.0 removes the dark squares behind bank plants); no rule people where both films say nobody (built ON; ~220 fewer); clipped hedges when any film says so (ON); coping on edge only where seen (ON); Signpost hand-in-shield emblem reproduced (ON, `signpost_shields`); DXT1 albedo one-material test (`albedo_dxt1: [stone_wall]`, off).
 **Waiting on Chris (15 Dec night):** export word; lighting test; fps run; moor brightness, kerb black, Nook bales, tree
 crowns, ivy, hedge and bank faces in game; Street View of 8 direction signs + 34,938 speed limit.
 
