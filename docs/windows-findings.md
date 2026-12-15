@@ -1403,6 +1403,14 @@ Each change has its own switch in `config/`; with all of them off the build matc
 - **Banner print** (`banner_boards.print`): the white lettering on the blue race-day banners (2023 30.3 s, 656-660 s, 763.4 s). The art is drawn by hand and lives only in `private/`; without it the build uses a plain board colour. The material `af_banner_print` keeps the crowd behind it the same.
 - To check in the game: the Union Mills Spar crowd stands about 1.6 m up on supports (the film shows nobody there). The Handley's people are not visible from road level, because the model draws a tall wall where the film shows a grass bank.
 
+## 15 Dec: 0.34.1 patch (hedgerow plant card UVs; no full review)
+
+review-v0.34.0 finding 1: `veg_hedge` was missing from write_obj's atlas UV keep list (`pipeline/scenery.py`), so the
+~152,000 hedgerow plant cards took metre UVs and each showed a 3 x 3 block of the 4 x 4 plant atlas: the dark squares
+and "stickers" on banks and walls, seen in 0.33.0 and 0.34.0 renders. 0.34.1 adds it (test `test_hedge_atlas_uv.py`).
+Film check identical to 0.34.0 (97.3 / 92.1 / 19, 0 regressions); pre-flight GO. To see in game: single plants on
+bank faces, no grids of different plants in one card.
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.
