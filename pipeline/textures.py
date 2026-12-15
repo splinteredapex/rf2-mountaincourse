@@ -1515,6 +1515,9 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
     trees.ATLAS_SCALE = int(S.get("leaf_atlas_scale", 1))
     import leafart
     leafart.FORM_V2[0] = bool(S.get("tree_form_v2", True))   # crowns from a branch skeleton, clusters with windows
+    fx_ = S.get("tree_form_v2_fix")
+    fx_ = {k: bool(fx_) for k in leafart.V2_FIX} if not isinstance(fx_, dict) else fx_
+    leafart.V2_FIX.update({k: bool(fx_.get(k, False)) for k in leafart.V2_FIX})   # review-v0.32.0 4: flowers, bark, stem
     import crowds
     crowds.ATLAS_SCALE = int(S.get("crowd_atlas_scale", 1))   # crowd atlas drawn at this many times 4096 px (UVs unchanged)   # leaf-card atlases drawn at this many times 512 px a cell (UVs unchanged)
     photo_skip = set(S.get("photo_skip", []))
@@ -1537,12 +1540,16 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
     # (DXGI 72). bc3_srgb (default) writes the opaque _Alb maps as the road's own BC3_UNORM_SRGB (DXGI 78, loads since
     # v16a) with alpha 1; dxt1 = plain DXT1 FourCC (stock Loch Drummond's Barriers_Concwall_Alba is one); bc1_srgb = as 0.19.1
     alb_fmt = str(((cfg.get("pbr") or {}).get("scenery") or {}).get("albedo_format", "bc3_srgb"))
+    # albedo_dxt1 (15 Dec, texture memory): materials whose opaque _Alb is written as plain DXT1 FourCC (half of BC3) while
+    # the rest stay bc3_srgb: a one-material A/B of how the game reads a FourCC albedo's colour space (docs/textures.md
+    # "Texture memory: IBL albedo formats"). [] = 0.32.0
+    alb_dxt1 = {f"smc_{m_}_Alb.dds" for m_ in (((cfg.get("pbr") or {}).get("scenery") or {}).get("albedo_dxt1") or [])}
 
     def put(fname, rgb, normal=False, reflect=None, coverage=True):
         if only and not any(o in fname for o in only):
             return
         if fname.endswith("_Alb.dds") and np.asarray(rgb).shape[2] == 3 and alb_fmt != "bc1_srgb":
-            if alb_fmt == "dxt1":
+            if alb_fmt == "dxt1" or fname in alb_dxt1:
                 sizes[fname] = write_dds(tex / fname, rgb, normal, coverage=False)
             else:
                 sizes[fname] = write_dds(tex / fname, np.dstack([rgb, np.ones(rgb.shape[:2])]), normal, coverage=False,
@@ -1664,12 +1671,21 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
                              "alpha_ref": ALPHA_REF, "specular": [0.05] * 3, "specular_power": 6}
             continue
         if name == "veg_hedge":
-            # near-field hedgerow plants (14 Dec; pipeline/hedgeart.py, our own drawing with CC0 leaf scans): cut-out cards
-            # on the legacy shader as veg_moor, so the tufts keep their vertex colour (tint, darkened feet)
+            # near-field hedgerow plants (14 Dec; pipeline/hedgeart.py, our own drawing with CC0 leaf scans): cut-out cards.
+            # Up to 0.32.0 always on the legacy shader, although config/materials.yaml lists veg_hedge in the IBL foliage
+            # group (review-v0.32.0 finding 2: legacy plants on IBL hedge faces under IBL crowns). Now as hedge_edge and
+            # the tree atlases: L2IBLSTANDARD when pbr.scenery selects it, with VERTEXCOLOR (its `group: vcol`: the tint
+            # and darkened feet are vertex colour). Back to legacy: pbr.scenery.legacy [veg_hedge], or enabled: false
+            # on its line (then `textures.py lap --only smc_`), or windows/ibl_switch.py --legacy foliage in the game.
             import hedgeart
             gr = (S.get("leaf_grade") or {}).get(name)
             cal = (lambda a: materials_json.calibrate(a, gr, a[..., 3] >= ALPHA_REF / 255)) if gr else None
-            entries[name] = hedgeart.texture_entry(name, put, ALPHA_REF, SHADERS, cal)
+            keep = {}
+            entries[name] = hedgeart.texture_entry(name, put, ALPHA_REF, SHADERS, cal, keep=keep)
+            if name in pbr_scen and "rgba" in keep:
+                pbr_docs[name] = materials_json.write_cutout(name, put, keep["rgba"], PS, pbr_scen[name],
+                                                             vcol_on(name, None, pbr_scen[name]))
+                entries[name]["pbr"] = "L2IBLSTANDARD"
             continue
         if name == "shadow_dapple":
             entries[name] = dapple_texture(put)

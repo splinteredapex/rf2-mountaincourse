@@ -61,3 +61,59 @@ def test_leaf_atlases_keep_vertex_colour():
     cfg = yaml.safe_load((ROOT / "config/materials.yaml").read_text(encoding="utf-8"))
     ignored = textures.vertex_colour_ignored(cfg)
     assert "veg_crowns" not in ignored and "veg_clusters" not in ignored
+
+
+def _draw_fix(name, fix, n=256, cluster=False):
+    old = dict(leafart.V2_FIX), leafart.FORM_V2[0]
+    leafart.V2_FIX.update({k: fix for k in leafart.V2_FIX})
+    leafart.FORM_V2[0] = True
+    try:
+        rng = np.random.default_rng(5)
+        return trees.cluster_texture(name, rng, n=n) if cluster else trees.crown_texture(name, rng, n=n)
+    finally:
+        leafart.V2_FIX.clear()
+        leafart.V2_FIX.update(old[0])
+        leafart.FORM_V2[0] = old[1]
+
+
+def test_v2_fix_blossom_is_shaded_with_the_crown():
+    # review-v0.32.0 4: 0.32.0 stamped full-white blossom squares after the crown shade (Crosby 7,280 L)
+    for name, cluster in (("elder", False), ("horse_chestnut", False), ("elder", True)):
+        for fix in (False, True):
+            rgb, cov = _draw_fix(name, fix, cluster=cluster)
+            n = cov.shape[0]
+            low = (cov[n // 2:] > 0.5)
+            pale = (rgb[n // 2:].min(-1) > 0.55) & low          # near-white texels in the crown's lower half
+            if fix:
+                assert pale.mean() < 0.0005, (name, cluster, pale.mean())
+            else:
+                assert pale.mean() > 0.0005, (name, cluster, pale.mean())
+
+
+def test_v2_fix_no_painted_stem_below_the_crown():
+    # review-v0.32.0 4: the stem painted to the fork read as a flat tan box beside the 3D trunk (7,300 L)
+    for name in ("oak", "sycamore", "ash", "birch"):
+        for fix in (False, True):
+            rgb, cov = _draw_fix(name, fix)
+            n = cov.shape[0]
+            foot = cov[int(n * 0.97):, int(n * 0.35):int(n * 0.65)] > 0.5   # the card's foot, where only stem stands
+            assert (foot.mean() < 0.1) if fix else (foot.mean() > 0.15), (name, fix, foot.mean())   # leaves may reach it
+
+
+def test_v2_fix_trunk_reaches_the_fork():
+    # the 3D trunk height (trees.fork_share) is at or above every fork the drawings can put on the card
+    for name in ("oak", "ash", "birch", "horse_chestnut", "hawthorn", "elder", "beech"):
+        f = leafart.FORM[name]["fork"] * 1.2
+        assert trees.fork_share(name, first_only=True) >= 0.04 + 0.92 * f - 1e-9
+        if (name, 1) in trees.CROWN_CELL:
+            assert trees.fork_share(name) >= 1 - (0.04 + 2 * 0.46 * 0.84) + 2 * 0.46 * 0.94 * f - 1e-9
+    assert trees.fork_share("pine") is None and trees.fork_share("spruce") is None
+
+
+def test_v2_fix_switches_are_on_and_paired():
+    mats = yaml.safe_load((ROOT / "config/materials.yaml").read_text(encoding="utf-8"))
+    course = yaml.safe_load((ROOT / "config/course.yaml").read_text(encoding="utf-8"))
+    fix = mats["settings"]["tree_form_v2_fix"]
+    assert set(fix) == set(leafart.V2_FIX) and all(fix.values())
+    nt = course["scenery"]["near_trees"]
+    assert nt["form_v2"]["trunk_to_fork"] == fix["stem"]       # the stem comes off the card only with the trunk raised

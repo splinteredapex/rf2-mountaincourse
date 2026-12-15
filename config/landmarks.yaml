@@ -29,8 +29,30 @@ landmarks:
       # Ballaugh Bridge, 2023 onboard 564.0-564.8 s: white-painted iron railings on a low white wall on both sides of
       # the hump, black-and-white kerb at its foot; no stone parapet, no boards on the railings. SEEN: railings,
       # colour, both sides. ESTIMATED: wall 0.5 m, rails 0.7 m, run 22 m.
+      # Landmark pass F (15 Dec; scenery.ballaugh_bridge_v2, docs/landmarks/ballaugh-bridge.md; false = the style
+      # below). SEEN 2023 onboard 563.6-564.7 s (crops z_bridgeR) and the 2025 onboard 459.4-461.4 s: both parapets are
+      # close white iron bars with a row of overlapping hoops along the top, on a low white-painted wall; black-and-white
+      # kerb blocks along the left wall's foot (the right one has a broad sloping white base, no kerb); the LEFT run is
+      # long, from the white-capped pier at the river (563.6 s) to past the crest, the river below it; the RIGHT run
+      # starts behind the race banners and its end sweeps round to the right off the road at the crest (564.4-564.7 s);
+      # a red triangle sign on the right railing (not drawn). ESTIMATED: the runs' ends (+-3 m), wall 0.55 m, bars
+      # 0.8 m at 0.13 m, hoops 0.6 m, the flare's length and turn.
+      - {station_ref: 27496, within_m: 40, switch: ballaugh_bridge_v2, look: render_white, height_m: 0.55, width_m: 0.5,
+         piers: false, railings: steel_white, railings_h_m: 0.8, bars_m: 0.13, hoops_m: 0.45, post_every_m: 2.5,
+         kerb_paint: [L], adverts: false, runs: {L: [27476, 27517], R: [27495, 27509]},
+         flare: {L: {at: end, len_m: 2.5, deg: 50}, R: {at: end, len_m: 8.0, deg: 75}}}
       - {station_ref: 27496, within_m: 40, look: render_white, height_m: 0.5, width_m: 0.35, piers: false,
          railings: steel_white, railings_h_m: 0.7, extra_m: 4.0, adverts: false}
+      # Sulby Bridge (15 Dec, landmark pass G; scenery.sulby_bridge_v2, docs/landmarks/sulby-bridge.md; false = the
+      # default grey stone parapet with rule boards, and the survey's second grey wall behind it). SEEN 2023 onboard
+      # 649.3-651.1 s (crop z_sb_wall): on the right, round the bend, a tall parapet of coursed red-brown sandstone
+      # rubble under a flat slab coping of the same stone, stepping up at a pier, from the end of the kerbed grass wedge
+      # (32,253) to the timber fence (32,300), black-and-white kerb blocks at its foot, no boards on it (the RL360
+      # boards stand on the grass before it, 647.6-648.4 s). Left: behind the RL360 boards (649.6 s), Harrison 532.6 s
+      # "pink-brown dry stone wall" beyond. ESTIMATED: height 1.3 m, width 0.5 m, coping 0.15 m, the left run's stone.
+      - {station_ref: 32271, within_m: 40, switch: sulby_bridge_v2, look: stone_red_rubble, height_m: 1.3, width_m: 0.5,
+         piers: false, coping: {look: stone_red_coping, h_m: 0.15, over_m: 0.06}, kerb_paint: [R], adverts: false,
+         runs: {R: [32251, 32300]}}
       # sector 2 (accuracy pass, 12 Dec), 2023 onboard, SEEN: white-painted parapets, no boards on them
       - {station_ref: 12989, within_m: 40, look: render_white, adverts: false}    # Ballig Bridge (268.4-269.5 s)
       - {station_ref: 13083, within_m: 40, look: render_white, adverts: false}    # Ballig, the long white parapet wall on the right (269.1 s)
@@ -199,6 +221,7 @@ landmarks:
     estimated: station (film metres from the launch, about 140 m after the timing line), size, plain blue face (no sponsor art)
 
   - name: St Ninian's Church (top of Bray Hill)
+    switch: "!bray_churches"
     place: St Ninians Church
     style: {kind: church, roof_shape: gabled, pitch_deg: 50, wall: stone_warm, roof: slate_dark, chimneys: 0,
             tower: {height: 22, size: 5.5, at: road}}
@@ -206,10 +229,36 @@ landmarks:
     estimated: tower height and size, stone colour
 
   - name: St Andrew's Church, Bray Hill
+    switch: "!bray_churches"
     building: Saint Andrews
     style: {kind: church, wall: stone_manx, roof: slate_dark, chimneys: 0, tower: {height: 16, size: 4.0, at: road, spire: 14}}
     measured: footprint (map)
     estimated: tower and spire
+
+  # Landmark pass G (15 Dec; scenery.bray_churches, docs/landmarks/bray-hill.md; false = the two entries above). SEEN
+  # 2023 onboard 19.6-20.4 s (crops z_ch): passing the top of Bray Hill on the left, behind the coped rubble wall, the
+  # building at the road (the mapped "Saint Andrews", 546 m2, 13.6 m from the edge) is a long ONE-storey hall in cream
+  # render with a flat roof and a row of windows, the people on the wall in front of it; no spire anywhere in view. Over
+  # and behind it rises St Ninian's massive square tower in dark grey stone, a tall louvred belfry stage, its top
+  # parapet notched at the corners; the build drew the hall as a two-storey rubble church with a spire and the tower
+  # small, warm and far off. ESTIMATED: the hall's height (3.6 m), St Ninian's tower 27 m and 7 m square, the stone's
+  # colour (stone_manx, the darkest stone look), the tower's place (the footprint's road end, as before).
+  - name: St Ninian's Church (top of Bray Hill), pass G
+    switch: bray_churches
+    place: St Ninians Church
+    style: {kind: church, roof_shape: gabled, pitch_deg: 45, wall: stone_manx, roof: slate_dark, chimneys: 0,
+            tower: {height: 27, size: 7.0, at: road}}
+    measured: footprint and position (map)
+    seen: 2023 onboard 20.2 s, the dark grey stone tower with its louvred belfry over the hall
+    estimated: tower height and size; the nave's form (out of sight behind the hall)
+
+  - name: St Andrew's hall, Bray Hill (pass G)
+    switch: bray_churches
+    building: Saint Andrews
+    style: {kind: detached, wall: render_cream, roof: felt_dark, roof_shape: flat, storeys: 1, storey_h: 3.6, chimneys: 0}
+    measured: footprint (map)
+    seen: 2023 onboard 20.2 s, a one-storey cream rendered hall with a flat roof and a row of windows behind the wall
+    estimated: height 3.6 m, window spacing (the rule's)
 
   # 12 Dec, from dated photographs and the 2023 onboard (docs/model-makeovers.md "Quarterbridge"). The rider coming down
   # Quarterbridge Road faces the pub's EAST END across the junction (film 55.4-56.3 s): a blank buff wall two storeys
@@ -1464,7 +1513,120 @@ landmarks:
     measured: footprint 15.9 x 10.2 m, the 10.2 m gable 4 m from the road edge (map); seen in the 2023 onboard (484.0-484.2 s) on the right a dark rubble gable front to the road with three tall round-headed windows and a smaller one each side, pale brick arches, green railings on a low wall, notice boards; seen in a photograph of 6 Aug 2015 (Geograph 4614644) the same, with a slate roof and rendered side walls; Ebenezer chapel, 1868 (Manx Notebook)
     estimated: heights, window sizes; railings and notice boards not modelled. Up to v16r it was a plain cream box
 
+  # Landmark pass F (15 Dec, docs/landmarks/kirk-michael.md; scenery.remodel_km_bank, false = the inn model below): the
+  # former Isle of Man Bank as its own block. SEEN 2023 onboard (484.0 s) and Geograph 3781274 (11 Dec 2013, reference
+  # only): dark rubble stone, two storeys, five bays, pale dressed-stone bands, ROUND-ARCHED ground-floor windows under
+  # pale stone arches, a parapet hiding a low roof, an arched door in the fourth bay reached by a flight of steps that
+  # runs along the front (2023 onboard 483.7 s, film/z_bank2 in the pass F scratch). The frame: map a366f016 (15.2 x 11.5 m),
+  # front = the road side (bearing 118 deg), u from the corner reached first (map station 23,119). ESTIMATED: heights
+  # (3.4 m ground floor, eaves 7.0 m, parapet 0.7 m), bay spacing, window sizes, the steps.
+  - name: Kirk Michael, former bank (left, opposite the chapel), blocks
+    switch: remodel_km_bank
+    building: Isle of Man Bank
+    model: blocks
+    model_only: true
+    model_opts:
+      front_bearing_deg: 118
+      wall: stone_manx
+      plinth: sill_stone
+      frame: sill_stone
+      window_style: sash_black
+      blocks:
+        - rect: [0.0, 15.2, 0.0, 11.5]
+          eave: 7.0
+          plinth_h: 0.5
+          roof: {type: hipped, ridge: u, pitch: 15, look: slate_grey, over: 0.0,
+                 parapet: {h: 0.7, look: stone_manx, coping: sill_stone}}
+          faces:
+            front:
+              openings:
+                - {at: 1.9, z: 1.2, w: 1.1, h: 1.7, kind: arched, hood: sill_stone, hood_w: 0.2}
+                - {at: 4.7, z: 1.2, w: 1.1, h: 1.7, kind: arched, hood: sill_stone, hood_w: 0.2}
+                - {at: 7.6, z: 1.2, w: 1.1, h: 1.7, kind: arched, hood: sill_stone, hood_w: 0.2}
+                - {at: 10.5, z: 0.8, w: 1.2, h: 2.3, kind: arched, door: true, look: trim_black, hood: sill_stone, hood_w: 0.2}
+                - {at: 13.3, z: 1.2, w: 1.1, h: 1.7, kind: arched, hood: sill_stone, hood_w: 0.2}
+              grid: [{at: [1.9, 4.7, 7.6, 10.5, 13.3], z: [4.3], w: 1.1, h: 1.6}]
+              bands: [{z: 3.6, h: 0.25, look: sill_stone}, {z: 6.75, h: 0.3, look: sill_stone, proj: 0.15}]
+              # pass G (switch km_bank_edge): pale dressed-stone quoins at the corners, long and short courses (SEEN 2023
+              # onboard 483.7 s, the pale corner stones; ESTIMATED: course height 0.32 m, 0.5 / 0.3 m long)
+              panels:
+                - {at: [0.25, 14.95], z: 0.75, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 15.05], z: 1.07, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 14.95], z: 1.39, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 15.05], z: 1.71, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 14.95], z: 2.03, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 15.05], z: 2.35, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 14.95], z: 2.67, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 15.05], z: 2.99, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 14.95], z: 3.31, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 15.05], z: 3.63, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 14.95], z: 3.95, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 15.05], z: 4.27, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 14.95], z: 4.59, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 15.05], z: 4.91, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 14.95], z: 5.23, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 15.05], z: 5.55, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 14.95], z: 5.87, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 15.05], z: 6.19, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 14.95], z: 6.51, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+            start:
+              grid: [{at: [3.0, 8.5], z: [1.0, 4.3], w: 1.0, h: 1.5}]
+              bands: [{z: 3.6, h: 0.25, look: sill_stone}]
+              panels:
+                - {at: [0.25, 11.25], z: 0.75, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 1.07, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 1.39, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 1.71, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 2.03, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 2.35, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 2.67, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 2.99, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 3.31, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 3.63, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 3.95, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 4.27, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 4.59, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 4.91, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 5.23, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 5.55, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 5.87, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 6.19, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 6.51, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+            end:
+              grid: [{at: [3.0, 8.5], z: [1.0, 4.3], w: 1.0, h: 1.5}]
+              bands: [{z: 3.6, h: 0.25, look: sill_stone}]
+              panels:
+                - {at: [0.25, 11.25], z: 0.75, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 1.07, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 1.39, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 1.71, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 2.03, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 2.35, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 2.67, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 2.99, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 3.31, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 3.63, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 3.95, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 4.27, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 4.59, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 4.91, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 5.23, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 5.55, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 5.87, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 6.19, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 6.51, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+          chimneys: [{u: 3.0, v: 9.0, z0: 7.0, top: 9.2, pots: 2, size: [0.7, 1.1], look: chimney_stone}]
+      boxes:
+        - {u: 10.5, v: -0.65, z: 0.0, size: [1.8, 1.3, 0.8], look: sill_stone}      # the landing at the door
+        - {u: 11.575, v: -0.65, z: 0.0, size: [0.35, 1.3, 0.6], look: sill_stone}  # the flight along the front
+        - {u: 11.925, v: -0.65, z: 0.0, size: [0.35, 1.3, 0.4], look: sill_stone}
+        - {u: 12.275, v: -0.65, z: 0.0, size: [0.35, 1.3, 0.2], look: sill_stone}
+    measured: footprint 175 m2, 15.2 x 11.5 m, 13 m left of the centre line (map a366f016)
+    seen: 2023 onboard 483.2-484.0 s, dark rubble stone, round-arched ground floor under pale arches, arched door up a flight of steps along the front, parapet
+    estimated: heights, bays, window sizes, steps, chimney
+
   - name: Kirk Michael, former bank (left, opposite the chapel)
+    switch: "!remodel_km_bank"
     building: Isle of Man Bank
     model: inn
     model_opts: {storeys: 2, bays: 5, benches: 0, porch: false, chimneys: 0, frame: sill_stone, trim: stone_manx, plinth: stone_manx, window_style: sash_black,
@@ -1591,6 +1753,8 @@ landmarks:
   # style only with wall: pastel_green, which rendered as a lime-green block. The back block (third entry) keeps a plain
   # style. enabled: false on the first two and the old style on the third = as 0.25.
   - name: Ballaugh, three-storey villa opposite the Raven (left)
+    # pass F (scenery.ballaugh_villa_white): white walls, as the 2023 onboard (564.7-565.0 s) shows the near block
+    looks_when: {switch: ballaugh_villa_white, swap: {render_magnolia: render_white}}
     station_ref: [27520, 27532]
     side: L
     within_m: 22
@@ -1604,6 +1768,7 @@ landmarks:
     measured: footprints 46 and 82 m2, 12-15 m from the left road edge (map); seen in the 2023 onboard (565.0 s) three storeys, two blocks side by side opposite the Raven, white walls (sunlit 247, 240, 239) with pale grey-green dressings and bands, a canted bay up two floors on each block's front, sashes, an England flag; seen in the 2025 onboard (Harrison 460.9 s) cream walls; photograph of 27 Sep 2019 (Geograph 6286504) green and cream with bay windows
     estimated: the trim colour (render_sage, set conservatively as the offline render grades saturation x1.5); the bays' place, width and depth; the 2023 film shows the far block's walls themselves grey-green (150-177 against its neighbour's 240) where 2025 shows cream; white walls follow the brief and the later film; check in the game. The white terrace after it is not on the map and is not built here
   - name: Ballaugh, villa opposite the Raven, back block (left)
+    looks_when: {switch: ballaugh_villa_white, swap: {render_magnolia: render_white}}
     station_ref: [27520, 27532]
     side: L
     within_m: 26
@@ -2013,6 +2178,11 @@ landmarks:
     height_m: 1.2
     width_m: 0.45
     look: render_white
+    # whitewashed rubble (15 Dec, white walls v2; scenery.swan_wall_rubble, false = smooth render_white as pass E): the
+    # survey's white-wall material wall_white (slate rubble under whitewash) with a flat top. SEEN 775.3-775.8 s.
+    material: wall_white
+    material_switch: swan_wall_rubble
+    note: whitewashed rubble wall with a flat top
     measured: seen in the 2023 onboard (775.3-775.8 s), the white-painted wall round the corner after the Swan's front, crowd leaning on it
     estimated: stations (+-10 m), set-back easing from 2.6 to 2.0 m, height 1.2 m
 
@@ -2278,6 +2448,147 @@ landmarks:
     min_edge_m: 4.0
     measured: red sandstone cross on a pillar, about 20 ft, white marble name tablets, WWI soldier on a ledge at the front; at the A3 / Churchtown Road junction by Kirk Christ Lezayre (Protected Building 319; War Memorials Online / waymarking descriptions)
     estimated: exact spot (church is 76 m off the course on the right; memorial set 4 m beyond the edge), proportions
+
+  # ---- May Hill, Ramsey (landmark pass F, docs/landmarks/may-hill.md; scenery.remodel_may_hill, false = as 0.32).
+  # SEEN 2023 onboard 784-787 s: on the right below the May Hill turn a long terrace of about ten houses in smooth
+  # greige/mauve render under one dark slate roof, a small FRONT GABLE over each house's bay, the doors in pairs under
+  # flat felt canopies, a low red-brick garden wall with piers and dark gates in front. 0.32 drew it as a grey Victorian
+  # terrace with sash windows. The frame: map footprint bc56389f (617 m2, 61 x 10.1 m), front = the road side (bearing
+  # 47 deg), u along it from the Ramsey end. ESTIMATED: the number of houses (ten, five pairs), the eaves (5.0 m), the
+  # gable sizes, the window sizes and the chimney positions.
+  - name: May Hill, rendered terrace with front gables (right)
+    switch: remodel_may_hill
+    # pass G (scenery.may_hill_greige): render_mauve read pinker than the film's taupe-grey; render_greige (styles.py
+    # FAMILY_ONLY) from the shaded front at 786.1 s (about 105, 102, 106 in skylight, G/R 0.97, B/R 1.0)
+    looks_when: {switch: may_hill_greige, swap: {render_mauve: render_greige}}
+    station_ref: [38440, 38460]
+    side: R
+    within_m: 30
+    area_m2: [600, 640]
+    model: blocks
+    model_only: true
+    model_opts:
+      front_bearing_deg: 47
+      wall: render_mauve
+      plinth: false
+      frame: frame_white
+      window_style: casement_white
+      blocks:
+        - rect: [0.0, 12.2, 0.0, 10.1]          # houses 1-2
+          seat: own
+          eave: 5.0
+          roof: {type: gable, ridge: u, pitch: 35, look: slate_grey, over: 0.2}
+          faces:
+            front: {openings: [{kind: door, at: 5.3, z: 0.0, w: 0.9, h: 2.05, look: frame_white, fanlight: false}, {kind: door, at: 6.9, z: 0.0, w: 0.9, h: 2.05, look: frame_white, fanlight: false}, {at: 4.7, z: 3.3, w: 0.7, h: 0.9}, {at: 7.5, z: 3.3, w: 0.7, h: 0.9}]}
+          canopies: [{face: front, from: 4.4, to: 7.8, depth: 0.8, z: 2.35, look: felt_dark, fascia: steel_grey}]
+          chimneys: [{u: 0.3, v: 5.05, z0: 6.5, top: 8.6, pots: 2, size: [0.6, 1.0], look: chimney_render}]
+        - rect: [0.5, 3.3, -0.3, 2.5]          # a front gable
+          seat: own
+          eave: 5.0
+          roof: {type: gable, ridge: v, pitch: 50, look: slate_grey, over: 0.2}
+          faces:
+            front: {openings: [{at: 1.9, z: 0.75, w: 1.9, h: 1.3}, {at: 1.9, z: 3.25, w: 1.6, h: 1.15}]}
+        - rect: [9.0, 11.8, -0.3, 2.5]          # a front gable
+          seat: own
+          eave: 5.0
+          roof: {type: gable, ridge: v, pitch: 50, look: slate_grey, over: 0.2}
+          faces:
+            front: {openings: [{at: 10.4, z: 0.75, w: 1.9, h: 1.3}, {at: 10.4, z: 3.25, w: 1.6, h: 1.15}]}
+        - rect: [12.2, 24.4, 0.0, 10.1]          # houses 3-4
+          seat: own
+          eave: 5.0
+          roof: {type: gable, ridge: u, pitch: 35, look: slate_grey, over: 0.2}
+          faces:
+            front: {openings: [{kind: door, at: 17.5, z: 0.0, w: 0.9, h: 2.05, look: frame_white, fanlight: false}, {kind: door, at: 19.1, z: 0.0, w: 0.9, h: 2.05, look: frame_white, fanlight: false}, {at: 16.9, z: 3.3, w: 0.7, h: 0.9}, {at: 19.7, z: 3.3, w: 0.7, h: 0.9}]}
+          canopies: [{face: front, from: 16.6, to: 20.0, depth: 0.8, z: 2.35, look: felt_dark, fascia: steel_grey}]
+          chimneys: [{u: 12.2, v: 5.05, z0: 6.5, top: 8.6, pots: 2, size: [0.6, 1.0], look: chimney_render}]
+        - rect: [12.7, 15.5, -0.3, 2.5]          # a front gable
+          seat: own
+          eave: 5.0
+          roof: {type: gable, ridge: v, pitch: 50, look: slate_grey, over: 0.2}
+          faces:
+            front: {openings: [{at: 14.1, z: 0.75, w: 1.9, h: 1.3}, {at: 14.1, z: 3.25, w: 1.6, h: 1.15}]}
+        - rect: [21.2, 24.0, -0.3, 2.5]          # a front gable
+          seat: own
+          eave: 5.0
+          roof: {type: gable, ridge: v, pitch: 50, look: slate_grey, over: 0.2}
+          faces:
+            front: {openings: [{at: 22.6, z: 0.75, w: 1.9, h: 1.3}, {at: 22.6, z: 3.25, w: 1.6, h: 1.15}]}
+        - rect: [24.4, 36.6, 0.0, 10.1]          # houses 5-6
+          seat: own
+          eave: 5.0
+          roof: {type: gable, ridge: u, pitch: 35, look: slate_grey, over: 0.2}
+          faces:
+            front: {openings: [{kind: door, at: 29.7, z: 0.0, w: 0.9, h: 2.05, look: frame_white, fanlight: false}, {kind: door, at: 31.3, z: 0.0, w: 0.9, h: 2.05, look: frame_white, fanlight: false}, {at: 29.1, z: 3.3, w: 0.7, h: 0.9}, {at: 31.9, z: 3.3, w: 0.7, h: 0.9}]}
+          canopies: [{face: front, from: 28.8, to: 32.2, depth: 0.8, z: 2.35, look: felt_dark, fascia: steel_grey}]
+          chimneys: [{u: 24.4, v: 5.05, z0: 6.5, top: 8.6, pots: 2, size: [0.6, 1.0], look: chimney_render}]
+        - rect: [24.9, 27.7, -0.3, 2.5]          # a front gable
+          seat: own
+          eave: 5.0
+          roof: {type: gable, ridge: v, pitch: 50, look: slate_grey, over: 0.2}
+          faces:
+            front: {openings: [{at: 26.3, z: 0.75, w: 1.9, h: 1.3}, {at: 26.3, z: 3.25, w: 1.6, h: 1.15}]}
+        - rect: [33.4, 36.2, -0.3, 2.5]          # a front gable
+          seat: own
+          eave: 5.0
+          roof: {type: gable, ridge: v, pitch: 50, look: slate_grey, over: 0.2}
+          faces:
+            front: {openings: [{at: 34.8, z: 0.75, w: 1.9, h: 1.3}, {at: 34.8, z: 3.25, w: 1.6, h: 1.15}]}
+        - rect: [36.6, 48.8, 0.0, 10.1]          # houses 7-8
+          seat: own
+          eave: 5.0
+          roof: {type: gable, ridge: u, pitch: 35, look: slate_grey, over: 0.2}
+          faces:
+            front: {openings: [{kind: door, at: 41.9, z: 0.0, w: 0.9, h: 2.05, look: frame_white, fanlight: false}, {kind: door, at: 43.5, z: 0.0, w: 0.9, h: 2.05, look: frame_white, fanlight: false}, {at: 41.3, z: 3.3, w: 0.7, h: 0.9}, {at: 44.1, z: 3.3, w: 0.7, h: 0.9}]}
+          canopies: [{face: front, from: 41.0, to: 44.4, depth: 0.8, z: 2.35, look: felt_dark, fascia: steel_grey}]
+          chimneys: [{u: 36.6, v: 5.05, z0: 6.5, top: 8.6, pots: 2, size: [0.6, 1.0], look: chimney_render}]
+        - rect: [37.1, 39.9, -0.3, 2.5]          # a front gable
+          seat: own
+          eave: 5.0
+          roof: {type: gable, ridge: v, pitch: 50, look: slate_grey, over: 0.2}
+          faces:
+            front: {openings: [{at: 38.5, z: 0.75, w: 1.9, h: 1.3}, {at: 38.5, z: 3.25, w: 1.6, h: 1.15}]}
+        - rect: [45.6, 48.4, -0.3, 2.5]          # a front gable
+          seat: own
+          eave: 5.0
+          roof: {type: gable, ridge: v, pitch: 50, look: slate_grey, over: 0.2}
+          faces:
+            front: {openings: [{at: 47.0, z: 0.75, w: 1.9, h: 1.3}, {at: 47.0, z: 3.25, w: 1.6, h: 1.15}]}
+        - rect: [48.8, 61.0, 0.0, 10.1]          # houses 9-10
+          seat: own
+          eave: 5.0
+          roof: {type: gable, ridge: u, pitch: 35, look: slate_grey, over: 0.2}
+          faces:
+            front: {openings: [{kind: door, at: 54.1, z: 0.0, w: 0.9, h: 2.05, look: frame_white, fanlight: false}, {kind: door, at: 55.7, z: 0.0, w: 0.9, h: 2.05, look: frame_white, fanlight: false}, {at: 53.5, z: 3.3, w: 0.7, h: 0.9}, {at: 56.3, z: 3.3, w: 0.7, h: 0.9}]}
+          canopies: [{face: front, from: 53.2, to: 56.6, depth: 0.8, z: 2.35, look: felt_dark, fascia: steel_grey}]
+          chimneys: [{u: 48.8, v: 5.05, z0: 6.5, top: 8.6, pots: 2, size: [0.6, 1.0], look: chimney_render}]
+        - rect: [49.3, 52.1, -0.3, 2.5]          # a front gable
+          seat: own
+          eave: 5.0
+          roof: {type: gable, ridge: v, pitch: 50, look: slate_grey, over: 0.2}
+          faces:
+            front: {openings: [{at: 50.7, z: 0.75, w: 1.9, h: 1.3}, {at: 50.7, z: 3.25, w: 1.6, h: 1.15}]}
+        - rect: [57.8, 60.6, -0.3, 2.5]          # a front gable
+          seat: own
+          eave: 5.0
+          roof: {type: gable, ridge: v, pitch: 50, look: slate_grey, over: 0.2}
+          faces:
+            front: {openings: [{at: 59.2, z: 0.75, w: 1.9, h: 1.3}, {at: 59.2, z: 3.25, w: 1.6, h: 1.15}]}
+    measured: footprint 617 m2, 61 x 10.1 m, about 11 m right of the centre line (map bc56389f)
+    seen: 2023 onboard 784-787 s, greige/mauve render, dark slate, front gables, paired doors under flat canopies
+    estimated: house count, eaves and gable heights, window sizes, chimneys
+  # The detached house opposite (map 2275337f, 329 m2): 0.32 drew a red-brick barn; the film (785 s) shows a grey
+  # pebbledash two-storey house under a low grey hipped roof.
+  - name: May Hill, pebbledash house opposite the terrace (left)
+    switch: remodel_may_hill
+    station_ref: [38440, 38450]
+    side: L
+    within_m: 30
+    area_m2: [320, 340]
+    style: {kind: detached, wall: pebbledash_grey, roof: slate_grey, roof_shape: hipped, pitch_deg: 22, storeys: 2}
+    measured: footprint 329 m2 (map 2275337f), about 9 m left of the centre line
+    seen: 2023 onboard 785 s, grey roughcast two-storey houses set back behind a lawn, low grey roofs
+    estimated: pitch, storeys
 
   # ---- Ramsey Hairpin approach, the bungalows below the road on the right (15 Dec remodel, docs/landmarks/ramsey-hairpin.md;
   # scenery.remodel_hairpin, false = as 0.30). SEEN 2023 onboard 806.6-808.4 s: past the dry-stone wall on the right the
@@ -2771,6 +3082,8 @@ landmarks:
   # a balcony on posts.
   - name: Creg-ny-Baa
     building: Creg-ny-baa
+    # review-v0.32.0 finding 1.5 (scenery.creg_cream): the walls a warmer cream (pipeline/styles.py render_creg_cream)
+    looks_when: {switch: creg_cream, swap: {render_warm_white: render_creg_cream}}
     model: wings
     model_only: true
     model_opts: {front_bearing_deg: 270, depth_m: 13, wall: render_cream, roof: slate_grey, plinth: trim_black, frame: frame_white,
@@ -2831,6 +3144,8 @@ landmarks:
 
   - name: Race box, Creg-ny-Baa
     type: cabin
+    # review-v0.32.0 finding 1.5 (scenery.creg_cream): tan-brown pebble-dash (pipeline/styles.py pebbledash_tan)
+    looks_when: {switch: creg_cream, swap: {pebbledash_buff: pebbledash_tan}}
     # 13 Dec placing check: 55,405 -> 55,420. 2023 onboard (film time to station from the merged survey, Back Road mouth
     # anchored at 55,433): at 1143.0 s (55,373) the green roof stands just beyond the scaffold stand, at 1144.7 s
     # (55,421) it is beside the rider on the left, the pub 20-30 m ahead. SEEN order stand, race box, pub; station +-10 m
@@ -3006,3 +3321,24 @@ landmarks:
     measured: footprint (map f526a493, 98 m2, a notch at its north-east corner and steps at the road end)
     seen: 2023 onboard 1195.4-1196.0 s and Harrison 989.1 s, cream two-storey house over a dark grey plinth above the stone wall, road gable with a stack, windows in grey surrounds and a name plaque, single-storey hipped bay and a big upper window on the north side, white conservatory and a lower white wing at the east end
     estimated: heights (eaves 5.4 m, bay 2.9 m), pitches, the bay's width (3.2 m), the south side and the road gable's south half (not seen), the conservatory's glazing bars
+
+  # 0.34 (switch signpost_shields, docs/landmarks/signpost-to-governors.md): the row of printed blocks on the grass inside
+  # Signpost Corner. SEEN 2023 onboard 1210.0-1210.2 s (race-day row 58,892-58,915 R: "yellow and black shield boards on
+  # timber fence behind verge") and 2025 onboard 1001.2 s (58,894-58,931 R): blocks side by side behind the black-and-white
+  # kerb, the footway and the grass verge, in front of the brown timber fence, alternately pale yellow and dark brown,
+  # each with a shield and a raised hand (three fingers up) over a ribbon (config/branding.yaml sp_shield_*, our own
+  # drawing). ESTIMATED: the ends (+-5 m), the set-back, every size (1.25 x 1.0 m, 0.6 m deep).
+  - name: Signpost Corner, shield blocks
+    type: block_run
+    switch: signpost_shields
+    station_ref: [58892, 58924]
+    side: R
+    beyond_edge_m: 3.4
+    w: 1.25
+    h: 1.0
+    d: 0.6
+    gap_m: 0.03
+    images: [sp_shield_yellow, sp_shield_dark]
+    looks: [pastel_yellow, timber_dark]
+    measured: seen in the 2023 onboard (1210.0-1210.2 s) and the 2025 onboard (1001.2 s) the row of yellow and dark printed blocks with the shield and hand on the grass inside the corner
+    estimated: the ends (+-5 m), set-back, sizes and colours; the ribbon's lettering (not legible) left plain

@@ -11,6 +11,7 @@ Leaf scans are looked for in LEAF_DIRS (private/photo_textures/leaves/<asset>/, 
 used, so the build never fails; the look is then estimated only.
 """
 import math
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -363,6 +364,8 @@ def cluster(species, sp, rng, n):
     if FORM_V2[0]:
         # form v2: the spray's heart and underside in shade, as the crown drawings (a lit ball read as a pale blob), a
         # lobed outline (not the square card filled edge to edge) and a few windows through it, twigs left showing
+        if sp.get("flowers") and V2_FIX.get("flowers"):                # own generator: the windows stay as in 0.32.0
+            _flower_heads(cv, np.random.default_rng(zlib.crc32(species.encode())), sp, (3, 7))
         crown_occlusion(cv, n * 0.08, n * 0.92, 0.30, 0.38)
         yy, xx = np.mgrid[0:n, 0:n] + 0.5
         th = np.arctan2(yy - c, xx - c)
@@ -380,7 +383,7 @@ def cluster(species, sp, rng, n):
         ok = keep[np.clip(cy_.astype(int), 0, n - 1), np.clip(cx_.astype(int), 0, n - 1)]
         ok[0] = True
         cv.cov *= ok[cv.ids]
-    if sp.get("flowers"):
+    if sp.get("flowers") and not (FORM_V2[0] and V2_FIX.get("flowers")):
         _flowers(cv, rng, sp, (3, 7))
     return cv.rgb, cv.cov
 
@@ -603,6 +606,19 @@ def fringe(W, H, length_m, height_m, rng, solid=0.38):
 # darkened from the drawn coverage). SEEN: the look in those frames. ESTIMATED: every number in FORM.
 # Switch: config/materials.yaml settings.tree_form_v2 (textures.py sets FORM_V2); false = the v16r crowns.
 FORM_V2 = [True]
+# Tree form v2 fixes (review-v0.32.0 finding 4; config/materials.yaml settings.tree_form_v2_fix, set by textures.py).
+# Each False = the 0.32.0 drawing.
+#  flowers: 0.32.0 stamped the blossom (elder, horse chestnut) AFTER the crown-scale shade, as solid pale squares, so a
+#    crown's dark heart and underside carried full-white 4-14 px squares (Crosby 7,280 L "confetti"). Now drawn before
+#    the shade (the heart and underside take it like the leaves), only on the front leaves, as loose heads of florets
+#    (elder: a flat umbel; horse chestnut: an upright candle), not squares.
+#  bark_shade: limbs painted on a crown card took only half the crown shade (0.55 + 0.45 k), so from below they read as
+#    flat pale tan planes against the darkened leaves (Ballaspur 12,540 overhead). Now the full shade, as the leaves.
+#  stem: the stem painted from the card's foot to the fork was wider than the 3D trunk and stood on three crossed cards,
+#    so beside a leaning 3D trunk it read as a flat tan box (7,300 L). Now no stem below the fork on the card (limbs
+#    from the fork up as before); the 3D trunk reaches the fork instead (config/course.yaml
+#    scenery.near_trees.form_v2.trunk_to_fork: keep the two on together).
+V2_FIX = {"flowers": True, "bark_shade": True, "stem": True}
 
 # limbs: primary limbs (lo, hi); angle: from vertical, degrees (lo, hi); mass: leaf mass radius as a share of the crown's
 # smaller half-axis (lo, hi); flat: mass height / width; gap: share of the deep-interior fill left out (sky through the
@@ -629,7 +645,7 @@ def _blur(a, s):
     return ndimage.gaussian_filter(a, s, mode="constant")
 
 
-def crown_occlusion(cv, top_y, bot_y, ao=0.30, under=0.36):
+def crown_occlusion(cv, top_y, bot_y, ao=0.30, under=0.36, bark_full=None):
     """Crown-scale shade over everything drawn: the heart of the crown (dense coverage all round) and its underside
     dark, the sunlit outer top kept. top_y/bot_y: the crown's extent in rows."""
     n = cv.cov.shape[0]
@@ -638,9 +654,37 @@ def crown_occlusion(cv, top_y, bot_y, ao=0.30, under=0.36):
     yy = np.mgrid[0:n, 0:n][0].astype(float)
     t = np.clip((yy - top_y) / max(bot_y - top_y, 1.0), 0, 1)        # 0 top .. 1 bottom of the crown
     k = (1 - ao * inner ** 1.3) * (1 - under * t ** 1.8)
-    leaf = cv.depth > 0.41                                            # leaves, not the bark of trunk and limbs
-    k = np.where(leaf, k, 0.55 + 0.45 * k)                            # limbs inside the crown are shaded too
+    if not (V2_FIX.get("bark_shade") if bark_full is None else bark_full):
+        leaf = cv.depth > 0.41                                        # leaves, not the bark of trunk and limbs
+        k = np.where(leaf, k, 0.55 + 0.45 * k)                        # 0.32.0: limbs took half the shade
     cv.rgb *= np.clip(k, 0.28, 1.0)[..., None]
+
+
+def _flower_heads(cv, rng, sp, size=(2, 4)):
+    """Blossom as loose heads of florets on the front leaves (V2_FIX flowers): elder a flat umbel (a disc of 1-2 px
+    florets, wider than tall), horse chestnut an upright candle (sp flower_form "candle"). The head count is 0.32.0's
+    (fl / 30 of the front-leaf texels); call it before crown_occlusion so the crown's heart and underside dim them.
+    SEEN: elderflower out and the last chestnut candles in the late May / early June films. ESTIMATED: sizes, share."""
+    f = np.array(sp["flowers"]) / 255.0
+    ys, xs = np.nonzero((cv.cov > 0) & (cv.depth > 0.6))
+    if not len(xs):
+        return
+    H, W = cv.cov.shape
+    candle = sp.get("flower_form") == "candle"
+    for j in rng.integers(0, len(xs), int(len(xs) * sp["fl"] / 30)):
+        r = float(rng.integers(*size)) * 1.3
+        rx, ry = (r * 0.55, r * 1.5) if candle else (r * 1.2, r * 0.7)
+        k = int(rng.integers(5, 10)) if not candle else int(rng.integers(8, 14))
+        u = rng.uniform(-1, 1, (k, 2))
+        if candle:                                                   # a cone: narrow at the top
+            u[:, 0] *= (1 + u[:, 1]) * 0.5
+        y0, x0 = ys[j] - (ry * 0.6 if candle else 0.0), xs[j]
+        for (ux, uy), s, c in zip(u, rng.integers(1, 3, k), rng.uniform(0.72, 1.0, k)):
+            y, x = int(round(y0 + uy * ry)), int(round(x0 + ux * rx))
+            if 0 <= y < H - 1 and 0 <= x < W - 1:
+                cv.rgb[y:y + s, x:x + s] = f * c
+                cv.cov[y:y + s, x:x + s] = 1
+                cv.depth[y:y + s, x:x + s] = np.maximum(cv.depth[y:y + s, x:x + s], 0.7)
 
 
 def crown_v2(species, sp, rng, n, variant=0, bark=(62, 52, 44)):
@@ -669,10 +713,18 @@ def crown_v2(species, sp, rng, n, variant=0, bark=(62, 52, 44)):
     fork_y = bot_y - (bot_y - top_y) * F["fork"] * rng.uniform(0.8, 1.2)
     fx = n * 0.5 + (CX - n * 0.5) * 0.5 + rng.normal(0, n * 0.01)
     w_tr = n * rng.uniform(0.024, 0.032)
-    limb(cv, rng, n * 0.5, n * 0.999, fx, fork_y, w_tr, w_tr * 0.72, barkc)
+    # V2_FIX stem: no stem below the fork on the card (the 3D trunk carries it there); drawn on a scratch canvas so the
+    # random draws, and with them every leaf mass of the crown, stay as in 0.32.0
+    stem_cv = cv if not V2_FIX.get("stem") else Canvas(n, n)
+    limb(stem_cv, rng, n * 0.5, n * 0.999, fx, fork_y, w_tr, w_tr * 0.72, barkc)
     if rng.random() < 0.35 and species not in ("birch", "lime", "holly"):       # a twin stem from low down
         fy2 = fork_y + (n - fork_y) * 0.45
-        limb(cv, rng, n * 0.5, fy2, fx + rng.choice([-1, 1]) * RX * 0.35, fork_y - RY * 0.25, w_tr * 0.7, w_tr * 0.45, barkc * 0.92)
+        limb(stem_cv, rng, n * 0.5, fy2, fx + rng.choice([-1, 1]) * RX * 0.35, fork_y - RY * 0.25, w_tr * 0.7, w_tr * 0.45, barkc * 0.92)
+    if stem_cv is not cv:                                             # what stands above the fork stays (a twin's top)
+        top_ = np.zeros(stem_cv.cov.shape, bool)
+        top_[: max(int(fork_y) - 2, 0)] = True
+        top_ &= stem_cv.cov > 0
+        cv.rgb[top_], cv.cov[top_], cv.depth[top_] = stem_cv.rgb[top_], 1, stem_cv.depth[top_]
     small = min(RX, RY)
     r_lo, r_hi = small * F["mass"][0], small * F["mass"][1]
     # leaf masses spread over the crown's outline (wind-bent: flat-topped, the windward side cut back), dropped in
@@ -733,8 +785,10 @@ def crown_v2(species, sp, rng, n, variant=0, bark=(62, 52, 44)):
             a = rng.uniform(-2.6, -0.5)
             limb(cv, rng, CX + rng.uniform(-0.5, 0.5) * RX, CY, CX + math.cos(a) * RX * rng.uniform(0.7, 1.1),
                  CY + math.sin(a) * RY * rng.uniform(0.7, 1.1), 1.2, 0.5, np.array([0.50, 0.48, 0.44]))
+    if sp.get("flowers") and V2_FIX.get("flowers"):
+        _flower_heads(cv, rng, sp)
     crown_occlusion(cv, top_y, bot_y, F["ao"], F["under"])
-    if sp.get("flowers"):
+    if sp.get("flowers") and not V2_FIX.get("flowers"):
         _flowers(cv, rng, sp)
     return cv.rgb, cv.cov
 
@@ -777,5 +831,5 @@ def pine_v2(species, sp, rng, n, variant=0, bark=(128, 76, 50)):
         bough(cv, spr, pal * 0.32, rng, x, y + ry * 0.4, rx * 0.95, ry * 0.7, -1.0, dens=0.7, top=0.1)
     for x, y, rx, ry in plates:
         bough(cv, spr, pal * rng.uniform(0.92, 1.08), rng, x, y - ry * 0.15, rx, ry * 0.85, rng.uniform(-0.3, 1), dens=1.2, top=0.9, ragged=0.4)
-    crown_occlusion(cv, top_y, base_y + n * 0.06, 0.35, 0.5)
+    crown_occlusion(cv, top_y, base_y + n * 0.06, 0.35, 0.5, bark_full=False)   # the red stem stands out of the plates
     return cv.rgb, cv.cov

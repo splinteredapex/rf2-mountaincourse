@@ -92,3 +92,14 @@ Section builds `lmb_gs` (59.95-60.78 km, switch on) and `lmb0_gs` (switch off), 
 - Whole section: 389 objects and 604,226 triangles, against 387 and 603,978 switched off.
 - Worst 180-degree view: 288 objects (+1) and 492,483 triangles (+204).
 - The lap's worst view in v0.30.0 was 1,244,715 triangles and 891 objects (budgets 1.5 M and 1,200), so the change leaves the worst view inside the budget with room to spare. There are no new textures: the new branding panels go into the existing `bld_brand` atlas, which stays 2048 x 2048.
+
+## Start-line crowd behind the pit wall (`crowds.yaml start_finish.behind_wall.waist_up`, on)
+
+- 0.33.0 warned "film stretch 30-69 L: 100 heads in the film, 58 placed, none seen from the saddle". Cause: the
+  step behind the wall was raised only until the back row's chest (1.25 m) cleared the 1.4 m wall, so a rider saw
+  heads only and the sight test counted none. SEEN (2023 onboard 13.9-14.4 s): the crowd shows from the waist up.
+  Fix: raise the step until 0.95 m of each person clears the wall. Section build 0-450 m: 30-69 L 100 placed, 100
+  seen; every stretch to 450 m seen; no film-stretch warnings. Off: `waist_up.enabled: false` or `CROWD_SF_WAIST=0`.
+- ESTIMATED: the wall height of 1.4 m (the film suggests nearer 1.1 m). Cost: none (same people, higher step).
+- Sheet: `startnook/after/sheet_start.jpg`.
+

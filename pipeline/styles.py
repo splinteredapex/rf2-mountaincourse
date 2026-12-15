@@ -130,6 +130,16 @@ FAMILY_ONLY = {
     # Creg-ny-Baa (14 Dec, docs/landmarks/creg-ny-baa.md): a warm off-white, not the yellow render_cream. SEEN 2023
     # onboard 1145.05 s, the sunlit uphill gable 238, 232, 220 and 253, 251, 238 (B/R 0.92-0.94, G/R 0.97-0.99).
     "render_warm_white": (0.93, 0.91, 0.85),
+    # Creg-ny-Baa, review-v0.32.0 finding 1.5 (scenery.creg_cream): with scenery IBL on, render_warm_white renders a cool
+    # grey-white (offline 0.32.0, r_55380: the front about 140, 157, 142, greener than it is red) where the 2023 frame shows
+    # the hotel a warm cream in the sun (1144.2 s: the middle range 192, 191, 184; 1145.05 s: 238, 232, 220). A warmer
+    # albedo, between render_warm_white and the yellow render_cream of 0.30. ESTIMATED: the value; check in the game.
+    "render_creg_cream": (0.94, 0.90, 0.80),
+    # The race box at Creg-ny-Baa (same finding): tan-brown pebble-dash, not pebbledash_buff (rendered pale grey). SEEN
+    # 2023 onboard 1144.2 s, the box below its window 143, 133, 124 (B/R 0.87) against the hotel's 225, 230, 225 in the
+    # same frame; photographs "brown pebble-dash" (Geograph 5770943, 5770968). ESTIMATED: the albedo, a touch browner than
+    # the frame (the offline render greys it in shade). In bld_pebbledash, under its brightest look per channel.
+    "pebbledash_tan": (0.64, 0.56, 0.47),
     # Sulby Glen Hotel, the west block's stucco (14 Dec, docs/landmarks/sulby-glen-hotel.md): a warm putty grey-beige.
     # SEEN 2023 onboard 625.78 s, the walls in shade 165-180, 157-176, 144-165 beside the east block's white (221, 220,
     # 215 in the same light; B/R 0.87-0.94). ESTIMATED: the albedo, near neutral as the offline render grades saturation x1.5.
@@ -153,6 +163,17 @@ FAMILY_ONLY = {
     # a dark grey-brown (806.6 s, 135, 125, 122; 1187.0 s, 145, 124, 98, both slopes sunlit, the frames hazy). About 0.7
     # of tile_brown's linear value in red and green, a touch less yellow. ESTIMATED: the albedo.
     "tile_dark_brown": (0.30, 0.22, 0.19),
+    # May Hill, Ramsey, the terrace on the right (15 Dec, landmark pass G, scenery.may_hill_greige): a taupe-grey
+    # ("greige") smooth render, not the pinker render_mauve. SEEN 2023 onboard 786.1 s, the shaded front 105, 102, 106
+    # (G/R 0.97, B/R 1.0 in skylight; the Quarterbridge's shaded cream reads B/R 0.89 for an albedo B/R 0.83, so the
+    # sunlit albedo is warmer than the shade, B/R about 0.93). ESTIMATED: the albedo, by that comparison.
+    "render_greige": (0.74, 0.72, 0.69),
+    # Sulby Bridge's parapet (15 Dec, landmark pass G, scenery.sulby_bridge_v2): coursed red-brown sandstone rubble with
+    # a flat coping of the same stone, paler. SEEN 2023 onboard 650.2 s (crop z_sb_wall): the road face in shade about
+    # 74-80, 71-74, 74-75 (warm purple-brown against the grey road's 153, 150, 149 in sun), the coping's top 108, 101,
+    # 99; 650.8 s in sun red-brown. ESTIMATED: the albedos, warmer than the shade's skylight reading.
+    "stone_red_rubble": (0.47, 0.39, 0.37),
+    "stone_red_coping": (0.58, 0.51, 0.48),
 }
 
 # Walls and roofs of buildings are drawn with real textured materials (config/materials.yaml), one per
@@ -163,11 +184,12 @@ FAMILY = {
                    "pastel_yellow", "pastel_green", "render_black_white", "chimney_render", "render_salmon", "render_lilac",
                    "render_blue_grey", "render_mauve", "render_teal", "render_buff", "render_blue",
                    "render_pale_cream", "render_grey_white", "render_grey_beige", "render_sage", "render_navy",
-                   "render_dark_grey", "render_warm_white", "render_putty", "render_stone_buff", "render_maroon",
-                   "timber_deck"],
+                   "render_dark_grey", "render_warm_white", "render_creg_cream", "render_putty", "render_stone_buff", "render_maroon",
+                   "timber_deck", "render_greige"],
     "bld_render_bright": ["render_brilliant"],
-    "bld_pebbledash": ["pebbledash_grey", "pebbledash_buff"],
-    "bld_stone": ["stone_manx", "stone_warm", "sandstone_red", "chimney_stone", "bridge_stone", "memorial_granite"],
+    "bld_pebbledash": ["pebbledash_grey", "pebbledash_buff", "pebbledash_tan"],
+    "bld_stone": ["stone_manx", "stone_warm", "sandstone_red", "chimney_stone", "bridge_stone", "memorial_granite",
+                  "stone_red_rubble", "stone_red_coping"],
     "bld_brick": ["brick_red", "chimney_brick"],
     "bld_brick_buff": ["brick_buff"],
     "bld_cladding": ["cladding_grey", "cladding_green", "cladding_cream", "cladding_charcoal"],

@@ -495,12 +495,15 @@ def coverage():
 _CACHE: dict = {}
 
 
-def texture_entry(name, put, alpha_ref, shaders, calibrate=None):
+def texture_entry(name, put, alpha_ref, shaders, calibrate=None, keep=None):
     """For pipeline/textures.py: draw the atlas, write <name>.dds (DXT5, alpha-test coverage kept down the mips) and
-    return the materials.json entry (legacy shader as veg_moor, so the cards keep their vertex colour)."""
+    return the materials.json entry for the legacy shader. keep: a dict that receives the atlas as "rgba", for the
+    IBL version (textures.py writes it when veg_hedge is in the pbr.scenery foliage group)."""
     a = atlas()
     if calibrate is not None:
         a = calibrate(a)
+    if keep is not None:
+        keep["rgba"] = a
     put(f"{name}.dds", a)
     put("s_leaf.dds", np.full((64, 64, 3), 0.12))
     return {"shader": shaders["bump"], "kind": "cutout", "detail": "hedgerow plants",

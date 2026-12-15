@@ -35,6 +35,7 @@ import normals
 import adverts
 import verdure
 from trees import crown_cards, shrub_cards, bank_clump, CLUSTER_CELL  # noqa: F401
+import trees as trees_mod
 from styles import ATLAS, SPECIES, FAMILY_RGB, family_of, paint_house, window_uv, WINDOW_STYLES, door_uv, DOOR_STYLES, choose_species, rng_for, CELLS, Frame, atlas_colours, building_style, cell_uv, outline_with_breaks, roof_pieces
 from markings import GIVE_WAY_CLASSES, Paint
 import landmark_models as lm_
@@ -115,6 +116,24 @@ OPENING_M = {"drive": 4.0, "field_gate": 4.0, "junction_lane": 7.0, "junction_ro
              "layby": 15.0, "forecourt": 12.0}   # gap cut in a film edge at a film opening (ESTIMATED widths)
 WHITE_WALL = re.compile(r"white[- ]?washed|white-painted|whitened wall|white[- ](painted |rendered |washed )?(rubble |stone |concrete |bridge |gate |front |massive stone )*"
                         r"(wall|parapet|gatepost)", re.I)
+# white walls v2 (15 Dec, review-v0.32.0 finding 7 / plan 7): the notes put other words between "white" and "wall"
+# ("white retaining wall", "white garden wall", "white rendered low wall", "low white render wall"); WHITE_WALL missed
+# them and 21 rows drew in wall_house (cream-tan) or stone. scenery.white_walls_v2 (not_white: rows whose frames show
+# no white wall)
+WHITE_WALL_ADJ = re.compile(r"\bwhite[- ](?:(?:painted|rendered|render|washed|retaining|garden|low|stepped|block|boundary|"
+                            r"front|stone|rubble|concrete|curved|dressed|roadside|small|short|long|high|tall|bridge|gate|"
+                            r"massive|mortared|coursed)[- ]){1,3}(?:wall|parapet|gatepost)s?\b", re.I)
+
+
+def white_by_adj(c, notes, side, a, b):
+    """True when scenery.white_walls_v2 is on, the note calls the wall white with words between ("white garden wall")
+    and no not_white entry [from_m, to_m, side] holds the row's middle (a frame read: the wall there is not white)."""
+    ww_ = c.get("white_walls_v2") or {}
+    if not ww_.get("enabled", False) or not WHITE_WALL_ADJ.search(notes or ""):
+        return False
+    mid_ = (float(a) + float(b)) / 2
+    return not any(float(f_) <= mid_ <= float(t_) and str(s_) in (side, "B")
+                   for f_, t_, s_ in ww_.get("not_white") or [])
 # a low wall painted blue to match its house (review-v0.24.0 finding 1: Kirk Michael 23,889-23,902 R, 2023 onboard 497.2-497.4 s);
 # drawn as wall_white tinted to the house's render_blue (scenery.painted_walls: false = bare stone, as 0.24.0)
 BLUE_WALL = re.compile(r"\bblue[- ](painted |rendered )?(low )?(front |garden )?wall", re.I)
@@ -1761,7 +1780,16 @@ class Scenery:
         if v2["enabled"] and v2["edge_coping"].get("enabled", True):
             # near detail v2: the classic Manx coping of stones set on edge ("cock and hen"), where the note names it,
             # and a share of the rough tops (SEEN 2023 onboard Crosby 7,500 R: a rubble wall topped with upright stones;
-            # Kirk Michael 23,400 R: a white wall's rough upright top). ESTIMATED: share_of_rough.
+            # Kirk Michael 23,400 R was named too, but its 2023 frames 488.6-490.7 s show no stones on edge). ESTIMATED: share_of_rough.
+            so = edge_seen_only(v2)
+            if so is not None:
+                # edge coping only where seen (15 Dec, review-v0.32.0 finding 3, Chris's card 2): the rule share put
+                # stones on edge on 60 % of the rough tops (231 places in 0.32.0) where the survey names it twice; they
+                # read as battlements lap-wide. Now only where a film note names it (EDGE_NOTE: on edge, cock and hen,
+                # crenellated: SEEN 2023 164.2 s Crosby 7,538 R, 1254.8 s 60,115 R) or `seen` lists the stretch.
+                if (note and EDGE_NOTE.search(note)) or self._edge_seen_at(so):
+                    return "edge"
+                return self._coping_v1(seed, note)
             if note and re.search(r"on[- ]edge|on[- ]end|cock[- ]and[- ]hen|upright stones|vertical stones|stones set upright", note):
                 return "edge"
             base_ = self._coping_v1(seed, note)
@@ -1769,6 +1797,13 @@ class Scenery:
                 return "edge"
             return base_
         return self._coping_v1(seed, note)
+
+    def _coping_words(self, note):
+        """True when the film note itself says how the wall is topped (the words _coping_v1 reads)."""
+        n = (note or "").lower()
+        return bool(n) and bool(re.search(r"(grass|turf|sod|fern|ivy|moss|vegetation)[a-z ,]*(top|on top)|grass-topped|grassy top|"
+                                          r"topped with|railing|picket|fence on top|hedge on top|coping|capp|slab|rounded|mortar|"
+                                          r"flat[- ](top|cap|coping)|rubble|rough|uneven|dry ?stone", n)) or bool(EDGE_NOTE.search(n))
 
     def _coping_v1(self, seed, note):
         """The 0.32 coping choice (film note, else coping_share)."""
@@ -1786,6 +1821,24 @@ class Scenery:
         keys = list(share)
         pr = np.asarray([float(share[k]) for k in keys])
         return str(rng_for(("wall_coping", *seed)).choice(keys, p=pr / pr.sum()))
+
+    def _edge_seen_at(self, so, style=None):
+        """True when the wall being drawn (self._edge_at: its middle's station and side, set by _wall) lies in one of
+        edge_coping.seen_only.seen [[from_m, to_m, side(, style(, switch))], ...] (stretches where a frame shows stones on
+        edge). style: "crenel" (blocks with gaps) or "tight" (default); with `style` given, only entries of that style
+        count. switch: a scenery key; the entry counts only while it is not false (white walls v2: crosby_crenel_wall)."""
+        at = getattr(self, "_edge_at", None)
+        if not at or not so.get("seen"):
+            return False
+        st_, side_ = at
+        for e_ in so["seen"]:
+            a, b, sd = e_[:3]
+            st_e = str(e_[3]) if len(e_) > 3 else "tight"
+            if len(e_) > 4 and self.c.get(str(e_[4]), True) is False:
+                continue
+            if float(a) <= st_ <= float(b) and str(sd) in (side_, "B") and (style is None or st_e == style):
+                return True
+        return False
 
     def _near_hedge(self, m, d, z, hk, nrm, bl, br, tw, lean, sg_f, veg, clipped, tint_k, ends, seed, tr, P, surface, base):
         """LOD0 of a field hedge (item 3a): the plain hedge's line, height and bulge resampled every
@@ -2004,26 +2057,55 @@ class Scenery:
         Each stone: its road face, its top and the end the oncoming rider sees (6 triangles). ESTIMATED: sizes from the frame
         (stones 8-22 cm thick, standing 14-30 cm), share_green of them mossy."""
         L = float(si[-1])
-        t_lo, t_hi = (float(x) for x in ec.get("thick_m", (0.08, 0.22)))
-        h_lo, h_hi = (float(x) for x in ec.get("stand_m", (0.14, 0.30)))
-        gap = float(ec.get("gap_m", 0.03))
-        green = float(ec.get("share_green", 0.15)) if mo is not None else 0.0
+        so = (ec.get("seen_only") or {}) if isinstance(ec.get("seen_only"), dict) else {}
+        so = so if so.get("enabled", False) else None
+        crenel = False
+        if so is not None:
+            # seen only (review-v0.32.0 finding 3): thin slates tight together, their tops ragged within top_jitter_m
+            # ("cock and hen"), or, where the note says crenellated or castellated, short blocks with gaps (SEEN 2023
+            # 164.2 s Crosby 7,538 R and 1254.8 s 60,115 R: square blocks about a hand high, a block's width apart)
+            crenel = bool(CRENEL_NOTE.search(getattr(self, "_edge_note", None) or "")) or self._edge_seen_at(so, "crenel")
+            src = so.get("crenel", {}) if crenel else so
+            t_lo, t_hi = (float(x) for x in src.get("thick_m", (0.04, 0.08)))
+            h_lo, h_hi = (float(x) for x in src.get("stand_m", (0.10, 0.18)))
+            gap = float(src.get("gap_m", 0.01))
+            jit = float(so.get("top_jitter_m", 0.03))
+            green = 0.0
+            moss_t = tuple(float(x) for x in so.get("moss_tint", (0.93, 0.97, 0.90)))
+            moss_k = verdure.wander(np.linspace(0, L, max(2, int(L) + 1)), rr, 2.5, 1.0) if mo is not None else None
+            moss_share = float(so.get("moss_share", 0.3))
+        else:
+            t_lo, t_hi = (float(x) for x in ec.get("thick_m", (0.08, 0.22)))
+            h_lo, h_hi = (float(x) for x in ec.get("stand_m", (0.14, 0.30)))
+            gap = float(ec.get("gap_m", 0.03))
+            green = float(ec.get("share_green", 0.15)) if mo is not None else 0.0
         top_t = tuple(float(x) for x in ((mo or {}).get("top_tint") or (0.82, 0.92, 0.72)))
         up = up_vec()
         a = 0.03
         n = 0
         ip = lambda x, arr: float(np.interp(x, si, arr))        # noqa: E731
+        h_run = None
         while a < L - 0.05:
             tk = float(rr.uniform(t_lo, t_hi))
             b = min(a + tk, L - 0.03)
-            if b - a < 0.04:
+            if b - a < (0.04 if so is None else 0.02):
                 break
             hs = float(rr.uniform(h_lo, h_hi))
-            lean = float(rr.uniform(-0.03, 0.03))
-            g = float(rr.uniform(0.78, 1.0))
+            if so is not None and not crenel:
+                # a course of slates of one height, each within top_jitter_m of it (a ragged line, not merlons)
+                h_run = hs if h_run is None else float(np.clip(h_run + rr.uniform(-0.01, 0.01), h_lo, h_hi))
+                hs = h_run + float(rr.uniform(-jit, jit) / 2)
+            lean = float(rr.uniform(-0.03, 0.03)) if so is None else float(rr.uniform(-0.015, 0.015))
+            g = float(rr.uniform(0.78, 1.0)) if so is None else float(rr.uniform(0.86, 1.0))
             tint = (g * top_t[0], g * top_t[1], g * top_t[2]) if rr.random() < green else (g, g, g)
+            top_tint = tint
+            if so is not None and moss_k is not None:
+                # moss and lichen as a faint tint on the stone tops only, in patches along the run (not whole green stones)
+                f_ = float(np.clip((np.interp(a, np.linspace(0, L, len(moss_k)), moss_k) + 1.0) / 2.0 - (1.0 - moss_share), 0, 1))
+                f_ = min(f_ / max(moss_share, 1e-3), 1.0)
+                top_tint = tuple(g * (1.0 + (c_ - 1.0) * f_) for c_ in moss_t)
             if paint:                                   # a painted wall: the stones in its paint (the _Tinted mesh)
-                tint = None
+                tint = top_tint = None
             pa = np.array([ip(a, dd[:, 0]), ip(a, dd[:, 1])])
             pb = np.array([ip(b, dd[:, 0]), ip(b, dd[:, 1])])
             ua = np.array([ip(a, un[:, 0]), ip(a, un[:, 1])])
@@ -2042,13 +2124,16 @@ class Scenery:
                 m.face([A0, B0, Bt0, At0], nn, tint=tint)
             if road_sg <= 0:
                 m.face([B1, A1, At1, Bt1], -nn, tint=tint)
-            m.face([At0, Bt0, Bt1, At1], up, tint=tint)
+            m.face([At0, Bt0, Bt1, At1], up, tint=top_tint)
             if lap_sg >= 0:                             # the end the oncoming rider sees
                 m.face([A1, A0, At0, At1], -tt, tint=tint)
             if lap_sg <= 0:
                 m.face([B0, B1, Bt1, Bt0], tt, tint=tint)
             n += 1
             a = b + gap * float(rr.uniform(0.5, 1.5))
+        if so is not None:
+            self.stats["near_wall_edge_crenel_m" if crenel else "near_wall_edge_tight_m"] = \
+                self.stats.get("near_wall_edge_crenel_m" if crenel else "near_wall_edge_tight_m", 0) + int(L)
         self.stats["near_wall_edge_stones"] = self.stats.get("near_wall_edge_stones", 0) + n
 
     def _tufts(self, lay, surface, P):
@@ -2210,7 +2295,11 @@ class Scenery:
             if id(d) in crest_ids:
                 continue                  # a cut slope's crest: its toe is added below
             add(d, grp, h, (w / 2, -w / 2) if w >= 0.2 else (0.0,))
+        tl_ = self._toe_light()
+        moor_ids_ = self.__dict__.get("_slope_feet_moor", set())
         for toe in self.__dict__.get("_slope_feet", []):
+            if tl_ and not tl_.get("ground", False) and id(toe) in moor_ids_:
+                continue                  # mountain_toe: no ground darkening at a moor cut slope's open toe
             add(toe, "bank", 1.5)
         for ring in self.__dict__.get("_bld_feet", []):
             add(ring, "building", 5.0)
@@ -2222,6 +2311,16 @@ class Scenery:
         np.savez_compressed(Path(out) / "contact_feet.npz", p=p, kind=k, h=hh)
         self.stats["contact_feet"] = {str(g): int((k == g).sum()) for g in sorted(set(k.tolist()))}
         self.stats["contact_feet"]["cut_slopes"] = n_slope
+
+    def _toe_light(self):
+        """scenery.mountain_toe (15 Dec, mountain scars pass; docs/scenery.md "Mountain cut-bank scars and the toe"): the
+        settings when on, else None (off = contact darkening of the Mountain's cut-bank faces and the ground at their toe
+        as 0.32.0)."""
+        t_ = self.c.get("mountain_toe")
+        if isinstance(t_, bool):
+            t_ = {"enabled": t_}
+        t_ = {"enabled": False, **(t_ or {})}
+        return t_ if t_["enabled"] else None
 
     def _contact_objects(self, lay, surface, origin):
         """The objects' own feet (item 4, object side): vertex colour of walls, banks, hedges, barriers and houses darkened
@@ -2257,6 +2356,11 @@ class Scenery:
                     st["skipped_no_vertex_colour"] += 1
                     continue
                 foot, fade, rings = kinds[kd][0], kinds[kd][1], list(kinds[kd][2]) if len(kinds[kd]) > 2 else []
+                tl_ = self._toe_light()
+                if tl_ and str(mat) in tuple(tl_.get("materials", ["moor_bank"])) + tuple(self._scar_materials()):
+                    # mountain_toe: an open grass slope meeting the verge at a wide angle, not a wall foot (2023 onboard
+                    # 44,400-44,600 L, 46,600 L: the toe as light as the face, often a fresh green band)
+                    foot, fade, rings = float(tl_.get("face_foot", 0.92)), float(tl_.get("face_fade_m", 0.5)), []
                 V = np.asarray(m.v, float)
                 hz = V[:, 2] + z0 - surface(V[:, 0] + e0, V[:, 1] + n0)
                 if not (hz < fade).any():
@@ -2470,7 +2574,7 @@ class Scenery:
                     count[look] += 1
         self.stats["moor_cover"] = count
 
-    def _slope_growth(self, lay, P, rr, k, sg, s_, fx, fy, zf, ex, ey, rc, zc, sa, cells, sd_, per_m2):
+    def _slope_growth(self, lay, P, rr, k, sg, s_, fx, fy, zf, ex, ey, rc, zc, sa, cells, sd_, per_m2, bare=None):
         """Growth on a Mountain cut slope's face (Mountain look v2; evaluation-20261213 item 4: "smooth sheets with a few
         cards"; films 42,500 L and 53,500 L: heather, bracken and long grass standing on the bank face). Plants of the moor
         atlas at per_m2 a square metre of face, from the foot to just over the crest, what grows read from the film row's
@@ -2512,6 +2616,9 @@ class Scenery:
             h_, r_ = rr.uniform(h0, h1), rr.uniform(r0, r1) * 0.85
             h_, r_ = self._moor_size(look, h_, r_, x[q], y[q])
             kd = self._moor_kind(h_, r_, x[q], y[q])
+            if bare is not None and bare[0][i[q]] - 0.02 <= f_[q] <= bare[1][i[q]] + 0.02:
+                self.stats["moor_scar_plants_skipped"] = self.stats.get("moor_scar_plants_skipped", 0) + 1
+                continue                            # bare earth (mountain_scars): nothing grows in the scar
             m0 = lay.mesh(kd, "veg_moor", x[q], y[q])
             m0.mark_near = True
             m1 = lay.mesh(kd, "veg_moor", x[q], y[q], lod=1)
@@ -4874,10 +4981,26 @@ class Scenery:
             near_w = True
         mf = tf = None
         cope_ = None
+        so_ = edge_seen_only(v2_)
+        if near_w:
+            # where the wall stands (for edge_coping.seen_only.seen): its middle's station and side
+            try:
+                i_m, o_m, _ = surface.station_offset(np.array([d[len(d) // 2, 0]]), np.array([d[len(d) // 2, 1]]))
+                self._edge_at = (float(self.st[min(int(i_m[0]), len(self.st) - 1)]), "L" if float(o_m[0]) > 0 else "R")
+            except (AttributeError, IndexError):
+                self._edge_at = None
         if near_w and vil_ is not None:
             cope_ = self._coping(seed_) if getattr(self, "_edge_note", None) else None
+            if so_ is not None and cope_ in ("cap", "flat") and not self._coping_words(getattr(self, "_edge_note", None)):
+                # seen_only: a rendered, white or brick wall whose note names no coping takes its village coping, not a
+                # rounded cap drawn by coping_share (0.32.0: the Crosby white retaining wall 7,323-7,344 R got a cap)
+                cope_ = None
             if cope_ not in ("cap", "flat", "edge"):
                 cope_ = str(v2_["village"]["copings"][vil_])
+                if so_ is not None and so_.get("village_copings") and vil_ in so_["village_copings"]:
+                    # a white rendered wall with no coping in its note: a flat slab (SEEN 2023 161.3 s Crosby 7,323-7,344 R,
+                    # the white retaining wall with the Three Legs: a smooth flat coping; 0.32.0 gave it a rounded cap)
+                    cope_ = str(so_["village_copings"][vil_])
         elif near_w:
             cope_ = self._coping(seed_)
         if near_h or near_w:
@@ -4924,6 +5047,9 @@ class Scenery:
                 # edge faces v2: damp grey slate, not green (the green tint on the stone grain read as moss on rock)
                 mossy = tuple(float(v_) for v_ in (self.c.get("edge_faces") or {}).get("stone_tint", mossy))
             earthy = (1.0, 0.90, 0.74)
+            low_ = self._lowland_scar_segs(d, sg_f, surface) if mat == "bank" else None     # pass G: lowland earth
+            low_m = lay.mesh(kind or "Walls", str(self._low_scar_cfg.get("material", "moor_earth")), *d[mid_]) \
+                if low_ is not None else None
             # under a hedge the bank's face is in shade, earth and roots more than turf (2023 film 28,100 m left: brown
             # earth and stone under the clipped hedge; no hedge in either film stands on a bright turf step). ESTIMATED tint.
             shaded = (0.86, 0.76, 0.62) if under_hedge else None
@@ -4970,7 +5096,9 @@ class Scenery:
                 for j in range(6):
                     a0, a1, b1, b0 = pr[j][k], pr[j][k + 1], pr[j + 1][k + 1], pr[j + 1][k]
                     uv_ = [(ua, vv[j][k]), (ub, vv[j][k + 1]), (ub, vv[j + 1][k + 1]), (ua, vv[j + 1][k])]
-                    if j == 0 and stone_m is not None and stone_k[k]:
+                    if low_m is not None and j < low_[0][k]:       # bare earth (lowland_scars): foot, or foot and face
+                        low_m.face([a0, a1, b1, b0], nr_ + up_vec() * (0.25 if j == 0 else 0.4), uv_, tint=low_[1][k])
+                    elif j == 0 and stone_m is not None and stone_k[k]:
                         stone_m.face([a0, a1, b1, b0], nr_ + up_vec() * 0.25, None, tint=mossy)
                     elif j == 0:
                         m.face([a0, a1, b1, b0], nr_ + up_vec() * 0.25, uv_, tint=shaded or (earthy if earth_k[k] else None))
@@ -5231,6 +5359,155 @@ class Scenery:
         self._vsw = w
         return w
 
+    def _scar_cfg(self):
+        """scenery.mountain_scars (15 Dec, mountain scars pass; docs/scenery.md "Mountain cut-bank scars and the toe"):
+        the settings when on, else None (off = no earth on the cut-bank faces, as 0.32.0)."""
+        c_ = self.c.get("mountain_scars")
+        if isinstance(c_, bool):
+            c_ = {"enabled": c_}
+        c_ = {"enabled": False, **(c_ or {})}
+        return c_ if c_["enabled"] else None
+
+    def _scar_materials(self):
+        c_ = self._scar_cfg()
+        return (str(c_.get("material", "moor_earth")),) if c_ else ()
+
+    def _scar_patches(self):
+        """Patches of bare earth on the Mountain's cut-bank faces, from data/moor_scars.csv (rows from the film survey's
+        notes, checked against the frames): [(side, a, b, kind, band, lo, hi)]. A row with share 1 is one patch over its
+        stations (a scar seen in a frame); share < 1 places patches len_m long over that share of the row, by a seeded
+        draw per row. SEEN / ESTIMATED per row in the file's basis column."""
+        if "_scar_list" in self.__dict__:
+            return self._scar_list
+        c_ = self._scar_cfg()
+        out = []
+        path = getattr(self, "work", self.root) / str(c_.get("data", "data/moor_scars.csv")) if c_ else None
+        if path is not None and path.exists():
+            l0, l1 = (float(v) for v in c_.get("len_m", [5.0, 16.0]))
+            with path.open(encoding="utf-8") as f:
+                for r in csv.DictReader(f):
+                    a, b = float(r["from_m"]), float(r["to_m"])
+                    sh = float(r.get("share") or 1.0)
+                    lo, hi = float(r.get("lo") or 0.0), float(r.get("hi") or 0.3)
+                    key = (str(r["side"]).upper(), r["kind"].strip(), r["band"].strip())
+                    if sh >= 0.999:
+                        out.append((*key[:1], a, b, *key[1:], lo, hi))
+                        continue
+                    rr = rng_for(("moor_scar", int(a), key[0]))
+                    gap_mean = 0.5 * (l0 + l1) * (1.0 - sh) / max(sh, 1e-3)
+                    at = a + rr.uniform(0, gap_mean)
+                    while at < b - l0 * 0.5:
+                        ln = rr.uniform(l0, l1)
+                        dh = rr.uniform(-0.08, 0.08)
+                        out.append((key[0], at, min(b, at + ln), key[1], key[2], max(0.0, lo + dh) if lo > 0 else 0.0,
+                                    min(0.97, hi + dh)))
+                        at += ln + rr.exponential(gap_mean)
+        self._scar_list = out
+        return out
+
+    def _lowland_scars(self):
+        """Bare earth on lowland sod banks (scenery.lowland_scars, landmark pass G; docs/scenery.md "Earth on lowland sod
+        banks"): [(side, a, b, kind, band)] from data/lowland_scars.csv, patches len_m long over a row's share (a seeded
+        draw per row, as _scar_patches). Empty when off (as staging-0.34)."""
+        if "_low_scar_list" in self.__dict__:
+            return self._low_scar_list
+        c_ = self.c.get("lowland_scars")
+        c_ = {"enabled": bool(c_)} if isinstance(c_, bool) else dict(c_ or {})
+        out = []
+        path = getattr(self, "work", self.root) / str(c_.get("data", "data/lowland_scars.csv"))
+        if c_.get("enabled", False) and path.exists():
+            l0, l1 = (float(v) for v in c_.get("len_m", [3.0, 9.0]))
+            with path.open(encoding="utf-8") as f:
+                for r in csv.DictReader(f):
+                    a, b = float(r["from_m"]), float(r["to_m"])
+                    sh = float(r.get("share") or 1.0)
+                    key = (str(r["side"]).upper(), r["kind"].strip(), r["band"].strip())
+                    if sh >= 0.999:
+                        out.append((key[0], a, b, key[1], key[2]))
+                        continue
+                    rr = rng_for(("lowland_scar", int(a), key[0]))
+                    gap_mean = 0.5 * (l0 + l1) * (1.0 - sh) / max(sh, 1e-3)
+                    at = a + rr.uniform(0, gap_mean)
+                    while at < b - l0 * 0.5:
+                        ln = rr.uniform(l0, l1)
+                        out.append((key[0], at, min(b, at + ln), key[1], key[2]))
+                        at += ln + rr.exponential(gap_mean)
+        self._low_scar_list = out
+        self._low_scar_cfg = c_
+        return out
+
+    def _lowland_scar_segs(self, d, sg_f, surface):
+        """Per segment of a sod bank's line d: (band, tint) of the bare earth there, band 0 none, 1 foot (the steep lower
+        face), 2 face (the lower and the battered upper face); None when no patch reaches this bank."""
+        pts = self._lowland_scars()
+        if not pts or len(d) < 2:
+            return None
+        mid = (d[1:] + d[:-1]) / 2
+        i_, o_, _ = surface.station_offset(mid[:, 0], mid[:, 1])
+        st_ = self.st[i_]
+        sd_ = np.where(o_ > 0, "L", "R")
+        kinds = self._low_scar_cfg.get("kinds") or {"red": [0.70, 0.52, 0.46]}
+        band = np.zeros(len(mid), int)
+        tint = [None] * len(mid)
+        for side, a, b, kd, bd in pts:
+            if kd not in kinds:
+                continue
+            m = (sd_ == side) & (st_ >= a) & (st_ <= b)
+            for k in np.flatnonzero(m):
+                band[k] = max(band[k], 2 if bd == "face" else 1)
+                tint[k] = tuple(float(v) for v in kinds[kd])
+        if not band.any():
+            return None
+        self.stats["lowland_scar_m"] = self.stats.get("lowland_scar_m", 0) + \
+            int(round(float(np.linalg.norm(np.diff(d, axis=0), axis=1)[band > 0].sum())))
+        return band, tint
+
+    def _scar_profile(self, s_, sg):
+        """Per station of a cut slope: (lo, hi) as shares of the face between the toe and brow rows (nan where no
+        scar), and the kind (index into scenery.mountain_scars.kinds) at each station. lo 0 = down to the toe (the
+        foot band, below the toe row, is earth too). The ends of a patch taper over taper_m to a point, and its upper
+        and lower edges wander (ragged turf edges, ESTIMATED)."""
+        c_ = self._scar_cfg()
+        n = len(s_)
+        lo, hi = np.full(n, np.nan), np.full(n, np.nan)
+        kind = np.full(n, -1)
+        if not c_:
+            return lo, hi, kind
+        sd_ = "L" if sg > 0 else "R"
+        kinds = list((c_.get("kinds") or {}).keys())
+        taper = float(c_.get("taper_m", 3.0))
+        rag = float(c_.get("ragged", 0.22))
+        for side, a, b, kd, band, l_, h_ in self._scar_patches():
+            if side != sd_ or b < s_[0] or a > s_[-1] or kd not in kinds:
+                continue
+            m = (s_ >= a) & (s_ <= b)
+            if not m.any():
+                continue
+            ss = s_[m]
+            u = (ss - a) / max(b - a, 1e-6)
+            # a blob, not a band: rounded ends over taper_m, fuller in the middle, its middle line and both edges
+            # wandering over 4-12 m (the stations are 2 m apart; nothing finer)
+            t = smoothstep(np.clip(np.minimum(ss - a, b - ss) / max(min(taper, (b - a) / 2), 0.5), 0, 1)) * \
+                (0.7 + 0.3 * np.sin(np.pi * np.clip(u, 0, 1)))
+            ph = rng_for(("moor_scar_edge", int(a), side)).uniform(0, 2 * np.pi, 6)
+            n1 = 0.6 * np.sin(2 * np.pi * ss / 9.1 + ph[0]) + 0.4 * np.sin(2 * np.pi * ss / 4.3 + ph[1])
+            n2 = 0.6 * np.sin(2 * np.pi * ss / 8.3 + ph[2]) + 0.4 * np.sin(2 * np.pi * ss / 4.7 + ph[3])
+            n3 = 0.7 * np.sin(2 * np.pi * ss / 12.7 + ph[4]) + 0.3 * np.sin(2 * np.pi * ss / 6.1 + ph[5])
+            if band == "foot" or l_ <= 0.0:
+                lo_ = np.zeros(len(ss))
+                hi_ = np.clip(h_ * t * (1 + rag * n2), 0.0, 0.97)
+            else:
+                cm, hw = 0.5 * (l_ + h_), 0.5 * (h_ - l_)
+                cm = cm + 0.5 * rag * hw * n3
+                lo_ = np.clip(cm - hw * t * (1 + rag * n1), 0.02, 0.97)
+                hi_ = np.clip(cm + hw * t * (1 + rag * n2), 0.02, 0.97)
+                hi_ = np.maximum(hi_, lo_)
+            have = ~np.isnan(lo[m])                     # overlapping patches: the union
+            lo[m] = np.where(have, np.fmin(lo[m], lo_), lo_)
+            hi[m] = np.where(have, np.fmax(hi[m], hi_), hi_)
+            kind[m] = kinds.index(kd)
+        return lo, hi, kind
+
     def _cut_slopes_merged(self, lay, surface, P):
         """Draw the Mountain's cut slopes queued by _survey_edges as continuous strips (12 Dec, look pass: "faceted
         two-tone wedges"). Each film run used to be its own piece with its own height, foot line and closed ends, so
@@ -5452,6 +5729,21 @@ class Scenery:
         bx, by = fx + ex * rc * 0.80, fy + ey * rc * 0.80
         zb = np.maximum(zf + (zc - zf) * 0.88, over(bx, by, lift_))
         zc = np.maximum(zc, zb + 0.02)
+        tl_ = self._toe_light()
+        k_line = float((tl_ or {}).get("toe_line", 0.0))
+        if k_line > 0 and float(np.median(zf)) > float(self.c.get("moor_bank_above_m", 230.0)) and self.c.get("moor_look", True):
+            # mountain_toe: the toe row is lifted clear of the verge (over(): the ground 1 m round + lift), which made the
+            # band from the buried foot to the toe the steepest of the face (54-56 degrees against 38-39 above it at
+            # 44,150-44,900 L): a band turned from the sun at the foot of every cut bank, the opposite of the hollow toe
+            # drawn. Set the toe back to where the foot-to-brow line reaches its height, x toe_line (> 1: a little further,
+            # so the toe is a little gentler than the face above it, a hollow). Rock feet keep theirs. ESTIMATED: toe_line.
+            dz0 = za - (zf - 0.2)
+            xb = rc * 0.80
+            x_t = np.clip(xb * dz0 / np.maximum(zb - (zf - 0.2), 1e-3) * k_line, rc * 0.24, np.maximum(xb - 0.15, rc * 0.24))
+            x_t = np.where(rock_a, rc * ur_, x_t)
+            ur_ = x_t / np.maximum(rc, 1e-6)
+            ax, ay = fx + ex * x_t, fy + ey * x_t
+            za = np.where(rock_a, za, np.maximum(za, over(ax, ay, lift_)))
         mid_k = len(k) // 2
         moor = float(np.median(zf)) > float(self.c.get("moor_bank_above_m", 230.0)) and self.c.get("moor_look", True)
         self.stats["cut_slope_moor_m"] = self.stats.get("cut_slope_moor_m", 0) + (int(s_[-1] - s_[0]) if moor else 0)
@@ -5465,12 +5757,75 @@ class Scenery:
         vv = [np.zeros(len(k))]
         for (x0, y0, z0_), (x1, y1, z1_) in zip(rows_[:-1], rows_[1:]):
             vv.append(vv[-1] + np.sqrt((x1 - x0) ** 2 + (y1 - y0) ** 2 + (z1_ - z0_) ** 2))
+        # bare earth on the face where data/moor_scars.csv puts it (scenery.mountain_scars): the toe-to-brow band is cut
+        # in three across (grass, earth, grass) at the scar's lower and upper edges, in its own material
+        sc_lo, sc_hi, sc_kind = self._scar_profile(s_, sg) if moor else (None, None, None)
+        scar_m, sc_tints = None, None
+        if sc_lo is not None and (~np.isnan(sc_lo)).any():
+            c_ = self._scar_cfg()
+            scar_m = lay.mesh("Walls", str(c_.get("material", "moor_earth")), fx[mid_k], fy[mid_k])
+            sc_tints = [np.asarray(v_, float) for v_ in (c_.get("kinds") or {}).values()]
+            sc_ph = rng_for(("moor_scar_tone", int(s_[0]), int(sg))).uniform(0, 2 * np.pi, 2)
+            sc_var = float(c_.get("tone_var", 0.08))
+            sc_sub = max(1, int(c_.get("sub", 4)))
+            sc_fine = float(c_.get("fine", 0.25))
+            self.stats["moor_scar_m"] = self.stats.get("moor_scar_m", 0.0) + float(
+                np.sum(np.diff(s_)[(~np.isnan(sc_lo[:-1])) & (~np.isnan(sc_lo[1:]))]))
+
+        def sc_tint(idx_, at_):
+            t_ = sc_tints[max(int(sc_kind[idx_]), 0)]
+            w_ = 1.0 + sc_var * np.sin(2 * np.pi * s_[idx_] / 6.3 + sc_ph[0] + 3.0 * at_) * np.cos(2 * np.pi * s_[idx_] / 17.0 + sc_ph[1])
+            return tuple(np.clip(t_ * w_, 0.0, 1.0))
+
         for i in range(len(k) - 1):
             j = i + 1
             nn = np.array([-ex[i], -ey[i], 0.8])
+            scar_ij = scar_m is not None and not np.isnan(sc_lo[i]) and not np.isnan(sc_lo[j])
             for b_ in range(5):
                 (x0, y0, z0_), (x1, y1, z1_) = rows_[b_], rows_[b_ + 1]
                 m_ = rk if b_ == 0 and rock_a[i] and rock_a[j] else face if b_ < 3 else top
+                if scar_ij and b_ == 0 and m_ is face and sc_lo[i] <= 0.0 and sc_lo[j] <= 0.0:
+                    m_ = scar_m                                  # a scar down to the toe: the foot band too
+                    m_.face([P(x0[i], y0[i], z0_[i]), P(x0[j], y0[j], z0_[j]), P(x1[j], y1[j], z1_[j]), P(x1[i], y1[i], z1_[i])],
+                            nn, uv=[(su[i], vv[0][i]), (su[j], vv[0][j]), (su[j], vv[1][j]), (su[i], vv[1][i])],
+                            tint=[sc_tint(i, 0.0), sc_tint(j, 0.0), sc_tint(j, 0.0), sc_tint(i, 0.0)])
+                    continue
+                if scar_ij and b_ == 1:
+                    # the segment cut along into sc_sub pieces (0.5 m at 2 m stations), so the scar's edges break at
+                    # turf scale; corners interpolated on the straight toe and brow edges (no crack with the bands
+                    # beside), the ends at the stations' own values (shared with the next segment)
+                    ws = np.linspace(0.0, 1.0, sc_sub + 1)
+                    ss_ = s_[i] + (s_[j] - s_[i]) * ws
+                    lo_w = sc_lo[i] + (sc_lo[j] - sc_lo[i]) * ws
+                    hi_w = sc_hi[i] + (sc_hi[j] - sc_hi[i]) * ws
+                    hw_ = 0.5 * (hi_w - lo_w)
+                    fine = sc_fine * hw_ * np.r_[0.0, np.ones(sc_sub - 1), 0.0]
+                    jit = rng_for(("moor_scar_fine", int(round(s_[i] * 10)), int(sg))).uniform(-1.0, 1.0, (2, sc_sub + 1))
+                    lo_w = np.where(lo_w > 0.0, np.clip(lo_w + fine * jit[0], 0.02, 0.97), 0.0)
+                    hi_w = np.maximum(np.clip(hi_w + fine * jit[1], 0.02, 0.97), lo_w)
+
+                    def at(f_, w_):
+                        xa, ya, za_ = x0[i] + (x0[j] - x0[i]) * w_, y0[i] + (y0[j] - y0[i]) * w_, z0_[i] + (z0_[j] - z0_[i]) * w_
+                        xb, yb, zb_ = x1[i] + (x1[j] - x1[i]) * w_, y1[i] + (y1[j] - y1[i]) * w_, z1_[i] + (z1_[j] - z1_[i]) * w_
+                        return P(xa + (xb - xa) * f_, ya + (yb - ya) * f_, za_ + (zb_ - za_) * f_)
+
+                    def vat(f_, w_):
+                        va, vb = vv[1][i] + (vv[1][j] - vv[1][i]) * w_, vv[2][i] + (vv[2][j] - vv[2][i]) * w_
+                        return (su[i] + (su[j] - su[i]) * w_, va + (vb - va) * f_)
+                    for q in range(sc_sub):
+                        wa, wb = ws[q], ws[q + 1]
+                        la, lb, ha, hb = lo_w[q], lo_w[q + 1], hi_w[q], hi_w[q + 1]
+                        ta, tb = (i if wa < 0.5 else j), (i if wb < 0.5 else j)
+                        if la > 0.0 or lb > 0.0:
+                            face.face([at(0.0, wa), at(0.0, wb), at(lb, wb), at(la, wa)], nn,
+                                      uv=[vat(0.0, wa), vat(0.0, wb), vat(lb, wb), vat(la, wa)])
+                        if ha > la or hb > lb:
+                            scar_m.face([at(la, wa), at(lb, wb), at(hb, wb), at(ha, wa)], nn,
+                                        uv=[vat(la, wa), vat(lb, wb), vat(hb, wb), vat(ha, wa)],
+                                        tint=[sc_tint(ta, la), sc_tint(tb, lb), sc_tint(tb, hb), sc_tint(ta, ha)])
+                        face.face([at(ha, wa), at(hb, wb), at(1.0, wb), at(1.0, wa)], nn,
+                                  uv=[vat(ha, wa), vat(hb, wb), vat(1.0, wb), vat(1.0, wa)])
+                    continue
                 m_.face([P(x0[i], y0[i], z0_[i]), P(x0[j], y0[j], z0_[j]), P(x1[j], y1[j], z1_[j]), P(x1[i], y1[i], z1_[i])],
                         nn if b_ < 3 else up_vec(),
                         uv=[(su[i], vv[b_][i]), (su[j], vv[b_][j]), (su[j], vv[b_ + 1][j]), (su[i], vv[b_ + 1][i])] if moor else None)
@@ -5480,6 +5835,8 @@ class Scenery:
         crest = np.c_[cx, cy]
         self.__dict__.setdefault("edge_log", []).append((crest, float(np.mean(h)), 1.0, "bank", "Walls", 0.0))
         self.__dict__.setdefault("_slope_feet", []).append(np.c_[fx, fy])        # item 4: the toe, not the crest
+        if moor:
+            self.__dict__.setdefault("_slope_feet_moor", set()).add(id(self._slope_feet[-1]))
         self._slope_crests = self.__dict__.get("_slope_crests", 0) + 1
         self.__dict__.setdefault("_slope_crest_ids", set()).add(id(self.edge_log[-1][0]))
         length = float(np.linalg.norm(np.diff(crest, axis=0), axis=1).sum())
@@ -5498,7 +5855,11 @@ class Scenery:
         sa = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(crest, axis=0), axis=1))]
         v2_ = ((self.c.get("moor_cover") or {}).get("v2") or {})
         if moor and v2_.get("enabled") and float(v2_.get("slope_per_m2", 0)) > 0:
-            self._slope_growth(lay, P, rr, k, sg, s_, fx, fy, zf, ex, ey, rc, zc, sa, cells, sd_, float(v2_["slope_per_m2"]))
+            bare_ = None
+            if scar_m is not None:              # no plants standing in a scar: its band as shares of rc (toe ur_, brow 0.80)
+                bare_ = (ur_ + (0.80 - ur_) * np.where(sc_lo > 0, sc_lo, -1.0), ur_ + (0.80 - ur_) * sc_hi)
+            self._slope_growth(lay, P, rr, k, sg, s_, fx, fy, zf, ex, ey, rc, zc, sa, cells, sd_, float(v2_["slope_per_m2"]),
+                               bare=bare_)
             at = sa[-1] + 1.0                                    # the moor bank's own growth replaces the lowland clumps
         while at < sa[-1]:
             i = int(np.searchsorted(sa, at).clip(0, len(k) - 1))
@@ -5734,9 +6095,18 @@ class Scenery:
                 t = np.array([self.te[i], self.tn[i]])
                 f = -side * np.array([self.le[i], self.ln[i]])
                 kw = {}
+                fn_ = sf.POINT[r["value"]]
                 if r["value"] == "bus_shelter" and re.search(r"timber|wood", r.get("notes", ""), re.I):
                     kw["look"] = "pole_wood"
-                sf.POINT[r["value"]](lay, x, y, z, t, f, P, **kw)
+                elif r["value"] == "bus_shelter" and self.c.get("masonry_bus_shelters", True) and \
+                        re.search(r"\bblock\b|\bstone\b|rendered|masonry|brick shelter", r.get("notes", ""), re.I) and \
+                        not re.search(r"glass|glazed", r.get("notes", ""), re.I):
+                    # scenery.masonry_bus_shelters (landmark pass F, docs/landmarks/ballaugh-bridge.md): the film's solid
+                    # shelters (Ballaugh 27,565 R cream block; 58,474 R stone) drawn solid, not as the green glazed one
+                    fn_ = sf.masonry_shelter
+                    kw["look"] = "stone_manx" if re.search(r"\bstone\b", r["notes"], re.I) else \
+                        "render_cream" if re.search(r"cream", r["notes"], re.I) else "render_white"
+                fn_(lay, x, y, z, t, f, P, **kw)
                 done[(r["value"], col)].append(s_)
                 cnt[r["value"]] = cnt.get(r["value"], 0) + 1
         self.stats["survey_furniture"] = cnt
@@ -6212,6 +6582,9 @@ class Scenery:
                     topf += "B"             # a wall painted in red and white blocks (Douglas Road Corner, 22,796-22,868 m left)
                 elif WHITE_WALL.search(nt_):
                     topf += "W"
+                elif white_by_adj(self.c, nt_, r["side"], r["station_from_m"], r["station_to_m"]):
+                    topf += "W"         # scenery.white_walls_v2: "white garden wall", "white retaining wall" (SEEN per row)
+                    self.stats["white_walls_v2_rows"] = self.stats.get("white_walls_v2_rows", 0) + 1
                 elif BLUE_WALL.search(nt_) and self.c.get("painted_walls", True):
                     topf += "U"             # a wall painted blue (Kirk Michael 23.9 km R, the blue house's front wall)
             # a timber fence the notes call post-and-rail or picket is drawn open (posts and rails, or pickets), not as
@@ -6388,7 +6761,7 @@ class Scenery:
             # one run there, to the metre (cells are 10 m); _front_garden_walls draws them
             for r_ in (self.c.get("front_garden_walls") or {}).get("runs") or [] \
                     if (self.c.get("front_garden_walls") or {}).get("enabled", False) else []:
-                if r_.get("side") == side and r_.get("enabled", True):
+                if r_.get("side") == side and fix_on(self.c, r_):        # `switch: key` (landmark pass F)
                     val[(st0 >= float(r_["from_m"])) & (st0 < float(r_["to_m"]))] = "pavement_only"
             known = val != ""
             self.surveyed[:, col] = known & np.array([SURVEY_EDGE.get(v) is None for v in val])
@@ -6910,7 +7283,7 @@ class Scenery:
             return np.array([self.pe[i] + self.le[i] * off, self.pn[i] + self.ln[i] * off]), i
 
         for r_ in fg.get("runs") or []:
-            if not r_.get("enabled", True) or not (st0[0] <= float(r_["from_m"]) and float(r_["to_m"]) <= st0[-1]):
+            if not fix_on(self.c, r_) or not (st0[0] <= float(r_["from_m"]) and float(r_["to_m"]) <= st0[-1]):
                 continue
             col = 0 if r_["side"] == "L" else 1
             sg = 1.0 if col == 0 else -1.0
@@ -6951,6 +7324,11 @@ class Scenery:
                             lm_._abox(lay, "Walls", pk.get("look", "steel_white"), x_, y_, z_ + h, P, 0.07, 0.025, ph,
                                       math.atan2(dv[1], dv[0]), top=False)
                             n_k += 1
+                    rl_ = pc.get("railings")
+                    if rl_:                                 # iron railings on the wall's top (Ballaugh terrace, pass F)
+                        sf.railings(lay, seg, zs + h, P, look=rl_.get("look", "trim_black"), h=float(rl_.get("height_m", 0.45)),
+                                    post_every=float(rl_.get("post_every_m", 2.0)), bars=float(rl_.get("bars_m", 0.12)))
+                        self.stats["front_wall_railings_m"] = self.stats.get("front_wall_railings_m", 0) + int(s1_ - s0_)
                     th_ = pc.get("top_hedge_m") if fg.get("top_hedges", True) else None
                     if th_ and s1_ - s0_ >= 1.5:
                         # a clipped hedge on the low wall, its foot at the wall's top just behind the coping (review-
@@ -7426,6 +7804,16 @@ class Scenery:
             # the painted stem reaches 25 % up the crown card (leafart.crown: trunk_top = CY + 0.55 RY) from its foot,
             # 0.2 m under the crown base; the round trunk goes a little past it (ESTIMATED share: trunk_into_crown)
             top_tr = max(top_tr, cb + float(nt.get("trunk_into_crown", 0.3)) * (z + h - cb))
+        top_limb = top_tr                           # where the near trees' 3D limbs leave the stem (as before)
+        if f2 and broad and f2.get("trunk_to_fork", False) and self.c.get("leaf_cards", True) \
+                and trees_mod.fork_share(species or "sycamore") is not None:
+            # review-v0.32.0 4 (with config/materials.yaml settings.tree_form_v2_fix.stem): the crown card no longer paints
+            # the stem below the fork, so the 3D trunk goes up to the highest fork the species' drawings put on the card
+            # (trees.fork_share; crown cards stand from cb - 0.2 to the crown top + 0.2, trees.crown_cards)
+            top_c = cb + (z + h - cb) * (0.7 if shape == "windswept" else 1.0)
+            share = trees_mod.fork_share(species or "sycamore", first_only=bool(veg and (full or over)))
+            top_tr = max(top_tr, cb - 0.2 + share * (top_c - cb + 0.4))
+            self.stats["trunks_to_fork"] = self.stats.get("trunks_to_fork", 0) + 1
         bend = rng.normal(0, 0.06 * h, 2) * (0.3 if shape in ("cone", "palm") else 1.0)
         z_fl = z + min(0.8, (top_tr - z) * 0.3)
         rings = [(z - 0.3, 1.35, np.zeros(2)), (z_fl, 1.0, bend * 0.1),
@@ -7479,7 +7867,8 @@ class Scenery:
             if near and shape not in ("cone",):
                 for j in range(int(rng.integers(3, 5)) + (2 if veg and over else 0)):
                     az = rng.uniform(0, 2 * np.pi) + j * 2.1
-                    root = np.array([x + rings[-1][2][0], y + rings[-1][2][1], top_tr - 0.3])
+                    f_r = min((top_limb - z) / max(top_tr - z, 1e-6), 1.0)   # trunk_to_fork: limbs leave as before
+                    root = np.array([x + rings[-1][2][0] * f_r, y + rings[-1][2][1] * f_r, top_limb - 0.3])
                     tip = np.array([cx + math.cos(az) * rad * rng.uniform(0.5, 0.75), cy + math.sin(az) * rad * rng.uniform(0.5, 0.75),
                                     cb + (top - cb) * rng.uniform(0.35, 0.7)])
                     ax_ = (tip - root) / max(np.linalg.norm(tip - root), 1e-9)
@@ -7863,7 +8252,13 @@ class Scenery:
 # ---------------------------------------------------------------------- small helpers
 WALL_V2 = {"enabled": True,
            "edge_coping": {"enabled": True, "share_of_rough": 0.6, "thick_m": [0.08, 0.22], "stand_m": [0.14, 0.30],
-                           "gap_m": 0.03, "share_green": 0.15},
+                           "gap_m": 0.03, "share_green": 0.15,
+                           # 15 Dec (review-v0.32.0 finding 3): stones on edge only where seen; enabled: false = 0.32.0
+                           "seen_only": {"enabled": True, "seen": [], "thick_m": [0.04, 0.08], "stand_m": [0.10, 0.18],
+                                         "gap_m": 0.01, "top_jitter_m": 0.03,
+                                         "crenel": {"thick_m": [0.12, 0.20], "stand_m": [0.08, 0.14], "gap_m": 0.12},
+                                         "moss_tint": [0.93, 0.97, 0.90], "moss_share": 0.3,
+                                         "village_copings": {"wall_white": "flat"}}},
            "moss": {"enabled": True, "foot_tint": [0.80, 0.90, 0.70], "grime_tint": [0.84, 0.82, 0.74],
                     "top_tint": [0.82, 0.92, 0.72]},
            "village": {"enabled": True, "copings": {"wall_house": "flat", "wall_white": "cap", "wall_brick": "flat"}},
@@ -7871,12 +8266,35 @@ WALL_V2 = {"enabled": True,
 
 
 def wall_v2(c):
-    """scenery.near_detail.walls.detail_v2 merged over WALL_V2 (each part's dict over its default)."""
+    """scenery.near_detail.walls.detail_v2 merged over WALL_V2 (each part's dict over its default; edge_coping.seen_only
+    over its own default too)."""
     v = (((c.get("near_detail") or {}).get("walls") or {}).get("detail_v2"))
     if v is False:
         v = {"enabled": False}
     v = v if isinstance(v, dict) else {}
-    return {k: (dict(d_, **(v.get(k) or {})) if isinstance(d_, dict) else v.get(k, d_)) for k, d_ in WALL_V2.items()}
+    out = {k: (dict(d_, **(v.get(k) or {})) if isinstance(d_, dict) else v.get(k, d_)) for k, d_ in WALL_V2.items()}
+    so_d = WALL_V2["edge_coping"]["seen_only"]
+    so = (v.get("edge_coping") or {}).get("seen_only", so_d) if isinstance(v.get("edge_coping"), dict) else so_d
+    if not isinstance(so, dict):
+        so = {"enabled": bool(so)}
+    out["edge_coping"]["seen_only"] = {**so_d, **so} if so is not so_d else dict(so_d)
+    return out
+
+
+# film notes that name stones on edge (review-v0.32.0 finding 3: "on[- ]edge" also matched "apron edge" at 4,320 L)
+# and "castellated house" (7,137 R) as a castellated coping: crenellated or castellated only of a coping, top or capping
+CRENEL_NOTE = re.compile(r"(crenell?ated|castellated) (coping|top|capping|cope)", re.I)
+EDGE_NOTE = re.compile(r"\bon[- ]edge\b|\bon[- ]end\b|cock[- ]and[- ]hen|upright stones|vertical stones|stones set upright|"
+                       + CRENEL_NOTE.pattern, re.I)
+
+
+def edge_seen_only(v2):
+    """detail_v2.edge_coping.seen_only when it is on (and edge coping is), else None."""
+    ec = v2.get("edge_coping") or {}
+    so = ec.get("seen_only")
+    if not v2.get("enabled") or not ec.get("enabled", True) or not isinstance(so, dict) or not so.get("enabled", False):
+        return None
+    return so
 
 
 def pier_cap(lay, kind, look, x, y, z, P, w, heading, rise=0.16):

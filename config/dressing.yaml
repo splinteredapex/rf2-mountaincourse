@@ -284,6 +284,19 @@ race_day:
       - {from_m: 32240, to_m: 32290, side: R, why: "Sulby Bridge: orange RL360 boards on the right bank in the 2023 frame at 648.7 s, against the row's none. SEEN"}
   survey_barriers:
     enabled: true
+    # far_setback (review-v0.32.0 finding 5): a run whose film setback is min_back_m or more (3-5, 5+) is not pulled to
+    # the kerb in front of a nearer wall or hedge; points where it would stand closer than min_share x its setback are
+    # dropped. Sulby Bridge 32,205-32,245 R: the 2023 onboard (647.6-649.4 s) shows the RL360 boards 4-5 m back behind
+    # the kerbed grass wedge from about 32,215 (SEEN); the row's start at 32,205 is ESTIMATED +-10 m and put 10 m of
+    # boards on the verge in front of the stone wall. enabled: false = as 0.32.0.
+    far_setback: {enabled: true, min_back_m: 3.0, min_share: 0.5}
+    # cell_share (review-v0.32.0 finding 4): two typed film rows of one layer that meet inside a 10 m cell share it;
+    # the lower-ranked row draws the stations the first does not cover (+-1 m). Ginger Hall 32,490 R: the 2023 onboard
+    # (656.6-657.2 s) shows the yellow panels ending and the blue Carole Nash banner starting at the kerb at 32,491,
+    # pavement then the wing's front behind (SEEN); the panels' row took the cell 32,490-32,500 and the banner began at
+    # 32,500. The wing's footprint (map) is not moved: it stands 2 m back, behind the pavement, as the frame shows.
+    # enabled: false = as 0.32.0.
+    cell_share: {enabled: true}
     # banner_boards (review-v0.27.0 finding 10): a sheeted fence, air fence or sheet the film row calls a banner or
     # lettered/printed (Ginger Hall 32,491-32,587 R and 32,507-32,580 L, 2023 onboard 656.6-659.8 s: "blue banner, white
     # lettering ... along kerb"; Greeba) is drawn as a board h_m high and depth_m deep, continuous along its run, not a
@@ -381,8 +394,22 @@ race_day:
       # blocks behind the panels. Clipped over the mouth, so the blocks stand in it as the film shows. SEEN: where the run
       # ends and what stands in the mouth; ESTIMATED: the stations of the mouth's corners (survey 59,497-59,513 for the
       # blocks). enabled: false = as 0.28 (panels across the mouth, blocks behind them).
-      - {from_m: 59495, to_m: 59518, side: L, kinds: [panels], enabled: true,
+      # 0.34 Nook re-fit (data/film_anchors.csv 1227.6 and 1229.6 s): the rows moved 13-39 m on (barriers 59,503-59,531, the
+      # blocks 59,515-59,523, the map's mouth 59,527), so the clip follows the mouth: was 59,495-59,518.
+      - {from_m: 59513, to_m: 59532, side: L, kinds: [panels], enabled: true,
          why: "The Nook: yellow barriers end at the mouth of the closed old road; the wrapped blocks and bales stand in the mouth (2023 film 1229.0-1229.4 s). SEEN"}
+      # Ballaugh Bridge, right (15 Dec, landmark pass G; switch ballaugh_right_parapet_clear). The race-day row 27,494-27,520
+      # R "blue with white METZELER lettering on barrier at road edge before bridge" drew a board along the whole right
+      # parapet and hid it. SEEN 2023 onboard 564.4-564.7 s (pass F crop z_bridgeR): the parapet's white bars and the red
+      # triangle stand bare at the kerb; the blue METZELER boards are beyond, at the Raven's corner (565.9 s). Clipped
+      # over the parapet's run (27,495-27,509, + 1 m). ESTIMATED: the ends +-3 m.
+      - {from_m: 27492, to_m: 27510, side: R, kinds: [boards], enabled: true, switch: ballaugh_right_parapet_clear,
+         why: "Ballaugh Bridge: the right parapet bare at the kerb, the Metzeler boards beyond at the Raven (2023 film 564.4-565.9 s). SEEN"}
+      # Signpost Corner, right (0.34, switch signpost_shields): the race-day rows' "boards" (58,892-58,915 R 2023, 58,894-58,931
+      # R 2025) are the yellow and dark shield blocks, drawn by config/landmarks.yaml "Signpost Corner, shield blocks";
+      # no sponsor print here. SEEN 2023 onboard 1210.0-1210.2 s. switch off = the sponsor boards, as staging-0.34.
+      - {from_m: 58885, to_m: 58935, side: R, kinds: [boards], enabled: true, switch: signpost_shields,
+         why: "Signpost Corner: the boards inside the corner are the shield blocks (landmarks.yaml), not sponsor boards (2023 film 1210.0-1210.2 s). SEEN"}
       - {from_m: 59846, to_m: 59872, side: R, kinds: [boards], enabled: true,
          why: "Governor's Bridge: the Arai boards on the right of the approach end at the blue pad beside the white pillar (2023 film 1241.8-1242.1 s); they do not wrap round the island's nose (they did in 0.20.0's first pass and hid the pillar). SEEN"}
       - {from_m: 59914, to_m: 59995, side: L, kinds: [air, boards], enabled: true,

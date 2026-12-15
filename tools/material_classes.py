@@ -59,7 +59,7 @@ def edge_class(prefix, mat):
         known = b in RACE_NONEDGE or b in NONEDGE_MATS or mat.startswith(RACE_NONEDGE_STARTS + NONEDGE_STARTS)
         return None, known
     if prefix == "Walls":
-        if mat in ("grass_verge",) or "bank" in mat:   # bank, turf_bank, moor_bank (review-v16s: moor_bank was read as wall)
+        if mat in ("grass_verge", "moor_earth") or "bank" in mat:   # bank, turf_bank, moor_bank (review-v16s: moor_bank was read as wall); moor_earth: scars on those faces
             return "bank", True
         if mat.startswith("fence") or mat in ("railings", "metal", "bld_wall"):   # metal = a railing drawn as a sheet; bld_wall in Walls: posts and rails in atlas looks
             return "fence", True

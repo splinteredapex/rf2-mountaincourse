@@ -962,6 +962,9 @@ class Signs:
         if not path.exists():
             return
         for r in csv.DictReader(path.open()):
+            sw_ = (r.get("switch") or "").strip()     # pass G: a row behind its own scenery switch (default on)
+            if sw_ and (getattr(self.sc, "c", None) or {}).get(sw_, True) is False:
+                continue
             i = self.row_of(float(r["station_m"]))
             if i is None:
                 continue
@@ -978,7 +981,10 @@ class Signs:
                                                           min(abs(q["i"] - i), self.n - abs(q["i"] - i)) <= reach)]
                 self.stats["manual_dropped"] = self.stats.get("manual_dropped", 0) + before - len(self.recs)
                 continue
-            if kind == "warn":
+            if kind == "warn" and (r.get("size_mm") or "").strip():
+                h_ = float(r["size_mm"]) / 1000          # a small triangle (pass G: Ballaugh's, tied to the railing)
+                face = self.faces.add("warn", h_ * 2 / math.sqrt(3), h_, symbol=r["symbol"])
+            elif kind == "warn":
                 face = self.warn_face(r["symbol"], mph)
             elif kind == "chevron":
                 w, h = (x / 1000 for x in _speed_key(self.c["chevron_mm"], max(mph, 30)))
@@ -993,8 +999,10 @@ class Signs:
             # column board (review-v0.28.0 1.5 / plan 8): the 13 Dec rows predate the reverse check's boards; yellow
             # where the film shows the face on a backing board (Windy Corner, 2023 onboard 1075.0 s)
             face = self.boarded(face, (r.get("board") or "").strip())
+            h0_ = float(r["h0_m"]) if (r.get("h0_m") or "").strip() else None      # pass G: lower edge and offset
+            off_ = float(r["off_m"]) if (r.get("off_m") or "").strip() else None
             self.add(i, side, d_, [face], basis=f"{r['basis']} (data/signs_manual.csv)", what=f"{kind}:{r['symbol'] or r['text']}",
-                     text=r["notes"], prio=0, ignore_gap=True)
+                     text=r["notes"], prio=0, ignore_gap=True, h0=h0_, off=off_)
             self.stats["manual"] = self.stats.get("manual", 0) + 1
 
     # ------------------------------------------------------------------ choosing and drawing

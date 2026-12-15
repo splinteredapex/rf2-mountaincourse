@@ -1840,7 +1840,15 @@ class Dressing:
         # a clip may say `draw: fence_wire`: there the run is drawn as the permanent posts and wire the film shows
         # instead of the typed kind (the Bungalow, 0.23.x: the 2025 row's tape where the 2023 film shows posts and wire)
         clips = [(float(k_["from_m"]), float(k_["to_m"]), k_["side"], set(k_.get("kinds") or []), k_.get("draw"))
-                 for k_ in c.get("clip") or [] if k_.get("enabled", True)]
+                 for k_ in c.get("clip") or [] if k_.get("enabled", True)
+                 and (not k_.get("switch") or (sc.c.get(k_["switch"], True) is not False))]   # pass G: own switch
+        # cell_share (review-v0.32.0 finding 4, Ginger Hall 32,490 R): two typed rows of one layer that meet inside a
+        # 10 m cell share it; the later-ranked row draws the cell's stations the first row does not cover (the 2023
+        # onboard at 656.6 s: the yellow panels end at 32,491 and the blue banner starts there; the panels' row took
+        # the whole cell and the banner began at 32,500). Cells a `none` row or an older untyped row claims stay whole.
+        # false = as 0.32.0 (the best row takes the whole cell)
+        share_ = bool((c.get("cell_share") or {}).get("enabled", False)) and self.film_on
+        claimed, full_ = {}, set()
         for q, a, b, side_, kind, mat, hcl, sbk, notes, src in rows:
             a, b = min(a, b), max(a, b)
             for sd in ("L", "R") if side_ == "B" else (side_,):
@@ -1848,16 +1856,23 @@ class Dressing:
                 typed = self.film_on and q % 1 == 0.5                # a typed row: its own layer; older rows: any layer
                 lay_ = lay_over.get((a, b, side_)) or layer_of.get(kind, "crowd")
                 span = range(int(a // 10), int(np.ceil(max(b, a + 1) / 10)))
+                part_ = []
                 if kind == "none":
                     taken.update((sd, c10, l_) for c10 in span for l_ in ("safety", "crowd"))
+                    full_.update((sd, c10, l_) for c10 in span for l_ in ("safety", "crowd"))
                     continue
                 if typed:
                     cells = [c10 for c10 in span if (sd, c10, lay_) not in taken]
+                    if share_:
+                        part_ = [c10 for c10 in span if (sd, c10, lay_) in taken and (sd, c10, lay_) not in full_]
                     taken.update((sd, c10, lay_) for c10 in cells)
+                    prev_ = list(claimed.get((sd, lay_), ()))
+                    claimed.setdefault((sd, lay_), []).append((a, b))
                 else:
                     cells = [c10 for c10 in span if (sd, c10, "safety") not in taken and (sd, c10, "crowd") not in taken]
                     taken.update((sd, c10, l_) for c10 in cells for l_ in ("safety", "crowd"))   # a row with no model still claims its cells
-                if kind is None or not cells:
+                    full_.update((sd, c10, l_) for c10 in cells for l_ in ("safety", "crowd"))
+                if kind is None or not (cells or part_):
                     continue
                 if merged and typed and kind == "air":
                     for c10 in cells:
@@ -1867,6 +1882,12 @@ class Dressing:
                     if not cells:
                         continue
                 on = (st0 >= a) & (st0 <= b) & np.isin(cell, cells)
+                if part_:
+                    on2 = (st0 >= a) & (st0 <= b) & np.isin(cell, part_)
+                    for a2, b2 in prev_:
+                        on2 &= ~((st0 >= a2 - 1.0) & (st0 <= b2 + 1.0))
+                    stats["cell_share_m"] = stats.get("cell_share_m", 0) + int(on2.sum() * self.step)
+                    on |= on2
                 as_wire = np.zeros(len(st0), bool)
                 for f0, f1, fs, fk, fd in clips:
                     if fs in (sd, "B") and (not fk or kind in fk):
@@ -1935,9 +1956,20 @@ class Dressing:
                     o_ = np.maximum(np.minimum(back + depth_r / 2, near - 0.08 - depth_r / 2), 0.15 + depth_r / 2)
                     if pitwall[k].all() and near.min() < 3.0:
                         o_ = near - 0.08 - depth_r / 2                              # on the pit wall, not out on the verge
+                    far_ = c.get("far_setback") or {}
+                    keep_ = np.ones(len(k), bool)
+                    if far_.get("enabled", False) and not padded and back >= float(far_.get("min_back_m", 3.0)) \
+                            and not pitwall[k].all():
+                        # review-v0.32.0 finding 5 (Sulby Bridge 32,220 R): a run the film sets 3-5 m or more back stands
+                        # there or not at all; where a wall or hedge closer than share x its setback would pull it to the
+                        # kerb (the run's ends are ESTIMATED +-10 m), that point is dropped, not moved onto the verge the
+                        # film shows open. false = as 0.32.0 (pulled in front of the edge)
+                        keep_ = o_ >= float(far_.get("min_share", 0.5)) * back
+                        stats["far_setback_dropped_m"] = stats.get("far_setback_dropped_m", 0) + int((~keep_).sum() * every * self.step)
                     o = sc.half[k] + o_
                     dd = np.c_[sc.pe[k] + sg * sc.le[k] * o, sc.pn[k] + sg * sc.ln[k] * o]
-                    ok = np.flatnonzero(np.array([self.clear_of_buildings(x, y, 0.3) or bool(self.block[j, col]) for (x, y), j in zip(dd, k)]))
+                    ok = np.flatnonzero(np.array([(self.clear_of_buildings(x, y, 0.3) or bool(self.block[j, col])) and bool(kp)
+                                                  for (x, y), j, kp in zip(dd, k, keep_)]))
                     for sub in (np.split(ok, np.where(np.diff(ok) > 1)[0] + 1) if len(ok) else []):
                         if len(sub) < 2:
                             continue

@@ -95,8 +95,8 @@ def regressions(out, prev_out, prev_tag):
 
 
 def accuracy(build, tag, out, hrow=None):
-    r = subprocess.run([sys.executable, str(ROOT / "tools/accuracy_check.py"), str(build), "--out", str(out / "accuracy")],
-                       capture_output=True, text=True)
+    r = subprocess.run([sys.executable, str(ROOT / "tools/accuracy_check.py"), str(build), "--out", str(out / "accuracy")]
+                       + (["--end-inclusive"] if END_INCLUSIVE else []), capture_output=True, text=True)
     txt = r.stdout + r.stderr
     (out / "accuracy.txt").write_text(txt, encoding="utf-8")
     row = {"date": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "tag": tag, "build": str(build)}
@@ -136,6 +136,7 @@ HEIGHT_EDGE = {"hedge": "hedge", "hedge_bank": "hedge", "sod_bank": "bank", "sto
 HEIGHT_CLASS = {"low": (0.0, 0.8), "mid": (0.8, 1.5), "high": (1.5, 99.0)}
 HEIGHT_FRAME_TOL = 0.4         # a height read off a frame (data/edge_heights_film.csv): within this either side
 NOTE_H_PARSE = "v0.31"          # "v0.29": the old first-match parse (--note-h v0.29), for comparing runs
+END_INCLUSIVE = False           # --end-inclusive: accuracy_check's film rows also speak for the bin their to_m starts (0.33.0)
 BIG_MISS_M = 0.6               # a built height this far off a frame's or a note's height is listed as a miss
 HEIGHT_TOL = 0.1               # metres either side of a class boundary still counted within it
 FRINGE_HALF_COVER = 0.28       # textures.hedge_edge: half cover 0.72 m up the 1.0 m strip
@@ -293,7 +294,7 @@ def heights(build, out, growth=True):
                             cur = "hedge"
                         elif mat == "hedge_edge":
                             cur = "fringe"
-                        elif k == "Walls" and (mat in ("bank", "moor_bank", "grass_verge") or "bank" in mat):
+                        elif k == "Walls" and (mat in ("bank", "moor_bank", "grass_verge", "moor_earth") or "bank" in mat):
                             cur = "bank"
                         elif k == "Walls" and mat.startswith(COPED_WALL_MATS):
                             cur = "wallc"
@@ -437,9 +438,12 @@ def main():
     ap.add_argument("--note-h", default="v0.31", choices=["v0.29", "v0.31"],
                     help="height test: v0.31 skips verge/pavement/fence sizes, keeps ranges and measures the nearest wall;"
                          " v0.29 as before (first number in the note, every wall in the cell)")
+    ap.add_argument("--end-inclusive", action="store_true",
+                    help="accuracy: a film row also speaks for the bin its to_m starts, as 0.33.0 (default: as the generator)")
     a = ap.parse_args()
-    global NOTE_H_PARSE
+    global NOTE_H_PARSE, END_INCLUSIVE
     NOTE_H_PARSE = a.note_h
+    END_INCLUSIVE = a.end_inclusive
     out = ROOT / "out/film_check" / a.tag
     out.mkdir(parents=True, exist_ok=True)
     if a.heights_only:

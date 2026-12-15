@@ -103,7 +103,7 @@ Seen: that the thing is there. Estimated: sizes, spacing and exact places.
 | Buildings: colour, storeys, roof, kind | `building` rows (value and notes) | the mapped building beside the row takes the look; a row with no mapped building gets a plain one of its type (`pipeline/film_buildings.py`, listed in `build/<section>/buildings.csv`) | `film_buildings`, `film_buildings_add`, `film_building_tol_m` |
 | Filling stations | `building` rows, value `petrol_station` | a canopy on posts (on the map's `roof` footprint where there is one) and a white flat-roofed shop | as above |
 | Trees at the edge | `trees` rows: `canopy_over_road`, `trees_close` | a row of trees 2-5 m from the edge (`_survey_trees`); where no tree row covers a stretch, trees an edge note mentions ("hedge and trees", "trees overhead") | `survey_trees`, `survey_edge_trees`, `survey_tree_every_m`, `survey_tree_over_every_m` |
-| White walls | edge notes: white-painted, whitewashed, white rendered | material `wall_white` | - |
+| White walls | edge notes: white-painted, whitewashed, white rendered, white garden / retaining / low wall (white walls v2) | material `wall_white` | `scenery.white_walls_v2` |
 | Edge heights | `edge` rows: `height` class (low under 0.8 m, mid 0.8-1.5, high over 1.5) or a height the note states | hedges, banks and walls at the middle of the class as seen (a hedge's leafy fringe counted in: the body is drawn 0.3 m lower, 0.05 m if clipped), each run varied +-10 %; checked per build by `tools/film_check.py` (heights.csv, `height:` columns in history.csv; review-v16v 4) | `survey_heights` |
 | Hedge form | every hedge | a rounded shoulder on the road face and a crown to a wandering ridge, in the hedge's one level (the near-detail LOD0 hedge is off: review-v16v 3) | `hedge_form` |
 | Red-and-white painted walls | edge notes: "painted red and white" | red and white blocks | - |
@@ -399,6 +399,25 @@ the road side) and 15,950 up 4 %; summed over the 15 stations 200.3 -> 195.8 (-2
 view (the forked limbs and the trunks' extra flare; the clusters fall); lap-wide ESTIMATED +15-25 k in the worst view.
 Textures: no new file, no size change.
 
+### Tree form v2 fixes (15 Dec 2026, review-v0.32.0 finding 4)
+
+Found by rendering 0.32.0 with the crown and cluster atlases replaced one way at a time (`--tex-overlay`: pale texels
+removed; every bark map magenta; each crown cell a flat colour; the crown atlas written as its own u, v). Sheets in
+the scratchpad `treefix/` (`ba_7280_trees.png`, `ba_7500.png`, `ba_12540.png`, `ba_7280_full_geom.png`).
+
+| Artefact | Cause (SEEN in the test renders) | Fix (switch, on) |
+| --- | --- | --- |
+| Pale squares on crowns (Crosby 7,280 L, 7,500) | The blossom of elder and horse chestnut (`trees.SPECIES` flowers): `leafart._flowers` stamped solid 4-14 px squares of near-white AFTER `crown_occlusion`, so the darkened heart and underside carried full-white squares (0.92 % of the crown atlas's opaque texels near white). With those texels removed the squares went; not the IBL specular (the leaf metal/rough map is metal 0, and the squares stayed with the same material) | `settings.tree_form_v2_fix.flowers`: `_flower_heads` before the shade, on the front leaves, as loose heads of 1-2 px florets (elder a flat umbel, horse chestnut an upright candle, `flower_form`); near-white 0.92 -> 0.60 % (the rest is birch bark and dieback twigs), clusters 0.89 -> 0.26 % |
+| Flat tan box beside a trunk (7,300 L) | A crown card (the cell colours showed it): the stem painted from the card foot to the fork, wider than the 3D trunk's top (about 0.6-0.8 m against 0.4 m) and offset from the leaning 3D stem, on three crossed cards, with per-row banding | `settings.tree_form_v2_fix.stem`: no stem below the fork on the card (drawn on a scratch canvas, so every leaf mass stays as it was); `scenery.near_trees.form_v2.trunk_to_fork`: the broadleaf 3D trunk goes up to the highest fork the drawings can have (`trees.fork_share`; e.g. oak 0.28 of the card on roadside trees, 0.44 where the second drawing is mixed in). Same triangles |
+| Pale flat planes overhead (Ballaspur 12,540) | Partly the painted limbs, which took only half the crown shade (0.55 + 0.45 k) and stood out pale against the darkened leaves; mostly crown cards seen nearly edge-on from below (u, v render: mid-cell texels), where the mipmapped leaves average to one flat colour | `settings.tree_form_v2_fix.bark_shade`: the painted limbs take the full shade (not the pine's red stem). The edge-on cards stay: OPEN (an underside card on crowns over the road, at a fill cost to measure) |
+
+The fixes are in the albedo, so they hold on the game's L2IBLSTANDARD foliage as they do offline: the shader multiplies
+the albedo by the vertex colour (card_shade) and lights it, and its translucency passes light through the same texels,
+so a dark floret or limb stays dark lit from the front and from behind. Florets of 1-2 px also blend into the leaves in
+the first mips instead of surviving as blocks, as the 4-14 px squares did. Cost: no triangles, no new texture; the
+crown atlas's opaque share 37.8 -> 37.2 % (the stem off the cards). The leaf grade re-levels the atlases after the
+change: clusters about 5 sRGB lighter on average, crowns about 1.
+
 ## Near-field hedgerow foliage (14 Dec 2026)
 
 Hedges and sod banks within about 20 m of the rider read as textured shapes: a leaf-textured shell with a fringe strip, a
@@ -451,6 +470,41 @@ about 165,000 tufts at `high` (82,000 at `low`), about 1.3 M LOD0 and 0.1 M LOD1
 2,000 LOD0 + 1,900 LOD1 instances (30 m cells); only the 1-5 nearest are drawn per view. Section build time: about
 +1 minute per 1.5 km. To check in game: fps at Handley's and Ballaugh; the LOD pop at 20 m plus the cell radius; whether
 sparse atlas cells fill in at low mips (`write_dds` keeps whole-atlas coverage).
+
+### Clipped hedges stay clipped (15 Dec 2026, review-v0.32.0 finding 2)
+
+0.32.0 dressed clipped and trimmed hedges as wild flowering banks (Cronk y Voddy 16,800 L, Kirk Michael 22,960 L, Sulby
+30,900 R, the Grandstand 60,560 R). The 2023 frames of those four (358, 479.8, 625.9, 1265.6 s; SEEN) show smooth faces
+with nothing standing out, a level top against the sky and a clean foot at the kerb or pavement. Causes (COMPUTED from
+0.32.0's `near_tufts.csv`): the clipped factors left a lot (face x0.25, foot x0.6 of long grass, cow parsley, campion
+and nettles: 116 tufts on the 110 m at Cronk y Voddy, 79 of them at the foot); "clipped" came from the best row's words
+only (where the films disagree the other row could win); the bank face beside or under the hedge kept its flowers; and
+upper-face and top sprigs stood up to 1 m over the hedge's top, dark against the sky (`r_10640` L).
+
+Switch `scenery.near_tufts.clipped_v2` (`enabled: false` = as 0.32.0):
+
+| Knob | Default | What |
+| --- | --- | --- |
+| `any_row` | true | clipped where ANY film edge row covering the 10 m cell (either film, any confidence) says clipped, trimmed, neat, manicured, privet, laurel, conifer (`hedgerow.says_clipped`; not "unclipped", "overgrown", "ragged") |
+| `face` | 0.03 | face sprigs on a clipped hedge (x `face_per_m`): short (x0.6) and close in, no blossom |
+| `top` | 0.0 | top sprigs on a clipped hedge |
+| `foot` | 0.15 | foot plants of a clipped hedge: short grass only, half height |
+| `bank_face` | 0.15 | bank-face plants in a clipped cell (the bank under or beside the hedge): grass only |
+| `top_above_m` / `wild_top_above_m` | 0.15 / 0.45 | no face or top sprig of a hedge stands more than this over the drawn top (clipped / not) |
+| `wild_top_scale` | 0.75 | top sprigs of an unclipped hedge this much shorter |
+
+**`veg_hedge` on the IBL shader.** config/materials.yaml lists `veg_hedge` in the IBL `foliage` group (and `group:
+vcol`, which is on), but `pipeline/textures.py` drew it on the legacy shader whatever the selection said (its branch
+never wrote the IBL version; the review blamed `vcol_group`, which is on). Now it is written as `hedge_edge` and the tree
+atlases are: L2IBLSTANDARD cut-out (`smc_veg_hedge_Alba`, leaf AO/spec and metal/rough) with VERTEXCOLOR on, so the
+plants are lit as the IBL hedge faces and crowns around them. Back to legacy: `pbr.scenery.legacy: [veg_hedge]` (then
+`textures.py lap --only smc_`), or `windows/ibl_switch.py --legacy foliage` in an installed build. Needs the texture
+step of a lap build; the offline renders here used 0.32.0's textures, so they still show the legacy plants.
+
+Measured (15 Dec, section builds against the 0.32.0 lap backup, `near_tufts.csv`, `tools/alpha_cost.py`): tufts on the
+clipped hedges Cronk y Voddy 16,760-16,870 L 116 -> 28 (24 of them short grass at the foot), Kirk Michael 22,940-22,980 L
+32 -> 7, the Grandstand 60,480-60,625 R 86 -> 26; NearTufts in the view at 16,760: 948 -> 482 triangles, alpha 0.27 ->
+0.06 screens. Uncut hedges and banks keep their plants (Cronk y Voddy's gorse bank before 16,768 L).
 
 ## Edge faces v2 (15 Dec 2026, review-v0.31.0 delta 3)
 
@@ -557,9 +611,127 @@ alpha area at 29,870-30,030 (the taller hedge hides shrub cards).
 no stripes at 20-30 m); the Park Avenue hedge and the 29,905 R hedge. Renders: film | 0.31.0 | after sheets in the
 session scratch folder (not committed).
 
+**0.33.0 film-check regressions (15 Dec).** Four station-sides that agreed in 0.32.0 did not in 0.33.0; each is fixed
+in data or config, checked on section builds (`tools/film_check.py build/<section> --tag regr33_*`):
+
+| Station | Cause | Fix | Seen |
+| --- | --- | --- | --- |
+| 200 R | the Park Avenue row (205-258 R) took the whole 200-210 cell (cells are 10 m) | row from 210 | 2023 17.6-17.9 s: the rubble garden wall with its upright coping to about 205, the hedge reaching the pavement where it ends |
+| 4,380 R | the Union Mills hedge_bank row drew a leafy ivy face from the ground (`ivy_face`), losing the stone base 0.32.0 had | row redrawn as `stone_wall` 0.5 m, `top: h`, hedge to 2.5 m | 2023 115.6-116.3 s: ivy hedge on a low grey stone base after the dark rubble wall |
+| 10,680 R | the Ballacraine row ended at 10,680, 2 m short of the survey row; the 2 m survey stub was not drawn | row to 10,682 | 2023 219.6-220.5 s: the clipped hedge runs from the red gate to the bungalow's drive |
+| 60,000 L | the film check counted the hedge row ending at 60,000 for the 60,000-60,010 bin; the generator draws a row's cells to ceil(to/10), so the opening from 60,000 is right | `tools/accuracy_check.py` end-exclusive bins (`--end-inclusive` = as 0.33.0) | 2023 1252.0-1252.4 s: the hedge ends at the opening |
+
+Also: `scenery.junction_fixes` drops the map's service tracks at 10,660 and 10,668 R (no opening in the film between
+the gate at 10,650 and the drive at 10,682: 2023 219.6-220.5 s; the film check height miss 10,660 R since 0.31.0);
+`look: basis` on the 210, 10,620 and 59,919 rows (clipped, as the survey rows drew them). The end-exclusive bins move
+0.32.0's lap score 96.8 -> 97.3 % (55 station-sides to agree, 7 from agree: 370 R, 2,040 L, 9,270 L, 23,100 R,
+33,030 L, 49,640 R, 54,680 R, each a row that only touched the bin), so the first build checked with it lists those 7
+as regressions. ESTIMATED: the base's 0.5 m, that the 10,660 track is the film's gate.
+
 **Still open:** bare earth and red-earth scars where the notes put them (44,336-44,629 L, 51,491-51,850 L, 53,524 L) need
 a face material or a vertex mask by station (geometry), not the texture; the shaded hollow toe still reads as a dark band
-at 44,500 L (lighting of the profile, offline only so far).
+at 44,500 L (lighting of the profile, offline only so far). Both done in the next section.
+
+## Mountain cut-bank scars and the toe (15 Dec 2026)
+
+**Scars (`scenery.mountain_scars`, config/course.yaml, on; enabled: false = no earth on the faces, as 0.32.0).** Bare
+earth on the cut-bank faces where `data/moor_scars.csv` puts it: 16 rows, each from a survey note (bare soil, bare
+earth scars, peat, red earth) checked against the frames, with `basis` (SEEN / ESTIMATED) and `source` (film and
+seconds or frame stations). What the frames show (2023 onboard unless said):
+
+- 43,917-45,490 L: pale, dry, pinkish-brown earth scars on the grass and bracken face, mostly in its upper half under
+  an overhanging turf lip, the toe below them green. Big ones at 44,495-44,527 (933.4 s, sRGB 160, 137, 113 in sun,
+  the road 145), 44,590-44,628 (934.9 s), 44,764-44,790 and 44,852-44,872; small patches between (rows with
+  `share` < 1). Kind `pale`.
+- 44,170-44,342 L: a dark peaty drain at the foot (grate near 44,210); 51,496-51,716 L: an eroded dark peat lip at the
+  toe (frame 51,550). Kind `peat`, band `foot`.
+- 51,650-51,850 L, 52,562-52,678 L, 53,524-53,784 L, 54,456-54,581 L: "red earth" in the Harrison film, whose grade
+  pushes brown to red; the 2023 frames show brown earth among the heather at 52,620 (sRGB 102, 89, 70) and a narrow
+  brown earth strip at the foot at 53,550, and a grass bank at 51,780 and 54,500 (those rows at a low share). Kind `red`
+  (a warm brown in true light).
+- Left out: 46,564-46,755 L "dark peat exposure near 46600" (Harrison only; the 2023 frames 46,550-46,700 show a straw
+  grass bank over a pale stony strip, no peat); 44,724-44,780 L scree and 48,991-49,303 R pale rubble (stone, not earth).
+
+How: in `_cut_slope` (merged Mountain strips, stations 2 m apart) the face's toe-to-brow band is cut across at the scar's
+lower and upper edges (`lo`, `hi`: shares of that band; band `foot` = down to the toe, and the buried foot band is earth
+too), and each scarred 2 m segment is cut in `sub` (4) along so the edges break at 0.5 m, by `fine` x the half-height.
+A patch is a rounded blob: its ends taper over `taper_m` (3 m), fuller in the middle, its middle line and edges
+wandering over 4-13 m (`ragged` 0.35). `share` < 1 rows get patches `len_m` (4-11 m) over that share, a seeded draw per
+row. The earth is its own material, `moor_earth` (config/materials.yaml: colour [172, 148, 130], the pale scar; grain
+`details.earth_face`, texgen.earth_face: crumbly clods 2-8 cm, a few slate stones, runnels down the face, rootlets,
+brightness only; macro `ground` 32 m), tinted per kind by vertex colour (`kinds`: pale 1, red 0.56/0.48/0.48, peat
+0.24/0.22/0.22). No moor plants stand in a scar (`_slope_growth` skips them: 76 in 44.15-44.90 km, 59 in 51.35-51.95, 44 in 53.40-53.90). Smooth normals
+welded with `moor_bank` (pipeline/normals.py); a `wall` surface, a `bank` in the film check (tools/material_classes.py,
+tools/film_check.py). SEEN: where and what kind (rows above). ESTIMATED: every extent, height on the face, tint, size.
+
+**Toe (`scenery.mountain_toe`, config/course.yaml, on; enabled: false = as 0.32.0).** The dark band at the foot of the
+cut banks (44,500 L, 46,600 L) had three causes, measured in section builds:
+
+1. Geometry (most of it): the toe row is lifted clear of the verge (`over()`: the highest ground 1 m round + 0.12 m),
+   which made the band from the buried foot to the toe the steepest of the face, 54-56 degrees against 38-39 above it
+   (44.15-44.90 km, median): a band turned from the sun along every foot, the opposite of the hollow toe meant. Now
+   (`toe_line` 1.15) the toe is set back to where the foot-to-brow line reaches its height, x 1.15: 44-45 degrees under
+   45 above, a slightly gentler toe. Rock feet keep theirs.
+2. Contact darkening on the face (`contact_ao.objects` Walls: x0.65 at the foot fading to 1 at 1.0 m, a ring at 0.4 m),
+   meant for wall feet: now x`face_foot` 0.92 fading over `face_fade_m` 0.5 m, no ring, on `moor_bank` and `moor_earth`.
+3. Contact darkening on the ground at the toe (`contact_ao.ground` hedges: x0.45 at the toe, 1.2 m fall-off, out to 7 m):
+   `ground: false` = none from a moor cut slope's toe.
+
+SEEN (2023 frames 44,400-44,600 L, 46,550-46,700 L): the toe as light as the face above, a fresh green band or a pale
+stony strip by the road; nothing darkens it. Not the cause: vertex colour of the face (0.80-0.85 at every height),
+normals smoothing, texture. ESTIMATED: toe_line, face_foot, face_fade_m.
+
+**Measured** (section builds 44.15-44.90, 46.35-46.85, 51.35-51.95, 53.40-53.90 km, before = both switches off =
+staging-0.33; offline renders `--draw reach`, textures from 0.31.0 plus the new maps):
+
+- Scar drawn: 232 m of face in 44.15-44.90 km, 156 m in 51.35-51.95, 92 m in 53.40-53.90.
+- Colour on screen (sRGB, median box): pale scar at 44,500 153, 133, 95 against the film's 160, 137, 113 (render road
+  162-169 against the film's 145); red earth at 51,780 144, 108, 81 (the 2023 brown at 52,620 102, 89, 70: ours a little
+  warmer, as the Harrison film's "red"); peat at 51,550 85, 81, 72.
+- Toe (luma, sRGB): 46,600 L lower face 92 -> 103 (upper face 141 -> 141), the verge at the toe 127 -> 151 (the film's
+  pale strip is lighter than the road, 1.1x; ours now 0.9x the render's road); 44,500 L face below the scar 66 -> 93 (the
+  film's green there about 0.95x the face above; ours 0.63x the upper face, the rest is the sun on a 45-degree face).
+- Mean colour of the left cut-bank face, 8 views (44,500-53,750 boxes over the whole face, scars and toe included):
+  before 92.1, 95.2, 72.9 (luma 92.9), after 112.9, 110.2, 83.0 (luma 108.8). Grass away from the toe and the scars
+  unchanged (44,500 upper face 147 -> 148, 46,600 141 -> 141): the moor's brightness and `moor_value` are not touched;
+  the `moor_bank` maps and colour are unchanged.
+
+**Cost.** Textures +4.9 MB (b_moor_earth 0.35, s_moor_earth 0.09, d_earth_face 1.40, n_earth_face 0.70, and for the IBL
+material smc_moor_earth_Alb 1.40, _Ova 0.35, smc_earth_face_Aos 0.70, _Mr 0.17). Per 180-degree view
+(`tools/view_budget.py --step 25`): 44.15-44.90 km median 87,722 -> 89,154 triangles (+1,432), objects 103 -> 105;
+51.35-51.95 76,361 -> 76,881 (+520), 118 -> 119; 53.40-53.90 142,150 -> 142,270 (+120), 112 -> 113 (one
+`Walls_*_moor_earth` per chunk with a scar). Builds: +1,008, +96, -144 triangles (the contact rings no longer cut into
+the moor faces). Alpha (`tools/alpha_cost.py`, 44,300-44,800): 0.316-0.491 -> 0.310-0.497 of the view (the plants taken
+out of the scars; no cut-out added). Rebuild: the scenery build, and the texture step for moor_earth.
+
+Sheets film | before | after: session scratch `mountainscars/sheet_scars_1.jpg` and `_2.jpg` (not committed).
+**To check in the game:** scars at 44,500 L, 44,600 L, 44,770 L (pale, not orange), 51,780 L and 53,550 L (warm brown,
+not red), peat at 44,200 L and 51,550 L; the toe at 44,500 L and 46,600 L in sun and shade (no dark band).
+**Still open:** the scars are flush with the face (no overhanging turf lip, no step); lowland earth banks with red earth
+(32,703-33,781 R, 41,343-41,581 L, 57,910 R) are sod banks, not cut slopes, and keep their faces; at 44,500 L the face
+under the scar is still darker than the film (sun direction and the 45-degree face; check in the game).
+
+## Earth on lowland sod banks (15 Dec 2026, landmark pass G)
+
+**`scenery.lowland_scars`** (config/course.yaml, on; `enabled: false` = no earth on lowland banks, as staging-0.34).
+The survey notes "red earth" on some lowland sod banks; the Harrison film's grade turns brown to red, so the kind is
+`red`, drawn as a warm brown (tint 0.56/0.48/0.48 on `moor_earth`, the Mountain scars' material). Rows in
+`data/lowland_scars.csv` (side, from/to, kind, band `foot` or `face`, share, basis, source):
+
+- 32,703-32,868 R, 32,891-33,002 R, 33,714-33,781 R (Sulby straight): SEEN brown earth under ivy and grass in the
+  Harrison frames 542.8, 546.3 and 559.8 s; the 2023 frames are shaded and green (inconclusive). Band `face`,
+  share 0.30-0.45.
+- 41,343-41,581 L: `foot`, share 0.15. The 2023 frame shows grass and gorse; low share. This run is drawn by the
+  Mountain bank code, not the lowland `bank` faces, so it draws nothing yet (0 m in the section build).
+- 57,910-57,948 R: brownish in Harrison, a hedge in 2023; `face`, share 0.35.
+
+How: in `_wall`'s rounded sod bank (`mat == "bank"`), `_lowland_scar_segs` marks each segment's band (0 none, 1 foot,
+2 foot and face) from seeded patches `len_m` (3-9 m) long over each row's share; those faces go to a `moor_earth`
+mesh instead of turf. Stats: `lowland_scar_m` (32 m in the Sulby section, 14 m at 57.9 km). SEEN: where (rows above).
+ESTIMATED: patch places, sizes, the band, the tint. Hedges and bushes on the banks hide much of it. The offline renders
+use the 0.32.0 textures, which lack `moor_earth`'s texture: check the colour in the game.
+
+Cost: in the Sulby section, part of +7 k triangles (with the bridge); objects +0 to +1 per section.
 
 ## Smooth shading (look pass, 12 Dec 2026)
 
@@ -885,7 +1057,7 @@ Kirk Michael section: identical `scenery_s0.obj`).
   2025 onboard Kirk Michael 23,360). ESTIMATED: every share and size.
 - Walls (`scenery.near_detail.walls.detail_v2`, `Scenery._near_wall`, `_edge_stones`): (a) on-edge coping, the Manx
   "cock and hen" row of upright stones, where a film note names it and on 60 % of the rough tops (SEEN 2023 onboard
-  Crosby 7,500 R, Kirk Michael 23,400 R); each stone its own thickness (8-22 cm), height (14-30 cm) and lean, road face,
+  Crosby 7,538-7,570 R; Kirk Michael 23,400 R was named too, but its frames show none); each stone its own thickness (8-22 cm), height (14-30 cm) and lean, road face,
   top and the end the oncoming rider sees (6 triangles); (b) moss: the foot row of stone walls green, of rendered walls
   grimy, 15 % of the on-edge stones mossy (vertex colour; subtle in the offline render, check in the game); (c) village
   walls: rendered, white and brick roadside walls within `reach_m` get a LOD0 like the stone walls (plumb, flat slab
@@ -904,6 +1076,58 @@ Kirk Michael section: identical `scenery_s0.obj`).
   ESTIMATED from the sections (no lap build): about +0.45-0.6 M drawn triangles, the lap's worst view about 1.265 M
   (0.30.0: 1,244,715), objects about +6. Levers, largest first: `detail_v2.edge_coping.share_of_rough` (0 = on-edge
   only where a note names it), `detail_v2.village.enabled`, `house_types.extras.cars`.
+- **Wall coping: on edge only where seen (15 Dec 2026, review-v0.32.0 finding 3).** The rule share stood stones on
+  edge on 60 % of the rough tops (231 places in the 0.32.0 log, `near_wall_edge_at`) and read as battlements lap-wide;
+  15 % of them were whole green stones (bright cubes). The survey names stones on edge in two places: "crenellated
+  coping" at Crosby 7,538 R (2023 164.2 s: square blocks about a hand high, a block apart, SEEN) and 60,115-60,352 R
+  (1254.8 s, SEEN). The note test also read "apron edge" (4,320 L) as "on edge"; it now needs the words. Switch
+  `detail_v2.edge_coping.seen_only` (`enabled: false` = as 0.32.0):
+  - stones on edge only where a note says on edge, cock and hen, upright stones, crenellated or castellated, or `seen`
+    lists the stretch (`[[from_m, to_m, L|R|B]]`, for a frame read with no note); the other rough tops keep 0.31's
+    uneven ridge, and flat or cap copings by note or `coping_share`;
+  - cock and hen: thin slates (`thick_m` 0.04-0.08 m) close together (`gap_m` 0.01), standing `stand_m` 0.10-0.18 m in a
+    course whose tops wander within `top_jitter_m` (0.03); crenellated: short blocks with gaps (`crenel`: 0.12-0.20 m
+    long, 0.08-0.14 m high, 0.12 m apart);
+  - moss: no green stones; a faint tint (`moss_tint`) on the stone tops only, in patches along `moss_share` of the run;
+  - a white wall whose note names no coping gets a flat slab (`village_copings: {wall_white: flat}`; SEEN 2023 161.3 s,
+    Crosby 7,323-7,344 R: the white retaining wall with the Three Legs has a smooth flat coping; 0.32.0 drew a rounded
+    cap). Data: the two 2023 rows at Crosby 7,185-7,213 and 7,234-7,302 R now say "flat concrete coping" (SEEN 160.2-160.6
+    s: dressed-stone retaining walls with a level slab), so they take the flat coping.
+  - Measured: the 0.32.0 lap drew 8,359 m of on-edge coping (46,949 stones, about 280,000 triangles in the GMTs);
+    with seen_only only the noted places remain (Crosby 7,538 R, 11,116 L, 60,115-60,352 R, and the castellated culvert
+    walls on the Mountain where `_wall` draws them): Crosby 6.95-7.75 km 8 m, 60.05-60.75 km 214 m (crenel). The Crosby
+    wall under the tall hedge is now drawn on to 7,570 R (white walls v2, below).
+- **White walls v2 (15 Dec 2026, review-v0.32.0 finding 7 / plan 7).** Each part behind its own switch, all on:
+  - `scenery.white_walls_v2`: the white-wall test (`WHITE_WALL`) wanted "white" straight before painted, rendered or
+    washed, so "white retaining wall", "white garden wall", "white rendered low wall", "low white render wall" drew in
+    `wall_house` (a cream-tan render) or stone. `WHITE_WALL_ADJ` lets up to three words (retaining, garden, low,
+    painted, rendered, render, stepped, block, curved, ...) stand between "white" and "wall"; the wall is then
+    `wall_white` (whitewashed rubble texture) and, with `seen_only`, a flat coping. 21 rows match; each was read
+    against its film frame: 17 SEEN white (1,057 R 2025; 1,236 L; 6,151 R; 6,613 R 2025; 6,642 R; 7,323 R; 7,489 R;
+    11,811 L; 27,627 R; 27,977 R; 31,573 R; 31,715 L; 31,777 L; 31,787 R; 32,107 R; 38,774 L; 38,840 L), 4 SEEN not
+    white and listed in `not_white` (630 R pale grey render, 1,357 L dark rubble, 6,392 R grey stone, 38,619 R
+    beige-grey render under the hedge). `enabled: false` = as 0.32.0.
+  - `scenery.crosby_crenel_wall`: the low wall under the tall clipped hedge at Crosby 7,551-7,608 R (already a 1.1 m
+    wall with a 3.2 m hedge from `data/edge_heights_film.csv`, not a hedge bank) carries the crenellated coping of the
+    row before it from the crossing to the white gable: `seen` entries now take a style and a switch,
+    `[7538, 7570, R, crenel, crosby_crenel_wall]` (it drew tight cock-and-hen slates). SEEN 2023 onboard 164.1-164.7 s.
+    The rows here are not shifted: the map's Eyreton Road (7,503 R) and Kissacks Lane (7,586 R) sit where the film
+    shows them (163.8 s, 165.0 s). `false` = the entry is skipped.
+  - `scenery.swan_wall_rubble`: a landmark `wall` entry may name a scenery wall `material` (and `material_switch`); the
+    Swan's corner wall (38,146-38,169 R) is drawn by `Scenery._wall` in `wall_white`, whitewashed slate rubble with a
+    flat top (its `note`), as the 2023 onboard shows (775.3-775.8 s), not the smooth `render_white` look. `false` = as
+    landmark pass E.
+  - Kirk Michael 23,400 R, named in the coping comments as seen with stones on edge, has no such note: the 2023 frames
+    488.6-490.7 s show white house fronts, a grey rendered wall and flat-topped walls there; it stays out of `seen`.
+  - Checked (section builds ww_crosby 5.95-7.80 km and ww_ramsey 37.6-39.0 km, all on, against the 0.32.0 lap backup
+    and the 2023 frames): Glen Vine 6,151-6,176 R drew a grey-tan render wall and is now a white wall with a flat coping,
+    as the frame at 143.7 s; Crosby 7,323-7,344 R white behind the race blocks; the Crosby wall top at 7,551-7,582 R
+    shows crenels (40 m, was 8 m); the Swan's wall white with the rubble grain. Build stats: 17 rows white lap-wide,
+    `survey_white_wall_m` 158 m (Crosby section) and 194 m (Ramsey section). Cost: a material change for the white
+    walls (same coping, flat), the crenel blocks fewer than the tight slates they replace, the Swan's wall about 0.8 k
+    triangles of LOD0 (ESTIMATED; no lap build).
+  - Open: at 7,551-7,608 R the hedge the frames show above the wall is not drawn in the section render (spectators
+    stand behind the wall where the hedge should be), before and after this change.
 
 **Trees** stand where the canopy-height data has a crown, at its height, as one of 14 species with their
 own shape (round, oval, wind-bent hawthorn, cone, umbrella pine, Cordyline "Manx palm"). Species: from the

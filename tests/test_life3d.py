@@ -153,3 +153,13 @@ def test_detail_tiles_fit_the_atlas_and_are_opaque():
         t = people_tiles.draw(n, 64)
         assert t.shape == (64, 64, 4) and (t[..., 3] == 1).all()
         assert 0.7 < t[..., :3].mean() < 0.95               # about the white cell's 0.88: colours read as before
+
+
+def test_form_adds_shape_within_budget(monkeypatch):
+    """review-v0.32.0 finding 1.1: the near form (round limbs, hands, face, ears) adds triangles but stays in the
+    600 budget; LIFE3D_FORM=0 gives the 0.32.0 detailed person."""
+    on = [_detailed(c, seed=1)[1] for c in range(0, 64, 7)]
+    monkeypatch.setenv("LIFE3D_FORM", "0")
+    off = [_detailed(c, seed=1)[1] for c in range(0, 64, 7)]
+    assert all(a > b for a, b in zip(on, off))
+    assert max(on) <= 600 and np.mean(on) - np.mean(off) < 180

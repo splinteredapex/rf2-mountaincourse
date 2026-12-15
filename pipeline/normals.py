@@ -32,6 +32,7 @@ SMOOTH = {
     ("Walls", "rock"): ("ground", 50.0),            # rock at a cutting's foot: broken, but not a row of slabs
     ("Walls", "moor_bank"): ("ground", 72.0),       # the Mountain's cut slopes, in the moor's own ground material
     ("Spectators", "moor_bank"): ("ground", 72.0),
+    ("Walls", "moor_earth"): ("ground", 72.0),      # bare earth scars on those faces (scenery.mountain_scars)
     ("Hedges", "hedge"): ("hedge", 100.0),          # round over the top: a hedge has no arris
     ("Trees", "tree_bark_rough"): ("trunk", 100.0),
     ("Trees", "tree_bark_smooth"): ("trunk", 100.0),

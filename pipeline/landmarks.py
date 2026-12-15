@@ -289,6 +289,9 @@ class Landmarks:
                 elif kind == "board":
                     from landmark_models import name_board
                     name_board(self, it, lay, surface, P)
+                elif kind == "block_run":
+                    from landmark_models import block_run
+                    block_run(self, it, lay, surface, P)
                 elif kind == "totem":
                     from landmark_models import totem
                     totem(self, it, lay, surface, P)
@@ -724,7 +727,19 @@ class Landmarks:
         w = float(it.get("width_m", 0.4))
         o = sc.half[rows] + be + w / 2
         d = np.c_[sc.pe[rows] + side * sc.le[rows] * o, sc.pn[rows] + side * sc.ln[rows] * o]
-        awall(lay, d, float(it.get("height_m", 1.0)), w, it.get("look", "render_white"), surface, P, "Walls")
+        mat_ = it.get("material")
+        if mat_ and it.get("material_switch") and sc.c.get(it["material_switch"], True) is False:
+            mat_ = None
+        if mat_ and hasattr(sc, "_wall"):
+            # a wall in a scenery wall material, drawn as the survey's walls (texture, coping, near detail): the Swan's
+            # corner wall in wall_white, the whitewashed rubble the film shows (scenery.swan_wall_rubble; 2023 onboard
+            # 775.3-775.8 s), where the atlas look render_white drew smooth render. `note` names its coping.
+            note0_ = getattr(sc, "_edge_note", None)
+            sc._edge_note = it.get("note") or None
+            sc._wall(lay, d, float(it.get("height_m", 1.0)), w, mat_, surface, P, kind="Walls")
+            sc._edge_note = note0_
+        else:
+            awall(lay, d, float(it.get("height_m", 1.0)), w, it.get("look", "render_white"), surface, P, "Walls")
         if it.get("coping"):
             from landmark_models import bridge_piers
             bridge_piers(lay, d, float(it.get("height_m", 1.0)), w, it.get("look", "render_white"), surface, P, "Walls")
@@ -860,8 +875,10 @@ class Landmarks:
             length = abs(length)
             # a bridge a film shows differently from the default stone parapet (`styles:` entries, matched by
             # station_ref within within_m): e.g. Ballaugh Bridge, white railings on a low white wall
-            sty = next((s_ for s_ in it.get("styles") or []
-                        if abs(float(sc.st[k]) - float(sc.st[self._station_index(s_["station_ref"])])) <= float(s_.get("within_m", 40))), {})
+            # a style may name a scenery switch (`switch: key` or "!key"; landmark pass F, 15 Dec): the first style
+            # whose switch is on wins, so a remodel is listed before the style it replaces
+            sty = next((s_ for s_ in it.get("styles") or [] if switched_on(sc, s_)
+                        and abs(float(sc.st[k]) - float(sc.st[self._station_index(s_["station_ref"])])) <= float(s_.get("within_m", 40))), {})
             bi = {**it, **sty}
             h, w = float(bi.get("height_m", h0)), float(bi.get("width_m", w0))
             half_len = int((length / 2 + float(bi.get("extra_m", 3.0))) / step)
@@ -894,17 +911,41 @@ class Landmarks:
                                       estimated="", source="map, film", e=sc.pe[k], n=sc.pn[k]))
                 continue
             for side in sides:
-                o = sc.half[rows] + float(bi.get("gap_m", 0.4)) + w / 2
-                d = np.c_[sc.pe[rows] + side * sc.le[rows] * o, sc.pn[rows] + side * sc.ln[rows] * o]
+                sd_ = "L" if side > 0 else "R"
+                rows_s = rows
+                run = (bi.get("runs") or {}).get(sd_)
+                if run:                         # this side's parapet from / to (station_ref values; Ballaugh, pass F)
+                    a_, b_ = sorted(self._station_index(x_) for x_ in run)
+                    rows_s = np.arange(a_, b_ + 1) % (len(sc.st) - 1)
+                o = sc.half[rows_s] + float(bi.get("gap_m", 0.4)) + w / 2
+                d = np.c_[sc.pe[rows_s] + side * sc.le[rows_s] * o, sc.pn[rows_s] + side * sc.ln[rows_s] * o]
+                fl = (bi.get("flare") or {}).get(sd_)
+                if fl:
+                    d = bridge_flare(d, side, fl)
                 awall(lay, d, h, w, bi.get("look", "bridge_stone"), surface, P, "Walls")
+                cp_ = bi.get("coping")
+                if cp_:                         # a flat slab coping proud of both faces (Sulby Bridge, pass G)
+                    ch_ = float(cp_.get("h_m", 0.15))
+                    awall(lay, d, ch_, w + 2 * float(cp_.get("over_m", 0.06)), cp_.get("look", bi.get("look", "bridge_stone")),
+                          surface, P, "Walls", base=h, skirt=0.0)
                 if bi.get("piers", True):
                     from landmark_models import bridge_piers
                     bridge_piers(lay, d, h, w, bi.get("look", "bridge_stone"), surface, P, "Walls")
                 if bi.get("railings"):
                     import street_furniture as sf
-                    sf.railings(lay, d[::2], surface(d[::2, 0], d[::2, 1]) + h, P, look=bi["railings"],
-                                h=float(bi.get("railings_h_m", 0.7)))
-                self._parapet_ads(lay, rows, side, o, w, h, surface, P, bi)
+                    dr = d[::2] if not fl else d
+                    sf.railings(lay, dr, surface(dr[:, 0], dr[:, 1]) + h, P, look=bi["railings"],
+                                h=float(bi.get("railings_h_m", 0.7)), bars=float(bi.get("bars_m", 0.0)),
+                                post_every=float(bi.get("post_every_m", 2.0)), hoops=float(bi.get("hoops_m", 0.0)))
+                kp_ = bi.get("kerb_paint")
+                if kp_ is True or (isinstance(kp_, (list, tuple)) and sd_ in kp_):
+                    # black-and-white kerb blocks along the wall's road face (true: both sides, or a list of sides)
+                    import street_furniture as sf  # noqa: F811
+                    dk = np.c_[sc.pe[rows_s] + side * sc.le[rows_s] * (o - w / 2 - 0.08),
+                               sc.pn[rows_s] + side * sc.ln[rows_s] * (o - w / 2 - 0.08)]
+                    if len(dk) >= 2:
+                        sf.painted_kerb(lay, dk, surface(dk[:, 0], dk[:, 1]), P)
+                self._parapet_ads(lay, rows_s, side, o, w, h, surface, P, bi)
             self.rows.append(dict(name=f"Bridge: {nm}", type="road bridge", status="placed", station_m=f"{sc.st[k]:.0f}",
                                   offset_m="0.0", measured="named map point" if point else f"map bridge, {length:.0f} m",
                                   estimated=("bridge length, " if point else "") + "parapet height and stone",
@@ -1333,6 +1374,9 @@ def swap_looks(sc, it):
     for k in ("style", "model_opts"):
         if k in it:
             it[k] = rep(it[k])
+    for k in ("look", "roof_look"):             # a cabin's or stand's own looks (15 Dec: the Creg race box)
+        if isinstance(it.get(k), str):
+            it[k] = sw.get(it[k], it[k])
     it["_looks_swapped"] = True
     return it
 
@@ -1509,16 +1553,41 @@ def _ground_now(sc, mats, within=None):
     return have
 
 
-def awall(lay, d, h, w, look, surface, P, kind="Walls"):
-    """A wall along the polyline d in an atlas look (as Scenery._wall)."""
-    z = surface(d[:, 0], d[:, 1])
+def bridge_flare(d, side, fl):
+    """A parapet's end curving away from the road (landmark pass F, Ballaugh Bridge: SEEN 2023 onboard 564.4-564.7 s,
+    the right-hand wall sweeps round off the road at the crest). d: the run along the road (n x 2, riders' order);
+    side +1 left, -1 right; fl: {at: end | start, len_m, deg}: the arc's length and how far it turns away."""
+    at_end = fl.get("at", "end") != "start"
+    L, deg = float(fl.get("len_m", 6.0)), float(fl.get("deg", 60.0))
+    n = max(int(L / 0.8), 3)
+    p = d[-1] if at_end else d[0]
+    t = (d[-1] - d[-2]) if at_end else (d[0] - d[1])            # outward along the run
+    t = t / max(float(np.linalg.norm(t)), 1e-9)
+    # the turn away from the road: left side (+1) turns left of the riders' direction; at the start the run is walked
+    # backwards, so the sense flips
+    sgn = side * (1.0 if at_end else -1.0)
+    pts = []
+    for j in range(1, n + 1):
+        a = math.radians(deg) * j / n
+        ca, sa = math.cos(sgn * a), math.sin(sgn * a)
+        tt = np.array([t[0] * ca - t[1] * sa, t[0] * sa + t[1] * ca])
+        p = p + tt * (L / n)
+        pts.append(p.copy())
+    pts = np.array(pts)
+    return np.vstack([d, pts]) if at_end else np.vstack([pts[::-1], d])
+
+
+def awall(lay, d, h, w, look, surface, P, kind="Walls", base=0.0, skirt=0.2):
+    """A wall along the polyline d in an atlas look (as Scenery._wall). base: its foot this far above the ground (a
+    coping course on a wall, pass G); skirt: how far its faces reach below the foot."""
+    z = surface(d[:, 0], d[:, 1]) + base
     t = np.gradient(d, axis=0)
     t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
     nrm = np.c_[-t[:, 1], t[:, 0]] * (w / 2)
     L, R = d + nrm, d - nrm
     mid = d[len(d) // 2]
     for k in range(len(d) - 1):
-        zb0, zb1 = z[k] - 0.2, z[k + 1] - 0.2
+        zb0, zb1 = z[k] - skirt, z[k + 1] - skirt
         zt0, zt1 = z[k] + h, z[k + 1] + h
         nn = np.array([*nrm[k], 0.0])
         lay.look(kind, look, *mid, [P(*L[k], zb0), P(*L[k + 1], zb1), P(*L[k + 1], zt1), P(*L[k], zt0)], nn)
@@ -1527,4 +1596,4 @@ def awall(lay, d, h, w, look, surface, P, kind="Walls"):
                  np.array([0, 0, 1.0]), corners=False)
     for k, s in ((0, -1), (len(d) - 1, 1)):
         tt = np.array([*t[k], 0.0]) * s
-        lay.look(kind, look, *mid, [P(*L[k], z[k] - 0.2), P(*R[k], z[k] - 0.2), P(*R[k], z[k] + h), P(*L[k], z[k] + h)], tt)
+        lay.look(kind, look, *mid, [P(*L[k], z[k] - skirt), P(*R[k], z[k] - skirt), P(*R[k], z[k] + h), P(*L[k], z[k] + h)], tt)
