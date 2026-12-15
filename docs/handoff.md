@@ -1,10 +1,10 @@
 # Handoff between the cloud build and the Windows test
 
-## 15 Dec, day: read this first (0.29.0 in ModDev; 0.34.1 checked and backed up = tonight's export)
+## 15 Dec, day: read this first (0.29.0 in ModDev; 0.35.1 in build/lap = tonight's export)
 
 **Exports only on Chris's word** (CLAUDE.md). 0.29.0 stays in ModDev. Chris is at the gaming PC 15 Dec night: when he
-says so, export and install **0.34.1** (Chris's card 15 Dec: the plant-UV patch if checked; it is: film check = 0.34.0,
-0 regressions, pre-flight GO; backup `out/backup/build_lap_v0.34.1`; fallback 0.34.0), then he
+says so, export and install **0.35.1** (Chris's card 15 Dec afternoon: 0.35.1 over 0.34.1; film check 97.4 / 88.6 / 20,
+0 regressed like for like, pre-flight GO, export pre-flight 0 on build/lap; fallbacks 0.34.1, 0.34.0 in out/backup), then he
 runs `docs/lighting-test.md` (`windows/ibl_switch.py --legacy all` restores the old materials in seconds) and
 `docs/fps-run.md`. No standard renders after builds any more (Chris, 15 Dec).
 
@@ -19,9 +19,9 @@ fixed in **0.34.1** (one word, `veg_hedge` in write_obj's keep list).
 **0.33.0** (backup, review-v0.33.0: fit to export) is the fallback.
 
 **Tonight's export:** (1) no pipeline build during the export (it reads build/lap ~1 h 50); (2) rF2 closed;
-(3) `python windows/build_mod.py --moddev` > `out/logs/export_v0.34.1.log`, expect "GMT done", "PBR: 90/91 material
+(3) `python windows/build_mod.py --moddev` > `out/logs/export_v0.35.1.log`, expect "GMT done", "PBR: 90/91 material
 files", no "GMT OVER LIMIT"; (4) first load with `+trace=3`, exit cleanly; crash after `ps30_IBLStandard` ->
-`windows/ibl_switch.py --legacy all`. **build/lap holds 0.34.1 again (restored 15 Dec ~12:30; git_commit b36f394, Version=0.34.1): ready to export.
+`windows/ibl_switch.py --legacy all`. **build/lap holds 0.35.1 (copied from its backup 15 Dec ~15:45; git_commit 7d6892f, Version=0.35.1): ready to export.
 Do not build in the main checkout before the export.**
 
 **0.35.0 built, checked, backed up** (`out/backup/build_lap_v0.35.0`; not exported): 2022 car lap merged (paint,
@@ -33,7 +33,7 @@ barriers lost (fixed in 0.35.1); fps run should start at 11.5-15.5 km (worst cut
 `.claude/worktrees/build-0.35.1` so build/lap kept 0.34.1; not exported): barriers kept in front of backing edges,
 sliver join, Laurel Bank 2023 anchor (+48 m), bus bay v2, start crowd 45; 26 stale DDS gone. Worst view 1,274,643 /
 911; textures 2,205 MB. Film check 97.4 / 88.6 / 20; like for like vs 0.35.0 22 fixed, 0 regressed. Pre-flight GO.
-To export it: `rm -rf build/lap && cp -r out/backup/build_lap_v0.35.1 build/lap` (check Version=0.35.1).
+It is in build/lap now.
 
 **2022 car slow lap (Chris, 15 Dec: analyse frame by frame):** gFDvRHlwDPA, `work/video_car2022/` (never commit).
 Film `video_car2022` aligned (116 anchors), frames every 10 m, surveyed in four stretches: ~4,300 roadside and ~1,300
@@ -615,7 +615,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 
 ---
 
-Last updated: 15 Dec 2026, 15:30
+Last updated: 15 Dec 2026, 15:45
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## History: for the cloud build (v12)
