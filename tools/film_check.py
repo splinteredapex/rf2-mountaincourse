@@ -275,8 +275,13 @@ def _row_switch_on(r):
         return True
     import yaml
     sc = (yaml.safe_load((ROOT / "config/course.yaml").read_text(encoding="utf-8")) or {}).get("scenery") or {}
-    # "!key": the row counts only while scenery.key is off (the old reading a switch replaces; Handley's, 15 Dec)
-    return bool(sc.get(sw.lstrip("!"), True)) != sw.startswith("!")
+    # "!key": the row counts only while scenery.key is off (the old reading a switch replaces; Handley's, 15 Dec);
+    # "a&b": all terms hold (0.35.0, as pipeline/scenery.py switch_on)
+    for term in sw.split("&"):
+        term = term.strip()
+        if term and bool(sc.get(term.lstrip("!"), True)) == term.startswith("!"):
+            return False
+    return True
 
 
 def heights(build, out, growth=True):

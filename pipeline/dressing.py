@@ -1771,6 +1771,7 @@ class Dressing:
         # a cell: safety padding at the road, and what holds the crowd back.
         rows = [(q + 0.25 if q < 9 else q, *rest) for q, *rest in rows]
         points = []
+        own_sb = {}
         if self.film_on:
             # set-backs a reviewer measured in the film where the race-day row says "at the road" (review-v16s 1.4:
             # the Glen Helen blue barrier stood at the white line, the 2023 film has it 3-5 m back on a verge)
@@ -1780,6 +1781,7 @@ class Dressing:
             fixes = [(float(f_["from_m"]), float(f_["to_m"]), f_["side"], str(f_["setback"]), f_.get("match", "half"))
                      for f_ in c.get("setback_fixes") or []]
             for q, a, b, side_, value, layer, cls, hcl, sbk, notes, src in self.film.barrier_rows():
+                own_sb[(side_, round(min(a, b), 1), round(max(a, b), 1), notes)] = sbk     # the film row's own set-back
                 for f0, f1, fs, fsb, fm in fixes:
                     ov = min(b, f1) - max(a, f0)
                     if fs in (side_, "B") and (ov > 0.5 * max(b - a, 1.0) or (fm == "overlap" and ov >= min(5.0, b - a))):
@@ -1963,8 +1965,14 @@ class Dressing:
                         o_ = near - 0.08 - depth_r / 2                              # on the pit wall, not out on the verge
                     far_ = c.get("far_setback") or {}
                     keep_ = np.ones(len(k), bool)
+                    # own_setback (0.35.0, review-v0.34.0 section 2, 37,690-37,700 R): the rule reads the film row's own
+                    # set-back, not one a setback_fixes entry gave it. The fix 37,706-37,760 R (5+, match overlap) takes
+                    # the row 37,692-37,712 R "at junction corner" (set-back 0) whole, as it meant to ("the row's part along
+                    # the hedge stays at the hedge"); far_setback then dropped every point the garden hedge (2 m) pulled
+                    # in, and the blue tarpaulin barrier at the kerb (SEEN 2023 onboard 762.95 s) was lost. false = as 0.34.0
+                    own_ = own_sb.get((side_, round(a, 1), round(b, 1), notes), sbk) if far_.get("own_setback", False) else sbk
                     if far_.get("enabled", False) and not padded and back >= float(far_.get("min_back_m", 3.0)) \
-                            and not pitwall[k].all():
+                            and back_m.get(own_, 0.9) >= float(far_.get("min_back_m", 3.0)) and not pitwall[k].all():
                         # review-v0.32.0 finding 5 (Sulby Bridge 32,220 R): a run the film sets 3-5 m or more back stands
                         # there or not at all; where a wall or hedge closer than share x its setback would pull it to the
                         # kerb (the run's ends are ESTIMATED +-10 m), that point is dropped, not moved onto the verge the

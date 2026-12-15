@@ -894,7 +894,12 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
              boards, no wall over them; from 59,967 the 2023 row's ivy hedge about 1.2 m. 0.19.2 inferred a high stone wall
              (edge behind barrier from a neighbour: the 2025 row 59,931-59,977, low confidence, 'dark stone wall top-left')
              and drew it as a 2-3 m wall. ESTIMATED: hedge at mid height"}
-    - {from_m: 59250, to_m: 59480, side: R, value: hedge, height: mid, setback: "2", enabled: true,
+    # 0.35.0 (switch nook_refit_fixes): re-placed to the Nook re-fit, from the estate-road mouth's end (2023 row
+    # 59,258-59,270) to the clipped hedge's end at the brick pier, 59,468 (2023 row 59,270-59,468; frame at 59,465, 1227.14 s). SEEN. The entry
+    # below it is the 0.34.0 one, kept for the switch.
+    - {from_m: 59270, to_m: 59468, side: R, value: hedge, height: mid, setback: "2", switch: nook_refit_fixes,
+       why: "Bedstead to the Nook, right: clipped hedge behind the verge from the estate-road mouth to the pale house's pier (2023 onboard 1222.7-1227.1 s at the re-fit's stations; review-v0.34.0 section 2)"}
+    - {from_m: 59250, to_m: 59480, side: R, value: hedge, height: mid, setback: "2", enabled: true, switch: "!nook_refit_fixes",
        why: "Bedstead to the Nook, right (capture review 0.19.2 worst 4-5): SEEN 2023 onboard 1225.8-1227.4 s and 2025
              1013.3-1014.6 s, a clipped hedge about 1 m high behind a grass verge about 2 m wide, the long brick building
              (data/building_fronts.csv b190d153) open to view over it. 0.19.2 drew the 2023 rows' 'hedge on low bank'
@@ -1686,6 +1691,37 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # data/edge_heights_film.csv (switch braddan_bridge_wall_end), 2,750-2,788 R. ESTIMATED: 0.75 m, its ends +-5 m.
   # false = as 0.32.0 (the railing's plinth to 2,762).
   braddan_bridge_wall_end: true
+  # braddan_wall_hedge (0.35.0, review-v0.34.0 section 2, regression 2,770-2,780 R): the wall row above replaced the
+  # survey's hedge with the wall alone. SEEN 2023 onboard 81.1-82.3 s (frames at true 2,745, 2,760, 2,775 and 2,790):
+  # dense hedge and shrubs rise right behind the low coped wall, trees over them (row 2,762-2,856 R "tall green hedge and
+  # trees ... a low stone wall in places"). The row now carries the hedge behind the wall (top "h", to hedge_total_m).
+  # ESTIMATED: the hedge's total 2.5 m. false = the wall alone, as 0.34.0.
+  braddan_wall_hedge: true
+  # nook_refit_fixes (0.35.0, review-v0.34.0 section 2, plan 3): the Nook/Governor's film re-fit (0.34.0) moved the 2023
+  # rows 5-56 m, but the hand fixes written to the old stations stayed and ran over the re-placed estate-road mouths.
+  # Re-placed against the 2023 and 2025 frames at their true stations (tools/film_survey.py frame): the hedge fix and the
+  # clipped-hedge height row now end where the 2023 frame at 59,465 (1227.14 s) shows the clipped hedge stop at a brick
+  # pier, the hedge fix starts after the estate-road mouth (2023 frames at 59,245 and 59,255, 1222.1-1222.3 s: the
+  # mouth with its guard rail and seated spectators), and the pale house's front 59,468-59,480 R is drawn as the low wall
+  # with fence panels both films show (2023 59,465-59,485, 1227.1-1227.6 s: concrete panels; 2025 59,470, 1015.5 s: "brick
+  # wall with fence panels"). false = the 0.34.0 rows.
+  nook_refit_fixes: true
+  # survey_fix_exact_ends (0.35.0, review-v0.34.0 section 2, Kirk Michael 23,140 L): a hand fix or frame-height row ends
+  # to the metre; the rest of a 10 m cell it only touches keeps the survey rows' edge (scenery._survey_edges). false =
+  # whole cells, as 0.34.0.
+  survey_fix_exact_ends: true
+  # bridge_runs_lap_stations (0.35.0, review-v0.34.0 section 2, Sulby Bridge 32,240 R): a bridge style's `runs`
+  # (config/landmarks.yaml) are film-survey stations, read on the lap's stations, not the map line's (2-7 m apart on
+  # the closed lap). false = map stations, as 0.34.0.
+  bridge_runs_lap_stations: true
+  # leaf_card_trim (0.35.0, review-v0.34.0 finding 4, plan 5: 2,000 m 14.97 -> 16.97 screens of cut-out overdraw): crown and
+  # cluster cards cut to the opaque part of their drawing (data/atlas_trim.json, tools/atlas_trim.py on the 0.34.0
+  # atlases: 85 % and 83 % of the cell rect kept on average, alpha >= 8 of 255 plus 2 % margin), the same UVs, corner
+  # normals and tints where cut, so the same texels show (COMPUTED). The 0.34.0 rise was a redraw of the trees at
+  # 1.9-2.3 km (1,806 -> 1,878 crown cards in Trees_009, a few crowns now 7-11 m off the road at 2,006-2,037), not
+  # tree_form_v2_fix (textures only) or the crowns' geometry. textures.py warns if a drawing outgrows its box.
+  # enabled: false = full cells, as 0.34.0.
+  leaf_card_trim: {enabled: true, file: data/atlas_trim.json}
   # A hedge whose height is read off a frame is not held to hedge_max_m (2.6 m; the rule that turns a taller hedge into
   # trees). 0.30.0: Milntown 36,621-36,680 R (frame 3.5 m; 2023 onboard 742.0-742.4 s, the ivy hedge bank rising well
   # over the rider; 2025 604.4 s "tall bank") was cut to 2.6 m and measured 2.7-3.1 m in the 0.29.0 film check, about 0.5 m
@@ -1792,6 +1828,15 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       # side road the film shows on the right is at about 180-186 m (17.5 s; the map's service road at 186 R, kept).
       # 2025 onboard 22.7-24.8 s: no opening either (rows 164-220 wall, 220-350 trees).
       - {at_m: 224, side: R, drop: true, enabled: true, why: "Park Avenue mouth not in the films (2023 18.1-18.6 s): the hedge runs on"}
+      # Governor's approach, left (0.35.0, scenery.nook_refit_fixes; review-v0.34.0 section 2, 59,780 L): the map's service
+      # track meets at 59,786 L with a 7 m open mouth, which took the grass bank out of 59,780-59,790 (lap: bank only at
+      # 7.1 m). SEEN 2023 onboard 1236.5-1236.9 s (frames at true 59,775 and 59,785): the grass bank with ferns runs on
+      # unbroken at the kerb (rows 59,581-59,774 and 59,774-59,821 L, high); the only way off on the left is a closed
+      # five-bar field gate with a stone pier in a post-and-rail fence at the bank line (frames at 59,740-59,750,
+      # 1235.5-1235.8 s), no open mouth. ESTIMATED: that the gate is this track's (the 2023 alignment between the anchors
+      # at 59,527 and 59,847 may run up to 30 m off here); the gate itself is not modelled.
+      - {at_m: 59786, side: L, drop: true, enabled: true, switch: nook_refit_fixes,
+         why: "Governor's approach: a closed field gate at the bank line, no open mouth (2023 1235.5-1236.9 s): the bank runs on"}
       # Braddan Bridge, right: the two trunk mouths (2,627 and 2,640 R, 21 m each) cut the tall rubble retaining wall at
       # 2,616. SEEN 2023 onboard 74.6 s and 75.2 s: the wall, with the spectator scaffold on it, runs on to the corner at
       # about 2,635 (the 2023 row 2,594-2,635 R stone_wall, high), where the wide mouth opens (row 2,635-2,671 R).

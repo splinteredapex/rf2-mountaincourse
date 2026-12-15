@@ -267,8 +267,21 @@ def fix_on(c, f_):
     `switch: <scenery key>`, that key is not false (15 Dec, landmark pass E: each fix behind its own switch)."""
     if not f_.get("enabled", True):
         return False
-    key = f_.get("switch")
-    return not key or c.get(key, True) is not False
+    return switch_on(c, f_.get("switch"))
+
+
+def switch_on(c, sw):
+    """A row's or entry's `switch`: empty = always; `key` = while scenery.key is not false; `!key` = while it is false
+    (the old reading a switch replaces); terms joined by `&` must all hold (0.35.0: a re-placed row that needs both its
+    own switch and the one it already had, e.g. `braddan_bridge_wall_end&braddan_wall_hedge`)."""
+    for term in str(sw or "").split("&"):
+        term = term.strip()
+        if not term:
+            continue
+        on = c.get(term.lstrip("!"), True) is not False
+        if on == term.startswith("!"):
+            return False
+    return True
 
 
 def film_edge_cells(path):
@@ -1182,7 +1195,7 @@ class Scenery:
         if not jf_.get("enabled", False):
             return None
         for f_ in jf_.get("entries") or []:
-            if f_.get("enabled", True) and f_.get("side") == side and \
+            if f_.get("enabled", True) and switch_on(self.c, f_.get("switch")) and f_.get("side") == side and \
                     abs(float(f_["at_m"]) - station_m) <= float(f_.get("near_tol_m", 8.0)):
                 return f_
         return None
@@ -1287,6 +1300,13 @@ class Scenery:
         BARE_STRAW[0] = bool(self.c.get("bare_straw", False))
         import trees as _trees
         _trees.GRASS_MAX_M[0] = self.c.get("grass_card_max_m")
+        # scenery.leaf_card_trim (0.35.0, review-v0.34.0 finding 4): crown and cluster cards cut to their drawing's opaque
+        # part (trees.TRIM, data/atlas_trim.json); off = the full cells, as 0.34.0
+        lct_ = self.c.get("leaf_card_trim") or {}
+        _trees.TRIM.clear()
+        if lct_.get("enabled", False):
+            _trees.load_trim(self.root / lct_.get("file", "data/atlas_trim.json"))
+            self.stats["leaf_card_trim_cells"] = sum(len(v_) for v_ in _trees.TRIM.values())
         BALES_AS[0] = str(self.c.get("bales_as", "sheeted"))
         P = lambda e, n, z: np.array([e - e0, n - n0, z - z0])  # noqa: E731
         up = np.array([0, 0, 1.0])
@@ -6616,6 +6636,7 @@ class Scenery:
         if self.c.get("edge_behind_barriers", True):
             rows_ = self._behind_barriers(rows_)
         newer = []
+        best_span = {}                      # (side, 10 m cell) -> stations of the row that won it (survey_fix_exact_ends)
         mww_on = bool((self.c.get("mountain_white_walls") or {}).get("enabled", False))
         for r in rows_:
             if r["kind"] != "edge" or r["value"] not in SURVEY_EDGE:
@@ -6748,6 +6769,7 @@ class Scenery:
                     if q > best.get((side, c10), (0,))[0]:
                         best[(side, c10)] = (q, r["value"], r["height"], r["setback"], topf, rail, tcode)
                         cell_note[(side, c10)] = nt_
+                        best_span[(side, c10)] = (a, b)
         # the newer film wins for what changes year to year (fences, rails, barriers, an open verge), but only over
         # a cell whose edge is itself one of those: walls, banks and hedges do not come and go (review-v16j plan 2)
         n_new = 0
@@ -6791,6 +6813,14 @@ class Scenery:
         # wall was inferred behind the dip's race boards). value from SURVEY_EDGE (an open value draws nothing and keeps
         # the fill rules off); stations as the survey's. Delete an entry = the rows' edge again.
         n_fix = 0
+        # scenery.survey_fix_exact_ends (0.35.0, review-v0.34.0 section 2: Kirk Michael 23,140 L): a fix (or a frame-height
+        # row below) claims every 10 m cell it touches, so a fix ending at 23,146 kept the film's rubble wall out of
+        # 23,146-23,150 (the wall began 4 m late). With this on, the stations of a touched cell that no fix covers keep the
+        # edge the survey row that won the cell gives them, where that row reaches them; elsewhere (the rows gave the cell
+        # nothing, or their row starts further on) the fix's claim stands as before. false = as 0.34.0 (whole cells).
+        exact_ = bool(self.c.get("survey_fix_exact_ends", False))
+        best_base_ = dict(best)
+        claims_ = {}                        # (side, 10 m cell) -> [(from, to, tuple)], in the order drawn (last wins)
         for f_ in self.c.get("survey_edge_fixes") or []:
             if not fix_on(self.c, f_) or f_.get("value") not in SURVEY_EDGE:
                 continue
@@ -6800,6 +6830,7 @@ class Scenery:
                     # finding 3: galvanised tubular rails and mesh, "metal_grey+V|TOP"); none by default
                     best[(side, c10)] = (6, f_["value"], f_.get("height", ""), str(f_.get("setback", "")), f_.get("top", ""),
                                          str(f_.get("rail", "")), "")
+                    claims_.setdefault((side, c10), []).append((float(f_["from_m"]), float(f_["to_m"]), best[(side, c10)]))
                     cell_note[(side, c10)] = f_.get("why", "")
                     if f_.get("wall_behind") and self.c.get("survey_edge_wall_behind", True):
                         cell_behind[(side, c10)] = f_["wall_behind"]
@@ -6821,9 +6852,9 @@ class Scenery:
                     continue
                 # switch (15 Dec, mountain faces pass): a row naming a scenery switch is drawn only while it is on
                 # (scenery.film_hedge_heights_v2: the hedges found lower than the films lap-wide)
-                sw_ = (f_.get("switch") or "").strip()
-                # "!key": the row is drawn only while scenery.key is off (the old reading a switch replaces; Handley's)
-                if sw_ and bool(self.c.get(sw_.lstrip("!"), True)) == sw_.startswith("!"):
+                # "!key": the row is drawn only while scenery.key is off (the old reading a switch replaces; Handley's);
+                # "a&b": both (switch_on)
+                if not switch_on(self.c, f_.get("switch")):
                     continue
                 top_ = (f_.get("top") or "").strip()
                 if (f_.get("hedge_total_m") or "").strip():
@@ -6849,6 +6880,7 @@ class Scenery:
                 for side in ("L", "R") if f_["side"] == "B" else (f_["side"],):
                     for c10 in range(max(0, int(float(f_["from_m"]) // 10)), min(n10, int(np.ceil(float(f_["to_m"]) / 10)))):
                         best[(side, c10)] = (6, f_["value"], "high", str(f_.get("setback") or "1"), top_, "", tr_fh)
+                        claims_.setdefault((side, c10), []).append((float(f_["from_m"]), float(f_["to_m"]), best[(side, c10)]))
                         cell_note[(side, c10)] = f_.get("notes", "")
                         cell_behind.pop((side, c10), None)
                         n_fh += 1
@@ -6871,6 +6903,25 @@ class Scenery:
             tfc = np.array([g[4] if g else "" for g in got], dtype=object)[cell]
             rlc = np.array([g[5] if g and len(g) > 5 else "" for g in got], dtype=object)[cell]
             trc = np.array([g[6] if g and len(g) > 6 else "" for g in got], dtype=object)[cell]
+            if exact_:
+                # survey_fix_exact_ends: per station in the cells a fix covers only in part (see above)
+                for (sd_, c10), cl_ in claims_.items():
+                    if sd_ != side or all(lo_ <= c10 * 10 and hi_ >= c10 * 10 + 10 for lo_, hi_, _ in cl_):
+                        continue
+                    for i_ in np.nonzero(cell == c10)[0]:
+                        s_ = float(st0[i_])
+                        t_ = next((t for lo_, hi_, t in reversed(cl_) if lo_ <= s_ < hi_), None)
+                        if t_ is None:
+                            t_ = best_base_.get((side, c10))
+                            sp_ = best_span.get((side, c10))
+                            if t_ is None or sp_ is None or not (sp_[0] <= s_ < sp_[1]):
+                                # the rows gave the cell nothing, or the row that won it does not reach this station
+                                # (Sulby 32,250-32,253 R: the wall row starts at 32,253): the fix's claim stands
+                                continue
+                            self.stats["survey_fix_exact_ends_m"] = self.stats.get("survey_fix_exact_ends_m", 0.0) + step
+                        val[i_], hcl[i_], sbk[i_], tfc[i_] = t_[1], t_[2], t_[3], t_[4]
+                        rlc[i_] = t_[5] if len(t_) > 5 else ""
+                        trc[i_] = t_[6] if len(t_) > 6 else ""
             # scenery.ivy_face.stone_base (15 Dec): a low stone face under an ivy face where the frames show it (data/
             # ivy_stone_base.csv); "#h#" in the flags, per sample, so a run splits where the stone starts and ends
             for a_, b_, bh_ in self._ivy_stone_rows(side):
