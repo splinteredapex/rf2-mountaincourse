@@ -2774,7 +2774,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 52255,52276,L,furniture,cars,,5+,2 or 3 vehicles parked by Brandywell shelter; seen at distance,low,video_2023,1079.8,1080.4
 52265,52279,L,marshal,marshals,,5+,3 or 4 in orange standing by the shelter; yellow items beside them,high,video_2023,1080.1,1080.5
 52269,52269,L,marshal,hut,,5+,Brandywell: stone shelter with hipped roof on far side of junction mouth,high,video_2023,1080.2,1080.2
-52279,52349,L,barrier,air_fence,mid,5+,"Brandywell: blue air fence in a continuous run across the junction mouth, beyond the hatched area; no lettering readable; yellow items at hut end",high,video_2023,1080.5,1082.3
+52279,52349,L,barrier,air_fence,mid,5+,"Windy Corner (labelled Brandywell until 15 Dec; the 2022 road-car film pass places it at Windy): blue air fence in a continuous run across the junction mouth, beyond the hatched area; no lettering readable; yellow items at hut end",high,video_2023,1080.5,1082.3
 52312,52341,R,people,unclear@,,1,2 small dark shapes at road edge by reflector post after junction; could be people sitting or objects,low,video_2023,1081.4,1082.1
 52341,54293,R,people,none@,,,,high,video_2023,1082.1,1119.6
 52349,52349,L,barrier,tyre_stack,mid,5+,dark stack at far end of blue air fence; tyres or black bales,low,video_2023,1082.3,1082.3
@@ -2805,7 +2805,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 54241,54322,R,barrier,red_white_blocks,low,0,red-and-white striped row at right road edge seen ahead; may be painted kerb not blocks,low,video_harrison,923.9,925.9
 54293,54406,R,people,few@behind_barrier,,5+,a few figures among parked cars and campervans behind blocks; cannot count,low,video_2023,1119.6,1123.1
 54296,54296,R,marshal,marshals,,5+,2 in orange standing left of the shelter,high,video_2023,1119.7,1119.7
-54302,54302,R,marshal,hut,,5+,Windy Corner: stone shelter with hipped roof on inside of bend,high,video_2023,1119.9,1119.9
+54302,54302,R,marshal,hut,,5+,Keppel Gate (labelled Windy Corner until 15 Dec; the 2022 road-car film pass): stone shelter with hipped roof on inside of bend,high,video_2023,1119.9,1119.9
 54311,54385,R,barrier,red_white_blocks,mid,3-5,"Windy Corner: row of large red and white blocks along edge of gravel area inside the bend, on road side of parked cars; dark shapes behind first blocks",high,video_2023,1120.2,1122.5
 54322,55433,R,barrier,none,,,,high,video_harrison,925.9,944.5
 54320,54320,R,furniture,portaloo,,5+,blue cabin right of Windy Corner shelter; portaloo or small store,med,video_2023,1120.5,1120.5

@@ -166,6 +166,7 @@ RAIL_BARS = re.compile(r"vertical[- ]bars?|palisade|bar railings", re.I)    # ra
 RAIL_PIERS = re.compile(r"\b(?:stone|slate|brick|gate)?[- ]?(?:piers|pillars)\b", re.I)     # railings between piers
 RAIL_FENCE = re.compile(r"post[- ]and[- ]rail|rail(ed)? fence|timber rails?\b|ranch|two-rail|three-rail|\brails\b", re.I)
 NEWER_FILM = "video_harrison"   # the 2025 onboard: newer than the 2023 primary
+BACKING_FILM = "video_car2022"  # the April 2022 road-car lap: open roads, so the edge behind a race barrier (barrier_backing_from_film)
 CHANGES = {"fence_post_wire", "fence_timber", "railings", "armco", "open_grass", "open_moor", "open_verge"}   # come and go
 SURVEY_SETBACK = {"0": 0.2, "1": 1.0, "2": 2.0, "3-5": 4.0, "5+": 6.0}
 
@@ -6137,6 +6138,8 @@ class Scenery:
                 continue                           # furniture audit: placed from the films instead (config/course.yaml)
             if self._log_row_skipped(r):
                 continue                           # one log row the 2023 film contradicts (scenery.log_skip_rows)
+            if not switch_on(self.c, r.get("switch")):
+                continue                           # a row behind a scenery switch (15 Dec, 2022 road-car film pass)
             race = r["race_only"] == "1"
             if race and not self.c["race_day"]:
                 continue
@@ -6199,6 +6202,17 @@ class Scenery:
                         hk = sf.hut_kind(notes, race)
                         sf.marshal_hut(lay, x, y, z, t, f, P, kind_of=hk, race=race or hk == "caravan",
                                        h=h_row if hk != "hut" else None)
+                    elif ft in ("bus_shelter", "masonry_shelter") and r.get("switch"):
+                        # a row the 2022 road-car film added (15 Dec): its look from its notes, as _survey_furniture
+                        kw = {"h": h_row} if h_row else {}
+                        if ft == "bus_shelter" and re.search(r"timber|wood", notes, re.I):
+                            kw["look"] = "pole_wood"
+                        elif ft == "masonry_shelter":
+                            kw["look"] = "stone_manx" if re.search(r"\bstone\b", notes, re.I) else \
+                                "render_cream" if re.search(r"cream", notes, re.I) else "render_white"
+                            if re.search(r"dark", notes, re.I):
+                                kw["roof"] = "slate_dark"
+                        sf.POINT[ft](lay, x, y, z, t, f, P, **kw)
                     elif ft in ("milestone", "bus_shelter", "windsock"):
                         sf.POINT[ft](lay, x, y, z, t, f, P, **({"h": h_row} if h_row else {}))
                     else:
@@ -6888,8 +6902,12 @@ class Scenery:
                 for c10 in range(max(0, int(float(f_["from_m"]) // 10)), min(n10, int(np.ceil(float(f_["to_m"]) / 10)))):
                     # rail: a railing on the fix's wall, as the survey rows' "look|TOP" (Braddan Bridge right, review-v0.28.0
                     # finding 3: galvanised tubular rails and mesh, "metal_grey+V|TOP"); none by default
+                    # notes (15 Dec, 2022 road-car film pass): what grows on a fix's bank, hedge or rock face, read as a survey
+                    # row's note (verdure.traits; Glen Helen's rock cutting under ferns and moss); none = no traits, as before
+                    tr_fix = verdure.traits(f_["value"], f_["notes"]) if f_.get("notes") and self.c.get("film_verdure", True) \
+                        and f_["value"] in ("sod_bank", "hedge_bank", "hedge", "rock_cutting") else ""
                     best[(side, c10)] = (6, f_["value"], f_.get("height", ""), str(f_.get("setback", "")), f_.get("top", ""),
-                                         str(f_.get("rail", "")), "")
+                                         str(f_.get("rail", "")), tr_fix)
                     claims_.setdefault((side, c10), []).append((float(f_["from_m"]), float(f_["to_m"]), best[(side, c10)]))
                     cell_note[(side, c10)] = f_.get("why", "")
                     if f_.get("wall_behind") and self.c.get("survey_edge_wall_behind", True):
@@ -7387,8 +7405,11 @@ class Scenery:
                             self._fringe_rise = None
                             if rlc[sub[0]].endswith("|TOP") and self.c.get("survey_railings", True):
                                 dt_ = dd[p0:p0 + 101]       # rail height above the wall ESTIMATED 0.6 m
-                                sf.railings(lay, dt_, surface(dt_[:, 0], dt_[:, 1]) + h, P, h=0.6,
-                                            look=rlc[sub[0]].split("|")[0].replace("+P", "").replace("+V", ""),
+                                # "+H<m>" in the look: the rail's own height (15 Dec, 2022 road-car film pass: the tall
+                                # mesh fence on the Kirk Michael school wall, 22,819-22,894 R); none = 0.6 m, as before
+                                rh_ = re.search(r"\+H([\d.]+)", rlc[sub[0]])
+                                sf.railings(lay, dt_, surface(dt_[:, 0], dt_[:, 1]) + h, P, h=float(rh_.group(1)) if rh_ else 0.6,
+                                            look=re.sub(r"\+H[\d.]+", "", rlc[sub[0]].split("|")[0]).replace("+P", "").replace("+V", ""),
                                             **({"bars": 0.08, "post_every": 2.0} if "+V" in rlc[sub[0]] else {}))
                                 if "+P" in rlc[sub[0]]:
                                     self.stats["survey_rail_piers"] = self.stats.get("survey_rail_piers", 0) + \
@@ -7922,11 +7943,40 @@ class Scenery:
                 by_side.setdefault(sd, []).append((m_, r))
         for sd in by_side:
             by_side[sd].sort(key=lambda t: t[0])
-        out_, n_note, n_near = [], 0, 0
+        # scenery.barrier_backing_from_film (15 Dec, 2022 road-car film pass; docs/film-2022-car-findings-1.md CONTRADICTS 3):
+        # the April 2022 road-car lap (open roads, no race barriers) saw the permanent edge itself along 0.85 km where the
+        # race films saw only barriers (2,660-2,770 L, 9,400-9,480 L, 10,560-10,620 R ...). Its solid edge rows over the
+        # barrier's stretch and side are the edge behind it, clipped to the barrier row, before the barrier's notes or a
+        # neighbour. At low confidence, so a race film row that saw the edge itself still wins. SEEN (2022): the edge;
+        # ESTIMATED: that it still stands behind the barrier. false = notes and neighbours only, as staging-0.35.
+        backing = {}
+        if self.c.get("barrier_backing_from_film", True):
+            for r in rows_:
+                if r.get("film") == BACKING_FILM and r["kind"] == "edge" and SURVEY_EDGE.get(r["value"]) and \
+                        r.get("confidence") in ("med", "high"):
+                    for sd in ("L", "R") if r["side"] == "B" else (r["side"],):
+                        backing.setdefault(sd, []).append((*sorted((float(r["station_from_m"]), float(r["station_to_m"]))), r))
+        out_, n_note, n_near, n_film = [], 0, 0, 0
         for r in rows_:
             out_.append(r)
             if r["kind"] != "edge" or r["value"] != "barrier_temp":
                 continue
+            if backing:
+                a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
+                got_ = 0.0
+                for sd in ("L", "R") if r["side"] == "B" else (r["side"],):
+                    for a2, b2, q in backing.get(sd, []):
+                        lo_, hi_ = max(a, a2), min(b, b2)
+                        if hi_ - lo_ < 5.0:
+                            continue
+                        out_.append({**q, "side": sd, "station_from_m": f"{lo_:.0f}", "station_to_m": f"{hi_:.0f}",
+                                     "film": r["film"], "confidence": "low",
+                                     "notes": f"{q.get('notes', '')} | edge behind barrier from {BACKING_FILM} "
+                                              f"({q.get('t_from_s', '')} s)"})
+                        got_ += hi_ - lo_
+                        n_film += 1
+                if got_ >= 0.8 * (b - a) * (2 if r["side"] == "B" else 1):
+                    continue                    # the 2022 film covers the barrier's stretch: no guess from notes or neighbours
             v = next((val for pat, val in named if re.search(pat, r.get("notes", ""), re.I)), None)
             if v:
                 n_note += 1
@@ -7941,7 +7991,7 @@ class Scenery:
                     out_.append({**r, "side": sd, "value": q["value"], "height": q["height"], "setback": q["setback"],
                                  "confidence": "low", "notes": r.get("notes", "") + " | edge behind barrier from a neighbour"})
                     n_near += 1
-        self.stats["survey_edge_behind_barrier"] = {"from_notes": n_note, "from_neighbour": n_near}
+        self.stats["survey_edge_behind_barrier"] = {"from_notes": n_note, "from_neighbour": n_near, "from_film": n_film}
         return out_
 
     def _gateposts(self, gaps, st0, surface, P, lay):

@@ -55,6 +55,7 @@ FEATURES = {
     "trees_dense", "trees_sparse", "gorse_moor", "grass_field", "garden",
     # street furniture
     "lamp_post", "telegraph_pole", "road_sign", "bus_shelter", "phone_box", "post_box", "bench",
+    "masonry_shelter", "traffic_signals",
     "milestone", "pub_or_shop", "church", "house",
     # race-only (race_only must be 1)
     "straw_bales", "air_fence", "marshal_post", "banner", "spectator_fence", "temp_barrier",
@@ -546,8 +547,8 @@ def cmd_transcript(a):
 def check_reference(path: Path = REFERENCE) -> list[str]:
     errs = []
     df = pd.read_csv(path, dtype=str).fillna("")
-    if list(df.columns) != COLUMNS:
-        return [f"columns must be {COLUMNS}"]
+    if list(df.columns) not in (COLUMNS, COLUMNS + ["switch"]):
+        return [f"columns must be {COLUMNS} (optionally then 'switch', a scenery switch the row stands behind)"]
     for i, r in df.iterrows():
         row = i + 2
         try:

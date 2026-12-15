@@ -433,6 +433,9 @@ class Signs:
         for r in csv.DictReader(path.open(encoding="utf-8")):
             if r["verdict"] not in ("keep", "add"):
                 continue
+            sw_ = (r.get("switch") or "").strip()      # a row behind a scenery switch (15 Dec, 2022 road-car film pass)
+            if sw_ and (getattr(self.sc, "c", None) or {}).get(sw_, True) is False:
+                continue
             i = self.row_of(float(r["map_station_m"] or r["station_m"]))
             if i is None:
                 continue
@@ -935,7 +938,22 @@ class Signs:
             xm = c["x_height_m"]["mile_board"]
             fin = float(getattr(self.sc, "finish_m", 0.0))       # miles count from the timing line, not station 0
             org = fin % lap_m
+            # signs.mile_boards_film (15 Dec, 2022 road-car film pass; scenery.car2022_mile_plates): the plates the 2022
+            # road-car film shows, at its station and side, in place of the rule's whole mile for those miles
+            film_ = {} if (getattr(self.sc, "c", None) or {}).get("car2022_mile_plates", True) is False else \
+                {int(r_["mile"]): r_ for r_ in c.get("mile_boards_film") or [] if r_.get("enabled", True)}
+            for mile, r_ in sorted(film_.items()):
+                i = self.row_of(float(r_["station_m"]))
+                if i is None:
+                    continue                                 # outside this section
+                face = self.text_face("mile_board", (str(mile),), xm, min_w=0.35, pad=xm * 1.2, **self.board_style())
+                self.add(i, 1 if r_.get("side", "L") == "L" else -1, 1, [face],
+                         basis=f"seen (video_car2022 {r_.get('t_s', '')} s; signs.mile_boards_film)",
+                         what="mile_board", text=str(mile), prio=7, h0=None if self.by_kind else 0.9)
+                self.stats["mile_boards_film"] = self.stats.get("mile_boards_film", 0) + 1
             for mile in range(1, int(lap_m / 1609.344) + 1):
+                if mile in film_:
+                    continue                                 # placed from the film above
                 i = int(np.argmin(np.abs(self.s_map - (org + mile * 1609.344) % lap_m)))
                 if abs(float(self.s_map[i]) - (org + mile * 1609.344) % lap_m) > 5.0:
                     continue                                 # a section build: that mile is outside it
@@ -980,6 +998,14 @@ class Signs:
                 self.recs = [q for q in self.recs if not (q["side"] == side and q["d"] == d_ and q["prio"] > 0 and
                                                           min(abs(q["i"] - i), self.n - abs(q["i"] - i)) <= reach)]
                 self.stats["manual_dropped"] = self.stats.get("manual_dropped", 0) + before - len(self.recs)
+                continue
+            if kind == "belisha":
+                # a Belisha beacon at a zebra the map does not have (15 Dec, 2022 road-car film pass: Kirk Michael's zebra
+                # at 22,980, car2022 1330.3 s; the 2023 paint row 22,967): the same beacon as at a mapped zebra
+                self.recs.append(dict(i=i, side=side, d=0, front=[], rear=[], basis=f"{r['basis']} (data/signs_manual.csv)",
+                                      what="belisha", text=r["notes"], prio=0, f=None, pos=None, off=0.45, h0=None,
+                                      posts="belisha", ignore_gap=True))
+                self.stats["manual"] = self.stats.get("manual", 0) + 1
                 continue
             if kind == "warn" and (r.get("size_mm") or "").strip():
                 h_ = float(r["size_mm"]) / 1000          # a small triangle (pass G: Ballaugh's, tied to the railing)

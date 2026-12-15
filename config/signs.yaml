@@ -110,6 +110,29 @@ course_boards: {bg: [214, 72, 32], fg: [255, 255, 255], band: [22, 32, 64], band
 corner_boards: true            # name board 15 m before each named corner (data/pace_notes.csv, confidence high)
 corner_board_before_m: 15
 mile_boards: true              # mile number board at each whole mile from the timing line (sections.lap.finish_m)
+# The TT mile plates where the 2022 road-car film shows them (15 Dec; docs/film-2022-car-findings-1.md to -3.md; switch
+# scenery.car2022_mile_plates in config/course.yaml, false = the rule above for every mile). An orange plate with the mile
+# number in white on its own short post, or under a speed roundel (the 3rd). SEEN in video_car2022 (April 2022, slow,
+# open roads) at the film time given, the station its alignment gives (+-10-20 m; up to +-50 m mid-gap) and the side.
+# The 2023 onboard confirms the 3rd (122.1 s: the orange plate under the left 40 roundel); at race speed the others are
+# too small in its frames to confirm or deny, none is contradicted. The rule's whole miles from the timing line put
+# them 25-480 m off (the 13th 480 m: the plate stands near the 13th Milestone corner, not at 13 miles from the line).
+# The 7th: three orange "7" boards in the 2022 film (11,010, 11,265, 11,370 L); the one at 11,265 stands at the
+# published 7th Milestone (11,271), the other two are taken as 2022 pre-TT boards (ESTIMATED; low).
+mile_boards_film:
+  - {mile: 3, station_m: 4795, side: L, t_s: 322.1}     # under the 40 roundel; 2023 onboard 122.1 s confirms
+  - {mile: 4, station_m: 6305, side: L, t_s: 409.5}     # short post at the Glen Vine bus shelter
+  - {mile: 5, station_m: 8025, side: L, t_s: 524.4}     # probable (med)
+  - {mile: 7, station_m: 11265, side: L, t_s: 699.0}    # low: one of three "7" boards, see above
+  - {mile: 9, station_m: 14405, side: L, t_s: 875.7}    # beside the orange S-bend board
+  - {mile: 11, station_m: 17675, side: L, t_s: 1051.5}
+  - {mile: 13, station_m: 21410, side: R, t_s: 1244.2}  # med
+  - {mile: 14, station_m: 22650, side: R, t_s: 1311.3}  # low
+  - {mile: 17, station_m: 27405, side: R, t_s: 1582.0}  # the film's own caption agrees (1,579-1,582 s)
+  - {mile: 18, station_m: 29080, side: R, t_s: 1676.4}
+  - {mile: 19, station_m: 30575, side: L, t_s: 1751.0}  # med
+  - {mile: 21, station_m: 33930, side: L, t_s: 1937.0}
+  - {mile: 25, station_m: 40380, side: L, t_s: 2317.5}
 osm_milestones: true           # Manx milestones mapped in OSM, where the film log has none within 80 m
 
 # The TT corner name boards as they stand (13 Dec 2026; docs/corner-boards.md). Placed from data/corner_boards.csv

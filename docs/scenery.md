@@ -1814,3 +1814,44 @@ prisms; now 16 sides, smooth normals, a rounded shoulder (`edge_m`), the glossy 
 survey note says white, and a bale in `upright` (Guthrie's 43,030-43,045 R, the frame's bale stands on end) standing on
 its end. 28 -> 124 triangles a bale (about 30 on the lap: +2,900). The flat end of the glossy wrap catches the bright
 sky at a grazing angle in the offline render (a pale top); the film's bale has a bright sheen there too.
+
+## 2022 road-car film roadside (15 Dec 2026)
+
+The 2022 road-car film (`video_car2022`, findings in `docs/film-2022-car-findings-*.md`) turned into fixed roadside
+objects. Every item stands behind a scenery switch in `config/course.yaml` (all on; false = as staging-0.35), is
+marked SEEN / ESTIMATED in its notes and cites film times. Where the 2023 onboard (newer, the primary film) disagrees,
+the 2023 film wins and the item is left out (listed below).
+
+| switch | what | where it lives |
+|---|---|---|
+| `car2022_edges` | white wall 9,983-10,045 L (1.2 m); Laurel Bank low mossy river walls under ivy 13,574-13,736 R and 13,930-14,021 R; rock cutting under ferns 15,240-15,340 L; Cronk Urleigh tall white rendered wall 21,655-21,758 L (1.6 m); white bridge parapet 21,905-21,950 R and the Douglas Road bridge (21,943) drawn white; Kirk Michael school wall with a 1.4 m grey steel railing 22,819-22,894 R | `scenery.survey_edge_fixes`, `scenery.ivy_walls`, `config/landmarks.yaml` bridge style |
+| `barrier_backing_from_film` | where a race-day barrier row is all a film saw, the permanent edge behind it comes from the 2022 film's edge rows at that place (low confidence) before the notes / neighbour guess. Active once the 2022 survey rows are merged into `data/roadside_survey.csv` (stat `survey_edge_behind_barrier.from_film`) | `pipeline/scenery.py` `_behind_barriers`, `BACKING_FILM` |
+| `car2022_buildings` | Crosby Methodist chapel (7,053 R footprint, chapel model) and the castellated house (7,175 R, castellated model with three floors of square sashes: new `window_sills_m`, `window_head: 0`); kiosk 40,025 L; green steel huts 42,975 R and 44,635 R (low); marshals' timber shelter 44,160 R | `config/landmarks.yaml` |
+| `car2022_furniture` | phone boxes 963 L, 4,210 R, 15,475 R, 38,745 R; post boxes 390 L, 530 R, 22,628 R, 23,368 L; bus shelters 7,545 L, 17,425 R, 23,180 L, 26,245 L, 26,850 R (timber); masonry shelters 6,555 R (cream), 25,700 R (cream), 58,470 R (stone, dark roof); crossing signals 23,250 L/R; Belisha beacons 22,980 L/R; 40 terminals 24,990 L/R and 30 terminals 58,718 L/R on yellow boards; the direction sign 22,755 L (Ramsey & North A3 ahead, Peel A4 left, read from the film) | `data/roadside_reference.csv` (new `switch` column), `data/signs_manual.csv`, `data/direction_sign_audit.csv` (new `switch` column) |
+| `car2022_mile_plates` | 13 orange TT mile plates at the station and side the film shows (3, 4, 5, 7, 9, 11, 13, 14, 17, 18, 19, 21, 25); the other miles keep the rule | `config/signs.yaml` `mile_boards_film` |
+| `car2022_landmark_moves` | Lezayre War Memorial 35,560 R to 35,650 R; Bedstead footbridge at_m 59,127 to 59,150 (map and 2022 film against the 2023 film's alignment) | `config/landmarks.yaml` |
+
+Generator changes: `survey_edge_fixes` entries take `notes` (plant traits for banks and cuttings) and a railing height
+in `rail` (`+H1.8`); `_log_items` honours a row's `switch` and dresses the new shelters from their notes;
+`signs.audit_rules` honours a row's `switch`; `signs.manual` has kind `belisha`; the landmarks `footbridges:` list honours
+`switch`; `video_reference.check_reference` accepts the trailing `switch` column (and the `masonry_shelter`,
+`traffic_signals` features).
+
+Left out (the 2023 film or the build already agrees, or the 2022 film alone is too weak):
+- Braddan approach 2,070-2,280 R stone wall and 29,690-30,000 L grass verge: the 2023 rows already draw them.
+- 59,360-59,430 R one brown-brick building for four houses: the 2023 and 2025 films put the big brick building from
+  about 59,400-59,420, where the build already has the 684 m2 brick block (59,450 R); the houses stand back 19-25 m.
+- W04 culvert wall longer (43,030-43,090 L): the 2023 frame is inconclusive; not changed.
+- VMS board at Cronk-ny-Mona: not in the 2023 film (temporary). 27,995 speed gateway: none in the 2023 film.
+- Corner boards: Cronk-y-Voddy, Alpine and Quarry Bends stay where the 2023/2025 audit saw them; Ballacrye
+  (2022 film: 28,365 L) stays removed, the 2023 audit found no board there. Check against the next film.
+- Creg lamps, sentry box and boards, the Mitre hanging sign: already modelled.
+- Stone milestones stay at the published mileage (the orange plates are signs, re-placed above).
+
+Two dressing notes in `data/raceday_survey.csv` were relabelled (52,279 L is at Windy Corner, 54,302 R is the Keppel
+Gate hut); positions unchanged.
+
+Checked in five section builds (6.3-7.8, 13.4-15.6, 21.5-23.4, 39.9-44.8, 58.3-59.3 km), switches off against on, with
+the 2022 and 2023 frames at each station (sheets in `out/car2022_roadside/`, not committed). Budgets per 180-degree
+view, switches on: at most 356 objects and 696 k triangles. The Bedstead bridge at 59,150 m matches both films' frames at
+59,100 m (the bridge still 40-60 m ahead); at 59,127 m it stood almost over the camera there.

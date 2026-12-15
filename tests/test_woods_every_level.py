@@ -65,6 +65,10 @@ def test_ivy_wall_rows_on_stone_wall_survey_rows():
     rows = _cfg()["scenery"]["ivy_walls"]["rows"]
     assert {(r["from_m"], r["side"]) for r in rows} >= {(9348, "R"), (4121, "L"), (39115, "R")}
     survey = list(csv.DictReader((ROOT / "data/roadside_survey.csv").open(encoding="utf-8")))
+    # a stone wall from scenery.survey_edge_fixes counts as a survey row (15 Dec: the 2022 road-car film's Laurel Bank
+    # walls, entered as fixes until that film's rows are merged into the survey)
+    survey += [{"side": f["side"], "kind": "edge", "value": f["value"], "station_from_m": f["from_m"], "station_to_m": f["to_m"],
+                "notes": f.get("why", "")} for f in _cfg()["scenery"].get("survey_edge_fixes") or []]
     for r in rows:
         assert "s)" in r["why"]                         # tied to a frame time
         hit = [s for s in survey if s["side"] == r["side"] and s["kind"] == "edge" and s["value"] == "stone_wall"
