@@ -6,7 +6,7 @@
   every named place PASS; **only 13-14 km short** (1 % low 98 vs 110 floor; worst 500 m 13.5-14.0 km, 83): the known
   Glen Helen approach overdraw. 728 screenshots in the same folder. High run not yet done.
 - **Race-day life off by default (Chris: "not adding any immersion due to their low quality"), 0334a25:** crowds.yaml
-  `enabled: false` (people, marshals, campsites, car parks, cars, flags, bunting, gazebos, spectator banks; sheep stay),
+  `enabled: false` (people, marshals, campsites, car parks, cars, flags, bunting, gazebos, spectator banks, sheep; flag panels stay),
   dressing.yaml `race_day.life: false`, course.yaml house_detail `cars` off, landmarks marshals off. Merge into
   staging-0.36 (also lacks 1b91857) before building 0.36.0.
 - **Installed ModDev scene edited for tonight** (Crowds, Spectators, Parked instances dropped, 1,415; marshal posts and

@@ -12,7 +12,7 @@
 # enabled: false from 0.36.0 (Chris, 15 Dec 2026, after his 0.35.1 lap: crowds, marshals, campsites, flags, cars and
 # bunting "are not adding any immersion due to their low quality"): no people, marshals, campsites, car parks, parked or
 # drive cars, flags, bunting, gazebos or spectator banks anywhere (also the grandstand's seated crowd and flag row,
-# pipeline/landmark_models.py). The sheep stay (sheep.keep_when_off). true = all of it as 0.35.1. With it go
+# pipeline/landmark_models.py). The sheep go too (sheep.keep_when_off: false, Chris 15 Dec). true = all of it as 0.35.1. With it go
 # config/dressing.yaml race_day.life (marshal posts, TV towers, tents, toilets) and course.yaml house_detail cars.
 enabled: false
 seed: 2026
@@ -581,7 +581,7 @@ house_cars:
   share: 0.65                 # cars on this share of the house drives (pipeline/dressing.py front boundaries)
 
 sheep:
-  keep_when_off: true         # the sheep stay when `enabled` (top) is false: open-Mountain life, not race day
+  keep_when_off: false        # true = the sheep stay when `enabled` (top) is false. false from 0.36.0 (Chris, 15 Dec 2026: drop them too)
   enabled: true               # open Mountain (dressing settlement.mountain), both sides
   group_every_m: 140
   share: 0.6
