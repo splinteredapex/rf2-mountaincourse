@@ -1,6 +1,6 @@
 # Handoff between the cloud build and the Windows test
 
-## 15 Dec, evening: read this first (0.35.1 export + ModDev install started ~17:30, log out/logs/export_v0.35.1.log)
+## 15 Dec, evening: read this first (0.35.1 exported and installed in ModDev ~19:30: GMT done 20,866 meshes, PBR 92 files, no OVER LIMIT; Chris testing)
 
 **Exports only on Chris's word** (CLAUDE.md). 0.29.0 stays in ModDev. Chris is at the gaming PC 15 Dec night: when he
 says so, export and install **0.35.1** (Chris's card 15 Dec afternoon: 0.35.1 over 0.34.1; film check 97.4 / 88.6 / 20,
