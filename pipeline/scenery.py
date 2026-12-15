@@ -1344,6 +1344,13 @@ class Scenery:
         if lct_.get("enabled", False):
             _trees.load_trim(self.root / lct_.get("file", "data/atlas_trim.json"))
             self.stats["leaf_card_trim_cells"] = sum(len(v_) for v_ in _trees.TRIM.values())
+        # scenery.fill_rate (0.36, review-v0.35.0 plan 7; docs/performance.md "Fill-rate switches (0.36)"): card_hull cuts
+        # the clear corners off each trimmed crown and cluster card (needs leaf_card_trim and the file's "cuts")
+        fr_ = self.c.get("fill_rate") or {}
+        ch_ = fr_.get("card_hull") or {}
+        _trees.HULL[0] = int(ch_.get("corners", 2)) if (ch_.get("enabled", False) and lct_.get("enabled", False)) else 0
+        if _trees.HULL[0]:
+            self.stats["card_hull_corners"] = _trees.HULL[0]
         BALES_AS[0] = str(self.c.get("bales_as", "sheeted"))
         P = lambda e, n, z: np.array([e - e0, n - n0, z - z0])  # noqa: E731
         up = np.array([0, 0, 1.0])
@@ -8701,9 +8708,27 @@ class Scenery:
                 nrt["shade"] = tuple(f2.get("card_shade", [0.70, 1.04]))
                 nrt["cl_shade"] = tuple(f2.get("cluster_shade", [0.68, 1.05]))
                 nrt["hue_card"] = float(f2.get("hue_card", 0.05))
+            # scenery.fill_rate.deep_crowns / deep_clusters (0.36): a tree more than from_m beyond the road edge, in the woods
+            # behind the roadside ones, gets two crown cards at right angles and fewer clusters (default off)
+            fr_ = self.c.get("fill_rate") or {}
+            dcr_, dcl_ = fr_.get("deep_crowns") or {}, fr_.get("deep_clusters") or {}
+            n_cards, keep_cl = 3, None
+            if dcr_.get("enabled", False) and d_edge > float(dcr_.get("from_m", 30.0)) and not (full or over):
+                n_cards = int(dcr_.get("cards", 2))
+                self.stats["deep_crowns"] = self.stats.get("deep_crowns", 0) + 1
+            if dcl_.get("enabled", False) and d_edge > float(dcl_.get("from_m", 30.0)) and not (full or over):
+                keep_cl = int(dcl_.get("clusters", 2))
+                self.stats["deep_clusters"] = self.stats.get("deep_clusters", 0) + 1
+            ncl_ = fr_.get("near_clusters") or {}
+            if ncl_.get("enabled", False) and veg and (near or ((full or over) and broad)):
+                # scenery.fill_rate.near_clusters (0.36): fewer leaf clusters on the roadside and near trees, whose cards are
+                # the largest on screen in a tree tunnel (Governor's Bridge, the lap's worst cut-out view); default off
+                k_ = int(ncl_.get("roadside", 8)) if ((full or over) and broad) else int(ncl_.get("near", 6))
+                keep_cl = k_ if keep_cl is None else min(keep_cl, k_)
+                self.stats["near_clusters_cut"] = self.stats.get("near_clusters_cut", 0) + 1
             crown_cards(lay.mesh("Trees", "veg_crowns", x, y), lay.mesh("TreesNear", "veg_clusters", x, y),
                         P, rng, species or "sycamore", cx, cy, z, h, rad, cb, top, clusters=n_cl,
-                        full=veg and broad and (full or over or near), floor=floor, near=nrt)
+                        full=veg and broad and (full or over or near), floor=floor, near=nrt, cards=n_cards, keep_clusters=keep_cl)
             if veg and floor is not None and d_edge > 1.2 and rng.random() < 0.65:
                 # under a lifted crown: the low boughs, ivy and young growth round the stem on the sides away from the
                 # carriageway (2023 film 15,787-16,041 m "ivy-clad trees"; 33,700 m). Two crossed cards of the species'

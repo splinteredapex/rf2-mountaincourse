@@ -145,7 +145,8 @@ def hash01(a, b, seed=0):
     return ((h % 100003) / 100003.0 + 1.0) % 1.0
 
 
-def shell(out: Out, name, material, x0, y0, cell, mask, top, ground, tile_m, origin, jitter=0.25, seed=1, vary=0.25, soft=None):
+def shell(out: Out, name, material, x0, y0, cell, mask, top, ground, tile_m, origin, jitter=0.25, seed=1, vary=0.25, soft=None,
+          lines=None):
     """A draped surface over the True cells of `mask` (rows north to south? no: index [i, j] = east, north
     cell), `top` metres above `ground` at each cell, with sides down to the ground at the edges.
     ground(e, n) gives the ground height. One object per tile_m square.
@@ -156,7 +157,13 @@ def shell(out: Out, name, material, x0, y0, cell, mask, top, ground, tile_m, ori
     lid drops to `surface` of the canopy height and a cut-out strip of crowns (material far_treeline, upper half
     of its atlas) stands on every outside edge up to 1.35 x the height + 1 m, so the skyline is ragged crowns;
     with tufts, a strip also stands across every cell of the lid, so a wooded hill crest is not a smooth line.
-    The lid and the solid part of the sides use the lower half of the atlas. Vertex colours carry the haze."""
+    The lid and the solid part of the sides use the lower half of the atlas. Vertex colours carry the haze.
+
+    lines (0.36, horizon.hedge_lines; soft only): a mask of cells drawn as a thin hedge line instead of a block. Each such
+    cell is joined to its neighbouring line cells (side by side; across a corner only where neither side cell is a line)
+    by a narrow wall soft["line"]["width_m"] wide at its foot, leaning in to half that at its top, capped, with a ragged
+    crown strip along its top, all in the same material and objects. A line cell with no line neighbour gets one short
+    piece. The blocks (mask) keep their flanks toward line cells."""
     e0, n0, z0 = origin
     ni, nj = mask.shape
     # node height = highest neighbouring cell, so the surface is continuous
@@ -184,7 +191,9 @@ def shell(out: Out, name, material, x0, y0, cell, mask, top, ground, tile_m, ori
                 np.add.at(NV, (oi + a_, oj + b_), (di, dj))
         NV /= np.maximum(np.abs(NV).max(axis=2, keepdims=True), 1.0)
         node_h = node_h * float(soft.get("surface", 0.8))
-    ci, cj = np.where(mask)
+    lines = None if (lines is None or not soft) else (lines & ~mask)
+    full = mask if lines is None else (mask | lines)
+    ci, cj = np.where(full)
     if not len(ci):
         return 0
     tile = (np.floor((x0 + ci * cell) / tile_m).astype(int), np.floor((y0 + cj * cell) / tile_m).astype(int))
@@ -204,6 +213,9 @@ def shell(out: Out, name, material, x0, y0, cell, mask, top, ground, tile_m, ori
             for n_c, (i, j) in enumerate(zip(a, b)):
                 c = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
                 shade = (1.0 - vary * hash01(i // 3, j // 3, seed + 3)) * tint[n_c]
+                if lines is not None and lines[i, j]:
+                    _hedge_line(quad, cols, lines, full, i, j, x0, y0, cell, top, ground, origin, shade, seed, L_, soft.get("line") or {})
+                    continue
                 P = [(X[p] - e0, Y[p] - n0, G[p] + node_h[p] - z0) for p in c]
                 u0, v0 = 0.02 + 0.6 * hash01(i, j, seed + 21), 0.03 + 0.28 * hash01(i, j, seed + 22)
                 du = min(cell / L_, 0.36)
@@ -285,6 +297,100 @@ def shell(out: Out, name, material, x0, y0, cell, mask, top, ground, tile_m, ori
         out.add(f"{name}_{n_obj + 1:03d}", material, np.array(verts), np.array(uvs), np.array(faces), np.array(cols))
         n_obj += 1
     return n_obj
+
+
+def _hedge_line(quad, cols, lines, full, i, j, x0, y0, cell, top, ground, origin, shade, seed, L_, lc):
+    """One line cell of shell(lines=...): its pieces of thin hedge wall to the line cells after it (east, north, and
+    across a corner where neither side cell is a line), or one short piece when it joins none. quad(pts, uv) and cols as
+    in shell. lc: horizon.hedge_lines (width_m, crown_k)."""
+    e0, n0, z0 = origin
+    ni, nj = lines.shape
+    w0 = float(lc.get("width_m", 1.6)) / 2
+    w1 = w0 * 0.55
+    crown_k = float(lc.get("crown_k", 0.25))
+    solid_k = float(lc.get("solid_k", 0.6))             # the solid wall to this share of the height, crowns above
+    height_k = float(lc.get("height_k", 0.85))          # the canopy data's 80th percentile includes the hedge's trees
+    side_k = float(lc.get("side_shade", 0.7))
+
+    def is_line(a_, b_):
+        return 0 <= a_ < ni and 0 <= b_ < nj and bool(lines[a_, b_])
+
+    def centre(a_, b_):
+        jx = (hash01(a_, b_, seed + 41) - 0.5) * 0.3 * cell
+        jy = (hash01(a_, b_, seed + 43) - 0.5) * 0.3 * cell
+        return np.array([x0 + (a_ + 0.5) * cell + jx, y0 + (b_ + 0.5) * cell + jy])
+
+    def height(a_, b_):
+        return float(top[a_, b_]) * height_k * (0.85 + 0.3 * float(hash01(a_, b_, seed + 13)))
+
+    def degree(a_, b_):
+        return sum(is_line(a_ + di, b_ + dj) for di in (-1, 0, 1) for dj in (-1, 0, 1) if di or dj)
+    ends = []
+    for di, dj in ((1, 0), (0, 1), (1, 1), (1, -1)):
+        if not is_line(i + di, j + dj):
+            continue
+        if di and dj and (is_line(i + di, j) or is_line(i, j + dj)):
+            continue                                    # a corner already joined through its side cells
+        ends.append((i + di, j + dj))
+    pieces = [((i, j), e_) for e_ in ends]
+    joined = bool(ends) or any(is_line(i - di, j - dj) for di, dj in ((1, 0), (0, 1), (1, 1), (1, -1)))
+    if not joined:
+        # a lone line cell: one piece across it, along the way to its nearest block neighbour (else east-west)
+        d_ = next(((di, dj) for di, dj in ((1, 0), (0, 1), (-1, 0), (0, -1)) if 0 <= i + di < ni and 0 <= j + dj < nj
+                   and full[i + di, j + dj]), (1, 0))
+        pieces = [None]
+    a_c = centre(i, j)
+    h_a = height(i, j)
+    for pc in pieces:
+        if pc is None:
+            u_ = np.array(d_, float)
+            A, B = a_c - u_ * 0.5 * cell, a_c + u_ * 0.5 * cell
+            hA = hB = h_a
+        else:
+            A, B = a_c, centre(*pc[1])
+            hA, hB = h_a, height(*pc[1])
+        d = B - A
+        L = float(np.hypot(*d))
+        if L < 1e-3:
+            continue
+        u = d / L
+        A, B = A - u * w1, B + u * w1                   # overlap at the joints
+        L = L + 2 * w1
+        p = np.array([-u[1], u[0]])                     # left of A -> B
+        gA, gB = (float(g_) for g_ in ground(np.array([A[0], B[0]]), np.array([A[1], B[1]])))
+        tA, tB = gA + solid_k * hA, gB + solid_k * hB  # top of the solid wall; the crown strip carries on to the hedge top
+
+        def P3(q, z):
+            return (q[0] - e0, q[1] - n0, z - z0)
+        uv_s = [(0.0, 0.03), (L / L_, 0.03), (L / L_, 0.03 + min((hB + 0.3) / (L_ / 2), 0.44)),
+                (0.0, 0.03 + min((hA + 0.3) / (L_ / 2), 0.44))]
+        for sgn in (-1.0, 1.0):                         # right side, then left: each faces out
+            s_ = p * sgn
+            pts = [P3(A + s_ * w0, gA - 0.3), P3(B + s_ * w0, gB - 0.3), P3(B + s_ * w1, tB), P3(A + s_ * w1, tA)]
+            if sgn > 0:
+                pts = [pts[1], pts[0], pts[3], pts[2]]
+            quad(pts, uv_s)
+            cols.extend([tuple(shade * side_k)] * 4)
+        quad([P3(A - p * w1, tA), P3(B - p * w1, tB), P3(B + p * w1, tB), P3(A + p * w1, tA)],
+             [(0.0, 0.25), (L / L_, 0.25), (L / L_, 0.25 + 2 * w1 / (L_ / 2)), (0.0, 0.25 + 2 * w1 / (L_ / 2))])
+        cols.extend([tuple(shade)] * 4)
+        cell_a, cell_b = (i, j), (pc[1] if pc is not None else (i, j))
+        for q_, g_, t_, s2, cc in ((A, gA, tA, -1.0, cell_a), (B, gB, tB, 1.0, cell_b)):   # end caps, facing out along
+            if pc is not None and degree(*cc) > 1:                                          # the line: only at its ends
+                continue
+            e_ = [P3(q_ + p * w0, g_ - 0.3), P3(q_ - p * w0, g_ - 0.3), P3(q_ - p * w1, t_), P3(q_ + p * w1, t_)]
+            if s2 > 0:
+                e_ = [e_[1], e_[0], e_[3], e_[2]]
+            quad(e_, [(0.0, 0.03), (2 * w0 / L_, 0.03), (2 * w0 / L_, 0.2), (0.0, 0.2)])
+            cols.extend([tuple(shade * side_k)] * 4)
+        us = float(hash01(i * 4 + 9, j, seed + 23))
+        # the crowns: from under the solid wall's top to the hedge's own height + crown_k of it, so its skyline is ragged
+        za, zb = gA + (solid_k - 0.15) * hA, gB + (solid_k - 0.15) * hB
+        strip = [P3(A, za), P3(B, zb), P3(B, gB + hB * (1 + crown_k)), P3(A, gA + hA * (1 + crown_k))]
+        uv_t = [(us, 0.55), (us + L / L_, 0.55), (us + L / L_, 0.995), (us, 0.995)]
+        quad(strip, uv_t)                               # the ragged top, seen from both sides
+        quad([strip[1], strip[0], strip[3], strip[2]], [uv_t[1], uv_t[0], uv_t[3], uv_t[2]])
+        cols.extend([tuple(shade)] * 8)
 
 
 def near_cover(cfg, c, cl_all, e, n, D):
@@ -628,10 +734,24 @@ def main(section="lap", config=None):
             stats["far_copse_cells"] = int(copse.sum())
         top_h = np.where(copse, np.clip(p80, 5.0, float(c.get("copse_max_m", 20.0))) * 0.92,
                          np.clip(p80, c["hedge_min_m"], float(c.get("far_treeline_max_m", c["hedge_max_m"] + 2.0))))
-        stats["far_hedge_objects"] = shell(out, "FarHedges", "far_treeline" if soft else "far_canopy", x0h, y0h, cell_h, hedge | copse,
+        # hedge_lines (0.36, review-v0.35.0 delta rank 6, "far shells close to the road"): a low field hedge cell (shorter
+        # than a tree) within within_m of the centre line was a 7.5 m block whose cut-out flanks leaned out a further
+        # 2-6 m: from the road, flat green tents 10-15 m wide on the hillsides (render 14,060: the fields above the Laurel
+        # Bank exit). SEEN 2022 road-car 856.97 s (14,060): those fields' boundaries are thin dark hedge lines, a metre or
+        # two wide. Now such cells are joined into thin hedge walls (shell(lines=...)): width_m at the foot, a ragged crown
+        # strip on top, the same material and objects. ESTIMATED: width_m, crown_k. enabled: false = blocks, as 0.35.
+        hl_ = c.get("hedge_lines") or {}
+        lines_h = None
+        if soft and hl_.get("enabled", False):
+            lines_h = hedge & ~copse & (p80 < float(sco.get("canopy_tree_min_m", 5.0))) & (dh < float(hl_.get("within_m", 700.0)))
+            stats["far_hedge_line_cells"] = int(lines_h.sum())
+            stats["far_hedge_block_cells"] = int(((hedge | copse) & ~lines_h).sum())
+        stats["far_hedge_objects"] = shell(out, "FarHedges", "far_treeline" if soft else "far_canopy", x0h, y0h, cell_h,
+                                           (hedge | copse) if lines_h is None else ((hedge | copse) & ~lines_h),
                                            top_h, ground, c["hedge_tile_m"],
                                            origin, jitter=0.15, seed=5, vary=0.35,
-                                           soft={"tint": canopy_tint, "tufts": False, "surface": 0.85, "near": near_fl} if soft else None)
+                                           soft={"tint": canopy_tint, "tufts": False, "surface": 0.85, "near": near_fl,
+                                                 "line": hl_} if soft else None, lines=lines_h)
 
     # ------------------------------------------------------------------ distant buildings
     line = shapely.LineString(cl)

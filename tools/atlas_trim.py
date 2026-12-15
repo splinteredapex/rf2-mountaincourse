@@ -10,10 +10,17 @@ the softer texels of the lower mips stay inside), as shares of the cell's rect (
 pad; x left to right, y from the foot up), widened by --margin each side. pipeline/trees._card cuts the cards to it when
 scenery.leaf_card_trim is on: the same texels on screen, less fill. COMPUTED from the atlases the build wrote.
 --check: every cell's drawing must lie inside the file's box (exit 1 and the cells otherwise: re-run without --check).
+
+Corner cuts (0.36, scenery.fill_rate.card_hull): for each corner of the box, the largest triangle off it that holds no
+texel of the drawing: a supporting line of the drawing's convex hull (alpha >= --alpha) moved out by --margin, its legs
+along the box's edges at most half the edge. Written as "cuts": {cell: {bl|br|tl|tr: [leg x, leg y, area]}} in the same
+shares; trees._card cuts the largest scenery.fill_rate.card_hull.corners of them off each card (the same texels on
+screen, less fill; a 6-sided card at 2 corners). --check tests the cuts as well.
 """
 import argparse
 import datetime
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -51,6 +58,60 @@ def boxes(alpha, gx, gy, thr, margin):
     return out
 
 
+def _cell_points(alpha, gx, gy, thr):
+    """{cell index: (n, 2) texel centres with alpha >= thr, in shares of the cell inside its pad (x right, y up)}."""
+    import trees
+    H, W = alpha.shape
+    cw, ch = W / gx, H / gy
+    out = {}
+    for r in range(gy):
+        for c in range(gx):
+            x0, x1 = (c + trees.PAD) * cw, (c + 1 - trees.PAD) * cw
+            yt, yb = (r + trees.PAD) * ch, (r + 1 - trees.PAD) * ch
+            m = alpha[int(round(yt)):int(round(yb)), int(round(x0)):int(round(x1))] >= thr
+            if m.any():
+                ys, xs = np.nonzero(m)
+                out[r * gx + c] = np.c_[(xs + 0.5) / m.shape[1], (m.shape[0] - ys - 0.5) / m.shape[0]]
+    return out
+
+
+CORNERS = {"bl": (0, 1), "br": (2, 1), "tl": (0, 3), "tr": (2, 3)}      # (x index, y index) into the box
+
+
+def corner_cuts(pts, box, margin, steps=90):
+    """{corner: [leg x, leg y, area]} for the box: the largest clear triangle off each corner (see the module text)."""
+    from scipy.spatial import ConvexHull
+    hp = pts[ConvexHull(pts).vertices] if len(pts) >= 3 else pts
+    w_, h_ = box[2] - box[0], box[3] - box[1]
+    out = {}
+    for k, (ix, iy) in CORNERS.items():
+        cx, cy = box[ix], box[iy]
+        sx, sy = (1.0 if ix == 2 else -1.0), (1.0 if iy == 3 else -1.0)       # the corner's outward directions
+        best = (0.0, 0.0, 0.0)
+        for ang in np.linspace(0.03, np.pi / 2 - 0.03, steps):
+            nx, ny = math.cos(ang) * sx, math.sin(ang) * sy
+            c = float((hp @ np.array([nx, ny])).max()) + margin           # the hull's supporting line, moved out
+            d = cx * nx + cy * ny - c
+            if d <= 0:
+                continue
+            a, b = min(d / abs(nx), w_ / 2), min(d / abs(ny), h_ / 2)
+            if a * b / 2 > best[2]:
+                best = (a, b, a * b / 2)
+        if best[2] > 0:
+            out[k] = [round(best[0] - 1e-4, 4), round(best[1] - 1e-4, 4), round(best[2], 5)]
+    return out
+
+
+def outside_cuts(pts, box, cuts):
+    """How many of pts lie inside a cut triangle (0 = the cuts hold no texel of the drawing)."""
+    bad = 0
+    for k, (a, b, _) in (cuts or {}).items():
+        ix, iy = CORNERS[k]
+        dx, dy = np.abs(pts[:, 0] - box[ix]), np.abs(pts[:, 1] - box[iy])
+        bad += int(((dx / max(a, 1e-9) + dy / max(b, 1e-9)) < 1.0).sum())
+    return bad
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("textures")
@@ -73,6 +134,13 @@ def main():
                 t = have[name]["cells"].get(str(i))
                 if t is None or b[0] < t[0] - 1e-4 or b[1] < t[1] - 1e-4 or b[2] > t[2] + 1e-4 or b[3] > t[3] + 1e-4:
                     bad.append(f"{name} cell {i}: drawing {b} outside the trim {t}")
+            cuts = have[name].get("cuts") or {}
+            if cuts:
+                pts = _cell_points(np.asarray(Image.open(f).convert("RGBA"))[:, :, 3], gx, gy, a.alpha)
+                for i, p_ in pts.items():
+                    t, c_ = have[name]["cells"].get(str(i)), cuts.get(str(i))
+                    if t is not None and c_ and outside_cuts(p_, t, c_):
+                        bad.append(f"{name} cell {i}: {outside_cuts(p_, t, c_)} texels of the drawing in a corner cut")
         print("\n".join(bad) if bad else "atlas trim: every drawing inside its trim")
         sys.exit(1 if bad else 0)
     res = {"source": f"tools/atlas_trim.py on {tex.as_posix()} ({datetime.date.today().isoformat()}); COMPUTED",
@@ -83,10 +151,17 @@ def main():
             sys.exit(f"missing {f}")
         im = Image.open(f).convert("RGBA")
         gx, gy = grid_of(name)
-        cells = boxes(np.asarray(im)[:, :, 3], gx, gy, a.alpha, a.margin)
+        al = np.asarray(im)[:, :, 3]
+        cells = boxes(al, gx, gy, a.alpha, a.margin)
         area = [(b[2] - b[0]) * (b[3] - b[1]) for b in cells.values()]
-        res["atlases"][name] = {"grid": [gx, gy], "size": list(im.size), "cells": {str(k): v for k, v in sorted(cells.items())}}
-        print(f"{name}: {len(cells)} cells, kept area {np.mean(area):.2f} of the rect on average (min {min(area):.2f})")
+        pts = _cell_points(al, gx, gy, a.alpha)
+        cuts = {i: corner_cuts(pts[i], cells[i], a.margin) for i in cells if i in pts}
+        res["atlases"][name] = {"grid": [gx, gy], "size": list(im.size), "cells": {str(k): v for k, v in sorted(cells.items())},
+                                "cuts": {str(k): v for k, v in sorted(cuts.items())}}
+        kept = {k_: np.mean([ar - sum(sorted((c_[2] for c_ in cuts.get(i, {}).values()), reverse=True)[:k_])
+                             for i, ar in zip(cells, area)]) for k_ in (2, 4)}
+        print(f"{name}: {len(cells)} cells, kept area {np.mean(area):.2f} of the rect on average (min {min(area):.2f}); "
+              f"with corner cuts {kept[2]:.2f} at 2 corners, {kept[4]:.2f} at 4")
     Path(a.out).write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
     print(f"wrote {a.out}")
 

@@ -85,6 +85,101 @@ worst 500 m and the whole lap. (The older 160 fps mark above was for 120 fps on 
 - **Textures**: DXT1 or DXT5 with mipmaps, one grain per surface kind shared round the whole lap.
 - **Shadows** to 500 m (`MaxShadowRange`), mirrors to 500 m, fog out at 5 km.
 
+## Fill-rate switches (0.36)
+
+Cut-out (alpha-tested) foliage is shaded over its whole quad, so quad pixels are the GPU cost at the worst
+foliage views. `tools/alpha_cost.py` sums them over three 1920 x 1080 screens ("screens"; no occlusion, so an upper
+bound). 0.36 adds `--bands` (by eye distance and material), `--sections` and `--draw-m` (try a draw distance).
+
+**The six worst views** (lap scan of 0.35.1, 250 m steps then 50 m; default kinds, TreesFar in brackets):
+
+| Place | Lap station | Screens |
+|---|---|---|
+| Governor's Bridge (the tree tunnel) | 59,850 | 27.4 (28.6) |
+| Laurel Bank | 13,850 (13,800: 18.6) | 23.6 (24.9) |
+| Ballig Bridge | 12,900 | 21.6 |
+| Kerrowmoar / Ginger Hall | 32,850 | 19.3 |
+| Ramsey Hairpin approach | 39,600 | 18.1 |
+| Glen Helen | 15,400 | 17.8 |
+
+Governor's Bridge, not Laurel Bank, is the lap's worst view (review-v0.35.0 scanned 23 stations). Its crowns give
+17.4 screens, 6.7 of them from trees within 5 m of the road, and its leaf clusters 9.4. At 13,800 the crowns give 13.4,
+8.6 of them from trees 30-80 m off the road edge (the woods behind the roadside trees).
+
+**The switches** (`config/course.yaml`, `scenery.fill_rate`, and `horizon.hedge_lines`):
+
+| Switch | What it does | Default | Why |
+|---|---|---|---|
+| `card_hull` (corners 2) | cuts each trimmed crown and cluster card's 2 largest clear corners (`data/atlas_trim.json` "cuts", off the drawing's convex hull + 2 % margin); the same texels show | **ON** | visually lossless: render 13,800 hillside mean RGB 69.6/95.3/39.8 vs 69.5/95.3/39.7, sky share 0.1917 both; about 2 % of pixels shift slightly (normals across the six-sided card) |
+| `deep_crowns` + `deep_clusters` (from 30 m) | a tree more than 30 m beyond the road edge (not a film roadside or overhanging tree) gets 2 crown cards at right angles (not 3) and 2 leaf clusters; TreesFar 2 cards | OFF | lossy: woods a little thinner and darker (sky share 0.1939, G -2.6 at 13,800) |
+| `near_clusters` (roadside 8, near 6) | roadside and overhanging trees keep 8 of their 12 leaf clusters, trees beside the road 6 of 9 | OFF | lossy: the tree tunnel thins (Governor's) |
+| `hedge_lines` | low far-hedge cells within 700 m drawn as thin joined hedge walls with a ragged crown, not 7.5 m blocks with leaning flanks | **ON** | fixes review-v0.35.0 rank 6 (green "tents" on the fields above the Laurel Bank exit; SEEN 2022 road car 856.97 s: thin hedge lines) |
+
+The same random numbers are drawn with every switch, so nothing else moves when one is turned.
+
+**Measured** (section builds of the 0.36 code with `section_trees_reach_m` 79, map stations; default-kind screens,
+then crown and leaf-cluster triangles in view and objects; "deep" is deep_crowns + deep_clusters at 30 m). Section
+views run 1-2 screens below the lap's at the same place (fewer far kinds): read the savings, not the totals.
+
+| View | off (= 0.35.1) | card_hull | + deep 45 m | + deep 30 m | + near_clusters | + deep 30 + near |
+|---|---|---|---|---|---|---|
+| Laurel Bank 13,800 | 19.18 · 410k · 88 | 17.16 · 514k · 93 | 14.76 · 475k · 89 | 13.73 · 461k · 89 | 16.62 · 503k · 93 | 13.19 · 450k · 87 |
+| Laurel Bank 13,850 | 24.34 · 422k · 90 | 21.55 · 514k · 94 | 18.87 · 477k · 91 | 17.16 · 477k · 91 | 20.96 · 504k · 94 | 16.55 · 464k · 89 |
+| Ballig 12,900 | 21.66 · 458k · 90 | 19.56 · 567k · 95 | 18.59 · 532k · 90 | 17.56 · 519k · 90 | 18.42 · 558k · 95 | 16.41 · 511k · 90 |
+| Glen Helen 15,400 | 17.75 · 253k · 78 | 15.67 · 304k · 81 | 14.37 · 297k · 79 | 13.52 · 288k · 79 | 14.94 · 309k · 81 | 12.70 · 277k · 77 |
+| Governor's 59,850 | 27.31 · 323k · 109 | 24.49 · 424k · 112 | | 23.16 · 387k · 112 | 22.21 · 409k · 112 | 20.89 · 371k · 110 |
+| Kerrowmoar 32,850 | 18.51 · 309k · 78 | 16.44 · 404k · 81 | | 14.94 · 365k · 81 | 15.27 · 392k · 81 | 13.77 · 353k · 79 |
+| Hairpin 39,600 | 15.67 · 223k · 78 | 14.01 · 298k · 82 | | 12.27 · 267k · 79 | 13.57 · 284k · 81 | 11.82 · 254k · 78 |
+| Braddan 2,000 (triangle budget view) | 13.33 · 383k · 131 | 11.84 · 518k · 133 | | | | 9.89 · 444k · 131 |
+
+- **card_hull alone saves 9-12 %** of the cut-out pixels everywhere (1.5-2.8 screens at the six worst views) for
+  +75-135k triangles and +2-5 objects per view. Whole-view triangle budget at Braddan 2,000 (the lap's busiest):
+  section view 900,791 -> 1,038,683 (+138k), objects 703 -> 705; on the lap (1,274,643 in 0.35.1) about **1.41 M**,
+  inside the 1.5 M budget but close: watch it.
+- **Target "13,800 at 15 screens or less, unchanged from the saddle"**: card_hull alone reaches 17.2, not 15. Only
+  the lossy deep switch gets there (45 m: 14.8; 30 m: 13.7). The 45 m version thins only the woods well behind the
+  roadside trees; it is the one to try first if the fps run asks for it.
+- **TreesNear draw distance** (350 -> 200 m via `--draw-m`) saves only about 0.25 screens at 13,800: the clusters are
+  culled per 100 m object, and the near ones carry the cost. Not worth a switch.
+- **hedge_lines**, whole lap horizon: 872 -> 871 objects, 552,216 -> 576,804 triangles (+24,588, lap-wide, a few
+  thousand in any one view); the cut-out crown strip is thinner than the old flanks. No fps cost expected.
+
+**Frame time, and the 120 Hz aim** (ESTIMATED). The projector rig runs 5760 x 1080, the same pixel count as the three
+screens alpha_cost counts, so one screen is about 2.1 M quad pixels per frame. Taking about 10 G alpha-tested,
+textured foliage pixels a second for an RTX 3080 in rF2's shader (an estimate, not measured), **one screen is about
+0.2 ms**: 120 fps leaves 8.3 ms a frame, 60 fps 16.7 ms. So, per worst view:
+
+| View | card_hull (ON) | + deep 45 m | + deep 30 m + near_clusters |
+|---|---|---|---|
+| Governor's 59,850 | -2.8 screens, ~0.6 ms | | -6.4, ~1.3 ms |
+| Laurel Bank 13,850 | -2.8, ~0.6 ms | -5.5, ~1.1 ms | -7.8, ~1.6 ms |
+| Ballig 12,900 | -2.1, ~0.4 ms | -3.1, ~0.6 ms | -5.3, ~1.0 ms |
+| Kerrowmoar 32,850 | -2.1, ~0.4 ms | | -4.7, ~0.9 ms |
+| Hairpin 39,600 | -1.7, ~0.3 ms | | -3.9, ~0.8 ms |
+| Glen Helen 15,400 | -2.1, ~0.4 ms | -3.4, ~0.7 ms | -5.1, ~1.0 ms |
+
+The 60 fps pass mark is untouched by any of this (the lossless default only helps). For the **120 fps aim** the
+deep switch (45 m first, then 30 m) and near_clusters (Governor's tree tunnel) are the candidates: together they take
+the worst views' cut-out cost down by a further 0.7-1.0 ms on the rig beyond card_hull (0.9-1.6 ms in all against 0.35.1),
+about 10-20 % of a 120 fps frame. They stay OFF
+(they change the look); turn them on for an fps A/B if the 120 fps run falls short at these places.
+
+**How to turn one on for the fps run**: set its `enabled` in `config/course.yaml`, then rebuild the lap
+(`pipeline/build_track.py` for the fill_rate switches; `pipeline/horizon.py` too for hedge_lines). Sheets
+(not committed): `out/fill036/sheet_13800_glen.png`, `sheet_13850_glen.png`, `sheet_12900_ballig.png`,
+`sheet_15400_glen.png`, `sheet_59850_gov.png`, `sheet_32850_kerrowmoar.png`, `sheet_39600_hairpin.png`,
+`sheet_hedges_14060.png`, `sheet_hedges_9380.png` (film | off | switches).
+
+**Seen at Governor's** (2023 film 59,850 vs render): the film shows open sky over the approach, with tall trees on
+the outside only; the model is a closed tree tunnel. If the film is right across more frames, the trees there, not a
+switch, are the fix (the worst view would drop by several screens and look closer to the real thing). To check in
+the film survey.
+
+**Laurel Bank barrier run** (review-v0.35.0 plan item 3): already done in 0.35.1. The render at 14,060 draws the
+row along the left from about 14,100 as one continuous run (straw bales 14,101-14,110 L, boards from 14,110,
+`raceday_survey`), and the v0.35.1 film check agrees from 14,110 to 14,180 L (barrier 0.9, blocks 1.0); only the
+14,100 L cell reads "wrong" (bank 1.4 m). No change made.
+
 ## Photo-realism phase, engine side (13 Dec 2026; `docs/reviews/rf2-capability-audit.md`, items 2a, 2b, 4, 5, 6)
 
 Every piece has its own switch; set it off and rebuild (or re-run the step named) to get v16u's output back.

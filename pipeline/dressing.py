@@ -2278,6 +2278,9 @@ class Dressing:
             order = np.argsort(self.surface.tree.query(np.c_[e, n])[0])[:c["max_far_trees"]]
             e, n, h, i0 = e[order], n[order], h[order], i0[order]
         z = self.surface.terrain(e, n)
+        # scenery.fill_rate.deep_crowns.far_cards (0.36): the far crown cards as two at right angles too (default off)
+        dcr_ = (sc.c.get("fill_rate") or {}).get("deep_crowns") or {}
+        far_n = int(dcr_.get("cards", 2)) if (dcr_.get("enabled", False) and dcr_.get("far_cards", True)) else 3
         for x, y, zz, hh, i in zip(e, n, z, h, i0):
             rr = rng_for(("far", round(float(x), 1), round(float(y), 1)))
             ctx = dict(height_m=float(hh), elev_m=float(zz), leaf_type=None, town=False, woodland=True, near_house=False,
@@ -2288,7 +2291,8 @@ class Dressing:
             sp = SPECIES[spc]
             rad = hh * sp["rad"] * rr.uniform(0.9, 1.15)
             cb = zz + hh * sp["base"]
-            crown_cards(self.lay.mesh("TreesFar", "veg_crowns", x, y), None, self.P, rr, spc, x, y, zz, hh, rad, cb, zz + hh)
+            crown_cards(self.lay.mesh("TreesFar", "veg_crowns", x, y), None, self.P, rr, spc, x, y, zz, hh, rad, cb, zz + hh,
+                        cards=far_n)
         sc.stats["trees_far"] = int(len(e))
         # understorey and woodland edge near the road: in dense canopy, bracken and saplings under the trees,
         # and a band of scrub where the wood meets the verge

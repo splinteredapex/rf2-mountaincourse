@@ -399,6 +399,14 @@ horizon:                       # the middle and far distance (pipeline/horizon.p
   # level). The .scn's VisGroups only add kinds as the setting rises, so "near shells below High only" cannot be
   # written; Medium/Low with the cards still draw less than High. false = TreesFar at track.yaml's level (as 0.34).
   shells_beyond_cards: {enabled: true, margin_m: 0, cards_every_level: {enabled: true, detail: low}}
+  # hedge_lines (0.36, review-v0.35.0 delta rank 6, "far shells close to the road"): low FarHedges cells (shorter than
+  # scenery.canopy_tree_min_m) within within_m of the centre line are drawn as thin hedge walls joined cell to cell
+  # (width_m at the foot; a solid wall in shade, side_shade, to solid_k of the height; a crown strip from there to
+  # (1 + crown_k) x the height, so the top is ragged), not 7.5 m blocks with leaning cut-out flanks, which read as flat
+  # green tents on the hillsides (render 14,060, the fields above the Laurel Bank exit). height_k: the canopy data's 80th
+  # percentile counts the hedge's own trees. SEEN 2022 road-car 856.97 s: thin dark hedge lines between those fields.
+  # ESTIMATED: every number. Same material and objects; fewer cut-out pixels. enabled: false = blocks, as 0.35.
+  hedge_lines: {enabled: true, within_m: 700, width_m: 1.6, height_k: 0.85, solid_k: 0.6, crown_k: 0.25, side_shade: 0.7}
   far_hedges_from_m: 30         # 0.18.0: no hedge shell nearer the centre line than this (a solid slab beside the road nearer in); 0 = as 0.17.0 (12 m)
   # v16s, the far view (docs/far-view.md; pipeline/farland.py lists every knob and its default).
   soft_treeline: true          # far woods and hedge lines: crown strips on every edge and across the canopy, sloped flanks (false: the v16r blocks)
@@ -1848,6 +1856,24 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # tree_form_v2_fix (textures only) or the crowns' geometry. textures.py warns if a drawing outgrows its box.
   # enabled: false = full cells, as 0.34.0.
   leaf_card_trim: {enabled: true, file: data/atlas_trim.json}
+  # fill_rate (0.36, review-v0.35.0 delta rank 1, plan 7): switches against cut-out overdraw in the worst foliage views
+  # (Glen Helen-Laurel Bank woods; tools/alpha_cost.py), measured in docs/performance.md "Fill-rate switches (0.36)".
+  #   card_hull: each trimmed crown and cluster card also loses its `corners` largest clear corners (data/atlas_trim.json
+  #     "cuts", tools/atlas_trim.py: off the drawing's convex hull + 2 % margin), the same texels on screen. Visually
+  #     lossless; costs a triangle per face per corner. Needs leaf_card_trim. enabled: false = rectangles, as 0.35.
+  #   deep_crowns: a single tree more than from_m beyond the road edge (not a film roadside or overhanging tree) gets
+  #     `cards` crown cards at right angles instead of three at 60 degrees; far_cards: the TreesFar crowns too. Lossy
+  #     (thinner crowns in the woods behind the roadside trees). enabled: false = three cards, as 0.35.
+  #   deep_clusters: such a tree keeps only its first `clusters` leaf clusters (it has 4-6). Lossy. false = as 0.35.
+  #   near_clusters: a film roadside or overhanging tree keeps `roadside` of its leaf clusters (near_trees.form_v2: 12), a
+  #     tree beside the road (near_tree_m) `near` (9): the tree tunnels (Governor's Bridge, the lap's worst cut-out view).
+  #     Lossy. false = as 0.35.
+  #   The same random numbers are drawn either way, so nothing else moves when a switch is turned.
+  fill_rate:
+    card_hull: {enabled: true, corners: 2}
+    deep_crowns: {enabled: false, from_m: 30, cards: 2, far_cards: true}
+    deep_clusters: {enabled: false, from_m: 30, clusters: 2}
+    near_clusters: {enabled: false, roadside: 8, near: 6}
   # A hedge whose height is read off a frame is not held to hedge_max_m (2.6 m; the rule that turns a taller hedge into
   # trees). 0.30.0: Milntown 36,621-36,680 R (frame 3.5 m; 2023 onboard 742.0-742.4 s, the ivy hedge bank rising well
   # over the rider; 2025 604.4 s "tall bank") was cut to 2.6 m and measured 2.7-3.1 m in the 0.29.0 film check, about 0.5 m
