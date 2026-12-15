@@ -1783,6 +1783,15 @@ face (the hedge leaf material, clipped, dense) `proud_m` in front, to `top_share
 **`scenery.near_tufts.walls_v2`**: no near tufts on a wall under ivy, no plant cards on any wall face (`face_mats: false`:
 face cards become hanging ivy) and flat cards tilted less (`vn_up` 0.25). Greeba: ivy_flat cards 82 -> 4. Cost (section
 9.00-9.75): Hedges +496 triangles, NearTufts -100. Only Greeba is listed; add other rows when a frame shows the ivy.
+Lap-wide pass (15 Dec): every wall row of the survey (and of `roadside_reference.csv`, `edge_heights_film.csv`) whose note
+names ivy, read against the 2023 frames at the row's own times (Harrison's where the row is his). Two more walls are
+under ivy to their top and drawn as `stone_wall`: **4,121-4,141 L** (Union Mills, the rubble wall past the barrier blocks
+before the bridge; SEEN 2023 109.1-109.4 s, Harrison 92.2 s) and **39,115-39,146 R** (Ramsey Hairpin approach; SEEN
+2023 804.4-805.0 s, Harrison 657.6-659.4 s). Eighteen others show stone (ivy only on top, at the foot, in patches, an
+ivy bank in front of the wall, or a hedge where the build draws one); they keep the walls_v2 hanging ivy over the top
+and stay bare: the list with frame times is in `config/course.yaml` beside the rows. Ivy hedge banks ("ivy covered
+stone wall/bank", 2,381 R, 2,548 R, 9,212 R) are hedge banks in the build and get `scenery.ivy_face`, not this skin.
+At Union Mills the map's bridge (63 m, 4,104-4,172) drew its left parapet in front of the barrier blocks and of the ivy wall, hiding it; `scenery.union_mills_bridge_runs` (config/landmarks.yaml bridge style, `runs: {L: [4141, 4165]}`) draws the left parapet only where the 2023 film shows it (109.7 s). Cost: about 6-7 triangles a metre of ivy face (Greeba's rate; about +280 lap triangles for the two rows, ESTIMATED), minus 37 m of parapet.
 
 **Far shells behind the crown cards** (`horizon.shells_beyond_cards`; `pipeline/horizon.py`). The "sawtooth" walls of
 flame-shaped spikes 20-60 m behind the near field (St Ninian's, Greeba left, behind the Hairpin bungalows) were the
@@ -1791,8 +1800,13 @@ tree-tall `FarHedges` cells, standing in front of and among the `TreesFar` crown
 `config/dressing.yaml` `woodland.far_reach_m`, 150 m). Now no FarWoods cell and no tree-tall hedge or copse cell nearer
 than `far_reach_m` + `margin_m`: the crowns fill that band. Lap (horizon.py with the 0.33.0 lap's centre line):
 far-wood cells 11,637 -> 9,231, far hedges 18,588 -> 17,785, copse 6,914 -> 6,135; horizon 575,512 -> 552,216
-triangles (-23,296); objects unchanged (83 FarWoods, 237 FarHedges). Low field hedges stay. Caveat: `TreesFar` draws only
-at detail High and above (2,600 m), the shells at every level: at Medium the woods within 150 m are now bare.
+triangles (-23,296); objects unchanged (83 FarWoods, 237 FarHedges). Low field hedges stay.
+**Woods at every detail level** (`shells_beyond_cards.cards_every_level`, 15 Dec): `TreesFar` drew only at Track Detail
+High and above (`performance.detail`), the shells at every level, so at Medium and Low the woods within 150 m (and in
+the `far_tree_cards` zones, 230 m) were bare. Now rf2_files writes `TreesFar` with `VisGroups=(32)` (every level; its
+2,600 m reach unchanged) while the shells are cut. The other way, near shells drawn "below High only", cannot be
+written: the stock VisGroups values (32/36/34/33) only add kinds as the setting rises. Cost: Medium and Low gain only
+what High already draws, so neither can cost more than High.
 
 **Round bales** (`config/dressing.yaml` `race_day.round_bale_form`; `street_furniture.round_bale`). SEEN 2023 904.6 s
 (Guthrie's): a glossy black wrapped round bale; the survey's bale notes are almost all black. The bales were 8-sided grey

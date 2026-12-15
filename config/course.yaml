@@ -393,7 +393,12 @@ horizon:                       # the middle and far distance (pipeline/horizon.p
   # 20-100 m off the road as flat walls of flame-shaped spikes (Greeba Castle 9,380 L, St Ninian's 620 L, the Hairpin
   # 39,200 R), where the films show fields, fences, gardens and single trees. Low field hedges: low_hedges.
   # enabled: false = as 0.33.0.
-  shells_beyond_cards: {enabled: true, margin_m: 0}
+  # cards_every_level (15 Dec): TreesFar was drawn at Track Detail High and above only (config/track.yaml
+  # performance.detail), the shells at every level, so with the shells cut the woods 80-150 m off the road (and the
+  # far_tree_cards zones to 230 m) were bare at Medium and Low. On: rf2_files draws TreesFar from `detail` (low = every
+  # level). The .scn's VisGroups only add kinds as the setting rises, so "near shells below High only" cannot be
+  # written; Medium/Low with the cards still draw less than High. false = TreesFar at track.yaml's level (as 0.34).
+  shells_beyond_cards: {enabled: true, margin_m: 0, cards_every_level: {enabled: true, detail: low}}
   far_hedges_from_m: 30         # 0.18.0: no hedge shell nearer the centre line than this (a solid slab beside the road nearer in); 0 = as 0.17.0 (12 m)
   # v16s, the far view (docs/far-view.md; pipeline/farland.py lists every knob and its default).
   soft_treeline: true          # far woods and hedge lines: crown strips on every edge and across the canopy, sloped flanks (false: the v16r blocks)
@@ -562,6 +567,9 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   the river, the right one sweeping off round the corner at the crest; the survey's second railing line behind
   #   the left parapet dropped (was a 0.5 m wall with two tube rails, 19 m each side). docs/landmarks/ballaugh-bridge.md
   ballaugh_bridge_v2: true
+  # union_mills_bridge_runs (15 Dec): the Union Mills bridge's left parapet only where the 2023 film shows it (4,141-4,165),
+  #   not along the map's 63 m, so the ivy-covered wall before it shows (config/landmarks.yaml). false = as staging-0.35.
+  union_mills_bridge_runs: true
   # ballaugh_terrace_wall: the white terrace after the bridge (27,540-27,598 L) behind a low white wall with capped
   #   piers and black iron railings, its path gates (566.5 s); was a 1.2 m buff rendered wall (front_garden_walls run)
   ballaugh_terrace_wall: true
@@ -2012,6 +2020,25 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       # to the top, foliage above, the castle's name board at the gate (9,405); the survey row "tall stone wall about
       # 1.6 m, ivy, hedge on top" (9,348-9,422 R)
       - {from_m: 9348, to_m: 9422, side: R, why: "Greeba Castle wall, ivy-clad (2023 194.0 s)"}
+      # Lap-wide pass (15 Dec): every survey wall row whose note names ivy on the wall (data/roadside_survey.csv,
+      # data/roadside_reference.csv, data/edge_heights_film.csv) read against the 2023 frames at the row's times (and
+      # Harrison's where the row is his). Only walls drawn as stone_wall get the skin; ivy hedge banks are scenery.ivy_face.
+      # SEEN 2023 109.1-109.4 s: the low rubble wall past the red barrier blocks at Union Mills (before the bridge
+      # parapet) under a dark ivy mat from the pavement to its top; Harrison 92.2 s "dark stone wall with ivy" agrees.
+      # Survey row 4,121-4,141 L high "ivy-covered rubble stone wall ~1 m, trees behind".
+      - {from_m: 4121, to_m: 4141, side: L, why: "Union Mills, ivy-covered rubble wall before the bridge (2023 109.1 s)"}
+      # SEEN 2023 804.4-805.0 s: on the approach to Ramsey Hairpin the stone wall on the right is entirely under ivy, a
+      # few stones showing at its top, trees over it; Harrison 657.6-659.4 s "ivy bank with trees" agrees. Survey row
+      # 39,115-39,146 R high "dark stone wall with ivy; hedge and trees above". (39,188-39,282 R, the same note, shows
+      # bare dark stone under the clipped hedge at 806.9-807.4 s: left bare.)
+      - {from_m: 39115, to_m: 39146, side: R, why: "Ramsey Hairpin approach, ivy-covered wall (2023 804.7 s)"}
+      # Read and left bare (the frame shows stone; ivy only on top, at the foot or in patches; or the build draws a
+      # hedge bank there): 1,724 L (46.0 s), 2,035 R (59.2-60.4 s), 2,456 L (69.6-71.4 s), 3,825 L (2023 hedge, 101.6 s),
+      # 8,518 R (179.0-180.2 s), 13,465 R (276.2-277.1 s), 15,394 R (324.3 s), 17,180 R (364.4 s), 20,345 L (421.0 s),
+      # 23,185 R (485.4 s), 24,613 R (512.1 s, an ivy bank in front of the wall), 32,807 L (665.2 s), 34,758 L (2023
+      # 701.0-701.8 s shows a hedge and a fence; Harrison 574.2 s unclear), 34,947 L (706.1 s), 35,550 R (2023 hedge bank,
+      # 720.6 s), 36,911 L (747.8 s), 37,047 R (751.2-752.8 s), 39,188 R, 59,897 R (1,245.8-1,246.2 s, overgrown stone
+      # showing through).
   # Edge faces v2 (15 Dec, review-v0.31.0 delta 3: "hedges and banks still read as moss on rock"; docs/scenery.md "Edge
   # faces v2"; the face maps are config/materials.yaml texture_budget hedge_face_v2 and bank_face_v2). The geometry part:
   # where a sod bank's note says nothing of stone, its steep lower face showed slate in stone_wall wherever a wander
