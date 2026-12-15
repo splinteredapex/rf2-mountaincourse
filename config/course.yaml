@@ -1565,6 +1565,38 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     enabled: true
     bank_stone_patch_level: 0.88
     stone_tint: [0.88, 0.89, 0.86]
+  # Mountain cut-bank scars (15 Dec, mountain scars pass; docs/scenery.md "Mountain cut-bank scars and the toe"). Bare
+  # earth on the cut-bank faces where data/moor_scars.csv puts it (rows from the film survey's notes, checked against
+  # the frames; SEEN / ESTIMATED per row): the face's toe-to-brow band is cut across at the scar's edges and the scar
+  # drawn in `material` (config/materials.yaml moor_earth), tinted per kind (vertex colour x the material's pale-earth
+  # colour). share < 1 rows: patches len_m long over that share of the row. The ends taper over taper_m; the edges
+  # wander by `ragged` of the scar's height. No plants stand in a scar. ESTIMATED: tints, lengths, taper, ragged.
+  # enabled: false = no earth on the faces (as 0.32.0).
+  mountain_scars:
+    enabled: true
+    data: data/moor_scars.csv
+    material: moor_earth
+    kinds: {pale: [1.0, 1.0, 1.0], red: [0.56, 0.48, 0.48], peat: [0.24, 0.22, 0.22]}
+    len_m: [4.0, 11.0]
+    taper_m: 3.0
+    ragged: 0.35
+    tone_var: 0.08
+    sub: 4                # each 2 m segment of a scar cut in 4 along, so its edges break at 0.5 m
+    fine: 0.30            # how far those 0.5 m breaks move the edges, x the scar's half-height
+  # The toe of the Mountain's cut banks (15 Dec, same pass): the faces (moor_bank, moor_earth) took the wall-foot contact
+  # darkening (contact_ao.objects Walls: x0.65 at the foot fading to 1 at 1.0 m, a ring at 0.4 m) and the verge at the toe
+  # the bank-foot darkening (ground `hedges`: x0.45 at the toe, 1.2 m fall-off): a dark band along the foot of every cut
+  # bank (offline renders 44,500 L, 46,600 L). SEEN in the 2023 onboard (44,400-44,600 L, 46,550-46,700 L): the toe is as
+  # light as the face, often a fresh green band or a pale stony strip; an open slope meeting the verge at a wide angle
+  # has no wall-foot shade. On: the faces x face_foot at the foot fading to 1 at face_fade_m, no ring; ground: false =
+  # no ground darkening from a moor cut slope's toe. ESTIMATED: face_foot, face_fade_m. enabled: false = as 0.32.0.
+  mountain_toe:
+    enabled: true
+    materials: [moor_bank]
+    face_foot: 0.92
+    face_fade_m: 0.5
+    toe_line: 1.15
+    ground: false
   contact_ao:
     enabled: true
     ground: {walls: [0.50, 1.0], hedges: [0.55, 1.2], buildings: [0.45, 0.9], barriers: [0.25, 0.5]}

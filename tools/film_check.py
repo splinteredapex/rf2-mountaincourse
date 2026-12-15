@@ -293,7 +293,7 @@ def heights(build, out, growth=True):
                             cur = "hedge"
                         elif mat == "hedge_edge":
                             cur = "fringe"
-                        elif k == "Walls" and (mat in ("bank", "moor_bank", "grass_verge") or "bank" in mat):
+                        elif k == "Walls" and (mat in ("bank", "moor_bank", "grass_verge", "moor_earth") or "bank" in mat):
                             cur = "bank"
                         elif k == "Walls" and mat.startswith(COPED_WALL_MATS):
                             cur = "wallc"

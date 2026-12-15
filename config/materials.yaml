@@ -446,7 +446,7 @@ pbr:
       buildings: [bld_window, bld_door, bld_brand, bld_render]
       foliage:   [tree_crown, far_canopy, veg_crowns, veg_clusters, veg_hedge]
       junctions: [road_mouth, road_side]
-      ground:    [grass_verge, grass_terrain, field, lawn, scrub, moor_grass, moor_bank, moor_verge, woodland, sand,
+      ground:    [grass_verge, grass_terrain, field, lawn, scrub, moor_grass, moor_bank, moor_earth, moor_verge, woodland, sand,
                   verge_stone, verge_earth, verge_ditch, rock, carpark, hardstanding, far_town, bank]
       walls:     [hedge, hedge_edge, veg_shrubs, veg_moor, stone_wall, wall_moor, wall_house, wall_white, wall_industrial,
                   wall_brick]
@@ -550,6 +550,7 @@ pbr:
       scrub:           {group: vcol}                        # moor heather and flush drifts are vertex colour
       moor_grass:      {group: vcol}
       moor_bank:       {group: vcol}
+      moor_earth:      {group: vcol}
       moor_verge:      {group: vcol}
       woodland:        {group: vcol}
       sand:            {group: vcol}
@@ -617,6 +618,9 @@ details:                      # shared fine textures: generator (pipeline/texgen
   # (texgen.moor_face, our own drawing); brightness only, the colour from the macro and vertex colour. Used only with
   # moor_bank_face on.
   moor_face: {gen: moor_face, tile_m: 2, size: 2048, normal: 0.7, luma_only: true}
+  # earth_face (15 Dec, scenery.mountain_scars): bare earth on the Mountain's cut-bank faces, crumbly clods, a few stones,
+  # runnels down the face, rootlets; brightness only (texgen.earth_face). ESTIMATED sizes.
+  earth_face: {gen: earth_face, tile_m: 2, size: 1024, normal: 0.9, luma_only: true}
   forest:    {gen: leaf_litter, tile_m: 2, size: 1024, normal: 1.0,
               photo: [polyhaven:mud_forest, polyhaven:forest_ground_04], keywords: [forest, leaves]}   # dark woodland floor (leaves_forest_ground was orange autumn litter)
   gravel:    {gen: soil_gravel, tile_m: 2, size: 1024, normal: 1.0, args: {stones: 0.6, base: "6a5e4e"},
@@ -829,6 +833,13 @@ materials:
   # 0.18.0: the verge strip read lime in the renders (0.17.0 mountain_47500: G/R 1.11, saturation 0.45 graded); the 2023
   # onboard's verge at 47,450-47,500 (984.0-985.0 s) is straw-green, G/R 1.02-1.07, saturation 0.27-0.36: grass and flush
   # toward the moor's own grass, fewer flushes. Was flush 0.45, grass [0.94, 0.99, 0.84], flush [0.82, 0.97, 0.72].
+  # moor_earth (15 Dec, scenery.mountain_scars in config/course.yaml; docs/scenery.md "Mountain cut-bank scars and the
+  # toe"): bare earth scars on the Mountain's cut-bank faces where data/moor_scars.csv puts them. The colour is the pale
+  # dry scar (2023 onboard 933.4 s, 44,500 L: sRGB 160, 137, 113 in sun against the road's 145); red earth and peat are
+  # vertex tints of it (course.yaml mountain_scars.kinds). Only drawn when that switch is on. ESTIMATED: colour (fitted
+  # to the frame in offline renders), macro.
+  moor_earth:      {shader: two_stage, detail: earth_face, macro: {gen: ground, tile_m: 32, size: 512, var: 0.16, hue: 0.04},
+                    colour: [172, 148, 130], spec: [0.04, 8], vcol: 0.10}
   moor_verge:      {<<: *moor, maps_of: scrub, moor_patches: {heather: 0.0, flush: 0.25, soft: 0.5, tone: 0.45,
                                               grass_rgb: [0.98, 0.99, 0.89], heather_rgb: [0.62, 0.56, 0.52], flush_rgb: [0.88, 0.97, 0.78]}}
   woodland:        {shader: two_stage, detail: forest,  macro: {gen: ground, tile_m: 256, var: 0.15, hue: 0.08}, colour: [70, 76, 50], spec: [0.05, 8], vcol: 0.22}

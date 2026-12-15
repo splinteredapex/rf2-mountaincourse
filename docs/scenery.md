@@ -559,7 +559,86 @@ session scratch folder (not committed).
 
 **Still open:** bare earth and red-earth scars where the notes put them (44,336-44,629 L, 51,491-51,850 L, 53,524 L) need
 a face material or a vertex mask by station (geometry), not the texture; the shaded hollow toe still reads as a dark band
-at 44,500 L (lighting of the profile, offline only so far).
+at 44,500 L (lighting of the profile, offline only so far). Both done in the next section.
+
+## Mountain cut-bank scars and the toe (15 Dec 2026)
+
+**Scars (`scenery.mountain_scars`, config/course.yaml, on; enabled: false = no earth on the faces, as 0.32.0).** Bare
+earth on the cut-bank faces where `data/moor_scars.csv` puts it: 16 rows, each from a survey note (bare soil, bare
+earth scars, peat, red earth) checked against the frames, with `basis` (SEEN / ESTIMATED) and `source` (film and
+seconds or frame stations). What the frames show (2023 onboard unless said):
+
+- 43,917-45,490 L: pale, dry, pinkish-brown earth scars on the grass and bracken face, mostly in its upper half under
+  an overhanging turf lip, the toe below them green. Big ones at 44,495-44,527 (933.4 s, sRGB 160, 137, 113 in sun,
+  the road 145), 44,590-44,628 (934.9 s), 44,764-44,790 and 44,852-44,872; small patches between (rows with
+  `share` < 1). Kind `pale`.
+- 44,170-44,342 L: a dark peaty drain at the foot (grate near 44,210); 51,496-51,716 L: an eroded dark peat lip at the
+  toe (frame 51,550). Kind `peat`, band `foot`.
+- 51,650-51,850 L, 52,562-52,678 L, 53,524-53,784 L, 54,456-54,581 L: "red earth" in the Harrison film, whose grade
+  pushes brown to red; the 2023 frames show brown earth among the heather at 52,620 (sRGB 102, 89, 70) and a narrow
+  brown earth strip at the foot at 53,550, and a grass bank at 51,780 and 54,500 (those rows at a low share). Kind `red`
+  (a warm brown in true light).
+- Left out: 46,564-46,755 L "dark peat exposure near 46600" (Harrison only; the 2023 frames 46,550-46,700 show a straw
+  grass bank over a pale stony strip, no peat); 44,724-44,780 L scree and 48,991-49,303 R pale rubble (stone, not earth).
+
+How: in `_cut_slope` (merged Mountain strips, stations 2 m apart) the face's toe-to-brow band is cut across at the scar's
+lower and upper edges (`lo`, `hi`: shares of that band; band `foot` = down to the toe, and the buried foot band is earth
+too), and each scarred 2 m segment is cut in `sub` (4) along so the edges break at 0.5 m, by `fine` x the half-height.
+A patch is a rounded blob: its ends taper over `taper_m` (3 m), fuller in the middle, its middle line and edges
+wandering over 4-13 m (`ragged` 0.35). `share` < 1 rows get patches `len_m` (4-11 m) over that share, a seeded draw per
+row. The earth is its own material, `moor_earth` (config/materials.yaml: colour [172, 148, 130], the pale scar; grain
+`details.earth_face`, texgen.earth_face: crumbly clods 2-8 cm, a few slate stones, runnels down the face, rootlets,
+brightness only; macro `ground` 32 m), tinted per kind by vertex colour (`kinds`: pale 1, red 0.56/0.48/0.48, peat
+0.24/0.22/0.22). No moor plants stand in a scar (`_slope_growth` skips them: 76 in 44.15-44.90 km, 59 in 51.35-51.95, 44 in 53.40-53.90). Smooth normals
+welded with `moor_bank` (pipeline/normals.py); a `wall` surface, a `bank` in the film check (tools/material_classes.py,
+tools/film_check.py). SEEN: where and what kind (rows above). ESTIMATED: every extent, height on the face, tint, size.
+
+**Toe (`scenery.mountain_toe`, config/course.yaml, on; enabled: false = as 0.32.0).** The dark band at the foot of the
+cut banks (44,500 L, 46,600 L) had three causes, measured in section builds:
+
+1. Geometry (most of it): the toe row is lifted clear of the verge (`over()`: the highest ground 1 m round + 0.12 m),
+   which made the band from the buried foot to the toe the steepest of the face, 54-56 degrees against 38-39 above it
+   (44.15-44.90 km, median): a band turned from the sun along every foot, the opposite of the hollow toe meant. Now
+   (`toe_line` 1.15) the toe is set back to where the foot-to-brow line reaches its height, x 1.15: 44-45 degrees under
+   45 above, a slightly gentler toe. Rock feet keep theirs.
+2. Contact darkening on the face (`contact_ao.objects` Walls: x0.65 at the foot fading to 1 at 1.0 m, a ring at 0.4 m),
+   meant for wall feet: now x`face_foot` 0.92 fading over `face_fade_m` 0.5 m, no ring, on `moor_bank` and `moor_earth`.
+3. Contact darkening on the ground at the toe (`contact_ao.ground` hedges: x0.45 at the toe, 1.2 m fall-off, out to 7 m):
+   `ground: false` = none from a moor cut slope's toe.
+
+SEEN (2023 frames 44,400-44,600 L, 46,550-46,700 L): the toe as light as the face above, a fresh green band or a pale
+stony strip by the road; nothing darkens it. Not the cause: vertex colour of the face (0.80-0.85 at every height),
+normals smoothing, texture. ESTIMATED: toe_line, face_foot, face_fade_m.
+
+**Measured** (section builds 44.15-44.90, 46.35-46.85, 51.35-51.95, 53.40-53.90 km, before = both switches off =
+staging-0.33; offline renders `--draw reach`, textures from 0.31.0 plus the new maps):
+
+- Scar drawn: 232 m of face in 44.15-44.90 km, 156 m in 51.35-51.95, 92 m in 53.40-53.90.
+- Colour on screen (sRGB, median box): pale scar at 44,500 153, 133, 95 against the film's 160, 137, 113 (render road
+  162-169 against the film's 145); red earth at 51,780 144, 108, 81 (the 2023 brown at 52,620 102, 89, 70: ours a little
+  warmer, as the Harrison film's "red"); peat at 51,550 85, 81, 72.
+- Toe (luma, sRGB): 46,600 L lower face 92 -> 103 (upper face 141 -> 141), the verge at the toe 127 -> 151 (the film's
+  pale strip is lighter than the road, 1.1x; ours now 0.9x the render's road); 44,500 L face below the scar 66 -> 93 (the
+  film's green there about 0.95x the face above; ours 0.63x the upper face, the rest is the sun on a 45-degree face).
+- Mean colour of the left cut-bank face, 8 views (44,500-53,750 boxes over the whole face, scars and toe included):
+  before 92.1, 95.2, 72.9 (luma 92.9), after 112.9, 110.2, 83.0 (luma 108.8). Grass away from the toe and the scars
+  unchanged (44,500 upper face 147 -> 148, 46,600 141 -> 141): the moor's brightness and `moor_value` are not touched;
+  the `moor_bank` maps and colour are unchanged.
+
+**Cost.** Textures +4.9 MB (b_moor_earth 0.35, s_moor_earth 0.09, d_earth_face 1.40, n_earth_face 0.70, and for the IBL
+material smc_moor_earth_Alb 1.40, _Ova 0.35, smc_earth_face_Aos 0.70, _Mr 0.17). Per 180-degree view
+(`tools/view_budget.py --step 25`): 44.15-44.90 km median 87,722 -> 89,154 triangles (+1,432), objects 103 -> 105;
+51.35-51.95 76,361 -> 76,881 (+520), 118 -> 119; 53.40-53.90 142,150 -> 142,270 (+120), 112 -> 113 (one
+`Walls_*_moor_earth` per chunk with a scar). Builds: +1,008, +96, -144 triangles (the contact rings no longer cut into
+the moor faces). Alpha (`tools/alpha_cost.py`, 44,300-44,800): 0.316-0.491 -> 0.310-0.497 of the view (the plants taken
+out of the scars; no cut-out added). Rebuild: the scenery build, and the texture step for moor_earth.
+
+Sheets film | before | after: session scratch `mountainscars/sheet_scars_1.jpg` and `_2.jpg` (not committed).
+**To check in the game:** scars at 44,500 L, 44,600 L, 44,770 L (pale, not orange), 51,780 L and 53,550 L (warm brown,
+not red), peat at 44,200 L and 51,550 L; the toe at 44,500 L and 46,600 L in sun and shade (no dark band).
+**Still open:** the scars are flush with the face (no overhanging turf lip, no step); lowland earth banks with red earth
+(32,703-33,781 R, 41,343-41,581 L, 57,910 R) are sod banks, not cut slopes, and keep their faces; at 44,500 L the face
+under the scar is still darker than the film (sun direction and the 45-degree face; check in the game).
 
 ## Smooth shading (look pass, 12 Dec 2026)
 

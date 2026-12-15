@@ -263,6 +263,36 @@ def moor_face(shape, size_m, rng, density=1.4, length=(0.08, 0.24), angle_sd=0.3
                 rough=np.full(shape, 0.92))
 
 
+
+def earth_face(shape, size_m, rng, clods=1.0, stones=0.12, runnels=0.18, roots=0.10, relief=0.008, contrast=1.0):
+    """Grain for bare earth on the Mountain's cut-bank faces (moor_earth; mountain scars, 15 Dec 2026): the cut face
+    of a peaty mineral soil seen side-on at 3-30 m. Crumbly clods 2-8 cm (lit tops, shaded between, no black joints),
+    a few small slate stones, rain runnels down the face (along v, the face's up-and-down) and fine dead rootlets
+    hanging from the turf. Brightness only (luma_only): the colour is the material's and the kind's tint. SEEN (2023
+    onboard 44,500 L and 44,600 L, 933-935 s): a dry pale-brown earth face, finely broken, a few stones, streaked down
+    the face; 51,550 L: a darker peat lip. ESTIMATED: every size and share."""
+    W, H = size_m
+    f1, f2, idx, npts = cells(shape, size_m, int(W * H * 1400 * clods), rng, jitter=1.0)
+    edge = np.clip((f2 - f1) / 0.012, 0, 1)
+    tone = rng.uniform(0.82, 1.14, npts)[idx]
+    lum = tone * (0.80 + 0.20 * edge)                                      # a clod: lit, its edges a little shaded
+    lum = lum * (1 + 0.10 * noise(shape, size_m, rng, f_lo=3, f_hi=40, beta=1.3))
+    run = noise(shape, size_m, rng, f_lo=1.0, f_hi=14, beta=1.2, aniso=(1.0, 7.0))       # long down the face
+    lum = lum * (1 - runnels * np.clip(run, -1.5, 2.5) / 2.5)
+    rgb = np.repeat(lum[..., None], 3, axis=2)
+    g1, g2, gidx, gn = cells(shape, size_m, int(W * H * 300 * stones), rng)
+    gr = rng.uniform(0.006, 0.018, gn)[gidx]
+    st = g1 < gr
+    rgb = np.where(st[..., None], (rng.uniform(0.85, 1.25, gn)[gidx] * 1.05)[..., None] * np.array([0.92, 0.95, 1.0]), rgb)
+    if roots > 0:                                                          # dead rootlets: short thin dark strokes
+        ro = noise(shape, size_m, rng, f_lo=20, f_hi=120, beta=0.6, aniso=(1.0, 4.0))
+        rgb = rgb * (1 - roots * np.clip(ro - 1.4, 0, 1))[..., None]
+    rgb = blur(rgb, 0.5)
+    rgb = norm_rgb(rgb)
+    rgb = 1.0 + (rgb - 1.0) * contrast
+    height = edge * 0.6 * relief + np.where(st, gr - g1, 0) * 0.5 + run * relief * 0.4
+    return dict(rgb=norm_rgb(rgb), height=height, rough=np.full(shape, 0.95))
+
 def leaf_litter(shape, size_m, rng, moss=0.25):
     W, H = size_m
     cols = c("6b4a2b", "7d5a32", "8a6a3a", "4f3a24", "9a7b45", "5a5a2a")
@@ -564,7 +594,7 @@ def hedge_mass(shape, size_m, rng, **kw):
     return leafart.hedge_mass(shape, size_m, rng, **kw)
 
 
-DETAIL = {f.__name__: f for f in (leaf_mass, hedge_mass, bark_smooth, bark_birch, bark_plates, tarmac_grain, paint_grain, concrete, grass, moorland, moor_face, leaf_litter, soil_gravel,
+DETAIL = {f.__name__: f for f in (leaf_mass, hedge_mass, bark_smooth, bark_birch, bark_plates, tarmac_grain, paint_grain, concrete, grass, moorland, moor_face, earth_face, leaf_litter, soil_gravel,
                                   stone_wall, sod_bank, render, brick, slate_roof, bark, foliage, straw, vinyl,
                                   metal, timber, rock_face, water, flat, chain_link, cladding, boards)}
 
