@@ -1156,7 +1156,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 7174,7206,L,edge,building_front,high,1,large grey stone gable end at pavement,low,video_harrison,133.6,134.0
 7174,7223,R,edge,stone_wall,mid,1,"garden wall, pink planting",low,video_harrison,133.6,134.2
 7185,7234,R,building,house_semi,,3-5,"grey and cream semis, bay windows",high,video_2023,159.2,159.9
-7185,7213,R,edge,stone_wall,low,2,"low stone retaining wall, lawns, semis",high,video_2023,159.2,159.6
+7185,7213,R,edge,stone_wall,low,2,"low stone retaining wall, lawns, semis; flat concrete coping (15 Dec, edge coping pass: SEEN 2023 160.2-160.6 s, a level slab on the dressed-stone retaining wall)",high,video_2023,159.2,159.6
 7199,7220,L,edge,rendered_wall,mid,1,"white wall, yard with van and bin",med,video_2023,159.4,159.7
 7206,7351,L,edge,hedge,high,1,hedge and trees,low,video_harrison,134.0,135.8
 7206,7402,R,building,house_semi,,3-5,"pebbledash and cream semis, red roofs, 2 storeys, gardens above wall",high,video_harrison,134.0,136.5
@@ -1168,7 +1168,7 @@ station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film
 7220,7220,R,opening,drive,,,sloping paved drive,med,video_2023,159.7,159.7
 7223,7302,R,edge,stone_wall,mid,1,"stone or concrete retaining wall, semis above",med,video_harrison,134.2,135.2
 7234,7385,R,building,house_semi,,3-5,"long run of semis, cream/white, red-tile roofs, bay windows",high,video_2023,159.9,162.1
-7234,7302,R,edge,stone_wall,mid,1,stone retaining wall with steps and gate pillars,high,video_2023,159.9,160.9
+7234,7302,R,edge,stone_wall,mid,1,"stone retaining wall with steps and gate pillars; flat concrete coping (15 Dec, edge coping pass: SEEN 2023 160.2-160.6 s, a level slab on the dressed-stone retaining wall)",high,video_2023,159.9,160.9
 7247,7247,R,furniture,street_lamp,,,lamp,med,video_2023,160.1,160.1
 7275,7275,R,opening,drive,,,garage drive,med,video_2023,160.5,160.5
 7289,7289,R,furniture,street_lamp,,,lamp,med,video_2023,160.7,160.7

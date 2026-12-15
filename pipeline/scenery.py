@@ -1762,6 +1762,15 @@ class Scenery:
             # near detail v2: the classic Manx coping of stones set on edge ("cock and hen"), where the note names it,
             # and a share of the rough tops (SEEN 2023 onboard Crosby 7,500 R: a rubble wall topped with upright stones;
             # Kirk Michael 23,400 R: a white wall's rough upright top). ESTIMATED: share_of_rough.
+            so = edge_seen_only(v2)
+            if so is not None:
+                # edge coping only where seen (15 Dec, review-v0.32.0 finding 3, Chris's card 2): the rule share put
+                # stones on edge on 60 % of the rough tops (231 places in 0.32.0) where the survey names it twice; they
+                # read as battlements lap-wide. Now only where a film note names it (EDGE_NOTE: on edge, cock and hen,
+                # crenellated: SEEN 2023 164.2 s Crosby 7,538 R, 1254.8 s 60,115 R) or `seen` lists the stretch.
+                if (note and EDGE_NOTE.search(note)) or self._edge_seen_at(so):
+                    return "edge"
+                return self._coping_v1(seed, note)
             if note and re.search(r"on[- ]edge|on[- ]end|cock[- ]and[- ]hen|upright stones|vertical stones|stones set upright", note):
                 return "edge"
             base_ = self._coping_v1(seed, note)
@@ -1769,6 +1778,13 @@ class Scenery:
                 return "edge"
             return base_
         return self._coping_v1(seed, note)
+
+    def _coping_words(self, note):
+        """True when the film note itself says how the wall is topped (the words _coping_v1 reads)."""
+        n = (note or "").lower()
+        return bool(n) and bool(re.search(r"(grass|turf|sod|fern|ivy|moss|vegetation)[a-z ,]*(top|on top)|grass-topped|grassy top|"
+                                          r"topped with|railing|picket|fence on top|hedge on top|coping|capp|slab|rounded|mortar|"
+                                          r"flat[- ](top|cap|coping)|rubble|rough|uneven|dry ?stone", n)) or bool(EDGE_NOTE.search(n))
 
     def _coping_v1(self, seed, note):
         """The 0.32 coping choice (film note, else coping_share)."""
@@ -1786,6 +1802,15 @@ class Scenery:
         keys = list(share)
         pr = np.asarray([float(share[k]) for k in keys])
         return str(rng_for(("wall_coping", *seed)).choice(keys, p=pr / pr.sum()))
+
+    def _edge_seen_at(self, so):
+        """True when the wall being drawn (self._edge_at: its middle's station and side, set by _wall) lies in one of
+        edge_coping.seen_only.seen [[from_m, to_m, side], ...] (stretches where a frame shows stones on edge)."""
+        at = getattr(self, "_edge_at", None)
+        if not at or not so.get("seen"):
+            return False
+        st_, side_ = at
+        return any(float(a) <= st_ <= float(b) and str(sd) in (side_, "B") for a, b, sd in so["seen"])
 
     def _near_hedge(self, m, d, z, hk, nrm, bl, br, tw, lean, sg_f, veg, clipped, tint_k, ends, seed, tr, P, surface, base):
         """LOD0 of a field hedge (item 3a): the plain hedge's line, height and bulge resampled every
@@ -2004,26 +2029,55 @@ class Scenery:
         Each stone: its road face, its top and the end the oncoming rider sees (6 triangles). ESTIMATED: sizes from the frame
         (stones 8-22 cm thick, standing 14-30 cm), share_green of them mossy."""
         L = float(si[-1])
-        t_lo, t_hi = (float(x) for x in ec.get("thick_m", (0.08, 0.22)))
-        h_lo, h_hi = (float(x) for x in ec.get("stand_m", (0.14, 0.30)))
-        gap = float(ec.get("gap_m", 0.03))
-        green = float(ec.get("share_green", 0.15)) if mo is not None else 0.0
+        so = (ec.get("seen_only") or {}) if isinstance(ec.get("seen_only"), dict) else {}
+        so = so if so.get("enabled", False) else None
+        crenel = False
+        if so is not None:
+            # seen only (review-v0.32.0 finding 3): thin slates tight together, their tops ragged within top_jitter_m
+            # ("cock and hen"), or, where the note says crenellated or castellated, short blocks with gaps (SEEN 2023
+            # 164.2 s Crosby 7,538 R and 1254.8 s 60,115 R: square blocks about a hand high, a block's width apart)
+            crenel = bool(CRENEL_NOTE.search(getattr(self, "_edge_note", None) or ""))
+            src = so.get("crenel", {}) if crenel else so
+            t_lo, t_hi = (float(x) for x in src.get("thick_m", (0.04, 0.08)))
+            h_lo, h_hi = (float(x) for x in src.get("stand_m", (0.10, 0.18)))
+            gap = float(src.get("gap_m", 0.01))
+            jit = float(so.get("top_jitter_m", 0.03))
+            green = 0.0
+            moss_t = tuple(float(x) for x in so.get("moss_tint", (0.93, 0.97, 0.90)))
+            moss_k = verdure.wander(np.linspace(0, L, max(2, int(L) + 1)), rr, 2.5, 1.0) if mo is not None else None
+            moss_share = float(so.get("moss_share", 0.3))
+        else:
+            t_lo, t_hi = (float(x) for x in ec.get("thick_m", (0.08, 0.22)))
+            h_lo, h_hi = (float(x) for x in ec.get("stand_m", (0.14, 0.30)))
+            gap = float(ec.get("gap_m", 0.03))
+            green = float(ec.get("share_green", 0.15)) if mo is not None else 0.0
         top_t = tuple(float(x) for x in ((mo or {}).get("top_tint") or (0.82, 0.92, 0.72)))
         up = up_vec()
         a = 0.03
         n = 0
         ip = lambda x, arr: float(np.interp(x, si, arr))        # noqa: E731
+        h_run = None
         while a < L - 0.05:
             tk = float(rr.uniform(t_lo, t_hi))
             b = min(a + tk, L - 0.03)
-            if b - a < 0.04:
+            if b - a < (0.04 if so is None else 0.02):
                 break
             hs = float(rr.uniform(h_lo, h_hi))
-            lean = float(rr.uniform(-0.03, 0.03))
-            g = float(rr.uniform(0.78, 1.0))
+            if so is not None and not crenel:
+                # a course of slates of one height, each within top_jitter_m of it (a ragged line, not merlons)
+                h_run = hs if h_run is None else float(np.clip(h_run + rr.uniform(-0.01, 0.01), h_lo, h_hi))
+                hs = h_run + float(rr.uniform(-jit, jit) / 2)
+            lean = float(rr.uniform(-0.03, 0.03)) if so is None else float(rr.uniform(-0.015, 0.015))
+            g = float(rr.uniform(0.78, 1.0)) if so is None else float(rr.uniform(0.86, 1.0))
             tint = (g * top_t[0], g * top_t[1], g * top_t[2]) if rr.random() < green else (g, g, g)
+            top_tint = tint
+            if so is not None and moss_k is not None:
+                # moss and lichen as a faint tint on the stone tops only, in patches along the run (not whole green stones)
+                f_ = float(np.clip((np.interp(a, np.linspace(0, L, len(moss_k)), moss_k) + 1.0) / 2.0 - (1.0 - moss_share), 0, 1))
+                f_ = min(f_ / max(moss_share, 1e-3), 1.0)
+                top_tint = tuple(g * (1.0 + (c_ - 1.0) * f_) for c_ in moss_t)
             if paint:                                   # a painted wall: the stones in its paint (the _Tinted mesh)
-                tint = None
+                tint = top_tint = None
             pa = np.array([ip(a, dd[:, 0]), ip(a, dd[:, 1])])
             pb = np.array([ip(b, dd[:, 0]), ip(b, dd[:, 1])])
             ua = np.array([ip(a, un[:, 0]), ip(a, un[:, 1])])
@@ -2042,13 +2096,16 @@ class Scenery:
                 m.face([A0, B0, Bt0, At0], nn, tint=tint)
             if road_sg <= 0:
                 m.face([B1, A1, At1, Bt1], -nn, tint=tint)
-            m.face([At0, Bt0, Bt1, At1], up, tint=tint)
+            m.face([At0, Bt0, Bt1, At1], up, tint=top_tint)
             if lap_sg >= 0:                             # the end the oncoming rider sees
                 m.face([A1, A0, At0, At1], -tt, tint=tint)
             if lap_sg <= 0:
                 m.face([B0, B1, Bt1, Bt0], tt, tint=tint)
             n += 1
             a = b + gap * float(rr.uniform(0.5, 1.5))
+        if so is not None:
+            self.stats["near_wall_edge_crenel_m" if crenel else "near_wall_edge_tight_m"] = \
+                self.stats.get("near_wall_edge_crenel_m" if crenel else "near_wall_edge_tight_m", 0) + int(L)
         self.stats["near_wall_edge_stones"] = self.stats.get("near_wall_edge_stones", 0) + n
 
     def _tufts(self, lay, surface, P):
@@ -4896,10 +4953,26 @@ class Scenery:
             near_w = True
         mf = tf = None
         cope_ = None
+        so_ = edge_seen_only(v2_)
+        if near_w:
+            # where the wall stands (for edge_coping.seen_only.seen): its middle's station and side
+            try:
+                i_m, o_m, _ = surface.station_offset(np.array([d[len(d) // 2, 0]]), np.array([d[len(d) // 2, 1]]))
+                self._edge_at = (float(self.st[min(int(i_m[0]), len(self.st) - 1)]), "L" if float(o_m[0]) > 0 else "R")
+            except (AttributeError, IndexError):
+                self._edge_at = None
         if near_w and vil_ is not None:
             cope_ = self._coping(seed_) if getattr(self, "_edge_note", None) else None
+            if so_ is not None and cope_ in ("cap", "flat") and not self._coping_words(getattr(self, "_edge_note", None)):
+                # seen_only: a rendered, white or brick wall whose note names no coping takes its village coping, not a
+                # rounded cap drawn by coping_share (0.32.0: the Crosby white retaining wall 7,323-7,344 R got a cap)
+                cope_ = None
             if cope_ not in ("cap", "flat", "edge"):
                 cope_ = str(v2_["village"]["copings"][vil_])
+                if so_ is not None and so_.get("village_copings") and vil_ in so_["village_copings"]:
+                    # a white rendered wall with no coping in its note: a flat slab (SEEN 2023 161.3 s Crosby 7,323-7,344 R,
+                    # the white retaining wall with the Three Legs: a smooth flat coping; 0.32.0 gave it a rounded cap)
+                    cope_ = str(so_["village_copings"][vil_])
         elif near_w:
             cope_ = self._coping(seed_)
         if near_h or near_w:
@@ -8075,7 +8148,13 @@ class Scenery:
 # ---------------------------------------------------------------------- small helpers
 WALL_V2 = {"enabled": True,
            "edge_coping": {"enabled": True, "share_of_rough": 0.6, "thick_m": [0.08, 0.22], "stand_m": [0.14, 0.30],
-                           "gap_m": 0.03, "share_green": 0.15},
+                           "gap_m": 0.03, "share_green": 0.15,
+                           # 15 Dec (review-v0.32.0 finding 3): stones on edge only where seen; enabled: false = 0.32.0
+                           "seen_only": {"enabled": True, "seen": [], "thick_m": [0.04, 0.08], "stand_m": [0.10, 0.18],
+                                         "gap_m": 0.01, "top_jitter_m": 0.03,
+                                         "crenel": {"thick_m": [0.12, 0.20], "stand_m": [0.08, 0.14], "gap_m": 0.12},
+                                         "moss_tint": [0.93, 0.97, 0.90], "moss_share": 0.3,
+                                         "village_copings": {"wall_white": "flat"}}},
            "moss": {"enabled": True, "foot_tint": [0.80, 0.90, 0.70], "grime_tint": [0.84, 0.82, 0.74],
                     "top_tint": [0.82, 0.92, 0.72]},
            "village": {"enabled": True, "copings": {"wall_house": "flat", "wall_white": "cap", "wall_brick": "flat"}},
@@ -8083,12 +8162,35 @@ WALL_V2 = {"enabled": True,
 
 
 def wall_v2(c):
-    """scenery.near_detail.walls.detail_v2 merged over WALL_V2 (each part's dict over its default)."""
+    """scenery.near_detail.walls.detail_v2 merged over WALL_V2 (each part's dict over its default; edge_coping.seen_only
+    over its own default too)."""
     v = (((c.get("near_detail") or {}).get("walls") or {}).get("detail_v2"))
     if v is False:
         v = {"enabled": False}
     v = v if isinstance(v, dict) else {}
-    return {k: (dict(d_, **(v.get(k) or {})) if isinstance(d_, dict) else v.get(k, d_)) for k, d_ in WALL_V2.items()}
+    out = {k: (dict(d_, **(v.get(k) or {})) if isinstance(d_, dict) else v.get(k, d_)) for k, d_ in WALL_V2.items()}
+    so_d = WALL_V2["edge_coping"]["seen_only"]
+    so = (v.get("edge_coping") or {}).get("seen_only", so_d) if isinstance(v.get("edge_coping"), dict) else so_d
+    if not isinstance(so, dict):
+        so = {"enabled": bool(so)}
+    out["edge_coping"]["seen_only"] = {**so_d, **so} if so is not so_d else dict(so_d)
+    return out
+
+
+# film notes that name stones on edge (review-v0.32.0 finding 3: "on[- ]edge" also matched "apron edge" at 4,320 L)
+# and "castellated house" (7,137 R) as a castellated coping: crenellated or castellated only of a coping, top or capping
+CRENEL_NOTE = re.compile(r"(crenell?ated|castellated) (coping|top|capping|cope)", re.I)
+EDGE_NOTE = re.compile(r"\bon[- ]edge\b|\bon[- ]end\b|cock[- ]and[- ]hen|upright stones|vertical stones|stones set upright|"
+                       + CRENEL_NOTE.pattern, re.I)
+
+
+def edge_seen_only(v2):
+    """detail_v2.edge_coping.seen_only when it is on (and edge coping is), else None."""
+    ec = v2.get("edge_coping") or {}
+    so = ec.get("seen_only")
+    if not v2.get("enabled") or not ec.get("enabled", True) or not isinstance(so, dict) or not so.get("enabled", False):
+        return None
+    return so
 
 
 def pier_cap(lay, kind, look, x, y, z, P, w, heading, rise=0.16):

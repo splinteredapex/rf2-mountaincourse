@@ -62,3 +62,40 @@ def test_extras_draw_every_part_at_share_one_and_nothing_when_off():
     h2.xc = house_detail.config(False)
     house_detail.extras(h2, "detached", 0.0, 9.0, 8.0, 0.3, -0.5, 5.9, 8.5, 4.5, looks, {}, [], [])
     assert not h2.faces and not h2.stats
+
+
+def test_edge_coping_seen_only_switch():
+    """review-v0.32.0 finding 3: stones on edge only where a note names them; the note regex no longer reads "apron
+    edge" as "on edge"; seen_only false = as 0.32.0."""
+    from scenery import EDGE_NOTE, edge_seen_only
+    v = wall_v2({})
+    so = edge_seen_only(v)
+    assert so is not None and so["thick_m"][1] <= 0.08 and so["village_copings"]["wall_white"] == "flat"
+    assert edge_seen_only(wall_v2({"near_detail": {"walls": {"detail_v2": {"edge_coping": {"seen_only": False}}}}})) is None
+    assert edge_seen_only(wall_v2({"near_detail": {"walls": {"detail_v2": {"edge_coping": {"enabled": False}}}}})) is None
+    assert not EDGE_NOTE.search("stone wall bay ~0.8 m at the apron edge, then paved drive")
+    assert EDGE_NOTE.search("stone wall with crenellated coping and pillar") and EDGE_NOTE.search("stones on edge")
+    assert not EDGE_NOTE.search("stone garden wall of the castellated house")
+    import yaml
+    cfg = yaml.safe_load((Path(__file__).resolve().parents[1] / "config/course.yaml").read_text())["scenery"]
+    assert edge_seen_only(wall_v2(cfg)) is not None
+
+
+def test_coping_choice_seen_only_never_by_rule():
+    import scenery
+    sc = scenery.Scenery.__new__(scenery.Scenery)
+    sc.c = {"near_detail": {"walls": {"coping_share": {"rough": 1.0}}}}
+    picks = set()
+    for i in range(40):
+        sc._edge_note = None
+        sc._edge_at = (100.0, "L")
+        picks.add(sc._coping((float(i), 0.0)))
+    assert picks == {"rough"}
+    sc._edge_note = "rubble wall with stones on edge"
+    assert sc._coping((1.0, 2.0)) == "edge"
+    sc._edge_note = None
+    sc.c["near_detail"]["walls"]["detail_v2"] = {"edge_coping": {"seen_only": {"seen": [[90, 110, "L"]]}}}
+    assert sc._coping((1.0, 2.0)) == "edge"
+    sc.c["near_detail"]["walls"]["detail_v2"] = {"edge_coping": {"seen_only": False}}
+    picks = {sc._coping((float(i), 0.0)) for i in range(40)}
+    assert "edge" in picks and "rough" in picks          # 0.32.0: share_of_rough 0.6 of the rough tops on edge
