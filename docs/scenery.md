@@ -452,6 +452,46 @@ about 165,000 tufts at `high` (82,000 at `low`), about 1.3 M LOD0 and 0.1 M LOD1
 +1 minute per 1.5 km. To check in game: fps at Handley's and Ballaugh; the LOD pop at 20 m plus the cell radius; whether
 sparse atlas cells fill in at low mips (`write_dds` keeps whole-atlas coverage).
 
+## Edge faces v2 (15 Dec 2026, review-v0.31.0 delta 3)
+
+review-v0.31.0 ranked third "hedges and banks still read as moss on rock" (220 R Park Avenue, 28,000 Ballaugh, 37,700 L,
+59,400 the glazed block). The 0.32.0 hedgerow plants stand in front of the faces; the faces themselves were unchanged.
+**What the faces were** (offline renders of 0.31.0 against the 2023 onboard at 220, 3,900, 16,780, 28,000, 32,960,
+37,700, 41,500, 59,400):
+
+- **Hedges** (`hedge`, every clipped and uncut hedge, the hedge on a hedge bank): the face map (`leafart.hedge_mass`) drew
+  each bough as a lit ball 0.22-0.55 m across over near-black hollows (0.26-0.34 of the darkest green), its front boughs
+  with pale yellow tips, and a 0.22 m dome per bough in the normal map. At 5-30 m that is rounded stones outlined in
+  black with yellow-gold flecks: moss on rock. SEEN in the films (220 R, 3,880 L, 16,800 R, 28,000 L, 32,960 R, 37,740 L,
+  59,420 L): a leafy face, leaves 4-8 cm, light and shade wandering softly over 0.5-2.5 m, shadows a deep but still
+  saturated green, no ball outlines. The mean colour was not the problem (render hedge/road 0.60, 0.63, 0.35 against the
+  film's 0.61, 0.65, 0.40 at 28,000).
+- **Sod banks** (`bank`, the steep lower and battered upper face of every lowland sod and hedge bank; the top is
+  `grass_verge`): a 16 m macro with near-black blotches and a teal cast (b_bank, var 0.22, hue 0.08) on a dark olive, the
+  turf grain 15 % coursed stone (rock_wall_05 in d_sod), and, where the note says nothing of stone, a run of mossy-green
+  `stone_wall` on the lower face along 8 % of the bank (`bank_stone_patch_level` 0.72). At 41,500 L: a dark stony,
+  blue-green face where both films show grass, gorse and bracken.
+- **The Mountain's cut slopes** (`moor_bank`) are another material and were left alone.
+
+**Switches (all on; off = 0.32.0):**
+
+| Switch | What | Cost |
+| --- | --- | --- |
+| `texture_budget.items.hedge_face_v2` (config/materials.yaml) | hedge face map: boughs 0.12-0.34 m in denser layers, hollows at 0.4-0.5 of the dark green (`interior`, `hole`), half the ball shading (`relief`), a soft +-16 % light-and-shade blotch over 0.6-2.5 m (`blotch`, `blotch_m`), leaf sprites x1.25 (`scale`), pale tips 0.25 -> 0.06, domes 0.22 -> 0.08 m, normal 0.8 -> 0.45 | same maps, same sizes: +0 MB |
+| `texture_budget.items.bank_face_v2` (config/materials.yaml) | bank face: macro var 0.12, hue 0.04 with the verge's straw-and-green patches; colour [84, 97, 58] -> [92, 104, 60]; stone in 5 % of the turf grain (was 15 %) | +0 MB |
+| `scenery.edge_faces` (config/course.yaml) | unnoted stone patches on sod-bank faces: `bank_stone_patch_level` 0.72 -> 0.88 (8 % -> 2.3 % of the length), tinted damp grey slate (`stone_tint`) instead of green. Rows that say stone-faced or stone keep theirs | faces move between `bank` and `stone_wall` in the same chunk: +-0 triangles, at most one object a chunk fewer |
+
+No alpha added (the faces are opaque; `tools/alpha_cost.py` unchanged). The new `hedge_mass` arguments default to the
+old drawing, so `hedge_face_v2` off rebuilds the 0.32.0 maps bit for bit. Rebuild: the texture step (`textures.py lap`)
+for the maps, the scenery build for `edge_faces`.
+
+SEEN: the kinds of face per place (frames above, survey rows). ESTIMATED: every number. Offline renders and
+film | before | after sheets: see the 0.33 findings (scratch, not committed). In the offline renderer the sky-facing crown
+of a tall hedge still reads pale grey-green at a grazing angle (59,400 L): that is mostly the renderer's Fresnel sheen
+(docs/offline-render.md, "Sheen on legacy materials"; without it the same crown renders leaf-green).
+**To check in the game:** hedge faces at 220 R, 3,900 L, 28,000 L, 59,400 L in sun and shade; that the face does not
+read as one flat green past 20 m; bank faces at 41,500 L and Glen Helen.
+
 ## Smooth shading (look pass, 12 Dec 2026)
 
 Chris, 11 Dec: "the polygonal nature of the rendering still makes it feel under-developed".

@@ -616,3 +616,8 @@ lighting_film:
   # hedges it sees mostly green hedge and grass. Loch Drummond's global probe sits 4.8 m up (seen). 6 m sees more sky
   # (ESTIMATED effect: bluer, slightly brighter shade). Check: wall and hedge faces in shade, the road under trees.
   probe_sky: {enabled: true, probe: {above_m: 6.0}}
+
+# Build checks (15 Dec, review-v0.31.0 plan item 10). film_class_guard: a RaceDay, Walls or Furniture mesh in a material
+# tools/material_classes.py has no film-check class stops the build as soon as it is made (pipeline/surface_check.py
+# film_class_guard), not after the build as an "unclassified" count in the film check. false = as 0.32.0 (no stop).
+checks: {film_class_guard: true}

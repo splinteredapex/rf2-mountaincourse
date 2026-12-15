@@ -323,6 +323,34 @@ texture_budget:
     # fix32 (15 Dec): found: PyYAML reads `on` as True, so this item was applied in every build since 0.30.0 whatever it
     # said (texbudget.item_on now reads it). Off is now really off: the cut banks as 0.29.0; on = 0.30.0 / staging-0.31.
     moor_value:   {on: false, set: {materials.moor_bank.moor_value: 0.85}}
+    # ---- edge faces (15 Dec, review-v0.31.0 delta 3 / plan item 7: "hedges and banks still read as moss on rock" at
+    # 220 R, 28,000, 37,700 L, 59,400; docs/scenery.md "Edge faces v2"). on: false = the 0.32.0 maps.
+    # hedge_face_v2: the hedge face (c_ / n_ / s_hedge, leafart.hedge_mass). CAUSE: each bough was a lit ball 0.22-0.55 m
+    # across over near-black hollows (0.26-0.34 of the darkest green) with a 0.22 m dome in the normal map, so at 5-30 m
+    # the face read as rounded stones with yellow moss on top (render 220 R against 2023 18.4 s; 28,000 L against 576.5
+    # s). The films (SEEN: 220 R clipped hedge, 3,880 L, 16,800 R, 28,000 L, 37,740, 59,480) show a leafy face: leaves
+    # 4-8 cm, light and shade wandering softly over 0.5-2.5 m, the shadows a deep but still saturated green, no ball
+    # outlines. Now: boughs 0.12-0.34 m, denser layers, hollows at 0.4-0.5 of the dark green, half the ball shading,
+    # a soft blotch of +-16 % over 0.6-2.5 m, the leaf sprites 1.25 x (hawthorn 4.5 -> 5.6 cm; the town hedges' privet and
+    # griselinia are larger), pale yellow tips 0.25 -> 0.06 (with the offline grade they read as gold moss flecks, 28,000 L),
+    # domes 0.22 -> 0.08 m and normal 0.8 -> 0.45. Same map sizes: +0 MB.
+    # ESTIMATED: every number (from the frames and offline renders; the game's light is not the renderer's).
+    hedge_face_v2: {on: true, set: {details.hedge.normal: 0.45,
+                                    details.hedge.args: {bough_m: [0.12, 0.34], layers: [[-1.0, 2.0], [0.0, 1.2], [1.0, 0.75]],
+                                                         interior: 0.5, hole: 0.4, relief: 0.5, tips: 0.06, dome_m: 0.08,
+                                                         blotch: 0.16, blotch_m: [0.6, 2.5], scale: 1.25}}}
+    # bank_face_v2: the sod-bank face (`bank`: the steep lower and battered upper face of every lowland sod and hedge bank;
+    # the turf top is grass_verge, the Mountain's cut slopes moor_bank, both unchanged). CAUSE: its 16 m macro (b_bank,
+    # var 0.22, hue 0.08) put near-black blotches 1.5-4 m across and a teal cast (blue up where red is down) on a dark
+    # olive [84, 97, 58], and the turf grain (d_sod) had rock_wall_05's coursed stone in 15 % of it: a dark, blue-green,
+    # stony face, mossy rock at 5-30 m (41,500 L render against 2023 875 s: the film's bank is grass, gorse and bracken,
+    # yellow-green to straw). Now: macro var 0.12, hue 0.04 and the verge's straw-and-green patches; colour [92, 104, 60]
+    # (between the old face and the verge's turf); stone in 5 % of the grain. The stone the films show (a "stone-faced"
+    # note, the odd patch: scenery.bank_stone_patch_level) is drawn by geometry in stone_wall, unchanged. Same map sizes:
+    # +0 MB. ESTIMATED: the levels (frames and offline renders).
+    bank_face_v2: {on: true, set: {materials.bank.colour: [92, 104, 60],
+                                   materials.bank.macro: {gen: ground, tile_m: 16, var: 0.12, hue: 0.04, patches: [1.12, 1.05, 0.82]},
+                                   cc0.details.sod.mix: {set: rock_wall_05, share: 0.05, scale_m: 0.8, soft: 0.4, brightness: 1.25}}}
 
 pbr:
   enabled: true

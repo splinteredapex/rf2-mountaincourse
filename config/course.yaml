@@ -1546,6 +1546,19 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     levels:
       low:  {face_per_m: 0.45, top_per_m: 0.25, foot_per_m: 0.6, ivy_per_m: 0.5}
       high: {face_per_m: 0.9, top_per_m: 0.5, foot_per_m: 1.2, ivy_per_m: 1.0}
+  # Edge faces v2 (15 Dec, review-v0.31.0 delta 3: "hedges and banks still read as moss on rock"; docs/scenery.md "Edge
+  # faces v2"; the face maps are config/materials.yaml texture_budget hedge_face_v2 and bank_face_v2). The geometry part:
+  # where a sod bank's note says nothing of stone, its steep lower face showed slate in stone_wall wherever a wander
+  # passed bank_stone_patch_level (0.72: 8 % of the length of every bank, in runs of 10-30 m), tinted green ("mossy" 0.90,
+  # 0.94, 0.84): at 41,500 L a 25 m band of mossy coursed stone where both films show grass, gorse and bracken (2023 875 s,
+  # Harrison 715-719 s). Now 0.88 (2.3 %, measured on the wander); every bank stone face (noted or not) tinted damp grey slate.
+  # Notes that name stone ("stone-faced", "stone footing", "stone") keep as much stone as before. ESTIMATED: the level
+  # and the tint.
+  # enabled: false = as 0.32.0.
+  edge_faces:
+    enabled: true
+    bank_stone_patch_level: 0.88
+    stone_tint: [0.88, 0.89, 0.86]
   contact_ao:
     enabled: true
     ground: {walls: [0.50, 1.0], hedges: [0.55, 1.2], buildings: [0.45, 0.9], barriers: [0.25, 0.5]}
