@@ -50,7 +50,7 @@ SPECIES = {
     "pine":         dict(pal=[(70, 96, 70), (50, 74, 52), (32, 52, 36)], outline="umbrella"),
     # v12: more Manx species (ESTIMATED colours for early June)
     "horse_chestnut": dict(pal=[(88, 118, 50), (62, 92, 38), (40, 64, 28)], leaf=11, asp=1.4, dens=1.0, outline="dome",
-                           flowers=(236, 232, 220), fl=0.03),           # last candles of the year
+                           flowers=(236, 232, 220), fl=0.03, flower_form="candle"),   # last candles of the year
     "alder":        dict(pal=[(66, 92, 44), (48, 72, 34), (32, 52, 26)], leaf=6, asp=1.1, dens=0.9, outline="narrow"),
     "willow":       dict(pal=[(132, 150, 98), (106, 126, 80), (78, 98, 62)], leaf=6, asp=4.0, dens=0.85, outline="weeping"),
     "rowan":        dict(pal=[(116, 144, 62), (88, 116, 48), (62, 88, 36)], leaf=4, asp=3.0, dens=0.7, outline="oval"),
@@ -357,6 +357,21 @@ def _card(mesh, P, centre, right, up, w, h, rect, zoff=0.0, mass=None, up_weight
     nrm = nrm / max(np.linalg.norm(nrm), 1e-9)
     for sgn in (1.0, -1.0):
         mesh.face(pts, nrm * sgn, uv, tint=tint, vn=card_normal(world, c if mass is None else mass, up_weight, nrm * sgn))
+
+
+def fork_share(species, first_only=False):
+    """Highest fork (the stem's top) leafart.crown_v2 can draw on a crown card of this species, as a share of the card's
+    height from its foot, or None for a species it does not draw (cones, pines, palms). The fork stands F["fork"] x
+    0.8-1.2 of the crown's height above the crown's foot: on the first drawing the crown fills 0.04-0.96 of the cell
+    (0.08-0.92 for a dome), on the second it is 0.77-0.87 of the cell from 0.04 down. first_only: the card shows only
+    the first drawing (crown_cards full). The 3D trunk goes this high when the cards paint no stem (review-v0.32.0 4)."""
+    F = leafart.FORM.get(species)
+    if F is None or SPECIES.get(species, {}).get("outline") in ("cone", "umbrella"):
+        return None
+    fk = float(F["fork"]) * 1.2
+    first = max(0.04 + 0.92 * fk, 0.08 + 0.84 * fk)
+    second = max(1 - (0.04 + 2 * r * 0.84) + 2 * r * 0.94 * fk for r in (0.46, 0.42))
+    return first if (first_only or (species, 1) not in CROWN_CELL) else max(first, second)
 
 
 def _card_tint(tint, nr, trng):

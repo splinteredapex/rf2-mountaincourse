@@ -75,6 +75,14 @@ settings:
   # Same atlases, cells and UVs: no geometry change. false = the v16r drawings. Rebuilt by the texture step
   # (textures.py <section> writes veg_crowns / veg_clusters and their smc_ PBR copies).
   tree_form_v2: true
+  # Tree form v2 fixes (15 Dec, review-v0.32.0 finding 4; pipeline/leafart.py V2_FIX). Each false = 0.32.0's drawing.
+  #  flowers: blossom (elder, horse chestnut) drawn before the crown shade, as loose heads of florets on the front leaves
+  #    (0.32.0: solid pale squares after the shade, the "white squares" on crowns at Crosby 7,280 L).
+  #  bark_shade: limbs painted on the crown cards take the crown's full shade (0.32.0: half; the flat tan planes overhead
+  #    at Ballaspur 12,540). stem: no painted stem below the fork (0.32.0: a stem wider than the 3D trunk on three crossed
+  #    cards, the tan box beside the trunk at 7,300 L); keep it on together with config/course.yaml
+  #    scenery.near_trees.form_v2.trunk_to_fork, which takes the 3D trunk up to the fork. Rebuilt by the texture step.
+  tree_form_v2_fix: {flowers: true, bark_shade: true, stem: true}
   # CC0 single-leaf scans (ambientCG), fetched to private/photo_textures/leaves by `python pipeline/textures.py fetch --only leaves`
   leaf_sets: [LeafSet001, LeafSet004, LeafSet005, LeafSet010, LeafSet013, LeafSet014, LeafSet016, LeafSet019, LeafSet022, LeafSet024]
   # CC0 photo grain (private/photo_textures, fetched on the PC: python pipeline/textures.py fetch) where a
@@ -426,6 +434,15 @@ pbr:
     # (DXGI 78) loads. albedo_format: bc3_srgb (the road's format, alpha 1; +12 MB) | dxt1 (plain FourCC, as stock
     # Barriers_Concwall_Alba) | bc1_srgb (as 0.19.1: crashed). Needs `python pipeline/textures.py lap --only smc_`.
     albedo_format: bc3_srgb
+    # Texture memory (15 Dec, review-v0.32.0 section 4; docs/textures.md "Texture memory: IBL albedo formats"): the 70
+    # opaque _Alb maps are 371.7 MB as BC3 sRGB (alpha 1, carried for nothing); as BC1 they would be 185.8 MB. BC1 with
+    # the sRGB mark IS DXGI 72, the 0.18.0/0.19.1 crash suspect, so it stays out. The BC1 that loads is plain DXT1 FourCC
+    # (`dxt1`: 9 of Loch Drummond's 177 albedos are written so), but a FourCC header carries no colour space, and stock
+    # marks colour maps sRGB in the file (review-v16a 2.1 a): if the game reads ours as linear, those materials draw pale.
+    # Unseen either way, so bc3_srgb stays the default until one material is seen in the game: list it here (written as
+    # dxt1, the rest bc3_srgb), e.g. [stone_wall] (85.3 -> 42.7 MB), rebuild the smc_ maps, compare it with its
+    # neighbours in the lighting test. Same colour = set albedo_format: dxt1 (-185.8 MB). [] = 0.32.0.
+    albedo_dxt1: []
     # BISECT SWITCH (13 Dec): a non-empty list keeps ONLY these scenery materials on IBL (of those otherwise on), the
     # rest on legacy. Test order in docs/performance.md "Load time, 13 Dec" A.4: [water] first, then one of each kind.
     # [] = no restriction. Needs enabled: true, then `textures.py lap --only smc_` and `build_mod.py --skip-gmt`.

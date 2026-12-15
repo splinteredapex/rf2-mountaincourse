@@ -27,6 +27,19 @@ ALPHA_MATS = ("veg_", "hedge_edge")
 W_PX, H_PX = 1920, 1080
 
 
+def lod_kinds_of(lodc):
+    """performance.lod.kinds as the build uses them: with life3d's Crowds level added while the 3D people are on
+    (config/crowds.yaml life3d.switch_m; pipeline/life3d.lod_kinds, read by build_track, rf2_files and render_offline).
+    Without it the 3D bodies were counted to the Crowds draw distance (review-v0.32.0: 161,194 Crowds triangles at
+    station 0 against about 29,000 under the build's rule)."""
+    if not (lodc.get("enabled") and lodc.get("object_lodding", True)):
+        return {}
+    import sys
+    sys.path.insert(0, str(ROOT / "pipeline"))
+    import life3d
+    return life3d.lod_kinds(lodc.get("kinds"))
+
+
 def screens(w=0.597, h=0.341, eye=0.690, angle=48.0, bezel=0.007):
     """[(yaw rad, tan half-hfov, tan half-vfov, shift)] as render_offline.triple_screens (centre screen 46.8 deg wide)."""
     a = math.radians(angle)
@@ -78,7 +91,7 @@ def main():
     draw_m = perf.get("draw_m") or {}
     default_m = float(perf.get("default_m", 1500))
     lodc = perf.get("lod") or {}
-    lod_kinds = (lodc.get("kinds") or {}) if lodc.get("enabled") and lodc.get("object_lodding", True) else {}
+    lod_kinds = lod_kinds_of(lodc)
     kinds = [k for k in a.kinds.split(",") if k]
     files = sorted(build.glob("scenery*.obj")) + sorted(build.glob("lod1*.obj"))
     objs = read_objs(files)
