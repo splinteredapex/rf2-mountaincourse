@@ -95,6 +95,24 @@ from that file. Relay its top findings to Chris and commit the review. The first
 rule) is `docs/reviews/review-v14.md`. Patch builds (fix-only, e.g. 0.19.1) get no full review (Chris, 13 Dec 2026):
 a short note in `docs/windows-findings.md` instead.
 
+## Housekeeping (Chris, 15 Dec 2026)
+
+The gaming PC's drive is small. On 15 Dec the repo folder held 477 GB with only 27 GB free.
+So **clean up after every build, at the start of each session, and whenever the drive has under 60 GB free**,
+then note in the handoff how much was freed.
+- **Agent worktrees** (`.claude/worktrees`): remove any whose branch is merged into `grip-and-events` and has no
+  uncommitted tracked changes. Always keep the current staging worktree, any unmerged one, and any dirty one.
+  **Unlink the junctions first** (`data/raw`, `data/drives`, `private`, `work`) with `[System.IO.Directory]::Delete(path, $false)`,
+  then check that none is left before `git worktree remove --force` or `Remove-Item -Recurse`. Deleting through a
+  junction would wipe the real folder. Count the files in those four folders before and after, and stop if a count drops.
+- **Build backups** (`out/backup/build_lap_vX.Y.Z`): keep the build installed in ModDev, the one installed before it,
+  the five newest, and any milestone release. Delete the other `build_lap_*`.
+  Anything in `out/backup` that is not a `build_lap_*` folder: ask first.
+- **Other bulk in `out/`** (old renders, staged/test builds, old captures): ask on a card before deleting.
+  Chris's fps and drive captures in `out/capture` are kept unless he says otherwise.
+- Never delete `data/`, `private/`, `work/`, `reference-files/`, or anything tracked by git.
+  Delete only what is listed above.
+
 ## Where things are
 
 - `pipeline/`: generators. `windows/`: export (`build_mod.py`, `export_gmt.py`). `tools/`: estimators.
