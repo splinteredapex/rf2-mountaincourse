@@ -97,10 +97,18 @@ The "before" build used the unedited staging-0.33 course.yaml.
 `C:/Users/cp-s/AppData/Local/Temp/claude/s/329598778768/scratchpad/landmarksF/sheet_ballaugh.jpg` (film | before | after
 at 27,482, 27,498 and 27,561).
 
+## Pass G (15 Dec 2026)
+
+- **Right parapet clear** (switch `ballaugh_right_parapet_clear`): the race-day banner row drew the Sim Centre board
+  across the right parapet (27,494-27,520 R). The film shows the parapet's white railing bare with spectators
+  behind; the Metzeler boards stand at the Raven (27,53x). A `clip` entry in config/dressing.yaml (27,492-27,510 R,
+  boards) removes the boards over the parapet. SEEN: 2023 onboard 564.4-564.7 s.
+- **Red warning triangle** (switch `ballaugh_triangle`): a 600 mm hump-bridge triangle tied to the right railing,
+  its foot 1.35 m up, 0.75 m out (data/signs_manual.csv, new columns `h0_m`, `off_m`, `switch`). SEEN: the sign and
+  its place. ESTIMATED: the symbol (too small to read).
+- Cost: objects unchanged, -142 triangles.
+
 ## Open
 
-- The right parapet is mostly hidden behind the Sim Centre hoarding in the build. Check that the hoarding's place
-  matches the film (the film shows spectators and a red triangle sign on the railing there).
-- The red warning triangle on the right railing is not modelled.
-- The flat pale planting cards on the right before the bridge are drawn by the offline renderer as shards (both
-  builds). Check them in the game.
+- The flat pale planting cards on the right before the bridge are drawn by the offline renderer as shards. Check
+  them in the game.

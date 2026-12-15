@@ -908,6 +908,11 @@ class Landmarks:
                 if fl:
                     d = bridge_flare(d, side, fl)
                 awall(lay, d, h, w, bi.get("look", "bridge_stone"), surface, P, "Walls")
+                cp_ = bi.get("coping")
+                if cp_:                         # a flat slab coping proud of both faces (Sulby Bridge, pass G)
+                    ch_ = float(cp_.get("h_m", 0.15))
+                    awall(lay, d, ch_, w + 2 * float(cp_.get("over_m", 0.06)), cp_.get("look", bi.get("look", "bridge_stone")),
+                          surface, P, "Walls", base=h, skirt=0.0)
                 if bi.get("piers", True):
                     from landmark_models import bridge_piers
                     bridge_piers(lay, d, h, w, bi.get("look", "bridge_stone"), surface, P, "Walls")
@@ -1557,16 +1562,17 @@ def bridge_flare(d, side, fl):
     return np.vstack([d, pts]) if at_end else np.vstack([pts[::-1], d])
 
 
-def awall(lay, d, h, w, look, surface, P, kind="Walls"):
-    """A wall along the polyline d in an atlas look (as Scenery._wall)."""
-    z = surface(d[:, 0], d[:, 1])
+def awall(lay, d, h, w, look, surface, P, kind="Walls", base=0.0, skirt=0.2):
+    """A wall along the polyline d in an atlas look (as Scenery._wall). base: its foot this far above the ground (a
+    coping course on a wall, pass G); skirt: how far its faces reach below the foot."""
+    z = surface(d[:, 0], d[:, 1]) + base
     t = np.gradient(d, axis=0)
     t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
     nrm = np.c_[-t[:, 1], t[:, 0]] * (w / 2)
     L, R = d + nrm, d - nrm
     mid = d[len(d) // 2]
     for k in range(len(d) - 1):
-        zb0, zb1 = z[k] - 0.2, z[k + 1] - 0.2
+        zb0, zb1 = z[k] - skirt, z[k + 1] - skirt
         zt0, zt1 = z[k] + h, z[k + 1] + h
         nn = np.array([*nrm[k], 0.0])
         lay.look(kind, look, *mid, [P(*L[k], zb0), P(*L[k + 1], zb1), P(*L[k + 1], zt1), P(*L[k], zt0)], nn)
@@ -1575,4 +1581,4 @@ def awall(lay, d, h, w, look, surface, P, kind="Walls"):
                  np.array([0, 0, 1.0]), corners=False)
     for k, s in ((0, -1), (len(d) - 1, 1)):
         tt = np.array([*t[k], 0.0]) * s
-        lay.look(kind, look, *mid, [P(*L[k], z[k] - 0.2), P(*R[k], z[k] - 0.2), P(*R[k], z[k] + h), P(*L[k], z[k] + h)], tt)
+        lay.look(kind, look, *mid, [P(*L[k], z[k] - skirt), P(*R[k], z[k] - skirt), P(*R[k], z[k] + h), P(*L[k], z[k] + h)], tt)

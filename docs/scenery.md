@@ -694,6 +694,28 @@ not red), peat at 44,200 L and 51,550 L; the toe at 44,500 L and 46,600 L in sun
 (32,703-33,781 R, 41,343-41,581 L, 57,910 R) are sod banks, not cut slopes, and keep their faces; at 44,500 L the face
 under the scar is still darker than the film (sun direction and the 45-degree face; check in the game).
 
+## Earth on lowland sod banks (15 Dec 2026, landmark pass G)
+
+**`scenery.lowland_scars`** (config/course.yaml, on; `enabled: false` = no earth on lowland banks, as staging-0.34).
+The survey notes "red earth" on some lowland sod banks; the Harrison film's grade turns brown to red, so the kind is
+`red`, drawn as a warm brown (tint 0.56/0.48/0.48 on `moor_earth`, the Mountain scars' material). Rows in
+`data/lowland_scars.csv` (side, from/to, kind, band `foot` or `face`, share, basis, source):
+
+- 32,703-32,868 R, 32,891-33,002 R, 33,714-33,781 R (Sulby straight): SEEN brown earth under ivy and grass in the
+  Harrison frames 542.8, 546.3 and 559.8 s; the 2023 frames are shaded and green (inconclusive). Band `face`,
+  share 0.30-0.45.
+- 41,343-41,581 L: `foot`, share 0.15. The 2023 frame shows grass and gorse; low share. This run is drawn by the
+  Mountain bank code, not the lowland `bank` faces, so it draws nothing yet (0 m in the section build).
+- 57,910-57,948 R: brownish in Harrison, a hedge in 2023; `face`, share 0.35.
+
+How: in `_wall`'s rounded sod bank (`mat == "bank"`), `_lowland_scar_segs` marks each segment's band (0 none, 1 foot,
+2 foot and face) from seeded patches `len_m` (3-9 m) long over each row's share; those faces go to a `moor_earth`
+mesh instead of turf. Stats: `lowland_scar_m` (32 m in the Sulby section, 14 m at 57.9 km). SEEN: where (rows above).
+ESTIMATED: patch places, sizes, the band, the tint. Hedges and bushes on the banks hide much of it. The offline renders
+use the 0.32.0 textures, which lack `moor_earth`'s texture: check the colour in the game.
+
+Cost: in the Sulby section, part of +7 k triangles (with the bridge); objects +0 to +1 per section.
+
 ## Smooth shading (look pass, 12 Dec 2026)
 
 Chris, 11 Dec: "the polygonal nature of the rendering still makes it feel under-developed".

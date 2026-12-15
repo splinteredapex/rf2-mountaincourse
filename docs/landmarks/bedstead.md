@@ -61,9 +61,26 @@ There is no new texture.
 
 `C:/Users/cp-s/AppData/Local/Temp/claude/s/329598778768/scratchpad/landmarksF/sheet_bedstead.jpg`.
 
+## Pass G (15 Dec 2026)
+
+- **Dark brown roofs** (switch `bedstead_dark_tile`). The pass F weights named `tile_dark_brown`, but house_types
+  dropped it without a word, so the roofs fell back to `tile_brown`. Now a weight whose look is unknown, or is a
+  textured-family look while `house_family_looks` is off, is dropped with a warning in the build log, and
+  `house_family_looks` (on) lets the family looks (tile_dark_brown, render_greige, ...) be used in the weights.
+  The range and the typed houses swap `tile_brown` for `tile_dark_brown` with `looks_when`; where a film note's roof
+  wins ("red-brown tiles"), the type's swap applies to the note's look too. SEEN: the dark brown roofs (2023 onboard
+  1220.3-1220.9 s). Offline the roofs read only about 15% darker (the renderer shows the vertex tint weakly): check in the
+  game.
+- **Chalet bungalows** (switch `bedstead_chalets`, with `bedstead_estate`). Two of the right-hand houses
+  (59,255 R mock-Tudor, white; 59,270 R brick) are drawn as chalet bungalows: one and a half storeys, a steep gabled
+  roof (40-42 degrees), dormers that skip the single bay. SEEN: the dormers and the low eaves (2023 onboard
+  1220.3-1220.9 s). ESTIMATED: which mapped house each is (section builds place the stations up to 10 m off, so a
+  chalet can land on the neighbour), pitch and dormer size.
+- Cost: -1.3 k triangles in the section (the chalets are smaller than the two-storey houses they replace); objects
+  unchanged.
+- Sheet: `sheet_bedstead.jpg` (pass G scratch).
+
 ## Open
 
-- The film's roofs are darker brown than `tile_brown`. To use pass E's `tile_dark_brown` here, house_types needs it
-  as a roof cell.
-- Several houses are chalet bungalows with dormers. The range draws them two storeys.
-- The roadside bank and hedge in front of the estate decide how much of it shows. They were not changed here.
+- The roadside bank and hedge in front of the estate decide how much of it shows. They were not changed.
+- Check the dark brown in the game; if it still reads light, deepen `tile_dark_brown`'s tint (styles.FAMILY_ONLY).

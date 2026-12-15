@@ -1,4 +1,5 @@
-station_m,side,facing,face,symbol,text,size_mm,basis,notes,board
+station_m,side,facing,face,symbol,text,size_mm,basis,notes,board,h0_m,off_m,switch
+27500,R,F,warn,hump_bridge,,600,seen,"Ballaugh Bridge: a small red-bordered warning triangle tied to the right parapet's railing, its foot on the rail top (2023 onboard 564.4-564.7 s, pass F crop z_bridgeR; landmark pass G). SEEN: the sign and its place; ESTIMATED: the symbol (too small to read; the hump bridge, diagram 528), size 0.6 m",,1.35,0.75,ballaugh_triangle
 42400,L,F,chevron,red,,,seen,film log: red chevron board on the left (roadside_reference 42400); colour may be race trim,
 49480,L,F,warn,tram,,,seen,"Bungalow tram crossing: warning signs both sides (open-roads film 49580); placed 100 m before; board yellow: 2023 onboard 1024.8 s, the tram triangle on a yellow backing board on the Bungalow pole (14 Dec)",yellow
 49680,R,B,warn,tram,,,seen,Bungalow tram crossing: warning signs both sides (open-roads film 49580); placed 100 m before,

@@ -5020,6 +5020,9 @@ class Scenery:
                 # edge faces v2: damp grey slate, not green (the green tint on the stone grain read as moss on rock)
                 mossy = tuple(float(v_) for v_ in (self.c.get("edge_faces") or {}).get("stone_tint", mossy))
             earthy = (1.0, 0.90, 0.74)
+            low_ = self._lowland_scar_segs(d, sg_f, surface) if mat == "bank" else None     # pass G: lowland earth
+            low_m = lay.mesh(kind or "Walls", str(self._low_scar_cfg.get("material", "moor_earth")), *d[mid_]) \
+                if low_ is not None else None
             # under a hedge the bank's face is in shade, earth and roots more than turf (2023 film 28,100 m left: brown
             # earth and stone under the clipped hedge; no hedge in either film stands on a bright turf step). ESTIMATED tint.
             shaded = (0.86, 0.76, 0.62) if under_hedge else None
@@ -5066,7 +5069,9 @@ class Scenery:
                 for j in range(6):
                     a0, a1, b1, b0 = pr[j][k], pr[j][k + 1], pr[j + 1][k + 1], pr[j + 1][k]
                     uv_ = [(ua, vv[j][k]), (ub, vv[j][k + 1]), (ub, vv[j + 1][k + 1]), (ua, vv[j + 1][k])]
-                    if j == 0 and stone_m is not None and stone_k[k]:
+                    if low_m is not None and j < low_[0][k]:       # bare earth (lowland_scars): foot, or foot and face
+                        low_m.face([a0, a1, b1, b0], nr_ + up_vec() * (0.25 if j == 0 else 0.4), uv_, tint=low_[1][k])
+                    elif j == 0 and stone_m is not None and stone_k[k]:
                         stone_m.face([a0, a1, b1, b0], nr_ + up_vec() * 0.25, None, tint=mossy)
                     elif j == 0:
                         m.face([a0, a1, b1, b0], nr_ + up_vec() * 0.25, uv_, tint=shaded or (earthy if earth_k[k] else None))
@@ -5372,6 +5377,63 @@ class Scenery:
                         at += ln + rr.exponential(gap_mean)
         self._scar_list = out
         return out
+
+    def _lowland_scars(self):
+        """Bare earth on lowland sod banks (scenery.lowland_scars, landmark pass G; docs/scenery.md "Earth on lowland sod
+        banks"): [(side, a, b, kind, band)] from data/lowland_scars.csv, patches len_m long over a row's share (a seeded
+        draw per row, as _scar_patches). Empty when off (as staging-0.34)."""
+        if "_low_scar_list" in self.__dict__:
+            return self._low_scar_list
+        c_ = self.c.get("lowland_scars")
+        c_ = {"enabled": bool(c_)} if isinstance(c_, bool) else dict(c_ or {})
+        out = []
+        path = getattr(self, "work", self.root) / str(c_.get("data", "data/lowland_scars.csv"))
+        if c_.get("enabled", False) and path.exists():
+            l0, l1 = (float(v) for v in c_.get("len_m", [3.0, 9.0]))
+            with path.open(encoding="utf-8") as f:
+                for r in csv.DictReader(f):
+                    a, b = float(r["from_m"]), float(r["to_m"])
+                    sh = float(r.get("share") or 1.0)
+                    key = (str(r["side"]).upper(), r["kind"].strip(), r["band"].strip())
+                    if sh >= 0.999:
+                        out.append((key[0], a, b, key[1], key[2]))
+                        continue
+                    rr = rng_for(("lowland_scar", int(a), key[0]))
+                    gap_mean = 0.5 * (l0 + l1) * (1.0 - sh) / max(sh, 1e-3)
+                    at = a + rr.uniform(0, gap_mean)
+                    while at < b - l0 * 0.5:
+                        ln = rr.uniform(l0, l1)
+                        out.append((key[0], at, min(b, at + ln), key[1], key[2]))
+                        at += ln + rr.exponential(gap_mean)
+        self._low_scar_list = out
+        self._low_scar_cfg = c_
+        return out
+
+    def _lowland_scar_segs(self, d, sg_f, surface):
+        """Per segment of a sod bank's line d: (band, tint) of the bare earth there, band 0 none, 1 foot (the steep lower
+        face), 2 face (the lower and the battered upper face); None when no patch reaches this bank."""
+        pts = self._lowland_scars()
+        if not pts or len(d) < 2:
+            return None
+        mid = (d[1:] + d[:-1]) / 2
+        i_, o_, _ = surface.station_offset(mid[:, 0], mid[:, 1])
+        st_ = self.st[i_]
+        sd_ = np.where(o_ > 0, "L", "R")
+        kinds = self._low_scar_cfg.get("kinds") or {"red": [0.70, 0.52, 0.46]}
+        band = np.zeros(len(mid), int)
+        tint = [None] * len(mid)
+        for side, a, b, kd, bd in pts:
+            if kd not in kinds:
+                continue
+            m = (sd_ == side) & (st_ >= a) & (st_ <= b)
+            for k in np.flatnonzero(m):
+                band[k] = max(band[k], 2 if bd == "face" else 1)
+                tint[k] = tuple(float(v) for v in kinds[kd])
+        if not band.any():
+            return None
+        self.stats["lowland_scar_m"] = self.stats.get("lowland_scar_m", 0) + \
+            int(round(float(np.linalg.norm(np.diff(d, axis=0), axis=1)[band > 0].sum())))
+        return band, tint
 
     def _scar_profile(self, s_, sg):
         """Per station of a cut slope: (lo, hi) as shares of the face between the toe and brow rows (nan where no

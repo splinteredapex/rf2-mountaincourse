@@ -43,6 +43,16 @@ landmarks:
          flare: {L: {at: end, len_m: 2.5, deg: 50}, R: {at: end, len_m: 8.0, deg: 75}}}
       - {station_ref: 27496, within_m: 40, look: render_white, height_m: 0.5, width_m: 0.35, piers: false,
          railings: steel_white, railings_h_m: 0.7, extra_m: 4.0, adverts: false}
+      # Sulby Bridge (15 Dec, landmark pass G; scenery.sulby_bridge_v2, docs/landmarks/sulby-bridge.md; false = the
+      # default grey stone parapet with rule boards, and the survey's second grey wall behind it). SEEN 2023 onboard
+      # 649.3-651.1 s (crop z_sb_wall): on the right, round the bend, a tall parapet of coursed red-brown sandstone
+      # rubble under a flat slab coping of the same stone, stepping up at a pier, from the end of the kerbed grass wedge
+      # (32,253) to the timber fence (32,300), black-and-white kerb blocks at its foot, no boards on it (the RL360
+      # boards stand on the grass before it, 647.6-648.4 s). Left: behind the RL360 boards (649.6 s), Harrison 532.6 s
+      # "pink-brown dry stone wall" beyond. ESTIMATED: height 1.3 m, width 0.5 m, coping 0.15 m, the left run's stone.
+      - {station_ref: 32271, within_m: 40, switch: sulby_bridge_v2, look: stone_red_rubble, height_m: 1.3, width_m: 0.5,
+         piers: false, coping: {look: stone_red_coping, h_m: 0.15, over_m: 0.06}, kerb_paint: [R], adverts: false,
+         runs: {R: [32251, 32300]}}
       # sector 2 (accuracy pass, 12 Dec), 2023 onboard, SEEN: white-painted parapets, no boards on them
       - {station_ref: 12989, within_m: 40, look: render_white, adverts: false}    # Ballig Bridge (268.4-269.5 s)
       - {station_ref: 13083, within_m: 40, look: render_white, adverts: false}    # Ballig, the long white parapet wall on the right (269.1 s)
@@ -211,6 +221,7 @@ landmarks:
     estimated: station (film metres from the launch, about 140 m after the timing line), size, plain blue face (no sponsor art)
 
   - name: St Ninian's Church (top of Bray Hill)
+    switch: "!bray_churches"
     place: St Ninians Church
     style: {kind: church, roof_shape: gabled, pitch_deg: 50, wall: stone_warm, roof: slate_dark, chimneys: 0,
             tower: {height: 22, size: 5.5, at: road}}
@@ -218,10 +229,36 @@ landmarks:
     estimated: tower height and size, stone colour
 
   - name: St Andrew's Church, Bray Hill
+    switch: "!bray_churches"
     building: Saint Andrews
     style: {kind: church, wall: stone_manx, roof: slate_dark, chimneys: 0, tower: {height: 16, size: 4.0, at: road, spire: 14}}
     measured: footprint (map)
     estimated: tower and spire
+
+  # Landmark pass G (15 Dec; scenery.bray_churches, docs/landmarks/bray-hill.md; false = the two entries above). SEEN
+  # 2023 onboard 19.6-20.4 s (crops z_ch): passing the top of Bray Hill on the left, behind the coped rubble wall, the
+  # building at the road (the mapped "Saint Andrews", 546 m2, 13.6 m from the edge) is a long ONE-storey hall in cream
+  # render with a flat roof and a row of windows, the people on the wall in front of it; no spire anywhere in view. Over
+  # and behind it rises St Ninian's massive square tower in dark grey stone, a tall louvred belfry stage, its top
+  # parapet notched at the corners; the build drew the hall as a two-storey rubble church with a spire and the tower
+  # small, warm and far off. ESTIMATED: the hall's height (3.6 m), St Ninian's tower 27 m and 7 m square, the stone's
+  # colour (stone_manx, the darkest stone look), the tower's place (the footprint's road end, as before).
+  - name: St Ninian's Church (top of Bray Hill), pass G
+    switch: bray_churches
+    place: St Ninians Church
+    style: {kind: church, roof_shape: gabled, pitch_deg: 45, wall: stone_manx, roof: slate_dark, chimneys: 0,
+            tower: {height: 27, size: 7.0, at: road}}
+    measured: footprint and position (map)
+    seen: 2023 onboard 20.2 s, the dark grey stone tower with its louvred belfry over the hall
+    estimated: tower height and size; the nave's form (out of sight behind the hall)
+
+  - name: St Andrew's hall, Bray Hill (pass G)
+    switch: bray_churches
+    building: Saint Andrews
+    style: {kind: detached, wall: render_cream, roof: felt_dark, roof_shape: flat, storeys: 1, storey_h: 3.6, chimneys: 0}
+    measured: footprint (map)
+    seen: 2023 onboard 20.2 s, a one-storey cream rendered hall with a flat roof and a row of windows behind the wall
+    estimated: height 3.6 m, window spacing (the rule's)
 
   # 12 Dec, from dated photographs and the 2023 onboard (docs/model-makeovers.md "Quarterbridge"). The rider coming down
   # Quarterbridge Road faces the pub's EAST END across the junction (film 55.4-56.3 s): a blank buff wall two storeys
@@ -1510,12 +1547,74 @@ landmarks:
                 - {at: 13.3, z: 1.2, w: 1.1, h: 1.7, kind: arched, hood: sill_stone, hood_w: 0.2}
               grid: [{at: [1.9, 4.7, 7.6, 10.5, 13.3], z: [4.3], w: 1.1, h: 1.6}]
               bands: [{z: 3.6, h: 0.25, look: sill_stone}, {z: 6.75, h: 0.3, look: sill_stone, proj: 0.15}]
+              # pass G (switch km_bank_edge): pale dressed-stone quoins at the corners, long and short courses (SEEN 2023
+              # onboard 483.7 s, the pale corner stones; ESTIMATED: course height 0.32 m, 0.5 / 0.3 m long)
+              panels:
+                - {at: [0.25, 14.95], z: 0.75, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 15.05], z: 1.07, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 14.95], z: 1.39, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 15.05], z: 1.71, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 14.95], z: 2.03, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 15.05], z: 2.35, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 14.95], z: 2.67, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 15.05], z: 2.99, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 14.95], z: 3.31, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 15.05], z: 3.63, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 14.95], z: 3.95, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 15.05], z: 4.27, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 14.95], z: 4.59, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 15.05], z: 4.91, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 14.95], z: 5.23, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 15.05], z: 5.55, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 14.95], z: 5.87, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 15.05], z: 6.19, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 14.95], z: 6.51, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
             start:
               grid: [{at: [3.0, 8.5], z: [1.0, 4.3], w: 1.0, h: 1.5}]
               bands: [{z: 3.6, h: 0.25, look: sill_stone}]
+              panels:
+                - {at: [0.25, 11.25], z: 0.75, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 1.07, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 1.39, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 1.71, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 2.03, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 2.35, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 2.67, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 2.99, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 3.31, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 3.63, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 3.95, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 4.27, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 4.59, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 4.91, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 5.23, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 5.55, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 5.87, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 6.19, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 6.51, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
             end:
               grid: [{at: [3.0, 8.5], z: [1.0, 4.3], w: 1.0, h: 1.5}]
               bands: [{z: 3.6, h: 0.25, look: sill_stone}]
+              panels:
+                - {at: [0.25, 11.25], z: 0.75, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 1.07, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 1.39, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 1.71, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 2.03, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 2.35, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 2.67, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 2.99, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 3.31, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 3.63, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 3.95, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 4.27, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 4.59, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 4.91, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 5.23, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 5.55, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 5.87, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.15, 11.35], z: 6.19, w: 0.3, h: 0.3, look: sill_stone, switch: km_bank_edge}
+                - {at: [0.25, 11.25], z: 6.51, w: 0.5, h: 0.3, look: sill_stone, switch: km_bank_edge}
           chimneys: [{u: 3.0, v: 9.0, z0: 7.0, top: 9.2, pots: 2, size: [0.7, 1.1], look: chimney_stone}]
       boxes:
         - {u: 10.5, v: -0.65, z: 0.0, size: [1.8, 1.3, 0.8], look: sill_stone}      # the landing at the door
@@ -2354,6 +2453,9 @@ landmarks:
   # gable sizes, the window sizes and the chimney positions.
   - name: May Hill, rendered terrace with front gables (right)
     switch: remodel_may_hill
+    # pass G (scenery.may_hill_greige): render_mauve read pinker than the film's taupe-grey; render_greige (styles.py
+    # FAMILY_ONLY) from the shaded front at 786.1 s (about 105, 102, 106 in skylight, G/R 0.97, B/R 1.0)
+    looks_when: {switch: may_hill_greige, swap: {render_mauve: render_greige}}
     station_ref: [38440, 38460]
     side: R
     within_m: 30

@@ -51,7 +51,7 @@ import re
 import numpy as np
 
 import house_detail
-from styles import CELLS, DOOR_STYLES, cell_uv, door_uv, window_uv
+from styles import CELLS, DOOR_STYLES, LOOK_FAMILY, cell_uv, door_uv, window_uv
 
 TRIM = "HouseTrim"
 UP = np.array([0.0, 0.0, 1.0])
@@ -524,6 +524,8 @@ def house(h, typ, x0, x1, D, zf, zb, S, sh, looks, rng, opts):
         bay_cols = [i for i, c in enumerate(cols) if i != door_i and 1.4 < c < w - 1.4][: (2 if typ != "terrace" else 1)]
         if typ in ("villa", "detached", "semi_half", "semi") and len(cols) >= 3:
             bay_cols = [i for i in bay_cols if i in (0, len(cols) - 1)]
+        if opts.get("bay_max") is not None:         # a chalet's one front gable (pass G)
+            bay_cols = bay_cols[: int(opts["bay_max"])]
     ops = []
     door_x = None
     zdoor = zf
@@ -619,7 +621,7 @@ def house(h, typ, x0, x1, D, zf, zb, S, sh, looks, rng, opts):
                     pots=opts.get("pots", 2), tint=tint, rng=rng)
             stacks_at.append((x0 + sx, zr + opts.get("stack_h", 1.05) + 0.1))
         if opts.get("dormers") and rise > 1.6:
-            for c in [cols[i] for i in range(len(cols)) if i != door_i][:2]:
+            for c in [cols[i] for i in range(len(cols)) if i != door_i and not (opts.get("dormer_skip_bays") and i in bay_cols)][:2]:
                 dormer(h, x0 + c, eave, rise / (D / 2), wall, looks["roof"], looks["win"], tint)
     for i in bay_cols:
         bay(h, x0 + cols[i], zf, nb, sh, wall, looks["win"], looks["roof"] if opts.get("bay_roof") else "lead_grey", tint,
@@ -755,6 +757,8 @@ WALL_WORDS_1930 = re.compile(r"white|cream|pebble|brick|render|stone|gr[ea]y|rou
 def _sw_on(sw, it):
     """An item's `switch: key` (or "!key") against the scenery config sw (landmark pass F: a range or type entry
     behind its own scenery switch); no switch or no config = on."""
+    if isinstance(it.get("switch"), (list, tuple)):     # every key must hold (pass G: [bedstead_estate, bedstead_chalets])
+        return all(_sw_on(sw, {"switch": k}) for k in it["switch"])
     key = str(it.get("switch") or "")
     if not key or sw is None:
         return True
@@ -777,17 +781,58 @@ def zone_1930s(c, where, sw=None):
             # semis_as: detached draws a semi footprint as one detached house (the films' 1960s-70s detached houses)
             if float(r["from"]) <= s <= float(r["to"]) and r.get("side", "B") in ("B", where[1]) and r.get("enabled", True) \
                     and _sw_on(sw, r):
-                return {**z, **{k: v for k, v in r.items() if k not in ("from", "to", "side", "why", "enabled", "switch")},
+                r = _swap_when({"_sw": sw}, r)
+                return {**z, **{k: v for k, v in r.items() if k not in ("from", "to", "side", "why", "enabled", "switch",
+                                                                        "looks_when")},
                         "_sw": sw}
         elif float(r[0]) <= s <= float(r[1]):
             return z
     return None
 
 
-def _pick(rng, weights):
-    keys = [k for k in weights if k in CELLS]
+_WARNED = set()
+
+
+def _drawable(look, family_ok):
+    """A look a house can be drawn in: an atlas cell, or (family_ok) a look drawn only with a textured family
+    (styles.FAMILY_ONLY, e.g. tile_dark_brown: walls and roofs are always drawn textured)."""
+    return look in CELLS or (family_ok and look in LOOK_FAMILY)
+
+
+def _pick(rng, weights, family_ok=False, fallback="tile_brown"):
+    """A look drawn from a palette's weights. family_ok (scenery.house_family_looks, landmark pass G): textured-family
+    looks count too; before it, tile_dark_brown in the Bedstead range's roofs was silently dropped. A weight naming
+    a look that cannot be drawn is reported once (it used to vanish without a word)."""
+    keys = [k for k in weights if _drawable(k, family_ok)]
+    for k in weights:
+        if k not in keys and k not in _WARNED:
+            _WARNED.add(k)
+            print(f"house_types: palette weight names {k!r}, not a house look here "
+                  f"({'unknown look' if k not in LOOK_FAMILY else 'family-only; scenery.house_family_looks is off'}): dropped")
+    if not keys:
+        return fallback
     p = np.array([float(weights[k]) for k in keys])
     return keys[int(rng.choice(len(keys), p=p / p.sum()))]
+
+
+def _swap_when(z, o):
+    """`looks_when: {switch: key, swap: {old: new}}` on a semi_1930s range or type entry (landmark pass G, Bedstead's
+    dark tile): while the scenery switch is on, the entry's walls / roofs weights and its wall / roof are swapped."""
+    lw = o.get("looks_when")
+    if not lw or not _sw_on(z.get("_sw"), lw):
+        return o
+    sw = dict(lw.get("swap") or {})
+    o = dict(o)
+    for k in ("walls", "roofs"):
+        if isinstance(o.get(k), dict):
+            nw = {}
+            for look, wt in o[k].items():
+                nw[sw.get(look, look)] = nw.get(sw.get(look, look), 0.0) + float(wt)
+            o[k] = nw
+    for k in ("wall", "roof"):
+        if isinstance(o.get(k), str):
+            o[k] = sw.get(o[k], o[k])
+    return o
 
 
 def apply_1930s(z, st_, row, typ, where, poly, stats, edge_m=0.0):
@@ -806,6 +851,7 @@ def apply_1930s(z, st_, row, typ, where, poly, stats, edge_m=0.0):
     for o in ((fv.get("types") or []) if fv_on else []) + list(z.get("types") or []):
         if not _sw_on(z.get("_sw"), o):
             continue
+        o = _swap_when(z, o)
         if o.get("side") == where[1] and abs(float(o["station_m"]) - float(where[0])) <= float(o.get("tol_m", 6.0)) and \
                 float(edge_m) <= float(o.get("max_edge_m", 1e9)):
             typ = o.get("type", typ)
@@ -816,6 +862,8 @@ def apply_1930s(z, st_, row, typ, where, poly, stats, edge_m=0.0):
                 st_["storeys"] = float(o["storeys"])
             ex["tudor"] = bool(o.get("tudor"))
             ex["fixed"] = True
+            if o.get("chalet"):                     # a chalet bungalow (pass G, Bedstead): one and a half storeys
+                ex["chalet"] = dict(o["chalet"]) if isinstance(o["chalet"], dict) else {}
             if isinstance(o.get("modern"), dict):   # this house's own modern form (forms_v031 types: 1,395 L no balcony)
                 ex["modern_own"] = dict(o["modern"])
             if o.get("roof") and fv.get("note_roof_wins", False):
@@ -826,6 +874,9 @@ def apply_1930s(z, st_, row, typ, where, poly, stats, edge_m=0.0):
                 if nm_ not in ("none", None) and nm_ != st_["roof"]:
                     st_["roof"] = nm_
                     stats["note_roof_kept"] = stats.get("note_roof_kept", 0) + 1
+                    lw_ = o.get("looks_when")       # the type's own swap holds for the note's look too (pass G)
+                    if lw_ and _sw_on(z.get("_sw"), lw_):
+                        st_["roof"] = dict(lw_.get("swap") or {}).get(st_["roof"], st_["roof"])
             if o.get("form") == "modern" and fv_on:
                 typ = "modern"
             stats["semi_1930s_typed"] = stats.get("semi_1930s_typed", 0) + 1
@@ -833,6 +884,9 @@ def apply_1930s(z, st_, row, typ, where, poly, stats, edge_m=0.0):
     if typ in ("semi", "semi_half", "villa") and z.get("semis_as") == "detached" and not ex.get("fixed"):
         typ = "detached"
         stats["semi_1930s_as_detached"] = stats.get("semi_1930s_as_detached", 0) + 1
+    if z.get("as_bungalow") and typ in ("semi", "semi_half", "villa", "detached") and not ex.get("fixed"):
+        typ = "bungalow"                            # a bungalow estate (pass G: Signpost Corner, 2023 1209.4-1210.2 s)
+        stats["semi_1930s_as_bungalow"] = stats.get("semi_1930s_as_bungalow", 0) + 1
     if fv_on and z.get("form") == "modern" and typ in ("semi", "semi_half", "villa", "detached") and not ex.get("fixed"):
         typ = "modern"                              # a 1960s-70s house (forms_v031: St Ninian's 612-668 R, 25.4-25.9 s)
     if typ == "modern":
@@ -850,10 +904,11 @@ def apply_1930s(z, st_, row, typ, where, poly, stats, edge_m=0.0):
         rng_r = np.random.default_rng((seed_ + 2027) % 2 ** 32)
     else:
         rng_w = rng_r = rng
+    fam_ok = _sw_on(z.get("_sw"), {"switch": "house_family_looks"})
     if not ex.get("fixed"):
         if not film_wall:
             # no film colour reached this house (the rule's pastels and stone, or a row that names no wall): the street's
-            st_["wall"] = "pebbledash_buff" if re.search(r"\bbrown\b", notes) else _pick(rng_w, z.get("walls") or {"pebbledash_buff": 1})
+            st_["wall"] = "pebbledash_buff" if re.search(r"\bbrown\b", notes) else _pick(rng_w, z.get("walls") or {"pebbledash_buff": 1}, fam_ok, "pebbledash_buff")
         elif st_["wall"] == "pebbledash_grey" and re.search(r"pebble", notes) and not re.search(r"gr[ea]y|roughcast", notes):
             st_["wall"] = "pebbledash_buff"         # "pebble-dash": brown in the films (s_00700 L, s_00840 L)
         named = next((look for pat, look in TILE_NAMED if re.search(pat, notes)), "none")
@@ -862,7 +917,7 @@ def apply_1930s(z, st_, row, typ, where, poly, stats, edge_m=0.0):
         elif named not in ("none", None):
             st_["roof"] = named
         else:
-            st_["roof"] = _pick(rng_r, z.get("roofs") or {"tile_brown": 1})
+            st_["roof"] = _pick(rng_r, z.get("roofs") or {"tile_brown": 1}, fam_ok)
         if not re.search(r"(three|3)[- ]store?y", notes):
             st_["storeys"] = min(float(st_.get("storeys") or 2), float(z.get("max_storeys", 2)))
     w = st_["wall"]
@@ -878,6 +933,11 @@ def apply_1930s(z, st_, row, typ, where, poly, stats, edge_m=0.0):
         ex["modern"] = dict(mf)
     if typ == "bungalow":
         st_["storeys"] = 1.0
+    if ex.get("chalet") is not None:
+        typ = "bungalow"
+        st_["storeys"] = 1.5
+        st_["roof_shape"] = "gabled"
+        stats["chalet_bungalow"] = stats.get("chalet_bungalow", 0) + 1
     stats["semi_1930s"] = stats.get("semi_1930s", 0) + 1
     return typ, ex
 
@@ -1114,6 +1174,17 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
                            mirror=False, stacks=[]))
                 if depth > 5 and dist > 1.8:
                     canopy(h, xa + wp / 2 - 1.75, xa + wp / 2 + 1.75, zf, st_["roof"])
+    elif typ == "bungalow" and x30 and x30.get("chalet") is not None:
+        # a chalet bungalow (landmark pass G, Bedstead 59,255 and 59,270 R; SEEN 2023 onboard 1221.6 and 1222.6 s):
+        # eaves at one storey and a knee wall, a steep gabled roof with dormers, a front gable over a one-storey bay
+        # (mock-Tudor where the type says). ESTIMATED: pitch, dormer count (house() puts one over each window column
+        # but the door's, two at most), knee wall (house(): 1.15 m for the half storey).
+        ch_ = x30["chalet"]
+        looks["win"] = "casement_white"
+        house(h, "bungalow", 0.0, fl, depth, zf1, zb, 1.5, 2.45, looks, hr,
+              dict(opts, **ew, hips=(False, False), stacks=[fl * 0.3], pitch=float(ch_.get("pitch_deg", 42.0)), pots=1,
+                   dormers=bool(ch_.get("dormers", True)), win=(1.2, 1.25, 0.9), stack_h=0.8, tudor=bool(x30.get("tudor")),
+                   bay_max=1, dormer_skip_bays=True, **dict(x_bay, bays=1, bay_roof=True, bay_gable=True)))
     elif typ == "bungalow":
         looks["win"] = "casement_white"
         across = fl < 0.72 * depth

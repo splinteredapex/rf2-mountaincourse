@@ -74,8 +74,14 @@ There is no new texture.
 
 `C:/Users/cp-s/AppData/Local/Temp/claude/s/329598778768/scratchpad/landmarksF/sheet_mayhill.jpg`.
 
+## Pass G (15 Dec 2026)
+
+- **Greige render** (switch `may_hill_greige`): the terrace's `render_mauve` is swapped for a new family look
+  `render_greige` (0.74, 0.72, 0.69; bld_render) with `looks_when`. SEEN: the film's wall in shade samples
+  about (105, 104, 109), a neutral grey with hardly any mauve (2023 onboard 786.1 s, pass F frame `film/f_786.1.jpg`). ESTIMATED: the sunlit value.
+  Cost: none (a vertex colour).
+
 ## Open
 
-- `render_mauve` reads a little pinker than the film's greige. A taupe render look would be closer (a new atlas cell).
 - The bins and the small front-garden planting are not drawn.
 - The left side's council houses beyond 2275337f are still rule-styled.
