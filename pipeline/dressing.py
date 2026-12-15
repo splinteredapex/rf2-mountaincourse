@@ -19,7 +19,14 @@ import yaml
 from shapely.geometry import Point
 
 import street_furniture as sf
+
 from styles import rng_for
+
+
+def car2022_on():
+    """scenery.film.car2022 (pipeline/scenery.py CAR2022_ON, set by Scenery from the course config)."""
+    import scenery
+    return bool(scenery.CAR2022_ON[0])
 
 
 def _range_value(rows, s, key, default=None):
@@ -600,6 +607,12 @@ class Dressing:
                 if not p.exists():
                     continue
                 for r in csv.DictReader(p.open(encoding="utf-8")):
+                    # the 2022 road car (car2022 merge, 15 Dec): only its named edges (film_covers: the film saw this
+                    # side), and only while scenery.film.car2022 is on; its poles, lamps and other furniture are April
+                    # 2022 and partly pre-TT kit, placed by hand rows (docs/film-2022-car.md), not by these rules
+                    if r.get("film") == "video_car2022" and not (
+                            r["kind"] == "edge" and r["value"] not in ("barrier_temp", "unclear") and car2022_on()):
+                        continue
                     try:
                         a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
                     except (TypeError, ValueError):
@@ -983,7 +996,8 @@ class Dressing:
         sp = getattr(sc, "work", sc.root) / "data/roadside_survey.csv"
         if sp.exists():
             for r in csv.DictReader(sp.open(encoding="utf-8")):
-                if r["kind"] == "building" and r["value"] == "petrol_station" and r["side"] in ("L", "R"):
+                if r["kind"] == "building" and r["value"] == "petrol_station" and r["side"] in ("L", "R") and \
+                        r["film"] != "video_car2022":        # 2022 colours may be gone: the newer films' only
                     n_ = (r.get("notes") or "").lower()
                     look = "sign_red" if re.search("red|orange", n_) else "banner_yellow" if "yellow" in n_ else \
                         "sign_blue" if "blue" in n_ else "sign_green" if "green" in n_ else None
@@ -1063,7 +1077,7 @@ class Dressing:
         st0 = sc.st                         # lap stations, as the survey
         for r in csv.DictReader(path.open(encoding="utf-8")):
             if r["kind"] != "building" or r["value"] != "petrol_station" or r["confidence"] not in ("med", "high") \
-                    or r["side"] not in ("L", "R") or "distance" in (r.get("notes") or ""):
+                    or r["side"] not in ("L", "R") or "distance" in (r.get("notes") or "") or r["film"] == "video_car2022":
                 continue
             if not st0[0] <= float(r["station_from_m"]) <= st0[-1]:
                 continue
@@ -1742,6 +1756,8 @@ class Dressing:
         if not c.get("enabled", True) or not path.exists():
             return
         import re
+        # race barriers from the 2023 and 2025 race films only: the 2022 road car's barrier rows are April pre-TT kit
+        # (docs/film-2022-car.md rule 2), never race-day rows, so video_car2022 is not in this rank
         rank = {("video_2023", "high"): 4, ("video_2023", "med"): 3, ("video_harrison", "high"): 2, ("video_harrison", "med"): 1}
         back_m = {"0": 0.25, "1": 0.9, "2": 1.8, "3-5": 3.5, "5+": 5.5}
         rows = []

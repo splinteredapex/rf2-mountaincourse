@@ -26,7 +26,11 @@ from pathlib import Path
 import numpy as np
 
 CELL = 10.0
+# Race-day sources: the 2023 and 2025 race films only. The 2022 road-car film (video_car2022) is never one: its race
+# kit is April 2022 pre-TT dressing (docs/film-2022-car.md rule 2) and data/raceday_survey.csv has no rows of it;
+# a row of it here would rank 0 and be dropped (rows_ below).
 RANK = {("video_2023", "high"): 4, ("video_2023", "med"): 3, ("video_harrison", "high"): 2, ("video_harrison", "med"): 1}
+NOT_RACEDAY = {"video_car2022"}
 DENSITY = {"none": 0, "few": 1, "group": 2, "crowd": 3}
 # people per 10 m of one side for each class (the survey's classes are per 20 m frame step: few 1-3, group 4-10,
 # crowd over 10); the middle of each class, ESTIMATED within it
@@ -125,6 +129,8 @@ class RaceDay:
         self.rows = []
         if self.path.exists():
             for r in csv.DictReader(self.path.open(encoding="utf-8")):
+                if r.get("film") in NOT_RACEDAY:
+                    continue
                 try:
                     a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
                 except (TypeError, ValueError):

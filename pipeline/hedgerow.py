@@ -86,14 +86,15 @@ def survey_cells(path):
     scenery._survey_edges); clipped_any: True where ANY film row covering the cell (either film, any confidence) calls
     the hedge clipped (says_clipped). Review-v0.32.0 finding 2: where the films disagree (60,546-60,644 R: Harrison "low
     hedge and pavement", 2023 "clipped green hedge") the row without the word could win."""
-    from scenery import FILM_RANK
+    from scenery import FILM_RANK, with_car2022
+    rank = with_car2022(FILM_RANK)          # the 2022 road car below the newer films, while scenery.film.car2022 is on
     best = {}
     clip = set()
     path = Path(path)
     if not path.exists():
         return {}
     for r in csv.DictReader(path.open(encoding="utf-8")):
-        q = FILM_RANK.get((r["film"], r["confidence"]), 0)
+        q = rank.get((r["film"], r["confidence"]), 0)
         if r["kind"] != "edge" or q <= 0 or r["value"] == "unclear":
             continue
         a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))

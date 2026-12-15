@@ -172,6 +172,20 @@ SURVEY_SETBACK = {"0": 0.2, "1": 1.0, "2": 2.0, "3-5": 4.0, "5+": 6.0}
 # ---- buildings as the films show them (data/roadside_survey.csv `building` rows; accuracy pass, 12 Dec 2026)
 FILM_RANK = {("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3,
              ("video_harrison", "med"): 2, ("video_2023", "low"): 1, ("video_harrison", "low"): 0.5}
+# The 2022 road-car film (video_car2022: a slow open-road lap in April 2022, docs/film-2022-car.md; car2022 merge, 15 Dec
+# 2026) ranks below the 2023 and 2025 films at the same confidence (its rule 3: the newer films win): its high and med
+# readings beat only their low ones, and fill the cells they leave unclear or do not see. Below rank 2 it adds no
+# building, opening or trees row (those passes take rank 2 and up): it names edges and gives a look to a building no
+# newer film describes. Never a race-day source (its race kit is 2022 pre-TT dressing). scenery.film.car2022: false
+# = the 2022 film is not read (as 0.34.0).
+CAR2022_RANK = {("video_car2022", "high"): 1.6, ("video_car2022", "med"): 1.3, ("video_car2022", "low"): 0.3}
+FILM_RANK.update(CAR2022_RANK)
+CAR2022_ON = [True]
+
+
+def with_car2022(rank):
+    """A pass's film ranks with the 2022 road-car film's added (CAR2022_RANK) while scenery.film.car2022 is on."""
+    return {**rank, **CAR2022_RANK} if CAR2022_ON[0] else {k: v for k, v in rank.items() if k[0] != "video_car2022"}
 _FILM_WALL = [(r"blue[- /]gr[ea]y|gr[ea]y[- /]blue|slate[- ]blue", "render_blue_grey"), (r"(gr[ea]y[- /])?(mauve|lilac)", "render_mauve"),
               (r"\bteal\b|turquoise", "render_teal"),     # villages pass 12 Dec: paint the 2023 film shows in Kirk Michael
               (r"(tan|buff|yellow|brown|cream|sand\w*)[- ]brick", "brick_buff"), (r"white(washed)?|whitewash", "render_white"), (r"cream|beige|magnolia|buff|ivory", "render_cream"),
@@ -293,7 +307,7 @@ def film_edge_cells(path):
         best = {}
         if path.exists():
             for r in csv.DictReader(path.open(encoding="utf-8")):
-                q = FILM_RANK.get((r["film"], r["confidence"]), 0)
+                q = with_car2022(FILM_RANK).get((r["film"], r["confidence"]), 0)
                 if r["kind"] != "edge" or q < 1 or r["value"] == "unclear":      # 2025 low rows are not drawn
                     continue
                 a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
@@ -638,6 +652,8 @@ class Scenery:
     def __init__(self, cfg, root: Path, pe, pn, te, tn, half, st, pit_rows=None, rng_seed=1):
         self.c = {**DEFAULTS, **(cfg.get("scenery") or {})}
         FILM_SKIP_PLANTS[0] = bool(self.c.get("film_colour_skip_plants", True))
+        CAR2022_ON[0] = bool((self.c.get("film") or {}).get("car2022", True))
+        _FILM_CELLS.clear()                 # film_edge_cells is cached per file: the switch may differ between builds
         import film_buildings as _fb
         _fb.SKIP_PLANTS[0] = FILM_SKIP_PLANTS[0]
         self.root = root
@@ -3351,8 +3367,9 @@ class Scenery:
         path = self.root / "data/roadside_survey.csv"
         if not path.exists() or not self.c.get("film_buildings", True):
             return
+        frank_ = with_car2022(FILM_RANK)
         for r in csv.DictReader(path.open(encoding="utf-8")):
-            q = FILM_RANK.get((r["film"], r["confidence"]), 0)
+            q = frank_.get((r["film"], r["confidence"]), 0)
             if r["kind"] != "building" or not q:
                 continue
             try:
@@ -3778,8 +3795,8 @@ class Scenery:
         path = getattr(self, "work", self.root) / "data/roadside_survey.csv"
         if not self.c.get("fronts_to_pavement", True) or not path.exists() or not getattr(self, "film_rows", None):
             return 0
-        rank = {("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3,
-                ("video_harrison", "med"): 2, ("video_2023", "low"): 1}
+        rank = with_car2022({("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3,
+                             ("video_harrison", "med"): 2, ("video_2023", "low"): 1})
         best = {}
         for r in csv.DictReader(path.open(encoding="utf-8")):
             q = rank.get((r["film"], r["confidence"]), 0)
@@ -6203,8 +6220,12 @@ class Scenery:
         st0 = self.st                       # lap stations, as the survey (a section starts part-way)
         done = {(k, c_): [m_ for k2, m_, c2 in getattr(self, "_log_points", []) if k2 == k and c2 == c_] for k in kinds for c_ in (0, 1)}
         cnt = {}
+        # not the 2022 road car's (car2022 merge, 15 Dec): its plates and shelters are April 2022 and partly pre-TT kit
+        # (orange milestone plates to be checked in the newer films first, docs/film-2022-car.md rule 4); its furniture
+        # is the roadside-objects pass's to place, by hand rows, not this rule
         rows = [r for r in csv.DictReader(path.open(encoding="utf-8"))
-                if r["kind"] == "furniture" and r["value"] in kinds and r["confidence"] in ("med", "high")]
+                if r["kind"] == "furniture" and r["value"] in kinds and r["confidence"] in ("med", "high")
+                and r["film"] != "video_car2022"]
         rows.sort(key=lambda r: (r["film"] != "video_2023", r["confidence"] != "high"))    # the primary film first
         for r in rows:
             s_ = float(r["station_from_m"])
@@ -6603,8 +6624,10 @@ class Scenery:
         # mouths of the side roads that really leave the course (junctions()), not self.mouth, which marks
         # any mapped road within 9 m of the edge, parallel ones too (11 Dec: it blocked 24 of 49 km on the right)
         jm = self.junctions()
-        rank = {("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3,
-                ("video_harrison", "med"): 2, ("video_2023", "low"): 1}
+        # the 2022 road car's rows below the newer films' (with_car2022); its openings and trees rows rank under 2, so
+        # they cut no gap and plant nothing: those passes stay with the 2023 and 2025 films
+        rank = with_car2022({("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3,
+                             ("video_harrison", "med"): 2, ("video_2023", "low"): 1})
         best = {}
         gaps = {"L": [], "R": []}          # openings the film saw (drives, gates, lanes, lay-bys), same frame as the edges
         rows_ = list(csv.DictReader(path.open(encoding="utf-8")))
@@ -6784,6 +6807,43 @@ class Scenery:
                         best[(side, c10)] = (cur[0], r["value"], r["height"], r["setback"], "")
                         n_new += 1
         self.stats["survey_newer_film_cells"] = n_new
+        # scenery.film.car2022_wall_under_growth (car2022 merge, 15 Dec 2026): the April 2022 road-car film, leafless,
+        # sees the stone that the June films see only as the hedge or bank grown over it (docs/film-2022-car-findings-1.md
+        # CONTRADICTS 1-2: Laurel Bank 13,510-14,020 R and the Braddan approach 2,070-2,280 R, where the 2023 frames show
+        # the same line under summer growth; over 0-15 km 1.77 km of 2022-wall / 2023-hedge cells and 1.47 km of wall /
+        # bank). The summer class stands (film rule 3: the newer films win). Where a car2022 row (high or med) says stone
+        # wall over at least half a cell that a newer film's hedge, hedge bank or sod bank won at med or high, that edge
+        # is drawn on stone: its bank's lower face all stone (verdure face "s", as a "stone-faced" note does), and, where
+        # it is an ivy face (scenery.ivy_face), a stone base under the leaves ("#h#", as data/ivy_stone_base.csv) of the
+        # height the car2022 note gives (0.4-1.2 m), else car2022_wall_base_h_m. A summer note that says mown grass or
+        # bare earth keeps its face. SEEN: stone in the 2022 frame; ESTIMATED: that it runs on under the growth, the base
+        # height. false = as 0.34.0.
+        fcfg_ = self.c.get("film") or {}
+        n_wug = 0
+        if CAR2022_ON[0] and fcfg_.get("car2022_wall_under_growth", True):
+            base_h_ = float(fcfg_.get("car2022_wall_base_h_m", 0.6))
+            for r in rows_:
+                if r["film"] != "video_car2022" or r["kind"] != "edge" or r["value"] != "stone_wall" or \
+                        r["confidence"] not in ("high", "med"):
+                    continue
+                a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
+                mh_ = NOTE_HEIGHT.search(r.get("notes", ""))
+                bh_ = float(np.clip(float(mh_.group(1) or mh_.group(2)), 0.4, 1.2)) if mh_ else base_h_
+                for side in ("L", "R") if r["side"] == "B" else (r["side"],):
+                    for c10 in range(max(0, int(a // 10)), min(n10, int(np.ceil(b / 10)))):
+                        if min(b, c10 * 10 + 10) - max(a, c10 * 10) < 5.0:
+                            continue
+                        cur = best.get((side, c10))
+                        if cur is None or cur[0] < 2 or cur[1] not in ("hedge", "hedge_bank", "sod_bank"):
+                            continue
+                        face_, *rest_ = ((cur[6] if len(cur) > 6 else "") or "-|-||0").split("|")
+                        if face_ in ("b", "e", "s"):
+                            continue
+                        top_ = cur[4] if "#" in cur[4] else cur[4] + "#%.2f#" % bh_
+                        best[(side, c10)] = (cur[0], cur[1], cur[2], cur[3], top_, cur[5] if len(cur) > 5 else "",
+                                             "|".join(["s", *rest_]))
+                        n_wug += 1
+        self.stats["car2022_wall_under_growth_m"] = n_wug * 10
         # the permanent edge stands behind a race barrier a reviewer measured off the road in the film
         # (config/dressing.yaml race_day.survey_barriers.setback_fixes): no film row puts it nearer than that barrier
         # (12 Dec, review-v16t 6: the 2023 film at 744.1 s has the blue barrier 3-5 m off at 36,692-36,756 R in front

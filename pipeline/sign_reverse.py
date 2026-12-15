@@ -79,7 +79,10 @@ def drawn_kind(sign):
 
 def survey_rows(root=ROOT):
     with (root / "data/roadside_survey.csv").open(encoding="utf-8") as f:
-        return [r for r in csv.DictReader(f) if r["value"] == "road_sign"]
+        # not the 2022 road car's sign rows (car2022 merge, 15 Dec): April 2022, some bagged or since replaced
+        # (docs/film-2022-car-findings-4.md NEW 10); the sign audit stays with the 2023 and 2025 films until each of its
+        # rows is checked against them
+        return [r for r in csv.DictReader(f) if r["value"] == "road_sign" and r.get("film") != "video_car2022"]
 
 
 def drawn(root=ROOT):

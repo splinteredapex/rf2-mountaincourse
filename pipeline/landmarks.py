@@ -987,6 +987,8 @@ class Landmarks:
         spath = getattr(sc, "work", sc.root) / "data/roadside_survey.csv"
         if spath.exists():
             for r in csv.DictReader(spath.open(encoding="utf-8")):
+                if r["film"] == "video_car2022":
+                    continue        # April 2022, pre-TT: its banners are not race-week ones (docs/film-2022-car.md rule 2)
                 if r["kind"] == "furniture" and r["value"] == "footbridge" and "banner" in (r.get("notes") or "").lower():
                     ban_st.append(float(r["station_from_m"]))
                 # the paint the film shows (accuracy pass 12 Dec: Lezayre Road, 37,586 m, "green steel footbridge")

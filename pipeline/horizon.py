@@ -44,7 +44,8 @@ def film_open_mask(root, cl_all, cl_st, fw):
     seen = np.zeros((n10, 2), bool)
     woods = np.zeros((n10, 2), bool)
     for r in csv.DictReader(open(root / "data/roadside_survey.csv", encoding="utf-8")):
-        if r["kind"] not in ("edge", "trees"):
+        # not the 2022 road car (April, crowns bare: docs/film-2022-car.md): the woods in view are the newer films' call
+        if r["kind"] not in ("edge", "trees") or r["film"] == "video_car2022":
             continue
         try:
             a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))

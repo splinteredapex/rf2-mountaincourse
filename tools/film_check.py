@@ -346,6 +346,8 @@ def heights(build, out, growth=True):
     film, rank = {}, {}
     RANK = {("video_2023", "high"): 5, ("video_2023", "med"): 4, ("video_harrison", "high"): 3,
             ("video_harrison", "med"): 2, ("video_2023", "low"): 1}
+    from film_survey import with_car2022        # the 2022 road car below the newer films, as the generator
+    RANK = with_car2022(RANK, ROOT)
     for r in csv.DictReader(open(ROOT / "data/roadside_survey.csv", encoding="utf-8")):
         if r["kind"] != "edge":
             continue
