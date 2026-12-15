@@ -2604,7 +2604,104 @@ class Scenery:
                                       tints.get(look, tint), foot=float(foot_) if foot_ is not None else moorart.foot_of(look, 0.62),
                                       facing=face[q])
                     count[look] = count.get(look, 0) + 1
+            if p_.get("sward"):
+                self._rough_sward(lay, surface, P, p_, rows, tints.get("tussock", tint))
         self.stats["moor_patches"] = count
+
+    def _rough_sward(self, lay, surface, P, p_, rows, tint):
+        """Lush rough verges as a continuous sward (scenery.rough_verges_survey.lush.sward, review-v0.31.0 finding 3): the
+        2023 onboard at Brandish (1163.0-1168.8 s) shows unbroken long grass with seed heads about 1-1.5 m tall over the
+        verge and up the bank faces, where the spaced clumps read as tufts on bare humps. Rows of the tiling long-grass
+        strip (moorart.ribbon, the fringe_green strip: blades with seed heads) at rows_m beyond the road edge (clipped to
+        the entry's from/to_edge_m), sampled every step_m, heights height_m, on the bank's rounded profile where a drawn
+        bank stands (edge_log), broken at hedges, walls, tarmac, side roads, junction mouths and gaps share of samples.
+        Kind MoorFringe (its chunk grid and draw distance), single-sided facing the road. SEEN: the sward and its height
+        (2023 1163.0-1168.8 s). ESTIMATED: rows, heights, gaps, tints."""
+        import moorart
+        sw = p_["sward"]
+        rng = rng_for(("rough_sward", int(p_["from_m"]), str(p_.get("side", "B"))))
+        step = float(np.median(np.diff(self.st)))
+        every = max(1, int(round(float(sw.get("step_m", 1.5)) / step)))
+        e0, e1 = float(p_.get("from_edge_m", 0.3)), float(p_.get("to_edge_m", 4.0))
+        rows_m = [float(r_) for r_ in sw.get("rows_m", [0.4, 1.4, 2.6]) if e0 <= float(r_) <= e1]
+        h0, h1 = sw.get("height_m", [0.9, 1.4])
+        foot = float(sw.get("foot", 0.7))
+        tint = tuple(float(t_) for t_ in tint)
+        pc = max(2, int(round(float(sw.get("piece_m", 30)) / (step * every))))
+        self.junctions()
+        logs = self._lush_edge_cache()
+        tree = getattr(self, "_lush_tree", None)
+        ra_ = np.array([0.0, 0.17, 0.50, 0.80, 1.0])
+        rb_ = np.array([1.0, 0.96, 0.80, 0.45, 0.0])
+        n_q = self.stats.setdefault("rough_sward_quads", 0)
+        k_all = rows[::every]
+        if len(k_all) < 2:
+            return
+        for col, sg in ((0, 1.0), (1, -1.0)):
+            if p_.get("side", "B") not in ("B", "LR"[col]):
+                continue
+            for ri, u_ in enumerate(rows_m):
+                k = k_all
+                uo = u_ + float(sw.get("wander_m", 0.25)) * np.sin(self.st[k] / rng.uniform(6, 13) + rng.uniform(0, 6.3))
+                uo = np.clip(uo, e0 + 0.1, e1)
+                o = self.half[k] + uo
+                x = self.pe[k] + sg * self.le[k] * o
+                y = self.pn[k] + sg * self.ln[k] * o
+                z = np.asarray(surface(x, y), float).copy()
+                good = ~self.junc[k, col]
+                for nm_ in ("pav", "mouth"):                   # pavements and junction mouths, where set
+                    if getattr(self, nm_, None) is not None:
+                        good &= ~getattr(self, nm_)[k, col]
+                good &= ~self.on_tarmac(surface, x, y, 0.2) & ~self.on_side_road(x, y, 1.0)
+                good &= rng.random(len(k)) > float(sw.get("gaps", 0.05))
+                for q in range(len(k)):
+                    if not good[q] or tree is None:
+                        continue
+                    pt = Point(x[q], y[q])
+                    for g_ in tree.query(pt):
+                        ls_, poly_, h_, w_, bank_, base_ = logs[int(g_)]
+                        if not poly_.contains(pt):
+                            continue
+                        if not bank_:                  # inside a hedge or wall: a gap
+                            good[q] = False
+                            break
+                        rho = min(ls_.distance(pt) / (w_ / 2), 1.0)
+                        c_ = ls_.interpolate(ls_.project(pt))
+                        zc = float(surface(np.array([c_.x]), np.array([c_.y]))[0])
+                        z[q] = max(z[q], min(z[q], zc) + base_ + 0.9 * h_ * float(np.interp(rho, ra_, rb_)))
+                toward = -sg * np.c_[self.le[k], self.ln[k]]
+                hh = rng.uniform(float(h0), float(h1), len(k)) * (0.8 if ri == 0 else 1.0)
+                strip = "fringe_green" if (ri or rng.random() < 0.7) else "fringe_straw"
+                tf = [tuple(t_ * foot for t_ in tint)] * len(k)
+                tt = [tint] * len(k)
+                for run in _runs(good):
+                    if len(run) < 2:
+                        continue
+                    uu_ = 0.0
+                    for a_ in range(0, len(run) - 1, pc):
+                        pr_ = run[a_:a_ + pc + 1]
+                        if len(pr_) < 2:
+                            continue
+                        m = lay.mesh("MoorFringe", "veg_moor", x[pr_[len(pr_) // 2]], y[pr_[len(pr_) // 2]])
+                        uu_ = moorart.ribbon(m, P, np.c_[x[pr_], y[pr_]], z[pr_], hh[pr_], toward[pr_], strip,
+                                             [tf[j_] for j_ in pr_], [tt[j_] for j_ in pr_], u_start=uu_)
+                        n_q += len(pr_) - 1
+        self.stats["rough_sward_quads"] = n_q
+
+    def _lush_edge_cache(self):
+        """The banks, hedges and walls drawn so far (edge_log, at least 0.4 m): [(line, footprint, h, w, is_bank, base)],
+        with an STRtree of the footprints in self._lush_tree. Built once."""
+        logs = getattr(self, "_lush_edges", None)
+        if logs is None:
+            logs = []
+            for d_, h_, w_, mat_, kind_, base_ in self.__dict__.get("edge_log", []):
+                if mat_ in ("bank", "moor_bank", "hedge", "stone_wall", "wall", "rock") and len(d_) > 1 and h_ >= 0.4:
+                    ls_ = LineString(np.asarray(d_, float)[:, :2])
+                    logs.append((ls_, ls_.buffer(max(float(w_), 0.3) / 2, cap_style=2), float(h_), max(float(w_), 0.3),
+                                 mat_ in ("bank", "moor_bank", "rock"), float(base_)))
+            self._lush_edges = logs
+            self._lush_tree = shapely.STRtree([g[1] for g in logs]) if logs else None
+        return logs
 
     def _lush_onto_banks(self, surface, x, y, z, i, sg, rng):
         """Lush rough verges (scenery.rough_verges_survey.lush, fix32): each plant (x, y, z at station rows i on the side
@@ -2616,16 +2713,7 @@ class Scenery:
         nb = np.full(n, np.nan)
         if not n:
             return x, y, z, nb
-        logs = getattr(self, "_lush_edges", None)
-        if logs is None:
-            logs = []
-            for d_, h_, w_, mat_, kind_, base_ in self.__dict__.get("edge_log", []):
-                if mat_ in ("bank", "moor_bank", "hedge", "stone_wall", "wall", "rock") and len(d_) > 1 and h_ >= 0.4:
-                    ls_ = LineString(np.asarray(d_, float)[:, :2])
-                    logs.append((ls_, ls_.buffer(max(float(w_), 0.3) / 2, cap_style=2), float(h_), max(float(w_), 0.3),
-                                 mat_ in ("bank", "moor_bank", "rock"), float(base_)))
-            self._lush_edges = logs
-            self._lush_tree = shapely.STRtree([g[1] for g in logs]) if logs else None
+        logs = self._lush_edge_cache()
         if not logs:
             return x, y, z, nb
         ra_ = np.array([0.0, 0.17, 0.50, 0.80, 1.0])          # radial fraction of the half-width (the bank face growth's
@@ -3825,6 +3913,13 @@ class Scenery:
         g = self.c.get("glazed_block") or {}
         pw, ph, sill, pier = (float(g.get(k, d)) for k, d in (("panel_w_m", 1.3), ("panel_h_m", 2.6), ("sill_m", 0.9), ("pier_m", 1.1)))
         win_uv = window_uv(str(g.get("style", "modern_dark")))
+        per_bay, fascia = 2, None
+        g2 = self.c.get("glazed_block_film") or {}
+        if g2.get("enabled", False):
+            # review-v0.31.0 section 2.1: the film's panels are about 3 m wide, one between each narrow pier, from about
+            # 1 m up to just under the fascia (2023 1225.8 s, 2025 1014.4 s); the 1.3 m pairs read as a row of windows
+            pw, pier, sill = float(g2.get("panel_w_m", 3.0)), float(g2.get("pier_m", 0.45)), float(g2.get("sill_m", sill))
+            per_bay, fascia = 1, float(g2.get("under_fascia_m", 0.4))
         n_p = 0
         for k in range(len(ext)):
             a, b = ext[k], ext[(k + 1) % len(ext)]
@@ -3837,14 +3932,16 @@ class Scenery:
             q0, q1 = a + outward * 0.06, b + outward * 0.06
             lay.textured("Buildings", "steel_grey", cx, cy, [P(*q0, eave - 0.3), P(*q1, eave - 0.3), P(*q1, eave + 0.05),
                          P(*q0, eave + 0.05)], normal=np.array([*outward, 0.0]))
-            if float(np.dot(outward, to_road)) < 0.3 or ln < 2 * pw + pier:
+            if float(np.dot(outward, to_road)) < 0.3 or ln < per_bay * pw + pier:
                 continue
-            bay = 2 * pw + pier                              # two panels, then a pier
+            bay = per_bay * pw + pier                        # two panels (or one: glazed_block_film), then a pier
             nb = int((ln - pier) // bay)
             x0 = (ln - nb * bay + pier) / 2
             z0, z1 = top_ground + sill, min(top_ground + sill + ph, eave - 0.6)
+            if fascia is not None:
+                z1 = max(z0 + 1.0, eave - 0.3 - fascia)
             for j in range(nb):
-                for q in range(2):
+                for q in range(per_bay):
                     s0 = x0 + j * bay + q * pw
                     c0, c1 = a + t_dir * (s0 + 0.04) + outward * 0.04, a + t_dir * (s0 + pw - 0.04) + outward * 0.04
                     lay.mesh("Buildings", "bld_window", cx, cy).face([P(*c0, z0), P(*c1, z0), P(*c1, z1), P(*c0, z1)],
@@ -4720,10 +4817,14 @@ class Scenery:
         if tp_ is not None and len(d) > 1:
             # film_edge_taper: the run's first and last length_m ramp from the neighbour's share of the height
             f_tp = np.ones(len(s_all))
-            if tp_[0] is not None and tp_[0] < 1.0:
-                f_tp = np.minimum(f_tp, tp_[0] + (1.0 - tp_[0]) * np.clip(s_all / tp_[2], 0.0, 1.0))
-            if tp_[1] is not None and tp_[1] < 1.0:
-                f_tp = np.minimum(f_tp, tp_[1] + (1.0 - tp_[1]) * np.clip((s_all[-1] - s_all) / tp_[2], 0.0, 1.0))
+            r0_, r1_, L0_, L1_, a0_, a1_ = tp_
+            # a0_, a1_: metres of the run before this piece and after it (a run is drawn in pieces of 100 samples)
+            from_start = s_all + a0_
+            to_end = (s_all[-1] - s_all) + a1_
+            if r0_ < 1.0:
+                f_tp = np.minimum(f_tp, r0_ + (1.0 - r0_) * np.clip(from_start / L0_, 0.0, 1.0))
+            if r1_ < 1.0:
+                f_tp = np.minimum(f_tp, r1_ + (1.0 - r1_) * np.clip(to_end / L1_, 0.0, 1.0))
             hk = hk * f_tp
         ridge = None
         if rural and mat == "stone_wall" and w > 0.2 and self.c.get("wall_ridge", True):
@@ -6106,6 +6207,10 @@ class Scenery:
                 top_ += "@%.1f@" % float(f_["height_m"])
                 if (self.c.get("film_edge_taper") or {}).get("enabled", False):
                     top_ += "^"                 # tapered into its neighbours at each end (film_edge_taper)
+                    if (self.c.get("film_edge_taper") or {}).get("row_ramps", True) and (f_.get("ramp_in_m") or "").strip():
+                        # a row's own ramp in (review-v0.31.0 finding 5: Handley's wall rises out of the bank over about
+                        # 25 m, 2023 398.9-399.4 s, where the 6 m ramp stood a lone slab): length m, start height m
+                        top_ += "%%%.1f,%.2f%%" % (float(f_["ramp_in_m"]), float(f_.get("ramp_in_h_m") or 0.0))
                 for side in ("L", "R") if f_["side"] == "B" else (f_["side"],):
                     for c10 in range(max(0, int(float(f_["from_m"]) // 10)), min(n10, int(np.ceil(float(f_["to_m"]) / 10)))):
                         best[(side, c10)] = (6, f_["value"], "high", str(f_.get("setback") or "1"), top_, "", "")
@@ -6290,7 +6395,19 @@ class Scenery:
                             return float(tab2_[ci2_]) if tab2_ else float(SURVEY_EDGE[g_[1]][1][ci2_])
                         r0_ = float(np.clip(nb_h_(int(cell[sub[0]]) - 1) / max(h, 0.1), float(ft_.get("min_share", 0.2)), 1.0))
                         r1_ = float(np.clip(nb_h_(int(cell[sub[-1]]) + 1) / max(h, 0.1), float(ft_.get("min_share", 0.2)), 1.0))
-                        taper_ = (r0_, r1_, float(ft_.get("length_m", 6.0)))
+                        if mat in tuple(ft_.get("opening_square", ())):
+                            # review-v0.31.0 height misses (May Hill 38,556-38,584 R, 2023 789.5 s): a built wall ends square
+                            # at an opening (a side road's mouth, a gate), as the frame shows, not in a ramp to the ground
+                            if nb_h_(int(cell[sub[0]]) - 1) <= 0.0:
+                                r0_ = 1.0
+                            if nb_h_(int(cell[sub[-1]]) + 1) <= 0.0:
+                                r1_ = 1.0
+                        L0_ = L1_ = float(ft_.get("length_m", 6.0))
+                        m_ri = re.search(r"%([\d.]+),([\d.]+)%", tfc[sub[0]])
+                        if m_ri:                    # the row's own ramp in (data/edge_heights_film.csv ramp_in_m)
+                            L0_ = float(m_ri.group(1))
+                            r0_ = float(np.clip(float(m_ri.group(2)) / max(h, 0.1), 0.0, 1.0))
+                        taper_ = (r0_, r1_, L0_, L1_)
                         self.stats["film_edge_tapers"] = self.stats.get("film_edge_tapers", 0) + 1
                     k = sub[::every] if len(sub) > 2 * every else sub[[0, -1]]
                     # the foot clear of the road edge (a hedge on a bank is drawn on a wider bank: review-v16j,
@@ -6304,6 +6421,12 @@ class Scenery:
                     foot = (max(w + 0.6, 1.4) if film_bank is not False else w) if mat == "hedge" else w
                     back = np.maximum(max(back, 0.15), np.where(self.pav[k, col], self.c["pavement_width_m"] + 0.15, 0.0))
                     o = self.half[k] + back + foot / 2
+                    ip_ = getattr(self, "island_edge_pull", None)
+                    if ip_ is not None and self.c.get("survey_edges_behind_islands", True):
+                        # review-v0.31.0 (Braddan 2,620-2,640 R, a toothed wall top): where a road island pulled this
+                        # edge in (road.islands), the wall or hedge stands behind the road's own edge, not the kerb's.
+                        # false = as 0.32.0
+                        o = o + ip_[k, col]
                     d = np.c_[self.pe[k] + sg * self.le[k] * o, self.pn[k] + sg * self.ln[k] * o]
                     if btree is not None:           # not through or behind a building nearer the road
                         e0 = np.c_[self.pe[k] + sg * self.le[k] * self.half[k], self.pn[k] + sg * self.ln[k] * self.half[k]]
@@ -6471,8 +6594,13 @@ class Scenery:
                             self._manx_gappy = self._manx_wall and getattr(self, "_manx_form", "") in ("gorse", "tall_gorse")
                             self._manx_edge = getattr(self, "_manx_form", "") == "gorse"          # the sod bank's one growth
                             if taper_ is not None:
-                                self._h_taper = (taper_[0] if p0 == 0 else None,
-                                                 taper_[1] if p0 + 101 >= len(dd) else None, taper_[2])
+                                # the ramp is measured from the run's own start and end (a run is drawn in
+                                # pieces of 100 samples)
+                                cl_ = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(np.asarray(dd, float)[:, :2], axis=0), axis=1))]
+                                p1_ = min(p0 + 100, len(dd) - 1)
+                                # metres from the run's start to the piece's start, from the piece's end to the run's end
+                                self._h_taper = (taper_[0], taper_[1], taper_[2], taper_[3],
+                                                 float(cl_[p0]), float(cl_[-1] - cl_[p1_]))
                             self._wall(lay, dd[p0:p0 + 101], h, w, mat, surface, P)
                             self._h_taper = None
                             self._wall_tint = None
@@ -6520,6 +6648,30 @@ class Scenery:
                             if film_bank is not None:
                                 kb = "survey_hedge_on_bank_m" if film_bank else "survey_hedge_to_ground_m"
                                 self.stats[kb] = self.stats.get(kb, 0) + int(len(dd[p0:p0 + 101]) * every * step)
+                            if "&" in tfc[sub[0]] and (self.c.get("film_edge_taper") or {}).get("wall_top_rail", True):
+                                # a black steel handrail along the wall's top, road side, from where its ramp in reaches
+                                # full height to the run's end, following the top down the far ramp (data/edge_heights_film.csv
+                                # top "&"; review-v0.31.0 finding 5: Handley's 19,090-19,160 R, SEEN 2023 399.41 s, a black
+                                # handrail on the wall top stepping down at its far end, the people behind it). ESTIMATED: 1.0 m,
+                                # posts 2 m, 0.3 x the wall's width in from its face
+                                kk = k[run_][p0:p0 + 101]
+                                ob = o[run_][p0:p0 + 101] - 0.3 * w
+                                df = np.c_[self.pe[kk] + sg * self.le[kk] * ob, self.pn[kk] + sg * self.ln[kk] * ob]
+                                dd_ = np.asarray(dd, float)[:, :2]
+                                cl_r = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(dd_, axis=0), axis=1))][p0:p0 + 101]
+                                f_r = np.ones(len(cl_r))
+                                keep_r = np.ones(len(cl_r), bool)
+                                if taper_ is not None:
+                                    tot_ = float(np.sum(np.linalg.norm(np.diff(dd_, axis=0), axis=1)))
+                                    if taper_[0] < 1.0:
+                                        f_r = np.minimum(f_r, taper_[0] + (1 - taper_[0]) * np.clip(cl_r / taper_[2], 0, 1))
+                                        keep_r = cl_r >= taper_[2] - 0.5
+                                    if taper_[1] < 1.0:
+                                        f_r = np.minimum(f_r, taper_[1] + (1 - taper_[1]) * np.clip((tot_ - cl_r) / taper_[3], 0, 1))
+                                if keep_r.sum() >= 2 and len(df) == len(f_r):
+                                    zt_ = surface(df[keep_r, 0], df[keep_r, 1]) + h * f_r[keep_r]
+                                    sf.railings(lay, df[keep_r], zt_, P, look="trim_black", h=1.0, post_every=2.0)
+                                    self.stats["wall_top_rail_m"] = self.stats.get("wall_top_rail_m", 0) + int(cl_r[keep_r][-1] - cl_r[keep_r][0])
                             if "h" in tfc[sub[0]]:
                                 # the hedge behind the wall, showing above it (total about 1.6 / 2.0 / 2.5 m by height class)
                                 kk = k[run_][p0:p0 + 101]
@@ -6642,7 +6794,17 @@ class Scenery:
                             lm_._abox(lay, "Walls", pk.get("look", "steel_white"), x_, y_, z_ + h, P, 0.07, 0.025, ph,
                                       math.atan2(dv[1], dv[0]), top=False)
                             n_k += 1
-                    pl = pc.get("planting_m")
+                    th_ = pc.get("top_hedge_m") if fg.get("top_hedges", True) else None
+                    if th_ and s1_ - s0_ >= 1.5:
+                        # a clipped hedge on the low wall, its foot at the wall's top just behind the coping (review-
+                        # v0.31.0 finding 7: St Ninian's 630-672 R and Bray Hill 690-726 R, SEEN 2023 onboard 25.43 s and
+                        # 26.93 s, the low white and grey walls each carry a clipped hedge). ESTIMATED: 0.6 m deep
+                        ev_ = float(fg.get("planting_every_m") or 2.5)
+                        n_pl = max(3, int(np.ceil((s1_ - s0_ - 0.4) / ev_)) + 1)
+                        po = [at(s_, off_at(s_)[0] + sg * (w / 2 + 0.25))[0] for s_ in np.linspace(s0_ + 0.2, s1_ - 0.2, n_pl)]
+                        self._wall(lay, np.array(po), float(th_), 0.6, "hedge", surface, P, kind="Hedges", base=h - 0.08)
+                        self.stats["front_wall_top_hedge_m"] = self.stats.get("front_wall_top_hedge_m", 0) + int(s1_ - s0_)
+                    pl = pc.get("planting_m") if not th_ else None
                     if pl and s1_ - s0_ >= 1.5:             # clipped shrubs behind the wall (garden planting)
                         # planting_every_m (0.31.0): a point every so many metres, so the row follows the wall round a
                         # bend and has vertices in every 10 m station (review-v0.29.0 finding 2: 710 R read "wall only",
