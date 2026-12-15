@@ -611,6 +611,15 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # signpost_bungalows: Signpost Corner's houses (58,800-58,960) as the bungalows and chalet the 2023 onboard shows
   #   (1208.7-1210.2 s); was two-storey houses on the left. docs/landmarks/signpost-to-governors.md
   signpost_bungalows: true
+  # signpost_shields (0.34): the row of printed blocks inside Signpost Corner (58,892-58,922 R), alternately pale yellow
+  #   and dark brown with our own drawing of the shield and raised hand they carry (2023 onboard 1210.0-1210.2 s, 2025
+  #   1001.2 s), in place of the race-day rule's sponsor boards there. false = the sponsor boards, as staging-0.34.
+  #   docs/landmarks/signpost-to-governors.md
+  signpost_shields: true
+  # bray_villas (0.34): Bray Hill 560-1,240 in the film's grey and brown tile and slate (a range palette) and fourteen
+  #   near houses typed off the 2023 onboard (24.4-35.4 s), among them the cream villa at 1,004 R under slate (was red
+  #   tile). false = the [420, 1240] palette and the rule's colours, as staging-0.34. docs/landmarks/bray-hill.md
+  bray_villas: true
   # Colour words in a film building row's clause about garden flowers or shrubs are not the house's paint (Ago's Leap
   # 1,477 R "grey slate bungalow below road level, pink flowers" drew a pink bungalow; the only such row on the lap).
   # false = as 0.27.0.
@@ -1357,6 +1366,15 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
                   roofs: {tile_grey: 2.0, tile_brown: 2.0, tile_red: 1.5}},
                  {from: 612, to: 668, side: R, form: modern, walls: {render_white: 2.0, render_cream: 2.0, pebbledash_grey: 1.0},
                   roofs: {tile_grey: 2.0, slate_grey: 1.0, tile_brown: 1.0}, modern_range: {hip_share: 1.0}},
+                 # Bray Hill, 560-1,240 both sides (0.34, switch bray_villas; docs/landmarks/bray-hill.md): read again
+                 # against the 2023 onboard every second from 24.4 to 35.4 s (frames by the checked alignment). The roofs
+                 # are grey and brown concrete tile and grey slate; terracotta shows only on the red-brick terrace at
+                 # about 700 L (27.4 s). The walls are buff and grey pebble-dash, white and cream render, a little red
+                 # brick. The base range drew one roof in three in tile_red (orange in the renders at 760 and 1,180).
+                 # SEEN: the colours, house by house in the frames. ESTIMATED: the weights. switch off = [420, 1240] below.
+                 {from: 560, to: 1240, side: B, switch: bray_villas,
+                  walls: {pebbledash_buff: 3.0, render_white: 2.0, pebbledash_grey: 2.0, render_cream: 1.5, brick_red: 0.5},
+                  roofs: {tile_grey: 3.0, tile_brown: 3.0, slate_grey: 2.0, tile_red: 0.5}},
                  [420, 1240],
                  *agos_leap,
                  # Bedstead, the estate on the right (15 Dec, landmark pass F; switch bedstead_estate,
@@ -1419,6 +1437,35 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
           # or type change elsewhere cannot move them. SEEN 2023 onboard 24.2 s (577 R: beige pebble-dash, a two-storey
           # bay, grey concrete tile) and 24.7 s (592 R, the house with the flags: grey pebble-dash, grey tile). The houses
           # 30-50 m back keep the palette's draw. 591 R (0.30.0 pastel pink) is one of those; no frame shows it pink.
+          # Bray Hill's near villas (0.34, switch bray_villas; docs/landmarks/bray-hill.md), read off the 2023 onboard by the
+          # checked alignment (lap stations, 0.32.0 house_types.csv). SEEN: wall and roof of each. ESTIMATED: which mapped
+          # house is which (+-1 house), storeys where the frame cuts the house off.
+          #  - 1,004 R: the big cream villa with two-storey bays, a white balcony, a gabled dormer and a grey slate roof
+          #    (32.0 s; 0.32.0: buff pebble-dash under red tile, rule-styled)
+          #  - 1,015 R: the grey house behind it with dormers under slate (32.0 s)
+          #  - 1,036 R: grey-brown roughcast under brown tile (32.6 s; was red tile)
+          #  - 1,037 L: the white house under a grey slate roof (32.6 s; was brown tile)
+          #  - 1,069 R: the white house with the black-and-white timbered gable (33.4 s)
+          #  - 1,111, 1,127 and 1,137 L: the large white gabled houses under grey slate (34.4 s; 1,137 was red tile,
+          #    1,111 thatch from the 2025 row's rule)
+          #  - 1,120 and 1,146 R: brown brick under brown tile (34.4 s)
+          #  - 1,162, 1,174 and 1,183 L: grey roughcast Edwardian houses with gables and bays under grey slate (35.4 s; were
+          #    Manx stone and pastel blue, three storeys, brown and red tile)
+          #  - 1,178 R: brown roughcast under brown tile, the tall stack (35.4 s; was white under red tile)
+          - {station_m: 1004, side: R, tol_m: 4, max_edge_m: 20, type: detached, wall: render_cream, roof: slate_grey, storeys: 2, switch: bray_villas}
+          - {station_m: 1015, side: R, tol_m: 4, max_edge_m: 30, type: detached, wall: pebbledash_grey, roof: slate_grey, storeys: 2, switch: bray_villas}
+          - {station_m: 1036, side: R, tol_m: 4, max_edge_m: 20, type: detached, wall: pebbledash_buff, roof: tile_brown, switch: bray_villas}
+          - {station_m: 1037, side: L, tol_m: 4, max_edge_m: 12, type: detached, wall: render_white, roof: slate_grey, switch: bray_villas}
+          - {station_m: 1069, side: R, tol_m: 4, max_edge_m: 20, type: detached, tudor: true, wall: render_white, roof: tile_brown, switch: bray_villas}
+          - {station_m: 1111, side: L, tol_m: 4, max_edge_m: 15, wall: render_white, roof: slate_grey, switch: bray_villas}
+          - {station_m: 1127, side: L, tol_m: 4, max_edge_m: 15, wall: render_white, roof: slate_grey, storeys: 3, switch: bray_villas}
+          - {station_m: 1137, side: L, tol_m: 4, max_edge_m: 15, wall: render_white, roof: slate_grey, storeys: 3, switch: bray_villas}
+          - {station_m: 1120, side: R, tol_m: 4, max_edge_m: 15, type: semi_half, wall: brick_red, roof: tile_brown, switch: bray_villas}
+          - {station_m: 1146, side: R, tol_m: 4, max_edge_m: 15, type: semi_half, wall: brick_red, roof: tile_brown, switch: bray_villas}
+          - {station_m: 1162, side: L, tol_m: 4, max_edge_m: 15, type: semi, wall: pebbledash_grey, roof: slate_grey, storeys: 2, switch: bray_villas}
+          - {station_m: 1174, side: L, tol_m: 4, max_edge_m: 15, type: semi_half, wall: pebbledash_grey, roof: slate_grey, storeys: 2, switch: bray_villas}
+          - {station_m: 1183, side: L, tol_m: 4, max_edge_m: 15, type: semi, wall: pebbledash_grey, roof: slate_grey, storeys: 2, switch: bray_villas}
+          - {station_m: 1178, side: R, tol_m: 4, max_edge_m: 15, type: semi, wall: pebbledash_buff, roof: tile_brown, switch: bray_villas}
           - {station_m: 577, side: R, tol_m: 3, max_edge_m: 12, type: detached, wall: pebbledash_buff, roof: tile_grey}
           - {station_m: 592, side: R, tol_m: 3, max_edge_m: 12, type: detached, wall: pebbledash_grey, roof: tile_grey}
         # the 1960s-70s form (SEEN 25.43-25.9 s; ESTIMATED sizes): roof pitch, gable verge, picture window (width,
@@ -1635,7 +1682,9 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # b190d153); it cut a 12 m gap in the clipped hedge in front of the glazed block (SEEN 2023 onboard 1225.8 s and 2025
   # 1014.4 s: the hedge runs unbroken along the block's front). [] = as 0.32.0.
   survey_opening_drops:
-    - {at_m: 59422, side: R, film: video_2023, enabled: true, why: "the map's estate road at 59,487; the hedge runs on in front of the glazed block"}
+    # 0.34: superseded by the Nook re-fit (data/film_anchors.csv 1227.6 s = 59,487): the row now stands at 59,477 R, on the
+    # map's mouth, so nothing is left at 59,422 to drop: off, kept for the record (true would match nothing).
+    - {at_m: 59422, side: R, film: video_2023, enabled: false, why: "the map's estate road at 59,487; the hedge runs on in front of the glazed block"}
   # Ivy faces (15 Dec, review-v0.30.0 finding 7, plan 9): a tall hedge or hedge bank whose film note names ivy covering
   # it is drawn as a leafy face from the ground (the hedge, no bank under it), in the leaf material tinted darker and bluer
   # (tint), not a moss-on-rock bank with the hedge on top. SEEN 2023 onboard 742.4 s (Milntown 36,621-36,680 R: a wall of

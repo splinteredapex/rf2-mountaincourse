@@ -2488,6 +2488,56 @@ def name_board(lm, it, lay, surface, P):
     lm.rows.append(lm._row(it, Point(*xy), "name board", "film"))
 
 
+def block_run(lm, it, lay, surface, P):
+    """A row of printed blocks on the verge along the road (0.34, Signpost Corner's yellow and dark shield blocks): from
+    station_ref [a, b] on `side`, `beyond_edge_m` from the road edge, blocks `w` wide, `h` high and `d` deep standing
+    side by side and following the road, each a plain box in its look with its road face (and, `back_print`, its far
+    face) printed with a branding panel (config/branding.yaml, drawn by us). `images` and `looks` alternate block by
+    block. ESTIMATED: every size; the stations come from the film rows."""
+    sc = lm.sc
+    from landmarks import _rows, _NotFound
+    rows = _rows(sc, it)
+    if len(rows) < 2:
+        raise _NotFound
+    side = 1.0 if it.get("side", "L") == "L" else -1.0
+    w, h, d = float(it.get("w", 1.25)), float(it.get("h", 1.0)), float(it.get("d", 0.6))
+    gap = float(it.get("gap_m", 0.04))
+    be = float(it.get("beyond_edge_m", 3.0)) + d / 2
+    o = side * (sc.half[rows] + be)
+    xs, ys = sc.pe[rows] + sc.le[rows] * o, sc.pn[rows] + sc.ln[rows] * o
+    s = np.r_[0.0, np.cumsum(np.hypot(np.diff(xs), np.diff(ys)))]
+    imgs = list(it.get("images") or [])
+    looks = list(it.get("looks") or ["trim_black"])
+    n = int((s[-1] + gap) // (w + gap))
+    if n < 1:
+        raise _NotFound
+    s0 = (s[-1] - (n * (w + gap) - gap)) / 2
+    for i in range(n):
+        m = s0 + i * (w + gap) + w / 2
+        x, y = float(np.interp(m, s, xs)), float(np.interp(m, s, ys))
+        x1, y1 = float(np.interp(min(m + 0.5, s[-1]), s, xs)), float(np.interp(min(m + 0.5, s[-1]), s, ys))
+        x0, y0 = float(np.interp(max(m - 0.5, 0.0), s, xs)), float(np.interp(max(m - 0.5, 0.0), s, ys))
+        t = np.array([x1 - x0, y1 - y0])
+        t /= max(np.linalg.norm(t), 1e-9)
+        lft = np.array([-t[1], t[0]])
+        out = -side * lft                                   # towards the road
+        z = float(surface(np.array([x]), np.array([y]))[0])
+        c = (x, y)
+        look = looks[i % len(looks)]
+        _abox(lay, KIND, look, x, y, z - 0.15, P, w, d, h + 0.15, math.atan2(t[1], t[0]))
+        pid = imgs[i % len(imgs)] if imgs else None
+        if pid and brand_image(pid):
+            xy = np.array([x, y])
+            along = np.array([-out[1], out[0]])            # the viewer's right, facing the print
+            q = xy + out * (d / 2)
+            brand(lay, c, q - along * (w / 2), q + along * (w / 2), z, z + h, out, P, pid, 0.012)
+            if it.get("back_print", False):
+                q = xy - out * (d / 2)
+                brand(lay, c, q + along * (w / 2), q - along * (w / 2), z, z + h, -out, P, pid, 0.012)
+    k = int(rows[len(rows) // 2])
+    lm.rows.append(lm._row(it, Point(float(sc.pe[k]), float(sc.pn[k])), f"block run ({n})", "film"))
+
+
 def totem(lm, it, lay, surface, P):
     """A free-standing shop totem sign (14 Dec, Co-op Food and Costa at Crosby): a slab `w` wide, `depth` thick and `h`
     high on the ground `beyond_edge_m` from the road edge at station_ref on `side`, its broad faces turned to the riders

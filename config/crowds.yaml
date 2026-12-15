@@ -303,9 +303,16 @@ film:
     #     time, up to raise_max_m) until a rider sees the back row from chest_m above its feet, over the wall at its drawn
     #     height + edge_add_m (the wall's top is level: track.yaml exit_wall.level_top). ESTIMATED: chest_m, the rows'
     #     pitch. enabled: false (or CROWD_SF_WALL=0) = as 0.30.0.
+    #     waist_up (0.34; the 0.33.0 lap warned "film stretch 30-69 L (crowd@wall): 100 heads in the film, 58 placed, none
+    #     seen from the saddle"): behind_wall raised the step only until the back row's chest (chest_m 1.25 m over the
+    #     feet) cleared the 1.4 m wall, so the step stayed 0.12-0.2 m and a rider saw heads alone, a few cm over the coping
+    #     (section build: head_clear_m -0.10, render at 25 m: a fringe of heads). SEEN 2023 onboard 13.9-14.4 s: the crowd
+    #     waist-up over the wall, two to three rows. Now raised until the back row shows from show_from_m over its feet.
+    #     ESTIMATED: the waist height. enabled: false (or CROWD_SF_WAIST=0) = as staging-0.34.
     start_finish: {enabled: true,
                    step: {enabled: true, top_m: 0.0, raise_max_m: 0.9, test_back: true, clear_m: 0.2, front_beyond_strip_m: 0.6, depth_m: 4.0, look: bld_concrete,
-                          behind_wall: {enabled: true, gap_m: 0.05, rows: 3, first_row_m: 0.35, row_pitch_m: 0.55, chest_m: 1.25, edge_add_m: 0.05}}}
+                          behind_wall: {enabled: true, gap_m: 0.05, rows: 3, first_row_m: 0.35, row_pitch_m: 0.55, chest_m: 1.25, edge_add_m: 0.05,
+                                       waist_up: {enabled: true, show_from_m: 0.95}}}}
 
 # Closed to spectators (Chris, 12 Dec, after the Mountain renders: "There's no crowd on the mountain, maybe only on the
 # outside of Windy Corner. The only other people would be marshals at the marshal's posts"). Inside a zone: no
