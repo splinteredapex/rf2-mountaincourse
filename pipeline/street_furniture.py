@@ -254,6 +254,25 @@ def bus_shelter(lay, x, y, z, t, f, P, h=2.5, w=3.0, d=1.3, look="metal_green"):
     _abox(lay, KIND, look, q[0], q[1], z + 0.6, P, w * 0.7, 0.3, 0.05, hd)
 
 
+def masonry_shelter(lay, x, y, z, t, f, P, h=2.3, w=3.2, d=1.5, look="render_cream", roof="slate_grey"):
+    """A solid bus shelter open to the road (landmark pass F; SEEN 2023 onboard 566.8 s, Ballaugh 27,565 R: a
+    cream-painted block shelter at the pavement with an open front and a timetable case; 58,474 R a small stone one):
+    a back wall and two end walls 0.2 m thick, a flat slab roof with a small overhang, a bench inside, the timetable
+    case on an end wall. ESTIMATED: every size."""
+    c = np.array([x, y])
+    hd = _hd(t)
+    back = c - f * (d / 2 - 0.1)
+    _abox(lay, KIND, look, back[0], back[1], z - 0.15, P, w, 0.2, h + 0.15, hd)
+    for sgn in (-1, 1):
+        e = c + t * sgn * (w / 2 - 0.1)
+        _abox(lay, KIND, look, e[0], e[1], z - 0.15, P, 0.2, d, h + 0.15, hd)
+    _abox(lay, KIND, roof, c[0], c[1], z + h, P, w + 0.3, d + 0.35, 0.14, hd)
+    q = back + f * 0.3
+    _abox(lay, KIND, "timber_dark", q[0], q[1], z + 0.45, P, w * 0.75, 0.35, 0.06, hd)
+    tc = c + t * (w / 2 - 0.21) + f * 0.2
+    _abox(lay, KIND, "trim_black", tc[0], tc[1], z + 1.2, P, 0.05, 0.6, 0.8, hd)
+
+
 def windsock(lay, x, y, z, t, f, P, h=6.0, wind=(0.7, 0.7), colours=("sign_red", "steel_white")):
     """Mast with a red and white windsock blowing downwind (prevailing south-westerly). colours: the two band looks
     (the Mountain socks in the 2023 film are orange and white: lamp_amber)."""
@@ -434,14 +453,34 @@ def flag_panel(lay, x, y, z, t, f, P):
 
 
 # ---------------------------------------------------------------------- items along a stretch
-def railings(lay, d, z, P, look="steel_white", h=1.05, post_every=2.0, kind="Walls", bars=0.0):
+def railings(lay, d, z, P, look="steel_white", h=1.05, post_every=2.0, kind="Walls", bars=0.0, hoops=0.0):
     """Railings along the points d (n x 2) at ground heights z: square posts, top and mid rails.
     bars > 0: vertical-bar iron railings instead (Braddan Bridge, 2023 onboard 74.7 s): a bar every `bars` metres from
-    a bottom rail to the top rail, 20 mm square, standing 0.06 m proud of the top rail; no mid rail."""
+    a bottom rail to the top rail, 20 mm square, standing 0.06 m proud of the top rail; no mid rail.
+    hoops > 0: a row of overlapping half-hoops on the top rail, each `hoops` metres across, starting every hoops / 2
+    (Ballaugh Bridge, 2023 onboard 564.4-564.7 s: the parapet railings' looped top; landmark pass F)."""
     seg = np.linalg.norm(np.diff(d, axis=0), axis=1)
     s = np.r_[0, np.cumsum(seg)]
     if s[-1] < 1.0:
         return
+    if hoops > 0:
+        r_ = hoops / 2
+        for at in np.arange(0.0, s[-1] - hoops + 0.01, hoops / 2):
+            k = min(int(np.searchsorted(s, at + r_, side="right")) - 1, len(seg) - 1)
+            t = (d[k + 1] - d[k]) / max(seg[k], 1e-9)
+            n = np.array([-t[1], t[0]])
+            c = np.array([np.interp(at + r_, s, d[:, 0]), np.interp(at + r_, s, d[:, 1])])
+            zc = float(np.interp(at + r_, s, z)) + h - 0.05
+            angs = np.linspace(math.pi, 0.0, 6)
+            for a0, a1 in zip(angs[:-1], angs[1:]):
+                p0, p1 = c + t * r_ * math.cos(a0), c + t * r_ * math.cos(a1)
+                z0, z1 = zc + r_ * 0.6 * math.sin(a0), zc + r_ * 0.6 * math.sin(a1)
+                for o in (n, -n):
+                    pts = [P(*(p0 + o * 0.01), z0 - 0.012), P(*(p1 + o * 0.01), z1 - 0.012),
+                           P(*(p1 + o * 0.01), z1 + 0.012), P(*(p0 + o * 0.01), z0 + 0.012)]
+                    if o is n:
+                        pts = pts[::-1]
+                    lay.look(kind, look, c[0], c[1], pts, np.array([*o, 0.0]), corners=False)
     for at in np.arange(0, s[-1] + 0.01, post_every):
         x, y = np.interp(at, s, d[:, 0]), np.interp(at, s, d[:, 1])
         k = min(int(np.searchsorted(s, at, side="right")) - 1, len(seg) - 1)
@@ -506,7 +545,7 @@ def painted_kerb(lay, d, z, P, block=1.0, kind="Walls"):
 
 
 POINT = {"milestone": milestone, "traffic_signals": traffic_signals, "lx_signal": lx_signal,
-         "lx_signal_back": lx_signal_back, "bus_shelter": bus_shelter,
+         "lx_signal_back": lx_signal_back, "bus_shelter": bus_shelter, "masonry_shelter": masonry_shelter,
          "windsock": windsock, "phone_box": phone_box, "post_box": post_box, "lamp_post": lamp_post,
          "telegraph_pole": telegraph_pole, "memorial": memorial, "marshal_hut": marshal_hut,
          "marshal_post": marshal_post_board, "posts": marker_post, "posts_yellow": yellow_post}

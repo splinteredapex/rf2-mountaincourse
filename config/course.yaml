@@ -545,6 +545,36 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # ballacraine_details: Ballacraine, a lantern by the hotel door, a climbing plant on the cottage, the terrace's
   # parapet drawn as a slatted screen (2023 film 249-251 s). false = as before.
   ballacraine_details: true
+  # Landmark pass F (15 Dec 2026, docs/landmarks/): each false = that place as staging-0.33.
+  # ballaugh_bridge_v2: Ballaugh Bridge's parapets as the 2023 onboard shows them (563.6-564.7 s): close white iron
+  #   bars with a looped top on a low white wall, black-and-white kerb blocks along the left, the left run 40 m along
+  #   the river, the right one sweeping off round the corner at the crest; the survey's second railing line behind
+  #   the left parapet dropped (was a 0.5 m wall with two tube rails, 19 m each side). docs/landmarks/ballaugh-bridge.md
+  ballaugh_bridge_v2: true
+  # ballaugh_terrace_wall: the white terrace after the bridge (27,540-27,598 L) behind a low white wall with capped
+  #   piers and black iron railings, its path gates (566.5 s); was a 1.2 m buff rendered wall (front_garden_walls run)
+  ballaugh_terrace_wall: true
+  # ballaugh_villa_white: the three-storey villa opposite the Raven in white (render_white) with its grey-green
+  #   dressings, as the 2023 onboard shows it at 564.7-565.0 s (render_magnolia drew it cream-yellow). false = magnolia
+  ballaugh_villa_white: true
+  # bedstead_estate: the estate on the right at Bedstead (59,160-59,335 R) as the 2023 onboard shows it
+  #   (1220.8-1222.7 s): detached houses with mock-Tudor timbered front gables, brown tile, white and buff render and red
+  #   brick (house_types semi_1930s.forms_v031 range and types with this switch); was Georgian sash houses in cream and
+  #   magnolia under slate and red tile. docs/landmarks/bedstead.md
+  bedstead_estate: true
+  # masonry_bus_shelters: survey bus shelters the films call block, stone or rendered (Ballaugh 27,565 R cream block,
+  #   566.8 s; 58,474 R stone) drawn as solid shelters open to the road, not the green glazed one. false = all glazed
+  masonry_bus_shelters: true
+  # remodel_may_hill: May Hill, Ramsey: the terrace on the right (38,418-38,479) as the 2023 onboard shows it (784-787 s),
+  #   smooth greige/mauve render, dark slate, a front gable over each house, paired doors under flat canopies, a low
+  #   red-brick garden wall with piers and dark gates; the house opposite grey pebbledash under brown tile (0.32: a grey
+  #   Victorian terrace and a red-brick barn). docs/landmarks/may-hill.md
+  remodel_may_hill: true
+  # remodel_km_bank: Kirk Michael, the former Isle of Man Bank (left, opposite the chapel) drawn as its own block, dark
+  #   rubble stone with round-arched ground-floor windows under pale arches, a parapet and the flight of steps to its
+  #   arched door, as the 2023 onboard shows it (483.2-484.0 s); was the inn model with square windows.
+  #   docs/landmarks/kirk-michael.md
+  remodel_km_bank: true
   # Colour words in a film building row's clause about garden flowers or shrubs are not the house's paint (Ago's Leap
   # 1,477 R "grey slate bungalow below road level, pink flowers" drew a pink bungalow; the only such row on the lap).
   # false = as 0.27.0.
@@ -675,6 +705,12 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   marquees: {enabled: true, ids: [5aba0f7c, 87ee44cf], module_m: 5.5, pitch_deg: 32, roof: canvas_white}
   survey_edge_wall_behind: true   # a fix's wall_behind (a wall and boards on its bank's top); false = 0.25.0
   survey_edge_fixes:
+    # Ballaugh Bridge, left (15 Dec, landmark pass F; switch ballaugh_bridge_v2). The 2023 row 27,477-27,520 L ("white
+    # railings on low stone wall with black-white kerb") is the bridge's own parapet, which the bridges entry draws at the
+    # kerb; the survey drew it a second time a metre back on a stone wall. SEEN 2023 onboard 563.6-564.7 s: one railing
+    # at the kerb, the river below it, the far bank's rubble wall and the gardens beyond.
+    - {from_m: 27476, to_m: 27520, side: L, value: pavement_only, switch: ballaugh_bridge_v2,
+       why: "Ballaugh Bridge left: the parapet is the bridges entry's (2023 onboard 563.6-564.7 s; landmark pass F)"}
     # Parliament Square (15 Dec, landmark pass E). Left, in front of Ramsey Town Hall (switch ps_hall_no_wall): the 2023
     # row is "unclear" (glare, the wide junction), so the fill rule drew low grey garden walls there. SEEN 2023 onboard
     # 775.0-775.8 s: yellow crowd barriers along the kerb and people in front of the hall, no wall. Right, the Swan's
@@ -813,6 +849,32 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # false = the planting rows, as 0.32.0.
     top_hedges: true
     runs:
+      # Ballaugh, the white terrace after the bridge, left (15 Dec, landmark pass F; switch ballaugh_terrace_wall). SEEN
+      # 2023 onboard 566.4-567.6 s (z_terrace crop): a low white rendered wall at the back of a narrow footway, square
+      # white piers with caps at each garden path, short black iron railings on the wall between them, black gates; the
+      # 2023 row 27,538-27,598 L "low white wall with piers in front". The build drew a 1.2 m buff rendered wall.
+      # ESTIMATED: the piece ends and gates (+-3 m), heights (wall 0.6 m, railings 0.45 m), back 1.0 m.
+      - side: L
+        from_m: 27538
+        to_m: 27598
+        back_m: 1.0
+        switch: ballaugh_terrace_wall
+        pieces:
+          - {from_m: 27538, to_m: 27598, look: render_white, height_m: 0.6, pier_rise_m: 0.45,
+             gates: [[27546.0, 27547.1], [27556.0, 27557.1], [27566.5, 27567.6], [27577.0, 27578.1], [27588.0, 27589.1]],
+             gate_look: trim_black, railings: {look: trim_black, height_m: 0.45, bars_m: 0.12, post_every_m: 2.0}}
+      # May Hill, Ramsey, the terrace on the right (landmark pass F; switch remodel_may_hill). SEEN 2023 onboard 784-787 s:
+      # a low red-brick garden wall with square piers in front of the terrace, a dark gate at each front path (paths in
+      # pairs, at the paired doors). ESTIMATED: the ends (+-3 m), gate places (from the modelled doors), height 0.75 m.
+      - side: R
+        from_m: 38414
+        to_m: 38481
+        back_m: 1.0
+        switch: remodel_may_hill
+        pieces:
+          - {from_m: 38414, to_m: 38481, look: brick_red, height_m: 0.75, pier_rise_m: 0.2,
+             gates: [[38422.8, 38423.8], [38425.4, 38426.4], [38435.0, 38436.0], [38437.6, 38438.6], [38447.2, 38448.2], [38449.8, 38450.8], [38459.4, 38460.4], [38462.0, 38463.0], [38471.6, 38472.6], [38474.2, 38475.2]],
+             gate_look: trim_black}
       - side: R
         from_m: 23902
         to_m: 23960
@@ -1222,8 +1284,27 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
                  {from: 612, to: 668, side: R, form: modern, walls: {render_white: 2.0, render_cream: 2.0, pebbledash_grey: 1.0},
                   roofs: {tile_grey: 2.0, slate_grey: 1.0, tile_brown: 1.0}, modern_range: {hip_share: 1.0}},
                  [420, 1240],
-                 *agos_leap]
+                 *agos_leap,
+                 # Bedstead, the estate on the right (15 Dec, landmark pass F; switch bedstead_estate,
+                 # docs/landmarks/bedstead.md). SEEN 2023 onboard 1220.8-1222.7 s (crops z_bed): 1990s-2000s detached
+                 # houses and dormer houses behind the hedge, brown concrete-tile roofs, front gables with mock-Tudor
+                 # black-and-white timbering, white and buff render and red brick; the build drew Georgian sash houses in
+                 # cream and magnolia under slate and red tile, some with pyramid roofs. The near row's houses are typed
+                 # below; the back row takes this palette. ESTIMATED: the range ends, the weights, the gable form.
+                 {from: 59160, to: 59335, side: R, switch: bedstead_estate, bay_gable: true, semis_as: detached,
+                  walls: {render_white: 2.0, pebbledash_buff: 1.5, brick_red: 1.5, render_cream: 1.0},
+                  roofs: {tile_brown: 4.0, tile_dark_brown: 1.0}}]
         types:
+          # Bedstead (landmark pass F, switch bedstead_estate): the near row, 18-28 m from the edge, read house by house
+          # off the 2023 onboard (1221.0-1222.7 s, left to right as the rider passes). SEEN: render or brick, the brown
+          # tile, the timbered gables. ESTIMATED: which mapped house is which (the order along the road), +-1 house.
+          - {station_m: 59187, side: R, tol_m: 5, max_edge_m: 30, type: detached, tudor: true, wall: render_white, roof: tile_brown, switch: bedstead_estate}
+          - {station_m: 59206, side: R, tol_m: 5, max_edge_m: 25, type: detached, tudor: true, wall: render_white, roof: tile_brown, switch: bedstead_estate}
+          - {station_m: 59227, side: R, tol_m: 5, max_edge_m: 25, type: detached, tudor: true, wall: pebbledash_buff, roof: tile_brown, switch: bedstead_estate}
+          - {station_m: 59240, side: R, tol_m: 5, max_edge_m: 25, type: detached, wall: brick_red, roof: tile_brown, switch: bedstead_estate}
+          - {station_m: 59255, side: R, tol_m: 5, max_edge_m: 25, type: detached, tudor: true, wall: render_cream, roof: tile_brown, switch: bedstead_estate}
+          - {station_m: 59270, side: R, tol_m: 5, max_edge_m: 25, type: detached, wall: brick_red, roof: tile_brown, switch: bedstead_estate}
+          - {station_m: 59292, side: R, tol_m: 5, max_edge_m: 25, type: detached, wall: render_white, roof: tile_brown, switch: bedstead_estate}
           - {station_m: 1395, side: L, tol_m: 4, max_edge_m: 15, type: detached, form: modern, wall: render_cream, roof: tile_brown,
              modern: {balcony_share: 0.0}}
           - {station_m: 1399, side: R, tol_m: 4, max_edge_m: 30, type: detached, tudor: true, wall: render_white, roof: tile_brown}

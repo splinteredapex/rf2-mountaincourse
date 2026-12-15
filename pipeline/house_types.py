@@ -752,9 +752,18 @@ WALL_WORDS_1930 = re.compile(r"white|cream|pebble|brick|render|stone|gr[ea]y|rou
                              r"beige|buff|brown", re.I)
 
 
-def zone_1930s(c, where):
+def _sw_on(sw, it):
+    """An item's `switch: key` (or "!key") against the scenery config sw (landmark pass F: a range or type entry
+    behind its own scenery switch); no switch or no config = on."""
+    key = str(it.get("switch") or "")
+    if not key or sw is None:
+        return True
+    return (not sw.get(key[1:], True)) if key.startswith("!") else bool(sw.get(key, True))
+
+
+def zone_1930s(c, where, sw=None):
     """The semi_1930s settings (config scenery.house_types.semi_1930s) if this house's station lies in one of its
-    ranges, else None."""
+    ranges, else None. sw: the scenery config, for a range's `switch` (landmark pass F)."""
     z = c.get("semi_1930s")
     if not z or not z.get("enabled", True) or not where or where[0] is None:
         return None
@@ -766,8 +775,10 @@ def zone_1930s(c, where):
             # a range with its own palette (review-v0.27.0 finding 6: St Ninian's and Ago's Leap, the Douglas suburbs past
             # Bray Hill): from, to, side (L, R or B), and any of the zone's keys (walls, roofs, max_storeys, ...);
             # semis_as: detached draws a semi footprint as one detached house (the films' 1960s-70s detached houses)
-            if float(r["from"]) <= s <= float(r["to"]) and r.get("side", "B") in ("B", where[1]) and r.get("enabled", True):
-                return {**z, **{k: v for k, v in r.items() if k not in ("from", "to", "side", "why", "enabled")}}
+            if float(r["from"]) <= s <= float(r["to"]) and r.get("side", "B") in ("B", where[1]) and r.get("enabled", True) \
+                    and _sw_on(sw, r):
+                return {**z, **{k: v for k, v in r.items() if k not in ("from", "to", "side", "why", "enabled", "switch")},
+                        "_sw": sw}
         elif float(r[0]) <= s <= float(r[1]):
             return z
     return None
@@ -793,6 +804,8 @@ def apply_1930s(z, st_, row, typ, where, poly, stats, edge_m=0.0):
     fv = z.get("forms_v031") or {}
     fv_on = bool(fv.get("enabled", False))
     for o in ((fv.get("types") or []) if fv_on else []) + list(z.get("types") or []):
+        if not _sw_on(z.get("_sw"), o):
+            continue
         if o.get("side") == where[1] and abs(float(o["station_m"]) - float(where[0])) <= float(o.get("tol_m", 6.0)) and \
                 float(edge_m) <= float(o.get("max_edge_m", 1e9)):
             typ = o.get("type", typ)
@@ -944,7 +957,7 @@ def draw(sc, lay, r, poly, surface, P, st_, facts, idx, ctx):
         typ, src = hand_t, src + ";hand"
     if typ is None or (fl > 22.0 and typ in ("bungalow", "cottage", "detached", "villa", "farmhouse", "modern")):
         return False                                # no single house is that long: a hall or a shed, as the footprint
-    z30 = zone_1930s(c, where)
+    z30 = zone_1930s(c, where, sc.c)
     x30 = None
     if z30:
         typ, x30 = apply_1930s(z30, st_, row, typ, where, poly, stats, edge_m=dist)
