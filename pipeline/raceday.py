@@ -202,7 +202,7 @@ class RaceDay:
         self._people = out
         return out
 
-    def film_heads(self, notes=True, fixes=None):
+    def film_heads(self, notes=True, fixes=None, note_first=False):
         """(side, cell) -> (people per 10 m, row id): the heads the films show in each 10 m cell of a side (crowds.yaml
         film.cap). Of the med and high rows that saw people there, the one with the most heads per 10 m speaks for the
         cell (the denser film, as people() does); its count comes from its notes (heads_per10), or the middle of its
@@ -216,10 +216,16 @@ class RaceDay:
             if not den:
                 continue
             h = heads_per10(r.get("notes", ""), r["b"] - r["a"]) if notes else None
+            counted = h is not None
             h = PER10[den] if h is None else h
             # crowds.yaml film.cap.heads_fixes: a reviewer's recount of a frame replaces the note's count for the rows it
-            # covers (side, stations and, where given, film), as heads over the fix's length
+            # covers (side, stations and, where given, film), as heads over the fix's length. note_first (film.cap.
+            # note_count_first, 0.35.0, review-v0.34.0 finding 8): where the row's own note gives a count, the note
+            # speaks and a fix applies only if it says `over_note: true` (the start wall 30-69 L: the note's "about 30"
+            # against the fix's 100, which put 101 people where the 2023 row counts about 30)
             for fx in fixes or []:
+                if note_first and counted and not fx.get("over_note", False):
+                    continue
                 if fx.get("enabled", True) and fx["side"] in (r["side"], "B") and fx.get("film", r["film"]) == r["film"] and \
                         float(fx["from_m"]) <= r["a"] + 1.0 and r["b"] - 1.0 <= float(fx["to_m"]):
                     h = 10.0 * float(fx["heads"]) / max(float(fx["to_m"]) - float(fx["from_m"]), 1.0)

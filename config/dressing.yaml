@@ -289,7 +289,10 @@ race_day:
     # dropped. Sulby Bridge 32,205-32,245 R: the 2023 onboard (647.6-649.4 s) shows the RL360 boards 4-5 m back behind
     # the kerbed grass wedge from about 32,215 (SEEN); the row's start at 32,205 is ESTIMATED +-10 m and put 10 m of
     # boards on the verge in front of the stone wall. enabled: false = as 0.32.0.
-    far_setback: {enabled: true, min_back_m: 3.0, min_share: 0.5}
+    # own_setback (0.35.0, review-v0.34.0 section 2): the rule reads the film row's own set-back, not one a setback_fixes
+    # entry with match: overlap gave it (37,692-37,712 R, "at junction corner", set-back 0: the blue tarpaulin barrier
+    # along the garden hedge at the kerb, SEEN 2023 onboard 762.95 s, was dropped in 0.34.0). false = as 0.34.0.
+    far_setback: {enabled: true, min_back_m: 3.0, min_share: 0.5, own_setback: true}
     # cell_share (review-v0.32.0 finding 4): two typed film rows of one layer that meet inside a 10 m cell share it;
     # the lower-ranked row draws the stations the first does not cover (+-1 m). Ginger Hall 32,490 R: the 2023 onboard
     # (656.6-657.2 s) shows the yellow panels ending and the blue Carole Nash banner starting at the kerb at 32,491,
@@ -405,6 +408,15 @@ race_day:
       # blocks 59,515-59,523, the map's mouth 59,527), so the clip follows the mouth: was 59,495-59,518.
       - {from_m: 59513, to_m: 59532, side: L, kinds: [panels], enabled: true,
          why: "The Nook: yellow barriers end at the mouth of the closed old road; the wrapped blocks and bales stand in the mouth (2023 film 1229.0-1229.4 s). SEEN"}
+      # 0.35.0 (scenery.nook_refit_fixes; review-v0.34.0 section 2, 59,560-59,570 L): the 2025 race-day row 59,553-59,585 L
+      # (yellow barriers "on outside of the Nook", 1017.2-1017.9 s) was not moved by the re-fit, which moved only the 2023
+      # rows. Its frames are the mouth's barriers under the 2025 film's own alignment, about 20 m late here (the 2025 frame
+      # at 59,530, 1016.7 s, shows the scene of the 2023 frame at 59,510, 1228.7 s: the yellow run starting at the left
+      # kerb). Past the mouth the 2023 frames at true 59,545, 59,565 and 59,575 (1230.05-1230.85 s) show no barrier on the
+      # left: the orange arrow board at the kerb, then the grass and fern verge and the blue pad on a tree (2023 race-day
+      # row "none" from 59,531). The mouth's own run (2023 row 59,503-59,531) stays. SEEN. switch off = as 0.34.0.
+      - {from_m: 59532, to_m: 59590, side: L, kinds: [panels], enabled: true, switch: nook_refit_fixes,
+         why: "The Nook: no barrier on the left past the closed road's mouth (2023 film 1230.05-1230.85 s); the 2025 row's barriers are the mouth's, seen 20 m late. SEEN"}
       # Ballaugh Bridge, right (15 Dec, landmark pass G; switch ballaugh_right_parapet_clear). The race-day row 27,494-27,520
       # R "blue with white METZELER lettering on barrier at road edge before bridge" drew a board along the whole right
       # parapet and hid it. SEEN 2023 onboard 564.4-564.7 s (pass F crop z_bridgeR): the parapet's white bars and the red

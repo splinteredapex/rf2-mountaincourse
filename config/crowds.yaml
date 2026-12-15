@@ -214,6 +214,12 @@ film:
                                       floor: {enabled: true, min_heads: 1.0, max_people: 3, reach_m: 10,
                                               seen_only: true, obey_cap: true}},
         worst_warn: 5.0,
+        # note_count_first (0.35.0, review-v0.34.0 finding 8, plan 6): lap-wide, where a row's own note gives a count
+        # ("about 30", "3-5") the cap uses it; a heads_fixes entry applies there only with over_note: true. The start wall
+        # 30-69 L: the fix's 100 put 101 people (all seen from the waist up in 0.34.0) where the 2023 row 36-66 L counts
+        # "about 30 standing and seated right behind stone wall" (SEEN 2023 onboard 13.9-15.0 s); the note's 30 over the
+        # row's 30 m gives about 40 heads for the stretch, 1.5 x at most. false = as 0.34.0 (the fix wins).
+        note_count_first: true,
         heads_fixes: [{from_m: 30, to_m: 70, side: L, film: video_2023, heads: 100, enabled: true}]}
   # Film-busy stretches the build left thin (review-v0.24.0 finding 2 and plan item 4, 14 Dec): Braddan churchyard tiers
   # (2,730-2,789 L, film 118 heads, built 20), Sulby Glen Hotel pavement (30,880-30,939 L, 45, 2), Parliament Square
