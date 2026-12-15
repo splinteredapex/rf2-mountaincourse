@@ -29,7 +29,8 @@ SMOOTH = {
     ("Walls", "bank"): ("ground", 72.0),            # sod banks and cut slopes: the face
     ("Walls", "grass_verge"): ("ground", 72.0),     # ... their tops, where solid
     ("Spectators", "grass_verge"): ("ground", 72.0),  # ... their tops and backs, and the viewing banks
-    ("Walls", "rock"): ("ground", 50.0),            # rock at a cutting's foot: broken, but not a row of slabs
+    ("Walls", "rock"): ("ground", 50.0),
+    ("Walls", "bank_rock"): ("ground", 72.0),       # the rock-bank face (0.36): welded to the bank's turf around it            # rock at a cutting's foot: broken, but not a row of slabs
     ("Walls", "moor_bank"): ("ground", 72.0),       # the Mountain's cut slopes, in the moor's own ground material
     ("Spectators", "moor_bank"): ("ground", 72.0),
     ("Walls", "moor_earth"): ("ground", 72.0),      # bare earth scars on those faces (scenery.mountain_scars)

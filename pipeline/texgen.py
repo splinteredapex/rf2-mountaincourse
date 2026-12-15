@@ -1075,7 +1075,8 @@ def macro_moor_mosaic(shape, size_m, rng, tussock_per_m2=1.3, tussock_r=(0.16, 0
 
 
 def macro_moor_face(shape, size_m, rng, heather=0.22, bilberry=0.07, bracken=0.06, straw=0.30, peat=0.0,
-                    streak=0.28, contrast=1.0, clump_heather=0.0, clump_m=0.8, clump_gap=0.12, clump_tone=0.10):
+                    streak=0.28, contrast=1.0, clump_heather=0.0, clump_m=0.8, clump_gap=0.12, clump_tone=0.10,
+                    heath_tone=None, stones=0.0, stone_m=(0.06, 0.30), peat_c=None, peat_m=0.6):
     """The Mountain's cut-bank faces (moor_bank; mountain faces, 15 Dec 2026), seen side-on at 2-30 m. The faces drew
     the ground's mosaic (macro_moor_mosaic), a top-down view: tussocks as round clumps with dark rims, sheep paths, grey
     stones and peat scars, and a blue-grey 7-40 m drift. Stood up on a face at 5-30 m those read as cobbles in a raw cut
@@ -1087,7 +1088,12 @@ def macro_moor_face(shape, size_m, rng, heather=0.22, bilberry=0.07, bracken=0.0
       heather      dark olive drifts 0.6-4 m with ragged edges (`heather` of the face)
       bilberry     bright green patches 0.3-1.5 m in and beside the heather
       bracken      fresh green fronds in patches 0.5-2 m
-      peat         bare dark earth scars (0 by default: the films show them only in places, a geometry matter)
+      peat         bare dark earth scars (0 by default: the films show them only in places, a geometry matter);
+                   `peat_c` their colour, `peat_m` their size (metres)
+      stones       (cut faces v3, 0.36) grey-brown stones `stone_m` across showing through the turf, `stones` of the
+                   face, each lit on its top edge and shaded under it (the cut faces' "earth and rock", 54,456 L)
+      heath_tone   (cut faces v3) the heather colours x these (browner and darker: the films' heather on the faces
+                   reads brown-olive, G/R 0.88, against the grass's 0.95)
     No tussock rings, no stones, no sheep paths, no blue drift. ESTIMATED: every share and size; SEEN: the kinds and
     that they lie in drifts (2023 onboard 44,500-54,400). Returns a colour multiplier (H, W, 3)."""
     f32 = np.float32
@@ -1097,7 +1103,9 @@ def macro_moor_face(shape, size_m, rng, heather=0.22, bilberry=0.07, bracken=0.0
     heath, heath2 = col(0.31, 0.335, 0.215), col(0.38, 0.39, 0.26)     # olive, a little greener than the ground's
     bilb = col(0.42, 0.50, 0.29)
     brack = col(0.40, 0.50, 0.26)
-    peat_c = col(0.36, 0.30, 0.24)
+    peat_c = col(*(peat_c or (0.36, 0.30, 0.24)))
+    if heath_tone is not None:
+        heath, heath2 = heath * col(*heath_tone), heath2 * col(*heath_tone)
     an = (1.0, 1.0 + float(streak))          # features longer along v than along u
     wet = noise(shape, size_m, rng, f_lo=0.1, f_hi=1.0, beta=2.0).astype(f32)
     fine = noise(shape, size_m, rng, f_lo=2.0, f_hi=10.0, beta=1.0, aniso=(1.0, 1.0 + 2 * float(streak))).astype(f32)
@@ -1124,7 +1132,7 @@ def macro_moor_face(shape, size_m, rng, heather=0.22, bilberry=0.07, bracken=0.0
     rgb = rgb + (brack * (1 + 0.12 * fine[..., None]) - rgb) * kmask[..., None]
     del bn, kn, bmask, kmask, hn, tw, edge_n
     if peat > 0:
-        pn = noise(shape, size_m, rng, f_lo=0.3, f_hi=2.0, beta=1.8).astype(f32)
+        pn = noise(shape, size_m, rng, f_lo=0.3 * 0.6 / peat_m, f_hi=2.0 * 0.6 / peat_m, beta=1.8).astype(f32)
         pmask = np.clip((pn - (3.6 - peat * 60)) * 3.0, 0, 1)
         rgb = rgb + (peat_c - rgb) * pmask[..., None]
     if clump_heather > 0:
@@ -1153,6 +1161,20 @@ def macro_moor_face(shape, size_m, rng, heather=0.22, bilberry=0.07, bracken=0.0
         rgb = rgb + (hcf - rgb) * (hm * (0.6 + 0.3 * edge))[..., None]
         rgb = rgb * (1 - clump_gap * (1 - edge) * (0.6 + 0.4 * np.clip(rag + 0.5, 0, 1)))[..., None]
         del c1, c2, ci, edge, rag, hm, tf, hcf
+    if stones > 0:
+        # stones through the turf (cut faces v3): flattened ellipses, pale grey-brown, a lit top edge and a dark lip
+        # under each, so they read as stone set in the face, not as pale blotches. ESTIMATED sizes and share.
+        W_, H_ = size_m
+        px_ = shape[1] / W_
+        n_st = int(W_ * H_ * stones / (np.pi * (np.mean(stone_m) / 2) ** 2 * 0.6))
+        st_c = [col(0.56, 0.54, 0.48), col(0.48, 0.46, 0.41), col(0.62, 0.58, 0.50)]
+        srgb, sh_, scov = ellipses(shape, size_m, n_st, rng, (stone_m[0] / 2, stone_m[1] / 2), 1.7, st_c, [1.0, 0.8, 0.5])
+        scov = scov.astype(f32)
+        lip = np.clip(np.roll(scov, -max(1, int(0.03 * px_)), axis=0) - scov, 0, 1)    # the shade just under a stone
+        top = np.clip(scov - np.roll(scov, max(1, int(0.02 * px_)), axis=0), 0, 1)     # its lit upper edge
+        rgb = rgb * (1 - scov[..., None]) + srgb.astype(f32) * (0.92 + 0.08 * fine[..., None]) * scov[..., None]
+        rgb = rgb * (1 - 0.45 * lip[..., None]) * (1 + 0.18 * top[..., None])
+        del srgb, sh_, scov, lip, top
     if contrast != 1.0:
         m = rgb.reshape(-1, 3).mean(0)
         rgb = m + (rgb - m) * contrast

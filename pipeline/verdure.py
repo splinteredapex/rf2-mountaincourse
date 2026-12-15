@@ -43,13 +43,46 @@ _BIG_TREES = re.compile(r"large|big|tall|mature|huge|great|old|avenue|tunnel|ove
 _SMALL_TREES = re.compile(r"small|young|sapling|scrubby|low|stunted|thin|sparse|spindly|few|scattered|odd tree|single", re.I)
 _SPARSE = re.compile(r"scattered|sparse|few|odd|single|isolated|occasional|one or two|a tree|gappy|thin", re.I)
 _DENSE = re.compile(r"dense|thick|continuous|wood(ed|land)?|tunnel|avenue|line of|row of|belt|plantation|heavy|canopy", re.I)
+# rock-bank face (0.36, review-v0.35.0 delta 4 / plan 8): a bank the note calls rock or moss (Laurel Bank 13,563-14,280 L,
+# car2022 "moss- and ivy-covered rock bank"; Glen Helen 15,139 L "steep earth and rock bank") is a mossy rock face, not
+# turf; "rock ... patches" or "outcrops near" only in places; a fern- or ivy-covered bank (the face, not ivy-clad trees)
+# shows the rock in places under the fronds. White painted rocks or bags at a foot are race kit, not the bank.
+_ROCK_BANK = re.compile(r"\brock(s|y)?\b(?![- ]?(or|and) (white )?(bags|sandbags))(?! (or bags|bags))|\bmoss(y|-| |\b)|\bshale\b|"
+                        r"\bslate (rock|face|outcrop)|\boutcrops?\b|\bcrags?\b", re.I)
+_ROCK_PATCH = re.compile(r"(rock|outcrop)[^,;.]{0,24}(patch|near|in places)|outcrops? near|patches of rock", re.I)
+_FERN_BANK = re.compile(r"\bferns?\b|\bferny\b|\bfern-|ivy[- ](covered|clad)?[^,;.]{0,20}\b(bank|rock|earth|face)\b|"
+                        r"\b(bank|face)[^,;.]{0,12}\bivy\b(?![- ]clad trees)", re.I)
+# canopy (0.36, review-v0.33.0 finding 3, carried to v0.35.0): the bank stands in the trees' shade; under canopy the films'
+# banks are dark green (2023 306 s 30, 45, 20; 322 s 29, 41, 19), never lime. Not trees "beyond" or in the distance.
+_CANOPY = re.compile(r"under (the )?(tall |mature |dark |big |large |dense |overhanging )?(trees|woodland|canopy|conifers|"
+                     r"evergreens?|beech(es)?|sycamores?|wood)|(trees|woodland|wood|canopy|branches)[^,;.]{0,14}"
+                     r"(above|overhead|overhang\w*|on top|over (the )?(road|bank))|tunnel|wooded|deep shade|\bshaded?\b|\bdark\b",
+                     re.I)
+_CANOPY_FAR = re.compile(r"(trees?|woodland|wood)[^;,.]{0,12}(beyond|in the distance|far\b)", re.I)
+
+
+def rock_code(notes: str) -> str:
+    """What the note says of a bank's face for the rock-bank face: k (rock or moss: all the face), p (rock in patches),
+    f (ferns or ivy on the face: rock in places under them), "" (nothing). SEEN: the words."""
+    low = (notes or "").lower()
+    low = re.sub(r"white[- ]painted rocks?( or bags)?|rocks? or bags|white rocks?", "", low)
+    if _ROCK_BANK.search(low):
+        return "p" if _ROCK_PATCH.search(low) else "k"
+    return "f" if _FERN_BANK.search(low) else ""
+
+
+def canopy_code(notes: str) -> str:
+    """1 where the note puts the edge under trees or in their shade (not trees far off), else 0. SEEN: the words."""
+    low = (notes or "").lower()
+    return "1" if (_CANOPY.search(low) and not (_CANOPY_FAR.search(low) and not re.search(r"under|above|overh|tunnel", low))) else "0"
 
 
 def traits(value: str, notes: str) -> str:
-    """Compact, hashable code of what an edge row's note says: `face|style|growth|lush`.
+    """Compact, hashable code of what an edge row's note says: `face|style|growth|lush|rock|canopy`.
     face: s (stone-faced), m (some stone showing), e (earth showing), b (bare or mown grass), - (not said);
     style (hedges): c (clipped), r (ragged, overgrown), - (not said);
-    growth: looks named, in the note's order, comma separated; lush: 1 where the note says dense or overgrown."""
+    growth: looks named, in the note's order, comma separated; lush: 1 where the note says dense or overgrown;
+    rock: rock_code (k, p, f or empty); canopy: canopy_code (1 or 0)."""
     nt = notes or ""
     low = nt.lower()
     if re.search(r"\bno (hedge|gorse|scrub|growth)", low):
@@ -65,16 +98,18 @@ def traits(value: str, notes: str) -> str:
     if "gorse" in growth and re.search(r"yellow|flower|bloom", low):
         growth[growth.index("gorse")] = "gorse_flower"
     lush = "1" if _LUSH.search(low) else "0"
-    return f"{face}|{style}|{','.join(growth)}|{lush}"
+    return f"{face}|{style}|{','.join(growth)}|{lush}|{rock_code(nt)}|{canopy_code(nt)}"
 
 
 def decode(code: str | None) -> dict:
-    """traits() code -> dict(face, style, growth [looks], lush bool, said bool). None or "" = nothing said."""
+    """traits() code -> dict(face, style, growth [looks], lush bool, rock (k/p/f/""), canopy bool, said bool).
+    None or "" = nothing said. Codes of four fields (before 0.36) decode with no rock and no canopy."""
     if not code:
-        return dict(face="-", style="-", growth=[], lush=False, said=False)
-    face, style, growth, lush = (code.split("|") + ["", "", "", ""])[:4]
+        return dict(face="-", style="-", growth=[], lush=False, rock="", canopy=False, said=False)
+    face, style, growth, lush, rock, canopy = (code.split("|") + ["", "", "", "", "", ""])[:6]
     g = [x for x in growth.split(",") if x]
-    return dict(face=face or "-", style=style or "-", growth=g, lush=lush == "1", said=bool(g) or face != "-" or style != "-")
+    return dict(face=face or "-", style=style or "-", growth=g, lush=lush == "1", rock=rock, canopy=canopy == "1",
+                said=bool(g) or face != "-" or style != "-")
 
 
 def growth_mix(tr: dict, flavour: dict, where: str) -> tuple[list, list]:

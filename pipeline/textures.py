@@ -345,6 +345,55 @@ def _cc0_mix(maps, tile, m, rng):
     return out
 
 
+def _cc0_moss(rgb, maps, tile, p, rng):
+    """Moss, ivy and dark earth over a scanned rock face, IN COLOUR (`moss: {share, scale_m, ledge, ivy, ivy_m,
+    earth, rock, moss, ivy_c, earth_c}`; rock-bank face, 0.36): the films' Laurel Bank and Glen Helen banks are rock
+    grown over with moss in cushions and sheets (thickest on the ledges and in the hollows' lips, `ledge`: how much the
+    scan's height steers it), ivy in dark leafy patches and dark earth in the joints. `rgb` is the scan's brightness
+    grain (mean 1); each cover multiplies it by its own colour (multipliers around grey, `rock` for bare stone), and the
+    result is normalised per channel by the caller, so the material's `colour` sets the mean and these set the hues
+    against each other. Returns (rgb, cover weight 0..1, ivy weight) for the roughness and height. SEEN (2022 car film
+    837.4 s and 2023 283 s, Laurel Bank): grey rock, yellow-green moss, dark ivy, brown earth. ESTIMATED: shares, sizes."""
+    N = rgb.shape[0]
+    col = lambda k, d: np.array(p.get(k, d), float)          # noqa: E731
+    rock_c, moss_c, ivy_c, earth_c = col("rock", [1.10, 1.06, 1.00]), col("moss", [0.80, 1.02, 0.46]), \
+        col("ivy_c", [0.42, 0.58, 0.30]), col("earth_c", [0.62, 0.50, 0.38])
+    hgt = maps["height"]
+    hz = (hgt - hgt.mean()) / max(float(hgt.std()), 1e-6)
+    sc = max(float(p.get("scale_m", 0.35)), 1e-3)
+    # patches: a broad field (where the face is grown over) broken up at a fifth of its size and steered by the rock's
+    # relief (`ledge`: moss holds on the ledges and lips, the steep faces between stay bare)
+    f = texgen.noise((N, N), (tile, tile), rng, f_hi=1.0 / sc) + \
+        0.55 * texgen.noise((N, N), (tile, tile), rng, f_lo=1.0 / sc, f_hi=5.0 / sc, beta=1.2) + \
+        float(p.get("ledge", 0.6)) * hz + 0.35 * texgen.noise((N, N), (tile, tile), rng, f_lo=4.0, f_hi=30.0, beta=1.0)
+    t = np.quantile(f, 1 - float(p.get("share", 0.55)))
+    w = np.clip((f - t) / (0.25 * f.std()) + 0.5, 0, 1)                      # moss cushions, soft-edged
+    # the moss's own surface: cushions 1-4 cm with shaded gaps, and its colour drifting from yellow-green to dark olive
+    cush = texgen.noise((N, N), (tile, tile), rng, f_lo=25.0, f_hi=100.0, beta=0.6)
+    cush = np.clip(0.80 + 0.20 * cush - 0.18 * np.clip(-cush - 0.8, 0, 2), 0.4, 1.3)
+    drift = np.clip(texgen.noise((N, N), (tile, tile), rng, f_lo=0.5, f_hi=6.0, beta=1.5) * 0.5 + 0.5, 0, 1)[..., None]
+    moss_dark = col("moss_dark", [0.62, 0.74, 0.42])
+    mc = moss_c[None, None, :] * (1 - drift) + moss_dark[None, None, :] * drift
+    under = rgb ** float(p.get("rock_show", 0.5))                            # the rock's form still shows under the moss
+    out = rgb * rock_c[None, None, :] * (1 - w[..., None]) + mc * (cush * 0.6 + 0.4)[..., None] * under * w[..., None]
+    ivy_w = np.zeros((N, N))
+    if float(p.get("ivy", 0.0)) > 0:
+        # ivy in leafy patches: blotches `ivy_m` across, filled with 4-7 cm leaves (texgen.ellipses), dark and glossy
+        blot = _mask(N, tile, float(p.get("ivy_m", 0.6)), float(p["ivy"]), 0.25, rng)
+        blot = blot * np.clip(0.5 + 0.8 * texgen.noise((N, N), (tile, tile), rng, f_lo=2.0 / float(p.get("ivy_m", 0.6)),
+                                                       f_hi=8.0 / float(p.get("ivy_m", 0.6)), beta=1.0), 0, 1)
+        lv_rgb, lv_h, lv_cov = texgen.ellipses((N, N), (tile, tile), int(tile * tile * float(p.get("ivy_leaves_m2", 1000))), rng, (0.02, 0.035), 1.15,
+                                               [ivy_c, ivy_c * 1.25, ivy_c * 0.8], [1.0, 0.5, 0.7])
+        ivy_w = np.clip(blot * (0.35 + 0.65 * lv_cov), 0, 1)
+        leaf = np.where(lv_cov[..., None] > 0, lv_rgb * (0.75 + 0.35 * np.clip(lv_h % 1.0, 0, 1))[..., None], ivy_c * 0.45)
+        out = out * (1 - ivy_w[..., None]) + leaf * ivy_w[..., None]
+    if float(p.get("earth", 0.0)) > 0:
+        # dark earth and leaf litter in the joints and low hollows (the scan's lowest share)
+        ew = np.clip((np.quantile(hz, float(p["earth"])) - hz) / 0.4 + 0.5, 0, 1) * (1 - w)
+        out = out * (1 - ew[..., None]) + rgb * earth_c[None, None, :] * ew[..., None]
+    return np.clip(out, 0.02, None), w, ivy_w
+
+
 def _cc0_paint(rgb, tile, p, rng):
     """Whitewash over a scanned wall (`paint: {cover, flake, scale_m, stone}`): the paint hides `cover` of the stone's
     own tone (its relief and joints stay: normal map and baked AO), and in `flake` of the wall the paint is gone and the
@@ -419,6 +468,8 @@ def cc0_detail(dname, C, n):
       mix       {set, share, scale_m, soft, brightness}: a second scan in blotches (_cc0_mix: stone through turf)
       paint     {cover, flake, scale_m, stone}: whitewash over the scan (_cc0_paint: whitewashed rubble)
       pair      {set, seam_m, height_k}: a 2 x 2 tile of this scan and a second one (_cc0_pair: wall variety)
+      moss      {share, scale_m, ledge, ivy, ivy_m, earth, flatten, rock, moss, ivy_c, earth_c}: moss, ivy and earth
+                over a rock scan, in colour (_cc0_moss: the rock-bank face, 0.36)
     The colour map is normalised to mean 1 per channel, so every material still shows its own `colour`/`tint` (the
     film-calibrated colours stay in charge); the scan brings structure, grain, relief, roughness and AO."""
     e = ((C or {}).get("details") or {}).get(dname)
@@ -455,6 +506,15 @@ def cc0_detail(dname, C, n):
     rgb = 1 + float(e.get("contrast", 1.0)) * (rgb - 1)
     if e.get("paint"):
         rgb = _cc0_paint(rgb, tile, e["paint"], np.random.default_rng(sum(map(ord, dname)) * 6151))
+    if e.get("moss"):
+        # rock-bank face (0.36): moss, ivy and earth over the rock, in colour (the only cc0 grain that keeps hue: the
+        # covers' colours against the bare rock's); the moss cushions flatten the scan's relief and are matt
+        rgb, mw_, iw_ = _cc0_moss(rgb, maps, tile, e["moss"], np.random.default_rng(sum(map(ord, dname)) * 5413))
+        flat_ = float(e["moss"].get("flatten", 0.6)) * np.clip(mw_ + iw_, 0, 1)[..., None]
+        v_ = (maps["normal"] * (1 - flat_) + np.array([0.5, 0.5, 1.0]) * flat_) * 2 - 1
+        maps["normal"] = v_ / (np.linalg.norm(v_, axis=2, keepdims=True) + 1e-9) * 0.5 + 0.5
+        maps["rough"] = np.clip(maps["rough"] * (1 - 0.5 * mw_) + 0.95 * 0.5 * mw_, 0, 1)
+        maps["ao"] = maps["ao"] * (1 - 0.5 * mw_) + 0.5 * mw_ * np.clip(maps["ao"] + 0.2, 0, 1)
     ao = np.clip(maps["ao"], 0.05, 1)
     bake = float(e.get("ao_bake", C.get("ao_bake", 0.5)))
     rgb = texgen.norm_rgb(np.clip(rgb, 0.02, None) * (ao ** bake)[..., None])
