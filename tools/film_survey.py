@@ -492,8 +492,10 @@ def cmd_merge(a):
         rd.sort(key=lambda r: (float(r["station_from_m"]), r["side"], r["kind"]))
     failed = []
     if junc is not None:
-        _, failed = sa.check(out, junc, bld, out_csv=BUILD / "survey_alignment.csv")
-        print(f"survey alignment: {BUILD / 'survey_alignment.csv'}")
+        # a dry run writes nothing, not even the check's csv into build/lap (which may be a build being exported)
+        dry = getattr(a, "dry_run", False)
+        _, failed = sa.check(out, junc, bld, out_csv=None if dry else BUILD / "survey_alignment.csv")
+        print("survey alignment: " + ("(dry run: csv not written)" if dry else str(BUILD / "survey_alignment.csv")))
     if getattr(a, "dry_run", False):
         print("merge --dry-run: nothing written")
     else:

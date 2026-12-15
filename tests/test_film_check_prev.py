@@ -55,3 +55,18 @@ def test_nothing_to_compare_says_so(tmp_path, capsys):
     assert film_check.previous("v0.36.0", [tmp_path / "a", tmp_path / "b"]) == (None, None)
     assert "--prev" in capsys.readouterr().out
     assert film_check.previous("v0.36.0", [tmp_path / "a", tmp_path / "b"], prev="v9") == (None, None)
+
+
+def test_a_failed_accuracy_run_writes_no_history_row(tmp_path, monkeypatch):
+    import subprocess
+
+    import pytest
+    monkeypatch.setattr(film_check, "ROOT", tmp_path)
+    monkeypatch.setattr(film_check.subprocess, "run",
+                        lambda *a, **k: subprocess.CompletedProcess(a, 1, "", "Traceback: boom\n"))
+    out = tmp_path / "out/film_check/v0.36.0"
+    out.mkdir(parents=True)
+    with pytest.raises(SystemExit):
+        film_check.accuracy(tmp_path / "build/lap", "v0.36.0", out)
+    assert not (tmp_path / "out/film_check/history.csv").exists()
+    assert "boom" in (out / "accuracy.txt").read_text(encoding="utf-8")

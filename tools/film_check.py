@@ -185,10 +185,20 @@ def previous(tag, roots, prev=None):
 
 
 def accuracy(build, tag, out, hrow=None, prev=None):
+    import time
+    t0 = time.time()
     r = subprocess.run([sys.executable, str(ROOT / "tools/accuracy_check.py"), str(build), "--out", str(out / "accuracy")]
                        + (["--end-inclusive"] if END_INCLUSIVE else []), capture_output=True, text=True)
     txt = r.stdout + r.stderr
     (out / "accuracy.txt").write_text(txt, encoding="utf-8")
+    acc = out / "accuracy.csv"
+    if r.returncode != 0 or not acc.exists() or acc.stat().st_mtime < t0 - 1:
+        # a crashed accuracy run (or a stale accuracy.csv of an earlier run of this tag) must not become a history row
+        # with no figures, which the next build would then take as its previous build (15 Dec 2026)
+        print("\n".join(txt.strip().splitlines()[-15:]))
+        sys.exit(f"film_check: tools/accuracy_check.py failed (exit {r.returncode}"
+                 f"{'' if acc.exists() and acc.stat().st_mtime >= t0 - 1 else ', no fresh accuracy.csv'}); "
+                 f"history.csv not written; full output in {out / 'accuracy.txt'}")
     row = {"date": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "tag": tag, "build": str(build)}
     part = "edges"
     for line in txt.splitlines():

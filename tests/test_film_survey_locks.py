@@ -173,3 +173,18 @@ def test_mark_done_records_without_reading(world):
     fs.cmd_ingest(_args(mark_done=True))
     fs.cmd_ingest(_args())
     assert not any(r["t_from_s"] == "60" for r in fs.read_csv(fs.RACEDAY))
+
+
+def test_dry_run_writes_no_alignment_csv_into_build(world, monkeypatch):
+    seen = []
+
+    class FakeCheck:
+        @staticmethod
+        def check(rows, junc, bld, out_csv=None):
+            seen.append(out_csv)
+            return [], []
+
+    monkeypatch.setattr(fs, "map_side", lambda: (FakeCheck, [], []))
+    fs.cmd_merge(_args(dry_run=True))
+    fs.cmd_merge(_args())
+    assert seen == [None, fs.BUILD / "survey_alignment.csv"]

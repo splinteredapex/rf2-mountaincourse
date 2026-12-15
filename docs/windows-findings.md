@@ -1472,6 +1472,21 @@ Checked on the `pilot` section (2.8-7.8 km): 20 side-road give-ways half width, 
 lines on the correct half (left roads: the half further along; right roads: the half before) with the centre line
 at the mouth's centre. Not checked with `tools/render_offline.py`: the pilot texture build ran out of memory.
 
+15 Dec: **survey and check tools made reliable (no content change).** (a) The committed survey is the source:
+`merge` never moves a locked row (`placed` hand/kept; 154 rows locked on staging-0.36, the ~150 a plain merge would
+have moved, up to 212 m) and `ingest` reads each `work/` stretch file once (`data/survey_ingested.csv`); a `merge
+--dry-run` now moves 0 rows (docs/film-survey.md "The committed survey is the source"). Kept rows to release in a
+build that checks them: 2025 race-day rows Hawthorn-Ballacraine (184-208 s, 69-212 m ahead of the film) and 2023
+race-day/paint rows Keppel Gate-Creg and the Nook. (b) `merge --dry-run` no longer writes
+`build/lap/survey_alignment.csv` (it wrote into the build being exported). (c) `texgen.strokes` blades are lines, not
+dots (`settings.strokes_solid`; in the build only the straw grain changes). (d) `film_check.py` finds the previous
+build in the main checkout and other worktrees, skips tags whose accuracy.csv is gone, takes `--prev`, and stops
+without a history row when accuracy_check fails.
+
+Items 1-5 below are all in the pipeline (checked 15 Dec: `RealRoadTD="natural"`, `wp_pathinfo2` with time and speed,
+`autogengridf=(-1.0, ...)` and the BLOCK path, the RDLT start lights, the stock header keys and `[AUX]`); kept for the
+record.
+
 No generated file was edited by hand. Needed from the cloud build:
 
 1. **`.wet` Real Road presets** (`pipeline/rf2_files.py`): the game looks for `preset:Light.rrbin`
