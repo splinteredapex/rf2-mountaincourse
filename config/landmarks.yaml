@@ -2975,6 +2975,8 @@ landmarks:
   # a balcony on posts.
   - name: Creg-ny-Baa
     building: Creg-ny-baa
+    # review-v0.32.0 finding 1.5 (scenery.creg_cream): the walls a warmer cream (pipeline/styles.py render_creg_cream)
+    looks_when: {switch: creg_cream, swap: {render_warm_white: render_creg_cream}}
     model: wings
     model_only: true
     model_opts: {front_bearing_deg: 270, depth_m: 13, wall: render_cream, roof: slate_grey, plinth: trim_black, frame: frame_white,
@@ -3035,6 +3037,8 @@ landmarks:
 
   - name: Race box, Creg-ny-Baa
     type: cabin
+    # review-v0.32.0 finding 1.5 (scenery.creg_cream): tan-brown pebble-dash (pipeline/styles.py pebbledash_tan)
+    looks_when: {switch: creg_cream, swap: {pebbledash_buff: pebbledash_tan}}
     # 13 Dec placing check: 55,405 -> 55,420. 2023 onboard (film time to station from the merged survey, Back Road mouth
     # anchored at 55,433): at 1143.0 s (55,373) the green roof stands just beyond the scaffold stand, at 1144.7 s
     # (55,421) it is beside the rider on the left, the pub 20-30 m ahead. SEEN order stand, race box, pub; station +-10 m

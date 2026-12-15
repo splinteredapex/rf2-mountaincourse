@@ -130,6 +130,16 @@ FAMILY_ONLY = {
     # Creg-ny-Baa (14 Dec, docs/landmarks/creg-ny-baa.md): a warm off-white, not the yellow render_cream. SEEN 2023
     # onboard 1145.05 s, the sunlit uphill gable 238, 232, 220 and 253, 251, 238 (B/R 0.92-0.94, G/R 0.97-0.99).
     "render_warm_white": (0.93, 0.91, 0.85),
+    # Creg-ny-Baa, review-v0.32.0 finding 1.5 (scenery.creg_cream): with scenery IBL on, render_warm_white renders a cool
+    # grey-white (offline 0.32.0, r_55380: the front about 140, 157, 142, greener than it is red) where the 2023 frame shows
+    # the hotel a warm cream in the sun (1144.2 s: the middle range 192, 191, 184; 1145.05 s: 238, 232, 220). A warmer
+    # albedo, between render_warm_white and the yellow render_cream of 0.30. ESTIMATED: the value; check in the game.
+    "render_creg_cream": (0.94, 0.90, 0.80),
+    # The race box at Creg-ny-Baa (same finding): tan-brown pebble-dash, not pebbledash_buff (rendered pale grey). SEEN
+    # 2023 onboard 1144.2 s, the box below its window 143, 133, 124 (B/R 0.87) against the hotel's 225, 230, 225 in the
+    # same frame; photographs "brown pebble-dash" (Geograph 5770943, 5770968). ESTIMATED: the albedo, a touch browner than
+    # the frame (the offline render greys it in shade). In bld_pebbledash, under its brightest look per channel.
+    "pebbledash_tan": (0.64, 0.56, 0.47),
     # Sulby Glen Hotel, the west block's stucco (14 Dec, docs/landmarks/sulby-glen-hotel.md): a warm putty grey-beige.
     # SEEN 2023 onboard 625.78 s, the walls in shade 165-180, 157-176, 144-165 beside the east block's white (221, 220,
     # 215 in the same light; B/R 0.87-0.94). ESTIMATED: the albedo, near neutral as the offline render grades saturation x1.5.
@@ -163,10 +173,10 @@ FAMILY = {
                    "pastel_yellow", "pastel_green", "render_black_white", "chimney_render", "render_salmon", "render_lilac",
                    "render_blue_grey", "render_mauve", "render_teal", "render_buff", "render_blue",
                    "render_pale_cream", "render_grey_white", "render_grey_beige", "render_sage", "render_navy",
-                   "render_dark_grey", "render_warm_white", "render_putty", "render_stone_buff", "render_maroon",
+                   "render_dark_grey", "render_warm_white", "render_creg_cream", "render_putty", "render_stone_buff", "render_maroon",
                    "timber_deck"],
     "bld_render_bright": ["render_brilliant"],
-    "bld_pebbledash": ["pebbledash_grey", "pebbledash_buff"],
+    "bld_pebbledash": ["pebbledash_grey", "pebbledash_buff", "pebbledash_tan"],
     "bld_stone": ["stone_manx", "stone_warm", "sandstone_red", "chimney_stone", "bridge_stone", "memorial_granite"],
     "bld_brick": ["brick_red", "chimney_brick"],
     "bld_brick_buff": ["brick_buff"],

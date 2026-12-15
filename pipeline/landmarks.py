@@ -1354,6 +1354,9 @@ def swap_looks(sc, it):
     for k in ("style", "model_opts"):
         if k in it:
             it[k] = rep(it[k])
+    for k in ("look", "roof_look"):             # a cabin's or stand's own looks (15 Dec: the Creg race box)
+        if isinstance(it.get(k), str):
+            it[k] = sw.get(it[k], it[k])
     it["_looks_swapped"] = True
     return it
 

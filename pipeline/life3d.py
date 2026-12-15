@@ -57,6 +57,8 @@ def detail(part):
     environment = every detail off, the people as staging-0.32 drew them."""
     if os.environ.get("LIFE3D_DETAIL", "1") == "0":
         return None
+    if part == "form" and os.environ.get("LIFE3D_FORM", "1") == "0":      # the near form alone off (as 0.32.0)
+        return None
     d = (cfg().get("detail") or {})
     if not d.get("enabled", True):
         return None
@@ -341,6 +343,27 @@ def limb(o, F, p0, p1, r0, r1, col, n=6, cap1=False, col1=None, tile=None, vr=(0
     stack(o, [(a, r0, r0), (b, r1, r1)], [col], n, F.f, cap1=cap1, cap_cols=(col, col1 or col), tile=tile, vr=vr)
 
 
+# detail.form (15 Dec, review-v0.32.0 finding 1.1): the head's ring rows as polar shares from the crown, on the face
+# tile's own rows (pipeline/people_tiles.py: brow 0.43, eyes 0.48, nose tip 0.62, mouth 0.71), so the modelled brow,
+# eye sockets, nose, mouth and chin fall where the tile paints them. Row 3 is the eyes.
+FACE_ROWS = (0.0, 0.2, 0.37, 0.48, 0.61, 0.72, 0.86, 1.0)
+
+
+def hand(o, F, wr, dv, s, col, sd, tile, pose="stand", thumb=False):
+    """detail.form: a hand as a flat mitten (23 triangles; with `thumb` 30), not the 0.32.0 square stub (10): wrist,
+    palm and finger rings flattened across the palm, the fingertips closed, the thumb forward and in. wr, dv: the wrist
+    (local, scaled) and the forearm's direction (local, unit); sd: +1 the right hand. ESTIMATED: the sizes."""
+    a, d = F.w(wr), F.d(dv)
+    d = d / max(np.linalg.norm(d), 1e-9)
+    rings = [(a, 0.030 * s, 0.020 * s), (a + d * 0.07 * s, 0.046 * s, 0.021 * s), (a + d * 0.15 * s, 0.034 * s, 0.013 * s)]
+    stack(o, rings, [col, col], 5, F.f, cap1=True, tile=tile, vr=(0.0, 1.0))
+    if not thumb:
+        return
+    b0 = a + d * 0.035 * s + F.f * 0.028 * s
+    b1 = b0 + d * 0.05 * s + F.f * 0.018 * s - F.r * sd * 0.008 * s
+    stack(o, [(b0, 0.013 * s, 0.013 * s), (b1, 0.009 * s, 0.009 * s)], [col], 3, F.r, cap1=True, tile=tile)
+
+
 def box(o, c, ax, ay, az, col, tile=None, st=None):
     """A box: centre c, half-axis vectors ax, ay, az (world). tile: each side samples it whole, or at the one point
     st (u, v) when given."""
@@ -353,21 +376,51 @@ def box(o, c, ax, ay, az, col, tile=None, st=None):
             o.face(q, u, col)
 
 
-def sphere(o, c, rx, ry, rz, F, cols_fn, nl=10, nb=6, tile=None, nose=0.0, chin=0.0):
+def sphere(o, c, rx, ry, rz, F, cols_fn, nl=10, nb=6, tile=None, nose=0.0, chin=0.0, face=None):
     """Low-poly ellipsoid head: nl round, nb bands; cols_fn(band, j) -> colour.
     tile (life3d.detail.texture): the head samples a face tile, u round from a seam vertex at the back of the head
     (front centre u 0.5, a vertex), v = 1 - polar share; cols_fn(band, azimuth) then (radians from the person's right,
     pi/2 = front). nose: metres the front vertex column stands out at the eyes and below (a nose and a face profile);
-    chin: metres the rings below the eyes are brought forward (the jaw and chin ahead of the neck, not under it)."""
+    chin: metres the rings below the eyes are brought forward (the jaw and chin ahead of the neck, not under it).
+    face (life3d.detail.form, 15 Dec, review-v0.32.0 finding 1.1): a modelled face instead: {"rows": polar shares of
+    the ring rows from the crown (0 .. 1, the face tile's rows: brow, eyes, nose tip, mouth, chin), "eye": row index
+    of the eyes, "s": scale}. The front column stands out as a nose from the brow to the tip, the columns either side
+    sink at the eyes (sockets) under a brow brought forward, the cheeks stand out a little, the jaw narrows below the
+    nose and the chin comes forward; nl and nb as given (12 round, len(rows) - 1 bands)."""
     c = np.asarray(c, float)
     tex = tile is not None and o.tiles
     ph = 1.5 * math.pi if tex else 0.0
+    rows = None
+    if face:
+        rows = [float(t_) for t_ in face["rows"]]
+        nb = len(rows) - 1
 
     def P_(b_, j):
         az = ph + 2 * math.pi * j / nl
-        p = (c + F.r * rx * math.sin(math.pi * b_ / nb) * math.cos(az)
-             + F.f * ry * math.sin(math.pi * b_ / nb) * math.sin(az)
-             + UP * rz * math.cos(math.pi * b_ / nb))
+        th = math.pi * (rows[b_] if rows else b_ / nb)
+        if face:
+            fs, eye = float(face.get("s", 1.0)), int(face["eye"])
+            sa, ca = math.sin(az), math.cos(az)
+            k_ = 1.0
+            if b_ > eye + 1:                              # the jaw narrower than the cranium, below the nose
+                k_ = 1.0 - 0.07 * (b_ - eye - 1)
+            p = (c + F.r * rx * k_ * math.sin(th) * ca + F.f * ry * math.sin(th) * sa + UP * rz * math.cos(th))
+            fr = j - nl // 2 if tex else None             # the front column (0) and its neighbours (+-1)
+            if fr is not None:
+                if fr == 0 and b_ in (eye - 1, eye, eye + 1):         # the nose: bridge, mid, tip
+                    p = p + F.f * fs * (0.006, 0.011, 0.019)[b_ - eye + 1]
+                elif abs(fr) == 1 and b_ == eye:                       # eye sockets
+                    p = p - F.f * fs * 0.008
+                elif abs(fr) <= 1 and b_ == eye - 1:                   # the brow over them
+                    p = p + F.f * fs * 0.005
+                elif abs(fr) == 1 and b_ == eye + 1:                   # cheeks
+                    p = p + F.f * fs * 0.003
+                if b_ >= eye + 2 and abs(fr) <= 2:                     # mouth and chin forward of the neck
+                    p = p + F.f * fs * (0.006 if b_ == eye + 2 else 0.010) * (1.0 if abs(fr) <= 1 else 0.5)
+            return p
+        p = (c + F.r * rx * math.sin(th) * math.cos(az)
+             + F.f * ry * math.sin(th) * math.sin(az)
+             + UP * rz * math.cos(th))
         if nose and tex and j % nl == nl // 2 and b_ in (nb // 2, nb // 2 + 1):
             p = p + F.f * nose * (1.0 if b_ == nb // 2 else 0.7)
         if chin and tex and b_ > nb // 2:
@@ -387,11 +440,22 @@ def sphere(o, c, rx, ry, rz, F, cols_fn, nl=10, nb=6, tile=None, nose=0.0, chin=
                 q = [P_(b_, j), P_(b_ + 1, j), P_(b_ + 1, j2), P_(b_, j2)]
                 st = [(j / nl, 1 - b_ / nb), (j / nl, 1 - (b_ + 1) / nb), ((j + 1) / nl, 1 - (b_ + 1) / nb),
                       ((j + 1) / nl, 1 - b_ / nb)]
+            bc = b_
+            if rows:
+                # the tile's rows at the ring's own polar shares; colours by the band the old six-band head had there
+                t0, t1 = 1 - rows[b_], 1 - rows[b_ + 1]
+                if b_ == 0:
+                    st = [((j + 0.5) / nl, t0), (j / nl, t1), ((j + 1) / nl, t1)]
+                elif b_ == nb - 1:
+                    st = [(j / nl, t0), ((j + 0.5) / nl, t1), ((j + 1) / nl, t0)]
+                else:
+                    st = [(j / nl, t0), (j / nl, t1), ((j + 1) / nl, t1), ((j + 1) / nl, t0)]
+                bc =min(5, int((rows[b_] + rows[b_ + 1]) / 2 * 6))
             vn = [(p - c) / max(np.linalg.norm(p - c), 1e-9) for p in q]
             if tex:
-                o.face(q, sum(vn), cols_fn(b_, ph + 2 * math.pi * (j + 0.5) / nl), vn=vn, tile=tile, st=st)
+                o.face(q, sum(vn), cols_fn(bc, ph + 2 * math.pi * (j + 0.5) / nl), vn=vn, tile=tile, st=st)
             else:
-                o.face(q, sum(vn), cols_fn(b_, j), vn=vn)
+                o.face(q, sum(vn), cols_fn(bc, j), vn=vn)
 
 
 # ----------------------------------------------------------------------------- poses
@@ -438,13 +502,14 @@ def detail_pick(k, cl, rd, kid=False, seat=None, marshal=False):
     two men at the barrier, caps, one in sunglasses with a backpack, knee-length shorts; Braddan 81-83 s: seated rows,
     light tops, sunglasses; a hot June day)."""
     tx, sh, ao = detail("texture"), detail("shape"), detail("ao")
-    if not (tx or sh or ao):
+    fm = detail("form")
+    if not (tx or sh or ao or fm):
         return None
     p = palette().get(int(k)) or {}
     female = float(p.get("gender", 0.5)) < 0.5
     age = float(p.get("age", 0.5))
     style = cl.get("style", "casual")
-    dt = {"tx": bool(tx), "sh": sh, "ao": ao, "female": female, "age": age}
+    dt = {"tx": bool(tx), "sh": sh, "ao": ao, "fm": fm, "female": female, "age": age}
     # head
     sun = _share(tx, "sunglasses", 0.35) * (0.4 if kid else 1.0)
     if tx:
@@ -520,6 +585,8 @@ def human(o, F, cl, pose="stand", s=1.0, rr=None, seat=None, lean=None, kid=Fals
     dt = cl.get("dt")
     tx = bool(dt and dt["tx"] and o.tiles)
     shp = bool(dt and dt["sh"])
+    fm = dt.get("fm") if dt else None
+    nlimb = int(fm.get("limb_sides", 6)) if fm else 6     # detail.form: limb sides (6 = as 0.32.0)
     T_ = (lambda name: name if tx else None)                                   # noqa: E731
     g = float(rr.uniform(0.92, 1.12))                   # girth
     hs = 1.12 if kid else 1.0                           # a child's head is larger for the body
@@ -622,9 +689,16 @@ def human(o, F, cl, pose="stand", s=1.0, rr=None, seat=None, lean=None, kid=Fals
         th_c = lo_c
         shin_c = sk if cl.get("shorts") else lo_c
         lg = T_(dt["legs"]) if dt else None
-        limb(o, F, L(hj), L(kn), 0.085 * g * s, 0.058 * g * s, th_c, tile=lg, vr=(1.0, 0.5))
-        limb(o, F, L(kn), L(an), 0.056 * g * s, 0.042 * s, shin_c,
-             tile=(T_("sk_skin") if cl.get("shorts") else lg) if dt else None, vr=(0.5, 0.0))
+        limb(o, F, L(hj), L(kn), 0.085 * g * s, 0.058 * g * s, th_c, tile=lg, vr=(1.0, 0.5), n=nlimb)
+        sh_t = (T_("sk_skin") if cl.get("shorts") else lg) if dt else None
+        if fm and fm.get("calf", True):
+            # detail.form: a calf, the shin's ring a third of the way down swollen and set back (not a straight tube)
+            ka, kb = F.w(L(kn)), F.w(L(an))
+            kc = ka + (kb - ka) * 0.35 - F.f * 0.012 * s
+            stack(o, [(ka, 0.056 * g * s, 0.056 * g * s), (kc, 0.062 * g * s, 0.060 * g * s), (kb, 0.042 * s, 0.042 * s)],
+                  [shin_c, shin_c], nlimb, F.f, tile=sh_t, vr=(0.5, 0.0))
+        else:
+            limb(o, F, L(kn), L(an), 0.056 * g * s, 0.042 * s, shin_c, n=nlimb, tile=sh_t, vr=(0.5, 0.0))
         if cl.get("shorts"):
             limb(o, F, L(kn) + L((0, 0, 0.12)), L(kn) - L((0, 0, 0.0)), 0.064 * g * s, 0.06 * g * s, lo_c,
                  tile=lg, vr=(0.62, 0.5))
@@ -740,8 +814,21 @@ def human(o, F, cl, pose="stand", s=1.0, rr=None, seat=None, lean=None, kid=Fals
 
     if tx:
         o.part = "head_cap" if cap is not None else "head"
+        fc_ = {"rows": fm.get("head_rows", FACE_ROWS), "eye": int(fm.get("eye_row", 3)), "s": s * hs * hsz} if fm else None
         sphere(o, hc, 0.083 * s * hs * hsz, 0.098 * s * hs * hsz, 0.115 * s * hs * hsz, Fh, head_col_az,
-               tile=T_(dt["head"]), nose=0.012 * s if shp else 0.0, chin=0.014 * s if shp else 0.0)
+               tile=T_(dt["head"]), nose=0.012 * s if shp else 0.0, chin=0.014 * s if shp else 0.0,
+               nl=int(fm.get("head_sides", 12)) if fm else 10, face=fc_)
+        if fm and fm.get("ears", True):
+            # ears: a small double-sided leaf either side at the eyes' height, set a little behind the middle
+            o.part = "head"
+            for sd_ in (-1, 1):
+                ec = hc + Fh.r * sd_ * 0.081 * s * hs * hsz - Fh.f * 0.008 * s + UP * -0.012 * s
+                ea, eb = Fh.f * 0.022 * s, UP * 0.032 * s
+                q = [ec - ea - eb, ec + ea - eb * 0.8, ec + ea * 0.8 + eb, ec - ea + eb]
+                nrm = Fh.r * sd_
+                st_e = [(0.25 if sd_ > 0 else 0.75, 0.47)] * 4
+                o.face(q if sd_ > 0 else q[::-1], nrm, sk, tile=T_(dt["head"]), st=st_e)
+                o.face(q[::-1] if sd_ > 0 else q, -nrm, sk, tile=T_(dt["head"]), st=st_e)
     else:
         sphere(o, hc, 0.083 * s * hs * hsz, 0.098 * s * hs * hsz, 0.115 * s * hs * hsz, Fh, head_col)
     o.part = "head"
@@ -806,12 +893,26 @@ def human(o, F, cl, pose="stand", s=1.0, rr=None, seat=None, lean=None, kid=Fals
             fa_t = T_("sk_skin") if fa_c is sk else T_("ar_sleeve")
         else:
             sl_t = fa_t = None
-        limb(o, F, shj, el, (0.061 if shp else 0.058) * g * s, 0.047 * g * s, sl_c, tile=sl_t, vr=(1.0, 0.5))
-        limb(o, F, el, wr, 0.046 * g * s, 0.036 * s, fa_c, tile=fa_t, vr=(0.5, 0.0))
+        ru_ = (0.061 if shp else 0.058) * g * s
+        if fm and fm.get("shoulder", True):
+            # detail.form: the top of the arm rounded over the shoulder (a dome above the joint, closed), not the open
+            # square end of a tube standing out from the torso
+            sa, ea = F.w(shj), F.w(el)
+            ax_ = (sa - ea) / max(np.linalg.norm(sa - ea), 1e-9)
+            top = sa + ax_ * 0.045 * s + F.r * (-0.012 * sd) * s
+            stack(o, [(top, ru_ * 0.55, ru_ * 0.55), (sa, ru_, ru_), (ea, 0.047 * g * s, 0.047 * g * s)], [sl_c, sl_c],
+                  nlimb, F.f, cap0=True, tile=sl_t, vr=(1.0, 0.5))
+        else:
+            limb(o, F, shj, el, ru_, 0.047 * g * s, sl_c, tile=sl_t, vr=(1.0, 0.5), n=nlimb)
+        limb(o, F, el, wr, 0.046 * g * s, 0.036 * s, fa_c, tile=fa_t, vr=(0.5, 0.0), n=nlimb)
         if pz.get("hands", True) or seat or lean is not None:
             dv = (wr - el) / max(np.linalg.norm(wr - el), 1e-9)
             tip = wr + dv * 0.15 * s
-            limb(o, F, wr, tip, 0.038 * s, 0.03 * s, sk, n=4, cap1=True, tile=T_("sk_skin") if dt else None)
+            if fm:
+                hand(o, F, wr, dv, s, sk, sd, T_("sk_skin"), pose=pose if (seat is None and lean is None) else "rest",
+                     thumb=bool(fm.get("thumb", False)))
+            else:
+                limb(o, F, wr, tip, 0.038 * s, 0.03 * s, sk, n=4, cap1=True, tile=T_("sk_skin") if dt else None)
         o.part = "kit"
         if sd == 1 and pz.get("phone") and lean is None and not seat:
             pc = F.w(wr + np.array([-0.05, 0.06, 0.07]) * s)

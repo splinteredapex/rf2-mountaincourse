@@ -531,6 +531,10 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # tile_dark_brown: Ramsey Hairpin bungalows and the Hillberry bungalow roofed in the darker tile_dark_brown (the
   # film's roofs sample ~135,125,122; tile_brown drew ~160,144,107). false = tile_brown.
   tile_dark_brown: true
+  # creg_cream (15 Dec, review-v0.32.0 finding 1.5): Creg-ny-Baa's walls render_creg_cream (warm cream, the 2023 frame
+  # at 1144.2-1145.05 s) and the race box pebbledash_tan (tan-brown, 1144.2 s), not the cool grey-white and pale grey
+  # they render with scenery IBL. false = render_warm_white and pebbledash_buff, as 0.32.0.
+  creg_cream: true
   # kates_buff_pots: Kate's Cottage road-gable chimney pots buff (film) instead of terracotta.
   kates_buff_pots: true
   # ps_swan_wall: Parliament Square, the Swan's white-painted corner wall with its LEZAYRE ROAD plate (2023 film 775 s),
@@ -1505,6 +1509,13 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # 3.0 m. SEEN: the hedge and that it is taller than drawn (frames in each row's basis); ESTIMATED: the heights.
   # false = those rows skipped, as 0.32.0.
   film_hedge_heights_v2: true
+  # braddan_bridge_wall_end (15 Dec, review-v0.32.0 height miss 2,760 R): past the bridge's railing the right side is a
+  # rubble wall about 0.75 m behind the pavement, not the railing's 0.45 m plinth tapering to 0.2 m. SEEN 2023 onboard
+  # 80.6 s (the railing on its plinth runs to about the lamp, ~2,750), 81.0 s and 81.5 s (from there a coped rubble wall
+  # about the rider's knee-to-hip, a pier at its start, trees behind it, on towards the mini roundabout). The row in
+  # data/edge_heights_film.csv (switch braddan_bridge_wall_end), 2,750-2,788 R. ESTIMATED: 0.75 m, its ends +-5 m.
+  # false = as 0.32.0 (the railing's plinth to 2,762).
+  braddan_bridge_wall_end: true
   # A hedge whose height is read off a frame is not held to hedge_max_m (2.6 m; the rule that turns a taller hedge into
   # trees). 0.30.0: Milntown 36,621-36,680 R (frame 3.5 m; 2023 onboard 742.0-742.4 s, the ivy hedge bank rising well
   # over the rider; 2025 604.4 s "tall bank") was cut to 2.6 m and measured 2.7-3.1 m in the 0.29.0 film check, about 0.5 m

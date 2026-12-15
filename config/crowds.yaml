@@ -238,7 +238,14 @@ film:
     retries: 6
     pavement: {enabled: true, places: [building, pavement], min_from_road_m: 1.5, max_from_road_m: 4.0}
     stands: {enabled: true, tier_fill: 1.4, over_mouths: true}
-    pit_rows: {enabled: true, apron_m: 1.5, stands_past_wall: true}
+    # apron (15 Dec, review-v0.32.0 finding 1.1): the pit lane's entry is closed to spectators. On the pit side, from
+    # entry_m before the pit strip starts to where it reaches its full width, nobody stands within the strip's full width
+    # plus apron_m of the road edge unless a film row at high confidence shows people in that 10 m cell (film_opens).
+    # SEEN 2023 onboard 1265.6 s: the entry apron at 60,540-60,610 L empty (row 60,547-60,678 L "none", high), the crowd
+    # behind the wall; the 2025 row there ("standing behind railings", med) is the crowd behind the pit, not on the
+    # apron. Marshals are not affected. ESTIMATED: entry_m (the paddock's Pit Lane mouth at 60,544 L, OSM). enabled:
+    # false (or CROWD_APRON=0) = as 0.32.0.
+    pit_rows: {enabled: true, apron_m: 1.5, stands_past_wall: true, apron: {enabled: true, entry_m: 30, film_opens: true}}
     stand_dedupe_m: 20.0
     # seated (review-v0.26.0 finding 1 and plan item 5): stretches where the films show the people seated on chairs behind
     # the barrier: drawn from the seated cells, and seen from the saddle by a seated head (1.2 m). Braddan past the church
@@ -389,6 +396,15 @@ people:
   # back_top_m and beyond back_half_w_m (crowds.CHAIR_BACK), a low back hidden by the sitter. ESTIMATED: the sizes.
   # enabled: false (or CROWD_CHAIR_BACK=0) = as 0.32.0. Needs the crowd atlas rebuilt (textures step).
   chair_back: {enabled: true, back_top_m: 0.84, back_half_w_m: 0.26, corner_m: 0.07}
+  # edge_clear (15 Dec, review-v0.32.0 finding 1.1: a seated man at 60,600 R cut off at the waist by the hedge top he
+  # sits behind, his legs in the hedge; the 3D bodies show what the flat cards hid). Nobody's body inside an edge: a
+  # seated person's legs reach seat_reach_m towards the road from the feet point and the chair back_m behind it, a
+  # standing person's feet stand_m either way; where a wall, hedge, bank or barrier overlaps that with its top over_m
+  # above the feet, the person moves back until clear of its far face by clear_m (on the ground drawn there; room before
+  # the next edge, no building); if that cannot be done, or a seated head would then be hidden from the saddle, a
+  # seated person stands instead. People on supports are only stood, never moved. ESTIMATED: the distances. enabled:
+  # false (or CROWD_EDGE_CLEAR=0) = as 0.32.0.
+  edge_clear: {enabled: true, seat_reach_m: 0.65, back_m: 0.3, stand_m: 0.15, over_m: 0.3, clear_m: 0.1}
   side_card: false            # the second, side-on card of front-row figures: off (capture review v16q: seen from the
                               # front it shows as a white line down every figure, c006_010, c012_006, c016_018)
   turn_to_traffic_deg: 35     # cards face the road, turned this far towards oncoming cars (never edge-on)
@@ -584,6 +600,14 @@ life3d:
       head_yaw_deg: [-10, 40]   # fuller at the hips, some older men with a belly, loose jackets over the belt, a nose,
       backpack: 0.12     # bob / long / ponytail hair (the rendered figure's hair), hoods on hoodies, a backpack (share of
                          # standing adults; SEEN 2023 Bray Hill 27.5 s), soles on the shoes. ~+30-80 triangles a person
+    # form (15 Dec, review-v0.32.0 finding 1.1: "under about 8 m the limbs are square tubes, the hands blocks, the faces
+    # flat"): the near form, same objects and LOD rule (the card LOD1 unchanged). Limbs limb_sides round (6 = as
+    # 0.32.0) with a calf swell on the shin and a shoulder dome on the upper arm; hands a flat mitten (thumb: true adds
+    # a thumb, over the 600 budget with 8-sided limbs); the head head_sides round on the face tile's own rows
+    # (life3d.FACE_ROWS: brow, eyes, nose tip, mouth, chin) with a modelled nose, eye sockets under a brow, cheeks, a
+    # jaw narrower than the cranium and the chin forward; ears. +130 triangles a person (mean 398 -> 528, worst 596,
+    # COMPUTED; grandstand section 47,494 -> 63,300 for 119 people). ESTIMATED: every size. enabled: false = as 0.32.0.
+    form: {enabled: true, limb_sides: 6, calf: true, shoulder: true, thumb: false, head_sides: 12, ears: true}   # LIFE3D_FORM=0 = off
     ao:                  # darkening baked into the vertex colours: the ground's at the feet (feet: at z 0, to 1 by
       enabled: true      # 0.55 m), undersides (under: chin, arms, seated thighs), crevices (between the legs, under the
       feet: 0.6          # arms, inside the arms), the neck under the head. ESTIMATED values
