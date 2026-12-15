@@ -35,6 +35,7 @@ import normals
 import adverts
 import verdure
 from trees import crown_cards, shrub_cards, bank_clump, CLUSTER_CELL  # noqa: F401
+import trees as trees_mod
 from styles import ATLAS, SPECIES, FAMILY_RGB, family_of, paint_house, window_uv, WINDOW_STYLES, door_uv, DOOR_STYLES, choose_species, rng_for, CELLS, Frame, atlas_colours, building_style, cell_uv, outline_with_breaks, roof_pieces
 from markings import GIVE_WAY_CLASSES, Paint
 import landmark_models as lm_
@@ -7711,6 +7712,16 @@ class Scenery:
             # the painted stem reaches 25 % up the crown card (leafart.crown: trunk_top = CY + 0.55 RY) from its foot,
             # 0.2 m under the crown base; the round trunk goes a little past it (ESTIMATED share: trunk_into_crown)
             top_tr = max(top_tr, cb + float(nt.get("trunk_into_crown", 0.3)) * (z + h - cb))
+        top_limb = top_tr                           # where the near trees' 3D limbs leave the stem (as before)
+        if f2 and broad and f2.get("trunk_to_fork", False) and self.c.get("leaf_cards", True) \
+                and trees_mod.fork_share(species or "sycamore") is not None:
+            # review-v0.32.0 4 (with config/materials.yaml settings.tree_form_v2_fix.stem): the crown card no longer paints
+            # the stem below the fork, so the 3D trunk goes up to the highest fork the species' drawings put on the card
+            # (trees.fork_share; crown cards stand from cb - 0.2 to the crown top + 0.2, trees.crown_cards)
+            top_c = cb + (z + h - cb) * (0.7 if shape == "windswept" else 1.0)
+            share = trees_mod.fork_share(species or "sycamore", first_only=bool(veg and (full or over)))
+            top_tr = max(top_tr, cb - 0.2 + share * (top_c - cb + 0.4))
+            self.stats["trunks_to_fork"] = self.stats.get("trunks_to_fork", 0) + 1
         bend = rng.normal(0, 0.06 * h, 2) * (0.3 if shape in ("cone", "palm") else 1.0)
         z_fl = z + min(0.8, (top_tr - z) * 0.3)
         rings = [(z - 0.3, 1.35, np.zeros(2)), (z_fl, 1.0, bend * 0.1),
@@ -7764,7 +7775,8 @@ class Scenery:
             if near and shape not in ("cone",):
                 for j in range(int(rng.integers(3, 5)) + (2 if veg and over else 0)):
                     az = rng.uniform(0, 2 * np.pi) + j * 2.1
-                    root = np.array([x + rings[-1][2][0], y + rings[-1][2][1], top_tr - 0.3])
+                    f_r = min((top_limb - z) / max(top_tr - z, 1e-6), 1.0)   # trunk_to_fork: limbs leave as before
+                    root = np.array([x + rings[-1][2][0] * f_r, y + rings[-1][2][1] * f_r, top_limb - 0.3])
                     tip = np.array([cx + math.cos(az) * rad * rng.uniform(0.5, 0.75), cy + math.sin(az) * rad * rng.uniform(0.5, 0.75),
                                     cb + (top - cb) * rng.uniform(0.35, 0.7)])
                     ax_ = (tip - root) / max(np.linalg.norm(tip - root), 1e-9)

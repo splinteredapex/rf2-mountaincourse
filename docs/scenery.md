@@ -399,6 +399,25 @@ the road side) and 15,950 up 4 %; summed over the 15 stations 200.3 -> 195.8 (-2
 view (the forked limbs and the trunks' extra flare; the clusters fall); lap-wide ESTIMATED +15-25 k in the worst view.
 Textures: no new file, no size change.
 
+### Tree form v2 fixes (15 Dec 2026, review-v0.32.0 finding 4)
+
+Found by rendering 0.32.0 with the crown and cluster atlases replaced one way at a time (`--tex-overlay`: pale texels
+removed; every bark map magenta; each crown cell a flat colour; the crown atlas written as its own u, v). Sheets in
+the scratchpad `treefix/` (`ba_7280_trees.png`, `ba_7500.png`, `ba_12540.png`, `ba_7280_full_geom.png`).
+
+| Artefact | Cause (SEEN in the test renders) | Fix (switch, on) |
+| --- | --- | --- |
+| Pale squares on crowns (Crosby 7,280 L, 7,500) | The blossom of elder and horse chestnut (`trees.SPECIES` flowers): `leafart._flowers` stamped solid 4-14 px squares of near-white AFTER `crown_occlusion`, so the darkened heart and underside carried full-white squares (0.92 % of the crown atlas's opaque texels near white). With those texels removed the squares went; not the IBL specular (the leaf metal/rough map is metal 0, and the squares stayed with the same material) | `settings.tree_form_v2_fix.flowers`: `_flower_heads` before the shade, on the front leaves, as loose heads of 1-2 px florets (elder a flat umbel, horse chestnut an upright candle, `flower_form`); near-white 0.92 -> 0.60 % (the rest is birch bark and dieback twigs), clusters 0.89 -> 0.26 % |
+| Flat tan box beside a trunk (7,300 L) | A crown card (the cell colours showed it): the stem painted from the card foot to the fork, wider than the 3D trunk's top (about 0.6-0.8 m against 0.4 m) and offset from the leaning 3D stem, on three crossed cards, with per-row banding | `settings.tree_form_v2_fix.stem`: no stem below the fork on the card (drawn on a scratch canvas, so every leaf mass stays as it was); `scenery.near_trees.form_v2.trunk_to_fork`: the broadleaf 3D trunk goes up to the highest fork the drawings can have (`trees.fork_share`; e.g. oak 0.28 of the card on roadside trees, 0.44 where the second drawing is mixed in). Same triangles |
+| Pale flat planes overhead (Ballaspur 12,540) | Partly the painted limbs, which took only half the crown shade (0.55 + 0.45 k) and stood out pale against the darkened leaves; mostly crown cards seen nearly edge-on from below (u, v render: mid-cell texels), where the mipmapped leaves average to one flat colour | `settings.tree_form_v2_fix.bark_shade`: the painted limbs take the full shade (not the pine's red stem). The edge-on cards stay: OPEN (an underside card on crowns over the road, at a fill cost to measure) |
+
+The fixes are in the albedo, so they hold on the game's L2IBLSTANDARD foliage as they do offline: the shader multiplies
+the albedo by the vertex colour (card_shade) and lights it, and its translucency passes light through the same texels,
+so a dark floret or limb stays dark lit from the front and from behind. Florets of 1-2 px also blend into the leaves in
+the first mips instead of surviving as blocks, as the 4-14 px squares did. Cost: no triangles, no new texture; the
+crown atlas's opaque share 37.8 -> 37.2 % (the stem off the cards). The leaf grade re-levels the atlases after the
+change: clusters about 5 sRGB lighter on average, crowns about 1.
+
 ## Near-field hedgerow foliage (14 Dec 2026)
 
 Hedges and sod banks within about 20 m of the rider read as textured shapes: a leaf-textured shell with a fringe strip, a

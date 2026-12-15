@@ -1668,7 +1668,11 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     #  limb_forks: each limb into the crown forks once (+3 sides). clusters: per roadside / near tree (were 14 / 11).
     #  card_shade / cluster_shade / hue_card: crown cards x foot..top, clusters x by height in the crown, per-card hue.
     #  colour_all: the per-tree tint on every tree, not only those within within_m.
-    form_v2: {enabled: true, lean_deg: [1.0, 7.0], lean_road: 0.6, lean_road_within_m: 8.0, taper: 0.5,
+    #  trunk_to_fork (15 Dec, review-v0.32.0 4): the broadleaf 3D trunk goes up to the highest fork the crown drawings put
+    #    on the card, as the cards no longer paint the stem below it (config/materials.yaml settings.tree_form_v2_fix.stem;
+    #    keep the two together). Same triangles, a taller stem. false = 0.32.0 (stem to the crown base + 0.6 m, or
+    #    trunk_into_crown on near trees).
+    form_v2: {enabled: true, trunk_to_fork: true, lean_deg: [1.0, 7.0], lean_road: 0.6, lean_road_within_m: 8.0, taper: 0.5,
               girth: {oak: 1.3, sycamore: 1.2, beech: 1.2, copper_beech: 1.2, horse_chestnut: 1.3, ash: 1.05, lime: 1.1},
               ivy: {share: 0.3, film_share: 0.85, height: [0.35, 0.9], tint: [0.40, 0.52, 0.30]},
               limb_forks: true, clusters: {roadside: 12, near: 9},
