@@ -72,8 +72,9 @@ stay as they are.
 
 ## Export and install only on Chris's word (Chris, 14 Dec 2026)
 
-By default a build stops after the pipeline: run the film check, back it up to `out/backup/build_lap_vX.Y.Z`, render
-from the backup and review it. **Do not run the Blender export (`python windows/build_mod.py`, about 85 min) or install
+By default a build stops after the pipeline: run the film check, back it up to `out/backup/build_lap_vX.Y.Z` and
+review it. No standard set of renders after each build (Chris, 15 Dec 2026); the reviewer renders only what its
+findings need. **Do not run the Blender export (`python windows/build_mod.py`, about 85 min) or install
 in ModDev** (`--skip-gmt --moddev`) unless Chris says he is ready to test on the gaming PC; then export and install the
 newest good build. Never run `--skip-gmt --moddev` on a build that was not exported (it would mix stale game files).
 Note "not exported" in the build's CHANGES and the handoff.
