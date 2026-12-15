@@ -1328,6 +1328,15 @@ class Scenery:
                 lay.kind_map = {"Buildings": "BldBack"} if far_b else {}
                 if lm and lm.get("canted_corner"):  # a corner the photographs show cut off at 45 degrees (Ballacraine)
                     poly = self.landmarks.canted(lm, poly, surface)
+                poly_full = poly                    # the whole outline, for buildings.csv and the contact feet
+                if lm and lm.get("split"):          # ranges of different heights under one outline (The Mitre, 15 Dec)
+                    from landmarks import split_parts
+                    parts_ = split_parts(lm, poly, surface)
+                    for p_, sub_ in parts_[1:]:
+                        st_p = ({"kind": (sub_.get("style") or {}).get("kind", "landmark"), "source": "landmark model"}
+                                if sub_.get("model_only") else self._building(lay, r, p_, surface, P, idx, sub_.get("style")))
+                        self.landmarks.built(sub_, p_, st_p, lay, surface, P)
+                    poly, lm = parts_[0]
                 if lm and lm.get("model_only"):     # the landmark model draws the whole building
                     st_ = {"kind": (lm.get("style") or {}).get("kind", "landmark"), "source": "landmark model"}
                 elif marquee:
@@ -1345,6 +1354,7 @@ class Scenery:
                     st_ = self._building(lay, r, poly, surface, P, idx, lm.get("style") if lm else self.film_style.get(idx))
                 if lm:
                     self.landmarks.built(lm, poly, st_, lay, surface, P)
+                poly = poly_full
                 self.__dict__.setdefault("_bld_feet", []).append(np.asarray(poly.exterior.coords)[:, :2])   # item 4
                 k_, o_, _ = surface.station_offset(np.array([poly.centroid.x]), np.array([poly.centroid.y]))
                 if float(edge_dist(ext[:, 0], ext[:, 1]).min()) < 60.0:

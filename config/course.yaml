@@ -461,6 +461,20 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # the tram platform and the road mouths keep their ground). SEEN: 2023 onboard 1025.2-1028.9 s, olive-green worn grass
   # by the road and khaki moor grass beyond, no mown lawn. false = lawn, as 0.27.0.
   bungalow_moor_turf: true
+  # Landmark remodels (15 Dec 2026, docs/landmarks/): config/landmarks.yaml entries with `switch: <key>` are the new
+  # models; entries with `switch: "!<key>"` are the 0.30.0 models they replace, built only when the key is false.
+  # remodel_timekeepers: the Grandstand timekeepers' box as the 2023 onboard shows it (slate blue-grey, white-framed
+  #   windows, white rail cage, chequered board); docs/landmarks/grandstand.md
+  # remodel_mitre: The Mitre, Kirk Michael, as three ranges (south wing, OKELL'S range, the taller THE MITRE range),
+  #   two flat-roofed porches, serif lettering, lanterns, the one-post hanging sign; docs/landmarks/mitre.md
+  # remodel_glen_helen: the Glen Helen Inn's front (round-headed windows, black plinth, white door, timber fence);
+  #   docs/landmarks/glen-helen.md
+  # remodel_bungalow_station: Bungalow Station's steep slate roof, stone and dark boards, glazed gable, palisade and
+  #   boards, the stone hut beside it; docs/landmarks/bungalow.md
+  remodel_timekeepers: true
+  remodel_mitre: true
+  remodel_glen_helen: true
+  remodel_bungalow_station: true
   # Colour words in a film building row's clause about garden flowers or shrubs are not the house's paint (Ago's Leap
   # 1,477 R "grey slate bungalow below road level, pink flowers" drew a pink bungalow; the only such row on the lap).
   # false = as 0.27.0.

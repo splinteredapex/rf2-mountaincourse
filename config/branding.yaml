@@ -332,3 +332,47 @@ panels:
       - {polygon: "#ffd200", ink: "#ffd200", box: [0.05, 0.10, 0.45, 0.90], points: [[0.300, 0.000], [0.420, 0.000], [0.500, 0.388], [0.580, 0.000], [0.700, 0.000], [0.500, 0.580]]}
       - {polygon: "#1d4f9c", ink: "#1d4f9c", box: [0.05, 0.10, 0.45, 0.90], points: [[0.400, 0.000], [0.600, 0.000], [0.500, 0.360]]}
       - {text: "EVF", font: sans_bold, ink: "#1d4f9c", box: [0.50, 0.22, 0.96, 0.78], spacing: 0.04}
+
+  # ---- The Mitre, Kirk Michael (15 Dec 2026, landmark remodel, docs/landmarks/mitre.md). SEEN in the 2023 onboard
+  # (481.7 s) and a photograph on the Okell's pub page (okells.co.uk/pub/the-mitre, uploaded April 2026; reference only,
+  # not copied): OKELL'S in black Roman capitals with serifs between the floors of the lower south range, THE MITRE in
+  # the same letters on the taller north range, both painted on the white render; a hanging sign on one black post at
+  # the kerb, a pale yellow board in a black frame with a black mitre over THE MITRE. ESTIMATED: the face (Palatino Bold
+  # stands in for the sign-writer's Roman), sizes, the board's cream, the mitre's shape (drawn by us, not traced); the
+  # small date line under the name on the board is not drawn (not legible in the photograph).
+  mitre_okells:
+    size_m: [2.5, 0.42]
+    items:
+      - {text: "OKELL’S", font: serif_bold, ink: "#161616", box: [0.0, 0.0, 1.0, 1.0], spacing: 0.06}
+  mitre_name:
+    size_m: [3.9, 0.46]
+    items:
+      - {text: "THE MITRE", font: serif_bold, ink: "#161616", box: [0.0, 0.0, 1.0, 1.0], spacing: 0.06}
+  mitre_sign:
+    size_m: [0.95, 1.25]
+    bg: "#e9dfa6"
+    items:
+      - {polygon: "#121212", ink: "#121212", box: [0.22, 0.07, 0.78, 0.64], points: [[0.0, 1.0], [0.0, 0.42], [0.5, 0.0], [1.0, 0.42], [1.0, 1.0]]}
+      - {rect: "#e9dfa6", box: [0.475, 0.13, 0.525, 0.64]}
+      - {rect: "#e9dfa6", box: [0.22, 0.52, 0.78, 0.555]}
+      - {text: "THE MITRE", font: serif_bold, ink: "#121212", box: [0.07, 0.72, 0.93, 0.86], spacing: 0.04}
+
+  # ---- Bungalow Station (15 Dec 2026, landmark remodel, docs/landmarks/bungalow.md). SEEN in photographs (Geograph
+  # 8016122 and 6290937: a small white board with BUNGALOW STATION in black capitals on the palisade; 7634778 of 25 Oct
+  # 2023: a cream board on two posts by the line with SNAEFELL MOUNTAIN RAILWAY over BUNGALOW STATION in dark brown
+  # serif capitals and an arrow). ESTIMATED: sizes, faces (Palatino Bold, Arial Bold), the cream and brown.
+  bungalow_station_name:
+    size_m: [1.6, 0.36]
+    bg: "#f4f4f0"
+    items:
+      - {text: "BUNGALOW STATION", font: sans_bold, ink: "#141414", box: [0.05, 0.18, 0.95, 0.82], spacing: 0.04}
+  bungalow_smr_board:
+    size_m: [2.2, 1.3]
+    bg: "#efe6cc"
+    items:
+      - {text: "SNAEFELL MOUNTAIN", font: serif_bold, ink: "#3b2a1e", box: [0.06, 0.08, 0.94, 0.26], group: smr}
+      - {text: "RAILWAY", font: serif_bold, ink: "#3b2a1e", box: [0.06, 0.28, 0.94, 0.44], group: smr}
+      - {text: "BUNGALOW", font: serif_bold, ink: "#3b2a1e", box: [0.06, 0.48, 0.94, 0.64], group: smr}
+      - {text: "STATION", font: serif_bold, ink: "#3b2a1e", box: [0.06, 0.66, 0.94, 0.82], group: smr}
+      - {rect: "#3b2a1e", box: [0.30, 0.88, 0.66, 0.90]}
+      - {polygon: "#3b2a1e", ink: "#3b2a1e", box: [0.24, 0.85, 0.31, 0.93], points: [[1.0, 0.0], [0.0, 0.5], [1.0, 1.0]]}

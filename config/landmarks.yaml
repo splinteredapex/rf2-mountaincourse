@@ -152,8 +152,38 @@ landmarks:
     d: 3.2
     floors: 2
     look: trim_black
+    switch: "!remodel_timekeepers"   # the box before the 15 Dec remodel (scenery.remodel_timekeepers false)
     measured: two-storey black box with window bands on the right, behind the wall, about 40 m after the start line (road-car film; 2025 onboard 0:14.5, black timber-clad cabin)
     estimated: size, exact station (+-20 m)
+
+  # 15 Dec (landmark remodel, docs/landmarks/grandstand.md): the box as the 2023 onboard shows it at 1265.3-1265.9 s
+  # (frame at 60,680 m) and a photograph of 6 Oct 2025 (Geograph 8397402, David Dixon, CC BY-SA 2.0): slate blue-grey
+  # weatherboard, white corner boards, a flat roof with a dark fascia standing out over the walls, white-framed
+  # casements (two up and one down on the end facing the approach), a white panelled door on the far end, a cage of
+  # tall white tubular rails a metre off the walls round the road face and the approach end, an amber-and-black chequered
+  # board on the top corner facing the riders, RST and Monster boards along its foot (the hoardings). SEEN: all of that.
+  # ESTIMATED: sizes (about 6 m along the road, 4.6 m deep, two 2.7 m floors), the rails' height (2.4 m) and bar count,
+  # the colour (steel_grey for the slate blue-grey in sun), the road face's windows (hidden by the rails in the frame).
+  - name: Timekeepers' box (2023 form)
+    type: cabin
+    switch: remodel_timekeepers
+    station_ref: 60640
+    side: R
+    beyond_edge_m: 4.0
+    w: 6.0
+    d: 4.6
+    floors: 2
+    look: steel_grey
+    roof_look: slate_dark
+    roof_h: 0.28
+    roof_overhang_m: 0.35
+    framed_windows: {road: [1, 2], approach: [1, 2], w: 0.9, h: 1.1, frame: frame_white, style: casement_white}
+    doors: [[departure, 0, 0.5, frame_white]]
+    trim_look: frame_white
+    rails: {out_m: 0.9, h: 2.4, bars: 6, past_m: 3.0, look: steel_white}
+    chequer: {size: 0.7, light: banner_yellow, dark: trim_black}
+    measured: seen in the 2023 onboard (1265.3-1265.9 s) a two-storey slate blue-grey clad box on the right after the line, flat roof with a dark fascia, white-framed windows, a cage of white tubular rails, a chequered board on its top corner, RST and Monster boards at its foot; the 2025 onboard (0:14.5) shows a dark clad cabin there; seen in a photograph of 6 Oct 2025 (Geograph 8397402) slate blue-grey weatherboard, white corner boards and window frames, a white panelled door on the end facing away from the riders, a flat roof with a dark fascia
+    estimated: sizes, rails, colour, station (+-20 m); windows on the faces the films do not show
 
   - name: Start straight tower (sponsor front)
     type: cabin
@@ -735,7 +765,33 @@ landmarks:
   # side. The 2023 onboard has the hotel at 326.6-327.4 s: a long cream two-storey front hard on the LEFT edge of the road
   # at Glen Helen (map footprint 148 m2 at 15,474 m, left, touching the road), black plinth, white door and frames, the
   # car park, phone box and yellow barriers opposite. Chris's photo set describes the same building.
+  # 15 Dec (landmark remodel, docs/landmarks/glen-helen.md): the Glen Helen Inn (closed since 2014, still standing in the
+  # 2023 and 2025 onboards) as the 2023 onboard shows it at 326.6-327.4 s (frames at 15,455-15,470 m): a long cream two-
+  # storey front hard on the left edge, a black plinth, wide white-framed ground-floor windows and first-floor sashes
+  # with round heads, dark sills, a white door with a fanlight, a low dark timber fence along the foot, a slate roof and
+  # end stacks. ESTIMATED: the bay count (6), window sizes, the door's place, the fence's height, storey height 3.0 m.
+  # switch scenery.remodel_glen_helen (false = the plain cream block of 0.30.0, the entry below).
   - name: Glen Helen Hotel
+    switch: remodel_glen_helen
+    station_ref: [15450, 15500]
+    side: L
+    within_m: 12
+    area_m2: [100, 400]
+    model: inn
+    model_opts: {storeys: 2, storey_h: 3.0, bays: 6, window_w: 1.0, window_h: 1.45, ground_window_w: 1.5, upper_h_share: 0.85,
+                 sill_m: 0.9, frame: frame_white, trim: trim_black, plinth: trim_black, sill_look: trim_black, window_style: sash_white,
+                 arched: {floor: [0, 1], hood: frame_white, hood_w: 0.06, segments: 6}, door_at: 0.3, door_look: render_white,
+                 chimneys: 2, chimney_look: chimney_render, pots: 2, dormers: 0, benches: 0,
+                 front_fence: {look: timber_dark, h: 0.85, out_m: 0.35, along: [0.0, 1.0]}}
+    # kind detached, not pub: the generic pub fascia (a black board with block letters between the floors) is not on the
+    # building (2023 onboard 326.9 s: plain cream render over the ground-floor windows; closed since 2014)
+    style: {kind: detached, wall: render_cream, roof: slate_grey, roof_shape: gabled, pitch_deg: 38, storeys: 2, storey_h: 3.0,
+            windows: false, door: false, chimneys: 0}
+    measured: footprint 20.8 x 7.4 m touching the left road edge (map); seen in the 2023 onboard (326.6-327.4 s) a long cream rendered two-storey front at the left road edge, black plinth, wide ground-floor windows and first-floor sashes with round heads in white frames, dark sills, a white door with a fanlight, a dark timber fence at its foot, slate roof; the 2025 onboard (273.2 s) shows it still standing; closed since 2014 (Manx Radio, 2 May 2018, plans to demolish it for a welcome centre and glamping pods, planning 16 Apr 2018, not built by 2025)
+    estimated: bay count, window sizes, door place, fence height, storey height
+
+  - name: Glen Helen Hotel
+    switch: "!remodel_glen_helen"    # the block before the 15 Dec remodel
     station_ref: [15450, 15500]
     side: L
     within_m: 12
@@ -789,8 +845,47 @@ landmarks:
     estimated: colours
 
   # ---- Kirk Michael (12 Dec, from photographs and the 2023 onboard at 480.4-486.2 s; docs/model-makeovers.md)
+  # 15 Dec (landmark remodel, docs/landmarks/mitre.md): the pub as three ranges under its mapped outline (map 30 x 13.5 m,
+  # front 30 m facing west-north-west): a low single-storey wing at the south end set back 1.9 m (the outline's own step),
+  # the two-storey OKELL'S range, and the taller THE MITRE range to the north with a gabled dormer. SEEN in the 2023
+  # onboard (481.4-481.7 s, frame at 23,020 m) and a photograph on the Okell's pub page (okells.co.uk, April 2026,
+  # reference only): pure white render to the ground, grey slate, OKELL'S in black serif capitals between the floors of
+  # the south range and THE MITRE on the north range, two flat-roofed white porches with dark doors (one at the north end
+  # of the OKELL'S range, one in the north range's south third), a white stack on each range's south gable, small black
+  # lanterns under the eaves, white sashes, the dormer, benches on the forecourt. ESTIMATED: where the ranges meet
+  # (5.5 and 15 m from the south end), the heights (2.6 m, 2.55 m and 2.85 m storeys), porch sizes, window sizes.
+  # switch scenery.remodel_mitre (false = the single-range pub of 0.30.0, the entry below).
   - name: The Mitre, Kirk Michael
     building: The Mitre
+    switch: remodel_mitre
+    model: inn
+    model_opts: {storeys: 2, frame: frame_white, trim: render_white, plinth: render_white, chimneys: 1, chimney_ends: first,
+                 chimney_look: chimney_render, pots: 2, window_style: sash_white, door: false, porch: false, door_look: sign_blue,
+                 front_bearing_deg: 285, dormers: 0, benches: 0, bench_out_m: 2.2}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_white, roof: slate_grey, roof_shape: gabled, pitch_deg: 35, storeys: 2}
+    split:
+      cuts_m: [5.5, 15.0]
+      parts:
+        - label: south wing
+          style: {storeys: 1, storey_h: 2.6, pitch_deg: 32}
+          model_opts: {storeys: 1, bays: 1, chimneys: 0}
+        - label: OKELL'S range
+          style: {storeys: 2, storey_h: 2.55}
+          model_opts: {bays: 4, benches: 2, porches: [{at: 0.86, w: 2.0, d: 1.2, h: 2.7, door_look: sign_blue}],
+                       wall_text: {image: mitre_okells, at: front, along: 0.4, z: 2.55, h: 0.42, text: "OKELL'S", ink: trim_black},
+                       wall_lamps: {n: 4, below_eave_m: 0.35}}
+        - label: THE MITRE range
+          style: {storeys: 2, storey_h: 2.85, pitch_deg: 37}
+          model_opts: {bays: 3, window_w: 1.15, window_h: 1.45, dormers: 1, benches: 2,
+                       porches: [{at: 0.22, w: 2.4, d: 1.4, h: 2.9, door_look: sign_blue}],
+                       wall_text: {image: mitre_name, at: front, along: 0.64, z: 2.85, h: 0.46, text: "THE MITRE", ink: trim_black},
+                       wall_lamps: {n: 3, below_eave_m: 0.35}}
+    measured: footprint 30 x 13.5 m, front 30 m facing west-north-west, a 1.9 m step back at its south end (map); seen in the 2023 onboard (481.3-481.7 s) a long white two-storey pub behind an open forecourt, OKELL'S in black letters between the floors of its south range, a flat-canopied doorway, flags, a white stack on the south gable, a low slate-roofed wing at the south end; seen in a photograph on the Okell's page (April 2026) three ranges, the north one taller with a gabled dormer and THE MITRE in black serif capitals, two flat-roofed porches, black lanterns under the eaves, a hanging sign on one black post at the kerb; plaque "Mitre Hotel 1789" (registered building 294)
+    estimated: where the ranges meet, heights, porch and window sizes, the flags (race-week dressing, not drawn)
+
+  - name: The Mitre, Kirk Michael
+    building: The Mitre
+    switch: "!remodel_mitre"         # the pub before the 15 Dec remodel (scenery.remodel_mitre false)
     model: inn
     model_opts: {storeys: 2, bays: 7, benches: 4, bench_out_m: 2.0, dormers: 0, frame: frame_white, trim: render_white, chimneys: 2, chimney_look: chimney_render,
                  pots: 2, plinth: pebbledash_grey, window_style: sash_white, porch: true, door_at: 0.6, door_look: sign_blue, front_bearing_deg: 285,
@@ -820,8 +915,28 @@ landmarks:
     measured: seen in the 2023 onboard (481.6 s), open tarmac from the pavement to the pub front, bikes parked on it
     estimated: extent (stations +-10 m)
 
+  - name: The Mitre, hanging sign (one post)
+    type: board
+    switch: remodel_mitre
+    station_ref: 23000
+    side: R
+    beyond_edge_m: 2.4
+    w: 0.95
+    h: 1.25
+    clear_m: 2.4
+    turn_deg: 0
+    single_post: true
+    post: trim_black
+    image: mitre_sign
+    look: sign_cream
+    ink: trim_black
+    rows: ["THE", "MITRE"]
+    measured: seen in the 2023 onboard (481.6 s), a sign on a tall black post at the kerb in front of the forecourt; seen in the Okell's photograph (April 2026) a pale yellow board in a black frame on top of one black post, a black mitre over THE MITRE
+    estimated: station (+-10 m), sizes; the mitre drawn by us; which way it faces
+
   - name: The Mitre, post sign
     type: board
+    switch: "!remodel_mitre"
     station_ref: 23000
     side: R
     beyond_edge_m: 2.4
@@ -1339,13 +1454,70 @@ landmarks:
     measured: seen in the 2023 onboard (1025.2, 1026.9, 1028.9 s) worn olive-green grass along both edges and khaki moor grass beyond (the infield left of the bend, the triangle by the tram crossing); sampled sRGB about 110, 119, 66 at the left verge in sun and 126-140, 130-136, 101-109 beyond (hue 51-69). The map calls it grass (village green), drawn as lime-green mown lawn (review-v0.27.0 finding 10)
     estimated: the extent (the map's grass inside 45 m of either edge); moor_verge's turf for all of it
 
+  # 15 Dec (landmark remodel, docs/landmarks/bungalow.md): Bungalow Station as rebuilt in 2001-02, from photographs
+  # (Geograph 1925920 of 19 Jul 2007, Neil Owen; 8016412, 8016402, 8016393, 8016122 of 3 Oct 2023, N Chadwick; 7634778 of
+  # 25 Oct 2023, Basher Eyre; all CC BY-SA 2.0) and the 2023 onboard (1027.6 s): rubble-stone walls to about 2.4 m, a
+  # dark stained boarded band over them, a very steep slate roof with deep dark fascias and boarded gables, a big glazed
+  # panel high in one gable, small dark windows and a glazed door, a dark timber palisade, a BUNGALOW STATION board on it.
+  # The v0.30.0 model (hipped roof, a cream veranda on white posts) matched none of them. switch
+  # scenery.remodel_bungalow_station (false = the entry below).
   - name: Bungalow tram station
     building: Bungalow Station
+    switch: remodel_bungalow_station
+    model: mountain_station
+    model_only: true
+    model_opts: {stone_m: 2.4, eave_m: 3.1, pitch_deg: 52, eave_overhang_m: 0.6, verge_overhang_m: 0.35, wall: stone_manx,
+                 band: timber_dark, roof: slate_dark, fascia: trim_black, gable_glass_w: 3.4, gable_glass_h: 2.6,
+                 windows_at: [0.12, 0.3, 0.72, 0.9], door_at: 0.5, sign_image: bungalow_station_name, sign_text: BUNGALOW STATION,
+                 sign_at: 0.3, sign_h: 0.36, palisade: {out_m: 1.6, h: 1.1}}
+    style: {kind: outbuilding, wall: stone_manx, roof: slate_dark, pitch_deg: 52, storeys: 1, windows: false, door: false, chimneys: 0}
+    measured: footprint 15.7 x 7.8 m, long axis 102 deg (map); seen in photographs of 2007 and 2023 (Geograph, credited above) rubble stone walls under a dark boarded band, a very steep slate roof with deep dark fascias, boarded gables, a big glazed panel high in one gable, a dark timber palisade, a white BUNGALOW STATION board; seen in the 2023 onboard (1027.6 s) the dark building with its steep roof and a gable to the approach
+    estimated: every height, the pitch, overhangs, window and door places, which gable has the glazing (the one nearest the road)
+
+  - name: Bungalow tram station
+    building: Bungalow Station
+    switch: "!remodel_bungalow_station"
     model: station
     model_opts: {veranda_m: 1.0, sign_look: sign_cream, sign_text: BOOKING OFFICE}
     style: {kind: outbuilding, wall: stone_manx, roof: slate_dark, pitch_deg: 50, storeys: 1, windows: false, door: false, chimneys: 0}
     measured: footprint (map); photos (Chris's landmark photo set, 2026-12-08), grey stone walls under a steep slate roof; seen in photographs (Geograph 1925920, 5071942, 5770908, 8385399 of 2025) the building of 2001-02 has rubble stone lower walls, a pale boarded band, a very large steep slate gabled roof with deep overhangs and no separate veranda, BOOKING OFFICE on a cream board
     estimated: the overhang is drawn as a 1 m eaves canopy on posts; the boarded band is not modelled; the board's BOOKING OFFICE is in our block letters (13 Dec)
+
+  # 15 Dec (landmark remodel): the small stone hut beside the station (map 5.6 x 4.1 m, 49,620 m R), drawn as a grey
+  # pebbledash box by the film rule. SEEN in photographs (Geograph 8016402 and 8016393 of 3 Oct 2023, N Chadwick, CC BY-SA
+  # 2.0) a small dark rubble-stone hut under a steep slate gable roof; the 2023 onboard (1027.6 s) a second small dark
+  # building right of the station. ESTIMATED: wall height 2.4 m, pitch 50 deg.
+  - name: Bungalow, stone hut by the station
+    switch: remodel_bungalow_station
+    station_ref: [49600, 49640]
+    side: R
+    within_m: 30
+    area_m2: [18, 28]
+    style: {kind: outbuilding, wall: stone_manx, roof: slate_dark, roof_shape: gabled, pitch_deg: 50, storeys: 1, storey_h: 2.4,
+            windows: false, door: false, chimneys: 0}
+    measured: footprint 5.6 x 4.1 m (map); seen in photographs of 3 Oct 2023 (Geograph 8016402, 8016393) a small dark rubble-stone hut with a steep slate gable roof beside the station
+    estimated: heights
+
+  # 15 Dec: the cream railway board by the line (Geograph 7634778, 25 Oct 2023, Basher Eyre, CC BY-SA 2.0: SNAEFELL MOUNTAIN
+  # RAILWAY / BUNGALOW STATION in dark brown serif capitals with an arrow, on the grass between the road and the station).
+  # ESTIMATED: station, offset, size, that it faces the road.
+  - name: Bungalow, railway board
+    type: board
+    switch: remodel_bungalow_station
+    station_ref: 49625
+    side: R
+    beyond_edge_m: 9.0
+    w: 2.2
+    h: 1.3
+    clear_m: 0.6
+    faces: road
+    post: timber_dark
+    image: bungalow_smr_board
+    look: sign_cream
+    ink: trim_black
+    rows: ["SNAEFELL MOUNTAIN RAILWAY", "BUNGALOW STATION"]
+    measured: seen in a photograph of 25 Oct 2023 (Geograph 7634778) a cream board on two posts by the line, SNAEFELL MOUNTAIN RAILWAY over BUNGALOW STATION
+    estimated: where it stands (station +-30 m), size, facing
 
   - name: Joey Dunlop statue, Bungalow
     type: memorial

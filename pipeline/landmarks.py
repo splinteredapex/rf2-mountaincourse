@@ -274,6 +274,8 @@ class Landmarks:
                 self.rows.append(dict(name=it["name"], type=kind, status="NOT FOUND", station_m="", offset_m="",
                                       measured=it.get("measured", ""), estimated=it.get("estimated", ""), source=""))
         built_names = {r["name"] for r in self.rows}
+        # a split building's rows carry its parts' names ("The Mitre, Kirk Michael (OKELL'S range)")
+        built_names |= {r["name"].rsplit(" (", 1)[0] for r in self.rows if r.get("name", "").endswith(")")}
         for it in self.items:
             if it.get("type", "building") == "building" and it["_found"] and it["name"] not in built_names:
                 self.rows.append(dict(name=it["name"], type="building", status="NOT BUILT (footprint on the road)", station_m="",
@@ -1276,9 +1278,58 @@ class _NotFound(Exception):
 
 def switched_on(sc, it):
     """False when the entry names a scenery switch (`switch: crosby_coop`, config/course.yaml scenery) that is off, so a
-    group of entries (a building, its signs and its car park) comes and goes together. Default on."""
+    group of entries (a building, its signs and its car park) comes and goes together. Default on.
+    `switch: "!key"` is the other way round: the entry stands only while the switch is off (the model a remodel
+    replaces, kept so that switching the remodel off gives the build before it; 15 Dec)."""
     key = it.get("switch")
-    return not key or bool((getattr(sc, "c", None) or {}).get(key, True))
+    if not key:
+        return True
+    key = str(key)
+    if key.startswith("!"):
+        return not bool((getattr(sc, "c", None) or {}).get(key[1:], True))
+    return bool((getattr(sc, "c", None) or {}).get(key, True))
+
+
+def split_parts(it, poly, surface):
+    """A footprint cut into parts across its long axis (`split: {cuts_m: [5.5, 15.0], parts: [{...}, {...}, ...]}`):
+    a pub or hotel whose ranges stand at different heights under one mapped outline (The Mitre: a low wing, the
+    OKELL'S range and the taller THE MITRE range). cuts_m are metres from the end reached first along the lap; each
+    part's `style` and `model_opts` are laid over the entry's own (a part may set `model: null` for none, or
+    `skip: true`). Returns [(polygon, entry)] in lap order. MEASURED: the outline. ESTIMATED: where the cuts fall."""
+    sp = it.get("split") or {}
+    fr = Frame(poly)
+    ends = [fr.to_world(np.array([s_ * fr.L]), np.array([0.0]))[0] for s_ in (-1, 1)]
+    ks = [float(surface.station_offset(np.array([p[0]]), np.array([p[1]]))[0][0]) for p in ends]
+    sgn = 1.0 if ks[1] >= ks[0] else -1.0                       # +u runs with the lap
+    cuts = [(-fr.L + float(c_)) * sgn for c_ in sp.get("cuts_m", [])]
+    cuts = sorted(cuts) if sgn > 0 else sorted(cuts, reverse=True)
+    bounds = [-sgn * (fr.L + 5.0)] + cuts + [sgn * (fr.L + 5.0)]
+    out = []
+    specs = list(sp.get("parts") or [])
+    for i in range(len(bounds) - 1):
+        a, b = sorted((bounds[i], bounds[i + 1]))
+        band = shapely.Polygon([tuple(fr.to_world(np.array([u_]), np.array([v_]))[0]) for u_, v_ in
+                                ((a, -fr.W - 50), (b, -fr.W - 50), (b, fr.W + 50), (a, fr.W + 50))])
+        part = poly.intersection(band)
+        if part.is_empty:
+            continue
+        part = max(getattr(part, "geoms", [part]), key=lambda g_: g_.area)
+        if part.geom_type != "Polygon" or part.area < 4.0:
+            continue
+        spec = specs[i] if i < len(specs) else {}
+        if spec.get("skip"):
+            continue
+        sub = {k: v for k, v in it.items() if k != "split"}
+        sub["style"] = {**(it.get("style") or {}), **(spec.get("style") or {})}
+        if "model" in spec:
+            sub["model"] = spec["model"]
+        sub["model_opts"] = {**(it.get("model_opts") or {}), **(spec.get("model_opts") or {})}
+        for k_ in ("model_opts_drop",):
+            for kk in spec.get(k_) or []:
+                sub["model_opts"].pop(kk, None)
+        sub["name"] = f"{it['name']} ({spec.get('label', 'part ' + str(i + 1))})"
+        out.append((shapely.simplify(part, 0.05), sub))
+    return out or [(poly, it)]
 
 
 def _rows(sc, it):
