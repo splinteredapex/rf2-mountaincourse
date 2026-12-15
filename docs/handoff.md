@@ -20,8 +20,11 @@ Creg-ny-Baa, Raven, Sulby Glen Hotel, Ginger Hall, timekeepers' box, Mitre, Glen
 (`docs/landmarks/`); rough-verge lush tint; Spar crowd rule fix; Sulby Bridge boards; Handley's edge; St Ninian's
 gabled bays; release guard (`tools/release_check.py`, `docs/release.md`); fps kit (`docs/fps-run.md`).
 
-**Running for 0.33.0:** review-v0.30.0 fixes; landmark passes C (Railway Inn, Crosby, Ballacraine, Greeba Castle) and
-D (Parliament Square, Ramsey Hairpin, Guthrie's, Kate's, Hillberry/Cronk-ny-Mona).
+**staging-0.33 (for 0.33.0):** review-v0.30.0 fixes, landmark passes C (Railway Inn, Crosby, Ballacraine, Greeba
+Castle) and D (Parliament Square, Ramsey Hairpin, Guthrie's, Kate's, Hillberry/Cronk-ny-Mona) merged (175 passed).
+**Running:** review-v0.31.0 fixes (floor top-up, film-empty cells, rough verges, Handley's, Braddan top, Douglas
+houses, colours, height misses); landmark follow-ups (Hairpin wall, Greeba terrace, Guthrie's platform, tile brown,
+Swan corner, Railway deck); edge faces ("moss on rock") plus the material-class build check.
 
 **Waiting on Chris (15 Dec night):** export word; lighting test; fps run; moor brightness, kerb black, Nook bales, tree
 crowns and ivy in game; Street View of 8 direction signs + 34,938 speed limit; optional Quarterbridge east end.
