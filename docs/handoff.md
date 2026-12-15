@@ -21,6 +21,12 @@ Ballaugh seated group), Douglas houses and colours, landmark passes C, D, E.
 **Running for 0.34.0 (merge into staging-0.34):** Mountain earth scars + cut-bank toe band; landmark pass F (Ballaugh
 Bridge, Kirk Michael, Sulby Bridge, Governor's, Bray Hill and others).
 
+**Tonight's export (pre-flight audit 15 Dec: GO for 0.33.0):** (1) `python pipeline/textures.py lap --only c_ad_banner_print`
+on 0.33.0 with config as at the build plus the multiple-of-4 DDS fix (2048 x 410 -> 412), then re-back up; (2) no pipeline
+build during the export (it reads build/lap ~1 h 50); (3) rF2 closed; (4) `python windows/build_mod.py --moddev` > 
+`out/logs/export_v0.33.0.log`, expect "GMT done", "PBR: 90 material files", no "GMT OVER LIMIT"; (5) first load with
+`+trace=3`, exit cleanly; crash after `ps30_IBLStandard` -> `windows/ibl_switch.py --legacy all`. Audit scripts:
+scratchpad `preflight/run_all.sh <build> <tag>`.
 **Card for Chris:** no rule people where both films say nobody (built ON; about 220 fewer people).
 **Waiting on Chris (15 Dec night):** export word; lighting test; fps run; moor brightness, kerb black, Nook bales, tree
 crowns, ivy, hedge and bank faces in game; Street View of 8 direction signs + 34,938 speed limit.
