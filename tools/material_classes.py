@@ -85,7 +85,7 @@ def raceday_class(mat):
         return "rw", True
     if mat in ("bld_wall", "race_pad"):        # race_pad: aged blocks (a run) and pole pads (points), as the atlas
         return "atlas", True
-    if mat.startswith(("air_fence", "af_ad")):
+    if mat.startswith(("air_fence", "af_ad", "af_banner")):   # af_banner_print (0.31.0): the banner print on padding
         return "pad", True
     if mat in ("fence_mesh", "fence_heras"):
         return "fence", True

@@ -81,4 +81,4 @@ def active():
     B = yaml.safe_load((ROOT / "config/materials.yaml").read_text(encoding="utf-8")).get("texture_budget") or {}
     if not B.get("enabled", False):
         return []
-    return [n for n, e in (B.get("items") or {}).items() if (e or {}).get("on", True)]
+    return [n for n, e in (B.get("items") or {}).items() if item_on(e)]   # (was .get("on"): listed moor_value when off)

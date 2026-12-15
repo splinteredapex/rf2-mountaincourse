@@ -41,6 +41,7 @@ def test_race_pad_counts_as_blocks():
     assert accuracy_check.built_class("RaceDay", "race_pad") == "blocks"
     assert raceday_check.mat_class("race_pad") == "atlas"          # blocks when it runs 6 m or more, low
     assert accuracy_check.built_class("Walls", "wall_mtn_white") == "wall"
+    assert raceday_class("af_banner_print") == ("pad", True)     # 0.31.0's banner print on padding: unclassified then
 
 
 def test_unknown_materials_are_reported(tmp_path, capsys):
@@ -81,3 +82,51 @@ def test_folded_person_cards_count_once():
     assert len(got) == 1 and abs(got[0][0] - 0.445) < 0.01 and abs(got[0][1] - 0.09) < 0.01
     flat = [q(b0, b2), q(b0, b2, back=True)]                     # the card up to 0.19.2
     assert raceday_check._people(flat) == [(0.445, 0.0)]
+
+
+def test_film_class_guard_stops_new_materials(monkeypatch):
+    """review-v0.31.0 plan item 10: a RaceDay, Walls or Furniture material with no film-check class stops the build when
+    its mesh is made (scenery.Layer.mesh), not at the film check after the build."""
+    import surface_check
+    monkeypatch.setattr(surface_check, "_film_seen", set())
+    monkeypatch.setattr(surface_check, "_film_on", True)
+    for kind, mat in (("Walls", "stone_wall"), ("Walls", "bank#2"), ("RaceDay", "race_pad"), ("RaceDay", "air_fence_blue"),
+                      ("Furniture", "kerb"), ("Gizmos", "whatever"), ("Crowds", "crowd")):
+        surface_check.film_class_guard(kind, mat)                  # classified, or not a guarded kind
+    with pytest.raises(SystemExit, match="material wall_new: a Walls mesh with no film-check class"):
+        surface_check.film_class_guard("Walls", "wall_new")
+    with pytest.raises(SystemExit, match="material pad_new: a RaceDay mesh"):
+        surface_check.film_class_guard("RaceDay", "pad_new")
+    monkeypatch.setattr(surface_check, "_film_seen", set())
+    monkeypatch.setattr(surface_check, "_film_on", False)       # config/track.yaml checks.film_class_guard: false
+    surface_check.film_class_guard("Walls", "wall_new")
+    assert surface_check.film_class_on(ROOT) is True               # on in the committed config
+
+
+def test_film_class_guard_in_layer_mesh(monkeypatch):
+    """The guard is wired into scenery.Layer.mesh, so every generator that opens a mesh goes through it."""
+    import scenery
+    import surface_check
+    monkeypatch.setattr(surface_check, "_film_seen", set())
+    monkeypatch.setattr(surface_check, "_film_on", True)
+    monkeypatch.setattr(surface_check, "guard", lambda kind, material: None)   # the surface guard would stop it first
+    lay = scenery.Layer(lambda e, n: 0)
+    lay.mesh("Walls", "stone_wall", 0.0, 0.0)
+    with pytest.raises(SystemExit, match="film-check class"):
+        lay.mesh("Walls", "wall_brand_new", 0.0, 0.0)
+
+
+def test_built_section_materials_are_classified():
+    """Every (prefix, material) in the latest lap backup's objects.csv that the guard covers is classified (skipped when
+    no backup is on this machine)."""
+    import csv
+    import surface_check
+    backups = sorted((ROOT / "out/backup").glob("build_lap_v0.*/objects.csv")) if (ROOT / "out/backup").exists() else []
+    if not backups:
+        pytest.skip("no lap backup")
+    bad = set()
+    for r in csv.DictReader(open(backups[-1], encoding="utf-8")):
+        kind = r["name"].split("_")[0]
+        if kind in surface_check.FILM_CLASS_KINDS and not surface_check.film_class_known(kind, r["material"]):
+            bad.add((kind, r["material"]))
+    assert not bad, sorted(bad)

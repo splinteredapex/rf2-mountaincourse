@@ -21,7 +21,12 @@ predict the game, not to flatter or understate it.
 
 Still not modelled: the mist shells' haze, the game's IBL probe and reflections, fog and haze (`.gdb`), mipmaps and anisotropic filtering,
 MSAA, the game's sky and clouds, the IBL materials' own normal maps, Solid-versus-Texture shadow casters (all cut-out
-materials cast their leaf shape). Python side: about 60 s a station (it reads every OBJ the view needs, the
+materials cast their leaf shape). **Sheen on legacy materials** (15 Dec, edge faces v2): every legacy material is a
+Principled BSDF at roughness 0.85 with Blender's default specular (IOR level 0.5), so at a grazing angle its Fresnel
+reflects the sky: the sky-facing crown of a tall hedge reads pale grey-green (59,400 L, render with and without that
+specular), which looks like a lichened rock top. The game's legacy bump shader has a flat 0.08 Blinn specular and no
+Fresnel; 0.32.0+ draws hedges and banks on L2IBLSTANDARD, which does have Fresnel, at the Mr map's roughness (0.8-0.95).
+So the grey is stronger offline than in the game, but not absent there: judge hedge tops in the game. Python side: about 60 s a station (it reads every OBJ the view needs, the
 128 MB horizon file included); Blender 15-30 s.
 
 ## How close it comes to the game (v16q captures, 5 stations)

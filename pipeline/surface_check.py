@@ -3,7 +3,8 @@
     python pipeline/surface_check.py            (also run by build_track.py before anything is built)
 
 rf2_files.py checks this on the finished objects, about 40 minutes into a build (review-v0.20.0: 0.20.0 stopped at its
-last step on "material metal: no surface in config/surfaces.yaml"). Two earlier checks, with the same message:
+last step on "material metal: no surface in config/surfaces.yaml"). Two earlier checks, with the same message, and a third
+for the film checks:
 
 1. tables(): before anything is built, the materials the generators' tables can put into a collidable kind (the road
    surfaces, the ground classes, the roadside, race-day and film-survey edges, the atlas and textured building families,
@@ -11,6 +12,12 @@ last step on "material metal: no surface in config/surfaces.yaml"). Two earlier 
 2. Guard (scenery.Layer.mesh calls guard()): the first time any generator opens a mesh of a collidable kind in a
    material with no surface, the build stops there, not at the scene write. Stricter than rf2_files.py, which lets a
    solid beyond collision.solid_reach_m go without one: every material a solid kind carries may stand within reach.
+
+3. Film-class guard (film_class_guard, also from scenery.Layer.mesh; review-v0.31.0 plan item 10): a RaceDay, Walls or
+   Furniture mesh in a material tools/material_classes.py has no rule for stops the build at once, so a new material is
+   classified (an edge class or a known non-edge) before it reaches the film check, where it used to show only as an
+   "unclassified" count after the whole build (0.29.0 bld_brand, 0.30.0 bld_metalroof). config/track.yaml
+   `checks.film_class_guard` (true; false = report nothing, as before).
 
 Materials in VISUAL_ONLY are preview colours (scenery.COLOURS) never drawn in a collidable kind; if one starts being,
 the guard catches it.
@@ -98,6 +105,43 @@ def guard(kind: str, material: str):
         _known = known()
     if material not in _known:
         sys.exit(MESSAGE.format(m=material) + f" (a {kind} mesh; stopped as soon as it was made, pipeline/surface_check.py)")
+
+
+FILM_CLASS_KINDS = ("RaceDay", "Walls", "Furniture")
+FILM_MESSAGE = ("material {m}: a {k} mesh with no film-check class in tools/material_classes.py (add it to an edge class "
+                "or a known non-edge set)")
+_film_on: bool | None = None
+_film_seen: set = set()
+
+
+def film_class_known(kind: str, material: str) -> bool:
+    """True when the film checks (tools/accuracy_check.py, tools/raceday_check.py) have a rule for this object: its OBJ
+    name is <kind>_<n>_<material>, a split adds #2 (written _2), which material_classes.base() strips."""
+    if str(ROOT / "tools") not in sys.path:
+        sys.path.insert(0, str(ROOT / "tools"))
+    from material_classes import edge_class, raceday_class
+    mat = str(material).split("#")[0]
+    if not edge_class(kind, mat)[1]:
+        return False
+    return kind != "RaceDay" or raceday_class(mat)[1]
+
+
+def film_class_on(root: Path = ROOT) -> bool:
+    cfg = yaml.safe_load((root / "config/track.yaml").read_text(encoding="utf-8")) or {}
+    return bool((cfg.get("checks") or {}).get("film_class_guard", True))
+
+
+def film_class_guard(kind: str, material: str):
+    """Called by scenery.Layer.mesh for every new (kind, material): stop at once if a RaceDay, Walls or Furniture mesh
+    has a material the film checks cannot classify."""
+    global _film_on
+    if kind not in FILM_CLASS_KINDS or (kind, material) in _film_seen:
+        return
+    _film_seen.add((kind, material))
+    if _film_on is None:
+        _film_on = film_class_on()
+    if _film_on and not film_class_known(kind, material):
+        sys.exit(FILM_MESSAGE.format(m=material, k=kind) + " (stopped as soon as it was made, pipeline/surface_check.py)")
 
 
 def main():

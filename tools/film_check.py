@@ -255,6 +255,17 @@ def cell_heights(g, o, z):
     return res
 
 
+def _row_switch_on(r):
+    """A data/edge_heights_film.csv row naming a `switch` counts only while config/course.yaml scenery.<switch> is on
+    (as pipeline/scenery.py draws it; 15 Dec, mountain faces pass)."""
+    sw = (r.get("switch") or "").strip()
+    if not sw:
+        return True
+    import yaml
+    sc = (yaml.safe_load((ROOT / "config/course.yaml").read_text(encoding="utf-8")) or {}).get("scenery") or {}
+    return bool(sc.get(sw, True))
+
+
 def heights(build, out, growth=True):
     """Built height of hedges, banks and walls against the film survey's height class (see the module docstring).
     Returns {class: (n, share within %)} and writes out/heights.csv. SEEN: the class (film rows); the build side is
@@ -337,14 +348,20 @@ def heights(build, out, growth=True):
     framed = {}
     fpath = ROOT / "data/edge_heights_film.csv"
     for r in (csv.DictReader(open(fpath, encoding="utf-8")) if fpath.exists() else []):
-        if str(r.get("enabled") or "true").strip().lower() == "false":
+        if str(r.get("enabled") or "true").strip().lower() == "false" or not _row_switch_on(r):
             continue
         s0, s1 = sorted((float(r["from_m"]), float(r["to_m"])))
         for sd in ("L", "R") if r["side"] == "B" else (r["side"],):
             for b_ in range(int(s0 // 10), int(np.ceil(s1 / 10))):
                 if lo_b <= b_ <= hi_b:
+                    fh_ = float(r["height_m"])
+                    if (r.get("ramp_in_m") or "").strip():
+                        # the row's own ramp in (review-v0.31.0 finding 5, Handley's): the frame height at the cell's middle
+                        ri_ = float(r["ramp_in_m"])
+                        h0_ = float(r.get("ramp_in_h_m") or 0.0)
+                        fh_ = h0_ + (fh_ - h0_) * min(1.0, max(0.0, (b_ * 10 + 5 - s0) / max(ri_, 0.1)))
                     film[(b_, sd)] = {"value": r["value"], "height": "frame", "notes": r.get("notes") or "",
-                                      "film": r.get("film", ""), "_frame_h": float(r["height_m"])}
+                                      "film": r.get("film", ""), "_frame_h": round(fh_, 2)}
                     framed[(b_, sd)] = True
     rows, score, misses = [], {}, []
     for (b_, sd), r in sorted(film.items()):

@@ -39,6 +39,7 @@ import math
 from pathlib import Path
 import numpy as np
 import shapely
+import shapely.affinity
 import shapely.ops
 import yaml
 from shapely.geometry import Point
@@ -64,6 +65,7 @@ class Landmarks:
         for it in self.items:
             it["_found"] = []
             apply_remodel(it)                        # `remodel:` on (default): its keys replace the entry's (14 Dec)
+            swap_looks(sc, it)                       # `looks_when: {switch, swap}` (15 Dec, pass E)
             if not switched_on(sc, it):              # `switch: <scenery key>` off: as if enabled: false (14 Dec)
                 it["enabled"] = False
             kind = it.get("type", "building")
@@ -72,6 +74,29 @@ class Landmarks:
                     if idx not in self.by_building:
                         self.by_building[idx] = it
                         it["_found"].append(idx)
+        self._move_to_road()
+
+    def _move_to_road(self):
+        """`move_to_road: {m, switch}` on a building entry: its mapped outline moved m metres straight towards the road
+        (15 Dec, landmark pass E: the Cronk-ny-Mona house stands 18 m back on the map where the 2023 onboard shows it
+        just above the road wall). ESTIMATED by its entry's notes; the lookups are rebuilt so every later step (edges,
+        trees, dressing) sees the moved outline."""
+        sc, moved = self.sc, False
+        for it in self.items:
+            mv = it.get("move_to_road")
+            if not mv or not it.get("_found") or it.get("enabled", True) is False or not switched_on(sc, mv):
+                continue
+            for idx in it["_found"]:
+                r, g = sc.buildings[idx]
+                c = g.centroid
+                i, o, _ = self.surface.station_offset(np.array([c.x]), np.array([c.y]))
+                i, o = int(i[0]), float(o[0])
+                nrm = np.array([-self.surface.tn[i], self.surface.te[i]]) * np.sign(o)    # away from the road
+                d = -nrm * float(mv.get("m", 0.0))
+                sc.buildings[idx] = (r, shapely.affinity.translate(g, xoff=float(d[0]), yoff=float(d[1])))
+                moved = True
+        if moved:
+            sc._prepare_building_context()
 
     # ------------------------------------------------------------------ matching
     def _station_index(self, ref):
@@ -104,6 +129,8 @@ class Landmarks:
             return []
         if it.get("station_ref") is not None:
             a, b = (it["station_ref"] if isinstance(it["station_ref"], list) else [it["station_ref"]] * 2)
+            if max(float(a), float(b)) < float(sc.st[0]) - 30.0 or min(float(a), float(b)) > float(sc.st[-1]) + 30.0:
+                return []                       # outside this section (the clamped index matched the end's buildings, 15 Dec)
             i0, i1 = self._station_index(a), self._station_index(b)
             out = []
             for i, g in enumerate(sc._bpolys):
@@ -1288,6 +1315,28 @@ def apply_remodel(it):
     return it
 
 
+def swap_looks(sc, it):
+    """`looks_when: {switch: key, swap: {old_look: new_look}}`: while the scenery switch is on, every look named in swap
+    is replaced in the entry's style and model_opts (15 Dec, landmark pass E: the Hairpin and Hillberry roofs in the
+    darker tile_dark_brown the 2023 onboard shows, the lap's other tile_brown roofs unchanged)."""
+    lw = it.get("looks_when")
+    if not lw or it.get("_looks_swapped") or not switched_on(sc, lw):
+        return it
+    sw = dict(lw.get("swap") or {})
+
+    def rep(x):
+        if isinstance(x, dict):
+            return {k: rep(v) for k, v in x.items()}
+        if isinstance(x, list):
+            return [rep(v) for v in x]
+        return sw.get(x, x) if isinstance(x, str) else x
+    for k in ("style", "model_opts"):
+        if k in it:
+            it[k] = rep(it[k])
+    it["_looks_swapped"] = True
+    return it
+
+
 def switched_on(sc, it):
     """False when the entry names a scenery switch (`switch: crosby_coop`, config/course.yaml scenery) that is off, so a
     group of entries (a building, its signs and its car park) comes and goes together. Default on.
@@ -1296,6 +1345,8 @@ def switched_on(sc, it):
     key = it.get("switch")
     if not key:
         return True
+    if isinstance(key, (list, tuple)):          # every key must hold (a pass-E fix on a remodel: [remodel_x, fix_y])
+        return all(switched_on(sc, {"switch": k}) for k in key)
     key = str(key)
     if key.startswith("!"):
         return not bool((getattr(sc, "c", None) or {}).get(key[1:], True))
@@ -1307,21 +1358,35 @@ def split_parts(it, poly, surface):
     a pub or hotel whose ranges stand at different heights under one mapped outline (The Mitre: a low wing, the
     OKELL'S range and the taller THE MITRE range). cuts_m are metres from the end reached first along the lap; each
     part's `style` and `model_opts` are laid over the entry's own (a part may set `model: null` for none, or
-    `skip: true`). Returns [(polygon, entry)] in lap order. MEASURED: the outline. ESTIMATED: where the cuts fall."""
+    `skip: true`). Returns [(polygon, entry)] in lap order. MEASURED: the outline. ESTIMATED: where the cuts fall.
+    `from_bearing_deg: 180` cuts across the short axis instead, cuts_m from the side facing that bearing (15 Dec)."""
     sp = it.get("split") or {}
     fr = Frame(poly)
-    ends = [fr.to_world(np.array([s_ * fr.L]), np.array([0.0]))[0] for s_ in (-1, 1)]
-    ks = [float(surface.station_offset(np.array([p[0]]), np.array([p[1]]))[0][0]) for p in ends]
-    sgn = 1.0 if ks[1] >= ks[0] else -1.0                       # +u runs with the lap
-    cuts = [(-fr.L + float(c_)) * sgn for c_ in sp.get("cuts_m", [])]
+    across = sp.get("from_bearing_deg") is not None              # cut across the short axis instead (15 Dec)
+    if across:
+        # bands across the outline's short axis, measured from the side facing from_bearing_deg (Ballacraine: the
+        # tall front block facing the riders coming and the lower back range behind it along the road)
+        bb = np.array([math.sin(math.radians(float(sp["from_bearing_deg"]))), math.cos(math.radians(float(sp["from_bearing_deg"])))])
+        along_u = abs(float(np.dot(fr.u, bb))) > abs(float(np.dot(fr.v, bb)))   # a near-square outline: the axis that faces it
+        ax_ = fr.u if along_u else fr.v
+        sgn = -1.0 if float(np.dot(ax_, bb)) > 0 else 1.0       # the cut axis runs away from that side
+        half = fr.L if along_u else fr.W
+        across = "v" if not along_u else "u"
+    else:
+        ends = [fr.to_world(np.array([s_ * fr.L]), np.array([0.0]))[0] for s_ in (-1, 1)]
+        ks = [float(surface.station_offset(np.array([p[0]]), np.array([p[1]]))[0][0]) for p in ends]
+        sgn = 1.0 if ks[1] >= ks[0] else -1.0                   # +u runs with the lap
+        half = fr.L
+    cuts = [(-half + float(c_)) * sgn for c_ in sp.get("cuts_m", [])]
     cuts = sorted(cuts) if sgn > 0 else sorted(cuts, reverse=True)
-    bounds = [-sgn * (fr.L + 5.0)] + cuts + [sgn * (fr.L + 5.0)]
+    bounds = [-sgn * (half + 5.0)] + cuts + [sgn * (half + 5.0)]
     out = []
     specs = list(sp.get("parts") or [])
     for i in range(len(bounds) - 1):
         a, b = sorted((bounds[i], bounds[i + 1]))
-        band = shapely.Polygon([tuple(fr.to_world(np.array([u_]), np.array([v_]))[0]) for u_, v_ in
-                                ((a, -fr.W - 50), (b, -fr.W - 50), (b, fr.W + 50), (a, fr.W + 50))])
+        quad = ((-fr.L - 50, a), (fr.L + 50, a), (fr.L + 50, b), (-fr.L - 50, b)) if across == "v" else \
+            ((a, -fr.W - 50), (b, -fr.W - 50), (b, fr.W + 50), (a, fr.W + 50))
+        band = shapely.Polygon([tuple(fr.to_world(np.array([u_]), np.array([v_]))[0]) for u_, v_ in quad])
         part = poly.intersection(band)
         if part.is_empty:
             continue

@@ -120,12 +120,42 @@ def white_chairs_on():
 def seated_cells(white=False):
     """The seated cells to draw from: the white-chair cells for film.busy.seated rows, the others elsewhere."""
     if not white_chairs_on():
-        return SEATED
-    return sorted(WHITE_CHAIR_CELLS) if white else [i for i in SEATED if i not in WHITE_CHAIR_CELLS]
+        return sorted(CAMP_CUT_CELLS) if chair_back_cfg() else SEATED
+    if white:
+        return sorted(WHITE_CHAIR_CELLS)
+    if chair_back_cfg():                    # people.chair_back: low-backed camping chairs and the white monoblocs
+        return sorted(set(CAMP_CUT_CELLS) | set(WHITE_CHAIR_CELLS))
+    return [i for i in SEATED if i not in WHITE_CHAIR_CELLS]
 
 
-def _whiten_chair(img, hue, tol, smin, white=(0.86, 0.86, 0.84)):
-    """img (RGBA floats) with the chair's pixels (its hue, saturated) turned white plastic, keeping their shading."""
+# The chair's form (15 Dec, review-v0.30.0 finding 1): the rendered seated people sit on folding camping chairs whose
+# fabric back is a 0.52 m panel to 1.09 m, as high as the sitter's shoulders and above a child's head. Dark, it reads as
+# a chair; white, it read from the saddle as a white board behind each person. The film's chairs are white monobloc
+# garden chairs (SEEN 2023 82.28 s, crop: low backs at the sitters' shoulder blades, arms, splayed white legs, grass
+# between them). crowds.yaml film.busy.seated.monobloc: the white chair's back is cut to back_top_m and narrowed to
+# back_half_w_m either side of the sitter's centre, its top corners rounded (corner_m). ESTIMATED: 0.82 m and 0.24 m
+# (a common monobloc: back top 0.80-0.88 m, back 0.42-0.48 m wide). false = as 0.30.0 (the full camping-chair back).
+MONOBLOC = {"back_top_m": 0.82, "back_half_w_m": 0.24, "corner_m": 0.08}
+
+
+def monobloc_cfg():
+    """crowds.yaml film.busy.seated.monobloc: None when off, else MONOBLOC updated from the config's dict."""
+    sc_ = ((((_cfg().get("film") or {}).get("busy") or {}).get("seated")) or {})
+    m = sc_.get("monobloc", True)
+    if m is False or os.environ.get("CROWD_MONOBLOC", "1") == "0":
+        return None
+    out = dict(MONOBLOC)
+    if isinstance(m, dict):
+        if not m.get("enabled", True):
+            return None
+        out.update({k: float(v) for k, v in m.items() if k in MONOBLOC})
+    return out
+
+
+def _whiten_chair(img, hue, tol, smin, white=(0.86, 0.86, 0.84), form=None):
+    """img (RGBA floats) with the chair's pixels (its hue, saturated) turned white plastic, keeping their shading.
+    form (monobloc_cfg()): the chair pixels above the monobloc's back, or beside its narrower back, are cut away. The
+    cell is a 1 x 2 m card (its height is 2 m), feet at the bottom row."""
     import matplotlib.colors as mc
     rgb = np.clip(img[..., :3], 0, 1)
     hsv = mc.rgb_to_hsv(rgb)
@@ -136,6 +166,67 @@ def _whiten_chair(img, hue, tol, smin, white=(0.86, 0.86, 0.84)):
     lum = np.clip(hsv[..., 2] / float(np.median(hsv[..., 2][m])), 0.4, 1.25)[..., None] * np.array(white)
     out = img.copy()
     out[..., :3] = np.where(m[..., None], np.clip(lum, 0, 1), rgb)
+    if form:
+        h, w = img.shape[:2]
+        ppm = h / 2.0
+        zz = (h - 1 - np.arange(h))[:, None] / ppm                 # height above the feet, m
+        cols = np.where(m.any(0))[0]
+        cx = (cols.min() + cols.max()) / 2.0 if len(cols) else w / 2.0
+        xx = np.abs(np.arange(w)[None, :] - cx) / ppm               # sideways from the chair's centre, m
+        top, hw_, r = form["back_top_m"], form["back_half_w_m"], form["corner_m"]
+        # the back (above the arms, 0.62 m) narrowed; its top corners rounded with radius r
+        back = zz > 0.62
+        dx_, dz_ = np.maximum(xx - (hw_ - r), 0.0), np.maximum(zz - (top - r), 0.0)
+        cut = (zz > top) | (back & (xx > hw_)) | (back & (dx_ * dx_ + dz_ * dz_ > r * r))
+        cut = cut & m
+        out[..., 3] = np.where(cut, 0.0, out[..., 3])
+    return out
+
+
+# The camping chairs' backs (review-v0.31.0 finding 6: St Ninian's 600 L, Rhencullen, Handley's: the seated card's
+# 0.62 m red, blue or grey fabric back, top 1.09 m and 0.52 m wide, reads from the saddle as a coloured board behind
+# the sitter's head, lap-wide, not only Braddan's white chairs). crowds.yaml people.chair_back: the seated cells whose
+# clothes share no colour with their chair (CAMP_CUT_CELLS: cell -> chair hue, hue tolerance, least saturation) get the
+# chair's back cut above back_top_m and beyond back_half_w_m, corners rounded (a low back at the shoulder blades, hidden
+# by the sitter); the cells whose shirt matches the chair (grey on grey, red on red, blue on blue: a cut would hole the
+# shirt) are not drawn, and the white monobloc cells (already cut, film.busy.seated.monobloc) join the seated mix
+# lap-wide (white garden chairs are common in the gardens along the course: ESTIMATED). SEEN: the board in the 0.31.0
+# renders. ESTIMATED: 0.84 m / 0.26 m. false (or CROWD_CHAIR_BACK=0) = as 0.32.0. The 3D chairs (life3d.chair) are 0.89 m.
+CHAIR_BACK = {"back_top_m": 0.84, "back_half_w_m": 0.26, "corner_m": 0.07}
+CAMP_CUT_CELLS = {65: (0.6, 0.06, 0.3), 69: (0.6, 0.06, 0.3), 73: (0.0, 0.04, 0.35)}
+
+
+def chair_back_cfg():
+    """crowds.yaml people.chair_back: None when off, else CHAIR_BACK updated from the config's dict."""
+    m = ((_cfg().get("people") or {}).get("chair_back"))
+    if not isinstance(m, dict) or not m.get("enabled", False) or os.environ.get("CROWD_CHAIR_BACK", "1") == "0":
+        return None
+    out = dict(CHAIR_BACK)
+    out.update({k: float(v) for k, v in m.items() if k in CHAIR_BACK})
+    return out
+
+
+def _cut_chair_back(img, hue, tol, smin, form):
+    """img (RGBA floats) with its chair's back (its hue, saturated) cut to form, colours kept (_whiten_chair's cut)."""
+    import matplotlib.colors as mc
+    rgb = np.clip(img[..., :3], 0, 1)
+    hsv = mc.rgb_to_hsv(rgb)
+    dh = np.abs(((hsv[..., 0] - hue + 0.5) % 1.0) - 0.5)
+    m = (dh < tol) & (hsv[..., 1] > smin) & (img[..., 3] > 0.05)
+    if not m.any():
+        return img
+    h, w = img.shape[:2]
+    ppm = h / 2.0
+    zz = (h - 1 - np.arange(h))[:, None] / ppm
+    cols = np.where(m.any(0))[0]
+    cx = (cols.min() + cols.max()) / 2.0
+    xx = np.abs(np.arange(w)[None, :] - cx) / ppm
+    top, hw_, r = form["back_top_m"], form["back_half_w_m"], form["corner_m"]
+    back = zz > 0.62
+    dx_, dz_ = np.maximum(xx - (hw_ - r), 0.0), np.maximum(zz - (top - r), 0.0)
+    cut = ((zz > top) | (back & (xx > hw_)) | (back & (dx_ * dx_ + dz_ * dz_ > r * r))) & m
+    out = img.copy()
+    out[..., 3] = np.where(cut, 0.0, out[..., 3])
     return out
 
 
@@ -834,11 +925,17 @@ def _atlas(seed=7, k=1) -> np.ndarray:
             put(f"s{i}", img)
             big = np.asarray(Image.fromarray((img * 255).astype(np.uint8), "RGBA").resize((256, 512), Image.LANCZOS), float) / 255
             put(f"p{i}", big)
+    cb_ = chair_back_cfg()
+    if cb_:
+        for i, (h_, t_, s_) in CAMP_CUT_CELLS.items():
+            for nm_ in (f"p{i}", f"s{i}"):
+                x, y, w, h = CELLS[nm_]
+                out[y:y + h, x:x + w] = _cut_chair_back(out[y:y + h, x:x + w], h_, t_, s_, cb_)
     if white_chairs_on():
         for i, (h_, t_, s_) in WHITE_CHAIR_CELLS.items():
             for nm_ in (f"p{i}", f"s{i}"):
                 x, y, w, h = CELLS[nm_]
-                out[y:y + h, x:x + w] = _whiten_chair(out[y:y + h, x:x + w], h_, t_, s_)
+                out[y:y + h, x:x + w] = _whiten_chair(out[y:y + h, x:x + w], h_, t_, s_, form=monobloc_cfg())
     mpath = ROOT / "assets/crowd/marshals.png"
     if (marshal_cfg().get("look") or {}).get("enabled", True) and mpath.exists():
         # the course marshals (tools/render_marshals.py): orange overalls or jackets, caps, radios; standing, arms
@@ -1126,6 +1223,14 @@ class Life:
         self.weak_cells = self.film.weak_empty(we_.get("match", "out of frame")) \
             if self.film_on and self.film is not None and we_.get("enabled", False) else set()
         self.weak_share = float(we_.get("share", 0.5))
+        # film.sure_empty (review-v0.31.0 finding 8, card 1, recommended option): where both films log nobody at high
+        # confidence over a 10 m cell (and the race-day film's "nobody" has no caveat), the rule spot crowd keeps
+        # nobody there, not film.spot_when_film_empty. The same thinning stream decides. Empty = as 0.32.0.
+        se_ = (self.c.get("film") or {}).get("sure_empty") or {}
+        self.sure_cells = self.film.sure_empty(tuple(se_.get("confidence", ["high"])), weak=self.weak_cells) \
+            if self.film_on and self.film is not None and se_.get("enabled", False) \
+            and os.environ.get("CROWD_SURE_EMPTY", "1") != "0" else set()
+        self._need_seen = False             # film.cap.top_up.floor.seen_only: a try a rider would not see is not drawn
         # edges.support.wall_top (0.31, review-v0.29.0 finding 3: Handley's 19,120 R, film 2023 399.4 s "2-3 seated on
         # raised wall top behind steel railing", placed nobody behind the 3.3-3.6 m wall): where a film row says the people
         # are on the wall top, the support behind the wall is raised to the wall's own top (not show_above_m below it), past
@@ -1385,10 +1490,19 @@ class Life:
         if thin_ is not None and self.weak_cells and ("LR"[c_], int(self.sc.st[j_] // 10)) in self.weak_cells:
             thin_ = max(thin_, self.weak_share)
             self.dbg["film_empty_weak_tried"] = self.dbg.get("film_empty_weak_tried", 0) + 1
+        if thin_ is not None and self.sure_cells and ("LR"[c_], int(self.sc.st[j_] // 10)) in self.sure_cells:
+            thin_ = 0.0                     # film.sure_empty: both films sure nobody stands here
+            self.dbg["film_sure_empty_dropped"] = self.dbg.get("film_sure_empty_dropped", 0) + 1
         if thin_ is not None and float(self.thin_rng.random()) >= thin_:
             # film.spot_when_film_empty: a rule spot person where the films show nobody, not kept (after every self.rng
             # draw of this person, so the rest of the build draws as at 1.0)
             self.dbg["film_empty_thinned"] = self.dbg.get("film_empty_thinned", 0) + 1
+            return
+        if self._need_seen and u_ > 0.0 and self.sight_margin(j_, c_, u_, float(z) - 0.03, 1.2 if k in SEATED else None,
+                                                             strict=False) < 0.0:
+            # film.cap.top_up.floor.seen_only (review-v0.31.0 finding 3): the floor adds people for a rider to see; a
+            # try whose head the saddle would not see (the vis test below) is not drawn (Ballaugh 28,020 L: 30 kept)
+            self.dbg["film_floor_hidden_dropped"] = self.dbg.get("film_floor_hidden_dropped", 0) + 1
             return
         m = self.mesh("Crowds", x, y)
         if wave is None and self.life3d_person(x, y, z, f, face, k, s, j_, c_, u_, hint):
@@ -1565,6 +1679,26 @@ class Life:
     def sf_step_on(self):
         return bool(self.sf_step_cfg())
 
+    def sf_behind_wall(self, j):
+        """crowds.yaml film.busy.start_finish.step.behind_wall at station j: {} off or outside the start-line wall
+        (config/track.yaml grandstand.exit_wall, from_m-to_m), else the config with wall_back_m (the wall's back face,
+        metres beyond the strip: beyond_strip_m + width_m / 2). Review-v0.30.0 finding 2: the step's front stood
+        0.15 m in front of the wall (front_beyond_strip_m 0.6 against the wall's near face at 0.75), so the rider saw a
+        0.6-0.7 m concrete band under the wall, and the step raised to 0.58-0.73 m showed the crowd from the waist up
+        where the film (2023 14.06 s) shows them chest-up in two or three rows. CROWD_SF_WALL=0 = as 0.30.0."""
+        bw = (self.sf_step_cfg().get("behind_wall") or {})
+        if not bw.get("enabled", False) or os.environ.get("CROWD_SF_WALL", "1") == "0":
+            return {}
+        xw = (getattr(self.sc, "gs", None) or {}).get("exit_wall") or {}
+        if not xw.get("enabled", False):
+            return {}
+        st_ = float(self.sc.st[j])
+        lap_ = float(getattr(self.sc, "lap_m", None) or (self.sc.st[-1] - self.sc.st[0] + self.d.step))
+        rel_ = st_ - lap_ if st_ > lap_ / 2 else st_
+        if not (float(xw.get("from_m", 0.0)) - 1.0 <= rel_ <= float(xw.get("to_m", 0.0)) + 1.0):
+            return {}
+        return {**bw, "wall_back_m": float(xw.get("beyond_strip_m", 0.4)) + float(xw.get("width_m", 0.5)) / 2}
+
     def sf_step(self, j, col, u=None):
         """film.busy.start_finish.step at station j, side col (the pit side in the pit rows): (front face, depth, top z,
         "step"), made once per station and side and drawn by draw_supports with the supports. Glencrutchery Road
@@ -1588,6 +1722,11 @@ class Life:
         strip = mu_ - ap_                                       # the pit strip's width here
         far_ = strip + float(cf.get("front_beyond_strip_m", 0.6))
         dep = float(cf.get("depth_m", 4.0))
+        bw_ = self.sf_behind_wall(j)
+        if bw_:
+            # behind_wall: the step's front behind the start-line wall's back face, its depth the rows'
+            far_ = strip + bw_["wall_back_m"] + float(bw_.get("gap_m", 0.05))
+            dep = float(bw_.get("first_row_m", 0.35)) + float(bw_.get("row_pitch_m", 0.55)) * (int(bw_.get("rows", 3)) - 1) + 0.45
         ok_ = 0.0
         for q in np.arange(0.3, dep + 0.01, 0.5):               # clear of buildings (the Grandstand) along its depth
             x, y, *_ = self.pos(j, col, far_ + q)
@@ -1607,7 +1746,21 @@ class Life:
         need_ = float(cf.get("clear_m", 0.0))
         if cf.get("test_back", False):
             u_ = far_ + dep - 0.45
-        if self.sight_on:
+        if bw_ and self.sight_on:
+            # behind_wall: raised (0.05 m at a time) until a rider sees the back row from chest_m above its feet up, over
+            # the wall at its drawn height (level top: no edge_scale / edge_add_m, which allow for a wandering top)
+            u_ = far_ + dep - 0.45
+            for k_ in range(int(round(float(cf.get("raise_max_m", 0.3)) / 0.05)) + 1):
+                if self.sight_margin(j, col, u_, top + 0.05 * k_, head=float(bw_.get("chest_m", 1.25)), strict=False,
+                                     true_edges=float(bw_.get("edge_add_m", 0.05))) >= 0.0:
+                    if k_:
+                        self.dbg["sf_step_raised"] = self.dbg.get("sf_step_raised", 0) + 1
+                    top += 0.05 * k_
+                    break
+            else:
+                self.dbg["sf_step_hidden"] = self.dbg.get("sf_step_hidden", 0) + 1
+            self.dbg["sf_step_behind_wall"] = self.dbg.get("sf_step_behind_wall", 0) + 1
+        elif self.sight_on:
             for k_ in range(int(round(float(cf.get("raise_max_m", 0.3)) / 0.1)) + 1):
                 if self.sight_margin(j, col, u_, top + 0.1 * k_, strict=False) >= need_:
                     if k_:
@@ -1631,6 +1784,13 @@ class Life:
             return u, 0.0
         far_, dep_, top, _ = got
         u = float(np.clip(u, far_ + 0.45, far_ + dep_ - 0.45))
+        bw_ = self.sf_behind_wall(j)
+        if bw_:
+            # in rows behind the wall, shoulder to shoulder (SEEN 2023 14.06 s: two to three rows, the front one at the wall)
+            n_ = max(int(bw_.get("rows", 3)), 1)
+            k_ = int(self.rng.integers(n_))
+            u = far_ + float(bw_.get("first_row_m", 0.35)) + float(bw_.get("row_pitch_m", 0.55)) * k_ \
+                + float(self.rng.uniform(-0.08, 0.08))
         self.dbg["sf_step_people"] = self.dbg.get("sf_step_people", 0) + 1
         return u, top - self.pos(j, col, u)[2], (int(j), int(col))
 
@@ -1659,7 +1819,7 @@ class Life:
         return bool(((self.c.get("edges") or {}).get("sight") or {}).get("enabled", False)) \
             and os.environ.get("CROWD_SIGHT", "1") != "0"
 
-    def sight_margin(self, j, col, u, zf, head=None, strict=True):
+    def sight_margin(self, j, col, u, zf, head=None, strict=True, true_edges=None):
         """How far (m) the head of someone with their feet at height zf, u metres beyond the road edge at station j on
         side col, clears what stands between them and a rider (crowds.yaml edges.sight): the eye eye_m above the road
         edge, eye_across times the half-width in from it (the road's middle), look_along_m back along the road; the
@@ -1683,7 +1843,10 @@ class Life:
                 break
             for uk in (g[0], g[1]):
                 us.append(float(uk))
-                hs.append(float(g[2]) * float(s.get("edge_scale", 1.0)) + float(s.get("edge_add_m", 0.0)))
+                if true_edges is not None:          # a level-topped edge drawn at its logged height (+ true_edges m)
+                    hs.append(float(g[2]) + float(true_edges))
+                else:
+                    hs.append(float(g[2]) * float(s.get("edge_scale", 1.0)) + float(s.get("edge_add_m", 0.0)))
         step = float(s.get("ground_step_m", 1.0))
         for uk in np.arange(0.5, u - 0.5, step):    # the drawn ground itself (a crest, the lip of a falling field)
             us.append(float(uk))
@@ -2524,7 +2687,13 @@ class Life:
                         # people drawn at the full density (Life.person, self._thin) instead of lowering the density, so
                         # the build's other draws stay as at 1.0; stands keep their tiers (the films count them there)
                         thin_ = when_empty_ < 1.0 and not mtn_ and kind != "seats"
-                        parts.append((run[cov & (eff == 0)], p if thin_ else p * when_empty_, False))
+                        emp_ = cov & (eff == 0)
+                        if not thin_ and self.sure_cells and (not mtn_ or (fc.get("sure_empty") or {}).get("mountain", True)):
+                            # film.sure_empty where the share is a density (the Mountain, stands): nobody there
+                            sure_ = np.array([("LR"[col], int(sc.st[j_] // 10)) in self.sure_cells for j_ in run], bool)
+                            self.dbg["film_sure_empty_m"] = self.dbg.get("film_sure_empty_m", 0) + int((emp_ & sure_).sum() * d.step)
+                            emp_ = emp_ & ~sure_
+                        parts.append((run[emp_], p if thin_ else p * when_empty_, False))
                         if thin_:
                             thin_ix = parts[-1][0]
                     film_note.append(f"{'LR'[col]}: film covers {100 * cov.mean():.0f} %, people seen on {100 * (cov & (eff > 0)).mean():.0f} %")
@@ -3455,11 +3624,15 @@ class Life:
             fc["left"][key] = min(left0, int(math.ceil(tgt * h - 1e-6)) - v0)
             kind = raceday.PLACE_KIND.get(e["place"], "bank")
             mr_ = float(((self.c.get("film") or {}).get("cap") or {}).get("max_ratio", 1.5))
+            # seen_only (review-v0.31.0 finding 3: Ballaugh 28,020-28,039 L, one film head, 3 placed in a bank, none seen):
+            # the top-up adds people a rider would see, so a try whose head is hidden is not drawn. false = as 0.32.0
+            self._need_seen = bool(cf.get("seen_only", False))
             for _ in range(passes):
                 if fc["left"][key] <= 0 or fc["placed"].get(key, 0) >= mr_ * h:
                     break                   # enough seen, or as many placed (seen or not) as the stretch's budget
                 self.crowd_line(js, col, raceday.PER10[e["den"]] * scale, e["den"], kind, self.mix(kind),
                                 bare_m=raceday.BACK_M.get(e["back"], 2.0), seen=True, place=e["place"])
+            self._need_seen = False
             fc["left"][key] = left0 - (seen_(key) - v0)
             n_str += 1
             n_add += seen_(key) - v0
@@ -3501,9 +3674,14 @@ class Life:
             near = near[(near >= 0) & (near < d.n)]
             order = np.r_[self.rng.permutation(js), self.rng.permutation(near)].astype(int)
             self._seen, self._place_j = (True, kind, e["place"]), e["place"]
+            # seen_only / obey_cap (review-v0.31.0 finding 3, plan 2): only people a rider sees are drawn, and never
+            # more placed on the stretch than film.cap.max_ratio x its heads (the top-up's own budget). Off = as 0.31
+            self._need_seen = bool(cf.get("seen_only", False))
+            cap_n = float(((self.c.get("film") or {}).get("cap") or {}).get("max_ratio", 1.5)) * h \
+                if cf.get("obey_cap", False) else 1e9
             got = 0
             for j in order:
-                if got >= want:
+                if got >= want or fc["placed"].get(key, 0) >= cap_n:
                     break
                 if sc.pit_rows[j] or self.closed[j, col]:
                     continue
@@ -3515,6 +3693,7 @@ class Life:
                     if self.vis and self.vis[-1][0] >= 0.0:
                         got += 1
             self._seen, self._place_j = None, None
+            self._need_seen = False
             added += got
             self.dbg["film_floor_stretches"] = self.dbg.get("film_floor_stretches", 0) + (1 if got else 0)
             self.dbg["film_floor_still_none"] = self.dbg.get("film_floor_still_none", 0) + (0 if got else 1)
@@ -3550,6 +3729,12 @@ class Life:
               f"(not seated: " + ", ".join(f"{k_[11:]} {v_}" for k_, v_ in sorted(self.dbg.items()) if k_.startswith("verge_seat_")) + ")" +
               (f"; edge's near face where too narrow, quartiles {np.round(np.percentile(self._vs_near, [25, 50, 75]), 2).tolist()} m"
                if getattr(self, "_vs_near", None) else ""))
+        # review-v0.31.0 tooling gap 1: a stretch placed far past its heads (film.cap.worst_warn x) is a build warning
+        ww_ = float(((self.c.get("film") or {}).get("cap") or {}).get("worst_warn", 0) or 0)
+        for r in (sorted(rows) if ww_ else []):
+            if r[4] >= 1.0 and r[6] > ww_:
+                print(f"WARNING film cap: stretch {r[0]:.0f}-{r[1]:.0f} {r[2]} placed {r[5]} for {r[4]:.1f} heads "
+                      f"({r[6]:.2f} x, over film.cap.worst_warn {ww_:g} x)")
         # review-v0.26.0 finding 1: a film stretch with 5+ heads where a rider sees nobody is a build warning
         blind = [r for r in rows if r[4] >= 5.0 and r[9] == 0]
         self.dbg["film_cap_blind_stretches"] = len(blind)

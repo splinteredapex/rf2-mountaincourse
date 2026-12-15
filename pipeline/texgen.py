@@ -235,6 +235,34 @@ def moorland(shape, size_m, rng):
     return dict(rgb=norm_rgb(rgb), height=g["height"] + heather * 0.04 + tus * 0.03, rough=np.full(shape, 0.95))
 
 
+def moor_face(shape, size_m, rng, density=1.4, length=(0.08, 0.24), angle_sd=0.30, dead=0.35, under=0.6,
+              relief=0.006, contrast=0.9, clumps=0.14):
+    """Grain for the Mountain's cut-bank faces (moor_bank; mountain faces, 15 Dec 2026): long moor grass hanging down
+    a 30-45 degree face, seen side-on at 2-30 m. The ground's own grain (d_moor, the photo of short grass seen from
+    above, 2 m tile) is pale fibres over dark gaps, and on a face seen square-on its 1 mm speckle and strong normal map
+    read as gravel. Here: blades 6-20 cm, laid along v (up and down the face, as bank grass falls), dense (a few per
+    cent of ground showing), the gaps a shaded green-brown `under` of the blades' mean rather than black, and a
+    shallow relief (normal map). Brightness only when the detail is luma_only (the colour is the macro's and the
+    vertex colour's). SEEN (2023 onboard 44,500 L, 46,600 L, 52,640 L, 53,600 L): grass and heather grown over every
+    face, the blades falling down it. ESTIMATED: lengths, density, angles."""
+    W, H = size_m
+    n = int(W * H * 9000 * density)
+    cols = c("5a7a34", "6b8a3c", "4c6a2c", "7d8f4a", "a39a5c", "8c7f48", "b0a468")
+    wts = [1.0, 1.0, 0.8, 0.6, dead * 2.5, dead * 2.0, dead * 1.2]
+    rgb, hgt, cov = strokes(shape, size_m, n, rng, length, max(2, shape[1] // 900), angle_sd, cols, wts, bend=0.2)
+    base = rgb[cov > 0].mean(0) if (cov > 0).any() else c("5a7a34")[0]
+    rgb = np.where(cov[..., None] > 0, rgb, base * under)
+    rgb = blur(rgb, 0.5)
+    ao = 0.82 + 0.18 * blur(hgt, 2) / (hgt.max() + 1e-9)
+    rgb = norm_rgb(rgb * ao[..., None])
+    rgb = 1.0 + (rgb - 1.0) * contrast         # contrast: the blade-to-gap range (1 = as drawn)
+    # clumps: the grass grows in soft tufts 0.12-0.5 m (lit tops, shaded between; no outline), longer down the face
+    cl = noise(shape, size_m, rng, f_lo=2.0, f_hi=8.0, beta=1.4, aniso=(1.0, 1.45))
+    rgb = rgb * (1 + clumps * np.clip(cl, -2, 2))[..., None]
+    return dict(rgb=norm_rgb(rgb), height=blur(hgt, 1.0) * relief + cl * relief * 1.5,
+                rough=np.full(shape, 0.92))
+
+
 def leaf_litter(shape, size_m, rng, moss=0.25):
     W, H = size_m
     cols = c("6b4a2b", "7d5a32", "8a6a3a", "4f3a24", "9a7b45", "5a5a2a")
@@ -536,14 +564,18 @@ def hedge_mass(shape, size_m, rng, **kw):
     return leafart.hedge_mass(shape, size_m, rng, **kw)
 
 
-DETAIL = {f.__name__: f for f in (leaf_mass, hedge_mass, bark_smooth, bark_birch, bark_plates, tarmac_grain, paint_grain, concrete, grass, moorland, leaf_litter, soil_gravel,
+DETAIL = {f.__name__: f for f in (leaf_mass, hedge_mass, bark_smooth, bark_birch, bark_plates, tarmac_grain, paint_grain, concrete, grass, moorland, moor_face, leaf_litter, soil_gravel,
                                   stone_wall, sod_bank, render, brick, slate_roof, bark, foliage, straw, vinyl,
                                   metal, timber, rock_face, water, flat, chain_link, cladding, boards)}
 
 
 # ----------------------------------------------------------------------------- macro (base) generators
-def macro_ground(shape, size_m, rng, var=0.12, hue=0.06, patches=None):
-    """Large-scale tonal and hue drift across a field or hillside (64 m tile)."""
+def macro_ground(shape, size_m, rng, var=0.12, hue=0.06, patches=None, rough_earth=None):
+    """Large-scale tonal and hue drift across a field or hillside (64 m tile).
+    rough_earth (15 Dec, review-v0.30.0 finding 6: Windy's bare-earth strip was smooth and even where the 2023 film,
+    1077.0 s, shows pale grey-beige earth broken by dark wet hollows, ruts and grass tufts): {wet: share of the ground in
+    dark wet patches, wet_dark: their brightness, mottle: the metre-scale light and dark blotching, tufts: share in
+    green tufts}; drawn after the drift, so a material without it is unchanged."""
     a = noise(shape, size_m, rng, f_lo=0.03, f_hi=0.6, beta=2.4)
     b = noise(shape, size_m, rng, f_lo=0.05, f_hi=1.0, beta=2.0)
     lum = 1 + a * var
@@ -551,6 +583,18 @@ def macro_ground(shape, size_m, rng, var=0.12, hue=0.06, patches=None):
     if patches is not None:
         p = np.clip((noise(shape, size_m, rng, f_lo=0.05, f_hi=0.8, beta=2.2) - 0.6) * 2, 0, 1)
         rgb = mix(rgb, rgb * np.asarray(patches), p)
+    if rough_earth:
+        re_ = dict(rough_earth)
+        mot = noise(shape, size_m, rng, f_lo=0.2, f_hi=1.5, beta=2.0)
+        rgb = rgb * (1 + float(re_.get("mottle", 0.18)) * mot)[..., None]
+        w_ = noise(shape, size_m, rng, f_lo=0.1, f_hi=0.9, beta=2.4)
+        thr = np.quantile(w_, 1.0 - float(re_.get("wet", 0.2)))
+        wet = np.clip((w_ - thr) * 4.0, 0, 1)
+        rgb = mix(rgb, rgb * float(re_.get("wet_dark", 0.68)), wet[..., None] * np.ones(3))
+        t_ = noise(shape, size_m, rng, f_lo=0.3, f_hi=1.5, beta=1.8)
+        tthr = np.quantile(t_, 1.0 - float(re_.get("tufts", 0.06)))
+        tuft = np.clip((t_ - tthr) * 5.0, 0, 1)
+        rgb = mix(rgb, rgb * np.array([0.84, 0.94, 0.70]), tuft[..., None] * np.ones(3))
     return rgb
 
 
@@ -854,4 +898,64 @@ def macro_moor_mosaic(shape, size_m, rng, tussock_per_m2=1.3, tussock_r=(0.16, 0
     return np.clip(rgb, 0.02, None).astype(np.float64)
 
 
-MACRO = {"ground": macro_ground, "road": macro_road, "wall": macro_wall, "moor_mosaic": macro_moor_mosaic}
+def macro_moor_face(shape, size_m, rng, heather=0.22, bilberry=0.07, bracken=0.06, straw=0.30, peat=0.0,
+                    streak=0.28, contrast=1.0):
+    """The Mountain's cut-bank faces (moor_bank; mountain faces, 15 Dec 2026), seen side-on at 2-30 m. The faces drew
+    the ground's mosaic (macro_moor_mosaic), a top-down view: tussocks as round clumps with dark rims, sheep paths, grey
+    stones and peat scars, and a blue-grey 7-40 m drift. Stood up on a face at 5-30 m those read as cobbles in a raw cut
+    (44,500 L, 46,600 L, 53,000 L renders of 0.31.0). The films show the faces grown over: grass, straw, heather in
+    soft drifts, the odd bright patch of bilberry or bracken, and bare earth only where the survey notes it. Here, in
+    the mosaic's own palette (the material colour sets the mean, so the mean albedo is unchanged):
+      sward/straw  green grass and last year's straw, mixed over 0.3-4 m, drawn in streaks along v (the grass falls
+                   down the face; `streak` = how much longer than wide)
+      heather      dark olive drifts 0.6-4 m with ragged edges (`heather` of the face)
+      bilberry     bright green patches 0.3-1.5 m in and beside the heather
+      bracken      fresh green fronds in patches 0.5-2 m
+      peat         bare dark earth scars (0 by default: the films show them only in places, a geometry matter)
+    No tussock rings, no stones, no sheep paths, no blue drift. ESTIMATED: every share and size; SEEN: the kinds and
+    that they lie in drifts (2023 onboard 44,500-54,400). Returns a colour multiplier (H, W, 3)."""
+    f32 = np.float32
+    col = lambda *v: np.array(v, f32)
+    straw_c, straw2 = col(0.62, 0.585, 0.44), col(0.68, 0.645, 0.49)
+    sward, sward2 = col(0.46, 0.48, 0.36), col(0.42, 0.47, 0.32)
+    heath, heath2 = col(0.31, 0.335, 0.215), col(0.38, 0.39, 0.26)     # olive, a little greener than the ground's
+    bilb = col(0.42, 0.50, 0.29)
+    brack = col(0.40, 0.50, 0.26)
+    peat_c = col(0.36, 0.30, 0.24)
+    an = (1.0, 1.0 + float(streak))          # features longer along v than along u
+    wet = noise(shape, size_m, rng, f_lo=0.1, f_hi=1.0, beta=2.0).astype(f32)
+    fine = noise(shape, size_m, rng, f_lo=2.0, f_hi=10.0, beta=1.0, aniso=(1.0, 1.0 + 2 * float(streak))).astype(f32)
+    rgb = sward[None, None, :] + (sward2 - sward)[None, None, :] * np.clip(wet * 0.5 + 0.5, 0, 1)[..., None]
+    sn = noise(shape, size_m, rng, f_lo=0.25, f_hi=3.0, beta=1.6, aniso=an).astype(f32)
+    st_mix = np.clip(straw + 0.22 * sn - 0.10 * wet, 0, 0.85)
+    stc = straw_c[None, None, :] + (straw2 - straw_c)[None, None, :] * np.clip(fine * 0.4 + 0.5, 0, 1)[..., None]
+    rgb = rgb + (stc - rgb) * st_mix[..., None]
+    rgb = rgb * (1 + 0.07 * fine[..., None])
+    del st_mix, stc
+    hn = noise(shape, size_m, rng, f_lo=0.25, f_hi=1.6, beta=2.0, aniso=an).astype(f32)
+    edge_n = noise(shape, size_m, rng, f_lo=1.0, f_hi=5.0, beta=1.2, aniso=an).astype(f32)
+    thr = 1.6 - heather * 4.5
+    hmask = np.clip((hn - 0.4 * wet + 0.15 * edge_n - thr) * 1.6, 0, 0.95)   # soft, ragged, never quite solid
+    tw = noise(shape, size_m, rng, f_lo=3, f_hi=10, beta=0.8).astype(f32)
+    hcol = heath[None, None, :] + (heath2 - heath)[None, None, :] * np.clip(tw * 0.5 + 0.5, 0, 1)[..., None]
+    rgb = rgb + (hcol - rgb) * hmask[..., None]
+    del hcol
+    bn = noise(shape, size_m, rng, f_lo=0.3, f_hi=1.8, beta=1.6).astype(f32)
+    bmask = np.clip((bn + 0.7 * hn - (2.6 - bilberry * 8)) * 2.5, 0, 1)
+    rgb = rgb + (bilb * (1 + 0.10 * tw[..., None]) - rgb) * bmask[..., None]
+    kn = noise(shape, size_m, rng, f_lo=0.4, f_hi=2.5, beta=1.8).astype(f32)
+    kmask = np.clip((kn - 0.5 * hn - (2.6 - bracken * 8)) * 2.5, 0, 1)
+    rgb = rgb + (brack * (1 + 0.12 * fine[..., None]) - rgb) * kmask[..., None]
+    del bn, kn, bmask, kmask, hn, tw, edge_n
+    if peat > 0:
+        pn = noise(shape, size_m, rng, f_lo=0.3, f_hi=2.0, beta=1.8).astype(f32)
+        pmask = np.clip((pn - (3.6 - peat * 60)) * 3.0, 0, 1)
+        rgb = rgb + (peat_c - rgb) * pmask[..., None]
+    if contrast != 1.0:
+        m = rgb.reshape(-1, 3).mean(0)
+        rgb = m + (rgb - m) * contrast
+    return np.clip(rgb, 0.02, None).astype(np.float64)
+
+
+MACRO = {"ground": macro_ground, "road": macro_road, "wall": macro_wall, "moor_mosaic": macro_moor_mosaic,
+         "moor_face": macro_moor_face}

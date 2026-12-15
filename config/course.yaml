@@ -451,6 +451,10 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # SEEN 2023 onboard 1225.8 s, 2025 1014.4 s. ESTIMATED: the panel sizes below. false = as 0.30.0.
   glazed_blocks: true
   glazed_block: {panel_w_m: 1.3, panel_h_m: 2.6, sill_m: 0.9, pier_m: 1.1, style: modern_dark}
+  # glazed_block_film (review-v0.31.0 section 2.1): the 59,450 R block's glazing as the frames show it: four or five large
+  # panels about 3 m wide, one between each narrow pier, from about 1 m above the ground to just under the fascia (SEEN
+  # 2023 1225.8 s, 2025 1014.4 s; ESTIMATED: 3.0 m, piers 0.45 m, 0.4 m under the coping). false = the 1.3 m pairs, as 0.32.0.
+  glazed_block_film: {enabled: true, panel_w_m: 3.0, pier_m: 0.45, sill_m: 0.9, under_fascia_m: 0.4}
   # Co-op Food, Crosby (Chris, 14 Dec 2026; 7.53-7.57 km L): the new store with a Costa, its two totem signs and its car
   # park, seen in the 2023 and 2025 onboards (config/landmarks.yaml, entries with `switch: crosby_coop`). false = the
   # build before it (the mapped footprint drawn by the rule as a cream block, grass in front).
@@ -477,10 +481,70 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   docs/landmarks/glen-helen.md
   # remodel_bungalow_station: Bungalow Station's steep slate roof, stone and dark boards, glazed gable, palisade and
   #   boards, the stone hut beside it; docs/landmarks/bungalow.md
+  # remodel_railway_inn: the Railway Inn, Union Mills: the front range under its own gabled roof, a low annex at the
+  #   near end, the rear wing, dark gable stacks, the black fascia with RAILWAY INN; docs/landmarks/railway-inn.md
+  # remodel_crosby: The Crosby: the two-gabled main block with black bargeboards, dormer and gabled porch, the low
+  #   range with the brick stack, the glazed bay, the pictorial post sign, the grey palisade; docs/landmarks/the-crosby.md
+  # remodel_ballacraine: the former Ballacraine Hotel (blank road wall, lower back range), the walled terrace after it
+  #   and the white cottage before the corner (maroon frames); docs/landmarks/ballacraine.md
+  # greeba_castle: Greeba Castle (1849, castellated) on the hill right of the road at 9,450 m, and its name board on
+  #   the wall; false = the rule's plain house; docs/landmarks/greeba-castle.md
   remodel_timekeepers: true
   remodel_mitre: true
   remodel_glen_helen: true
   remodel_bungalow_station: true
+  # Landmark remodels, pass D (15 Dec 2026, docs/landmarks/): each false = that place as 0.30.0.
+  # remodel_parliament_square: Ramsey Town Hall on its own outline with the curved front, arched first floor, balconies,
+  #   mansard, dormers and the clock bay, the shops west of it under the same front; the frontages on the square's exit
+  #   (grey Kestrel Insurance gable, white shops); docs/landmarks/parliament-square.md
+  remodel_parliament_square: true
+  # remodel_guthrie: Guthrie's Memorial as a rounded rubble cairn with a flat-topped square pillar, a dark slab, on a
+  #   flagged platform behind a low coped wall (was a stepped pyramid under a tall obelisk); docs/landmarks/guthries-memorial.md
+  remodel_guthrie: true
+  # remodel_kates: Kate's Cottage as the white house with its road gable at the edge, the lower
+  #   former cattle store on its west gable, roof lights, the grey field gate; the mapped outline north of it (no
+  #   building in the film) not drawn. false = 0.30 (a generic cottage and a second white block); docs/landmarks/kates-cottage.md
+  remodel_kates: true
+  # remodel_hairpin: the bungalows below the road on the approach to Ramsey Hairpin, white under dark brown tile roofs,
+  #   one with dormers (was grey and slate roofs, a magnolia villa); docs/landmarks/ramsey-hairpin.md
+  remodel_hairpin: true
+  # remodel_hillberry_cnm: the cream bungalow with the gabled wing past the Hillberry stand and the cream Cronk-ny-Mona
+  #   house with its bay and conservatory (were generic blocks); docs/landmarks/hillberry-cronk-ny-mona.md
+  remodel_hillberry_cnm: true
+  remodel_railway_inn: true
+  remodel_crosby: true
+  remodel_ballacraine: true
+  greeba_castle: true
+  # Landmark pass E (15 Dec 2026, the open items of passes C and D; docs/landmarks/): each false = as staging-0.33.
+  # hairpin_edge_film: Ramsey Hairpin approach 39,178-39,262 R, the low dry-stone wall (a clipped hedge on it at
+  #   each end) and the few garden trees the 2023 onboard shows (806.0-807.3 s), the bungalows seen over it; was a
+  #   hedge on the wall and the canopy rule's trees (survey_edge_fixes / survey_tree_fixes with this switch)
+  hairpin_edge_film: true
+  # greeba_terrace: Greeba Castle on a levelled two-step terrace with coped retaining walls (was a two-storey blank base)
+  greeba_terrace: true
+  # guthrie_seat: Guthrie's Memorial platform seated on the mean ground (was ~1.5 m of stone face downhill) and the
+  # cairn drawn as a beehive dome (was a cone). false = the 15 Dec remodel D model.
+  guthrie_seat: true
+  # cnm_house_to_road: the Cronk-ny-Mona house (map f526a493) moved 13 m toward the road, onto the wall top where the
+  # 2023 survey has it (map: 18 m back). ESTIMATED distance. false = at the map outline.
+  cnm_house_to_road: true
+  # tile_dark_brown: Ramsey Hairpin bungalows and the Hillberry bungalow roofed in the darker tile_dark_brown (the
+  # film's roofs sample ~135,125,122; tile_brown drew ~160,144,107). false = tile_brown.
+  tile_dark_brown: true
+  # kates_buff_pots: Kate's Cottage road-gable chimney pots buff (film) instead of terracotta.
+  kates_buff_pots: true
+  # ps_swan_wall: Parliament Square, the Swan's white-painted corner wall with its LEZAYRE ROAD plate (2023 film 775 s),
+  # in place of the rule's grey low wall on the right. false = as before.
+  ps_swan_wall: true
+  # ps_hall_no_wall: Parliament Square, no low wall in front of the Town Hall (2023 film 773-779 s shows barriers
+  # only). false = the rule's grey low wall.
+  ps_hall_no_wall: true
+  # railway_deck: Railway Inn, the annex's roof deck behind an orange-brown slatted timber screen (2023 film 107 s),
+  # drawn only when race_day is on (a race-week bar); off race day a plain flat roof. false = as before.
+  railway_deck: true
+  # ballacraine_details: Ballacraine, a lantern by the hotel door, a climbing plant on the cottage, the terrace's
+  # parapet drawn as a slatted screen (2023 film 249-251 s). false = as before.
+  ballacraine_details: true
   # Colour words in a film building row's clause about garden flowers or shrubs are not the house's paint (Ago's Leap
   # 1,477 R "grey slate bungalow below road level, pink flowers" drew a pink bungalow; the only such row on the lap).
   # false = as 0.27.0.
@@ -584,6 +648,17 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # side, the survey rows plant no trees (nor the edge notes' "small tree") and only the listed ones stand. beyond_m =
   # metres past the road edge. Delete an entry = the rows' trees again.
   survey_tree_fixes:
+    # Ramsey Hairpin approach, right (15 Dec, landmark pass E; switch hairpin_edge_film): the canopy row's trees stood
+    # over the wall where the 2023 onboard sees the bungalows (806.0-807.3 s). Only the garden trees it shows: a
+    # broad tree and a cabbage palm at about 39,184 (806.0 s), a flowering tree at about 39,222 (806.6 s), shrubby small
+    # trees at 39,238-39,252 (807.0-807.3 s). ESTIMATED: species, heights, set-backs.
+    - {from_m: 39178, to_m: 39258, side: R, switch: hairpin_edge_film,
+       trees: [{station_m: 39183, beyond_m: 7.0, species: sycamore, height_m: 8.0},
+               {station_m: 39187, beyond_m: 4.5, species: cordyline, height_m: 4.0},
+               {station_m: 39222, beyond_m: 7.0, species: cherry, height_m: 6.0},
+               {station_m: 39240, beyond_m: 5.0, species: hawthorn, height_m: 4.5},
+               {station_m: 39251, beyond_m: 6.0, species: hawthorn, height_m: 5.5}],
+       why: "Ramsey Hairpin approach right: SEEN 2023 onboard 806.0-807.3 s, garden trees only, the bungalows seen over the wall (landmark pass E)"}
     - {from_m: 41200, to_m: 41460, side: R, enabled: true,
        trees: [{station_m: 41292, beyond_m: 6.0, species: monterey_cypress, height_m: 9.5},
                {station_m: 41299, beyond_m: 8.0, species: sycamore, height_m: 8.5},
@@ -600,6 +675,29 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   marquees: {enabled: true, ids: [5aba0f7c, 87ee44cf], module_m: 5.5, pitch_deg: 32, roof: canvas_white}
   survey_edge_wall_behind: true   # a fix's wall_behind (a wall and boards on its bank's top); false = 0.25.0
   survey_edge_fixes:
+    # Parliament Square (15 Dec, landmark pass E). Left, in front of Ramsey Town Hall (switch ps_hall_no_wall): the 2023
+    # row is "unclear" (glare, the wide junction), so the fill rule drew low grey garden walls there. SEEN 2023 onboard
+    # 775.0-775.8 s: yellow crowd barriers along the kerb and people in front of the hall, no wall. Right, the Swan's
+    # corner (switch ps_swan_wall): the row's white rendered wall drew as pale stone blocks; the landmark entry "The
+    # Swan, white-painted corner wall" draws it on from the Swan's front instead (SEEN 775.3-775.8 s).
+    - {from_m: 38126, to_m: 38192, side: L, value: pavement_only, switch: ps_hall_no_wall,
+       why: "Parliament Square left, the Town Hall: SEEN 2023 onboard 775.0-775.8 s, crowd barriers on the kerb, no wall (landmark pass E)"}
+    - {from_m: 38140, to_m: 38170, side: R, value: pavement_only, switch: ps_swan_wall,
+       why: "The Swan's corner: the white-painted wall is the landmark entry's (landmark pass E)"}
+    # Ramsey Hairpin approach, right (15 Dec, landmark pass E; switch hairpin_edge_film). The 2023 row 39,188-39,282 R
+    # ("dark stone wall with ivy and clipped hedge above") put a hedge on the whole wall and the canopy row
+    # (39,115-39,366) closed trees over it, so from the saddle the bungalows below the road were hidden. SEEN 2023
+    # onboard (frames every 0.2 s, survey times: 806.1 s = 39,188, 808.3 s = 39,282): 806.0-806.4 s a clipped hedge on
+    # a low wall, about 1.2 m in all, a white bungalow and a flagpole over it; 806.6-806.9 s the dark rubble wall about
+    # 1.1 m, ivy on its face, bare on top, the bungalows' roofs and white walls, a red sponsor board and a flowering
+    # tree beyond; 807.0-807.3 s the wall with a low hedge on it again (about 1.5 m) and garden shrubs behind.
+    # ESTIMATED: the heights, the changes at 39,205 and 39,228.
+    - {from_m: 39178, to_m: 39205, side: R, value: stone_wall, height: low, setback: "1", top: "h~1.2~@0.5@", switch: hairpin_edge_film,
+       why: "Ramsey Hairpin approach right: SEEN 2023 onboard 806.0-806.4 s, a clipped hedge on a low wall about 1.2 m, the bungalow over it"}
+    - {from_m: 39205, to_m: 39228, side: R, value: stone_wall, height: mid, setback: "1", top: "@1.1@", switch: hairpin_edge_film,
+       why: "Ramsey Hairpin approach right: SEEN 2023 onboard 806.6-806.9 s, a dark rubble wall about 1.1 m, ivy on its face, the bungalows over it"}
+    - {from_m: 39228, to_m: 39262, side: R, value: stone_wall, height: mid, setback: "1", top: "h~1.5~@1.0@", switch: hairpin_edge_film,
+       why: "Ramsey Hairpin approach right: SEEN 2023 onboard 807.0-807.3 s, the wall about 1 m with a low hedge on it, garden shrubs behind"}
     # 14 Dec (review-v0.25.0 plan 6, film-check regression 54,680 R): below Kate's Cottage the right side is open grass
     # falling away to the fields up to about 54,688, where the low green bank with its hedge top starts (SEEN 2023 onboard
     # 1128.20-1128.56 s, frames every 0.12 s: open grass by the camera, the bank's start 15-20 m ahead at 1128.44 s). The
@@ -708,6 +806,12 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # points per length: the clipped hedge at Bray Hill 690-726 R had no vertex between 708 and 726, and the film check
     # read 710 R as a wall only). Delete = three points, as 0.30.0.
     planting_every_m: 2.5
+    # top_hedges (review-v0.31.0 finding 7): a piece's top_hedge_m draws a clipped hedge on the low wall (its foot at the
+    # wall's top, just behind the coping) in place of the planting row behind it, where the film shows hedges on the
+    # walls: St Ninian's 630-672 R (SEEN 2023 onboard 25.43 s: the white wall with a clipped hedge on it; 2023 row 654-672 R
+    # "clipped hedge ~1.2 m on low wall") and Bray Hill 690-726 R (26.93 s). ESTIMATED: the hedge's height and depth.
+    # false = the planting rows, as 0.32.0.
+    top_hedges: true
     runs:
       - side: R
         from_m: 23902
@@ -736,9 +840,9 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
           - {from_m: 488, to_m: 553, look: concrete, height_m: 0.8, pier_rise_m: 0.25, gates: [[515.0, 516.4], [536.0, 537.4]], planting_m: 0.6}
           - {from_m: 553, to_m: 589, look: concrete, height_m: 1.0, pier_rise_m: 0.15, planting_m: 0.7}
           - {from_m: 589, to_m: 630, look: concrete, height_m: 0.6, pier_rise_m: 0.25, gates: [[591.0, 598.0], [610.0, 616.0]]}
-          - {from_m: 630, to_m: 654, look: render_white, height_m: 0.6, pier_rise_m: 0.2, planting_m: 0.7}
-          - {from_m: 654, to_m: 672, look: concrete, height_m: 0.5, pier_rise_m: 0.15, planting_m: 1.2}
-          - {from_m: 690, to_m: 726, look: concrete, height_m: 0.5, pier_rise_m: 0.15, planting_m: 1.0}
+          - {from_m: 630, to_m: 654, look: render_white, height_m: 0.6, pier_rise_m: 0.2, planting_m: 0.7, top_hedge_m: 0.6}
+          - {from_m: 654, to_m: 672, look: concrete, height_m: 0.5, pier_rise_m: 0.15, planting_m: 1.2, top_hedge_m: 0.7}
+          - {from_m: 690, to_m: 726, look: concrete, height_m: 0.5, pier_rise_m: 0.15, planting_m: 1.0, top_hedge_m: 0.7}
       # Bray Hill, both sides (15 Dec, review-v0.28.0 finding 8, plan 7). The survey's rows (690-750 L "mortared stone
       # wall ... gate piers", 726-803 R "low stone-faced wall", "low wall") were drawn as a set-back wall behind open
       # lawn on the left and a pale cream wall on the right. SEEN 2023 onboard 26.77 s (700) and 28.11 s (780): left,
@@ -883,6 +987,13 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       # plants (picked by place) moved one kind up, so from afar the moor fills in sparse first. ESTIMATED thresholds.
       # enabled: false = every plant in MoorCover, as 0.19.2 (rebuild; then MoorCover draw_m 40 and the 60 m grid).
       size_kinds: {enabled: true, kinds: [[0.0, MoorCover], [0.6, MoorMid], [0.85, MoorTall]], keep_far: 0.12}
+      # near_sward and the fringe's tuft_* (15 Dec, review-v0.30.0 finding 6, plan 7): near the road the plants still read
+      # as separate dark dots with bare turf between the fringe runs, where the film shows a fine, even straw sward to the
+      # tarmac (SEEN 2023 975.58 s, 1027.99 s). near_sward: within to_m of the edge the v2 clumps are straw and rush only
+      # (mix), h_scale lower, foot 0.85 (barely darker at the base) and tint_share of the ground's colour (same count, no
+      # cost). Fringe tufts between the runs: tuft_every_m 2.0 -> 1.5 (about +1,600 tufts a side over the moor, the gaps
+      # filled), tuft_foot 0.85, tuft_tint_share 0.8 (blend into the ground). ESTIMATED: every number. near_sward.enabled:
+      # false and tuft_every_m 2.0 without tuft_foot / tuft_tint_share = as 0.30.0. moor_value stays off (Chris's card).
       fringe: {enabled: true, rows_m: [[0.25, 0.8], [1.2, 2.2]], height_m: [0.22, 0.45], step_m: 2.0, gaps: 0.08,
                tuft_every_m: 2.5, foot: 0.6, max_drop_m: 0.30, max_rise_m: 0.6, piece_m: 30,   # max_drop/rise: per metre out from the edge
                # broken (14 Dec, review-v0.28.0 finding 2: "the fringe's straw tufts read as long parallel ribbons, combed
@@ -891,8 +1002,10 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
                # features run_waves_m long), wanders in and out by wander_m, and its top rises and falls; the quads saved
                # go to more fringe tussocks (tuft_every_m 2.5 -> broken.tuft_every_m), gathered in patches (tuft_patches).
                # ESTIMATED: every number (set for the same triangles). enabled: false = the rows of 0.28.0.
-               broken: {enabled: true, gap_share: 0.45, run_waves_m: [5.0, 16.0], wander_m: 0.35, tuft_every_m: 2.0,
+               broken: {enabled: true, gap_share: 0.45, run_waves_m: [5.0, 16.0], wander_m: 0.35, tuft_every_m: 1.5,
+                        tuft_foot: 0.85, tuft_tint_share: 0.8,
                         tuft_patches: {share: 0.45, soft: 0.6, waves_m: [2.0, 12.0]}}}
+      near_sward: {enabled: true, to_m: 6.0, mix: {tussock: 0.85, rush: 0.15}, h_scale: 0.8, foot: 0.85, tint_share: 0.85}
                # piece_m (pop-in fix): ribbon runs cut into pieces this long, each in its own chunk_grid cell; 0 = whole runs (0.19.2)
       # Film fit (capture review 0.19.2 WP5/WP6, 13 Dec: MOORDOME/GORSE/MOORCOL on 68 Mountain captures; c026_015 dark
       # domes, c028_024/025 lime cones at the 33rd). SEEN: the 2023 and 2025 onboards at 46.9, 49.5, 51.2, 52.2, 52.9, 53.3
@@ -1107,16 +1220,31 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
                  {from: 565, to: 612, side: R, walls: {render_cream: 2.0, pebbledash_grey: 2.0, pebbledash_buff: 1.5, render_white: 1.0},
                   roofs: {tile_grey: 2.0, tile_brown: 2.0, tile_red: 1.5}},
                  {from: 612, to: 668, side: R, form: modern, walls: {render_white: 2.0, render_cream: 2.0, pebbledash_grey: 1.0},
-                  roofs: {tile_grey: 2.0, slate_grey: 1.0, tile_brown: 1.0}},
+                  roofs: {tile_grey: 2.0, slate_grey: 1.0, tile_brown: 1.0}, modern_range: {hip_share: 1.0}},
                  [420, 1240],
                  *agos_leap]
         types:
-          - {station_m: 1395, side: L, tol_m: 4, max_edge_m: 15, type: detached, form: modern, wall: render_cream, roof: tile_brown}
+          - {station_m: 1395, side: L, tol_m: 4, max_edge_m: 15, type: detached, form: modern, wall: render_cream, roof: tile_brown,
+             modern: {balcony_share: 0.0}}
           - {station_m: 1399, side: R, tol_m: 4, max_edge_m: 30, type: detached, tudor: true, wall: render_white, roof: tile_brown}
+          # review-v0.31.0 finding 6 (colour stability): the two near houses at 577-594 R read off the frames, so a palette
+          # or type change elsewhere cannot move them. SEEN 2023 onboard 24.2 s (577 R: beige pebble-dash, a two-storey
+          # bay, grey concrete tile) and 24.7 s (592 R, the house with the flags: grey pebble-dash, grey tile). The houses
+          # 30-50 m back keep the palette's draw. 591 R (0.30.0 pastel pink) is one of those; no frame shows it pink.
+          - {station_m: 577, side: R, tol_m: 3, max_edge_m: 12, type: detached, wall: pebbledash_buff, roof: tile_grey}
+          - {station_m: 592, side: R, tol_m: 3, max_edge_m: 12, type: detached, wall: pebbledash_grey, roof: tile_grey}
         # the 1960s-70s form (SEEN 25.43-25.9 s; ESTIMATED sizes): roof pitch, gable verge, picture window (width,
         # height, sill), shares of houses with a shallow hip, a stack and a balcony on the door canopy
         modern: {pitch_deg: 22.0, verge_m: 0.45, win_ground: [2.6, 1.55, 0.55], hip_share: 0.35, stack_share: 0.5,
                  balcony_share: 0.4, canopy_depth_m: 1.0}
+        # review-v0.31.0 findings 6-7 (15 Dec): a range's modern_range and a type's modern override the modern form there
+        # (612-668 R hip_share 1.0: SEEN 2023 25.43 s, the 1960s-70s houses under shallow hipped grey tile roofs; 1,395 L
+        # balcony_share 0: SEEN 38.9 s, an arched porch and no balcony). note_roof_wins: a film note's named roof colour
+        # beats a type entry's roof (1,399 R "red tile roof", 38.9 s; 0.31.0 drew brown). colour_streams: wall and roof
+        # each from a stream of their own (the house's place), so other houses' changes cannot move them (0.31.0 moved
+        # seven film-typed houses' colours). Remove modern_range / modern, false = as 0.32.0.
+        note_roof_wins: true
+        colour_streams: true
       walls: {pebbledash_buff: 3.0, render_cream: 2.0, brick_red: 1.5, pebbledash_grey: 1.0, render_white: 1.0}
       roofs: {tile_brown: 6.0, tile_red: 3.0, tile_grey: 1.0}
       max_storeys: 2
@@ -1290,16 +1418,68 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # Crosby, Ballacrye. Each row replaces the survey's edge in its cells at the height the frame shows; tools/film_check.py
   # reports a built height more than 0.6 m off one of them. false = as 0.27.0.
   film_edge_heights: true
+  # Hedges lower than the films (15 Dec, mountain faces pass; docs/scenery.md "Mountain cut-bank faces"): the rows of
+  # data/edge_heights_film.csv whose `switch` is film_hedge_heights_v2, found lap-wide from out/film_check/v0.31.0
+  # (hedges built more than 0.6 m under the film): 205-258 R Park Avenue 2.4 m, 4,381-4,423 R 2.5 m, 29,905-30,106 R
+  # 3.0 m. SEEN: the hedge and that it is taller than drawn (frames in each row's basis); ESTIMATED: the heights.
+  # false = those rows skipped, as 0.32.0.
+  film_hedge_heights_v2: true
   # A hedge whose height is read off a frame is not held to hedge_max_m (2.6 m; the rule that turns a taller hedge into
   # trees). 0.30.0: Milntown 36,621-36,680 R (frame 3.5 m; 2023 onboard 742.0-742.4 s, the ivy hedge bank rising well
   # over the rider; 2025 604.4 s "tall bank") was cut to 2.6 m and measured 2.7-3.1 m in the 0.29.0 film check, about 0.5 m
   # short. false = capped, as 0.29.0.
   film_edge_heights_uncapped: true
+  # A row with look "basis" (fix pass 0.33) takes its hedge or bank look (clipped or ragged, stone face, growth) from
+  # its basis text, as a survey row does from its note (verdure.traits). 59,400-59,482 R, in front of the glazed block:
+  # the film's dense clipped hedge (SEEN 2023 onboard 1225.8 s) drew as an unclipped, lumpy hedge that read as a mossy
+  # rock bank (review-v0.31.0 section 2.1). Rows without look keep no traits. false = as 0.32.0.
+  film_edge_heights_look: true
+  # Survey opening rows a reviewer places elsewhere (fix pass 0.33): each entry drops the opening rows of `film` on
+  # `side` whose middle is within tol_m of at_m, so the edge runs on. 59,422 R: the 2023 row "estate road to the right"
+  # (1227.4 s) is the map's estate road at 59,487 (the 2023 alignment runs about 65 m early here, data/building_fronts.csv
+  # b190d153); it cut a 12 m gap in the clipped hedge in front of the glazed block (SEEN 2023 onboard 1225.8 s and 2025
+  # 1014.4 s: the hedge runs unbroken along the block's front). [] = as 0.32.0.
+  survey_opening_drops:
+    - {at_m: 59422, side: R, film: video_2023, enabled: true, why: "the map's estate road at 59,487; the hedge runs on in front of the glazed block"}
+  # Ivy faces (15 Dec, review-v0.30.0 finding 7, plan 9): a tall hedge or hedge bank whose film note names ivy covering
+  # it is drawn as a leafy face from the ground (the hedge, no bank under it), in the leaf material tinted darker and bluer
+  # (tint), not a moss-on-rock bank with the hedge on top. SEEN 2023 onboard 742.4 s (Milntown 36,621-36,680 R: a wall of
+  # dense ivy and foliage to the ground, 3.5 m; frame row "tall dense ivy hedge bank") and the survey notes per row
+  # ("dense ivy hedge bank", "ivy-covered hedge bank"; not "ivy-clad trees", "ivy on top", "ivy in places", "ivy at
+  # base"). Only where the drawn height is min_h_m or more (tall hedges). ESTIMATED: the tint. enabled: false = 0.30.0.
+  ivy_face: {enabled: true, values: [hedge_bank, hedge], min_h_m: 1.8, tint: [0.82, 0.9, 0.84]}
   # Film edge heights end in ramps (15 Dec, review-v0.29.0 finding 5, plan 6): each data/edge_heights_film.csv run
   # tapers over length_m at each end from the height of the edge beside it (its class height or its note's; none = an
   # opening, min_share of the height), not a vertical step (Handley's wall end, Ballacrye's hedge 1.2 -> 3 m in one
   # cell). ESTIMATED: the ramp. enabled: false = vertical ends, as 0.30.0.
-  film_edge_taper: {enabled: true, length_m: 6.0, min_share: 0.2}
+  # row_ramps (review-v0.31.0 finding 5): a row's own ramp in (data/edge_heights_film.csv ramp_in_m, ramp_in_h_m):
+  # Handley's 19,090 R rises from 1.0 m over 25 m (SEEN 2023 398.9-399.41 s: out of the grass bank, shrubs on top, full
+  # height by the white cottage), where the 6 m ramp on a 3.2 m wall (about 23 degrees) stood a lone slab. wall_top_rail:
+  # a row with top "&" gets a black steel handrail on the wall top (SEEN 399.41 s). false = as 0.32.0.
+  # opening_square (review-v0.31.0 height misses: May Hill 38,580 R built 1.08 m against the frame's 1.8 m, the run's last
+  # 6 m ramping to 0.36 m into the side road's mouth; SEEN 2023 789.5 s the rubble wall and its fence run full height to
+  # the mouth): these drawn materials end square at an opening (no edge in the next cell). [] = as 0.32.0.
+  # survey_edges_behind_islands (review-v0.31.0 finding 9, Braddan 2,600-2,640 R): where a road island (the Jubilee Oak)
+  # pulls the right road edge in, the survey's wall followed the moved edge and its top read toothed; with this the
+  # wall stays on its own line, offset by the island's pull (build_track island_edge_pull). Checked in renders of
+  # 2,600-2,618 (the toothed top gone); ESTIMATED: that the wall keeps the survey line. false = as 0.32.0.
+  survey_edges_behind_islands: true
+  # retaining_backfill (fix pass 0.33, review-v0.31.0 finding 5 still open): a film-height wall row with backfill_m
+  # (data/edge_heights_film.csv) is a retaining wall with its garden or bank filled to its top behind it. The 30 m
+  # terrain cannot hold a garden terrace, so Handley's 19,090 R stood as a free-standing slab with a wavy top. Drawn:
+  # a fill level with the coping for backfill_m, then down to the ground at 1 in back_run; lead_m of grass bank before
+  # the wall's start, its face rising bank_run m back per m from the wall's front line and its top falling to the ground,
+  # so the wall rises out of the bank; shrub clumps (looks) on the
+  # fill's front edge over the wall's first first_m. coping: ground = the top follows the ground smoothed over
+  # coping_smooth_m (no wave); level = a straight line along the run. SEEN 2023 onboard 398.5-399.41 s (the grass bank,
+  # the wall 1-1.5 m beside the rider with shrubs and the garden on its top). ESTIMATED: the sizes. enabled: false = as
+  # 0.32.0.
+  retaining_backfill: {enabled: true, coping: ground, coping_smooth_m: 6.0, back_run: 1.5, lead_m: 8.0, bank_run: 0.8,
+                       material: grass_verge,
+                       shrubs: {enabled: true, looks: [fuchsia, hawthorn, bramble], every_m: [2.0, 4.0],
+                                height_m: [0.6, 1.3], first_m: 22.0}}
+  film_edge_taper: {enabled: true, length_m: 6.0, min_share: 0.2, row_ramps: true, wall_top_rail: true,
+                    opening_square: [stone_wall]}
   # A bank note's height is the bank and its hedge together where the note names a hedge bank and does not put the hedge
   # on top (15 Dec, review-v0.29.0 finding 4): "grass and hedge bank ~1 m" (1,800-1,840 R; SEEN 2023 onboard 48.1 s, a
   # clipped hedge mound about 1-1.3 m over the pavement, built 2.4-2.6 m: a 1 m bank under a 1.3 m hedge) and
@@ -1324,6 +1504,14 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       # about 2,635 (the 2023 row 2,594-2,635 R stone_wall, high), where the wide mouth opens (row 2,635-2,671 R).
       - {at_m: 2627, side: R, mouth_from_m: 2635, enabled: true, why: "Braddan Bridge: the retaining wall runs to 2,635 (2023 74.6-75.2 s)"}
       - {at_m: 2640, side: R, mouth_from_m: 2635, enabled: true, why: "Braddan Bridge: the retaining wall runs to 2,635 (2023 74.6-75.2 s)"}
+      # Governor's Bridge, left (fix pass 0.33; the review-v0.31.0 height miss at 59,990 L): the map's two mouths, Glencrutchery
+      # Road (59,994, trunk, 21 m) and Victoria Road (60,000, 19 m), open the left side from about 59,983, so the film's
+      # ivy hedge (row 59,919-60,000 L) ended 17 m early and the height test measured the hedge along the side road 6 m
+      # back (2.0-2.1 m). SEEN 2023 onboard 1251.6 s, the clipped ivy hedge running on beside the rider to the opening,
+      # and 1252.4 s the wide opening with the lamp column and the marshal (the 2023 rows 59,919-60,000 L hedge, 60,000-60,052
+      # L "wide opening", 60,009 L "wide road mouth"). ESTIMATED: the mouth from 60,000 (+-5 m).
+      # One entry takes both mouths (near_tol_m 12: a section build may meet one mouth at 60,007).
+      - {at_m: 59997, side: L, near_tol_m: 12, mouth_from_m: 60000, enabled: true, why: "Governor's Bridge: the ivy hedge runs to 60,000 (2023 1251.6-1252.4 s)"}
   # Rough verges from the film survey (15 Dec, review-v0.29.0 finding 8, plan 7; pipeline/rough_verges.py): every 2023
   # row (high or med) on a grass-faced edge whose note says long, tall, rough, dry, overgrown or uncut grass, wildflowers
   # or bracken gets the hand entries' rough verge (verge_strips moor_verge, 2 m) and tussock clumps (moor_cover patches),
@@ -1341,7 +1529,15 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # enabled: false = staging-0.31.
     lush: {enabled: true, tints: {tussock: [0.90, 1.0, 1.0], rush: [0.95, 1.0, 0.95], bracken: [1.0, 1.0, 1.0]},
            m2_scale: 0.85, height_scale: 0.9, width_scale: 1.45, ground_tint: [0.95, 1.10, 1.02], reach_m: 14,
-           materials: [moor_verge, moor_bank]}}
+           materials: [moor_verge, moor_bank],
+           # sward (review-v0.31.0 finding 3, scenery._rough_sward): the lush stretches read as bare grey-brown humps with
+           # spaced tufts; the 2023 onboard at Brandish (1163.0-1168.8 s) shows unbroken long grass with seed heads about
+           # 1-1.5 m tall over the verge and up the bank faces. Rows of the tiling long-grass strip (blades with seed heads)
+           # at rows_m beyond the road edge, heights height_m, on the banks' rounded profile, broken at hedges, walls and
+           # mouths; the spaced clumps thinned (m2 x clump_m2_scale) to hold the cut-out fill. SEEN: the sward and its
+           # height. ESTIMATED: rows, heights, gaps. enabled: false = 0.32.0.
+           sward: {enabled: true, rows_m: [0.4, 1.4, 2.6], height_m: [0.9, 1.4], step_m: 1.5, wander_m: 0.25,
+                   gaps: 0.05, foot: 0.7, piece_m: 30, clump_m2_scale: 2.0}}}
   survey_heights:
     enabled: true
     vary: 0.10
@@ -1454,6 +1650,19 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     levels:
       low:  {face_per_m: 0.45, top_per_m: 0.25, foot_per_m: 0.6, ivy_per_m: 0.5}
       high: {face_per_m: 0.9, top_per_m: 0.5, foot_per_m: 1.2, ivy_per_m: 1.0}
+  # Edge faces v2 (15 Dec, review-v0.31.0 delta 3: "hedges and banks still read as moss on rock"; docs/scenery.md "Edge
+  # faces v2"; the face maps are config/materials.yaml texture_budget hedge_face_v2 and bank_face_v2). The geometry part:
+  # where a sod bank's note says nothing of stone, its steep lower face showed slate in stone_wall wherever a wander
+  # passed bank_stone_patch_level (0.72: 8 % of the length of every bank, in runs of 10-30 m), tinted green ("mossy" 0.90,
+  # 0.94, 0.84): at 41,500 L a 25 m band of mossy coursed stone where both films show grass, gorse and bracken (2023 875 s,
+  # Harrison 715-719 s). Now 0.88 (2.3 %, measured on the wander); every bank stone face (noted or not) tinted damp grey slate.
+  # Notes that name stone ("stone-faced", "stone footing", "stone") keep as much stone as before. ESTIMATED: the level
+  # and the tint.
+  # enabled: false = as 0.32.0.
+  edge_faces:
+    enabled: true
+    bank_stone_patch_level: 0.88
+    stone_tint: [0.88, 0.89, 0.86]
   contact_ao:
     enabled: true
     ground: {walls: [0.50, 1.0], hedges: [0.55, 1.2], buildings: [0.45, 0.9], barriers: [0.25, 0.5]}

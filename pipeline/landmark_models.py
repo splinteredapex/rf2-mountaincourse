@@ -177,8 +177,8 @@ def gable_roof(lay, look, c, p0, p1, half_w, z_eave, rise, P, kind="Roofs", ends
                      np.array([*(t * s), 0.0]), corners=False)
 
 
-def chimney(lay, c, xy, z0, top, P, heading, look="chimney_render", pots=2, size=(0.75, 0.9)):
-    """Stack with a projecting cap and terracotta pots."""
+def chimney(lay, c, xy, z0, top, P, heading, look="chimney_render", pots=2, size=(0.75, 0.9), pot_look="pot_terracotta"):
+    """Stack with a projecting cap and pots (terracotta unless `pot_look`: pot_buff, Kate's road gable, 15 Dec)."""
     _abox(lay, "Roofs", look, xy[0], xy[1], z0, P, size[0], size[1], top - z0, heading)
     _abox(lay, "Roofs", "sill_stone", xy[0], xy[1], top, P, size[0] + 0.12, size[1] + 0.12, 0.1, heading)
     if pots:
@@ -187,7 +187,7 @@ def chimney(lay, c, xy, z0, top, P, heading, look="chimney_render", pots=2, size
         for k in range(pots):
             off = (k - (pots - 1) / 2) * min(0.32, size[1] / max(pots, 1))
             q = xy + v * off
-            _abox(lay, "Roofs", "pot_terracotta", q[0], q[1], top + 0.1, P, 0.2, 0.2, 0.45, heading)
+            _abox(lay, "Roofs", pot_look, q[0], q[1], top + 0.1, P, 0.2, 0.2, 0.45, heading)
 
 
 def bench(lay, c, xy, heading, z, P):
@@ -532,7 +532,8 @@ def inn(lm, it, poly, st, lay, surface, P):
     g = st.get("_geom")
     if not g:
         return 0
-    o = it.get("model_opts") or {}
+    from landmark_pubs import switched          # lazy: landmark_pubs imports this module
+    o = switched(lm.sc, it.get("model_opts") or {})
     c = (g["cx"], g["cy"])
     frame_look = o.get("frame", "frame_white")
     trim = o.get("trim", "trim_black")
@@ -793,6 +794,13 @@ def inn(lm, it, poly, st, lay, surface, P):
             _abox(lay, KIND, wl.get("look", "trim_black"), q_[0], q_[1], zl, P, 0.06, 0.3, 0.06, hd_)            # the arm
             q2 = a_ + t_ * ln_ * (k + 0.5) / nl + out_ * 0.3
             _abox(lay, KIND, wl.get("look", "trim_black"), q2[0], q2[1], zl - 0.28, P, 0.2, 0.2, 0.3, hd_)     # the lantern
+    # small boxes on the front wall (15 Dec, landmark pass E; Ballacraine: a lantern by the hotel door, the climbing
+    # plant over the cottage door, 2023 onboard 249-250 s): at = share along the front, z = bottom above the ground,
+    # w x h on the wall, d out from it. Each may carry its own switch (landmark_pubs.switched).
+    for fb_ in o.get("front_boxes") or []:
+        w_, h_, d_ = float(fb_.get("w", 0.3)), float(fb_.get("h", 0.4)), float(fb_.get("d", 0.2))
+        q_ = a_ + t_ * ln_ * float(fb_.get("at", 0.5)) + out_ * (float(fb_.get("out", 0.0)) + d_ / 2)
+        _abox(lay, KIND, fb_.get("look", "trim_black"), q_[0], q_[1], zg + float(fb_.get("z", 2.2)), P, w_, d_, h_, hd_)
     # a low dark timber fence along the front's foot (Glen Helen: 2023 onboard 326.9 s, boards between the wall and the kerb)
     ff = o.get("front_fence")
     if ff:
@@ -2140,6 +2148,9 @@ def memorial_tower(lm, it, lay, surface, P, x, y, z, hd):
         _abox(lay, KIND, look, x, y, zz, P, 0.28, 0.22, 1.3, ch)
         _abox(lay, KIND, look, x, y, zz + 0.7, P, 0.9, 0.22, 0.26, ch)
         return
+    if o.get("form") == "cairn_pillar":
+        _cairn_pillar(lay, it, o, surface, P, x, y, z, hd)
+        return
     if o.get("form") == "cairn_obelisk":
         # rough stone cairn (stacked courses, each turned a little) with a slender stone obelisk on top
         zz = z
@@ -2193,6 +2204,95 @@ def memorial_tower(lm, it, lay, surface, P, x, y, z, hd):
     rect(lay, "plaque_bronze", (x, y), pq - tt * 0.35, pq + tt * 0.35, zz + 0.6, zz + 1.2, road, P, 0.1)
     fp = cen + tt * 2.4
     _abox(lay, KIND, "steel_white", fp[0], fp[1], z, P, 0.1, 0.1, 8.0, hd)
+
+
+def _cairn_pillar(lay, it, o, surface, P, x, y, z, hd):
+    """Guthrie's Memorial as the photographs and the 2023 onboard show it (15 Dec 2026, docs/landmarks/guthries-memorial.md):
+    a rounded cairn of big rough slate stones (a jittered cone of `rings` courses), a plain square tapered stone pillar
+    with a flat top standing on it, a dark inscribed slab on the cairn's road face, a small white plaque at its foot,
+    on a flagged platform with a low coped stone wall round its road side. SEEN: Geograph 37732 (Andy Stephenson,
+    14 Aug 2005, CC BY-SA 2.0), 2023 onboard 903.2-903.7 s. ESTIMATED: every size (cairn 2.6 m across, 2.1 m high;
+    pillar 1.9 m; platform 6.4 x 4.6 m; wall 0.6 m), the stones' jitter."""
+    cen = np.array([x, y])
+    road = np.asarray(it.get("_to_road", np.array([math.cos(hd), math.sin(hd)])), float)
+    tt = np.array([-road[1], road[0]])
+    zg = float(surface(x, y)[0])
+    look = o.get("look", "stone_manx")
+    # the flagged platform, its front edge `front_m` from the cairn's centre towards the road
+    pw, pd, fr = float(o.get("platform_w", 6.4)), float(o.get("platform_d", 4.6)), float(o.get("front_m", 2.4))
+    pc = cen + road * (fr - pd / 2)
+    corners = [pc + road * a * pd / 2 + tt * b * pw / 2 for a in (-1, 1) for b in (-1, 1)]
+    zs_ = [float(surface(q[0], q[1])[0]) for q in corners + [cen]]
+    zp = zs_[-1] + 0.1                                  # a level platform at the cairn's ground, cut into the slope (uphill side buried)
+    if o.get("platform_seat") == "mean":
+        # at the mean of its corners' ground (15 Dec, landmark pass E): on the falling ground at Guthrie's the centre's
+        # level left about 1.5 m of stone face at the downhill end where the 2023 onboard (903.35-903.5 s) shows the
+        # platform near the ground, a low coped wall on it; the uphill corner is cut in
+        zp = float(np.mean(zs_[:-1])) + float(o.get("platform_rise", 0.1))
+    zlo = min(zs_) - 0.3
+    _abox(lay, KIND, o.get("paving", "slate_grey"), pc[0], pc[1], zlo, P, pd, pw, zp - zlo, math.atan2(road[1], road[0]))
+    zg = zlo + 0.3
+    # the low coped wall round the road side and the two ends (open at the back), and its slate coping
+    wh, wt = float(o.get("wall_h", 0.6)), float(o.get("wall_t", 0.45))
+    a0, a1 = cen + road * fr - tt * pw / 2, cen + road * fr + tt * pw / 2
+    b0, b1 = a0 - road * (pd - 0.6), a1 - road * (pd - 0.6)
+    for p_, q_ in ((b0, a0), (a0, a1), (a1, b1)):
+        ln = float(np.linalg.norm(q_ - p_))
+        m = (p_ + q_) / 2
+        h_ = math.atan2(*(q_ - p_)[::-1])
+        _abox(lay, KIND, look, m[0], m[1], zg - 0.3, P, ln + wt, wt, zp + wh - (zg - 0.3), h_)
+        _abox(lay, KIND, o.get("coping", "slate_dark"), m[0], m[1], zp + wh, P, ln + wt + 0.1, wt + 0.12, 0.09, h_)
+    # the cairn: a cone of rough courses, each ring's stones pushed in and out (stable per landmark)
+    rng = np.random.default_rng(int(o.get("seed", 1939)))
+    rings = int(o.get("rings", 4))
+    nside = int(o.get("sides", 10))
+    r0, r1, ch = float(o.get("cairn_r", 1.3)), float(o.get("cairn_top_r", 0.42)), float(o.get("cairn_h", 2.1))
+    prof = []
+    for i in range(rings + 1):
+        f = i / rings
+        if o.get("profile") == "dome":
+            # a beehive (15 Dec, landmark pass E): full shoulders, the radius falling as a quarter ellipse to the top
+            # ring, so the cairn reads rounded, not conical, at a distance (2023 onboard 903.35-903.5 s)
+            r = r1 + (r0 - r1) * math.sqrt(max(0.0, 1.0 - f ** float(o.get("dome_p", 2.0))))
+        else:
+            r = r0 + (r1 - r0) * (f ** float(o.get("bulge", 0.8)))   # >1 gives a beehive, <1 a fuller cone
+        jit = 0.0 if i in (0, rings) else float(o.get("jitter", 0.18))
+        prof.append([(r * (1.0 + rng.uniform(-jit, jit)), zp + ch * f + (0.0 if i in (0, rings) else rng.uniform(-0.08, 0.08)))
+                     for _ in range(nside)])
+    ang = [2 * math.pi * k / nside + 0.2 for k in range(nside)]
+    for i in range(rings):
+        for k in range(nside):
+            j = (k + 1) % nside
+            (ra, za), (rb, zb_), (rc, zc), (rd, zd) = prof[i][k], prof[i][j], prof[i + 1][j], prof[i + 1][k]
+            pa = cen + ra * np.array([math.cos(ang[k]), math.sin(ang[k])])
+            pb = cen + rb * np.array([math.cos(ang[j]), math.sin(ang[j])])
+            pc_ = cen + rc * np.array([math.cos(ang[j]), math.sin(ang[j])])
+            pd_ = cen + rd * np.array([math.cos(ang[k]), math.sin(ang[k])])
+            nrm = (pa + pb) / 2 - cen
+            lay.look(KIND, look, x, y, [P(*pa, za), P(*pb, zb_), P(*pc_, zc), P(*pd_, zd)], np.array([*nrm, 0.5]))
+    ztop = zp + ch
+    top = [cen + prof[rings][k][0] * np.array([math.cos(ang[k]), math.sin(ang[k])]) for k in range(nside)]
+    for k in range(1, nside - 1):
+        lay.look(KIND, look, x, y, [P(*top[0], ztop), P(*top[k], ztop), P(*top[k + 1], ztop)], _up(), corners=False)
+    # the pillar: square, tapering a little, flat topped
+    b0_, b1_, sh = float(o.get("pillar_w", 0.44)), float(o.get("pillar_top_w", 0.36)), float(o.get("pillar_h", 2.1))
+    u_, v_ = road, tt
+    lo = [cen + u_ * a * b0_ / 2 + v_ * b * b0_ / 2 for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    hi = [cen + u_ * a * b1_ / 2 + v_ * b * b1_ / 2 for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    plook = o.get("pillar_look", "memorial_granite")
+    z0, z1 = ztop - 0.3, ztop + sh
+    for k in range(4):
+        j = (k + 1) % 4
+        nrm = (lo[k] + lo[j]) / 2 - cen
+        lay.look(KIND, plook, x, y, [P(*lo[k], z0), P(*lo[j], z0), P(*hi[j], z1), P(*hi[k], z1)], np.array([*nrm, 0.05]))
+    lay.look(KIND, plook, x, y, [P(*q, z1) for q in hi], _up(), corners=False)
+    # the inscribed slab on the road face, leaning back with the cairn, and the small white plaque at the foot
+    r_mid = r0 + (r1 - r0) * 0.45
+    q = cen + road * (r_mid + 0.12)
+    zs = zp + ch * 0.42
+    rect(lay, o.get("slab", "slate_dark"), (x, y), q - tt * 0.45, q + tt * 0.45, zs, zs + 0.55, road, P, 0.02)
+    qf = cen + road * (r0 + 0.35)
+    _abox(lay, KIND, "score_white", qf[0], qf[1], zp, P, 0.18, 0.55, 0.3, math.atan2(road[1], road[0]))
 
 
 def gable_sign(lay, c, g, edges, spec, P):
@@ -2344,7 +2444,7 @@ def name_board(lm, it, lay, surface, P):
     """A plain name board on two posts beside the road (an entrance sign seen in a film): our own block lettering
     on a painted panel, no logo or brand art. Faces the riders coming (`faces: approach`, default) or the road."""
     sc = lm.sc
-    k = lm._station_index(it["station_ref"])
+    k, _ = lm._anchor(it)       # raises _NotFound outside this section (it stood at a section's end, 15 Dec)
     side = 1.0 if it.get("side", "L") == "L" else -1.0
     o = side * (sc.half[k] + float(it.get("beyond_edge_m", 3.0)))
     xy = np.array([sc.pe[k] + sc.le[k] * o, sc.pn[k] + sc.ln[k] * o])
@@ -2395,7 +2495,7 @@ def totem(lm, it, lay, surface, P):
     panel `image` (config/branding.yaml, drawn by us: no logo file); `topper` (another panel, cut-out) stands on top,
     `topper_h` high, on both faces. With branding images off: the slab in `look` with `text` in block letters."""
     sc = lm.sc
-    k = lm._station_index(it["station_ref"])
+    k, _ = lm._anchor(it)       # raises _NotFound outside this section (it stood at a section's end, 15 Dec)
     side = 1.0 if it.get("side", "L") == "L" else -1.0
     o = side * (sc.half[k] + float(it.get("beyond_edge_m", 4.0)))
     xy = np.array([sc.pe[k] + sc.le[k] * o, sc.pn[k] + sc.ln[k] * o])
@@ -3283,3 +3383,13 @@ def _blocks(*a):
 
 
 MODELS["blocks"] = _blocks
+
+
+def _outline(*a):
+    """A building on its own map outline with a designed front, curved fronts included (pipeline/landmark_fronts.py;
+    15 Dec, Ramsey Town Hall, docs/landmarks/parliament-square.md)."""
+    import landmark_fronts
+    return landmark_fronts.outline(*a)
+
+
+MODELS["outline"] = _outline

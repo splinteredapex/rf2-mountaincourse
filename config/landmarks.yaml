@@ -537,8 +537,89 @@ landmarks:
     estimated: extent; the copper beech is not planted
 
   # ---- Union Mills (12 Dec, from photographs and the 2023 onboard at 107.0-113.3 s; docs/model-makeovers.md)
+  # 15 Dec remodel (docs/landmarks/railway-inn.md), switch scenery.remodel_railway_inn (false = the 0.30.0 inn, the
+  # entry after this one). Blocks in the footprint frame: u along the front from the end the riders reach first (the
+  # south-east annex), v back from the front. The map outline (142 m2): the front range u 4.1-14.6, a 4.1 m annex at
+  # the near end (v 1.0-9.4), the rear wing u 7.3-14.6 to v 9.2 and 11.9.
+  # SEEN 2023 onboard 107.0-107.5 s and the photograph of 21 Apr 2009 (Wikimedia Commons, "Railway Inn - Union Mills -
+  # Isle of Man - kingsley - 21-APR-09"): cream render on a black plinth, two storeys, a slate roof, a stack on each
+  # gable with two buff pots (dark grey render in 2009; the near one reads pale in 2023), three white sashes upstairs
+  # with dark sills, two three-light windows with black window boxes and a door between them downstairs, hanging baskets,
+  # a black fascia board between the floors over the middle 60 % of the front with RAILWAY INN in cream serif capitals,
+  # a fleur-de-lys and "The Prince of Wales" at its left end, grapes and "The Grapes" at its right; a small window
+  # high in the near gable; a raised deck with spectators at the near end (2023).
+  # ESTIMATED: heights (eaves 5.4 m), pitch 38 deg, the annex a flat-roofed single storey with a deck rail, the rear
+  # wing's heights, the fascia's size 6.6 x 0.55 m, the emblems drawn by us.
   - name: Railway Inn, Union Mills
     building: Railway Inn
+    switch: remodel_railway_inn
+    model: blocks
+    model_only: true
+    model_opts:
+      front_bearing_deg: 27
+      frame: frame_white
+      window_style: sash_white
+      plinth: trim_black
+      blocks:
+        - rect: [4.13, 14.58, 0.0, 6.2]
+          eave: 5.4
+          look: render_cream
+          plinth_h: 0.5
+          roof: {type: gable, ridge: u, pitch: 38, look: slate_grey, over: 0.2}
+          faces:
+            front:
+              grid: [{at: [6.0, 9.36, 12.7], z: [3.2], w: 0.9, h: 1.25, sill_look: render_dark_grey}]
+              openings:
+                - {at: 6.0, z: 0.85, w: 1.75, h: 1.2, style: casement_white, sill_look: trim_black}
+                - {at: 12.7, z: 0.85, w: 1.75, h: 1.2, style: casement_white, sill_look: trim_black}
+                - {at: 9.36, z: 0.0, w: 1.05, h: 2.15, kind: door, look: timber_dark}
+              signs: [{image: railway_fascia, at: 9.36, z: 2.32, h: 0.55, text: "RAILWAY INN"}]
+            start:
+              grid: [{at: [3.1], z: [3.4], w: 0.6, h: 0.8}]
+          chimneys:
+            - {u: 4.45, v: 3.1, z0: 6.6, top: 8.9, size: [0.6, 1.3], pots: 2, look: render_dark_grey}
+            - {u: 14.25, v: 3.1, z0: 6.6, top: 8.9, size: [0.6, 1.3], pots: 2, look: render_dark_grey}
+        - rect: [7.3, 14.58, 6.2, 9.2]
+          eave: 4.6
+          look: render_cream
+          roof: {type: gable, ridge: v, pitch: 35, look: slate_grey, over: 0.15}
+        - rect: [7.3, 11.08, 9.2, 11.9]
+          eave: 2.7
+          look: render_cream
+          roof: {type: lean, high: front, pitch: 15, look: slate_grey, over: 0.1}
+        - rect: [0.0, 4.13, 1.03, 9.4]
+          switch: "!railway_deck"
+          eave: 2.8
+          look: render_cream
+          roof: {type: flat, look: felt_dark, parapet: {h: 1.0, look: timber_deck, coping: timber_deck}}
+        # pass E (15 Dec, scenery.railway_deck; false = the solid screen above as staging-0.33): the deck's screen as
+        # the 2023 onboard shows it (107.25 s), six orange-brown horizontal boards with dark gaps, about 1.2 m, and only
+        # on race days (scenery.race_day): the 2009 photograph of the inn shows no deck on the annex, the 2023 race-week
+        # film shows it full of spectators. ESTIMATED: that it is a race-week structure, the board count, the height.
+        - rect: [0.0, 4.13, 1.03, 9.4]
+          switch: [railway_deck, race_day]
+          eave: 2.8
+          look: render_cream
+          roof: {type: flat, look: felt_dark, parapet: {h: 1.2, look: timber_deck, coping: timber_deck, slats: {n: 6, gap: 0.05, t: 0.05}}}
+        - rect: [0.0, 4.13, 1.03, 9.4]
+          switch: [railway_deck, "!race_day"]
+          eave: 2.8
+          look: render_cream
+          roof: {type: flat, look: felt_dark}
+      boxes:
+        - {u: 6.0, v: -0.2, z: 0.6, size: [1.9, 0.3, 0.22], look: trim_black}
+        - {u: 12.7, v: -0.2, z: 0.6, size: [1.9, 0.3, 0.22], look: trim_black}
+        - {u: 4.9, v: -0.45, z: 1.95, size: [0.45, 0.45, 0.35], look: door_green}
+        - {u: 8.2, v: -0.45, z: 1.95, size: [0.45, 0.45, 0.35], look: door_green}
+        - {u: 10.5, v: -0.45, z: 1.95, size: [0.45, 0.45, 0.35], look: door_green}
+        - {u: 13.9, v: -0.45, z: 1.95, size: [0.45, 0.45, 0.35], look: door_green}
+    style: {kind: pub, wall: render_cream, roof: slate_grey, roof_shape: gabled, storeys: 2}
+    measured: footprint 142 m2, front 10.4 m facing the road, on the left (map); seen in the 2023 onboard (107.0-107.5 s) a cream two-storey pub on the left on the inside of the bend, slate roof, a stack with two pots on each gable, three sashes upstairs, a black fascia with pale lettering between the floors, hanging baskets, a raised deck with spectators at the near end; seen in a photograph of 21 Apr 2009 (Wikimedia Commons, kingsley) cream render on a black plinth, three bays, two three-light windows with black window boxes either side of the door, dark grey rendered stacks with buff pots, RAILWAY INN in cream serif capitals on a black board with a fleur-de-lys and The Prince of Wales at its left end and grapes and The Grapes at its right; open (CAMRA survey 24 Jan 2026)
+    estimated: heights (eaves 5.4 m), roof pitch, the annex (one flat-roofed storey with a deck rail) and the rear wing's heights, the fascia's size and emblems (drawn by us), the baskets
+
+  - name: Railway Inn, Union Mills
+    building: Railway Inn
+    switch: "!remodel_railway_inn"     # the inn before the 15 Dec remodel (scenery.remodel_railway_inn false)
     model: inn
     model_opts: {storeys: 2, bays: 3, benches: 2, porch: false, plinth: trim_black, trim: render_cream, frame: frame_white, window_style: sash_white,
                  chimneys: 2, chimney_look: chimney_stone, door_look: door,
@@ -700,8 +781,107 @@ landmarks:
     measured: seen in the 2023 onboard (164.1-164.3 s) a tall dark totem just past the pedestrian crossing behind the grass bank, the blue clover standing on its top, a blue square with the white clover and pale blue panels on its face; the 2025 Harrison onboard (138.0 s) the same tall dark slab with the clover on top
     estimated: height 4.2 m to the top of the slab plus the 1.1 m clover, width 1.1 m, place (+-5 m along, 5.5 m from the edge +-2 m), the lower panels' content (drawn as plain pale blue)
 
+  # 15 Dec remodel (docs/landmarks/the-crosby.md), switch scenery.remodel_crosby (false = the 0.30.0 inn and sign, the
+  # entries after this one). The map outline is a plain square (21.5 x 21.7 m, 465 m2), so the blocks are placed in it by
+  # the film and the photograph: u along the front from the end the riders reach first, v back from the front.
+  # SEEN 2023 onboard 165.9-166.1 s (from the approach) and the photograph of 15 Aug 2023 (Geograph 7602970, David
+  # Dixon, CC BY-SA 2.0, reference only): white render, dark slate roofs, black bargeboards; at the near end the two-storey
+  # main block with two front gables side by side (the farther one wider, two windows upstairs), a gabled dormer past
+  # them, a single-storey front under a slate lean-to with a small gabled porch carrying THE CROSBY in black; at the far
+  # end a lower range with a tall red-brick stack on its end gable and a white stack on its ridge, a glazed bay under a
+  # slate lean-to in front of it; a white stack with a red pot on the main block; picnic tables on the lawn.
+  # ESTIMATED: every size and height, the blocks' places in the square outline, the window counts on the ground floor.
   - name: The Crosby
     building: The Crosby
+    switch: remodel_crosby
+    model: blocks
+    model_only: true
+    model_opts:
+      front_bearing_deg: 215
+      frame: frame_white
+      window_style: casement_white
+      plinth: false
+      benches_n: 8
+      benches_u: [0.5, 21.0]
+      benches_out: 5.0
+      blocks:
+        - rect: [0.0, 13.6, 3.0, 12.0]
+          eave: 5.3
+          look: render_white
+          roof: {type: gable, ridge: u, pitch: 38, look: slate_dark, over: 0.3, barge: {look: trim_black, w: 0.22}}
+          faces:
+            start:
+              grid: [{at: [5.5, 9.5], z: [0.9, 3.3], w: 1.0, h: 1.2}]
+          chimneys:
+            - {u: 7.6, v: 8.6, z0: 7.0, top: 9.6, size: [0.7, 0.9], pots: 1}
+        - rect: [0.6, 5.0, 2.2, 7.5]
+          eave: 5.3
+          look: render_white
+          roof: {type: gable, ridge: v, pitch: 50, look: slate_dark, over: 0.3, barge: {look: trim_black, w: 0.22}}
+          faces:
+            front:
+              grid: [{at: [2.8], z: [3.2], w: 1.0, h: 1.2}]
+        - rect: [5.0, 10.2, 2.2, 7.5]
+          eave: 5.3
+          look: render_white
+          roof: {type: gable, ridge: v, pitch: 48, look: slate_dark, over: 0.3, barge: {look: trim_black, w: 0.22}}
+          faces:
+            front:
+              grid: [{at: [6.7, 8.5], z: [3.2], w: 0.9, h: 1.25}]
+        - rect: [11.0, 12.8, 3.0, 4.6]
+          z0: 4.9
+          eave: 6.5
+          look: render_white
+          roof: {type: gable, ridge: v, pitch: 45, look: slate_dark, over: 0.2, barge: {look: trim_black, w: 0.18}}
+          faces:
+            front:
+              grid: [{at: [11.9], z: [5.35], w: 0.8, h: 0.85, sill: false}]
+        - rect: [0.6, 13.6, 0.6, 2.2]
+          eave: 2.8
+          look: render_white
+          roof: {type: lean, high: back, pitch: 22, look: slate_dark, over: 0.2}
+          faces:
+            front:
+              grid: [{at: [1.9, 4.1, 6.4, 8.6], z: [0.8], w: 1.4, h: 1.4}]
+              openings: [{at: 13.0, z: 0.8, w: 0.9, h: 1.4}]
+        - rect: [10.4, 12.6, 0.0, 0.6]
+          eave: 2.7
+          look: render_white
+          roof: {type: gable, ridge: v, pitch: 45, look: slate_dark, over: 0.25, barge: {look: trim_black, w: 0.16}}
+          faces:
+            front:
+              openings: [{at: 11.5, z: 0.0, w: 1.1, h: 2.2, kind: door, look: timber_dark}]
+              signs: [{image: crosby_name, at: 11.5, z: 2.78, h: 0.5, text: "THE CROSBY"}]
+        - rect: [13.6, 21.5, 4.0, 11.5]
+          eave: 3.4
+          look: render_white
+          roof: {type: gable, ridge: u, pitch: 42, look: slate_dark, over: 0.25}
+          faces:
+            end:
+              grid: [{at: [5.6], z: [0.9], w: 1.0, h: 1.2}]
+          chimneys:
+            - {u: 14.25, v: 7.75, z0: 5.5, top: 8.4, size: [0.7, 1.1], pots: 2}
+            - {u: 21.15, v: 7.75, z0: 3.0, top: 9.2, size: [0.8, 1.05], pots: 2, look: chimney_brick}
+        - rect: [14.8, 20.6, 1.2, 4.0]
+          eave: 2.7
+          look: render_white
+          roof: {type: lean, high: back, pitch: 18, look: slate_dark, over: 0.2}
+          faces:
+            front:
+              openings:
+                - {at: 15.6, z: 0.6, w: 1.2, h: 1.8, kind: shop, frame: frame_white, style: casement_white}
+                - {at: 17.05, z: 0.6, w: 1.2, h: 1.8, kind: shop, frame: frame_white, style: casement_white}
+                - {at: 18.5, z: 0.6, w: 1.2, h: 1.8, kind: shop, frame: frame_white, style: casement_white}
+                - {at: 19.9, z: 0.6, w: 1.0, h: 1.8, kind: shop, frame: frame_white, style: casement_white}
+            start:
+              openings: [{at: 2.6, z: 0.6, w: 1.6, h: 1.8, kind: shop, frame: frame_white, style: casement_white}]
+    style: {kind: pub, wall: render_white, roof: slate_dark, roof_shape: gabled, storeys: 2}
+    measured: footprint 21.5 x 21.7 m, 14 m from the right road edge (map); seen in the 2023 onboard (165.9-166.4 s) a white pub on the right behind a beer garden full of people, at the near end a two-storey block with two front gables side by side and black bargeboards, a gabled dormer, a single-storey front with a gabled porch, at the far end a lower range with a tall red-brick stack on its end gable and a glazed bay, dark slate roofs, white stacks, a grey palisade fence and banners along the road, a tall post sign with a picture of a motorcycle; seen in photographs of 23 Jun 2020 (CAMRA) and 15 Aug 2023 (Geograph 7602970) the same, THE CROSBY in black on the porch gable, lawn with picnic tables; Chris's landmark photo set (8 Dec 2026)
+    estimated: every height and size; the blocks' places inside the square map outline (from the film and the photograph); the ground-floor window counts
+
+  - name: The Crosby
+    building: The Crosby
+    switch: "!remodel_crosby"          # the inn before the 15 Dec remodel (scenery.remodel_crosby false)
     model: inn
     model_opts: {storeys: 2, benches: 8, bench_out_m: 5.0, dormers: 1, trim: trim_black, frame: frame_white, plinth: render_white, porch: true,
                  chimneys: 2, chimney_look: chimney_render, pots: 3, chimney_h: 1.6, window_style: casement_white, window_pitch_m: 3.2,
@@ -711,8 +891,29 @@ landmarks:
     measured: footprint 21.5 x 21.7 m, 14 m from the right road edge (map); seen in the 2023 onboard (166.0-166.4 s) white pub on the right behind a beer garden full of people, two gables with black timbering to the road, dark slate roofs, white stacks, a pale fence and banners along the road, a tall post sign; seen in photographs of 23 Jun 2020 (CAMRA) and 15 Aug 2023 (Geograph 7602970) white render unchanged 2020-2023, two storeys and attic, a two-storey gabled bay with a bay window, a second smaller gable, black bargeboards, a gabled entrance porch with THE CROSBY in black letters, steep dark slate roofs, three stacks (one tall red-brick stack on the west gable), lawn with picnic tables, grey timber palisade fence about 1.2 m; Chris's landmark photo set (8 Dec 2026)
     estimated: the gables' places along the front (20 % and 66 %) and width, roof (one low hipped roof stands in for the rambling roofs), stacks all rendered
 
+  - name: The Crosby, post sign (picture)
+    type: board
+    switch: remodel_crosby
+    station_ref: 7676
+    side: R
+    beyond_edge_m: 2.2
+    w: 1.15
+    h: 1.55
+    clear_m: 3.3
+    turn_deg: 0
+    single_post: true
+    post: trim_black
+    frame_w: 0.09
+    image: crosby_sign
+    look: sign_cream
+    ink: trim_black
+    rows: ["THE", "CROSBY"]
+    measured: seen in the 2023 onboard (165.9-166.1 s) and the photograph of 15 Aug 2023 (Geograph 7602970) a cream board in a dark frame on a tall dark post at the roadside before the garden, THE CROSBY in dark serif capitals over a drawing of a vintage motorcycle
+    estimated: station (+-10 m), sizes; the motorcycle drawn by us (two wheels, frame, tank), the small line under the name not drawn
+
   - name: The Crosby, post sign
     type: board
+    switch: "!remodel_crosby"
     station_ref: 7676
     side: R
     beyond_edge_m: 2.2
@@ -727,8 +928,21 @@ landmarks:
     measured: seen in the 2023 onboard (166.1 s), a cream pub sign board on a tall post at the roadside before the garden
     estimated: station (+-10 m), size; plain lettering, no picture
 
+  - name: The Crosby, garden palisade
+    type: wall
+    switch: remodel_crosby
+    station_ref: [7682, 7722]
+    side: R
+    beyond_edge_m: 3.2
+    height_m: 1.2
+    width_m: 0.08
+    look: cladding_grey
+    measured: seen in the 2023 onboard (165.9-166.1 s) and the photograph of 15 Aug 2023 (Geograph 7602970) a weathered grey timber palisade about 1.2 m high round the beer garden, behind the banner barriers
+    estimated: stations, set-back 3.2 m; drawn as a solid grey panel (cladding_grey stands in for the boards)
+
   - name: The Crosby, garden fence
     type: wall
+    switch: "!remodel_crosby"
     station_ref: [7682, 7722]
     side: R
     beyond_edge_m: 3.2
@@ -769,6 +983,57 @@ landmarks:
 
   - name: Ballacraine Hotel
     building: Ballacraine Inn
+    switch: remodel_ballacraine
+    # 15 Dec remodel (docs/landmarks/ballacraine.md), switch scenery.remodel_ballacraine (false = the 0.30.0 model, the
+    # entry after this one). SEEN 2023 onboard 250.2-250.6 s: the wall along the A3 is blank white apart from the
+    # window column on the cant (0.30.0 had a column of windows at its far end), and the back of the house is a lower
+    # range (its eaves below the front block's cornice, grey coping). ESTIMATED: the split 8.4 m back from the front
+    # facing the riders coming, the back range's eaves 6.4 m.
+    split:
+      from_bearing_deg: 180
+      cuts_m: [8.4]
+      parts:
+        - {label: front block}
+        - label: back range
+          model: null
+          style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_lilac, roof: lead_grey, roof_shape: flat,
+                  storeys: 2, storey_h: 3.2}
+    model: inn
+    # v16r, 2023 onboard 249.3-250.6 s (Chris's screenshot is from this film): the block on the outside of the
+    # right-hander, hard against the road, two tall storeys under a deep cornice with the low roof hidden
+    # behind it, three bays of tall white sashes and a central door facing the riders coming from Douglas, a plain
+    # wall along the road with one column of windows. It stood one storey high up to v16q.
+    # 12 Dec (Chris, local: "a light lilac colour on the external walls ... an iconic building"), checked against dated
+    # photographs (docs/model-makeovers.md "Ballacraine"): Wikimedia Commons / Geograph 7603610 (15 Aug 2023, walls plainly
+    # pale pink-lilac), 8167593 (5 Oct 2023, off-white with a lilac cast, grey-blue door), 6286992 (22 Sep 2019, lilac tint,
+    # black door), "Ballacraine Cornering" (30 May 2014, lilac-white). SEEN in those: smooth painted render with a plinth and
+    # a moulded cornice, a dark grey fascia band above it hiding a low hipped slate roof, two tall end stacks in the wall
+    # colour with dark caps and four or five terracotta pots, six-over-six white sashes with plain white sills, no porch,
+    # a door with a white surround and transom light, black iron railings in front of the two ground-floor front
+    # windows, a small dark plaque between the floors by the corner. The 2023 film has it near white in full sun
+    # (wall 222, 217, 222 at 250.0 s): the same paint, washed out.
+    # details pass 12 Dec: the corner between the three-bay front and the wall along the A3 is canted and carries the
+    # fourth bay (photograph Geograph 8167593 of 5 Oct 2023 counts four bays, the fourth on the cant). SEEN: the cant
+    # and its window column. ESTIMATED: the cant's width 2.6 m.
+    canted_corner: {where: approach_road, w_m: 2.6}
+    model_opts: {storeys: 2, front: approach, bays: 3, side_bays: 0, canted_corner: true, window_h: 1.9, window_w: 1.05, sill_m: 1.0, window_style: cottage_white,
+                 portico: false, porch: false, benches: 0, chimneys: 0, door_look: steel_grey, door_h: 2.3,
+                 plinth: render_lilac, trim: render_lilac, frame: frame_white, sill_look: frame_white,
+                 window_guards: trim_black, plaque: {z: 3.9, w: 0.7, h: 0.45, look: trim_black},
+                 end_stacks: {h: 2.6, size: [0.7, 1.7], pots: 4, look: render_lilac},
+                 cornice: {h: 0.55, proj: 0.22, parapet: 0.7, look: render_lilac, parapet_look: flashing_lead},
+                 # 15 Dec (landmark pass E, switch ballacraine_details): a black lantern on a short arm beside the door.
+                 # SEEN 2023 onboard 249.8 s (a dark lamp right of the door). ESTIMATED: its size and height.
+                 front_boxes: [{at: 0.575, z: 2.45, w: 0.06, h: 0.06, d: 0.3, look: trim_black, switch: ballacraine_details},
+                               {at: 0.575, z: 2.05, w: 0.24, h: 0.38, d: 0.24, out: 0.12, look: trim_black, switch: ballacraine_details}]}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_lilac, roof: slate_grey, roof_shape: hipped, pitch_deg: 10,
+            storeys: 2, storey_h: 3.6}
+    measured: footprint 12.7 x 12.4 m, 3.7 m from the centre line (map); seen in the 2023 onboard (249.3-250.6 s) pale render, two tall storeys, cornice and parapet band, three-bay front with tall sashes and a central door facing the approach, plain wall with one window column along the road; seen in dated photographs 2014-2023 (Wikimedia Commons / Geograph, listed in docs/model-makeovers.md) light lilac walls, grey fascia band, two end stacks with pots, six-over-six sashes, railings, plaque, door grey-blue in Oct 2023; Chris (12 Dec 2026) light lilac; former inn (closed 1984), now a private house (published)
+    estimated: the lilac's exact value (0.90, 0.85, 0.91; by eye from the Aug 2023 photograph and Chris's word), storey height 3.6 m (eaves 7.5 m, band to 8.2 m; the films and photographs show two storeys), window sizes, stack height 2.6 m and their place at mid-depth of the end walls, which wall of the footprint is the front (the one facing the approach)
+
+  - name: Ballacraine Hotel
+    building: Ballacraine Inn
+    switch: "!remodel_ballacraine"    # the model before the 15 Dec remodel
     model: inn
     # v16r, 2023 onboard 249.3-250.6 s (Chris's screenshot is from this film): the block on the outside of the
     # right-hander, hard against the road, two tall storeys under a deep cornice with the low roof hidden
@@ -799,6 +1064,25 @@ landmarks:
     estimated: the lilac's exact value (0.90, 0.85, 0.91; by eye from the Aug 2023 photograph and Chris's word), storey height 3.6 m (eaves 7.5 m, band to 8.2 m; the films and photographs show two storeys), window sizes, stack height 2.6 m and their place at mid-depth of the end walls, which wall of the footprint is the front (the one facing the approach)
 
   - name: Ballacraine, white cottage before the corner (right)
+    switch: remodel_ballacraine
+    station_ref: [12205, 12225]
+    side: R
+    within_m: 22
+    model: cottage
+    model_opts: {storeys: 2, chimneys: 1, porch: false, benches: 0, frame: render_maroon, trim: render_maroon, plinth: render_white,
+                 window_style: sash_timber, window_h: 1.1, window_pitch_m: 3.4,
+                 # 15 Dec (landmark pass E, switch ballacraine_details): the climbing plant up beside and over the door.
+                 # SEEN 2023 onboard 249.0-249.3 s (a dark green climber from the ground to under the upper windows,
+                 # round the door). ESTIMATED: its extent; drawn as a deep dark green mass (door_green) beside the door
+                 # and a lower one over it, not foliage.
+                 front_boxes: [{at: 0.57, z: 0.0, w: 1.4, h: 2.7, d: 0.45, look: door_green, switch: ballacraine_details},
+                               {at: 0.5, z: 2.1, w: 1.6, h: 0.5, d: 0.35, look: door_green, switch: ballacraine_details}]}
+    style: {windows: false, door: false, chimneys: 0, kind: cottage, wall: render_white, roof: slate_grey, roof_shape: gabled, pitch_deg: 35, storeys: 2, storey_h: 2.5}
+    measured: footprints (map); seen in the 2023 onboard (249.3 s) long white-rendered cottage on the right before the corner, slate roof with a roof light, thick whitewashed walls, maroon window frames and eaves board (about 110, 40, 50 in sun; 0.30.0 drew them pillar-box red), a climbing plant over a red door, a clipped hedge on a low red-painted wall in front, tarmac apron beside it
+    estimated: storey height, window spacing; the maroon's value; the hedge and apron come from the film survey rows, not from here
+
+  - name: Ballacraine, white cottage before the corner (right)
+    switch: "!remodel_ballacraine"
     station_ref: [12205, 12225]
     side: R
     within_m: 22
@@ -816,6 +1100,156 @@ landmarks:
     style: {kind: detached, wall: stone_manx, roof: slate_grey, roof_shape: gabled, pitch_deg: 35, storeys: 2, chimneys: 2}
     measured: footprints (map); seen in the 2023 onboard (249.3 s) grey stone two-storey house with stone chimneys on the left before the corner, spectators behind yellow barriers in front; (250.6 s) a low slate-roofed stone outbuilding and a dark stone wall with trellis after the hotel
     estimated: heights; the outbuilding takes the same two storeys (it is lower in the film)
+
+  # 15 Dec (docs/landmarks/ballacraine.md): the small footprint hard on the left edge just after the hotel (map
+  # f01abc5c, 60 m2, 12,303 m). 0.30.0 typed it from the 2023 frame at 250.5 s as a "white three-storey Georgian corner
+  # house", but that frame shows the hotel itself. SEEN 2023 onboard 250.4-250.6 s: after the hotel's back range a dark
+  # rubble-stone wall about 3 m high with a dark grey slatted screen on top (a raised terrace), then a low slate-roofed
+  # outbuilding. ESTIMATED: that this footprint is the walled terrace, its heights. switch scenery.remodel_ballacraine.
+  - name: Ballacraine, walled terrace after the hotel (left)
+    switch: remodel_ballacraine
+    station_ref: [12296, 12310]
+    side: L
+    within_m: 6
+    area_m2: [45, 75]
+    model: blocks
+    model_only: true
+    model_opts:
+      front_bearing_deg: 90
+      plinth: false
+      blocks:
+        - rect: [0.0, 7.3, 0.0, 10.9]
+          switch: "!ballacraine_details"
+          eave: 3.0
+          look: stone_manx
+          roof: {type: flat, look: flat_grey, parapet: {h: 1.15, look: steel_grey, coping: steel_grey}}
+        # 15 Dec (landmark pass E, switch ballacraine_details): the screen drawn as horizontal slats with gaps, as the
+        # 2023 onboard shows it at 250.4-250.6 s, dark grey (felt_dark; steel_grey read pale). ESTIMATED: six boards, their gap.
+        - rect: [0.0, 7.3, 0.0, 10.9]
+          switch: ballacraine_details
+          eave: 3.0
+          look: stone_manx
+          roof: {type: flat, look: flat_grey, parapet: {h: 1.15, look: felt_dark, coping: felt_dark, slats: {n: 6, gap: 0.06, t: 0.05}}}
+    style: {kind: outbuilding, wall: stone_manx, roof: flat_grey, roof_shape: flat, storeys: 1}
+    measured: footprint 60 m2 hard on the left edge after the hotel (map f01abc5c); seen in the 2023 onboard (250.4-250.6 s) a dark rubble-stone wall about 3 m high with a dark grey slatted screen on top, the hotel's back range before it, a low slate-roofed outbuilding after it
+    estimated: that this footprint is the walled terrace; the wall 3.0 m and the screen 1.15 m; the screen drawn solid (ballacraine_details off) or as six slats (on)
+
+  # ---- Greeba Castle (15 Dec, docs/landmarks/greeba-castle.md), switch scenery.greeba_castle (false = the rule's
+  # house, as 0.30.0). One of a pair of castellated Gothic houses built in 1849 to John Robinson's design (Wikipedia
+  # "Greeba Castle"; Geograph 105936, Andy Stephenson, 14 Jan 2006, CC BY-SA 2.0), home of Hall Caine 1896-1931, on the
+  # slope 80-90 m right of the road at 9,450 m (map outline 99e0c583, 477 m2; the map's "Greeba Castle" point 30 m from it).
+  # SEEN in the 2006 photograph: grey-buff stone walls, two storeys, battlemented parapets with octagonal corner turrets
+  # rising above them, tall sash windows under hood moulds, stacks behind the battlements, lawns and beeches below it, a
+  # copper-red hedge in front; in the 2025 Harrison onboard (162.1 s) a pale castellated block with a corner turret
+  # above the trees, up the bank on the right. ESTIMATED: which parts of the outline stand how high, the window places,
+  # the turrets' sizes (outline corners), the wall colour's value.
+  - name: Greeba Castle
+    switch: greeba_castle
+    station_ref: [9440, 9465]
+    side: R
+    within_m: 100
+    area_m2: [440, 520]
+    model: blocks
+    model_only: true
+    model_opts:
+      front_bearing_deg: 180
+      frame: frame_white
+      window_style: sash_white
+      plinth: false
+      blocks:
+        # The levelled terrace (pass E, 15 Dec; switch scenery.greeba_terrace, false = as staging-0.33): the hillside
+        # falls about two storeys across the 48 m outline and every block stood on the outline's highest ground, so the
+        # road-side walls showed a tall blank base under the ground floor. SEEN (Geograph 105936): the front at its
+        # ground floor on a level lawn and drive, no basement storey. With the switch on the two front ranges (A, B) are
+        # seated on their own ground (`seat`), cut into the slope behind, and stand on a terrace 4.5 m deep in front at
+        # A's floor level, held by a dressed-stone retaining wall with a coped parapet where the ground falls away.
+        # ESTIMATED: the terrace's depth and extent, its gravel top, the parapet; that the back ranges keep their seat.
+        - rect: [11.0, 36.5, -4.5, 11.9]
+          switch: greeba_terrace
+          seat: [18.7, 35.0, 0.0, 11.9]
+          z0: -12.0
+          eave: 0.0
+          look: stone_manx
+          roof: {type: flat, look: flat_grey, parapet: {h: 0.6, look: stone_manx, coping: sill_stone}}
+        - &greeba_a
+          rect: [18.7, 35.0, 0.0, 11.9]
+          switch: "!greeba_terrace"
+          eave: 7.4
+          look: render_grey_beige
+          roof: {type: flat, look: lead_grey, parapet: {h: 0.6, look: render_grey_beige, coping: sill_stone, crenel: {w: 0.65, gap: 0.55, h: 0.55}}}
+          faces:
+            front:
+              grid: [{at: [21.6, 24.6, 29.1, 32.1], z: [1.0, 4.4], w: 1.1, h: 1.8, eyebrow: sill_stone}]
+            start:
+              grid: [{at: [3.2, 8.7], z: [1.0, 4.4], w: 1.1, h: 1.8, eyebrow: sill_stone}]
+          turrets:
+            - {u: 18.9, v: 0.2, r: 0.95, top: 9.6, sides: 8, crenel: {w: 0.5, h: 0.5}}
+            - {u: 34.8, v: 0.2, r: 0.95, top: 9.6, sides: 8, crenel: {w: 0.5, h: 0.5}}
+            - {u: 26.85, v: 0.2, r: 0.8, top: 9.0, sides: 8, crenel: {w: 0.45, h: 0.45}}
+          chimneys:
+            - {u: 22.0, v: 6.5, z0: 7.4, top: 10.2, size: [0.8, 1.4], pots: 2, look: render_grey_beige}
+            - {u: 31.5, v: 6.5, z0: 7.4, top: 10.2, size: [0.8, 1.4], pots: 2, look: render_grey_beige}
+        - {<<: *greeba_a, switch: greeba_terrace, seat: own}      # block A on its own ground (pass E)
+        - &greeba_b
+          rect: [12.7, 18.7, 3.1, 11.8]
+          switch: "!greeba_terrace"
+          eave: 7.0
+          look: render_grey_beige
+          roof: {type: flat, look: lead_grey, parapet: {h: 0.6, look: render_grey_beige, coping: sill_stone, crenel: {w: 0.65, gap: 0.55, h: 0.55}}}
+          faces:
+            front:
+              grid: [{at: [14.5, 17.0], z: [1.0, 4.3], w: 1.0, h: 1.7, eyebrow: sill_stone}]
+            start:
+              grid: [{at: [5.6, 9.4], z: [1.0, 4.3], w: 1.0, h: 1.7, eyebrow: sill_stone}]
+          turrets:
+            - {u: 12.9, v: 3.3, r: 0.85, top: 9.0, sides: 8, crenel: {w: 0.45, h: 0.45}}
+        - {<<: *greeba_b, switch: greeba_terrace, seat: [18.7, 35.0, 0.0, 11.9]}   # block B at A's floor (pass E)
+        - &greeba_c
+          rect: [19.9, 24.5, 11.9, 28.6]
+          switch: "!greeba_terrace"
+          eave: 6.6
+          look: render_grey_beige
+          roof: {type: flat, look: lead_grey, parapet: {h: 0.6, look: render_grey_beige, coping: sill_stone}}
+        - {<<: *greeba_c, switch: greeba_terrace, seat: own}   # on its own ground (pass E)
+        - &greeba_d
+          rect: [24.5, 27.5, 11.9, 16.7]
+          switch: "!greeba_terrace"
+          eave: 6.0
+          look: render_grey_beige
+          roof: {type: flat, look: lead_grey, parapet: {h: 0.5, look: render_grey_beige, coping: sill_stone}}
+        - {<<: *greeba_d, switch: greeba_terrace, seat: own}   # on its own ground (pass E)
+        - &greeba_e
+          rect: [10.5, 20.1, 27.7, 33.9]
+          switch: "!greeba_terrace"
+          eave: 5.6
+          look: render_grey_beige
+          roof: {type: flat, look: lead_grey, parapet: {h: 0.5, look: render_grey_beige, coping: sill_stone}}
+        - {<<: *greeba_e, switch: greeba_terrace, seat: own}   # on its own ground (pass E)
+        - rect: [0.0, 15.9, 31.2, 37.3]
+          eave: 4.6
+          look: render_grey_beige
+          roof: {type: gable, ridge: u, pitch: 35, look: slate_grey, over: 0.2}
+    style: {kind: detached, wall: render_grey_beige, roof: lead_grey, roof_shape: flat, storeys: 2}
+    measured: map outline 99e0c583 (477 m2, 48 x 24 m) 80-90 m right of the road at 9,450 m, the map's Greeba Castle point beside it; seen in a photograph of 14 Jan 2006 (Geograph 105936) grey-buff stone, two storeys, battlements, octagonal corner turrets above the parapet, tall sashes under hood moulds; seen in the 2025 Harrison onboard (162.1 s) a pale castellated block with a turret above the trees; built 1849, John Robinson of Douglas (Wikipedia)
+    estimated: heights (eaves 7.4 m, turrets 9.6 m), which parts are lower, window places, the stone's value (render_grey_beige)
+
+  - name: Greeba Castle, name board on the wall (right)
+    type: board
+    switch: greeba_castle
+    station_ref: 9405
+    side: R
+    beyond_edge_m: 0.24     # on the wall's face (the wall stands 0.2-0.3 m beyond the edge here, battered), posts in the stone
+    w: 0.95
+    h: 0.62
+    clear_m: 1.15           # just above the race-day hoarding (1.1 m) along the wall foot
+    faces: road
+    post: stone_manx
+    image: greeba_board
+    look: trim_black
+    ink: sign_cream
+    rows: ["GREEBA", "CASTLE"]
+    measured: seen in the 2023 onboard (194.45-194.6 s; the film survey puts that stretch of tall wall at 9,348-9,422 m R) a black board on the tall stone wall at the roadside, GREEBA / CASTLE in cream serif capitals and a small third line with an arrow pointing left
+    estimated: station (+-15 m), height on the wall, size; the third line's words not legible (drawn as an arrow and a rule)
 
   # 12 Dec (accuracy pass, sector 2): this entry stood at 14,450-14,550 m on the RIGHT, a kilometre early and on the wrong
   # side. The 2023 onboard has the hotel at 326.6-327.4 s: a long cream two-storey front hard on the LEFT edge of the road
@@ -1566,6 +2000,39 @@ landmarks:
     measured: seen in the 2023 onboard (775.3-776.4 s), a waist-high white-painted wall on the inside of the right-hander in front of the Swan, people standing behind it
     estimated: stations (+-10 m), 2.6 m behind the kerb
 
+  # Pass E (15 Dec, scenery.ps_swan_wall; false = the survey row's wall as staging-0.33): the wall runs on round the
+  # corner from the Swan's front, white-painted, with the LEZAYRE ROAD street plate on its face just past the signals.
+  # SEEN 2023 onboard 775.3-775.8 s: a whitewashed rubble wall about 1.2 m with a flat top, people leaning on it, the
+  # plate (white, black capitals) right of the BREMONT post. ESTIMATED: the ends, height, the plate's size and place.
+  - name: The Swan, white-painted corner wall
+    type: wall
+    switch: ps_swan_wall
+    station_ref: [38146, 38169]
+    side: R
+    beyond_edge_m: [2.6, 2.0]
+    height_m: 1.2
+    width_m: 0.45
+    look: render_white
+    measured: seen in the 2023 onboard (775.3-775.8 s), the white-painted wall round the corner after the Swan's front, crowd leaning on it
+    estimated: stations (+-10 m), set-back easing from 2.6 to 2.0 m, height 1.2 m
+
+  - name: The Swan, LEZAYRE ROAD street plate
+    type: board
+    switch: ps_swan_wall
+    station_ref: 38153
+    side: R
+    beyond_edge_m: 2.38
+    w: 1.15
+    h: 0.32
+    clear_m: 0.55
+    faces: road
+    post: render_white
+    look: score_white
+    ink: trim_black
+    rows: ["LEZAYRE ROAD"]
+    measured: seen in the 2023 onboard (775.3-775.5 s), a white street plate with LEZAYRE ROAD in black capitals on the corner wall's face, right of the signal post
+    estimated: size, height, station (+-5 m)
+
   - name: Parliament Square, open tarmac (left)
     type: ground
     clear: true
@@ -1627,6 +2094,7 @@ landmarks:
     estimated: window count; the porch is not modelled
 
   - name: Parliament Square, three-storey buff block beside the Town Hall (left)
+    switch: "!remodel_parliament_square"     # the 0.30 model; the remodel below replaces it (15 Dec)
     station_ref: [38130, 38148]
     side: L
     within_m: 40
@@ -1636,6 +2104,7 @@ landmarks:
     estimated: that this footprint is that range; storey heights, roof pitch; shop names not drawn (it was a two-storey magnolia shop)
 
   - name: Ramsey Town Hall
+    switch: "!remodel_parliament_square"     # the 0.30 model; the remodel below replaces it (15 Dec)
     building: Ramsey Town Hall
     model: inn
     model_opts: {storeys: 2, benches: 0, chimneys: 0, dormers: 10, window_style: sash_black, window_pitch_m: 2.6, plinth: brick_buff, trim: render_cream,
@@ -1645,6 +2114,148 @@ landmarks:
     style: {windows: false, door: false, chimneys: 0, kind: shop, wall: brick_buff, roof: slate_grey, roof_shape: hipped, pitch_deg: 52, storeys: 2, storey_h: 3.3, shopfront: false}
     measured: footprint (map); seen in the 2023 onboard (775.3 s) the big building across the square on the outside of the right-hander, buff walls with pale stone bands, three storeys, a grey roof with a row of dormers, a taller gabled centrepiece
     estimated: heights, window and dormer counts; the centrepiece is not modelled. 12 Dec, Town Hall and Library opened 2002 (Wikipedia; photograph Commons 2 May 2023), two full storeys and an attic in a grey slate mansard with about twelve dormers, a curved front of ten bays, banded buff ground floor, cream first floor, dark blue frames; modelled as two storeys under a steep roof with ten dormers (it stood three storeys); details pass 12 Dec, two-tone as the film and the photograph show it (buff ground floor, cream first floor), dark blue frames, and the taller gabled centrepiece as one gabled bay in the middle of the front; the curve of the front is not modelled, the centrepiece's width 6.5 m is estimated
+
+  # 15 Dec remodel (docs/landmarks/parliament-square.md; scenery.remodel_parliament_square, false = the two entries
+  # above as 0.30): the Town Hall on its own mapped outline, so its front CURVES round the north side of the square as
+  # the films show (the inn model drew one straight front), with the shops beside it (Top 2 Toe's footprint) carrying
+  # the same front on to the west. SEEN 2023 onboard 775.3-775.7 s (full frame): a curve of about ten bays; a pinkish
+  # buff banded ground floor with big dark-framed windows; a cream first floor of round-headed windows in buff arched
+  # recesses, small black iron balconies on them; a cream frieze of small square panels and a buff cornice; a grey slate
+  # mansard with a row of flat-topped dormers; near the south-east corner (the clock bearing 50-60 degrees from the
+  # camera at 38,125 m, seen face on, so on the south front and not across the corner) a projecting buff entrance bay
+  # rising over the eaves to a pediment with a clock, a tall round-headed glazed window over glass doors; the shops at the west end under round arches.
+  # Published: Town Hall and Library opened 2002, Cornerstone Architects; the clock face over the main entrance and a
+  # stone dated AD 2002 (Wikipedia, ramsey.gov.im). ESTIMATED: every height and spacing, the balconies on every
+  # first-floor window, the panels' size, the corner bay's size.
+  - name: Ramsey Town Hall (outline, curved front)
+    switch: remodel_parliament_square
+    building: Ramsey Town Hall
+    model: outline
+    model_only: true
+    model_opts: &ramsey_th
+      eave: 7.4
+      wall: render_warm_white
+      ground: {look: render_stone_buff, h: 3.6}
+      front_near: [[244860.2, 494496.9], [244869.3, 494491.3], [244884.9, 494488.0], [244894.1, 494501.3], [244854.5, 494505.0]]   # grid e, n
+      near_m: 3.5
+      bay_m: 3.6
+      corner_m: 1.0
+      frame: sign_blue
+      window_style: modern_dark
+      bands:
+        - {z: 0.55, h: 0.05, look: render_dark_grey, out_m: 0.01}
+        - {z: 1.15, h: 0.05, look: render_dark_grey, out_m: 0.01}
+        - {z: 1.75, h: 0.05, look: render_dark_grey, out_m: 0.01}
+        - {z: 2.35, h: 0.05, look: render_dark_grey, out_m: 0.01}
+        - {z: 2.95, h: 0.05, look: render_dark_grey, out_m: 0.01}
+        - {z: 3.5, h: 0.3, proj: 0.15, look: render_stone_buff}
+        - {z: 6.45, h: 0.9, look: render_warm_white, out_m: 0.06}
+        - {z: 7.3, h: 0.22, proj: 0.3, look: render_stone_buff}
+      panels: [{z: 6.9, size: 0.42, look: render_stone_buff, every: 1.2}]
+      floors:
+        - {z: 0.9, h: 2.0, w: 1.7, kind: window, style: modern_dark, frame: sign_blue, sill: false}
+        - {z: 4.15, h: 1.55, w: 1.15, kind: arched, style: modern_dark, frame: sign_blue, hood: sign_blue,
+           recess: {look: render_stone_buff, pad: 0.32, below: 0.25},
+           balcony: {look: trim_black, slab: render_stone_buff, depth: 0.45, h: 0.85, floor: -0.05, pitch: 0.2}}
+      roof: {type: mansard, inset: 1.3, rise: 2.9, look: slate_grey, top: felt_dark}
+      dormers: {every: 1, w: 1.0, h: 1.25, z: 0.3, style: sash_white, frame: frame_white, cheek: slate_grey, top: lead_grey}
+      centre: {near: [244889.3, 494487.8], w: 6.2, depth: 0.9, top: 10.6, pitch: 28, look: render_stone_buff, pediment: render_warm_white,
+               coping: sill_stone, bands: [{z: 3.5, h: 0.3, look: render_warm_white}, {z: 7.3, h: 0.25, look: render_warm_white}],
+               clock: {z: 0.75, r: 0.55, face: score_white, ring: trim_black},
+               arch: {w: 2.4, h: 3.0, z: 3.9, frame: sign_blue, surround: render_warm_white, style: modern_dark},
+               door: {w: 2.6, h: 2.8, frame: sign_blue, style: shopfront}}
+    style: {windows: false, door: false, chimneys: 0, kind: shop, wall: render_warm_white, roof: slate_grey, roof_shape: flat, storeys: 2}
+    measured: footprint (map, 792 m2), its south front three straight runs of 6, 16.5 and 15.8 m round the square and the east side 27.5 m
+    seen: 2023 onboard 775.3-775.7 s (2560 x 1440 frames), the curved front, two-tone, arched first-floor windows with balconies, frieze, mansard and dormers, the clock bay at the south-east corner
+    estimated: heights (ground floor 3.6 m, eaves 7.4 m, mansard 2.9 m), bay spacing 3.6 m, the clock bay's size and height (10.6 m to the pediment's foot), the colours' albedo (render_stone_buff)
+
+  - name: Parliament Square, shops west of the Town Hall (Top 2 Toe; outline, curved front)
+    switch: remodel_parliament_square
+    station_ref: [38130, 38148]
+    side: L
+    within_m: 40
+    area_m2: [295, 315]
+    model: outline
+    model_only: true
+    model_opts:
+      <<: *ramsey_th
+      centre: null
+      floors:
+        - {z: 0.3, h: 2.5, w: 2.3, kind: arcade, style: shopfront, frame: sign_blue, hood: render_stone_buff, hood_w: 0.25}
+        - {z: 4.15, h: 1.55, w: 1.15, kind: arched, style: modern_dark, frame: sign_blue, hood: sign_blue,
+           recess: {look: render_stone_buff, pad: 0.32, below: 0.25},
+           balcony: {look: trim_black, slab: render_stone_buff, depth: 0.45, h: 0.85, floor: -0.05, pitch: 0.2}}
+    style: {windows: false, door: false, chimneys: 0, kind: shop, wall: render_warm_white, roof: slate_grey, roof_shape: flat, storeys: 2}
+    measured: footprint 306 m2 (map, commercial, "Top 2 Toe"), its south-west side 13.6 m continuing the Town Hall's curve
+    seen: 2023 onboard 775.3-775.5 s, the left end of the curve, the same mansard, dormers and arched first floor, shop fronts under round arches on the ground floor
+    estimated: that the shops' block carries the Town Hall's front (one 2002 scheme), the arches' size
+
+  # 15 Dec (docs/landmarks/parliament-square.md; scenery.remodel_parliament_square): the frontages the rider faces on the
+  # square's exit, left, as the 2023 onboard shows them (776.6-778.6 s, 2560 x 1440 frames). The build had a dark Manx
+  # stone pub-like block with a black fascia, a pastel green three-storey house and cream flats. In lap order:
+  #  - Kestrel Insurance: a light grey rendered three-storey building (its gable reads 196-204 grey against the white
+  #    shops' 250), a red fascia with Kestrel Insurance in white over a red-framed shop front and a red door;
+  #  - white houses and a low white shop behind and beyond it (two storeys, grey slate);
+  #  - at the next corner a low white flat-roofed building with big maroon-framed windows, then a white two-storey
+  #    corner house with maroon sashes under a slate roof.
+  # Shop names may be reproduced (CLAUDE.md, branding exception). ESTIMATED: which footprint is which (the film's
+  # stations here are about 15-20 m late), storey heights; the hutch cafe between Kestrel and the corner is not drawn
+  # (its footprint is not certain).
+  - name: Parliament Square, Kestrel Insurance (left, on the exit)
+    switch: remodel_parliament_square
+    station_ref: [38183, 38195]
+    side: L
+    within_m: 12
+    area_m2: [110, 130]
+    style: {kind: shop, wall: render_grey_beige, roof: slate_grey, roof_shape: gabled, storeys: 3, storey_h: 2.9, chimneys: 1, windows: true, door: true,
+            shopfront: true, sign_look: sign_red, fascia_image: ps_kestrel, fascia_sign_look: sign_red, fascia_at: 0.5}
+    measured: footprint 119 m2 at the left kerb at the square's exit (map)
+    seen: 2023 onboard 776.6-777.2 s, light grey render, three storeys, the red Kestrel Insurance fascia and red door
+    estimated: that this footprint is Kestrel's, the storey height, the fascia's size
+
+  - name: Parliament Square, low white shop at the next corner (left)
+    switch: remodel_parliament_square
+    station_ref: [38212, 38220]
+    side: L
+    within_m: 9
+    area_m2: [50, 60]
+    style: {kind: shop, wall: render_white, roof: felt_dark, roof_shape: flat, storeys: 1, storey_h: 3.2, chimneys: 0, shopfront: true, sign_look: render_white}
+    measured: footprint 55 m2 at the left kerb (map)
+    seen: 2023 onboard 778.1-778.6 s, a low white flat-roofed building with big maroon-framed windows and a door
+    estimated: that this footprint is it, its height
+
+  - name: Parliament Square, white two-storey corner houses (left)
+    switch: remodel_parliament_square
+    station_ref: [38218, 38232]
+    side: L
+    within_m: 16
+    area_m2: [30, 95]
+    style: {kind: terrace, wall: render_white, roof: slate_grey, roof_shape: hipped, storeys: 2, storey_h: 3.0, chimneys: 1}
+    measured: footprints 34, 80 and 91 m2 at the left kerb (map)
+    seen: 2023 onboard 778.6 s, a white two-storey house at the pavement with maroon sashes and a door, slate roof
+    estimated: the roof form, which footprints
+
+  - name: Parliament Square, cream three-storey shop east of the square (left)
+    switch: remodel_parliament_square
+    station_ref: [38158, 38168]
+    side: L
+    within_m: 20
+    area_m2: [75, 90]
+    style: {kind: shop, wall: render_cream, roof: slate_grey, roof_shape: gabled, storeys: 3, storey_h: 2.9, shopfront: true}
+    measured: footprint 83 m2 facing the square (map)
+    seen: 2023 onboard 775.5 s, right of the Town Hall a cream three-storey front with shop windows and banners
+    estimated: the footprint, heights
+
+  - name: Parliament Square, white houses behind Kestrel and the rows north of the square (left)
+    switch: remodel_parliament_square
+    station_ref: [38130, 38205]
+    side: L
+    within_m: 68
+    area_m2: [45, 150]
+    style: {wall: render_white, roof: slate_grey}
+    measured: footprints of the rows on Parliament Street and behind the square (map)
+    seen: 2023 onboard 775.5-777.2 s, the fronts across and beyond the square white and cream, grey slate roofs; the build drew them in the rule's pastels (pink, blue, green), red brick and Manx stone
+    estimated: every one white (the films show white and cream; which is which is not read house by house)
 
   - name: Parliament Square footbridge
     type: footbridge
@@ -1667,6 +2278,71 @@ landmarks:
     min_edge_m: 4.0
     measured: red sandstone cross on a pillar, about 20 ft, white marble name tablets, WWI soldier on a ledge at the front; at the A3 / Churchtown Road junction by Kirk Christ Lezayre (Protected Building 319; War Memorials Online / waymarking descriptions)
     estimated: exact spot (church is 76 m off the course on the right; memorial set 4 m beyond the edge), proportions
+
+  # ---- Ramsey Hairpin approach, the bungalows below the road on the right (15 Dec remodel, docs/landmarks/ramsey-hairpin.md;
+  # scenery.remodel_hairpin, false = as 0.30). SEEN 2023 onboard 806.6-808.4 s: past the dry-stone wall on the right the
+  # rider looks down on a row of WHITE bungalows under DARK BROWN concrete-tile roofs, set below the road among trees:
+  # a hipped bungalow first (806.6 s, the red sponsor board in front), a long white one beyond it, then a chalet bungalow
+  # whose roof carries dormers with white frames (807.6 s), then a low brown-tiled roof with a timber deck rail and a palm
+  # (808.4 s), North Barrule beyond. 0.30 drew them from the rule and one film row: grey or slate roofs, a magnolia house
+  # under a pyramid of dark slate, a magnolia two-storey villa. Matched by map footprint area (exact areas in the doc).
+  - name: Ramsey Hairpin approach, hipped white bungalow (right)
+    switch: remodel_hairpin
+    looks_when: {switch: tile_dark_brown, swap: {tile_brown: tile_dark_brown}}   # pass E: the film's dark brown tiles
+    station_ref: [39195, 39195]
+    side: R
+    within_m: 35
+    area_m2: [190.5, 192.5]
+    style: {kind: detached, wall: render_white, roof: tile_brown, roof_shape: hipped, pitch_deg: 25, storeys: 1}
+    measured: footprint 191 m2 (map 42e20ec5), about 20 m beyond the edge, below the road
+    seen: 2023 onboard 806.5-806.8 s, a white bungalow under a hipped dark brown tile roof beyond the wall
+    estimated: pitch, eaves height (one storey)
+  - name: Ramsey Hairpin approach, long white bungalow (right)
+    switch: remodel_hairpin
+    looks_when: {switch: tile_dark_brown, swap: {tile_brown: tile_dark_brown}}   # pass E: the film's dark brown tiles
+    station_ref: [39230, 39230]
+    side: R
+    within_m: 40
+    area_m2: [305, 316]
+    style: {kind: detached, wall: render_white, roof: tile_brown, roof_shape: hipped, pitch_deg: 25, storeys: 1}
+    measured: footprint 311 m2 (map 38d1b39a)
+    seen: 2023 onboard 806.6-807.2 s, a long white bungalow, brown tile roof
+    estimated: roof shape (hipped), pitch
+  - name: Ramsey Hairpin approach, chalet bungalow with dormers (right)
+    switch: remodel_hairpin
+    looks_when: {switch: tile_dark_brown, swap: {tile_brown: tile_dark_brown}}   # pass E: the film's dark brown tiles
+    station_ref: [39260, 39260]
+    side: R
+    within_m: 40
+    area_m2: [200, 210]
+    model: inn
+    model_opts: {storeys: 1, storey_h: 2.7, dormers: 2, window_style: casement_white, window_w: 1.2, window_h: 1.2, porch: false, chimneys: 1, benches: 0}
+    style: {kind: detached, wall: render_white, roof: tile_brown, roof_shape: gabled, pitch_deg: 42, storeys: 1, storey_h: 2.7}
+    measured: footprint 205 m2 (map e7c13915)
+    seen: 2023 onboard 807.4-807.8 s, a steep dark brown tile roof with dormers (white frames) over a white ground floor, behind the hedge
+    estimated: the dormer count (two seen), the pitch, which slope they are on (the road side)
+  - name: Ramsey Hairpin approach, bungalow with the deck (right)
+    switch: remodel_hairpin
+    looks_when: {switch: tile_dark_brown, swap: {tile_brown: tile_dark_brown}}   # pass E: the film's dark brown tiles
+    station_ref: [39284, 39284]
+    side: R
+    within_m: 40
+    area_m2: [120, 131]
+    style: {kind: detached, wall: render_white, roof: tile_brown, roof_shape: hipped, pitch_deg: 25, storeys: 1}
+    measured: footprint 126 m2 (map 7aac7b72)
+    seen: 2023 onboard 808.2-808.6 s, a low brown tile roof with a timber deck rail in front, a palm beside it
+    estimated: the walls (white, as the row), roof shape; the deck and the palm are not modelled
+  - name: Ramsey Hairpin approach, house beyond the deck (right)
+    switch: remodel_hairpin
+    looks_when: {switch: tile_dark_brown, swap: {tile_brown: tile_dark_brown}}   # pass E: the film's dark brown tiles
+    station_ref: [39309, 39309]
+    side: R
+    within_m: 60
+    area_m2: [165, 173]
+    style: {kind: detached, wall: render_white, roof: tile_brown, roof_shape: hipped, pitch_deg: 25, storeys: 1}
+    measured: footprint 169 m2 (map 4f13f65d), 49 m beyond the edge
+    seen: 2023 onboard 808.4 s, brown tile roofs below the road beyond the deck (this one not picked out)
+    estimated: everything but the roof colour (one storey and white, as its neighbours)
 
   # ---- Mountain
   # 12 Dec, Ramsey Hairpin to the Gooseneck (docs/model-makeovers.md "10"): no house stands at the hairpin itself (wooded; Geograph
@@ -1709,6 +2385,7 @@ landmarks:
     material: scrub
 
   - name: Guthrie's Memorial
+    switch: "!remodel_guthrie"           # the 0.30 model; the remodel below replaces it (15 Dec)
     type: memorial
     model: cairn
     model_opts: {form: cairn_obelisk, obelisk_h: 3.6}
@@ -1717,6 +2394,50 @@ landmarks:
     min_edge_m: 4.0
     measured: position (map point); rough stone cairn carrying a tall stone obelisk, right of the road after the bend (road-car film); built 1939 (published)
     estimated: sizes
+
+  # 15 Dec remodel (docs/landmarks/guthries-memorial.md; scenery.remodel_guthrie, false = the entry above as 0.30). The
+  # 0.30 model was a stepped pyramid of four square courses under a 3.6 m pointed granite obelisk, about 6 m in all, with
+  # nothing round it. SEEN in the photograph (Geograph 37732, Andy Stephenson, 14 Aug 2005, CC BY-SA 2.0) and the 2023
+  # onboard (903.2-903.7 s): a ROUNDED cairn of big rough grey slate stones about head high, a plain square stone pillar
+  # with a FLAT top standing on it (about as tall again), a dark inscribed slab on the cairn's face and a small white
+  # plaque at its foot, all on a flagged platform with a low stone wall and slate coping round its road side; set back a
+  # step from the right verge. Built 1939 by public subscription where Jimmie Guthrie retired in the 1937 Senior
+  # (published). ESTIMATED: every size, the stones' jitter.
+  - name: Guthrie's Memorial (cairn and pillar)
+    switch: [remodel_guthrie, "!guthrie_seat"]
+    type: memorial
+    model: cairn
+    model_opts: {form: cairn_pillar, look: stone_manx, pillar_look: memorial_granite, cairn_r: 1.35, cairn_top_r: 0.62, cairn_h: 1.8, bulge: 1.7,
+                 pillar_h: 2.0, pillar_w: 0.36, pillar_top_w: 0.30, rings: 5, sides: 11, jitter: 0.18, platform_w: 6.4, platform_d: 4.6, front_m: 2.4,
+                 wall_h: 0.6, wall_t: 0.45, paving: slate_grey, coping: slate_dark, slab: slate_dark}
+    place: Guthrie's Memorial
+    height_m: 4.2
+    min_edge_m: 4.0
+    measured: position (map point)
+    seen: Geograph 37732 (2005) and the 2023 onboard 903.2-903.7 s; rounded rubble cairn, square flat-topped pillar, dark slab, white plaque, flagged platform, low coped wall on the road side
+    estimated: sizes (beehive cairn 2.7 m across and 1.8 m high, pillar 2.0 m, platform 6.4 x 4.6 m, wall 0.6 m), the distance from the verge
+
+  # Pass E (15 Dec, scenery.guthrie_seat, false = the entry above as staging-0.33): the platform at the mean of its
+  # corners' ground, not the cairn's (the ground falls away from the road and down the hill here, so the downhill end
+  # showed about 1.5 m of stone face; SEEN 2023 onboard 903.35-903.5 s: the platform near the ground, a low coped wall
+  # about 0.45 m round it); the cairn as a dome of seven courses (it read conical at a distance; SEEN the same frames
+  # and Geograph 37732: a rounded beehive of big stones). The race-day cabin beside it stays a dark green container:
+  # SEEN 2023 onboard 902.5 s, a flat-roofed green container by the parked cars; the stone shelter with a pyramid roof
+  # of the 2005 photograph is not in the 2023 film. ESTIMATED: the platform's level (mean + 0.1 m), the wall, the dome.
+  - name: Guthrie's Memorial (cairn and pillar, seated)
+    switch: [remodel_guthrie, guthrie_seat]
+    type: memorial
+    model: cairn
+    model_opts: {form: cairn_pillar, look: stone_manx, pillar_look: memorial_granite, cairn_r: 1.35, cairn_top_r: 0.55, cairn_h: 1.8,
+                 profile: dome, dome_p: 2.2, platform_seat: mean, platform_rise: 0.1,
+                 pillar_h: 2.0, pillar_w: 0.36, pillar_top_w: 0.30, rings: 7, sides: 11, jitter: 0.14, platform_w: 6.4, platform_d: 4.6, front_m: 2.4,
+                 wall_h: 0.45, wall_t: 0.45, paving: slate_grey, coping: slate_dark, slab: slate_dark}
+    place: Guthrie's Memorial
+    height_m: 4.2
+    min_edge_m: 4.0
+    measured: position (map point)
+    seen: Geograph 37732 (2005) and the 2023 onboard 903.2-903.7 s; rounded rubble cairn, square flat-topped pillar, dark slab, white plaque, flagged platform near the ground, low coped wall on the road side
+    estimated: sizes (beehive cairn 2.7 m across and 1.8 m high, pillar 2.0 m, platform 6.4 x 4.6 m at the mean ground of its corners, wall 0.45 m), the distance from the verge
 
   - name: Mountain Box
     building: Mountain Box
@@ -1938,6 +2659,7 @@ landmarks:
     estimated: roof pitch, height; the glazing is not modelled
 
   - name: Kate's Cottage
+    switch: "!remodel_kates"             # the 0.30 model; the remodel below replaces it (15 Dec)
     place: Kate's Cottage, Isle of Man
     model: cottage
     model_opts: {storeys: 2, chimneys: 2, pots: 2, porch: true, window_pitch_m: 2.8, window_style: sash_white}
@@ -1954,6 +2676,7 @@ landmarks:
   # on from it, an iron field gate beside it). Before, the corrected film row made it a separate two-storey house; in
   # 0.25 a rule cottage. enabled: false = as the film row makes it.
   - name: Kate's Cottage, uphill end
+    switch: "!remodel_kates"
     station_ref: [54600, 54614]
     side: R
     within_m: 12
@@ -1962,6 +2685,80 @@ landmarks:
     measured: footprint 45 m2 at the road edge, touching the cottage's footprint (map)
     seen: 2023 onboard 1127.06 s, one white house, its uphill gable plain at the road edge with a stack on the apex
     estimated: that this footprint is part of the house (or its former cattle store under one white skin); height and roof
+
+  # 15 Dec remodel (docs/landmarks/kates-cottage.md; scenery.remodel_kates, false = the two entries above as 0.30). SEEN in
+  # the 2023 onboard (1126.9-1127.4 s, the rider coming down from Keppel Gate sees the NORTH side): one white two-storey
+  # house whose EAST gable stands at the road edge, plain, a rendered stack with buff pots on its apex; the long north
+  # wall almost blind (one small first-floor window towards the far end), two roof lights and a vent pipe in the north
+  # slope, a second stack with red pots on the far gable; a LOWER single-storey range under its own slate roof running on
+  # from the far (west) gable, a small window and a door in it; a grey five-bar steel field gate in front of the north
+  # wall with a black-and-white post at its far end; dry-stone walls. The Protected Buildings Register (RB 117) gives the
+  # same: two-storey, three bays (the south front, away from the road), white render, slate, porch, a single-storey
+  # former cattle store on the west gable. The 0.30 model drew a generic two-storey cottage with a porch on the road
+  # side and a SECOND two-storey white block on the mapped 44 m2 outline north of it, which stood where the film shows
+  # the gate and the yard and hid the house's north wall.
+  # The frame: front = the road gable (bearing 61 deg), u along it from the north corner (0) to the south (6.0), v back
+  # from it to the west gable (16.2); the footprint's two south projections (u 6-7.8, v 2.9-5.7 and u 6-7.3,
+  # v 10.8-13.2) are the porch and an outshot.
+  - name: Kate's Cottage (house and cattle store)
+    switch: remodel_kates
+    place: Kate's Cottage, Isle of Man
+    within_m: 60
+    model: blocks
+    model_only: true
+    model_opts:
+      front_bearing_deg: 61
+      wall: render_brilliant
+      plinth: false
+      frame: frame_white
+      window_style: casement_white
+      blocks:
+        - rect: [0.0, 6.0, 0.0, 10.0]                        # the house
+          eave: 5.0
+          roof: {type: gable, ridge: v, pitch: 38, look: slate_grey, over: 0.15}
+          faces:
+            start: {openings: [{at: 6.9, z: 3.2, w: 0.7, h: 0.8}]}
+            end: {openings: [{at: 1.7, z: 0.9, w: 0.9, h: 1.2}, {at: 7.6, z: 0.9, w: 0.9, h: 1.2},
+                             {at: 1.7, z: 3.3, w: 0.9, h: 1.05}, {at: 4.3, z: 3.3, w: 0.9, h: 1.05}, {at: 7.6, z: 3.3, w: 0.9, h: 1.05}]}
+          chimneys:
+            - {u: 3.0, v: 0.45, z0: 6.5, top: 8.2, pots: 2, size: [0.6, 0.9], look: chimney_render, switch: "!kates_buff_pots"}
+            # pass E (scenery.kates_buff_pots): the road gable's pots buff, as the 2023 onboard (1126.9-1127.4 s) shows them
+            - {u: 3.0, v: 0.45, z0: 6.5, top: 8.2, pots: 2, size: [0.6, 0.9], look: chimney_render, pot_look: pot_buff, switch: kates_buff_pots}
+            - {u: 3.0, v: 9.55, z0: 6.5, top: 8.1, pots: 2, size: [0.6, 0.9], look: chimney_render}
+          rooflights: [{at: 3.2, s: -1.0, w: 0.55, h: 0.8}, {at: 7.9, s: -1.0, w: 0.55, h: 0.8}]
+        - rect: [0.2, 5.8, 10.0, 16.2]                       # the former cattle store
+          eave: 2.7
+          roof: {type: gable, ridge: v, pitch: 35, look: slate_grey, over: 0.15}
+          faces:
+            start: {openings: [{at: 12.8, z: 1.0, w: 0.6, h: 0.6}, {kind: door, at: 15.0, z: 0.0, w: 0.9, h: 1.9, look: door, fanlight: false}]}
+        - rect: [6.0, 7.8, 2.9, 5.7]                         # the porch on the south front
+          eave: 2.3
+          roof: {type: gable, ridge: u, pitch: 35, look: slate_grey, over: 0.1}
+          faces:
+            end: {openings: [{kind: door, at: 4.3, z: 0.0, w: 0.9, h: 2.0, look: door, fanlight: false}]}
+        - rect: [6.0, 7.3, 10.8, 13.2]                       # an outshot on the store's south side
+          eave: 2.2
+          roof: {type: gable, ridge: u, pitch: 30, look: slate_grey, over: 0.1}
+      boxes:
+        - {u: 1.25, v: 5.3, z: 5.75, size: [0.11, 0.11, 0.85], look: trim_black}   # the vent pipe through the north slope
+      gates:
+        - {u0: -2.3, v0: 1.7, u1: -2.3, v1: 5.3, h: 1.15, look: steel_grey, post: {at: 1, look: score_white, band: trim_black, h: 1.35}}
+    measured: footprint (map, 16.2 x 6.0 m and two small south projections), its road gable at the road edge
+    seen: 2023 onboard 1126.9-1127.4 s, white two-storey house, road gable plain with an apex stack, near-blind north wall with one small upper window, two roof lights and a vent pipe, far stack, lower single-storey store with window and door on the west, grey field gate and black-and-white post; Protected Buildings Register RB 117 (three bays, porch, single-storey cattle store on the west gable)
+    estimated: the house's length (10 m of the 16.2 m outline) and the store's, every height (eaves 5.0 and 2.7 m, pitches 38 and 35 deg), the south front's windows (not seen from the road), the gate's position (2.3 m north of the wall, v 1.7-5.3)
+
+  # the mapped 44 m2 outline just north of the house (see above): the film shows a yard, the gate and dry-stone walls
+  # there and no building; drawn as nothing while remodel_kates is on.
+  - name: Kate's Cottage, yard north of the house (not drawn)
+    switch: remodel_kates
+    station_ref: [54600, 54614]
+    side: R
+    within_m: 12
+    area_m2: [35, 60]
+    model_only: true
+    measured: footprint 45 m2 (map)
+    seen: 2023 onboard 1126.9-1127.4 s, no building there (the gate and the yard in front of the north wall)
+    estimated: that the outline is a yard or a demolished shed
 
   # 13 Dec, rebuilt (Chris: "needs a lot of remodelling to match the real building"). Read off a photograph taken on the
   # approach (Geograph 4876288, 23 Mar 2016) and the 2023 onboard (1144.0-1146.5 s): the front faces the road (west)
@@ -2096,3 +2893,116 @@ landmarks:
     fascia: sign_green
     measured: position (map point "TT Course, Hillberry", outside of the right-hander); the only covered grandstand round the course, about 170 seats, replaced the post-war stand from 2017 (iomtt.com, Duke ticket pages)
     estimated: side of the road, size, rows, colours (no photo yet)
+
+  # 15 Dec remodel (docs/landmarks/hillberry-cronk-ny-mona.md; scenery.remodel_hillberry_cnm, false = as 0.30, the film
+  # row's single-storey cream block under a grey metal roof). The bungalow facing the road just past the Hillberry stand
+  # (map 8c78471f, 312 m2, 13 m from the left edge). SEEN 2023 onboard 1187.0-1187.3 s (film about 70-90 m late here):
+  # a long single-storey cream bungalow under a tan-brown tile roof, a gabled wing brought forward left of centre with
+  # a stack on its ridge, a long range to the right with a timber verandah along its front, a lower hipped end at each
+  # side; spectators and a fence in front. Frame: front = the road face (bearing 300), u from the north end (0) to the
+  # south (29.9), v back from the wing's front (the main front stands 2.0 m back, the back wall 11.2 m).
+  - name: Hillberry, cream bungalow with the gabled wing (left)
+    switch: remodel_hillberry_cnm
+    looks_when: {switch: tile_dark_brown, swap: {tile_brown: tile_dark_brown}}   # pass E: the film's dark brown tiles
+    station_ref: [57853, 57853]
+    side: L
+    within_m: 25
+    area_m2: [305, 320]
+    model: blocks
+    model_only: true
+    model_opts:
+      front_bearing_deg: 300
+      wall: render_cream
+      plinth: false
+      frame: frame_white
+      window_style: casement_white
+      blocks:
+        - rect: [0.0, 29.9, 2.0, 11.2]                       # the main range
+          eave: 2.7
+          roof: {type: hipped, ridge: u, pitch: 25, look: tile_brown, over: 0.35}
+          faces:
+            front: {openings: [{at: 2.4, z: 0.9, w: 1.6, h: 1.2}, {at: 4.8, z: 0.9, w: 1.2, h: 1.2}, {at: 16.6, z: 0.9, w: 1.8, h: 1.3},
+                               {kind: door, at: 19.2, z: 0.0, w: 0.95, h: 2.05, look: door, fanlight: false}, {at: 22.0, z: 0.9, w: 1.8, h: 1.3},
+                               {at: 25.4, z: 0.9, w: 1.8, h: 1.3}, {at: 28.3, z: 0.9, w: 1.2, h: 1.2}]}
+          canopies: [{face: front, from: 15.0, to: 27.0, depth: 1.8, z: 2.35, rise: 0.4, look: tile_brown, fascia: tram_teak}]
+          chimneys: [{u: 21.0, v: 7.5, z0: 3.4, top: 5.6, pots: 1, size: [0.6, 0.8]}]
+        - rect: [6.8, 14.0, 0.0, 6.0]                        # the gabled wing brought forward
+          eave: 2.75
+          roof: {type: gable, ridge: v, pitch: 30, look: tile_brown, over: 0.3}
+          faces:
+            front: {openings: [{at: 10.4, z: 0.85, w: 2.4, h: 1.35}]}
+          chimneys: [{u: 10.4, v: 4.2, z0: 3.6, top: 6.1, pots: 2, size: [0.65, 0.9]}]
+        - rect: [22.7, 27.1, 11.2, 13.9]                     # the back outshot
+          eave: 2.5
+          roof: {type: gable, ridge: v, pitch: 25, look: tile_brown, over: 0.2}
+    measured: footprint (map 8c78471f, 312 m2, the wing 2 m proud of the front, a back outshot)
+    seen: 2023 onboard 1187.0-1187.3 s, single-storey cream bungalow, tan-brown tile roof, gabled wing forward left of centre with a stack, verandah along the right-hand range, hipped ends; the film row (1187.3 s) "single storey, cream and brown roof, white timber fence and low wall"
+    estimated: every height and pitch, window places (the front is half hidden by spectators and trees), the verandah's length; its posts are not drawn
+
+  # The Cronk-ny-Mona house, the cream house above the stone wall on the left at the start of the Cronk-ny-Mona
+  # straight (map f526a493, 98 m2, 18 m from the left edge). SEEN 2023 onboard 1195.4-1196.0 s (the sheet at 58,340 and
+  # the close frame at 1195.9 s) and the Harrison onboard 989.1 s: a two-storey house in pale cream (magnolia) render
+  # over a DARK GREY plinth about 0.9 m high, white uPVC windows; the gable end turned to the road, a stack on its apex,
+  # one window over another at its north end in grey stone surrounds and a small name plaque; on the north side (the
+  # side the rider looks at) a single-storey square bay with a large window under a hipped dark slate roof, a big
+  # first-floor window over it, and at the far (east) end a white-framed CONSERVATORY on a low dark wall in front of
+  # a lower white wing. Frame: front = the north side (bearing 316), u from the east end (0) to the road gable (11.6),
+  # v back from the north wall; the conservatory stands in the footprint's notch (u 0-2.8, v 0-3), the wing behind it.
+  - name: Cronk-ny-Mona, cream house with the conservatory (left)
+    switch: remodel_hillberry_cnm
+    station_ref: [58322, 58322]
+    side: L
+    within_m: 30
+    area_m2: [94, 101]
+    # Pass E (15 Dec; scenery.cnm_house_to_road, false = the map's place as staging-0.33): the map has the outline 18 m
+    # from the edge up a grass bank; the 2023 onboard (1195.6 s, the house at the far corner of the side road; 1195.9 s,
+    # alongside: a narrow grass strip between the coped road wall and the conservatory, the house filling the left of
+    # the frame at the fisheye's edge, where things look smaller, not bigger) and the 2023 survey row (58,342-58,356 L,
+    # "at wall top", set-back 2) put it just above the wall. Moved 13 m straight towards the road, so its nearest wall
+    # stands about 5 m from the edge. ESTIMATED: the 13 m (no aerial image read); the along-road place is the map's
+    # (the 2023 film runs 20-90 m late here). The houses after it (6ac52692, 9f95b987) also look nearer in the film
+    # than on the map; not moved.
+    move_to_road: {m: 13.0, switch: cnm_house_to_road}
+    model: blocks
+    model_only: true
+    model_opts:
+      front_bearing_deg: 316
+      wall: render_magnolia
+      plinth: render_dark_grey
+      frame: frame_white
+      window_style: casement_white
+      blocks:
+        - rect: [2.8, 11.6, 0.0, 10.0]                       # the house
+          eave: 5.4
+          plinth_h: 0.9
+          roof: {type: gable, ridge: u, pitch: 35, look: slate_grey, over: 0.25}
+          faces:
+            front: {openings: [{at: 6.3, z: 3.4, w: 1.5, h: 1.15}, {at: 9.5, z: 0.9, w: 0.35, h: 1.7}, {at: 3.9, z: 3.4, w: 0.9, h: 1.1}]}
+            end: {openings: [{at: 1.6, z: 0.95, w: 0.85, h: 1.3, frame: sill_stone}, {at: 1.6, z: 3.4, w: 0.85, h: 1.15, frame: sill_stone},
+                             {at: 6.6, z: 0.95, w: 0.85, h: 1.3, frame: sill_stone}, {at: 6.6, z: 3.4, w: 0.85, h: 1.15, frame: sill_stone}],
+                  panels: [{at: [3.4], z: 2.25, w: 0.6, h: 0.16, look: trim_black}]}
+          chimneys:
+            - {u: 11.15, v: 5.0, z0: 7.6, top: 9.6, pots: 2, size: [0.7, 1.0], look: chimney_render}
+            - {u: 3.3, v: 5.0, z0: 7.6, top: 9.4, pots: 2, size: [0.7, 1.0], look: chimney_render}
+        - rect: [4.9, 8.1, -1.0, 0.0]                        # the ground-floor bay on the north side
+          eave: 2.9
+          plinth_h: 0.9
+          roof: {type: hipped, ridge: u, pitch: 25, look: slate_dark, over: 0.2}
+          faces:
+            front: {openings: [{at: 6.5, z: 0.95, w: 2.6, h: 1.25}]}
+        - rect: [0.0, 2.8, 3.0, 7.7]                         # the lower white wing behind the conservatory
+          look: render_white
+          eave: 3.0
+          plinth_h: 0.5
+          roof: {type: flat, look: felt_dark}
+        - rect: [0.2, 2.8, -0.4, 3.0]                        # the conservatory
+          look: render_white
+          eave: 2.55
+          plinth_h: 0.55
+          roof: {type: flat, look: steel_white}
+          faces:
+            front: {grid: [{at: [0.75, 1.5, 2.25], z: [0.62], w: 0.62, h: 1.75, style: shopfront, sill: false}]}
+            start: {grid: [{at: [0.1, 0.9, 1.7, 2.5], z: [0.62], w: 0.62, h: 1.75, style: shopfront, sill: false}]}
+    measured: footprint (map f526a493, 98 m2, a notch at its north-east corner and steps at the road end)
+    seen: 2023 onboard 1195.4-1196.0 s and Harrison 989.1 s, cream two-storey house over a dark grey plinth above the stone wall, road gable with a stack, windows in grey surrounds and a name plaque, single-storey hipped bay and a big upper window on the north side, white conservatory and a lower white wing at the east end
+    estimated: heights (eaves 5.4 m, bay 2.9 m), pitches, the bay's width (3.2 m), the south side and the road gable's south half (not seen), the conservatory's glazing bars

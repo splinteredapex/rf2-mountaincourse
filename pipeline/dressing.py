@@ -1129,6 +1129,8 @@ class Dressing:
             col = 0 if r.get("side", "L") == "L" else 1
             n, gap = int(r.get("count", 2)), float(r.get("gap_m", 1.3))
             at = float(r["at_m"])
+            if at < float(sc.st[0]) - 5.0 or at > float(sc.st[-1]) + 5.0:
+                continue                        # outside this section (it stood at a section's end, 15 Dec)
             for dm in [0] + [v for m_ in range(2, 32, 2) for v in (m_, -m_)]:   # slide clear of junction mouths, up to 30 m
                 ks = [int(np.argmin(np.abs(sc.st - (at + dm + (k - (n - 1) / 2) * gap)))) for k in range(n)]
                 if not any(self.block[j, col] or sc.pit_rows[j] for j in ks):

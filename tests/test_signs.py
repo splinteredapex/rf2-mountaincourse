@@ -96,7 +96,8 @@ def test_back_to_back_terminals_are_one_board():
             r = {"front": [fk], "rear": [rk]}
             assert s.stack_faults(r) == [], (new, old, board, plate)
             assert s.faces.size_m(fk) == s.faces.size_m(rk)
-    # the 0.28.0 way (each face boarded on its own) is what the check must catch
+    # the 0.28.0 way (each face boarded on its own, sized from its disc) is what the check must catch
+    s.c = {**s.c, "terminal_board": {"enabled": False}}
     bad = {"front": [s.boarded(s.roundel(30, 0), "yellow")], "rear": [s.boarded(s.roundel(40, 0), "yellow")]}
     assert s.stack_faults(bad)
     # a rear face with no front face to stand behind
@@ -111,3 +112,20 @@ def test_back_to_back_faces_draw():
     s.faces.pack()
     for k in (fk, rk):
         assert s.faces.rects[k]
+
+
+def test_terminal_boards_one_size_lap_wide():
+    """review-v0.30.0 finding 3: every speed terminal on a yellow board, single or back to back, is one board size
+    (signs.yaml terminal_board), upright (taller than wide, as the 2023 film at 246.4 s), its disc disc_m; the pairs
+    still pass the back-to-back check."""
+    s = _bare_signs()
+    tb = s.c["terminal_board"]
+    assert tb["enabled"] and tb["h_m"] > tb["w_m"]
+    sizes = set()
+    for new, old in [(30, None), (40, None), (30, 40), (30, 0), (50, 30)]:
+        fk, rk = s.back_to_back(s.roundel(new, 0), s.roundel(old, 0) if old is not None else None, "yellow")
+        sizes.add(s.faces.size_m(fk))
+        assert abs(s.faces.items[fk]["params"]["disc_frac"] * tb["w_m"] - tb["disc_m"]) < 0.01
+        if rk:
+            assert s.stack_faults({"front": [fk], "rear": [rk]}) == []
+    assert sizes == {(tb["w_m"], tb["h_m"])}

@@ -134,6 +134,25 @@ FAMILY_ONLY = {
     # SEEN 2023 onboard 625.78 s, the walls in shade 165-180, 157-176, 144-165 beside the east block's white (221, 220,
     # 215 in the same light; B/R 0.87-0.94). ESTIMATED: the albedo, near neutral as the offline render grades saturation x1.5.
     "render_putty": (0.79, 0.77, 0.72),
+    # Ramsey Town Hall's ground floor and dressings (15 Dec, docs/landmarks/parliament-square.md): a pinkish buff
+    # reconstituted stone, not the ochre render_buff. SEEN 2023 onboard 775.5 s, the sunlit ground floor 198, 176, 160
+    # (B/R 0.81, G/R 0.89) beside the cream first floor 246, 239, 220. ESTIMATED: the albedo, held near neutral.
+    "render_stone_buff": (0.80, 0.72, 0.63),
+    # Ballacraine, the white cottage before the corner (15 Dec, docs/landmarks/ballacraine.md): maroon painted window
+    # frames and eaves board. SEEN 2023 onboard 249.3 s, the frames in sun about 110, 40, 50. ESTIMATED: the albedo.
+    "render_maroon": (0.42, 0.14, 0.17),
+    # Railway Inn, the race-day deck's slatted screen at the near end (15 Dec, docs/landmarks/railway-inn.md): new
+    # orange-brown boards. SEEN 2023 onboard 107.25 s: the boards about 150, 110, 95 beside the cream wall's 156, 147, 138
+    # in the same light. Pass E (15 Dec): drawn in the bld_render family, not bld_timber. In bld_timber it was the
+    # family's brightest look, so it raised FAMILY_RGB["bld_timber"] above the texture's colour (timber_dark's): the deck
+    # drew at the dark timber colour and every timber_dark face on the lap drew darker (tint 0.58, 0.80, 0.95).
+    # ESTIMATED: the albedo (0.52, 0.30, 0.19 before, by eye; lighter now from the samples).
+    "timber_deck": (0.60, 0.36, 0.25),
+    # The concrete-tile roofs at Ramsey Hairpin and Hillberry (15 Dec, landmark pass E, scenery.tile_dark_brown on those
+    # entries only): tile_brown renders a light tan (offline 160, 144, 107 on a sunlit slope) where the 2023 onboard shows
+    # a dark grey-brown (806.6 s, 135, 125, 122; 1187.0 s, 145, 124, 98, both slopes sunlit, the frames hazy). About 0.7
+    # of tile_brown's linear value in red and green, a touch less yellow. ESTIMATED: the albedo.
+    "tile_dark_brown": (0.30, 0.22, 0.19),
 }
 
 # Walls and roofs of buildings are drawn with real textured materials (config/materials.yaml), one per
@@ -144,7 +163,8 @@ FAMILY = {
                    "pastel_yellow", "pastel_green", "render_black_white", "chimney_render", "render_salmon", "render_lilac",
                    "render_blue_grey", "render_mauve", "render_teal", "render_buff", "render_blue",
                    "render_pale_cream", "render_grey_white", "render_grey_beige", "render_sage", "render_navy",
-                   "render_dark_grey", "render_warm_white", "render_putty"],
+                   "render_dark_grey", "render_warm_white", "render_putty", "render_stone_buff", "render_maroon",
+                   "timber_deck"],
     "bld_render_bright": ["render_brilliant"],
     "bld_pebbledash": ["pebbledash_grey", "pebbledash_buff"],
     "bld_stone": ["stone_manx", "stone_warm", "sandstone_red", "chimney_stone", "bridge_stone", "memorial_granite"],
@@ -154,7 +174,7 @@ FAMILY = {
     "bld_timber": ["timber_dark"],
     "bld_concrete": ["concrete"],
     "bld_slate": ["slate_grey", "slate_dark", "slate_blue", "lead_grey"],
-    "bld_tile": ["tile_red", "tile_brown", "tile_grey"],
+    "bld_tile": ["tile_red", "tile_brown", "tile_grey", "tile_dark_brown"],
     "bld_metalroof": ["metal_grey", "metal_green", "metal_red"],
     "bld_flatroof": ["felt_dark", "flat_grey"],
     # tree trunks (bark textures, config/materials.yaml)

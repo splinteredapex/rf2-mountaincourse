@@ -81,6 +81,13 @@ All under `C:/Users/cp-s/AppData/Local/Temp/claude/s/329598778768/scratchpad/lan
   `web/geo_8016122.jpg`, `web/geo_7634778.jpg`, `web/geo_8385399.jpg`, and the sheets `web/sheet_bung.jpg` and
   `web/sheet_bung2.jpg`.
 
+## Pass E (15 Dec): range fix
+
+- In section builds the railway board (and the Crosby totems) stood at the section's end when their station lay
+  outside it; `name_board` and `totem` now use the landmark anchor, which skips them outside the section. The same fix
+  for "Bungalow, stone hut by the station" (`_match_buildings` station_ref) and for the round bales
+  (`pipeline/dressing.py`). Lap builds are unchanged (every station is inside).
+
 ## Open items
 
 - The Victory Cafe's white script lettering on its charcoal blocks (60-85 m off the road; low priority at that distance).
