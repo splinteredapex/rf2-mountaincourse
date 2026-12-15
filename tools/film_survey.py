@@ -3,8 +3,10 @@
     python tools/film_survey.py place  video_2023        # film time for every 20 m of lap, from the anchors
     python tools/film_survey.py frames video_2023        # one frame per 20 m (work/<film>/survey/frames)
     python tools/film_survey.py sheets video_2023        # six frames to a sheet, about 120 m of lap each
-    python tools/film_survey.py ingest                   # new agents' rows (work/) -> the survey files, then merge
-    python tools/film_survey.py merge [--dry-run]        # every row placed again from its film time; map check
+    python tools/film_survey.py ingest [--dry-run]       # new stretch files (work/), each once -> the survey files, merge
+    python tools/film_survey.py merge [--dry-run]        # every unlocked row placed again from its film time; map check
+    python tools/film_survey.py lock [--dry-run]         # lock rows whose stations were set by hand (merge keeps them)
+    python tools/film_survey.py unlock video_2023 --from 190 --to 210   # let merge place those rows again
     python tools/film_survey.py check                    # the map check alone
     python tools/film_survey.py coverage                 # how much of each side the survey covers
     python tools/film_survey.py baseline video_2023      # freeze the placement as the film's baseline (rare)
@@ -176,10 +178,19 @@ RACEDAY_OUT = WORK / "raceday_out"              # one CSV per agent stretch (doc
 ALIGN = ROOT / "data/film_alignment.csv"
 ANCHORS = ROOT / "data/film_anchors.csv"
 HOLDS = ROOT / "data/paint_survey_holds.csv"
+ADDS = ROOT / "data/survey_additions.csv"
+PADDS = ROOT / "data/paint_survey_additions.csv"
+INGESTED = ROOT / "data/survey_ingested.csv"    # the stretch files already taken in (ingest reads each one once)
+BUILD = ROOT / "build/lap"                      # junction mouths and footprints for the snap and the map check
+# `placed` (last column of the three survey files): empty = merge places the row from its film time; `hand@<m>` or
+# `kept@<m>` = the row's stations were set by a person or a fix (hand) or were locked as they stood (kept, 15 Dec
+# 2026: off the film's placement with no note saying why): merge never moves it. <m> is where the film placed the
+# row's start when it was locked, so merge can say when an anchor has since moved the film under it.
 SURVEY_COLS = ["station_from_m", "station_to_m", "side", "kind", "value", "height", "setback", "notes", "confidence",
-               "film", "t_from_s", "t_to_s"]
+               "film", "t_from_s", "t_to_s", "placed"]
 PAINT_COLS = ["station_from_m", "station_to_m", "kind", "side", "value", "colour", "confidence", "notes", "film",
-              "t_from_s", "t_to_s", "prelim_from_m", "prelim_to_m", "snapped_to"]
+              "t_from_s", "t_to_s", "prelim_from_m", "prelim_to_m", "snapped_to", "placed"]
+LOCKS = ("hand", "kept")
 SECTORS = (("s1 Grandstand-Ballacraine", -1e9, 12264.0), ("s2 Ballacraine-Ballaugh", 12264.0, 27450.0),
            ("s3 Ballaugh-Ramsey", 27450.0, 38460.0), ("s4 Ramsey-Grandstand", 38460.0, 1e9))
 UNUSED = {"candidate", "retired"}   # anchor sources recorded but not applied (retired: shown wrong, kept for the record)
@@ -294,7 +305,7 @@ def additions(path=None, extra=("basis",)):
     """Rows a reviewer saw in a film frame and the survey lacks (data/survey_additions.csv for the roadside,
     data/paint_survey_additions.csv for the paint; accuracy pass, 12 Dec 2026): the survey's columns with final
     lap stations, plus `basis` (film time and what the frame shows). `merge` keeps them where they are."""
-    path = path or ROOT / "data/survey_additions.csv"
+    path = path or ADDS
     if not path.exists():
         return []
     return [{k: v for k, v in r.items() if k not in extra} for r in read_csv(path)]
@@ -307,63 +318,119 @@ def row_key(r, cols):
 ADD_KEY = ("film", "t_from_s", "t_to_s", "side", "kind", "value", "notes")
 
 
-def split_additions(rows, add):
-    """Rows of a survey file without the additions (which are re-appended as they stand in their own file)."""
+def is_addition(rows, add):
+    """For each row of a survey file, True if it is one of the additions (re-appended as they stand in their own
+    file, never placed or locked)."""
     drop = {}
     for r in add:
         drop[row_key(r, ADD_KEY)] = drop.get(row_key(r, ADD_KEY), 0) + 1
-    out = []
+    flags = []
     for r in rows:
         k = row_key(r, ADD_KEY)
+        flags.append(bool(drop.get(k)))
         if drop.get(k):
             drop[k] -= 1
-        else:
-            out.append(r)
-    return out
+    return flags
+
+
+def split_additions(rows, add):
+    """Rows of a survey file without the additions (which are re-appended as they stand in their own file)."""
+    return [r for r, f in zip(rows, is_addition(rows, add)) if not f]
+
+
+def locked(r):
+    """'hand' or 'kept' for a row whose stations merge keeps (column `placed`), else ''."""
+    tag = (r.get("placed") or "").strip().split("@")[0]
+    return tag if tag in LOCKS else ""
+
+
+def locked_at(r):
+    """Where the film placed a locked row's start when it was locked (None if not recorded)."""
+    try:
+        return float((r.get("placed") or "").split("@", 1)[1])
+    except (IndexError, ValueError):
+        return None
 
 
 def place_survey(rows, models):
+    """Each row placed from its film time, except a locked one (`placed` hand or kept), which keeps its stations.
+    Returns where the film puts every row, locked or not: [(from, to)]."""
+    film = []
     for r in rows:
         m = models[r["film"]]
-        r["station_from_m"] = f"{float(m.station(float(r['t_from_s']))):.0f}"
-        r["station_to_m"] = f"{float(m.station(float(r.get('t_to_s') or r['t_from_s']))):.0f}"
+        a_ = float(m.station(float(r["t_from_s"])))
+        b_ = float(m.station(float(r.get("t_to_s") or r["t_from_s"])))
+        film.append((a_, b_))
+        if not locked(r):
+            r["station_from_m"], r["station_to_m"] = f"{a_:.0f}", f"{b_:.0f}"
+    return film
+
+
+def paint_stations(r, m, h, junc):
+    """(from, to, snapped_to) where merge puts a paint row: frame label -> film time -> station, plus any hold;
+    give-way rows then snap to the nearest mapped mouth on their side within 40 m; with no junction list (no
+    build/lap) a row already snapped stays on its mouth."""
+    ta = float(m.time_of_label(float(r["prelim_from_m"])))
+    tb = float(m.time_of_label(float(r["prelim_to_m"] or r["prelim_from_m"])))
+    a_, b_ = float(m.station(ta)) + h(ta), float(m.station(tb)) + h(tb)
+    snapped = r.get("snapped_to") or ""
+    if r["kind"] == "give_way" and r["side"] in ("L", "R"):
+        if junc is None:
+            if snapped:
+                return float(r["station_from_m"]), float(r["station_to_m"]), snapped
+        else:
+            snapped = ""
+            k = [j for j in junc if j[1] == r["side"] and abs(j[0] - a_) <= 40]
+            if k:
+                j = min(k, key=lambda j: abs(j[0] - a_))
+                b_, a_ = b_ + j[0] - a_, j[0]
+                snapped = f"{j[2]} {j[3]}".strip()
+    return a_, max(a_, b_), snapped
 
 
 def place_paint(rows, models, junc):
-    """Paint rows give stations from the frame labels plus how far ahead the paint is (prelim_*): label -> film time
-    -> station, plus any hold. Give-way rows then snap to the nearest mapped mouth on their side within 40 m; with
-    no junction list (no build/lap) a row already snapped stays on its mouth."""
+    """Paint rows placed (paint_stations), except locked ones. Returns where the film puts every row: [(from, to)]."""
     holds = {f: paint_hold(f) for f in models}
+    film = []
     for r in rows:
-        m, h = models[r["film"]], holds[r["film"]]
-        ta = float(m.time_of_label(float(r["prelim_from_m"])))
-        tb = float(m.time_of_label(float(r["prelim_to_m"] or r["prelim_from_m"])))
-        a_, b_ = float(m.station(ta)) + h(ta), float(m.station(tb)) + h(tb)
-        if r["kind"] == "give_way" and r["side"] in ("L", "R"):
-            if junc is None:
-                if r.get("snapped_to"):
-                    continue
-            else:
-                r["snapped_to"] = ""
-                k = [j for j in junc if j[1] == r["side"] and abs(j[0] - a_) <= 40]
-                if k:
-                    j = min(k, key=lambda j: abs(j[0] - a_))
-                    b_, a_ = b_ + j[0] - a_, j[0]
-                    r["snapped_to"] = f"{j[2]} {j[3]}".strip()
-        r["station_from_m"], r["station_to_m"] = f"{a_:.0f}", f"{max(a_, b_):.0f}"
+        a_, b_, snapped = paint_stations(r, models[r["film"]], holds[r["film"]], junc)
+        film.append((a_, b_))
+        if not locked(r):
+            r["station_from_m"], r["station_to_m"], r["snapped_to"] = f"{a_:.0f}", f"{b_:.0f}", snapped
+    return film
 
 
-def moved_report(name, before, after):
-    """How far each row moved in this merge, per sector (by the row's station before)."""
+def moved_report(name, before, after, film=None, listing=0):
+    """How far each row moved in this merge, per sector (by the row's station before). Locked rows do not move;
+    with `film` (where the film puts each row) it names the locked rows the film has since moved under (an anchor
+    changed between their neighbours: look at them, and `unlock` them if the film is now right)."""
     d = np.array([[float(b["station_from_m"]), float(a["station_from_m"]) - float(b["station_from_m"]),
                    float(a["station_to_m"]) - float(b["station_to_m"])] for b, a in zip(before, after)])
-    print(f"{name}: {len(d)} rows re-placed; moved more than 1 m: {int((np.abs(d[:, 1:]).max(axis=1) > 1).sum())}")
+    lk = np.array([bool(locked(r)) for r in after])
+    mv = np.abs(d[:, 1:]).max(axis=1) > 1 if len(d) else np.zeros(0, bool)
+    print(f"{name}: {len(d)} rows, {int((~lk).sum())} placed from the film, {int(lk.sum())} locked (kept where they "
+          f"are); moved at all: {int((np.abs(d[:, 1:]).max(axis=1) > 0).sum()) if len(d) else 0}, more than 1 m: "
+          f"{int(mv.sum())}")
     for sec, lo, hi in SECTORS:
-        k = (d[:, 0] >= lo) & (d[:, 0] < hi)
+        k = (d[:, 0] >= lo) & (d[:, 0] < hi) if len(d) else np.zeros(0, bool)
         if k.any():
             m = np.abs(d[k, 1:]).max(axis=1)
             print(f"  {sec}: {int(k.sum())} rows, moved median {np.median(m):.1f} m, 95th percentile "
                   f"{np.percentile(m, 95):.1f} m, max {m.max():.0f} m, over 3 m {int((m > 3).sum())}")
+    if listing:
+        for i in np.where(mv)[0][:listing]:
+            b, a = before[i], after[i]
+            print(f"    moved {b['film']} {b.get('t_from_s')} s {b.get('side')} {b['kind']} {b['value']}: "
+                  f"{b['station_from_m']}-{b['station_to_m']} -> {a['station_from_m']}-{a['station_to_m']}")
+    if film is not None:
+        drift = [(r, f[0], locked_at(r)) for r, f in zip(after, film)
+                 if locked(r) and locked_at(r) is not None and abs(f[0] - locked_at(r)) > 1]
+        if drift:
+            print(f"  {len(drift)} locked rows: the film's placement under them has moved since they were locked "
+                  f"(look at them; `unlock` to let the film place them):")
+            for r, f0, l0 in drift[:max(listing, 10)]:
+                print(f"    {r['film']} {r.get('t_from_s')} s {r.get('side')} {r['kind']} {r['value']} at "
+                      f"{r['station_from_m']}: film {l0:.0f} -> {f0:.0f}")
     return d
 
 
@@ -371,20 +438,26 @@ def map_side():
     """Junction mouths and mapped footprints of the last full-lap build, for the snap and the check."""
     sys.path.insert(0, str(ROOT / "pipeline"))
     import survey_alignment
-    b = ROOT / "build/lap"
+    b = BUILD
     if not (b / "junctions.csv").exists() or not (b / "centreline.csv").exists():
         return survey_alignment, None, None
     junc, bld, _, _ = survey_alignment.map_from_build(b, ROOT)
     return survey_alignment, junc, bld
 
 
+def models_for(*row_lists):
+    return {f: Alignment(f) for f in sorted({r["film"] for rows in row_lists for r in rows})}
+
+
 def cmd_merge(a):
-    """Every row of data/roadside_survey.csv and data/road_paint_survey.csv placed again from its film time, by the
-    one alignment model (class Alignment), then checked against the map. The files' own rows are the source: nothing
-    is read from work/. Reports how far rows moved, per sector; with nothing changed in data/film_alignment.csv,
-    data/film_anchors.csv or the holds, nothing moves."""
+    """Every row of data/roadside_survey.csv, data/road_paint_survey.csv and data/raceday_survey.csv placed again
+    from its film time, by the one alignment model (class Alignment), then checked against the map. The files' own
+    rows are the source: nothing is read from work/. A locked row (column `placed` hand or kept: set by a person or a
+    fix) keeps its stations. Reports how far rows moved, per sector; with nothing changed in
+    data/film_alignment.csv, data/film_anchors.csv or the holds, nothing moves."""
+    listing = int(getattr(a, "list", 0) or 0)
     rows = split_additions(read_csv(SURVEY), additions())
-    models = {f: Alignment(f) for f in sorted({r["film"] for r in rows})}
+    models = models_for(rows)
     for f, m in models.items():
         src = {}
         for x in m.anchors:
@@ -394,33 +467,33 @@ def cmd_merge(a):
               f"anchors off the baseline by more than 1 m: {int((np.abs(m.ad) > 1).sum()) if len(m.ad) else 0}"
               + (f", most {np.abs(m.ad).max():.0f} m" if len(m.ad) else ""))
     before = [dict(r) for r in rows]
-    place_survey(rows, models)
-    moved_report(SURVEY.name, before, rows)
+    film = place_survey(rows, models)
+    moved_report(SURVEY.name, before, rows, film, listing)
     add = additions()
     out = sorted(rows + add, key=lambda r: (float(r["station_from_m"]), r["side"], r["kind"]))
     sa, junc, bld = map_side()
     if junc is None:
         print("merge: no build/lap (junctions.csv, centreline.csv): give-ways keep their mouths and the map check "
               "is NOT run here; it runs in the next build")
-    prow = split_additions(read_csv(PAINT), additions(ROOT / "data/paint_survey_additions.csv")) if PAINT.exists() else []
+    prow = split_additions(read_csv(PAINT), additions(PADDS)) if PAINT.exists() else []
     if prow:
+        models.update({f: Alignment(f) for f in sorted({r["film"] for r in prow} - set(models))})
         pbefore = [dict(r) for r in prow]
-        place_paint(prow, models, junc)
-        moved_report(PAINT.name, pbefore, prow)
-        padd = additions(ROOT / "data/paint_survey_additions.csv")
+        pfilm = place_paint(prow, models, junc)
+        moved_report(PAINT.name, pbefore, prow, pfilm, listing)
+        padd = additions(PADDS)
         pout = sorted(prow + padd, key=lambda r: (float(r["station_from_m"]), r["kind"], r["side"]))
     rd = read_csv(RACEDAY) if RACEDAY.exists() else []
     if rd:                                               # the race-day rows ride on the same model
-        for f in sorted({r["film"] for r in rd} - set(models)):
-            models[f] = Alignment(f)
+        models.update({f: Alignment(f) for f in sorted({r["film"] for r in rd} - set(models))})
         rbefore = [dict(r) for r in rd]
-        place_survey(rd, models)
-        moved_report(RACEDAY.name, rbefore, rd)
+        rfilm = place_survey(rd, models)
+        moved_report(RACEDAY.name, rbefore, rd, rfilm, listing)
         rd.sort(key=lambda r: (float(r["station_from_m"]), r["side"], r["kind"]))
     failed = []
     if junc is not None:
-        _, failed = sa.check(out, junc, bld, out_csv=ROOT / "build/lap/survey_alignment.csv")
-        print("survey alignment: build/lap/survey_alignment.csv")
+        _, failed = sa.check(out, junc, bld, out_csv=BUILD / "survey_alignment.csv")
+        print(f"survey alignment: {BUILD / 'survey_alignment.csv'}")
     if getattr(a, "dry_run", False):
         print("merge --dry-run: nothing written")
     else:
@@ -442,9 +515,89 @@ def cmd_check(a):
     sa, junc, bld = map_side()
     if junc is None:
         sys.exit("check: no build/lap/junctions.csv and centreline.csv; build the lap first")
-    _, failed = sa.check(read_csv(SURVEY), junc, bld, out_csv=ROOT / "build/lap/survey_alignment.csv")
+    _, failed = sa.check(read_csv(SURVEY), junc, bld, out_csv=BUILD / "survey_alignment.csv")
     if failed:
         sys.exit(2)
+
+
+# A note that says a row was placed or corrected by a person or a fix (for `lock --tag auto`).
+HAND_NOTE = re.compile(r"\b\d{1,2} Dec\b|\bfix|moved|trimmed|re-read|placing|was logged|was drawn|was part|"
+                       r"review-v|restored|\[[^\]]*0\.\d+\]", re.I)
+
+
+def lock_rows(rows, film, tag, tol=1.0, skip=None):
+    """Lock every row not yet locked whose stations differ from where the film puts it by more than tol: its
+    stations were set by a person or a fix. tag hand, kept or auto (hand if the note says so, else kept). Returns
+    the rows locked."""
+    out = []
+    for i, (r, f) in enumerate(zip(rows, film)):
+        if (skip and skip[i]) or locked(r):
+            continue
+        # as merge writes them (whole metres), so lock and merge agree on what would move
+        if max(abs(round(f[0]) - float(r["station_from_m"])), abs(round(f[1]) - float(r["station_to_m"]))) <= tol:
+            continue
+        t = tag if tag != "auto" else ("hand" if HAND_NOTE.search(r.get("notes") or "") else "kept")
+        r["placed"] = f"{t}@{f[0]:.0f}"
+        out.append(r)
+    return out
+
+
+def cmd_lock(a):
+    """Locks the rows whose committed stations a person or a fix set (they differ from where the film puts them):
+    merge then keeps them. Run it after editing stations by hand and BEFORE changing an anchor (after an anchor
+    change every row it moves would differ; the --max guard stops that). Writes the `placed` column only, in place;
+    the rows keep their order."""
+    sa, junc, bld = map_side()
+    jobs = []
+    srows = read_csv(SURVEY)
+    sskip = is_addition(srows, additions())
+    prows = read_csv(PAINT) if PAINT.exists() else []
+    pskip = is_addition(prows, additions(PADDS))
+    rrows = read_csv(RACEDAY) if RACEDAY.exists() else []
+    models = models_for(srows, prows, rrows)
+    for name, path, cols, rows, skip, paint in ((SURVEY.name, SURVEY, SURVEY_COLS, srows, sskip, False),
+                                                (PAINT.name, PAINT, PAINT_COLS, prows, pskip, True),
+                                                (RACEDAY.name, RACEDAY, SURVEY_COLS, rrows, None, False)):
+        if not rows:
+            continue
+        probe = [dict(r, placed="") for r in rows]      # where the film puts each row, nothing written to rows
+        film = place_paint(probe, models, junc) if paint else place_survey(probe, models)
+        got = lock_rows(rows, film, a.tag, a.tol, skip)
+        print(f"lock {name}: {len(got)} rows locked ({sum(1 for r in got if locked(r) == 'hand')} hand, "
+              f"{sum(1 for r in got if locked(r) == 'kept')} kept); {sum(1 for r in rows if locked(r))} locked in all")
+        for r in got[:a.list or 0]:
+            print(f"    {r['placed']:<12} {r['film']} {r.get('t_from_s')} s {r.get('side')} {r['kind']} {r['value']} "
+                  f"at {r['station_from_m']}-{r['station_to_m']}")
+        jobs.append((path, cols, rows, got))
+    n = sum(len(j[3]) for j in jobs)
+    if n > a.max:
+        sys.exit(f"lock: {n} rows would be locked (more than --max {a.max}). That looks like an anchor or baseline "
+                 f"change not yet merged, not hand edits: run merge first, or pass --max if they really were placed "
+                 f"by hand. Nothing written.")
+    if a.dry_run:
+        print("lock --dry-run: nothing written")
+        return
+    for path, cols, rows, got in jobs:
+        if got:
+            write_csv(path, cols, rows)
+
+
+def cmd_unlock(a):
+    """Releases locked rows of one film between two film times (optionally one file): the next merge places them
+    from the film again."""
+    if not a.film or a.t_from is None or a.t_to is None:
+        sys.exit("unlock: give the film and --from/--to film times (s)")
+    files = {"roadside": (SURVEY, SURVEY_COLS), "paint": (PAINT, PAINT_COLS), "raceday": (RACEDAY, SURVEY_COLS)}
+    for k, (path, cols) in files.items():
+        if a.file and a.file != k or not path.exists():
+            continue
+        rows, n = read_csv(path), 0
+        for r in rows:
+            if r["film"] == a.film and locked(r) and a.t_from <= float(r["t_from_s"]) <= a.t_to:
+                r["placed"], n = "", n + 1
+        print(f"unlock {path.name}: {n} rows of {a.film} {a.t_from}-{a.t_to} s released")
+        if n and not a.dry_run:
+            write_csv(path, cols, rows)
 
 
 def on_course(r, film):
@@ -460,77 +613,149 @@ def on_course(r, film):
     return True
 
 
-def cmd_ingest(a):
-    """New agent rows (work/survey_out/<film>__*.csv, work/paint_out/<film>__*.csv) added to the two survey files,
-    then `merge`. A row already in the file (same film, times, side and kind) is left as the file has it. Rows after
-    a film's FILM_END are not taken."""
-    key = ("film", "t_from_s", "t_to_s", "side", "kind")
-    have = read_csv(SURVEY) if SURVEY.exists() else []
-    seen, n = {row_key(r, key) for r in have}, 0
-    for f in sorted(glob.glob(str(OUT / "*.csv"))):
-        film = os.path.basename(f).split("__")[0]
-        for r in read_csv(f):
-            r["film"] = film
-            # one stretch (2023, 29.4-34.9 km; review-v16p 9) wrote the confidence as a "med|" prefix on the notes
-            # and, where height and setback were left out, the setback in the confidence column
-            m_ = re.match(r"(high|med|low)\|\s*(.*)", r.get("notes") or "", re.S)
-            if m_ and r.get("confidence") not in ("high", "med", "low"):
-                if r.get("confidence") and not r.get("setback"):
-                    r["setback"] = r["confidence"]
-                r["confidence"], r["notes"] = m_.group(1), m_.group(2)
-            if not on_course(r, film):
-                continue
-            if row_key(r, key) not in seen:
-                have.append(r)
-                n += 1
-    write_csv(SURVEY, SURVEY_COLS, have)
-    rhave = read_csv(RACEDAY) if RACEDAY.exists() else []
-    rkey = ("film", "t_from_s", "t_to_s", "side", "kind", "value")
-    seen, rn = {row_key(r, rkey) for r in rhave}, 0
+LEDGER_COLS = ["file", "sha256", "rows", "taken", "date"]
+
+
+def stretch_files():
+    """Every stretch file in work/: (ledger name e.g. survey_out/video_2023__00000_04560.csv, kind, path)."""
+    out = []
+    dirs = [("survey", OUT), ("raceday", RACEDAY_OUT), ("paint", PAINT_OUT)]
+    for kind, d in dirs:
+        for f in sorted(glob.glob(str(Path(d) / "*.csv"))):
+            out.append((f"{Path(d).name}/{os.path.basename(f)}", kind, Path(f)))
     extra = os.environ.get("RACEDAY_OUT_EXTRA")          # a second folder of stretch files, if an agent could not write to work/
-    for f in sorted(glob.glob(str(RACEDAY_OUT / "*.csv")) + (glob.glob(os.path.join(extra, "*.csv")) if extra else [])):
-        film = os.path.basename(f).split("__")[0]
-        for r in csv.DictReader(open(f, encoding="utf-8-sig", newline="")):
-            if not r.get("kind") or not r.get("t_from_s"):
-                continue
-            r = {k: (v or "").strip() for k, v in r.items() if k}
-            r["film"] = film
-            r["t_to_s"] = r.get("t_to_s") or r["t_from_s"]
-            if r.get("confidence") not in ("high", "med", "low"):
-                r["confidence"] = "low"
-            if row_key(r, rkey) not in seen:
-                seen.add(row_key(r, rkey))
-                rhave.append(r)
-                rn += 1
-    if rhave:
-        write_csv(RACEDAY, SURVEY_COLS, rhave)
-        print(f"ingest: {rn} race-day rows added from work/raceday_out")
-    pkey = ("film", "t_from_s", "t_to_s", "side", "kind", "prelim_from_m")
-    phave = read_csv(PAINT) if PAINT.exists() else []
-    seen, pn = {row_key(r, pkey) for r in phave}, 0
-    for f in sorted(glob.glob(str(PAINT_OUT / "*.csv"))):
-        # the file name names the film (video_car2022__00000_15000.csv); the first paint survey was all 2023
-        film = os.path.basename(f).split("__")[0]
-        film = film if film in FILMS else PRIMARY
-        # the frame label (the paint rows' station) at the film's end, to cut a row that runs past it
-        lab_end = float(np.interp(FILM_END[film], *Alignment(film, anchors=False).knots_label())) \
-            if film in FILM_END else None
-        for r in read_csv(f):
-            if not r.get("kind"):
-                continue
-            r["film"] = film
-            if not on_course(r, film):
-                continue
-            if lab_end is not None:
-                if r.get("station_to_m") and float(r["station_to_m"]) > lab_end:
-                    r["station_to_m"] = f"{lab_end:.0f}"
-            r["prelim_from_m"], r["prelim_to_m"] = r["station_from_m"], r["station_to_m"]
-            if row_key(r, pkey) not in seen:
-                r["snapped_to"] = ""
-                phave.append(r)
-                pn += 1
-    write_csv(PAINT, PAINT_COLS, phave)
-    print(f"ingest: {n} roadside rows and {pn} paint rows added from work/")
+    if extra:
+        for f in sorted(glob.glob(os.path.join(extra, "*.csv"))):
+            out.append((f"raceday_extra/{os.path.basename(f)}", "raceday", Path(f)))
+    return out
+
+
+def file_sha(path):
+    import hashlib
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()[:16]
+
+
+def read_ledger():
+    return {r["file"]: r for r in read_csv(INGESTED)} if INGESTED.exists() else {}
+
+
+def survey_stretch_rows(path, film):
+    rows = []
+    for r in read_csv(path):
+        r["film"] = film
+        # one stretch (2023, 29.4-34.9 km; review-v16p 9) wrote the confidence as a "med|" prefix on the notes
+        # and, where height and setback were left out, the setback in the confidence column
+        m_ = re.match(r"(high|med|low)\|\s*(.*)", r.get("notes") or "", re.S)
+        if m_ and r.get("confidence") not in ("high", "med", "low"):
+            if r.get("confidence") and not r.get("setback"):
+                r["setback"] = r["confidence"]
+            r["confidence"], r["notes"] = m_.group(1), m_.group(2)
+        if on_course(r, film):
+            r["placed"] = ""
+            rows.append(r)
+    return rows
+
+
+def raceday_stretch_rows(path, film):
+    rows = []
+    for r in csv.DictReader(open(path, encoding="utf-8-sig", newline="")):
+        if not r.get("kind") or not r.get("t_from_s"):
+            continue
+        r = {k: (v or "").strip() for k, v in r.items() if k}
+        r["film"] = film
+        r["t_to_s"] = r.get("t_to_s") or r["t_from_s"]
+        if r.get("confidence") not in ("high", "med", "low"):
+            r["confidence"] = "low"
+        r["placed"] = ""
+        rows.append(r)
+    return rows
+
+
+def paint_stretch_rows(path, film):
+    # the file name names the film (video_car2022__00000_15000.csv); the first paint survey was all 2023
+    film = film if film in FILMS else PRIMARY
+    # the frame label (the paint rows' station) at the film's end, to cut a row that runs past it
+    lab_end = float(np.interp(FILM_END[film], *Alignment(film, anchors=False).knots_label())) \
+        if film in FILM_END else None
+    rows = []
+    for r in read_csv(path):
+        if not r.get("kind"):
+            continue
+        r["film"] = film
+        if not on_course(r, film):
+            continue
+        if lab_end is not None:
+            if r.get("station_to_m") and float(r["station_to_m"]) > lab_end:
+                r["station_to_m"] = f"{lab_end:.0f}"
+        r["prelim_from_m"], r["prelim_to_m"] = r["station_from_m"], r["station_to_m"]
+        r["snapped_to"], r["placed"] = "", ""
+        rows.append(r)
+    return rows
+
+
+def cmd_ingest(a):
+    """New stretch files (work/survey_out, work/raceday_out, work/paint_out: <film>__*.csv) added to the survey
+    files, then `merge`. The committed data is the source of truth: each stretch file is read ONCE. Every file taken
+    in is recorded (name, sha256, rows) in data/survey_ingested.csv, and a recorded file is never read again, so a
+    row corrected in data/ (station, side, time, value) is not re-added from its old stretch file. A recorded file
+    that has changed since is named and skipped; `--reingest NAME` takes its rows that the data lacks (same film,
+    times, side and kind; race day also value; paint also frame label). `--mark-done` records every file not yet in
+    the ledger without reading it (the files already in the data). Rows after a film's FILM_END are not taken."""
+    import datetime
+    led = read_ledger()
+    reingest = set(a.reingest or [])
+    files = stretch_files()
+    if getattr(a, "mark_done", False):
+        new = [(n, p) for n, _, p in files if n not in led]
+        for n, p in new:
+            led[n] = {"file": n, "sha256": file_sha(p), "rows": len(read_csv(p)), "taken": "",
+                      "date": f"{datetime.date.today()} marked done"}
+        print(f"ingest --mark-done: {len(new)} stretch files recorded as already in the data")
+        if not a.dry_run:
+            write_csv(INGESTED, LEDGER_COLS, sorted(led.values(), key=lambda r: r["file"]))
+        return
+    data = {"survey": (SURVEY, SURVEY_COLS, ("film", "t_from_s", "t_to_s", "side", "kind")),
+            "raceday": (RACEDAY, SURVEY_COLS, ("film", "t_from_s", "t_to_s", "side", "kind", "value")),
+            "paint": (PAINT, PAINT_COLS, ("film", "t_from_s", "t_to_s", "side", "kind", "prelim_from_m"))}
+    have = {k: (read_csv(p) if p.exists() else []) for k, (p, _, _) in data.items()}
+    seen = {k: {row_key(r, data[k][2]) for r in have[k]} for k in data}
+    added = {k: 0 for k in data}
+    skipped, changed = 0, []
+    for name, kind, path in files:
+        sha = file_sha(path)
+        old = led.get(name)
+        if old and old["sha256"] == sha and name not in reingest:
+            skipped += 1
+            continue
+        if old and name not in reingest:
+            changed.append(name)
+            continue
+        film = path.name.split("__")[0]
+        rows = {"survey": survey_stretch_rows, "raceday": raceday_stretch_rows,
+                "paint": paint_stretch_rows}[kind](path, film)
+        n = 0
+        for r in rows:
+            k = row_key(r, data[kind][2])
+            if k not in seen[kind]:
+                if kind == "raceday":                    # as before: only the race-day key (with value) is unique
+                    seen[kind].add(k)
+                have[kind].append(r)
+                n += 1
+        added[kind] += n
+        print(f"ingest {name}: {n} of {len(rows)} rows new" + (" (re-ingested)" if old else ""))
+        led[name] = {"file": name, "sha256": sha, "rows": len(rows), "taken": n, "date": str(datetime.date.today())}
+    for name in changed:
+        print(f"ingest: {name} has changed since it was ingested ({led[name]['date']}); SKIPPED. The data is the "
+              f"source: correct rows there, or `ingest --reingest {name}` to take its rows the data lacks")
+    print(f"ingest: {added['survey']} roadside, {added['raceday']} race-day and {added['paint']} paint rows added from "
+          f"work/; {skipped} stretch files already in the data (data/survey_ingested.csv), {len(changed)} changed")
+    if a.dry_run:
+        print("ingest --dry-run: nothing written (merge not run)")
+        return
+    for k, (p, cols, _) in data.items():
+        if added[k]:
+            write_csv(p, cols, have[k])
+    write_csv(INGESTED, LEDGER_COLS, sorted(led.values(), key=lambda r: r["file"]))
     cmd_merge(a)
 
 
@@ -745,12 +970,24 @@ def cmd_frame(a):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["place", "frames", "sheets", "ingest", "merge", "check", "coverage", "baseline",
-                                    "frame", "loo"])
+                                    "frame", "loo", "lock", "unlock"])
     ap.add_argument("film", nargs="?", choices=list(FILMS))
     ap.add_argument("stations", nargs="*", type=float, help="frame: lap stations (m)")
     ap.add_argument("--grab", default=None, help="frame: also cut the exact frame at each station into this folder")
     ap.add_argument("--index", action="store_true", help="frame: write work/<film>/survey/frames_true.csv")
-    ap.add_argument("--dry-run", action="store_true", help="merge: report and check, write nothing")
+    ap.add_argument("--dry-run", action="store_true", help="merge, ingest, lock, unlock: report, write nothing")
+    ap.add_argument("--list", type=int, default=0, help="merge, lock: name up to this many moved or locked rows")
+    ap.add_argument("--tag", choices=["auto", "hand", "kept"], default="hand",
+                    help="lock: hand (set by a person or fix), kept (locked as found), auto (hand if the note says so)")
+    ap.add_argument("--tol", type=float, default=1.0, help="lock: metres off the film's placement to count as hand")
+    ap.add_argument("--max", type=int, default=300, help="lock: refuse to lock more rows than this")
+    ap.add_argument("--from", dest="t_from", type=float, default=None, help="unlock: first film time (s)")
+    ap.add_argument("--to", dest="t_to", type=float, default=None, help="unlock: last film time (s)")
+    ap.add_argument("--file", choices=["roadside", "paint", "raceday"], default=None, help="unlock: one file only")
+    ap.add_argument("--reingest", action="append", default=[],
+                    help="ingest: a changed stretch file (as named in data/survey_ingested.csv) to read again")
+    ap.add_argument("--mark-done", action="store_true",
+                    help="ingest: record every stretch file not in data/survey_ingested.csv as already in the data")
     a = ap.parse_args()
     globals()["cmd_" + a.cmd](a)
 

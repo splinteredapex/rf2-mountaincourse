@@ -54,6 +54,7 @@ stretch with `edge` rows (use `unclear` when the frame cannot show it, never lea
 | `setback` | metres from the road edge (kerb or tarmac edge) to the face: `0`, `1`, `2`, `3-5`, `5+` |
 | `confidence` | `high` (clearly seen), `med`, `low` |
 | `notes` | short, factual: material, colour, ivy, gaps; names on signs if readable |
+| `placed` | added in `data/` only: empty, or `hand@<m>` / `kept@<m>` for a locked row that `merge` never moves (see below) |
 
 **edge** (the boundary the rider would hit first): `stone_wall` (dry or mortared stone, bare), `rendered_wall`
 (painted or rendered), `brick_wall`, `sod_bank` (Manx hedge: earth bank, grass or gorse top, stone-faced or not),
@@ -106,7 +107,8 @@ absent; barriers by class), per sector.
 ## After the survey
 
 `python tools/film_survey.py ingest` adds new stretches' rows to `data/roadside_survey.csv` (and paint rows to
-`data/road_paint_survey.csv`) and runs `merge`. `coverage` reports the share of 10 m cells with an edge per side and
+`data/road_paint_survey.csv`, race-day rows to `data/raceday_survey.csv`) and runs `merge`. Each stretch file is read
+once (see "The committed survey is the source", below); `ingest --dry-run` shows what it would take. `coverage` reports the share of 10 m cells with an edge per side and
 film. The generator then places edges from the survey first, then the map, then a rule (marked estimated), and every
 build reports which.
 
@@ -128,12 +130,13 @@ a row: no windows, no per-sector passes, no editing of stations in the two surve
   junction row that stands on a mapped mouth, held as placed or matched in order; not seen in a frame), `carried`
   (2025 film: a shift read from the 2023 film and laid on this film's rows), `estimated`, and `candidate`
   (recorded, not applied).
-- `merge` re-places every row of both files from its film time (paint rows: frame label, then film time, then
+- `merge` re-places every row of the three files from its film time (except locked rows, below) (paint rows: frame label, then film time, then
   station; give-way rows then snap to the nearest mapped mouth on their side within 40 m), prints how far rows
   moved per sector, and runs the check below. Run twice it moves nothing. If an anchor would make the film run
   backwards, `merge` stops and names the anchors near it.
 - Two side files keep hand-placed rows where they are: `data/survey_additions.csv` and
-  `data/paint_survey_additions.csv`.
+  `data/paint_survey_additions.csv`. Rows of the survey files themselves whose stations were set by hand are locked
+  (column `placed`, see "The committed survey is the source" below).
 - `data/paint_survey_holds.csv` (film, video_s, station_m, hold_m, reason): metres by which paint rows are kept away
   from where the film's timing puts them. Empty since 12 Dec: the holds for sectors 2 and 3 (paint rows up to 185 m
   from the film's place, because those sectors moved only the roadside rows) were released, so the paint follows
@@ -146,12 +149,55 @@ film's frame at that station beside it; add one row to `data/film_anchors.csv` w
 station, `checked` and what the frame shows; run `python tools/film_survey.py merge`; commit the anchors and both
 survey files together. `merge --dry-run` shows what would move without writing.
 
-**A scoped anchor without `merge`** (0.35.1, Laurel Bank cottage, video_2023 288.75 s = 13,902): while the stretch
-files in `work/` and the committed survey disagree (about 150 rows), `merge` would move rows far from the anchor. The
+**A scoped anchor without `merge`** (0.35.1, Laurel Bank cottage, video_2023 288.75 s = 13,902; history: since 15 Dec
+a plain `merge` does this, see the next section): while the stretch files in `work/` and the committed survey
+disagreed (about 150 rows), `merge` would have moved rows far from the anchor. The
 anchor was added and only the 2023 rows between its neighbours (269.2 and 294.0 s) were re-placed by the new curve
 (69 roadside, 28 race-day rows), with the hand-placed things that stood beside them moved by the same amount
 (`data/sign_audit.csv` chevron and 50 terminal, `config/dressing.yaml` sign_pads own_pole 13,509 -> 13,476 R). Three
 rows of `data/paint_survey_holds.csv` keep the paint where it was until a paint check (road paint untouched).
+
+## The committed survey is the source: locked rows and the ingest ledger (15 Dec 2026)
+
+Before 15 Dec about 150 rows of the three survey files stood where a person or a fix had put them, not where the
+film's time puts them, and a plain `merge` would have moved them back (up to 212 m); `ingest` would also have re-added
+18 rows that had been corrected in `data/` from their old stretch files in `work/`. The 0.35 car2022 merge had to
+restore them by hand. Two rules now make the committed files the only source:
+
+- **Locked rows.** The last column of all three files, `placed`: empty = `merge` places the row from its film time;
+  `hand@<m>` = its stations were set by a person or a fix; `kept@<m>` = locked as it stood on 15 Dec, off the film's
+  placement with no note saying why. `merge` never moves a locked row. `<m>` is where the film put the row's start
+  when it was locked: when an anchor later moves the film under a locked row, `merge` names it ("the film's
+  placement under them has moved ... film 11367 -> 11412"): look at it, and release it if the film is now right.
+- **The ingest ledger** `data/survey_ingested.csv` (file, sha256, rows, taken, date): `ingest` reads each stretch file
+  of `work/survey_out`, `work/raceday_out` and `work/paint_out` once and records it; a recorded file is never read
+  again, so a row corrected in `data/` cannot come back from its stretch file. A recorded file that has changed since
+  is named and skipped; `ingest --reingest <name>` takes the rows of it that the data lacks (by film, times, side and
+  kind), on purpose. `ingest --mark-done` records the files already in the data without reading them (done on 15 Dec
+  for the 67 stretch files then in `work/`).
+
+Commands:
+
+    python tools/film_survey.py merge --dry-run --list 20         # what would move (0 rows on 15 Dec), named
+    python tools/film_survey.py lock --dry-run --list 50          # rows off the film's placement, to lock
+    python tools/film_survey.py lock --tag auto                   # lock them: hand if the note says so, else kept
+    python tools/film_survey.py unlock video_harrison --from 184 --to 209 [--file raceday]   # release; then merge
+    python tools/film_survey.py ingest --dry-run                  # new stretch files and their new rows
+
+**When you move a row by hand**: edit its stations, then run `lock` (it marks every row that differs from the film's
+placement by more than 1 m; `--tag hand` by default) before changing any anchor. `lock` refuses to mark more than 300
+rows at once (`--max`): that many means an anchor or the baseline changed and was not yet merged, not hand edits.
+Rather than moving a row by hand, prefer an anchor: it moves every row of the stretch alike.
+
+**Locked on 15 Dec** (staging-0.36, `lock --tag auto`, then one `merge` that moved 81 film rows by exactly 1 m,
+the rounding left by 0.35.1's scoped Laurel Bank re-place; a `merge --dry-run` now moves 0 rows): roadside 24
+(19 hand, 5 kept), paint 50 (4 hand, 46 kept), race day 80 (11 hand, 69 kept). Kept rows to look at, where the
+film's placement now differs most: the 2025 film's race-day rows from the Hawthorn to Ballacraine (184-208 s, 69-212 m
+ahead of the film; they predate the 12 Dec km 12 anchors and look stale); the 2023 film's race-day and paint rows
+from Keppel Gate to Creg-ny-Baa and the Nook (1,119-1,238 s, up to 56 m; the roadside rows there follow the anchors,
+the paint was kept by the road-paint rule). Release them with `unlock` in a build that checks them against the films.
+A proof run with a scratch anchor (video_harrison 195 s, +60 m) re-placed the 22 film rows between its neighbours,
+moved no locked row and named the 7 kept race-day rows under it. Tests: `tests/test_film_survey_locks.py`.
 
 **The check** (`pipeline/survey_alignment.py`; in every `merge`, in `film_survey.py check`, and in every build from
 `Scenery.build`): each film's `junction_road` rows against the mapped mouths on their side, and its `building` rows
