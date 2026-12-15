@@ -5625,9 +5625,18 @@ class Scenery:
                 t = np.array([self.te[i], self.tn[i]])
                 f = -side * np.array([self.le[i], self.ln[i]])
                 kw = {}
+                fn_ = sf.POINT[r["value"]]
                 if r["value"] == "bus_shelter" and re.search(r"timber|wood", r.get("notes", ""), re.I):
                     kw["look"] = "pole_wood"
-                sf.POINT[r["value"]](lay, x, y, z, t, f, P, **kw)
+                elif r["value"] == "bus_shelter" and self.c.get("masonry_bus_shelters", True) and \
+                        re.search(r"\bblock\b|\bstone\b|rendered|masonry|brick shelter", r.get("notes", ""), re.I) and \
+                        not re.search(r"glass|glazed", r.get("notes", ""), re.I):
+                    # scenery.masonry_bus_shelters (landmark pass F, docs/landmarks/ballaugh-bridge.md): the film's solid
+                    # shelters (Ballaugh 27,565 R cream block; 58,474 R stone) drawn solid, not as the green glazed one
+                    fn_ = sf.masonry_shelter
+                    kw["look"] = "stone_manx" if re.search(r"\bstone\b", r["notes"], re.I) else \
+                        "render_cream" if re.search(r"cream", r["notes"], re.I) else "render_white"
+                fn_(lay, x, y, z, t, f, P, **kw)
                 done[(r["value"], col)].append(s_)
                 cnt[r["value"]] = cnt.get(r["value"], 0) + 1
         self.stats["survey_furniture"] = cnt
@@ -6261,7 +6270,7 @@ class Scenery:
             # one run there, to the metre (cells are 10 m); _front_garden_walls draws them
             for r_ in (self.c.get("front_garden_walls") or {}).get("runs") or [] \
                     if (self.c.get("front_garden_walls") or {}).get("enabled", False) else []:
-                if r_.get("side") == side and r_.get("enabled", True):
+                if r_.get("side") == side and fix_on(self.c, r_):        # `switch: key` (landmark pass F)
                     val[(st0 >= float(r_["from_m"])) & (st0 < float(r_["to_m"]))] = "pavement_only"
             known = val != ""
             self.surveyed[:, col] = known & np.array([SURVEY_EDGE.get(v) is None for v in val])
@@ -6774,7 +6783,7 @@ class Scenery:
             return np.array([self.pe[i] + self.le[i] * off, self.pn[i] + self.ln[i] * off]), i
 
         for r_ in fg.get("runs") or []:
-            if not r_.get("enabled", True) or not (st0[0] <= float(r_["from_m"]) and float(r_["to_m"]) <= st0[-1]):
+            if not fix_on(self.c, r_) or not (st0[0] <= float(r_["from_m"]) and float(r_["to_m"]) <= st0[-1]):
                 continue
             col = 0 if r_["side"] == "L" else 1
             sg = 1.0 if col == 0 else -1.0
@@ -6815,6 +6824,11 @@ class Scenery:
                             lm_._abox(lay, "Walls", pk.get("look", "steel_white"), x_, y_, z_ + h, P, 0.07, 0.025, ph,
                                       math.atan2(dv[1], dv[0]), top=False)
                             n_k += 1
+                    rl_ = pc.get("railings")
+                    if rl_:                                 # iron railings on the wall's top (Ballaugh terrace, pass F)
+                        sf.railings(lay, seg, zs + h, P, look=rl_.get("look", "trim_black"), h=float(rl_.get("height_m", 0.45)),
+                                    post_every=float(rl_.get("post_every_m", 2.0)), bars=float(rl_.get("bars_m", 0.12)))
+                        self.stats["front_wall_railings_m"] = self.stats.get("front_wall_railings_m", 0) + int(s1_ - s0_)
                     th_ = pc.get("top_hedge_m") if fg.get("top_hedges", True) else None
                     if th_ and s1_ - s0_ >= 1.5:
                         # a clipped hedge on the low wall, its foot at the wall's top just behind the coping (review-
