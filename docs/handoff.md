@@ -21,12 +21,19 @@ fixed in **0.34.1** (one word, `veg_hedge` in write_obj's keep list).
 **Tonight's export:** (1) no pipeline build during the export (it reads build/lap ~1 h 50); (2) rF2 closed;
 (3) `python windows/build_mod.py --moddev` > `out/logs/export_v0.34.1.log`, expect "GMT done", "PBR: 90/91 material
 files", no "GMT OVER LIMIT"; (4) first load with `+trace=3`, exit cleanly; crash after `ps30_IBLStandard` ->
-`windows/ibl_switch.py --legacy all`. **build/lap now holds 0.35.0 (building 15 Dec ~10:40): before the export, wait for no build to be running, then
-`rm -rf build/lap && cp -r out/backup/build_lap_v0.34.1 build/lap` and check `build/lap/build_info.yaml` git_commit b36f394.**
+`windows/ibl_switch.py --legacy all`. **build/lap holds 0.34.1 again (restored 15 Dec ~12:30; git_commit b36f394, Version=0.34.1): ready to export.
+Do not build in the main checkout before the export.**
 
 **staging-0.35 (for 0.35.0):** ivy stone bases, Crosby wall, Handley's stepped path, Greeba ivy wall, far shells
 beyond crown cards, round bales, faces pass (moor tussock, bank_face_v3, wall_moor_v2, hedge_face_uv, Laurel Bank).
 Running: Medium-detail woods + ivy walls lap-wide.
+
+**0.35.0 built, checked, backed up** (`out/backup/build_lap_v0.35.0`; `out/logs/CHANGES_v0.35.0.md`; not exported):
+2022 car lap merged (paint, rows, walls under growth, roadside objects), review-v0.34.0 fixes, woods at every level.
+Worst view 1,289,761 / 912; textures 2,221 MB; overdraw 2,000 m 14.36 (0.34: 16.97), Glen Helen 18.8 (22.9). Film
+check (now also scores car2022) 97.1 / 88.5 / 26; 28 regressions: barrier_backing_from_film drops the barrier
+(Keppel Gate, 49,560 R, 14,090 L) and car2022 walls vs older 2023 rows. Review `review-v0.35.0.md` and a fix agent
+running (for 0.35.1).
 
 **staging-0.35 also has:** the review's seven 0.35 fixes (Nook re-fit, Braddan wall+hedge, exact fix ends, bridge runs
 by lap station, tarpaulin barrier, crowd from film-note counts, leaf-card trim -15 % overdraw at 2,000 m); woods at every
@@ -613,7 +620,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 
 ---
 
-Last updated: 15 Dec 2026, 10:45
+Last updated: 15 Dec 2026, 12:30
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## History: for the cloud build (v12)
