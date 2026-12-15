@@ -21,7 +21,8 @@ fixed in **0.34.1** (one word, `veg_hedge` in write_obj's keep list).
 **Tonight's export:** (1) no pipeline build during the export (it reads build/lap ~1 h 50); (2) rF2 closed;
 (3) `python windows/build_mod.py --moddev` > `out/logs/export_v0.34.1.log`, expect "GMT done", "PBR: 90/91 material
 files", no "GMT OVER LIMIT"; (4) first load with `+trace=3`, exit cleanly; crash after `ps30_IBLStandard` ->
-`windows/ibl_switch.py --legacy all`. build/lap holds 0.34.1 now. To export 0.34.0 instead, copy its backup back to build/lap first.
+`windows/ibl_switch.py --legacy all`. **build/lap now holds 0.35.0 (building 15 Dec ~10:40): before the export, wait for no build to be running, then
+`rm -rf build/lap && cp -r out/backup/build_lap_v0.34.1 build/lap` and check `build/lap/build_info.yaml` git_commit b36f394.**
 
 **staging-0.35 (for 0.35.0):** ivy stone bases, Crosby wall, Handley's stepped path, Greeba ivy wall, far shells
 beyond crown cards, round bales, faces pass (moor tussock, bank_face_v3, wall_moor_v2, hedge_face_uv, Laurel Bank).
@@ -35,9 +36,11 @@ lap alpha at 2,000 m (target <= 14.97).
 **2022 car slow lap (Chris, 15 Dec: analyse frame by frame):** gFDvRHlwDPA, `work/video_car2022/` (never commit).
 Film `video_car2022` aligned (116 anchors), frames every 10 m, surveyed in four stretches: ~4,300 roadside and ~1,300
 paint rows (`work/survey_out`, `work/paint_out`), findings `docs/film-2022-car-findings-1..4.md`. The car leaves the
-course at the Nook (~59,535), not Governor's. Running: (a) anchor fixes + ingest/merge + film ranking + paint changes
-(`paint_car2022`, each with its reason in `docs/film-2022-car.md`); (b) roadside walls, buildings, furniture,
-milestones. Both for 0.35.0.
+course at the Nook (~59,535), not Governor's. Merged in 0.35.0: 129 anchors (2023 corrected ~34 m at Laurel Bank), 3,092 roadside + 1,301 paint rows, ranking
+(`scenery.film.car2022`), wall under growth, paint (`markings.paint_car2022`, reasons in `docs/film-2022-car.md` §6),
+roadside objects (six `car2022_*` switches, 13 mile plates, Crosby chapel, kiosk, huts, phone/post boxes, shelters,
+Belisha beacons). Hazard: `work/` stretch files drifted from the committed survey; a fresh ingest+merge would move
+~150 other-film rows: re-sync them first. The 22,755 L direction sign is now read (off Chris's Street View list).
 
 **Chris's cards (15 Dec morning):** keep no rule people where both films say nobody; keep clipped hedges when any film
 says so and coping only where seen; reproduce the Signpost hand-in-shield. Still open: DXT1 albedo one-material test
@@ -610,7 +613,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 
 ---
 
-Last updated: 15 Dec 2026, 10:00
+Last updated: 15 Dec 2026, 10:45
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## History: for the cloud build (v12)
