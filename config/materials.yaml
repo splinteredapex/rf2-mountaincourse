@@ -39,6 +39,9 @@ settings:
   # BC maps with a top level that is not a multiple of 4 (Direct3D 11 refuses them) are resampled to the next multiple
   # of 4 (pre-flight 15 Dec: c_ad_banner_print was 2048 x 410). false = as 0.32.0.
   bc_multiple_of_4: true
+  # ... and fitted to the next power of two (0.29.0, the last build seen in the game, had only power-of-two maps; the
+  # banner print becomes 2048 x 512). false = the next multiple of 4 (2048 x 412).
+  bc_pow2: true
   reflect_default: 0.0
   albedo_gain: 1.0             # one knob for overall brightness after the first look in the game
   detail_mean: 0.5             # stored brightness of grain textures (mid-grey, as the game's x2 detail expects); base = colour / (detail_mean x two_stage_gain)

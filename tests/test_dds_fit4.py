@@ -17,6 +17,7 @@ def _dims(p):
 
 def test_odd_height_is_fitted(tmp_path, monkeypatch):
     monkeypatch.setattr(textures, "BC_FIT4", True)
+    monkeypatch.setattr(textures, "BC_POW2", False)
     p = tmp_path / "a.dds"
     textures.write_dds(p, np.full((410, 64, 4), 0.5))
     assert _dims(p) == (64, 412)
@@ -26,6 +27,7 @@ def test_odd_height_is_fitted(tmp_path, monkeypatch):
 
 def test_multiple_of_4_unchanged(tmp_path, monkeypatch):
     monkeypatch.setattr(textures, "BC_FIT4", True)
+    monkeypatch.setattr(textures, "BC_POW2", False)
     p = tmp_path / "b.dds"
     a = np.random.default_rng(1).random((64, 128, 3))
     textures.write_dds(p, a)
@@ -44,6 +46,7 @@ def test_switch_off_keeps_old_size(tmp_path, monkeypatch):
 
 def test_banner_print_size_fits(tmp_path, monkeypatch):
     monkeypatch.setattr(textures, "BC_FIT4", True)
+    monkeypatch.setattr(textures, "BC_POW2", False)
     import adverts
     monkeypatch.setattr(adverts, "banner_print", lambda: {})
     out = {}
@@ -55,3 +58,12 @@ def test_banner_print_size_fits(tmp_path, monkeypatch):
     textures.banner_print(put)
     w, h = out["c_ad_banner_print.dds"]
     assert w % 4 == 0 and h % 4 == 0
+
+
+def test_pow2_fit(tmp_path, monkeypatch):
+    import numpy as np
+    monkeypatch.setattr(textures, "BC_FIT4", True)
+    monkeypatch.setattr(textures, "BC_POW2", True)
+    a = textures._fit4(np.zeros((410, 2048, 4)))
+    assert a.shape[:2] == (512, 2048)
+    assert textures._fit4(np.zeros((256, 64, 3))).shape[:2] == (256, 64)
