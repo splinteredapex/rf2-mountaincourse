@@ -416,3 +416,13 @@ panels:
       - {text: "STATION", font: serif_bold, ink: "#3b2a1e", box: [0.06, 0.66, 0.94, 0.82], group: smr}
       - {rect: "#3b2a1e", box: [0.30, 0.88, 0.66, 0.90]}
       - {polygon: "#3b2a1e", ink: "#3b2a1e", box: [0.24, 0.85, 0.31, 0.93], points: [[1.0, 0.0], [0.0, 0.5], [1.0, 1.0]]}
+
+  # ---- Parliament Square, Ramsey (15 Dec 2026, landmark pass D, docs/landmarks/parliament-square.md). Shop names may
+  # be reproduced (CLAUDE.md, branding exception). SEEN 2023 onboard 777.2 s: a red fascia over the shop front with
+  # Kestrel Insurance in white (a bold rounded face), a smaller telephone line under it at the right (not legible, not
+  # drawn). ESTIMATED: the size (4.4 x 0.6 m), the red, Arial Bold standing in for the sign's face.
+  ps_kestrel:
+    size_m: [4.4, 0.6]
+    bg: "#c41e2d"
+    items:
+      - {text: "Kestrel Insurance", font: sans_bold, ink: "#ffffff", box: [0.05, 0.14, 0.95, 0.78]}

@@ -22,6 +22,11 @@ each footprint's corners in u, v). Each block:
     porticos: [{face, at, w, depth, h, cols, col_look, top_look, rail}]
     canopies: [{face, from, to, depth, z, rise, look, fascia}]
     boxes: [{u, v, z, size: [along u, along v, up], look}]
+    rooflights: [{at, s, w, h, look}]  (per block, gable roofs) flush panes on a slope: `at` along the ridge (u or v),
+                                       s = m up the slope from the eaves, signed: + the slope towards +u / -v (front),
+                                       - the other one; w along the ridge, h up the slope (Kate's Cottage, 15 Dec)
+    gates: [{u0, v0, u1, v1, h, look, post: {at: 0|1, look, band}}]  a five-bar steel field gate on the ground between
+                                       two plan points, with optional hanging and banded posts (Kate's Cottage, 15 Dec)
 
 `base: wings` draws the landmark's `wings` model first (config as for `model: wings`) and the blocks and boxes after
 it, in the same frame (Creg-ny-Baa: kneelers on the coped gable).
@@ -262,6 +267,7 @@ def _block(lay, lm, F, bl, o, c):
                 z0_, z1_ = (min(float(F.surface(q[0], q[1])[0]), zg) + ph for q in (p0, p1))
                 lay.textured(KIND, pl, c[0], c[1], [P(*p0, zb), P(*p1, zb), P(*p1, z1_), P(*p0, z0_)], np.array([*out, 0.0]))
     zr = _roof(lay, F, bl, W, pts, zb, ze, wall, c)
+    _rooflights(lay, F, bl, ze, c)
     for name, spec in (bl.get("faces") or {}).items():
         if name not in faces:
             continue
@@ -353,6 +359,63 @@ def _block(lay, lm, F, bl, o, c):
     return zr
 
 
+def _rooflights(lay, F, bl, ze, c):
+    """Flush roof lights on a gable roof (see the module docstring): a dark pane in a thin frame lying on the slope."""
+    rf = bl.get("roof") or {}
+    if not bl.get("rooflights") or rf.get("type", "gable") != "gable":
+        return
+    P = _P[0]
+    u0, u1, v0, v1 = (float(x) for x in bl["rect"])
+    tp = math.tan(math.radians(float(rf.get("pitch", 35.0))))
+    ridge = rf.get("ridge", "u")
+    for rl in bl["rooflights"]:
+        at, s_, w, h = float(rl["at"]), float(rl["s"]), float(rl.get("w", 0.6)), float(rl.get("h", 0.9))
+        sg, s0 = (1.0 if s_ >= 0 else -1.0), abs(s_)
+        pts = []
+        for da, ds in ((-w / 2, 0.0), (w / 2, 0.0), (w / 2, h), (-w / 2, h)):
+            hs = (s0 + ds) / math.sqrt(1 + tp * tp)              # horizontal run from the eaves line
+            if ridge == "u":                                     # slopes face the front (v0) and the back (v1)
+                xy = F.w(at + da, v0 + hs if sg > 0 else v1 - hs)
+            else:                                                # slopes face the start (u0) and the end (u1)
+                xy = F.w(u0 + hs if sg < 0 else u1 - hs, at + da)
+            pts.append((xy, ze + hs * tp + 0.04))
+        if (ridge == "u" and sg < 0) or (ridge != "u" and sg > 0):
+            pts = pts[::-1]
+        n_ = np.cross(np.array([*(pts[1][0] - pts[0][0]), pts[1][1] - pts[0][1]]),
+                      np.array([*(pts[3][0] - pts[0][0]), pts[3][1] - pts[0][1]]))
+        if n_[2] < 0:
+            pts, n_ = pts[::-1], -n_
+        lay.look("Roofs", rl.get("look", "trim_black"), c[0], c[1], [P(*xy, z) for xy, z in pts], n_, corners=True)
+
+
+def _gates(lay, F, o, c):
+    """Five-bar steel field gates (see the module docstring), drawn as square members on the ground."""
+    P = _P[0]
+    for gt in o.get("gates") or []:
+        a, b = F.w(float(gt["u0"]), float(gt["v0"])), F.w(float(gt["u1"]), float(gt["v1"]))
+        look, h = gt.get("look", "steel_grey"), float(gt.get("h", 1.15))
+        za, zb = float(F.surface(a[0], a[1])[0]), float(F.surface(b[0], b[1])[0])
+        for k in range(5):                                       # the five bars, closer together low down
+            f = [0.12, 0.3, 0.48, 0.7, 1.0][k] * h
+            M._strut(lay, KIND, look, a, za + f, b, zb + f, P, w=0.05)
+        M._strut(lay, KIND, look, a, za + 0.12 * h, b, zb + h, P, w=0.05)       # the diagonal brace
+        m_ = a + (b - a) * 0.5
+        M._strut(lay, KIND, look, m_, (za + zb) / 2 + 0.12 * h, m_, (za + zb) / 2 + h, P, w=0.05)
+        for e_, z_ in ((a, za), (b, zb)):                        # the stiles
+            M._strut(lay, KIND, look, e_, z_ + 0.05, e_ + 1e-4, z_ + h + 0.05, P, w=0.07)
+        pst = gt.get("post")
+        if pst:                                                  # a square post, banded black and white
+            e_ = a if int(pst.get("at", 1)) == 0 else b
+            d_ = (b - a) / max(float(np.linalg.norm(b - a)), 1e-6)
+            q = e_ + d_ * 0.18
+            z_ = za if e_ is a else zb
+            ph = float(pst.get("h", 1.4))
+            M._abox(lay, KIND, pst.get("look", "score_white"), q[0], q[1], z_, P, 0.16, 0.16, ph, math.atan2(d_[1], d_[0]))
+            for k in range(int(pst.get("bands", 2))):
+                M._abox(lay, KIND, pst.get("band", "trim_black"), q[0], q[1], z_ + ph * (0.3 + 0.4 * k), P, 0.17, 0.17, ph * 0.2,
+                        math.atan2(d_[1], d_[0]))
+
+
 def _boxes(lay, F, o, c):
     P = _P[0]
     zg = F.g["top_ground"]
@@ -374,6 +437,7 @@ def blocks(lm, it, poly, st, lay, surface, P):
         _block(lay, lm, F, bl, o, F.c)
         n += 1
     _boxes(lay, F, o, F.c)
+    _gates(lay, F, o, F.c)
     nb = int(o.get("benches_n", 0))                              # picnic benches out front (u from, to; v in front, negative)
     if nb:
         u_a, u_b = o.get("benches_u", [0.0, 10.0])
