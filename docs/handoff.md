@@ -1,9 +1,10 @@
 # Handoff between the cloud build and the Windows test
 
-## 15 Dec, day: read this first (0.29.0 in ModDev; 0.34.0 checked and backed up = tonight's export)
+## 15 Dec, day: read this first (0.29.0 in ModDev; 0.34.1 checked and backed up = tonight's export)
 
 **Exports only on Chris's word** (CLAUDE.md). 0.29.0 stays in ModDev. Chris is at the gaming PC 15 Dec night: when he
-says so, export and install **0.34.0** (Chris's card: 0.34.0 if its film check and pre-flight pass; both did), then he
+says so, export and install **0.34.1** (Chris's card 15 Dec: the plant-UV patch if checked; it is: film check = 0.34.0,
+0 regressions, pre-flight GO; backup `out/backup/build_lap_v0.34.1`; fallback 0.34.0), then he
 runs `docs/lighting-test.md` (`windows/ibl_switch.py --legacy all` restores the old materials in seconds) and
 `docs/fps-run.md`. No standard renders after builds any more (Chris, 15 Dec).
 
@@ -13,22 +14,30 @@ after the fps run.** moor_value stays off (Chris's card).
 **0.34.0** (backup `out/backup/build_lap_v0.34.0`; `out/logs/CHANGES_v0.34.0.md`; not exported): worst view
 1,285,286 / 907; textures 2,211 MB; 7,353 spectators; crowd cap worst 2.12 x. Film check 97.3 / 92.1 / 19, 0
 unclassified; 19 regressions, 7 from the check's end-bin rule, 12 local ones to fix in 0.35.0 (listed in CHANGES).
-Pre-flight GO. Review `review-v0.34.0.md` running.
+Pre-flight GO. Review `review-v0.34.0.md`: fit to export; hedgerow plant cards had metre UVs (3 x 3 atlas block per card),
+fixed in **0.34.1** (one word, `veg_hedge` in write_obj's keep list).
 **0.33.0** (backup, review-v0.33.0: fit to export) is the fallback.
 
 **Tonight's export:** (1) no pipeline build during the export (it reads build/lap ~1 h 50); (2) rF2 closed;
-(3) `python windows/build_mod.py --moddev` > `out/logs/export_v0.34.0.log`, expect "GMT done", "PBR: 90/91 material
+(3) `python windows/build_mod.py --moddev` > `out/logs/export_v0.34.1.log`, expect "GMT done", "PBR: 90/91 material
 files", no "GMT OVER LIMIT"; (4) first load with `+trace=3`, exit cleanly; crash after `ps30_IBLStandard` ->
-`windows/ibl_switch.py --legacy all`. To export 0.33.0 instead, copy its backup back to build/lap first.
+`windows/ibl_switch.py --legacy all`. build/lap holds 0.34.1 now. To export 0.34.0 instead, copy its backup back to build/lap first.
 
 **staging-0.35 (for 0.35.0):** ivy stone bases, Crosby wall, Handley's stepped path, Greeba ivy wall, far shells
 beyond crown cards, round bales, faces pass (moor tussock, bank_face_v3, wall_moor_v2, hedge_face_uv, Laurel Bank).
 Running: Medium-detail woods + ivy walls lap-wide.
 
-**2022 car slow lap (Chris, 15 Dec: analyse frame by frame):** gFDvRHlwDPA, 1080p, in `work/video_car2022/` (never
-commit). Used on 8 Dec for captions only (+-150-300 m). Phase A running: register as `video_car2022`, dense anchors,
-alignment, frames every 10 m (`docs/film-2022-car.md`). Phase B next: four stretch agents survey paint and roadside
-per side, and report what is new against the 2023/2025 films and the data.
+**staging-0.35 also has:** the review's seven 0.35 fixes (Nook re-fit, Braddan wall+hedge, exact fix ends, bridge runs
+by lap station, tarpaulin barrier, crowd from film-note counts, leaf-card trim -15 % overdraw at 2,000 m); woods at every
+detail level; ivy walls at Union Mills and the Hairpin. Check in the 0.35.0 lap build: Sulby 32,240 R, Nook 59,786 L,
+lap alpha at 2,000 m (target <= 14.97).
+
+**2022 car slow lap (Chris, 15 Dec: analyse frame by frame):** gFDvRHlwDPA, `work/video_car2022/` (never commit).
+Film `video_car2022` aligned (116 anchors), frames every 10 m, surveyed in four stretches: ~4,300 roadside and ~1,300
+paint rows (`work/survey_out`, `work/paint_out`), findings `docs/film-2022-car-findings-1..4.md`. The car leaves the
+course at the Nook (~59,535), not Governor's. Running: (a) anchor fixes + ingest/merge + film ranking + paint changes
+(`paint_car2022`, each with its reason in `docs/film-2022-car.md`); (b) roadside walls, buildings, furniture,
+milestones. Both for 0.35.0.
 
 **Chris's cards (15 Dec morning):** keep no rule people where both films say nobody; keep clipped hedges when any film
 says so and coping only where seen; reproduce the Signpost hand-in-shield. Still open: DXT1 albedo one-material test
@@ -601,7 +610,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 
 ---
 
-Last updated: 15 Dec 2026, 06:50
+Last updated: 15 Dec 2026, 10:00
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## History: for the cloud build (v12)
