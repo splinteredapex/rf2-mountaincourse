@@ -1,6 +1,31 @@
 # Handoff between the cloud build and the Windows test
 
-## 15 Dec, overnight: read this first (0.29.0 in ModDev; 0.31.0 built; 0.32.0 building, everything on)
+## 15 Dec, early hours: read this first (0.29.0 in ModDev; 0.32.0 built; 0.33.0 building, everything on)
+
+**Exports only on Chris's word** (CLAUDE.md). 0.29.0 stays in ModDev. Chris is at the gaming PC 15 Dec night: when he
+says so, export and install the newest good build (0.33.0 if it checks out), then he runs `docs/lighting-test.md`
+(`windows/ibl_switch.py --legacy all` restores the old materials in seconds) and `docs/fps-run.md`.
+
+**Rigs:** three projectors at 60 Hz, 5760 x 1080. **Everything new ships ON, each behind its own switch; dial back
+after the fps run.** moor_value stays off (Chris's card).
+
+**0.32.0** (not exported; backup `out/backup/build_lap_v0.32.0`; `out/logs/CHANGES_v0.32.0.md`): scenery IBL, 3D
+people/tents/vehicles, hedgerow plants, house extras, tree form v2, nine landmark remodels. Worst view 1,296,002 /
+911; textures 2,186 MB; 7,585 spectators; film check 96.8 / 92.1 / 20, 0 unclassified. Review running
+(`review-v0.32.0.md`); 40 renders running.
+
+**0.33.0 building** (staging-0.33 merged at a464ea5; `out/logs/CHANGES_v0.33.0.md`): edge faces v2, Mountain cut-bank
+faces, film hedge heights, rough-verge sward, Handley's backfill + rail, crowd fixes (seen-only floor, sure-empty,
+Ballaugh seated group), Douglas houses and colours, landmark passes C, D, E.
+
+**Running for 0.34.0 (merge into staging-0.34):** Mountain earth scars + cut-bank toe band; landmark pass F (Ballaugh
+Bridge, Kirk Michael, Sulby Bridge, Governor's, Bray Hill and others).
+
+**Card for Chris:** no rule people where both films say nobody (built ON; about 220 fewer people).
+**Waiting on Chris (15 Dec night):** export word; lighting test; fps run; moor brightness, kerb black, Nook bales, tree
+crowns, ivy, hedge and bank faces in game; Street View of 8 direction signs + 34,938 speed limit.
+
+## 15 Dec, overnight (superseded): (0.29.0 in ModDev; 0.31.0 built; 0.32.0 building, everything on)
 
 **Exports only on Chris's word** (CLAUDE.md). 0.29.0 stays in ModDev. Chris is at the gaming PC 15 Dec night: when he
 says so, export and install the newest good build (0.32.0 or later), then he runs `docs/lighting-test.md` (scenery IBL
@@ -565,7 +590,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 
 ---
 
-Last updated: 15 Dec 2026, overnight (0.32.0 building, everything on).
+Last updated: 15 Dec 2026, 02:50
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## History: for the cloud build (v12)
