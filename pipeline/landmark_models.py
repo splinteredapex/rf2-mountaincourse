@@ -3045,3 +3045,12 @@ MODELS = {"chapel": chapel, "castellated": castellated, "church": church, "inn":
 # The Quarterbridge pub has its own builder (three parts: main block, canted-bay wing, rear), pipeline/quarterbridge.py
 from quarterbridge import quarterbridge  # noqa: E402  (imports the parts above)
 MODELS["quarterbridge"] = quarterbridge
+
+
+def _blocks(*a):
+    """Pubs drawn as blocks in a footprint frame (pipeline/landmark_pubs.py; 14 Dec, docs/landmarks/)."""
+    import landmark_pubs
+    return landmark_pubs.blocks(*a)
+
+
+MODELS["blocks"] = _blocks

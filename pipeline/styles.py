@@ -127,6 +127,13 @@ FAMILY_ONLY = {
     # walls with square piers. SEEN 2023 onboard 28.11 s (the walls in sun read mid-dark grey, near neutral, darker
     # than the pavement). ESTIMATED: the value, by eye.
     "render_dark_grey": (0.47, 0.47, 0.46),
+    # Creg-ny-Baa (14 Dec, docs/landmarks/creg-ny-baa.md): a warm off-white, not the yellow render_cream. SEEN 2023
+    # onboard 1145.05 s, the sunlit uphill gable 238, 232, 220 and 253, 251, 238 (B/R 0.92-0.94, G/R 0.97-0.99).
+    "render_warm_white": (0.93, 0.91, 0.85),
+    # Sulby Glen Hotel, the west block's stucco (14 Dec, docs/landmarks/sulby-glen-hotel.md): a warm putty grey-beige.
+    # SEEN 2023 onboard 625.78 s, the walls in shade 165-180, 157-176, 144-165 beside the east block's white (221, 220,
+    # 215 in the same light; B/R 0.87-0.94). ESTIMATED: the albedo, near neutral as the offline render grades saturation x1.5.
+    "render_putty": (0.79, 0.77, 0.72),
 }
 
 # Walls and roofs of buildings are drawn with real textured materials (config/materials.yaml), one per
@@ -137,7 +144,7 @@ FAMILY = {
                    "pastel_yellow", "pastel_green", "render_black_white", "chimney_render", "render_salmon", "render_lilac",
                    "render_blue_grey", "render_mauve", "render_teal", "render_buff", "render_blue",
                    "render_pale_cream", "render_grey_white", "render_grey_beige", "render_sage", "render_navy",
-                   "render_dark_grey"],
+                   "render_dark_grey", "render_warm_white", "render_putty"],
     "bld_render_bright": ["render_brilliant"],
     "bld_pebbledash": ["pebbledash_grey", "pebbledash_buff"],
     "bld_stone": ["stone_manx", "stone_warm", "sandstone_red", "chimney_stone", "bridge_stone", "memorial_granite"],

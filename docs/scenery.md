@@ -881,6 +881,40 @@ the repo. Each corrected entry in `config/landmarks.yaml` says what the photos s
 
 Still estimated: window counts, which end/gable carries a feature where the photos do not show it.
 
+### Pub remodels as blocks (15 Dec 2026, `docs/landmarks/`)
+
+**The pubs:** The Raven, the Sulby Glen Hotel, Ginger Hall (and its wing) and Creg-ny-Baa were remodelled from the 2023
+onboard. Each has its own findings file: `the-raven.md`, `sulby-glen-hotel.md`, `ginger-hall.md`, `creg-ny-baa.md`.
+
+**The switch:** each entry keeps its old model and carries a `remodel:` block.
+
+- `enabled: true` (default): its keys replace the entry's (`pipeline/landmarks.py` `apply_remodel`).
+- `enabled: false`: the 0.30 model.
+
+**`model: blocks`** (`pipeline/landmark_pubs.py`): the building is a list of blocks placed in metres in a frame tied to
+the footprint:
+
+- u runs along the front from the corner the rider reaches first;
+- v runs back from the road.
+
+Each block has:
+
+- its own eaves and wall look;
+- a roof: gable (ridge along u or v), hipped, or flat, with an optional parapet and kneelers;
+- an optional canted front corner;
+- per face (front, back, start, end, cant): openings (sash, arched under a hood, door, plate glass, black heads),
+  bands and projecting cornices, oval cartouches, and lettering;
+- stacks, canted bay towers, porticos with railed balconies, lean-to canopies and plain boxes.
+
+The plinth follows the ground along each wall.
+
+**`base: wings`** draws the `wings` model first: Creg-ny-Baa keeps its 13 Dec rebuild, with corrections and kneelers.
+
+**New looks:** `render_warm_white` (Creg) and `render_putty` (Sulby's west block), family-only in `pipeline/styles.py`.
+
+**New lettering panels:** `raven_*`, `gh_front`, `gh_hotel`, `gh_restaurant`, `gh_takeaway`, `sulby_name` in
+`config/branding.yaml`.
+
 ### Notes for the next owner (cloud handover, 2026-12-08)
 
 - Ownership while the cloud ran: landmarks (`config/landmarks.yaml`, `pipeline/landmark_models.py`),

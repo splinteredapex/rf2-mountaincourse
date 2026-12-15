@@ -972,6 +972,61 @@ landmarks:
     style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_grey_white, roof: slate_grey, roof_shape: gabled, pitch_deg: 22, storeys: 2}
     measured: footprint 235 m2, north front 14.7 m at the right road edge, west gable 9.4 m towards the bridge (map); seen in the 2023 onboard (564.6-566.4 s) on the RIGHT after the bridge, a cream-buff gable with THE RAVEN in black letters facing the riders, two rendered stacks, spectators behind barriers at its foot, the name again on the wing beyond; seen in photographs of 6 Aug 2015 (Geograph 4615419), 27 Sep 2019 (6279988) and 19 Jan 2021 (CAMRA) buff roughcast with a black plinth unchanged 2015-2021, two storeys, five window bays on the front, a low slate roof behind a panelled parapet with ball finials, white two-over-two sashes, a flat-roofed porch with a black door, a rendered stack on each gable, THE RAVEN in black individual letters right of the porch and THE / RAVEN on the west gable, a hanging board at the north-west corner; formerly the Ballaugh Railway Hotel
     estimated: heights; the porch and finials are not modelled; the brewery's name left of the porch is not drawn; the single-storey east wing is not split from the footprint (it was grey pebbledash with a painted cream gable)
+    # 15 Dec remodel (docs/landmarks/the-raven.md): blocks in the footprint frame (pipeline/landmark_pubs.py; u from the
+    # bridge end along the road, v back from the road). SEEN 2023 onboard 564.6-566.1 s: a flat-topped two-storey block
+    # whose west wall faces the riders landing off the bridge, THE over RAVEN in black serif capitals near the road
+    # corner, two first-floor sashes beyond, two tall rendered stacks standing on the west wall, a lower slate-roofed
+    # range behind; the front with white sashes and a black plinth. enabled: false = the inn model above (0.30).
+    remodel:
+      enabled: true
+      model: blocks
+      model_only: true
+      model_opts:
+        front_bearing_deg: 6
+        frame: frame_white
+        window_style: sash_white
+        plinth: trim_black
+        blocks:
+          - rect: [0.0, 14.7, 0.0, 9.4]
+            eave: 6.3
+            look: render_grey_white
+            roof: {type: gable, ridge: u, pitch: 9, look: slate_grey, over: 0.0, ends: false,
+                   parapet: {h: 0.8, look: render_grey_white, coping: render_grey_white}}
+            faces:
+              front:
+                grid: [{at: [1.6, 4.4, 7.3, 10.2, 13.1], z: [3.85], h: 1.3}, {at: [1.6, 4.4, 7.3, 13.1], z: [0.85], h: 1.4}]
+                bands: [{z: 5.95, h: 0.3, proj: 0.14, look: render_grey_white}]
+                signs: [{image: raven_front, at: 7.3, z: 2.62, h: 0.42, text: "THE RAVEN"}]
+              start:
+                grid: [{at: [4.0, 5.9], z: [3.85], h: 1.3}]
+                bands: [{z: 5.95, h: 0.3, proj: 0.14, look: render_grey_white}]
+                signs: [{image: raven_west, at: 1.8, z: 3.55, h: 1.25, rows: ["THE", "RAVEN"]}]
+              end:
+                grid: [{at: [2.4, 6.6], z: [0.85, 3.85], h: 1.3}]
+            chimneys:
+              - {u: 0.45, v: 2.4, z0: 5.6, top: 8.7, size: [0.9, 1.4], pots: 2}
+              - {u: 0.45, v: 6.8, z0: 5.6, top: 9.0, size: [0.9, 1.4], pots: 2}
+              - {u: 14.25, v: 4.7, z0: 5.6, top: 8.6, size: [0.9, 1.3], pots: 2}
+            porticos: []
+          - rect: [5.5, 14.1, 9.4, 20.8]
+            eave: 4.3
+            look: render_grey_white
+            roof: {type: gable, ridge: v, pitch: 32, look: slate_grey}
+            faces:
+              start: {grid: [{at: [12.0, 16.5], z: [0.85], h: 1.2}]}
+          - rect: [14.7, 16.3, 5.6, 10.8]
+            eave: 2.8
+            look: pebbledash_grey
+            roof: {type: flat, look: felt_dark}
+        boxes:
+          # the flat-roofed porch on the front, black door (photographs 2015-2021); the notice board on the west wall (565.2 s)
+          - {u: 10.2, v: -0.6, z: 0.0, size: [2.2, 1.2, 2.9], look: render_grey_white}
+          - {u: 10.2, v: -1.22, z: 0.05, size: [1.0, 0.04, 2.1], look: trim_black}
+          - {u: 10.2, v: -0.6, z: 2.9, size: [2.4, 1.4, 0.18], look: trim_black}
+          - {u: -0.04, v: 7.6, z: 1.2, size: [0.05, 1.3, 0.9], look: trim_black}
+      measured: footprint 235 m2 (map); in the frame, the front block u 0-14.7, v 0-9.4, the back range u 5.5-14.1, v 9.4-20.8, a small east part u 14.7-16.3, v 5.6-10.8
+      seen: 2023 onboard 564.6-566.1 s (docs/landmarks/the-raven.md); photographs Geograph 4615419 (6 Aug 2015), 6279988 (27 Sep 2019), CAMRA (19 Jan 2021) as listed above
+      estimated: every height (eave 6.3 m, parapet 0.8 m, stacks 8.6-9.0 m, the back range's eave 4.3 m); window columns on the front and the porch's place (the front is behind the crowd and boards in both films); the lettering's face (Palatino Bold) and size; the east part's look
 
   - name: Ballaugh, small building at the Raven's east end (right)
     station_ref: [27552, 27560]
@@ -1021,6 +1076,92 @@ landmarks:
     style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_cream, roof: slate_grey, roof_shape: gabled, pitch_deg: 30, storeys: 3, storey_h: 2.9}
     measured: footprint 333 m2, south front 28.8 m about 3 m from the left road edge (map); seen in the 2023 onboard (about 626 s) on the LEFT before the crossroads, a tall cream hotel with two projecting gabled bays towards its far end, a stone building before it, spectators on benches at its foot; seen in photographs of 23 Mar 2016 (Geograph 4876983), a sale listing (Rightmove 171782375) and iomtoday (5 Feb 2026) three storeys, cream to pale yellow stucco with dark brown bands and window surrounds, two canted bay towers with gabled tops on the east block, a portico with four white columns, a timber veranda, SULBY GLEN HOTEL on the fascia, a tarmac apron 4-5 m deep, four rendered stacks; built 1806
     estimated: heights; which end the bays stand at follows the film. Details pass 12 Dec, the two bays are canted towers under gables, the door has a white portico (two columns drawn, the photographs show four) and a timber veranda with a rail runs along the west part of the front; the veranda's extent (3 to 36 % of the front) and depth 2 m are estimated
+    # 15 Dec remodel (docs/landmarks/sulby-glen-hotel.md): blocks in the footprint frame (u from the west end along the
+    # front, v back). SEEN 2023 onboard 625.55-626.05 s: two blocks of three storeys; the WEST block in a warm putty stucco
+    # with heavy dark moulded cornices at each floor, a frieze of dark oval cartouches between the windows, big plate-glass
+    # ground-floor windows and a portico of two round columns carrying an iron-railed balcony; the EAST block white,
+    # with two canted bays rising through the eaves under gables, urns on the bays at first-floor level; no timber veranda
+    # in 2023 (the old model's veranda came from older photographs). enabled: false = the inn model above (0.30).
+    remodel:
+      enabled: true
+      model: blocks
+      model_only: true
+      model_opts:
+        front_bearing_deg: 161
+        frame: frame_white
+        window_style: sash_white
+        plinth: render_dark_grey
+        benches_n: 3
+        benches_u: [0.5, 8.0]
+        benches_out: 1.6
+        blocks:
+          - rect: [0.0, 14.5, 0.0, 8.6]
+            eave: 9.0
+            look: render_putty
+            roof: {type: hipped, ridge: u, pitch: 30, look: slate_grey, over: 0.35}
+            faces:
+              front:
+                openings:
+                  - {at: 1.9, z: 0.6, w: 2.0, h: 2.1, kind: shop, frame: render_dark_grey, style: shopfront_timber}
+                  - {at: 5.0, z: 0.6, w: 2.0, h: 2.1, kind: shop, frame: render_dark_grey, style: shopfront_timber}
+                  - {at: 9.2, z: 0.0, w: 1.3, h: 2.4, kind: door, look: timber_dark, fanlight: true}
+                  - {at: 12.5, z: 0.6, w: 1.6, h: 2.1, kind: shop, frame: render_dark_grey, style: shopfront_timber}
+                grid: [{at: [1.4, 4.2, 7.0, 11.4], z: [3.85], w: 1.25, h: 1.6}, {at: [1.4, 4.2, 7.0, 11.4, 13.4], z: [6.75], w: 1.1, h: 1.4}]
+                bands:
+                  - {z: 3.05, h: 0.32, proj: 0.3, look: render_dark_grey}
+                  - {z: 6.0, h: 0.3, proj: 0.28, look: render_dark_grey}
+                  - {z: 8.6, h: 0.42, proj: 0.4, look: render_dark_grey}
+                panels:
+                  - {at: [2.8, 5.6, 8.6, 13.0], z: 5.55, w: 1.0, h: 0.34, oval: true}
+                  - {at: [2.8, 5.6, 8.6, 12.4], z: 8.35, w: 0.9, h: 0.3, oval: true}
+                signs: [{image: sulby_name, at: 4.2, z: 2.6, h: 0.38, text: "SULBY GLEN HOTEL"}]
+              start:
+                grid: [{at: [2.6, 6.0], z: [0.85, 3.85, 6.75], w: 1.1, h: 1.4}]
+                bands:
+                  - {z: 3.05, h: 0.32, proj: 0.3, look: render_dark_grey}
+                  - {z: 6.0, h: 0.3, proj: 0.28, look: render_dark_grey}
+                  - {z: 8.6, h: 0.42, proj: 0.4, look: render_dark_grey}
+            porticos: [{face: front, at: 9.2, w: 3.0, depth: 1.7, h: 3.0, cols: 2, r: 0.2, col_look: render_white, cap_look: render_dark_grey,
+                        top_look: render_putty, rail: trim_black}]
+            chimneys:
+              - {u: 3.0, v: 4.3, z0: 9.5, top: 12.6, size: [0.8, 1.3], pots: 3}
+              - {u: 12.6, v: 4.3, z0: 9.5, top: 12.6, size: [0.8, 1.3], pots: 3}
+          - rect: [14.5, 28.8, 0.0, 7.5]
+            eave: 9.0
+            look: render_white
+            roof: {type: gable, ridge: u, pitch: 35, look: slate_grey}
+            faces:
+              front:
+                grid: [{at: [21.0], z: [0.85, 3.85, 6.75], w: 1.1, h: 1.4}, {at: [27.4], z: [3.85, 6.75], w: 1.0, h: 1.4}]
+                openings: [{at: 27.4, z: 0.0, w: 1.1, h: 2.3, kind: door, look: timber_dark, fanlight: true}]
+                bands: [{z: 3.05, h: 0.2, look: render_dark_grey}, {z: 8.65, h: 0.3, proj: 0.25, look: render_dark_grey}]
+              end:
+                grid: [{at: [2.2, 5.2], z: [0.85, 3.85, 6.75], w: 1.0, h: 1.35}]
+            canted_bays:
+              - {face: front, at: 17.6, w: 3.6, depth: 1.0, storeys: 3, sh: 2.95, top: gable, pitch: 48, above_eave: 0.4,
+                 bands: [{z: 3.05, h: 0.2, look: render_dark_grey}]}
+              - {face: front, at: 24.4, w: 3.6, depth: 1.0, storeys: 3, sh: 2.95, top: gable, pitch: 48, above_eave: 0.4,
+                 bands: [{z: 3.05, h: 0.2, look: render_dark_grey}]}
+            chimneys:
+              - {u: 15.4, v: 3.75, z0: 10.5, top: 13.0, size: [0.8, 1.3], pots: 3}
+              - {u: 28.0, v: 3.75, z0: 10.5, top: 13.0, size: [0.8, 1.3], pots: 3}
+          - rect: [2.9, 21.6, 8.6, 12.8]
+            eave: 6.0
+            look: render_putty
+            roof: {type: gable, ridge: u, pitch: 35, look: slate_grey}
+          - rect: [21.6, 28.8, 7.5, 9.5]
+            eave: 3.2
+            look: render_white
+            roof: {type: flat, look: felt_dark}
+        boxes:
+          # urns on the bays' first-floor ledge (625.92 s), two a bay
+          - {u: 16.3, v: -1.05, z: 3.25, size: [0.3, 0.3, 0.55], look: render_white}
+          - {u: 18.9, v: -1.05, z: 3.25, size: [0.3, 0.3, 0.55], look: render_white}
+          - {u: 23.1, v: -1.05, z: 3.25, size: [0.3, 0.3, 0.55], look: render_white}
+          - {u: 25.7, v: -1.05, z: 3.25, size: [0.3, 0.3, 0.55], look: render_white}
+      measured: footprint 333 m2 (map); in the frame the front runs u 0-28.8 at v 0, the west end 8.6 deep, the back ranges to v 12.8
+      seen: 2023 onboard 625.55-626.05 s (docs/landmarks/sulby-glen-hotel.md); the order along the road (white house, bayed white house, dark stone building with a banner, the hotel, white cottage, the crossroads) 625.2-626.37 s
+      estimated: where the west block ends (u 14.5), every height (eaves 9.0 m, three storeys of 2.9-2.95 m), window and cartouche spacing, the portico's size, the stacks (the photographs' four rendered stacks); SULBY GLEN HOTEL's place on the fascia band (photographs; not legible in the film), the back ranges
 
   - name: Sulby Methodist Church
     building: Sulby Methodist Church
@@ -1100,6 +1241,74 @@ landmarks:
             storeys: 2, storey_h: 3.3}
     measured: footprint (map); photos (Chris's landmark photo set, 2026-12-08), white render with black plinth and black bands, hipped slate roof, one big stack, GINGER HALL HOTEL in black on both street faces (older paint was peach); 2023 onboard (656.3 s) tall white hotel on the outside (right) of the left-hander, three rows of windows on the wall facing the approach, dark stone wing beside it
     estimated: storey height 3.3 m. 14 Dec, the ground-floor windows round-headed under black hood moulds and the name in blackletter (SEEN 2023 onboard 657.2 s, "...Hotel" in black blackletter over black arched hoods; face UnifrakturMaguntia, OFL, ESTIMATED; hood width and arch radius ESTIMATED as half the window width); 12 Dec, TWO tall storeys, not three (2023 onboard 656.6-657.0 s; photographs CAMRA, gef.im 29 Nov 2023, Commons 15 Feb 2015, white stucco with gloss-black plinth, bands and hoods since 2015, pink before; canted corner, one very tall white stack, the name in blackletter); the generic pub fascia and hanging sign are gone; the canted corner is not modelled
+    # 15 Dec remodel (docs/landmarks/ginger-hall.md): blocks in the footprint frame (u along the road from the corner
+    # reached first, v back). SEEN 2023 onboard 656.2-657.05 s: a tall white gable to the approach with two attic
+    # lights; along the road a recessed range, then a range stepped 2.8 m forward whose far corner is canted; round-headed
+    # ground-floor openings under black hood moulds, a black string course, black heads over the first-floor windows,
+    # "Ginger Hall" on the front and "Hotel" on the canted corner in blackletter, one very tall white stack at the far
+    # end; the map's footprint shows the step and the cant. enabled: false = the inn model above (0.30).
+    remodel:
+      enabled: true
+      model: blocks
+      model_only: true
+      model_opts:
+        front_bearing_deg: 44
+        frame: frame_white
+        window_style: sash_white
+        plinth: trim_black
+        blocks:
+          - rect: [0.0, 9.8, 2.8, 10.5]
+            eave: 6.5
+            look: render_white
+            plinth_h: 0.6
+            roof: {type: gable, ridge: u, pitch: 40, look: slate_dark}
+            faces:
+              front:
+                openings:
+                  - {at: 2.2, z: 0.85, w: 1.0, h: 1.3, kind: arched, eyebrow: null}
+                  - {at: 5.0, z: 0.85, w: 1.0, h: 1.3, kind: arched}
+                  - {at: 7.9, z: 0.0, w: 1.1, h: 2.1, kind: arched, door: true, look: trim_black}
+                grid: [{at: [2.2, 5.0, 7.9], z: [4.15], h: 1.3, eyebrow: trim_black}]
+                bands: [{z: 3.25, h: 0.22, look: trim_black}]
+              start:
+                grid: [{at: [4.6, 8.4], z: [0.85, 4.15], h: 1.3, eyebrow: trim_black}, {at: [5.6, 7.6], z: [6.75], w: 0.6, h: 0.8}]
+                bands: [{z: 3.25, h: 0.22, look: trim_black}]
+                signs: [{image: gh_takeaway, at: 3.6, z: 2.55, h: 0.28, text: "TAKE-AWAY"}]
+          - rect: [9.8, 16.5, 0.0, 10.5]
+            cant: {corner: end_front, m: 1.6}
+            eave: 6.5
+            look: render_white
+            plinth_h: 0.6
+            roof: {type: hipped, ridge: v, pitch: 40, look: slate_dark}
+            faces:
+              front:
+                openings:
+                  - {at: 11.0, z: 0.85, w: 1.0, h: 1.3, kind: arched}
+                  - {at: 13.5, z: 0.85, w: 1.0, h: 1.3, kind: arched}
+                grid: [{at: [11.0, 13.5], z: [4.15], h: 1.3, eyebrow: trim_black}]
+                bands: [{z: 3.25, h: 0.22, look: trim_black}]
+                signs: [{image: gh_front, at: 12.25, z: 3.52, h: 0.5, max_w: 4.4, text: "GINGER HALL"}]
+              cant:
+                openings: [{at: 0.5, z: 0.0, w: 1.0, h: 2.1, kind: arched, door: true, look: trim_black}]
+                grid: [{at: [0.5], z: [4.15], w: 0.9, h: 1.3, eyebrow: trim_black}]
+                bands: [{z: 3.25, h: 0.22, look: trim_black}]
+                signs: [{image: gh_hotel, at: 0.5, z: 3.52, h: 0.5, max_w: 2.0, text: "HOTEL"}]
+              end:
+                grid: [{at: [4.0, 7.6], z: [0.85, 4.15], h: 1.3, eyebrow: trim_black}]
+                bands: [{z: 3.25, h: 0.22, look: trim_black}]
+            chimneys:
+              - {u: 15.0, v: 5.6, z0: 7.0, top: 12.0, size: [1.2, 1.6], pots: 2}
+          - rect: [0.0, 16.5, 10.5, 20.9]
+            eave: 5.8
+            look: render_white
+            plinth_h: 0.6
+            roof: {type: gable, ridge: u, pitch: 36, look: slate_dark}
+            faces:
+              start: {grid: [{at: [13.0, 17.5], z: [0.85, 3.85], h: 1.2}]}
+              end: {grid: [{at: [13.0, 17.5], z: [0.85, 3.85], h: 1.2}]}
+      measured: footprint 295 m2 (map); in the frame the recessed range runs u 0-9.8 at v 2.8, the forward range u 9.8-16.5 at v 0 with its far corner cut (u 14-16.2, v 0-1.3), the back to v 20.9
+      seen: 2023 onboard 656.2-657.05 s (docs/landmarks/ginger-hall.md); photographs CAMRA, gef.im 29 Nov 2023, Commons 15 Feb 2015 as listed above
+      estimated: every height (eaves 6.5 m, two storeys of 3.3 m), the roofs (a gable to the approach as the film shows, hipped over the canted end as the photographs show), window spacing, the arch and hood sizes, the stack's place and height (5.4 m over the eaves), the TAKE-AWAY sign's place
 
   - name: Ginger Hall, stone wing before the hotel (right)
     station_ref: [32488, 32496]
@@ -1112,6 +1321,38 @@ landmarks:
     style: {kind: outbuilding, wall: stone_manx, roof: felt_dark, roof_shape: flat, storeys: 1, chimneys: 0}
     measured: footprint 22 x 6 m (map); seen in the 2023 onboard (656.3 s), a dark stone wing beside the white hotel (the build drew it green clad with a red roof); seen in the 2023 onboard (654.9-656.1 s) the hotel in view over it from 100 m, spectators raised behind yellow railings along the kerb in front of the hotel
     estimated: height (one storey), flat roof; that the raised spectators stand on it
+    # 15 Dec remodel (docs/landmarks/ginger-hall.md): the end of this range that faces the road is white render with
+    # "Ginger Hall" in blackletter over RESTAURANT (SEEN 2023 onboard 656.75 s), flat-topped; the range behind it is
+    # dark Manx stone under slate (656.2 s), so the hotel stays in view over it from the approach. enabled: false = the
+    # flat-roofed stone wing above (0.30).
+    remodel:
+      enabled: true
+      model: blocks
+      model_only: true
+      model_opts:
+        front_bearing_deg: 44
+        frame: frame_white
+        window_style: sash_white
+        plinth: trim_black
+        blocks:
+          - rect: [0.0, 6.6, 0.0, 6.0]
+            eave: 3.5
+            look: render_white
+            roof: {type: flat, look: felt_dark, parapet: {h: 0.45, look: render_white, coping: render_white}}
+            faces:
+              front:
+                signs: [{image: gh_restaurant, at: 3.3, z: 1.95, h: 1.1, max_w: 5.6, rows: ["GINGER HALL", "RESTAURANT"]}]
+                openings: [{at: 5.4, z: 0.0, w: 0.95, h: 2.0, kind: door, look: trim_black}]
+          - rect: [0.0, 6.6, 6.0, 22.4]
+            eave: 3.6
+            look: stone_manx
+            plinth: false
+            roof: {type: gable, ridge: v, pitch: 35, look: slate_grey}
+            faces:
+              start: {grid: [{at: [9.0, 13.5, 18.0], z: [0.9], w: 0.9, h: 1.1}]}
+      measured: footprint 22.4 x 6.4 m (map), its short end at the road
+      seen: 2023 onboard 656.2-656.75 s
+      estimated: heights (3.5-3.6 m eaves, low so the hotel shows over it), where render gives way to stone (6 m back), the door
 
   - name: Ginger Hall, forecourt before the hotel
     type: ground
@@ -1579,6 +1820,45 @@ landmarks:
     style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_cream, roof: slate_grey, storeys: 2}
     measured: footprint (map, 13 x 22 m main block, west front 19 m from the centre line, a small back wing); front facing the road in three parts, uphill gabled wing with CREG-NY-BAA / THE RESTAURANT, its stack on the uphill slope and a square ground-floor bay with a balustraded flat roof; lower middle range with the ridge along the road and three first-floor sashes; downhill wing with a raised coped gable, a three-pot stack on the apex and CREG-NY-BAA / THE DINING ROOM; a single-storey loggia on white square piers with a white balustrade on its flat roof in front of the middle range and the downhill wing; cream to magnolia render, black plinth, slate roofs, white sashes in pairs on the uphill side wall, black picnic benches in front (photographs Geograph 4876288 of 23 Mar 2016, 5770934 of 14 Apr 2018; Commons "IOM Creg-ny-Baa pub" 17 Jun 2007, "Creg Ny Baa IMG 0071" 18 Apr 2015; CAMRA 23 Jun 2020); seen in the 2023 onboard (1144.0-1146.5 s) the same, the downhill gable with its arched CREG-NY-BAA over THE DINING ROOM straight ahead of the rider, sponsor banners on the loggia balustrade; built c.1885 as the Keppel Gate Inn (published)
     estimated: every height (wings' eaves 5.9 m, middle 5.4 m, roof pitches), the split of the front (uphill wing 30 %, middle 38 %, downhill wing 32 %), the bay's and loggia's sizes, window counts on the hidden walls; the lettering is an image of serif capitals since 13 Dec (config/branding.yaml creg_*, Palatino Bold for the painted Roman, dark taupe from the 2023 onboard at 1145.3 s, dots between the words; THE DINING ROOM 0.9 of the gable's width as in the film; the face and colour ESTIMATED; image_w_share and image_z give its width share and bottom); the downhill apex stack stands 0.8 m back (13 Dec, at 0.5 m its 1.3 m deep box stood 0.15 m proud of the gable and hid NY; the film shows the stack on the ridge, the gable face plain under it); CREG-NY-BAA bowed 0.5 m over the second line (13 Dec, 2023 onboard 1145.0-1145.5 s, arched on both gables) and the dots between the words are hyphens; the back range is a single flat-roofed storey
+    # 15 Dec remodel (docs/landmarks/creg-ny-baa.md): the same wings, plus. SEEN 2023 onboard 1144.2-1145.6 s: the walls a
+    # warm off-white (sunlit 238, 232, 220), not the yellow cream of render_cream; the uphill stack at the gable's uphill
+    # corner standing above the apex; the uphill bay (with the balcony on it) nearly the gable's width; kneelers (stone
+    # shoulders) at the foot of the downhill coped gable. enabled: false = the wings model above (0.30).
+    remodel:
+      enabled: true
+      model: blocks
+      model_only: true
+      model_opts:
+        base: wings
+        front_bearing_deg: 270
+        depth_m: 13
+        wall: render_warm_white
+        roof: slate_grey
+        plinth: trim_black
+        frame: frame_white
+        window_style: sash_white
+        benches: 6
+        bench_out_m: 6.0
+        back_h: 3.4
+        back_look: render_warm_white
+        wings: [{along: [0.0, 0.30], eave_m: 5.9, pitch_deg: 42, ridge: across, cols: [0.5], window_w: 1.7, side_start: [1.3, 2.7, 9.5],
+                 chimneys: [{at: 0.06, back_m: 1.2, above_m: 0.5, pots: 2, size: [0.75, 1.0]}],
+                 sign: {rows: ["CREG-NY-BAA", "THE RESTAURANT"], z: 5.95, h: [0.55, 0.4], inks: [plaque_bronze, plaque_bronze], arch: [0.5, 0.0],
+                        image: creg_restaurant, image_z: 5.3, image_w_share: 0.9}},
+                {along: [0.30, 0.68], eave_m: 5.4, pitch_deg: 28, ridge: along, depth_m: 10, cols: [0.18, 0.5, 0.82]},
+                {along: [0.68, 1.0], eave_m: 5.9, pitch_deg: 42, ridge: across, coped: true, cols: [0.25, 0.75], side_end: [1.5, 3.0],
+                 chimneys: [{at: 0.5, back_m: 0.8, above_m: 1.0, pots: 3, size: [0.9, 1.3]}, {at: 0.3, back_m: 8.0, above_m: 0.8, pots: 2}],
+                 sign: {rows: ["CREG-NY-BAA", "THE DINING ROOM"], z: 5.95, h: [0.55, 0.4], inks: [plaque_bronze, plaque_bronze], arch: [0.5, 0.0],
+                        image: creg_dining, image_z: 5.3, image_w_share: 0.9}}]
+        bay: {at: 0.15, w: 5.0, depth: 1.8, h: 3.0}
+        colonnade: {along: [0.30, 1.03], depth: 2.8, h: 3.2, pier_m: 3.0, doors: [0.42]}
+        boxes:
+          # kneelers at the foot of the downhill wing's coped gable (u 15.1 and 22.2 along the 22.2 m front)
+          - {u: 15.25, v: 0.2, z: 5.7, size: [0.55, 0.6, 0.5], look: sill_stone}
+          - {u: 22.05, v: 0.2, z: 5.7, size: [0.55, 0.6, 0.5], look: sill_stone}
+      measured: as above
+      seen: 2023 onboard 1144.2-1145.6 s (docs/landmarks/creg-ny-baa.md)
+      estimated: as above; the off-white (render_warm_white) from the film's sunlit samples; the uphill stack's place and height; the bay's width 5.0 m; the kneelers' size
 
   - name: Race box, Creg-ny-Baa
     type: cabin
