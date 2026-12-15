@@ -2210,7 +2210,11 @@ class Scenery:
             if id(d) in crest_ids:
                 continue                  # a cut slope's crest: its toe is added below
             add(d, grp, h, (w / 2, -w / 2) if w >= 0.2 else (0.0,))
+        tl_ = self._toe_light()
+        moor_ids_ = self.__dict__.get("_slope_feet_moor", set())
         for toe in self.__dict__.get("_slope_feet", []):
+            if tl_ and not tl_.get("ground", False) and id(toe) in moor_ids_:
+                continue                  # mountain_toe: no ground darkening at a moor cut slope's open toe
             add(toe, "bank", 1.5)
         for ring in self.__dict__.get("_bld_feet", []):
             add(ring, "building", 5.0)
@@ -2222,6 +2226,16 @@ class Scenery:
         np.savez_compressed(Path(out) / "contact_feet.npz", p=p, kind=k, h=hh)
         self.stats["contact_feet"] = {str(g): int((k == g).sum()) for g in sorted(set(k.tolist()))}
         self.stats["contact_feet"]["cut_slopes"] = n_slope
+
+    def _toe_light(self):
+        """scenery.mountain_toe (15 Dec, mountain scars pass; docs/scenery.md "Mountain cut-bank scars and the toe"): the
+        settings when on, else None (off = contact darkening of the Mountain's cut-bank faces and the ground at their toe
+        as 0.32.0)."""
+        t_ = self.c.get("mountain_toe")
+        if isinstance(t_, bool):
+            t_ = {"enabled": t_}
+        t_ = {"enabled": False, **(t_ or {})}
+        return t_ if t_["enabled"] else None
 
     def _contact_objects(self, lay, surface, origin):
         """The objects' own feet (item 4, object side): vertex colour of walls, banks, hedges, barriers and houses darkened
@@ -2257,6 +2271,11 @@ class Scenery:
                     st["skipped_no_vertex_colour"] += 1
                     continue
                 foot, fade, rings = kinds[kd][0], kinds[kd][1], list(kinds[kd][2]) if len(kinds[kd]) > 2 else []
+                tl_ = self._toe_light()
+                if tl_ and str(mat) in tuple(tl_.get("materials", ["moor_bank"])) + tuple(self._scar_materials()):
+                    # mountain_toe: an open grass slope meeting the verge at a wide angle, not a wall foot (2023 onboard
+                    # 44,400-44,600 L, 46,600 L: the toe as light as the face, often a fresh green band)
+                    foot, fade, rings = float(tl_.get("face_foot", 0.92)), float(tl_.get("face_fade_m", 0.5)), []
                 V = np.asarray(m.v, float)
                 hz = V[:, 2] + z0 - surface(V[:, 0] + e0, V[:, 1] + n0)
                 if not (hz < fade).any():
@@ -2470,7 +2489,7 @@ class Scenery:
                     count[look] += 1
         self.stats["moor_cover"] = count
 
-    def _slope_growth(self, lay, P, rr, k, sg, s_, fx, fy, zf, ex, ey, rc, zc, sa, cells, sd_, per_m2):
+    def _slope_growth(self, lay, P, rr, k, sg, s_, fx, fy, zf, ex, ey, rc, zc, sa, cells, sd_, per_m2, bare=None):
         """Growth on a Mountain cut slope's face (Mountain look v2; evaluation-20261213 item 4: "smooth sheets with a few
         cards"; films 42,500 L and 53,500 L: heather, bracken and long grass standing on the bank face). Plants of the moor
         atlas at per_m2 a square metre of face, from the foot to just over the crest, what grows read from the film row's
@@ -2512,6 +2531,9 @@ class Scenery:
             h_, r_ = rr.uniform(h0, h1), rr.uniform(r0, r1) * 0.85
             h_, r_ = self._moor_size(look, h_, r_, x[q], y[q])
             kd = self._moor_kind(h_, r_, x[q], y[q])
+            if bare is not None and bare[0][i[q]] - 0.02 <= f_[q] <= bare[1][i[q]] + 0.02:
+                self.stats["moor_scar_plants_skipped"] = self.stats.get("moor_scar_plants_skipped", 0) + 1
+                continue                            # bare earth (mountain_scars): nothing grows in the scar
             m0 = lay.mesh(kd, "veg_moor", x[q], y[q])
             m0.mark_near = True
             m1 = lay.mesh(kd, "veg_moor", x[q], y[q], lod=1)
@@ -5231,6 +5253,98 @@ class Scenery:
         self._vsw = w
         return w
 
+    def _scar_cfg(self):
+        """scenery.mountain_scars (15 Dec, mountain scars pass; docs/scenery.md "Mountain cut-bank scars and the toe"):
+        the settings when on, else None (off = no earth on the cut-bank faces, as 0.32.0)."""
+        c_ = self.c.get("mountain_scars")
+        if isinstance(c_, bool):
+            c_ = {"enabled": c_}
+        c_ = {"enabled": False, **(c_ or {})}
+        return c_ if c_["enabled"] else None
+
+    def _scar_materials(self):
+        c_ = self._scar_cfg()
+        return (str(c_.get("material", "moor_earth")),) if c_ else ()
+
+    def _scar_patches(self):
+        """Patches of bare earth on the Mountain's cut-bank faces, from data/moor_scars.csv (rows from the film survey's
+        notes, checked against the frames): [(side, a, b, kind, band, lo, hi)]. A row with share 1 is one patch over its
+        stations (a scar seen in a frame); share < 1 places patches len_m long over that share of the row, by a seeded
+        draw per row. SEEN / ESTIMATED per row in the file's basis column."""
+        if "_scar_list" in self.__dict__:
+            return self._scar_list
+        c_ = self._scar_cfg()
+        out = []
+        path = getattr(self, "work", self.root) / str(c_.get("data", "data/moor_scars.csv")) if c_ else None
+        if path is not None and path.exists():
+            l0, l1 = (float(v) for v in c_.get("len_m", [5.0, 16.0]))
+            with path.open(encoding="utf-8") as f:
+                for r in csv.DictReader(f):
+                    a, b = float(r["from_m"]), float(r["to_m"])
+                    sh = float(r.get("share") or 1.0)
+                    lo, hi = float(r.get("lo") or 0.0), float(r.get("hi") or 0.3)
+                    key = (str(r["side"]).upper(), r["kind"].strip(), r["band"].strip())
+                    if sh >= 0.999:
+                        out.append((*key[:1], a, b, *key[1:], lo, hi))
+                        continue
+                    rr = rng_for(("moor_scar", int(a), key[0]))
+                    gap_mean = 0.5 * (l0 + l1) * (1.0 - sh) / max(sh, 1e-3)
+                    at = a + rr.uniform(0, gap_mean)
+                    while at < b - l0 * 0.5:
+                        ln = rr.uniform(l0, l1)
+                        dh = rr.uniform(-0.08, 0.08)
+                        out.append((key[0], at, min(b, at + ln), key[1], key[2], max(0.0, lo + dh) if lo > 0 else 0.0,
+                                    min(0.97, hi + dh)))
+                        at += ln + rr.exponential(gap_mean)
+        self._scar_list = out
+        return out
+
+    def _scar_profile(self, s_, sg):
+        """Per station of a cut slope: (lo, hi) as shares of the face between the toe and brow rows (nan where no
+        scar), and the kind (index into scenery.mountain_scars.kinds) at each station. lo 0 = down to the toe (the
+        foot band, below the toe row, is earth too). The ends of a patch taper over taper_m to a point, and its upper
+        and lower edges wander (ragged turf edges, ESTIMATED)."""
+        c_ = self._scar_cfg()
+        n = len(s_)
+        lo, hi = np.full(n, np.nan), np.full(n, np.nan)
+        kind = np.full(n, -1)
+        if not c_:
+            return lo, hi, kind
+        sd_ = "L" if sg > 0 else "R"
+        kinds = list((c_.get("kinds") or {}).keys())
+        taper = float(c_.get("taper_m", 3.0))
+        rag = float(c_.get("ragged", 0.22))
+        for side, a, b, kd, band, l_, h_ in self._scar_patches():
+            if side != sd_ or b < s_[0] or a > s_[-1] or kd not in kinds:
+                continue
+            m = (s_ >= a) & (s_ <= b)
+            if not m.any():
+                continue
+            ss = s_[m]
+            u = (ss - a) / max(b - a, 1e-6)
+            # a blob, not a band: rounded ends over taper_m, fuller in the middle, its middle line and both edges
+            # wandering over 4-12 m (the stations are 2 m apart; nothing finer)
+            t = smoothstep(np.clip(np.minimum(ss - a, b - ss) / max(min(taper, (b - a) / 2), 0.5), 0, 1)) * \
+                (0.7 + 0.3 * np.sin(np.pi * np.clip(u, 0, 1)))
+            ph = rng_for(("moor_scar_edge", int(a), side)).uniform(0, 2 * np.pi, 6)
+            n1 = 0.6 * np.sin(2 * np.pi * ss / 9.1 + ph[0]) + 0.4 * np.sin(2 * np.pi * ss / 4.3 + ph[1])
+            n2 = 0.6 * np.sin(2 * np.pi * ss / 8.3 + ph[2]) + 0.4 * np.sin(2 * np.pi * ss / 4.7 + ph[3])
+            n3 = 0.7 * np.sin(2 * np.pi * ss / 12.7 + ph[4]) + 0.3 * np.sin(2 * np.pi * ss / 6.1 + ph[5])
+            if band == "foot" or l_ <= 0.0:
+                lo_ = np.zeros(len(ss))
+                hi_ = np.clip(h_ * t * (1 + rag * n2), 0.0, 0.97)
+            else:
+                cm, hw = 0.5 * (l_ + h_), 0.5 * (h_ - l_)
+                cm = cm + 0.5 * rag * hw * n3
+                lo_ = np.clip(cm - hw * t * (1 + rag * n1), 0.02, 0.97)
+                hi_ = np.clip(cm + hw * t * (1 + rag * n2), 0.02, 0.97)
+                hi_ = np.maximum(hi_, lo_)
+            have = ~np.isnan(lo[m])                     # overlapping patches: the union
+            lo[m] = np.where(have, np.fmin(lo[m], lo_), lo_)
+            hi[m] = np.where(have, np.fmax(hi[m], hi_), hi_)
+            kind[m] = kinds.index(kd)
+        return lo, hi, kind
+
     def _cut_slopes_merged(self, lay, surface, P):
         """Draw the Mountain's cut slopes queued by _survey_edges as continuous strips (12 Dec, look pass: "faceted
         two-tone wedges"). Each film run used to be its own piece with its own height, foot line and closed ends, so
@@ -5452,6 +5566,21 @@ class Scenery:
         bx, by = fx + ex * rc * 0.80, fy + ey * rc * 0.80
         zb = np.maximum(zf + (zc - zf) * 0.88, over(bx, by, lift_))
         zc = np.maximum(zc, zb + 0.02)
+        tl_ = self._toe_light()
+        k_line = float((tl_ or {}).get("toe_line", 0.0))
+        if k_line > 0 and float(np.median(zf)) > float(self.c.get("moor_bank_above_m", 230.0)) and self.c.get("moor_look", True):
+            # mountain_toe: the toe row is lifted clear of the verge (over(): the ground 1 m round + lift), which made the
+            # band from the buried foot to the toe the steepest of the face (54-56 degrees against 38-39 above it at
+            # 44,150-44,900 L): a band turned from the sun at the foot of every cut bank, the opposite of the hollow toe
+            # drawn. Set the toe back to where the foot-to-brow line reaches its height, x toe_line (> 1: a little further,
+            # so the toe is a little gentler than the face above it, a hollow). Rock feet keep theirs. ESTIMATED: toe_line.
+            dz0 = za - (zf - 0.2)
+            xb = rc * 0.80
+            x_t = np.clip(xb * dz0 / np.maximum(zb - (zf - 0.2), 1e-3) * k_line, rc * 0.24, np.maximum(xb - 0.15, rc * 0.24))
+            x_t = np.where(rock_a, rc * ur_, x_t)
+            ur_ = x_t / np.maximum(rc, 1e-6)
+            ax, ay = fx + ex * x_t, fy + ey * x_t
+            za = np.where(rock_a, za, np.maximum(za, over(ax, ay, lift_)))
         mid_k = len(k) // 2
         moor = float(np.median(zf)) > float(self.c.get("moor_bank_above_m", 230.0)) and self.c.get("moor_look", True)
         self.stats["cut_slope_moor_m"] = self.stats.get("cut_slope_moor_m", 0) + (int(s_[-1] - s_[0]) if moor else 0)
@@ -5465,12 +5594,75 @@ class Scenery:
         vv = [np.zeros(len(k))]
         for (x0, y0, z0_), (x1, y1, z1_) in zip(rows_[:-1], rows_[1:]):
             vv.append(vv[-1] + np.sqrt((x1 - x0) ** 2 + (y1 - y0) ** 2 + (z1_ - z0_) ** 2))
+        # bare earth on the face where data/moor_scars.csv puts it (scenery.mountain_scars): the toe-to-brow band is cut
+        # in three across (grass, earth, grass) at the scar's lower and upper edges, in its own material
+        sc_lo, sc_hi, sc_kind = self._scar_profile(s_, sg) if moor else (None, None, None)
+        scar_m, sc_tints = None, None
+        if sc_lo is not None and (~np.isnan(sc_lo)).any():
+            c_ = self._scar_cfg()
+            scar_m = lay.mesh("Walls", str(c_.get("material", "moor_earth")), fx[mid_k], fy[mid_k])
+            sc_tints = [np.asarray(v_, float) for v_ in (c_.get("kinds") or {}).values()]
+            sc_ph = rng_for(("moor_scar_tone", int(s_[0]), int(sg))).uniform(0, 2 * np.pi, 2)
+            sc_var = float(c_.get("tone_var", 0.08))
+            sc_sub = max(1, int(c_.get("sub", 4)))
+            sc_fine = float(c_.get("fine", 0.25))
+            self.stats["moor_scar_m"] = self.stats.get("moor_scar_m", 0.0) + float(
+                np.sum(np.diff(s_)[(~np.isnan(sc_lo[:-1])) & (~np.isnan(sc_lo[1:]))]))
+
+        def sc_tint(idx_, at_):
+            t_ = sc_tints[max(int(sc_kind[idx_]), 0)]
+            w_ = 1.0 + sc_var * np.sin(2 * np.pi * s_[idx_] / 6.3 + sc_ph[0] + 3.0 * at_) * np.cos(2 * np.pi * s_[idx_] / 17.0 + sc_ph[1])
+            return tuple(np.clip(t_ * w_, 0.0, 1.0))
+
         for i in range(len(k) - 1):
             j = i + 1
             nn = np.array([-ex[i], -ey[i], 0.8])
+            scar_ij = scar_m is not None and not np.isnan(sc_lo[i]) and not np.isnan(sc_lo[j])
             for b_ in range(5):
                 (x0, y0, z0_), (x1, y1, z1_) = rows_[b_], rows_[b_ + 1]
                 m_ = rk if b_ == 0 and rock_a[i] and rock_a[j] else face if b_ < 3 else top
+                if scar_ij and b_ == 0 and m_ is face and sc_lo[i] <= 0.0 and sc_lo[j] <= 0.0:
+                    m_ = scar_m                                  # a scar down to the toe: the foot band too
+                    m_.face([P(x0[i], y0[i], z0_[i]), P(x0[j], y0[j], z0_[j]), P(x1[j], y1[j], z1_[j]), P(x1[i], y1[i], z1_[i])],
+                            nn, uv=[(su[i], vv[0][i]), (su[j], vv[0][j]), (su[j], vv[1][j]), (su[i], vv[1][i])],
+                            tint=[sc_tint(i, 0.0), sc_tint(j, 0.0), sc_tint(j, 0.0), sc_tint(i, 0.0)])
+                    continue
+                if scar_ij and b_ == 1:
+                    # the segment cut along into sc_sub pieces (0.5 m at 2 m stations), so the scar's edges break at
+                    # turf scale; corners interpolated on the straight toe and brow edges (no crack with the bands
+                    # beside), the ends at the stations' own values (shared with the next segment)
+                    ws = np.linspace(0.0, 1.0, sc_sub + 1)
+                    ss_ = s_[i] + (s_[j] - s_[i]) * ws
+                    lo_w = sc_lo[i] + (sc_lo[j] - sc_lo[i]) * ws
+                    hi_w = sc_hi[i] + (sc_hi[j] - sc_hi[i]) * ws
+                    hw_ = 0.5 * (hi_w - lo_w)
+                    fine = sc_fine * hw_ * np.r_[0.0, np.ones(sc_sub - 1), 0.0]
+                    jit = rng_for(("moor_scar_fine", int(round(s_[i] * 10)), int(sg))).uniform(-1.0, 1.0, (2, sc_sub + 1))
+                    lo_w = np.where(lo_w > 0.0, np.clip(lo_w + fine * jit[0], 0.02, 0.97), 0.0)
+                    hi_w = np.maximum(np.clip(hi_w + fine * jit[1], 0.02, 0.97), lo_w)
+
+                    def at(f_, w_):
+                        xa, ya, za_ = x0[i] + (x0[j] - x0[i]) * w_, y0[i] + (y0[j] - y0[i]) * w_, z0_[i] + (z0_[j] - z0_[i]) * w_
+                        xb, yb, zb_ = x1[i] + (x1[j] - x1[i]) * w_, y1[i] + (y1[j] - y1[i]) * w_, z1_[i] + (z1_[j] - z1_[i]) * w_
+                        return P(xa + (xb - xa) * f_, ya + (yb - ya) * f_, za_ + (zb_ - za_) * f_)
+
+                    def vat(f_, w_):
+                        va, vb = vv[1][i] + (vv[1][j] - vv[1][i]) * w_, vv[2][i] + (vv[2][j] - vv[2][i]) * w_
+                        return (su[i] + (su[j] - su[i]) * w_, va + (vb - va) * f_)
+                    for q in range(sc_sub):
+                        wa, wb = ws[q], ws[q + 1]
+                        la, lb, ha, hb = lo_w[q], lo_w[q + 1], hi_w[q], hi_w[q + 1]
+                        ta, tb = (i if wa < 0.5 else j), (i if wb < 0.5 else j)
+                        if la > 0.0 or lb > 0.0:
+                            face.face([at(0.0, wa), at(0.0, wb), at(lb, wb), at(la, wa)], nn,
+                                      uv=[vat(0.0, wa), vat(0.0, wb), vat(lb, wb), vat(la, wa)])
+                        if ha > la or hb > lb:
+                            scar_m.face([at(la, wa), at(lb, wb), at(hb, wb), at(ha, wa)], nn,
+                                        uv=[vat(la, wa), vat(lb, wb), vat(hb, wb), vat(ha, wa)],
+                                        tint=[sc_tint(ta, la), sc_tint(tb, lb), sc_tint(tb, hb), sc_tint(ta, ha)])
+                        face.face([at(ha, wa), at(hb, wb), at(1.0, wb), at(1.0, wa)], nn,
+                                  uv=[vat(ha, wa), vat(hb, wb), vat(1.0, wb), vat(1.0, wa)])
+                    continue
                 m_.face([P(x0[i], y0[i], z0_[i]), P(x0[j], y0[j], z0_[j]), P(x1[j], y1[j], z1_[j]), P(x1[i], y1[i], z1_[i])],
                         nn if b_ < 3 else up_vec(),
                         uv=[(su[i], vv[b_][i]), (su[j], vv[b_][j]), (su[j], vv[b_ + 1][j]), (su[i], vv[b_ + 1][i])] if moor else None)
@@ -5480,6 +5672,8 @@ class Scenery:
         crest = np.c_[cx, cy]
         self.__dict__.setdefault("edge_log", []).append((crest, float(np.mean(h)), 1.0, "bank", "Walls", 0.0))
         self.__dict__.setdefault("_slope_feet", []).append(np.c_[fx, fy])        # item 4: the toe, not the crest
+        if moor:
+            self.__dict__.setdefault("_slope_feet_moor", set()).add(id(self._slope_feet[-1]))
         self._slope_crests = self.__dict__.get("_slope_crests", 0) + 1
         self.__dict__.setdefault("_slope_crest_ids", set()).add(id(self.edge_log[-1][0]))
         length = float(np.linalg.norm(np.diff(crest, axis=0), axis=1).sum())
@@ -5498,7 +5692,11 @@ class Scenery:
         sa = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(crest, axis=0), axis=1))]
         v2_ = ((self.c.get("moor_cover") or {}).get("v2") or {})
         if moor and v2_.get("enabled") and float(v2_.get("slope_per_m2", 0)) > 0:
-            self._slope_growth(lay, P, rr, k, sg, s_, fx, fy, zf, ex, ey, rc, zc, sa, cells, sd_, float(v2_["slope_per_m2"]))
+            bare_ = None
+            if scar_m is not None:              # no plants standing in a scar: its band as shares of rc (toe ur_, brow 0.80)
+                bare_ = (ur_ + (0.80 - ur_) * np.where(sc_lo > 0, sc_lo, -1.0), ur_ + (0.80 - ur_) * sc_hi)
+            self._slope_growth(lay, P, rr, k, sg, s_, fx, fy, zf, ex, ey, rc, zc, sa, cells, sd_, float(v2_["slope_per_m2"]),
+                               bare=bare_)
             at = sa[-1] + 1.0                                    # the moor bank's own growth replaces the lowland clumps
         while at < sa[-1]:
             i = int(np.searchsorted(sa, at).clip(0, len(k) - 1))

@@ -1,0 +1,17 @@
+from_m,to_m,side,kind,band,share,lo,hi,basis,source,notes
+43917,44144,L,pale,face,0.25,0.50,0.90,seen: pale soil patches on the upper face; estimated: places and sizes of the patches,video_2023 924.5-928.1 s (survey row: bare soil patches); frames 44050 44120,patches over a quarter of the run
+44170,44342,L,peat,foot,0.6,0,0.22,seen: dark peaty drain at the foot with a grate near 44210; estimated: extent and height,video_2023 928.5-931.1 s (survey row: peaty drain at foot); frame 44200,dark wet peat at the toe
+44336,44629,L,pale,face,0.12,0.45,0.92,seen: small pale scars on the upper face between the big ones; estimated: places and sizes,video_2023 931.0-935.3 s (survey row: bare earth scars); frames 44440 44530 44560,small patches
+44443,44458,L,pale,face,1,0.55,0.95,seen: a pale earth scar under the crest; estimated: its ends and height on the face,video_2023 frame 44440,
+44495,44527,L,pale,face,1,0.22,0.86,"seen: the large pale-brown earth scar, grass and bracken below it and a turf lip above (sRGB 160 137 113 against the road 145); estimated: its ends and height on the face",video_2023 frames 44470 44500 (933.4 s),
+44590,44628,L,pale,face,1,0.36,0.92,seen: a second large scar high on the face; estimated: its ends and height on the face,video_2023 frames 44560 44600 (934.9 s),
+44741,45490,L,pale,face,0.12,0.40,0.90,seen: patches of bare earth on the grass and heather bank; estimated: places and sizes,video_2023 936.9-947.4 s (survey row: patches of bare earth and bracken),small patches
+44764,44790,L,pale,face,1,0.40,0.92,seen: a large pale scar on the upper face; estimated: its ends and height,video_2023 frame 44760,
+44852,44872,L,pale,face,1,0.25,0.70,seen: a pale scar low on the face; estimated: its ends and height,video_2023 frame 44850,
+51496,51716,L,peat,foot,0.7,0,0.30,seen: an eroded dark peat lip at the toe of the grass bank (2023); the same place is red earth in the Harrison film; estimated: extent and height,video_2023 1065.3-1069.2 s (survey row: grass/peat bank) frame 51550; video_harrison 878.4-880.2 s (red earth),
+51650,51850,L,red,foot,0.35,0,0.25,"estimated: Harrison film only (red earth and rubble at the foot near 51760-51800); the 2023 frame 51780 shows a straw grass bank, its foot not clear",video_harrison 880.8-884.0 s,
+51760,51800,L,red,foot,1,0,0.30,seen (Harrison): red earth and rubble at the foot; estimated: colour in true light (warm brown) and height,video_harrison 880.8-884.0 s,
+52562,52678,L,red,face,0.35,0.25,0.75,seen: brown earth among the heather on the face (2023 sRGB 102 89 70) and red earth in the Harrison film; estimated: places and sizes,video_2023 frame 52620 (1088.1 s); video_harrison 897.3-899.2 s,
+53524,53701,L,red,foot,0.5,0,0.20,"seen: a narrow brown earth strip at the foot (2023 frame 53550), red earth at the foot (Harrison); estimated: extent and height",video_2023 frame 53550 (1103.7 s); video_harrison 909.5-912.3 s,
+53728,53784,L,red,foot,0.6,0,0.30,seen (Harrison): red earth and loose stone at the foot of the rock and heather face; estimated: extent,video_harrison 913.0-914.4 s,
+54456,54581,L,red,face,0.2,0.30,0.75,"estimated: Harrison film only (earth and rock face, rust and dark soil); the 2023 frame 54500 shows a grass bank with a heather top, so only a fifth of the run",video_harrison 928.7-930.8 s,
