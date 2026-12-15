@@ -134,6 +134,10 @@ FAMILY_ONLY = {
     # SEEN 2023 onboard 625.78 s, the walls in shade 165-180, 157-176, 144-165 beside the east block's white (221, 220,
     # 215 in the same light; B/R 0.87-0.94). ESTIMATED: the albedo, near neutral as the offline render grades saturation x1.5.
     "render_putty": (0.79, 0.77, 0.72),
+    # Ramsey Town Hall's ground floor and dressings (15 Dec, docs/landmarks/parliament-square.md): a pinkish buff
+    # reconstituted stone, not the ochre render_buff. SEEN 2023 onboard 775.5 s, the sunlit ground floor 198, 176, 160
+    # (B/R 0.81, G/R 0.89) beside the cream first floor 246, 239, 220. ESTIMATED: the albedo, held near neutral.
+    "render_stone_buff": (0.80, 0.72, 0.63),
 }
 
 # Walls and roofs of buildings are drawn with real textured materials (config/materials.yaml), one per
@@ -144,7 +148,7 @@ FAMILY = {
                    "pastel_yellow", "pastel_green", "render_black_white", "chimney_render", "render_salmon", "render_lilac",
                    "render_blue_grey", "render_mauve", "render_teal", "render_buff", "render_blue",
                    "render_pale_cream", "render_grey_white", "render_grey_beige", "render_sage", "render_navy",
-                   "render_dark_grey", "render_warm_white", "render_putty"],
+                   "render_dark_grey", "render_warm_white", "render_putty", "render_stone_buff"],
     "bld_render_bright": ["render_brilliant"],
     "bld_pebbledash": ["pebbledash_grey", "pebbledash_buff"],
     "bld_stone": ["stone_manx", "stone_warm", "sandstone_red", "chimney_stone", "bridge_stone", "memorial_granite"],

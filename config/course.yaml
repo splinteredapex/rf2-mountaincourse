@@ -481,6 +481,24 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   remodel_mitre: true
   remodel_glen_helen: true
   remodel_bungalow_station: true
+  # Landmark remodels, pass D (15 Dec 2026, docs/landmarks/): each false = that place as 0.30.0.
+  # remodel_parliament_square: Ramsey Town Hall on its own outline with the curved front, arched first floor, balconies,
+  #   mansard, dormers and the clock bay, the shops west of it under the same front; the frontages on the square's exit
+  #   (grey Kestrel Insurance gable, white shops); docs/landmarks/parliament-square.md
+  remodel_parliament_square: true
+  # remodel_guthrie: Guthrie's Memorial as a rounded rubble cairn with a flat-topped square pillar, a dark slab, on a
+  #   flagged platform behind a low coped wall (was a stepped pyramid under a tall obelisk); docs/landmarks/guthries-memorial.md
+  remodel_guthrie: true
+  # remodel_kates: Kate's Cottage as the white house with its road gable at the edge, the lower
+  #   former cattle store on its west gable, roof lights, the grey field gate; the mapped outline north of it (no
+  #   building in the film) not drawn. false = 0.30 (a generic cottage and a second white block); docs/landmarks/kates-cottage.md
+  remodel_kates: true
+  # remodel_hairpin: the bungalows below the road on the approach to Ramsey Hairpin, white under dark brown tile roofs,
+  #   one with dormers (was grey and slate roofs, a magnolia villa); docs/landmarks/ramsey-hairpin.md
+  remodel_hairpin: true
+  # remodel_hillberry_cnm: the cream bungalow with the gabled wing past the Hillberry stand and the cream Cronk-ny-Mona
+  #   house with its bay and conservatory (were generic blocks); docs/landmarks/hillberry-cronk-ny-mona.md
+  remodel_hillberry_cnm: true
   # Colour words in a film building row's clause about garden flowers or shrubs are not the house's paint (Ago's Leap
   # 1,477 R "grey slate bungalow below road level, pink flowers" drew a pink bungalow; the only such row on the lap).
   # false = as 0.27.0.
