@@ -528,6 +528,7 @@ class Layer:
         Emit a segment's LOD0 faces before its LOD1 faces: LOD1 follows LOD0 into the same object split."""
         kind = self.kind_map.get(kind, kind)
         surface_check.guard(kind, material)     # a collidable kind in a material with no surface: stop now, not at the scene write
+        surface_check.film_class_guard(kind, material)   # RaceDay / Walls / Furniture with no film-check class: stop now
         if lod not in (0, None):
             on = kind in self.lod_kinds
             if lod == 1 and not on:
@@ -4709,7 +4710,11 @@ class Scenery:
                     # stone showing in the lower face: all of it where the note says stone-faced, about half where it
                     # names stone at all, a patch now and then elsewhere (sod hedges are earth on a stone footing; most
                     # is grown over). SEEN: stone-faced or not, per row. ESTIMATED: where each patch lies.
-                    thr = {"s": -2.0, "m": 0.0, "b": 2.0, "e": 2.0}.get(tr["face"], float(self.c.get("bank_stone_patch_level", 0.72)))
+                    ef_ = self.c.get("edge_faces") or {}
+                    lvl_ = float(self.c.get("bank_stone_patch_level", 0.72))
+                    if ef_.get("enabled", False):          # edge faces v2 (15 Dec): fewer unnoted stone patches
+                        lvl_ = float(ef_.get("bank_stone_patch_level", lvl_))
+                    thr = {"s": -2.0, "m": 0.0, "b": 2.0, "e": 2.0}.get(tr["face"], lvl_)
                     stone_k = (verdure.wander(s_all, rr_b, 18.0, 1.0) > thr) if (mat == "bank" and veg) else np.zeros(len(d), bool)
                     under_hedge = bool(getattr(self, "_bank_under_hedge", False))
                     earth_k = verdure.wander(s_all, rr_b, 6.0, 1.0) > (0.2 if tr["face"] == "e" else 0.8)   # bare earth at the foot
@@ -4800,6 +4805,9 @@ class Scenery:
                 vv.append(vv[-1] + np.linalg.norm(pr[j] - pr[j - 1], axis=1))
             pr = [[P(*q) for q in ring] for ring in pr]              # into the layer's own frame
             mossy = (0.90, 0.94, 0.84)                                # stone under turf: damp and green (ESTIMATED tint)
+            if (self.c.get("edge_faces") or {}).get("enabled", False):
+                # edge faces v2: damp grey slate, not green (the green tint on the stone grain read as moss on rock)
+                mossy = tuple(float(v_) for v_ in (self.c.get("edge_faces") or {}).get("stone_tint", mossy))
             earthy = (1.0, 0.90, 0.74)
             # under a hedge the bank's face is in shade, earth and roots more than turf (2023 film 28,100 m left: brown
             # earth and stone under the clipped hedge; no hedge in either film stands on a bright turf step). ESTIMATED tint.

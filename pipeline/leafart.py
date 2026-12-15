@@ -174,9 +174,11 @@ def _leaf_colour(pal, rng, shade):
     return c * shade
 
 
-def bough(cv, spr, pal, rng, cx, cy, rx, ry, z, dens=1.0, top=1.0, ragged=0.28):
+def bough(cv, spr, pal, rng, cx, cy, rx, ry, z, dens=1.0, top=1.0, ragged=0.28, relief=1.0):
     """One bough of leaves: an ellipsoid lit from above, leaves stamped dark-first so the lit ones lie on top.
-    z -1 (far side of the crown) .. 1 (near side) dims it; top 0..1 scales the light (lower boughs are shaded)."""
+    z -1 (far side of the crown) .. 1 (near side) dims it; top 0..1 scales the light (lower boughs are shaded).
+    relief 0..1: how much of the dome's own light-to-rim shading is kept (1 = as drawn since v16; under 1 the
+    leaves keep their leaf-to-leaf variation but the bough no longer reads as a lit ball)."""
     mask0 = spr[0][0][1]
     leaf_area = max(mask0.sum() * 0.8, 4.0)
     n = int(np.pi * rx * ry / leaf_area * 2.6 * dens)
@@ -188,7 +190,10 @@ def bough(cv, spr, pal, rng, cx, cy, rx, ry, z, dens=1.0, top=1.0, ragged=0.28):
     dx, dy = np.cos(t) * d, np.sin(t) * d
     nz = np.sqrt(np.clip(1 - dx * dx - dy * dy, 0.02, 1))
     lam = np.clip(dx * LIGHT[0] + dy * LIGHT[1] + nz * LIGHT[2], 0, 1)
-    shade = (0.46 + 0.74 * lam) * (0.72 + 0.28 * (z + 1) / 2) * (0.74 + 0.26 * top)
+    s_dome = 0.46 + 0.74 * lam
+    if relief != 1.0:
+        s_dome = 0.83 + (s_dome - 0.83) * relief
+    shade = s_dome * (0.72 + 0.28 * (z + 1) / 2) * (0.74 + 0.26 * top)
     shade *= rng.uniform(0.82, 1.12, n)                          # leaf to leaf: angle to the light                 # the rim falls away into the crown
     order = np.argsort(shade + rng.normal(0, 0.10, n))
     ns, nr = len(spr), ROTS
@@ -478,7 +483,7 @@ def leaf_mass(shape, size_m, rng, sets=("hedge", "hedge2", "hedge3"), pal=((104,
 
 def hedge_mass(shape, size_m, rng, sets=("hedge", "hedge2", "hedge3"), pal=((104, 128, 62), (80, 104, 48), (58, 80, 38)),
                bough_m=(0.22, 0.55), layers=((-1.0, 1.7), (0.0, 0.9), (1.0, 0.55)), gap=0.05, tips=0.25,
-               dome_m=0.22, scale=1.0):
+               dome_m=0.22, scale=1.0, interior=0.34, hole=0.26, relief=1.0, blotch=0.0, blotch_m=(0.6, 2.5)):
     """Seamless tile of a hedge face read as a loose leafy mass (photo-realism phase, 13 Dec): boughs of scanned
     leaves 0.2-0.6 m across, each a dome lit from above and from the road, in three depth layers over a near-black
     interior that shows through the gaps between them; the outer leaves on the lit side of each dome are lighter and
@@ -487,12 +492,19 @@ def hedge_mass(shape, size_m, rng, sets=("hedge", "hedge2", "hedge3"), pal=((104
 
     Why (hedge stream, 13 Dec): leaf_mass varies only at leaf scale (2-5 cm; light +-15 % over 0.3-2 m), so past
     ~20 m the mips average it to one flat green and the hedge reads as a planed slab; the film at Kerrowmoar 32,960 R
-    (2023 669.5 s) shows clumps 0.3-1 m across with dark hollows, sRGB luminance p10/p50/p90 47/79/106."""
+    (2023 669.5 s) shows clumps 0.3-1 m across with dark hollows, sRGB luminance p10/p50/p90 47/79/106.
+
+    Edge faces v2 (15 Dec, review-v0.31.0 delta 3, config/materials.yaml texture_budget `hedge_face_v2`): the defaults
+    drew each bough as a lit ball ringed by near-black hollows, which at 5-30 m read as mossy boulders (220 R, 28,000 L).
+    interior / hole: the hollows' level as a share of the darkest palette green (0.34 / 0.26 = near black; the films'
+    hedge shadows are a deep, still saturated green); relief: the share of each bough's ball shading kept (bough());
+    blotch: a soft light-and-shade wander, +-blotch, over blotch_m metres, with no outline (sun and shade on an uneven
+    face), so the face is not one flat green once the boughs are small."""
     H, W = shape
     cv = Canvas(H, W, wrap=True)
     pal = np.array(pal, float) / 255.0
     px_m = W / size_m[0]
-    cv.rgb[:] = pal[2] * 0.34                                     # the hedge interior: twigs and deep shade
+    cv.rgb[:] = pal[2] * interior                                 # the hedge interior: twigs and deep shade
     dome = np.zeros(shape)
     sp = [sprites(LEAF_SET[n][0], max(LEAF_SET[n][1] * px_m * scale, 4.0)) for n in sets]
     tip = np.array([1.30, 1.24, 0.92])                            # sunlit leaf tips: lighter, a little yellower
@@ -509,7 +521,8 @@ def hedge_mass(shape, size_m, rng, sets=("hedge", "hedge2", "hedge3"), pal=((104
                 # the front boughs: a lit outer skin (stamped last by bough's dark-first order) with pale tips
                 pal_b = pal_b * (1 + tips * 0.25)
                 pal_b[0] = np.clip(pal_b[0] * (1 + (tip - 1) * tips / 0.35), 0, 1)
-            bough(cv, sp[int(rng.integers(len(sp)))], pal_b, rng, cx, cy, rx, ry, z, dens=0.85, top=1.0, ragged=0.35)
+            bough(cv, sp[int(rng.integers(len(sp)))], pal_b, rng, cx, cy, rx, ry, z, dens=0.85, top=1.0, ragged=0.35,
+                  relief=relief)
             # dome height (metres) for the normal map: an ellipsoid cap, raised by the layer
             x0, x1 = int(cx - rx * 1.2), int(cx + rx * 1.2) + 1
             y0, y1 = int(cy - ry * 1.2), int(cy + ry * 1.2) + 1
@@ -523,8 +536,12 @@ def hedge_mass(shape, size_m, rng, sets=("hedge", "hedge2", "hedge3"), pal=((104
             dome[np.ix_(ys, xs)] = np.maximum(sub, cap)
     # gaps: where no leaf was stamped the interior shows; deepen a share of the shallow spots into dark holes
     holes = (cv.cov == 0) | ((cv.depth < 0.4) & (texgen.noise(shape, size_m, rng, f_lo=1.5, f_hi=10, beta=1.5) > (1.4 - 5 * gap)))
-    cv.rgb[holes] = pal[2] * 0.26
+    cv.rgb[holes] = pal[2] * hole
     dome[holes] = 0
+    if blotch > 0:
+        b_ = texgen.noise(shape, size_m, rng, f_lo=1.0 / blotch_m[1], f_hi=1.0 / blotch_m[0], beta=1.6)
+        b_ = (b_ - b_.mean()) / max(float(b_.std()), 1e-9)
+        cv.rgb *= np.clip(1.0 + blotch * b_, 0.5, 1.6)[..., None]
     height = texgen.blur(dome, 1.5) + texgen.blur(cv.depth, 1.0) * 0.03
     rough = np.where(holes, 0.95, 0.80)
     return dict(rgb=texgen.norm_rgb(cv.rgb), height=height, rough=rough, depth=cv.depth)
