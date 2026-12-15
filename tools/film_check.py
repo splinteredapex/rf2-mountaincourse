@@ -343,8 +343,14 @@ def heights(build, out, growth=True):
         for sd in ("L", "R") if r["side"] == "B" else (r["side"],):
             for b_ in range(int(s0 // 10), int(np.ceil(s1 / 10))):
                 if lo_b <= b_ <= hi_b:
+                    fh_ = float(r["height_m"])
+                    if (r.get("ramp_in_m") or "").strip():
+                        # the row's own ramp in (review-v0.31.0 finding 5, Handley's): the frame height at the cell's middle
+                        ri_ = float(r["ramp_in_m"])
+                        h0_ = float(r.get("ramp_in_h_m") or 0.0)
+                        fh_ = h0_ + (fh_ - h0_) * min(1.0, max(0.0, (b_ * 10 + 5 - s0) / max(ri_, 0.1)))
                     film[(b_, sd)] = {"value": r["value"], "height": "frame", "notes": r.get("notes") or "",
-                                      "film": r.get("film", ""), "_frame_h": float(r["height_m"])}
+                                      "film": r.get("film", ""), "_frame_h": round(fh_, 2)}
                     framed[(b_, sd)] = True
     rows, score, misses = [], {}, []
     for (b_, sd), r in sorted(film.items()):

@@ -157,6 +157,14 @@ film:
   # rests on the quieter 2023 session alone, so the rule spot crowd keeps `share` there instead of spot_when_film_empty.
   # About 28 side-km off the Mountain (COMPUTED; the review's 28.9). The Mountain keeps mountain.film_empty_share.
   # SEEN: the caveats in the survey rows; ESTIMATED: the share (Chris's card: 0.5). enabled: false = as 0.30.0.
+  # sure_empty (review-v0.31.0 finding 8, card 1: the recommended option, ON until Chris's card says otherwise): where
+  # both films log nobody over a 10 m cell at a confidence listed (every people row of both films there `none`, the
+  # race-day film's with no weak_empty caveat), the rule spot crowd keeps nobody, not spot_when_film_empty. Brandish
+  # approach right 56,250-56,450 R: 2023 55,670-57,642 R and 2025 55,441-56,761 R "none" high, frames 1165.46 s (2023)
+  # and 962-964 s (2025) empty banks; 0.31.0 drew 45 rule people there. SEEN: the rows. enabled: false (or
+  # CROWD_SURE_EMPTY=0) = as 0.32.0. mountain: the Mountain's film_empty_share and stands' film-empty part too
+  # (false = off the Mountain only).
+  sure_empty: {enabled: true, confidence: [high], mountain: true}
   weak_empty:
     enabled: true
     share: 0.5
@@ -186,14 +194,22 @@ film:
   # 23,020 R, 24,140 L, 27,390 R, 35,780 R, 57,530 L). After the top-up's passes, a stretch of min_heads+ that a rider
   # still sees nobody on gets min(max_people, its heads) people tried one by one at every station of the stretch, then
   # up to reach_m past its ends. SEEN: the stretches and heads; ESTIMATED: the spots. enabled: false = as 0.30.0.
+  # floor.seen_only / obey_cap (review-v0.31.0 finding 3, plan 2: Ballaugh 28,010-28,047 L kept 30 hidden tries for one
+  # film head, "1 standing in hedge gap", 2023 576.9 s; worst stretch 30.00 x): a floor try whose head a rider would not
+  # see is not drawn, and the floor stops once the stretch holds max_ratio x its heads. false = as 0.31.0.
+  # top_up.seen_only (same finding): the top-up's own tries obey the same sight test (Ballaugh 28,020 L: the top-up put
+  # 3 hidden people on the bank for one film head). false = as 0.32.0.
+  # worst_warn (review-v0.31.0 tooling gap 1): a build warning for every stretch placed over this many times its heads.
   # heads_fixes (15 Dec, review-v0.28.0 finding 4, plan 4): a reviewer's recount of a frame replaces the survey note's
   # count over [from_m, to_m] on a side (heads in all). The Grandstand wall 30-70 L: the 2023 row 36-66 says "about 30
   # standing and seated"; the 2023 onboard at 14.06 s (40 m) shows them shoulder to shoulder along the wall, two and
   # three deep, about three times the build's 41 seen (review: "about a third as dense by eye"). SEEN: the density.
   # ESTIMATED: the count (100: 40 m at about 2.5 a metre). enabled: false = as 0.28.0.
   cap: {enabled: true, class_cap: {few: 1.5, group: 5.0, crowd: 12.0}, heads_from_notes: true, rate: 1.0, max_ratio: 1.5, count_visible: true,
-        skip_mountain: true, top_up: {enabled: true, min_heads: 1.0, min_ratio: 0.8, target_ratio: 1.0, passes: 4,
-                                      floor: {enabled: true, min_heads: 1.0, max_people: 3, reach_m: 10}},
+        skip_mountain: true, top_up: {enabled: true, min_heads: 1.0, min_ratio: 0.8, target_ratio: 1.0, passes: 4, seen_only: true,
+                                      floor: {enabled: true, min_heads: 1.0, max_people: 3, reach_m: 10,
+                                              seen_only: true, obey_cap: true}},
+        worst_warn: 5.0,
         heads_fixes: [{from_m: 30, to_m: 70, side: L, film: video_2023, heads: 100, enabled: true}]}
   # Film-busy stretches the build left thin (review-v0.24.0 finding 2 and plan item 4, 14 Dec): Braddan churchyard tiers
   # (2,730-2,789 L, film 118 heads, built 20), Sulby Glen Hotel pavement (30,880-30,939 L, 45, 2), Parliament Square
@@ -360,6 +376,12 @@ side_road_crowds:
            race-day row 2023 12,266-12,304 L crowd@behind_barrier. ESTIMATED: the strip's depth"}
 
 people:
+  # chair_back (review-v0.31.0 finding 6: the seated cards' red, blue and grey camping-chair backs, 1.09 m tall and
+  # 0.52 m wide, read from the saddle as coloured boards behind the sitters' heads at St Ninian's 600 L, Rhencullen and
+  # Handley's, not only Braddan): every seated front card that is not a white monobloc has its chair's colour cut above
+  # back_top_m and beyond back_half_w_m (crowds.CHAIR_BACK), a low back hidden by the sitter. ESTIMATED: the sizes.
+  # enabled: false (or CROWD_CHAIR_BACK=0) = as 0.32.0. Needs the crowd atlas rebuilt (textures step).
+  chair_back: {enabled: true, back_top_m: 0.84, back_half_w_m: 0.26, corner_m: 0.07}
   side_card: false            # the second, side-on card of front-row figures: off (capture review v16q: seen from the
                               # front it shows as a white line down every figure, c006_010, c012_006, c016_018)
   turn_to_traffic_deg: 35     # cards face the road, turned this far towards oncoming cars (never edge-on)

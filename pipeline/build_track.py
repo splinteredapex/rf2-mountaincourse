@@ -1149,6 +1149,9 @@ def build(section_name: str, config=None, profile_only=False):
     islands_built = []
     pe0, pn0, width0 = pe, pn, width        # the road before: heights, speeds, shade and the map offsets keep to it
     isl_pull, isl_shift = road_islands(road, root, pe, pn, te, tn, width, st, islands_built)
+    # the edge each island pulled in, per side (0 left, 1 right): the scenery's survey edges stand behind the road's own
+    # edge there, not the island's kerb (review-v0.31.0: Braddan's wall bent in round the Jubilee Oak island, toothed)
+    isl_edge_pull = np.c_[np.where(isl_shift < 0, isl_pull, 0.0), np.where(isl_shift > 0, isl_pull, 0.0)]
     # Road widened on one side (road.widen; Governor's Bridge hairpin, 0.20.0): the other edge stays, the centre moves
     # half the extra width towards the widened side. MAP stations. Heights, speeds and shade keep to the line before.
     wid_add, wid_shift = road_widen(road, s_map, width)
@@ -1412,6 +1415,7 @@ def build(section_name: str, config=None, profile_only=False):
         from scenery import Scenery
         pit_rows = pit_shift > 0 if pit else None
         scn = Scenery(cfg, root, pe, pn, te, tn, half, st, pit_rows)
+        scn.island_edge_pull = isl_edge_pull if len(isl_edge_pull) == len(pe) else None
         scn.road_surface = road_surface                    # per station: the stretches with their own surface (road_age: fresh joints)
         scn.ease_shift = ease_shift(pe0, pn0, le, ln, s_all, e_all, n_all, road, closed, s0, s1, reverse)
         scn.pit_side = 0 if pit_left else 1

@@ -168,6 +168,10 @@ def lush(cfg):
         if lu.get("width_scale") is not None:
             p_["width_scale"] = float(lu["width_scale"])
         p_["lush"] = True
+        sw_ = lu.get("sward") or {}
+        if sw_.get("enabled", False):            # continuous long-grass rows (scenery._rough_sward); absent = 0.32.0
+            p_["sward"] = dict(sw_)
+            p_["m2"] = float(p_["m2"]) * float(sw_.get("clump_m2_scale", 1.0))
         n += 1
     sc["_rough_verges_lush"] = n
     return n

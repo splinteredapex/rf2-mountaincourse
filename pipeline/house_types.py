@@ -803,6 +803,16 @@ def apply_1930s(z, st_, row, typ, where, poly, stats, edge_m=0.0):
                 st_["storeys"] = float(o["storeys"])
             ex["tudor"] = bool(o.get("tudor"))
             ex["fixed"] = True
+            if isinstance(o.get("modern"), dict):   # this house's own modern form (forms_v031 types: 1,395 L no balcony)
+                ex["modern_own"] = dict(o["modern"])
+            if o.get("roof") and fv.get("note_roof_wins", False):
+                # forms_v031.note_roof_wins (review-v0.31.0 finding 6, colour stability): where the film note names the
+                # roof's colour ("half-timbered gable house, red tile roof", 1,399 R, 2023 38.9 s), the note wins over a
+                # type entry's roof
+                nm_ = next((look for pat, look in TILE_NAMED if re.search(pat, notes)), "none")
+                if nm_ not in ("none", None) and nm_ != st_["roof"]:
+                    st_["roof"] = nm_
+                    stats["note_roof_kept"] = stats.get("note_roof_kept", 0) + 1
             if o.get("form") == "modern" and fv_on:
                 typ = "modern"
             stats["semi_1930s_typed"] = stats.get("semi_1930s_typed", 0) + 1
@@ -818,10 +828,19 @@ def apply_1930s(z, st_, row, typ, where, poly, stats, edge_m=0.0):
         return typ, None
     src = st_.get("source", "")
     film_wall = "film" in src.split(";type")[0] and bool(WALL_WORDS_1930.search(notes))
+    if fv.get("colour_streams", False):
+        # forms_v031.colour_streams (review-v0.31.0 finding 6): the wall and the roof each drawn from a stream of their
+        # own, seeded by the house's place and what is drawn, so a change in the draws before them (a retyped house's
+        # apron, a new range's form) cannot move them. false = the house's one stream, as 0.32.0
+        seed_ = int(abs(float(poly.centroid.x) * 7.31 + float(poly.centroid.y) * 13.17) * 10)
+        rng_w = np.random.default_rng((seed_ + 1013) % 2 ** 32)
+        rng_r = np.random.default_rng((seed_ + 2027) % 2 ** 32)
+    else:
+        rng_w = rng_r = rng
     if not ex.get("fixed"):
         if not film_wall:
             # no film colour reached this house (the rule's pastels and stone, or a row that names no wall): the street's
-            st_["wall"] = "pebbledash_buff" if re.search(r"\bbrown\b", notes) else _pick(rng, z.get("walls") or {"pebbledash_buff": 1})
+            st_["wall"] = "pebbledash_buff" if re.search(r"\bbrown\b", notes) else _pick(rng_w, z.get("walls") or {"pebbledash_buff": 1})
         elif st_["wall"] == "pebbledash_grey" and re.search(r"pebble", notes) and not re.search(r"gr[ea]y|roughcast", notes):
             st_["wall"] = "pebbledash_buff"         # "pebble-dash": brown in the films (s_00700 L, s_00840 L)
         named = next((look for pat, look in TILE_NAMED if re.search(pat, notes)), "none")
@@ -830,7 +849,7 @@ def apply_1930s(z, st_, row, typ, where, poly, stats, edge_m=0.0):
         elif named not in ("none", None):
             st_["roof"] = named
         else:
-            st_["roof"] = _pick(rng, z.get("roofs") or {"tile_brown": 1})
+            st_["roof"] = _pick(rng_r, z.get("roofs") or {"tile_brown": 1})
         if not re.search(r"(three|3)[- ]store?y", notes):
             st_["storeys"] = min(float(st_.get("storeys") or 2), float(z.get("max_storeys", 2)))
     w = st_["wall"]
@@ -838,7 +857,9 @@ def apply_1930s(z, st_, row, typ, where, poly, stats, edge_m=0.0):
     if st_["roof"].startswith("tile") and typ != "modern":
         st_["roof_shape"] = "hipped"
     if typ == "modern":                             # low-pitch: gabled or a shallow hip (hip_share, ESTIMATED)
-        mf = fv.get("modern") or {}
+        # the range's own modern settings (review-v0.31.0 finding 7: 612-668 R hipped, SEEN 2023 25.43 s), then the
+        # house's own (types); forms_v031.modern for the rest
+        mf = {**(fv.get("modern") or {}), **(z.get("modern_range") or {}), **ex.pop("modern_own", {})}
         st_["roof_shape"] = "hipped" if rng.random() < float(mf.get("hip_share", 0.35)) else "gabled"
         st_["storeys"] = min(float(st_.get("storeys") or 2), 2.0)
         ex["modern"] = dict(mf)

@@ -282,6 +282,24 @@ class RaceDay:
                     seen[(sd, c)] = seen.get((sd, c), True) and w
         return {k for k, w in seen.items() if w}
 
+    def sure_empty(self, confidence=("high",), films=("video_2023", "video_harrison"), weak=None):
+        """(side, cell) where every film in `films` has a `people` row over the cell and every such row of those films
+        is `none` at a confidence in `confidence` (config/crowds.yaml film.sure_empty; review-v0.31.0 finding 8, card 1:
+        Brandish approach right, 2023 55,670-57,642 R and 2025 55,441-56,761 R both "none" high, 45 rule people stood
+        there). `weak`: cells to leave out (the race-day film's "nobody" carries a caveat, film.weak_empty). An
+        `unclear` or low row, or any sighting, keeps the cell out."""
+        seen = {}
+        for r in self.rows:
+            if r["kind"] != "people" or r["film"] not in films:
+                continue
+            ok = r["value"].partition("@")[0] == "none" and r["confidence"] in confidence
+            for sd in self.sides(r):
+                for c in self.cells(r):
+                    e = seen.setdefault((sd, c), {})
+                    e[r["film"]] = e.get(r["film"], True) and ok
+        out = {k for k, e in seen.items() if all(e.get(f_) for f_ in films)}
+        return out - set(weak or ())
+
     def notes_cells(self, pattern, kind="people"):
         """(side, cell) where a med or high row of `kind` with people seen has notes matching `pattern` (config/crowds.yaml
         edges.support.wall_top: "2-3 seated on raised wall top behind steel railing", Handley's 2023 400 s)."""

@@ -451,6 +451,10 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # SEEN 2023 onboard 1225.8 s, 2025 1014.4 s. ESTIMATED: the panel sizes below. false = as 0.30.0.
   glazed_blocks: true
   glazed_block: {panel_w_m: 1.3, panel_h_m: 2.6, sill_m: 0.9, pier_m: 1.1, style: modern_dark}
+  # glazed_block_film (review-v0.31.0 section 2.1): the 59,450 R block's glazing as the frames show it: four or five large
+  # panels about 3 m wide, one between each narrow pier, from about 1 m above the ground to just under the fascia (SEEN
+  # 2023 1225.8 s, 2025 1014.4 s; ESTIMATED: 3.0 m, piers 0.45 m, 0.4 m under the coping). false = the 1.3 m pairs, as 0.32.0.
+  glazed_block_film: {enabled: true, panel_w_m: 3.0, pier_m: 0.45, sill_m: 0.9, under_fascia_m: 0.4}
   # Co-op Food, Crosby (Chris, 14 Dec 2026; 7.53-7.57 km L): the new store with a Costa, its two totem signs and its car
   # park, seen in the 2023 and 2025 onboards (config/landmarks.yaml, entries with `switch: crosby_coop`). false = the
   # build before it (the mapped footprint drawn by the rule as a cream block, grass in front).
@@ -738,6 +742,12 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # points per length: the clipped hedge at Bray Hill 690-726 R had no vertex between 708 and 726, and the film check
     # read 710 R as a wall only). Delete = three points, as 0.30.0.
     planting_every_m: 2.5
+    # top_hedges (review-v0.31.0 finding 7): a piece's top_hedge_m draws a clipped hedge on the low wall (its foot at the
+    # wall's top, just behind the coping) in place of the planting row behind it, where the film shows hedges on the
+    # walls: St Ninian's 630-672 R (SEEN 2023 onboard 25.43 s: the white wall with a clipped hedge on it; 2023 row 654-672 R
+    # "clipped hedge ~1.2 m on low wall") and Bray Hill 690-726 R (26.93 s). ESTIMATED: the hedge's height and depth.
+    # false = the planting rows, as 0.32.0.
+    top_hedges: true
     runs:
       - side: R
         from_m: 23902
@@ -766,9 +776,9 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
           - {from_m: 488, to_m: 553, look: concrete, height_m: 0.8, pier_rise_m: 0.25, gates: [[515.0, 516.4], [536.0, 537.4]], planting_m: 0.6}
           - {from_m: 553, to_m: 589, look: concrete, height_m: 1.0, pier_rise_m: 0.15, planting_m: 0.7}
           - {from_m: 589, to_m: 630, look: concrete, height_m: 0.6, pier_rise_m: 0.25, gates: [[591.0, 598.0], [610.0, 616.0]]}
-          - {from_m: 630, to_m: 654, look: render_white, height_m: 0.6, pier_rise_m: 0.2, planting_m: 0.7}
-          - {from_m: 654, to_m: 672, look: concrete, height_m: 0.5, pier_rise_m: 0.15, planting_m: 1.2}
-          - {from_m: 690, to_m: 726, look: concrete, height_m: 0.5, pier_rise_m: 0.15, planting_m: 1.0}
+          - {from_m: 630, to_m: 654, look: render_white, height_m: 0.6, pier_rise_m: 0.2, planting_m: 0.7, top_hedge_m: 0.6}
+          - {from_m: 654, to_m: 672, look: concrete, height_m: 0.5, pier_rise_m: 0.15, planting_m: 1.2, top_hedge_m: 0.7}
+          - {from_m: 690, to_m: 726, look: concrete, height_m: 0.5, pier_rise_m: 0.15, planting_m: 1.0, top_hedge_m: 0.7}
       # Bray Hill, both sides (15 Dec, review-v0.28.0 finding 8, plan 7). The survey's rows (690-750 L "mortared stone
       # wall ... gate piers", 726-803 R "low stone-faced wall", "low wall") were drawn as a set-back wall behind open
       # lawn on the left and a pale cream wall on the right. SEEN 2023 onboard 26.77 s (700) and 28.11 s (780): left,
@@ -1146,16 +1156,31 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
                  {from: 565, to: 612, side: R, walls: {render_cream: 2.0, pebbledash_grey: 2.0, pebbledash_buff: 1.5, render_white: 1.0},
                   roofs: {tile_grey: 2.0, tile_brown: 2.0, tile_red: 1.5}},
                  {from: 612, to: 668, side: R, form: modern, walls: {render_white: 2.0, render_cream: 2.0, pebbledash_grey: 1.0},
-                  roofs: {tile_grey: 2.0, slate_grey: 1.0, tile_brown: 1.0}},
+                  roofs: {tile_grey: 2.0, slate_grey: 1.0, tile_brown: 1.0}, modern_range: {hip_share: 1.0}},
                  [420, 1240],
                  *agos_leap]
         types:
-          - {station_m: 1395, side: L, tol_m: 4, max_edge_m: 15, type: detached, form: modern, wall: render_cream, roof: tile_brown}
+          - {station_m: 1395, side: L, tol_m: 4, max_edge_m: 15, type: detached, form: modern, wall: render_cream, roof: tile_brown,
+             modern: {balcony_share: 0.0}}
           - {station_m: 1399, side: R, tol_m: 4, max_edge_m: 30, type: detached, tudor: true, wall: render_white, roof: tile_brown}
+          # review-v0.31.0 finding 6 (colour stability): the two near houses at 577-594 R read off the frames, so a palette
+          # or type change elsewhere cannot move them. SEEN 2023 onboard 24.2 s (577 R: beige pebble-dash, a two-storey
+          # bay, grey concrete tile) and 24.7 s (592 R, the house with the flags: grey pebble-dash, grey tile). The houses
+          # 30-50 m back keep the palette's draw. 591 R (0.30.0 pastel pink) is one of those; no frame shows it pink.
+          - {station_m: 577, side: R, tol_m: 3, max_edge_m: 12, type: detached, wall: pebbledash_buff, roof: tile_grey}
+          - {station_m: 592, side: R, tol_m: 3, max_edge_m: 12, type: detached, wall: pebbledash_grey, roof: tile_grey}
         # the 1960s-70s form (SEEN 25.43-25.9 s; ESTIMATED sizes): roof pitch, gable verge, picture window (width,
         # height, sill), shares of houses with a shallow hip, a stack and a balcony on the door canopy
         modern: {pitch_deg: 22.0, verge_m: 0.45, win_ground: [2.6, 1.55, 0.55], hip_share: 0.35, stack_share: 0.5,
                  balcony_share: 0.4, canopy_depth_m: 1.0}
+        # review-v0.31.0 findings 6-7 (15 Dec): a range's modern_range and a type's modern override the modern form there
+        # (612-668 R hip_share 1.0: SEEN 2023 25.43 s, the 1960s-70s houses under shallow hipped grey tile roofs; 1,395 L
+        # balcony_share 0: SEEN 38.9 s, an arched porch and no balcony). note_roof_wins: a film note's named roof colour
+        # beats a type entry's roof (1,399 R "red tile roof", 38.9 s; 0.31.0 drew brown). colour_streams: wall and roof
+        # each from a stream of their own (the house's place), so other houses' changes cannot move them (0.31.0 moved
+        # seven film-typed houses' colours). Remove modern_range / modern, false = as 0.32.0.
+        note_roof_wins: true
+        colour_streams: true
       walls: {pebbledash_buff: 3.0, render_cream: 2.0, brick_red: 1.5, pebbledash_grey: 1.0, render_white: 1.0}
       roofs: {tile_brown: 6.0, tile_red: 3.0, tile_grey: 1.0}
       max_storeys: 2
@@ -1345,7 +1370,20 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # tapers over length_m at each end from the height of the edge beside it (its class height or its note's; none = an
   # opening, min_share of the height), not a vertical step (Handley's wall end, Ballacrye's hedge 1.2 -> 3 m in one
   # cell). ESTIMATED: the ramp. enabled: false = vertical ends, as 0.30.0.
-  film_edge_taper: {enabled: true, length_m: 6.0, min_share: 0.2}
+  # row_ramps (review-v0.31.0 finding 5): a row's own ramp in (data/edge_heights_film.csv ramp_in_m, ramp_in_h_m):
+  # Handley's 19,090 R rises from 1.0 m over 25 m (SEEN 2023 398.9-399.41 s: out of the grass bank, shrubs on top, full
+  # height by the white cottage), where the 6 m ramp on a 3.2 m wall (about 23 degrees) stood a lone slab. wall_top_rail:
+  # a row with top "&" gets a black steel handrail on the wall top (SEEN 399.41 s). false = as 0.32.0.
+  # opening_square (review-v0.31.0 height misses: May Hill 38,580 R built 1.08 m against the frame's 1.8 m, the run's last
+  # 6 m ramping to 0.36 m into the side road's mouth; SEEN 2023 789.5 s the rubble wall and its fence run full height to
+  # the mouth): these drawn materials end square at an opening (no edge in the next cell). [] = as 0.32.0.
+  # survey_edges_behind_islands (review-v0.31.0 finding 9, Braddan 2,600-2,640 R): where a road island (the Jubilee Oak)
+  # pulls the right road edge in, the survey's wall followed the moved edge and its top read toothed; with this the
+  # wall stays on its own line, offset by the island's pull (build_track island_edge_pull). Checked in renders of
+  # 2,600-2,618 (the toothed top gone); ESTIMATED: that the wall keeps the survey line. false = as 0.32.0.
+  survey_edges_behind_islands: true
+  film_edge_taper: {enabled: true, length_m: 6.0, min_share: 0.2, row_ramps: true, wall_top_rail: true,
+                    opening_square: [stone_wall]}
   # A bank note's height is the bank and its hedge together where the note names a hedge bank and does not put the hedge
   # on top (15 Dec, review-v0.29.0 finding 4): "grass and hedge bank ~1 m" (1,800-1,840 R; SEEN 2023 onboard 48.1 s, a
   # clipped hedge mound about 1-1.3 m over the pavement, built 2.4-2.6 m: a 1 m bank under a 1.3 m hedge) and
@@ -1387,7 +1425,15 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # enabled: false = staging-0.31.
     lush: {enabled: true, tints: {tussock: [0.90, 1.0, 1.0], rush: [0.95, 1.0, 0.95], bracken: [1.0, 1.0, 1.0]},
            m2_scale: 0.85, height_scale: 0.9, width_scale: 1.45, ground_tint: [0.95, 1.10, 1.02], reach_m: 14,
-           materials: [moor_verge, moor_bank]}}
+           materials: [moor_verge, moor_bank],
+           # sward (review-v0.31.0 finding 3, scenery._rough_sward): the lush stretches read as bare grey-brown humps with
+           # spaced tufts; the 2023 onboard at Brandish (1163.0-1168.8 s) shows unbroken long grass with seed heads about
+           # 1-1.5 m tall over the verge and up the bank faces. Rows of the tiling long-grass strip (blades with seed heads)
+           # at rows_m beyond the road edge, heights height_m, on the banks' rounded profile, broken at hedges, walls and
+           # mouths; the spaced clumps thinned (m2 x clump_m2_scale) to hold the cut-out fill. SEEN: the sward and its
+           # height. ESTIMATED: rows, heights, gaps. enabled: false = 0.32.0.
+           sward: {enabled: true, rows_m: [0.4, 1.4, 2.6], height_m: [0.9, 1.4], step_m: 1.5, wander_m: 0.25,
+                   gaps: 0.05, foot: 0.7, piece_m: 30, clump_m2_scale: 2.0}}}
   survey_heights:
     enabled: true
     vary: 0.10
