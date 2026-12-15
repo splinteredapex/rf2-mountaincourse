@@ -55,7 +55,12 @@ Measured with `tools/view_budget.py <section> --step 25` on section builds with 
 `C:/Users/cp-s/AppData/Local/Temp/claude/s/329598778768/scratchpad/landmarksD/`: `sheet_kates.jpg`
 (film 1127.0 s | before | after), `before/b_54560.png`, `b_54590.png`, `after/a_54560.png`, `a_54590.png`.
 
+## Pass E (15 Dec): buff pots
+
+- `scenery.kates_buff_pots`: the road-gable stack's pots are `pot_buff` (the chimney helper takes `pot_look`), as the
+  film shows; the far stack keeps terracotta. Cost: none (a look change).
+- Sheet: `C:/Users/cp-s/AppData/Local/Temp/claude/s/329598778768/scratchpad/landmarksE/cmp_kt.jpg`.
+
 ## Open
 
-- Pots: the road stack's pots are buff in the film; the chimney helper draws them terracotta.
 - The section render's horizon is the section's terrain edge (no sea); the full build shows the sea as before.

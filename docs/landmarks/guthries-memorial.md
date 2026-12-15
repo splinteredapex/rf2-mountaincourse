@@ -48,10 +48,20 @@ Measured with `tools/view_budget.py <section> --step 25` on section builds with 
 `C:/Users/cp-s/AppData/Local/Temp/claude/s/329598778768/scratchpad/landmarksD/`: `sheet_guthrie.jpg`
 (photograph | before | after), `before/b_42985s.png`, `after/a_42985s.png`, `web/guthrie_geograph37732.jpg`.
 
+## Pass E (15 Dec): seated platform, beehive cairn
+
+- `scenery.guthrie_seat` (a second entry, `switch: [remodel_guthrie, guthrie_seat]`): the platform sits on the mean
+  ground under its corners plus 0.1 m (`platform_seat: mean`, `pipeline/landmark_models.py` `_cairn_pillar`) instead
+  of the highest corner, so the road face no longer shows about 1.5 m of stone; the cairn is a dome
+  (`profile: dome`, `dome_p: 2.2`, top radius 0.55 m, seven rings, jitter 0.14), more beehive than cone.
+  SEEN 2023 onboard 903.2-903.5 s: the platform near the ground with a low wall, the dark rubble cairn under the
+  pillar. ESTIMATED: the dome's shape.
+- **The cabin was not changed**: the 2023 onboard at 902.5 s shows a dark green flat-roofed container by the parked
+  cars and no stone shelter with a pyramid roof. The shelter in the photograph is older or out of the film's view.
+- Cost (e_gu on vs off): +50 triangles, objects unchanged.
+- Sheet: `C:/Users/cp-s/AppData/Local/Temp/claude/s/329598778768/scratchpad/landmarksE/cmp_gu.jpg` (with the film frames 903.35 s and 902.5 s).
+
 ## Open
 
-- The ground falls towards the road here, so the platform's road face shows about 1.5 m of stone; the photograph
-  shows the platform nearly at road level. A terrain cut (or a lower platform) would fix it.
-- The small building beside it is a brown race-day cabin (raceday survey 43,024 R, "green cabin/container"); the
-  photograph shows a stone shelter with a pyramid slate roof there. Not changed.
-- The cairn still reads a little conical at a distance; a rounder top (more rings near the top) would help.
+- The cabin is drawn brown-dark; the 2023 film shows it dark green.
+- A stone shelter with a pyramid roof (photograph) needs a dated source before it is modelled.

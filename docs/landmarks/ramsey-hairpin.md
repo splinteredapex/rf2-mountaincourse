@@ -48,10 +48,22 @@ Measured with `tools/view_budget.py <section> --step 25` on section builds with 
 (film 806.6 s | before | after, the last two from 9 m up with the trees hidden, since at rider height the bank and
 trees hide every house in both builds), `before/b_hp_high.png`, `after/a_hp_high.png`, `hp_look_cmp.jpg`.
 
+## Pass E (15 Dec): edge and roofs
+
+- **Edge 39,178-39,262 m R** (`scenery.hairpin_edge_film`, `config/course.yaml` survey_edge_fixes and
+  survey_tree_fixes): the tall ivy bank became the dry-stone wall the 2023 onboard shows. 39,178-39,205 low with a
+  clipped hedge to 1.2 m, 39,205-39,228 at 1.1 m, 39,228-39,262 at 1.0 m with a hedge to 1.5 m; the canopy row
+  thinned to five trees (a sycamore, a cordyline, a cherry and two hawthorns) placed where the film shows trees, so the
+  bungalows show over the wall. SEEN: the wall, its height against the riders, the gaps. ESTIMATED: the exact heights,
+  the tree species and places.
+- **Roofs** (`scenery.tile_dark_brown`): the five Hairpin bungalows and the Hillberry bungalow swap `tile_brown` for a
+  new family-only look `tile_dark_brown` (0.30, 0.22, 0.19) through the entry's `looks_when`. The film's roofs sample
+  about 135, 125, 122 (Hairpin) and 145, 124, 98 (Hillberry); `tile_brown` drew about 160, 144, 107. ESTIMATED value.
+  The lap's other `tile_brown` roofs are unchanged.
+- Cost (section e_hp on vs off): -200 triangles in the build, objects unchanged; worst view +142 triangles.
+- Sheet: `C:/Users/cp-s/AppData/Local/Temp/claude/s/329598778768/scratchpad/landmarksE/cmp_hp.jpg` (off left, on right, at 39,175, 39,200 and 39,240).
+
 ## Open
 
-- **The right-hand edge 39,170-39,260 m is too tall**: a high ivy bank with trees where the film shows a dry-stone
-  wall about a metre high with the bungalows visible beyond. This hides the remodel from the rider; it belongs to the
-  edge survey (`data/`), not to the landmark entries.
-- `tile_brown` renders lighter (tan) than the film's dark brown.
+- The wall's stone texture reads lighter than the film's dark, weathered wall (lap-wide stone look, unchanged).
 - The deck rail, the palm and the red sponsor board are not modelled.

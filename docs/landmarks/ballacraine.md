@@ -76,8 +76,17 @@ Section lmc_bc (12.00-12.50 km). Section builds `lmc_*` (on: switch true; off: s
 - Whole section: 282 objects, 626,439 triangles against 282 and 626,801 off: -362 triangles, no new objects.
 - Worst 180-degree view (12,050 m): 378,222 triangles against 378,584 (-362); 215 objects either way.
 
+## Pass E (15 Dec): details
+
+`scenery.ballacraine_details`:
+- A black lantern on a short arm right of the hotel door (`front_boxes`, new in the `inn` model). SEEN 249.8 s.
+- The cottage's climbing plant: a dark green mass beside the door and a lower one over it (door_green boxes, not
+  foliage). SEEN 249.0-249.3 s. Mostly hidden behind the survey hedge in the build.
+- The terrace's screen drawn as six dark slats (felt_dark) with gaps instead of a solid steel-grey parapet.
+  SEEN 250.4-250.6 s. ESTIMATED: sizes, the board count.
+- Cost (e_bc on vs off): +328 triangles, +1 object.
+- Sheet: `C:/Users/cp-s/AppData/Local/Temp/claude/s/329598778768/scratchpad/landmarksE/cmp_bc.jpg`.
+
 ## Open items
 
-- The lantern on the hotel's front by the door (SEEN, 249.8 s) is not modelled.
-- The terrace's dark slatted screen is a plain steel-grey parapet. A slatted look would be closer.
-- The cottage's climbing plant over the red door is not modelled.
+- The hedge in front of the cottage stands taller in the build than the film's clipped hedge on a low red wall.

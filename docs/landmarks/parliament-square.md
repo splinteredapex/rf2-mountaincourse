@@ -69,11 +69,20 @@ Measured with `tools/view_budget.py <section> --step 25` on section builds with 
 (film 775.5 s | before | after), `sheet_ps_exit.jpg` (film 777.2 s | before | after), `before/b_th2.png`,
 `after/a_th2.png`, `before/b_ex.png`, `after/a_ex.png`, `film/c_townhall.jpg`.
 
+## Pass E (15 Dec)
+
+- `scenery.ps_swan_wall`: the Swan's corner wall (38,146-38,169 R) is white-painted render 1.2 m high with the
+  LEZAYRE ROAD street plate (white board, black letters, 1.15 x 0.32 m at 38,153 R); the edge rule's grey wall there
+  becomes pavement only (survey_edge_fixes 38,140-38,170 R). SEEN 2023 onboard 775.3-775.8 s (whitewashed rubble,
+  the plate). ESTIMATED: the wall's line and height.
+- `scenery.ps_hall_no_wall`: no low wall in front of the Town Hall (38,126-38,192 L pavement only); the film shows
+  yellow barriers only (773-779 s).
+- Cost (e_ps on vs off): -1,624 triangles in the build, objects unchanged; the busiest view +2 objects median.
+- Sheet: `C:/Users/cp-s/AppData/Local/Temp/claude/s/329598778768/scratchpad/landmarksE/cmp_ps.jpg`.
+
 ## Open
 
 - The Kestrel fascia panel needs the texture step's brand atlas (a full build); section renders with the 0.30
   textures show the red band without the lettering.
-- The Swan's corner wall at the entry reads as pale stone blocks; the film shows white paint with a LEZAYRE ROAD plate.
-  Not changed (another entry's model).
-- A grey low wall stands in front of the hall where the film shows yellow race barriers only.
 - Some pastel houses on the streets north-east of the square remain (outside the matched stretch).
+- The Swan's wall is drawn smooth white render; the film shows whitewashed rubble.

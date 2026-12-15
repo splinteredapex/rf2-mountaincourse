@@ -86,13 +86,20 @@ Section lmc_gb (9.10-9.75 km). Section builds `lmc_*` (on: switch true; off: swi
 - Whole section: 325 objects, 669,412 triangles against 325 and 667,560 off: +1,852 triangles (turrets, merlons, the back ranges and the board), no new objects.
 - Worst 180-degree view (9,175 m): 399,248 triangles against 397,374 (+1,874); 239 objects against 238.
 
+## Pass E (15 Dec): the terrace
+
+- `scenery.greeba_terrace`: a coped stone retaining wall and terrace (block rect [11.0, 36.5, -4.5, 11.9], stone_manx,
+  flat top behind a 0.6 m parapet with stone coping), and every block of the house seated on its own ground (`seat:
+  own`, new in `pipeline/landmark_pubs.py`) instead of the outline's highest point, so the house reads as two
+  storeys on a levelled terrace with a retaining wall of about 3 m below it, not a two-storey blank base.
+  SEEN: the levelled terrace in the 2006 photograph (Geograph 105936). ESTIMATED: the terrace's extent and height.
+  `false` = the staging-0.33 blocks.
+- Cost (e_gb on vs off): +68 triangles, objects unchanged.
+- Sheet: `C:/Users/cp-s/AppData/Local/Temp/claude/s/329598778768/scratchpad/landmarksE/cmp_gb.jpg` (trees hidden, raised camera).
+
 ## Open items
 
-- The hillside drops about two storeys across the outline, so the road-side walls show a tall blank base under the
-  ground floor. The real house stands on a levelled terrace. A terrace or retaining wall in front would read
-  better; it would be a ground change, so it is left for review.
+- The range up the slope to the right of the castle (a separate map building) still shows tall blank walls.
 - The "barn" 980def70 at 9,366 m R (timber_dark, flat) reads as a big brown wall up the bank. It may be the
   castle's converted stable block; it was left unchanged.
-- First placed 0.45 m out, the board sat inside the wall (the wall face is 0.2-0.3 m out, battered); at 0.1 m its
-  posts cut through the race-day hoarding. It now stands 0.24 m out and 1.15 m up (render `a13_9397_…`); check it in
-  the game.
+- The name board stands 0.24 m out and 1.15 m up (render `a13_9397_…`); check it in the game.
