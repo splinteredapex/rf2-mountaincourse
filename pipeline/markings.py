@@ -371,14 +371,30 @@ class Paint:
         src = []
         survey = self.c.get("use_paint_survey", True) and spath.exists()
         self.survey = survey
+        # markings.paint_car2022 (15 Dec 2026, docs/film-2022-car.md "Paint changes applied"): the 2022 road-car film's
+        # paint rows are drawn only where a change was checked against the 2023 frame at the same station and tagged
+        # "[car2022 paint]" (data/paint_survey_additions.csv); they are drawn last, so they win there. Its other rows
+        # are never drawn (newer films win). The same switch retires the film-log rows it showed to be misplaced.
+        car22 = bool(self.c.get("paint_car2022", True))
+        retire = {(float(a_), float(b_), m_) for a_, b_, m_ in (self.c.get("paint_car2022_retire") or [])} if car22 else set()
+        self.stats["paint_car2022_rows"] = 0
         if path.exists():
             for r in csv.DictReader(path.open(encoding="utf-8")):
+                if (float(r["station_from_m"]), float(r["station_to_m"]), r["marking"]) in retire:
+                    self.stats["paint_car2022_log_rows_retired"] = self.stats.get("paint_car2022_log_rows_retired", 0) + 1
+                    continue
                 if not (survey and r["marking"] in self.SURVEYED_ITEMS):
-                    r["_src"] = 0
+                    r["_src"], r["_c22"] = 0, 0
                     src.append(r)
         if survey:
             kerb_pass = self.c.get("kerb_pass_14dec", True)
             for r in csv.DictReader(spath.open(encoding="utf-8")):
+                r["_c22"] = 0
+                if r.get("film") == "video_car2022":
+                    if not (car22 and "[car2022 paint]" in (r.get("notes") or "")):
+                        continue
+                    r["_c22"] = 1
+                    self.stats["paint_car2022_rows"] += 1
                 if not kerb_pass and "[kerb pass 14 Dec]" in (r.get("notes") or ""):
                     continue            # markings.kerb_pass_14dec: false = the paint as 0.26.0
                 # markings.nook_kerb_029 (review-v0.27.0 finding 8): the Nook's painted kerb as the film shows it, without
@@ -409,7 +425,18 @@ class Paint:
             on = (ref >= a) & (ref <= b) if b >= a else (ref >= a) | (ref <= b)
             if on.any():
                 out.append((length, r, on))
-        return sorted(out, key=lambda x: (x[1]["_src"], -x[0]))
+        # a single item the 2022 film placed (tagged: an arrow, or a line across the course) replaces the other films'
+        # item of that kind within 20 m (Handley's, Bishopscourt and Crosby arrows; the Ballacraine stop line)
+        def one_off(r):
+            return r.get("kind") == "arrow" or (r.get("kind") == "give_way" and r.get("side") == "C")
+        c22_items = [(r["kind"], float(r["station_from_m"])) for _, r, _ in out if r["_c22"] and one_off(r)]
+        if c22_items:
+            keep = [x for x in out if x[1]["_c22"] or not x[1]["_src"] or not one_off(x[1])
+                    or min((abs(float(x[1]["station_from_m"]) - s_) for k_, s_ in c22_items if k_ == x[1]["kind"]),
+                           default=1e9) > 20]
+            self.stats["paint_car2022_items_replaced"] = len(out) - len(keep)
+            out = keep
+        return sorted(out, key=lambda x: (x[1]["_src"], x[1]["_c22"], -x[0]))
 
     def give_way_widths(self, side):
         """Rows of side-road mouths on `side` (L or R) that a film shows with the give-way line the whole way
@@ -913,6 +940,8 @@ class Paint:
             st = self.sc.st[min(max(int(i), 0), self.n - 1)]
             root = getattr(self.sc, "work", self.sc.root)
             for r in csv.DictReader((root / "data/road_paint_survey.csv").open(encoding="utf-8")):
+                if r.get("film") == "video_car2022" and "[car2022 paint]" not in (r.get("notes") or ""):
+                    continue                                   # the 2022 film's rows count only where applied
                 if r["kind"] == "crossing" and abs(float(r["station_from_m"]) - st) <= 30:
                     self.stats["map_zebras_skipped_surveyed"] = self.stats.get("map_zebras_skipped_surveyed", 0) + 1
                     return
