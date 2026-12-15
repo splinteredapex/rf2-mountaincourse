@@ -575,6 +575,38 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   arched door, as the 2023 onboard shows it (483.2-484.0 s); was the inn model with square windows.
   #   docs/landmarks/kirk-michael.md
   remodel_km_bank: true
+  # Landmark pass G (15 Dec 2026, docs/landmarks/): each false = that change off, as staging-0.34.
+  # house_family_looks: a semi_1930s palette weight may name a look drawn only with a textured family (tile_dark_brown);
+  #   before, house_types._pick dropped it without a word (Bedstead's roofs). Unknown looks are now reported.
+  house_family_looks: true
+  # bedstead_dark_tile: the Bedstead estate's roofs in tile_dark_brown, the film's dark grey-brown concrete tile
+  #   (2023 onboard 1220.3-1222.7 s); false = tile_brown as pass F
+  bedstead_dark_tile: true
+  # bedstead_chalets: 59,255 and 59,270 R drawn as chalet bungalows (eaves at one storey, steep roof, a front gable and
+  #   dormers), as the film shows them (1221.6, 1222.6 s); false = two storeys as pass F. docs/landmarks/bedstead.md
+  bedstead_chalets: true
+  # may_hill_greige: the May Hill terrace in render_greige (a taupe-grey render, 2023 onboard 784-787 s) in place of the
+  #   pinker render_mauve. docs/landmarks/may-hill.md
+  may_hill_greige: true
+  # km_bank_edge: Kirk Michael's former bank at the pavement behind the race barrier, no stone wall in front
+  #   (23,112-23,137 L; 2023 onboard 483.2-484.0 s), and its pale quoins drawn. docs/landmarks/kirk-michael.md
+  km_bank_edge: true
+  # ballaugh_right_parapet_clear: no race board along Ballaugh Bridge's right parapet (27,492-27,510 R): the film shows
+  #   it bare at the kerb, the Metzeler boards beyond at the Raven (564.4-565.9 s); false = the board, as pass F
+  ballaugh_right_parapet_clear: true
+  # ballaugh_triangle: the small red warning triangle tied to that railing (data/signs_manual.csv 27,500 R); false = none
+  ballaugh_triangle: true
+  # sulby_bridge_v2: Sulby Bridge's parapet in the film's red-brown sandstone rubble with a slab coping and the
+  #   black-and-white kerb, no rule boards on it, and the survey's second grey wall behind it dropped (2023 onboard
+  #   649.3-651.1 s). docs/landmarks/sulby-bridge.md
+  sulby_bridge_v2: true
+  # bray_churches: the top of Bray Hill (300-400 L) as the 2023 onboard shows it (19.6-20.4 s): the mapped "Saint
+  #   Andrews" a one-storey flat-roofed cream hall (was a two-storey rubble church with a spire), St Ninian's tower
+  #   large and dark grey (was 22 m, 5.5 m, warm stone). docs/landmarks/bray-hill.md
+  bray_churches: true
+  # signpost_bungalows: Signpost Corner's houses (58,800-58,960) as the bungalows and chalet the 2023 onboard shows
+  #   (1208.7-1210.2 s); was two-storey houses on the left. docs/landmarks/signpost-to-governors.md
+  signpost_bungalows: true
   # Colour words in a film building row's clause about garden flowers or shrubs are not the house's paint (Ago's Leap
   # 1,477 R "grey slate bungalow below road level, pink flowers" drew a pink bungalow; the only such row on the lap).
   # false = as 0.27.0.
@@ -705,6 +737,18 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   marquees: {enabled: true, ids: [5aba0f7c, 87ee44cf], module_m: 5.5, pitch_deg: 32, roof: canvas_white}
   survey_edge_wall_behind: true   # a fix's wall_behind (a wall and boards on its bank's top); false = 0.25.0
   survey_edge_fixes:
+    # Kirk Michael, the former bank (15 Dec, landmark pass G; switch km_bank_edge). The Harrison row 23,113-23,193 L
+    # ("low dry-stone wall at bottom-left", setback 1, 395.8 s) drew a stone wall across the bank's front. SEEN 2023
+    # onboard 483.2-484.0 s (crop z_bank2): the bank stands at the back of the pavement behind the blue race barrier,
+    # its steps on the pavement; the 2023 row 23,122-23,146 says "pavement then open paved area". The wall resumes
+    # past the bank (2023 row 23,146-23,168 "rubble wall ~1.2 m").
+    - {from_m: 23113, to_m: 23146, side: L, value: pavement_only, switch: km_bank_edge,
+       why: "Kirk Michael former bank at the pavement, no wall in front (2023 onboard 483.2-484.0 s; landmark pass G)"}
+    # Sulby Bridge, right (15 Dec, landmark pass G; switch sulby_bridge_v2): the rows 32,253-32,300 R ("stone wall",
+    # "dry stone wall behind black and white kerb") are the bridge's own parapet, which the bridges entry now draws in
+    # the film's red-brown sandstone with its coping and kerb; the survey drew a second grey rubble wall there.
+    - {from_m: 32253, to_m: 32300, side: R, value: pavement_only, switch: sulby_bridge_v2,
+       why: "Sulby Bridge right: the parapet is the bridges entry's (2023 onboard 649.3-651.1 s; landmark pass G)"}
     # Ballaugh Bridge, left (15 Dec, landmark pass F; switch ballaugh_bridge_v2). The 2023 row 27,477-27,520 L ("white
     # railings on low stone wall with black-white kerb") is the bridge's own parapet, which the bridges entry draws at the
     # kerb; the survey drew it a second time a metre back on a stone wall. SEEN 2023 onboard 563.6-564.7 s: one railing
@@ -1293,18 +1337,51 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
                  # below; the back row takes this palette. ESTIMATED: the range ends, the weights, the gable form.
                  {from: 59160, to: 59335, side: R, switch: bedstead_estate, bay_gable: true, semis_as: detached,
                   walls: {render_white: 2.0, pebbledash_buff: 1.5, brick_red: 1.5, render_cream: 1.0},
-                  roofs: {tile_brown: 4.0, tile_dark_brown: 1.0}}]
+                  roofs: {tile_brown: 4.0, tile_dark_brown: 1.0},
+                  # pass G (switch bedstead_dark_tile): every roof in the film's dark grey-brown concrete tile, not the
+                  # light tan tile_brown (SEEN 2023 onboard 1220.3-1222.7 s, crops z_bed: all the estate's roofs one
+                  # dark brown-grey). Needs house_family_looks to draw tile_dark_brown from the weights.
+                  looks_when: {switch: bedstead_dark_tile, swap: {tile_brown: tile_dark_brown}}},
+                 # Signpost Corner (15 Dec, landmark pass G; switch signpost_bungalows, docs/landmarks/signpost-to-governors.md).
+                 # SEEN 2023 onboard 1208.7-1210.2 s: both sides of the corner are 1960s-80s bungalows, white and cream
+                 # render with front gables under brown and grey concrete tile, on a grass bank on the left (the crowd
+                 # sits on it); the build drew two-storey Georgian and red-tile houses on the left (58,823, 58,891,
+                 # 58,924 L). ESTIMATED: the range ends, the palette's weights.
+                 {from: 58800, to: 58960, side: B, switch: signpost_bungalows, as_bungalow: true,
+                  walls: {render_white: 2.0, render_cream: 2.0, pebbledash_buff: 1.0},
+                  roofs: {tile_dark_brown: 2.0, tile_brown: 1.5, tile_grey: 1.5}}]
         types:
           # Bedstead (landmark pass F, switch bedstead_estate): the near row, 18-28 m from the edge, read house by house
           # off the 2023 onboard (1221.0-1222.7 s, left to right as the rider passes). SEEN: render or brick, the brown
           # tile, the timbered gables. ESTIMATED: which mapped house is which (the order along the road), +-1 house.
-          - {station_m: 59187, side: R, tol_m: 5, max_edge_m: 30, type: detached, tudor: true, wall: render_white, roof: tile_brown, switch: bedstead_estate}
-          - {station_m: 59206, side: R, tol_m: 5, max_edge_m: 25, type: detached, tudor: true, wall: render_white, roof: tile_brown, switch: bedstead_estate}
-          - {station_m: 59227, side: R, tol_m: 5, max_edge_m: 25, type: detached, tudor: true, wall: pebbledash_buff, roof: tile_brown, switch: bedstead_estate}
-          - {station_m: 59240, side: R, tol_m: 5, max_edge_m: 25, type: detached, wall: brick_red, roof: tile_brown, switch: bedstead_estate}
-          - {station_m: 59255, side: R, tol_m: 5, max_edge_m: 25, type: detached, tudor: true, wall: render_cream, roof: tile_brown, switch: bedstead_estate}
-          - {station_m: 59270, side: R, tol_m: 5, max_edge_m: 25, type: detached, wall: brick_red, roof: tile_brown, switch: bedstead_estate}
-          - {station_m: 59292, side: R, tol_m: 5, max_edge_m: 25, type: detached, wall: render_white, roof: tile_brown, switch: bedstead_estate}
+          # pass G (switch bedstead_chalets): 59,255 and 59,270 are chalet bungalows, eaves at one storey under a steep
+          # roof, a front gable (mock-Tudor at 59,255, brick at 59,270) and dormers (SEEN 2023 onboard 1221.6 s, the
+          # white house with the timbered gable and low eaves; 1222.6 s, the red-brick one). ESTIMATED: which mapped house
+          # is which (+-1 house, as pass F), pitch 42 degrees, the dormers. Listed first: the first match wins.
+          - {station_m: 59255, side: R, tol_m: 5, max_edge_m: 25, type: detached, tudor: true, wall: render_white, roof: tile_brown,
+             chalet: {pitch_deg: 42}, switch: [bedstead_estate, bedstead_chalets],
+             looks_when: {switch: bedstead_dark_tile, swap: {tile_brown: tile_dark_brown}}}
+          - {station_m: 59270, side: R, tol_m: 5, max_edge_m: 25, type: detached, wall: brick_red, roof: tile_brown,
+             chalet: {pitch_deg: 40}, switch: [bedstead_estate, bedstead_chalets],
+             looks_when: {switch: bedstead_dark_tile, swap: {tile_brown: tile_dark_brown}}}
+          # Signpost Corner, right (pass G, switch signpost_bungalows): the chalet bungalow with the mock-Tudor gable
+          # behind the brown timber fence (SEEN 2023 onboard 1209.4 s). ESTIMATED: that it is the mapped 58,926 R.
+          - {station_m: 58926, side: R, tol_m: 6, max_edge_m: 30, type: detached, tudor: true, wall: render_cream,
+             roof: tile_dark_brown, chalet: {pitch_deg: 40}, switch: signpost_bungalows}
+          - {station_m: 59187, side: R, tol_m: 5, max_edge_m: 30, type: detached, tudor: true, wall: render_white, roof: tile_brown, switch: bedstead_estate,
+             looks_when: {switch: bedstead_dark_tile, swap: {tile_brown: tile_dark_brown}}}
+          - {station_m: 59206, side: R, tol_m: 5, max_edge_m: 25, type: detached, tudor: true, wall: render_white, roof: tile_brown, switch: bedstead_estate,
+             looks_when: {switch: bedstead_dark_tile, swap: {tile_brown: tile_dark_brown}}}
+          - {station_m: 59227, side: R, tol_m: 5, max_edge_m: 25, type: detached, tudor: true, wall: pebbledash_buff, roof: tile_brown, switch: bedstead_estate,
+             looks_when: {switch: bedstead_dark_tile, swap: {tile_brown: tile_dark_brown}}}
+          - {station_m: 59240, side: R, tol_m: 5, max_edge_m: 25, type: detached, wall: brick_red, roof: tile_brown, switch: bedstead_estate,
+             looks_when: {switch: bedstead_dark_tile, swap: {tile_brown: tile_dark_brown}}}
+          - {station_m: 59255, side: R, tol_m: 5, max_edge_m: 25, type: detached, tudor: true, wall: render_cream, roof: tile_brown, switch: bedstead_estate,
+             looks_when: {switch: bedstead_dark_tile, swap: {tile_brown: tile_dark_brown}}}
+          - {station_m: 59270, side: R, tol_m: 5, max_edge_m: 25, type: detached, wall: brick_red, roof: tile_brown, switch: bedstead_estate,
+             looks_when: {switch: bedstead_dark_tile, swap: {tile_brown: tile_dark_brown}}}
+          - {station_m: 59292, side: R, tol_m: 5, max_edge_m: 25, type: detached, wall: render_white, roof: tile_brown, switch: bedstead_estate,
+             looks_when: {switch: bedstead_dark_tile, swap: {tile_brown: tile_dark_brown}}}
           - {station_m: 1395, side: L, tol_m: 4, max_edge_m: 15, type: detached, form: modern, wall: render_cream, roof: tile_brown,
              modern: {balcony_share: 0.0}}
           - {station_m: 1399, side: R, tol_m: 4, max_edge_m: 30, type: detached, tudor: true, wall: render_white, roof: tile_brown}
@@ -1762,6 +1839,19 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     tone_var: 0.08
     sub: 4                # each 2 m segment of a scar cut in 4 along, so its edges break at 0.5 m
     fine: 0.30            # how far those 0.5 m breaks move the edges, x the scar's half-height
+  # Earth on lowland sod banks (15 Dec, landmark pass G; docs/scenery.md "Earth on lowland sod banks"): the film survey's
+  # red-earth notes on sod banks below the Mountain (32,703-33,781 R, 41,343-41,581 L, 57,910-57,948 R) were not drawn;
+  # mountain_scars covers only the Mountain's cut banks. Rows in data/lowland_scars.csv, each checked against the frames
+  # (basis and source per row). The Harrison film's grade turns brown to red, so kind `red` is the Mountain's red tint
+  # of moor_earth (a warm brown in true light). Drawn on the rounded sod bank's road faces (pipeline/scenery.py _wall,
+  # bank_round): band foot = the steep lower face, face = it and the battered face above; the top stays turf.
+  # ESTIMATED: patch places, lengths, which band. enabled: false = no earth on lowland banks, as staging-0.34.
+  lowland_scars:
+    enabled: true
+    data: data/lowland_scars.csv
+    material: moor_earth
+    kinds: {red: [0.56, 0.48, 0.48]}
+    len_m: [3.0, 9.0]
   # The toe of the Mountain's cut banks (15 Dec, same pass): the faces (moor_bank, moor_earth) took the wall-foot contact
   # darkening (contact_ao.objects Walls: x0.65 at the foot fading to 1 at 1.0 m, a ring at 0.4 m) and the verge at the toe
   # the bank-foot darkening (ground `hedges`: x0.45 at the toe, 1.2 m fall-off): a dark band along the foot of every cut

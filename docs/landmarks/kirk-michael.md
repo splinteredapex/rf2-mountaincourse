@@ -69,8 +69,16 @@ There is no new texture.
 
 `C:/Users/cp-s/AppData/Local/Temp/claude/s/329598778768/scratchpad/landmarksF/sheet_kirk_michael.jpg`.
 
+## Pass G (15 Dec 2026)
+
+- **The bank at the pavement** (switch `km_bank_edge`): a `survey_edge_fixes` row makes 23,113-23,146 L
+  pavement only, so no stone wall is drawn in front of the former bank; the blue race barrier stands at the kerb as
+  before. SEEN: the bank's front at the back of the pavement (2023 onboard, pass F crops).
+- **Quoins**: pale stone blocks (`sill_stone`) alternating 0.5 m and 0.3 m wide, 0.3 m high, up both corners of the
+  front and the ends (panels with `switch: km_bank_edge`). SEEN: pale quoins at the corners. ESTIMATED: block sizes
+  and count.
+- Cost: +1 object, -3.9 k triangles in the section (the wall goes).
+
 ## Open
 
-- The film shows the bank at the pavement behind the blue race barrier. The build keeps a stone wall in front:
-  check the edge at 23,115-23,135 L.
-- The pale quoins are not drawn.
+- The quoins are flat panels; check they do not flicker on the render in the game.

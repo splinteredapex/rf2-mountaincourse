@@ -1840,7 +1840,8 @@ class Dressing:
         # a clip may say `draw: fence_wire`: there the run is drawn as the permanent posts and wire the film shows
         # instead of the typed kind (the Bungalow, 0.23.x: the 2025 row's tape where the 2023 film shows posts and wire)
         clips = [(float(k_["from_m"]), float(k_["to_m"]), k_["side"], set(k_.get("kinds") or []), k_.get("draw"))
-                 for k_ in c.get("clip") or [] if k_.get("enabled", True)]
+                 for k_ in c.get("clip") or [] if k_.get("enabled", True)
+                 and (not k_.get("switch") or (sc.c.get(k_["switch"], True) is not False))]   # pass G: own switch
         for q, a, b, side_, kind, mat, hcl, sbk, notes, src in rows:
             a, b = min(a, b), max(a, b)
             for sd in ("L", "R") if side_ == "B" else (side_,):
