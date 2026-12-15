@@ -1,6 +1,6 @@
 # Handoff between the cloud build and the Windows test
 
-## 15 Dec, early hours: read this first (0.29.0 in ModDev; 0.32.0 built; 0.33.0 building, everything on)
+## 15 Dec, morning: read this first (0.29.0 in ModDev; 0.33.0 ready; 0.34.0 built, checks running)
 
 **Exports only on Chris's word** (CLAUDE.md). 0.29.0 stays in ModDev. Chris is at the gaming PC 15 Dec night: when he
 says so, export and install the newest good build (0.33.0 if it checks out), then he runs `docs/lighting-test.md`
@@ -31,7 +31,9 @@ build during the export (it reads build/lap ~1 h 50); (3) rF2 closed; (4) `pytho
 `out/logs/export_v0.33.0.log`, expect "GMT done", "PBR: 90 material files", no "GMT OVER LIMIT"; (5) first load with
 `+trace=3`, exit cleanly; crash after `ps30_IBLStandard` -> `windows/ibl_switch.py --legacy all`. Audit scripts:
 scratchpad `preflight/run_all.sh <build> <tag>`.
-**Cards for Chris:** which build to export (review-v0.33.0 recommends 0.33.0 if 0.34.0 is not checked by then; 0.34.0 removes the dark squares behind bank plants); no rule people where both films say nobody (built ON; ~220 fewer); clipped hedges when any film says so (ON); coping on edge only where seen (ON); Signpost hand-in-shield emblem reproduced (ON, `signpost_shields`); DXT1 albedo one-material test (`albedo_dxt1: [stone_wall]`, off).
+**Chris's cards (15 Dec morning):** export 0.34.0 tonight if its film check and pre-flight pass, else 0.33.0; keep no rule
+people where both films say nobody; keep clipped hedges when any film says so and coping only where seen; reproduce
+the Signpost hand-in-shield. Still open: DXT1 albedo one-material test (`albedo_dxt1`, off).
 **Waiting on Chris (15 Dec night):** export word; lighting test; fps run; moor brightness, kerb black, Nook bales, tree
 crowns, ivy, hedge and bank faces in game; Street View of 8 direction signs + 34,938 speed limit.
 
