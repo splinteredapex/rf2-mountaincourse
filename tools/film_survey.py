@@ -39,7 +39,16 @@ ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / "work"
 STEP = 20.0                    # metres of lap between frames
 SHEET = 6                      # frames to a sheet (3 x 2)
-FILMS = {"video_2023": "tt2023_raw.mp4", "video_harrison": "harrison_raw.mp4"}
+FILMS = {"video_2023": "tt2023_raw.mp4", "video_harrison": "harrison_raw.mp4",
+         "video_car2022": "car2022_raw.mp4"}   # road car, open roads, April 2022 (docs/film-2022-car.md)
+# per film: metres of lap between frames, frames to a sheet, sheet columns. The 2022 road-car film is slow (about
+# 65 km/h) and sharp, so it is cut every 10 m; twelve frames (4 x 3) still make about 120 m a sheet.
+FILM_STEP = {"video_car2022": 10.0}
+FILM_SHEET = {"video_car2022": (12, 4)}
+# Films whose time between anchors is a straight line (steady speed), not the AI's speed profile: a road car at
+# about 65 km/h holds its speed where a race bike would brake and accelerate 3:1, and it stops in traffic, which no
+# speed model knows; so its anchors are dense (median 430 m apart) and bracket every stop (docs/film-2022-car.md).
+STEADY = {"video_car2022"}
 OUT = WORK / "survey_out"            # one CSV per agent stretch
 PAINT_OUT = WORK / "paint_out"
 ROAD_CLASSES = {"trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"}
@@ -83,10 +92,14 @@ def time_at(stations, anc, model):
 
 
 def cmd_place(a):
-    model = lap_model()
     anc = anchors(a.film)
-    st = np.arange(anc[0, 0], anc[-1, 0], STEP)
-    t = time_at(st, anc, model)
+    step = FILM_STEP.get(a.film, STEP)
+    # A film with its own step keeps the last anchor's station as a frame too (car2022: 0-59,870 m inclusive).
+    st = np.arange(anc[0, 0], anc[-1, 0] + (step / 2 if a.film in FILM_STEP else 0), step)
+    if a.film in STEADY:
+        t = np.interp(st, anc[:, 0], anc[:, 1])
+    else:
+        t = time_at(st, anc, lap_model())
     d = WORK / a.film / "survey"
     d.mkdir(parents=True, exist_ok=True)
     with open(d / "place.csv", "w", newline="") as f:
@@ -133,15 +146,16 @@ def cmd_sheets(a):
     files = sorted(glob.glob(str(d / "frames" / "s_*.jpg")))
     sh = d / "sheets"
     sh.mkdir(exist_ok=True)
-    W, H = 800, 450
+    per, cols = FILM_SHEET.get(a.film, (SHEET, 3))
+    W, H = (800, 450) if cols == 3 else (640, 360)
     n = 0
-    for k in range(0, len(files), SHEET):
-        group = files[k:k + SHEET]
-        img = Image.new("RGB", (3 * W, 2 * (H + 26)), "black")
+    for k in range(0, len(files), per):
+        group = files[k:k + per]
+        img = Image.new("RGB", (cols * W, -(-per // cols) * (H + 26)), "black")
         dr = ImageDraw.Draw(img)
         for j, f in enumerate(group):
             s_ = int(os.path.basename(f)[2:7])
-            x, y = (j % 3) * W, (j // 3) * (H + 26)
+            x, y = (j % cols) * W, (j // cols) * (H + 26)
             img.paste(Image.open(f).resize((W, H)), (x, y + 26))
             dr.text((x + 6, y + 6), f"frame {j + 1}   station ~{s_} m   film {plan.get(s_, 0):.1f} s", fill="yellow")
         s0 = int(os.path.basename(group[0])[2:7])
@@ -473,6 +487,14 @@ def cmd_baseline(a):
     in a newly surveyed film or stretch; corrections go in data/film_anchors.csv."""
     film = a.film or sys.exit("baseline: name the film")
     rows = [r for r in split_additions(read_csv(SURVEY), additions()) if r["film"] == film]
+    if not rows:                     # a new film, not yet surveyed: the frame plan itself (labels are stations)
+        pl = sorted((float(r["t_s"]), float(r["station_m"])) for r in read_csv(WORK / film / "survey/place.csv"))
+        keep = [r for r in read_csv(ALIGN) if r["film"] != film] if ALIGN.exists() else []
+        keep += [{"film": film, "video_s": f"{t:.2f}", "label_m": f"{s_:.1f}", "station_m": f"{s_:.1f}"} for t, s_ in pl]
+        write_csv(ALIGN, ["film", "video_s", "label_m", "station_m"], keep)
+        print(f"baseline {film}: no survey rows yet; {len(pl)} knots from work/{film}/survey/place.csv "
+              f"(label = station: the frames are named by where the car is)")
+        return
     by = {}
     for r in rows:
         by.setdefault(float(r["t_from_s"]), []).append(float(r["station_from_m"]))
