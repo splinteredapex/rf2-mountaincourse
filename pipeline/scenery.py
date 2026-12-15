@@ -8563,8 +8563,10 @@ def write_obj(path: Path, lay: Layer, colours: dict, suffix: str = ""):
             else:
                 for (x, y, z), (r, g, b) in zip(mesh.v, col):
                     f.write(f"v {x:.3f} {z:.3f} {-y:.3f} {r:.3f} {g:.3f} {b:.3f}\n")
+            # veg_hedge (review-v0.34.0, 0.34.1): the hedgerow plant cards carry atlas UVs; up to 0.34.0 they took metre
+            # UVs, so each card showed a 3 x 3 block of the 4 x 4 plant atlas (the dark squares and stickers on banks).
             base_mat = mat.split("#")[0]
-            vt = mesh.vt if base_mat in ATLAS or base_mat in ("veg_crowns", "veg_clusters", "veg_shrubs", "veg_moor", "fence_wire", "bld_window", "bld_door", "bld_brand", "hedge_edge", "crowd", "marshal_wave", road_signs.MATERIAL, "race_pad", "camp_kit", "corner_boards",
+            vt = mesh.vt if base_mat in ATLAS or base_mat in ("veg_crowns", "veg_clusters", "veg_shrubs", "veg_moor", "veg_hedge", "fence_wire", "bld_window", "bld_door", "bld_brand", "hedge_edge", "crowd", "marshal_wave", road_signs.MATERIAL, "race_pad", "camp_kit", "corner_boards",
                                                      "wall_mtn_white", "shadow_dapple") or \
                 base_mat.startswith(("ad_", "af_ad_", "age_", "flag_anim")) else metre_uvs(mesh)
             # flag_anim (13 Dec, marshal pass): the flying flags' cards carry their frame atlas UVs; up to 0.20.0 they
