@@ -75,12 +75,18 @@ def _keep_coverage(alpha, target):
 # loaded in the game). True: such a map is resampled to the next multiple of 4 (UVs are normalised, so nothing moves);
 # config/materials.yaml settings.bc_multiple_of_4: false = as 0.32.0.
 BC_FIT4 = True
+# Fit to the next power of two instead (0.29.0, the last build seen in the game, had no map that was not a power of two in
+# each side, so the game's loader is untested with one; settings.bc_pow2: false = the next multiple of 4).
+BC_POW2 = True
 
 
 def _fit4(a: np.ndarray) -> np.ndarray:
     """(H, W, C) floats resampled to the next multiple of 4 in each dimension (unchanged when already one)."""
     h, w = a.shape[:2]
-    H, W = max(4, -(-h // 4) * 4), max(4, -(-w // 4) * 4)
+    if BC_POW2:
+        H, W = max(4, 1 << (h - 1).bit_length()), max(4, 1 << (w - 1).bit_length())
+    else:
+        H, W = max(4, -(-h // 4) * 4), max(4, -(-w // 4) * 4)
     if (H, W) == (h, w):
         return a
     return np.dstack([np.asarray(Image.fromarray(a[..., c].astype(np.float32), "F").resize((W, H), Image.BILINEAR))
@@ -1489,6 +1495,8 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
     S = cfg["settings"]
     global BC_FIT4
     BC_FIT4 = bool(S.get("bc_multiple_of_4", True))
+    global BC_POW2
+    BC_POW2 = bool(S.get("bc_pow2", True))
     out_dir = ROOT / "build" / section
     tex = out_dir / "textures"
     tex.mkdir(parents=True, exist_ok=True)
