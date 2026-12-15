@@ -1185,7 +1185,7 @@ class Signs:
             return self._eidx
         from scipy.spatial import cKDTree
         cf = self.c.get("sign_in_edge") or {}
-        mats = tuple(cf.get("materials", ["bank", "hedge", "stone_wall", "rock", "wall", "moor_bank"]))
+        mats = tuple(cf.get("materials", ["bank", "bank_rock", "hedge", "stone_wall", "rock", "wall", "moor_bank"]))
         hmin = float(cf.get("min_edge_h_m", 0.8))
         pts, hw, hh, mt = [], [], [], []
         for d, h, w, mat, kind, base in list(getattr(self.sc, "edge_log", []) or []):

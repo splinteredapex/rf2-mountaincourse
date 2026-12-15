@@ -1702,6 +1702,39 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # rock, linY 0.5-0.7 of the shaded road's, bare below, ferns above. ESTIMATED: one tint for every cutting, the growth.
   # enabled: false = as 0.33.0.
   rock_cutting_face: {enabled: true, tint: [0.78, 0.75, 0.66], growth: {looks: [bracken, bramble, grass], p: [0.5, 0.25, 0.25], spacing_k: 2.2, from: 0.5}}
+  # Rock-bank face (0.36, review-v0.35.0 delta 4 / plan 8; docs/scenery.md "Bank faces 0.36"): the banks the film notes call
+  # rock or moss were drawn as smooth turf (Laurel Bank 13,563-14,280 L, the 2022 car film's "moss- and ivy-covered rock
+  # bank under trees", 837.4 s; Glen Helen 15,139-15,340 L "steep earth and rock bank", "moss-covered rock face"). Now
+  # their steep lower and battered upper face (rings 0-1 of the bank section) are the mossy rock face `bank_rock`
+  # (CC0 Rock030 under moss, ivy and earth, config/materials.yaml cc0.details.rockmoss). verdure.rock_code per row:
+  # k (rock or moss: the whole lower face, the upper face where a wander passes upper_level), p (rock in patches or
+  # outcrops: wander over patch_level), f (a sod bank whose face carries ferns or ivy: the foot where a wander passes
+  # fern_level; never a hedge bank's foot). A cutting (rock_cutting) whose note names moss, ivy, ferns or growth
+  # (cutting_moss) takes it too; a bare cutting keeps its shale (rock_cutting_face). under_growth: a car2022 row (high,
+  # med) that calls a bank rock or moss gives its code to the summer sod or hedge bank that won the cell (April sees the
+  # rock under June's ferns). SEEN: the words per row; ESTIMATED: where in a patchy face the rock shows, the levels.
+  # Cost: one opaque material (no alpha); +maps of one 2048 grain. enabled: false = as 0.35.
+  rock_bank_face: {enabled: true, under_growth: true, upper_level: -0.6, patch_level: 0.15, fern_level: 0.45,
+                   cutting_moss: "moss|ivy|fern|vegetated|grass|bracken"}
+  # Bank under canopy (0.36, review-v0.33.0 finding 3 / review-v0.35.0 rank 9 carried; docs/scenery.md "Bank faces 0.36"):
+  # a sod bank, hedge bank or cutting the film note puts under trees (verdure.canopy_code: "under trees/woodland",
+  # "trees above/overhead/on top", "tunnel", "wooded", "shade", "dark"; not trees "beyond") is in their shade: its
+  # face (tint), its turf top (top_tint) and its back darker and greener, toward the films' shaded banks (2023 306 s
+  # 30, 45, 20; 322 s 29, 41, 19; G/R 1.4-1.5) and away from the lime the renders show (15,280 L 116, 134, 43).
+  # Vertex colour only; the foot of a hedge bank (already shaded) takes under_hedge_k of it. ESTIMATED: the tints (the
+  # game's tree shadows come on top). Cost: none. enabled: false = as 0.35.
+  bank_canopy_shade: {enabled: true, tint: [0.70, 0.80, 0.72], top_tint: [0.76, 0.84, 0.78], under_hedge_k: 0.5}
+  # Hedge depth (0.36, review-v0.35.0 rank 9 / plan 9, review-v0.33.0 "hedge face as a flat leaf wall"; docs/scenery.md
+  # "Bank faces 0.36"): a hedge's road face read as one planed leaf wall at 5-40 m (render 32,960 R Kerrowmoar against
+  # 2023 668.4 s: deep leaf masses, dark hollows, lit bulges). Along every film-styled hedge (plain LOD1 and its near
+  # LOD0, the same lumps) a wander of lumps lump_m apart: in a hollow the bulge and shoulder are pushed in by up to
+  # inset_m (toward the centre line, never out: the collision hulls stay inside) and their vertex colour darkened by up
+  # to hollow_dark; on a mass lightened by up to lit. Each row's vertex colour x rows (foot, bulge, shoulder, top edge)
+  # and the crown x crown: the top lit by the sky, the foot in its own shade. Clipped hedges x clipped_k (they are
+  # flatter), ragged ones x ragged_k. Vertex colour and vertex positions only: no new faces, no alpha. ESTIMATED: every
+  # size and level. enabled: false = as 0.35.
+  hedge_depth: {enabled: true, lump_m: [2.4, 1.2], inset_m: 0.18, hollow_dark: 0.30, lit: 0.08,
+                rows: [0.82, 1.0, 1.05, 1.03], crown: 1.08, clipped_k: 0.4, ragged_k: 1.2}
   # Manx banks (capture review 0.19.2 WP1, 13 Dec): hedge shells were in 43 % of the 500 captures, 2-3 m lime walls where
   # the films mostly show a sod bank about 1-1.5 m topped with gorse, bramble and low thorn. With this on:
   # - classes: the survey heights for film rows (replacing survey_heights.classes for these values): "high" (over
@@ -1856,7 +1889,13 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # under the June growth: Laurel Bank, Braddan approach), the summer class stays and is drawn on stone: its bank's face
   # all stone, an ivy face on a stone base of the height its note gives (0.4-1.2 m, else car2022_wall_base_h_m,
   # ESTIMATED). false = the summer edge as 0.34.0.
-  film: {car2022: true, car2022_wall_under_growth: true, car2022_wall_base_h_m: 0.6}
+  # car2022_wall_under_growth_scope (0.36, review-v0.35.0 plan 9; docs/scenery.md "Bank faces 0.36"): all = every cell as
+  # 0.35; toe = a sod bank keeps its June turf face, the stone only a band at its toe (car2022_wall_toe_share of the
+  # height); hedges = sod banks left out (hedges and hedge banks only). toe chosen 15 Dec: L 8,540-8,550 drew a 0.6 m
+  # bare stone face where the June 2023 frame (08525) shows only dark growth on the bank (the April 2022 frame shows the
+  # stone); R 1,800-1,840 no stone visible either way. SEEN: those two frames; the toe share is ESTIMATED.
+  film: {car2022: true, car2022_wall_under_growth: true, car2022_wall_base_h_m: 0.6, car2022_wall_under_growth_scope: toe,
+         car2022_wall_toe_share: 0.22}
   # Film edge heights end in ramps (15 Dec, review-v0.29.0 finding 5, plan 6): each data/edge_heights_film.csv run
   # tapers over length_m at each end from the height of the edge beside it (its class height or its note's; none = an
   # opening, min_share of the height), not a vertical step (Handley's wall end, Ballacrye's hedge 1.2 -> 3 m in one

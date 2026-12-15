@@ -55,7 +55,7 @@ terminal_board: {enabled: true, w_m: 0.9, h_m: 0.96, disc_m: 0.6}
 # edge's half-width). tolerance_m: a post this little past the foot is at the toe, not in the face.
 sign_in_edge: {enabled: true, min_edge_h_m: 0.8, along_m: 1.5, clear_m: 0.25, no_room_to_clearance: true, check: warn,
                on_bank_raise: true, plate_over_m: 0.1, tolerance_m: 0.1,
-               materials: [bank, hedge, stone_wall, rock, wall, moor_bank]}
+               materials: [bank, bank_rock, hedge, stone_wall, rock, wall, moor_bank]}
 footway_offset_m: 0.5          # from the kerb where there is a pavement
 mount_height_m: 1.15           # lower edge of the lowest plate above the ground, on a verge
 footway_height_m: 2.1          # over a pavement (headroom)

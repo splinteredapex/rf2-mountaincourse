@@ -1918,6 +1918,24 @@ class Scenery:
                 return True
         return False
 
+    def _hedge_lumps(self, s, seed, clipped, style="-"):
+        """hedge_depth (0.36, review-v0.35.0 rank 9 / plan 9 "hedge face as a flat leaf wall"): the hedge face as masses
+        of foliage, not a planed wall. Along the hedge (distance s, metres) a wander of lumps lump_m apart: where it is
+        low the face is a hollow (pushed in by inset_m, darkened by hollow_dark), where it is high a lit mass (lit). The
+        same seed gives the plain hedge (LOD1) and its near LOD0 the same lumps. Returns (hollow 0..1, mass 0..1,
+        config) or None when off. SEEN (2023 onboard 668.4 s Kerrowmoar 32,960 R, 176.7 s 8,400 R): deep, uneven leaf
+        masses with dark hollows and lit bulges, no plane. ESTIMATED: every size and level."""
+        hd = self.c.get("hedge_depth") or {}
+        if not hd.get("enabled", False) or len(s) < 2:
+            return None
+        rr = rng_for(("hedge_lump", *seed))
+        lm = hd.get("lump_m", [2.4, 1.2])
+        w_ = verdure.wander(s, rr, float(lm[0]), 1.0) + 0.5 * verdure.wander(s, rr, float(lm[1]), 1.0)
+        k_ = float(hd.get("clipped_k", 0.4)) if clipped else float(hd.get("ragged_k", 1.2)) if style == "r" else 1.0
+        hollow = np.clip(np.clip(-w_ * 1.1 - 0.15, 0.0, 1.0) * k_, 0.0, 1.0)
+        mass = np.clip(np.clip(w_ * 1.1 - 0.15, 0.0, 1.0) * k_, 0.0, 1.0)
+        return hollow, mass, hd
+
     def _near_hedge(self, m, d, z, hk, nrm, bl, br, tw, lean, sg_f, veg, clipped, tint_k, ends, seed, tr, P, surface, base):
         """LOD0 of a field hedge (item 3a): the plain hedge's line, height and bulge resampled every
         near_detail.hedges.step_m, with a section of five rows on the face that looks at the road (foot, low bulge, full
@@ -1968,6 +1986,32 @@ class Scenery:
             else:
                 r = [(hw, -0.2 + 0 * hw), (lim, 0.45 * h), (np.minimum(top_o, lim), 0.97 * h)]
             rows[sg] = [(np.broadcast_to(o, len(si)), np.broadcast_to(hh, len(si))) for o, hh in r]
+        lumps_ = self._hedge_lumps(si, seed, clipped, tr["style"]) if veg else None
+        rmap_ = {}
+        if lumps_ is not None:
+            # hedge_depth (as the plain hedge, same lumps): the full bulge and shoulder pushed in at a hollow; vertex
+            # colour per row (foot, low bulge, full bulge, shoulder, top edge; the far face foot, bulge, top edge)
+            hol_, mas_, hd_ = lumps_
+            ins_ = float(hd_.get("inset_m", 0.18)) * hol_
+            for sg in sides:
+                if len(rows[sg]) == 5:
+                    (o2, h2), (o3, h3) = rows[sg][2], rows[sg][3]
+                    rows[sg][2] = (np.maximum(np.asarray(o2) - ins_, 0.2 * hw), h2)
+                    rows[sg][3] = (np.maximum(np.asarray(o3) - 0.7 * ins_, 0.2 * hw), h3)
+            rows_f = [float(v_) for v_ in hd_.get("rows", [0.82, 1.0, 1.05, 1.03])]
+            crown_f = float(hd_.get("crown", 1.08))
+            dk_, lt_ = float(hd_.get("hollow_dark", 0.30)), float(hd_.get("lit", 0.08))
+            base_t = tint if tint is not None else np.ones((len(si), 3))
+            for sg in (1.0, -1.0):
+                rmap_[sg] = [0, 1, 1, 2, 3] if len(rows[sg]) == 5 else [0, 1, 3]
+
+            def _hc(k_i, row, low=False):
+                f_ = crown_f if row == 4 else rows_f[row] * (0.94 if low else 1.0)
+                if row in (1, 2):
+                    f_ *= (1.0 - dk_ * hol_[k_i] * (0.6 if low else 1.0)) * (1.0 + lt_ * mas_[k_i])
+                elif row in (3, 4):
+                    f_ *= (1.0 - 0.5 * dk_ * hol_[k_i]) * (1.0 + lt_ * mas_[k_i])
+                return tuple(float(np.clip(v_ * f_, 0.0, 1.0)) for v_ in base_t[k_i])
         cr_o = lean_ * 0.5
 
         def pt(o, hh, j, sg):
@@ -2004,9 +2048,15 @@ class Scenery:
                         v0a, v0b, v1a, v1b = vrow[sg][q][j], vrow[sg][q][j + 1], vrow[sg][q + 1][j], vrow[sg][q + 1][j + 1]
                     else:
                         v0a, v0b, v1a, v1b = 0.2 + h0[j], 0.2 + h0[j + 1], 0.2 + h1[j], 0.2 + h1[j + 1]
+                    if lumps_ is not None:
+                        ra_, rb_ = rmap_[sg][q], rmap_[sg][q + 1]
+                        la_, lb_ = (q == 1 and len(rw) == 5), (q + 1 == 1 and len(rw) == 5)
+                        tq_ = [_hc(j, ra_, la_), _hc(j + 1, ra_, la_), _hc(j + 1, rb_, lb_), _hc(j, rb_, lb_)]
+                    else:
+                        tq_ = tn_
                     m.face([pt(o0, h0, j, sg), pt(o0, h0, j + 1, sg), pt(o1, h1, j + 1, sg), pt(o1, h1, j, sg)], nn + up * (0.2 * q),
                            [(ua[j] + u_, v0a), (ua[j + 1] + u_, v0b), (ua[j + 1] + u_, v1b), (ua[j] + u_, v1a)],
-                           tint=tn_)
+                           tint=tq_)
                 # top edge to the crown
                 (o0, h0) = rw[-1]
                 if vrow is not None:
@@ -2015,7 +2065,7 @@ class Scenery:
                     v0a, v0b, v1a, v1b = 0.2 + h0[j], 0.2 + h0[j + 1], 0.5 + h0[j], 0.5 + h0[j + 1]
                 m.face([pt(o0, h0, j, sg), pt(o0, h0, j + 1, sg), cpt(j + 1), cpt(j)], up + nn * 0.4,
                        [(ua[j] + u_, v0a), (ua[j + 1] + u_, v0b), (ua[j + 1] + u_, v1b), (ua[j] + u_, v1a)],
-                       tint=tn_)
+                       tint=[_hc(j, 3), _hc(j + 1, 3), _hc(j + 1, 4), _hc(j, 4)] if lumps_ is not None else tn_)
         for j, sgn in ((0, -1.0), (len(si) - 1, 1.0)):       # the ends: a fan about the section's middle
             t_ = (dd[min(j + 1, len(si) - 1)] - dd[max(j - 1, 0)])
             tt = np.array([*(t_ / max(np.linalg.norm(t_), 1e-9) * sgn), 0.0])
@@ -2352,7 +2402,7 @@ class Scenery:
             return None
         if mat == "hedge":
             return "hedge" if base < 0.3 else None
-        if mat in ("bank", "moor_bank", "rock"):
+        if mat in ("bank", "bank_rock", "moor_bank", "rock"):
             return "bank"
         if kind == "RaceDay" or mat == "metal" or mat.startswith(("air_fence", "af_ad_", "board_", "ad_", "banner", "barrier",
                                                                  "straw", "padded", "bale")):
@@ -5041,11 +5091,51 @@ class Scenery:
                     lvl_ = float(self.c.get("bank_stone_patch_level", 0.72))
                     if ef_.get("enabled", False):          # edge faces v2 (15 Dec): fewer unnoted stone patches
                         lvl_ = float(ef_.get("bank_stone_patch_level", lvl_))
-                    thr = {"s": -2.0, "m": 0.0, "b": 2.0, "e": 2.0}.get(tr["face"], lvl_)
+                    thr = {"s": -2.0, "t": -2.0, "m": 0.0, "b": 2.0, "e": 2.0}.get(tr["face"], lvl_)
+                    if tr["face"] == "t" and veg:
+                        # car2022_wall_under_growth_scope toe (0.36): the stone shows as a band at the toe only; the steep
+                        # lower face ends at toe_share of the height and the turf runs down to it
+                        tsh_ = float((self.c.get("film") or {}).get("car2022_wall_toe_share", 0.22))
+                        ring_b[1] = np.minimum(ring_b[1], tsh_)
                     stone_k = (verdure.wander(s_all, rr_b, 18.0, 1.0) > thr) if (mat == "bank" and veg) else np.zeros(len(d), bool)
                     under_hedge = bool(getattr(self, "_bank_under_hedge", False))
                     earth_k = verdure.wander(s_all, rr_b, 6.0, 1.0) > (0.2 if tr["face"] == "e" else 0.8)   # bare earth at the foot
                     bank_round = True
+                    # rock-bank face (scenery.rock_bank_face, 0.36; review-v0.35.0 delta 4 / plan 8): a bank or cutting the
+                    # film note calls rock or moss (verdure.rock_code k: all its steep lower and battered upper face; p: in
+                    # patches), or a sod bank whose face carries ferns or ivy (f: the rock in places at its foot), is drawn
+                    # in the mossy rock face (bank_rock) instead of turf; a bare cutting (no moss, ivy or fern in the note)
+                    # keeps its dark shale (rock_cutting_face). SEEN: rock or moss per row (2022 car film Laurel Bank
+                    # 13,563-14,280 L, Glen Helen 15,139-15,340 L). ESTIMATED: where in a patchy face the rock shows.
+                    rbf_ = self.c.get("rock_bank_face") or {}
+                    rock_j = np.zeros((2, len(d)), bool)       # [ring 0 (steep lower face), ring 1 (battered upper face)]
+                    if rbf_.get("enabled", False) and veg and not moor_here:
+                        code_ = tr.get("rock", "")
+                        if mat == "rock":
+                            # a cutting: mossy where the note (or the cell's note) names moss, ivy, ferns or growth
+                            nt_r = (getattr(self, "_edge_note", "") or "")
+                            code_ = "k" if (re.search(rbf_.get("cutting_moss", r"moss|ivy|fern|vegetated|grass|bracken"), nt_r, re.I)
+                                            or tr["lush"] or "bracken" in tr["growth"] or "bramble" in tr["growth"]) else ""
+                        elif under_hedge and code_ == "f":
+                            code_ = ""                  # the foot of a hedge bank is the hedge's, in its shade
+                        rr_k = rng_for(("rock_bank", *seed_))
+                        if code_ == "k":
+                            rock_j[:] = True
+                            rock_j[1] = verdure.wander(s_all, rr_k, 7.0, 1.0) > float(rbf_.get("upper_level", -0.6))
+                        elif code_ == "p":
+                            wk_ = verdure.wander(s_all, rr_k, 9.0, 1.0)
+                            rock_j[0] = wk_ > float(rbf_.get("patch_level", 0.15))
+                            rock_j[1] = wk_ > float(rbf_.get("patch_level", 0.15)) + 0.35
+                        elif code_ == "f":
+                            rock_j[0] = verdure.wander(s_all, rr_k, 8.0, 1.0) > float(rbf_.get("fern_level", 0.45))
+                        if rock_j.any():
+                            if tr["face"] == "s":
+                                rock_j[0] &= ~stone_k   # a stone-faced note: the stone face stands at the foot
+                            else:
+                                stone_k = stone_k & ~rock_j[0]  # the rock face takes the place of the odd stone patch
+                            earth_k = earth_k & ~rock_j[0]
+                            self.stats["rock_bank_face_m"] = self.stats.get("rock_bank_face_m", 0.0) + float(
+                                np.sum(np.diff(s_all) * rock_j[0][:-1]))
         else:
             Lt, Rt = L, R
         tp_ = getattr(self, "_h_taper", None)
@@ -5177,6 +5267,26 @@ class Scenery:
                 # ESTIMATED: one tint for every cutting (the film rows name brown shale, slate and earth).
                 shaded = tuple(float(v_) for v_ in rcf_.get("tint", (0.78, 0.75, 0.66)))
                 earth_k = np.zeros(len(d), bool)
+            rock_m = lay.mesh(kind or "Walls", "bank_rock", *d[mid_]) if rock_j.any() else None
+            # bank under canopy (scenery.bank_canopy_shade, 0.36; review-v0.33.0 finding 3, carried to v0.35.0): a bank the
+            # film note puts under trees (verdure.canopy_code) is in their shade all day: its face, top and back darker and
+            # greener, not lime. SEEN (2023 onboard, sRGB medians of shaded banks under canopy): 306 s 30, 45, 20; 322 s 29,
+            # 41, 19; 283 s 51, 54, 30 (G/R 1.05-1.5, B/G 0.45-0.56; the open bank 358 s 104, 120, 69, G/R 1.15, B/G 0.58).
+            # ESTIMATED: the tints (vertex colour, on top of the game's own tree shadows). off = as 0.35.
+            bcs_ = self.c.get("bank_canopy_shade") or {}
+            canopy_t = canopy_top = None
+            if bcs_.get("enabled", False) and veg and tr.get("canopy") and not moor_here:
+                k_ = float(bcs_.get("under_hedge_k", 0.5)) if under_hedge else 1.0
+                canopy_t = tuple(1.0 - k_ * (1.0 - float(v_)) for v_ in bcs_.get("tint", (0.70, 0.80, 0.72)))
+                canopy_top = tuple(1.0 - k_ * (1.0 - float(v_)) for v_ in bcs_.get("top_tint", (0.76, 0.84, 0.78)))
+                self.stats["bank_canopy_shade_m"] = self.stats.get("bank_canopy_shade_m", 0.0) + float(s_all[-1])
+            if mat == "rock" and rock_m is not None:
+                shaded_rock = None              # a mossy cutting takes the rock-bank face's own colour, not the shale tint
+            else:
+                shaded_rock = shaded
+
+            def _tm(a_, b_):
+                return b_ if a_ is None else a_ if b_ is None else tuple(float(x_) * float(y_) for x_, y_ in zip(a_, b_))
         hv_ = None
         if shaggy and (self.c.get("hedge_face_uv") or {}).get("enabled", False):
             # hedge_face_uv (15 Dec, review-v0.33.0 finding 11 / plan item 7): v in metres along the face's own section
@@ -5201,6 +5311,31 @@ class Scenery:
                 if crown_h is not None:
                     vC = vT + np.linalg.norm(np.c_[crown_xy, z + hk + crown_h] - t3, axis=1)
                 hv_[sg_] = (vM, vS, vT, vC, np.linalg.norm(t3 - e3, axis=1))
+        lumps_ = self._hedge_lumps(s_all, seed_, clipped, tr["style"]) if (shaggy and veg) else None
+        if lumps_ is not None:
+            # hedge_depth: hollows pushed in at the bulge and shoulder (toward the centre line, never out), and each
+            # corner's vertex colour by its row (foot, bulge, shoulder, top edge, crown) and the lump it is in
+            hol_, mas_, hd_ = lumps_
+            un_h = nrm / np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-9)
+            ins_ = float(hd_.get("inset_m", 0.18)) * hol_
+            Lm, Rm = Lm - un_h * ins_[:, None], Rm + un_h * ins_[:, None]
+            if Ls is not None:
+                Ls, Rs = Ls - un_h * (0.7 * ins_)[:, None], Rs + un_h * (0.7 * ins_)[:, None]
+            rows_f = [float(v_) for v_ in hd_.get("rows", [0.82, 1.0, 1.05, 1.03])]      # foot, bulge, shoulder, top edge
+            crown_f = float(hd_.get("crown", 1.08))
+            dk_, lt_ = float(hd_.get("hollow_dark", 0.30)), float(hd_.get("lit", 0.08))
+            base_t = tint_k if tint_k is not None else np.ones((len(d), 3))
+
+            def _hc(k_i, row):
+                """the vertex colour at sample k_i of a row (0 foot .. 3 top edge, 4 crown)"""
+                f_ = crown_f if row == 4 else rows_f[row]
+                if row in (1, 2):
+                    f_ *= (1.0 - dk_ * hol_[k_i]) * (1.0 + lt_ * mas_[k_i])
+                elif row in (3, 4):
+                    f_ *= (1.0 - 0.5 * dk_ * hol_[k_i]) * (1.0 + lt_ * mas_[k_i])
+                return tuple(float(np.clip(v_ * f_, 0.0, 1.0)) for v_ in base_t[k_i])
+
+            self.stats["hedge_depth_m"] = self.stats.get("hedge_depth_m", 0.0) + float(s_all[-1])
         for k in range(len(d) - 1):
             zb0, zb1 = z[k] - 0.2, z[k + 1] - 0.2
             zt0, zt1 = z[k] + hk[k], z[k + 1] + hk[k + 1]
@@ -5230,19 +5365,21 @@ class Scenery:
                         m.face([P(*E[k], zb0), P(*E[k + 1], zb1), P(*Et[k + 1], zt1), P(*Et[k], zt0)], nn * sg_,
                                [(ua, 0.0), (ub, 0.0), (ub, pb), (ua, pa)], tint=tn_)
                         continue
+                    dt_ = (lambda r0, r1: [_hc(k, r0), _hc(k + 1, r0), _hc(k + 1, r1), _hc(k, r1)]) \
+                        if lumps_ is not None else (lambda r0, r1: tn_)
                     m.face([P(*E[k], zb0), P(*E[k + 1], zb1), P(*M_[k + 1], zm1), P(*M_[k], zm0)], nn * sg_,
-                           [(ua, 0.0), (ub, 0.0), (ub, vb), (ua, va)], tint=tn_)
+                           [(ua, 0.0), (ub, 0.0), (ub, vb), (ua, va)], tint=dt_(0, 1))
                     if Ls is not None and (sg_ == sg_f or not veg):
                         S_ = Ls if sg_ > 0 else Rs
                         zs0, zs1 = z[k] + 0.78 * hk[k], z[k + 1] + 0.78 * hk[k + 1]
                         vs0, vs1 = (vS_[k], vS_[k + 1]) if hv_ is not None else (0.2 + 0.78 * hk[k], 0.2 + 0.78 * hk[k + 1])
                         m.face([P(*M_[k], zm0), P(*M_[k + 1], zm1), P(*S_[k + 1], zs1), P(*S_[k], zs0)], nn * sg_,
-                               [(ua, va), (ub, vb), (ub, vs1), (ua, vs0)], tint=tn_)
+                               [(ua, va), (ub, vb), (ub, vs1), (ua, vs0)], tint=dt_(1, 2))
                         m.face([P(*S_[k], zs0), P(*S_[k + 1], zs1), P(*Et[k + 1], zt1), P(*Et[k], zt0)], nn * sg_ + up_vec() * 0.5,
-                               [(ua, vs0), (ub, vs1), (ub, vtb), (ua, vta)], tint=tn_)
+                               [(ua, vs0), (ub, vs1), (ub, vtb), (ua, vta)], tint=dt_(2, 3))
                         continue
                     m.face([P(*M_[k], zm0), P(*M_[k + 1], zm1), P(*Et[k + 1], zt1), P(*Et[k], zt0)], nn * sg_,
-                           [(ua, va), (ub, vb), (ub, vtb), (ua, vta)], tint=tn_)
+                           [(ua, va), (ub, vb), (ub, vtb), (ua, vta)], tint=dt_(1, 3))
             elif bank_round:        # a sod hedge: steep lower face, battered upper face, rounded shoulder, ridge
                 ua, ub = s_all[k], s_all[k + 1]
                 nr_ = nn * sg_f
@@ -5252,17 +5389,19 @@ class Scenery:
                     if low_m is not None and j < low_[0][k]:       # bare earth (lowland_scars): foot, or foot and face
                         low_m.face([a0, a1, b1, b0], nr_ + up_vec() * (0.25 if j == 0 else 0.4), uv_, tint=low_[1][k])
                     elif j == 0 and stone_m is not None and stone_k[k]:
-                        stone_m.face([a0, a1, b1, b0], nr_ + up_vec() * 0.25, None, tint=mossy)
+                        stone_m.face([a0, a1, b1, b0], nr_ + up_vec() * 0.25, None, tint=_tm(mossy, canopy_t))
+                    elif j < 2 and rock_m is not None and rock_j[j][k]:   # rock-bank face (scenery.rock_bank_face)
+                        rock_m.face([a0, a1, b1, b0], nr_ + up_vec() * (0.25 if j == 0 else 0.4), uv_, tint=_tm(shaded_rock, canopy_t))
                     elif j == 0:
-                        m.face([a0, a1, b1, b0], nr_ + up_vec() * 0.25, uv_, tint=shaded or (earthy if earth_k[k] else None))
+                        m.face([a0, a1, b1, b0], nr_ + up_vec() * 0.25, uv_, tint=_tm(shaded or (earthy if earth_k[k] else None), canopy_t))
                     elif j == 1:
-                        m.face([a0, a1, b1, b0], nr_ + up_vec() * 0.4, uv_, tint=shaded)
+                        m.face([a0, a1, b1, b0], nr_ + up_vec() * 0.4, uv_, tint=_tm(shaded, canopy_t))
                     elif j in (2, 3):
-                        top_m.face([a0, a1, b1, b0], nr_ * (0.5 if j == 2 else 0.1) + up_vec(), uv_, tint=shaded_top)
+                        top_m.face([a0, a1, b1, b0], nr_ * (0.5 if j == 2 else 0.1) + up_vec(), uv_, tint=_tm(shaded_top, canopy_top))
                     elif j == 4:
-                        top_m.face([a0, a1, b1, b0], -nr_ * 0.3 + up_vec(), uv_, tint=shaded_top)
+                        top_m.face([a0, a1, b1, b0], -nr_ * 0.3 + up_vec(), uv_, tint=_tm(shaded_top, canopy_top))
                     else:
-                        m.face([a0, a1, b1, b0], -nr_ + up_vec() * 0.3, uv_)
+                        m.face([a0, a1, b1, b0], -nr_ + up_vec() * 0.3, uv_, tint=canopy_t)
             else:
                 wt_ = getattr(self, "_wall_tint", None)      # a painted wall (BLUE_WALL)
                 m.face([P(*L[k], zb0), P(*L[k + 1], zb1), P(*Lt[k + 1], zt1), P(*Lt[k], zt0)], nn, uvl, tint=wt_)
@@ -5284,7 +5423,7 @@ class Scenery:
                     else:
                         cuv = [(ua + u_, 0.2 + hk[k]), (ub + u_, 0.2 + hk[k + 1]), (ub + u_, 0.6 + hk[k + 1]), (ua + u_, 0.6 + hk[k])]
                     top_m.face([P(*Et[k], zt0), P(*Et[k + 1], zt1), P(*crown_xy[k + 1], zc1), P(*crown_xy[k], zc0)], nn * sg_ * 0.6 + up_vec(),
-                               cuv, tint=tn_)
+                               cuv, tint=[_hc(k, 3), _hc(k + 1, 3), _hc(k + 1, 4), _hc(k, 4)] if lumps_ is not None else tn_)
             elif w > 0.1:
                 top_m.face([P(*Lt[k], zt0), P(*Lt[k + 1], zt1), P(*Rt[k + 1], zt1), P(*Rt[k], zt0)], up_vec())
         for k, s in ((0, -1), (len(d) - 1, 1)):
@@ -5293,7 +5432,7 @@ class Scenery:
                 if bank_round:                    # the section closed as a fan about its middle
                     cc_ = P(*d[k], z[k] + 0.35 * hk[k])
                     for j in range(6):
-                        m.face([pr[j][k], pr[j + 1][k], cc_], tt, tint=shaded)
+                        m.face([pr[j][k], pr[j + 1][k], cc_], tt, tint=_tm(shaded, canopy_t))
                     continue
                 m.face([P(*L[k], z[k] - 0.2), P(*R[k], z[k] - 0.2), P(*Rt[k], z[k] + hk[k]), P(*Lt[k], z[k] + hk[k])], tt)
                 if crown_h is not None and crown_h[k] > 0.01:
@@ -6866,6 +7005,10 @@ class Scenery:
         n_wug = 0
         if CAR2022_ON[0] and fcfg_.get("car2022_wall_under_growth", True):
             base_h_ = float(fcfg_.get("car2022_wall_base_h_m", 0.6))
+            # scope (0.36, review-v0.35.0 plan 9: "keep or limit to hedge banks"): all = as 0.35 (a sod bank's whole steep
+            # lower face stone); toe = a sod bank keeps its turf face and shows the stone only as a band at its toe
+            # (verdure face "t", toe_share of the height), hedges and hedge banks as 0.35; hedges = sod banks left out
+            scope_ = str(fcfg_.get("car2022_wall_under_growth_scope", "all"))
             for r in rows_:
                 if r["film"] != "video_car2022" or r["kind"] != "edge" or r["value"] != "stone_wall" or \
                         r["confidence"] not in ("high", "med"):
@@ -6881,13 +7024,48 @@ class Scenery:
                         if cur is None or cur[0] < 2 or cur[1] not in ("hedge", "hedge_bank", "sod_bank"):
                             continue
                         face_, *rest_ = ((cur[6] if len(cur) > 6 else "") or "-|-||0").split("|")
-                        if face_ in ("b", "e", "s"):
+                        if face_ in ("b", "e", "s", "t"):
                             continue
+                        if scope_ == "hedges" and cur[1] == "sod_bank":
+                            continue
+                        new_f = "t" if (scope_ == "toe" and cur[1] == "sod_bank") else "s"
                         top_ = cur[4] if "#" in cur[4] else cur[4] + "#%.2f#" % bh_
                         best[(side, c10)] = (cur[0], cur[1], cur[2], cur[3], top_, cur[5] if len(cur) > 5 else "",
-                                             "|".join(["s", *rest_]))
+                                             "|".join([new_f, *rest_]))
                         n_wug += 1
+                        self.stats.setdefault("car2022_wall_under_growth_cells", []).append(f"{side}{c10 * 10}:{cur[1]}")
         self.stats["car2022_wall_under_growth_m"] = n_wug * 10
+        # scenery.rock_bank_face.under_growth (0.36, review-v0.35.0 plan 8): the April 2022 road-car film sees the rock
+        # and moss that the June films see only under ferns and leaves (Laurel Bank 13,935-14,039 L: car2022 "moss- and
+        # ivy-covered rock bank under trees", 2023 "dense wooded bank with ferns and trees"). Where a car2022 row (high or
+        # med) calls a bank rock or moss over at least half a cell that a newer film's sod bank or hedge bank won, that
+        # bank's face takes the rock code (verdure.rock_code) of the car2022 note; the summer class, height and growth
+        # stand. SEEN: rock in the 2022 frame; ESTIMATED: that it runs on under the June growth.
+        rbf_ = self.c.get("rock_bank_face") or {}
+        n_rug = 0
+        if CAR2022_ON[0] and rbf_.get("enabled", False) and rbf_.get("under_growth", True):
+            for r in rows_:
+                if r["film"] != "video_car2022" or r["kind"] != "edge" or r["value"] not in ("sod_bank", "hedge_bank", "rock_cutting") \
+                        or r["confidence"] not in ("high", "med"):
+                    continue
+                rc_ = verdure.rock_code(r.get("notes", ""))
+                if rc_ not in ("k", "p"):
+                    continue
+                a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
+                for side in ("L", "R") if r["side"] == "B" else (r["side"],):
+                    for c10 in range(max(0, int(a // 10)), min(n10, int(np.ceil(b / 10)))):
+                        if min(b, c10 * 10 + 10) - max(a, c10 * 10) < 5.0:
+                            continue
+                        cur = best.get((side, c10))
+                        if cur is None or cur[0] < 2 or cur[1] not in ("sod_bank", "hedge_bank") or len(cur) < 7 or not cur[6]:
+                            continue
+                        f_ = (cur[6].split("|") + ["", "", "", "", "", ""])[:6]
+                        if f_[4] in ("k", "p") or f_[0] in ("b", "e"):
+                            continue                # its own note says rock already, or mown grass or bare earth
+                        f_[4] = rc_
+                        best[(side, c10)] = (*cur[:6], "|".join(f_))
+                        n_rug += 1
+        self.stats["rock_bank_under_growth_m"] = n_rug * 10
         # scenery.barrier_backing_floor, cells (0.35.1): a 2022 road-car row (April, no race kit) that wins a cell where a
         # race film saw a barrier is the edge behind that barrier, so it stands no nearer the road than the barrier's
         # set-back + floor_m (Laurel Bank exit 14,081-14,144 L: the 2022 "grass bank behind the blocks" row at set-back 0
@@ -7117,8 +7295,11 @@ class Scenery:
                 "mouth": round(float((want & jm[:, col]).sum()) * step / 1000, 1),
                 "lined": round(float((want & self.lined[:, col]).sum()) * step / 1000, 1),
                 "opening": round(float((want & gap).sum()) * step / 1000, 1)}
-            # one run per stretch of the same edge, height class and setback
-            key = np.array([f"{v}|{h}|{b}|{t_}|{rl}|{tc}" for v, h, b, t_, rl, tc in zip(val, hcl, sbk, tfc, rlc, trc)], dtype=object)
+            # one run per stretch of the same edge, height class and setback. The traits' rock and canopy codes (0.36) do
+            # not split a run: the run takes its first sample's (as every trait), so the runs, and everything seeded per
+            # run (hedgerow trees, tufts), stay as 0.35's (no added cut-out cost from re-seeded trees)
+            key = np.array([f"{v}|{h}|{b}|{t_}|{rl}|{'|'.join(str(tc).split('|')[:4])}" for v, h, b, t_, rl, tc in
+                            zip(val, hcl, sbk, tfc, rlc, trc)], dtype=object)
             brk = np.r_[True, key[1:] != key[:-1]]
             grp = np.cumsum(brk)
             join_ = bool(self.c.get("survey_slivers_join", False))
@@ -7173,6 +7354,12 @@ class Scenery:
                         if vary_ > 0:
                             h *= 1.0 + rng_for(("survey_h", side, int(cell[sub[0]]))).uniform(-vary_, vary_)
                     self._edge_traits = trc[sub[0]] or None      # read by _wall for this run's bank, hedge and growth
+                    if self._edge_traits and len(sub) > 1:
+                        # the rock and canopy codes (0.36) do not split runs: the run takes the codes most of it has
+                        f6_ = [(str(trc[i_]).split("|") + ["", "", "", "", "", ""])[4:6] for i_ in sub]
+                        rk_ = max(set(f_[0] for f_ in f6_), key=lambda c_: sum(f_[0] == c_ for f_ in f6_))
+                        cn_ = "1" if sum(f_[1] == "1" for f_ in f6_) * 2 >= len(f6_) else "0"
+                        self._edge_traits = "|".join((str(self._edge_traits).split("|") + ["", "", "", ""])[:4] + [rk_, cn_])
                     self._edge_note = note_                       # read by _near_wall for the coping (item 3)
                     mh_ = re.search(r"@([\d.]+)@", tfc[sub[0]])
                     self._frame_h = bool(mh_)                    # read by _wall: a frame height is not capped
@@ -9146,7 +9333,7 @@ def write_obj(path: Path, lay: Layer, colours: dict, suffix: str = ""):
                 given = [tuple(t) != (0.5, 0.5) for t in mesh.vt]       # the generator gave them; else as a printed board
                 board_vt = metre_uvs(mesh, board=True)
                 vt = [mesh.vt[i] if given[i] else tuple(board_vt[i]) for i in range(len(mesh.v))]
-            if base_mat in ("hedge", "bank", "rock") or (base_mat == "grass_verge" and name.startswith("Walls")) or \
+            if base_mat in ("hedge", "bank", "bank_rock", "rock") or (base_mat == "grass_verge" and name.startswith("Walls")) or \
                     base_mat == "moor_bank":   # hedge and bank faces carry their own metre UVs (continuous along the hedge);
                 given = [tuple(t) != (0.5, 0.5) for t in mesh.vt]          # tops and ends keep the projection
                 vt = [mesh.vt[i] if given[i] else tuple(vt[i]) for i in range(len(mesh.v))]

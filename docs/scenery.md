@@ -787,6 +787,41 @@ white bags or white (painted) rocks is drawn as the note's count (6) of small sm
 sandbags unclear" stays a wrapped run). SEEN 2023 283.4 s. ESTIMATED: sizes. Cost: 6 bales of about 36 triangles in place of a 16 m
 run; no alpha.
 
+## Bank faces 0.36 (15 Dec 2026, review-v0.35.0 ranks 4 and 9, plan 8 and 9)
+
+Bank, cutting and hedge faces brought nearer the films. Every item has its own switch in `config/course.yaml` `scenery`
+(all on; `enabled: false` = as 0.35.1). Texture side (the `bank_rock` material, the mountain cut-face macro): docs/textures.md
+"Bank faces 0.36". Checked in section builds (13.30-15.60, 53.90-54.75, 46.20-46.90, 8.15-8.65, 1.70-2.40 km), switches off
+against on, beside the 2023 and 2022 frames at the same stations (sheets in `out/faces036/`, not committed).
+
+| switch | what | stats |
+|---|---|---|
+| `rock_bank_face` | a sod bank or cutting whose survey note says rock, moss, fern or ivy on the face (`verdure.rock_code`: k = rock/moss face, p = outcrops or patches, f = fern or ivy on the bank) draws its lower faces (rings 0-1) in the new `bank_rock` material (mossy rock, ivy patches): k all of ring 0 and ring 1 where its wander is over `upper_level`; p patches over `patch_level`; f ring 0 patches over `fern_level`, never under a hedge. A cutting whose note says moss, ivy, fern, grass or bracken (`cutting_moss`) gets the mossy rock; a bare cutting ("exposed pale rock face") keeps its shale. A stone face from `car2022_wall_under_growth` keeps the stone. `under_growth`: where the 2022 film (high/med) notes rock on a sod, hedge bank or cutting, the summer bank cell takes that rock code | `rock_bank_face_m`, `rock_bank_under_growth_m` |
+| `bank_canopy_shade` | a bank face whose note puts it under trees (`verdure.canopy_code`: under trees, woodland or canopy, trees overhead, tunnel, wooded, deep shade, shaded, dark; not trees only in the distance) is tinted darker and less saturated (`tint` faces, `top_tint` top; x `under_hedge_k` under a hedge): baked shade the offline sun and the game's light do not give a face under a canopy | `bank_canopy_shade_m` |
+| `hedge_depth` | plain hedges (LOD1) and near hedges (LOD0) get lumps and hollows at `lump_m` (2.4 and 1.2 m wanders): the face is set in by up to `inset_m` in the hollows, rows of vertex tint from foot to crown (`rows`, `crown`), hollows darker (`hollow_dark`), bulges lit (`lit`); clipped hedges x `clipped_k`, ragged x `ragged_k`. No new objects or cut-outs | `hedge_depth_m` |
+| `film.car2022_wall_under_growth_scope` | `all` = as 0.35; `toe` (default) = a sod bank keeps its June turf face and the stone only a band at the toe (`car2022_wall_toe_share` 0.22 of the face); `hedges` = sod banks left out | `car2022_wall_under_growth_cells` |
+
+Evidence (SEEN unless marked):
+- Laurel Bank and Glen Helen: the 2023 onboard at 13,720-14,150 and 15,280-15,300 L shows dark green mossy faces
+  with ferns and ivy (bank sRGB 51, 54, 30 at 13,720; 29, 42, 25 at 15,280, both in shade); the 2022 car frames show the
+  same faces grey-green with rock through the moss. 0.35.1 drew 15,280 L as a brown-olive streaky earth face. In the
+  13.30-15.60 build: 823 m of bank face in mossy rock, 500 m of it from the 2022 rows, 1,293 m in canopy shade.
+- Render 15,280 L (face box, sRGB median): 0.35.1 114, 105, 69 (G/R 0.92, brown) -> 85, 111, 55 (G/R 1.31); film 29, 42, 25
+  (G/R 1.41) in deep shade. Still open: offline the face stands in sun and reads lime with a few pale rock patches;
+  the film face is in the cutting's shade (check in game; the canopy tint is the lever).
+- The bare cutting 13,721-13,745 L keeps its pale rock (note "exposed pale rock face"); the 2023 frame shows it pale.
+- Hedge faces: 0.35.1 drew 32,960 R and 8,400 R as flat leaf walls; the films show bulges, hollows and a lighter crown.
+  The rows and lumps are ESTIMATED from those frames.
+- Wall under growth audit (review-v0.35.0 plan 9): the rule marked 970 m of cells over 0-8.65 km, mostly hedges and
+  hedge banks. The sod-bank cells are R 1,800-1,840, L 1,890, L 4,850-4,860, R 5,190-5,200, R 5,690-5,700, L 8,540-8,550.
+  Side views of 0.35.1: L 8,545 drew a bare 0.6 m stone face, where the June 2023 frame (08525) sees only dark growth on
+  the bank and the April 2022 frame the stone; R 1,820 shows no stone either way. Hence `toe` (side views
+  `out/faces036/audit/`). Hedge-bank cells (Laurel Bank R, Braddan approach) keep the stone; the 2023 frames show it there.
+
+Cost: the bank_rock faces are cut from the bank meshes in their own material: +5 Walls objects over the 2.3 km Laurel Bank section (805 -> 810 objects, triangles 1,159,583 -> 1,159,499; Bray Hill 1.70-2.40 unchanged at 613,223, hedge depth moves vertices only);
+alpha measured with `tools/alpha_cost.py`, switches off against on: 13,800 m 21.977 -> 21.977, 2,000 m 15.120 -> 15.120
+(no change; the rock and canopy codes do not split edge runs, so trees and hedges are placed as before).
+
 ## Earth on lowland sod banks (15 Dec 2026, landmark pass G)
 
 **`scenery.lowland_scars`** (config/course.yaml, on; `enabled: false` = no earth on lowland banks, as staging-0.34).

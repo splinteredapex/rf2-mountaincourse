@@ -417,6 +417,22 @@ texture_budget:
     # 91.2, 77.0. +1.0 MB (the overlay), no alpha. ESTIMATED: clump sizes and shares. on: false = 0.33.0.
     moor_face_v2: {on: true, set: {materials.moor_bank.detail: moor_tussock, pbr.scenery.materials.moor_bank.overlay_px: 1024,
                                    materials.moor_bank.macro: {gen: moor_face, tile_m: 32, size: 2048, clump_heather: 0.30, clump_m: 0.8}}}
+    # moor_face_v3 (0.36, review-v0.35.0 delta 4 "Mountain cut banks sand (carried)"; docs/textures.md "Bank faces 0.36"):
+    # the cut faces still read as a smooth pale bank at 10-40 m (renders 46,550 L, 54,450 L: an even olive-straw face with
+    # soft bands) where the 2023 frames show heather in dark brown-olive clumps, bright bilberry, straw, and earth and stone
+    # showing (46,550 L 967.2 s, 52,640 L 1088.5 s, 54,450 L 1123.7 s; survey 54,456 L "earth and rock face, rust and
+    # dark soil, heather top"). The mean colour is right against the road (face/road linear Y: film 0.49-0.66, render
+    # 0.44-0.71; hue G/R road-corrected 0.90 against the film's 0.88-0.95), so the colour stays; the structure changes:
+    # heather clumps 0.30 -> 0.45 of the face, 0.8 -> 1.1 m, browner (heath_tone) and shaded deeper where clumps meet
+    # (clump_gap 0.12 -> 0.24, clump_tone 0.10 -> 0.16); bilberry 0.07 -> 0.10; peat scars on (peat 0.05, 0.4 m, dark
+    # brown); grey-brown stones through the turf (stones 0.02, 6-30 cm, with a lit top and a shaded lip). Grain: more
+    # heather clumps (0.20 -> 0.30) and darker gaps (0.50 -> 0.40). Same map sizes: +0 MB, no alpha. ESTIMATED: every
+    # share and size. on: false = moor_face_v2.
+    moor_face_v3: {on: true, set: {materials.moor_bank.macro: {gen: moor_face, tile_m: 32, size: 2048, clump_heather: 0.45, clump_m: 1.1,
+                                                               clump_gap: 0.24, clump_tone: 0.16, heather: 0.26, bilberry: 0.10,
+                                                               heath_tone: [1.02, 0.92, 0.86], peat: 0.05, peat_m: 0.4,
+                                                               peat_c: [0.30, 0.24, 0.19], stones: 0.02, stone_m: [0.06, 0.30]},
+                                   details.moor_tussock.args: {heather: 0.30, gap: 0.40}}}
 
 pbr:
   enabled: true
@@ -506,7 +522,7 @@ pbr:
       foliage:   [tree_crown, far_canopy, veg_crowns, veg_clusters, veg_hedge]
       junctions: [road_mouth, road_side]
       ground:    [grass_verge, grass_terrain, field, lawn, scrub, moor_grass, moor_bank, moor_earth, moor_verge, woodland, sand,
-                  verge_stone, verge_earth, verge_ditch, rock, carpark, hardstanding, far_town, bank]
+                  verge_stone, verge_earth, verge_ditch, rock, carpark, hardstanding, far_town, bank, bank_rock]
       walls:     [hedge, hedge_edge, veg_shrubs, veg_moor, stone_wall, wall_moor, wall_house, wall_white, wall_industrial,
                   wall_brick]
       houses:    [roof_slate, roof_flat, bld_pebbledash, bld_stone, bld_brick, bld_brick_buff, bld_cladding, bld_timber,
@@ -621,6 +637,7 @@ pbr:
       hardstanding:    {group: vcol}
       far_town:        {group: vcol}
       bank:            {group: vcol}
+      bank_rock:       {group: vcol}                        # rock-bank face (0.36): canopy shade is vertex colour
       hedge:           {group: vcol}                        # shaded faces are vertex colour
       hedge_edge:      {group: vcol}                        # the fringe flips with the hedge under it (one tone)
       veg_shrubs:      {group: vcol}                        # heather and straw-pale moor grass tints
@@ -697,6 +714,10 @@ details:                      # shared fine textures: generator (pipeline/texgen
               # v16r: the grass_ground photo came out flat (grain contrast 12-16 of 255 against the verge's 25-34), so banks
               # read as smooth dark slabs (Glen Helen 14,700 m, 12 Dec). The pasture set (as the verge) has the blades.
               photo_from: pasture}
+  # rockmoss (0.36, scenery.rock_bank_face): the mossy rock face of the banks and cuttings the film notes call rock, moss,
+  # fern or ivy (Laurel Bank, Glen Helen). From the CC0 Rock030 scan with moss, ivy and earth in colour (cc0.details.rockmoss);
+  # this line is the fallback without the scan (the procedural rock, no moss)
+  rockmoss:  {gen: rock_face, tile_m: 4, size: 2048, normal: 1.2}
   rockface:  {gen: rock_face, tile_m: 4, size: 1024, normal: 1.5}   # run 12: 8 m made the joints in cuttings about 1 m apart
               # no photo (12 Dec): rock_wall_08 and rock_wall_05 are built walls, so the cutting at Glen Helen (14.5 km, left)
               # read as 6 m of coursed masonry; the 2023 onboard (302.9 s) shows broken natural rock with gorse. Procedural
@@ -795,6 +816,15 @@ cc0:
     sod:       {set: Grass004, size: 2048, retile: 2, normal: 1.2, mix: {set: rock_wall_05, share: 0.15, scale_m: 0.8, soft: 0.4, brightness: 1.25}}
     bark:      {set: bark_brown_02, size: 1024, chroma: 0.4}                         # oak, ash, sycamore-type furrowed bark with moss
     rockface:  {set: Rock030, size: 2048, retile: 2}                    # cuttings (Glen Helen 14.5 km: broken grey-brown rock)
+    # rock-bank face (0.36, review-v0.35.0 delta 4 / plan 8): Rock030 under moss cushions (72 %, thickest on the ledges;
+    # 55 % with the rock lifted x1.1 drew pale blotches at 15,280 L against the film's even dark face; rock now x0.9),
+    # ivy in leafy patches (12 %) and dark earth in the joints (10 %), IN COLOUR (pipeline/textures.py _cc0_moss).
+    # SEEN (2022 car film 837.4 s Laurel Bank, April: grey rock, yellow-green moss, dark ivy; 2023 283 s, June: the same
+    # bank greener). ESTIMATED: shares, sizes and the cover colours (multipliers; the material colour sets the mean)
+    rockmoss:  {set: Rock030, size: 2048, retile: 2, normal: 0.9,
+                moss: {share: 0.72, scale_m: 0.25, ledge: 0.6, ivy: 0.12, ivy_m: 0.4, ivy_leaves_m2: 1600, earth: 0.10,
+                       flatten: 0.6, rock_show: 0.7, rock: [0.90, 0.90, 0.86], moss: [0.84, 1.00, 0.56],
+                       moss_dark: [0.62, 0.74, 0.42], ivy_c: [0.42, 0.58, 0.30], earth_c: [0.62, 0.50, 0.38]}}
     # ---- phase 2 (Chris approved 13 Dec, build 0.18.0)
     bark_smooth: {set: chinese_hackberry_bark, size: 1024, chroma: 0.4}  # beech, sycamore, rowan, holly: smooth grey bark with lichen
     pebbledash:  {set: pebble_cemented_floor, size: 1024}               # pebble-dash houses (c013_029): small stones set in render
@@ -949,6 +979,12 @@ materials:
   # a shaded vertical face gets about 0.15-0.25 of the sun on the road, so both put the wall's albedo at about 0.6-0.7
   # of the road's ([91, 93, 96]), warm grey from the sunlit one. Was [110, 108, 104] (ESTIMATED).
   wall_moor: {shader: two_stage, detail: stone, macro: {gen: wall, tile_m: 32}, colour: [78, 75, 70], spec: [0.08, 10], vcol: 0.15}
+  # bank_rock (0.36, scenery.rock_bank_face): the lower face of a bank the film notes call rock or moss (and patches of a
+  # fern or ivy bank); macro as the bank's. Colour: grey-green, the mossy rock's mean. SEEN 2022 car film 837.4 s (April,
+  # overcast): the Laurel Bank face sRGB median 108, 114, 102 at 0.59 of the road's linear Y; 2023 283 s (June, shade):
+  # 51, 54, 30 at 0.25 of the road. ESTIMATED: the albedo between them (the light does the rest; canopy shade is vertex
+  # colour, scenery.bank_canopy_shade)
+  bank_rock:       {shader: two_stage, detail: rockmoss, macro: {gen: ground, tile_m: 16, var: 0.14, hue: 0.05}, colour: [92, 97, 80], spec: [0.06, 9], vcol: 0.22}
   bank:            {shader: two_stage, detail: sod,   macro: {gen: ground, tile_m: 16, var: 0.22, hue: 0.08}, colour: [84, 97, 58], spec: [0.05, 8], vcol: 0.22}   # v16r [84, 97, 58] read as dark as the tree crowns; the 2023 onboard (305-310 s, Glen Helen) has banks of long grass about 1.4x the trees' luminance (ESTIMATED until seen in the game)
   # 13 Dec: colour kept at [62, 76, 44] with the hedge_mass face: its hollows and lit tips raise the mean linear Y of the map
   # to 0.084 (was 0.070), Loch Drummond's foliage level 0.083 (docs/pbr-materials.md, measured the same way); [72, 88, 50]
