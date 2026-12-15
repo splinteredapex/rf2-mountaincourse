@@ -14,12 +14,16 @@ people/tents/vehicles, hedgerow plants, house extras, tree form v2, nine landmar
 911; textures 2,186 MB; 7,585 spectators; film check 96.8 / 92.1 / 20, 0 unclassified. Review running
 (`review-v0.32.0.md`); 40 renders running.
 
-**0.33.0 building** (staging-0.33 merged at a464ea5; `out/logs/CHANGES_v0.33.0.md`): edge faces v2, Mountain cut-bank
-faces, film hedge heights, rough-verge sward, Handley's backfill + rail, crowd fixes (seen-only floor, sure-empty,
-Ballaugh seated group), Douglas houses and colours, landmark passes C, D, E.
+**0.33.0 built and backed up** (`out/backup/build_lap_v0.33.0`; `out/logs/CHANGES_v0.33.0.md`; not exported): worst
+view 1,287,052 / 909; textures 2,201 MB; 7,313 spectators; crowd cap worst 2.48 x; film check 96.8 / 92.1 / 19, 0
+unclassified (4 regressions, fixes running). Pre-flight GO; banner print regenerated at 2048 x 512 (bc_pow2). Review
+running (`review-v0.33.0.md`); 40 renders running. **The build to export tonight unless 0.34.0 checks out first**
+(to export 0.33.0 after a 0.34.0 build, copy the backup back to build/lap first).
 
-**Running for 0.34.0 (merge into staging-0.34):** Mountain earth scars + cut-bank toe band; landmark pass F (Ballaugh
-Bridge, Kirk Michael, Sulby Bridge, Governor's, Bray Hill and others).
+**staging-0.34 (for 0.34.0):** Mountain scars + toe; landmark passes F and G; clipped hedges + coping only where seen;
+tree crown fixes; 3D people placement/form, Creg cream, Ginger Hall/Sulby boards, Braddan wall end; white walls;
+start-line crowd waist-up; Nook/Governor's film refit; Bray villas; Signpost blocks; DDS power-of-two. Running: 0.33.0
+film-check regressions.
 
 **Tonight's export (pre-flight audit 15 Dec: GO for 0.33.0):** (1) `python pipeline/textures.py lap --only c_ad_banner_print`
 on 0.33.0 with config as at the build plus the multiple-of-4 DDS fix (2048 x 410 -> 412), then re-back up; (2) no pipeline
@@ -27,7 +31,7 @@ build during the export (it reads build/lap ~1 h 50); (3) rF2 closed; (4) `pytho
 `out/logs/export_v0.33.0.log`, expect "GMT done", "PBR: 90 material files", no "GMT OVER LIMIT"; (5) first load with
 `+trace=3`, exit cleanly; crash after `ps30_IBLStandard` -> `windows/ibl_switch.py --legacy all`. Audit scripts:
 scratchpad `preflight/run_all.sh <build> <tag>`.
-**Card for Chris:** no rule people where both films say nobody (built ON; about 220 fewer people).
+**Cards for Chris:** no rule people where both films say nobody (built ON; ~220 fewer); clipped hedges when any film says so (ON); coping on edge only where seen (ON); Signpost hand-in-shield emblem reproduced (ON, `signpost_shields`); DXT1 albedo one-material test (`albedo_dxt1: [stone_wall]`, off).
 **Waiting on Chris (15 Dec night):** export word; lighting test; fps run; moor brightness, kerb black, Nook bales, tree
 crowns, ivy, hedge and bank faces in game; Street View of 8 direction signs + 34,938 speed limit.
 
