@@ -349,17 +349,60 @@ def atlas(kind, seed=7):
 # the same opaque texels, with the same UVs, corner normals and vertex colours where it is cut (bilinear in the full card).
 # Empty = no trim (as 0.34.0).
 TRIM = {}
+# Card hull (0.36, scenery.fill_rate.card_hull): atlas -> {cell index: {corner: (leg along x, leg along y, area)}}, the
+# triangles off each corner of the trimmed box that hold no texel of the drawing (data/atlas_trim.json "cuts",
+# tools/atlas_trim.py; a supporting line of the drawing's convex hull pushed out by the margin). HULL[0]: how many corners
+# a card loses (the largest first; 0 = the trimmed rectangle, as 0.35). Each corner cut adds a triangle per face.
+CUTS = {}
+HULL = [0]
 
 
 def load_trim(path):
-    """Fill TRIM from data/atlas_trim.json; empty when the file is missing."""
+    """Fill TRIM (and CUTS) from data/atlas_trim.json; empty when the file is missing."""
     import json
     TRIM.clear()
+    CUTS.clear()
     path = Path(path)
     if path.exists():
         for atlas_, d in (json.loads(path.read_text(encoding="utf-8")).get("atlases") or {}).items():
             TRIM[atlas_] = {int(k): tuple(float(x) for x in v) for k, v in (d.get("cells") or {}).items()}
+            CUTS[atlas_] = {int(k): {c_: tuple(float(x) for x in v_) for c_, v_ in v.items()}
+                            for k, v in (d.get("cuts") or {}).items()}
     return TRIM
+
+
+def _cuts_of(atlas_, rect, gx, gy):
+    """The corner cuts of the cell `rect` lies in, HULL[0] largest first, as [(corner, a, b)] in geometry shares (a mirrored
+    rect's left and right swapped), or None."""
+    k = HULL[0]
+    cells = CUTS.get(atlas_)
+    if k <= 0 or not cells:
+        return None
+    u0, v0, u1, v1 = rect
+    i = int(min(u0, u1) * gx + 1e-6) + gx * int((1.0 - max(v0, v1)) * gy + 1e-6)
+    c = cells.get(i)
+    if not c:
+        return None
+    best = sorted(((v_[2], k_, v_[0], v_[1]) for k_, v_ in c.items() if v_[2] > 0), reverse=True)[:k]
+    flip = {"bl": "br", "br": "bl", "tl": "tr", "tr": "tl"}
+    return [(flip[k_] if u0 > u1 else k_, a_, b_) for _, k_, a_, b_ in best]
+
+
+def card_outline(trim, cuts=None):
+    """The kept outline of a card in (fx, fy) shares, counter-clockwise from the foot's left: the trim box, minus each
+    corner cut (corner, leg along x, leg along y)."""
+    fx0, fy0, fx1, fy1 = trim
+    cut = {k_: (a_, b_) for k_, a_, b_ in (cuts or [])}
+    out = []
+    for k_, (x_, y_), (sx, sy) in (("bl", (fx0, fy0), (1, 1)), ("br", (fx1, fy0), (-1, 1)), ("tr", (fx1, fy1), (-1, -1)),
+                                   ("tl", (fx0, fy1), (1, -1))):
+        if k_ not in cut:
+            out.append((x_, y_))
+            continue
+        a_, b_ = cut[k_]
+        p_x, p_y = (x_ + sx * a_, y_), (x_, y_ + sy * b_)
+        out.extend([p_y, p_x] if k_ in ("bl", "tr") else [p_x, p_y])
+    return out
 
 
 def _trim_of(atlas_, rect, gx, gy):
@@ -376,12 +419,13 @@ def _trim_of(atlas_, rect, gx, gy):
     return (1.0 - fx1, fy0, 1.0 - fx0, fy1) if u0 > u1 else t
 
 
-def _card(mesh, P, centre, right, up, w, h, rect, zoff=0.0, mass=None, up_weight=1.0, tint=None, trim=None):
+def _card(mesh, P, centre, right, up, w, h, rect, zoff=0.0, mass=None, up_weight=1.0, tint=None, trim=None, cuts=None):
     """Double-sided vertical/tilted quad, centre at the bottom-middle when zoff=0 else centred.
     Shading (12 Dec, pipeline/normals.py card_normal): each face keeps its own normal, turned part of the way
     out from `mass` (world point: the middle of the crown or clump; default the card's own foot) and up by
     up_weight, so the cards of one crown or clump are lit more alike.
-    trim: (fx0, fy0, fx1, fy1) shares of the card kept (TRIM); UVs, normals and a per-corner tint as on the full card."""
+    trim: (fx0, fy0, fx1, fy1) shares of the card kept (TRIM); UVs, normals and a per-corner tint as on the full card.
+    cuts: corners cut off the trimmed box ([(corner, a, b)], _cuts_of): the card is then a 5-8 sided polygon."""
     u0, v0, u1, v1 = rect
     c = np.asarray(centre, float)
     a = c - right * w / 2 + up * zoff * h
@@ -395,8 +439,7 @@ def _card(mesh, P, centre, right, up, w, h, rect, zoff=0.0, mass=None, up_weight
         for sgn in (1.0, -1.0):
             mesh.face(pts, nrm * sgn, uv, tint=tint, vn=card_normal(world, c if mass is None else mass, up_weight, nrm * sgn))
         return
-    fx0, fy0, fx1, fy1 = trim
-    fr = [(fx0, fy0), (fx1, fy0), (fx1, fy1), (fx0, fy1)]
+    fr = card_outline(trim, cuts)
 
     def bl(q, fx, fy):                                   # bilinear over the full card's corners (a, b, top b, top a)
         q = [np.asarray(x_, float) for x_ in q]
@@ -448,7 +491,7 @@ def _mirrored(rect):
 
 
 def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top, clusters=None, full=False, floor=None,
-                near=None):
+                near=None, cards=3, keep_clusters=None):
     """Crown of one tree. far_mesh: silhouettes (always drawn); near_mesh: clusters (or None). clusters: how many
     cluster cards (default 6; more for trees beside the road, makeover #9).
     full (item 5, 12 Dec): every silhouette is the species' full drawing, leaves down to the card's foot; the second
@@ -464,7 +507,10 @@ def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top
         face: (east, north) unit vector toward the approaching rider; the clusters turn face_w of the way to it.
         shade (form v2, 15 Dec): (foot, top) value of each silhouette's lower and upper corners (the crown dark beneath);
         cl_shade: (low, high) value of a cluster by the height of its corners in the crown; hue_card: per-card hue wander
-        (one mass yellower, the next bluer). All vertex colour, times tint."""
+        (one mass yellower, the next bluer). All vertex colour, times tint.
+    cards (0.36, scenery.fill_rate.deep_crowns): 2 = two silhouettes at right angles instead of three at 60 degrees (a third
+        less card area seen from any side). keep_clusters (scenery.fill_rate.deep_clusters): draw only the first this many
+        clusters. Both draw the same random numbers as the full tree, so nothing else in the scenery moves."""
     sp = SPECIES.get(species) or SPECIES["sycamore"]
     o = sp["outline"]
     if o == "cone":
@@ -483,7 +529,7 @@ def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top
     nv = 2 if (species, 1) in CROWN_CELL else 1
     v0 = int(rng.integers(0, nv))
     for k in range(3):
-        a = a0 + k * np.pi / 3
+        a = a0 + k * np.pi / (2 if cards == 2 else 3)
         right = np.array([math.cos(a), math.sin(a), 0.0])
         rect = crown_rect(species, 0 if full else (v0 + k) % nv if k < 2 else v0)    # mix both drawings on one tree
         if nr.get("mirror") and trng is not None and trng.random() < 0.5:
@@ -492,16 +538,19 @@ def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top
         if nr.get("shade") is not None:
             lo_, hi_ = nr["shade"]
             ct = [tuple(min(c_ * k_, 1.0) for c_ in ct) for k_ in (lo_, lo_, hi_, hi_)]
-        _card(far_mesh, P, (cx, cy, base), right, up, width * rng.uniform(0.86, 1.1), height * rng.uniform(0.95, 1.04), rect,
+        w_k, h_k = width * rng.uniform(0.86, 1.1), height * rng.uniform(0.95, 1.04)
+        if k >= cards:
+            continue
+        _card(far_mesh, P, (cx, cy, base), right, up, w_k, h_k, rect,
               mass=(cx, cy, (cb + top) / 2), up_weight=0.45, tint=ct if (tint is not None or nr.get("shade") is not None) else None,
-              trim=_trim_of("veg_crowns", rect, CROWN_GX, CROWN_GY))
+              trim=_trim_of("veg_crowns", rect, CROWN_GX, CROWN_GY), cuts=_cuts_of("veg_crowns", rect, CROWN_GX, CROWN_GY))
     if near_mesh is None or species not in CLUSTER_CELL:
         return
     crect = cell_rect(CLUSTER_CELL[species])                      # 4 x 4 atlas
     n = 3 if species == "ash_dying" else (clusters or 6)
     mid = np.array([cx, cy, (cb + top) / 2])
     ry = (top - cb) / 2
-    for _ in range(n):
+    for j_cl in range(n):
         t = rng.uniform(0, 2 * np.pi)
         el = rng.uniform(-0.75, 0.9)                              # some hang below the middle (v16q: none below -0.3; balls on poles)
         d = np.array([math.cos(t) * math.cos(el), math.sin(t) * math.cos(el), math.sin(el)])
@@ -532,8 +581,10 @@ def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top
             zs = (pos[2] - 0.5 * s * upv[2], pos[2] + 0.5 * s * upv[2])
             ks = [lo_ + (hi_ - lo_) * float(np.clip((z_ - cb) / span, 0.0, 1.0)) for z_ in zs]
             ct = [tuple(min(c_ * k_, 1.0) for c_ in base_t) for k_ in (ks[0], ks[0], ks[1], ks[1])]
+        if keep_clusters is not None and j_cl >= keep_clusters:
+            continue
         _card(near_mesh, P, pos, right, upv, s, s, rc, zoff=-0.5, mass=mid, up_weight=0.45, tint=ct,
-              trim=_trim_of("veg_clusters", rc, GRID, GRID))
+              trim=_trim_of("veg_clusters", rc, GRID, GRID), cuts=_cuts_of("veg_clusters", rc, GRID, GRID))
 
 
 # ----------------------------------------------------------------------------- shrubs
