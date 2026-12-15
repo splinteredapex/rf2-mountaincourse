@@ -70,10 +70,30 @@ def _keep_coverage(alpha, target):
     return np.clip(alpha * hi, 0, 1)
 
 
+# Block-compressed (BC1/BC3) maps need a top level whose width and height are multiples of 4: Direct3D 11 refuses to
+# create one that is not (pre-flight 15 Dec: 0.31.0-0.33.0's c_ad_banner_print.dds was 2048 x 410, the only one, never
+# loaded in the game). True: such a map is resampled to the next multiple of 4 (UVs are normalised, so nothing moves);
+# config/materials.yaml settings.bc_multiple_of_4: false = as 0.32.0.
+BC_FIT4 = True
+
+
+def _fit4(a: np.ndarray) -> np.ndarray:
+    """(H, W, C) floats resampled to the next multiple of 4 in each dimension (unchanged when already one)."""
+    h, w = a.shape[:2]
+    H, W = max(4, -(-h // 4) * 4), max(4, -(-w // 4) * 4)
+    if (H, W) == (h, w):
+        return a
+    return np.dstack([np.asarray(Image.fromarray(a[..., c].astype(np.float32), "F").resize((W, H), Image.BILINEAR))
+                      for c in range(a.shape[2])])
+
+
 def write_dds(path: Path, rgb: np.ndarray, normal=False, coverage=True, srgb=False):
     """(H, W, 3) floats 0..1 -> DXT1 DDS with every mip level; (H, W, 4) -> DXT5 with the alpha's
     alpha-test coverage kept down the mip chain. srgb: the same blocks under a DX10 header marked
-    BC1/BC3 UNORM_SRGB (DXGI 72/78), as stock marks its colour maps (review-v16a 2.1 a)."""
+    BC1/BC3 UNORM_SRGB (DXGI 72/78), as stock marks its colour maps (review-v16a 2.1 a). A top level that is not a
+    multiple of 4 is resampled to one (BC_FIT4)."""
+    if BC_FIT4:
+        rgb = _fit4(np.asarray(rgb, float))
     a = np.clip(rgb, 0, 1)
     ch = a.shape[2]
     fmt = "DXT1" if ch == 3 else "DXT5"
@@ -1467,6 +1487,8 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
     cfg = texbudget.load()      # config/materials.yaml with the texture_budget items applied (docs/texture-budget-plan.md)
     print(f"texture budget items on: {', '.join(texbudget.active()) or 'none'}")
     S = cfg["settings"]
+    global BC_FIT4
+    BC_FIT4 = bool(S.get("bc_multiple_of_4", True))
     out_dir = ROOT / "build" / section
     tex = out_dir / "textures"
     tex.mkdir(parents=True, exist_ok=True)
