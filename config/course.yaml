@@ -203,6 +203,22 @@ road:
   lateral_quads: 4             # mesh columns across the road (about 1.8 m each)
   station_step_m: 1.0          # mesh rows along the road
   crossfall: 0.025             # 2.5 % fall from the crown to each edge
+  # Crossfall and banking per station (pipeline/road_crossfall.py; parameters in config/track.yaml camber.banking).
+  # crossfall_table is the main switch: data/crossfall.csv rows (status use) replace the guides' adverse tilt where they
+  # act, the crown eases off under banking, and aiw.py puts every waypoint, grid, pit and aux spot on the true road
+  # plane (tilt and crown from build/<s>/centreline.csv) with a banked wp_normal. Where no row acts the road is as before.
+  # false = 0.35.1 exactly: the 2.5 % crown and the guides' tilt only, no tilt_pct/crown_pct columns, and the .aiw on the
+  # plain crown (ignoring the guides' tilt, pit spots at the road-edge height).
+  crossfall_table: true
+  crossfall_file: data/crossfall.csv   # map stations (data/course_centreline.csv)
+  crossfall_measured: true     # rows with source measured_both / measured_one. false = those rows ignored (a gap)
+  # film: false (calibration 15 Dec, docs/crossfall.md): the film channel failed its gate (test r -0.06, RMS 1.83 %),
+  # so the table holds no film rows. true = film rows with status use would act (there are none today)
+  crossfall_film: false
+  crossfall_guide_rows: true   # table rows with source guide. false = those rows ignored (the old camber block still acts)
+  # crossfall_rule: bank bends that have no row, by curvature (camber.banking.rule). It FAILED its gate on 15 Dec (beats
+  # crown-only on one held-out fold of two, docs/crossfall.md), so it stays off; false = no bend banked by rule (as 0.35.1).
+  crossfall_rule: false
   centreline_tolerance_m: 0.5  # how far the smoothed line may move from the map polyline
   chunk_m: 250                 # road is split into objects of this length for culling
 
