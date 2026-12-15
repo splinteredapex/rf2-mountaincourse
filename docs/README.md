@@ -10,6 +10,7 @@ Every doc, with one line on what it is for. Add a line when a doc is added, move
 | `../CLAUDE.md` | Standing rules. Read first, every session |
 | `handoff.md` | **Living.** Current state, next steps, what waits on Chris, hazards. Read second |
 | `real-world-data-plan.md` | **Living.** The current priority: what real-world data exists or can be had, what each gives, the order of work |
+| `enquiry-mapping-2026-12.md` | **Draft.** The letter Chris sends the Government mapping team (LiDAR, mapping, aerial photos, TT mobile-mapping survey) |
 | `knowledge.md` | **Living.** Sources of truth by topic (data file, doc, generator), easy-to-get-wrong facts, lessons |
 | `decisions.md` | **Living.** Chris's standing decisions, dated, with what each replaced |
 | `changelog.md` | **Living.** One row per build: date, exported, driven, figures, review |

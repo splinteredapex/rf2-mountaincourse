@@ -10,6 +10,13 @@ Card-level choices about one place (a wall, a sign, a crowd) are in the findings
 
 | Date | Decision | Status |
 | --- | --- | --- |
+| 15 Dec | No restart: **rebuild the foundation** (road line, heights, camber incl. banked bends, width) from real-world data, keeping the pipeline, surveys and export; prune settled switches | Current |
+| 15 Dec | **Hold 0.36.0** and fold it into the first build with new geometry data | Current |
+| 15 Dec | Ask the Government mapping team for LiDAR, large-scale mapping, aerial photos and the TT mobile-mapping survey (draft `docs/enquiry-mapping-2026-12.md`; Chris sends) | Current. Reopens 10 Dec "no paid LiDAR": decide on price |
+| 15 Dec | RTK receiver: phone laps first; decide after the mapping team answers | Current |
+| 15 Dec | Trace road edges into OpenStreetMap at junctions and Chris's listed places only | Current |
+| 15 Dec | Street View: Chris's screenshots as reference only (never committed, nothing traced, source noted); his own photos preferred | Current |
+| 15 Dec | Framework of the 15 Dec review adopted (short CLAUDE.md and handoff, docs index, decisions, changelog, `docs/changes/`) | Current |
 | 15 Dec | Immediate focus: more real-world data to get the course right; then the immediate trackside environment | Current (`docs/real-world-data-plan.md`) |
 | 15 Dec | Race-day life off by default (crowds, marshals, campsites, flags, cars, bunting, sheep): "not adding any immersion due to their low quality" | Current. Replaces 7 Dec "built in race trim" for those items; race barriers, boards, padding and flag panels stay |
 | 15 Dec | fps: the rigs' projectors are 120 Hz; a steady 60 fps is pass/fail, 120 the aim | Current |

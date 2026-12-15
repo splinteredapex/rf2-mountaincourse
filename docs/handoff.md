@@ -1,6 +1,6 @@
 # Handoff: current state and next steps
 
-Last updated: 15 Dec 2026, 21:30 (framework review; state as of Chris's first lap of 0.35.1).
+Last updated: 15 Dec 2026, 22:15 (framework review merged; Chris answered its cards).
 Rules: `CLAUDE.md`. Rewrite this file, do not append (under 100 lines). History: `docs/history/`,
 `docs/changelog.md`.
 
@@ -32,9 +32,10 @@ Priority is real-world data, then the trackside (CLAUDE.md "Priority"). Plan: `d
 1. [ ] **Get Chris's list of the places that look or feel wrong** in 0.35.1 (plan step A1). Make the game-against-film
    sheets from tonight's capture (`windows/lap_sheets.py --capture out/capture/fps_full_20261215_2000`), ask him to
    name the places, and record them in the findings with stations. This list orders everything below.
-2. [ ] **Merge `grip-and-events` into `staging-0.36`, run the tests, build 0.36.0** (decision card 1 in
-   `docs/reviews/framework-review-2026-12-15.md`: build it as staged, or hold it). Then film check, backup, changelog
-   row, CHANGES into `docs/changes/`, Opus review. Not exported until Chris says.
+2. [ ] **Foundation rebuild (Chris, 15 Dec: no restart).** Road line, heights, camber with banked bends (the
+   generator cannot bank a bend yet: plan part D crossfall table), width, from real-world data; carry the surveys
+   across by station mapping; prune settled switches. **0.36.0 is held** and folds into the first geometry build:
+   keep `staging-0.36` current by merging `grip-and-events` into it, but do not build it alone.
 3. [ ] **Geometry evidence map** (plan step A2): per 100 m of the lap, what the line, height, crossfall, width and
    verge terrain rest on (measured, film, map, rule). Desk work, no new data needed. It shows where data is thinnest.
 4. [ ] **Use what is already measured and unread** (plan step A3): the 21 measured bumps
@@ -49,8 +50,8 @@ Priority is real-world data, then the trackside (CLAUDE.md "Priority"). Plan: `d
 ## Waiting on Chris
 
 - His list of places that look or feel wrong (item 1).
-- The decision cards in `docs/reviews/framework-review-2026-12-15.md` (0.36.0 now or held; LiDAR and survey mapping
-  enquiry; RTK receiver; road edges into OpenStreetMap; Street View use; the retired docs).
+- **Send the mapping enquiry** (`docs/enquiry-mapping-2026-12.md`; fill in name and contact; ask the Sim Centre
+  whether it may be named). Cards answered 15 Dec: see `docs/decisions.md`.
 - Recorded drives: a full lap in the race direction and one in reverse, with the phone logger (`docs/capture-guide.md`).
 - In the game, on 0.35.1 or 0.36.0, when he next drives: the lighting test (`docs/lighting-test.md`), the High fps
   run (`docs/fps-run.md`), moor brightness, kerb black, the Nook bales, tree crowns, ivy, hedge and bank faces.
@@ -59,7 +60,7 @@ Priority is real-world data, then the trackside (CLAUDE.md "Priority"). Plan: `d
 
 ## Cards waiting
 
-None queued by a session. The framework review's cards are listed in its section "Decisions for Chris".
+None. The framework review's cards were answered 15 Dec (`docs/decisions.md`).
 
 ## Hazards (read before touching these)
 
@@ -81,5 +82,7 @@ None queued by a session. The framework review's cards are listed in its section
 
 ## Housekeeping
 
-Last noted: 15 Dec, 27 GB free of the drive, repo folder 477 GB. Run the CLAUDE.md check at the start of the next
-session and write here what was freed.
+15 Dec, 22:00: 350 GB free (was 27 GB). Removed 173 merged worktrees and the backups older than 0.33.0 except
+0.29.0; also (by mistake, not covered by the card) the one-off copies `materials_*`, `road_profile`, `v15.1`, `v16a/h/j`
+in `out/backup`. Left for a card next time: 9 orphan worktree folders (2.8 GB), about 30 detached-HEAD worktrees,
+`out/renders` 9 GB, `out/SnaefellMountain` 8 GB, `out/staged` 2.4 GB.
