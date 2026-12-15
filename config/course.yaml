@@ -1359,6 +1359,18 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # over the rider; 2025 604.4 s "tall bank") was cut to 2.6 m and measured 2.7-3.1 m in the 0.29.0 film check, about 0.5 m
   # short. false = capped, as 0.29.0.
   film_edge_heights_uncapped: true
+  # A row with look "basis" (fix pass 0.33) takes its hedge or bank look (clipped or ragged, stone face, growth) from
+  # its basis text, as a survey row does from its note (verdure.traits). 59,400-59,482 R, in front of the glazed block:
+  # the film's dense clipped hedge (SEEN 2023 onboard 1225.8 s) drew as an unclipped, lumpy hedge that read as a mossy
+  # rock bank (review-v0.31.0 section 2.1). Rows without look keep no traits. false = as 0.32.0.
+  film_edge_heights_look: true
+  # Survey opening rows a reviewer places elsewhere (fix pass 0.33): each entry drops the opening rows of `film` on
+  # `side` whose middle is within tol_m of at_m, so the edge runs on. 59,422 R: the 2023 row "estate road to the right"
+  # (1227.4 s) is the map's estate road at 59,487 (the 2023 alignment runs about 65 m early here, data/building_fronts.csv
+  # b190d153); it cut a 12 m gap in the clipped hedge in front of the glazed block (SEEN 2023 onboard 1225.8 s and 2025
+  # 1014.4 s: the hedge runs unbroken along the block's front). [] = as 0.32.0.
+  survey_opening_drops:
+    - {at_m: 59422, side: R, film: video_2023, enabled: true, why: "the map's estate road at 59,487; the hedge runs on in front of the glazed block"}
   # Ivy faces (15 Dec, review-v0.30.0 finding 7, plan 9): a tall hedge or hedge bank whose film note names ivy covering
   # it is drawn as a leafy face from the ground (the hedge, no bank under it), in the leaf material tinted darker and bluer
   # (tint), not a moss-on-rock bank with the hedge on top. SEEN 2023 onboard 742.4 s (Milntown 36,621-36,680 R: a wall of
@@ -1382,6 +1394,20 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # wall stays on its own line, offset by the island's pull (build_track island_edge_pull). Checked in renders of
   # 2,600-2,618 (the toothed top gone); ESTIMATED: that the wall keeps the survey line. false = as 0.32.0.
   survey_edges_behind_islands: true
+  # retaining_backfill (fix pass 0.33, review-v0.31.0 finding 5 still open): a film-height wall row with backfill_m
+  # (data/edge_heights_film.csv) is a retaining wall with its garden or bank filled to its top behind it. The 30 m
+  # terrain cannot hold a garden terrace, so Handley's 19,090 R stood as a free-standing slab with a wavy top. Drawn:
+  # a fill level with the coping for backfill_m, then down to the ground at 1 in back_run; lead_m of grass bank before
+  # the wall's start, its face rising bank_run m back per m from the wall's front line and its top falling to the ground,
+  # so the wall rises out of the bank; shrub clumps (looks) on the
+  # fill's front edge over the wall's first first_m. coping: ground = the top follows the ground smoothed over
+  # coping_smooth_m (no wave); level = a straight line along the run. SEEN 2023 onboard 398.5-399.41 s (the grass bank,
+  # the wall 1-1.5 m beside the rider with shrubs and the garden on its top). ESTIMATED: the sizes. enabled: false = as
+  # 0.32.0.
+  retaining_backfill: {enabled: true, coping: ground, coping_smooth_m: 6.0, back_run: 1.5, lead_m: 8.0, bank_run: 0.8,
+                       material: grass_verge,
+                       shrubs: {enabled: true, looks: [fuchsia, hawthorn, bramble], every_m: [2.0, 4.0],
+                                height_m: [0.6, 1.3], first_m: 22.0}}
   film_edge_taper: {enabled: true, length_m: 6.0, min_share: 0.2, row_ramps: true, wall_top_rail: true,
                     opening_square: [stone_wall]}
   # A bank note's height is the bank and its hedge together where the note names a hedge bank and does not put the hedge
@@ -1408,6 +1434,14 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
       # about 2,635 (the 2023 row 2,594-2,635 R stone_wall, high), where the wide mouth opens (row 2,635-2,671 R).
       - {at_m: 2627, side: R, mouth_from_m: 2635, enabled: true, why: "Braddan Bridge: the retaining wall runs to 2,635 (2023 74.6-75.2 s)"}
       - {at_m: 2640, side: R, mouth_from_m: 2635, enabled: true, why: "Braddan Bridge: the retaining wall runs to 2,635 (2023 74.6-75.2 s)"}
+      # Governor's Bridge, left (fix pass 0.33; the review-v0.31.0 height miss at 59,990 L): the map's two mouths, Glencrutchery
+      # Road (59,994, trunk, 21 m) and Victoria Road (60,000, 19 m), open the left side from about 59,983, so the film's
+      # ivy hedge (row 59,919-60,000 L) ended 17 m early and the height test measured the hedge along the side road 6 m
+      # back (2.0-2.1 m). SEEN 2023 onboard 1251.6 s, the clipped ivy hedge running on beside the rider to the opening,
+      # and 1252.4 s the wide opening with the lamp column and the marshal (the 2023 rows 59,919-60,000 L hedge, 60,000-60,052
+      # L "wide opening", 60,009 L "wide road mouth"). ESTIMATED: the mouth from 60,000 (+-5 m).
+      # One entry takes both mouths (near_tol_m 12: a section build may meet one mouth at 60,007).
+      - {at_m: 59997, side: L, near_tol_m: 12, mouth_from_m: 60000, enabled: true, why: "Governor's Bridge: the ivy hedge runs to 60,000 (2023 1251.6-1252.4 s)"}
   # Rough verges from the film survey (15 Dec, review-v0.29.0 finding 8, plan 7; pipeline/rough_verges.py): every 2023
   # row (high or med) on a grass-faced edge whose note says long, tall, rough, dry, overgrown or uncut grass, wildflowers
   # or bracken gets the hand entries' rough verge (verge_strips moor_verge, 2 m) and tussock clumps (moor_cover patches),

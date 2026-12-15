@@ -132,7 +132,11 @@ film:
   # more of a cell, and more of it than the sighting, keeps the cell empty. Union Mills Spar, 4,190-4,195 R: SEEN 2023
   # onboard 111.5 s, nobody in front of the shop; the build stood three people on 1.6-2.0 m of staging there because the
   # group row starting at 4,195 took the whole cell from the "none" row 3,858-4,195. enabled: false = as staging-0.31.
-  cell_share: {enabled: true, min_m: 2.0, none_min_m: 5.0}
+  # short_row_keeps (fix pass 0.33): a short sighting with at least this share of its own length in a cell keeps the cell
+  # on a tie with a nobody row of the same film (Ballaugh 28,125-28,131 L, SEEN 2023 onboard 578.7 s "about 5 seated on
+  # bench behind low stone wall": 5 m of the row and 5 m of the "none" row 28,033-28,125 met in cell 28,120 and the tie
+  # went to nobody, so the film's five were not drawn). Delete = as 0.32.0.
+  cell_share: {enabled: true, min_m: 2.0, none_min_m: 5.0, short_row_keeps: 0.5}
   density_scale: 1.0          # people per 10 m for few / group / crowd is 1 / 3.5 / 9 (the middle of each class) times this
   # At a published spot where the film shows people, the spot's published race-day density counts for this share
   # by what the film saw (the 2023 lap is a quieter session than race day). ESTIMATED.
@@ -249,7 +253,10 @@ film:
     # shoulder blades, arms, white legs (SEEN 2023 82.28 s): the white chair's back is cut to back_top_m, back_half_w_m
     # either side, corners rounded (crowds.MONOBLOC; ESTIMATED 0.82 m / 0.24 m). false (or CROWD_MONOBLOC=0) = as 0.30.0.
     seated: {enabled: true, white_chairs: true, monobloc: {enabled: true, back_top_m: 0.82, back_half_w_m: 0.24, corner_m: 0.08},
-             rows: [{from_m: 2787, to_m: 2845, side: L}]}
+             rows: [{from_m: 2787, to_m: 2845, side: L},
+                    # Ballaugh, the bench behind the low slate wall (fix pass 0.33; SEEN 2023 onboard 578.7-578.8 s "about
+                    # 5 seated on bench behind low stone wall", 2 cars parked beside them). enabled: false = standing
+                    {from_m: 28118, to_m: 28140, side: L, enabled: true}]}
     # The start/finish crowd follows the films (Chris, 14 Dec 2026). SEEN: Glencrutchery Road 60,640-60,679 L (film 2025
     # 1047.6-1048.0 s: a line of people behind the low white wall and grey railings across the pit lane from the road,
     # the pit wall in front; film 2023 1264.8 s: the same white wall and marquees behind the pit-lane entry) and the

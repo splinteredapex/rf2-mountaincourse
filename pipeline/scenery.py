@@ -4826,6 +4826,11 @@ class Scenery:
             if r1_ < 1.0:
                 f_tp = np.minimum(f_tp, r1_ + (1.0 - r1_) * np.clip(to_end / L1_, 0.0, 1.0))
             hk = hk * f_tp
+        tz_ = getattr(self, "_top_z", None)
+        if tz_ is not None and len(tz_) == len(d) and mat == "stone_wall":
+            # scenery.retaining_backfill: the coping follows the smoothed line its fill is drawn to (_backfill), not the
+            # ground under each point plus a hand-built wander (the 0.32.0 Handley's end: a wavy-topped slab)
+            hk = np.maximum(np.asarray(tz_, float) - z, 0.3)
         ridge = None
         if rural and mat == "stone_wall" and w > 0.2 and self.c.get("wall_ridge", True):
             # Manx stone walls end in a rounded mortar cap or stones on edge, not a planed slab (makeover #16):
@@ -5248,6 +5253,110 @@ class Scenery:
                 pick = np.unique(np.r_[a_[::every], len(run) - 1])
                 self._cut_slope(lay, run[pick], sg, o[pick], h[pick], surface, P, fence=FEN[run[pick]], rock=ROCK[run[pick]],
                                 merged=True)
+
+    def _backfill(self, lay, k, sg, o, w, h, depth, dd, taper_, surface, P):
+        """scenery.retaining_backfill (review-v0.31.0 finding 5; fix pass 0.33): a tall retaining wall holds a garden or
+        bank up to its top. Where the terrain behind is lower than the wall (the 30 m model cannot hold a garden terrace),
+        the wall stood as a free-standing slab with a wavy top (Handley's 19,090 R, 0.31.0-0.32.0 renders at 19,040 and
+        19,080). Drawn here: the fill behind the wall, level with its coping for depth_m (the row's backfill_m), then
+        falling to the ground at 1 in back_run; before the wall's start the fill runs on for lead_m as a grass bank whose
+        top falls to the ground, so the wall rises out of the bank as the film shows (SEEN 2023 onboard 398.5-399.41 s:
+        the grass bank, the wall about 1-1.5 m beside the rider with shrubs and the garden on its top). Shrub clumps on
+        the fill's front edge over the wall's first shrubs.first_m. The coping follows the ground smoothed over
+        coping_smooth_m (coping: ground) or a straight line along the run (coping: level). Returns the coping height per
+        point of dd (read by _wall through _top_z). ESTIMATED: depth, slopes, lead, the shrubs' places and sizes."""
+        cfg = self.c.get("retaining_backfill") or {}
+        k = np.asarray(k)
+        o = np.asarray(o, float)
+        cl = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(dd[:, :2], axis=0), axis=1))]
+        zg = surface(dd[:, 0], dd[:, 1])
+        f = np.ones(len(cl))
+        if taper_ is not None:
+            r0_, r1_, L0_, L1_ = taper_[:4]
+            if r0_ < 1.0:
+                f = np.minimum(f, r0_ + (1.0 - r0_) * np.clip(cl / max(L0_, 0.1), 0.0, 1.0))
+            if r1_ < 1.0:
+                f = np.minimum(f, r1_ + (1.0 - r1_) * np.clip((cl[-1] - cl) / max(L1_, 0.1), 0.0, 1.0))
+        sp_ = max(float(np.median(np.diff(cl))) if len(cl) > 1 else 2.0, 0.1)
+        if str(cfg.get("coping", "ground")) == "level" and len(cl) > 2:
+            base = np.polyval(np.polyfit(cl, zg, 1), cl)
+        else:
+            base = gaussian_filter1d(zg, float(cfg.get("coping_smooth_m", 6.0)) / sp_, mode="nearest")
+        zt = np.maximum(base + h * f, zg + 0.3)
+        # the lead: stations before the wall's start, at the run's own spacing
+        dk = int(k[1] - k[0]) if len(k) > 1 and k[1] > k[0] else 1
+        step = float(np.median(np.diff(self.st)))
+        n_l = int(round(float(cfg.get("lead_m", 8.0)) / max(dk * step, 0.1)))
+        kl = np.arange(k[0] - n_l * dk, k[0], dk)
+        kl = kl[kl >= 0]
+        K = np.r_[kl, k].astype(int)
+        lead = np.r_[np.ones(len(kl), bool), np.zeros(len(k), bool)]
+        O = np.r_[np.full(len(kl), o[0]), o]
+        ex, ey = sg * self.le[K], sg * self.ln[K]
+        px, py = self.pe[K], self.pn[K]
+        zline = np.r_[surface(px[:len(kl)] + ex[:len(kl)] * O[:len(kl)], py[:len(kl)] + ey[:len(kl)] * O[:len(kl)]), zg]
+        H0 = float(zt[0] - zg[0])
+        tl = (np.arange(len(kl)) + 1.0) / (len(kl) + 1.0)
+        hl = np.r_[H0 * tl * tl * (3 - 2 * tl), zt - zline[len(kl):]]
+        # rows across: A the front foot, B the crest (behind the coping), C the back of the level, D the back foot
+        oA = np.where(lead, O - w / 2 + 0.05, O + w / 2)
+        # the lead's face rises from the wall's front line (bank_run m back per m up), so beside the wall's first point it
+        # covers most of the wall's end (the end showed as a cut face with the bank behind it, first try)
+        oB = np.where(lead, O - w / 2 + 0.1 + float(cfg.get("bank_run", 0.8)) * hl, O + w / 2 + 0.02)
+        zB = zline + hl - np.where(lead, 0.0, 0.03)
+        xA, yA = px + ex * oA, py + ey * oA
+        zA = np.where(lead, surface(xA, yA) - 0.05, zB - 0.02)
+        xB, yB = px + ex * oB, py + ey * oB
+        oC = oB + depth
+        xC, yC = px + ex * oC, py + ey * oC
+        zC = zB
+        drop = np.maximum(zC - surface(xC, yC), 0.0)
+        oD = oC + drop * float(cfg.get("back_run", 1.5)) + 0.6
+        xD, yD = px + ex * oD, py + ey * oD
+        zD = surface(xD, yD) - 0.15
+        mid = len(K) // 2
+        face = lay.mesh("Walls", "bank", xB[mid], yB[mid])
+        top = lay.mesh("Spectators", str(cfg.get("material", "grass_verge")), xB[mid], yB[mid])
+        rows_ = [(xA, yA, zA), (xB, yB, zB), (xC, yC, zC), (xD, yD, zD)]
+        for i in range(len(K) - 1):
+            j = i + 1
+            nn = np.array([-ex[i], -ey[i], 0.8])
+            for b_ in range(3):
+                if b_ == 0 and not (lead[i] or lead[j]):
+                    continue                                # behind the wall: hidden
+                (x0, y0, z0_), (x1, y1, z1_) = rows_[b_], rows_[b_ + 1]
+                (face if b_ == 0 else top).face([P(x0[i], y0[i], z0_[i]), P(x0[j], y0[j], z0_[j]), P(x1[j], y1[j], z1_[j]),
+                                                 P(x1[i], y1[i], z1_[i])], nn if b_ == 0 else up_vec())
+        # the far end closed down to the ground (the lead's start runs out to nothing)
+        e_ = len(K) - 1
+        tt = np.array([self.te[K[e_]], self.tn[K[e_]], 0.0])
+        top.face([P(xA[e_], yA[e_], float(surface(xA[e_:e_ + 1], yA[e_:e_ + 1])[0]) - 0.2), P(xB[e_], yB[e_], zB[e_]),
+                  P(xC[e_], yC[e_], zC[e_]), P(xD[e_], yD[e_], zD[e_])], tt)
+        sh_c = cfg.get("shrubs") or {}
+        n_s = 0
+        if sh_c.get("enabled", True):
+            rr = rng_for(("backfill_shrubs", int(self.st[k[0]]), int(sg)))
+            sh = lay.mesh("Shrubs", "veg_shrubs", xB[mid], yB[mid])
+            looks = list(sh_c.get("looks", ["fuchsia", "hawthorn", "bramble"]))
+            lo_, hi_ = sh_c.get("every_m", [2.0, 4.0])
+            h0_, h1_ = sh_c.get("height_m", [0.6, 1.3])
+            sK = self.st[K] - self.st[K[0]]
+            s_end = float(self.st[k[0]] - self.st[K[0]]) + float(sh_c.get("first_m", 20.0))
+            at = rr.uniform(0, lo_)
+            while at < min(s_end, sK[-1]):
+                i = int(np.clip(np.searchsorted(sK, at), 0, len(K) - 1))
+                u = rr.uniform(0.3, 1.6)
+                x_, y_ = xB[i] + ex[i] * u, yB[i] + ey[i] * u
+                hs_ = rr.uniform(h0_, h1_) * (1.0 if not lead[i] else max(0.5, hl[i] / max(H0, 0.1)))
+                shrub_cards(sh, P, rr, str(rr.choice(looks)), x_, y_, float(zB[i]), hs_, rr.uniform(0.5, 0.9))
+                n_s += 1
+                at += rr.uniform(lo_, hi_)
+        self.stats["backfill_m"] = self.stats.get("backfill_m", 0) + int(cl[-1])
+        self.stats["backfill_lead_m"] = self.stats.get("backfill_lead_m", 0) + int(len(kl) * dk * step)
+        self.stats["backfill_shrubs"] = self.stats.get("backfill_shrubs", 0) + n_s
+        self.stats.setdefault("backfill_rise_m", []).append([int(self.st[k[0]]), round(float(drop[len(kl):].max()), 2),
+                                                             round(float(drop[len(kl):].mean()), 2)])
+        return zt
 
     def _cut_slope(self, lay, k, sg, o_foot, h, surface, P, fence=False, rock=False, merged=False, base=0.0):
         """A roadside bank on open moor, drawn as the films show it (2023 onboard 43.0-45.4 km, 46.2-47.0 km, left):
@@ -5994,6 +6103,13 @@ class Scenery:
         for r in rows_:
             if r["kind"] == "opening" and rank.get((r["film"], r["confidence"]), 0) >= 2 and r["value"] in OPENING_M:
                 a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
+                if any(d_.get("enabled", True) and d_.get("side") == r["side"] and d_.get("film", r["film"]) == r["film"]
+                       and abs(float(d_["at_m"]) - (a + b) / 2) <= float(d_.get("tol_m", 3.0))
+                       for d_ in self.c.get("survey_opening_drops") or []):
+                    # scenery.survey_opening_drops (fix pass 0.33): an opening row a reviewer places elsewhere (the film's
+                    # alignment runs early there); the edge runs on through the cells it would have cut
+                    self.stats["survey_openings_dropped"] = self.stats.get("survey_openings_dropped", 0) + 1
+                    continue
                 half = max(OPENING_M[r["value"]], b - a) / 2
                 for side in ("L", "R") if r["side"] == "B" else (r["side"],):
                     gaps.setdefault(side, []).append(((a + b) / 2 - half, (a + b) / 2 + half, r["value"], r.get("notes", ""),
@@ -6211,9 +6327,20 @@ class Scenery:
                         # a row's own ramp in (review-v0.31.0 finding 5: Handley's wall rises out of the bank over about
                         # 25 m, 2023 398.9-399.4 s, where the 6 m ramp stood a lone slab): length m, start height m
                         top_ += "%%%.1f,%.2f%%" % (float(f_["ramp_in_m"]), float(f_.get("ramp_in_h_m") or 0.0))
+                if (self.c.get("retaining_backfill") or {}).get("enabled", False) and (f_.get("backfill_m") or "").strip():
+                    # a retaining wall with its garden or bank filled to its top behind it (scenery.retaining_backfill;
+                    # data/edge_heights_film.csv backfill_m: the fill's level depth behind the wall)
+                    top_ += "=%.1f=" % float(f_["backfill_m"])
+                tr_fh = ""
+                if self.c.get("film_edge_heights_look", True) and (f_.get("look") or "").strip() == "basis" and \
+                        f_["value"] in ("sod_bank", "hedge_bank", "hedge", "rock_cutting"):
+                    # scenery.film_edge_heights_look (fix pass 0.33, 59,400-59,482 R): the row's look (clipped or ragged,
+                    # stone face, growth) read from its basis, as a survey row's from its note; the rows drew with no
+                    # traits, an unclipped lumpy hedge that read as a mossy rock bank in front of the glazed block
+                    tr_fh = verdure.traits(f_["value"], f_.get("basis") or "")
                 for side in ("L", "R") if f_["side"] == "B" else (f_["side"],):
                     for c10 in range(max(0, int(float(f_["from_m"]) // 10)), min(n10, int(np.ceil(float(f_["to_m"]) / 10)))):
-                        best[(side, c10)] = (6, f_["value"], "high", str(f_.get("setback") or "1"), top_, "", "")
+                        best[(side, c10)] = (6, f_["value"], "high", str(f_.get("setback") or "1"), top_, "", tr_fh)
                         cell_note[(side, c10)] = f_.get("notes", "")
                         cell_behind.pop((side, c10), None)
                         n_fh += 1
@@ -6587,7 +6714,13 @@ class Scenery:
                                             base=h - 0.05, fence=bool(re.search(r"fenc", note_, re.I)) and
                                             not re.search(r"\bno fenc", note_, re.I))
                             self.stats["retaining_wall_m"] = self.stats.get("retaining_wall_m", 0) + int(len(run_) * every * step)
+                        bf_m_ = re.search(r"=([\d.]+)=", tfc[sub[0]])
+                        top_z_ = None
+                        if bf_m_ and mat == "stone_wall" and len(run_) >= 2:
+                            top_z_ = self._backfill(lay, k[run_], sg, o[run_], w, h, float(bf_m_.group(1)), np.asarray(dd, float),
+                                                    taper_, surface, P)
                         for p0 in range(0, len(dd) - 1, 100):
+                            self._top_z = None if top_z_ is None else top_z_[p0:p0 + 101]
                             self._film_hedge_bank = film_bank
                             self._fringe_rise = fringe_
                             self._manx_wall = getattr(self, "_manx", False) and mat == "hedge"     # the leaf tint (colour only)
@@ -6603,6 +6736,7 @@ class Scenery:
                                                  float(cl_[p0]), float(cl_[-1] - cl_[p1_]))
                             self._wall(lay, dd[p0:p0 + 101], h, w, mat, surface, P)
                             self._h_taper = None
+                            self._top_z = None
                             self._wall_tint = None
                             self._manx_wall = False
                             self._manx_gappy = False
@@ -6670,6 +6804,8 @@ class Scenery:
                                         f_r = np.minimum(f_r, taper_[1] + (1 - taper_[1]) * np.clip((tot_ - cl_r) / taper_[3], 0, 1))
                                 if keep_r.sum() >= 2 and len(df) == len(f_r):
                                     zt_ = surface(df[keep_r, 0], df[keep_r, 1]) + h * f_r[keep_r]
+                                    if top_z_ is not None:      # the backfilled wall's smoothed coping
+                                        zt_ = top_z_[p0:p0 + 101][keep_r]
                                     sf.railings(lay, df[keep_r], zt_, P, look="trim_black", h=1.0, post_every=2.0)
                                     self.stats["wall_top_rail_m"] = self.stats.get("wall_top_rail_m", 0) + int(cl_r[keep_r][-1] - cl_r[keep_r][0])
                             if "h" in tfc[sub[0]]:
