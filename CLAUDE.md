@@ -5,7 +5,8 @@ Read this first, then `docs/handoff.md`.
 ## Goal
 
 The most realistic model of the TT Mountain Course ever made, for The Sim Centre (Union Mills).
-The Sim Centre runs triple-screen rFactor 2 rigs, so frame rate is pass/fail, as important as looks. Load time is
+The Sim Centre runs triple-screen rFactor 2 rigs (RTX 3080; three projectors at 120 Hz, 5760 x 1080 combined), so frame
+rate is pass/fail, as important as looks: a steady 60 fps is pass/fail, 120 fps the aim (Chris, 15 Dec 2026). Load time is
 not critical (Chris, 13 Dec 2026: the owner loads the track on the rig before customers arrive; even 5 minutes is
 acceptable): measure it, but never trade looks or frame rate for it. Chris (SplinteredApex) owns the project and drives every build.
 

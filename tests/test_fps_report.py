@@ -105,6 +105,8 @@ def test_marginal_band():
     assert fps_report.verdict(105) == "MARGINAL"
     assert fps_report.verdict(111) == "PASS"
     assert fps_report.verdict(99) == "SHORT"
+    assert fps_report.verdict(230) == "PASS 120"
+    assert fps_report.verdict(219) == "PASS"
 
 
 def test_no_lap_trace_reports_by_minute(run, tmp_path, monkeypatch):

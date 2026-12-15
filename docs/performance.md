@@ -10,7 +10,9 @@ draw range that is not behind the car.
 | Texture memory | 3 GB (Chris, 13 Dec 2026; was 1 GB, before that 256 MB) | All textures of the lap; they are shared, so this does not change round the lap |
 
 **The TT rig (Sim Centre owner via Chris, 11 Dec 2026):** RTX 3080 10 GB (Chris, 11 Dec: assume 10 GB), Ryzen 7 5800X3D, three
-1080p projectors at 120 Hz, 5760 x 1080 in all. **Target: 120 fps on the rig** (8.3 ms a frame). Against the test PC
+1080p projectors at 120 Hz, 5760 x 1080 in all (confirmed by Chris, 15 Dec 2026). **Target (Chris, 15 Dec 2026): a
+steady 60 fps is pass/fail (16.7 ms; divides 120 Hz evenly), 120 fps (8.3 ms) is the aim** wherever switches reach it
+without losing looks. Against the test PC
 (RX 7900 XTX, 9800X3D, three 2560 x 1440 screens, 7680 x 1440), estimated, not measured:
 - GPU about even: the rig draws 56 % of the test PC's pixels on a card about 60 % as fast.
 - CPU the tight part: the 5800X3D is about 20-30 % slower a thread, and rF2's draw calls and physics run on few
@@ -64,9 +66,10 @@ fact: `python windows/fps.py --capture out/capture/<run>` (`--state out/rf2_stat
 3080 range per km. The PresentMon reader (`windows/fps.py`) takes the 2.x columns (`CPUStartDateTime`, `FrameTime`)
 as well as the v1 ones (`TimeInDateTime`, `MsBetweenPresents`), from 14 Dec 2026.
 
-**Pass mark:** 60+ fps on the Sim Centre rigs (RTX 3080) reads as **100-110 fps on the test PC** (review-v16w), on
-the 1 % lows at the worst places: PASS at 110 or more, MARGINAL 100-110, SHORT under 100. The summary judges the
-worst 500 m and the whole lap. (The older 160 fps mark above was for 120 fps on the projector rig.)
+**Pass mark:** a steady 60 fps on the Sim Centre rigs (RTX 3080, projectors at 120 Hz) reads as **100-110 fps on the
+test PC** (review-v16w), on the 1 % lows at the worst places: PASS at 110 or more, MARGINAL 100-110, SHORT under 100.
+**Aim:** 120 fps on the rig, about 200-220 fps on the test PC (same factor; the older 160 fps mark above used a
+smaller one). The summary judges the worst 500 m and the whole lap.
 
 ## What keeps the numbers down
 
@@ -115,7 +118,8 @@ fog shows, lower `horizon.far_land.haze_strength`, or the far land is hazed twic
 
 ### Rig settings for the Sim Centre (the track cannot set these; estimated, to confirm on the rig)
 
-Target from 13 Dec: a steady 60+ fps on an RTX 3080 at triple 2560 x 1440 (16.7 ms a frame). Player-side: HDR profile
+Target (Chris, 15 Dec 2026): a steady 60 fps pass/fail, 120 fps aim, on an RTX 3080 driving three projectors at
+120 Hz, 5760 x 1080 (16.7 ms / 8.3 ms a frame). Player-side: HDR profile
 as the game's default (`player.JSON` "Enable Legacy HDR Profiles": false), Track Detail Full (High if short),
 `Auto Detail Framerate` 60 as a safety net, Shadows Medium (casters are grouped so Medium sheds the small ones),
 MSAA 2x before 4x at 7680 x 1440 (alpha-tested foliage is the pixel cost).

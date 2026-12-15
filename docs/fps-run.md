@@ -72,6 +72,8 @@ the run is reported by minute instead of by km; give it with `--state out/rf2_st
   **PASS** at 110+ here (60+ even at the slow end), **MARGINAL** 100-110, **SHORT** below 100. A lap passes when its
   worst km passes.
 - Not measured: the factor is from published raster benchmarks, not a run on a rig, and the rig CPU (5800X3D) is
-  slower a thread than the 9800X3D. **The rigs are three projectors at 60 Hz, 5760 x 1080 combined** (Chris, 14 Dec
-  2026), about 44 % fewer pixels than this PC's 7680 x 1440, so the GPU verdicts here are on the safe side; the CPU
-  side (objects, draw calls) is not. At 60 Hz, a rig needs a steady 60 fps, not more. One lap on a rig with the same tools would replace the estimate.
+  slower a thread than the 9800X3D. **The rigs are three projectors at 120 Hz, 5760 x 1080 combined** (Chris, 15 Dec
+  2026; corrects a 60 Hz note of 14 Dec), about 44 % fewer pixels than this PC's 7680 x 1440, so the GPU verdicts here are on the safe side; the CPU
+  side (objects, draw calls) is not. **Target (Chris, 15 Dec 2026): a steady 60 fps is pass/fail (it divides 120 Hz evenly, each frame shown twice);
+  120 fps is the aim wherever switches get there without losing looks.** 120 on a rig reads as about 200-220 fps here,
+  so the report also marks each km against that (AIM met at 220+ here). One lap on a rig with the same tools would replace the estimate.

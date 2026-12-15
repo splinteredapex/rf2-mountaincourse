@@ -8,7 +8,8 @@ says so, export and install **0.35.1** (Chris's card 15 Dec afternoon: 0.35.1 ov
 runs `docs/lighting-test.md` (`windows/ibl_switch.py --legacy all` restores the old materials in seconds) and
 `docs/fps-run.md`. No standard renders after builds any more (Chris, 15 Dec).
 
-**Rigs:** three projectors at 60 Hz, 5760 x 1080. **Everything new ships ON, each behind its own switch; dial back
+**Rigs:** three projectors at **120 Hz**, 5760 x 1080 (Chris, 15 Dec; the 60 Hz note was wrong). **Target: a steady
+60 fps pass/fail, 120 fps the aim** (Chris's card 15 Dec). **Everything new ships ON, each behind its own switch; dial back
 after the fps run.** moor_value stays off (Chris's card).
 
 **0.34.0** (backup `out/backup/build_lap_v0.34.0`; `out/logs/CHANGES_v0.34.0.md`; not exported): worst view
@@ -62,7 +63,7 @@ crowns, ivy, hedge and bank faces in game; Street View of 8 direction signs + 34
 says so, export and install the newest good build (0.32.0 or later), then he runs `docs/lighting-test.md` (scenery IBL
 is back on; `windows/ibl_switch.py --legacy all` restores the old materials in seconds) and `docs/fps-run.md`.
 
-**Rigs:** three projectors at 60 Hz, 5760 x 1080 (Chris, 14 Dec). **Chris (14 Dec night): everything new ships ON,
+**Rigs:** three projectors at 120 Hz, 5760 x 1080 (Chris, 15 Dec; 14 Dec's 60 Hz was wrong). **Chris (14 Dec night): everything new ships ON,
 each behind its own switch; dial back after the fps run.** moor_value stays off (his card) - note: a YAML `on:` bug
 had it on in 0.30.0/0.31.0; fixed in 0.32.0, so the Mountain banks return to 0.29.0's brightness.
 
