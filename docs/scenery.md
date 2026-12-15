@@ -103,7 +103,7 @@ Seen: that the thing is there. Estimated: sizes, spacing and exact places.
 | Buildings: colour, storeys, roof, kind | `building` rows (value and notes) | the mapped building beside the row takes the look; a row with no mapped building gets a plain one of its type (`pipeline/film_buildings.py`, listed in `build/<section>/buildings.csv`) | `film_buildings`, `film_buildings_add`, `film_building_tol_m` |
 | Filling stations | `building` rows, value `petrol_station` | a canopy on posts (on the map's `roof` footprint where there is one) and a white flat-roofed shop | as above |
 | Trees at the edge | `trees` rows: `canopy_over_road`, `trees_close` | a row of trees 2-5 m from the edge (`_survey_trees`); where no tree row covers a stretch, trees an edge note mentions ("hedge and trees", "trees overhead") | `survey_trees`, `survey_edge_trees`, `survey_tree_every_m`, `survey_tree_over_every_m` |
-| White walls | edge notes: white-painted, whitewashed, white rendered | material `wall_white` | - |
+| White walls | edge notes: white-painted, whitewashed, white rendered, white garden / retaining / low wall (white walls v2) | material `wall_white` | `scenery.white_walls_v2` |
 | Edge heights | `edge` rows: `height` class (low under 0.8 m, mid 0.8-1.5, high over 1.5) or a height the note states | hedges, banks and walls at the middle of the class as seen (a hedge's leafy fringe counted in: the body is drawn 0.3 m lower, 0.05 m if clipped), each run varied +-10 %; checked per build by `tools/film_check.py` (heights.csv, `height:` columns in history.csv; review-v16v 4) | `survey_heights` |
 | Hedge form | every hedge | a rounded shoulder on the road face and a crown to a wandering ridge, in the hedge's one level (the near-detail LOD0 hedge is off: review-v16v 3) | `hedge_form` |
 | Red-and-white painted walls | edge notes: "painted red and white" | red and white blocks | - |
@@ -1040,7 +1040,7 @@ Kirk Michael section: identical `scenery_s0.obj`).
   2025 onboard Kirk Michael 23,360). ESTIMATED: every share and size.
 - Walls (`scenery.near_detail.walls.detail_v2`, `Scenery._near_wall`, `_edge_stones`): (a) on-edge coping, the Manx
   "cock and hen" row of upright stones, where a film note names it and on 60 % of the rough tops (SEEN 2023 onboard
-  Crosby 7,500 R, Kirk Michael 23,400 R); each stone its own thickness (8-22 cm), height (14-30 cm) and lean, road face,
+  Crosby 7,538-7,570 R; Kirk Michael 23,400 R was named too, but its frames show none); each stone its own thickness (8-22 cm), height (14-30 cm) and lean, road face,
   top and the end the oncoming rider sees (6 triangles); (b) moss: the foot row of stone walls green, of rendered walls
   grimy, 15 % of the on-edge stones mossy (vertex colour; subtle in the offline render, check in the game); (c) village
   walls: rendered, white and brick roadside walls within `reach_m` get a LOD0 like the stone walls (plumb, flat slab
@@ -1078,9 +1078,39 @@ Kirk Michael section: identical `scenery_s0.obj`).
     s: dressed-stone retaining walls with a level slab), so they take the flat coping.
   - Measured: the 0.32.0 lap drew 8,359 m of on-edge coping (46,949 stones, about 280,000 triangles in the GMTs);
     with seen_only only the noted places remain (Crosby 7,538 R, 11,116 L, 60,115-60,352 R, and the castellated culvert
-    walls on the Mountain where `_wall` draws them): Crosby 6.95-7.75 km 8 m, 60.05-60.75 km 214 m (crenel). Open: the
-    2023 frames 164.2-164.6 s show the crenellated wall running on under the tall hedge to about 7,600 R, which is drawn
-    as a hedge bank (row 7,551-7,582 "tall hedge over low stone wall").
+    walls on the Mountain where `_wall` draws them): Crosby 6.95-7.75 km 8 m, 60.05-60.75 km 214 m (crenel). The Crosby
+    wall under the tall hedge is now drawn on to 7,570 R (white walls v2, below).
+- **White walls v2 (15 Dec 2026, review-v0.32.0 finding 7 / plan 7).** Each part behind its own switch, all on:
+  - `scenery.white_walls_v2`: the white-wall test (`WHITE_WALL`) wanted "white" straight before painted, rendered or
+    washed, so "white retaining wall", "white garden wall", "white rendered low wall", "low white render wall" drew in
+    `wall_house` (a cream-tan render) or stone. `WHITE_WALL_ADJ` lets up to three words (retaining, garden, low,
+    painted, rendered, render, stepped, block, curved, ...) stand between "white" and "wall"; the wall is then
+    `wall_white` (whitewashed rubble texture) and, with `seen_only`, a flat coping. 21 rows match; each was read
+    against its film frame: 17 SEEN white (1,057 R 2025; 1,236 L; 6,151 R; 6,613 R 2025; 6,642 R; 7,323 R; 7,489 R;
+    11,811 L; 27,627 R; 27,977 R; 31,573 R; 31,715 L; 31,777 L; 31,787 R; 32,107 R; 38,774 L; 38,840 L), 4 SEEN not
+    white and listed in `not_white` (630 R pale grey render, 1,357 L dark rubble, 6,392 R grey stone, 38,619 R
+    beige-grey render under the hedge). `enabled: false` = as 0.32.0.
+  - `scenery.crosby_crenel_wall`: the low wall under the tall clipped hedge at Crosby 7,551-7,608 R (already a 1.1 m
+    wall with a 3.2 m hedge from `data/edge_heights_film.csv`, not a hedge bank) carries the crenellated coping of the
+    row before it from the crossing to the white gable: `seen` entries now take a style and a switch,
+    `[7538, 7570, R, crenel, crosby_crenel_wall]` (it drew tight cock-and-hen slates). SEEN 2023 onboard 164.1-164.7 s.
+    The rows here are not shifted: the map's Eyreton Road (7,503 R) and Kissacks Lane (7,586 R) sit where the film
+    shows them (163.8 s, 165.0 s). `false` = the entry is skipped.
+  - `scenery.swan_wall_rubble`: a landmark `wall` entry may name a scenery wall `material` (and `material_switch`); the
+    Swan's corner wall (38,146-38,169 R) is drawn by `Scenery._wall` in `wall_white`, whitewashed slate rubble with a
+    flat top (its `note`), as the 2023 onboard shows (775.3-775.8 s), not the smooth `render_white` look. `false` = as
+    landmark pass E.
+  - Kirk Michael 23,400 R, named in the coping comments as seen with stones on edge, has no such note: the 2023 frames
+    488.6-490.7 s show white house fronts, a grey rendered wall and flat-topped walls there; it stays out of `seen`.
+  - Checked (section builds ww_crosby 5.95-7.80 km and ww_ramsey 37.6-39.0 km, all on, against the 0.32.0 lap backup
+    and the 2023 frames): Glen Vine 6,151-6,176 R drew a grey-tan render wall and is now a white wall with a flat coping,
+    as the frame at 143.7 s; Crosby 7,323-7,344 R white behind the race blocks; the Crosby wall top at 7,551-7,582 R
+    shows crenels (40 m, was 8 m); the Swan's wall white with the rubble grain. Build stats: 17 rows white lap-wide,
+    `survey_white_wall_m` 158 m (Crosby section) and 194 m (Ramsey section). Cost: a material change for the white
+    walls (same coping, flat), the crenel blocks fewer than the tight slates they replace, the Swan's wall about 0.8 k
+    triangles of LOD0 (ESTIMATED; no lap build).
+  - Open: at 7,551-7,608 R the hedge the frames show above the wall is not drawn in the section render (spectators
+    stand behind the wall where the hedge should be), before and after this change.
 
 **Trees** stand where the canopy-height data has a crown, at its height, as one of 14 species with their
 own shape (round, oval, wind-bent hawthorn, cone, umbrella pine, Cordyline "Manx palm"). Species: from the
