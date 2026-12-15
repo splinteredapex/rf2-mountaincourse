@@ -1,6 +1,32 @@
 # Handoff between the cloud build and the Windows test
 
-## 14 Dec, late night: read this first (0.29.0 in ModDev; 0.30.0 built, not exported; 0.31.0 building)
+## 15 Dec, overnight: read this first (0.29.0 in ModDev; 0.31.0 built; 0.32.0 building, everything on)
+
+**Exports only on Chris's word** (CLAUDE.md). 0.29.0 stays in ModDev. Chris is at the gaming PC 15 Dec night: when he
+says so, export and install the newest good build (0.32.0 or later), then he runs `docs/lighting-test.md` (scenery IBL
+is back on; `windows/ibl_switch.py --legacy all` restores the old materials in seconds) and `docs/fps-run.md`.
+
+**Rigs:** three projectors at 60 Hz, 5760 x 1080 (Chris, 14 Dec). **Chris (14 Dec night): everything new ships ON,
+each behind its own switch; dial back after the fps run.** moor_value stays off (his card) - note: a YAML `on:` bug
+had it on in 0.30.0/0.31.0; fixed in 0.32.0, so the Mountain banks return to 0.29.0's brightness.
+
+**0.31.0** (not exported; backup `out/backup/build_lap_v0.31.0`; `out/logs/CHANGES_v0.31.0.md`): review-v0.29.0 plan.
+Worst view 1,244,558 / 893; textures 1,711 MB; 7,605 spectators; film check 96.8 / 92.1 / 20. Review `review-v0.31.0.md`.
+
+**0.32.0 building** (staging-0.32 merged), all ON: scenery IBL + film haze/probe (lighting); 3D spectators with
+faces/clothing, 3D marshals, gazebos, marquees, bikes, vans (`life3d`); hedgerow plants (`near_tufts` high); house
+extras and wall coping/moss (`near_detail`); tree form v2 (+ vertex colour on crowns in game); Quarterbridge,
+Creg-ny-Baa, Raven, Sulby Glen Hotel, Ginger Hall, timekeepers' box, Mitre, Glen Helen Inn, Bungalow remodels
+(`docs/landmarks/`); rough-verge lush tint; Spar crowd rule fix; Sulby Bridge boards; Handley's edge; St Ninian's
+gabled bays; release guard (`tools/release_check.py`, `docs/release.md`); fps kit (`docs/fps-run.md`).
+
+**Running for 0.33.0:** review-v0.30.0 fixes; landmark passes C (Railway Inn, Crosby, Ballacraine, Greeba Castle) and
+D (Parliament Square, Ramsey Hairpin, Guthrie's, Kate's, Hillberry/Cronk-ny-Mona).
+
+**Waiting on Chris (15 Dec night):** export word; lighting test; fps run; moor brightness, kerb black, Nook bales, tree
+crowns and ivy in game; Street View of 8 direction signs + 34,938 speed limit; optional Quarterbridge east end.
+
+## 14 Dec, late night (superseded):  (0.29.0 in ModDev; 0.30.0 built, not exported; 0.31.0 building)
 
 **New rule (Chris, 14 Dec, CLAUDE.md):** no Blender export or ModDev install unless Chris says he is ready to test.
 Builds stop after the film check, backup, renders and review. **0.29.0 stays in ModDev.** Chris is on the gaming PC
@@ -536,7 +562,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 
 ---
 
-Last updated: 14 Dec 2026, late night (0.31.0 building; exports only on Chris's word).
+Last updated: 15 Dec 2026, overnight (0.32.0 building, everything on).
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## History: for the cloud build (v12)
