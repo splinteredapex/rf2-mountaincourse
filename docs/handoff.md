@@ -1,39 +1,38 @@
 # Handoff between the cloud build and the Windows test
 
-## 15 Dec, morning: read this first (0.29.0 in ModDev; 0.33.0 ready; 0.34.0 built, checks running)
+## 15 Dec, day: read this first (0.29.0 in ModDev; 0.34.0 checked and backed up = tonight's export)
 
 **Exports only on Chris's word** (CLAUDE.md). 0.29.0 stays in ModDev. Chris is at the gaming PC 15 Dec night: when he
-says so, export and install the newest good build (0.33.0 if it checks out), then he runs `docs/lighting-test.md`
-(`windows/ibl_switch.py --legacy all` restores the old materials in seconds) and `docs/fps-run.md`.
+says so, export and install **0.34.0** (Chris's card: 0.34.0 if its film check and pre-flight pass; both did), then he
+runs `docs/lighting-test.md` (`windows/ibl_switch.py --legacy all` restores the old materials in seconds) and
+`docs/fps-run.md`. No standard renders after builds any more (Chris, 15 Dec).
 
 **Rigs:** three projectors at 60 Hz, 5760 x 1080. **Everything new ships ON, each behind its own switch; dial back
 after the fps run.** moor_value stays off (Chris's card).
 
-**0.32.0** (not exported; backup `out/backup/build_lap_v0.32.0`; `out/logs/CHANGES_v0.32.0.md`): scenery IBL, 3D
-people/tents/vehicles, hedgerow plants, house extras, tree form v2, nine landmark remodels. Worst view 1,296,002 /
-911; textures 2,186 MB; 7,585 spectators; film check 96.8 / 92.1 / 20, 0 unclassified. Review running
-(`review-v0.32.0.md`); 40 renders running.
+**0.34.0** (backup `out/backup/build_lap_v0.34.0`; `out/logs/CHANGES_v0.34.0.md`; not exported): worst view
+1,285,286 / 907; textures 2,211 MB; 7,353 spectators; crowd cap worst 2.12 x. Film check 97.3 / 92.1 / 19, 0
+unclassified; 19 regressions, 7 from the check's end-bin rule, 12 local ones to fix in 0.35.0 (listed in CHANGES).
+Pre-flight GO. Review `review-v0.34.0.md` running.
+**0.33.0** (backup, review-v0.33.0: fit to export) is the fallback.
 
-**0.33.0 built and backed up** (`out/backup/build_lap_v0.33.0`; `out/logs/CHANGES_v0.33.0.md`; not exported): worst
-view 1,287,052 / 909; textures 2,201 MB; 7,313 spectators; crowd cap worst 2.48 x; film check 96.8 / 92.1 / 19, 0
-unclassified (4 regressions, fixes running). Pre-flight GO; banner print regenerated at 2048 x 512 (bc_pow2). Review
-`review-v0.33.0.md`: fit to export; first-in-game checklist in its section 3; 40 renders running. **The build to export tonight unless 0.34.0 checks out first**
-(to export 0.33.0 after a 0.34.0 build, copy the backup back to build/lap first).
+**Tonight's export:** (1) no pipeline build during the export (it reads build/lap ~1 h 50); (2) rF2 closed;
+(3) `python windows/build_mod.py --moddev` > `out/logs/export_v0.34.0.log`, expect "GMT done", "PBR: 90/91 material
+files", no "GMT OVER LIMIT"; (4) first load with `+trace=3`, exit cleanly; crash after `ps30_IBLStandard` ->
+`windows/ibl_switch.py --legacy all`. To export 0.33.0 instead, copy its backup back to build/lap first.
 
-**staging-0.34 (for 0.34.0):** Mountain scars + toe; landmark passes F and G; clipped hedges + coping only where seen;
-tree crown fixes; 3D people placement/form, Creg cream, Ginger Hall/Sulby boards, Braddan wall end; white walls;
-start-line crowd waist-up; Nook/Governor's film refit; Bray villas; Signpost blocks; DDS power-of-two. Running: 0.33.0
-film-check regressions.
+**staging-0.35 (for 0.35.0):** ivy stone bases, Crosby wall, Handley's stepped path, Greeba ivy wall, far shells
+beyond crown cards, round bales, faces pass (moor tussock, bank_face_v3, wall_moor_v2, hedge_face_uv, Laurel Bank).
+Running: Medium-detail woods + ivy walls lap-wide.
 
-**Tonight's export (pre-flight audit 15 Dec: GO for 0.33.0):** (1) `python pipeline/textures.py lap --only c_ad_banner_print`
-on 0.33.0 with config as at the build plus the multiple-of-4 DDS fix (2048 x 410 -> 412), then re-back up; (2) no pipeline
-build during the export (it reads build/lap ~1 h 50); (3) rF2 closed; (4) `python windows/build_mod.py --moddev` > 
-`out/logs/export_v0.33.0.log`, expect "GMT done", "PBR: 90 material files", no "GMT OVER LIMIT"; (5) first load with
-`+trace=3`, exit cleanly; crash after `ps30_IBLStandard` -> `windows/ibl_switch.py --legacy all`. Audit scripts:
-scratchpad `preflight/run_all.sh <build> <tag>`.
-**Chris's cards (15 Dec morning):** export 0.34.0 tonight if its film check and pre-flight pass, else 0.33.0; keep no rule
-people where both films say nobody; keep clipped hedges when any film says so and coping only where seen; reproduce
-the Signpost hand-in-shield. Still open: DXT1 albedo one-material test (`albedo_dxt1`, off).
+**2022 car slow lap (Chris, 15 Dec: analyse frame by frame):** gFDvRHlwDPA, 1080p, in `work/video_car2022/` (never
+commit). Used on 8 Dec for captions only (+-150-300 m). Phase A running: register as `video_car2022`, dense anchors,
+alignment, frames every 10 m (`docs/film-2022-car.md`). Phase B next: four stretch agents survey paint and roadside
+per side, and report what is new against the 2023/2025 films and the data.
+
+**Chris's cards (15 Dec morning):** keep no rule people where both films say nobody; keep clipped hedges when any film
+says so and coping only where seen; reproduce the Signpost hand-in-shield. Still open: DXT1 albedo one-material test
+(`albedo_dxt1`, off).
 **Waiting on Chris (15 Dec night):** export word; lighting test; fps run; moor brightness, kerb black, Nook bales, tree
 crowns, ivy, hedge and bank faces in game; Street View of 8 direction signs + 34,938 speed limit.
 
@@ -602,7 +601,7 @@ light and "pit lane open" message show, and the same session on a stock track.
 
 ---
 
-Last updated: 15 Dec 2026, 02:50
+Last updated: 15 Dec 2026, 06:50
 Rules: see `CLAUDE.md`. Tick items as they are done; add new ones at the end of the right list.
 
 ## History: for the cloud build (v12)
