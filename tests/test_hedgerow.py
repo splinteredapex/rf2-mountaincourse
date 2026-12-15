@@ -130,3 +130,62 @@ def test_atlas_cells():
     for look, names in hedgeart.LOOKS.items():
         assert look in hedgeart.FILL and look in hedgeart.CARD_M and look in hedgerow.SIZE
         assert all(n in hedgeart.CELLS for n in names)
+
+
+def test_clipped_from_any_covering_row_and_bare(tmp_path):
+    """review-v0.32.0 finding 2: a hedge is clipped when ANY covering film row says so (here the lower-ranked 2023 row
+    loses to nothing but the Harrison high row says only "low hedge"), and then its face, top, foot and the bank face
+    in that cell are kept bare; clipped_v2 off = the 0.32.0 rates from the best row's words."""
+    f = tmp_path / "s.csv"
+    f.write_text("station_from_m,station_to_m,side,kind,value,height,setback,notes,confidence,film,t_from_s,t_to_s\n"
+                 "100,200,L,edge,hedge,low,1,low hedge and pavement,high,video_harrison,1,2\n"
+                 "120,180,L,edge,hedge,mid,1,clipped green hedge on low wall,med,video_harrison,1,2\n", encoding="utf-8")
+    cells = hedgerow.survey_cells(f)
+    assert cells[("L", 15)][3] and not cells[("L", 11)][3]
+    on = hedgerow._Rates(hedgerow.DEFAULTS, cells[("L", 15)], {})
+    off = hedgerow._Rates({**hedgerow.DEFAULTS, "clipped_v2": {"enabled": False}}, cells[("L", 15)], {})
+    assert on.clipped and not off.clipped
+    assert on.top == 0.0 and on.face < 0.05 and on.foot <= 0.15 and on.bank_face <= 0.15
+    rng = np.random.default_rng(1)
+    assert {on.foot_look(rng) for _ in range(50)} == {"grass"} and {on.face_look(rng) for _ in range(50)} == {"grass"}
+    assert "blossom" not in {on.sprig(rng) for _ in range(200)}
+
+
+def test_clipped_hedge_line_nearly_bare_and_top_sprigs_low():
+    hedge = line(HALF + 1.0)
+    logs = [(hedge, 1.8, 1.0, "hedge", "Hedges", 0.0)]
+
+    def run_rows(cfg, row):
+        orig = hedgerow.survey_cells
+        hedgerow.survey_cells = lambda p: {("L", c): row for c in range(5000, 5045)}
+        try:
+            return run(cfg, logs)
+        finally:
+            hedgerow.survey_cells = orig
+    wild = ("hedge", "mid", "hedge")
+    clip = ("hedge", "mid", "hedge", True)
+    tops, orig_tuft = [], hedgeart.tuft
+
+    def rec(m0, m1, P, rng, look, x, y, z, h, *a, **k):
+        tops.append(z + h)
+        return orig_tuft(m0, m1, P, rng, look, x, y, z, h, *a, **k)
+    hedgeart.tuft = rec
+    try:
+        st_w, _ = run_rows({"enabled": True}, wild)
+        top_w = max(tops)
+        tops.clear()
+        st_o, _ = run_rows({"enabled": True, "clipped_v2": {"enabled": False}}, wild)
+        top_o = max(tops)
+    finally:
+        hedgeart.tuft = orig_tuft
+    st_c, _ = run_rows({"enabled": True}, clip)
+    st_oc, _ = run_rows({"enabled": True, "clipped_v2": {"enabled": False}}, clip)
+    assert st_c["tufts"] < 0.2 * st_w["tufts"] and st_c["by_part"].get("top", 0) == 0
+    assert st_oc["tufts"] == st_o["tufts"]              # off: the 4th field (any row) is ignored, the words say nothing
+    assert top_w <= 100.0 + 1.8 + 0.45 + 0.01 < top_o  # no sprig's top more than wild_top_above_m over the hedge (0.32: more)
+
+
+def test_texture_entry_keeps_the_atlas_for_ibl():
+    keep, put = {}, (lambda *a, **k: None)
+    e = hedgeart.texture_entry("veg_hedge", put, 191, {"bump": "bump"}, keep=keep)
+    assert e["kind"] == "cutout" and keep["rgba"].shape[-1] == 4

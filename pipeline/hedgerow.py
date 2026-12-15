@@ -58,6 +58,9 @@ DEFAULTS = {
     },
     "blossom_share": 0.35,          # hawthorn sprigs in flower (2023 film: late May, Handley's)
     "flower_share": 0.25,           # foot and bank plants that are campion, cow parsley or foxglove where nothing is said
+    # Clipped hedges stay clipped (15 Dec, review-v0.32.0 finding 2, Chris's card 1): see _Rates. enabled: false = 0.32.0.
+    "clipped_v2": {"enabled": True, "any_row": True, "face": 0.03, "top": 0.0, "foot": 0.15, "bank_face": 0.15,
+                   "top_above_m": 0.15, "wild_top_above_m": 0.45, "wild_top_scale": 0.75},
 }
 CLIPPED = re.compile(r"clipped|trimmed|neat|privet|manicured|cut hedge|laurel|leylandii|conifer|topiary|box hedge", re.I)
 DENSE = re.compile(r"dense|overgrown|thick|untrimmed|unkempt|wild|tall|tangled|bushy|lush", re.I)
@@ -72,23 +75,36 @@ BANK_VALUES = {"sod_bank", "hedge_bank", "rock_cutting", "open_grass"}
 WALL_VALUES = {"stone_wall", "rendered_wall", "garden_wall_low", "bridge_parapet"}
 
 
+def says_clipped(note):
+    """The note calls the hedge clipped, trimmed, neat, manicured (or a garden hedge kind), and not unclipped."""
+    note = note or ""
+    return bool(CLIPPED.search(note)) and not re.search(r"unclipped|untrimmed|not clipped|overgrown|ragged", note, re.I)
+
+
 def survey_cells(path):
-    """(side, 10 m cell) -> (value, height class, notes) of the best film row there (ranks as scenery._survey_edges)."""
+    """(side, 10 m cell) -> (value, height class, notes, clipped_any) of the best film row there (ranks as
+    scenery._survey_edges); clipped_any: True where ANY film row covering the cell (either film, any confidence) calls
+    the hedge clipped (says_clipped). Review-v0.32.0 finding 2: where the films disagree (60,546-60,644 R: Harrison "low
+    hedge and pavement", 2023 "clipped green hedge") the row without the word could win."""
     from scenery import FILM_RANK
     best = {}
+    clip = set()
     path = Path(path)
     if not path.exists():
         return {}
     for r in csv.DictReader(path.open(encoding="utf-8")):
         q = FILM_RANK.get((r["film"], r["confidence"]), 0)
-        if r["kind"] != "edge" or q < 1 or r["value"] == "unclear":
+        if r["kind"] != "edge" or q <= 0 or r["value"] == "unclear":
             continue
         a, b = sorted((float(r["station_from_m"]), float(r["station_to_m"])))
+        c_ = says_clipped(r.get("notes"))
         for side in ("L", "R") if r["side"] == "B" else (r["side"],):
             for c10 in range(max(0, int(a // 10)), int(np.ceil(b / 10)) + (1 if a == b else 0)):
-                if q > best.get((side, c10), (0,))[0]:
+                if c_:
+                    clip.add((side, c10))
+                if q >= 1 and q > best.get((side, c10), (0,))[0]:
                     best[(side, c10)] = (q, r["value"], r["height"], r.get("notes") or "")
-    return {k: v[1:] for k, v in best.items()}
+    return {k: (*v[1:], k in clip) for k, v in best.items()}
 
 
 def _profile(kind, f):
@@ -102,21 +118,52 @@ def _profile(kind, f):
     return 1.0 - 0.15 * np.asarray(f)                               # a wall: battered to 0.85 at the top
 
 
+def clipped_cfg(cfg):
+    """near_tufts.clipped_v2 over its default; {"enabled": False} when switched off (false or enabled: false)."""
+    v = cfg.get("clipped_v2", DEFAULTS["clipped_v2"])
+    if not isinstance(v, dict):
+        v = {"enabled": bool(v)}
+    return {**DEFAULTS["clipped_v2"], **v}
+
+
 class _Rates:
-    """What one survey row (value, class, notes) asks for, as factors on the level's rates and a mix of looks."""
+    """What one survey row (value, class, notes[, clipped_any]) asks for, as factors on the level's rates and a mix of
+    looks.
+
+    Clipped hedges stay clipped (near_tufts.clipped_v2, 15 Dec; review-v0.32.0 finding 2, Chris's card 1). In 0.32.0 a
+    clipped hedge kept a quarter of the face sprigs, a tenth of the top sprigs and 0.6 of the foot plants (long grass,
+    cow parsley, campion, nettles): 116 tufts on the 110 m clipped hedge at Cronk y Voddy 16,760-16,870 L, 79 of them at
+    its foot. The 2023 frames of the four clipped hedges the review names (358 s Cronk y Voddy, 479.8 s Kirk Michael,
+    625.9 s Sulby, 1265.6 s Grandstand; SEEN) show smooth faces with nothing standing out of them, a level top against
+    the sky and a clean foot at the kerb or pavement. With clipped_v2 on: clipped when ANY covering film row says so
+    (any_row); a clipped hedge's face sprigs x `face`, no top sprigs (x `top`), only short grass at its foot (x `foot`),
+    and a bank face in that cell (the bank under the hedge, or beside it) grass only, x `bank_face`. ESTIMATED: the
+    factors. enabled: false = as 0.32.0."""
 
     def __init__(self, cfg, row, flav):
-        self.value, self.hclass, note = row if row else ("", "", "")
+        self.value, self.hclass, note = row[:3] if row else ("", "", "")
+        any_clip = bool(row[3]) if row and len(row) > 3 else False
         self.surveyed = bool(row)
         w = {k: bool(p.search(note)) for k, p in WORDS.items()}
         self.w = w
+        cv = self.cv = clipped_cfg(cfg)
+        self.v2 = bool(cv.get("enabled", False))
         self.clipped = bool(CLIPPED.search(note)) and not re.search(r"unclipped|untrimmed|not clipped", note, re.I)
+        if self.v2 and cv.get("any_row", True) and any_clip:
+            self.clipped = True
         self.dense = bool(DENSE.search(note))
         self.mown = bool(MOWN.search(note))
         base = 1.0 if self.surveyed else float(cfg["unsurveyed"])
-        self.face = base * (0.25 if self.clipped else 1.4 if self.dense else 1.0)
-        self.top = base * (0.1 if self.clipped else 1.5 if self.dense else 1.0)
-        self.foot = base * (0.3 if self.mown else 0.6 if self.clipped else 1.0)
+        if self.v2 and self.clipped:
+            self.face = base * float(cv["face"])
+            self.top = base * float(cv["top"])
+            self.foot = base * float(cv["foot"])
+            self.bank_face = base * float(cv["bank_face"])
+        else:
+            self.face = base * (0.25 if self.clipped else 1.4 if self.dense else 1.0)
+            self.top = base * (0.1 if self.clipped else 1.5 if self.dense else 1.0)
+            self.foot = base * (0.3 if self.mown else 0.6 if self.clipped else 1.0)
+            self.bank_face = self.face
         gb = float(flav.get("gorse_banks", 0.0) or 0.0)
         self.gorse = 0.55 if w["gorse"] else min(0.35, gb * 0.5)
         fl = float(cfg["flower_share"]) * (1.8 if w["flowers"] or w["foxglove"] else 1.0)
@@ -133,6 +180,8 @@ class _Rates:
             return "bramble"
         if u < 0.35 and not self.clipped:
             return "shoot"
+        if self.v2 and self.clipped:
+            return "hawthorn"               # a clipped hedge does not flower on its face (the cut takes the buds)
         return "blossom" if rng.random() < self.blossom else "hawthorn"
 
     def top_look(self, rng, bank):
@@ -148,6 +197,8 @@ class _Rates:
 
     def face_look(self, rng):
         """A plant on a bank's road face."""
+        if self.v2 and self.clipped:
+            return "grass"                  # under or beside a clipped hedge: the bank is kept as the hedge is
         if rng.random() < self.gorse * 0.6:
             return "gorse"
         if rng.random() < (0.45 if self.w["fern"] else 0.18):
@@ -159,6 +210,8 @@ class _Rates:
         return "grass"
 
     def foot_look(self, rng):
+        if self.v2 and self.clipped:
+            return "grass"                  # a clipped hedge's foot: short grass at most (drawn half height)
         if rng.random() < self.flowers:
             return str(rng.choice(["cowparsley", "campion", "cowparsley", "foxglove"]))
         if rng.random() < (0.25 if self.w["nettle"] else 0.08):
@@ -337,7 +390,7 @@ def place(sc, lay, surface, P):
                          0.5, "wall_fern", limit=lim(hw * float(_profile("wall", fz)) - 0.05))
                 continue
             # ---------------------------------------------------------------- face
-            fr = float(lv["face_per_m"]) * R.face * step
+            fr = float(lv["face_per_m"]) * (R.bank_face if ek == "bank" else R.face) * step
             # under a hedge only the bank's steep lower face shows (scenery._wall: the hedge grows down to 45 %)
             hidden = ek == "bank" and under_hedge is not None and bool(under_hedge[k])
             if hidden:
@@ -349,6 +402,15 @@ def place(sc, lay, surface, P):
                     (h0, h1), (r0, r1) = hedgeart_size(look)
                     hh = float(rng.uniform(h0, h1))
                     lean = float(rng.uniform(0.55, 1.0))                  # sprigs stand out of the face toward the light
+                    if R.v2 and R.clipped:                                # a missed sprig of a cut face: short, close in
+                        hh *= 0.6
+                        lean *= 0.4
+                    if R.v2:
+                        # an upper-face sprig stood up to 1 m over the hedge's top: against the sky a dark sticker
+                        # (review-v0.32.0 finding 2). At most wild_top_above_m (top_above_m clipped) over the drawn top
+                        # root at z + fz h - 0.1 hh, top at root + hh: top <= z + h + above  <=>  0.9 hh <= h (1 - fz) + above
+                        cap_ = (float(h) * (1.0 - fz) + float(R.cv["top_above_m" if R.clipped else "wild_top_above_m"])) / 0.9
+                        hh = max(min(hh, cap_), min(0.12, cap_))
                     lean = min(lean, room / max(hh / hedgeart.FILL[look], 0.1))   # never past the road edge
                     off = hw * float(_profile("hedge", fz)) * 0.75
                     pt = q[k] + f_n * off
@@ -374,6 +436,13 @@ def place(sc, lay, surface, P):
                 off = float(rng.uniform(-0.2, 0.6)) * hw * (0.8 if ek == "hedge" else 0.3)
                 pt = q[k] + f_n * off
                 zt = float(z[k] + h * (0.75 if ek == "hedge" else 0.9))     # below the wandering top (hk -10..-22 %)
+                if R.v2 and ek == "hedge":
+                    # review-v0.32.0 finding 2: dark spiky sprigs standing high over the hedge top read as stickers
+                    # against the sky (r_10640 L). Shorter, and never more than wild_top_above_m (top_above_m on a
+                    # clipped hedge) above the drawn top. ESTIMATED.
+                    hh *= float(R.cv["wild_top_scale"]) if not R.clipped else 1.0
+                    above = float(R.cv["top_above_m"] if R.clipped else R.cv["wild_top_above_m"])
+                    hh = max(min(hh, float(z[k] + h) + above - zt), 0.1)
                 emit(look, pt[0], pt[1], zt, hh, float(rng.uniform(r0, r1)), f_n, float(rng.uniform(-0.1, 0.25)), "top",
                      limit=lim(off))
             # ---------------------------------------------------------------- foot
@@ -383,7 +452,7 @@ def place(sc, lay, surface, P):
             if rng.random() < ftr:
                 look = R.foot_look(rng)
                 (h0, h1), (r0, r1) = hedgeart_size(look)
-                hh = float(rng.uniform(h0, h1)) * (0.5 if R.mown else 1.0)
+                hh = float(rng.uniform(h0, h1)) * (0.5 if R.mown or (R.v2 and R.clipped) else 1.0)
                 rr_ = float(rng.uniform(r0, r1))
                 out = hw * (1.24 if ek == "hedge" else 1.0) * 0.9 + float(rng.uniform(0.0, min(0.35, room)))
                 pt = q[k] + f_n * out

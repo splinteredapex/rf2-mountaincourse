@@ -1622,8 +1622,21 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     #    (copings: flat slab, rounded cap, or edge; a film note's coping wins), plumb faces. They were plain slabs.
     #  - pier_caps: gateposts at film drives and front-garden piers carry a slab and a shallow pyramid cap (SEEN Crosby
     #    7,300-7,340 R white capped piers). enabled: false (the whole key or a part) = as 0.32.
+    #  - edge_coping.seen_only (15 Dec, review-v0.32.0 finding 3, Chris's card 2: "only where seen, thinner and tighter";
+    #    docs/scenery.md "Wall coping: on edge only where seen"). The 0.32.0 rule stood stones on edge on share_of_rough
+    #    (60 %) of the rough tops, 231 places, and read as battlements lap-wide; moss as bright green stones. On: stones on
+    #    edge only where a film note names them (on edge, cock and hen, crenellated or castellated: SEEN 2023 164.2 s
+    #    Crosby 7,538 R, 1254.8 s 60,115 R) or `seen` lists the stretch ([[from_m, to_m, L|R|B], ...], a frame read);
+    #    thin slates (thick_m) close together (gap_m), tops within top_jitter_m; where the note says crenellated, short
+    #    blocks with gaps (crenel); moss a faint tint on the stone tops in patches (moss_tint, moss_share), no green
+    #    stones; a white rendered wall with no coping in its note gets a flat slab (village_copings; SEEN 2023 161.3 s
+    #    Crosby 7,323-7,344 R). The other rough tops keep the 0.31 rough ridge, flat or cap copings by note or share.
+    #    ESTIMATED: sizes, tint. seen_only: {enabled: false} = as 0.32.0 (share_of_rough and the sizes above).
     detail_v2: {enabled: true,
-                edge_coping: {enabled: true, share_of_rough: 0.6, thick_m: [0.08, 0.22], stand_m: [0.14, 0.30], gap_m: 0.03, share_green: 0.15},
+                edge_coping: {enabled: true, share_of_rough: 0.6, thick_m: [0.08, 0.22], stand_m: [0.14, 0.30], gap_m: 0.03, share_green: 0.15,
+                              seen_only: {enabled: true, seen: [], thick_m: [0.04, 0.08], stand_m: [0.10, 0.18], gap_m: 0.01,
+                                          top_jitter_m: 0.03, crenel: {thick_m: [0.12, 0.20], stand_m: [0.08, 0.14], gap_m: 0.12},
+                                          moss_tint: [0.93, 0.97, 0.90], moss_share: 0.3, village_copings: {wall_white: flat}}},
                 moss: {enabled: true, foot_tint: [0.80, 0.90, 0.70], grime_tint: [0.84, 0.82, 0.74], top_tint: [0.82, 0.92, 0.72]},
                 village: {enabled: true, copings: {wall_house: flat, wall_white: cap, wall_brick: flat}},
                 pier_caps: {enabled: true}}}
@@ -1650,6 +1663,16 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     levels:
       low:  {face_per_m: 0.45, top_per_m: 0.25, foot_per_m: 0.6, ivy_per_m: 0.5}
       high: {face_per_m: 0.9, top_per_m: 0.5, foot_per_m: 1.2, ivy_per_m: 1.0}
+    # Clipped hedges stay clipped (15 Dec, review-v0.32.0 finding 2, Chris's card 1; docs/scenery.md "Clipped hedges stay
+    # clipped"). 0.32.0 kept a quarter of the face sprigs and 0.6 of the foot plants on a clipped hedge (116 tufts on the
+    # 110 m at Cronk y Voddy 16,760-16,870 L) and took "clipped" from the best row only. The 2023 frames (358, 479.8,
+    # 625.9, 1265.6 s; SEEN) show smooth faces, level tops and a clean foot. On: clipped where ANY covering film row says
+    # clipped, trimmed, neat, manicured, privet (any_row); face sprigs x face (short, close in), no top sprigs (top),
+    # short grass only at the foot (foot) and on the bank face in that cell (bank_face). Every hedge's top sprigs: x
+    # wild_top_scale tall and at most wild_top_above_m (top_above_m when clipped) over the drawn top (the dark sprigs
+    # against the sky, r_10640 L). ESTIMATED: the factors. clipped_v2: {enabled: false} = as 0.32.0.
+    clipped_v2: {enabled: true, any_row: true, face: 0.03, top: 0.0, foot: 0.15, bank_face: 0.15, top_above_m: 0.15,
+                 wild_top_above_m: 0.45, wild_top_scale: 0.75}
   # Edge faces v2 (15 Dec, review-v0.31.0 delta 3: "hedges and banks still read as moss on rock"; docs/scenery.md "Edge
   # faces v2"; the face maps are config/materials.yaml texture_budget hedge_face_v2 and bank_face_v2). The geometry part:
   # where a sod bank's note says nothing of stone, its steep lower face showed slate in stone_wall wherever a wander

@@ -452,6 +452,41 @@ about 165,000 tufts at `high` (82,000 at `low`), about 1.3 M LOD0 and 0.1 M LOD1
 +1 minute per 1.5 km. To check in game: fps at Handley's and Ballaugh; the LOD pop at 20 m plus the cell radius; whether
 sparse atlas cells fill in at low mips (`write_dds` keeps whole-atlas coverage).
 
+### Clipped hedges stay clipped (15 Dec 2026, review-v0.32.0 finding 2)
+
+0.32.0 dressed clipped and trimmed hedges as wild flowering banks (Cronk y Voddy 16,800 L, Kirk Michael 22,960 L, Sulby
+30,900 R, the Grandstand 60,560 R). The 2023 frames of those four (358, 479.8, 625.9, 1265.6 s; SEEN) show smooth faces
+with nothing standing out, a level top against the sky and a clean foot at the kerb or pavement. Causes (COMPUTED from
+0.32.0's `near_tufts.csv`): the clipped factors left a lot (face x0.25, foot x0.6 of long grass, cow parsley, campion
+and nettles: 116 tufts on the 110 m at Cronk y Voddy, 79 of them at the foot); "clipped" came from the best row's words
+only (where the films disagree the other row could win); the bank face beside or under the hedge kept its flowers; and
+upper-face and top sprigs stood up to 1 m over the hedge's top, dark against the sky (`r_10640` L).
+
+Switch `scenery.near_tufts.clipped_v2` (`enabled: false` = as 0.32.0):
+
+| Knob | Default | What |
+| --- | --- | --- |
+| `any_row` | true | clipped where ANY film edge row covering the 10 m cell (either film, any confidence) says clipped, trimmed, neat, manicured, privet, laurel, conifer (`hedgerow.says_clipped`; not "unclipped", "overgrown", "ragged") |
+| `face` | 0.03 | face sprigs on a clipped hedge (x `face_per_m`): short (x0.6) and close in, no blossom |
+| `top` | 0.0 | top sprigs on a clipped hedge |
+| `foot` | 0.15 | foot plants of a clipped hedge: short grass only, half height |
+| `bank_face` | 0.15 | bank-face plants in a clipped cell (the bank under or beside the hedge): grass only |
+| `top_above_m` / `wild_top_above_m` | 0.15 / 0.45 | no face or top sprig of a hedge stands more than this over the drawn top (clipped / not) |
+| `wild_top_scale` | 0.75 | top sprigs of an unclipped hedge this much shorter |
+
+**`veg_hedge` on the IBL shader.** config/materials.yaml lists `veg_hedge` in the IBL `foliage` group (and `group:
+vcol`, which is on), but `pipeline/textures.py` drew it on the legacy shader whatever the selection said (its branch
+never wrote the IBL version; the review blamed `vcol_group`, which is on). Now it is written as `hedge_edge` and the tree
+atlases are: L2IBLSTANDARD cut-out (`smc_veg_hedge_Alba`, leaf AO/spec and metal/rough) with VERTEXCOLOR on, so the
+plants are lit as the IBL hedge faces and crowns around them. Back to legacy: `pbr.scenery.legacy: [veg_hedge]` (then
+`textures.py lap --only smc_`), or `windows/ibl_switch.py --legacy foliage` in an installed build. Needs the texture
+step of a lap build; the offline renders here used 0.32.0's textures, so they still show the legacy plants.
+
+Measured (15 Dec, section builds against the 0.32.0 lap backup, `near_tufts.csv`, `tools/alpha_cost.py`): tufts on the
+clipped hedges Cronk y Voddy 16,760-16,870 L 116 -> 28 (24 of them short grass at the foot), Kirk Michael 22,940-22,980 L
+32 -> 7, the Grandstand 60,480-60,625 R 86 -> 26; NearTufts in the view at 16,760: 948 -> 482 triangles, alpha 0.27 ->
+0.06 screens. Uncut hedges and banks keep their plants (Cronk y Voddy's gorse bank before 16,768 L).
+
 ## Edge faces v2 (15 Dec 2026, review-v0.31.0 delta 3)
 
 review-v0.31.0 ranked third "hedges and banks still read as moss on rock" (220 R Park Avenue, 28,000 Ballaugh, 37,700 L,
@@ -904,6 +939,28 @@ Kirk Michael section: identical `scenery_s0.obj`).
   ESTIMATED from the sections (no lap build): about +0.45-0.6 M drawn triangles, the lap's worst view about 1.265 M
   (0.30.0: 1,244,715), objects about +6. Levers, largest first: `detail_v2.edge_coping.share_of_rough` (0 = on-edge
   only where a note names it), `detail_v2.village.enabled`, `house_types.extras.cars`.
+- **Wall coping: on edge only where seen (15 Dec 2026, review-v0.32.0 finding 3).** The rule share stood stones on
+  edge on 60 % of the rough tops (231 places in the 0.32.0 log, `near_wall_edge_at`) and read as battlements lap-wide;
+  15 % of them were whole green stones (bright cubes). The survey names stones on edge in two places: "crenellated
+  coping" at Crosby 7,538 R (2023 164.2 s: square blocks about a hand high, a block apart, SEEN) and 60,115-60,352 R
+  (1254.8 s, SEEN). The note test also read "apron edge" (4,320 L) as "on edge"; it now needs the words. Switch
+  `detail_v2.edge_coping.seen_only` (`enabled: false` = as 0.32.0):
+  - stones on edge only where a note says on edge, cock and hen, upright stones, crenellated or castellated, or `seen`
+    lists the stretch (`[[from_m, to_m, L|R|B]]`, for a frame read with no note); the other rough tops keep 0.31's
+    uneven ridge, and flat or cap copings by note or `coping_share`;
+  - cock and hen: thin slates (`thick_m` 0.04-0.08 m) close together (`gap_m` 0.01), standing `stand_m` 0.10-0.18 m in a
+    course whose tops wander within `top_jitter_m` (0.03); crenellated: short blocks with gaps (`crenel`: 0.12-0.20 m
+    long, 0.08-0.14 m high, 0.12 m apart);
+  - moss: no green stones; a faint tint (`moss_tint`) on the stone tops only, in patches along `moss_share` of the run;
+  - a white wall whose note names no coping gets a flat slab (`village_copings: {wall_white: flat}`; SEEN 2023 161.3 s,
+    Crosby 7,323-7,344 R: the white retaining wall with the Three Legs has a smooth flat coping; 0.32.0 drew a rounded
+    cap). Data: the two 2023 rows at Crosby 7,185-7,213 and 7,234-7,302 R now say "flat concrete coping" (SEEN 160.2-160.6
+    s: dressed-stone retaining walls with a level slab), so they take the flat coping.
+  - Measured: the 0.32.0 lap drew 8,359 m of on-edge coping (46,949 stones, about 280,000 triangles in the GMTs);
+    with seen_only only the noted places remain (Crosby 7,538 R, 11,116 L, 60,115-60,352 R, and the castellated culvert
+    walls on the Mountain where `_wall` draws them): Crosby 6.95-7.75 km 8 m, 60.05-60.75 km 214 m (crenel). Open: the
+    2023 frames 164.2-164.6 s show the crenellated wall running on under the tall hedge to about 7,600 R, which is drawn
+    as a hedge bank (row 7,551-7,582 "tall hedge over low stone wall").
 
 **Trees** stand where the canopy-height data has a crown, at its height, as one of 14 species with their
 own shape (round, oval, wind-bent hawthorn, cone, umbrella pine, Cordyline "Manx palm"). Species: from the

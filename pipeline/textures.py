@@ -1634,12 +1634,21 @@ def build(section="lap", use_photo=False, only=None, preview=False, cc0=True):
                              "alpha_ref": ALPHA_REF, "specular": [0.05] * 3, "specular_power": 6}
             continue
         if name == "veg_hedge":
-            # near-field hedgerow plants (14 Dec; pipeline/hedgeart.py, our own drawing with CC0 leaf scans): cut-out cards
-            # on the legacy shader as veg_moor, so the tufts keep their vertex colour (tint, darkened feet)
+            # near-field hedgerow plants (14 Dec; pipeline/hedgeart.py, our own drawing with CC0 leaf scans): cut-out cards.
+            # Up to 0.32.0 always on the legacy shader, although config/materials.yaml lists veg_hedge in the IBL foliage
+            # group (review-v0.32.0 finding 2: legacy plants on IBL hedge faces under IBL crowns). Now as hedge_edge and
+            # the tree atlases: L2IBLSTANDARD when pbr.scenery selects it, with VERTEXCOLOR (its `group: vcol`: the tint
+            # and darkened feet are vertex colour). Back to legacy: pbr.scenery.legacy [veg_hedge], or enabled: false
+            # on its line (then `textures.py lap --only smc_`), or windows/ibl_switch.py --legacy foliage in the game.
             import hedgeart
             gr = (S.get("leaf_grade") or {}).get(name)
             cal = (lambda a: materials_json.calibrate(a, gr, a[..., 3] >= ALPHA_REF / 255)) if gr else None
-            entries[name] = hedgeart.texture_entry(name, put, ALPHA_REF, SHADERS, cal)
+            keep = {}
+            entries[name] = hedgeart.texture_entry(name, put, ALPHA_REF, SHADERS, cal, keep=keep)
+            if name in pbr_scen and "rgba" in keep:
+                pbr_docs[name] = materials_json.write_cutout(name, put, keep["rgba"], PS, pbr_scen[name],
+                                                             vcol_on(name, None, pbr_scen[name]))
+                entries[name]["pbr"] = "L2IBLSTANDARD"
             continue
         if name == "shadow_dapple":
             entries[name] = dapple_texture(put)
