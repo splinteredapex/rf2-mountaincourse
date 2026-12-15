@@ -477,6 +477,14 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   docs/landmarks/glen-helen.md
   # remodel_bungalow_station: Bungalow Station's steep slate roof, stone and dark boards, glazed gable, palisade and
   #   boards, the stone hut beside it; docs/landmarks/bungalow.md
+  # remodel_railway_inn: the Railway Inn, Union Mills: the front range under its own gabled roof, a low annex at the
+  #   near end, the rear wing, dark gable stacks, the black fascia with RAILWAY INN; docs/landmarks/railway-inn.md
+  # remodel_crosby: The Crosby: the two-gabled main block with black bargeboards, dormer and gabled porch, the low
+  #   range with the brick stack, the glazed bay, the pictorial post sign, the grey palisade; docs/landmarks/the-crosby.md
+  # remodel_ballacraine: the former Ballacraine Hotel (blank road wall, lower back range), the walled terrace after it
+  #   and the white cottage before the corner (maroon frames); docs/landmarks/ballacraine.md
+  # greeba_castle: Greeba Castle (1849, castellated) on the hill right of the road at 9,450 m, and its name board on
+  #   the wall; false = the rule's plain house; docs/landmarks/greeba-castle.md
   remodel_timekeepers: true
   remodel_mitre: true
   remodel_glen_helen: true
@@ -499,6 +507,10 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # remodel_hillberry_cnm: the cream bungalow with the gabled wing past the Hillberry stand and the cream Cronk-ny-Mona
   #   house with its bay and conservatory (were generic blocks); docs/landmarks/hillberry-cronk-ny-mona.md
   remodel_hillberry_cnm: true
+  remodel_railway_inn: true
+  remodel_crosby: true
+  remodel_ballacraine: true
+  greeba_castle: true
   # Colour words in a film building row's clause about garden flowers or shrubs are not the house's paint (Ago's Leap
   # 1,477 R "grey slate bungalow below road level, pink flowers" drew a pink bungalow; the only such row on the lap).
   # false = as 0.27.0.

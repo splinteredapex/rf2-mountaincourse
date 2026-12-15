@@ -138,6 +138,12 @@ FAMILY_ONLY = {
     # reconstituted stone, not the ochre render_buff. SEEN 2023 onboard 775.5 s, the sunlit ground floor 198, 176, 160
     # (B/R 0.81, G/R 0.89) beside the cream first floor 246, 239, 220. ESTIMATED: the albedo, held near neutral.
     "render_stone_buff": (0.80, 0.72, 0.63),
+    # Ballacraine, the white cottage before the corner (15 Dec, docs/landmarks/ballacraine.md): maroon painted window
+    # frames and eaves board. SEEN 2023 onboard 249.3 s, the frames in sun about 110, 40, 50. ESTIMATED: the albedo.
+    "render_maroon": (0.42, 0.14, 0.17),
+    # Railway Inn, the race-day deck's slatted screen at the near end (15 Dec, docs/landmarks/railway-inn.md): new
+    # orange-brown boards. SEEN 2023 onboard 107.25 s. ESTIMATED: the albedo.
+    "timber_deck": (0.52, 0.30, 0.19),
 }
 
 # Walls and roofs of buildings are drawn with real textured materials (config/materials.yaml), one per
@@ -148,14 +154,14 @@ FAMILY = {
                    "pastel_yellow", "pastel_green", "render_black_white", "chimney_render", "render_salmon", "render_lilac",
                    "render_blue_grey", "render_mauve", "render_teal", "render_buff", "render_blue",
                    "render_pale_cream", "render_grey_white", "render_grey_beige", "render_sage", "render_navy",
-                   "render_dark_grey", "render_warm_white", "render_putty", "render_stone_buff"],
+                   "render_dark_grey", "render_warm_white", "render_putty", "render_stone_buff", "render_maroon"],
     "bld_render_bright": ["render_brilliant"],
     "bld_pebbledash": ["pebbledash_grey", "pebbledash_buff"],
     "bld_stone": ["stone_manx", "stone_warm", "sandstone_red", "chimney_stone", "bridge_stone", "memorial_granite"],
     "bld_brick": ["brick_red", "chimney_brick"],
     "bld_brick_buff": ["brick_buff"],
     "bld_cladding": ["cladding_grey", "cladding_green", "cladding_cream", "cladding_charcoal"],
-    "bld_timber": ["timber_dark"],
+    "bld_timber": ["timber_dark", "timber_deck"],
     "bld_concrete": ["concrete"],
     "bld_slate": ["slate_grey", "slate_dark", "slate_blue", "lead_grey"],
     "bld_tile": ["tile_red", "tile_brown", "tile_grey"],
