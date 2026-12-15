@@ -2079,6 +2079,11 @@ landmarks:
     height_m: 1.2
     width_m: 0.45
     look: render_white
+    # whitewashed rubble (15 Dec, white walls v2; scenery.swan_wall_rubble, false = smooth render_white as pass E): the
+    # survey's white-wall material wall_white (slate rubble under whitewash) with a flat top. SEEN 775.3-775.8 s.
+    material: wall_white
+    material_switch: swan_wall_rubble
+    note: whitewashed rubble wall with a flat top
     measured: seen in the 2023 onboard (775.3-775.8 s), the white-painted wall round the corner after the Swan's front, crowd leaning on it
     estimated: stations (+-10 m), set-back easing from 2.6 to 2.0 m, height 1.2 m
 

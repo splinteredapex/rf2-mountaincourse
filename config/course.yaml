@@ -621,6 +621,32 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # paint (scenery.BLUE_WALL); false = bare, as 0.24.0.
   skipped_block_edges: false
   painted_walls: true
+  # White walls v2 (15 Dec, review-v0.32.0 finding 7 / plan 7; docs/scenery.md "White walls v2"). The white-wall test
+  # (scenery.WHITE_WALL) wanted "white" straight before painted/rendered/washed and a material, so "white retaining
+  # wall", "white garden wall", "white rendered low wall", "low white render wall" (21 rows) drew in wall_house (a
+  # cream-tan render) or stone. On: words between "white" and "wall" (retaining, garden, low, painted, rendered, render,
+  # stepped, block, curved ...; WHITE_WALL_ADJ) count, and the wall is wall_white (with seen_only's flat coping).
+  # Every row read against its frame (sheets in the 15 Dec scratchpad, whitewalls/): SEEN white at 1,057 R (2025),
+  # 1,236 L, 6,151 R, 6,613 R (2025), 6,642 R, 7,323 R, 7,489 R, 11,811 L, 27,627 R, 27,977 R, 31,573 R, 31,715 L,
+  # 31,777 L, 31,787 R, 32,107 R, 38,774 L, 38,840 L. not_white: rows whose frames show no white wall there (SEEN
+  # 2023): 630 R a pale grey render (25.4-25.8 s), 1,357 L dark rubble (38.0-38.8 s), 6,392 R grey stone (147.4-147.8 s;
+  # the whitewashed wall is past the row, 148.4 s), 38,619 R a beige-grey render under the hedge (790.8-792.2 s).
+  # enabled: false = as 0.32.0.
+  white_walls_v2:
+    enabled: true
+    not_white: [[630, 654, R], [1357, 1368, L], [6392, 6418, R], [38619, 38755, R]]
+  # swan_wall_rubble (white walls v2): the Swan's corner wall (landmark "The Swan, white-painted corner wall", switch
+  # ps_swan_wall) in wall_white, whitewashed slate rubble with a flat top, as the 2023 onboard shows (775.3-775.8 s;
+  # docs/landmarks/parliament-square.md), not smooth render_white. false = render_white, as landmark pass E.
+  swan_wall_rubble: true
+  # crosby_crenel_wall (white walls v2): the crenellated coping runs on along the low wall under the tall clipped hedge at
+  # Crosby, right, from the crossing to the white gable at the pavement (SEEN 2023 onboard 164.1-164.7 s, stations
+  # 7,529-7,570 by the checked alignment: square blocks on edge a block apart, the hedge set behind). The wall itself is
+  # data/edge_heights_film.csv 7,551-7,608 R (1.1 m, hedge 3.2 m); the 0.32.0 coping v2 drew it with tight cock-and-hen
+  # slates (by the `seen` entry) or a plain top. The rows here are not shifted: the map's Eyreton Road (7,503 R) and
+  # Kissacks Lane (7,586 R) sit where the film shows them (163.8 s, 165.0 s). Used by the edge_coping.seen_only `seen`
+  # entry [7538, 7570, R, crenel, crosby_crenel_wall]; false = that entry is skipped (as staging-0.34 before it).
+  crosby_crenel_wall: true
   # Furniture audit (13 Dec 2026, docs/furniture-audit.md). log_skip_features: roadside-log features no longer drawn
   # from data/roadside_reference.csv because the films place them: lamp_post (Glencrutchery Road 60,050-60,754, both
   # sides every 35 m; the 2023 film 1255-1266 s shows about 11 columns, mostly on the right) and posts_yellow (the
@@ -1696,7 +1722,9 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # detail_v2 (near detail pass, 15 Dec; Chris: every part on, each switchable after the fps run). LOD0 only (walls
     # within reach_m, switch_m 250 m), existing materials, no new objects:
     #  - edge_coping: stones stood on edge across the top (the Manx "cock and hen" coping), where the film note names it
-    #    and on share_of_rough of the rough tops. SEEN 2023 onboard Crosby 7,500 R, Kirk Michael 23,400 R. ESTIMATED sizes.
+    #    and on share_of_rough of the rough tops. SEEN 2023 onboard Crosby 7,538-7,570 R (164.1-164.7 s). ESTIMATED sizes.
+    #    (Kirk Michael 23,400 R was named here with no note; the 2023 frames 488.6-490.7 s show white house fronts, a grey
+    #    rendered flat-topped wall and a flat-topped rubble wall there, no stones on edge: not in `seen`, 15 Dec.)
     #  - moss: vertex colour, the foot of stone walls green (foot_tint), a rendered wall's foot grimy, share_green of the
     #    on-edge stones mossy. SEEN Union Mills 4,040-4,160 R, Crosby 7,500 R. ESTIMATED tints.
     #  - village: rendered (wall_house), white (wall_white) and brick (wall_brick) roadside walls get a LOD0 with a coping
@@ -1713,9 +1741,11 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     #    stones; a white rendered wall with no coping in its note gets a flat slab (village_copings; SEEN 2023 161.3 s
     #    Crosby 7,323-7,344 R). The other rough tops keep the 0.31 rough ridge, flat or cap copings by note or share.
     #    ESTIMATED: sizes, tint. seen_only: {enabled: false} = as 0.32.0 (share_of_rough and the sizes above).
+    #    seen entries: [from_m, to_m, side(, style crenel|tight(, scenery switch))]. Crosby 7,538-7,570 R, the crenellated
+    #    wall under the hedge (SEEN 2023 164.1-164.7 s; white walls v2, switch crosby_crenel_wall).
     detail_v2: {enabled: true,
                 edge_coping: {enabled: true, share_of_rough: 0.6, thick_m: [0.08, 0.22], stand_m: [0.14, 0.30], gap_m: 0.03, share_green: 0.15,
-                              seen_only: {enabled: true, seen: [], thick_m: [0.04, 0.08], stand_m: [0.10, 0.18], gap_m: 0.01,
+                              seen_only: {enabled: true, seen: [[7538, 7570, R, crenel, crosby_crenel_wall]], thick_m: [0.04, 0.08], stand_m: [0.10, 0.18], gap_m: 0.01,
                                           top_jitter_m: 0.03, crenel: {thick_m: [0.12, 0.20], stand_m: [0.08, 0.14], gap_m: 0.12},
                                           moss_tint: [0.93, 0.97, 0.90], moss_share: 0.3, village_copings: {wall_white: flat}}},
                 moss: {enabled: true, foot_tint: [0.80, 0.90, 0.70], grime_tint: [0.84, 0.82, 0.74], top_tint: [0.82, 0.92, 0.72]},

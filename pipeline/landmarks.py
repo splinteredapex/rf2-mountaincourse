@@ -724,7 +724,19 @@ class Landmarks:
         w = float(it.get("width_m", 0.4))
         o = sc.half[rows] + be + w / 2
         d = np.c_[sc.pe[rows] + side * sc.le[rows] * o, sc.pn[rows] + side * sc.ln[rows] * o]
-        awall(lay, d, float(it.get("height_m", 1.0)), w, it.get("look", "render_white"), surface, P, "Walls")
+        mat_ = it.get("material")
+        if mat_ and it.get("material_switch") and sc.c.get(it["material_switch"], True) is False:
+            mat_ = None
+        if mat_ and hasattr(sc, "_wall"):
+            # a wall in a scenery wall material, drawn as the survey's walls (texture, coping, near detail): the Swan's
+            # corner wall in wall_white, the whitewashed rubble the film shows (scenery.swan_wall_rubble; 2023 onboard
+            # 775.3-775.8 s), where the atlas look render_white drew smooth render. `note` names its coping.
+            note0_ = getattr(sc, "_edge_note", None)
+            sc._edge_note = it.get("note") or None
+            sc._wall(lay, d, float(it.get("height_m", 1.0)), w, mat_, surface, P, kind="Walls")
+            sc._edge_note = note0_
+        else:
+            awall(lay, d, float(it.get("height_m", 1.0)), w, it.get("look", "render_white"), surface, P, "Walls")
         if it.get("coping"):
             from landmark_models import bridge_piers
             bridge_piers(lay, d, float(it.get("height_m", 1.0)), w, it.get("look", "render_white"), surface, P, "Walls")

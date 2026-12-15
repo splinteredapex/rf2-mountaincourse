@@ -85,4 +85,5 @@ Measured with `tools/view_budget.py <section> --step 25` on section builds with 
 - The Kestrel fascia panel needs the texture step's brand atlas (a full build); section renders with the 0.30
   textures show the red band without the lettering.
 - Some pastel houses on the streets north-east of the square remain (outside the matched stretch).
-- The Swan's wall is drawn smooth white render; the film shows whitewashed rubble.
+- ~~The Swan's wall is drawn smooth white render; the film shows whitewashed rubble.~~ Done 15 Dec (white walls v2,
+  `scenery.swan_wall_rubble`): drawn in `wall_white`, whitewashed rubble with a flat top.

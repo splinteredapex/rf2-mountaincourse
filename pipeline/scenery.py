@@ -115,6 +115,24 @@ OPENING_M = {"drive": 4.0, "field_gate": 4.0, "junction_lane": 7.0, "junction_ro
              "layby": 15.0, "forecourt": 12.0}   # gap cut in a film edge at a film opening (ESTIMATED widths)
 WHITE_WALL = re.compile(r"white[- ]?washed|white-painted|whitened wall|white[- ](painted |rendered |washed )?(rubble |stone |concrete |bridge |gate |front |massive stone )*"
                         r"(wall|parapet|gatepost)", re.I)
+# white walls v2 (15 Dec, review-v0.32.0 finding 7 / plan 7): the notes put other words between "white" and "wall"
+# ("white retaining wall", "white garden wall", "white rendered low wall", "low white render wall"); WHITE_WALL missed
+# them and 21 rows drew in wall_house (cream-tan) or stone. scenery.white_walls_v2 (not_white: rows whose frames show
+# no white wall)
+WHITE_WALL_ADJ = re.compile(r"\bwhite[- ](?:(?:painted|rendered|render|washed|retaining|garden|low|stepped|block|boundary|"
+                            r"front|stone|rubble|concrete|curved|dressed|roadside|small|short|long|high|tall|bridge|gate|"
+                            r"massive|mortared|coursed)[- ]){1,3}(?:wall|parapet|gatepost)s?\b", re.I)
+
+
+def white_by_adj(c, notes, side, a, b):
+    """True when scenery.white_walls_v2 is on, the note calls the wall white with words between ("white garden wall")
+    and no not_white entry [from_m, to_m, side] holds the row's middle (a frame read: the wall there is not white)."""
+    ww_ = c.get("white_walls_v2") or {}
+    if not ww_.get("enabled", False) or not WHITE_WALL_ADJ.search(notes or ""):
+        return False
+    mid_ = (float(a) + float(b)) / 2
+    return not any(float(f_) <= mid_ <= float(t_) and str(s_) in (side, "B")
+                   for f_, t_, s_ in ww_.get("not_white") or [])
 # a low wall painted blue to match its house (review-v0.24.0 finding 1: Kirk Michael 23,889-23,902 R, 2023 onboard 497.2-497.4 s);
 # drawn as wall_white tinted to the house's render_blue (scenery.painted_walls: false = bare stone, as 0.24.0)
 BLUE_WALL = re.compile(r"\bblue[- ](painted |rendered )?(low )?(front |garden )?wall", re.I)
@@ -1761,7 +1779,7 @@ class Scenery:
         if v2["enabled"] and v2["edge_coping"].get("enabled", True):
             # near detail v2: the classic Manx coping of stones set on edge ("cock and hen"), where the note names it,
             # and a share of the rough tops (SEEN 2023 onboard Crosby 7,500 R: a rubble wall topped with upright stones;
-            # Kirk Michael 23,400 R: a white wall's rough upright top). ESTIMATED: share_of_rough.
+            # Kirk Michael 23,400 R was named too, but its 2023 frames 488.6-490.7 s show no stones on edge). ESTIMATED: share_of_rough.
             so = edge_seen_only(v2)
             if so is not None:
                 # edge coping only where seen (15 Dec, review-v0.32.0 finding 3, Chris's card 2): the rule share put
@@ -1803,14 +1821,23 @@ class Scenery:
         pr = np.asarray([float(share[k]) for k in keys])
         return str(rng_for(("wall_coping", *seed)).choice(keys, p=pr / pr.sum()))
 
-    def _edge_seen_at(self, so):
+    def _edge_seen_at(self, so, style=None):
         """True when the wall being drawn (self._edge_at: its middle's station and side, set by _wall) lies in one of
-        edge_coping.seen_only.seen [[from_m, to_m, side], ...] (stretches where a frame shows stones on edge)."""
+        edge_coping.seen_only.seen [[from_m, to_m, side(, style(, switch))], ...] (stretches where a frame shows stones on
+        edge). style: "crenel" (blocks with gaps) or "tight" (default); with `style` given, only entries of that style
+        count. switch: a scenery key; the entry counts only while it is not false (white walls v2: crosby_crenel_wall)."""
         at = getattr(self, "_edge_at", None)
         if not at or not so.get("seen"):
             return False
         st_, side_ = at
-        return any(float(a) <= st_ <= float(b) and str(sd) in (side_, "B") for a, b, sd in so["seen"])
+        for e_ in so["seen"]:
+            a, b, sd = e_[:3]
+            st_e = str(e_[3]) if len(e_) > 3 else "tight"
+            if len(e_) > 4 and self.c.get(str(e_[4]), True) is False:
+                continue
+            if float(a) <= st_ <= float(b) and str(sd) in (side_, "B") and (style is None or st_e == style):
+                return True
+        return False
 
     def _near_hedge(self, m, d, z, hk, nrm, bl, br, tw, lean, sg_f, veg, clipped, tint_k, ends, seed, tr, P, surface, base):
         """LOD0 of a field hedge (item 3a): the plain hedge's line, height and bulge resampled every
@@ -2036,7 +2063,7 @@ class Scenery:
             # seen only (review-v0.32.0 finding 3): thin slates tight together, their tops ragged within top_jitter_m
             # ("cock and hen"), or, where the note says crenellated or castellated, short blocks with gaps (SEEN 2023
             # 164.2 s Crosby 7,538 R and 1254.8 s 60,115 R: square blocks about a hand high, a block's width apart)
-            crenel = bool(CRENEL_NOTE.search(getattr(self, "_edge_note", None) or ""))
+            crenel = bool(CRENEL_NOTE.search(getattr(self, "_edge_note", None) or "")) or self._edge_seen_at(so, "crenel")
             src = so.get("crenel", {}) if crenel else so
             t_lo, t_hi = (float(x) for x in src.get("thick_m", (0.04, 0.08)))
             h_lo, h_hi = (float(x) for x in src.get("stand_m", (0.10, 0.18)))
@@ -6492,6 +6519,9 @@ class Scenery:
                     topf += "B"             # a wall painted in red and white blocks (Douglas Road Corner, 22,796-22,868 m left)
                 elif WHITE_WALL.search(nt_):
                     topf += "W"
+                elif white_by_adj(self.c, nt_, r["side"], r["station_from_m"], r["station_to_m"]):
+                    topf += "W"         # scenery.white_walls_v2: "white garden wall", "white retaining wall" (SEEN per row)
+                    self.stats["white_walls_v2_rows"] = self.stats.get("white_walls_v2_rows", 0) + 1
                 elif BLUE_WALL.search(nt_) and self.c.get("painted_walls", True):
                     topf += "U"             # a wall painted blue (Kirk Michael 23.9 km R, the blue house's front wall)
             # a timber fence the notes call post-and-rail or picket is drawn open (posts and rails, or pickets), not as
