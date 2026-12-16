@@ -251,6 +251,12 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
     W = np.array([float(r["width_m"]) for r in rows])
     lap = float(info["length_m"])
     crossfall = cfg["road"]["crossfall"]
+    # road.crossfall_table (config/course.yaml): the road's true plane from the build's per-station tilt and crown
+    # (+ tilt = left side up; height at o metres left = z - crown |o| + tilt clip(o, +-(half + 2)), as build_track.py).
+    # false, or a centreline.csv without the columns: the plain crown, as 0.35.1.
+    plane = bool(cfg["road"].get("crossfall_table", False)) and bool(rows) and "tilt_pct" in rows[0]
+    TI = np.array([float(r["tilt_pct"]) / 100.0 for r in rows]) if plane else np.zeros(len(rows))
+    CR = np.array([float(r["crown_pct"]) / 100.0 for r in rows]) if plane else np.full(len(rows), crossfall)
 
     step = lap / len(s)                                 # rows are evenly spaced round the lap
 
@@ -270,10 +276,42 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         h = math.hypot(fx, fz)
         return (e, z, n), (fx / h, fy / h, fz / h), (fz / h, -fx / h), w / 2.0
 
+    def drop(station, off):
+        """Height of the road surface `off` metres right (+) of the centre line, from the centre line's height."""
+        if not plane:
+            return -crossfall * abs(off)
+        t, c, h = samp(TI, station), samp(CR, station), samp(W, station) / 2.0
+        return -c * abs(off) - t * min(max(off, -(h + 2.0)), h + 2.0)     # right + is left -: the tilt term flips
+
+    def drop_v(st_arr, off_arr):
+        """drop() for arrays of stations and offsets."""
+        if not plane:
+            return -crossfall * np.abs(off_arr)
+        return np.array([drop(u, o_) for u, o_ in zip(st_arr, off_arr)])
+
+    def slope(station, off):
+        """Rise of the surface per metre to the right at `off` (the mean of both halves on the centre line)."""
+        if not plane:
+            return 0.0                                          # 0.35.1: every wp_normal as for a level road
+        t, c, h = samp(TI, station), samp(CR, station), samp(W, station) / 2.0
+        return -t * (abs(off) < h + 2.0) - c * float(np.sign(off))
+
     def beside(station, off):
         """A point `off` metres to the right (+) or left (-) of the centre line, on the crowned road plane."""
         (x, y, z), f, (rx, rz), half = at(station)
-        return (x + rx * off, y - crossfall * abs(off), z + rz * off), f, (rx, rz), half
+        return (x + rx * off, y + drop(station, off), z + rz * off), f, (rx, rz), half
+
+    # road.pit_spots_on_plane: pit, garage and aux spots and the pit-lane waypoints sit on the strip's surface at their
+    # own offset (the road plane carried sideways, as build_track.py builds the strip): the true plane with
+    # crossfall_table, the plain crown without it. Its own switch (review 15 Dec), so crossfall_table off/on compares
+    # only the crossfall. false = 0.35.1: the road-edge height, 10-29 cm above the strip.
+    strip_on_plane = bool(cfg["road"].get("pit_spots_on_plane", False))
+
+    def on_strip(station, off, pos):
+        """A pit-strip spot's height: the surface at its offset (road.pit_spots_on_plane), else the road-edge height."""
+        if plane or strip_on_plane:
+            return pos
+        return (pos[0], at(station)[0][1] - crossfall * at(station)[3], pos[2])
 
     spacing = float(o["spacing"] or ai.get("spacing_m", SPACING))
     n = int(round(lap / spacing))
@@ -345,7 +383,7 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         off = np.zeros(n)
         fe_, fn_ = np.roll(wE, -1) - np.roll(wE, 1), np.roll(wN, -1) - np.roll(wN, 1)
         re_, rn = fn_ / np.hypot(fe_, fn_), -fe_ / np.hypot(fe_, fn_)
-    lx, ly, lz = wE + re_ * off, wN + rn * off, wZ - crossfall * np.abs(off)
+    lx, ly, lz = wE + re_ * off, wN + rn * off, wZ + drop_v(stations, off)
     # corners the guides flag (config/track.yaml ai.caution): softer braking on the approach, slower apex
     brake_scale, corner_scale, flagged = np.ones(n), np.ones(n), 0
     caution = ai.get("caution") or {}
@@ -465,7 +503,7 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
     for i, bs in enumerate(box_s):
         half = at(bs)[3]
         pos, f, _, _ = beside(bs, box_off(half))
-        pos = (pos[0], at(bs)[0][1] - crossfall * half, pos[2])            # the strip continues the road plane
+        pos = on_strip(bs, box_off(half), pos)                             # the strip continues the road plane
         yaw = yaw_of(f[0], f[2])
         boxes.append((bs, pos, yaw))
         a(f"TeamIndex={i}")
@@ -474,7 +512,8 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         for g in range(GARAGES):
             gs = bs + (g - 1) * 5.0                # a row behind the box, 2.4 m further from the road, on the strip (review-v16g:
             gp, gf, _, gh = beside(gs, gar_off(at(gs)[3]))                 # beside it they overlapped the box by 1.85 m)
-            a("GarPos=(%d,%.3f,%.3f,%.3f)" % (g, gp[0], at(gs)[0][1] - crossfall * gh, gp[2]))
+            gp = on_strip(gs, gar_off(gh), gp)
+            a("GarPos=(%d,%.3f,%.3f,%.3f)" % (g, gp[0], gp[1], gp[2]))
             a("GarOri=(%d,0.000,%.3f,0.000)" % (g, yaw_of(gf[0], gf[2])))
     a("")
 
@@ -484,8 +523,9 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
             for i in range(2):
                 st_aux = box_s[-1] + 15.0 + i * 6.0             # after the last garage, inside both pit gates (review-v16f)
                 apos, af, _, ah = beside(st_aux, box_off(at(st_aux)[3]))
+                apos = on_strip(st_aux, box_off(ah), apos)
                 a(f"LocationIndex={i}")
-                a("Pos=(%.3f,%.3f,%.3f)" % (apos[0], at(st_aux)[0][1] - crossfall * ah, apos[2]))
+                a("Pos=(%.3f,%.3f,%.3f)" % apos)
                 a(f"Ori=(0.000,{yaw_of(af[0], af[2]):.3f},0.000)")
         a("")
 
@@ -529,13 +569,14 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
 
     rev_at = reverb_lookup(out, root, lap) if o["reverb"] else (lambda s: "0")
 
-    def waypoint(pos, f, r, offs, widths, speed, score, branch, bits, in_pit, ptrs, timing=None):
+    def waypoint(pos, f, r, offs, widths, speed, score, branch, bits, in_pit, ptrs, timing=None, rise=0.0):
         """`timing` = (seconds to the next waypoint, speed in m/s) per path, as the stock files have on
         every racing-line waypoint; without it the AI has no speed and never moves. Pit-lane waypoints
-        carry -1, -1, also as the stock files do."""
+        carry -1, -1, also as the stock files do. `rise`: the surface's rise per metre to the right
+        (road.crossfall_table), so wp_normal is the banked road's normal; 0 = level across, as 0.35.1."""
         pitch = -math.atan2(f[1], math.hypot(f[0], f[2]))
         yaw = yaw_of(f[0], f[2])
-        up = np.cross([r[0], 0.0, r[1]], f)             # right x forward, in the game's left-handed axes
+        up = np.cross([r[0], rise, r[1]], f)            # right x forward, in the game's left-handed axes
         up = up / np.linalg.norm(up) * (1 if up[1] > 0 else -1)
         a("wp_pos=(%.4f,%.4f,%.4f)" % pos)
         a("wp_perp=(%.4f,0.0000,%.4f)" % r)
@@ -571,7 +612,7 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
     path_t = []
     for po in path_off:                                 # seconds to the next waypoint along each path
         px, py = wE + re_ * po, wN + rn * po
-        pz = wZ - crossfall * np.abs(po)
+        pz = wZ + drop_v(stations, po)
         d_next = np.sqrt((np.roll(px, -1) - px) ** 2 + (np.roll(py, -1) - py) ** 2 + (np.roll(pz, -1) - pz) ** 2)
         path_t.append(d_next / np.maximum(speed, 1.0))
     # grid branches (stock layout): spot k is branch 2+k, waypoints base_g+2k (the spot) and base_g+2k+1 (lead-in
@@ -594,7 +635,7 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
                  float(speed[i]), score(st), 0, 0,                     # wp_pitlane is 1 on every waypoint in the working files
                  1 if o["main_wp_pitlane"] else (1 if i == entry else 0),
                  ((i - 1) % n, (i + 1) % n, n if i == entry else third.get(i, -1), 0),
-                 timing=[(float(pt[i]), float(speed[i])) for pt in path_t])
+                 timing=[(float(pt[i]), float(speed[i])) for pt in path_t], rise=slope(st, 0.0))
 
     base = n + m + n_grid
     box_id0 = 2 + cars if (o["grid_branches"] and o["box_ids"] == "after_grid") else max(106, 2 + cars)
@@ -608,12 +649,13 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
     for j, st in enumerate(lane_s):                     # pit lane: branch 1, from `entry` to `exit_`
         half = at(st)[3]
         pos, f, r, _ = beside(st, lane_off_at(st, half))
-        pos = (pos[0], at(st)[0][1] - crossfall * half, pos[2])
+        pos = on_strip(st, lane_off_at(st, half), pos)
         near = idx(st)
         waypoint(pos, f, r, (0.0, -1.0, 1.0, 0.0)[:len(paths)], (2.0, 2.0, 2.5, 2.5, 2.5, 2.5), -1.0, score(st), 1, 0,
                  1 if o["main_wp_pitlane"] else 0,
                  (entry if j == 0 else n + j - 1, exit_ if j == m - 1 else n + j + 1,
-                  lane_to_box[j] if j in lane_to_box else near if o["pit_branch_ptr"] == "near" else -1, 1))
+                  lane_to_box[j] if j in lane_to_box else near if o["pit_branch_ptr"] == "near" else -1, 1),
+                 rise=slope(st, lane_off_at(st, half)))
 
     for k, (gpos, gyaw, gst, gside) in enumerate(grid if o["grid_branches"] else []):
         spot, lead = base_g + 2 * k, base_g + 2 * k + 1
@@ -622,8 +664,9 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         _, sf, sr, _ = at(gst)
         zero = (0.0, 0.0, 0.0, 0.0)[:len(paths)]
         wpos = (gpos[0], gpos[1] + (0.075 if o["stock_heights"] else 0.0), gpos[2])
-        waypoint(wpos, sf, sr, zero, (1.8,) * 6, 0.0, score(gst), b_id, 1, 1, (lead, spot, -1, b_id))
-        waypoint(lpos, lf, lr, zero, (1.8,) * 6, 0.0, score(gst - 4.9), b_id, 1, 1, (lead_from[k], spot, -1, b_id))
+        waypoint(wpos, sf, sr, zero, (1.8,) * 6, 0.0, score(gst), b_id, 1, 1, (lead, spot, -1, b_id), rise=slope(gst, gside))
+        waypoint(lpos, lf, lr, zero, (1.8,) * 6, 0.0, score(gst - 4.9), b_id, 1, 1, (lead_from[k], spot, -1, b_id),
+                 rise=slope(gst - 4.9, gside))
 
     for bi, (bs, bpos, _) in enumerate(boxes if stubs else []):          # each pit box: a stub off the lane, branches after the grid
         near_lane = int(np.argmin(np.abs(lane_s - bs)))
@@ -643,7 +686,7 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         for pos, ptrs in ((bwp, (appr, onward, ahead + 1 if stock else -1)),
                           (mid, (n + app_lane, box, ahead if stock else -1))):
             waypoint(pos, f, r, (0.0, 0.0, 0.0, 0.0)[:len(paths)], (1.8, 1.8, 1.8, 1.8, 1.8, 1.8), 0.0, score(bs), b_id, 1, 1,
-                     (ptrs[0], ptrs[1], ptrs[2], b_id))
+                     (ptrs[0], ptrs[1], ptrs[2], b_id), rise=slope(bs, box_off(half)))
 
     lay_dir = out / "rf2" / venue / layout
     lay_dir.mkdir(parents=True, exist_ok=True)

@@ -15,7 +15,7 @@ every doc), `docs/decisions.md` (Chris's decisions), `docs/real-world-data-plan.
 | Course line, stations | `data/course_centreline.csv`; bend eases `config/course.yaml` `road.smooth_kinks`; `data/centreline_v1.csv` is the first trace that older tables are keyed to | `docs/track-settings.md` "Corner positions", `docs/reviews/road-shape-v16s.md`, `docs/flow-check.md` | `route.py`, `restation.py`, `build_track.py` |
 | Heights | `data/road_profile.csv` (PRIVATE: four shared rides and Chris's car runs; not in git), `data/car_profile_20261213.csv`, `config/course.yaml` `drives` and `elevation` | `docs/car-run-20261213.md`, `docs/capture-guide.md`, `docs/data-sources.md` "Shared rides" | `import_drive.py`, `import_gpx.py`, `fuse_drives.py`; checks `tools/check_heights.py`, `tools/car_run_*.py` |
 | Bumps, crests, jumps | `data/road_events.csv` (films, commentary), `data/pace_events.csv` (guides), `data/measured_bumps_20261213.csv` (measured, not yet used); knob `elevation.event_g_scale` | `docs/pace-notes.md`, `docs/car-run-20261213.md` 3c | `build_track.py` |
-| Crossfall, camber | `config/course.yaml` `road.crossfall` (2.5 % crown), `config/track.yaml` `camber` (adverse rows), `adverse_camber` events in the two event files. All ESTIMATED | `docs/reviews/road-shape-v16s.md` 2 | `build_track.py` |
+| Crossfall, camber, banking | `data/crossfall.csv` (per map station, `status` use/held; rebuilt by `tools/crossfall_table.py` from `data/crossfall_measured_*.csv`), `config/course.yaml` `road.crossfall` (2.5 % crown, ESTIMATED) and the `road.crossfall_*` switches, `config/track.yaml` `camber` (adverse guide rows, ESTIMATED) and `camber.banking`. After the review of 15 Dec no measured row acts (Bray Hill bottom, 1,815 m and the Braddan approach held: a restart, the Selborne tail, a lane artefact; body roll not pinned); the road is the crown and the guides, the guides' tilt rate-limited to 0.15 %/m (`road.guide_tilt_rate_limit`) | `docs/crossfall.md` (gates, results, how to add a run); `docs/reviews/road-shape-v16s.md` 2 | `build_track.py`, `road_crossfall.py`, `aiw.py`; measured by `tools/car_run_crossfall.py` |
 | Width | `config/course.yaml` `road.width_sections`, `data/road_width.csv` (27 roof-camera rows) | `docs/reviews/road-shape-v16s.md` 3, `docs/film-2016-higgins.md`, `docs/film-2023-2017.md` | `build_track.py`, `video_measure.py` |
 | Corner names and pace notes | `data/pace_notes.csv`, `data/corner_names_film.csv`, `data/corner_notes.csv` | `docs/pace-notes.md`, `docs/track-settings.md` | `course_notes.py` |
 | Road paint | `data/road_paint_survey.csv` (continuous, from the films), `data/paint_survey_additions.csv`, `data/paint_survey_holds.csv`, `data/road_markings.csv`, `data/give_way_width.csv` | `docs/road-paint.md`, `docs/paint-survey.md`, `docs/film-2022-car.md` 6 | `markings.py` |
@@ -84,8 +84,10 @@ every doc), `docs/decisions.md` (Chris's decisions), `docs/real-world-data-plan.
 - Captures taken with Windows HDR on are not colour evidence (Run 12).
 - The test PC is faster than the rigs: about 110 fps there is the floor for 60 on the rigs, about 160 for 120
   (ESTIMATED, `docs/performance.md`, `docs/fps-run.md`).
-- Phone GNSS gives no line, width or camber (3-5 m sideways); phone barometers lag (crests land late unless
-  corrected or driven both ways).
+- Phone GNSS gives no line or width (3-5 m sideways); phone barometers lag (crests land late unless
+  corrected or driven both ways). The phone's accelerometer does give crossfall changes, but only driven both ways,
+  only for features of about 3 % or more over 80 m or longer, and never the absolute crown (`docs/crossfall.md`).
+  Fitting body roll on the course's own bends absorbs the banking (MEASURED trap, -5.9 %/g): never do it.
 - Estimates that look like facts: every bump height and length, every camber, side-road widths, far building
   heights, where the hill fog sits (`docs/cloud-knowledge.md`, last section).
 
