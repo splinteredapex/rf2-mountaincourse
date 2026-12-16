@@ -1355,6 +1355,15 @@ def build(section_name: str, config=None, profile_only=False):
         guide_on = np.maximum(guide_on, smoothstep(w_))
     camber_m = float((tilt[core] > 0.001).sum() * road["station_step_m"])
     tilt = tilt * np.tanh(ks * cam.get("full_tilt_radius_m", 300.0))    # + = left side up (outside of a left-hander down)
+    # road.guide_tilt_rate_limit: where the bend under a guide row changes hand, tanh(curvature x 300 m) flips the tilt
+    # within a few metres (Quarterbridge exit, map 1,964-1,982 m: -2.9 % to +2.5 % in 4 m, 2.25 %/m, about 34 cm of
+    # opposite edge lift; review 15 Dec, the same in 0.35.1). Limit the guide tilt itself to the table's rate
+    # (camber.banking.table.max_rate_pct_per_m, 0.15 %/m): the crossing becomes a ramp through zero; peaks are only ever
+    # cut, never raised. false restores the 0.35.1 flip.
+    if road.get("guide_tilt_rate_limit", False) and tilt.any():
+        import road_crossfall
+        _r = float(((cam.get("banking") or {}).get("table") or {}).get("max_rate_pct_per_m", 0.15)) / 100.0
+        tilt = road_crossfall.limit_rate(tilt, _r * float(road["station_step_m"]), False)
     # Crossfall and banking per station (road.crossfall_table; pipeline/road_crossfall.py, data/crossfall.csv): measured,
     # film and guide rows, and a rule for bends without a row, replace the guides' tilt where they act and reduce the
     # crown under banking. The rotation is about the centre line: zc does not move. Off, or nothing acting: as 0.35.1.

@@ -301,9 +301,15 @@ def main(section="lap", config=None, opts=None, dest=None, quiet=False):
         (x, y, z), f, (rx, rz), half = at(station)
         return (x + rx * off, y + drop(station, off), z + rz * off), f, (rx, rz), half
 
+    # road.pit_spots_on_plane: pit, garage and aux spots and the pit-lane waypoints sit on the strip's surface at their
+    # own offset (the road plane carried sideways, as build_track.py builds the strip): the true plane with
+    # crossfall_table, the plain crown without it. Its own switch (review 15 Dec), so crossfall_table off/on compares
+    # only the crossfall. false = 0.35.1: the road-edge height, 10-29 cm above the strip.
+    strip_on_plane = bool(cfg["road"].get("pit_spots_on_plane", False))
+
     def on_strip(station, off, pos):
-        """A pit-strip spot's height: the true plane at its offset (road.crossfall_table), else the road-edge height."""
-        if plane:
+        """A pit-strip spot's height: the surface at its offset (road.pit_spots_on_plane), else the road-edge height."""
+        if plane or strip_on_plane:
             return pos
         return (pos[0], at(station)[0][1] - crossfall * at(station)[3], pos[2])
 

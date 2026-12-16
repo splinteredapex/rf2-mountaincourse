@@ -301,19 +301,20 @@ def circle_lap(tmp_path, tilt_pct, crown_pct, columns=True):
     return work
 
 
-def write_aiw(tmp_path, work, plane_on):
+def write_aiw(tmp_path, work, plane_on, strip_on=False):
     import aiw
     cfg = yaml.safe_load((ROOT / "config/course.yaml").read_text())
     cfg["workdir"] = str(work)
     cfg["road"]["crossfall_table"] = plane_on
+    cfg["road"]["pit_spots_on_plane"] = strip_on
     cfg["data"]["station_reference"] = None
     pit = cfg["sections"]["lap"]["pit"]
     pit["exit_lane"] = {**(pit.get("exit_lane") or {}), "enabled": False}
     pit["width_m"] = 14.0
-    cp = tmp_path / f"course_{plane_on}.yaml"
+    cp = tmp_path / f"course_{plane_on}_{strip_on}.yaml"
     cp.write_text(yaml.safe_dump(cfg, sort_keys=False))
     aiw._MEMO.clear()
-    target = tmp_path / f"lap_{plane_on}.aiw"
+    target = tmp_path / f"lap_{plane_on}_{strip_on}.aiw"
     aiw.main("lap", str(cp), opts={"spacing": 25.0}, dest=target, quiet=True)   # 25 m waypoints: a quicker racing line
     aiw._MEMO.clear()
     return target.read_text().splitlines()
@@ -376,3 +377,70 @@ def test_lap_film_switch_off_drops_film_rows(laps):
     assert nofilm["tilt"][i] == off["tilt"][i] and np.array_equal(nofilm["Z"][i], off["Z"][i])
     j = int(np.argmin(np.abs(syn["s_map"] - 32241)))             # the measured row still acts
     assert nofilm["tilt"][j] == pytest.approx(syn["tilt"][j])
+
+
+# ----------------------------------------------------------------------------- review findings, 15 Dec
+def test_pit_spots_on_plane_is_its_own_switch(tmp_path):
+    """Review finding: the pit-spot height fix was tied to crossfall_table. With road.pit_spots_on_plane and the
+    crossfall off, pit and garage spots sit on the plain crowned strip at their own offset (as the mesh is built);
+    with it false they are at the road-edge height, as 0.35.1; the crossfall switch alone changes nothing there."""
+    work = circle_lap(tmp_path, tilt_pct=0.0, crown_pct=2.5)
+    old = write_aiw(tmp_path, work, False, strip_on=False)
+    new = write_aiw(tmp_path, work, False, strip_on=True)
+    rows = list(csv.DictReader((work / "build/lap/centreline.csv").open()))
+    X = np.array([float(r["x_east"]) for r in rows])
+    Y = np.array([float(r["y_north"]) for r in rows])
+    Zc = np.array([float(r["z_up"]) for r in rows])
+
+    def crown_at(x, z_north):
+        i = int(np.argmin(np.hypot(X - x, Y - z_north)))
+        return Zc[i] - 0.025 * abs(np.hypot(x, z_north) - 400.0)
+
+    def edge_at(x, z_north):
+        i = int(np.argmin(np.hypot(X - x, Y - z_north)))
+        return Zc[i] - 0.025 * 3.5
+
+    for key in ("PitPos",):
+        p_new, p_old = spots(new, key), spots(old, key)
+        assert len(p_new) == len(p_old) > 0
+        for (x, y, z), (x0, y0, z0) in zip(p_new, p_old):
+            assert (x, z) == (x0, z0)
+            assert y == pytest.approx(crown_at(x, z), abs=0.01)          # on the strip
+            assert y0 == pytest.approx(edge_at(x0, z0), abs=0.01)        # 0.35.1: the road-edge height
+            assert y0 - y > 0.05
+    g_new = spots(new, "GarPos")                                 # GarPos=(index,x,y,z): the index has no decimals
+    assert g_new and all(y == pytest.approx(crown_at(x, z), abs=0.01) for x, y, z in g_new)
+    # the plane switch on top of the strip switch moves no pit spot on an untilted road
+    both = write_aiw(tmp_path, circle_lap(tmp_path / "c", tilt_pct=0.0, crown_pct=2.5), True, strip_on=True)
+    assert np.allclose(np.array(spots(both, "PitPos")), np.array(spots(new, "PitPos")), atol=2e-3)
+
+
+def test_guide_tilt_flip_is_rate_limited():
+    """Review finding: where the bend under a guide row changes hand, tilt x tanh(curvature x 300 m) flipped by 5.4 % in
+    4 m at the Quarterbridge exit. limit_rate (road.guide_tilt_rate_limit) turns it into a ramp through zero and never
+    raises a peak."""
+    s = np.arange(0.0, 200.0, 1.0)
+    k = np.where(s < 100, 1 / 150.0, -1 / 150.0)
+    k = np.convolve(k, np.ones(4) / 4, mode="same")
+    t = 0.03 * np.tanh(k * 300.0) * (s > 20) * (s < 180)
+    lim = rc.limit_rate(t, 0.0015, False)
+    assert np.abs(np.diff(t)).max() > 0.01
+    assert np.abs(np.diff(lim)).max() <= 0.0015 + 1e-12
+    assert (np.abs(lim) <= np.abs(t) + 1e-12).all() and (np.sign(lim) * np.sign(t) >= 0).all()
+    assert np.abs(lim[50]) == pytest.approx(np.abs(t[50]))         # away from the flip the tilt is kept
+
+
+@needs_dem
+def test_lap_guide_tilt_rate_limit_switch():
+    """The whole lap, crossfall table off: with road.guide_tilt_rate_limit the tilt changes by at most 0.15 %/m; without
+    it the Quarterbridge exit flips at over 2 %/m, as 0.35.1. The centre line and plan never move."""
+    lim, _ = lap_profile({"crossfall_table": False, "guide_tilt_rate_limit": True})
+    old, _ = lap_profile({"crossfall_table": False, "guide_tilt_rate_limit": False})
+    step = float(np.median(np.diff(lim["st"])))
+    r_lim = np.abs(np.diff(lim["tilt"])) / step
+    r_old = np.abs(np.diff(old["tilt"])) / step
+    assert r_lim.max() <= 0.0015 + 1e-9
+    qb = (old["s_map"][:-1] > 1955) & (old["s_map"][:-1] < 1990)
+    assert r_old[qb].max() > 0.02
+    assert np.array_equal(lim["zc"], old["zc"]) and np.array_equal(lim["E"], old["E"]) and np.array_equal(lim["N"], old["N"])
+    assert (np.abs(lim["tilt"]) <= np.abs(old["tilt"]) + 1e-12).all()
