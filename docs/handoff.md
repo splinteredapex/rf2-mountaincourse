@@ -1,6 +1,6 @@
 # Handoff: current state and next steps
 
-Last updated: 15 Dec 2026, 22:15 (framework review merged; Chris answered its cards).
+Last updated: 16 Dec 2026 (crossfall work done overnight on branch `crossfall`, not merged).
 Rules: `CLAUDE.md`. Rewrite this file, do not append (under 100 lines). History: `docs/history/`,
 `docs/changelog.md`.
 
@@ -22,6 +22,12 @@ Rules: `CLAUDE.md`. Rewrite this file, do not append (under 100 lines). History:
   bank faces, fill-rate switches (`fill_rate.card_hull` on; table in `docs/performance.md` on that branch), far hedge
   lines, survey locks and ingest ledger, 120 kept survey rows settled, `film_check --prev`.
   **It still needs `grip-and-events` merged into it** (race-day life off, commit 1b91857, this framework).
+- **Crossfall and banking (night of 15-16 Dec), branch `crossfall`, worktree `.claude/worktrees/crossfall`: not merged,
+  not pushed, not exported.** The generator can bank a bend from `data/crossfall.csv`, but **no measured banking
+  acts**: the review showed the 13 Dec readings are not safe to use (body roll not pinned, a restart at Bray Hill, a
+  car on the crown line at Braddan). The film channel and the curvature rule failed their gates. What does change:
+  the guides' tilt no longer flips at the Quarterbridge exit (2.25 to 0.15 %/m; road moves up to 15.8 cm there, 5.3 cm
+  at Whitegates), and AI pit and garage spots sit on the strip. 329 passed, 1 skipped. `docs/crossfall.md`.
 - Tests on `grip-and-events`: 269 (267 passed, 2 skipped), 15 Dec.
 - Claude usage was near its limit until Thursday 17 Dec: keep sub-agents and reviews lean until then.
 
@@ -39,11 +45,13 @@ Priority is real-world data, then the trackside (CLAUDE.md "Priority"). Plan: `d
 3. [ ] **Geometry evidence map** (plan step A2): per 100 m of the lap, what the line, height, crossfall, width and
    verge terrain rest on (measured, film, map, rule). Desk work, no new data needed. It shows where data is thinnest.
 4. [ ] **Use what is already measured and unread** (plan step A3): the 21 measured bumps
-   (`data/measured_bumps_20261213.csv`), the Selborne Drive crossfall lead, the eight height leads of
+   (`data/measured_bumps_20261213.csv`), the eight height leads of
    `docs/car-run-20261213.md` 3b, the local width differences and junction corner radii of
    `docs/reviews/road-shape-v16s.md` items 7 and 8. Each needs a card or a second pass first: see the plan.
-5. [ ] **Prepare Chris's recording kit** (plan step B): logger fixes (heights with decimals, L5, the Mark button),
-   a one-page run sheet, and the import path for a full lap in both directions.
+5. [ ] **Import Chris's 16 Dec recordings** the day they arrive: heights and bumps (`docs/car-run-20261213.md`), then
+   crossfall (`docs/crossfall.md`, "How to add a run"). Add reading of the parked both-headings and car-park circle
+   recordings to `tools/car_run_crossfall.py`: they pin the mount angle and body roll. Logger: the app already writes
+   three decimals and logs Mark (the phone rounds the height; nobody tapped Mark on 13 Dec); L5 still to check.
 6. [ ] fps: the 13-14 km dip. Try 0.36.0's fill-rate switches there before anything else; ask Chris for the High run.
 7. [ ] Then the trackside environment, in the order the plan's part 2 gives.
 
@@ -61,7 +69,9 @@ Priority is real-world data, then the trackside (CLAUDE.md "Priority"). Plan: `d
 
 ## Cards waiting
 
-None. The framework review's cards were answered 15 Dec (`docs/decisions.md`).
+1. Merge branch `crossfall` into `grip-and-events` (recommended: yes; each change has its own switch).
+2. Selborne Drive: steepen the guides' adverse tilt (0.46 % built at mid-row) towards the measured 3.6-3.9 %, or wait
+   for a clean pass both ways (recommended: wait). Same direction as the build; the 13 Dec note said opposite, wrongly.
 
 ## Hazards (read before touching these)
 
