@@ -1,6 +1,6 @@
 # Handoff: current state and next steps
 
-Last updated: 16 Dec 2026 (crossfall work done overnight on branch `crossfall`, not merged).
+Last updated: 16 Dec 2026 (crossfall branch merged on Chris's word).
 Rules: `CLAUDE.md`. Rewrite this file, do not append (under 100 lines). History: `docs/history/`,
 `docs/changelog.md`.
 
@@ -22,13 +22,12 @@ Rules: `CLAUDE.md`. Rewrite this file, do not append (under 100 lines). History:
   bank faces, fill-rate switches (`fill_rate.card_hull` on; table in `docs/performance.md` on that branch), far hedge
   lines, survey locks and ingest ledger, 120 kept survey rows settled, `film_check --prev`.
   **It still needs `grip-and-events` merged into it** (race-day life off, commit 1b91857, this framework).
-- **Crossfall and banking (night of 15-16 Dec), branch `crossfall`, worktree `.claude/worktrees/crossfall`: not merged,
-  not pushed, not exported.** The generator can bank a bend from `data/crossfall.csv`, but **no measured banking
+- **Crossfall and banking (night of 15-16 Dec): merged 16 Dec (Chris); not in a numbered build, not exported.** The generator can bank a bend from `data/crossfall.csv`, but **no measured banking
   acts**: the review showed the 13 Dec readings are not safe to use (body roll not pinned, a restart at Bray Hill, a
   car on the crown line at Braddan). The film channel and the curvature rule failed their gates. What does change:
   the guides' tilt no longer flips at the Quarterbridge exit (2.25 to 0.15 %/m; road moves up to 15.8 cm there, 5.3 cm
   at Whitegates), and AI pit and garage spots sit on the strip. 329 passed, 1 skipped. `docs/crossfall.md`.
-- Tests on `grip-and-events`: 269 (267 passed, 2 skipped), 15 Dec.
+- Tests on `grip-and-events`: 330 (329 passed, 1 skipped) in the crossfall worktree, 16 Dec.
 - Claude usage was near its limit until Thursday 17 Dec: keep sub-agents and reviews lean until then.
 
 ## Next, in order
@@ -69,8 +68,7 @@ Priority is real-world data, then the trackside (CLAUDE.md "Priority"). Plan: `d
 
 ## Cards waiting
 
-1. Merge branch `crossfall` into `grip-and-events` (recommended: yes; each change has its own switch).
-2. Selborne Drive: steepen the guides' adverse tilt (0.46 % built at mid-row) towards the measured 3.6-3.9 %, or wait
+1. Selborne Drive: steepen the guides' adverse tilt (0.46 % built at mid-row) towards the measured 3.6-3.9 %, or wait
    for a clean pass both ways (recommended: wait). Same direction as the build; the 13 Dec note said opposite, wrongly.
 
 ## Hazards (read before touching these)
