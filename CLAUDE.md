@@ -26,12 +26,18 @@ Chris (SplinteredApex) owns the project and drives every build.
 3. Race-day life (crowds, marshals, campsites, flags, parked cars, bunting, sheep) is **off by default** and gets no
    work until Chris asks: "not adding any immersion due to their low quality".
 
+**From the centre line outwards** (Chris, 16 Dec 2026): work, quality, realism and level of detail are ranked by distance
+from the road's centre line. The inner job comes first; when frame rate is short, detail goes from the outside in.
+The elements, ring by ring: `docs/focus-areas.md`.
+
 Work that serves neither 1 nor 2 waits, unless Chris asks for it or it fixes a failure (load, fps, a broken build).
 
 ## How the work is run
 
 - **One session does everything** on Chris's gaming PC (Windows, Claude Code in VS Code): data, generators, the
   build, the Blender export, the ModDev install, the tests.
+- **One element per session** (Chris, 16 Dec 2026): when he names an element (stone walls, trees, junctions), do that one
+  across the whole lap and finish it. List, order and method: `docs/focus-areas.md`.
 - **Branch `grip-and-events`.** Push when done. Never merge a pull request. Sub-agents work in their own worktree
   branches; the main session merges those into `grip-and-events`.
 - **Decisions go to Chris on question cards** (Chris, 13 Dec 2026): every outstanding decision or approval is asked

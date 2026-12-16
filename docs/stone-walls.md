@@ -68,6 +68,9 @@ Read from the 2023 onboard and the 2022 road-car film, with the 2025 onboard as 
 - Walls over the whole lap against 0.35.1: near level 2.53 M triangles (2.29 M), far level 0.37 M (0.45 M), 893 near
   objects (822). Worst 180-degree view 1,273,703 triangles and 886 objects (budget 1.5 M and 1,200; 0.35.1 was
   1,274,643 and 911, with race-day life still on). No frame rate has been measured: that needs the game.
+- Fixed after that build: pale blocks on the foot of some walls (Kate's, Sarah's Cottage). A face cut into five corners
+  by the contact darkening was lit as if it lay flat (`normals.mesh_normals`). The fix reaches every mesh that mixes its
+  own normals with such faces. Checked on two section builds; the next lap build is the first whole lap with it.
 - Looked at in offline renders only, at 15 places, beside film frames of the same kinds of top.
 
 ## Open: walls the films show and the model lacks

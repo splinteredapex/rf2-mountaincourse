@@ -116,3 +116,16 @@ def test_a_wall_running_off_into_the_field_goes_plain():
     finally:
         Layer.lod_kinds = set()
     assert sc.stats["stone_wall_tops_basis_m"]["seen"] <= 9 and 65 <= sc.stats["stone_wall_plain_far_m"] <= 72
+
+
+def test_a_face_cut_into_five_corners_keeps_its_own_normal():
+    """A pale block on the wall's foot (16 Dec): corners past the fourth were given a normal straight up."""
+    import normals
+    import vcol
+    from scenery import Mesh
+    m = Mesh()
+    m.face([(0, 0, 0), (1, 0, 0), (1, 0, 1)], (0, -1, 0), vn=[(0, -1, 0)] * 3)                      # a stone: has its own normals
+    m.face([(2, 0, 0), (4, 0, 0), (4, 0, 1), (2, 0, 1)], (0, -1, 0))                                # the wall's face, cut aslant
+    vcol.split_faces(m, np.array([0, 0, 1, 0.0, 0.2, 1.2, 0.2]), [0.4])
+    assert any(len(f) == 5 for f in m.f)
+    assert np.allclose(normals.mesh_normals(m), (0, -1, 0))

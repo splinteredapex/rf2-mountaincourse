@@ -23,6 +23,7 @@ Every doc, with one line on what it is for. Add a line when a doc is added, move
 | --- | --- |
 | `scenery.md` | The scenery layer: buildings, walls, hedges, banks, trees, junctions, villages, far distance. The longest doc: search it by heading |
 | `stone-walls.md` | Stone walls: the nine kinds of top the films show, where each is, how they are drawn, the switch |
+| `focus-areas.md` | The elements of the model, ranked from the centre line outwards, to take one per session: how to ask, where to start |
 | `textures.md` | Materials, texture sets, anti-tiling, CC0 sources |
 | `pbr-materials.md` | What the game's IBL shaders expect and what we write |
 | `performance.md` | Budgets, the rigs, fps measurement, draw distances, level-of-detail, load time, collision |

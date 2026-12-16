@@ -10,6 +10,8 @@ Card-level choices about one place (a wall, a sign, a crowd) are in the findings
 
 | Date | Decision | Status |
 | --- | --- | --- |
+| 16 Dec | **One element of the model per session** (stone walls, trees, junctions ...), across the whole lap, finished before the next: broad sessions gave weaker results. The list: `docs/focus-areas.md` | Current |
+| 16 Dec | **Priority runs from the centre line of the road outwards**: work, quality, realism and level of detail. Same direction as the 15 Dec priority (the road, then the trackside), now for every element | Current (`docs/focus-areas.md`) |
 | 15 Dec | No restart: **rebuild the foundation** (road line, heights, camber incl. banked bends, width) from real-world data, keeping the pipeline, surveys and export; prune settled switches | Current |
 | 15 Dec | **Hold 0.36.0** and fold it into the first build with new geometry data | Current |
 | 15 Dec | **LiDAR ruled out:** quoted GBP 7,000 by the mapping team. Ask again about the large-scale maps, aerial photos and the TT mobile-mapping survey (only the LiDAR was quoted). RTK: phone laps first, then decide | Current. Confirms 10 Dec "no paid LiDAR" |

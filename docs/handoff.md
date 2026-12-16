@@ -30,11 +30,12 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   ridge, no waves; nine kinds of top, stone by stone, from 147 film runs (`data/wall_tops.csv`). Switch
   `scenery.stone_walls`. Worst view 1.27 M triangles; fps not measured. `docs/stone-walls.md`. `staging-0.36` also
   edits `Scenery._wall`: expect a small conflict when merging.
-- Tests on `grip-and-events`: 355 passed, 16 Dec. Claude usage near its limit until Thu 17 Dec: keep agents lean.
+- Tests on `grip-and-events`: 356 passed, 16 Dec. Claude usage near its limit until Thu 17 Dec: keep agents lean.
 
 ## Next, in order
 
 Priority is real-world data, then the trackside (CLAUDE.md "Priority"). Plan: `docs/real-world-data-plan.md`.
+**Chris now names one element per session, ranked from the centre line outwards** (`docs/focus-areas.md`): that comes first.
 
 1. [ ] **Get Chris's list of the places that look or feel wrong** in 0.35.1 (plan step A1). Make the game-against-film
    sheets from tonight's capture (`windows/lap_sheets.py --capture out/capture/fps_full_20261215_2000`), ask him to
@@ -95,5 +96,4 @@ Priority is real-world data, then the trackside (CLAUDE.md "Priority"). Plan: `d
 
 ## Housekeeping
 
-16 Dec: about 345 GB free; nothing removed but that day's own test builds. For a card next time: 9 orphan worktree
-folders (2.8 GB), about 30 detached-HEAD worktrees, `out/renders` 9 GB, `out/SnaefellMountain` 8 GB, `out/staged` 2.4 GB.
+16 Dec: about 345 GB free. For a card: 9 orphan worktree folders, about 30 detached-HEAD worktrees, old bulk in `out/`.
