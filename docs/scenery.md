@@ -1152,6 +1152,8 @@ Kirk Michael section: identical `scenery_s0.obj`).
   ESTIMATED from the sections (no lap build): about +0.45-0.6 M drawn triangles, the lap's worst view about 1.265 M
   (0.30.0: 1,244,715), objects about +6. Levers, largest first: `detail_v2.edge_coping.share_of_rough` (0 = on-edge
   only where a note names it), `detail_v2.village.enabled`, `house_types.extras.cars`.
+- **Superseded for bare stone walls by `scenery.stone_walls` (16 Dec 2026, `docs/stone-walls.md`).** What follows still
+  holds for rendered, white and brick walls, and for stone walls when that switch is off.
 - **Wall coping: on edge only where seen (15 Dec 2026, review-v0.32.0 finding 3).** The rule share stood stones on
   edge on 60 % of the rough tops (231 places in the 0.32.0 log, `near_wall_edge_at`) and read as battlements lap-wide;
   15 % of them were whole green stones (bright cubes). The survey names stones on edge in two places: "crenellated

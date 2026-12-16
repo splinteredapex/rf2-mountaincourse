@@ -2136,6 +2136,18 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
                 village: {enabled: true, copings: {wall_house: flat, wall_white: cap, wall_brick: flat}},
                 pier_caps: {enabled: true}}}
     tufts: {enabled: true, per_m: 0.8, height_m: [0.15, 0.35], band_m: [0.3, 1.5], wall_feet_every_m: 1.5}
+  # Stone walls topped stone by stone (16 Dec 2026, Chris: "the shape is not realistic, especially the top";
+  # pipeline/stone_walls.py, docs/stone-walls.md). Every bare stone wall within near_detail.reach_m of the road gets the
+  # top the films show there (file: 147 runs, 14.5 km read: rounded, slate, spaced, double, slabs, flat, cap, saddle, sod),
+  # each coping stone drawn on its own in the wall's own texture; elsewhere the film note's words, else `rule` (shares,
+  # ESTIMATED). The sharp ridge and the +-19 % waves in the height go, on every stone wall. SEEN: the kind per run.
+  # ESTIMATED: sizes (stand: height over the bed; along: length along the wall), the rule's shares.
+  # enabled: false = the walls as 0.35.1 (ridge, waves, near_detail.walls copings). Other keys: stone_walls.DEFAULTS.
+  stone_walls:
+    enabled: true
+    file: data/wall_tops.csv
+    height_vary: 0.035           # the top line's long wander, share of the height
+    back_caps: false             # true = the far faces of the coping stones too (seen only from the field side)
   # Near-field hedgerow foliage (14 Dec 2026; pipeline/hedgerow.py, atlas veg_hedge from pipeline/hedgeart.py; docs/scenery.md
   # "Near-field hedgerow foliage"): 3D tufts on the hedges, sod banks and ivy walls whose road face is within reach_m of the
   # road edge: sprigs, blossom and shoots out of hedge faces and tops, grass, ferns, campion, foxgloves and gorse on bank

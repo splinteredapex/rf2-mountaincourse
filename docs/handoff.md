@@ -1,8 +1,7 @@
 # Handoff: current state and next steps
 
-Last updated: 16 Dec 2026 (crossfall branch merged on Chris's word).
-Rules: `CLAUDE.md`. Rewrite this file, do not append (under 100 lines). History: `docs/history/`,
-`docs/changelog.md`.
+Last updated: 16 Dec 2026 (stone walls remodelled; crossfall branch merged on Chris's word).
+Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 ## State
 
@@ -25,10 +24,13 @@ Rules: `CLAUDE.md`. Rewrite this file, do not append (under 100 lines). History:
 - **Crossfall and banking (night of 15-16 Dec): merged 16 Dec (Chris); not in a numbered build, not exported.** The generator can bank a bend from `data/crossfall.csv`, but **no measured banking
   acts**: the review showed the 13 Dec readings are not safe to use (body roll not pinned, a restart at Bray Hill, a
   car on the crown line at Braddan). The film channel and the curvature rule failed their gates. What does change:
-  the guides' tilt no longer flips at the Quarterbridge exit (2.25 to 0.15 %/m; road moves up to 15.8 cm there, 5.3 cm
-  at Whitegates), and AI pit and garage spots sit on the strip. 329 passed, 1 skipped. `docs/crossfall.md`.
-- Tests on `grip-and-events`: 330 (329 passed, 1 skipped) in the crossfall worktree, 16 Dec.
-- Claude usage was near its limit until Thursday 17 Dec: keep sub-agents and reviews lean until then.
+  the guides' tilt no longer flips at the Quarterbridge exit (road moves up to 15.8 cm there, 5.3 cm at Whitegates), and
+  AI pit and garage spots sit on the strip. `docs/crossfall.md`.
+- **Stone walls remodelled (16 Dec, Chris's request): on `grip-and-events`, not in a numbered build, not exported.** No
+  ridge, no waves; nine kinds of top, stone by stone, from 147 film runs (`data/wall_tops.csv`). Switch
+  `scenery.stone_walls`. Worst view 1.27 M triangles; fps not measured. `docs/stone-walls.md`. `staging-0.36` also
+  edits `Scenery._wall`: expect a small conflict when merging.
+- Tests on `grip-and-events`: 355 passed, 16 Dec. Claude usage near its limit until Thu 17 Dec: keep agents lean.
 
 ## Next, in order
 
@@ -52,7 +54,8 @@ Priority is real-world data, then the trackside (CLAUDE.md "Priority"). Plan: `d
    recordings to `tools/car_run_crossfall.py`: they pin the mount angle and body roll. Logger: the app already writes
    three decimals and logs Mark (the phone rounds the height; nobody tapped Mark on 13 Dec); L5 still to check.
 6. [ ] fps: the 13-14 km dip. Try 0.36.0's fill-rate switches there before anything else; ask Chris for the High run.
-7. [ ] Then the trackside environment, in the order the plan's part 2 gives.
+7. [ ] Then the trackside environment, in the order the plan's part 2 gives. Ready to start: about 2.1 km where the
+   films show a wall and the model has a hedge or nothing (list in `docs/stone-walls.md`, "Open").
 
 ## Waiting on Chris
 
@@ -62,7 +65,8 @@ Priority is real-world data, then the trackside (CLAUDE.md "Priority"). Plan: `d
   the camber and crest work. Cards answered 15 Dec: see `docs/decisions.md`.
 - Recorded drives: a full lap in the race direction and one in reverse, with the phone logger (`docs/capture-guide.md`).
 - In the game, on 0.35.1 or 0.36.0, when he next drives: the lighting test (`docs/lighting-test.md`), the High fps
-  run (`docs/fps-run.md`), moor brightness, kerb black, the Nook bales, tree crowns, ivy, hedge and bank faces.
+  run (`docs/fps-run.md`), moor brightness, kerb black, the Nook bales, tree crowns, ivy, hedge and bank
+  faces. On the next build: the wall tops.
 - Street View screenshots of the 7 unread direction signs (`docs/direction-sign-audit.md`) and the speed limit sign
   at 34,938 m. Remind him until done.
 
@@ -91,7 +95,5 @@ Priority is real-world data, then the trackside (CLAUDE.md "Priority"). Plan: `d
 
 ## Housekeeping
 
-15 Dec, 22:00: 350 GB free (was 27 GB). Removed 173 merged worktrees and the backups older than 0.33.0 except
-0.29.0; also (by mistake, not covered by the card) the one-off copies `materials_*`, `road_profile`, `v15.1`, `v16a/h/j`
-in `out/backup`. Left for a card next time: 9 orphan worktree folders (2.8 GB), about 30 detached-HEAD worktrees,
-`out/renders` 9 GB, `out/SnaefellMountain` 8 GB, `out/staged` 2.4 GB.
+16 Dec: about 345 GB free; nothing removed but that day's own test builds. For a card next time: 9 orphan worktree
+folders (2.8 GB), about 30 detached-HEAD worktrees, `out/renders` 9 GB, `out/SnaefellMountain` 8 GB, `out/staged` 2.4 GB.
