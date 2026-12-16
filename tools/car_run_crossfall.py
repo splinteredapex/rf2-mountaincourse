@@ -49,6 +49,13 @@ FS = 50.0                     # working rate, Hz
 BIN = 10.0                    # station bin, m
 SOURCE = "phone accelerometer, car runs"
 K_PRIOR = 2.5                 # body roll per g used only inside the yaw fit (high-passed; insensitive to it)
+# Review of 15 Dec (docs/crossfall.md, "Post-hoc holds and terms"); all three are POST-HOC, added after the first table was seen.
+LANE_MIN_M = 1.0              # each car this far inside its own half (left of the map line in the race direction, right
+                              # in reverse), or the bin is lane-flagged: its crown is not measured and its tilt takes
+LANE_CROWN_PCT = 2.5          # a lane term: crown/2 both ways (one car on the crown line), the whole crown one way
+STOP_V = 2.0                  # an on-course stop: speed under STOP_V m/s for STOP_MIN_S s or more; bins within
+STOP_MIN_S = 5.0              # STOP_REACH_M of it are flagged "stop" (the car pulls away from rest there: Bray Hill
+STOP_REACH_M = 100.0          # bottom, 13 Dec, read about 2 % off its at-rest slope for 30 m)
 
 
 # ----------------------------------------------------------------------------- small helpers
@@ -575,9 +582,13 @@ def fit_k_iv(items, course: Course, hp_s=None, boot=300, block_s=20.0, seed=4):
     return dict(k=k0, sigma=float(np.std(ks)), n=int(len(Y)), first_stage_r=float(np.corrcoef(A, Z)[0, 1]))
 
 
-def combine_k(est: dict):
+def combine_k(est: dict, others=()):
     """Banking-free estimators combined by inverse variance; the spread between the IV variants is added to sigma
-    as a systematic term (they should agree; where they do not, the model is not the whole story)."""
+    as a systematic term (they should agree; where they do not, the model is not the whole story).
+    others: further k estimates (off-course driving, tight slow turns, per run). Review 15 Dec (post-hoc): their spread
+    with the IV variants and the two-direction sum (sample SD) is added to sigma as well, since the estimators
+    disagree far beyond their own sigmas (-7.7 to +7.5 %/g on 13 Dec). Off-course and tight-turn fits can absorb
+    banking like the on-course trap, so they pull k down; they widen sigma, they do not move k."""
     iv = [v for k_, v in est.items() if k_.startswith("iv") and np.isfinite(v.get("k", np.nan))]
     if not iv:
         return np.nan, np.nan, "none"
@@ -589,8 +600,14 @@ def combine_k(est: dict):
     if np.isfinite(td.get("k", np.nan)) and np.isfinite(td.get("sigma", np.nan)) and td["sigma"] > 0:
         k_.append(td["k"]); w_.append(1 / td["sigma"] ** 2)
     k = float(np.average(k_, weights=w_))
-    return k, float(1 / np.sqrt(np.sum(w_))), f"IV (road-shape-free lateral g) sigma {s_iv:.2f} incl. variant spread {spread:.2f}" + (
+    s_stat = float(1 / np.sqrt(np.sum(w_)))
+    pool = [v["k"] for v in iv] + ([td["k"]] if len(k_) > 1 else []) + [float(x) for x in others if np.isfinite(x)]
+    s_sys = float(np.std(pool, ddof=1)) if len(pool) > 2 else 0.0
+    how = f"IV (road-shape-free lateral g) sigma {s_iv:.2f} incl. variant spread {spread:.2f}" + (
         f", with two-direction sum {td['k']:.1f}+/-{td['sigma']:.1f}" if len(k_) > 1 else "")
+    if s_sys > 0:
+        how += f"; sigma {s_stat:.2f} widened by the spread of {len(pool)} estimators (SD {s_sys:.2f})"
+    return k, float(np.hypot(s_stat, s_sys)), how
 
 
 # ----------------------------------------------------------------------------- solve
@@ -645,30 +662,37 @@ def solve(B: pd.DataFrame, course: Course, k, sigma_k, c, sc, smooth_m=20.0):
         x[g.b.to_numpy()] = g.t.to_numpy()
         a_ = np.full(nb, np.nan)
         a_[g.b.to_numpy()] = g.A.to_numpy()
-        per[p] = (g.run.iloc[0], int(g.d.iloc[0]), nan_smooth(x, sig) if sig > 0 else x, a_)
+        l_ = np.full(nb, np.nan)
+        l_[g.b.to_numpy()] = g.lat.to_numpy() if "lat" in g else np.nan
+        per[p] = (g.run.iloc[0], int(g.d.iloc[0]), nan_smooth(x, sig) if sig > 0 else x, a_,
+                  nan_smooth(l_, sig) if sig > 0 else l_)
     # direction means within each run, then across runs
     rows = []
     T = {1: [], -1: []}
-    for p, (r, d, x, a_) in per.items():
-        T[d].append((r, x, a_))
+    for p, (r, d, x, a_, l_) in per.items():
+        T[d].append((r, x, a_, l_))
     out = pd.DataFrame(dict(b=np.arange(nb)))
     out["map_station_m"] = (out.b + 0.5) * BIN
     for d, name in ((1, "race"), (-1, "rev")):
         if T[d]:
-            X = np.vstack([x for _, x, _ in T[d]])
-            A_ = np.vstack([a_ for _, _, a_ in T[d]])
+            X = np.vstack([x for _, x, _, _ in T[d]])
+            A_ = np.vstack([a_ for _, _, a_, _ in T[d]])
+            L_ = np.vstack([l_ for _, _, _, l_ in T[d]])
             with np.errstate(all="ignore"):
                 import warnings
                 with warnings.catch_warnings():
                     warnings.simplefilter("ignore", RuntimeWarning)
                     out[f"t_{name}"] = np.nanmean(X, axis=0)
                     out[f"a_{name}"] = np.nanmean(A_, axis=0)
+                    # lateral offset from the map line, left +, where this direction's tilt is defined (out/ only)
+                    out[f"lat_{name}"] = np.where(np.isfinite(X).any(axis=0), np.nanmean(L_, axis=0), np.nan)
             out[f"n_{name}"] = np.isfinite(X).sum(axis=0)
             # which runs contribute (for the c error): store the set as a string
-            runs_ = np.array([r for r, _, _ in T[d]])
+            runs_ = np.array([r for r, _, _, _ in T[d]])
             out[f"runs_{name}"] = [",".join(sorted(set(runs_[np.isfinite(X[:, i])]))) for i in range(nb)]
         else:
             out[f"t_{name}"], out[f"n_{name}"], out[f"a_{name}"], out[f"runs_{name}"] = np.nan, 0, np.nan, ""
+            out[f"lat_{name}"] = np.nan
     return out
 
 
@@ -699,7 +723,45 @@ def finish(out: pd.DataFrame, k, sigma_k, c, sc, sigma_n, sigma_crown=0.0):
         + (sigma_k * (a_r - a_v) / 2) ** 2
     var_race = sigma_n ** 2 / nr + s_c_r ** 2 + (sigma_k * a_r) ** 2 + sigma_crown ** 2
     var_rev = sigma_n ** 2 / nv + s_c_v ** 2 + (sigma_k * a_v) ** 2 + sigma_crown ** 2
+    # lane position (post-hoc, review 15 Dec): a car within LANE_MIN_M of the map line, or over it, straddles the
+    # crown, so its reading loses the -crown term the method assumes. Both ways that biases the tilt by up to crown/2
+    # and the crown by crown/2; one way, the tilt by up to the whole crown. Added to sigma; the crown is not used.
+    lat_r = out["lat_race"].to_numpy(float) if "lat_race" in out else np.full(len(out), np.nan)
+    lat_v = out["lat_rev"].to_numpy(float) if "lat_rev" in out else np.full(len(out), np.nan)
+    with np.errstate(invalid="ignore"):
+        bad_r = (out.n_race > 0).to_numpy() & ~(lat_r >= LANE_MIN_M)
+        bad_v = (out.n_rev > 0).to_numpy() & ~(lat_v <= -LANE_MIN_M)
+    lane = bad_r | bad_v
+    out["lane_flag"] = lane
+    var_both = var_both + np.where(lane, (LANE_CROWN_PCT / 2) ** 2, 0.0)
+    var_race = var_race + np.where(bad_r, LANE_CROWN_PCT ** 2, 0.0)
+    var_rev = var_rev + np.where(bad_v, LANE_CROWN_PCT ** 2, 0.0)
     out["sigma_pct"] = np.sqrt(np.where(both, var_both, np.where(race, var_race, np.where(rev, var_rev, np.nan))))
+    return out
+
+
+def stop_bins(run: Run, course: Course, v_max=STOP_V, min_s=STOP_MIN_S, reach_m=STOP_REACH_M, max_lat=8.0):
+    """10 m bins whose centre lies within reach_m of an on-course stop (speed under v_max for min_s or more, the car
+    on the course within max_lat of the line). The car pulls away from rest there; a pass that restarts inside the
+    other passes' coverage is not a coverage end, so the table tool's pass-end hold missed it (review 15 Dec).
+    Returns bin numbers only: no station of the stop itself leaves this function."""
+    if run.s_any is None or run.lat_any is None:
+        return set()
+    v = speed_at(run)
+    nb = int(np.ceil(course.L / BIN))
+    out = set()
+    for a, b in runs_of(v < v_max):
+        if (b - a) / FS < min_s:
+            continue
+        s_, l_ = run.s_any[a:b], run.lat_any[a:b]
+        ok = np.isfinite(s_) & np.isfinite(l_) & (np.abs(np.nan_to_num(l_, nan=1e9)) <= max_lat)
+        if ok.mean() < 0.5:
+            continue
+        ref = float(s_[ok][0])
+        s0 = ref + float(np.median((s_[ok] - ref + course.L / 2) % course.L - course.L / 2))
+        for j in range(int(np.floor((s0 - reach_m) / BIN)) - 1, int(np.floor((s0 + reach_m) / BIN)) + 2):
+            if abs((j + 0.5) * BIN - s0) <= reach_m:
+                out.add(j % nb)
     return out
 
 
@@ -757,7 +819,9 @@ def analyse(run_dirs, course: Course, cache=None, inject=None, k_override=None, 
     elif k_method == "two_direction":
         k, sk, how = kt["k"], kt["sigma"], "two-direction sum only"
     else:
-        k, sk, how = combine_k(est)
+        oth = k_other_estimators(per_run)
+        est["others"] = {f"{r}:{m}": v[0] for r, d_ in oth.items() for m, v in d_.items()}
+        k, sk, how = combine_k(est, others=list(est["others"].values()))
     c, sc, chow = run_constants(B, k, links or {}, prior_sd=prior_sd)
     # noise per pass per bin after station smoothing: from the two-direction differences
     out0 = solve(B, course, k, sk, c, sc, smooth_m)
@@ -765,6 +829,10 @@ def analyse(run_dirs, course: Course, cache=None, inject=None, k_override=None, 
     dd = (out0.t_race - out0.t_rev)[both]
     sigma_n = float(np.sqrt(np.mean((dd - dd.mean()) ** 2) / 2)) if both.sum() > 20 else 1.0
     out = finish(out0, k, sk, c, sc, sigma_n, sigma_crown)
+    stops = set().union(*[stop_bins(run, course) for run, *_ in per_run]) if per_run else set()
+    out["stop_flag"] = out.b.isin(stops)
+    diag["stop_flag_bins"] = int(out.stop_flag.sum())
+    diag["lane_flag_bins_measured"] = int((out.lane_flag & out.directions.ne("")).sum())
     diag.update(k_used=k, sigma_k=sk, k_how=how, c=c, sigma_c=sc, c_how=chow, sigma_n=sigma_n)
     return Solution(k=k, sigma_k=sk, k_method=how, c=c, sigma_c=sc, c_method=chow, sigma_n=sigma_n, table=out,
                     diag=diag), B, per_run, runs
@@ -1073,9 +1141,11 @@ def main(argv=None):
         keep = T.tilt_pct.notna() & (T.sigma_pct <= a.gate_sigma)
         dates = sorted({r.name.split("_")[1] for r in runs if r.name.count("_") >= 2})
         src = f"MEASURED: {SOURCE} {'+'.join(dates)}, tools/car_run_crossfall.py"
+        flags = [";".join(f for f, on in (("stop", st_), ("lane", ln_)) if on)
+                 for st_, ln_ in zip(T.stop_flag[keep], T.lane_flag[keep])]
         tab = pd.DataFrame(dict(map_station_m=T.map_station_m[keep].round(1), tilt_pct=T.tilt_pct[keep].round(2),
                                 sigma_pct=T.sigma_pct[keep].round(2), passes=T.passes[keep].astype(int),
-                                directions=T.directions[keep], source=src))
+                                directions=T.directions[keep], source=src, flags=flags))
         tab.to_csv(a.table, index=False)
         print(f"wrote {a.table}: {len(tab)} rows ({len(tab) * BIN / 1000:.2f} km), gate sigma <= {a.gate_sigma} %")
 

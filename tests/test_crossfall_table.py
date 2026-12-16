@@ -46,12 +46,14 @@ def _both_block(n, t, sg=0.5, start=1000):
 def test_gate_both_ways_significant_flat_and_neither():
     bins = _both_block(30, 0.0)
     bins[115]["tilt"] = 1.2                  # > 2 sigma (1.0)
-    bins[116]["tilt"] = 0.6                  # neither: not > 1.0 and 0.6 + 1.0 > 1.0
-    bins[117]["sigma"] = 0.9                 # 0 + 1.8 > 1.0: not shown flat
+    bins[116]["tilt"] = 1.3                  # > 2 sigma, same sign: 115-116 is a 20 m departure
+    bins[118]["tilt"] = 0.6                  # neither: not > 1.0 and 0.6 + 1.0 > 1.0
+    bins[119]["sigma"] = 0.9                 # 0 + 1.8 > 1.0: not shown flat
     st = ct.gate_measured(bins, hold=[])
     assert st[115][0] == "use" and "2 sigma" in st[115][1]
+    assert st[116][0] == "use"
     assert st[114][0] == "use" and "flat" in st[114][1]      # 0 + 2 x 0.5 <= 1.0
-    assert st[116][0] == "held" and st[117][0] == "held"
+    assert st[118][0] == "held" and st[119][0] == "held"
 
 
 def test_gate_pass_end_and_hold_windows():
@@ -141,8 +143,12 @@ def test_committed_table_schema_and_reserved_rows():
         assert r["status"] in ("use", "held")
         assert r["seen_or_estimated"] in ("MEASURED", "SEEN", "ESTIMATED")
         s = float(r["map_station_m"])
-        if r["source"] != "guide" and 1560.0 <= s <= 1805.0:
-            assert r["status"] == "held"                       # Selborne Drive is Chris's call
+        if r["source"] != "guide" and 1560.0 <= s <= 1840.0:
+            assert r["status"] == "held"                       # Selborne Drive is Chris's call (and its tail, review 15 Dec)
+        if "crown ASSUMED 2.5 %: a car within 1 m" in r["note"]:
+            assert r["crown_pct"] == "2.50"                    # a lane-flagged bin does not carry a measured crown
+        if r["source"] == "guide" and "measured here" in r["note"] and "(both" not in r["note"]:
+            assert "ONE WAY ONLY" in r["note"]                 # one-way verdicts are conditional on the mount c
         if r["source"] == "measured_one" and r["status"] == "use":
             assert "sigma" in r["note"]
     import road_crossfall
@@ -150,3 +156,58 @@ def test_committed_table_schema_and_reserved_rows():
     assert count["bad"] == 0 and count["used"] == sum(r["status"] == "use" for r in rows)
     # the film failed its gate (docs/crossfall.md): no film row may be in the table
     assert not any(r["source"] == "film" for r in rows)
+
+
+# ----------------------------------------------------------------------------- review findings, 15 Dec
+def test_selborne_hold_covers_its_tail():
+    """Review finding: the Selborne plateau's race reading falls off steadily to about 1,835 m; the 1,815 m bin was its
+    tail on a straight and reached the road. The hold runs to 1,840 m."""
+    assert ct.in_hold(1815.0) and ct.in_hold(1835.0) and ct.in_hold(1805.0)
+    assert ct.in_hold(1845.0) is None
+    rows = {float(r["map_station_m"]): r for r in csv.DictReader((ROOT / "data/crossfall.csv").open(encoding="utf-8"))
+            if r["source"] == "measured_both"}
+    if 1815.0 in rows:
+        assert rows[1815.0]["status"] == "held" and "Selborne" in rows[1815.0]["note"]
+
+
+def test_stop_flag_holds_a_restart_inside_coverage():
+    """Review finding: at Bray Hill bottom a race pass restarted after a stop inside the other passes' coverage, so the
+    pass-end hold did not fire. A bin the measurement flags "stop" is held, both ways or one way."""
+    bins = _both_block(30, 3.0)
+    assert ct.gate_measured(bins, hold=[])[112][0] == "use"
+    for k in (111, 112, 113):
+        bins[k]["flags"] = {"stop"}
+    st = ct.gate_measured(bins, hold=[])
+    assert all(st[k][0] == "held" and "stop" in st[k][1] for k in (111, 112, 113))
+    assert st[115][0] == "use"
+    merged = ct.combine_measured([[{"map_station_m": 945, "tilt_pct": 2.0, "sigma_pct": 0.8, "passes": 1,
+                                    "directions": "both", "source": "x", "flags": "stop;lane"}]])
+    assert merged[ct.bin_key(945)]["flags"] == {"stop", "lane"}
+
+
+def test_isolated_departure_is_held():
+    """Review finding: one 10 m bin past 2 sigma tilted 58 m of straight road at 1,815 m. A both-way departure needs a
+    neighbour that departs with the same sign."""
+    bins = _both_block(30, 0.0, sg=0.9)
+    bins[110]["tilt"] = 2.0
+    bins[120]["tilt"], bins[121]["tilt"] = 2.0, -2.0           # neighbours, but opposite signs
+    bins[124]["tilt"], bins[125]["tilt"] = -2.1, -2.2          # a 20 m departure
+    st = ct.gate_measured(bins, hold=[])
+    assert st[110][0] == "held" and "isolated" in st[110][1]
+    assert st[120][0] == "held" and st[121][0] == "held"
+    assert st[124][0] == "use" and st[125][0] == "use"
+
+
+def test_lane_flagged_bins_give_no_crown(tmp_path):
+    """Review finding: at the Braddan approach the race car drove on the crown line, so the two-lane crown (1.3 %) was a
+    lane-position artefact. Lane-flagged bins are left out of the crown and their row carries 2.5 %."""
+    p = tmp_path / "by10.csv"
+    with p.open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["map_station_m", "directions", "crown_rel_pct"])
+        for i in range(10):
+            w.writerow([5 + 10 * i, "both", 1.0 if i >= 5 else 2.5])
+    full = ct.crown_rel(p)
+    skip = ct.crown_rel(p, skip={5, 6, 7, 8, 9})
+    assert full[7] == pytest.approx(1.0) and full[6] == pytest.approx(1.3)
+    assert 7 not in skip and skip[3] == pytest.approx(2.5) and skip[4] == pytest.approx(2.5)

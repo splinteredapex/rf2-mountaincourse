@@ -21,6 +21,14 @@ GATES (fixed before any result was looked at; docs/crossfall.md). Do not move th
                              sigma <= 1.0) lasts 40 m or more (4 bins of 10 m); otherwise held.
   reserved / not the course line (held whatever they read): Selborne Drive (Chris decides), the Quarterbridge and
                              Braddan Bridge junction windows (the car's path is not the course line).
+POST-HOC holds (added after results were seen, each marked so in the row's note; a hold only keeps the road as built):
+  pass end   both-way bins within 100 m of where one direction's coverage ends (first run, 15 Dec).
+  stop       bins the measurement flags "stop": within 100 m of an on-course stop (review, 15 Dec: Bray Hill bottom).
+  Selborne   the hold runs on to 1,840 m, where the race reading is back to its baseline (review, 15 Dec).
+  isolated   a both-way departure (|tilt| > 2 sigma) needs a neighbouring 10 m bin that departs with the same sign
+             (20 m or more); a single bin is held (review, 15 Dec: 1,815 m tilted 58 m of straight road; 2,495 m).
+  lane       bins flagged "lane" (a car within 1 m of the map line) carry crown 2.5 %, not the measured crown; the
+             measurement has already widened their sigma by the lane term (review, 15 Dec).
   film:      one constant (the mount offset) tuned on map 0-6,000 m against the measured tilt, tested once on
              6,000-12,200 m. Pass = r >= 0.6 AND RMS <= 1.5 % after 50 m smoothing. Fail = no film row anywhere.
   rule:      gain of the consumer's rule form (pipeline/road_crossfall.rule_tilt) fitted on the measured bends of one
@@ -63,7 +71,11 @@ RULE_CAP = 4.0
 PASS_END_BINS = 10
 # windows held whatever they read (map stations). Selborne: the guide row 1,560-1,680 (reference trace) and the
 # measured extent 1,560-1,805 (tools/car_run_crossfall.py place list); junctions: the car's path is not the course line.
-HOLD = [("Selborne Drive", 1560.0, 1805.0, "reserved for Chris: measured, not applied"),
+# Selborne ran to 1,805 m until the review of 15 Dec showed the plateau's race reading falling off steadily to 1,835 m
+# (6.7 % at 1,745, 3.7 at 1,805, 1.6 at 1,825, 0.8 at 1,835, 0.4 at 1,845): its tail had reached the road as a 1,815 m
+# use row on a straight. Extended to 1,840 m (POST-HOC).
+HOLD = [("Selborne Drive", 1560.0, 1840.0, "reserved for Chris: measured, not applied (1,805-1,840 m: the plateau's "
+         "tail, post-hoc hold, review 15 Dec)"),
         ("Quarterbridge", 1908.0, 1988.0, "roundabout: the car's path is not the course line"),
         ("Braddan Bridge", 2586.0, 2666.0, "junction: the car's path is not the course line")]
 
@@ -116,8 +128,10 @@ def combine_measured(tables: list[list[dict]]) -> dict[int, dict]:
             d = (r.get("directions") or "").strip().lower()
             if d not in ("both", "race", "reverse"):
                 continue
-            a = acc.setdefault(bin_key(s), {"both": [], "race": [], "reverse": [], "passes": 0, "src": set()})
+            a = acc.setdefault(bin_key(s), {"both": [], "race": [], "reverse": [], "passes": 0, "src": set(),
+                                            "flags": set()})
             a[d].append((t, sg))
+            a["flags"].update(f for f in (r.get("flags") or "").replace(",", ";").split(";") if f.strip())
             a["passes"] += int(float(r.get("passes") or 1))
             a["src"].add((r.get("source") or "").strip())
 
@@ -140,7 +154,7 @@ def combine_measured(tables: list[list[dict]]) -> dict[int, dict]:
             d = "race" if a["race"] else "reverse"
             t, sg = ivw(a[d])
         out[b] = {"s": (b + 0.5) * BIN_M, "tilt": t, "sigma": sg, "dirs": d, "passes": a["passes"],
-                  "src": "; ".join(sorted(x for x in a["src"] if x))}
+                  "src": "; ".join(sorted(x for x in a["src"] if x)), "flags": {f.strip() for f in a["flags"]}}
     return out
 
 
@@ -193,6 +207,9 @@ def gate_measured(bins: dict[int, dict], hold=HOLD, lap_bins: int | None = None)
         h = in_hold(b["s"], hold)
         if h:
             res[k] = ("held", f"{h[0]}: {h[1]}")
+        elif "stop" in b.get("flags", ()):
+            res[k] = ("held", "stop: within 100 m of an on-course stop, the car pulling away from rest "
+                              "(post-hoc hold, review 15 Dec)")
         elif b["dirs"] == "both" and near_pass_end(bins, k, lap_bins):
             res[k] = ("held", "pass end: within 100 m of where one direction's coverage ends (post-hoc hold, 15 Dec)")
         elif b["dirs"] == "both":
@@ -209,12 +226,20 @@ def gate_measured(bins: dict[int, dict], hold=HOLD, lap_bins: int | None = None)
                 res[k] = ("held", "one way, sigma > 1.0 %")
             else:
                 res[k] = ("held", "one way, no departure > 2 sigma lasting 40 m")
+    # POST-HOC (review, 15 Dec): a both-way departure must not stand alone
+    dep2 = {k for k, (st_, why_) in res.items() if st_ == "use" and why_.startswith("both ways, |tilt|")}
+    for k in sorted(dep2):
+        sg_ = np.sign(bins[k]["tilt"])
+        if not any(j in dep2 and np.sign(bins[j]["tilt"]) == sg_ for j in (k - 1, k + 1)):
+            res[k] = ("held", "isolated: a single 10 m bin past 2 sigma, no neighbour with the same sign "
+                              "(post-hoc hold, review 15 Dec)")
     return res
 
 
-def crown_rel(path: Path | None) -> dict[int, float]:
+def crown_rel(path: Path | None, skip=frozenset()) -> dict[int, float]:
     """Crown relative to the stretch mean (assumed 2.5 %) per both-way bin, from car_run_crossfall's by-10 m file,
-    smoothed over 50 m (5 bins, at least 3 present). Absolute crown is ESTIMATED: the stretch mean is assumed."""
+    smoothed over 50 m (5 bins, at least 3 present). Absolute crown is ESTIMATED: the stretch mean is assumed.
+    skip: lane-flagged bins (a car near the map line), whose crown reading is not a crown; left out of the smoothing."""
     if not path or not Path(path).exists():
         return {}
     raw = {}
@@ -225,7 +250,7 @@ def crown_rel(path: Path | None) -> dict[int, float]:
             v = float(r["crown_rel_pct"])
         except (KeyError, ValueError):
             continue
-        if np.isfinite(v):
+        if np.isfinite(v) and bin_key(float(r["map_station_m"])) not in skip:
             raw[bin_key(float(r["map_station_m"]))] = v
     out = {}
     for k in raw:
@@ -489,7 +514,8 @@ def build(args) -> dict:
     bins = combine_measured(tables)
     line = course_line()
     status = gate_measured(bins, lap_bins=int(np.ceil(float(line[0][-1]) / BIN_M)))
-    crel = crown_rel(ROOT / args.crown if args.crown else None)
+    crel = crown_rel(ROOT / args.crown if args.crown else None,
+                     skip={k for k, b in bins.items() if "lane" in b.get("flags", ())})
     keys = sorted(bins)
     s_b = np.array([bins[k]["s"] for k in keys])
     k_b, lap = curvature_at(s_b, line)
@@ -519,7 +545,11 @@ def build(args) -> dict:
         b = bins[kk]
         st, why = status[kk]
         src = "measured_both" if b["dirs"] == "both" else "measured_one"
-        if b["dirs"] == "both" and kk in crel:
+        if "lane" in b.get("flags", ()):
+            crown = CROWN_DEFAULT
+            cnote = ("crown ASSUMED 2.5 %: a car within 1 m of the map line, so the two lanes do not measure the crown "
+                     "(lane term in sigma; post-hoc, review 15 Dec)")
+        elif b["dirs"] == "both" and kk in crel:
             crown = round(float(np.clip(crel[kk], 0.0, 5.0)), 2)
             cnote = "crown from the two lanes, stretch mean assumed 2.5 % (ESTIMATED absolute)"
         else:
@@ -564,6 +594,10 @@ def build(args) -> dict:
                    f"{d_:.1f} sigma from the guide's {gt:+.2f} %: "
                    + ("CONTRADICTS the guide (> 2 sigma); both recorded, the guide still acts until a gated row replaces it"
                       if d_ > 2 else "consistent with the guide within 2 sigma"))
+            if "both" not in dirs:
+                msg += ("; ONE WAY ONLY, so the verdict is conditional on the run's mount constant c (review 15 Dec: "
+                        "one-way bends suggest c may be off by about -1.2 %, which would move this mean by about "
+                        "1.2 % and can flip the verdict)")
         else:
             msg = "no measurement here"
         for s in (g["from"], g["to"]):

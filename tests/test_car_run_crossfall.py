@@ -206,10 +206,60 @@ def test_committed_table_schema():
     if not p.exists():
         pytest.skip("table not written yet")
     t = pd.read_csv(p)
-    assert list(t.columns) == ["map_station_m", "tilt_pct", "sigma_pct", "passes", "directions", "source"]
+    assert list(t.columns)[:6] == ["map_station_m", "tilt_pct", "sigma_pct", "passes", "directions", "source"]
+    assert list(t.columns)[6:] in ([], ["flags"])                # optional quality flags: stop, lane (review 15 Dec)
+    if "flags" in t:
+        assert set(";".join(t["flags"].fillna("")).split(";")) <= {"", "stop", "lane"}
     L = pd.read_csv(ROOT / "data/course_centreline.csv").station_m.max()
     assert t.map_station_m.between(0, L).all() and t.map_station_m.is_monotonic_increasing
     assert set(t.directions) <= {"both", "race", "reverse"}
     assert (t.sigma_pct > 0).all() and (t.sigma_pct <= 1.5).all()
     assert t.tilt_pct.abs().max() < 15
     assert (t.passes >= 1).all()
+
+
+# ----------------------------------------------------------------------------- review findings, 15 Dec
+def test_stop_bins_flag_100_m_round_an_on_course_stop(world):
+    """Bins within 100 m of an on-course stop (under 2 m/s for 5 s or more) are flagged; the run's own stops between
+    passes (12 s at 400 and 4,600 m in the synthetic run) are found, nothing else."""
+    course, kappa, tilt = world
+    run = make_run(course, kappa, tilt, [(400, 4600), (4600, 400)], seed=13)
+    b = cf.stop_bins(run, course)
+    centres = np.array(sorted(b)) * cf.BIN + cf.BIN / 2
+    assert len(b)
+    assert all(min(abs(c - 400), abs(c - 4600)) <= cf.STOP_REACH_M + 1 for c in centres)
+    assert any(abs(c - 400) < 20 for c in centres) and any(abs(c - 4600) < 20 for c in centres)
+    assert not any(1000 < c < 4000 for c in centres)
+    sol, *_ = cf.analyse(None, course, runs_loaded=[run])
+    T = sol.table
+    assert T.stop_flag[T.map_station_m.between(380, 420)].all() and not T.stop_flag[T.map_station_m.between(1500, 3000)].any()
+
+
+def test_lane_term_and_flag():
+    """A car within 1 m of the map line straddles the crown: the bin is lane-flagged and its sigma takes crown/2 both
+    ways (whole crown one way) in quadrature."""
+    n = 4
+    out = pd.DataFrame(dict(b=np.arange(n), t_race=[1.0] * n, t_rev=[1.0, 1.0, 1.0, np.nan], n_race=[1, 1, 1, 1],
+                            n_rev=[1, 1, 1, 0], a_race=[0.0] * n, a_rev=[0.0] * n,
+                            runs_race=["r"] * n, runs_rev=["r", "r", "r", ""],
+                            lat_race=[1.8, 0.5, 1.8, 0.3], lat_rev=[-1.8, -1.8, -0.2, np.nan]))
+    f = cf.finish(out, 0.0, 0.0, {"r": 0.0}, {"r": 0.0}, sigma_n=1.0)
+    assert list(f.lane_flag) == [False, True, True, True]
+    base = np.sqrt(1.0 / 2)                                      # both ways, one pass each, sigma_n 1
+    assert f.sigma_pct[0] == pytest.approx(base)
+    assert f.sigma_pct[1] == pytest.approx(np.hypot(base, cf.LANE_CROWN_PCT / 2))
+    assert f.sigma_pct[2] == pytest.approx(np.hypot(base, cf.LANE_CROWN_PCT / 2))
+    assert f.sigma_pct[3] == pytest.approx(np.hypot(1.0, cf.LANE_CROWN_PCT))   # one way: the whole crown
+
+
+def test_combine_k_widens_sigma_by_the_estimator_spread():
+    """Review finding: the body-roll estimators disagree (-7.7 to +7.5 %/g) far beyond the IV sigma. Their spread joins
+    sigma; k itself is unchanged."""
+    est = {"iv": {"k": 1.18, "sigma": 2.82}, "iv_hp10": {"k": -1.15, "sigma": 2.9}, "iv_hp3": {"k": 0.57, "sigma": 2.4},
+           "two_direction": {"k": 7.47, "sigma": 5.77}}
+    k0, s0, _ = cf.combine_k({k: dict(v) for k, v in est.items()})
+    k1, s1, how = cf.combine_k({k: dict(v) for k, v in est.items()}, others=[-7.26, -6.95, -7.72, -1.82, float("nan")])
+    assert k1 == pytest.approx(k0)
+    pool = [1.18, -1.15, 0.57, 7.47, -7.26, -6.95, -7.72, -1.82]
+    assert s1 > 5.0 and s1 >= np.std(pool, ddof=1)
+    assert "spread of 8 estimators" in how
