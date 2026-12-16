@@ -1535,6 +1535,59 @@ main checkout's 0.35.1, changed stretch 880-2,620 m and a control stretch 3,000-
 4. AI cars a little slower through the guides' off-camber places (Sky Hill most), and the pit and garage spots on
    the ground.
 
+## 15-16 Dec night: crossfall review findings settled (reason for the road-surface change; test build, branch crossfall)
+
+The review of the crossfall branch found that none of its three banked places is safe to apply, and a twist in the
+guides' tilt that 0.35.1 already had. Settled the same night; details and numbers in `docs/crossfall.md`,
+"Post-hoc holds" and "Results".
+
+**The measured banking is withdrawn from the road: every `data/crossfall.csv` row is now `held`.** Reasons, each
+written in the row's note and marked post-hoc:
+- Bray Hill bottom (935-975 m): a race pass restarted there after a stop; the race contribution spikes in the
+  two bins after the restart and the at-rest reading disagrees by about 2 %. Bins within 100 m of an on-course stop
+  are now held.
+- 1,815 m: the tail of the held Selborne plateau, on a straight. The Selborne hold now runs to 1,840 m, and a lone
+  10 m departure is held.
+- Braddan approach (2,495-2,555 m): the race car drove within 1 m of the map line, on the crown, so the crown reading
+  (1.3 %) was a lane artefact and the tilt carries a lane term (sigma 1.56-1.73 % against -2.1 %). Held.
+- Body roll: every first-run use row needed k >= 0 %/g, and the estimators span -7.7 to +7.5 %/g; sigma_k is now 5.89.
+
+**Reason for the one road-surface change that does act (CLAUDE.md road-surface rule): a defect in the generator,
+MEASURED on the built lap, not new real-world data.** The guides' adverse tilt follows its bend through
+tanh(curvature x 300 m), so where a bend changes hand under a guide row the tilt flipped within a few metres:
+Quarterbridge exit -2.94 % at 1,964 m to +2.47 % at 1,968 m, and back from +2.34 % at 1,978 m to -2.24 % at 1,982 m
+(2.25 %/m, about 34 cm of opposite edge lift in 4 m, edge-height second difference 79 mm/m2, the lap's largest; the
+same in 0.35.1). New switch `road.guide_tilt_rate_limit` (on; false restores the flip) limits the guides' tilt to
+0.15 %/m, the table's own limit. It only ever cuts a peak, never raises one.
+
+**Where the road changed against 0.35.1** (MEASURED: RaceSurface vertices of all 13 sections of the test build against
+the main checkout's 0.35.1; every vertex matched in plan within 1 cm; `out/crossfall/road_vs_0351.json`):
+
+| Map m | Place | Before (0.35.1) | Now | Largest height change |
+| --- | --- | --- | --- | --- |
+| 1,900-2,099 | Quarterbridge exit (guide row 1,960-2,060) | flip -2.9 / +3.0 / -3.0 % in 4 m steps | ramp through zero, +1.0 % at most between the two adverse stretches; -2.8 % kept before, -2.9 % after | 15.8 cm (320 vertices) |
+| 38,800-38,999 | Whitegates (guide row 38,800-38,900) | -2.2 to +3.0 %, 0.48 %/m | -0.8 to +2.9 %, 0.15 %/m | 5.3 cm (136 vertices) |
+| 54,200-54,399 | Keppel Gate (guide row 54,220-54,300) | 0.17-0.18 %/m | 0.15 %/m | 0.5 cm (67 vertices) |
+
+Everything else: under 1 mm. Centre line, plan, width and the start-line closure: unchanged (MEASURED,
+`build/lap/centreline.csv` x, y, z, width and map station identical to 0.35.1). The lap's largest tilt rate is now
+0.15 %/m (was 2.25). The first branch build's changes at Bray Hill, 1,815 m and Braddan are gone.
+
+**The AI file:** pit, garage and aux spots on the strip now have their own switch, `road.pit_spots_on_plane` (on;
+false = 0.35.1 heights, 10-29 cm above the strip), so `crossfall_table` off/on compares only the crossfall.
+MEASURED against the first branch build: lap waypoint positions, pit, garage, grid and aux spots identical; 73
+`wp_normal` change (the withdrawn banking and the Quarterbridge, Whitegates and Keppel Gate ramps). Against 0.35.1:
+PitPos 11 of 11 lower by up to 9.8 cm, GarPos 33 of 33 by up to 28.5 cm, 2 aux spots by 9.8 cm, onto the strip;
+524 `wp_normal` lean with the guides' tilt and the crown. AI lap 18:55.6 (0.35.1 18:55.2).
+Build checks: worst 180-degree view 1,249,963 triangles, 883 objects (first branch build 1,249,967 and 883);
+collision 1,414,938 triangles in 3,153 objects; warnings as before. `python -m pytest -q tests`: 329 passed, 1 skipped.
+
+**What Chris should feel** (drive these, not the whole lap):
+1. **Quarterbridge exit, 1,960-1,990 m:** no sideways jolt as you leave the roundabout; the off-camber is still there
+   before and after. If the exit felt like a jolt in 0.35.1, this is the fix: say whether it is gone.
+2. **Whitegates, 38,800-38,900 m:** the change of camber through the bend is smoother.
+3. Bray Hill bottom, 1,815 m and the Braddan approach are as in 0.35.1 again (the first branch build banked them).
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.
