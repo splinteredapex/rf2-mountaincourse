@@ -1647,6 +1647,17 @@ at an assumed speed. Reason for the change: a bump is a shape in the road, and t
   AI lap 18:44.0; `road_clear_check.py` finds 3 overlaps of 0.10 m, all yellow barriers. Frame rate not measured.
 - **To check in the game**: 18,725 m, 42,065 m, 42,400 m and the Bungalow tram crossing (49,648 m) should be felt, not jumped.
 
+## 17 Dec: 0.36.0 built and reviewed (export and install approved by Chris)
+
+- **Bumps are not counted twice.** The review read them x1.26 too large by comparing the built road with the added short
+  part alone. Against the whole road from the jolts (8-30 m band): 0.94, r 0.96 (medians). 36,400 m stands out at x1.38.
+- **The profile's own short crests are about a fifth too strong** (slope 1.2 in that band, MEASURED): the shape fuse takes the car
+  as following the road, but at 18 m/s it rides a 26 m wave at x1.16 and a 20 m wave at x1.29. It offsets the shapes' loss
+  at the bumps; away from them short crests may be a little high. To do with the 9-26 m waves: divide by the car's response there too.
+- **Banking is mild**: the tilt ramps inside each bend, so its mean is 64 % of the measured figure (median of 25). Next: start the
+  ramp before the bend.
+- **Stone walls "reading low" is the film check's fault**: 36,880 L checks at 0.60 m and stands 1.14 m; 54,500 R 0.61 and 1.47.
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.

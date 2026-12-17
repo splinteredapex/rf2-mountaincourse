@@ -39,8 +39,10 @@ Priority is real-world data, then the trackside (CLAUDE.md "Priority"). Plan: `d
 1. [ ] **Get Chris's list of the places that look or feel wrong** in 0.35.1 (plan step A1). Make the game-against-film
    sheets from tonight's capture (`windows/lap_sheets.py --capture out/capture/fps_full_20261215_2000`), ask him to
    name the places, and record them in the findings with stations. This list orders everything below.
-2. [ ] **Export and install 0.36.0** when Chris says he is ready (about 85 minutes; from the staging worktree's
-   `build/lap`, or copy the backup over the main `build/lap`). Then his drive: list in the build's CHANGES. Then the review's plan.
+2. [ ] **0.36.0 in the game**: Chris approved the export and install (17 Dec); log `out/logs/export_v0.36.0.log` in the staging
+   worktree. Then his drive (list in the build's CHANGES) and the fps run at 2,250 m and 13-14 km. From the review, small and
+   before 0.37: start the banking ramp before the bend (mean tilt is 64 % of the figure); fix the film check's wall foot;
+   Laurel Bank 13,720 L face and the green boxes ahead of 14,060; square wall end at 9,856 L.
 3. [ ] **Geometry evidence map** (plan step A2): per 100 m of the lap, what the line, height, crossfall, width and
    verge terrain rest on (measured, film, map, rule). Desk work, no new data needed. It shows where data is thinnest.
 4. [ ] **Still unread**: the 9-26 m waves between the 29 bumps (the lanes agree on them lap-wide, r 0.79), and local width
@@ -49,8 +51,7 @@ Priority is real-world data, then the trackside (CLAUDE.md "Priority"). Plan: `d
    roll and may release the 33 held bends. Also fix the half-lap wrap in `tools/car_run_compare.py` and `car_run_report.py`.
 6. [ ] fps: the 13-14 km dip. Try 0.36.0's fill-rate switches there before anything else; ask Chris for the High run.
 7. [ ] Then the trackside environment, in the order the plan's part 2 gives. Ready to start: about 2.1 km where the
-   films show a wall and the model has a hedge or nothing (list in `docs/stone-walls.md`, "Open"),
-   and about 110 new stone-topped walls that read lower than the film (`film_check` `height_misses.csv`).
+   films show a wall and the model has a hedge or nothing (list in `docs/stone-walls.md`, "Open").
 
 ## Waiting on Chris
 
