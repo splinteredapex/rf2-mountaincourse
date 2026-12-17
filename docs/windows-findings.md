@@ -1626,7 +1626,7 @@ cars of every type and speed, so they are not valid for road design. What still 
   Tramman, Sky Hill and Whitegates are on the plain crown. No reading at Glen Tramman: plain because nothing is measured.
 - **Bumpy surface:** only the nine stretches (6.6 km) the car measured as the roughest fifth of the lap. New against 0.35.1:
   Westwood, Kirk Michael, Ballaugh, before and after Ballacrye, Parliament Square to May Hill.
-- **Not changed, because nothing has measured it:** grip. The high-grip, polished and damp stretches still come from the
+- **Not changed:** grip, which nothing has measured (Chris, 17 Dec: keep all the zones). The high-grip, polished and damp stretches still come from the
   films and guides.
 
 Test build again (own worktree): worst view 1,271,442 triangles and 882 objects;
