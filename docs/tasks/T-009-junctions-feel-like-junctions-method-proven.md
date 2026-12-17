@@ -4,10 +4,10 @@ title: 'Junctions that feel like junctions: the method, proven at Ballacraine'
 lane: road
 sections: [1C]
 priority: 1
-status: ready
+status: merged
 depends: []
 owner:
-branch:
+branch: ballacraine
 needs_chris:
 validated_by: Chris's drive through Ballacraine
 updated: 2026-12-17
@@ -36,3 +36,5 @@ Chris, 17 Dec: places that are real-life junctions "feel like corners on a race 
 ## Log
 
 - 2026-12-17: rewritten from Chris's feedback on 0.36.0. Was "Junction shapes on the course"; no longer waits for T-006
+- 2026-12-17: claimed by ballacraine agent
+- 2026-12-17: merged. Merged c679adc (branch commit a8bbffe); 417 tests pass after the merge. pipeline/junction_layouts.py with data/junction_layouts.yaml, switch scenery.junction_layouts. Arms level: St Johns 0.54 m lower at 60 m, Curragh Road 1.26 m (were about 2 m in 50 m and 2.8 m in 20 m). Adds 2 objects and about 5,000 triangles per view. Method: docs/junction-layouts.md. Open: Chris's drive; arm grades and side-arm stop lines are ESTIMATED; kerbed islands not supported yet (Quarterbridge needs them)

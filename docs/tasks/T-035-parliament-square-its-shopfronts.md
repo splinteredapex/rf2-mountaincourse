@@ -35,3 +35,4 @@ Chris, 17 Dec: "Parliament square junction and shopfronts need improvement."
 ## Log
 
 - 2026-12-17: opened from Chris's feedback on 0.36.0
+- 2026-12-17: ready. MAP (same extract; plan parliament-square.png): signals on three arms (Lezayre Road about 38,128 m, Bowring Road to the north-west, the square about 38,168 m), each with a signalled crossing. Parliament Street runs east out of the junction, with a zebra about 35 m along it. The square itself is open ground east of the course at 38,160 to 38,180 m, with buildings set back. Queen's Pier Road leaves at about 38,203 m. 16 licensed photos chosen, most from 2023

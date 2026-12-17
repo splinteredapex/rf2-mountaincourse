@@ -692,6 +692,15 @@ class Paint:
                 for row, span, cls in mouths:
                     if cls in GIVE_WAY_CLASSES:
                         public[max(row - span, 0):min(row + span + 1, n)] = True
+                # T-009: no give-way line across a junction layout's mouth (signalled; it paints its own stop lines)
+                jl_ = getattr(sc, "junction_layouts", None)
+                owned = jl_.contact_rows(sc)[:, col] if jl_ is not None else np.zeros(n, bool)
+                if owned.any():
+                    from scipy.ndimage import binary_dilation
+                    owned = binary_dilation(owned, np.ones(2 * int(round(12.0 / step)) + 1, bool))
+                    self.stats["side_road_give_ways_junction_layout"] = int((public & owned).any())
+                    public &= ~owned
+                    seen = {k_: [g for g in v_ if not owned[int(round(min(max(g, 0), n - 1)))]] for k_, v_ in seen.items()}
                 spans = []
                 for run in _runs(public):
                     a, b = float(run[0]), float(run[-1] + 1)

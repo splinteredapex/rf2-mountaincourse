@@ -36,3 +36,4 @@ Chris, 17 Dec: "Wall at Jubilee Oak roundabout is incorrect" (his note says "wal
 ## Log
 
 - 2026-12-17: opened from Chris's feedback on 0.36.0
+- 2026-12-17: ready. MAP (same extract; plan braddan.png): the roundabout at about 2,630 m is a true small ring with the Braddan Road arm to the north and an island crossing on it; a second, mini roundabout is at about 2,777 m where Saddle Road leaves to the south-west, with a crossing at 2,762 m. Check against Chris's aerial and the film before building

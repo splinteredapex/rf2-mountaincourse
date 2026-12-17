@@ -1794,3 +1794,26 @@ No generated file was edited by hand. Needed from the cloud build:
    pointing on to another pit waypoint or back to the racing line rather than to itself, an `[AUX]`
    section, and the four missing header keys (`DelayPitCrewLoad=0`, `ultracarefulyellow=0`,
    `SafetyCarReleaseDist=(0.8500, 0.9500)`, `AIDraftStickiness=(4.0000)`).
+
+## 17 Dec, Ballacraine (T-009): junction layout (reason for road paint changes; test section only, not exported)
+
+Chris after driving 0.36.0: Ballacraine should be "a proper 4-way signalled junction"; the side roads "drop away
+dramatically" and the markings are wrong for the type of junction. New `pipeline/junction_layouts.py` from
+`data/junction_layouts.yaml`, switch `scenery.junction_layouts` (method `docs/junction-layouts.md`, plan
+`docs/junctions/ballacraine.md`). The course's line, heights and camber are not changed.
+
+Paint changes and their reasons:
+
+- **Course signal stop line moved 12,213-12,219 m to 12,228-12,234 m** (`data/road_paint_survey.csv`,
+  `data/paint_survey_additions.csv` row 102). New real-world evidence: the 2022 car film frame at 755.17 s, matched to
+  the build at 12,219 m by the former hotel's size in frame, shows the stop line 9 to 10 m ahead of the car; the
+  OpenStreetMap signal node stands at 12,231 m. The old row came from the film's time placement, which lags here.
+- **Rule give-way line across the Curragh Road mouth (12,262 m) removed**: the junction is signalled (SEEN 2022 car
+  film 754-759 s; photos 2011 and 2023). `markings.py` drops rule give-way lines at mouths a layout owns.
+- **New side-road paint** (drawn by the layout, not on the course): signal stop lines on the approach halves of the
+  St John's and Curragh arms, centre lines on both, the white edge line along the hotel forecourt (SEEN photo 2011).
+  The crossing itself stays unmarked (SEEN 2022 755.5-758.1 s).
+
+Checked in a section build (11.6-13.0 km) beside the 2022 and 2023 films at three points on the approach; budget
++2 objects and about +5,000 triangles per 180-degree view. To check in the game: the open, level junction, no drop
+down St John's or Curragh Road, signals on every approach, the moved stop line.

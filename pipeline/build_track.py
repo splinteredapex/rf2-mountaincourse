@@ -1448,6 +1448,14 @@ def build(section_name: str, config=None, profile_only=False):
     if shapes is not None:
         ci_ = np.repeat(np.arange(nst)[:, None], ncols, axis=1)
         ground = shapes(ground, ci_, beyond, off2 > 0, zc[:, None] + 0 * ground)
+    # Junction layouts (T-009, scenery.junction_layouts; pipeline/junction_layouts.py): the ground under and beside a
+    # real junction held at the junction's own level. None when the switch is off or no layout lies on this section.
+    import junction_layouts
+    jl = junction_layouts.for_build(
+        cfg, root, pe, pn, le, ln, half, plane[:, c_road1], plane[:, c_road0], s_map,
+        lambda e_, n_: ground_height(e_, n_) + delta_ground[cKDTree(np.c_[pe, pn]).query(np.c_[e_, n_])[1]])
+    if jl is not None:
+        ground = jl.level(E, N, ground)
     Z = plane * (1 - w) + (ground - rib["verge_drop_m"] * np.minimum(w * 4, 1.0)) * w
     Z = np.where(beyond <= 0, plane, Z)
     if shapes is not None:
@@ -1481,6 +1489,7 @@ def build(section_name: str, config=None, profile_only=False):
         from scenery import Scenery
         pit_rows = pit_shift > 0 if pit else None
         scn = Scenery(cfg, root, pe, pn, te, tn, half, st, pit_rows)
+        scn.junction_layouts = jl                          # T-009: mouths, side roads and furniture it replaces
         scn.island_edge_pull = isl_edge_pull if len(isl_edge_pull) == len(pe) else None
         scn.road_surface = road_surface                    # per station: the stretches with their own surface (road_age: fresh joints)
         scn.ease_shift = ease_shift(pe0, pn0, le, ln, s_all, e_all, n_all, road, closed, s0, s1, reverse)
@@ -1813,6 +1822,8 @@ def build(section_name: str, config=None, profile_only=False):
     if shapes is not None:  # the same caps as the corridor, so the two meet at the corridor edge
         GZ = shapes(GZ, ci, d - half[ci], left_side, zc[ci])
     GZ = GZ - far["sink_m"] * (1 - smoothstep((d - local_edge) / (2 * g)))  # tuck under the corridor edge
+    if jl is not None:                                  # T-009: the same junction level as the corridor
+        GZ = jl.level(GX.ravel(), GY.ravel(), GZ)
     G = GZ.reshape(nxf, nyf)
 
     cx, cy = np.meshgrid(xs[:-1] + g / 2, ys[:-1] + g / 2, indexing="ij")
@@ -1849,7 +1860,9 @@ def build(section_name: str, config=None, profile_only=False):
     G = straight_coarse_edges(G)
     # Lower the grid just enough that the triangulated terrain stays below every corridor vertex
     # (0.4 m under the road, 0.15 m under the verge), so it never shows through.
-    G = lower_terrain(G, xf, yf, E.ravel(), N.ravel(), Z.ravel(), np.where((beyond <= 0).ravel(), 0.4, 0.15))
+    jp = jl.ground_points() if jl is not None else np.zeros((0, 3))   # T-009: and under every junction pad
+    G = lower_terrain(G, xf, yf, np.r_[E.ravel(), jp[:, 0]], np.r_[N.ravel(), jp[:, 1]], np.r_[Z.ravel(), jp[:, 2]],
+                      np.r_[np.where((beyond <= 0).ravel(), 0.4, 0.15), np.full(len(jp), 0.2)])
     G = straight_coarse_edges(G)
     GZ = G.ravel()
     gv = np.c_[GX.ravel() - e0, GY.ravel() - n0, GZ - z0]

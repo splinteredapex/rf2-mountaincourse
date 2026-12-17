@@ -855,7 +855,7 @@ station_from_m,station_to_m,kind,side,value,colour,confidence,notes,film,t_from_
 12123,12211,centre,C,lane_dashes,white,high,,video_car2022,749.1,754.9,12120,12210,,
 12153,12249,centre,C,lane_dashes,white,med,entering 30 limit,video_2023,245.7,248.8,12160,12250,,
 12213,12219,crossing,C,signal_stop_line,white,high,Ballacraine: signal stop line with angled ends across our lane (754.3-755.5 s),video_car2022,755.0,755.4,12212,12218,,
-12213,12219,crossing,C,signal_stop_line,white,high,[car2022 paint] P6 Ballacraine signal stop line: Ballacraine: signal stop line with angled ends across our lane (754.3-755.5 s),video_car2022,755.0,755.4,12212,12218,,
+12228,12234,crossing,C,signal_stop_line,white,high,[car2022 paint] P6 Ballacraine signal stop line: Ballacraine: signal stop line with angled ends across our lane (754.3-755.5 s),video_car2022,755.0,755.4,12212,12218,,
 12221,12265,centre,C,none,white,high,crossroads body unmarked apart from white kerb-edge lines on the right corner (756.2-758.1 s),video_car2022,755.5,758.4,12220,12265,,
 12235,12270,edge,R,solid,white,high,white edge line round the inside of the right turn,video_car2022,756.5,758.7,12235,12270,,
 12239,12299,edge,R,solid,white,high,curves round the Ballacraine corner,video_2023,248.2,251.2,12240,12300,,

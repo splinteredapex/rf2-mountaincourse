@@ -24,6 +24,7 @@ Every doc, with one line on what it is for. Add a line when a doc is added, move
 | Doc | For |
 | --- | --- |
 | `scenery.md` | The scenery layer: buildings, walls, hedges, banks, trees, junctions, villages, far distance. The longest doc: search it by heading |
+| `junction-layouts.md` | Junctions drawn from a plan (arms, kerbs, level, signals, markings): how, the switch, the method for the next junction. Per junction: `junctions/<name>.md` |
 | `stone-walls.md` | Stone walls: the nine kinds of top the films show, where each is, how they are drawn, the switch |
 | `trees.md` | Roadside trees: the eight kinds the films show by run and side (`data/tree_kinds.csv`), how each is drawn, tree form v3, undergrowth, thinning, the switches, measured fill |
 | `focus-areas.md` | The elements of the model, ranked from the centre line outwards, to take one per session: how to ask, where to start |
@@ -49,7 +50,7 @@ Every doc, with one line on what it is for. Add a line when a doc is added, move
 | Doc | For |
 | --- | --- |
 | `data-sources.md` | Every data source, its licence and whether we use it (updated 15 Dec) |
-| `photo-sources.md` | Open photo libraries and the indexer (no Mapillary) |
+| `photo-sources.md` | Open photo libraries and the indexer (no Mapillary); the reference pack of 17 Dec 2026 |
 | `film-survey.md` | **Living.** How the films are surveyed every 10 m per side, and how film time becomes a station |
 | `paint-survey.md` | How the road paint was surveyed continuously from the 2023 film |
 | `video-reference.md` | Record (cloud era): the first film log and its tools |
