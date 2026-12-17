@@ -1,6 +1,6 @@
 # Handoff: current state and next steps
 
-Last updated: 17 Dec 2026 (Chris's 16 Dec lap both ways is in the road: crests, dips, banking, two bends).
+Last updated: 17 Dec 2026 (0.36.0 built, backed up, not exported).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 ## State
@@ -16,23 +16,20 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **fps, 0.35.1, Track Detail Full, test PC at 7680 x 1440** (`out/capture/fps_full_20261215_2000/fps_report.md`):
   whole lap 232 avg, 1 % low 142, 0.1 % low 86. Every named place passes. **Only 13-14 km is short** (1 % low 98
   against the 110 floor; worst 500 m is 13.5-14.0 km at 83): the Glen Helen approach overdraw. The High run is not done.
-- **Next build: 0.36.0**, staged in `.claude/worktrees/staging-0.36` (branch `staging-0.36`; 295 tests passed there):
-  bank faces, fill-rate switches (`fill_rate.card_hull` on; table in `docs/performance.md` on that branch), far hedge
-  lines, survey locks and ingest ledger, 120 kept survey rows settled, `film_check --prev`.
-  **It still needs `grip-and-events` merged into it** (race-day life off, commit 1b91857, this framework).
-- **The road is now measured (17 Dec): on `grip-and-events`, not in a numbered build, not exported.** Chris's 16 Dec lap
-  both ways gives the crests and dips (`drives.shape`), 29 short bumps with their own size (`elevation.measured_bumps`,
-  provisional: two preset test marks missed, Chris chose on), replaces the guessed ones (`elevation.measured_events`), banks 25
-  bends (`road.crossfall_bends`), tightens the bend below Kate's (all approved by Chris, 17 Dec) and opens
-  Ginger Hall a little (our call; he has not been asked). **Measurement now comes before driver notes** (Chris, 17 Dec;
-  `CLAUDE.md`): guide-only bumps, cambers and bumpy stretches are gone; the grip stretches stay (Chris). Record, tests, limits: `docs/car-run-20261216.md`. `data/road_profile.csv` (private) was rebuilt on this PC; the
-  0.35.1 one is `out/car_runs_20261216/road_profile_0.35.1.csv`. Test build in its own
-  worktree: worst view 1,271,442 triangles / 882 objects, film check as 0.35.1 (findings, 17 Dec). Frame rate not measured.
-- **Stone walls remodelled (16 Dec, Chris's request): on `grip-and-events`, not in a numbered build, not exported.** No
-  ridge, no waves; nine kinds of top, stone by stone, from 147 film runs (`data/wall_tops.csv`). Switch
-  `scenery.stone_walls`. Worst view 1.27 M triangles; fps not measured. `docs/stone-walls.md`. `staging-0.36` also
-  edits `Scenery._wall`: expect a small conflict when merging.
-- Tests on `grip-and-events`: 364 passed, 17 Dec.
+- **0.36.0 built 17 Dec, backed up, NOT exported, not driven** (`out/backup/build_lap_v0.36.0`; built in
+  `.claude/worktrees/staging-0.36`, which holds it in `build/lap`). Chris took it off hold on 17 Dec. The measured road, the
+  stone walls, bank faces, far hedge lines, `fill_rate.card_hull`, race-day life off. `docs/changes/CHANGES_v0.36.0.md`.
+  Worst view 1,410,714 triangles / 884 objects at 2,250 m: **only 6 % under the triangle budget**. fps not measured.
+- **The road is measured (17 Dec)**, from Chris's 16 Dec lap both ways: crests and dips, 25 banked bends, the bend below
+  Kate's (approved by Chris), 29 short bumps (provisional: two preset test marks missed, Chris chose on) and Ginger Hall
+  opened a little (our call; he has not been asked). **Measurement comes before driver notes** (`CLAUDE.md`); the grip
+  stretches stay. Record, tests, limits: `docs/car-run-20261216.md`. `data/road_profile.csv` (private) was rebuilt on this
+  PC; the 0.35.1 one is `out/car_runs_20261216/road_profile_0.35.1.csv`.
+- **Stone walls** (16 Dec): nine kinds of top from 147 film runs (`data/wall_tops.csv`), switch `scenery.stone_walls`.
+  12.3 of 23.4 km still get their top by rule. `docs/stone-walls.md`.
+- **Our rating of the road, 17 Dec (judgement, not driven): 6 of 10.** Heights 8, line 7, short bumps 5, camber 4,
+  width 4, surface texture and grip 3.
+- Tests on `grip-and-events`: 396 passed, 17 Dec.
 
 ## Next, in order
 
@@ -42,9 +39,8 @@ Priority is real-world data, then the trackside (CLAUDE.md "Priority"). Plan: `d
 1. [ ] **Get Chris's list of the places that look or feel wrong** in 0.35.1 (plan step A1). Make the game-against-film
    sheets from tonight's capture (`windows/lap_sheets.py --capture out/capture/fps_full_20261215_2000`), ask him to
    name the places, and record them in the findings with stations. This list orders everything below.
-2. [ ] **First geometry build, 0.36.0**: merge `grip-and-events` into `staging-0.36` (expect a small conflict in
-   `Scenery._wall`), build, film check, back up, Opus review. Heights, banking and line are ready. Width is the part
-   of the foundation (Chris, 15 Dec) still estimated. Copy `data/road_profile.csv` into the build's worktree: it is not in git.
+2. [ ] **Export and install 0.36.0** when Chris says he is ready (about 85 minutes; from the staging worktree's
+   `build/lap`, or copy the backup over the main `build/lap`). Then his drive: list in the build's CHANGES. Then the review's plan.
 3. [ ] **Geometry evidence map** (plan step A2): per 100 m of the lap, what the line, height, crossfall, width and
    verge terrain rest on (measured, film, map, rule). Desk work, no new data needed. It shows where data is thinnest.
 4. [ ] **Still unread**: the 9-26 m waves between the 29 bumps (the lanes agree on them lap-wide, r 0.79), and local width
@@ -80,9 +76,8 @@ Priority is real-world data, then the trackside (CLAUDE.md "Priority"). Plan: `d
 
 - **Audio device:** rF2 crashes on load (`onFatalError 11`) when Windows has no working playback device. Check the
   headset is on before blaming a build (`docs/windows-findings.md`, "15 Dec evening").
-- **Film survey merge:** the committed survey is the source. The stretch files in `work/` drifted from it; a fresh
-  ingest and merge would move about 150 rows. staging-0.36's survey locks and ledger guard this: do not run
-  `tools/film_survey.py merge` on `grip-and-events` before that branch is merged.
+- **Film survey merge:** the committed survey is the source. From 0.36.0 its settled rows are locked and an ingest ledger
+  keeps old `work/` files from moving about 150 rows. Run `merge --dry-run` first: it should move 0 rows.
 - **Hand-set stations:** Windy Corner and Creg-ny-Baa rows in `data/raceday_survey.csv`, and the paint holds in
   `data/paint_survey_holds.csv`, must survive any merge.
 - **Exports:** no pipeline build in the main checkout while an export reads `build/lap` (about 85 minutes). rF2 closed.
@@ -96,4 +91,5 @@ Priority is real-world data, then the trackside (CLAUDE.md "Priority"). Plan: `d
 
 ## Housekeeping
 
-17 Dec: 372 GB free. Remove `.claude/worktrees/car-run-1216` (test build, merged) after unlinking its junctions. For a card: 9 orphan worktree folders, about 30 detached-HEAD worktrees, old bulk in `out/`.
+17 Dec: 370 GB free. Backup 0.33.0 and the worktree `car-run-1216` removed. For a card: 9 orphan worktree folders, the
+merged agent worktrees, old bulk in `out/`.
