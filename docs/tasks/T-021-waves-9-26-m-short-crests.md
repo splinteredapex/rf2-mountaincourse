@@ -30,3 +30,4 @@ The lanes agree lap-wide on the waves between the 29 bumps (r 0.79), but they ar
 ## Log
 
 - 2026-12-17: opened from the five open lists of 17 Dec
+- 2026-12-17: stays at priority 3. Chris, 17 Dec: "the track felt very good after our recent modelling work", nothing immediate to do on the road itself

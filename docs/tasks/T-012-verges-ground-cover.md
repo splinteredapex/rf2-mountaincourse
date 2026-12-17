@@ -5,7 +5,7 @@ lane: edge
 sections: [all]
 priority: 2
 status: ready
-depends: [T-002, T-006]
+depends: [T-015]
 owner:
 branch:
 needs_chris:
@@ -31,3 +31,4 @@ The strip at the tarmac's edge is in view for most of the lap, and plain: grass,
 ## Log
 
 - 2026-12-17: opened from the five open lists of 17 Dec
+- 2026-12-17: no longer waits for the road width work (T-006, lowered)

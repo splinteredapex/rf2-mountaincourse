@@ -3,7 +3,7 @@ id: T-020
 title: Confirm the 29 short bumps on another day
 lane: road
 sections: [all]
-priority: 2
+priority: 3
 status: blocked
 depends: []
 owner:
@@ -32,3 +32,4 @@ The bumps are provisional: two of the four marks set beforehand were missed, and
 
 - 2026-12-17: opened from the five open lists of 17 Dec
 - 2026-12-17: blocked. Waits for a second lap; freezing the marks can be done now
+- 2026-12-17: lowered to priority 3. Chris, 17 Dec: "the track felt very good after our recent modelling work", nothing immediate to do on the road itself

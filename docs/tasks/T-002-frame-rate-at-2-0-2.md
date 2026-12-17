@@ -5,7 +5,7 @@ lane: edge
 sections: [1A, 2A]
 priority: 1
 status: ready
-depends: []
+depends: [T-015]
 owner:
 branch:
 needs_chris:
@@ -34,3 +34,4 @@ Bring the two stretches under the 110 fps floor (1 % low, test PC, Full) back ov
 ## Log
 
 - 2026-12-17: opened from the five open lists of 17 Dec
+- 2026-12-17: after T-015: the tree remodel changes the same triangles and fill, so tune once. Still pass or fail before any release

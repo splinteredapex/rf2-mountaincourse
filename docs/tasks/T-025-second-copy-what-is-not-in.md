@@ -4,11 +4,11 @@ title: Second copy of what is not in git
 lane: coordination
 sections: [all]
 priority: 1
-status: ready
+status: dropped
 depends: []
 owner:
 branch:
-needs_chris: Say whether these folders are backed up anywhere, and where a copy may go
+needs_chris:
 validated_by: file counts of the copy
 updated: 2026-12-17
 ---
@@ -30,3 +30,4 @@ Films and survey work files (26 GB), Chris's recordings, the height profile and 
 ## Log
 
 - 2026-12-17: opened from the five open lists of 17 Dec
+- 2026-12-17: dropped. Chris, 17 Dec: nothing is copied elsewhere, "but that's OK"

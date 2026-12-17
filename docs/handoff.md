@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 17 Dec 2026, evening (Chris drove 0.36.0; task register and multi-session working set up).
+Last updated: 17 Dec 2026, late evening (Chris's verdict on 0.36.0 recorded; new priority; 51 tasks).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -8,7 +8,7 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 ## State
 
 - **In ModDev: 0.36.0**, exported and installed 17 Dec. **Chris drove a full lap of it on 17 Dec, 19:55 to 20:27.** It loaded and
-  exited cleanly. **His verdict is not recorded yet (T-001).** Capture: `out/capture/drive_20261217_1952_20261217_1952`.
+  exited cleanly. **His verdict: "the track felt very good"**; his list of 24 points is in the findings and the register. Capture: `out/capture/drive_20261217_1952_20261217_1952`.
 - **fps, 0.36.0, test PC** (that drive; detail setting not logged, taken as Full): whole lap 225 avg, 1 % low 140. Every named place
   passes. **Short of the 110 floor: 13.5-14.0 km (93; 0.35.1 had 83) and 2.0-2.5 km (95; had 101).** Just under: 13.0-13.5 km (106),
   57.5-58.0 km (108). T-002. The High run is not done.
@@ -20,20 +20,22 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   `python windows/build_mod.py --skip-gmt --moddev` there restores it.
 - **The road is measured** from Chris's 16 Dec lap both ways: `docs/car-run-20261216.md`. `data/road_profile.csv` (private) was rebuilt on
   this PC; the 0.35.1 one is `out/car_runs_20261216/road_profile_0.35.1.csv`.
-- **Our rating of the road, 17 Dec (judgement, made before the drive): 6 of 10.** Heights 8, line 7, short bumps 5, camber 4, width 4,
+- **Our rating of the road, 17 Dec (judgement, made before the drive; Chris rates it higher): 6 of 10.** Heights 8, line 7, short bumps 5, camber 4, width 4,
   surface texture and grip 3.
 
-## Priority
+## Priority (Chris, 17 Dec; `CLAUDE.md`)
 
-Real-world data for the road, then the trackside, from the centre line outwards (`CLAUDE.md`). Now: T-001 (Chris's list orders the
-rest), T-002 (frame rate), T-003 (banking ramps), T-006 (road width, before more trackside work), T-007 (visible faults).
+The road itself is good. Now: real-life junctions (T-009, method proven at Ballacraine, then T-033 to T-037), trackside foliage
+(T-015 trees, then T-014 hedges), distant views from the Mountain (T-029). Frame rate at 2-2.5 and 13-14 km (T-002) is tuned after the
+tree remodel, which changes the same triangles; it must pass before any release.
 
-**Can run together:** T-003 with T-004 or T-005; then T-006 with T-007. `python tools/tasks.py next` checks the lanes.
+**Two sessions at once:** T-009 with T-015, or T-029 with either. The coordinator can do T-050 (reference pack) beside them.
+T-042 (quick fixes) is the shortest useful job.
 
 ## Waiting on Chris
 
-The board lists it under "Needs Chris". First: his verdict on the 0.36.0 lap (T-001), and whether the films, recordings and
-private folders are backed up anywhere (T-025).
+Nothing blocks the work above. The board lists what would help under "Needs Chris": where the trees flash (T-038), what looks wrong at the
+pit exit (T-048), and, only if easy, four aerial screenshots of junctions (T-050).
 
 ## Cards waiting
 

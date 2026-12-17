@@ -3,7 +3,7 @@ id: T-008
 title: The 2.1 km of film walls the model lacks
 lane: edge
 sections: [all]
-priority: 2
+priority: 3
 status: ready
 depends: [T-007]
 owner:
@@ -31,3 +31,4 @@ Build the walls the films show where the model has a hedge, a bank or nothing.
 ## Log
 
 - 2026-12-17: opened from the five open lists of 17 Dec
+- 2026-12-17: lowered: not on Chris's list of 17 Dec

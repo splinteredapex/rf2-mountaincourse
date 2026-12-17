@@ -3,7 +3,7 @@ id: T-007
 title: Visible faults from the 0.36.0 review
 lane: edge
 sections: [1B, 1C, 2A, 3B]
-priority: 1
+priority: 2
 status: ready
 depends: []
 owner:
@@ -35,3 +35,4 @@ Put right the faults the review saw in places Chris is asked to look at.
 ## Log
 
 - 2026-12-17: opened from the five open lists of 17 Dec
+- 2026-12-17: lowered: not on Chris's list of 17 Dec, but the green boxes are in his stills at 14,184 and 15,841 m

@@ -37,13 +37,16 @@ One writing session per lane, two in all. A session edits only its lane's files 
 | Lane | Files |
 | --- | --- |
 | `road` | `build_track.py`, `road_crossfall.py`, `route.py`, `restation.py`, `fuse_drives.py`, `markings.py`, `road_age.py`, `wear.py`, `aiw.py`; road data; `course.yaml` `road`, `elevation`, `drives`; `surfaces.yaml` |
-| `edge` | `scenery.py`, `stone_walls.py`, `mountain_walls.py`, `hedgerow.py`, `hedgeart.py`, `verdure.py`, `rough_verges.py`, `trees.py`, `leafart.py`, `horizon.py`, `farland.py`, `moorart.py`; `data/roadside_survey.csv`; `course.yaml` `scenery`, `corridor`, `horizon` |
+| `edge` | `scenery.py`, `stone_walls.py`, `mountain_walls.py`, `hedgerow.py`, `hedgeart.py`, `verdure.py`, `rough_verges.py`, `trees.py`, `leafart.py`; `data/roadside_survey.csv`; `course.yaml` `scenery`, `corridor` |
+| `far` | `horizon.py`, `farland.py`, `moorart.py`, `fieldtint.py`; `course.yaml` `horizon`, `mist`; the moor plants in `scenery.py` (agree edits with the edge session) |
 | `objects` | `landmarks.py` and `landmark_*.py`, `house_*.py`, `styles.py`, `film_buildings.py`, `signs.py` and `sign_*.py`, `dressing.py`, `street_furniture.py`, `corner_boards.py`, `raceday.py`; `landmarks.yaml`, `signs.yaml`, `dressing.yaml`, `branding.yaml` |
 | `platform` | `tools/`, `windows/`, `textures.py`, `texgen.py`, `materials_json.py`, `rf2_files.py`, `collision.py`, `sound.py`, `cameras.py`, `package_files.py`; `materials.yaml`, `track.yaml`; `android-logger/` |
 | `coordination` | Handoff, decisions, changelog, register, version, merges, builds, reviews |
 
 - **Need a file from another lane?** Ask its session (SendMessage) or the coordinator; keep the change small and say so
   in the task's log. A new element gets its own module (as `stone_walls.py`) with one call from the shared file.
+- **A junction task** (T-009, T-033 to T-037) is claimed in the road lane and covers everything at that place. Its layout lives in its own
+  module and data file, so it does not fight the other lanes.
 - **A change to the road line runs alone:** every survey row is keyed to the stations.
 
 ## Acceptance by kind of work

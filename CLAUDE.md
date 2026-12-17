@@ -19,19 +19,22 @@ Chris (SplinteredApex) owns the project and drives every build.
 - **Budgets per 180-degree view** (`docs/performance.md`): 1.5 M triangles, 1,200 objects, 3 GB of textures.
   Check fps after each big texture increase.
 
-## Priority (Chris, 15 Dec 2026, after his first full lap of 0.35.1)
+## Priority (Chris, 17 Dec 2026, after his lap of 0.36.0)
 
-1. **Real-world data to get the course right**: road line, heights, crests, camber, width, and every place where it
-   "doesn't look or feel right". The plan, the sources and what Chris must provide: `docs/real-world-data-plan.md`.
-2. **Then the immediate trackside environment**: walls, hedges, banks, kerbs and the buildings by the road.
-3. Race-day life (crowds, marshals, campsites, flags, parked cars, bunting, sheep) is **off by default** and gets no
+The road "felt very good": leave its line, heights and camber alone unless a task says otherwise. Now, in this order:
+
+1. **Real-life junctions that feel like junctions**, not race-track corners: layout, arms, markings, surroundings (T-009).
+2. **Trackside foliage**: trees, then hedges and shrubs, done as the stone walls were (T-015, T-014).
+3. **Distant views from the Mountain**, critical for immersion (T-029). The exception to "centre line outwards" below.
+4. The rest of his list, by priority in the register. Further road data as it arrives: `docs/real-world-data-plan.md`.
+5. Race-day life (crowds, marshals, campsites, flags, parked cars, bunting, sheep) is **off by default** and gets no
    work until Chris asks: "not adding any immersion due to their low quality".
 
 **From the centre line outwards** (Chris, 16 Dec 2026): work, quality, realism and level of detail are ranked by distance
 from the road's centre line. The inner job comes first; when frame rate is short, detail goes from the outside in.
 The elements, ring by ring: `docs/focus-areas.md`.
 
-Work that serves neither 1 nor 2 waits, unless Chris asks for it or it fixes a failure (load, fps, a broken build).
+Work that serves none of these waits, unless Chris asks for it or it fixes a failure (load, fps, a broken build).
 
 ## How the work is run
 
@@ -39,7 +42,7 @@ Work that serves neither 1 nor 2 waits, unless Chris asks for it or it fixes a f
   register, priorities, merges, version, builds, exports, reviews and the handoff. An **element session** does one claimed task
   in its own worktree and branch, then hands it over. Research and QA sessions read anything and write only their own report
   or data file. With one session open, it is both.
-- **Work is split by files, not by place.** Four lanes (`road`, `edge`, `objects`, `platform`), one writing session in each at most:
+- **Work is split by files, not by place.** Five lanes (`road`, `edge`, `far`, `objects`, `platform`), one writing session in each at most:
   `docs/tasks/README.md` has the files. In a shared config, edit only your own block. A change to the road line runs alone.
 - **`docs/tasks/` is the only list of open work.** Built is not validated: only a measurement or Chris's drive makes a task
   `validated`. The 12 sections of the lap (`docs/sections.md`) are for scoring, test builds and his feedback.
@@ -94,6 +97,8 @@ History goes to `docs/history/`, not into the handoff.
 - **Switches:** every new realism feature ships **on**, behind its own switch in `config/`, with a comment saying
   what `false` restores (Chris, 14 Dec 2026). Stack many changes into one build; dial back after the fps run.
   Exception: race-day life stays **off** (see Priority).
+- **Finding sources is the session's job** (Chris, 17 Dec 2026): fetch maps, photos and films itself, within the rules below.
+  Ask Chris only for what it may not or cannot get.
 - **Art and sources:** our own textures and models, or CC0 sources credited. No copied game or map art.
   Never read, copy or commit anything from `reference-files/`, and never unpack a `.mas` file.
   **No Mapillary** (Chris, 13 Dec 2026). Films, Chris's photos and the Street View screenshots he sends are reference

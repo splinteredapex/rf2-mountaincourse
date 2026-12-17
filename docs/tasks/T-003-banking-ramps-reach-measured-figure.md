@@ -3,7 +3,7 @@ id: T-003
 title: Banking ramps that reach the measured figure
 lane: road
 sections: [1C, 2A, 2B, 3B, 4A, 4B, 4C, 4D]
-priority: 1
+priority: 3
 status: ready
 depends: []
 owner:
@@ -33,3 +33,4 @@ The tilt ramps inside each bend, so its mean is 64 % of the measured figure (med
 ## Log
 
 - 2026-12-17: opened from the five open lists of 17 Dec
+- 2026-12-17: lowered to priority 3. Chris, 17 Dec: "the track felt very good after our recent modelling work", nothing immediate to do on the road itself

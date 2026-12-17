@@ -10,6 +10,8 @@ Card-level choices about one place (a wall, a sign, a crowd) are in the findings
 
 | Date | Decision | Status |
 | --- | --- | --- |
+| 17 Dec | **The road feels very good (0.36.0, driven): nothing immediate to do there.** Next: real-life junctions that feel like junctions, trackside foliage, and distant views from the Mountain ("critical for immersion") | Current. Moves the 15 Dec priority on from the road to its surroundings. Mountain views are an exception to centre line outwards |
+| 17 Dec | Nothing outside git is copied elsewhere, and that is accepted | Current |
 | 17 Dec | **Grip zones stay** (slippery, high-grip and damp stretches from the films and guides): the exception to the rule below, until something measures grip | Current |
 | 17 Dec | **Measurement before driver notes for the road itself**: the notes are mostly from bikers and we race four-wheeled cars of varying types and speeds, so they are not valid for road design. They may say where to look | Current (rule in `CLAUDE.md`). Guide-only bumps, cambers and bumpy stretches removed the same day |
 | 17 Dec | **The 29 measured short bumps are on, marked provisional**, though two of the four test marks set beforehand were missed, until another lap confirms them | Current. Replaces bumps sized from a g at an assumed speed. Record: `docs/car-run-20261216.md` 1b |
@@ -47,7 +49,7 @@ Card-level choices about one place (a wall, a sign, a crowd) are in the findings
 
 | Date | Decision | Status |
 | --- | --- | --- |
-| 17 Dec | **One coordinator and up to two element sessions**, each with one claimed task in its own worktree; work split by files (four lanes), not by place | Current (`CLAUDE.md`, `docs/tasks/README.md`). Replaces 13 Dec "one session does everything" |
+| 17 Dec | **One coordinator and up to two element sessions**, each with one claimed task in its own worktree; work split by files (five lanes), not by place | Current (`CLAUDE.md`, `docs/tasks/README.md`). Replaces 13 Dec "one session does everything" |
 | 17 Dec | **The task register is one file per task in `docs/tasks/`**, not GitHub Issues or one shared table; `validated` needs a measurement or his drive | Current |
 | 15 Dec | Housekeeping after every build, at session start, and under 60 GB free | Current (`CLAUDE.md`) |
 | 15 Dec | New sessions more regularly, working from the files | Current (framework review) |
@@ -65,6 +67,7 @@ Card-level choices about one place (a wall, a sign, a crowd) are in the findings
 
 | Date | Decision | Status |
 | --- | --- | --- |
+| 17 Dec | **The session finds and fetches further source material itself** (maps, photos, films), within the source rules; Chris is asked only for what it may not or cannot get | Current (T-050) |
 | 13 Dec | No Mapillary. He sends screenshots (Street View, aerial) of a place when something looks wrong | Current. The terms question for Street View is open (framework review, card 5) |
 | 13 Dec | Real branding along the course may be reproduced (he has permission): pub, brewery, shop and venue signs, grandstand and tower branding. Named since: Spar, EVF, Manx Petroleum (14 Dec) | Current |
 | 11 Dec | Partner logos already in `assets/hoardings` may stay in the public repo | Current. New partner art stays in `private/` |

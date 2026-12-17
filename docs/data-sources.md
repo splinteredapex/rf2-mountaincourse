@@ -2,6 +2,8 @@
 
 Checked 6 December 2026. Licences change, so re-check before a public release.
 
+**17 December 2026:** finding and fetching sources is the session's job (Chris); the verdicts below still decide what may be used (T-050).
+
 **Updated 15 December 2026** (framework review). What changed since the 6 Dec check:
 - **Mapillary is not used at all** (Chris, 13 Dec 2026), not even as reference.
 - **Google Street View:** Chris sends his own screenshots of single places (signs, junctions, buildings) and they

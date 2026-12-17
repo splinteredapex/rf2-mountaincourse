@@ -27,7 +27,7 @@ from pathlib import Path
 
 import yaml
 
-LANES = ("coordination", "road", "edge", "objects", "platform")
+LANES = ("coordination", "road", "edge", "far", "objects", "platform")
 WRITE_LANES = LANES[1:]
 MAX_WRITERS = 2                       # Chris, 17 Dec 2026: a coordinator and up to two element sessions
 STATUSES = ("ready", "in-progress", "merged", "checked", "validated", "blocked", "dropped")

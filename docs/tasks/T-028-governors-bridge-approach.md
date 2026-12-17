@@ -5,7 +5,7 @@ lane: objects
 sections: [4D]
 priority: 3
 status: ready
-depends: [T-015]
+depends: [T-037]
 owner:
 branch:
 needs_chris:
@@ -29,3 +29,4 @@ The lap's worst cut-out view and a place everybody knows: boards show mirrored b
 ## Log
 
 - 2026-12-17: opened from the five open lists of 17 Dec
+- 2026-12-17: do with T-037 (the same place)

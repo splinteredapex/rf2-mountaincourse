@@ -5,7 +5,7 @@ lane: edge
 sections: [all]
 priority: 2
 status: ready
-depends: [T-006, T-009]
+depends: [T-009]
 owner:
 branch:
 needs_chris:
@@ -32,3 +32,4 @@ About 160 side roads open straight off the course, with corner shapes set by a r
 ## Log
 
 - 2026-12-17: opened from the five open lists of 17 Dec
+- 2026-12-17: no longer waits for the road width work (T-006, lowered)

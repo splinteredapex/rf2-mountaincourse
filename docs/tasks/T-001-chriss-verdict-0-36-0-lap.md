@@ -4,11 +4,11 @@ title: Chris's verdict on the 0.36.0 lap, and his list of wrong places
 lane: coordination
 sections: [all]
 priority: 1
-status: ready
+status: validated
 depends: []
 owner:
 branch:
-needs_chris: Say which places looked or felt wrong on the 17 Dec lap of 0.36.0
+needs_chris:
 validated_by: Chris's answers
 updated: 2026-12-17
 ---
@@ -33,3 +33,5 @@ Chris drove a full lap of 0.36.0 on 17 Dec (19:55-20:27). Get his verdict and th
 ## Log
 
 - 2026-12-17: opened from the five open lists of 17 Dec
+- 2026-12-17: claimed by coordinator
+- 2026-12-17: validated. Chris's verdict and 24 points recorded in docs/windows-findings.md (0.36.0 full lap), data/sections.csv and tasks T-009, T-014, T-015, T-029, T-033 to T-050

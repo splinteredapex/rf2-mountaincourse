@@ -3,7 +3,7 @@ id: T-019
 title: 'Fill the thin road data: start to Quarterbridge, Governor''s Dip, Ballagarey'
 lane: road
 sections: [1A, 1B, 4D]
-priority: 2
+priority: 3
 status: blocked
 depends: []
 owner:
@@ -32,3 +32,4 @@ Heights and crests rest on the 13 Dec runs only from the start to 2,006 m (Ago's
 
 - 2026-12-17: opened from the five open lists of 17 Dec
 - 2026-12-17: blocked. Waits for the recordings
+- 2026-12-17: lowered to priority 3. Chris, 17 Dec: "the track felt very good after our recent modelling work", nothing immediate to do on the road itself

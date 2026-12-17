@@ -1662,7 +1662,28 @@ at an assumed speed. Reason for the change: a bump is a shape in the road, and t
 
 ## 0.36.0 full lap (17 Dec evening, Chris driving; captures `out/capture/drive_20261217_1952_20261217_1952`, 934 stills)
 
-Read from the logs on 17 Dec. **Chris's own verdict is not recorded yet** (task T-001).
+**Chris's verdict (17 Dec): "the track felt very good after our recent modelling work"**, nothing immediate to do on the road itself.
+So the measured crests, dips and banking of 0.36.0 stand. The 29 short bumps stay on; he did not name any of them.
+
+His list, each with its task. SEEN = checked the same evening in his stills, most beside the 2023 film:
+
+| Chris | Seen | Task |
+| --- | --- | --- |
+| Junctions feel like race-track corners: Quarterbridge, Braddan, Ballacraine, Parliament Square, Signpost, the Nook | SEEN at Ballacraine, Parliament Square, the Nook | T-009, T-033 to T-037 |
+| Trackside trees, hedges and foliage need an upgrade, as the stone walls had | SEEN: bare trunks and pine-like crowns where the film has broadleaf trees full to the ground | T-015, T-014, T-012 |
+| Distant views from the Mountain far too basic: must be prioritised | SEEN: one smooth grey-brown, tile grid at 49,558 m, pale sea | T-029 |
+| Shrubs popping in over the Mountain | Draw distances 80 to 240 m | T-039 |
+| Trees flashing | Cannot show in stills; cause not known | T-038 |
+| Tarmac grain a little repetitive, worst with HDR off | SEEN: even white speckle | T-040 (**reason for a road-surface change**) |
+| Line paint too perfect | SEEN | T-041 (**reason for a road-paint change**) |
+| Cube tops on Kirk Michael's zebra beacons; bus stop lettering the wrong way round; signal head missing at Glen Vine; grass through boards after Sarah's Cottage | Cubes 22,944 m and grass 15,841 m SEEN | T-042 |
+| House before milestone 7 sticks out: realistic? | **No.** The film at 11,215 m has a low wall and a house set back, no porch | T-042 |
+| Are lamp posts too frequent? | 180 drawn, 118 confirmed by film (build log) | T-043 |
+| St Ninian's school; Black Dub building; Glen Helen car park drops away; Milntown entrance missing; pit lane exit | School, Black Dub and car park SEEN | T-044 to T-048 |
+
+Found on the way: the Parliament Square shop sign reads "Kestrel Insuraurance" though the config spells it right (T-042).
+
+From the logs:
 
 - **Loaded and exited cleanly**: the trace ends in the normal shutdown, with no error from the track. One full lap, 19:55 to 20:27.
 - **fps** (detail setting not logged, taken as Full, as the 0.35.1 run): whole lap 225 average, 1 % low 140, 0.1 % low 76 (0.35.1: 232,

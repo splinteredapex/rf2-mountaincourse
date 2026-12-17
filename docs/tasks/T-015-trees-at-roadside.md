@@ -2,32 +2,35 @@
 id: T-015
 title: Trees at the roadside
 lane: edge
-sections: [1A, 2A, 3A, 3B, 4D]
-priority: 2
+sections: [all]
+priority: 1
 status: ready
-depends: [T-002]
+depends: []
 owner:
 branch:
 needs_chris:
-validated_by: fps run, then Chris's drive
+validated_by: Chris's drive, and the fps run
 updated: 2026-12-17
 ---
 
 ## Objective
 
-Trunks, and the crowns over the road at Braddan, Glen Helen, Sulby and Governor's: simple close up, and the largest frame rate cost.
+Chris, 17 Dec: "Trackside trees, hedges, bushes, foliage etc need an upgrade (like we did for stone walls)." Trees first. Also the largest frame rate cost, so this remodel must make them cheaper as well as better.
 
 ## Start from
 
-- `docs/focus-areas.md` ring 3; `docs/scenery.md` "Near-road trees" and "Tree form v2"; `pipeline/trees.py`
-- Governor's approach: open sky in the 2023 frame, a tree tunnel in the model
+- SEEN: Chris's drive of 17 Dec, still `c005_010.jpg` in `out/capture/drive_20261217_1952_20261217_1952` (2,571 m) and most lowland stills draw tall bare trunks under flat, pine-like crowns. The 2023 film at the same places shows broadleaf trees, full to the ground, with ivy and undergrowth
+- `docs/stone-walls.md` is the pattern: kinds read from the films run by run, then a rule for the rest
+- `docs/scenery.md` "Near-road trees" and "Tree form v2"; `pipeline/trees.py`, `pipeline/leafart.py`
+- Flashing (T-038) may be in the same cards and shadows: read it first
 
 ## Acceptance
 
-- [ ] Trees within 5 m of the road checked against a film at each named place
-- [ ] Fill rate lower than the build before at 13,850 m
-- [ ] Validated by: fps run, then Chris's drive
+- [ ] A table of tree kinds by run and side, from the films (SEEN), with a rule for the rest (ESTIMATED)
+- [ ] Crown shape, trunk and undergrowth right beside film frames at 12 places across the lap
+- [ ] Fill rate lower than 0.36.0 at 13,850 m and 2,250 m (`tools/alpha_cost.py`); worst view at or under 1.35 M triangles
+- [ ] Validated by: Chris's drive, and the fps run
 
 ## Log
 
-- 2026-12-17: opened from the five open lists of 17 Dec
+- 2026-12-17: raised and rewritten from Chris's feedback on 0.36.0

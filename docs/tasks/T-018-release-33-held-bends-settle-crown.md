@@ -3,7 +3,7 @@ id: T-018
 title: Release the 33 held bends and settle the crown
 lane: road
 sections: [all]
-priority: 2
+priority: 3
 status: blocked
 depends: []
 owner:
@@ -33,3 +33,4 @@ updated: 2026-12-17
 
 - 2026-12-17: opened from the five open lists of 17 Dec
 - 2026-12-17: blocked. Waits for the recordings; the desk work can be split off as its own task
+- 2026-12-17: lowered to priority 3. Chris, 17 Dec: "the track felt very good after our recent modelling work", nothing immediate to do on the road itself

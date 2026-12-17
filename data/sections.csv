@@ -1,13 +1,13 @@
 id,from_m,to_m,name,sector,verdict,verdict_build,verdict_note
-1A,0,2800,Grandstand to Braddan Bridge,1,,,
-1B,2800,7800,Union Mills to Crosby,1,,,
-1C,7800,12300,Highlander to Ballacraine,1,,,
-2A,12300,16100,Ballaspur to Creg Willey's,2,,,
-2B,16100,22700,Cronk-y-Voddy to Westwood,2,,,
-2C,22700,27500,Kirk Michael to Ballaugh Bridge,2,,,
-3A,27500,32300,Ballacrye to Sulby Bridge,3,,,
-3B,32300,38500,Ginger Hall to Ramsey,3,,,
-4A,38500,44000,Ramsey Hairpin to Guthrie's,4,,,
-4B,44000,50000,Mountain Mile to the Bungalow,4,,,
-4C,50000,55600,Hailwood's Height to Creg-ny-Baa,4,,,
-4D,55600,60830,Brandish to the Grandstand,4,,,
+1A,0,2800,Grandstand to Braddan Bridge,1,"road good; fix Quarterbridge, Braddan, school, pit exit",0.36.0,"road: lap-wide remark, 17 Dec"
+1B,2800,7800,Union Mills to Crosby,1,"road good; fix Glen Vine signal, bus stop",0.36.0,"road: lap-wide remark, 17 Dec"
+1C,7800,12300,Highlander to Ballacraine,1,"road good; fix Ballacraine, house before milestone 7",0.36.0,"road: lap-wide remark, 17 Dec"
+2A,12300,16100,Ballaspur to Creg Willey's,2,"road good; fix Black Dub, Glen Helen car park, grass through boards",0.36.0,"road: lap-wide remark, 17 Dec"
+2B,16100,22700,Cronk-y-Voddy to Westwood,2,road good,0.36.0,"road: lap-wide remark, 17 Dec"
+2C,22700,27500,Kirk Michael to Ballaugh Bridge,2,road good; fix zebra beacons,0.36.0,"road: lap-wide remark, 17 Dec"
+3A,27500,32300,Ballacrye to Sulby Bridge,3,road good,0.36.0,"road: lap-wide remark, 17 Dec"
+3B,32300,38500,Ginger Hall to Ramsey,3,"road good; fix Milntown, Parliament Square",0.36.0,"road: lap-wide remark, 17 Dec"
+4A,38500,44000,Ramsey Hairpin to Guthrie's,4,"road good; fix distant views, pop-in",0.36.0,"road: lap-wide remark, 17 Dec"
+4B,44000,50000,Mountain Mile to the Bungalow,4,"road good; fix distant views, pop-in",0.36.0,"road: lap-wide remark, 17 Dec"
+4C,50000,55600,Hailwood's Height to Creg-ny-Baa,4,"road good; fix distant views, pop-in",0.36.0,"road: lap-wide remark, 17 Dec"
+4D,55600,60830,Brandish to the Grandstand,4,"road good; fix Signpost, the Nook, Governor's",0.36.0,"road: lap-wide remark, 17 Dec"

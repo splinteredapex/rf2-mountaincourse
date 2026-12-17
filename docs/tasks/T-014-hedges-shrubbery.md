@@ -3,9 +3,9 @@ id: T-014
 title: Hedges and shrubbery
 lane: edge
 sections: [all]
-priority: 2
+priority: 1
 status: ready
-depends: [T-002, T-013]
+depends: [T-015]
 owner:
 branch:
 needs_chris:
@@ -31,3 +31,4 @@ The most common edge on the lap (45 km), often a flat wall of leaves.
 ## Log
 
 - 2026-12-17: opened from the five open lists of 17 Dec
+- 2026-12-17: raised: part of the foliage upgrade Chris asked for on 17 Dec; after the trees

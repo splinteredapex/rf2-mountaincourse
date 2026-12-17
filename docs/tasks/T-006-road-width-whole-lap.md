@@ -3,7 +3,7 @@ id: T-006
 title: Road width for the whole lap
 lane: road
 sections: [all]
-priority: 1
+priority: 3
 status: ready
 depends: []
 owner:
@@ -35,3 +35,4 @@ Replace class widths with a width per station read from the films, lap-wide. Wid
 ## Log
 
 - 2026-12-17: opened from the five open lists of 17 Dec
+- 2026-12-17: lowered to priority 3. Chris, 17 Dec: "the track felt very good after our recent modelling work", nothing immediate to do on the road itself

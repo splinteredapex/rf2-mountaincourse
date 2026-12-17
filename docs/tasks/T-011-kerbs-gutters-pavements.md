@@ -5,7 +5,7 @@ lane: edge
 sections: [1A, 1B, 1C, 2C, 3A, 3B, 4D]
 priority: 2
 status: ready
-depends: [T-006]
+depends: [T-009]
 owner:
 branch:
 needs_chris:
@@ -32,3 +32,4 @@ Every village and Douglas: kerb kinds and heights, dropped and painted kerbs, dr
 ## Log
 
 - 2026-12-17: opened from the five open lists of 17 Dec
+- 2026-12-17: no longer waits for the road width work (T-006, lowered)
