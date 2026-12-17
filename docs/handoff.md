@@ -1,14 +1,14 @@
 # Handoff: current state and next steps
 
-Last updated: 17 Dec 2026 (0.36.0 built, backed up, not exported).
+Last updated: 17 Dec 2026 (0.36.0 exported and installed in ModDev, not driven).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 ## State
 
-- **In ModDev: 0.35.1** (exported and installed 15 Dec about 19:30; backup `out/backup/build_lap_v0.35.1`;
-  `build/lap` holds it). Chris drove his first full lap of it on 15 Dec.
-- **The installed scene was edited by hand on 15 Dec** (race-day objects dropped); 0.36.0 replaces it. The original:
-  `out/scn_bisect/orig.scn`.
+- **In ModDev: 0.36.0** (exported and installed 17 Dec 15:56, files checked against the build; not loaded in the game
+  yet, not driven, fps not measured).
+- **Way back to 0.35.1** (the last one driven, 15 Dec): the main checkout still holds its build (`build/lap`) and its
+  finished export (`out/SnaefellMountain`), so `python windows/build_mod.py --skip-gmt --moddev` there restores it.
 - **Chris's verdict (15 Dec):** "the immediate focus has to be getting more real world data to help get the course
   right; there are several places where it doesn't look or feel right. Then we can focus on the immediate trackside
   environment." Race-day life is off by default from 0.36.0 (commits 0334a25, f7dc97e: `crowds.yaml enabled: false`,
@@ -16,7 +16,7 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **fps, 0.35.1, Track Detail Full, test PC at 7680 x 1440** (`out/capture/fps_full_20261215_2000/fps_report.md`):
   whole lap 232 avg, 1 % low 142, 0.1 % low 86. Every named place passes. **Only 13-14 km is short** (1 % low 98
   against the 110 floor; worst 500 m is 13.5-14.0 km at 83): the Glen Helen approach overdraw. The High run is not done.
-- **0.36.0 built 17 Dec, backed up, NOT exported, not driven** (`out/backup/build_lap_v0.36.0`; built in
+- **0.36.0 built 17 Dec, backed up, exported** (`out/backup/build_lap_v0.36.0`; built in
   `.claude/worktrees/staging-0.36`, which holds it in `build/lap`). Chris took it off hold on 17 Dec. The measured road, the
   stone walls, bank faces, far hedge lines, `fill_rate.card_hull`, race-day life off. `docs/changes/CHANGES_v0.36.0.md`.
   Worst view 1,410,714 triangles / 884 objects at 2,250 m: **only 6 % under the triangle budget**. fps not measured.
@@ -39,8 +39,7 @@ Priority is real-world data, then the trackside (CLAUDE.md "Priority"). Plan: `d
 1. [ ] **Get Chris's list of the places that look or feel wrong** in 0.35.1 (plan step A1). Make the game-against-film
    sheets from tonight's capture (`windows/lap_sheets.py --capture out/capture/fps_full_20261215_2000`), ask him to
    name the places, and record them in the findings with stations. This list orders everything below.
-2. [ ] **0.36.0 in the game**: Chris approved the export and install (17 Dec); log `out/logs/export_v0.36.0.log` in the staging
-   worktree. Then his drive (list in the build's CHANGES) and the fps run at 2,250 m and 13-14 km. From the review, small and
+2. [ ] **0.36.0 in the game**: installed 17 Dec, waits on Chris. His drive (list in the build's CHANGES) and the fps run at 2,250 m and 13-14 km. From the review, small and
    before 0.37: start the banking ramp before the bend (mean tilt is 64 % of the figure); fix the film check's wall foot;
    Laurel Bank 13,720 L face and the green boxes ahead of 14,060; square wall end at 9,856 L.
 3. [ ] **Geometry evidence map** (plan step A2): per 100 m of the lap, what the line, height, crossfall, width and
