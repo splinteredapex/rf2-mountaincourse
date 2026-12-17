@@ -139,7 +139,7 @@ def test_committed_table_schema_and_reserved_rows():
     assert rows and list(rows[0]) == ["map_station_m", "tilt_pct", "crown_pct", "source", "confidence",
                                       "seen_or_estimated", "status", "note"]
     for r in rows:
-        assert r["source"] in ("measured_both", "measured_one", "film", "guide")
+        assert r["source"] in ("measured_both", "measured_one", "measured_bend", "film", "guide")
         assert r["status"] in ("use", "held")
         assert r["seen_or_estimated"] in ("MEASURED", "SEEN", "ESTIMATED")
         s = float(r["map_station_m"])
@@ -152,7 +152,7 @@ def test_committed_table_schema_and_reserved_rows():
         if r["source"] == "measured_one" and r["status"] == "use":
             assert "sigma" in r["note"]
     import road_crossfall
-    used, count = road_crossfall.load_table(path, {"measured": True, "film": True, "guide": True})
+    used, count = road_crossfall.load_table(path, {"measured": True, "bends": True, "film": True, "guide": True})
     assert count["bad"] == 0 and count["used"] == sum(r["status"] == "use" for r in rows)
     # the film failed its gate (docs/crossfall.md): no film row may be in the table
     assert not any(r["source"] == "film" for r in rows)

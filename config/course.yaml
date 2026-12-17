@@ -38,6 +38,7 @@ elevation:
   min_passes: 1                # ignore stretches driven fewer times than this
   drive_fade_m: 200            # distance over which the road rejoins open data beyond the drives
   drive_smooth_m: 8            # smoothing of the logged profile (closed lap); rides and phone logs are noisy below this
+  drive_smooth_shaped_m: 2     # the same for a profile with the measured shape (drives.shape), which is already smooth
   use_road_events: true        # bumps, crests, compressions and jumps from data/road_events.csv (film commentary)
   # v16r (Chris, v16q: "the road gets very lightly bumpy from Glen Helen onwards"). The road mesh is no rougher there
   # (vertical g at road speed, RMS per km: 0.20 before 14 km, 0.16 after; heights at 3-12 m wavelengths 2.2 against
@@ -75,6 +76,10 @@ elevation:
   # Subaru 2011 film (SEEN: the car flies at Ballaugh at 55-60 mph and "takes off a little" at Ballacrye at about 140;
   # docs/subaru-film-analysis.md). false = as 0.19.2. The AI's speed over both is in config/track.yaml ai.crest_flat_at.
   film_jumps: true
+  # 17 Dec: crests and dips MEASURED on the 16 Dec lap (docs/car-run-20261216.md). The guessed ones at the same corners
+  # are dropped, since the profile now has the real ones; five short bumps are put where the car felt them (height
+  # ESTIMATED). Needs drives.shape. "" = the guessed crests and dips on top of the profile, as 0.35.1.
+  measured_events: data/measured_events_20261216.csv
   max_vertical_g: 1.0          # ceiling on the road profile away from events (v * v * curvature, in g); smoothed where over.
                                # Inside an event the ceiling is that event's own peak_g plus 10 %
   limit_smooth_m: 6.0          # how wide that smoothing is
@@ -194,7 +199,9 @@ road:
     - [43045, 15, 60, 1]       # Guthrie's: right 58 deg after a left; 41/54 -> 58/68 m (93); the Mountain is 6.6 m, so no more than 2.2 m
     - [43320, 22, 80, 1]       # Mountain Mile approach 43,322: 74/87 -> 111/131 m (158)
     - [51778, 22, 75, 1]       # the kink before Windy (replaces [51769, 12, 60]): 24 deg in 40 m. 100/121 -> 139/174 m (228); kept clear of the left at 51,660 (a wider ease cost the pair 0.15 s)
-    - [54640, 25, 90, 1]       # below Kate's 54,632: 17 deg in 40 m. 90/112 -> 185/204 m (200)
+    # 17 Dec, MEASURED on the 16 Dec lap (docs/car-run-20261216.md): the car's path against this line, both ways. [54640, 25, 90, 1] = before.
+    - [54640, 15, 70, 1]       # below Kate's: 17 deg in 40 m. The car turned at 126-136 m radius, the 12 Dec ease gave 199: now 143 m (Chris, 17 Dec)
+    - [32549, 12, 150, 1]      # Ginger Hall: 61 -> 77 m as the car's mean (73 race, 83 reverse); the line moves 1.25 m. Delete = before
   max_width_sd_m: 0.5          # ignore measured widths (data/road_width.csv) less certain than this
   width_average_m: 120         # measured widths are averaged with neighbours within about this distance
   width_fade_m: 300            # a measured width eases back to the class width over this distance
@@ -212,6 +219,10 @@ road:
   crossfall_table: true
   crossfall_file: data/crossfall.csv   # map stations (data/course_centreline.csv)
   crossfall_measured: true     # rows with source measured_both / measured_one. false = those rows ignored (a gap)
+  # 17 Dec (docs/car-run-20261216.md): bends banked as the 16 Dec lap measured them, both ways (data/crossfall_bends_*.csv,
+  # status use): 23 bends by 3-8 % into the bend, and Greeba Castle and Keppel Gate, where the guides' adverse camber is
+  # not there. false = those bends on the plain crown and the guides' tilt, as 0.35.1.
+  crossfall_bends: true
   # film: false (calibration 15 Dec, docs/crossfall.md): the film channel failed its gate (test r -0.06, RMS 1.83 %),
   # so the table holds no film rows. true = film rows with status use would act (there are none today)
   crossfall_film: false
@@ -346,6 +357,20 @@ drives:                        # fusing logged runs into a road profile (pipelin
     files: data/car_profile_*.csv
     baro_speed_k: 0.012        # cabin reads high when fast: k x v^2 m (fitted on the 13 Dec runs; phone runs keep 0.018)
     lag_s: 0.5                 # the car's barometer lag (race and reverse passes agree best at 0.5 s)
+    # 16 Dec lap, both ways (docs/car-run-20261216.md): its own fit (air vent mount, fresh air): less lag, less speed term.
+    per_file:
+      car_profile_20261216: {baro_speed_k: 0.008, lag_s: 0.2}
+    weight: 2.0                # a car pass against 1 for a cyclist's: hold-out error 0.60 -> 0.53 m (4 moved one km 1.1 m). 1 = before
+    level: long_wave           # a car pass follows the rides' level above drift_wavelength_m; median = as 0.35.1
+  # 17 Dec: crests and dips from the car's accelerometer (data/road_curvature_measured.csv, tools/car_run_shape.py), the
+  # hills from the heights above. MEASURED: a road shaped by one direction only predicts the other direction's crests at
+  # r 0.84; the 0.35.1 profile managed 0.47. After changing this, run pipeline/fuse_drives.py (road_profile.csv is not in
+  # git). enabled: false = heights only, as 0.35.1; switch elevation.measured_events off with it.
+  shape:
+    enabled: true
+    file: data/road_curvature_measured.csv
+    crossover_m: 180           # heights rule longer waves than this, the accelerometer shorter ones (120-400 score alike)
+    smooth_m: 6                # smoothing of the measured curvature: waves under about 26 m are the car, not the road
 
 far_terrain:
   grid_m: 30

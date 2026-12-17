@@ -5,6 +5,7 @@
 
 Sources, all keyed by map station (data/course_centreline.csv, the s_map frame of build_track.py):
   * data/crossfall_measured_*.csv   phone accelerometer, tools/car_run_crossfall.py (one file per day of runs)
+  * data/crossfall_bends_*.csv      one mean tilt per bend from the same runs (17 Dec; docs/car-run-20261216.md)
   * out/crossfall/crossfall_by_10m.csv (optional)  the same runs' crown relative to the stretch mean, per 10 m bin
   * out/crossfall/film_roll.csv (optional)  blind film roll, tools/film_crossfall.py; only used if it passes its gate
   * the guides' adverse rows: config/track.yaml camber.overrides and the adverse_camber rows of data/road_events.csv and
@@ -34,6 +35,9 @@ POST-HOC holds (added after results were seen, each marked so in the row's note;
   rule:      gain of the consumer's rule form (pipeline/road_crossfall.rule_tilt) fitted on the measured bends of one
              half, tested on the other, both ways round; it ships on only if it beats crown-only (tilt 0) by RMS on
              the held-out bends in BOTH folds, with at least 6 bends in each half.
+  bends:     one mean per bend, both ways, banked into the bend by > 3 sigma (tier A), or over a guide's adverse row
+             (tier G): use. Tier B, > 2 sigma: held until Chris says. The tilts are the lower bound (no credit for the
+             body's own roll). Checked by a second analysis of the raw readings: 23 of 23 tier A bends bank inward.
 No position or time of the car is read or written here: only station-keyed tables.
 """
 from __future__ import annotations
@@ -564,6 +568,9 @@ def build(args) -> dict:
                      "source": src, "confidence": conf, "seen_or_estimated": "MEASURED",
                      "status": st, "note": f"sigma {b['sigma']:.2f} %, {b['dirs']}, {b['passes']} passes; {why}; "
                      f"{cnote}; resolution: features under 80 m attenuated (40 m ~55 %)"})
+    bends = [b for p in sorted(glob.glob(str(ROOT / args.bends))) for b in csv.DictReader(open(p, encoding="utf-8"))]
+    rows += bend_rows(bends)
+    rep["bends"] = {"use": sum(b["status"] == "use" for b in bends), "held": sum(b["status"] != "use" for b in bends)}
     # film rows: only if the gate passed
     film_rows = 0
     if ft.get("pass"):
@@ -643,6 +650,21 @@ def build(args) -> dict:
     return rep
 
 
+def bend_rows(bends: list[dict], rate: float = 0.15) -> list[dict]:
+    """Table rows every 10 m for per-bend mean tilts (data/crossfall_bends_*.csv): constant over the bend, with ramps of
+    `rate` %/m cut from its own ends, so nothing outside the bend is touched and a short bend never reaches its mean."""
+    out = []
+    for b in bends:
+        a, z, t = float(b["from_m"]), float(b["to_m"]), float(b["tilt_pct"])
+        for s in np.r_[np.arange(a, z, BIN_M), z]:
+            v = float(np.sign(t) * min(abs(t), rate * (s - a), rate * (z - s)))
+            out.append({"map_station_m": f"{s:.1f}", "tilt_pct": f"{v:.2f}", "crown_pct": "", "source": "measured_bend",
+                        "confidence": "high" if b["tier"] == "A" else "med", "seen_or_estimated": "MEASURED",
+                        "status": b["status"], "note": f"{b['name']} {a:.0f}-{z:.0f} m, tier {b['tier']}: mean tilt {t:+.2f} "
+                        f"% (sigma {float(b['sigma_pct']):.2f}), lower bound; ramps {rate} %/m"})
+    return out
+
+
 def places_of(use: list[dict]):
     """Runs of use bins (adjacent within 40 m), for the report: from, to, mean tilt, directions."""
     out, cur = [], []
@@ -661,6 +683,7 @@ def places_of(use: list[dict]):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--measured", default="data/crossfall_measured_*.csv")
+    ap.add_argument("--bends", default="data/crossfall_bends_*.csv")
     ap.add_argument("--crown", default="out/crossfall/crossfall_by_10m.csv")
     ap.add_argument("--film", default="out/crossfall/film_roll.csv")
     ap.add_argument("--film-id", default="video_car2022")

@@ -1186,7 +1186,9 @@ def build(section_name: str, config=None, profile_only=False):
     if cfg["elevation"].get("use_drive_profile", True) and prof_path.exists():
         if closed:   # the profile is keyed by map station; look it up on the lap itself, then wrap it
             d_core, drive_cover = drive_delta(prof_path, s_map[core][:-1], zc[core][:-1], cfg["elevation"], None, s_all[-1])
-            sm = cfg["elevation"].get("drive_smooth_m", 0.0)   # logged heights carry noise below a few metres
+            # logged heights carry noise below a few metres; a profile with the measured shape (drives.shape) does not
+            sm = cfg["elevation"].get("drive_smooth_shaped_m", 2.0) if profile_is_shaped(prof_path) \
+                else cfg["elevation"].get("drive_smooth_m", 0.0)
             if sm:
                 d_core = gaussian_filter1d(d_core, sm / road["station_step_m"], mode="wrap")
             delta = d_core[(np.arange(nst) - pad) % len(d_core)]
@@ -1213,6 +1215,10 @@ def build(section_name: str, config=None, profile_only=False):
         event_files = [work / "data/road_events.csv", work / "data/pace_events.csv"]
         if ecfg.get("film_jumps", False):
             event_files.append(work / "data/film_jumps.csv")
+        # elevation.measured_events: where the car measured the road, its shape replaces the guessed crests and dips.
+        # Only on a profile that has that shape: on any other the guesses are all there is.
+        if ecfg.get("measured_events") and profile_is_shaped(prof_path):
+            event_files.append(work / ecfg["measured_events"])
         dz_events, road_surface, n_events = road_events(
             s_map, event_files, ecfg, to_new,
             speed=v_road, zc=zc, step=step, report=events_built, allow=allow_g)
@@ -1372,7 +1378,8 @@ def build(section_name: str, config=None, profile_only=False):
     crown_f = np.full(nst, float(road["crossfall"]))     # crown per station (fraction)
     if crossfall_on:
         import road_crossfall
-        sw = {"table": True, "measured": road.get("crossfall_measured", True), "film": road.get("crossfall_film", True),
+        sw = {"table": True, "measured": road.get("crossfall_measured", True), "bends": road.get("crossfall_bends", False),
+              "film": road.get("crossfall_film", True),
               "guide": road.get("crossfall_guide_rows", True), "rule": road.get("crossfall_rule", False)}
         tpath = work / str(road.get("crossfall_file", "data/crossfall.csv"))
         curv_s = np.gradient(heading, st)                # + = turning left; the rule smooths it itself
@@ -2140,6 +2147,12 @@ def write_scn_instances(path: Path, names: list[str]):
             if gate:
                 f.write("  Render=False\n")
             f.write("}\n\n")
+
+
+def profile_is_shaped(path: Path) -> bool:
+    """data/road_profile.csv carries the accelerometer's crests and dips (fuse_drives.py, drives.shape)."""
+    with path.open() as f:
+        return "shaped" in f.readline().strip().split(",")
 
 
 def drive_delta(path: Path, st: np.ndarray, z_open: np.ndarray, ecfg: dict, reverse_length=None, period=None):

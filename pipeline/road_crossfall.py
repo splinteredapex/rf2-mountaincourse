@@ -7,7 +7,7 @@ Conventions (race direction, the same as build_track.py's `tilt`):
     height at offset o (left +) = z_centre - crown * |o| + tilt * o, so the centre line never moves.
 
 Table data/crossfall.csv, keyed by map station (data/course_centreline.csv, the s_map frame of build_track.py):
-    map_station_m, tilt_pct, crown_pct (may be blank), source (measured_both|measured_one|film|guide), confidence,
+    map_station_m, tilt_pct, crown_pct (may be blank), source (measured_both|measured_one|measured_bend|film|guide), confidence,
     seen_or_estimated, status (use|held), note
 Only status=use rows whose source is switched on act. Rows closer than camber.table.max_gap_m form a run; the tilt
 is interpolated inside a run, held at its end value and eased in and out beyond its ends, and never carried across a
@@ -26,7 +26,8 @@ from pathlib import Path
 import numpy as np
 from scipy.ndimage import gaussian_filter1d
 
-SOURCES = {"measured_both": "measured", "measured_one": "measured", "film": "film", "guide": "guide"}
+SOURCES = {"measured_both": "measured", "measured_one": "measured", "film": "film", "guide": "guide",
+           "measured_bend": "bends"}
 
 
 def smoothstep(t):
@@ -35,7 +36,7 @@ def smoothstep(t):
 
 
 def load_table(path: Path, enabled: dict) -> tuple[list[dict], dict]:
-    """Rows that act: status=use, a known source whose switch (enabled[measured|film|guide]) is on, finite numbers.
+    """Rows that act: status=use, a known source whose switch (enabled[measured|bends|film|guide]) is on, finite numbers.
     Returns (rows sorted by station, counts of what was read and dropped)."""
     count = {"read": 0, "used": 0, "held": 0, "source_off": 0, "bad": 0}
     if not Path(path).exists():
@@ -187,7 +188,7 @@ def resolve(s_map, step, curv_signed, guide_tilt, guide_presence, c0, switches: 
     if not switches.get("table", False):
         return guide_tilt, np.full(n, c0), stats
     tcfg, rcfg = cfg.get("table") or {}, cfg.get("rule") or {}
-    rows, count = load_table(table_path, {k: bool(switches.get(k, False)) for k in ("measured", "film", "guide")})
+    rows, count = load_table(table_path, {k: bool(switches.get(k, False)) for k in ("measured", "bends", "film", "guide")})
     stats["table_rows_read"], stats["table_rows_used"] = count["read"], count["used"]
     stats["table_rows_held"], stats["table_rows_source_off"], stats["table_rows_bad"] = count["held"], count["source_off"], count["bad"]
     t_t, c_t, w_t, stats["table_runs"] = table_tilt(s_map, rows, c0, tcfg, lap)

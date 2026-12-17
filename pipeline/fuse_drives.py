@@ -24,6 +24,11 @@ docs/car-run-20261213.md).
 
 Car runs (drives.include_car_runs): data/car_profile_*.csv from tools/car_run_profile.py, stations and raw
 pressure heights only; the car's own speed coefficient and lag are in drives.car_runs.
+
+Measured shape (drives.shape, 17 Dec 2026): the pressure heights are good for hills and poor for the length of a crest
+(each reading scatters 0.3-0.5 m, and the smoothing that hides it takes 70 % off a 40 m crest). The car's accelerometer
+is the other way round. tools/car_run_shape.py turns it into the road's vertical curvature, and shape_profile() finds the
+road that keeps the fused heights over long lengths and the measured curvature over short ones.
 """
 from __future__ import annotations
 import csv, sys, warnings
@@ -44,10 +49,16 @@ DRIVE_DEFAULTS = dict(station_step_m=2.0, max_lateral_m=15, max_h_acc_m=20, min_
                       max_station_jump_m=150, min_pass_m=200, max_fill_m=40, baro_rate_hz=10,
                       gps_level_window_s=180, drift_wavelength_m=600, iterations=6, outlier_floor_m=1.0,
                       final_smooth_m=6, rtk_weight=25, baro_speed_k=0.018,
-                      lag_correct=False, ride_lag_s={}, include_car_runs=False, car_runs={}, datum_shift_m=None)
+                      lag_correct=False, ride_lag_s={}, include_car_runs=False, car_runs={}, datum_shift_m=None, shape={})
 
 # Car-run profiles (tools/car_run_profile.py): station, raw pressure height and speed per pass, no positions.
-CAR_DEFAULTS = dict(files="data/car_profile_*.csv", baro_speed_k=0.012, lag_s=0.5)
+# per_file: {file stem: {baro_speed_k, lag_s}} where a run was fitted on its own. weight: against 1 for a ride.
+# level: "median" starts a pass on the rides' level as a whole; "long_wave" follows them above drift_wavelength_m, so a
+# cold day's pressure scale (2 % of the climb, 8 m on the Mountain) and the weather's drift never reach the profile.
+CAR_DEFAULTS = dict(files="data/car_profile_*.csv", baro_speed_k=0.012, lag_s=0.5, per_file={}, weight=1.0, level="median")
+# Measured shape: curvature file (tools/car_run_shape.py), the wavelength where heights hand over to curvature, and
+# the smoothing of the curvature.
+SHAPE_DEFAULTS = dict(enabled=False, file="data/road_curvature_measured.csv", crossover_m=180.0, smooth_m=6.0)
 
 
 def ride_lag(cfg: dict, name: str) -> float:
@@ -204,17 +215,49 @@ def car_passes(work: Path, grid: np.ndarray, cfg: dict):
     cc = {**CAR_DEFAULTS, **(cfg.get("car_runs") or {})}
     for f in sorted(work.glob(cc["files"])):
         df = pd.read_csv(f)
+        own = {**cc, **((cc.get("per_file") or {}).get(f.stem) or {})}
         for name, p in df.groupby("pass", sort=False):
             p = p.sort_values("station_m")
             sgn = 1.0 if p["direction"].iloc[0] == "race" else -1.0
             v = p["speed_mps"].to_numpy()
-            s = p["station_m"].to_numpy() - sgn * cc["lag_s"] * v        # where the car was when the reading was taken
-            h = p["h_baro_m"].to_numpy() - cc["baro_speed_k"] * v ** 2
+            s = p["station_m"].to_numpy() - sgn * own["lag_s"] * v        # where the car was when the reading was taken
+            h = p["h_baro_m"].to_numpy() - own["baro_speed_k"] * v ** 2
             if s.max() - s.min() < cfg["min_pass_m"]:
                 continue
             g = to_grid(s, h, grid, cfg)
             if g is not None:
-                yield f"{f.stem}:{name} {'fwd' if sgn > 0 else 'rev'} car-baro", 1.0, g
+                yield f"{f.stem}:{name} {'fwd' if sgn > 0 else 'rev'} car-baro", float(cc["weight"]), g
+
+
+def shape_profile(H, curv, step, crossover_m=180.0, smooth_m=6.0, pre_smooth_m=10.0):
+    """The road z that minimises sum (z - H)^2 + mu * sum (z'' - curv)^2, mu = (crossover_m / 2 pi)^4: heights rule at
+    wavelengths over crossover_m, the measured curvature below it. curv: 1/m per station, NaN where not measured; there
+    the curvature of the smoothed heights stands in (pre_smooth_m, as the profile was made before), eased over 60 m.
+    The curvature's own zero is taken from the heights over 400 m. Returns z and the measured share per station."""
+    from scipy.sparse import diags, identity
+    from scipy.sparse.linalg import spsolve
+    n = len(H)
+    Hs = gaussian_filter1d(H, pre_smooth_m / step, mode="nearest")
+    k0 = np.gradient(np.gradient(Hs, step), step)
+    have = np.isfinite(curv)
+    share = np.clip(2 * gaussian_filter1d(have.astype(float), 30.0 / step, mode="nearest") - 1, 0.0, 1.0)
+    k = nan_lowpass(curv, smooth_m / step)
+    k = share * np.where(np.isfinite(k), k, k0) + (1 - share) * k0
+    k = k - gaussian_filter1d(k - k0, 400.0 / step, mode="nearest")
+    D = diags([np.ones(n - 2), -2 * np.ones(n - 2), np.ones(n - 2)], [0, 1, 2], shape=(n - 2, n)) / step ** 2
+    mu = (crossover_m / (2 * np.pi)) ** 4
+    return spsolve((identity(n) + mu * D.T @ D).tocsc(), H + mu * (D.T @ k[1:-1])), share
+
+
+def measured_curvature(path: Path, grid: np.ndarray):
+    """Mean of the two directions from data/road_curvature_measured.csv, on the station grid (NaN = not measured)."""
+    d = pd.read_csv(path)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        k = np.nanmean(np.vstack([d["curv_race"].to_numpy(float), d["curv_rev"].to_numpy(float)]), axis=0) * 1e-6
+    s = d["station_m"].to_numpy(float)
+    ok = np.interp(grid, s, np.isfinite(k).astype(float), left=0.0, right=0.0) > 0.99
+    return np.where(ok, np.interp(grid, s, np.nan_to_num(k)), np.nan)
 
 
 def fuse(P: np.ndarray, w: np.ndarray, step: float, cfg: dict):
@@ -269,7 +312,12 @@ def main(argv=None):
         for label, weight, h in car_passes(work, grid, cfg):
             # A pressure height has no level of its own: start it on the rides' level (the fuse then aligns it
             # at long wavelengths like any pass), so it does not lift or drop the stretch it covers.
-            h = h - np.nanmedian(h - ride_mean)
+            d = h - ride_mean
+            if {**CAR_DEFAULTS, **(cfg.get("car_runs") or {})}["level"] == "long_wave":
+                d = nan_lowpass(np.where(np.isnan(h), np.nan, d), cfg["drift_wavelength_m"] / step)
+                h = h - np.where(np.isfinite(d), d, 0.0)
+            else:
+                h = h - np.nanmedian(d)
             labels.append(label); weights.append(weight); rows.append(h)
     P = np.vstack(rows)
     H, n, spread, A = fuse(P, np.array(weights), step, cfg)
@@ -288,13 +336,32 @@ def main(argv=None):
     H = H - datum
     A = A - datum
     Hs = np.where(cov, nan_lowpass(H, cfg["final_smooth_m"] / step), np.nan)
+    shaped = np.zeros(len(grid))
+    sh = {**SHAPE_DEFAULTS, **(cfg.get("shape") or {})}
+    if sh["enabled"] and (work / sh["file"]).exists():
+        # gaps in the heights are bridged for the solve only: stations without a height stay out of the file
+        curv = measured_curvature(work / sh["file"], grid)
+        closed = np.hypot(cl.e[-1] - cl.e[0], cl.n[-1] - cl.n[0]) < 5.0
+        pad = min(int(1500 / step), len(grid) - 1) if closed else 0      # a lap is solved as a loop: no step at the start line
+        full = np.interp(grid, grid[cov], H[cov], period=cl.length if closed else None)
+        z, shaped = shape_profile(np.pad(full, pad, mode="wrap"), np.pad(curv, pad, mode="wrap"), step,
+                                  float(sh["crossover_m"]), float(sh["smooth_m"]))
+        z, shaped = z[pad:pad + len(grid)], shaped[pad:pad + len(grid)]
+        print(f"measured shape: {100 * np.mean(shaped > 0.5):.0f} % of the lap; moves the road "
+              f"{np.sqrt(np.nanmean((z - Hs) ** 2)):.2f} m RMS, {np.nanmax(np.abs(z - Hs)):.2f} m at most")
+        if closed:      # the few metres no height reaches at the start line, where the car measured the shape: one pass
+            near = gaussian_filter1d(np.pad(cov, pad, mode="wrap").astype(float), 20.0 / step)[pad:pad + len(grid)] > 0.02
+            fill = ~cov & near & (shaped > 0.5)
+            n, cov = np.where(fill, 1, n), cov | fill
+        Hs = np.where(cov, z, np.nan)
 
     out = work / "data/road_profile.csv"
     with out.open("w", newline="") as f:
         wr = csv.writer(f)
-        wr.writerow(["station_m", "height_m", "n_passes", "spread_m"])
+        wr.writerow(["station_m", "height_m", "n_passes", "spread_m"] + (["shaped"] if shaped.any() else []))
         for i in np.where(cov)[0]:
-            wr.writerow([f"{grid[i]:.1f}", f"{Hs[i]:.3f}", int(n[i]), "" if np.isnan(spread[i]) else f"{spread[i]:.3f}"])
+            wr.writerow([f"{grid[i]:.1f}", f"{Hs[i]:.3f}", int(n[i]), "" if np.isnan(spread[i]) else f"{spread[i]:.3f}"]
+                        + ([f"{shaped[i]:.2f}"] if shaped.any() else []))
 
     print(f"{len(runs)} runs, {len(labels)} passes")
     for label, h in zip(labels, P):
