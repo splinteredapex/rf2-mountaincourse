@@ -93,6 +93,14 @@ settings:
   #    cards, the tan box beside the trunk at 7,300 L); keep it on together with config/course.yaml
   #    scenery.near_trees.form_v2.trunk_to_fork, which takes the 3D trunk up to the fork. Rebuilt by the texture step.
   tree_form_v2_fix: {flowers: true, bark_shade: true, stem: true}
+  # Tree form v3 (T-015, 17 Dec 2026; pipeline/leafart.py V3, docs/trees.md). SEEN: 0.36.0's broadleaf crowns were a few
+  # big flat plates with sky between and a black heart ("flat, pine-like crowns", Chris's drive 17 Dec); the 2023 onboard's
+  # sycamore, ash and beech are billowing domes of small clumps. v3: more, smaller, rounder masses, fewer holes, a lighter
+  # heart; and the second drawing of the ten common species is the woodland-edge tree (leaves from the card's foot), which
+  # config/course.yaml scenery.tree_kinds puts on the films' wood_full, hedgerow, garden and scrub runs. Keep the two on
+  # together (with v3 off the second drawing is the old high-crowned one). Same cells and UVs; re-run tools/atlas_trim.py
+  # after a change (data/atlas_trim.json). false = the v2 drawings (0.36.0). Rebuilt by the texture step.
+  tree_form_v3: true
   # CC0 single-leaf scans (ambientCG), fetched to private/photo_textures/leaves by `python pipeline/textures.py fetch --only leaves`
   leaf_sets: [LeafSet001, LeafSet004, LeafSet005, LeafSet010, LeafSet013, LeafSet014, LeafSet016, LeafSet019, LeafSet022, LeafSet024]
   # CC0 photo grain (private/photo_textures, fetched on the PC: python pipeline/textures.py fetch) where a
