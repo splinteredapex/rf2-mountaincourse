@@ -4,7 +4,7 @@ title: 'Mapping enquiry: the follow-up letter'
 lane: coordination
 sections: [all]
 priority: 2
-status: blocked
+status: ready
 depends: []
 owner:
 branch:
@@ -30,3 +30,4 @@ The LiDAR was quoted at GBP 7,000 and ruled out. The large-scale maps, aerial ph
 
 - 2026-12-17: opened from the five open lists of 17 Dec
 - 2026-12-17: blocked. Waits for Chris to send it
+- 2026-12-17: ready. Chris found the product list on gov.im (17 Dec). Ask for the large scale mapping in DXF, course only, one sample tile first. New text at the end of docs/enquiry-mapping-2026-12.md
