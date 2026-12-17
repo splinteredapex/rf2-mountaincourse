@@ -32,3 +32,4 @@ updated: 2026-12-17
 ## Log
 
 - 2026-12-17: opened from the five open lists of 17 Dec
+- 2026-12-17: ready. Seen beside the 2022 and 2023 films at Ballacraine while reviewing T-009: the former hotel renders lilac and is white in the films; the farm building on the left at 12,219 m is drawn two storeys high and is long and low in the films
