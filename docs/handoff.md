@@ -21,7 +21,8 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   lines, survey locks and ingest ledger, 120 kept survey rows settled, `film_check --prev`.
   **It still needs `grip-and-events` merged into it** (race-day life off, commit 1b91857, this framework).
 - **The road is now measured (17 Dec): on `grip-and-events`, not in a numbered build, not exported.** Chris's 16 Dec lap
-  both ways gives the crests and dips (`drives.shape`), replaces 29 guessed ones (`elevation.measured_events`), banks 25
+  both ways gives the crests and dips (`drives.shape`), 29 short bumps with their own size (`elevation.measured_bumps`,
+  provisional: two preset test marks missed, Chris chose on), replaces the guessed ones (`elevation.measured_events`), banks 25
   bends (`road.crossfall_bends`), tightens the bend below Kate's (all approved by Chris, 17 Dec) and opens
   Ginger Hall a little (our call; he has not been asked). **Measurement now comes before driver notes** (Chris, 17 Dec;
   `CLAUDE.md`): guide-only bumps, cambers and bumpy stretches are gone; the grip stretches stay (Chris). Record, tests, limits: `docs/car-run-20261216.md`. `data/road_profile.csv` (private) was rebuilt on this PC; the
@@ -46,9 +47,8 @@ Priority is real-world data, then the trackside (CLAUDE.md "Priority"). Plan: `d
    of the foundation (Chris, 15 Dec) still estimated. Copy `data/road_profile.csv` into the build's worktree: it is not in git.
 3. [ ] **Geometry evidence map** (plan step A2): per 100 m of the lap, what the line, height, crossfall, width and
    verge terrain rest on (measured, film, map, rule). Desk work, no new data needed. It shows where data is thinnest.
-4. [ ] **Still unread**: the 22 confirmed sharp bumps (`data/measured_bumps_20261216.csv`; eight bumps are built, the rest need
-   a way to size them that does not depend on the car's speed), local width differences
-   (`docs/reviews/road-shape-v16s.md` item 8).
+4. [ ] **Still unread**: the 9-26 m waves between the 29 bumps (the lanes agree on them lap-wide, r 0.79), and local width
+   differences (`docs/reviews/road-shape-v16s.md` item 8).
 5. [ ] **When circle and parked recordings arrive**: add reading them to `tools/car_run_crossfall.py`. They pin the body
    roll and may release the 33 held bends. Also fix the half-lap wrap in `tools/car_run_compare.py` and `car_run_report.py`.
 6. [ ] fps: the 13-14 km dip. Try 0.36.0's fill-rate switches there before anything else; ask Chris for the High run.

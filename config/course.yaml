@@ -77,10 +77,15 @@ elevation:
   # docs/subaru-film-analysis.md). false = as 0.19.2. The AI's speed over both is in config/track.yaml ai.crest_flat_at.
   film_jumps: true
   # 17 Dec: crests and dips MEASURED on the 16 Dec lap (docs/car-run-20261216.md). The guessed ones at the same corners
-  # are dropped, since the profile now has the real ones. Guide bumps the car did not feel are dropped too, eight short
-  # bumps stand where it felt them (height ESTIMATED), and the bumpy surface lies only where the road measured rough
+  # are dropped, since the profile now has the real ones. Guide bumps the car did not feel are dropped too, the short
+  # bumps are measured_bumps below, and the bumpy surface lies only where the road measured rough
   # (Chris, 17 Dec: measurement over driver notes). Needs drives.shape. "" = the guessed crests and dips on top of the profile, as 0.35.1.
   measured_events: data/measured_events_20261216.csv
+  # 17 Dec: short bumps (about 9 to 26 m long) with the height and shape the road has, worked back from the jolts in both
+  # lanes through the car's own calibrated springs and wheelbase (tools/car_run_bumps.py; docs/car-run-20261216.md 1b).
+  # No speed goes into them: each car makes of them what its speed and springs do. PROVISIONAL (Chris, 17 Dec: on, though
+  # two of the four marks set beforehand were missed) until another lap confirms them. Needs drives.shape. "" = none.
+  measured_bumps: data/measured_bump_shapes.csv
   max_vertical_g: 1.0          # ceiling on the road profile away from events (v * v * curvature, in g); smoothed where over.
                                # Inside an event the ceiling is that event's own peak_g plus 10 %
   limit_smooth_m: 6.0          # how wide that smoothing is

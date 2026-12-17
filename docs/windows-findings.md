@@ -1632,6 +1632,19 @@ cars of every type and speed, so they are not valid for road design. What still 
 Test build again (own worktree): worst view 1,271,442 triangles and 882 objects;
 AI lap 18:44.1. Frame rate not measured.
 
+## 17 Dec, later still: short bumps with their own size (reason for a surface change; test build, not exported)
+
+Chris: "Why would we add a fixed size to bumps?" The eight short bumps built that morning were sized from the g a car felt
+at an assumed speed. Reason for the change: a bump is a shape in the road, and the recording can give it.
+
+- **MEASURED**: 29 bumps, 6 to 38 mm, worked back from the jolts of both lanes through the car's own springs and wheelbase
+  (`tools/car_run_bumps.py`, `data/measured_bump_shapes.csv`, switch `elevation.measured_bumps`). No speed in them.
+- **Gone**: the eight speed-sized lips. Ballaugh Bridge stays, sized from film (ESTIMATED).
+- **Not built**: 11 places where the two lanes differ, 8 felt in one direction only.
+- **Not a clean pass**: two of the four marks set beforehand were missed, and the method was adjusted after that.
+  Chris chose "on, marked provisional". Table and limits: `docs/car-run-20261216.md` 1b.
+- **To check in the game**: 18,725 m, 42,065 m, 42,400 m and the Bungalow tram crossing (49,648 m) should be felt, not jumped.
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.

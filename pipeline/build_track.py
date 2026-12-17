@@ -295,6 +295,19 @@ def road_events(s_map, path: Path, ecfg: dict, to_new=None, speed=None, zc=None,
     return dz, surface, n
 
 
+def bump_shapes(s_map, path: Path):
+    """Short bumps as the road has them (data/measured_bump_shapes.csv, tools/car_run_bumps.py): height to add per map
+    station, where a shape stands, and their number. A bump is a shape in the tarmac: no speed goes into it."""
+    dz, on, places = np.zeros(len(s_map)), np.zeros(len(s_map), bool), {}
+    for r in csv.DictReader(path.open()) if path.exists() else []:
+        places.setdefault(r["place_m"], []).append((float(r["station_m"]), float(r["height_mm"]) / 1000.0))
+    for pts in places.values():
+        s_, z_ = np.array(sorted(pts)).T
+        dz += np.interp(s_map, s_, z_, left=0.0, right=0.0)
+        on |= (s_map >= s_[0]) & (s_map <= s_[-1])
+    return dz, on, len(places)
+
+
 def limit_vertical_g(zc, speed, step, ecfg, allow=None):
     """Keep v * v * (vertical curvature) of the whole road profile under elevation.max_vertical_g by
     smoothing only where it is exceeded. Returns the profile and the acceleration in g before and after."""
@@ -1225,6 +1238,11 @@ def build(section_name: str, config=None, profile_only=False):
         if ecfg.get("event_smooth_m", 0.0):
             dz_events = gaussian_filter1d(dz_events, ecfg["event_smooth_m"] / step)
         zc = zc + dz_events
+    n_bump_shapes = 0
+    if ecfg.get("measured_bumps") and profile_is_shaped(prof_path):
+        dz_bumps, on_bumps, n_bump_shapes = bump_shapes(s_map, work / ecfg["measured_bumps"])
+        zc = zc + dz_bumps
+        allow_g[on_bumps] = np.inf                           # measured: the speed ceiling has no say over them
     zc, g_before, g_after = limit_vertical_g(zc, v_road, step, ecfg, allow_g)
     if events_built and not profile_only:
         with (out / "road_events_built.csv").open("w", newline="") as f:
@@ -2084,6 +2102,7 @@ def build(section_name: str, config=None, profile_only=False):
         "height_source": "logged drives" if drive_cover > 0 else "open 30 m data",
         "drive_coverage_pct": round(100 * drive_cover, 1),
         "measured_widths_used": n_widths, "road_events_used": n_events, "profile_shapes_used": n_profile_shapes,
+        "measured_bumps_used": n_bump_shapes,
         "vertical_g": {"limit": float(ecfg.get("max_vertical_g", 1.0)), "worst_before_limit": round(float(np.abs(g_before[core]).max()), 2),
                        "sharpest_places": worst_g},
         "shaded_road_km": round(shaded_m / 1000.0, 2), "adverse_camber_m": round(camber_m), "wear_layer": stats_wear,
