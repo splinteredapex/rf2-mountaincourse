@@ -1,6 +1,6 @@
 # Handoff: current state and next steps
 
-Last updated: 16 Dec 2026 (stone walls remodelled; crossfall branch merged on Chris's word).
+Last updated: 17 Dec 2026 (Chris's 16 Dec lap both ways is in the road: crests, dips, banking, two bends).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 ## State
@@ -21,16 +21,17 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   bank faces, fill-rate switches (`fill_rate.card_hull` on; table in `docs/performance.md` on that branch), far hedge
   lines, survey locks and ingest ledger, 120 kept survey rows settled, `film_check --prev`.
   **It still needs `grip-and-events` merged into it** (race-day life off, commit 1b91857, this framework).
-- **Crossfall and banking (night of 15-16 Dec): merged 16 Dec (Chris); not in a numbered build, not exported.** The generator can bank a bend from `data/crossfall.csv`, but **no measured banking
-  acts**: the review showed the 13 Dec readings are not safe to use (body roll not pinned, a restart at Bray Hill, a
-  car on the crown line at Braddan). The film channel and the curvature rule failed their gates. What does change:
-  the guides' tilt no longer flips at the Quarterbridge exit (road moves up to 15.8 cm there, 5.3 cm at Whitegates), and
-  AI pit and garage spots sit on the strip. `docs/crossfall.md`.
+- **The road is now measured (17 Dec): on `grip-and-events`, not in a numbered build, not exported.** Chris's 16 Dec lap
+  both ways gives the crests and dips (`drives.shape`), replaces 29 guessed ones (`elevation.measured_events`), banks 25
+  bends (`road.crossfall_bends`), tightens the bend below Kate's (all approved by Chris, 17 Dec) and opens
+  Ginger Hall a little (our call; he has not been asked). Record, tests, limits: `docs/car-run-20261216.md`. `data/road_profile.csv` (private) was rebuilt on this PC; the
+  0.35.1 one is `out/car_runs_20261216/road_profile_0.35.1.csv`. Test build in its own
+  worktree: worst view 1,271,430 triangles / 886 objects, film check as 0.35.1 (findings, 17 Dec). Frame rate not measured.
 - **Stone walls remodelled (16 Dec, Chris's request): on `grip-and-events`, not in a numbered build, not exported.** No
   ridge, no waves; nine kinds of top, stone by stone, from 147 film runs (`data/wall_tops.csv`). Switch
   `scenery.stone_walls`. Worst view 1.27 M triangles; fps not measured. `docs/stone-walls.md`. `staging-0.36` also
   edits `Scenery._wall`: expect a small conflict when merging.
-- Tests on `grip-and-events`: 356 passed, 16 Dec. Claude usage near its limit until Thu 17 Dec: keep agents lean.
+- Tests on `grip-and-events`: 364 passed, 17 Dec.
 
 ## Next, in order
 
@@ -40,23 +41,19 @@ Priority is real-world data, then the trackside (CLAUDE.md "Priority"). Plan: `d
 1. [ ] **Get Chris's list of the places that look or feel wrong** in 0.35.1 (plan step A1). Make the game-against-film
    sheets from tonight's capture (`windows/lap_sheets.py --capture out/capture/fps_full_20261215_2000`), ask him to
    name the places, and record them in the findings with stations. This list orders everything below.
-2. [ ] **Foundation rebuild (Chris, 15 Dec: no restart).** Road line, heights, camber with banked bends (the
-   generator cannot bank a bend yet: plan part D crossfall table), width, from real-world data; carry the surveys
-   across by station mapping; prune settled switches. **0.36.0 is held** and folds into the first geometry build:
-   keep `staging-0.36` current by merging `grip-and-events` into it, but do not build it alone.
+2. [ ] **First geometry build, 0.36.0**: merge `grip-and-events` into `staging-0.36` (expect a small conflict in
+   `Scenery._wall`), build, film check, back up, Opus review. Heights, banking and line are ready. Width is the part
+   of the foundation (Chris, 15 Dec) still estimated. Copy `data/road_profile.csv` into the build's worktree: it is not in git.
 3. [ ] **Geometry evidence map** (plan step A2): per 100 m of the lap, what the line, height, crossfall, width and
    verge terrain rest on (measured, film, map, rule). Desk work, no new data needed. It shows where data is thinnest.
-4. [ ] **Use what is already measured and unread** (plan step A3): the 21 measured bumps
-   (`data/measured_bumps_20261213.csv`), the eight height leads of
-   `docs/car-run-20261213.md` 3b, the local width differences and junction corner radii of
-   `docs/reviews/road-shape-v16s.md` items 7 and 8. Each needs a card or a second pass first: see the plan.
-5. [ ] **Import Chris's 16 Dec recordings** the day they arrive: heights and bumps (`docs/car-run-20261213.md`), then
-   crossfall (`docs/crossfall.md`, "How to add a run"). Add reading of the parked both-headings and car-park circle
-   recordings to `tools/car_run_crossfall.py`: they pin the mount angle and body roll. Logger: the app already writes
-   three decimals and logs Mark (the phone rounds the height; nobody tapped Mark on 13 Dec); L5 still to check.
+4. [ ] **Still unread**: 156 measured sharp bumps (`data/measured_bumps_20261216.csv`, 22 high), local width differences
+   (`docs/reviews/road-shape-v16s.md` item 8).
+5. [ ] **When circle and parked recordings arrive**: add reading them to `tools/car_run_crossfall.py`. They pin the body
+   roll and may release the 33 held bends. Also fix the half-lap wrap in `tools/car_run_compare.py` and `car_run_report.py`.
 6. [ ] fps: the 13-14 km dip. Try 0.36.0's fill-rate switches there before anything else; ask Chris for the High run.
 7. [ ] Then the trackside environment, in the order the plan's part 2 gives. Ready to start: about 2.1 km where the
-   films show a wall and the model has a hedge or nothing (list in `docs/stone-walls.md`, "Open").
+   films show a wall and the model has a hedge or nothing (list in `docs/stone-walls.md`, "Open"),
+   and about 110 new stone-topped walls that read lower than the film (`film_check` `height_misses.csv`).
 
 ## Waiting on Chris
 
@@ -64,10 +61,12 @@ Priority is real-world data, then the trackside (CLAUDE.md "Priority"). Plan: `d
 - **LiDAR quoted GBP 7,000: ruled out (15 Dec).** Send the short follow-up for the other three items
   (`docs/enquiry-mapping-2026-12.md`, end). With no LiDAR, his two phone laps and the RTK decision after them carry
   the camber and crest work. Cards answered 15 Dec: see `docs/decisions.md`.
-- Recorded drives: a full lap in the race direction and one in reverse, with the phone logger (`docs/capture-guide.md`).
+- Recorded drives, next best first: start to Quarterbridge both ways without stopping on Bray Hill; Governor's Dip both
+  ways; parked in both headings and slow car-park circles; Ballagarey with no traffic (`docs/car-run-20261216.md`, end).
 - In the game, on 0.35.1 or 0.36.0, when he next drives: the lighting test (`docs/lighting-test.md`), the High fps
   run (`docs/fps-run.md`), moor brightness, kerb black, the Nook bales, tree crowns, ivy, hedge and bank
-  faces. On the next build: the wall tops.
+  faces. On the next build: the wall tops; the road at Ballacrye, Black Dub (no jump now), Barregarrow, Rhencullen;
+  the banking at Creg-ny-Baa, Windy Corner, Brandish and Hillberry; the bend below Kate's.
 - Street View screenshots of the 7 unread direction signs (`docs/direction-sign-audit.md`) and the speed limit sign
   at 34,938 m. Remind him until done.
 
@@ -96,4 +95,4 @@ Priority is real-world data, then the trackside (CLAUDE.md "Priority"). Plan: `d
 
 ## Housekeeping
 
-16 Dec: about 345 GB free. For a card: 9 orphan worktree folders, about 30 detached-HEAD worktrees, old bulk in `out/`.
+17 Dec: 372 GB free. Remove `.claude/worktrees/car-run-1216` (test build, merged) after unlinking its junctions. For a card: 9 orphan worktree folders, about 30 detached-HEAD worktrees, old bulk in `out/`.

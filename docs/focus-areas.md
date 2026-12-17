@@ -28,8 +28,8 @@ Amounts are from the same survey, both sides of the road added together.
 | Element | Covers | Can it start now? | Start from |
 | --- | --- | --- | --- |
 | **Corner shapes and line** | Entry, apex and exit of the bends | Better with Chris's list of places that feel wrong | `real-world-data-plan.md`, `reviews/road-shape-v16s.md` |
-| **Bumps, crests and jumps** | Ballaugh, Ago's Leap, the Mountain's crests | Yes: 21 measured bumps are unused | `car-run-20261213.md` |
-| **Camber and banking** | Crossfall through the bends | No: needs Chris's next recorded laps | `crossfall.md` |
+| **Bumps, crests and jumps** | Ballaugh, Ago's Leap, the Mountain's crests | **Crests and dips measured and in (17 Dec)**; the 156 sharp bumps are unused | `car-run-20261216.md` |
+| **Camber and banking** | Crossfall through the bends | **25 bends banked (17 Dec)**; 33 more wait for circle and parked recordings | `car-run-20261216.md`, `crossfall.md` |
 | **Road width** | Narrow and wide stretches | Yes, from the 2022 car film; tape measurements to confirm | `real-world-data-plan.md` A4 |
 | **Road surface** | Tarmac, patches, joins, wear | Rated highly: only for a stated reason | `road-age.md`, `textures.md` |
 | **Road paint** | Centre and edge lines, lettering | Rated highly: only for a stated reason | `road-paint.md` |

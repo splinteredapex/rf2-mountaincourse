@@ -86,7 +86,9 @@ ai:
   # 96 kph (60 mph) over the crest (25 m either side), where it flies about 0.45 s and 24 cm; checked offline, it is at
   # 60 mph from 27,475 to 27,500 and within 10 mph of the film on the approach and exit. Ballacrye stays uncapped: at the
   # AI's 150 mph it takes off a little (0.28 s, 4 cm), as the film car does at 140.
-  crest_flat_at: [[28530, 60], [8088, 50], [27491, 60], [27491, 25, 96]]
+  # 17 Dec: Ballacrye moved from 28,530 to the measured crest (docs/car-run-20261216.md); back to 28530 if
+  # elevation.measured_events is switched off.
+  crest_flat_at: [[28671, 60], [8088, 50], [27491, 60], [27491, 25, 96]]
   # A third pace reference (0.20.0, Chris 13 Dec: approved): the Subaru 2011 road-tyre car (data/subaru_2011_speed.csv,
   # SEEN speedo, docs/subaru-film-analysis.md) is 4-23 mph faster than our AI through these bends. Inside each zone (built
   # stations) the AI's corner speed rises towards blend x the film speed, no faster than max_lat_g on our line and never

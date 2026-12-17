@@ -1588,6 +1588,32 @@ collision 1,414,938 triangles in 3,153 objects; warnings as before. `python -m p
 2. **Whitegates, 38,800-38,900 m:** the change of camber through the bend is smoother.
 3. Bray Hill bottom, 1,815 m and the Braddan approach are as in 0.35.1 again (the first branch build banked them).
 
+## 17 Dec: the road from Chris's 16 Dec lap both ways (reason for the surface, banking and line changes; test build, not exported)
+
+**Reason (CLAUDE.md road-surface rule): new real-world data.** A whole lap in each direction with the phone logger. Record,
+tests and limits: `docs/car-run-20261216.md`. Chris approved the crests, the banking and the bend below Kate's on cards,
+17 Dec.
+
+- **Heights:** crests and dips from the accelerometer; 29 guessed ones dropped. Lap-wide height change 0.35 m RMS, 1.53 m at
+  most (47,970 m). Vertical g at the build's speed: 0.136 RMS, was 0.164 with the guesses on top of the measured road.
+- **A step at the start line**, found and fixed before the build: the new solve treated the lap as open-ended and left 0.6 m
+  between its ends (3 g at 240 km/h). It now solves the lap as a loop.
+- **Banking:** 25 bends, 3.84 km including ramps, 5.9 % at most, never faster than 0.15 %/m.
+- **Line:** two places moved, nothing else (MEASURED against 0.35.1): Ginger Hall 32,435-32,669 m by up to 1.25 m, below
+  Kate's 54,565-54,709 m by up to 1.34 m.
+- **Surface:** Waterworks, Whitegates approach and 13th Milestone approach are plain (measured smooth); 20,800-21,200 m bumpy.
+- **AI:** lap 18:45.1 (the 15 Dec branch build 18:55.6): banking and gentler crests. Its flat-out zone at Ballacrye moved to
+  the measured crest; without that it lifted by 12 km/h there.
+- **Test build** (main code of 17 Dec, own worktree, no textures or packaging): worst 180-degree view 1,271,430 triangles and
+  886 objects (2,250 m); film check 97.4 / 88.4 / 20 runs (0.35.1: 97.4 / 88.6 / 20); nothing new stands in the road
+  (`tools/road_clear_check.py`: the same 7 small overlaps as 0.35.1).
+- **Film check fix:** it read 501 of the new stone-topped walls at half their height, because the stones crowd the top with
+  vertices. Fixed in `tools/film_check.py`. About 110 of those walls still read short of the film's class: open.
+
+**What Chris should feel** when this is exported: Ballacrye's crest 150 m later; no jump at Black Dub (say if that is wrong);
+Barregarrow with one clean dip; gentler crests almost everywhere; support from the road in Creg-ny-Baa, Windy Corner,
+Brandish, Hillberry and the Verandah; a tighter left below Kate's.
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.

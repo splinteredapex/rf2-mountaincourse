@@ -10,6 +10,9 @@ Card-level choices about one place (a wall, a sign, a crowd) are in the findings
 
 | Date | Decision | Status |
 | --- | --- | --- |
+| 17 Dec | **Measured crests and dips replace the guessed ones** where the car measured the road, the approved Barregarrow, Crosby and Ballacrye shapes included; Ballaugh Bridge keeps its filmed jump | Current (`docs/car-run-20261216.md`). Replaces 12 Dec E1 and E2 and the Ballacrye row of 13 Dec |
+| 17 Dec | **Bank the 25 clearest measured bends**; the 33 weaker ones wait for better data | Current |
+| 17 Dec | Bend below Kate's Cottage tightened to the measured radius (143 m) | Current. Replaces the 12 Dec ease there |
 | 16 Dec | **One element of the model per session** (stone walls, trees, junctions ...), across the whole lap, finished before the next: broad sessions gave weaker results. The list: `docs/focus-areas.md` | Current |
 | 16 Dec | **Priority runs from the centre line of the road outwards**: work, quality, realism and level of detail. Same direction as the 15 Dec priority (the road, then the trackside), now for every element | Current (`docs/focus-areas.md`) |
 | 15 Dec | No restart: **rebuild the foundation** (road line, heights, camber incl. banked bends, width) from real-world data, keeping the pipeline, surveys and export; prune settled switches | Current |

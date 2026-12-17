@@ -58,7 +58,8 @@ Every doc, with one line on what it is for. Add a line when a doc is added, move
 | `film-2022-car.md` | Record: the 2022 slow road-car lap, method and what was merged in 0.35.0 |
 | `film-2022-car-findings-1.md` to `-4.md` | Record: that film's findings by 15 km stretch |
 | `capture-guide.md` | How Chris records a drive with the phone logger |
-| `car-run-20261213.md` | Record: what Chris's 13 Dec car runs say about the track; proposals 3 to 5 still wait |
+| `car-run-20261216.md` | **Chris's lap both ways, 16 Dec**: measured crests, dips, banking and bends now in the model; what to record next |
+| `car-run-20261213.md` | Record: Chris's first car runs, 13 Dec, and the method |
 | `flow-check.md` | Record: the model's speed profile against the films; the bend eases |
 
 ## Audits (records; their data files are in `data/`)

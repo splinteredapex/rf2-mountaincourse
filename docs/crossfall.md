@@ -6,6 +6,11 @@ their tests. The table is rebuilt by `tools/crossfall_table.py` and read by `pip
 First written 15 Dec 2026 from the 13 Dec car runs and the 2022 car film; review findings settled the same night
 (post-hoc holds and terms below, each marked so).
 
+**17 Dec: 25 bends are now banked**, from Chris's lap both ways on 16 Dec (`car-run-20261216.md`): one mean tilt per bend
+(`data/crossfall_bends_20261216.csv`, source `measured_bend`, switch `road.crossfall_bends`). Gate: both ways, into the
+bend by more than 3 sigma with no credit for body roll (tier A, 23 bends), or over a guide's adverse row (tier G, 2
+places). Tier B (2 sigma, 33 bends) is `held`. The per-10 m channel below is unchanged: none of its rows acts.
+
 ## Conventions
 
 - **Stations** are map stations (`map_station_m`): distance along the current `data/course_centreline.csv`, the

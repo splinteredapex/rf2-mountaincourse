@@ -18,14 +18,14 @@ All VERIFIED in the repository on 15 Dec 2026.
 | --- | --- | --- | --- |
 | Centre line (plan view) | OpenStreetMap through Overture, then the bend eases approved since 11 Dec | Against Chris's car GNSS on 12.9 km: mean 0.0 m, SD 1.4 m, which is the phone's own noise. Errors under 3 m cannot be seen yet. Junction corners use a 9 m vertex rule and are suspect (Quarterbridge, Braddan, Ballacraine, Sulby Bridge, Signpost, Creg, Governor's) | `data/course_centreline.csv`, `config/course.yaml` `road.smooth_kinks` |
 | Lap length and stations | The same line; 19 stretches agree with the 2016 Higgins film within 35 m | Good | `docs/reviews/road-shape-v16s.md` |
-| Heights (hills, crests, dips) | Four cyclists' barometer rides, lag-corrected, plus Chris's two car runs on 12.9 km; 30 m open elevation only as fallback | Rides agree to 0.6 m. Only 3.25 km was driven in both directions. Eight places where the car says the road is 1.2-1.8 m off, one pass each | `pipeline/fuse_drives.py`, `config/course.yaml` `drives`, `data/road_profile.csv` (private) |
-| Bumps, jumps, compressions | 53 film events and 55 guide events, shaped by speed | Every height and length is ESTIMATED. 21 measured bumps exist and are not used | `data/road_events.csv`, `data/pace_events.csv`, `data/measured_bumps_20261213.csv` |
-| Crossfall and camber | 2.5 % crown; 3 % adverse tilt at 12 stretches the guides name; from 15 Dec a per-station table that can bank a bend | **Mostly ESTIMATED.** The generator can now bank (`data/crossfall.csv`, `docs/crossfall.md`). MEASURED and acting: **none** since the review of 15 Dec (Bray Hill bottom +2.0 %, 1,815 m and the Braddan approach -2.0 % are held: a restart after a stop, the Selborne tail, a car on the crown line; body roll per g not pinned, so the banking is not yet "measured"). Measured but held: 2.35 km both ways, 5.6 km one way (sigma <= 1.5 %). Selborne Drive measured adverse (same direction as the guide row, larger: about 3.9 % over 1,670-1,780 m, the reverse car on the crown line), held for Chris. Next run: both ways without stopping, each car in its own lane, car-park circles for body roll. Film channel and curvature rule failed their gates | `data/crossfall.csv`, `config/course.yaml` `road.crossfall*`, `config/track.yaml` `camber` |
+| Heights (hills, crests, dips) | Four cyclists' barometer rides, Chris's whole lap both ways (16 Dec) and his 13 Dec runs; crests and dips from the car's accelerometer | Good. One direction predicts the other's crests at r 0.84 (0.47 before). Thin: start to Quarterbridge (13 Dec only) and Governor's Dip | `pipeline/fuse_drives.py`, `tools/car_run_shape.py`, `config/course.yaml` `drives`, `data/road_profile.csv` (private) |
+| Bumps, jumps, compressions | Crests and dips over 26 m: MEASURED, in the heights. Short bumps: guides, four placed by the car | Short bumps' heights and lengths are ESTIMATED. 156 measured sharp bumps are not used | `data/measured_events_20261216.csv`, `data/road_events.csv`, `data/pace_events.csv`, `data/measured_bumps_20261216.csv` |
+| Crossfall and camber | 2.5 % crown; 25 bends banked as MEASURED (17 Dec); 3 % adverse tilt where the guides name it | Banking is the low end of the measurement (body roll not pinned); 33 more bends are held. The crown is ESTIMATED | `data/crossfall.csv`, `data/crossfall_bends_20261216.csv`, `docs/crossfall.md` |
 | Width | Seven stretches set by "majority of films"; 27 roof-camera rows from the 2011 film; class width elsewhere | ESTIMATED (each film's scale is 6-20 % uncertain). Eight places known 0.6-1.4 m out | `config/course.yaml` `road.width_sections`, `data/road_width.csv` |
 | Ground beside the road (banks, cuttings, drops) | 30 m open elevation less canopy height, blended from the road edge; hand profiles at a few places; 24 film edge heights | Weak. A 30 m grid cannot hold a 2 m bank or a cutting. This is "look" more than "feel", and it is where the trackside work starts | `config/course.yaml` `corridor`, `data/edge_heights_film.csv` |
 
-So the feel of the road rests on: a good line, a fair height profile, and **guessed camber, guessed bumps and
-estimated widths**. The look rests on a terrain too coarse to show banks. That is where new data pays.
+So the feel of the road rests on: a good line, a good height profile, measured banking in 25 bends, and **a guessed
+crown, guessed short bumps and estimated widths**. The look rests on a terrain too coarse to show banks. That is where new data pays.
 
 ## 2. The sources, ranked by what they would add
 
@@ -76,7 +76,7 @@ other games' versions of the course; scraped Strava or tracking data; race-team 
 
 - [ ] **B1. Logger fixes first** (`android-logger/`): heights with decimals, L5 measurements, the Mark button
   logged (`docs/car-run-20261213.md` section 4, last paragraph).
-- [ ] **B2. A full lap in the race direction and one in reverse**, phone on the same rigid mount, with a camera
+- [x] **B2 (16 Dec: one lap each way, no camera; `docs/car-run-20261216.md`. A second day is still wanted).** **A full lap in the race direction and one in reverse**, phone on the same rigid mount, with a camera
   recording (source 6). Then the same again on another day. How to drive it: `docs/capture-guide.md` and
   `docs/car-run-20261213.md` section 5.
 - [ ] **B3. Tape or laser widths** at 5 to 8 places (source 7). Suggested: Glencrutchery Road, Ramsey terraces
