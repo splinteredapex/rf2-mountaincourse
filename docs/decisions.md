@@ -10,6 +10,7 @@ Card-level choices about one place (a wall, a sign, a crowd) are in the findings
 
 | Date | Decision | Status |
 | --- | --- | --- |
+| 17 Dec | **Measurement before driver notes for the road itself**: the notes are mostly from bikers and we race four-wheeled cars of varying types and speeds, so they are not valid for road design. They may say where to look | Current (rule in `CLAUDE.md`). Guide-only bumps, cambers and bumpy stretches removed the same day |
 | 17 Dec | **Measured crests and dips replace the guessed ones** where the car measured the road, the approved Barregarrow, Crosby and Ballacrye shapes included; Ballaugh Bridge keeps its filmed jump | Current (`docs/car-run-20261216.md`). Replaces 12 Dec E1 and E2 and the Ballacrye row of 13 Dec |
 | 17 Dec | **Bank the 25 clearest measured bends**; the 33 weaker ones wait for better data | Current |
 | 17 Dec | Bend below Kate's Cottage tightened to the measured radius (143 m) | Current. Replaces the 12 Dec ease there |

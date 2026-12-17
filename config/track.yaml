@@ -187,6 +187,10 @@ camber:
   # Corners the published guides call off-camber. The road tilts down towards the outside of the bend,
   # on top of the 2.5 % crown. Stations are on the reference trace, from data/pace_notes.csv. The guides
   # give no angle, so the tilt is a guess to tune by feel.
+  # guide_rows (Chris, 17 Dec: measurement over driver notes; those are mostly riders', and the rigs race cars): which of
+  # the guides' adverse cambers act, by corner. MEASURED 16 Dec: none of those the car covered shows one, and two bank
+  # the other way. Selborne Drive stays: the 13 Dec runs measured that direction. all = every guide row, as 0.35.1.
+  guide_rows: [Selborne Drive]
   tilt_pct: 3.0
   fade_m: 30
   full_tilt_radius_m: 300          # gentler bends than this get less tilt; the tilt follows the bend's direction

@@ -599,7 +599,7 @@ def build(args) -> dict:
             dirs = "/".join(sorted({m["dirs"] for m in meas}))
             msg = (f"measured here: mean tilt {mt:+.2f} +/- {ms:.2f} % over {len(meas)} bins ({dirs}), "
                    f"{d_:.1f} sigma from the guide's {gt:+.2f} %: "
-                   + ("CONTRADICTS the guide (> 2 sigma); both recorded, the guide still acts until a gated row replaces it"
+                   + ("CONTRADICTS the guide (> 2 sigma); both recorded"
                       if d_ > 2 else "consistent with the guide within 2 sigma"))
             if "both" not in dirs:
                 msg += ("; ONE WAY ONLY, so the verdict is conditional on the run's mount constant c (review 15 Dec: "
@@ -611,7 +611,7 @@ def build(args) -> dict:
             rows.append({"map_station_m": f"{s:.1f}", "tilt_pct": f"{g['tilt_pct'] * sign:.2f}", "crown_pct": "",
                          "source": "guide", "confidence": "low", "seen_or_estimated": "ESTIMATED",
                          "status": "held", "note": f"{g['name']}: guide adverse row {g['from']:.0f}-{g['to']:.0f} m "
-                         f"({g['src']}); acts through the legacy camber block, as 0.35.1 (tilt x tanh(curvature x 300 m) "
+                         f"({g['src']}); a driver note: acts only if config/track.yaml camber.guide_rows names it (tilt x tanh(curvature x 300 m) "
                          f"per station, peak shown); {msg}"})
     rows.sort(key=lambda r: (float(r["map_station_m"]), r["source"]))
 

@@ -1346,8 +1346,11 @@ def build(section_name: str, config=None, profile_only=False):
     cam_rows = list(cam.get("overrides", []))
     for p_ in (work / "data/road_events.csv", work / "data/pace_events.csv"):     # film rows marked adverse_camber
         if p_.exists() and cam:
-            cam_rows += [{"from_m": float(r_["station_from_m"]), "to_m": float(r_["station_to_m"])}
+            cam_rows += [{"from_m": float(r_["station_from_m"]), "to_m": float(r_["station_to_m"]),
+                          "corner": r_["corner"]}
                          for r_ in csv.DictReader(p_.open()) if r_["event"] == "adverse_camber"]
+    if cam.get("guide_rows", "all") != "all":            # only the named rows, which a measurement supports
+        cam_rows = [c_ for c_ in cam_rows if c_.get("corner") in (cam["guide_rows"] or [])]
     guide_on = np.zeros(nst)                             # 0..1: where a guide row acts (the banking rule stays off it)
     for c_ in cam_rows:
         a_, b_ = c_["from_m"], c_["to_m"]

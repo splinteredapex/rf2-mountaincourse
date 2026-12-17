@@ -431,9 +431,13 @@ def test_guide_tilt_flip_is_rate_limited():
 
 
 @needs_dem
-def test_lap_guide_tilt_rate_limit_switch():
+def test_lap_guide_tilt_rate_limit_switch(monkeypatch):
     """The whole lap, crossfall table off: with road.guide_tilt_rate_limit the tilt changes by at most 0.15 %/m; without
     it the Quarterbridge exit flips at over 2 %/m, as 0.35.1. The centre line and plan never move."""
+    import build_track
+    track = build_track.track_settings(ROOT)
+    track["camber"]["guide_rows"] = "all"                        # off in the model since 17 Dec; the limit is tested on them
+    monkeypatch.setattr(build_track, "track_settings", lambda root: track)
     lim, _ = lap_profile({"crossfall_table": False, "guide_tilt_rate_limit": True})
     old, _ = lap_profile({"crossfall_table": False, "guide_tilt_rate_limit": False})
     step = float(np.median(np.diff(lim["st"])))

@@ -7,9 +7,8 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 
 - **In ModDev: 0.35.1** (exported and installed 15 Dec about 19:30; backup `out/backup/build_lap_v0.35.1`;
   `build/lap` holds it). Chris drove his first full lap of it on 15 Dec.
-- **Tonight's installed scene was edited by hand for the drive** (Crowds, Spectators, Parked and Livestock instances
-  dropped). It is a one-off: 0.36.0 replaces it. To put the original back: copy `out/scn_bisect/orig.scn` over
-  `SnaefellMountain_Lap.scn` in ModDev.
+- **The installed scene was edited by hand on 15 Dec** (race-day objects dropped); 0.36.0 replaces it. The original:
+  `out/scn_bisect/orig.scn`.
 - **Chris's verdict (15 Dec):** "the immediate focus has to be getting more real world data to help get the course
   right; there are several places where it doesn't look or feel right. Then we can focus on the immediate trackside
   environment." Race-day life is off by default from 0.36.0 (commits 0334a25, f7dc97e: `crowds.yaml enabled: false`,
@@ -24,7 +23,8 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
 - **The road is now measured (17 Dec): on `grip-and-events`, not in a numbered build, not exported.** Chris's 16 Dec lap
   both ways gives the crests and dips (`drives.shape`), replaces 29 guessed ones (`elevation.measured_events`), banks 25
   bends (`road.crossfall_bends`), tightens the bend below Kate's (all approved by Chris, 17 Dec) and opens
-  Ginger Hall a little (our call; he has not been asked). Record, tests, limits: `docs/car-run-20261216.md`. `data/road_profile.csv` (private) was rebuilt on this PC; the
+  Ginger Hall a little (our call; he has not been asked). **Measurement now comes before driver notes** (Chris, 17 Dec;
+  `CLAUDE.md`): guide-only bumps, cambers and bumpy stretches are gone; grip stretches are the last thing on notes. Record, tests, limits: `docs/car-run-20261216.md`. `data/road_profile.csv` (private) was rebuilt on this PC; the
   0.35.1 one is `out/car_runs_20261216/road_profile_0.35.1.csv`. Test build in its own
   worktree: worst view 1,271,430 triangles / 886 objects, film check as 0.35.1 (findings, 17 Dec). Frame rate not measured.
 - **Stone walls remodelled (16 Dec, Chris's request): on `grip-and-events`, not in a numbered build, not exported.** No
@@ -46,7 +46,8 @@ Priority is real-world data, then the trackside (CLAUDE.md "Priority"). Plan: `d
    of the foundation (Chris, 15 Dec) still estimated. Copy `data/road_profile.csv` into the build's worktree: it is not in git.
 3. [ ] **Geometry evidence map** (plan step A2): per 100 m of the lap, what the line, height, crossfall, width and
    verge terrain rest on (measured, film, map, rule). Desk work, no new data needed. It shows where data is thinnest.
-4. [ ] **Still unread**: 156 measured sharp bumps (`data/measured_bumps_20261216.csv`, 22 high), local width differences
+4. [ ] **Still unread**: the 22 confirmed sharp bumps (`data/measured_bumps_20261216.csv`; eight bumps are built, the rest need
+   a way to size them that does not depend on the car's speed), local width differences
    (`docs/reviews/road-shape-v16s.md` item 8).
 5. [ ] **When circle and parked recordings arrive**: add reading them to `tools/car_run_crossfall.py`. They pin the body
    roll and may release the 33 held bends. Also fix the half-lap wrap in `tools/car_run_compare.py` and `car_run_report.py`.

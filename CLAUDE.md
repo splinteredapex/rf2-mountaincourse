@@ -66,6 +66,10 @@ History goes to `docs/history/`, not into the handoff.
   by hand; if one is wrong, fix the generator.
 - **Mark SEEN and ESTIMATED** in the data's notes and in the docs: what was seen or measured (film, map, imagery,
   a recorded run) and what is a rule or a guess, with the source, so the next test knows what to check.
+- **Measurement before driver notes, for the road itself** (Chris, 17 Dec 2026). Line, heights, crests, bumps, camber,
+  width and surface come from measured data first (car runs, survey, map), then from film of cars. Rider and driver notes
+  are mostly from motorcycles, and the rigs race four-wheeled cars of every speed: a note may say where to look, but it
+  does not shape the road. Where nothing is measured, build the plain road and list the place to be recorded.
 - **Do not change the road paint, the road surface or the driving line without a reason written in
   `docs/windows-findings.md`.** The driver rates them highly. New real-world data is a reason; write down which.
 - **The onboard films are the primary source for everything the rider sees beside the road** (Chris, 11 Dec 2026):

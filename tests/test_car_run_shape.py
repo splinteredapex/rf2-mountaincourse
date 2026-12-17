@@ -92,7 +92,7 @@ def test_measured_events_replace_the_guesses():
     new = ROOT / cfg["measured_events"]
     names = {r["corner"] for f in files for r in csv.DictReader(f.open(encoding="utf-8"))}
     rows = list(csv.DictReader(new.open(encoding="utf-8")))
-    assert [r["corner"] for r in rows if r["corner"] not in names] == ["Barregarrow bottom to 13th Milestone"]
+    assert all(r["corner"] in names or r["corner"].startswith("Measured rough ") for r in rows)
     s = np.arange(0, 60800, 1.0)
     speed, flat = np.full(len(s), 60.0), np.zeros(len(s))
     built = []
@@ -101,9 +101,17 @@ def test_measured_events_replace_the_guesses():
     for corner in ("Doran's Bend dip", "Ballagarey", "Black Dub", "Ballacrye", "Bottom of Barregarrow"):
         assert at[corner]["height_built_m"] == 0.0
     assert at["Ballaugh Bridge"]["height_built_m"] > 0.3
+    # Chris, 17 Dec: measurement over driver notes. Nothing a guide alone names may shape a road the car has measured.
+    short = {c for c, b in at.items() if b["height_built_m"] > 0}
+    assert short == {r["corner"] for r in rows if r["event"] != "bumpy_section" and float(r["amp_m_guess"]) > 0}
     assert np.abs(dz[13600:13800]).max() == 0.0
     assert (surface[40100:40600] != "tarmac_bumpy").all()                # Waterworks: measured smooth
     assert (surface[20850:21150] == "tarmac_bumpy").all()
+
+
+def test_only_measured_guide_cambers_act():
+    cam = yaml.safe_load((ROOT / "config/track.yaml").read_text(encoding="utf-8"))["camber"]
+    assert cam["guide_rows"] == ["Selborne Drive"]                        # measured 13 Dec in the guide's direction
 
 
 def test_bend_rows_bank_into_the_bend_and_have_their_own_switch(tmp_path):

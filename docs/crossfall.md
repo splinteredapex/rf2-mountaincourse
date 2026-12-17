@@ -9,7 +9,8 @@ First written 15 Dec 2026 from the 13 Dec car runs and the 2022 car film; review
 **17 Dec: 25 bends are now banked**, from Chris's lap both ways on 16 Dec (`car-run-20261216.md`): one mean tilt per bend
 (`data/crossfall_bends_20261216.csv`, source `measured_bend`, switch `road.crossfall_bends`). Gate: both ways, into the
 bend by more than 3 sigma with no credit for body roll (tier A, 23 bends), or over a guide's adverse row (tier G, 2
-places). Tier B (2 sigma, 33 bends) is `held`. The per-10 m channel below is unchanged: none of its rows acts.
+places). Tier B (2 sigma, 33 bends) is `held`. The guides' adverse cambers are off too (`config/track.yaml` `camber.guide_rows`; Chris: measurement over
+driver notes), except Selborne Drive. The per-10 m channel below is unchanged: none of its rows acts.
 
 ## Conventions
 

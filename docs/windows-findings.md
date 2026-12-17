@@ -1614,6 +1614,24 @@ tests and limits: `docs/car-run-20261216.md`. Chris approved the crests, the ban
 Barregarrow with one clean dip; gentler crests almost everywhere; support from the road in Creg-ny-Baa, Windy Corner,
 Brandish, Hillberry and the Verandah; a tighter left below Kate's.
 
+## 17 Dec, later: measurement before driver notes (reason for more surface and camber changes; not exported)
+
+**Reason: Chris's rule** (`CLAUDE.md`, `docs/decisions.md`): the notes are mostly from bikers, and the rigs race four-wheeled
+cars of every type and speed, so they are not valid for road design. What still rested on them after the entry above:
+
+- **Short bumps:** 13 the car crossed both ways without a trace and 2 felt in one direction only are gone. Eight stand where
+  the car felt them (sizes ESTIMATED). Ballaugh Bridge stays: its jump is sized from film of a car.
+- **Adverse camber:** every guide row is off (`config/track.yaml` `camber.guide_rows`; `all` restores them) but Selborne Drive,
+  which the 13 Dec runs measured. The Quarterbridge exit, Appledene, Black Dub, Sarah's Cottage, Douglas Road Corner, Glen
+  Tramman, Sky Hill and Whitegates are on the plain crown. No reading at Glen Tramman: plain because nothing is measured.
+- **Bumpy surface:** only the nine stretches (6.6 km) the car measured as the roughest fifth of the lap. New against 0.35.1:
+  Westwood, Kirk Michael, Ballaugh, before and after Ballacrye, Parliament Square to May Hill.
+- **Not changed, because nothing has measured it:** grip. The high-grip, polished and damp stretches still come from the
+  films and guides.
+
+Test build again (own worktree): worst view 1,271,442 triangles and 882 objects;
+AI lap 18:44.1. Frame rate not measured.
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.
