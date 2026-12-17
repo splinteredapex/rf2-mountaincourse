@@ -295,6 +295,19 @@ def road_events(s_map, path: Path, ecfg: dict, to_new=None, speed=None, zc=None,
     return dz, surface, n
 
 
+def bump_shapes(s_map, path: Path):
+    """Short bumps as the road has them (data/measured_bump_shapes.csv, tools/car_run_bumps.py): height to add per map
+    station, where a shape stands, and their number. A bump is a shape in the tarmac: no speed goes into it."""
+    dz, on, places = np.zeros(len(s_map)), np.zeros(len(s_map), bool), {}
+    for r in csv.DictReader(path.open()) if path.exists() else []:
+        places.setdefault(r["place_m"], []).append((float(r["station_m"]), float(r["height_mm"]) / 1000.0))
+    for pts in places.values():
+        s_, z_ = np.array(sorted(pts)).T
+        dz += np.interp(s_map, s_, z_, left=0.0, right=0.0)
+        on |= (s_map >= s_[0]) & (s_map <= s_[-1])
+    return dz, on, len(places)
+
+
 def limit_vertical_g(zc, speed, step, ecfg, allow=None):
     """Keep v * v * (vertical curvature) of the whole road profile under elevation.max_vertical_g by
     smoothing only where it is exceeded. Returns the profile and the acceleration in g before and after."""
@@ -1186,7 +1199,9 @@ def build(section_name: str, config=None, profile_only=False):
     if cfg["elevation"].get("use_drive_profile", True) and prof_path.exists():
         if closed:   # the profile is keyed by map station; look it up on the lap itself, then wrap it
             d_core, drive_cover = drive_delta(prof_path, s_map[core][:-1], zc[core][:-1], cfg["elevation"], None, s_all[-1])
-            sm = cfg["elevation"].get("drive_smooth_m", 0.0)   # logged heights carry noise below a few metres
+            # logged heights carry noise below a few metres; a profile with the measured shape (drives.shape) does not
+            sm = cfg["elevation"].get("drive_smooth_shaped_m", 2.0) if profile_is_shaped(prof_path) \
+                else cfg["elevation"].get("drive_smooth_m", 0.0)
             if sm:
                 d_core = gaussian_filter1d(d_core, sm / road["station_step_m"], mode="wrap")
             delta = d_core[(np.arange(nst) - pad) % len(d_core)]
@@ -1213,14 +1228,23 @@ def build(section_name: str, config=None, profile_only=False):
         event_files = [work / "data/road_events.csv", work / "data/pace_events.csv"]
         if ecfg.get("film_jumps", False):
             event_files.append(work / "data/film_jumps.csv")
+        # elevation.measured_events: where the car measured the road, its shape replaces the guessed crests and dips.
+        # Only on a profile that has that shape: on any other the guesses are all there is.
+        if ecfg.get("measured_events") and profile_is_shaped(prof_path):
+            event_files.append(work / ecfg["measured_events"])
         dz_events, road_surface, n_events = road_events(
             s_map, event_files, ecfg, to_new,
             speed=v_road, zc=zc, step=step, report=events_built, allow=allow_g)
         if ecfg.get("event_smooth_m", 0.0):
             dz_events = gaussian_filter1d(dz_events, ecfg["event_smooth_m"] / step)
         zc = zc + dz_events
+    n_bump_shapes = 0
+    if ecfg.get("measured_bumps") and profile_is_shaped(prof_path):
+        dz_bumps, on_bumps, n_bump_shapes = bump_shapes(s_map, work / ecfg["measured_bumps"])
+        zc = zc + dz_bumps
+        allow_g[on_bumps] = np.inf                           # measured: the speed ceiling has no say over them
     zc, g_before, g_after = limit_vertical_g(zc, v_road, step, ecfg, allow_g)
-    if events_built:
+    if events_built and not profile_only:
         with (out / "road_events_built.csv").open("w", newline="") as f:
             wr = csv.DictWriter(f, fieldnames=list(events_built[0]))
             wr.writeheader()
@@ -1340,8 +1364,12 @@ def build(section_name: str, config=None, profile_only=False):
     cam_rows = list(cam.get("overrides", []))
     for p_ in (work / "data/road_events.csv", work / "data/pace_events.csv"):     # film rows marked adverse_camber
         if p_.exists() and cam:
-            cam_rows += [{"from_m": float(r_["station_from_m"]), "to_m": float(r_["station_to_m"])}
+            cam_rows += [{"from_m": float(r_["station_from_m"]), "to_m": float(r_["station_to_m"]),
+                          "corner": r_["corner"]}
                          for r_ in csv.DictReader(p_.open()) if r_["event"] == "adverse_camber"]
+    if cam.get("guide_rows", "all") != "all":            # only the named rows, which a measurement supports
+        cam_rows = [c_ for c_ in cam_rows if c_.get("corner") in (cam["guide_rows"] or [])]
+    guide_on = np.zeros(nst)                             # 0..1: where a guide row acts (the banking rule stays off it)
     for c_ in cam_rows:
         a_, b_ = c_["from_m"], c_["to_m"]
         if to_new is not None:
@@ -1351,8 +1379,45 @@ def build(section_name: str, config=None, profile_only=False):
         fade = cam.get("fade_m", 30.0)
         w_ = np.clip(np.minimum(s_map - (a_ - fade), (b_ + fade) - s_map) / fade, 0.0, 1.0)
         tilt = np.maximum(tilt, smoothstep(w_) * c_.get("tilt_pct", cam.get("tilt_pct", 3.0)) / 100.0)
+        guide_on = np.maximum(guide_on, smoothstep(w_))
     camber_m = float((tilt[core] > 0.001).sum() * road["station_step_m"])
     tilt = tilt * np.tanh(ks * cam.get("full_tilt_radius_m", 300.0))    # + = left side up (outside of a left-hander down)
+    # road.guide_tilt_rate_limit: where the bend under a guide row changes hand, tanh(curvature x 300 m) flips the tilt
+    # within a few metres (Quarterbridge exit, map 1,964-1,982 m: -2.9 % to +2.5 % in 4 m, 2.25 %/m, about 34 cm of
+    # opposite edge lift; review 15 Dec, the same in 0.35.1). Limit the guide tilt itself to the table's rate
+    # (camber.banking.table.max_rate_pct_per_m, 0.15 %/m): the crossing becomes a ramp through zero; peaks are only ever
+    # cut, never raised. false restores the 0.35.1 flip.
+    if road.get("guide_tilt_rate_limit", False) and tilt.any():
+        import road_crossfall
+        _r = float(((cam.get("banking") or {}).get("table") or {}).get("max_rate_pct_per_m", 0.15)) / 100.0
+        tilt = road_crossfall.limit_rate(tilt, _r * float(road["station_step_m"]), False)
+    # Crossfall and banking per station (road.crossfall_table; pipeline/road_crossfall.py, data/crossfall.csv): measured,
+    # film and guide rows, and a rule for bends without a row, replace the guides' tilt where they act and reduce the
+    # crown under banking. The rotation is about the centre line: zc does not move. Off, or nothing acting: as 0.35.1.
+    crossfall_on = bool(road.get("crossfall_table", False))
+    cross_stats = None
+    crown_f = np.full(nst, float(road["crossfall"]))     # crown per station (fraction)
+    if crossfall_on:
+        import road_crossfall
+        sw = {"table": True, "measured": road.get("crossfall_measured", True), "bends": road.get("crossfall_bends", False),
+              "film": road.get("crossfall_film", True),
+              "guide": road.get("crossfall_guide_rows", True), "rule": road.get("crossfall_rule", False)}
+        tpath = work / str(road.get("crossfall_file", "data/crossfall.csv"))
+        curv_s = np.gradient(heading, st)                # + = turning left; the rule smooths it itself
+        args = (cam.get("banking") or {}, tpath)
+        if closed:   # one lap, so every filter and the rate limit wrap round the start line; then the padding again
+            per = slice(pad, nst - pad - 1)
+            t_c, c_c, cross_stats = road_crossfall.resolve(
+                s_map[per], step, curv_s[per], tilt[per], guide_on[per], float(road["crossfall"]), sw, args[0], args[1],
+                float(s_all[-1]), True)
+            rep = (np.arange(nst) - pad) % len(t_c)
+            t_new, c_new = t_c[rep], c_c[rep]
+        else:
+            t_new, c_new, cross_stats = road_crossfall.resolve(
+                s_map, step, curv_s, tilt, guide_on, float(road["crossfall"]), sw, args[0], args[1], None, False)
+        if (t_new != tilt).any() or (c_new != crown_f).any():
+            tilt, crown_f = t_new, c_new
+            crown = -crown_f[:, None] * np.abs(off2)
     crown = crown + tilt[:, None] * np.clip(off2, -(h2 + 2.0), h2 + 2.0)
     plane = zc[:, None] + crown                          # road surface extended sideways
     beyond = np.abs(off2) - h2
@@ -1395,16 +1460,17 @@ def build(section_name: str, config=None, profile_only=False):
         st, s_map, pe, pn, te, tn, le, ln = (a_[core] for a_ in (st, s_map, pe, pn, te, tn, le, ln))
         pe0, pn0 = pe0[core], pn0[core]      # the line before the islands, trimmed the same (ease_shift needs its length)
         width, half, h2, zc, delta, delta_ground, heading, pit_shift, road_surface = (a_[core] for a_ in (width, half, h2, zc, delta, delta_ground, heading, pit_shift, road_surface))
+        tilt, crown_f = tilt[core], crown_f[core]
         off2, E, N, Z, beyond, fit_l, fit_r, room_l, room_r = (a_[core] for a_ in (off2, E, N, Z, beyond, fit_l, fit_r, room_l, room_r))
         nst = len(st)
         closure_mm = 1000 * float(max(np.abs(E[-1] - E[0]).max(), np.abs(N[-1] - N[0]).max(), np.abs(Z[-1] - Z[0]).max()))
-        for a_ in (pe, pn, te, tn, le, ln, width, half, h2, zc, off2, E, N, Z, beyond, pit_shift, fit_l, fit_r):
+        for a_ in (pe, pn, te, tn, le, ln, width, half, h2, zc, off2, E, N, Z, beyond, pit_shift, fit_l, fit_r, tilt, crown_f):
             a_[-1] = a_[0]
 
     if profile_only:
         return dict(st=st, s_map=s_map, zc=zc, delta=delta, off2=off2, Z=Z, beyond=beyond, half=half, pe=pe, pn=pn,
                     le=le, ln=ln, E=E, N=N, dem=dem, cfg=cfg, road_surface=road_surface, v_road=(v_road[core] if closed else v_road),
-                    worst_g=worst_g, events_built=events_built)
+                    worst_g=worst_g, events_built=events_built, tilt=tilt, crown=crown_f, crossfall=cross_stats)
 
     # ---- optional scenery from open map data: pavements change the corridor heights, so it comes first
     import normals
@@ -2016,10 +2082,13 @@ def build(section_name: str, config=None, profile_only=False):
 
     with (out / "centreline.csv").open("w", newline="") as f:
         wr = csv.writer(f)
-        wr.writerow(["station_m", "x_east", "y_north", "z_up", "heading_deg", "height_asl_m", "width_m", "map_station_m"])
+        # road.crossfall_table on: tilt_pct (+ = left side up) and crown_pct per station at the end (aiw.py reads them)
+        wr.writerow(["station_m", "x_east", "y_north", "z_up", "heading_deg", "height_asl_m", "width_m", "map_station_m"]
+                    + (["tilt_pct", "crown_pct"] if crossfall_on else []))
         for i in range(nst):
             wr.writerow([f"{st[i]:.2f}", f"{pe[i] - e0:.3f}", f"{pn[i] - n0:.3f}", f"{zc[i] - z0:.3f}",
-                         f"{math.degrees(heading[i]) % 360:.2f}", f"{zc[i]:.2f}", f"{width[i]:.2f}", f"{s_map[i]:.2f}"])
+                         f"{math.degrees(heading[i]) % 360:.2f}", f"{zc[i]:.2f}", f"{width[i]:.2f}", f"{s_map[i]:.2f}"]
+                        + ([f"{100 * tilt[i]:.3f}", f"{100 * crown_f[i]:.3f}"] if crossfall_on else []))
 
     lon0, lat0 = TO_LONLAT.transform(e0, n0)
     info = {
@@ -2033,6 +2102,7 @@ def build(section_name: str, config=None, profile_only=False):
         "height_source": "logged drives" if drive_cover > 0 else "open 30 m data",
         "drive_coverage_pct": round(100 * drive_cover, 1),
         "measured_widths_used": n_widths, "road_events_used": n_events, "profile_shapes_used": n_profile_shapes,
+        "measured_bumps_used": n_bump_shapes,
         "vertical_g": {"limit": float(ecfg.get("max_vertical_g", 1.0)), "worst_before_limit": round(float(np.abs(g_before[core]).max()), 2),
                        "sharpest_places": worst_g},
         "shaded_road_km": round(shaded_m / 1000.0, 2), "adverse_camber_m": round(camber_m), "wear_layer": stats_wear,
@@ -2044,6 +2114,12 @@ def build(section_name: str, config=None, profile_only=False):
                  "length_m": pit["length_m"], "width_m": pit["width_m"]} if pit else None),
         **scenery_info,
     }
+    if crossfall_on:   # road.crossfall_table: what the crossfall table and the banking rule did
+        core_t = tilt[:-1] if closed else tilt
+        info["crossfall"] = {**{k: (round(v, 1) if isinstance(v, float) else v) for k, v in (cross_stats or {}).items()},
+                             "max_tilt_pct": round(100 * float(np.abs(core_t).max()), 2),
+                             "min_crown_pct": round(100 * float(crown_f.min()), 2),
+                             "max_tilt_rate_pct_per_m": round(100 * float(np.abs(np.diff(tilt)).max() / step), 3)}
     (out / "build_info.yaml").write_text(yaml.safe_dump(info, sort_keys=False))
     preview(out / "preview.png", st - s0, pe - e0, pn - n0, zc, section_name)
     for k, v in info.items():
@@ -2093,6 +2169,12 @@ def write_scn_instances(path: Path, names: list[str]):
             if gate:
                 f.write("  Render=False\n")
             f.write("}\n\n")
+
+
+def profile_is_shaped(path: Path) -> bool:
+    """data/road_profile.csv carries the accelerometer's crests and dips (fuse_drives.py, drives.shape)."""
+    with path.open() as f:
+        return "shaped" in f.readline().strip().split(",")
 
 
 def drive_delta(path: Path, st: np.ndarray, z_open: np.ndarray, ecfg: dict, reverse_length=None, period=None):

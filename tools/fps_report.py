@@ -1,4 +1,4 @@
-"""fps by km round the lap, 1 % lows, and pass/fail at 60 fps on the Sim Centre's RTX 3080s, from PresentMon.
+"""fps by km round the lap, 1 % lows, and pass/fail at 60 fps (aim 120) on the Sim Centre's RTX 3080s, from PresentMon.
 
     python tools/fps_report.py out/capture/fps_full_<time> out/capture/fps_high_<time>
     python tools/fps_report.py Full=out/capture/fps_full_<time> High=out/capture/fps_high_<time> [--bin 1000]
@@ -150,7 +150,8 @@ def render(runs) -> str:
          f"Made {datetime.now():%Y-%m-%d %H:%M} by tools/fps_report.py. Test PC: RX 7900 XTX, Ryzen 7 9800X3D, "
          "7680 x 1440. **Rig figures are ESTIMATED** (XTX / 1.67-1.83, docs/performance.md, review-v16w), "
          f"not measured: PASS = 3080 1 % low {TARGET:.0f}+ even at the low end (XTX {XTX_FLOOR[1]:.0f}+), "
-         f"MARGINAL = XTX {XTX_FLOOR[0]:.0f}-{XTX_FLOOR[1]:.0f}, SHORT = below.", ""]
+         f"MARGINAL = XTX {XTX_FLOOR[0]:.0f}-{XTX_FLOOR[1]:.0f}, SHORT = below; PASS 120 = the 120 fps aim met "
+         f"(XTX {fps.AIM_FLOOR:.0f}+; projectors at 120 Hz, Chris 15 Dec 2026).", ""]
     L += ["## Summary", "", "| Run | Basis | Average fps | 1 % low | 0.1 % low | Worst frame ms | Worst bin (1 % low) "
           "| 3080 at worst bin (ESTIMATED) | Verdict |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for r in runs:

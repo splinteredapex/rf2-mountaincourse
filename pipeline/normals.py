@@ -214,6 +214,13 @@ def mesh_normals(mesh):
         raw = face_normals(P)
         raw /= np.maximum(np.linalg.norm(raw, axis=1), 1e-12)[:, None]
         vn[idx.ravel()] = np.repeat(raw, 4, axis=0)
+    # a face cut by the contact rings (vcol.split_faces) can have five or six corners, which quads_of leaves out: up to
+    # 16 Dec those corners fell to "straight up" below, so part of a wall was lit as a floor (a pale block on its foot)
+    for f in mesh.f:
+        if len(f) > 4:
+            q = np.asarray([mesh.v[i] for i in f], float)
+            n = np.cross(q, np.roll(q, -1, axis=0)).sum(axis=0)
+            vn[f] = n / max(np.linalg.norm(n), 1e-12)
     for k, val in mesh.vn_given.items():
         vn[k] = val
     bad = np.linalg.norm(vn, axis=1) < 1e-6

@@ -1,7 +1,51 @@
-# Windows stage: findings from the first runs
+# Findings: every run in the game, and the reason for each change to the road
 
-What happened when `docs/windows-toolchain.md` was first run on a Windows PC with rFactor 2. Read
-this with that page. Update it after each in-game test.
+**How to use this file** (added 15 Dec 2026). Append only: one dated section per run in the game or per patch build,
+and a dated entry for every change to the road paint, the road surface or the driving line with its reason
+(CLAUDE.md rule). Newest sections are at the end, just before "Not done yet". The to-do list is `docs/handoff.md`,
+not this file. The file began as the record of the first Windows runs (`docs/windows-toolchain.md`), which is why
+it opens with tool versions.
+
+Sections, oldest first:
+
+- Tool versions
+- Input
+- Commands
+- In the game
+- Fixes, and why
+- Corrections to docs/windows-toolchain.md
+- full-lap-v4 on grip-and-events (PR 8)
+- Run 11 (full-lap-v11 on grip-and-events, 8 Dec)
+- Run 12 (full-lap-v12 on grip-and-events, 8 Dec), interim
+- Run 13 / v14 (8 Dec, Windows owns the project; built locally)
+- Run 14 (8 Dec evening, v14, race-start tests with Chris at the PC)
+- v15 (10 Dec, in ModDev; layout files and road textures only, meshes as v14)
+- v16a (10 Dec, full rebuild; from `docs/reviews/review-v15.md` 2.4 and 4.3)
+- Lap distance 0: the timing gates (10 Dec, from the v15.1 drive and two Fable reports)
+- Reference: the Jim Pearson / Xiang rF2 conversion (Workshop 2261065561), 10 Dec
+- v16b (11 Dec, full rebuild overnight; 2025 dressing and the object budget; `build/lap/CHANGES.md`)
+- 11 Dec: films against the build (reason for the colour and road-data changes)
+- v16q full lap (11 Dec evening, Chris driving; captures `out/capture/drive_20261211_2129_*`, 571 frames)
+- 12 Dec: pit boxes against the pit wall (Chris; not yet run in the game)
+- 0.19.2 full lap (13 Dec evening, Chris driving; captures `out/capture/drive_20261213_2007_*`, 990 stills, 88 sheets in `out/sheets`)
+- 14 Dec: Governor's Bridge, outside of the hairpin and the Nook mouth (Chris: "looks like you could just drive straight and off the edge of the earth")
+- 14 Dec: rule-made signs against the films; side-road stop lines (docs/sign-audit.md)
+- 14 Dec: review-v0.25.0 plan items 3, 4, 6 and 7 (Governor's wall, the Nook blocks, Kate's, Grandstand run-in)
+- 14 Dec: Bray Hill houses, Braddan Bridge railings, painted kerbs (landmarks-top20 items 6, 13, 12)
+- 14 Dec: filling stations, one per site, with their brands; the Spar at Union Mills
+- 14 Dec: review-v0.27.0 findings 4, 7, 8 and 9 (sign pads, Ballacraine stack, the Nook, corner board sketches)
+- 14 Dec: the signs under the lone pads, and the Nook mouth (0.29)
+- 15 Dec: pit exit, timber staging, Braddan and Bray Hill (review-v0.28.0 findings 3, 4, 6, 7, 8; 0.29)
+- 14 Dec: sheet heights, film-clear boards, weak-evidence crowds, banner print (review-v0.29.0 findings 1 and 3; 0.30)
+- 15 Dec: 0.34.1 patch (hedgerow plant card UVs; no full review)
+- 15 Dec: 0.35.1 patch (0.35.0 film-check regressions; no full review)
+- 15 Dec evening: load crash was the audio device, not the track
+- Not done yet
+- For the Python pipeline
+- 15 Dec night: crossfall and banking from the 13 Dec car runs (reason for the road-surface change; test build, branch crossfall)
+
+Chris's three full laps: v16q (11 Dec), 0.19.2 (13 Dec), 0.35.1 (15 Dec; his notes are still to be written down:
+`docs/handoff.md` item 1).
 
 ## Tool versions
 
@@ -1419,12 +1463,198 @@ at the barrier's set-back + 0.5 m, joins short edge pieces at mouths, re-anchors
 cottage (it ran ~48 m late), and draws the Crosby bus bay along the road. Film check like for like vs 0.35.0: 22 fixed,
 0 regressed (97.4 / 88.6 / 20). In game: barriers at 14,110 L, 49,560 R and 54,300 R stand in front of the fences.
 
+## 15 Dec evening: load crash was the audio device, not the track
+
+0.35.1 crashed on load four times with `onFatalError 11` (access violation at `rFactor2 Mod Mode.exe+0x7003cb`), always
+right after the car's sound init; so did a core-only scene, everything on legacy materials, and stock Loch Drummond.
+The trace says `Failed to initialise audio device for OpenAL!` (13 Dec's good run: "Using default device: Headphones
+(2- Arctis 7 Game)"). rF2 crashes loading the car's sounds when Windows has no working default playback device.
+**Check the headset is on (or pick a connected default output) before blaming a build.** The 13 Dec crashes of 0.18.0
+and 0.19.1 hit the same address: the scenery-IBL diagnosis of that night may have been this too (unproven). Bisect
+helpers in `out/scn_bisect/` (not committed). 0.35.1 restored as installed afterwards (92 JSONs, original .scn).
+
+## 15 Dec night: crossfall and banking from the 13 Dec car runs (reason for the road-surface change; test build, branch crossfall)
+
+**The change.** The generator can now bank a bend and set the crown per station (`pipeline/road_crossfall.py`,
+`data/crossfall.csv`, switch `road.crossfall_table`, on; `docs/crossfall.md` has the gates and results). Where no
+`use` row acts the road is bit-identical to `grip-and-events` (MEASURED: the profile-only lap's zc, Z, E, N, off2,
+width and line are identical with the switch off, and with it on everything outside the three places below).
+
+**The reason (CLAUDE.md road-surface rule): new real-world data.** Chris's phone-logger runs of 13 Dec
+(`work/car_runs`, private), read by `tools/car_run_crossfall.py` from the accelerometer and gyro. Half the difference
+of the race and reverse passes is the tilt free of the phone's mount angle and the crown. Only rows that passed the
+gate fixed before the results were seen act: driven both ways and |tilt| > 2 sigma (sigma 0.8-1.0 %). The film
+channel (2022 car film) and a curvature rule for unmeasured bends both **failed** their gates and are off
+(`road.crossfall_film: false`, `road.crossfall_rule: false`). The guides' adverse rows act as in 0.35.1.
+
+**Where the road changed (MEASURED on the built profile; edges relative to the centre line, 0.35.1 in brackets):**
+
+| Map m (with eases) | Place | Peak tilt | Crown | Left / right edge at the peak | Largest height change |
+| --- | --- | --- | --- | --- | --- |
+| 916-994 | bottom of Bray Hill, right-hand sweep | +2.27 % at 965 (falls right) | 2.5 % | -0.008 / -0.174 m (-0.091 / -0.091) | 8.3 cm |
+| 1,785-1,845 | between Selborne Drive and the Quarterbridge braking | +1.94 % at 1,815 (falls right) | 1.74 % | +0.007 / -0.136 m (-0.092 / -0.092) | 10.0 cm |
+| 2,466-2,574 | approach to Braddan Bridge, left-hander | -2.14 % at 2,535 (falls left) | 1.33 % | -0.132 / +0.031 m (-0.095 / -0.095) | 12.7 cm |
+
+- Tilt changes at most 0.114 %/m in these runs (limit 0.15 %/m, ESTIMATED from highway practice). The lap's
+  largest twist, 2.25 %/m, is the existing guide row at the Quarterbridge exit (1,965-1,980), unchanged.
+- The centre line does not move; the lap closes exactly (0 mm); 249 stations of 60,799 change; plan positions,
+  width and line are identical.
+- Vertical load in the lane centres (+/-1.75 m): the right lane at Bray Hill bottom (966 m) +0.075 g (1.29 to
+  1.37 g), the left lane -0.075 g; the lap's extremes are unchanged (-1.39 / 2.53 g). MEASURED on the profile.
+- **Weak result, stated plainly:** 10 of 299 both-way bins passed, no more than chance gives at 2 sigma (4.6 %).
+  Bray Hill (3 bins) and Braddan (6 bins) agree in sign in both directions and are probably real; the single bin at
+  1,815 m is probably noise. The measurement attenuates features under 80 m, so these tilts are lower bounds.
+- The crown at the use rows comes from the two lanes against an assumed 2.5 % mean (ESTIMATED absolute) and has no
+  gate of its own: Braddan's 1.3-1.8 % and 1,815 m's 1.7 % act; Bray Hill's 2.8-3.0 % is clipped to 2.5 % because
+  the generator only lowers the crown.
+
+**The AI file** (same switch): the racing line, grid, pit boxes, garages and aux spots now sit on the true plane,
+including the guides' adverse tilt that 0.35.1 ignored; `wp_normal` leans with the bank. Pit boxes come down 9.8 cm
+and garages 28.5 cm onto the strip (0.35.1 floated them). AI lap 18:55.6 against 18:55.2, all at the guide rows
+(up to 7.6 km/h slower at Sky Hill). Off restores the 0.35.1 `.aiw` byte for byte (MEASURED by the generator step).
+
+**Checks on the built test lap** (worktree `build/lap`, not numbered, not exported; section 1 OBJs against the
+main checkout's 0.35.1, changed stretch 880-2,620 m and a control stretch 3,000-4,500 m; `out/crossfall/geom_*.json`):
+- Road vertices moved only at 916-2,574 m, at most 12.7 cm; no vertex moved in plan; none elsewhere in section 1.
+- Paint sits 8.0 mm above the road (1st-99th percentile 7.49-8.51 mm on the changed stretch; 0.35.1 7.49-8.50).
+- Road edge against the verge, kerb and mouth meshes: every matched boundary vertex has a 0.0 mm step before and
+  after; unmatched boundary vertices 126 before and after (the same junction mouths). Kerbs and pavements keep their
+  118.8 mm upstand (the largest moves by 1.7 mm with the bank). Side-road vertices next to the road: unchanged.
+- AI waypoints on the road surface: within 0.53 mm before and after.
+- Budgets: RaceSurface and Markings triangles in the worst view are unchanged (76,256 and 7,004). Worst view
+  1,249,967 triangles and 883 objects against 1,274,643 and 911 in 0.35.1: that drop is race-day life off on
+  `grip-and-events`, not crossfall. Textures were not built. Warnings as before.
+
+**What Chris should feel** (drive these, not the whole lap):
+1. **Bray Hill bottom, 920-990 m:** the road falls a little to the right through the right-hand sweep at the
+   bottom; the compression feels slightly heavier on the right side of the road, lighter on the left.
+2. **About 1,815 m, before the Quarterbridge braking:** a slight fall to the right for about 60 m. If it feels like
+   a twitch with no reason, that is the probably-noise bin: say so and it is held.
+3. **Approach to Braddan Bridge, 2,470-2,570 m:** the road falls to the left into the left-hander, with less crown;
+   the right edge sits about 13 cm higher than in 0.35.1.
+4. AI cars a little slower through the guides' off-camber places (Sky Hill most), and the pit and garage spots on
+   the ground.
+
+## 15-16 Dec night: crossfall review findings settled (reason for the road-surface change; test build, branch crossfall)
+
+The review of the crossfall branch found that none of its three banked places is safe to apply, and a twist in the
+guides' tilt that 0.35.1 already had. Settled the same night; details and numbers in `docs/crossfall.md`,
+"Post-hoc holds" and "Results".
+
+**The measured banking is withdrawn from the road: every `data/crossfall.csv` row is now `held`.** Reasons, each
+written in the row's note and marked post-hoc:
+- Bray Hill bottom (935-975 m): a race pass restarted there after a stop; the race contribution spikes in the
+  two bins after the restart and the at-rest reading disagrees by about 2 %. Bins within 100 m of an on-course stop
+  are now held.
+- 1,815 m: the tail of the held Selborne plateau, on a straight. The Selborne hold now runs to 1,840 m, and a lone
+  10 m departure is held.
+- Braddan approach (2,495-2,555 m): the race car drove within 1 m of the map line, on the crown, so the crown reading
+  (1.3 %) was a lane artefact and the tilt carries a lane term (sigma 1.56-1.73 % against -2.1 %). Held.
+- Body roll: every first-run use row needed k >= 0 %/g, and the estimators span -7.7 to +7.5 %/g; sigma_k is now 5.89.
+
+**Reason for the one road-surface change that does act (CLAUDE.md road-surface rule): a defect in the generator,
+MEASURED on the built lap, not new real-world data.** The guides' adverse tilt follows its bend through
+tanh(curvature x 300 m), so where a bend changes hand under a guide row the tilt flipped within a few metres:
+Quarterbridge exit -2.94 % at 1,964 m to +2.47 % at 1,968 m, and back from +2.34 % at 1,978 m to -2.24 % at 1,982 m
+(2.25 %/m, about 34 cm of opposite edge lift in 4 m, edge-height second difference 79 mm/m2, the lap's largest; the
+same in 0.35.1). New switch `road.guide_tilt_rate_limit` (on; false restores the flip) limits the guides' tilt to
+0.15 %/m, the table's own limit. It only ever cuts a peak, never raises one.
+
+**Where the road changed against 0.35.1** (MEASURED: RaceSurface vertices of all 13 sections of the test build against
+the main checkout's 0.35.1; every vertex matched in plan within 1 cm; `out/crossfall/road_vs_0351.json`):
+
+| Map m | Place | Before (0.35.1) | Now | Largest height change |
+| --- | --- | --- | --- | --- |
+| 1,900-2,099 | Quarterbridge exit (guide row 1,960-2,060) | flip -2.9 / +3.0 / -3.0 % in 4 m steps | ramp through zero, +1.0 % at most between the two adverse stretches; -2.8 % kept before, -2.9 % after | 15.8 cm (320 vertices) |
+| 38,800-38,999 | Whitegates (guide row 38,800-38,900) | -2.2 to +3.0 %, 0.48 %/m | -0.8 to +2.9 %, 0.15 %/m | 5.3 cm (136 vertices) |
+| 54,200-54,399 | Keppel Gate (guide row 54,220-54,300) | 0.17-0.18 %/m | 0.15 %/m | 0.5 cm (67 vertices) |
+
+Everything else: under 1 mm. Centre line, plan, width and the start-line closure: unchanged (MEASURED,
+`build/lap/centreline.csv` x, y, z, width and map station identical to 0.35.1). The lap's largest tilt rate is now
+0.15 %/m (was 2.25). The first branch build's changes at Bray Hill, 1,815 m and Braddan are gone.
+
+**The AI file:** pit, garage and aux spots on the strip now have their own switch, `road.pit_spots_on_plane` (on;
+false = 0.35.1 heights, 10-29 cm above the strip), so `crossfall_table` off/on compares only the crossfall.
+MEASURED against the first branch build: lap waypoint positions, pit, garage, grid and aux spots identical; 73
+`wp_normal` change (the withdrawn banking and the Quarterbridge, Whitegates and Keppel Gate ramps). Against 0.35.1:
+PitPos 11 of 11 lower by up to 9.8 cm, GarPos 33 of 33 by up to 28.5 cm, 2 aux spots by 9.8 cm, onto the strip;
+524 `wp_normal` lean with the guides' tilt and the crown. AI lap 18:55.6 (0.35.1 18:55.2).
+Build checks: worst 180-degree view 1,249,963 triangles, 883 objects (first branch build 1,249,967 and 883);
+collision 1,414,938 triangles in 3,153 objects; warnings as before. `python -m pytest -q tests`: 329 passed, 1 skipped.
+
+**What Chris should feel** (drive these, not the whole lap):
+1. **Quarterbridge exit, 1,960-1,990 m:** no sideways jolt as you leave the roundabout; the off-camber is still there
+   before and after. If the exit felt like a jolt in 0.35.1, this is the fix: say whether it is gone.
+2. **Whitegates, 38,800-38,900 m:** the change of camber through the bend is smoother.
+3. Bray Hill bottom, 1,815 m and the Braddan approach are as in 0.35.1 again (the first branch build banked them).
+
+## 17 Dec: the road from Chris's 16 Dec lap both ways (reason for the surface, banking and line changes; test build, not exported)
+
+**Reason (CLAUDE.md road-surface rule): new real-world data.** A whole lap in each direction with the phone logger. Record,
+tests and limits: `docs/car-run-20261216.md`. Chris approved the crests, the banking and the bend below Kate's on cards,
+17 Dec.
+
+- **Heights:** crests and dips from the accelerometer; 29 guessed ones dropped. Lap-wide height change 0.35 m RMS, 1.53 m at
+  most (47,970 m). Vertical g at the build's speed: 0.136 RMS, was 0.164 with the guesses on top of the measured road.
+- **A step at the start line**, found and fixed before the build: the new solve treated the lap as open-ended and left 0.6 m
+  between its ends (3 g at 240 km/h). It now solves the lap as a loop.
+- **Banking:** 25 bends, 3.84 km including ramps, 5.9 % at most, never faster than 0.15 %/m.
+- **Line:** two places moved, nothing else (MEASURED against 0.35.1): Ginger Hall 32,435-32,669 m by up to 1.25 m, below
+  Kate's 54,565-54,709 m by up to 1.34 m.
+- **Surface:** Waterworks, Whitegates approach and 13th Milestone approach are plain (measured smooth); 20,800-21,200 m bumpy.
+- **AI:** lap 18:45.1 (the 15 Dec branch build 18:55.6): banking and gentler crests. Its flat-out zone at Ballacrye moved to
+  the measured crest; without that it lifted by 12 km/h there.
+- **Test build** (main code of 17 Dec, own worktree, no textures or packaging): worst 180-degree view 1,271,430 triangles and
+  886 objects (2,250 m); film check 97.4 / 88.4 / 20 runs (0.35.1: 97.4 / 88.6 / 20); nothing new stands in the road
+  (`tools/road_clear_check.py`: the same 7 small overlaps as 0.35.1).
+- **Film check fix:** it read 501 of the new stone-topped walls at half their height, because the stones crowd the top with
+  vertices. Fixed in `tools/film_check.py`. About 110 of those walls still read short of the film's class: open.
+
+**What Chris should feel** when this is exported: Ballacrye's crest 150 m later; no jump at Black Dub (say if that is wrong);
+Barregarrow with one clean dip; gentler crests almost everywhere; support from the road in Creg-ny-Baa, Windy Corner,
+Brandish, Hillberry and the Verandah; a tighter left below Kate's.
+
+## 17 Dec, later: measurement before driver notes (reason for more surface and camber changes; not exported)
+
+**Reason: Chris's rule** (`CLAUDE.md`, `docs/decisions.md`): the notes are mostly from bikers, and the rigs race four-wheeled
+cars of every type and speed, so they are not valid for road design. What still rested on them after the entry above:
+
+- **Short bumps:** 13 the car crossed both ways without a trace and 2 felt in one direction only are gone. Eight stand where
+  the car felt them (sizes ESTIMATED). Ballaugh Bridge stays: its jump is sized from film of a car.
+- **Adverse camber:** every guide row is off (`config/track.yaml` `camber.guide_rows`; `all` restores them) but Selborne Drive,
+  which the 13 Dec runs measured. The Quarterbridge exit, Appledene, Black Dub, Sarah's Cottage, Douglas Road Corner, Glen
+  Tramman, Sky Hill and Whitegates are on the plain crown. No reading at Glen Tramman: plain because nothing is measured.
+- **Bumpy surface:** only the nine stretches (6.6 km) the car measured as the roughest fifth of the lap. New against 0.35.1:
+  Westwood, Kirk Michael, Ballaugh, before and after Ballacrye, Parliament Square to May Hill.
+- **Not changed:** grip, which nothing has measured (Chris, 17 Dec: keep all the zones). The high-grip, polished and damp stretches still come from the
+  films and guides.
+
+Test build again (own worktree): worst view 1,271,442 triangles and 882 objects;
+AI lap 18:44.1. Frame rate not measured.
+
+## 17 Dec, later still: short bumps with their own size (reason for a surface change; test build, not exported)
+
+Chris: "Why would we add a fixed size to bumps?" The eight short bumps built that morning were sized from the g a car felt
+at an assumed speed. Reason for the change: a bump is a shape in the road, and the recording can give it.
+
+- **MEASURED**: 29 bumps, 6 to 38 mm, worked back from the jolts of both lanes through the car's own springs and wheelbase
+  (`tools/car_run_bumps.py`, `data/measured_bump_shapes.csv`, switch `elevation.measured_bumps`). No speed in them.
+- **Gone**: the eight speed-sized lips. Ballaugh Bridge stays, sized from film (ESTIMATED).
+- **Not built**: 11 places where the two lanes differ, 8 felt in one direction only.
+- **Not a clean pass**: two of the four marks set beforehand were missed, and the method was adjusted after that.
+  Chris chose "on, marked provisional". Table and limits: `docs/car-run-20261216.md` 1b.
+- **Test build**: all 29 stand in the built road at 92 to 102 % of their size; worst view 1,271,442 triangles / 882 objects;
+  AI lap 18:44.0; `road_clear_check.py` finds 3 overlaps of 0.10 m, all yellow barriers. Frame rate not measured.
+- **To check in the game**: 18,725 m, 42,065 m, 42,400 m and the Bungalow tram crossing (49,648 m) should be felt, not jumped.
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.
 - Driving checks 4c to 4g on the v4 build.
 
 ## For the Python pipeline
+
+Dated reasons for changes to the road paint and layout, newest last, then the historical list.
 
 12 Dec: road paint re-stationed with the film survey (reason: s2/s3 paint rows sat 72-185 m from the film's place;
 give-ways re-snapped). 414 paint rows moved more than 3 m (s1 69, s2 275, s3 66, s4 4; most 186 m, at Barregarrow):
@@ -1486,6 +1716,12 @@ without a history row when accuracy_check fails.
 Items 1-5 below are all in the pipeline (checked 15 Dec: `RealRoadTD="natural"`, `wp_pathinfo2` with time and speed,
 `autogengridf=(-1.0, ...)` and the BLOCK path, the RDLT start lights, the stock header keys and `[AUX]`); kept for the
 record.
+
+### Historical: the list from Runs 5 to 7 (8 Dec)
+
+Kept for the record. Items 2 to 5 were built in v6 to v12 (see the race-start notes in
+`docs/history/handoff-log-to-20261215.md`); item 1 (`.wet` presets) was not checked on 15 Dec.
+New generator work goes in `docs/handoff.md`, not here.
 
 No generated file was edited by hand. Needed from the cloud build:
 

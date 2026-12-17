@@ -359,6 +359,12 @@ def cell_heights(g, o, z):
             face = solid & (o <= o0 + WALL_FACE_BAND_M)
             if face.sum() >= 3:
                 foot = float(np.percentile(z[face], 5)) + 0.2
+        elif want == "wall":
+            # 17 Dec: walls topped stone by stone (scenery.stone_walls) crowd the top with vertices in the same way: 501
+            # cells read half their height (36,830 L 0.62 m, its mesh stands 1.2 m). The lower of the two feet.
+            face = solid & (o <= o0 + WALL_FACE_BAND_M)
+            if face.sum() >= 3:
+                foot = min(foot, float(np.percentile(z[face], 5)) + 0.2)
         fr = sel & (g == "fringe")
         if fr.sum() >= 4:
             top = max(top, float(np.percentile(z[fr], 95)) - FRINGE_HALF_COVER)

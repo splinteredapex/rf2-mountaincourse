@@ -10,7 +10,9 @@ draw range that is not behind the car.
 | Texture memory | 3 GB (Chris, 13 Dec 2026; was 1 GB, before that 256 MB) | All textures of the lap; they are shared, so this does not change round the lap |
 
 **The TT rig (Sim Centre owner via Chris, 11 Dec 2026):** RTX 3080 10 GB (Chris, 11 Dec: assume 10 GB), Ryzen 7 5800X3D, three
-1080p projectors at 120 Hz, 5760 x 1080 in all. **Target: 120 fps on the rig** (8.3 ms a frame). Against the test PC
+1080p projectors at 120 Hz, 5760 x 1080 in all (confirmed by Chris, 15 Dec 2026). **Target (Chris, 15 Dec 2026): a
+steady 60 fps is pass/fail (16.7 ms; divides 120 Hz evenly), 120 fps (8.3 ms) is the aim** wherever switches reach it
+without losing looks. Against the test PC
 (RX 7900 XTX, 9800X3D, three 2560 x 1440 screens, 7680 x 1440), estimated, not measured:
 - GPU about even: the rig draws 56 % of the test PC's pixels on a card about 60 % as fast.
 - CPU the tight part: the 5800X3D is about 20-30 % slower a thread, and rF2's draw calls and physics run on few
@@ -64,9 +66,10 @@ fact: `python windows/fps.py --capture out/capture/<run>` (`--state out/rf2_stat
 3080 range per km. The PresentMon reader (`windows/fps.py`) takes the 2.x columns (`CPUStartDateTime`, `FrameTime`)
 as well as the v1 ones (`TimeInDateTime`, `MsBetweenPresents`), from 14 Dec 2026.
 
-**Pass mark:** 60+ fps on the Sim Centre rigs (RTX 3080) reads as **100-110 fps on the test PC** (review-v16w), on
-the 1 % lows at the worst places: PASS at 110 or more, MARGINAL 100-110, SHORT under 100. The summary judges the
-worst 500 m and the whole lap. (The older 160 fps mark above was for 120 fps on the projector rig.)
+**Pass mark:** a steady 60 fps on the Sim Centre rigs (RTX 3080, projectors at 120 Hz) reads as **100-110 fps on the
+test PC** (review-v16w), on the 1 % lows at the worst places: PASS at 110 or more, MARGINAL 100-110, SHORT under 100.
+**Aim:** 120 fps on the rig, about 200-220 fps on the test PC (same factor; the older 160 fps mark above used a
+smaller one). The summary judges the worst 500 m and the whole lap.
 
 ## What keeps the numbers down
 
@@ -192,6 +195,7 @@ Every piece has its own switch; set it off and rebuild (or re-run the step named
 | 4 contact darkening, ground | `scenery.contact_ao.enabled` (course.yaml) | Ground vertex colour darkened near the feet in `build/<section>/contact_feet.npz` | No darkening (rebuild) |
 | 3 near detail | `scenery.near_detail.enabled` (+ `hedges`, `walls`, `tufts`) (course.yaml) | Field hedges and rural stone walls: rich LOD0 (section rows, ragged rounded hedge tops; battered walls with copings from the film notes), today's plain shape as LOD1. Needs `performance.lod` on | Plain shape in LOD0 only, as before (rebuild) |
 | 3b near detail v2 (15 Dec) | `scenery.near_detail.walls.detail_v2` (+ `edge_coping`, `moss`, `village`, `pier_caps`), `scenery.house_types.extras` (+ one key a part) (course.yaml) | On-edge stone copings, mossy feet, LOD0 for rendered/white/brick walls, pier caps; porches, lintels, aerials, dishes, plates, planters, bins, cars on drives (docs/scenery.md). Douglas worst view +20k triangles, +6 objects | As 0.32, byte for byte (rebuild) |
+| 3d stone wall tops (16 Dec) | `scenery.stone_walls.enabled` (course.yaml) | Coping stones one by one on bare stone walls (`docs/stone-walls.md`). Lap walls: LOD0 +0.24 M triangles (+10 %), LOD1 -0.08 M, +62 objects; worst view 1.27 M, 886 objects. fps not measured. Lever: `performance.lod.kinds` Walls `switch_m` | As 0.35.1 (rebuild) |
 | 3c woods at every detail level (15 Dec) | `horizon.shells_beyond_cards.cards_every_level` (course.yaml) | `TreesFar` crown cards drawn at every Track Detail (`VisGroups=(32)`, was High+) while the far shells nearer than their reach are cut, so Medium and Low keep the woods 80-150 m off the road (230 m in the far_tree_cards zones). Lap worst view (0.33.0 objects): Low and Medium +34,824 triangles, +25 objects; Medium stays below High (High and Full unchanged). TreesFar alpha 0.4-3.3 screens at the woodland stations (Braddan 3.3, Glen Helen 2.4, Governor's 2.2) | TreesFar at track.yaml's level (High) (rf2_files only) |
 | 5 road maps | `pbr.road.maps` (materials.yaml) | groove, wet, details, marble switched on; wheel tracks 0.3 | Drop a map from the list (`build_mod.py --skip-gmt`) |
 | 6 fog and haze variants | `scene_fog.variants`, `sky_variants` (track.yaml) | `build/lap/rf2/variants/`: A/B layout files for `windows/layout_only.py` | Default `.scn`/`.gdb` are v16u's |
@@ -210,7 +214,8 @@ fog shows, lower `horizon.far_land.haze_strength`, or the far land is hazed twic
 
 ### Rig settings for the Sim Centre (the track cannot set these; estimated, to confirm on the rig)
 
-Target from 13 Dec: a steady 60+ fps on an RTX 3080 at triple 2560 x 1440 (16.7 ms a frame). Player-side: HDR profile
+Target (Chris, 15 Dec 2026): a steady 60 fps pass/fail, 120 fps aim, on an RTX 3080 driving three projectors at
+120 Hz, 5760 x 1080 (16.7 ms / 8.3 ms a frame). Player-side: HDR profile
 as the game's default (`player.JSON` "Enable Legacy HDR Profiles": false), Track Detail Full (High if short),
 `Auto Detail Framerate` 60 as a safety net, Shadows Medium (casters are grouped so Medium sheds the small ones),
 MSAA 2x before 4x at 7680 x 1440 (alpha-tested foliage is the pixel cost).

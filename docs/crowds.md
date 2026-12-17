@@ -1,5 +1,9 @@
 # Race-day crowds and life (v13)
 
+> **Off by default since 15 Dec 2026** (Chris, after his 0.35.1 lap: "not adding any immersion due to their low
+> quality"): `config/crowds.yaml` `enabled: false`, `config/dressing.yaml` `race_day.life: false`. Race barriers,
+> boards, padding and flag panels stay. No work on this area until Chris asks; this page is kept for then.
+
 `pipeline/crowds.py`, knobs in `config/crowds.yaml`, spots in `data/viewing_spots.csv`. It runs at the
 end of the trackside dressing (`pipeline/dressing.py`), so it fills what walls, hedges and furniture
 leave free. Crowds, marshals, flags, car parks and campsites are race-day items (`scenery.race_day`);

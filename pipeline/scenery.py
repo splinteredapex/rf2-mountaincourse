@@ -40,6 +40,7 @@ from styles import ATLAS, SPECIES, FAMILY_RGB, family_of, paint_house, window_uv
 from markings import GIVE_WAY_CLASSES, Paint
 import landmark_models as lm_
 import house_types
+import stone_walls
 import street_furniture as sf
 import signs as road_signs
 import surface_check
@@ -4856,7 +4857,9 @@ class Scenery:
                 # ESTIMATED: each base's height, the 6 cm.
                 bh_ = min(ib_, h - 0.5)
                 if bh_ >= 0.15:
+                    self._plain_stone_top = True             # its top is under the leaves: no coping stones (stone_walls)
                     self._wall(lay, d, bh_, max(w - 0.12, 0.3), "stone_wall", surface, P, kind="Walls", base=base, clumps=False)
+                    self._plain_stone_top = False
                     self.stats["ivy_stone_base_m"] = self.stats.get("ivy_stone_base_m", 0) + \
                         int(float(np.sum(np.linalg.norm(np.diff(np.asarray(d, float)[:, :2], axis=0), axis=1))))
                     return self._wall(lay, d, h - bh_, w, mat, surface, P, kind=kind, base=base + bh_, clumps=clumps)
@@ -4935,6 +4938,9 @@ class Scenery:
         board = mat.startswith(("ad_", "af_ad_")) or mat in ("fence_wire", "fence_heras")
         # rock (a cutting) is shaped and clothed like a bank (12 Dec: it stood as a sheer flat-topped slab, 5 m at Glen Helen)
         rural = mat in ("bank", "stone_wall", "hedge", "rock") and self.c.get("leaf_cards", True)
+        # scenery.stone_walls (pipeline/stone_walls.py): bare stone walls topped stone by stone, as the films show them
+        tops_ = rural and mat == "stone_wall" and w > 0.2 and len(d) > 1 and not getattr(self, "_plain_stone_top", False) \
+            and bool(stone_walls.settings(self.c)["enabled"])
         s_all = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
         hk = np.full(len(d), float(h))
         top_m = m
@@ -4964,6 +4970,10 @@ class Scenery:
             ph = rng_for(("wall", *seed_)).uniform(0, 2 * np.pi, 3)
             hk = h * (1 + 0.10 * np.sin(2 * np.pi * s_all / 13.0 + ph[0]) + 0.06 * np.sin(2 * np.pi * s_all / 5.3 + ph[1])
                       + 0.03 * np.sin(2 * np.pi * s_all / 2.1 + ph[2]))
+            if tops_:
+                # 16 Dec (Chris: "the shape is not realistic, especially the top"): no film frame shows a stone wall whose top
+                # waves by 0.2-0.3 m over 5-13 m, as these sines draw it; a few per cent, the stones give the rest
+                hk = h * stone_walls.top_wander(d[:, 0], d[:, 1], float(stone_walls.settings(self.c)["height_vary"]))
             if getattr(self, "_level_top", False) and mat == "stone_wall":
                 # a built wall with a level mortar coping (track.yaml grandstand.exit_wall.level_top): the start-line wall
                 # waved 0.2-0.3 m in 0.30.0 where the film's top is level (2023 14.06 s). 1 % of wander keeps it hand-built
@@ -5164,7 +5174,7 @@ class Scenery:
             # ground under each point plus a hand-built wander (the 0.32.0 Handley's end: a wavy-topped slab)
             hk = np.maximum(np.asarray(tz_, float) - z, 0.3)
         ridge = None
-        if rural and mat == "stone_wall" and w > 0.2 and self.c.get("wall_ridge", True):
+        if rural and mat == "stone_wall" and w > 0.2 and self.c.get("wall_ridge", True) and not tops_:
             # Manx stone walls end in a rounded mortar cap or stones on edge, not a planed slab (makeover #16):
             # a ridge 8-14 cm above the edges, wandering along the wall. ESTIMATED from film frames.
             rr_w = rng_for(("wall_ridge", *seed_))
@@ -5181,6 +5191,13 @@ class Scenery:
             if float((np.abs(o_r) - self.half[i_r]).min()) > float(nd_["reach_m"]):
                 near_ok = False
                 self.stats["near_detail_beyond_reach"] = self.stats.get("near_detail_beyond_reach", 0) + 1
+        if tops_ and near_ok and (nd_.get("walls") or {}).get("enabled", True):
+            # both levels of the wall, in its own module. Beyond reach_m the plain box below, flat-topped (no ridge)
+            i_s, o_s, _ = surface.station_offset(d[:, 0], d[:, 1])
+            stone_walls.draw(self, lay, kind_, mat, d, z, hk, w, sg_f, "L" if float(np.median(o_s)) > 0 else "R",
+                             self.st[np.minimum(i_s, len(self.st) - 1)], P, seed_, tint=getattr(self, "_wall_tint", None),
+                             off=np.abs(o_s) - self.half[i_s])
+            return
         near_h = near_ok and shaggy and (nd_.get("hedges") or {}).get("enabled", True)
         near_w = near_ok and ridge is not None and not shaggy and not bank_round and (nd_.get("walls") or {}).get("enabled", True)
         v2_ = wall_v2(self.c)
@@ -9362,6 +9379,9 @@ def write_obj(path: Path, lay: Layer, colours: dict, suffix: str = ""):
                     base_mat == "moor_bank":   # hedge and bank faces carry their own metre UVs (continuous along the hedge);
                 given = [tuple(t) != (0.5, 0.5) for t in mesh.vt]          # tops and ends keep the projection
                 vt = [mesh.vt[i] if given[i] else tuple(vt[i]) for i in range(len(mesh.v))]
+            if base_mat in ("stone_wall", "wall_moor") and name.startswith("Walls"):
+                vt = [(a[0] - stone_walls.OWN_U, a[1]) if a[0] > stone_walls.OWN_U / 2 else tuple(b) for a, b in zip(mesh.vt, vt)]
+                # the coping stones wear one stone of the texture each (stone_walls.RECTS); every other face is projected
             if len(vt) != len(mesh.v):             # v and vt share indices: keep them in step whatever happened
                 print(f"WARNING {oname}: {len(mesh.v)} vertices but {len(vt)} UVs; padded")
                 vt = (list(vt) + [(0.5, 0.5)] * len(mesh.v))[:len(mesh.v)]

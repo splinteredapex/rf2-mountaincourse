@@ -460,7 +460,7 @@ landmarks:
     # sees it, white chairs among them; yellow crowd barriers with people at the Governor's Road side, left of the island;
     # (1238.0-1239.0 s) cones and a red board closing the Bemahague Road carriageway at the split's nose. ESTIMATED: the
     # exact spots, the chair count, the closure's place on our road (the side carriageway itself is not built).
-    marshals: {enabled: true, from_deg: -106, to_deg: -78, radius_m: 11.8, count: 5, chairs: 3}
+    marshals: {enabled: false, from_deg: -106, to_deg: -78, radius_m: 11.8, count: 5, chairs: 3}
     crowd_barrier: {enabled: true, from_deg: -4, to_deg: 55, radius_m: 12.6, people: 6, people_back_m: 0.6}
     closure: {enabled: true, station_m: 59836, side: L, beyond_m: 1.2, cones: 4, cone_every_m: 1.6, board: true}
     rim_wall: {enabled: true, height_m: 1.0, thick_m: 0.45, look: stone_wall, course_gap_m: 2.0}   # the far side's low wall, on a skirt down to the ground

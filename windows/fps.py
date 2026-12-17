@@ -48,6 +48,7 @@ GAME_EXE = "rFactor2 Mod Mode.exe"
 SESSION = "TestBedFps"                  # our own ETW session name, so a stale one can be stopped by name
 BIN_M = 500.0
 FLOOR = (100.0, 110.0)                  # test-PC fps for 60 on the rigs (docs/performance.md)
+AIM_FLOOR = 220.0                       # test-PC fps for the 120 fps aim on the rigs (Chris, 15 Dec 2026; 120 x 1.83)
 # Named places: (label, pace-note corners whose stations bound it, metres before the first, metres after the last)
 PLACES = [("Quarterbridge", ["Quarterbridge"], 400, 150),
           ("Glen Helen", ["Glen Helen"], 400, 150),
@@ -264,6 +265,8 @@ def places_built():
 def verdict(fps):
     if not np.isfinite(fps):
         return "no figure"
+    if fps >= AIM_FLOOR:
+        return "PASS 120"           # the 120 fps aim met even at the slow end of the 3080 estimate
     if fps >= FLOOR[1]:
         return "PASS"
     return "MARGINAL" if fps >= FLOOR[0] else "SHORT"

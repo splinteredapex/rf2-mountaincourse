@@ -2,6 +2,17 @@
 
 Checked 6 December 2026. Licences change, so re-check before a public release.
 
+**Updated 15 December 2026** (framework review). What changed since the 6 Dec check:
+- **Mapillary is not used at all** (Chris, 13 Dec 2026), not even as reference.
+- **Google Street View:** Chris sends his own screenshots of single places (signs, junctions, buildings) and they
+  are used as reference for observation only: never committed, never traced, nothing copied into the track. That is
+  the practice since 13 Dec and it differs from the 6 Dec verdict in the table below ("don't use, even to check").
+  The terms question is open: decision card 5 in `docs/reviews/framework-review-2026-12-15.md`.
+- **Films** are now the primary source for the roadside (CLAUDE.md), still reference only: `docs/film-survey.md`.
+- **LiDAR:** Chris decided "no paid LiDAR" on 10 Dec; the question is asked again in
+  `docs/real-world-data-plan.md` (a corridor only), which is now the plan for new data. The "Build plan" section
+  below is the 6 Dec plan and is kept for the record.
+
 **The one rule that makes most of this legal:** commercial aerial imagery (Esri, Bing, Mapbox) may be
 traced **only to add data to OpenStreetMap**. So everything we trace goes into OpenStreetMap first,
 and the build reads it back out under the ODbL. That gives us road edges, walls, hedges and kerbs
@@ -21,7 +32,7 @@ from 0.3 to 0.5 m imagery, legally, and improves the map for everyone.
 | **ESA WorldCover 2021** | Land cover classes, 10 m (tree, grass, crop, built, water) | CC BY 4.0 | Yes, for ground textures | Yes |
 | **Microsoft ML building footprints** | Fills buildings OSM lacks | ODbL (via Overture) | Yes | Yes: 29 % of island buildings |
 | **Sentinel-2 imagery** | Real ground colour at 10 m, by season | Free, attribution ("Contains modified Copernicus Sentinel data") | Yes, for terrain colour tint | Not yet |
-| **Mapillary** street photos | Visual reference for walls, signs, kerbs | Photos CC BY-SA 4.0. Deriving map data allowed for OSM | Yes as reference. Pixels only with attribution + share-alike | Host blocked. Chris to check coverage on mapillary.com |
+| Mapillary street photos | Visual reference for walls, signs, kerbs | Photos CC BY-SA 4.0 | **No** (Chris, 13 Dec 2026) | n/a |
 | **Geograph** photos | Georeferenced photos of the island, every 1 km square | CC BY-SA 2.0 | Yes as reference | Covers the Isle of Man. Host blocked from the cloud |
 | **Wikimedia Commons** | Landmark photos, UK traffic sign drawings | Mixed, mostly CC BY-SA. Signs: Crown copyright, free to reproduce accurately | Yes | Host blocked from the cloud |
 | **UK Traffic Signs Manual / TSRGD** | Exact sign and road marking dimensions | Crown copyright, Open Government Licence | Yes | n/a. Island uses UK-pattern signs |
@@ -30,8 +41,8 @@ from 0.3 to 0.5 m imagery, legally, and improves the map for everyone.
 | **Chris's own photos and video** | Exact look of walls, kerbs, signs, race furniture; photo textures | Ours | **Yes, best source of all** | n/a |
 | **Onboard lap videos (YouTube)** | What is beside the road, corner by corner | Someone else's copyright | Reference only: never use frames as textures | Handled in another thread |
 | FABDEM (bare-earth 30 m) | Terrain without trees and roofs | CC BY-NC-SA. Commercial use needs a Fathom licence | **No**: the Sim Centre is a business. We get the same effect by subtracting canopy height from GLO-30 | n/a |
-| Google Maps / Earth / Street View / 3D Tiles | Everything | Terms forbid creating content from it, including tracing and 3D models | **No.** Don't use, even to check, for the Mountain Course | n/a |
-| IoM Government LiDAR (Bluesky 2013) | 0.5 to 2 m terrain | Commercial | Only if the Department of Infrastructure licenses it | n/a |
+| Google Maps / Earth / Street View / 3D Tiles | Everything | Terms forbid creating content from it, including tracing and 3D models | **No tracing, no 3D, no pixels.** Since 13 Dec: Chris's own screenshots as reference only (see the update above; card 5) | n/a |
+| IoM Government LiDAR (Bluesky 2013) | 0.5 to 2 m terrain and surface models | Commercial | Only if licensed: `docs/real-world-data-plan.md` source 2, card 2 | n/a |
 | Copernicus Small Woody Features | Hedgerow maps | Free, but no Isle of Man coverage found | No. Canopy Height v2 does the job | n/a |
 
 ### What OpenStreetMap already has on the island (Overture release 2026-11-18)
@@ -102,7 +113,7 @@ cancelled; one anticlockwise ride would fix that. Fusing GPX rides needs `drives
 | Walls and hedges | OSM (4,224 walls, 1,806 hedges) + Canopy Height v2 + tracing | OSM line where it exists. Where it doesn't, a long thin strip in the canopy map 1 to 3 m tall along the road = hedge |
 | Trees | Canopy Height v2 | Place trees at canopy peaks, scaled to measured height. Woods from WorldCover |
 | Buildings | Overture footprints | Height and roof from building type (house: 2 storeys, pitched). Hand-built hero buildings for landmarks |
-| Building appearance | Own photos, Geograph, Mapillary (reference) | Manx render, slate roofs, stone: a small set of CC0/own materials picked per building type |
+| Building appearance | The films, own photos, Geograph (reference) | Manx render, slate roofs, stone: a small set of CC0/own materials picked per building type |
 | Signs and street furniture | OSM points + Traffic Signs Manual + onboard | Generated from OSM; sign faces from Crown copyright drawings |
 | Road heights before Chris has driven a section | Shared cyclist GPX files | `import_gpx.py`, fused with the drives |
 | Terrain beyond 30 m | GLO-30 minus canopy + drives | Subtract canopy height (it is a surface model with trees in it), force the road corridor to the drive profile, blend outwards |

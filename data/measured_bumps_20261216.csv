@@ -1,0 +1,157 @@
+map_station_m,peak_g,local_g,speed_kph,direction,passes,place,existing_event,confidence
+445,0.24,0.082,46,race,1,Start line (Glencrutchery Road) +445 m,Top of Bray Hill (crest),low
+775,0.23,0.073,56,race,1,Bray Hill -193 m,,low
+985,0.24,0.096,46,race,1,Bray Hill +17 m,Bottom of Bray Hill (compression),low
+1035,0.26,0.104,58,race,1,Bray Hill +67 m,Bottom of Bray Hill (compression),low
+1285,0.28,0.09,62,both,2,Bray Hill +317 m,Ago's Leap (crest),med
+1310,0.29,0.088,60,reverse,1,Selborne Drive -330 m,Ago's Leap (crest),low
+1995,0.21,0.057,45,race,1,Quarterbridge +47 m,,low
+2895,0.24,0.081,54,reverse,1,Braddan Bridge +269 m,,low
+2950,0.26,0.094,59,reverse,2,Braddan Bridge +324 m,,high
+3405,0.22,0.064,30,reverse,1,Snugborough -457 m,,low
+3515,0.21,0.071,55,race,1,Snugborough -347 m,,low
+3585,0.21,0.058,45,reverse,1,Snugborough -277 m,,low
+3745,0.27,0.067,53,reverse,1,Snugborough -117 m,,low
+3815,0.26,0.08,56,both,2,Snugborough -47 m,,high
+4025,0.28,0.083,56,race,1,Union Mills -159 m,,low
+4130,0.42,0.084,57,race,1,Union Mills -54 m,,low
+4275,0.31,0.103,50,both,2,Union Mills +91 m,,high
+4685,0.28,0.078,65,reverse,1,Ballahutchin -165 m,,med
+4755,0.24,0.083,68,race,1,Ballahutchin -95 m,,low
+4812,0.28,0.078,60,both,3,Ballahutchin -38 m,,high
+5025,0.23,0.081,78,reverse,1,Ballahutchin +175 m,,low
+5175,0.28,0.082,79,reverse,1,Ballahutchin +325 m,,low
+5275,0.22,0.063,57,reverse,1,Ballahutchin +425 m,,low
+5492,0.38,0.068,61,both,2,Ballagarey -448 m,,med
+5535,0.24,0.077,73,reverse,1,Ballagarey -405 m,,low
+5765,0.26,0.061,48,reverse,1,Ballagarey -175 m,,low
+6168,0.29,0.063,47,both,3,Glen Vine -88 m,,high
+6235,0.29,0.076,56,reverse,1,Glen Vine -21 m,,med
+6265,0.2,0.058,47,reverse,1,Glen Vine +9 m,,low
+6380,0.27,0.076,58,reverse,1,Glen Vine +124 m,,low
+6675,0.24,0.065,60,reverse,1,Glen Vine +419 m,,low
+6995,0.2,0.062,53,reverse,1,Crosby -605 m,,low
+8045,0.23,0.085,63,reverse,1,Crosby +445 m,Crosby crest (past the pub) (jump),med
+8495,0.43,0.112,79,both,3,Wagon and Horses -135 m,,high
+8515,0.26,0.088,56,reverse,1,Wagon and Horses -115 m,,low
+8595,0.25,0.083,68,race,1,Wagon and Horses -35 m,Wagon and Horses (jump),low
+8655,0.32,0.088,63,both,2,Wagon and Horses +25 m,Wagon and Horses (jump),high
+9025,0.26,0.084,71,both,3,Highlander -189 m,,high
+9125,0.26,0.088,70,race,1,Highlander -89 m,,low
+9255,0.36,0.083,59,both,2,Highlander +41 m,Greeba Castle entry (bump),high
+10145,0.23,0.088,65,reverse,1,Appledene +165 m,,low
+10385,0.29,0.103,73,reverse,2,Greeba Bridge -255 m,,high
+10815,0.28,0.096,67,reverse,1,Greeba Bridge +175 m,,low
+10975,0.26,0.087,85,reverse,1,Greeba Bridge +335 m,,med
+11975,0.29,0.11,93,reverse,1,Ballagarraghyn +75 m,,low
+12335,0.26,0.079,58,race,1,Ballacraine +71 m,,low
+13955,0.22,0.085,58,reverse,1,Laurel Bank +87 m,,low
+14170,0.31,0.089,60,reverse,1,Black Dub -54 m,,low
+14435,0.39,0.121,86,reverse,1,Black Dub +211 m,,low
+14685,0.27,0.102,72,race,1,Black Dub +461 m,,low
+15025,0.23,0.08,67,race,1,Glen Helen -497 m,,low
+16065,0.3,0.113,75,reverse,1,Creg Willey's Hill -9 m,,low
+17555,0.24,0.089,69,race,1,Sartfell +55 m,Sartfell step (crest),low
+18565,0.4,0.115,94,reverse,1,11th Milestone +253 m,,low
+18725,0.44,0.11,93,reverse,1,Handley's -389 m,,med
+18760,0.28,0.098,85,both,2,Handley's -354 m,,med
+18795,0.26,0.105,99,reverse,1,Handley's -319 m,,low
+19225,0.3,0.097,65,race,1,Handley's +111 m,,low
+20775,0.32,0.125,66,race,1,Barregarrow Bottom -150 m,,low
+20895,0.36,0.139,62,race,1,Barregarrow Bottom -30 m,Bottom of Barregarrow (compression),low
+21075,0.7,0.215,105,reverse,1,Barregarrow Bottom +150 m,Barregarrow climb-out (crest),low
+21485,0.29,0.104,103,reverse,1,13th Milestone -167 m,,low
+21865,0.34,0.102,79,reverse,1,Westwood -167 m,,low
+22155,0.23,0.086,54,race,1,Westwood +123 m,,low
+22230,0.35,0.109,59,both,2,Westwood +198 m,,med
+22545,0.27,0.093,46,race,1,Douglas Road Corner -307 m,,low
+22650,0.48,0.094,41,both,2,Douglas Road Corner -202 m,,med
+23565,0.27,0.102,44,reverse,1,Kirk Michael +628 m,,low
+24465,0.29,0.084,59,reverse,1,Rhencullen -35 m,,med
+24575,0.29,0.1,65,race,1,Rhencullen +75 m,,low
+24755,0.23,0.083,63,reverse,1,Rhencullen +255 m,Rhencullen (jump),low
+25195,0.3,0.093,78,race,1,Rhencullen +695 m,,low
+25595,0.26,0.098,74,reverse,1,Bishopscourt -550 m,,low
+25960,0.25,0.07,75,reverse,1,Bishopscourt -185 m,,low
+26015,0.21,0.075,73,race,1,Bishopscourt -130 m,,low
+26155,0.24,0.077,76,race,1,Bishopscourt +10 m,,low
+26795,0.27,0.094,75,reverse,1,Alpine +415 m,,low
+27305,0.22,0.072,37,race,1,Ballaugh Bridge -169 m,,med
+27365,0.28,0.085,45,both,2,Ballaugh Bridge -109 m,,high
+27405,0.26,0.103,49,reverse,1,Ballaugh Bridge -69 m,,low
+27505,0.46,0.085,42,race,1,Ballaugh Bridge +31 m,Ballaugh Bridge (jump),low
+27595,0.27,0.087,52,race,1,Ballaugh Bridge +121 m,,low
+29355,0.29,0.114,70,reverse,1,Quarry Bends -433 m,,low
+29795,0.26,0.088,75,reverse,1,Quarry Bends +7 m,,low
+30295,0.46,0.128,73,reverse,1,Sulby Straight -438 m,,med
+30625,0.41,0.131,72,reverse,1,Sulby Straight -108 m,,low
+31125,0.41,0.1,62,both,2,Sulby Straight +392 m,,med
+31215,0.26,0.096,57,reverse,1,Sulby Straight +482 m,,low
+31615,0.28,0.076,45,reverse,1,Sulby Bridge -629 m,,med
+31635,0.21,0.074,45,reverse,1,Sulby Bridge -609 m,,low
+31755,0.24,0.076,53,race,1,Sulby Bridge -489 m,,low
+31795,0.2,0.076,58,race,1,Sulby Bridge -449 m,,low
+32285,0.26,0.07,49,race,1,Sulby Bridge +41 m,,low
+32330,0.24,0.073,52,race,1,Sulby Bridge +86 m,,low
+32650,0.3,0.092,57,both,2,Ginger Hall +108 m,,high
+32825,0.31,0.108,58,reverse,1,Kerrowmoar -199 m,,low
+36625,0.28,0.097,68,race,1,Milntown +53 m,,low
+36740,0.28,0.089,58,both,2,Milntown +168 m,,med
+36795,0.22,0.078,59,race,1,Milntown +223 m,,low
+37375,0.27,0.081,40,reverse,1,Schoolhouse -281 m,,low
+37515,0.23,0.083,46,reverse,1,Schoolhouse -141 m,,low
+37655,0.24,0.076,55,both,2,Schoolhouse -1 m,Schoolhouse dip (dip),high
+37715,0.2,0.075,50,reverse,1,Schoolhouse +59 m,,low
+37940,0.23,0.064,48,race,1,Parliament Square -222 m,,low
+38075,0.25,0.09,47,reverse,1,Parliament Square -87 m,,low
+38455,0.33,0.118,50,reverse,1,Cruickshank's +5 m,,low
+38695,0.36,0.093,71,race,1,May Hill +139 m,,med
+39805,0.22,0.052,65,reverse,1,Waterworks -195 m,,low
+40445,0.25,0.083,82,reverse,1,Tower Bends +127 m,,low
+40487,0.36,0.085,81,both,2,Tower Bends +169 m,,high
+40615,0.26,0.101,72,race,1,Tower Bends +297 m,,low
+42035,0.45,0.122,77,both,2,26th Milestone +85 m,,med
+42065,0.45,0.119,79,both,2,26th Milestone +115 m,,high
+42085,0.31,0.119,80,race,1,26th Milestone +135 m,,low
+42235,0.32,0.124,88,race,1,26th Milestone +285 m,,low
+42400,0.31,0.105,93,both,2,26th Milestone +450 m,,high
+42935,0.3,0.09,69,reverse,1,Guthrie's Memorial -131 m,,low
+43455,0.3,0.069,86,race,1,Guthrie's Memorial +389 m,Mountain Mile bridge (bump),low
+43875,0.31,0.108,99,race,1,Guthrie's Memorial +809 m,,low
+43945,0.31,0.114,104,race,1,Guthrie's Memorial +879 m,,low
+44025,0.32,0.119,101,race,1,Guthrie's Memorial +959 m,,low
+45845,0.24,0.087,83,reverse,1,Mountain Box -320 m,,low
+45985,0.31,0.102,83,reverse,1,Mountain Box -180 m,,med
+46225,0.31,0.119,82,race,1,Mountain Box +60 m,,med
+46495,0.31,0.114,81,reverse,1,Mountain Box +330 m,,low
+47475,0.3,0.11,83,race,1,Black Hut +5 m,,low
+48150,0.39,0.116,89,both,2,Verandah +180 m,,high
+48195,0.3,0.113,96,race,1,Verandah +225 m,,low
+48605,0.29,0.105,86,reverse,1,Bungalow Bridge -229 m,,low
+48998,0.29,0.102,88,both,2,Bungalow Bridge +164 m,,high
+49015,0.27,0.1,85,both,2,Bungalow Bridge +181 m,,high
+49355,0.27,0.093,88,reverse,1,Bungalow -239 m,,low
+49648,0.46,0.074,73,both,2,Bungalow +54 m,,high
+50485,0.25,0.093,90,reverse,1,Hailwood's Height -201 m,,low
+51305,0.25,0.092,84,reverse,1,32nd Milestone +481 m,,low
+51375,0.22,0.089,84,reverse,1,32nd Milestone +551 m,,low
+51665,0.3,0.074,72,reverse,1,Windy Corner -547 m,,low
+51805,0.28,0.069,69,reverse,1,Windy Corner -407 m,,low
+52605,0.26,0.064,65,both,2,33rd Milestone -235 m,,high
+52695,0.24,0.091,95,reverse,1,33rd Milestone -145 m,,low
+53995,0.38,0.096,78,reverse,1,Keppel Gate -280 m,,low
+54125,0.26,0.082,82,reverse,1,Keppel Gate -150 m,,low
+54875,0.28,0.112,82,race,1,Kate's Cottage +255 m,,low
+55265,0.28,0.09,90,reverse,1,Creg-ny-Baa -181 m,,low
+55895,0.33,0.111,102,reverse,1,Creg to Brandish run -245 m,,low
+56080,0.26,0.087,78,race,1,Creg to Brandish run -60 m,,med
+56275,0.27,0.096,73,race,1,Gob-ny-Geay -25 m,,low
+58265,0.23,0.083,60,race,1,Cronk-ny-Mona -241 m,,low
+58398,0.28,0.083,65,both,2,Cronk-ny-Mona -108 m,Cronk-ny-Mona step 1 (bump),med
+58535,0.32,0.108,65,reverse,1,Cronk-ny-Mona +29 m,Cronk-ny-Mona top (crest),low
+58975,0.23,0.077,54,race,1,Signpost Corner +85 m,,low
+59285,0.24,0.082,58,both,2,Bedstead +125 m,,med
+59835,0.23,0.062,42,reverse,1,Governor's Bridge -31 m,,low
+60195,0.24,0.08,57,race,1,Governor's Bridge +329 m,,low
+60542,0.26,0.069,55,both,2,Start line (Glencrutchery Road) -257 m,,high
+60595,0.25,0.07,60,both,2,Start line (Glencrutchery Road) -204 m,,med

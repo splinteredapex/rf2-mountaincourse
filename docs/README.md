@@ -1,0 +1,115 @@
+# Docs index
+
+Every doc, with one line on what it is for. Add a line when a doc is added, moved or retired.
+**Living** = kept current. **Record** = written once for a build or a date; true for then, not maintained.
+
+## Start here
+
+| Doc | For |
+| --- | --- |
+| `../CLAUDE.md` | Standing rules. Read first, every session |
+| `handoff.md` | **Living.** Current state, next steps, what waits on Chris, hazards. Read second |
+| `real-world-data-plan.md` | **Living.** The current priority: what real-world data exists or can be had, what each gives, the order of work |
+| `enquiry-mapping-2026-12.md` | **Draft.** The letter Chris sends the Government mapping team (LiDAR, mapping, aerial photos, TT mobile-mapping survey) |
+| `knowledge.md` | **Living.** Sources of truth by topic (data file, doc, generator), easy-to-get-wrong facts, lessons |
+| `decisions.md` | **Living.** Chris's standing decisions, dated, with what each replaced |
+| `changelog.md` | **Living.** One row per build: date, exported, driven, figures, review |
+| `build.md` | **Living.** Build commands, checks, backup, export and install |
+| `windows-findings.md` | **Living, append only.** One section per run in the game, and the reason for each change to road paint, surface or line. 1,500 lines: use its contents list |
+
+## How each part of the track works (living; one per generator area)
+
+| Doc | For |
+| --- | --- |
+| `scenery.md` | The scenery layer: buildings, walls, hedges, banks, trees, junctions, villages, far distance. The longest doc: search it by heading |
+| `stone-walls.md` | Stone walls: the nine kinds of top the films show, where each is, how they are drawn, the switch |
+| `focus-areas.md` | The elements of the model, ranked from the centre line outwards, to take one per session: how to ask, where to start |
+| `textures.md` | Materials, texture sets, anti-tiling, CC0 sources |
+| `pbr-materials.md` | What the game's IBL shaders expect and what we write |
+| `performance.md` | Budgets, the rigs, fps measurement, draw distances, level-of-detail, load time, collision |
+| `track-settings.md` | Real Road, sun and weather, AI, pits, sessions, cameras: what can be tuned and where |
+| `crossfall.md` | Crossfall and banking: `data/crossfall.csv`, its sources, the gates each channel must pass, results, how to add a run |
+| `road-paint.md` | Road markings: sources, rules, switches |
+| `road-age.md` | Road wear, patches, covers, rubber |
+| `signs.md` | Road signs and the course's boards |
+| `corner-boards.md` | The orange TT corner-name boards |
+| `dressing.md` | Poles, lamps, gates, marshal posts and other furniture |
+| `crowds.md` | Race-day crowds and life. **Off by default since 15 Dec 2026**; kept for when it returns |
+| `sound.md` | Trackside sound: reverb, ambient loops |
+| `far-view.md` | What lies beyond the roadside: hills, haze, far woods |
+| `pace-notes.md` | Corner facts from published guides, and their source codes |
+| `landmarks/` | One page per landmark (26): what the films and photos show, what is built |
+| `point-to-point.md` | Building any logged road as a point-to-point track |
+
+## Sources and surveys
+
+| Doc | For |
+| --- | --- |
+| `data-sources.md` | Every data source, its licence and whether we use it (updated 15 Dec) |
+| `photo-sources.md` | Open photo libraries and the indexer (no Mapillary) |
+| `film-survey.md` | **Living.** How the films are surveyed every 10 m per side, and how film time becomes a station |
+| `paint-survey.md` | How the road paint was surveyed continuously from the 2023 film |
+| `video-reference.md` | Record (cloud era): the first film log and its tools |
+| `film-2023-2017.md` | Record: the 2023 360-degree lap and "Learn the Course" (2017) against the model |
+| `film-2025-harrison.md` | Record: the 2025 Harrison onboard |
+| `film-2016-higgins.md` | Record: the 2016 Higgins car lap (speeds, widths) |
+| `subaru-film-analysis.md` | Record: the 2011 Subaru film against 0.19.2 |
+| `film-2026-explained.md` | Record: "TT Explained: The Course" (2026), aerials |
+| `film-2022-car.md` | Record: the 2022 slow road-car lap, method and what was merged in 0.35.0 |
+| `film-2022-car-findings-1.md` to `-4.md` | Record: that film's findings by 15 km stretch |
+| `capture-guide.md` | How Chris records a drive with the phone logger |
+| `car-run-20261216.md` | **Chris's lap both ways, 16 Dec**: measured crests, dips, banking and bends now in the model; what to record next |
+| `car-run-20261213.md` | Record: Chris's first car runs, 13 Dec, and the method |
+| `flow-check.md` | Record: the model's speed profile against the films; the bend eases |
+
+## Audits (records; their data files are in `data/`)
+
+| Doc | For |
+| --- | --- |
+| `sign-audit.md` | Rule-made signs against the films |
+| `direction-sign-audit.md` | Direction signs and name plates; the signs Chris still has to screenshot |
+| `furniture-audit.md` | Lamp posts, gates, yellow items, pole padding |
+| `pole-audit.md` | Telegraph and power poles |
+| `model-makeovers.md` | Which models were crude, worst first (v16j), with later makeovers |
+| `landmarks-top20-decisions.md` | Two lines: house brands stay on boards at the iconic corners (also in `decisions.md`) |
+| `texture-budget-plan.md` | How the 3 GB texture budget was to be spent (13 Dec) |
+| `capture-review-0.19.2.md`, `.csv` | Chris's 13 Dec lap, capture by capture against the films |
+
+## Testing in the game
+
+| Doc | For |
+| --- | --- |
+| `fps-run.md` | **Living.** Chris's fps run: two laps, the report, how the verdict is made |
+| `lighting-test.md` | The scenery IBL test plan (not yet run by Chris) |
+| `offline-render.md` | The offline renderer: what it predicts of the game |
+| `release.md` | Public releases: keeping private textures out |
+| `windows-toolchain.md` | Record with corrections in the findings: the export stage as first designed |
+
+## Reviews (`reviews/`)
+
+| Doc | For |
+| --- | --- |
+| `review-vX.Y.Z.md`, `review-v14.md` to `review-v16w.md` | One review per build, each ending with the delta to the north star. The newest is the one to read; older ones are records |
+| `framework-review-2026-12-15.md` | Review of the project framework: what changed, decisions for Chris |
+| `road-shape-v16s.md` | Record, still the best summary of the road's geometry: heights, camber, width, corners |
+| `road-surface-v16s.md` | Record: the road surface against the films |
+| `road-paint-review.md` | Record: road paint against the films (11 Dec) |
+| `accuracy-s1.md` to `-s4.md` | Record: the 12 Dec accuracy pass by sector |
+| `landmarks-top20.md` | Record: the 20 most iconic places against 0.23.0 |
+| `rf2-capability-audit.md` | Record: what the game engine can do that we were not using (13 Dec) |
+| `evaluation-20261213.md` | Record: evaluation of the build against the objective |
+| `plan-review-look-pass.md` | Record: check of the look-pass plan (11 Dec) |
+| `run-v16q-captures.md` | Record: Chris's v16q lap captures |
+
+## Per-build changes (`changes/`)
+
+`CHANGES_vX.Y.Z.md`: what changed in a build and what to check in the game. In git from 0.36.0
+(plus 0.23.0); older ones are on the gaming PC in `out/logs/` and in each backup.
+
+## History (`history/`): not instructions
+
+| Doc | For |
+| --- | --- |
+| `history/handoff-log-to-20261215.md` | The handoff as a running log, 8 to 15 Dec: build-by-build state, old test lists, the cloud handover, the race-start hypotheses |
+| `history/windows-steps.md` | The original by-hand steps for the 5 km pilot (superseded) |
+| `cloud-knowledge.md` | What the cloud sessions knew at the 8 Dec handover: decisions, method facts, failed attempts, what is estimated. Still worth reading once |
