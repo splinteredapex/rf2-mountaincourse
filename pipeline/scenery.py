@@ -1219,6 +1219,9 @@ class Scenery:
                             "basis": "map (OpenStreetMap); width and bellmouth by class, estimated"})
                     if met and not was_used:
                         self._side_pieces.append((cls, d, ed))
+        jl_ = getattr(self, "junction_layouts", None)
+        if jl_ is not None:                        # T-009: a junction layout's own mouth (data/junction_layouts.yaml)
+            self.junc |= jl_.contact_rows(self)
         self._junc_done = True
         self.junction_list.sort(key=lambda j: j["station_m"])
         self.stats["junction_mouths"] = len(self.junction_list)
@@ -1247,9 +1250,11 @@ class Scenery:
                 if self._side_pieces else None
             if self._side_area is not None:
                 shapely.prepare(self._side_area)
+        jl_ = getattr(self, "junction_layouts", None)
+        pad = jl_.covers(e, n, margin) if jl_ is not None else False        # T-009: the junction's pad
         if self._side_area is None:
-            return np.zeros(len(np.atleast_1d(e)), bool)
-        return shapely.contains_xy(self._side_area, np.atleast_1d(e), np.atleast_1d(n))
+            return np.zeros(len(np.atleast_1d(e)), bool) | pad
+        return shapely.contains_xy(self._side_area, np.atleast_1d(e), np.atleast_1d(n)) | pad
 
     # ------------------------------------------------------------------ pavements
     def pavements(self):
@@ -1681,6 +1686,9 @@ class Scenery:
 
         # ---- side roads
         self.stats["side_roads"] = self._side_roads(lay, surface, P)
+        jl_ = getattr(self, "junction_layouts", None)
+        if jl_ is not None:                                # T-009: junction layouts (pipeline/junction_layouts.py)
+            self.stats["junction_layouts"] = jl_.build(self, lay, surface, P)
 
         # ---- furniture and crossings, placed by station and offset
         placements = []
@@ -1691,6 +1699,8 @@ class Scenery:
             kind = r["class"]
             if kind not in FURNITURE and kind != "crossing" or kind in self.c.get("furniture_skip", ()):
                 continue                                   # furniture_skip: drawn elsewhere (pole audit: power_pole in dressing)
+            if jl_ is not None and jl_.owns_point(kind, g.x, g.y):
+                continue                                   # T-009: drawn by the junction layout
             i, o, along = surface.station_offset(np.array([g.x]), np.array([g.y]))
             i, o = int(i[0]), float(o[0])
             if abs(float(along[0])) > 2.0:
@@ -6251,10 +6261,13 @@ class Scenery:
         about 0.5 m square and 1.3 m high; returns 3 m)."""
         n_p = n_r = 0
         nst = len(self.st)
+        jl_ = getattr(self, "junction_layouts", None)
         for cls, row, col, span in getattr(self, "_mouths", []):
             fl = self.flavour(row)
             if "Mountain" in str(fl.get("name", "")):
                 continue
+            if jl_ is not None and jl_.owns_point("mouth_end", self.pe[row], self.pn[row]):
+                continue                                   # T-009: a junction layout's corners are drawn from its plan
             back = float(fl.get("edge_to_boundary_m", 1.0))
             if back > 4.0 or (col == getattr(self, "pit_side", 0) and self.pit_rows[row]):
                 continue
@@ -8952,9 +8965,11 @@ class Scenery:
         built = unary_union([g for _, g in self.buildings]).buffer(1.2) if self.buildings else None
         roads = unary_union([LS(d) for _, d, _ in self._side_pieces]) if self._side_pieces else None
         n = 0
+        jl_ = getattr(self, "junction_layouts", None)
         for cls, d, ed in self._side_pieces:
             w = SIDE_ROAD_WIDTH[cls]
-            self._ribbon(lay, d, ed, w, surface, P)
+            if jl_ is None or not jl_.owns_line(d):          # T-009: a junction layout draws its own arms
+                self._ribbon(lay, d, ed, w, surface, P)
             n += 1
             if not self.c.get("side_road_boundaries", True) or cls == "track" and len(d) < 8:
                 continue
@@ -8979,6 +8994,8 @@ class Scenery:
                 keep = (np.abs(lo_) - self.half[li] > self.c["mouth_depth_m"] + 1.0)      # beyond the bellmouth
                 if built is not None:
                     keep &= ~shapely.contains_xy(built, line[:, 0], line[:, 1])
+                if jl_ is not None:                                              # T-009: off a junction's pad
+                    keep &= ~jl_.covers(line[:, 0], line[:, 1], 1.0)
                 if roads is not None:                                            # not across another side road
                     other = roads.difference(LS(d).buffer(0.5)).buffer(SIDE_ROAD_WIDTH["residential"] / 2 + 1.0)
                     if not other.is_empty:

@@ -1,0 +1,707 @@
+"""Junction layouts: real junctions drawn from a plan, not from the map's road lines (T-009; Chris, 17 Dec 2026, after
+driving 0.36.0: junctions "feel like corners on a race track, rather than the immersion of being at that junction in real
+life"; at Ballacraine "a proper 4-way signalled junction", the side roads "drop away dramatically", the markings are
+wrong for the type of junction).
+
+Data: data/junction_layouts.yaml (one entry per junction: arms, corners, areas, edge lines, signals, bollards, markings;
+every value marked SEEN, MAP or ESTIMATED). Switch: config/course.yaml scenery.junction_layouts (enabled: false = the
+map's side-road ribbons, mouths, give-way lines and signal points, as 0.36.0). Method: docs/junction-layouts.md.
+
+What one layout does, and where:
+
+- build_track.py, before the corridor and the terrain are made: `level` holds the ground under and beside the junction
+  at the junction's own level (the "pad"), so no side road drops away and no ground shows through. The pad is level
+  with the course's edge where they meet; each side arm holds that level for level.hold_m, then follows the ground model
+  no steeper than level.max_grade. The ground is held just under the pad out to level.shoulder_m beyond its edge, then
+  returns to the ground model over level.fade_m. `ground_points` keeps the triangulated terrain under the pad.
+- scenery.py: `contact_rows` is the mouth along the course's edge (no course kerb there); `covers` keeps trees, walls
+  and hedges off the pad; `owns_line` and `owns_point` say which map side roads and map signal and bollard points
+  the layout replaces; `build` draws the pad (SideRoads), its kerbs and footways, the side arms' markings, the signal
+  poles and the bollards.
+- markings.py: no rule give-way line across a mouth the layout owns (it is signalled; the layout paints stop lines).
+
+The course itself (its line, heights, camber, paint) is not touched: the pad stops at the course's edge.
+"""
+from __future__ import annotations
+
+import math
+from pathlib import Path
+
+import numpy as np
+import shapely
+import yaml
+from pyproj import Transformer
+from scipy.ndimage import gaussian_filter1d
+from scipy.spatial import cKDTree
+from shapely.geometry import LineString, Polygon
+from shapely.ops import unary_union
+
+TO_GRID = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True)
+
+LEVEL = {"hold_m": 25.0, "max_grade": 0.035, "blend_m": 10.0, "shoulder_m": 3.0, "fade_m": 14.0, "sink_m": 0.25}
+MARK = {"stop_line_m": 0.3, "centre_line": {"warning": [4.0, 2.0], "warning_m": 30.0, "lane": [2.0, 4.0],
+                                             "width_m": 0.1, "to_m": 120.0}}
+KERB_H = 0.12             # ESTIMATED: a standard half-battered kerb shows about 100-125 mm
+KERB_W = 0.15
+VERGE_W = 0.6             # grass strip behind a kerb with no footway (ESTIMATED)
+PAINT_LIFT = 0.03         # above the pad: its 4 m cells are flat, the level field between them is not quite (a few cm)
+CELL_M = 4.0              # the pad is cut into cells this size, so its heights follow the level field
+
+
+def smoothstep(t):
+    t = np.clip(t, 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def to_grid(latlon):
+    """[[lat, lon], ...] -> (N, 2) British National Grid metres (EPSG:27700), the build's world frame."""
+    a = np.asarray(latlon, float).reshape(-1, 2)
+    e, n = TO_GRID.transform(a[:, 1], a[:, 0])
+    return np.c_[e, n]
+
+
+def resample(pts, step=1.0):
+    """A polyline resampled every `step` metres; returns (points, cumulative distance)."""
+    pts = np.asarray(pts, float)
+    seg = np.linalg.norm(np.diff(pts, axis=0), axis=1)
+    cum = np.r_[0.0, np.cumsum(seg)]
+    s = np.arange(0.0, cum[-1] + 1e-9, step)
+    if s[-1] < cum[-1] - 1e-6:
+        s = np.r_[s, cum[-1]]
+    return np.c_[np.interp(s, cum, pts[:, 0]), np.interp(s, cum, pts[:, 1])], s
+
+
+def grade_limited(z0, target, ds, hold_n, grade):
+    """Heights along an arm: z0 for the first hold_n samples, then towards `target` no steeper than `grade`."""
+    z = np.empty(len(target))
+    z[:hold_n] = z0
+    prev = z0
+    for k in range(hold_n, len(target)):
+        prev = float(np.clip(target[k], prev - grade * ds, prev + grade * ds))
+        z[k] = prev
+    return z
+
+
+def sector(c, d0, d1, r):
+    """The wedge from centre c between unit directions d0 and d1 (the shorter way round), radius r."""
+    a0, a1 = math.atan2(d0[1], d0[0]), math.atan2(d1[1], d1[0])
+    da = (a1 - a0 + math.pi) % (2 * math.pi) - math.pi
+    ang = a0 + np.linspace(0.0, da, 24)
+    return Polygon([tuple(c)] + [(c[0] + r * math.cos(a), c[1] + r * math.sin(a)) for a in ang])
+
+
+class Course:
+    """The course near a junction: centre line, left normals, half widths and the edge heights each side."""
+
+    def __init__(self, pe, pn, le, ln, half, zl, zr):
+        self.pe, self.pn = np.asarray(pe, float), np.asarray(pn, float)
+        self.le, self.ln = np.asarray(le, float), np.asarray(ln, float)
+        self.half = np.asarray(half, float)
+        self.zl, self.zr = np.asarray(zl, float), np.asarray(zr, float)
+        self.tree = cKDTree(np.c_[self.pe, self.pn])
+
+    def locate(self, e, n):
+        """Nearest row and offset (metres, + = left of travel)."""
+        _, i = self.tree.query(np.c_[np.ravel(e), np.ravel(n)])
+        o = (np.ravel(e) - self.pe[i]) * self.le[i] + (np.ravel(n) - self.pn[i]) * self.ln[i]
+        return i, o
+
+    def edge_z(self, i, o):
+        return np.where(o >= 0, self.zl[i], self.zr[i])
+
+    def strip(self, i0, i1, grow=0.0):
+        """The carriageway between rows i0 and i1 as a polygon."""
+        i0, i1 = max(int(i0), 0), min(int(i1), len(self.pe) - 1)
+        r = np.arange(i0, i1 + 1)
+        h = self.half[r] + grow
+        L = np.c_[self.pe[r] + self.le[r] * h, self.pn[r] + self.ln[r] * h]
+        R = np.c_[self.pe[r] - self.le[r] * h, self.pn[r] - self.ln[r] * h]
+        return Polygon(np.r_[L, R[::-1]]).buffer(0)
+
+
+class Arm:
+    def __init__(self, spec, course: Course, ground_fn, lv):
+        self.spec = spec
+        self.id = spec.get("id") or spec["name"]
+        self.name = spec["name"]
+        self.w = float(spec["width_m"])
+        pts, s = resample(to_grid(spec["path"]), 1.0)
+        keep = s <= float(spec.get("run_m", s[-1])) + 1e-6
+        self.pts, self.s = pts[keep], s[keep]
+        i, o = course.locate(self.pts[:, 0], self.pts[:, 1])
+        self.d_edge = np.abs(o) - course.half[i]
+        # contact: where the arm leaves the course's edge. An arm that starts on the course (the node in its middle)
+        # leaves at its first point beyond the edge; one that ends on it (a link) is measured back from its end.
+        out = np.flatnonzero(self.d_edge > 0)
+        self.k0 = int(out[0]) if len(out) else 0
+        if self.k0 == 0 and len(out) and self.d_edge[-1] < self.d_edge[0]:
+            kk = int(out[-1])
+            z0 = float(course.edge_z(i[kk:kk + 1], o[kk:kk + 1])[0])
+        else:
+            z0 = float(course.edge_z(i[self.k0:self.k0 + 1], o[self.k0:self.k0 + 1])[0])
+        self.z0 = z0
+        hold = float(spec.get("hold_m", lv["hold_m"]))
+        if spec.get("hold_all"):
+            self.z = np.full(len(self.pts), z0)
+        else:
+            target = ground_fn(self.pts[:, 0], self.pts[:, 1])
+            target = gaussian_filter1d(np.asarray(target, float), 25.0, mode="nearest")   # a road, not the 30 m cells
+            hold_n = self.k0 + int(round(hold))
+            z = grade_limited(z0, target, 1.0, min(hold_n, len(target)), float(spec.get("max_grade", lv["max_grade"])))
+            zs = gaussian_filter1d(z, 6.0, mode="nearest")              # round the change of grade (vertical curve)
+            zs[:self.k0 + 1] = z0
+            self.z = zs
+        self.tree = cKDTree(self.pts)
+        self.poly = LineString(self.pts).buffer(self.w / 2, cap_style="flat")
+        self.t = np.gradient(self.pts, axis=0)
+        self.t /= np.maximum(np.linalg.norm(self.t, axis=1, keepdims=True), 1e-9)
+        self.nl = np.c_[-self.t[:, 1], self.t[:, 0]]                  # left, walking out along the arm
+
+    def at(self, s):
+        """Point, unit direction and left normal at distance s along the arm (from its first point)."""
+        k = int(np.clip(np.searchsorted(self.s, s), 0, len(self.s) - 1))
+        return self.pts[k], self.t[k], self.nl[k], k
+
+    def direction(self, s=15.0):
+        p, _, _, _ = self.at(s)
+        d = p - self.pts[0]
+        return d / max(np.linalg.norm(d), 1e-9)
+
+
+class Junction:
+    def __init__(self, spec, course: Course, ground_fn):
+        self.spec = spec
+        self.name = spec["name"]
+        self.course = course
+        self.lv = {**LEVEL, **(spec.get("level") or {})}
+        self.mk = {**MARK, **(spec.get("markings") or {})}
+        self.mk["centre_line"] = {**MARK["centre_line"], **(self.mk.get("centre_line") or {})}
+        self.c = to_grid(spec["centre"])[0]
+        ic, _ = course.locate(self.c[:1], self.c[1:])
+        self.ic = int(ic[0])
+        self.arms = {a.id: a for a in (Arm(a_, course, ground_fn, self.lv) for a_ in spec.get("arms") or [])}
+        reach = 90.0
+        step = float(np.median(np.hypot(np.diff(course.pe), np.diff(course.pn)))) or 1.0
+        nr = int(reach / max(step, 0.1))
+        self.course_poly = course.strip(self.ic - nr, self.ic + nr)
+        self.course_in = course.strip(self.ic - nr, self.ic)
+        self.course_out = course.strip(self.ic, self.ic + nr)
+        self.dir = {"in": self._course_dir(-30.0, step), "out": self._course_dir(30.0, step)}
+        for a in self.arms.values():                       # seen from the centre: where the arm's first 30 m lie
+            r_ = np.hypot(a.pts[:, 0] - self.c[0], a.pts[:, 1] - self.c[1])
+            near_ = a.pts[(r_ >= 3.0) & (r_ <= 30.0)]
+            d_ = near_.mean(axis=0) - self.c if len(near_) else a.direction()
+            self.dir[a.id] = d_ / max(np.linalg.norm(d_), 1e-9)
+        polys = {"in": self.course_in, "out": self.course_out, **{k: a.poly for k, a in self.arms.items()}}
+        parts = [a.poly for a in self.arms.values()]
+        self.areas = []
+        for ar in spec.get("areas") or []:
+            g = Polygon(to_grid(ar["polygon"])).buffer(0)
+            self.areas.append((ar["name"], g))
+            parts.append(g)
+        self.fillets = []
+        for cn in spec.get("corners") or []:
+            a, b = cn["arms"]
+            r = float(cn["radius_m"])
+            u2 = unary_union([polys[a], polys[b]])
+            fill = u2.buffer(r, quad_segs=8).buffer(-r, quad_segs=8).difference(u2)
+            fill = fill.intersection(sector(self.c, self.dir[a], self.dir[b], 4 * r + 20.0))
+            self.fillets.append((a, b, r, fill))
+            parts.append(fill)
+        pad = unary_union(parts + [self.course_poly]).difference(self.course_poly)
+        pad = pad.buffer(0.02).buffer(-0.02)                 # no slivers along the course's edge
+        if pad.geom_type == "MultiPolygon":                  # drop crumbs left between strips
+            pad = unary_union([g for g in pad.geoms if g.area > 2.0])
+        # fill pinholes left where strips, triangle and forecourt nearly meet (under 30 m2: no real island that small)
+        pad = unary_union([Polygon(g.exterior, [h for h in g.interiors if Polygon(h).area >= 30.0])
+                           for g in (pad.geoms if hasattr(pad, "geoms") else [pad])])
+        self.pad = pad
+        shapely.prepare(self.pad)
+        self.zone = self.pad.buffer(self.lv["shoulder_m"] + self.lv["fade_m"])
+        shapely.prepare(self.zone)
+        self.own_r = float(spec.get("own_radius_m", 60.0))
+        # the pad's side of the course for every part of it (+1 left, -1 right), from a sample of its points
+        self._side_pts = self._sample(self.pad, 2.0)
+        _, o = course.locate(self._side_pts[:, 0], self._side_pts[:, 1])
+        self._side = np.sign(o)
+        self._side_tree = cKDTree(self._side_pts) if len(self._side_pts) else None
+
+    def _course_dir(self, ds, step):
+        k = int(np.clip(self.ic + int(round(ds / step)), 0, len(self.course.pe) - 1))
+        d = np.array([self.course.pe[k] - self.course.pe[self.ic], self.course.pn[k] - self.course.pn[self.ic]])
+        return d / max(np.linalg.norm(d), 1e-9)
+
+    @staticmethod
+    def _sample(poly, step):
+        if poly.is_empty:
+            return np.zeros((0, 2))
+        x0, y0, x1, y1 = poly.bounds
+        gx, gy = np.meshgrid(np.arange(x0, x1 + step, step), np.arange(y0, y1 + step, step))
+        gx, gy = gx.ravel(), gy.ravel()
+        inside = shapely.contains_xy(poly, gx, gy)
+        b = shapely.get_coordinates(shapely.segmentize(poly.boundary, step))
+        return np.r_[np.c_[gx[inside], gy[inside]], b[:, :2]]
+
+    # ------------------------------------------------------------------ heights
+    def z(self, e, n):
+        """Height of the junction's surface at (e, n): the course's edge height beside the course, blending over
+        level.blend_m into the arms' own profiles (inverse-distance weighted between arms)."""
+        e, n = np.ravel(e).astype(float), np.ravel(n).astype(float)
+        i, o = self.course.locate(e, n)
+        d_edge = np.clip(np.abs(o) - self.course.half[i], 0.0, None)
+        ze = self.course.edge_z(i, o)
+        num, den = np.zeros(len(e)), np.zeros(len(e))
+        for a in self.arms.values():
+            d, k = a.tree.query(np.c_[e, n])
+            w = 1.0 / (d + 1.0) ** 4
+            num += w * a.z[k]
+            den += w
+        za = num / np.maximum(den, 1e-30) if self.arms else ze
+        t = smoothstep(d_edge / float(self.lv["blend_m"]))
+        return ze * (1 - t) + za * t
+
+    def level(self, e, n, ground):
+        """The ground model held to the junction: under the pad (sink_m down) out to shoulder_m beyond its edge, then
+        back to `ground` over fade_m. The carriageway and the far side of the course are left alone."""
+        shp = np.shape(ground)
+        e, n, g = np.ravel(e).astype(float), np.ravel(n).astype(float), np.ravel(ground).astype(float).copy()
+        x0, y0, x1, y1 = self.zone.bounds
+        cand = np.flatnonzero((e >= x0) & (e <= x1) & (n >= y0) & (n <= y1))
+        if not len(cand):
+            return g.reshape(shp)
+        ce, cn_ = e[cand], n[cand]
+        inz = shapely.contains_xy(self.zone, ce, cn_)
+        cand, ce, cn_ = cand[inz], ce[inz], cn_[inz]
+        if not len(cand):
+            return g.reshape(shp)
+        i, o = self.course.locate(ce, cn_)
+        on_road = np.abs(o) <= self.course.half[i] + 0.05
+        _, kk = self._side_tree.query(np.c_[ce, cn_])
+        same = np.sign(o) == self._side[kk]
+        dist = shapely.distance(self.pad, shapely.points(ce, cn_))
+        w = 1.0 - smoothstep((dist - float(self.lv["shoulder_m"])) / float(self.lv["fade_m"]))
+        w = np.where(on_road | ~same, 0.0, w)
+        # under the pad the ground sits sink_m down (the corridor and terrain meshes are coarser than the pad: their
+        # triangles must not cut up through it); behind the kerb it comes back up to the pad's level over shoulder_m
+        sink = float(self.lv["sink_m"]) * (1 - smoothstep(dist / float(self.lv["shoulder_m"]))) + 0.03
+        tgt = self.z(ce, cn_) - sink
+        g[cand] = g[cand] * (1 - w) + tgt * w
+        return g.reshape(shp)
+
+    # ------------------------------------------------------------------ queries for the scenery
+    def covers(self, e, n, margin=0.0):
+        e, n = np.atleast_1d(e), np.atleast_1d(n)
+        if margin <= 0:
+            return shapely.contains_xy(self.pad, e, n)
+        return shapely.dwithin(self.pad, shapely.points(e, n), margin)
+
+    def owns_line(self, d):
+        """A map side road the layout replaces: it starts at the course inside the layout's own radius and its
+        first 10 m lie on the pad."""
+        d = np.asarray(d, float)
+        if np.hypot(*(d[0] - self.c)) > self.own_r:
+            return False
+        cum = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
+        k = int(np.searchsorted(cum, min(10.0, cum[-1])))
+        p = d[min(k, len(d) - 1)]
+        return bool(shapely.dwithin(self.pad, shapely.points(p[0], p[1]), 2.0))
+
+    def owns_point(self, kind, e, n):
+        """Map furniture the layout draws itself (signals, bollards), and the rule gate piers and wall returns at the
+        mouths inside it (scenery._junction_ends, kind "mouth_end"): the layout's corners come from its plan."""
+        return kind in ("traffic_signals", "bollard", "mouth_end") and math.hypot(e - self.c[0], n - self.c[1]) <= self.own_r
+
+    def contact_rows(self, pe, pn, le, ln, half):
+        """(rows, 2) bool: where the pad meets the course's edge (left, right): it lies within 0.3 m of a point 0.5, 1.5
+        or 2.5 m beyond the edge (where the course's own kerb and footway would stand)."""
+        out = np.zeros((len(pe), 2), bool)
+        near = np.flatnonzero(np.hypot(pe - self.c[0], pn - self.c[1]) < 150.0)
+        for col, sg in ((0, 1.0), (1, -1.0)):
+            for b_ in (0.5, 1.5, 2.5):
+                x = pe[near] + le[near] * sg * (half[near] + b_)
+                y = pn[near] + ln[near] * sg * (half[near] + b_)
+                out[near, col] |= shapely.dwithin(self.pad, shapely.points(x, y), 0.3)
+        return out
+
+    # ------------------------------------------------------------------ drawing
+    def build(self, sc, lay, surface, P, paint_kind):
+        st = {"pad_m2": round(float(self.pad.area)), "pad_tris": 0, "kerb_m": 0.0, "footway_m": 0.0,
+              "paint_pieces": 0, "signal_poles": 0, "signal_heads": 0, "bollards": 0}
+        self._pad(sc, lay, P, st)
+        self._kerbs(sc, lay, P, st)
+        self._paint(lay, P, paint_kind, st)
+        self._signals(sc, lay, P, st)
+        self._bollards(lay, P, st)
+        return st
+
+    def _pad(self, sc, lay, P, st):
+        x0, y0, x1, y1 = self.pad.bounds
+        xs, ys = np.arange(x0, x1 + CELL_M, CELL_M), np.arange(y0, y1 + CELL_M, CELL_M)
+        boxes = [shapely.box(a, b, a + CELL_M, b + CELL_M) for a in xs[:-1] for b in ys[:-1]]
+        pieces = shapely.intersection(np.array(boxes, dtype=object), self.pad)
+        mouth_r = float(self.spec.get("mouth_surface_m", 45.0))
+        for g in pieces:
+            if g.is_empty or g.area < 1e-4:
+                continue
+            tris = shapely.constrained_delaunay_triangles(g) if g.geom_type in ("Polygon", "MultiPolygon") else None
+            if tris is None:
+                continue
+            for t in tris.geoms:
+                q = np.asarray(t.exterior.coords)[:3, :2]
+                u_, v_ = q[1] - q[0], q[2] - q[0]
+                if abs(u_[0] * v_[1] - u_[1] * v_[0]) < 1e-6:
+                    continue
+                z = self.z(q[:, 0], q[:, 1])
+                cx, cy = q.mean(axis=0)
+                # the crossing and its first stretch in the course's asphalt (scenery.junction_surface), beyond: the
+                # side road's own (SEEN 2022 car film 755-758 s: one grey sheet across the crossing)
+                past = 0.0 if math.hypot(cx - self.c[0], cy - self.c[1]) <= mouth_r else 99.0
+                m = lay.mesh("SideRoads", sc.junction_material(past), cx, cy)
+                m.face([P(*q[k], z[k]) for k in range(3)], np.array([0, 0, 1.0]))
+                st["pad_tris"] += 1
+
+    def _kerb_lines(self, sc):
+        """The pad's outline where a kerb stands: not along the course, not across an arm's end beyond its kerb_m,
+        not against a building."""
+        ring = self.pad.boundary
+        cut = [self.course_poly.buffer(0.4)]
+        for a in self.arms.values():
+            km = float(a.spec.get("kerb_m", 0.0))
+            far = a.pts[a.s >= a.s[a.k0] + km]
+            if len(far) >= 2:
+                cut.append(LineString(far).buffer(a.w / 2 + 1.0, cap_style="flat"))
+            elif len(far) == 1:
+                cut.append(shapely.points(*far[0]).buffer(a.w))
+        bl = [g for _, g in getattr(sc, "buildings", []) if g.distance(self.pad) < 2.0]
+        if bl:
+            cut.append(unary_union(bl).buffer(1.5))
+        lines = ring.difference(unary_union(cut))
+        return [g for g in (lines.geoms if hasattr(lines, "geoms") else [lines])
+                if g.geom_type == "LineString" and g.length >= 1.0]
+
+    def _footway_w(self, p):
+        """Footway width beside the pad at boundary point p: from the nearest arm's footway (L/R walking out)."""
+        best, wid = 1e9, 0.0
+        for a in self.arms.values():
+            d, k = a.tree.query(p)
+            if d < best:
+                v = p - a.pts[k]
+                side = "L" if float(v @ a.nl[k]) > 0 else "R"
+                fw = a.spec.get("footway") or {}
+                past = a.s[k] - a.s[a.k0]
+                wid = float(fw.get(side, 0.0)) if past <= float(a.spec.get("kerb_m", 0.0)) else 0.0
+                best = d
+        return wid
+
+    def _kerbs(self, sc, lay, P, st):
+        for ln_ in self._kerb_lines(sc):
+            d = np.asarray(shapely.segmentize(ln_, 1.0).coords)[:, :2]
+            if len(d) < 2:
+                continue
+            t = np.gradient(d, axis=0)
+            t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
+            nrm = np.c_[t[:, 1], -t[:, 0]]
+            # outward: away from the pad
+            probe = d + nrm * 0.3
+            flip = shapely.contains_xy(self.pad, probe[:, 0], probe[:, 1])
+            if flip.mean() > 0.5:
+                nrm = -nrm
+            z = self.z(d[:, 0], d[:, 1])
+            fw = np.array([self._footway_w(p) for p in d])
+            fw = np.convolve(np.r_[fw[:2], fw, fw[-2:]], np.ones(5) / 5, mode="valid")   # no steps in the width
+            k1 = d + nrm * KERB_W
+            outer = d + nrm * (KERB_W + np.where(fw > 0.2, fw, VERGE_W))[:, None]
+            zt = z + KERB_H
+            for k in range(len(d) - 1):
+                cx, cy = d[k]
+                face = lambda a, b, c_, e_, nv, mat: lay.mesh("SideRoads", mat, cx, cy).face([a, b, c_, e_], nv)   # noqa: E731
+                up = np.array([0, 0, 1.0])
+                # kerb face (from just under the pad), kerb top, footway or verge, skirt down into the ground
+                face(P(*d[k], z[k] - 0.03), P(*d[k + 1], z[k + 1] - 0.03), P(*d[k + 1], zt[k + 1]), P(*d[k], zt[k]),
+                     np.array([*(-nrm[k]), 0.0]), "kerb")
+                face(P(*d[k], zt[k]), P(*d[k + 1], zt[k + 1]), P(*k1[k + 1], zt[k + 1]), P(*k1[k], zt[k]), up, "kerb")
+                mat = "pavement" if fw[k] > 0.2 else "grass_verge"
+                face(P(*k1[k], zt[k]), P(*k1[k + 1], zt[k + 1]), P(*outer[k + 1], zt[k + 1] - 0.02),
+                     P(*outer[k], zt[k] - 0.02), up, mat)
+                face(P(*outer[k], zt[k] - 0.02), P(*outer[k + 1], zt[k + 1] - 0.02), P(*outer[k + 1], z[k + 1] - 0.35),
+                     P(*outer[k], z[k] - 0.35), np.array([*nrm[k], 0.0]), mat)
+                st["kerb_m"] += float(np.linalg.norm(d[k + 1] - d[k]))
+                if fw[k] > 0.2:
+                    st["footway_m"] += float(np.linalg.norm(d[k + 1] - d[k]))
+        st["kerb_m"], st["footway_m"] = round(st["kerb_m"]), round(st["footway_m"])
+
+    def _quad_strip(self, lay, P, kind, pts, lo, hi, nl, st):
+        """Paint between offsets lo and hi (left of the arm) along the points pts (consecutive pairs)."""
+        a, b = pts + nl * lo, pts + nl * hi
+        za = self.z(a[:, 0], a[:, 1]) + PAINT_LIFT
+        zb = self.z(b[:, 0], b[:, 1]) + PAINT_LIFT
+        for k in range(len(pts) - 1):
+            m = lay.mesh(kind, "line_white", *pts[k])
+            m.face([P(*a[k], za[k]), P(*a[k + 1], za[k + 1]), P(*b[k + 1], zb[k + 1]), P(*b[k], zb[k])],
+                   np.array([0, 0, 1.0]))
+            st["paint_pieces"] += 1
+
+    def _paint(self, lay, P, kind, st):
+        cl = self.mk["centre_line"]
+        lw = float(cl["width_m"])
+        for a in self.arms.values():
+            stop = a.spec.get("stop_m")
+            if stop is None:
+                continue
+            stop = float(stop)
+            p, t, nl, k = a.at(stop)
+            # the signal stop line across the approach half: traffic comes in towards s = 0 and keeps left, so its half
+            # lies to the right walking out along the arm (TSRGD diagram 1001; ESTIMATED 300 mm)
+            sw = float(self.mk["stop_line_m"])
+            ends = np.array([p - t * sw / 2, p + t * sw / 2])
+            self._quad_strip(lay, P, kind, ends, -(a.w / 2 - 0.2), -0.05, np.array([nl, nl]), st)
+            # centre line out from the stop line: warning modules, then lane modules (TSRGD 1004 / 1008, 30 mph)
+            s0 = stop + sw / 2
+            s_end = min(float(cl["to_m"]), a.s[-1] - 1.0)
+            s = s0
+            while s < s_end:
+                warn = s - s0 < float(cl["warning_m"])
+                mark, gap = (cl["warning"] if warn else cl["lane"])
+                s1 = min(s + float(mark), s_end)
+                ss = np.linspace(s, s1, max(2, int(math.ceil((s1 - s) / 1.0)) + 1))
+                idx = np.clip(np.searchsorted(a.s, ss), 0, len(a.s) - 1)
+                pts = np.c_[np.interp(ss, a.s, a.pts[:, 0]), np.interp(ss, a.s, a.pts[:, 1])]
+                self._quad_strip(lay, P, kind, pts, -lw / 2, lw / 2, a.nl[idx], st)
+                s = s1 + float(gap)
+        for el in self.spec.get("edge_lines") or []:
+            pts, _ = resample(to_grid(el["line"]), 1.0)
+            t = np.gradient(pts, axis=0)
+            t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
+            nl = np.c_[-t[:, 1], t[:, 0]]
+            self._quad_strip(lay, P, kind, pts, -0.05, 0.05, nl, st)
+
+    def _signal_pos(self, sg):
+        """Foot of a signal pole (e, n) and whether it stands on a footway."""
+        crs = self.course
+        if sg.get("at") == "course":
+            s_map = crs.s_map if getattr(crs, "s_map", None) is not None else None
+            if s_map is None:
+                return None
+            i = int(np.argmin(np.abs(s_map - float(sg["station_m"]))))
+            sgn = 1.0 if sg.get("side", "L") == "L" else -1.0
+            o = sgn * (crs.half[i] + 0.6 + float(sg.get("out_m", 0.0)))
+            return np.array([crs.pe[i] + crs.le[i] * o, crs.pn[i] + crs.ln[i] * o])
+        a = self.arms.get(sg.get("arm"))
+        if a is None:
+            return None
+        p, t, nl, _ = a.at(float(sg["s_m"]))
+        sgn = 1.0 if sg.get("side", "L") == "L" else -1.0
+        fw = float((a.spec.get("footway") or {}).get(sg.get("side", "L"), 0.0))
+        return p + nl * sgn * (a.w / 2 + KERB_W + (0.5 if fw > 0.2 else 0.35) + float(sg.get("out_m", 0.0)))
+
+    def _face_dir(self, pos, arm_id):
+        """Unit direction a head faces to be seen by traffic on arm_id coming towards the junction."""
+        if arm_id in ("in", "out"):
+            far = self.c + self.dir[arm_id] * 40.0
+        else:
+            a = self.arms[arm_id]
+            far, _, _, _ = a.at(float(a.spec.get("stop_m", 20.0)) + 25.0)
+        d = far - pos
+        return d / max(np.linalg.norm(d), 1e-9)
+
+    def _signals(self, sc, lay, P, st):
+        for sg in self.spec.get("signals") or []:
+            pos = self._signal_pos(sg)
+            if pos is None:
+                continue
+            z = float(self.z(pos[:1], pos[1:])[0]) + (KERB_H if not self.covers(pos[0], pos[1])[0] else 0.0)
+            heads = [(self._face_dir(pos, f["arm"]), f.get("lit", "red")) for f in sg.get("faces") or []
+                     if f["arm"] in self.dir]
+            signal_pole(lay, pos[0], pos[1], z, heads, P)
+            st["signal_poles"] += 1
+            st["signal_heads"] += len(heads)
+
+    def _bollards(self, lay, P, st):
+        b = self.spec.get("bollards") or {}
+        pts = to_grid(b.get("points") or [])
+        if not len(pts):
+            return
+        z = self.z(pts[:, 0], pts[:, 1])
+        import street_furniture as sf
+        for (x, y), z_ in zip(pts, z):
+            sf._octo(lay, "trim_black", x, y, z_ - 0.1, z_ + 0.95,
+                     0.07, P=P, sides=8)
+            sf._octo(lay, "frame_white", x, y, z_ + 0.80, z_ + 0.88, 0.072, P=P, sides=8, top=False)
+            st["bollards"] += 1
+
+    def plan_rows(self):
+        """One row per arm for the plan table (docs/junctions/<name>.md)."""
+        rows = []
+        for a in self.arms.values():
+            k60 = min(len(a.z) - 1, a.k0 + 60)
+            g = np.diff(a.z) / np.maximum(np.diff(a.s), 1e-9)
+            rows.append({"junction": self.name, "arm": a.name, "width_m": a.w,
+                         "modelled_m": round(float(a.s[-1] - a.s[a.k0])),
+                         "level_start_m": round(a.z0, 2), "level_at_60m_m": round(float(a.z[k60]), 2),
+                         "drop_first_60m_m": round(float(a.z0 - a.z[k60]), 2),
+                         "steepest_pct": round(float(np.abs(g).max() * 100), 1) if len(g) else 0.0,
+                         "stop_line_m": a.spec.get("stop_m", ""), "footway": a.spec.get("footway") or {}})
+        for a, b, r, f in self.fillets:
+            rows.append({"junction": self.name, "corner": f"{a}/{b}", "radius_m": r, "area_m2": round(float(f.area), 1)})
+        return rows
+
+
+def signal_pole(lay, x, y, z, heads, P):
+    """A UK signal pole (as street_furniture.traffic_signals: grey pole, black housings, white-bordered backboards,
+    three aspects with visors), with one head per (facing unit 2-vector, lit aspect). Sizes ESTIMATED (200 mm aspects)."""
+    import street_furniture as sf
+    from landmark_models import rect
+    kind = sf.KIND
+    sf._octo(lay, "steel_grey", x, y, z - 0.2, z + 3.15, 0.057, P=P, sides=8)
+    sf._octo(lay, "trim_black", x, y, z + 3.15, z + 3.22, 0.065, P=P, sides=8)
+    c = np.array([x, y])
+    zh = z + 2.15
+    for o, lit in heads:
+        o = np.asarray(o, float)
+        n = np.array([-o[1], o[0]])
+        hd = math.atan2(o[1], o[0])
+        q = c + o * 0.20
+        sf._abox(lay, kind, "steel_grey", (c + o * 0.06)[0], (c + o * 0.06)[1], zh + 0.40, P, 0.10, 0.05, 0.12, hd)
+        sf._abox(lay, kind, "trim_black", q[0], q[1], zh, P, 0.22, 0.32, 0.96, hd)
+        face = q + o * 0.11
+        bb = q - o * 0.115
+        rect(lay, "trim_black", c, bb - n * 0.30, bb + n * 0.30, zh - 0.12, zh + 1.08, o, P, 0.0, kind)
+        rect(lay, "trim_black", c, bb + n * 0.30, bb - n * 0.30, zh - 0.12, zh + 1.08, -o, P, 0.0, kind)
+        for a, b, z0, z1 in ((-0.30, -0.255, zh - 0.12, zh + 1.08), (0.255, 0.30, zh - 0.12, zh + 1.08),
+                             (-0.30, 0.30, zh - 0.12, zh - 0.075), (-0.30, 0.30, zh + 1.035, zh + 1.08)):
+            rect(lay, "frame_white", c, bb + n * a, bb + n * b, z0, z1, o, P, 0.004, kind)
+        for k, (col, on) in enumerate((("green", "lamp_green"), ("amber", "lamp_amber"), ("red", "lamp_red"))):
+            zc = zh + 0.18 + k * 0.30
+            sf._disc(lay, on if str(lit).lower() == col else f"lens_{col}_off", face + o * 0.004, o, n, zc, 0.10, P)
+            sf._visor(lay, face, o, n, zc, 0.115, 0.20, P)
+
+
+class Layouts:
+    """Every enabled layout that lies on this section."""
+
+    def __init__(self, junctions, cfg):
+        self.js = junctions
+        self.cfg = cfg
+
+    def level(self, e, n, ground):
+        g = ground
+        for j in self.js:
+            g = j.level(e, n, g)
+        return g
+
+    def ground_points(self, step=2.0):
+        """(N, 3) points on every pad, for keeping the triangulated terrain under it (build_track.lower_terrain)."""
+        out = []
+        for j in self.js:
+            p = j._sample(j.pad, step)
+            if len(p):
+                out.append(np.c_[p, j.z(p[:, 0], p[:, 1])])
+        return np.concatenate(out) if out else np.zeros((0, 3))
+
+    def covers(self, e, n, margin=0.0):
+        e, n = np.atleast_1d(np.asarray(e, float)), np.atleast_1d(np.asarray(n, float))
+        hit = np.zeros(len(e), bool)
+        for j in self.js:
+            hit |= j.covers(e, n, margin)
+        return hit
+
+    def owns_line(self, d):
+        return any(j.owns_line(d) for j in self.js)
+
+    def owns_point(self, kind, e, n):
+        return any(j.owns_point(kind, e, n) for j in self.js)
+
+    def contact_rows(self, sc):
+        out = np.zeros((len(sc.pe), 2), bool)
+        for j in self.js:
+            out |= j.contact_rows(sc.pe, sc.pn, sc.le, sc.ln, sc.half)
+        return out
+
+    def build(self, sc, lay, surface, P):
+        mc = {"collide": True, **(getattr(sc, "markings_cfg", None) or {})}
+        kind = "RoadPaint" if mc.get("collide", True) else "Markings"
+        stats = {}
+        for j in self.js:
+            stats[j.name] = j.build(sc, lay, surface, P, kind)
+        out = getattr(sc, "out_dir", None)
+        if out is not None:
+            write_plan(self.js, Path(out))
+        return stats
+
+
+def write_plan(js, out: Path):
+    """build/<section>/junction_layouts.csv (the plan table) and junction_<name>.png (the plan drawing)."""
+    import csv
+    rows = [r for j in js for r in j.plan_rows()]
+    if rows:
+        keys = []
+        for r in rows:
+            keys += [k for k in r if k not in keys]
+        with (out / "junction_layouts.csv").open("w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=keys)
+            w.writeheader()
+            w.writerows(rows)
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+    except ImportError:
+        return
+    for j in js:
+        fig, ax = plt.subplots(figsize=(9, 9))
+        c = j.c
+
+        def draw(g, **kw):
+            for p in (g.geoms if hasattr(g, "geoms") else [g]):
+                if p.geom_type == "Polygon":
+                    x, y = p.exterior.xy
+                    ax.fill(np.asarray(x) - c[0], np.asarray(y) - c[1], **kw)
+        draw(j.course_poly, color="#555555", alpha=0.9)
+        draw(j.pad, color="#9a9a9a", alpha=0.9)
+        for a, b, r, f in j.fillets:
+            draw(f, color="#e0a040", alpha=0.6)
+            if not f.is_empty:
+                p = f.representative_point()
+                ax.annotate(f"r {r:g} m", (p.x - c[0], p.y - c[1]), fontsize=8)
+        for a in j.arms.values():
+            ax.plot(a.pts[:, 0] - c[0], a.pts[:, 1] - c[1], "w--", lw=0.8)
+            k = min(len(a.pts) - 1, a.k0 + 45)
+            ax.annotate(f"{a.id}: {a.w:g} m, level {a.z0:.2f} -> {a.z[min(len(a.z) - 1, a.k0 + 60)]:.2f} at 60 m",
+                        (a.pts[k, 0] - c[0], a.pts[k, 1] - c[1]), fontsize=8, color="navy")
+        for sg in j.spec.get("signals") or []:
+            p = j._signal_pos(sg)
+            if p is not None:
+                ax.plot(p[0] - c[0], p[1] - c[1], "o", color="red", ms=5)
+        ax.set_xlim(-90, 90)
+        ax.set_ylim(-90, 90)
+        ax.set_aspect("equal")
+        ax.set_title(f"{j.name}: plan (north up, metres from the A1/A3 node). Map (c) OpenStreetMap contributors, ODbL",
+                     fontsize=9)
+        ax.grid(alpha=0.3)
+        fig.savefig(out / f"junction_{j.name.lower().replace(' ', '_')}.png", dpi=110)
+        plt.close(fig)
+
+
+def for_build(cfg, root, pe, pn, le, ln, half, zl, zr, s_map, ground_fn):
+    """The layouts on this section, or None when scenery.junction_layouts is off or none lies on it.
+    zl, zr: the course's left and right edge heights per row; ground_fn(e, n): the ground model beside the course."""
+    c = (cfg.get("scenery") or {}).get("junction_layouts") or {}
+    if not c.get("enabled", False):
+        return None
+    path = Path(root) / c.get("file", "data/junction_layouts.yaml")
+    if not path.exists():
+        return None
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    course = Course(pe, pn, le, ln, half, zl, zr)
+    course.s_map = np.asarray(s_map, float) if s_map is not None else None
+    js = []
+    only = set(c.get("only") or [])
+    for spec in data.get("junctions") or []:
+        if not spec.get("enabled", True) or (only and spec["name"] not in only):
+            continue
+        cxy = to_grid(spec["centre"])[0]
+        d, i = course.tree.query(cxy)
+        if d > 30.0 or i < 50 or i > len(pe) - 50:           # not on this section, or too near its ends
+            continue
+        js.append(Junction(spec, course, ground_fn))
+    return Layouts(js, c) if js else None

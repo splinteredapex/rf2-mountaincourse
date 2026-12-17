@@ -1,0 +1,150 @@
+# Junction layouts: the plan of each real junction on the course (T-009; Chris, 17 Dec 2026: junctions "feel like
+# corners on a race track"). Read by pipeline/junction_layouts.py when config/course.yaml scenery.junction_layouts is on.
+# Method and checklist: docs/junction-layouts.md. Plan drawing and table per junction: docs/junctions/<name>.md.
+#
+# Each junction is drawn as one flat tarmac area (the "pad") made of:
+#   - its side arms: a centre line (lat, lon), a width, run_m along that line from the junction; the arm is held at
+#     the course's edge height for hold_m beyond the course edge, then follows the ground no steeper than max_grade;
+#   - corners: a kerb radius between two arms (the course's arms are "in" and "out");
+#   - areas: extra tarmac (a forecourt, an untouched traffic triangle);
+# with kerbs, footways and markings on the side arms, signal poles on every approach, and the ground under and beside
+# it levelled to it (no drop at its edge, no ground showing through).
+#
+# Every value carries SEEN (film frame, photograph), MAP (OpenStreetMap, ODbL; volunteers' positions, not checked
+# against a film) or ESTIMATED (rule or judgement) in its note. Coordinates: WGS84 latitude, longitude, from the
+# OpenStreetMap extract of 17 Dec 2026 (work/refpack/osm/places.json; (c) OpenStreetMap contributors, ODbL).
+# Stations are this build's map stations (data/course_centreline.csv).
+
+junctions:
+  - name: Ballacraine
+    enabled: true
+    station_m: 12255          # MAP: the A1/A3 node (54.2027398, -4.6290883) lies at 12,254.8
+    centre: [54.2027398, -4.6290883]
+    type: signalled_crossroads
+    # The four approaches: the course comes in along the A1 Peel Road from Douglas (the "in" arm) and leaves north on the
+    # A3 to Kirk Michael ("out"). Straight on is the A1 to St John's; left is the A3 Curragh Road. SEEN 2022 car film
+    # 754-759 s and 2023 onboard 246.6-250.8 s; MAP for the lines.
+    level:
+      hold_m: 25              # ESTIMATED: the films and photo 2023-08-15 (A3 at Ballacraine) show the whole crossing level
+      max_grade: 0.035        # ESTIMATED: a trunk road (3.5 %); SEEN photo 2011 "A3 approaching junction with the A1": Curragh Road climbs gently to the junction
+      blend_m: 10             # pad height blends from the course's edge to the arm over this distance
+      shoulder_m: 3.0         # ground held at the pad's level this far beyond its edge (kerb, footway, verge)
+      fade_m: 14              # ... then back to the ground model over this distance
+    arms:
+      - name: St Johns Main Road (A1 west)
+        id: west
+        width_m: 7.0          # ESTIMATED: two 3.5 m lanes; MAP lanes 2, trunk; SEEN wide two-lane road in 2022 757.1 s
+        run_m: 300            # as config side_road_m_by_class trunk
+        max_grade: 0.015      # ESTIMATED: SEEN 2022 car film 757.1-757.8 s, the road to St John's runs out of sight past the hotel with no fall; the ground model (a surface model opened over 90 m) falls 3-4 % here, which the films do not show
+        kerb_m: 90            # kerbs with a footway this far (SEEN pavements both sides by the stone house and the hotel; MAP sidewalks)
+        footway: {L: 1.8, R: 1.8}   # metres; L/R as seen walking out along the arm. MAP sidewalk both sides near the junction; widths ESTIMATED
+        stop_m: 38.5          # signal stop line, metres along the arm from the junction node. MAP: signal node at 37.0 m; ESTIMATED 1.5 m before the pole (UK primary just past its stop line)
+        path:
+          - [54.2027398, -4.6290883]
+          - [54.2028429, -4.629409]
+          - [54.2028573, -4.6294681]
+          - [54.2028991, -4.629628]
+          - [54.2029938, -4.6302062]
+          - [54.2030652, -4.6307666]
+          - [54.2032227, -4.6321418]
+          - [54.2033352, -4.633213]
+          - [54.2033516, -4.6336394]
+          - [54.2033427, -4.6343932]
+        notes: "MAP line (ways 1488549730, 164406034). The stop line is placed 1.5 m before the mapped signal node, on the approach (eastbound) half; not resolved in any film frame (ESTIMATED)."
+      - name: Curragh Road (A3 south)
+        id: south
+        width_m: 6.8          # ESTIMATED: MAP lanes 2; photo 2011 "A3 approaching junction with the A1" shows a two-lane road with a centre line
+        run_m: 300
+        kerb_m: 90
+        footway: {L: 0.0, R: 1.8}   # MAP sidewalk on the west side (walking out, the right); the 2011 photo also shows one on the east further out (ESTIMATED not drawn)
+        stop_m: 18.5          # MAP: signal node at 16.6 m from the junction node; ESTIMATED stop line 1.5 m before the pole (northbound half)
+        path:
+          - [54.2027398, -4.6290883]
+          - [54.2026025, -4.6291677]
+          - [54.2025058, -4.6292346]
+          - [54.2022903, -4.6293837]
+          - [54.2019423, -4.6296352]
+          - [54.2017075, -4.629818]
+          - [54.2013947, -4.6301316]
+          - [54.2011281, -4.6303863]
+          - [54.2004008, -4.6311085]
+        notes: "MAP line (ways 165129765, 1193613537, 165129767). Falls away south: the ground model gives -5 m at 100-160 m; the 2011 photo shows a gentle climb to the junction (SEEN), so the arm keeps max_grade."
+      - name: Link in front of the former hotel
+        id: link
+        width_m: 6.0          # ESTIMATED: MAP trunk, lane_markings no; SEEN 2022 757.8 s open tarmac before the hotel
+        run_m: 25
+        kerb_m: 0
+        footway: {}
+        hold_all: true        # level the whole way (SEEN: one level sheet of tarmac to the hotel's forecourt)
+        path:
+          - [54.2028429, -4.629409]
+          - [54.2028293, -4.629284]
+          - [54.2028427, -4.6292081]
+          - [54.2028871, -4.6291464]
+        notes: "MAP way 1167584109: St John's traffic turning north passes in front of the former hotel. No island: the triangle it makes is tarmac (areas)."
+    corners:
+      # radius_m is the kerb line's radius. arms: the two arms either side ("in" and "out" are the course).
+      - {arms: [in, south], radius_m: 10.0, why: "ESTIMATED: SEEN 2022 755.5-756.2 s a wide curving white-edged kerb on the left into Curragh Road; radius scaled by eye"}
+      - {arms: [south, west], radius_m: 5.0, why: "MAP sidewalk corner at the stone house (way 1193611596); ESTIMATED radius"}
+      - {arms: [link, out], radius_m: 6.0, why: "ESTIMATED: SEEN photo 2023-08-15 (A3 at Ballacraine) the forecourt edge sweeps round into the A3"}
+    areas:
+      - name: traffic triangle (tarmac, no island)
+        why: "SEEN 2022 car film 757.1-757.8 s: one sheet of tarmac between the St John's arm, the link and the A3; MAP corners"
+        polygon:
+          - [54.2027398, -4.6290883]
+          - [54.2028429, -4.629409]
+          - [54.2028871, -4.6291464]
+      - name: forecourt of the former hotel
+        why: "SEEN photos 2011 (Former Ballacraine Hotel, Main Road) and 2023-10-05: tarmac forecourt at road level with planters, a white edge line along its front; MAP footprint and bollards. ESTIMATED: its depth (to the hotel's front wall)"
+        polygon:
+          - [54.2029638, -4.6294876]
+          - [54.2029628, -4.6292023]
+          - [54.2029328, -4.6291774]
+          - [54.2028786, -4.6292292]
+          - [54.2028432, -4.6294094]
+          - [54.2028562, -4.6294731]
+    edge_lines:
+      - name: forecourt edge line
+        why: "SEEN photo 2011 (Former Ballacraine Hotel, Main Road): a continuous white line along the front of the forecourt, curving into the A3. ESTIMATED: 1 m outside the mapped bollards"
+        line:
+          - [54.2029291, -4.6291833]
+          - [54.202923, -4.6292167]
+          - [54.2029043, -4.6292462]
+          - [54.2028909, -4.6292836]
+          - [54.2028854, -4.6293293]
+          - [54.2028898, -4.6293756]
+          - [54.2028704, -4.6294433]
+    signals:
+      # A pole with one head per entry in faces; each head faces the traffic on that arm coming towards the junction.
+      # lit: the aspect drawn lit (race day: the course green, the closed side roads red; ESTIMATED).
+      - {at: course, station_m: 12230, side: L, faces: [{arm: in, lit: green}],
+         why: "SEEN 2022 car film 754.3-755.5 s: the primary on the left at the stop line (moved to 12,228 on 17 Dec, docs/windows-findings.md). MAP node at 12,231 on the centre line"}
+      - {at: course, station_m: 12259, side: R, out_m: 1.0, faces: [{arm: in, lit: green}, {arm: out, lit: red}],
+         why: "SEEN 2022 car film 757.1-757.8 s: a pole with a head on the right at the end of the cottage's hedge, lit red to the A3 while the left heads show green; ESTIMATED that it also faces the Peel Road approach"}
+      - {at: course, station_m: 12284, side: R, faces: [{arm: out, lit: red}],
+         why: "SEEN photo 2023-08-15 (A3 at Ballacraine): the primary for southbound traffic on the right of the course at its stop line; MAP node at 12,282"}
+      - {at: arm, arm: west, s_m: 37.0, side: R, faces: [{arm: west, lit: red}],
+         why: "MAP node 283514005 at 37 m; ESTIMATED: on the nearside (north) kerb of the eastbound lane"}
+      - {at: arm, arm: south, s_m: 17.0, side: L, faces: [{arm: south, lit: red}],
+         why: "MAP node 10858343661 at 16.6 m; ESTIMATED: on the nearside (west) kerb of the northbound lane"}
+      - {at: course, station_m: 12205, side: R, out_m: 2.0, faces: [{arm: west, lit: red}],
+         why: "SEEN photo 2011 (Ballacraine, TT Course): a signal on a pole in front of the white cottage facing the junction: the far-side signal for St John's"}
+      - {at: arm, arm: west, s_m: 9.0, side: L, faces: [{arm: in, lit: green}, {arm: out, lit: red}, {arm: south, lit: red}],
+         why: "SEEN 2022 car film 757.1 s: a lit head on the left at the stone house corner (south-west corner); ESTIMATED faces"}
+      - {at: arm, arm: link, s_m: 21.0, side: R, faces: [{arm: south, lit: red}],
+         why: "ESTIMATED: far-side signal for Curragh Road on the hotel's corner"}
+    bollards:
+      why: "MAP nodes 10858343674-78 (five bollards on the hotel's corner, 2023); ESTIMATED height 1.0 m"
+      points:
+        - [54.2029012, -4.6293685]
+        - [54.2028952, -4.6293264]
+        - [54.2029012, -4.6292826]
+        - [54.2029169, -4.6292506]
+        - [54.2029396, -4.6292254]
+    # Map furniture this layout draws itself (the map's signal nodes stood on the centre line of the course and the side
+    # roads); within own_radius_m of the centre the build drops the map's traffic_signals and bollard points.
+    own_radius_m: 60
+    markings:
+      stop_line_m: 0.3          # ESTIMATED: TSRGD diagram 1001, 300 mm
+      centre_line: {warning: [4.0, 2.0], warning_m: 30, lane: [2.0, 4.0], width_m: 0.1, to_m: 120}   # ESTIMATED: TSRGD 1004 / 1008 short modules (30 mph); SEEN centre dashes on both side roads (photos 2011, 2023)
+      box: none                 # SEEN 2022 car film 755.5-758.1 s: the crossing itself is unmarked
