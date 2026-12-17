@@ -89,6 +89,7 @@ For what the onboard films cannot show: junctions from above, side roads, buildi
 | `plans/<place>.png` | Scaled plan, 200 m square, our line and stations in blue | Drawn by us from the map |
 | `lap/<first station>.png` | The whole lap: 243 sheets, one per 250 m, 300 m square, our line and stations in blue | `tools/map_sheets.py`, same map |
 | `mountain_views.csv` | Hills, towns and capes in line of sight from 11 Mountain viewpoints, with bearing and distance | ESTIMATED: Copernicus 30 m height model, which includes trees and houses |
+| `dem/` | Height tiles for Scotland, Cumbria, Wales and Ireland, for the skyline across the sea | Copernicus DEM GLO-30, free with attribution |
 | `photos.json` | Every open photo found near 16 places: author, licence, date, page | Wikimedia Commons, with many Geograph photos among them |
 | `photos/<place>/`, `credits.csv` | The chosen photos and their credits. Download began 17 Dec; the site allows only a few at a time | As listed per photo, mostly CC BY-SA 2.0 |
 
