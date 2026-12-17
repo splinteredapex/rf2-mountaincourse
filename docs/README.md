@@ -48,7 +48,7 @@ Every doc, with one line on what it is for. Add a line when a doc is added, move
 | Doc | For |
 | --- | --- |
 | `data-sources.md` | Every data source, its licence and whether we use it (updated 15 Dec) |
-| `photo-sources.md` | Open photo libraries and the indexer (no Mapillary) |
+| `photo-sources.md` | Open photo libraries and the indexer (no Mapillary); the reference pack of 17 Dec 2026 |
 | `film-survey.md` | **Living.** How the films are surveyed every 10 m per side, and how film time becomes a station |
 | `paint-survey.md` | How the road paint was surveyed continuously from the 2023 film |
 | `video-reference.md` | Record (cloud era): the first film log and its tools |

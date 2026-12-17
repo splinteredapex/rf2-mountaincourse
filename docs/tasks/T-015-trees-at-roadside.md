@@ -4,10 +4,10 @@ title: Trees at the roadside
 lane: edge
 sections: [all]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: trees agent
+branch: trees
 needs_chris:
 validated_by: Chris's drive, and the fps run
 updated: 2026-12-17
@@ -34,3 +34,4 @@ Chris, 17 Dec: "Trackside trees, hedges, bushes, foliage etc need an upgrade (li
 ## Log
 
 - 2026-12-17: raised and rewritten from Chris's feedback on 0.36.0
+- 2026-12-17: claimed by trees agent

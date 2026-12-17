@@ -77,3 +77,20 @@ Street-level sequences are thinned to one frame per 20 m per direction.
    uses Geograph/Mapillary pixels is released CC BY-SA and credited in `credits.txt`.
 4. **Race-day items:** Flickr CC photos at named corners (bales, air fences, marshal huts); reference
    only unless the licence column allows.
+
+## Reference pack of 17 December 2026 (T-050)
+
+For what the onboard films cannot show: junctions from above, side roads, building fronts and wide views. It lives in
+`work/refpack/` (private, not in git). Look here before searching again.
+
+| Path | Holds | Source and licence |
+| --- | --- | --- |
+| `osm/iom.osm.pbf`, `osm/places.json` | The island's map, and everything mapped within 160 m of 12 places | OpenStreetMap, Geofabrik extract fetched 17 Dec 2026, ODbL 1.0 |
+| `plans/<place>.png` | Scaled plan, 200 m square, our line and stations in blue | Drawn by us from the map |
+| `mountain_views.csv` | Hills, towns and capes in line of sight from 11 Mountain viewpoints, with bearing and distance | ESTIMATED: Copernicus 30 m height model, which includes trees and houses |
+| `photos.json` | Every open photo found near 16 places: author, licence, date, page | Wikimedia Commons, with many Geograph photos among them |
+| `photos/<place>/`, `credits.csv` | The chosen photos and their credits. Download began 17 Dec; the site allows only a few at a time | As listed per photo, mostly CC BY-SA 2.0 |
+
+- A position from the map is marked MAP: volunteers placed it. Check it in a film before calling it SEEN.
+- Many "photos" on Commons are copies of Mapillary pictures. They are left out (Chris, 13 Dec 2026).
+- Commons answers a fast download with "wait 600 seconds". Keep to that.

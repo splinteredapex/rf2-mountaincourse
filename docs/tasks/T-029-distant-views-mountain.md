@@ -34,3 +34,4 @@ Chris, 17 Dec: "We must prioritise distant views over the mountain section of th
 ## Log
 
 - 2026-12-17: rewritten and raised from Chris's feedback on 0.36.0. The lowland part is now T-051
+- 2026-12-17: ready. ESTIMATED (line of sight over the Copernicus 30 m height model; list in work/refpack/mountain_views.csv, 11 viewpoints). Hailwood's Height to Keppel (50.8 to 53.6 km) looks down the whole south of the island: South Barrule, Cronk ny Arrey Laa, The Mount, Langness, Mull Hill, with sea behind Langness. Kate's Cottage has sea across the whole view ahead and Douglas Head to the right. Creg-ny-Baa has Onchan, Douglas Head, Carnane and Langness. Verandah and Bungalow are closed in by near hills, with sea only behind or to the side. Trees and houses are in the height model, so a narrow gap may be wrong: check in the film. The height file ends at 4 W and 55 N, so Cumbria is not judged

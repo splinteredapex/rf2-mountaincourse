@@ -4,10 +4,10 @@ title: 'Junctions that feel like junctions: the method, proven at Ballacraine'
 lane: road
 sections: [1C]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: ballacraine agent
+branch: ballacraine
 needs_chris:
 validated_by: Chris's drive through Ballacraine
 updated: 2026-12-17
@@ -36,3 +36,4 @@ Chris, 17 Dec: places that are real-life junctions "feel like corners on a race 
 ## Log
 
 - 2026-12-17: rewritten from Chris's feedback on 0.36.0. Was "Junction shapes on the course"; no longer waits for T-006
+- 2026-12-17: claimed by ballacraine agent
