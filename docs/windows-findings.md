@@ -1643,6 +1643,8 @@ at an assumed speed. Reason for the change: a bump is a shape in the road, and t
 - **Not built**: 11 places where the two lanes differ, 8 felt in one direction only.
 - **Not a clean pass**: two of the four marks set beforehand were missed, and the method was adjusted after that.
   Chris chose "on, marked provisional". Table and limits: `docs/car-run-20261216.md` 1b.
+- **Test build**: all 29 stand in the built road at 92 to 102 % of their size; worst view 1,271,442 triangles / 882 objects;
+  AI lap 18:44.0; `road_clear_check.py` finds 3 overlaps of 0.10 m, all yellow barriers. Frame rate not measured.
 - **To check in the game**: 18,725 m, 42,065 m, 42,400 m and the Bungalow tram crossing (49,648 m) should be felt, not jumped.
 
 ## Not done yet
