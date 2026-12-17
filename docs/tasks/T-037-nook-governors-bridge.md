@@ -37,3 +37,4 @@ Chris, 17 Dec: "We drive down through the Nook but turn off for the Nook is actu
 
 - 2026-12-17: opened from Chris's feedback on 0.36.0
 - 2026-12-17: ready. MAP (same extract; plans nook.png and governors-bridge.png): the A18 meets a full roundabout at about 59,850 m; the course leaves it for the old hairpin road, closed with bollards at 59,873 m and 59,982 m, and joins Glencrutchery Road at a mini roundabout at about 60,007 m. Glencrutchery Road itself runs straight between the two roundabouts, about 95 m, above the dip. Governor's Road leaves south at the mini roundabout. Check first whether the model has that road: it may be why the A18 'feels like it doesn't exist'
+- 2026-12-17: ready. Photos: four, 2012 to 2015 (work/refpack/photos/nook-governors), one of the mini roundabout on Glencrutchery Road. The films are the source here

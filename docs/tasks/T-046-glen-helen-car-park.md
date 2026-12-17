@@ -31,3 +31,4 @@ Chris, 17 Dec: "It's a huge drop-off behind the yellow barriers now which isn't 
 ## Log
 
 - 2026-12-17: opened from Chris's feedback on 0.36.0
+- 2026-12-17: ready. SEEN in a 2026 photo (work/refpack/photos/glen-helen, Geograph, CC BY-SA 2.0; reference only): the car park is flat tarmac at road level with white bay lines, open to the road with no drop. The hotel is a long white two-storey building with a slate roof and a red phone box at its near end; a low stone wall topped with ivy stands at the roadside before the opening (2018 photo). Wooded slopes with conifers behind

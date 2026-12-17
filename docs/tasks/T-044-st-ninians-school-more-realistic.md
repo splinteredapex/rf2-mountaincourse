@@ -30,3 +30,4 @@ Chris, 17 Dec: "St Ninian's school building needs making more realistic."
 ## Log
 
 - 2026-12-17: opened from Chris's feedback on 0.36.0
+- 2026-12-17: ready. SEEN in a 2012 photo of the crossroads (work/refpack/photos/st-ninians, Geograph, CC BY-SA 2.0; reference only): the school is the red-brick building with tall white windows behind railings on the left; a filling station with a red canopy stands on the far right corner (2012: check the films for today's name). Little else of the school front is in the open photos: the films are the source

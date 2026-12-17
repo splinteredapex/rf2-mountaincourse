@@ -35,3 +35,4 @@ Chris, 17 Dec, names Signpost Corner among the junctions that feel like race-tra
 
 - 2026-12-17: opened from Chris's feedback on 0.36.0
 - 2026-12-17: ready. MAP (same extract; plan signpost.png): one mini roundabout at about 58,902 m. Hillberry Road runs straight on to the south-east, the course turns right into Bemahague Road; a crossing at about 58,913 m. Footways both sides, a hedge on the far corner
+- 2026-12-17: ready. Photos: only three, all 2014 (work/refpack/photos/signpost): the wall, the corner and the bus stop. The films are the source here
