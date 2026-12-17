@@ -2,7 +2,7 @@
 
 **How to use this file** (added 15 Dec 2026). Append only: one dated section per run in the game or per patch build,
 and a dated entry for every change to the road paint, the road surface or the driving line with its reason
-(CLAUDE.md rule). Newest sections are at the end, just before "Not done yet". The to-do list is `docs/handoff.md`,
+(CLAUDE.md rule). Newest sections are at the end, just before "Not done yet". The to-do list is `docs/tasks/`,
 not this file. The file began as the record of the first Windows runs (`docs/windows-toolchain.md`), which is why
 it opens with tool versions.
 
@@ -44,8 +44,10 @@ Sections, oldest first:
 - For the Python pipeline
 - 15 Dec night: crossfall and banking from the 13 Dec car runs (reason for the road-surface change; test build, branch crossfall)
 
-Chris's three full laps: v16q (11 Dec), 0.19.2 (13 Dec), 0.35.1 (15 Dec; his notes are still to be written down:
-`docs/handoff.md` item 1).
+- 0.36.0 full lap (17 Dec evening, Chris driving)
+
+Chris's full laps: v16q (11 Dec), 0.19.2 (13 Dec), 0.35.1 (15 Dec), 0.36.0 (17 Dec; his notes on the last two are still to be
+written down: task T-001).
 
 ## Tool versions
 
@@ -1658,6 +1660,17 @@ at an assumed speed. Reason for the change: a bump is a shape in the road, and t
   ramp before the bend.
 - **Stone walls "reading low" is the film check's fault**: 36,880 L checks at 0.60 m and stands 1.14 m; 54,500 R 0.61 and 1.47.
 
+## 0.36.0 full lap (17 Dec evening, Chris driving; captures `out/capture/drive_20261217_1952_20261217_1952`, 934 stills)
+
+Read from the logs on 17 Dec. **Chris's own verdict is not recorded yet** (task T-001).
+
+- **Loaded and exited cleanly**: the trace ends in the normal shutdown, with no error from the track. One full lap, 19:55 to 20:27.
+- **fps** (detail setting not logged, taken as Full, as the 0.35.1 run): whole lap 225 average, 1 % low 140, 0.1 % low 76 (0.35.1: 232,
+  142, 86). All seven named places pass.
+- **Under the 110 floor (1 % low; 0.35.1 in brackets):** 13.5-14.0 km 93 (83), 2.0-2.5 km 95 (101), 13.0-13.5 km 106 (121),
+  57.5-58.0 km 108. The review expected 13.5-14.0 km to gain and stay short. 2.0-2.5 km holds the build's worst view for triangles
+  (2,250 m, 1,410,714). One run each, so differences of a few fps may be chance. Task T-002.
+
 ## Not done yet
 
 - `.rfcmp` package (MAS2 has no command line) and ModMgr install.
@@ -1732,7 +1745,7 @@ record.
 
 Kept for the record. Items 2 to 5 were built in v6 to v12 (see the race-start notes in
 `docs/history/handoff-log-to-20261215.md`); item 1 (`.wet` presets) was not checked on 15 Dec.
-New generator work goes in `docs/handoff.md`, not here.
+New generator work goes in `docs/tasks/`, not here.
 
 No generated file was edited by hand. Needed from the cloud build:
 

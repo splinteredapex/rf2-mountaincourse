@@ -5,7 +5,7 @@ file is the truth, which doc explains it and which generator reads it. Keep it c
 file, doc or generator is added.
 
 Rewritten 15 Dec 2026 (framework review) from the 8 Dec version; the file and generator names were checked against
-the repository that day. Related pages: `CLAUDE.md` (rules), `docs/handoff.md` (state), `docs/README.md` (index of
+the repository that day. Related pages: `CLAUDE.md` (rules), `docs/handoff.md` (state), `docs/tasks/` (open work), `docs/README.md` (index of
 every doc), `docs/decisions.md` (Chris's decisions), `docs/real-world-data-plan.md` (what data to get next).
 
 ## The road
@@ -104,7 +104,7 @@ Each is in `docs/windows-findings.md` in full.
 - GMT export needs absolute paths, baked transforms, one material per mesh and a selection; stale GMTs must be
   cleared; a GMT stays under 20,000 triangles and object names within 31 characters.
 - Never install (`--skip-gmt --moddev`) a build that was not exported.
-- Never re-run `tools/film_survey.py merge` without the survey locks (staging-0.36) or re-applying the hand-set rows.
+- Never re-run `tools/film_survey.py merge` without the survey locks (in since 0.36.0) or re-applying the hand-set rows.
 - Repeated smoothing of the line collapses hairpins (`ease_corners`): do not go back to it.
 - A YAML key `on:` parses as `true:`: a switch named `on` silently misfires (the 0.30.0 `moor_value` bug).
 - Deleting a worktree through its junctions wipes the real folder (CLAUDE.md "Housekeeping").

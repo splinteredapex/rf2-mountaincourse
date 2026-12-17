@@ -18,3 +18,8 @@ TestBed.exe
 
 # third-party tracks kept for reference only: never commit
 reference-files/
+
+# agent worktrees and the task register's lock; .claude/skills is tracked
+.claude/*
+!.claude/skills/
+docs/tasks/.lock

@@ -5,10 +5,10 @@ A data-driven build of the Snaefell Mountain Course (Isle of Man) for rFactor 2,
 The track is **generated from data by script**, not modelled by hand. When better data arrives, the build is re-run
 and everything follows the road.
 
-**State, 15 Dec 2026:** build 0.35.1. The full 60.8 km lap loads and drives in rFactor 2 with AI and a working
+**State, 17 Dec 2026:** build 0.36.0. The full 60.8 km lap loads and drives in rFactor 2 with AI and a working
 race start. Heights come from recorded rides and drives; the roadside (walls, hedges, banks, buildings, signs, road
 paint) is surveyed from onboard films every 10 m on each side. On the test PC (three 1440p screens) the lap averages
-232 fps. The current work is getting more real-world data so the road's shape, camber and width are right
+225 fps. The current work is getting more real-world data so the road's shape, camber and width are right
 (`docs/real-world-data-plan.md`).
 
 ## Where to look
@@ -16,7 +16,9 @@ paint) is surveyed from onboard films every 10 m on each side. On the test PC (t
 | For | Read |
 | --- | --- |
 | The rules of the project | `CLAUDE.md` |
-| The current state and what is next | `docs/handoff.md` |
+| The current state | `docs/handoff.md` |
+| Open work, and how sessions share it | `docs/tasks/README.md`, `python tools/tasks.py` |
+| Where each section of the lap stands | `docs/sections.md` |
 | Every doc, one line each | `docs/README.md` |
 | Which data file, doc and generator own each topic | `docs/knowledge.md` |
 | Build history | `docs/changelog.md` |
@@ -73,8 +75,9 @@ See [docs/point-to-point.md](docs/point-to-point.md).
 ## What is measured and what is not
 
 - Layout, lap length and corner positions come from map data: 60.80 km traced against the official 60.72 km.
-- Heights come from four shared bike rides and two car runs; crests and dips are right to about a metre.
-- Camber, bumps and most widths are **estimated**. No bend is banked yet. This is the current work.
+- Heights come from four shared bike rides and Chris's car runs, with a whole lap both ways; crests and dips are measured.
+- 25 bends are banked as measured and 29 short bumps are built from the car's jolts (provisional). The crown, the other bends and
+  most widths are **estimated**. This is the current work.
 - The roadside is surveyed from films; offsets and heights of edges are mostly estimated.
 - Everything is marked SEEN or ESTIMATED in the data's notes.
 

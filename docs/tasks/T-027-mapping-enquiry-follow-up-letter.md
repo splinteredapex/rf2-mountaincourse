@@ -1,0 +1,32 @@
+---
+id: T-027
+title: 'Mapping enquiry: the follow-up letter'
+lane: coordination
+sections: [all]
+priority: 2
+status: blocked
+depends: []
+owner:
+branch:
+needs_chris: Send the short follow-up letter (docs/enquiry-mapping-2026-12.md, end)
+validated_by: the mapping team's answer
+updated: 2026-12-17
+---
+
+## Objective
+
+The LiDAR was quoted at GBP 7,000 and ruled out. The large-scale maps, aerial photos and the mobile-mapping survey of the course were never priced. Any of them would settle widths, kerbs and junction shapes.
+
+## Start from
+
+- The text is ready: `docs/enquiry-mapping-2026-12.md`, "Follow-up"
+
+## Acceptance
+
+- [ ] An answer for each of the three items, recorded in `docs/decisions.md`
+- [ ] Validated by: the mapping team's answer
+
+## Log
+
+- 2026-12-17: opened from the five open lists of 17 Dec
+- 2026-12-17: blocked. Waits for Chris to send it

@@ -1,7 +1,7 @@
 # 0.36.0: the measured road, the stone walls and the bank faces
 
 Built 17 Dec 2026 from `staging-0.36` with `grip-and-events` merged in. **Exported and installed in ModDev 17 Dec.
-Not driven, frame rate not measured.**
+Driven by Chris the same evening; frame rate in `docs/windows-findings.md`, "0.36.0 full lap".**
 Every item has a switch in `config/` that restores 0.35.1.
 
 ## The road (Chris's lap of 16 Dec, both ways; `docs/car-run-20261216.md`)

@@ -53,6 +53,9 @@ other games' versions of the course; scraped Strava or tracking data; race-team 
 
 ## 3. The plan, in order
 
+**Who does what, and what is done, is in the register** (`python tools/tasks.py`), from 17 Dec: A1 = T-001, A2 = T-005, A3 = done but for
+T-018 and T-021, A4 = T-006 and T-013, A5 and C3 = T-009, B1 = T-023, B2 = T-019 and T-020, C1 = T-027. The steps below are the method.
+
 ### A. This week, no new data needed (the session)
 
 - [ ] **A1. Chris's list.** Build the game-against-film sheets from the 15 Dec capture and ask Chris to name each

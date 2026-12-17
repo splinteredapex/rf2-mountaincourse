@@ -19,7 +19,7 @@ Card-level choices about one place (a wall, a sign, a crowd) are in the findings
 | 16 Dec | **One element of the model per session** (stone walls, trees, junctions ...), across the whole lap, finished before the next: broad sessions gave weaker results. The list: `docs/focus-areas.md` | Current |
 | 16 Dec | **Priority runs from the centre line of the road outwards**: work, quality, realism and level of detail. Same direction as the 15 Dec priority (the road, then the trackside), now for every element | Current (`docs/focus-areas.md`) |
 | 15 Dec | No restart: **rebuild the foundation** (road line, heights, camber incl. banked bends, width) from real-world data, keeping the pipeline, surveys and export; prune settled switches | Current |
-| 15 Dec | **Hold 0.36.0** and fold it into the first build with new geometry data | Current |
+| ~~15 Dec~~ | ~~**Hold 0.36.0** and fold it into the first build with new geometry data~~ | Done: taken off hold 17 Dec with the measured road in it |
 | 15 Dec | **LiDAR ruled out:** quoted GBP 7,000 by the mapping team. Ask again about the large-scale maps, aerial photos and the TT mobile-mapping survey (only the LiDAR was quoted). RTK: phone laps first, then decide | Current. Confirms 10 Dec "no paid LiDAR" |
 | 15 Dec | Ask the Government mapping team for LiDAR, large-scale mapping, aerial photos and the TT mobile-mapping survey (draft `docs/enquiry-mapping-2026-12.md`; Chris sends) | Current. Reopens 10 Dec "no paid LiDAR": decide on price |
 | 15 Dec | RTK receiver: phone laps first; decide after the mapping team answers | Current |
@@ -47,10 +47,12 @@ Card-level choices about one place (a wall, a sign, a crowd) are in the findings
 
 | Date | Decision | Status |
 | --- | --- | --- |
+| 17 Dec | **One coordinator and up to two element sessions**, each with one claimed task in its own worktree; work split by files (four lanes), not by place | Current (`CLAUDE.md`, `docs/tasks/README.md`). Replaces 13 Dec "one session does everything" |
+| 17 Dec | **The task register is one file per task in `docs/tasks/`**, not GitHub Issues or one shared table; `validated` needs a measurement or his drive | Current |
 | 15 Dec | Housekeeping after every build, at session start, and under 60 GB free | Current (`CLAUDE.md`) |
 | 15 Dec | New sessions more regularly, working from the files | Current (framework review) |
 | 13 Dec | Decisions on question cards (AskUserQuestion), recommended option first; replaces the "For you" list here | Current |
-| 13 Dec | One session on the gaming PC does everything; branch `grip-and-events`; never merge a pull request | Current |
+| 13 Dec | ~~One session on the gaming PC does everything~~; branch `grip-and-events`; never merge a pull request | Sessions: replaced 17 Dec. The rest is current |
 | 13 Dec | Versions major.minor.patch; v16x became 0.17.0 | Current |
 | 13 Dec | GitHub releases only for milestones he names | Current |
 | 13 Dec | Patch builds get no full review | Current |
@@ -68,7 +70,7 @@ Card-level choices about one place (a wall, a sign, a crowd) are in the findings
 | 11 Dec | Partner logos already in `assets/hoardings` may stay in the public repo | Current. New partner art stays in `private/` |
 | 11 Dec | The onboard films are the primary source for the roadside; continuous survey per side | Current |
 | 11 Dec | A modern look the films agree on (2016 to 2026), not strictly 2025 | Current. Loosens 10 Dec "reference year 2025" |
-| 10 Dec | No paid LiDAR: heights from free data, corroborated | **To be asked again** (framework review, card 2): the new priority changes its value |
+| 10 Dec | No paid LiDAR: heights from free data, corroborated | Confirmed 15 Dec (quoted GBP 7,000) |
 | 8 Dec | Partner brands gave permission for their logos on hoardings (`config/hoardings.yaml`); logos and boards stay out of the public repo | Current |
 | 7 Dec | All riders whose laps were shared agreed to their use; the recordings stay private | Current |
 | 6 Dec | Use every data source that is legally acceptable | Current |

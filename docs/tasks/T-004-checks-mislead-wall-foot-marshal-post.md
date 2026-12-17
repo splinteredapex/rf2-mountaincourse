@@ -1,0 +1,34 @@
+---
+id: T-004
+title: 'Checks that mislead: wall foot and marshal-post barriers'
+lane: platform
+sections: [all]
+priority: 1
+status: ready
+depends: []
+owner:
+branch:
+needs_chris:
+validated_by: mesh heights measured in the build
+updated: 2026-12-17
+---
+
+## Objective
+
+The film check reads 116 stone-wall cells too low because it misses the foot of a leaning wall. Fix the measure, so a high or low score can be trusted.
+
+## Start from
+
+- `docs/reviews/review-v0.36.0.md` 4.3 and plan items 3 and 9; `tools/film_check.py`, `tests/test_film_check_heights.py`
+- Example: 36,880 L checks at 0.60 m and stands 1.14 m
+- Marshal-post barriers at 40,030 L, 47,910 L and 55,350 L went with race-day life: keep them, or stop the check expecting them
+
+## Acceptance
+
+- [ ] Stone walls reading "below" back near 5 (0.35.1), with the mesh heights in a test
+- [ ] Re-run on 0.36.0: no other class moves by more than 0.2 points, or the reason is given
+- [ ] Validated by: mesh heights measured in the build
+
+## Log
+
+- 2026-12-17: opened from the five open lists of 17 Dec

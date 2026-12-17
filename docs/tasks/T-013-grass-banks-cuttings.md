@@ -1,0 +1,35 @@
+---
+id: T-013
+title: Grass banks and cuttings
+lane: edge
+sections: [all]
+priority: 2
+status: ready
+depends: [T-006, T-007]
+owner:
+branch:
+needs_chris:
+validated_by: reviewer against the film frames, then Chris's drive
+updated: 2026-12-17
+---
+
+## Objective
+
+22 km of banks stand 0.9 m from the road and read as smooth slabs. The ground comes from a 30 m grid that cannot hold a bank. Give them measured or film-read height and slope, and broken faces.
+
+## Start from
+
+- `docs/focus-areas.md` ring 3; `docs/scenery.md` "Edge faces v2"; plan part 2 item 2
+- Bank heights per side from the 2022 car film into `data/edge_heights_film.csv` (24 rows today)
+- Mountain banks draw ochre sand where the film is green, 47,840 R; 15,250 L is flat and lime (`docs/reviews/review-v0.36.0.md` 5)
+
+## Acceptance
+
+- [ ] Height and slope per run with source and error
+- [ ] Renders at 10 places across the lap beside the film
+- [ ] No gap between road, verge and bank in the collision mesh
+- [ ] Validated by: reviewer against the film frames, then Chris's drive
+
+## Log
+
+- 2026-12-17: opened from the five open lists of 17 Dec

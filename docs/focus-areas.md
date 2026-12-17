@@ -46,7 +46,7 @@ Amounts are from the same survey, both sides of the road added together.
 
 | Element | Distance, amount | Why | Start from |
 | --- | --- | --- | --- |
-| **Grass banks and cuttings** | 0.9 m, 22 km | Nearest of all, and the reviews keep finding them too smooth | `scenery.md` "Edge faces v2"; branch `staging-0.36` already reworks them |
+| **Grass banks and cuttings** | 0.9 m, 22 km | Nearest of all, and the reviews keep finding them too smooth | `scenery.md` "Edge faces v2" |
 | **Hedges and shrubbery** | 1.0 m on banks, 1.7 m alone; 45 km together | The most common edge on the lap; often a flat wall of leaves | `scenery.md` "Near-field hedgerow foliage", "Manx banks" |
 | **Bridges** | 0.9 m, 1.2 km | Few, but at corners people know | `landmarks/` |
 | **Stone walls** | 1.2 m, 14 km | **Done 16 Dec 2026.** Open: about 2.1 km where the films show a wall and the model has none | `stone-walls.md` |
@@ -79,13 +79,9 @@ Amounts are from the same survey, both sides of the road added together.
 Light, shadow and weather (`lighting-test.md`, `pbr-materials.md`); sound (`sound.md`); frame rate (`performance.md`,
 `fps-run.md`). Lighting and frame rate need Chris in the game.
 
-## Next, by the rule
+## Next
 
-1. **Bumps, crests and jumps**, then **road width**: ring 1, and both can start without new data.
-2. **Junction mouths**, **kerbs**, **verges**: ring 2.
-3. **Grass banks** (once `staging-0.36` is merged), **hedges and shrubbery**, **roadside trees**: ring 3.
-
-Camber and corner shapes go to the front as soon as Chris's laps or list arrive.
+The register orders the work and says what is done: `python tools/tasks.py` (`docs/tasks/`). One element is one task.
 
 ## One place at a time
 
@@ -100,4 +96,4 @@ page for each of 26 places, from the Grandstand to Signpost and Governor's.
 - Give detail by distance: the nearest metres get the geometry; the same element across a field stays plain.
 - Test on sections with a scratch config (1.2 km or longer: shorter ones crash the terrain code), then one lap test
   build in its own folder. Never overwrite `build/lap`.
-- Mark the element done here and update the handoff.
+- Finish with `/tt-finish`: evidence in the task's log. Then mark the element here.

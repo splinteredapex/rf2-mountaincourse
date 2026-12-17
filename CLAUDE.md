@@ -2,9 +2,10 @@
 
 This file holds the rules that do not change from day to day. The state of the work is in `docs/handoff.md`.
 
-**Start of every session:** read this file, then `docs/handoff.md` (current state, next steps, what waits on Chris).
-Before modelling or researching anything, look it up in `docs/README.md` (index of every doc) and
-`docs/knowledge.md` (sources of truth by topic), so nothing is done twice. Then do the housekeeping check below.
+**Start of every session:** `/tt-start` (read `docs/handoff.md`, see the board with `python tools/tasks.py`, claim a task, make its
+worktree). Before modelling or researching anything, look it up in `docs/knowledge.md` (sources of truth by topic) and
+`docs/README.md` (index of every doc), so nothing is done twice. **End:** `/tt-finish`. **Where are we:** `/tt-status`.
+Nothing that matters may live only in a conversation.
 
 ## Goal
 
@@ -34,12 +35,19 @@ Work that serves neither 1 nor 2 waits, unless Chris asks for it or it fixes a f
 
 ## How the work is run
 
-- **One session does everything** on Chris's gaming PC (Windows, Claude Code in VS Code): data, generators, the
-  build, the Blender export, the ModDev install, the tests.
+- **One coordinator and up to two element sessions** (Chris, 17 Dec 2026), all on his gaming PC. The **coordinator** owns the
+  register, priorities, merges, version, builds, exports, reviews and the handoff. An **element session** does one claimed task
+  in its own worktree and branch, then hands it over. Research and QA sessions read anything and write only their own report
+  or data file. With one session open, it is both.
+- **Work is split by files, not by place.** Four lanes (`road`, `edge`, `objects`, `platform`), one writing session in each at most:
+  `docs/tasks/README.md` has the files. In a shared config, edit only your own block. A change to the road line runs alone.
+- **`docs/tasks/` is the only list of open work.** Built is not validated: only a measurement or Chris's drive makes a task
+  `validated`. The 12 sections of the lap (`docs/sections.md`) are for scoring, test builds and his feedback.
 - **One element per session** (Chris, 16 Dec 2026): when he names an element (stone walls, trees, junctions), do that one
   across the whole lap and finish it. List, order and method: `docs/focus-areas.md`.
-- **Branch `grip-and-events`.** Push when done. Never merge a pull request. Sub-agents work in their own worktree
-  branches; the main session merges those into `grip-and-events`.
+- **Branch `grip-and-events`.** Only the coordinator merges into it. Sub-agents that write also work in their own
+  worktrees. Push when done. Never merge a pull request. Worktrees are
+  made and removed with `python tools/worktree.py`.
 - **Decisions go to Chris on question cards** (Chris, 13 Dec 2026): every outstanding decision or approval is asked
   with AskUserQuestion, recommended option first. In this project that replaces the "For you" list of his global
   instructions. Things only he can do (drive a build, send a screenshot, record a run) are stated plainly in the reply.
@@ -50,7 +58,9 @@ Work that serves neither 1 nor 2 waits, unless Chris asks for it or it fixes a f
 
 | File | Holds | Rule |
 | --- | --- | --- |
-| `docs/handoff.md` | Current state, next steps, what waits on Chris, hazards | Under 100 lines. Rewrite it, do not append: no dated or "superseded" sections. Update it and push at the end of every session and after every build |
+| `docs/tasks/` | Every open task: objective, acceptance, status, owner, log | Through `tools/tasks.py`. The coordinator commits it. New finds and review plan items become tasks |
+| `docs/handoff.md` | Current state, cards waiting, hazards | Under 100 lines. Rewrite it, do not append. The coordinator updates it and pushes after every merge, build and drive |
+| `docs/sections.md` | Where each of the 12 sections stands | Generated: `python tools/section_report.py` after each film check and drive |
 | `docs/changelog.md` | One row per build | Add the row when the build is backed up |
 | `docs/changes/CHANGES_vX.Y.Z.md` | What changed in a build and what to check in the game | Copy `build/lap/CHANGES.md` here from 0.36.0 on (`out/` is not in git) |
 | `docs/windows-findings.md` | One dated section per run in the game, and the reason for every change to road paint, surface or line | Append only |
@@ -114,8 +124,7 @@ Commands and run times: `docs/build.md`.
 1. **Build** (the pipeline, into `build/lap`), then the film check. Build when there is enough new content to be
    worth a review, whether or not Chris can drive it yet.
 2. **Back up** to `out/backup/build_lap_vX.Y.Z`; add the changelog row; copy CHANGES into `docs/changes/`.
-3. **Review** (minor and major builds; below). After the review, start the next item in the handoff's "Next" list
-   without asking.
+3. **Review** (minor and major builds; below). Turn its plan into tasks, then start the next one (`tasks.py next`) without asking.
 4. **Stop there.** Export and install only on Chris's word (below). **No standard set of renders after a build**
    (Chris, 15 Dec 2026): a reviewer renders only what its findings need.
 
@@ -152,11 +161,9 @@ The gaming PC's drive is small. On 15 Dec the repo folder held 477 GB with only 
 So **clean up after every build, at the start of each session, and whenever the drive has under 60 GB free**,
 then note in the handoff how much was freed.
 
-- **Agent worktrees** (`.claude/worktrees`): remove any whose branch is merged into `grip-and-events` and has no
-  uncommitted tracked changes. Always keep the current staging worktree, any unmerged one, and any dirty one.
-  **Unlink the junctions first** (`data/raw`, `data/drives`, `private`, `work`) with `[System.IO.Directory]::Delete(path, $false)`,
-  then check that none is left before `git worktree remove --force` or `Remove-Item -Recurse`. Deleting through a
-  junction would wipe the real folder. Count the files in those four folders before and after, and stop if a count drops.
+- **Worktrees** (`.claude/worktrees`): `python tools/worktree.py list`, then `remove <name> --yes` for any that is merged and clean.
+  Keep the current staging worktree and any a session is using. **Never delete a worktree folder any other way:** its junctions
+  (`data/raw`, `data/drives`, `private`, `work`) lead to the real folders. The script unlinks them and counts the files.
 - **Build backups** (`out/backup/build_lap_vX.Y.Z`): keep the build installed in ModDev, the one installed before it,
   the five newest, and any milestone release. Delete the other `build_lap_*`.
   Anything in `out/backup` that is not a `build_lap_*` folder: ask first.

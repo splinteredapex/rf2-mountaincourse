@@ -14,7 +14,7 @@ The rules (when to build, review, export) are in `CLAUDE.md`, "The build cycle".
 3. Private inputs are in place: `data/raw/`, `data/drives/`, `data/road_profile.csv`, `private/`, `work/`
    (in a worktree: the four junctions exist). Without the private heights the build falls back to the 30 m open
    elevation; without `private/` the boards are placeholders.
-4. No Blender export is running: it reads `build/lap` for about 85 minutes. Build in a worktree
+4. No Blender export is running: it reads `build/lap` for about 95 minutes (0.36.0). Build in a worktree
    (`.claude/worktrees/build-X.Y.Z`) if the main checkout's `build/lap` must stay as it is.
 5. Needs Python 3.12 or 3.13: `pip install -r requirements.txt cairosvg` (shapely 2.1 or later for `collision.py`).
 
@@ -66,13 +66,14 @@ python tools/release_check.py build/lap                          # private textu
 
 1. Copy `build/lap` to `out/backup/build_lap_vX.Y.Z`.
 2. Copy `build/lap/CHANGES.md` to `docs/changes/CHANGES_vX.Y.Z.md` and commit it (`out/` is not in git).
-3. Add the build's row to `docs/changelog.md`; update `docs/handoff.md`.
+3. Add the build's row to `docs/changelog.md`; update `docs/handoff.md`; set the build's tasks to `checked` where their checks pass;
+   `python tools/section_report.py`.
 4. Start the review (minor and major builds), then the housekeeping check.
 
 ## Export and install (only on Chris's word)
 
 ```
-python windows/build_mod.py --moddev > out/logs/export_vX.Y.Z.log     # Blender GMT export, .tdf, install; about 85 min
+python windows/build_mod.py --moddev > out/logs/export_vX.Y.Z.log     # Blender GMT export, .tdf, install; about 95 min
 python windows/build_mod.py --skip-gmt --moddev                       # install an already exported build only
 ```
 

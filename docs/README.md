@@ -8,7 +8,9 @@ Every doc, with one line on what it is for. Add a line when a doc is added, move
 | Doc | For |
 | --- | --- |
 | `../CLAUDE.md` | Standing rules. Read first, every session |
-| `handoff.md` | **Living.** Current state, next steps, what waits on Chris, hazards. Read second |
+| `handoff.md` | **Living.** Current state, cards waiting, hazards. Read second |
+| `tasks/` | **Living.** The only list of open work, one file per task. `tasks/README.md`: statuses, lanes, acceptance. Board: `python tools/tasks.py` |
+| `sections.md` | **Generated.** Where each of the 12 sections of the lap stands (`tools/section_report.py`) |
 | `real-world-data-plan.md` | **Living.** The current priority: what real-world data exists or can be had, what each gives, the order of work |
 | `enquiry-mapping-2026-12.md` | **Draft.** The letter Chris sends the Government mapping team (LiDAR, mapping, aerial photos, TT mobile-mapping survey) |
 | `knowledge.md` | **Living.** Sources of truth by topic (data file, doc, generator), easy-to-get-wrong facts, lessons |
