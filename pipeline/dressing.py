@@ -37,6 +37,18 @@ def _range_value(rows, s, key, default=None):
     return out
 
 
+
+class _BackM(dict):
+    """Set-back classes in metres; a number given as a string ("8") is its own value in metres."""
+
+    def get(self, k, d=None):
+        if k in self:
+            return self[k]
+        try:
+            return float(k)
+        except (TypeError, ValueError):
+            return d
+
 class Dressing:
     def __init__(self, sc, lay, surface, P, cfg_path: Path):
         self.sc, self.lay, self.surface, self.P = sc, lay, surface, P
@@ -1795,12 +1807,21 @@ class Dressing:
         if not c.get("enabled", True) or not path.exists():
             return
         import re
+        import raceday
         # race barriers from the 2023 and 2025 race films only: the 2022 road car's barrier rows are April pre-TT kit
         # (docs/film-2022-car.md rule 2), never race-day rows, so video_car2022 is not in this rank
         rank = {("video_2023", "high"): 4, ("video_2023", "med"): 3, ("video_harrison", "high"): 2, ("video_harrison", "med"): 1}
-        back_m = {"0": 0.25, "1": 0.9, "2": 1.8, "3-5": 3.5, "5+": 5.5}
+        # a set-back class, or metres as a number (T-056, race_day.mouth_fixes: barriers the film shows standing across a
+        # side road well back from the course edge, "8" = 8 m)
+        back_m = _BackM({"0": 0.25, "1": 0.9, "2": 1.8, "3-5": 3.5, "5+": 5.5})
         rows = []
-        for r in csv.DictReader(path.open(encoding="utf-8")):
+        # T-056: race_day.mouth_fixes entries of kind `edge` re-place the older roadside rows of the same runs (else they
+        # fill the cells the corrected race-day rows leave)
+        rs_rows = list(csv.DictReader(path.open(encoding="utf-8")))
+        if self.film_on:
+            rs_rows = raceday.apply_row_fixes(rs_rows, {"rows": [e for e in raceday.mouth_fixes().get("rows") or []
+                                                                 if e.get("kind") == "edge"]})[0]
+        for r in rs_rows:
             q = rank.get((r["film"], r["confidence"]), 0)
             if r["kind"] == "edge" and r["value"] == "barrier_temp" and q:
                 kind, mat = self.barrier_kind(r.get("notes", ""))
@@ -1810,8 +1831,12 @@ class Dressing:
         # the same cells (Quarterbridge cafe: white crowd blocks on the forecourt behind the Motul air fence at the kerb)
         lay_over = {}
         house_ = set()          # extra rows with `brands: house`: boards printed with the house brands only
+        mf_on = bool(raceday.mouth_fixes()) if self.film_on else False
         for e in c.get("extra") or []:
             if not e.get("enabled", True):
+                continue
+            # T-056 (race_day.mouth_fixes): `mouth_fix: new` rows stand only with the fixes on, `old` ones only with them off
+            if e.get("mouth_fix") == "new" and not mf_on or e.get("mouth_fix") == "old" and mf_on:
                 continue
             a_, b_ = sorted((float(e["from_m"]), float(e["to_m"])))
             if e.get("layer"):
@@ -2062,18 +2087,22 @@ class Dressing:
                                     adverts.ad_slot(float(st0[k[sub[min(p0, len(sub) - 1)]]]), "banner",
                                                     house_only=(a, b, side_) in house_) or "banner"
                                 sc._wall(self.lay, d2[p0:p0 + n_], h, depth_r, m_, self.surface, self.P, kind="RaceDay")
-                        elif kind == "bales" and wb_set.get("enabled", False) and re.search(wb_set.get("match", "white-wrapped blocks"), notes, re.I):
+                        elif kind == "bales" and wb_set.get("enabled", False) and (re.search(wb_set.get("match", "white-wrapped blocks"), notes, re.I)
+                                                                                   or self._wb_row(wb_set, a, b, sd) is not None):
+                            # by_row (T-056): a run whose things a frame shows one by one gets its own sequence
+                            wb_r = self._wb_row(wb_set, a, b, sd)
+                            wb_use = wb_set if wb_r is None else {**wb_set, "sequence": wb_r["sequence"]}
                             if wb_set.get("after_panels", False):     # placed once every panel is drawn (clear of them)
-                                pend_wb.append((d2, np.c_[sg * sc.le[k[sub]], sg * sc.ln[k[sub]]]))
+                                pend_wb.append((d2, np.c_[sg * sc.le[k[sub]], sg * sc.ln[k[sub]]], wb_use))
                             else:
-                                stats["wrapped_block_items"] = stats.get("wrapped_block_items", 0) + self._wrapped_blocks(d2, wb_set)
+                                stats["wrapped_block_items"] = stats.get("wrapped_block_items", 0) + self._wrapped_blocks(d2, wb_use)
                         else:
                             sc._wall(self.lay, d2, h, depth, mat, self.surface, self.P, kind="RaceDay")
                         kk_ = kind + ("_padded" if padded else "")
                         stats[kk_] = stats.get(kk_, 0) + int(len(sub) * every * self.step)
                         self.log("race_barrier_" + kind, int(k[sub[len(sub) // 2]]), col, src, notes[:80])
-        for d2_, out_ in pend_wb:
-            stats["wrapped_block_items"] = stats.get("wrapped_block_items", 0) + self._wrapped_blocks(d2_, wb_set, out_, stats)
+        for d2_, out_, wb_use in pend_wb:
+            stats["wrapped_block_items"] = stats.get("wrapped_block_items", 0) + self._wrapped_blocks(d2_, wb_use, out_, stats)
         # single things: wrapped bales at wall ends and poles, tyre stacks (padding on poles: see poles() and lamps())
         for value, a, b, side_, sbk, notes, src in points:
             if value == "padding":
@@ -2162,6 +2191,18 @@ class Dressing:
                     break
             if ok:
                 return cx, cy, 0.1 * k
+        return None
+
+    @staticmethod
+    def _wb_row(cfg, a, b, sd):
+        """wrapped_blocks.by_row entry for the run a..b on side sd (T-056: Signpost's bale and block), or None. Only with
+        race_day.mouth_fixes on (off = the run drawn as one wrapped-bale wall, as 0.37.0)."""
+        import raceday
+        if not raceday.mouth_fixes():
+            return None
+        for e in cfg.get("by_row") or []:
+            if e.get("side", sd) in (sd, "B") and float(e["from_m"]) < b and float(e["to_m"]) > a:
+                return e
         return None
 
     def _wrapped_blocks(self, d2, cfg, outs=None, stats=None):

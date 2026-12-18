@@ -246,6 +246,58 @@ race_day:
   # shelter on a slab (street_furniture.sentry_box, about 1.0 x 0.85 x 2.25 m; SEEN 2023 s_52120, sizes ESTIMATED),
   # not the 2.4 m timber hut. false = as 0.18.0.
   film: {enabled: true, sentry_box: true}
+  # mouth_fixes (T-056, 18 Dec; review-v0.37.0 2.5 and plan item 8; docs/junctions/race-barriers-t056.md): the race-day
+  # rows within about 80 m of the six opened junctions checked against the 2023 onboard, frame by frame every 10 m
+  # (work/boards_t056, not committed). Chris's 15 Dec decision stands: the barriers, boards and padding stay; the film
+  # decides where. `rows` re-place one row of data/raceday_survey.csv (matched by film, side, value and its surveyed
+  # stations; the CSV is not edited, so a merge keeps the hand-set rows): new stations to_from_m / to_to_m, a set-back
+  # (a class or metres), or drop: true where the row is another sighting of a run drawn elsewhere. `add`: runs the film
+  # shows that no row has. Extra runs in survey_barriers.extra marked `mouth_fix: new` / `old` follow this switch, and so
+  # does survey_barriers.wrapped_blocks.by_row. SEEN: the film times on each entry; ESTIMATED: ends +-3 m, metre set-backs.
+  # enabled: false = the 0.37.0 rows.
+  mouth_fixes:
+    enabled: true
+    rows:
+      # Quarterbridge, 1,900-2,050 m
+      - {film: video_2023, side: L, value: air_fence, from_m: 1904, to_m: 1988, to_to_m: 1973,
+         why: "the Motul fence ends at the pub's corner beside the marshals (57.10 s); 57.76-58.31 s the left open to the New Castletown Road mouth (grass, footway, no barrier). SEEN"}
+      - {film: video_harrison, side: L, value: air_fence, from_m: 1933, to_m: 1982, to_to_m: 1973,
+         why: "the same Motul run; ends as the 2023 film shows it (57.10 s). End SEEN in 2023"}
+      - {film: video_2023, side: L, value: none, from_m: 1988, to_m: 2016, to_from_m: 1973,
+         why: "the left open from the fence's end (57.76 s, 58.31 s). SEEN"}
+      - {film: video_2023, side: R, value: air_fence, from_m: 1969, to_m: 1984, to_from_m: 1948, to_to_m: 1960,
+         why: "the short Motul fence against the wall end on the inside stands beside the first disc (55.43 s); 56.41-57.76 s the right is bare stone wall and hedge, where the row stood. SEEN"}
+      - {film: video_harrison, side: R, value: air_fence, from_m: 1959, to_m: 1970, to_from_m: 1948, to_to_m: 1960,
+         why: "the same fence, at the 2023 film's place (55.43 s). SEEN in 2023"}
+      - {film: video_2023, side: R, value: none, from_m: 1984, to_m: 2329, to_from_m: 1960,
+         why: "right bare from the fence's end (56.41 s on). SEEN"}
+      # the same Quarterbridge runs in the older roadside rows (data/roadside_survey.csv barrier_temp)
+      - {kind: edge, film: video_2023, side: L, value: barrier_temp, from_m: 1924, to_m: 1982, to_to_m: 1973,
+         why: "the Motul hoarding's end at the pub corner (2023 57.10 s). SEEN"}
+      - {kind: edge, film: video_2023, side: R, value: barrier_temp, from_m: 1959, to_m: 1984, to_from_m: 1948, to_to_m: 1960,
+         why: "the Motul fence on the inside at the wall end (2023 55.43 s); bare wall from 56.41 s. SEEN"}
+      - {kind: edge, film: video_harrison, side: R, value: barrier_temp, from_m: 1955, to_m: 1975, to_from_m: 1948, to_to_m: 1960,
+         why: "the same fence, at the 2023 film's place (55.43 s). SEEN in 2023"}
+      # Braddan Bridge, 2,600-2,700 m
+      - {film: video_harrison, side: L, value: sheeted_fence, from_m: 2627, to_m: 2668, to_to_m: 2648,
+         why: "the Metzeler banner on the railings ends at 2,648 (2023 77.08 s); 77.83-79.69 s bare white railings and parapet. SEEN in 2023"}
+      - {film: video_harrison, side: L, value: boards, from_m: 2689, to_m: 2786, to_from_m: 2698,
+         why: "the left Metzeler run starts at the churchyard (2023 79.69-79.95 s); before it the bridge railings bare. SEEN in 2023"}
+      # Ballacraine, 12,150-12,350 m
+      - {film: video_2023, side: L, value: crowd_barrier_grey, from_m: 12231, to_m: 12240, to_from_m: 12213, to_to_m: 12222,
+         why: "the grey steel field gate with the blue toilet (246.99 s, ahead left); 247.77-248.20 s the low stone wall with people on chairs behind, no barrier. SEEN"}
+      - {film: video_2023, side: L, value: crowd_barrier_yellow, from_m: 12266, to_m: 12299, drop: true,
+         why: "the yellow barriers across the St John's arm, seen again: drawn by the extra run 12,246-12,279 L, well back (248.75-249.82 s). At 12,280-12,312 the HONDA fence stands at the hotel's foot (250.34-251.66 s). SEEN"}
+      - {film: video_2023, side: L, value: tyre_stack, from_m: 12299, to_m: 12306, to_from_m: 12272, to_to_m: 12277, setback: "9",
+         why: "the black stack at the far end of the yellow line, by the stone house across the arm (249.29 s); set-back ESTIMATED"}
+      - {film: video_2023, side: L, value: boards, from_m: 12306, to_m: 12316, drop: true,
+         why: "no boards across a mouth here in the frames (250.34-252.07 s): the HONDA fence along the hotel, then hedge. SEEN"}
+      - {film: video_2023, side: L, value: air_fence, from_m: 12316, to_m: 12342, to_from_m: 12279, to_to_m: 12312,
+         why: "the white HONDA fence over blue padding along the hotel's foot and the stone wall from the hotel's corner (250.34 s) to beside the camera (251.66 s); 252.07 s hedge, no barrier. SEEN"}
+    add:
+      - {film: video_2023, side: R, value: boards, from_m: 12240, to_m: 12272, height: high, setback: "1", t_s: 247.8,
+         notes: "dark navy boards with white lettering on the grass bank inside the corner, behind the kerb",
+         why: "247.77 s ahead on the right, 249.82 s beside the camera; the survey had none. SEEN"}
   # 0.29 (review-v0.27.0 finding 4): a film pad "round a sign post" is drawn round the post of a sign the build draws
   # (pipeline/signs.py sign_pads, after the signs are placed), within match_m on that side; no sign drawn there = no pad
   # and no bare post. 0.27.0 drew 20 such pads, each on a 2.6 m grey post of its own; 13 stood alone once the sign audit
@@ -288,6 +340,7 @@ race_day:
     enabled: true
     extra_clear:
       - {from_m: 4100, to_m: 4166, side: R, why: "Union Mills bridge, right parapet bare (2023 110.15 s, high); Harrison out of frame (92.0-94.3 s). SEEN (2023)"}
+      - {from_m: 2649, to_m: 2697, side: L, mouth_fix: new, why: "Braddan Bridge, left past the Metzeler banner: bare white railings and parapet to the churchyard (2023 77.83-79.69 s); the 2025 row there is low (T-056). SEEN (2023)"}
     keep:
       - {from_m: 32240, to_m: 32290, side: R, why: "Sulby Bridge: orange RL360 boards on the right bank in the 2023 frame at 648.7 s, against the row's none. SEEN"}
   survey_barriers:
@@ -389,6 +442,10 @@ race_day:
       after_panels: true
       clear_of_panels_m: 0.15
       clear_reach_m: 1.5
+      # by_row (T-056, with race_day.mouth_fixes): Signpost Corner 58,885-58,899 L, "black wrapped bale and white block in
+      # side road mouth": one black round bale and one white block (2023 film 1209.84 s), not a 14 m dark wall
+      by_row:
+        - {from_m: 58885, to_m: 58899, side: L, sequence: [black_bale, white_block]}
     # stretches of one side where the film shows a run stopping short of what its 10 m cells cover. Survey stations.
     clip:
       # Pit exit (0.29, review-v0.28.0 finding 3): with the pit strip narrowed to the one 4 m grey exit lane past the
@@ -509,9 +566,13 @@ race_day:
       # signal pole, and the boards only from the hotel corner on (250.6 s). The 2023 race-day row (yellow 12,266-12,299 L,
       # "along road edge") drew nothing: its part in the mapped mouth is masked as a mouth and the rest stands in the
       # hotel, 0.5 m off the edge. SEEN: the yellow across the mouth; ESTIMATED: its ends (the mapped mouth).
-      - {from_m: 12246, to_m: 12279, side: L, kind: panels, mat: barrier_yellow, setback: "1", layer: crowd, enabled: true,
+      - {from_m: 12246, to_m: 12279, side: L, kind: panels, mat: barrier_yellow, setback: "1", layer: crowd, enabled: true, mouth_fix: old,
          why: "Ballacraine: yellow crowd barriers across the junction mouth, crowd behind (2023 film 248.8-249.35 s); SEEN"}
-      - {from_m: 12279, to_m: 12300, side: L, kind: boards, setback: "1",
+      # T-056 (race_day.mouth_fixes): the same barriers where the film has them, about 9 m into the St John's arm with its
+      # floor open in front (2023 248.75-249.82 s: tarmac between the course's edge and the barrier line). SEEN; the set-back ESTIMATED
+      - {from_m: 12246, to_m: 12279, side: L, kind: panels, mat: barrier_yellow, setback: "9", layer: crowd, enabled: true, mouth_fix: new,
+         why: "Ballacraine: yellow crowd barriers across the St John's arm, well back, the arm's floor open in front (2023 film 248.75-249.82 s); SEEN"}
+      - {from_m: 12279, to_m: 12300, side: L, kind: boards, setback: "1", mouth_fix: old,
          why: "Ballacraine: the white boards run on round the hotel's foot from the corner, film 2023 249.6, 250.0 and 250.6 s (the survey row starts at 12,279); SEEN, stations ESTIMATED from the mapped mouth (12,243-12,279). 0.21.0: from 12,279 (it started at 12,243, across the mouth where the film shows yellow barriers)"}
       # Quarterbridge cafe forecourt (0.21.0, capture review 0.19.2 worst 1). SEEN 2023 onboard 52.5-53.3 s (full-resolution
       # frames by true station, 1,898-1,915 m): behind the Motul air fence at the kerb, a run of white plastic crowd-barrier

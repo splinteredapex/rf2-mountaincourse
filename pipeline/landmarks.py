@@ -807,7 +807,9 @@ class Landmarks:
             c_ = ((yaml.safe_load(p_.read_text()) or {}).get("race_day") or {}).get("boards_by_film") or {} if p_.exists() else {}
             if c_.get("enabled", False):
                 import raceday
-                ex_ = [(float(e["from_m"]), float(e["to_m"]), e["side"]) for e in c_.get("extra_clear") or [] if e.get("enabled", True)]
+                # `mouth_fix: new` entries (T-056) only with race_day.mouth_fixes on
+                ex_ = [(float(e["from_m"]), float(e["to_m"]), e["side"]) for e in c_.get("extra_clear") or [] if e.get("enabled", True)
+                       and (e.get("mouth_fix") != "new" or raceday.mouth_fixes())]
                 kp_ = [(float(e["from_m"]), float(e["to_m"]), e["side"]) for e in c_.get("keep") or [] if e.get("enabled", True)]
                 self._clear = raceday.RaceDay(getattr(self.sc, "work", self.sc.root)).clear_cells(ex_, kp_)
         return self._clear
