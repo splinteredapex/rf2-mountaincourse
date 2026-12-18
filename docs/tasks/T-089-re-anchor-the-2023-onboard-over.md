@@ -1,0 +1,38 @@
+---
+id: T-089
+title: Re-anchor the 2023 onboard over 58,250-58,520 (it runs about 50 m late at Cronk-ny-Mona)
+lane: road
+sections: [4D]
+priority: 2
+status: ready
+depends: []
+owner:
+branch:
+needs_chris:
+validated_by: measurement
+updated: 2026-12-18
+---
+
+## Objective
+
+Every survey row of the 2023 onboard between lap 58,250 and 58,520 describes the place about 50 m before it (found in
+T-081, 19 Dec: its frame at "58,440" is the 2022 car film's 58,390; the build's alignment check prints
+`video_2023 junction 58442 R +71 m`). T-081 replaced the right side and the course's paint by hand. Re-anchor the film
+there so the left side (the lay-by's edge line, the drive with the ball-finial pier at about 58,415 L, the 2023 edge
+rows) moves to its place as well, and the hand fixes can be checked against it.
+
+## Start from
+
+`data/film_anchors.csv`, `data/film_alignment.csv`, `tools/film_survey.py`; `docs/junctions/cronk-ny-mona.md`;
+`docs/windows-findings.md` (19 Dec, night). The 2022 car film is right here: use it as the reference.
+
+## Acceptance
+
+- The 2023 film's frames at 58,300, 58,390 and 58,440 show the same places as the 2022 car film's at those stations (within 10 m).
+- The alignment check no longer reports the junction at 58,442 R as more than 15 m off.
+- The rows tagged `[before Cronk-ny-Mona 0.40]` and the T-081 edge fixes are reviewed against the re-anchored rows.
+- Road paint that moves is listed with its reason in `docs/windows-findings.md`.
+
+## Log
+
+- 2026-12-19: opened by the coordinator from the T-081 hand-back (Cronk-ny-Mona)
