@@ -168,6 +168,11 @@ FAMILY_ONLY = {
     # (G/R 0.97, B/R 1.0 in skylight; the Quarterbridge's shaded cream reads B/R 0.89 for an albedo B/R 0.83, so the
     # sunlit albedo is warmer than the shade, B/R about 0.93). ESTIMATED: the albedo, by that comparison.
     "render_greige": (0.74, 0.72, 0.69),
+    # Parliament Square, the gabled house behind Kestrel Insurance (T-054, 18 Dec, scenery.ps_shopfronts): a cool mid
+    # grey render. SEEN car2022 2172 s (overcast), the gable 103, 111, 124 beside white fronts at 172, 178, 192 in the
+    # same frame (about 0.6 of white, blue a touch over red); 2023 onboard 776.6 s in sun 192-193, 192-195, 200-204.
+    # render_blue_grey read blue offline. ESTIMATED: the albedo, by that ratio.
+    "render_cool_grey": (0.55, 0.57, 0.61),
     # Sulby Bridge's parapet (15 Dec, landmark pass G, scenery.sulby_bridge_v2): coursed red-brown sandstone rubble with
     # a flat coping of the same stone, paler. SEEN 2023 onboard 650.2 s (crop z_sb_wall): the road face in shade about
     # 74-80, 71-74, 74-75 (warm purple-brown against the grey road's 153, 150, 149 in sun), the coping's top 108, 101,
@@ -185,7 +190,7 @@ FAMILY = {
                    "render_blue_grey", "render_mauve", "render_teal", "render_buff", "render_blue",
                    "render_pale_cream", "render_grey_white", "render_grey_beige", "render_sage", "render_navy",
                    "render_dark_grey", "render_warm_white", "render_creg_cream", "render_putty", "render_stone_buff", "render_maroon",
-                   "timber_deck", "render_greige"],
+                   "timber_deck", "render_greige", "render_cool_grey"],
     "bld_render_bright": ["render_brilliant"],
     "bld_pebbledash": ["pebbledash_grey", "pebbledash_buff", "pebbledash_tan"],
     "bld_stone": ["stone_manx", "stone_warm", "sandstone_red", "chimney_stone", "bridge_stone", "memorial_granite",

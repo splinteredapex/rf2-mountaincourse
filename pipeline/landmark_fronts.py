@@ -331,6 +331,10 @@ def _centre(lay, c, ext, cpt, zb, zg, ze, zt, P, o):
         dw, dh = float(dr.get("w", 2.4)), float(dr.get("h", 2.6))
         M.rect(lay, dr.get("frame", "trim_black"), c, face - t * (dw / 2 + 0.12), face + t * (dw / 2 + 0.12), zg, zg + dh + 0.12, out, P, 0.03)
         M.rect(lay, "win:" + dr.get("style", "shopfront"), c, face - t * dw / 2, face + t * dw / 2, zg, zg + dh, out, P, 0.05)
+    sg = o.get("sign")
+    if sg and M.brand_image(sg.get("image")):                   # a name board over the door (T-054: Ramsey Town Hall)
+        M.brand_at(lay, c, face, t, out, zg + float(sg.get("z", 2.95)), float(sg.get("h", 0.55)), sg["image"], P,
+                   max_w=sg.get("max_w", w - 0.4), off=0.07)
 
 
 def _disc(lay, c, mid, t, out, zc, r, P, look, off):
