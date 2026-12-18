@@ -87,10 +87,14 @@ T-018 and T-021, A4 = T-006 and T-013, A5 and C3 = T-009, B1 = T-023, B2 = T-019
 - [ ] **B4. The session imports each run the day it arrives**: check (`tools/car_run_check.py`), profile, bumps,
   crossfall leads, a short findings section, and a card for each change to the road.
 
-- [ ] **B5. A recorded pass on the Nook lane** (T-037, 18 Dec): from the Nook (59,564 m) to Governor's roundabout
-  (59,854 m) the course now runs on the lane (Old Bemahague Road), but every car lap so far drove the A18 beside it.
-  The lane's heights and camber are ESTIMATED (bridged straight between the measured ends, the crossfall rule); one
-  slow pass along the lane (it is access-only: open-roads day or with permission), each way if possible.
+- [ ] **B5. The Nook lane and Governor's Bridge cannot be driven for a recording** (Chris, 18 Dec 2026: "I can't drive the
+  Nook or Governor's Bridge. It's closed to the public"). From the Nook (59,564 m) to Governor's roundabout (59,854 m)
+  the course runs on the lane (Old Bemahague Road) and then through the dip; every car lap drove the A18 beside it and
+  always will. So the lane's width (6.0 m), heights, camber and the shape of its mouth stay ESTIMATED from the films and
+  the height model until another source arrives. Sources that could measure it, in order: the government's large-scale
+  map with aerial photos (T-027: edges, width, the mouth's flare, the planted island); a walk along it with the phone
+  logger, only if it is open on foot (not asked yet); more film (onboards are the only views along it). Do not ask
+  Chris again for a car pass here.
 
 ### C. Chris decides and asks (cards 2 to 4 in `docs/reviews/framework-review-2026-12-15.md`)
 

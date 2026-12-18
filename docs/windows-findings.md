@@ -2147,3 +2147,11 @@ built line. Not seen in the game: 0.39.0 was never exported.
 - **Unchanged:** every row of the lap outside 59,490-59,940 m; the lane's width (6.0 m), heights and camber, all
   ESTIMATED as before. Rows keyed by station inside the span slide up to 2 m along the road.
 - **To check in the game:** the turn onto the lane should be a fast bend, not a flick; the hairpin as it felt in 0.36.0.
+
+## 18 Dec, evening: the Nook lane and Governor's Bridge cannot be recorded by car
+
+Chris, 18 Dec 2026: "I can't drive the Nook or Governor's Bridge. It's closed to the public." So the request for a recorded
+pass on the lane (the sections above, CHANGES 0.39.0 and 0.39.1, `config/course.yaml` comments) cannot be met. The lane's
+width (6.0 m), heights (joined between the measured ends), camber (rule) and the mouth's flare at the Nook stay ESTIMATED
+from the 2023 onboard, the 2022 car film and the height model. The measured heights and camber of his laps there are the
+A18's, as already recorded. Next source: the large-scale map with aerial photos (T-027). `docs/real-world-data-plan.md` B5.
