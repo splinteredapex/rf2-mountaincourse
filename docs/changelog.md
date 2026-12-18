@@ -11,6 +11,7 @@ Figures: worst 180-degree view at Track Detail Full (triangles / objects), textu
 
 | Build | Date | Exported | Driven | What it brought | Worst view | Textures | Film check | Review |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.37.0 | 18 Dec | **not exported** | no | Junctions as junctions (Ballacraine, Quarterbridge, Braddan Bridge, Kirk Braddan), trees by film run with tree form v3, the Mountain's moor from measured colour and moor plants drawn to 400 m, six fixes from the 17 Dec drive, vertex colour written as a mode the game knows (ESTIMATED) | 1,315,154 / 874 | 2,064 MB | 97.3 / 88.4 / 20 | review-v0.37.0 |
 | 0.36.0 | 17 Dec | yes, in ModDev | **yes, full lap 17 Dec** | The measured road (crests, 29 provisional short bumps, 25 banked bends), stone walls stone by stone, mossy rock banks, hedge depth, far hedge lines, fill-rate switch `card_hull`; race-day life off | 1,410,714 / 884 | 2,084 MB | 97.4 / 88.4 / 20 | review-v0.36.0 |
 | 0.35.1 | 15 Dec | yes | **yes, full lap 15 Dec** | Patch: race barriers kept in front of backing edges, Laurel Bank 2023 anchor, bus bay | 1,274,643 / 911 | 2,205 MB | 97.4 / 88.6 / 20 | findings |
 | 0.35.0 | 15 Dec | no | no | 2022 road-car film merged (paint, roadside rows, walls under growth, roadside objects); woods at every level | 1,289,761 / 912 | | | review-v0.35.0 |
