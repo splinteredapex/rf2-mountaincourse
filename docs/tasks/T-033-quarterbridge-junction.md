@@ -4,13 +4,13 @@ title: Quarterbridge junction
 lane: road
 sections: [1A]
 priority: 1
-status: ready
+status: in-progress
 depends: [T-009]
-owner:
-branch:
+owner: quarterbridge agent
+branch: quarterbridge
 needs_chris:
 validated_by: Chris's drive through it
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 ## Objective
@@ -36,3 +36,4 @@ Chris, 17 Dec: "Quarterbridge roundabouts not aligned properly."
 
 - 2026-12-17: opened from Chris's feedback on 0.36.0
 - 2026-12-17: ready. MAP (OpenStreetMap, Geofabrik extract of 17 Dec; plan in work/refpack/plans/quarterbridge.png): two mini roundabouts on the course, at about 1,950 m (Peel Road leaves to the south) and 1,994 m (New Castletown Road leaves to the south-west, with a signalled crossing about 45 m along it). A crossing with an island lies between them at about 1,964 m. Wall on the outside of both. Check against Chris's aerial and the film before building
+- 2026-12-18: claimed by quarterbridge agent
