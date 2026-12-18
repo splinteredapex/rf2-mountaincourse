@@ -4,10 +4,10 @@ title: 'Hedges round 2: bank plants, tall hedge heights, garden shrubs, wrong ed
 lane: edge
 sections: [all]
 priority: 1
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: hedges 2 agent
+branch: hedges-2
 needs_chris:
 validated_by: reviewer against the film frames, then Chris's drive
 updated: 2026-12-18
@@ -34,3 +34,4 @@ Round 1 (T-014) gave hedges crowned tops, deeper faces and square clipped ends a
 ## Log
 
 - 2026-12-18: opened by the coordinator when T-014 round 1 was merged
+- 2026-12-18: claimed by hedges 2 agent

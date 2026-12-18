@@ -2188,6 +2188,7 @@ landmarks:
 
   - name: The Central, Parliament Square
     building: The Central
+    switch: "!ps_shopfronts"     # T-054: the entry after this one draws the gable's lettering as a panel
     model: inn
     model_opts: {storeys: 2, bays: 5, benches: 0, chimneys: 4, chimney_look: chimney_render, window_style: sash_white, plinth: trim_black, trim: render_cream,
                  cornice: {h: 0.3, proj: 0.12, parapet: 0.5, look: render_cream},
@@ -2199,6 +2200,23 @@ landmarks:
     style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_grey_beige, roof: slate_grey, roof_shape: gabled, pitch_deg: 25, storeys: 2, storey_h: 3.0}
     measured: footprint (map); Georgian, built c.1797 as the High Bailiff's house, listed (published); photos (Chris's landmark photo set, 2026-12-08), white render, three storeys, white stacks, black fascia with the name over the ground floor; 2023 onboard (774.6 s) the pale gable towards Lezayre Road carries THE CENTRAL in large letters, two stacks on the gable
     estimated: storey height 3.0 m; the gable letters are our block font (the film's are a curved script). 12 Dec, TWO storeys of five bays, not three (photographs Commons 6 Jun 2016, iomtoday 7 Sep 2023, CAMRA), grey-beige with cream dressings and a parapet, four stacks, black fascia boards with gold letters; the 2023 onboard (774.8 s) shows the gable already grey with the name on it; since 14 Dec the wall is a smooth grey-beige render (render_grey_beige)
+
+  # T-054 (scenery.ps_shopfronts; false = the entry above): the gable's name as our own drawn panel (config/branding.yaml
+  # ps_central_gable), THE over an arched CENTRAL and a small emblem, high in the gable over the parapet, where the block
+  # letters ran across the first-floor windows. SEEN car2022 2168 s, 2023 774.6 s: the lettering high in the gable's
+  # middle. ESTIMATED: the size (1.7 x 1.1 m), its place 0.3 m over the eaves, the red, the face.
+  - name: The Central, Parliament Square (gable lettering)
+    building: The Central
+    switch: ps_shopfronts
+    model: inn
+    model_opts: {storeys: 2, bays: 5, benches: 0, chimneys: 4, chimney_look: chimney_render, window_style: sash_white, plinth: trim_black, trim: render_cream,
+                 cornice: {h: 0.3, proj: 0.12, parapet: 0.5, look: render_cream},
+                 wall_text: {text: "THE CENTRAL", at: front, along: 0.3, z: 2.95, h: 0.32, ink: sign_cream, panel: trim_black},
+                 gable_sign: {at: approach, image: ps_central_gable, h: 1.1, foot_eave: 0.3, rows: ["THE", "CENTRAL"]}}
+    style: {windows: false, door: false, chimneys: 0, kind: detached, wall: render_grey_beige, roof: slate_grey, roof_shape: gabled, pitch_deg: 25, storeys: 2, storey_h: 3.0}
+    measured: footprint (map); as the entry above
+    seen: car2022 2168 s, 2023 onboard 774.6 s, the gable lettering
+    estimated: the panel's size and place on the gable, the red
 
   - name: The Swan, Parliament Square
     building: The Swan
@@ -2353,7 +2371,7 @@ landmarks:
   # stone dated AD 2002 (Wikipedia, ramsey.gov.im). ESTIMATED: every height and spacing, the balconies on every
   # first-floor window, the panels' size, the corner bay's size.
   - name: Ramsey Town Hall (outline, curved front)
-    switch: remodel_parliament_square
+    switch: [remodel_parliament_square, "!ps_shopfronts"]   # T-054: the copy after the shops' entry
     building: Ramsey Town Hall
     model: outline
     model_only: true
@@ -2394,6 +2412,29 @@ landmarks:
     seen: 2023 onboard 775.3-775.7 s (2560 x 1440 frames), the curved front, two-tone, arched first-floor windows with balconies, frieze, mansard and dormers, the clock bay at the south-east corner
     estimated: heights (ground floor 3.6 m, eaves 7.4 m, mansard 2.9 m), bay spacing 3.6 m, the clock bay's size and height (10.6 m to the pediment's foot), the colours' albedo (render_stone_buff)
 
+  # T-054 (scenery.ps_shopfronts; false = the entry above): the entrance bay as the films show it, a tall round-headed
+  # window as wide as the glazed doors under it (about 3.6 m) rising from just over the doors to near the pediment, and
+  # a dark navy name board, RAMSEY TOWN HALL & LIBRARY in white, between the doors and the window (config/branding.yaml
+  # ps_townhall). SEEN car2022 2170-2172 s, 2023 onboard 775.3 s. ESTIMATED: the sizes (window 3.6 m wide, sill 3.75 m,
+  # head 8.55 m; board 4.2 x 0.6 m at 2.95 m), the string course moved over the window head.
+  - name: Ramsey Town Hall (outline, curved front; T-054 entrance)
+    switch: [remodel_parliament_square, ps_shopfronts]
+    building: Ramsey Town Hall
+    model: outline
+    model_only: true
+    model_opts:
+      <<: *ramsey_th
+      centre: {near: [244889.3, 494487.8], w: 6.2, depth: 0.9, top: 10.6, pitch: 28, look: render_stone_buff, pediment: render_warm_white,
+               coping: sill_stone, bands: [{z: 9.2, h: 0.25, look: render_warm_white}],
+               clock: {z: 0.75, r: 0.55, face: score_white, ring: trim_black},
+               arch: {w: 3.6, h: 3.0, z: 3.75, frame: sign_blue, surround: render_warm_white, style: modern_dark},
+               door: {w: 3.6, h: 2.7, frame: sign_blue, style: shopfront},
+               sign: {image: ps_townhall, z: 2.95, h: 0.6, max_w: 4.6}}
+    style: {windows: false, door: false, chimneys: 0, kind: shop, wall: render_warm_white, roof: slate_grey, roof_shape: flat, storeys: 2}
+    measured: footprint (map, 792 m2), as the entry above
+    seen: car2022 2170-2172 s, 2023 onboard 775.3 s, the entrance bay's tall arched window, the name board and the glazed doors
+    estimated: the window's and the board's sizes and heights
+
   - name: Parliament Square, shops west of the Town Hall (Top 2 Toe; outline, curved front)
     switch: remodel_parliament_square
     station_ref: [38130, 38148]
@@ -2415,6 +2456,284 @@ landmarks:
     seen: 2023 onboard 775.3-775.5 s, the left end of the curve, the same mansard, dormers and arched first floor, shop fronts under round arches on the ground floor
     estimated: that the shops' block carries the Town Hall's front (one 2002 scheme), the arches' size
 
+  # ---- T-054 (18 Dec 2026, scenery.ps_shopfronts; docs/junctions/parliament-square.md "Buildings"): the square's named
+  # fronts, read face by face from the 2022 road-car film (open roads; car2022 2168-2178 s, its placing here 15-35 m
+  # late, so places are read from the map plan) and the 2023 onboard (775.0-778.4 s), with the Geograph photographs of
+  # the square for the lettering (work/refpack/photos/parliament-square, reference only, nothing copied). The 15 Dec
+  # remodel put Kestrel Insurance at the exit's kerb (72b90f6f): the films show Kestrel on the square's EAST side, at the
+  # foot of the grey gabled house behind the lamp, and the low white shop with the pale yellow house at the exit's kerb.
+  # Blocks in each footprint's frame (pipeline/landmark_pubs.py): u along the front from its north end (the end the
+  # riders reach first), v back from the front. Lettering: our own panels in config/branding.yaml (ps_*).
+  #
+  # Kestrel Insurance, the boutique and the grey house (map 78c6cd14, 99 m2; front 12.6 m facing the square, 7.8 deep).
+  # SEEN car2022 2172 s, 2174 s; 2023 776.6 s: a mid grey rendered house of three floors with its gable to the square
+  # (about as wide as the two shops), two French windows with black Juliet rails one above the other right of centre,
+  # the upper one in the gable, a lower slate range behind; at its foot single-storey shop fronts: left a boutique with a
+  # pale grey fascia (lettering not legible) and a big window, right Kestrel Insurance, a red fascia across the shop with
+  # the name in white, a red-framed window and a red door on a cream wall (Geograph "Insurance brokers in Parliament
+  # Street" the same). ESTIMATED: the eaves 7.2 m and pitch 33 deg, the shops' depth 2.4 m, the boutique's width 6.6 m,
+  # opening sizes, the grey's albedo (render_cool_grey, pipeline/styles.py: car2022 overcast, the gable 103, 111, 124
+  # against white fronts 172, 178, 192 in the same frame, a cool grey about 0.6 of white).
+  - name: Parliament Square, Kestrel Insurance and the boutique under the grey gabled house (left, east side of the square)
+    switch: [remodel_parliament_square, ps_shopfronts]
+    station_ref: [38150, 38165]
+    side: L
+    within_m: 26
+    area_m2: [95, 103]
+    model: blocks
+    model_only: true
+    model_opts:
+      front_bearing_deg: 275
+      frame: frame_white
+      window_style: modern_dark
+      plinth: false
+      blocks:
+        - rect: [1.2, 12.6, 2.4, 7.8]
+          eave: 7.2
+          look: render_cool_grey
+          roof: {type: gable, ridge: v, pitch: 33, look: slate_grey, over: 0.2}
+          faces:
+            front:
+              openings:
+                - {at: 8.9, z: 3.95, w: 1.05, h: 2.1, frame: trim_black, sill: false}
+                - {at: 8.9, z: 7.15, w: 0.9, h: 1.65, frame: trim_black, sill: false}
+        - rect: [0.0, 12.6, 0.0, 2.4]
+          eave: 3.7
+          look: render_pale_cream
+          roof: {type: flat, look: felt_dark}
+          faces:
+            front:
+              openings:
+                - {at: 1.1, z: 0.05, w: 1.0, h: 2.3, kind: shop, style: shopfront, frame: steel_grey}
+                - {at: 3.9, z: 0.6, w: 3.6, h: 1.95, kind: shop, style: shopfront, frame: steel_grey}
+                - {at: 8.55, z: 0.75, w: 3.4, h: 1.7, kind: shop, style: shopfront, frame: sign_red}
+                - {at: 11.55, z: 0.05, w: 1.0, h: 2.2, kind: door, look: door_red, frame: sign_red}
+              panels:
+                - {at: [3.3], z: 3.2, w: 6.4, h: 0.75, look: steel_white}
+              signs:
+                - {image: ps_kestrel_fascia, at: 9.55, z: 2.8, h: 0.8, max_w: 5.9, text: "Kestrel Insurance"}
+      boxes:
+        - {u: 8.9, v: 2.34, z: 4.4, size: [1.3, 0.05, 0.05], look: trim_black}
+        - {u: 8.9, v: 2.34, z: 4.85, size: [1.3, 0.05, 0.05], look: trim_black}
+        - {u: 8.9, v: 2.34, z: 7.6, size: [1.15, 0.05, 0.05], look: trim_black}
+        - {u: 8.9, v: 2.34, z: 8.05, size: [1.15, 0.05, 0.05], look: trim_black}
+    measured: footprint 99 m2 on the square's east side (map 78c6cd14), its front 12.6 m
+    seen: car2022 2172-2174 s, 2023 onboard 776.6 s; Geograph "Insurance brokers in Parliament Street" (reference only)
+    estimated: heights, pitch, the shops' depth and widths, opening sizes, the grey's albedo
+
+  # LUXE (map b70f6778, 83 m2; front 10.6 m, 7.8 deep). SEEN car2022 2172-2176 s, 2023 776.6-777.8 s: a long white
+  # single-storey shop with a dark navy fascia its whole length, LUXE on a pale box over the double door, three-light
+  # windows in white frames either side and a narrow one at the south end. Behind it a white two-storey house with a
+  # dark tiled roof (map a0bd3dd4, left as the rows' white house). ESTIMATED: heights, widths, the fascia drawn in the
+  # flat shopfront look (0.16, 0.20, 0.24; car2022 overcast 63, 75, 90).
+  - name: Parliament Square, LUXE (left, east side of the square)
+    switch: [remodel_parliament_square, ps_shopfronts]
+    station_ref: [38160, 38176]
+    side: L
+    within_m: 22
+    area_m2: [80, 86]
+    model: blocks
+    model_only: true
+    model_opts:
+      front_bearing_deg: 275
+      frame: frame_white
+      plinth: false
+      blocks:
+        - rect: [0.0, 10.6, 0.0, 7.8]
+          eave: 3.65
+          look: render_white
+          roof: {type: flat, look: felt_dark}
+          faces:
+            front:
+              openings:
+                - {at: 1.5, z: 0.6, w: 2.4, h: 1.85, kind: shop, style: shopfront, frame: frame_white}
+                - {at: 4.2, z: 0.05, w: 1.5, h: 2.3, kind: shop, style: shopfront, frame: frame_white}
+                - {at: 6.4, z: 0.6, w: 2.0, h: 1.85, kind: shop, style: shopfront, frame: frame_white}
+                - {at: 9.75, z: 0.6, w: 1.1, h: 1.85, kind: shop, style: shopfront, frame: frame_white}
+              bands:
+                - {z: 2.72, h: 0.8, look: shopfront, out_m: 0.035}
+              signs:
+                - {image: ps_luxe, at: 4.2, z: 2.87, h: 0.5, text: "LUXE"}
+    measured: footprint 83 m2 on the square's east side (map b70f6778)
+    seen: car2022 2172-2176 s, 2023 onboard 776.6-777.8 s
+    estimated: heights, the openings' sizes, the sign box's colours
+
+  # the hutch. (cafe; map 5ed7535b, 39 m2; front 5.0 m, 7.8 deep). SEEN car2022 2176 s, 2023 777.8 s, Geograph "The
+  # hutch, Parliament Square" (reference only): a white single-storey cafe, weathered grey timber boards across the top
+  # of the front with "the hutch." in black, a black-framed glass door and a big black-framed window, tables outside.
+  # ESTIMATED: the heights, the openings' sizes.
+  - name: Parliament Square, the hutch (left, east side of the square)
+    switch: [remodel_parliament_square, ps_shopfronts]
+    station_ref: [38170, 38180]
+    side: L
+    within_m: 22
+    area_m2: [36, 42]
+    model: blocks
+    model_only: true
+    model_opts:
+      front_bearing_deg: 275
+      plinth: false
+      blocks:
+        - rect: [0.0, 5.0, 0.0, 7.8]
+          eave: 3.6
+          look: render_white
+          roof: {type: flat, look: felt_dark}
+          faces:
+            front:
+              openings:
+                - {at: 1.7, z: 0.05, w: 0.85, h: 2.2, kind: shop, style: modern_dark, frame: trim_black}
+                - {at: 3.25, z: 0.75, w: 1.5, h: 1.5, kind: shop, style: modern_dark, frame: trim_black}
+              signs:
+                - {image: ps_hutch, at: 2.5, z: 2.68, h: 0.85, max_w: 4.95, text: "the hutch."}
+    measured: footprint 39 m2 at the square's south-east corner (map 5ed7535b)
+    seen: car2022 2176 s, 2023 onboard 777.8 s; Geograph "The hutch, Parliament Square" (reference only)
+    estimated: heights, openings
+
+  # The exit's kerb (map 72b90f6f, 119 m2; front 13.2 m to the course, 9.4 deep, a notch at its north-east corner). SEEN
+  # car2022 2176-2178 s, 2023 778.4 s: across the square's service road from the hutch, a low white flat-roofed shop with
+  # a deep white fascia, big windows and a double door in dark brown frames, facing the course and the service road;
+  # south of it a pale yellow (cream) house, two tall storeys and an attic window in its north gable, a slate roof with a
+  # roof light, three bays of white sashes with white heads and a door. The 15 Dec remodel drew Kestrel Insurance here.
+  # ESTIMATED: the split between the two (5.4 m), heights (3.3 and 6.1 m), pitch, the openings.
+  - name: Parliament Square, low white shop and the pale yellow house (left, on the exit)
+    switch: [remodel_parliament_square, ps_shopfronts]
+    station_ref: [38183, 38198]
+    side: L
+    within_m: 12
+    area_m2: [110, 130]
+    model: blocks
+    model_only: true
+    model_opts:
+      front_bearing_deg: 276
+      frame: frame_white
+      window_style: sash_white
+      plinth: false
+      blocks:
+        - rect: [0.0, 5.4, 0.0, 6.3]
+          eave: 3.3
+          look: render_white
+          roof: {type: flat, look: felt_dark}
+          faces:
+            front:
+              openings:
+                - {at: 0.8, z: 0.8, w: 0.9, h: 1.6, kind: shop, style: modern_dark, frame: door}
+                - {at: 2.15, z: 0.05, w: 1.4, h: 2.25, kind: shop, style: shopfront, frame: door}
+                - {at: 4.15, z: 0.6, w: 1.9, h: 1.8, kind: shop, style: modern_dark, frame: door}
+              bands: [{z: 2.75, h: 0.55, proj: 0.1, look: render_white}]
+            start:
+              openings:
+                - {at: 1.5, z: 0.6, w: 1.4, h: 1.8, kind: shop, style: modern_dark, frame: door}
+                - {at: 3.3, z: 0.6, w: 1.4, h: 1.8, kind: shop, style: modern_dark, frame: door}
+                - {at: 5.1, z: 0.6, w: 1.2, h: 1.8, kind: shop, style: modern_dark, frame: door}
+              bands: [{z: 2.75, h: 0.55, proj: 0.1, look: render_white}]
+        - rect: [1.5, 5.4, 6.3, 9.4]
+          eave: 3.3
+          look: render_white
+          roof: {type: flat, look: felt_dark}
+        - rect: [5.4, 13.2, 0.0, 9.4]
+          eave: 6.1
+          look: render_cream
+          roof: {type: gable, ridge: u, pitch: 38, look: slate_grey, over: 0.25}
+          rooflights: [{at: 9.3, s: 1.8, w: 0.7, h: 1.0}]
+          faces:
+            front:
+              grid: [{at: [7.1, 9.3, 11.5], z: [3.55], w: 0.95, h: 1.5, eyebrow: render_white}]
+              openings:
+                - {at: 7.1, z: 0.8, w: 0.95, h: 1.55, eyebrow: render_white}
+                - {at: 9.3, z: 0.05, w: 1.0, h: 2.2, kind: door, look: door, frame: frame_white, fanlight: true}
+                - {at: 11.5, z: 0.8, w: 0.95, h: 1.55, eyebrow: render_white}
+            start:
+              openings:
+                - {at: 4.7, z: 6.45, w: 0.7, h: 1.0}
+                - {at: 6.8, z: 3.6, w: 0.8, h: 1.3}
+    measured: footprint 119 m2 at the left kerb on the square's exit (map 72b90f6f)
+    seen: car2022 2176-2178 s, 2023 onboard 777.8-778.4 s
+    estimated: where the shop ends and the house begins, heights, pitch, the openings
+
+  # Behind the grey house (map 375c636f, 81 m2): SEEN car2022 2172 s a lower slate roof each side of the gable's top;
+  # ESTIMATED: two storeys in the same grey. Behind LUXE (map 6c8d1645, 716 m2): SEEN car2022 2176 s a long pale flat-
+  # topped wall over LUXE's north end; ESTIMATED: two storeys of white render under a flat roof (the rule drew pebble-dash
+  # grey with a gable).
+  - name: Parliament Square, grey range behind the gabled house (left)
+    switch: [remodel_parliament_square, ps_shopfronts]
+    station_ref: [38150, 38168]
+    side: L
+    within_m: 34
+    area_m2: [78, 84]
+    style: {kind: terrace, wall: render_cool_grey, roof: slate_grey, roof_shape: gabled, storeys: 2, storey_h: 3.0, chimneys: 0}
+    measured: footprint 81 m2 behind the gabled house (map 375c636f)
+    seen: car2022 2172 s, a slate roof lower than the gable each side of it
+    estimated: two storeys, grey
+  - name: Parliament Square, flat-roofed block behind LUXE (left)
+    switch: [remodel_parliament_square, ps_shopfronts]
+    station_ref: [38160, 38185]
+    side: L
+    within_m: 48
+    area_m2: [700, 730]
+    style: {kind: shop, wall: render_white, roof: felt_dark, roof_shape: flat, storeys: 2, storey_h: 2.8, chimneys: 0}
+    measured: footprint 716 m2 behind the square's east side (map 6c8d1645)
+    seen: car2022 2176 s, a long pale flat-topped wall above LUXE's north end
+    estimated: two storeys, white, flat roof
+
+  # The Ramsey Trawlerman (fish and chips; map 63143d5f, 273 m2, drawn by the rule as a plain white terrace; its front
+  # 10.5 m on Parliament Street beside the Town Hall's east wing, 26 m deep). SEEN car2022 2170-2172 s, 2023 775.3 s:
+  # a cream two-storey front under a slate roof with white quoins, three white first-floor windows, a moulded cornice over
+  # the shop front, grey-framed plate glass, white fascia boards with dark lettering: "Fish & Chips" on the canted corner
+  # towards the Town Hall, "The Ramsey Trawlerman" on the front and "Fish & Chips" over the door; Geograph 3148463 (2012,
+  # reference only) the same boards with dark red letters, a stack at each end. ESTIMATED: the corner's cant (2.2 m),
+  # heights (eaves 6.4 m), the rear range's form, the red.
+  - name: The Ramsey Trawlerman, Parliament Street (left)
+    switch: [remodel_parliament_square, ps_shopfronts]
+    station_ref: [38140, 38152]
+    side: L
+    within_m: 40
+    area_m2: [265, 282]
+    model: blocks
+    model_only: true
+    model_opts:
+      front_bearing_deg: 185
+      frame: frame_white
+      window_style: casement_white
+      plinth: false
+      blocks:
+        - rect: [0.0, 10.5, 0.0, 9.0]
+          cant: {corner: start_front, m: 2.2}
+          eave: 6.4
+          look: render_pale_cream
+          roof: {type: gable, ridge: u, pitch: 32, look: slate_grey, over: 0.2}
+          faces:
+            front:
+              grid: [{at: [3.4, 6.2, 9.0], z: [4.0], w: 1.0, h: 1.4, sill_look: render_white}]
+              openings:
+                - {at: 4.4, z: 0.45, w: 3.6, h: 2.05, kind: shop, style: shopfront, frame: steel_grey}
+                - {at: 7.0, z: 0.05, w: 1.0, h: 2.45, kind: shop, style: shopfront, frame: steel_grey}
+                - {at: 9.0, z: 0.45, w: 2.0, h: 2.05, kind: shop, style: shopfront, frame: steel_grey}
+              bands:
+                - {z: 3.12, h: 0.3, proj: 0.15, look: render_white}
+              panels:
+                - {at: [10.2], z: 3.8, w: 0.6, h: 0.32, look: render_white}
+                - {at: [10.2], z: 4.5, w: 0.45, h: 0.32, look: render_white}
+                - {at: [10.2], z: 5.2, w: 0.6, h: 0.32, look: render_white}
+                - {at: [10.2], z: 5.9, w: 0.45, h: 0.32, look: render_white}
+              signs:
+                - {image: ps_trawlerman, at: 4.4, z: 2.55, h: 0.5, max_w: 3.9, text: "The Ramsey Trawlerman"}
+                - {image: ps_fishchips, at: 8.15, z: 2.55, h: 0.5, max_w: 3.0, text: "Fish & Chips"}
+            cant:
+              openings:
+                - {at: 0.5, z: 0.45, w: 1.9, h: 2.05, kind: shop, style: shopfront, frame: steel_grey}
+              signs:
+                - {image: ps_fishchips, at: 0.5, z: 2.55, h: 0.5, max_w: 2.9, text: "Fish & Chips"}
+          chimneys:
+            - {u: 0.5, v: 4.5, z0: 7.0, top: 9.6, size: [0.7, 1.2], pots: 2, look: chimney_render}
+            - {u: 10.0, v: 4.5, z0: 7.0, top: 9.6, size: [0.7, 1.2], pots: 2, look: chimney_render}
+        - rect: [0.0, 10.5, 9.0, 26.1]
+          eave: 5.4
+          look: render_pale_cream
+          roof: {type: gable, ridge: v, pitch: 30, look: slate_grey, over: 0.15}
+    measured: footprint 273 m2 on Parliament Street's north side, east of the Town Hall (map 63143d5f)
+    seen: car2022 2170-2172 s, 2023 onboard 775.3 s; Geograph 3148463 (2012, reference only)
+    estimated: the cant, heights, pitch, the rear range, the letters' red
+
   # 15 Dec (docs/landmarks/parliament-square.md; scenery.remodel_parliament_square): the frontages the rider faces on the
   # square's exit, left, as the 2023 onboard shows them (776.6-778.6 s, 2560 x 1440 frames). The build had a dark Manx
   # stone pub-like block with a black fascia, a pastel green three-storey house and cream flats. In lap order:
@@ -2427,7 +2746,7 @@ landmarks:
   # stations here are about 15-20 m late), storey heights; the hutch cafe between Kestrel and the corner is not drawn
   # (its footprint is not certain).
   - name: Parliament Square, Kestrel Insurance (left, on the exit)
-    switch: remodel_parliament_square
+    switch: [remodel_parliament_square, "!ps_shopfronts"]   # T-054: wrong place; Kestrel is on the square's east side (78c6cd14)
     station_ref: [38183, 38195]
     side: L
     within_m: 12
@@ -2461,7 +2780,7 @@ landmarks:
     estimated: the roof form, which footprints
 
   - name: Parliament Square, cream three-storey shop east of the square (left)
-    switch: remodel_parliament_square
+    switch: [remodel_parliament_square, "!ps_shopfronts"]   # T-054: replaced by LUXE (b70f6778)
     station_ref: [38158, 38168]
     side: L
     within_m: 20

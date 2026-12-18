@@ -608,6 +608,12 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   #   mansard, dormers and the clock bay, the shops west of it under the same front; the frontages on the square's exit
   #   (grey Kestrel Insurance gable, white shops); docs/landmarks/parliament-square.md
   remodel_parliament_square: true
+  # ps_shopfronts (T-054, 18 Dec 2026, docs/junctions/parliament-square.md "Buildings"): the square's named fronts as the
+  #   2022 car film and the 2023 onboard show them: Kestrel Insurance moved to the square's east side under the grey
+  #   gabled house, the boutique beside it, LUXE's navy fascia, the hutch's timber fascia, the low white shop and the pale
+  #   yellow house on the exit, The Ramsey Trawlerman on Parliament Street, the Town Hall's tall arched entrance window and
+  #   name board, THE CENTRAL drawn on its gable. false = the square's buildings as 0.38.0 (the remodel above).
+  ps_shopfronts: true
   # remodel_guthrie: Guthrie's Memorial as a rounded rubble cairn with a flat-topped square pillar, a dark slab, on a
   #   flagged platform behind a low coped wall (was a stepped pyramid under a tall obelisk); docs/landmarks/guthries-memorial.md
   remodel_guthrie: true

@@ -427,6 +427,79 @@ panels:
     items:
       - {text: "Kestrel Insurance", font: sans_bold, ink: "#ffffff", box: [0.05, 0.14, 0.95, 0.78]}
 
+  # ---- Parliament Square shopfronts (T-054, 18 Dec 2026, scenery.ps_shopfronts; docs/junctions/parliament-square.md,
+  # "Buildings"). Real names reproduced under the branding exception (Chris, 13 Dec); every panel drawn by us in our own
+  # fonts, nothing copied from a film or photograph. Sources: the 2022 road-car film (car2022 2168-2178 s) and the 2023
+  # onboard (775.0-778.4 s); Geograph photographs of the square (work/refpack/photos/parliament-square, reference only).
+  # Kestrel Insurance's full fascia: SEEN car2022 2172 s and 2023 776.6 s a red board the width of the shop with the name
+  # in white and a smaller line under it at the right (the telephone number, read from the Geograph photograph "Insurance
+  # brokers in Parliament Street" in work/refpack). ESTIMATED: the
+  # size 5.8 x 0.8 m, Arial Bold for the sign's rounded face.
+  ps_kestrel_fascia:
+    size_m: [5.8, 0.8]
+    bg: "#c41e2d"
+    items:
+      - {text: "Kestrel Insurance", font: sans_bold, ink: "#ffffff", box: [0.06, 0.06, 0.94, 0.6]}
+      - {text: "Tel: 818072", font: sans_bold, ink: "#ffffff", box: [0.76, 0.68, 0.94, 0.9], align: right}
+  # the hutch. (cafe): SEEN car2022 2176 s, 2023 777.8 s, Geograph 7643195: weathered grey timber boards across the
+  # front, "the hutch." in black lower-case slab letters, a small black burger mark and a telephone number at the right
+  # end (not legible in the films, not drawn). ESTIMATED: the size 4.9 x 0.85 m, the board colour, Georgia Bold.
+  ps_hutch:
+    size_m: [4.9, 0.85]
+    bg: "#77706a"
+    items:
+      - {rect: "#6a635e", box: [0.0, 0.24, 1.0, 0.26]}
+      - {rect: "#6a635e", box: [0.0, 0.49, 1.0, 0.51]}
+      - {rect: "#6a635e", box: [0.0, 0.74, 1.0, 0.76]}
+      - {rect: "#857d75", box: [0.0, 0.0, 0.33, 0.24]}
+      - {rect: "#857d75", box: [0.45, 0.51, 1.0, 0.74]}
+      - {text: "the", font: serif_heavy, ink: "#141414", box: [0.04, 0.2, 0.18, 0.55]}
+      - {text: "hutch.", font: serif_heavy, ink: "#141414", box: [0.19, 0.08, 0.78, 0.9]}
+      - {ellipse: "#141414", box: [0.82, 0.3, 0.9, 0.5]}
+      - {rect: "#141414", box: [0.82, 0.52, 0.9, 0.56]}
+      - {ellipse: "#141414", box: [0.82, 0.58, 0.9, 0.68]}
+  # LUXE (salon): SEEN car2022 2172-2176 s a long dark navy fascia (drawn as the shopfront look) with LUXE in serif
+  # capitals on a pale box over the door. ESTIMATED: the box 1.7 x 0.5 m, its colours, Palatino Bold.
+  ps_luxe:
+    size_m: [1.7, 0.5]
+    bg: "#c9bfc0"
+    items:
+      - {rect: "#f1eeec", box: [0.04, 0.1, 0.96, 0.9]}
+      - {text: "LUXE", font: serif_bold, ink: "#9a8487", box: [0.1, 0.18, 0.9, 0.82], spacing: 0.15}
+  # The Ramsey Trawlerman (fish and chips): SEEN car2022 2171-2172 s white fascia boards, "Fish & Chips" on the return
+  # facing the Town Hall, "The Ramsey Trawlerman" on the front and "Fish & Chips" over the door, dark serif letters;
+  # Geograph 3148463 (2012) shows the same boards with dark red letters. ESTIMATED: sizes, the red, Palatino Bold.
+  ps_trawlerman:
+    size_m: [4.6, 0.55]
+    bg: "#f4f2ee"
+    items:
+      - {text: "The Ramsey Trawlerman", font: serif_bold, ink: "#8a1f1f", box: [0.04, 0.14, 0.96, 0.86]}
+  ps_fishchips:
+    size_m: [2.3, 0.55]
+    bg: "#f4f2ee"
+    items:
+      - {text: "Fish & Chips", font: serif_bold, ink: "#8a1f1f", box: [0.06, 0.14, 0.94, 0.86]}
+  # Ramsey Town Hall's entrance: SEEN car2022 2170-2172 s, 2023 775.3 s a dark navy board over the glazed doors under
+  # the tall arched window, RAMSEY TOWN HALL & LIBRARY in white capitals and a smaller line under it (not legible, not
+  # drawn). ESTIMATED: the size 4.2 x 0.55 m, the navy, Arial Bold.
+  ps_townhall:
+    size_m: [4.2, 0.55]
+    bg: "#1f2b4f"
+    items:
+      - {text: "RAMSEY TOWN HALL & LIBRARY", font: sans_bold, ink: "#ffffff", box: [0.05, 0.16, 0.95, 0.66], spacing: 0.04}
+      - {rect: "#c9cdd8", box: [0.3, 0.76, 0.7, 0.8]}
+
+  # The Central's gable towards Lezayre Road: SEEN car2022 2168 s, 2023 774.6 s THE over CENTRAL set on an arch, pale
+  # letters edged in red with a small red emblem under them, painted on the grey render. The cut-out takes one ink, so
+  # the letters are drawn in the red that reads at a distance. ESTIMATED: the size 2.6 x 1.7 m, the red, Palatino Bold,
+  # the emblem (a plain tower, drawn by us).
+  ps_central_gable:
+    size_m: [2.6, 1.7]
+    items:
+      - {text: "THE", font: serif_bold, ink: "#a3262b", box: [0.36, 0.0, 0.64, 0.2]}
+      - {text: "CENTRAL", font: serif_bold, ink: "#a3262b", box: [0.02, 0.2, 0.98, 0.62], arch: 0.12, spacing: 0.05}
+      - {polygon: "#a3262b", ink: "#a3262b", box: [0.43, 0.66, 0.57, 0.98], points: [[0.1, 1.0], [0.9, 1.0], [0.8, 0.3], [1.0, 0.3], [1.0, 0.0], [0.78, 0.0], [0.78, 0.12], [0.6, 0.12], [0.6, 0.0], [0.4, 0.0], [0.4, 0.12], [0.22, 0.12], [0.22, 0.0], [0.0, 0.0], [0.0, 0.3], [0.2, 0.3]]}
+
   # ---- The Railway Inn, Union Mills (15 Dec 2026, landmark remodel, docs/landmarks/railway-inn.md): the black fascia
   # between the floors. SEEN in the photograph of 21 Apr 2009 (Wikimedia Commons, "Railway Inn - Union Mills - Isle of
   # Man - kingsley - 21-APR-09", reference only) and the 2023 onboard (107.25 s, still black with pale letters): RAILWAY
