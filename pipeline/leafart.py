@@ -247,6 +247,9 @@ def crown(species, sp, rng, n, variant=0, bark=(62, 52, 44)):
             tiers = max(5, int(tiers * rng.uniform(0.7, 0.9)))
         top_y, bot_y = n * 0.04, n * (0.93 if not variant else 0.80)
         half_w = n * (0.40 if not variant else 0.31) * (0.62 if sp.get("dense") else 1.0)
+        if CONIFER_V2[0]:                   # T-057: the clipped cypress drawn broader, and every cone a step lighter
+            half_w = n * (0.40 if not variant else 0.31) * (CONIFER["dense_half_w"] if sp.get("dense") else 1.0)
+            pal = np.clip(pal * CONIFER["pal_lift"], 0, 1)
         limb(cv, rng, n / 2, n * 0.995, n / 2 + rng.normal(0, 2), top_y + 4, n * 0.016, 1.0, barkc)
         for k in range(tiers):
             t = (k + 0.6) / tiers
@@ -654,6 +657,11 @@ FORM.update({"ash_dying": dict(FORM["ash"], gap=0.65, mass=(0.12, 0.18)), "coppe
 #     run the films call wood_full, hedgerow, garden or scrub, and on the woods behind (pipeline/tree_kinds.py).
 # ESTIMATED: every number. False = the v2 drawings (0.36.0).
 FORM_V3 = [True]
+# T-057 conifer form (config/course.yaml scenery.conifer_form, set by textures.py): the cone drawing of the dense cypress
+# (leylandii) at dense_half_w of the cone's half-width (0.62 before) and every cone's palette x pal_lift. Review of
+# 0.37.0, 3.1: slim near-black columns where the films have broad Leyland and Monterey cypress. ESTIMATED. False = 0.37.0.
+CONIFER_V2 = [False]
+CONIFER = dict(dense_half_w=0.82, pal_lift=1.15)
 V3 = dict(MASS=0.78, FLAT=0.14, SPACING=0.47, GAP=0.7, SHADE=0.72, LOW_FORK=0.30, LOW_RX=0.97)
 
 

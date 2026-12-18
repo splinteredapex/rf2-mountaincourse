@@ -8896,8 +8896,20 @@ class Scenery:
                 k_ = int(ncl_.get("roadside", 8)) if ((full or over) and broad) else int(ncl_.get("near", 6))
                 keep_cl = k_ if keep_cl is None else min(keep_cl, k_)
                 self.stats["near_clusters_cut"] = self.stats.get("near_clusters_cut", 0) + 1
+            rad_c = rad
+            cf_ = self.c.get("conifer_form") or {}
+            if cf_.get("enabled", False) and shape == "cone":
+                # conifer_form (T-057, review-v0.37.0 3.1): the films' garden cypresses and shelter-belt conifers are broad
+                # (about 1:3 width to height), the 0.37.0 cones near-black columns (1:5 to 1:8). Wider cards (width_k by
+                # species), two at right angles (a third less card area from any side, which pays for the width), and the
+                # crown's foot less dark. ESTIMATED: every number. enabled: false = as 0.37.0
+                rad_c = rad * float((cf_.get("width_k") or {}).get(species, 1.0))
+                n_cards = min(n_cards, int(cf_.get("cards", 2)))
+                if nrt is not None and nrt.get("shade") is not None:
+                    nrt["shade"] = (max(nrt["shade"][0], float(cf_.get("shade_lo", 0.86))), nrt["shade"][1])
+                self.stats["conifer_form_trees"] = self.stats.get("conifer_form_trees", 0) + 1
             crown_cards(lay.mesh("Trees", "veg_crowns", x, y), lay.mesh("TreesNear", "veg_clusters", x, y),
-                        P, rng, species or "sycamore", cx, cy, z, h, rad, cb, top, clusters=n_cl,
+                        P, rng, species or "sycamore", cx, cy, z, h, rad_c, cb, top, clusters=n_cl,
                         full=veg and broad and (full or over or near or bool(tkf and tkf["full"])), floor=floor, near=nrt,
                         cards=n_cards, keep_clusters=keep_cl,
                         drawing=(1 if (tkf is not None and tkf["low"] and not (full or over)) else None))
