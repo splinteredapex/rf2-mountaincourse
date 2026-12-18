@@ -304,11 +304,28 @@ Bray Hill, Quarterbridge towards the Verandah, Ramsey: **identical** (no pixel d
 with the fill hidden (`--hide HorizonFill`) sky and sea show there, so the fill is needed. Its colour there is the
 far-land map's, a little yellower than the measured moor tint of the near terrain: a step only an aerial view shows.
 
-**The draw distance of ground in the game: an open question.** `windows/export_gmt.py` gives a GMT without a `LODOut`
-on its `.scn` line the exporter's 0-3,000 m (docs/performance.md, "In the game ground instances carry no LODOut"). Which
-one the game uses for ground (the GMT's 3 km, or no limit as `draw_budget` assumed) has never been measured. If it is the
-GMT's, ground beyond about 3 km was never drawn in any build, and this change (which writes 13 km into both the `.scn`
-and, at export, the GMT) draws more ground than 0.36.0 did, not less. Nothing in the docs or Chris's stills settles it.
+**The draw distance of ground in the game: settled (SEEN, 18 Dec).** The game honours the GMT's own range: a ground piece
+whose `.scn` line has no `LODOut` (every build up to 0.38.0) is drawn only while its centre is within 3,000 m of the camera
+(`windows/export_gmt.py` gives it 0-3,000 m). Test: three of Chris's 0.36.0 stills from the Mountain (c032_010 about
+53,540 m, c032_023 about 54,580 m, c034_010 about 56,790 m), each with 5-12 km2 of course ground 3-13 km away in line of
+sight (30 m height model, ESTIMATED), rendered from the 0.36.0 backup with ground to the 13 km clip (A) and with ground cut
+at 3,000 m from its centre (B) (`work/far_ground_t059/finding2/sheet_*.jpg`: still | A | B | still with A != B marked).
+All three stills show what only B shows, at B's places: a pale blue strip in the land right of the road (c032_010), a
+cyan patch right of Kate's Cottage (c032_023), and a blue sheet ahead with Onchan's houses standing in it (c034_010).
+A shows land at each. The match is in shape and place; the renders' framing differs a little (station known to +-90 m).
+So the pale blue strips the owner has seen from the Mountain are the sea sheet through the hole beyond 3 km, not water.
+
+**What follows for this change.** The draw budget's ground counts (Terrain to the clip, road to 4 km) were not what the game
+drew: at 2,000 m the game drew 237,496 ground triangles and 215 ground objects, not the 453k + 76k the budget showed, and
+0.38.0's "+185k at Quarterbridge" was never drawn in the game. Against what the game drew, the hand-over at 13 km (as
+committed) adds ground drawn 3 to 13 km: **+871,455 triangles and +550 objects at 2,000 m, +730,856 and +390 at 38,750 m,
+at worst +1,296,534 and +857 (18,250 m)**: a large cost, not a saving. At 5 km: +186k / +114 at 2,000 m; at 8 km: +393k /
++248. With the hand-over at 3,000 m (`at_m: 3000`, ground LODOut = 3,000 + radius) the cost is +53k / +14 at 2,000 m
+(+36k / +8 at 38,750 m), the draw budget is then exact for ground (lap worst, Full: 1,049,148 / 741; 38,750 m 864,636 /
+593), and the fill closes the blue strips. But with one fill piece per 4.2 km tile its LODIn falls to 0-2,000 m, so the
+fill (sunk 6 m on 150 m cells) is drawn under the near ground close to the car, where it may show through in valleys and
+cuttings: not checked. Next step (a task, not done here): `at_m` about 3,000, smaller fill pieces or a fill kept below the
+near ground everywhere, then renders from the car at the 3 km join and an object count.
 
 **Collision (SEEN in the `.scn`).** Every Terrain instance is `CollTarget=False HATTarget=False`, so its LODOut cannot
 touch collision. The road, side roads, pit lane, verges and rivers are `CollTarget=True HATTarget=True`: their LODOut is
@@ -322,8 +339,8 @@ cars far away is ESTIMATED not to matter (collision is built at load). `road: fa
    (watch the AI from the TV cameras or a replay while far away). If any does: `road: false`.
 2. fps at Quarterbridge (2,000 m) and Ramsey (38,750 m) against 0.37.0 and 0.38.0.
 3. From Quarterbridge and Glencrutchery Road look towards the Mountain and Ballacraine: no blue strip, no step in colour.
-4. Answers the open question above: from Creg-ny-Baa or Kate's, is the ground of Douglas 4-6 km away drawn in 0.36.0 or
-   0.37.0 (not 0.38.0)? A blue strip where the town should be would mean the GMT's 3 km applies to ground.
+4. Settled from Chris's 0.36.0 stills (above): the GMT's 3 km applies. After the rework, from the Mountain (53-57 km): no
+   blue strip in the land.
 
 ## Not done
 

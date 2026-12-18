@@ -202,7 +202,9 @@ Every piece has its own switch; set it off and rebuild (or re-run the step named
 
 The draw budget keeps counting merged verges as verges (4 km, as before), from the `# ground_merge` line in the OBJ.
 In the game ground instances carry no `LODOut` in the `.scn`; the GMT's own range (0-3,000 m, the exporter's default)
-applies, merged or not.
+applies, merged or not: SEEN 18 Dec 2026 (T-059, docs/far-view.md "The course's ground beyond 13 km": three 0.36.0 stills
+from the Mountain show the sea sheet where ground more than 3 km away should be). The ground is drawn while its centre is
+within 3,000 m, so `draw_budget.csv` overstates ground in every build up to 0.38.0 (Terrain counted to the clip).
 
 ### Fog and haze A/B (item 6)
 
