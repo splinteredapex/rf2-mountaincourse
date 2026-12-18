@@ -4,10 +4,10 @@ title: 'The Nook lane, what is left: planted island, fences, roundabout arms, fi
 lane: road
 sections: [4D]
 priority: 2
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: nook-rest (Opus agent)
+branch: nook-rest
 needs_chris:
 validated_by: Chris's drive through it
 updated: 2026-12-18
@@ -44,3 +44,4 @@ T-037 moved the course onto the lane and drew the A18 beside it. What the films 
 - 2026-12-18: ready. Coordinator, from the 0.39.0 lap build. (a) The pillar island at the hairpin now pulls the road's edge in 0.94 m over 22 rows (width 6.2 to 5.25 m); in 0.38.0 it was 0.42 m over 20 rows (6.1 to 5.68 m). The line moved towards the island with the lane's new entry, the island did not move. Check against the films whether the island should follow, and tell Chris the hairpin is 0.4 m narrower there. (b) The T-037 section build gave 1.4 m (6.29 to 4.89 m) at the same place, so a section and the lap do not draw the same hairpin: the evidence renders of T-037 show the section's. (c) The first 0.39.0 lap build died at the junction step: the pad's grow-and-shrink returned nothing for the 285 m A18 pad (fixed, close_slivers checks its result). The Nook pad is two pieces on the lap, 1,867 and 8.5 m2: see what the small one is.
 - 2026-12-18: review-v0.39.0 and the coordinator, for 0.39.1. DONE in 0.39.1 (config only): the hairpin held to the 0.38.0 line (rejoin_before_m 32; road 5.81 m at the pillar island, 0.38.0 5.68 m), the stray pad piece (the A18 arm's tail crossed the course into the hairpin; run_m 288), and the turn onto the lane eased from 18.7 m to 46 m radius (from_m 59,546.66; reason in docs/windows-findings.md). ADDED from the review, finding 2.4: the Arai boards row 59,829-59,867 R drew 17 m in 0.38.0 and nothing in 0.39.0 (boards total down 16 m; cause not traced, not in the cleared files); restore it and extend it to what the 2023 film shows along the whole approach (59,800-59,846 R), and the hedge on the right at 59,820-59,830. Also the black-and-white kerb on the lane's left from 59,590 (with T-061).
 - 2026-12-18: Chris, 18 Dec: he cannot drive the Nook lane or Governor's Bridge, they are closed to the public. So no car pass will ever measure the lane: its width, heights, camber and mouth stay ESTIMATED from the films and the height model until the large-scale map (T-027) or another source. The comments in config/course.yaml (road.reroutes, scenery.nook_lane) and docs/changes that say a recorded pass is wanted are out of date: correct the config comments when this task next touches that file.
+- 2026-12-18: claimed by nook-rest (Opus agent)

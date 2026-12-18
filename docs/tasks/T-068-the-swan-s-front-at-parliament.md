@@ -4,10 +4,10 @@ title: The Swan's front at Parliament Square
 lane: objects
 sections: [3B]
 priority: 2
-status: ready
+status: in-progress
 depends: []
-owner:
-branch:
+owner: swan-front (Opus agent)
+branch: swan-front
 needs_chris:
 validated_by: Chris's drive through Parliament Square
 updated: 2026-12-18
@@ -32,3 +32,4 @@ The Swan at Parliament Square still has a plain front. T-054 did the shopfronts 
 ## Log
 
 - 2026-12-18: opened by the coordinator from review-v0.39.0 plan 8 (T-035 is closed)
+- 2026-12-18: claimed by swan-front (Opus agent)
