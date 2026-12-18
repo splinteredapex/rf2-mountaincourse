@@ -131,3 +131,72 @@ the face map are geometry and texture and show either way.
 
 Trees (`trees.md`) were not touched. Nothing wrong with them was found at these ten places beyond what `trees.md`
 already lists.
+
+## Round 2 (T-058, 18 Dec 2026)
+
+Switch block `hedges_r2` in `config/course.yaml` (code: `pipeline/hedges_r2.py`, called from `scenery._wall`,
+`scenery._survey_edges`, `hedgerow.emit` and `build_track.ground_mats`). Every part is on; `enabled: false` on a part
+draws it as round 1 did. Sheets (2023 film | 2022 car film | before | after, three screens) are private, in
+`work/hedges2_t058/s_<station>.jpg` for 200, 3,150, 5,150, 16,680, 18,470, 19,230, 22,590, 32,600, 34,450 and 56,300 m.
+
+### What was wrong (SEEN in the round 1 renders beside the films)
+
+1. **Plants on banks and hedge faces were stickers**: single clumps and near-field cards spread evenly, each one
+   sitting on the mass (pink and white blossom balls at 5,150 R, large top cards above the line at 18,470 R and 16,680).
+   The films show growth in patches of one plant that belong to the hedge.
+2. **Tall farm hedges too low**: class-high hedges were 2.3-2.4 m and `hedge_max_m` 2.6 capped them. Heights checked
+   at ten places against riders and cars in the frames (ESTIMATED from scale): 1,550 L 3+ m (2023 42.1 s, car 126.3 s);
+   6,576 R about 2.5 m; 10,915 R 2.5-3 m; 15,875 L ivy bank about 1.5 m with ivy-clad trees; 18,520 R about 3 m;
+   20,080 R 2.7-3 m; 24,810 R 3.5-4 m (ivy on a stone-faced bank); 28,845 L 3.5-5 m; 33,440 R 2-2.5 m; 56,400 R 1.5-1.8 m
+   gorse. Six of ten are 2.7 m or more.
+3. **No garden shrubs** behind village walls.
+4. **Handley's, 18,470 m left**: the film shows a low grass bank and an open view down to the old road (2023 387.4-388.9 s,
+   car 1092.0-1096.2 s). The model had a hedge bank, plus a 10 m black block: a race-day row "1 bale wrapped in black
+   plastic" drawn 10 m long. The big tree left at about 18,440 m is real (2023 frame) and stays.
+5. **Ochre lowland verges**: not vertex colour (`--no-vcol` left them ochre). The land cover put `scrub` (the moor's
+   mosaic albedo) into the verge strip below the moor line.
+
+### What changed
+
+- `grouped_growth`: bank face, bank top, hedge foot, Manx bank gap and ragged-top clumps come in groups of 2-4 of one
+  plant, sunk 0.12 m, shaded toward the foot. Groups start less often, so the card area per metre is no larger.
+- `near_groups`: NearTufts the same way; blossom only on the upper face; leafy groups on uncut tops up to 0.65 m over.
+- `tall_hedges`: class-high hedges and hedge banks whose note says tall, overgrown, dense, thick, tunnel or trees
+  (not gorse, scrub, clipped, or a stated height) at 3.0 m, not capped. About 19 km of the 29.5 km of class-high cells.
+- `lowland_verge`: below the moor line, `scrub` within 4.9 m of the road edge becomes `grass_verge` in looks and
+  surface (rough grass to grass on that strip: a grip change on the verge only, not the road).
+- `garden_shrubs`: behind low walls, fences and railings with a building within 20 m: clipped domes (opaque, hedge
+  material, at most 24 triangles each) and loose fuchsia/hawthorn/bramble cards, 0.3 per metre of wall. No cards in
+  the four worst-view zones.
+- Data (SEEN, locked `hand@`): `roadside_survey.csv` 18,461-18,545 L open grass (2022 and 2023 rows), hedge from
+  18,545; `raceday_survey.csv` the bale at 18,465 is 2 m; `edge_heights_film.csv` 18,398-18,561 R hedge bank 3.0 m.
+
+### Measurements (sections built with the round 1 code, then this; `alpha_cost` cover in the 5-200 m bands, tris in view)
+
+| View | Fill before -> after | Triangles before -> after |
+| --- | --- | --- |
+| 2,250 | 13.253 -> 13.247 | 136,426 -> 134,614 |
+| 12,900 | 17.021 -> 16.257 | 158,668 -> 155,406 |
+| 13,500 | 14.294 -> 14.022 | 219,164 -> 216,156 |
+| 13,850 | 11.814 -> 11.531 | 101,500 -> 99,464 |
+| 32,850 | 15.498 -> 15.437 | 135,876 -> 135,214 |
+| 59,850 | 21.317 -> 21.216 | 239,632 -> 235,742 |
+| 18,470 | 2.726 -> 2.503 | 92,078 -> 86,790 |
+| 200 | 1.934 -> 1.976 | 104,886 -> 108,426 (garden shrubs on Bray Hill) |
+
+All six worst views fall a little. Other places fall, except 200 m (+2 % fill, +3.4 k triangles).
+
+### Vertex colour
+
+The shading of groups toward the foot (`shade`, `foot`) is vertex colour (AlbedoMultiply, 0.37.0 on, not yet seen in
+the game). Grouping, sinking, sizes, tall heights, domes, the verge material and the survey fixes are geometry, data or
+texture and show without it.
+
+### What is left
+
+- The face of an overgrown hedge is still a fairly plain mass at 10-20 m; the step is mostly fewer stickers.
+- Ivy-clad stone-faced banks like 24,810 R (3.5-4 m) are not raised: their notes use none of the words.
+  15,875 L is raised by its "trees" note but the film shows a lower ivy bank: a survey note to check.
+- Garden shrubs are sparse where the survey records the gardens as hedge rows, not walls (Kirk Michael).
+- The sticker-like patches on the moor at Brandish (moor code) are untouched.
+- All heights and counts are ESTIMATED; check them on the first drive.
