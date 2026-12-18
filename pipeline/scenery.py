@@ -3266,6 +3266,14 @@ class Scenery:
             return np.ones((len(xy), 3))
         return 1.0 - share * (1.0 - c)
 
+    def _no_mountain_shrubs(self):
+        """T-076 (scenery.moor_cover.v2.no_mountain_shrubs): True = no plant clumps above the moor line: not the moor's
+        own (tussock, heather, bilberry, rush, bracken, gorse in bands from the edge), not the growth on the cut slopes,
+        not the mapped scrub and flavour shrubs drawn as moor plants. The long-grass fringe at the road's edge and the
+        ground's colour stay. Chris, 18 Dec: they pop in too much and add little."""
+        v2_ = ((self.c.get("moor_cover") or {}).get("v2") or {})
+        return bool(v2_.get("enabled")) and bool(v2_.get("no_mountain_shrubs", False))
+
     def _moor_cover_v2(self, lay, surface, P, cc, st_):
         """Mountain low vegetation v2 (13 Dec; Chris: "the landscape and nearby gorse/shrubbery etc looks underwhelming";
         evaluation-20261213 item 4). Three parts, all in the moor plant atlas veg_moor (pipeline/moorart.py, our own):
@@ -3304,8 +3312,11 @@ class Scenery:
             cl_args = (float(cl.get("share", 0.35)), float(cl.get("soft", 0.6)), tuple(cl.get("waves_m", [3.0, 25.0])))
             g_ = np.mgrid[0:600:1.0, 0:600:1.0].reshape(2, -1).T
             cl_mean = max(float(moorart.patch_keep(g_, *cl_args).mean()), 0.05)
+        # T-076 (Chris, 18 Dec, after his drive of 0.39.1: "Remove shrubs over the mountains they're popping in too much
+        # and not adding much value"): with moor_cover.v2.no_mountain_shrubs the clumps are not drawn; the fringe stays.
+        bands_ = [] if self._no_mountain_shrubs() else v2.get("bands", [[2.5, 10.0, 3.0], [10.0, 25.0, 10.0], [25.0, 50.0, 40.0]])
         for col, sg in ((0, 1.0), (1, -1.0)):
-            for a_, b_, m2 in v2.get("bands", [[2.5, 10.0, 3.0], [10.0, 25.0, 10.0], [25.0, 50.0, 40.0]]):
+            for a_, b_, m2 in bands_:
                 n = int(rng.poisson(on.sum() * step * (b_ - a_) / m2))
                 if cl_on:
                     n = int(round(n / cl_mean))                    # candidates; about cl_mean of them are kept
@@ -3526,6 +3537,8 @@ class Scenery:
     def _moor_stream_rush(self, lay, P, d, zd, every_m):
         """Rush and tussock clumps along a moor burn's line (scenery.moor_streams), in place of an open water ribbon."""
         import moorart
+        if self._no_mountain_shrubs():                         # T-076: the burns' rushes are moor clumps too
+            return
         rng = rng_for(("moor_stream_rush", int(d[0, 0]), int(d[0, 1])))
         seg = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]
         at = rng.uniform(0, every_m)
@@ -6505,8 +6518,9 @@ class Scenery:
             bare_ = None
             if scar_m is not None:              # no plants standing in a scar: its band as shares of rc (toe ur_, brow 0.80)
                 bare_ = (ur_ + (0.80 - ur_) * np.where(sc_lo > 0, sc_lo, -1.0), ur_ + (0.80 - ur_) * sc_hi)
-            self._slope_growth(lay, P, rr, k, sg, s_, fx, fy, zf, ex, ey, rc, zc, sa, cells, sd_, float(v2_["slope_per_m2"]),
-                               bare=bare_)
+            if not self._no_mountain_shrubs():                 # T-076: no growth on the moor's cut slopes either
+                self._slope_growth(lay, P, rr, k, sg, s_, fx, fy, zf, ex, ey, rc, zc, sa, cells, sd_, float(v2_["slope_per_m2"]),
+                                   bare=bare_)
             at = sa[-1] + 1.0                                    # the moor bank's own growth replaces the lowland clumps
         while at < sa[-1]:
             i = int(np.searchsorted(sa, at).clip(0, len(k) - 1))
@@ -9441,6 +9455,9 @@ class Scenery:
                 z > float(self.c.get("moor_bank_above_m", 230.0)):
             # Mountain look v2: the flavour heather/bracken and the mapped-scrub gorse above the moor line are drawn as
             # moor plants (v2a renders 47,500 and 51,000: the leafy blobs of veg_shrubs were the dark dots on the hill)
+            if self._no_mountain_shrubs():                     # T-076: no shrub above the moor line at all
+                self.stats["moor_shrubs_left_out"] = self.stats.get("moor_shrubs_left_out", 0) + 1
+                return
             import moorart
             lk = {"gorse_flower": "gorse", "gorse": "gorse", "heather": "heather", "bracken": "bracken"}.get(look, "tussock")
             if lk == "gorse" and self._moor_fit() and self._moor_gorse_share(z, 1.0) <= 0.0:

@@ -1455,6 +1455,13 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # enabled: false = v1 as in v16w (rebuild).
     v2:
       enabled: true
+      # no_mountain_shrubs (T-076; Chris, 18 Dec 2026, after his drive of 0.39.1: "Remove shrubs over the mountains they're
+      # popping in too much and not adding much value"; docs/decisions.md): no plant clumps above the moor line: not the
+      # bands below, not the growth on the cut slopes (slope_per_m2), not the mapped scrub drawn as moor plants
+      # (shrubs_above), not the rushes along the burns. The long-grass fringe at the road's edge, the moor's ground colour
+      # and the film-placed patches below the moor line (moor_cover.patches: the Gooseneck, Brandish) stay. T-039's longer draw
+      # distances (400-460 m) did not hide the switch-in. false = the moor's plants as 0.39.1.
+      no_mountain_shrubs: true
       bands: [[2.5, 10.0, 3.0], [10.0, 25.0, 10.0], [25.0, 50.0, 100.0]]   # 25-50 m: 40 -> 100 m2 a plant (v16x; review-v16w 2: none visible past ~30 m at 47,500)
       # patches (14 Dec, review-v0.28.0 finding 2: "the tussock and heather cards stand as evenly spaced dark clumps on a
       # smooth ground, a polka-dot look"; the 2023 film at 1036.8, 1044.5, 1075.0 s: a continuous straw sward, the darker
