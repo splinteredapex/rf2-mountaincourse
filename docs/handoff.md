@@ -1,6 +1,6 @@
 # Handoff: current state
 
-Last updated: 18 Dec 2026, 08:15 (0.37.0 and 0.38.0 built, backed up, not exported; Chris answered the cards; review of 0.38.0 at work).
+Last updated: 18 Dec 2026, 10:35 (0.37.0 and 0.38.0 built, reviewed, not exported; Chris answered the cards; T-059 and T-060 at work).
 Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/history/`, `docs/changelog.md`.
 
 **Open work is in the register, not here:** `python tools/tasks.py` (`docs/tasks/`). Sections: `docs/sections.md`.
@@ -15,16 +15,18 @@ Rules: `CLAUDE.md`. Rewrite, do not append (under 100 lines). History: `docs/his
   0.37.0 (not exported either: four junctions, trees by film run, the moor, six drive fixes, vertex colour) plus Signpost Corner and
   Parliament Square, junction follow-ups, race boards moved off the mouths by the film's timing, hedges round 1, conifers, worn road
   paint and the Mountain's far views. Film check 97.3 / 88.4 / 19. Tests 499 at its commit. Pre-flight 0 problems. Textures 2,073 MB.
-- **0.38.0 is 1.2 % over the triangle budget at 2,000 m** (1,517,366 / 1,042 objects; 0.37.0: 1,315,154 / 874). Cause, SEEN in
-  `draw_budget.csv`: the 40 km far clip (T-052) makes the game draw the course's own ground 13-40 km away (+185,000 triangles at
-  Quarterbridge, +207,000 at Ramsey). Fallback with no export: `far_view.enabled: false` + `windows/layout_only.py`. Fix: T-059.
+- **The game draws ground, road and verges only to 3,000 m from each piece's centre** (SEEN 18 Dec, T-059: 0.36.0 rendered both
+  ways against three stills of the 17 Dec drive; sheets in `work/far_ground_t059/finding2/`). Two consequences. (1) The build's draw
+  budget overstated ground in every build: 0.38.0's "1.2 % over budget" (1,517,366 / 1,042) is a counting fault; its real extra cost
+  is the far land drawn to 41 km, about +20 objects. (2) The blue strips and "bays" seen from the Mountain are the sea sheet through
+  the far land's hole under the course ground beyond 3 km. T-059 is being reworked: a fill below the ground, drawn at every distance.
 - **Where it is:** built in `.claude/worktrees/staging-0.38` at `338a1ae`; backup `out/backup/build_lap_v0.38.0`. 0.37.0:
   `staging-0.37`, `build_lap_v0.37.0`. 0.36.0 and its export: `staging-0.36`, `build_lap_v0.36.0`.
 - **Merged after 0.38.0 started, for 0.39.0:** Parliament Square's shopfronts (T-054), hedges round 2 with green lowland verges and
   Handley's left opened (T-058; the verge there now drives as grass: `docs/windows-findings.md`). 512 tests pass.
-- **At work, 08:15:** the review of 0.38.0 (`docs/reviews/review-v0.38.0.md`, not yet written); small visible faults (T-007, branch
-  `small-faults`); the far-ground fill (T-059, branch `far-ground`). Then the Nook to Governor's (T-037), which runs alone, and 0.39.0.
-- **Also merged for 0.39.0:** tarmac grain (T-040, `tarmac_grain_t040`; fewer white flecks, no 2 m repeat; at the strong end of
+- **At work, 08:15:** the the far-ground fill (T-059, branch `far-ground`, second round); the conifer card box (T-060, branch `conifer-box`). Then the Nook to Governor's (T-037), which runs alone, and 0.39.0.
+- **Review of 0.38.0** (`docs/reviews/review-v0.38.0.md`): fit to export and drive; plan in T-060 to T-064.
+- **Also merged for 0.39.0:** small visible faults (T-007: Laurel Bank face, hillside boxes, wall ends, Ballacraine wall); tarmac grain (T-040, `tarmac_grain_t040`; fewer white flecks, no 2 m repeat; at the strong end of
   "slightly", `light_gain: 1.5` is halfway back). 516 tests pass.
 - **Review of 0.37.0** (`docs/reviews/review-v0.37.0.md`): fit to export and drive. Its plan is done in 0.38.0 (T-055, T-056, T-057)
   apart from what needs the game. Before any drive: the Material Editor test on one STANDARD and one BLEND material (below).

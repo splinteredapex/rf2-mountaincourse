@@ -52,6 +52,9 @@ python tools/film_check.py build/lap --tag vX.Y.Z --no-render   # agreement with
 python tools/release_check.py build/lap                          # private textures: docs/release.md
 ```
 
+- `textures.py` stops ("atlas trim: the leaf-card boxes ... cut the drawings") when a leaf drawing changed and
+  `data/atlas_trim.json` no longer holds it (T-060): run `python tools/atlas_trim.py --draw`, commit the file, rebuild
+  from `build_track.py` (the scenery cuts the cards to the boxes).
 - `rf2_files.py` prints the worst 180-degree view at each detail level (`build/lap/draw_budget.csv`): compare with
   the budgets (1.5 M triangles, 1,200 objects, 3 GB textures).
 - `film_check.py` without `--no-render` also renders 30 named places (about 25 minutes). Since 15 Dec 2026 there is

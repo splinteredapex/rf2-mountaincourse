@@ -4,8 +4,12 @@ Built 18 Dec 2026 (05:14 to 06:26) from `staging-0.38` at `338a1ae`. **Not expor
 Nothing here has been seen in the game. Every item has a switch in `config/`; `false` restores 0.37.0.
 It holds all of 0.37.0 (`CHANGES_v0.37.0.md`), which was not exported either.
 
-**One thing to know first:** the busiest view is 1.2 % over the triangle budget (see "Frame rate"). The cause is known
-and has a one-line fallback that needs no export.
+**Correction, 18 Dec 10:30 (T-059):** the "over budget" figure below is a counting fault, not a real cost. SEEN by rendering
+0.36.0 both ways against three stills of the 17 Dec drive: the game draws ground, road and verges only to 3,000 m from each
+piece's centre (the exported mesh's own range), in every build. The build's count assumed the far clip. So the course ground
+13-40 km away was never drawn, and 0.38.0's real extra cost is the far land drawn to 41 km (about +20 objects in a view).
+The same finding explains the blue strips seen from the Mountain: the sea showing through the far land's hole under the
+course ground beyond 3 km. The fix (a fill under the course ground) is T-059, for 0.39.0.
 
 ## Junctions
 - **Signpost Corner** (T-036): the A39 arm, its island and bollard. **Parliament Square** (T-035): the arms, the lamp
@@ -33,7 +37,7 @@ and has a one-line fallback that needs no export.
 ## Frame rate (estimates from the build, not a run)
 - Worst view (Full) **1,517,366 triangles, 1,042 objects** at 2,000 m: **over the budget** of 1,500,000 by 1.2 %
   (0.37.0: 1,315,154 / 874). High 1,456,628, Medium 1,427,784, Low 1,324,140: within.
-- **Cause (SEEN in `draw_budget.csv`):** the course's own ground has no draw distance, so with the far clip at 40 km it
+- **Cause as first read (wrong, see the correction above):** the course's own ground has no draw distance, so with the far clip at 40 km it
   is drawn 13 to 40 km away too: +185,008 triangles and about +160 objects at Quarterbridge, +207,000 at Ramsey. T-052
   counted only the far land (+25,000). Everything else in the busiest view is unchanged from 0.37.0.
 - **Fallback, no export needed:** `far_view.enabled: false` in `config/track.yaml`, then `windows/layout_only.py`:

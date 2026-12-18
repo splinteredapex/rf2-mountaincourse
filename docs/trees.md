@@ -187,3 +187,24 @@ was cut back. Triangles fall everywhere (one card fewer per cone).
 
 Renders beside the films: `work/trees2_t057/final_t057.jpg` (not committed). The crown atlas was built for one section only
 (`textures.py <section> --only veg_crowns`); the lap's atlas changes at the next texture build.
+
+**The card box, T-060 (18 Dec).** T-057 widened the cypress drawing but `data/atlas_trim.json` kept the 0.62 drawing's box
+(veg_crowns cell 13: x 0.208-0.755 of the cell, and its corner cuts held 4,145 of the drawing's texels), so 0.38.0's
+Leyland cypress cards were cut to flat vertical sides (review-v0.38.0 finding 3; the build only printed a WARNING). Renewed
+with `python tools/atlas_trim.py --draw` (it now draws the atlases with the build's settings, no texture build needed):
+cell 13 is x 0.121-0.850; every other cell of both atlases is unchanged (checked against the 0.38.0 section atlas, equal
+to the DDS measure). The 0.62 drawing (`conifer_form: false`) lies inside the new box too. Guards: `textures.py` now
+**stops** when a drawing reaches outside its box or into a corner cut, and `tests/test_t060_conifer_box.py` draws the
+cone cells with the switch on and off against the file. COMPUTED. Picture: `work/conifers_t060/cell13_cards.png`.
+
+**Leaf fill at 13,850 (T-060).** The rise 12.96 -> 14.12 screens from 0.37.0 to 0.38.0 is **not** the conifer form:
+section build 13.0-14.5 km, the switch off 11.859, on 11.844 (on 13,500 14.936 / 14.933); in the lap, the cone crowns in
+that view fell 0.33 -> 0.28 screens. The rise is in broadleaf crowns and clusters (beech +0.91, oak +0.75), and about 80 %
+of the 0.38.0 view's leaf area comes from trees at positions that do not exist in 0.37.0: the lap's tree set was
+re-drawn. The canopy squares' tie-break noise and the thinning draw from the scenery's shared random stream
+(`scenery.py`, "one tree at its highest point"), so a change anywhere earlier in the lap moves the woods downstream
+(13,500 fell 15.87 -> 14.76 in the same build). Section builds do not reproduce the lap's trees for the same reason.
+The renewed box costs +0.001 screen at 13,850. Existing levers, section 13,850 / 13,500 (base 11.845 / 14.934):
+`tree_kinds.back_from_m` 30 -0.15 / -0.06; `fill_rate.deep_clusters` 30 m -0.17 / -0.03; `fill_rate.deep_crowns` 30 m
+-0.41 / -0.10; all three -0.59 / -0.14. None is turned on: they do not reach the -1.17 and thin the woods; the rest of the
+fill there is roadside crowns 50-200 m ahead (inner ring).

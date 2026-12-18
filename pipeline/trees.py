@@ -320,14 +320,17 @@ def _dilate_colour(rgb, cov, steps=12):
     return rgb
 
 
-def atlas(kind, seed=7):
-    """RGBA 0..1: 'crowns' (2048, 4096, 4), 8 x 4 cells; 'clusters' (2048, 2048, 4), 4 x 4 cells."""
+def atlas(kind, seed=7, only=None):
+    """RGBA 0..1: 'crowns' (2048, 4096, 4), 8 x 4 cells; 'clusters' (2048, 2048, 4), 4 x 4 cells. only: draw just these
+    cell indices, the rest left clear (T-060 test of the leaf-card boxes; each cell has its own random numbers)."""
     crowns = kind == "crowns"
     cells = CROWN_CELL if crowns else CLUSTER_CELL
     gx, gy = (CROWN_GX, CROWN_GY) if crowns else (GRID, GRID)
     n = CELL * int(ATLAS_SCALE)
     big = np.zeros((gy * n, gx * n, 4))
     for key, i in cells.items():
+        if only is not None and i not in only:
+            continue
         name, variant = key if crowns else (key, 0)
         # seed by species (not cell number) so adding species does not redraw the existing ones
         rng = np.random.default_rng(seed * 1000 + (list(SPECIES).index(name)) + (500 if not crowns else 0))
