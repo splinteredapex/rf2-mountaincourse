@@ -106,9 +106,15 @@ class Signs:
     def urban(self, i):
         return self.mph_at(i) <= 30
 
+    def glyph_kw(self, symbol):
+        """{"glyph": "uk"} for the bend symbols when config signs.yaml warning_glyphs is uk (T-075: the UK 512 / 513
+        designs, no arrowhead; sign_faces.UK_GLYPHS), else {} (the 0.39.1 face, same atlas key)."""
+        from sign_faces import UK_GLYPHS
+        return {"glyph": "uk"} if str(self.c.get("warning_glyphs", "")) == "uk" and symbol in UK_GLYPHS else {}
+
     def warn_face(self, symbol, mph):
         h = _speed_key(self.c["warning_mm"], mph) / 1000
-        return self.faces.add("warn", h * 2 / math.sqrt(3), h, symbol=symbol)
+        return self.faces.add("warn", h * 2 / math.sqrt(3), h, symbol=symbol, **self.glyph_kw(symbol))
 
     def text_face(self, kind, lines, x_m, names=HEAVY, italic_last=False, min_w=0.0, pad=None, **kw):
         lines = tuple(l for l in lines if l)
@@ -565,6 +571,7 @@ class Signs:
             return
         path = getattr(self.sc, "work", self.sc.root) / cfg.get("csv", "data/sign_audit.csv")
         rows = list(csv.DictReader(path.open(encoding="utf-8"))) if path.exists() else []
+        rows = self.audit_overlay(rows, cfg)
         reach = float(cfg.get("match_m", 12.0))
         span = float(self.s_map.max() - self.s_map.min())
         lap = span + self.step if span > 50000 else float("inf")      # the closed lap wraps; a section build does not
@@ -621,6 +628,62 @@ class Signs:
             st = AUDIT_STAT.get(t, w if w in ("give_way", "stop") else None)
             if st and t != "belisha":
                 self.stats[st] = self.stats.get(st, 0) + k
+
+    def audit_overlay(self, rows, cfg):
+        """T-075 rows over data/sign_audit.csv (config signs.yaml sign_audit.overlay): each overlay row whose `replaces`
+        names a row of the audit ("sign@map_station_m@side") takes that row's place (a board, a station or a face
+        corrected against the films); one with an empty `replaces` is a sign added (the other half of a pair the films
+        show). overlay.enabled: false = data/sign_audit.csv alone, as 0.39.1."""
+        ov = cfg.get("overlay") or {}
+        if not ov.get("enabled", False):
+            return rows
+        path = getattr(self.sc, "work", self.sc.root) / ov.get("csv", "data/sign_audit_t075.csv")
+        if not path.exists():
+            return rows
+        extra = list(csv.DictReader(path.open(encoding="utf-8")))
+        key = lambda r: f"{r['sign']}@{r['map_station_m']}@{r['side']}"        # noqa: E731
+        gone = {r["replaces"].strip() for r in extra if (r.get("replaces") or "").strip()}
+        missing = gone - {key(r) for r in rows}
+        if missing:
+            raise RuntimeError(f"signs: data/sign_audit_t075.csv replaces rows not in the audit: {sorted(missing)}")
+        out = [r for r in rows if key(r) not in gone] + [{k: v for k, v in r.items() if k != "replaces"} for r in extra]
+        self.stats["sign_audit_overlay_rows"] = len(extra)
+        return out
+
+    def race_period(self):
+        """The Mountain's one-way-system signs (T-075, Chris's drive of 0.39.1: "Review road signage over mountain: one way
+        signs etc seemingly placed at random"). Each is SEEN uncovered in the 2023 race onboard (data/sign_audit.csv); the
+        2022 open-roads film (video_car2022, April 2022) shows the same posts with their faces bagged or sheeted
+        (docs/road-signs-t075.md). config signs.yaml race_period_signs: mode shown = faces as raced (0.39.1); covered = the
+        listed signs keep their posts with each face under a cover (white bag or black sheet, as the 2022 film); off = the
+        listed signs are not drawn. Matched by sign, side and map station within match_m."""
+        cf = self.c.get("race_period_signs") or {}
+        mode = str(cf.get("mode", "shown"))
+        if mode == "shown":
+            return
+        reach = float(cf.get("match_m", 12.0))
+        want = [(str(x["sign"]), str(x["side"]), float(x["station_m"]), str(x.get("cover", "white"))) for x in cf.get("signs") or []]
+        out, n = [], 0
+        for r in self.recs:
+            side = "L" if r["side"] > 0 else "R"
+            m = float(self.s_map[r["i"]])
+            hit = next((w for w in want if w[0] == r["what"] and w[1] == side and abs(w[2] - m) <= reach), None)
+            if hit is None:
+                out.append(r)
+                continue
+            n += 1
+            if mode == "off":
+                continue
+            covers = [self.faces.add("cover", *(round(v * 1.04, 3) for v in self.faces.size_m(k)), colour=hit[3])
+                      for k in r["front"]]
+            r["front"], r["rear"] = covers, list(covers)
+            r["text"] = f"{r['text']} (covered: race-period sign, video_car2022)"
+            out.append(r)
+        self.recs = out
+        self.stats[f"race_period_signs_{mode}"] = n
+        self.stats["race_period_signs_listed"] = len(want)
+        if n != len(want) and float(self.s_map.max() - self.s_map.min()) > 50000:     # the lap: every one should match
+            print(f"  signs: race_period_signs matched {n} of {len(want)} listed signs", flush=True)
 
     def boarded(self, key, board="yellow", plate="", plate_space=False):
         """The face `key` on a backing board (columns board / plate of data/sign_audit.csv; the Island's limits and
@@ -751,10 +814,11 @@ class Signs:
         elif kind == "mini_roundabout":                      # diagram 611.1: blue disc, three white arrows
             dia = _speed_key(self.c["roundel_mm"], mph) / 1000
             self.add(i, side, d_ or 1, [self.faces.add("mini_roundabout", dia, dia)], h0=h0, **kw)
-        elif kind == "turn_right":
+        elif kind in ("turn_right", "turn_left"):
             # the blue turn-right disc with its plate (text, "One way") on one yellow backing board (Kate's Cottage,
-            # 2023 onboard 1127.1 s). Board ESTIMATED 0.75 x 1.05 m from the frame (a 600 mm disc)
-            face = self.faces.add("backed_disc", 0.75, 1.05, disc="turn_right", plate=text or "One way")
+            # 2023 onboard 1127.1 s). Board ESTIMATED 0.75 x 1.05 m from the frame (a 600 mm disc). turn_left: the same
+            # board with the arrow left (T-075: 41,045 R, 2023 onboard 864.1 s; was drawn as a 810 one-way rectangle)
+            face = self.faces.add("backed_disc", 0.75, 1.05, disc=kind, plate=text or "One way")
             self.add(i, side, d_ or 1, [face], h0=h0, **kw)
         elif kind == "no_entry":                             # diagram 616 at a one-way side road's mouth
             dia = _speed_key(self.c["roundel_mm"], mph) / 1000
@@ -1009,7 +1073,7 @@ class Signs:
                 continue
             if kind == "warn" and (r.get("size_mm") or "").strip():
                 h_ = float(r["size_mm"]) / 1000          # a small triangle (pass G: Ballaugh's, tied to the railing)
-                face = self.faces.add("warn", h_ * 2 / math.sqrt(3), h_, symbol=r["symbol"])
+                face = self.faces.add("warn", h_ * 2 / math.sqrt(3), h_, symbol=r["symbol"], **self.glyph_kw(r["symbol"]))
             elif kind == "warn":
                 face = self.warn_face(r["symbol"], mph)
             elif kind == "chevron":
@@ -1101,12 +1165,16 @@ class Signs:
             xy, r["moved"] = self.off_road(xy, np.array([-f[1], f[0]]), wide, lvec * side, r)
             xy = self.edge_clear(xy, np.array([-f[1], f[0]]), wide, r)
             z = float(self.surface(xy[0], xy[1])[0])
-            if r["posts"] == "belisha":
-                self._belisha(lay, xy, z)
-                continue
             h0 = r["h0"] if r["h0"] is not None else (c["footway_height_m"] if pav else self.mount_height(r))
             if r.get("h0_min") is not None and h0 < r["h0_min"]:     # on a bank's face: the plate clear over it (edge_clear)
                 h0 = float(r["h0_min"])
+            r["_place"] = (xy, z, f, h0)
+        self.pair_level()
+        for r in self.recs:
+            xy, z, f, h0 = r.pop("_place")
+            if r["posts"] == "belisha":
+                self._belisha(lay, xy, z)
+                continue
             r["h0_used"] = h0
             mesh = lay.mesh(KIND, MATERIAL, xy[0], xy[1])
             c_ = xy + f * (c["post_size_m"] / 2 + 0.01)
@@ -1161,6 +1229,87 @@ class Signs:
         self.stats["signs_drawn"] = tris0
         self.stats["sign_faces"] = len(F.items)
         self.stats["sign_atlas_px"] = f"{F.img.shape[1]}x{F.img.shape[0]}"
+
+    def pair_key(self, r):
+        """(limit, facing) of a speed-limit sign that may stand as one of a pair across the road, else None
+        (config signs.yaml pair_level.kinds: speed_terminal rows "40|30" and hand rows "speed:40")."""
+        kinds = tuple((self.c.get("pair_level") or {}).get("kinds", ["speed_terminal", "speed"]))
+        what = str(r.get("what") or "")
+        kind, _, arg = what.partition(":")
+        if kind not in kinds or r.get("posts") == "belisha":
+            return None
+        lim = arg if arg else str(r.get("text") or "").split("|")[0]
+        return ((lim.split() or [""])[0], r["d"])          # "50", also from "50 (covered: ...)"
+
+    def pair_level(self):
+        """One height and one level for each pair of speed-limit signs across the road (T-075, Chris's drive of 0.39.1,
+        18 Dec 2026: "40mph signs are different heights at union mills", "unlevel 50 mph signs at start of cronk y
+        voddy"). The cause: each sign took its lower edge from its own side (footway_height_m 2.1 m over a pavement,
+        mount_by_kind 1.5 m on a verge) above the ground under its own post, so a pair with a pavement on one side
+        stood 0.6 m apart (Union Mills 4,496: 2.10 L / 1.50 R, 0.69 m apart in the meshes; Cronk-y-Voddy 16,557 0.71 m;
+        Ballacraine 12,199/12,209 0.86 m), and on sloping ground the two plates differed by the slope.
+        The rule (config signs.yaml pair_level): two signs of the same limit for the same traffic on opposite sides
+        within max_gap_m are a pair. Both take the higher of their two lower-edge heights (a pavement's 2.1 m headroom
+        wins), measured above the carriageway edge on each side (not the verge under the post, which may be a bank or
+        a ditch); then both plates are set level at the higher of the two, and never lower than their own height above
+        their own ground. Where levelling would raise a plate more than max_raise_m over its own height (a steep
+        cross-slope), each keeps the common height above its own carriageway edge instead (counted, not level).
+        SEEN: the 2023 and 2022 films show the pairs at one height (Union Mills 2023 117.8 s, 2022 305.9 s; Cronk-y-Voddy
+        2023 353.9 s). ESTIMATED: that the edge is the reference. enabled: false = as 0.39.1 (each sign on its own)."""
+        cf = self.c.get("pair_level") or {}
+        if not cf.get("enabled", False):
+            return
+        sc = self.sc
+        gap = float(cf.get("max_gap_m", 15.0))
+        max_raise = float(cf.get("max_raise_m", 0.8))
+        span = float(self.s_map.max() - self.s_map.min())
+        lap = span + self.step if span > 50000 else float("inf")
+        cand = [r for r in self.recs if r.get("_place") is not None and self.pair_key(r) is not None]
+        used = set()
+        n_pairs = n_flat = 0
+        raised = 0.0
+        for a, ra in enumerate(cand):
+            if id(ra) in used:
+                continue
+            best = None
+            for rb in cand:
+                if rb is ra or id(rb) in used or rb["side"] == ra["side"] or self.pair_key(rb) != self.pair_key(ra):
+                    continue
+                d = abs(float(self.s_map[ra["i"]]) - float(self.s_map[rb["i"]])) % lap
+                d = min(d, lap - d)
+                if d <= gap and (best is None or d < best[0]):
+                    best = (d, rb)
+            if best is None:
+                continue
+            rb = best[1]
+            used |= {id(ra), id(rb)}
+            pair = (ra, rb)
+            edge = []
+            for r in pair:
+                i = r["i"]
+                lv = np.array([sc.le[i], sc.ln[i]])
+                p = np.array([sc.pe[i], sc.pn[i]]) + lv * r["side"] * max(float(sc.half[i]) - 0.2, 0.0)
+                edge.append(float(self.surface(p[0], p[1])[0]))
+            H = max(float(r["_place"][3]) for r in pair)
+            foot = max(e + H for e in edge)
+            foot = max([foot] + [float(r["_place"][1]) + float(r["_place"][3]) for r in pair])
+            new = [foot - float(r["_place"][1]) for r in pair]
+            if any(h - float(r["_place"][3]) > max_raise for h, r in zip(new, pair)):
+                # a steep cross-slope: one height above each side's own edge, not level
+                new = [max(e + H, float(r["_place"][1]) + float(r["_place"][3])) - float(r["_place"][1])
+                       for e, r in zip(edge, pair)]
+                n_flat += 1
+            for h, r in zip(new, pair):
+                xy, z, f, h0 = r["_place"]
+                raised = max(raised, h - h0)
+                r["_place"] = (xy, z, f, round(h, 3))
+                r["pair_with"] = f"{float(sc.st[(rb if r is ra else ra)['i']]):.0f} {'L' if (rb if r is ra else ra)['side'] > 0 else 'R'}"
+            n_pairs += 1
+        self.stats["speed_pairs_levelled"] = n_pairs
+        self.stats["speed_pairs_not_level_steep"] = n_flat
+        self.stats["speed_pair_max_raise_cm"] = int(round(raised * 100))
+        singles = [r for r in cand if id(r) not in used]
+        self.stats["speed_signs_single"] = len(singles)
 
     @property
     def by_kind(self):
@@ -1407,6 +1556,7 @@ class Signs:
         self.course_boards(film_miles, osm_miles, lay)
         self.film_audit()
         self.manual()
+        self.race_period()
         self.thin()
         self.draw(lay)
         self.sign_pads(lay)
@@ -1511,7 +1661,7 @@ AUDIT_TYPES = {
     "school_signs": ("school",),
     "belisha": ("belisha",),
     "bus_stop_flags": ("bus_stop",),
-    "mandatory_signs": ("turn_right", "keep_left", "one_way", "no_entry"),  # no rule makes these: film adds only
+    "mandatory_signs": ("turn_right", "turn_left", "keep_left", "one_way", "no_entry"),  # no rule makes these: film adds only
     "other_warnings": ("warning",),          # children, slippery, hump, two-way, ...: film adds only (reverse check)
     "other_boards": ("board",),              # non-road boards on posts (club, venue, car park): film adds only (0.29 pads)
 }
