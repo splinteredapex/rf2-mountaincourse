@@ -1,0 +1,1058 @@
+station_from_m,station_to_m,side,kind,species,ivy,undergrowth,crown_from_m,height_m,distance,confidence,film,t_s,seen
+6,36,L,none,,unknown,unknown,,,,high,video_2023,12.18,grandstand and pit buildings
+6,13,R,garden,cordyline,no,no,1,7,near,high,video_2023,11.74,cordylines in gardens
+13,127,R,parkland,broadleaf,no,no,4,16,near,high,video_2023,14.33,"high-crowned broadleaf behind wall and hedge, 2-3 m clear trunks"
+36,127,L,parkland,broadleaf,no,no,4,16,near,med,video_2023,14.75,high-crowned broadleaf behind grandstand wall
+127,253,L,none,,unknown,unknown,,,,high,video_2023,17.27,wall and grandstand
+127,185,R,garden,,no,no,1,7,near,med,video_2023,16.85,houses with pollard
+185,253,R,hedgerow,broadleaf,unknown,unknown,3,9,edge,low,video_2023,18.11,hedge with a tree over it
+253,379,L,tunnel,broadleaf,unknown,unknown,4,15,edge,high,video_2023,19.92,"tall broadleaf over high walls, deep shade"
+253,379,R,tunnel,broadleaf,unknown,unknown,4,15,edge,high,video_2023,19.92,"tall broadleaf over high walls, deep shade"
+379,403,L,garden,broadleaf,no,no,1,7,near,med,video_2023,21.25,garden tree at crossroads
+379,552,R,garden,palm,no,no,1,7,near,low,video_2023,22.56,"houses, palm at 520"
+403,552,L,none,,unknown,unknown,,,,med,video_2023,22.56,railings and school; a few small trees
+552,703,L,parkland,broadleaf,no,no,4,16,near,med,video_2023,25.13,scattered broadleaf on playing field behind railings
+552,994,R,garden,palm;cypress;Monterey,no,no,1,7,near,high,video_2023,27.64,"high gardens, cypress overhanging at 700"
+703,994,L,garden,broadleaf;conifer,no,no,1,7,near,high,video_2023,28.91,villa gardens; conifers at 920-940
+994,1121,L,wood_full,broadleaf;conifer,unknown,yes,0,10,edge,med,video_2023,32.72,tall broadleaf and conifers with foliage to the hedge
+994,1393,R,garden,pine;cypress;copper,no,no,1,7,near,high,video_2023,35.21,high suburban gardens
+1121,1393,L,garden,copper,no,no,1,7,near,high,video_2023,36.43,high suburban gardens behind high hedges
+1393,1481,L,garden,broadleaf,no,no,1,7,near,low,video_2023,39.66,garden trees; side partly hidden
+1393,1481,R,wood_full,larch;pine;broadleaf,unknown,yes,0,10,edge,med,video_2023,39.66,wood with undergrowth
+1481,1611,L,tunnel,broadleaf,unknown,unknown,4,15,edge,high,video_2023,41.65,dense tunnel with leaves to ground
+1481,1611,R,tunnel,broadleaf,unknown,unknown,4,15,edge,high,video_2023,41.65,dense tunnel with leaves to ground
+1611,1673,L,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,43.63,wooded bank to the ground
+1611,1703,R,garden,cypress;leylandii,no,no,1,7,near,med,video_2023,44.02,garden cypress hedge
+1673,1703,L,garden,copper,no,no,1,7,near,high,video_2023,44.41,med garden copper beech
+1703,1717,L,parkland,broadleaf,no,no,4,16,near,low,video_2023,45.2,tall broadleaf behind a wall
+1717,1774,L,tunnel,broadleaf,unknown,unknown,4,15,edge,med,video_2023,46.0,crowns meeting over road
+1717,1774,R,tunnel,broadleaf,unknown,unknown,4,15,edge,med,video_2023,46.0,crowns meeting
+1774,1791,L,none,,unknown,unknown,,,,med,video_2023,47.34,junction mouth
+1774,1791,R,none,,unknown,unknown,,,,med,video_2023,47.34,junction mouth
+1791,1896,L,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,49.45,wooded bank with foliage to ground
+1791,1840,R,garden,,no,no,1,7,near,med,video_2023,48.34,gardens
+1840,1914,R,parkland,beech;sycamore,no,no,4,16,near,high,video_2023,50.73,tall clear-trunk trees over a wall
+1896,1934,L,none,,unknown,unknown,,,,high,video_2023,52.28,Nook building
+1914,2069,R,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,57.92,belt over the wall
+1934,2069,L,parkland,broadleaf,no,no,4,16,near,med,video_2023,57.92,high-crowned trees over grass at Quarter Bridge
+2069,2306,L,tunnel,broadleaf,no,unknown,4,15,edge,high,video_2023,64.66,"tall leaning clear trunks, crowns overhanging, dappled shade"
+2069,2306,R,wood_full,broadleaf,unknown,yes,0,10,edge,high,video_2023,64.66,"continuous belt, foliage from about 2 m over the wall, field behind"
+2306,2420,L,tunnel,broadleaf,unknown,unknown,4,15,edge,high,video_2023,68.72,thin tall trunks under closed canopy
+2306,2420,R,tunnel,broadleaf,yes,unknown,4,15,edge,high,video_2023,68.72,ivy bank under canopy
+2420,2602,L,wood_full,broadleaf,unknown,yes,0,10,edge,high,video_2023,71.77,dense broadleaf with overhang
+2420,2602,R,wood_full,broadleaf,yes,yes,0,10,edge,high,video_2023,71.77,ivy bank and overhang
+2602,2662,L,wood_full,broadleaf,yes,yes,0,10,edge,med,video_2023,75.7,river trees with ivy-clad trunks
+2602,2636,R,parkland,broadleaf,no,no,4,16,near,med,video_2023,74.86,big specimen tree
+2636,2662,R,conifer,conifer,no,no,0,12,edge,med,video_2023,76.74,tall conifers at Kirk Braddan
+2662,2781,L,parkland,broadleaf,no,no,,,back,low,video_2023,79.44,near zone none (grandstand); trees beyond 30 m
+2662,2951,R,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,82.68,wood to the wall
+2781,2846,L,parkland,copper,no,no,4,16,near,high,video_2023,82.68,med churchyard copper beech
+2846,2909,L,garden,,no,no,1,7,near,med,video_2023,84.5,house gardens
+2909,3398,L,wood_full,hawthorn;ash;sycamore,unknown,yes,0,10,edge,med,video_2023,90.36,"overgrown hedge-bank, foliage to bank, hawthorn in blossom"
+2951,3034,R,none,,unknown,unknown,,,,low,video_2023,87.01,buildings
+3034,3277,R,hedgerow,ash;hawthorn;cypress,yes,unknown,3,9,edge,med,video_2023,90.36,scattered trees over a grass verge
+3277,3517,R,wood_full,broadleaf;conifer;cypress,unknown,yes,0,10,edge,med,video_2023,94.68,wood with conifers at 3320-3340
+3398,3697,L,hedgerow,ash,unknown,unknown,3,9,edge,med,video_2023,97.31,"row of tall thin trees, trunks clear from about 3 m, field seen through"
+3517,3577,R,garden,cypress;copper,no,no,1,7,near,high,video_2023,97.31,med garden
+3577,3637,R,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,98.27,wood
+3637,3697,R,garden,birch;copper,no,no,1,7,near,high,video_2023,99.21,med garden
+3697,3810,L,garden,,no,no,1,7,near,med,video_2023,100.45,village gardens
+3697,3756,R,wood_full,broadleaf;weeping,unknown,yes,0,10,edge,high,video_2023,100.14,med wood with willow
+3756,3810,R,none,,unknown,unknown,,,,med,video_2023,101.07,new houses
+3810,3864,L,hedgerow,broadleaf,unknown,unknown,3,9,edge,low,video_2023,102.06,"tall hedge with trees, then lane"
+3864,4015,L,wood_full,broadleaf,yes,yes,0,10,edge,high,video_2023,104.11,"ivy, foliage to ground"
+3864,4091,R,garden,copper,no,no,1,7,near,high,video_2023,104.95,med garden hedges and dense garden trees
+4091,4165,L,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,109.41,"dense, then tall river broadleaf over railings, overhanging"
+4091,4165,R,wood_full,broadleaf;copper beech,yes,yes,0,10,edge,med,video_2023,109.41,ivy bank under trees
+4165,4360,L,garden,copper beech;monkey puzzle;cordyline,no,no,1,7,near,high,video_2023,112.87,Union Mills village gardens
+4165,4360,R,garden,copper beech;monkey puzzle;cordyline,no,no,1,7,near,high,video_2023,112.87,Union Mills village gardens
+4360,4446,L,tunnel,broadleaf,yes,unknown,4,15,edge,high,video_2023,115.92,ivy-clad trunks under closed canopy
+4360,4446,R,tunnel,broadleaf;cordyline,yes,unknown,4,15,edge,high,video_2023,115.92,"ivy-clad trunks, cordylines at 4380"
+4446,4530,L,garden,,no,no,1,7,near,med,video_2023,117.51,gardens
+4446,4488,R,garden,,no,no,1,7,near,med,video_2023,117.12,gardens
+4488,4742,R,hedgerow,ash,yes,unknown,3,9,edge,med,video_2023,119.75,"hedge trees with fields, ivy ash"
+4530,4615,L,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,119.02,wood to the bank
+4615,4679,L,tunnel,broadleaf;copper beech,yes,unknown,4,15,edge,med,video_2023,120.47,tall trees with ivy overhanging
+4679,4742,L,hedgerow,broadleaf,unknown,unknown,3,9,edge,med,video_2023,121.53,"big wind-leaning trees on the wall line, trunks visible"
+4742,4806,L,none,,unknown,unknown,,,,high,video_2023,122.56,open field
+4742,4933,R,hedgerow,hawthorn;gorse,unknown,unknown,3,9,edge,med,video_2023,123.58,hawthorn hedge trees
+4806,4933,L,hedgerow,broadleaf,unknown,unknown,3,9,edge,med,video_2023,123.91,hedge trees with big tree at 4820 and gap at 4840
+4933,4975,L,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,125.24,wooded bank
+4933,5145,R,hedgerow,ash,yes,unknown,3,9,edge,med,video_2023,126.54,ivy ash
+4975,5018,L,none,,unknown,unknown,,,,med,video_2023,125.89,open
+5018,5145,L,hedgerow,broadleaf,unknown,unknown,3,9,edge,med,video_2023,127.18,"hedge trees, fields between"
+5145,5314,L,none,,unknown,unknown,,,,high,video_2023,129.4,"trimmed hedge, no trees"
+5145,5314,R,hedgerow,hawthorn;ash;conifer,unknown,unknown,3,9,edge,med,video_2023,129.4,"hawthorn scrub hedge, dead ash tops at 5200"
+5314,5335,L,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,130.95,wood to bank
+5314,5335,R,hedgerow,broadleaf,unknown,unknown,3,9,edge,med,video_2023,130.95,hedge trees
+5335,5462,L,tunnel,broadleaf,yes,unknown,4,15,edge,high,video_2023,131.88,ivy-columned trunks under closed canopy
+5335,5462,R,tunnel,broadleaf;Irish yew,yes,unknown,4,15,edge,high,video_2023,131.88,"ivy columns, yew column at 5340"
+5462,5503,L,hedgerow,broadleaf,unknown,unknown,3,9,edge,med,video_2023,133.11,tall trees on a row line
+5462,5567,R,hedgerow,ash,yes,unknown,3,9,edge,med,video_2023,133.72,sparse ivy ash
+5503,5567,L,parkland,sycamore,no,no,4,16,near,med,video_2023,134.02,campsite sycamores over grass
+5567,5693,L,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,135.24,wood to the bank
+5567,5609,R,none,,unknown,unknown,,,,med,video_2023,134.63,open field with wall
+5609,5651,R,hedgerow,broadleaf,unknown,unknown,3,9,edge,med,video_2023,135.24,hedge trees
+5651,5714,R,none,,unknown,unknown,,,,med,video_2023,136.14,open field with wall
+5693,6326,L,garden,golden cypress;copper beech,no,no,1,7,near,high,video_2023,141.0,Crosby village gardens
+5714,6524,R,garden,cypress;sycamore;rhododendron;copper,no,no,1,7,near,high,video_2023,142.92,high Crosby gardens and rhododendron bank
+6326,6366,L,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,146.36,wood to the wall
+6366,6684,L,garden,topiary;copper,no,no,1,7,near,high,video_2023,149.12,"high clipped topiary hedge balls, garden trees"
+6524,6585,R,conifer,Monterey,no,no,0,12,edge,high,video_2023,149.73,med macrocarpa belt
+6585,6684,R,garden,copper,no,no,1,7,near,high,video_2023,150.93,med gardens
+6684,6745,L,tunnel,broadleaf,unknown,unknown,4,15,edge,med,video_2023,152.13,crowns meeting
+6684,6745,R,tunnel,broadleaf,unknown,unknown,4,15,edge,med,video_2023,152.13,crowns meeting
+6745,6785,L,none,,unknown,unknown,,,,low,video_2023,152.73,church frontage
+6745,6785,R,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,152.73,wood
+6785,6826,L,garden,Monterey,no,no,1,7,near,high,video_2023,153.33,med Monterey cypress
+6785,6926,R,hedgerow,broadleaf,unknown,unknown,3,9,edge,med,video_2023,154.23,hedge trees over lawn and fields
+6826,6886,L,wood_full,pine;rhododendron,unknown,yes,0,10,edge,med,video_2023,154.23,"tall pine, rhododendron bank"
+6886,6967,L,garden,sycamore;copper,no,no,1,7,near,high,video_2023,155.12,"med clipped hedge, big sycamore, copper beech overhang"
+6926,6967,R,garden,copper,no,no,1,7,near,high,video_2023,155.41,med copper beech overhang
+6967,7007,L,none,,unknown,unknown,,,,med,video_2023,156.01,no trees near
+6967,7007,R,none,broadleaf,unknown,unknown,,,back,low,video_2023,156.01,trees only at back
+7007,7108,L,wood_full,broadleaf,unknown,yes,0,10,edge,high,video_2023,157.19,wood down to the parapet wall
+7007,7047,R,garden,,no,no,1,7,near,med,video_2023,156.6,garden walls
+7047,7108,R,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,157.49,wood
+7108,7210,L,tunnel,broadleaf,unknown,unknown,4,15,edge,med,video_2023,158.67,overhanging broadleaf
+7108,7412,R,none,,unknown,unknown,,,,med,video_2023,160.14,"houses, castellated then semi-detached"
+7210,7412,L,wood_full,broadleaf,yes,yes,0,10,edge,med,video_2023,160.73,"tall hedge-belt, ivy at 7280"
+7412,7433,L,garden,,no,no,1,7,near,low,video_2023,162.49,garden
+7412,7433,R,hedgerow,,unknown,unknown,3,9,edge,low,video_2023,162.49,tall hedge
+7433,7542,L,parkland,broadleaf;conifer;cordyline,no,no,4,16,near,med,video_2023,163.37,big overhanging trees behind the wall
+7493,7743,R,garden,conifer,no,no,1,7,near,med,video_2023,165.12,garden conifers
+7542,7637,L,none,,unknown,unknown,,,,high,video_2023,164.83,grass at the crossroads
+7637,7678,L,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,165.71,wood to the bank
+7678,7743,L,tunnel,broadleaf,unknown,unknown,4,15,edge,med,video_2023,166.61,tall trees overhanging
+7743,7852,L,hedgerow,ash;gorse,yes,unknown,3,9,edge,high,video_2023,167.82,heavy ivy columns on hedge trees
+7743,7852,R,hedgerow,ash;gorse,yes,unknown,3,9,edge,high,video_2023,167.82,"heavy ivy columns, gorse at 7740"
+7852,8019,L,tunnel,broadleaf,yes,unknown,4,15,edge,high,video_2023,169.64,"avenue, ivy trunks, pollards at 7900"
+7852,8019,R,tunnel,broadleaf,yes,unknown,4,15,edge,high,video_2023,169.64,avenue with tall clipped hedge
+8019,8154,L,none,,unknown,unknown,,,,med,video_2023,171.9,fields; single big sycamore at 7980
+8019,8266,R,hedgerow,hawthorn;sycamore;ash,yes,unknown,3,9,edge,med,video_2023,172.87,"hawthorn hedge, big sycamore at 8000, dead ash"
+8154,8266,L,hedgerow,ash;gorse,yes,unknown,3,9,edge,med,video_2023,173.85,ivy and dead ash tops
+8266,8399,L,none,,unknown,unknown,,,,high,video_2023,175.45,wall and open fields
+8266,8399,R,hedgerow,copper,unknown,unknown,3,9,edge,high,video_2023,175.45,med hedge trees
+8399,8533,L,hedgerow,ash,unknown,unknown,3,9,edge,med,video_2023,177.35,"single big ash at the wall, then hedge trees"
+8399,8533,R,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,177.35,wood
+8533,8667,L,tunnel,beech;rhododendron,unknown,unknown,4,15,edge,high,video_2023,179.24,tall beech trunks under canopy
+8533,8667,R,tunnel,copper,unknown,unknown,4,15,edge,high,video_2023,179.24,high copper beech overhanging
+8667,8733,L,scrub,rhododendron;gorse,no,yes,0,3,edge,low,video_2023,180.8,rhododendron and gorse
+8667,8733,R,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,180.8,wood
+8733,8755,L,none,,unknown,unknown,,,,med,video_2023,181.42,open
+8733,8793,R,conifer,conifer,no,no,,,back,low,video_2023,181.73,near zone none (hedge only); plantation on hillside beyond
+8755,8793,L,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,181.73,wood
+8793,8906,L,garden,pine;cypress;lilac,no,no,1,7,near,med,video_2023,182.97,gardens
+8793,8906,R,garden,,no,no,1,7,near,low,video_2023,182.97,"tall clipped hedge, gardens"
+8906,8963,L,hedgerow,ash,yes,unknown,3,9,edge,med,video_2023,184.51,ivy-clad ash
+8906,8963,R,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,184.51,wood
+8963,9130,L,tunnel,broadleaf,yes,unknown,4,15,edge,high,video_2023,186.35,slender ivy trunks under canopy
+8963,9130,R,tunnel,broadleaf,unknown,unknown,4,15,edge,high,video_2023,186.35,closed canopy
+9130,9162,L,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,187.96,wood
+9130,9296,R,wood_full,broadleaf,yes,yes,0,10,edge,med,video_2023,189.5,ivy bank under wood
+9162,9228,L,garden,,no,no,1,7,near,low,video_2023,189.1,houses
+9228,9296,L,wood_full,broadleaf;cherry,unknown,yes,0,10,edge,med,video_2023,190.72,wood with a cherry
+9296,9383,L,parkland,broadleaf,no,no,4,16,near,med,video_2023,192.74,tall trunks over the wall
+9296,9383,R,garden,rhododendron;Scots pine,no,no,1,7,near,med,video_2023,192.74,"Greeba Castle garden, dense bank"
+9383,9454,L,none,,unknown,unknown,,,,high,video_2023,194.62,"wall, barriers, open hillside"
+9383,9454,R,parkland,broadleaf,no,no,4,16,near,med,video_2023,194.62,"big trees over a high wall, overhanging"
+9454,9542,L,parkland,broadleaf,no,no,4,16,near,high,video_2023,196.6,tall clear-trunk trees
+9454,9542,R,parkland,Wellingtonia;conifer;broadleaf,no,no,4,16,near,high,video_2023,196.6,specimen conifers over lawn and fence
+9542,9595,L,hedgerow,broadleaf,unknown,unknown,3,9,edge,low,video_2023,198.14,building then a tree row
+9542,9682,R,hedgerow,broadleaf,unknown,unknown,3,9,edge,med,video_2023,198.87,tall hedge with trees
+9595,9682,L,parkland,beech;sycamore,no,no,4,16,near,high,video_2023,199.58,avenue with 3-4 m clear trunks over grass
+9682,9699,L,none,,unknown,unknown,,,,med,video_2023,200.6,open field
+9682,9770,R,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,201.26,wood
+9699,9770,L,hedgerow,broadleaf,unknown,unknown,3,9,edge,med,video_2023,201.26,hedge trees
+9770,9820,L,hedgerow,sycamore,unknown,unknown,3,9,edge,med,video_2023,202.55,big overhanging sycamore
+9770,9820,R,garden,copper beech;ash,no,no,1,7,near,med,video_2023,202.55,"garden, ivy ash"
+9820,9906,L,none,,unknown,unknown,,,,med,video_2023,203.84,"clipped hedge, field"
+9820,9923,R,hedgerow,ash,yes,unknown,3,9,edge,med,video_2023,203.84,"ivy ash, house at 9840"
+9906,9923,L,hedgerow,broadleaf,unknown,unknown,3,9,edge,low,video_2023,204.85,hedge trees
+9923,9961,L,none,,unknown,unknown,,,,low,video_2023,205.2,trees only at back
+9923,10030,R,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,205.93,wood and scrub
+9961,9996,L,hedgerow,sycamore,yes,unknown,3,9,edge,med,video_2023,205.93,big sycamore with ivy
+9996,10030,L,none,,unknown,unknown,,,,low,video_2023,206.68,"wall, trees at back"
+10030,10113,L,tunnel,broadleaf;copper beech,yes,unknown,4,15,edge,high,video_2023,208.11,ivy trunks
+10030,10113,R,tunnel,broadleaf;copper beech,yes,unknown,4,15,edge,high,video_2023,208.11,ivy trunks
+10113,10131,L,garden,,no,no,1,7,near,low,video_2023,209.12,garden
+10113,10131,R,garden,copper,no,no,1,7,near,high,video_2023,209.12,med copper beech
+10131,10242,L,wood_full,broadleaf,yes,yes,0,10,edge,med,video_2023,210.12,"ivy trees, then wood"
+10131,10150,R,none,,unknown,unknown,,,,low,video_2023,209.46,open
+10150,10242,R,wood_full,broadleaf;rhododendron,unknown,yes,0,10,edge,med,video_2023,210.44,wood with rhododendron
+10242,10279,L,hedgerow,broadleaf,unknown,unknown,3,9,edge,med,video_2023,211.4,hedge trees
+10242,10279,R,hedgerow,broadleaf,unknown,unknown,3,9,edge,med,video_2023,211.4,hedge trees
+10279,10314,L,none,,unknown,unknown,,,,med,video_2023,212.02,"tall clipped hedge, building"
+10279,10314,R,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,212.02,wood
+10314,10423,L,tunnel,broadleaf,unknown,unknown,4,15,edge,high,video_2023,213.24,closed canopy
+10314,10423,R,tunnel,broadleaf,unknown,unknown,4,15,edge,high,video_2023,213.24,closed canopy
+10423,10467,L,garden,,no,no,1,7,near,med,video_2023,214.56,garden
+10423,10594,R,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,216.25,wood
+10467,10507,L,parkland,pine;broadleaf,no,no,4,16,near,med,video_2023,215.37,pines and trees behind the wall
+10507,10525,L,hedgerow,broadleaf,unknown,unknown,3,9,edge,low,video_2023,216.25,hedge trees
+10525,10559,L,wood_full,broadleaf,unknown,yes,0,10,near,med,video_2023,216.7,tree belt behind field wall
+10559,10594,L,parkland,sycamore,no,no,4,16,near,med,video_2023,217.58,sycamore with clear trunk
+10594,10613,L,garden,blossom,no,no,1,7,near,high,video_2023,218.48,med garden
+10594,10751,R,garden,copper,no,no,1,7,near,high,video_2023,219.84,med gardens
+10613,10672,L,conifer,leylandii/cypress,no,no,0,12,edge,high,video_2023,219.39,dense dark cypress belt
+10672,10751,L,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,220.7,wood
+10751,10792,L,none,,unknown,unknown,,,,med,video_2023,221.94,houses
+10751,10792,R,none,,unknown,unknown,,,,med,video_2023,221.94,houses
+10792,10873,L,garden,willow,no,no,1,7,near,low,video_2023,223.13,"lawn, willow at back"
+10792,10934,R,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,223.89,wood
+10873,10934,L,none,conifer,unknown,unknown,,,back,med,video_2023,224.64,pub and car park; conifers beyond
+10934,10975,L,tunnel,broadleaf,unknown,unknown,4,15,edge,med,video_2023,225.38,closed canopy
+10934,10975,R,tunnel,broadleaf,unknown,unknown,4,15,edge,med,video_2023,225.38,closed canopy
+10975,10995,L,garden,,no,no,1,7,near,low,video_2023,226.11,garden shrubs
+10975,10995,R,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,226.11,wood
+10995,11099,L,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,227.17,thin trees with undergrowth
+10995,11036,R,none,,unknown,unknown,,,,med,video_2023,226.46,open field
+11036,11057,R,hedgerow,broadleaf,unknown,unknown,3,9,edge,low,video_2023,227.17,scrubby hedge trees
+11057,11099,R,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,227.52,wood
+11099,11161,L,hedgerow,broadleaf,unknown,unknown,3,9,edge,low,video_2023,228.56,garden/hedge trees
+11099,11161,R,none,,unknown,unknown,,,,med,video_2023,228.56,farm buildings
+11161,11202,R,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,229.25,"wood, near-tunnel"
+11202,11286,L,none,,unknown,unknown,,,,med,video_2023,230.26,house and wall
+11202,11286,R,hedgerow,hawthorn;ash,unknown,unknown,3,9,edge,med,video_2023,230.26,sparse hedge trees
+11286,11350,L,wood_full,broadleaf,unknown,yes,,,back,med,video_2023,231.59,near zone none (field); belt beyond 30 m
+11286,11350,R,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,231.59,wood
+11350,11415,L,tunnel,sycamore;ash,unknown,unknown,4,15,edge,high,video_2023,232.63,big sycamore/ash
+11350,11415,R,tunnel,sycamore;ash,unknown,unknown,4,15,edge,high,video_2023,232.63,big sycamore/ash
+11415,11477,L,hedgerow,broadleaf,unknown,unknown,3,9,edge,med,video_2023,233.67,field visible between trees
+11415,11477,R,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,233.67,wood
+11477,11540,L,tunnel,broadleaf,unknown,unknown,4,15,edge,high,video_2023,234.69,big trunks behind the barrier
+11477,11540,R,tunnel,broadleaf,unknown,unknown,4,15,edge,high,video_2023,234.69,dense canopy
+11540,11623,L,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,235.7,thin tall trees with undergrowth
+11540,11665,R,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,236.03,wood
+11623,11686,L,hedgerow,broadleaf,yes,unknown,3,9,edge,med,video_2023,237.02,ivy hedge trees
+11665,11686,R,garden,,no,no,1,7,near,low,video_2023,237.35,garden hedge
+11686,11728,L,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,237.67,wood
+11686,11791,R,wood_full,ash,unknown,yes,0,10,edge,med,video_2023,238.32,wood with dead ash
+11728,11791,L,hedgerow,willow,unknown,unknown,3,9,edge,med,video_2023,238.65,hedge trees and willow
+11791,11833,L,garden,golden,no,no,1,7,near,high,video_2023,239.29,med house and garden conifers
+11791,11833,R,garden,,no,no,1,7,near,low,video_2023,239.29,gardens
+11833,11938,L,wood_full,broadleaf,unknown,yes,0,10,edge,med,video_2023,240.56,wood to the bank
+11833,11959,R,hedgerow,ash,unknown,unknown,3,9,edge,med,video_2023,240.56,"hedge trees, dead ash tops"
+11938,12000,L,hedgerow,ash,unknown,unknown,3,9,edge,med,video_2023,241.82,"sparse ash, field between"
+11959,12000,R,hedgerow,sycamore;hawthorn,unknown,unknown,3,9,edge,med,video_2023,242.14,"big sycamore overhang, hawthorn blossom"
+12000,12110,L,hedgerow,ash;sycamore,yes,yes,3,12,edge,med,video_2023,242.5,"ash and sycamore on bank, field beyond, big ivy trunk 12023"
+12000,12110,R,hedgerow,broadleaf;hawthorn,unknown,unknown,2,10,edge,med,video_2023,243.0,"hedge trees and field, hawthorn blossom"
+12110,12218,L,tunnel,broadleaf,unknown,yes,4,15,edge,med,video_2023,245.5,tall broadleaf with clear trunks
+12110,12239,R,tunnel,broadleaf,unknown,yes,4,15,edge,med,video_2023,245.5,crowns over road
+12218,12239,L,parkland,broadleaf,no,no,3,12,near,low,video_2023,247.3,trees over crowd area
+12239,12300,L,garden,broadleaf;conifer,no,unknown,1,6,near,med,video_2023,249.5,"Ballacraine junction, buildings, garden shrubs"
+12239,12300,R,garden,conifer,no,no,1,8,near,med,video_2023,250.0,"Ballacraine, garden conifer"
+12300,12356,L,garden,conifer,no,unknown,0,4,edge,med,video_2023,251.5,"garden shrubs, conifer hedge"
+12300,12356,R,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,252.0,leaves to bank
+12356,12469,L,tunnel,broadleaf,yes,yes,3,14,edge,high,video_2023,254.5,"ivy-clad stems, field behind from 12412"
+12356,12469,R,tunnel,broadleaf,yes,yes,3,14,edge,high,video_2023,254.5,ivy-clad stems
+12469,12506,L,hedgerow,broadleaf,yes,yes,3,12,edge,med,video_2023,257.0,ivy-clad trees on bank
+12469,12546,R,hedgerow,broadleaf,unknown,no,3,12,edge,med,video_2023,257.5,"hedge trees, grass slope"
+12506,12546,L,wood_full,broadleaf,unknown,yes,1,10,edge,med,video_2023,258.0,wooded bank leaves to ground
+12546,12584,L,hedgerow,broadleaf,yes,yes,3,12,edge,low,video_2023,259.0,trees on bank
+12546,12584,R,garden,broadleaf,no,no,2,10,near,med,video_2023,259.0,garden trees behind barrier
+12584,12603,L,parkland,ash,no,no,3,14,near,med,video_2023,259.7,ash over field
+12584,12603,R,wood_full,broadleaf,unknown,yes,1,12,edge,med,video_2023,259.7,wooded bank
+12603,12660,L,tunnel,broadleaf,yes,yes,3,14,edge,high,video_2023,260.5,ivy trunks both sides
+12603,12660,R,tunnel,broadleaf,yes,yes,3,14,edge,high,video_2023,260.5,ivy trunks both sides
+12660,12735,L,hedgerow,broadleaf,unknown,yes,3,12,edge,med,video_2023,262.5,trees over field
+12660,12811,R,wood_full,broadleaf;hawthorn,unknown,yes,1,10,edge,med,video_2023,263.0,hedge-bank with hawthorn
+12735,12811,L,none,,no,unknown,,,,med,video_2023,263.8,hedge only
+12811,12829,L,parkland,broadleaf,no,unknown,3,15,near,med,video_2023,264.9,big tree beyond bridge wall
+12811,12829,R,wood_full,broadleaf,unknown,unknown,1,10,edge,low,video_2023,264.9,wooded bank
+12829,12923,L,tunnel,broadleaf,yes,yes,3,15,edge,high,video_2023,265.8,"wood, ivy, ferns"
+12829,12923,R,tunnel,broadleaf,yes,yes,3,15,edge,high,video_2023,265.8,"wood, ivy, ferns"
+12923,13074,L,tunnel,broadleaf,unknown,yes,3,15,edge,med,video_2023,268.0,wood with ferns
+12923,13074,R,wood_full,broadleaf,unknown,yes,1,15,edge,med,video_2023,268.0,steep wooded bank
+13074,13116,L,parkland,broadleaf,no,unknown,,12,back,low,video_2023,269.0,"open area, trees on hillside"
+13074,13175,R,parkland,sycamore,no,no,3,14,near,med,video_2023,270.0,sycamore in field behind wall
+13116,13229,L,garden,conifer;broadleaf,no,unknown,2,12,near,med,video_2023,270.0,"houses, gardens, pines"
+13175,13247,R,wood_full,broadleaf,unknown,unknown,1,10,edge,med,video_2023,271.5,hedgerow wood
+13229,13287,L,wood_full,broadleaf,unknown,yes,1,12,edge,med,video_2023,272.0,tall wooded bank
+13247,13266,R,scrub,gorse,no,no,0,2,edge,med,video_2023,272.0,open gorse hillside
+13266,13387,R,wood_full,broadleaf,unknown,unknown,1,12,near,med,video_2023,274.0,wood near
+13287,13387,L,wood_full,broadleaf,yes,yes,2,12,edge,med,video_2023,274.5,ivy-clad trees on bank
+13387,13466,L,hedgerow,birch;ash,no,yes,3,10,edge,med,video_2023,275.5,scattered birch and ash on bank
+13387,13466,R,garden,copper beech;rhododendron,no,no,1,12,near,med,video_2023,275.5,garden trees behind wall
+13466,13526,L,wood_full,broadleaf,unknown,yes,1,12,edge,med,video_2023,277.0,high wooded bank
+13466,13526,R,wood_full,broadleaf,unknown,unknown,2,12,near,med,video_2023,277.0,broadleaf behind wall
+13526,13566,L,tunnel,broadleaf,yes,yes,3,14,edge,med,video_2023,278.0,ivy stems
+13526,13566,R,tunnel,broadleaf,yes,yes,3,14,edge,med,video_2023,278.0,ivy stems
+13566,13700,L,wood_full,broadleaf,unknown,yes,1,14,edge,med,video_2023,280.0,steep wooded bank
+13566,13757,R,tunnel,broadleaf,yes,no,4,16,edge,med,video_2023,280.5,tall ivy-clad trees with clear trunks over low hedge
+13700,13972,L,wood_full,broadleaf,unknown,yes,1,14,edge,med,video_2023,285.0,steep wooded bank
+13757,13932,R,conifer,conifer;broadleaf,no,unknown,2,18,back,med,video_2023,285.0,"car park, plantation back, broadleaf near"
+13932,14046,R,wood_full,broadleaf;conifer,unknown,unknown,2,14,near,med,video_2023,289.0,wood behind low hedge
+13972,13991,L,garden,rhododendron,no,no,0,4,near,med,video_2023,288.5,"house, rhododendron"
+13991,14106,L,wood_full,broadleaf,unknown,yes,1,14,edge,med,video_2023,292.0,steep wooded bank
+14046,14106,R,hedgerow,broadleaf,unknown,no,4,15,near,med,video_2023,292.0,tall clear-trunk trees behind wall
+14106,14228,L,none,,no,no,,,,med,video_2023,296.0,open field and crowd
+14106,14228,R,none,,no,no,,,,med,video_2023,296.0,"field slope, scattered trees, wooded hillside back"
+14228,14284,L,garden,acer,no,no,1,5,near,med,video_2023,297.0,garden with red acer
+14228,14284,R,none,,no,no,,,,med,video_2023,297.0,buildings
+14284,14340,L,wood_full,broadleaf,unknown,yes,1,10,edge,med,video_2023,299.0,high hedge bank
+14284,14433,R,wood_full,broadleaf,unknown,unknown,1,14,edge,med,video_2023,300.5,broadleaf wood
+14340,14396,L,conifer,larch;conifer,no,unknown,3,18,edge,med,video_2023,300.3,tall conifers on bank top
+14396,14506,L,conifer,conifer,no,unknown,2,15,near,med,video_2023,302.0,"rock and grass cutting, plantation on top"
+14433,14617,R,none,,no,no,,,,med,video_2023,304.0,"crowd, buildings, conifers back"
+14506,14617,L,conifer,conifer,no,yes,2,15,back,med,video_2023,305.0,"fern bank, plantation above"
+14617,14676,L,hedgerow,broadleaf,unknown,no,3,12,near,low,video_2023,307.0,"steep grass bank, trees on top"
+14617,14676,R,conifer,conifer,no,unknown,,15,back,low,video_2023,307.0,"hedge bank, conifer wood back"
+14676,14734,L,wood_full,broadleaf,unknown,yes,1,15,edge,med,video_2023,308.3,broadleaf wood
+14676,14910,R,wood_full,broadleaf,unknown,yes,1,15,edge,med,video_2023,311.0,"behind wall by river, bracken bank 14794"
+14734,14968,L,wood_full,broadleaf;conifer,unknown,yes,2,15,near,med,video_2023,312.0,mixed woodland slope
+14910,15180,R,none,,no,no,,,,med,video_2023,316.0,"wall, field, wooded hill back, one tree 15026"
+14968,15000,L,conifer,larch,no,unknown,4,18,edge,med,video_2023,314.6,large clear conifer trunks at edge
+15000,15200,L,wood_full,broadleaf,unknown,yes,1,12,edge,med,video_2023,317.0,trees on bank
+15180,15200,R,wood_full,broadleaf,unknown,unknown,1,12,near,low,video_2023,318.8,trees near
+15200,15297,L,conifer,conifer,no,unknown,1,15,edge,med,video_2023,320.0,plantation on bank
+15200,15277,R,parkland,broadleaf,no,no,3,15,edge,high,video_2023,320.0,"big trees, clear trunks over grass"
+15277,15297,R,wood_full,broadleaf,unknown,unknown,1,12,near,low,video_2023,321.5,wood behind wall
+15297,15340,L,wood_full,broadleaf,unknown,yes,1,12,edge,med,video_2023,321.8,broadleaf wood
+15297,15431,R,wood_full,broadleaf,unknown,unknown,1,12,near,med,video_2023,322.5,broadleaf behind wall and barrier
+15340,15431,L,hedgerow,broadleaf,unknown,yes,3,12,edge,low,video_2023,323.5,"steep fern bank, trees on top, rock cut 15392"
+15431,15451,L,hedgerow,broadleaf,unknown,yes,3,12,edge,med,video_2023,325.5,fern bank trees
+15431,15470,R,hedgerow,broadleaf,unknown,unknown,2,10,edge,med,video_2023,326.0,hedge and trees
+15451,15470,L,wood_full,broadleaf,unknown,yes,1,12,edge,med,video_2023,326.0,dark wood
+15470,15512,L,none,,no,no,,,,low,video_2023,327.5,building
+15470,15552,R,garden,conifer;copper beech,no,no,1,12,near,med,video_2023,328.0,garden conifers and copper beech
+15512,15552,L,wood_full,broadleaf,unknown,yes,1,12,edge,med,video_2023,329.0,dark wood
+15552,15665,L,wood_full,birch,no,unknown,3,12,near,med,video_2023,331.0,thin clear birch trunks behind wall
+15552,15757,R,wood_full,broadleaf;rhododendron,unknown,yes,0,12,edge,med,video_2023,333.0,steep fern bank with rhododendron
+15665,15757,L,wood_full,broadleaf,unknown,unknown,2,14,near,med,video_2023,334.5,wooded slope beyond wall
+15757,15799,L,none,,no,no,,,,med,video_2023,336.8,"open, wooded hill back, tall thin trees behind cottage"
+15757,15799,R,wood_full,broadleaf,unknown,yes,0,12,edge,low,video_2023,337.0,fern bank wood
+15799,15860,L,hedgerow,broadleaf,yes,yes,4,14,edge,high,video_2023,339.0,tall ivy-clad trees on bank
+15799,15860,R,hedgerow,broadleaf,yes,yes,4,14,edge,high,video_2023,339.0,tall ivy-clad trees on bank
+15860,15922,L,tunnel,broadleaf,yes,yes,4,14,edge,med,video_2023,340.5,ivy-clad trees near-tunnel
+15860,16023,R,tunnel,broadleaf,yes,yes,3,13,edge,med,video_2023,342.0,"ivy-clad trees, field beyond"
+15922,15943,L,scrub,hawthorn,no,unknown,0,4,edge,med,video_2023,341.7,hawthorn shrub
+15943,16023,L,tunnel,broadleaf,yes,yes,3,12,edge,med,video_2023,343.0,ivy-clad trees both sides
+16023,16044,L,hedgerow,hawthorn,no,unknown,1,5,edge,low,video_2023,344.3,scattered hedge trees
+16023,16168,R,hedgerow,broadleaf,yes,unknown,3,10,edge,med,video_2023,345.5,"occasional ivy trees on bank, mostly bare"
+16044,16210,L,hedgerow,hawthorn,no,unknown,1,5,edge,med,video_2023,346.0,"scattered hawthorn, open fields"
+16168,16230,R,scrub,hawthorn,no,unknown,0,4,edge,med,video_2023,348.0,scattered hawthorns
+16210,16230,L,scrub,hawthorn,no,unknown,0,4,edge,low,video_2023,347.8,hawthorn scrub
+16230,16293,L,garden,broadleaf,no,no,2,8,near,med,video_2023,348.5,house garden
+16230,16561,R,none,,no,no,,,,med,video_2023,352.0,"open, gorse bank, farm sycamores back"
+16293,16500,L,none,,no,no,,,,high,video_2023,351.0,"open, stone wall, fields"
+16500,16541,L,garden,sycamore,no,no,2,10,near,med,video_2023,353.5,sycamore by house
+16541,16582,L,garden,sycamore;cordyline,no,no,2,10,near,med,video_2023,354.4,sycamore and cordyline palm
+16561,16582,R,scrub,hawthorn,no,no,0,4,edge,med,video_2023,354.4,hawthorn
+16582,16786,L,none,,no,no,,,,med,video_2023,356.5,"farm buildings, open fields"
+16582,16726,R,none,,no,no,,,,med,video_2023,356.0,open
+16726,16786,R,scrub,hawthorn,no,no,0,4,edge,med,video_2023,357.6,hawthorn scrub
+16786,16848,L,none,,no,no,,,,med,video_2023,358.3,one dead tree in hedge
+16786,16827,R,wood_full,sycamore,no,unknown,1,10,edge,med,video_2023,358.3,sycamore clump on tall hedge bank
+16827,17110,R,none,,no,no,,,,high,video_2023,361.0,"open, gorse back, moorland edge"
+16848,17110,L,none,,no,no,,,,high,video_2023,361.0,"open moorland edge, gorse behind"
+17110,17274,L,scrub,willow,no,yes,1,5,near,med,video_2023,364.0,willow scrub small trees
+17110,17172,R,none,,no,no,,,,low,video_2023,363.5,tall hedge
+17172,17212,R,garden,broadleaf,no,no,1,8,near,med,video_2023,364.5,houses and gardens
+17212,17416,R,hedgerow,hawthorn;willow,no,unknown,1,6,edge,med,video_2023,366.0,tall hedge with hawthorn and willow
+17274,17396,L,wood_full,willow;sycamore,no,yes,1,6,edge,med,video_2023,366.5,"dense low trees, dead tree 17356"
+17396,17416,L,wood_full,broadleaf,unknown,unknown,1,8,edge,low,video_2023,367.7,dark trees
+17416,17598,L,none,,no,no,,,,med,video_2023,369.0,"fence, field, crowd, gorse bank"
+17416,17477,R,garden,sycamore;hawthorn,no,no,2,10,near,med,video_2023,368.0,houses
+17477,17538,R,hedgerow,hawthorn,no,unknown,1,5,edge,med,video_2023,369.5,"tall hedge, garden conifer 17497"
+17538,17578,R,none,,no,no,,,,med,video_2023,370.3,open
+17578,17637,R,hedgerow,sycamore,no,unknown,2,10,edge,med,video_2023,371.2,sycamore on bank
+17598,17637,L,garden,sycamore,no,no,2,10,near,med,video_2023,371.3,garden sycamore
+17637,17758,L,none,,no,no,,,,med,video_2023,372.8,"field and crowd, pines and sycamore back"
+17637,17718,R,hedgerow,pine;sycamore,no,unknown,2,12,edge,med,video_2023,372.3,pines and sycamore on bank top
+17718,17738,R,garden,broadleaf,no,no,1,8,near,med,video_2023,373.2,gardens
+17738,17878,R,parkland,sycamore,no,no,2,12,near,med,video_2023,374.8,"sycamores in field, conifer plantation back, dead sycamore 17818"
+17758,17878,L,hedgerow,sycamore;ash;hawthorn,yes,no,2,12,edge,high,video_2023,374.8,"large sycamores behind wall, low crowns, ivy-clad ash 17798"
+17878,17998,L,none,,no,no,,,,high,video_2023,377.0,view down to lowlands
+17878,17958,R,none,,no,no,,,,high,video_2023,376.5,open
+17958,18099,R,scrub,hawthorn;scots pine,no,unknown,0,5,edge,med,video_2023,378.5,"wind-shaped Scots pine, hawthorn, gorse"
+17998,18119,L,conifer,spruce;cypress,no,unknown,0,8,edge,med,video_2023,378.7,conifer belt
+18099,18260,R,none,,no,no,,,,med,video_2023,381.0,gorse bank
+18119,18140,L,garden,cypress,no,no,0,4,edge,med,video_2023,380.0,cypress hedge
+18140,18320,L,none,,no,no,,,,high,video_2023,382.0,open
+18260,18300,R,hedgerow,hawthorn,no,unknown,1,5,edge,med,video_2023,383.0,hawthorn hedge bank
+18300,18360,R,none,,no,no,,,,med,video_2023,384.0,open
+18320,18360,L,scrub,hawthorn,no,no,0,3,edge,med,video_2023,384.2,"wind-shaped hawthorn, dead scrub"
+18360,18601,L,scrub,hawthorn;sallow,no,yes,0,4,edge,med,video_2023,387.0,"hawthorn scrub in blossom, sallow 18440"
+18360,18480,R,scrub,hawthorn,no,yes,0,4,edge,med,video_2023,386.0,"barrier, fern hedge bank, hawthorn hedge"
+18480,18601,R,wood_full,hawthorn,no,unknown,0,6,edge,high,video_2023,388.5,tall hawthorn hedge-trees in blossom
+18601,18740,L,tunnel,sycamore;beech,unknown,unknown,3,15,edge,high,video_2023,391.0,big crowns meet over road
+18601,18740,R,tunnel,sycamore;beech,unknown,unknown,3,15,edge,high,video_2023,391.0,"big crowns meet, field beyond"
+18740,18760,L,hedgerow,broadleaf,unknown,unknown,2,10,edge,med,video_2023,392.3,hedge trees
+18740,18760,R,garden,cypress,no,no,0,5,near,med,video_2023,392.3,"house, yellow cypress hedge"
+18760,18840,L,tunnel,broadleaf,unknown,unknown,3,14,edge,med,video_2023,393.5,crowns meet
+18760,18840,R,tunnel,broadleaf,unknown,unknown,3,14,edge,med,video_2023,393.5,crowns meet
+18840,18900,L,hedgerow,sallow;hawthorn,no,unknown,1,6,edge,med,video_2023,394.7,sallow and hawthorn in hedge
+18840,19020,R,wood_full,sycamore;hawthorn;ash,unknown,unknown,1,12,edge,med,video_2023,396.0,"big sycamore 18860, tall ash 19000"
+18900,18960,L,none,,no,no,,,,med,video_2023,395.7,open view
+18960,19040,L,hedgerow,ash;sycamore,no,unknown,3,12,edge,med,video_2023,397.0,hedge trees with view
+19020,19040,R,tunnel,broadleaf,yes,unknown,3,12,edge,med,video_2023,397.6,ivy near-tunnel
+19040,19080,L,wood_full,broadleaf,unknown,unknown,1,10,edge,med,video_2023,398.0,wooded hedge
+19040,19160,R,garden,broadleaf,no,no,2,8,near,med,video_2023,399.5,"houses, garden lawn"
+19080,19206,L,wood_full,sycamore;broadleaf,no,unknown,1,12,near,med,video_2023,400.0,"garden hedge, big sycamore 19120-19140"
+19160,19206,R,scrub,broadleaf,no,unknown,0,4,edge,low,video_2023,401.0,scrubby hedge
+19206,19260,L,hedgerow,hawthorn,no,unknown,1,5,near,med,video_2023,402.3,hawthorn behind wall
+19206,19260,R,scrub,gorse,no,no,0,2,edge,med,video_2023,402.3,gorse scrub bank
+19260,19347,L,wood_full,hawthorn;fuchsia,no,unknown,0,6,edge,med,video_2023,403.5,tall hedge with fuchsia and hawthorn
+19260,19347,R,hedgerow,sycamore,no,unknown,2,10,near,med,video_2023,403.5,sycamore hedge trees near
+19347,19423,L,wood_full,hawthorn,no,unknown,0,6,edge,low,video_2023,405.0,tall hedge continuing
+19347,19499,R,hedgerow,sycamore,unknown,no,3,14,edge,med,video_2023,405.5,"tall sycamores, clear 2-3 m stems over field, dead ash 19397"
+19423,19448,L,tunnel,sycamore,unknown,unknown,3,12,edge,med,video_2023,405.8,sycamore over road
+19448,19499,L,hedgerow,broadleaf,unknown,unknown,2,10,edge,low,video_2023,406.5,hedge trees
+19499,19602,L,hedgerow,broadleaf,yes,unknown,3,10,edge,med,video_2023,408.0,ivy-clad trees with view
+19499,19550,R,wood_full,broadleaf,unknown,unknown,1,10,edge,med,video_2023,407.6,wooded hedge
+19550,19628,R,none,,no,no,,,,med,video_2023,408.8,field
+19602,19652,L,wood_full,broadleaf,unknown,unknown,2,12,edge,med,video_2023,409.0,tall thin wood
+19628,19652,R,parkland,broadleaf,no,no,2,10,near,low,video_2023,409.4,trees beyond hedge
+19652,19680,L,hedgerow,ash;sycamore,no,unknown,3,12,edge,med,video_2023,409.9,tree line
+19652,19756,R,scrub,ash;hawthorn,no,unknown,1,6,edge,med,video_2023,410.8,"leaning ash, hawthorns"
+19680,19756,L,none,,no,no,,,,low,video_2023,411.0,hedge with dead tree
+19756,19963,L,none,,no,no,,,,high,video_2023,413.5,low hedge
+19756,19808,R,none,,no,no,,,,med,video_2023,412.2,open
+19808,19938,R,scrub,gorse;hawthorn,no,no,0,3,edge,med,video_2023,413.5,gorse and hawthorn scrub
+19938,19963,R,hedgerow,sycamore,no,unknown,2,10,edge,med,video_2023,414.8,sycamore
+19963,20015,L,tunnel,beech;sycamore,no,no,3,15,edge,med,video_2023,415.3,crowns over road
+19963,20120,R,wood_full,broadleaf,unknown,unknown,1,10,edge,med,video_2023,416.0,wooded hedge
+20015,20068,L,parkland,beech;sycamore,no,no,3,15,near,high,video_2023,416.0,row of clear pale trunks behind wall
+20068,20120,L,none,,no,no,,,,med,video_2023,417.0,field
+20120,20165,L,garden,sycamore,no,no,2,10,near,med,video_2023,418.0,house and sycamore
+20120,20353,R,wood_full,hawthorn,no,unknown,0,6,edge,med,video_2023,420.0,"hawthorn hedge-trees, dead tree"
+20165,20209,L,wood_full,broadleaf,unknown,unknown,1,10,edge,med,video_2023,418.5,wooded hedge
+20209,20253,L,garden,cherry,no,no,2,6,near,med,video_2023,419.3,flowering cherry
+20253,20290,L,none,,no,no,,,,med,video_2023,420.0,low hedge
+20290,20370,L,garden,sycamore,no,no,2,10,near,med,video_2023,421.0,garden sycamores
+20353,20370,R,none,,no,no,,,,med,video_2023,421.7,chapel and crowd
+20370,20386,L,hedgerow,hawthorn,no,unknown,1,5,edge,med,video_2023,422.0,dead tree and hawthorn
+20370,20466,R,scrub,sycamore;gorse;hawthorn,no,unknown,1,6,edge,med,video_2023,423.0,"sycamore, gorse and hawthorn scrub"
+20386,20402,L,none,,no,no,,,,med,video_2023,422.5,field
+20402,20664,L,wood_full,hawthorn;ash,no,unknown,0,6,edge,med,video_2023,425.0,hawthorn hedge-trees in blossom
+20466,20564,R,wood_full,hawthorn,no,unknown,0,6,edge,med,video_2023,425.0,"hawthorn, gap with dead tree"
+20564,20600,R,hedgerow,hawthorn,no,unknown,1,6,edge,med,video_2023,427.0,hawthorn hedgerow
+20600,20832,R,wood_full,hawthorn,no,unknown,0,6,edge,med,video_2023,430.0,hawthorn behind fence
+20664,20690,L,hedgerow,sycamore,no,unknown,3,12,edge,med,video_2023,429.3,"junction sycamore, overhang 20678"
+20690,20749,L,none,,no,no,,,,med,video_2023,430.5,"trimmed hedge, field"
+20749,20832,L,hedgerow,ash;sycamore,no,unknown,3,12,edge,med,video_2023,432.0,scattered trees in hedge
+20832,20887,L,tunnel,broadleaf,unknown,unknown,3,14,edge,med,video_2023,434.0,crowns over road
+20832,20887,R,tunnel,broadleaf,unknown,unknown,3,14,edge,med,video_2023,434.0,"crowns over road, crowd behind fence"
+20887,20960,L,garden,copper beech;acer;rhododendron,no,no,1,10,near,med,video_2023,435.5,"behind white wall, house"
+20887,20987,R,hedgerow,broadleaf,yes,unknown,2,10,edge,med,video_2023,436.0,"garden, ivy-clad trees near field"
+20960,21011,L,wood_full,broadleaf,unknown,unknown,1,10,edge,med,video_2023,437.0,wooded hedge
+20987,21029,R,none,,no,no,,,,med,video_2023,437.2,"open, dead tree"
+21011,21029,L,parkland,broadleaf,no,no,3,12,near,low,video_2023,437.9,parkland tree
+21029,21249,L,wood_full,broadleaf,unknown,unknown,1,10,edge,med,video_2023,441.0,"wooded hedge, house 21048, bungalow 21232"
+21029,21249,R,hedgerow,broadleaf;hawthorn,yes,unknown,2,10,edge,med,video_2023,441.0,ivy-clad hedge trees and hawthorn with field
+21249,21290,L,hedgerow,willow,unknown,unknown,2,8,edge,med,video_2023,443.5,willow in hedge
+21249,21300,R,wood_full,broadleaf,unknown,unknown,1,10,edge,med,video_2023,443.5,wooded hedge
+21290,21359,L,wood_full,broadleaf,unknown,unknown,1,10,edge,med,video_2023,444.5,wooded hedge
+21300,21359,R,hedgerow,sycamore,yes,unknown,2,10,edge,med,video_2023,444.8,"ivy trees, sycamore and gate 21341"
+21359,21400,L,hedgerow,willow;ash,yes,unknown,2,10,edge,med,video_2023,446.0,ivy-clad willow and ash
+21359,21400,R,wood_full,broadleaf,unknown,unknown,1,10,edge,med,video_2023,446.0,wooded hedge
+21400,21440,L,none,,no,no,,,,low,video_2023,446.8,low hedge
+21400,21440,R,none,,no,no,,,,med,video_2023,446.7,field
+21440,21490,L,tunnel,broadleaf,unknown,unknown,3,12,edge,low,video_2023,447.5,near-tunnel
+21440,21490,R,tunnel,broadleaf,unknown,unknown,3,12,edge,low,video_2023,447.6,near-tunnel
+21490,21650,L,tunnel,broadleaf,unknown,unknown,3,15,edge,med,video_2023,449.5,"tall trunks, gap 21530"
+21490,21613,R,tunnel,broadleaf,unknown,unknown,3,14,edge,med,video_2023,449.0,crowns over road
+21613,21680,R,wood_full,broadleaf,unknown,unknown,1,12,edge,med,video_2023,451.5,wooded bank
+21650,21742,L,wood_full,broadleaf,unknown,unknown,2,12,near,med,video_2023,452.0,trees beyond white wall
+21680,21742,R,garden,broadleaf,no,no,2,8,near,med,video_2023,453.0,building and garden
+21742,21786,L,garden,cypress;eucalyptus,no,no,1,10,near,med,video_2023,454.8,garden conifers and eucalyptus
+21742,21876,R,wood_full,hawthorn,no,unknown,0,6,edge,med,video_2023,455.5,"hawthorn, near-tunnel 21786-21808"
+21786,21920,L,tunnel,broadleaf,unknown,unknown,3,14,edge,med,video_2023,457.5,crowns over road
+21876,22030,R,wood_full,broadleaf,unknown,unknown,1,12,edge,med,video_2023,458.5,wood behind barrier
+21920,21940,L,none,,no,no,,,,med,video_2023,458.2,low hedge
+21940,22050,L,wood_full,broadleaf,unknown,unknown,1,10,edge,med,video_2023,460.2,wooded hedge
+22030,22050,R,garden,broadleaf,no,no,2,8,near,med,video_2023,460.8,house garden
+22050,22139,L,none,,no,no,,,,med,video_2023,461.5,low hedge
+22050,22249,R,wood_full,hawthorn,no,unknown,0,6,edge,med,video_2023,463.5,hawthorn hedge-trees
+22139,22160,L,tunnel,broadleaf,unknown,unknown,3,12,edge,med,video_2023,462.8,crowns over road
+22160,22183,L,wood_full,broadleaf,unknown,unknown,1,10,edge,med,video_2023,463.3,wooded hedge
+22183,22230,L,garden,cordyline;conifer,no,no,1,6,near,med,video_2023,463.8,cordyline palms and conifers
+22230,22380,L,wood_full,broadleaf,unknown,unknown,1,10,edge,med,video_2023,466.0,tall wooded hedge
+22249,22380,R,hedgerow,sycamore;hawthorn,no,unknown,2,10,edge,med,video_2023,466.0,sycamore and hawthorn hedge
+22380,22423,L,conifer,conifer;sycamore,no,unknown,2,15,near,med,video_2023,467.6,tall conifers and sycamore
+22380,22423,R,wood_full,broadleaf,unknown,unknown,1,10,edge,med,video_2023,467.7,wooded hedge
+22423,22465,L,tunnel,broadleaf,unknown,unknown,3,14,edge,med,video_2023,468.3,crowns over road
+22423,22465,R,tunnel,broadleaf,unknown,unknown,3,14,edge,med,video_2023,468.3,crowns over road
+22465,22507,L,parkland,broadleaf,no,no,3,14,near,high,video_2023,469.0,"rows over lawns, clear trunks"
+22465,22507,R,parkland,broadleaf,no,no,3,14,near,high,video_2023,469.0,"rows over lawns, clear trunks"
+22507,22651,L,garden,broadleaf;cordyline,no,no,2,8,near,med,video_2023,471.0,village gardens
+22507,22651,R,garden,sycamore;cordyline,no,no,2,12,near,med,video_2023,471.0,"village gardens, big sycamore over lawn 22528-22549, palms"
+22651,22679,L,none,,no,no,,,,med,video_2023,472.6,hedge and field
+22651,22763,R,garden,broadleaf,no,no,2,8,near,med,video_2023,473.5,gardens
+22679,22838,L,parkland,sycamore,no,no,2,14,near,high,video_2023,474.5,"big sycamores over lawn, gate, tall hedge"
+22763,22790,R,garden,monterey cypress,no,no,1,12,near,med,video_2023,475.3,Monterey cypress
+22790,22838,R,none,,no,no,,,,med,video_2023,476.5,field
+22838,23253,L,none,,no,no,,,,high,video_2023,480.0,"Kirk Michael village, occasional garden trees"
+22838,23658,R,none,,no,no,,,,high,video_2023,485.0,"Kirk Michael village, garden pines 22956 and 23345, sycamores 23010 and 23034"
+23253,23320,L,parkland,sycamore,no,no,3,14,near,med,video_2023,487.0,churchyard sycamores
+23320,23810,L,none,,no,no,,,,med,video_2023,492.0,"village, garden shrubs, chapel"
+23658,23700,R,parkland,sycamore,no,no,3,15,near,high,video_2023,494.0,big sycamores over lawn with crowd
+23700,23775,R,garden,sycamore,no,no,3,15,near,med,video_2023,494.8,big sycamore 23733
+23775,23855,R,garden,broadleaf,no,no,1,5,near,med,video_2023,496.0,garden shrubs and hedge
+23810,23855,L,garden,cordyline;yucca,no,no,1,6,near,med,video_2023,496.3,garden palms and tall trees
+23855,23893,L,tunnel,broadleaf,unknown,unknown,4,15,edge,med,video_2023,497.0,tall clear trunks
+23855,23893,R,garden,broadleaf,no,no,2,10,near,med,video_2023,497.0,garden lawn trees
+23893,24000,L,wood_full,broadleaf,unknown,unknown,1,14,edge,med,video_2023,498.3,big trees over tall hedge
+23893,24000,R,none,,no,no,,,,med,video_2023,498.3,"houses, field"
+24000,24300,L,none,,no,no,,,,high,video_2023,502.2,"petrol station, campsite, grandstand; no trees"
+24000,24050,R,wood_full,broadleaf,unknown,yes,0,12,edge,high,video_2023,499.7,"tall broadleaf over hedge, foliage to the ground"
+24050,24230,R,scrub,hawthorn,no,yes,0,4,edge,med,video_2023,502.0,"scattered flowering hawthorn, wind-sheared at 24217"
+24230,24310,R,hedgerow,sycamore,unknown,unknown,3,12,edge,med,video_2023,504.6,"big sycamore at a junction, then hedge with small trees"
+24300,24420,L,garden,broadleaf,unknown,yes,1,6,near,med,video_2023,506.4,garden hedges and shrubs at village houses
+24310,24470,R,none,,no,no,,,,med,video_2023,507.0,"stone wall to fields; one garden tree 24330, bus stop tree"
+24420,24500,L,garden,broadleaf,unknown,unknown,1,6,near,med,video_2023,508.4,garden trees at houses
+24470,24495,R,wood_full,broadleaf,unknown,yes,0,12,edge,high,video_2023,508.9,big broadleaf mass at the edge
+24495,24590,R,scrub,gorse,no,yes,0,3,edge,med,video_2023,510.3,bank with gorse
+24500,24620,L,none,,unknown,unknown,,,back,med,video_2023,510.7,"picket fence and field, trees back beyond 30 m"
+24590,24630,R,garden,,unknown,unknown,1,6,near,med,video_2023,511.8,garden
+24620,24740,L,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,513.4,tall broadleaf behind clipped hedge on a wall
+24630,24715,R,none,,no,no,,,,med,video_2023,513.2,"field, wind-bent tree"
+24715,24740,R,garden,,unknown,unknown,1,6,near,low,video_2023,514.5,garden
+24740,24790,L,tunnel,broadleaf,yes,yes,3,15,edge,high,video_2023,515.2,crowns meet over the road
+24740,24790,R,tunnel,broadleaf,yes,yes,3,15,edge,high,video_2023,515.2,crowns meet over the road
+24790,24860,L,garden,copper beech;broadleaf,unknown,unknown,1,6,near,med,video_2023,516.3,trees then a garden with a copper beech
+24790,24845,R,wood_full,broadleaf,yes,yes,0,12,edge,high,video_2023,516.1,"ivy-clad bank, foliage to the ground"
+24845,24865,R,none,,no,no,,,,med,video_2023,516.8,house
+24860,24990,L,tunnel,broadleaf,yes,yes,3,15,edge,high,video_2023,518.0,"tunnel, ivy-clad trunks"
+24865,24990,R,tunnel,broadleaf,yes,yes,3,15,edge,high,video_2023,518.1,"tunnel, ivy-clad trunks"
+24990,25060,L,hedgerow,broadleaf,unknown,unknown,3,12,edge,med,video_2023,519.8,hedgerow trees
+24990,25320,R,wood_full,broadleaf,yes,yes,0,12,edge,high,video_2023,521.9,Bishopscourt: dense undergrowth and ivy; partial tunnel about 25270
+25060,25100,L,garden,laburnum,no,unknown,1,6,near,med,video_2023,520.7,"lodge garden, laburnum"
+25100,25320,L,parkland,beech;copper beech;sycamore,no,no,4,20,near,high,video_2023,522.7,Bishopscourt: clear trunks over grass behind a wall
+25320,25365,L,tunnel,broadleaf,yes,no,3,15,edge,med,video_2023,524.8,"trunks along the wall, crowns over the road"
+25320,25370,R,garden,,unknown,unknown,1,6,near,med,video_2023,524.8,garden
+25365,25420,L,hedgerow,broadleaf,unknown,unknown,3,12,edge,med,video_2023,525.6,hedge with trees
+25370,25410,R,none,,no,no,,,,med,video_2023,525.5,farm and vans
+25410,25457,R,wood_full,broadleaf,unknown,unknown,0,12,edge,low,video_2023,526.2,tall trees
+25420,25457,L,hedgerow,ash,unknown,unknown,3,12,edge,med,video_2023,526.3,tall ash behind a clipped hedge
+25457,25645,L,tunnel,broadleaf,yes,yes,3,15,edge,high,video_2023,528.3,"ivy-clad trunks in the bank line, sky gaps"
+25457,25645,R,tunnel,broadleaf,yes,yes,3,15,edge,high,video_2023,528.3,"tunnel, foliage to the ground on this side"
+25645,25800,L,hedgerow,hawthorn,no,yes,1,5,edge,med,video_2023,531.3,hawthorn hedgerow
+25645,25700,R,hedgerow,,unknown,unknown,3,12,edge,med,video_2023,530.4,hedgerow
+25700,25915,R,hedgerow,hawthorn;gorse,no,yes,1,5,edge,med,video_2023,532.8,"tall hedge, hawthorn and gorse"
+25800,25910,L,hedgerow,hawthorn,no,yes,1,6,edge,med,video_2023,533.7,"tall hedge of flowering hawthorn, wood near 25880"
+25910,25930,L,garden,,no,unknown,1,6,near,low,video_2023,534.8,garden shrubs
+25915,25930,R,hedgerow,broadleaf,unknown,unknown,3,12,edge,low,video_2023,534.9,hedge with trees
+25930,26200,L,wood_full,broadleaf,yes,yes,0,12,edge,high,video_2023,537.5,"ivy-clad trunks, tunnel in places"
+25930,26160,R,wood_full,broadleaf,yes,yes,0,12,edge,high,video_2023,537.1,"wood, grass bank at 26045"
+26160,26210,R,none,,no,no,,,,med,video_2023,539.7,low hedge and field
+26200,26300,L,hedgerow,ash,yes,no,3,12,edge,med,video_2023,540.9,"big ash in hedge, clear stem about 3 m"
+26210,26310,R,hedgerow,broadleaf,unknown,unknown,3,12,edge,med,video_2023,541.1,"hedgerow trees, crowns from 3 m; house at 26240"
+26300,26395,L,scrub,hawthorn,no,yes,0,3,edge,med,video_2023,542.5,"large bush, isolated flowering hawthorn"
+26310,26395,R,none,,no,no,,,,med,video_2023,542.6,bank
+26395,26475,L,hedgerow,broadleaf,unknown,unknown,3,12,edge,low,video_2023,544.0,trees by a cottage
+26395,26475,R,hedgerow,broadleaf,unknown,yes,3,12,edge,med,video_2023,544.0,tall bushes and trees
+26475,26520,L,garden,broadleaf,no,no,3,15,near,med,video_2023,545.0,"house garden, then tall clear-trunk trees behind a wall"
+26475,26520,R,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,545.0,wood
+26520,26665,L,tunnel,broadleaf,yes,yes,3,15,edge,high,video_2023,546.7,"tunnel, ivy-clad"
+26520,26665,R,tunnel,broadleaf,yes,yes,3,15,edge,high,video_2023,546.7,"tunnel, ivy-clad"
+26665,26710,L,garden,copper beech,no,no,1,6,near,med,video_2023,548.4,"white wall, house, copper beech"
+26665,26710,R,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,548.4,wood
+26710,26865,L,tunnel,oak;sycamore,yes,unknown,3,15,edge,high,video_2023,550.3,tunnel; big clear-stem oak/sycamore over the hedge at 26780
+26710,26865,R,tunnel,broadleaf,unknown,unknown,3,15,edge,high,video_2023,550.3,tunnel
+26865,26925,L,hedgerow,broadleaf,unknown,unknown,3,12,edge,med,video_2023,552.2,hedgerow trees
+26865,26970,R,hedgerow,broadleaf,unknown,unknown,3,12,edge,med,video_2023,552.6,"hedgerow, shed about 26950"
+26925,26965,L,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,553.1,dense broadleaf
+26965,27045,L,scrub,gorse,no,yes,0,3,edge,med,video_2023,554.2,"gorse field, lone tree"
+26970,27045,R,hedgerow,hawthorn,no,yes,3,12,edge,med,video_2023,554.3,tall hedge with a few trees
+27045,27230,L,hedgerow,broadleaf,unknown,unknown,3,12,edge,med,video_2023,556.7,single big trees at the edge at 27070 and 27150
+27045,27200,R,none,,no,no,,,,med,video_2023,556.4,"low bank, fields"
+27200,27230,R,hedgerow,broadleaf,unknown,unknown,3,12,edge,low,video_2023,558.2,trees near
+27230,27290,L,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,559.0,"wood, crowns over road in places"
+27230,27265,R,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,558.8,wood
+27265,27290,R,none,,no,no,,,,med,video_2023,559.4,house
+27290,27350,L,hedgerow,broadleaf,unknown,unknown,3,12,edge,med,video_2023,560.4,tall trees with hedge
+27290,27320,R,garden,,unknown,unknown,1,6,near,med,video_2023,560.0,garden
+27320,27410,R,conifer,cypress,no,no,0,6,edge,high,video_2023,561.5,"tall dark conifer hedge, cypress type"
+27350,27410,L,garden,,unknown,unknown,1,6,near,med,video_2023,561.9,Ballaugh village gardens
+27410,27510,L,garden,broadleaf,unknown,unknown,1,6,near,med,video_2023,563.9,garden trees behind car lot and wall
+27410,27440,R,none,,no,no,,,,med,video_2023,563.1,field bank
+27440,27525,R,hedgerow,ash;sycamore,unknown,no,3,15,edge,high,video_2023,564.5,"single tall ash/sycamore at the edge, big sycamore at Ballaugh bridge"
+27510,27705,L,none,,no,no,,,,med,video_2023,567.7,Ballaugh village; cordylines at 27560 and 27680
+27525,27730,R,none,,no,no,,,,med,video_2023,568.2,Ballaugh village; pine back at 27580
+27705,27770,L,garden,willow,no,unknown,1,6,near,med,video_2023,571.0,"bungalows, willow-like tree"
+27730,27760,R,garden,sycamore,unknown,unknown,1,6,near,med,video_2023,571.2,"houses, big sycamore 27740"
+27760,27870,R,garden,cordyline;gold cypress;conifer,no,no,1,6,near,high,video_2023,572.7,"village garden, cordyline, gold cypress, conifers"
+27770,27840,L,hedgerow,broadleaf,unknown,unknown,3,12,edge,med,video_2023,572.5,"hedgerow, big tree at the edge"
+27840,27880,L,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,573.7,dense broadleaf
+27870,27945,R,none,,no,no,,,,med,video_2023,574.7,"clipped hedge, field"
+27880,27945,L,hedgerow,sycamore;ash,unknown,no,3,12,edge,high,video_2023,574.8,"sycamore/ash on the bank, clear stems about 3 m"
+27945,28000,L,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,576.1,hedgerow into wood
+27945,28000,R,garden,,unknown,unknown,1,6,near,med,video_2023,576.1,house garden
+28000,28065,L,tunnel,broadleaf,unknown,unknown,3,15,edge,high,video_2023,577.2,tunnel
+28000,28065,R,tunnel,broadleaf,unknown,unknown,3,15,edge,high,video_2023,577.2,tunnel
+28065,28105,L,garden,,no,unknown,1,6,near,med,video_2023,578.1,"clipped hedge, garden"
+28065,28295,R,wood_full,broadleaf,yes,yes,0,12,edge,high,video_2023,579.6,"wood overhanging the road, ivy"
+28105,28160,L,hedgerow,broadleaf,unknown,no,3,12,edge,med,video_2023,578.8,"big tree over grass, then hedge"
+28160,28190,L,none,,no,no,,,,med,video_2023,579.5,field and wall
+28190,28210,L,garden,,unknown,unknown,1,6,near,low,video_2023,579.9,garden
+28210,28235,L,hedgerow,ash,unknown,unknown,3,12,edge,high,video_2023,580.2,big leaning ash at the edge
+28235,28310,L,hedgerow,broadleaf,unknown,unknown,3,12,near,med,video_2023,581.2,"low hedge, trees back"
+28295,28315,R,hedgerow,broadleaf,unknown,unknown,3,12,edge,med,video_2023,581.8,hedgerow trees
+28310,28390,L,none,,no,no,,,back,med,video_2023,582.6,"open, trees back beyond 30 m"
+28315,28390,R,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,582.7,tall hedge-trees
+28390,28415,L,hedgerow,broadleaf,unknown,unknown,3,12,edge,med,video_2023,583.6,big tree at the edge
+28390,28510,R,none,,no,no,,,,med,video_2023,584.5,field fence
+28415,28510,L,scrub,,no,yes,0,3,edge,med,video_2023,584.7,hedge and scrub
+28510,28570,L,garden,birch;conifer,no,unknown,1,6,near,med,video_2023,586.2,"garden, birch and conifers"
+28510,28570,R,hedgerow,,unknown,unknown,3,12,edge,med,video_2023,586.2,tall hedge
+28570,28630,L,parkland,broadleaf,no,no,3,18,near,med,video_2023,587.3,"tall trees, clear stems over grass"
+28570,28635,R,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,587.4,"wood, tunnel-ish"
+28630,28680,L,garden,broadleaf,yes,unknown,1,6,near,med,video_2023,588.4,garden; big ivy trunk at 28660
+28635,28670,R,garden,weeping willow,no,no,1,6,near,high,video_2023,588.3,weeping willow in a garden
+28670,28745,R,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,589.3,wood
+28680,28785,L,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,589.8,wood both sides
+28745,28785,R,garden,copper beech;gold conifer,no,unknown,1,6,near,med,video_2023,590.4,garden
+28785,28875,L,tunnel,broadleaf,unknown,unknown,3,15,edge,high,video_2023,591.5,tunnel
+28785,28875,R,tunnel,broadleaf,unknown,unknown,3,15,edge,high,video_2023,591.5,tunnel
+28875,28935,L,garden,,no,no,1,6,near,med,video_2023,592.7,"tall clipped hedge, trees back, house"
+28875,29350,R,wood_full,broadleaf,yes,yes,0,12,edge,med,video_2023,595.9,"wood, tunnel in places"
+28935,29040,L,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,593.9,wood/tunnel
+29040,29240,L,hedgerow,broadleaf,yes,no,3.5,15,edge,high,video_2023,596.4,"big ivy-clad trees in hedge, field between, crowns from 3-4 m"
+29240,29345,L,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,598.8,wood/tunnel
+29345,29410,L,garden,,no,unknown,1,6,near,med,video_2023,600.2,"garden hedge, house"
+29350,29410,R,hedgerow,,unknown,unknown,3,12,edge,med,video_2023,600.3,hedgerow
+29410,29470,L,garden,broadleaf,no,no,1,6,near,med,video_2023,601.3,garden trees over lawn
+29410,29470,R,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,601.3,wood
+29470,29530,L,none,,no,no,,,back,med,video_2023,602.2,"open, crowd; horse chestnut back"
+29470,29530,R,garden,laburnum;broadleaf,no,unknown,1,6,near,med,video_2023,602.2,"trees over a wall, laburnum"
+29530,29595,L,none,,no,no,,,,med,video_2023,603.2,barriers
+29530,29560,R,none,,no,no,,,,med,video_2023,603.0,house
+29560,29655,R,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,604.0,wood
+29595,29655,L,scrub,,no,yes,0,3,edge,med,video_2023,604.3,"scrub, trees back"
+29655,29790,L,wood_full,broadleaf,no,yes,0,8,near,med,video_2023,606.0,young broadleaf belt and scrub beyond a grass verge
+29655,29900,R,wood_full,broadleaf,unknown,yes,0,12,edge,high,video_2023,607.0,"wood on the hillside bank behind the barrier, foliage to the ground"
+29790,29900,L,scrub,willow;hawthorn,no,yes,0,5,edge,med,video_2023,608.2,young trees and scrub
+29900,30020,L,hedgerow,oak,unknown,yes,3,12,edge,med,video_2023,610.4,"hedgerow and scrub, spreading oak near 29960"
+29900,30075,R,wood_full,broadleaf,yes,yes,0,12,edge,med,video_2023,610.9,"high bank, ivy"
+30020,30145,L,scrub,,no,yes,0,3,edge,med,video_2023,612.6,"scrub, young trees, cut brush"
+30075,30145,R,hedgerow,larch;conifer,no,unknown,3,12,edge,med,video_2023,613.1,hedgerow; larch/conifer back behind a shed
+30145,30200,L,wood_full,broadleaf,unknown,yes,0,12,edge,low,video_2023,614.3,wood/scrub
+30145,30200,R,hedgerow,ash,unknown,unknown,3,12,edge,med,video_2023,614.3,"hedge, houses, ash"
+30200,30260,L,garden,broadleaf,unknown,unknown,1,6,near,med,video_2023,615.3,"house, tree overhang"
+30200,30360,R,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,616.2,wood
+30260,30285,L,hedgerow,ash,yes,no,3,12,edge,high,video_2023,616.1,big ivy-clad ash at the edge
+30285,30360,L,none,,no,no,,,,med,video_2023,616.9,"low hedge, field"
+30360,30440,L,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,618.2,"wood, tunnel in places"
+30360,30425,R,tunnel,broadleaf,unknown,unknown,3,15,edge,med,video_2023,618.1,tunnel
+30425,30440,R,none,,no,no,,,,med,video_2023,618.8,house
+30440,30470,L,garden,,no,unknown,1,6,near,med,video_2023,619.2,garden
+30440,30470,R,garden,cordyline,no,no,1,6,near,med,video_2023,619.2,"garden, cordyline"
+30470,30510,L,none,,no,no,,,,med,video_2023,619.7,field
+30470,30510,R,parkland,broadleaf,no,no,4,20,near,high,video_2023,619.7,tall trees with clear trunks over a lawn behind a wall
+30510,30540,L,hedgerow,broadleaf,yes,no,3,12,edge,med,video_2023,620.3,big ivy tree
+30510,30730,R,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,621.7,"wood, tunnel in places"
+30540,30570,L,none,,no,no,,,,med,video_2023,620.7,field
+30570,30640,L,hedgerow,broadleaf,unknown,unknown,3,12,edge,med,video_2023,621.5,hedgerow
+30640,30730,L,garden,conifer;broadleaf,no,unknown,1,6,near,med,video_2023,622.7,"garden trees behind a wall, conifers"
+30730,30815,L,hedgerow,ash;sycamore,yes,no,3,12,edge,high,video_2023,624.2,"big ivy-clad trees in the hedge line, fields between, crowns from 3 m"
+30730,30815,R,hedgerow,ash;sycamore,yes,no,3,12,edge,high,video_2023,624.2,"ivy-clad trees in hedge line, fields between, crowns from 3 m"
+30815,30900,L,none,,no,no,,,,med,video_2023,625.6,"field, then houses at Sulby crossroads"
+30815,30940,R,hedgerow,broadleaf,yes,unknown,3,12,edge,med,video_2023,626.0,hedgerow and ivy trees; big tree at Sulby crossroads
+30900,30940,L,garden,broadleaf,unknown,unknown,1,6,near,med,video_2023,626.7,garden trees
+30940,31160,L,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,628.6,dense broadleaf
+30940,30965,R,garden,,unknown,unknown,1,6,near,med,video_2023,627.3,church garden
+30965,31080,R,parkland,broadleaf,no,no,4,18,near,high,video_2023,628.2,tall trees with clear trunks over a playing field
+31080,31115,R,none,,no,no,,,,med,video_2023,629.2,new houses
+31115,31160,R,garden,cordyline;broadleaf,no,unknown,1,6,near,med,video_2023,629.7,"church, cordyline, big trees"
+31160,31330,L,tunnel,ash;sycamore;beech,yes,no,4,20,edge,high,video_2023,631.0,"Sulby Straight avenue, clear stems 3-5 m, fields between stems"
+31160,31470,R,tunnel,ash;sycamore;beech,yes,no,4,20,edge,high,video_2023,631.8,"Sulby Straight avenue, clear stems 3-5 m, fields between"
+31330,31390,L,hedgerow,ash;sycamore,yes,no,4,18,edge,high,video_2023,632.4,"avenue thins, hedgerow trees"
+31390,31460,L,tunnel,ash;sycamore;beech,yes,no,4,20,edge,high,video_2023,633.1,avenue crowns meet again
+31460,31600,L,hedgerow,ash;sycamore,yes,no,4,18,edge,med,video_2023,634.5,big ivy trees
+31470,31640,R,garden,sycamore,unknown,unknown,1,6,near,med,video_2023,634.9,"house, garden, sycamore"
+31600,31810,L,none,,no,no,,,,med,video_2023,637.4,Sulby village; some garden trees about 31764
+31640,31810,R,none,,no,no,,,,med,video_2023,637.7,Sulby village
+31810,31850,L,hedgerow,willow,no,unknown,3,12,edge,med,video_2023,639.4,willows near
+31810,31845,R,garden,cordyline,no,unknown,1,6,near,high,video_2023,639.4,garden with cordyline palms
+31845,31940,R,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,640.4,tall hedge with trees
+31850,31880,L,scrub,,no,yes,0,3,edge,low,video_2023,640.0,scrub
+31880,31945,L,none,,no,no,,,,med,video_2023,640.7,"field, tents"
+31940,31980,R,none,,no,no,,,,med,video_2023,641.4,houses
+31945,31980,L,hedgerow,broadleaf,unknown,unknown,3,12,edge,med,video_2023,641.4,hedgerow trees
+31980,32066,L,scrub,willow,no,yes,0,3,edge,med,video_2023,642.3,scrub and willow
+31980,32035,R,garden,sycamore;horse chestnut,unknown,unknown,1,6,near,med,video_2023,642.1,"garden, tall hedge, sycamore, horse chestnut"
+32035,32160,R,none,,no,no,,,,med,video_2023,644.0,houses
+32066,32160,L,wood_full,elder;hawthorn;broadleaf,unknown,yes,0,7,edge,high,video_2023,644.5,dense broadleaf about 6-8 m
+32160,32280,L,conifer,cypress;broadleaf,no,unknown,0,8,edge,high,video_2023,647.7,"dark cypress about 8 m, broadleaf and dead trees at bridge bends"
+32160,32210,R,garden,broadleaf,unknown,unknown,1,6,near,med,video_2023,646.7,"garden, then a big broadleaf on the bank"
+32210,32275,R,hedgerow,sycamore,unknown,no,3,12,edge,med,video_2023,648.3,big sycamore behind the barrier at Sulby bridge
+32275,32540,R,none,,no,no,,,,med,video_2023,652.9,"fields, houses, Ginger Hall; cypress group back about 32400"
+32280,32490,L,none,,no,no,,,,med,video_2023,652.3,fields and houses
+32490,32540,L,wood_full,sycamore;broadleaf,unknown,yes,0,12,edge,med,video_2023,656.0,"big sycamore at the edge at 32500, then wood"
+32540,32560,L,garden,cypress,no,unknown,1,6,near,med,video_2023,656.9,garden trees and cypress
+32540,32560,R,garden,cypress,no,unknown,1,6,near,med,video_2023,656.9,garden trees and cypress
+32560,32850,L,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,661.3,wood
+32560,32830,R,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,661.0,wood; lawn at 32660; cordylines at 32780 and 32805
+32830,32850,R,garden,,unknown,unknown,1,6,near,med,video_2023,665.6,"gate pillar, big house garden"
+32850,32995,L,tunnel,broadleaf,unknown,unknown,4,18,edge,high,video_2023,667.5,"tall clear-trunk trees, crowns over road"
+32850,32995,R,tunnel,broadleaf,unknown,unknown,3,15,edge,high,video_2023,667.5,tunnel
+32995,33065,L,none,,no,no,,,,med,video_2023,669.8,house
+32995,33065,R,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,669.8,"tall hedge, wood"
+33065,33110,L,garden,,unknown,unknown,1,6,near,med,video_2023,671.0,garden
+33065,33110,R,garden,,unknown,unknown,1,6,near,med,video_2023,671.0,garden
+33110,33170,L,hedgerow,sycamore,unknown,unknown,3,12,edge,med,video_2023,672.1,tall hedge with sycamore
+33110,33170,R,hedgerow,broadleaf;conifer,unknown,unknown,3,12,edge,med,video_2023,672.1,"trees, conifer back"
+33170,33250,L,garden,broadleaf,unknown,unknown,1,6,near,med,video_2023,673.6,"house garden, big tree at 33220"
+33170,33230,R,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,673.4,wood
+33230,33250,R,none,,no,no,,,,med,video_2023,674.2,house
+33250,33310,L,hedgerow,,unknown,unknown,3,12,edge,med,video_2023,675.1,hedgerow
+33250,33310,R,hedgerow,sycamore,unknown,unknown,3,12,edge,med,video_2023,675.1,"sycamore, then hedge"
+33310,33350,L,garden,broadleaf,unknown,unknown,1,6,near,low,video_2023,676.1,"house, then big tree"
+33310,33350,R,hedgerow,ash,unknown,unknown,3,12,edge,med,video_2023,676.1,ash at the edge
+33350,33440,L,hedgerow,broadleaf,unknown,yes,3,12,edge,med,video_2023,677.5,"hedgerow and scrub, trees back"
+33350,33400,R,hedgerow,,unknown,unknown,3,12,edge,med,video_2023,677.1,hedgerow
+33400,33475,R,wood_full,broadleaf,yes,yes,0,12,edge,med,video_2023,678.4,"wood, ivy"
+33440,33475,L,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,678.8,wood
+33475,33520,L,garden,,unknown,unknown,1,6,near,med,video_2023,679.7,garden
+33475,33560,R,parkland,copper beech;broadleaf,no,no,3,18,near,high,video_2023,680.1,lawn with specimen trees behind a white wall
+33520,33560,L,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,680.6,wood
+33560,33645,L,parkland,eucalyptus;pine,no,no,3,18,near,med,video_2023,682.0,"tall pine-like trunk, eucalyptus behind a wall about 20 m back"
+33560,33645,R,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,682.0,"tall clipped hedge, white gateposts"
+33645,33890,L,tunnel,broadleaf,yes,yes,3,15,edge,high,video_2023,685.4,"tunnel, ivy-clad"
+33645,33935,R,tunnel,broadleaf,yes,yes,3,15,edge,high,video_2023,685.9,"tunnel, ivy-clad"
+33890,33915,L,hedgerow,,unknown,unknown,3,12,edge,med,video_2023,688.2,"hedge, field"
+33915,33940,L,tunnel,broadleaf,yes,unknown,3,15,edge,med,video_2023,688.7,tunnel
+33935,34185,R,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,691.4,wood
+33940,34120,L,hedgerow,broadleaf,yes,no,3,12,edge,med,video_2023,690.8,"ivy trees over the verge, field beyond; gap about 34000"
+34120,34185,L,tunnel,broadleaf,unknown,unknown,3,15,edge,med,video_2023,692.7,tunnel
+34185,34330,L,hedgerow,broadleaf,unknown,unknown,3,12,edge,low,video_2023,694.2,"mixed hedgerow, wood and gaps"
+34185,34200,R,none,,no,no,,,,med,video_2023,693.3,house
+34200,34330,R,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,694.3,wood; garden at 34270
+34330,34400,L,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,695.7,wood
+34330,34385,R,garden,conifer,no,unknown,1,6,near,med,video_2023,695.6,"garden, conifers back"
+34385,34610,R,wood_full,broadleaf,yes,yes,0,12,edge,med,video_2023,698.0,tall ivy hedge-trees
+34400,34430,L,garden,,unknown,unknown,1,6,near,med,video_2023,696.4,garden
+34430,34465,L,parkland,pine;cypress,no,no,3,18,near,med,video_2023,697.0,pines/cypress with clear trunks behind a white wall
+34465,34605,L,hedgerow,broadleaf,unknown,no,3,10,edge,med,video_2023,698.7,"low hedge, field, odd tree"
+34605,34790,L,garden,copper beech;rhododendron;conifer,no,unknown,1,6,near,high,video_2023,701.5,"houses, gold conifer, copper beech, rhododendron"
+34610,34800,R,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,701.6,"wood, tunnel in places"
+34790,34950,L,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,704.6,wood
+34800,35000,R,parkland,lime;sycamore,no,no,4,18,near,high,video_2023,705.3,"avenue, clear stems over grass"
+34950,34995,L,wood_full,broadleaf,unknown,unknown,0,12,near,low,video_2023,707.0,wall with trees back
+34995,35075,L,scrub,willow,yes,yes,0,3,edge,med,video_2023,708.4,"willow and scrub behind a wall, ivy tree"
+35000,35030,R,garden,,unknown,unknown,1,6,near,med,video_2023,708.0,"wood hedge, then white-wall garden"
+35030,35200,R,none,,no,no,,,back,high,video_2023,710.6,"open field, gorse; hillside wood back beyond 30 m"
+35075,35205,L,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,711.3,wood on a bank
+35200,35290,R,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,714.2,wood
+35205,35290,L,garden,conifer;broadleaf,unknown,unknown,1,6,near,med,video_2023,714.2,"tall trees behind a wall, conifer, house garden"
+35290,35330,L,wood_full,broadleaf,unknown,unknown,0,12,edge,med,video_2023,716.0,wood above a wall
+35290,35330,R,garden,,no,no,1,6,near,med,video_2023,716.0,lawn and hedge
+35330,35375,L,tunnel,broadleaf,unknown,unknown,3,15,edge,high,video_2023,717.0,tunnel
+35330,35375,R,tunnel,broadleaf,unknown,unknown,3,15,edge,high,video_2023,717.0,tunnel
+35375,35440,L,parkland,broadleaf,no,no,3,18,near,med,video_2023,718.3,big spreading tree over grass
+35375,35495,R,wood_full,broadleaf,yes,yes,0,12,edge,high,video_2023,718.8,"tall ivy hedge-trees, foliage to the ground"
+35440,35470,L,hedgerow,,unknown,unknown,3,12,edge,med,video_2023,719.3,hedgerow
+35470,35505,L,garden,broadleaf,unknown,unknown,1,6,near,med,video_2023,720.0,garden wall with trees
+35495,35620,R,wood_full,broadleaf,unknown,yes,0,12,edge,med,video_2023,721.3,"wood, tunnel in places"
+35505,35555,L,tunnel,broadleaf,unknown,unknown,3,15,edge,med,video_2023,720.8,tunnel
+35555,35595,L,hedgerow,,unknown,unknown,3,12,edge,med,video_2023,721.7,"hedge, field; cordyline back about 35565"
+35595,35625,L,wood_full,broadleaf,unknown,unknown,0,12,edge,low,video_2023,722.4,wood
+35620,35700,R,parkland,ash;lime,no,no,4,18,near,med,video_2023,723.3,"tall clear-trunk trees over a hedge, parked cars, field"
+35625,35660,L,hedgerow,,unknown,unknown,3,12,edge,med,video_2023,723.0,hedge
+35660,35700,L,garden,broadleaf,unknown,unknown,1,6,near,med,video_2023,723.7,"village houses, trees over a wall"
+35700,35740,L,none,,no,no,,,,med,video_2023,724.4,field fence
+35700,35740,R,hedgerow,broadleaf,unknown,unknown,3,12,edge,med,video_2023,724.4,tall hedge with trees
+35740,36000,L,parkland,oak;sycamore,no,no,3.5,18,near,high,video_2023,727.2,"large spreading trees, clear trunks 3-4 m over pasture, post-and-rail fence"
+35740,36000,R,hedgerow,broadleaf,no,no,2.5,12,edge,med,video_2023,727.2,"clipped hedge, field, big broadleaf near with clear trunk"
+36000,36098,L,parkland,broadleaf,no,no,3,15,near,high,video_2023,729.1,specimen trees with clear trunks over grass behind post-and-rail fence
+36000,36098,R,hedgerow,broadleaf,unknown,yes,3,10,edge,med,video_2023,730.5,trees standing in roadside hedge with field beyond
+36098,36160,L,none,,unknown,unknown,,,back,med,video_2023,731.5,open field rail fence and stone wall; park trees beyond 30 m
+36098,36160,R,wood_full,broadleaf,unknown,yes,2,15,near,med,video_2023,731.9,belt of trees behind grass bank and gateway
+36160,36220,L,tunnel,broadleaf,unknown,yes,3,12,edge,med,video_2023,732.7,trees over hedge leaning across road; dappled shade
+36160,36220,R,tunnel,broadleaf,unknown,yes,1,15,edge,med,video_2023,732.7,dense trees on bank meeting crowns over road
+36220,36341,L,hedgerow,broadleaf,yes,yes,3,12,edge,med,video_2023,735.0,ivy-clad trunks in hedge line with field and sky between
+36220,36341,R,wood_full,broadleaf,unknown,yes,4,18,edge,med,video_2023,734.6,belt of tall straight stems behind grass bank; undergrowth fills below
+36341,36420,L,hedgerow,broadleaf,yes,yes,2,12,edge,high,video_2023,736.7,big ivy-clad tree in hedge with open field beyond
+36341,36420,R,wood_full,broadleaf,unknown,yes,0.5,12,edge,high,video_2023,735.8,wall of foliage down to grass bank
+36420,36580,L,none,,unknown,unknown,,,edge,high,video_2023,738.9,low trimmed hedge open fields
+36420,36462,R,hedgerow,pine;broadleaf,unknown,yes,3,12,edge,med,video_2023,737.5,pine and broadleaf over hedge bank
+36462,36580,R,hedgerow,broadleaf,unknown,yes,3,10,near,med,video_2023,738.4,scattered single trees in hedge line open fields
+36580,36639,L,none,,unknown,unknown,,,back,med,video_2023,741.1,hedge; trees beyond tent and buildings
+36580,36639,R,wood_full,broadleaf,unknown,yes,1,12,edge,med,video_2023,741.5,trees behind high grass bank foliage low
+36639,36679,L,wood_full,hawthorn;broadleaf,unknown,yes,1,12,edge,med,video_2023,742.4,flowering hawthorn and dense broadleaf to ground
+36639,36679,R,tunnel,broadleaf,unknown,yes,4,18,edge,high,video_2023,742.8,tall trees with clear trunks behind hedge; crowns over road
+36679,36757,L,wood_full,broadleaf,yes,yes,0.5,15,edge,high,video_2023,744.0,dense ivy-covered foliage down to verge
+36679,36757,R,tunnel,broadleaf,no,no,4,18,near,high,video_2023,744.4,tall mature trees with clear trunks in front of bungalows; crowns meet over road
+36757,36816,L,wood_full,broadleaf,unknown,yes,0.5,12,edge,high,video_2023,745.2,wall of foliage down to verge
+36757,36816,R,garden,broadleaf,unknown,yes,2,15,near,med,video_2023,745.6,trees and shrubs behind house walls
+36816,36895,L,hedgerow,broadleaf,unknown,yes,2,10,near,med,video_2023,746.4,trees and rhododendron beyond stone wall with field between
+36816,36895,R,hedgerow,broadleaf,unknown,yes,3,12,near,med,video_2023,747.1,trees over hedge bank behind verge with field gaps
+36895,36935,L,garden,broadleaf,unknown,yes,3,15,near,med,video_2023,747.5,big trees over hedge and walls at village edge
+36895,36935,R,hedgerow,broadleaf,unknown,yes,3,15,near,med,video_2023,747.9,tall trees beyond pavement and wall
+36935,36974,L,garden,broadleaf,unknown,yes,2,8,near,med,video_2023,748.6,cottage garden hedge and small trees
+36935,37034,R,tunnel,broadleaf,no,no,4,18,edge,high,video_2023,749.0,row of tall trees with clear trunks behind rail fence; crowns over road
+36974,37034,L,tunnel,broadleaf,unknown,yes,3,15,edge,med,video_2023,749.3,trees over wall leaning across road toward R crowns
+37034,37103,L,garden,broadleaf,unknown,yes,3,15,near,med,video_2023,750.8,trees behind hedge and bungalows
+37034,37173,R,parkland,broadleaf,yes,no,4,18,edge,high,video_2023,751.5,row of tall clear-stemmed trees behind stone wall; ivy-clad stump; dappled shade
+37103,37173,L,parkland,broadleaf,no,no,3,15,near,high,video_2023,752.2,big clear-trunked trees over low hedge and lawn
+37173,37271,L,garden,conifer;broadleaf,unknown,yes,1,8,near,high,video_2023,753.6,bungalow gardens with garden conifers and ornamental trees
+37173,37212,R,parkland,broadleaf,no,no,3,15,edge,med,video_2023,752.9,big trees behind stone wall
+37212,37271,R,garden,broadleaf;conifer,unknown,yes,2,12,near,med,video_2023,754.0,large tree and garden conifer over walls by houses
+37271,37350,L,garden,cherry;broadleaf,unknown,yes,2,8,near,high,video_2023,755.0,bungalow gardens with ornamental trees behind fences and walls
+37271,37330,R,garden,broadleaf;rhododendron,unknown,yes,1,12,near,high,video_2023,754.6,big tree and flowering rhododendron over garden wall
+37330,37410,R,garden,cordyline;broadleaf,no,yes,2,8,near,high,video_2023,755.7,cordyline palms and shrubs in bungalow gardens
+37350,37469,L,parkland,broadleaf,no,no,3,12,near,high,video_2023,756.0,street trees with clear trunks behind school railings and grass
+37410,37469,R,wood_full,broadleaf,unknown,yes,0.5,12,edge,high,video_2023,757.0,tall dense hedge and tree foliage to ground; one clear trunk at entry
+37469,37533,L,parkland,broadleaf,no,no,3,10,near,med,video_2023,758.0,trees behind playing-field fence
+37469,37533,R,garden,cordyline;broadleaf,unknown,yes,1,8,near,high,video_2023,757.7,house gardens with cordyline and shrubs
+37533,37576,L,parkland,broadleaf,no,no,3,12,near,med,video_2023,758.8,trees beyond playing field fence
+37533,37576,R,parkland,copper beech;broadleaf,no,no,3,15,near,high,video_2023,759.2,copper beech over railings then big trees on lawn
+37576,37647,L,tunnel,broadleaf,unknown,yes,3,18,edge,high,video_2023,760.6,big trees both sides crowns meet over road; deep shade
+37576,37647,R,tunnel,broadleaf,yes,yes,3,18,edge,high,video_2023,760.6,big trees behind wall and hedge meeting over road
+37647,37679,L,wood_full,broadleaf,unknown,yes,0.5,12,edge,high,video_2023,762.1,dense foliage down to pavement
+37647,37711,R,garden,broadleaf,unknown,yes,3,12,near,med,video_2023,762.1,single trees in house gardens behind walls
+37679,37743,L,parkland,broadleaf,no,yes,3,18,edge,high,video_2023,763.1,big clear-trunked trees over a clipped hedge; crowns over road
+37711,37775,R,none,,unknown,unknown,,,back,high,video_2023,764.0,civic buildings behind barrier; no trees
+37743,37826,L,garden,willow;broadleaf,unknown,yes,1,10,near,med,video_2023,764.9,willow and garden trees behind hedges at houses
+37775,37826,R,garden,copper beech;broadleaf,unknown,yes,2,15,near,med,video_2023,765.8,copper beech and big tree behind barrier and fence
+37826,37928,L,garden,broadleaf,unknown,yes,2,14,near,med,video_2023,767.9,big garden trees and hedge by bungalows and junction
+37826,37886,R,none,,unknown,unknown,,,back,high,video_2023,767.0,terraced houses with small front gardens
+37886,38047,R,garden,cordyline;conifer;broadleaf,unknown,yes,2,10,near,med,video_2023,770.2,cordyline and garden conifer behind railings of town houses
+37928,38047,L,garden,broadleaf,unknown,yes,1,5,near,med,video_2023,769.6,small shrubs and trees in front gardens
+38047,38294,L,none,,unknown,unknown,,,back,high,video_2023,775.8,town centre buildings and square; no trees
+38047,38294,R,none,,unknown,unknown,,,back,high,video_2023,779.8,town centre buildings; no trees
+38294,38404,L,garden,broadleaf,unknown,yes,2,8,back,med,video_2023,783.0,houses and spectator fence; small garden trees beyond 20 m
+38294,38470,R,none,,unknown,unknown,,,back,high,video_2023,785.0,terraced houses; single tree by footbridge
+38404,38436,L,parkland,broadleaf,no,no,2.5,10,edge,high,video_2023,785.5,street tree with clear trunk on grass verge by wall
+38436,38490,L,none,,unknown,unknown,,,back,high,video_2023,786.4,new flats behind railings
+38470,38566,R,parkland,pine;broadleaf,no,no,3,15,edge,high,video_2023,787.4,park trees and a pine over railings; trunks visible
+38490,38566,L,none,,unknown,unknown,,,back,med,video_2023,788.5,houses and fence
+38566,38813,L,garden,broadleaf;conifer,unknown,yes,2,12,near,high,video_2023,791.4,villa gardens with broadleaf and garden conifers over walls
+38566,38609,R,none,,unknown,unknown,,,back,med,video_2023,789.8,house and wall
+38609,38813,R,garden,yew;broadleaf,unknown,yes,1,10,near,med,video_2023,790.9,dark garden tree and hedge over white wall then shrubs
+38813,38862,L,garden,copper beech;cordyline,unknown,yes,1,10,near,high,video_2023,793.9,copper beech and cordyline in villa gardens behind white wall
+38813,38842,R,garden,cordyline,unknown,yes,1,6,near,high,video_2023,794.4,cordyline palm and shrubs behind railings
+38842,38884,R,none,,unknown,unknown,,,back,high,video_2023,795.4,terraced town houses with small yards
+38862,38896,L,garden,broadleaf,unknown,yes,1,10,near,high,video_2023,796.8,large garden tree and hedge at junction
+38884,38928,R,garden,cordyline;conifer;broadleaf,unknown,yes,1,12,near,med,video_2023,798.7,cordyline and conifers behind barrier and hedge
+38896,38928,L,hedgerow,broadleaf,unknown,yes,2,14,edge,high,video_2023,799.3,big trees standing over roadside hedge with houses beyond
+38928,39060,L,garden,broadleaf;conifer,unknown,yes,2,8,near,high,video_2023,801.4,bungalow gardens with trimmed hedges and small trees
+38928,39014,R,garden,conifer;broadleaf,unknown,yes,1,8,near,high,video_2023,800.9,clipped hedge and garden conifers by bungalows
+39014,39150,R,wood_full,broadleaf,unknown,yes,0.5,14,edge,high,video_2023,804.3,dense broadleaf foliage down to the bank
+39060,39150,L,garden,broadleaf,unknown,yes,2,14,near,med,video_2023,804.8,big garden trees behind fence and wall
+39150,39242,L,garden,broadleaf;conifer,unknown,yes,1,10,near,med,video_2023,805.8,trees on bank above hedge and house
+39150,39242,R,hedgerow,broadleaf,unknown,yes,2,10,edge,med,video_2023,805.8,trees in hedge then houses
+39218,39256,L,hedgerow,broadleaf,unknown,yes,2,10,near,med,video_2023,806.7,clipped hedge on bank with trees beyond
+39218,39256,R,none,,unknown,unknown,,,back,med,video_2023,806.7,stone-faced bank and houses
+39256,39344,L,wood_full,broadleaf,unknown,yes,0.5,15,edge,high,video_2023,808.7,dense wood down to the verge on steep bank
+39256,39344,R,wood_full,broadleaf,unknown,yes,1,12,edge,med,video_2023,807.9,trees on bank falling away; foliage low
+39344,39385,L,conifer,scots pine;broadleaf,no,yes,4,18,near,high,video_2023,813.7,scots pines with clear red trunks and broadleaf on bank above hairpin
+39344,39385,R,wood_full,broadleaf,unknown,yes,1,15,near,med,video_2023,811.8,wood beyond barrier at hairpin
+39385,39485,L,tunnel,broadleaf,unknown,no,4,18,edge,high,video_2023,815.0,tall clear-stemmed trees over grass verge with view out; crowns over road
+39385,39485,R,tunnel,broadleaf,yes,yes,3,18,edge,high,video_2023,817.7,wooded bank with ivy-clad stems and fern undergrowth
+39485,39609,L,hedgerow,broadleaf,unknown,yes,2,14,edge,high,video_2023,820.2,big broadleaf trees standing over a clipped hedge
+39485,39609,R,wood_full,broadleaf,unknown,yes,0.5,15,edge,high,video_2023,821.3,dense foliage and ferns down to the bank
+39609,39723,L,tunnel,broadleaf,yes,yes,3,15,edge,high,video_2023,823.3,ivy-clad stems and canopy leaning over road
+39609,39723,R,wood_full,broadleaf,unknown,yes,0.5,12,edge,high,video_2023,823.7,steep bank of ferns and foliage under wood
+39723,39833,L,tunnel,broadleaf,unknown,yes,3,14,edge,high,video_2023,825.9,thin-stemmed trees on bank falling away; canopy over road
+39723,39833,R,wood_full,broadleaf,unknown,yes,0.5,12,edge,high,video_2023,826.3,steep bank of foliage and ferns with trees above
+39833,39905,L,hedgerow,broadleaf;conifer,unknown,yes,2,10,near,med,video_2023,828.6,trees beyond hedge and barrier
+39833,39885,R,scrub,broadleaf,no,yes,1,4,edge,med,video_2023,828.6,rock cutting with scrub on top
+39885,39905,R,scrub,gorse;broadleaf,no,yes,0.5,4,edge,med,video_2023,829.8,steep bank with gorse and bracken
+39905,39990,L,hedgerow,broadleaf,unknown,yes,2,12,edge,high,video_2023,831.0,big broadleaf trees standing over hedge
+39905,39990,R,wood_full,broadleaf,unknown,yes,0.5,10,edge,high,video_2023,830.4,dense foliage on high bank down to verge
+39990,40085,L,none,,unknown,unknown,,,back,high,video_2023,834.4,barrier and open hillside; a few thin trees at the bend
+39990,40085,R,scrub,gorse;bracken,no,yes,0.5,3,edge,high,video_2023,835.2,high bank of gorse bracken and scrub
+40085,40204,L,hedgerow,broadleaf,yes,yes,2,8,edge,high,video_2023,837.9,bushy trees in hedge bank; conifer plantation in valley beyond
+40085,40204,R,wood_full,broadleaf;hawthorn,unknown,yes,0.5,10,edge,med,video_2023,839.0,dense trees and hawthorn on high bank
+40204,40264,L,hedgerow,ash;broadleaf,yes,yes,2,10,edge,high,video_2023,840.5,ivy-clad ash trees on hedge bank with field beyond
+40204,40264,R,wood_full,hawthorn;broadleaf,unknown,yes,0.5,8,edge,high,video_2023,841.0,dense hawthorn and broadleaf on high bank down to verge
+40264,40364,L,hedgerow,broadleaf,yes,yes,2,12,edge,high,video_2023,843.2,trees and bushy growth standing in hedge bank
+40264,40324,R,none,,unknown,unknown,,,edge,med,video_2023,842.1,sod wall with bramble; open field beyond
+40324,40364,R,hedgerow,broadleaf,yes,yes,2,14,near,high,video_2023,843.7,big ivy-clad trees beyond the hedge on the bend
+40364,40444,L,hedgerow,hawthorn;ash,unknown,yes,1.5,8,edge,high,video_2023,844.8,hawthorn and ash bushes by gateway and hedge
+40364,40444,R,hedgerow,broadleaf,unknown,no,2,6,near,high,video_2023,845.7,low wind-shaped trees standing in field boundary beyond the wall
+40444,40484,L,hedgerow,broadleaf,unknown,yes,2,10,near,med,video_2023,846.2,bushy trees at the junction then open
+40444,40484,R,hedgerow,ash,yes,yes,2,10,edge,high,video_2023,846.6,big ivy-clad tree in the wall hedge
+40484,40564,L,none,,unknown,unknown,,,back,high,video_2023,847.5,open verge and fields; bushes at the junction only
+40484,40564,R,none,,unknown,unknown,,,back,high,video_2023,847.9,stone wall and sheep field
+40564,40604,L,hedgerow,ash,no,yes,3,10,edge,high,video_2023,849.1,single ash tree over wall with field beyond
+40564,40604,R,hedgerow,broadleaf,unknown,yes,2,8,near,med,video_2023,848.8,wind-shaped trees in hedge line
+40604,40724,L,none,,unknown,unknown,,,back,high,video_2023,850.3,stone wall and fields; conifer plantation and trees in valley beyond 30 m
+40604,40724,R,none,,unknown,unknown,,,back,high,video_2023,850.3,stone wall and open field
+40724,40744,L,hedgerow,broadleaf;conifer,unknown,yes,1,8,near,med,video_2023,851.7,bushy trees in field beyond low wall
+40724,40804,R,none,,unknown,unknown,,,edge,high,video_2023,851.7,high stone wall then hedge-topped wall
+40744,40804,L,scrub,hawthorn;ash,unknown,yes,1,6,near,high,video_2023,853.1,low bushy hawthorn and ash behind hedge bank
+40804,40864,L,none,,unknown,unknown,,,back,med,video_2023,854.4,hedge bank; conifer plantation beyond 30 m
+40804,40844,R,hedgerow,ash;broadleaf,yes,yes,2,10,near,high,video_2023,855.0,ivy-clad ash and bushy trees by field gate
+40844,40904,R,none,,unknown,unknown,,,edge,high,video_2023,856.1,gorse-topped hedge bank and open fields
+40864,40904,L,hedgerow,sycamore;broadleaf,unknown,yes,1,12,edge,med,video_2023,856.6,single big broadleaf tree at verge with field beyond
+40904,40962,L,scrub,hawthorn;elder;gorse,no,yes,1,6,near,high,video_2023,859.3,flowering hawthorn or elder and gorse behind wall
+40904,41104,R,none,,unknown,unknown,,,back,high,video_2023,861.7,open grass bank and gorse; sea view
+40962,40982,L,hedgerow,broadleaf,unknown,yes,2,8,near,med,video_2023,860.6,two round trees behind wall at the bend
+40982,41104,L,none,,unknown,unknown,,,back,high,video_2023,864.7,stone wall gorse and open field
+41104,41294,L,none,,unknown,unknown,,,back,high,video_2023,868.2,dry-stone wall and rough grazing; lone wind-shaped tree 50 m back
+41104,41229,R,scrub,gorse;hawthorn,no,yes,0.5,3,edge,high,video_2023,869.0,gorse and low bushes on bank and in field
+41229,41248,R,scrub,hawthorn;elder,no,yes,0.5,4,edge,med,video_2023,870.2,flowering bushy tree at verge
+41248,41294,R,conifer,pine,no,yes,2,8,edge,high,video_2023,871.0,wind-bent pines leaning over the verge
+41294,41452,L,scrub,gorse,no,yes,0.5,2.5,edge,high,video_2023,872.5,gorse bank with no trees
+41294,41452,R,scrub,gorse;hawthorn,no,yes,0.5,4,edge,high,video_2023,873.1,gorse with single bushy wind-shaped trees at verge
+41452,41547,L,scrub,gorse,no,yes,0.5,2,edge,med,video_2023,875.1,gorse-topped bank; one bush
+41452,41471,R,scrub,willow;hawthorn,no,yes,0.5,4,edge,high,video_2023,874.1,clump of bushy low trees at verge
+41471,41547,R,none,,unknown,unknown,,,back,high,video_2023,875.5,grass verge and low gorse; open hillside
+41547,41680,L,scrub,gorse;hawthorn,no,yes,0.5,3,edge,high,video_2023,876.8,gorse and hawthorn scrub on bank behind low wall
+41547,41820,R,none,,unknown,unknown,,,back,high,video_2023,877.4,grass verge and open fields falling to valley
+41680,41799,L,scrub,gorse,no,yes,0.5,2,near,med,video_2023,878.6,gorse belt 10 m back above grass verge
+41799,41880,L,scrub,pine;gorse,no,yes,1,5,edge,high,video_2023,880.3,young wind-shaped pines among gorse on bank
+41820,41922,R,scrub,gorse,no,yes,0.5,2,edge,med,video_2023,881.6,gorse bushes on verge above valley
+41880,41978,L,scrub,gorse,no,yes,0.5,2.5,edge,med,video_2023,882.6,gorse on bank then spectator bank
+41922,41978,R,conifer,spruce;pine,no,no,0.5,5,near,high,video_2023,883.5,young conifers on the slope below the road
+41978,42035,L,hedgerow,broadleaf,no,no,2,6,near,med,video_2023,884.8,single bushy tree and a thin tree by wall bank
+41978,42035,R,none,,unknown,unknown,,,back,high,video_2023,884.4,heather and fence; open slope
+42035,42062,L,conifer,scots pine,no,no,3,8,near,high,video_2023,885.2,lone wind-shaped scots pine on the bank 10 m back
+42035,42071,R,conifer,spruce;pine,no,no,1,5,near,med,video_2023,885.6,small clump of wind-bent conifers by the marshal hut
+42062,42487,L,none,,unknown,unknown,,,back,high,video_2023,889.5,heather bank gorse clumps and stone wall; open moor
+42071,42487,R,none,,unknown,unknown,,,back,high,video_2023,890.2,post-and-wire fence and moorland slope; scattered gorse
+42487,42953,L,none,,unknown,unknown,,,back,high,video_2023,897.4,heather bank turf wall and fence; open moor
+42487,42953,R,none,,unknown,unknown,,,back,high,video_2023,899.5,moorland slope; conifer plantation in the valley 50-100 m below
+42953,52846,L,none,,unknown,unknown,,,back,high,video_2023,955.0,open moorland: turf bank heather and post-and-wire fence; every third sheet read
+42953,43092,R,none,,unknown,unknown,,,back,high,video_2023,904.6,open moor; conifer plantation block well beyond 30 m downhill
+43092,48492,R,none,,unknown,unknown,,,back,high,video_2023,944.4,open moorland slope and fence; every third sheet read
+48492,48633,R,scrub,gorse,no,yes,0.5,2,edge,med,video_2023,1006.1,gorse and heather scrub on verge; no trees
+48633,54611,R,none,,unknown,unknown,,,back,high,video_2023,1092.1,open moorland and wall; views to valley farmland; every third sheet read
+52846,52886,L,scrub,hawthorn,no,no,0.5,3,edge,high,video_2023,1092.4,single small bushy tree against the stone wall
+52886,54611,L,none,,unknown,unknown,,,back,high,video_2023,1111.0,stone wall heather bank; open moor; every third sheet read
+54611,54670,L,scrub,gorse;hawthorn,no,yes,0.5,3,edge,med,video_2023,1128.4,gorse and low bushes on bank
+54611,54948,R,none,,unknown,unknown,,,back,high,video_2023,1129.2,sod hedge bank with open farmland below
+54670,54948,L,none,,unknown,unknown,,,back,med,video_2023,1134.6,heather and gorse moor; no trees
+54948,55033,L,scrub,gorse;broadleaf,no,no,1,4,back,med,video_2023,1135.6,gorse clumps and a small round tree 20-40 m back
+54948,55033,R,scrub,hawthorn;broadleaf,no,no,1,4,near,high,video_2023,1135.3,single wind-shaped bushy trees 10-20 m from the edge
+55033,55280,L,none,,unknown,unknown,,,back,low,video_2023,1140.7,open bank and spectator area (sampled)
+55033,55280,R,none,,unknown,unknown,,,back,low,video_2023,1140.7,sod hedge and farmland (sampled)
+55280,55421,L,none,,unknown,unknown,,,back,high,video_2023,1142.3,spectator fence and grass bank
+55280,55421,R,scrub,broadleaf;gorse,no,yes,1,5,near,med,video_2023,1141.1,bushy trees and gorse 20-30 m back by the junction
+55421,55479,L,none,,unknown,unknown,,,back,high,video_2023,1145.6,Creg ny Baa hotel and barriers
+55421,55479,R,none,,unknown,unknown,,,back,high,video_2023,1146.4,grass run-off and boards; scrub bank beyond
+55479,55538,L,none,,unknown,unknown,,,back,high,video_2023,1147.8,open field with fence
+55479,55538,R,scrub,broadleaf;gorse,no,yes,1,5,near,med,video_2023,1148.3,low bushy trees above hedge bank 10-30 m back
+55538,55707,L,none,,unknown,unknown,,,back,high,video_2023,1149.9,low bank fence and open field with spectators; one flowering hawthorn bush at 55640
+55538,55707,R,hedgerow,broadleaf;gorse,no,yes,2,6,back,med,video_2023,1150.4,sod hedge with gorse; line of bushy trees 20-40 m back
+55707,55766,L,hedgerow,hawthorn,no,no,1,4,near,med,video_2023,1153.4,bushy hawthorn 15 m back in field boundary
+55707,55766,R,hedgerow,sycamore;broadleaf,no,yes,1.5,9,edge,high,video_2023,1153.4,single round broadleaf tree standing in the roadside hedge
+55766,55885,L,hedgerow,hawthorn,no,no,1.5,5,edge,high,video_2023,1156.0,wind-shaped flowering hawthorns standing in the hedge bank
+55766,55885,R,hedgerow,hawthorn;ash,no,yes,1.5,6,edge,high,video_2023,1155.2,hawthorn and ash trees along the hedge with fields beyond
+55885,55975,L,wood_full,sycamore;broadleaf,unknown,yes,0.5,10,edge,high,video_2023,1157.3,dense belt of broadleaf foliage down to the hedge bank
+55885,55975,R,hedgerow,ash;hawthorn,no,yes,2,8,edge,high,video_2023,1156.6,thin-stemmed ash and hawthorn standing in hedge
+55975,56026,L,none,,unknown,unknown,,,edge,high,video_2023,1158.0,field gate and hedge bank
+55975,56026,R,hedgerow,gorse;broadleaf,no,yes,1,4,edge,med,video_2023,1158.0,gorse-topped hedge with low bushes; house beyond
+56026,56076,L,none,,unknown,unknown,,,edge,high,video_2023,1158.9,grass hedge bank and open fields; no trees
+56026,56076,R,hedgerow,broadleaf;gorse,no,yes,1,5,edge,med,video_2023,1158.3,hedge bank with one round bush tree at the edge then low hedge
+56076,56168,L,scrub,gorse;broadleaf,no,yes,0.5,4,edge,high,video_2023,1159.8,flowering gorse and small wind-shaped trees on the hedge top
+56076,56168,R,scrub,gorse;broadleaf,no,yes,0.5,4,edge,high,video_2023,1160.2,gorse and low bushes along the hedge bank
+56168,56309,L,none,,unknown,unknown,,,edge,high,video_2023,1161.3,tall grass hedge bank then a side road junction; no trees
+56168,56309,R,none,,unknown,unknown,,,edge,high,video_2023,1161.9,stone wall and fence with grazing field; a gorse clump at 56320
+56309,56392,L,hedgerow,sycamore;hawthorn;broadleaf,no,yes,0.5,7,edge,high,video_2023,1163.1,dense bushy broadleaf trees on the hedge bank with foliage to the ground
+56309,56392,R,hedgerow,broadleaf,no,yes,1,6,near,med,video_2023,1163.4,tall hedge with bushy tree crowns just behind
+56392,56433,L,hedgerow,broadleaf;ash,no,yes,1.5,8,edge,high,video_2023,1164.3,bushy hedgerow trees with a few taller stems
+56392,56495,R,none,,unknown,unknown,,,edge,high,video_2023,1164.5,tall grass and gorse hedge bank; no trees
+56433,56495,L,parkland,sycamore;ash,no,no,3,12,near,high,video_2023,1164.8,row of wind-bent trees with clear leaning trunks 10-20 m back over grass
+56495,56516,L,parkland,sycamore;ash,no,no,3,10,near,high,video_2023,1165.4,last of the wind-bent trees with clear trunks over the field edge
+56495,56618,R,scrub,gorse,no,yes,0.3,3,edge,high,video_2023,1166.5,tall grass hedge bank with large gorse bushes standing in it
+56516,56742,L,none,,unknown,unknown,,,edge,high,video_2023,1166.5,low grass bank and open fields to the sea; no trees
+56618,56742,R,hedgerow,hawthorn,no,yes,1,5,edge,high,video_2023,1167.6,grass hedge bank with one flowering hawthorn leaning over the road
+56742,56988,L,none,,unknown,unknown,,,edge,high,video_2023,1170.5,open grass verge and fields; no trees
+56742,56988,R,none,,unknown,unknown,,,back,high,video_2023,1171.5,open grass and side road; low gorse and bushes only far back
+56988,57227,L,scrub,gorse;broadleaf,no,yes,0.3,3,near,high,video_2023,1172.6,open rough grass with scattered gorse clumps and low bushes 5-20 m back
+56988,57047,R,none,,unknown,unknown,,,edge,high,video_2023,1172.9,open verge and a lay-by; low bushes far back
+57047,57167,R,hedgerow,gorse;hawthorn,no,yes,0.5,4,edge,high,video_2023,1174.6,tall dense hedge of gorse and bushes about 3-4 m high
+57167,57326,R,hedgerow,hawthorn;gorse,no,yes,1,6,edge,high,video_2023,1175.6,tall hedge with flowering hawthorn trees standing out of it
+57227,57345,L,scrub,gorse,no,yes,0.3,3,near,high,video_2023,1176.5,large gorse bushes on the verge and field edge
+57326,57447,R,hedgerow,hawthorn;sycamore;ash,no,yes,1.5,9,edge,high,video_2023,1179.2,tall hedgerow trees overhanging the road casting dappled shade; flowering hawthorn
+57345,57396,L,scrub,gorse;hawthorn,no,yes,0.3,4,edge,high,video_2023,1178.6,gorse and hawthorn bushes on the hedge then a field gate
+57396,57447,L,none,,unknown,unknown,,,edge,high,video_2023,1179.5,low grass bank and open fields; no trees
+57447,57481,L,none,,unknown,unknown,,,edge,high,video_2023,1180.1,rough grass bank and open field
+57447,57489,R,hedgerow,hawthorn;ash,no,yes,2,9,edge,high,video_2023,1180.4,thin open-crowned hedgerow trees with visible branching trunks casting dappled shade on the road
+57481,57549,L,scrub,gorse;willow;hawthorn,no,yes,0.3,5,edge,high,video_2023,1181.5,dense gorse and willow bushes on the verge
+57489,57634,R,hedgerow,hawthorn,no,yes,1,4,edge,med,video_2023,1181.8,trimmed hedge with occasional bush tree; open field beyond
+57549,57634,L,wood_full,willow;birch;broadleaf,no,yes,0.5,8,near,high,video_2023,1182.9,young broadleaf thicket behind a temporary fence with foliage to the ground
+57634,57751,L,wood_full,hawthorn;willow;broadleaf,no,yes,0.5,7,near,high,video_2023,1184.4,dense bushy broadleaf trees behind a low stone wall with spectators
+57634,57701,R,none,,unknown,unknown,,,back,high,video_2023,1183.8,low stone parapet then open field; tree line 50 m back
+57701,57751,R,hedgerow,willow;broadleaf,no,yes,1,8,near,med,video_2023,1184.4,bushy willow at the edge and a belt of trees across the field
+57751,57788,L,garden,broadleaf,no,yes,2,10,back,med,video_2023,1186.0,Hillberry fanzone grandstand with trees behind it
+57751,57805,R,wood_full,sycamore;ash;broadleaf,no,yes,0.5,12,edge,high,video_2023,1185.5,dense broadleaf wood behind the wall with foliage to the ground
+57788,57873,L,parkland,sycamore;ash,no,no,3,14,near,high,video_2023,1187.4,tall trees with clear grey trunks 3-4 m over grass in front of bungalows
+57805,57873,R,tunnel,ash;sycamore,no,yes,3,14,edge,high,video_2023,1187.9,many thin trunks rising from a grass bank and crowns arching over the road
+57873,57898,L,tunnel,sycamore;ash,no,no,3,14,edge,high,video_2023,1188.3,big trees with clear trunks leaning over the barriers and closing over the road
+57873,57898,R,wood_full,broadleaf,no,yes,0.5,10,edge,high,video_2023,1188.3,dense foliage down to the road edge
+57898,57935,L,none,,unknown,unknown,,,back,high,video_2023,1188.8,open grass verge; bushes far back
+57898,57935,R,hedgerow,hawthorn;gorse,no,yes,1,6,edge,high,video_2023,1189.2,hedge with scattered bushy trees and one dead tree
+57935,58011,L,hedgerow,sycamore;gorse;broadleaf,no,yes,2,12,edge,high,video_2023,1190.1,gorse then large broadleaf trees on the hedge bank arching over the road
+57935,58011,R,hedgerow,sycamore;ash,no,yes,2.5,13,edge,high,video_2023,1189.6,tall hedgerow trees with visible trunks whose crowns shade the road
+58011,58177,L,hedgerow,hawthorn;sycamore,no,yes,1,8,edge,high,video_2023,1192.5,flowering hawthorn on the hedge and a single big sycamore at 58160
+58011,58075,R,hedgerow,oak;sycamore,yes,yes,2,13,edge,med,video_2023,1191.3,one big spreading tree at the right edge with dark ivy-covered trunk
+58075,58177,R,hedgerow,broadleaf,no,no,2,6,edge,med,video_2023,1192.1,low hedge with a single wind-bent thin tree; open field
+58177,58251,L,scrub,gorse;hawthorn,no,yes,0.5,5,near,high,video_2023,1193.3,gorse and bushes on the field edge; tree clumps 20-50 m back
+58177,58327,R,hedgerow,hawthorn;broadleaf,no,yes,1,6,edge,high,video_2023,1193.7,hedge with bushy trees standing in it and a field gate
+58251,58327,L,conifer,pine;spruce,no,unknown,,10,back,med,video_2023,1194.5,belt of conifers 40-60 m back behind the field
+58327,58407,L,garden,sycamore;yew;cypress,no,yes,1,10,near,high,video_2023,1196.9,house gardens with a round sycamore and clipped evergreen shrubs behind a stone wall
+58327,58407,R,hedgerow,ash;hawthorn,yes,yes,2,8,edge,high,video_2023,1196.0,hedge with a bare ivy-smothered dead tree
+58407,58447,L,garden,broadleaf;conifer,no,yes,0.3,8,edge,high,video_2023,1197.3,dense garden shrubs and broadleaf trees over a stone wall with foliage to the ground
+58407,58447,R,none,,unknown,unknown,,,back,high,video_2023,1197.8,open junction; low hedge and a cottage
+58447,58477,L,garden,sycamore;broadleaf,no,yes,0.5,10,edge,high,video_2023,1198.2,dense clipped hedge with garden trees over it at the junction
+58447,58467,R,garden,cypress,no,yes,0,6,edge,high,video_2023,1198.2,tall clipped evergreen hedge of garden conifers
+58467,58606,R,none,,unknown,unknown,,,edge,high,video_2023,1199.1,low trimmed hedge in front of bungalows; no trees
+58477,58566,L,hedgerow,sycamore;broadleaf,no,yes,1,10,edge,high,video_2023,1199.5,round-crowned broadleaf trees on top of a 2 m grass bank; foliage down to the bank top
+58566,58686,L,garden,copper beech;sycamore;broadleaf,no,yes,1,9,near,high,video_2023,1201.3,garden trees on a grass bank including a copper beech
+58606,58686,R,garden,ash;sycamore;broadleaf,no,yes,1.5,10,near,high,video_2023,1201.7,garden trees and shrubs behind a stone wall
+58686,58745,L,garden,gorse;cypress;broadleaf,no,yes,0.5,6,near,high,video_2023,1204.2,grass bank with gorse then fence and garden conifers including a golden cypress
+58686,58805,R,garden,sycamore;ash;cordyline;pine,no,yes,2,12,near,high,video_2023,1203.8,garden trees behind a low wall with a cordyline palm and pines
+58745,58805,L,conifer,cypress,no,no,1,9,edge,high,video_2023,1204.7,tall clipped leylandii row on the bank with bare trunks visible underneath
+58805,58844,L,garden,cordyline;broadleaf,no,yes,1,6,near,high,video_2023,1206.8,fence and hedge with a cordyline palm in a garden
+58805,58884,R,garden,sycamore;pine;cordyline,no,yes,2,10,near,high,video_2023,1206.2,garden trees behind a low wall; a Scots pine at 58860
+58844,58884,L,garden,escallonia,no,yes,0,4,edge,high,video_2023,1207.5,dense flowering garden shrub hedge with foliage to the ground
+58884,58912,L,none,,unknown,unknown,,,back,high,video_2023,1209.4,houses and lawns at the roundabout; no trees near
+58884,58912,R,parkland,sycamore;broadleaf,no,no,2,10,back,med,video_2023,1210.6,grass verge with trees 20 m back behind banners
+58912,58943,L,parkland,pine;broadleaf,no,no,3,10,near,high,video_2023,1211.6,Scots pines and broadleaf trees with clear trunks on a grass bank 10-20 m back
+58912,58943,R,garden,cordyline;sycamore;broadleaf,no,yes,1,8,edge,high,video_2023,1212.5,clipped garden hedge on a bank with a cordyline palm and broadleaf trees
+58943,58975,L,scrub,gorse;ash,no,yes,0.5,8,near,high,video_2023,1213.9,gorse bushes on the bank then thin ash trees in front of houses
+58943,58975,R,garden,birch,no,no,2,8,near,med,video_2023,1213.3,fences of houses with a birch and garden shrubs
+58975,59040,L,garden,spruce;sycamore;broadleaf,no,yes,1,14,near,high,video_2023,1216.2,tall garden spruce and broadleaf trees behind a low bank
+58975,59040,R,garden,sycamore;cordyline;willow,no,yes,1.5,10,near,high,video_2023,1215.7,garden trees and hedges behind a wall with a cordyline and a weeping willow
+59040,59091,L,hedgerow,sycamore;ash,no,yes,2,12,near,high,video_2023,1217.6,broadleaf trees on a grass bank with visible trunks over the verge
+59040,59091,R,conifer,cypress,no,no,2,14,edge,high,video_2023,1217.1,dark tall cypress belt overhanging the road with bare trunks underneath
+59091,59135,L,parkland,broadleaf,no,no,2,10,back,high,video_2023,1218.5,grass bank at the footbridge with trees 20 m back
+59091,59135,R,garden,cypress,no,yes,0,4,edge,med,video_2023,1218.0,tall clipped garden hedge
+59135,59177,L,hedgerow,sycamore;broadleaf,no,yes,1,10,edge,high,video_2023,1219.8,dense trees on top of a tall grass bank
+59135,59177,R,wood_full,cypress;broadleaf,no,yes,0.5,12,near,high,video_2023,1219.1,dense tall tree belt behind banners with foliage down to the ground
+59177,59229,L,hedgerow,hawthorn;gorse,no,yes,0.5,5,edge,high,video_2023,1221.0,gorse and flowering hawthorn on the hedge bank
+59177,59229,R,hedgerow,hawthorn,no,yes,0.5,4,edge,med,video_2023,1220.4,low bushy hedge in front of houses
+59229,59282,L,scrub,gorse,no,yes,0.3,3,edge,high,video_2023,1222.7,gorse on a grass bank below a security fence
+59229,59282,R,none,,unknown,unknown,,,edge,high,video_2023,1222.7,low hedge in front of new houses; no trees
+59282,59335,L,hedgerow,hawthorn;broadleaf,no,yes,0.5,6,edge,high,video_2023,1224.2,tall hedge bank with bushes and small trees
+59282,59335,R,hedgerow,hawthorn;willow;broadleaf,no,yes,1,9,edge,high,video_2023,1224.2,flowering hawthorn and willow trees in the hedge
+59335,59442,L,hedgerow,gorse;hawthorn;broadleaf,no,yes,0.3,6,edge,high,video_2023,1226.6,tall gorse and hawthorn hedge bank with a dead tree standing in it
+59335,59371,R,garden,sycamore;conifer,no,yes,2,10,near,high,video_2023,1225.2,trees and conifers around a large building behind a low hedge
+59371,59442,R,none,,unknown,unknown,,,edge,high,video_2023,1227.0,low hedge and fences in front of a building and houses
+59442,59505,L,garden,hawthorn;sycamore;spruce,no,yes,1.5,12,near,high,video_2023,1228.9,flowering hawthorn and tall garden trees behind the barriers at the junction
+59442,59505,R,wood_full,rhododendron;broadleaf;conifer,no,yes,0,9,edge,high,video_2023,1228.4,dense tall hedge of rhododendron and trees with foliage to the ground
+59505,59548,L,parkland,sycamore;ash,no,no,3,15,near,high,video_2023,1229.4,tall trees with clear trunks 10-20 m back across the junction
+59505,59548,R,wood_full,broadleaf,yes,yes,0,10,edge,high,video_2023,1229.9,dense woodland foliage right to the road edge
+59548,59767,L,tunnel,sycamore;beech;ash,yes,yes,3,16,edge,high,video_2023,1232.0,canopy closed over the road with tall clear trunks above a bank of ferns
+59548,59767,R,tunnel,sycamore;ash;beech,yes,yes,3,16,edge,high,video_2023,1234.7,tall ivy-clad trunks behind a fence with crowns arching over the road
+59767,59806,L,hedgerow,broadleaf,no,yes,1,8,near,med,video_2023,1236.5,fern bank with trees standing back
+59767,59861,R,wood_full,sycamore;broadleaf,no,yes,0.5,14,edge,high,video_2023,1237.9,dense woodland behind the barriers with foliage to the ground
+59806,59861,L,garden,rhododendron;sycamore;beech,no,yes,3,15,near,high,video_2023,1240.3,flowering rhododendrons with tall clear-trunked trees behind at the bridge
+59861,59902,L,wood_full,sycamore;broadleaf,no,yes,0.5,15,near,high,video_2023,1243.3,dense high woodland behind the barriers at Governor's Bridge
+59861,59902,R,hedgerow,broadleaf,no,no,2,10,near,med,video_2023,1244.9,stone wall and grass bank with trees standing above it
+59902,59985,L,tunnel,sycamore;beech;ash,yes,yes,3,16,edge,high,video_2023,1247.2,ivy-covered bank and wall under tall clear-trunked trees whose crowns close over the road
+59902,59985,R,tunnel,sycamore;beech;conifer,yes,yes,3,16,edge,high,video_2023,1248.0,tall trunks above the barriers with crowns arching over the dip
+59985,60036,L,parkland,sycamore,no,no,3,12,near,med,video_2023,1251.6,ivy hedge then tall trees beside the junction
+59985,60036,R,hedgerow,sycamore;broadleaf,yes,no,3,14,edge,high,video_2023,1252.3,ivy-smothered wall or bank with tall trees above
+60036,60139,L,garden,sycamore;broadleaf,no,yes,2,14,near,high,video_2023,1254.2,big garden trees overhanging the road behind the barriers
+60036,60139,R,garden,rhododendron;sycamore;conifer,yes,yes,2,14,edge,high,video_2023,1253.6,flowering rhododendron and tall trees over an ivy hedge
+60139,60222,L,garden,copper beech;sycamore,no,yes,2,12,near,high,video_2023,1255.8,a copper beech and garden trees behind walls
+60139,60222,R,garden,lime;sycamore;shrubs,no,yes,2,12,near,high,video_2023,1256.2,front gardens with shrubs and tall trees behind a low wall
+60222,60358,L,garden,sycamore;broadleaf,no,no,3,14,edge,high,video_2023,1258.5,big garden trees with clear thick trunks leaning over the wall and pavement
+60222,60358,R,garden,sycamore;conifer;shrubs,no,yes,1.5,12,near,high,video_2023,1257.2,front gardens with clipped hedges and specimen trees
+60358,60379,L,garden,sycamore;broadleaf,no,yes,2.5,14,edge,high,video_2023,1259.3,big garden tree overhanging the pavement beside a house
+60358,60379,R,garden,sycamore;shrubs,no,yes,2,10,near,high,video_2023,1259.3,garden tree and shrubs behind a low wall
+60379,60472,L,parkland,sycamore;ash,no,no,2.5,10,back,high,video_2023,1260.5,fence then open park field with scattered single trees 15-40 m back
+60379,60421,R,garden,cordyline;conifer;broadleaf,no,yes,1.5,10,near,high,video_2023,1260.5,front gardens with a cordyline palm and tall broadleaf trees
+60421,60472,R,garden,sycamore;lime;broadleaf,no,yes,2.5,14,near,high,video_2023,1262.0,big round street and garden trees over the walls and pavement
+60472,60518,L,parkland,sycamore;broadleaf,no,no,2.5,12,near,high,video_2023,1263.8,large trees at the park entrance with clear trunks
+60472,60549,R,parkland,sycamore;ash,no,no,3,15,edge,high,video_2023,1264.2,tall street trees with clear trunks standing on the verge and pavement
+60518,60762,L,none,,unknown,unknown,,,edge,high,video_2023,1265.9,grandstand and pit buildings; no trees
+60549,60644,R,garden,sycamore;broadleaf,no,yes,2,12,near,high,video_2023,1264.9,trees over the walls and hedges opposite the grandstand
+60644,60762,R,garden,cypress;sycamore,no,yes,1,12,near,high,video_2023,1265.9,tall dark garden conifer and broadleaf trees behind the scoreboard wall

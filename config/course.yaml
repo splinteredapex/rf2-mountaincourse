@@ -2187,6 +2187,33 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
               ivy: {share: 0.3, film_share: 0.85, height: [0.35, 0.9], tint: [0.40, 0.52, 0.30]},
               limb_forks: true, clusters: {roadside: 12, near: 9},
               card_shade: [0.70, 1.04], cluster_shade: [0.68, 1.05], hue_card: 0.05, colour_all: true}
+  # Tree kinds (T-015, 17 Dec 2026; docs/trees.md). Chris after driving 0.36.0: "Trackside trees ... need an upgrade (like we
+  # did for stone walls)". SEEN in his drive stills (2,571 m): tall bare grey stems under flat crowns 6-8 m up; the 2023
+  # onboard at the same places: broadleaf trees in leaf to the ground, ivy-clad stems, undergrowth. data/tree_kinds.csv:
+  # the kind of tree on each run and side within about 30 m of the edge, read from the 2023 film (1,057 runs; SEEN), and
+  # pipeline/tree_kinds.py FORMS: what each kind draws (ESTIMATED). Within reach_m of the edge a tree takes its run's
+  # kind: where its leaves start (wood_full 0.6-1.6 m, hedgerow 1.6-3, tunnel 2.8-4.2, garden 1-2.4; parkland and conifer
+  # keep the species' crown base), the full crown drawing (not the high-crowned one), the stem's value in the shade
+  # (0.55-0.85), the ivy share (the row's yes / no), the species the row names (named_share of the trees), and no
+  # conifer in a broadleaf run. 'none' runs drop the canopy map's trees within none_clear_m. Beyond reach_m, or where no
+  # row covers it, the rule: a tree in a block of canopy is a wood tree (full drawing, dark stem) and, beyond
+  # back_from_m, gets back_crown_cards crossed cards and back_clusters leaf clusters (the woods behind are seen through
+  # the roadside trees: this pays for the roadside crowns that now reach the ground). Each tree draws from its own
+  # generator. under_*: on the films' wood_full and tunnel runs (row undergrowth not 'no') a tree within under_within_m of
+  # the edge stands in its own undergrowth: one card of its woodland-edge drawing, under_height_m tall, along the road,
+  # shaded under_shade at the foot; a lifted crown's skirts stand on the ground. thin: inside a block of canopy and more than from_m beyond the edge, the canopy map's trees are kept at
+  # least spacing_m apart, tallest first, and spread rad_k wider (one tree in every 7.5 m square drew crowns overlapping
+  # four or five deep: most of the cut-out fill on screen; the roadside trees are not thinned). strong_per_m: a species that
+  # stands out (copper beech, cordyline, cherry, Monterey cypress) is drawn only where a film row on that side names it,
+  # at most one per strong_per_m of the run (coordinator review 17 Dec: Union Mills drew a copper crown in every fifth
+  # tree). A conifer run whose conifers stand back or that names broadleaf (Glen Helen 13,757 R) has broadleaf in front
+  # (conifer_front_m, 12) and keeps the placer's trees behind. Review 17 Dec moved from_m 10 -> 12, back_from_m 30 -> 40
+  # and under_shade 0.62 -> 0.75 so the front two rows keep their billowing crowns and brightness.
+  # enabled: false = every tree as 0.36.0.
+  tree_kinds: {enabled: true, data: data/tree_kinds.csv, reach_m: 35, none_clear_m: 8, named_share: 0.6,
+               back_from_m: 40, back_cards: true, back_crown_cards: 2, back_clusters: 2,
+               under_within_m: 14, under_height_m: [2.2, 3.8], under_shade: 0.75, strong_per_m: 200,
+               thin: {enabled: true, from_m: 12, spacing_m: 9.0, rad_k: 1.1}}
   # Contact darkening (item 4, capability audit 13 Dec): nothing stood IN the ground; walls, hedges and houses were lit to
   # the foot. The scenery build writes build/<section>/contact_feet.npz (both foot lines of every wall, hedge, bank and
   # barrier drawn, cut-slope toes, building footprints) and build_track darkens the ground's vertex colour near them:

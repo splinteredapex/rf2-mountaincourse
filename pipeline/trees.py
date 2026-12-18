@@ -460,7 +460,7 @@ def _card(mesh, P, centre, right, up, w, h, rect, zoff=0.0, mass=None, up_weight
         mesh.face(pts, nrm * sgn, uv_t, tint=tint_t, vn=vn_t)
 
 
-def fork_share(species, first_only=False):
+def fork_share(species, first_only=False, low=False):
     """Highest fork (the stem's top) leafart.crown_v2 can draw on a crown card of this species, as a share of the card's
     height from its foot, or None for a species it does not draw (cones, pines, palms). The fork stands F["fork"] x
     0.8-1.2 of the crown's height above the crown's foot: on the first drawing the crown fills 0.04-0.96 of the cell
@@ -470,6 +470,9 @@ def fork_share(species, first_only=False):
     if F is None or SPECIES.get(species, {}).get("outline") in ("cone", "umbrella"):
         return None
     fk = float(F["fork"]) * 1.2
+    if low and leafart.FORM_V3[0] and (species, 1) in CROWN_CELL:
+        # tree form v3's second drawing (leaves to the foot, leafart.V3 LOW_FORK): the crown fills 0.03-0.98 of the cell
+        return 0.03 + 0.95 * fk * float(leafart.V3["LOW_FORK"])
     first = max(0.04 + 0.92 * fk, 0.08 + 0.84 * fk)
     second = max(1 - (0.04 + 2 * r * 0.84) + 2 * r * 0.94 * fk for r in (0.46, 0.42))
     return first if (first_only or (species, 1) not in CROWN_CELL) else max(first, second)
@@ -491,7 +494,7 @@ def _mirrored(rect):
 
 
 def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top, clusters=None, full=False, floor=None,
-                near=None, cards=3, keep_clusters=None):
+                near=None, cards=3, keep_clusters=None, drawing=None):
     """Crown of one tree. far_mesh: silhouettes (always drawn); near_mesh: clusters (or None). clusters: how many
     cluster cards (default 6; more for trees beside the road, makeover #9).
     full (item 5, 12 Dec): every silhouette is the species' full drawing, leaves down to the card's foot; the second
@@ -510,7 +513,9 @@ def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top
         (one mass yellower, the next bluer). All vertex colour, times tint.
     cards (0.36, scenery.fill_rate.deep_crowns): 2 = two silhouettes at right angles instead of three at 60 degrees (a third
         less card area seen from any side). keep_clusters (scenery.fill_rate.deep_clusters): draw only the first this many
-        clusters. Both draw the same random numbers as the full tree, so nothing else in the scenery moves."""
+        clusters. Both draw the same random numbers as the full tree, so nothing else in the scenery moves.
+    drawing (T-015, scenery.tree_kinds): every card shows this drawing of the species (1 = tree form v3's woodland-edge
+        drawing, leaves to the foot) where the species has it; None = as before (full, or the two mixed)."""
     sp = SPECIES.get(species) or SPECIES["sycamore"]
     o = sp["outline"]
     if o == "cone":
@@ -532,6 +537,8 @@ def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top
         a = a0 + k * np.pi / (2 if cards == 2 else 3)
         right = np.array([math.cos(a), math.sin(a), 0.0])
         rect = crown_rect(species, 0 if full else (v0 + k) % nv if k < 2 else v0)    # mix both drawings on one tree
+        if drawing is not None:
+            rect = crown_rect(species, drawing if (species, drawing) in CROWN_CELL else 0)
         if nr.get("mirror") and trng is not None and trng.random() < 0.5:
             rect = _mirrored(rect)
         ct = _card_tint(tint, nr, trng)

@@ -34,6 +34,7 @@ import vcol
 import normals
 import adverts
 import verdure
+import tree_kinds
 from trees import crown_cards, shrub_cards, bank_clump, CLUSTER_CELL  # noqa: F401
 import trees as trees_mod
 from styles import ATLAS, SPECIES, FAMILY_RGB, family_of, paint_house, window_uv, WINDOW_STYLES, door_uv, DOOR_STYLES, choose_species, rng_for, CELLS, Frame, atlas_colours, building_style, cell_uv, outline_with_breaks, roof_pieces
@@ -6668,18 +6669,55 @@ class Scenery:
         keep = d_e > fl_ok
         e, n, h, k_ = e[keep], n[keep], h[keep], k_[keep]
         self.stats["trees_dropped_open_moor"] = int((~keep).sum())
+        rad_k = np.ones(len(e))
+        tkc_ = c.get("tree_kinds") or {}
+        th_ = tkc_.get("thin") or {}
+        if tkc_.get("enabled", False) and th_.get("enabled", False) and len(e):
+            # Tree kinds, thinned woods (T-015; ESTIMATED): one canopy tree in every 7.5 m square drew woods whose crowns
+            # (8-16 m across) overlapped four or five deep, so the woods behind the roadside trees were most of the cut-out
+            # fill on screen (0.36.0, alpha_cost 2,250 m and 13,850 m: 30-200 m bands). Inside a block of canopy and more
+            # than from_m beyond the edge, the tallest trees are kept at least spacing_m apart (greedy, tallest first) and
+            # spread rad_k wider; the canopy stays closed, as crowns of real woods touch. The roadside trees are not thinned.
+            d_t = edge_dist(e, n)
+            wood_t = np.array([sample_arr(dense, T, x_, y_) > 0.55 for x_, y_ in zip(e, n)])
+            cand = wood_t & (d_t > float(th_.get("from_m", 10.0)))
+            sp_m = float(th_.get("spacing_m", 10.5))
+            keep_t = ~cand
+            grid_ = {}
+            for j_ in np.argsort(-h):
+                if not cand[j_]:
+                    continue
+                gx_, gy_ = int(e[j_] // sp_m), int(n[j_] // sp_m)
+                ok_ = True
+                for ddx in (-1, 0, 1):
+                    for ddy in (-1, 0, 1):
+                        for (qx, qy) in grid_.get((gx_ + ddx, gy_ + ddy), ()):
+                            if (qx - e[j_]) ** 2 + (qy - n[j_]) ** 2 < sp_m * sp_m:
+                                ok_ = False
+                                break
+                        if not ok_:
+                            break
+                    if not ok_:
+                        break
+                if ok_:
+                    grid_.setdefault((gx_, gy_), []).append((e[j_], n[j_]))
+                    keep_t[j_] = True
+                    rad_k[j_] = float(th_.get("rad_k", 1.12))
+            self.stats["tree_kinds_thinned"] = int((~keep_t).sum())
+            e, n, h, k_, rad_k = e[keep_t], n[keep_t], h[keep_t], k_[keep_t], rad_k[keep_t]
         zt = surface(e, n)
         dn, _ = self._ctree.query(np.c_[e, n])
         town = np.array([len(x_) >= 10 for x_ in self._ctree.query_ball_point(np.c_[e, n], 60.0)]) if len(e) else np.zeros(0, bool)
         lt = self._leaf_types(e, n)
         counts: dict[str, int] = {}
         for j, (x, y, z, hh) in enumerate(zip(e, n, zt, h)):
+            rk_ = float(rad_k[j])
             ctx = dict(height_m=float(hh), elev_m=float(z), leaf_type=lt[j], town=bool(town[j]),
                        woodland=bool(sample_arr(dense, T, x, y) > 0.55), near_house=bool(dn[j] < 22.0),
                        flavour=self.flavour(int(k_[j])))
             sp = choose_species(rng_for((round(x, 1), round(y, 1))), ctx)
             counts[sp] = counts.get(sp, 0) + 1
-            self._tree(lay, x, y, z, P, float(hh), None, sp)
+            self._tree(lay, x, y, z, P, float(hh), None, sp, rad_k=rk_)
         self.stats["trees_from_canopy"] = int(len(e))
         self.stats["tree_species"] = dict(sorted(counts.items(), key=lambda t: -t[1]))
         self.stats["tree_leaf_type_from_map"] = int(sum(x_ is not None for x_ in lt))
@@ -8487,7 +8525,7 @@ class Scenery:
         self.stats["roadside_log_runs"] = runs
         self.stats["roadside_log_km"] = round(metres / 1000, 1)
 
-    def _tree(self, lay, x, y, z, P, h=None, rad=None, species=None, full=False, over=False):
+    def _tree(self, lay, x, y, z, P, h=None, rad=None, species=None, full=False, over=False, rad_k=1.0):
         """One tree of a species (styles.SPECIES): trunk plus a crown shaped for the species, in the
         veg_leaf atlas. Crowns are irregular (each ring point jittered) so no two trees match.
 
@@ -8503,15 +8541,26 @@ class Scenery:
           bare trunks). A tree too short to be lifted is drawn narrower instead.
         - Paid for with the trunks: beyond scenery.trunk_full_m (35 m) from the centre line a trunk is three sides in
           one piece (6 triangles, was 20), and only trees within 25 m cast a trunk shadow.
-        SEEN: where trees stand at the edge and where they close over the road. ESTIMATED: every size."""
+        SEEN: where trees stand at the edge and where they close over the road. ESTIMATED: every size.
+        Tree kinds (T-015, scenery.tree_kinds): the kind the films show on this run and side (data/tree_kinds.csv,
+        pipeline/tree_kinds.py) sets where the crown's leaves start, the drawing, the stem's shade, ivy and species."""
         rng = self.rng
+        if getattr(self, "_hull_kd", None) is None:
+            self._hull_kd = cKDTree(np.c_[self.pe, self.pn])
+        tkf = self._tree_kind_form(x, y, h, species)
+        if tkf is not None:
+            # the tree's own generator (one draw from the shared one, whatever the tree draws), so a species the kind
+            # changes does not shift the draws of the trees after it
+            rng = np.random.default_rng(int(self.rng.integers(1 << 31)) ^ (int(abs(x) * 97 + abs(y) * 389) % (1 << 30)))
+            if tkf["drop"]:
+                return
+            species = tkf["species"]
         h = rng.uniform(7, 13) if h is None else h
         sp = SPECIES[species or "sycamore"]
         rad = (h * sp["rad"] * rng.uniform(0.85, 1.15)) if rad is None or species else rad
+        rad *= float(rad_k)                         # tree kinds: a kept tree of a thinned wood spreads a little wider
         shape = sp["shape"]
         veg = self.c.get("film_verdure", True)
-        if getattr(self, "_hull_kd", None) is None:
-            self._hull_kd = cKDTree(np.c_[self.pe, self.pn])
         d_c, i_c = self._hull_kd.query((x, y))
         d_edge = float(d_c - self.half[i_c])        # metres beyond the road edge
         broad = shape in ("round", "oval", "windswept")
@@ -8519,7 +8568,16 @@ class Scenery:
         if veg and full and broad:
             base_f = min(base_f, (2.0 + 0.07 * h) / h)      # leaves from 2.5-3 m on a roadside tree
             rad *= 1.2                                      # grown in the open, not in a wood: a wide crown
+        base_pre = base_f
+        if tkf is not None and broad and tkf["crown_from"] is not None and not over:
+            # the films' roadside woods and hedgerow trees are in leaf from near the ground (wood_full 0.6-1.6 m), not on
+            # 6-8 m of bare stem as the species' woodland crown base drew them (Chris's drive 17 Dec, 2,571 m)
+            base_f = min(base_f, tkf["crown_from"] / max(h, 1.0))
         cb = z + h * base_f                         # crown base
+        # the shadow hull keeps the species' crown base: a hull taken down to a lowered crown (1-2 m) is tall and steep,
+        # its dapple texture (mapped from above) runs into streaks down its sides, and it shades the neighbouring crowns
+        # dark from top to foot (T-015 coordinator review, Glen Helen 13,850 m R and Braddan 2,250 m R)
+        cb_hull = z + h * base_pre
         floor = None
         if veg and broad and over:
             rad = max(rad, float(d_c) + rng.uniform(0.3, 1.8))      # past the centre line
@@ -8590,6 +8648,8 @@ class Scenery:
         if f2 and nrt is not None and broad and f2.get("ivy"):
             iv = f2["ivy"]
             share = float(iv.get("film_share", 0.85)) if self._ivy_at(x, y, i_c) else float(iv.get("share", 0.3))
+            if tkf is not None and tkf["basis"] == "film":
+                share = max(share, tkf["ivy"]) if self._ivy_at(x, y, i_c) else tkf["ivy"]   # the kind's row (ivy yes/no)
             if f2r.random() < share:
                 ivy = (np.array(iv.get("tint", [0.40, 0.52, 0.30]), float), f2r.uniform(*iv.get("height", [0.35, 0.9])))
                 self.stats["trees_ivy"] = self.stats.get("trees_ivy", 0) + 1
@@ -8607,6 +8667,10 @@ class Scenery:
             # (trees.fork_share; crown cards stand from cb - 0.2 to the crown top + 0.2, trees.crown_cards)
             top_c = cb + (z + h - cb) * (0.7 if shape == "windswept" else 1.0)
             share = trees_mod.fork_share(species or "sycamore", first_only=bool(veg and (full or over)))
+            if tkf is not None and tkf["low"] and (species or "sycamore", 1) in trees_mod.CROWN_CELL and not (full or over):
+                # tree kinds: every card shows the woodland-edge drawing, forked low (trees.fork_share low)
+                share = trees_mod.fork_share(species or "sycamore", low=True)
+                top_tr = max(cb - 0.2 + share * (top_c - cb + 0.4), z + 1.5)
             top_tr = max(top_tr, cb - 0.2 + share * (top_c - cb + 0.4))
             self.stats["trunks_to_fork"] = self.stats.get("trunks_to_fork", 0) + 1
         bend = rng.normal(0, 0.06 * h, 2) * (0.3 if shape in ("cone", "palm") else 1.0)
@@ -8627,13 +8691,18 @@ class Scenery:
             rings = [(z - 0.3, 1.25, np.zeros(2)), rings[-1]]
             self.stats["far_trunks"] = self.stats.get("far_trunks", 0) + 1
         cs = [np.array([math.cos(a), math.sin(a)]) * tr for a in ang]
+        # tree kinds: a stem in the shade of a wood or a closed canopy is dark (2023 onboard 9,000 m, 15,900 m, 25,500 m:
+        # dark ivy columns), not the pale grey post the bark texture drew lit in full (drive 17 Dec, 2,571 m). ESTIMATED.
+        bark_k = float(tkf["bark"]) if (tkf is not None and shape not in ("palm",)) else 1.0
+        if ivy is None and bark_k < 0.999:
+            ivy = (np.ones(3), 0.0)
         fam_b = family_of(sp["bark"]) if ivy is not None else None
         if fam_b is not None:
             z_iv = z + ivy[1] * (top_tr - z)                # ivy solid to here, fading out over the next 1.5 m
 
             def ivy_k(zq):
                 w_ = float(np.clip((zq - z_iv) / 1.5, 0.0, 1.0))
-                return tuple(float(min(ft * (iv_ * (1 - w_) + w_), 1.0)) for ft, iv_ in zip(fam_b[1], ivy[0]))
+                return tuple(float(min(ft * bark_k * (iv_ * (1 - w_) + w_), 1.0)) for ft, iv_ in zip(fam_b[1], ivy[0]))
         for (za, fa, oa), (zb, fb, ob) in zip(rings[:-1], rings[1:]):
             for p0, p1 in zip(cs, cs[1:] + cs[:1]):
                 a0, a1, b0, b1 = p0 * fa + oa, p1 * fa + oa, p0 * fb + ob, p1 * fb + ob
@@ -8749,6 +8818,14 @@ class Scenery:
             if dcl_.get("enabled", False) and d_edge > float(dcl_.get("from_m", 30.0)) and not (full or over):
                 keep_cl = int(dcl_.get("clusters", 2))
                 self.stats["deep_clusters"] = self.stats.get("deep_clusters", 0) + 1
+            if tkf is not None and tkf["back"] and not (full or over):
+                # tree kinds: a tree in the woods behind the roadside ones (beyond back_from_m of the edge) is seen through
+                # and over the trees in front: two crown cards at right angles and back_clusters leaf clusters (the 0.36
+                # deep switches, here on with the kinds). Paid for the roadside crowns that now reach the ground.
+                tkc = self.c.get("tree_kinds") or {}
+                n_cards = min(n_cards, int(tkc.get("back_crown_cards", 2)))
+                keep_cl = int(tkc.get("back_clusters", 2)) if keep_cl is None else min(keep_cl, int(tkc.get("back_clusters", 2)))
+                self.stats["tree_kinds_back"] = self.stats.get("tree_kinds_back", 0) + 1
             ncl_ = fr_.get("near_clusters") or {}
             if ncl_.get("enabled", False) and veg and (near or ((full or over) and broad)):
                 # scenery.fill_rate.near_clusters (0.36): fewer leaf clusters on the roadside and near trees, whose cards are
@@ -8758,8 +8835,11 @@ class Scenery:
                 self.stats["near_clusters_cut"] = self.stats.get("near_clusters_cut", 0) + 1
             crown_cards(lay.mesh("Trees", "veg_crowns", x, y), lay.mesh("TreesNear", "veg_clusters", x, y),
                         P, rng, species or "sycamore", cx, cy, z, h, rad, cb, top, clusters=n_cl,
-                        full=veg and broad and (full or over or near), floor=floor, near=nrt, cards=n_cards, keep_clusters=keep_cl)
-            if veg and floor is not None and d_edge > 1.2 and rng.random() < 0.65:
+                        full=veg and broad and (full or over or near or bool(tkf and tkf["full"])), floor=floor, near=nrt,
+                        cards=n_cards, keep_clusters=keep_cl,
+                        drawing=(1 if (tkf is not None and tkf["low"] and not (full or over)) else None))
+            tk_under = tkf is not None and tkf.get("under", False)
+            if veg and floor is not None and d_edge > 1.2 and (rng.random() < 0.65 or tk_under):
                 # under a lifted crown: the low boughs, ivy and young growth round the stem on the sides away from the
                 # carriageway (2023 film 15,787-16,041 m "ivy-clad trees"; 33,700 m). Two crossed cards of the species'
                 # drawing, one along the road and one across it that stops 0.4 m short of the road edge. ESTIMATED.
@@ -8770,6 +8850,12 @@ class Scenery:
                 hw = min(rad * rng.uniform(0.35, 0.55), 3.0)
                 top_s = floor + 1.4                              # into the crown's underside
                 h_s = min(top_s - (z + rng.uniform(1.0, 2.2)), wa * 0.8)
+                sk_draw = 0
+                if tk_under:
+                    # tree kinds: on a wood_full or tunnel run the growth under a lifted crown stands on the ground (the
+                    # woodland-edge drawing, leaves to its foot), not 1-2 m up in the air
+                    h_s = top_s - (z - 0.15)
+                    sk_draw = 1 if (species or "sycamore", 1) in trees_mod.CROWN_CELL else 0
                 if h_s > 1.8:
                     from trees import _card, crown_rect
                     z0_ = top_s - h_s
@@ -8777,11 +8863,30 @@ class Scenery:
                     sh_ = max(0.0, w2 / 2 - (d_edge - 0.4))      # the card across the road stops 0.4 m short of its edge
                     far_m = lay.mesh("Trees", "veg_crowns", x, y)
                     upz = np.array([0.0, 0.0, 1.0])
-                    _card(far_m, P, (x + away[0] * 0.2, y + away[1] * 0.2, z0_), np.array([*along, 0.0]), upz, wa, h_s, crown_rect(species or "sycamore", 0))
+                    _card(far_m, P, (x + away[0] * 0.2, y + away[1] * 0.2, z0_), np.array([*along, 0.0]), upz, wa, h_s,
+                          crown_rect(species or "sycamore", sk_draw))
                     _card(far_m, P, (x + away[0] * sh_, y + away[1] * sh_, z0_), np.array([*away, 0.0]), upz, w2, h_s * rng.uniform(0.85, 1.0),
-                          crown_rect(species or "sycamore", 0))
+                          crown_rect(species or "sycamore", sk_draw))
                     self.stats["tree_skirts"] = self.stats.get("tree_skirts", 0) + 1
-            self._tree_hull(lay, x, y, z, P, cx, cy, cb, top, rad, tr, trunk=not veg or d_c < 25.0)
+            elif tk_under and broad and d_edge > 1.0:
+                # tree kinds, undergrowth (T-015): on the films' wood_full and tunnel runs the space under the roadside
+                # crowns is filled with young growth, holly, bramble and ivy (2023 onboard 2,420-2,602 both sides, 9,000 m,
+                # 13,229-14,106 m, 25,457-25,645 m R): one card of the species' woodland-edge drawing, 2.2-3.8 m tall, along
+                # the road at the stem, so the rider does not see through the wood to bare stems and lawn. ESTIMATED sizes.
+                from trees import _card, crown_rect
+                tgt = np.array([float(self.te[i_c]), float(self.tn[i_c]), 0.0])
+                tkc_ = self.c.get("tree_kinds") or {}
+                lo_u, hi_u = tkc_.get("under_height_m", [2.2, 3.8])
+                h_u = min(float(rng.uniform(lo_u, hi_u)), max(cb - z + 1.5, 1.5))
+                w_u = float(np.clip(rad * rng.uniform(1.2, 1.7), 3.0, 7.0))
+                dr_ = 1 if (species or "sycamore", 1) in trees_mod.CROWN_CELL else 0
+                sh_u = float(tkc_.get("under_shade", 0.62))
+                tint_u = [tuple(c_ * k_ for c_ in (0.92, 0.95, 0.88)) for k_ in (sh_u, sh_u, sh_u + 0.18, sh_u + 0.18)]
+                _card(lay.mesh("Trees", "veg_crowns", x, y), P, (x, y, z - 0.15), tgt, np.array([0.0, 0.0, 1.0]), w_u, h_u + 0.15,
+                      crown_rect(species or "sycamore", dr_), mass=(x, y, z + h_u / 2), up_weight=0.45, tint=tint_u,
+                      trim=trees_mod._trim_of("veg_crowns", crown_rect(species or "sycamore", dr_), trees_mod.CROWN_GX, trees_mod.CROWN_GY))
+                self.stats["tree_kinds_undergrowth"] = self.stats.get("tree_kinds_undergrowth", 0) + 1
+            self._tree_hull(lay, x, y, z, P, cx, cy, max(cb, min(cb_hull, top - 1.0)), top, rad, tr, trunk=not veg or d_c < 25.0)
             return
 
         def ring(zr, r_, n, jit=0.18):
@@ -8829,6 +8934,61 @@ class Scenery:
                 base_a, base_b = P(cx + side[0], cy + side[1], top), P(cx - side[0], cy - side[1], top)
                 lay.look("Trees", leaf, x, y, [base_a, base_b, tip], np.array([0, 0, 1.0]), corners=False)
                 lay.look("Trees", leaf, x, y, [base_b, base_a, tip], np.array([0, 0, -1.0]), corners=False)
+
+    def _tree_kind_form(self, x, y, h, species):
+        """The tree kind's form for a tree at (x, y) (pipeline/tree_kinds.py), or None with scenery.tree_kinds off.
+        Stats: tree_kinds_by_kind (trees per kind and basis), tree_kinds_dropped (film 'none' runs)."""
+        tkc = self.c.get("tree_kinds") or {}
+        if not tkc.get("enabled", False):
+            return None
+        if getattr(self, "_tk", None) is None:
+            path = getattr(self, "work", self.root) / tkc.get("data", "data/tree_kinds.csv")
+            self._tk = tree_kinds.TreeKinds.load(path)
+            self.stats["tree_kinds_rows"] = len(self._tk)
+            # the drawings the texture step writes (config/materials.yaml settings.tree_form_v3): the low trunk matches them
+            import leafart
+            mp_ = self.root / "config/materials.yaml"
+            if mp_.exists():
+                leafart.FORM_V3[0] = bool(((yaml.safe_load(mp_.read_text(encoding="utf-8")) or {}).get("settings") or {})
+                                          .get("tree_form_v3", False))
+        d_c, i_c = self._hull_kd.query((x, y))
+        d_edge = float(d_c - self.half[i_c])
+        side = "L" if (x - self.pe[i_c]) * self.le[i_c] + (y - self.pn[i_c]) * self.ln[i_c] > 0 else "R"
+        row = self._tk.at(float(self.st[i_c]), side)
+        cd = getattr(self, "_canopy_dense", None)
+        wood = bool(cd is not None and sample_arr(cd["D"], cd["T"], x, y) > 0.55)
+        trng = np.random.default_rng(int(abs(x) * 7477 + abs(y) * 2081) % (2 ** 32))
+        f = tree_kinds.form(row, trng, species or "sycamore", d_edge, tkc, woodland=wood, species_ok=tuple(SPECIES))
+        if f["species"] not in SPECIES:
+            f["species"] = species or "sycamore"
+        if f["species"] in tree_kinds.STRONG and not (row is not None and f["species"] in
+                                                       tree_kinds._named_species(row, tuple(SPECIES))):
+            # a species that stands out (copper beech, cordyline...) where no film row on this side names it: a common
+            # broadleaf instead (coordinator review 17 Dec 2026, Union Mills)
+            f["species"] = tree_kinds.pick(trng, tree_kinds.BROADLEAF_MIX)
+            f["strong_swapped"] = True
+        elif f["species"] in tree_kinds.STRONG:
+            # a species that stands out, named by the run: at most one per strong_per_m of the run and side
+            n_ = getattr(self, "_tk_strong", None)
+            if n_ is None:
+                n_ = self._tk_strong = {}
+            key_ = (row["station_from_m"], row["side"], f["species"])
+            span_ = float(row["station_to_m"]) - float(row["station_from_m"])
+            cap_ = max(1, int(span_ // float(tkc.get("strong_per_m", 200))))
+            if n_.get(key_, 0) >= cap_:
+                f["species"] = tree_kinds.pick(trng, tree_kinds.BROADLEAF_MIX)
+                self.stats["tree_kinds_strong_capped"] = self.stats.get("tree_kinds_strong_capped", 0) + 1
+            else:
+                n_[key_] = n_.get(key_, 0) + 1
+                self.stats["tree_kinds_strong_drawn"] = self.stats.get("tree_kinds_strong_drawn", 0) + 1
+        if f.get("strong_swapped"):
+            self.stats["tree_kinds_strong_swapped"] = self.stats.get("tree_kinds_strong_swapped", 0) + 1
+        st_ = self.stats.setdefault("tree_kinds_by_kind", {})
+        k_ = f"{f['kind']}/{f['basis']}"
+        st_[k_] = st_.get(k_, 0) + 1
+        if f["drop"]:
+            self.stats["tree_kinds_dropped"] = self.stats.get("tree_kinds_dropped", 0) + 1
+        return f
 
     def _ivy_at(self, x, y, i_c):
         """True where a film row on this side of the road names ivy in its note (data/roadside_survey.csv; SEEN: 2023
