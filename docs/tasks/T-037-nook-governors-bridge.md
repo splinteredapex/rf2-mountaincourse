@@ -8,9 +8,9 @@ status: ready
 depends: [T-009]
 owner:
 branch:
-needs_chris:
+needs_chris: card - Nook to Governor's is drawn on the A18, the real course is the lane beside it. Move the course (B) or draw the A18 alongside (A)? And which road did the 13 and 16 Dec car laps drive there?
 validated_by: Chris's drive through it
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 ## Objective
@@ -38,3 +38,4 @@ Chris, 17 Dec: "We drive down through the Nook but turn off for the Nook is actu
 - 2026-12-17: opened from Chris's feedback on 0.36.0
 - 2026-12-17: ready. MAP (same extract; plans nook.png and governors-bridge.png): the A18 meets a full roundabout at about 59,850 m; the course leaves it for the old hairpin road, closed with bollards at 59,873 m and 59,982 m, and joins Glencrutchery Road at a mini roundabout at about 60,007 m. Glencrutchery Road itself runs straight between the two roundabouts, about 95 m, above the dip. Governor's Road leaves south at the mini roundabout. Check first whether the model has that road: it may be why the A18 'feels like it doesn't exist'
 - 2026-12-17: ready. Photos: four, 2012 to 2015 (work/refpack/photos/nook-governors), one of the mini roundabout on Glencrutchery Road. The films are the source here
+- 2026-12-18: ready. Brief by a research session, checked by the coordinator: work/junction_briefs/nook-governors.md (private; frames beside it). MAIN FINDING, SEEN in the 2023 onboard (59,530 and 59,820 m), the 2022 car film (59,510-59,530) and the map sheets work/refpack/lap/59500.png and 59750.png: from the Nook (about 59,560 m) to the Governor's roundabout (about 59,845 m) our centre line is OSM's A18 Bemahague Road. The real course turns right off the A18 at the Nook onto the lane OSM calls Old Bemahague Road, 6 to 25 m west of our line, with a kerbed planted island between the two; the lane has edge lines, no centre line, and is narrower (ESTIMATED 5.5-6.5 m; we build 7.3 m with a crown). So 'the A18 feels like it doesn't exist' because the course is drawn on it. Two ways: A draw a second road east of the course as the A18 (no line change, but both roads then sit about 6-25 m east of the truth); B move the course onto the lane for about 290 m (line and heights change; Chris's car runs very likely drove the A18, so nothing is measured on the lane). Road-line change: Chris decides; nothing changed meanwhile. Also: mini roundabout at 60,007 m and the roundabout's arms are thin or missing.

@@ -371,7 +371,7 @@ def pbr_scenery(build, name, e, mat_dirs=None):
     return {**e, "pbr_std": {"albedo": alb, "overlay": m("albedoAltMap", "ALBEDOALTMAP", "ALBEDOALTUV"),
                              "mr": m("metalRoughMap", "METALLICROUGHNESSMAP", "METALROUGHUV"),
                              "cutout": "CUBETF_CHROMAKEY" in (slots["albedoMap"].get("Flags") or []),
-                             "vcol": "VERTEXCOLOR" in on, "tint": adj.get("AlbedoTint", [1, 1, 1, 1])[:3]}}
+                             "vcol": pf.get("VERTEXCOLOR", "@Undef") != "@Undef", "tint": adj.get("AlbedoTint", [1, 1, 1, 1])[:3]}}
 
 
 def triple_screens(w, h, eye, angle, bezel):
