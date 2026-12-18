@@ -168,14 +168,19 @@ def c(*hexes):
 
 
 # ----------------------------------------------------------------------------- detail generators
-def tarmac_grain(shape, size_m, rng, chip_mm=10, binder=0.42, light_chips=0.06):
-    """UK hot-rolled asphalt / surface dressing: packed angular chips in dark binder."""
+def tarmac_grain(shape, size_m, rng, chip_mm=10, binder=0.42, light_chips=0.06, tone_sd=0.13, light_gain=1.7):
+    """UK hot-rolled asphalt / surface dressing: packed angular chips in dark binder.
+    tone_sd: spread of the chips' brightness; light_gain: how much brighter the light_chips share is (the white
+    speckle). The defaults draw the grain of 0.36.0; T-040 (settings.tarmac_grain_t040) lowers both for the road.
+    The random draws do not depend on them, so the chips stay where they were."""
     W, H = size_m
     n = int(W * H / (chip_mm / 1000) ** 2 * 0.55)
     f1, f2, idx, npts = cells(shape, size_m, n, rng, jitter=1.0)
     edge = np.clip((f2 - f1) / (chip_mm / 1000 * 0.35), 0, 1)
     tone = rng.normal(1.0, 0.13, npts)
-    tone[rng.random(npts) < light_chips] *= 1.7
+    if tone_sd != 0.13:
+        tone = 1.0 + (tone - 1.0) * (tone_sd / 0.13)
+    tone[rng.random(npts) < light_chips] *= light_gain
     warm = rng.normal(0, 0.03, npts)
     chip = tone[idx]
     gap = edge ** 0.6

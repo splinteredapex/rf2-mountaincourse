@@ -4,7 +4,7 @@ title: Worn and discoloured road paint
 lane: road
 sections: [all]
 priority: 1
-status: merged
+status: checked
 depends: []
 owner:
 branch: junction-followups
@@ -34,3 +34,4 @@ Chris, 17 Dec: "Line paintings are too perfect: we need to add some general wear
 - 2026-12-17: opened from Chris's feedback on 0.36.0
 - 2026-12-18: claimed by junction follow-ups agent
 - 2026-12-18: merged. Merged by the coordinator (18 Dec; into 0.38.0). Switch markings.worn (config/track.yaml; false restores the clean paint after textures.py --only line_). Texture: grime, worn blotches, chips, cracks, bleached patches on the yellow (about 12 % darker, about 8 % of the area worn). By stretch: data/paint_wear.csv, 21 stretches (11 SEEN with film and time, 10 ESTIMATED): towns and villages worn, the Mountain and the junctions repainted for the races crisp. No triangles added; textures +8.4 MB. In the game: the texture wear is certain (same shader and base map); the stretch wear is vertex colour on the paint's legacy shader, ESTIMATED likely. Pictures: work/worn_paint_t041/cmp_<station>.jpg. Reason in docs/windows-findings.md. Wear levels are first guesses; the 2022 film is April, before the race-week repaint.
+- 2026-12-18: checked. In 0.38.0 (built 18 Dec, not exported) and reviewed (docs/reviews/review-v0.38.0.md). Not validated: nothing seen in the game.

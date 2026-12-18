@@ -1,0 +1,46 @@
+---
+id: T-059
+title: 'Course ground beyond 13 km: a coarse fill, not the full ground'
+lane: far
+sections: [all]
+priority: 1
+status: in-progress
+depends: []
+owner: far-ground agent
+branch: far-ground
+needs_chris:
+validated_by: the build's draw budget, then an fps run
+updated: 2026-12-18
+---
+
+## Objective
+
+Bring the busiest view back inside the triangle budget without giving up the 40 km far view. In 0.38.0 the far clip
+plane went from 13 km to 40 km (T-052) and the course's own ground, which has no draw distance, is now drawn 13 to 40 km
+away as well: +185,008 triangles and about +160 objects at Quarterbridge (2,000 m: 1,517,366 against 1,500,000),
++207,000 at Ramsey (SEEN: `draw_budget.csv` of 0.37.0 and 0.38.0, kind Terrain).
+
+## Start from
+
+- `pipeline/rf2_files.py`: ground instances are written with no LODIn / LODOut; `draw_budget` counts Terrain to the far clip
+- `pipeline/horizon.py` `near_cover`: the far land has a hole where the course ground is (1.2-1.5 km each side of the road),
+  so simply cutting the ground at 13 km would show the sea sheet through a strip 2.5-3 km wide
+- The plan: a coarse fill of that hole (far-land cells, far-land material, sunk like the rest), drawn only from about
+  13 km (LODIn), and the Terrain pieces given LODOut at the same distance. ESTIMATED: about 15,000 triangles for the lap
+- Check that LODOut on a ground piece (CollTarget and HATTarget) is safe: the car is never on ground 13 km away, and
+  collidable walls have carried LODOut in driven builds; say what is SEEN and what is ESTIMATED
+- Fallback already there: `far_view.enabled: false` (13 km clip, layout files only)
+- `docs/far-view.md`, `docs/performance.md`, `docs/changes/CHANGES_v0.38.0.md`
+
+## Acceptance
+
+- [ ] Worst view (Full) back to within 30,000 triangles of 0.37.0's 1,315,154 with `far_view` on; Ramsey likewise
+- [ ] Far renders from Windy Corner, Creg-ny-Baa and Bray Hill: no hole, no sea showing through, no visible step at 13 km
+- [ ] A switch restores 0.38.0's behaviour; the budget count follows what the scene file does
+- [ ] Validated by: the build's draw budget, then an fps run
+
+## Log
+
+- 2026-12-18: opened by the coordinator from the 0.38.0 build (over budget at 2,000 m, Full detail)
+- 2026-12-18: claimed by far-ground agent
+- 2026-12-18: review of 0.38.0: all 494 Terrain instances are CollTarget=False HATTarget=False, so LODOut cannot touch collision. The cost that matters is objects: 874 -> 1,042 at 2,000 m (+19 %), an ESTIMATED 0.5-2 ms a frame on the rig's CPU. Acceptance tightened: within 30,000 triangles and 30 objects of 0.37.0. From the Mountain no ground piece lies 13-40 km away. Sent to the session.

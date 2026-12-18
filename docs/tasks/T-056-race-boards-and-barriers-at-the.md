@@ -4,11 +4,11 @@ title: Race boards and barriers at the junction mouths, against the 2023 film
 lane: edge
 sections: [1A, 2A, 3B]
 priority: 1
-status: merged
+status: checked
 depends: []
 owner:
 branch: boards-trees
-needs_chris: 'card 3 - keep the race barriers across junction mouths as the film has them, or open the mouths?'
+needs_chris:
 validated_by: Chris's drive
 updated: 2026-12-18
 ---
@@ -35,3 +35,5 @@ The review of 0.37.0: from the driver's eye, race boards and barriers still cove
 - 2026-12-18: opened by the coordinator from the plan of `docs/reviews/review-v0.37.0.md`
 - 2026-12-18: claimed by boards and trees agent
 - 2026-12-18: merged. Merged by the coordinator (18 Dec, commit 1fd727e of branch boards-trees; into 0.38.0). Switch race_day.mouth_fixes (config/dressing.yaml; false = the 0.37.0 rows); the survey CSVs are not edited, each fix matches one row. Quarterbridge: left fence ends at the pub corner (1,973, was 1,988), right fence 1,948-1,960 beside the first disc. Braddan: left railings bare 2,648-2,698. Ballacraine: yellow barriers across the St John's arm 9 m back; a duplicate row and a 'boards across mouth' row dropped; navy boards right 12,240-12,272 added. Signpost: one black bale and one white block. Kirk Braddan and Parliament Square kept. docs/junctions/race-barriers-t056.md; pictures work/boards_t056/final_t056.jpg. Left: the HONDA fence at 12,279-12,312 is not drawn (the hotel's footprint reaches the road edge: objects lane); a yellow run on the right at 38,170 in Parliament Square where the film shows footway.
+- 2026-12-18: merged. DECIDED by Chris on a card, 18 Dec: keep the boards and barriers where the race film times them (as built in 0.38.0); mouths not opened further.
+- 2026-12-18: checked. In 0.38.0 (built 18 Dec, not exported) and reviewed (docs/reviews/review-v0.38.0.md). Not validated: nothing seen in the game.
