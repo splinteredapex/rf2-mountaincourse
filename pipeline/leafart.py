@@ -663,6 +663,36 @@ FORM_V3 = [True]
 CONIFER_V2 = [False]
 CONIFER = dict(dense_half_w=0.82, pal_lift=1.15)
 V3 = dict(MASS=0.78, FLAT=0.14, SPACING=0.47, GAP=0.7, SHADE=0.72, LOW_FORK=0.30, LOW_RX=0.97)
+# Open crowns (T-074, 18 Dec 2026; config/course.yaml scenery.crown_open, set by textures.py). Chris's drive of 0.39.1:
+# "Trees look like interlocking slats now." MEASURED in the 0.39.1 crown atlas (work/trees_r3_t074): the v3 broadleaf
+# drawings fill 0.82-0.90 of their own outline (convex hull, alpha >= 191; 0.36.0: 0.65-0.80), so each crossed card is a
+# near-solid board and the straight line where two boards cross, and each board's own light, show; and 14 of the 32 cells
+# are cut flat by the cell's edge (hawthorn's woodland-edge drawing on 341 of 1,024 rows at its right side, sycamore's on
+# 139 at its left), a straight-sided leaf sheet. SEEN in the stills of 0.39.1 (Glen Helen 13,870 m R, Braddan 2,287 m R,
+# Ballaspur 12,717 m R): vertical straight steps in tone across the crowns, and pale flat sheets at a glancing angle.
+#   gap: the v3 gap (holes through the crown, masses dropped by the low-frequency window field) times this, at most
+#        gap_max; interior: the dark fill behind the masses drawn at this share of its density, so the holes between
+#        masses go through the card and the crossed cards behind fill them, as one volume, not one board.
+#   border: every leaf with a texel within this share of the cell of its edge (inside the pad) is left out whole, so no
+#        drawing is cut straight by its cell; the crown's outline is leaf-shaped all round.
+# ESTIMATED: every number. False = the 0.39.1 drawings.
+OPEN = [False]
+OPEN_K = dict(gap=2.2, gap_max=0.6, interior=0.45, border=0.03)
+
+
+def leaf_border(cv, share, pad=6 / 512):
+    """Open crowns (T-074): leave out whole every leaf (cv.ids) with a texel within `share` of the cell of its edge, inside
+    the atlas pad (trees.PAD, which the atlas clears), and anything else drawn there (limbs), so the drawing's outline is
+    leaf-shaped all round instead of cut straight by the cell."""
+    n = cv.cov.shape[0]
+    b = int(math.ceil((pad + share) * n))
+    edge = np.zeros(cv.cov.shape, bool)
+    edge[:b], edge[-b:], edge[:, :b], edge[:, -b:] = True, True, True, True
+    hit = np.unique(cv.ids[edge & (cv.cov > 0)])
+    hit = hit[hit > 0]
+    drop = (np.isin(cv.ids, hit) | edge) & (cv.cov > 0)
+    cv.cov[drop] = 0
+    return int(drop.sum())
 
 
 def _blur(a, s):
@@ -728,9 +758,13 @@ def crown_v2(species, sp, rng, n, variant=0, bark=(62, 52, 44)):
     CY = n * 0.5
     v3 = bool(FORM_V3[0])
     low = v3 and bool(variant)
+    opn = v3 and bool(OPEN[0])
     if v3:                                                            # rounder, denser crowns of smaller clumps (V3)
         F = dict(F, mass=(F["mass"][0] * V3["MASS"], F["mass"][1] * V3["MASS"]), flat=min(F["flat"] + V3["FLAT"], 1.0),
                  gap=F["gap"] * V3["GAP"], ao=F["ao"] * V3["SHADE"], under=F["under"] * V3["SHADE"])
+    if opn:                                                           # T-074: holes through the crown, whole leaves at the rim
+        F = dict(F, gap=min(F["gap"] * float(OPEN_K["gap"]), float(OPEN_K["gap_max"])))
+        cv.ids = np.zeros((n, n), int)
     if low:                                                           # v3 second drawing: leaves from the foot to the top
         RX *= V3["LOW_RX"] * rng.uniform(0.94, 1.0)
         RY = n * 0.475
@@ -778,6 +812,11 @@ def crown_v2(species, sp, rng, n, variant=0, bark=(62, 52, 44)):
         r = rng.uniform(r_lo, r_hi) * (1.15 - 0.3 * max(v, 0))          # smaller masses low down
         if low and v > 0.55:                                          # the foot of a woodland-edge tree: a skirt of small
             r *= 0.8                                                  # boughs and young growth down to the ground
+        if opn:                                                       # T-074: a mass near the cell's edge is drawn smaller, so
+            room = min(x, n - x, y, n - y) - n * (6 / 512 + float(OPEN_K["border"]))   # none is cut straight by it and the
+            r = min(r, max(room, 0.0) / (1.25 * 1.34))               # rim is small clumps (the leaves' reach: 1.25 x 1.34 r)
+            if r < r_lo * 0.25:
+                continue
         if all((x - c[0]) ** 2 + (y - c[1]) ** 2 > ((V3["SPACING"] if v3 else 0.62) * (r + c[2])) ** 2 for c in cand):
             cand.append((x, y, r))
     # trunk fork and primary limbs, each toward a sector of the crown
@@ -813,7 +852,8 @@ def crown_v2(species, sp, rng, n, variant=0, bark=(62, 52, 44)):
     # deep interior: dark leaves behind the masses, with holes (sky) by the species' gap
     for x, y, rx, ry, z, tp, h in masses:
         if rng.random() > F["gap"]:
-            bough(cv, spr, pal * 0.30, rng, x + rng.normal(0, rx * 0.2), y + ry * 0.25, rx * 0.8, ry * 0.7, -1.0, dens=0.45 * dens, top=0.2)
+            bough(cv, spr, pal * 0.30, rng, x + rng.normal(0, rx * 0.2), y + ry * 0.25, rx * 0.8, ry * 0.7, -1.0,
+                  dens=0.45 * dens * (float(OPEN_K["interior"]) if opn else 1.0), top=0.2)
     for x, y, rx, ry, z, tp, h in sorted(masses, key=lambda m: m[4]):
         p = pal * np.array([1 + h, 1.0, 1 - h * 1.5]) * rng.uniform(0.92, 1.06)
         bough(cv, spr, p, rng, x, y, rx, ry, z, dens=dens, top=tp, ragged=0.34)
@@ -824,6 +864,8 @@ def crown_v2(species, sp, rng, n, variant=0, bark=(62, 52, 44)):
                  CY + math.sin(a) * RY * rng.uniform(0.7, 1.1), 1.2, 0.5, np.array([0.50, 0.48, 0.44]))
     if sp.get("flowers") and V2_FIX.get("flowers"):
         _flower_heads(cv, rng, sp)
+    if opn:
+        leaf_border(cv, float(OPEN_K["border"]))
     crown_occlusion(cv, top_y, bot_y, F["ao"], F["under"])
     if sp.get("flowers") and not V2_FIX.get("flowers"):
         _flowers(cv, rng, sp)

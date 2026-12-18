@@ -249,6 +249,11 @@ def build(mat, e):
 
 for mat in bpy.data.materials:
     build(mat, spec["materials"].get(mat.name))
+    if spec.get("cull_cards") and mat.name.split(".")[0].startswith("veg_"):
+        # --cull-cards (T-074): the leaf cards are written double-sided (pipeline/trees._card: two faces, each with its own
+        # normals), and the game culls back faces, so only the face turned to the eye is lit. Unculled, Blender draws both
+        # coplanar faces and shades the far one with its normal flipped, which hides how the cards' normals light them.
+        mat.use_backface_culling = True
 
 # what casts (--draw game): only the objects whose .scn level casts at the Shadows setting within MaxShadowRange;
 # shadow hulls (ShadowObject) cast and are not seen. Without these keys every object casts (the renders before 13 Dec).

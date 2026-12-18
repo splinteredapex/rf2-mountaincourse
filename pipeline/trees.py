@@ -360,6 +360,18 @@ CUTS = {}
 HULL = [0]
 
 
+def trim_file(scenery_cfg):
+    """The leaf-card trim file (repo-relative) the scenery config's drawings go with: scenery.crown_open.trim_file while
+    crown_open is on (T-074: the open crowns sit inside their cells, so their boxes and corner cuts are their own), else
+    scenery.leaf_card_trim.file (data/atlas_trim.json, the 0.39.1 drawings). Shared by pipeline/scenery.py (the cards),
+    pipeline/textures.py (the build's stop on a stale box) and tools/atlas_trim.py --draw (which file it renews)."""
+    sc = scenery_cfg or {}
+    co = sc.get("crown_open") or {}
+    if co.get("enabled", False) and co.get("trim_file"):
+        return str(co["trim_file"])
+    return str((sc.get("leaf_card_trim") or {}).get("file", "data/atlas_trim.json"))
+
+
 def load_trim(path):
     """Fill TRIM (and CUTS) from data/atlas_trim.json; empty when the file is missing."""
     import json
@@ -422,13 +434,15 @@ def _trim_of(atlas_, rect, gx, gy):
     return (1.0 - fx1, fy0, 1.0 - fx0, fy1) if u0 > u1 else t
 
 
-def _card(mesh, P, centre, right, up, w, h, rect, zoff=0.0, mass=None, up_weight=1.0, tint=None, trim=None, cuts=None):
+def _card(mesh, P, centre, right, up, w, h, rect, zoff=0.0, mass=None, up_weight=1.0, tint=None, trim=None, cuts=None,
+          round_k=None):
     """Double-sided vertical/tilted quad, centre at the bottom-middle when zoff=0 else centred.
     Shading (12 Dec, pipeline/normals.py card_normal): each face keeps its own normal, turned part of the way
     out from `mass` (world point: the middle of the crown or clump; default the card's own foot) and up by
     up_weight, so the cards of one crown or clump are lit more alike.
     trim: (fx0, fy0, fx1, fy1) shares of the card kept (TRIM); UVs, normals and a per-corner tint as on the full card.
-    cuts: corners cut off the trimmed box ([(corner, a, b)], _cuts_of): the card is then a 5-8 sided polygon."""
+    cuts: corners cut off the trimmed box ([(corner, a, b)], _cuts_of): the card is then a 5-8 sided polygon.
+    round_k: how far the normals turn toward "out of the mass and up" (normals.card_normal; None = scenery.card_round)."""
     u0, v0, u1, v1 = rect
     c = np.asarray(centre, float)
     a = c - right * w / 2 + up * zoff * h
@@ -440,7 +454,7 @@ def _card(mesh, P, centre, right, up, w, h, rect, zoff=0.0, mass=None, up_weight
     if trim is None:
         pts = [P(*q) for q in world]
         for sgn in (1.0, -1.0):
-            mesh.face(pts, nrm * sgn, uv, tint=tint, vn=card_normal(world, c if mass is None else mass, up_weight, nrm * sgn))
+            mesh.face(pts, nrm * sgn, uv, tint=tint, vn=card_normal(world, c if mass is None else mass, up_weight, nrm * sgn, round_k))
         return
     fr = card_outline(trim, cuts)
 
@@ -455,7 +469,7 @@ def _card(mesh, P, centre, right, up, w, h, rect, zoff=0.0, mass=None, up_weight
     if isinstance(tint, list) and len(tint) == 4:
         tint_t = [tuple(float(x_) for x_ in bl(tint, fx, fy)) for fx, fy in fr]
     for sgn in (1.0, -1.0):
-        vn = card_normal(world, c if mass is None else mass, up_weight, nrm * sgn)
+        vn = card_normal(world, c if mass is None else mass, up_weight, nrm * sgn, round_k)
         vn_t = []
         for fx, fy in fr:
             n_ = bl(vn, fx, fy)
@@ -489,6 +503,17 @@ def _card_tint(tint, nr, trng):
         return t
     d = float(trng.normal(0.0, h))
     return (min(t[0] * (1 + d), 1.0), t[1], min(t[2] * (1 - 1.5 * d), 1.0))
+
+
+# Open crowns (T-074, scenery.crown_open; set by pipeline/scenery.py). Chris's drive of 0.39.1: "Trees look like interlocking
+# slats now." SEEN in the stills (Braddan 2,287 m R, Ballaspur 12,717 m R, Glen Helen 13,870 m R): straight vertical steps
+# in tone across the crowns, where two crossed crown cards meet. Each card was lit by its own face normal (turned only
+# scenery.card_round, 0.45, toward the crown's middle) and took its own hue (form v2 hue_card), so the two sides of the
+# line where the cards cross differ. CROWN_ROUND: the crown cards' turn instead (None = card_round, as 0.39.1); at about 1 and
+# over the cards of one crown are lit as one rounded mass and agree where they cross. CROWN_HUE False: every card of a
+# crown takes the tree's own tint (the per-card draw is still made, so nothing else on the tree moves).
+CROWN_ROUND = [None]
+CROWN_HUE = [True]
 
 
 def _mirrored(rect):
@@ -545,6 +570,8 @@ def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top
         if nr.get("mirror") and trng is not None and trng.random() < 0.5:
             rect = _mirrored(rect)
         ct = _card_tint(tint, nr, trng)
+        if not CROWN_HUE[0]:
+            ct = tuple(tint) if tint is not None else (1.0, 1.0, 1.0)
         if nr.get("shade") is not None:
             lo_, hi_ = nr["shade"]
             ct = [tuple(min(c_ * k_, 1.0) for c_ in ct) for k_ in (lo_, lo_, hi_, hi_)]
@@ -553,7 +580,8 @@ def crown_cards(far_mesh, near_mesh, P, rng, species, cx, cy, z, h, rad, cb, top
             continue
         _card(far_mesh, P, (cx, cy, base), right, up, w_k, h_k, rect,
               mass=(cx, cy, (cb + top) / 2), up_weight=0.45, tint=ct if (tint is not None or nr.get("shade") is not None) else None,
-              trim=_trim_of("veg_crowns", rect, CROWN_GX, CROWN_GY), cuts=_cuts_of("veg_crowns", rect, CROWN_GX, CROWN_GY))
+              trim=_trim_of("veg_crowns", rect, CROWN_GX, CROWN_GY), cuts=_cuts_of("veg_crowns", rect, CROWN_GX, CROWN_GY),
+              round_k=CROWN_ROUND[0])
     if near_mesh is None or species not in CLUSTER_CELL:
         return
     crect = cell_rect(CLUSTER_CELL[species])                      # 4 x 4 atlas

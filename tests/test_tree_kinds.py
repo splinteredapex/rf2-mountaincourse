@@ -96,13 +96,14 @@ def test_config_switch_on_with_comment():
     assert s["tree_form_v3"] is True
 
 
-def _crown(name, variant, v3, n=128):
-    old = leafart.FORM_V3[0]
+def _crown(name, variant, v3, n=128, open_=False):
+    old = leafart.FORM_V3[0], leafart.OPEN[0]
     leafart.FORM_V3[0] = v3
+    leafart.OPEN[0] = open_                         # T-074 crown_open: off here, the v3 drawings as T-015 made them
     try:
         return trees.crown_texture(name, np.random.default_rng(5), n=n, variant=variant)
     finally:
-        leafart.FORM_V3[0] = old
+        leafart.FORM_V3[0], leafart.OPEN[0] = old
 
 
 def test_v3_second_drawing_has_leaves_to_the_foot():

@@ -159,13 +159,19 @@ def main():
     ap.add_argument("textures", nargs="?", default=None, help="a build's textures folder (not with --draw)")
     ap.add_argument("--draw", action="store_true", help="draw the atlases here (the build's settings) instead of reading DDS")
     ap.add_argument("--config", default=None, help="--draw: the course config (scenery.conifer_form); default config/course.yaml")
-    ap.add_argument("--out", default=str(ROOT / "data/atlas_trim.json"))
+    ap.add_argument("--out", default=None, help="default: the file the course config's drawings go with (trees.trim_file: "
+                    "data/atlas_trim_open.json with scenery.crown_open on, else data/atlas_trim.json)")
     ap.add_argument("--margin", type=float, default=0.02)
     ap.add_argument("--alpha", type=int, default=8)
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     if not a.draw and not a.textures:
         ap.error("give a textures folder or --draw")
+    if a.out is None:
+        import yaml
+        import trees
+        cfg_ = yaml.safe_load((Path(a.config) if a.config else ROOT / "config/course.yaml").read_text(encoding="utf-8")) or {}
+        a.out = str(ROOT / trees.trim_file(cfg_.get("scenery") or {}))
     if a.draw:
         drawn = draw_atlases(a.config)
         src = f"tools/atlas_trim.py --draw{' --config ' + a.config if a.config else ''}"

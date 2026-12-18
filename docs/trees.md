@@ -285,3 +285,55 @@ spread). Not tuned: fill tuning waits for the fps run (T-002), now on woods that
 build. With the switch on a section build draws the lap's trees (the same raster, places and reach), so a section's
 leaf area should now predict the lap's away from the section's ends (ESTIMATED until a lap build is compared).
 Build time: section 13.0-14.5 km 66 s off, 66 s on.
+
+## Round 3: crowns read as interlocking slats (T-074, 18 Dec 2026)
+
+Chris, drive of 0.39.1: "Trees look like interlocking slats now." He did not say it of 0.36.0. Switch:
+`scenery.crown_open` in `config/course.yaml` (on; `enabled: false` = the 0.39.1 crowns: drawings, normals, hue and
+`data/atlas_trim.json`). Work files (private): `work/trees_r3_t074/`.
+
+**What the evidence shows.**
+
+| Cause tested | Evidence | Verdict |
+| --- | --- | --- |
+| Near-solid crown drawings: each card a board of leaves, so the line where crossed cards meet shows | MEASURED, crown atlas (DDS) of each lap: broadleaf drawings fill 0.82-0.90 of their own outline (convex hull, alpha >= 191) in 0.39.1, 0.65-0.80 in 0.36.0 (mean of all cells 0.78 against 0.68) | Supported |
+| Drawings cut straight by their cell | MEASURED: 14 of 32 crown cells of 0.39.1 have leaves on the cell's cut line; hawthorn's woodland-edge drawing (cell 27, the `wood_full` runs at 12,660-12,811 R) on 341 of 1,024 rows at its right side, sycamore's on 139 at its left. SEEN: straight vertical leaf edges against the sky, Braddan 2,288 m R offline render of 0.39.1-style crowns; vertical lines in the crowns of the still at 12,717 m R | Supported |
+| Each card lit as one flat plane, so two crossed cards differ in tone along their common line | SEEN in the stills: straight vertical steps in tone across crowns (2,287 m R `c005_009`, 12,717 m R `c012_029`, 13,870 m R `c013_013`). COMPUTED: with `card_round` 0.45 the normals of two cards crossing at 90 degrees, at their common line, are 64 degrees apart | Supported by the stills; NOT shown by the offline renderer (below) |
+| Per-card hue (form v2 `hue_card`) since the game draws vertex colour (0.37.0) | A tone step at the same lines; 0.36.0 drew no vertex colour (docs/pbr-materials.md) | Plausible, not separable in the stills |
+| Straight-edged shadows of the shadow hulls on crown cards | SEEN offline: diagonal and polygonal dark wedges on crowns at 13,850 m; the diagonal streaks go at `--shadows low` (TreeDapple dropped), the wedges stay | Contributes; not changed here (T-038) |
+| Mip-mapping, shadow-casting cards, too few cards | Crowns cast no shadow (no ShadowCaster on Trees in the .scn); mips not modelled offline | Not tested |
+
+The offline renderer does show the slats (0.39.1 lap at 13,866 m R, `r391_13866.png`): straight vertical edges, pale flat
+sheets, polygonal shadow wedges. It does not show the normals' part: renders with `card_round` 1.2 and 4 differ by 1.5
+grey levels on average, and `--cull-cards` (new: back faces of the leaf cards culled, as the game does) changes little.
+Blender lights the cards with its own sun and sky, not the game's IBL and translucency, so judge the lighting in the game.
+
+**Now** (ESTIMATED: every number):
+
+- Crown atlas (`pipeline/leafart.py` `OPEN`, set by `textures.leaf_settings`): the v3 gap x `gap` 4 (at most 0.6), the dark
+  fill behind the masses at `interior` 0.25 of its density, so the holes go through the card and the crossed cards behind
+  fill them; a mass near the cell's edge drawn smaller (its leaves' reach, 1.25 x 1.34 of its radius, inside `border`) and
+  any leaf with a texel within `border` (0.03 of the cell) of the cell's edge left out whole (`leafart.leaf_border`).
+  MEASURED on the lap-scale atlas (1,024 px cells, eight cells): fill in the outline 0.867 -> 0.796, texels on the cut
+  lines 1,337 -> 0. Cones, pines and the clusters are not changed.
+- Cards (`pipeline/trees.py` `CROWN_ROUND`, `CROWN_HUE`, set by `pipeline/scenery.py`): the crown cards' and the
+  undergrowth cards' normals turned `card_round` 3 toward "out of the crown and up" (22 degrees apart where two cards
+  cross, 64 before); every card of a crown takes the tree's own tint (`card_hue: false`; the per-card draw is still made, so
+  nothing else on the tree moves).
+- Trim: the open drawings have their own boxes and corner cuts, `data/atlas_trim_open.json` (`crown_open.trim_file`;
+  `tools/atlas_trim.py --draw` writes the file the config's switch points at; the texture build checks that file).
+
+**Cost** (section builds with the same code, switch off -> on; `tools/alpha_cost.py`, screens):
+
+| Station | Section | Leaf area off | on | Triangles off / on |
+| --- | --- | --- | --- | --- |
+| 2,000 | 1.60-2.80 km | 10.904 | 10.384 | 223,766 / 223,750 |
+| 2,250 | 1.60-2.80 km | 10.574 | 10.076 | 207,888 / 207,872 |
+| 13,500 | 13.20-14.10 km | 15.323 | 14.590 | 235,710 / 235,710 |
+| 13,850 | 13.20-14.10 km | 12.786 | 12.261 | 118,376 / 118,376 |
+
+Down 4-5 % (the open drawings' boxes are tighter). The section figures are not the lap's: 0.39.1 predates stable woods.
+
+**To check in the game:** crowns at Braddan (2,250-2,600 m both sides), Ballaspur (12,600-12,800 m R) and Glen Helen
+(13,500-13,900 m R): no straight vertical steps in tone or straight-cut leaf edges, light coming through the crowns. If
+slats remain, set Shadows to Low at Glen Helen: if they mostly go, the shadow hulls are the rest of it (T-038).
