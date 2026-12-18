@@ -107,7 +107,7 @@ game stills, a film or Sentinel-2. **Estimated** = a fit or a guess.
 
 | Switch | File | What it does |
 | --- | --- | --- |
-| `pbr.scenery.moor_ground_legacy` | `config/materials.yaml` | scrub, moor_grass, moor_verge back on the legacy two-stage shader: the 4096 px moor mosaic over 256 m times vertex colour (seen drawing in 0.19.2). moor_bank and moor_earth stay IBL. Textures: about -17.8 MB (their `_Alb` and `_Ova` maps go) |
+| `pbr.scenery.moor_ground_legacy` | `config/materials.yaml` | scrub, moor_grass, moor_verge back on the legacy two-stage shader: the 4096 px moor mosaic over 256 m times vertex colour (seen drawing in 0.19.2). moor_bank and moor_earth stay IBL. Textures: about -17.8 MB (their `_Alb` and `_Ova` maps go) | **Off since T-077 (18 Dec, below)** |
 | `moor_measured` | `config/materials.yaml`, `pipeline/moortint.py` | each moor vertex beyond 40 m from the centre line takes Sentinel-2's colour (16 May 2025, 20 m; seen) against the median moor round the Mountain road (sRGB 106, 109, 82), eased in to full at 160 m: heather blocks (Slieau Ouyr, Clagh Ouyr, North Barrule) dark, Snaefell's grass pale, intakes green. The made-up drifts kept at half strength there. Luma spread over the moor p10 0.83, p90 1.07 (estimated knobs: luma_k 0.85, chroma_k 0.7, clip 0.5-1.4) |
 | `moor_measured.film_tone` | same | the moor ground's vertex colour x (1.04, 0.97, 0.95), verge (1.04, 0.94, 0.92): warmer, less green. Estimated from the sheets below |
 | `horizon.far_land.sea_blue` | `config/course.yaml` | sea 50, 96, 146 and at most 0.35 of the horizon colour baked in (was 64, 100, 132 and 0.6). Seen: game sea 121, 160, 181 (sat about 0.2) at 52,122 m against the film's 115-140, 172-178, 213-220 (sat about 0.4) |
@@ -256,6 +256,32 @@ red. Not changed: a seasonal question for the moor_measured lane.
 - Field walls up the slopes and fences beyond 40 m: edge lane or a later far round.
 - North Barrule's colour (above); `moor_bank`'s orange drifts (edge lane).
 
+### T-077 (18 Dec 2026): the moor ground back on IBL
+
+Chris, drive of 0.39.1 (the first build with `moor_ground_legacy` he drove): "Inside of Gooseneck landscape is see-through /
+textures are late to draw". **SEEN** in his stills (`out/capture/drive_20261218_2056_*`, private): on the legacy shader the
+moor ground draws dark and flat, not olive with patches. The hill behind the Gooseneck and the slopes at 41,839 m (c029_004,
+c030_006) read sRGB about 63, 70, 57 with no texture; 0.36.0 (IBL, no vertex colour) drew the same ground pale grey
+(c027_021, c028_004) and 0.19.x (legacy, 13 Dec, c024_010) olive-brown and textured, about 95, 104, 69. Inside the bend the
+scrub ground shows as dark brown bands between bright gorse, the walls and the upper arm of the road, so the gorse seems to
+stand over nothing. A pixel-by-object render (`work/far_views_t077/label_40914.jpg`: still | offline render | object map)
+puts `Terrain_041_scrub` there, with `Walls_163_moor_bank`, the verge and the road's upper arm. **Ruled out:** a missing
+piece or a short range. Every ground piece in view from 40,914 m has its centre within 3,000 m (largest 2,420 m,
+`Terrain_044_scrub`), the moor plants are drawn to 350-490 m (`.scn`), and the material and its maps are installed (GMT:
+`L2BUMPSPECMAPT0XT1` with `b_scrub`, `d_moor`, `s_scrub`, `n_moor`, all in ModDev; no stale `scrub.json`), normals face
+up. **Not known:** why the legacy shader now draws it so dark (lighting changed since 13 Dec; the far land, also legacy, has
+haze baked in bright). The offline renderer does not show it (it draws the legacy moor pale straw).
+
+**Change:** `pbr.scenery.moor_ground_legacy.enabled: false`. T-053's `AlbedoMultiply` was validated in 0.39.1, so on IBL the
+moor now draws its vertex colour, which carries `moor_measured`'s heather blocks and drifts: the reason for legacy is gone.
+The JSONs are 0.36.0's with `VERTEXCOLOR: AlbedoMultiply` (checked by building them alone). Cost: textures +17.8 MB (three
+`smc_*_Alb` 5.6 MB, three `_Ova` 0.35 MB); no objects, no triangles; no GMT export (the JSONs are read by name).
+`true` = as 0.37.0-0.39.1. The same material covers the whole Mountain (40-58 km, 308 pieces, 369k triangles) and 68 lowland
+pieces (5-40 km), so the change is lap-wide. ESTIMATED until Chris drives it.
+
+Check in the game: the inside of the Gooseneck and the hill behind it olive to straw with darker heather patches, ground
+under the gorse; the Mountain's slopes not one flat dark grey; frame rate unchanged.
+
 ## The course's ground beyond 3 km: the fill (T-059, 18 Dec 2026)
 
 **The draw distance of ground in the game (SEEN, 18 Dec).** The game honours the GMT's own range: a ground piece whose
@@ -371,6 +397,45 @@ in many places, and that is where the fill shows.
 3. No flicker or green patches coming through the near ground, especially across valleys 2-5 km away and on the
    coasts at Douglas, Kirk Michael and Ramsey.
 4. fps at Quarterbridge (2,000 m) and Ramsey (38,750 m): the same as 0.38.0 (+12k triangles, no objects).
+
+## T-078 (18 Dec 2026): far scenery switching in, houses on the sea from Kate's Cottage
+
+Chris, drive of 0.39.1: "Distant scenery after Ballagarey builds too late, then pops in" and "Buildings look like they're
+floating on water in distant view from Kate's Cottage".
+
+**After Ballagarey: the far hedge lines (MEASURED on the 0.39.1 `.scn` and OBJs; not caught in a pair of stills).**
+`FarHedges` (the field boundaries and copses on the hill sides beyond the roadside, `horizon.py`) were drawn to 800 m +
+radius from their centre, the shortest of every far kind and shorter than the roadside hedges (900 m). Walking the lap
+every 10 m (each switch-in while any part is within +-71 degrees of ahead, nearest part at that moment): from 6,108 m,
+just past Ballagarey, to 9.4 km a hedge line switches in every 300-400 m, its nearest part 800-935 m away and 1-7 degrees
+up the hill sides of Crosby and Greeba (19 events); 181 from 1 to 40 km, median 830 m. The other far kinds switch in
+further: ground 2.2-2.9 km (its pieces' nearest part, the 3,000 m rule), far houses 2.5 km, TreesFar 2.65 km, FarWoods
+3.0 km. The stills (one per 30-90 m, the views often blocked) do not show a clean before/after pair.
+Change: `performance.draw_m.FarHedges` 800 -> 2,000 and `draw_jitter.FarHedges` 0.15 (each line 1,700-2,300 m, so they
+never appear along one line). 800 (and no jitter) restores 0.39.1. Cost (ESTIMATED from `objects.csv`, front
+half-plane): +14.5k triangles and +15 objects at most (2.0-2.2 km), +6k / +6 at 6-9.5 km. Not changed: the ground's
+3,000 m rule after Ballagarey (the hills there are near terrain; drawing it further costs ~+40-90k triangles where the
+frame rate is short) and the other far kinds.
+
+**Kate's Cottage: the houses on the sea (SEEN in still c037_025 at 54,639 m, where he stopped; reproduced by an offline
+render as the game draws).** Onchan's far houses (`FarBuildings_167`, drawn to 2,500 m + their 717 m radius) stand 3.1-3.4
+km off on the ground of `Terrain_059*`, whose centres are 3.08-3.30 km away, so the game no longer draws it. The T-059 fill
+is there (it covers every cell, checked on a 25 m grid) but 30-40 m lower: it keeps under the lowest near ground within
+210 m on Onchan's slope. From 300 m up that is below the line of sight, which runs on over it to the sea 5.5-6.5 km away
+(`render_offline --depth-grid`: rays under the houses hit `Sea` at 5.5-6.5 km). So the houses stand on the sea.
+Change: `far_view.ground_reach` (on; `config/track.yaml`, `pipeline/rf2_files.py` `ground_reach`). Each Terrain piece
+within reach of the course from 50,000 to 56,200 m (the high views over Douglas and Onchan) is drawn to 3,000 m +
+min(0.5 x its radius, 400 m) from its centre: 95 of 496 pieces, 3,002-3,400 m; the `.scn` line gets LODIn/LODOut, which
+`windows/export_gmt.py` writes into the GMT (**needs the GMT export**). `enabled: false` = as 0.39.1. Rendered from the
+0.39.1 build with the new `.scn` ranges (hard-linked copy): land under every house (`work/far_views_t078/sheet_kates_reach.jpg`,
+private). Counted over five Mountain views (offline, `--depth-grid 2`: building pixels whose first non-building pixel
+below is `Sea` more than 300 m further): Windy Corner 52,212 0 -> 0, Kate's 54,200 0 -> 0, Kate's stop 54,639 261 -> 0,
+Creg-ny-Baa 54,900 201 -> 0, 56,000 0 -> 0. Cost (ESTIMATED, `objects.csv`, front half-plane): +25k triangles and +7 objects at most (2.5 km, Onchan's pieces
+seen from Douglas), +24k / +5 at Kate's, none at 34.5-36 km. The 2.0-2.5 km bin was already under the test PC's floor
+(99 fps): check it on the next fps run.
+
+Check in the game: from Kate's Cottage and the Creg, Onchan and Douglas on land down to the shore; after Ballagarey, the
+hedge lines on the hills present well before you reach them; fps at 2.0-2.5 km and 54-55 km.
 
 ## Not done
 
