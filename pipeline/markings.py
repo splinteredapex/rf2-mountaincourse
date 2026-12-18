@@ -466,6 +466,13 @@ class Paint:
                 # false = the rows tagged "[Signpost 0.40]" are left out, which is the paint of 0.39.1
                 if "[Signpost 0.40]" in (r.get("notes") or "") and not self.c.get("signpost_040", True):
                     continue
+                # markings.cronk_ny_mona_040 (T-081): the course's paint at Johnny Watterson's Lane as the 2022 car film shows
+                # it; the 2023 rows it replaces (about 50 m late there) are tagged "[before Cronk-ny-Mona 0.40]". false = the
+                # paint of 0.39.1 (the tagged 2023 rows drawn, the new rows left out)
+                cnm = "[Cronk-ny-Mona 0.40]" in (r.get("notes") or "")
+                if (cnm or "[before Cronk-ny-Mona 0.40]" in (r.get("notes") or "")) and \
+                        cnm != bool(self.c.get("cronk_ny_mona_040", True)):
+                    continue
                 if not kerb_pass and "[kerb pass 14 Dec]" in (r.get("notes") or ""):
                     continue            # markings.kerb_pass_14dec: false = the paint as 0.26.0
                 # markings.nook_kerb_029 (review-v0.27.0 finding 8): the Nook's painted kerb as the film shows it, without

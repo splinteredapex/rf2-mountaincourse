@@ -2264,3 +2264,41 @@ New in `pipeline/markings.py`: survey values `mini_give_way_line`, `splitter`, `
 build (58.30-59.35 km) in plan; **in a section build the survey's paint sits 5.8 m early here** against the layout's
 disc and arm (the survey is in lap stations, a section runs in map stations: lap 58,899.1 = map 58,904.9 in
 `build/lap/centreline.csv`), so the proof is the plan of the next lap build. Not yet in a lap build.
+
+## 19 Dec, night: Johnny Watterson's Lane at Cronk-ny-Mona (T-081; reason for the road-paint change)
+
+Chris's point 32 ("Review junction at the top of Johnny Watterson's with the TT course, just before Signpost Corner"; he
+stopped at lap 58,428, stills `c040_012`-`c040_019`). **Reason for the change: the 2022 car film** (open roads, slow;
+frames every 15-20 m at lap 58,300-58,470, 3,151.5-3,162.1 s, in `work/cronk_ny_mona_t081/car22`, private) **and the map
+plan** (OSM: the lane's node on our line at map 58,370 = lap 58,364; its footways, the refuge crossing 11104970429 and the
+give-way node), against a section build of the current code and the 0.39.1 lap's tables.
+
+**The 2023 onboard runs about 50 m late here.** Its frame at "58,440" is the 2022 film's 58,390 (the conifer clump, the
+second hatched island), "58,470" is 58,420 (the left gate pier with the ball finial, the hedge and bungalows on the
+right), "58,400" is about 58,300. The build's own survey alignment says the same: "video_2023 junction 58442 R +71 m".
+So every 2023 row from about 58,250 to 58,520 describes the place 50 m before it: its "right-hand junction mouth"
+(58,407-58,447 R), the give-way line on the course's right edge at 58,442, the second island at 58,427-58,457, the
+"small hatched diamond" at 58,482-58,517 (the island's tail) and the stone shelter at 58,474 R.
+
+What 0.39.1 drew (lap stations): the lane as the map's ribbon with a 21 m rule bellmouth, no kerbs, no give-way line of its
+own, rule wall returns at both corners; a hedge bank across the mouth (2023 row 58,337-58,428 R); a give-way line on the
+right edge and a gap in the edge line at 58,407-58,447 where there is no road; the first hatched island running on to
+58,348 over what is the right-turn lane; the second island 30 m late; a two-storey pebble-dash house 3.5 m from the edge
+at 58,429 R and another at 58,445 R where the film shows bungalows behind a clipped hedge; and a stone bus shelter alone in
+front of the hedge at 58,470 R (the road-car pass's row, given the 2023 station): the "lone pier" of his still.
+
+Drawn now:
+
+| Item | Where | Basis | Switch (`false` = 0.39.1) |
+| --- | --- | --- | --- |
+| The lane as a layout: widened mouth (10 m to 20 m out), 9 m corners, kerbs and footways, give-way line, refuge island with a lit keep-left bollard, lamp column, no rule wall returns | map 58,360-58,384 (lap 58,354-58,378) | MAP footways, crossing:island, give-way node; SEEN 2022 3,153.2-3,155.4 s; sizes ESTIMATED | `scenery.cronk_ny_mona_layout` |
+| Course paint: chevron island ends at 58,270; right-turn lane (lane line) to the mouth with an ahead and a turn-right arrow at 58,320; centre dashes across the mouth; second island 58,395-58,440; warning dashes to 58,500; right edge line and painted kerb from the south corner (58,380) | lap 58,251-58,500 | SEEN 2022 3,148.7-3,164.0 s (rows tagged `[car2022 paint] [Cronk-ny-Mona 0.40]`, also in `paint_survey_additions.csv`); the turn arrow's head and the ends +-5 m ESTIMATED | `markings.cronk_ny_mona_040` |
+| The ten 2023 rows they replace (tagged `[before Cronk-ny-Mona 0.40]`): drawn only with the switch off | lap 58,251-58,517 | the 50 m lag above | `markings.cronk_ny_mona_040` |
+| Right side: grass round the mouth; a low stone wall behind the verge under the conifers; a clipped hedge behind the footway | lap 58,330-58,380, 58,380-58,396, 58,396-58,470 | SEEN 2022 3,153.2-3,158.9 s; ends +-5 m ESTIMATED | `scenery.cronk_ny_mona_layout` (survey_edge_fixes) |
+| The 2023 row's late mouth at 58,442 R not cut (no gap, no piers) | lap 58,442 R | as above | same (survey_opening_drops) |
+| The misplaced stone shelter at 58,460-58,480 R not drawn (the real one is the map's building on the lane's corner) | lap 58,470 R | SEEN 2022 3,154.5-3,155.4 s | same (log_skip_rows) |
+| Houses on the right past the lane as white bungalows with grey roofs | lap 58,370-58,470 R | SEEN 2022 3,157.6-3,158.9 s, 2023 at its "58,470" | same (a forms_v031 range and two types) |
+
+The road's line, heights, camber and width are not touched. The left side (the lay-by, the drives and the gate pier at
+about 58,415 L, the houses the 2023 rows placed late) is not changed: open. Not yet in a lap build; checked on a section
+build (57.70-59.10 km, map stations): `docs/junctions/cronk-ny-mona.md`.

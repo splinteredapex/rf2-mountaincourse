@@ -5,7 +5,7 @@
 (`docs/junctions/quarterbridge.md`, 18 Dec, islands and give-way paint added), Braddan Bridge and Kirk Braddan
 (`docs/junctions/braddan.md`, 18 Dec, walls added), Signpost Corner (`docs/junctions/signpost.md`, 18 Dec, street
 furniture, layout-owned mouths and no rule boundaries added), Parliament Square (`docs/junctions/parliament-square.md`,
-18 Dec, a lamp standard on an island, chained bollard rows, a switch per layout). Next: T-037.
+18 Dec, a lamp standard on an island, chained bollard rows, a switch per layout), Cronk-ny-Mona (`docs/junctions/cronk-ny-mona.md`, 19 Dec, a widened mouth with a refuge island). Next: T-037.
 
 Why: after driving 0.36.0, Chris (17 Dec 2026) said the junctions "feel like corners on a race track". At Ballacraine
 the side roads "drop away dramatically" and the markings were wrong for a signalled crossroads. The cause of the drop:

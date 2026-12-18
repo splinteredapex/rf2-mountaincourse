@@ -972,6 +972,12 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   log_skip_rows:
     - {feature: railings, side: L, from_m: 32460, to_m: 32530, enabled: true,
        why: "Ginger Hall left: no railings at the kerb before the bend (2023 film 656.4-658.6 s: hedge, then Carole Nash boards on a low wall); SEEN"}
+    # T-081 (switch cronk_ny_mona_layout): the road-car pass's stone bus shelter at 58,460-58,480 R took the 2023 film's
+    # station (that film runs about 50 m late here); the 2022 car film has the shelter on Johnny Watterson's Lane's south
+    # corner at 58,351-58,365 (3,154.5-3,155.4 s), where the map's building 1476598459 already stands (drawn as a stone
+    # outbuilding). At 58,470 it stood alone in front of the hedge: Chris's "lone pier" (drive of 0.39.1, still c040_014).
+    - {feature: masonry_shelter, side: R, from_m: 58455, to_m: 58485, switch: cronk_ny_mona_layout,
+       why: "Cronk-ny-Mona: the shelter is on the lane's corner (SEEN 2022 car film 3,154.5-3,155.4 s; MAP building 1476598459), not 105 m on"}
   gate_dedupe_m: 25
   # Shading (12 Dec, Chris: "the polygonal nature of the rendering"): curved surfaces carry smooth normals in the OBJs
   # (pipeline/normals.py: banks, cut slopes, hedges, trunks, dome crowns; leaf and shrub cards lit as a volume; the
@@ -1037,6 +1043,18 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   marquees: {enabled: true, ids: [5aba0f7c, 87ee44cf], module_m: 5.5, pitch_deg: 32, roof: canvas_white}
   survey_edge_wall_behind: true   # a fix's wall_behind (a wall and boards on its bank's top); false = 0.25.0
   survey_edge_fixes:
+    # Cronk-ny-Mona, right (T-081, 19 Dec; switch cronk_ny_mona_layout; lap stations, as the survey). The 2023 rows here
+    # run about 50 m late (its frame at "58,440" is the 2022 car film's 58,390): its "hedge and shrubs" 58,337-58,428 R ran
+    # across Johnny Watterson's Lane's mouth (lap 58,354-58,378) and the shelter's corner. SEEN 2022 car film (frames at
+    # lap 58,330-58,420, 3,153.2-3,158.9 s): grass verge behind the black-and-white kerb before the mouth (the scoreboard
+    # frame and gorse beyond), the shelter on the south corner, then a grass verge with a low dark stone wall under a tall
+    # conifer clump, then a clipped hedge behind the footway with bungalows behind it. ESTIMATED: ends +-5 m, heights.
+    - {from_m: 58330, to_m: 58380, side: R, value: open_grass, switch: cronk_ny_mona_layout,
+       why: "Cronk-ny-Mona: grass verges round Johnny Watterson's Lane's mouth (SEEN 2022 car film 3,153.2-3,156.4 s; T-081)"}
+    - {from_m: 58380, to_m: 58396, side: R, value: stone_wall, height: low, setback: "2", switch: cronk_ny_mona_layout,
+       why: "Cronk-ny-Mona: a low dark stone wall behind a grass verge under the conifer clump (SEEN 2022 car film 3,156.4-3,157.0 s; T-081)"}
+    - {from_m: 58396, to_m: 58470, side: R, value: hedge, height: mid, setback: "2", switch: cronk_ny_mona_layout,
+       why: "Cronk-ny-Mona: a clipped hedge behind the footway, bungalows behind (SEEN 2022 car film 3,157.6-3,158.9 s, 2023 onboard at its '58,470'; T-081)"}
     # Kirk Michael, the former bank (15 Dec, landmark pass G; switch km_bank_edge). The Harrison row 23,113-23,193 L
     # ("low dry-stone wall at bottom-left", setback 1, 395.8 s) drew a stone wall across the bank's front. SEEN 2023
     # onboard 483.2-484.0 s (crop z_bank2): the bank stands at the back of the pavement behind the blue race barrier,
@@ -1760,6 +1778,14 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
                  # render with front gables under brown and grey concrete tile, on a grass bank on the left (the crowd
                  # sits on it); the build drew two-storey Georgian and red-tile houses on the left (58,823, 58,891,
                  # 58,924 L). ESTIMATED: the range ends, the palette's weights.
+                 # Cronk-ny-Mona, right (T-081, 19 Dec; switch cronk_ny_mona_layout; lap stations). SEEN 2022 car film
+                 # 3,157.6-3,158.9 s and the 2023 onboard at its "58,470": white-rendered bungalows with grey roofs behind the
+                 # clipped hedge past Johnny Watterson's Lane (Honeysuckle Lane); the build drew rule two-storey pebble-dash
+                 # and stone semis. ESTIMATED: the range ends, the weights. Open: the cream two-storey house with a gable
+                 # chimney behind the conifers (SEEN 3,155.9-3,156.4 s) is the rule's grey pebble-dash 58,413 R, which the
+                 # range does not reach (not typed by the rule).
+                 {from: 58370, to: 58470, side: R, switch: cronk_ny_mona_layout, as_bungalow: true,
+                  walls: {render_white: 3.0, render_cream: 1.0}, roofs: {slate_grey: 2.0, tile_grey: 1.0}},
                  {from: 58800, to: 58960, side: B, switch: signpost_bungalows, as_bungalow: true,
                   walls: {render_white: 2.0, render_cream: 2.0, pebbledash_buff: 1.0},
                   roofs: {tile_dark_brown: 2.0, tile_brown: 1.5, tile_grey: 1.5}}]
@@ -1777,6 +1803,14 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
           - {station_m: 59270, side: R, tol_m: 5, max_edge_m: 25, type: detached, wall: brick_red, roof: tile_brown,
              chalet: {pitch_deg: 40}, switch: [bedstead_estate, bedstead_chalets],
              looks_when: {switch: bedstead_dark_tile, swap: {tile_brown: tile_dark_brown}}}
+          # Cronk-ny-Mona, right (T-081, switch cronk_ny_mona_layout; lap stations, tol 7 m so a section build in map stations
+          # matches too; the range "Cronk-ny-Mona, right" brings them into the typed houses). SEEN 2022 car film
+          # 3,157.6-3,158.9 s and the 2023 onboard at its "58,470": white bungalows with grey roofs
+          # behind the hedge. 0.39.1 drew rule two-storey pebble-dash houses (58,413, 58,429, 58,445 R), one 3.5 m from the
+          # edge. ESTIMATED: which mapped house is which (+-1 house). Not changed: the stone shelter on the lane's corner
+          # (MAP building 1476598459, drawn as a flat-roofed stone outbuilding; the film's has a dark hipped roof): open.
+          - {station_m: 58429, side: R, tol_m: 7, max_edge_m: 8, type: bungalow, wall: render_white, roof: slate_grey, storeys: 1, switch: cronk_ny_mona_layout}
+          - {station_m: 58445, side: R, tol_m: 7, max_edge_m: 15, type: bungalow, wall: render_white, roof: slate_grey, storeys: 1, switch: cronk_ny_mona_layout}
           # Signpost Corner, right (pass G, switch signpost_bungalows): the chalet bungalow with the mock-Tudor gable
           # behind the brown timber fence (SEEN 2023 onboard 1209.4 s). ESTIMATED: that it is the mapped 58,926 R.
           - {station_m: 58926, side: R, tol_m: 6, max_edge_m: 30, type: detached, tudor: true, wall: render_cream,
@@ -2244,6 +2278,11 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
     # 0.34: superseded by the Nook re-fit (data/film_anchors.csv 1227.6 s = 59,487): the row now stands at 59,477 R, on the
     # map's mouth, so nothing is left at 59,422 to drop: off, kept for the record (true would match nothing).
     - {at_m: 59422, side: R, film: video_2023, enabled: false, why: "the map's estate road at 59,487; the hedge runs on in front of the glazed block"}
+    # T-081 (switch cronk_ny_mona_layout): the 2023 row's "wide tarmac mouth to the right ... near stone bus shelter" at
+    # 58,442 R is Johnny Watterson's Lane, which the 2022 car film and the map place at lap 58,354-58,378 (the 2023 timing
+    # runs about 50 m late here); cut at 58,442 it left a gap in the hedge and a lone pier. The layout draws the lane.
+    - {at_m: 58442, side: R, film: video_2023, switch: cronk_ny_mona_layout,
+       why: "Johnny Watterson's Lane, placed 50 m late by the 2023 film; the hedge runs on (SEEN 2022 car film 3,158.9 s)"}
   # Ivy faces (15 Dec, review-v0.30.0 finding 7, plan 9): a tall hedge or hedge bank whose film note names ivy covering
   # it is drawn as a leafy face from the ground (the hedge, no bank under it), in the leaf material tinted darker and bluer
   # (tint), not a moss-on-rock bank with the hedge on top. SEEN 2023 onboard 742.4 s (Milntown 36,621-36,680 R: a wall of
@@ -2372,6 +2411,16 @@ scenery:                       # automatic layer from OpenStreetMap / Overture (
   # square, kept with the layout: the yellow barrier panels along the square's front (data/raceday_survey.csv, not cut
   # at the layout's mouth) and the blue padded covers round the lamp island. false = the open square, as on open roads.
   parliament_square_race_barriers: true
+  # cronk_ny_mona_layout (T-081, 19 Dec; Chris's drive of 0.39.1: "Review junction at the top of Johnny Watterson with TT
+  # course"): Johnny Watterson's Lane drawn from its plan (data/junction_layouts.yaml "Cronk-ny-Mona": the widened mouth,
+  # 9 m corners, kerbs and footways, the give-way line, the refuge island with its keep-left bollard, the lamp), and with it
+  # the right side as the 2022 car film shows it (survey_edge_fixes and survey_opening_drops entries with this switch: grass
+  # round the mouth, a low wall under the conifers, the clipped hedge after; the 2023 film's late mouth at 58,442 R not cut)
+  # and the houses on the right (a forms_v031 range and types: bungalows behind the hedge), and the road-car pass's
+  # shelter 105 m late (log_skip_rows) not drawn.
+  # docs/junctions/cronk-ny-mona.md. false = the 0.39.1 junction: the map's ribbon, 21 m rule bellmouth, rule wall
+  # returns, the 2023 rows' hedge bank across the mouth and the two-storey pebble-dash houses.
+  cronk_ny_mona_layout: true
   # Mapped junctions the films read otherwise (15 Dec, review-v0.29.0 finding 4). drop: the films show no opening (the
   # film's edge runs on, no side road built); mouth_from_m / mouth_to_m: the mouth only there (the film's wall runs on
   # into the map's bellmouth). at_m: the junction's station in build/lap/junctions.csv (within near_tol_m, 8).

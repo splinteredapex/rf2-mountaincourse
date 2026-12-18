@@ -438,6 +438,65 @@ junctions:
       centre_line: {warning: [4.0, 2.0], warning_m: 30, lane: [2.0, 4.0], width_m: 0.1, to_m: 200}
 
   # ---------------------------------------------------------------------------------------------------------------
+  # Cronk-ny-Mona: Johnny Watterson's Lane (A21) meets the course on the right (T-081, 19 Dec 2026; Chris's drive of 0.39.1,
+  # 18 Dec: "Review junction at the top of Johnny Watterson with TT course, just before signpost corner"; he stopped at lap
+  # 58,428). The course comes south-east down Hillberry Road (A18) and bends gently left; the lane leaves straight on to
+  # the right (west) to Douglas. 0.39.1 drew it as the map's ribbon with a 21 m rule bellmouth, no kerbs, no give-way line.
+  # SEEN: 2022 car film (open roads, April 2022) 3,153.2-3,158.9 s (frames at lap 58,330-58,420 in
+  # work/cronk_ny_mona_t081/car22, private); the 2023 onboard (race day) runs about 50 m late here (its frame "58,440" is
+  # the 2022 film's 58,390), so its rows were not used for places. MAP: OSM extract of 17 Dec (ways 38753837, 1099478141,
+  # 183100047; footways 1196826156, 1196826158; crossing 11104970429 with crossing:island=yes; give-way node
+  # 11104970427). Plan: docs/junctions/cronk-ny-mona.md. Stations: map stations (this layout), lap = map - 5.8 m here.
+  - name: Cronk-ny-Mona
+    enabled: true
+    switch: cronk_ny_mona_layout   # config/course.yaml scenery; false = the 0.39.1 junction (the map's ribbon and rule bellmouth)
+    station_m: 58370          # MAP: node 283486483 on our line at 58,370 (lap 58,364)
+    centre: [54.1831079, -4.475428]
+    type: t_junction
+    level:
+      hold_m: 20              # ESTIMATED: SEEN 2022 car film 3,154.5-3,155.4 s, the lane's mouth level with the course, then falling away west
+      max_grade: 0.06
+    arms:
+      - name: Johnny Watterson's Lane (A21, to Douglas)
+        id: jwl
+        width_m: 7.3          # MAP trunk, two lanes (config road class width); the mouth is widened by the area below
+        run_m: 300            # as the 0.39.1 rule side road (299 m)
+        kerb_m: 60
+        footway: {L: 1.8, R: 1.8}   # MAP sidewalks both sides (1196826158 south = L walking out, 1196826156 north = R); SEEN 2022 3,154.5 s a footway round the south corner past the shelter; widths ESTIMATED
+        give_way_m: 5.0       # SEEN 2022 car film 3,155.4 s: a broken white give-way line across the mouth at the course's edge; MAP give-way node at 3.9 m; ESTIMATED 1.3 m beyond the edge
+        triangle: false       # none seen in the 2022 frames (ESTIMATED none)
+        centre_from_m: 12.0   # the centre line starts beyond the refuge island
+        path: [[54.1831079, -4.475428], [54.1830975, -4.4754846], [54.1830819, -4.4755692], [54.1830661, -4.4756552], [54.1830324, -4.4758064], [54.1829945, -4.4759248], [54.182954, -4.4760126], [54.1829037, -4.4760927], [54.1828413, -4.4761677], [54.1823985, -4.4766855], [54.1821742, -4.4769558], [54.1816117, -4.4775744], [54.1811333, -4.4780727], [54.1805566, -4.4788071], [54.1801535, -4.4795122]]
+        notes: "MAP line (OSM ways 38753837, 1099478141, 183100047 reversed). The give-way line, the refuge island and the shelter SEEN 2022 car film 3,154.5-3,155.4 s; sizes ESTIMATED."
+    corners:
+      - {arms: [in, jwl], radius_m: 9.0, why: "MAP: the footway corner (1196822893 to 1196826156) curves round about 8-10 m; SEEN 2022 car film 3,154.5 s a wide splayed kerb on the north side with the lamp and the give-way sign; radius ESTIMATED"}
+      - {arms: [jwl, out], radius_m: 9.0, why: "MAP: the footway corner (1196826158 to 1196822889) round the shelter; SEEN 2022 car film 3,153.2-3,155.4 s the shelter at the fork; radius ESTIMATED"}
+    areas:
+      # the mouth is wider than the lane beyond it: MAP footways 14 m apart 26 m out and 20 m apart at the course (the
+      # refuge island between the two lanes); SEEN 2022 car film 3,153.2-3,155.4 s "a very wide mouth". ESTIMATED: 10 m
+      # wide to 20 m out, narrowing to the lane's 7.3 m at 30 m.
+      - name: widened mouth round the refuge
+        why: "MAP footways 1196826156 and 1196826158; SEEN 2022 car film 3,153.2-3,155.4 s; widths ESTIMATED"
+        polygon: [[54.183065, -4.4754051], [54.1830597, -4.4754343], [54.1830489, -4.4754927], [54.1830381, -4.4755512], [54.1830274, -4.4756097], [54.1830163, -4.4756631], [54.1830058, -4.4757219], [54.1829975, -4.4757821], [54.1829868, -4.475832], [54.1830444, -4.4758855], [54.1830679, -4.4758277], [54.1830852, -4.4757733], [54.1831003, -4.4757175], [54.1831131, -4.4756555], [54.1831239, -4.475597], [54.1831346, -4.4755387], [54.1831454, -4.4754801], [54.1831508, -4.4754509]]
+    islands:
+      # MAP crossing node 11104970429 (crossing=unmarked, crossing:island=yes, tactile paving) 9.7 m along the lane.
+      # SEEN 2022 car film 3,154.5-3,155.4 s (frames at lap 58,350 and 58,365): a lit yellow keep-left bollard in the
+      # lane's mouth just beyond the give-way line, in front of the shelter. ESTIMATED: 1.4 m wide, 8.0-11.5 m along,
+      # paved top, 0.12 m kerb. Off the course: kept on race day.
+      - {kind: kerbed, name: Johnny Watterson's Lane refuge island, top: paving, kerb_h_m: 0.12,
+         polygon: [[54.1830804, -4.4755417], [54.1830772, -4.4755587], [54.1830741, -4.4755758], [54.183071, -4.4755929], [54.183083, -4.4755993], [54.1830861, -4.4755822], [54.1830892, -4.4755652], [54.1830924, -4.4755481]],
+         bollards: [{at: [54.1830872, -4.4755405], kind: keep_left}],
+         why: "MAP crossing:island 11104970429; SEEN 2022 car film 3,154.5-3,155.4 s (yellow keep-left bollard); sizes ESTIMATED"}
+    furniture:
+      - {at: arm, arm: jwl, s_m: 16.0, side: R, out_m: 0.6, kind: lamp, style: column,
+         why: "SEEN 2022 car film 3,153.2-3,154.5 s: a tall lamp column on the north side beside the give-way sign; place ESTIMATED (beyond the 9 m corner, so on the footway, not the pad)"}
+    own_radius_m: 35
+    side_boundaries: none     # SEEN 2022 car film 3,154.5-3,155.4 s: footways and grass at the mouth, the shelter and trees behind; no wall at the kerb (the rule put wall returns at both corners)
+    mouth_rows: layout        # the course's mouth from the pad only (0.39.1's 21 m rule bellmouth is not also marked)
+    markings:
+      centre_line: {warning: [4.0, 2.0], warning_m: 30, lane: [2.0, 4.0], width_m: 0.1, to_m: 200}
+
+  # ---------------------------------------------------------------------------------------------------------------
   # Parliament Square, Ramsey (T-035, 18 Dec 2026; Chris 17 Dec after 0.36.0: flat fronts, the square does not read as a
   # square). A signalled four-arm junction opening onto a town square: the course comes east along Lezayre Road (A3,
   # "in") and turns right into Parliament Square (A18, "out"); Bowring Road (A9) leaves north-west; Parliament Street
