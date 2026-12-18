@@ -10,7 +10,7 @@ owner:
 branch:
 needs_chris:
 validated_by: reviewer against the film frames, then Chris's drive
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 ## Objective
@@ -36,3 +36,4 @@ Put right the faults the review saw in places Chris is asked to look at.
 
 - 2026-12-17: opened from the five open lists of 17 Dec
 - 2026-12-17: lowered: not on Chris's list of 17 Dec, but the green boxes are in his stills at 14,184 and 15,841 m
+- 2026-12-18: ready. From T-054 and T-056 (18 Dec): data/raceday_survey.csv row 38,119-38,263 R crowd_barrier_yellow (low confidence) draws barriers where the 2023 onboard shows the Swan's wall and footway; trim to 38,217-38,263 (through race_day.mouth_fixes, not the CSV). Ballacraine: the HONDA fence at 12,279-12,312 is not drawn because the hotel's footprint reaches the road edge. Quarterbridge: beige paving west of the Peel Road mouth reads pale.

@@ -10,7 +10,7 @@ owner:
 branch:
 needs_chris:
 validated_by: the coordinator
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 ## Objective
@@ -32,3 +32,4 @@ Small items left from the 15 Dec framework review.
 ## Log
 
 - 2026-12-17: opened from the five open lists of 17 Dec
+- 2026-12-18: ready. HAZARD found by the shopfronts session (18 Dec): pipeline/textures.py ignores --config, so 'textures.py <section> --only bld_brand' became a near-full texture build (about 7 GB) while a lap build was running. Fix the tool; until then element sessions must not call textures.py for a section.
