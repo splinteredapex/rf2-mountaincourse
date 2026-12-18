@@ -2024,3 +2024,20 @@ build does it).
 **To check in the game:** Bray Hill, Ballaugh Bridge and Ramsey: grey, broken patches in the white lines, the double
 yellows duller and paler in places; the Mountain and Quarterbridge: lines still crisp and white; no line looks dirty
 from a distance on the Mountain.
+
+## 18 Dec, lowland verges and hedges round 2 (T-058; reason for a change to the verge surface; test sections only, not exported)
+
+**The road itself is not changed:** no change to the line, heights, camber, paint or the road's surface.
+
+**What changed off the road.** Below the moor line the land-cover map put "scrub" (the moor's ochre rough-grass mosaic)
+into the strip beside the road at some places, for example Handley's (18,470 m) and Cronk y Voddy. SEEN in the 2023
+onboard and the 2022 car film: green grass verges there. With `scenery.hedges_r2.lowland_verge` on, scrub within 4.9 m
+of the road edge below the moor line is drawn, and driven, as the grass verge (rough grass -> grass). `false` restores
+the scrub. ESTIMATED: the 4.9 m.
+
+**Also in T-058 (look only):** grouped growth on banks and hedge faces, tall hedges at 3.0 m where the survey note says
+tall, overgrown, dense or trees, garden shrubs behind low village walls, and Handley's left opened to grass up to
+18,545 m (SEEN, both films). Details: `docs/hedges.md`, "Round 2".
+
+**To check in the game:** a wheel on the verge at Handley's and Cronk y Voddy should feel like the other grass verges,
+not like the rough moor.
